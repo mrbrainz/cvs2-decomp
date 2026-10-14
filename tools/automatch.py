@@ -17,6 +17,7 @@ import argparse, os, re, subprocess, sys
 PY = ".venv/bin/python"
 OUT = "try/am"
 HDR = '#include "common.h"\n#include "plw.h"\n'
+M2C_INC = '#include "m2c.h"\n'
 WIDTH = {"lb": "s8", "lbu": "u8", "sb": "s8", "lh": "s16", "lhu": "u16", "sh": "s16", "lw": "s32", "sw": "s32"}
 PLW_TUS = re.compile(r"^(pl[0-9a-f]{2}|pl_|dm|nage|em_|pshl|pls|efct|pet|smoke|free14|move_|bat|win|check)")
 
@@ -67,7 +68,7 @@ def context(decl, fn, plw_arg, tu_fns=(), extra=""):
     # extra variant line for fn would then conflict, so drop those
     if fn in decl:
         extra = "\n".join(l for l in extra.splitlines() if not re.search(rf"\b{fn}\(", l))
-    body = HDR + "\n".join(decl.values()) + "\n" + extra
+    body = HDR + M2C_INC + "\n".join(decl.values()) + "\n" + extra
     if plw_arg:
         # this function and the TU's other undeclared functions: guess `void f(PLW *wk)` so m2c
         # passes wk explicitly (cmpfn rejects the guess if it changes codegen)
@@ -84,6 +85,12 @@ def m2c_asm(asm):
     k = 0
     while k < len(lines):
         l = lines[k]
+        mr = re.match(r"(\s+/\*.*?\*/\s+)jr\s+(\$(?!ra\b)\w+)\s*$", l)
+        if mr and k + 1 < len(lines):  # tail call through a pointer (e.g. plNN_sp_tbl[id](wk))
+            pre = mr.group(1)
+            out += [lines[k + 1], f"{pre}jalr       {mr.group(2)}", f"{pre}nop", f"{pre}jr         $ra", f"{pre}nop"]
+            k += 2
+            continue
         m = re.match(r"(\s+/\*.*?\*/\s+)j\s+([A-Za-z_]\w*)\s*$", l)
         if m and not m.group(2).startswith(".L") and k + 1 < len(lines):
             pre = m.group(1)
@@ -116,6 +123,10 @@ def fixup(code, asm_text=""):
             l = l.replace("?", "s32")
         out.append(l)
     code = "\n".join(out) + "\n"
+    # call through a table of function pointers: *(&X + (i * 4))(...) -> X[i](...)
+    for x in set(re.findall(r"\*\(&(\w+) \+ \(.*?\* 4\)\)\(", code)):
+        code = re.sub(rf"\*\(&{x} \+ \((.*?) \* 4\)\)\(", lambda mm: f"{x}[{mm.group(1)}](", code)
+        code = re.sub(rf"^extern M2C_UNK\w* {x};$", f"extern void (*{x}[])();", code, flags=re.M)
     # unknown globals only used via M2C_FIELD(&X, ...) and not gp-relative in the asm: large
     # objects -> unsized array (a <= 8-byte scalar would be placed in .sdata/.sbss)
     for m in re.finditer(r"^extern M2C_UNK\w* (\w+);$", code, re.M):
@@ -135,8 +146,10 @@ def fixup(code, asm_text=""):
             else:
                 code = code.replace(m.group(0), f"extern u8 {x}[];")
                 code = re.sub(rf"&{x}\b", f"(void *){x}", code)
-    if "M2C_" in code:  # --valid-syntax macros for unknown types/fields
-        code = "typedef long long s64;\ntypedef unsigned long long u64;\n" + open("tools/m2c/m2c_macros.h").read() + "\n" + code
+    if re.search(r"M2C_(?!FIELD|BITWISE|UNK)", code):
+        return None  # other m2c macros stand for unhandled instructions
+    if "M2C_" in code:  # --valid-syntax types/macros: include/m2c.h
+        code = M2C_INC + code
     return HDR + code
 
 
@@ -261,6 +274,8 @@ def _apply_one(s, tu, fn):
         return None
     if '#include "plw.h"' not in new:
         new = new.replace('#include "common.h"\n', HDR, 1)
+    if M2C_INC in c and M2C_INC not in new:
+        new = new.replace(HDR, HDR + M2C_INC, 1)
     keep = []
     for l in head.splitlines():
         if not l.strip() or l.startswith(("#", "//", "/*", " *")):
