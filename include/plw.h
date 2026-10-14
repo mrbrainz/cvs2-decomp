@@ -46,18 +46,39 @@ typedef struct ATKBOX {
 
 /* Per-frame animation data pointed to by PLW.frame. PARTIAL. */
 typedef struct PL_FRAME {
-    /* 0x00 */ u8 unk_00[9];
+    /* 0x00 */ s8 time;        /* frames to show (char_set3 -> PLW+0xB2, pl_char_move counts down) */
+    /* 0x01 */ u8 flags;       /* -> PLW+0xB3. 0x80: next record is a jump (u32 offset from anim base); 0x40: terminal frame (held) */
+    /* 0x02 */ s8 unk_02;      /* -> PLW+0xB1 */
+    /* 0x03 */ s8 unk_03;      /* -> PLW+0xB0 */
+    /* 0x04 */ s16 sprite;     /* -> PLW+0xB4; sequential per animation (UNVERIFIED: sprite/cell id) */
+    /* 0x06 */ s16 sound;      /* != -1 => pl_chr_tbl_sd (char_set3) */
+    /* 0x08 */ u8 hurt_set;    /* PLW.hurt_idx = hurt_sets + hurt_set * 8 (char_set3) */
     /* 0x09 */ u8 atk_idx;     /* index into PLW.atk_tbl; 0 = no active attack box (pl_ck_sub) */
-    /* 0x0A */ u8 unk_0A[3];
-    /* 0x0D */ s8 unk_0D;      /* pl_ck_sub: -1 on defender = not hittable (when attacker +0x15D == 0) */
-} PL_FRAME;
+    /* 0x0A */ u8 unk_0A;      /* PLW+0x3A4 = PLW+0x3A8 + unk_0A * 4 (char_set3) */
+    /* 0x0B */ u8 unk_0B[2];
+    /* 0x0D */ s8 unk_0D;      /* guard/defense attribute: -1 not hittable, 0..3 guard rules (grd_enable_ck), 4..18 counters (damage_set) */
+    /* 0x0E */ u8 unk_0E;      /* -> PLW+0xB6 */
+    /* 0x0F */ u8 unk_0F[5];
+} PL_FRAME;                    /* 20 bytes: pl_char_move advances PLW.frame by 0x14 */
+
+/* Per-player-slot character data descriptor (pl_table_bin 0x481700, 64 bytes per slot; PLW.cd).
+ * Filled by load_tex_player (0x1407B0) from the files load_player (0x199140) reads. PARTIAL. */
+typedef struct CHAR_DATA {
+    /* 0x00 */ u8 *unk_00[4];  /* texture/palette pack pointers (load_tex_player) */
+    /* 0x10 */ u32 unk_10;
+    /* 0x14 */ u8 *anim;       /* animation file (pl_tbl_tbl[char]) loaded at slot base + 0x150000 */
+    /* 0x18 */ u8 *hit;        /* hitbox file (pl_hit_tbl[char]) at slot base + 0x15A000 */
+    /* 0x1C */ u8 *em;         /* CPU AI file (em_tbl_tbl[char]) at slot base + 0x167000 */
+    /* 0x20 */ u8 *unk_20[4];  /* copied to PLW+0x4B4..0x4C0 (pl_type_set) */
+    /* 0x30 */ u8 unk_30[0x10];
+} CHAR_DATA;
 
 /* Player work struct. Layout is PARTIAL; see NOTES.md "PLW evidence log".
  * Unknown regions are padding; field names marked UNVERIFIED are guesses. */
 typedef struct PLW {
     /* @fields PLW size=0x5D0 */
     /* 0x000 */ s8 unk_000; /* pl_ck_sub: must be 1 for attacker (active?) */
-    /* 0x001 */ s8 unk_001; /* damage_set: index into pl_piyo_ctr_tbl (character?) */
+    /* 0x001 */ s8 unk_001; /* character id (= chr_id, load_player); index into pl_piyo_ctr_tbl (damage_set) */
     /* 0x002 */ s8 unk_002[0x1];
     /* 0x003 */ u8 unk_003; /* at_shl_ck: != 0xFF => true (shell/projectile owner?) */
     /* 0x004 */ s8 unk_004; /* damage_set: set to 1 on hit (with unk_005 = 1, unk_006 = 0, step = 0) */
@@ -70,11 +91,18 @@ typedef struct PLW {
     /* 0x03E */ s16 pos_x; /* hit_range_ck adds box x offset */
     /* 0x040 */ s8 unk_040[0x2];
     /* 0x042 */ s16 pos_y; /* hit_range_ck adds box y offset */
-    /* 0x044 */ s8 unk_044[0x60];
+    /* 0x044 */ s8 unk_044[0x5c];
+    /* 0x0A0 */ CHAR_DATA *cd; /* &pl_table_bin[slot] (load_player, pl_local_work_init) */
     /* 0x0A4 */ s8 dir; /* non-zero mirrors box x offset (hit_range_ck); set from unk_1B6 (pl22_win0) */
     /* 0x0A5 */ s8 unk_0A5[0xa];
     /* 0x0AF */ s8 unk_0AF; /* damage_set: index into hit_keeper[] */
-    /* 0x0B0 */ s8 unk_0B0[0x8];
+    /* 0x0B0 */ s8 frm_03; /* char_set3: frame->unk_03 */
+    /* 0x0B1 */ s8 frm_02; /* char_set3: frame->unk_02 */
+    /* 0x0B2 */ s8 frm_time; /* char_set3: frame->time; pl_char_move decrements, advances on 0 */
+    /* 0x0B3 */ u8 frm_flags; /* char_set3: frame->flags; 0xFF when the animation ended (pl_char_move) */
+    /* 0x0B4 */ s16 frm_sprite; /* char_set3: frame->sprite */
+    /* 0x0B6 */ u8 frm_0E; /* char_set3: frame->unk_0E */
+    /* 0x0B7 */ s8 unk_0B7[0x1];
     /* 0x0B8 */ PL_FRAME *frame; /* current animation frame data */
     /* 0x0BC */ s8 unk_0BC[0x84];
     /* 0x140 */ s8 unk_140; /* damage_set: set to 1 by counters */
@@ -102,9 +130,9 @@ typedef struct PLW {
     /* 0x15E */ s8 unk_15E; /* pl_ck_sub: attacker must have 0 */
     /* 0x15F */ s8 unk_15F; /* calc_main: defender non-zero => damage x120/100 (counter hit?) */
     /* 0x160 */ HITBOX *hurt_tbl[3]; /* hurtbox tables: [0] head, [1] body, [2] foot (pl_ck_sub, hit_mark_*) */
-    /* 0x16C */ s8 unk_16C[0x4];
+    /* 0x16C */ HITBOX *box_tbl3; /* pl_type_set: 4th box table of the hit file (meaning unknown; hurt set byte 3?) */
     /* 0x170 */ ATKBOX *atk_tbl; /* attack box table, 32-byte entries, indexed by frame->atk_idx */
-    /* 0x174 */ s8 unk_174[0x4];
+    /* 0x174 */ u8 *hurt_sets; /* pl_type_set: hit file 8-byte hurt sets; hurt_idx = hurt_sets + frame->hurt_set * 8 */
     /* 0x178 */ u8 *hurt_idx; /* current frame's index into hurt_tbl[0..2]; 0 = part absent */
     /* 0x17C */ s8 unk_17C[0x7];
     /* 0x183 */ u8 unk_183; /* pl_ck_sub: defender; compared with atk->unk_1F */
@@ -165,14 +193,18 @@ typedef struct PLW {
     /* 0x202 */ s8 unk_202[0x6];
     /* 0x208 */ s16 unk_208; /* calc_main: groove-mode flag (max/rage?) for groups 3-5 */
     /* 0x20A */ s16 unk_20A; /* damage_set: = pl_piyo_ctr_tbl[unk_001], then 180 (stun timer?) */
-    /* 0x20C */ s8 unk_20C[0x8];
+    /* 0x20C */ s8 unk_20C[0x4];
+    /* 0x210 */ s16 anim_kind; /* pl_char_set: kind (index into anim_kinds) */
+    /* 0x212 */ s8 unk_212[0x2];
     /* 0x214 */ s16 hit_x_other; /* hit_range_ck: world x of the other box (written on the 2nd PLW arg) */
     /* 0x216 */ s16 hit_x_self;
     /* 0x218 */ s16 hit_y_other;
     /* 0x21A */ s16 hit_y_self;
     /* 0x21C */ HITPOS hit_pos[3]; /* per hurtbox part, saved by pl_ck_sub, restored by hit_mark_head/body/foot */
     /* 0x234 */ s16 hit_dist[3]; /* |dx|+|dy| per part (lh in pl_ck_sub); hit_mark_set compares with lhu, picks the smallest */
-    /* 0x23A */ s8 unk_23A[0x12];
+    /* 0x23A */ s8 unk_23A[0x2];
+    /* 0x23C */ s32 anim_no; /* pl_char_set: animation number within kind */
+    /* 0x240 */ s8 unk_240[0xc];
     /* 0x24C */ s16 hit_mark_x; /* hit_mark_sub: spark x = midpoint of hit_x_self/hit_x_other */
     /* 0x24E */ s16 hit_mark_y; /* hit_mark_sub: spark y = midpoint of hit_y_self/hit_y_other */
     /* 0x250 */ s8 unk_250; /* damage_set: 1 on counters */
@@ -184,7 +216,10 @@ typedef struct PLW {
     /* 0x2DC */ s8 unk_2DC[0xbc];
     /* 0x398 */ ATKBOX *hit_atk; /* defender: attack entry that hit (pl_ck_sub); hit_checker -> dm_data_set if set */
     /* 0x39C */ struct PLW *hit_from; /* defender: attacking PLW (pl_ck_sub) */
-    /* 0x3A0 */ s8 unk_3A0[0x10];
+    /* 0x3A0 */ u32 *anim_kinds; /* pl_type_set: anim file + u32[0]; offsets of per-kind frame-offset lists */
+    /* 0x3A4 */ u8 *unk_3A4; /* char_set3: unk_3A8 + frame->unk_0A * 4 */
+    /* 0x3A8 */ u8 *unk_3A8; /* pl_type_set: hit file + u32[0] (4-byte entries) */
+    /* 0x3AC */ s8 unk_3AC[0x4];
     /* 0x3B0 */ struct PLW *opp; /* damage_set: counters need def->opp == attacker; pl_ukemi_set uses it as the other player */
     /* 0x3B4 */ s8 unk_3B4[0xc];
     /* 0x3C0 */ u8 unk_3C0[2]; /* atck_calc: opp->unk_3C0[1] == 0 enables the char-8 modifiers */
@@ -193,7 +228,10 @@ typedef struct PLW {
     /* 0x502 */ s8 unk_502[0x46];
     /* 0x548 */ s8 unk_548; /* calc_main: index into vital_buff0 (player slot?) */
     /* 0x549 */ s8 unk_549; /* atck_calc: chars 0x2D/0x2E with this set => x150% */
-    /* 0x54A */ s8 unk_54A[0x86];
+    /* 0x54A */ s8 chr_id; /* load_player: character 0..47 (copied to unk_001; indexes pl_*_tbl) */
+    /* 0x54B */ s8 unk_54B[0x1];
+    /* 0x54C */ u8 *data_base; /* load_player: RAM_FREE_WORK_START + slot * 0x180000 + 0x200000 */
+    /* 0x550 */ s8 unk_550[0x80];
     /* @end PLW */
 } PLW;
 
@@ -211,8 +249,15 @@ PLW_CHECK(PLW, step, 0x7);
 PLW_CHECK(PLW, owner, 0x18);
 PLW_CHECK(PLW, pos_x, 0x3e);
 PLW_CHECK(PLW, pos_y, 0x42);
+PLW_CHECK(PLW, cd, 0xa0);
 PLW_CHECK(PLW, dir, 0xa4);
 PLW_CHECK(PLW, unk_0AF, 0xaf);
+PLW_CHECK(PLW, frm_03, 0xb0);
+PLW_CHECK(PLW, frm_02, 0xb1);
+PLW_CHECK(PLW, frm_time, 0xb2);
+PLW_CHECK(PLW, frm_flags, 0xb3);
+PLW_CHECK(PLW, frm_sprite, 0xb4);
+PLW_CHECK(PLW, frm_0E, 0xb6);
 PLW_CHECK(PLW, frame, 0xb8);
 PLW_CHECK(PLW, unk_140, 0x140);
 PLW_CHECK(PLW, unk_141, 0x141);
@@ -234,7 +279,9 @@ PLW_CHECK(PLW, unk_15D, 0x15d);
 PLW_CHECK(PLW, unk_15E, 0x15e);
 PLW_CHECK(PLW, unk_15F, 0x15f);
 PLW_CHECK(PLW, hurt_tbl, 0x160);
+PLW_CHECK(PLW, box_tbl3, 0x16c);
 PLW_CHECK(PLW, atk_tbl, 0x170);
+PLW_CHECK(PLW, hurt_sets, 0x174);
 PLW_CHECK(PLW, hurt_idx, 0x178);
 PLW_CHECK(PLW, unk_183, 0x183);
 PLW_CHECK(PLW, unk_184, 0x184);
@@ -272,12 +319,14 @@ PLW_CHECK(PLW, unk_1FB, 0x1fb);
 PLW_CHECK(PLW, unk_200, 0x200);
 PLW_CHECK(PLW, unk_208, 0x208);
 PLW_CHECK(PLW, unk_20A, 0x20a);
+PLW_CHECK(PLW, anim_kind, 0x210);
 PLW_CHECK(PLW, hit_x_other, 0x214);
 PLW_CHECK(PLW, hit_x_self, 0x216);
 PLW_CHECK(PLW, hit_y_other, 0x218);
 PLW_CHECK(PLW, hit_y_self, 0x21a);
 PLW_CHECK(PLW, hit_pos, 0x21c);
 PLW_CHECK(PLW, hit_dist, 0x234);
+PLW_CHECK(PLW, anim_no, 0x23c);
 PLW_CHECK(PLW, hit_mark_x, 0x24c);
 PLW_CHECK(PLW, hit_mark_y, 0x24e);
 PLW_CHECK(PLW, unk_250, 0x250);
@@ -286,11 +335,16 @@ PLW_CHECK(PLW, unk_257, 0x257);
 PLW_CHECK(PLW, unk_2D8, 0x2d8);
 PLW_CHECK(PLW, hit_atk, 0x398);
 PLW_CHECK(PLW, hit_from, 0x39c);
+PLW_CHECK(PLW, anim_kinds, 0x3a0);
+PLW_CHECK(PLW, unk_3A4, 0x3a4);
+PLW_CHECK(PLW, unk_3A8, 0x3a8);
 PLW_CHECK(PLW, opp, 0x3b0);
 PLW_CHECK(PLW, unk_3C0, 0x3c0);
 PLW_CHECK(PLW, unk_500, 0x500);
 PLW_CHECK(PLW, unk_548, 0x548);
 PLW_CHECK(PLW, unk_549, 0x549);
+PLW_CHECK(PLW, chr_id, 0x54a);
+PLW_CHECK(PLW, data_base, 0x54c);
 /* @endchecks PLW */
 PLW_CHECK(ATKBOX, unk_1F, 0x1F);
 PLW_CHECK(PL_FRAME, atk_idx, 0x9);

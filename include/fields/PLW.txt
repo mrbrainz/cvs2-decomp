@@ -1,6 +1,6 @@
 # PLW field list -> include/plw.h via tools/gen_struct.py. Names UNVERIFIED unless noted; evidence in comments / NOTES.md.
 0x000 s8 unk_000            # pl_ck_sub: must be 1 for attacker (active?)
-0x001 s8 unk_001            # damage_set: index into pl_piyo_ctr_tbl (character?)
+0x001 s8 unk_001            # character id (= chr_id, load_player); index into pl_piyo_ctr_tbl (damage_set)
 0x003 u8 unk_003            # at_shl_ck: != 0xFF => true (shell/projectile owner?)
 0x004 s8 unk_004            # damage_set: set to 1 on hit (with unk_005 = 1, unk_006 = 0, step = 0)
 0x005 s8 unk_005            # hit_check_sub: 1 or 3 => do not snapshot (keep_p1/2)
@@ -9,8 +9,15 @@
 0x018 PLW* owner             # calc_main: damage source when at_shl_ck(wk) (projectile's owner)
 0x03E s16 pos_x             # hit_range_ck adds box x offset
 0x042 s16 pos_y             # hit_range_ck adds box y offset
+0x0A0 CHAR_DATA* cd          # &pl_table_bin[slot] (load_player, pl_local_work_init)
 0x0A4 s8 dir                # non-zero mirrors box x offset (hit_range_ck); set from unk_1B6 (pl22_win0)
 0x0AF s8 unk_0AF            # damage_set: index into hit_keeper[]
+0x0B0 s8 frm_03             # char_set3: frame->unk_03
+0x0B1 s8 frm_02             # char_set3: frame->unk_02
+0x0B2 s8 frm_time           # char_set3: frame->time; pl_char_move decrements, advances on 0
+0x0B3 u8 frm_flags          # char_set3: frame->flags; 0xFF when the animation ended (pl_char_move)
+0x0B4 s16 frm_sprite        # char_set3: frame->sprite
+0x0B6 u8 frm_0E             # char_set3: frame->unk_0E
 0x0B8 PL_FRAME* frame       # current animation frame data
 0x140 s8 unk_140            # damage_set: set to 1 by counters
 0x141 s8 unk_141            # damage_set: set to 2 on guard crush
@@ -32,7 +39,9 @@
 0x15E s8 unk_15E            # pl_ck_sub: attacker must have 0
 0x15F s8 unk_15F            # calc_main: defender non-zero => damage x120/100 (counter hit?)
 0x160 HITBOX* hurt_tbl[3]   # hurtbox tables: [0] head, [1] body, [2] foot (pl_ck_sub, hit_mark_*)
+0x16C HITBOX* box_tbl3      # pl_type_set: 4th box table of the hit file (meaning unknown; hurt set byte 3?)
 0x170 ATKBOX* atk_tbl       # attack box table, 32-byte entries, indexed by frame->atk_idx
+0x174 u8* hurt_sets         # pl_type_set: hit file 8-byte hurt sets; hurt_idx = hurt_sets + frame->hurt_set * 8
 0x178 u8* hurt_idx          # current frame's index into hurt_tbl[0..2]; 0 = part absent
 0x183 u8 unk_183            # pl_ck_sub: defender; compared with atk->unk_1F
 0x184 u8 unk_184            # calc_main: defender combo scaling input (hit count?)
@@ -70,12 +79,14 @@
 0x200 s16 unk_200           # cmd_sp_upper_ck: set to 3
 0x208 s16 unk_208           # calc_main: groove-mode flag (max/rage?) for groups 3-5
 0x20A s16 unk_20A           # damage_set: = pl_piyo_ctr_tbl[unk_001], then 180 (stun timer?)
+0x210 s16 anim_kind         # pl_char_set: kind (index into anim_kinds)
 0x214 s16 hit_x_other       # hit_range_ck: world x of the other box (written on the 2nd PLW arg)
 0x216 s16 hit_x_self
 0x218 s16 hit_y_other
 0x21A s16 hit_y_self
 0x21C HITPOS hit_pos[3]     # per hurtbox part, saved by pl_ck_sub, restored by hit_mark_head/body/foot
 0x234 s16 hit_dist[3]       # |dx|+|dy| per part (lh in pl_ck_sub); hit_mark_set compares with lhu, picks the smallest
+0x23C s32 anim_no           # pl_char_set: animation number within kind
 0x24C s16 hit_mark_x          # hit_mark_sub: spark x = midpoint of hit_x_self/hit_x_other
 0x24E s16 hit_mark_y          # hit_mark_sub: spark y = midpoint of hit_y_self/hit_y_other
 0x250 s8 unk_250            # damage_set: 1 on counters
@@ -84,8 +95,13 @@
 0x2D8 s8 unk_2D8[4]         # cmd_sp_upper_ck: passed to cmd_236236p_check/combo_punch; size unknown
 0x398 ATKBOX* hit_atk       # defender: attack entry that hit (pl_ck_sub); hit_checker -> dm_data_set if set
 0x39C PLW* hit_from         # defender: attacking PLW (pl_ck_sub)
+0x3A0 u32* anim_kinds       # pl_type_set: anim file + u32[0]; offsets of per-kind frame-offset lists
+0x3A4 u8* unk_3A4           # char_set3: unk_3A8 + frame->unk_0A * 4
+0x3A8 u8* unk_3A8           # pl_type_set: hit file + u32[0] (4-byte entries)
 0x3B0 PLW* opp              # damage_set: counters need def->opp == attacker; pl_ukemi_set uses it as the other player
 0x3C0 u8 unk_3C0[2]         # atck_calc: opp->unk_3C0[1] == 0 enables the char-8 modifiers
 0x500 u16 unk_500           # grd_enable_ck: bit 3 enables guarding when unk_549 == 0 (input flags? UNVERIFIED)
 0x548 s8 unk_548            # calc_main: index into vital_buff0 (player slot?)
 0x549 s8 unk_549            # atck_calc: chars 0x2D/0x2E with this set => x150%
+0x54A s8 chr_id             # load_player: character 0..47 (copied to unk_001; indexes pl_*_tbl)
+0x54C u8* data_base         # load_player: RAM_FREE_WORK_START + slot * 0x180000 + 0x200000

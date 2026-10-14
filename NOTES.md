@@ -114,6 +114,17 @@ Call chain: `player_check` → `pl_ck_sub(atk, def)` (0x1463A0) → `hit_range_c
 - Scratch C for `tools/cmpfn.py` goes in `try/` (gitignored); `build/` is wiped by re-splits.
 - PLW is generated: edit `include/fields/PLW.txt`, run `tools/gen_struct.py include/plw.h` (padding + `PLW_CHECK` offset asserts).
 
+## Character data files (Phase 2, 2026-10-14)
+- **Loading** (`load_player` 0x199140 / `load_req_player`): character id = PLW+0x54A (copied to +0x001). Slot base = `RAM_FREE_WORK_START` + slot × 0x180000 + 0x200000 (PLW+0x54C). `LoadBin(file, dest, 1)` for `pl_pak_tbl[ch]` (→ base), `pl_tbl_tbl[ch]` (→ base+0x150000, animations), `pl_hit_tbl[ch]` (→ base+0x15A000, boxes), `em_tbl_tbl[ch]` (→ base+0x167000, CPU AI). Tables at 0x3CC150/1B0/210/270, 48 × u16 each (48 characters; files 347..490 in groups of 3, AI 299..346).
+- **File numbers** (`LoadBin` 0x13C5C0): `(afs << 16) | entry`, afs 0 ⇒ 2, i.e. `ADXF_OpenAfs(2, entry)` = `disc/PS2/AFS02.AFS`. AFS header: `AFS\0`, count, then (offset, size) pairs. `disc/PS2/0FLIST.DIR` lists afs00..03. `tools/afs.py`.
+- PLW+0xA0 = `CHAR_DATA*` = `&pl_table_bin[slot]` (64 bytes); `load_tex_player` (0x1407B0) sets +0x14 anim, +0x18 hit, +0x1C em to the load addresses. All file-internal pointers are u32 offsets from the file start.
+- **Hit file** (`pl_type_set` 0x272A10): u32[0] → 4-byte entries (PLW+0x3A8, indexed by frame+0x0A); u32[1] → 8-byte **hurt sets** (PLW+0x174; bytes 0/1/2 = head/body/foot box index, 0 = none; bytes 3..7 unknown); u32[2] → u32[5] offsets: head, body, foot HITBOX tables (PLW+0x160/164/168), a 4th box table (PLW+0x16C, unknown use), ATKBOX table (PLW+0x170). u32[3..6] used elsewhere (not traced).
+- **Anim file**: u32[0] → u32 kind offsets (PLW+0x3A0); kind → u32 offsets per animation number → 20-byte `PL_FRAME` records. pl00 has 12 kind slots but only 4 distinct lists (4..11 alias 0..3). `pl_char_set(wk, kind, no)` (0x1A31F0) stores kind/no at +0x210/+0x23C, `frame = anim + list[no]`, then `char_set3` (0x1A33C0) copies frame fields to PLW (+0xB0..0xB6), sets `hurt_idx = hurt_sets + hurt_set*8` and PLW+0x3A4, plays frame sound.
+- **Playback** (`pl_char_move` 0x1A3110): if the current frame has flag 0x40, hold (+0xB3 = 0xFF). Else decrement +0xB2; at 0 advance 20 bytes; if the previous frame had flag 0x80 the record reached is a jump: `frame = anim + *(u32*)frame` (loops). Returns +0xB3 & 0x80 (animation ended).
+- Guard animations: `pl_char_set(wk, 1, 12)` standing, `(1, 15)` crouching (grd_enable_ck auto-guard).
+- Box coordinates: negative x = in front of the character in the data (attack boxes and leaning heads have x < 0); `dir` mirrors. Idle (kind 0 no 0) is a 6-frame loop; crouch (0/1) has lower boxes.
+- `tools/framedata.py <ch> [kind]` dumps every animation (frames, durations, hurtboxes, attack boxes + raw ATKBOX bytes) from the AFS files. Output is disc-derived: keep it under `assets/` (gitignored).
+
 ## Ghidra scripting
 - `tools/ghidra.sh <Script.java> args…` runs scripts from `tools/ghidra/` against a read-only snapshot (works while GUI is open). `Decomp.java fn…` prints C and references.
 
