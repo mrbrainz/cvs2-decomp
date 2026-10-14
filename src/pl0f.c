@@ -59,7 +59,19 @@ INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_appear1);
 
 INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_appear2);
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_appear3);
+void pl0f_appear3();
+void pl0f_appear3(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 = 1;
+        wk->unk_005 = 0;
+        wk->unk_006 = 0;
+        wk->step = 0;
+        wk->unk_1B4[0] = 0;
+        pl_char_set(wk, 0, 0);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_atck);
 
@@ -277,15 +289,45 @@ void pl0f_sp060(PLW *wk) {
     pl_char_set(wk, 2, 0x1E);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp061);
+void pl0f_sp061();
+void pl0f_sp061(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal();
+        return;
+    }
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        cam_shake_set(0U);
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp07);
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp070);
+void pl0f_sp070();
+void pl0f_sp070(PLW *wk) {
+    wk->step += 1;
+    wk->unk_01C[6] = wk->dir;
+    wk->unk_1AF = 0;
+    wk->unk_142 = 2;
+    combo_calc();
+    pl_char_set(wk, 2, 0x2B);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp071);
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp072);
+void pl0f_sp072();
+void pl0f_sp072(PLW *wk) {
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 0;
+        super_time_set(wk);
+        M2C_FIELD(wk, s16 *, 0x1E) = 0x30;
+        M2C_FIELD(wk, s16 *, 0x1FC) = 4;
+        wk->unk_1B4[1] = 1;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp073);
 
@@ -340,7 +382,15 @@ void pl0f_sp0a0(PLW *wk) {
     pl_char_set(wk, 2, 0x20);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp0a1);
+void pl0f_sp0a1();
+void pl0f_sp0a1(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 1;
+        pl_spcom_ef(wk, 0x1B, 0x38);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp0a2);
 

@@ -41,7 +41,17 @@ void cs_c_edit_06(void) {
     screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 8), 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_07);
+void cs_c_edit_07();
+void cs_c_edit_07(void) {
+    if (screen_fade_ck() == 0) {
+        Work_chain_init(5);
+        Sys->unk_000[4] = 0;
+        Sys->unk_000[5] = 0;
+        Sys->unk_000[6] = 0;
+        M2C_FIELD(Sys, s16 *, 8) = 0;
+        M2C_FIELD(Sys, s16 *, 0xA) = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_xx);
 

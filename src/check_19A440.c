@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 s32 nfDisp_Sprite(s32, PLW *);
 extern s32 np;
 void nfDisp();
@@ -26,7 +27,10 @@ INCLUDE_ASM("asm/nonmatchings/check_19A440", check_code);
 
 INCLUDE_ASM("asm/nonmatchings/check_19A440", check_ascii);
 
-INCLUDE_ASM("asm/nonmatchings/check_19A440", nfSetColor);
+void nfSetColor();
+void nfSetColor(PLW *wk) {
+    M2C_FIELD(np, PLW **, 0x14C4) = wk;
+}
 
 INCLUDE_ASM("asm/nonmatchings/check_19A440", nfSetSize);
 

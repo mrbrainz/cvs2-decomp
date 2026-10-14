@@ -18,7 +18,17 @@ void gr_move0007();
 void gr_move0004();
 void cs_replay03();
 
-INCLUDE_ASM("asm/nonmatchings/gr", ReplayModeMain);
+M2C_UNK gr_mes_disp();
+extern void (*cs_replay_jmp__57[])();
+extern s32 draw_dm23[];
+void ReplayModeMain();
+void ReplayModeMain(void) {
+    cs_replay_jmp__57[Sys->unk_000[3]]();
+    Work_move(5);
+    Work_move(3);
+    gr_mes_disp();
+    GameTransSet(draw_dm23);
+}
 
 INCLUDE_ASM("asm/nonmatchings/gr", cs_replay00_sub);
 

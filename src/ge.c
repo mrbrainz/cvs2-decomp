@@ -15,7 +15,15 @@ s32 ex_usable_check();
 
 INCLUDE_ASM("asm/nonmatchings/ge", spr_window_set);
 
-INCLUDE_ASM("asm/nonmatchings/ge", GrooveEditMain);
+extern s32 draw_dm23[];
+extern void (*groove_main_jp__75[])();
+void GrooveEditMain();
+void GrooveEditMain(void) {
+    groove_main_jp__75[Sys->unk_000[3]]();
+    Work_move(5);
+    Work_move(3);
+    GameTransSet(draw_dm23);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", groove_edit00);
 
@@ -75,7 +83,14 @@ INCLUDE_ASM("asm/nonmatchings/ge", mode_load);
 
 INCLUDE_ASM("asm/nonmatchings/ge", groove_edit03);
 
-INCLUDE_ASM("asm/nonmatchings/ge", groove_edit04);
+void groove_edit04();
+void groove_edit04(void) {
+    if (M2C_FIELD(Sys, s16 *, 8) == 0x1F) {
+        screen_fade_set(-1, 0x1E, 1);
+        Sys->unk_000[3] = 5;
+    }
+    M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) - 1);
+}
 
 M2C_UNK Work_chain_init(M2C_UNK);
 M2C_UNK demo_exit_sub();

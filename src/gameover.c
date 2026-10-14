@@ -55,7 +55,14 @@ INCLUDE_ASM("asm/nonmatchings/gameover", mdl_pos_set);
 
 INCLUDE_ASM("asm/nonmatchings/gameover", mdl_rot_set);
 
-INCLUDE_ASM("asm/nonmatchings/gameover", rate_add);
+void rate_add();
+void rate_add(void *arg0) {
+    M2C_FIELD(arg0, f32 *, 0x30) = (f32) (M2C_FIELD(arg0, f32 *, 0x30) + M2C_FIELD(arg0, f32 *, 0x54));
+    M2C_FIELD(arg0, f32 *, 0x34) = (f32) (M2C_FIELD(arg0, f32 *, 0x34) + M2C_FIELD(arg0, f32 *, 0x58));
+    M2C_FIELD(arg0, f32 *, 0x38) = (f32) (M2C_FIELD(arg0, f32 *, 0x38) + M2C_FIELD(arg0, f32 *, 0x5C));
+    M2C_FIELD(arg0, f32 *, 0x80) = (f32) (M2C_FIELD(arg0, f32 *, 0x80) + M2C_FIELD(arg0, f32 *, 0x74));
+    M2C_FIELD(arg0, f32 *, 0x84) = (f32) (M2C_FIELD(arg0, f32 *, 0x84) + M2C_FIELD(arg0, f32 *, 0x78));
+}
 
 INCLUDE_ASM("asm/nonmatchings/gameover", name_entry_move);
 

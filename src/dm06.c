@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void dm06_id11_move();
 void dm06_id11_init();
 void dm06_id10_init();
@@ -99,7 +100,16 @@ void dm06_id09(PLW *wk) {
     dm06_id09_jmp__348[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id09_init);
+void dm06_id09_init();
+void dm06_id09_init(PLW *wk) {
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= M2C_FIELD(wk, s16 *, 0x1C)) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 1;
+        M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) & ~0xE);
+        M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) | 0x4000);
+        dm06_id09_move(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id09_move);
 

@@ -78,7 +78,21 @@ INCLUDE_ASM("asm/nonmatchings/body", round_timer_calc);
 
 INCLUDE_ASM("asm/nonmatchings/body", game_move_sub);
 
-INCLUDE_ASM("asm/nonmatchings/body", game_sort_sub);
+M2C_UNK Hitck_trans(M2C_UNK);
+M2C_UNK Player_trans();
+s32 WorkStackSort();
+M2C_UNK Work_trans(M2C_UNK);
+s32 game_sort_sub(void) {
+    WorkStackClear();
+    Player_trans();
+    Hitck_trans(0x80);
+    Work_trans(0);
+    Work_trans(1);
+    Work_trans(2);
+    Work_trans(3);
+    Work_trans(4);
+    return WorkStackSort();
+}
 
 INCLUDE_ASM("asm/nonmatchings/body", game_round_end_ck);
 
@@ -98,13 +112,35 @@ INCLUDE_ASM("asm/nonmatchings/body", round_win_cnt_up);
 
 INCLUDE_ASM("asm/nonmatchings/body", complete_check);
 
-INCLUDE_ASM("asm/nonmatchings/body", ToSelect);
+void ToSelect();
+void ToSelect(void) {
+    Sys->unk_000[2] = 0;
+    Sys->unk_000[3] = 0;
+    Sys->unk_000[4] = 0;
+    Sys->unk_000[3] = 0;
+    Sys->unk_000[5] = 0;
+    Sys->unk_000[6] = 0;
+    Sys->unk_000[7] = 0;
+    Sys->unk_03B[0xC8] = 0;
+    Sys->unk_000[0x2C] = 3;
+    Sys->unk_03B[0xC9] = 3;
+}
 
 INCLUDE_ASM("asm/nonmatchings/body", ToFileSelect);
 
 INCLUDE_ASM("asm/nonmatchings/body", ToFileSelect2);
 
-INCLUDE_ASM("asm/nonmatchings/body", ToReplayResult);
+void ToReplayResult();
+void ToReplayResult(void) {
+    Sys->unk_000[7] = 0;
+    Sys->unk_000[6] = 0;
+    Sys->unk_000[5] = 0;
+    M2C_FIELD(Sys, s16 *, 0x16) = 0;
+    Sys->unk_13F[1] = 0;
+    Replay_stop();
+    Sys->unk_000[3] = 8;
+    Sys->unk_000[4] = 0;
+}
 
 void turbo_init();
 void turbo_init(void) {
@@ -142,7 +178,7 @@ INCLUDE_ASM("asm/nonmatchings/body", pl_color_ck);
 
 M2C_UNK GameTransSet(M2C_UNK *);
 M2C_UNK game_move_sub();
-M2C_UNK game_sort_sub();
+s32 game_sort_sub();
 M2C_UNK nando_move();
 extern u8 draw_game[];
 void PlDemoMove();

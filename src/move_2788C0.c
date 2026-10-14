@@ -38,7 +38,16 @@ INCLUDE_ASM("asm/nonmatchings/move_2788C0", type_0004);
 
 INCLUDE_ASM("asm/nonmatchings/move_2788C0", move_0400);
 
-INCLUDE_ASM("asm/nonmatchings/move_2788C0", move_0401);
+void move_0401();
+void move_0401(void *arg0) {
+    M2C_FIELD(arg0, s16 *, 0x1C) = (s16) (M2C_FIELD(arg0, s16 *, 0x1C) - 1);
+    if (M2C_FIELD(arg0, s16 *, 0x1C) <= 0) {
+        M2C_FIELD(arg0, s8 *, 7) = (s8) (M2C_FIELD(arg0, s8 *, 7) + 1);
+        ef_char_set(arg0, M2C_FIELD(arg0, void **, 0xC0), (void *)4);
+    }
+    pl_jump_sub(arg0);
+    ef_char_move(arg0);
+}
 
 M2C_UNK pl_jump_sub();
 void move_0402();

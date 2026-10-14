@@ -73,11 +73,42 @@ void vs17_appear0_00202370(PLW *wk) {
     pl_char_set(wk, 0, 0x52);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl12", vs17_appear1_00202390);
+void vs17_appear1_00202390();
+void vs17_appear1_00202390(PLW *wk) {
+    if (Sys->unk_13F[3] == 0) {
+        pl_char_move(wk);
+        if ((s8) wk->frm_flags < 0) {
+            wk->step += 1;
+            pl_char_set(wk, 0, 0x53);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl12", vs17_appear2);
+void vs17_appear2();
+void vs17_appear2(PLW *wk) {
+    PLW *temp_s0;
 
-INCLUDE_ASM("asm/nonmatchings/pl12", vs17_appear3);
+    temp_s0 = wk->opp;
+    pl_char_move(wk);
+    if (temp_s0->frm_03 == 2) {
+        wk->step += 1;
+        pl_char_set(wk, 0, 0x54);
+    }
+}
+
+void vs17_appear3();
+void vs17_appear3(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 = 1;
+        wk->unk_005 = 0;
+        wk->unk_006 = 0;
+        wk->step = 0;
+        wk->unk_1B4[0] = 0;
+        pl_char_set(wk, 0, 0);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 void vs29_appear0(PLW *wk) {
     wk->step += 1;
@@ -234,7 +265,15 @@ void pl12_sp50(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0x15);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp51);
+void pl12_sp51();
+void pl12_sp51(PLW *wk) {
+    if (wk->frm_03 == 2) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 1;
+        pl_spcom_ef(wk, 0, 0x70);
+    }
+    pl_char_move(wk);
+}
 
 M2C_UNK super_time_set(PLW *);
 void pl12_sp52();
@@ -257,7 +296,15 @@ void pl12_sp6(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp60);
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp61);
+void pl12_sp61();
+void pl12_sp61(PLW *wk) {
+    if (wk->frm_03 == 2) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 1;
+        pl_spcom_ef(wk, 0, 0x34);
+    }
+    pl_char_move(wk);
+}
 
 void pl12_sp62();
 void pl12_sp62(PLW *wk) {
@@ -342,4 +389,14 @@ INCLUDE_ASM("asm/nonmatchings/pl12", pl12_nage2);
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_jnage0);
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_jnage1);
+void pl12_jnage1();
+void pl12_jnage1(PLW *wk) {
+    pl_jump_sub();
+    if (land_pos_ck((s32) wk) == 1) {
+        land_pos_set(wk);
+        wk->unk_157 = 0;
+        pl_to_normal(wk);
+        return;
+    }
+    pl_char_move(wk);
+}

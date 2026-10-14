@@ -74,7 +74,15 @@ INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_21_01);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_21_02);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_21_03);
+M2C_UNK lobby_act_21_00();
+extern s8 lobby_cursor[8];
+void lobby_act_21_03();
+void lobby_act_21_03(void) {
+    lobby_cursor[2] = 0;
+    lobby_cursor[1] = 0;
+    lobby_cursor[0] = 0;
+    lobby_act_21_00();
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_22_00);
 
@@ -253,7 +261,11 @@ INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_05_03);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", To_ReadyBattle);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_16);
+extern void (*lobby_act_16_jmp__1525[])();
+void lobby_act_16();
+void lobby_act_16(void) {
+    lobby_act_16_jmp__1525[COM_R_No_2]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_16_00);
 
@@ -482,53 +494,145 @@ INCLUDE_ASM("asm/nonmatchings/lobby", GetMaxBlockNumber);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", GetMaxLine);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_00);
+extern void (*lobby_act_00_jmp__3345[])();
+void lobby_act_00();
+void lobby_act_00(void) {
+    lobby_act_00_jmp__3345[COM_R_No_2]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_01);
+extern void (*lobby_act_01_jmp__3350[])();
+void lobby_act_01();
+void lobby_act_01(void) {
+    lobby_act_01_jmp__3350[COM_R_No_2]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_02);
+extern void (*lobby_act_02_jmp__3355[])();
+void lobby_act_02();
+void lobby_act_02(void) {
+    lobby_act_02_jmp__3355[COM_R_No_2]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_03);
+extern void (*lobby_act_03_jmp__3360[])();
+void lobby_act_03();
+void lobby_act_03(void) {
+    lobby_act_03_jmp__3360[COM_R_No_2]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_04);
+extern void (*lobby_act_04_jmp__3365[])();
+void lobby_act_04();
+void lobby_act_04(void) {
+    lobby_act_04_jmp__3365[COM_R_No_2]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_05);
+extern void (*lobby_act_05_jmp__3370[])();
+void lobby_act_05();
+void lobby_act_05(void) {
+    lobby_act_05_jmp__3370[COM_R_No_2]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_06);
+extern void (*lobby_act_06_jmp__3375[])();
+void lobby_act_06();
+void lobby_act_06(void) {
+    lobby_act_06_jmp__3375[COM_R_No_2]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_07);
+extern void (*lobby_act_07_jmp__3380[])();
+void lobby_act_07();
+void lobby_act_07(void) {
+    lobby_act_07_jmp__3380[COM_R_No_2]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_08);
+extern void (*lobby_act_08_jmp__3385[])();
+void lobby_act_08();
+void lobby_act_08(void) {
+    lobby_act_08_jmp__3385[COM_R_No_2]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_11);
+extern void (*lobby_act_11_jmp__3390[])();
+void lobby_act_11();
+void lobby_act_11(void) {
+    lobby_act_11_jmp__3390[COM_R_No_2]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_13);
+extern void (*lobby_act_13_jmp__3395[])();
+void lobby_act_13();
+void lobby_act_13(void) {
+    lobby_act_13_jmp__3395[COM_R_No_2]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_14);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_17);
+extern void (*lobby_act_17_jmp__3405[])();
+void lobby_act_17();
+void lobby_act_17(void) {
+    lobby_act_17_jmp__3405[COM_R_No_2]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_18);
+extern void (*lobby_act_18_jmp__3410[])();
+void lobby_act_18();
+void lobby_act_18(void) {
+    lobby_act_18_jmp__3410[COM_R_No_2]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_19);
+extern void (*lobby_act_19_jmp__3415[])();
+void lobby_act_19();
+void lobby_act_19(void) {
+    lobby_act_19_jmp__3415[COM_R_No_2]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_20);
+extern void (*lobby_act_20_jmp__3420[])();
+void lobby_act_20();
+void lobby_act_20(void) {
+    lobby_act_20_jmp__3420[COM_R_No_2]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_21);
+extern void (*lobby_act_21_jmp__3425[])();
+void lobby_act_21();
+void lobby_act_21(void) {
+    lobby_act_21_jmp__3425[COM_R_No_2]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_22);
+extern void (*lobby_act_22_jmp__3430[2])();
+void lobby_act_22();
+void lobby_act_22(void) {
+    lobby_act_22_jmp__3430[COM_R_No_2]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_23);
+extern void (*lobby_act_23_jmp__3435[])();
+void lobby_act_23();
+void lobby_act_23(void) {
+    lobby_act_23_jmp__3435[COM_R_No_2]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_24);
+extern void (*lobby_act_24_jmp__3440[])();
+void lobby_act_24();
+void lobby_act_24(void) {
+    lobby_act_24_jmp__3440[COM_R_No_2]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_25);
+extern void (*lobby_act_25_jmp__3445[])();
+void lobby_act_25();
+void lobby_act_25(void) {
+    lobby_act_25_jmp__3445[COM_R_No_2]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_26);
+extern void (*lobby_act_26_jmp__3450[])();
+void lobby_act_26();
+void lobby_act_26(void) {
+    lobby_act_26_jmp__3450[COM_R_No_2]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_27);
+extern void (*lobby_act_27_jmp__3455[])();
+void lobby_act_27();
+void lobby_act_27(void) {
+    lobby_act_27_jmp__3455[COM_R_No_2]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_28);
+extern void (*lobby_act_28_jmp__3460[])();
+void lobby_act_28();
+void lobby_act_28(void) {
+    lobby_act_28_jmp__3460[COM_R_No_2]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_search);
 
@@ -764,7 +868,12 @@ void Send_EndUserRegist(void) {
     Write_Socket((void *)send_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_KDDICharges);
+M2C_UNK GetRecvData32(M2C_UNK *, u8 *);
+extern M2C_UNK USER_MONEY;
+void Acc_KDDICharges();
+void Acc_KDDICharges(void) {
+    GetRecvData32(&USER_MONEY, recv_work);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RankRanking);
 
@@ -832,7 +941,12 @@ void Send_Req_PlazaExit(void) {
     Write_Socket((void *)send_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RoomMax);
+M2C_UNK GetRecvData16(M2C_UNK *, u8 *);
+extern M2C_UNK ROOM_SUU;
+void Acc_RoomMax();
+void Acc_RoomMax(void) {
+    GetRecvData16(&ROOM_SUU, recv_work);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RoomTitle);
 
@@ -872,7 +986,11 @@ void Acc_RoomRemove(void) {
     GetRecvDataString((void *)anser_string, (void *)recv_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_WaitJoin);
+extern M2C_UNK wait_join;
+void Acc_WaitJoin();
+void Acc_WaitJoin(void) {
+    GetRecvData16(&wait_join, recv_work);
+}
 
 void Send_Req_RoomExit();
 void Send_Req_RoomExit(void) {
@@ -1024,7 +1142,11 @@ INCLUDE_ASM("asm/nonmatchings/lobby", Send_PatchPing);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TopRankingTag);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TopRankingSuu);
+extern M2C_UNK top_ranker_suu;
+void Acc_TopRankingSuu();
+void Acc_TopRankingSuu(void) {
+    GetRecvData16(&top_ranker_suu, recv_work);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TopRanking);
 
@@ -1084,7 +1206,12 @@ INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PubInfomation);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PubTextData);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PubTime);
+M2C_UNK GetRecvData16(M2C_UNK *, u8 *);
+extern M2C_UNK Disp_pub_timer;
+void Acc_PubTime();
+void Acc_PubTime(void) {
+    GetRecvData16(&Disp_pub_timer, recv_work);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PubGraphHeader);
 
@@ -1207,7 +1334,11 @@ INCLUDE_ASM("asm/nonmatchings/lobby", Acc_FightAnswerTour);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TrEndSignal);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TournamentStatus);
+extern u8 Tournament_status;
+void Acc_TournamentStatus();
+void Acc_TournamentStatus(void) {
+    Tournament_status = *recv_work;
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TourEntryJoin);
 
@@ -1229,7 +1360,11 @@ INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TournamentBlock);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TrEntryTime);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TrStartSignal);
+extern M2C_UNK TOURNAMENT_NUMBER;
+void Acc_TrStartSignal();
+void Acc_TrStartSignal(void) {
+    GetRecvData16(&TOURNAMENT_NUMBER, recv_work);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TrEntryListAuto);
 

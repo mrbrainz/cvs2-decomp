@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*pshl20_00_mov_jp__57[])();
 void pshl20_000_mov();
 typedef long long s64;
@@ -24,7 +25,14 @@ void pshl20_000_mov(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl20", move_free_002AD670);
 
-INCLUDE_ASM("asm/nonmatchings/pshl20", move_damg_002AD700);
+void pshl_tbl_set2(s32, s32);
+void move_damg_002AD700();
+void move_damg_002AD700(s32 a0) {
+    M2C_FIELD(a0, s8 *, 0) = 1;
+    M2C_FIELD(a0, s16 *, 0x144) = 0xFF;
+    M2C_FIELD(a0, s8 *, 5) = 0;
+    pshl_tbl_set2(a0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl20", pshl20_000_die);
 

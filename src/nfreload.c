@@ -1,10 +1,28 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern s8 load_w[];
 s8 LoadBusyCheck();
 void nfReload_Init();
 
-INCLUDE_ASM("asm/nonmatchings/nfreload", FcloseForce);
+M2C_UNK ADXF_Close(s32);
+s32 ADXF_GetStat(s32);
+M2C_UNK LoadTask();
+M2C_UNK flFlip(M2C_UNK);
+extern s32 adxf;
+void FcloseForce();
+void FcloseForce(void) {
+    if (adxf != 0) {
+loop_1:
+        if (ADXF_GetStat(adxf) == 2) {
+            LoadTask();
+            flFlip(0);
+            goto loop_1;
+        }
+        ADXF_Close(adxf);
+        adxf = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/nfreload", LoadBin);
 

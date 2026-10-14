@@ -47,7 +47,13 @@ INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_round_set);
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", round_common_set);
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", round_etc_set);
+void round_etc_set();
+void round_etc_set(void *arg0, s32 arg1) {
+    round_etc_set_sub(arg0, (arg1 & 0xFF) + 0xA);
+    if (arg1 == 0) {
+        round_etc_set_sub(arg0, Sys->unk_03B[0xC6] + 1);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", round_etc_set_sub);
 

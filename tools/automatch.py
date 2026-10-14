@@ -383,13 +383,19 @@ def _apply_one(s, tu, fn):
 
 
 def _build_ok():
-    return "OK: byte-identical" in sh("ninja").stdout
+    r = sh("ninja")
+    if r.returncode:
+        return False
+    # "no work to do" prints no check line: run the check itself
+    return "OK: byte-identical" in sh(f"{PY} -I tools/check.py build/SLUS_202.46 disc/SLUS_202.46").stdout
 
 
 def _apply_batch(path, orig, tu, fns):
     """Apply fns to orig and build once; bisect on failure. Returns (source, kept fns)."""
     new, used = orig, []
     for fn in fns:
+        if not os.path.exists(f"{OUT}/{fn}.c"):
+            continue  # draft missing (e.g. tried in another checkout)
         n = _apply_one(new, tu, fn)
         if n:
             new, used = n, used + [fn]

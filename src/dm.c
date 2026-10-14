@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void judge_mark_add();
 
 extern u8 hs_timer_tbl[];
@@ -1304,7 +1305,20 @@ void total_calc(PLW *wk, ATKBOX *ab) {
     if (ab->kind == 3 && wk->unk_144 < 0) wk->unk_144 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", calc_die_set);
+void calc_die_set(PLW *atk, PLW *def) {
+    def->unk_144 = -1;
+    M2C_FIELD(def, s16 *, 0x146) = -1;
+    def->unk_1A1 = 0;
+    def->unk_004 = 1;
+    def->unk_005 = 1;
+    def->unk_006 = 0;
+    def->step = 0;
+    if ((u8) def->unk_18E == 0) {
+        dm_calc_die(def);
+        return;
+    }
+    no_guard_set(atk, def);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", sp_point_set);
 

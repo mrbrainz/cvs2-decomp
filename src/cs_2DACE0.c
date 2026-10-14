@@ -353,9 +353,15 @@ void dummy_set_def(void) {
     memcpy((void *)CS_Train_Work, (void *)train_def_tbl, 8);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", player_set_def);
+void player_set_def();
+void player_set_def(void) {
+    memcpy((s32 *) (CS_Train_Work + 8), (s32 *) (train_def_tbl + 8), 8);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", train_opt_def);
+void train_opt_def();
+void train_opt_def(void) {
+    memcpy((s32 *) (CS_Train_Work + 0x10), (s32 *) (train_def_tbl + 0x10), 8);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", pause_se);
 

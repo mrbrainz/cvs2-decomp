@@ -53,7 +53,20 @@ INCLUDE_ASM("asm/nonmatchings/pl18", vs04_appear1);
 
 INCLUDE_ASM("asm/nonmatchings/pl18", vs04_appear2);
 
-INCLUDE_ASM("asm/nonmatchings/pl18", vs04_appear3);
+void vs04_appear3();
+void vs04_appear3(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 = 1;
+        wk->unk_005 = 0;
+        wk->unk_006 = 0;
+        wk->step = 0;
+        wk->unk_1B1[1] = 0;
+        wk->unk_1B4[0] = 0;
+        pl_char_set(wk, 0, 0);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl18", pl18_atck);
 
@@ -157,7 +170,15 @@ void pl18_sp10(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 3);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl18", pl18_sp11);
+void pl18_sp11();
+void pl18_sp11(PLW *wk) {
+    if (wk->frm_03 == 2) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 1;
+        pl_spcom_ef(wk, 0, 0x60);
+    }
+    pl_char_move(wk);
+}
 
 M2C_UNK super_time_set(PLW *);
 void pl18_sp12();
@@ -215,7 +236,15 @@ INCLUDE_ASM("asm/nonmatchings/pl18", pl18_sp30);
 
 INCLUDE_ASM("asm/nonmatchings/pl18", pl18_sp31);
 
-INCLUDE_ASM("asm/nonmatchings/pl18", pl18_sp32);
+void pl18_sp32();
+void pl18_sp32(PLW *wk) {
+    pl_rate_dir_x(wk);
+    if (wk->unk_090 < 0) {
+        wk->step += 1;
+        pl_char_set(wk, 2, wk->unk_142 + 0xA);
+    }
+    pl_char_move(wk);
+}
 
 extern void (*pl18_sp4_tbl__532[])();
 void pl18_sp4();
@@ -269,7 +298,17 @@ INCLUDE_ASM("asm/nonmatchings/pl18", pl18_sp61);
 
 INCLUDE_ASM("asm/nonmatchings/pl18", pl18_sp63);
 
-INCLUDE_ASM("asm/nonmatchings/pl18", pl18_sp64);
+void pl18_sp64();
+void pl18_sp64(PLW *wk) {
+    pl_rate_add();
+    if (wk->unk_094 <= 0) {
+        wk->step += 1;
+    }
+    if (wk->frm_03 == 0) {
+        pl_char_move(wk);
+    }
+    catch_hosei0(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl18", pl18_sp65);
 
@@ -398,7 +437,15 @@ void pl18_spa0(PLW *wk) {
     pl_char_set(wk, 2, 0x27);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl18", pl18_spa1);
+void pl18_spa1();
+void pl18_spa1(PLW *wk) {
+    if (wk->frm_03 == 2) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 1;
+        pl_spcom_ef(wk, -0x10, 0x5A);
+    }
+    pl_char_move(wk);
+}
 
 void pl18_spa2();
 void pl18_spa2(PLW *wk) {

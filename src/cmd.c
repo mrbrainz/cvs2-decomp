@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern u8 rapid_p_tbl[];
 void rapid_p_check();
 extern u8 rapid_k_tbl[];
@@ -76,11 +77,24 @@ void cmd_6321463214k_check();
 s32 check_until();
 void check_reset();
 
-INCLUDE_ASM("asm/nonmatchings/cmd", fdash_check);
+void dash_check(s32, s32, s32);
+void fdash_check();
+void fdash_check(s32 a0) {
+    dash_check(a0, a0 + 0x258, 4);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", bdash_check);
+void dash_check(s32, s32, s32);
+void bdash_check();
+void bdash_check(s32 a0) {
+    dash_check(a0, a0 + 0x260, 8);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", sjump_check);
+void button0_check(s32, s32, s32);
+extern M2C_UNK btn_28_tbl;
+void sjump_check();
+void sjump_check(s32 a0) {
+    button0_check(a0, a0 + 0x268, (s32) &btn_28_tbl);
+}
 
 void btn_aa6cd_check(void *a0, void *a1) {
     button1_check(a0, a1, (void *)btn_aa6cd_tbl);

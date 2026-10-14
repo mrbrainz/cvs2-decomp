@@ -222,6 +222,15 @@ void dm03_id12(PLW *wk) {
     dm03_id12_jmp__652[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id12_init);
+void dm03_id12_init();
+void dm03_id12_init(PLW *wk) {
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= M2C_FIELD(wk, s16 *, 0x1C)) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 1;
+        M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) & ~0xE);
+        M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) | 0x4000);
+        dm03_id12_move(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id12_move);

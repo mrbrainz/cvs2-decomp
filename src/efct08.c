@@ -34,7 +34,17 @@ INCLUDE_ASM("asm/nonmatchings/efct08", efct08_mask_mov);
 
 INCLUDE_ASM("asm/nonmatchings/efct08", mask_char_set);
 
-INCLUDE_ASM("asm/nonmatchings/efct08", mask_remove_ck);
+void mask_remove_ck();
+void mask_remove_ck(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if (!(Rnd() & 3)) {
+        wk->unk_01C[6] = 0x10;
+        CpSnd_pl_vo_Req(temp_s0, 2);
+        mask_set(temp_s0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct08", mask_move);
 

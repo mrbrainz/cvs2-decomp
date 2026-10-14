@@ -8,7 +8,22 @@ INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", Dm20_set);
 
 INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_init);
 
-INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_wait);
+M2C_UNK CpSnd_stream_play(M2C_UNK);
+M2C_UNK dm20_mes_init();
+M2C_UNK dm20_work_set();
+M2C_UNK screen_init();
+M2C_UNK stage_set_init();
+void dm20_wait();
+void dm20_wait(void) {
+    Sys->unk_000[7] += 1;
+    screen_init();
+    stage_set_init();
+    dm20_mes_init();
+    dm20_work_set();
+    screen_fade_set(-1, 0x28, 5);
+    sdStreamStopN();
+    CpSnd_stream_play(0x1E);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_move);
 

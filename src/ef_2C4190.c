@@ -8,27 +8,115 @@ void ef_zanzo_ers();
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_set);
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_move00);
+extern void (*ef_zanzo_jmp_tbl__66[])();
+void ef_zanzo_move00();
+void ef_zanzo_move00(void *arg0) {
+    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
+        Push_work();
+        return;
+    }
+    ef_zanzo_jmp_tbl__66[M2C_FIELD(arg0, s8 *, 4)]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_move01);
+extern void (*ef_zanzo_jmp_tbl__74[])();
+void ef_zanzo_move01();
+void ef_zanzo_move01(void *arg0) {
+    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
+        Push_work();
+        return;
+    }
+    ef_zanzo_jmp_tbl__74[M2C_FIELD(arg0, s8 *, 4)]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_move02);
+extern void (*ef_zanzo_jmp_tbl__82[])();
+void ef_zanzo_move02();
+void ef_zanzo_move02(void *arg0) {
+    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
+        Push_work();
+        return;
+    }
+    ef_zanzo_jmp_tbl__82[M2C_FIELD(arg0, s8 *, 4)]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_move03);
+extern void (*ef_zanzo_jmp_tbl__90[])();
+void ef_zanzo_move03();
+void ef_zanzo_move03(void *arg0) {
+    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
+        Push_work();
+        return;
+    }
+    ef_zanzo_jmp_tbl__90[M2C_FIELD(arg0, s8 *, 4)]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_move04);
+extern void (*ef_zanzo_jmp_tbl__98[])();
+void ef_zanzo_move04();
+void ef_zanzo_move04(void *arg0) {
+    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
+        Push_work();
+        return;
+    }
+    ef_zanzo_jmp_tbl__98[M2C_FIELD(arg0, s8 *, 4)]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_move05);
+extern void (*ef_zanzo_jmp_tbl__106[])();
+void ef_zanzo_move05();
+void ef_zanzo_move05(void *arg0) {
+    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
+        Push_work();
+        return;
+    }
+    ef_zanzo_jmp_tbl__106[M2C_FIELD(arg0, s8 *, 4)]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_move06);
+extern void (*ef_zanzo_jmp_tbl__114[])();
+void ef_zanzo_move06();
+void ef_zanzo_move06(void *arg0) {
+    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
+        Push_work();
+        return;
+    }
+    ef_zanzo_jmp_tbl__114[M2C_FIELD(arg0, s8 *, 4)]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_move07);
+extern void (*ef_zanzo_jmp_tbl__122[])();
+void ef_zanzo_move07();
+void ef_zanzo_move07(void *arg0) {
+    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
+        Push_work();
+        return;
+    }
+    ef_zanzo_jmp_tbl__122[M2C_FIELD(arg0, s8 *, 4)]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_move08);
+extern void (*ef_zanzo_jmp_tbl__130[])();
+void ef_zanzo_move08();
+void ef_zanzo_move08(void *arg0) {
+    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
+        Push_work();
+        return;
+    }
+    ef_zanzo_jmp_tbl__130[M2C_FIELD(arg0, s8 *, 4)]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_move09);
+extern void (*ef_zanzo_jmp_tbl__138[])();
+void ef_zanzo_move09();
+void ef_zanzo_move09(void *arg0) {
+    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
+        Push_work();
+        return;
+    }
+    ef_zanzo_jmp_tbl__138[M2C_FIELD(arg0, s8 *, 4)]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_move0A);
+extern void (*ef_zanzo_jmp_tbl__146[])();
+void ef_zanzo_move0A();
+void ef_zanzo_move0A(void *arg0) {
+    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
+        Push_work();
+        return;
+    }
+    ef_zanzo_jmp_tbl__146[M2C_FIELD(arg0, s8 *, 4)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_int00);
 

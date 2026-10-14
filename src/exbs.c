@@ -148,7 +148,20 @@ INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set13);
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set14);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", to_staff_init);
+void to_staff_init();
+void to_staff_init(void) {
+    Sys->unk_000[4] = 0;
+    Sys->unk_000[5] = 0;
+    Sys->unk_000[6] = 0;
+    Sys->unk_000[7] = 0;
+    M2C_FIELD(Sys, s16 *, 8) = 0;
+    M2C_FIELD(Sys, s16 *, 0xA) = 0;
+    M2C_FIELD(Sys, s16 *, 0xC) = 0;
+    M2C_FIELD(Sys, s16 *, 0xE) = 0;
+    M2C_FIELD(Sys, s16 *, 0x10) = 0;
+    M2C_FIELD(Sys, s16 *, 0x12) = 0;
+    M2C_FIELD(Sys, s16 *, 0x14) = 0;
+}
 
 void ending_stuf(void) {
     StaffrollMain();
@@ -173,7 +186,14 @@ INCLUDE_ASM("asm/nonmatchings/exbs", dm_mes_put);
 
 INCLUDE_ASM("asm/nonmatchings/exbs", dm_mes_put00);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", dm_mes_ini);
+extern s8 dm_mes_work[8];
+void dm_mes_ini();
+void dm_mes_ini(void) {
+    dm_mes_work[0] = 0;
+    dm_mes_work[1] = 0;
+    dm_mes_work[2] = 0;
+    dm_mes_work[3] = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", dm_mes_put01);
 

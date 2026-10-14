@@ -10,7 +10,15 @@ INCLUDE_ASM("asm/nonmatchings/efct13", efct13_main);
 
 INCLUDE_ASM("asm/nonmatchings/efct13", efct13_int);
 
-INCLUDE_ASM("asm/nonmatchings/efct13", efct13_mov);
+extern void (*efct13_mov_jp__56[2])();
+void efct13_mov();
+void efct13_mov(PLW *wk) {
+    if (wk->unk_001 != wk->owner->unk_001) {
+        Push_work();
+        return;
+    }
+    efct13_mov_jp__56[wk->unk_01C[4]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct13", type_0000_001815E0);
 

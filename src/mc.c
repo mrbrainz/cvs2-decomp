@@ -61,7 +61,11 @@ void vm_disp_ck(void *arg0) {
     M2C_FIELD(arg0, s8 *, 2) = (s8) (!(mc_vm_f & (1 << M2C_FIELD(arg0, u8 *, 0x21))) ? 0 : 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/mc", vm_ok_ck);
+extern s8 mc_w[8];
+s32 vm_ok_ck();
+s32 vm_ok_ck(void) {
+    return !(mc_vm_f & (1 << mc_w[1])) ? 0 : 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", mc_mes_disp);
 

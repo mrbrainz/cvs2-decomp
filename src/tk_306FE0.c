@@ -23,7 +23,10 @@ s32 tk_sw_on_ck(s32 arg0) {
     return (tk_dc_sw[2] & arg0) != 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_sw_new_ck);
+s32 tk_sw_new_ck();
+s32 tk_sw_new_ck(s32 arg0) {
+    return (*tk_dc_sw & arg0) != 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", kbdExecServer);
 

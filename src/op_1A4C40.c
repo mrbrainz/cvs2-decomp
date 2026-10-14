@@ -4,11 +4,48 @@ extern void (*op_mode_move_jp__326[])();
 void op_mode_move();
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", OptionModeMain);
+extern void (*cs_option_main_jmp__38[])();
+extern s32 draw_dm23[];
+void OptionModeMain();
+void OptionModeMain(void) {
+    cs_option_main_jmp__38[Sys->unk_000[3]]();
+    Work_move(5);
+    Work_move(3);
+    GameTransSet(draw_dm23);
+}
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", cs_option_init_sub);
+M2C_UNK LoadReqKill();
+M2C_UNK Palette_Init();
+M2C_UNK Texture_Init();
+M2C_UNK camera_init(M2C_UNK);
+M2C_UNK fog_init(M2C_UNK);
+M2C_UNK light_set(M2C_UNK);
+void cs_option_init_sub();
+void cs_option_init_sub(void) {
+    Palette_Init();
+    Texture_Init();
+    Work_init_all();
+    LoadReqKill();
+    camera_init(3);
+    bg_set(0);
+    fog_init(0);
+    light_set(0);
+    nfInit(0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", cs_option_00);
+M2C_UNK op_buff_set();
+void cs_option_00();
+void cs_option_00(void) {
+    if (LoadBusyCheck() == 0) {
+        Sys->unk_000[3] += 1;
+        Sys->unk_000[4] = 0;
+        Sys->unk_000[5] = 0;
+        Sys->unk_000[6] = 0;
+        M2C_FIELD(Sys, s16 *, 8) = 0;
+        M2C_FIELD(Sys, s16 *, 0xA) = 0;
+        op_buff_set();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/op_1A4C40", cs_option_01);
 
@@ -39,7 +76,14 @@ void cs_option_03(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", cs_option_04);
+void cs_option_04();
+void cs_option_04(void) {
+    if (M2C_FIELD(Sys, s16 *, 8) == 0x1F) {
+        screen_fade_set(-1, 0x1E, 1);
+        Sys->unk_000[3] += 1;
+    }
+    M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) - 1);
+}
 
 M2C_UNK Work_chain_init(M2C_UNK);
 M2C_UNK demo_exit_sub();

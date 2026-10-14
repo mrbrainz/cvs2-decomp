@@ -155,7 +155,18 @@ INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp10);
 
 INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp11);
 
-INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp12);
+void pl09_sp12();
+void pl09_sp12(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        if ((u16) wk->unk_200 == 1) {
+            pl_to_normal();
+            return;
+        }
+        pl_to_sit();
+        return;
+    }
+    pl_char_move(wk);
+}
 
 extern void (*pl09_sp3_tbl__464[])();
 void pl09_sp3();
@@ -395,4 +406,13 @@ void pl09_nage11(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl09", pl09_nage12);
 
-INCLUDE_ASM("asm/nonmatchings/pl09", pl09_nage13);
+M2C_UNK ef_phit_set(PLW *, M2C_UNK, M2C_UNK);
+void pl09_nage13();
+void pl09_nage13(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 == 1) {
+        wk->step += 1;
+        catch_out(wk, 0x83);
+        ef_phit_set(wk, -0x50, 0x50);
+    }
+}

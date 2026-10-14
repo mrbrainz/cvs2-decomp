@@ -51,7 +51,14 @@ INCLUDE_ASM("asm/nonmatchings/pet1e", mv01_00);
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv01_01);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_mv02);
+s32 pet1e_ere_ck();
+extern void (*pet1e_mv02_jmp__137[2])();
+void pet1e_mv02();
+void pet1e_mv02(void *arg0, M2C_UNK arg1) {
+    if (pet1e_ere_ck() == 0) {
+        pet1e_mv02_jmp__137[M2C_FIELD(arg0, s8 *, 6)](arg0, arg1);
+    }
+}
 
 void mv02_00();
 void mv02_00(void *arg0, void *arg1) {

@@ -154,7 +154,16 @@ void pl1c_sp2(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_sp20);
 
-INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_sp21);
+M2C_UNK pshl1c_00_set(PLW *, s32);
+void pl1c_sp21();
+void pl1c_sp21(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        wk->frm_03 = 0;
+        pshl1c_00_set(wk, (wk->unk_142 + 9) & 0xFF);
+    }
+}
 
 void pl1c_sp22();
 void pl1c_sp22(PLW *wk) {
