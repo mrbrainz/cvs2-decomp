@@ -1,0 +1,30 @@
+{
+ "kind0": {
+  "labelled": 2434,
+  "total": 3983
+ },
+ "kind1": {
+  "labelled": 1824,
+  "total": 2431
+ },
+ "kind2": {
+  "labelled": 2620,
+  "total": 3207
+ },
+ "kind3": {
+  "labelled": 1551,
+  "total": 1597
+ },
+ "kind3>=30": {
+  "labelled": 111,
+  "total": 157
+ },
+ "proj": {
+  "labelled": 423,
+  "total": 852
+ },
+ "eff": {
+  "labelled": 794,
+  "total": 1394
+ }
+}
