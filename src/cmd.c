@@ -104,9 +104,17 @@ INCLUDE_ASM("asm/nonmatchings/cmd", cmd_gc_check);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", cmd_gc_r_check);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_16k_check);
+extern M2C_UNK cmd_16k_tbl;
+void cmd_16k_check();
+void cmd_16k_check(void *a0, void *a1) {
+    command_check(a0, a1, &cmd_16k_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_28k_check);
+extern M2C_UNK cmd_28k_tbl;
+void cmd_28k_check();
+void cmd_28k_check(void *a0, void *a1) {
+    command_check(a0, a1, &cmd_28k_tbl);
+}
 
 void cmd_22p_check(void *a0, void *a1) {
     command_check(a0, a1, (void *)cmd_22p_tbl);
@@ -116,11 +124,23 @@ void cmd_22k_check(void *a0, void *a1) {
     command_check(a0, a1, (void *)cmd_22k_tbl);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_646p_check);
+extern M2C_UNK cmd_646p_tbl;
+void cmd_646p_check();
+void cmd_646p_check(void *a0, void *a1) {
+    command_check(a0, a1, &cmd_646p_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_236p_check);
+extern M2C_UNK cmd_236p_tbl;
+void cmd_236p_check();
+void cmd_236p_check(void *a0, void *a1) {
+    command_check(a0, a1, &cmd_236p_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_236k_check);
+extern M2C_UNK cmd_236k_tbl;
+void cmd_236k_check();
+void cmd_236k_check(void *a0, void *a1) {
+    command_check(a0, a1, &cmd_236k_tbl);
+}
 
 void cmd_63214k_check(void *a0, void *a1) {
     command_check(a0, a1, (void *)cmd_63214k_tbl);
@@ -178,19 +198,47 @@ void cmd_63214p_check(void *a0, void *a1) {
     command_check(a0, a1, (void *)cmd_63214p_tbl);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_623p_check);
+extern M2C_UNK cmd_623p_tbl;
+void cmd_623p_check();
+void cmd_623p_check(void *a0, void *a1) {
+    command_check(a0, a1, &cmd_623p_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_623k_check);
+extern M2C_UNK cmd_623k_tbl;
+void cmd_623k_check();
+void cmd_623k_check(void *a0, void *a1) {
+    command_check(a0, a1, &cmd_623k_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_421p_check);
+extern M2C_UNK cmd_421p_tbl;
+void cmd_421p_check();
+void cmd_421p_check(void *a0, void *a1) {
+    command_check(a0, a1, &cmd_421p_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_421k_check);
+extern M2C_UNK cmd_421k_tbl;
+void cmd_421k_check();
+void cmd_421k_check(void *a0, void *a1) {
+    command_check(a0, a1, &cmd_421k_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_214p_check);
+extern M2C_UNK cmd_214p_tbl;
+void cmd_214p_check();
+void cmd_214p_check(void *a0, void *a1) {
+    command_check(a0, a1, &cmd_214p_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_214k_check);
+extern M2C_UNK cmd_214k_tbl;
+void cmd_214k_check();
+void cmd_214k_check(void *a0, void *a1) {
+    command_check(a0, a1, &cmd_214k_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_412p_check);
+extern M2C_UNK cmd_412p_tbl;
+void cmd_412p_check();
+void cmd_412p_check(void *a0, void *a1) {
+    command_check(a0, a1, &cmd_412p_tbl);
+}
 
 void cmd_214214p_check(void *a0, void *a1) {
     command_check(a0, a1, (void *)cmd_214214p_tbl);
@@ -230,29 +278,69 @@ INCLUDE_ASM("asm/nonmatchings/cmd", cmd_632163214p_check);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", cmd_632163214k_check);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", round1_p_check);
+extern M2C_UNK round1_p_tbl;
+void round1_p_check();
+void round1_p_check(void *a0, void *a1) {
+    round_check(a0, a1, &round1_p_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", round2_p_check);
+extern M2C_UNK round2_p_tbl;
+void round2_p_check();
+void round2_p_check(void *a0, void *a1) {
+    round_check(a0, a1, &round2_p_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", round2_k_check);
+extern M2C_UNK round2_k_tbl;
+void round2_k_check();
+void round2_k_check(void *a0, void *a1) {
+    round_check(a0, a1, &round2_k_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", round1_k_check);
+extern M2C_UNK round1_k_tbl;
+void round1_k_check();
+void round1_k_check(void *a0, void *a1) {
+    round_check(a0, a1, &round1_k_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", chg_46p_check);
+extern M2C_UNK chg_46p_tbl;
+void chg_46p_check();
+void chg_46p_check(void *a0, void *a1) {
+    charge_check(a0, a1, &chg_46p_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", chg_43p_check);
+extern M2C_UNK chg_43p_tbl;
+void chg_43p_check();
+void chg_43p_check(void *a0, void *a1) {
+    charge_check(a0, a1, &chg_43p_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", chg_46k_check);
+extern M2C_UNK chg_46k_tbl;
+void chg_46k_check();
+void chg_46k_check(void *a0, void *a1) {
+    charge_check(a0, a1, &chg_46k_tbl);
+}
 
 void chg_16k_check(void *a0, void *a1) {
     charge_check(a0, a1, &chg_16k_tbl);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cmd", chg_43k_check);
+extern M2C_UNK chg_43k_tbl;
+void chg_43k_check();
+void chg_43k_check(void *a0, void *a1) {
+    charge_check(a0, a1, &chg_43k_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", chg_28p_check);
+extern M2C_UNK chg_28p_tbl;
+void chg_28p_check();
+void chg_28p_check(void *a0, void *a1) {
+    charge_check(a0, a1, &chg_28p_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", chg_28k_check);
+extern M2C_UNK chg_28k_tbl;
+void chg_28k_check();
+void chg_28k_check(void *a0, void *a1) {
+    charge_check(a0, a1, &chg_28k_tbl);
+}
 
 void chg_4646p_check(void *a0, void *a1) {
     charge_check(a0, a1, (void *)chg_4646p_tbl);
@@ -278,17 +366,41 @@ void rapid_k_check(void *a0, void *a1) {
     rapid_check(a0, a1, (void *)rapid_k_tbl);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cmd", schg_LMP_check);
+extern M2C_UNK schg_LMP_tbl;
+void schg_LMP_check();
+void schg_LMP_check(void *a0, void *a1) {
+    shotchg_check(a0, a1, &schg_LMP_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", schg_LHP_check);
+extern M2C_UNK schg_LHP_tbl;
+void schg_LHP_check();
+void schg_LHP_check(void *a0, void *a1) {
+    shotchg_check(a0, a1, &schg_LHP_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", schg_MHP_check);
+extern M2C_UNK schg_MHP_tbl;
+void schg_MHP_check();
+void schg_MHP_check(void *a0, void *a1) {
+    shotchg_check(a0, a1, &schg_MHP_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", schg_LMK_check);
+extern M2C_UNK schg_LMK_tbl;
+void schg_LMK_check();
+void schg_LMK_check(void *a0, void *a1) {
+    shotchg_check(a0, a1, &schg_LMK_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", schg_LHK_check);
+extern M2C_UNK schg_LHK_tbl;
+void schg_LHK_check();
+void schg_LHK_check(void *a0, void *a1) {
+    shotchg_check(a0, a1, &schg_LHK_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", schg_MHK_check);
+extern M2C_UNK schg_MHK_tbl;
+void schg_MHK_check();
+void schg_MHK_check(void *a0, void *a1) {
+    shotchg_check(a0, a1, &schg_MHK_tbl);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cmd", cmd_start_check);
 
@@ -296,9 +408,17 @@ void cmd_236236s_check(void *a0, void *a1) {
     command_st_check(a0, a1, (void *)cmd_236236s_tbl);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_236s_check);
+extern M2C_UNK cmd_236s_tbl;
+void cmd_236s_check();
+void cmd_236s_check(void *a0, void *a1) {
+    command_st_check(a0, a1, &cmd_236s_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_214s_check);
+extern M2C_UNK cmd_214s_tbl;
+void cmd_214s_check();
+void cmd_214s_check(void *a0, void *a1) {
+    command_st_check(a0, a1, &cmd_214s_tbl);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cmd", command_check);
 

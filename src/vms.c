@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern s32 current_drive;
 extern s32 edit_grv_type;
 extern s32 edit_pl_type;
@@ -26,15 +27,26 @@ void bupCheckDatafile(void) {
     vms_file_exist_ck(0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/vms", bupCheckDatafile2);
+M2C_UNK vms_file_exist_ck2(M2C_UNK, s32);
+void bupCheckDatafile2();
+void bupCheckDatafile2(s32 arg0) {
+    vms_file_exist_ck2(0, arg0);
+}
 
 void bupCheckNetfile(void) {
     vms_file_exist_ck(1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/vms", bupCheckNetfile2);
+void bupCheckNetfile2();
+void bupCheckNetfile2(s32 arg0) {
+    vms_file_exist_ck2(1, arg0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/vms", bupCheckFreeData);
+M2C_UNK Vms_check_block(M2C_UNK);
+void bupCheckFreeData();
+void bupCheckFreeData(void) {
+    Vms_check_block(0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/vms", bupCheckFreeData2);
 
@@ -46,31 +58,78 @@ void bupCheckFreeReplay2(void *a0) {
     Vms_check_block2(a0, (void *)0xC);
 }
 
-INCLUDE_ASM("asm/nonmatchings/vms", bupSaveData);
+M2C_UNK Vms_save_data(M2C_UNK, s32, M2C_UNK, M2C_UNK);
+void bupSaveData();
+void bupSaveData(s32 arg0) {
+    Vms_save_data(0, arg0, 0, 0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/vms", bupSaveNetfile);
+void bupSaveNetfile();
+void bupSaveNetfile(s32 arg0) {
+    Vms_save_data(1, arg0, 0, 0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/vms", bupSaveReplay);
+void bupSaveReplay();
+void bupSaveReplay(s32 arg0, s32 arg1) {
+    Vms_save_data(arg1 + 2, arg0, 0, 0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/vms", bupSaveEditColor);
+void bupSaveEditColor();
+void bupSaveEditColor(s32 arg0, s32 arg1) {
+    edit_pl_type = arg1;
+    Vms_save_data(0x16, arg0, 0, 0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/vms", bupSaveEditGroove);
+void bupSaveEditGroove();
+void bupSaveEditGroove(s32 arg0, s32 arg1) {
+    edit_grv_type = arg1;
+    Vms_save_data(0x18, arg0, 0, 0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/vms", bupLoadData);
+M2C_UNK Vms_load_data(M2C_UNK, s32, M2C_UNK);
+void bupLoadData();
+void bupLoadData(s32 arg0) {
+    Vms_load_data(0, arg0, 0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/vms", bupLoadNetfile);
+void bupLoadNetfile();
+void bupLoadNetfile(s32 arg0) {
+    Vms_load_data(1, arg0, 0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/vms", bupLoadReplay);
+void bupLoadReplay();
+void bupLoadReplay(s32 arg0, s32 arg1) {
+    Vms_load_data(arg1 + 2, arg0, 0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/vms", bupLoadReplayInfo);
+void bupLoadReplayInfo();
+void bupLoadReplayInfo(s32 arg0, s32 arg1) {
+    Vms_load_data(arg1 + 0xC, arg0, 0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/vms", bupLoadEditColor);
+void bupLoadEditColor();
+void bupLoadEditColor(s32 arg0, s32 arg1) {
+    edit_pl_type = arg1;
+    Vms_load_data(0x16, arg0, 0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/vms", bupLoadEditColorBuff);
+void bupLoadEditColorBuff();
+void bupLoadEditColorBuff(s32 arg0, s32 arg1) {
+    edit_pl_type = arg1;
+    Vms_load_data(0x17, arg0, 0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/vms", bupLoadEditGroove);
+void bupLoadEditGroove();
+void bupLoadEditGroove(s32 arg0, s32 arg1) {
+    edit_grv_type = arg1;
+    Vms_load_data(0x18, arg0, 0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/vms", bupLoadEditGrooveBuff);
+void bupLoadEditGrooveBuff();
+void bupLoadEditGrooveBuff(s32 arg0, s32 arg1) {
+    edit_grv_type = arg1;
+    Vms_load_data(0x19, arg0, 0);
+}
 
 void Vms_init(void) {
     vms_busy_flag = 0;

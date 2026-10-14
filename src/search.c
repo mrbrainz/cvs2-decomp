@@ -31,7 +31,11 @@ void search_move_00(void) {
     Input_UserId(0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/search", search_move_10);
+M2C_UNK Input_UserComment(M2C_UNK);
+void search_move_10();
+void search_move_10(void) {
+    Input_UserComment(0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/search", search_move_20);
 
@@ -39,7 +43,11 @@ INCLUDE_ASM("asm/nonmatchings/search", search_move_30);
 
 INCLUDE_ASM("asm/nonmatchings/search", search_move_40);
 
-INCLUDE_ASM("asm/nonmatchings/search", search_move_50);
+M2C_UNK Move_SaveDataEdit(M2C_UNK);
+void search_move_50();
+void search_move_50(void) {
+    Move_SaveDataEdit(0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/search", search_move_60);
 
@@ -57,13 +65,21 @@ void message_move_00(void) {
     Input_UserId(1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/search", message_move_10);
+M2C_UNK Input_UserComment(M2C_UNK);
+void message_move_10();
+void message_move_10(void) {
+    Input_UserComment(1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/search", message_move_20);
 
 INCLUDE_ASM("asm/nonmatchings/search", message_move_30);
 
-INCLUDE_ASM("asm/nonmatchings/search", message_move_50);
+M2C_UNK Move_SaveDataEdit(M2C_UNK);
+void message_move_50();
+void message_move_50(void) {
+    Move_SaveDataEdit(1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/search", message_move_40);
 

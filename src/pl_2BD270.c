@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 s32 water_sd_ck();
 void pl_vc_stop();
 void pl_trijump_sd();
@@ -56,7 +57,11 @@ INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_st_vol_Req);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_cm_sd_Req);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_cm_sd_Req2);
+M2C_UNK sdRequestN(M2C_UNK, s32, M2C_UNK, M2C_UNK);
+void CpSnd_cm_sd_Req2();
+void CpSnd_cm_sd_Req2(s32 arg0, M2C_UNK arg1) {
+    sdRequestN(0x11, arg0 & 0xFF, arg1, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_na_vo_Req);
 

@@ -278,18 +278,27 @@ def _apply_one(s, tu, fn):
         new = new.replace('#include "common.h"\n', HDR, 1)
     if M2C_INC in c and M2C_INC not in new:
         new = new.replace(HDR, HDR + M2C_INC, 1)
+    pre = new[:new.index(body.rstrip())]
     keep = []
     for l in head.splitlines():
         if not l.strip() or l.startswith(("#", "//", "/*", " *")):
             continue
         name = re.search(r"(\w+)\s*(\(|\[|;)", l)
-        if name and not re.search(rf"\b{name.group(1)}\b\s*(\(|\[|;)", new.replace(body, "")):
-            keep.append(l)
+        if not name:
+            continue
+        n = name.group(1)
+        # only declarations visible before the draft count; later uses/definitions don't
+        if re.search(rf"\b{n}\b\s*(\(|\[|;)", pre):
+            continue
+        later = re.search(rf"^static\b[^\n;=]*\b{n}\s*\(", new, re.M)
+        keep.append(("static " + l.replace("extern ", "")) if later and not l.startswith("static") else l)
     proto = re.sub(r"\(.*\)", "()", m.group(0).rstrip("{ \n"), flags=re.S) + ";"
     if not re.search(rf"^[A-Za-z_][^\n;{{}}=]*\b{fn}\s*\([^\n;{{}}]*\)\s*;", new, re.M):
         keep.append(proto)  # only when no file-scope declaration exists yet
     if keep:
-        new = new.replace(HDR, HDR + "\n".join(keep) + "\n", 1)
+        # right above the draft: everything earlier in the TU (m2c typedefs etc.) is visible
+        b = body.rstrip()
+        new = new.replace(b, "\n".join(keep) + "\n" + b, 1)
     return new
 
 

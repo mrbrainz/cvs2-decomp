@@ -13,13 +13,29 @@ void mflCompact();
 
 INCLUDE_ASM("asm/nonmatchings/mflinit", mflInit);
 
-INCLUDE_ASM("asm/nonmatchings/mflinit", mflRegister);
+M2C_UNK plmemRegister(M2C_UNK *, s32);
+void mflRegister();
+void mflRegister(s32 arg0) {
+    plmemRegister((void *)sysmemmgr, arg0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/mflinit", mflTemporaryUse);
+M2C_UNK plmemTemporaryUse(M2C_UNK *, s32);
+void mflTemporaryUse();
+void mflTemporaryUse(s32 arg0) {
+    plmemTemporaryUse((void *)sysmemmgr, arg0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/mflinit", mflRetrieve);
+M2C_UNK plmemRetrieve(M2C_UNK *, s32);
+void mflRetrieve();
+void mflRetrieve(s32 arg0) {
+    plmemRetrieve((void *)sysmemmgr, arg0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/mflinit", mflRelease);
+M2C_UNK plmemRelease(M2C_UNK *, s32);
+void mflRelease();
+void mflRelease(s32 arg0) {
+    plmemRelease((void *)sysmemmgr, arg0);
+}
 
 void mflCompact(void) {
     plmemCompact((void *)sysmemmgr);

@@ -28,9 +28,16 @@ INCLUDE_ASM("asm/nonmatchings/tk_306FE0", kbdExecServer);
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", Dcon_Work_Init);
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", CpSnd_BGM_fade_out);
+M2C_UNK sdStreamFadeOutN();
+void CpSnd_BGM_fade_out();
+void CpSnd_BGM_fade_out(void) {
+    sdStreamFadeOutN();
+}
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", CpSnd_BGM_fade_out2);
+void CpSnd_BGM_fade_out2();
+void CpSnd_BGM_fade_out2(void) {
+    sdStreamFadeOutN();
+}
 
 void CpSnd_BGM_fade_in(void) {
     sdStreamFadeInN();

@@ -394,7 +394,17 @@ INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_19_05);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_19_06);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", To_TournamentExit2);
+M2C_UNK Send_Req_TournamentStatus();
+extern s8 COM_R_No_1;
+extern u8 RoomErrorFlag;
+void To_TournamentExit2();
+void To_TournamentExit2(void) {
+    COM_R_No_1 = 0x13;
+    RoomErrorFlag = COM_R_No_2;
+    COM_R_No_2 = 7;
+    COM_R_No_3 = 0;
+    Send_Req_TournamentStatus();
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_19_07);
 
@@ -723,7 +733,12 @@ INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PlayerSide);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_VsPlayerInfomation);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RuleData);
+M2C_UNK GetRecvDataOption2(M2C_UNK *, M2C_UNK *);
+extern u8 BATTLE_DATA[];
+void Acc_RuleData();
+void Acc_RuleData(void) {
+    GetRecvDataOption2((void *)BATTLE_DATA, (void *)recv_work);
+}
 
 void Acc_BattleCode(void) {
     GetRecvDataString((void *)BATTLE_CODE, (void *)recv_work);
