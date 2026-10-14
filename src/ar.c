@@ -1,25 +1,5 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/ar", CommonTextureReloadA);
-
-INCLUDE_ASM("asm/nonmatchings/ar", PaletteConvertRECtoNATIVE);
-
-INCLUDE_ASM("asm/nonmatchings/ar", camera_set_on_stage_grid);
-
-INCLUDE_ASM("asm/nonmatchings/ar", camera_set_on_player_grid);
-
-INCLUDE_ASM("asm/nonmatchings/ar", camera_set_on_demo_grid);
-
-INCLUDE_ASM("asm/nonmatchings/ar", camera_set_on_ad_demo_grid);
-
-INCLUDE_ASM("asm/nonmatchings/ar", camera_set_on_net_grid);
-
-INCLUDE_ASM("asm/nonmatchings/ar", camera_set_on_gauge_grid);
-
-INCLUDE_ASM("asm/nonmatchings/ar", camera_set_on_cockpit_grid);
-
-INCLUDE_ASM("asm/nonmatchings/ar", camera_set_on_cockpit2_grid);
-
 INCLUDE_ASM("asm/nonmatchings/ar", AR_camera_init);
 
 INCLUDE_ASM("asm/nonmatchings/ar", AR_texture_work_start);

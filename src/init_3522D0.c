@@ -1,0 +1,107 @@
+#include "common.h"
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", dic_getallnum);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", ask_strncmp);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", d_open);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", d_read);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", d_write);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", d_close);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", d_seek);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", set_dicname);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", open_dic);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", close_dic);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", seek_dic);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", init_page);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", read_head);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", flush_head);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", read_index);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", chk_entry2);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", set_entry2);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", srch_page);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", page_fix);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", calc_pulen);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", prefix);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", init_page_tab);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", write_page);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", read_page);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", load_page);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", update_nowpage);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", flush_pages);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", init_entid_tab);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", set_entid_tab);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", get_entid_tab);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", get_maxtime);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", update_entid_rtime);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", free_entid_tab);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", clear_entid_tmpall);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", clear_entid_tmp);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", init_temp);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", flush_temp);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", init_node_tab);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", init_hash_tab);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", reset_temp);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", hashfunc);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", alloc_node);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", free_node);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", alloc_record);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", srch_node);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", page_gc);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", tmpoffset);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", load_temp);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", read_temp);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", write_temp);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", newwdlen);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", updwdlen);
+
+INCLUDE_ASM("asm/nonmatchings/init_3522D0", set_record);

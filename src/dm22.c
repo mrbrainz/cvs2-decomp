@@ -35,3 +35,7 @@ INCLUDE_ASM("asm/nonmatchings/dm22", dm22_work_flash);
 INCLUDE_ASM("asm/nonmatchings/dm22", dm22_calc_point3);
 
 INCLUDE_ASM("asm/nonmatchings/dm22", dm22_calc_point);
+
+INCLUDE_ASM("asm/nonmatchings/dm22", st08_01_set);
+
+INCLUDE_ASM("asm/nonmatchings/dm22", st08_01_move);

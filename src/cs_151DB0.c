@@ -67,3 +67,5 @@ INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_007);
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", menu_model_set00);
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", menu_model_set01);
+
+INCLUDE_ASM("asm/nonmatchings/cs_151DB0", dc00_mes_disp);

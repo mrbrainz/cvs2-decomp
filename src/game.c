@@ -1,7 +1,5 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/game", play_demo_work_set);
-
 INCLUDE_ASM("asm/nonmatchings/game", MainGame);
 
 INCLUDE_ASM("asm/nonmatchings/game", game_root_init);

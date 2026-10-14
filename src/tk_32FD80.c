@@ -61,3 +61,5 @@ INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_lose_mv);
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", set_tournament);
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", rest_time_move);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", set_rest_time);

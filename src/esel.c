@@ -1,7 +1,5 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/esel", get_optional_status);
-
 INCLUDE_ASM("asm/nonmatchings/esel", flCreateTextureFromTIM2_2);
 
 INCLUDE_ASM("asm/nonmatchings/esel", flCreateTextureFromBMP_2);
@@ -183,13 +181,3 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_com_blink00_ini);
 INCLUDE_ASM("asm/nonmatchings/esel", esel_com_blink00_mov);
 
 INCLUDE_ASM("asm/nonmatchings/esel", cs_snd_chrcur);
-
-INCLUDE_ASM("asm/nonmatchings/esel", ps2TamsndModuleInit);
-
-INCLUDE_ASM("asm/nonmatchings/esel", ps2TamsndInit);
-
-INCLUDE_ASM("asm/nonmatchings/esel", ps2TamsndControll);
-
-INCLUDE_ASM("asm/nonmatchings/esel", ps2CriadxModuleInit);
-
-INCLUDE_ASM("asm/nonmatchings/esel", ps2CriadxInit);

@@ -1,5 +1,7 @@
 #include "common.h"
 
+INCLUDE_ASM("asm/nonmatchings/scecd", CB_DelayTh);
+
 INCLUDE_ASM("asm/nonmatchings/scecd", sceCdDelayThread);
 
 INCLUDE_ASM("asm/nonmatchings/scecd", sceCdCallback);

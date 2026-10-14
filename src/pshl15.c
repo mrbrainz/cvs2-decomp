@@ -1,55 +1,5 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/pshl15", WorkStackClear);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", WorkStackSort);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", Player_trans);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", Work_trans);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", Hitck_trans);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", mflInit);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", mflRegister);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", mflTemporaryUse);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", mflRetrieve);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", mflRelease);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", mflCompact);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", flpad_ram_clear);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", mlPADInitialize);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", flPADWorkClear);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", mlPADConfigSet);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", mlPADGetALL);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", flPADACRConf);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", padconf_setup_depth);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", flupdate_pad_stick_dir);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", flupdate_pad_button_data);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", flupdate_pad_on_cnt);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", mlPADFixedAnalogSelectSwitch);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", ps2McModuleInit);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", ps2McInit);
-
-INCLUDE_ASM("asm/nonmatchings/pshl15", ps2McSync);
-
 INCLUDE_ASM("asm/nonmatchings/pshl15", ps2McGetInfo);
 
 INCLUDE_ASM("asm/nonmatchings/pshl15", ps2McChdir);

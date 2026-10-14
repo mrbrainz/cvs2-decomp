@@ -37,3 +37,7 @@ INCLUDE_ASM("asm/nonmatchings/dcon", network_connect);
 INCLUDE_ASM("asm/nonmatchings/dcon", Set_DirectModemError);
 
 INCLUDE_ASM("asm/nonmatchings/dcon", Set_PPPModemError);
+
+INCLUDE_ASM("asm/nonmatchings/dcon", tk_sw_set);
+
+INCLUDE_ASM("asm/nonmatchings/dcon", net_char_load);

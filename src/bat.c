@@ -85,3 +85,7 @@ INCLUDE_ASM("asm/nonmatchings/bat", bat_d00_init);
 INCLUDE_ASM("asm/nonmatchings/bat", bat_d00_move);
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_d00_die);
+
+INCLUDE_ASM("asm/nonmatchings/bat", pl0e_bat_die);
+
+INCLUDE_ASM("asm/nonmatchings/bat", pl0e_bat_erase);

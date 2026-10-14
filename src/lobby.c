@@ -1,17 +1,5 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/lobby", disconnect);
-
-INCLUDE_ASM("asm/nonmatchings/lobby", tcp_init);
-
-INCLUDE_ASM("asm/nonmatchings/lobby", internet_connect_00);
-
-INCLUDE_ASM("asm/nonmatchings/lobby", internet_connect_10);
-
-INCLUDE_ASM("asm/nonmatchings/lobby", internet_to_modem);
-
-INCLUDE_ASM("asm/nonmatchings/lobby", internet_disconnect);
-
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_00_00);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_00_01);
@@ -841,3 +829,15 @@ INCLUDE_ASM("asm/nonmatchings/lobby", check_halfcode);
 INCLUDE_ASM("asm/nonmatchings/lobby", Analysis_StringData);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Display_StringData);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", nwDispStr_Html);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", nwChange_Html2CmString);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", CS_Network_init);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", nwInit_WorkReset);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", nwInit_WorkSoftReset);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", nwReload_LobbyChar);

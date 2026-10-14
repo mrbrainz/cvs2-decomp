@@ -1,15 +1,5 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/dm", bg_set);
-
-INCLUDE_ASM("asm/nonmatchings/dm", camera_init);
-
-INCLUDE_ASM("asm/nonmatchings/dm", camera_move);
-
-INCLUDE_ASM("asm/nonmatchings/dm", cam_shake_set);
-
-INCLUDE_ASM("asm/nonmatchings/dm", cam_shake_move);
-
 INCLUDE_ASM("asm/nonmatchings/dm", check);
 
 INCLUDE_ASM("asm/nonmatchings/dm", na_check);
@@ -205,3 +195,5 @@ INCLUDE_ASM("asm/nonmatchings/dm", hit_range_ck);
 INCLUDE_ASM("asm/nonmatchings/dm", hit_range_ck2);
 
 INCLUDE_ASM("asm/nonmatchings/dm", at_shl_ck);
+
+INCLUDE_ASM("asm/nonmatchings/dm", dm_die_ck);

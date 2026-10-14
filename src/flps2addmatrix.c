@@ -1,13 +1,5 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flExecuteClay);
-
-INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flReleaseClayHandle);
-
-INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flCompactClay);
-
-INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flPS2SetShaderParam);
-
 INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flPS2AddMatrix_0000);
 
 INCLUDE_ASM("asm/nonmatchings/flps2addmatrix", flPS2AddMatrix_0001);

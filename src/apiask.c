@@ -1,7 +1,5 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/apiask", hchar_addbsmem);
-
 INCLUDE_ASM("asm/nonmatchings/apiask", unify_bsmem);
 
 INCLUDE_ASM("asm/nonmatchings/apiask", bunsetu_len);
@@ -63,25 +61,3 @@ INCLUDE_ASM("asm/nonmatchings/apiask", FAskRom_Read);
 INCLUDE_ASM("asm/nonmatchings/apiask", FAskRom_Write);
 
 INCLUDE_ASM("asm/nonmatchings/apiask", FAskRom_Seek);
-
-INCLUDE_ASM("asm/nonmatchings/apiask", disp_select);
-
-INCLUDE_ASM("asm/nonmatchings/apiask", current_makedisp);
-
-INCLUDE_ASM("asm/nonmatchings/apiask", first_makedisp);
-
-INCLUDE_ASM("asm/nonmatchings/apiask", unify_khmem);
-
-INCLUDE_ASM("asm/nonmatchings/apiask", select_tostr);
-
-INCLUDE_ASM("asm/nonmatchings/apiask", select_subtostr);
-
-INCLUDE_ASM("asm/nonmatchings/apiask", kh_learn);
-
-INCLUDE_ASM("asm/nonmatchings/apiask", prev_learn);
-
-INCLUDE_ASM("asm/nonmatchings/apiask", wd_learn);
-
-INCLUDE_ASM("asm/nonmatchings/apiask", clear_prevwd);
-
-INCLUDE_ASM("asm/nonmatchings/apiask", add_prevwd);

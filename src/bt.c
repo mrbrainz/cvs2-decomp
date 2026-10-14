@@ -19,3 +19,5 @@ INCLUDE_ASM("asm/nonmatchings/bt", bt_model_002);
 INCLUDE_ASM("asm/nonmatchings/bt", bt_model_003);
 
 INCLUDE_ASM("asm/nonmatchings/bt", bt_model_004);
+
+INCLUDE_ASM("asm/nonmatchings/bt", button_set00);

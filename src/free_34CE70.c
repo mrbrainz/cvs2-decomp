@@ -25,7 +25,3 @@ INCLUDE_ASM("asm/nonmatchings/free_34CE70", hchar_addchmem);
 INCLUDE_ASM("asm/nonmatchings/free_34CE70", add_dummy_chmem);
 
 INCLUDE_ASM("asm/nonmatchings/free_34CE70", bs_check);
-
-INCLUDE_ASM("asm/nonmatchings/free_34CE70", make_bsmem);
-
-INCLUDE_ASM("asm/nonmatchings/free_34CE70", ins_bsmem);

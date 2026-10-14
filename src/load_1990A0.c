@@ -23,3 +23,9 @@ INCLUDE_ASM("asm/nonmatchings/load_1990A0", load_player_edit);
 INCLUDE_ASM("asm/nonmatchings/load_1990A0", demo_face_lr_check);
 
 INCLUDE_ASM("asm/nonmatchings/load_1990A0", sort_player_face);
+
+INCLUDE_ASM("asm/nonmatchings/load_1990A0", load_player_face);
+
+INCLUDE_ASM("asm/nonmatchings/load_1990A0", load_req_player_face);
+
+INCLUDE_ASM("asm/nonmatchings/load_1990A0", load_req_player_face_once);

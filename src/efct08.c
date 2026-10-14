@@ -49,3 +49,19 @@ INCLUDE_ASM("asm/nonmatchings/efct08", efct08_nail_move);
 INCLUDE_ASM("asm/nonmatchings/efct08", efct08_nail_int);
 
 INCLUDE_ASM("asm/nonmatchings/efct08", efct08_nail_mov);
+
+INCLUDE_ASM("asm/nonmatchings/efct08", nail_char_set);
+
+INCLUDE_ASM("asm/nonmatchings/efct08", nail_remove_ck);
+
+INCLUDE_ASM("asm/nonmatchings/efct08", nail_move);
+
+INCLUDE_ASM("asm/nonmatchings/efct08", nail_int);
+
+INCLUDE_ASM("asm/nonmatchings/efct08", nail_mov);
+
+INCLUDE_ASM("asm/nonmatchings/efct08", nail_mv0);
+
+INCLUDE_ASM("asm/nonmatchings/efct08", nail_mv1);
+
+INCLUDE_ASM("asm/nonmatchings/efct08", nail_char_set2);

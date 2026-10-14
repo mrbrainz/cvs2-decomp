@@ -35,3 +35,13 @@ INCLUDE_ASM("asm/nonmatchings/pull", Pull_hitck_next);
 INCLUDE_ASM("asm/nonmatchings/pull", Push_hitck);
 
 INCLUDE_ASM("asm/nonmatchings/pull", push_stack);
+
+INCLUDE_ASM("asm/nonmatchings/pull", WorkStackClear);
+
+INCLUDE_ASM("asm/nonmatchings/pull", WorkStackSort);
+
+INCLUDE_ASM("asm/nonmatchings/pull", Player_trans);
+
+INCLUDE_ASM("asm/nonmatchings/pull", Work_trans);
+
+INCLUDE_ASM("asm/nonmatchings/pull", Hitck_trans);

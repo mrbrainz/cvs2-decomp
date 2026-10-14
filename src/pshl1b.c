@@ -27,3 +27,5 @@ INCLUDE_ASM("asm/nonmatchings/pshl1b", pshl1b_00_die0);
 INCLUDE_ASM("asm/nonmatchings/pshl1b", pshl1b_00_die1);
 
 INCLUDE_ASM("asm/nonmatchings/pshl1b", pshl1b_00_ers);
+
+INCLUDE_ASM("asm/nonmatchings/pshl1b", pls1b_pos_set_002AA7C0);

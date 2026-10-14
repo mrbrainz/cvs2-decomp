@@ -1,11 +1,5 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/nando", load_player_face);
-
-INCLUDE_ASM("asm/nonmatchings/nando", load_req_player_face);
-
-INCLUDE_ASM("asm/nonmatchings/nando", load_req_player_face_once);
-
 INCLUDE_ASM("asm/nonmatchings/nando", nando_init);
 
 INCLUDE_ASM("asm/nonmatchings/nando", training_nando_check);

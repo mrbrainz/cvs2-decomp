@@ -1,17 +1,5 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/pls0f", no2code);
-
-INCLUDE_ASM("asm/nonmatchings/pls0f", no2code2);
-
-INCLUDE_ASM("asm/nonmatchings/pls0f", no2codeOne);
-
-INCLUDE_ASM("asm/nonmatchings/pls0f", SelCharcode);
-
-INCLUDE_ASM("asm/nonmatchings/pls0f", EndingNameSet);
-
-INCLUDE_ASM("asm/nonmatchings/pls0f", EditNameSlangCheck);
-
 INCLUDE_ASM("asm/nonmatchings/pls0f", aaSin);
 
 INCLUDE_ASM("asm/nonmatchings/pls0f", aaCos);

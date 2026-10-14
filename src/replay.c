@@ -1,5 +1,21 @@
 #include "common.h"
 
+INCLUDE_ASM("asm/nonmatchings/replay", RndInit);
+
+INCLUDE_ASM("asm/nonmatchings/replay", Rnd);
+
+INCLUDE_ASM("asm/nonmatchings/replay", sw_set);
+
+INCLUDE_ASM("asm/nonmatchings/replay", sw_data_conv_sub);
+
+INCLUDE_ASM("asm/nonmatchings/replay", Start_demo_cut);
+
+INCLUDE_ASM("asm/nonmatchings/replay", Game_demo_cut);
+
+INCLUDE_ASM("asm/nonmatchings/replay", Clear_demo_cut);
+
+INCLUDE_ASM("asm/nonmatchings/replay", demo_cut_sub);
+
 INCLUDE_ASM("asm/nonmatchings/replay", Replay_demo_cut);
 
 INCLUDE_ASM("asm/nonmatchings/replay", pl_screen_ck);

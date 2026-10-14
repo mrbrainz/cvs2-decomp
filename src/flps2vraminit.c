@@ -29,3 +29,7 @@ INCLUDE_ASM("asm/nonmatchings/flps2vraminit", interrupt);
 INCLUDE_ASM("asm/nonmatchings/flps2vraminit", flFlip);
 
 INCLUDE_ASM("asm/nonmatchings/flps2vraminit", flPS2VramFullClear);
+
+INCLUDE_ASM("asm/nonmatchings/flps2vraminit", flLogOut);
+
+INCLUDE_ASM("asm/nonmatchings/flps2vraminit", flClear);

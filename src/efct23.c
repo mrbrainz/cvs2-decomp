@@ -13,5 +13,3 @@ INCLUDE_ASM("asm/nonmatchings/efct23", efct23_die);
 INCLUDE_ASM("asm/nonmatchings/efct23", efct23_ers);
 
 INCLUDE_ASM("asm/nonmatchings/efct23", efct23_char_set);
-
-INCLUDE_ASM("asm/nonmatchings/efct23", efct23_smoke_set);

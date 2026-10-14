@@ -53,3 +53,5 @@ INCLUDE_ASM("asm/nonmatchings/dm02", dm02_00_set2);
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_00_set3);
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_00_set4);
+
+INCLUDE_ASM("asm/nonmatchings/dm02", sel_spark_set);

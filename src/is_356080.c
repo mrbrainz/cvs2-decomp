@@ -1,0 +1,39 @@
+#include "common.h"
+
+INCLUDE_ASM("asm/nonmatchings/is_356080", jiritu_makedisp);
+
+INCLUDE_ASM("asm/nonmatchings/is_356080", inc_gun);
+
+INCLUDE_ASM("asm/nonmatchings/is_356080", next_gun);
+
+INCLUDE_ASM("asm/nonmatchings/is_356080", back_gun);
+
+INCLUDE_ASM("asm/nonmatchings/is_356080", is_jis);
+
+INCLUDE_ASM("asm/nonmatchings/is_356080", is_kanji);
+
+INCLUDE_ASM("asm/nonmatchings/is_356080", is_shift);
+
+INCLUDE_ASM("asm/nonmatchings/is_356080", setmean);
+
+INCLUDE_ASM("asm/nonmatchings/is_356080", change_kind);
+
+INCLUDE_ASM("asm/nonmatchings/is_356080", shiftlen);
+
+INCLUDE_ASM("asm/nonmatchings/is_356080", sstrtom);
+
+INCLUDE_ASM("asm/nonmatchings/is_356080", to_ucode);
+
+INCLUDE_ASM("asm/nonmatchings/is_356080", is_kata);
+
+INCLUDE_ASM("asm/nonmatchings/is_356080", is_jisknj);
+
+INCLUDE_ASM("asm/nonmatchings/is_356080", is_jiskig);
+
+INCLUDE_ASM("asm/nonmatchings/is_356080", meantosjis);
+
+INCLUDE_ASM("asm/nonmatchings/is_356080", ask_sjis2jis);
+
+INCLUDE_ASM("asm/nonmatchings/is_356080", ask_jis2sjis);
+
+INCLUDE_ASM("asm/nonmatchings/is_356080", init_univmem);

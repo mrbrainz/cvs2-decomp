@@ -1,7 +1,5 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/usbkbdm", nwSetMenu_ModemRealize);
-
 INCLUDE_ASM("asm/nonmatchings/usbkbdm", usbkbdm_init_0036ABF0);
 
 INCLUDE_ASM("asm/nonmatchings/usbkbdm", usbkbdm_irxLoad);

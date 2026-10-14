@@ -1,5 +1,9 @@
 #include "common.h"
 
+INCLUDE_ASM("asm/nonmatchings/mc", memorycard_option_move);
+
+INCLUDE_ASM("asm/nonmatchings/mc", memory_card00_sub);
+
 INCLUDE_ASM("asm/nonmatchings/mc", op_bgm_check);
 
 INCLUDE_ASM("asm/nonmatchings/mc", memory_card_move);

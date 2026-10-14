@@ -1,7 +1,5 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/dialing", chat_msg_disp);
-
 INCLUDE_ASM("asm/nonmatchings/dialing", data_init_1line);
 
 INCLUDE_ASM("asm/nonmatchings/dialing", data_set_1line);
@@ -37,3 +35,15 @@ INCLUDE_ASM("asm/nonmatchings/dialing", dialing_60);
 INCLUDE_ASM("asm/nonmatchings/dialing", dialing_70);
 
 INCLUDE_ASM("asm/nonmatchings/dialing", dialing_proc);
+
+INCLUDE_ASM("asm/nonmatchings/dialing", disconnect);
+
+INCLUDE_ASM("asm/nonmatchings/dialing", tcp_init);
+
+INCLUDE_ASM("asm/nonmatchings/dialing", internet_connect_00);
+
+INCLUDE_ASM("asm/nonmatchings/dialing", internet_connect_10);
+
+INCLUDE_ASM("asm/nonmatchings/dialing", internet_to_modem);
+
+INCLUDE_ASM("asm/nonmatchings/dialing", internet_disconnect);

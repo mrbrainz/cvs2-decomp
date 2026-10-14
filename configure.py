@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate build.ninja. Usage: .venv/bin/python configure.py [--split]"""
-import argparse, glob, os, subprocess, sys
+import argparse, glob, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PY = ".venv/bin/python"
@@ -66,6 +66,23 @@ rule check
     w(f"default build/{BASENAME}.ok\n")
     with open("build.ninja", "w") as f:
         f.write("\n".join(n))
+    write_objdiff()
+
+
+def write_objdiff():
+    """objdiff.json: one unit per c subsegment in config/cvs2.yaml."""
+    names = re.findall(r"^\s+- \[0x[0-9A-Fa-f]+, c, (\S+)\]", open("config/cvs2.yaml").read(), re.M)
+    cfg = {
+        "$schema": "https://raw.githubusercontent.com/encounter/objdiff/main/config.schema.json",
+        "custom_make": "ninja", "build_target": False, "build_base": True,
+        "watch_patterns": ["*.c", "*.h"],
+        "units": [{"name": u, "target_path": f"expected/build/src/{u}.c.o",
+                   "base_path": f"build/src/{u}.c.o", "metadata": {"source_path": f"src/{u}.c"}}
+                  for u in names],
+    }
+    with open("objdiff.json", "w") as f:
+        json.dump(cfg, f, indent=2)
+        f.write("\n")
 
 
 if __name__ == "__main__":

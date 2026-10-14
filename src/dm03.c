@@ -1,7 +1,5 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/dm03", sel_spark_set);
-
 INCLUDE_ASM("asm/nonmatchings/dm03", Dm03_set);
 
 INCLUDE_ASM("asm/nonmatchings/dm03", Dm03_set10);

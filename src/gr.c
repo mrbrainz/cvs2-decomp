@@ -1,5 +1,19 @@
 #include "common.h"
 
+INCLUDE_ASM("asm/nonmatchings/gr", ReplayModeMain);
+
+INCLUDE_ASM("asm/nonmatchings/gr", cs_replay00_sub);
+
+INCLUDE_ASM("asm/nonmatchings/gr", cs_replay00);
+
+INCLUDE_ASM("asm/nonmatchings/gr", cs_replay01);
+
+INCLUDE_ASM("asm/nonmatchings/gr", cs_replay02);
+
+INCLUDE_ASM("asm/nonmatchings/gr", cs_replay03);
+
+INCLUDE_ASM("asm/nonmatchings/gr", cs_replay04);
+
 INCLUDE_ASM("asm/nonmatchings/gr", gr_load_func);
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_vm_data_set);

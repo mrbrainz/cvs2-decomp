@@ -67,3 +67,5 @@ INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_die);
 INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_ers);
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_get_pl_data);
+
+INCLUDE_ASM("asm/nonmatchings/ef_2C4190", init_pl_bak_data);

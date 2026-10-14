@@ -15,3 +15,7 @@ INCLUDE_ASM("asm/nonmatchings/chat", chat_lever_down_ck);
 INCLUDE_ASM("asm/nonmatchings/chat", chat_msg_add);
 
 INCLUDE_ASM("asm/nonmatchings/chat", chat_msg_clean);
+
+INCLUDE_ASM("asm/nonmatchings/chat", Set_ChatMessageColor);
+
+INCLUDE_ASM("asm/nonmatchings/chat", chat_msg_disp);

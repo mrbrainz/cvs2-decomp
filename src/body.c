@@ -1,21 +1,5 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/body", em_jatck_ck);
-
-INCLUDE_ASM("asm/nonmatchings/body", em_guard_ck);
-
-INCLUDE_ASM("asm/nonmatchings/body", em_guard_sub);
-
-INCLUDE_ASM("asm/nonmatchings/body", em_guard_set);
-
-INCLUDE_ASM("asm/nonmatchings/body", em_delta_ck);
-
-INCLUDE_ASM("asm/nonmatchings/body", fog_init);
-
-INCLUDE_ASM("asm/nonmatchings/body", fog_move);
-
-INCLUDE_ASM("asm/nonmatchings/body", fog_set_stage);
-
 INCLUDE_ASM("asm/nonmatchings/body", GameMainMove);
 
 INCLUDE_ASM("asm/nonmatchings/body", rival_demo);

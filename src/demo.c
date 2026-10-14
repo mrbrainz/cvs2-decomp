@@ -1,17 +1,5 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/demo", stage_wk_move);
-
-INCLUDE_ASM("asm/nonmatchings/demo", stg_tblmove_calc);
-
-INCLUDE_ASM("asm/nonmatchings/demo", stg_tblrevs_calc);
-
-INCLUDE_ASM("asm/nonmatchings/demo", stg_mdlmove_calc);
-
-INCLUDE_ASM("asm/nonmatchings/demo", stg_mtnmove_calc_l);
-
-INCLUDE_ASM("asm/nonmatchings/demo", stg_get_initpos);
-
 INCLUDE_ASM("asm/nonmatchings/demo", MainDemo);
 
 INCLUDE_ASM("asm/nonmatchings/demo", demo_init);
@@ -65,3 +53,5 @@ INCLUDE_ASM("asm/nonmatchings/demo", patch_version_disp);
 INCLUDE_ASM("asm/nonmatchings/demo", demo_credit_disp);
 
 INCLUDE_ASM("asm/nonmatchings/demo", demo_insert_disp);
+
+INCLUDE_ASM("asm/nonmatchings/demo", play_demo_work_set);
