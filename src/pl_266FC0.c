@@ -1,5 +1,27 @@
 #include "common.h"
 #include "plw.h"
+s32 rate_escape0();
+void pl_mv131();
+s32 rate_dash();
+void pl_mv09();
+s32 pl_dm01();
+void pl_dm00();
+void dm_guru();
+s32 dm_down_init();
+void dm_goro();
+void yoke_checker();
+void plxx_lost3();
+void pl_type_changer();
+void pl_r_check();
+s32 pl_mv08();
+void pl_mv07();
+s32 pl_to_ochi();
+void pl_mv038();
+void pl_mv003();
+void joke_ck();
+void dm_nage();
+s32 dm_down();
+void dm_ashi();
 
 extern u8 dm_bound_tbl[];
 extern s32 dm_vector_tbl[][4];
@@ -42,7 +64,9 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", hit_type_clr);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_move0);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_r_check);
+void pl_r_check(PLW *wk) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv00);
 
@@ -52,7 +76,9 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv001);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv002);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv003);
+void pl_mv003(PLW *wk) {
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv01);
 
@@ -96,7 +122,9 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv036);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv037);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv038);
+void pl_mv038(PLW *wk) {
+    pl_to_ochi();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv039);
 
@@ -122,11 +150,16 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv063);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv064);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv07);
+void pl_mv07(PLW *wk) {
+    pl_mv08();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv08);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv09);
+void pl_mv09(PLW *wk) {
+    wk->unk_1DE[0] = 1;
+    rate_dash();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv0A);
 
@@ -188,7 +221,10 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv13);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv130);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv131);
+void pl_mv131(PLW *wk) {
+    wk->opp->unk_19B[1] = 1;
+    rate_escape0();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_move1);
 
@@ -204,7 +240,9 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_tobi);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_down_init);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_ashi);
+void dm_ashi(PLW *wk) {
+    dm_down();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_down);
 
@@ -222,7 +260,9 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_vec4);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_land);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_nage);
+void dm_nage(PLW *wk) {
+    dm_down();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", fire_set);
 
@@ -250,9 +290,15 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_pois);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_poison);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_goro);
+void dm_goro(PLW *wk) {
+    wk->unk_186[0] = 5;
+    dm_down_init();
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_guru);
+void dm_guru(PLW *wk) {
+    wk->unk_186[0] = 4;
+    dm_down_init();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_kuzure);
 
@@ -272,7 +318,10 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_move1_move);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", damage0);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_dm00);
+void pl_dm00(PLW *wk) {
+    wk->step += 1;
+    pl_dm01();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_dm01);
 
@@ -418,7 +467,9 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", plxx_lost1);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", plxx_lost2);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", plxx_lost3);
+void plxx_lost3(PLW *wk) {
+    score_wait_wait(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_move6);
 
@@ -544,7 +595,9 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_jump_sub);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", joke_ck);
+void joke_ck(PLW *wk) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", oricom_ck);
 
@@ -572,8 +625,12 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_range_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", catch_range);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", yoke_checker);
+void yoke_checker(PLW *wk) {
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_type_changer);
+}
+
+void pl_type_changer(PLW *wk) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_yusen_set);

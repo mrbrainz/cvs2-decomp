@@ -37,3 +37,5 @@ ps2-bios-usa.zip
 
 # scratch C for tools/cmpfn.py
 try/
+tools/m2c/
+tools/decomp-permuter/
