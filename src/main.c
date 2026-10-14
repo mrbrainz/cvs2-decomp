@@ -18978,11 +18978,11 @@ INCLUDE_ASM("asm/nonmatchings/main", type08_mov_0028CB80);
 
 INCLUDE_ASM("asm/nonmatchings/main", type09_move_0028CC00);
 
-INCLUDE_ASM("asm/nonmatchings/main", type0a_move);
+INCLUDE_ASM("asm/nonmatchings/main", type0a_move_0028CCE0);
 
-INCLUDE_ASM("asm/nonmatchings/main", type0a_int);
+INCLUDE_ASM("asm/nonmatchings/main", type0a_int_0028CD60);
 
-INCLUDE_ASM("asm/nonmatchings/main", type0a_mov);
+INCLUDE_ASM("asm/nonmatchings/main", type0a_mov_0028CDF0);
 
 INCLUDE_ASM("asm/nonmatchings/main", pls29_die);
 
@@ -23436,9 +23436,9 @@ INCLUDE_ASM("asm/nonmatchings/main", ADXT_ResetLibrary);
 
 INCLUDE_ASM("asm/nonmatchings/main", ADXT_Finish);
 
-INCLUDE_ASM("asm/nonmatchings/main", adxm_lock);
+INCLUDE_ASM("asm/nonmatchings/main", adxm_lock_002F06D0);
 
-INCLUDE_ASM("asm/nonmatchings/main", adxm_unlock);
+INCLUDE_ASM("asm/nonmatchings/main", adxm_unlock_002F0750);
 
 INCLUDE_ASM("asm/nonmatchings/main", adxm_goto_svr_border);
 
@@ -27813,7 +27813,7 @@ INCLUDE_ASM("asm/nonmatchings/main", cam_move_pos_tar2);
 
 INCLUDE_ASM("asm/nonmatchings/main", nwSetMenu_ModemRealize);
 
-INCLUDE_ASM("asm/nonmatchings/main", usbkbdm_init);
+INCLUDE_ASM("asm/nonmatchings/main", usbkbdm_init_0036ABF0);
 
 INCLUDE_ASM("asm/nonmatchings/main", usbkbdm_irxLoad);
 

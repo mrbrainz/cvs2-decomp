@@ -55,3 +55,17 @@
 - Full build of `main.c` ~4–5 min (13,900 INCLUDE_ASM).
 - objdiff: `objdiff.json`; `expected/` = snapshot of a matching build (`cp -r build expected/build` once check passes).
 - Ghidra 12.1.4 (brew) + ghidra-emotionengine-reloaded v2.1.38 in `~/Library/ghidra/ghidra_12.1.4_PUBLIC/Extensions`. Headless needs `JAVA_HOME=/opt/homebrew/opt/openjdk@21`. Local project in `ghidra/` (ignored).
+
+## Milestone: byte-identical rebuild (2026-10-14)
+- `ninja` → `OK: byte-identical` against disc/SLUS_202.46. `expected/build` snapshot taken for objdiff.
+- Fixes needed: per-function `.text` alignment (`tools/fix_align.py`: 16, or 8 for the 618 GCC-lib funcs at 8-aligned addresses), `emit_subalign: False`, case-insensitive name collisions (7 pairs, e.g. `type0A_move`/`type0a_move`) suffixed with `_ADDR`.
+- After changing symbol names: delete `src/main.c` before `configure.py --split` (splat never overwrites C files).
+
+## Player work struct (PLW) — evidence log
+- `+0x07` (s8): sub-state step index. `pl22_win` switches on it (jump table 0x390420 → pl22_win1/2/3…); `pl22_win1`/`win2` increment it. **Likely** one of Capcom's `routine_no[]` bytes (UNVERIFIED naming).
+- `+0xB3` (s8): sign tested in `pl22_win3` before `score_wait_set()`. Meaning unknown.
+- `+0x1D9` (u8): index into `win_chr_tbl__57` in `pl22_win2`. Meaning unknown.
+- `Sys` (gp-relative pointer) `+0x125` (s8): when non-zero, `pl22_win1` does not advance the step. Meaning unknown.
+
+## Ghidra scripting
+- `tools/ghidra.sh <Script.java> args…` runs scripts from `tools/ghidra/` against a read-only snapshot (works while GUI is open). `Decomp.java fn…` prints C and references.

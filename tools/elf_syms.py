@@ -26,8 +26,10 @@ if __name__ == "__main__":
         # MWCC static locals ("tbl$57") and anonymous consts ("@150") aren't valid
         # GNU as identifiers; "$" -> "__", "@" -> "anon_".
         name = name.replace("$", "__").replace("@", "anon_")
-        if name in seen:  # duplicate local names: suffix with address
+        # Duplicate local names, or names differing only by case (would collide as
+        # asm filenames on case-insensitive macOS filesystems): suffix with address.
+        if name.lower() in seen:
             name = f"{name}_{v:08X}"
-        seen[name] = v
+        seen[name.lower()] = v
         size = f" size:0x{sz:X}" if sz else ""
         print(f"{name} = 0x{v:08X}; //" + (f" type:{kind}" if kind else "") + f"{size}", file=open(sys.argv[2], "a"))

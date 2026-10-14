@@ -15,6 +15,7 @@ options:
   asm_path: asm
   src_path: src
   build_path: build
+  emit_subalign: False
   ld_script_path: build/SLUS_202.46.ld
   find_file_boundaries: False
   use_legacy_include_asm: False

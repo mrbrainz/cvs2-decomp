@@ -37,4 +37,4 @@ STATUS.md      per-function tracking: matched | close | functional | unknown
 m2c → clean C (names/types) → compile with original compiler/flags → objdiff → iterate → log in STATUS.md.
 
 ## Current state
-- 2026-10-14: Full 1:1 matching decomp goal. Private repo `cvs2-decomp`. Compiler MW 2.4.1.01 runs via tools/mwcc.sh. splat split done (config/cvs2.yaml; 13,900 funcs in asm/nonmatchings/main). Flags: -O3/-O4 candidate. Next: configure.py + ninja build that relinks to a byte-identical ELF, objdiff project, Ghidra import, split rodata/data.
+- 2026-10-14: Byte-identical rebuild achieved (ninja). Ghidra project imported, headless scripting via tools/ghidra.sh. Next: first real C match (pl22_win1) via objdiff; identify pl22 character; PLW struct evidence in NOTES.md.
