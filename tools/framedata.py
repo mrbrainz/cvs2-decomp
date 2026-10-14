@@ -51,10 +51,24 @@ SYS_ANIM = {(0, 0): "stand", (0, 1): "crouch (pl_mv000)", (0, 2): "walk (em_mv20
             (1, 41): "dm_vec3", (1, 42): "dm_vec4"}
 
 
+def shared_labels():
+    """(kind, no) -> 'shared: fn1, fn2' from constant pl_char_set calls outside the plNN TUs."""
+    import re
+    from charset_calls import calls, values
+    out = {}
+    for tu, fn, kind, no in calls("*"):
+        if re.match(r"pl[0-9a-f]{2}", tu):
+            continue
+        for kd, _ in values(kind):
+            for n, st in values(no):
+                out.setdefault((kd, n), set()).add(fn)
+    return {k: "shared: " + ", ".join(sorted(v)[:4]) + (" ..." if len(v) > 4 else "") for k, v in out.items()}
+
+
 def char_labels(ch):
     """(kind, no) -> label from the character's own code (TU pl<NN>*): specials via plNN_spXY."""
     import glob, re
-    from charset_calls import calls
+    from charset_calls import calls, values
     tu = f"pl{ch:02x}"
     sp_ids = {}  # special id (PLW+0x200) -> input checker name
     for path in glob.glob(f"asm/nonmatchings/{tu}*/cmd_*_ck*.s"):
@@ -71,22 +85,43 @@ def char_labels(ch):
                     break
             if v is not None:
                 sp_ids.setdefault(v, re.sub(r"_[0-9A-F]{8}$", "", path.split("/")[-1][4:-5]))
+    # special id -> handler, from the jump table plNN_special indexes with PLW+0x200
+    handler_ids = {}
+    syms = {}
+    for l in open("config/symbol_addrs.txt"):
+        m = re.match(r"(\w+) = (0x[0-9A-Fa-f]+);", l)
+        if m:
+            syms[m.group(1)] = int(m.group(2), 16)
+    by_addr = {v: k for k, v in syms.items()}
+    for path in glob.glob(f"asm/nonmatchings/{tu}*/{tu}_special.s"):
+        m = re.search(r"%lo\((\w+)\)", open(path).read())
+        tbl = m and syms.get(m.group(1))
+        sid = 0
+        while tbl:
+            fn = by_addr.get(elf_u32(tbl + 4 * sid))
+            if not fn or not fn.startswith(tu):
+                break
+            handler_ids.setdefault(fn, []).append(sid)
+            sid += 1
     out = {}
     for t, fn, kind, no in calls(tu + "*"):
-        m = re.match(r"pl[0-9a-f]{2}_sp([0-9a-f])", fn)
+        m = re.match(r"(pl[0-9a-f]{2}_sp[0-9a-f])", fn)
         what = fn
-        if m:
-            sid = int(m.group(1), 16)
-            what = f"special {sid}" + (f" ({sp_ids[sid]})" if sid in sp_ids else "") + f" [{fn}]"
-        if kind not in (2, 3) and not isinstance(kind, int):
-            continue
-        if isinstance(no, int):
-            out.setdefault((kind, no), what)
-        elif isinstance(no, str) and re.fullmatch(r"str(\+\d+)?", no):
-            base = int(no[4:] or 0)
-            for j, st in enumerate("LMH"):
-                out.setdefault((kind, base + j), f"{what} {st}")
+        ids = handler_ids.get(m.group(1), []) if m else []
+        if ids:
+            what = "special " + "/".join(f"{i}" + (f" {sp_ids[i]}" if i in sp_ids else "") for i in ids) + f" [{fn}]"
+        for kd, _ in values(kind):
+            for n, st in values(no):
+                out.setdefault((kd, n), f"{what} {st}".rstrip())
     return out
+
+
+def elf_u32(addr):
+    d = open(ELF, "rb").read()
+    phoff, = struct.unpack_from("<I", d, 0x1C)
+    off, va = struct.unpack_from("<II", d, phoff + 4)
+    o = addr - va + off
+    return struct.unpack_from("<I", d, o)[0] if 0 <= o < len(d) - 4 else 0
 
 
 def elf_u16(addr):
@@ -111,6 +146,8 @@ def main():
     only = int(sys.argv[2]) if len(sys.argv) > 2 else None
     labels = {**{(3, k): v for k, v in NML.items()}, **SYS_ANIM}
     for key, v in char_labels(ch).items():
+        labels.setdefault(key, v)
+    for key, v in shared_labels().items():
         labels.setdefault(key, v)
     anim = entry(elf_u16(PL_TBL_TBL + ch * 2))
     hit = entry(elf_u16(PL_HIT_TBL + ch * 2))
