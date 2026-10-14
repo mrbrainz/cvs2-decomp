@@ -142,7 +142,18 @@ INCLUDE_ASM("asm/nonmatchings/pls2f", type06_move_00292A10);
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type06_int_00292AC0);
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", type06_mov_00292B70);
+extern void (*type06_mv_jmp__274[])();
+void type06_mov_00292B70();
+void type06_mov_00292B70(PLW *wk) {
+    if (screen_lr_ck(wk) == 0) {
+        wk->unk_004 += 1;
+        wk->unk_000 = 2;
+        return;
+    }
+    if (special_req_ck() == 0) {
+        type06_mv_jmp__274[wk->unk_005](wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type06_mv00);
 

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void dm24_work_mov00();
 s32 Push_work();
 void dm24_work_die();
@@ -12,7 +13,27 @@ INCLUDE_ASM("asm/nonmatchings/dm24", dm24_wait);
 
 INCLUDE_ASM("asm/nonmatchings/dm24", dm24_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm24", dm24_exit);
+M2C_UNK CpSnd_sl_vo_Req(M2C_UNK, M2C_UNK, M2C_UNK);
+void dm24_exit();
+void dm24_exit(PLW *wk) {
+    if (screen_fade_ck() == 0) {
+        Sys->unk_000[7] = 0;
+        M2C_FIELD(Sys, s16 *, 0xE) = 0;
+        M2C_FIELD(Sys, s16 *, 0x10) = 0;
+        M2C_FIELD(Sys, s16 *, 0x12) = 0;
+        M2C_FIELD(Sys, s16 *, 0x14) = 0;
+        M2C_FIELD(Sys, s8 *, 0x181) = 0;
+        if (M2C_FIELD(Sys, s16 *, 0xC) != 0) {
+            M2C_FIELD(Sys, s8 *, 0x181) = 1;
+        }
+        CpSnd_sl_vo_Req(3, 8, 0);
+        if (M2C_FIELD(Sys, s8 *, 0x181) == 0) {
+            sdStreamStopN();
+        }
+        M2C_FIELD(Sys, s8 *, 0x177) = 0;
+        Work_chain_init(5);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm24", dm24_mes_init);
 

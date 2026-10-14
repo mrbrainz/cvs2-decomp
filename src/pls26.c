@@ -129,7 +129,20 @@ void type05_move_002889E0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls26", type05_int_00288A00);
 
-INCLUDE_ASM("asm/nonmatchings/pls26", type05_mov_00288B10);
+void type05_mov_00288B10();
+void type05_mov_00288B10(PLW *wk) {
+    s16 temp_v1;
+
+    ef_char_move();
+    M2C_FIELD(wk, f32 *, 0x48) = (f32) (M2C_FIELD(wk, f32 *, 0x48) - 0.1f);
+    M2C_FIELD(wk, f32 *, 0x4C) = (f32) (M2C_FIELD(wk, f32 *, 0x4C) - 0.1f);
+    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+    }
+}
 
 extern void (*pls26_ty06_tbl__199[])();
 void type06_move();

@@ -70,11 +70,45 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", max_start_ok_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", super_ok_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", super_ok_ck2);
+s32 pl_sp_ok_ck_1(void *, M2C_UNK);
+s32 pl_sp_ok_ck_2(void *, M2C_UNK, M2C_UNK);
+s32 super_ok_ck2();
+s32 super_ok_ck2(void *arg0) {
+    if ((M2C_FIELD(arg0, s8 *, 4) == 1) && (M2C_FIELD(arg0, s8 *, 5) == 0) && (M2C_FIELD(arg0, s8 *, 6) == 3) && (M2C_FIELD(arg0, s8 *, 7) == 2)) {
+        return 0;
+    }
+    if (M2C_FIELD(arg0, s8 *, 0x157) == 0) {
+        return 0;
+    }
+    if (M2C_FIELD(arg0, s8 *, 0x159) == -1) {
+        return 0;
+    }
+    if (pl_sp_ok_ck_2(arg0, 1, 1) == 0) {
+        return 0;
+    }
+    return pl_sp_ok_ck_1(arg0, 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_sp_ok_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_sp_ok_ck2);
+s32 pl_sp_ok_ck_1(void *, M2C_UNK);
+s32 pl_sp_ok_ck_2(void *, M2C_UNK, M2C_UNK);
+s32 pl_sp_ok_ck2();
+s32 pl_sp_ok_ck2(void *arg0) {
+    if ((M2C_FIELD(arg0, s8 *, 4) == 1) && (M2C_FIELD(arg0, s8 *, 5) == 0) && (M2C_FIELD(arg0, s8 *, 6) == 3) && (M2C_FIELD(arg0, s8 *, 7) == 2)) {
+        return 0;
+    }
+    if (M2C_FIELD(arg0, s8 *, 0x157) == 0) {
+        return 0;
+    }
+    if (M2C_FIELD(arg0, s8 *, 0x159) == -1) {
+        return 0;
+    }
+    if (pl_sp_ok_ck_2(arg0, 1, 0) == 0) {
+        return 0;
+    }
+    return pl_sp_ok_ck_1(arg0, 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_sp_ok_ck3);
 

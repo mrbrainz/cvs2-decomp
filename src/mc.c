@@ -22,7 +22,21 @@ s32 auto_save02();
 
 INCLUDE_ASM("asm/nonmatchings/mc", memorycard_option_move);
 
-INCLUDE_ASM("asm/nonmatchings/mc", memory_card00_sub);
+void memory_card00_sub();
+void memory_card00_sub(void) {
+    Palette_Init();
+    Texture_Init();
+    Work_init_all();
+    LoadReqKill();
+    camera_init(3);
+    bg_set(0);
+    fog_init(0);
+    light_set(0);
+    load(0x2A);
+    load(7);
+    nfInit(0);
+    M2C_FIELD(Sys, s16 *, 0xE) = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", op_bgm_check);
 

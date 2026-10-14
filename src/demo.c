@@ -67,7 +67,29 @@ void demo_adx(void) {
 
 INCLUDE_ASM("asm/nonmatchings/demo", demo_adx00);
 
-INCLUDE_ASM("asm/nonmatchings/demo", demo_adx01);
+extern u8 draw_dm00[];
+void demo_adx01();
+void demo_adx01(void) {
+    s16 temp_v1;
+
+    Work_move(5);
+    GameTransSet((s32 *) draw_dm00);
+    if (M2C_FIELD(Sys, s16 *, 8) == 0x28) {
+        screen_fade_set(-0x01000000, 0x1E, 1);
+    }
+    temp_v1 = M2C_FIELD(Sys, s16 *, 8) - 1;
+    M2C_FIELD(Sys, s16 *, 8) = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        Sys->unk_000[1] = 0;
+        Sys->unk_000[7] = 0;
+        Sys->unk_000[6] = 0;
+        Sys->unk_000[5] = 0;
+        Sys->unk_000[4] = 0;
+        Sys->unk_000[3] = 0;
+        Sys->unk_000[2] = 0;
+        bg_set(0);
+    }
+}
 
 void demo_pal(void) {
     Sys->unk_000[1] = 6;

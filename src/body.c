@@ -197,7 +197,27 @@ INCLUDE_ASM("asm/nonmatchings/body", oder_select);
 
 INCLUDE_ASM("asm/nonmatchings/body", oder_sel_sub);
 
-INCLUDE_ASM("asm/nonmatchings/body", oder_shot_ck);
+s32 oder_shot_ck();
+s32 oder_shot_ck(void *arg0) {
+    s32 var_v0;
+    u16 temp_a2;
+
+    var_v0 = -1;
+    if (M2C_FIELD(arg0, s8 *, 0x549) != 0) {
+        return -1;
+    }
+    temp_a2 = *M2C_FIELD(arg0, u16 **, 0x4EC);
+    if ((temp_a2 & 0x110) == 0x110) {
+        return 0;
+    }
+    if ((temp_a2 & 0x220) == 0x220) {
+        return 1;
+    }
+    if (((temp_a2 & 0x440) == 0x440) && (M2C_FIELD(arg0, s8 *, 0x52D) == 3)) {
+        var_v0 = 2;
+    }
+    return var_v0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/body", Pl_color_set);
 

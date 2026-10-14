@@ -132,7 +132,18 @@ void pshl1c_05_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_05_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_05_mov);
+void pshl1c_05_mov();
+void pshl1c_05_mov(PLW *wk) {
+    if (pshl_hit_stop_ck() == 0) {
+        if (screen_lr_ck(wk) == 0) {
+            wk->unk_004 += 1;
+            wk->unk_002[0] = 0;
+        } else if ((s8) wk->frm_flags < 0) {
+            wk->unk_004 += 1;
+        }
+        shell_char_move(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_die);
 

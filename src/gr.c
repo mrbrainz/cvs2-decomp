@@ -30,9 +30,24 @@ void ReplayModeMain(void) {
     GameTransSet(draw_dm23);
 }
 
-INCLUDE_ASM("asm/nonmatchings/gr", cs_replay00_sub);
+extern s8 gr_mes_on;
+s32 cs_replay00_sub(void) {
+    gr_mes_on = 0;
+    Palette_Init();
+    Texture_Init();
+    Work_init_all();
+    LoadReqKill();
+    camera_init(3);
+    bg_set(0);
+    fog_init(0);
+    light_set(0);
+    nfInit(0);
+    load(0x2F);
+    load(7);
+    return load_set(9);
+}
 
-M2C_UNK cs_replay00_sub();
+s32 cs_replay00_sub();
 extern s8 nt_f;
 void cs_replay00();
 void cs_replay00(void) {

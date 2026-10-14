@@ -24,7 +24,24 @@ void stage_nando(void) {
     stage_vs_nando();
 }
 
-INCLUDE_ASM("asm/nonmatchings/nando", round_nando);
+extern s16 nando_timer;
+void round_nando();
+void round_nando(void) {
+    nando_timer = 0x780;
+    if (Sys->unk_03B[0xD5] != 0) {
+        if (training_nando_check(0x780) != 0) {
+            nando_set_sub();
+            return;
+        }
+        stage_vs_nando();
+        return;
+    }
+    if (player_work->unk_549 == 0) {
+        player_work->unk_1DD = 0x10;
+        return;
+    }
+    player_work[1].unk_1DD = 0x10;
+}
 
 void stage_vs_nando(void) {
     player_work->unk_1DD = 0x10;

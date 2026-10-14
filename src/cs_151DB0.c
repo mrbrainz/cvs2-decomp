@@ -65,7 +65,26 @@ INCLUDE_ASM("asm/nonmatchings/cs_151DB0", joy_cancel_ck_each);
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", joy_cancel_ck);
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", demo_exit_sub);
+void demo_exit_sub();
+void demo_exit_sub(void) {
+    Sys->unk_030 = -0x80;
+    Sys->unk_000[0] = 3;
+    Sys->unk_000[1] = 1;
+    Sys->unk_000[7] = 0;
+    Sys->unk_000[6] = 0;
+    Sys->unk_000[5] = 0;
+    Sys->unk_000[4] = 0;
+    Sys->unk_000[3] = 0;
+    Sys->unk_000[2] = 0;
+    M2C_FIELD(Sys, s16 *, 0x16) = 0;
+    M2C_FIELD(Sys, s16 *, 0x14) = 0;
+    M2C_FIELD(Sys, s16 *, 0x12) = 0;
+    M2C_FIELD(Sys, s16 *, 0x10) = 0;
+    M2C_FIELD(Sys, s16 *, 0xE) = 0;
+    M2C_FIELD(Sys, s16 *, 0xC) = 0;
+    M2C_FIELD(Sys, s16 *, 0xA) = 0;
+    M2C_FIELD(Sys, s16 *, 8) = 0;
+}
 
 void cs_menu_move(void *arg0) {
     cs_menu_move_jp__432[M2C_FIELD(arg0, s8 *, 0x23)]();

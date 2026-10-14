@@ -6,7 +6,26 @@ void net_menu_mv();
 
 INCLUDE_ASM("asm/nonmatchings/net_15BA10", NetworkModeMain);
 
-INCLUDE_ASM("asm/nonmatchings/net_15BA10", network_mode00);
+M2C_UNK menu_model_set();
+M2C_UNK net_char_load(M2C_UNK);
+extern s8 tmp_buff[8];
+void network_mode00();
+void network_mode00(void) {
+    Sys->unk_000[3] += 1;
+    Sys->unk_000[4] = 0;
+    Sys->unk_000[5] = 0;
+    M2C_FIELD(Sys, s16 *, 8) = 0;
+    M2C_FIELD(Sys, s16 *, 0xA) = 0;
+    Sys->unk_000[7] = 0;
+    tmp_buff[0] = 0;
+    tmp_buff[1] = 0;
+    tmp_buff[2] = 0;
+    tmp_buff[3] = 0;
+    Work_init_all();
+    net_char_load(5);
+    menu_model_set();
+    sel_item00_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_15BA10", network_mode01);
 

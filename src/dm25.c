@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*dm25_work_move_jp__141[])();
 void dm25_work_move();
 void dm25_work_mov00();
@@ -14,7 +15,27 @@ INCLUDE_ASM("asm/nonmatchings/dm25", dm25_wait);
 
 INCLUDE_ASM("asm/nonmatchings/dm25", dm25_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm25", dm25_exit);
+M2C_UNK CpSnd_sl_vo_Req(M2C_UNK, M2C_UNK, M2C_UNK);
+void dm25_exit();
+void dm25_exit(PLW *wk) {
+    if (screen_fade_ck() == 0) {
+        Sys->unk_000[7] = 0;
+        M2C_FIELD(Sys, s16 *, 0xE) = 0;
+        M2C_FIELD(Sys, s16 *, 0x10) = 0;
+        M2C_FIELD(Sys, s16 *, 0x12) = 0;
+        M2C_FIELD(Sys, s16 *, 0x14) = 0;
+        M2C_FIELD(Sys, s8 *, 0x181) = 0;
+        if (M2C_FIELD(Sys, s16 *, 0xC) != 0) {
+            M2C_FIELD(Sys, s8 *, 0x181) = 1;
+        }
+        CpSnd_sl_vo_Req(6, 8, 0);
+        if (M2C_FIELD(Sys, s8 *, 0x181) == 0) {
+            sdStreamStopN();
+        }
+        M2C_FIELD(Sys, s8 *, 0x177) = 0;
+        Work_chain_init(5);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm25", dm25_mes_init);
 

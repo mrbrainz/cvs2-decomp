@@ -476,7 +476,31 @@ INCLUDE_ASM("asm/nonmatchings/cmd", command_st_check);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", cmd_st_ck_move);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_st_ck_shot);
+M2C_UNK check_ok(void *, s32);
+void cmd_st_ck_shot();
+void cmd_st_ck_shot(void *arg0, void *arg1) {
+    s32 temp_v1;
+    s8 temp_v0;
+    u16 var_v0;
+
+    temp_v0 = M2C_FIELD(arg1, s8 *, 3) - 1;
+    M2C_FIELD(arg1, s8 *, 3) = temp_v0;
+    if ((s8) temp_v0 == 0) {
+        check_reset(arg1);
+        return;
+    }
+    if (M2C_FIELD(arg0, s16 *, 0x15A) == 0) {
+        var_v0 = M2C_FIELD(arg0, u16 *, 0x4FE);
+    } else {
+        var_v0 = M2C_FIELD(arg0, u16 *, 0x4F8);
+    }
+    temp_v1 = var_v0 & 0xFFFF;
+    if ((temp_v1 & 0x8000) && (M2C_FIELD(arg0, u16 *, 0x4F4) & 0x10)) {
+        check_ok(arg1, temp_v1);
+        return;
+    }
+    check_until(arg1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cmd", dash_check);
 
@@ -486,7 +510,29 @@ INCLUDE_ASM("asm/nonmatchings/cmd", dash_ck_move);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", dash_ck_move2);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", dash_ck_exit);
+M2C_UNK check_ok(void *, s32);
+void dash_ck_exit();
+void dash_ck_exit(void *arg0, void *arg1, s32 arg2) {
+    s32 temp_v1;
+    s8 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg1, s8 *, 3) - 1;
+    M2C_FIELD(arg1, s8 *, 3) = temp_v0;
+    if ((s8) temp_v0 == 0) {
+        check_reset(arg1);
+        return;
+    }
+    temp_v1 = M2C_FIELD(arg0, u16 *, 0x500) & 0xF;
+    if (temp_v1 != 0) {
+        if (temp_v1 == (arg2 & 0xFFFF)) {
+            check_ok(arg1, arg2);
+        } else {
+            check_reset(arg1);
+        }
+        return;
+    }
+    check_until(arg1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cmd", rapid_check);
 

@@ -64,7 +64,24 @@ void pl23_win3(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl23", pl23_win4);
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_appear);
+extern void (*pl23_appear_tbl__75[])();
+extern void (*vs04_appear_tbl__76[])();
+extern void (*vs27_appear_tbl__77[])();
+void pl23_appear();
+void pl23_appear(PLW *wk) {
+    s8 temp_v1;
+
+    temp_v1 = wk->opp->unk_001;
+    if (temp_v1 == 4) {
+        vs04_appear_tbl__76[wk->step]();
+        return;
+    }
+    if (temp_v1 == 0x27) {
+        vs27_appear_tbl__77[wk->step]();
+        return;
+    }
+    pl23_appear_tbl__75[wk->step]();
+}
 
 void pl23_appear0();
 void pl23_appear0(PLW *wk) {
@@ -156,7 +173,21 @@ void pl23_sit_k01(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl23", pl23_jatck_set);
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_special_ck);
+M2C_UNK cmd_gc23_ck(s32);
+s32 cmd_golf_ck(s32);
+s32 cmd_guard_ck(s32);
+s32 cmd_kaiten_ck(s32);
+s32 cmd_kisyu_ck(s32);
+s32 cmd_provoke_ck_00239CE0(s32);
+s32 cmd_sp_kaiten_ck(s32);
+s32 cmd_sp_ranbu_ck_002398C0();
+s32 cmd_tsuki_ck(s32);
+void pl23_special_ck();
+void pl23_special_ck(s32 arg0) {
+    if ((cmd_sp_ranbu_ck_002398C0() == 0) && (cmd_sp_kaiten_ck(arg0) == 0) && (cmd_golf_ck(arg0) == 0) && (cmd_guard_ck(arg0) == 0) && (cmd_kaiten_ck(arg0) == 0) && (cmd_kisyu_ck(arg0) == 0) && (cmd_tsuki_ck(arg0) == 0) && (cmd_provoke_ck_00239CE0(arg0) == 0)) {
+        cmd_gc23_ck(arg0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl23", cmd_sp_ranbu_ck_002398C0);
 
@@ -190,7 +221,25 @@ void pl23_sp0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sp00);
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sp01);
+void pl23_sp01();
+void pl23_sp01(PLW *wk) {
+    s16 temp_v1;
+
+    if (wk->frm_02 != 0) {
+        pl_rate_dir_x(wk);
+    }
+    pl_char_move(wk);
+    pl23_se_set(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+        M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+        if ((s16) temp_v1 == 0) {
+            wk->step += 1;
+            pl_char_set(wk, 2, wk->unk_142 + 3);
+        }
+    }
+}
 
 extern void (*pl23_sp1_tbl__429[])();
 void pl23_sp1();
@@ -202,7 +251,21 @@ INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sp10);
 
 INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sp11);
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sp12);
+void pl23_sp12();
+void pl23_sp12(PLW *wk) {
+    pl_rate_add();
+    if (land_pos_ck((s32) wk) == 1) {
+        wk->step += 1;
+        land_pos_set(wk);
+        wk->unk_157 = 0;
+        pl_land_sd(wk);
+        ef_gr_set(wk, 0, 0);
+        pl_char_set(wk, 2, wk->unk_142 + 9);
+        CpSnd_pl_vo_Req(wk, 0x2A);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 extern void (*pl23_sp2_tbl__457[])();
 void pl23_sp2();
@@ -233,7 +296,27 @@ void pl23_sp22(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sp23);
+void pl23_sp23();
+void pl23_sp23(PLW *wk) {
+    s8 temp_a0;
+
+    pl_char_move(wk);
+    temp_a0 = wk->frm_03;
+    switch (temp_a0) {                              /* irregular */
+    case 2:
+        CpSnd_pl_vo_Req(wk, 0x19);
+        /* fallthrough */
+    case 3:
+        CpSnd_pl_vo_Req(wk, 0x28);
+        break;
+    case 4:
+        wk->step += 1;
+        CpSnd_pl_vo_Req(wk, 0x19);
+        CpSnd_pl_vo_Req(wk, 0x2A);
+        break;
+    }
+    wk->frm_03 = 0;
+}
 
 extern void (*pl23_sp3_tbl__490[])();
 void pl23_sp3();
@@ -243,9 +326,43 @@ void pl23_sp3(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sp30);
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sp31);
+void pl23_sp31();
+void pl23_sp31(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 == 2) {
+        wk->frm_03 = 0;
+        CpSnd_pl_vo_Req(wk, 0x2A);
+    }
+    if (wk->frm_03 == 3) {
+        wk->frm_03 = 0;
+        wk->step += 1;
+        if (wk->unk_3C0[0] == 1) {
+            CpSnd_pl_vo_Req(wk, 0x1C);
+            wk->unk_3C0[0] = 0;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_golf_set);
+M2C_UNK pshl23_set(PLW *, PLW *);
+void pl23_golf_set();
+void pl23_golf_set(PLW *wk, PLW *atk) {
+    wk->unk_1AF = 1;
+    wk->unk_3C0[0] = 1;
+    CpSnd_cm_vo_Req(wk, 0x2A);
+    pshl23_set(wk, atk);
+    if (atk->unk_14F[1] == 0) {
+        if (atk->unk_17C[0] != 0) {
+            goto block_3;
+        }
+    } else {
+block_3:
+        atk->unk_144 = -1;
+        atk->unk_004 = 2;
+        atk->unk_005 = 0;
+        atk->unk_14F[1] = 0;
+        atk->unk_17C[0] = 0;
+    }
+}
 
 extern void (*pl23_sp4_tbl__516[])();
 void pl23_sp4();

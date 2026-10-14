@@ -1,12 +1,43 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 s32 is_jisknj();
 
 INCLUDE_ASM("asm/nonmatchings/is_356080", jiritu_makedisp);
 
 INCLUDE_ASM("asm/nonmatchings/is_356080", inc_gun);
 
-INCLUDE_ASM("asm/nonmatchings/is_356080", next_gun);
+M2C_UNK disp_kouho();
+s32 inc_gun(s32);
+M2C_UNK init_kouho(M2C_UNK, M2C_UNK);
+s32 take_kouho(s32, s32);
+extern s32 gun_nkh;
+extern s32 gun_num;
+extern s32 top_kh;
+s32 next_gun();
+s32 next_gun(s32 arg0, s32 arg1) {
+    s32 temp_s0;
+    s32 temp_v0;
+
+    temp_s0 = top_kh;
+    top_kh = take_kouho(top_kh, gun_num);
+    temp_v0 = inc_gun(top_kh);
+    if (temp_v0 == 0) {
+        if (arg1 == 0) {
+            top_kh = temp_s0;
+            return 0;
+        }
+        init_kouho(0, 0);
+        goto block_6;
+    }
+    gun_num = temp_v0;
+block_6:
+    gun_nkh = 0;
+    if (arg0 == 1) {
+        disp_kouho();
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/is_356080", back_gun);
 

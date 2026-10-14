@@ -144,7 +144,24 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", read03);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", read04);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read05);
+s32 auto_atck_set();
+void read05();
+void read05(PLW *wk) {
+    if (auto_atck_set() == 0) {
+        next_read(wk);
+        return;
+    }
+    wk->unk_3CA[0xC8] = 3;
+    wk->unk_3CA[0xC9] = 0;
+    wk->unk_004 = 1;
+    wk->unk_005 = 0;
+    wk->unk_006 = 5;
+    wk->step = 0;
+    cancel_time_set(wk);
+    wk->unk_1AF = 1;
+    wk->unk_4A6[8] = 0;
+    wk->dir = (s8) wk->unk_1B6;
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", read06);
 
@@ -168,7 +185,24 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", read0f);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", read010);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read011);
+s32 pl0f_auto_atck();
+void read011();
+void read011(PLW *wk) {
+    if (pl0f_auto_atck() == 0) {
+        next_read(wk);
+        return;
+    }
+    wk->unk_3CA[0xC8] = 3;
+    wk->unk_3CA[0xC9] = 0;
+    wk->unk_004 = 1;
+    wk->unk_005 = 0;
+    wk->unk_006 = 5;
+    wk->step = 0;
+    cancel_time_set(wk);
+    wk->unk_1AF = 1;
+    wk->unk_4A6[8] = 0;
+    wk->dir = (s8) wk->unk_1B6;
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", read012);
 
@@ -202,7 +236,24 @@ void read18(PLW *wk) {
     next_read(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read19);
+void read19();
+void read19(PLW *wk) {
+    if (wk->unk_1E4[1] == 1) {
+        wk->unk_3CA[0xC8] = 1;
+        wk->unk_3CA[0xC9] = 8;
+        wk->unk_004 = 1;
+        wk->unk_005 = 0;
+        wk->unk_006 = 9;
+        wk->step = 0;
+        wk->unk_1B7 = 0;
+        ef_smoke_dash_set(wk, (u8) wk->dir);
+        wk->unk_01C[6] = 1;
+        pl_char_set(wk, 0, 0x20);
+        wk->unk_3CA[0xD7] = 1;
+        return;
+    }
+    next_read(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", read1a);
 
@@ -226,7 +277,23 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", read31);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", read32);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read33);
+s32 max_start_ok_ck(PLW *);
+void read33();
+void read33(PLW *wk) {
+    a0_work_calc((PLW *)2);
+    if (wk->unk_1E9 == 4) {
+        if ((wk->unk_208 == 0) && (wk->unk_1E2 >= 0x48) && (max_start_ok_ck(wk) == 1)) {
+            wk->unk_3CA[0xC8] = 3;
+            wk->unk_3CA[0xC9] = 3;
+            max_start_set(wk);
+            wk->unk_153 = 0;
+            return;
+        }
+        goto block_6;
+    }
+block_6:
+    next_read(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read4);
 
@@ -234,7 +301,31 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", em_read5);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read50);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read51);
+s16 a0_read(M2C_UNK);
+s32 oricom_ok_ck(void *);
+void em_read51();
+void em_read51(void *arg0) {
+    M2C_FIELD(arg0, s16 *, 0x49A) = a0_read(2);
+    a0_work_calc(2);
+    if (M2C_FIELD(arg0, s8 *, 0x1E9) == 1) {
+        if ((M2C_FIELD(arg0, s16 *, 0x1E2) >= 0x48) && (oricom_ok_ck(arg0) == 1)) {
+            M2C_FIELD(arg0, s8 *, 0x492) = 5;
+            M2C_FIELD(arg0, s8 *, 0x493) = 1;
+            M2C_FIELD(arg0, s8 *, 4) = 1;
+            M2C_FIELD(arg0, s8 *, 5) = 0;
+            M2C_FIELD(arg0, s8 *, 6) = 8;
+            M2C_FIELD(arg0, s8 *, 7) = 0;
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            M2C_FIELD(arg0, s8 *, 0x1A5) = 1;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x153) = 0;
+            return;
+        }
+        goto block_5;
+    }
+block_5:
+    next_read(arg0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read6);
 
@@ -273,9 +364,39 @@ void em_read605(PLW *wk) {
     em_read61(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read606);
+void em_read606();
+void em_read606(PLW *wk) {
+    PLW *temp_a1;
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read607);
+    temp_a1 = wk->opp;
+    if ((temp_a1->unk_1D2 != 0) || (temp_a1->unk_157 == -1) || ((temp_a1->unk_004 == 1) && (temp_a1->unk_005 == 1) && (temp_a1->unk_006 == 1) && ((u8) temp_a1->unk_186[0] == 4) && (temp_a1->step < 3))) {
+        next_read(wk);
+        return;
+    }
+    em_read61(wk);
+}
+
+void em_read607();
+void em_read607(PLW *wk) {
+    PLW *temp_v0;
+    void *temp_v1;
+
+    temp_v0 = wk->opp;
+    temp_v1 = M2C_FIELD(temp_v0, void **, 0x3AC);
+    if (temp_v0->unk_1D6 == 0) {
+        em_read61(wk);
+        return;
+    }
+    if (temp_v1 == 0) {
+        em_read61(wk);
+        return;
+    }
+    if (M2C_FIELD(temp_v1, s8 *, 4) != 1) {
+        em_read61(wk);
+        return;
+    }
+    next_read(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read608);
 

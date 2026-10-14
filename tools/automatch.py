@@ -72,7 +72,17 @@ def passthrough_protos(decl, fn, asm_text):
     return "\n".join(dict.fromkeys(out))
 
 
-def context(decl, fn, plw_arg, tu_fns=(), extra=""):
+def returns_value(asm_text):
+    """$v0 written in the `jr $ra` delay slot or just before it: the function returns a value."""
+    ins = [l.split("*/", 1)[1].strip() for l in asm_text.splitlines() if "*/" in l and l.split("*/", 1)[1].strip()]
+    for i, l in enumerate(ins):
+        if re.match(r"jr\s+\$ra\b", l):
+            if any(re.match(r"[a-z.0-9]+\s+\$v0,", x) for x in ins[max(i - 1, 0):i + 2] if x is not l):
+                return True
+    return False
+
+
+def context(decl, fn, plw_arg, tu_fns=(), extra="", ret=False):
     # keep fn's own declaration when the source already has one (its real signature); an
     # extra variant line for fn would then conflict, so drop those
     if fn in decl:
@@ -81,7 +91,8 @@ def context(decl, fn, plw_arg, tu_fns=(), extra=""):
     if plw_arg:
         # this function and the TU's other undeclared functions: guess `void f(PLW *wk)` so m2c
         # passes wk explicitly (cmpfn rejects the guess if it changes codegen)
-        body += "".join(f"\nvoid {f}(PLW *wk);" for f in dict.fromkeys([fn, *tu_fns]) if f not in decl)
+        body += "".join(f"\nvoid {f}(PLW *wk);" for f in dict.fromkeys([fn, *tu_fns])
+                    if f not in decl and not (f == fn and ret))
     open(f"{WORK}/ctx_in.c", "w").write(body + "\n")
     r = sh(f"clang -E -P -Iinclude {WORK}/ctx_in.c -o {WORK}/ctx.h")
     return r.returncode == 0
@@ -270,7 +281,7 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=()):
             # callees re-declared by the pass-through variant replace their weak prototypes
             redecl = set(re.findall(r"^void (\w+)\(", extra, re.M)) - {fn}
             vdecl = {k: v for k, v in decl.items() if k not in redecl}
-            if not context(vdecl, fn, plw_arg, tu_fns, extra):
+            if not context(vdecl, fn, plw_arg, tu_fns, extra, returns_value(asm_text)):
                 continue
             raw = m2c(asm)
             if learn and attempt == 0 and learn_fields(raw, asm):

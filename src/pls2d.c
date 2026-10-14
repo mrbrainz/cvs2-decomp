@@ -107,7 +107,31 @@ void pls2d_ers(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr5_move);
 
-INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr5_int);
+void pls2d_fr5_int();
+void pls2d_fr5_int(PLW *wk) {
+    PLW *temp_s1;
+    u8 *temp_v1;
+
+    temp_s1 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s1->cd;
+    wk->dir = 0;
+    temp_v1 = temp_s1->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 7);
+    M2C_FIELD(wk, s32 *, 0x54) = 0;
+    M2C_FIELD(wk, s32 *, 0x58) = 0;
+    wk->unk_0A5[0] = 1;
+    M2C_FIELD(wk, s16 *, 0xA6) = (s16) M2C_FIELD(temp_s1, s16 *, 0xA6);
+    wk->unk_002[0] = 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = 0xA;
+    wk->unk_0A5[4] = 0x10;
+    wk->unk_0A5[3] = 0x10;
+    wk->unk_0A5[6] = 0x20;
+    wk->unk_0A5[5] = 0x20;
+    wk->unk_01C[0xA] = 4;
+    wk->unk_01C[0xB] = 5;
+    pls2d_fr5_mov(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr5_mov);
 

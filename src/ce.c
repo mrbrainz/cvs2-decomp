@@ -17,7 +17,26 @@ INCLUDE_ASM("asm/nonmatchings/ce", color_edit_mode_main);
 
 INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_00_sub);
 
-INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_00);
+void cs_c_edit_00();
+void cs_c_edit_00(void) {
+    if (LoadBusyCheck() == 0) {
+        Sys->unk_000[4] += 1;
+        Sys->unk_000[5] = 0;
+        Sys->unk_000[6] = 0;
+        M2C_FIELD(Sys, s16 *, 8) = 0;
+        M2C_FIELD(Sys, s16 *, 0xA) = 0;
+        Palette_Init();
+        Texture_Init();
+        Work_init_all();
+        LoadReqKill();
+        camera_init(0);
+        bg_set(0);
+        fog_init(0);
+        light_set(0);
+        load(0x2D);
+        load(7);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_01);
 

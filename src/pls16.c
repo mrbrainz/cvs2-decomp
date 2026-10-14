@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*type00_jmp_tbl__53[])();
 void type00_move_0027D450();
 void pls16_die();
@@ -62,7 +63,25 @@ INCLUDE_ASM("asm/nonmatchings/pls16", type03_int);
 
 INCLUDE_ASM("asm/nonmatchings/pls16", type03_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pls16", ty03_m00);
+void ty03_m00();
+void ty03_m00(PLW *wk) {
+    PLW *temp_s1;
+    u8 *temp_a0;
+    u8 *temp_a1;
+
+    temp_s1 = wk->owner;
+    ef_char_move();
+    if (temp_s1->unk_3C0[0] != 0) {
+        wk->unk_005 += 1;
+        temp_a0 = temp_s1->cd->anim;
+        temp_a1 = &temp_a0[M2C_FIELD(temp_a0, s32 *, 0xC)];
+        if ((u8) wk->unk_01C[5] == 0) {
+            ef_char_set(wk, temp_a1, 7);
+            return;
+        }
+        ef_char_set(wk, temp_a1, 9);
+    }
+}
 
 void ty03_m01();
 void ty03_m01(PLW *wk) {

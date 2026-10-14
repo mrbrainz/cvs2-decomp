@@ -22,7 +22,30 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseCheckSub);
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_ShutSetSub);
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseSetSub);
+M2C_UNK Vib_stop();
+M2C_UNK pause_se(M2C_UNK, M2C_UNK);
+void CS_PauseSetSub();
+void CS_PauseSetSub(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 3) = 0;
+    M2C_FIELD(arg0, s8 *, 0xC) = 0;
+    M2C_FIELD(arg0, s8 *, 0xD) = 0;
+    M2C_FIELD(arg0, s8 *, 0xE) = 0;
+    M2C_FIELD(arg0, s8 *, 0xF) = 0;
+    M2C_FIELD(arg0, s8 *, 0x18) = 0;
+    M2C_FIELD(arg0, s8 *, 0x19) = 0;
+    M2C_FIELD(arg0, s8 *, 0x1A) = 0;
+    M2C_FIELD(arg0, s8 *, 0x1B) = 0;
+    M2C_FIELD(arg0, s32 *, 0x1C) = 0;
+    if (Sys->unk_03B[8] == 0) {
+        CS_Music_Pause(1);
+    }
+    pause_se(0x92, 0);
+    M2C_FIELD(arg0, s16 *, 8) = 0x4650;
+    M2C_FIELD(arg0, s16 *, 0xA) = 0xA;
+    M2C_FIELD(arg0, s32 *, 0x10) = 0x42C40000;
+    M2C_FIELD(arg0, s32 *, 0x14) = 0x42A00000;
+    Vib_stop();
+}
 
 M2C_UNK CS_Music_Pause(M2C_UNK);
 void CS_PauseExitSub();

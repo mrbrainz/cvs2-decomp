@@ -22,7 +22,23 @@ void type00_mov_002764E0(PLW *wk) {
     type00_mov_tbl__63[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls05", ty00_m00_00276500);
+void ty00_m00_00276500();
+void ty00_m00_00276500(PLW *wk) {
+    ef_char_move();
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_005 += 1;
+        M2C_FIELD(wk, s16 *, 0x1C) = 0x1E;
+        wk->unk_090 = 0;
+        wk->unk_098 = 0;
+        wk->unk_094 = -0x2000;
+        wk->unk_09C = 0;
+        M2C_FIELD(wk, s32 *, 0x60) = 0x3F800000;
+        if (wk->dir != 0) {
+            wk->unk_090 = -wk->unk_090;
+            wk->unk_098 = -wk->unk_098;
+        }
+    }
+}
 
 void ty00_m01_00276590();
 void ty00_m01_00276590(PLW *wk) {

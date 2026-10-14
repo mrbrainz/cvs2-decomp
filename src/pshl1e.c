@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*type00_jmp_tbl__58[])();
 void type00_move_002AC650();
 void type04_die();
@@ -75,7 +76,23 @@ void type03_move_002ACE30(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl1e", type03_int_002ACE50);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1e", type03_mov_002ACFA0);
+void type03_mov_002ACFA0();
+void type03_mov_002ACFA0(PLW *wk) {
+    PLW *temp_a1;
+    s16 temp_v1;
+
+    temp_a1 = wk->owner;
+    if (temp_a1->unk_14E == 0) {
+        if (((u8) temp_a1->unk_190[2] != 0) || (temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1, M2C_FIELD(wk, s16 *, 0x1C) = temp_v1, ((s16) temp_v1 == 0))) {
+            wk->unk_004 += 1;
+            wk->unk_005 = 0;
+            wk->unk_002[0] = 0;
+            return;
+        }
+        type03_pos_set_002AD060(wk);
+        shell_char_move(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl1e", type03_die_002AD020);
 

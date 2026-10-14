@@ -62,7 +62,15 @@ INCLUDE_ASM("asm/nonmatchings/gameover", name_entry_set);
 
 INCLUDE_ASM("asm/nonmatchings/gameover", name_entry_set2);
 
-INCLUDE_ASM("asm/nonmatchings/gameover", mdl_pos_set);
+void mdl_pos_set();
+void mdl_pos_set(void *arg0, void *arg1) {
+    M2C_FIELD(arg0, f32 *, 0x30) = (f32) M2C_FIELD(arg1, f32 *, 0);
+    M2C_FIELD(arg0, f32 *, 0x34) = (f32) M2C_FIELD(arg1, f32 *, 4);
+    M2C_FIELD(arg0, f32 *, 0x38) = (f32) M2C_FIELD(arg1, f32 *, 8);
+    M2C_FIELD(arg0, f32 *, 0x54) = (f32) ((M2C_FIELD(arg1, f32 *, 0xC) - M2C_FIELD(arg1, f32 *, 0)) / (f32) M2C_FIELD(arg0, s16 *, 0x1C));
+    M2C_FIELD(arg0, f32 *, 0x58) = (f32) ((M2C_FIELD(arg1, f32 *, 0x10) - M2C_FIELD(arg1, f32 *, 4)) / (f32) M2C_FIELD(arg0, s16 *, 0x1C));
+    M2C_FIELD(arg0, f32 *, 0x5C) = (f32) ((M2C_FIELD(arg1, f32 *, 0x14) - M2C_FIELD(arg1, f32 *, 8)) / (f32) M2C_FIELD(arg0, s16 *, 0x1C));
+}
 
 void mdl_rot_set();
 void mdl_rot_set(void *arg0, void *arg1) {

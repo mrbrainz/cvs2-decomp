@@ -25,7 +25,22 @@ void pshl1d_00_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl1d", pshl1d_00_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1d", pshl1d_00_mov);
+void pshl1d_00_mov();
+void pshl1d_00_mov(PLW *wk) {
+    s16 temp_v1;
+
+    if (pshl_hit_stop_ck() == 0) {
+        if ((screen_lr_ck(wk) == 0) || (temp_v1 = M2C_FIELD(wk, s16 *, 0x1C), M2C_FIELD(wk, s16 *, 0x1C) = (s16) (temp_v1 - 1), (temp_v1 <= 0))) {
+            wk->unk_004 += 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+            wk->unk_002[0] = 0;
+        }
+        shell_char_move(wk);
+        M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+    }
+}
 
 extern void (*pshl1d_01_jmp_tbl__70[])();
 void pshl1d_01_move();

@@ -20,7 +20,26 @@ INCLUDE_ASM("asm/nonmatchings/key", kb_input_ck);
 
 INCLUDE_ASM("asm/nonmatchings/key", kb_input_init);
 
-INCLUDE_ASM("asm/nonmatchings/key", kb_input_sub);
+extern void *kb;
+M2C_UNK disp_input();
+M2C_UNK kbd_main();
+M2C_UNK skb_main();
+extern u8 basebuf[];
+s32 kb_input_sub();
+s32 kb_input_sub(void) {
+    kbd_main();
+    skb_main();
+    if (M2C_FIELD(kb, s32 *, 4) == 0) {
+        disp_input();
+    }
+    if (M2C_FIELD(kb, s32 *, 4) == 1) {
+        strcpy(M2C_FIELD(kb, s32 **, 0x14), (s32) (void *)basebuf);
+    }
+    if (M2C_FIELD(kb, s32 *, 4) != 0) {
+        kbd_act_flag = 0;
+    }
+    return M2C_FIELD(kb, s32 *, 4);
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", skb_on_ck);
 
@@ -256,11 +275,41 @@ void key_enter(void) {
     M2C_FIELD(kb, s32 *, 4) = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", key_esc);
+void key_esc();
+void key_esc(void) {
+    if (M2C_FIELD(kb, u8 *, 0x4C) != 0) {
+        M2C_FIELD(kb, u8 *, 0x4C) = 0U;
+        M2C_FIELD(kb, s8 *, 0x4E) = 0;
+        return;
+    }
+    if (*inbuf != 0) {
+        M2C_FIELD(kb, s8 *, 0x4E) = 0;
+        M2C_FIELD(kb, s8 *, 0x4D) = 0;
+        memset((s32) inbuf, 0, 0x80);
+        return;
+    }
+    M2C_FIELD(kb, s32 *, 4) = -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", key_backspace);
 
-INCLUDE_ASM("asm/nonmatchings/key", key_space);
+extern u8 kouho[];
+extern u8 kouzoku[];
+s32 apiask_21_NextKouho(u8 *, u8 *);
+void key_space();
+void key_space(s32 arg0) {
+    if (M2C_FIELD(kb, u8 *, 0x4C) == 0) {
+        if (*inbuf == 0) {
+            if (arg0 == 0) {
+                cmd_input();
+            }
+        } else {
+            cmd_henkan();
+        }
+    } else {
+        M2C_FIELD(kb, s32 *, 0x58) = apiask_21_NextKouho(kouho, kouzoku);
+    }
+}
 
 M2C_UNK cmd_dakuten();
 void key_dakuten();
@@ -306,7 +355,22 @@ void key_home(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", key_delete);
+M2C_UNK cmd_delete();
+M2C_UNK delete_all(u8 *, u8);
+void key_delete();
+void key_delete(void) {
+    if (M2C_FIELD(kb, u8 *, 0x4C) == 0) {
+        if (ctrl_key_ck() == 0) {
+            cmd_delete();
+            return;
+        }
+        if (*inbuf != 0) {
+            delete_all(inbuf, M2C_FIELD(kb, u8 *, 0x4D));
+            return;
+        }
+        delete_all(basebuf, M2C_FIELD(kb, u8 *, 0x50));
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", key_end);
 

@@ -2,7 +2,22 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/work", Work_init_all);
+s32 Work_init_all();
+s32 Work_init_all(void) {
+    Work_chain_init(0);
+    Work_chain_init(1);
+    Work_chain_init(2);
+    Work_chain_init(3);
+    Work_chain_init(4);
+    Work_chain_init(5);
+    Work_chain_init(6);
+    Work_chain_init(7);
+    Work_chain_init(8);
+    Hitck_init();
+    Player_work_init(0);
+    Player_work_init(1);
+    return WorkStackClear();
+}
 
 M2C_UNK Hitck_init();
 M2C_UNK Player_work_init(M2C_UNK);

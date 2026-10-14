@@ -22,7 +22,16 @@ INCLUDE_ASM("asm/nonmatchings/sign", gp_point_set);
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_mess_set);
 
-INCLUDE_ASM("asm/nonmatchings/sign", sign_pos_calc);
+extern u8 sign_pos_tbl[];
+void sign_pos_calc();
+void sign_pos_calc(void *arg0) {
+    void *temp_v1;
+
+    temp_v1 = (u8 *)sign_pos_tbl + ((M2C_FIELD(arg0, s8 *, 0x8C) + (M2C_FIELD(arg0, s8 *, 0x23) * 4)) * 0xC);
+    M2C_FIELD(arg0, f32 *, 0x30) = (f32) (M2C_FIELD(arg0, f32 *, 0x30) + ((M2C_FIELD(temp_v1, f32 *, 0x18) - M2C_FIELD(temp_v1, f32 *, 0)) / 6.0f));
+    M2C_FIELD(arg0, f32 *, 0x34) = (f32) (M2C_FIELD(arg0, f32 *, 0x34) + ((M2C_FIELD(temp_v1, f32 *, 0x1C) - M2C_FIELD(temp_v1, f32 *, 4)) / 6.0f));
+    M2C_FIELD(arg0, f32 *, 0x38) = (f32) (M2C_FIELD(arg0, f32 *, 0x38) + ((M2C_FIELD(temp_v1, f32 *, 0x20) - M2C_FIELD(temp_v1, f32 *, 8)) / 6.0f));
+}
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_pos_calc_cw);
 

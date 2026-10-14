@@ -38,7 +38,21 @@ INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f1_move);
 
 INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f1_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f1_mov);
+extern void (*pshl2f1_mov_jmp__143[])();
+void pshl2f1_mov();
+void pshl2f1_mov(PLW *wk) {
+    if (pshl_hit_stop_ck() == 0) {
+        if (special_req_ck() == 0) {
+            if (Sys->unk_03B[0xE9] == 0) {
+                pshl2f1_mov_jmp__143[wk->unk_006](wk);
+            }
+        }
+        if (screen_lr_ck(wk) == 0) {
+            wk->unk_004 += 1;
+            wk->unk_000 = 2;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f1_free00);
 
@@ -64,7 +78,36 @@ INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f2_die);
 
 INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f2_ers);
 
-INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f_init_comn);
+void pshl2f_init_comn();
+void pshl2f_init_comn(void *arg0, void *arg1, s32 arg2) {
+    s32 temp_t0;
+
+    temp_t0 = arg2 & 0xFF;
+    M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+    M2C_FIELD(arg0, s8 *, 5) = 0;
+    M2C_FIELD(arg0, s8 *, 2) = 1;
+    M2C_FIELD(arg0, s32 *, 0xA0) = (s32) M2C_FIELD(arg1, s32 *, 0xA0);
+    M2C_FIELD(arg0, s8 *, 0x154) = (s8) (temp_t0 & 1);
+    M2C_FIELD(arg0, s8 *, 0x155) = (s8) ((s32) (temp_t0 & 2) >> 1);
+    M2C_FIELD(arg0, s8 *, 0x156) = (s8) ((s32) (temp_t0 & 4) >> 2);
+    M2C_FIELD(arg0, s8 *, 0xA5) = 1;
+    M2C_FIELD(arg0, s16 *, 0xA6) = (s16) M2C_FIELD(arg1, s16 *, 0xA6);
+    M2C_FIELD(arg0, s8 *, 0xA4) = (s8) M2C_FIELD(arg1, s8 *, 0xA4);
+    M2C_FIELD(arg0, s32 *, 0x28) = 0;
+    M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
+    M2C_FIELD(arg0, s32 *, 0x68) = 0x3F800000;
+    M2C_FIELD(arg0, s32 *, 0x64) = 0x3F800000;
+    M2C_FIELD(arg0, s32 *, 0x60) = 0x3F800000;
+    M2C_FIELD(arg0, s32 *, 0x50) = 0x3F800000;
+    M2C_FIELD(arg0, s32 *, 0x4C) = 0x3F800000;
+    M2C_FIELD(arg0, s32 *, 0x48) = 0x3F800000;
+    M2C_FIELD(arg0, s8 *, 0xA9) = 0x10;
+    M2C_FIELD(arg0, s8 *, 0xA8) = 0x10;
+    M2C_FIELD(arg0, s8 *, 0xAB) = 0x20;
+    M2C_FIELD(arg0, s8 *, 0xAA) = 0x20;
+    M2C_FIELD(arg0, s8 *, 0x26) = 4;
+    M2C_FIELD(arg0, s8 *, 0x27) = 5;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f_char_set);
 

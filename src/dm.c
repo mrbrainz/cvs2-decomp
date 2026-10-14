@@ -164,7 +164,13 @@ void pl_ck_sub(PLW *wk, PLW *em) {
 
 INCLUDE_ASM("asm/nonmatchings/dm", dist_init);
 
-INCLUDE_ASM("asm/nonmatchings/dm", vs_no_hit_ck);
+s32 vs_no_hit_ck();
+s32 vs_no_hit_ck(PLW *wk) {
+    if ((wk->unk_000 == 1) && (wk->unk_15E == 0) && ((u8) wk->unk_140 == 0) && (wk->unk_252[3] == 0) && (wk->unk_141 == 0) && (wk->unk_14F[0] == 0) && (wk->unk_19A == 0) && (wk->frame->hurt_set != 0)) {
+        return 1;
+    }
+    return 0;
+}
 
 void hit_check_sub(PLW *p1, PLW *p2) {
     if (p1->unk_005 != 1 && p1->unk_005 != 3) {
@@ -1336,7 +1342,35 @@ INCLUDE_ASM("asm/nonmatchings/dm", pshl_pshl_check);
 
 INCLUDE_ASM("asm/nonmatchings/dm", pshl_vs_sub);
 
-INCLUDE_ASM("asm/nonmatchings/dm", pshl_damage);
+void pshl_damage();
+void pshl_damage(PLW *wk) {
+    s16 temp_v1;
+
+    wk->unk_000 += 1;
+    if (wk->unk_14A[0] == 0) {
+        wk->unk_004 = 1;
+        wk->unk_005 = 1;
+        wk->unk_006 = 0;
+        wk->step = 0;
+        wk->unk_153 = -2;
+        temp_v1 = wk->unk_144 - 1;
+        wk->unk_144 = temp_v1;
+        if ((s16) temp_v1 >= 0) {
+            if (wk->unk_14F[1] != 0) {
+                goto block_4;
+            }
+        } else {
+block_4:
+            wk->unk_144 = -1;
+            wk->unk_004 = 2;
+            wk->unk_005 = 0;
+            wk->unk_14F[1] = 0;
+        }
+    } else {
+        wk->unk_153 = -3;
+        wk->unk_14C = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", pshl_pl_check);
 

@@ -66,9 +66,51 @@ void pls17_mov4(PLW *wk) {
     M2C_FIELD(wk, s32 *, 0x28) = (s32) M2C_FIELD(temp_s0, s32 *, 0x28);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls17", pls17_mv40);
+M2C_UNK CpSnd_wk_vo_Req(PLW *, M2C_UNK);
+void pls17_mv40();
+void pls17_mv40(PLW *wk) {
+    PLW *temp_s0;
+    PLW *temp_s2;
 
-INCLUDE_ASM("asm/nonmatchings/pls17", pls17_mv41);
+    temp_s0 = wk->owner;
+    temp_s2 = temp_s0->opp;
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_005 += 1;
+    }
+    ef_char_move(wk);
+    if (wk->frm_02 != 0) {
+        wk->frm_02 = 0;
+        wk->unk_044[0x48] = temp_s2->unk_548;
+        wk->unk_001 = temp_s2->unk_001;
+        CpSnd_wk_vo_Req(wk, 0x2C);
+        wk->unk_044[0x48] = temp_s0->unk_548;
+        wk->unk_001 = temp_s0->unk_001;
+    }
+    if (wk->frm_03 != 0) {
+        M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+    }
+}
+
+M2C_UNK CpSnd_wk_vo_Req(PLW *, M2C_UNK);
+void pls17_mv41();
+void pls17_mv41(PLW *wk) {
+    PLW *temp_s0;
+    PLW *temp_s1;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    temp_s1 = temp_s0->opp;
+    if (temp_s1->frm_03 != 0) {
+        wk->unk_005 += 1;
+        temp_v1 = temp_s0->cd->anim;
+        ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x31);
+        wk->unk_044[0x48] = temp_s1->unk_548;
+        wk->unk_001 = temp_s1->unk_001;
+        CpSnd_wk_vo_Req(wk, 0x2C);
+        wk->unk_044[0x48] = temp_s0->unk_548;
+        wk->unk_001 = temp_s0->unk_001;
+    }
+}
 
 void pls17_mv42();
 void pls17_mv42(PLW *wk) {

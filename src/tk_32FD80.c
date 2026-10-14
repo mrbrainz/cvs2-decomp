@@ -65,7 +65,30 @@ INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_dummy_mv);
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_medal_mv);
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_tor_plate_mv);
+s32 GetMaxLevel();
+M2C_UNK tk_eff_change(void *, M2C_UNK);
+extern u8 DispBlockLevel;
+extern u8 Tr_matching_chat;
+void tk_tor_plate_mv();
+void tk_tor_plate_mv(void *arg0) {
+    u8 temp_s0;
+
+    if (Tr_matching_chat != 0) {
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+        return;
+    }
+    M2C_FIELD(arg0, s8 *, 2) = 1;
+    temp_s0 = DispBlockLevel;
+    if (temp_s0 == (GetMaxLevel() & 0xFF)) {
+        if (temp_s0 != 1) {
+            tk_eff_change(arg0, 0x8C);
+            return;
+        }
+        goto block_6;
+    }
+block_6:
+    tk_eff_change(arg0, 0x74);
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_tor_honsen_mv);
 

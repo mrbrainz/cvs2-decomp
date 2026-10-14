@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*pls19_jmp_tbl__70[])();
 void pls19_move00();
 s32 Push_work();
@@ -101,7 +102,24 @@ void pls19_mov2(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov20);
+void pls19_mov20();
+void pls19_mov20(PLW *wk) {
+    PLW *temp_a1;
+    u8 *temp_v1;
+
+    temp_a1 = wk->owner;
+    if ((temp_a1->unk_004 != 1) && (temp_a1->unk_005 != 1)) {
+        wk->unk_005 += 1;
+    } else {
+        M2C_FIELD(wk, s16 *, 0x1C) = (s16) (M2C_FIELD(wk, s16 *, 0x1C) - 1);
+        if (M2C_FIELD(wk, s16 *, 0x1C) == 0) {
+            wk->unk_005 += 1;
+            temp_v1 = temp_a1->cd->anim;
+            ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0xE);
+        }
+    }
+    ef_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov21);
 
@@ -117,9 +135,46 @@ void pls19_mov3(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov30);
+void pls19_mov30();
+void pls19_mov30(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov31);
+    temp_s0 = wk->owner;
+    if ((temp_s0->unk_004 != 1) && (temp_s0->unk_005 != 1)) {
+        wk->unk_005 += 1;
+    } else {
+        M2C_FIELD(wk, s16 *, 0x1C) = (s16) (M2C_FIELD(wk, s16 *, 0x1C) - 1);
+        if (M2C_FIELD(wk, s16 *, 0x1C) == 0) {
+            wk->unk_005 += 1;
+            temp_v1 = temp_s0->cd->anim;
+            ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x10);
+        }
+    }
+    ef_char_move(wk);
+    if (wk->frm_03 == 2) {
+        wk->frm_03 = 0;
+        CpSnd_pl_vo_Req(temp_s0, 0x27);
+    }
+}
+
+void pls19_mov31();
+void pls19_mov31(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_005 += 1;
+        temp_v1 = temp_s0->cd->anim;
+        ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0xF);
+    }
+    ef_char_move(wk);
+    if (wk->frm_03 == 2) {
+        wk->frm_03 = 0;
+        CpSnd_pl_vo_Req(temp_s0, 0x27);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov32);
 

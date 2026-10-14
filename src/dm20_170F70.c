@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 s32 Push_work();
 void dm20_01_work_die();
 
@@ -13,7 +14,28 @@ INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_wait);
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_exit);
+M2C_UNK CpSnd_sl_vo_Req(M2C_UNK, M2C_UNK, M2C_UNK);
+void dm20_01_exit();
+void dm20_01_exit(PLW *wk) {
+    s16 temp_a0;
+
+    if (screen_fade_ck() == 0) {
+        Sys->unk_000[7] = 0;
+        M2C_FIELD(Sys, s16 *, 0x14) = 0;
+        M2C_FIELD(Sys, s16 *, 0x12) = 0;
+        M2C_FIELD(Sys, s16 *, 0x10) = 0;
+        M2C_FIELD(Sys, s16 *, 0xE) = 0;
+        M2C_FIELD(Sys, s16 *, 0xA) = 0;
+        M2C_FIELD(Sys, s16 *, 0xC) = 0;
+        Work_chain_init(5);
+        Work_chain_init(3);
+        temp_a0 = M2C_FIELD(Sys, s16 *, 0xE);
+        if ((temp_a0 == 1) && (M2C_FIELD(Sys, s8 *, 0x177) != 0)) {
+            sdStreamStopN(temp_a0, Sys);
+            CpSnd_sl_vo_Req(1, 8, 0);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_cam_init);
 

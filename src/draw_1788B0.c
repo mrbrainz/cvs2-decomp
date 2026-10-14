@@ -138,7 +138,44 @@ void draw_net_mode(void) {
     draw_work_model(3);
 }
 
-INCLUDE_ASM("asm/nonmatchings/draw_1788B0", draw_stage);
+M2C_UNK draw_reverse_screen();
+void draw_stage();
+void draw_stage(void) {
+    s32 var_s0;
+
+    if (M2C_FIELD(Sys, s16 *, 0x11C) == 0) {
+        var_s0 = 0;
+        if (Sys->unk_03B[0xE0] == 0) {
+            if ((u8) player_work->unk_1A3[1] != 0) {
+                if (player_work->unk_502[0x3B] == 0) {
+                    var_s0 = 1;
+                    goto block_5;
+                }
+            } else {
+block_5:
+                if ((u8) player_work[1].unk_1A3[1] != 0) {
+                    if (player_work[1].unk_502[0x3B] == 0) {
+                        var_s0 = 1;
+                        goto block_8;
+                    }
+                } else {
+                    goto block_9;
+                }
+            }
+        } else {
+block_8:
+block_9:
+            camera_set_on_stage_grid(0);
+            draw_work_model(7);
+            if (var_s0 != 0) {
+                flClear(0, 0);
+                if (Sys->unk_032 == 0) {
+                    draw_reverse_screen();
+                }
+            }
+        }
+    }
+}
 
 M2C_UNK camera_set_on_gauge_grid();
 void draw_cockpit_front();

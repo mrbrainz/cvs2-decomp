@@ -96,7 +96,22 @@ INCLUDE_ASM("asm/nonmatchings/efct08", mask_move);
 
 INCLUDE_ASM("asm/nonmatchings/efct08", mask_int);
 
-INCLUDE_ASM("asm/nonmatchings/efct08", mask_mov);
+extern void (*mask_mov_jmp__150[2])();
+void mask_mov();
+void mask_mov(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if (wk->unk_001 != temp_s0->unk_001) {
+        Push_work();
+        return;
+    }
+    mask_mov_jmp__150[wk->unk_005]();
+    wk->unk_002[0] = temp_s0->unk_002[0];
+    if ((u8) temp_s0->unk_189[1] == 5) {
+        wk->unk_002[0] = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct08", mask_mv0);
 
@@ -151,7 +166,22 @@ INCLUDE_ASM("asm/nonmatchings/efct08", nail_move);
 
 INCLUDE_ASM("asm/nonmatchings/efct08", nail_int);
 
-INCLUDE_ASM("asm/nonmatchings/efct08", nail_mov);
+extern void (*nail_mov_jmp__264[2])();
+void nail_mov();
+void nail_mov(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if (wk->unk_001 != temp_s0->unk_001) {
+        Push_work();
+        return;
+    }
+    nail_mov_jmp__264[wk->unk_005]();
+    wk->unk_002[0] = temp_s0->unk_002[0];
+    if ((u8) temp_s0->unk_189[1] == 5) {
+        wk->unk_002[0] = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct08", nail_mv0);
 

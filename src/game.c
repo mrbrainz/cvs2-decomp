@@ -49,7 +49,25 @@ void ending_main(void) {
     EndingMainMove();
 }
 
-INCLUDE_ASM("asm/nonmatchings/game", game_exit);
+void game_exit();
+void game_exit(void) {
+    Sys->unk_030 = 0x40;
+    Sys->unk_000[0] = 1;
+    Sys->unk_000[1] = 0;
+    Sys->unk_000[2] = 0;
+    Sys->unk_000[3] = 0;
+    Sys->unk_000[4] = 0;
+    Sys->unk_000[5] = 0;
+    Sys->unk_000[6] = 0;
+    Sys->unk_000[7] = 0;
+    M2C_FIELD(Sys, s16 *, 8) = 0;
+    M2C_FIELD(Sys, s16 *, 0xA) = 0;
+    M2C_FIELD(Sys, s16 *, 0xC) = 0;
+    M2C_FIELD(Sys, s16 *, 0xE) = 0;
+    Sys->unk_03B[0x1A] = 0;
+    Work_init_all(0x40);
+    bg_set(0);
+}
 
 M2C_UNK make_enemy_tbl_sub(PLW *);
 void make_enemy_tbl();

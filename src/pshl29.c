@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*type00_move_jmp_tbl__52_003952C0[])();
 void type00_move_002B77D0();
 typedef long long s64;
@@ -40,7 +41,19 @@ void type01_move_002B7A00(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl29", type01_int_002B7A20);
 
-INCLUDE_ASM("asm/nonmatchings/pshl29", type01_mov_002B7B70);
+void type01_mov_002B7B70();
+void type01_mov_002B7B70(PLW *wk) {
+    PLW *temp_s1;
+    s16 temp_v1;
+    u8 *temp_s2;
+
+    temp_s1 = wk->owner;
+    temp_s2 = temp_s1->unk_3C0;
+    if ((pshl_hit_stop_ck() == 0) && ((shell_char_move(wk), (M2C_FIELD(temp_s2, u8 *, 6) == 1)) || (temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1, M2C_FIELD(wk, s16 *, 0x1C) = temp_v1, ((s16) temp_v1 == 0)) || ((u8) temp_s1->unk_190[2] != 0))) {
+        wk->unk_004 += 1;
+        wk->unk_000 = 2;
+    }
+}
 
 extern void (*type02_move_jmp_tbl__106[])();
 void type02_move_002B7C10();
