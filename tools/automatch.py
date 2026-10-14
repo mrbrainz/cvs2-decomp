@@ -192,6 +192,8 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=()):
     """Draft with each context variant (TU functions guessed as `void f(PLW *)`, or not), compile
     and compare each; keep the best (MATCH, else fewest diff lines) in OUT/<fn>.c."""
     asm_text = open(asm).read()
+    if re.search(r"\bsyscall\b", asm_text):
+        return "asm"  # SDK kernel stub: hand-written asm, not compiled C
     best = None  # (rank, status, code)
     for attempt in range(2 if learn else 1):
         learned = False
