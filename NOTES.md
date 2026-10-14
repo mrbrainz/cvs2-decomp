@@ -148,6 +148,8 @@ Call chain: `player_check` → `pl_ck_sub(atk, def)` (0x1463A0) → `hit_range_c
 - charset_calls also resolves: blocks entered by falling through a conditional (non-likely) branch, and PLW fields stored earlier in the same function (`sb $r, 0x3CC($s)` → `lb`). 137 call sites still unresolved (win poses by `win_chr_tbl`, `0x3CC`-style state, per-character variants).
 - Remaining unlabelled kind 2 animations with no code reference found (e.g. Cammy 60..98): probably unused data. No other routine writes PLW+0xB8/+0x23C besides pl_char_set/catch_char_set.
 - `tools/framedata.py <ch> [kind]` dumps every animation (frames, durations, hurtboxes, attack boxes + raw ATKBOX bytes) from the AFS files. Output is disc-derived: keep it under `assets/` (gitignored).
+  - `framedata.py all [outdir]` writes `assets/fd/<ch>.txt` for all 48 in one process (~4 s cold, <1 s warm; was ~170 s). Move labels are cached in `build/framedata_labels.pkl`, rebuilt when framedata.py/charset_calls.py/symbol_addrs.txt/the ELF or the asm tree (newest mtime, file count) change.
+  - `tools/coverage.py [--check|--update]` prints labelled/total per list (kind 0-3, kind 3 >= 30, proj, eff; @0x0 excluded) over `assets/fd`; `--check` fails if a labelled count drops or a total changes vs `tools/coverage_baseline.json` (counts only). 2026-10-14: kind0 2434/3983, kind1 1824/2431, kind2 2620/3207, kind3 1551/1597 (>=30: 111/157), proj 423/852, eff 794/1394.
 
 ## Ghidra scripting
 - `tools/ghidra.sh <Script.java> args…` runs scripts from `tools/ghidra/` against a read-only snapshot (works while GUI is open). `Decomp.java fn…` prints C and references.
