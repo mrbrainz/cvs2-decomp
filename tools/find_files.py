@@ -168,6 +168,9 @@ def main():
     for f in files:
         if used[f[1]] > 1:
             f[1] = f"{f[1]}_{f[0]:06X}"
+    data_segs = assign_data(syms, nlocal, obj_of_sym, parent, funcs, own, cuts, files,
+                            list(read_relocs(elf)), verbose)
+
     if "--yaml" in sys.argv:
         off = lambda v: v - 0x100000 + 0x80
         out = ["      # .text: one c file per inferred TU (generated: tools/find_files.py --yaml)",
@@ -177,7 +180,20 @@ def main():
         y = open(path).read().split("\n")
         i = next(k for k, l in enumerate(y) if "# .text: one c file" in l)
         j = next(k for k, l in enumerate(y) if ", bin, vutext]" in l)
-        open(path, "w").write("\n".join(y[:i] + out + y[j:]))
+        out.append(y[j])  # vutext
+        out.append("      # data sections: one asm file per TU and section (generated)")
+        for sec, start, name, n in data_segs:
+            if sec in ("sbss", "bss"):
+                out.append(f"      - {{ start: 0x2F1F80, type: {sec}, vram: 0x{start:X}, name: {name} }}  # {n} syms")
+            else:
+                out.append(f"      - [0x{off(start):X}, {sec}, {name}]  # {n} syms")
+        e = next(k for k, l in enumerate(y) if "elf_tail]" in l)
+        while not y[e - 1].startswith("      - "):
+            e -= 1
+        while y[e - 1].startswith("      "):  # drop the old data subsegments
+            e -= 1
+        k = next(k for k, l in enumerate(y) if "elf_tail]" in l)
+        open(path, "w").write("\n".join(y[:i] + out + y[k:]))
     else:
         for a, name, n in files:
             print(f"{a:08X} {name} {n}")
@@ -188,6 +204,166 @@ def main():
             print(f"#  multi {n} {c}", file=sys.stderr)
         for n in bad[:20]:
             print(f"#  backwards {n}", file=sys.stderr)
+
+
+# Section starts used for the data subsegments (vram). .bss starts at 0x3F29B0, not
+# __bss_start 0x3F29A4: a 16-aligned start keeps ld from padding (first sym 0x3F2A00).
+DATA_SECTIONS = [("data", 0x37C780, 0x3BF900), ("rodata", 0x3BF900, 0x3EFD00),
+                 ("sdata", 0x3EFD00, 0x3F1F00), ("sbss", 0x3F1F00, 0x3F29B0),
+                 ("bss", 0x3F29B0, 0x56B300)]
+
+
+def assign_data(syms, nlocal, obj_of_sym, parent, funcs, own, cuts, files, relocs, verbose):
+    """Assign every data symbol to a TU, keeping link order in each section.
+    Evidence: a local (static) is pinned to its object; a data symbol whose
+    initializer points at a static (data->text/data reloc to a local) is pinned
+    to that object too; references from a TU's code to a global data symbol are
+    votes. Solved as a maximum-weight chain with non-decreasing labels.
+    Objects with data but no code become data-only TUs ("<prev>_d<addr>")."""
+    addrs = [a for a, _ in funcs]
+    tu_of_func = []
+    for t, (c0, c1) in enumerate(zip(cuts, cuts[1:] + [len(funcs)])):
+        tu_of_func += [t] * (c1 - c0)
+    root_tu = {}
+    for k, o in enumerate(own):
+        if o is not None:
+            root_tu.setdefault(o, tu_of_func[k])
+    # GCC objects: symtab lists __gnu_compiled_c, .data/.text markers, then statics.
+    # A code-less root whose statics follow a .text marker belongs to that object.
+    fidx = {a: i for i, a in enumerate(addrs)}
+    gcc_tu, cur, cur_obj = {}, None, None
+    for i, (n, v, sz, t, b, shn) in enumerate(syms[:nlocal]):
+        if n == "__gnu_compiled_c":
+            cur = None
+        elif t == 3 and n == ".text" and v in fidx:
+            cur = tu_of_func[fidx[v]]
+        elif cur is not None and i in obj_of_sym:
+            # only the step-1 object directly following the markers
+            o = obj_of_sym[i]
+            if cur_obj is None:
+                cur_obj = o
+            if o != cur_obj:
+                cur = None
+                continue
+            gcc_tu.setdefault(parent[o], cur)
+        if t == 3 and n == ".text":
+            cur_obj = None
+    for r, t in gcc_tu.items():
+        root_tu.setdefault(r, t)
+    # label for every root object: (tu, 0) for code TUs, (prev tu, root) for data-only
+    label_of_root, prev = {}, 0
+    for r in sorted(set(parent)):
+        if r in root_tu:
+            prev = root_tu[r]
+            label_of_root[r] = (prev, -1)
+        else:
+            label_of_root[r] = (prev, r)
+    sym_label = {i: label_of_root[parent[o]] for i, o in obj_of_sym.items()}
+
+    allsyms = sorted({v: (i, sz) for i, (n, v, sz, t, b, shn) in enumerate(syms)
+                      if t == 1 and DATA_SECTIONS[0][1] <= v < DATA_SECTIONS[-1][2]}.items())
+    # several symbols may share an address; keep any local one for pinning
+    local_at = {}
+    for i, (n, v, sz, t, b, shn) in enumerate(syms[:nlocal]):
+        if t == 1 and i in sym_label:
+            local_at.setdefault(v, sym_label[i])
+    sa = [v for v, _ in allsyms]
+    votes = [collections.Counter() for _ in sa]
+    PIN = 10 ** 6
+    for k, v in enumerate(sa):
+        if v in local_at:
+            votes[k][local_at[v]] += PIN
+    for off, si in relocs:
+        tgt = syms[si][1] if si < len(syms) else None
+        if TEXT_START <= off < TEXT_END:  # code -> data: vote for the code's TU
+            if tgt is None or not (sa and sa[0] <= tgt < DATA_SECTIONS[-1][2]):
+                continue
+            k = bisect.bisect_right(sa, tgt) - 1
+            f = bisect.bisect_right(addrs, off) - 1
+            if k >= 0 and f >= 0 and si >= nlocal:
+                votes[k][(tu_of_func[f], -1)] += 1
+        elif sa and sa[0] <= off < DATA_SECTIONS[-1][2] and si in sym_label:
+            k = bisect.bisect_right(sa, off) - 1  # initializer points at a static
+            if k >= 0:
+                votes[k][sym_label[si]] += PIN
+
+    # A symbol pinned to several labels (e.g. a static table pointing at another
+    # object's static) proves those objects are one TU: unify, preferring code TUs.
+    uf = {}
+    def find(l):
+        while uf.get(l, l) != l:
+            l = uf[l]
+        return l
+    for c in votes:
+        pins = [find(l) for l, w in c.items() if w >= PIN]
+        for l in pins[1:]:
+            a, b = sorted((find(pins[0]), l), key=lambda x: (x[1] != -1, x))
+            if a != b:
+                uf[b] = a
+    votes = [collections.Counter({find(l): w for l, w in c.items()}) for c in votes]
+
+    out = []
+    for sec, lo, hi in DATA_SECTIONS:
+        ks = [k for k, v in enumerate(sa) if lo <= v < hi]
+        labels = sorted({l for k in ks for l in votes[k]})
+        rank = {l: r for r, l in enumerate(labels)}
+        # Fenwick tree for prefix max over label rank: (score, node)
+        nlab = len(labels)
+        tree = [(0, None)] * (nlab + 1)
+        def query(r):
+            best, r = (0, None), r + 1
+            while r > 0:
+                best = max(best, tree[r], key=lambda x: x[0])
+                r -= r & -r
+            return best
+        def update(r, val):
+            r += 1
+            while r <= nlab:
+                if val[0] > tree[r][0]:
+                    tree[r] = val
+                r += r & -r
+        nodes = []  # (k, label, back)
+        for k in ks:
+            cand = []
+            for l, w in votes[k].items():
+                sc, back = query(rank[l])
+                cand.append((sc + w, l, back))
+            for sc, l, back in cand:
+                nodes.append((k, l, back))
+                update(rank[l], (sc, len(nodes) - 1))
+        best = query(nlab - 1)[1] if nlab else None
+        chosen = {}
+        while best is not None:
+            k, l, back = nodes[best]
+            chosen[k] = l
+            best = back
+        lost = sum(1 for k in ks if votes[k] and any(w >= PIN for w in votes[k].values())
+                   and (k not in chosen or votes[k][chosen[k]] < PIN))
+        if verbose:
+            for k in ks:
+                pins = [l for l, w in votes[k].items() if w >= PIN]
+                if pins and (k not in chosen or votes[k][chosen[k]] < PIN):
+                    i = allsyms[k][1][0]
+                    print(f"#  unsatisfied {sec} {sa[k]:08X} {syms[i][0]} pins={pins} "
+                          f"chosen={chosen.get(k)}", file=sys.stderr)
+        cur = chosen[min(chosen)] if chosen else (0, -1)
+        runs = []
+        for k in ks:
+            cur = chosen.get(k, cur)
+            if not runs or runs[-1][1] != cur:
+                runs.append([sa[k], cur, 0])
+            runs[-1][2] += 1
+        if runs:
+            runs[0][0] = lo
+        else:
+            runs = [[lo, (0, -1), 0]]
+        for start, (t, r), n in runs:
+            name = files[t][1] if r == -1 else f"{files[t][1]}_d{start:06X}"
+            out.append((sec, start, name, n))
+        if verbose:
+            print(f"# {sec}: {len(ks)} syms, {len(runs)} files, pinned-but-unsatisfied={lost}",
+                  file=sys.stderr)
+    return out
 
 
 if __name__ == "__main__":

@@ -17,6 +17,7 @@ options:
   build_path: build
   emit_subalign: False
   section_order: [.text, .data, .rodata, .sdata, .sbss, .bss]
+  migrate_rodata_to_functions: False  # per-TU rodata stays in asm/data until functions match
   ld_script_path: build/SLUS_202.46.ld
   find_file_boundaries: False
   use_legacy_include_asm: False
@@ -603,10 +604,934 @@ segments:
       - [0x26A900, c, nwsetmenu_36A880]  # 1 funcs
       - [0x26AC70, c, usbkbdm]  # 9 funcs
       - [0x26B100, bin, vutext]   # vram 0x36B080..0x37C780 VU microcode (+padding); not C
-      - [0x27C800, data, data]    # 0x37C780 .data (first GCC lib .data marker)
-      - [0x2BF980, rodata, rodata] # 0x3BF900 .rodata (first GCC lib .rodata marker) .. __data_end 0x3EFC04 (+pad)
-      - [0x2EFD80, sdata, sdata]  # 0x3EFD00 .sdata (lowest %gp_rel symbol, MeltBuff) .. _fbss
-      - { start: 0x2F1F80, type: sbss, vram: 0x3F1F00, name: sbss }  # _fbss .. __bss_start
-      - { start: 0x2F1F80, type: bss, vram: 0x3F29B0, name: bss }    # __bss_start is 0x3F29A4; first .bss symbol 0x3F2A00 (16-aligned start keeps ld from padding)
+      # data sections: one asm file per TU and section (generated)
+      - [0x27C800, data, d_d37C780]  # 1 syms
+      - [0x27C810, data, scegsresetgraph]  # 1 syms
+      - [0x27C820, data, scegsresetpath]  # 1 syms
+      - [0x27C840, data, scegsexecstoreimage]  # 3 syms
+      - [0x27C880, data, scegsswapdbuffdc]  # 2 syms
+      - [0x27C8B8, data, memclr]  # 4 syms
+      - [0x27C910, data, scevu0applymatrix_d37C890]  # 2 syms
+      - [0x27C940, data, rfu000]  # 1 syms
+      - [0x27C944, data, sceresetttyinit]  # 1 syms
+      - [0x27C948, data, disableintc]  # 3 syms
+      - [0x27D0F0, data, topthread_d37D070]  # 1 syms
+      - [0x27D0F8, data, kputchar]  # 1 syms
+      - [0x27D0FC, data, kputchar_d37D07C]  # 1 syms
+      - [0x27D100, data, scesifsendcmd_d37D080]  # 1 syms
+      - [0x27D108, data, request]  # 2 syms
+      - [0x27D190, data, scefs]  # 5 syms
+      - [0x27D1A8, data, scesifinitiopheap]  # 1 syms
+      - [0x27D1B0, data, lf]  # 4 syms
+      - [0x27D1C0, data, scecd]  # 18 syms
+      - [0x27D214, data, scecdread]  # 7 syms
+      - [0x27E3C0, data, scecdgeterror]  # 3 syms
+      - [0x27EC30, data, send]  # 4 syms
+      - [0x27EC68, data, send_d37EBE8]  # 1 syms
+      - [0x27EC78, data, send_d37EBF8]  # 1 syms
+      - [0x27EC88, data, scemcinit_d37EC08]  # 2 syms
+      - [0x27EC90, data, fwalk]  # 1 syms
+      - [0x27EF7C, data, setlocale]  # 11 syms
+      - [0x27F3F0, data, flupdatesspalette]  # 1 syms
+      - [0x27F420, data, flgethierarchynum]  # 3 syms
+      - [0x27F530, data, flps2sendrenderstate]  # 1 syms
+      - [0x27F550, data, flps2setmaterialdata]  # 3 syms
+      - [0x27F5E0, data, flreleaseclayhandle]  # 49 syms
+      - [0x27FF10, data, flcreatetexturehandle]  # 9 syms
+      - [0x280750, data, flps2vraminit]  # 5 syms
+      - [0x280900, data, nfreload]  # 4 syms
+      - [0x280990, data, fog]  # 1 syms
+      - [0x2809E0, data, light]  # 2 syms
+      - [0x280A00, data, load_140750]  # 1 syms
+      - [0x280A20, data, load_140750_d3809A0]  # 2 syms
+      - [0x281270, data, camera_142AB0]  # 3 syms
+      - [0x281360, data, st09]  # 3 syms
+      - [0x281450, data, bg]  # 1 syms
+      - [0x2814B0, data, camera_1459C0]  # 1 syms
+      - [0x2814D0, data, dm]  # 4 syms
+      - [0x2817D0, data, win]  # 3 syms
+      - [0x281850, data, continue]  # 6 syms
+      - [0x281900, data, cs_151DB0]  # 15 syms
+      - [0x281B00, data, ge]  # 38 syms
+      - [0x2824E0, data, net_15BA10]  # 7 syms
+      - [0x2825D0, data, ce]  # 25 syms
+      - [0x282B30, data, dm02]  # 19 syms
+      - [0x2833A0, data, dm03]  # 55 syms
+      - [0x283EB0, data, dm06]  # 45 syms
+      - [0x284980, data, dm08]  # 13 syms
+      - [0x284D00, data, dm09_16C440]  # 10 syms
+      - [0x2852B0, data, dm09_16EC20]  # 2 syms
+      - [0x2853B0, data, dm09_16F640]  # 8 syms
+      - [0x285500, data, dm20_1701B0]  # 20 syms
+      - [0x285A00, data, dm20_170F70]  # 77 syms
+      - [0x286820, data, dm21]  # 11 syms
+      - [0x286960, data, dm22]  # 24 syms
+      - [0x286C60, data, dm23]  # 46 syms
+      - [0x2875D0, data, dm24]  # 25 syms
+      - [0x287B30, data, dm25]  # 19 syms
+      - [0x287E00, data, ef_179780]  # 4 syms
+      - [0x287E80, data, ef_179D00]  # 2 syms
+      - [0x287F50, data, efct_17A270]  # 2 syms
+      - [0x287F70, data, efct_17A9C0]  # 1 syms
+      - [0x287F80, data, efct03]  # 1 syms
+      - [0x287F90, data, efct04]  # 1 syms
+      - [0x287FA0, data, efct07]  # 1 syms
+      - [0x287FB0, data, efct08]  # 5 syms
+      - [0x288000, data, efct09]  # 1 syms
+      - [0x288010, data, efct0a]  # 1 syms
+      - [0x288020, data, efct0b]  # 2 syms
+      - [0x288040, data, pl0c_17D6B0]  # 1 syms
+      - [0x288050, data, efct0d]  # 1 syms
+      - [0x288060, data, bat]  # 28 syms
+      - [0x288FF0, data, efct_180450]  # 1 syms
+      - [0x289000, data, efct10]  # 1 syms
+      - [0x289010, data, efct_180AB0]  # 2 syms
+      - [0x289030, data, efct12]  # 1 syms
+      - [0x289040, data, efct13]  # 1 syms
+      - [0x289050, data, free14]  # 2 syms
+      - [0x289070, data, efct17]  # 2 syms
+      - [0x289090, data, efct18]  # 1 syms
+      - [0x2890A0, data, efct19]  # 1 syms
+      - [0x2890B0, data, efct1a]  # 1 syms
+      - [0x2890C0, data, efct1b]  # 2 syms
+      - [0x2890E0, data, efct1f]  # 2 syms
+      - [0x289100, data, efct23]  # 2 syms
+      - [0x289120, data, efct2d]  # 1 syms
+      - [0x289130, data, efct2e]  # 1 syms
+      - [0x289140, data, em_184520]  # 40 syms
+      - [0x289B80, data, exbs]  # 25 syms
+      - [0x289F00, data, em_190AB0]  # 1 syms
+      - [0x289F20, data, body]  # 3 syms
+      - [0x289F90, data, gameover]  # 18 syms
+      - [0x28A380, data, here]  # 14 syms
+      - [0x28A920, data, nando]  # 5 syms
+      - [0x28AB90, data, check_19A440]  # 1 syms
+      - [0x28ACB0, data, modem_19ADC0]  # 2 syms
+      - [0x28AD30, data, pl_19DC50]  # 7 syms
+      - [0x28AEB0, data, replay]  # 4 syms
+      - [0x28AFC0, data, hr]  # 5 syms
+      - [0x28B038, data, op_1A4C40]  # 15 syms
+      - [0x28B4C0, data, ex]  # 7 syms
+      - [0x28B620, data, op_1A97D0]  # 9 syms
+      - [0x28B7A0, data, adj]  # 6 syms
+      - [0x28B880, data, his]  # 7 syms
+      - [0x28B960, data, pet1e]  # 18 syms
+      - [0x28BB10, data, pit01]  # 13 syms
+      - [0x28BCC0, data, pit02]  # 6 syms
+      - [0x28BE68, data, pl_1B4C80]  # 5 syms
+      - [0x28BF40, data, sel_1B97E0]  # 1 syms
+      - [0x28BF70, data, sel_1BE5D0]  # 1 syms
+      - [0x28BFB0, data, pl00]  # 15 syms
+      - [0x28C140, data, pl01]  # 20 syms
+      - [0x28C360, data, pl02]  # 13 syms
+      - [0x28C490, data, pl03]  # 12 syms
+      - [0x28C5D0, data, pl04]  # 28 syms
+      - [0x28C938, data, pl05]  # 16 syms
+      - [0x28CAE0, data, pl06]  # 12 syms
+      - [0x28CC60, data, pl07]  # 13 syms
+      - [0x28CDD0, data, pl08]  # 27 syms
+      - [0x28D110, data, pl09]  # 14 syms
+      - [0x28D2C0, data, pl0a]  # 26 syms
+      - [0x28D5D0, data, pl0b]  # 22 syms
+      - [0x28D820, data, pl0c_1E9D90]  # 24 syms
+      - [0x28DB30, data, pl0d]  # 18 syms
+      - [0x28DD50, data, pl0e]  # 23 syms
+      - [0x28E010, data, pl0f]  # 20 syms
+      - [0x28E230, data, pl10]  # 18 syms
+      - [0x28E430, data, pl11]  # 20 syms
+      - [0x28E630, data, pl12]  # 16 syms
+      - [0x28E7A0, data, pl13]  # 17 syms
+      - [0x28E990, data, pl14]  # 15 syms
+      - [0x28EAE0, data, pl15]  # 20 syms
+      - [0x28ED10, data, pl16]  # 17 syms
+      - [0x28EEC0, data, pl17]  # 21 syms
+      - [0x28F140, data, pl18]  # 23 syms
+      - [0x28F3F0, data, pl19]  # 14 syms
+      - [0x28F550, data, pl1a]  # 18 syms
+      - [0x28F780, data, pl1b]  # 18 syms
+      - [0x28F940, data, pl1c]  # 18 syms
+      - [0x28FB40, data, pl1d]  # 18 syms
+      - [0x28FD50, data, pl1e]  # 23 syms
+      - [0x28FFC0, data, pl1f]  # 16 syms
+      - [0x290150, data, pl20]  # 12 syms
+      - [0x2902B0, data, pl21]  # 20 syms
+      - [0x2904A0, data, pl22]  # 19 syms
+      - [0x290670, data, pl23]  # 15 syms
+      - [0x2907F0, data, pl24]  # 19 syms
+      - [0x290A60, data, pl25]  # 18 syms
+      - [0x290C10, data, pl26]  # 19 syms
+      - [0x290DC0, data, pl27]  # 14 syms
+      - [0x290F30, data, pl28]  # 15 syms
+      - [0x291090, data, pl29]  # 20 syms
+      - [0x2912A0, data, pl2a]  # 20 syms
+      - [0x2914E0, data, pl2b]  # 18 syms
+      - [0x2916F0, data, pl2c]  # 23 syms
+      - [0x291920, data, pl2d]  # 21 syms
+      - [0x291B80, data, pl2e]  # 17 syms
+      - [0x291D70, data, pl2f]  # 35 syms
+      - [0x2921E0, data, pl_266FC0]  # 38 syms
+      - [0x292D70, data, pls00]  # 1 syms
+      - [0x292D80, data, pls01]  # 1 syms
+      - [0x292D90, data, pls02]  # 2 syms
+      - [0x292DB0, data, pls04]  # 1 syms
+      - [0x292DC0, data, pls05]  # 1 syms
+      - [0x292DD0, data, pls06]  # 1 syms
+      - [0x292DE0, data, pls07]  # 1 syms
+      - [0x292DF0, data, pls08]  # 3 syms
+      - [0x292E20, data, pls0a]  # 4 syms
+      - [0x292E60, data, pls0d]  # 7 syms
+      - [0x292EE0, data, move_2788C0]  # 5 syms
+      - [0x292F70, data, pls10]  # 11 syms
+      - [0x293040, data, pls11]  # 7 syms
+      - [0x2930B0, data, pls12]  # 5 syms
+      - [0x293110, data, pls16]  # 6 syms
+      - [0x293180, data, pls17]  # 6 syms
+      - [0x2931E0, data, pls19]  # 10 syms
+      - [0x293290, data, pls1a]  # 2 syms
+      - [0x2932B0, data, pls1b]  # 16 syms
+      - [0x293410, data, pls1d]  # 5 syms
+      - [0x293460, data, pls1e]  # 8 syms
+      - [0x2934F0, data, pls1f]  # 6 syms
+      - [0x293560, data, move_284F70]  # 9 syms
+      - [0x293600, data, pls22]  # 8 syms
+      - [0x293690, data, efct_286EF0]  # 4 syms
+      - [0x2936D0, data, pls25]  # 4 syms
+      - [0x293710, data, pls26]  # 18 syms
+      - [0x293880, data, pls27]  # 6 syms
+      - [0x2938F0, data, efct_28A5B0]  # 4 syms
+      - [0x293930, data, pls29]  # 15 syms
+      - [0x293B00, data, efct_28CEF0]  # 10 syms
+      - [0x293C60, data, pls2b]  # 4 syms
+      - [0x293CA0, data, pls2c]  # 10 syms
+      - [0x293DB0, data, pls2d]  # 9 syms
+      - [0x293E50, data, pls2e]  # 11 syms
+      - [0x293F10, data, pls2f]  # 18 syms
+      - [0x294090, data, cmd]  # 39 syms
+      - [0x294340, data, pl_2960A0]  # 4 syms
+      - [0x2943F0, data, set_29A050]  # 3 syms
+      - [0x294460, data, pshl00]  # 2 syms
+      - [0x294480, data, pshl01]  # 1 syms
+      - [0x294490, data, type00_29BF40]  # 2 syms
+      - [0x2944B0, data, pshl03]  # 3 syms
+      - [0x2944E0, data, pshl04]  # 1 syms
+      - [0x2944F0, data, pshl05]  # 8 syms
+      - [0x294580, data, pshl06]  # 2 syms
+      - [0x2945A0, data, pshl09]  # 1 syms
+      - [0x2945B0, data, pshl0a]  # 1 syms
+      - [0x2945C0, data, pshl0b]  # 4 syms
+      - [0x294610, data, pshl0d]  # 6 syms
+      - [0x294690, data, pshl0e_2A0D80]  # 4 syms
+      - [0x2946F0, data, pshl0e_2A17F0]  # 4 syms
+      - [0x294770, data, dark]  # 1 syms
+      - [0x294780, data, pshl0f]  # 1 syms
+      - [0x294790, data, pshl10]  # 2 syms
+      - [0x2947B0, data, pshl11]  # 4 syms
+      - [0x2947F0, data, pshl12]  # 3 syms
+      - [0x294840, data, pshl13]  # 5 syms
+      - [0x2948C0, data, pshl14]  # 7 syms
+      - [0x294940, data, type01]  # 8 syms
+      - [0x2949E0, data, pshl17]  # 1 syms
+      - [0x2949F0, data, pshl18]  # 1 syms
+      - [0x294A00, data, pshl19]  # 7 syms
+      - [0x294A80, data, pshl1b]  # 4 syms
+      - [0x294AD0, data, pshl1c]  # 6 syms
+      - [0x294B60, data, pshl1d]  # 6 syms
+      - [0x294BD0, data, pshl1e]  # 6 syms
+      - [0x294C40, data, pshl20]  # 2 syms
+      - [0x294C60, data, pshl21]  # 2 syms
+      - [0x294C80, data, pshl22]  # 5 syms
+      - [0x294D00, data, pshl23]  # 1 syms
+      - [0x294D10, data, pshl25]  # 29 syms
+      - [0x295030, data, pshl26]  # 8 syms
+      - [0x2950D0, data, pshl27]  # 12 syms
+      - [0x2952E0, data, pshl28]  # 5 syms
+      - [0x295330, data, pshl29]  # 6 syms
+      - [0x295390, data, pshl2b]  # 1 syms
+      - [0x2953A0, data, pshl2c]  # 7 syms
+      - [0x295420, data, pshl2d]  # 6 syms
+      - [0x2954A0, data, pshl2e]  # 8 syms
+      - [0x295530, data, pshl2f1]  # 10 syms
+      - [0x295680, data, pl_2BD270]  # 2 syms
+      - [0x295710, data, rank]  # 1 syms
+      - [0x295720, data, ratio]  # 2 syms
+      - [0x295758, data, screen]  # 6 syms
+      - [0x295858, data, scr]  # 1 syms
+      - [0x295870, data, ef_2C12A0]  # 1 syms
+      - [0x2958C0, data, ef_2C16A0]  # 7 syms
+      - [0x295940, data, ef_2C19E0]  # 13 syms
+      - [0x295B10, data, ef_2C2D60]  # 10 syms
+      - [0x295C10, data, set04]  # 20 syms
+      - [0x295DD0, data, ef_2C4190]  # 12 syms
+      - [0x295EB0, data, ef_2C5250]  # 1 syms
+      - [0x295EC0, data, ef_2C58E0]  # 16 syms
+      - [0x296010, data, set09]  # 5 syms
+      - [0x2960A0, data, sign]  # 12 syms
+      - [0x2964F0, data, sign_d396470]  # 46 syms
+      - [0x296B10, data, st00]  # 17 syms
+      - [0x297010, data, st01]  # 1 syms
+      - [0x297030, data, st02]  # 23 syms
+      - [0x297650, data, st03]  # 4 syms
+      - [0x2976D0, data, st04]  # 6 syms
+      - [0x2977F0, data, st05]  # 26 syms
+      - [0x2980D0, data, st06]  # 17 syms
+      - [0x298930, data, st07]  # 16 syms
+      - [0x298B70, data, st08]  # 4 syms
+      - [0x298BE0, data, staff]  # 98 syms
+      - [0x29A420, data, stg]  # 6 syms
+      - [0x29A530, data, demo]  # 4 syms
+      - [0x29A5B0, data, game]  # 2 syms
+      - [0x29A600, data, main]  # 1 syms
+      - [0x29A610, data, pull]  # 8 syms
+      - [0x29B9B0, data, pshl15]  # 2 syms
+      - [0x29B9D0, data, cs_2DACE0]  # 65 syms
+      - [0x29E500, data, modem_2DF580]  # 2 syms
+      - [0x29E5B0, data, esel]  # 26 syms
+      - [0x29F430, data, adxb_2EA8A0_d39F3B0]  # 5 syms
+      - [0x29FCF8, data, adxf_2EE5E8]  # 11 syms
+      - [0x2A29E0, data, adxm]  # 10 syms
+      - [0x2AAA84, data, cvfscallusrerrfn]  # 20 syms
+      - [0x2AC218, data, dvci_2F9D60]  # 11 syms
+      - [0x2AC738, data, htci_2FB1D0]  # 6 syms
+      - [0x2AC990, data, lsc_2FBDE0]  # 21 syms
+      - [0x2B37D0, data, svm]  # 15 syms
+      - [0x2B41C8, data, svm_d3B4148]  # 1 syms
+      - [0x2B41D8, data, setresult_d3B4158]  # 1 syms
+      - [0x2B41F0, data, sceusbkbsetreadmode]  # 3 syms
+      - [0x2B4500, data, tmsndoutputmode]  # 1 syms
+      - [0x2B4540, data, tmsndportstop]  # 1 syms
+      - [0x2B4570, data, tk_305B30]  # 7 syms
+      - [0x2B5D40, data, tk_306FE0]  # 134 syms
+      - [0x2B85A0, data, key]  # 6 syms
+      - [0x2B9330, data, netsetmenu]  # 1 syms
+      - [0x2B9348, data, check_310540]  # 10 syms
+      - [0x2B96B0, data, tk_312150]  # 2 syms
+      - [0x2B9720, data, dialing]  # 2 syms
+      - [0x2B9750, data, lobby]  # 35 syms
+      - [0x2B9B50, data, tk_327CD0]  # 8 syms
+      - [0x2B9D90, data, tk_329BE0]  # 1 syms
+      - [0x2B9DA0, data, net_32A8F0]  # 4 syms
+      - [0x2B9EA0, data, net_32AF10]  # 3 syms
+      - [0x2B9F28, data, search]  # 3 syms
+      - [0x2B9F80, data, tk_32E530]  # 6 syms
+      - [0x2BA030, data, tk_32FD80]  # 12 syms
+      - [0x2BA130, data, tk_331B20]  # 1 syms
+      - [0x2BA140, data, tk_332370]  # 3 syms
+      - [0x2BA1D0, data, tk_3331B0]  # 1 syms
+      - [0x2BA1F0, data, dcon]  # 2 syms
+      - [0x2BA240, data, bt]  # 5 syms
+      - [0x2BA4D0, data, mc]  # 31 syms
+      - [0x2BA970, data, tk_340100]  # 8 syms
+      - [0x2BAED0, data, no2code_d3BAE50]  # 6 syms
+      - [0x2BB060, data, pls0f]  # 1 syms
+      - [0x2BB070, data, tk_341E10]  # 2 syms
+      - [0x2BB0A8, data, tk_342AC0]  # 1 syms
+      - [0x2BB0C0, data, auto]  # 32 syms
+      - [0x2BB570, data, vms]  # 13 syms
+      - [0x2BB9F0, data, gr]  # 11 syms
+      - [0x2BC060, data, vib]  # 1 syms
+      - [0x2BC0E0, data, vib_d3BC060]  # 1 syms
+      - [0x2BC1C0, data, free_34CE70]  # 2 syms
+      - [0x2BC260, data, select]  # 2 syms
+      - [0x2BC300, data, to]  # 4 syms
+      - [0x2BC5E0, data, can]  # 4 syms
+      - [0x2BCD50, data, dic]  # 2 syms
+      - [0x2BCD80, data, init_3522D0]  # 4 syms
+      - [0x2BD570, data, tmp]  # 1 syms
+      - [0x2BD670, data, api]  # 1 syms
+      - [0x2BD690, data, kh]  # 1 syms
+      - [0x2BD6A0, data, is_357AE0]  # 4 syms
+      - [0x2BDA50, data, ad_3591B0]  # 107 syms
+      - [0x2BF1A0, data, ad_35B320]  # 5 syms
+      - [0x2BF4A0, data, ad_35E570]  # 5 syms
+      - [0x2BF690, data, ad_35F780]  # 4 syms
+      - [0x2BF780, data, ad_363460]  # 3 syms
+      - [0x2BF880, data, ad_3654C0]  # 4 syms
+      - [0x2BF900, data, ad_3675B0]  # 1 syms
+      - [0x2BF940, data, usbkbdm]  # 2 syms
+      - [0x2BF980, rodata, ieee754_1102B0]  # 6 syms
+      - [0x2C05F8, rodata, ieee754_1105E8]  # 12 syms
+      - [0x2C0848, rodata, ieee754_110B08]  # 30 syms
+      - [0x2C08D0, rodata, ieee754_1116A0]  # 12 syms
+      - [0x2C0C90, rodata, ieee754_111A80]  # 4 syms
+      - [0x2C0CB0, rodata, kernel_111BB8]  # 3 syms
+      - [0x2C0CF8, rodata, kernel_111E08]  # 6 syms
+      - [0x2C0D68, rodata, kernel_111E08_d3C0CE8]  # 4 syms
+      - [0x2C0D88, rodata, kernel_112970]  # 3 syms
+      - [0x2C0DD8, rodata, kernel_112CA0]  # 6 syms
+      - [0x2C0E28, rodata, kernel_112CA0_d3C0DA8]  # 3 syms
+      - [0x2C0E38, rodata, kernel_1136F8]  # 1 syms
+      - [0x2C0E70, rodata, atan]  # 5 syms
+      - [0x2C0F20, rodata, floor]  # 3 syms
+      - [0x2C0F40, rodata, rint]  # 1 syms
+      - [0x2C0F50, rodata, scalbn]  # 2 syms
+      - [0x2C0F60, rodata, scalbn_d3C0EE0]  # 2 syms
+      - [0x2C0F80, rodata, atanf]  # 6 syms
+      - [0x2C11C0, rodata, setlocale_d3C1140]  # 1 syms
+      - [0x2C1208, rodata, malloc_119208]  # 4 syms
+      - [0x2C1330, rodata, vfiprintf]  # 1 syms
+      - [0x2C1340, rodata, vfiprintf_d3C12C0]  # 1 syms
+      - [0x2C1520, rodata, vfprintf_d3C14A0]  # 1 syms
+      - [0x2C1530, rodata, vfprintf_d3C14B0]  # 1 syms
+      - [0x2C1728, rodata, swsetup]  # 1 syms
+      - [0x2C1828, rodata, floatdidf]  # 1 syms
+      - [0x2C1928, rodata, muldi3]  # 1 syms
+      - [0x2C1A28, rodata, udivdi3]  # 1 syms
+      - [0x2C1B30, rodata, fpcmp]  # 1 syms
+      - [0x2C1BB0, rodata, flps2dmasend]  # 5 syms
+      - [0x2C1BF0, rodata, flgethierarchynum]  # 1 syms
+      - [0x2C1C10, rodata, flps2sendrenderstate]  # 4 syms
+      - [0x2C1DE0, rodata, flps2setmaterialdata]  # 3 syms
+      - [0x2C1E50, rodata, flcreatetexturehandle]  # 6 syms
+      - [0x2C1FC0, rodata, flps2vraminit]  # 8 syms
+      - [0x2C20F0, rodata, flinitphasestarted]  # 4 syms
+      - [0x2C21A0, rodata, set_136DB0]  # 3 syms
+      - [0x2C21C0, rodata, plbmpsetcontextfromimage]  # 2 syms
+      - [0x2C2240, rodata, plbmpgetpixeladdressfromimage]  # 3 syms
+      - [0x2C2320, rodata, fog]  # 1 syms
+      - [0x2C2510, rodata, light]  # 1 syms
+      - [0x2C2530, rodata, load_140750]  # 4 syms
+      - [0x2C2890, rodata, load_140750_d3C2810]  # 518 syms
+      - [0x2C6948, rodata, flcreatetexturefrommemory]  # 1 syms
+      - [0x2C6950, rodata, camera_1459C0]  # 6 syms
+      - [0x2C69C0, rodata, dm]  # 320 syms
+      - [0x2CAE60, rodata, win]  # 19 syms
+      - [0x2CAF48, rodata, cs_151DB0]  # 38 syms
+      - [0x2CB4C0, rodata, ge]  # 41 syms
+      - [0x2CB9F0, rodata, net_15BA10]  # 9 syms
+      - [0x2CBAF8, rodata, ce]  # 37 syms
+      - [0x2CBDF0, rodata, dm02]  # 2 syms
+      - [0x2CBE40, rodata, dm06]  # 2 syms
+      - [0x2CBE80, rodata, dm22]  # 1 syms
+      - [0x2CBF40, rodata, ef_179D00]  # 1 syms
+      - [0x2CBF50, rodata, exbs]  # 9 syms
+      - [0x2CC080, rodata, body]  # 9 syms
+      - [0x2CC1B0, rodata, gameover]  # 1 syms
+      - [0x2CC1D0, rodata, load_1990A0]  # 4 syms
+      - [0x2CC350, rodata, check_19A440]  # 1 syms
+      - [0x2CC458, rodata, modem_19ADC0]  # 30 syms
+      - [0x2CC5C0, rodata, pl_19DC50]  # 60 syms
+      - [0x2CC7D0, rodata, replay]  # 53 syms
+      - [0x2CC9B0, rodata, net_1A1A30]  # 1 syms
+      - [0x2CC9C8, rodata, hr]  # 30 syms
+      - [0x2CCAD0, rodata, op_1A4C40]  # 5 syms
+      - [0x2CCB20, rodata, ex]  # 1 syms
+      - [0x2CCB38, rodata, op_1A97D0]  # 50 syms
+      - [0x2CCF20, rodata, adj]  # 1 syms
+      - [0x2CCF40, rodata, his]  # 2 syms
+      - [0x2CCFA0, rodata, pit02]  # 1 syms
+      - [0x2CCFD0, rodata, pl_1B4C80]  # 20 syms
+      - [0x2CD580, rodata, sel_1B97E0]  # 51 syms
+      - [0x2CE5A0, rodata, sel_1BE5D0]  # 14 syms
+      - [0x2CEFF0, rodata, pl00]  # 1 syms
+      - [0x2CF020, rodata, pl01]  # 1 syms
+      - [0x2CF060, rodata, pl02]  # 3 syms
+      - [0x2CF0C0, rodata, pl03]  # 1 syms
+      - [0x2CF0E0, rodata, pl04]  # 1 syms
+      - [0x2CF110, rodata, pl05]  # 1 syms
+      - [0x2CF150, rodata, pl06]  # 1 syms
+      - [0x2CF170, rodata, pl07]  # 1 syms
+      - [0x2CF1A0, rodata, pl08]  # 1 syms
+      - [0x2CF1E0, rodata, pl09]  # 1 syms
+      - [0x2CF210, rodata, pl0a]  # 1 syms
+      - [0x2CF250, rodata, pl0b]  # 1 syms
+      - [0x2CF280, rodata, pl0c_1E9D90]  # 1 syms
+      - [0x2CF2A0, rodata, pl0d]  # 1 syms
+      - [0x2CF2E0, rodata, pl0f]  # 1 syms
+      - [0x2CF330, rodata, pl10]  # 2 syms
+      - [0x2CF360, rodata, pl11]  # 4 syms
+      - [0x2CF3C0, rodata, pl12]  # 1 syms
+      - [0x2CF3E0, rodata, pl13]  # 1 syms
+      - [0x2CF410, rodata, pl14]  # 1 syms
+      - [0x2CF440, rodata, pl15]  # 1 syms
+      - [0x2CF470, rodata, pl16]  # 1 syms
+      - [0x2CF4A0, rodata, pl17]  # 5 syms
+      - [0x2CF7A0, rodata, pl18]  # 2 syms
+      - [0x2CF820, rodata, pl19]  # 1 syms
+      - [0x2CF850, rodata, pl1a]  # 1 syms
+      - [0x2CF880, rodata, pl1b]  # 2 syms
+      - [0x2CF8C0, rodata, pl1c]  # 1 syms
+      - [0x2CF8F0, rodata, pl1d]  # 3 syms
+      - [0x2CF9C0, rodata, pl1e]  # 5 syms
+      - [0x2CFA30, rodata, pl1f]  # 3 syms
+      - [0x2CFA70, rodata, pl20]  # 1 syms
+      - [0x2CFAA0, rodata, pl21]  # 9 syms
+      - [0x2CFB90, rodata, pl22]  # 1 syms
+      - [0x2CFBC0, rodata, pl23]  # 1 syms
+      - [0x2CFBE0, rodata, pl24]  # 3 syms
+      - [0x2CFC50, rodata, pl25]  # 1 syms
+      - [0x2CFC80, rodata, pl26]  # 1 syms
+      - [0x2CFCB0, rodata, pl27]  # 1 syms
+      - [0x2CFCE0, rodata, pl28]  # 2 syms
+      - [0x2CFD20, rodata, pl29]  # 1 syms
+      - [0x2CFD50, rodata, pl2a]  # 5 syms
+      - [0x2CFDD0, rodata, pl2b]  # 2 syms
+      - [0x2CFE10, rodata, pl2c]  # 2 syms
+      - [0x2CFE60, rodata, pl2d]  # 1 syms
+      - [0x2CFEB0, rodata, pl2e]  # 1 syms
+      - [0x2CFF00, rodata, pl2f]  # 2 syms
+      - [0x2CFF70, rodata, pl_266FC0]  # 42 syms
+      - [0x2D0730, rodata, pls0d]  # 1 syms
+      - [0x2D0750, rodata, move_2788C0]  # 1 syms
+      - [0x2D0760, rodata, pls10]  # 3 syms
+      - [0x2D07E0, rodata, pls11]  # 1 syms
+      - [0x2D0800, rodata, pls12]  # 1 syms
+      - [0x2D0820, rodata, pls17]  # 1 syms
+      - [0x2D0840, rodata, pls19]  # 1 syms
+      - [0x2D0860, rodata, pls1a]  # 2 syms
+      - [0x2D08C0, rodata, pls1b]  # 6 syms
+      - [0x2D09E0, rodata, pls1d]  # 1 syms
+      - [0x2D09F0, rodata, pls1f]  # 1 syms
+      - [0x2D0A10, rodata, pls2d]  # 1 syms
+      - [0x2D0A40, rodata, pls2e]  # 1 syms
+      - [0x2D0A60, rodata, cmd]  # 2 syms
+      - [0x2D0AE0, rodata, pl_2960A0]  # 8 syms
+      - [0x2D0BD8, rodata, pshl00]  # 2 syms
+      - [0x2D0BF8, rodata, pshl01]  # 1 syms
+      - [0x2D0C08, rodata, type00_29BF40]  # 2 syms
+      - [0x2D0C20, rodata, pshl03]  # 2 syms
+      - [0x2D0C40, rodata, pshl05]  # 9 syms
+      - [0x2D0C90, rodata, pshl09]  # 3 syms
+      - [0x2D0CC0, rodata, pshl0b]  # 2 syms
+      - [0x2D0CE0, rodata, pshl0d]  # 4 syms
+      - [0x2D0D60, rodata, pshl0f]  # 2 syms
+      - [0x2D0D80, rodata, pshl10]  # 1 syms
+      - [0x2D0D90, rodata, pshl11]  # 3 syms
+      - [0x2D0DB8, rodata, pshl13]  # 1 syms
+      - [0x2D0DD0, rodata, pshl17]  # 2 syms
+      - [0x2D0DF8, rodata, pshl1b]  # 3 syms
+      - [0x2D0E40, rodata, pshl1c]  # 3 syms
+      - [0x2D0F40, rodata, pshl1d]  # 4 syms
+      - [0x2D0F80, rodata, pshl21]  # 2 syms
+      - [0x2D0FA0, rodata, pshl22]  # 2 syms
+      - [0x2D0FC0, rodata, pshl23]  # 1 syms
+      - [0x2D0FE0, rodata, pshl25]  # 3 syms
+      - [0x2D1038, rodata, pshl26]  # 1 syms
+      - [0x2D1050, rodata, pshl28]  # 1 syms
+      - [0x2D1068, rodata, pshl2b]  # 1 syms
+      - [0x2D1080, rodata, pshl2d]  # 4 syms
+      - [0x2D1100, rodata, pl_2BD270]  # 4 syms
+      - [0x2D1190, rodata, scr]  # 2 syms
+      - [0x2D11F0, rodata, ef_2C19E0]  # 1 syms
+      - [0x2D1220, rodata, ef_2C2D60]  # 1 syms
+      - [0x2D1240, rodata, ef_2C4190]  # 3 syms
+      - [0x2D1300, rodata, ef_2C58E0]  # 4 syms
+      - [0x2D1600, rodata, ef_2C6B70]  # 1 syms
+      - [0x2D1640, rodata, sign]  # 3 syms
+      - [0x2D16B0, rodata, st00]  # 2 syms
+      - [0x2D16F0, rodata, st04]  # 1 syms
+      - [0x2D1710, rodata, st05]  # 1 syms
+      - [0x2D1730, rodata, st07]  # 1 syms
+      - [0x2D1750, rodata, staff]  # 3 syms
+      - [0x2D17B0, rodata, stg]  # 36 syms
+      - [0x2D2870, rodata, demo]  # 6 syms
+      - [0x2D2930, rodata, mflinit]  # 2 syms
+      - [0x2D2980, rodata, flupdate]  # 3 syms
+      - [0x2D2A20, rodata, cs_2DACE0]  # 707 syms
+      - [0x2D6CC0, rodata, comsifcallrpc]  # 12 syms
+      - [0x2D7130, rodata, modem_2DF580]  # 9 syms
+      - [0x2D7250, rodata, esel]  # 3 syms
+      - [0x2D7320, rodata, ps2tamsndmoduleinit]  # 5 syms
+      - [0x2D73C0, rodata, ps2tamsndcontroll]  # 1 syms
+      - [0x2D73E0, rodata, ps2criadxinit]  # 6 syms
+      - [0x2D7C48, rodata, adx_2EDA88]  # 2 syms
+      - [0x2DA218, rodata, htci_2FB1D0_d3DA198]  # 1 syms
+      - [0x2DA258, rodata, htci_2FB1D0_d3DA1D8]  # 1 syms
+      - [0x2DA268, rodata, htci_2FB1D0_d3DA1E8]  # 1 syms
+      - [0x2DA480, rodata, svm]  # 5 syms
+      - [0x2DA688, rodata, setresult]  # 4 syms
+      - [0x2DB330, rodata, tmsndportstop]  # 6 syms
+      - [0x2DB3A0, rodata, tk_305B30]  # 1 syms
+      - [0x2DB3C0, rodata, tk_306FE0]  # 285 syms
+      - [0x2DD700, rodata, key]  # 618 syms
+      - [0x2DF3B0, rodata, netsetmenu]  # 2 syms
+      - [0x2DF3F0, rodata, check_310540]  # 100 syms
+      - [0x2DF8F8, rodata, chat]  # 1 syms
+      - [0x2DF900, rodata, dialing]  # 7 syms
+      - [0x2DF990, rodata, lobby]  # 39 syms
+      - [0x2DFD78, rodata, tk_327CD0]  # 9 syms
+      - [0x2DFE20, rodata, tk_329BE0]  # 7 syms
+      - [0x2DFEC8, rodata, net_32A8F0]  # 4 syms
+      - [0x2DFEE8, rodata, net_32AF10]  # 2 syms
+      - [0x2DFF00, rodata, search]  # 9 syms
+      - [0x2E0150, rodata, tk_32E100]  # 2 syms
+      - [0x2E0160, rodata, tk_32E530]  # 5 syms
+      - [0x2E01C8, rodata, tk_32F5F0]  # 11 syms
+      - [0x2E0230, rodata, tk_32FD80]  # 19 syms
+      - [0x2E0400, rodata, tk_331B20]  # 2 syms
+      - [0x2E0460, rodata, nwsetmenu_3320A0]  # 1 syms
+      - [0x2E0470, rodata, tk_332370]  # 14 syms
+      - [0x2E0558, rodata, tk_3331B0]  # 4 syms
+      - [0x2E05B0, rodata, dcon]  # 3 syms
+      - [0x2E0650, rodata, sock]  # 2 syms
+      - [0x2E06B8, rodata, adns]  # 2 syms
+      - [0x2E06D0, rodata, plvertexgetsize]  # 1 syms
+      - [0x2E0710, rodata, makebuff]  # 1 syms
+      - [0x2E0750, rodata, bt]  # 1 syms
+      - [0x2E0768, rodata, mc]  # 139 syms
+      - [0x2E1CA0, rodata, ave]  # 1 syms
+      - [0x2E1CD0, rodata, tcpinitialize]  # 4 syms
+      - [0x2E1F60, rodata, pppgetstatus]  # 18 syms
+      - [0x2E2050, rodata, tk_340100]  # 5 syms
+      - [0x2E20C0, rodata, no2code]  # 1 syms
+      - [0x2E20E0, rodata, tk_341E10]  # 5 syms
+      - [0x2E2140, rodata, tk_342AC0]  # 7 syms
+      - [0x2E2220, rodata, traininginit]  # 8 syms
+      - [0x2E2310, rodata, auto]  # 90 syms
+      - [0x2E2FD8, rodata, vms]  # 46 syms
+      - [0x2E32D8, rodata, gr]  # 23 syms
+      - [0x2E35D8, rodata, vib_d3E3558]  # 54 syms
+      - [0x2E37B0, rodata, free_34CE70]  # 1 syms
+      - [0x2E37D0, rodata, dic]  # 2 syms
+      - [0x2E3808, rodata, kh]  # 1 syms
+      - [0x2E3810, rodata, free_356B90]  # 1 syms
+      - [0x2E3840, rodata, dm15]  # 6 syms
+      - [0x2E39F0, rodata, ad_3591B0]  # 18 syms
+      - [0x2E4570, rodata, ad_35B320]  # 184 syms
+      - [0x2E79F0, rodata, ad_35E570]  # 106 syms
+      - [0x2EAB80, rodata, ad_35F780]  # 52 syms
+      - [0x2EBEA0, rodata, ad_363460]  # 64 syms
+      - [0x2ED050, rodata, ad_3654C0]  # 23 syms
+      - [0x2ED930, rodata, ad_3675B0]  # 45 syms
+      - [0x2EFC40, rodata, nwsetmenu_36A880]  # 1 syms
+      - [0x2EFD80, sdata, fpcmp]  # 1 syms
+      - [0x2EFD84, sdata, flps2vraminit]  # 1 syms
+      - [0x2EFD88, sdata, flinitphasestarted]  # 1 syms
+      - [0x2EFD90, sdata, set_136DB0]  # 1 syms
+      - [0x2EFD94, sdata, load_140750]  # 10 syms
+      - [0x2EFDD4, sdata, flcreatetexturefrommemory]  # 1 syms
+      - [0x2EFDD8, sdata, win]  # 1 syms
+      - [0x2EFDE0, sdata, cs_151DB0]  # 16 syms
+      - [0x2EFE58, sdata, ge]  # 32 syms
+      - [0x2EFEE4, sdata, net_15BA10]  # 7 syms
+      - [0x2EFF18, sdata, ce]  # 16 syms
+      - [0x2EFF88, sdata, dm02]  # 3 syms
+      - [0x2EFF9C, sdata, dm03]  # 37 syms
+      - [0x2F00B8, sdata, dm06]  # 23 syms
+      - [0x2F0170, sdata, dm08]  # 5 syms
+      - [0x2F0194, sdata, dm09_16C440]  # 2 syms
+      - [0x2F019C, sdata, dm20_1701B0]  # 5 syms
+      - [0x2F01B8, sdata, dm20_170F70]  # 8 syms
+      - [0x2F01F8, sdata, dm21]  # 1 syms
+      - [0x2F0200, sdata, dm22]  # 2 syms
+      - [0x2F0210, sdata, dm23]  # 4 syms
+      - [0x2F0230, sdata, dm24]  # 3 syms
+      - [0x2F0248, sdata, ef_179780]  # 1 syms
+      - [0x2F0250, sdata, efct08]  # 2 syms
+      - [0x2F0260, sdata, pl0c_17D6B0]  # 1 syms
+      - [0x2F0268, sdata, efct13]  # 1 syms
+      - [0x2F0270, sdata, em_184520]  # 2 syms
+      - [0x2F0280, sdata, exbs]  # 12 syms
+      - [0x2F02D8, sdata, body]  # 3 syms
+      - [0x2F02F0, sdata, gameover]  # 1 syms
+      - [0x2F02F8, sdata, nando]  # 1 syms
+      - [0x2F0300, sdata, check_19A440]  # 3 syms
+      - [0x2F0310, sdata, pl_19DC50]  # 2 syms
+      - [0x2F0320, sdata, hr]  # 3 syms
+      - [0x2F0338, sdata, op_1A4C40]  # 4 syms
+      - [0x2F0350, sdata, ex]  # 3 syms
+      - [0x2F0360, sdata, op_1A97D0]  # 35 syms
+      - [0x2F0478, sdata, adj]  # 1 syms
+      - [0x2F0480, sdata, his]  # 1 syms
+      - [0x2F0488, sdata, pet1e]  # 6 syms
+      - [0x2F04B8, sdata, pit00]  # 1 syms
+      - [0x2F04C0, sdata, pit01]  # 6 syms
+      - [0x2F04F0, sdata, sel_1BE5D0]  # 1 syms
+      - [0x2F04F8, sdata, pl00]  # 7 syms
+      - [0x2F0530, sdata, pl01]  # 8 syms
+      - [0x2F0570, sdata, pl02]  # 10 syms
+      - [0x2F05C0, sdata, pl03]  # 6 syms
+      - [0x2F05F0, sdata, pl04]  # 9 syms
+      - [0x2F0638, sdata, pl05]  # 7 syms
+      - [0x2F0670, sdata, pl06]  # 10 syms
+      - [0x2F06C0, sdata, pl07]  # 7 syms
+      - [0x2F06F8, sdata, pl08]  # 10 syms
+      - [0x2F0748, sdata, pl09]  # 5 syms
+      - [0x2F0770, sdata, pl0a]  # 16 syms
+      - [0x2F07E0, sdata, pl0b]  # 7 syms
+      - [0x2F0818, sdata, pl0c_1E9D90]  # 7 syms
+      - [0x2F0850, sdata, pl0d]  # 9 syms
+      - [0x2F0898, sdata, pl0e]  # 4 syms
+      - [0x2F08B8, sdata, pl0f]  # 6 syms
+      - [0x2F08E8, sdata, pl10]  # 7 syms
+      - [0x2F0920, sdata, pl11]  # 4 syms
+      - [0x2F0940, sdata, pl12]  # 8 syms
+      - [0x2F0980, sdata, pl13]  # 7 syms
+      - [0x2F09B8, sdata, pl14]  # 8 syms
+      - [0x2F09F8, sdata, pl15]  # 7 syms
+      - [0x2F0A30, sdata, pl16]  # 15 syms
+      - [0x2F0AA8, sdata, pl17]  # 12 syms
+      - [0x2F0B08, sdata, pl18]  # 6 syms
+      - [0x2F0B38, sdata, pl19]  # 11 syms
+      - [0x2F0B90, sdata, pl1a]  # 10 syms
+      - [0x2F0BE0, sdata, pl1b]  # 7 syms
+      - [0x2F0C18, sdata, pl1c]  # 4 syms
+      - [0x2F0C38, sdata, pl1d]  # 6 syms
+      - [0x2F0C68, sdata, pl1e]  # 8 syms
+      - [0x2F0CA8, sdata, pl1f]  # 6 syms
+      - [0x2F0CD8, sdata, pl20]  # 8 syms
+      - [0x2F0D18, sdata, pl21]  # 5 syms
+      - [0x2F0D40, sdata, pl22]  # 6 syms
+      - [0x2F0D70, sdata, pl23]  # 6 syms
+      - [0x2F0DA0, sdata, pl24]  # 3 syms
+      - [0x2F0DB8, sdata, pl25]  # 3 syms
+      - [0x2F0DD0, sdata, pl26]  # 4 syms
+      - [0x2F0DF0, sdata, pl27]  # 7 syms
+      - [0x2F0E28, sdata, pl28]  # 3 syms
+      - [0x2F0E40, sdata, pl29]  # 9 syms
+      - [0x2F0E80, sdata, pl2a]  # 8 syms
+      - [0x2F0EC0, sdata, pl2b]  # 4 syms
+      - [0x2F0EE0, sdata, pl2c]  # 4 syms
+      - [0x2F0F00, sdata, pl2d]  # 6 syms
+      - [0x2F0F30, sdata, pl2e]  # 7 syms
+      - [0x2F0F68, sdata, pl2f]  # 6 syms
+      - [0x2F0F90, sdata, pl_266FC0]  # 7 syms
+      - [0x2F0FC0, sdata, pls02]  # 1 syms
+      - [0x2F0FC4, sdata, pls05]  # 2 syms
+      - [0x2F0FD0, sdata, pls06]  # 2 syms
+      - [0x2F0FD8, sdata, pls08]  # 2 syms
+      - [0x2F0FE8, sdata, pls0a]  # 2 syms
+      - [0x2F0FF0, sdata, move_2788C0]  # 3 syms
+      - [0x2F1008, sdata, pls10]  # 2 syms
+      - [0x2F1018, sdata, pls11]  # 1 syms
+      - [0x2F1020, sdata, pls12]  # 3 syms
+      - [0x2F1038, sdata, pls16]  # 3 syms
+      - [0x2F1050, sdata, pls19]  # 5 syms
+      - [0x2F1070, sdata, pls1b]  # 1 syms
+      - [0x2F1078, sdata, pls1e]  # 2 syms
+      - [0x2F1088, sdata, pls1f]  # 1 syms
+      - [0x2F1090, sdata, efct_286EF0]  # 1 syms
+      - [0x2F1098, sdata, pls26]  # 1 syms
+      - [0x2F10A0, sdata, efct_28A5B0]  # 1 syms
+      - [0x2F10A8, sdata, pls29]  # 4 syms
+      - [0x2F10C8, sdata, pls2e]  # 5 syms
+      - [0x2F10E8, sdata, pls2f]  # 3 syms
+      - [0x2F10F8, sdata, cmd]  # 36 syms
+      - [0x2F11F0, sdata, pl_2960A0]  # 1 syms
+      - [0x2F11F8, sdata, set_29A050]  # 9 syms
+      - [0x2F1220, sdata, pshl00]  # 1 syms
+      - [0x2F1228, sdata, pshl01]  # 2 syms
+      - [0x2F1238, sdata, type00_29BF40]  # 2 syms
+      - [0x2F1248, sdata, pshl03]  # 1 syms
+      - [0x2F1250, sdata, pshl04]  # 1 syms
+      - [0x2F1258, sdata, pshl05]  # 2 syms
+      - [0x2F1268, sdata, pshl06]  # 1 syms
+      - [0x2F1270, sdata, pshl09]  # 1 syms
+      - [0x2F1278, sdata, pshl0b]  # 3 syms
+      - [0x2F1290, sdata, pshl0d]  # 1 syms
+      - [0x2F1298, sdata, pshl0e_2A0D80]  # 2 syms
+      - [0x2F12A8, sdata, pshl0e_2A17F0]  # 1 syms
+      - [0x2F12B0, sdata, pshl0f]  # 1 syms
+      - [0x2F12B8, sdata, pshl10]  # 3 syms
+      - [0x2F12D0, sdata, pshl11]  # 4 syms
+      - [0x2F12F0, sdata, pshl12]  # 1 syms
+      - [0x2F12F8, sdata, pshl13]  # 2 syms
+      - [0x2F1308, sdata, type01]  # 1 syms
+      - [0x2F1310, sdata, pshl17]  # 1 syms
+      - [0x2F1318, sdata, pshl18]  # 1 syms
+      - [0x2F1320, sdata, pshl19]  # 5 syms
+      - [0x2F1348, sdata, pshl1b]  # 1 syms
+      - [0x2F1350, sdata, pshl1c]  # 2 syms
+      - [0x2F1360, sdata, pshl1d]  # 1 syms
+      - [0x2F1368, sdata, pshl22]  # 2 syms
+      - [0x2F1378, sdata, pshl25]  # 5 syms
+      - [0x2F13A0, sdata, pshl26]  # 4 syms
+      - [0x2F13C0, sdata, pshl27]  # 4 syms
+      - [0x2F13E0, sdata, pshl28]  # 5 syms
+      - [0x2F1408, sdata, pshl29]  # 1 syms
+      - [0x2F140C, sdata, pshl2b]  # 2 syms
+      - [0x2F1418, sdata, pshl2c]  # 3 syms
+      - [0x2F1430, sdata, pshl2d]  # 1 syms
+      - [0x2F1438, sdata, pshl2e]  # 5 syms
+      - [0x2F1460, sdata, rank]  # 1 syms
+      - [0x2F1468, sdata, ef_2C16A0]  # 3 syms
+      - [0x2F1480, sdata, ef_2C19E0]  # 10 syms
+      - [0x2F14C8, sdata, ef_2C2D60]  # 10 syms
+      - [0x2F1518, sdata, set04]  # 14 syms
+      - [0x2F1588, sdata, ef_2C5250]  # 13 syms
+      - [0x2F15E0, sdata, ef_2C58E0]  # 13 syms
+      - [0x2F1648, sdata, set09]  # 6 syms
+      - [0x2F1668, sdata, sign_d3F15E8]  # 3 syms
+      - [0x2F1680, sdata, st01]  # 1 syms
+      - [0x2F1688, sdata, st02]  # 4 syms
+      - [0x2F16A8, sdata, st05]  # 5 syms
+      - [0x2F16C0, sdata, st06]  # 2 syms
+      - [0x2F16D0, sdata, st07]  # 1 syms
+      - [0x2F16D8, sdata, st0a]  # 1 syms
+      - [0x2F16E0, sdata, staff]  # 55 syms
+      - [0x2F1868, sdata, demo]  # 2 syms
+      - [0x2F1878, sdata, game]  # 1 syms
+      - [0x2F1880, sdata, bossmodeck]  # 3 syms
+      - [0x2F1898, sdata, pshl15]  # 1 syms
+      - [0x2F18A0, sdata, cs_2DACE0]  # 11 syms
+      - [0x2F18F0, sdata, esel]  # 11 syms
+      - [0x2F1968, sdata, adxb_2ECBA0]  # 1 syms
+      - [0x2F1978, sdata, adxb_2ECBA0_d3F18F8]  # 9 syms
+      - [0x2F19B8, sdata, adxt_2F36B0]  # 64 syms
+      - [0x2F1B08, sdata, dtx]  # 38 syms
+      - [0x2F1BA8, sdata, svm]  # 2 syms
+      - [0x2F1BB8, sdata, sceusbkbsetreadmode]  # 1 syms
+      - [0x2F1BC0, sdata, tk_306FE0]  # 2 syms
+      - [0x2F1BD0, sdata, key]  # 6 syms
+      - [0x2F1BF0, sdata, tk_312150]  # 1 syms
+      - [0x2F1BF8, sdata, chat]  # 2 syms
+      - [0x2F1C08, sdata, lobby]  # 5 syms
+      - [0x2F1C30, sdata, tk_327CD0]  # 2 syms
+      - [0x2F1C40, sdata, tk_329BE0]  # 1 syms
+      - [0x2F1C44, sdata, net_32A8F0]  # 2 syms
+      - [0x2F1C50, sdata, search]  # 1 syms
+      - [0x2F1C58, sdata, tk_32E100]  # 1 syms
+      - [0x2F1C60, sdata, tk_32FD80]  # 5 syms
+      - [0x2F1C88, sdata, tk_331B20]  # 1 syms
+      - [0x2F1C90, sdata, nwsetmenu_3320A0]  # 1 syms
+      - [0x2F1C98, sdata, makebuff]  # 2 syms
+      - [0x2F1CA0, sdata, mc]  # 60 syms
+      - [0x2F1E80, sdata, tk_342AC0]  # 4 syms
+      - [0x2F1EA0, sdata, traininginit]  # 2 syms
+      - [0x2F1EB0, sdata, auto]  # 1 syms
+      - [0x2F1EB8, sdata, gr]  # 14 syms
+      - [0x2F1F18, sdata, can]  # 1 syms
+      - [0x2F1F20, sdata, init_3522D0]  # 3 syms
+      - [0x2F1F2C, sdata, api]  # 1 syms
+      - [0x2F1F30, sdata, kh]  # 1 syms
+      - [0x2F1F38, sdata, is_356080]  # 1 syms
+      - [0x2F1F3C, sdata, is_357AE0]  # 2 syms
+      - [0x2F1F48, sdata, ad_3591B0]  # 1 syms
+      - [0x2F1F50, sdata, ad_35F780]  # 1 syms
+      - [0x2F1F58, sdata, ad_363460]  # 2 syms
+      - [0x2F1F68, sdata, ad_3654C0]  # 1 syms
+      - [0x2F1F70, sdata, nwsetmenu_36A880]  # 1 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F1F00, name: flmatmul33 }  # 9 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F1F24, name: flps2sendrenderstate }  # 5 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F1F3C, name: flreleaseclayhandle }  # 7 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F1F58, name: flps2vraminit }  # 6 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F1F70, name: flinitphasestarted }  # 3 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F1F7C, name: plahigetmodelnum }  # 2 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F1F84, name: convertmodelmeshamo }  # 1 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F1F88, name: nfreload }  # 2 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F1F90, name: load_140750 }  # 1 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F1F94, name: dm }  # 11 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F1FD0, name: win }  # 14 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2008, name: continue }  # 1 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F200C, name: cs_151DB0 }  # 4 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F201C, name: ge }  # 8 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F203C, name: net_15BA10 }  # 2 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2048, name: dm08 }  # 1 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2050, name: em_184520 }  # 10 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F207C, name: exbs }  # 8 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F209C, name: gameover }  # 2 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F20A4, name: nando }  # 3 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F20B0, name: check_19A440 }  # 2 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F20B8, name: modem_19ADC0 }  # 218 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2464, name: replay }  # 8 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F248C, name: op_1A4C40 }  # 2 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2494, name: op_1A97D0 }  # 2 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F249C, name: adj }  # 2 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F24A4, name: his }  # 2 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F24AC, name: pit02 }  # 2 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F24B4, name: sel_1BE5D0 }  # 1 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F24B8, name: pl_266FC0 }  # 14 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F24F0, name: pl_2960A0 }  # 1 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F24F8, name: set_29A050 }  # 25 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2570, name: rank }  # 26 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F25E0, name: sign }  # 1 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F25E8, name: st02 }  # 1 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F25EC, name: st04 }  # 1 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F25F0, name: staff }  # 4 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2600, name: demo }  # 2 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2608, name: gametransreset }  # 4 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2618, name: mflinit }  # 2 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2628, name: cs_2DACE0 }  # 5 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F263C, name: modem_2DF580 }  # 5 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2670, name: svm }  # 1 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2674, name: sceusbkbsetreadmode }  # 3 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2680, name: tmsndportstop }  # 1 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2684, name: tk_305B30 }  # 5 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F269C, name: tk_306FE0 }  # 2 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F26A4, name: key }  # 1 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F26A8, name: check_310540 }  # 1 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F26AC, name: tk_312150 }  # 6 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F26C8, name: chat }  # 3 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F26D8, name: dialing }  # 12 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F272C, name: lobby }  # 35 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F27B8, name: tk_327CD0 }  # 2 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F27C0, name: tk_329BE0 }  # 1 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F27C4, name: net_32AF10 }  # 2 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F27CC, name: search }  # 11 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F27F8, name: sock }  # 3 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2804, name: makebuff }  # 1 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2808, name: mc }  # 16 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2850, name: tcpinitialize }  # 2 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2858, name: tk_342AC0 }  # 1 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2860, name: auto }  # 1 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2864, name: vms }  # 11 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2890, name: gr }  # 14 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F28C8, name: vib }  # 2 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F28D8, name: free_34CE70 }  # 2 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F28E0, name: apiask }  # 2 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F28E8, name: select }  # 3 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F28F4, name: dic }  # 1 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F28F8, name: init_3522D0 }  # 12 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2928, name: api }  # 1 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F292C, name: kh }  # 2 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2934, name: is_356080 }  # 3 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2940, name: free_356B90 }  # 2 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2948, name: is_357AE0 }  # 9 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F296C, name: ad_3675B0 }  # 7 syms
+      - { start: 0x2F1F80, type: sbss, vram: 0x3F2988, name: usbkbdm }  # 7 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x3F29B0, name: fpcmp }  # 1 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x3F8890, name: flmatmul33 }  # 2 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x3F88B0, name: flps2setmaterialdata }  # 3 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x4548D0, name: flreleaseclayhandle }  # 8 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x455D70, name: flcreatetexturehandle }  # 4 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x45EDA0, name: flps2vraminit }  # 4 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x45F260, name: flinitphasestarted }  # 10 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x45F8D0, name: cs_13B5A0 }  # 1 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x4600D0, name: win }  # 4 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x460190, name: ge }  # 3 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x460210, name: ce }  # 26 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x466CB0, name: modem_19ADC0 }  # 41 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x46A580, name: replay }  # 3 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x46A600, name: op_1A4C40 }  # 2 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x46A690, name: ex }  # 1 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x46A6A0, name: pl_1B4C80 }  # 5 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x46AA40, name: cmd }  # 4 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x46B4E0, name: sort }  # 5 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x4701B0, name: screen }  # 15 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x481780, name: scr }  # 16 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x49D6A0, name: sign }  # 21 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x517C20, name: softdip }  # 1 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x517C60, name: gametransreset }  # 4 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x51A8E0, name: mflinit }  # 5 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x54ADF0, name: flupdate }  # 2 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x54AE80, name: cs_2DACE0 }  # 2 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x54AEE0, name: comsifcallrpc }  # 4 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x54B510, name: modem_2DF580 }  # 2 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x54B940, name: ps2tamsndinit }  # 1 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x54D940, name: ps2criadxinit }  # 2 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x552600, name: svm }  # 3 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x552810, name: sceusbkbsetreadmode }  # 3 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x5528D0, name: tmsndoutputmode }  # 1 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x5538D0, name: tmsndportstop }  # 6 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x5542D0, name: key }  # 8 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x554730, name: chat }  # 2 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x554760, name: dialing }  # 7 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x5548F0, name: lobby }  # 10 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x555CC0, name: search }  # 1 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x556300, name: dcon }  # 1 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x556370, name: makebuff }  # 8 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x556740, name: bt }  # 1 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x556770, name: ave }  # 1 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x5567A0, name: tcpinitialize }  # 2 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x556BA0, name: traininginit }  # 2 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x557100, name: vms }  # 2 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x557180, name: vib }  # 1 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x557190, name: free_34CE70 }  # 4 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x557BD0, name: apiask }  # 1 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x557BE0, name: select }  # 1 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x557BF0, name: init_3522D0 }  # 8 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x55EE00, name: api }  # 2 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x56AD80, name: kh }  # 3 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x56AF80, name: is_357AE0 }  # 2 syms
+      - { start: 0x2F1F80, type: bss, vram: 0x56B188, name: usbkbdm }  # 4 syms
   - [0x2F1F80, bin, elf_tail]     # symtab etc.
   - [0x4A1224]

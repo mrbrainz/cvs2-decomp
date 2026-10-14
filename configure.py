@@ -9,6 +9,10 @@ TARGET = f"disc/{BASENAME}"
 MWCC_FLAGS = "-O4 -c"  # UNVERIFIED: -O3/-O4 both match so far
 CROSS = "mipsel-linux-gnu-"
 AS_FLAGS = "-EL -march=r5900 -mabi=eabi -G0 -no-pad-sections -Iinclude"
+# Per-TU data asm (asm/data): the bytes already carry the original layout, so drop
+# GNU as's default 16-byte section alignment, which would pad between objects.
+DATA_ALIGN1 = " ".join(f"--set-section-alignment {s}=1" for s in
+                       (".data", ".rodata", ".sdata", ".sbss", ".bss"))
 WIBO = "wibo-macos" if sys.platform == "darwin" else "wibo-x86_64"
 
 
@@ -29,7 +33,7 @@ rule cc
   command = MWCIncludes=. {PY} tools/mwccgap/mwccgap.py $in $out --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/{WIBO} --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc $cflags && {PY} -I tools/fix_align.py $out config/symbol_addrs.txt
   description = cc $in
 rule as
-  command = {CROSS}as {AS_FLAGS} -o $out $in
+  command = {CROSS}as {AS_FLAGS} -o $out $in && {CROSS}objcopy {DATA_ALIGN1} $out
   description = as $in
 rule bin
   command = printf '.section .data, "wa"\\n.incbin "%s"\\n' $in | {CROSS}as {AS_FLAGS} -o $out -
