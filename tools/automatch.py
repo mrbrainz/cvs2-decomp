@@ -128,6 +128,10 @@ def fixup(code, asm_text=""):
         if l.startswith("? "):
             l = "s32 " + l[2:]
         l = re.sub(r"\(\?\)", "(s32)", l)
+        l = re.sub(r"\bNULL\b", "0", l)
+        # m2c's sign-extension idiom: MWCC emits the dsll32/dsra32 pair twice for it; a cast once
+        l = re.sub(r"\(\(s64\) \(\(s64\) ([\w>.\-\[\]]+) << 0x(30|38|20)\) >> 0x\2\)",
+                   lambda m: f"({ {'30': 's16', '38': 's8', '20': 's32'}[m.group(2)]}) {m.group(1)}", l)
         if "?" in l and l.strip().startswith(("extern", "static")):
             l = l.replace("?", "s32")
         out.append(l)
@@ -194,6 +198,28 @@ def fixup(code, asm_text=""):
     return HDR + code
 
 
+def ctx_decls(code, decl, fn):
+    """m2c prints no extern for globals it knows from context (declared in another TU), so the
+    draft fails alone and in its own TU: add those declarations; a `?` -> s32 guess is replaced."""
+    m = re.search(rf"^[^\n;]*\b{fn}\([^;]*?\)\s*\{{", code, re.M)
+    if not m:
+        return code
+    head, body = code[:m.start()], code[m.start():]
+    add = []
+    for n in dict.fromkeys(re.findall(r"(?<![.>\w])[A-Za-z_]\w*\b", body)):
+        d = decl.get(n)
+        if not d or n == fn or "(" in d:  # functions keep m2c's own handling
+            continue
+        g = re.search(rf"^extern s32 {n};$", head, re.M)
+        if g and g.group(0) != d:
+            head = head.replace(g.group(0), d)
+        elif not re.search(rf"\b{n}\b", head):
+            add.append(d)
+    if add:
+        head = head.replace(HDR, HDR + "".join(a + "\n" for a in add), 1) if HDR in head else "\n".join(add) + "\n" + head
+    return head + body
+
+
 def learn_fields(code, asm):
     """Add PLW fields m2c printed as `->unkXYZ` (unknown offset) to PLW.txt. Returns count."""
     offs = sorted({int(x, 16) for x in re.findall(r"->unk([0-9A-F]+)\b", code)})
@@ -255,6 +281,8 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=()):
                 protos = [l for l in extra.splitlines() if re.match(rf"void ({'|'.join(redecl)})\(", l)
                           and re.search(rf"\b{l.split()[1].split('(')[0]}\(", code)]
                 code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
+            if code:
+                code = ctx_decls(code, vdecl, fn)
             if code is None:
                 st, rank = "m2c", 3
             else:

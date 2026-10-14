@@ -4,7 +4,11 @@ void screen_stop_here();
 extern s32 ScreenWork[];
 s32 screen_fade_ck();
 
-INCLUDE_ASM("asm/nonmatchings/screen", screen_init);
+s32 screen_init();
+s32 screen_init(void) {
+    memset((s32) ScreenWork, 0, 0x20);
+    return Work_chain_init(9);
+}
 
 INCLUDE_ASM("asm/nonmatchings/screen", screen_fade_set);
 

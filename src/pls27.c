@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*pls27_ty01_tbl__54[])();
 void type01_move_00289AB0();
 void pls27_ers();
@@ -17,7 +18,19 @@ INCLUDE_ASM("asm/nonmatchings/pls27", type01_int_00289AD0);
 
 INCLUDE_ASM("asm/nonmatchings/pls27", type01_mov_00289BE0);
 
-INCLUDE_ASM("asm/nonmatchings/pls27", type01_die_00289C60);
+void type01_die_00289C60();
+void type01_die_00289C60(PLW *wk) {
+    s16 temp_v1;
+
+    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+        return;
+    }
+    M2C_FIELD(wk, f32 *, 0x60) = (f32) (M2C_FIELD(wk, f32 *, 0x60) - 0.1f);
+}
 
 extern void (*pls27_ty02_tbl__79[])();
 void type02_move_00289CC0();
@@ -29,7 +42,19 @@ INCLUDE_ASM("asm/nonmatchings/pls27", type02_int_00289CE0);
 
 INCLUDE_ASM("asm/nonmatchings/pls27", type02_mov_00289E10);
 
-INCLUDE_ASM("asm/nonmatchings/pls27", type02_die);
+void type02_die();
+void type02_die(PLW *wk) {
+    s16 temp_v1;
+
+    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+        return;
+    }
+    M2C_FIELD(wk, f32 *, 0x60) = (f32) (M2C_FIELD(wk, f32 *, 0x60) - 0.1f);
+}
 
 extern void (*pls27_ty03_tbl__107[])();
 void type03_move_00289F40();

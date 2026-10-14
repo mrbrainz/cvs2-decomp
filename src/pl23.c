@@ -110,7 +110,21 @@ void vs27_appear0(PLW *wk) {
     pl_char_set(wk, 0, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl23", vs27_appear1);
+void vs27_appear1();
+void vs27_appear1(PLW *wk) {
+    s16 temp_v0;
+
+    if (Sys->unk_13F[3] == 0) {
+        temp_v0 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+        M2C_FIELD(wk, s16 *, 0x1C) = temp_v0;
+        if ((s16) temp_v0 <= 0) {
+            wk->step += 1;
+            pl_char_set(wk, 2, 0x11);
+            return;
+        }
+        pl_char_move(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl23", vs27_appear2);
 
@@ -407,7 +421,19 @@ void pl23_sp70(PLW *wk) {
     pl_char_set(wk, 2, 0x18);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sp71);
+void pl23_sp71();
+void pl23_sp71(PLW *wk) {
+    s16 temp_v0;
+
+    temp_v0 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = temp_v0;
+    if ((s16) temp_v0 == 0) {
+        wk->step += 1;
+        pl_char_set(wk, 2, 0x19);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 extern void (*pl23_sp7_tbl__688[2])();
 void pl23_sp8();

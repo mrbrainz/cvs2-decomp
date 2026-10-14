@@ -12,7 +12,30 @@ M2C_UNK LoadBinReq(M2C_UNK, s32);
 extern s32 RAM_FREE_WORK_START;
 void load_req_win_message();
 
-INCLUDE_ASM("asm/nonmatchings/load_1990A0", light_set_stage);
+extern s8 stage_type;
+void light_set_stage();
+void light_set_stage(void) {
+    s32 var_a0;
+    s8 temp_v0;
+
+    var_a0 = 0;
+    if (stage_type == 2) {
+        var_a0 = 2;
+    }
+    if (stage_type == 4) {
+        temp_v0 = Sys->unk_03B[0xC6];
+        if (temp_v0 == 0) {
+            var_a0 = 3;
+        }
+        if (temp_v0 > 0) {
+            var_a0 = 4;
+        }
+    }
+    if ((stage_type == 7) && (Sys->unk_03B[0xC6] >= 2)) {
+        var_a0 = 5;
+    }
+    light_set(var_a0);
+}
 
 M2C_UNK load_set(s32);
 M2C_UNK load_sub();

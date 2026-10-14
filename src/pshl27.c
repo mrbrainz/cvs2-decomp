@@ -295,7 +295,19 @@ void pshl27_00_0f(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_0f0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_0f1);
+void pshl27_00_0f1();
+void pshl27_00_0f1(void *arg0) {
+    s16 temp_v1;
+
+    shell_char_move();
+    M2C_FIELD(arg0, s32 *, 0x3C) = (s32) (M2C_FIELD(arg0, s32 *, 0x3C) + M2C_FIELD(arg0, s32 *, 0x90));
+    temp_v1 = M2C_FIELD(arg0, s16 *, 0x1C) - 1;
+    M2C_FIELD(arg0, s16 *, 0x1C) = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        M2C_FIELD(arg0, s8 *, 7) = (s8) (M2C_FIELD(arg0, s8 *, 7) + 1);
+        pshl27_char_set(arg0, 0x2E);
+    }
+}
 
 void pshl27_00_0f2();
 void pshl27_00_0f2(PLW *wk) {

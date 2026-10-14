@@ -288,7 +288,18 @@ void pl02_sp33(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sp34);
+void pl02_sp34();
+void pl02_sp34(PLW *wk) {
+    s16 temp_v1;
+
+    pl_rate_add_x();
+    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    if (((s16) temp_v1 <= 0) || ((u8) wk->unk_19B[0] != 0)) {
+        wk->step += 1;
+        pl_char_move(wk);
+    }
+}
 
 void pl02_sp35();
 void pl02_sp35(PLW *wk) {

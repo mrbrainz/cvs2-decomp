@@ -68,7 +68,18 @@ void pl2e_cpu_appear3(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_cpu_appear4);
+void pl2e_cpu_appear4();
+void pl2e_cpu_appear4(PLW *wk) {
+    s16 temp_v1;
+
+    pl_char_move(wk);
+    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        wk->step = 2;
+        pl_char_set(wk, 0, 0x51);
+    }
+}
 
 void pl2e_cpu_appear5();
 void pl2e_cpu_appear5(PLW *wk) {
@@ -546,7 +557,18 @@ INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_spc4);
 
 INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_spc5);
 
-INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_spc7);
+void pl2e_spc7();
+void pl2e_spc7(PLW *wk) {
+    s16 temp_v0;
+
+    temp_v0 = M2C_FIELD(wk, s16 *, 0x1FC) - 1;
+    M2C_FIELD(wk, s16 *, 0x1FC) = temp_v0;
+    if ((s16) temp_v0 == 0) {
+        pl_to_normal();
+        return;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_spd);
 

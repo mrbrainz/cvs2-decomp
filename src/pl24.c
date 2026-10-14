@@ -120,7 +120,18 @@ void vs28_appear2(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", vs28_appear3);
+void vs28_appear3();
+void vs28_appear3(PLW *wk) {
+    s16 temp_v1;
+
+    pl_char_move(wk);
+    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        wk->step += 1;
+        pl_char_set(wk, 0, 0x51);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl24", pl24_atck);
 

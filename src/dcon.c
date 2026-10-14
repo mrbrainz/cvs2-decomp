@@ -6,7 +6,25 @@ void dcon_dummy(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/dcon", dcon_task_init);
+extern s8 dcon_tk_w[];
+extern s32 ReplayWork[];
+extern s8 Play_Junle;
+extern s8 bgm_play_flag;
+extern s32 download_data_length;
+extern s32 *download_ptr;
+extern s16 download_split;
+extern s16 read_download_num;
+void dcon_task_init();
+void dcon_task_init(void) {
+    memset((s32) dcon_tk_w, 0, 0x1A);
+    tk_blacklist_init();
+    bgm_play_flag = 1;
+    download_ptr = ReplayWork;
+    download_data_length = 0x3980;
+    download_split = 0x1C;
+    Play_Junle = 0;
+    read_download_num = 0x180;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dcon", dcon_task);
 

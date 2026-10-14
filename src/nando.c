@@ -3,7 +3,7 @@
 #include "m2c.h"
 void stage_vs_nando();
 void point_change();
-s32 nando_cut();
+void nando_cut();
 extern s16 nando_point;
 void nando_calc();
 
@@ -71,7 +71,15 @@ void nando_calc(s32 arg0) {
     nando_cut();
 }
 
-INCLUDE_ASM("asm/nonmatchings/nando", nando_cut);
+void nando_cut(void) {
+    if (nando_point < 0) {
+        nando_point = 0;
+        return;
+    }
+    if (nando_point >= 0x100) {
+        nando_point = 0xFF;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/nando", cont_nando);
 

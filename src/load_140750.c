@@ -1,4 +1,6 @@
 #include "common.h"
+#include "plw.h"
+#include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", poladrs_change);
 
@@ -42,11 +44,25 @@ INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dc09);
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dc13);
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", load_arc_texture);
+extern s32 RAM_FREE_WORK_START;
+M2C_UNK Meltw(s32, s32);
+M2C_UNK load_nml_texture(s32, void *, M2C_UNK);
+void load_arc_texture();
+void load_arc_texture(s32 arg0, void *arg1, M2C_UNK arg2) {
+    Meltw(RAM_FREE_WORK_START + M2C_FIELD(arg1, s32 *, 4), RAM_FREE_WORK_START);
+    load_nml_texture(arg0, arg1, arg2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_nml_texture);
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", load_arc_sprite);
+extern s32 RAM_FREE_WORK_START;
+M2C_UNK Meltw(s32, s32);
+M2C_UNK load_nml_sprite(s32, s32);
+void load_arc_sprite();
+void load_arc_sprite(s32 arg0, s32 *arg1) {
+    Meltw(RAM_FREE_WORK_START + *arg1, RAM_FREE_WORK_START);
+    load_nml_sprite(arg0, RAM_FREE_WORK_START);
+}
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_nml_sprite);
 

@@ -93,7 +93,19 @@ INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_move4);
 
 INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_int4);
 
-INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_mov4);
+void pls1b_mov4();
+void pls1b_mov4(PLW *wk) {
+    s16 temp_v1;
+
+    ef_char_move();
+    pl_rate_add(wk);
+    temp_v1 = M2C_FIELD(wk, s16 *, 0x1E) - 1;
+    M2C_FIELD(wk, s16 *, 0x1E) = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_move5);
 

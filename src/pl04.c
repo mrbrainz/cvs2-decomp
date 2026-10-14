@@ -155,7 +155,18 @@ void pl04_sp00(PLW *wk) {
     M2C_FIELD(wk, s16 *, 0x1C) = 0x31;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp01);
+void pl04_sp01();
+void pl04_sp01(PLW *wk) {
+    s16 temp_v1;
+
+    pl_char_move(wk);
+    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    if ((s16) temp_v1 < 0) {
+        wk->step += 1;
+        pl_char_set(wk, 2, 1);
+    }
+}
 
 extern void (*pl04_sp1_tbl__451[])();
 void pl04_sp1();

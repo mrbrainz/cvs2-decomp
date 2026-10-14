@@ -177,7 +177,22 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_dash1);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_dash2);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_dash3);
+void rate_dash3();
+void rate_dash3(PLW *wk) {
+    s16 temp_v1;
+
+    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        wk->unk_004 = 1;
+        wk->unk_005 = 0;
+        wk->unk_006 = 0;
+        wk->step = 0;
+        pl_to_clr(wk);
+        wk->unk_1B7 = 0;
+        wk->step += 1;
+    }
+}
 
 void rate_run(PLW *wk) {
     rate_run_tbl__1309[wk->step]();

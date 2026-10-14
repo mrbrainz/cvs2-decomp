@@ -2,9 +2,31 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/tk_340100", PppFinish);
+s64 Ave_PppFinish();
+extern s32 AveSifRPCResult;
+s64 PppFinish();
+s64 PppFinish(void) {
+    s64 var_v0;
 
-INCLUDE_ASM("asm/nonmatchings/tk_340100", PppCleanup);
+    var_v0 = (s64) (Ave_PppFinish() << 0x30) >> 0x30;
+    if (AveSifRPCResult == -2) {
+        var_v0 = -2;
+    }
+    return var_v0;
+}
+
+s64 Ave_PppDisp();
+extern s32 AveSifRPCResult;
+s64 PppCleanup();
+s64 PppCleanup(void) {
+    s64 var_v0;
+
+    var_v0 = (s64) (Ave_PppDisp() << 0x30) >> 0x30;
+    if (AveSifRPCResult == -2) {
+        var_v0 = -2;
+    }
+    return var_v0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_340100", nwSetChar_RulesAndRegulation);
 

@@ -61,7 +61,11 @@ void type00_app_001E1C20(PLW *wk) {
     type00_app_tbl__89[(u8) wk->unk_3C9]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", ty00_app00_001E1C40);
+void ty00_app00_001E1C40();
+void ty00_app00_001E1C40(PLW *wk) {
+    wk->unk_3C9 += 1;
+    pl_char_set(wk, 0, 0x24);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", ty00_app01_001E1C60);
 
@@ -89,7 +93,11 @@ void type01_app_001E1DD0(PLW *wk) {
     type01_app_tbl__125[(u8) wk->unk_3C9]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", ty01_app00_001E1DF0);
+void ty01_app00_001E1DF0();
+void ty01_app00_001E1DF0(PLW *wk) {
+    wk->unk_3C9 += 1;
+    pl_char_set(wk, 0, 0x51);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", ty01_app01_001E1E10);
 
@@ -267,7 +275,16 @@ void pl0a_sp031(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sp032);
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sp033);
+void pl0a_sp033();
+void pl0a_sp033(PLW *wk) {
+    s16 temp_v1;
+
+    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        wk->step += 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sp034);
 

@@ -149,7 +149,20 @@ INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_sp01);
 
 INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_sp02);
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_sp03);
+void pl1a_sp03();
+void pl1a_sp03(PLW *wk) {
+    s16 temp_v0;
+
+    if ((s8) wk->frm_flags < 0) {
+        temp_v0 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+        M2C_FIELD(wk, s16 *, 0x1C) = temp_v0;
+        if ((s16) temp_v0 <= 0) {
+            wk->step += 1;
+            pl_char_set(wk, 2, wk->unk_142 + 3);
+        }
+    }
+    pl_char_move(wk);
+}
 
 extern void (*pl1a_sp1_tbl__499[])();
 void pl1a_sp1();

@@ -153,7 +153,21 @@ void pl26_sit_k01(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_jatck00);
 
-INCLUDE_ASM("asm/nonmatchings/pl26", pl26_jatck01);
+void pl26_jatck01();
+void pl26_jatck01(PLW *wk) {
+    s16 temp_v1;
+
+    pl_char_move(wk);
+    pl_jump_sub(wk);
+    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        wk->unk_004 = 1;
+        wk->unk_005 = 0;
+        wk->unk_006 = 3;
+        wk->step = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_jatck_set);
 

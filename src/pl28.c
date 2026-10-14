@@ -51,7 +51,18 @@ void pl28_win2(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_win3);
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_win4);
+void pl28_win4();
+void pl28_win4(PLW *wk) {
+    s16 temp_v0;
+
+    temp_v0 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = temp_v0;
+    if ((s16) temp_v0 <= 0) {
+        score_wait_wait(wk);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 void pl28_appear(PLW *wk) {
     pl28_appear_tbl__87[wk->step]();

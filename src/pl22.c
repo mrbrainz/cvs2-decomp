@@ -59,7 +59,19 @@ INCLUDE_ASM("asm/nonmatchings/pl22", pl22_appear0);
 
 INCLUDE_ASM("asm/nonmatchings/pl22", pl22_appear1);
 
-INCLUDE_ASM("asm/nonmatchings/pl22", pl22_appear2);
+void pl22_appear2();
+void pl22_appear2(PLW *wk) {
+    s16 temp_v0;
+
+    temp_v0 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = temp_v0;
+    if ((s16) temp_v0 <= 0) {
+        wk->step += 1;
+        pl_char_set(wk, 0, 0x52);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 void pl22_appear3();
 void pl22_appear3(PLW *wk) {

@@ -57,7 +57,21 @@ INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr2_mov0);
 
 INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr2_mov1);
 
-INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr2_mov2);
+void pls2d_fr2_mov2();
+void pls2d_fr2_mov2(PLW *wk) {
+    s16 temp_v0;
+
+    M2C_FIELD(wk, f32 *, 0x60) = (f32) (M2C_FIELD(wk, f32 *, 0x60) - 0.011111111f);
+    M2C_FIELD(wk, f32 *, 0x48) = (f32) (M2C_FIELD(wk, f32 *, 0x48) - 0.011111111f);
+    M2C_FIELD(wk, f32 *, 0x4C) = (f32) (M2C_FIELD(wk, f32 *, 0x4C) - 0.011111111f);
+    temp_v0 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = temp_v0;
+    if ((s16) temp_v0 <= 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+    }
+    ef_char_move();
+}
 
 void pls2d_fr3_mov();
 void pls2d_fr3_mov(PLW *wk) {

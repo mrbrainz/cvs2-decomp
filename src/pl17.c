@@ -46,7 +46,17 @@ INCLUDE_ASM("asm/nonmatchings/pl17", pl17_win2);
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_win3);
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_win4);
+void pl17_win4();
+void pl17_win4(PLW *wk) {
+    s16 temp_v0;
+
+    temp_v0 = M2C_FIELD(wk, s16 *, 0x1FC) - 1;
+    M2C_FIELD(wk, s16 *, 0x1FC) = temp_v0;
+    if ((s16) temp_v0 == 0) {
+        wk->step += 1;
+    }
+    pl_char_move(wk);
+}
 
 M2C_UNK pl_at_mv_x(PLW *);
 void pl17_win5();
@@ -79,7 +89,18 @@ void pl17_win7(PLW *wk) {
     catch_hosei0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_win8);
+void pl17_win8();
+void pl17_win8(PLW *wk) {
+    s16 temp_v0;
+
+    temp_v0 = M2C_FIELD(wk, s16 *, 0x1FC) - 1;
+    M2C_FIELD(wk, s16 *, 0x1FC) = temp_v0;
+    if ((s16) temp_v0 == 0) {
+        wk->step += 1;
+    }
+    pl_char_move(wk);
+    catch_hosei0(wk);
+}
 
 M2C_UNK catch_hosei0(PLW *);
 void pl17_win9();
@@ -168,7 +189,18 @@ void vs12_appear1_00210CC0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl17", vs12_appear2);
 
-INCLUDE_ASM("asm/nonmatchings/pl17", vs12_appear3);
+void vs12_appear3();
+void vs12_appear3(PLW *wk) {
+    s16 temp_v1;
+
+    pl_char_move(wk);
+    temp_v1 = M2C_FIELD(wk, s16 *, 0x1FC) - 1;
+    M2C_FIELD(wk, s16 *, 0x1FC) = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        wk->step += 1;
+        pl_char_set(wk, 0, 0x52);
+    }
+}
 
 void vs12_appear4();
 void vs12_appear4(PLW *wk) {
@@ -241,7 +273,18 @@ void vs24_appear0(PLW *wk) {
     pl_char_set(wk, 0, 4);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl17", vs24_appear1);
+void vs24_appear1();
+void vs24_appear1(PLW *wk) {
+    s16 temp_v1;
+
+    if (Sys->unk_13F[3] == 0) {
+        temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+        M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+        if ((s16) temp_v1 <= 0) {
+            wk->step += 1;
+        }
+    }
+}
 
 void vs24_appear2();
 void vs24_appear2(PLW *wk) {
@@ -370,7 +413,20 @@ void pl17_sp20(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0xA);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_sp21);
+void pl17_sp21();
+void pl17_sp21(PLW *wk) {
+    s16 temp_v0;
+
+    if ((s8) wk->frm_flags < 0) {
+        temp_v0 = M2C_FIELD(wk, s16 *, 0x1FC) - 1;
+        M2C_FIELD(wk, s16 *, 0x1FC) = temp_v0;
+        if ((s16) temp_v0 == 0) {
+            wk->step += 1;
+            pl_char_set(wk, 2, wk->unk_142 + 0xD);
+        }
+    }
+    pl_char_move(wk);
+}
 
 void pl17_sp23(PLW *wk) {
     wk->step += 1;

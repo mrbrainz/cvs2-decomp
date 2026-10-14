@@ -85,7 +85,12 @@ INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_pl);
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_col);
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_end);
+extern u8 SelectWork[];
+void tex_sel_sub_end();
+void tex_sel_sub_end(PLW *wk) {
+    (SelectWork + 4)[wk->unk_548] = 0xE;
+    (SelectWork + 0x12)[wk->unk_548] = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_check);
 

@@ -670,7 +670,17 @@ INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_spe8);
 
 INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_spe9);
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_spea);
+void pl0b_spea();
+void pl0b_spea(PLW *wk) {
+    s16 temp_v1;
+
+    pl_char_move(wk);
+    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        pl_to_normal(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_spe_land_set);
 

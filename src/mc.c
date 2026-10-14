@@ -79,7 +79,17 @@ void memory_card_move_init(void) {
     as_mode_f = (s32) Sys->unk_03B[7];
 }
 
-INCLUDE_ASM("asm/nonmatchings/mc", netfile_save_sub_init);
+extern s32 vms_routine;
+void netfile_save_sub_init();
+void netfile_save_sub_init(void) {
+    M2C_FIELD(Sys, s16 *, 0x10) = 0;
+    M2C_FIELD(Sys, s16 *, 0x12) = 0;
+    M2C_FIELD(Sys, s16 *, 0x14) = 0;
+    M2C_FIELD(Sys, s16 *, 0x16) = 0;
+    mc_mes_no = 0;
+    Sys->unk_03B[7] = 1;
+    vms_routine = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", netfile_save_sub);
 

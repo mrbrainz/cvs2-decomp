@@ -43,7 +43,18 @@ INCLUDE_ASM("asm/nonmatchings/gameover", gemeover_set00);
 
 INCLUDE_ASM("asm/nonmatchings/gameover", gemeover_set01);
 
-INCLUDE_ASM("asm/nonmatchings/gameover", sand_storm_set);
+void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
+extern u8 sand_storm[];
+void sand_storm_set();
+void sand_storm_set(void) {
+    void *temp_v0;
+
+    temp_v0 = Pull_work(0, 5, 0);
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)sand_storm;
+        M2C_FIELD(Sys, s16 *, 0xE) = -1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/gameover", sand_storm);
 

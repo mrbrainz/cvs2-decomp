@@ -33,7 +33,22 @@ INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_00_mov0);
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_00_mov1);
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_00_mov2);
+void pshl25_00_mov2();
+void pshl25_00_mov2(PLW *wk) {
+    s16 temp_v1;
+
+    M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+    M2C_FIELD(wk, f32 *, 0x48) = (f32) (M2C_FIELD(wk, f32 *, 0x48) - 0.1f);
+    M2C_FIELD(wk, f32 *, 0x4C) = (f32) (M2C_FIELD(wk, f32 *, 0x4C) - 0.1f);
+    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        wk->unk_004 = 2;
+        wk->unk_005 = 0;
+        wk->unk_006 = 0;
+        wk->step = 0;
+    }
+}
 
 void pshl25_00_die(PLW *wk) {
     pshl25_00_die_tbl__142[wk->unk_005]();
@@ -144,7 +159,20 @@ INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_03_02);
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_03_03);
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_03_04);
+void pshl25_03_04();
+void pshl25_03_04(PLW *wk) {
+    s16 temp_v1;
+
+    M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+        wk->step = 0;
+        wk->unk_002[0] = 0;
+    }
+}
 
 extern void (*pshl25_03_die_tbl__353[2])();
 void pshl25_03_die();
@@ -186,7 +214,20 @@ INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_04_00);
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_04_01);
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_04_02);
+void pshl25_04_02();
+void pshl25_04_02(PLW *wk) {
+    s16 temp_v1;
+
+    M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+        wk->step = 0;
+        wk->unk_002[0] = 0;
+    }
+}
 
 extern void (*pshl25_05_jmp_tbl__436[])();
 void pshl25_05_move();
@@ -270,7 +311,22 @@ INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_07_mov0);
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_07_mov1);
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_07_mov2);
+void pshl25_07_mov2();
+void pshl25_07_mov2(PLW *wk) {
+    s16 temp_v1;
+
+    M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+    M2C_FIELD(wk, f32 *, 0x48) = (f32) (M2C_FIELD(wk, f32 *, 0x48) - 0.1f);
+    M2C_FIELD(wk, f32 *, 0x4C) = (f32) (M2C_FIELD(wk, f32 *, 0x4C) - 0.1f);
+    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        wk->unk_004 = 2;
+        wk->unk_005 = 0;
+        wk->unk_006 = 0;
+        wk->step = 0;
+    }
+}
 
 void pshl25_ers(PLW *wk) {
     Push_hitck();

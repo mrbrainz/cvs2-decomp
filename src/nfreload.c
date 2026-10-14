@@ -34,7 +34,11 @@ s8 LoadBusyCheck(void) {
 
 INCLUDE_ASM("asm/nonmatchings/nfreload", LoadBusyCheckOnce);
 
-INCLUDE_ASM("asm/nonmatchings/nfreload", LoadReqKill);
+s32 LoadReqKill();
+s32 LoadReqKill(void) {
+    FcloseForce();
+    return memset((s32) load_w, 0, 0x10);
+}
 
 INCLUDE_ASM("asm/nonmatchings/nfreload", LoadTask);
 

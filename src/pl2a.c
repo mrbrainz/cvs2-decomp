@@ -182,7 +182,21 @@ void pl2a_sp0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_sp00);
 
-INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_sp01);
+void pl2a_sp01();
+void pl2a_sp01(PLW *wk) {
+    s8 temp_v1;
+
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+        return;
+    }
+    temp_v1 = wk->frm_02;
+    if (temp_v1 != 0) {
+        pls2a_set(wk, 1, ((s8) temp_v1 - 1) & 0xFF);
+        wk->frm_02 = 0;
+    }
+}
 
 extern void (*pl2a_sp1_tbl__601[])();
 void pl2a_sp1();
@@ -197,7 +211,21 @@ INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_sp11);
 
 INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_sp12);
 
-INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_sp13);
+void pl2a_sp13();
+void pl2a_sp13(PLW *wk) {
+    s8 temp_v1;
+
+    pl_rate_add_x();
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+    }
+    temp_v1 = wk->frm_02;
+    if (temp_v1 != 0) {
+        pls2a_set(wk, 1, ((s8) temp_v1 - 1) & 0xFF);
+        wk->frm_02 = 0;
+    }
+}
 
 void pl2a_sp14();
 void pl2a_sp14(PLW *wk) {

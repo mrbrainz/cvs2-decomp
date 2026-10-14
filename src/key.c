@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 s32 apiask_28_OpenDic();
 void comkan_init();
 
@@ -229,13 +230,31 @@ INCLUDE_ASM("asm/nonmatchings/key", cmd_delete);
 
 INCLUDE_ASM("asm/nonmatchings/key", cmd_backspace);
 
-INCLUDE_ASM("asm/nonmatchings/key", cmd_input);
+M2C_UNK kbd_input_sub();
+M2C_UNK skb_input_sub();
+void cmd_input();
+void cmd_input(void) {
+    if (M2C_FIELD(kb, u8 *, 0x49) != 0) {
+        skb_input_sub();
+        return;
+    }
+    kbd_input_sub();
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", kbd_input_sub);
 
 INCLUDE_ASM("asm/nonmatchings/key", skb_input_sub);
 
-INCLUDE_ASM("asm/nonmatchings/key", key_enter);
+M2C_UNK cmd_kakutei_all();
+extern u8 inbuf[];
+void key_enter();
+void key_enter(void) {
+    if (inbuf[0] != 0) {
+        cmd_kakutei_all();
+        return;
+    }
+    M2C_FIELD(kb, s32 *, 4) = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", key_esc);
 
@@ -243,9 +262,29 @@ INCLUDE_ASM("asm/nonmatchings/key", key_backspace);
 
 INCLUDE_ASM("asm/nonmatchings/key", key_space);
 
-INCLUDE_ASM("asm/nonmatchings/key", key_dakuten);
+M2C_UNK cmd_dakuten();
+void key_dakuten();
+void key_dakuten(void) {
+    if (M2C_FIELD(kb, u8 *, 0x4C) == 0) {
+        if (kanainp_ck() != 0) {
+            cmd_dakuten();
+            return;
+        }
+        cmd_input();
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/key", key_handakuten);
+M2C_UNK cmd_handakuten();
+void key_handakuten();
+void key_handakuten(void) {
+    if (M2C_FIELD(kb, u8 *, 0x4C) == 0) {
+        if (kanainp_ck() != 0) {
+            cmd_handakuten();
+            return;
+        }
+        cmd_input();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", key_han_zen);
 
@@ -259,7 +298,13 @@ INCLUDE_ASM("asm/nonmatchings/key", key_f6);
 
 INCLUDE_ASM("asm/nonmatchings/key", key_f7);
 
-INCLUDE_ASM("asm/nonmatchings/key", key_home);
+void key_home();
+void key_home(void) {
+    if ((M2C_FIELD(kb, u8 *, 0x4C) == 0) && (inbuf[0] == 0) && (M2C_FIELD(kb, u8 *, 0x50) != 0)) {
+        M2C_FIELD(kb, u8 *, 0x50) = 0U;
+        M2C_FIELD(kb, s8 *, 0x4E) = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", key_delete);
 
@@ -271,25 +316,77 @@ INCLUDE_ASM("asm/nonmatchings/key", key_l_cursor);
 
 INCLUDE_ASM("asm/nonmatchings/key", key_kata_hira);
 
-INCLUDE_ASM("asm/nonmatchings/key", key_henkan);
+s32 apiask_20_PrevKouho(M2C_UNK *, M2C_UNK *);
+M2C_UNK cmd_henkan();
+extern u8 kouho[];
+extern u8 kouzoku[];
+void key_henkan();
+void key_henkan(void) {
+    if (M2C_FIELD(kb, u8 *, 0x4C) == 0) {
+        if (inbuf[0] != 0) {
+            cmd_henkan();
+        }
+    } else {
+        M2C_FIELD(kb, s32 *, 0x58) = apiask_20_PrevKouho((void *)kouho, (void *)kouzoku);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/key", key_muhenkan);
+M2C_UNK cmd_muhenkan();
+void key_muhenkan();
+void key_muhenkan(void) {
+    if ((zenkaku_ck() != 0) && (inbuf[0] != 0)) {
+        if (M2C_FIELD(kb, u8 *, 0x4C) == 0) {
+            cmd_kakutei_all();
+            return;
+        }
+        cmd_muhenkan();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", disp_input);
 
 INCLUDE_ASM("asm/nonmatchings/key", skb_exec);
 
-INCLUDE_ASM("asm/nonmatchings/key", skb_kill);
+void skb_kill();
+void skb_kill(void) {
+    tk_eff_release(M2C_FIELD(kb, s32 *, 0x20));
+    tk_eff_release(M2C_FIELD(kb, s32 *, 0x24));
+    tk_eff_release(M2C_FIELD(kb, s32 *, 0x2C));
+    tk_eff_release(M2C_FIELD(kb, s32 *, 0x30));
+    M2C_FIELD(kb, s8 *, 0x49) = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", kmj_exec);
 
-INCLUDE_ASM("asm/nonmatchings/key", kmj_kill);
+void kmj_kill();
+void kmj_kill(void) {
+    if (M2C_FIELD(kb, u8 *, 0x51) != 0) {
+        tk_eff_release(M2C_FIELD(kb, s32 *, 0x34));
+    }
+    M2C_FIELD(kb, u8 *, 0x51) = 0U;
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", kbd_exec);
 
-INCLUDE_ASM("asm/nonmatchings/key", kbd_kill);
+void kbd_kill();
+void kbd_kill(void) {
+    s32 temp_a0;
 
-INCLUDE_ASM("asm/nonmatchings/key", tk_eff_mv);
+    tk_eff_release(M2C_FIELD(kb, s32 *, 0x2C));
+    tk_eff_release(M2C_FIELD(kb, s32 *, 0x30));
+    temp_a0 = M2C_FIELD(kb, s32 *, 0x34);
+    if (temp_a0 != 0) {
+        tk_eff_release(temp_a0);
+    }
+    tk_eff_release(M2C_FIELD(kb, s32 *, 0x38));
+}
+
+void tk_eff_mv();
+void tk_eff_mv(void) {
+    if (M2C_FIELD(kb, s32 *, 4) != 0) {
+        tk_eff_release();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", tk_eff_mv_window);
 

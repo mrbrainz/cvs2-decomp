@@ -40,7 +40,12 @@ INCLUDE_ASM("asm/nonmatchings/dialing", dialing_10_01);
 
 INCLUDE_ASM("asm/nonmatchings/dialing", dialing_10_02);
 
-INCLUDE_ASM("asm/nonmatchings/dialing", dialing_10);
+extern u8 COM_R_No_2;
+extern void (*dial10_jmp_tbl__90[])();
+void dialing_10();
+void dialing_10(void) {
+    dial10_jmp_tbl__90[COM_R_No_2]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dialing", dialing_20);
 

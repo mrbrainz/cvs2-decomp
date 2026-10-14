@@ -21,7 +21,17 @@ INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_00);
 
 INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_01);
 
-INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_02);
+void cs_c_edit_02();
+void cs_c_edit_02(void) {
+    s16 temp_v1;
+
+    temp_v1 = M2C_FIELD(Sys, s16 *, 8) - 1;
+    M2C_FIELD(Sys, s16 *, 8) = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        Sys->unk_000[4] += 1;
+        M2C_FIELD(Sys, s16 *, 8) = 0;
+    }
+}
 
 extern void (*cedit_main_jmp__84[])();
 void cs_c_edit_03();

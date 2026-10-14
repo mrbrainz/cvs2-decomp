@@ -8,7 +8,24 @@ void pl1b_sp90();
 void pl1b_win3();
 void em1b_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_init);
+extern s8 stage_type;
+void pl1b_init();
+void pl1b_init(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->opp;
+    efct1b_set();
+    if (temp_s0->unk_001 == 0x10) {
+        if (stage_type != 1) {
+            if (stage_type == 2) {
+                goto block_4;
+            }
+        } else {
+block_4:
+            pls1b_set(wk, 7);
+        }
+    }
+}
 
 extern void (*pl1b_win_tbl__47[])();
 void pl1b_win();

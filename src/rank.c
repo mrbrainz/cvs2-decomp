@@ -23,7 +23,19 @@ INCLUDE_ASM("asm/nonmatchings/rank", get_rankin);
 
 INCLUDE_ASM("asm/nonmatchings/rank", rank_demo01);
 
-INCLUDE_ASM("asm/nonmatchings/rank", rank_demo02);
+void rank_demo02();
+void rank_demo02(void) {
+    s16 temp_v1;
+
+    temp_v1 = M2C_FIELD(Sys, s16 *, 8) - 1;
+    M2C_FIELD(Sys, s16 *, 8) = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        Sys->unk_000[2] += 1;
+    }
+    if (M2C_FIELD(Sys, s16 *, 8) == 0x3C) {
+        sdStreamFadeOutN(0x1E);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/rank", rank_demo03);
 

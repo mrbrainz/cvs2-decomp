@@ -139,7 +139,21 @@ void update_nowpage(void) {
     M2C_FIELD(page_top, s32 *, 4) = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", flush_pages);
+M2C_UNK write_page(void *);
+void flush_pages();
+void flush_pages(void) {
+    void *var_s0;
+
+    var_s0 = page_top;
+    if (var_s0 != 0) {
+        do {
+            if (M2C_FIELD(var_s0, s32 *, 4) == 1) {
+                write_page(var_s0);
+            }
+            var_s0 = M2C_FIELD(var_s0, void **, 8);
+        } while (var_s0 != 0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", init_entid_tab);
 
