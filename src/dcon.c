@@ -1,0 +1,39 @@
+#include "common.h"
+
+INCLUDE_ASM("asm/nonmatchings/dcon", dcon_dummy);
+
+INCLUDE_ASM("asm/nonmatchings/dcon", dcon_task_init);
+
+INCLUDE_ASM("asm/nonmatchings/dcon", dcon_task);
+
+INCLUDE_ASM("asm/nonmatchings/dcon", dcon_exit);
+
+INCLUDE_ASM("asm/nonmatchings/dcon", dcon_exit2);
+
+INCLUDE_ASM("asm/nonmatchings/dcon", dcon_exit3);
+
+INCLUDE_ASM("asm/nonmatchings/dcon", dcon_init);
+
+INCLUDE_ASM("asm/nonmatchings/dcon", network_modem_realize);
+
+INCLUDE_ASM("asm/nonmatchings/dcon", network_select_menu);
+
+INCLUDE_ASM("asm/nonmatchings/dcon", new_connect);
+
+INCLUDE_ASM("asm/nonmatchings/dcon", change_connect);
+
+INCLUDE_ASM("asm/nonmatchings/dcon", continue_connect);
+
+INCLUDE_ASM("asm/nonmatchings/dcon", rules_and_regulation);
+
+INCLUDE_ASM("asm/nonmatchings/dcon", mess_setting);
+
+INCLUDE_ASM("asm/nonmatchings/dcon", network_data_load);
+
+INCLUDE_ASM("asm/nonmatchings/dcon", network_rules_and_regulation);
+
+INCLUDE_ASM("asm/nonmatchings/dcon", network_connect);
+
+INCLUDE_ASM("asm/nonmatchings/dcon", Set_DirectModemError);
+
+INCLUDE_ASM("asm/nonmatchings/dcon", Set_PPPModemError);

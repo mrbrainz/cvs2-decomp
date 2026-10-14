@@ -1,0 +1,121 @@
+#include "common.h"
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", pl2f_wire_efct);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", pls2f_set);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", pls2f_move);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type00_move_00291BE0);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type00_int_00291C60);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type00_mov_00291D40);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type00_mv00);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type01_move_00291DF0);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type01_int_00291E70);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type01_mov_00291EB0);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type02_move_00291F00);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type02_int_00291FD0);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type02_mov_00292080);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type02_mv00);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type02_mv01);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type02_mv02);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type03_move_002922B0);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type03_int_00292330);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type03_mov_00292370);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type03_mv00);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type03_mv01);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type04_move_00292420);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type04_int_002924A0);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type04_mov_002924E0);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type05_move_002924F0);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type05_int_002925C0);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type05_mov_00292690);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type05_mv00);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type05_mv01);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type05_mv02);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type05_pos_set);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type05_rate_set);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type06_move_00292A10);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type06_int_00292AC0);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type06_mov_00292B70);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type06_mv00);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type06_mv01);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type06_mv02);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type06_mv03);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type07_move_00292E10);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type07_int_00292EE0);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", type07_mov_00292F80);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", pls2f_die);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", pls2f_ers);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", pls2f_char_set);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", pls2f_init_comn);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", pls2f_mv_com00);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", pls2f_rate_sub);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", efct2f_set);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", free_move_002931F0);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", free_int_00293290);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", free_mov_002932F0);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", efct_die_00293360);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", free_char_set_00293370);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", Rolent_fire_pull);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", ef2f_fire_move);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", ef2f_fire_int);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", ef2f_fire_mov);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", ef2f_fire_die);
+
+INCLUDE_ASM("asm/nonmatchings/pls2f", ef2f_fire_sub_ini);

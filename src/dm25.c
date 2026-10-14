@@ -1,0 +1,39 @@
+#include "common.h"
+
+INCLUDE_ASM("asm/nonmatchings/dm25", Dm25_set);
+
+INCLUDE_ASM("asm/nonmatchings/dm25", dm25_init);
+
+INCLUDE_ASM("asm/nonmatchings/dm25", dm25_wait);
+
+INCLUDE_ASM("asm/nonmatchings/dm25", dm25_move);
+
+INCLUDE_ASM("asm/nonmatchings/dm25", dm25_exit);
+
+INCLUDE_ASM("asm/nonmatchings/dm25", dm25_mes_init);
+
+INCLUDE_ASM("asm/nonmatchings/dm25", dm25_mes_move);
+
+INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_set);
+
+INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_ini);
+
+INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_move);
+
+INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_mov00);
+
+INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_mov01);
+
+INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_mov02);
+
+INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_mov03);
+
+INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_mov);
+
+INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_die);
+
+INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_calc);
+
+INCLUDE_ASM("asm/nonmatchings/dm25", dm25_calc_point3);
+
+INCLUDE_ASM("asm/nonmatchings/dm25", dm25_calc_point);

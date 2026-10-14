@@ -1,0 +1,63 @@
+#include "common.h"
+
+INCLUDE_ASM("asm/nonmatchings/pls22", pls22_set);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", pls22_set2);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", pls22_cyc_set);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", pls22_move);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", type00_move_00285EB0);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", type00_int_00285F30);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", type00_mov_00285FC0);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", type01_move_00286030);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", type01_int_002860B0);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", type01_mov_00286140);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", type01_die);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", type02_move_002862D0);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", type02_int_00286350);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", type02_mov_00286430);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", type03_move_002864F0);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", type03_int_00286570);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", type03_mov_002866C0);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", type04_move_00286730);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", type04_int_002867B0);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", type04_mov_00286830);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", type05_move_002868B0);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", type05_int_00286920);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", type05_mov_00286A60);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", type05_die);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", pls22_die);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", pls22_ers);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", pls22_move2);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", pls22_int2);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", pls22_mov2);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", pls22_init_comn);
+
+INCLUDE_ASM("asm/nonmatchings/pls22", pls22_char_set);

@@ -1,0 +1,79 @@
+#include "common.h"
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_set);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", free_set_0027EB90);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_move);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_move00);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_move01);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_move02);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_move03);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_move04);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_move05);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_move06);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_int0);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov00);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov01);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_int1);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov1);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov10);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov11);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_int2);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov2);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov20);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov21);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov22);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_int3);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov3);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov30);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov31);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov32);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_int4);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov4);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov40);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_int5);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov5);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov50);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_int6);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov6);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov60);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_die);
+
+INCLUDE_ASM("asm/nonmatchings/pls19", pls19_ers);

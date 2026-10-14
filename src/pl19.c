@@ -1,0 +1,205 @@
+#include "common.h"
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_init);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_win);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_win0);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_win1);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_win2);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_win3);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_appear);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_appear0);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_appear1);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", vs03_appear0);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", vs03_appear1);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", vs0a_appear0_00218CE0);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", vs0a_appear1_00218D30);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", vs1a_appear0);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", vs1a_appear1);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_atck);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_nml_p00);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_nml_k00);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sit_p00);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sit_k00);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_jatck_set);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_special_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", cmd_gc19_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", cmd_kwave_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", cmd_jheaven_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", cmd_gigpress_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", cmd_jcut_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", cmd_darkb_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", cmd_jdsmash_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", cmd_gpress_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", cmd_reppu_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", cmd_provoke_ck_00219970);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", em19_special_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", em19_special);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_special);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp0);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp00);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp01);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp1);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp10);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp11);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp12);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp13);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp2);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp20);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp21);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp22);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp3);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp30);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp31);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp32);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp4);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp40);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp41);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp42);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp45);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp46);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp5);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp50);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp51);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp52);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp53);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp6);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp60);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp61);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp62);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp7);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp70);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp71);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp72);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp73);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp74);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp77);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp78);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp79);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp7a);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp7b);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp8);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp80);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp81);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp82);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp84);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp9);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp90);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp91);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp92);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp93);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp94);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp95);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp97);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_spa);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_spa0);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_spb);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_spb0);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_spb1);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_spb2);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_nage);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_nage0);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_nage1);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_nage2);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_jnage0);
+
+INCLUDE_ASM("asm/nonmatchings/pl19", pl19_jnage1);

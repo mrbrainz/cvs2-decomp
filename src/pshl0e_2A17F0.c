@@ -1,0 +1,25 @@
+#include "common.h"
+
+INCLUDE_ASM("asm/nonmatchings/pshl0e_2A17F0", pshl0e_01_set);
+
+INCLUDE_ASM("asm/nonmatchings/pshl0e_2A17F0", pshl0e_esj_set);
+
+INCLUDE_ASM("asm/nonmatchings/pshl0e_2A17F0", pshl0e_001_move);
+
+INCLUDE_ASM("asm/nonmatchings/pshl0e_2A17F0", pshl0e_esj_move);
+
+INCLUDE_ASM("asm/nonmatchings/pshl0e_2A17F0", pshl0e_001_int);
+
+INCLUDE_ASM("asm/nonmatchings/pshl0e_2A17F0", pshl0e_esj_int);
+
+INCLUDE_ASM("asm/nonmatchings/pshl0e_2A17F0", pshl0e_001_mov);
+
+INCLUDE_ASM("asm/nonmatchings/pshl0e_2A17F0", pshl0e_esj_mov);
+
+INCLUDE_ASM("asm/nonmatchings/pshl0e_2A17F0", pshl0e_001_die);
+
+INCLUDE_ASM("asm/nonmatchings/pshl0e_2A17F0", pshl0e_001_die0);
+
+INCLUDE_ASM("asm/nonmatchings/pshl0e_2A17F0", pshl0e_001_die1);
+
+INCLUDE_ASM("asm/nonmatchings/pshl0e_2A17F0", pshl0e_001_ers);

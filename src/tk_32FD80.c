@@ -1,0 +1,63 @@
+#include "common.h"
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_tournament_entrance);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_tournament_lobby);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_tournament_gallery);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_eff_mv_003300D0);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_eff_mv_00);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_eff_mv_01);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_eff_mv_02);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_eff_mv_03);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_eff_mv_04);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_cursor_mv);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_cursor_mv_00);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_cursor_mv_01);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_string_mv);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_string_mv_00);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_string_mv_01);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_string_mv_02);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", Set_disp_tour_info);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_mask_mv_00);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tournament_uv);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_tournament_mv);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_block_mv);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_number_mv);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_dummy_mv);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_medal_mv);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_tor_plate_mv);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_tor_honsen_mv);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_tor_number_mv);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_tor_waku_mv);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_lose_mv);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", set_tournament);
+
+INCLUDE_ASM("asm/nonmatchings/tk_32FD80", rest_time_move);

@@ -34,8 +34,11 @@
 | 0x100000–0x1000D0 | crt0 (entry 0x100008) | ELF entry, disasm |
 | 0x1000D0–~0x36B044 | code, 13,900 named functions | .symtab STT_FUNC |
 | 0x36B080–0x37C780 | **VU microcode** (~70 KB, 64-bit lower/upper pairs, NOP = 8000033C/000002FF) | byte pattern; no symbols. Kept as bin. |
-| 0x37C780–0x3F1F00 | data/rodata/sdata (mixed; not yet split). First jumptable 0x3813A0 | splat hint |
-| 0x3F1F00–0x56B300 | bss (crt0 clears with `sq` loop) | crt0 disasm |
+| 0x37C780–0x3BF900 | .data (MWCC puts switch jump tables here too, e.g. pl22_win_tbl 0x390420) | first GCC `.data` marker 0x37C780 |
+| 0x3BF900–0x3EFC04 | .rodata (+ pad to 0x3EFD00) | first GCC `.rodata` marker; `__data_end` 0x3EFC04 |
+| 0x3EFD00–0x3F1F00 | .sdata | lowest `%gp_rel` symbol `MeltBuff`; `_fbss` |
+| 0x3F1F00–0x3F29A4 | .sbss | `_fbss`, `__bss_start` |
+| 0x3F29A4–0x56B300 | .bss (crt0 clears with `sq` loop). splat segment starts 0x3F29B0 (16-aligned; first symbol 0x3F2A00) | `__bss_start`, `_end` |
 | 0x56B300– | heap | `heap` section |
 - `$gp` = **0x3F7C70** (crt0 `move $gp,$a0`). Globals like `Sys` accessed via `%gp_rel`.
 
@@ -44,7 +47,7 @@
 
 ## splat
 - `config/cvs2.yaml`; symbols from ELF via `tools/elf_syms.py` → `config/symbol_addrs.txt` (names only, 24,074 entries). Duplicate local names get `_ADDR` suffix.
-- All code in one `c` subsegment (`src/main.c`, INCLUDE_ASM per function) because the ELF has no file list. Splitting into real translation units comes later (watch for alignment padding between functions).
+- Code split into 719 `c` subsegments (one per inferred TU, `src/<name>.c`); generated from `tools/find_files.py` (see "File boundaries"). `section_order` set so splat accepts sdata/sbss.
 
 ## Build pipeline (configure.py → build.ninja)
 - C: `mwccgap` (vendored submodule, pinned) runs MWCC via wibo; INCLUDE_ASM functions assembled with GNU as (`-march=r5900 -mabi=o64`, prelude `include/gap_prelude.inc` sets `noreorder`) and spliced in.
@@ -52,7 +55,9 @@
 - Link: GNU ld with splat's script; `objcopy -O binary`; `tools/check.py` compares to `disc/SLUS_202.46`.
 - `tools/fix_vu0.py`: COP2 (VU0 macro) instrs → `.word` (spimdisasm syntax rejected by GNU as; 24 funcs). Byte-identical.
 - Symbol names: `$` → `__`, `@` → `anon_` (MWCC static locals/anonymous consts; invalid for GNU as/ld). Duplicate locals get `_ADDR` suffix.
-- Full build of `main.c` ~4–5 min (13,900 INCLUDE_ASM).
+- Full build ~55 s (ninja -j); one changed file + link + check ~2.5 s.
+- `tools/fix_jtbl.py` (run after split): jump-table entries in asm/data → raw `.word 0x…`, and `include/gap_prelude.inc` redefines `jlabel` as a plain local label. Global jlabels made GNU as emit R_MIPS_PC16 relocs for branches, which overflow at link ("relocation truncated"). splat regenerates `include/macro.inc`, so overrides go in gap_prelude.inc.
+- splat re-split regenerates `asm/nonmatchings/*/<fn>.s` for matched functions too; harmless (unreferenced) but delete if it gets confusing.
 - objdiff: `objdiff.json`; `expected/` = snapshot of a matching build (`cp -r build expected/build` once check passes).
 - Ghidra 12.1.4 (brew) + ghidra-emotionengine-reloaded v2.1.38 in `~/Library/ghidra/ghidra_12.1.4_PUBLIC/Extensions`. Headless needs `JAVA_HOME=/opt/homebrew/opt/openjdk@21`. Local project in `ghidra/` (ignored).
 
@@ -69,3 +74,10 @@
 
 ## Ghidra scripting
 - `tools/ghidra.sh <Script.java> args…` runs scripts from `tools/ghidra/` against a read-only snapshot (works while GUI is open). `Decomp.java fn…` prints C and references.
+
+## File boundaries (Phase 1, 2026-10-14)
+- MW linker writes **local symbols grouped per object, in link order** (symtab idx 1..20358; globals 20359+ are hash-ordered). GCC lib objects have `__gnu_compiled_c` + `.text`/`.data`/`.rodata` STT_SECTION markers at their exact starts (188 objects). MWCC objects have no markers; their statics are listed roughly in descending address order.
+- `tools/find_files.py`: cut where prefix-max(local func addrs) < suffix-min (finest partition consistent with link order) + GCC `.text` markers; globals in the gap between two runs go to the side sharing their name prefix. Result: 719 files incl. `crt0`.
+- Padding is **not** evidence: MWCC aligns every function to 16 within a file.
+- Known limits: objects without static functions merge into a neighbour (e.g. `lobby` 421 funcs, `pl_266FC0` 281, `em` 257 are probably several TUs). File names = most common name prefix (+ address if repeated); all UNVERIFIED. Same-named statics (`cmd_provoke_ck` per character) confirm separate per-character files.
+- Per-file .data/.rodata/.sdata not yet assigned to TUs (data still in one asm file per section).

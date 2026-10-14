@@ -1,0 +1,63 @@
+#include "common.h"
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_move_0016C440);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0000);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0001);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_100);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0002);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0003);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0004);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0005);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0008);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0011);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0012);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0013);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_dist_calc);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_sp_calc_us);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_sp_calc_ss);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_sp_calc_as);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_pos_add);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_round_set);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", round_common_set);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", round_etc_set);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", round_etc_set_sub);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_fight_set);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", fight_common_set);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_result_set);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", judgement_etc_set_sub);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_ko_cube_set);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_ko_etc_set);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_dko_etc_set);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_dt_cube_set);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dt_etc_set);
+
+INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dt_etc_set_sub);

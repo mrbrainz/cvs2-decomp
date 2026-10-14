@@ -1,0 +1,101 @@
+#include "common.h"
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", SelectMainMove);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_init);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_main);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", gr_sel_init);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", gr_sel_demo);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", gr_sel_main);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", gr_sel_wait);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_init1);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_init2);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_demo);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_main);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_wait);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", rs_sel_init);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", rs_sel_main);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", rs_sel_end);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_exit);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_select_grv_sub);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_grv_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_grb);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_grv_end);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_select_pl_sub);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_pl);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_end);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_wait1);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_next_player_set);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_end_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_wait);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_time_over);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", cursor_ck2);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_color_set);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_color_ck_001B7FF0);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", TextSelect);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_select_sub);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_grb);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_pl);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_col);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_end);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_check);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_end_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_wait);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_disp);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_stage);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", point2id);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", point_hosei);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", point_lever_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", cursor_sub);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", same_char_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", cursor_sub2);

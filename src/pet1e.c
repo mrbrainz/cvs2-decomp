@@ -1,0 +1,163 @@
+#include "common.h"
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_set);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", efct_set_001AEBA0);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_move);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_int);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_mov);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_mv00);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv00_00);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv00_01);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_mv01);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv01_00);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv01_01);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_mv02);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv02_00);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv02_01);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_mv03);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv03_00);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv03_01);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv03_02);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_mv04);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv04_00);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv04_01);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv04_02);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_mv05);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv05_00);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv05_01);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv05_02);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_mv06);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv06_00);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv06_01);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv06_02);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_mv07);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv07_00);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv07_01);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv07_02);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv07_03);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_mv08);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv08_00);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv08_01);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv08_02);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv08_03);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_mv09);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv09_00);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv09_01);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv09_02);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_mv0a);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv0a_00);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv0a_01);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv0a_02);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv0a_03);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_mv0b);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv0b_00);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv0b_01);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_mv0c);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv0c_00);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv0c_01);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv0c_02);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", mv0c_03);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_die);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_ers);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_ere_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_amube_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_etwo_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_tukamaru_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_eye_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_iru_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_siri_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_win_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_win2_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_lose_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_app_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_foot_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_char_set);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_char_set2);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", action_set);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", basho_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", basho_ck2);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", basho_ck3);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", prio_sub);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_pos_set);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_hit_stop_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_hit_ck);

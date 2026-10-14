@@ -1,0 +1,843 @@
+#include "common.h"
+
+INCLUDE_ASM("asm/nonmatchings/lobby", disconnect);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", tcp_init);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", internet_connect_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", internet_connect_10);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", internet_to_modem);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", internet_disconnect);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_00_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_00_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_00_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_00_03);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_00_04);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_00_05);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_00_06);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_00_07);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_00_08);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_00_09);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_00_10);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_21_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_21_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_21_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_21_03);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_22_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_22_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_23_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_23_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_23_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_24_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_24_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_24_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_25_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_25_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_25_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", nwReq_TopRankingSuu);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", nwReq_TopRankingData);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_25_03);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_26_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_26_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_26_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", nwReq_DownLoadData);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_26_03);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_27_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_27_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_27_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_28_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_28_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", nwReq_InvitationText);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_28_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", nwReq_InvitationRequest);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_28_03);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_13_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_13_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_13_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_13_03);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_13_04);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_13_05);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_01_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_01_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_01_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_01_03);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_01_04);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_01_05);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_01_06);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_02_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_02_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_02_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_02_03);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_02_04);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_02_05);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_02_06);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_11_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_11_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_11_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_11_03);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_11_04);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_11_05);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_11_06);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_03_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_03_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_03_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Hall_search_request);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Koso_message_request);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Request_UserSite);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Reqest_SiteMovement);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Move_PreferenceRoom);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Return_BattleApplyMode);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Hall_search_return);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_04_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_04_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_04_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_04_03);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_04_04);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_04_05);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_05_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_05_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_05_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_05_03);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", To_ReadyBattle);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_16);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_16_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_16_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_16_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_16_03);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Check_CallSign);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_10_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_10_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_10_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_10_03);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_10x_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_10x_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_10x_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_10x_03);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_10x_04);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_10x_05);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_10x_06);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_10xx_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_10xx_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", tk_blacklist_init);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", tk_blacklist_check);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", tk_blacklist_add);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_08_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_08_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_08_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_09_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", tk_logout_init);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", tk_logout);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", To_TopPage);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_09_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", To_JunleTopPage);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_09_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_09);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", To_VsUserLost);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_14_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_14_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_14_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_14_03);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", To_DirectConnect);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_15);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", DispTourEntranceString);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_17_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_17_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_17_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_17_03);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_17_04);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", To_TournamentExit);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_17_05);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_17_06);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_17_07);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_17_08);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", To_TournamentFailure);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_17_09);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", To_TournamentClose);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_17_10);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", DispTourLobbyString);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_18_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_18_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_18_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_18_03);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_18_04);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", To_TournamentStart);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_18_05);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_18_06);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_18_07);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_18_08);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_18_09);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", To_tournament_reentry);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", DispTourLobbyString2);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_19_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_19_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_19_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_19_03);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_19_04);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_19_05);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_19_06);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", To_TournamentExit2);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_19_07);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", DispGalleryString);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", To_TournamentGallery);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_20_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_20_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_20_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_20_03);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_20_04);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_20_05);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Ck_key_gallery);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Ck_key_tour_schedule);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Ck_key_tour_chat);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Set_DispEntryPtr);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Tournament_page_sub);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Block2LevelBlock);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", GetMaxLevel);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", GetMaxBlockNumber);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", GetMaxLine);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_00);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_01);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_02);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_03);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_04);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_05);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_06);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_07);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_08);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_11);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_13);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_14);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_17);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_18);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_19);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_20);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_21);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_22);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_23);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_24);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_25);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_26);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_27);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_28);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_search);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", internet_lobby_act);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", To_ErrorLogOut);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Set_ErrorDialog);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", task_bar_sub_return_game);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Task_bar_ck);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", edit_chat_msg);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", read_publicity_data);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", send_publicity_data);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", GetRecvData8);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", GetRecvData16);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", GetRecvData32);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", GetRecvDataString);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", GetRecvDataOption);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", GetRecvDataOption2);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Check_RequestResult);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", GetAnserString);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Check_RecvData);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", recv_three_data);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", search_data_get);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", recv_data_lost);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Scrap_RecvData);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", SetSendCommand);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", SetSendCategory);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", SetSendCommandLen);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", SetSendData8);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", SetSendData16);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", SetSendData32);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", SetSendStringData);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", SetSendStringData2);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Write_Socket);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Encode);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_LineCheck);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_LogOut);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_ShotDown);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_VsUserLost);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Ans_ConnectionId);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_WarningMessage);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Ans_WarningMessage);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_LoginType);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_UserHandle);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_UserRegistResult);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_UserHandle);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_StartLogin);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_PlatformCode);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_CountryCode);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_GameCode);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_GameVersion);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_BattleResult);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_ReplayHeader);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_ReplayData);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_ReplayFooter);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_ReplayPing);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_EncodeStart);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_UserTelephone);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_UserName);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_UserAddress);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_UserCallNumber);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_UserAge);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_UserMailAddress);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_UserDirectMail);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_UserWork);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_EndUserRegist);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_KDDICharges);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RankRanking);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_WinLose);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_StartLobby);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_KDDICharges);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_GameParamater);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_RankRanking);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_WinLose);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_DeviceData);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Unit2ClientUnit);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PlazaJoin);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PlazaRemove);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_SiteMovement);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_PlazaJoin);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_PlazaEntry);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_GoToTop);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_SiteMovement);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_LobbyJoin);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_LobbyJoin);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_LobbyEntry);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_PlazaExit);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RoomMax);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RoomTitle);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RoomJoin);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RoomStatus);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_LobbyRemove);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_RoomMax);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_RoomTitle);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_RoomJoin);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_RoomStatus);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_RoomEntry);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_LobbyExit);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RoomRemove);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_WaitJoin);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_RoomExit);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_MatchingEntry);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_MatchingEntryCancel);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_WaitJoin);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_ChatMessage);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_UserSite);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_ManagerMessage);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_CallSign);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_Ans_CallRequest);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_ChatMessage);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_UserSite);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Ans_ManagerMessage);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_CallRequest);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Ans_CallSigh);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PlayerSide);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_VsPlayerInfomation);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RuleData);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_BattleCode);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_MatchingTelNumber);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_PlayerSide);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_VsPlayerInfomation);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_RuleData);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_BattleCode);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_MatchingTelNumber);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_NewsTag);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_NewsText);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_NewsTag);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_NewsText);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_DownLoadTag);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_DownLoadHeader);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_DownLoadData);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_DownLoadPing);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_DownLoadTag);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_DownLoadData);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_DownLoadPing);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PatchInfomation);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PatchHeader);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PatchData);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PatchPing);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_PatchData);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_PatchPing);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TopRankingTag);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TopRankingSuu);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TopRanking);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_TopRankingTag);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_TopRankingSuu);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_TopRanking);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_InvitationTag);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_InvitationText);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_Ans_InvitationAgree);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_InvitationButton);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_InvitationTag);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_InvitationText);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_InvitationAgree);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_InvitationButton);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RegurationHeader);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RegurationText);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RegurationFooter);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_Ans_RegurationAgree);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_RegurationHeader);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_RegurationAgree);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PubInfomation);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PubTextData);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PubTime);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PubGraphHeader);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PubGraphData);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PubWallHeader);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PubWallData);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_PubInfomation);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_PubTextData);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_PubTime);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_PubGraphData);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_PubWallData);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_TourEntry);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_TrMyEntry);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_FightTournament);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_TrEndSignal);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_BattleResultTournament);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_TournamentStatus);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_TrEntryJoin);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_TrEntryList);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_TrBattleInfomation);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_TrInfomation);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_TrTitle);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_TrGameRule);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_TournamentBlock);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_TrEntryTime);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TourEntry);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TrEntryAgain);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TrMyEntry);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_FightAnswerTour);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TrEndSignal);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TournamentStatus);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TourEntryJoin);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TrEntryList);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TrBattleInfomation);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TrInfomation);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TourTitle);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TrGameRule);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TournamentBlock);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TrEntryTime);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TrStartSignal);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TrEntryListAuto);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Split_TagCode);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Analysis_TagCode);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", check_halfcode);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Analysis_StringData);
+
+INCLUDE_ASM("asm/nonmatchings/lobby", Display_StringData);

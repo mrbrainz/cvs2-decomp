@@ -38,4 +38,4 @@ STATUS.md      per-function tracking: matched | close | functional | unknown
 m2c → clean C (names/types) → compile with original compiler/flags → objdiff → iterate → log in STATUS.md.
 
 ## Current state
-- 2026-10-14: Byte-identical rebuild; first matched C function pl22_win1 (-O4). Next: Phase 1 = split main.c into translation units + split data/rodata/sdata (build is ~5 min). Roadmap phases 1-5 agreed in chat: workable codebase → map core systems (PLW, pl_move*, hitboxes, frame data) → decompile outward → libs/VU → port.
+- 2026-10-14: Phase 1 split done: 719 TUs in src/ (tools/find_files.py), data split into data/rodata/sdata/sbss/bss; byte-identical; full build ~55 s, single file ~2.5 s. pl22_win1 matched (src/pl22.c, -O4). Next: refine big merged TUs (lobby, pl_266FC0, em), assign per-file data/rodata (move jump tables into C files), then Phase 2. Roadmap phases 1-5 agreed in chat: workable codebase → map core systems (PLW, pl_move*, hitboxes, frame data) → decompile outward → libs/VU → port.

@@ -1,0 +1,29 @@
+#include "common.h"
+
+INCLUDE_ASM("asm/nonmatchings/pls2b", pls2b_set);
+
+INCLUDE_ASM("asm/nonmatchings/pls2b", free_set_0028DD70);
+
+INCLUDE_ASM("asm/nonmatchings/pls2b", pls2b_move);
+
+INCLUDE_ASM("asm/nonmatchings/pls2b", pls2b_move00);
+
+INCLUDE_ASM("asm/nonmatchings/pls2b", pls2b_move01);
+
+INCLUDE_ASM("asm/nonmatchings/pls2b", pls2b_move02);
+
+INCLUDE_ASM("asm/nonmatchings/pls2b", pls2b_int);
+
+INCLUDE_ASM("asm/nonmatchings/pls2b", pls2b_mov);
+
+INCLUDE_ASM("asm/nonmatchings/pls2b", pls2b_int1);
+
+INCLUDE_ASM("asm/nonmatchings/pls2b", pls2b_mov1);
+
+INCLUDE_ASM("asm/nonmatchings/pls2b", pls2b_int2);
+
+INCLUDE_ASM("asm/nonmatchings/pls2b", pls2b_mov2);
+
+INCLUDE_ASM("asm/nonmatchings/pls2b", pls2b_die);
+
+INCLUDE_ASM("asm/nonmatchings/pls2b", pls2b_ers);

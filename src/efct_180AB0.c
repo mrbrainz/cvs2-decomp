@@ -1,0 +1,27 @@
+#include "common.h"
+
+INCLUDE_ASM("asm/nonmatchings/efct_180AB0", efct11_set);
+
+INCLUDE_ASM("asm/nonmatchings/efct_180AB0", free_set_00180AE0);
+
+INCLUDE_ASM("asm/nonmatchings/efct_180AB0", efct_set_00180B50);
+
+INCLUDE_ASM("asm/nonmatchings/efct_180AB0", free_move_00180BC0);
+
+INCLUDE_ASM("asm/nonmatchings/efct_180AB0", efct_move_00180C90);
+
+INCLUDE_ASM("asm/nonmatchings/efct_180AB0", free_int_00180D60);
+
+INCLUDE_ASM("asm/nonmatchings/efct_180AB0", efct_int_00180E00);
+
+INCLUDE_ASM("asm/nonmatchings/efct_180AB0", free_mov_00180EA0);
+
+INCLUDE_ASM("asm/nonmatchings/efct_180AB0", efct_mov_00180F10);
+
+INCLUDE_ASM("asm/nonmatchings/efct_180AB0", efct_die_00180F80);
+
+INCLUDE_ASM("asm/nonmatchings/efct_180AB0", efct_ers_00180F90);
+
+INCLUDE_ASM("asm/nonmatchings/efct_180AB0", free_char_set_00180FA0);
+
+INCLUDE_ASM("asm/nonmatchings/efct_180AB0", efct_char_set_00181030);

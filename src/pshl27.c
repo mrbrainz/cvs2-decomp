@@ -1,0 +1,163 @@
+#include "common.h"
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_set);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_move);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_move);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_int);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_mov);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_00);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_000);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_001);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_01);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_02);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_03);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_030);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_031);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_032);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_033);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_034);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_04);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_040);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_041);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_042);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_043);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_044);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_045);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_046);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_05);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_050);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_051);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_052);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_053);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_054);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_06);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_060);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_061);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_062);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_063);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_064);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_07);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_070);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_071);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_08);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_080);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_081);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_082);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_09);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_090);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_091);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_092);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_093);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_094);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_0a);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_0b);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_0c);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_0d);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_0e);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_0f);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_0f0);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_0f1);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_0f2);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_10);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_11);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pet_walk_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pet_run_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pet_turn_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pet_damage_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pet_iroiro_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pet_hisyo_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pet_kuretu_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pet_sippu_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pet_sp_sinku_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pet_sp_hisyo_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_hosei);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_die);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_die0);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_die1);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_01_move);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_01_int);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_01_mov);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_01_die);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_ers);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_char_set);
+
+INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_hit_ck);

@@ -1,0 +1,37 @@
+#include "common.h"
+
+INCLUDE_ASM("asm/nonmatchings/screen", screen_init);
+
+INCLUDE_ASM("asm/nonmatchings/screen", screen_fade_set);
+
+INCLUDE_ASM("asm/nonmatchings/screen", screen_fade_in);
+
+INCLUDE_ASM("asm/nonmatchings/screen", screen_fade_out);
+
+INCLUDE_ASM("asm/nonmatchings/screen", screen_stop_in);
+
+INCLUDE_ASM("asm/nonmatchings/screen", screen_stop_out);
+
+INCLUDE_ASM("asm/nonmatchings/screen", screen_stop_here);
+
+INCLUDE_ASM("asm/nonmatchings/screen", screen_wipe_in);
+
+INCLUDE_ASM("asm/nonmatchings/screen", wipe_in00);
+
+INCLUDE_ASM("asm/nonmatchings/screen", wipe_in01);
+
+INCLUDE_ASM("asm/nonmatchings/screen", wipe_in02);
+
+INCLUDE_ASM("asm/nonmatchings/screen", screen_wipe_out);
+
+INCLUDE_ASM("asm/nonmatchings/screen", wipe_out00);
+
+INCLUDE_ASM("asm/nonmatchings/screen", wipe_out01);
+
+INCLUDE_ASM("asm/nonmatchings/screen", wipe_out02);
+
+INCLUDE_ASM("asm/nonmatchings/screen", screen_move);
+
+INCLUDE_ASM("asm/nonmatchings/screen", screen_fade_ck);
+
+INCLUDE_ASM("asm/nonmatchings/screen", wipe_screen_mv);

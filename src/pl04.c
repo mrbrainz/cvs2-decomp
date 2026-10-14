@@ -1,0 +1,237 @@
+#include "common.h"
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_init);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_win);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_win0);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_win1);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_win2);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_win3);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_appear);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_app_int);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_app_mov);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", type00_app_001CD710);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", type01_app_001CD790);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", ty01_app00);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", ty01_app01);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", ty01_app02);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", ty01_app03);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", type02_app_001CD9F0);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", ty02_app00_001CDA10);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", ty02_app01_001CDA80);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", ty02_app02_001CDC30);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", ty02_app03_001CDCE0);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", ty02_app04_001CDD40);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_atck);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_nml_p00);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_nml_k00);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sit_p00);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sit_k00);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_jatck_set);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_special_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", cmd_gc04_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", com_f_atmic);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", com_atmic);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", com_screw);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", com_flat);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", com_rally);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", com_qrally);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", com_aerial);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", com_provoke_001CE870);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", em04_special_ck);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", em04_special);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_special);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp0);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp00);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp01);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp1);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp10);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp11);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp12);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp13);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp14);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp15);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp16);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp2);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp20);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp21);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp22);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", sp6_pos_sub);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp3);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp30);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp31);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp32);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp4);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp40);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp5);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp50);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp51);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp52);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp53);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp54);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp55);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp56);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp57);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp58);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp59);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp5a);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp6);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp60);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp61);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp62);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp63);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp64);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp65);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp66);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp67);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp68);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp7);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp70);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp71);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp72);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp73);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp74);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp75);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp76);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp77);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp78);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp8);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp80);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp81);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp8f);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp82);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp83);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp84);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp85);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp86);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp87);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp88);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp89);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp8a);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp8b);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp8c);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp8d);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp8e);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp9);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp90);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp91);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp92);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_nage);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_nage_int);
+
+INCLUDE_ASM("asm/nonmatchings/pl04", pl04_nage_mov);
