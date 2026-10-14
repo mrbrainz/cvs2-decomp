@@ -1,6 +1,8 @@
 # PLW field list -> include/plw.h via tools/gen_struct.py. Names UNVERIFIED unless noted; evidence in comments / NOTES.md.
 0x000 s8 unk_000            # pl_ck_sub: must be 1 for attacker (active?)
+0x001 s8 unk_001            # damage_set: index into pl_piyo_ctr_tbl (character?)
 0x003 u8 unk_003            # at_shl_ck: != 0xFF => true (shell/projectile owner?)
+0x004 s8 unk_004            # damage_set: set to 1 on hit (with unk_005 = 1, unk_006 = 0, step = 0)
 0x005 s8 unk_005            # hit_check_sub: 1 or 3 => do not snapshot (keep_p1/2)
 0x006 s8 unk_006
 0x007 s8 step               # sub-state index, pl22_win switches on it
@@ -8,12 +10,19 @@
 0x03E s16 pos_x             # hit_range_ck adds box x offset
 0x042 s16 pos_y             # hit_range_ck adds box y offset
 0x0A4 s8 dir                # non-zero mirrors box x offset (hit_range_ck); set from unk_1B6 (pl22_win0)
+0x0AF s8 unk_0AF            # damage_set: index into hit_keeper[]
 0x0B8 PL_FRAME* frame       # current animation frame data
+0x140 s8 unk_140            # damage_set: set to 1 by counters
+0x141 s8 unk_141            # damage_set: set to 2 on guard crush
 0x142 u8 unk_142            # hit_check_sub: snapshotted into keep_p[3]
 0x143 u8 hit_parts          # pl_ck_sub (attacker): +1 head, +2 body, +4 foot hurtbox touched
 0x144 s16 unk_144           # pl_ck_sub: cleared on defender in the _isdip(0,6) debug hit
 0x14C u8 unk_14C            # pl_ck_sub: attacker must have 0
 0x14D s8 hitstop            # hs_timer_set: freeze frames from hs_timer_tbl (both players)
+0x14E s8 unk_14E            # damage_set: 16 (attacker) / 8 or 0 (defender) on some counters
+0x153 s8 unk_153            # damage_set: attacker set to 1 when the hit/guard path runs
+0x155 s8 unk_155            # damage_set: case 6 needs attacker == 1
+0x156 s8 unk_156            # damage_set: case 11 needs attacker == 1
 0x157 s8 unk_157            # pl_ck_sub: defender gate (with unk_1CE, unk_183)
 0x15A s16 unk_15A           # pl_ck_sub: attacker; non-zero bypasses the unk_157 gate
 0x15D s8 unk_15D            # pl_ck_sub: attacker; non-zero ignores defender frame->unk_0D == -1
@@ -25,25 +34,45 @@
 0x183 u8 unk_183            # pl_ck_sub: defender; compared with atk->unk_1F
 0x184 u8 unk_184            # calc_main: defender combo scaling input (hit count?)
 0x187 s8 unk_187            # hs_timer_set: -1 on defender => use 2nd pair of hs_timer_tbl row (guard? UNVERIFIED)
+0x188 s8 unk_188            # damage_set: = ATKBOX+0x09
+0x18B s8 unk_18B            # damage_set: = ATKBOX+0x0A
+0x18E s8 unk_18E            # damage_set: guard flag? 1 on guard, 0 on hit/crush
+0x18F s8 unk_18F            # damage_set: cleared on hit
+0x194 s8 unk_194            # damage_set: cleared on hit
+0x19A u8 unk_19A            # damage_set: cleared on hit if set
 0x19D u8 unk_19D            # pl_ck_sub: defender; equal to atk->unk_0E => no hit (unless at_shl_ck)
 0x1A1 u8 unk_1A1            # hs_timer_set: defender non-zero => hitstop at least 16
+0x1A2 s8 unk_1A2            # damage_set: non-zero => cannot guard
+0x1A6 s8 unk_1A6            # damage_set: cleared at start
+0x1A7 s8 unk_1A7            # damage_set: set to 120 on hit
+0x1A9 s8 unk_1A9            # damage_set: guard bar? reduced by guard-crush value; < 0 => crush
+0x1AE u8 unk_1AE            # damage_set: attacker non-zero => guard-crush /2
 0x1AF u8 unk_1AF            # cmd_sp_upper_ck: set to 1 on super
+0x1B0 s8 unk_1B0            # damage_set: = ATKBOX+0x1C
 0x1B6 u8 unk_1B6
 0x1CE s8 unk_1CE            # pl_ck_sub: defender gate
+0x1CF s8 unk_1CF            # damage_set: = unk_005 (previous state snapshot)
+0x1D0 s8 unk_1D0            # damage_set: = unk_006
+0x1D1 s8 unk_1D1            # damage_set: = step
 0x1D6 u8 unk_1D6            # cmd_sp_upper_ck: must be 0 to allow super
 0x1D9 u8 unk_1D9            # pl22_win2: index into win_chr_tbl
 0x1DD u8 unk_1DD            # calc_main: column of atck_level_tbl (0..31)
 0x1E2 s16 unk_1E2           # calc_main: gauge-like (56/112/168 thresholds) in group 0
 0x1E9 s8 unk_1E9            # calc_main: switch -1..5 (groove? UNVERIFIED)
+0x1FB u8 unk_1FB            # damage_set: src non-zero skips the counter switch
 0x200 s16 unk_200           # cmd_sp_upper_ck: set to 3
 0x208 s16 unk_208           # calc_main: groove-mode flag (max/rage?) for groups 3-5
+0x20A s16 unk_20A           # damage_set: = pl_piyo_ctr_tbl[unk_001], then 180 (stun timer?)
 0x214 s16 hit_x_other       # hit_range_ck: world x of the other box (written on the 2nd PLW arg)
 0x216 s16 hit_x_self
 0x218 s16 hit_y_other
 0x21A s16 hit_y_self
 0x21C HITPOS hit_pos[3]     # per hurtbox part, saved by pl_ck_sub, restored by hit_mark_head/body/foot
 0x234 s16 hit_dist[3]       # |dx|+|dy| per part (lh in pl_ck_sub); hit_mark_set compares with lhu, picks the smallest
+0x250 s8 unk_250            # damage_set: 1 on counters
+0x251 s8 unk_251            # damage_set: 1 / -1 on counters
 0x2D8 s8 unk_2D8[4]         # cmd_sp_upper_ck: passed to cmd_236236p_check/combo_punch; size unknown
 0x398 ATKBOX* hit_atk       # defender: attack entry that hit (pl_ck_sub); hit_checker -> dm_data_set if set
 0x39C PLW* hit_from         # defender: attacking PLW (pl_ck_sub)
+0x3B0 PLW* opp              # damage_set: counters need def->opp == attacker; pl_ukemi_set uses it as the other player
 0x548 s8 unk_548            # calc_main: index into vital_buff0 (player slot?)

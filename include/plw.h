@@ -23,13 +23,22 @@ typedef struct HITPOS {
 typedef struct ATKBOX {
     /* 0x00 */ HITBOX box;     /* passed to hit_range_ck as the attacker's box (pl_ck_sub) */
     /* 0x08 */ u8 level;       /* calc_main: & 0x7F = row of atck_level_tbl (32 bytes per row) */
-    /* 0x09 */ u8 unk_09[5];
+    /* 0x09 */ s8 unk_09;      /* damage_set: copied to defender +0x188 */
+    /* 0x0A */ s8 unk_0A;      /* damage_set: copied to defender +0x18B */
+    /* 0x0B */ u8 unk_0B[3];
     /* 0x0E */ u8 unk_0E;      /* pl_ck_sub: compared with defender PLW+0x19D (skip if equal, unless at_shl_ck) */
-    /* 0x0F */ u8 unk_0F;
+    /* 0x0F */ s8 unk_0F;      /* damage_set: != -1 => pl_hit_tbl_sd(def, unk_0F) (sound?) */
     /* 0x10 */ s8 hitstop_lv;  /* hs_timer_set: row of hs_timer_tbl; < 0 = no hitstop */
     /* 0x11 */ u8 unk_11[2];
     /* 0x13 */ s8 kind;        /* calc_main: 0/1/2; 2 = no combo scaling (+ K-groove 110%); UNVERIFIED meaning */
-    /* 0x14 */ u8 unk_14[0x1F - 0x14];
+    /* 0x14 */ u8 unk_14;
+    /* 0x15 */ s8 unk_15;      /* damage_set: bit 0 selects between counter variants */
+    /* 0x16 */ u8 unk_16[3];
+    /* 0x19 */ s8 unk_19;      /* damage_set: copied to defender +0x1CE */
+    /* 0x1A */ s8 grd_at;      /* damage_set: guard-crush value; 0 = use level & 0x7F, < 0 = none */
+    /* 0x1B */ u8 unk_1B;
+    /* 0x1C */ s8 unk_1C;      /* damage_set: copied to defender +0x1B0 */
+    /* 0x1D */ u8 unk_1D[2];
     /* 0x1F */ s8 unk_1F;      /* pl_ck_sub: compared with defender PLW+0x183 */
 } ATKBOX;
 
@@ -46,9 +55,10 @@ typedef struct PL_FRAME {
 typedef struct PLW {
     /* @fields PLW */
     /* 0x000 */ s8 unk_000; /* pl_ck_sub: must be 1 for attacker (active?) */
-    /* 0x001 */ s8 unk_001[0x2];
+    /* 0x001 */ s8 unk_001; /* damage_set: index into pl_piyo_ctr_tbl (character?) */
+    /* 0x002 */ s8 unk_002[0x1];
     /* 0x003 */ u8 unk_003; /* at_shl_ck: != 0xFF => true (shell/projectile owner?) */
-    /* 0x004 */ s8 unk_004[0x1];
+    /* 0x004 */ s8 unk_004; /* damage_set: set to 1 on hit (with unk_005 = 1, unk_006 = 0, step = 0) */
     /* 0x005 */ s8 unk_005; /* hit_check_sub: 1 or 3 => do not snapshot (keep_p1/2) */
     /* 0x006 */ s8 unk_006;
     /* 0x007 */ s8 step; /* sub-state index, pl22_win switches on it */
@@ -60,16 +70,25 @@ typedef struct PLW {
     /* 0x042 */ s16 pos_y; /* hit_range_ck adds box y offset */
     /* 0x044 */ s8 unk_044[0x60];
     /* 0x0A4 */ s8 dir; /* non-zero mirrors box x offset (hit_range_ck); set from unk_1B6 (pl22_win0) */
-    /* 0x0A5 */ s8 unk_0A5[0x13];
+    /* 0x0A5 */ s8 unk_0A5[0xa];
+    /* 0x0AF */ s8 unk_0AF; /* damage_set: index into hit_keeper[] */
+    /* 0x0B0 */ s8 unk_0B0[0x8];
     /* 0x0B8 */ PL_FRAME *frame; /* current animation frame data */
-    /* 0x0BC */ s8 unk_0BC[0x86];
+    /* 0x0BC */ s8 unk_0BC[0x84];
+    /* 0x140 */ s8 unk_140; /* damage_set: set to 1 by counters */
+    /* 0x141 */ s8 unk_141; /* damage_set: set to 2 on guard crush */
     /* 0x142 */ u8 unk_142; /* hit_check_sub: snapshotted into keep_p[3] */
     /* 0x143 */ u8 hit_parts; /* pl_ck_sub (attacker): +1 head, +2 body, +4 foot hurtbox touched */
     /* 0x144 */ s16 unk_144; /* pl_ck_sub: cleared on defender in the _isdip(0,6) debug hit */
     /* 0x146 */ s8 unk_146[0x6];
     /* 0x14C */ u8 unk_14C; /* pl_ck_sub: attacker must have 0 */
     /* 0x14D */ s8 hitstop; /* hs_timer_set: freeze frames from hs_timer_tbl (both players) */
-    /* 0x14E */ s8 unk_14E[0x9];
+    /* 0x14E */ s8 unk_14E; /* damage_set: 16 (attacker) / 8 or 0 (defender) on some counters */
+    /* 0x14F */ s8 unk_14F[0x4];
+    /* 0x153 */ s8 unk_153; /* damage_set: attacker set to 1 when the hit/guard path runs */
+    /* 0x154 */ s8 unk_154[0x1];
+    /* 0x155 */ s8 unk_155; /* damage_set: case 6 needs attacker == 1 */
+    /* 0x156 */ s8 unk_156; /* damage_set: case 11 needs attacker == 1 */
     /* 0x157 */ s8 unk_157; /* pl_ck_sub: defender gate (with unk_1CE, unk_183) */
     /* 0x158 */ s8 unk_158[0x2];
     /* 0x15A */ s16 unk_15A; /* pl_ck_sub: attacker; non-zero bypasses the unk_157 gate */
@@ -87,17 +106,38 @@ typedef struct PLW {
     /* 0x184 */ u8 unk_184; /* calc_main: defender combo scaling input (hit count?) */
     /* 0x185 */ s8 unk_185[0x2];
     /* 0x187 */ s8 unk_187; /* hs_timer_set: -1 on defender => use 2nd pair of hs_timer_tbl row (guard? UNVERIFIED) */
-    /* 0x188 */ s8 unk_188[0x15];
+    /* 0x188 */ s8 unk_188; /* damage_set: = ATKBOX+0x09 */
+    /* 0x189 */ s8 unk_189[0x2];
+    /* 0x18B */ s8 unk_18B; /* damage_set: = ATKBOX+0x0A */
+    /* 0x18C */ s8 unk_18C[0x2];
+    /* 0x18E */ s8 unk_18E; /* damage_set: guard flag? 1 on guard, 0 on hit/crush */
+    /* 0x18F */ s8 unk_18F; /* damage_set: cleared on hit */
+    /* 0x190 */ s8 unk_190[0x4];
+    /* 0x194 */ s8 unk_194; /* damage_set: cleared on hit */
+    /* 0x195 */ s8 unk_195[0x5];
+    /* 0x19A */ u8 unk_19A; /* damage_set: cleared on hit if set */
+    /* 0x19B */ s8 unk_19B[0x2];
     /* 0x19D */ u8 unk_19D; /* pl_ck_sub: defender; equal to atk->unk_0E => no hit (unless at_shl_ck) */
     /* 0x19E */ s8 unk_19E[0x3];
     /* 0x1A1 */ u8 unk_1A1; /* hs_timer_set: defender non-zero => hitstop at least 16 */
-    /* 0x1A2 */ s8 unk_1A2[0xd];
+    /* 0x1A2 */ s8 unk_1A2; /* damage_set: non-zero => cannot guard */
+    /* 0x1A3 */ s8 unk_1A3[0x3];
+    /* 0x1A6 */ s8 unk_1A6; /* damage_set: cleared at start */
+    /* 0x1A7 */ s8 unk_1A7; /* damage_set: set to 120 on hit */
+    /* 0x1A8 */ s8 unk_1A8[0x1];
+    /* 0x1A9 */ s8 unk_1A9; /* damage_set: guard bar? reduced by guard-crush value; < 0 => crush */
+    /* 0x1AA */ s8 unk_1AA[0x4];
+    /* 0x1AE */ u8 unk_1AE; /* damage_set: attacker non-zero => guard-crush /2 */
     /* 0x1AF */ u8 unk_1AF; /* cmd_sp_upper_ck: set to 1 on super */
-    /* 0x1B0 */ s8 unk_1B0[0x6];
+    /* 0x1B0 */ s8 unk_1B0; /* damage_set: = ATKBOX+0x1C */
+    /* 0x1B1 */ s8 unk_1B1[0x5];
     /* 0x1B6 */ u8 unk_1B6;
     /* 0x1B7 */ s8 unk_1B7[0x17];
     /* 0x1CE */ s8 unk_1CE; /* pl_ck_sub: defender gate */
-    /* 0x1CF */ s8 unk_1CF[0x7];
+    /* 0x1CF */ s8 unk_1CF; /* damage_set: = unk_005 (previous state snapshot) */
+    /* 0x1D0 */ s8 unk_1D0; /* damage_set: = unk_006 */
+    /* 0x1D1 */ s8 unk_1D1; /* damage_set: = step */
+    /* 0x1D2 */ s8 unk_1D2[0x4];
     /* 0x1D6 */ u8 unk_1D6; /* cmd_sp_upper_ck: must be 0 to allow super */
     /* 0x1D7 */ s8 unk_1D7[0x2];
     /* 0x1D9 */ u8 unk_1D9; /* pl22_win2: index into win_chr_tbl */
@@ -107,23 +147,31 @@ typedef struct PLW {
     /* 0x1E2 */ s16 unk_1E2; /* calc_main: gauge-like (56/112/168 thresholds) in group 0 */
     /* 0x1E4 */ s8 unk_1E4[0x5];
     /* 0x1E9 */ s8 unk_1E9; /* calc_main: switch -1..5 (groove? UNVERIFIED) */
-    /* 0x1EA */ s8 unk_1EA[0x16];
+    /* 0x1EA */ s8 unk_1EA[0x11];
+    /* 0x1FB */ u8 unk_1FB; /* damage_set: src non-zero skips the counter switch */
+    /* 0x1FC */ s8 unk_1FC[0x4];
     /* 0x200 */ s16 unk_200; /* cmd_sp_upper_ck: set to 3 */
     /* 0x202 */ s8 unk_202[0x6];
     /* 0x208 */ s16 unk_208; /* calc_main: groove-mode flag (max/rage?) for groups 3-5 */
-    /* 0x20A */ s8 unk_20A[0xa];
+    /* 0x20A */ s16 unk_20A; /* damage_set: = pl_piyo_ctr_tbl[unk_001], then 180 (stun timer?) */
+    /* 0x20C */ s8 unk_20C[0x8];
     /* 0x214 */ s16 hit_x_other; /* hit_range_ck: world x of the other box (written on the 2nd PLW arg) */
     /* 0x216 */ s16 hit_x_self;
     /* 0x218 */ s16 hit_y_other;
     /* 0x21A */ s16 hit_y_self;
     /* 0x21C */ HITPOS hit_pos[3]; /* per hurtbox part, saved by pl_ck_sub, restored by hit_mark_head/body/foot */
     /* 0x234 */ s16 hit_dist[3]; /* |dx|+|dy| per part (lh in pl_ck_sub); hit_mark_set compares with lhu, picks the smallest */
-    /* 0x23A */ s8 unk_23A[0x9e];
+    /* 0x23A */ s8 unk_23A[0x16];
+    /* 0x250 */ s8 unk_250; /* damage_set: 1 on counters */
+    /* 0x251 */ s8 unk_251; /* damage_set: 1 / -1 on counters */
+    /* 0x252 */ s8 unk_252[0x86];
     /* 0x2D8 */ s8 unk_2D8[4]; /* cmd_sp_upper_ck: passed to cmd_236236p_check/combo_punch; size unknown */
     /* 0x2DC */ s8 unk_2DC[0xbc];
     /* 0x398 */ ATKBOX *hit_atk; /* defender: attack entry that hit (pl_ck_sub); hit_checker -> dm_data_set if set */
     /* 0x39C */ struct PLW *hit_from; /* defender: attacking PLW (pl_ck_sub) */
-    /* 0x3A0 */ s8 unk_3A0[0x1a8];
+    /* 0x3A0 */ s8 unk_3A0[0x10];
+    /* 0x3B0 */ struct PLW *opp; /* damage_set: counters need def->opp == attacker; pl_ukemi_set uses it as the other player */
+    /* 0x3B4 */ s8 unk_3B4[0x194];
     /* 0x548 */ s8 unk_548; /* calc_main: index into vital_buff0 (player slot?) */
     /* @end PLW */
 } PLW;
@@ -133,7 +181,9 @@ typedef struct PLW {
 #define PLW_CHECK(t, f, off) typedef char check_##t##_##f[(PLW_OFFSETOF(t, f) == (off)) ? 1 : -1]
 /* @checks PLW */
 PLW_CHECK(PLW, unk_000, 0x0);
+PLW_CHECK(PLW, unk_001, 0x1);
 PLW_CHECK(PLW, unk_003, 0x3);
+PLW_CHECK(PLW, unk_004, 0x4);
 PLW_CHECK(PLW, unk_005, 0x5);
 PLW_CHECK(PLW, unk_006, 0x6);
 PLW_CHECK(PLW, step, 0x7);
@@ -141,12 +191,19 @@ PLW_CHECK(PLW, owner, 0x18);
 PLW_CHECK(PLW, pos_x, 0x3e);
 PLW_CHECK(PLW, pos_y, 0x42);
 PLW_CHECK(PLW, dir, 0xa4);
+PLW_CHECK(PLW, unk_0AF, 0xaf);
 PLW_CHECK(PLW, frame, 0xb8);
+PLW_CHECK(PLW, unk_140, 0x140);
+PLW_CHECK(PLW, unk_141, 0x141);
 PLW_CHECK(PLW, unk_142, 0x142);
 PLW_CHECK(PLW, hit_parts, 0x143);
 PLW_CHECK(PLW, unk_144, 0x144);
 PLW_CHECK(PLW, unk_14C, 0x14c);
 PLW_CHECK(PLW, hitstop, 0x14d);
+PLW_CHECK(PLW, unk_14E, 0x14e);
+PLW_CHECK(PLW, unk_153, 0x153);
+PLW_CHECK(PLW, unk_155, 0x155);
+PLW_CHECK(PLW, unk_156, 0x156);
 PLW_CHECK(PLW, unk_157, 0x157);
 PLW_CHECK(PLW, unk_15A, 0x15a);
 PLW_CHECK(PLW, unk_15D, 0x15d);
@@ -158,27 +215,47 @@ PLW_CHECK(PLW, hurt_idx, 0x178);
 PLW_CHECK(PLW, unk_183, 0x183);
 PLW_CHECK(PLW, unk_184, 0x184);
 PLW_CHECK(PLW, unk_187, 0x187);
+PLW_CHECK(PLW, unk_188, 0x188);
+PLW_CHECK(PLW, unk_18B, 0x18b);
+PLW_CHECK(PLW, unk_18E, 0x18e);
+PLW_CHECK(PLW, unk_18F, 0x18f);
+PLW_CHECK(PLW, unk_194, 0x194);
+PLW_CHECK(PLW, unk_19A, 0x19a);
 PLW_CHECK(PLW, unk_19D, 0x19d);
 PLW_CHECK(PLW, unk_1A1, 0x1a1);
+PLW_CHECK(PLW, unk_1A2, 0x1a2);
+PLW_CHECK(PLW, unk_1A6, 0x1a6);
+PLW_CHECK(PLW, unk_1A7, 0x1a7);
+PLW_CHECK(PLW, unk_1A9, 0x1a9);
+PLW_CHECK(PLW, unk_1AE, 0x1ae);
 PLW_CHECK(PLW, unk_1AF, 0x1af);
+PLW_CHECK(PLW, unk_1B0, 0x1b0);
 PLW_CHECK(PLW, unk_1B6, 0x1b6);
 PLW_CHECK(PLW, unk_1CE, 0x1ce);
+PLW_CHECK(PLW, unk_1CF, 0x1cf);
+PLW_CHECK(PLW, unk_1D0, 0x1d0);
+PLW_CHECK(PLW, unk_1D1, 0x1d1);
 PLW_CHECK(PLW, unk_1D6, 0x1d6);
 PLW_CHECK(PLW, unk_1D9, 0x1d9);
 PLW_CHECK(PLW, unk_1DD, 0x1dd);
 PLW_CHECK(PLW, unk_1E2, 0x1e2);
 PLW_CHECK(PLW, unk_1E9, 0x1e9);
+PLW_CHECK(PLW, unk_1FB, 0x1fb);
 PLW_CHECK(PLW, unk_200, 0x200);
 PLW_CHECK(PLW, unk_208, 0x208);
+PLW_CHECK(PLW, unk_20A, 0x20a);
 PLW_CHECK(PLW, hit_x_other, 0x214);
 PLW_CHECK(PLW, hit_x_self, 0x216);
 PLW_CHECK(PLW, hit_y_other, 0x218);
 PLW_CHECK(PLW, hit_y_self, 0x21a);
 PLW_CHECK(PLW, hit_pos, 0x21c);
 PLW_CHECK(PLW, hit_dist, 0x234);
+PLW_CHECK(PLW, unk_250, 0x250);
+PLW_CHECK(PLW, unk_251, 0x251);
 PLW_CHECK(PLW, unk_2D8, 0x2d8);
 PLW_CHECK(PLW, hit_atk, 0x398);
 PLW_CHECK(PLW, hit_from, 0x39c);
+PLW_CHECK(PLW, opp, 0x3b0);
 PLW_CHECK(PLW, unk_548, 0x548);
 /* @endchecks PLW */
 PLW_CHECK(ATKBOX, unk_1F, 0x1F);
@@ -195,6 +272,8 @@ typedef struct SYS {
     /* 0x13B */ s8 unk_13B; /* calc_main: non-zero => no damage */
     /* 0x13C */ s8 unk_13C[0x2];
     /* 0x13E */ s8 unk_13E; /* calc_main: non-zero => no damage */
+    /* 0x13F */ s8 unk_13F[0x19];
+    /* 0x158 */ s8 unk_158[2]; /* damage_set: per player slot; == 2 => guard-crush value 0 */
     /* @end SYS */
 } SYS;
 
@@ -203,6 +282,7 @@ PLW_CHECK(SYS, unk_032, 0x32);
 PLW_CHECK(SYS, unk_125, 0x125);
 PLW_CHECK(SYS, unk_13B, 0x13b);
 PLW_CHECK(SYS, unk_13E, 0x13e);
+PLW_CHECK(SYS, unk_158, 0x158);
 /* @endchecks SYS */
 
 extern SYS *Sys; /* 0x3F2570, gp-relative */

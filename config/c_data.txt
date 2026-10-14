@@ -4,3 +4,5 @@
 pl22_win_tbl__42
 win_chr_tbl__57_00390430
 anon_1870  # calc_main switch table (dm.rodata)
+anon_1134  # damage_set switch on defender frame->unk_0D (dm.rodata)
+anon_1135  # damage_set switch on src->unk_1E9 (dm.rodata)

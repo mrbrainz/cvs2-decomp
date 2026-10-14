@@ -34,3 +34,6 @@ ps2-bios-usa.zip
 *.NVM
 *.ROM0
 *.ROM1
+
+# scratch C for tools/cmpfn.py
+try/

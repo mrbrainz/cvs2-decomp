@@ -18,6 +18,30 @@ void sp_point_set(PLW *def);
 void gp_at_checker(PLW *atk, PLW *def, s8 *keep);
 
 void dm_data_set(PLW *atk, PLW *def);
+extern s16 grd_at_buff;
+extern s16 grd_at_org;
+extern ATKBOX *hit_keeper[2];
+extern s16 pl_piyo_ctr_tbl[];
+extern s16 vital_total[2];
+s8 blocking_ok_ck(PLW *wk, ATKBOX *ab);
+void blocking_set(PLW *wk, PLW *atk, u8 kind);
+s8 jd_ok_ck(PLW *wk, ATKBOX *ab);
+void jd_set(PLW *wk, PLW *atk, u8 kind, ATKBOX *ab);
+void grd_special(PLW *atk, PLW *def);
+void pl17_sado_set(PLW *wk);
+void pl_hit_tbl_sd(PLW *wk, s32 no);
+void pl17_kaesi_set(PLW *wk, PLW *atk);
+void pl16_atemi_set(PLW *wk);
+void pl23_gatck_set(PLW *wk);
+void pl23_golf_set(PLW *wk, PLW *atk);
+void pl_guard_sd(PLW *wk);
+void pl_atemi_sd(PLW *wk);
+void pl29_crack_set(PLW *wk);
+void no_guard_sub(PLW *atk, PLW *def);
+s32 grd_enable_ck(PLW *def, PLW *atk, ATKBOX *ab);
+void auto_grd_time_set(PLW *wk);
+void Vib_req(s32 no, s32 kind);
+void gc_ctr_set(PLW *wk);
 extern s16 vital_buff0[2];
 extern u8 dm_calc_flag;
 extern s16 dm_buff;
@@ -327,7 +351,322 @@ INCLUDE_ASM("asm/nonmatchings/dm", piyo_calc);
 
 INCLUDE_ASM("asm/nonmatchings/dm", dm_cnt_calc);
 
-INCLUDE_ASM("asm/nonmatchings/dm", damage_set);
+/* Hit resolution: parry / just defend / character counters, then hit or guard (guard crush). */
+void damage_set(PLW *atk, PLW *def) {
+    PLW *src;
+    ATKBOX *ab;
+    s8 r;
+    s16 grd;
+
+    ab = def->hit_atk;
+    src = atk;
+    def->unk_18E = 0;
+    if (def->unk_548 == 0) {
+        keep_p1[5] = 0;
+    } else {
+        keep_p2[5] = 0;
+    }
+    def->unk_1A6 = 0;
+    grd_at_buff = 0;
+    grd_at_org = 0;
+    hit_keeper[def->unk_0AF] = ab;
+    if (at_shl_ck(atk) == 0) {
+        def->unk_19D = ab->unk_0E & 0x7F;
+    } else {
+        src = atk->owner;
+    }
+    def->unk_1CF = def->unk_005;
+    def->unk_1D0 = def->unk_006;
+    def->unk_1D1 = def->step;
+    r = blocking_ok_ck(def, ab);
+    if (r) {
+        blocking_set(def, atk, r);
+        return;
+    }
+    r = jd_ok_ck(def, ab);
+    if (r) {
+        jd_set(def, atk, r, ab);
+        return;
+    }
+    if (!src->unk_1FB) {
+        switch (def->frame->unk_0D) {
+        case 4:
+            if (def->dir == def->unk_1B6 && (atk->hit_parts & 1) && ab->kind != 2) {
+                grd_special(atk, def);
+                return;
+            }
+            break;
+        case 5:
+            if (!at_shl_ck(atk) && def->dir == def->unk_1B6 && (atk->hit_parts & 1) && ab->kind != 2) {
+                atemi_ok_flag++;
+                def->unk_250 = 1;
+                def->unk_251 = 1;
+                pl17_sado_set(def);
+                if (ab->unk_0F != -1) pl_hit_tbl_sd(def, ab->unk_0F);
+                return;
+            }
+            break;
+        case 6:
+            if (def->dir != atk->dir && at_shl_ck(atk) == 1 && atk->hit_parts && atk->unk_155 == 1) {
+                atemi_ok_flag++;
+                def->unk_250 = 1;
+                def->unk_251 = -1;
+                pl17_kaesi_set(def, atk);
+                return;
+            }
+            break;
+        case 7:
+            if (def->dir == def->unk_1B6 && atk->hit_parts && atk == def->opp &&
+                (atk->unk_157 || ab->kind == 2 || ab->kind == 1 || ab->kind == 3)) {
+                atemi_ok_flag++;
+                def->unk_250 = 1;
+                def->unk_251 = 1;
+                def->unk_140 = 1;
+                pl16_atemi_set(def);
+                return;
+            }
+            break;
+        case 8:
+            if (def->dir == def->unk_1B6 && atk->hit_parts && atk == def->opp && !(ab->unk_15 & 1) &&
+                !atk->unk_157 && ab->kind == 0) {
+                atemi_ok_flag++;
+                def->unk_250 = 1;
+                def->unk_251 = 1;
+                def->unk_140 = 1;
+                pl16_atemi_set(def);
+                return;
+            }
+            break;
+        case 9:
+            if (def->dir == def->unk_1B6 && atk->hit_parts && atk == def->opp && (ab->unk_15 & 1) &&
+                !atk->unk_157 && ab->kind == 0) {
+                atemi_ok_flag++;
+                def->unk_250 = 1;
+                def->unk_251 = 1;
+                def->unk_140 = 1;
+                pl16_atemi_set(def);
+                return;
+            }
+            break;
+        case 10:
+            if (def->dir == def->unk_1B6 && atk == def->opp && (atk->hit_parts & (1 << def->unk_142)) &&
+                ab->kind != 2) {
+                atemi_ok_flag++;
+                def->unk_140 = 1;
+                pl23_gatck_set(def);
+                return;
+            }
+            break;
+        case 11:
+            if (def->dir == def->unk_1B6 && at_shl_ck(atk) == 1 && atk->hit_parts && atk->unk_156 == 1) {
+                atemi_ok_flag++;
+                def->unk_251 = -1;
+                def->unk_250 = 1;
+                pl23_golf_set(def, atk);
+                return;
+            }
+            break;
+        case 12:
+            if (def->dir == def->unk_1B6 && atk->hit_parts && atk == def->opp &&
+                (ab->kind == 0 || (u32)(ab->kind - 1) < 3)) {
+                atemi_ok_flag++;
+                def->unk_250 = 1;
+                def->unk_251 = 1;
+                def->step++;
+                def->unk_140 = 1;
+                atk->unk_14E = 16;
+                def->unk_14E = 8;
+                pl_guard_sd(atk);
+                return;
+            }
+            break;
+        case 13:
+            if (def->dir == def->unk_1B6 && atk->hit_parts && atk == def->opp && !(ab->unk_15 & 1) &&
+                (ab->kind == 0 || ab->kind == 1 || ab->kind == 3)) {
+                atemi_ok_flag++;
+                def->unk_250 = 1;
+                def->unk_251 = 1;
+                def->step++;
+                def->unk_140 = 1;
+                atk->unk_14E = 16;
+                def->unk_14E = 0;
+                pl_atemi_sd(atk);
+                return;
+            }
+            break;
+        case 14:
+            if (def->dir == def->unk_1B6 && atk->hit_parts && atk == def->opp && ab->kind != 2 &&
+                (atk->unk_157 || ab->kind == 1 || ab->kind == 3)) {
+                atemi_ok_flag++;
+                def->unk_250 = 1;
+                def->unk_251 = 1;
+                def->unk_140 = 1;
+                pl29_crack_set(def);
+                return;
+            }
+            break;
+        case 15:
+            if (def->dir == def->unk_1B6 && atk->hit_parts && atk == def->opp && !(ab->unk_15 & 1) &&
+                !atk->unk_157 && ab->kind == 0) {
+                atemi_ok_flag++;
+                def->unk_250 = 1;
+                def->unk_251 = 1;
+                def->unk_140 = 1;
+                pl29_crack_set(def);
+                return;
+            }
+            break;
+        case 16:
+            if (def->dir == def->unk_1B6 && atk->hit_parts && atk == def->opp && (ab->unk_15 & 1) &&
+                !atk->unk_157 && ab->kind == 0) {
+                atemi_ok_flag++;
+                def->unk_250 = 1;
+                def->unk_251 = 1;
+                def->unk_140 = 1;
+                pl29_crack_set(def);
+                return;
+            }
+            break;
+        case 17:
+            if (def->dir == def->unk_1B6 && atk->hit_parts && atk == def->opp && !(ab->unk_15 & 1)) {
+                atemi_ok_flag++;
+                def->unk_250 = 1;
+                def->unk_251 = 1;
+                def->step++;
+                def->unk_140 = 1;
+                pl_guard_sd(def);
+                return;
+            }
+            break;
+        case 18:
+            if (def->dir == def->unk_1B6 && atk->hit_parts && atk == def->opp && (ab->unk_15 & 1)) {
+                atemi_ok_flag++;
+                def->unk_250 = 1;
+                def->unk_251 = 1;
+                def->step++;
+                def->unk_140 = 1;
+                pl_guard_sd(def);
+                return;
+            }
+            break;
+        }
+    }
+    atk->unk_153 = 1;
+    def->unk_194 = 0;
+    def->unk_18E = 0;
+    if (def->unk_548 == 0) {
+        keep_p1[5] = 0;
+    } else {
+        keep_p2[5] = 0;
+    }
+    def->unk_20A = pl_piyo_ctr_tbl[def->unk_001];
+    def->unk_20A = 180;
+    def->unk_18F = 0;
+    def->unk_1A7 = 120;
+    if (def->unk_19A) def->unk_19A = 0;
+    def->unk_18B = ab->unk_0A;
+    def->unk_1B0 = ab->unk_1C;
+    def->unk_188 = ab->unk_09;
+    def->unk_1CE = ab->unk_19;
+    def->unk_004 = 1;
+    def->unk_005 = 1;
+    def->unk_006 = 0;
+    def->step = 0;
+    if (def->frame->unk_0D < 0 || def->frame->unk_0D >= 4 || def->unk_1A2 || def->unk_1A1) {
+        no_guard_sub(atk, def);
+        return;
+    }
+    if (grd_enable_ck(def, atk, ab) == 1) {
+    auto_grd_time_set(def);
+    vital_total[def->unk_548] = 0;
+    Vib_req(def->unk_548, 2);
+    def->unk_18E = 1;
+    if (def->unk_548 == 0) {
+        keep_p1[5] = 1;
+    } else {
+        keep_p2[5] = 1;
+    }
+    def->unk_187 = -1;
+    if (ab->grd_at == 0) {
+        grd = ab->level & 0x7F;
+    } else if (ab->grd_at > 0) {
+        grd = ab->grd_at;
+    } else {
+        return;
+    }
+    grd &= 0x7F;
+    grd_at_org = grd;
+    switch (src->unk_1E9) {
+    case -1:
+    case 1:
+    case 2:
+        break;
+    case 0:
+        if (src->unk_1E2 >= 56) {
+            if (src->unk_1E2 >= 112) {
+                if (src->unk_1E2 == 168) {
+                    grd = grd * 105 / 100;
+                } else {
+                    grd = grd * 102 / 100;
+                }
+            } else {
+                grd = grd * 101 / 100;
+            }
+        }
+        break;
+    case 3:
+        if (src->unk_208) grd = grd * 115 / 100;
+        break;
+    case 4:
+        if (src->unk_208) grd = grd * 120 / 100;
+        break;
+    case 5:
+        if (src->unk_208) {
+            switch (ab->kind) {
+            case 0:
+                grd = grd * 135 / 100;
+                break;
+            case 1:
+                grd = grd * 130 / 100;
+                break;
+            case 2:
+                break;
+            }
+        }
+        if (ab->kind == 2) grd = grd * 110 / 100;
+        break;
+    }
+    grd &= 0x7F;
+    if (def->unk_157) grd = grd * 150 / 100;
+    grd &= 0x7F;
+    grd -= (s16)(grd * 100 / 2 / 100);
+    grd &= 0x7F;
+    if (atk->unk_15A) grd = grd / 4;
+    if (ab->kind == 2) grd = grd / 4;
+    if (atk->unk_1AE) grd = grd / 2;
+    if (grd == 0) grd = 1;
+    grd_at_buff = grd;
+    switch (Sys->unk_158[def->unk_548]) {
+    case 2:
+        grd = 0;
+        break;
+    case 0:
+    case 3:
+    case 1:
+        break;
+    }
+    def->unk_1A9 -= grd;
+    if (def->unk_1A9 < 0) {
+        def->unk_1A1 = 1;
+        def->unk_141 = 2;
+        def->unk_18E = 0;
+    } else {
+        gc_ctr_set(def);
+    }
+    } else {
+        no_guard_sub(atk, def);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", grd_special);
 

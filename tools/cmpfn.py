@@ -6,7 +6,7 @@ Runs MWCC with stdin=/dev/null (wibo blocks on an inherited tty stdin)."""
 import re, subprocess, sys
 tgt, src, flags = sys.argv[1], sys.argv[2], sys.argv[3]
 import os
-os.makedirs("build/try", exist_ok=True)
+os.makedirs("build/try", exist_ok=True)  # objects only; sources can live anywhere (e.g. try/)
 fn = os.path.splitext(os.path.basename(src))[0]
 def norm(m, ops):
     ops = ops.replace("$", "").replace(" ", "")
@@ -16,7 +16,10 @@ def norm(m, ops):
     ops = re.sub(r"-?0x[0-9a-fA-F]+", lambda x: str(int(x.group(0), 16)), ops)
     if m in ("jal", "j") or m.startswith("b"):  # targets differ
         ops = ",".join(o for o in ops.split(",") if o in REGS)
-    ops = re.sub(r"%(hi|lo|gp_rel)\([^)]*\)", "0", ops)
+    # relocated immediates: objdump shows the addend (0 for %hi), splat shows sym + 0xN
+    ops = re.sub(r"%hi\([^)]*\)", "0", ops)
+    ops = re.sub(r"%(lo|gp_rel)\(([^)+]*)(?:\+(0x[0-9A-Fa-f]+|\d+))?\)",
+                 lambda x: str(int(x.group(3), 0)) if x.group(3) else "0", ops)
     if m in ("lui",): ops = ops.split(",")[0]
     r = f"{m} {ops}"
     r = {"sll zero,zero,0": "nop "}.get(r, r)

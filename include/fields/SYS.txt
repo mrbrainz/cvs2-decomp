@@ -3,3 +3,4 @@
 0x125 s8 unk_125            # non-zero blocks pl22_win1 step advance
 0x13B s8 unk_13B            # calc_main: non-zero => no damage
 0x13E s8 unk_13E            # calc_main: non-zero => no damage
+0x158 s8 unk_158[2]         # damage_set: per player slot; == 2 => guard-crush value 0
