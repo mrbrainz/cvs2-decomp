@@ -27,3 +27,10 @@ mwcps2-*.tar.gz
 config/undefined_*_auto.txt
 build.ninja
 .ninja_*
+# PS2 BIOS dumps — user-supplied, NEVER commit
+ps2 bios usa/
+ps2-bios-usa.zip
+*.MEC
+*.NVM
+*.ROM0
+*.ROM1
