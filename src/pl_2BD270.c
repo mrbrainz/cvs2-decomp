@@ -96,7 +96,13 @@ void pl_die2_sd(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_dm0_sd);
+void pl_dm0_sd();
+void pl_dm0_sd(PLW *wk) {
+    pl_all_stop();
+    if ((wk->unk_144 >= 0) && !(Rnd() & 3)) {
+        CpSnd_pl_vo_Req(wk, ((Rnd() & 1) + 1) & 0xFF);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_dm1_sd);
 
@@ -112,11 +118,35 @@ INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_kick1_sd);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_kick2_sd);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_blade0_sd);
+void pl_blade0_sd();
+void pl_blade0_sd(PLW *wk) {
+    pl_all_stop();
+    if ((u8) wk->opp->unk_195[1] != 0) {
+        CpSnd_cm_vo_Req(wk, 8);
+        return;
+    }
+    CpSnd_cm_vo_Req(wk, 0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_blade1_sd);
+void pl_blade1_sd();
+void pl_blade1_sd(PLW *wk) {
+    pl_all_stop();
+    if ((u8) wk->opp->unk_195[1] != 0) {
+        CpSnd_cm_vo_Req(wk, 9);
+        return;
+    }
+    CpSnd_cm_vo_Req(wk, 1);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_blade2_sd);
+void pl_blade2_sd();
+void pl_blade2_sd(PLW *wk) {
+    pl_all_stop();
+    if ((u8) wk->opp->unk_195[1] != 0) {
+        CpSnd_cm_vo_Req(wk, 0xA);
+        return;
+    }
+    CpSnd_cm_vo_Req(wk, 2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_explose_sd);
 
@@ -204,7 +234,23 @@ void pl_bstepe_sd(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_jump_sd);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_land_sd);
+s32 pl_land_sd();
+s32 pl_land_sd(PLW *arg0) {
+    s32 var_v0;
+    s32 var_v0_2;
+
+    if (arg0->unk_159 == 1) {
+        var_v0_2 = 0x41;
+    } else {
+        var_v0_2 = 0x40;
+    }
+    CpSnd_cm_vo_Req(arg0, var_v0_2 & 0xFF);
+    var_v0 = water_sd_ck(arg0);
+    if (var_v0 != 0) {
+        var_v0 = CpSnd_cm_vo_Req(arg0, 0xFF);
+    }
+    return var_v0;
+}
 
 void pl_trijump_sd(void *a0) {
     CpSnd_cm_vo_Req(a0, (void *)0x31);
@@ -258,7 +304,14 @@ void pl_kiai_vc(void *a0) {
     CpSnd_pl_vo_Req(a0, (void *)0xF);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_escape_vc);
+void pl_escape_vc();
+void pl_escape_vc(PLW *wk) {
+    CpSnd_pl_vo_Req(wk, ((Rnd() & 1) + 6) & 0xFF);
+    CpSnd_cm_vo_Req(wk, 0x3F);
+    if (water_sd_ck(wk) != 0) {
+        CpSnd_cm_vo_Req(wk, 0xFF);
+    }
+}
 
 void pl_suka_vc(void *a0) {
     CpSnd_pl_vo_Req(a0, (void *)0xE);

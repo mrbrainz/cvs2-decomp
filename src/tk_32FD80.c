@@ -79,4 +79,17 @@ INCLUDE_ASM("asm/nonmatchings/tk_32FD80", set_tournament);
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", rest_time_move);
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", set_rest_time);
+void *tk_eff_set(M2C_UNK, M2C_UNK, M2C_UNK *);
+extern u8 rest_time_move[];
+void set_rest_time();
+void set_rest_time(void) {
+    void *temp_v0;
+
+    temp_v0 = tk_eff_set(1, 0x2B, (void *)rest_time_move);
+    M2C_FIELD(temp_v0, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0, s32 *, 0x28) | 0x10);
+    M2C_FIELD(temp_v0, s32 *, 0x30) = 0x41E00000;
+    M2C_FIELD(temp_v0, s32 *, 0x34) = 0xC34F0000;
+    M2C_FIELD(temp_v0, s32 *, 0x48) = 0x4009999A;
+    M2C_FIELD(temp_v0, s32 *, 0x50) = 0x3F800000;
+    M2C_FIELD(temp_v0, s32 *, 0x4C) = 0x3F800000;
+}

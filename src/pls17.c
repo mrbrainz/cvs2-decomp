@@ -52,7 +52,19 @@ INCLUDE_ASM("asm/nonmatchings/pls17", pls17_move4);
 
 INCLUDE_ASM("asm/nonmatchings/pls17", pls17_int4);
 
-INCLUDE_ASM("asm/nonmatchings/pls17", pls17_mov4);
+extern void (*pls17_jmp_mv4_tbl__181[])();
+void pls17_mov4();
+void pls17_mov4(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if (wk->unk_001 != temp_s0->unk_001) {
+        Push_work();
+        return;
+    }
+    pls17_jmp_mv4_tbl__181[wk->unk_005]();
+    M2C_FIELD(wk, s32 *, 0x28) = (s32) M2C_FIELD(temp_s0, s32 *, 0x28);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls17", pls17_mv40);
 

@@ -78,7 +78,20 @@ void type03_move_0028D970(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/efct_28CEF0", type03_int_0028D990);
 
-INCLUDE_ASM("asm/nonmatchings/efct_28CEF0", type03_mov_0028DB70);
+void type03_mov_0028DB70();
+void type03_mov_0028DB70(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner->opp;
+    ef_char_move();
+    if (wk->frm_03 != 0) {
+        temp_s0->frm_time = 0x20;
+    }
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+    }
+}
 
 void efct_die_0028DBE0(PLW *wk) {
     wk->unk_004 += 1;

@@ -19,7 +19,15 @@ INCLUDE_ASM("asm/nonmatchings/pshl1e", pshl1e_set);
 
 INCLUDE_ASM("asm/nonmatchings/pshl1e", pshl1e_set2);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1e", pshl1e_move);
+extern void (*pshl1e_jmp_tbl__50[])();
+void pshl1e_move();
+void pshl1e_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl1e_jmp_tbl__50[wk->unk_01C[4]]();
+}
 
 void type00_move_002AC650(PLW *wk) {
     type00_jmp_tbl__58[wk->unk_004]();

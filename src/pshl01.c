@@ -6,7 +6,15 @@ void pshl01_00_ers();
 
 INCLUDE_ASM("asm/nonmatchings/pshl01", pshl01_set);
 
-INCLUDE_ASM("asm/nonmatchings/pshl01", pshl01_00_move);
+extern void (*pshl01_00_jmp_tbl__45[])();
+void pshl01_00_move();
+void pshl01_00_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl01_00_jmp_tbl__45[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl01", pshl01_00_int);
 

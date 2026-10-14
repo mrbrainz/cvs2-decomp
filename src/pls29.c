@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*type02_mov_tbl__177[])();
 void type02_mov_0028BCC0();
 void pls29_die();
@@ -42,7 +43,18 @@ void type02_mov_0028BCC0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls29", ty02_m00_0028BCE0);
 
-INCLUDE_ASM("asm/nonmatchings/pls29", ty02_m01_0028BDC0);
+void ty02_m01_0028BDC0();
+void ty02_m01_0028BDC0(PLW *wk) {
+    u8 *temp_s0;
+
+    temp_s0 = wk->owner->unk_3C0;
+    ef_char_move();
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_005 += 1;
+        M2C_FIELD(wk, s16 *, 0x1C) = 0xB4;
+        M2C_FIELD(temp_s0, s8 *, 0xA) = 1;
+    }
+}
 
 typedef long long s64;
 typedef unsigned long long u64;
@@ -131,7 +143,18 @@ INCLUDE_ASM("asm/nonmatchings/pls29", type07_move_0028C8F0);
 
 INCLUDE_ASM("asm/nonmatchings/pls29", type07_int_0028C970);
 
-INCLUDE_ASM("asm/nonmatchings/pls29", type07_mov_0028CA00);
+void type07_mov_0028CA00();
+void type07_mov_0028CA00(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    ef_char_move();
+    M2C_FIELD(wk, f32 *, 0x48) = (f32) (2.0f * M2C_FIELD(temp_s0, f32 *, 0x48));
+    M2C_FIELD(wk, f32 *, 0x4C) = (f32) (2.0f * M2C_FIELD(temp_s0, f32 *, 0x4C));
+    if ((s8) wk->frm_flags < 0) {
+        Push_work(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls29", type08_move_0028CA70);
 

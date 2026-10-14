@@ -37,7 +37,12 @@ void pl27_win1(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl27", pl27_win2);
+extern u8 win_chr_tbl__57_00390D50[];
+void pl27_win2();
+void pl27_win2(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, *((u8 *)win_chr_tbl__57_00390D50 + wk->unk_1D9) + 0x2C);
+}
 
 void pl27_win3(PLW *wk) {
     score_wait_wait(wk);
@@ -55,7 +60,18 @@ INCLUDE_ASM("asm/nonmatchings/pl27", pl27_appear3);
 
 INCLUDE_ASM("asm/nonmatchings/pl27", pl27_appear4);
 
-INCLUDE_ASM("asm/nonmatchings/pl27", pl27_appear5);
+void pl27_appear5();
+void pl27_appear5(PLW *wk) {
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 = 1;
+        wk->unk_005 = 0;
+        wk->unk_006 = 0;
+        wk->step = 0;
+        wk->unk_1B4[0] = 0;
+        pl_char_set(wk, 0, 0);
+    }
+}
 
 void vs15_appear0(PLW *wk) {
     wk->step += 1;
@@ -180,7 +196,14 @@ void pl27_sp0(PLW *wk) {
     pl27_sp0_tbl__474[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl27", pl27_sp00);
+void pl27_sp00();
+void pl27_sp00(PLW *wk) {
+    wk->step += 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = (s16) ((wk->unk_142 * 2) + 4);
+    M2C_FIELD(wk, s16 *, 0x1E) = 0x1F;
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 3);
+}
 
 M2C_UNK pshl27_set(PLW *, M2C_UNK);
 void pl27_sp01();
@@ -203,7 +226,17 @@ void pl27_sp1(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl27", pl27_sp10);
 
-INCLUDE_ASM("asm/nonmatchings/pl27", pl27_sp11);
+void pl27_sp11();
+void pl27_sp11(PLW *wk) {
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+        return;
+    }
+    if (wk->frm_03 != 0) {
+        pl_rate_add_x(wk);
+    }
+}
 
 extern void (*pl27_sp2_tbl__530[])();
 void pl27_sp2();
@@ -394,7 +427,16 @@ void pl27_sp91(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl27", pl27_nage);
 
-INCLUDE_ASM("asm/nonmatchings/pl27", pl27_nage0);
+void pl27_nage0();
+void pl27_nage0(PLW *wk) {
+    wk->step += 1;
+    if (wk->unk_1DA[2] == 0) {
+        pl_char_set(wk, 2, 1);
+        return;
+    }
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 2, 2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl27", pl27_nage1);
 

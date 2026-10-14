@@ -21,11 +21,35 @@ INCLUDE_ASM("asm/nonmatchings/pshl11", pshl11_set);
 
 INCLUDE_ASM("asm/nonmatchings/pshl11", pshl11_02_set);
 
-INCLUDE_ASM("asm/nonmatchings/pshl11", pshl11_00_move);
+extern void (*pshl11_00_jmp_tbl__91[])();
+void pshl11_00_move();
+void pshl11_00_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl11_00_jmp_tbl__91[wk->unk_004]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/pshl11", pshl11_01_move);
+extern void (*pshl11_01_jmp_tbl__99[])();
+void pshl11_01_move();
+void pshl11_01_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl11_01_jmp_tbl__99[wk->unk_004]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/pshl11", pshl11_02_move);
+extern void (*pshl11_02_jmp_tbl__107[])();
+void pshl11_02_move();
+void pshl11_02_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl11_02_jmp_tbl__107[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl11", pshl11_00_int);
 

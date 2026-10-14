@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern u8 cmd_buff[];
 void CmdBuffInit();
 
@@ -19,7 +20,16 @@ void CmdBuffInit(void) {
 
 INCLUDE_ASM("asm/nonmatchings/traininginit", CmdBuffPut);
 
-INCLUDE_ASM("asm/nonmatchings/traininginit", draw_cmdbuff);
+M2C_UNK cmdbuffsubput(PLW *);
+void draw_cmdbuff();
+void draw_cmdbuff(void) {
+    if (Sys->unk_000[0x2D] & 1) {
+        cmdbuffsubput(player_work);
+    }
+    if (Sys->unk_000[0x2D] & 2) {
+        cmdbuffsubput(&player_work[1]);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/traininginit", cmdbuffsubput);
 

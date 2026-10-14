@@ -22,7 +22,21 @@ INCLUDE_ASM("asm/nonmatchings/continue", continue_load);
 
 INCLUDE_ASM("asm/nonmatchings/continue", continue_move);
 
-INCLUDE_ASM("asm/nonmatchings/continue", continue_exit);
+extern s16 cont_cnt;
+void continue_exit();
+void continue_exit(void) {
+    cont_cnt -= 1;
+    if (cont_cnt <= 0) {
+        Sys->unk_000[2] = 5;
+        Sys->unk_000[3] = 1;
+        Sys->unk_000[7] = 0;
+        Sys->unk_000[6] = 0;
+        Sys->unk_000[5] = 0;
+        Sys->unk_000[4] = 0;
+        Sys->unk_000[0x2E] = 1;
+        Sys->unk_03B[0xD7] = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/continue", continue_cont);
 

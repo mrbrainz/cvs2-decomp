@@ -20,7 +20,26 @@ INCLUDE_ASM("asm/nonmatchings/is_356080", setmean);
 
 INCLUDE_ASM("asm/nonmatchings/is_356080", change_kind);
 
-INCLUDE_ASM("asm/nonmatchings/is_356080", shiftlen);
+s32 shiftlen();
+s32 shiftlen(s32 arg0) {
+    s32 temp_a0;
+    s32 temp_v1;
+
+    temp_a0 = arg0 & 0xFFFF;
+    temp_v1 = temp_a0 & 0xFF00;
+    switch (temp_v1) {                              /* irregular */
+    case 0x8000:
+        /* fallthrough */
+    case 0x8500:
+        return 1;
+    case 0x8600:
+        if ((temp_a0 & 0xFF) < 0x9E) {
+            return 1;
+        }
+    default:
+        return 2;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/is_356080", sstrtom);
 

@@ -251,7 +251,21 @@ void CS_PauseMove060(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove061);
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove062);
+M2C_UNK TrainingWorkSet();
+void CS_PauseMove062();
+void CS_PauseMove062(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0xC) = 0;
+    M2C_FIELD(arg0, s8 *, 0xD) = 0;
+    M2C_FIELD(arg0, s8 *, 0x18) = 0;
+    sdAllSoundOffN();
+    sdStreamStopN();
+    TrainingWorkSet();
+    Sys->unk_000[4] = 1;
+    screen_fade_set(-1, 0x10, 5);
+    Sys->unk_134[1] = 0;
+    Work_init_all();
+    stage_set_init();
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove07);
 

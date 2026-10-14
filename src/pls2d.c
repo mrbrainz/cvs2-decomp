@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*pls2d_fr2_mov_jmp_tbl__158[])();
 void pls2d_fr2_mov();
 s32 Push_work();
@@ -34,7 +35,19 @@ INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr4_int);
 
 INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_int);
 
-INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr1_mov);
+void pls2d_fr1_mov();
+void pls2d_fr1_mov(PLW *wk) {
+    s16 temp_a0;
+
+    pl_rate_add();
+    M2C_FIELD(wk, f32 *, 0x60) = (f32) (M2C_FIELD(wk, f32 *, 0x60) - 0.0625f);
+    temp_a0 = M2C_FIELD(wk, s16 *, 0x1C);
+    M2C_FIELD(wk, s16 *, 0x1C) = (s16) (temp_a0 - 1);
+    if (temp_a0 == 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+    }
+}
 
 void pls2d_fr2_mov(PLW *wk) {
     pls2d_fr2_mov_jmp_tbl__158[wk->unk_005]();
@@ -54,7 +67,19 @@ void pls2d_fr3_mov(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr4_mov);
+void pls2d_fr4_mov();
+void pls2d_fr4_mov(PLW *wk) {
+    s16 temp_a0;
+
+    pl_rate_add();
+    M2C_FIELD(wk, f32 *, 0x60) = (f32) (M2C_FIELD(wk, f32 *, 0x60) - 0.03125f);
+    temp_a0 = M2C_FIELD(wk, s16 *, 0x1C);
+    M2C_FIELD(wk, s16 *, 0x1C) = (s16) (temp_a0 - 1);
+    if (temp_a0 == 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_mov);
 

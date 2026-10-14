@@ -1,7 +1,12 @@
 #include "common.h"
 #include "plw.h"
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_nagenuke_set);
+void ef_nagenuke_public(s32, s32, s32, s32);
+void ef_nagenuke_set();
+void ef_nagenuke_set(s32 arg0, s32 arg1, s32 arg2) {
+    ef_nagenuke_public(arg0, arg1, arg2, 0);
+    ef_nagenuke_public(arg0, arg1, arg2, 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_nagenuke_public);
 

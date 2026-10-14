@@ -52,7 +52,19 @@ void pl07_appear(PLW *wk) {
     pl07_appear_tbl__65[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl07", pl07_appear0);
+void pl07_appear0();
+void pl07_appear0(PLW *wk) {
+    if (Sys->unk_13F[3] == 0) {
+        if (wk->unk_548 == Sys->unk_03B[0xD6]) {
+            pl_to_normal();
+            return;
+        }
+        wk->step += 1;
+        pl_char_set(wk, 0, 0x24);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 void pl07_appear1();
 void pl07_appear1(PLW *wk) {

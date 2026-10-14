@@ -271,7 +271,17 @@ INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp54);
 
 INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp55);
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp56);
+void pl04_sp56();
+void pl04_sp56(PLW *wk) {
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        pl_char_set(wk, 2, 0x10);
+        wk->unk_094 = 0xA8000;
+        wk->unk_09C = -0x4000;
+        pl_jump_sd(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp57);
 
@@ -391,7 +401,18 @@ void pl04_sp85(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp86);
+void pl04_sp86();
+void pl04_sp86(PLW *wk) {
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        wk->step = 3;
+        wk->dir ^= 1;
+        pl_char_set(wk, 2, 0x25);
+        pl_rate_clr(wk);
+        wk->unk_094 = 0;
+        wk->unk_09C = -0x5000;
+    }
+}
 
 void pl04_sp87();
 void pl04_sp87(PLW *wk) {

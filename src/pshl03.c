@@ -6,9 +6,25 @@ void pshl03_00_ers();
 
 INCLUDE_ASM("asm/nonmatchings/pshl03", pshl03_00_set);
 
-INCLUDE_ASM("asm/nonmatchings/pshl03", pshl03_00_move);
+extern void (*pshl03_00_jmp_tbl__47[])();
+void pshl03_00_move();
+void pshl03_00_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl03_00_jmp_tbl__47[wk->unk_004]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/pshl03", pshl03_01_move);
+extern void (*pshl03_01_jmp_tbl__55[])();
+void pshl03_01_move();
+void pshl03_01_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl03_01_jmp_tbl__55[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl03", pshl03_00_int);
 

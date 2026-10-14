@@ -191,7 +191,20 @@ INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sp01);
 
 INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sp02);
 
-INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sp03);
+void pl02_sp03();
+void pl02_sp03(PLW *wk) {
+    pl_rate_dir_x(wk);
+    if (wk->frm_03 != 0) {
+        wk->unk_157 = 0;
+        wk->frm_03 = 0;
+    }
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+        return;
+    }
+    pl_char_move(wk);
+    pl_at_mv_x(wk);
+}
 
 extern void (*pl02_sp1_tbl__597[2])();
 void pl02_sp1();
@@ -262,7 +275,18 @@ void pl02_sp32(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sp33);
+void pl02_sp33();
+void pl02_sp33(PLW *wk) {
+    pl_char_move(wk);
+    pl_at_mv_x(wk);
+    if (wk->frm_03 == 2) {
+        wk->step += 1;
+        M2C_FIELD(wk, s16 *, 0x1C) = (s16) (wk->unk_142 + 4);
+        wk->unk_090 = 0xC0000;
+        wk->unk_098 = 0;
+        rate_x_dir(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sp34);
 
@@ -382,4 +406,20 @@ INCLUDE_ASM("asm/nonmatchings/pl02", ryusei_mv01);
 
 INCLUDE_ASM("asm/nonmatchings/pl02", nage_gyaku);
 
-INCLUDE_ASM("asm/nonmatchings/pl02", gyaku_mv00);
+void gyaku_mv00();
+void gyaku_mv00(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->opp;
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        catch_out(wk, 0x52);
+        temp_s0->unk_240[9] = 0;
+    }
+    pl_char_move(wk);
+    pl_at_mv_x(wk);
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+        temp_s0->unk_140 = 1;
+    }
+}

@@ -15,7 +15,21 @@ void type00_move_0028E5D0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls2c", type00_int_0028E5F0);
 
-INCLUDE_ASM("asm/nonmatchings/pls2c", type00_mov_0028E700);
+void type00_mov_0028E700();
+void type00_mov_0028E700(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        return;
+    }
+    ef_char_move();
+    if (wk->frm_03 == 1) {
+        wk->frm_03 = 0;
+        pl_speech(temp_s0, 4);
+    }
+}
 
 extern void (*pls2c_ty01_tbl__72[])();
 void type01_move_0028E770();

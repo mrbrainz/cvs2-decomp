@@ -42,7 +42,15 @@ INCLUDE_ASM("asm/nonmatchings/pshl15", ps2McGetEntSpace);
 
 INCLUDE_ASM("asm/nonmatchings/pshl15", pshl15_set);
 
-INCLUDE_ASM("asm/nonmatchings/pshl15", pshl15_move);
+extern void (*pshl15_move_jmp_tbl__44[2])();
+void pshl15_move();
+void pshl15_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl15_move_jmp_tbl__44[wk->unk_01C[4]]();
+}
 
 extern void (*type00_move_jmp_tbl__52_0039B930[])();
 void type00_move_002DAAB0();

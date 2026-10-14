@@ -75,7 +75,18 @@ INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_000);
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_001);
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", lozenge_reset);
+void lozenge_reset();
+void lozenge_reset(void *arg0) {
+    M2C_FIELD(arg0, s16 *, 0x1E) = 0x3C;
+    M2C_FIELD(arg0, s32 *, 0x64) = 0;
+    M2C_FIELD(arg0, s32 *, 0x68) = 0;
+    M2C_FIELD(arg0, s32 *, 0x6C) = 0;
+    M2C_FIELD(arg0, s32 *, 0x48) = 0x3F800000;
+    M2C_FIELD(arg0, s32 *, 0x4C) = 0x3F800000;
+    M2C_FIELD(arg0, s32 *, 0x50) = 0x3F800000;
+    M2C_FIELD(arg0, f32 *, 0x54) = (f32) (0.15f / (f32) M2C_FIELD(arg0, s16 *, 0x1E));
+    M2C_FIELD(arg0, f32 *, 0x5C) = (f32) (1.0f / (f32) M2C_FIELD(arg0, s16 *, 0x1E));
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", lozenge_sub);
 

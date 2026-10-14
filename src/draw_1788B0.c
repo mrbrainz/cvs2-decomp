@@ -65,7 +65,20 @@ void draw_dm29(void) {
     draw_work_model(3);
 }
 
-INCLUDE_ASM("asm/nonmatchings/draw_1788B0", draw_AdDemo);
+void draw_AdDemo();
+void draw_AdDemo(void) {
+    draw_initialize();
+    camera_set_on_ad_demo_grid(0);
+    draw_work_model(0);
+    camera_set_on_ad_demo_grid(1);
+    draw_work_model(1);
+    camera_set_on_ad_demo_grid(2);
+    draw_work_model(3);
+    camera_set_on_ad_demo_grid(3);
+    draw_work_model(4);
+    camera_set_on_cockpit_grid();
+    draw_work_model(5);
+}
 
 M2C_UNK camera_set_on_ad_demo_grid(M2C_UNK);
 void draw_AdDemo00();

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 
 typedef long long s64;
 typedef unsigned long long u64;
@@ -89,6 +90,18 @@ INCLUDE_ASM("asm/nonmatchings/ave", Ave_DnsInit);
 
 INCLUDE_ASM("asm/nonmatchings/ave", Ave_DnsDisp);
 
-INCLUDE_ASM("asm/nonmatchings/ave", Ave_DnsGetTicket);
+M2C_UNK Ave_SifCallRpc(M2C_UNK, M2C_UNK, M2C_UNK);
+M2C_UNK strncpy(void *, s32, M2C_UNK);
+extern u8 SifRPCBuffer[];
+s16 Ave_DnsGetTicket();
+s16 Ave_DnsGetTicket(s32 arg0) {
+    void *temp_s0;
+
+    temp_s0 = (u8 *)SifRPCBuffer + 0x1C;
+    strncpy(temp_s0, arg0, 0x200);
+    M2C_FIELD(temp_s0, s8 *, 0x1FF) = 0;
+    Ave_SifCallRpc(0x3A, 0x220, 0x20);
+    return M2C_FIELD((void *)SifRPCBuffer, s16 *, 0x18);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ave", Ave_DnsLookUp);

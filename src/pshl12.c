@@ -15,7 +15,15 @@ void pshl12_ers();
 
 INCLUDE_ASM("asm/nonmatchings/pshl12", pshl12_00_set);
 
-INCLUDE_ASM("asm/nonmatchings/pshl12", pshl12_move);
+extern void (*pshl12_jmp_tbl__44[])();
+void pshl12_move();
+void pshl12_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl12_jmp_tbl__44[wk->unk_01C[4]]();
+}
 
 void pshl12_00_move(PLW *wk) {
     pshl12_00_jmp_tbl__52[wk->unk_004]();
@@ -54,7 +62,17 @@ void pshl12_08_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl12", pshl12_08_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl12", pshl12_08_mov);
+void pshl12_08_mov();
+void pshl12_08_mov(PLW *wk) {
+    if (pshl_hit_stop_ck() == 0) {
+        M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+        if (screen_lr_ck(wk) == 0) {
+            wk->unk_004 += 1;
+            wk->unk_002[0] = 0;
+        }
+        shell_char_move(wk);
+    }
+}
 
 extern void (*pshl12_08_die_tbl__118[2])();
 void pshl12_08_die();

@@ -60,7 +60,19 @@ void pl1f_appear0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_appear1);
 
-INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_appear2);
+void pl1f_appear2();
+void pl1f_appear2(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 = 1;
+        wk->unk_005 = 0;
+        wk->unk_006 = 0;
+        wk->step = 0;
+        wk->unk_1B4[0] = 0;
+        pl_char_set(wk, 0, 0);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_atck);
 
@@ -132,7 +144,15 @@ void pl1f_sp1(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp10);
 
-INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp11);
+void pl1f_sp11();
+void pl1f_sp11(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        pshl11_set(wk, 0);
+        wk->unk_1D6 += 1;
+        wk->step += 1;
+    }
+}
 
 extern void (*pl1f_sp2_tbl__405[2])();
 void pl1f_sp2();
@@ -161,7 +181,20 @@ void pl1f_sp30(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp31);
 
-INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp32);
+M2C_UNK dm_cnt_calc(PLW *, PLW *);
+void pl1f_sp32();
+void pl1f_sp32(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->opp;
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        catch_out(wk, 0x20);
+        dm_cnt_calc(wk, temp_s0);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 void pl1f_sp33();
 void pl1f_sp33(PLW *wk) {
@@ -253,7 +286,17 @@ void pl1f_sp60(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp61);
 
-INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp62);
+void pl1f_sp62();
+void pl1f_sp62(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_02 == 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 0;
+        super_time_set(wk);
+        pl_char_set(wk, 2, wk->unk_142 + 0x28);
+        M2C_FIELD(wk, s16 *, 0x1C) = (s16) ((wk->unk_142 + 1) * 0x10);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp63);
 
@@ -261,7 +304,17 @@ INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp64);
 
 INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp65);
 
-INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp66);
+void pl1f_sp66();
+void pl1f_sp66(PLW *wk) {
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+        return;
+    }
+    if (wk->frm_03 == 0) {
+        pl_rate_add_x(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp67);
 

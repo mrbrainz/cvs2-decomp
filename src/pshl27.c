@@ -140,7 +140,16 @@ INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_061);
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_062);
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_063);
+void pshl27_00_063();
+void pshl27_00_063(void *arg0) {
+    if (pet_damage_ck() == 0) {
+        shell_char_move(arg0);
+        if (M2C_FIELD(arg0, s8 *, 0xB3) < 0) {
+            M2C_FIELD(arg0, s8 *, 7) = (s8) (M2C_FIELD(arg0, s8 *, 7) + 1);
+            pshl27_char_set(arg0, 0x1E);
+        }
+    }
+}
 
 s32 pet_damage_ck();
 void pshl27_00_064();
@@ -193,7 +202,19 @@ INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_090);
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_091);
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_092);
+void pshl27_00_092();
+void pshl27_00_092(PLW *wk) {
+    if (pet_damage_ck() == 0) {
+        shell_char_move(wk);
+        if (wk->frm_03 == 0) {
+            wk->step += 1;
+            wk->unk_098 = -0x2000;
+            wk->unk_09C = -0x6000;
+            wk->unk_090 = 0x30000;
+            wk->unk_094 = 0x90000;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_093);
 

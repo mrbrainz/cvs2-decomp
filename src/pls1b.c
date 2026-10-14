@@ -43,7 +43,21 @@ INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_mov2);
 
 INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_movea);
 
-INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_mova);
+void pls1b_mova();
+void pls1b_mova(PLW *wk) {
+    PLW *temp_s0;
+    PLW *temp_v1;
+
+    temp_v1 = wk->owner;
+    temp_s0 = temp_v1->opp;
+    if (temp_v1->unk_15E != 0) {
+        ef_char_move();
+    } else {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+    }
+    wk->pos_x = temp_s0->pos_x;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_move3);
 
@@ -111,7 +125,19 @@ void pls1b_mov7_01(void *a0) {
     pls1b_mov7_sub(a0, temp_a1, M2C_FIELD(temp_a1, void **, 0x3B0));
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_mov7_02);
+void pls1b_mov7_02();
+void pls1b_mov7_02(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_01C[4] = 0;
+        if (wk->unk_005 == 2) {
+            daimon_char_set(wk);
+        } else {
+            s_daimon_char_set(wk);
+        }
+        wk->unk_005 -= 1;
+    }
+    ef_char_move(wk);
+}
 
 void pls1b_mov7_03();
 void pls1b_mov7_03(PLW *wk) {

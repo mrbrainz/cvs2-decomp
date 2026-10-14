@@ -15,7 +15,15 @@ void type00_move_0029C060();
 
 INCLUDE_ASM("asm/nonmatchings/type00_29BF40", pshl02_set);
 
-INCLUDE_ASM("asm/nonmatchings/type00_29BF40", pshl02_move);
+extern void (*pshl02_move_jmp_tbl__44[2])();
+void pshl02_move();
+void pshl02_move(void *arg0) {
+    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
+        Push_hitck();
+        return;
+    }
+    pshl02_move_jmp_tbl__44[M2C_FIELD(arg0, s8 *, 0x20)]();
+}
 
 void type00_move_0029C060(void *arg0) {
     type00_move_jmp_tbl__52[M2C_FIELD(arg0, s8 *, 4)]();

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void pls0a_die();
 s32 Push_work();
 void pls0a_ers();
@@ -30,13 +31,37 @@ void type01_mov_002777F0(PLW *wk) {
     type01_mov_tbl__93[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls0a", ty01_m00_00277810);
+void ty01_m00_00277810();
+void ty01_m00_00277810(PLW *wk) {
+    s16 temp_a0;
+
+    pl_rate_add();
+    M2C_FIELD(wk, f32 *, 0x60) = (f32) (M2C_FIELD(wk, f32 *, 0x60) - 0.033333335f);
+    temp_a0 = M2C_FIELD(wk, s16 *, 0x1C);
+    M2C_FIELD(wk, s16 *, 0x1C) = (s16) (temp_a0 - 1);
+    if (temp_a0 == 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls0a", type02_move);
 
 INCLUDE_ASM("asm/nonmatchings/pls0a", type02_int);
 
-INCLUDE_ASM("asm/nonmatchings/pls0a", type02_mov);
+void type02_mov();
+void type02_mov(PLW *wk) {
+    s16 temp_a0;
+
+    pl_rate_add();
+    M2C_FIELD(wk, f32 *, 0x60) = (f32) (M2C_FIELD(wk, f32 *, 0x60) - 0.0625f);
+    temp_a0 = M2C_FIELD(wk, s16 *, 0x1C);
+    M2C_FIELD(wk, s16 *, 0x1C) = (s16) (temp_a0 - 1);
+    if (temp_a0 == 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+    }
+}
 
 void pls0a_die(PLW *wk) {
     wk->unk_002[0] = 0;

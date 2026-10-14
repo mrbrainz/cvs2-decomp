@@ -77,7 +77,24 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_pcng_01);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_dcol);
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_reset_work);
+M2C_UNK ce_work_set();
+M2C_UNK cs_c_edit_loadinit_name();
+M2C_UNK cs_c_edit_plt_editinit();
+M2C_UNK cs_c_edit_plt_kage();
+M2C_UNK cs_c_edit_plt_makage();
+void ce_reset_work();
+void ce_reset_work(void) {
+    Work_init_all();
+    Texture_Init();
+    load(0x2D);
+    load(7);
+    cs_c_edit_plt_editinit();
+    cs_c_edit_loadinit_name();
+    sel_item00_set();
+    ce_work_set();
+    cs_c_edit_plt_kage();
+    cs_c_edit_plt_makage();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_save);
 

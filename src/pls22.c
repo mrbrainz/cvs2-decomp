@@ -9,7 +9,18 @@ INCLUDE_ASM("asm/nonmatchings/pls22", pls22_set2);
 
 INCLUDE_ASM("asm/nonmatchings/pls22", pls22_cyc_set);
 
-INCLUDE_ASM("asm/nonmatchings/pls22", pls22_move);
+s32 special_req_ck();
+extern void (*pls22_jmp_tbl__56[])();
+void pls22_move();
+void pls22_move(PLW *wk) {
+    if (wk->unk_001 != wk->owner->unk_001) {
+        Push_work();
+        return;
+    }
+    if (special_req_ck() == 0) {
+        pls22_jmp_tbl__56[wk->unk_01C[4]](wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls22", type00_move_00285EB0);
 

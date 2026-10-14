@@ -13,7 +13,15 @@ void pshl1c_ers();
 
 INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_00_set);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_00_move);
+extern void (*pshl1c_00_jmp_tbl__45[])();
+void pshl1c_00_move();
+void pshl1c_00_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl1c_00_jmp_tbl__45[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_00_int);
 
@@ -40,7 +48,15 @@ void pshl1c_00_die1(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_01_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_02_move);
+extern void (*pshl1c_02_jmp_tbl__119[])();
+void pshl1c_02_move();
+void pshl1c_02_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl1c_02_jmp_tbl__119[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_02_mov);
 
@@ -61,7 +77,15 @@ void pshl1c_02_die1(PLW *wk) {
     shell_char_move();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_03_move);
+extern void (*pshl1c_03_jmp_tbl__161[])();
+void pshl1c_03_move();
+void pshl1c_03_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl1c_03_jmp_tbl__161[wk->unk_004]();
+}
 
 void pshl1c_03_int();
 void pshl1c_03_int(PLW *wk) {
@@ -75,7 +99,15 @@ INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_03_mov);
 
 INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_03_die);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_04_move);
+extern void (*pshl1c_04_jmp_tbl__198[])();
+void pshl1c_04_move();
+void pshl1c_04_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl1c_04_jmp_tbl__198[wk->unk_004]();
+}
 
 void pshl1c_04_int();
 void pshl1c_04_int(PLW *wk) {
@@ -88,7 +120,15 @@ void pshl1c_04_int(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_04_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_05_move);
+extern void (*pshl1c_05_jmp_tbl__224[])();
+void pshl1c_05_move();
+void pshl1c_05_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl1c_05_jmp_tbl__224[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_05_int);
 

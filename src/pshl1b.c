@@ -13,19 +13,43 @@ void pshl1b_00_ers();
 
 INCLUDE_ASM("asm/nonmatchings/pshl1b", pshl1b_set);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1b", pshl1b_00_move);
+extern void (*pshl1b_00_jmp_tbl__45[])();
+void pshl1b_00_move();
+void pshl1b_00_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl1b_00_jmp_tbl__45[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl1b", pshl1b_00_int);
 
 INCLUDE_ASM("asm/nonmatchings/pshl1b", pshl1b_00_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1b", pshl1b_01_move);
+extern void (*pshl1b_01_jmp_tbl__90[])();
+void pshl1b_01_move();
+void pshl1b_01_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl1b_01_jmp_tbl__90[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl1b", pshl1b_01_int);
 
 INCLUDE_ASM("asm/nonmatchings/pshl1b", pshl1b_01_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1b", pshl1b_02_move);
+extern void (*pshl1b_02_jmp_tbl__142[])();
+void pshl1b_02_move();
+void pshl1b_02_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl1b_02_jmp_tbl__142[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl1b", pshl1b_02_int);
 

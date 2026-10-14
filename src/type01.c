@@ -15,7 +15,15 @@ void pshl16_ers();
 
 INCLUDE_ASM("asm/nonmatchings/type01", pshl16_set);
 
-INCLUDE_ASM("asm/nonmatchings/type01", pshl16_move);
+extern void (*pshl16_move_jmp_tbl__44[])();
+void pshl16_move();
+void pshl16_move(void *arg0) {
+    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s8 *, 1) != M2C_FIELD(arg0, s8 *, 1)) {
+        Push_hitck();
+        return;
+    }
+    pshl16_move_jmp_tbl__44[M2C_FIELD(arg0, s8 *, 0x20)]();
+}
 
 void type00_move_002A6A60(void *arg0) {
     type00_move_jmp_tbl__52_003948E0[M2C_FIELD(arg0, s8 *, 4)]();

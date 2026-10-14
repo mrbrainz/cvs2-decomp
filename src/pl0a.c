@@ -67,7 +67,21 @@ INCLUDE_ASM("asm/nonmatchings/pl0a", ty00_app01_001E1C60);
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", ty00_app02);
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", ty00_app03);
+M2C_UNK pls0a_set(PLW *, M2C_UNK, M2C_UNK);
+void ty00_app03();
+void ty00_app03(PLW *wk) {
+    s8 temp_a0;
+
+    pl_char_move(wk);
+    temp_a0 = wk->frm_03;
+    if (temp_a0 & 1) {
+        wk->frm_03 = temp_a0 & ~1;
+        pls0a_set(wk, 1, 0);
+    }
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+    }
+}
 
 extern void (*type01_app_tbl__125[])();
 void type01_app_001E1DD0();
@@ -120,7 +134,19 @@ INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sit_p00);
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sit_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sit_k02);
+void pl0a_sit_k02();
+void pl0a_sit_k02(PLW *wk) {
+    pl_atck_move();
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        wk->unk_090 = -0xE0000;
+        wk->unk_098 = 0x8000;
+        if (wk->dir != 0) {
+            wk->unk_090 = -wk->unk_090;
+            wk->unk_098 = -wk->unk_098;
+        }
+    }
+}
 
 void pl0a_sit_k03();
 void pl0a_sit_k03(PLW *wk) {
@@ -226,7 +252,18 @@ void pl0a_sp030(PLW *wk) {
     pl_at_mv_x(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sp031);
+M2C_UNK pls0a_set(PLW *, M2C_UNK, M2C_UNK);
+void pl0a_sp031();
+void pl0a_sp031(PLW *wk) {
+    pl_char_move(wk);
+    pl_at_mv_x(wk);
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        M2C_FIELD(wk, s16 *, 0x1C) = 0xC;
+        pls0a_set(wk, 2, 0);
+        pls0a_set(wk, 2, 1);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sp032);
 
@@ -385,7 +422,17 @@ INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sp0a0);
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sp0a1);
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sp0a2);
+void pl0a_sp0a2();
+void pl0a_sp0a2(PLW *wk) {
+    pl_char_move(wk);
+    if ((wk->unk_090 * wk->unk_098) < 0) {
+        pl_rate_add_x(wk);
+    }
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        pl_char_set(wk, 2, wk->unk_142 + 0x2C);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sp0a3);
 
@@ -447,7 +494,17 @@ INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sp0c0);
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sp0c1);
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sp0c2);
+void pl0a_sp0c2();
+void pl0a_sp0c2(PLW *wk) {
+    pl_char_move(wk);
+    if ((wk->unk_090 * wk->unk_098) < 0) {
+        pl_rate_add_x(wk);
+    }
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        pl_char_set(wk, 2, 0x3A);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sp0c3);
 

@@ -12,7 +12,15 @@ void pshl23_ers();
 
 INCLUDE_ASM("asm/nonmatchings/pshl23", pshl23_set);
 
-INCLUDE_ASM("asm/nonmatchings/pshl23", pshl23_move);
+extern void (*pshl23_jmp_tbl__53[])();
+void pshl23_move();
+void pshl23_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl23_jmp_tbl__53[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl23", pshl23_int);
 

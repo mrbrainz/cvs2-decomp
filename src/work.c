@@ -19,6 +19,13 @@ void Work_init_all_all(void) {
 
 INCLUDE_ASM("asm/nonmatchings/work", Player_work_init_sys);
 
-INCLUDE_ASM("asm/nonmatchings/work", Player_work_init);
+s32 pl_local_work_init(PLW *);
+s32 Player_work_init(s32 arg0) {
+    PLW *temp_s0;
+
+    temp_s0 = &player_work[arg0];
+    memset((s32) temp_s0, 0, 0x4CC);
+    return pl_local_work_init(temp_s0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/work", pl_local_work_init);

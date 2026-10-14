@@ -8,7 +8,15 @@ void pshl04_ers();
 
 INCLUDE_ASM("asm/nonmatchings/pshl04", pshl04_set);
 
-INCLUDE_ASM("asm/nonmatchings/pshl04", pshl04_move);
+extern void (*pshl04_move_jmp_tbl__44[2])();
+void pshl04_move();
+void pshl04_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl04_move_jmp_tbl__44[wk->unk_01C[4]]();
+}
 
 void type00_move_0029CFE0(PLW *wk) {
     type00_move_jmp_tbl__52_00394460[wk->unk_004]();

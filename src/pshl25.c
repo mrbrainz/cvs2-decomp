@@ -15,7 +15,15 @@ void pshl25_ers();
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_set);
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_00_move);
+extern void (*pshl25_00_jmp_tbl__54[])();
+void pshl25_00_move();
+void pshl25_00_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl25_00_jmp_tbl__54[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_00_int);
 
@@ -46,7 +54,15 @@ void pshl25_00_die2(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_01_move);
+extern void (*pshl25_01_jmp_tbl__176[])();
+void pshl25_01_move();
+void pshl25_01_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl25_01_jmp_tbl__176[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_01_int);
 
@@ -70,7 +86,15 @@ void pshl25_01_die1(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_02_move);
+extern void (*pshl25_02_jmp_tbl__226[])();
+void pshl25_02_move();
+void pshl25_02_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl25_02_jmp_tbl__226[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_02_int);
 
@@ -94,7 +118,15 @@ void pshl25_02_die1(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_03_move);
+extern void (*pshl25_03_jmp_tbl__273[])();
+void pshl25_03_move();
+void pshl25_03_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl25_03_jmp_tbl__273[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_03_int);
 
@@ -132,7 +164,15 @@ void pshl25_03_die1(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_04_move);
+extern void (*pshl25_04_jmp_tbl__373[])();
+void pshl25_04_move();
+void pshl25_04_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl25_04_jmp_tbl__373[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_04_int);
 
@@ -148,7 +188,15 @@ INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_04_01);
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_04_02);
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_05_move);
+extern void (*pshl25_05_jmp_tbl__436[])();
+void pshl25_05_move();
+void pshl25_05_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl25_05_jmp_tbl__436[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_05_int);
 
@@ -172,7 +220,15 @@ void pshl25_05_die1(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_06_move);
+extern void (*pshl25_06_jmp_tbl__495[])();
+void pshl25_06_move();
+void pshl25_06_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl25_06_jmp_tbl__495[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_06_int);
 
@@ -196,7 +252,15 @@ void pshl25_06_die1(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_07_move);
+extern void (*pshl25_07_jmp_tbl__549[])();
+void pshl25_07_move();
+void pshl25_07_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl25_07_jmp_tbl__549[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_07_int);
 

@@ -27,7 +27,20 @@ void GrooveEditMain(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ge", groove_edit00);
 
-INCLUDE_ASM("asm/nonmatchings/ge", groove_edit00_sub);
+void groove_edit00_sub();
+void groove_edit00_sub(void) {
+    Palette_Init();
+    Texture_Init();
+    Work_init_all();
+    LoadReqKill();
+    camera_init(3);
+    bg_set(0);
+    fog_init(0);
+    light_set(0);
+    nfInit(0);
+    load(0x32);
+    load(7);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", groove_edit01);
 

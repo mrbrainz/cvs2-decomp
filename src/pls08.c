@@ -57,7 +57,21 @@ void type01_mov(PLW *wk) {
     type01_mov_tbl__109[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls08", ty01_m00);
+M2C_UNK ef_char_set(PLW *, u8 *, M2C_UNK);
+void ty01_m00();
+void ty01_m00(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    ef_char_move();
+    pl_rate_add_y(wk);
+    if (temp_s0->frm_03 != 0) {
+        wk->unk_005 += 1;
+        temp_v1 = temp_s0->cd->anim;
+        ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 1);
+    }
+}
 
 void ty01_m01();
 void ty01_m01(PLW *wk) {

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*pls05_jmp_tbl__53[])();
 void type00_move_00276410();
 void pls05_ers();
@@ -23,7 +24,20 @@ void type00_mov_002764E0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls05", ty00_m00_00276500);
 
-INCLUDE_ASM("asm/nonmatchings/pls05", ty00_m01_00276590);
+void ty00_m01_00276590();
+void ty00_m01_00276590(PLW *wk) {
+    s16 temp_a0;
+
+    pl_rate_add();
+    M2C_FIELD(wk, s32 *, 0x28) = 0x20;
+    M2C_FIELD(wk, f32 *, 0x60) = (f32) (M2C_FIELD(wk, f32 *, 0x60) - 0.033333335f);
+    temp_a0 = M2C_FIELD(wk, s16 *, 0x1C);
+    M2C_FIELD(wk, s16 *, 0x1C) = (s16) (temp_a0 - 1);
+    if (temp_a0 == 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+    }
+}
 
 void pls05_die(PLW *wk) {
     wk->unk_004 += 1;

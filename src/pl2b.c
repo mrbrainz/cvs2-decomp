@@ -75,7 +75,21 @@ void pl2b_appear10(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_appear11);
 
-INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_appear12);
+void pl2b_appear12();
+void pl2b_appear12(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        if (M2C_FIELD(wk, s16 *, 0x1FC) == 0) {
+            wk->unk_004 = 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+            wk->unk_1B4[0] = 0;
+            pl_char_set(wk, 0, 0);
+        }
+    } else {
+        pl_char_move(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_atck);
 
@@ -292,7 +306,16 @@ INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_sp73);
 
 INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_nage);
 
-INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_nage0);
+void pl2b_nage0();
+void pl2b_nage0(PLW *wk) {
+    wk->step += 1;
+    if (wk->unk_1DA[2] == 0) {
+        wk->dir ^= 1;
+        pl_char_set(wk, 2, 1);
+        return;
+    }
+    pl_char_set(wk, 2, 2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_nage1);
 

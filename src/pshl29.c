@@ -14,7 +14,15 @@ void pshl29_ers();
 
 INCLUDE_ASM("asm/nonmatchings/pshl29", pshl29_set);
 
-INCLUDE_ASM("asm/nonmatchings/pshl29", pshl29_move);
+extern void (*pshl29_move_jmp_tbl__44[])();
+void pshl29_move();
+void pshl29_move(PLW *wk) {
+    if (wk->owner->unk_001 != wk->unk_001) {
+        Push_hitck();
+        return;
+    }
+    pshl29_move_jmp_tbl__44[wk->unk_01C[4]]();
+}
 
 void type00_move_002B77D0(PLW *wk) {
     type00_move_jmp_tbl__52_003952C0[wk->unk_004]();

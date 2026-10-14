@@ -76,7 +76,20 @@ INCLUDE_ASM("asm/nonmatchings/tk_306FE0", fight_appear);
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", herecome_open);
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", disp_1line_set);
+void *tk_eff_set(M2C_UNK, M2C_UNK, M2C_UNK *);
+extern s8 FONT_MOVE_END;
+extern u8 cm_1line_font[];
+extern u8 cm_1line_icon[];
+extern u8 cm_1line_kabe[];
+void disp_1line_set();
+void disp_1line_set(s32 arg0) {
+    if (!(arg0 & 0xFF)) {
+        FONT_MOVE_END = 0;
+    }
+    M2C_FIELD(tk_eff_set(1, 0, (void *)cm_1line_icon), s8 *, 2) = 0;
+    M2C_FIELD(tk_eff_set(1, 0, (void *)cm_1line_kabe), s8 *, 2) = 0;
+    M2C_FIELD(tk_eff_set(1, 0, (void *)cm_1line_font), s8 *, 2) = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", cm_1line_font);
 

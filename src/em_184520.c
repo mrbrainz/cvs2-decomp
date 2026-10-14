@@ -893,7 +893,20 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", em_move07);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_move08);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_move09);
+void em_move09();
+void em_move09(PLW *wk) {
+    if (em_yoke_ck() != 0) {
+        em_yoke_set(wk);
+        return;
+    }
+    if (wk->unk_1D6 == 0) {
+        em_move_exit(wk);
+        return;
+    }
+    if (M2C_FIELD(wk, s32 *, 0x3AC) == 0) {
+        em_move_exit(wk);
+    }
+}
 
 void em_move0a();
 void em_move0a(s32 arg0) {

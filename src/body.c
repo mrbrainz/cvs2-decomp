@@ -126,9 +126,36 @@ void ToSelect(void) {
     Sys->unk_03B[0xC9] = 3;
 }
 
-INCLUDE_ASM("asm/nonmatchings/body", ToFileSelect);
+extern s8 result_flag;
+void ToFileSelect();
+void ToFileSelect(void) {
+    result_flag = 0;
+    Sys->unk_030 = -0x80;
+    Sys->unk_000[0] = 3;
+    Sys->unk_000[1] = 7;
+    Sys->unk_000[2] = 0;
+    Sys->unk_000[3] = 0;
+    Sys->unk_000[4] = 0;
+    Sys->unk_000[3] = 0;
+    Sys->unk_000[5] = 0;
+    Sys->unk_000[6] = 0;
+    Sys->unk_000[7] = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/body", ToFileSelect2);
+void ToFileSelect2();
+void ToFileSelect2(void) {
+    result_flag = 1;
+    Sys->unk_030 = -0x80;
+    Sys->unk_000[0] = 3;
+    Sys->unk_000[1] = 7;
+    Sys->unk_000[2] = 0;
+    Sys->unk_000[3] = 0;
+    Sys->unk_000[4] = 0;
+    Sys->unk_000[3] = 0;
+    Sys->unk_000[5] = 0;
+    Sys->unk_000[6] = 0;
+    Sys->unk_000[7] = 0;
+}
 
 void ToReplayResult();
 void ToReplayResult(void) {
