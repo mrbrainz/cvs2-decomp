@@ -9,7 +9,79 @@ INCLUDE_ASM("asm/nonmatchings/dm", pl_na_check);
 
 INCLUDE_ASM("asm/nonmatchings/dm", player_check);
 
-INCLUDE_ASM("asm/nonmatchings/dm", pl_ck_sub);
+/* Attacker wk's current attack box vs defender em's head/body/foot hurtboxes. */
+void pl_ck_sub(PLW *wk, PLW *em) {
+    ATKBOX *ab;
+    s16 d;
+
+    ab = &wk->atk_tbl[wk->frame->atk_idx];
+    wk->hit_parts = 0;
+    if (em->unk_157 && !em->unk_1CE && ab->unk_1F < em->unk_183 && !wk->unk_15A) return;
+    if (wk->unk_000 != 1) return;
+    if (wk->unk_14C) return;
+    if (wk->unk_15E) return;
+    if (vs_no_hit_ck(em) != 1) return;
+    if (!wk->unk_15D && em->frame->unk_0D == -1) return;
+    if (wk->frame->atk_idx) {
+        if (at_shl_ck(wk) == 1 || em->unk_19D != ab->unk_0E) {
+            if (em->hurt_idx[0]) {
+                if (hit_range_ck(wk, em, &ab->box, &em->hurt_tbl[0][em->hurt_idx[0]]) == 1) {
+                    wk->hit_parts += 1;
+                    em->hit_pos[0].x_other = em->hit_x_other;
+                    em->hit_pos[0].x_self = em->hit_x_self;
+                    d = em->hit_x_other - em->hit_x_self;
+                    if (d < 0) d = -d;
+                    em->hit_dist[0] = d;
+                    em->hit_pos[0].y_other = em->hit_y_other;
+                    em->hit_pos[0].y_self = em->hit_y_self;
+                    d = em->hit_y_other - em->hit_y_self;
+                    if (d < 0) d = -d;
+                    em->hit_dist[0] += d;
+                }
+            }
+            if (em->hurt_idx[1]) {
+                if (hit_range_ck(wk, em, &ab->box, &em->hurt_tbl[1][em->hurt_idx[1]]) == 1) {
+                    wk->hit_parts += 2;
+                    em->hit_pos[1].x_other = em->hit_x_other;
+                    em->hit_pos[1].x_self = em->hit_x_self;
+                    d = em->hit_x_other - em->hit_x_self;
+                    if (d < 0) d = -d;
+                    em->hit_dist[1] = d;
+                    em->hit_pos[1].y_other = em->hit_y_other;
+                    em->hit_pos[1].y_self = em->hit_y_self;
+                    d = em->hit_y_other - em->hit_y_self;
+                    if (d < 0) d = -d;
+                    em->hit_dist[1] += d;
+                }
+            }
+            if (em->hurt_idx[2]) {
+                if (hit_range_ck(wk, em, &ab->box, &em->hurt_tbl[2][em->hurt_idx[2]]) == 1) {
+                    wk->hit_parts += 4;
+                    em->hit_pos[2].x_other = em->hit_x_other;
+                    em->hit_pos[2].x_self = em->hit_x_self;
+                    d = em->hit_x_other - em->hit_x_self;
+                    if (d < 0) d = -d;
+                    em->hit_dist[2] = d;
+                    em->hit_pos[2].y_other = em->hit_y_other;
+                    em->hit_pos[2].y_self = em->hit_y_self;
+                    d = em->hit_y_other - em->hit_y_self;
+                    if (d < 0) d = -d;
+                    em->hit_dist[2] += d;
+                }
+            }
+            if (wk->hit_parts) {
+                em->hit_atk = ab;
+                em->hit_from = wk;
+            }
+        }
+    }
+    if (_isdip(0, 6)) {
+        wk->hit_parts += 1;
+        em->unk_144 = 0;
+        em->hit_atk = wk->atk_tbl + 1;
+        em->hit_from = wk;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", dist_init);
 
@@ -237,6 +309,8 @@ s32 hit_range_ck(PLW *wk1, PLW *wk2, HITBOX *b1, HITBOX *b2) {
 
 INCLUDE_ASM("asm/nonmatchings/dm", hit_range_ck2);
 
-INCLUDE_ASM("asm/nonmatchings/dm", at_shl_ck);
+s32 at_shl_ck(PLW *wk) {
+    return wk->unk_003 != 0xFF;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", dm_die_ck);

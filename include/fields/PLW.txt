@@ -1,0 +1,35 @@
+# PLW field list -> include/plw.h via tools/gen_struct.py. Names UNVERIFIED unless noted; evidence in comments / NOTES.md.
+0x000 s8 unk_000            # pl_ck_sub: must be 1 for attacker (active?)
+0x003 u8 unk_003            # at_shl_ck: != 0xFF => true (shell/projectile owner?)
+0x007 s8 step               # sub-state index, pl22_win switches on it
+0x03E s16 pos_x             # hit_range_ck adds box x offset
+0x042 s16 pos_y             # hit_range_ck adds box y offset
+0x0A4 s8 dir                # non-zero mirrors box x offset (hit_range_ck); set from unk_1B6 (pl22_win0)
+0x0B8 PL_FRAME* frame       # current animation frame data
+0x143 u8 hit_parts          # pl_ck_sub (attacker): +1 head, +2 body, +4 foot hurtbox touched
+0x144 s16 unk_144           # pl_ck_sub: cleared on defender in the _isdip(0,6) debug hit
+0x14C u8 unk_14C            # pl_ck_sub: attacker must have 0
+0x157 s8 unk_157            # pl_ck_sub: defender gate (with unk_1CE, unk_183)
+0x15A s16 unk_15A           # pl_ck_sub: attacker; non-zero bypasses the unk_157 gate
+0x15D s8 unk_15D            # pl_ck_sub: attacker; non-zero ignores defender frame->unk_0D == -1
+0x15E s8 unk_15E            # pl_ck_sub: attacker must have 0
+0x160 HITBOX* hurt_tbl[3]   # hurtbox tables: [0] head, [1] body, [2] foot (pl_ck_sub, hit_mark_*)
+0x170 ATKBOX* atk_tbl       # attack box table, 32-byte entries, indexed by frame->atk_idx
+0x178 u8* hurt_idx          # current frame's index into hurt_tbl[0..2]; 0 = part absent
+0x183 u8 unk_183            # pl_ck_sub: defender; compared with atk->unk_1F
+0x19D u8 unk_19D            # pl_ck_sub: defender; equal to atk->unk_0E => no hit (unless at_shl_ck)
+0x1AF u8 unk_1AF            # cmd_sp_upper_ck: set to 1 on super
+0x1B6 u8 unk_1B6
+0x1CE s8 unk_1CE            # pl_ck_sub: defender gate
+0x1D6 u8 unk_1D6            # cmd_sp_upper_ck: must be 0 to allow super
+0x1D9 u8 unk_1D9            # pl22_win2: index into win_chr_tbl
+0x200 s16 unk_200           # cmd_sp_upper_ck: set to 3
+0x214 s16 hit_x_other       # hit_range_ck: world x of the other box (written on the 2nd PLW arg)
+0x216 s16 hit_x_self
+0x218 s16 hit_y_other
+0x21A s16 hit_y_self
+0x21C HITPOS hit_pos[3]     # per hurtbox part, saved by pl_ck_sub, restored by hit_mark_head/body/foot
+0x234 s16 hit_dist[3]       # |dx|+|dy| per part (lh in pl_ck_sub); hit_mark_set compares with lhu, picks the smallest
+0x2D8 s8 unk_2D8[4]         # cmd_sp_upper_ck: passed to cmd_236236p_check/combo_punch; size unknown
+0x398 ATKBOX* hit_atk       # defender: attack entry that hit (pl_ck_sub); hit_checker -> dm_data_set if set
+0x39C PLW* hit_from         # defender: attacking PLW (pl_ck_sub)
