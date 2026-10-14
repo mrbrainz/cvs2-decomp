@@ -9,6 +9,10 @@
 0x018 PLW* owner             # calc_main: damage source when at_shl_ck(wk) (projectile's owner)
 0x03E s16 pos_x             # hit_range_ck adds box x offset
 0x042 s16 pos_y             # hit_range_ck adds box y offset
+0x090 s32 unk_090            # dm_rate_set: = dm_vector_tbl[.][0], negated when unk_185 == 0 (x speed?)
+0x094 s32 unk_094            # dm_rate_set: = dm_vector_tbl[.][2]
+0x098 s32 unk_098            # dm_rate_set: = dm_vector_tbl[.][1], negated when unk_185 == 0 (x accel?)
+0x09C s32 unk_09C            # dm_rate_set: = dm_vector_tbl[.][3]
 0x0A0 CHAR_DATA* cd          # &pl_table_bin[slot] (load_player, pl_local_work_init)
 0x0A4 s8 dir                # non-zero mirrors box x offset (hit_range_ck); set from unk_1B6 (pl22_win0)
 0x0AF s8 unk_0AF            # damage_set: index into hit_keeper[]

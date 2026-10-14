@@ -64,3 +64,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | dm_set_sleep | 0x148170 | matched | src/dm.c; sets reaction type +0x187 |
 | dm_set_tobi | 0x147F30 | matched | src/dm.c; sets reaction type +0x187 |
 | dm_set_vec | 0x147FC0 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_rate_set | 0x26F610 | matched | src/pl_266FC0.c; launch velocity from dm_bound_tbl/dm_vector_tbl |
+| hit_back_sub | 0x26F6F0 | close | try/hit_back_sub_close.c (gitignored): logic exact, only kind/keeper base regs a1<->a2 swapped |

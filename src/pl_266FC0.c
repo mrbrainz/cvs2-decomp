@@ -1,4 +1,8 @@
 #include "common.h"
+#include "plw.h"
+
+extern u8 dm_bound_tbl[];
+extern s32 dm_vector_tbl[][4];
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", player_move);
 
@@ -350,7 +354,19 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_move1_exit);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_chr_dir_set);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_rate_set);
+void dm_rate_set(PLW *wk, s32 kind) {
+    s32 *v = dm_vector_tbl[(dm_bound_tbl + kind)[(u8)wk->unk_18B * 2]];
+
+    if (wk->unk_185 == 0) {
+        wk->unk_090 = -v[0];
+        wk->unk_098 = -v[1];
+    } else {
+        wk->unk_090 = v[0];
+        wk->unk_098 = v[1];
+    }
+    wk->unk_094 = v[2];
+    wk->unk_09C = v[3];
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_sleep_set);
 

@@ -92,7 +92,11 @@ typedef struct PLW {
     /* 0x03E */ s16 pos_x; /* hit_range_ck adds box x offset */
     /* 0x040 */ s8 unk_040[0x2];
     /* 0x042 */ s16 pos_y; /* hit_range_ck adds box y offset */
-    /* 0x044 */ s8 unk_044[0x5c];
+    /* 0x044 */ s8 unk_044[0x4c];
+    /* 0x090 */ s32 unk_090; /* dm_rate_set: = dm_vector_tbl[.][0], negated when unk_185 == 0 (x speed?) */
+    /* 0x094 */ s32 unk_094; /* dm_rate_set: = dm_vector_tbl[.][2] */
+    /* 0x098 */ s32 unk_098; /* dm_rate_set: = dm_vector_tbl[.][1], negated when unk_185 == 0 (x accel?) */
+    /* 0x09C */ s32 unk_09C; /* dm_rate_set: = dm_vector_tbl[.][3] */
     /* 0x0A0 */ CHAR_DATA *cd; /* &pl_table_bin[slot] (load_player, pl_local_work_init) */
     /* 0x0A4 */ s8 dir; /* non-zero mirrors box x offset (hit_range_ck); set from unk_1B6 (pl22_win0) */
     /* 0x0A5 */ s8 unk_0A5[0xa];
@@ -257,6 +261,10 @@ PLW_CHECK(PLW, step, 0x7);
 PLW_CHECK(PLW, owner, 0x18);
 PLW_CHECK(PLW, pos_x, 0x3e);
 PLW_CHECK(PLW, pos_y, 0x42);
+PLW_CHECK(PLW, unk_090, 0x90);
+PLW_CHECK(PLW, unk_094, 0x94);
+PLW_CHECK(PLW, unk_098, 0x98);
+PLW_CHECK(PLW, unk_09C, 0x9c);
 PLW_CHECK(PLW, cd, 0xa0);
 PLW_CHECK(PLW, dir, 0xa4);
 PLW_CHECK(PLW, unk_0AF, 0xaf);
