@@ -1,5 +1,14 @@
 #include "common.h"
 #include "plw.h"
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+extern s32 mc_vm_f;
+void vm_disp_ck();
 extern void (*mc_card_move__1213[])();
 void mc_card_move();
 #include "m2c.h"
@@ -39,7 +48,9 @@ INCLUDE_ASM("asm/nonmatchings/mc", vm_port_ck);
 
 INCLUDE_ASM("asm/nonmatchings/mc", vm_port_ck2);
 
-INCLUDE_ASM("asm/nonmatchings/mc", vm_disp_ck);
+void vm_disp_ck(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 2) = (s8) (!(mc_vm_f & (1 << M2C_FIELD(arg0, u8 *, 0x21))) ? 0 : 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", vm_ok_ck);
 

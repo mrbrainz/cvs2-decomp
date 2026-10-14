@@ -1,5 +1,13 @@
 #include "common.h"
 #include "plw.h"
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+void pl23_se_init();
 void vs27_appear0();
 #include "m2c.h"
 void pl23_win0();
@@ -214,6 +222,8 @@ INCLUDE_ASM("asm/nonmatchings/pl23", pl23_nage3);
 
 INCLUDE_ASM("asm/nonmatchings/pl23", pl23_nage4);
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_se_init);
+void pl23_se_init(PLW *wk) {
+    M2C_FIELD(wk, s32 *, 0x3C0) = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl23", pl23_se_set);

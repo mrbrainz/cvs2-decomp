@@ -1,5 +1,13 @@
 #include "common.h"
 #include "plw.h"
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+void cs_main_menu00();
 extern void (*cs_menu_move_jp__432[])();
 void cs_menu_move();
 #include "m2c.h"
@@ -7,7 +15,10 @@ s32 joy_ok_ck_sub();
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", MainMenu);
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_main_menu00);
+void cs_main_menu00(void) {
+    Sys->unk_000[1] = 1;
+    M2C_FIELD(Sys, s16 *, 0x16) = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_main_menu01);
 

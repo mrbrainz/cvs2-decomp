@@ -1,5 +1,13 @@
 #include "common.h"
 #include "plw.h"
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+void esel_work_mov00();
 extern void (*esel_work_jmp__1531[])();
 void esel_work_move();
 #include "m2c.h"
@@ -94,7 +102,9 @@ void esel_work_move(void *arg0) {
     esel_work_jmp__1531[M2C_FIELD(arg0, s8 *, 0x20)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov00);
+void esel_work_mov00(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 2) = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov01);
 

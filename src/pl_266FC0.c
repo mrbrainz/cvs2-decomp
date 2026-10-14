@@ -1,5 +1,16 @@
 #include "common.h"
 #include "plw.h"
+void psyco_set();
+void poison_set();
+void fire_set();
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+void elec_set();
 void sleep_param_set();
 s32 pl_turn_ck();
 void pl_sit_set();
@@ -304,13 +315,25 @@ void dm_nage(PLW *wk) {
     dm_down();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", fire_set);
+void fire_set(void *a0) {
+    M2C_FIELD(a0, s8 *, 0x195) = 1;
+    ef_fire_set(a0, (void *)1);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", elec_set);
+void elec_set(void *a0) {
+    M2C_FIELD(a0, s8 *, 0x195) = 3;
+    ef_fire_set(a0, (void *)3);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", psyco_set);
+void psyco_set(void *a0) {
+    M2C_FIELD(a0, s8 *, 0x195) = 2;
+    ef_fire_set(a0, (void *)2);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", poison_set);
+void poison_set(void *a0) {
+    M2C_FIELD(a0, s8 *, 0x195) = 4;
+    ef_fire_set(a0, (void *)3);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_fire);
 

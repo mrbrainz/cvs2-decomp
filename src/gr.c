@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+void gr_col_set33_init();
 extern void (*replay_work_move_jp__501[])();
 void replay_work_move();
 #include "m2c.h"
@@ -75,7 +76,14 @@ INCLUDE_ASM("asm/nonmatchings/gr", gr_col_set3);
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_col_set33);
 
-INCLUDE_ASM("asm/nonmatchings/gr", gr_col_set33_init);
+void gr_col_set33_init(void *arg0) {
+    M2C_FIELD(arg0, s16 *, 0x1C) = 0;
+    M2C_FIELD(arg0, s16 *, 0x1E) = 0;
+    M2C_FIELD(arg0, s32 *, 0x60) = 0x3F800000;
+    M2C_FIELD(arg0, s32 *, 0x64) = 0x3F800000;
+    M2C_FIELD(arg0, s32 *, 0x68) = 0x3F800000;
+    M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
+}
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_col_set33_init2);
 

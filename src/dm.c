@@ -237,7 +237,9 @@ void dm_data_set(PLW *atk, PLW *def) {
     sp_point_set(def);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", score_set);
+void score_set(PLW *def) {
+
+}
 
 /* Hit spark on the hurtbox part with the smallest contact distance. */
 void hit_mark_set(PLW *wk) {

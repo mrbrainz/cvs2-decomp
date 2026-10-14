@@ -1,5 +1,13 @@
 #include "common.h"
 #include "plw.h"
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+void ge_model_020_sub();
 extern void (*gr_mode_move_jp__751[])();
 void gr_edit_move();
 #include "m2c.h"
@@ -133,7 +141,11 @@ INCLUDE_ASM("asm/nonmatchings/ge", ge_model_019);
 
 INCLUDE_ASM("asm/nonmatchings/ge", ge_model_020);
 
-INCLUDE_ASM("asm/nonmatchings/ge", ge_model_020_sub);
+void ge_model_020_sub(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0x64) = 0x3F800000;
+    M2C_FIELD(arg0, s32 *, 0x68) = 0x3F48B439;
+    M2C_FIELD(arg0, s32 *, 0x6C) = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", ge_mes_disp);
 

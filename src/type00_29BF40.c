@@ -1,5 +1,14 @@
 #include "common.h"
 #include "plw.h"
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+M2C_UNK Push_hitck();
+void pshl02_ers();
 extern void (*type00_move_jmp_tbl__52[])();
 void type00_move_0029C060();
 #include "m2c.h"
@@ -30,4 +39,7 @@ INCLUDE_ASM("asm/nonmatchings/type00_29BF40", type01_mov_0029C4C0);
 
 INCLUDE_ASM("asm/nonmatchings/type00_29BF40", pshl02_die);
 
-INCLUDE_ASM("asm/nonmatchings/type00_29BF40", pshl02_ers);
+void pshl02_ers(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 2) = 0;
+    Push_hitck();
+}

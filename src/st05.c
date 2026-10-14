@@ -1,5 +1,13 @@
 #include "common.h"
 #include "plw.h"
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+void st05_00_move();
 extern void (*st05_wk_jmp_tbl__38[])();
 void st05_wk_move();
 #include "m2c.h"
@@ -8,7 +16,9 @@ void st05_wk_move(void *arg0) {
     st05_wk_jmp_tbl__38[M2C_FIELD(arg0, s8 *, 0x20)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_00_move);
+void st05_00_move(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 2) = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/st05", ship_se_req);
 

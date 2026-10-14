@@ -1,5 +1,14 @@
 #include "common.h"
 #include "plw.h"
+void pls1b_mov7_04();
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+void pls1b_mov7_01();
 void pls1b_die();
 #include "m2c.h"
 s32 Push_work();
@@ -63,13 +72,23 @@ INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_mov7);
 
 INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_mov7_00);
 
-INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_mov7_01);
+void pls1b_mov7_01(void *a0) {
+    void *temp_a1;
+
+    temp_a1 = M2C_FIELD(a0, void **, 0x18);
+    pls1b_mov7_sub(a0, temp_a1, M2C_FIELD(temp_a1, void **, 0x3B0));
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_mov7_02);
 
 INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_mov7_03);
 
-INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_mov7_04);
+void pls1b_mov7_04(void *a0) {
+    void *temp_a2;
+
+    temp_a2 = M2C_FIELD(a0, void **, 0x18);
+    pls1b_mov7_sub(a0, M2C_FIELD(temp_a2, void **, 0x3B0), temp_a2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_mov7_05);
 
