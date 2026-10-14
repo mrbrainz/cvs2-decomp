@@ -3,4 +3,12 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 
 | Function | Addr | Status | Notes |
 |---|---|---|---|
-| pl22_win1 | 0x2360E0 | matched | src/pl22.c, -O4; full rebuild byte-identical. Field names UNVERIFIED (PLW.step, SYS.unk_125) |
+| pl22_win | 0x2360A0 | matched | src/pl22.c; static fn table pl22_win_tbl moved to C |
+| pl22_win0 | 0x2360C0 | matched | src/pl22.c |
+| pl22_win1 | 0x2360E0 | matched | src/pl22.c. Field names UNVERIFIED (PLW.step, SYS.unk_125) |
+| pl22_win2 | 0x236110 | matched | src/pl22.c; static win_chr_tbl moved to C |
+| pl22_win3 | 0x236140 | matched | src/pl22.c |
+| cmd_sp_upper_ck | 0x236BA0 | matched | src/pl22.c |
+| atck_dist_calc | 0x18B3D0 | matched (scratch) | tools/flagtests only (flag evidence), not in src yet |
+| count_byte_kana_buf | 0x358390 | matched (scratch) | tools/flagtests only |
+| get_tbl_num | 0x166720 | matched (scratch) | tools/flagtests only |

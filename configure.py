@@ -6,7 +6,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 PY = ".venv/bin/python"
 BASENAME = "SLUS_202.46"
 TARGET = f"disc/{BASENAME}"
-MWCC_FLAGS = "-O4 -c"  # UNVERIFIED: -O3/-O4 both match so far
+MWCC_FLAGS = "-O3,p -c"  # see NOTES.md "Compiler flags"
 CROSS = "mipsel-linux-gnu-"
 AS_FLAGS = "-EL -march=r5900 -mabi=eabi -G0 -no-pad-sections -Iinclude"
 # Per-TU data asm (asm/data): the bytes already carry the original layout, so drop
@@ -25,7 +25,9 @@ def main():
         subprocess.check_call([".venv/bin/splat", "split", "config/cvs2.yaml"])
         subprocess.check_call([PY, "-I", "tools/fix_vu0.py", "asm"])
         subprocess.check_call([PY, "-I", "tools/fix_jtbl.py", "asm/data"])
+        subprocess.check_call([PY, "-I", "tools/strip_c_data.py", "config/c_data.txt", "asm/data"])
 
+    patch_ld(f"build/{BASENAME}.ld")
     n = []
     w = n.append
     w(f"""cflags = {MWCC_FLAGS} -Iinclude
@@ -71,6 +73,24 @@ rule check
     with open("build.ninja", "w") as f:
         f.write("\n".join(n))
     write_objdiff()
+
+
+def patch_ld(path):
+    """Link each C file's data sections right before its TU's asm data (idempotent).
+    Compiler-emitted data (static tables) of matched functions moves from asm/data
+    into C, so it must sit at the start of the TU's section. Data that sits later
+    in the section has to stay in asm until everything before it is in C."""
+    pat = re.compile(r"^(\s*)build/asm/data/(\S+)\.(data|rodata|sdata|sbss)\.s\.o\(\.\3\);$", re.M)
+    s = open(path).read()
+    def sub(m):
+        ind, tu, sec = m.groups()
+        c = f"build/src/{tu}.c.o(.{sec});"
+        if not os.path.exists(f"src/{tu}.c") or s[:m.start()].rstrip().endswith(c):
+            return m.group(0)
+        return f"{ind}{c}\n{m.group(0)}"
+    t = pat.sub(sub, s)
+    if t != s:
+        open(path, "w").write(t)
 
 
 def write_objdiff():

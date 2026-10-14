@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Compile one scratch C file and diff it against a splat .s (normalized: relocs, branch
+targets, nop/b/bnez aliases). Usage:
+  tools/cmpfn.py asm/nonmatchings/<tu>/<fn>.s <dir>/<fn>.c "-c -O3,p" [-v]
+Runs MWCC with stdin=/dev/null (wibo blocks on an inherited tty stdin)."""
+import re, subprocess, sys
+tgt, src, flags = sys.argv[1], sys.argv[2], sys.argv[3]
+import os
+os.makedirs("build/try", exist_ok=True)
+fn = os.path.splitext(os.path.basename(src))[0]
+def norm(m, ops):
+    ops = ops.replace("$", "").replace(" ", "")
+    ops = re.sub(r"-?0x[0-9a-fA-F]+", lambda x: str(int(x.group(0), 16)), ops)
+    if m in ("jal", "j") or m.startswith("b"):  # targets differ
+        ops = ",".join(o for o in ops.split(",") if o in REGS)
+    ops = re.sub(r"%(hi|lo|gp_rel)\([^)]*\)", "0", ops)
+    if m in ("lui",): ops = ops.split(",")[0]
+    r = f"{m} {ops}"
+    r = {"sll zero,zero,0": "nop "}.get(r, r)
+    r = re.sub(r"^beq zero,zero$", "b ", r)
+    r = re.sub(r"^(bne|beq) (\w+),zero$", lambda x: x.group(1)+"z "+x.group(2), r)
+    return r
+REGS = {"zero","at","v0","v1","a0","a1","a2","a3","t0","t1","t2","t3","t4","t5","t6","t7","s0","s1","s2","s3","s4","s5","s6","s7","t8","t9","gp","sp","fp","ra","s8"}
+a = []
+for l in open(tgt):
+    m = re.match(r"\s+/\*.*?\*/\s+(\S+)\s*(.*)", l)
+    if m: a.append(norm(m.group(1), m.group(2)))
+o = f"build/try/{fn}.o"
+subprocess.run(f"MWCIncludes=. .venv/bin/python tools/mwccgap/mwccgap.py {src} {o} --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/wibo-macos --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc {flags} -Iinclude", shell=True, check=True, stdout=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+d = subprocess.run(["mipsel-linux-gnu-objdump", "-d", "--no-show-raw-insn", "-M", "no-aliases", o], capture_output=True, text=True).stdout
+b = []
+for l in d.splitlines():
+    m = re.match(r"\s+[0-9a-f]+:\s+(\S+)\s*(.*)", l)
+    if m:
+        ops = re.sub(r"\(([a-z0-9]+)\)", r"(\1)", m.group(2)).split("<")[0].strip()
+        b.append(norm(m.group(1), ops))
+while a and a[-1].strip() == "nop": a.pop()
+while b and b[-1].strip() == "nop": b.pop()
+import difflib
+diff = list(difflib.unified_diff(a, b, "target", flags, lineterm="", n=1))
+print(f"{flags}: {'MATCH' if not diff else str(sum(1 for x in diff if x[:1] in '+-')-2)+' diff lines'}")
+if diff and "-v" in sys.argv: print("\n".join(diff[:60]))

@@ -3,9 +3,22 @@
 
 INCLUDE_ASM("asm/nonmatchings/pl22", pl22_init);
 
-INCLUDE_ASM("asm/nonmatchings/pl22", pl22_win);
+void pl22_win0(PLW *wk);
+void pl22_win1(PLW *wk);
+void pl22_win2(PLW *wk);
+void pl22_win3(PLW *wk);
+void score_wait_wait(PLW *wk); /* UNVERIFIED signature */
 
-INCLUDE_ASM("asm/nonmatchings/pl22", pl22_win0);
+void pl22_win(PLW *wk) {
+    static void (*pl22_win_tbl[])(PLW *) = { pl22_win0, pl22_win1, pl22_win2, pl22_win3 };
+    pl22_win_tbl[wk->step](wk);
+}
+
+void pl22_win0(PLW *wk) {
+    wk->step++;
+    wk->unk_0A4 = wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 void pl22_win1(PLW *wk) {
     if (Sys->unk_125 == 0) {
@@ -14,9 +27,15 @@ void pl22_win1(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl22", pl22_win2);
+void pl22_win2(PLW *wk) {
+    static u8 win_chr_tbl[16] = { 0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3 };
+    wk->step++;
+    pl_char_set(wk, 0, win_chr_tbl[wk->unk_1D9] + 0x2C);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl22", pl22_win3);
+void pl22_win3(PLW *wk) {
+    score_wait_wait(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl22", pl22_appear);
 
@@ -52,7 +71,18 @@ INCLUDE_ASM("asm/nonmatchings/pl22", pl22_jatck_set);
 
 INCLUDE_ASM("asm/nonmatchings/pl22", pl22_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl22", cmd_sp_upper_ck);
+s32 cmd_sp_upper_ck(PLW *wk) {
+    s8 *cmd = wk->unk_2D8;
+    if (cmd_236236p_check(wk, cmd) == 1 && super_ck(wk) == 1 && wk->unk_1D6 == 0 && super_ok_ck(wk) == 1) {
+        pl_super_set(wk);
+        wk->unk_200 = 3;
+        wk->unk_0A4 = wk->unk_1B6;
+        wk->unk_1AF = 1;
+        combo_punch(wk, cmd);
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl22", cmd_sp_ranbu_ck);
 

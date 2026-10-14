@@ -1,0 +1,4 @@
+# Data symbols now defined in C (compiler-emitted static tables of matched functions).
+# tools/strip_c_data.py removes them from asm/data after every split.
+pl22_win_tbl__42
+win_chr_tbl__57_00390430
