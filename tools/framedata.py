@@ -62,6 +62,12 @@ def shared_labels():
         for kd, _ in values(kind):
             for n, st in values(no):
                 out.setdefault((kd, n), set()).add(fn)
+    for tu, fn, kind, vals, tbl in table_calls_ok("*"):
+        if re.match(r"pl[0-9a-f]{2}", tu):
+            continue
+        for kd, _ in values(kind):
+            for n in vals:
+                out.setdefault((kd, n), set()).add(f"{fn} [{tbl}]")
     return {k: "shared: " + ", ".join(sorted(v)[:4]) + (" ..." if len(v) > 4 else "") for k, v in out.items()}
 
 
@@ -113,7 +119,26 @@ def char_labels(ch):
         for kd, _ in values(kind):
             for n, st in values(no):
                 out.setdefault((kd, n), f"{what} {st}".rstrip())
+    for t, fn, kind, vals, tbl in table_calls_ok(tu + "*"):
+        m = re.match(r"(pl[0-9a-f]{2}_sp[0-9a-f])", fn)
+        ids = handler_ids.get(m.group(1), []) if m else []
+        what = f"{fn} [{tbl}]"
+        if ids:
+            what = "special " + "/".join(f"{i}" + (f" {sp_ids[i]}" if i in sp_ids else "") for i in ids) + f" [{fn} via {tbl}]"
+        for kd, _ in (values(kind) if kind else [(2, "")]):
+            for n in vals:
+                out.setdefault((kd, n), what)
     return out
+
+
+def table_calls_ok(pat):
+    """charset_calls.table_calls without 0 (sequence terminator) and bit-flag tables."""
+    from charset_calls import table_calls
+    for tu, fn, kind, vals, tbl in table_calls(pat):
+        vals = {v for v in vals if v > 0}
+        if vals and all(v & (v - 1) == 0 for v in vals):
+            continue
+        yield tu, fn, kind, vals, tbl
 
 
 def elf_u32(addr):
@@ -183,7 +208,10 @@ def main():
     while o < kind_tbl + 4 * 64 and (not kinds or o < min(kinds)):
         kinds.append(u32(anim, o))
         o += 4
-    starts = sorted(set(kinds)) + [min(u32(anim, s) for s in set(kinds))]
+    # header u32[2] = projectile list (shell_char_set via pshlNN), u32[3] = effect list
+    # (plsNN_char_set -> ef_char_set); they can follow a kind list directly, so bound it too
+    hdr = [u32(anim, 4 * i) for i in range(2, 6)]
+    starts = sorted(set(kinds) | set(hdr)) + [min(u32(anim, s) for s in set(kinds))]
     for k, ks in enumerate(kinds):
         if only is not None and k != only:
             continue
@@ -228,7 +256,7 @@ def frame_summary(summ, stun):
     """startup/active/recovery from the frame list (held 0x40 frame not counted), and
     advantage if the first active frame connects: stun - remaining attacker frames.
     Hitstop is symmetric for hs_timer_tbl rows 0-31, so it cancels."""
-    if summ[-1][1] & 0x80:
+    if not summ or summ[-1][1] & 0x80:
         return None
     t = 0
     act = []

@@ -55,6 +55,20 @@ def _value(op, args, rest, fn_defs, depth):
         return UNK if v is UNK else frozenset({(c << sh, m << sh) for c, m in v})
     if op == "addu":
         return _combine(*(resolve(rest, r[1:], fn_defs, depth + 1) for r in args[1:3]))
+    if op in ("lb", "lbu", "lh", "lhu") and fn_defs and re.match(r"0x[0-9A-F]+\(\$s", args[1]):
+        # PLW field written earlier in the same function: union of the stored values
+        # (straight-line backwards from each store; ignores which store reaches the load)
+        st = {"lb": "sb", "lbu": "sb", "lh": "sh", "lhu": "sh"}[op]
+        vals = set()
+        for k, (op2, a2) in enumerate(fn_defs):
+            a2s = [x.strip() for x in a2.split(",")]
+            if op2 == st and len(a2s) == 2 and a2s[1] == args[1]:
+                v = frozenset({(0, 0)}) if a2s[0] == "$zero" else \
+                    resolve(fn_defs[k - 1::-1] if k else [], a2s[0][1:], fn_defs, depth + 1)
+                if v is UNK:
+                    return UNK
+                vals |= v
+        return frozenset(vals) or UNK
     return UNK
 
 
@@ -121,6 +135,9 @@ def resolve_at(seq, i, reg, defs, depth=0, seen=None):
         return v
     if any(x[1].split(",")[0].strip() == "$" + reg and x[0] not in STORES for x in pre):
         return UNK  # defined in-block but not resolvable
+    if j >= 0 and seq[j][0] != "LABEL" and seq[j][0] not in ("b", "j") and not seq[j][0].endswith("l") and not seq[j][1].startswith("$zero, $zero"):
+        # block entered by falling through a conditional branch (its delay slot is in pre)
+        return resolve_at(seq, j, reg, defs, depth + 1, seen)
     if j < 0 or seq[j][0] != "LABEL":
         return resolve(pre, reg, defs) if reg.startswith("s") else UNK
     label = seq[j][1]
@@ -163,6 +180,56 @@ def calls(pat):
                 yield path.split("/")[-2], path.split("/")[-1][:-2], resolve_at(seq, i, "a1", defs), resolve_at(seq, i, "a2", defs)
             elif fn == "pl_atck_nml":  # pl_char_set(wk, 3, no)
                 yield path.split("/")[-2], path.split("/")[-1][:-2], frozenset({(3, 0)}), resolve_at(seq, i, "a1", defs)
+
+
+LOADS = {"lb": "b", "lbu": "B", "lh": "h", "lhu": "H", "lw": "i"}
+
+
+def _syms():
+    out = {}
+    for l in open("config/symbol_addrs.txt"):
+        m = re.match(r"(\w+) = (0x[0-9A-Fa-f]+);.*?size:(0x[0-9A-Fa-f]+)", l)
+        if m:
+            out[m.group(1)] = (int(m.group(2), 16), int(m.group(3), 16))
+    return out
+
+
+def table_calls(pat, elf="disc/SLUS_202.46"):
+    """Fallback for pl_char_set calls whose `no` is unresolved: follow a2 back through register
+    moves to its load (lb/lbu/lh/lhu/lw), and read every %lo() table the function references
+    at that width. Yields (tu, fn, kind, values, table). Over-approximates (whole table)."""
+    import struct
+    syms = _syms()
+    d = open(elf, "rb").read()
+    phoff, = struct.unpack_from("<I", d, 0x1C)
+    off, va = struct.unpack_from("<II", d, phoff + 4)
+    for path in sorted(glob.glob(f"asm/nonmatchings/{pat}/*.s")):
+        text = open(path).read()
+        seq = [(m.group(1), m.group(2)) for l in text.splitlines() if (m := INS.match(l))]
+        tbls = [t for t in dict.fromkeys(re.findall(r"%lo\((\w+)\)", text)) if t in syms]
+        if not tbls:
+            continue
+        for i, (op, a) in enumerate(seq[:-1]):
+            if op != "jal" or a.strip() != "pl_char_set":
+                continue
+            reg, width = "$a2", None
+            for op2, a2 in [seq[i + 1]] + seq[i - 1::-1]:
+                args = [x.strip() for x in a2.split(",")]
+                if not args or args[0] != reg or op2 in STORES or op2.startswith("b") or op2 in STOP:
+                    continue
+                if op2 in ("paddub", "addu", "or", "daddu") and len(args) == 3 and args[2] == "$zero":
+                    reg = args[1]
+                    continue
+                width = LOADS.get(op2)
+                break
+            if not width:
+                continue
+            kind = resolve_at(seq, i, "a1", [x for x in seq[:i + 2]])
+            n = struct.calcsize(width)
+            for t in tbls:
+                addr, size = syms[t]
+                vals = {struct.unpack_from("<" + width, d, addr - va + off + k)[0] for k in range(0, size - n + 1, n)}
+                yield path.split("/")[-2], path.split("/")[-1][:-2], kind, vals, t
 
 
 if __name__ == "__main__":
