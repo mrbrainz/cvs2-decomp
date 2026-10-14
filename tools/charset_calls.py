@@ -55,6 +55,9 @@ def _value(op, args, rest, fn_defs, depth):
         return UNK if v is UNK else frozenset({(c << sh, m << sh) for c, m in v})
     if op == "addu":
         return _combine(*(resolve(rest, r[1:], fn_defs, depth + 1) for r in args[1:3]))
+    if op in ("movn", "movz"):  # rd = rs if cond else rd: either value
+        a, b = resolve(rest, args[1][1:], fn_defs, depth + 1), resolve(rest, args[0][1:], fn_defs, depth + 1)
+        return UNK if a is UNK or b is UNK else a | b
     if op in ("lb", "lbu", "lh", "lhu") and fn_defs and re.match(r"0x[0-9A-F]+\(\$s", args[1]):
         # PLW field written earlier in the same function: union of the stored values
         # (straight-line backwards from each store; ignores which store reaches the load)
@@ -133,6 +136,15 @@ def resolve_at(seq, i, reg, defs, depth=0, seen=None):
     v = resolve(pre, reg, defs, 0)
     if v is not UNK:
         return v
+    # in-block plain copy (reg = src) with src not redefined earlier in the block: follow src
+    for k, (op, a) in enumerate(pre):
+        args = [x.strip() for x in a.split(",")]
+        if args and args[0] == "$" + reg and op not in STORES:
+            if op in ("paddub", "addu", "or", "daddu") and len(args) == 3 and args[2] == "$zero" \
+                    and args[1] not in ("$zero", "$" + reg) \
+                    and not any(x[1].split(",")[0].strip() == args[1] and x[0] not in STORES for x in pre[k + 1:]):
+                return resolve_at(seq, i, args[1][1:], defs, depth + 1, set(seen) - {i})
+            break
     if any(x[1].split(",")[0].strip() == "$" + reg and x[0] not in STORES for x in pre):
         return UNK  # defined in-block but not resolvable
     if j >= 0 and seq[j][0] != "LABEL" and seq[j][0] not in ("b", "j") and not seq[j][0].endswith("l") and not seq[j][1].startswith("$zero, $zero"):
@@ -153,6 +165,15 @@ def resolve_at(seq, i, reg, defs, depth=0, seen=None):
         if op.startswith("b") and a.split(",")[-1].strip() == label:
             dop, da = seq[b + 1]
             dv = resolve([(dop, da)], reg, (), 0)
+            das = [x.strip() for x in da.split(",")]
+            if dop in ("movn", "movz") and das[0] == "$" + reg:
+                src = frozenset({(0, 0)}) if das[1] == "$zero" else resolve_at(seq, b, das[1][1:], defs, depth + 1, set(seen))
+                old = resolve_at(seq, b, reg, defs, depth + 1, set(seen))
+                dv = UNK if src is UNK or old is UNK else src | old
+                if dv is UNK:
+                    return UNK
+                vals |= dv
+                continue
             if dv is UNK:
                 if da.split(",")[0].strip() == "$" + reg and dop not in STORES:
                     return UNK
