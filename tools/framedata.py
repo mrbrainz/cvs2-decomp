@@ -213,7 +213,7 @@ def main():
                     line += (f"\n       ATK {ai}: box={box(a, 0)} lv={a[8]:#x} hitstop={struct.unpack_from('b', a, 0x10)[0]}"
                              f" kind={a[0x13]} grd_at={struct.unpack_from('b', a, 0x1A)[0]} raw={a[8:].hex(' ')}")
                 print(line)
-                summ.append((tm, fl, ai, hit[tbls[4] + 32 * ai + 9] if ai else 0))
+                summ.append((tm, fl, ai, hit[tbls[4] + 32 * ai + 9] if ai else 0, hit[tbls[4] + 32 * ai + 0x13] if ai else 0))
                 if fl & 0x40:  # terminal frame (held)
                     break
                 if fl & 0x80:  # next record is a jump: u32 offset from the anim base
@@ -232,19 +232,22 @@ def frame_summary(summ, stun):
         return None
     t = 0
     act = []
-    for tm, fl, ai, st in summ:
+    for tm, fl, ai, st, kd in summ:
         if fl & 0x40:
             break
         if ai:
-            act.append((t, t + tm, st))
+            act.append((t, t + tm, st, kd))
         t += tm
     if not act or t <= 0 or act[0][2] >= 63:
         return None
-    s0, e0, st = act[0][0], act[-1][1], act[0][2]
+    s0, e0, st, kd = act[0][0], act[-1][1], act[0][2], act[0][3]
     hs, gs = stun[st]
     rem = t - s0
-    return (f"startup {s0 + 1} active {e0 - s0} recovery {t - e0} total {t}"
-            f" | str {st}: hitstun {hs} blockstun {gs} adv hit {hs - rem:+d} block {gs - rem:+d}")
+    r = (f"startup {s0 + 1} active {e0 - s0} recovery {t - e0} total {t}"
+         f" | str {st}: hitstun {hs} blockstun {gs} adv hit {hs - rem:+d} block {gs - rem:+d}")
+    if st < 3 and kd == 0:  # dm_set_h_back: counter hit (def+0x15F) -> str 0x22 + st
+        r += f" counter {stun[0x22 + st][0] - rem:+d}"
+    return r
 
 
 main()
