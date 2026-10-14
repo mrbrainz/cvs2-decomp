@@ -22,3 +22,5 @@ ghidra/
 __pycache__/
 .DS_Store
 tools/bin/
+tools/compilers/
+mwcps2-*.tar.gz

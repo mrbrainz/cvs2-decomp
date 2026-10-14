@@ -16,3 +16,9 @@
 
 ## Arcade-port check
 - Native EE code, not an emulator wrapper (character code e.g. `pl22_*` is compiled MIPS). Original is NAOMI (SH-4).
+
+### Compiler binaries (user-supplied, gitignored)
+- `mwcps2-2.4-001213` (decomp.me naming), extracted to `tools/compilers/mwcps2-2.4-001213/`.
+- `mwccps2.exe` and `mwldps2.exe` embed **"MW MIPS C Compiler (2.4.1.01)"**, which matches the ELF `.comment` exactly.
+- 32-bit Windows PE binaries; need wibo or Wine (x86) to run.
+- SHA-256: mwccps2.exe 98d3fb6f…6c06294, mwldps2.exe 9d161412…e6683b3, asm_r5900_elf.exe 6f215bcc…6683b3, LMGR326B.DLL bd9415ab…737e8
