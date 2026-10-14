@@ -122,8 +122,8 @@ INCLUDE_ASM("asm/nonmatchings/nando", oni_tbl_set);
 void oni_country();
 void oni_country(void) {
     if (player_work->unk_549 != 0) {
-        player_work->unk_3C2[0xE1] = 0x40;
+        player_work->unk_3CA[0xD9] = 0x40;
         return;
     }
-    player_work[1].unk_3C2[0xE1] = 0x40;
+    player_work[1].unk_3CA[0xD9] = 0x40;
 }

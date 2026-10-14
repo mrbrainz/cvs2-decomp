@@ -370,7 +370,7 @@ INCLUDE_ASM("asm/nonmatchings/pl18", pl18_sp67);
 void pl18_sp68();
 void pl18_sp68(PLW *wk) {
     pl_char_move(wk);
-    if ((u8) wk->unk_3C2[7] != 0) {
+    if ((u8) wk->unk_3C9 != 0) {
         pl_to_normal(wk);
     }
 }
@@ -594,7 +594,7 @@ void pl18_spc3(PLW *wk) {
     pl_at_mv_x(wk);
     if (wk->frm_03 == 9) {
         wk->step += 1;
-        wk->unk_3C2[5] = 0;
+        wk->unk_3C7 = 0;
         wk->frm_03 = 0;
     }
 }

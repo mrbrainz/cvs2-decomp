@@ -237,7 +237,17 @@ typedef struct PLW {
     /* 0x3B0 */ struct PLW *opp; /* damage_set: counters need def->opp == attacker; pl_ukemi_set uses it as the other player */
     /* 0x3B4 */ s8 unk_3B4[0xc];
     /* 0x3C0 */ u8 unk_3C0[2]; /* atck_calc: opp->unk_3C0[1] == 0 enables the char-8 modifiers */
-    /* 0x3C2 */ s8 unk_3C2[0x13e];
+    /* 0x3C2 */ s8 unk_3C2[0x2];
+    /* 0x3C4 */ u8 unk_3C4; /* pl16 type0x_app tables index (lbu, ty03_app00); pl1e sets 1 */
+    /* 0x3C5 */ s8 unk_3C5[0x2];
+    /* 0x3C7 */ u8 unk_3C7; /* pl08 type3_win/type00_app/nage_* table index (lbu) */
+    /* 0x3C8 */ s8 unk_3C8[0x1];
+    /* 0x3C9 */ u8 unk_3C9; /* pl0a type0x_app/nage_dead table index (lbu) */
+    /* 0x3CA */ s8 unk_3CA[0xdb];
+    /* 0x4A5 */ u8 unk_4A5; /* em_read62 decrements (lbu); em_184520 compares as u8 */
+    /* 0x4A6 */ s8 unk_4A6[0xc];
+    /* 0x4B2 */ u8 unk_4B2; /* em_reada0/a4 read with lbu */
+    /* 0x4B3 */ s8 unk_4B3[0x4d];
     /* 0x500 */ u16 unk_500; /* grd_enable_ck: bit 3 enables guarding when unk_549 == 0 (input flags? UNVERIFIED) */
     /* 0x502 */ s8 unk_502[0x46];
     /* 0x548 */ s8 unk_548; /* calc_main: index into vital_buff0 (player slot?) */
@@ -364,6 +374,11 @@ PLW_CHECK(PLW, unk_3A4, 0x3a4);
 PLW_CHECK(PLW, unk_3A8, 0x3a8);
 PLW_CHECK(PLW, opp, 0x3b0);
 PLW_CHECK(PLW, unk_3C0, 0x3c0);
+PLW_CHECK(PLW, unk_3C4, 0x3c4);
+PLW_CHECK(PLW, unk_3C7, 0x3c7);
+PLW_CHECK(PLW, unk_3C9, 0x3c9);
+PLW_CHECK(PLW, unk_4A5, 0x4a5);
+PLW_CHECK(PLW, unk_4B2, 0x4b2);
 PLW_CHECK(PLW, unk_500, 0x500);
 PLW_CHECK(PLW, unk_548, 0x548);
 PLW_CHECK(PLW, unk_549, 0x549);

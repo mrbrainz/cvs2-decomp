@@ -27,7 +27,7 @@ void pl0b_win0(PLW *wk) {
     wk->step += 1;
     wk->dir = (s8) wk->unk_1B6;
     pl_char_set(wk, 0, 0);
-    wk->unk_3C2[4] = 0;
+    wk->unk_3C5[1] = 0;
 }
 
 void pl0b_win1();
@@ -88,7 +88,7 @@ void pl0b_appear1(PLW *wk) {
 
 void pl0b_appear10(PLW *wk) {
     wk->step += 1;
-    wk->unk_3C2[6] = 0x2A;
+    wk->unk_3C8[0] = 0x2A;
     pl_char_set(wk, 0, 0);
 }
 
@@ -128,7 +128,7 @@ void pl0b_appear21();
 void pl0b_appear21(PLW *wk) {
     if (Sys->unk_13F[3] == 0) {
         wk->step += 1;
-        wk->unk_3C2[6] = 0x38;
+        wk->unk_3C8[0] = 0x38;
         pl_char_set(wk, 0, 0x54);
         return;
     }
@@ -625,7 +625,7 @@ void pl0b_spe0(PLW *wk) {
     super_add(wk, 4);
     M2C_FIELD(wk, s16 *, 0x1C) = 0xA;
     M2C_FIELD(wk, s16 *, 0x1E) = 3;
-    wk->unk_3C2[8] = 0;
+    wk->unk_3CA[0] = 0;
     pl_char_set(wk, 2, 0x24);
 }
 
@@ -686,7 +686,7 @@ void pl0b_nage00(PLW *wk) {
     M2C_FIELD(wk, s16 *, 0x1E) = 0;
     wk->dir = (wk->dir + 1) & 1;
     wk->unk_1B6 = ((s8) wk->unk_1B6 + 1) & 1;
-    wk->unk_3C2[7] = 0;
+    wk->unk_3C9 = 0;
     pl_char_set(wk, 2, 2);
 }
 

@@ -18,7 +18,7 @@ void pl29_init();
 void em29_special();
 
 void pl29_init(PLW *wk) {
-    wk->unk_3C2[7] = 0;
+    wk->unk_3C9 = 0;
     efct29_set();
 }
 
@@ -440,7 +440,7 @@ void pl29_sp8(PLW *wk) {
 void pl29_sp80();
 void pl29_sp80(PLW *wk) {
     wk->step += 1;
-    wk->unk_3C2[2] = 0;
+    wk->unk_3C4 = 0;
     wk->unk_3C2[1] = 0;
     wk->unk_142 = 2;
     combo_calc();

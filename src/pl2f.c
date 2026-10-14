@@ -18,8 +18,8 @@ M2C_UNK efct2f_set();
 void pl2f_init();
 void pl2f_init(PLW *wk) {
     efct2f_set();
-    wk->unk_3C2[0x1E] = 0;
-    wk->unk_3C2[0x20] = 0;
+    wk->unk_3CA[0x16] = 0;
+    wk->unk_3CA[0x18] = 0;
 }
 
 extern void (*pl2f_win_tbl__42[])();
@@ -32,7 +32,7 @@ void pl2f_win0();
 void pl2f_win0(PLW *wk) {
     wk->step += 1;
     wk->dir = (s8) wk->unk_1B6;
-    wk->unk_3C2[0x20] = 0;
+    wk->unk_3CA[0x18] = 0;
     pl_char_set(wk, 0, 0);
 }
 
@@ -57,9 +57,9 @@ INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_win310);
 void pl2f_win311();
 void pl2f_win311(PLW *wk) {
     if (wk->frm_03 == 2) {
-        wk->unk_3C2[0x1C] += 1;
+        wk->unk_3CA[0x14] += 1;
         wk->frm_03 = 0;
-        wk->unk_3C2[0x20] = 1;
+        wk->unk_3CA[0x18] = 1;
     }
 }
 
@@ -100,7 +100,7 @@ void pl2f_lose1(PLW *wk) {
 void pl2f_lose2();
 void pl2f_lose2(PLW *wk) {
     wk->step += 1;
-    wk->unk_3C2[0x1C] = 0;
+    wk->unk_3CA[0x14] = 0;
     M2C_FIELD(wk, s16 *, 0x1C) = 0x78;
     if (wk->unk_17C[4] == 2) {
         pl_char_set(wk, 0, 0x2B);
@@ -123,7 +123,7 @@ void pl2f_lose35();
 void pl2f_lose35(PLW *wk) {
     pl_rate_add();
     if (land_pos_ck((s32) wk) == 1) {
-        wk->unk_3C2[0x1C] += 1;
+        wk->unk_3CA[0x14] += 1;
         wk->unk_157 = 0;
         land_pos_set(wk);
         pl_char_set(wk, 1, 0x16);
@@ -302,7 +302,7 @@ void pl2f_sp00();
 void pl2f_sp00(PLW *wk) {
     wk->step += 1;
     M2C_FIELD(wk, s32 *, 0x3D0) = 0;
-    wk->unk_3C2[0x1A] = 0;
+    wk->unk_3CA[0x12] = 0;
     wk->unk_195[3] = 1;
     combo_calc();
     pl_char_set(wk, 2, 0x32);
@@ -323,7 +323,7 @@ INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp001);
 void pl2f_sp002();
 void pl2f_sp002(PLW *wk) {
     if (wk->frm_03 == 0) {
-        wk->unk_3C2[0x16] += 1;
+        wk->unk_3CA[0xE] += 1;
         wk->unk_157 = 1;
         wk->unk_090 = 0x90000;
         wk->unk_098 = -0xC000;
@@ -379,7 +379,7 @@ INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_bomb_pull);
 extern void (*pl2f_sp2_tbl__812[])();
 void pl2f_sp2();
 void pl2f_sp2(PLW *wk) {
-    wk->unk_3C2[0x1E] += 1;
+    wk->unk_3CA[0x16] += 1;
     pl2f_sp2_tbl__812[wk->step]();
 }
 
@@ -399,7 +399,7 @@ INCLUDE_ASM("asm/nonmatchings/pl2f", sp2_rain_pull);
 extern void (*pl2f_sp3_tbl__857[])();
 void pl2f_sp3();
 void pl2f_sp3(PLW *wk) {
-    wk->unk_3C2[0x1E] += 1;
+    wk->unk_3CA[0x16] += 1;
     pl2f_sp3_tbl__857[wk->step]();
 }
 
@@ -434,7 +434,7 @@ INCLUDE_ASM("asm/nonmatchings/pl2f", sp3_se_set);
 extern void (*pl2f_sp4_tbl__959[])();
 void pl2f_sp4();
 void pl2f_sp4(PLW *wk) {
-    wk->unk_3C2[0x1E] += 1;
+    wk->unk_3CA[0x16] += 1;
     pl2f_sp4_tbl__959[wk->step]();
 }
 
@@ -482,7 +482,7 @@ void pl2f_sp53_e3();
 void pl2f_sp53_e3(PLW *wk) {
     if ((Sys->unk_03B[0xCC] | Sys->unk_13B) == 0) {
         wk->step += 1;
-        wk->unk_3C2[0x1B] = 0;
+        wk->unk_3CA[0x13] = 0;
         super_add(wk, 4);
         pl_char_set(wk, 2, 0x20);
         return;
@@ -598,7 +598,7 @@ void pl2f_sp80(PLW *wk) {
     wk->unk_090 = (s32) wk->unk_090 >> 1;
     pl_char_set(wk, 2, 0x39);
     pl2f_sp81(wk);
-    wk->unk_3C2[0x1F] = 1;
+    wk->unk_3CA[0x17] = 1;
     wk->unk_153 = 0;
 }
 
@@ -826,8 +826,8 @@ void em2f_sp_set00(PLW *wk) {
 }
 
 void em2f_sp_set02(PLW *wk) {
-    wk->unk_3C2[0x14] = (s8) wk->unk_142;
-    wk->unk_3C2[0x15] = 0;
+    wk->unk_3CA[0xC] = (s8) wk->unk_142;
+    wk->unk_3CA[0xD] = 0;
 }
 
 void em2f_sp_set04(PLW *wk) {
@@ -838,8 +838,8 @@ void em2f_sp_set05();
 void em2f_sp_set05(PLW *wk) {
     s16 temp_a0;
 
-    wk->unk_3C2[0x14] = (s8) wk->unk_142;
-    wk->unk_3C2[0x15] = 0;
+    wk->unk_3CA[0xC] = (s8) wk->unk_142;
+    wk->unk_3CA[0xD] = 0;
     em2f_rnd_time(wk);
     temp_a0 = M2C_FIELD(wk, s16 *, 0x3D4);
     M2C_FIELD(wk, s16 *, 0x3D4) = (s16) (temp_a0 + (temp_a0 >> 1));
@@ -865,8 +865,8 @@ INCLUDE_ASM("asm/nonmatchings/pl2f", hit_range_ck3);
 INCLUDE_ASM("asm/nonmatchings/pl2f", catch_hosei4);
 
 void pl2f_atck_clear(PLW *wk) {
-    wk->unk_3C2[0x16] = 0;
-    wk->unk_3C2[0x17] = 0;
-    wk->unk_3C2[0x18] = 0;
-    wk->unk_3C2[0x19] = 0;
+    wk->unk_3CA[0xE] = 0;
+    wk->unk_3CA[0xF] = 0;
+    wk->unk_3CA[0x10] = 0;
+    wk->unk_3CA[0x11] = 0;
 }

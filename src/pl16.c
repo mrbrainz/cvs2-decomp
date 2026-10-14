@@ -61,7 +61,7 @@ void pl16_app_mov(PLW *wk) {
 extern void (*type00_app_tbl__92[])();
 void type00_app_0020DE30();
 void type00_app_0020DE30(PLW *wk) {
-    type00_app_tbl__92[(u8) wk->unk_3C2[2]]();
+    type00_app_tbl__92[(u8) wk->unk_3C4]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl16", ty00_app00_0020DE50);
@@ -73,7 +73,7 @@ INCLUDE_ASM("asm/nonmatchings/pl16", ty00_app02_0020DEF0);
 extern void (*type01_app_tbl__121[])();
 void type01_app_0020DF70();
 void type01_app_0020DF70(PLW *wk) {
-    type01_app_tbl__121[(u8) wk->unk_3C2[2]]();
+    type01_app_tbl__121[(u8) wk->unk_3C4]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl16", ty01_app00_0020DF90);
@@ -100,7 +100,7 @@ void ty01_app03_0020E110(PLW *wk) {
 extern void (*type02_app_tbl__158[2])();
 void type02_app_0020E170();
 void type02_app_0020E170(PLW *wk) {
-    type02_app_tbl__158[(u8) wk->unk_3C2[2]]();
+    type02_app_tbl__158[(u8) wk->unk_3C4]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl16", ty02_app00_0020E190);
@@ -108,7 +108,7 @@ INCLUDE_ASM("asm/nonmatchings/pl16", ty02_app00_0020E190);
 extern void (*type03_app_tbl__169[])();
 void type03_app_0020E1E0();
 void type03_app_0020E1E0(PLW *wk) {
-    type03_app_tbl__169[(u8) wk->unk_3C2[2]]();
+    type03_app_tbl__169[(u8) wk->unk_3C4]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl16", ty03_app00);
@@ -118,7 +118,7 @@ INCLUDE_ASM("asm/nonmatchings/pl16", ty03_app01);
 extern void (*type04_app_tbl__184[2])();
 void type04_app_0020E250();
 void type04_app_0020E250(PLW *wk) {
-    type04_app_tbl__184[(u8) wk->unk_3C2[2]]();
+    type04_app_tbl__184[(u8) wk->unk_3C4]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl16", ty04_app00);

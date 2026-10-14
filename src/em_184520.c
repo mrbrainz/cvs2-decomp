@@ -55,11 +55,11 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", eye_routine_ck);
 INCLUDE_ASM("asm/nonmatchings/em_184520", eye_mekuri_ck);
 
 void em_eye_set(PLW *wk) {
-    wk->unk_3C2[0xD2] = 3;
-    wk->unk_3C2[0xCE] = 0;
-    wk->unk_3C2[0xCF] = 0;
-    wk->unk_3C2[0xD0] = 0;
-    wk->unk_3C2[0xD1] = 0;
+    wk->unk_3CA[0xCA] = 3;
+    wk->unk_3CA[0xC6] = 0;
+    wk->unk_3CA[0xC7] = 0;
+    wk->unk_3CA[0xC8] = 0;
+    wk->unk_3CA[0xC9] = 0;
     enemy_read(wk);
 }
 
@@ -82,7 +82,7 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", next_read);
 extern void (*next_read_tbl__303[])();
 void next_read_sub();
 void next_read_sub(PLW *wk) {
-    next_read_tbl__303[(u8) wk->unk_3C2[0xD6]]();
+    next_read_tbl__303[(u8) wk->unk_3CA[0xCE]]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", next_read0);
@@ -118,8 +118,8 @@ void read01(PLW *wk) {
         next_read(wk);
         return;
     }
-    wk->unk_3C2[0xD0] = 0;
-    wk->unk_3C2[0xD1] = 1;
+    wk->unk_3CA[0xC8] = 0;
+    wk->unk_3CA[0xC9] = 1;
     wk->unk_004 = 1;
     wk->unk_005 = 0;
     wk->unk_006 = 1;
@@ -132,8 +132,8 @@ void read02(PLW *wk) {
         next_read(wk);
         return;
     }
-    wk->unk_3C2[0xD0] = 0;
-    wk->unk_3C2[0xD1] = 2;
+    wk->unk_3CA[0xC8] = 0;
+    wk->unk_3CA[0xC9] = 2;
     wk->unk_004 = 1;
     wk->unk_005 = 0;
     wk->unk_006 = 1;
@@ -194,8 +194,8 @@ M2C_UNK pl_escape_set();
 void read18();
 void read18(PLW *wk) {
     if (wk->unk_1E4[4] != 0) {
-        wk->unk_3C2[0xD0] = 1;
-        wk->unk_3C2[0xD1] = 8;
+        wk->unk_3CA[0xC8] = 1;
+        wk->unk_3CA[0xC9] = 8;
         pl_escape_set();
         return;
     }
@@ -508,7 +508,7 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", if_read60);
 extern u8 d6_w;
 void if_read61();
 void if_read61(PLW *wk) {
-    if ((u8) wk->unk_3C2[0xE3] != d6_w) {
+    if ((u8) wk->unk_4A5 != d6_w) {
         if_read_sub(wk);
     }
 }
@@ -547,8 +547,8 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", em_read71);
 void em_read8();
 void em_read8(PLW *wk) {
     if (em_guard_ck() != 0) {
-        wk->unk_3C2[0xD0] = 6;
-        wk->unk_3C2[0xD1] = 0;
+        wk->unk_3CA[0xC8] = 6;
+        wk->unk_3CA[0xC9] = 0;
         wk->unk_004 = 1;
         wk->unk_005 = 0;
         wk->unk_006 = 6;
@@ -565,12 +565,12 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", em_read90);
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read91);
 
 void em_read92(PLW *wk) {
-    wk->unk_3C2[0xEF] = 0;
+    wk->unk_4A6[0xB] = 0;
     next_read(wk);
 }
 
 void em_read93(PLW *wk) {
-    wk->unk_3C2[0xEF] = 1;
+    wk->unk_4A6[0xB] = 1;
     next_read(wk);
 }
 
@@ -826,13 +826,13 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", es_read9);
 INCLUDE_ASM("asm/nonmatchings/em_184520", es_reada);
 
 void em_move(PLW *wk) {
-    em_read_tbl__1649[(u8) wk->unk_3C2[0xD0]]();
+    em_read_tbl__1649[(u8) wk->unk_3CA[0xC8]]();
 }
 
 extern void (*em_read_tbl__1654[])();
 void em_move0();
 void em_move0(PLW *wk) {
-    em_read_tbl__1654[(u8) wk->unk_3C2[0xD1]]();
+    em_read_tbl__1654[(u8) wk->unk_3CA[0xC9]]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_move00);
@@ -937,7 +937,7 @@ void em_move0d(s32 arg0) {
 extern void (*em_move1_tbl__1790[])();
 void em_move1();
 void em_move1(PLW *wk) {
-    em_move1_tbl__1790[(u8) wk->unk_3C2[0xD1]]();
+    em_move1_tbl__1790[(u8) wk->unk_3CA[0xC9]]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", walk_stop_check);
@@ -977,7 +977,7 @@ void em_move2(PLW *wk) {
 extern void (*em_move3_tbl__1975[])();
 void em_move3();
 void em_move3(PLW *wk) {
-    em_move3_tbl__1975[(u8) wk->unk_3C2[0xD1]]();
+    em_move3_tbl__1975[(u8) wk->unk_3CA[0xC9]]();
 }
 
 void em_move30();
@@ -1024,19 +1024,19 @@ void em_move7(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_supercom_ck);
 
 void em_move_exit(PLW *wk) {
-    wk->unk_3C2[0xCF] = 0;
-    wk->unk_3C2[0xD0] = 0;
-    wk->unk_3C2[0xD1] = 0;
+    wk->unk_3CA[0xC7] = 0;
+    wk->unk_3CA[0xC8] = 0;
+    wk->unk_3CA[0xC9] = 0;
 }
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_yoke_ck);
 
 void em_yoke_set(PLW *wk) {
-    wk->unk_3C2[0xD2] = 2;
-    wk->unk_3C2[0xCE] = 0;
-    wk->unk_3C2[0xCF] = 0;
-    wk->unk_3C2[0xD0] = 0;
-    wk->unk_3C2[0xD1] = 0;
+    wk->unk_3CA[0xCA] = 2;
+    wk->unk_3CA[0xC6] = 0;
+    wk->unk_3CA[0xC7] = 0;
+    wk->unk_3CA[0xC8] = 0;
+    wk->unk_3CA[0xC9] = 0;
     enemy_read(wk);
 }
 

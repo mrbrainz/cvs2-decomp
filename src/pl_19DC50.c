@@ -17,23 +17,23 @@ INCLUDE_ASM("asm/nonmatchings/pl_19DC50", PlOverMove);
 extern void (*pl_over_jmp__102[])();
 void pl_over_main();
 void pl_over_main(PLW *wk) {
-    pl_over_jmp__102[wk->unk_3C2[0x10A]]();
+    pl_over_jmp__102[wk->unk_4B3[0x19]]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_wait);
 
 void pl_move(PLW *wk) {
-    pl_move_jmp__149[wk->unk_3C2[0x10B]]();
+    pl_move_jmp__149[wk->unk_4B3[0x1A]]();
 }
 
 void pl_move00(PLW *wk) {
-    wk->unk_3C2[0x10B] += 1;
+    wk->unk_4B3[0x1A] += 1;
 }
 
 void pl_move01();
 void pl_move01(PLW *wk) {
-    if (!(wk->unk_3C2[0x116] & (Sys->unk_03B[0xC8] | Sys->unk_03B[0xC9])) || (Sys->unk_03B[0xCD] != 0)) {
-        wk->unk_3C2[0x10B] += 1;
+    if (!(wk->unk_4B3[0x25] & (Sys->unk_03B[0xC8] | Sys->unk_03B[0xC9])) || (Sys->unk_03B[0xCD] != 0)) {
+        wk->unk_4B3[0x1A] += 1;
     }
 }
 
@@ -53,7 +53,7 @@ INCLUDE_ASM("asm/nonmatchings/pl_19DC50", ne_flash_sub);
 
 void ne_flash_reset(PLW *wk) {
     M2C_FIELD(wk, s16 *, 0x4D6) = 0x28;
-    wk->unk_3C2[0x10D] = 1;
+    wk->unk_4B3[0x1C] = 1;
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", ne_to_end);
@@ -88,26 +88,26 @@ INCLUDE_ASM("asm/nonmatchings/pl_19DC50", to_continue_init);
 
 void to_attend_sub();
 void to_attend_sub(PLW *wk) {
-    Sys->unk_000[0x2C] |= wk->unk_3C2[0x116];
-    Sys->unk_03B[0xC9] |= wk->unk_3C2[0x116];
+    Sys->unk_000[0x2C] |= wk->unk_4B3[0x25];
+    Sys->unk_03B[0xC9] |= wk->unk_4B3[0x25];
     Sys->unk_03B[0xCF] = 1;
     Sys->unk_033[0] = 0;
     Sys->unk_032 = 1;
-    wk->unk_3C2[0x10A] = 1;
-    wk->unk_3C2[0x10B] = 0;
+    wk->unk_4B3[0x19] = 1;
+    wk->unk_4B3[0x1A] = 0;
 }
 
 void to_continue_sub(PLW *wk) {
-    wk->unk_3C2[0x10A] = 2;
-    wk->unk_3C2[0x10B] = 0;
+    wk->unk_4B3[0x19] = 2;
+    wk->unk_4B3[0x1A] = 0;
     M2C_FIELD(wk, s16 *, 0x4D0) = 0xA;
     M2C_FIELD(wk, s16 *, 0x4D2) = 0x50;
 }
 
 void to_over_sub(PLW *wk) {
-    wk->unk_3C2[0x10A] = 3;
-    wk->unk_3C2[0x10B] = 0;
-    wk->unk_3C2[0x117] = 0;
+    wk->unk_4B3[0x19] = 3;
+    wk->unk_4B3[0x1A] = 0;
+    wk->unk_4B3[0x26] = 0;
     wk->unk_550[1] = 0xA;
     wk->unk_550[2] = 0xA;
 }

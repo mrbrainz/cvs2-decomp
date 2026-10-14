@@ -263,7 +263,7 @@ void pl0c_flt0();
 void pl0c_flt0(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 >= 0) {
-        wk->unk_3C2[5] += 1;
+        wk->unk_3C7 = (s8) wk->unk_3C7 + 1;
     }
 }
 
@@ -271,7 +271,7 @@ void pl0c_flt1();
 void pl0c_flt1(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 != 0) {
-        wk->unk_3C2[5] += 1;
+        wk->unk_3C7 = (s8) wk->unk_3C7 + 1;
         wk->unk_090 = 0x10000;
         wk->unk_098 = 0;
         wk->unk_094 = 0x40000;
@@ -286,7 +286,7 @@ INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_flt3);
 INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_flt4);
 
 void pl0c_csp(PLW *wk) {
-    pl16_csp_tbl__672[wk->unk_3C2[5]]();
+    pl16_csp_tbl__672[(s8) wk->unk_3C7]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_csp0);
@@ -302,12 +302,12 @@ INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_csp4);
 extern void (*pl16_les_tbl__719[])();
 void pl0c_les();
 void pl0c_les(PLW *wk) {
-    pl16_les_tbl__719[wk->unk_3C2[5]]();
+    pl16_les_tbl__719[(s8) wk->unk_3C7]();
 }
 
 void pl0c_les0();
 void pl0c_les0(PLW *wk) {
-    wk->unk_3C2[5] += 1;
+    wk->unk_3C7 = (s8) wk->unk_3C7 + 1;
     wk->unk_1B7 = 1;
     wk->unk_1AF = 1;
     wk->unk_098 = -0x3800;
@@ -329,7 +329,7 @@ void pl0c_les2(PLW *wk) {
 extern void (*pl16_miss_tbl__746[2])();
 void pl0c_miss();
 void pl0c_miss(PLW *wk) {
-    pl16_miss_tbl__746[wk->unk_3C2[5]]();
+    pl16_miss_tbl__746[(s8) wk->unk_3C7]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_mis0);
@@ -346,7 +346,7 @@ void pl0c_mis1(PLW *wk) {
 extern void (*pl16_str_tbl__765[])();
 void pl0c_strike();
 void pl0c_strike(PLW *wk) {
-    pl16_str_tbl__765[wk->unk_3C2[5]]();
+    pl16_str_tbl__765[(s8) wk->unk_3C7]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_str00);
@@ -355,7 +355,7 @@ void pl0c_str01();
 void pl0c_str01(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 == 0) {
-        wk->unk_3C2[5] += 1;
+        wk->unk_3C7 = (s8) wk->unk_3C7 + 1;
         if (wk->dir == 0) {
             wk->unk_090 = -wk->unk_090;
             wk->unk_098 = -wk->unk_098;

@@ -41,7 +41,7 @@ INCLUDE_ASM("asm/nonmatchings/pl08", type0_win_001DA560);
 extern void (*type3_win_tbl__73[])();
 void type3_win();
 void type3_win(PLW *wk) {
-    type3_win_tbl__73[(u8) wk->unk_3C2[5]]();
+    type3_win_tbl__73[(u8) wk->unk_3C7]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl08", type3_win00);
@@ -82,7 +82,7 @@ void pl08_app_mov(PLW *wk) {
 extern void (*type00_app_tbl__147[])();
 void type00_app_001DA930();
 void type00_app_001DA930(PLW *wk) {
-    type00_app_tbl__147[(u8) wk->unk_3C2[5]]();
+    type00_app_tbl__147[(u8) wk->unk_3C7]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl08", ty00_app00);
@@ -699,7 +699,7 @@ void pl08_nage_mov(PLW *wk) {
 extern void (*nage_bdrop_tbl__1379[2])();
 void nage_bdrop();
 void nage_bdrop(PLW *wk) {
-    nage_bdrop_tbl__1379[(u8) wk->unk_3C2[5]]();
+    nage_bdrop_tbl__1379[(u8) wk->unk_3C7]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl08", bdrop_mv00);
@@ -709,7 +709,7 @@ INCLUDE_ASM("asm/nonmatchings/pl08", bdrop_mv01);
 extern void (*nage_star_tbl__1401[2])();
 void nage_star();
 void nage_star(PLW *wk) {
-    nage_star_tbl__1401[(u8) wk->unk_3C2[5]]();
+    nage_star_tbl__1401[(u8) wk->unk_3C7]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl08", star_mv00);
@@ -719,7 +719,7 @@ INCLUDE_ASM("asm/nonmatchings/pl08", star_mv01);
 extern void (*nage_kure_tbl__1419[2])();
 void nage_kure();
 void nage_kure(PLW *wk) {
-    nage_kure_tbl__1419[(u8) wk->unk_3C2[5]]();
+    nage_kure_tbl__1419[(u8) wk->unk_3C7]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl08", kure_mv00);
@@ -729,7 +729,7 @@ INCLUDE_ASM("asm/nonmatchings/pl08", kure_mv01);
 extern void (*nage_kure2_tbl__1437[2])();
 void nage_kure2();
 void nage_kure2(PLW *wk) {
-    nage_kure2_tbl__1437[(u8) wk->unk_3C2[5]]();
+    nage_kure2_tbl__1437[(u8) wk->unk_3C7]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl08", kure2_mv00);

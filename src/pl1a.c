@@ -259,7 +259,7 @@ void pl1a_sp50();
 void pl1a_sp50(PLW *wk) {
     wk->step += 1;
     wk->unk_1AF = 0;
-    wk->unk_3C2[3] = 0;
+    wk->unk_3C5[0] = 0;
     pl_char_set(wk, 2, wk->unk_142 + 0x1B);
 }
 

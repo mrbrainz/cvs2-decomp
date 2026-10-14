@@ -36,7 +36,7 @@ void pl1e_win3(PLW *wk) {
 
 void pl1e_win4();
 void pl1e_win4(PLW *wk) {
-    if (wk->unk_3C2[0x1B] == 0) {
+    if (wk->unk_3CA[0x13] == 0) {
         wk->frm_time = 1;
         return;
     }
@@ -190,7 +190,7 @@ INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_sp23);
 void pl1e_sp24(PLW *wk) {
     wk->step += 1;
     M2C_FIELD(wk, s16 *, 0x3C2) = 0x28;
-    wk->unk_3C2[2] = 1;
+    wk->unk_3C4 = 1;
 }
 
 void pl1e_sp25();
@@ -400,7 +400,7 @@ void pl1e_spa0(PLW *wk) {
     wk->step += 1;
     wk->unk_153 = 0;
     M2C_FIELD(wk, s32 *, 0x3D4) = 0;
-    wk->unk_3C2[0xE] = 0;
+    wk->unk_3CA[6] = 0;
     super_add(wk, 4);
     pl_char_set(wk, 2, wk->unk_142 + 0x2A);
 }
@@ -503,7 +503,7 @@ INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_nage);
 void pl1e_nage_int();
 void pl1e_nage_int(PLW *wk) {
     wk->step += 1;
-    wk->unk_3C2[0xB] = 0;
+    wk->unk_3CA[3] = 0;
     if (wk->unk_1DA[2] == 0) {
         wk->unk_01C[4] = 0;
         pl_char_set(wk, 2, 0);
@@ -520,7 +520,7 @@ void pl1e_nage_mov(PLW *wk) {
 }
 
 void nage_ruten(PLW *wk) {
-    nage_ruten_tbl__1018[wk->unk_3C2[0xB]]();
+    nage_ruten_tbl__1018[wk->unk_3CA[3]]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", ruten_mv00);
@@ -530,7 +530,7 @@ void ruten_mv01(PLW *wk) {
     pl_char_move(wk);
     pl_rate_add(wk);
     if ((wk->unk_094 < 0) && (land_pos_ck2(wk, -0x2C) == 1)) {
-        wk->unk_3C2[0xB] += 1;
+        wk->unk_3CA[3] += 1;
         pl_char_set(wk, 2, 3);
     }
 }
@@ -550,7 +550,7 @@ void ruten_mv02(PLW *wk) {
 extern void (*nage_chiten_tbl__1047[2])();
 void nage_chiten();
 void nage_chiten(PLW *wk) {
-    nage_chiten_tbl__1047[wk->unk_3C2[0xB]]();
+    nage_chiten_tbl__1047[wk->unk_3CA[3]]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", chiten_mv00);

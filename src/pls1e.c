@@ -27,7 +27,7 @@ INCLUDE_ASM("asm/nonmatchings/pls1e", ty00_m00_00283440);
 
 void ty00_m01_002834D0();
 void ty00_m01_002834D0(PLW *wk) {
-    if (wk->owner->unk_3C2[2] != 0) {
+    if ((s8) wk->owner->unk_3C4 != 0) {
         wk->unk_005 += 1;
         M2C_FIELD(wk, s16 *, 0x1C) = 0x28;
     }
@@ -63,7 +63,7 @@ INCLUDE_ASM("asm/nonmatchings/pls1e", type01_mov_002836C0);
 
 void ty01_m00_00283770();
 void ty01_m00_00283770(PLW *wk) {
-    if (wk->owner->unk_3C2[2] != 0) {
+    if ((s8) wk->owner->unk_3C4 != 0) {
         wk->unk_005 += 1;
         M2C_FIELD(wk, s16 *, 0x1C) = 0x28;
     }

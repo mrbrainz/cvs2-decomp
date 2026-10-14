@@ -110,6 +110,11 @@
 0x3A8 u8* unk_3A8           # pl_type_set: hit file + u32[0] (4-byte entries)
 0x3B0 PLW* opp              # damage_set: counters need def->opp == attacker; pl_ukemi_set uses it as the other player
 0x3C0 u8 unk_3C0[2]         # atck_calc: opp->unk_3C0[1] == 0 enables the char-8 modifiers
+0x3C4 u8 unk_3C4            # pl16 type0x_app tables index (lbu, ty03_app00); pl1e sets 1
+0x3C7 u8 unk_3C7            # pl08 type3_win/type00_app/nage_* table index (lbu)
+0x3C9 u8 unk_3C9            # pl0a type0x_app/nage_dead table index (lbu)
+0x4A5 u8 unk_4A5            # em_read62 decrements (lbu); em_184520 compares as u8
+0x4B2 u8 unk_4B2            # em_reada0/a4 read with lbu
 0x500 u16 unk_500           # grd_enable_ck: bit 3 enables guarding when unk_549 == 0 (input flags? UNVERIFIED)
 0x548 s8 unk_548            # calc_main: index into vital_buff0 (player slot?)
 0x549 s8 unk_549            # atck_calc: chars 0x2D/0x2E with this set => x150%

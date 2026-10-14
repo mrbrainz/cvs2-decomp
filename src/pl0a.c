@@ -58,7 +58,7 @@ void pl0a_app_mov(PLW *wk) {
 extern void (*type00_app_tbl__89[])();
 void type00_app_001E1C20();
 void type00_app_001E1C20(PLW *wk) {
-    type00_app_tbl__89[(u8) wk->unk_3C2[7]]();
+    type00_app_tbl__89[(u8) wk->unk_3C9]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", ty00_app00_001E1C40);
@@ -86,7 +86,7 @@ void ty00_app03(PLW *wk) {
 extern void (*type01_app_tbl__125[])();
 void type01_app_001E1DD0();
 void type01_app_001E1DD0(PLW *wk) {
-    type01_app_tbl__125[(u8) wk->unk_3C2[7]]();
+    type01_app_tbl__125[(u8) wk->unk_3C9]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", ty01_app00_001E1DF0);
@@ -100,7 +100,7 @@ INCLUDE_ASM("asm/nonmatchings/pl0a", ty01_app03_001E1ED0);
 extern void (*type02_app_tbl__153[])();
 void type02_app_001E1F40();
 void type02_app_001E1F40(PLW *wk) {
-    type02_app_tbl__153[(u8) wk->unk_3C2[7]]();
+    type02_app_tbl__153[(u8) wk->unk_3C9]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", ty02_app00_001E1F60);
@@ -562,7 +562,7 @@ void pl0a_nage_mov(PLW *wk) {
 extern void (*nage_dead_tbl__1206[2])();
 void nage_dead();
 void nage_dead(PLW *wk) {
-    nage_dead_tbl__1206[(u8) wk->unk_3C2[7]]();
+    nage_dead_tbl__1206[(u8) wk->unk_3C9]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", dead_mv00);
@@ -570,7 +570,7 @@ INCLUDE_ASM("asm/nonmatchings/pl0a", dead_mv00);
 extern void (*nage_death_tbl__1219[2])();
 void nage_death();
 void nage_death(PLW *wk) {
-    nage_death_tbl__1219[(u8) wk->unk_3C2[7]]();
+    nage_death_tbl__1219[(u8) wk->unk_3C9]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", death_mv00);
