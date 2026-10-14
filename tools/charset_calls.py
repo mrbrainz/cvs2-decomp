@@ -126,6 +126,9 @@ def resolve_at(seq, i, reg, defs, depth=0, seen=None):
         op, a = seq[j]
         if op == "LABEL":
             break
+        if op == "jal" and reg.startswith("s"):  # callee-saved: survives the call
+            j -= 1
+            continue
         if op in STOP:
             j = -2
             break
@@ -178,6 +181,9 @@ def resolve_at(seq, i, reg, defs, depth=0, seen=None):
                 if da.split(",")[0].strip() == "$" + reg and dop not in STORES:
                     return UNK
                 dv = resolve_at(seq, b, reg, defs, depth + 1, set(seen))
+            if dv is UNK and reg.startswith("s") and not any(
+                    x[1].split(",")[0].strip() == "$" + reg and x[0] not in STORES + ("sq",) for x in seq[:b] if x[0] != "LABEL"):
+                continue  # reg never set before this branch: impossible path (e.g. switch default)
             if dv is UNK:
                 return UNK
             vals |= dv
@@ -427,6 +433,51 @@ def list_calls(pat="*"):
                         from_tbl |= {(x, 0) for x in vals if x >= 0}
                 v = frozenset(from_tbl) or UNK
             yield ch, tu, fn, slot, v
+
+
+# PLW+0x206 = held pad bits relative to facing (pl_lever_set copies +0x4F4, swapping bits 2/3
+# when +0xA4 is set): 1 up (UNVERIFIED), 2 down, 4 forward, 8 back.
+DIRS = {1: "u", 2: "d", 4: "f", 8: "b"}
+
+
+def command_conditions(path):
+    """For a normal-attack handler: {animation number >= 30: (strengths, direction)} from the
+    textual structure: the 0x142 (strength) compare chain gives each region's strength, and the
+    nearest preceding `lhu x, 0x206(wk)` + `andi x, x, M` in that region gives the direction."""
+    seq = _seq(path)
+    # strength regions: label -> strength, from branches on the lbu 0x142 value
+    regions = {}
+    sreg, consts = None, {}
+    for k, (op, a) in enumerate(seq):
+        args = [x.strip() for x in a.split(",")]
+        if op == "lbu" and args[1].startswith("0x142("):
+            sreg = args[0]
+        elif op in ("addiu",) and args[1] == "$zero":
+            consts[args[0]] = int(args[2], 0)
+        if sreg and op in ("beq", "beql") and args[0] == sreg and args[1] in consts:
+            regions[args[2]] = consts[args[1]]
+        elif sreg and op in ("beqz", "beqzl") and args[0] == sreg:
+            regions[args[1]] = 0
+    out = {}
+    cur, mask = None, None
+    for k, (op, a) in enumerate(seq):
+        args = [x.strip() for x in a.split(",")]
+        if op == "LABEL":
+            if a in regions:
+                cur, mask = regions[a], None
+            continue
+        if op == "andi" and k >= 1 and len(args) == 3:
+            for op0, a0 in seq[max(0, k - 3):k]:
+                if op0 in ("lhu", "lh") and a0.split(",")[0].strip() == args[1] and "0x206(" in a0:
+                    mask = int(args[2], 0)
+        if op == "addiu" and args[1] == "$zero" and int(args[2], 0) >= 30:
+            v = int(args[2], 0)
+            out.setdefault(v, (set(), set()))
+            if cur is not None:
+                out[v][0].add(cur)
+            if mask:
+                out[v][1].add("".join(d for b, d in DIRS.items() if mask & b))
+    return out
 
 
 if __name__ == "__main__":

@@ -126,6 +126,24 @@ def char_labels(ch):
         for kd, _ in values(kind):
             for n, st in values(no):
                 out.setdefault((kd, n), f"{what} {st}".rstrip())
+    # command normals (kind 3, >= 30): button/strength/direction from the handler's structure
+    from charset_calls import command_conditions
+    for path in glob.glob(f"asm/nonmatchings/{tu}*/*.s"):
+        fn = path.split("/")[-1][:-2]
+        if "pl_atck_nml" not in open(path).read():
+            continue
+        btn = "K" if re.search(r"_k\d|kick", fn) else "P" if re.search(r"_p\d|punch", fn) else "?"
+        pre = "j." if "jatck" in fn else "d+" if "sit" in fn else ""
+        for v, (strs, dirs) in command_conditions(path).items():
+            st = "/".join("LMH"[x] for x in sorted(strs) if 0 <= x <= 2)
+            d = "/".join(sorted(x for x in dirs if len(x) <= 2))  # a mask of 3+ directions = "any"
+            if not st and not d:
+                continue  # no button/direction structure: keep the plain handler label
+            p = pre
+            if p == "d+" and d:
+                p, d = "", "/".join("d" + x for x in d.split("/"))
+            cmd = f"{p}{d + '+' if d else ''}{st or '?'}{btn}"
+            out[(3, v)] = f"{cmd} [{fn}]"
     for t, fn, kind, vals, tbl in table_calls_ok(tu + "*"):
         m = re.match(r"(pl[0-9a-f]{2}_sp[0-9a-f])", fn)
         ids = handler_ids.get(m.group(1), []) if m else []
