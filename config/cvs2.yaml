@@ -1,0 +1,37 @@
+# splat config for SLUS_202.46 (NTSC-U v1.01). Offsets are file offsets into the ELF.
+name: SLUS_202.46
+sha1: 037d8b486b5cdeccae12299ced6a89292cffc0c3
+options:
+  basename: SLUS_202.46
+  target_path: disc/SLUS_202.46
+  elf_path: build/SLUS_202.46.elf
+  base_path: ..
+  platform: ps2
+  compiler: MWCCPS2
+  gp_value: 0x3F7C70
+  symbol_addrs_path: [config/symbol_addrs.txt]
+  undefined_funcs_auto_path: config/undefined_funcs_auto.txt
+  undefined_syms_auto_path: config/undefined_syms_auto.txt
+  asm_path: asm
+  src_path: src
+  build_path: build
+  ld_script_path: build/SLUS_202.46.ld
+  find_file_boundaries: False
+  use_legacy_include_asm: False
+  string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+segments:
+  - [0x0, bin, elf_header]
+  - name: main
+    type: code
+    start: 0x80
+    vram: 0x100000
+    bss_size: 0x179400
+    subsegments:
+      - [0x80, c, main]           # all game+lib code; to be split into real files later
+      - [0x26B100, bin, vutext]   # vram 0x36B080..0x37C780 VU microcode (+padding); not C
+      - [0x27C800, data, data]    # data/rodata/sdata mixed; to be split later
+      - { start: 0x2F1F80, type: bss, vram: 0x3F1F00, name: bss }
+  - [0x2F1F80, bin, elf_tail]     # symtab etc.
+  - [0x4A1224]

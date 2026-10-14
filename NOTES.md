@@ -27,3 +27,21 @@
 - `tools/mwcc.sh` → wibo 1.2.0 (`tools/bin/wibo-macos`, x86_64 Mach-O under Rosetta). **Runs natively on macOS, no Docker needed.**
 - Smoke test OK: `-c -O4` on a trivial function emits an ELF32 MIPS-III relocatable. Codegen not yet compared to the game.
 - Colima (vz + Rosetta) + Docker CLI also set up as a fallback (`linux/amd64` verified).
+
+## Memory map (vram, from crt0 + symbols)
+| Range | Content | Evidence |
+|---|---|---|
+| 0x100000–0x1000D0 | crt0 (entry 0x100008) | ELF entry, disasm |
+| 0x1000D0–~0x36B044 | code, 13,900 named functions | .symtab STT_FUNC |
+| 0x36B080–0x37C780 | **VU microcode** (~70 KB, 64-bit lower/upper pairs, NOP = 8000033C/000002FF) | byte pattern; no symbols. Kept as bin. |
+| 0x37C780–0x3F1F00 | data/rodata/sdata (mixed; not yet split). First jumptable 0x3813A0 | splat hint |
+| 0x3F1F00–0x56B300 | bss (crt0 clears with `sq` loop) | crt0 disasm |
+| 0x56B300– | heap | `heap` section |
+- `$gp` = **0x3F7C70** (crt0 `move $gp,$a0`). Globals like `Sys` accessed via `%gp_rel`.
+
+## Compiler flags (in progress)
+- `pl22_win1` (9 instrs, tail call `j pl_char_move`) matches with **-O3 or -O4**; -O2 keeps a stack frame. Need larger functions to pin down O3 vs O4 / scheduling / -sdata threshold.
+
+## splat
+- `config/cvs2.yaml`; symbols from ELF via `tools/elf_syms.py` → `config/symbol_addrs.txt` (names only, 24,074 entries). Duplicate local names get `_ADDR` suffix.
+- All code in one `c` subsegment (`src/main.c`, INCLUDE_ASM per function) because the ELF has no file list. Splitting into real translation units comes later (watch for alignment padding between functions).
