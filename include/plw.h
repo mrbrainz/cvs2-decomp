@@ -24,7 +24,9 @@ typedef struct ATKBOX {
     /* 0x00 */ HITBOX box;     /* passed to hit_range_ck as the attacker's box (pl_ck_sub) */
     /* 0x08 */ u8 unk_08[6];
     /* 0x0E */ u8 unk_0E;      /* pl_ck_sub: compared with defender PLW+0x19D (skip if equal, unless at_shl_ck) */
-    /* 0x0F */ u8 unk_0F[0x1F - 0x0F];
+    /* 0x0F */ u8 unk_0F;
+    /* 0x10 */ s8 hitstop_lv;  /* hs_timer_set: row of hs_timer_tbl; < 0 = no hitstop */
+    /* 0x11 */ u8 unk_11[0x1F - 0x11];
     /* 0x1F */ s8 unk_1F;      /* pl_ck_sub: compared with defender PLW+0x183 */
 } ATKBOX;
 
@@ -43,7 +45,9 @@ typedef struct PLW {
     /* 0x000 */ s8 unk_000; /* pl_ck_sub: must be 1 for attacker (active?) */
     /* 0x001 */ s8 unk_001[0x2];
     /* 0x003 */ u8 unk_003; /* at_shl_ck: != 0xFF => true (shell/projectile owner?) */
-    /* 0x004 */ s8 unk_004[0x3];
+    /* 0x004 */ s8 unk_004[0x1];
+    /* 0x005 */ s8 unk_005; /* hit_check_sub: 1 or 3 => do not snapshot (keep_p1/2) */
+    /* 0x006 */ s8 unk_006;
     /* 0x007 */ s8 step; /* sub-state index, pl22_win switches on it */
     /* 0x008 */ s8 unk_008[0x36];
     /* 0x03E */ s16 pos_x; /* hit_range_ck adds box x offset */
@@ -53,12 +57,14 @@ typedef struct PLW {
     /* 0x0A4 */ s8 dir; /* non-zero mirrors box x offset (hit_range_ck); set from unk_1B6 (pl22_win0) */
     /* 0x0A5 */ s8 unk_0A5[0x13];
     /* 0x0B8 */ PL_FRAME *frame; /* current animation frame data */
-    /* 0x0BC */ s8 unk_0BC[0x87];
+    /* 0x0BC */ s8 unk_0BC[0x86];
+    /* 0x142 */ u8 unk_142; /* hit_check_sub: snapshotted into keep_p[3] */
     /* 0x143 */ u8 hit_parts; /* pl_ck_sub (attacker): +1 head, +2 body, +4 foot hurtbox touched */
     /* 0x144 */ s16 unk_144; /* pl_ck_sub: cleared on defender in the _isdip(0,6) debug hit */
     /* 0x146 */ s8 unk_146[0x6];
     /* 0x14C */ u8 unk_14C; /* pl_ck_sub: attacker must have 0 */
-    /* 0x14D */ s8 unk_14D[0xa];
+    /* 0x14D */ s8 hitstop; /* hs_timer_set: freeze frames from hs_timer_tbl (both players) */
+    /* 0x14E */ s8 unk_14E[0x9];
     /* 0x157 */ s8 unk_157; /* pl_ck_sub: defender gate (with unk_1CE, unk_183) */
     /* 0x158 */ s8 unk_158[0x2];
     /* 0x15A */ s16 unk_15A; /* pl_ck_sub: attacker; non-zero bypasses the unk_157 gate */
@@ -73,9 +79,13 @@ typedef struct PLW {
     /* 0x178 */ u8 *hurt_idx; /* current frame's index into hurt_tbl[0..2]; 0 = part absent */
     /* 0x17C */ s8 unk_17C[0x7];
     /* 0x183 */ u8 unk_183; /* pl_ck_sub: defender; compared with atk->unk_1F */
-    /* 0x184 */ s8 unk_184[0x19];
+    /* 0x184 */ s8 unk_184[0x3];
+    /* 0x187 */ s8 unk_187; /* hs_timer_set: -1 on defender => use 2nd pair of hs_timer_tbl row (guard? UNVERIFIED) */
+    /* 0x188 */ s8 unk_188[0x15];
     /* 0x19D */ u8 unk_19D; /* pl_ck_sub: defender; equal to atk->unk_0E => no hit (unless at_shl_ck) */
-    /* 0x19E */ s8 unk_19E[0x11];
+    /* 0x19E */ s8 unk_19E[0x3];
+    /* 0x1A1 */ u8 unk_1A1; /* hs_timer_set: defender non-zero => hitstop at least 16 */
+    /* 0x1A2 */ s8 unk_1A2[0xd];
     /* 0x1AF */ u8 unk_1AF; /* cmd_sp_upper_ck: set to 1 on super */
     /* 0x1B0 */ s8 unk_1B0[0x6];
     /* 0x1B6 */ u8 unk_1B6;
@@ -108,14 +118,18 @@ typedef struct PLW {
 /* @checks PLW */
 PLW_CHECK(PLW, unk_000, 0x0);
 PLW_CHECK(PLW, unk_003, 0x3);
+PLW_CHECK(PLW, unk_005, 0x5);
+PLW_CHECK(PLW, unk_006, 0x6);
 PLW_CHECK(PLW, step, 0x7);
 PLW_CHECK(PLW, pos_x, 0x3e);
 PLW_CHECK(PLW, pos_y, 0x42);
 PLW_CHECK(PLW, dir, 0xa4);
 PLW_CHECK(PLW, frame, 0xb8);
+PLW_CHECK(PLW, unk_142, 0x142);
 PLW_CHECK(PLW, hit_parts, 0x143);
 PLW_CHECK(PLW, unk_144, 0x144);
 PLW_CHECK(PLW, unk_14C, 0x14c);
+PLW_CHECK(PLW, hitstop, 0x14d);
 PLW_CHECK(PLW, unk_157, 0x157);
 PLW_CHECK(PLW, unk_15A, 0x15a);
 PLW_CHECK(PLW, unk_15D, 0x15d);
@@ -124,7 +138,9 @@ PLW_CHECK(PLW, hurt_tbl, 0x160);
 PLW_CHECK(PLW, atk_tbl, 0x170);
 PLW_CHECK(PLW, hurt_idx, 0x178);
 PLW_CHECK(PLW, unk_183, 0x183);
+PLW_CHECK(PLW, unk_187, 0x187);
 PLW_CHECK(PLW, unk_19D, 0x19d);
+PLW_CHECK(PLW, unk_1A1, 0x1a1);
 PLW_CHECK(PLW, unk_1AF, 0x1af);
 PLW_CHECK(PLW, unk_1B6, 0x1b6);
 PLW_CHECK(PLW, unk_1CE, 0x1ce);

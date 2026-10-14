@@ -1,14 +1,18 @@
 # PLW field list -> include/plw.h via tools/gen_struct.py. Names UNVERIFIED unless noted; evidence in comments / NOTES.md.
 0x000 s8 unk_000            # pl_ck_sub: must be 1 for attacker (active?)
 0x003 u8 unk_003            # at_shl_ck: != 0xFF => true (shell/projectile owner?)
+0x005 s8 unk_005            # hit_check_sub: 1 or 3 => do not snapshot (keep_p1/2)
+0x006 s8 unk_006
 0x007 s8 step               # sub-state index, pl22_win switches on it
 0x03E s16 pos_x             # hit_range_ck adds box x offset
 0x042 s16 pos_y             # hit_range_ck adds box y offset
 0x0A4 s8 dir                # non-zero mirrors box x offset (hit_range_ck); set from unk_1B6 (pl22_win0)
 0x0B8 PL_FRAME* frame       # current animation frame data
+0x142 u8 unk_142            # hit_check_sub: snapshotted into keep_p[3]
 0x143 u8 hit_parts          # pl_ck_sub (attacker): +1 head, +2 body, +4 foot hurtbox touched
 0x144 s16 unk_144           # pl_ck_sub: cleared on defender in the _isdip(0,6) debug hit
 0x14C u8 unk_14C            # pl_ck_sub: attacker must have 0
+0x14D s8 hitstop            # hs_timer_set: freeze frames from hs_timer_tbl (both players)
 0x157 s8 unk_157            # pl_ck_sub: defender gate (with unk_1CE, unk_183)
 0x15A s16 unk_15A           # pl_ck_sub: attacker; non-zero bypasses the unk_157 gate
 0x15D s8 unk_15D            # pl_ck_sub: attacker; non-zero ignores defender frame->unk_0D == -1
@@ -17,7 +21,9 @@
 0x170 ATKBOX* atk_tbl       # attack box table, 32-byte entries, indexed by frame->atk_idx
 0x178 u8* hurt_idx          # current frame's index into hurt_tbl[0..2]; 0 = part absent
 0x183 u8 unk_183            # pl_ck_sub: defender; compared with atk->unk_1F
+0x187 s8 unk_187            # hs_timer_set: -1 on defender => use 2nd pair of hs_timer_tbl row (guard? UNVERIFIED)
 0x19D u8 unk_19D            # pl_ck_sub: defender; equal to atk->unk_0E => no hit (unless at_shl_ck)
+0x1A1 u8 unk_1A1            # hs_timer_set: defender non-zero => hitstop at least 16
 0x1AF u8 unk_1AF            # cmd_sp_upper_ck: set to 1 on super
 0x1B6 u8 unk_1B6
 0x1CE s8 unk_1CE            # pl_ck_sub: defender gate

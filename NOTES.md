@@ -90,7 +90,11 @@ Call chain: `player_check` → `pl_ck_sub(atk, def)` (0x1463A0) → `hit_range_c
 - On overlap, `pl_ck_sub` sets attacker +0x143 bits (1 head, 2 body, 4 foot), copies the contact positions (defender +0x214..0x21A, written by hit_range_ck) to defender `hit_pos[i]` and stores |dx|+|dy| in `hit_dist[i]` (+0x234). `hit_mark_set` picks the part with the smallest distance for the spark.
 - Pre-checks in pl_ck_sub (not yet named): attacker +0x0 == 1, +0x14C == 0, +0x15E == 0, `vs_no_hit_ck(def) == 1`, defender frame +0xD != -1 (unless attacker +0x15D), and a +0x157/+0x1CE/+0x183/+0x15A gate. `_isdip` debug path at the end.
 - `atck_dist_calc` (em AI) uses the same atk box: x extent = x1 - x0 style from 0x170 table → distance for CPU attack choice.
-- `include/plw.h` has `PLW_CHECK` offset asserts; add one per new field.
+- On a hit, `pl_ck_sub` sets defender `hit_atk` (+0x398, ATKBOX*) and `hit_from` (+0x39C). Debug: `_isdip(0, 6)` forces a hit with `atk_tbl[1]`. `at_shl_ck(wk)` = `wk+3 != 0xFF` (bypasses the +0x0E/+0x19D same-attack check).
+- `hit_checker(p1, p2)` (per frame, from `player_check`): snapshots state into `keep_p1/2` (`hit_check_sub`), then for each player with `hit_atk` set calls `dm_data_set(attacker, defender)` and `gp_at_checker(attacker, defender, keep_def)`. Both set = trade (both directions).
+- `dm_data_set(atk, def)`: `atemi_ok_flag = 0; damage_set()`; unless `atemi_ok_flag` got set (atemi = counter/parry, UNVERIFIED): `calc_main`, `hs_timer_set`, `shl_slow_ck`, `shock_set`, `hit_mark_set(def)`, `hit_flag_set`, `score_set(def)`; always `sp_point_set(def)`. `damage_set`/`calc_main` are splat "handwritten" (unusual instrs), not attempted.
+- **Hitstop** (`hs_timer_set`): `ATKBOX+0x10` (s8) = row of `hs_timer_tbl` (0x381450, 35 rows × 4 bytes: atk, def frames; bytes 2-3 used when defender +0x187 == -1). Rows 0-31 are identity (level = frames); 32 = 2/2 (alt 4/4), 33 = 0/0 (alt 31/31), 34 = 0/12 (alt 0/12). Negative level = none. Result in PLW +0x14D for both. Defender +0x1A1 set ⇒ at least 16; attacker +0x15A set ⇒ both halved.
+- PLW is generated: edit `include/fields/PLW.txt`, run `tools/gen_struct.py include/plw.h` (padding + `PLW_CHECK` offset asserts).
 
 ## Ghidra scripting
 - `tools/ghidra.sh <Script.java> args…` runs scripts from `tools/ghidra/` against a read-only snapshot (works while GUI is open). `Decomp.java fn…` prints C and references.

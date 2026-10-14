@@ -16,3 +16,9 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | hit_mark_head | 0x147400 | matched | src/dm.c |
 | hit_mark_body | 0x147430 | matched | src/dm.c |
 | hit_mark_foot | 0x147460 | matched | src/dm.c |
+| pl_ck_sub | 0x1463A0 | matched | src/dm.c; attack box vs hurtboxes |
+| at_shl_ck | 0x14D730 | matched | src/dm.c |
+| hit_check_sub | 0x146800 | matched | src/dm.c |
+| hit_checker | 0x146890 | matched | src/dm.c |
+| dm_data_set | 0x1472B0 | matched | src/dm.c; hit pipeline |
+| hs_timer_set | 0x1476F0 | matched | src/dm.c; hitstop |

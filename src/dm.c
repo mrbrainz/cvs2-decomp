@@ -1,6 +1,24 @@
 #include "common.h"
 #include "plw.h"
 
+extern u8 hs_timer_tbl[];
+
+extern u8 atemi_ok_flag;
+extern s8 keep_p1[6];
+extern s8 keep_p2[6];
+void damage_set(PLW *atk, PLW *def);
+void calc_main(PLW *atk, PLW *def);
+void hs_timer_set(PLW *atk, PLW *def);
+void shl_slow_ck(PLW *atk, PLW *def);
+void shock_set(PLW *atk, PLW *def);
+void hit_mark_set(PLW *def);
+void hit_flag_set(PLW *atk, PLW *def);
+void score_set(PLW *def);
+void sp_point_set(PLW *def);
+void gp_at_checker(PLW *atk, PLW *def, s8 *keep);
+
+void dm_data_set(PLW *atk, PLW *def);
+
 INCLUDE_ASM("asm/nonmatchings/dm", check);
 
 INCLUDE_ASM("asm/nonmatchings/dm", na_check);
@@ -87,9 +105,42 @@ INCLUDE_ASM("asm/nonmatchings/dm", dist_init);
 
 INCLUDE_ASM("asm/nonmatchings/dm", vs_no_hit_ck);
 
-INCLUDE_ASM("asm/nonmatchings/dm", hit_check_sub);
+void hit_check_sub(PLW *p1, PLW *p2) {
+    if (p1->unk_005 != 1 && p1->unk_005 != 3) {
+        keep_p1[0] = p1->unk_005;
+        keep_p1[1] = p1->unk_006;
+        keep_p1[2] = p1->step;
+        keep_p1[3] = p1->unk_142;
+        keep_p1[4] = p1->frame->atk_idx;
+    }
+    if (p2->unk_005 != 1 && p2->unk_005 != 3) {
+        keep_p2[0] = p2->unk_005;
+        keep_p2[1] = p2->unk_006;
+        keep_p2[2] = p2->step;
+        keep_p2[3] = p2->unk_142;
+        keep_p2[4] = p2->frame->atk_idx;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm", hit_checker);
+void hit_checker(PLW *p1, PLW *p2) {
+    hit_check_sub(p1, p2);
+    if (p1->unk_000 == 1 && p2->unk_000 == 1) {
+        if (p1->hit_atk) {
+            if (p2->hit_atk) {
+                dm_data_set(p1, p2);
+                dm_data_set(p2, p1);
+                gp_at_checker(p1, p2, keep_p2);
+                gp_at_checker(p2, p1, keep_p1);
+            } else {
+                dm_data_set(p2, p1);
+                gp_at_checker(p2, p1, keep_p1);
+            }
+        } else if (p2->hit_atk) {
+            dm_data_set(p1, p2);
+            gp_at_checker(p1, p2, keep_p2);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", gp_at_checker);
 
@@ -109,7 +160,20 @@ INCLUDE_ASM("asm/nonmatchings/dm", judge_mark_add);
 
 INCLUDE_ASM("asm/nonmatchings/dm", fko_mark_add);
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_data_set);
+void dm_data_set(PLW *atk, PLW *def) {
+    atemi_ok_flag = 0;
+    damage_set(atk, def);
+    if (!atemi_ok_flag) {
+        calc_main(atk, def);
+        hs_timer_set(atk, def);
+        shl_slow_ck(atk, def);
+        shock_set(atk, def);
+        hit_mark_set(def);
+        hit_flag_set(atk, def);
+        score_set(def);
+    }
+    sp_point_set(def);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", score_set);
 
@@ -147,7 +211,38 @@ INCLUDE_ASM("asm/nonmatchings/dm", hit_flag_set);
 
 INCLUDE_ASM("asm/nonmatchings/dm", no_guard_sub);
 
-INCLUDE_ASM("asm/nonmatchings/dm", hs_timer_set);
+/* Hitstop (freeze frames) for both players from the attack entry. */
+void hs_timer_set(PLW *atk, PLW *def) {
+    s8 lv = def->hit_atk->hitstop_lv;
+    u8 *t;
+    u8 a, d;
+
+    if (lv >= 0) {
+        if (def->unk_187 != -1) {
+            t = &hs_timer_tbl[lv * 4];
+        } else {
+            t = &hs_timer_tbl[lv * 4 + 2];
+        }
+        a = t[0];
+        d = t[1];
+        if (!def->unk_1A1) {
+            atk->hitstop = a;
+            def->hitstop = d;
+        } else {
+            if (a < 16) a = 16;
+            if (d < 16) d = 16;
+            atk->hitstop = a;
+            def->hitstop = d;
+        }
+    } else {
+        atk->hitstop = 0;
+        def->hitstop = 0;
+    }
+    if (atk->unk_15A) {
+        atk->hitstop /= 2;
+        def->hitstop /= 2;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", no_guard_set);
 
