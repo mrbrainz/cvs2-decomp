@@ -10,8 +10,11 @@ each. Layouts (evidence in NOTES.md "Character data files"):
              (HITBOX), table 3 (unknown, PLW+0x16C), ATKBOX[] (32 bytes) (pl_type_set 0x272A10)
 Output is derived from the disc: write it under assets/ (gitignored), never commit it.
 
-Usage: framedata.py <char 0..47 | code e.g. RYU> [kind]"""
-import struct, sys
+Usage: framedata.py <char 0..47 | code e.g. RYU> [kind|proj|eff]
+       framedata.py all [outdir]   (default assets/fd: writes <outdir>/<ch>.txt for 0..47)
+Move labels (charset_calls over asm/) are cached in build/framedata_labels.pkl, rebuilt when
+tools/framedata.py, tools/charset_calls.py, config/symbol_addrs.txt, the ELF or asm/ change."""
+import functools, os, pickle, struct, sys
 sys.path.insert(0, "tools")
 from afs import entry
 
@@ -166,8 +169,13 @@ def table_calls_ok(pat):
         yield tu, fn, kind, vals, tbl
 
 
+@functools.lru_cache(None)
+def _elf():
+    return open(ELF, "rb").read()
+
+
 def elf_u32(addr):
-    d = open(ELF, "rb").read()
+    d = _elf()
     phoff, = struct.unpack_from("<I", d, 0x1C)
     off, va = struct.unpack_from("<II", d, phoff + 4)
     o = addr - va + off
@@ -175,7 +183,7 @@ def elf_u32(addr):
 
 
 def elf_u16(addr):
-    d = open(ELF, "rb").read()
+    d = _elf()
     phoff, = struct.unpack_from("<I", d, 0x1C)
     off, va = struct.unpack_from("<II", d, phoff + 4)
     return struct.unpack_from("<H", d, addr - va + off)[0]
@@ -193,6 +201,7 @@ HIT_BACK_KIND = 0x3C71B0  # s8[63][2]: (hit, guard) -> hit_back_tbl row, indexed
 HIT_BACK_TBL = 0x3C7DB0   # u32[52] -> s16 per-frame pushback lists, -1 terminated
 
 
+@functools.lru_cache(None)
 def stun_tables():
     """Stun frames per ATKBOX+0x09 value: (hit, guard). pl_dm01/pl_dm11 run hit_back_sub
     each frame until the list hits -1, so stun = list length (standing; UNVERIFIED +-1)."""
@@ -210,18 +219,72 @@ def stun_tables():
     return out
 
 
+CACHE = "build/framedata_labels.pkl"
+
+
+def _cache_key():
+    key = [os.stat(p).st_mtime_ns for p in
+           ("tools/framedata.py", "tools/charset_calls.py", "config/symbol_addrs.txt", ELF)]
+    newest, n, todo = 0, 0, ["asm/nonmatchings"]
+    while todo:  # newest mtime and file count over the asm tree (edits, additions, removals)
+        d = todo.pop()
+        newest = max(newest, os.stat(d).st_mtime_ns)
+        for e in os.scandir(d):
+            if e.is_dir():
+                todo.append(e.path)
+            else:
+                newest, n = max(newest, e.stat().st_mtime_ns), n + 1
+    return tuple(key) + (newest, n)
+
+
+@functools.lru_cache(None)
+def all_labels():
+    """{"shared": shared_labels(), "char": {ch: char_labels(ch)}, "list": {ch: list_labels(ch)}},
+    built once for all characters and cached in CACHE."""
+    key = _cache_key()
+    try:
+        with open(CACHE, "rb") as f:
+            c = pickle.load(f)
+        if c["key"] == key:
+            return c
+    except Exception:
+        pass
+    c = {"key": key, "char": {}, "list": {}}
+    for ch in range(len(NAMES)):
+        c["char"][ch] = char_labels(ch)
+        c["list"][ch] = list_labels(ch)  # uses DESCRIBE[ch] from char_labels
+    c["shared"] = shared_labels()
+    os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+    with open(CACHE + ".tmp", "wb") as f:
+        pickle.dump(c, f)
+    os.replace(CACHE + ".tmp", CACHE)
+    return c
+
+
 def main():
     a = sys.argv[1].upper()
+    if a == "ALL":
+        import contextlib
+        out = sys.argv[2] if len(sys.argv) > 2 else "assets/fd"
+        os.makedirs(out, exist_ok=True)
+        for ch in range(len(NAMES)):
+            with open(f"{out}/{ch}.txt", "w") as f, contextlib.redirect_stdout(f):
+                dump(ch, None)
+        return
     ch = int(a) if a.isdigit() else [c for c, _ in NAMES].index(a)
-    print(f"# {ch:#04x} {NAMES[ch][0]} {NAMES[ch][1]}")
     only = sys.argv[2] if len(sys.argv) > 2 else None  # kind number, "proj" or "eff"
-    only = int(only) if only and only.isdigit() else only
+    dump(ch, int(only) if only and only.isdigit() else only)
+
+
+def dump(ch, only):
+    print(f"# {ch:#04x} {NAMES[ch][0]} {NAMES[ch][1]}")
+    cache = all_labels()
     labels = {**{(3, k): v for k, v in NML.items()}, **SYS_ANIM}
-    for key, v in char_labels(ch).items():
+    for key, v in cache["char"][ch].items():
         labels.setdefault(key, v)
-    for key, v in shared_labels().items():
+    for key, v in cache["shared"].items():
         labels.setdefault(key, v)
-    for key, v in list_labels(ch).items():
+    for key, v in cache["list"][ch].items():
         labels.setdefault(key, v)
     anim = entry(elf_u16(PL_TBL_TBL + ch * 2))
     hit = entry(elf_u16(PL_HIT_TBL + ch * 2))
@@ -382,4 +445,5 @@ def frame_summary(summ, stun):
     return r
 
 
-main()
+if __name__ == "__main__":
+    main()

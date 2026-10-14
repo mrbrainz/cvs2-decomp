@@ -6,7 +6,7 @@ back through the basic block before the jal (delay slot first): constants, `padd
 (= 0), `lbu r, 0x142(wk)` (= "str", attack strength 0/1/2 = L/M/H), `addiu r, s, K` and
 `addu r, s, t`. Anything else prints '?'.
 Usage: charset_calls.py [tu-glob]   e.g. 'pl00'  (default: all)"""
-import glob, re, sys
+import functools, glob, re, sys
 
 INS = re.compile(r"\s+/\*.*?\*/\s+(\S+)\s*(.*)")
 STOP = ("jal", "jalr", "jr", "j")
@@ -192,12 +192,7 @@ def resolve_at(seq, i, reg, defs, depth=0, seen=None):
 
 def calls(pat):
     for path in sorted(glob.glob(f"asm/nonmatchings/{pat}/*.s")):
-        seq = []
-        for l in open(path):
-            if l.strip().startswith(".L"):
-                seq.append(("LABEL", l.strip().rstrip(":")))
-            elif m := INS.match(l):
-                seq.append((m.group(1), m.group(2)))
+        seq = _seq(path)
         for i, (op, a) in enumerate(seq[:-1]):
             if op != "jal":
                 continue
@@ -212,6 +207,17 @@ def calls(pat):
 LOADS = {"lb": "b", "lbu": "B", "lh": "h", "lhu": "H", "lw": "i"}
 
 
+@functools.lru_cache(None)
+def _bin(path):
+    return open(path, "rb").read()
+
+
+@functools.lru_cache(None)
+def _lo_refs(path):
+    return list(dict.fromkeys(re.findall(r"%lo\((\w+)\)", open(path).read())))
+
+
+@functools.lru_cache(None)
 def _syms():
     out = {}
     for l in open("config/symbol_addrs.txt"):
@@ -227,15 +233,14 @@ def table_calls(pat, elf="disc/SLUS_202.46", target="pl_char_set", reg0="$a2", k
     at that width. Yields (tu, fn, kind, values, table). Over-approximates (whole table)."""
     import struct
     syms = _syms()
-    d = open(elf, "rb").read()
+    d = _bin(elf)
     phoff, = struct.unpack_from("<I", d, 0x1C)
     off, va = struct.unpack_from("<II", d, phoff + 4)
     for path in sorted(glob.glob(f"asm/nonmatchings/{pat}/*.s")):
-        text = open(path).read()
-        seq = [(m.group(1), m.group(2)) for l in text.splitlines() if (m := INS.match(l))]
-        tbls = [t for t in dict.fromkeys(re.findall(r"%lo\((\w+)\)", text)) if t in syms]
+        tbls = [t for t in _lo_refs(path) if t in syms]
         if not tbls:
             continue
+        seq = [x for x in _seq(path) if x[0] != "LABEL"]
         for i, (op, a) in enumerate(seq[:-1]):
             if op not in ("jal", "j") or a.strip() not in ((target,) if isinstance(target, str) else target):
                 continue
@@ -383,12 +388,7 @@ def list_calls(pat="*"):
         ch = _owner(tu)
         if ch is None:
             continue
-        seq = []
-        for l in open(path):
-            if l.strip().startswith(".L"):
-                seq.append(("LABEL", l.strip().rstrip(":")))
-            elif m := INS.match(l):
-                seq.append((m.group(1), m.group(2)))
+        seq = _seq(path)
         fn = path.split("/")[-1][:-2]
         for i, (op, a) in enumerate(seq[:-1]):
             if op not in ("jal", "j"):
