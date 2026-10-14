@@ -95,7 +95,11 @@ void em1e_special(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_special);
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_sp0);
+extern void (*pl1e_sp0_tbl__459[2])();
+void pl1e_sp0();
+void pl1e_sp0(PLW *wk) {
+    pl1e_sp0_tbl__459[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_sp00);
 
@@ -290,7 +294,11 @@ INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_nage);
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_nage_int);
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_nage_mov);
+extern void (*pl1e_nage_mov_tbl__1013[2])();
+void pl1e_nage_mov();
+void pl1e_nage_mov(PLW *wk) {
+    pl1e_nage_mov_tbl__1013[wk->unk_01C[4]]();
+}
 
 void nage_ruten(PLW *wk) {
     nage_ruten_tbl__1018[wk->unk_3C2[0xB]]();
@@ -302,7 +310,11 @@ INCLUDE_ASM("asm/nonmatchings/pl1e", ruten_mv01);
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", ruten_mv02);
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", nage_chiten);
+extern void (*nage_chiten_tbl__1047[2])();
+void nage_chiten();
+void nage_chiten(PLW *wk) {
+    nage_chiten_tbl__1047[wk->unk_3C2[0xB]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", chiten_mv00);
 

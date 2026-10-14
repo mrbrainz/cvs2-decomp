@@ -19,7 +19,11 @@ INCLUDE_ASM("asm/nonmatchings/pshl0e_2A17F0", pshl0e_001_mov);
 
 INCLUDE_ASM("asm/nonmatchings/pshl0e_2A17F0", pshl0e_esj_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pshl0e_2A17F0", pshl0e_001_die);
+extern void (*pshl0e_001_die_tbl__124[2])();
+void pshl0e_001_die();
+void pshl0e_001_die(PLW *wk) {
+    pshl0e_001_die_tbl__124[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl0e_2A17F0", pshl0e_001_die0);
 

@@ -29,7 +29,11 @@ void pl1b_win3(PLW *wk) {
     score_wait_wait(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_appear);
+extern void (*pl1b_appear_tbl__87[2])();
+void pl1b_appear();
+void pl1b_appear(PLW *wk) {
+    pl1b_appear_tbl__87[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_appear0);
 
@@ -161,7 +165,11 @@ INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_sp43);
 
 INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_sp44);
 
-INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_sp5);
+extern void (*pl1b_sp5_tbl__630[2])();
+void pl1b_sp5();
+void pl1b_sp5(PLW *wk) {
+    pl1b_sp5_tbl__630[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_sp50);
 

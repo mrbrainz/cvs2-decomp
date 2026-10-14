@@ -185,7 +185,11 @@ INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_sp51);
 
 INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_sp52);
 
-INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_sp6);
+extern void (*pl1c_sp6_tbl__703[2])();
+void pl1c_sp6();
+void pl1c_sp6(PLW *wk) {
+    pl1c_sp6_tbl__703[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_sp60);
 

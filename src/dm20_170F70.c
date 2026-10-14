@@ -27,19 +27,31 @@ INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_set);
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_00);
+extern void (*dm20_01_work_move00_jp__228[2])();
+void dm20_01_work_move_00();
+void dm20_01_work_move_00(PLW *wk) {
+    dm20_01_work_move00_jp__228[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_00_00);
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_00_01);
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_01);
+extern void (*dm20_01_work_move01_jp__256[2])();
+void dm20_01_work_move_01();
+void dm20_01_work_move_01(PLW *wk) {
+    dm20_01_work_move01_jp__256[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_01_00);
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_01_01);
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_02);
+extern void (*dm20_01_work_move02_jp__285[2])();
+void dm20_01_work_move_02();
+void dm20_01_work_move_02(PLW *wk) {
+    dm20_01_work_move02_jp__285[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_work_move_02_00);
 

@@ -57,7 +57,11 @@ INCLUDE_ASM("asm/nonmatchings/pls10", pls10_fr_1_mov);
 
 INCLUDE_ASM("asm/nonmatchings/pls10", pls10_fr_2_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pls10", pls10_fr_3_mov);
+extern void (*pls10_fr_3_jmp_tbl__300[2])();
+void pls10_fr_3_mov();
+void pls10_fr_3_mov(PLW *wk) {
+    pls10_fr_3_jmp_tbl__300[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls10", pls10_fr_30_mv);
 

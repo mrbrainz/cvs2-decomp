@@ -25,13 +25,21 @@ INCLUDE_ASM("asm/nonmatchings/dm06", dm06_scl_set);
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_mv);
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id00);
+extern void (*dm06_id00_jmp__180[2])();
+void dm06_id00();
+void dm06_id00(PLW *wk) {
+    dm06_id00_jmp__180[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id00_init);
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id00_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id01);
+extern void (*dm06_id01_jmp__201[2])();
+void dm06_id01();
+void dm06_id01(PLW *wk) {
+    dm06_id01_jmp__201[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id01_init);
 
@@ -39,7 +47,11 @@ void dm06_id01_move(PLW *wk) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id02);
+extern void (*dm06_id02_jmp__216[2])();
+void dm06_id02();
+void dm06_id02(PLW *wk) {
+    dm06_id02_jmp__216[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id02_init);
 
@@ -47,7 +59,11 @@ void dm06_id02_move(PLW *wk) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id03);
+extern void (*dm06_id03_jmp__231[2])();
+void dm06_id03();
+void dm06_id03(PLW *wk) {
+    dm06_id03_jmp__231[wk->unk_004]();
+}
 
 void dm06_id03_init(PLW *wk) {
 
@@ -57,51 +73,87 @@ void dm06_id03_move(PLW *wk) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id04);
+extern void (*dm06_id04_jmp__244[2])();
+void dm06_id04();
+void dm06_id04(PLW *wk) {
+    dm06_id04_jmp__244[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id04_init);
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id04_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id05);
+extern void (*dm06_id05_jmp__272[2])();
+void dm06_id05();
+void dm06_id05(PLW *wk) {
+    dm06_id05_jmp__272[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id05_init);
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id05_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id09);
+extern void (*dm06_id09_jmp__348[2])();
+void dm06_id09();
+void dm06_id09(PLW *wk) {
+    dm06_id09_jmp__348[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id09_init);
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id09_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0a);
+extern void (*dm06_id0a_jmp__375[2])();
+void dm06_id0a();
+void dm06_id0a(PLW *wk) {
+    dm06_id0a_jmp__375[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0a_init);
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0a_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0b);
+extern void (*dm06_id0b_jmp__401[2])();
+void dm06_id0b();
+void dm06_id0b(PLW *wk) {
+    dm06_id0b_jmp__401[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0b_init);
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0c);
+extern void (*dm06_id0c_jmp__427[2])();
+void dm06_id0c();
+void dm06_id0c(PLW *wk) {
+    dm06_id0c_jmp__427[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0c_init);
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0d);
+extern void (*dm06_id0d_jmp__486[2])();
+void dm06_id0d();
+void dm06_id0d(PLW *wk) {
+    dm06_id0d_jmp__486[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0d_init);
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0d_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0e);
+extern void (*dm06_id0e_jmp__536[2])();
+void dm06_id0e();
+void dm06_id0e(PLW *wk) {
+    dm06_id0e_jmp__536[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0e_init);
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0e_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0f);
+extern void (*dm06_id0f_jmp__553[2])();
+void dm06_id0f();
+void dm06_id0f(PLW *wk) {
+    dm06_id0f_jmp__553[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0f_init);
 
@@ -160,7 +212,11 @@ void dm06_id0f_move(PLW *wk) {
     M2C_FIELD(wk, f32 *, 0x30) = (f32) (M2C_FIELD(wk, f32 *, 0x30) + M2C_FIELD(wk, f32 *, 0x54));
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id10);
+extern void (*dm06_id10_jmp__570[2])();
+void dm06_id10();
+void dm06_id10(PLW *wk) {
+    dm06_id10_jmp__570[wk->unk_004]();
+}
 
 void dm06_id10_init(PLW *wk) {
     dm06_id00_init(wk);
@@ -168,7 +224,11 @@ void dm06_id10_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id10_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id11);
+extern void (*dm06_id11_jmp__598[2])();
+void dm06_id11();
+void dm06_id11(PLW *wk) {
+    dm06_id11_jmp__598[wk->unk_004]();
+}
 
 void dm06_id11_init(PLW *wk) {
 

@@ -20,7 +20,11 @@ void demo_demo(void) {
     AdDemoMain();
 }
 
-INCLUDE_ASM("asm/nonmatchings/demo", demo_play);
+extern void (*demo_play_jmp__77[2])();
+void demo_play();
+void demo_play(void) {
+    demo_play_jmp__77[Sys->unk_000[2]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/demo", demo_play00);
 
@@ -47,7 +51,11 @@ void demo_acc(void) {
     Sys->unk_000[2] = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/demo", demo_adx);
+extern void (*demo_adx_jmp__124[2])();
+void demo_adx();
+void demo_adx(void) {
+    demo_adx_jmp__124[Sys->unk_000[2]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/demo", demo_adx00);
 

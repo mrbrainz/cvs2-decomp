@@ -35,7 +35,11 @@ void pl02_win3(PLW *wk) {
     score_wait_wait(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl02", pl02_appear);
+extern void (*pl02_appear_tbl__69[2])();
+void pl02_appear();
+void pl02_appear(PLW *wk) {
+    pl02_appear_tbl__69[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl02", pl02_app_int);
 
@@ -140,7 +144,11 @@ INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sp02);
 
 INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sp03);
 
-INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sp1);
+extern void (*pl02_sp1_tbl__597[2])();
+void pl02_sp1();
+void pl02_sp1(PLW *wk) {
+    pl02_sp1_tbl__597[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sp10);
 
@@ -204,7 +212,11 @@ INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sp54);
 
 INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sp55);
 
-INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sp6);
+extern void (*pl02_sp6_tbl__781[2])();
+void pl02_sp6();
+void pl02_sp6(PLW *wk) {
+    pl02_sp6_tbl__781[wk->step]();
+}
 
 void pl02_sp60(PLW *wk) {
     wk->step += 1;
@@ -221,11 +233,19 @@ void pl02_nage_mov(PLW *wk) {
     pl02_nage_mov_tbl__811[wk->unk_01C[4]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl02", nage_koshu);
+extern void (*nage_koshu_tbl__816[2])();
+void nage_koshu();
+void nage_koshu(PLW *wk) {
+    nage_koshu_tbl__816[(u8) wk->unk_3C2[0]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl02", koshu_mv00);
 
-INCLUDE_ASM("asm/nonmatchings/pl02", nage_ryusei);
+extern void (*nage_ryusei_tbl__835[2])();
+void nage_ryusei();
+void nage_ryusei(PLW *wk) {
+    nage_ryusei_tbl__835[(u8) wk->unk_3C2[0]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl02", ryusei_mv00);
 

@@ -10,11 +10,21 @@ INCLUDE_ASM("asm/nonmatchings/dcon", dcon_task_init);
 
 INCLUDE_ASM("asm/nonmatchings/dcon", dcon_task);
 
-INCLUDE_ASM("asm/nonmatchings/dcon", dcon_exit);
+extern s8 dcon_tk_w[];
+void dcon_exit();
+void dcon_exit(void) {
+    dcon_tk_w[0] = 2;
+}
 
-INCLUDE_ASM("asm/nonmatchings/dcon", dcon_exit2);
+void dcon_exit2();
+void dcon_exit2(void) {
+    dcon_tk_w[0] = 3;
+}
 
-INCLUDE_ASM("asm/nonmatchings/dcon", dcon_exit3);
+void dcon_exit3();
+void dcon_exit3(void) {
+    dcon_tk_w[0] = 4;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dcon", dcon_init);
 

@@ -23,19 +23,31 @@ INCLUDE_ASM("asm/nonmatchings/pshl0b", pshl0b_04_int);
 
 INCLUDE_ASM("asm/nonmatchings/pshl0b", pshl0b_04_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pshl0b", pshl0b_00_die);
+extern void (*pshl0b_00_die_tbl__157[2])();
+void pshl0b_00_die();
+void pshl0b_00_die(PLW *wk) {
+    pshl0b_00_die_tbl__157[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl0b", pshl0b_00_die0);
 
 INCLUDE_ASM("asm/nonmatchings/pshl0b", pshl0b_00_die1);
 
-INCLUDE_ASM("asm/nonmatchings/pshl0b", pshl0b_01_die);
+extern void (*pshl0b_01_die_tbl__178[2])();
+void pshl0b_01_die();
+void pshl0b_01_die(PLW *wk) {
+    pshl0b_01_die_tbl__178[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl0b", pshl0b_01_die0);
 
 INCLUDE_ASM("asm/nonmatchings/pshl0b", pshl0b_01_die1);
 
-INCLUDE_ASM("asm/nonmatchings/pshl0b", pshl0b_04_die);
+extern void (*pshl0b_04_die_tbl__202[2])();
+void pshl0b_04_die();
+void pshl0b_04_die(PLW *wk) {
+    pshl0b_04_die_tbl__202[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl0b", pshl0b_04_die0);
 

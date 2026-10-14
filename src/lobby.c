@@ -991,6 +991,12 @@ INCLUDE_ASM("asm/nonmatchings/lobby", CS_Network_init);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", nwInit_WorkReset);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", nwInit_WorkSoftReset);
+extern s8 kbd[8];
+extern s8 net_cut_r_no;
+void nwInit_WorkSoftReset();
+void nwInit_WorkSoftReset(void) {
+    net_cut_r_no = 0;
+    kbd[2] = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", nwReload_LobbyChar);

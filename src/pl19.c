@@ -97,7 +97,11 @@ void em19_special(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl19", pl19_special);
 
-INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp0);
+extern void (*pl19_sp0_tbl__420[2])();
+void pl19_sp0();
+void pl19_sp0(PLW *wk) {
+    pl19_sp0_tbl__420[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp00);
 
@@ -229,7 +233,11 @@ INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp95);
 
 INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp97);
 
-INCLUDE_ASM("asm/nonmatchings/pl19", pl19_spa);
+extern void (*pl19_spa_tbl__902[2])();
+void pl19_spa();
+void pl19_spa(PLW *wk) {
+    pl19_spa_tbl__902[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl19", pl19_spa0);
 

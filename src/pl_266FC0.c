@@ -172,7 +172,12 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv039);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv03a);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv04);
+extern void (*pl_mv04_tbl__1528[2])();
+void pl_mv04();
+void pl_mv04(PLW *wk) {
+    wk->unk_1DE[0] = 0;
+    pl_mv04_tbl__1528[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv040);
 
@@ -221,7 +226,12 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv0C1);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv0C2);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv0D);
+extern void (*pl_mv0D_tbl__1940[2])();
+void pl_mv0D();
+void pl_mv0D(PLW *wk) {
+    wk->unk_1DE[0] = 0;
+    pl_mv0D_tbl__1940[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv0D0);
 
@@ -434,7 +444,11 @@ void pl_dm23(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_dm24);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", damage3);
+extern void (*dm3_jmp_tbl__2717[2])();
+void damage3();
+void damage3(PLW *wk) {
+    dm3_jmp_tbl__2717[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_dm30);
 
@@ -472,7 +486,11 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", damage6);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", lever_gacha_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", damage7);
+extern void (*dm7_jmp_tbl__2888[2])();
+void damage7();
+void damage7(PLW *wk) {
+    dm7_jmp_tbl__2888[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_dm70);
 
@@ -480,7 +498,11 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_dm71);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", damage8);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", damage9);
+extern void (*dm9_jmp_tbl__2921[2])();
+void damage9();
+void damage9(PLW *wk) {
+    dm9_jmp_tbl__2921[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_dm90);
 
@@ -592,7 +614,11 @@ void plxx_lost3(PLW *wk) {
     score_wait_wait(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_move6);
+extern void (*pl_move6_jmp__3265[2])();
+void pl_move6();
+void pl_move6(PLW *wk) {
+    pl_move6_jmp__3265[wk->unk_006]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_move60);
 

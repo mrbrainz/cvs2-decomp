@@ -96,7 +96,11 @@ void em2e_special(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_special);
 
-INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_sp0);
+extern void (*pl2e_sp0_tbl__479[2])();
+void pl2e_sp0();
+void pl2e_sp0(PLW *wk) {
+    pl2e_sp0_tbl__479[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_sp00);
 
@@ -232,7 +236,11 @@ INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_sp95);
 
 INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_sp97);
 
-INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_spa);
+extern void (*pl2e_spa_tbl__969[2])();
+void pl2e_spa();
+void pl2e_spa(PLW *wk) {
+    pl2e_spa_tbl__969[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_spa0);
 

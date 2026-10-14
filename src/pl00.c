@@ -210,7 +210,11 @@ INCLUDE_ASM("asm/nonmatchings/pl00", pl00_sp54);
 
 INCLUDE_ASM("asm/nonmatchings/pl00", pl00_sp55);
 
-INCLUDE_ASM("asm/nonmatchings/pl00", pl00_sp6);
+extern void (*pl00_sp6_tbl__717[2])();
+void pl00_sp6();
+void pl00_sp6(PLW *wk) {
+    pl00_sp6_tbl__717[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl00", pl00_sp60);
 
@@ -228,7 +232,11 @@ INCLUDE_ASM("asm/nonmatchings/pl00", pl00_sp72);
 
 INCLUDE_ASM("asm/nonmatchings/pl00", pl00_sp73);
 
-INCLUDE_ASM("asm/nonmatchings/pl00", pl00_sp8);
+extern void (*pl00_sp8_tbl__756[2])();
+void pl00_sp8();
+void pl00_sp8(PLW *wk) {
+    pl00_sp8_tbl__756[wk->step]();
+}
 
 void pl00_sp80(PLW *wk) {
     wk->step += 1;

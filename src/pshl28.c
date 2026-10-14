@@ -32,7 +32,11 @@ INCLUDE_ASM("asm/nonmatchings/pshl28", pshl28_02_int);
 
 INCLUDE_ASM("asm/nonmatchings/pshl28", pshl28_00_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pshl28", pshl28_00_die);
+extern void (*pshl28_00_die_tbl__145[2])();
+void pshl28_00_die();
+void pshl28_00_die(PLW *wk) {
+    pshl28_00_die_tbl__145[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl28", pshl28_00_die0);
 
@@ -44,7 +48,11 @@ INCLUDE_ASM("asm/nonmatchings/pshl28", pshl28_03_int);
 
 INCLUDE_ASM("asm/nonmatchings/pshl28", pshl28_03_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pshl28", pshl28_03_die);
+extern void (*pshl28_03_die_tbl__216[2])();
+void pshl28_03_die();
+void pshl28_03_die(PLW *wk) {
+    pshl28_03_die_tbl__216[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl28", pshl28_03_die0);
 

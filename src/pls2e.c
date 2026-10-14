@@ -98,19 +98,31 @@ INCLUDE_ASM("asm/nonmatchings/pls2e", pls2e_mov32);
 
 INCLUDE_ASM("asm/nonmatchings/pls2e", pls2e_int4);
 
-INCLUDE_ASM("asm/nonmatchings/pls2e", pls2e_mov4);
+extern void (*pls2e_mjmp_tbl4__307[2])();
+void pls2e_mov4();
+void pls2e_mov4(PLW *wk) {
+    pls2e_mjmp_tbl4__307[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2e", pls2e_mov40);
 
 INCLUDE_ASM("asm/nonmatchings/pls2e", pls2e_int5);
 
-INCLUDE_ASM("asm/nonmatchings/pls2e", pls2e_mov5);
+extern void (*pls2e_mjmp_tbl5__330[2])();
+void pls2e_mov5();
+void pls2e_mov5(PLW *wk) {
+    pls2e_mjmp_tbl5__330[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2e", pls2e_mov50);
 
 INCLUDE_ASM("asm/nonmatchings/pls2e", pls2e_int6);
 
-INCLUDE_ASM("asm/nonmatchings/pls2e", pls2e_mov6);
+extern void (*pls2e_mjmp_tbl6__358[2])();
+void pls2e_mov6();
+void pls2e_mov6(PLW *wk) {
+    pls2e_mjmp_tbl6__358[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2e", pls2e_mov60);
 

@@ -15,7 +15,11 @@ void type00_move_00276410(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls05", type00_int_00276430);
 
-INCLUDE_ASM("asm/nonmatchings/pls05", type00_mov_002764E0);
+extern void (*type00_mov_tbl__63[2])();
+void type00_mov_002764E0();
+void type00_mov_002764E0(PLW *wk) {
+    type00_mov_tbl__63[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls05", ty00_m00_00276500);
 

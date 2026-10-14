@@ -355,7 +355,11 @@ INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp90);
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp91);
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_spa);
+extern void (*pl2f_sp3_tbl__1404[2])();
+void pl2f_spa();
+void pl2f_spa(PLW *wk) {
+    pl2f_sp3_tbl__1404[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_spa0);
 

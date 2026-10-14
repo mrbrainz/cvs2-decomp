@@ -1,7 +1,12 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/st0a", st0a_wk_move);
+extern void (*st0a_wk_jmp_tbl__38[2])();
+void st0a_wk_move();
+void st0a_wk_move(void *arg0) {
+    st0a_wk_jmp_tbl__38[M2C_FIELD(arg0, s8 *, 0x20)]();
+}
 
 typedef long long s64;
 typedef unsigned long long u64;

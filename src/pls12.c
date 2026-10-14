@@ -18,7 +18,11 @@ void pls12_move00(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls12", pls12_int);
 
-INCLUDE_ASM("asm/nonmatchings/pls12", pls12_mov);
+extern void (*pls12_mjmp_tbl0__78[2])();
+void pls12_mov();
+void pls12_mov(PLW *wk) {
+    pls12_mjmp_tbl0__78[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls12", pls12_mov00);
 
@@ -28,7 +32,11 @@ INCLUDE_ASM("asm/nonmatchings/pls12", pls12_move01);
 
 INCLUDE_ASM("asm/nonmatchings/pls12", pls12_int1);
 
-INCLUDE_ASM("asm/nonmatchings/pls12", pls12_mov1);
+extern void (*pls12_mjmp_tbl1__119[2])();
+void pls12_mov1();
+void pls12_mov1(PLW *wk) {
+    pls12_mjmp_tbl1__119[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls12", pls12_mov10);
 

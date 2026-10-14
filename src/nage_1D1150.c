@@ -17,7 +17,11 @@ INCLUDE_ASM("asm/nonmatchings/nage_1D1150", nage_pdrive02);
 
 INCLUDE_ASM("asm/nonmatchings/nage_1D1150", nage_pdrive03);
 
-INCLUDE_ASM("asm/nonmatchings/nage_1D1150", nage_kami);
+extern void (*nage_kami_tbl__1024[2])();
+void nage_kami();
+void nage_kami(PLW *wk) {
+    nage_kami_tbl__1024[(u8) wk->unk_3C2[3]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/nage_1D1150", nage_kami00);
 

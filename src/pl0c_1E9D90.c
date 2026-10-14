@@ -212,7 +212,11 @@ INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_les1);
 
 INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_les2);
 
-INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_miss);
+extern void (*pl16_miss_tbl__746[2])();
+void pl0c_miss();
+void pl0c_miss(PLW *wk) {
+    pl16_miss_tbl__746[wk->unk_3C2[5]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_mis0);
 
@@ -232,7 +236,11 @@ INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_str02);
 
 INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_str03);
 
-INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_sp4);
+extern void (*pl0c_sp4_tbl__800[2])();
+void pl0c_sp4();
+void pl0c_sp4(PLW *wk) {
+    pl0c_sp4_tbl__800[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_sp40);
 

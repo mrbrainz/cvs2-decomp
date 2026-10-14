@@ -24,11 +24,19 @@ INCLUDE_ASM("asm/nonmatchings/pshl13", pshl13_01_int);
 
 INCLUDE_ASM("asm/nonmatchings/pshl13", pshl13_01_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pshl13", pshl13_01_die);
+extern void (*pshl13_die_tbl__127[2])();
+void pshl13_01_die();
+void pshl13_01_die(PLW *wk) {
+    pshl13_die_tbl__127[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl13", pshl13_01_die0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl13", pshl13_die);
+extern void (*pshl13_die_tbl__145[2])();
+void pshl13_die();
+void pshl13_die(PLW *wk) {
+    pshl13_die_tbl__145[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl13", pshl13_die0);
 

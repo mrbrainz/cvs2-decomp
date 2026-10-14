@@ -11,7 +11,11 @@ INCLUDE_ASM("asm/nonmatchings/pshl0f", pshl0f_00_int);
 
 INCLUDE_ASM("asm/nonmatchings/pshl0f", pshl0f_00_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pshl0f", pshl0f_00_die);
+extern void (*pshl0f_00_die_tbl__102[2])();
+void pshl0f_00_die();
+void pshl0f_00_die(PLW *wk) {
+    pshl0f_00_die_tbl__102[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl0f", pshl0f_00_die0);
 

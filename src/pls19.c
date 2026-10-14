@@ -90,19 +90,31 @@ INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov32);
 
 INCLUDE_ASM("asm/nonmatchings/pls19", pls19_int4);
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov4);
+extern void (*pls19_mjmp_tbl4__277[2])();
+void pls19_mov4();
+void pls19_mov4(PLW *wk) {
+    pls19_mjmp_tbl4__277[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov40);
 
 INCLUDE_ASM("asm/nonmatchings/pls19", pls19_int5);
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov5);
+extern void (*pls19_mjmp_tbl5__300[2])();
+void pls19_mov5();
+void pls19_mov5(PLW *wk) {
+    pls19_mjmp_tbl5__300[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov50);
 
 INCLUDE_ASM("asm/nonmatchings/pls19", pls19_int6);
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov6);
+extern void (*pls19_mjmp_tbl6__328[2])();
+void pls19_mov6();
+void pls19_mov6(PLW *wk) {
+    pls19_mjmp_tbl6__328[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov60);
 

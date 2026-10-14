@@ -9,7 +9,11 @@ void dm09_00_move_0016C440(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0000);
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0001);
+extern void (*dm09_00_0001_jp__64[2])();
+void dm09_00_0001();
+void dm09_00_0001(PLW *wk) {
+    dm09_00_0001_jp__64[(u8) wk->unk_01C[5]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_100);
 

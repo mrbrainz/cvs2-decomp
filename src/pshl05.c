@@ -67,13 +67,21 @@ INCLUDE_ASM("asm/nonmatchings/pshl05", type05_int_0029DF20);
 
 INCLUDE_ASM("asm/nonmatchings/pshl05", type05_mov_0029E050);
 
-INCLUDE_ASM("asm/nonmatchings/pshl05", pshl05_die);
+extern void (*pshl05_die_tbl__211[2])();
+void pshl05_die();
+void pshl05_die(PLW *wk) {
+    pshl05_die_tbl__211[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl05", pshl05_die_int);
 
 INCLUDE_ASM("asm/nonmatchings/pshl05", pshl05_die_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pshl05", type01_die_0029E2A0);
+extern void (*type01_die_tbl__234[2])();
+void type01_die_0029E2A0();
+void type01_die_0029E2A0(PLW *wk) {
+    type01_die_tbl__234[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl05", type01_die_int);
 

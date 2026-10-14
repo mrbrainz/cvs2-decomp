@@ -35,7 +35,11 @@ INCLUDE_ASM("asm/nonmatchings/pls26", type02_move_00288460);
 
 INCLUDE_ASM("asm/nonmatchings/pls26", type02_int_002884C0);
 
-INCLUDE_ASM("asm/nonmatchings/pls26", type02_mov_002885D0);
+extern void (*type02_mov_tbl__130[2])();
+void type02_mov_002885D0();
+void type02_mov_002885D0(PLW *wk) {
+    type02_mov_tbl__130[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls26", ty02_m00);
 

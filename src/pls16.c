@@ -46,7 +46,11 @@ INCLUDE_ASM("asm/nonmatchings/pls16", type04_move);
 
 INCLUDE_ASM("asm/nonmatchings/pls16", type04_int);
 
-INCLUDE_ASM("asm/nonmatchings/pls16", type04_mov);
+extern void (*type04_mov_tbl__182[2])();
+void type04_mov();
+void type04_mov(PLW *wk) {
+    type04_mov_tbl__182[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls16", ty04_m00);
 

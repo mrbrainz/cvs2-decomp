@@ -23,11 +23,21 @@ INCLUDE_ASM("asm/nonmatchings/key", kbd_main);
 
 INCLUDE_ASM("asm/nonmatchings/key", kbd_input);
 
-INCLUDE_ASM("asm/nonmatchings/key", alt_key_ck);
+extern u8 kbd[8];
+s32 alt_key_ck();
+s32 alt_key_ck(void) {
+    return kbd[3] & 0x44;
+}
 
-INCLUDE_ASM("asm/nonmatchings/key", shift_key_ck);
+s32 shift_key_ck();
+s32 shift_key_ck(void) {
+    return kbd[3] & 0x22;
+}
 
-INCLUDE_ASM("asm/nonmatchings/key", ctrl_key_ck);
+s32 ctrl_key_ck();
+s32 ctrl_key_ck(void) {
+    return kbd[3] & 0x11;
+}
 
 typedef long long s64;
 typedef unsigned long long u64;

@@ -34,7 +34,11 @@ void pl04_win3(PLW *wk) {
     score_wait_wait(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_appear);
+extern void (*pl04_appear_tbl__66[2])();
+void pl04_appear();
+void pl04_appear(PLW *wk) {
+    pl04_appear_tbl__66[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl04", pl04_app_int);
 

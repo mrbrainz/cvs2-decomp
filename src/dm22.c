@@ -25,7 +25,11 @@ INCLUDE_ASM("asm/nonmatchings/dm22", dm22_work_set);
 
 INCLUDE_ASM("asm/nonmatchings/dm22", dm22_work_ini);
 
-INCLUDE_ASM("asm/nonmatchings/dm22", dm22_work_move);
+extern void (*dm22_work_move_jp__179[2])();
+void dm22_work_move();
+void dm22_work_move(PLW *wk) {
+    dm22_work_move_jp__179[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm22", dm22_work_mov00);
 

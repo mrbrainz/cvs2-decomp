@@ -42,7 +42,11 @@ INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_mova);
 
 INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_move3);
 
-INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_mov3);
+extern void (*pls1b_mov3_tbl__185[2])();
+void pls1b_mov3();
+void pls1b_mov3(PLW *wk) {
+    pls1b_mov3_tbl__185[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_mov3_00);
 

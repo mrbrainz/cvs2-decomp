@@ -39,7 +39,11 @@ void pl06_win3(PLW *wk) {
     score_wait_wait(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_appear);
+extern void (*pl06_appear_tbl__65[2])();
+void pl06_appear();
+void pl06_appear(PLW *wk) {
+    pl06_appear_tbl__65[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_app_int);
 
@@ -226,7 +230,11 @@ INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp69);
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp6a);
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp7);
+extern void (*pl06_sp7_tbl__851[2])();
+void pl06_sp7();
+void pl06_sp7(PLW *wk) {
+    pl06_sp7_tbl__851[wk->step]();
+}
 
 void pl06_sp70(PLW *wk) {
     wk->step += 1;

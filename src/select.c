@@ -1,4 +1,5 @@
 #include "common.h"
+#include "plw.h"
 
 INCLUDE_ASM("asm/nonmatchings/select", disp_select);
 
@@ -18,7 +19,11 @@ INCLUDE_ASM("asm/nonmatchings/select", prev_learn);
 
 INCLUDE_ASM("asm/nonmatchings/select", wd_learn);
 
-INCLUDE_ASM("asm/nonmatchings/select", clear_prevwd);
+extern s8 prev_yomi[];
+void clear_prevwd();
+void clear_prevwd(void) {
+    prev_yomi[0] = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/select", add_prevwd);
 

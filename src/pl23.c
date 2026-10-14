@@ -232,7 +232,11 @@ INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sp70);
 
 INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sp71);
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sp8);
+extern void (*pl23_sp7_tbl__688[2])();
+void pl23_sp8();
+void pl23_sp8(PLW *wk) {
+    pl23_sp7_tbl__688[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sp80);
 

@@ -108,7 +108,11 @@ void esel_work_mov00(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov01);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov02);
+extern void (*esel_work_mov02_jmp__1558[2])();
+void esel_work_mov02();
+void esel_work_mov02(void *arg0) {
+    esel_work_mov02_jmp__1558[M2C_FIELD(arg0, s8 *, 0x23)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov02_00);
 

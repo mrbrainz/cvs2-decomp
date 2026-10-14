@@ -39,7 +39,11 @@ void pl07_win3(PLW *wk) {
     score_wait_wait(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl07", pl07_appear);
+extern void (*pl07_appear_tbl__65[2])();
+void pl07_appear();
+void pl07_appear(PLW *wk) {
+    pl07_appear_tbl__65[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl07", pl07_appear0);
 
@@ -127,7 +131,11 @@ INCLUDE_ASM("asm/nonmatchings/pl07", pl07_sp15);
 
 INCLUDE_ASM("asm/nonmatchings/pl07", pl07_sp16);
 
-INCLUDE_ASM("asm/nonmatchings/pl07", pl07_sp2);
+extern void (*pl07_sp2_tbl__445[2])();
+void pl07_sp2();
+void pl07_sp2(PLW *wk) {
+    pl07_sp2_tbl__445[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl07", pl07_sp20);
 
@@ -261,7 +269,11 @@ INCLUDE_ASM("asm/nonmatchings/pl07", pl07_bound_rate);
 
 INCLUDE_ASM("asm/nonmatchings/pl07", pl07_bound2_rate);
 
-INCLUDE_ASM("asm/nonmatchings/pl07", pl07_spa);
+extern void (*pl07_spa_tbl__838[2])();
+void pl07_spa();
+void pl07_spa(PLW *wk) {
+    pl07_spa_tbl__838[wk->step]();
+}
 
 void pl07_spa0(PLW *wk) {
     wk->step += 1;

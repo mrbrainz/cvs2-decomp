@@ -46,7 +46,11 @@ INCLUDE_ASM("asm/nonmatchings/move_2788C0", type_0007);
 
 INCLUDE_ASM("asm/nonmatchings/move_2788C0", move_0700);
 
-INCLUDE_ASM("asm/nonmatchings/move_2788C0", type_0008);
+extern void (*type_0008_jp__192[2])();
+void type_0008();
+void type_0008(PLW *wk) {
+    type_0008_jp__192[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/move_2788C0", move_0800);
 

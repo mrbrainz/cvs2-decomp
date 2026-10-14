@@ -126,7 +126,9 @@ def fixup(code, asm_text=""):
     # call through a table of function pointers: *(&X + (i * 4))(...) -> X[i](...)
     for x in set(re.findall(r"\*\(&(\w+) \+ \(.*?\* 4\)\)\(", code)):
         code = re.sub(rf"\*\(&{x} \+ \((.*?) \* 4\)\)\(", lambda mm: f"{x}[{mm.group(1)}](", code)
-        code = re.sub(rf"^extern M2C_UNK\w* {x};$", f"extern void (*{x}[])();", code, flags=re.M)
+        # gp-relative table: <= 8 bytes (.sdata), an unsized array would be addressed with lui
+        n = "2" if f"%gp_rel({x}" in asm_text else ""
+        code = re.sub(rf"^extern M2C_UNK\w* {x};$", f"extern void (*{x}[{n}])();", code, flags=re.M)
     # unknown globals only used via M2C_FIELD(&X, ...) and not gp-relative in the asm: large
     # objects -> unsized array (a <= 8-byte scalar would be placed in .sdata/.sbss)
     for m in re.finditer(r"^extern M2C_UNK\w* (\w+);$", code, re.M):
@@ -146,6 +148,31 @@ def fixup(code, asm_text=""):
             else:
                 code = code.replace(m.group(0), f"extern u8 {x}[];")
                 code = re.sub(rf"&{x}\b", f"(void *){x}", code)
+    size = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4, "f32": 4}
+    # gp-relative unknown globals read via M2C_FIELD: M2C_UNK has no size, so MWCC builds the
+    # address with addiu $gp first; a sized <= 8-byte array stays in .sdata -> X[i] off $gp
+    for m in re.finditer(r"^extern M2C_UNK\w* (\w+);$", code, re.M):
+        x = m.group(1)
+        if f"%gp_rel({x}" not in asm_text:
+            continue
+        uses = re.findall(rf"[&\w]*\b{x}\b", code.replace(m.group(0), ""))
+        acc = re.findall(rf"M2C_FIELD\(&{x}, (\w+) \*, (0x[0-9A-Fa-f]+|\d+)\)", code)
+        types = {t for t, _ in acc}
+        if uses and len(acc) == len(uses) and len(types) == 1 and next(iter(types)) in size:
+            t = next(iter(types))
+            if all(int(o, 0) % size[t] == 0 and int(o, 0) < 8 for _, o in acc):
+                code = code.replace(m.group(0), f"extern {t} {x}[{8 // size[t]}];")
+                code = re.sub(rf"M2C_FIELD\(&{x}, {t} \*, (0x[0-9A-Fa-f]+|\d+)\)",
+                              lambda mm: f"{x}[{int(mm.group(1), 0) // size[t]}]", code)
+    # small scalar externs the asm addresses with %hi/%lo (not in .sdata): an unsized array
+    # keeps MWCC from using $gp
+    for m in re.finditer(r"^extern (s8|u8|s16|u16|s32|u32|f32) (\w+);$", code, re.M):
+        t, x = m.groups()
+        if f"%hi({x}" in asm_text and f"%gp_rel({x}" not in asm_text:
+            body = code.replace(m.group(0), "\0")
+            body = re.sub(rf"(?<![\w.>])&{x}\b", f"\1{x}", body)
+            body = re.sub(rf"(?<![\w.>\1]){x}\b(?!\s*\()", f"{x}[0]", body).replace("\1", "")
+            code = body.replace("\0", f"extern {t} {x}[];")
     if re.search(r"M2C_(?!FIELD|BITWISE|UNK)", code):
         return None  # other m2c macros stand for unhandled instructions
     if "M2C_" in code:  # --valid-syntax types/macros: include/m2c.h

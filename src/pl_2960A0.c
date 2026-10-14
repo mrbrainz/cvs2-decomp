@@ -151,7 +151,11 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_run1);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_run2);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_escape);
+extern void (*rate_escape_tbl__1380[2])();
+void rate_escape();
+void rate_escape(PLW *wk) {
+    rate_escape_tbl__1380[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_escape0);
 

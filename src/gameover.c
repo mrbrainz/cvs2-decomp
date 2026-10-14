@@ -1,4 +1,6 @@
 #include "common.h"
+#include "plw.h"
+#include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/gameover", GameoverMainMove);
 
@@ -12,7 +14,11 @@ INCLUDE_ASM("asm/nonmatchings/gameover", gameover_save);
 
 INCLUDE_ASM("asm/nonmatchings/gameover", gameover_exit);
 
-INCLUDE_ASM("asm/nonmatchings/gameover", gover_set_move);
+extern void (*gover_move_jp__136[2])();
+void gover_set_move();
+void gover_set_move(void *arg0) {
+    gover_move_jp__136[M2C_FIELD(arg0, s8 *, 0x23)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/gameover", gover_set_0000);
 

@@ -35,7 +35,11 @@ INCLUDE_ASM("asm/nonmatchings/type01", type01_int_002A6D30);
 
 INCLUDE_ASM("asm/nonmatchings/type01", type01_mov_002A6ED0);
 
-INCLUDE_ASM("asm/nonmatchings/type01", type01_die_002A7000);
+extern void (*type01_die_tbl__113[2])();
+void type01_die_002A7000();
+void type01_die_002A7000(void *arg0) {
+    type01_die_tbl__113[M2C_FIELD(arg0, s8 *, 5)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/type01", type01_die0);
 

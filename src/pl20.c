@@ -30,7 +30,11 @@ INCLUDE_ASM("asm/nonmatchings/pl20", pl20_win2);
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_win3);
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_appear);
+extern void (*pl20_appear_tbl__75[2])();
+void pl20_appear();
+void pl20_appear(PLW *wk) {
+    pl20_appear_tbl__75[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_appear0);
 

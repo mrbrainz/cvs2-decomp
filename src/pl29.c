@@ -317,7 +317,11 @@ INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp90);
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp91);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_spa);
+extern void (*pl29_spa_tbl__1163[2])();
+void pl29_spa();
+void pl29_spa(PLW *wk) {
+    pl29_spa_tbl__1163[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_spa0);
 

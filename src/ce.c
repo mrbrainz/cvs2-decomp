@@ -93,7 +93,11 @@ void ce_work_mov00(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov01);
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov02);
+extern void (*ce_work_mov02_jmp__633[2])();
+void ce_work_mov02();
+void ce_work_mov02(void *arg0) {
+    ce_work_mov02_jmp__633[M2C_FIELD(arg0, s8 *, 4)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov02_00);
 
@@ -105,19 +109,31 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov03_00);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov03_01);
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov04);
+extern void (*ce_work_mov04_jmp__712[2])();
+void ce_work_mov04();
+void ce_work_mov04(void *arg0) {
+    ce_work_mov04_jmp__712[M2C_FIELD(arg0, s8 *, 4)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov04_00);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov04_01);
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov05);
+extern void (*ce_work_mov05_jmp__733[2])();
+void ce_work_mov05();
+void ce_work_mov05(void *arg0) {
+    ce_work_mov05_jmp__733[M2C_FIELD(arg0, s8 *, 4)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov05_00);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov05_01);
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov06);
+extern void (*ce_work_mov06_jmp__755[2])();
+void ce_work_mov06();
+void ce_work_mov06(void *arg0) {
+    ce_work_mov06_jmp__755[M2C_FIELD(arg0, s8 *, 4)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov06_00);
 
@@ -125,7 +141,11 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov06_01);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov07);
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov08);
+extern void (*ce_work_mov08_jmp__796[2])();
+void ce_work_mov08();
+void ce_work_mov08(void *arg0) {
+    ce_work_mov08_jmp__796[M2C_FIELD(arg0, s8 *, 4)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov08_00);
 
