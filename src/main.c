@@ -1,4 +1,5 @@
 #include "common.h"
+#include "plw.h"
 
 INCLUDE_ASM("asm/nonmatchings/main", func_00100000);
 
@@ -13912,7 +13913,12 @@ INCLUDE_ASM("asm/nonmatchings/main", pl22_win);
 
 INCLUDE_ASM("asm/nonmatchings/main", pl22_win0);
 
-INCLUDE_ASM("asm/nonmatchings/main", pl22_win1);
+void pl22_win1(PLW *wk) {
+    if (Sys->unk_125 == 0) {
+        wk->step++;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/main", pl22_win2);
 

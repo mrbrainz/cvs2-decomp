@@ -37,4 +37,4 @@ STATUS.md      per-function tracking: matched | close | functional | unknown
 m2c → clean C (names/types) → compile with original compiler/flags → objdiff → iterate → log in STATUS.md.
 
 ## Current state
-- 2026-10-14: Byte-identical rebuild achieved (ninja). Ghidra project imported, headless scripting via tools/ghidra.sh. Next: first real C match (pl22_win1) via objdiff; identify pl22 character; PLW struct evidence in NOTES.md.
+- 2026-10-14: Byte-identical rebuild; first matched C function pl22_win1 (-O4). Next: Phase 1 = split main.c into translation units + split data/rodata/sdata (build is ~5 min). Roadmap phases 1-5 agreed in chat: workable codebase → map core systems (PLW, pl_move*, hitboxes, frame data) → decompile outward → libs/VU → port.

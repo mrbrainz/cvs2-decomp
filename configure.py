@@ -49,7 +49,7 @@ rule check
         # INCLUDE_ASM files are implicit inputs (mwccgap emits no depfile)
         stem = os.path.splitext(os.path.basename(c))[0]
         asm = sorted(glob.glob(f"asm/nonmatchings/{stem}/*.s"))
-        w(f"build {o}: cc {c} | include/common.h include/gap_prelude.inc {' '.join(asm)}")
+        w(f"build {o}: cc {c} | include/common.h include/plw.h include/gap_prelude.inc {' '.join(asm)}")
     for s in sorted(glob.glob("asm/data/*.s")):
         o = f"build/{s}.o"
         objs.append(o)
