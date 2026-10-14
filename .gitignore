@@ -25,3 +25,5 @@ tools/bin/
 tools/compilers/
 mwcps2-*.tar.gz
 config/undefined_*_auto.txt
+build.ninja
+.ninja_*

@@ -45,3 +45,13 @@
 ## splat
 - `config/cvs2.yaml`; symbols from ELF via `tools/elf_syms.py` → `config/symbol_addrs.txt` (names only, 24,074 entries). Duplicate local names get `_ADDR` suffix.
 - All code in one `c` subsegment (`src/main.c`, INCLUDE_ASM per function) because the ELF has no file list. Splitting into real translation units comes later (watch for alignment padding between functions).
+
+## Build pipeline (configure.py → build.ninja)
+- C: `mwccgap` (vendored submodule, pinned) runs MWCC via wibo; INCLUDE_ASM functions assembled with GNU as (`-march=r5900 -mabi=o64`, prelude `include/gap_prelude.inc` sets `noreorder`) and spliced in.
+- Data/bins: GNU as `-mabi=eabi` (must match MWCC's ELF flags `eabi64, 5900`, else ld "32-bit with 64-bit" error). Bins via `.incbin`.
+- Link: GNU ld with splat's script; `objcopy -O binary`; `tools/check.py` compares to `disc/SLUS_202.46`.
+- `tools/fix_vu0.py`: COP2 (VU0 macro) instrs → `.word` (spimdisasm syntax rejected by GNU as; 24 funcs). Byte-identical.
+- Symbol names: `$` → `__`, `@` → `anon_` (MWCC static locals/anonymous consts; invalid for GNU as/ld). Duplicate locals get `_ADDR` suffix.
+- Full build of `main.c` ~4–5 min (13,900 INCLUDE_ASM).
+- objdiff: `objdiff.json`; `expected/` = snapshot of a matching build (`cp -r build expected/build` once check passes).
+- Ghidra 12.1.4 (brew) + ghidra-emotionengine-reloaded v2.1.38 in `~/Library/ghidra/ghidra_12.1.4_PUBLIC/Extensions`. Headless needs `JAVA_HOME=/opt/homebrew/opt/openjdk@21`. Local project in `ghidra/` (ignored).

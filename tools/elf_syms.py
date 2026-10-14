@@ -23,6 +23,9 @@ if __name__ == "__main__":
         if t not in (1, 2) or not name or shn == 0:
             continue
         kind = "func" if t == 2 else None
+        # MWCC static locals ("tbl$57") and anonymous consts ("@150") aren't valid
+        # GNU as identifiers; "$" -> "__", "@" -> "anon_".
+        name = name.replace("$", "__").replace("@", "anon_")
         if name in seen:  # duplicate local names: suffix with address
             name = f"{name}_{v:08X}"
         seen[name] = v
