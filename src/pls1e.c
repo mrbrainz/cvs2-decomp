@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+void pls1e_die();
 s32 Push_work();
 void pls1e_ers();
 
@@ -57,7 +58,10 @@ INCLUDE_ASM("asm/nonmatchings/pls1e", ty05_m00);
 
 INCLUDE_ASM("asm/nonmatchings/pls1e", ty05_m01);
 
-INCLUDE_ASM("asm/nonmatchings/pls1e", pls1e_die);
+void pls1e_die(PLW *wk) {
+    wk->unk_004 += 1;
+    wk->unk_002[0] = 0;
+}
 
 void pls1e_ers(PLW *wk) {
     Push_work();

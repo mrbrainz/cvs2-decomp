@@ -1,5 +1,12 @@
 #include "common.h"
 #include "plw.h"
+extern void (*pl12_sp0_tbl__426[])();
+void pl12_sp0();
+void vs29_appear0();
+void vs17_appear0_00202370();
+void vs16_appear0_002022E0();
+void pl12_win0();
+void pl12_appear0();
 s32 pl_atck_move();
 void pl12_sit_p02();
 s32 efct12_set();
@@ -12,7 +19,11 @@ void pl12_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_win0);
+void pl12_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_win1);
 
@@ -22,7 +33,10 @@ INCLUDE_ASM("asm/nonmatchings/pl12", pl12_win3);
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_appear);
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_appear0);
+void pl12_appear0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x24);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_appear1);
 
@@ -30,11 +44,17 @@ INCLUDE_ASM("asm/nonmatchings/pl12", vs01_appear0_00202200);
 
 INCLUDE_ASM("asm/nonmatchings/pl12", vs01_appear1_00202250);
 
-INCLUDE_ASM("asm/nonmatchings/pl12", vs16_appear0_002022E0);
+void vs16_appear0_002022E0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x50);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl12", vs16_appear1_00202300);
 
-INCLUDE_ASM("asm/nonmatchings/pl12", vs17_appear0_00202370);
+void vs17_appear0_00202370(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x52);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl12", vs17_appear1_00202390);
 
@@ -42,7 +62,10 @@ INCLUDE_ASM("asm/nonmatchings/pl12", vs17_appear2);
 
 INCLUDE_ASM("asm/nonmatchings/pl12", vs17_appear3);
 
-INCLUDE_ASM("asm/nonmatchings/pl12", vs29_appear0);
+void vs29_appear0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x55);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl12", vs29_appear1);
 
@@ -93,7 +116,9 @@ void em12_special(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_special);
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp0);
+void pl12_sp0(PLW *wk) {
+    pl12_sp0_tbl__426[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp00);
 

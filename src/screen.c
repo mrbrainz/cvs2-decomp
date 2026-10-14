@@ -1,4 +1,8 @@
 #include "common.h"
+#include "plw.h"
+void screen_stop_here();
+extern s32 ScreenWork[];
+s32 screen_fade_ck();
 
 INCLUDE_ASM("asm/nonmatchings/screen", screen_init);
 
@@ -12,7 +16,9 @@ INCLUDE_ASM("asm/nonmatchings/screen", screen_stop_in);
 
 INCLUDE_ASM("asm/nonmatchings/screen", screen_stop_out);
 
-INCLUDE_ASM("asm/nonmatchings/screen", screen_stop_here);
+void screen_stop_here(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/screen", screen_wipe_in);
 
@@ -32,6 +38,8 @@ INCLUDE_ASM("asm/nonmatchings/screen", wipe_out02);
 
 INCLUDE_ASM("asm/nonmatchings/screen", screen_move);
 
-INCLUDE_ASM("asm/nonmatchings/screen", screen_fade_ck);
+s32 screen_fade_ck(void) {
+    return ScreenWork[3];
+}
 
 INCLUDE_ASM("asm/nonmatchings/screen", wipe_screen_mv);

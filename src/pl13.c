@@ -1,5 +1,8 @@
 #include "common.h"
 #include "plw.h"
+extern void (*pl13_sp0_tbl__405[])();
+void pl13_sp0();
+void pl13_win0();
 void pl13_win3();
 void pl13_spa2();
 void pl13_spa1();
@@ -15,7 +18,11 @@ void pl13_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl13", pl13_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl13", pl13_win0);
+void pl13_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl13", pl13_win1);
 
@@ -85,7 +92,9 @@ void em13_special(PLW *wk) {
     pl13_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl13", pl13_sp0);
+void pl13_sp0(PLW *wk) {
+    pl13_sp0_tbl__405[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl13", pl13_sp00);
 

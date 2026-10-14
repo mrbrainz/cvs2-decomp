@@ -1,10 +1,16 @@
 #include "common.h"
+#include "plw.h"
+extern void (*type00_move_jmp_tbl__52[])();
+void type00_move_0029C060();
+#include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/type00_29BF40", pshl02_set);
 
 INCLUDE_ASM("asm/nonmatchings/type00_29BF40", pshl02_move);
 
-INCLUDE_ASM("asm/nonmatchings/type00_29BF40", type00_move_0029C060);
+void type00_move_0029C060(void *arg0) {
+    type00_move_jmp_tbl__52[M2C_FIELD(arg0, s8 *, 4)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/type00_29BF40", type00_int_0029C080);
 

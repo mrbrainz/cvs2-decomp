@@ -1,10 +1,25 @@
 #include "common.h"
+#include "plw.h"
+extern void (*type00_move_jmp_tbl__52_003948E0[])();
+void type00_move_002A6A60();
+#include "m2c.h"
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+M2C_UNK Push_hitck();
+void pshl16_ers();
 
 INCLUDE_ASM("asm/nonmatchings/type01", pshl16_set);
 
 INCLUDE_ASM("asm/nonmatchings/type01", pshl16_move);
 
-INCLUDE_ASM("asm/nonmatchings/type01", type00_move_002A6A60);
+void type00_move_002A6A60(void *arg0) {
+    type00_move_jmp_tbl__52_003948E0[M2C_FIELD(arg0, s8 *, 4)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/type01", type00_int_002A6A80);
 
@@ -42,4 +57,6 @@ INCLUDE_ASM("asm/nonmatchings/type01", type04_mov_002A7800);
 
 INCLUDE_ASM("asm/nonmatchings/type01", pshl16_die);
 
-INCLUDE_ASM("asm/nonmatchings/type01", pshl16_ers);
+void pshl16_ers(void) {
+    Push_hitck();
+}

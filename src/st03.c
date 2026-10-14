@@ -1,8 +1,12 @@
 #include "common.h"
+#include "plw.h"
+void st03_00_move();
 
 INCLUDE_ASM("asm/nonmatchings/st03", st03_wk_move);
 
-INCLUDE_ASM("asm/nonmatchings/st03", st03_00_move);
+void st03_00_move(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/st03", st03_01_move);
 

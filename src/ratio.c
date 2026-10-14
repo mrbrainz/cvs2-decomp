@@ -1,4 +1,6 @@
 #include "common.h"
+#include "plw.h"
+void ratio_sub_end();
 
 INCLUDE_ASM("asm/nonmatchings/ratio", ratio_select);
 
@@ -12,7 +14,9 @@ INCLUDE_ASM("asm/nonmatchings/ratio", ratio_sub_sel);
 
 INCLUDE_ASM("asm/nonmatchings/ratio", ratio_sub_dec);
 
-INCLUDE_ASM("asm/nonmatchings/ratio", ratio_sub_end);
+void ratio_sub_end(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/ratio", ratio_ratio_adjust);
 

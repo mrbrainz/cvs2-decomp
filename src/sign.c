@@ -1,6 +1,18 @@
 #include "common.h"
+#include "plw.h"
+void work_kill();
+extern s32 bonus_gp[];
+void bonus_gp_calc();
+#include "m2c.h"
+void sign_pit03_mv();
+void sign_pit02_mv();
+void sign_pit01_mv();
 
-INCLUDE_ASM("asm/nonmatchings/sign", bonus_gp_calc);
+void bonus_gp_calc(void *arg0, s32 arg1) {
+    if (M2C_FIELD(arg0, s8 *, 0x549) == 0) {
+        bonus_gp[5] = arg1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/sign", PullSign);
 
@@ -16,7 +28,11 @@ INCLUDE_ASM("asm/nonmatchings/sign", sign_pos_calc_cw);
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_num_set);
 
-INCLUDE_ASM("asm/nonmatchings/sign", work_kill);
+void work_kill(void *arg0) {
+    if (M2C_FIELD(arg0, s8 *, 0) != 0) {
+        M2C_FIELD(arg0, s8 *, 4) = 2;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/sign", next_score_ck);
 
@@ -52,11 +68,17 @@ INCLUDE_ASM("asm/nonmatchings/sign", sign_pit_mv);
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_pit00_mv);
 
-INCLUDE_ASM("asm/nonmatchings/sign", sign_pit01_mv);
+void sign_pit01_mv(void) {
 
-INCLUDE_ASM("asm/nonmatchings/sign", sign_pit02_mv);
+}
 
-INCLUDE_ASM("asm/nonmatchings/sign", sign_pit03_mv);
+void sign_pit02_mv(void) {
+
+}
+
+void sign_pit03_mv(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_pit04_mv);
 

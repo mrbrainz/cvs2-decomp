@@ -1,4 +1,19 @@
 #include "common.h"
+#include "plw.h"
+extern void (*type00_jmp_tbl__58[])();
+void type00_move_002AC650();
+void type04_die();
+void type01_die_002ACA90();
+void type00_die_002AC890();
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+M2C_UNK Push_hitck();
+void pshl1e_ers();
 
 INCLUDE_ASM("asm/nonmatchings/pshl1e", pshl1e_set);
 
@@ -6,13 +21,17 @@ INCLUDE_ASM("asm/nonmatchings/pshl1e", pshl1e_set2);
 
 INCLUDE_ASM("asm/nonmatchings/pshl1e", pshl1e_move);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1e", type00_move_002AC650);
+void type00_move_002AC650(PLW *wk) {
+    type00_jmp_tbl__58[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl1e", type00_int_002AC670);
 
 INCLUDE_ASM("asm/nonmatchings/pshl1e", type00_mov_002AC7A0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1e", type00_die_002AC890);
+void type00_die_002AC890(PLW *wk) {
+    pshl1e_die(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl1e", type01_move_002AC8A0);
 
@@ -20,7 +39,9 @@ INCLUDE_ASM("asm/nonmatchings/pshl1e", type01_int_002AC8C0);
 
 INCLUDE_ASM("asm/nonmatchings/pshl1e", type01_mov_002ACA00);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1e", type01_die_002ACA90);
+void type01_die_002ACA90(PLW *wk) {
+    pshl1e_die(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl1e", type02_move_002ACAA0);
 
@@ -46,8 +67,13 @@ INCLUDE_ASM("asm/nonmatchings/pshl1e", type04_int_002AD130);
 
 INCLUDE_ASM("asm/nonmatchings/pshl1e", type04_mov_002AD270);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1e", type04_die);
+void type04_die(PLW *wk) {
+    pshl1e_die(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl1e", pshl1e_die);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1e", pshl1e_ers);
+void pshl1e_ers(PLW *wk) {
+    wk->unk_002[0] = 0;
+    Push_hitck();
+}

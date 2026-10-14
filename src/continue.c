@@ -1,5 +1,8 @@
 #include "common.h"
 #include "plw.h"
+extern void (*cont_move_jp__150[])();
+void cont_set_move();
+#include "m2c.h"
 void fade_screen();
 
 INCLUDE_ASM("asm/nonmatchings/continue", ContinueMainMove);
@@ -14,7 +17,9 @@ INCLUDE_ASM("asm/nonmatchings/continue", continue_exit);
 
 INCLUDE_ASM("asm/nonmatchings/continue", continue_cont);
 
-INCLUDE_ASM("asm/nonmatchings/continue", cont_set_move);
+void cont_set_move(void *arg0) {
+    cont_move_jp__150[M2C_FIELD(arg0, s8 *, 0x23)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/continue", cont_player_id_return);
 

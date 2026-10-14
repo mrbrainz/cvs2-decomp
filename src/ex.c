@@ -1,4 +1,8 @@
 #include "common.h"
+#include "plw.h"
+extern void (*ex_mode_move_jp__133[])();
+void ex_mode_move();
+#include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/ex", arrow_flash_move);
 
@@ -16,7 +20,9 @@ INCLUDE_ASM("asm/nonmatchings/ex", exop_gc_sub);
 
 INCLUDE_ASM("asm/nonmatchings/ex", exop_gauge_sub);
 
-INCLUDE_ASM("asm/nonmatchings/ex", ex_mode_move);
+void ex_mode_move(void *arg0) {
+    ex_mode_move_jp__133[M2C_FIELD(arg0, s8 *, 0x23)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ex", ex_model_000);
 

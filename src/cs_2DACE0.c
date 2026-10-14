@@ -1,5 +1,16 @@
 #include "common.h"
 #include "plw.h"
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+M2C_UNK memcpy(M2C_UNK *, M2C_UNK *, M2C_UNK);
+extern u8 CS_Train_Work[];
+extern u8 train_def_tbl[];
+void dummy_set_def();
 void CS_PauseMove002();
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_Music_Pause);
@@ -164,7 +175,9 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove12);
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_TrainInit);
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", dummy_set_def);
+void dummy_set_def(void) {
+    memcpy((void *)CS_Train_Work, (void *)train_def_tbl, 8);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", player_set_def);
 

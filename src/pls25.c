@@ -1,12 +1,17 @@
 #include "common.h"
 #include "plw.h"
+extern void (*pls25_ty00_tbl__54[])();
+void type00_move_00287A20();
+void pls25_ers();
 void pls25_die();
 
 INCLUDE_ASM("asm/nonmatchings/pls25", pls25_set);
 
 INCLUDE_ASM("asm/nonmatchings/pls25", pls25_move);
 
-INCLUDE_ASM("asm/nonmatchings/pls25", type00_move_00287A20);
+void type00_move_00287A20(PLW *wk) {
+    pls25_ty00_tbl__54[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls25", type00_int_00287A40);
 
@@ -27,4 +32,6 @@ void pls25_die(PLW *wk) {
     pls25_ers(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls25", pls25_ers);
+void pls25_ers(PLW *wk) {
+    Push_work();
+}

@@ -1,5 +1,7 @@
 #include "common.h"
 #include "plw.h"
+extern void (*pls19_jmp_tbl__70[])();
+void pls19_move00();
 s32 Push_work();
 void pls19_ers();
 void pls19_die();
@@ -10,7 +12,9 @@ INCLUDE_ASM("asm/nonmatchings/pls19", free_set_0027EB90);
 
 INCLUDE_ASM("asm/nonmatchings/pls19", pls19_move);
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_move00);
+void pls19_move00(PLW *wk) {
+    pls19_jmp_tbl__70[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls19", pls19_move01);
 

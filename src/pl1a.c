@@ -1,5 +1,10 @@
 #include "common.h"
 #include "plw.h"
+extern void (*pl1a_sp0_tbl__462[])();
+void pl1a_sp0();
+void pl1a_win0();
+void pl1a_sp60();
+void pl1a_appear00();
 void pl1a_win4();
 s32 efct1a_set();
 void pl1a_init();
@@ -12,7 +17,11 @@ void pl1a_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_win0);
+void pl1a_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_win1);
 
@@ -26,7 +35,10 @@ void pl1a_win4(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_appear);
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_appear00);
+void pl1a_appear00(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x24);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_appear01);
 
@@ -88,7 +100,9 @@ void em1a_special(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_special);
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_sp0);
+void pl1a_sp0(PLW *wk) {
+    pl1a_sp0_tbl__462[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_sp00);
 
@@ -152,7 +166,11 @@ INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_sp54);
 
 INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_sp6);
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_sp60);
+void pl1a_sp60(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1AF = 0;
+    pl_char_set(wk, 2, 0x24);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_sp61);
 

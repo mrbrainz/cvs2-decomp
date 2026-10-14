@@ -1,5 +1,8 @@
 #include "common.h"
 #include "plw.h"
+extern void (*cs_menu_move_jp__432[])();
+void cs_menu_move();
+#include "m2c.h"
 s32 joy_ok_ck_sub();
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", MainMenu);
@@ -46,7 +49,9 @@ INCLUDE_ASM("asm/nonmatchings/cs_151DB0", joy_cancel_ck);
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", demo_exit_sub);
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_move);
+void cs_menu_move(void *arg0) {
+    cs_menu_move_jp__432[M2C_FIELD(arg0, s8 *, 0x23)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_000);
 

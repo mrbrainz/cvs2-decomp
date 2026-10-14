@@ -1,4 +1,14 @@
 #include "common.h"
+#include "plw.h"
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+M2C_UNK Push_hitck();
+void pshl1b_00_ers();
 
 INCLUDE_ASM("asm/nonmatchings/pshl1b", pshl1b_set);
 
@@ -26,6 +36,9 @@ INCLUDE_ASM("asm/nonmatchings/pshl1b", pshl1b_00_die0);
 
 INCLUDE_ASM("asm/nonmatchings/pshl1b", pshl1b_00_die1);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1b", pshl1b_00_ers);
+void pshl1b_00_ers(PLW *wk) {
+    wk->unk_14C = 0;
+    Push_hitck();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl1b", pls1b_pos_set_002AA7C0);

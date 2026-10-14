@@ -1,5 +1,8 @@
 #include "common.h"
 #include "plw.h"
+void pl2d_win0();
+extern void (*pl2d_sp00_tbl__534[])();
+void pl2d_sp00();
 void pl2d_sp0d();
 void em2d_special();
 
@@ -7,7 +10,11 @@ INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_init);
 
 INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_win0);
+void pl2d_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_win1);
 
@@ -89,7 +96,9 @@ void em2d_special(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_special);
 
-INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp00);
+void pl2d_sp00(PLW *wk) {
+    pl2d_sp00_tbl__534[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp000);
 

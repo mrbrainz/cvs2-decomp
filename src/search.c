@@ -1,4 +1,17 @@
 #include "common.h"
+#include "plw.h"
+void search_move_00();
+extern s8 SearchErrorNo;
+s8 rival_answer_wait();
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+M2C_UNK Input_UserId(M2C_UNK);
+void message_move_00();
 
 INCLUDE_ASM("asm/nonmatchings/search", search_init);
 
@@ -14,7 +27,9 @@ INCLUDE_ASM("asm/nonmatchings/search", Input_UserComment);
 
 INCLUDE_ASM("asm/nonmatchings/search", Move_SaveDataEdit);
 
-INCLUDE_ASM("asm/nonmatchings/search", search_move_00);
+void search_move_00(void) {
+    Input_UserId(0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/search", search_move_10);
 
@@ -34,9 +49,13 @@ INCLUDE_ASM("asm/nonmatchings/search", SearchResult);
 
 INCLUDE_ASM("asm/nonmatchings/search", search_move);
 
-INCLUDE_ASM("asm/nonmatchings/search", rival_answer_wait);
+s8 rival_answer_wait(void) {
+    return SearchErrorNo;
+}
 
-INCLUDE_ASM("asm/nonmatchings/search", message_move_00);
+void message_move_00(void) {
+    Input_UserId(1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/search", message_move_10);
 

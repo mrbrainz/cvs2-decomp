@@ -1,5 +1,7 @@
 #include "common.h"
 #include "plw.h"
+extern void (*pls2d_fr2_mov_jmp_tbl__158[])();
+void pls2d_fr2_mov();
 s32 Push_work();
 void pls2d_ers();
 void pls2d_die();
@@ -34,7 +36,9 @@ INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_int);
 
 INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr1_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr2_mov);
+void pls2d_fr2_mov(PLW *wk) {
+    pls2d_fr2_mov_jmp_tbl__158[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr2_mov0);
 

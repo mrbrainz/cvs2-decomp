@@ -1,4 +1,21 @@
 #include "common.h"
+#include "plw.h"
+extern s16 Csw[];
+void Replay_common_init();
+void pl_screen_ck();
+void Start_demo_cut();
+void Replay_stop();
+void Replay_record_continue();
+void Replay_play_continue();
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+M2C_UNK demo_cut_sub(M2C_UNK);
+void Game_demo_cut();
 
 INCLUDE_ASM("asm/nonmatchings/replay", RndInit);
 
@@ -8,9 +25,13 @@ INCLUDE_ASM("asm/nonmatchings/replay", sw_set);
 
 INCLUDE_ASM("asm/nonmatchings/replay", sw_data_conv_sub);
 
-INCLUDE_ASM("asm/nonmatchings/replay", Start_demo_cut);
+void Start_demo_cut(void) {
+    demo_cut_sub(0x8000);
+}
 
-INCLUDE_ASM("asm/nonmatchings/replay", Game_demo_cut);
+void Game_demo_cut(void) {
+    demo_cut_sub(0x8770);
+}
 
 INCLUDE_ASM("asm/nonmatchings/replay", Clear_demo_cut);
 
@@ -18,7 +39,9 @@ INCLUDE_ASM("asm/nonmatchings/replay", demo_cut_sub);
 
 INCLUDE_ASM("asm/nonmatchings/replay", Replay_demo_cut);
 
-INCLUDE_ASM("asm/nonmatchings/replay", pl_screen_ck);
+void pl_screen_ck(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/replay", screen_in_ck);
 
@@ -28,9 +51,14 @@ INCLUDE_ASM("asm/nonmatchings/replay", Meltw);
 
 INCLUDE_ASM("asm/nonmatchings/replay", Replay_status);
 
-INCLUDE_ASM("asm/nonmatchings/replay", Replay_stop);
+void Replay_stop(void) {
+    Sys->unk_03B[0x12] = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/replay", Replay_common_init);
+void Replay_common_init(void) {
+    Csw[0] = 0;
+    Csw[10] = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/replay", Replay_record);
 
@@ -42,7 +70,9 @@ INCLUDE_ASM("asm/nonmatchings/replay", Replay_record_net);
 
 INCLUDE_ASM("asm/nonmatchings/replay", Replay_record_pause);
 
-INCLUDE_ASM("asm/nonmatchings/replay", Replay_record_continue);
+void Replay_record_continue(void) {
+    Sys->unk_03B[0x12] = 2;
+}
 
 INCLUDE_ASM("asm/nonmatchings/replay", Replay_record_stop);
 
@@ -56,4 +86,6 @@ INCLUDE_ASM("asm/nonmatchings/replay", Replay_play_main);
 
 INCLUDE_ASM("asm/nonmatchings/replay", Replay_play_pause);
 
-INCLUDE_ASM("asm/nonmatchings/replay", Replay_play_continue);
+void Replay_play_continue(void) {
+    Sys->unk_03B[0x12] = 1;
+}

@@ -1,5 +1,9 @@
 #include "common.h"
 #include "plw.h"
+void pl25_win0();
+void pl25_spa0();
+extern void (*pl25_appear_tbl__72[])();
+void pl25_appear();
 void pl25_sit_p01();
 void pl25_sit_k01();
 void pl25_nml_p01();
@@ -15,7 +19,11 @@ void pl25_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl25", pl25_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl25", pl25_win0);
+void pl25_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl25", pl25_win1);
 
@@ -23,7 +31,9 @@ INCLUDE_ASM("asm/nonmatchings/pl25", pl25_win2);
 
 INCLUDE_ASM("asm/nonmatchings/pl25", pl25_win3);
 
-INCLUDE_ASM("asm/nonmatchings/pl25", pl25_appear);
+void pl25_appear(PLW *wk) {
+    pl25_appear_tbl__72[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl25", pl25_appear0);
 
@@ -197,7 +207,10 @@ INCLUDE_ASM("asm/nonmatchings/pl25", pl25_sp94);
 
 INCLUDE_ASM("asm/nonmatchings/pl25", pl25_spa);
 
-INCLUDE_ASM("asm/nonmatchings/pl25", pl25_spa0);
+void pl25_spa0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 2, 0x29);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl25", pl25_spa1);
 

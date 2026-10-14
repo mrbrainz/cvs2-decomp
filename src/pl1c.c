@@ -1,5 +1,10 @@
 #include "common.h"
 #include "plw.h"
+void pl1c_win0();
+void pl1c_sp12();
+#include "m2c.h"
+extern void (*pl1c_appear_tbl__81[])();
+void pl1c_appear();
 void pl1c_win5();
 s32 efct1c_set();
 void pl1c_init();
@@ -11,7 +16,11 @@ void pl1c_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_win0);
+void pl1c_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_win1);
 
@@ -25,7 +34,9 @@ void pl1c_win5(PLW *wk) {
     score_wait_wait(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_appear);
+void pl1c_appear(PLW *wk) {
+    pl1c_appear_tbl__81[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_appear0);
 
@@ -101,7 +112,12 @@ INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_sp10);
 
 INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_sp11);
 
-INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_sp12);
+void pl1c_sp12(PLW *wk) {
+    if (M2C_FIELD(wk, s32 *, 0x3AC) == 0) {
+        wk->step += 1;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_sp2);
 

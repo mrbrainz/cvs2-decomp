@@ -1,5 +1,10 @@
 #include "common.h"
 #include "plw.h"
+extern void (*pl0b_sp0_tbl__511[])();
+void pl0b_sp0();
+void pl0b_nage10();
+void pl0b_appear20();
+void pl0b_appear10();
 void win_move();
 void pl0b_win2();
 s32 efct0b_set();
@@ -38,7 +43,11 @@ INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_appear0);
 
 INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_appear1);
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_appear10);
+void pl0b_appear10(PLW *wk) {
+    wk->step += 1;
+    wk->unk_3C2[6] = 0x2A;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_appear11);
 
@@ -48,7 +57,10 @@ INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_appear13);
 
 INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_appear14);
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_appear20);
+void pl0b_appear20(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_appear21);
 
@@ -104,7 +116,9 @@ void em0b_special(PLW *wk) {
     pl0b_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_sp0);
+void pl0b_sp0(PLW *wk) {
+    pl0b_sp0_tbl__511[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_sp00);
 
@@ -276,7 +290,10 @@ INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_nage05);
 
 INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_nage06);
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_nage10);
+void pl0b_nage10(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 2, 6);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_nage11);
 

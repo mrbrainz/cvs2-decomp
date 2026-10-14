@@ -1,4 +1,7 @@
 #include "common.h"
+#include "plw.h"
+extern void (*dm03_id_jmp__168[])();
+void dm03_mv();
 
 INCLUDE_ASM("asm/nonmatchings/dm03", Dm03_set);
 
@@ -18,7 +21,9 @@ INCLUDE_ASM("asm/nonmatchings/dm03", dm03_scl_set);
 
 INCLUDE_ASM("asm/nonmatchings/dm03", dm03_alp_set);
 
-INCLUDE_ASM("asm/nonmatchings/dm03", dm03_mv);
+void dm03_mv(PLW *wk) {
+    dm03_id_jmp__168[wk->unk_01C[7]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id00);
 

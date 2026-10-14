@@ -1,5 +1,9 @@
 #include "common.h"
 #include "plw.h"
+extern void (*ce_work_mov08_01_jmp__808[])();
+void ce_work_mov08_01();
+#include "m2c.h"
+void omake_set00ini();
 extern s8 color_edit_work[];
 void omake_setxxini();
 void omake_sub_messxx();
@@ -121,7 +125,9 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov08);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov08_00);
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov08_01);
+void ce_work_mov08_01(void *arg0) {
+    ce_work_mov08_01_jmp__808[M2C_FIELD(arg0, s8 *, 0x23)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov08_01_00);
 
@@ -181,7 +187,9 @@ INCLUDE_ASM("asm/nonmatchings/ce", omake_exit_set);
 
 INCLUDE_ASM("asm/nonmatchings/ce", omake_menu_ini);
 
-INCLUDE_ASM("asm/nonmatchings/ce", omake_set00ini);
+void omake_set00ini(void) {
+    color_edit_work[15] = (s8) color_edit_work[13];
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", omake_set05ini);
 

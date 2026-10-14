@@ -1,5 +1,11 @@
 #include "common.h"
 #include "plw.h"
+void vs23_appear0();
+void vs15_appear0();
+void pl27_win0();
+void pl27_sp20();
+extern void (*pl27_sp0_tbl__474[])();
+void pl27_sp0();
 void pl27_win3();
 void pl27_sit_p01();
 void pl27_sit_k01();
@@ -12,7 +18,11 @@ INCLUDE_ASM("asm/nonmatchings/pl27", pl27_init);
 
 INCLUDE_ASM("asm/nonmatchings/pl27", pl27_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl27", pl27_win0);
+void pl27_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl27", pl27_win1);
 
@@ -36,13 +46,19 @@ INCLUDE_ASM("asm/nonmatchings/pl27", pl27_appear4);
 
 INCLUDE_ASM("asm/nonmatchings/pl27", pl27_appear5);
 
-INCLUDE_ASM("asm/nonmatchings/pl27", vs15_appear0);
+void vs15_appear0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x50);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl27", vs15_appear1);
 
 INCLUDE_ASM("asm/nonmatchings/pl27", vs15_appear2);
 
-INCLUDE_ASM("asm/nonmatchings/pl27", vs23_appear0);
+void vs23_appear0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x53);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl27", vs23_appear1);
 
@@ -114,7 +130,9 @@ void em27_special(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl27", pl27_special);
 
-INCLUDE_ASM("asm/nonmatchings/pl27", pl27_sp0);
+void pl27_sp0(PLW *wk) {
+    pl27_sp0_tbl__474[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl27", pl27_sp00);
 
@@ -130,7 +148,10 @@ INCLUDE_ASM("asm/nonmatchings/pl27", pl27_sp11);
 
 INCLUDE_ASM("asm/nonmatchings/pl27", pl27_sp2);
 
-INCLUDE_ASM("asm/nonmatchings/pl27", pl27_sp20);
+void pl27_sp20(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 2, 0xB);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl27", pl27_sp21);
 

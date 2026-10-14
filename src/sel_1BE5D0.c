@@ -1,10 +1,16 @@
 #include "common.h"
+#include "plw.h"
+extern void (*sel_item10_jmp__51[])();
+void sel_item10();
+#include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item05);
 
 INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_set);
 
-INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10);
+void sel_item10(void *arg0) {
+    sel_item10_jmp__51[M2C_FIELD(arg0, s8 *, 0x20)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_00);
 

@@ -1,5 +1,12 @@
 #include "common.h"
 #include "plw.h"
+extern void (*pl07_sp0_tbl__339[])();
+void pl07_sp0();
+void pl07_win2();
+void pl07_win0();
+void pl07_spa0();
+void pl07_sp90();
+void pl07_sp80();
 void pl07_win3();
 s32 efct07_set();
 void pl07_init();
@@ -11,11 +18,18 @@ void pl07_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl07", pl07_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl07", pl07_win0);
+void pl07_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl07", pl07_win1);
 
-INCLUDE_ASM("asm/nonmatchings/pl07", pl07_win2);
+void pl07_win2(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, wk->unk_1D9 + 0x2C);
+}
 
 void pl07_win3(PLW *wk) {
     score_wait_wait(wk);
@@ -71,7 +85,9 @@ void em07_special(PLW *wk) {
     pl07_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl07", pl07_sp0);
+void pl07_sp0(PLW *wk) {
+    pl07_sp0_tbl__339[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl07", pl07_sp00);
 
@@ -171,7 +187,12 @@ INCLUDE_ASM("asm/nonmatchings/pl07", pl07_sp73);
 
 INCLUDE_ASM("asm/nonmatchings/pl07", pl07_sp8);
 
-INCLUDE_ASM("asm/nonmatchings/pl07", pl07_sp80);
+void pl07_sp80(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1B7 = 0;
+    wk->unk_1AF = 0;
+    pl_char_set(wk, 2, 2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl07", pl07_sp81);
 
@@ -183,7 +204,12 @@ INCLUDE_ASM("asm/nonmatchings/pl07", pl07_sp84);
 
 INCLUDE_ASM("asm/nonmatchings/pl07", pl07_sp9);
 
-INCLUDE_ASM("asm/nonmatchings/pl07", pl07_sp90);
+void pl07_sp90(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1B7 = 0;
+    wk->unk_1AF = 0;
+    pl_char_set(wk, 2, 4);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl07", pl07_sp91);
 
@@ -197,7 +223,10 @@ INCLUDE_ASM("asm/nonmatchings/pl07", pl07_bound2_rate);
 
 INCLUDE_ASM("asm/nonmatchings/pl07", pl07_spa);
 
-INCLUDE_ASM("asm/nonmatchings/pl07", pl07_spa0);
+void pl07_spa0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 2, 0x52);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl07", pl07_nage);
 

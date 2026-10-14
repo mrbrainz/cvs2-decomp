@@ -1,5 +1,8 @@
 #include "common.h"
 #include "plw.h"
+extern void (*bat_400_jp__163[])();
+void bat_400();
+void pl0e_bat_die();
 s32 Push_work();
 void pl0e_bat_erase();
 
@@ -31,7 +34,9 @@ INCLUDE_ASM("asm/nonmatchings/bat", bat_300);
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_300_init);
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_400);
+void bat_400(PLW *wk) {
+    bat_400_jp__163[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_400_init);
 
@@ -89,7 +94,10 @@ INCLUDE_ASM("asm/nonmatchings/bat", bat_d00_move);
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_d00_die);
 
-INCLUDE_ASM("asm/nonmatchings/bat", pl0e_bat_die);
+void pl0e_bat_die(PLW *wk) {
+    wk->unk_004 += 1;
+    wk->unk_002[0] = 0;
+}
 
 void pl0e_bat_erase(PLW *wk) {
     Push_work();

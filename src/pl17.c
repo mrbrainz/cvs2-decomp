@@ -1,5 +1,15 @@
 #include "common.h"
 #include "plw.h"
+extern void (*em17_sp_tbl__486[])();
+void em17_special();
+void vs12_appear0_00210CA0();
+void vs02_appear0();
+void pl17_win0();
+void pl17_spb0();
+void pl17_spa0();
+void pl17_sp90();
+void pl17_sp23();
+void pl17_nage0();
 void pl17_spa3();
 s32 pl_suki_move();
 void pl17_nage2();
@@ -8,7 +18,11 @@ INCLUDE_ASM("asm/nonmatchings/pl17", pl17_init);
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_win0);
+void pl17_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_win1);
 
@@ -34,13 +48,19 @@ INCLUDE_ASM("asm/nonmatchings/pl17", pl17_appear0);
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_appear1);
 
-INCLUDE_ASM("asm/nonmatchings/pl17", vs02_appear0);
+void vs02_appear0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl17", vs02_appear1);
 
 INCLUDE_ASM("asm/nonmatchings/pl17", vs02_appear2);
 
-INCLUDE_ASM("asm/nonmatchings/pl17", vs12_appear0_00210CA0);
+void vs12_appear0_00210CA0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x51);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl17", vs12_appear1_00210CC0);
 
@@ -94,7 +114,9 @@ INCLUDE_ASM("asm/nonmatchings/pl17", com_sp_u_drill_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl17", em17_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl17", em17_special);
+void em17_special(PLW *wk) {
+    em17_sp_tbl__486[(u16) wk->unk_200]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_special);
 
@@ -120,7 +142,10 @@ INCLUDE_ASM("asm/nonmatchings/pl17", pl17_sp20);
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_sp21);
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_sp23);
+void pl17_sp23(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 2, wk->unk_142 + 0x10);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_sp24);
 
@@ -176,7 +201,11 @@ INCLUDE_ASM("asm/nonmatchings/pl17", pl17_sp83);
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_sp9);
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_sp90);
+void pl17_sp90(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1B7 = 0;
+    pl_char_set(wk, 2, wk->unk_142 + 0x28);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_sp91);
 
@@ -210,7 +239,12 @@ INCLUDE_ASM("asm/nonmatchings/pl17", em17_spa7);
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_spa);
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_spa0);
+void pl17_spa0(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1B7 = 0;
+    wk->unk_1AF = 0;
+    pl_char_set(wk, 2, 0x36);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_spa1);
 
@@ -261,13 +295,20 @@ INCLUDE_ASM("asm/nonmatchings/pl17", pl17_spaa);
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_spb);
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_spb0);
+void pl17_spb0(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1B7 = 0;
+    pl_char_set(wk, 2, 0x6B);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_spb1);
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_nage);
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_nage0);
+void pl17_nage0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 2, 0x68);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_nage1);
 

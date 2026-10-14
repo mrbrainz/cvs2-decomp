@@ -1,10 +1,24 @@
 #include "common.h"
+#include "plw.h"
+extern void (*pshl2e_00_jmp_tbl__52[])();
+void pshl2e_00_move();
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+M2C_UNK Push_hitck();
+void pshl2e_ers();
 
 INCLUDE_ASM("asm/nonmatchings/pshl2e", pshl2e_set);
 
 INCLUDE_ASM("asm/nonmatchings/pshl2e", pshl2e_move);
 
-INCLUDE_ASM("asm/nonmatchings/pshl2e", pshl2e_00_move);
+void pshl2e_00_move(PLW *wk) {
+    pshl2e_00_jmp_tbl__52[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl2e", pshl2e_00_int);
 
@@ -78,4 +92,6 @@ INCLUDE_ASM("asm/nonmatchings/pshl2e", pshl2e_06_move);
 
 INCLUDE_ASM("asm/nonmatchings/pshl2e", pshl2e_06_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl2e", pshl2e_ers);
+void pshl2e_ers(PLW *wk) {
+    Push_hitck();
+}

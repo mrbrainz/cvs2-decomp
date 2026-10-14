@@ -1,5 +1,18 @@
 #include "common.h"
 #include "plw.h"
+extern void (*replay_work_move_jp__501[])();
+void replay_work_move();
+#include "m2c.h"
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+M2C_UNK yes_no_disp_yu(s8, M2C_UNK);
+extern s8 gr_yn_f;
+void yn_disp();
 void gr_move0007();
 void gr_move0004();
 void cs_replay03();
@@ -34,7 +47,9 @@ INCLUDE_ASM("asm/nonmatchings/gr", gr_decision_sub);
 
 INCLUDE_ASM("asm/nonmatchings/gr", yn_sub);
 
-INCLUDE_ASM("asm/nonmatchings/gr", yn_disp);
+void yn_disp(void) {
+    yes_no_disp_yu(gr_yn_f, 0x18A);
+}
 
 INCLUDE_ASM("asm/nonmatchings/gr", replay_save_move);
 
@@ -42,7 +57,9 @@ INCLUDE_ASM("asm/nonmatchings/gr", replay_copy_move);
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_save_func);
 
-INCLUDE_ASM("asm/nonmatchings/gr", replay_work_move);
+void replay_work_move(void *arg0) {
+    replay_work_move_jp__501[M2C_FIELD(arg0, s8 *, 0x20)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_dead_check);
 

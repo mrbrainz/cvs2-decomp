@@ -1,12 +1,18 @@
 #include "common.h"
 #include "plw.h"
+void pl2e_win0();
+extern void (*pl2e_appear_tbl__84[])();
+void pl2e_appear();
 void em2e_special();
 
 INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_init);
 
 INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_win0);
+void pl2e_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_win1);
 
@@ -14,7 +20,9 @@ INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_win2);
 
 INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_win3);
 
-INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_appear);
+void pl2e_appear(PLW *wk) {
+    pl2e_appear_tbl__84[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_appear0);
 

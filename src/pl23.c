@@ -1,5 +1,10 @@
 #include "common.h"
 #include "plw.h"
+void vs27_appear0();
+#include "m2c.h"
+void pl23_win0();
+extern void (*pl23_sp0_tbl__404[])();
+void pl23_sp0();
 void pl23_sit_p01();
 void pl23_sit_k01();
 void pl23_nml_p01();
@@ -15,7 +20,11 @@ void pl23_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl23", pl23_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_win0);
+void pl23_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl23", pl23_win1);
 
@@ -39,7 +48,11 @@ INCLUDE_ASM("asm/nonmatchings/pl23", vs04_appear1_00238F20);
 
 INCLUDE_ASM("asm/nonmatchings/pl23", vs04_appear2_002390A0);
 
-INCLUDE_ASM("asm/nonmatchings/pl23", vs27_appear0);
+void vs27_appear0(PLW *wk) {
+    wk->step += 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = 0x30;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl23", vs27_appear1);
 
@@ -101,7 +114,9 @@ void em23_special(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl23", pl23_special);
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sp0);
+void pl23_sp0(PLW *wk) {
+    pl23_sp0_tbl__404[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sp00);
 

@@ -1,5 +1,35 @@
 #include "common.h"
 #include "plw.h"
+extern s8 Shot_ptr;
+void lobby_act_01_00();
+void GetAnserString();
+extern u8 TOURNAMENT_GAME_RULE[];
+void Acc_TrGameRule();
+extern u8 TOURNAMENT_TITLE[];
+void Acc_TourTitle();
+extern u8 warning_message[];
+void Acc_ShotDown();
+void Acc_RoomRemove();
+void Acc_PlazaRemove();
+extern u8 YouTelNo[];
+void Acc_MatchingTelNumber();
+void Acc_LobbyRemove();
+extern u8 BATTLE_CODE[];
+void Acc_BattleCode();
+void Acc_Ans_RegurationAgree();
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+M2C_UNK GetRecvDataString(M2C_UNK *, M2C_UNK *);
+extern u8 anser_string[];
+extern u8 recv_work[];
+void Acc_Ans_InvitationAgree();
+extern s8 recv_header[];
+s8 Check_RequestResult();
 extern s8 COM_R_No_Disconnect;
 extern s8 COM_R_No_Logout;
 void tk_logout_init();
@@ -117,7 +147,10 @@ INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_13_04);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_13_05);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_01_00);
+void lobby_act_01_00(void) {
+    Shot_ptr = 0;
+    COM_R_No_2 += 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_01_01);
 
@@ -480,9 +513,13 @@ INCLUDE_ASM("asm/nonmatchings/lobby", GetRecvDataOption);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", GetRecvDataOption2);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Check_RequestResult);
+s8 Check_RequestResult(void) {
+    return recv_header[8];
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", GetAnserString);
+void GetAnserString(void) {
+    GetRecvDataString((void *)anser_string, (void *)recv_work);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Check_RecvData);
 
@@ -518,7 +555,9 @@ INCLUDE_ASM("asm/nonmatchings/lobby", Send_LineCheck);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Send_LogOut);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_ShotDown);
+void Acc_ShotDown(void) {
+    GetRecvDataString((void *)warning_message, (void *)recv_work);
+}
 
 void Acc_VsUserLost(void) {
     VS_USER_FAIL = 1;
@@ -600,7 +639,9 @@ INCLUDE_ASM("asm/nonmatchings/lobby", Unit2ClientUnit);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PlazaJoin);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PlazaRemove);
+void Acc_PlazaRemove(void) {
+    GetRecvDataString((void *)anser_string, (void *)recv_work);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_SiteMovement);
 
@@ -628,7 +669,9 @@ INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RoomJoin);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RoomStatus);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_LobbyRemove);
+void Acc_LobbyRemove(void) {
+    GetRecvDataString((void *)anser_string, (void *)recv_work);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_RoomMax);
 
@@ -642,7 +685,9 @@ INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_RoomEntry);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_LobbyExit);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RoomRemove);
+void Acc_RoomRemove(void) {
+    GetRecvDataString((void *)anser_string, (void *)recv_work);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_WaitJoin);
 
@@ -680,9 +725,13 @@ INCLUDE_ASM("asm/nonmatchings/lobby", Acc_VsPlayerInfomation);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RuleData);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_BattleCode);
+void Acc_BattleCode(void) {
+    GetRecvDataString((void *)BATTLE_CODE, (void *)recv_work);
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_MatchingTelNumber);
+void Acc_MatchingTelNumber(void) {
+    GetRecvDataString((void *)YouTelNo, (void *)recv_work);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_PlayerSide);
 
@@ -744,7 +793,9 @@ INCLUDE_ASM("asm/nonmatchings/lobby", Acc_InvitationTag);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_InvitationText);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_Ans_InvitationAgree);
+void Acc_Ans_InvitationAgree(void) {
+    GetRecvDataString((void *)anser_string, (void *)recv_work);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_InvitationButton);
 
@@ -764,7 +815,9 @@ void Acc_RegurationFooter(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_Ans_RegurationAgree);
+void Acc_Ans_RegurationAgree(void) {
+    GetRecvDataString((void *)anser_string, (void *)recv_work);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_RegurationHeader);
 
@@ -842,9 +895,13 @@ INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TrBattleInfomation);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TrInfomation);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TourTitle);
+void Acc_TourTitle(void) {
+    GetRecvDataString((void *)TOURNAMENT_TITLE, (void *)recv_work);
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TrGameRule);
+void Acc_TrGameRule(void) {
+    GetRecvDataString((void *)TOURNAMENT_GAME_RULE, (void *)recv_work);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TournamentBlock);
 

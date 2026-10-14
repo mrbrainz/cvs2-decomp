@@ -1,6 +1,12 @@
 #include "common.h"
+#include "plw.h"
+extern void (*st05_wk_jmp_tbl__38[])();
+void st05_wk_move();
+#include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_wk_move);
+void st05_wk_move(void *arg0) {
+    st05_wk_jmp_tbl__38[M2C_FIELD(arg0, s8 *, 0x20)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_00_move);
 

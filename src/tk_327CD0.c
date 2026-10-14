@@ -1,12 +1,20 @@
 #include "common.h"
+#include "plw.h"
+void nwSetMax_ProgressBar();
+extern s32 progress_bar_ptr;
+void nwErase_ProgressBar();
 
 INCLUDE_ASM("asm/nonmatchings/tk_327CD0", nwInit_ProgressBar);
 
 INCLUDE_ASM("asm/nonmatchings/tk_327CD0", nwAdd_ProgressBar);
 
-INCLUDE_ASM("asm/nonmatchings/tk_327CD0", nwSetMax_ProgressBar);
+void nwSetMax_ProgressBar(void) {
+    progress_bar_ptr = 0x42C80000;
+}
 
-INCLUDE_ASM("asm/nonmatchings/tk_327CD0", nwErase_ProgressBar);
+void nwErase_ProgressBar(void) {
+    progress_bar_ptr = 0x437F0000;
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_bar_mv);
 

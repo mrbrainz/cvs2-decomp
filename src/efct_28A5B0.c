@@ -1,5 +1,9 @@
 #include "common.h"
 #include "plw.h"
+extern void (*type00_jmp_tbl__138[])();
+void type00_move_0028ACA0();
+void efct_ers_0028AA60();
+void pls28_die();
 s32 Push_work();
 void pls28_ers();
 void efct_die_0028AA50();
@@ -27,7 +31,9 @@ void efct_die_0028AA50(PLW *wk) {
     efct_ers_0028AA60(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", efct_ers_0028AA60);
+void efct_ers_0028AA60(PLW *wk) {
+    Push_work();
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", free_char_set_0028AA70);
 
@@ -37,7 +43,9 @@ INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", pls28_set);
 
 INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", pls28_move);
 
-INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", type00_move_0028ACA0);
+void type00_move_0028ACA0(PLW *wk) {
+    type00_jmp_tbl__138[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", type00_int_0028ACC0);
 
@@ -49,7 +57,10 @@ INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", type01_int_0028AED0);
 
 INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", type01_mov_0028AFE0);
 
-INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", pls28_die);
+void pls28_die(PLW *wk) {
+    wk->unk_004 += 1;
+    wk->unk_002[0] = 0;
+}
 
 void pls28_ers(PLW *wk) {
     Push_work();

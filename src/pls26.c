@@ -1,5 +1,8 @@
 #include "common.h"
 #include "plw.h"
+extern void (*type00_mov_tbl__66[])();
+void type00_mov_002880B0();
+void pls26_ers();
 void pls26_die();
 
 INCLUDE_ASM("asm/nonmatchings/pls26", pls26_set);
@@ -10,7 +13,9 @@ INCLUDE_ASM("asm/nonmatchings/pls26", type00_move_00287F40);
 
 INCLUDE_ASM("asm/nonmatchings/pls26", type00_int_00287FA0);
 
-INCLUDE_ASM("asm/nonmatchings/pls26", type00_mov_002880B0);
+void type00_mov_002880B0(PLW *wk) {
+    type00_mov_tbl__66[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls26", ty00_m00_002880D0);
 
@@ -105,4 +110,6 @@ void pls26_die(PLW *wk) {
     pls26_ers(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls26", pls26_ers);
+void pls26_ers(PLW *wk) {
+    Push_work();
+}

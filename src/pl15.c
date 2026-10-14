@@ -1,5 +1,10 @@
 #include "common.h"
 #include "plw.h"
+extern void (*pl15_sp_tbl__381[])();
+void em15_special();
+void pl15_win0();
+void pl15_spb0();
+void pl15_nage10();
 void pl15_win3();
 void pl15_init();
 
@@ -9,7 +14,11 @@ void pl15_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl15", pl15_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl15", pl15_win0);
+void pl15_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl15", pl15_win1);
 
@@ -65,7 +74,9 @@ INCLUDE_ASM("asm/nonmatchings/pl15", cmd_haki_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl15", cmd_provoke_ck_0020B570);
 
-INCLUDE_ASM("asm/nonmatchings/pl15", em15_special);
+void em15_special(PLW *wk) {
+    pl15_sp_tbl__381[(u16) wk->unk_200]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl15", pl15_special);
 
@@ -189,7 +200,12 @@ INCLUDE_ASM("asm/nonmatchings/pl15", pl15_spa3);
 
 INCLUDE_ASM("asm/nonmatchings/pl15", pl15_spb);
 
-INCLUDE_ASM("asm/nonmatchings/pl15", pl15_spb0);
+void pl15_spb0(PLW *wk) {
+    wk->step += 1;
+    wk->unk_3C2[0] = 0;
+    wk->unk_142 = 0;
+    pl_char_set(wk, 2, 0x41);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl15", pl15_spb1);
 
@@ -219,6 +235,9 @@ INCLUDE_ASM("asm/nonmatchings/pl15", pl15_nage01);
 
 INCLUDE_ASM("asm/nonmatchings/pl15", pl15_nage02);
 
-INCLUDE_ASM("asm/nonmatchings/pl15", pl15_nage10);
+void pl15_nage10(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 2, 0x19);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl15", pl15_nage11);

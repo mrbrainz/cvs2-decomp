@@ -1,6 +1,18 @@
 #include "common.h"
+#include "plw.h"
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+M2C_UNK flSetRenderState(M2C_UNK, M2C_UNK);
+void draw_ambience_set();
 
-INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_ambience_set);
+void draw_ambience_set(void) {
+    flSetRenderState(0xE, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_bilinear_set);
 

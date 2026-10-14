@@ -1,5 +1,15 @@
 #include "common.h"
 #include "plw.h"
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+M2C_UNK strcpy(M2C_UNK *, s32);
+extern u8 mydicname[];
+void set_dicname();
 s32 FAskRom_Write();
 void d_write();
 s32 FAskRom_Seek();
@@ -35,7 +45,9 @@ void d_seek(void) {
     FAskRom_Seek();
 }
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", set_dicname);
+void set_dicname(s32 arg0) {
+    strcpy((void *)mydicname, arg0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", open_dic);
 

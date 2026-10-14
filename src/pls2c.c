@@ -1,12 +1,17 @@
 #include "common.h"
 #include "plw.h"
+extern void (*pls2c_ty00_tbl__54[])();
+void type00_move_0028E5D0();
+void pls2c_ers();
 void pls2c_die();
 
 INCLUDE_ASM("asm/nonmatchings/pls2c", pls2c_set);
 
 INCLUDE_ASM("asm/nonmatchings/pls2c", pls2c_move);
 
-INCLUDE_ASM("asm/nonmatchings/pls2c", type00_move_0028E5D0);
+void type00_move_0028E5D0(PLW *wk) {
+    pls2c_ty00_tbl__54[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2c", type00_int_0028E5F0);
 
@@ -47,6 +52,8 @@ void pls2c_die(PLW *wk) {
     pls2c_ers(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2c", pls2c_ers);
+void pls2c_ers(PLW *wk) {
+    Push_work();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2c", pls2c_char_set);

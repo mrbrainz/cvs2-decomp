@@ -1,10 +1,16 @@
 #include "common.h"
+#include "plw.h"
+extern void (*adj_mode_move_jp__118[])();
+void adj_mode_move();
+#include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/adj", display_adjust_move);
 
 INCLUDE_ASM("asm/nonmatchings/adj", restore_display_adjust);
 
-INCLUDE_ASM("asm/nonmatchings/adj", adj_mode_move);
+void adj_mode_move(void *arg0) {
+    adj_mode_move_jp__118[M2C_FIELD(arg0, s8 *, 0x23)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/adj", adj_model_000);
 

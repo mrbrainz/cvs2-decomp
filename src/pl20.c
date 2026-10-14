@@ -1,5 +1,9 @@
 #include "common.h"
 #include "plw.h"
+void pl20_win0();
+extern void (*pl20_sp0_tbl__412[])();
+void pl20_sp0();
+void pl20_nage0();
 void smoke_sub();
 void pl20_init();
 void em20_special();
@@ -10,7 +14,11 @@ void pl20_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_win0);
+void pl20_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_win1);
 
@@ -78,7 +86,9 @@ void em20_special(PLW *wk) {
     pl20_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp0);
+void pl20_sp0(PLW *wk) {
+    pl20_sp0_tbl__412[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp00);
 
@@ -160,7 +170,10 @@ INCLUDE_ASM("asm/nonmatchings/pl20", pl20_spc3);
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_nage);
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_nage0);
+void pl20_nage0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 2, 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_nage1);
 

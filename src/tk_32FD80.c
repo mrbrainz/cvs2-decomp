@@ -1,4 +1,9 @@
 #include "common.h"
+#include "plw.h"
+extern void (*tk_eff_mv_jmp__123[])();
+void tk_eff_mv_003300D0();
+#include "m2c.h"
+void tk_eff_mv_00();
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_tournament_entrance);
 
@@ -6,9 +11,13 @@ INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_tournament_lobby);
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_tournament_gallery);
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_eff_mv_003300D0);
+void tk_eff_mv_003300D0(void *arg0) {
+    tk_eff_mv_jmp__123[M2C_FIELD(arg0, s8 *, 0x20)]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_eff_mv_00);
+void tk_eff_mv_00(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_eff_mv_01);
 

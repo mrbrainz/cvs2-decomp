@@ -1,5 +1,10 @@
 #include "common.h"
 #include "plw.h"
+extern void (*pl0f_appear_tbl__68[])();
+void pl0f_appear();
+void pl0f_win0();
+void pl0f_sp0d0();
+void pl0f_sp080();
 void pl0f_win3();
 s32 efct0f_set();
 void pl0f_init();
@@ -11,7 +16,11 @@ void pl0f_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_win0);
+void pl0f_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_win1);
 
@@ -21,7 +30,9 @@ void pl0f_win3(PLW *wk) {
     score_wait_wait(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_appear);
+void pl0f_appear(PLW *wk) {
+    pl0f_appear_tbl__68[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_appear0);
 
@@ -183,7 +194,10 @@ INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp077);
 
 INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp08);
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp080);
+void pl0f_sp080(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 2, 0x30);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp0a);
 
@@ -227,7 +241,12 @@ INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp0c3);
 
 INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp0d);
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp0d0);
+void pl0f_sp0d0(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1B7 = 0;
+    wk->unk_1AF = 0;
+    pl_char_set(wk, 2, 0x1F);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp0e);
 

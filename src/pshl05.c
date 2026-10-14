@@ -1,5 +1,7 @@
 #include "common.h"
 #include "plw.h"
+extern void (*type00_jmp_tbl__52[])();
+void type00_move_0029D350();
 s32 Push_hitck();
 void pshl05_ers();
 
@@ -7,7 +9,9 @@ INCLUDE_ASM("asm/nonmatchings/pshl05", pshl05_set);
 
 INCLUDE_ASM("asm/nonmatchings/pshl05", pshl05_move);
 
-INCLUDE_ASM("asm/nonmatchings/pshl05", type00_move_0029D350);
+void type00_move_0029D350(PLW *wk) {
+    type00_jmp_tbl__52[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl05", type00_int_0029D370);
 

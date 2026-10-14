@@ -1,12 +1,23 @@
 #include "common.h"
 #include "plw.h"
+void pl2c_win0();
+void pl2c_spa0();
+void pl2c_sp83();
+#include "m2c.h"
+void pl2c_sp40();
+extern void (*pl2c_sp0_tbl__673[])();
+void pl2c_sp0();
 void em2c_special();
 
 INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_init);
 
 INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_win0);
+void pl2c_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_win1);
 
@@ -104,7 +115,9 @@ void em2c_special(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_special);
 
-INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_sp0);
+void pl2c_sp0(PLW *wk) {
+    pl2c_sp0_tbl__673[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_sp00);
 
@@ -142,7 +155,10 @@ INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_sp31);
 
 INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_sp4);
 
-INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_sp40);
+void pl2c_sp40(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 2, 0x1D);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_sp41);
 
@@ -182,7 +198,11 @@ INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_sp81);
 
 INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_sp82);
 
-INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_sp83);
+void pl2c_sp83(PLW *wk) {
+    if (M2C_FIELD(wk, s32 *, 0x3AC) == 0) {
+        wk->step += 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_sp9);
 
@@ -210,7 +230,10 @@ INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_sp9a);
 
 INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_spa);
 
-INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_spa0);
+void pl2c_spa0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 2, 0x24);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_spa1);
 

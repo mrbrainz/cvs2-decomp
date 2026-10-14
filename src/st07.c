@@ -1,8 +1,13 @@
 #include "common.h"
+#include "plw.h"
+void st07_0d_move();
+void st07_00_move();
 
 INCLUDE_ASM("asm/nonmatchings/st07", st07_wk_move);
 
-INCLUDE_ASM("asm/nonmatchings/st07", st07_00_move);
+void st07_00_move(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/st07", st07_01_check_sub);
 
@@ -32,7 +37,9 @@ INCLUDE_ASM("asm/nonmatchings/st07", st07_0c_pull_sub);
 
 INCLUDE_ASM("asm/nonmatchings/st07", st07_0c_move);
 
-INCLUDE_ASM("asm/nonmatchings/st07", st07_0d_move);
+void st07_0d_move(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/st07", st07_0e_move);
 

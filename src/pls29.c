@@ -1,5 +1,8 @@
 #include "common.h"
 #include "plw.h"
+extern void (*type02_mov_tbl__177[])();
+void type02_mov_0028BCC0();
+void pls29_die();
 s32 Push_work();
 void pls29_ers();
 
@@ -33,7 +36,9 @@ INCLUDE_ASM("asm/nonmatchings/pls29", type02_int_0028B980);
 
 INCLUDE_ASM("asm/nonmatchings/pls29", type02_target_set);
 
-INCLUDE_ASM("asm/nonmatchings/pls29", type02_mov_0028BCC0);
+void type02_mov_0028BCC0(PLW *wk) {
+    type02_mov_tbl__177[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls29", ty02_m00_0028BCE0);
 
@@ -89,7 +94,10 @@ INCLUDE_ASM("asm/nonmatchings/pls29", type0a_int_0028CD60);
 
 INCLUDE_ASM("asm/nonmatchings/pls29", type0a_mov_0028CDF0);
 
-INCLUDE_ASM("asm/nonmatchings/pls29", pls29_die);
+void pls29_die(PLW *wk) {
+    wk->unk_004 += 1;
+    wk->unk_002[0] = 0;
+}
 
 void pls29_ers(PLW *wk) {
     Push_work();

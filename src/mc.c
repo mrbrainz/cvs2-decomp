@@ -1,5 +1,8 @@
 #include "common.h"
 #include "plw.h"
+extern void (*mc_card_move__1213[])();
+void mc_card_move();
+#include "m2c.h"
 s32 auto_save0a();
 s32 auto_save09();
 s32 auto_save07();
@@ -50,7 +53,9 @@ INCLUDE_ASM("asm/nonmatchings/mc", netfile_save_sub);
 
 INCLUDE_ASM("asm/nonmatchings/mc", netfile_save_common);
 
-INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move);
+void mc_card_move(void *arg0) {
+    mc_card_move__1213[M2C_FIELD(arg0, s8 *, 0x23)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0000);
 

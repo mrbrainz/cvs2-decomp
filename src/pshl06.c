@@ -1,5 +1,9 @@
 #include "common.h"
 #include "plw.h"
+extern void (*type00_mov_jp__62[])();
+void type00_mov_0029E860();
+void pshl06_die();
+void move_damg();
 s32 Push_hitck();
 void pshl06_ers();
 
@@ -11,13 +15,22 @@ INCLUDE_ASM("asm/nonmatchings/pshl06", type00_move_0029E750);
 
 INCLUDE_ASM("asm/nonmatchings/pshl06", type00_int_0029E770);
 
-INCLUDE_ASM("asm/nonmatchings/pshl06", type00_mov_0029E860);
+void type00_mov_0029E860(PLW *wk) {
+    type00_mov_jp__62[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl06", move_free);
 
-INCLUDE_ASM("asm/nonmatchings/pshl06", move_damg);
+void move_damg(PLW *wk) {
+    wk->unk_000 = 1;
+    wk->unk_144 = 0xFF;
+    wk->unk_005 = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/pshl06", pshl06_die);
+void pshl06_die(PLW *wk) {
+    wk->unk_004 += 1;
+    wk->unk_002[0] = 0;
+}
 
 void pshl06_ers(PLW *wk) {
     Push_hitck();

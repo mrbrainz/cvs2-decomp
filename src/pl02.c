@@ -1,5 +1,9 @@
 #include "common.h"
 #include "plw.h"
+extern void (*app_move_tbl__100[])();
+void pl02_app_mov();
+void pl02_win0();
+void pl02_sp60();
 void pl02_win3();
 s32 pl_suki_move();
 void pl02_sit_k03();
@@ -13,7 +17,11 @@ void pl02_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl02", pl02_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl02", pl02_win0);
+void pl02_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl02", pl02_win1);
 
@@ -27,7 +35,9 @@ INCLUDE_ASM("asm/nonmatchings/pl02", pl02_appear);
 
 INCLUDE_ASM("asm/nonmatchings/pl02", pl02_app_int);
 
-INCLUDE_ASM("asm/nonmatchings/pl02", pl02_app_mov);
+void pl02_app_mov(PLW *wk) {
+    app_move_tbl__100[wk->unk_01C[4]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl02", type00_app);
 
@@ -168,7 +178,10 @@ INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sp55);
 
 INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sp6);
 
-INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sp60);
+void pl02_sp60(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 2, 0x25);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl02", pl02_nage);
 

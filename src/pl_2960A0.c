@@ -1,5 +1,8 @@
 #include "common.h"
 #include "plw.h"
+extern void (*rate_run_tbl__1309[])();
+void rate_run();
+void cancel_time_set();
 void pl_rate_clr_y();
 void pl_rate_clr_x();
 void em_super3_ck();
@@ -114,7 +117,11 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_at_mv_x);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_touroku);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", cancel_time_set);
+void cancel_time_set(PLW *wk) {
+    if (wk->unk_1AE == 0) {
+        wk->unk_1B9[0x14] = 2;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_rensya);
 
@@ -134,7 +141,9 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_dash2);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_dash3);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_run);
+void rate_run(PLW *wk) {
+    rate_run_tbl__1309[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_run0);
 

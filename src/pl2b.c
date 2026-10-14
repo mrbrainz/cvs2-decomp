@@ -1,5 +1,10 @@
 #include "common.h"
 #include "plw.h"
+void pl2b_win0();
+void pl2b_sp30();
+extern void (*pl2b_sp0_tbl__425[])();
+void pl2b_sp0();
+void pl2b_appear10();
 s32 efct2b_set();
 void pl2b_init();
 void em2b_special();
@@ -11,7 +16,11 @@ void pl2b_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_win0);
+void pl2b_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_win1);
 
@@ -33,7 +42,10 @@ INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_appear3);
 
 INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_appear4);
 
-INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_appear10);
+void pl2b_appear10(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x50);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_appear11);
 
@@ -85,7 +97,9 @@ void em2b_special(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_special);
 
-INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_sp0);
+void pl2b_sp0(PLW *wk) {
+    pl2b_sp0_tbl__425[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_sp00);
 
@@ -111,7 +125,10 @@ INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_sp22);
 
 INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_sp3);
 
-INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_sp30);
+void pl2b_sp30(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 2, wk->unk_142 + 0x12);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_sp4);
 

@@ -1,5 +1,74 @@
 #include "common.h"
 #include "plw.h"
+extern u8 rapid_p_tbl[];
+void rapid_p_check();
+extern u8 rapid_k_tbl[];
+void rapid_k_check();
+extern u8 cmd_641236p_tbl[];
+void cmd_641236p_check();
+extern u8 cmd_63214p_tbl[];
+void cmd_63214p_check();
+extern u8 cmd_63214k_tbl[];
+void cmd_63214k_check();
+extern u8 cmd_632146p_tbl[];
+void cmd_632146p_check();
+extern u8 cmd_632146k_tbl[];
+void cmd_632146k_check();
+extern u8 cmd_41236p_tbl[];
+void cmd_41236p_check();
+extern u8 cmd_41236k_tbl[];
+void cmd_41236k_check();
+extern u8 cmd_2363214p_tbl[];
+void cmd_2363214p_check();
+extern u8 cmd_2363214k_tbl[];
+void cmd_2363214k_check();
+extern u8 cmd_23623p_tbl[];
+void cmd_23623p_check();
+extern u8 cmd_23623k_tbl[];
+void cmd_23623k_check();
+extern u8 cmd_236236s_tbl[];
+void cmd_236236s_check();
+extern u8 cmd_236236k_tbl[];
+void cmd_236236k_check();
+extern u8 cmd_22p_tbl[];
+void cmd_22p_check();
+extern u8 cmd_22k_tbl[];
+void cmd_22k_check();
+extern u8 cmd_214214p_tbl[];
+void cmd_214214p_check();
+extern u8 cmd_214214k_tbl[];
+void cmd_214214k_check();
+extern u8 cmd_21416p_tbl[];
+void cmd_21416p_check();
+extern u8 cmd_21416k_tbl[];
+void cmd_21416k_check();
+extern u8 cmd_2141236p_tbl[];
+void cmd_2141236p_check();
+extern u8 cmd_2141236k_tbl[];
+void cmd_2141236k_check();
+extern u8 cmd_1632143p_tbl[];
+void cmd_1632143p_check();
+extern u8 cmd_1239p_tbl[];
+void cmd_1239p_check();
+extern u8 chg_4646p_tbl[];
+void chg_4646p_check();
+extern u8 chg_4646k_tbl[];
+void chg_4646k_check();
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+extern M2C_UNK chg_16k_tbl;
+void chg_16k_check();
+extern u8 chg_1318p_tbl[];
+void chg_1318p_check();
+extern u8 chg_1318k_tbl[];
+void chg_1318k_check();
+extern u8 btn_aa6cd_tbl[];
+void btn_aa6cd_check();
 s32 cmd_632163214p_check();
 void cmd_6321463214p_check();
 s32 cmd_632163214k_check();
@@ -13,7 +82,9 @@ INCLUDE_ASM("asm/nonmatchings/cmd", bdash_check);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", sjump_check);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", btn_aa6cd_check);
+void btn_aa6cd_check(void *a0, void *a1) {
+    button1_check(a0, a1, (void *)btn_aa6cd_tbl);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cmd", cmd_PP_check);
 
@@ -37,9 +108,13 @@ INCLUDE_ASM("asm/nonmatchings/cmd", cmd_16k_check);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", cmd_28k_check);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_22p_check);
+void cmd_22p_check(void *a0, void *a1) {
+    command_check(a0, a1, (void *)cmd_22p_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_22k_check);
+void cmd_22k_check(void *a0, void *a1) {
+    command_check(a0, a1, (void *)cmd_22k_tbl);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cmd", cmd_646p_check);
 
@@ -47,33 +122,61 @@ INCLUDE_ASM("asm/nonmatchings/cmd", cmd_236p_check);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", cmd_236k_check);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_63214k_check);
+void cmd_63214k_check(void *a0, void *a1) {
+    command_check(a0, a1, (void *)cmd_63214k_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_632146p_check);
+void cmd_632146p_check(void *a0, void *a1) {
+    command_check(a0, a1, (void *)cmd_632146p_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_632146k_check);
+void cmd_632146k_check(void *a0, void *a1) {
+    command_check(a0, a1, (void *)cmd_632146k_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_1632143p_check);
+void cmd_1632143p_check(void *a0, void *a1) {
+    command_check(a0, a1, (void *)cmd_1632143p_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_2363214p_check);
+void cmd_2363214p_check(void *a0, void *a1) {
+    command_check(a0, a1, (void *)cmd_2363214p_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_2363214k_check);
+void cmd_2363214k_check(void *a0, void *a1) {
+    command_check(a0, a1, (void *)cmd_2363214k_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_2141236p_check);
+void cmd_2141236p_check(void *a0, void *a1) {
+    command_check(a0, a1, (void *)cmd_2141236p_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_21416p_check);
+void cmd_21416p_check(void *a0, void *a1) {
+    command_check(a0, a1, (void *)cmd_21416p_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_2141236k_check);
+void cmd_2141236k_check(void *a0, void *a1) {
+    command_check(a0, a1, (void *)cmd_2141236k_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_41236p_check);
+void cmd_41236p_check(void *a0, void *a1) {
+    command_check(a0, a1, (void *)cmd_41236p_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_41236k_check);
+void cmd_41236k_check(void *a0, void *a1) {
+    command_check(a0, a1, (void *)cmd_41236k_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_641236p_check);
+void cmd_641236p_check(void *a0, void *a1) {
+    command_check(a0, a1, (void *)cmd_641236p_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_1239p_check);
+void cmd_1239p_check(void *a0, void *a1) {
+    command_check(a0, a1, (void *)cmd_1239p_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_63214p_check);
+void cmd_63214p_check(void *a0, void *a1) {
+    command_check(a0, a1, (void *)cmd_63214p_tbl);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cmd", cmd_623p_check);
 
@@ -89,19 +192,31 @@ INCLUDE_ASM("asm/nonmatchings/cmd", cmd_214k_check);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", cmd_412p_check);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_214214p_check);
+void cmd_214214p_check(void *a0, void *a1) {
+    command_check(a0, a1, (void *)cmd_214214p_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_214214k_check);
+void cmd_214214k_check(void *a0, void *a1) {
+    command_check(a0, a1, (void *)cmd_214214k_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_21416k_check);
+void cmd_21416k_check(void *a0, void *a1) {
+    command_check(a0, a1, (void *)cmd_21416k_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_23623k_check);
+void cmd_23623k_check(void *a0, void *a1) {
+    command_check(a0, a1, (void *)cmd_23623k_tbl);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cmd", cmd_236236p_check);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_236236k_check);
+void cmd_236236k_check(void *a0, void *a1) {
+    command_check(a0, a1, (void *)cmd_236236k_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_23623p_check);
+void cmd_23623p_check(void *a0, void *a1) {
+    command_check(a0, a1, (void *)cmd_23623p_tbl);
+}
 
 void cmd_6321463214p_check(void) {
     cmd_632163214p_check();
@@ -129,7 +244,9 @@ INCLUDE_ASM("asm/nonmatchings/cmd", chg_43p_check);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", chg_46k_check);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", chg_16k_check);
+void chg_16k_check(void *a0, void *a1) {
+    charge_check(a0, a1, &chg_16k_tbl);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cmd", chg_43k_check);
 
@@ -137,17 +254,29 @@ INCLUDE_ASM("asm/nonmatchings/cmd", chg_28p_check);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", chg_28k_check);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", chg_4646p_check);
+void chg_4646p_check(void *a0, void *a1) {
+    charge_check(a0, a1, (void *)chg_4646p_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", chg_4646k_check);
+void chg_4646k_check(void *a0, void *a1) {
+    charge_check(a0, a1, (void *)chg_4646k_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", chg_1318k_check);
+void chg_1318k_check(void *a0, void *a1) {
+    charge_check(a0, a1, (void *)chg_1318k_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", chg_1318p_check);
+void chg_1318p_check(void *a0, void *a1) {
+    charge_check(a0, a1, (void *)chg_1318p_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", rapid_p_check);
+void rapid_p_check(void *a0, void *a1) {
+    rapid_check(a0, a1, (void *)rapid_p_tbl);
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", rapid_k_check);
+void rapid_k_check(void *a0, void *a1) {
+    rapid_check(a0, a1, (void *)rapid_k_tbl);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cmd", schg_LMP_check);
 
@@ -163,7 +292,9 @@ INCLUDE_ASM("asm/nonmatchings/cmd", schg_MHK_check);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", cmd_start_check);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_236236s_check);
+void cmd_236236s_check(void *a0, void *a1) {
+    command_st_check(a0, a1, (void *)cmd_236236s_tbl);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cmd", cmd_236s_check);
 

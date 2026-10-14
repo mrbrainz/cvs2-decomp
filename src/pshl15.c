@@ -1,4 +1,18 @@
 #include "common.h"
+#include "plw.h"
+extern void (*type00_mov_jp__62_0039B940[])();
+void type00_mov_002DABD0();
+void pshl15_die();
+void move_damg_002DAC90();
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+M2C_UNK Push_hitck();
+void pshl15_ers();
 
 INCLUDE_ASM("asm/nonmatchings/pshl15", ps2McGetInfo);
 
@@ -34,12 +48,23 @@ INCLUDE_ASM("asm/nonmatchings/pshl15", type00_move_002DAAB0);
 
 INCLUDE_ASM("asm/nonmatchings/pshl15", type00_int_002DAAD0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl15", type00_mov_002DABD0);
+void type00_mov_002DABD0(PLW *wk) {
+    type00_mov_jp__62_0039B940[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl15", move_free_002DABF0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl15", move_damg_002DAC90);
+void move_damg_002DAC90(PLW *wk) {
+    wk->unk_000 = 1;
+    wk->unk_144 = 0xFF;
+    wk->unk_005 = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/pshl15", pshl15_die);
+void pshl15_die(PLW *wk) {
+    wk->unk_004 += 1;
+    wk->unk_002[0] = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/pshl15", pshl15_ers);
+void pshl15_ers(PLW *wk) {
+    Push_hitck();
+}

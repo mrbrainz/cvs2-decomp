@@ -1,5 +1,10 @@
 #include "common.h"
 #include "plw.h"
+extern void (*pl11_sp0_tbl__509[])();
+void pl11_sp0();
+void vs10_appear0_001FEDF0();
+void pl11_sp51();
+void pl11_sp30();
 void pl11_win3();
 s32 efct11_set();
 void pl11_init();
@@ -40,7 +45,10 @@ INCLUDE_ASM("asm/nonmatchings/pl11", pl11_appear2);
 
 INCLUDE_ASM("asm/nonmatchings/pl11", pl11_appear3);
 
-INCLUDE_ASM("asm/nonmatchings/pl11", vs10_appear0_001FEDF0);
+void vs10_appear0_001FEDF0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x50);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl11", vs10_appear1_001FEE10);
 
@@ -110,7 +118,9 @@ void em11_special(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl11", pl11_special);
 
-INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp0);
+void pl11_sp0(PLW *wk) {
+    pl11_sp0_tbl__509[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp00);
 
@@ -136,7 +146,12 @@ INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp22);
 
 INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp3);
 
-INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp30);
+void pl11_sp30(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1AF = 0;
+    wk->unk_1B7 = 0;
+    pl_char_set(wk, 2, 0xA);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp31);
 
@@ -180,7 +195,12 @@ INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp5);
 
 INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp50);
 
-INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp51);
+void pl11_sp51(PLW *wk) {
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp52);
 

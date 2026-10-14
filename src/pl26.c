@@ -1,5 +1,12 @@
 #include "common.h"
 #include "plw.h"
+void pl26_win0();
+void pl26_sp50();
+void pl26_sp40();
+void pl26_sp31();
+void pl26_jnage0();
+extern void (*pl26_appear_tbl__66[])();
+void pl26_appear();
 void pl26_win3();
 void pl26_sit_p01();
 void pl26_sit_k01();
@@ -12,7 +19,11 @@ INCLUDE_ASM("asm/nonmatchings/pl26", pl26_init);
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl26", pl26_win0);
+void pl26_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_win1);
 
@@ -22,7 +33,9 @@ void pl26_win3(PLW *wk) {
     score_wait_wait(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl26", pl26_appear);
+void pl26_appear(PLW *wk) {
+    pl26_appear_tbl__66[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_appear0);
 
@@ -132,7 +145,12 @@ INCLUDE_ASM("asm/nonmatchings/pl26", pl26_sp3);
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_sp30);
 
-INCLUDE_ASM("asm/nonmatchings/pl26", pl26_sp31);
+void pl26_sp31(PLW *wk) {
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_sp32);
 
@@ -140,7 +158,10 @@ INCLUDE_ASM("asm/nonmatchings/pl26", pl26_sp33);
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_sp4);
 
-INCLUDE_ASM("asm/nonmatchings/pl26", pl26_sp40);
+void pl26_sp40(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 2, 0x3A);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_sp41);
 
@@ -150,7 +171,11 @@ INCLUDE_ASM("asm/nonmatchings/pl26", pl26_sp43);
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_sp5);
 
-INCLUDE_ASM("asm/nonmatchings/pl26", pl26_sp50);
+void pl26_sp50(PLW *wk) {
+    wk->step += 1;
+    wk->unk_240[5] = 1;
+    pl_char_set(wk, 2, 0x37);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_sp51);
 
@@ -222,7 +247,11 @@ INCLUDE_ASM("asm/nonmatchings/pl26", pl26_nage1);
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_nage2);
 
-INCLUDE_ASM("asm/nonmatchings/pl26", pl26_jnage0);
+void pl26_jnage0(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1B1[1] = 1;
+    pl_char_set(wk, 2, 3);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_jnage1);
 

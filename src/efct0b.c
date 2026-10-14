@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+void efct0b_die();
 s32 Push_work();
 void efct0b_ers();
 
@@ -11,7 +12,10 @@ INCLUDE_ASM("asm/nonmatchings/efct0b", efct0b_int);
 
 INCLUDE_ASM("asm/nonmatchings/efct0b", efct0b_mov);
 
-INCLUDE_ASM("asm/nonmatchings/efct0b", efct0b_die);
+void efct0b_die(PLW *wk) {
+    wk->unk_004 += 1;
+    wk->unk_002[0] = 0;
+}
 
 void efct0b_ers(PLW *wk) {
     Push_work();

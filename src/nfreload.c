@@ -1,5 +1,7 @@
 #include "common.h"
 #include "plw.h"
+extern s8 load_w[];
+s8 LoadBusyCheck();
 void nfReload_Init();
 
 INCLUDE_ASM("asm/nonmatchings/nfreload", FcloseForce);
@@ -8,7 +10,9 @@ INCLUDE_ASM("asm/nonmatchings/nfreload", LoadBin);
 
 INCLUDE_ASM("asm/nonmatchings/nfreload", LoadBinReq);
 
-INCLUDE_ASM("asm/nonmatchings/nfreload", LoadBusyCheck);
+s8 LoadBusyCheck(void) {
+    return load_w[5];
+}
 
 INCLUDE_ASM("asm/nonmatchings/nfreload", LoadBusyCheckOnce);
 

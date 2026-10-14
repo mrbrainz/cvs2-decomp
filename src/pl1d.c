@@ -1,5 +1,10 @@
 #include "common.h"
 #include "plw.h"
+void pl1d_win0();
+void pl1d_spb0();
+extern void (*pl1d_sp0_tbl__397[])();
+void pl1d_sp0();
+void pl1d_sliding1();
 s32 pl_suki_move();
 void pl1d_sp_exit();
 s32 efct1d_set();
@@ -12,7 +17,11 @@ void pl1d_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_win0);
+void pl1d_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_win1);
 
@@ -40,7 +49,12 @@ INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_sit_k00);
 
 INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_sliding0);
 
-INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_sliding1);
+void pl1d_sliding1(PLW *wk) {
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_sliding2);
 
@@ -78,7 +92,9 @@ void em1d_special(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_special);
 
-INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_sp0);
+void pl1d_sp0(PLW *wk) {
+    pl1d_sp0_tbl__397[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_sp00);
 
@@ -198,7 +214,10 @@ INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_spa0);
 
 INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_spb);
 
-INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_spb0);
+void pl1d_spb0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 2, 0x4E);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_spb1);
 

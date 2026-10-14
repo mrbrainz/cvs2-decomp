@@ -1,5 +1,8 @@
 #include "common.h"
 #include "plw.h"
+extern void (*type00_jmp_tbl__53[])();
+void type00_move_0027D450();
+void pls16_die();
 s32 Push_work();
 void pls16_ers();
 
@@ -7,7 +10,9 @@ INCLUDE_ASM("asm/nonmatchings/pls16", pls16_set);
 
 INCLUDE_ASM("asm/nonmatchings/pls16", pls16_move);
 
-INCLUDE_ASM("asm/nonmatchings/pls16", type00_move_0027D450);
+void type00_move_0027D450(PLW *wk) {
+    type00_jmp_tbl__53[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls16", type00_int_0027D470);
 
@@ -45,7 +50,10 @@ INCLUDE_ASM("asm/nonmatchings/pls16", type04_mov);
 
 INCLUDE_ASM("asm/nonmatchings/pls16", ty04_m00);
 
-INCLUDE_ASM("asm/nonmatchings/pls16", pls16_die);
+void pls16_die(PLW *wk) {
+    wk->unk_004 += 1;
+    wk->unk_002[0] = 0;
+}
 
 void pls16_ers(PLW *wk) {
     Push_work();

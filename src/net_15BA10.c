@@ -1,4 +1,8 @@
 #include "common.h"
+#include "plw.h"
+extern void (*net_menu_jmp__200[])();
+void net_menu_mv();
+#include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/net_15BA10", NetworkModeMain);
 
@@ -16,7 +20,9 @@ INCLUDE_ASM("asm/nonmatchings/net_15BA10", modem_setting);
 
 INCLUDE_ASM("asm/nonmatchings/net_15BA10", menu_sw_get);
 
-INCLUDE_ASM("asm/nonmatchings/net_15BA10", net_menu_mv);
+void net_menu_mv(void *arg0) {
+    net_menu_jmp__200[M2C_FIELD(arg0, s8 *, 0x23)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_15BA10", net_menu_mv00);
 

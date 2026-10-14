@@ -1,5 +1,12 @@
 #include "common.h"
 #include "plw.h"
+extern void (*pl06_sp0_tbl__360[])();
+void pl06_sp0();
+void pl06_win2();
+void pl06_win0();
+void pl06_sp70();
+void pl06_sp50();
+void pl06_sp13();
 void pl06_win3();
 s32 efct06_set();
 void pl06_init();
@@ -11,11 +18,18 @@ void pl06_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_win0);
+void pl06_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_win1);
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_win2);
+void pl06_win2(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, wk->unk_1D9 + 0x2C);
+}
 
 void pl06_win3(PLW *wk) {
     score_wait_wait(wk);
@@ -67,7 +81,9 @@ void em06_special(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_special);
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp0);
+void pl06_sp0(PLW *wk) {
+    pl06_sp0_tbl__360[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp00);
 
@@ -89,7 +105,12 @@ INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp11);
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp12);
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp13);
+void pl06_sp13(PLW *wk) {
+    if (wk->frm_03 >= 0) {
+        wk->step += 1;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp14);
 
@@ -139,7 +160,11 @@ INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp4c);
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp5);
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp50);
+void pl06_sp50(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1AF = 0;
+    pl_char_set(wk, 2, 3);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp51);
 
@@ -175,7 +200,10 @@ INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp6a);
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp7);
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp70);
+void pl06_sp70(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 2, 0x1F);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_nage);
 

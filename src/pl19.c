@@ -1,5 +1,9 @@
 #include "common.h"
 #include "plw.h"
+extern void (*pl19_sp0_tbl__438[])();
+void pl19_sp1();
+void vs1a_appear0();
+void pl19_win0();
 void pl19_win3();
 s32 efct19_set();
 void pl19_init();
@@ -12,7 +16,11 @@ void pl19_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl19", pl19_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl19", pl19_win0);
+void pl19_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl19", pl19_win1);
 
@@ -36,7 +44,10 @@ INCLUDE_ASM("asm/nonmatchings/pl19", vs0a_appear0_00218CE0);
 
 INCLUDE_ASM("asm/nonmatchings/pl19", vs0a_appear1_00218D30);
 
-INCLUDE_ASM("asm/nonmatchings/pl19", vs1a_appear0);
+void vs1a_appear0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x50);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl19", vs1a_appear1);
 
@@ -88,7 +99,9 @@ INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp00);
 
 INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp01);
 
-INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp1);
+void pl19_sp1(PLW *wk) {
+    pl19_sp0_tbl__438[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp10);
 

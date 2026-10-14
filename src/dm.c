@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+void judge_mark_add();
 
 extern u8 hs_timer_tbl[];
 
@@ -215,7 +216,9 @@ INCLUDE_ASM("asm/nonmatchings/dm", gp_dm_calc);
 
 INCLUDE_ASM("asm/nonmatchings/dm", gp_fko_calc);
 
-INCLUDE_ASM("asm/nonmatchings/dm", judge_mark_add);
+void judge_mark_add(void *a0, void *a1) {
+    pl_gp_calc(a0, a1, (void *)-1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", fko_mark_add);
 

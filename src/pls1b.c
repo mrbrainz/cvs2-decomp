@@ -1,5 +1,7 @@
 #include "common.h"
 #include "plw.h"
+void pls1b_die();
+#include "m2c.h"
 s32 Push_work();
 void pls1b_ers();
 
@@ -93,7 +95,11 @@ INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_mov9);
 
 INCLUDE_ASM("asm/nonmatchings/pls1b", raijin_pos);
 
-INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_die);
+void pls1b_die(PLW *wk) {
+    wk->unk_004 += 1;
+    M2C_FIELD(wk, s32 *, 0x84) = 0;
+    pls1b_ers();
+}
 
 void pls1b_ers(PLW *wk) {
     Push_work();

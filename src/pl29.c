@@ -1,5 +1,13 @@
 #include "common.h"
 #include "plw.h"
+void vs16_appear0();
+void pl29_win0();
+void pl29_sp6_key_ck();
+extern void (*pl29_sp0_tbl__552[])();
+void pl29_sp0();
+s32 lk_sp_ck_0024C520();
+s32 hp_sp_ck_0024C540();
+#include "m2c.h"
 void pl29_sit_p01();
 void pl29_sit_k01();
 void pl29_nml_p01();
@@ -16,7 +24,11 @@ void pl29_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_win0);
+void pl29_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_win1);
 
@@ -40,7 +52,10 @@ INCLUDE_ASM("asm/nonmatchings/pl29", pl29_appear1);
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_appear2);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", vs16_appear0);
+void vs16_appear0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x51);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", vs16_appear1);
 
@@ -90,9 +105,13 @@ INCLUDE_ASM("asm/nonmatchings/pl29", cmd_sp_rave_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl29", cmd_sp_rave_ck2);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", lk_sp_ck_0024C520);
+s32 lk_sp_ck_0024C520(void *arg0) {
+    return !(M2C_FIELD(arg0, u16 *, 0x4FE) & 0x10) ? 0 : 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl29", hp_sp_ck_0024C540);
+s32 hp_sp_ck_0024C540(void *arg0) {
+    return !(M2C_FIELD(arg0, u16 *, 0x4FE) & 0x400) ? 0 : 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", cmd_rage_ck);
 
@@ -118,7 +137,9 @@ void em29_special(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_special);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp0);
+void pl29_sp0(PLW *wk) {
+    pl29_sp0_tbl__552[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp00);
 
@@ -206,7 +227,11 @@ INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp64);
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp65);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp6_key_ck);
+void pl29_sp6_key_ck(PLW *wk) {
+    if (!(M2C_FIELD(wk, u16 *, 0x206) & 0x700)) {
+        M2C_FIELD(wk, s16 *, 0x1C) = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp7);
 

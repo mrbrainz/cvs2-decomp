@@ -1,11 +1,21 @@
 #include "common.h"
 #include "plw.h"
+void pl1e_win0();
+void pl1e_spc0();
+void pl1e_sp24();
+#include "m2c.h"
+extern void (*nage_ruten_tbl__1018[])();
+void nage_ruten();
 void pl1e_win3();
 void em1e_special();
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_win0);
+void pl1e_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_win1);
 
@@ -101,7 +111,11 @@ INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_sp22);
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_sp23);
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_sp24);
+void pl1e_sp24(PLW *wk) {
+    wk->step += 1;
+    M2C_FIELD(wk, s16 *, 0x3C2) = 0x28;
+    wk->unk_3C2[2] = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_sp25);
 
@@ -207,7 +221,10 @@ INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_spba);
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_spc);
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_spc0);
+void pl1e_spc0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 2, 0x3D);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_spc1);
 
@@ -219,7 +236,9 @@ INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_nage_int);
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_nage_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", nage_ruten);
+void nage_ruten(PLW *wk) {
+    nage_ruten_tbl__1018[wk->unk_3C2[0xB]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", ruten_mv00);
 

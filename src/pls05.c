@@ -1,12 +1,17 @@
 #include "common.h"
 #include "plw.h"
+extern void (*pls05_jmp_tbl__53[])();
+void type00_move_00276410();
+void pls05_ers();
 void pls05_die();
 
 INCLUDE_ASM("asm/nonmatchings/pls05", pls05_set);
 
 INCLUDE_ASM("asm/nonmatchings/pls05", pls05_move);
 
-INCLUDE_ASM("asm/nonmatchings/pls05", type00_move_00276410);
+void type00_move_00276410(PLW *wk) {
+    pls05_jmp_tbl__53[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls05", type00_int_00276430);
 
@@ -21,4 +26,6 @@ void pls05_die(PLW *wk) {
     pls05_ers(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls05", pls05_ers);
+void pls05_ers(PLW *wk) {
+    Push_work();
+}

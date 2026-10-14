@@ -1,5 +1,10 @@
 #include "common.h"
 #include "plw.h"
+extern void (*em_read_tbl__1649[])();
+void em_move();
+void em_move_exit();
+void em_yoke_set();
+void em_eye_set();
 void param3_read();
 void param2_read();
 void param1_read();
@@ -48,7 +53,14 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", eye_routine_ck);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", eye_mekuri_ck);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_eye_set);
+void em_eye_set(PLW *wk) {
+    wk->unk_3C2[0xD2] = 3;
+    wk->unk_3C2[0xCE] = 0;
+    wk->unk_3C2[0xCF] = 0;
+    wk->unk_3C2[0xD0] = 0;
+    wk->unk_3C2[0xD1] = 0;
+    enemy_read(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", a0_read);
 
@@ -446,7 +458,9 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", es_read9);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", es_reada);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_move);
+void em_move(PLW *wk) {
+    em_read_tbl__1649[(u8) wk->unk_3C2[0xD0]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_move0);
 
@@ -526,11 +540,22 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", em_move7);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_supercom_ck);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_move_exit);
+void em_move_exit(PLW *wk) {
+    wk->unk_3C2[0xCF] = 0;
+    wk->unk_3C2[0xD0] = 0;
+    wk->unk_3C2[0xD1] = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_yoke_ck);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_yoke_set);
+void em_yoke_set(PLW *wk) {
+    wk->unk_3C2[0xD2] = 2;
+    wk->unk_3C2[0xCE] = 0;
+    wk->unk_3C2[0xCF] = 0;
+    wk->unk_3C2[0xD0] = 0;
+    wk->unk_3C2[0xD1] = 0;
+    enemy_read(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", kakuritu_sub);
 

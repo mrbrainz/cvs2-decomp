@@ -1,10 +1,15 @@
 #include "common.h"
+#include "plw.h"
+extern void (*pshl2f0_jmp_tbl__52[])();
+void pshl2f0_move();
 
 INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f_set);
 
 INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f_move);
 
-INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f0_move);
+void pshl2f0_move(PLW *wk) {
+    pshl2f0_jmp_tbl__52[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f0_int);
 

@@ -1,5 +1,13 @@
 #include "common.h"
 #include "plw.h"
+extern void (*pl00_sp0_tbl__488[])();
+void pl00_sp0();
+void vs10_appear0();
+void vs09_appear0();
+void vs01_appear0();
+void pl00_win2();
+void pl00_win0();
+void pl00_sp80();
 void pl00_win3();
 void pl00_init();
 void em00_special();
@@ -10,11 +18,18 @@ void pl00_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl00", pl00_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl00", pl00_win0);
+void pl00_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl00", pl00_win1);
 
-INCLUDE_ASM("asm/nonmatchings/pl00", pl00_win2);
+void pl00_win2(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, wk->unk_1D9 + 0x2C);
+}
 
 void pl00_win3(PLW *wk) {
     score_wait_wait(wk);
@@ -28,15 +43,24 @@ INCLUDE_ASM("asm/nonmatchings/pl00", pl00_appear1);
 
 INCLUDE_ASM("asm/nonmatchings/pl00", pl00_appear2);
 
-INCLUDE_ASM("asm/nonmatchings/pl00", vs01_appear0);
+void vs01_appear0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x51);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl00", vs01_appear1);
 
-INCLUDE_ASM("asm/nonmatchings/pl00", vs09_appear0);
+void vs09_appear0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x52);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl00", vs09_appear1);
 
-INCLUDE_ASM("asm/nonmatchings/pl00", vs10_appear0);
+void vs10_appear0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x50);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl00", vs10_appear1);
 
@@ -98,7 +122,9 @@ void em00_special(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl00", pl00_special);
 
-INCLUDE_ASM("asm/nonmatchings/pl00", pl00_sp0);
+void pl00_sp0(PLW *wk) {
+    pl00_sp0_tbl__488[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl00", pl00_sp00);
 
@@ -176,7 +202,12 @@ INCLUDE_ASM("asm/nonmatchings/pl00", pl00_sp73);
 
 INCLUDE_ASM("asm/nonmatchings/pl00", pl00_sp8);
 
-INCLUDE_ASM("asm/nonmatchings/pl00", pl00_sp80);
+void pl00_sp80(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1AF = 0;
+    wk->unk_1B7 = 0;
+    pl_char_set(wk, 2, 0x1F);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl00", pl00_spa);
 

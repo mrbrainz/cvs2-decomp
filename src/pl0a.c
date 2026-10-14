@@ -1,5 +1,8 @@
 #include "common.h"
 #include "plw.h"
+extern void (*app_move_tbl__84_0038D250[])();
+void pl0a_app_mov();
+void pl0a_win0();
 s32 efct0a_set();
 void pl0a_init();
 void em0a_special();
@@ -10,7 +13,11 @@ void pl0a_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_win0);
+void pl0a_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_win1);
 
@@ -22,7 +29,9 @@ INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_appear);
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_app_int);
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_app_mov);
+void pl0a_app_mov(PLW *wk) {
+    app_move_tbl__84_0038D250[wk->unk_01C[4]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", type00_app_001E1C20);
 

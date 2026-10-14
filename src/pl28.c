@@ -1,5 +1,10 @@
 #include "common.h"
 #include "plw.h"
+void pl28_win0();
+void pl28_sp70();
+void pl28_sp30();
+extern void (*pl28_appear_tbl__87[])();
+void pl28_appear();
 void pl28_sit_p01();
 void pl28_sit_k01();
 void pl28_nml_p01();
@@ -15,7 +20,11 @@ void pl28_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_win0);
+void pl28_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_win1);
 
@@ -25,7 +34,9 @@ INCLUDE_ASM("asm/nonmatchings/pl28", pl28_win3);
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_win4);
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_appear);
+void pl28_appear(PLW *wk) {
+    pl28_appear_tbl__87[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_appear0);
 
@@ -117,7 +128,10 @@ INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp23);
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp3);
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp30);
+void pl28_sp30(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 2, wk->unk_142 + 0xD);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp31);
 
@@ -155,7 +169,10 @@ INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp60);
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp7);
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp70);
+void pl28_sp70(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 2, 0x20);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_nage);
 

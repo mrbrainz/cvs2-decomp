@@ -1,10 +1,17 @@
 #include "common.h"
+#include "plw.h"
+void st00_00_move();
+s32 _isdip();
 
-INCLUDE_ASM("asm/nonmatchings/st00", _isdip);
+s32 _isdip(s32 a0, s32 a1) {
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/st00", st00_wk_move);
 
-INCLUDE_ASM("asm/nonmatchings/st00", st00_00_move);
+void st00_00_move(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/st00", st00_01_move);
 

@@ -1,5 +1,20 @@
 #include "common.h"
 #include "plw.h"
+extern void (*pl03_sp0_tbl__376[])();
+void pl03_sp0();
+void pl03_win2();
+void pl03_win0();
+void pl03_sp60();
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+M2C_UNK pl_rate_add_x();
+void pl03_sp2_rate();
+void pl03_appear190();
 void pl03_win3();
 void pl03_sp34();
 s32 efct03_set();
@@ -12,11 +27,18 @@ void pl03_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl03", pl03_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl03", pl03_win0);
+void pl03_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl03", pl03_win1);
 
-INCLUDE_ASM("asm/nonmatchings/pl03", pl03_win2);
+void pl03_win2(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, wk->unk_1D9 + 0x2C);
+}
 
 void pl03_win3(PLW *wk) {
     score_wait_wait(wk);
@@ -30,7 +52,10 @@ INCLUDE_ASM("asm/nonmatchings/pl03", pl03_appear1);
 
 INCLUDE_ASM("asm/nonmatchings/pl03", pl03_appear2);
 
-INCLUDE_ASM("asm/nonmatchings/pl03", pl03_appear190);
+void pl03_appear190(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x50);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl03", pl03_appear191);
 
@@ -78,7 +103,9 @@ void em03_special(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl03", pl03_special);
 
-INCLUDE_ASM("asm/nonmatchings/pl03", pl03_sp0);
+void pl03_sp0(PLW *wk) {
+    pl03_sp0_tbl__376[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl03", pl03_sp00);
 
@@ -116,7 +143,12 @@ INCLUDE_ASM("asm/nonmatchings/pl03", pl03_sp28);
 
 INCLUDE_ASM("asm/nonmatchings/pl03", pl03_sp29);
 
-INCLUDE_ASM("asm/nonmatchings/pl03", pl03_sp2_rate);
+void pl03_sp2_rate(PLW *wk) {
+    if (wk->unk_094 > 0) {
+        wk->unk_09C = -0x8000;
+    }
+    pl_rate_add_x();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl03", pl03_sp3);
 
@@ -150,7 +182,10 @@ INCLUDE_ASM("asm/nonmatchings/pl03", pl03_sp54);
 
 INCLUDE_ASM("asm/nonmatchings/pl03", pl03_sp6);
 
-INCLUDE_ASM("asm/nonmatchings/pl03", pl03_sp60);
+void pl03_sp60(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 2, 0x21);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl03", pl03_nage);
 

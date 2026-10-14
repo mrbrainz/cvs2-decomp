@@ -1,4 +1,9 @@
 #include "common.h"
+#include "plw.h"
+extern f32 CS_Adjust_X;
+extern f32 CS_Adjust_Y;
+extern f32 CS_Option_Work[];
+void AdjustScreen();
 
 INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", plReport);
 
@@ -32,6 +37,9 @@ INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", CS_ConfDefault);
 
 INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", CS_SoundDefault);
 
-INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", AdjustScreen);
+void AdjustScreen(void) {
+    CS_Adjust_X = CS_Option_Work[4];
+    CS_Adjust_Y = CS_Option_Work[5];
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", CS_InitLoad);

@@ -1,6 +1,11 @@
 #include "common.h"
+#include "plw.h"
+extern void (*dm09_02_move_jp__38[])();
+void dm09_02_move();
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16F640", dm09_02_move);
+void dm09_02_move(PLW *wk) {
+    dm09_02_move_jp__38[wk->unk_01C[7]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16F640", dm09_02_0000);
 

@@ -1,12 +1,36 @@
 #include "common.h"
+#include "plw.h"
+extern s32 current_drive;
+extern s32 edit_grv_type;
+extern s32 edit_pl_type;
+extern s32 vms_busy_control;
+extern s32 vms_busy_flag;
+extern s32 vms_routine;
+void Vms_init();
+void bupCheckNetfile();
+void bupCheckFreeReplay2();
+void bupCheckFreeNetfile2();
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+M2C_UNK vms_file_exist_ck(M2C_UNK);
+void bupCheckDatafile();
 
 INCLUDE_ASM("asm/nonmatchings/vms", bupGetTimestamp2);
 
-INCLUDE_ASM("asm/nonmatchings/vms", bupCheckDatafile);
+void bupCheckDatafile(void) {
+    vms_file_exist_ck(0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/vms", bupCheckDatafile2);
 
-INCLUDE_ASM("asm/nonmatchings/vms", bupCheckNetfile);
+void bupCheckNetfile(void) {
+    vms_file_exist_ck(1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/vms", bupCheckNetfile2);
 
@@ -14,9 +38,13 @@ INCLUDE_ASM("asm/nonmatchings/vms", bupCheckFreeData);
 
 INCLUDE_ASM("asm/nonmatchings/vms", bupCheckFreeData2);
 
-INCLUDE_ASM("asm/nonmatchings/vms", bupCheckFreeNetfile2);
+void bupCheckFreeNetfile2(void *a0) {
+    Vms_check_block2(a0, (void *)1);
+}
 
-INCLUDE_ASM("asm/nonmatchings/vms", bupCheckFreeReplay2);
+void bupCheckFreeReplay2(void *a0) {
+    Vms_check_block2(a0, (void *)0xC);
+}
 
 INCLUDE_ASM("asm/nonmatchings/vms", bupSaveData);
 
@@ -44,7 +72,14 @@ INCLUDE_ASM("asm/nonmatchings/vms", bupLoadEditGroove);
 
 INCLUDE_ASM("asm/nonmatchings/vms", bupLoadEditGrooveBuff);
 
-INCLUDE_ASM("asm/nonmatchings/vms", Vms_init);
+void Vms_init(void) {
+    vms_busy_flag = 0;
+    vms_busy_control = 0;
+    vms_routine = 0;
+    edit_pl_type = 0;
+    edit_grv_type = 0;
+    current_drive = -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/vms", Vms_check_unit);
 

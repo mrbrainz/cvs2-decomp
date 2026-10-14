@@ -1,5 +1,9 @@
 #include "common.h"
 #include "plw.h"
+void ngp_check();
+void demo_pal();
+void demo_flush();
+void demo_acc();
 void demo_spr_work_move();
 s32 AdDemoMain();
 void demo_demo();
@@ -28,11 +32,20 @@ void demo_auto(void) {
     auto_load();
 }
 
-INCLUDE_ASM("asm/nonmatchings/demo", ngp_check);
+void ngp_check(void) {
+    Sys->unk_000[1] = 7;
+    Sys->unk_000[2] = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/demo", demo_flush);
+void demo_flush(void) {
+    Sys->unk_000[1] = 8;
+    Sys->unk_000[2] = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/demo", demo_acc);
+void demo_acc(void) {
+    Sys->unk_000[1] = 9;
+    Sys->unk_000[2] = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/demo", demo_adx);
 
@@ -40,7 +53,10 @@ INCLUDE_ASM("asm/nonmatchings/demo", demo_adx00);
 
 INCLUDE_ASM("asm/nonmatchings/demo", demo_adx01);
 
-INCLUDE_ASM("asm/nonmatchings/demo", demo_pal);
+void demo_pal(void) {
+    Sys->unk_000[1] = 6;
+    Sys->unk_000[2] = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/demo", demo_wait);
 

@@ -1,5 +1,15 @@
 #include "common.h"
 #include "plw.h"
+extern void (*pl14_sp0_tbl__400[])();
+void pl14_sp0();
+void pl14_win0();
+void pl14_spa0();
+void pl14_appear220();
+void pl14_appear020();
+void pl14_appear0();
+void kabe_jmp_set_R_00209CB0();
+extern s32 scroll_work[];
+void kabe_jmp_set_L_00209CD0();
 void pl14_win3();
 s32 efct14_set();
 void pl14_init();
@@ -11,7 +21,11 @@ void pl14_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl14", pl14_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl14", pl14_win0);
+void pl14_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl14", pl14_win1);
 
@@ -23,15 +37,24 @@ void pl14_win3(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl14", pl14_appear);
 
-INCLUDE_ASM("asm/nonmatchings/pl14", pl14_appear0);
+void pl14_appear0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x24);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl14", pl14_appear1);
 
-INCLUDE_ASM("asm/nonmatchings/pl14", pl14_appear020);
+void pl14_appear020(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x50);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl14", pl14_appear021);
 
-INCLUDE_ASM("asm/nonmatchings/pl14", pl14_appear220);
+void pl14_appear220(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x51);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl14", pl14_appear221);
 
@@ -83,7 +106,9 @@ void em14_special(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl14", pl14_special);
 
-INCLUDE_ASM("asm/nonmatchings/pl14", pl14_sp0);
+void pl14_sp0(PLW *wk) {
+    pl14_sp0_tbl__400[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl14", pl14_sp00);
 
@@ -155,9 +180,13 @@ INCLUDE_ASM("asm/nonmatchings/pl14", pl14_sp82);
 
 INCLUDE_ASM("asm/nonmatchings/pl14", pl14_sp84);
 
-INCLUDE_ASM("asm/nonmatchings/pl14", kabe_jmp_set_R_00209CB0);
+void kabe_jmp_set_R_00209CB0(void *a0) {
+    kabe_jmp_set_00209CF0(a0, scroll_work[1] + 0x03400000);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl14", kabe_jmp_set_L_00209CD0);
+void kabe_jmp_set_L_00209CD0(void *a0) {
+    kabe_jmp_set_00209CF0(a0, scroll_work[1] + 0x01C00000);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl14", kabe_jmp_set_00209CF0);
 
@@ -175,7 +204,11 @@ INCLUDE_ASM("asm/nonmatchings/pl14", pl14_sp94);
 
 INCLUDE_ASM("asm/nonmatchings/pl14", pl14_spa);
 
-INCLUDE_ASM("asm/nonmatchings/pl14", pl14_spa0);
+void pl14_spa0(PLW *wk) {
+    wk->step += 1;
+    wk->unk_142 = 0;
+    pl_char_set(wk, 2, 0x38);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl14", pl14_spa1);
 

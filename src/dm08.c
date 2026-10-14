@@ -1,5 +1,7 @@
 #include "common.h"
 #include "plw.h"
+extern void (*dm08_id_jmp__254[])();
+void dm08_mv();
 void dm08_id01_move();
 void dm08_id00_move();
 void dm08_id00_init();
@@ -18,7 +20,9 @@ INCLUDE_ASM("asm/nonmatchings/dm08", SetGroove);
 
 INCLUDE_ASM("asm/nonmatchings/dm08", set_groove_sub);
 
-INCLUDE_ASM("asm/nonmatchings/dm08", dm08_mv);
+void dm08_mv(PLW *wk) {
+    dm08_id_jmp__254[wk->unk_01C[7]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id00);
 

@@ -1,5 +1,10 @@
 #include "common.h"
 #include "plw.h"
+extern void (*app_move_tbl__84[])();
+void pl04_app_mov();
+void pl04_win0();
+void pl04_sp90();
+void pl04_sp60();
 void pl04_win3();
 s32 efct04_set();
 void pl04_init();
@@ -11,7 +16,11 @@ void pl04_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl04", pl04_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_win0);
+void pl04_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl04", pl04_win1);
 
@@ -25,7 +34,9 @@ INCLUDE_ASM("asm/nonmatchings/pl04", pl04_appear);
 
 INCLUDE_ASM("asm/nonmatchings/pl04", pl04_app_int);
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_app_mov);
+void pl04_app_mov(PLW *wk) {
+    app_move_tbl__84[wk->unk_01C[4]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl04", type00_app_001CD710);
 
@@ -161,7 +172,11 @@ INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp5a);
 
 INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp6);
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp60);
+void pl04_sp60(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1AF = 0;
+    pl_char_set(wk, 2, wk->unk_142 + 0x16);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp61);
 
@@ -235,7 +250,11 @@ INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp8e);
 
 INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp9);
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp90);
+void pl04_sp90(PLW *wk) {
+    wk->step += 1;
+    wk->unk_142 = 0;
+    pl_char_set(wk, 2, 0x30);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp91);
 

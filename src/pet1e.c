@@ -1,5 +1,15 @@
 #include "common.h"
 #include "plw.h"
+extern void (*pet1e_mv03_jmp__168[])();
+void pet1e_mv03();
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+void pet1e_die();
 void pet1e_set();
 s32 Push_work();
 void pet1e_ers();
@@ -38,7 +48,9 @@ INCLUDE_ASM("asm/nonmatchings/pet1e", mv02_00);
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv02_01);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_mv03);
+void pet1e_mv03(PLW *wk) {
+    pet1e_mv03_jmp__168[wk->unk_006]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv03_00);
 
@@ -130,7 +142,11 @@ void mv0c_03(PLW *wk) {
     ef_char_move();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_die);
+void pet1e_die(PLW *wk) {
+    wk->unk_004 += 1;
+    wk->unk_002[0] = 0;
+    pet1e_ers();
+}
 
 void pet1e_ers(PLW *wk) {
     Push_work();

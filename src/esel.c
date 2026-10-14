@@ -1,5 +1,8 @@
 #include "common.h"
 #include "plw.h"
+extern void (*esel_work_jmp__1531[])();
+void esel_work_move();
+#include "m2c.h"
 s32 Push_work();
 void esel_work_die();
 
@@ -87,7 +90,9 @@ void esel_work_die(void) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_move);
+void esel_work_move(void *arg0) {
+    esel_work_jmp__1531[M2C_FIELD(arg0, s8 *, 0x20)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov00);
 

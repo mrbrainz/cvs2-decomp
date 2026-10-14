@@ -1,5 +1,8 @@
 #include "common.h"
 #include "plw.h"
+extern void (*gr_mode_move_jp__751[])();
+void gr_edit_move();
+#include "m2c.h"
 s32 ex_usable_check();
 
 INCLUDE_ASM("asm/nonmatchings/ge", spr_window_set);
@@ -72,7 +75,9 @@ s32 ex_usable_check(s16 *arg0) {
     return *arg0 < 0xFA1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", gr_edit_move);
+void gr_edit_move(void *arg0) {
+    gr_mode_move_jp__751[M2C_FIELD(arg0, s8 *, 0x23)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", ge_model_000);
 

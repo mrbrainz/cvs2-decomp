@@ -1,11 +1,19 @@
 #include "common.h"
+#include "plw.h"
+s32 _dpfge();
+s32 dpcmp();
+s32 _dpflt();
 
 INCLUDE_ASM("asm/nonmatchings/d", _d_ulltod);
 
 INCLUDE_ASM("asm/nonmatchings/d", _d_utod);
 
-INCLUDE_ASM("asm/nonmatchings/d", _dpflt);
+s32 _dpflt(void) {
+    return dpcmp() < 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/d", _dpfle);
 
-INCLUDE_ASM("asm/nonmatchings/d", _dpfge);
+s32 _dpfge(void) {
+    return dpcmp() >= 0;
+}

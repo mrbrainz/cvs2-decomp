@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+void pls01_ers();
 void pls01_die();
 
 INCLUDE_ASM("asm/nonmatchings/pls01", pls01_set);
@@ -17,4 +18,6 @@ void pls01_die(PLW *wk) {
     pls01_ers(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls01", pls01_ers);
+void pls01_ers(PLW *wk) {
+    Push_work();
+}

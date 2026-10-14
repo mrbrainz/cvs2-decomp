@@ -1,5 +1,7 @@
 #include "common.h"
 #include "plw.h"
+extern void (*dm23_work_move_jp__230[])();
+void dm23_work_move();
 void dm23_work_mov04();
 void dm23_work_mov01();
 void dm23_work_mov00();
@@ -30,7 +32,9 @@ INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_set);
 
 INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_ini);
 
-INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_move);
+void dm23_work_move(PLW *wk) {
+    dm23_work_move_jp__230[wk->unk_01C[4]]();
+}
 
 void dm23_work_mov00(PLW *wk) {
     dm23_work_mov(wk);

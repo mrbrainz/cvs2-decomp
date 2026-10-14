@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+void efct17_ers();
 void efct17_die();
 
 INCLUDE_ASM("asm/nonmatchings/efct17", efct17_set);
@@ -25,7 +26,9 @@ void efct17_die(PLW *wk) {
     efct17_ers(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct17", efct17_ers);
+void efct17_ers(PLW *wk) {
+    Push_work();
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct17", free17_char_set);
 

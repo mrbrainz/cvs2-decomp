@@ -1,5 +1,25 @@
 #include "common.h"
 #include "plw.h"
+extern void (*exbs_set_move_tbl__348[])();
+void exbs_set_move();
+#include "m2c.h"
+extern s8 ending_code;
+extern s16 ending_timer;
+extern s8 ending_vol;
+extern s32 ending_vol_d;
+void ending_sl_vo_work_init();
+extern u8 exbs_set04_tbl[];
+void exbs_set04();
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+M2C_UNK ending_set_sub(M2C_UNK *, M2C_UNK);
+extern M2C_UNK exbs_set01_tbl;
+void exbs_set01();
 s32 StaffrollMain();
 void ending_stuf();
 
@@ -23,7 +43,12 @@ INCLUDE_ASM("asm/nonmatchings/exbs", ending_camera_shake);
 
 INCLUDE_ASM("asm/nonmatchings/exbs", ending_camera_shake_set);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", ending_sl_vo_work_init);
+void ending_sl_vo_work_init(void) {
+    ending_timer = 0;
+    ending_vol = 0;
+    ending_vol_d = 0;
+    ending_code = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", ending_sl_vo_init);
 
@@ -31,7 +56,9 @@ INCLUDE_ASM("asm/nonmatchings/exbs", ending_sl_vo_move);
 
 INCLUDE_ASM("asm/nonmatchings/exbs", ending_cut_sub);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move);
+void exbs_set_move(void *arg0) {
+    exbs_set_move_tbl__348[M2C_FIELD(arg0, s8 *, 0x23)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", end_comm00);
 
@@ -89,11 +116,15 @@ INCLUDE_ASM("asm/nonmatchings/exbs", ending_set_sub3);
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set00);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set01);
+void exbs_set01(void) {
+    ending_set_sub(&exbs_set01_tbl, 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set03);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set04);
+void exbs_set04(void) {
+    ending_set_sub((void *)exbs_set04_tbl, 2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set05);
 

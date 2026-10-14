@@ -1,4 +1,16 @@
 #include "common.h"
+#include "plw.h"
+extern u16 tk_dc_sw[];
+s32 tk_sw_on_ck();
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+M2C_UNK sdStreamFadeInN();
+void CpSnd_BGM_fade_in();
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_bg_set);
 
@@ -6,7 +18,9 @@ INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_sw_OK_ck);
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_sw_CANCEL_ck);
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_sw_on_ck);
+s32 tk_sw_on_ck(s32 arg0) {
+    return (tk_dc_sw[2] & arg0) != 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_sw_new_ck);
 
@@ -18,7 +32,9 @@ INCLUDE_ASM("asm/nonmatchings/tk_306FE0", CpSnd_BGM_fade_out);
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", CpSnd_BGM_fade_out2);
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", CpSnd_BGM_fade_in);
+void CpSnd_BGM_fade_in(void) {
+    sdStreamFadeInN();
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", Sound_Heart_SYSTEM);
 

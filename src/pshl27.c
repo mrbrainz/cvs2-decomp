@@ -1,4 +1,17 @@
 #include "common.h"
+#include "plw.h"
+void pshl27_01_die();
+extern void (*pshl27_00_03_tbl__146[])();
+void pshl27_00_03();
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+M2C_UNK Push_hitck();
+void pshl27_ers();
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_set);
 
@@ -20,7 +33,9 @@ INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_01);
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_02);
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_03);
+void pshl27_00_03(PLW *wk) {
+    pshl27_00_03_tbl__146[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_030);
 
@@ -154,9 +169,14 @@ INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_01_int);
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_01_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_01_die);
+void pshl27_01_die(PLW *wk) {
+    wk->unk_004 += 1;
+    wk->unk_005 = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_ers);
+void pshl27_ers(PLW *wk) {
+    Push_hitck();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_char_set);
 

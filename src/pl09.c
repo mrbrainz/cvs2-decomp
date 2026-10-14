@@ -1,5 +1,9 @@
 #include "common.h"
 #include "plw.h"
+extern void (*pl09_sp0_tbl__377[])();
+void pl09_sp0();
+void pl09_win0();
+void pl09_nage00();
 s32 efct09_set();
 void pl09_init();
 void em09_special();
@@ -10,7 +14,11 @@ void pl09_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl09", pl09_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl09", pl09_win0);
+void pl09_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl09", pl09_win1);
 
@@ -72,7 +80,9 @@ void em09_special(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl09", pl09_jump_sub);
 
-INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp0);
+void pl09_sp0(PLW *wk) {
+    pl09_sp0_tbl__377[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp00);
 
@@ -174,7 +184,10 @@ INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp95);
 
 INCLUDE_ASM("asm/nonmatchings/pl09", pl09_nage);
 
-INCLUDE_ASM("asm/nonmatchings/pl09", pl09_nage00);
+void pl09_nage00(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 2, 0x28);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl09", pl09_nage01);
 

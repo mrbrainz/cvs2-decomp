@@ -1,5 +1,8 @@
 #include "common.h"
 #include "plw.h"
+void pls2f_mv_com00();
+extern void (*ef2f_fire_jmp_tbl__416[])();
+void ef2f_fire_move();
 void type04_mov_002924E0();
 s32 ef_char_move();
 void type03_mv01();
@@ -108,7 +111,12 @@ INCLUDE_ASM("asm/nonmatchings/pls2f", pls2f_char_set);
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", pls2f_init_comn);
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", pls2f_mv_com00);
+void pls2f_mv_com00(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+    }
+    ef_char_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", pls2f_rate_sub);
 
@@ -129,7 +137,9 @@ INCLUDE_ASM("asm/nonmatchings/pls2f", free_char_set_00293370);
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", Rolent_fire_pull);
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", ef2f_fire_move);
+void ef2f_fire_move(PLW *wk) {
+    ef2f_fire_jmp_tbl__416[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", ef2f_fire_int);
 

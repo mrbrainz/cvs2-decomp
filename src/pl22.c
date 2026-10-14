@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+void vs14_appear0();
 s32 efct22_set();
 void pl22_init();
 void em22_special();
@@ -52,7 +53,10 @@ INCLUDE_ASM("asm/nonmatchings/pl22", pl22_appear2);
 
 INCLUDE_ASM("asm/nonmatchings/pl22", pl22_appear3);
 
-INCLUDE_ASM("asm/nonmatchings/pl22", vs14_appear0);
+void vs14_appear0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x50);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl22", vs14_appear1);
 

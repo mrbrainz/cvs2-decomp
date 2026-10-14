@@ -1,5 +1,7 @@
 #include "common.h"
 #include "plw.h"
+void stage_vs_nando();
+void point_change();
 s32 nando_cut();
 extern s16 nando_point;
 void nando_calc();
@@ -14,11 +16,22 @@ INCLUDE_ASM("asm/nonmatchings/nando", stage_nando);
 
 INCLUDE_ASM("asm/nonmatchings/nando", round_nando);
 
-INCLUDE_ASM("asm/nonmatchings/nando", stage_vs_nando);
+void stage_vs_nando(void) {
+    player_work->unk_1DD = 0x10;
+    player_work[1].unk_1DD = 0x10;
+}
 
 INCLUDE_ASM("asm/nonmatchings/nando", nando_move);
 
-INCLUDE_ASM("asm/nonmatchings/nando", point_change);
+void point_change(void) {
+    s32 var_a0;
+
+    var_a0 = (s16) nando_point >> 3;
+    if (nando_point < 0) {
+        var_a0 = (s32) (nando_point + 7) >> 3;
+    }
+    Sys->unk_03B[0xC7] = (s8) var_a0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/nando", clr_nando);
 

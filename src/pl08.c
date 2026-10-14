@@ -1,5 +1,15 @@
 #include "common.h"
 #include "plw.h"
+extern void (*app_move_tbl__142[])();
+void pl08_app_mov();
+void s_barcelona_set();
+void pl08_win0();
+void pl08_spe0();
+void pl08_sp60();
+void kabe_jmp_set_R();
+extern s32 scroll_work[];
+void kabe_jmp_set_L();
+void barcelona_set();
 void type3_win03();
 s32 pl_suki_move();
 void pl08_sp25();
@@ -7,7 +17,11 @@ void em08_special();
 
 INCLUDE_ASM("asm/nonmatchings/pl08", pl08_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_win0);
+void pl08_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl08", pl08_win1);
 
@@ -35,7 +49,9 @@ INCLUDE_ASM("asm/nonmatchings/pl08", pl08_appear);
 
 INCLUDE_ASM("asm/nonmatchings/pl08", pl08_app_int);
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_app_mov);
+void pl08_app_mov(PLW *wk) {
+    app_move_tbl__142[wk->unk_01C[4]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl08", type00_app_001DA930);
 
@@ -121,9 +137,13 @@ INCLUDE_ASM("asm/nonmatchings/pl08", kabe_jmp0);
 
 INCLUDE_ASM("asm/nonmatchings/pl08", kabe_jmp1);
 
-INCLUDE_ASM("asm/nonmatchings/pl08", kabe_jmp_set_R);
+void kabe_jmp_set_R(void *a0) {
+    kabe_jmp_set(a0, scroll_work[1] + 0x03400000);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl08", kabe_jmp_set_L);
+void kabe_jmp_set_L(void *a0) {
+    kabe_jmp_set(a0, scroll_work[1] + 0x01C00000);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl08", kabe_jmp_set);
 
@@ -149,7 +169,10 @@ INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp2_to_land);
 
 INCLUDE_ASM("asm/nonmatchings/pl08", izuna_set);
 
-INCLUDE_ASM("asm/nonmatchings/pl08", barcelona_set);
+void barcelona_set(PLW *wk) {
+    wk->step = 6;
+    pl_char_set(wk, 2, wk->unk_142 + 8);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl08", balrog_lever);
 
@@ -185,7 +208,11 @@ INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp52);
 
 INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp6);
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp60);
+void pl08_sp60(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1B4[1] = 1;
+    pl_char_set(wk, 2, 4);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp61);
 
@@ -207,7 +234,11 @@ INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp6_to_land);
 
 INCLUDE_ASM("asm/nonmatchings/pl08", r_izuna_set);
 
-INCLUDE_ASM("asm/nonmatchings/pl08", s_barcelona_set);
+void s_barcelona_set(PLW *wk) {
+    wk->step = 6;
+    wk->unk_1AF = 1;
+    pl_char_set(wk, 2, wk->unk_142 + 0x1D);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp7);
 
@@ -309,7 +340,11 @@ INCLUDE_ASM("asm/nonmatchings/pl08", pl08_spc2);
 
 INCLUDE_ASM("asm/nonmatchings/pl08", pl08_spe);
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_spe0);
+void pl08_spe0(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1B7 = 0;
+    pl_char_set(wk, 2, 0x34);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl08", pl08_spe1);
 

@@ -1,5 +1,11 @@
 #include "common.h"
 #include "plw.h"
+extern void (*pl18_emsp_tbl__434[])();
+void em18_special();
+void pl18_win0();
+void pl18_spe0();
+void pl18_sp60();
+void pl18_nage0();
 void pl18_win3();
 s32 efct18_set();
 void pl18_init();
@@ -10,7 +16,11 @@ void pl18_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl18", pl18_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl18", pl18_win0);
+void pl18_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl18", pl18_win1);
 
@@ -80,7 +90,9 @@ INCLUDE_ASM("asm/nonmatchings/pl18", cmd_combi_ck2);
 
 INCLUDE_ASM("asm/nonmatchings/pl18", cmd_provoke_ck_002160C0);
 
-INCLUDE_ASM("asm/nonmatchings/pl18", em18_special);
+void em18_special(PLW *wk) {
+    pl18_emsp_tbl__434[(u16) wk->unk_200]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl18", pl18_special);
 
@@ -146,7 +158,11 @@ INCLUDE_ASM("asm/nonmatchings/pl18", pl18_sp55);
 
 INCLUDE_ASM("asm/nonmatchings/pl18", pl18_sp6);
 
-INCLUDE_ASM("asm/nonmatchings/pl18", pl18_sp60);
+void pl18_sp60(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1AF = 0;
+    pl_char_set(wk, 2, 0x1A);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl18", pl18_sp61);
 
@@ -244,11 +260,17 @@ INCLUDE_ASM("asm/nonmatchings/pl18", spc_level2);
 
 INCLUDE_ASM("asm/nonmatchings/pl18", pl18_spe);
 
-INCLUDE_ASM("asm/nonmatchings/pl18", pl18_spe0);
+void pl18_spe0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 2, 0x36);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl18", pl18_nage);
 
-INCLUDE_ASM("asm/nonmatchings/pl18", pl18_nage0);
+void pl18_nage0(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 2, 0x32);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl18", pl18_nage1);
 

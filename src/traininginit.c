@@ -1,4 +1,7 @@
 #include "common.h"
+#include "plw.h"
+extern u8 cmd_buff[];
+void CmdBuffInit();
 
 INCLUDE_ASM("asm/nonmatchings/traininginit", TrainingInit);
 
@@ -10,7 +13,9 @@ INCLUDE_ASM("asm/nonmatchings/traininginit", TrainingTurboSet);
 
 INCLUDE_ASM("asm/nonmatchings/traininginit", training_disp);
 
-INCLUDE_ASM("asm/nonmatchings/traininginit", CmdBuffInit);
+void CmdBuffInit(void) {
+    memset((s32) (void *)cmd_buff, 0, 0x28);
+}
 
 INCLUDE_ASM("asm/nonmatchings/traininginit", CmdBuffPut);
 

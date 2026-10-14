@@ -1,6 +1,20 @@
 #include "common.h"
+#include "plw.h"
+s8 win_player_ck();
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+M2C_UNK Push_work();
+void tk_eff_release();
+void tk_eff_dummy();
 
-INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_eff_dummy);
+void tk_eff_dummy(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_305B30", nwSet_ModelDefaultPos);
 
@@ -12,11 +26,15 @@ INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_eff_change);
 
 INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_eff_change2);
 
-INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_eff_release);
+void tk_eff_release(void) {
+    Push_work();
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_rank_set);
 
-INCLUDE_ASM("asm/nonmatchings/tk_305B30", win_player_ck);
+s8 win_player_ck(void) {
+    return Sys->unk_03B[0xD6];
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_305B30", netInit_Cursor);
 

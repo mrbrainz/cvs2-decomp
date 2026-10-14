@@ -1,5 +1,8 @@
 #include "common.h"
 #include "plw.h"
+extern void (*pl10_sp0_tbl__462[])();
+void pl10_sp0();
+void pl10_win0();
 void pl10_win3();
 void pl10_sp63();
 s32 efct10_set();
@@ -12,7 +15,11 @@ void pl10_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl10", pl10_win);
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_win0);
+void pl10_win0(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    pl_char_set(wk, 0, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl10", pl10_win1);
 
@@ -94,7 +101,9 @@ void em10_special(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl10", pl10_special);
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp0);
+void pl10_sp0(PLW *wk) {
+    pl10_sp0_tbl__462[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp00);
 

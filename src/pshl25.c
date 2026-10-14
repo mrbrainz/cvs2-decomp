@@ -1,4 +1,16 @@
 #include "common.h"
+#include "plw.h"
+extern void (*pshl25_00_die_tbl__142[])();
+void pshl25_00_die();
+typedef long long s64;
+typedef unsigned long long u64;
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+M2C_UNK Push_hitck();
+void pshl25_ers();
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_set);
 
@@ -14,7 +26,9 @@ INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_00_mov1);
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_00_mov2);
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_00_die);
+void pshl25_00_die(PLW *wk) {
+    pshl25_00_die_tbl__142[wk->unk_005]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_00_die0);
 
@@ -116,4 +130,6 @@ INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_07_mov1);
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_07_mov2);
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_ers);
+void pshl25_ers(PLW *wk) {
+    Push_hitck();
+}

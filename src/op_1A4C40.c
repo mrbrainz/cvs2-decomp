@@ -1,4 +1,8 @@
 #include "common.h"
+#include "plw.h"
+extern void (*op_mode_move_jp__326[])();
+void op_mode_move();
+#include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/op_1A4C40", OptionModeMain);
 
@@ -46,7 +50,9 @@ INCLUDE_ASM("asm/nonmatchings/op_1A4C40", cs_snd_ok2);
 
 INCLUDE_ASM("asm/nonmatchings/op_1A4C40", cs_snd_can);
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_mode_move);
+void op_mode_move(void *arg0) {
+    op_mode_move_jp__326[M2C_FIELD(arg0, s8 *, 0x23)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_dead_check);
 

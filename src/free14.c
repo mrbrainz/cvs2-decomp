@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+void free14_ers();
 void free14_die();
 
 INCLUDE_ASM("asm/nonmatchings/free14", efct14_set);
@@ -23,7 +24,9 @@ void free14_die(PLW *wk) {
     free14_ers(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/free14", free14_ers);
+void free14_ers(PLW *wk) {
+    Push_work();
+}
 
 INCLUDE_ASM("asm/nonmatchings/free14", free14_char_set);
 
