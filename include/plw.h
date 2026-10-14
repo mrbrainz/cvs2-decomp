@@ -29,14 +29,16 @@ typedef struct ATKBOX {
     /* 0x0E */ u8 unk_0E;      /* pl_ck_sub: compared with defender PLW+0x19D (skip if equal, unless at_shl_ck) */
     /* 0x0F */ s8 unk_0F;      /* damage_set: != -1 => pl_hit_tbl_sd(def, unk_0F) (sound?) */
     /* 0x10 */ s8 hitstop_lv;  /* hs_timer_set: row of hs_timer_tbl; < 0 = no hitstop */
-    /* 0x11 */ u8 unk_11[2];
+    /* 0x11 */ u8 unk_11;
+    /* 0x12 */ s8 unk_12;      /* kezuri_calc: 0 = no chip damage; else chip = damage / 8 (min 100) */
     /* 0x13 */ s8 kind;        /* calc_main: 0/1/2; 2 = no combo scaling (+ K-groove 110%); UNVERIFIED meaning */
-    /* 0x14 */ u8 unk_14;
+    /* 0x14 */ s8 unk_14;      /* hit_mark_sub: >= 0 => hit/guard spark effect */
     /* 0x15 */ s8 unk_15;      /* damage_set: bit 0 selects between counter variants */
-    /* 0x16 */ u8 unk_16[3];
+    /* 0x16 */ u8 unk_16[2];
+    /* 0x18 */ s8 unk_18;      /* grd_enable_ck: non-zero => auto-guard / frame-attr 0,3 guard impossible */
     /* 0x19 */ s8 unk_19;      /* damage_set: copied to defender +0x1CE */
     /* 0x1A */ s8 grd_at;      /* damage_set: guard-crush value; 0 = use level & 0x7F, < 0 = none */
-    /* 0x1B */ u8 unk_1B;
+    /* 0x1B */ s8 shake;       /* hit_mark_sub: >= 0 => cam_shake_set(shake) */
     /* 0x1C */ s8 unk_1C;      /* damage_set: copied to defender +0x1B0 */
     /* 0x1D */ u8 unk_1D[2];
     /* 0x1F */ s8 unk_1F;      /* pl_ck_sub: compared with defender PLW+0x183 */
@@ -53,7 +55,7 @@ typedef struct PL_FRAME {
 /* Player work struct. Layout is PARTIAL; see NOTES.md "PLW evidence log".
  * Unknown regions are padding; field names marked UNVERIFIED are guesses. */
 typedef struct PLW {
-    /* @fields PLW */
+    /* @fields PLW size=0x5D0 */
     /* 0x000 */ s8 unk_000; /* pl_ck_sub: must be 1 for attacker (active?) */
     /* 0x001 */ s8 unk_001; /* damage_set: index into pl_piyo_ctr_tbl (character?) */
     /* 0x002 */ s8 unk_002[0x1];
@@ -79,8 +81,10 @@ typedef struct PLW {
     /* 0x141 */ s8 unk_141; /* damage_set: set to 2 on guard crush */
     /* 0x142 */ u8 unk_142; /* hit_check_sub: snapshotted into keep_p[3] */
     /* 0x143 */ u8 hit_parts; /* pl_ck_sub (attacker): +1 head, +2 body, +4 foot hurtbox touched */
-    /* 0x144 */ s16 unk_144; /* pl_ck_sub: cleared on defender in the _isdip(0,6) debug hit */
-    /* 0x146 */ s8 unk_146[0x6];
+    /* 0x144 */ s16 unk_144; /* pl_ck_sub: cleared on defender in the _isdip(0,6) debug hit; calc_main: < 0 => KO (vital? UNVERIFIED) */
+    /* 0x146 */ s8 unk_146[0x2];
+    /* 0x148 */ s16 unk_148; /* def_calc: max of unk_144 (vital max? guts thresholds 15%/30%) */
+    /* 0x14A */ s8 unk_14A[0x2];
     /* 0x14C */ u8 unk_14C; /* pl_ck_sub: attacker must have 0 */
     /* 0x14D */ s8 hitstop; /* hs_timer_set: freeze frames from hs_timer_tbl (both players) */
     /* 0x14E */ s8 unk_14E; /* damage_set: 16 (attacker) / 8 or 0 (defender) on some counters */
@@ -90,9 +94,10 @@ typedef struct PLW {
     /* 0x155 */ s8 unk_155; /* damage_set: case 6 needs attacker == 1 */
     /* 0x156 */ s8 unk_156; /* damage_set: case 11 needs attacker == 1 */
     /* 0x157 */ s8 unk_157; /* pl_ck_sub: defender gate (with unk_1CE, unk_183) */
-    /* 0x158 */ s8 unk_158[0x2];
+    /* 0x158 */ s8 unk_158[0x1];
+    /* 0x159 */ s8 unk_159; /* grd_enable_ck: != -1 (with unk_1D0 == 3) allows auto-guard */
     /* 0x15A */ s16 unk_15A; /* pl_ck_sub: attacker; non-zero bypasses the unk_157 gate */
-    /* 0x15C */ s8 unk_15C[0x1];
+    /* 0x15C */ u8 unk_15C; /* atck_calc: attack level 0..3 => damage x82/100/117/130% (x80% more if opp also 3); UNVERIFIED */
     /* 0x15D */ s8 unk_15D; /* pl_ck_sub: attacker; non-zero ignores defender frame->unk_0D == -1 */
     /* 0x15E */ s8 unk_15E; /* pl_ck_sub: attacker must have 0 */
     /* 0x15F */ s8 unk_15F; /* calc_main: defender non-zero => damage x120/100 (counter hit?) */
@@ -132,7 +137,9 @@ typedef struct PLW {
     /* 0x1B0 */ s8 unk_1B0; /* damage_set: = ATKBOX+0x1C */
     /* 0x1B1 */ s8 unk_1B1[0x5];
     /* 0x1B6 */ u8 unk_1B6;
-    /* 0x1B7 */ s8 unk_1B7[0x17];
+    /* 0x1B7 */ u8 unk_1B7; /* grd_enable_ck: 0 = standing guard (pl_char_set 1,12), 1 = crouching (1,15) on auto-guard */
+    /* 0x1B8 */ u8 unk_1B8; /* hit_mark_set: incremented per hit spark */
+    /* 0x1B9 */ s8 unk_1B9[0x15];
     /* 0x1CE */ s8 unk_1CE; /* pl_ck_sub: defender gate */
     /* 0x1CF */ s8 unk_1CF; /* damage_set: = unk_005 (previous state snapshot) */
     /* 0x1D0 */ s8 unk_1D0; /* damage_set: = unk_006 */
@@ -147,7 +154,11 @@ typedef struct PLW {
     /* 0x1E2 */ s16 unk_1E2; /* calc_main: gauge-like (56/112/168 thresholds) in group 0 */
     /* 0x1E4 */ s8 unk_1E4[0x5];
     /* 0x1E9 */ s8 unk_1E9; /* calc_main: switch -1..5 (groove? UNVERIFIED) */
-    /* 0x1EA */ s8 unk_1EA[0x11];
+    /* 0x1EA */ s8 unk_1EA[0x3];
+    /* 0x1ED */ s8 unk_1ED; /* grd_enable_ck: 0 => cannot guard (auto-guard / frame attr 3) */
+    /* 0x1EE */ s8 unk_1EE[0x9];
+    /* 0x1F7 */ u8 unk_1F7; /* total_calc: both players 0 => low-vital announcer voice allowed */
+    /* 0x1F8 */ s8 unk_1F8[0x3];
     /* 0x1FB */ u8 unk_1FB; /* damage_set: src non-zero skips the counter switch */
     /* 0x1FC */ s8 unk_1FC[0x4];
     /* 0x200 */ s16 unk_200; /* cmd_sp_upper_ck: set to 3 */
@@ -161,18 +172,28 @@ typedef struct PLW {
     /* 0x21A */ s16 hit_y_self;
     /* 0x21C */ HITPOS hit_pos[3]; /* per hurtbox part, saved by pl_ck_sub, restored by hit_mark_head/body/foot */
     /* 0x234 */ s16 hit_dist[3]; /* |dx|+|dy| per part (lh in pl_ck_sub); hit_mark_set compares with lhu, picks the smallest */
-    /* 0x23A */ s8 unk_23A[0x16];
+    /* 0x23A */ s8 unk_23A[0x12];
+    /* 0x24C */ s16 hit_mark_x; /* hit_mark_sub: spark x = midpoint of hit_x_self/hit_x_other */
+    /* 0x24E */ s16 hit_mark_y; /* hit_mark_sub: spark y = midpoint of hit_y_self/hit_y_other */
     /* 0x250 */ s8 unk_250; /* damage_set: 1 on counters */
     /* 0x251 */ s8 unk_251; /* damage_set: 1 / -1 on counters */
-    /* 0x252 */ s8 unk_252[0x86];
+    /* 0x252 */ s8 unk_252[0x5];
+    /* 0x257 */ s8 unk_257; /* grd_enable_ck: cleared */
+    /* 0x258 */ s8 unk_258[0x80];
     /* 0x2D8 */ s8 unk_2D8[4]; /* cmd_sp_upper_ck: passed to cmd_236236p_check/combo_punch; size unknown */
     /* 0x2DC */ s8 unk_2DC[0xbc];
     /* 0x398 */ ATKBOX *hit_atk; /* defender: attack entry that hit (pl_ck_sub); hit_checker -> dm_data_set if set */
     /* 0x39C */ struct PLW *hit_from; /* defender: attacking PLW (pl_ck_sub) */
     /* 0x3A0 */ s8 unk_3A0[0x10];
     /* 0x3B0 */ struct PLW *opp; /* damage_set: counters need def->opp == attacker; pl_ukemi_set uses it as the other player */
-    /* 0x3B4 */ s8 unk_3B4[0x194];
+    /* 0x3B4 */ s8 unk_3B4[0xc];
+    /* 0x3C0 */ u8 unk_3C0[2]; /* atck_calc: opp->unk_3C0[1] == 0 enables the char-8 modifiers */
+    /* 0x3C2 */ s8 unk_3C2[0x13e];
+    /* 0x500 */ u16 unk_500; /* grd_enable_ck: bit 3 enables guarding when unk_549 == 0 (input flags? UNVERIFIED) */
+    /* 0x502 */ s8 unk_502[0x46];
     /* 0x548 */ s8 unk_548; /* calc_main: index into vital_buff0 (player slot?) */
+    /* 0x549 */ s8 unk_549; /* atck_calc: chars 0x2D/0x2E with this set => x150% */
+    /* 0x54A */ s8 unk_54A[0x86];
     /* @end PLW */
 } PLW;
 
@@ -198,6 +219,7 @@ PLW_CHECK(PLW, unk_141, 0x141);
 PLW_CHECK(PLW, unk_142, 0x142);
 PLW_CHECK(PLW, hit_parts, 0x143);
 PLW_CHECK(PLW, unk_144, 0x144);
+PLW_CHECK(PLW, unk_148, 0x148);
 PLW_CHECK(PLW, unk_14C, 0x14c);
 PLW_CHECK(PLW, hitstop, 0x14d);
 PLW_CHECK(PLW, unk_14E, 0x14e);
@@ -205,7 +227,9 @@ PLW_CHECK(PLW, unk_153, 0x153);
 PLW_CHECK(PLW, unk_155, 0x155);
 PLW_CHECK(PLW, unk_156, 0x156);
 PLW_CHECK(PLW, unk_157, 0x157);
+PLW_CHECK(PLW, unk_159, 0x159);
 PLW_CHECK(PLW, unk_15A, 0x15a);
+PLW_CHECK(PLW, unk_15C, 0x15c);
 PLW_CHECK(PLW, unk_15D, 0x15d);
 PLW_CHECK(PLW, unk_15E, 0x15e);
 PLW_CHECK(PLW, unk_15F, 0x15f);
@@ -231,6 +255,8 @@ PLW_CHECK(PLW, unk_1AE, 0x1ae);
 PLW_CHECK(PLW, unk_1AF, 0x1af);
 PLW_CHECK(PLW, unk_1B0, 0x1b0);
 PLW_CHECK(PLW, unk_1B6, 0x1b6);
+PLW_CHECK(PLW, unk_1B7, 0x1b7);
+PLW_CHECK(PLW, unk_1B8, 0x1b8);
 PLW_CHECK(PLW, unk_1CE, 0x1ce);
 PLW_CHECK(PLW, unk_1CF, 0x1cf);
 PLW_CHECK(PLW, unk_1D0, 0x1d0);
@@ -240,6 +266,8 @@ PLW_CHECK(PLW, unk_1D9, 0x1d9);
 PLW_CHECK(PLW, unk_1DD, 0x1dd);
 PLW_CHECK(PLW, unk_1E2, 0x1e2);
 PLW_CHECK(PLW, unk_1E9, 0x1e9);
+PLW_CHECK(PLW, unk_1ED, 0x1ed);
+PLW_CHECK(PLW, unk_1F7, 0x1f7);
 PLW_CHECK(PLW, unk_1FB, 0x1fb);
 PLW_CHECK(PLW, unk_200, 0x200);
 PLW_CHECK(PLW, unk_208, 0x208);
@@ -250,13 +278,19 @@ PLW_CHECK(PLW, hit_y_other, 0x218);
 PLW_CHECK(PLW, hit_y_self, 0x21a);
 PLW_CHECK(PLW, hit_pos, 0x21c);
 PLW_CHECK(PLW, hit_dist, 0x234);
+PLW_CHECK(PLW, hit_mark_x, 0x24c);
+PLW_CHECK(PLW, hit_mark_y, 0x24e);
 PLW_CHECK(PLW, unk_250, 0x250);
 PLW_CHECK(PLW, unk_251, 0x251);
+PLW_CHECK(PLW, unk_257, 0x257);
 PLW_CHECK(PLW, unk_2D8, 0x2d8);
 PLW_CHECK(PLW, hit_atk, 0x398);
 PLW_CHECK(PLW, hit_from, 0x39c);
 PLW_CHECK(PLW, opp, 0x3b0);
+PLW_CHECK(PLW, unk_3C0, 0x3c0);
+PLW_CHECK(PLW, unk_500, 0x500);
 PLW_CHECK(PLW, unk_548, 0x548);
+PLW_CHECK(PLW, unk_549, 0x549);
 /* @endchecks PLW */
 PLW_CHECK(ATKBOX, unk_1F, 0x1F);
 PLW_CHECK(PL_FRAME, atk_idx, 0x9);
@@ -264,28 +298,47 @@ PLW_CHECK(PL_FRAME, atk_idx, 0x9);
 /* System work. PARTIAL. */
 typedef struct SYS {
     /* @fields SYS */
-    /* 0x000 */ s8 unk_000[0x32];
+    /* 0x000 */ s8 unk_000[0x30];
+    /* 0x030 */ s8 unk_030; /* total_calc: == 0x40 => no vital loss (mode? UNVERIFIED) */
+    /* 0x031 */ s8 unk_031[0x1];
     /* 0x032 */ s8 unk_032; /* calc_main: non-zero => no damage */
-    /* 0x033 */ s8 unk_033[0xf2];
+    /* 0x033 */ s8 unk_033[0x7];
+    /* 0x03A */ s8 unk_03A; /* atck_calc: 0..3 => damage x80/80/120/140% (difficulty/damage setting? UNVERIFIED) */
+    /* 0x03B */ s8 unk_03B[0xea];
     /* 0x125 */ s8 unk_125; /* non-zero blocks pl22_win1 step advance */
-    /* 0x126 */ s8 unk_126[0x15];
+    /* 0x126 */ s8 unk_126[0x8];
+    /* 0x12E */ s8 unk_12E[2]; /* grd_enable_ck: per player slot; 13 => cannot guard; 3 = auto-guard 50%, 8..12 = auto-guard (CPU/training guard setting? UNVERIFIED) */
+    /* 0x130 */ s8 unk_130[0x2];
+    /* 0x132 */ s8 unk_132[2]; /* total_calc: per player slot; 3 => no vital loss; 0..3 clamp vital >= 0 */
+    /* 0x134 */ s8 unk_134[0x2];
+    /* 0x136 */ s8 unk_136; /* total_calc: non-zero => vital clamped to 0 (no KO) */
+    /* 0x137 */ s8 unk_137[0x4];
     /* 0x13B */ s8 unk_13B; /* calc_main: non-zero => no damage */
     /* 0x13C */ s8 unk_13C[0x2];
     /* 0x13E */ s8 unk_13E; /* calc_main: non-zero => no damage */
-    /* 0x13F */ s8 unk_13F[0x19];
+    /* 0x13F */ s8 unk_13F[0x11];
+    /* 0x150 */ s16 unk_150; /* total_calc: set to 300 once vital loss > max/4 (voice timer?) */
+    /* 0x152 */ s8 unk_152[0x6];
     /* 0x158 */ s8 unk_158[2]; /* damage_set: per player slot; == 2 => guard-crush value 0 */
     /* @end SYS */
 } SYS;
 
 /* @checks SYS */
+PLW_CHECK(SYS, unk_030, 0x30);
 PLW_CHECK(SYS, unk_032, 0x32);
+PLW_CHECK(SYS, unk_03A, 0x3a);
 PLW_CHECK(SYS, unk_125, 0x125);
+PLW_CHECK(SYS, unk_12E, 0x12e);
+PLW_CHECK(SYS, unk_132, 0x132);
+PLW_CHECK(SYS, unk_136, 0x136);
 PLW_CHECK(SYS, unk_13B, 0x13b);
 PLW_CHECK(SYS, unk_13E, 0x13e);
+PLW_CHECK(SYS, unk_150, 0x150);
 PLW_CHECK(SYS, unk_158, 0x158);
 /* @endchecks SYS */
 
 extern SYS *Sys; /* 0x3F2570, gp-relative */
+extern PLW player_work[2]; /* 0x481780, size 0xBA0 => sizeof(PLW) == 0x5D0 */
 
 void pl_char_move(PLW *wk);
 void hit_mark_sub(PLW *wk);

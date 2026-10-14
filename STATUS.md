@@ -24,3 +24,11 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | hs_timer_set | 0x1476F0 | matched | src/dm.c; hitstop |
 | calc_main | 0x14AE00 | matched | src/dm.c; damage formula; switch table anon_1870 in C |
 | damage_set | 0x148620 | matched | src/dm.c; 925 instrs, switch tables anon_1134/anon_1135 in C |
+| kezuri_calc | 0x14B420 | matched | src/dm.c; chip damage /8 |
+| def_calc | 0x14B490 | matched | src/dm.c; defender guts |
+| atck_calc | 0x14B5A0 | matched | src/dm.c; attacker modifiers; `dm_buff = dm_buff * 1` needed for the x100% cases |
+| total_calc | 0x14BAB0 | matched | src/dm.c; vital/vital_total; first `if` guards only the subtraction |
+| no_guard_sub | 0x147690 | matched | src/dm.c |
+| hit_mark_set | 0x147360 | matched | src/dm.c |
+| hit_mark_sub | 0x147490 | matched | src/dm.c; spark pos + effects |
+| grd_enable_ck | 0x149570 | matched | src/dm.c; guard/auto-guard; tables anon_1337/1338 in C; `if (!(x == 0)) return 1; else return 0;` needed |

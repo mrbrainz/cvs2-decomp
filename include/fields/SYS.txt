@@ -1,6 +1,12 @@
 # SYS (global system work, pointer at gp-relative Sys 0x3F2570). Names UNVERIFIED.
+0x030 s8 unk_030            # total_calc: == 0x40 => no vital loss (mode? UNVERIFIED)
 0x032 s8 unk_032            # calc_main: non-zero => no damage
+0x03A s8 unk_03A            # atck_calc: 0..3 => damage x80/80/120/140% (difficulty/damage setting? UNVERIFIED)
 0x125 s8 unk_125            # non-zero blocks pl22_win1 step advance
+0x12E s8 unk_12E[2]         # grd_enable_ck: per player slot; 13 => cannot guard; 3 = auto-guard 50%, 8..12 = auto-guard (CPU/training guard setting? UNVERIFIED)
+0x132 s8 unk_132[2]         # total_calc: per player slot; 3 => no vital loss; 0..3 clamp vital >= 0
+0x136 s8 unk_136            # total_calc: non-zero => vital clamped to 0 (no KO)
 0x13B s8 unk_13B            # calc_main: non-zero => no damage
 0x13E s8 unk_13E            # calc_main: non-zero => no damage
+0x150 s16 unk_150           # total_calc: set to 300 once vital loss > max/4 (voice timer?)
 0x158 s8 unk_158[2]         # damage_set: per player slot; == 2 => guard-crush value 0

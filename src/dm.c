@@ -51,6 +51,18 @@ void def_calc(PLW *wk);
 void kezuri_calc(PLW *wk, ATKBOX *ab);
 void total_calc(PLW *wk, ATKBOX *ab);
 void calc_die_set(PLW *atk, PLW *def);
+extern s8 auto_grd_timer[2];
+void no_guard_set(PLW *atk, PLW *def);
+void hit_mark_head(PLW *wk);
+void hit_mark_body(PLW *wk);
+void hit_mark_foot(PLW *wk);
+void cam_shake_set(u8 lv);
+void ef_guard_set(PLW *wk);
+void ef_gcrush_set(PLW *wk);
+void ef_hit_set(PLW *wk);
+s8 na_check(void);
+void CpSnd_na_vo_Req(s32 no, s32 kind);
+u32 Rnd(void);
 
 INCLUDE_ASM("asm/nonmatchings/dm", check);
 
@@ -210,7 +222,21 @@ void dm_data_set(PLW *atk, PLW *def) {
 
 INCLUDE_ASM("asm/nonmatchings/dm", score_set);
 
-INCLUDE_ASM("asm/nonmatchings/dm", hit_mark_set);
+/* Hit spark on the hurtbox part with the smallest contact distance. */
+void hit_mark_set(PLW *wk) {
+    if ((u16)wk->hit_dist[1] > (u16)wk->hit_dist[0]) {
+        if ((u16)wk->hit_dist[0] < (u16)wk->hit_dist[2]) {
+            hit_mark_head(wk);
+        } else {
+            hit_mark_foot(wk);
+        }
+    } else if ((u16)wk->hit_dist[1] < (u16)wk->hit_dist[2]) {
+        hit_mark_body(wk);
+    } else {
+        hit_mark_foot(wk);
+    }
+    wk->unk_1B8++;
+}
 
 void hit_mark_head(PLW *wk) {
     wk->hit_x_other = wk->hit_pos[0].x_other;
@@ -236,13 +262,39 @@ void hit_mark_foot(PLW *wk) {
     hit_mark_sub(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", hit_mark_sub);
+/* Spark position = midpoint of the contact points; camera shake, hit/guard effect and sound. */
+void hit_mark_sub(PLW *wk) {
+    ATKBOX *ab = wk->hit_atk;
+    s16 y;
+
+    if (ab->shake >= 0) cam_shake_set(ab->shake);
+    y = wk->hit_y_self + (wk->hit_y_other - wk->hit_y_self) / 2;
+    wk->hit_mark_x = wk->hit_x_self + (wk->hit_x_other - wk->hit_x_self) / 2;
+    wk->hit_mark_y = y;
+    if (wk->unk_187 < 0) {
+        if (!wk->unk_1A1) {
+            if (ab->unk_14 >= 0) ef_guard_set(wk);
+            pl_guard_sd(wk);
+        } else {
+            ef_gcrush_set(wk);
+        }
+    } else {
+        if (ab->unk_14 >= 0) ef_hit_set(wk);
+        if (ab->unk_0F != -1) pl_hit_tbl_sd(wk, ab->unk_0F);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", shl_slow_ck);
 
 INCLUDE_ASM("asm/nonmatchings/dm", hit_flag_set);
 
-INCLUDE_ASM("asm/nonmatchings/dm", no_guard_sub);
+/* Unguardable hit (frame attr out of 0..3, or defender +0x1A2/+0x1A1). */
+void no_guard_sub(PLW *atk, PLW *def) {
+    no_guard_set(atk, def);
+    shl_slow_ck(atk, def);
+    shock_set(atk, def);
+    hit_flag_set(atk, def);
+}
 
 /* Hitstop (freeze frames) for both players from the attack entry. */
 void hs_timer_set(PLW *atk, PLW *def) {
@@ -672,7 +724,95 @@ INCLUDE_ASM("asm/nonmatchings/dm", grd_special);
 
 INCLUDE_ASM("asm/nonmatchings/dm", auto_grd_time_set);
 
-INCLUDE_ASM("asm/nonmatchings/dm", grd_enable_ck);
+/* Can the defender guard this attack? Includes the auto-guard (Sys->unk_12E) path. */
+s32 grd_enable_ck(PLW *wk, PLW *atk, ATKBOX *ab) {
+    s8 attr = wk->frame->unk_0D;
+    s8 flg = ab->unk_15;
+
+    if (wk->unk_1A2 || wk->unk_1A1) return 0;
+    if (wk->unk_15A) return 0;
+    if (Sys->unk_12E[wk->unk_548] == 13) return 0;
+    wk->unk_257 = 0;
+    if (Sys->unk_12E[wk->unk_548]) {
+        if (wk->unk_157) {
+            if ((wk->unk_1CF == 0 && wk->unk_1D0 == 3 && wk->unk_159 != -1 && (wk->unk_1D1 == 1 || (u32)(wk->unk_1D1 - 4) <= 2))
+                || wk->unk_1D0 == 13 || (wk->unk_1CF == 1 && wk->unk_187 == -1)) {
+                if (!wk->unk_1ED) return 0;
+                if (ab->kind == 2) return 0;
+                if (ab->unk_18) return 0;
+                if (!at_shl_ck(atk) && !atk->unk_157) return 0;
+                switch (Sys->unk_12E[wk->unk_548]) {
+                case 0: case 1: case 2: case 4: case 5: case 6: case 7:
+                    break;
+                case 3:
+                    if (Rnd() & 1) break;
+                case 8: case 9: case 10: case 11: case 12:
+                    auto_grd_timer[wk->unk_548] = 1;
+                    break;
+                }
+                if (auto_grd_timer[wk->unk_0AF]) return 1;
+            }
+        } else if ((wk->unk_1CF == 0 && (wk->unk_1D0 == 0 || (u32)(wk->unk_1D0 - 1) <= 1 || wk->unk_1D0 == 4 || wk->unk_1D0 == 13 || wk->unk_1D0 == 6))
+                   || (wk->unk_1CF == 1 && wk->unk_187 == -1) || (wk->unk_1CF == 1 && wk->unk_1D0 == 2)) {
+            switch (Sys->unk_12E[wk->unk_548]) {
+                case 0: case 1: case 2: case 4: case 5: case 6: case 7:
+                    break;
+                case 3:
+                    if (Rnd() & 1) break;
+                case 8: case 9: case 10: case 11: case 12:
+                    auto_grd_timer[wk->unk_548] = 1;
+                    break;
+                }
+            if (auto_grd_timer[wk->unk_0AF]) {
+                if (!(flg & 1)) {
+                    wk->unk_1B7 = 0;
+                    pl_char_set(wk, 1, 12);
+                    return 1;
+                }
+                if (!(flg & 2)) {
+                    wk->unk_1B7 = 1;
+                    pl_char_set(wk, 1, 15);
+                    return 1;
+                }
+            }
+        }
+    }
+    switch (attr) {
+    case 0:
+        if (wk->unk_157 && ((wk->unk_1CF == 0 && wk->unk_1D0 == 3 && wk->unk_159 != -1 && (wk->unk_1D1 == 1 || (u32)(wk->unk_1D1 - 4) <= 2))
+            || (wk->unk_1CF == 1 && wk->unk_187 == -1))) {
+            if (!wk->unk_549) {
+                if (!(wk->unk_500 & 8)) return 0;
+            } else if ((Rnd() & 0x3F) >= wk->unk_1DD) {
+                return 0;
+            }
+            if (!wk->unk_1ED) return 0;
+            if (ab->kind == 2) return 0;
+            if (ab->unk_18) return 0;
+            if (!at_shl_ck(atk) && !atk->unk_157) return 0;
+            return 1;
+        }
+        return 0;
+    case 1:
+        if (flg & 1) return 0;
+        break;
+    case 2:
+        if (flg & 2) return 0;
+        break;
+    case 3:
+        if (!wk->unk_1ED) return 0;
+        if (wk->unk_157) {
+            if (ab->kind == 2) return 0;
+            if (ab->unk_18) return 0;
+            if (at_shl_ck(atk) == 1) return 1;
+            if (!(atk->unk_157 == 0)) return 1; else return 0;
+        }
+        return 0;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", blocking_ok_ck);
 
@@ -771,13 +911,104 @@ void calc_main(PLW *atk, PLW *def) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", kezuri_calc);
+/* Chip damage on guard: damage / 8, at least 100; none if the attack has no chip flag. */
+void kezuri_calc(PLW *wk, ATKBOX *ab) {
+    if (!wk->unk_15E) {
+        if (ab->unk_12) {
+            if (dm_buff) {
+                dm_buff = dm_buff / 8;
+                if (dm_buff <= 100) dm_buff = 100;
+            }
+        } else {
+            dm_buff = 0;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm", def_calc);
+/* Defender guts: vital <= 15% of max => x75%, <= 30% => x90%; floor 100. */
+void def_calc(PLW *wk) {
+    if (wk->unk_144 <= (s16)(wk->unk_148 * 15 / 100)) {
+        dm_buff = dm_buff * 75 / 100;
+    } else if (wk->unk_144 <= (s16)(wk->unk_148 * 30 / 100)) {
+        dm_buff = dm_buff * 90 / 100;
+    }
+    if (dm_buff && dm_buff <= 100) dm_buff = 100;
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm", atck_calc);
+/* Attacker-side modifiers: level (unk_15C), char 8 / 0x2D-0x2E specials, guts, Sys damage setting. */
+void atck_calc(PLW *wk) {
+    PLW *em = wk->opp;
+    u8 *ef = em->unk_3C0;
 
-INCLUDE_ASM("asm/nonmatchings/dm", total_calc);
+    switch (wk->unk_15C) {
+    case 0:
+        dm_buff = dm_buff * 82 / 100;
+        break;
+    case 1:
+        dm_buff = dm_buff * 1;
+        break;
+    case 2:
+        dm_buff = dm_buff * 117 / 100;
+        break;
+    case 3:
+        dm_buff = dm_buff * 130 / 100;
+        if (em->unk_15C == 3) dm_buff = dm_buff * 80 / 100;
+        break;
+    }
+    if (em->unk_001 == 8 && !ef[1]) dm_buff = dm_buff * 125 / 100;
+    if (wk->unk_001 == 8 && !ef[1]) dm_buff = dm_buff * 105 / 100;
+    if ((wk->unk_001 == 0x2D || wk->unk_001 == 0x2E) && wk->unk_549) dm_buff = dm_buff * 150 / 100;
+    if (wk->unk_144 <= (s16)(wk->unk_148 * 15 / 100)) {
+        dm_buff = dm_buff * 110 / 100;
+    } else if (wk->unk_144 <= (s16)(wk->unk_148 * 30 / 100)) {
+        dm_buff = dm_buff * 105 / 100;
+    }
+    switch (Sys->unk_03A) {
+    case 0:
+        dm_buff = dm_buff * 80 / 100;
+        break;
+    case 1:
+        dm_buff = dm_buff * 1;
+        break;
+    case 2:
+        dm_buff = dm_buff * 120 / 100;
+        break;
+    case 3:
+        dm_buff = dm_buff * 140 / 100;
+        break;
+    }
+    if (wk->unk_15A) dm_buff = dm_buff * 80 / 100;
+    if (wk->unk_001 == 8) dm_buff = dm_buff * 95 / 100;
+    if (dm_buff && dm_buff <= 100) dm_buff = 100;
+    if (dm_buff > 0x7FFF) dm_buff = 0x7FFF;
+}
+
+/* Apply dm_buff to the defender's vital and the per-player damage total; KO clamps. */
+void total_calc(PLW *wk, ATKBOX *ab) {
+    vital_buff0[wk->unk_548] = dm_buff;
+    if (Sys->unk_030 != 0x40 && Sys->unk_132[wk->unk_548] != 3) {
+        wk->unk_144 = wk->unk_144 - vital_buff0[wk->unk_548];
+    }
+    vital_total[wk->unk_548] = vital_total[wk->unk_548] + vital_buff0[wk->unk_548];
+    if (vital_total[wk->unk_548] >= 0x7FFF || vital_total[wk->unk_548] < 0) vital_total[wk->unk_548] = 0x7FFF;
+    if (vital_total[wk->unk_548] > wk->unk_148 / 4 && !Sys->unk_150) {
+        Sys->unk_150 = 300; /* low-vital announcer voice, once */
+        if (Sys->unk_030 != 0x40 && !player_work[0].unk_1F7 && !player_work[1].unk_1F7 && na_check() == 1) {
+            CpSnd_na_vo_Req(0x8E, 8);
+        }
+    }
+    if (((ab->level & 0x80) || Sys->unk_136) && wk->unk_144 < 0) wk->unk_144 = 0;
+    switch (Sys->unk_132[wk->unk_548]) {
+    case 2:
+    case 3:
+    case 1:
+        if (wk->unk_144 < 0) wk->unk_144 = 0;
+        break;
+    case 0:
+        break;
+    }
+    if (ab->kind == 3 && wk->unk_144 < 0) wk->unk_144 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", calc_die_set);
 

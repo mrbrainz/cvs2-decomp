@@ -25,6 +25,7 @@ def norm(m, ops):
     r = {"sll zero,zero,0": "nop "}.get(r, r)
     r = re.sub(r"^(mult|multu|div|divu) zero,", r"\1 ", r)  # 3-operand form with rd=zero is the same encoding
     r = re.sub(r"^beq zero,zero$", "b ", r)
+    r = re.sub(r"^dli (\w+),(\d+)$", r"ori \1,zero,\2", r)  # objdump's alias for ori rX,zero,imm
     r = re.sub(r"^(bne|beq) (\w+),zero$", lambda x: x.group(1)+"z "+x.group(2), r)
     return r
 REGS = {"zero","at","v0","v1","a0","a1","a2","a3","t0","t1","t2","t3","t4","t5","t6","t7","s0","s1","s2","s3","s4","s5","s6","s7","t8","t9","gp","sp","fp","ra","s8"}
