@@ -10,13 +10,26 @@ each. Layouts (evidence in NOTES.md "Character data files"):
              (HITBOX), table 3 (unknown, PLW+0x16C), ATKBOX[] (32 bytes) (pl_type_set 0x272A10)
 Output is derived from the disc: write it under assets/ (gitignored), never commit it.
 
-Usage: framedata.py <char 0..47> [kind]"""
+Usage: framedata.py <char 0..47 | code e.g. RYU> [kind]"""
 import struct, sys
 sys.path.insert(0, "tools")
 from afs import entry
 
 ELF = "disc/SLUS_202.46"
 PL_TBL_TBL, PL_HIT_TBL = 0x3CC1B0, 0x3CC210
+# chr_id -> code from up_name (0x38AE30, Japanese naming) and US name. Index == TU plNN
+# (move names in each TU confirm several: pl08 barcelona_set, pl0a psy_hand, pl20 trnp, pl2f delta).
+NAMES = [("RYU", "Ryu"), ("KEN", "Ken"), ("CHU", "Chun-Li"), ("GUI", "Guile"), ("ZAN", "Zangief"),
+         ("DHA", "Dhalsim"), ("HON", "E. Honda"), ("BLA", "Blanka"), ("BAL", "Vega (claw)"),
+         ("SAG", "Sagat"), ("VEG", "M. Bison (dictator)"), ("SAK", "Sakura"), ("CAM", "Cammy"),
+         ("GOU", "Akuma"), ("MOR", "Morrigan"), ("RY2", "Evil Ryu"), ("KYO", "Kyo"), ("IOR", "Iori"),
+         ("TER", "Terry"), ("RYO", "Ryo"), ("MAI", "Mai"), ("KIM", "Kim"), ("GEE", "Geese"),
+         ("YAM", "Yamazaki"), ("RAI", "Raiden"), ("RUG", "Rugal"), ("VIC", "Vice"), ("BEN", "Benimaru"),
+         ("YUR", "Yuri"), ("KIN", "King"), ("NAK", "Nakoruru"), ("IO2", "Orochi Iori"),
+         ("BIS", "Balrog (boxer)"), ("DAN", "Dan"), ("JOE", "Joe"), ("EAG", "Eagle"), ("MAK", "Maki"),
+         ("KSK", "Kyosuke"), ("ATH", "Athena"), ("CHA", "Chang"), ("TOD", "Todoh"), ("ROK", "Rock"),
+         ("HIB", "Hibiki"), ("HAO", "Haohmaru"), ("YUN", "Yun"), ("SGK", "Shin Akuma"),
+         ("GOD", "Ocean/God Rugal"), ("ROL", "Rolento")]
 
 
 def elf_u16(addr):
@@ -35,7 +48,9 @@ def box(d, o):
 
 
 def main():
-    ch = int(sys.argv[1])
+    a = sys.argv[1].upper()
+    ch = int(a) if a.isdigit() else [c for c, _ in NAMES].index(a)
+    print(f"# {ch:#04x} {NAMES[ch][0]} {NAMES[ch][1]}")
     only = int(sys.argv[2]) if len(sys.argv) > 2 else None
     anim = entry(elf_u16(PL_TBL_TBL + ch * 2))
     hit = entry(elf_u16(PL_HIT_TBL + ch * 2))

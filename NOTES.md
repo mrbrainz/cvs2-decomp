@@ -123,6 +123,7 @@ Call chain: `player_check` → `pl_ck_sub(atk, def)` (0x1463A0) → `hit_range_c
 - **Playback** (`pl_char_move` 0x1A3110): if the current frame has flag 0x40, hold (+0xB3 = 0xFF). Else decrement +0xB2; at 0 advance 20 bytes; if the previous frame had flag 0x80 the record reached is a jump: `frame = anim + *(u32*)frame` (loops). Returns +0xB3 & 0x80 (animation ended).
 - Guard animations: `pl_char_set(wk, 1, 12)` standing, `(1, 15)` crouching (grd_enable_ck auto-guard).
 - Box coordinates: negative x = in front of the character in the data (attack boxes and leaning heads have x < 0); `dir` mirrors. Idle (kind 0 no 0) is a 6-frame loop; crouch (0/1) has lower boxes.
+- **Character ids** (= PLW+0x001/+0x54A = index of pl_*_tbl = TU `plNN`): names from `up_name` (0x38AE30, 48 ptrs to 3-letter codes, used by Replay_record with ReplayWork team bytes). Codes use Japanese naming: `BAL` (8) = US Vega (claw; pl08 has `barcelona_set`), `VEG` (10) = US M. Bison (pl0a `cmd_psy_hand`), `BIS` (32) = US Balrog (pl20 turn punch `trnp`), `GOU` = Akuma, `RY2` = Evil Ryu (pl0f ashura), `SGK` (45) = Shin Akuma, `GOD` (46) = God/Ocean Rugal (UNVERIFIED), `ROL` (47) = Rolento (pl2f `delta`). Full list in tools/framedata.py. So atck_calc's char 8 = Vega (claw), 0x2D/0x2E = Shin Akuma / God Rugal.
 - `tools/framedata.py <ch> [kind]` dumps every animation (frames, durations, hurtboxes, attack boxes + raw ATKBOX bytes) from the AFS files. Output is disc-derived: keep it under `assets/` (gitignored).
 
 ## Ghidra scripting
