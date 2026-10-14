@@ -207,7 +207,29 @@ INCLUDE_ASM("asm/nonmatchings/pl23", cmd_provoke_ck_00239CE0);
 
 INCLUDE_ASM("asm/nonmatchings/pl23", cmd_gc23_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl23", em23_special_ck);
+s32 em_super_ck();
+s32 em23_special_ck();
+s32 em23_special_ck(void *arg0) {
+    u16 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u16 *, 0x200);
+    switch (temp_v0) {
+    case 7:
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+        /* fallthrough */
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        return 1;
+    case 5:
+    case 6:
+        return em_super_ck();
+    default:
+        return 0;
+    }
+}
 
 void em23_special(PLW *wk) {
     pl23_special(wk);

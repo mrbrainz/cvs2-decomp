@@ -241,7 +241,34 @@ INCLUDE_ASM("asm/nonmatchings/pl12", cmd_cshoot_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl12", cmd_provoke_ck_00203080);
 
-INCLUDE_ASM("asm/nonmatchings/pl12", em12_special_ck);
+s32 em12_special_ck();
+s32 em12_special_ck(void *arg0) {
+    u16 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u16 *, 0x200);
+    switch (temp_v0) {
+    case 4:
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+        /* fallthrough */
+    case 1:
+    case 2:
+    case 3:
+    case 7:
+        return 1;
+    case 0:
+        if (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) {
+            return 1;
+        }
+        break;
+    case 5:
+    case 6:
+        if (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) {
+            return em_super_ck();
+        }
+        break;
+    }
+    return 0;
+}
 
 void em12_special(PLW *wk) {
     pl12_special(wk);

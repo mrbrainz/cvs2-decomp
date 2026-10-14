@@ -368,7 +368,37 @@ INCLUDE_ASM("asm/nonmatchings/pl2f", cmd_provoke_ck_00262EB0);
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", cmd_gc2f_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", em2f_special_ck);
+s32 em2f_special_ck();
+s32 em2f_special_ck(void *arg0) {
+    u16 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u16 *, 0x200);
+    switch (temp_v0) {
+    case 11:
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+        /* fallthrough */
+    case 3:
+    case 5:
+    case 6:
+    case 7:
+    case 9:
+        return 1;
+    case 4:
+        if (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) {
+            return 1;
+        }
+        break;
+    case 1:
+    case 2:
+        if (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) {
+            return em_super_ck();
+        }
+        break;
+    case 0:
+        return em_super_ck();
+    }
+    return 0;
+}
 
 void em2f_special(PLW *wk) {
     pl2f_special(wk);

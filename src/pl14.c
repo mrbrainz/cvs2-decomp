@@ -177,7 +177,45 @@ INCLUDE_ASM("asm/nonmatchings/pl14", cmd_benisuzaku_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl14", cmd_provoke_ck_002089E0);
 
-INCLUDE_ASM("asm/nonmatchings/pl14", em14_special_ck);
+s32 em14_special_ck();
+s32 em14_special_ck(void *arg0) {
+    u16 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u16 *, 0x200);
+    switch (temp_v0) {
+    case 1:
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+        /* fallthrough */
+    case 2:
+    case 4:
+    case 7:
+    case 8:
+        return 1;
+    case 0:
+        if (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) {
+            return 1;
+        }
+        break;
+    case 6:
+        if (M2C_FIELD(arg0, s8 *, 0x157) != 0) {
+            return 1;
+        }
+        break;
+    case 3:
+        if (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) {
+            return em_super_ck();
+        }
+        break;
+    case 5:
+        return em_super_ck();
+    case 9:
+        if (M2C_FIELD(arg0, s8 *, 0x157) != 0) {
+            return em_super_ck();
+        }
+        break;
+    }
+    return 0;
+}
 
 void em14_special(PLW *wk) {
     pl14_special(wk);

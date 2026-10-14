@@ -72,7 +72,36 @@ INCLUDE_ASM("asm/nonmatchings/pl15", pl15_special_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl15", cmd_gc15_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl15", em15_special_ck);
+s32 em15_special_ck();
+s32 em15_special_ck(void *arg0) {
+    u16 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u16 *, 0x200);
+    switch (temp_v0) {
+    case 7:
+    case 10:
+        return em_super_ck();
+    case 8:
+        if (M2C_FIELD(arg0, s8 *, 0x157) != 0) {
+            return em_super_ck();
+        }
+        break;
+    case 4:
+        if (M2C_FIELD(arg0, s8 *, 0x157) != 0) {
+            return 1;
+        }
+        break;
+    case 5:
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+        /* fallthrough */
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl15", cmd_tenbu_ck);
 

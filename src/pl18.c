@@ -119,7 +119,42 @@ INCLUDE_ASM("asm/nonmatchings/pl18", pl18_special_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl18", cmd_gc18_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl18", em18_special_ck);
+s32 em18_special_ck();
+s32 em18_special_ck(void *arg0) {
+    u16 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u16 *, 0x200);
+    switch (temp_v0) {
+    case 2:
+    case 5:
+    case 6:
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+        /* fallthrough */
+    case 3:
+    case 4:
+    case 7:
+    case 8:
+    case 9:
+    case 11:
+    case 13:
+    case 15:
+    case 16:
+    case 17:
+        return 1;
+    case 0:
+        if (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) {
+            return 1;
+        }
+        break;
+    case 10:
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+        /* fallthrough */
+    case 1:
+    case 12:
+        return em_super_ck();
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl18", cmd_crazy_ck);
 

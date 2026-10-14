@@ -344,7 +344,34 @@ INCLUDE_ASM("asm/nonmatchings/pl17", com_sp_guillotine_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl17", com_sp_u_drill_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl17", em17_special_ck);
+s32 em_super_ck();
+s32 em17_special_ck();
+s32 em17_special_ck(void *arg0) {
+    u16 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u16 *, 0x200);
+    switch (temp_v0) {
+    case 1:
+    case 2:
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+        /* fallthrough */
+    case 0:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+        return 1;
+    case 10:
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+        /* fallthrough */
+    case 9:
+        return em_super_ck();
+    default:
+        return 0;
+    }
+}
 
 void em17_special(PLW *wk) {
     em17_sp_tbl__486[(u16) wk->unk_200]();

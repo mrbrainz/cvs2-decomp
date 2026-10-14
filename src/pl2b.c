@@ -37,7 +37,32 @@ void pl2b_win1(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_win2);
 
-INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_win3);
+void pl2b_win3();
+void pl2b_win3(PLW *wk) {
+    u8 temp_v1;
+
+    pl_char_move(wk);
+    temp_v1 = wk->unk_1D9;
+    switch (temp_v1) {
+    case 0:
+    case 2:
+    case 4:
+        if (wk->frm_03 != 0) {
+            wk->step += 1;
+            pl_speech(wk, 5);
+            M2C_FIELD(wk, s16 *, 0x1C) = 0x42;
+            return;
+        }
+        break;
+    case 1:
+    case 3:
+    case 5:
+        wk->step += 1;
+        M2C_FIELD(wk, s16 *, 0x1C) = 0;
+        break;
+    }
+    return;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_win4);
 

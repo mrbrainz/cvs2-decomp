@@ -144,7 +144,42 @@ INCLUDE_ASM("asm/nonmatchings/pl09", cmd_gshot_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl09", cmd_provoke_ck_001E0190);
 
-INCLUDE_ASM("asm/nonmatchings/pl09", em09_special_ck);
+s32 em09_special_ck();
+s32 em09_special_ck(void *arg0) {
+    u16 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u16 *, 0x200);
+    switch (temp_v0) {
+    case 4:
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+        /* fallthrough */
+    case 0:
+    case 3:
+        if (M2C_FIELD(arg0, s8 *, 0x157) == 0) {
+            return 1;
+        }
+        break;
+    case 1:
+    case 2:
+        if ((M2C_FIELD(arg0, s8 *, 0x157) == 0) && (M2C_FIELD(arg0, u8 *, 0x1D6) == 0)) {
+            return 1;
+        }
+        break;
+    case 7:
+    case 8:
+        if ((M2C_FIELD(arg0, s8 *, 0x157) == 0) && (M2C_FIELD(arg0, u8 *, 0x1D6) == 0)) {
+            return em_super_ck();
+        }
+        break;
+    case 5:
+    case 6:
+        if (M2C_FIELD(arg0, s8 *, 0x157) == 0) {
+            return em_super_ck();
+        }
+        break;
+    }
+    return 0;
+}
 
 extern void (*pl09_sp_tbl__361[])();
 void pl09_special();

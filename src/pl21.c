@@ -202,7 +202,40 @@ INCLUDE_ASM("asm/nonmatchings/pl21", cmd_provoke_ck_00234150);
 
 INCLUDE_ASM("asm/nonmatchings/pl21", cmd_densetu_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl21", em21_special_ck);
+s32 em21_special_ck();
+s32 em21_special_ck(void *arg0) {
+    u16 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u16 *, 0x200);
+    switch (temp_v0) {
+    case 6:
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+        /* fallthrough */
+    case 0:
+    case 2:
+        return 1;
+    case 1:
+        if (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) {
+            return 1;
+        }
+        break;
+    case 3:
+        if (M2C_FIELD(arg0, s8 *, 0x157) != 0) {
+            return 1;
+        }
+        break;
+    case 5:
+    case 7:
+    case 11:
+        return em_super_ck();
+    case 4:
+        if (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) {
+            return em_super_ck();
+        }
+        break;
+    }
+    return 0;
+}
 
 void em21_special(PLW *wk) {
     pl21_special(wk);

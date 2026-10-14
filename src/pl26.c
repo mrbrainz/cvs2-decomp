@@ -215,7 +215,40 @@ INCLUDE_ASM("asm/nonmatchings/pl26", cmd_provoke_ck_00244860);
 
 INCLUDE_ASM("asm/nonmatchings/pl26", cmd_gc26_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl26", em26_special_ck);
+s32 em26_special_ck();
+s32 em26_special_ck(void *arg0) {
+    u16 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u16 *, 0x200);
+    switch (temp_v0) {
+    case 5:
+    case 9:
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+        /* fallthrough */
+    case 1:
+    case 2:
+    case 4:
+        return 1;
+    case 3:
+        if (M2C_FIELD(arg0, s8 *, 0x157) != 0) {
+            return 1;
+        }
+        break;
+    case 0:
+        if (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) {
+            return 1;
+        }
+        break;
+    case 6:
+        return em_super_ck();
+    case 8:
+        if (M2C_FIELD(arg0, s8 *, 0x157) != 0) {
+            return em_super_ck();
+        }
+        break;
+    }
+    return 0;
+}
 
 void em26_special(PLW *wk) {
     pl26_special(wk);

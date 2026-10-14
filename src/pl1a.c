@@ -131,7 +131,33 @@ INCLUDE_ASM("asm/nonmatchings/pl1a", cmd_cmtrans_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl1a", cmd_provoke_ck_0021D110);
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", em1a_special_ck);
+s32 em1a_special_ck();
+s32 em1a_special_ck(void *arg0) {
+    u16 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u16 *, 0x200);
+    switch (temp_v0) {
+    case 2:
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+        /* fallthrough */
+    case 0:
+    case 4:
+    case 5:
+    case 6:
+    case 8:
+    case 9:
+        return 1;
+    case 1:
+        if (M2C_FIELD(arg0, s8 *, 0x157) != 0) {
+            return 1;
+        }
+        break;
+    case 3:
+    case 10:
+        return em_super_ck();
+    }
+    return 0;
+}
 
 void em1a_special(PLW *wk) {
     pl1a_special(wk);

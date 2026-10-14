@@ -98,15 +98,47 @@ def context(decl, fn, plw_arg, tu_fns=(), extra="", ret=False):
     return r.returncode == 0
 
 
+_DATA = {}
+
+
+def _data_blocks(path):
+    """asm/data file -> {symbol: [entry comments]} (fix_jtbl.py keeps each entry's `/* .Lxxx */`)."""
+    if path not in _DATA:
+        t = open(path).read() if os.path.exists(path) else ""
+        _DATA[path] = {m.group(1): re.findall(r"\.word 0x[0-9A-Fa-f]+ /\* (\.L\w+) \*/", m.group(2))
+                       for m in re.finditer(r"^dlabel (\w+)\n(.*?)^enddlabel \1$", t, re.M | re.S)}
+    return _DATA[path]
+
+
+def jtables(asm, text):
+    """Switch jump tables this function reads (`jr $reg` to its own jlabels):
+    [(section, symbol, [labels])] from the TU's asm/data. Empty for fn-pointer tables."""
+    if not re.search(r"^\s*jlabel\s", text, re.M):
+        return []
+    labels = set(re.findall(r"jlabel\s+(\.L\w+)", text)) | set(re.findall(r"^\s*(\.L\w+):", text, re.M))
+    d = os.path.basename(os.path.dirname(asm))
+    out = []
+    for sym in dict.fromkeys(re.findall(r"%hi\((\w+)\)", text)):
+        for sec in ("rodata", "data"):
+            w = _data_blocks(f"asm/data/{d}.{sec}.s").get(sym)
+            if w and set(w) <= labels:
+                out.append((sec, sym, w))
+                break
+    return out
+
+
 def m2c_asm(asm):
     """Copy of the splat .s for m2c: tail calls `j func` (+ delay slot) become
-    `<delay>; jal func; nop; jr $ra; nop`, which m2c decompiles as a call + return."""
-    out, lines = [], open(asm).read().splitlines()
+    `<delay>; jal func; nop; jr $ra; nop`, which m2c decompiles as a call + return.
+    Switch jump tables are appended as rodata with their `.L` targets, so m2c emits a `switch`."""
+    text = open(asm).read()
+    tables = jtables(asm, text)
+    out, lines = [], text.splitlines()
     k = 0
     while k < len(lines):
         l = lines[k]
         mr = re.match(r"(\s+/\*.*?\*/\s+)jr\s+(\$(?!ra\b)\w+)\s*$", l)
-        if mr and k + 1 < len(lines):  # tail call through a pointer (e.g. plNN_sp_tbl[id](wk))
+        if mr and not tables and k + 1 < len(lines):  # tail call through a pointer (e.g. plNN_sp_tbl[id](wk))
             pre = mr.group(1)
             out += [lines[k + 1], f"{pre}jalr       {mr.group(2)}", f"{pre}nop", f"{pre}jr         $ra", f"{pre}nop"]
             k += 2
@@ -119,6 +151,9 @@ def m2c_asm(asm):
             continue
         out.append(l)
         k += 1
+    for sec, sym, words in tables:  # m2c only takes tables named jtbl_*/jpt_*/...
+        out = [re.sub(rf"\b{sym}\b", f"jtbl_{sym}", l) for l in out]
+        out += [f".section .{sec}", f"glabel jtbl_{sym}"] + [f".word {w}" for w in words]
     p = f"{WORK}/m2c_in.s"
     open(p, "w").write("\n".join(out) + "\n")
     return p
@@ -132,6 +167,12 @@ def m2c(asm):
 def fixup(code, asm_text=""):
     """Make m2c output compilable: '?' externs -> s32, macros from m2c_macros.h."""
     if "M2C_ERROR" in code or "Decompilation failure" in code:
+        return None
+    # a callee "argument" that is just the switch table address left in $aN: no argument
+    for f in set(re.findall(r"(\w+)\([^()]*&?jtbl_\w+", code)):
+        code = re.sub(rf"^([^=\n]*\b{f})\([^)]*\);(.*)$", r"\1();\2", code, flags=re.M)  # prototype
+        code = re.sub(rf"\b{f}\(&?jtbl_\w+\)", f"{f}()", code)
+    if "jtbl_" in code:
         return None
     out = []
     for l in code.splitlines():
@@ -266,6 +307,42 @@ def learn_fields(code, asm):
     return added
 
 
+def _score(fn, asm, code):
+    """(status, rank) of a draft: MATCH 0 < diff=N < compile 2 < m2c 3."""
+    if code is None:
+        return "m2c", 3
+    src = f"{OUT}/{fn}.c"
+    open(src, "w").write(code)
+    r = sh(f"{PY} tools/cmpfn.py {asm} {src} '-c -O3,p'")
+    if r.returncode:
+        return "compile", 2
+    if "MATCH" in r.stdout:
+        return "MATCH", 0
+    n = int(r.stdout.split(":")[-1].split()[0])
+    return f"diff={n}", 1 + n / 1e6
+
+
+def default_last(code):
+    """m2c puts a returning `default:` (often `default: block_N: return 0;`, reached by gotos)
+    mid-switch; MWCC lays it out after the switch. When the switch ends the function, move the
+    default body after it: its spot and every `goto block_N` become `break`. None if n/a."""
+    m = re.search(r"^( +)default:\n(?:block_(\d+):\n)?((?:\1    .*\n)+?)(?=\1case |\1\}\n\}\n)", code, re.M)
+    if not m or not m.group(3).rstrip().splitlines()[-1].strip().startswith("return"):
+        return None
+    ind = m.group(1)
+    end = code.find(f"\n{ind}}}\n}}\n", m.end() - 1)
+    if end < 0 or code[:m.start()].rstrip().endswith("{") or re.search(r"\b(for|while|do)\b", code):
+        return None
+    lbl = m.group(2)
+    if lbl and len(re.findall(rf"\bblock_{lbl}\b", code)) - 1 != len(re.findall(rf"goto block_{lbl};", code)):
+        return None
+    body = "".join(l[4:] + "\n" for l in m.group(3).splitlines())
+    out = code[:m.start()] + f"{ind}    break;\n" + code[m.end():end + len(ind) + 3] + body + code[end + len(ind) + 3:]
+    if lbl:
+        out = out.replace(f"goto block_{lbl};", "break;")
+    return out
+
+
 def try_one(decl, fn, tu, asm, learn, tu_fns=()):
     """Draft with each context variant (TU functions guessed as `void f(PLW *)`, or not), compile
     and compare each; keep the best (MATCH, else fewest diff lines) in OUT/<fn>.c."""
@@ -294,22 +371,15 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=()):
                 code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
             if code:
                 code = ctx_decls(code, vdecl, fn)
-            if code is None:
-                st, rank = "m2c", 3
-            else:
-                src = f"{OUT}/{fn}.c"
-                open(src, "w").write(code)
-                r = sh(f"{PY} tools/cmpfn.py {asm} {src} '-c -O3,p'")
-                if r.returncode:
-                    st, rank = "compile", 2
-                elif "MATCH" in r.stdout:
-                    st, rank = "MATCH", 0
-                else:
-                    n = int(r.stdout.split(":")[-1].split()[0])
-                    st, rank = f"diff={n}", 1 + n / 1e6
-            if best is None or rank < best[0]:
-                best = (rank, st, code)
-            if st == "MATCH":
+            for c in [code] + ([default_last(code)] if code else []):
+                if c is None and code is not None:
+                    continue
+                st, rank = _score(fn, asm, c)
+                if best is None or rank < best[0]:
+                    best = (rank, st, c)
+                if st == "MATCH":
+                    break
+            if best[1] == "MATCH":
                 break
         if not learned:
             break
@@ -429,21 +499,56 @@ def _build_ok():
     return "OK: byte-identical" in sh(f"{PY} -I tools/check.py build/SLUS_202.46 disc/SLUS_202.46").stdout
 
 
+def _fn_tables(src, fn):
+    """Switch tables of an INCLUDE_ASM function in src: [(section, symbol, labels)]."""
+    m = re.search(rf'INCLUDE_ASM\("(asm/nonmatchings/[^"]+)", {fn}\);', src)
+    asm = m and f"{m.group(1)}/{fn}.s"
+    return jtables(asm, open(asm).read()) if asm and os.path.exists(asm) else []
+
+
+def _move_tables(tu_dir, tables):
+    """The C draft now emits these switch tables: list them in config/c_data.txt, cut them out
+    of asm/data (strip_c_data.py) and regenerate the linker script/build.ninja. Returns an undo
+    function, or None if nothing to do."""
+    if not tables:
+        return None
+    files = ["config/c_data.txt"] + [f"asm/data/{tu_dir}.{sec}.s" for sec in sorted({t[1][0] for t in tables})]
+    saved = {f: open(f).read() for f in files}
+    with open("config/c_data.txt", "a") as f:
+        for fn, (sec, sym, _) in tables:
+            f.write(f"{sym}  # {fn} switch table ({tu_dir}.{sec}, automatch)\n")
+    sh(f"{PY} -I tools/strip_c_data.py config/c_data.txt asm/data")
+    sh(f"{PY} configure.py")
+    _DATA.clear()
+
+    def undo():
+        for f, t in saved.items():
+            open(f, "w").write(t)
+        sh(f"{PY} configure.py")
+        _DATA.clear()
+    return undo
+
+
 def _apply_batch(path, orig, tu, fns):
     """Apply fns to orig and build once; bisect on failure. Returns (source, kept fns)."""
-    new, used = orig, []
+    new, used, tables = orig, [], []
     for fn in fns:
         if not os.path.exists(f"{OUT}/{fn}.c"):
             continue  # draft missing (e.g. tried in another checkout)
+        t = _fn_tables(orig, fn)
         n = _apply_one(new, tu, fn)
         if n:
-            new, used = n, used + [fn]
+            new, used, tables = n, used + [fn], tables + [(fn, x) for x in t]
     if not used:
         return orig, []
+    m = re.search(r'INCLUDE_ASM\("asm/nonmatchings/([^"]+)"', orig)
+    undo = _move_tables(m.group(1) if m else tu, tables)
     open(path, "w").write(new)
     if _build_ok():
         return new, used
     open(path, "w").write(orig)
+    if undo:
+        undo()
     if len(used) == 1:
         return orig, []
     h = len(used) // 2

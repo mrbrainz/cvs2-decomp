@@ -288,7 +288,27 @@ INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_spcom_sd);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_oricom_sd);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_piyo_sd);
+void pl_piyo_sd();
+void pl_piyo_sd(PLW *wk) {
+    s8 temp_v1;
+
+    temp_v1 = wk->unk_1E9;
+    switch (temp_v1) {
+    case -1:
+    case 0:
+    case 1:
+    case 2:
+        CpSnd_cm_vo_Req(wk, 0x45);
+        return;
+    case 3:
+    case 4:
+    case 5:
+        CpSnd_cm_vo_Req(wk, 0x46);
+        /* fallthrough */
+    default:
+        return;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_piyo_stop);
 

@@ -187,7 +187,37 @@ INCLUDE_ASM("asm/nonmatchings/pl1c", com_sp_hien_p_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl1c", com_sp_hien_k_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl1c", em1c_special_ck);
+s32 em1c_special_ck();
+s32 em1c_special_ck(void *arg0) {
+    u16 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u16 *, 0x200);
+    switch (temp_v0) {
+    case 6:
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+        /* fallthrough */
+    case 3:
+    case 4:
+    case 5:
+        return 1;
+    case 0:
+    case 1:
+    case 2:
+        if (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) {
+            return 1;
+        }
+        break;
+    case 7:
+        if (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) {
+            return em_super_ck();
+        }
+        break;
+    case 8:
+    case 9:
+        return em_super_ck();
+    }
+    return 0;
+}
 
 void em1c_special(PLW *wk) {
     pl1c_special(wk);
