@@ -59,7 +59,9 @@ typedef struct PL_FRAME {
     /* 0x0B */ u8 unk_0B[2];
     /* 0x0D */ s8 unk_0D;      /* guard/defense attribute: -1 not hittable, 0..3 guard rules (grd_enable_ck), 4..18 counters (damage_set) */
     /* 0x0E */ u8 unk_0E;      /* -> PLW+0xB6 */
-    /* 0x0F */ u8 unk_0F[5];
+    /* 0x0F */ u8 unk_0F[3];
+    /* 0x12 */ u8 eff_no;      /* != 0 => attached effect animation: efctNN/free*_char_set call ef_char_set(ef, anim + hdr[3], eff_no) */
+    /* 0x13 */ u8 unk_13;
 } PL_FRAME;                    /* 20 bytes: pl_char_move advances PLW.frame by 0x14 */
 
 /* Per-player-slot character data descriptor (pl_table_bin 0x481700, 64 bytes per slot; PLW.cd).

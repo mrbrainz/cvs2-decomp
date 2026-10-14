@@ -71,6 +71,9 @@ def shared_labels():
     return {k: "shared: " + ", ".join(sorted(v)[:4]) + (" ..." if len(v) > 4 else "") for k, v in out.items()}
 
 
+DESCRIBE = {}  # ch -> fn name -> "special N name [fn]" (filled by char_labels)
+
+
 def char_labels(ch):
     """(kind, no) -> label from the character's own code (TU pl<NN>*): specials via plNN_spXY."""
     import glob, re
@@ -110,12 +113,16 @@ def char_labels(ch):
             handler_ids.setdefault(fn, []).append(sid)
             sid += 1
     out = {}
-    for t, fn, kind, no in calls(tu + "*"):
+
+    def describe(fn):
         m = re.match(r"(pl[0-9a-f]{2}_sp[0-9a-f])", fn)
-        what = fn
         ids = handler_ids.get(m.group(1), []) if m else []
         if ids:
-            what = "special " + "/".join(f"{i}" + (f" {sp_ids[i]}" if i in sp_ids else "") for i in ids) + f" [{fn}]"
+            return "special " + "/".join(f"{i}" + (f" {sp_ids[i]}" if i in sp_ids else "") for i in ids) + f" [{fn}]"
+        return fn
+    DESCRIBE[ch] = describe
+    for t, fn, kind, no in calls(tu + "*"):
+        what = describe(fn)
         for kd, _ in values(kind):
             for n, st in values(no):
                 out.setdefault((kd, n), f"{what} {st}".rstrip())
@@ -189,11 +196,14 @@ def main():
     a = sys.argv[1].upper()
     ch = int(a) if a.isdigit() else [c for c, _ in NAMES].index(a)
     print(f"# {ch:#04x} {NAMES[ch][0]} {NAMES[ch][1]}")
-    only = int(sys.argv[2]) if len(sys.argv) > 2 else None
+    only = sys.argv[2] if len(sys.argv) > 2 else None  # kind number, "proj" or "eff"
+    only = int(only) if only and only.isdigit() else only
     labels = {**{(3, k): v for k, v in NML.items()}, **SYS_ANIM}
     for key, v in char_labels(ch).items():
         labels.setdefault(key, v)
     for key, v in shared_labels().items():
+        labels.setdefault(key, v)
+    for key, v in list_labels(ch).items():
         labels.setdefault(key, v)
     anim = entry(elf_u16(PL_TBL_TBL + ch * 2))
     hit = entry(elf_u16(PL_HIT_TBL + ch * 2))
@@ -212,17 +222,59 @@ def main():
     # (plsNN_char_set -> ef_char_set); they can follow a kind list directly, so bound it too
     hdr = [u32(anim, 4 * i) for i in range(2, 6)]
     starts = sorted(set(kinds) | set(hdr)) + [min(u32(anim, s) for s in set(kinds))]
-    for k, ks in enumerate(kinds):
+    lists = list(enumerate(kinds)) + [("proj", hdr[0]), ("eff", hdr[1])]
+
+    def bound(ks):
+        end = min([s for s in starts if s > ks] + [len(anim)])
+        n = 0
+        while ks + 4 * n < end:  # a list also ends where the frame data it points to begins
+            e = u32(anim, ks + 4 * n)
+            if ks < e < end:
+                end = e
+            n += 1
+        return (end - ks) // 4
+
+    # PL_FRAME+0x12 = attached effect animation (efctNN/free*_char_set: ef_char_set(ef,
+    # anim + hdr[3], owner frame+0x12) while the owner's frame has it non-zero)
+    attach = {}
+    for k, ks in lists:
+        if not isinstance(k, int) or ks in kinds[:k]:
+            continue
+        for no in range(bound(ks)):
+            fo = u32(anim, ks + 4 * no)
+            for i in range(256):
+                f = anim[fo + 20 * i: fo + 20 * i + 20]
+                if len(f) < 20:
+                    break
+                if f[0x12]:
+                    attach.setdefault(f[0x12], set()).add(f"{k}/{no}")
+                if f[1] & 0xC0:
+                    break
+    for e, src in attach.items():
+        labels.setdefault(("eff", e), "attached by frame+0x12 of kind/no " + " ".join(sorted(src, key=lambda x: tuple(map(int, x.split("/"))))[:6]) + (" ..." if len(src) > 6 else ""))
+    for k, ks in lists:
         if only is not None and k != only:
             continue
-        if ks in kinds[:k]:
+        if isinstance(k, int) and ks in kinds[:k]:
             print(f"kind {k}: same table as kind {kinds.index(ks)}")
             continue
-        end = min(s for s in starts if s > ks)
-        for no in range((end - ks) // 4):
+        for no in range(bound(ks)):
             summ = []
             fo = u32(anim, ks + 4 * no)
             print(f"kind {k} no {no} @{fo:#x}" + (f"  = {labels[(k, no)]}" if (k, no) in labels else ""))
+            if k == "eff":  # ef_char_set / ef_char_move: 8-byte records (time, flags, b2, b3, sprite, sound)
+                for i in range(256):
+                    f = anim[fo + 8 * i: fo + 8 * i + 8]
+                    if len(f) < 8:
+                        break
+                    tm, fl, b2, b3, spr, snd = struct.unpack_from("<bBbbhh", f)
+                    print(f"  {i:2d} t={tm:3d} fl={fl:02x} spr={spr:#x}" + (f" snd={snd}" if snd != -1 else ""))
+                    if fl & 0x40:
+                        break
+                    if fl & 0x80:
+                        print(f"  -> loop to @{u32(anim, fo + 8 * (i + 1)):#x}")
+                        break
+                continue
             for i in range(256):
                 f = anim[fo + 20 * i: fo + 20 * i + 20]
                 if len(f) < 20:
@@ -236,12 +288,17 @@ def main():
                 line = f"  {i:2d} t={tm:3d} fl={fl:02x} spr={spr:#x} grd={gd:2d} hurt={hs}:{' '.join(parts) or '-'}"
                 if snd != -1:
                     line += f" snd={snd}"
+                if f[0x12]:
+                    line += f" eff={f[0x12]}"
+                a = hit[tbls[4] + 32 * ai: tbls[4] + 32 * ai + 32] if ai else b""
+                if ai and len(a) < 32:
+                    line += f"\n       ATK {ai}: out of range (not a PL_FRAME list?)"
+                    ai = 0
                 if ai:
-                    a = hit[tbls[4] + 32 * ai: tbls[4] + 32 * ai + 32]
                     line += (f"\n       ATK {ai}: box={box(a, 0)} lv={a[8]:#x} hitstop={struct.unpack_from('b', a, 0x10)[0]}"
                              f" kind={a[0x13]} grd_at={struct.unpack_from('b', a, 0x1A)[0]} raw={a[8:].hex(' ')}")
                 print(line)
-                summ.append((tm, fl, ai, hit[tbls[4] + 32 * ai + 9] if ai else 0, hit[tbls[4] + 32 * ai + 0x13] if ai else 0))
+                summ.append((tm, fl, ai, a[9] if ai else 0, a[0x13] if ai else 0))
                 if fl & 0x40:  # terminal frame (held)
                     break
                 if fl & 0x80:  # next record is a jump: u32 offset from the anim base
@@ -250,6 +307,35 @@ def main():
             fd = frame_summary(summ, stun)
             if fd:
                 print("  = " + fd)
+
+
+def list_labels(ch):
+    """("proj"|"eff", no) -> 'fn, fn' from shell_char_set / ef_char_set (+ per-character
+    wrappers) calls in the character's pshlNN / plsNN TUs (charset_calls.list_calls)."""
+    from charset_calls import list_calls, values
+    out = {}
+    import re
+    from charset_calls import arg_values
+    describe = DESCRIBE.get(ch, lambda f: f)
+    spawn = {}  # pshlNN_set / plsNN_set type -> spawning functions of the character
+    for kind in ("pshl", "pls"):
+        for path, i in __import__("charset_calls")._callers(f"{kind}{ch:02x}_set"):
+            caller = path.split("/")[-1][:-2]
+            from charset_calls import _seq, resolve_at
+            seq = _seq(path)
+            v = resolve_at(seq, i, "a1", [x for x in seq[:i + 2] if x[0] != "LABEL"])
+            for t, _ in values(v):
+                spawn.setdefault((kind, t), set()).add(describe(caller))
+    for c, tu, fn, slot, no in list_calls(f"*{ch:02x}*"):
+        if c != ch:
+            continue
+        name = {0x8: "proj", 0xC: "eff"}.get(slot)
+        m = re.match(r"(pshl|pls)[0-9a-f]{2}_(\d\d)_", fn)
+        who = spawn.get((m.group(1), int(m.group(2))), ()) if m else ()
+        who = f" <- {'; '.join(sorted(who))}" if who else ""
+        for n, st in values(no):
+            out.setdefault((name, n), set()).add(f"{fn} {st}".rstrip() + who)
+    return {k: ", ".join(sorted(v)[:4]) + (" ..." if len(v) > 4 else "") for k, v in out.items()}
 
 
 def frame_summary(summ, stun):

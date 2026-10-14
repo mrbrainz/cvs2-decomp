@@ -194,7 +194,7 @@ def _syms():
     return out
 
 
-def table_calls(pat, elf="disc/SLUS_202.46"):
+def table_calls(pat, elf="disc/SLUS_202.46", target="pl_char_set", reg0="$a2", kind_reg="a1"):
     """Fallback for pl_char_set calls whose `no` is unresolved: follow a2 back through register
     moves to its load (lb/lbu/lh/lhu/lw), and read every %lo() table the function references
     at that width. Yields (tu, fn, kind, values, table). Over-approximates (whole table)."""
@@ -210,9 +210,9 @@ def table_calls(pat, elf="disc/SLUS_202.46"):
         if not tbls:
             continue
         for i, (op, a) in enumerate(seq[:-1]):
-            if op != "jal" or a.strip() != "pl_char_set":
+            if op not in ("jal", "j") or a.strip() not in ((target,) if isinstance(target, str) else target):
                 continue
-            reg, width = "$a2", None
+            reg, width, tried_field = reg0, None, False
             for op2, a2 in [seq[i + 1]] + seq[i - 1::-1]:
                 args = [x.strip() for x in a2.split(",")]
                 if not args or args[0] != reg or op2 in STORES or op2.startswith("b") or op2 in STOP:
@@ -220,16 +220,192 @@ def table_calls(pat, elf="disc/SLUS_202.46"):
                 if op2 in ("paddub", "addu", "or", "daddu") and len(args) == 3 and args[2] == "$zero":
                     reg = args[1]
                     continue
+                if op2 in LOADS and re.match(r"0x[0-9A-F]+\(\$(a0|s\d)\)$", args[1]) and not tried_field:
+                    # loaded back from an object field: continue from the matching store
+                    st = [x for x in seq[:i] if x[0] in ("sb", "sh", "sw") and x[1].split(",")[-1].strip() == args[1]]
+                    if st:
+                        reg, tried_field = st[-1][1].split(",")[0].strip(), True
+                        k = seq.index(st[-1])
+                        walk = list(reversed(seq[:k]))
+                        for op3, a3 in walk:
+                            a3s = [x.strip() for x in a3.split(",")]
+                            if a3s and a3s[0] == reg and op3 not in STORES and not op3.startswith("b") and op3 not in STOP:
+                                width = LOADS.get(op3)
+                                break
+                        break
                 width = LOADS.get(op2)
                 break
             if not width:
                 continue
-            kind = resolve_at(seq, i, "a1", [x for x in seq[:i + 2]])
+            kind = resolve_at(seq, i, kind_reg, [x for x in seq[:i + 2]]) if kind_reg else None
             n = struct.calcsize(width)
             for t in tbls:
                 addr, size = syms[t]
                 vals = {struct.unpack_from("<" + width, d, addr - va + off + k)[0] for k in range(0, size - n + 1, n)}
                 yield path.split("/")[-2], path.split("/")[-1][:-2], kind, vals, t
+
+
+# Projectile / effect animation lists: anim file header slot (byte offset) 0x8 = projectiles
+# (shell_char_set(shell, anim + hdr[2], no)), 0xC = effects (ef_char_set(ef, anim + hdr[3], no)).
+# Per-character wrappers plsNN_char_set / pshlNN_char_set(wk, no) do the header lookup.
+LIST_FNS = {"shell_char_set": ("a2", None), "ef_char_set": ("a2", None)}
+
+
+def _owner(tu):
+    """pshlNN / plsNN TU -> character id NN (None for shared code)."""
+    m = re.match(r"(?:pshl|pls|efct|pet|smoke|free)([0-9a-f]{2})$|(?:pshl|pls)([0-9a-f]{2})", tu)
+    return int(m.group(1) or m.group(2), 16) if m else None
+
+
+_SEQ = {}
+
+
+def _seq(path):
+    if path not in _SEQ:
+        seq = []
+        for l in open(path):
+            if l.strip().startswith(".L"):
+                seq.append(("LABEL", l.strip().rstrip(":")))
+            elif m := INS.match(l):
+                seq.append((m.group(1), m.group(2)))
+        _SEQ[path] = seq
+    return _SEQ[path]
+
+
+_CALLERS = None
+
+
+def _callers(fn):
+    """[(path, index of the jal)] for every call to fn in the whole asm tree (cached index)."""
+    global _CALLERS
+    if _CALLERS is None:
+        _CALLERS = {}
+        for path in glob.glob("asm/nonmatchings/*/*.s"):
+            for l in open(path):
+                if "jal " in l:
+                    m = INS.match(l)
+                    if m and m.group(1) == "jal":
+                        _CALLERS.setdefault(m.group(2).strip(), set()).add(path)
+    out = []
+    for path in sorted(_CALLERS.get(fn, ())):
+        seq = _seq(path)
+        out += [(path, i) for i, (op, a) in enumerate(seq[:-1]) if op == "jal" and a.strip() == fn]
+    return out
+
+
+def _param(seq, reg, upto):
+    """If reg holds an incoming argument ($a1..$a3) at seq[upto], return that arg name."""
+    if reg in ("a1", "a2", "a3") and not any(
+            [x.strip() for x in a.split(",")][0] == "$" + reg for op, a in seq[:upto] if op not in STORES and op != "LABEL" and not op.startswith("b")):
+        return reg
+    for op, a in seq[:upto]:
+        args = [x.strip() for x in a.split(",")]
+        if op == "paddub" and args[0] == "$" + reg and args[2] == "$zero" and args[1] in ("$a1", "$a2", "$a3"):
+            return args[1][1:]
+    return None
+
+
+def arg_values(fn, arg, depth=0):
+    """Union of the values every caller passes in arg ($a1..$a3) to fn; follows callers that
+    just forward their own argument (depth 2)."""
+    vals = set()
+    calls = _callers(fn)
+    if not calls or depth > 2:
+        return UNK
+    for path, i in calls:
+        seq = _seq(path)
+        defs = [x for x in seq[:i + 2] if x[0] != "LABEL"]
+        v = resolve_at(seq, i, arg, defs)
+        if v is UNK:
+            p = _param(seq, arg, i)
+            v = arg_values(path.split("/")[-1][:-2], p, depth + 1) if p else UNK
+        if v is UNK:
+            return UNK
+        vals |= v
+    return frozenset(vals)
+
+
+def field_values(tu, off):
+    """Values stored to object field +off (sb/sh) anywhere in TU tu: constants, or arguments of
+    the storing function resolved at its callers."""
+    vals = set()
+    for path in glob.glob(f"asm/nonmatchings/{tu}/*.s"):
+        seq = _seq(path)
+        for i, (op, a) in enumerate(seq):
+            args = [x.strip() for x in a.split(",")]
+            if op in ("sb", "sh") and len(args) == 2 and args[1].startswith(f"{off}(") and not args[1].endswith("($sp)"):
+                r = args[0][1:]
+                if r == "zero":
+                    vals.add((0, 0))
+                    continue
+                v = resolve_at(seq, i, r, [x for x in seq[:i] if x[0] != "LABEL"])
+                if v is UNK:
+                    p = _param(seq, r, i)
+                    v = arg_values(path.split("/")[-1][:-2], p) if p else UNK
+                if v is UNK:
+                    return UNK
+                vals |= v
+    return frozenset(vals) or UNK
+
+
+def list_calls(pat="*"):
+    """Yields (char, tu, fn, slot, no) for projectile/effect animation calls: char from the TU
+    name, slot = header byte offset (8 or 0xC), no = resolved value set (UNK if not)."""
+    for path in sorted(glob.glob(f"asm/nonmatchings/{pat}/*.s")):
+        tu = path.split("/")[-2]
+        ch = _owner(tu)
+        if ch is None:
+            continue
+        seq = []
+        for l in open(path):
+            if l.strip().startswith(".L"):
+                seq.append(("LABEL", l.strip().rstrip(":")))
+            elif m := INS.match(l):
+                seq.append((m.group(1), m.group(2)))
+        fn = path.split("/")[-1][:-2]
+        for i, (op, a) in enumerate(seq[:-1]):
+            if op not in ("jal", "j"):
+                continue
+            callee = a.strip()
+            defs = [x for x in seq[:i + 2] if x[0] != "LABEL"]
+            if re.fullmatch(r"(pls|pshl)[0-9a-f]{2}_char_set", callee):
+                slot, reg = (0xC if callee.startswith("pls") else 0x8), "a1"
+            elif callee in LIST_FNS:
+                reg = "a2"
+                # header slot: last `lw r, 0x8/0xC(base)` before the call
+                slot = 0x8 if callee == "shell_char_set" else 0xC
+                found = False
+                for k, (op2, a2) in reversed(list(enumerate(defs[:-1]))):
+                    mm = re.match(r"\$\w+, (0x8|0xC)\((\$\w+)\)$", a2.strip())
+                    if op2 == "lw" and mm:
+                        # base must be the animation file: `lw base, 0x14(cd)` shortly before
+                        if any(o == "lw" and x.strip() == f"{mm.group(2)}, 0x14(" + x.split("(")[-1].strip()
+                               for o, x in defs[max(0, k - 6):k]):
+                            slot, found = int(mm.group(1), 16), True
+                        break
+                if not found and not re.match(r"(pshl|pls)", tu):
+                    continue  # shared effect TUs often pass their own data, not a header list
+                if fn.endswith("_char_set") and re.match(r"(pls|pshl)[0-9a-f]{2}_char_set$", fn):
+                    continue  # the wrapper itself
+            else:
+                continue
+            v = resolve_at(seq, i, reg, defs) if op == "jal" else UNK
+            if v is UNK:
+                # number read from the object's own field: lb $reg, OFF($obj) -> stores to OFF in the TU
+                for op2, a2 in [seq[i + 1]] + list(reversed(defs[:i])):
+                    a2s = [x.strip() for x in a2.split(",")]
+                    if a2s and a2s[0] == "$" + reg and op2 not in STORES and not op2.startswith("b"):
+                        mm = re.match(r"(0x[0-9A-F]+)\(\$(a0|s\d)\)$", a2s[1]) if len(a2s) == 2 else None
+                        if op2 in ("lb", "lbu", "lh", "lhu") and mm:
+                            v = field_values(tu, mm.group(1))
+                        break
+            if v is UNK:
+                from_tbl = set()
+                for t, f2, _, vals, tbl in table_calls(tu, target=callee, reg0="$" + reg, kind_reg=None):
+                    if f2 == fn:
+                        from_tbl |= {(x, 0) for x in vals if x >= 0}
+                v = frozenset(from_tbl) or UNK
+            yield ch, tu, fn, slot, v
 
 
 if __name__ == "__main__":
