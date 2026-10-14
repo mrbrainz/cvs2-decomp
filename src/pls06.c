@@ -21,7 +21,14 @@ void type00_mov_00276840(PLW *wk) {
     type00_mov_tbl__63_003F0F54[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls06", ty00_m00_00276860);
+void ty00_m00_00276860();
+void ty00_m00_00276860(PLW *wk) {
+    ef_char_move();
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+    }
+}
 
 void pls06_die(PLW *wk) {
     wk->unk_004 += 1;

@@ -12,7 +12,13 @@ INCLUDE_ASM("asm/nonmatchings/net_15BA10", network_mode01);
 
 INCLUDE_ASM("asm/nonmatchings/net_15BA10", network_mode02);
 
-INCLUDE_ASM("asm/nonmatchings/net_15BA10", network_mode03);
+M2C_UNK demo_exit_sub();
+void network_mode03();
+void network_mode03(void) {
+    if (screen_fade_ck() == 0) {
+        demo_exit_sub();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_15BA10", network_mode04);
 

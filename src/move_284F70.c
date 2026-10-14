@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*eff_move_tbl__58_003934F0[])();
 void pl20_eff_move();
 void pl20_eff_die();
@@ -62,7 +63,16 @@ void type_4000(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/move_284F70", move_4000);
 
-INCLUDE_ASM("asm/nonmatchings/move_284F70", move_4001);
+M2C_UNK pl_rate_add_y();
+void move_4001();
+void move_4001(PLW *wk) {
+    pl_rate_add_y();
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        return;
+    }
+    ef_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/move_284F70", type_5000);
 

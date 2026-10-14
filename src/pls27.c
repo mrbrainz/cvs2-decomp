@@ -59,7 +59,14 @@ void type05_move_0028A420(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls27", type05_int_0028A440);
 
-INCLUDE_ASM("asm/nonmatchings/pls27", type05_mov_0028A550);
+void type05_mov_0028A550();
+void type05_mov_0028A550(PLW *wk) {
+    ef_char_move();
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+    }
+}
 
 void pls27_die(PLW *wk) {
     wk->unk_004 += 1;

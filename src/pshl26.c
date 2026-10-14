@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*pshl26_jmp_tbl__44[])();
 void pshl26_move();
 typedef long long s64;
@@ -32,7 +33,15 @@ void pshl26_00_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_00_die0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_00_die1);
+M2C_UNK shell_char_move();
+void pshl26_00_die1();
+void pshl26_00_die1(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+    }
+    shell_char_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_01_move);
 
@@ -84,7 +93,11 @@ INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_04_mov0);
 
 INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_04_mov1);
 
-INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_04_mov2);
+void pshl26_04_mov2();
+void pshl26_04_mov2(PLW *wk) {
+    M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+    M2C_FIELD(wk, s32 *, 0x40) = (s32) (M2C_FIELD(wk, s32 *, 0x40) + wk->unk_094);
+}
 
 extern void (*pshl26_04_die_tbl__385[2])();
 void pshl26_04_die();
@@ -94,7 +107,15 @@ void pshl26_04_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_04_die0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_04_die1);
+void pshl26_04_die1();
+void pshl26_04_die1(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+        wk->unk_002[0] = 0;
+    }
+    shell_char_move();
+}
 
 void pshl26_ers(PLW *wk) {
     Push_hitck();

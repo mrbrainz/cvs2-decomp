@@ -22,7 +22,12 @@ INCLUDE_ASM("asm/nonmatchings/esel", flCreateTextureFromPIC_2);
 
 INCLUDE_ASM("asm/nonmatchings/esel", EasySelectMainMove);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_sub_main);
+extern u8 SelectWork[];
+extern void (*easy_sel_main_jmp__66[])();
+void esel_sub_main();
+void esel_sub_main(void) {
+    easy_sel_main_jmp__66[SelectWork[0]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_init);
 
@@ -204,4 +209,15 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_com_blink00_ini);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_com_blink00_mov);
 
-INCLUDE_ASM("asm/nonmatchings/esel", cs_snd_chrcur);
+M2C_UNK CpSnd_cm_sd_Req(M2C_UNK, s32);
+void cs_snd_chrcur();
+void cs_snd_chrcur(s32 arg0, s32 arg1) {
+    s32 temp_a1;
+
+    temp_a1 = arg1 + 1;
+    if (arg0 != 0) {
+        CpSnd_cm_sd_Req(0x95, temp_a1);
+        return;
+    }
+    CpSnd_cm_sd_Req(0x90, temp_a1);
+}

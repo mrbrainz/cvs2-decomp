@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern u16 tk_dc_sw[];
 s32 tk_sw_on_ck();
 typedef long long s64;
@@ -26,7 +27,20 @@ INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_sw_new_ck);
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", kbdExecServer);
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", Dcon_Work_Init);
+M2C_UNK Work_chain_init(M2C_UNK);
+s32 bg_set(M2C_UNK);
+extern s8 bg_set_flag;
+extern s8 dialog_act;
+extern s8 kbd_act_flag;
+s32 Dcon_Work_Init();
+s32 Dcon_Work_Init(void) {
+    dialog_act = 0;
+    kbd_act_flag = 0;
+    bg_set_flag = 0;
+    Work_chain_init(3);
+    Work_chain_init(5);
+    return bg_set(0);
+}
 
 M2C_UNK sdStreamFadeOutN();
 void CpSnd_BGM_fade_out();

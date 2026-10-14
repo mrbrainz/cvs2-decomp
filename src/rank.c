@@ -1,10 +1,21 @@
 #include "common.h"
+#include "plw.h"
+#include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/rank", get_2d_pan);
 
 INCLUDE_ASM("asm/nonmatchings/rank", get_2d_pan2);
 
-INCLUDE_ASM("asm/nonmatchings/rank", Ranking_demo);
+M2C_UNK GameTransSet(M2C_UNK *);
+M2C_UNK Work_move(M2C_UNK);
+extern u8 draw_dm00[];
+extern void (*rank_demo_jmp__38[])();
+void Ranking_demo();
+void Ranking_demo(void) {
+    rank_demo_jmp__38[Sys->unk_000[2]]();
+    Work_move(5);
+    GameTransSet((void *)draw_dm00);
+}
 
 INCLUDE_ASM("asm/nonmatchings/rank", rank_demo00);
 

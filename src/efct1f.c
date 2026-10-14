@@ -3,7 +3,11 @@
 void efct1f_ers();
 void efct1f_die();
 
-INCLUDE_ASM("asm/nonmatchings/efct1f", efct1f_set);
+void efct1f_set();
+void efct1f_set(PLW *arg0) {
+    free_set_00183310(arg0);
+    efct_set_00183380(arg0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct1f", free_set_00183310);
 

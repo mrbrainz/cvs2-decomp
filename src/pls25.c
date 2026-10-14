@@ -23,7 +23,14 @@ void type01_move_00287BA0(PLW *wk) {
     pls25_ty01_tbl__70[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls25", type01_mov_00287BC0);
+void type01_mov_00287BC0();
+void type01_mov_00287BC0(PLW *wk) {
+    ef_char_move();
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+    }
+}
 
 extern void (*pls25_ty02_tbl__81[])();
 void type02_move_00287C00();

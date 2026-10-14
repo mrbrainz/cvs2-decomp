@@ -12,7 +12,10 @@ s32 _dpflt(void) {
     return dpcmp() < 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/d", _dpfle);
+s32 _dpfle();
+s32 _dpfle(void) {
+    return dpcmp() <= 0;
+}
 
 s32 _dpfge(void) {
     return dpcmp() >= 0;

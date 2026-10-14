@@ -5,7 +5,16 @@ void cont_set_move();
 #include "m2c.h"
 void fade_screen();
 
-INCLUDE_ASM("asm/nonmatchings/continue", ContinueMainMove);
+s32 GameTransSet(M2C_UNK *);
+M2C_UNK Work_move(M2C_UNK);
+extern void (*continue_main_jmp__38[])();
+extern u8 draw_dm00[];
+s32 ContinueMainMove();
+s32 ContinueMainMove(void) {
+    continue_main_jmp__38[Sys->unk_000[3]]();
+    Work_move(5);
+    return GameTransSet((void *)draw_dm00);
+}
 
 INCLUDE_ASM("asm/nonmatchings/continue", continue_init);
 

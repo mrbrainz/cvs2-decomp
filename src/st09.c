@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void st09_00_move();
 typedef long long s64;
 typedef unsigned long long u64;
@@ -15,7 +16,15 @@ INCLUDE_ASM("asm/nonmatchings/st09", flMeltTransInitialize);
 
 INCLUDE_ASM("asm/nonmatchings/st09", flMeltTransChangeData);
 
-INCLUDE_ASM("asm/nonmatchings/st09", flMeltTransTerminate);
+M2C_UNK flReleaseSSHandle(s32);
+extern s32 pl_mt[];
+void flMeltTransTerminate();
+void flMeltTransTerminate(void) {
+    flReleaseSSHandle(pl_mt[4]);
+    flReleaseSSHandle(pl_mt[9]);
+    pl_mt[4] = 0;
+    pl_mt[9] = 0;
+}
 
 void flMeltTransUpdate(void) {
     flUpdateSSSystem();
@@ -23,7 +32,12 @@ void flMeltTransUpdate(void) {
 
 INCLUDE_ASM("asm/nonmatchings/st09", flMeltTrans);
 
-INCLUDE_ASM("asm/nonmatchings/st09", st09_wk_move);
+extern void (*st09_wk_jmp_tbl__38[])();
+void st09_wk_move();
+void st09_wk_move(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 2) = 1;
+    st09_wk_jmp_tbl__38[M2C_FIELD(arg0, s8 *, 0x20)]();
+}
 
 void st09_00_move(void) {
 

@@ -13,7 +13,15 @@ INCLUDE_ASM("asm/nonmatchings/pls04", pls04_int);
 
 INCLUDE_ASM("asm/nonmatchings/pls04", pls04_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pls04", pls04_die);
+void pls04_die();
+void pls04_die(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        pls04_ers();
+        return;
+    }
+    ef_char_move();
+}
 
 void pls04_ers(PLW *wk) {
     Push_work();

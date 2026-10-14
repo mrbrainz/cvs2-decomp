@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*pet1e_mv03_jmp__168[])();
 void pet1e_mv03();
 typedef long long s64;
@@ -52,7 +53,13 @@ INCLUDE_ASM("asm/nonmatchings/pet1e", mv01_01);
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_mv02);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv02_00);
+void mv02_00();
+void mv02_00(void *arg0, void *arg1) {
+    M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+    pet1e_char_set(arg0, (void *)3);
+    M2C_FIELD(arg1, s8 *, 0x3C6) = 0;
+    mv02_01(arg0, arg1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv02_01);
 
@@ -100,7 +107,14 @@ INCLUDE_ASM("asm/nonmatchings/pet1e", mv07_00);
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv07_01);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv07_02);
+void mv07_02();
+void mv07_02(void *arg0) {
+    ef_char_move();
+    if (M2C_FIELD(arg0, s8 *, 0xB3) < 0) {
+        M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+        pet1e_char_set(arg0, 0xE);
+    }
+}
 
 void mv07_03(PLW *wk) {
     ef_char_move();
@@ -116,7 +130,14 @@ INCLUDE_ASM("asm/nonmatchings/pet1e", mv08_00);
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv08_01);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv08_02);
+void mv08_02();
+void mv08_02(void *arg0) {
+    ef_char_move();
+    if (M2C_FIELD(arg0, s8 *, 0xB3) < 0) {
+        M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+        pet1e_char_set(arg0, 0xD);
+    }
+}
 
 void mv08_03(PLW *wk) {
     ef_char_move();
@@ -164,7 +185,15 @@ INCLUDE_ASM("asm/nonmatchings/pet1e", mv0c_00);
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv0c_01);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv0c_02);
+M2C_UNK pet1e_char_set2(void *, M2C_UNK);
+void mv0c_02();
+void mv0c_02(void *arg0) {
+    ef_char_move();
+    if (M2C_FIELD(arg0, s8 *, 0xB3) < 0) {
+        M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+        pet1e_char_set2(arg0, 0xE);
+    }
+}
 
 void mv0c_03(PLW *wk) {
     ef_char_move();

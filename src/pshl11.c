@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void yasakazuki_die();
 s32 Push_hitck();
 void pshl11_ers();
@@ -46,7 +47,15 @@ void pshl11_00_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl11", pshl11_00_die0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl11", pshl11_00_die1);
+M2C_UNK shell_char_move();
+void pshl11_00_die1();
+void pshl11_00_die1(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+    }
+    shell_char_move();
+}
 
 extern void (*pshl11_01_die_tbl__200[2])();
 void pshl11_01_die();

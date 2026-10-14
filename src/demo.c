@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void ngp_check();
 void demo_pal();
 void demo_flush();
@@ -30,7 +31,14 @@ INCLUDE_ASM("asm/nonmatchings/demo", demo_play00);
 
 INCLUDE_ASM("asm/nonmatchings/demo", demo_play01);
 
-INCLUDE_ASM("asm/nonmatchings/demo", demo_rank);
+M2C_UNK Ranking_demo();
+M2C_UNK demo_insert_disp();
+void demo_rank();
+void demo_rank(void) {
+    demo_insert_disp();
+    demo_credit_disp();
+    Ranking_demo();
+}
 
 void demo_auto(void) {
     auto_load();
@@ -66,7 +74,15 @@ void demo_pal(void) {
     Sys->unk_000[2] = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/demo", demo_wait);
+M2C_UNK patch_version_disp();
+extern void (*demo_wait_jmp__145[])();
+void demo_wait();
+void demo_wait(void) {
+    demo_wait_jmp__145[Sys->unk_000[2]]();
+    demo_insert_disp();
+    demo_credit_disp();
+    patch_version_disp();
+}
 
 INCLUDE_ASM("asm/nonmatchings/demo", demo_wait00);
 

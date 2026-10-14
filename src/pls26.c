@@ -43,7 +43,14 @@ void type02_mov_002885D0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls26", ty02_m00);
 
-INCLUDE_ASM("asm/nonmatchings/pls26", ty02_m01);
+void ty02_m01();
+void ty02_m01(PLW *wk) {
+    ef_char_move();
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+    }
+}
 
 extern void (*pls26_ty03_tbl__146[])();
 void type03_move_00288660();
@@ -93,7 +100,14 @@ void type07_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls26", type07_int);
 
-INCLUDE_ASM("asm/nonmatchings/pls26", type07_mov);
+void type07_mov();
+void type07_mov(PLW *wk) {
+    ef_char_move();
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+    }
+}
 
 extern void (*pls26_ty08_tbl__246[])();
 void type08_move();
@@ -111,7 +125,14 @@ void type09_move(PLW *wk) {
     pls26_ty09_tbl__262[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls26", type09_mov);
+void type09_mov();
+void type09_mov(PLW *wk) {
+    ef_char_move();
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+    }
+}
 
 extern void (*pls26_ty0A_tbl__273[])();
 void type0A_move();
@@ -141,7 +162,14 @@ void type0C_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls26", type0C_int);
 
-INCLUDE_ASM("asm/nonmatchings/pls26", type0C_mov);
+void type0C_mov();
+void type0C_mov(PLW *wk) {
+    ef_char_move();
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+    }
+}
 
 extern void (*pls26_ty0D_tbl__328[])();
 void type0D_move();

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*pshl25_00_die_tbl__142[])();
 void pshl25_00_die();
 typedef long long s64;
@@ -34,7 +35,16 @@ INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_00_die0);
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_00_die1);
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_00_die2);
+M2C_UNK shell_char_move();
+void pshl25_00_die2();
+void pshl25_00_die2(PLW *wk) {
+    shell_char_move();
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+        wk->unk_002[0] = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_01_move);
 
@@ -50,7 +60,15 @@ void pshl25_01_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_01_die0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_01_die1);
+void pshl25_01_die1();
+void pshl25_01_die1(PLW *wk) {
+    shell_char_move();
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+        wk->unk_002[0] = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_02_move);
 
@@ -66,7 +84,15 @@ void pshl25_02_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_02_die0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_02_die1);
+void pshl25_02_die1();
+void pshl25_02_die1(PLW *wk) {
+    shell_char_move();
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+        wk->unk_002[0] = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_03_move);
 
@@ -96,7 +122,15 @@ void pshl25_03_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_03_die0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_03_die1);
+void pshl25_03_die1();
+void pshl25_03_die1(PLW *wk) {
+    shell_char_move();
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+        wk->unk_002[0] = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_04_move);
 
@@ -128,7 +162,15 @@ void pshl25_05_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_05_die0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_05_die1);
+void pshl25_05_die1();
+void pshl25_05_die1(PLW *wk) {
+    shell_char_move();
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+        wk->unk_002[0] = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_06_move);
 
@@ -144,7 +186,15 @@ void pshl25_06_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_06_die0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_06_die1);
+void pshl25_06_die1();
+void pshl25_06_die1(PLW *wk) {
+    shell_char_move();
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+        wk->unk_002[0] = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_07_move);
 

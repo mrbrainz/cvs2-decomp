@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void pl20_win0();
 extern void (*pl20_sp0_tbl__412[])();
 void pl20_sp0();
@@ -24,7 +25,13 @@ void pl20_win0(PLW *wk) {
     pl_char_set(wk, 0, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_win1);
+void pl20_win1();
+void pl20_win1(PLW *wk) {
+    if (Sys->unk_125 == 0) {
+        wk->step += 1;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_win2);
 
@@ -144,11 +151,32 @@ void pl20_sp6(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp60);
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp61);
+void pl20_sp61();
+void pl20_sp61(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        pl_char_set(wk, 2, 0x33);
+    }
+    pl_char_move(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp62);
+void pl20_sp62();
+void pl20_sp62(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        pl_char_set(wk, 2, 0x34);
+    }
+    pl_char_move(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp63);
+void pl20_sp63();
+void pl20_sp63(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        pl_char_set(wk, 2, 0x37);
+    }
+    pl_char_move(wk);
+}
 
 extern void (*pl20_sp7_tbl__560[])();
 void pl20_sp7();
@@ -160,11 +188,27 @@ INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp70);
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp71);
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp72);
+M2C_UNK super_time_set(PLW *);
+void pl20_sp72();
+void pl20_sp72(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 >= 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 0;
+        super_time_set(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp73);
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp74);
+void pl20_sp74();
+void pl20_sp74(PLW *wk) {
+    pl20_ratex_sub(wk);
+    if (wk->unk_090 < 0) {
+        wk->step += 1;
+    }
+    pl_char_move(wk);
+}
 
 extern void (*pl20_sp8_tbl__593[])();
 void pl20_sp8();
@@ -180,7 +224,13 @@ INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp82);
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp83);
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp84);
+void pl20_sp84();
+void pl20_sp84(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp85);
 
@@ -196,7 +246,16 @@ void pl20_spc(PLW *wk) {
     pl20_spc_tbl__669[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_spc0);
+void pl20_spc0();
+void pl20_spc0(PLW *wk) {
+    wk->step += 1;
+    wk->unk_195[3] = 1;
+    wk->unk_090 = 0x68000;
+    wk->unk_098 = -0x5800;
+    wk->unk_094 = 0xC0000;
+    wk->unk_09C = -0x12000;
+    pl_char_set(wk, 2, 7);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_spc1);
 
@@ -213,7 +272,13 @@ void pl20_nage0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_nage1);
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_nage10);
+void pl20_nage10();
+void pl20_nage10(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (wk->dir + 1) & 1;
+    wk->unk_1B6 = ((s8) wk->unk_1B6 + 1) & 1;
+    pl_char_set(wk, 2, 5);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_nage11);
 

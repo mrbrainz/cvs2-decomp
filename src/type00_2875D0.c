@@ -10,7 +10,13 @@ void type00_move_002875D0(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/type00_2875D0", type00_int_002875F0);
 
-INCLUDE_ASM("asm/nonmatchings/type00_2875D0", type00_mov_002876D0);
+void type00_mov_002876D0();
+void type00_mov_002876D0(void *arg0) {
+    ef_char_move();
+    if (M2C_FIELD(arg0, s8 *, 0xB3) < 0) {
+        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+    }
+}
 
 extern void (*type01_jmp_tbl__149[])();
 void type01_move_00287710();

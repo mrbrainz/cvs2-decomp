@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*pshl19_00_jmp_tbl__52[])();
 void pshl19_00_move();
 typedef long long s64;
@@ -32,7 +33,16 @@ void pshl19_00_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl19", pshl19_00_die0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl19", pshl19_00_die1);
+M2C_UNK shell_char_move();
+void pshl19_00_die1();
+void pshl19_00_die1(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+        wk->unk_002[0] = 0;
+    }
+    shell_char_move();
+}
 
 extern void (*pshl19_01_jmp_tbl__106[])();
 void pshl19_01_move();
@@ -52,7 +62,15 @@ void pshl19_01_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl19", pshl19_01_die0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl19", pshl19_01_die1);
+void pshl19_01_die1();
+void pshl19_01_die1(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+        wk->unk_002[0] = 0;
+    }
+    shell_char_move();
+}
 
 extern void (*pshl19_02_jmp_tbl__164[])();
 void pshl19_02_move();
@@ -62,7 +80,14 @@ void pshl19_02_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl19", pshl19_02_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl19", pshl19_02_mov);
+s32 pshl_hit_stop_ck();
+extern void (*pshl19_02_mov_tbl__180[2])();
+void pshl19_02_mov();
+void pshl19_02_mov(PLW *wk) {
+    if (pshl_hit_stop_ck() == 0) {
+        pshl19_02_mov_tbl__180[wk->unk_005](wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl19", pshl19_02_mov0);
 
@@ -88,7 +113,13 @@ void pshl19_03_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl19", pshl19_03_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl19", pshl19_03_mov);
+extern void (*pshl19_03_jmp_tblb__254[2])();
+void pshl19_03_mov();
+void pshl19_03_mov(PLW *wk) {
+    if (pshl_hit_stop_ck() == 0) {
+        pshl19_03_jmp_tblb__254[wk->step](wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl19", pshl19_03_mov00);
 

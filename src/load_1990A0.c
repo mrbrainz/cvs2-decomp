@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 typedef long long s64;
 typedef unsigned long long u64;
 typedef s32 M2C_UNK;
@@ -13,7 +14,13 @@ void load_req_win_message();
 
 INCLUDE_ASM("asm/nonmatchings/load_1990A0", light_set_stage);
 
-INCLUDE_ASM("asm/nonmatchings/load_1990A0", load);
+M2C_UNK load_set(s32);
+M2C_UNK load_sub();
+void load();
+void load(s32 arg0) {
+    load_sub();
+    load_set(arg0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/load_1990A0", load_player);
 

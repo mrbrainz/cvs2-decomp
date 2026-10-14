@@ -61,7 +61,13 @@ INCLUDE_ASM("asm/nonmatchings/pls22", pls22_move2);
 
 INCLUDE_ASM("asm/nonmatchings/pls22", pls22_int2);
 
-INCLUDE_ASM("asm/nonmatchings/pls22", pls22_mov2);
+void pls22_mov2();
+void pls22_mov2(PLW *wk) {
+    ef_char_move();
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls22", pls22_init_comn);
 

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void auto_load0f();
 void auto_load0e();
 
@@ -13,7 +14,18 @@ INCLUDE_ASM("asm/nonmatchings/auto", auto_load_disp);
 
 INCLUDE_ASM("asm/nonmatchings/auto", yes_no_check);
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load00);
+M2C_UNK next_auto_load(M2C_UNK);
+extern s32 msg_no_003F2860;
+void auto_load00();
+void auto_load00(void) {
+    Sys->unk_03B[0x11] = 0;
+    Sys->unk_03B[0x10] = 0;
+    Sys->unk_03B[7] = 1;
+    msg_no_003F2860 = 0;
+    nfInit(0);
+    next_auto_load(0x14);
+    M2C_FIELD(Sys, s16 *, 0xC) = 0x3C;
+}
 
 INCLUDE_ASM("asm/nonmatchings/auto", auto_load01);
 

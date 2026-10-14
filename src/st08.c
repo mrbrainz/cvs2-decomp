@@ -1,8 +1,14 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void st08_00_move();
 
-INCLUDE_ASM("asm/nonmatchings/st08", st08_wk_move);
+extern void (*st08_wk_jmp_tbl__38[])();
+void st08_wk_move();
+void st08_wk_move(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 2) = 1;
+    st08_wk_jmp_tbl__38[M2C_FIELD(arg0, s8 *, 0x20)]();
+}
 
 void st08_00_move(void) {
 

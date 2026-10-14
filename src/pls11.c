@@ -43,13 +43,47 @@ INCLUDE_ASM("asm/nonmatchings/pls11", yami_kasu11_int);
 
 INCLUDE_ASM("asm/nonmatchings/pls11", pls11_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pls11", pls11_fr_1_mov);
+void pls11_fr_1_mov();
+void pls11_fr_1_mov(PLW *wk) {
+    if (wk->owner->frm_03 < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+        return;
+    }
+    ef_char_move();
+    pls11_fr_1_pos_set(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pls11", pls11_fr_2_mov);
+void pls11_fr_2_mov();
+void pls11_fr_2_mov(PLW *wk) {
+    if ((s8) wk->owner->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+        return;
+    }
+    ef_char_move();
+}
 
-INCLUDE_ASM("asm/nonmatchings/pls11", pls11_fr_3_mov);
+void pls11_fr_3_mov();
+void pls11_fr_3_mov(PLW *wk) {
+    if (wk->owner->frm_02 == 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+        return;
+    }
+    pls11_fr_3_pos_set(wk);
+    ef_char_move(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pls11", exp11_mov);
+void exp11_mov();
+void exp11_mov(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+        return;
+    }
+    ef_char_move();
+}
 
 void pls11_die(PLW *wk) {
     wk->unk_004 += 1;

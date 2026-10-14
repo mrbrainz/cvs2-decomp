@@ -23,9 +23,17 @@ INCLUDE_ASM("asm/nonmatchings/ge", groove_edit00_sub);
 
 INCLUDE_ASM("asm/nonmatchings/ge", groove_edit01);
 
-INCLUDE_ASM("asm/nonmatchings/ge", groove_edit02);
+extern void (*groove_mode_jp__190[])();
+void groove_edit02();
+void groove_edit02(void) {
+    groove_mode_jp__190[Sys->unk_000[5]]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/ge", mode_edit);
+extern void (*mode_edit__195[])();
+void mode_edit();
+void mode_edit(void) {
+    mode_edit__195[Sys->unk_000[4]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", mode_edit_0000);
 
@@ -51,7 +59,15 @@ INCLUDE_ASM("asm/nonmatchings/ge", ge_warning_disp);
 
 INCLUDE_ASM("asm/nonmatchings/ge", mode_edit_0008);
 
-INCLUDE_ASM("asm/nonmatchings/ge", mode_edit_0009);
+void mode_edit_0009();
+void mode_edit_0009(void) {
+    M2C_FIELD(Sys, s16 *, 0xA) = (s16) (M2C_FIELD(Sys, s16 *, 0xA) - 1);
+    if (M2C_FIELD(Sys, s16 *, 0xA) <= 0) {
+        Sys->unk_000[3] = 1;
+        M2C_FIELD(Sys, s16 *, 0xE) = 1;
+        Sys->unk_000[4] = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", mode_save);
 
@@ -61,7 +77,19 @@ INCLUDE_ASM("asm/nonmatchings/ge", groove_edit03);
 
 INCLUDE_ASM("asm/nonmatchings/ge", groove_edit04);
 
-INCLUDE_ASM("asm/nonmatchings/ge", groove_edit05);
+M2C_UNK Work_chain_init(M2C_UNK);
+M2C_UNK demo_exit_sub();
+M2C_UNK restore_groove_work(M2C_UNK);
+void groove_edit05();
+void groove_edit05(void) {
+    M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) - 1);
+    if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+        Sys->unk_000[1] = 0;
+        Work_chain_init(5);
+        restore_groove_work(2);
+        demo_exit_sub();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", copy_gr_sub);
 

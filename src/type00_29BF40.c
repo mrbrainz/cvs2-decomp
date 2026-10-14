@@ -33,7 +33,16 @@ void type00_die(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/type00_29BF40", type00_die_int);
 
-INCLUDE_ASM("asm/nonmatchings/type00_29BF40", type00_die_mov);
+M2C_UNK shell_char_move();
+void type00_die_mov();
+void type00_die_mov(void *arg0) {
+    if (M2C_FIELD(arg0, s8 *, 0xB3) < 0) {
+        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+        M2C_FIELD(arg0, s8 *, 5) = 0;
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+    }
+    shell_char_move();
+}
 
 extern void (*type01_move_jmp_tbl__100[])();
 void type01_move_0029C3B0();

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 s32 ef_zanzo_int();
 void ef_zanzo_int01();
 s32 Push_work();
@@ -35,7 +36,14 @@ void ef_zanzo_int01(void) {
     ef_zanzo_int();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_int05);
+void ef_zanzo_int05();
+void ef_zanzo_int05(void *arg0) {
+    ef_zanzo_int();
+    M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 0x400);
+    M2C_FIELD(arg0, s32 *, 0x64) = 0;
+    M2C_FIELD(arg0, s32 *, 0x68) = 0x3F2DADAE;
+    M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
+}
 
 typedef long long s64;
 typedef unsigned long long u64;
@@ -113,7 +121,16 @@ INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_mov03);
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_mov04);
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_mov05);
+M2C_UNK ef_zanzo_mov();
+void ef_zanzo_mov05();
+void ef_zanzo_mov05(void *arg0) {
+    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), s16 *, 0x15A) == 0) {
+        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+        return;
+    }
+    ef_zanzo_mov();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_mov06);
 

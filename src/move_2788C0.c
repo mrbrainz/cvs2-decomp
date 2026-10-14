@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*eff_move_tbl__57[])();
 void pl0e_eff_move();
 void pl0e_eff_die();
@@ -24,7 +25,14 @@ INCLUDE_ASM("asm/nonmatchings/move_2788C0", move_0000);
 
 INCLUDE_ASM("asm/nonmatchings/move_2788C0", move_0001);
 
-INCLUDE_ASM("asm/nonmatchings/move_2788C0", move_0002);
+void move_0002();
+void move_0002(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        return;
+    }
+    ef_char_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/move_2788C0", type_0004);
 
@@ -32,7 +40,16 @@ INCLUDE_ASM("asm/nonmatchings/move_2788C0", move_0400);
 
 INCLUDE_ASM("asm/nonmatchings/move_2788C0", move_0401);
 
-INCLUDE_ASM("asm/nonmatchings/move_2788C0", move_0402);
+M2C_UNK pl_jump_sub();
+void move_0402();
+void move_0402(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        return;
+    }
+    pl_jump_sub();
+    ef_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/move_2788C0", type_0005);
 
@@ -40,7 +57,14 @@ INCLUDE_ASM("asm/nonmatchings/move_2788C0", type_0006);
 
 INCLUDE_ASM("asm/nonmatchings/move_2788C0", move_0600);
 
-INCLUDE_ASM("asm/nonmatchings/move_2788C0", move_0601);
+void move_0601();
+void move_0601(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        return;
+    }
+    ef_char_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/move_2788C0", type_0007);
 

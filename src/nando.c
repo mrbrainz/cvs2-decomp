@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void stage_vs_nando();
 void point_change();
 s32 nando_cut();
@@ -12,7 +13,16 @@ INCLUDE_ASM("asm/nonmatchings/nando", training_nando_check);
 
 INCLUDE_ASM("asm/nonmatchings/nando", nando_set_sub);
 
-INCLUDE_ASM("asm/nonmatchings/nando", stage_nando);
+M2C_UNK nando_set_sub();
+s32 training_nando_check();
+void stage_nando();
+void stage_nando(void) {
+    if (training_nando_check() != 0) {
+        nando_set_sub();
+        return;
+    }
+    stage_vs_nando();
+}
 
 INCLUDE_ASM("asm/nonmatchings/nando", round_nando);
 
@@ -35,11 +45,24 @@ void point_change(void) {
 
 INCLUDE_ASM("asm/nonmatchings/nando", clr_nando);
 
-INCLUDE_ASM("asm/nonmatchings/nando", timer_nando);
+extern s16 nando_timer;
+void timer_nando();
+void timer_nando(void) {
+    nando_timer -= 1;
+    if (nando_timer <= 0) {
+        nando_timer = 0x780;
+        nando_calc(8);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/nando", nando_limit);
 
-INCLUDE_ASM("asm/nonmatchings/nando", nando_em_set);
+M2C_UNK nando_em_set_sub(PLW *);
+void nando_em_set();
+void nando_em_set(void) {
+    nando_em_set_sub(player_work);
+    nando_em_set_sub(&player_work[1]);
+}
 
 INCLUDE_ASM("asm/nonmatchings/nando", nando_em_set_sub);
 
@@ -56,22 +79,51 @@ INCLUDE_ASM("asm/nonmatchings/nando", round_end_nando);
 
 INCLUDE_ASM("asm/nonmatchings/nando", nando_check_ck);
 
-INCLUDE_ASM("asm/nonmatchings/nando", nage_nando);
+s32 nando_check_ck();
+void nage_nando();
+void nage_nando(void) {
+    if (nando_check_ck() == 0) {
+        nando_calc(1);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/nando", special_nando);
+void special_nando();
+void special_nando(void) {
+    if (nando_check_ck() == 0) {
+        nando_calc(2);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/nando", super_nando);
 
-INCLUDE_ASM("asm/nonmatchings/nando", atemi_nando);
+s32 nando_check_ck();
+void atemi_nando();
+void atemi_nando(void) {
+    if (nando_check_ck() == 0) {
+        nando_calc(4);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/nando", combo_nando);
 
 INCLUDE_ASM("asm/nonmatchings/nando", touroku_nando);
 
-INCLUDE_ASM("asm/nonmatchings/nando", em_level_set);
+M2C_UNK em_level_sub(PLW *);
+void em_level_set();
+void em_level_set(void) {
+    em_level_sub(player_work);
+    em_level_sub(&player_work[1]);
+}
 
 INCLUDE_ASM("asm/nonmatchings/nando", em_level_sub);
 
 INCLUDE_ASM("asm/nonmatchings/nando", oni_tbl_set);
 
-INCLUDE_ASM("asm/nonmatchings/nando", oni_country);
+void oni_country();
+void oni_country(void) {
+    if (player_work->unk_549 != 0) {
+        player_work->unk_3C2[0xE1] = 0x40;
+        return;
+    }
+    player_work[1].unk_3C2[0xE1] = 0x40;
+}

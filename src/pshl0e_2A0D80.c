@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 s32 Push_hitck();
 void pshl0e_000_ers();
 
@@ -27,7 +28,16 @@ void pshl0e_000_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl0e_2A0D80", pshl0e_000_die0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl0e_2A0D80", pshl0e_000_die1);
+M2C_UNK shell_char_move();
+void pshl0e_000_die1();
+void pshl0e_000_die1(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+        wk->unk_002[0] = 0;
+    }
+    shell_char_move();
+}
 
 extern void (*pshl0e_es_die_tbl__152[2])();
 void pshl0e_es_die();

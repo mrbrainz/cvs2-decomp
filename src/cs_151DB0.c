@@ -36,7 +36,14 @@ INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_main_menu06);
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_main_menu08);
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_main_menu09);
+s32 memory_card_move(M2C_UNK);
+void cs_main_menu09();
+void cs_main_menu09(void) {
+    if (memory_card_move(1) != 0) {
+        Sys->unk_000[1] = 6;
+        M2C_FIELD(Sys, s16 *, 8) = 2;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", mode_enable_sub);
 

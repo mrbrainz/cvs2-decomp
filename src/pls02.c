@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*type00_mov_tbl__68[])();
 void type00_mov();
 void pls02_ers();
@@ -27,7 +28,17 @@ INCLUDE_ASM("asm/nonmatchings/pls02", ty00_m01);
 
 INCLUDE_ASM("asm/nonmatchings/pls02", ty00_m02);
 
-INCLUDE_ASM("asm/nonmatchings/pls02", ty00_m03);
+M2C_UNK pl_rate_add(PLW *);
+s32 screen_lr_ck(PLW *);
+void ty00_m03();
+void ty00_m03(PLW *wk) {
+    ef_char_move();
+    pl_rate_add(wk);
+    if (screen_lr_ck(wk) == 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+    }
+}
 
 void pls02_die(PLW *wk) {
     wk->unk_004 += 1;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void pl28_win0();
 void pl28_sp70();
 void pl28_sp30();
@@ -30,7 +31,13 @@ void pl28_win0(PLW *wk) {
     pl_char_set(wk, 0, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_win1);
+void pl28_win1();
+void pl28_win1(PLW *wk) {
+    if (Sys->unk_125 == 0) {
+        wk->step += 1;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_win2);
 
@@ -163,11 +170,26 @@ void pl28_sp4(PLW *wk) {
     pl28_sp4_tbl__479[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp40);
+M2C_UNK combo_calc();
+void pl28_sp40();
+void pl28_sp40(PLW *wk) {
+    wk->step += 1;
+    combo_calc();
+    pl_char_set(wk, 2, 0x16);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp41);
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp42);
+M2C_UNK super_time_set(PLW *);
+void pl28_sp42();
+void pl28_sp42(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 0;
+        super_time_set(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp43);
 
@@ -177,17 +199,36 @@ void pl28_sp5(PLW *wk) {
     pl28_sp5_tbl__506[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp50);
+void pl28_sp50();
+void pl28_sp50(PLW *wk) {
+    wk->step += 1;
+    combo_calc();
+    pl_char_set(wk, 2, 0x1F);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp51);
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp52);
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp53);
+void pl28_sp53();
+void pl28_sp53(PLW *wk) {
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp54);
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp55);
+M2C_UNK catch_hosei0(PLW *);
+void pl28_sp55();
+void pl28_sp55(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        catch_hosei0(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp56);
 
@@ -197,7 +238,15 @@ void pl28_sp6(PLW *wk) {
     pl28_sp6_tbl__555[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp60);
+M2C_UNK provoke_gauge_up();
+void pl28_sp60();
+void pl28_sp60(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1AF = 0;
+    wk->unk_1B7 = 0;
+    provoke_gauge_up();
+    pl_char_set(wk, 2, 0);
+}
 
 extern void (*pl28_sp7_tbl__564[2])();
 void pl28_sp7();
@@ -216,4 +265,14 @@ INCLUDE_ASM("asm/nonmatchings/pl28", pl28_nage0);
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_nage1);
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_nage2);
+void pl28_nage2();
+void pl28_nage2(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        if (wk->unk_1DA[2] == 0) {
+            wk->dir ^= 1;
+        }
+        pl_to_normal();
+        return;
+    }
+    pl_char_move(wk);
+}

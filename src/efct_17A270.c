@@ -3,23 +3,59 @@
 void efct_ers();
 void efct_die();
 
-INCLUDE_ASM("asm/nonmatchings/efct_17A270", efct01_set);
+void efct01_set();
+void efct01_set(PLW *arg0) {
+    free_set(arg0);
+    efct_set(arg0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/efct_17A270", efct0f_set);
+void efct0f_set();
+void efct0f_set(PLW *arg0) {
+    free_set(arg0);
+    efct_set(arg0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/efct_17A270", efct1e_set);
+void efct1e_set();
+void efct1e_set(PLW *wk) {
+    free_set(wk);
+    efct_set(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/efct_17A270", efct22_set);
+void efct22_set();
+void efct22_set(PLW *arg0) {
+    free_set(arg0);
+    efct_set(arg0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/efct_17A270", efct25_set);
+void efct25_set();
+void efct25_set(PLW *arg0) {
+    free_set(arg0);
+    efct_set(arg0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/efct_17A270", efct26_set);
+void efct26_set();
+void efct26_set(PLW *arg0) {
+    free_set(arg0);
+    efct_set(arg0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/efct_17A270", efct29_set);
+void efct29_set();
+void efct29_set(PLW *arg0) {
+    free_set(arg0);
+    efct_set(arg0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/efct_17A270", efct2b_set);
+void efct2b_set();
+void efct2b_set(PLW *arg0) {
+    free_set(arg0);
+    efct_set(arg0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/efct_17A270", efct2c_set);
+void efct2c_set();
+void efct2c_set(PLW *wk) {
+    free_set(wk);
+    efct_set(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct_17A270", free_set);
 
