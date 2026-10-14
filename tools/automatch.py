@@ -37,8 +37,33 @@ def prototypes():
     return decl
 
 
-def context(decl, fn, plw_arg, tu_fns=()):
-    body = HDR + "\n".join(v for k, v in decl.items() if k != fn)
+def passthrough_protos(decl, fn, asm_text):
+    """Prototypes for the 'pass-through' variant: each unknown callee gets as many void* params
+    as the highest $aN written before its call; fn gets the lower $aN it never writes."""
+    ins = [(m.group(1), m.group(2)) for m in re.finditer(r"/\*.*?\*/\s+(\S+)\s*(.*)", asm_text)]
+    written, need, out = set(), 0, []
+    for op, a in ins:
+        args = [x.strip() for x in a.split(",")]
+        if op in ("jal", "j") and not args[0].startswith(".L"):
+            continue
+        if args and re.fullmatch(r"\$a[0-3]", args[0]) and not op.startswith(("s", "b")):
+            written.add(int(args[0][2]))
+    for k, (op, a) in enumerate(ins):
+        if op in ("jal", "j") and not a.strip().startswith(".L") and a.strip() not in decl and a.strip() != fn:
+            seen = {int(x[2]) for op2, a2 in ins[:k + 2] for x in [a2.split(",")[0].strip()]
+                    if re.fullmatch(r"\$a[0-3]", x) and not op2.startswith(("s", "b", "j"))}
+            n = max(seen | {-1}) + 1
+            n = max(n, max((i + 1 for i in range(4) if i not in written and i < n), default=0))
+            out.append(f"void {a.strip()}({', '.join(['void *'] * n) or 'void'});")
+            need = max(need, n)
+    params = [i for i in range(need) if i not in written]
+    if params and params == list(range(len(params))) and fn not in decl:
+        out.append(f"void {fn}({', '.join(f'void *a{i}' for i in params)});")
+    return "\n".join(dict.fromkeys(out))
+
+
+def context(decl, fn, plw_arg, tu_fns=(), extra=""):
+    body = HDR + "\n".join(v for k, v in decl.items() if k != fn) + "\n" + extra
     if plw_arg:
         # this function and the TU's other undeclared functions: guess `void f(PLW *wk)` so m2c
         # passes wk explicitly (cmpfn rejects the guess if it changes codegen)
@@ -69,11 +94,11 @@ def m2c_asm(asm):
 
 
 def m2c(asm):
-    r = sh(f"{PY} tools/m2c/m2c.py -t mipsel-gcc-c --context {OUT}/ctx.h {m2c_asm(asm)}")
+    r = sh(f"{PY} tools/m2c/m2c.py -t mipsel-gcc-c --valid-syntax --context {OUT}/ctx.h {m2c_asm(asm)}")
     return r.stdout
 
 
-def fixup(code):
+def fixup(code, asm_text=""):
     """Make m2c output compilable: '?' externs -> s32, macros from m2c_macros.h."""
     if "M2C_ERROR" in code or "Decompilation failure" in code:
         return None
@@ -87,8 +112,27 @@ def fixup(code):
             l = l.replace("?", "s32")
         out.append(l)
     code = "\n".join(out) + "\n"
-    if "M2C_" in code:
-        code = open("tools/m2c/m2c_macros.h").read() + "\n" + code
+    # unknown globals only used via M2C_FIELD(&X, ...) and not gp-relative in the asm: large
+    # objects -> unsized array (a <= 8-byte scalar would be placed in .sdata/.sbss)
+    for m in re.finditer(r"^extern M2C_UNK\w* (\w+);$", code, re.M):
+        x = m.group(1)
+        uses = re.findall(rf"[&\w]*\b{x}\b", code.replace(m.group(0), ""))
+        if uses and all(u == "&" + x for u in uses) and f"%gp_rel({x}" not in asm_text:
+            acc = re.findall(rf"M2C_FIELD\(&{x}, (\w+) \*, (0x[0-9A-Fa-f]+|\d+)\)", code)
+            size = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4, "f32": 4}
+            types = {t for t, _ in acc}
+            if len(types) == 1 and next(iter(types)) in size and len(acc) == len(uses) \
+                    and all(int(o, 0) % size[t] == 0 for t, o in acc):
+                # same element type everywhere: `X[i]` lets MWCC fold the offset into %lo(X+off)
+                t = next(iter(types))
+                code = code.replace(m.group(0), f"extern {t} {x}[];")
+                code = re.sub(rf"M2C_FIELD\(&{x}, {t} \*, (0x[0-9A-Fa-f]+|\d+)\)",
+                              lambda mm: f"{x}[{int(mm.group(1), 0) // size[t]}]", code)
+            else:
+                code = code.replace(m.group(0), f"extern u8 {x}[];")
+                code = re.sub(rf"&{x}\b", f"(void *){x}", code)
+    if "M2C_" in code:  # --valid-syntax macros for unknown types/fields
+        code = "typedef long long s64;\ntypedef unsigned long long u64;\n" + open("tools/m2c/m2c_macros.h").read() + "\n" + code
     return HDR + code
 
 
@@ -128,30 +172,46 @@ def learn_fields(code, asm):
 
 
 def try_one(decl, fn, tu, asm, learn, tu_fns=()):
-    for attempt in range(2):
-        code = None
-        for plw_arg in ((True, False) if PLW_TUS.match(tu) else (False,)):
-            if not context(decl, fn, plw_arg, tu_fns):
-                return "ctx"
+    """Draft with each context variant (TU functions guessed as `void f(PLW *)`, or not), compile
+    and compare each; keep the best (MATCH, else fewest diff lines) in OUT/<fn>.c."""
+    asm_text = open(asm).read()
+    best = None  # (rank, status, code)
+    for attempt in range(2 if learn else 1):
+        learned = False
+        variants = [(True, ""), (False, "")] if PLW_TUS.match(tu) else [(False, "")]
+        variants.append((False, passthrough_protos(decl, fn, asm_text)))
+        for plw_arg, extra in variants:
+            if not context(decl, fn, plw_arg, tu_fns, extra):
+                continue
             raw = m2c(asm)
             if learn and attempt == 0 and learn_fields(raw, asm):
-                break  # struct changed: redo with the new fields
-            code = fixup(raw)
-            if code and not re.search(r"->unk[0-9A-F]+\b|arg\d->", code):
+                learned = True
                 break
-        else:
-            pass
-        if code is None or re.search(r"->unk[0-9A-F]+\b", code):
-            if learn and attempt == 0:
-                continue
-            return "m2c"
-        src = f"{OUT}/{fn}.c"
-        open(src, "w").write(code)
-        r = sh(f"{PY} tools/cmpfn.py {asm} {src} '-c -O3,p'")
-        if r.returncode:
-            return "compile"
-        return "MATCH" if "MATCH" in r.stdout else "diff=" + r.stdout.split(":")[-1].split()[0]
-    return "m2c"
+            code = fixup(raw, asm_text)
+            if code is None:
+                st, rank = "m2c", 3
+            else:
+                src = f"{OUT}/{fn}.c"
+                open(src, "w").write(code)
+                r = sh(f"{PY} tools/cmpfn.py {asm} {src} '-c -O3,p'")
+                if r.returncode:
+                    st, rank = "compile", 2
+                elif "MATCH" in r.stdout:
+                    st, rank = "MATCH", 0
+                else:
+                    n = int(r.stdout.split(":")[-1].split()[0])
+                    st, rank = f"diff={n}", 1 + n / 1e6
+            if best is None or rank < best[0]:
+                best = (rank, st, code)
+            if st == "MATCH":
+                break
+        if not learned:
+            break
+    if best is None:
+        return "ctx"
+    if best[2]:
+        open(f"{OUT}/{fn}.c", "w").write(best[2])
+    return best[1]
 
 
 def cmd_try(a):
