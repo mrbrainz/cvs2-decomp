@@ -64,7 +64,11 @@ INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_03_move);
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_03_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_03_mov);
+extern void (*pshl25_03_mov_tbl__289[])();
+void pshl25_03_mov();
+void pshl25_03_mov(PLW *wk) {
+    pshl25_03_mov_tbl__289[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_03_00);
 
@@ -86,7 +90,11 @@ INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_04_move);
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_04_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_04_mov);
+extern void (*pshl25_04_mov_tbl__389[])();
+void pshl25_04_mov();
+void pshl25_04_mov(PLW *wk) {
+    pshl25_04_mov_tbl__389[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_04_00);
 

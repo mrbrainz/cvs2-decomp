@@ -22,7 +22,11 @@ void pl29_init(PLW *wk) {
     efct29_set();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_win);
+extern void (*pl29_win_tbl__42[])();
+void pl29_win();
+void pl29_win(PLW *wk) {
+    pl29_win_tbl__42[wk->step]();
+}
 
 void pl29_win0(PLW *wk) {
     wk->step += 1;
@@ -34,7 +38,11 @@ INCLUDE_ASM("asm/nonmatchings/pl29", pl29_win1);
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_win2);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_win3);
+extern void (*win_move_tbl__72[])();
+void pl29_win3();
+void pl29_win3(PLW *wk) {
+    win_move_tbl__72[wk->unk_01C[4]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_win_type0);
 
@@ -145,7 +153,11 @@ INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp00);
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp01);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp1);
+extern void (*pl29_sp1_tbl__570[])();
+void pl29_sp1();
+void pl29_sp1(PLW *wk) {
+    pl29_sp1_tbl__570[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp10);
 
@@ -155,7 +167,11 @@ INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp12);
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp13);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp2);
+extern void (*pl29_sp2_tbl__607[])();
+void pl29_sp2();
+void pl29_sp2(PLW *wk) {
+    pl29_sp2_tbl__607[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp20);
 
@@ -167,7 +183,11 @@ INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp23);
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp24);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp3);
+extern void (*pl29_sp3_tbl__669[])();
+void pl29_sp3();
+void pl29_sp3(PLW *wk) {
+    pl29_sp3_tbl__669[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp30);
 
@@ -179,7 +199,11 @@ INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp33);
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp34);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp4);
+extern void (*pl29_sp4_tbl__772[])();
+void pl29_sp4();
+void pl29_sp4(PLW *wk) {
+    pl29_sp4_tbl__772[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp40);
 
@@ -199,7 +223,11 @@ INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp4_key_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp4_key_ck2);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp5);
+extern void (*pl29_sp5_tbl__896[])();
+void pl29_sp5();
+void pl29_sp5(PLW *wk) {
+    pl29_sp5_tbl__896[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp50);
 
@@ -213,7 +241,11 @@ INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp54);
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_crack_set);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp6);
+extern void (*pl29_sp6_tbl__939[])();
+void pl29_sp6();
+void pl29_sp6(PLW *wk) {
+    pl29_sp6_tbl__939[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp60);
 
@@ -233,7 +265,11 @@ void pl29_sp6_key_ck(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp7);
+extern void (*pl29_sp7_tbl__1009[])();
+void pl29_sp7();
+void pl29_sp7(PLW *wk) {
+    pl29_sp7_tbl__1009[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp70);
 
@@ -253,7 +289,11 @@ INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp77);
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp78);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp8);
+extern void (*pl29_sp8_tbl__1092[])();
+void pl29_sp8();
+void pl29_sp8(PLW *wk) {
+    pl29_sp8_tbl__1092[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp80);
 
@@ -267,7 +307,11 @@ INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp84);
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp85);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp9);
+extern void (*pl29_sp9_tbl__1145[])();
+void pl29_sp9();
+void pl29_sp9(PLW *wk) {
+    pl29_sp9_tbl__1145[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp90);
 
@@ -277,7 +321,11 @@ INCLUDE_ASM("asm/nonmatchings/pl29", pl29_spa);
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_spa0);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_spb);
+extern void (*pl29_spb_tbl__1176[])();
+void pl29_spb();
+void pl29_spb(PLW *wk) {
+    pl29_spb_tbl__1176[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_spb0);
 

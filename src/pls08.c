@@ -10,7 +10,11 @@ INCLUDE_ASM("asm/nonmatchings/pls08", pls08_set);
 
 INCLUDE_ASM("asm/nonmatchings/pls08", pls08_move);
 
-INCLUDE_ASM("asm/nonmatchings/pls08", type00_move_00276E40);
+extern void (*pls08_jmp_tbl__53[])();
+void type00_move_00276E40();
+void type00_move_00276E40(PLW *wk) {
+    pls08_jmp_tbl__53[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls08", type00_int_00276E60);
 
@@ -26,7 +30,11 @@ INCLUDE_ASM("asm/nonmatchings/pls08", ty00_m02_002770B0);
 
 INCLUDE_ASM("asm/nonmatchings/pls08", ty00_m03_00277100);
 
-INCLUDE_ASM("asm/nonmatchings/pls08", type01_move);
+extern void (*pls08_jmp_tbl__99[])();
+void type01_move();
+void type01_move(PLW *wk) {
+    pls08_jmp_tbl__99[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls08", type01_int);
 

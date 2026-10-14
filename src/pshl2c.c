@@ -15,7 +15,11 @@ void pshl2c_ers();
 
 INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_set);
 
-INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_move);
+extern void (*pshl2c_jmp_tbl__44[])();
+void pshl2c_move();
+void pshl2c_move(PLW *wk) {
+    pshl2c_jmp_tbl__44[wk->unk_01C[4]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_00_move);
 

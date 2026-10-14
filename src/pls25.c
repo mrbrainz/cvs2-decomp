@@ -17,11 +17,19 @@ INCLUDE_ASM("asm/nonmatchings/pls25", type00_int_00287A40);
 
 INCLUDE_ASM("asm/nonmatchings/pls25", type00_mov_00287B40);
 
-INCLUDE_ASM("asm/nonmatchings/pls25", type01_move_00287BA0);
+extern void (*pls25_ty01_tbl__70[])();
+void type01_move_00287BA0();
+void type01_move_00287BA0(PLW *wk) {
+    pls25_ty01_tbl__70[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls25", type01_mov_00287BC0);
 
-INCLUDE_ASM("asm/nonmatchings/pls25", type02_move_00287C00);
+extern void (*pls25_ty02_tbl__81[])();
+void type02_move_00287C00();
+void type02_move_00287C00(PLW *wk) {
+    pls25_ty02_tbl__81[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls25", type02_int_00287C20);
 

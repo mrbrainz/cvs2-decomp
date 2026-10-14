@@ -39,7 +39,55 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDrawSaver);
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove00);
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove000);
+#define M2C_MACROS_H
+#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
+#define M2C_BITWISE(type, expr) ((type)(expr))
+#define M2C_LWL(expr) (expr)
+#define M2C_FIRST3BYTES(expr) (expr)
+#define M2C_UNALIGNED32(expr) (expr)
+#define M2C_ERROR(desc) (0)
+#define M2C_TRAP_IF(cond) (0)
+#define M2C_BREAK() (0)
+#define M2C_SYNC() (0)
+#define M2C_DCACHE_CLEAN(addr) (0)
+#define M2C_DCACHE_INVALIDATE(addr) (0)
+#define M2C_DCACHE_CLEAN_INVALIDATE(addr) (0)
+#define M2C_DCACHE_BLOCK_SETZERO(addr) (0)
+#define M2C_DCACHE_BLOCK_SETZERO_LOCKED(addr) (0)
+#define M2C_ICACHE_INVALIDATE(addr) (0)
+#define M2C_PREFETCH(addr) (0)
+#define M2C_PREFETCH_STORE(addr) (0)
+#define GLUE_F64(a, b) (0.0)
+#define MULT_HI(a, b) (0)
+#define MULTU_HI(a, b) (0)
+#define DMULT_HI(a, b) (0)
+#define DMULTU_HI(a, b) (0)
+#define CLZ(x) (0)
+#define REVERSE_BITS(x) (0)
+#define ROTATE_RIGHT(x, shift) (0)
+#define ARM_RRX(x, carry) (0)
+#define BSWAP32(x) (0)
+#define BSWAP16(x) (0)
+#define BSWAP16X2(x) (0)
+#define M2C_CARRY 0
+#define M2C_OVERFLOW(a) (0)
+#define M2C_MEMCPY_ALIGNED memcpy
+#define M2C_MEMCPY_UNALIGNED memcpy
+#define M2C_STRUCT_COPY memcpy
+#define M2C_LOAD_SR() (0)
+#define M2C_LOAD_GBR() (0)
+#define M2C_LOAD_VBR() (0)
+#define M2C_STORE_SR(a)
+#define M2C_STORE_GBR(a)
+#define M2C_STORE_VBR(a)
+#define M2C_CMP_STR(a, b) (0)
+#define M2C_TAS_B(a) (0)
+void CS_PauseMove000();
+void CS_PauseMove000(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0xD) = (s8) (M2C_FIELD(arg0, s8 *, 0xD) + 1);
+    M2C_FIELD(arg0, s16 *, 0x20) = 0;
+    M2C_FIELD(arg0, s8 *, 3) = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove001);
 
@@ -63,7 +111,11 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove012);
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove02);
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove020);
+void CS_PauseMove020();
+void CS_PauseMove020(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0xD) = (s8) (M2C_FIELD(arg0, s8 *, 0xD) + 1);
+    M2C_FIELD(arg0, s8 *, 0xF) = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove021);
 
@@ -87,7 +139,55 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove031_sub);
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove031);
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove032);
+#define M2C_MACROS_H
+#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
+#define M2C_BITWISE(type, expr) ((type)(expr))
+#define M2C_LWL(expr) (expr)
+#define M2C_FIRST3BYTES(expr) (expr)
+#define M2C_UNALIGNED32(expr) (expr)
+#define M2C_ERROR(desc) (0)
+#define M2C_TRAP_IF(cond) (0)
+#define M2C_BREAK() (0)
+#define M2C_SYNC() (0)
+#define M2C_DCACHE_CLEAN(addr) (0)
+#define M2C_DCACHE_INVALIDATE(addr) (0)
+#define M2C_DCACHE_CLEAN_INVALIDATE(addr) (0)
+#define M2C_DCACHE_BLOCK_SETZERO(addr) (0)
+#define M2C_DCACHE_BLOCK_SETZERO_LOCKED(addr) (0)
+#define M2C_ICACHE_INVALIDATE(addr) (0)
+#define M2C_PREFETCH(addr) (0)
+#define M2C_PREFETCH_STORE(addr) (0)
+#define GLUE_F64(a, b) (0.0)
+#define MULT_HI(a, b) (0)
+#define MULTU_HI(a, b) (0)
+#define DMULT_HI(a, b) (0)
+#define DMULTU_HI(a, b) (0)
+#define CLZ(x) (0)
+#define REVERSE_BITS(x) (0)
+#define ROTATE_RIGHT(x, shift) (0)
+#define ARM_RRX(x, carry) (0)
+#define BSWAP32(x) (0)
+#define BSWAP16(x) (0)
+#define BSWAP16X2(x) (0)
+#define M2C_CARRY 0
+#define M2C_OVERFLOW(a) (0)
+#define M2C_MEMCPY_ALIGNED memcpy
+#define M2C_MEMCPY_UNALIGNED memcpy
+#define M2C_STRUCT_COPY memcpy
+#define M2C_LOAD_SR() (0)
+#define M2C_LOAD_GBR() (0)
+#define M2C_LOAD_VBR() (0)
+#define M2C_STORE_SR(a)
+#define M2C_STORE_GBR(a)
+#define M2C_STORE_VBR(a)
+#define M2C_CMP_STR(a, b) (0)
+#define M2C_TAS_B(a) (0)
+void CS_PauseMove032();
+void CS_PauseMove032(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0xC) = 0;
+    M2C_FIELD(arg0, s8 *, 0xD) = 0;
+    M2C_FIELD(arg0, s8 *, 0x18) = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw03);
 
@@ -99,7 +199,12 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove040);
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove041);
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove042);
+void CS_PauseMove042();
+void CS_PauseMove042(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0xC) = 0;
+    M2C_FIELD(arg0, s8 *, 0xD) = 0;
+    M2C_FIELD(arg0, s8 *, 0x18) = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", command_draw);
 
@@ -147,11 +252,19 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw08);
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove09);
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove090);
+void CS_PauseMove090();
+void CS_PauseMove090(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0xD) = (s8) (M2C_FIELD(arg0, s8 *, 0xD) + 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove091);
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove092);
+void CS_PauseMove092();
+void CS_PauseMove092(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0xC) = 0;
+    M2C_FIELD(arg0, s8 *, 0xD) = 0;
+    M2C_FIELD(arg0, s8 *, 0x18) = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw09);
 

@@ -12,7 +12,11 @@ void pl20_init(PLW *wk) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_win);
+extern void (*pl20_win_tbl__42[])();
+void pl20_win();
+void pl20_win(PLW *wk) {
+    pl20_win_tbl__42[wk->step]();
+}
 
 void pl20_win0(PLW *wk) {
     wk->step += 1;
@@ -80,7 +84,11 @@ INCLUDE_ASM("asm/nonmatchings/pl20", cmd_provoke_hk);
 
 INCLUDE_ASM("asm/nonmatchings/pl20", em20_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_special);
+extern void (*pl20_sp_tbl__403[])();
+void pl20_special();
+void pl20_special(PLW *wk) {
+    pl20_sp_tbl__403[(u16) wk->unk_200]();
+}
 
 void em20_special(PLW *wk) {
     pl20_special(wk);
@@ -98,7 +106,11 @@ INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp02);
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp03);
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp4);
+extern void (*pl20_sp4_tbl__472[])();
+void pl20_sp4();
+void pl20_sp4(PLW *wk) {
+    pl20_sp4_tbl__472[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp40);
 
@@ -108,7 +120,11 @@ INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp42);
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp43);
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp5);
+extern void (*pl20_sp5_tbl__507[])();
+void pl20_sp5();
+void pl20_sp5(PLW *wk) {
+    pl20_sp5_tbl__507[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp50);
 
@@ -116,7 +132,11 @@ INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp51);
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp52);
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp6);
+extern void (*pl20_sp6_tbl__530[])();
+void pl20_sp6();
+void pl20_sp6(PLW *wk) {
+    pl20_sp6_tbl__530[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp60);
 
@@ -126,7 +146,11 @@ INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp62);
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp63);
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp7);
+extern void (*pl20_sp7_tbl__560[])();
+void pl20_sp7();
+void pl20_sp7(PLW *wk) {
+    pl20_sp7_tbl__560[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp70);
 
@@ -138,7 +162,11 @@ INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp73);
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp74);
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp8);
+extern void (*pl20_sp8_tbl__593[])();
+void pl20_sp8();
+void pl20_sp8(PLW *wk) {
+    pl20_sp8_tbl__593[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp80);
 
@@ -158,7 +186,11 @@ void smoke_sub(PLW *wk) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_spc);
+extern void (*pl20_spc_tbl__669[])();
+void pl20_spc();
+void pl20_spc(PLW *wk) {
+    pl20_spc_tbl__669[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_spc0);
 

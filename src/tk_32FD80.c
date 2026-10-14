@@ -33,7 +33,11 @@ INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_cursor_mv_00);
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_cursor_mv_01);
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_string_mv);
+extern void (*tk_string_mv_jmp__286[])();
+void tk_string_mv();
+void tk_string_mv(void *arg0) {
+    tk_string_mv_jmp__286[M2C_FIELD(arg0, s8 *, 0x20)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_string_mv_00);
 

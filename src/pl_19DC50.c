@@ -14,7 +14,11 @@ INCLUDE_ASM("asm/nonmatchings/pl_19DC50", ret_lobby_init);
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", PlOverMove);
 
-INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_over_main);
+extern void (*pl_over_jmp__102[])();
+void pl_over_main();
+void pl_over_main(PLW *wk) {
+    pl_over_jmp__102[wk->unk_3C2[0x10A]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_wait);
 

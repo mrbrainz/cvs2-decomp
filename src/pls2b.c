@@ -16,9 +16,17 @@ void pls2b_move00(PLW *wk) {
     pls2b_jmp_tbl__59[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2b", pls2b_move01);
+extern void (*pls2b_jmp_tbl1__64[])();
+void pls2b_move01();
+void pls2b_move01(PLW *wk) {
+    pls2b_jmp_tbl1__64[wk->unk_004]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/pls2b", pls2b_move02);
+extern void (*pls2b_jmp_tbl1__69[])();
+void pls2b_move02();
+void pls2b_move02(PLW *wk) {
+    pls2b_jmp_tbl1__69[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2b", pls2b_int);
 

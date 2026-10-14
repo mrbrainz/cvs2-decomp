@@ -12,7 +12,11 @@ void pl09_init(PLW *wk) {
     efct09_set();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl09", pl09_win);
+extern void (*pl09_win_tbl__42[])();
+void pl09_win();
+void pl09_win(PLW *wk) {
+    pl09_win_tbl__42[wk->step]();
+}
 
 void pl09_win0(PLW *wk) {
     wk->step += 1;
@@ -72,7 +76,11 @@ INCLUDE_ASM("asm/nonmatchings/pl09", cmd_provoke_ck_001E0190);
 
 INCLUDE_ASM("asm/nonmatchings/pl09", em09_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl09", pl09_special);
+extern void (*pl09_sp_tbl__361[])();
+void pl09_special();
+void pl09_special(PLW *wk) {
+    pl09_sp_tbl__361[(u16) wk->unk_200]();
+}
 
 void em09_special(PLW *wk) {
     pl09_special(wk);
@@ -104,7 +112,11 @@ INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp11);
 
 INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp12);
 
-INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp3);
+extern void (*pl09_sp3_tbl__464[])();
+void pl09_sp3();
+void pl09_sp3(PLW *wk) {
+    pl09_sp3_tbl__464[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp30);
 
@@ -120,7 +132,11 @@ INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp4);
 
 INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp40);
 
-INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp5);
+extern void (*pl09_sp5_tbl__522[])();
+void pl09_sp5();
+void pl09_sp5(PLW *wk) {
+    pl09_sp5_tbl__522[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp50);
 
@@ -142,7 +158,11 @@ INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp58);
 
 INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp59);
 
-INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp6);
+extern void (*pl09_sp6_tbl__601[])();
+void pl09_sp6();
+void pl09_sp6(PLW *wk) {
+    pl09_sp6_tbl__601[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp60);
 
@@ -158,7 +178,11 @@ INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp65);
 
 INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp66);
 
-INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp7);
+extern void (*pl09_sp7_tbl__652[])();
+void pl09_sp7();
+void pl09_sp7(PLW *wk) {
+    pl09_sp7_tbl__652[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp70);
 
@@ -168,7 +192,11 @@ INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp72);
 
 INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp73);
 
-INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp9);
+extern void (*pl09_sp9_tbl__691[])();
+void pl09_sp9();
+void pl09_sp9(PLW *wk) {
+    pl09_sp9_tbl__691[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp90);
 

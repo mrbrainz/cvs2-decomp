@@ -30,7 +30,11 @@ void pshl12_ers(PLW *wk) {
     Push_hitck();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl12", pshl12_08_move);
+extern void (*pshl12_08_jmp_tbl__91[])();
+void pshl12_08_move();
+void pshl12_08_move(PLW *wk) {
+    pshl12_08_jmp_tbl__91[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl12", pshl12_08_int);
 

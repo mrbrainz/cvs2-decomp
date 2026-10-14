@@ -19,7 +19,11 @@ INCLUDE_ASM("asm/nonmatchings/pls27", type01_mov_00289BE0);
 
 INCLUDE_ASM("asm/nonmatchings/pls27", type01_die_00289C60);
 
-INCLUDE_ASM("asm/nonmatchings/pls27", type02_move_00289CC0);
+extern void (*pls27_ty02_tbl__79[])();
+void type02_move_00289CC0();
+void type02_move_00289CC0(PLW *wk) {
+    pls27_ty02_tbl__79[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls27", type02_int_00289CE0);
 
@@ -27,19 +31,31 @@ INCLUDE_ASM("asm/nonmatchings/pls27", type02_mov_00289E10);
 
 INCLUDE_ASM("asm/nonmatchings/pls27", type02_die);
 
-INCLUDE_ASM("asm/nonmatchings/pls27", type03_move_00289F40);
+extern void (*pls27_ty03_tbl__107[])();
+void type03_move_00289F40();
+void type03_move_00289F40(PLW *wk) {
+    pls27_ty03_tbl__107[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls27", type03_int_00289F60);
 
 INCLUDE_ASM("asm/nonmatchings/pls27", type03_mov_0028A0E0);
 
-INCLUDE_ASM("asm/nonmatchings/pls27", type04_move_0028A130);
+extern void (*pls27_ty04_tbl__128[])();
+void type04_move_0028A130();
+void type04_move_0028A130(PLW *wk) {
+    pls27_ty04_tbl__128[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls27", type04_int_0028A150);
 
 INCLUDE_ASM("asm/nonmatchings/pls27", type04_mov_0028A280);
 
-INCLUDE_ASM("asm/nonmatchings/pls27", type05_move_0028A420);
+extern void (*pls27_ty05_tbl__154[])();
+void type05_move_0028A420();
+void type05_move_0028A420(PLW *wk) {
+    pls27_ty05_tbl__154[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls27", type05_int_0028A440);
 

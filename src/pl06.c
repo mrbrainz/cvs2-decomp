@@ -16,7 +16,11 @@ void pl06_init(PLW *wk) {
     efct06_set();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_win);
+extern void (*pl06_win_tbl__42[])();
+void pl06_win();
+void pl06_win(PLW *wk) {
+    pl06_win_tbl__42[wk->step]();
+}
 
 void pl06_win0(PLW *wk) {
     wk->step += 1;
@@ -97,7 +101,11 @@ INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp04);
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp05);
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp1);
+extern void (*pl06_sp1_tbl__420[])();
+void pl06_sp1();
+void pl06_sp1(PLW *wk) {
+    pl06_sp1_tbl__420[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp10);
 
@@ -114,13 +122,21 @@ void pl06_sp13(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp14);
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp2);
+extern void (*pl06_sp2_tbl__458[])();
+void pl06_sp2();
+void pl06_sp2(PLW *wk) {
+    pl06_sp2_tbl__458[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp20);
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp21);
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp3);
+extern void (*pl06_sp3_tbl__476[])();
+void pl06_sp3();
+void pl06_sp3(PLW *wk) {
+    pl06_sp3_tbl__476[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp30);
 
@@ -130,7 +146,11 @@ INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp32);
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp33);
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp4);
+extern void (*pl06_sp4_tbl__551[])();
+void pl06_sp4();
+void pl06_sp4(PLW *wk) {
+    pl06_sp4_tbl__551[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp40);
 
@@ -158,7 +178,11 @@ INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp4b);
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp4c);
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp5);
+extern void (*pl06_sp5_tbl__697[])();
+void pl06_sp5();
+void pl06_sp5(PLW *wk) {
+    pl06_sp5_tbl__697[wk->step]();
+}
 
 void pl06_sp50(PLW *wk) {
     wk->step += 1;
@@ -176,7 +200,11 @@ INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp55);
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp56);
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp6);
+extern void (*pl06_sp6_tbl__753[])();
+void pl06_sp6();
+void pl06_sp6(PLW *wk) {
+    pl06_sp6_tbl__753[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp60);
 

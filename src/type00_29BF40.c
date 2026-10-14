@@ -31,7 +31,11 @@ INCLUDE_ASM("asm/nonmatchings/type00_29BF40", type00_die_int);
 
 INCLUDE_ASM("asm/nonmatchings/type00_29BF40", type00_die_mov);
 
-INCLUDE_ASM("asm/nonmatchings/type00_29BF40", type01_move_0029C3B0);
+extern void (*type01_move_jmp_tbl__100[])();
+void type01_move_0029C3B0();
+void type01_move_0029C3B0(void *arg0) {
+    type01_move_jmp_tbl__100[M2C_FIELD(arg0, s8 *, 4)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/type00_29BF40", type01_int_0029C3D0);
 

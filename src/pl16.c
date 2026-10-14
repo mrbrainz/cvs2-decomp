@@ -14,7 +14,11 @@ void pl16_init(PLW *wk) {
     efct16_set();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_win);
+extern void (*pl16_win_tbl__42[])();
+void pl16_win();
+void pl16_win(PLW *wk) {
+    pl16_win_tbl__42[wk->step]();
+}
 
 void pl16_win0(PLW *wk) {
     wk->step += 1;
@@ -38,7 +42,11 @@ void pl16_app_mov(PLW *wk) {
     app_move_tbl__87[wk->unk_01C[4]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", type00_app_0020DE30);
+extern void (*type00_app_tbl__92[])();
+void type00_app_0020DE30();
+void type00_app_0020DE30(PLW *wk) {
+    type00_app_tbl__92[(u8) wk->unk_3C2[2]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl16", ty00_app00_0020DE50);
 
@@ -46,7 +54,11 @@ INCLUDE_ASM("asm/nonmatchings/pl16", ty00_app01_0020DE70);
 
 INCLUDE_ASM("asm/nonmatchings/pl16", ty00_app02_0020DEF0);
 
-INCLUDE_ASM("asm/nonmatchings/pl16", type01_app_0020DF70);
+extern void (*type01_app_tbl__121[])();
+void type01_app_0020DF70();
+void type01_app_0020DF70(PLW *wk) {
+    type01_app_tbl__121[(u8) wk->unk_3C2[2]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl16", ty01_app00_0020DF90);
 
@@ -60,7 +72,11 @@ INCLUDE_ASM("asm/nonmatchings/pl16", type02_app_0020E170);
 
 INCLUDE_ASM("asm/nonmatchings/pl16", ty02_app00_0020E190);
 
-INCLUDE_ASM("asm/nonmatchings/pl16", type03_app_0020E1E0);
+extern void (*type03_app_tbl__169[])();
+void type03_app_0020E1E0();
+void type03_app_0020E1E0(PLW *wk) {
+    type03_app_tbl__169[(u8) wk->unk_3C2[2]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl16", ty03_app00);
 
@@ -98,9 +114,115 @@ INCLUDE_ASM("asm/nonmatchings/pl16", com_dead);
 
 INCLUDE_ASM("asm/nonmatchings/pl16", com_dead_sw);
 
-INCLUDE_ASM("asm/nonmatchings/pl16", lk_sp_ck);
+typedef long long s64;
+typedef unsigned long long u64;
+#define M2C_MACROS_H
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
+#define M2C_BITWISE(type, expr) ((type)(expr))
+#define M2C_LWL(expr) (expr)
+#define M2C_FIRST3BYTES(expr) (expr)
+#define M2C_UNALIGNED32(expr) (expr)
+#define M2C_ERROR(desc) (0)
+#define M2C_TRAP_IF(cond) (0)
+#define M2C_BREAK() (0)
+#define M2C_SYNC() (0)
+#define M2C_DCACHE_CLEAN(addr) (0)
+#define M2C_DCACHE_INVALIDATE(addr) (0)
+#define M2C_DCACHE_CLEAN_INVALIDATE(addr) (0)
+#define M2C_DCACHE_BLOCK_SETZERO(addr) (0)
+#define M2C_DCACHE_BLOCK_SETZERO_LOCKED(addr) (0)
+#define M2C_ICACHE_INVALIDATE(addr) (0)
+#define M2C_PREFETCH(addr) (0)
+#define M2C_PREFETCH_STORE(addr) (0)
+#define GLUE_F64(a, b) (0.0)
+#define MULT_HI(a, b) (0)
+#define MULTU_HI(a, b) (0)
+#define DMULT_HI(a, b) (0)
+#define DMULTU_HI(a, b) (0)
+#define CLZ(x) (0)
+#define REVERSE_BITS(x) (0)
+#define ROTATE_RIGHT(x, shift) (0)
+#define ARM_RRX(x, carry) (0)
+#define BSWAP32(x) (0)
+#define BSWAP16(x) (0)
+#define BSWAP16X2(x) (0)
+#define M2C_CARRY 0
+#define M2C_OVERFLOW(a) (0)
+#define M2C_MEMCPY_ALIGNED memcpy
+#define M2C_MEMCPY_UNALIGNED memcpy
+#define M2C_STRUCT_COPY memcpy
+#define M2C_LOAD_SR() (0)
+#define M2C_LOAD_GBR() (0)
+#define M2C_LOAD_VBR() (0)
+#define M2C_STORE_SR(a)
+#define M2C_STORE_GBR(a)
+#define M2C_STORE_VBR(a)
+#define M2C_CMP_STR(a, b) (0)
+#define M2C_TAS_B(a) (0)
+s32 lk_sp_ck();
+s32 lk_sp_ck(void *arg0) {
+    return (M2C_FIELD(arg0, u16 *, 0x4FE) & 0x10) != 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl16", hp_sp_ck);
+typedef long long s64;
+typedef unsigned long long u64;
+#define M2C_MACROS_H
+typedef s32 M2C_UNK;
+typedef s8  M2C_UNK8;
+typedef s16 M2C_UNK16;
+typedef s32 M2C_UNK32;
+typedef s64 M2C_UNK64;
+#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
+#define M2C_BITWISE(type, expr) ((type)(expr))
+#define M2C_LWL(expr) (expr)
+#define M2C_FIRST3BYTES(expr) (expr)
+#define M2C_UNALIGNED32(expr) (expr)
+#define M2C_ERROR(desc) (0)
+#define M2C_TRAP_IF(cond) (0)
+#define M2C_BREAK() (0)
+#define M2C_SYNC() (0)
+#define M2C_DCACHE_CLEAN(addr) (0)
+#define M2C_DCACHE_INVALIDATE(addr) (0)
+#define M2C_DCACHE_CLEAN_INVALIDATE(addr) (0)
+#define M2C_DCACHE_BLOCK_SETZERO(addr) (0)
+#define M2C_DCACHE_BLOCK_SETZERO_LOCKED(addr) (0)
+#define M2C_ICACHE_INVALIDATE(addr) (0)
+#define M2C_PREFETCH(addr) (0)
+#define M2C_PREFETCH_STORE(addr) (0)
+#define GLUE_F64(a, b) (0.0)
+#define MULT_HI(a, b) (0)
+#define MULTU_HI(a, b) (0)
+#define DMULT_HI(a, b) (0)
+#define DMULTU_HI(a, b) (0)
+#define CLZ(x) (0)
+#define REVERSE_BITS(x) (0)
+#define ROTATE_RIGHT(x, shift) (0)
+#define ARM_RRX(x, carry) (0)
+#define BSWAP32(x) (0)
+#define BSWAP16(x) (0)
+#define BSWAP16X2(x) (0)
+#define M2C_CARRY 0
+#define M2C_OVERFLOW(a) (0)
+#define M2C_MEMCPY_ALIGNED memcpy
+#define M2C_MEMCPY_UNALIGNED memcpy
+#define M2C_STRUCT_COPY memcpy
+#define M2C_LOAD_SR() (0)
+#define M2C_LOAD_GBR() (0)
+#define M2C_LOAD_VBR() (0)
+#define M2C_STORE_SR(a)
+#define M2C_STORE_GBR(a)
+#define M2C_STORE_VBR(a)
+#define M2C_CMP_STR(a, b) (0)
+#define M2C_TAS_B(a) (0)
+s32 hp_sp_ck();
+s32 hp_sp_ck(void *arg0) {
+    return (M2C_FIELD(arg0, u16 *, 0x4FE) & 0x400) != 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl16", com_atemi);
 
@@ -126,7 +248,11 @@ INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp00);
 
 INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp01);
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp1);
+extern void (*pl16_sp1_tbl__519[])();
+void pl16_sp1();
+void pl16_sp1(PLW *wk) {
+    pl16_sp1_tbl__519[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp10);
 
@@ -142,7 +268,11 @@ INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp16);
 
 INCLUDE_ASM("asm/nonmatchings/pl16", pl16_atemi_set);
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp2);
+extern void (*pl16_sp2_tbl__578[])();
+void pl16_sp2();
+void pl16_sp2(PLW *wk) {
+    pl16_sp2_tbl__578[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp20);
 
@@ -150,7 +280,11 @@ INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp21);
 
 INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp22);
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp3);
+extern void (*pl16_sp3_tbl__601[])();
+void pl16_sp3();
+void pl16_sp3(PLW *wk) {
+    pl16_sp3_tbl__601[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp30);
 
@@ -162,7 +296,11 @@ INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp33);
 
 INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp34);
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp4);
+extern void (*pl16_sp4_tbl__636[])();
+void pl16_sp4();
+void pl16_sp4(PLW *wk) {
+    pl16_sp4_tbl__636[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp40);
 
@@ -184,7 +322,11 @@ INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp60);
 
 INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp61);
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp7);
+extern void (*pl16_sp7_tbl__716[])();
+void pl16_sp7();
+void pl16_sp7(PLW *wk) {
+    pl16_sp7_tbl__716[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp70);
 

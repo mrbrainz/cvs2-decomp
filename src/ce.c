@@ -81,7 +81,11 @@ INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_plt_undo);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_set);
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_move);
+extern void (*cedit_work_jmp__611[])();
+void ce_work_move();
+void ce_work_move(void *arg0) {
+    cedit_work_jmp__611[M2C_FIELD(arg0, s8 *, 0x20)]();
+}
 
 void ce_work_mov00(void) {
 

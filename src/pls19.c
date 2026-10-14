@@ -16,17 +16,41 @@ void pls19_move00(PLW *wk) {
     pls19_jmp_tbl__70[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_move01);
+extern void (*pls19_jmp_tbl1__75[])();
+void pls19_move01();
+void pls19_move01(PLW *wk) {
+    pls19_jmp_tbl1__75[wk->unk_004]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_move02);
+extern void (*pls19_jmp_tbl2__80[])();
+void pls19_move02();
+void pls19_move02(PLW *wk) {
+    pls19_jmp_tbl2__80[wk->unk_004]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_move03);
+extern void (*pls19_jmp_tbl3__85[])();
+void pls19_move03();
+void pls19_move03(PLW *wk) {
+    pls19_jmp_tbl3__85[wk->unk_004]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_move04);
+extern void (*pls19_jmp_tbl4__90[])();
+void pls19_move04();
+void pls19_move04(PLW *wk) {
+    pls19_jmp_tbl4__90[wk->unk_004]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_move05);
+extern void (*pls19_jmp_tbl5__95[])();
+void pls19_move05();
+void pls19_move05(PLW *wk) {
+    pls19_jmp_tbl5__95[wk->unk_004]();
+}
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_move06);
+extern void (*pls19_jmp_tbl6__100[])();
+void pls19_move06();
+void pls19_move06(PLW *wk) {
+    pls19_jmp_tbl6__100[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls19", pls19_int0);
 

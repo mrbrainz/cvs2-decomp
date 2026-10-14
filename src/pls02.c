@@ -9,7 +9,11 @@ INCLUDE_ASM("asm/nonmatchings/pls02", pls02_set);
 
 INCLUDE_ASM("asm/nonmatchings/pls02", pls02_move);
 
-INCLUDE_ASM("asm/nonmatchings/pls02", type00_move);
+extern void (*pls02_jmp_tbl__53[])();
+void type00_move();
+void type00_move(PLW *wk) {
+    pls02_jmp_tbl__53[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls02", type00_int);
 

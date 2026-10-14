@@ -44,7 +44,11 @@ INCLUDE_ASM("asm/nonmatchings/pshl15", pshl15_set);
 
 INCLUDE_ASM("asm/nonmatchings/pshl15", pshl15_move);
 
-INCLUDE_ASM("asm/nonmatchings/pshl15", type00_move_002DAAB0);
+extern void (*type00_move_jmp_tbl__52_0039B930[])();
+void type00_move_002DAAB0();
+void type00_move_002DAAB0(PLW *wk) {
+    type00_move_jmp_tbl__52_0039B930[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl15", type00_int_002DAAD0);
 

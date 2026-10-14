@@ -51,7 +51,11 @@ INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", type00_int_0028ACC0);
 
 INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", type00_mov_0028ADC0);
 
-INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", type01_move_0028AEB0);
+extern void (*type01_jmp_tbl__165[])();
+void type01_move_0028AEB0();
+void type01_move_0028AEB0(PLW *wk) {
+    type01_jmp_tbl__165[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", type01_int_0028AED0);
 

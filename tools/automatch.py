@@ -281,9 +281,14 @@ def _apply_one(s, tu, fn):
     pre = new[:new.index(body.rstrip())]
     keep = []
     for l in head.splitlines():
+        d = re.match(r"#define\s+(\w+)", l)
+        if d and M2C_INC not in pre and not re.search(rf"#define\s+{d.group(1)}\b", pre):
+            keep.append(l)  # draft inlined m2c.h; carry its macros over
+            continue
         if not l.strip() or l.startswith(("#", "//", "/*", " *")):
             continue
-        name = re.search(r"(\w+)\s*(\(|\[|;)", l)
+        # function-pointer decls: the name is inside "(*name"; else first "name(" / "name[" / "name;"
+        name = re.search(r"\(\s*\*\s*(\w+)", l) or re.search(r"(\w+)\s*(\(|\[|;)", l)
         if not name:
             continue
         n = name.group(1)
@@ -293,6 +298,8 @@ def _apply_one(s, tu, fn):
         later = re.search(rf"^static\b[^\n;=]*\b{n}\s*\(", new, re.M)
         keep.append(("static " + l.replace("extern ", "")) if later and not l.startswith("static") else l)
     proto = re.sub(r"\(.*\)", "()", m.group(0).rstrip("{ \n"), flags=re.S) + ";"
+    # an earlier draft's placeholder "s32 fn();" with the wrong return type: replace it
+    new = re.sub(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\(\s*\)\s*;$", lambda _: proto, new, flags=re.M)
     if not re.search(rf"^[A-Za-z_][^\n;{{}}=]*\b{fn}\s*\([^\n;{{}}]*\)\s*;", new, re.M):
         keep.append(proto)  # only when no file-scope declaration exists yet
     if keep:
