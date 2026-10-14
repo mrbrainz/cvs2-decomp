@@ -63,7 +63,11 @@ def passthrough_protos(decl, fn, asm_text):
 
 
 def context(decl, fn, plw_arg, tu_fns=(), extra=""):
-    body = HDR + "\n".join(v for k, v in decl.items() if k != fn) + "\n" + extra
+    # keep fn's own declaration when the source already has one (its real signature); an
+    # extra variant line for fn would then conflict, so drop those
+    if fn in decl:
+        extra = "\n".join(l for l in extra.splitlines() if not re.search(rf"\b{fn}\(", l))
+    body = HDR + "\n".join(decl.values()) + "\n" + extra
     if plw_arg:
         # this function and the TU's other undeclared functions: guess `void f(PLW *wk)` so m2c
         # passes wk explicitly (cmpfn rejects the guess if it changes codegen)
@@ -265,8 +269,8 @@ def _apply_one(s, tu, fn):
         if name and not re.search(rf"\b{name.group(1)}\b\s*(\(|\[|;)", new.replace(body, "")):
             keep.append(l)
     proto = re.sub(r"\(.*\)", "()", m.group(0).rstrip("{ \n"), flags=re.S) + ";"
-    if not re.search(rf"\b{fn}\s*\([^)]*\)\s*;", new):
-        keep.append(proto)
+    if not re.search(rf"^[A-Za-z_][^\n;{{}}=]*\b{fn}\s*\([^\n;{{}}]*\)\s*;", new, re.M):
+        keep.append(proto)  # only when no file-scope declaration exists yet
     if keep:
         new = new.replace(HDR, HDR + "\n".join(keep) + "\n", 1)
     return new
