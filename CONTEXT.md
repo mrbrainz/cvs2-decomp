@@ -38,4 +38,4 @@ STATUS.md      per-function tracking: matched | close | functional | unknown
 m2c → clean C (names/types) → compile with original compiler/flags → objdiff → iterate → log in STATUS.md.
 
 ## Current state
-- 2026-10-14: byte-identical rebuild; 570 TUs, 928 per-TU data files (tools/find_files.py). Compiler flags pinned: **-O3,p** (NOTES "Compiler flags"). Matched in src/pl22.c: pl22_win, pl22_win0-3, cmd_sp_upper_ck; static tables moved into C via config/c_data.txt + patch_ld. Scratch matching: `tools/cmpfn.py`. Next: Phase 2 (PLW layout, pl_move*, hitboxes).
+- 2026-10-14: byte-identical rebuild; flags -O3,p; re-split path verified (c_data.txt strip works). Phase 2 started: hit detection model decoded (NOTES "Hit detection model"): HITBOX/ATKBOX/HITPOS/PL_FRAME + PLW fields in include/plw.h with offset asserts. Matched: pl22_win*, cmd_sp_upper_ck (src/pl22.c); hit_range_ck, hit_mark_head/body/foot (src/dm.c). Next: pl_ck_sub (name the pre-check fields), hit_mark_set/sub, dm_data_set (damage/hitstun from ATKBOX), then where hurt_tbl/atk_tbl/frame are loaded (pl_char_set / animation → frame data).

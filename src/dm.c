@@ -1,4 +1,5 @@
 #include "common.h"
+#include "plw.h"
 
 INCLUDE_ASM("asm/nonmatchings/dm", check);
 
@@ -42,11 +43,29 @@ INCLUDE_ASM("asm/nonmatchings/dm", score_set);
 
 INCLUDE_ASM("asm/nonmatchings/dm", hit_mark_set);
 
-INCLUDE_ASM("asm/nonmatchings/dm", hit_mark_head);
+void hit_mark_head(PLW *wk) {
+    wk->hit_x_other = wk->hit_pos[0].x_other;
+    wk->hit_x_self = wk->hit_pos[0].x_self;
+    wk->hit_y_other = wk->hit_pos[0].y_other;
+    wk->hit_y_self = wk->hit_pos[0].y_self;
+    hit_mark_sub(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm", hit_mark_body);
+void hit_mark_body(PLW *wk) {
+    wk->hit_x_other = wk->hit_pos[1].x_other;
+    wk->hit_x_self = wk->hit_pos[1].x_self;
+    wk->hit_y_other = wk->hit_pos[1].y_other;
+    wk->hit_y_self = wk->hit_pos[1].y_self;
+    hit_mark_sub(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm", hit_mark_foot);
+void hit_mark_foot(PLW *wk) {
+    wk->hit_x_other = wk->hit_pos[2].x_other;
+    wk->hit_x_self = wk->hit_pos[2].x_self;
+    wk->hit_y_other = wk->hit_pos[2].y_other;
+    wk->hit_y_self = wk->hit_pos[2].y_self;
+    hit_mark_sub(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", hit_mark_sub);
 
@@ -190,7 +209,31 @@ INCLUDE_ASM("asm/nonmatchings/dm", kabe_oshi_set);
 
 INCLUDE_ASM("asm/nonmatchings/dm", oshi_set);
 
-INCLUDE_ASM("asm/nonmatchings/dm", hit_range_ck);
+/* Box overlap test; also records both boxes' world positions on wk2 (hit_x_other etc.). */
+s32 hit_range_ck(PLW *wk1, PLW *wk2, HITBOX *b1, HITBOX *b2) {
+    s16 x1, x2, p1, p2, d;
+
+    x1 = b1->x;
+    if (wk1->dir) x1 = -x1;
+    x2 = b2->x;
+    if (wk2->dir) x2 = -x2;
+    p1 = x1 + wk1->pos_x;
+    p2 = x2 + wk2->pos_x;
+    wk2->hit_x_other = p1;
+    wk2->hit_x_self = p2;
+    d = p2 - p1;
+    if (d < 0) d = -d;
+    if ((u16)(b1->w + b2->w) >= (u16)d) {
+        p1 = b1->y + wk1->pos_y;
+        p2 = b2->y + wk2->pos_y;
+        wk2->hit_y_other = p1;
+        wk2->hit_y_self = p2;
+        d = p2 - p1;
+        if (d < 0) d = -d;
+        if ((u16)(b1->h + b2->h) >= (u16)d) return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", hit_range_ck2);
 

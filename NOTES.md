@@ -82,6 +82,16 @@ Test cases in `tools/flagtests/` (compare with `tools/cmpfn.py <fn>.s <fn>.c "-c
 - `+0x1D9` (u8): index into `win_chr_tbl__57` in `pl22_win2`. Meaning unknown.
 - `Sys` (gp-relative pointer) `+0x125` (s8): when non-zero, `pl22_win1` does not advance the step. Meaning unknown.
 
+## Hit detection model (Phase 2, evidence: TU `dm`)
+Call chain: `player_check` → `pl_ck_sub(atk, def)` (0x1463A0) → `hit_range_ck` ×3; `hit_checker` → `dm_data_set`/`gp_at_checker`; `hit_mark_set` → `hit_mark_head/body/foot` → `hit_mark_sub` (hit spark).
+- **Box** (`HITBOX`, 8 bytes): s16 x, y (centre offset from PLW +0x3E/+0x42), s16 w, h (half-extents). x is negated when PLW +0xA4 (`dir`) ≠ 0. Overlap iff |dx| ≤ w1+w2 and |dy| ≤ h1+h2, compared as u16 (`hit_range_ck` 0x14D510, matched).
+- **Attack boxes:** attacker PLW +0x170 → table of 32-byte `ATKBOX` (HITBOX at +0), indexed by `frame->atk_idx` (PLW +0xB8 → frame, byte +9; 0 = no attack). +0x0E and +0x1F are compared against defender +0x19D / +0x183 (meaning unknown).
+- **Hurtboxes:** defender PLW +0x178 → u8[3] current indices (0 = part absent) into three HITBOX tables at +0x160 (head), +0x164 (body), +0x168 (foot). Part order proven by `hit_mark_head/body/foot` restoring hit_pos[0/1/2] (0x21C/0x224/0x22C).
+- On overlap, `pl_ck_sub` sets attacker +0x143 bits (1 head, 2 body, 4 foot), copies the contact positions (defender +0x214..0x21A, written by hit_range_ck) to defender `hit_pos[i]` and stores |dx|+|dy| in `hit_dist[i]` (+0x234). `hit_mark_set` picks the part with the smallest distance for the spark.
+- Pre-checks in pl_ck_sub (not yet named): attacker +0x0 == 1, +0x14C == 0, +0x15E == 0, `vs_no_hit_ck(def) == 1`, defender frame +0xD != -1 (unless attacker +0x15D), and a +0x157/+0x1CE/+0x183/+0x15A gate. `_isdip` debug path at the end.
+- `atck_dist_calc` (em AI) uses the same atk box: x extent = x1 - x0 style from 0x170 table → distance for CPU attack choice.
+- `include/plw.h` has `PLW_CHECK` offset asserts; add one per new field.
+
 ## Ghidra scripting
 - `tools/ghidra.sh <Script.java> args…` runs scripts from `tools/ghidra/` against a read-only snapshot (works while GUI is open). `Decomp.java fn…` prints C and references.
 

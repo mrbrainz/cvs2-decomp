@@ -16,7 +16,7 @@ void pl22_win(PLW *wk) {
 
 void pl22_win0(PLW *wk) {
     wk->step++;
-    wk->unk_0A4 = wk->unk_1B6;
+    wk->dir = wk->unk_1B6;
     pl_char_set(wk, 0, 0);
 }
 
@@ -76,7 +76,7 @@ s32 cmd_sp_upper_ck(PLW *wk) {
     if (cmd_236236p_check(wk, cmd) == 1 && super_ck(wk) == 1 && wk->unk_1D6 == 0 && super_ok_ck(wk) == 1) {
         pl_super_set(wk);
         wk->unk_200 = 3;
-        wk->unk_0A4 = wk->unk_1B6;
+        wk->dir = wk->unk_1B6;
         wk->unk_1AF = 1;
         combo_punch(wk, cmd);
         return 1;

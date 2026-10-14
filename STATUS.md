@@ -12,3 +12,7 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | atck_dist_calc | 0x18B3D0 | matched (scratch) | tools/flagtests only (flag evidence), not in src yet |
 | count_byte_kana_buf | 0x358390 | matched (scratch) | tools/flagtests only |
 | get_tbl_num | 0x166720 | matched (scratch) | tools/flagtests only |
+| hit_range_ck | 0x14D510 | matched | src/dm.c; box overlap test (NOTES "Hit detection model") |
+| hit_mark_head | 0x147400 | matched | src/dm.c |
+| hit_mark_body | 0x147430 | matched | src/dm.c |
+| hit_mark_foot | 0x147460 | matched | src/dm.c |
