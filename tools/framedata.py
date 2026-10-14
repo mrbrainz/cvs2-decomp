@@ -139,6 +139,27 @@ def box(d, o):
     return struct.unpack_from("<4h", d, o)
 
 
+HIT_BACK_KIND = 0x3C71B0  # s8[63][2]: (hit, guard) -> hit_back_tbl row, indexed by ATKBOX+0x09
+HIT_BACK_TBL = 0x3C7DB0   # u32[52] -> s16 per-frame pushback lists, -1 terminated
+
+
+def stun_tables():
+    """Stun frames per ATKBOX+0x09 value: (hit, guard). pl_dm01/pl_dm11 run hit_back_sub
+    each frame until the list hits -1, so stun = list length (standing; UNVERIFIED +-1)."""
+    out = []
+    for st in range(63):
+        r = []
+        for g in (0, 1):
+            k = struct.unpack("b", bytes([elf_u16(HIT_BACK_KIND + 2 * st) >> (8 * g) & 0xFF]))[0]
+            a = elf_u32(HIT_BACK_TBL + 4 * k)
+            n = 0
+            while elf_u16(a + 2 * n) < 0x8000:
+                n += 1
+            r.append(n)
+        out.append(tuple(r))
+    return out
+
+
 def main():
     a = sys.argv[1].upper()
     ch = int(a) if a.isdigit() else [c for c, _ in NAMES].index(a)
@@ -152,6 +173,7 @@ def main():
     anim = entry(elf_u16(PL_TBL_TBL + ch * 2))
     hit = entry(elf_u16(PL_HIT_TBL + ch * 2))
 
+    stun = stun_tables()
     hurtsets = u32(hit, 4)
     tbls = [u32(hit, u32(hit, 8) + 4 * i) for i in range(5)]  # head, body, foot, ?, atk
 
@@ -170,6 +192,7 @@ def main():
             continue
         end = min(s for s in starts if s > ks)
         for no in range((end - ks) // 4):
+            summ = []
             fo = u32(anim, ks + 4 * no)
             print(f"kind {k} no {no} @{fo:#x}" + (f"  = {labels[(k, no)]}" if (k, no) in labels else ""))
             for i in range(256):
@@ -190,11 +213,38 @@ def main():
                     line += (f"\n       ATK {ai}: box={box(a, 0)} lv={a[8]:#x} hitstop={struct.unpack_from('b', a, 0x10)[0]}"
                              f" kind={a[0x13]} grd_at={struct.unpack_from('b', a, 0x1A)[0]} raw={a[8:].hex(' ')}")
                 print(line)
+                summ.append((tm, fl, ai, hit[tbls[4] + 32 * ai + 9] if ai else 0))
                 if fl & 0x40:  # terminal frame (held)
                     break
                 if fl & 0x80:  # next record is a jump: u32 offset from the anim base
                     print(f"  -> loop to @{u32(anim, fo + 20 * (i + 1)):#x}")
                     break
+            fd = frame_summary(summ, stun)
+            if fd:
+                print("  = " + fd)
+
+
+def frame_summary(summ, stun):
+    """startup/active/recovery from the frame list (held 0x40 frame not counted), and
+    advantage if the first active frame connects: stun - remaining attacker frames.
+    Hitstop is symmetric for hs_timer_tbl rows 0-31, so it cancels."""
+    if summ[-1][1] & 0x80:
+        return None
+    t = 0
+    act = []
+    for tm, fl, ai, st in summ:
+        if fl & 0x40:
+            break
+        if ai:
+            act.append((t, t + tm, st))
+        t += tm
+    if not act or t <= 0 or act[0][2] >= 63:
+        return None
+    s0, e0, st = act[0][0], act[-1][1], act[0][2]
+    hs, gs = stun[st]
+    rem = t - s0
+    return (f"startup {s0 + 1} active {e0 - s0} recovery {t - e0} total {t}"
+            f" | str {st}: hitstun {hs} blockstun {gs} adv hit {hs - rem:+d} block {gs - rem:+d}")
 
 
 main()
