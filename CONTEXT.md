@@ -14,6 +14,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2)** from the user's own d
 - Ask the user before installing large tools, changing system settings, or deleting anything.
 - On blockers (compiler unavailable, VU microcode, overlays), present options; don't silently work around.
 - Small git commits per milestone.
+- Session handoff: when the conversation gets long (heavy context/token usage, many long tool outputs, or after a major milestone), proactively offer a ready-to-paste handoff prompt for a new session. It must: point to CONTEXT.md/NOTES.md/STATUS.md, summarise current state and in-progress work, list the exact next steps, and note any uncommitted changes or running jobs. Update "Current state" below first.
 - Token efficiency: prefer targeted commands (`grep`, `head`, `readelf` on specific sections) over dumping large outputs; summarise findings into NOTES.md rather than re-deriving them.
 
 ## Ghidra practices (community norms)
