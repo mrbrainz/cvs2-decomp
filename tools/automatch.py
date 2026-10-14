@@ -16,6 +16,7 @@ import argparse, os, re, subprocess, sys
 
 PY = ".venv/bin/python"
 OUT = "try/am"
+WORK = OUT  # per-process scratch (ctx/m2c inputs); try workers get their own
 HDR = '#include "common.h"\n#include "plw.h"\n'
 M2C_INC = '#include "m2c.h"\n'
 WIDTH = {"lb": "s8", "lbu": "u8", "sb": "s8", "lh": "s16", "lhu": "u16", "sh": "s16", "lw": "s32", "sw": "s32"}
@@ -50,16 +51,24 @@ def passthrough_protos(decl, fn, asm_text):
         if args and re.fullmatch(r"\$a[0-3]", args[0]) and not op.startswith(("s", "b")):
             written.add(int(args[0][2]))
     for k, (op, a) in enumerate(ins):
-        if op in ("jal", "j") and not a.strip().startswith(".L") and a.strip() not in decl and a.strip() != fn:
+        c = a.strip()
+        # a draft-made prototype (M2C_UNK types) can be short of params when the caller passes
+        # its own $a0 through untouched (m2c drops it): treat it as unknown when $aN says so
+        weak = c in decl and "M2C_UNK" in decl[c] and "(" in decl[c]
+        if op in ("jal", "j") and not c.startswith(".L") and (c not in decl or weak) and c != fn:
             seen = {int(x[2]) for op2, a2 in ins[:k + 2] for x in [a2.split(",")[0].strip()]
                     if re.fullmatch(r"\$a[0-3]", x) and not op2.startswith(("s", "b", "j"))}
             n = max(seen | {-1}) + 1
             n = max(n, max((i + 1 for i in range(4) if i not in written and i < n), default=0))
-            out.append(f"void {a.strip()}({', '.join(['void *'] * n) or 'void'});")
+            if weak:
+                inner = decl[c].split("(", 1)[1].rsplit(")", 1)[0].strip()
+                if n <= (0 if inner in ("", "void") else inner.count(",") + 1):
+                    continue
+            out.append(f"void {c}({', '.join(['s32'] * n) or 'void'});")  # s32: no void* arithmetic
             need = max(need, n)
     params = [i for i in range(need) if i not in written]
     if params and params == list(range(len(params))) and fn not in decl:
-        out.append(f"void {fn}({', '.join(f'void *a{i}' for i in params)});")
+        out.append(f"void {fn}({', '.join(f's32 a{i}' for i in params)});")
     return "\n".join(dict.fromkeys(out))
 
 
@@ -73,8 +82,8 @@ def context(decl, fn, plw_arg, tu_fns=(), extra=""):
         # this function and the TU's other undeclared functions: guess `void f(PLW *wk)` so m2c
         # passes wk explicitly (cmpfn rejects the guess if it changes codegen)
         body += "".join(f"\nvoid {f}(PLW *wk);" for f in dict.fromkeys([fn, *tu_fns]) if f not in decl)
-    open(f"{OUT}/ctx_in.c", "w").write(body + "\n")
-    r = sh(f"clang -E -P -Iinclude {OUT}/ctx_in.c -o {OUT}/ctx.h")
+    open(f"{WORK}/ctx_in.c", "w").write(body + "\n")
+    r = sh(f"clang -E -P -Iinclude {WORK}/ctx_in.c -o {WORK}/ctx.h")
     return r.returncode == 0
 
 
@@ -99,13 +108,13 @@ def m2c_asm(asm):
             continue
         out.append(l)
         k += 1
-    p = f"{OUT}/m2c_in.s"
+    p = f"{WORK}/m2c_in.s"
     open(p, "w").write("\n".join(out) + "\n")
     return p
 
 
 def m2c(asm):
-    r = sh(f"{PY} tools/m2c/m2c.py -t mipsel-gcc-c --valid-syntax --context {OUT}/ctx.h {m2c_asm(asm)}")
+    r = sh(f"{PY} tools/m2c/m2c.py -t mipsel-gcc-c --valid-syntax --context {WORK}/ctx.h {m2c_asm(asm)}")
     return r.stdout
 
 
@@ -173,6 +182,11 @@ def fixup(code, asm_text=""):
             body = re.sub(rf"(?<![\w.>])&{x}\b", f"\1{x}", body)
             body = re.sub(rf"(?<![\w.>\1]){x}\b(?!\s*\()", f"{x}[0]", body).replace("\1", "")
             code = body.replace("\0", f"extern {t} {x}[];")
+    # MWCC rejects arithmetic on void *: byte pointers give the same code
+    code = re.sub(r"\(void \*\)(\w+) ([+-]) ", r"(u8 *)\1 \2 ", code)
+    for v in set(re.findall(r"^\s+void \*(temp_\w+);$", code, re.M)):
+        if re.search(rf"\b{v} [+-] ", code):
+            code = re.sub(rf"^(\s+)void \*{v};$", rf"\1u8 *{v};", code, flags=re.M)
     if re.search(r"M2C_(?!FIELD|BITWISE|UNK)", code):
         return None  # other m2c macros stand for unhandled instructions
     if "M2C_" in code:  # --valid-syntax types/macros: include/m2c.h
@@ -227,13 +241,20 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=()):
         variants = [(True, ""), (False, "")] if PLW_TUS.match(tu) else [(False, "")]
         variants.append((False, passthrough_protos(decl, fn, asm_text)))
         for plw_arg, extra in variants:
-            if not context(decl, fn, plw_arg, tu_fns, extra):
+            # callees re-declared by the pass-through variant replace their weak prototypes
+            redecl = set(re.findall(r"^void (\w+)\(", extra, re.M)) - {fn}
+            vdecl = {k: v for k, v in decl.items() if k not in redecl}
+            if not context(vdecl, fn, plw_arg, tu_fns, extra):
                 continue
             raw = m2c(asm)
             if learn and attempt == 0 and learn_fields(raw, asm):
                 learned = True
                 break
             code = fixup(raw, asm_text)
+            if code and redecl:  # m2c prints no prototypes for context functions
+                protos = [l for l in extra.splitlines() if re.match(rf"void ({'|'.join(redecl)})\(", l)
+                          and re.search(rf"\b{l.split()[1].split('(')[0]}\(", code)]
+                code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
             if code is None:
                 st, rank = "m2c", 3
             else:
@@ -260,16 +281,36 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=()):
     return best[1]
 
 
+_W = {}
+
+
+def _worker_init(learn):
+    global WORK
+    WORK = f"{OUT}/w{os.getpid()}"
+    os.makedirs(WORK, exist_ok=True)
+    _W["decl"], _W["learn"] = prototypes(), learn
+
+
+def _try_job(job):
+    fn, tu, asm, cnt, tu_fns = job
+    try:
+        st = try_one(_W["decl"], fn, tu, asm, _W["learn"], tu_fns)
+    except Exception as e:  # one bad draft must not kill the sweep
+        st = "error"
+        print(f"{fn}: {e}", file=sys.stderr, flush=True)
+    return fn, tu, st, cnt
+
+
 def cmd_try(a):
+    """Parallel over functions (--jobs); only the parent appends to results.txt."""
+    import multiprocessing, time
     os.makedirs(OUT, exist_ok=True)
     cands = sh(f"{PY} tools/candidates.py --game --max {a.max} --tu '{a.tu}'").stdout.split("\n")
     done = set()
     res = f"{OUT}/results.txt"
     if os.path.exists(res):
         done = {l.split()[0] for l in open(res)}
-    decl = prototypes()
-    tu_fns = {}
-    n = 0
+    jobs, tu_fns = [], {}
     for row in cands:
         if not row.strip():
             continue
@@ -282,13 +323,18 @@ def cmd_try(a):
             asm = m and f"asm/nonmatchings/{m.group(1)}/{fn}.s"
         if tu not in tu_fns:
             tu_fns[tu] = re.findall(r'INCLUDE_ASM\("[^"]+", (\w+)\);', open(f"src/{tu}.c").read())
-        st = try_one(decl, fn, tu, asm, a.learn, tu_fns[tu])
-        with open(res, "a") as f:
-            f.write(f"{fn} {tu} {st} {cnt}\n")
-        print(f"{fn:40s} {tu:16s} {cnt:>4s} {st}", flush=True)
-        n += 1
-        if a.limit and n >= a.limit:
-            break
+        jobs.append((fn, tu, asm, cnt, tu_fns[tu]))
+    if a.limit:
+        jobs = jobs[:a.limit]
+    n_jobs = 1 if a.learn else a.jobs  # --learn rewrites PLW.txt: serial only
+    t0, n, hit = time.time(), 0, 0
+    with multiprocessing.Pool(n_jobs, _worker_init, (a.learn,)) as pool:
+        for fn, tu, st, cnt in pool.imap_unordered(_try_job, jobs):
+            with open(res, "a") as f:
+                f.write(f"{fn} {tu} {st} {cnt}\n")
+            n += 1
+            hit += st == "MATCH"
+            print(f"[{n}/{len(jobs)} {hit} MATCH {time.time() - t0:.0f}s] {fn:40s} {tu:16s} {cnt:>4s} {st}", flush=True)
 
 
 def _apply_one(s, tu, fn):
@@ -336,30 +382,54 @@ def _apply_one(s, tu, fn):
     return new
 
 
+def _build_ok():
+    return "OK: byte-identical" in sh("ninja").stdout
+
+
+def _apply_batch(path, orig, tu, fns):
+    """Apply fns to orig and build once; bisect on failure. Returns (source, kept fns)."""
+    new, used = orig, []
+    for fn in fns:
+        n = _apply_one(new, tu, fn)
+        if n:
+            new, used = n, used + [fn]
+    if not used:
+        return orig, []
+    open(path, "w").write(new)
+    if _build_ok():
+        return new, used
+    open(path, "w").write(orig)
+    if len(used) == 1:
+        return orig, []
+    h = len(used) // 2
+    src, ok1 = _apply_batch(path, orig, tu, used[:h])
+    src, ok2 = _apply_batch(path, src, tu, used[h:])
+    return src, ok1 + ok2
+
+
 def cmd_apply(a):
-    """One function at a time: keep it if the build stays byte-identical, else revert it."""
+    """Per TU: apply all its MATCH drafts and build once; bisect when not byte-identical."""
     import fnmatch
     res = [l.split() for l in open(f"{OUT}/results.txt")]
     applied = set(l.split()[0] for l in open(f"{OUT}/applied.txt")) if os.path.exists(f"{OUT}/applied.txt") else set()
-    ok = 0
+    by_tu = {}
     for fn, tu, st, *_ in res:
-        if st != "MATCH" or not fnmatch.fnmatch(tu, a.tu) or fn in applied:
-            continue
+        if st == "MATCH" and fnmatch.fnmatch(tu, a.tu) and fn not in applied:
+            by_tu.setdefault(tu, []).append(fn)
+    if not _build_ok():
+        sys.exit("build not byte-identical before apply; fix that first")
+    ok = 0
+    for i, (tu, fns) in enumerate(sorted(by_tu.items())):
+        fns = list(dict.fromkeys(fns))
         path = f"src/{tu}.c"
-        orig = open(path).read()
-        new = _apply_one(orig, tu, fn)
-        if not new:
-            continue
-        open(path, "w").write(new)
-        r = sh("ninja")
-        good = "OK: byte-identical" in r.stdout
-        if not good:
-            open(path, "w").write(orig)
+        src, kept = _apply_batch(path, open(path).read(), tu, fns)
+        open(path, "w").write(src)
         with open(f"{OUT}/applied.txt", "a") as f:
-            f.write(f"{fn} {tu} {'ok' if good else 'fail'}\n")
-        ok += good
-        print(f"{fn:40s} {tu:16s} {'ok' if good else 'FAIL (reverted)'}", flush=True)
-    sh("ninja")
+            for fn in fns:
+                f.write(f"{fn} {tu} {'ok' if fn in kept else 'fail'}\n")
+        ok += len(kept)
+        print(f"[{i + 1}/{len(by_tu)}] {tu:16s} {len(kept)}/{len(fns)} ok", flush=True)
+    print("final:", "OK: byte-identical" if _build_ok() else "NOT byte-identical")
     print(f"applied {ok}")
 
 
@@ -370,6 +440,7 @@ def main():
     ap.add_argument("--tu", default="*")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--learn", action="store_true")
+    ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     a = ap.parse_args()
     {"try": cmd_try, "apply": cmd_apply}[a.cmd](a)
 
