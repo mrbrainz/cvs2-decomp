@@ -1,0 +1,5 @@
+# SYS (global system work, pointer at gp-relative Sys 0x3F2570). Names UNVERIFIED.
+0x032 s8 unk_032            # calc_main: non-zero => no damage
+0x125 s8 unk_125            # non-zero blocks pl22_win1 step advance
+0x13B s8 unk_13B            # calc_main: non-zero => no damage
+0x13E s8 unk_13E            # calc_main: non-zero => no damage

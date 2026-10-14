@@ -4,6 +4,7 @@
 0x005 s8 unk_005            # hit_check_sub: 1 or 3 => do not snapshot (keep_p1/2)
 0x006 s8 unk_006
 0x007 s8 step               # sub-state index, pl22_win switches on it
+0x018 PLW* owner             # calc_main: damage source when at_shl_ck(wk) (projectile's owner)
 0x03E s16 pos_x             # hit_range_ck adds box x offset
 0x042 s16 pos_y             # hit_range_ck adds box y offset
 0x0A4 s8 dir                # non-zero mirrors box x offset (hit_range_ck); set from unk_1B6 (pl22_win0)
@@ -17,10 +18,12 @@
 0x15A s16 unk_15A           # pl_ck_sub: attacker; non-zero bypasses the unk_157 gate
 0x15D s8 unk_15D            # pl_ck_sub: attacker; non-zero ignores defender frame->unk_0D == -1
 0x15E s8 unk_15E            # pl_ck_sub: attacker must have 0
+0x15F s8 unk_15F            # calc_main: defender non-zero => damage x120/100 (counter hit?)
 0x160 HITBOX* hurt_tbl[3]   # hurtbox tables: [0] head, [1] body, [2] foot (pl_ck_sub, hit_mark_*)
 0x170 ATKBOX* atk_tbl       # attack box table, 32-byte entries, indexed by frame->atk_idx
 0x178 u8* hurt_idx          # current frame's index into hurt_tbl[0..2]; 0 = part absent
 0x183 u8 unk_183            # pl_ck_sub: defender; compared with atk->unk_1F
+0x184 u8 unk_184            # calc_main: defender combo scaling input (hit count?)
 0x187 s8 unk_187            # hs_timer_set: -1 on defender => use 2nd pair of hs_timer_tbl row (guard? UNVERIFIED)
 0x19D u8 unk_19D            # pl_ck_sub: defender; equal to atk->unk_0E => no hit (unless at_shl_ck)
 0x1A1 u8 unk_1A1            # hs_timer_set: defender non-zero => hitstop at least 16
@@ -29,7 +32,11 @@
 0x1CE s8 unk_1CE            # pl_ck_sub: defender gate
 0x1D6 u8 unk_1D6            # cmd_sp_upper_ck: must be 0 to allow super
 0x1D9 u8 unk_1D9            # pl22_win2: index into win_chr_tbl
+0x1DD u8 unk_1DD            # calc_main: column of atck_level_tbl (0..31)
+0x1E2 s16 unk_1E2           # calc_main: gauge-like (56/112/168 thresholds) in group 0
+0x1E9 s8 unk_1E9            # calc_main: switch -1..5 (groove? UNVERIFIED)
 0x200 s16 unk_200           # cmd_sp_upper_ck: set to 3
+0x208 s16 unk_208           # calc_main: groove-mode flag (max/rage?) for groups 3-5
 0x214 s16 hit_x_other       # hit_range_ck: world x of the other box (written on the 2nd PLW arg)
 0x216 s16 hit_x_self
 0x218 s16 hit_y_other
@@ -39,3 +46,4 @@
 0x2D8 s8 unk_2D8[4]         # cmd_sp_upper_ck: passed to cmd_236236p_check/combo_punch; size unknown
 0x398 ATKBOX* hit_atk       # defender: attack entry that hit (pl_ck_sub); hit_checker -> dm_data_set if set
 0x39C PLW* hit_from         # defender: attacking PLW (pl_ck_sub)
+0x548 s8 unk_548            # calc_main: index into vital_buff0 (player slot?)

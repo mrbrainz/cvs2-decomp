@@ -18,6 +18,15 @@ void sp_point_set(PLW *def);
 void gp_at_checker(PLW *atk, PLW *def, s8 *keep);
 
 void dm_data_set(PLW *atk, PLW *def);
+extern s16 vital_buff0[2];
+extern u8 dm_calc_flag;
+extern s16 dm_buff;
+extern u8 atck_level_tbl[];
+void atck_calc(PLW *wk);
+void def_calc(PLW *wk);
+void kezuri_calc(PLW *wk, ATKBOX *ab);
+void total_calc(PLW *wk, ATKBOX *ab);
+void calc_die_set(PLW *atk, PLW *def);
 
 INCLUDE_ASM("asm/nonmatchings/dm", check);
 
@@ -336,7 +345,92 @@ INCLUDE_ASM("asm/nonmatchings/dm", jd_set);
 
 INCLUDE_ASM("asm/nonmatchings/dm", shock_set);
 
-INCLUDE_ASM("asm/nonmatchings/dm", calc_main);
+/* Damage formula: base from atck_level_tbl, combo scaling, groove/mode modifiers. */
+void calc_main(PLW *atk, PLW *def) {
+    PLW *src;
+    ATKBOX *ab;
+
+    ab = def->hit_atk;
+    src = atk;
+    if (!Sys->unk_13B && !Sys->unk_13E && !Sys->unk_032 && def->unk_144 >= 0) {
+    vital_buff0[def->unk_548] = 0;
+    dm_calc_flag = 1;
+    dm_buff = 0;
+    if (at_shl_ck(atk) == 1) src = atk->owner;
+    {
+        s16 lv = ab->level & 0x7F;
+        s16 idx = (s16)(lv << 5) + src->unk_1DD;
+        dm_buff = (s16)(u16)atck_level_tbl[idx] * 100;
+    }
+    if (ab->kind != 2 && dm_buff) {
+        if (atk->unk_15A) {
+            if (ab->kind == 0) {
+                dm_buff = dm_buff * (10 - def->unk_184) / 10;
+                if (dm_buff <= 100) dm_buff = 100;
+            } else {
+                dm_buff = dm_buff * (10 - def->unk_184) / 10;
+                if (dm_buff <= 100) dm_buff = 100;
+            }
+        } else if (def->unk_184 > 5) {
+            dm_buff = dm_buff * (24 - (def->unk_184 - 5)) / 24;
+            if (dm_buff <= 100) dm_buff = 100;
+        }
+    }
+    if (def->unk_15F) dm_buff = dm_buff * 120 / 100;
+    switch (src->unk_1E9) {
+    case -1:
+    case 1:
+    case 2:
+        break;
+    case 0:
+        if (src->unk_1E2 >= 56) {
+            if (src->unk_1E2 >= 112) {
+                if (src->unk_1E2 == 168) {
+                    dm_buff = dm_buff * 105 / 100;
+                } else {
+                    dm_buff = dm_buff * 102 / 100;
+                }
+            } else {
+                dm_buff = dm_buff * 101 / 100;
+            }
+        }
+        break;
+    case 3:
+        if (src->unk_208) dm_buff = dm_buff * 115 / 100;
+        break;
+    case 4:
+        if (src->unk_208) dm_buff = dm_buff * 120 / 100;
+        break;
+    case 5:
+        if (src->unk_208) {
+            switch (ab->kind) {
+            case 0:
+                dm_buff = dm_buff * 135 / 100;
+                break;
+            case 1:
+                dm_buff = dm_buff * 130 / 100;
+                break;
+            case 2:
+                break;
+            }
+        }
+        if (ab->kind == 2) dm_buff = dm_buff * 110 / 100;
+        break;
+    }
+    if (dm_buff) {
+        if (def->unk_1E9 == 5 && def->unk_208) {
+            dm_buff -= (s16)(dm_buff / 8);
+            if (dm_buff <= 100) dm_buff = 100;
+        }
+        atck_calc(src);
+        def_calc(def);
+        if (def->unk_187 == -1) kezuri_calc(src, ab);
+    }
+    vital_buff0[def->unk_548] = dm_buff;
+    total_calc(def, ab);
+    if (def->unk_144 < 0 && !def->unk_15E) calc_die_set(src, def);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", kezuri_calc);
 

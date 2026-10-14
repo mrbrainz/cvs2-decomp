@@ -10,6 +10,9 @@ os.makedirs("build/try", exist_ok=True)
 fn = os.path.splitext(os.path.basename(src))[0]
 def norm(m, ops):
     ops = ops.replace("$", "").replace(" ", "")
+    # splat writes lui/ori immediates as (0xVALUE >> 16) / (0xVALUE & 0xFFFF)
+    ops = re.sub(r"\((0x[0-9A-Fa-f]+)>>16\)", lambda x: hex(int(x.group(1), 16) >> 16), ops)
+    ops = re.sub(r"\((0x[0-9A-Fa-f]+)&0xFFFF\)", lambda x: hex(int(x.group(1), 16) & 0xFFFF), ops)
     ops = re.sub(r"-?0x[0-9a-fA-F]+", lambda x: str(int(x.group(0), 16)), ops)
     if m in ("jal", "j") or m.startswith("b"):  # targets differ
         ops = ",".join(o for o in ops.split(",") if o in REGS)
@@ -17,6 +20,7 @@ def norm(m, ops):
     if m in ("lui",): ops = ops.split(",")[0]
     r = f"{m} {ops}"
     r = {"sll zero,zero,0": "nop "}.get(r, r)
+    r = re.sub(r"^(mult|multu|div|divu) zero,", r"\1 ", r)  # 3-operand form with rd=zero is the same encoding
     r = re.sub(r"^beq zero,zero$", "b ", r)
     r = re.sub(r"^(bne|beq) (\w+),zero$", lambda x: x.group(1)+"z "+x.group(2), r)
     return r
@@ -24,10 +28,10 @@ REGS = {"zero","at","v0","v1","a0","a1","a2","a3","t0","t1","t2","t3","t4","t5",
 a = []
 for l in open(tgt):
     m = re.match(r"\s+/\*.*?\*/\s+(\S+)\s*(.*)", l)
-    if m: a.append(norm(m.group(1), m.group(2)))
+    if m: a.append(norm(m.group(1), re.sub(r"/\*.*?\*/", "", m.group(2))))
 o = f"build/try/{fn}.o"
 subprocess.run(f"MWCIncludes=. .venv/bin/python tools/mwccgap/mwccgap.py {src} {o} --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/wibo-macos --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc {flags} -Iinclude", shell=True, check=True, stdout=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
-d = subprocess.run(["mipsel-linux-gnu-objdump", "-d", "--no-show-raw-insn", "-M", "no-aliases", o], capture_output=True, text=True).stdout
+d = subprocess.run(["mipsel-linux-gnu-objdump", "-d", "-z", "--no-show-raw-insn", "-M", "no-aliases", o], capture_output=True, text=True).stdout
 b = []
 for l in d.splitlines():
     m = re.match(r"\s+[0-9a-f]+:\s+(\S+)\s*(.*)", l)

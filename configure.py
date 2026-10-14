@@ -21,21 +21,24 @@ def main():
     ap.add_argument("--split", action="store_true", help="re-run splat first")
     a = ap.parse_args()
     os.chdir(ROOT)
-    if a.split or not os.path.exists(f"build/{BASENAME}.ld"):
+    if a.split or not os.path.exists(f"build/{BASENAME}.ld.orig"):
+        if os.path.exists(f"build/{BASENAME}.ld.orig"):
+            os.remove(f"build/{BASENAME}.ld.orig")
         subprocess.check_call([".venv/bin/splat", "split", "config/cvs2.yaml"])
         subprocess.check_call([PY, "-I", "tools/fix_vu0.py", "asm"])
         subprocess.check_call([PY, "-I", "tools/fix_jtbl.py", "asm/data"])
         subprocess.check_call([PY, "-I", "tools/strip_c_data.py", "config/c_data.txt", "asm/data"])
+        drop_matched_asm()
 
     patch_ld(f"build/{BASENAME}.ld")
     n = []
     w = n.append
     w(f"""cflags = {MWCC_FLAGS} -Iinclude
 rule cc
-  command = MWCIncludes=. {PY} tools/mwccgap/mwccgap.py $in $out --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/{WIBO} --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc $cflags && {PY} -I tools/fix_align.py $out config/symbol_addrs.txt
+  command = MWCIncludes=. {PY} tools/mwccgap/mwccgap.py $in $out --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/{WIBO} --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc $cflags && {PY} -I tools/fix_align.py $out config/symbol_addrs.txt && {PY} -I tools/name_c_data.py $out {TARGET} config/symbol_addrs.txt
   description = cc $in
 rule as
-  command = {CROSS}as {AS_FLAGS} -o $out $in && {CROSS}objcopy {DATA_ALIGN1} $out
+  command = {CROSS}as {AS_FLAGS} -o $out $in && {CROSS}objcopy {DATA_ALIGN1} $extra_align $out
   description = as $in
 rule bin
   command = printf '.section .data, "wa"\\n.incbin "%s"\\n' $in | {CROSS}as {AS_FLAGS} -o $out -
@@ -56,11 +59,14 @@ rule check
         # INCLUDE_ASM files are implicit inputs (mwccgap emits no depfile)
         stem = os.path.splitext(os.path.basename(c))[0]
         asm = sorted(glob.glob(f"asm/nonmatchings/{stem}/*.s"))
-        w(f"build {o}: cc {c} | include/common.h include/plw.h include/gap_prelude.inc include/macro.inc {' '.join(asm)}")
+        w(f"build {o}: cc {c} | include/common.h include/plw.h include/gap_prelude.inc tools/name_c_data.py include/macro.inc {' '.join(asm)}")
     for s in sorted(glob.glob("asm/data/*.s")):
         o = f"build/{s}.o"
         objs.append(o)
-        w(f"build {o}: as {s}")
+        # sections split off by strip_c_data.py need the same alignment fix
+        extra = " ".join(f"--set-section-alignment {x}=1" for x in
+                         re.findall(r"^\.section (\S+),", open(s).read(), re.M))
+        w(f"build {o}: as {s}" + (f"\n  extra_align = {extra}" if extra else ""))
     for b in sorted(glob.glob("assets/*.bin")):
         o = f"build/{b}.o"
         objs.append(o)
@@ -75,22 +81,38 @@ rule check
     write_objdiff()
 
 
+def drop_matched_asm():
+    """splat regenerates asm/nonmatchings/<tu>/<fn>.s for functions already in C; remove them."""
+    for c in glob.glob("src/*.c"):
+        tu = os.path.splitext(os.path.basename(c))[0]
+        used = set(re.findall(r'INCLUDE_ASM\("asm/nonmatchings/[^"]+", (\w+)\)', open(c).read()))
+        for s in glob.glob(f"asm/nonmatchings/{tu}/*.s"):
+            if os.path.splitext(os.path.basename(s))[0] not in used:
+                os.remove(s)
+
+
 def patch_ld(path):
-    """Link each C file's data sections right before its TU's asm data (idempotent).
-    Compiler-emitted data (static tables) of matched functions moves from asm/data
-    into C, so it must sit at the start of the TU's section. Data that sits later
-    in the section has to stay in asm until everything before it is in C."""
-    pat = re.compile(r"^(\s*)build/asm/data/(\S+)\.(data|rodata|sdata|sbss)\.s\.o\(\.\3\);$", re.M)
-    s = open(path).read()
+    """Interleave C-defined data with the TU's asm data (see tools/strip_c_data.py).
+
+    For `build/asm/data/<tu>.<sec>.s.o(.<sec>);` whose asm has `.section .<sec>.after_<name>`
+    markers, emit asm(.<sec>), C(.<sec>.<name>), asm(.<sec>.after_<name>), ... in file
+    order. Rebuilt from a pristine copy (<path>.orig) so it is idempotent."""
+    orig = path + ".orig"
+    if not os.path.exists(orig):
+        os.replace(path, orig) if os.path.exists(path) else None
+    s = open(orig).read()
+    pat = re.compile(r"^(\s*)build/asm/data/(\S+)\.(data|rodata|sdata)\.s\.o\(\.\3\);$", re.M)
+
     def sub(m):
         ind, tu, sec = m.groups()
-        c = f"build/src/{tu}.c.o(.{sec});"
-        if not os.path.exists(f"src/{tu}.c") or s[:m.start()].rstrip().endswith(c):
-            return m.group(0)
-        return f"{ind}{c}\n{m.group(0)}"
-    t = pat.sub(sub, s)
-    if t != s:
-        open(path, "w").write(t)
+        asm = f"asm/data/{tu}.{sec}.s"
+        cuts = re.findall(rf"^\.section \.{sec}\.after_(\S+),", open(asm).read(), re.M) if os.path.exists(asm) else []
+        out = [m.group(0)]
+        for nm in cuts:
+            out.append(f"{ind}build/src/{tu}.c.o(.{sec}.{nm});")
+            out.append(f"{ind}build/asm/data/{tu}.{sec}.s.o(.{sec}.after_{nm});")
+        return "\n".join(out)
+    open(path, "w").write(pat.sub(sub, s))
 
 
 def write_objdiff():

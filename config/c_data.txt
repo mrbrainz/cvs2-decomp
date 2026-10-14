@@ -1,4 +1,6 @@
 # Data symbols now defined in C (compiler-emitted static tables of matched functions).
-# tools/strip_c_data.py removes them from asm/data after every split.
+# tools/strip_c_data.py cuts them out of asm/data after every split; tools/name_c_data.py
+# names the C sections so the linker script can put them back in place.
 pl22_win_tbl__42
 win_chr_tbl__57_00390430
+anon_1870  # calc_main switch table (dm.rodata)
