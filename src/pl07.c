@@ -1,6 +1,13 @@
 #include "common.h"
+#include "plw.h"
+void pl07_win3();
+s32 efct07_set();
+void pl07_init();
+void em07_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl07", pl07_init);
+void pl07_init(PLW *wk) {
+    efct07_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl07", pl07_win);
 
@@ -10,7 +17,9 @@ INCLUDE_ASM("asm/nonmatchings/pl07", pl07_win1);
 
 INCLUDE_ASM("asm/nonmatchings/pl07", pl07_win2);
 
-INCLUDE_ASM("asm/nonmatchings/pl07", pl07_win3);
+void pl07_win3(PLW *wk) {
+    score_wait_wait(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl07", pl07_appear);
 
@@ -58,7 +67,9 @@ INCLUDE_ASM("asm/nonmatchings/pl07", em07_special_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl07", pl07_special);
 
-INCLUDE_ASM("asm/nonmatchings/pl07", em07_special);
+void em07_special(PLW *wk) {
+    pl07_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl07", pl07_sp0);
 

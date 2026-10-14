@@ -1,4 +1,7 @@
 #include "common.h"
+#include "plw.h"
+void tex_sel_sub_wait();
+void pl_sel_sub_wait();
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", SelectMainMove);
 
@@ -54,7 +57,9 @@ INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_next_player_set);
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_end_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_wait);
+void pl_sel_sub_wait(PLW *wk) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_time_over);
 
@@ -82,7 +87,9 @@ INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_check);
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_end_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_wait);
+void tex_sel_sub_wait(PLW *wk) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_disp);
 

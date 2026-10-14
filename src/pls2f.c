@@ -1,4 +1,12 @@
 #include "common.h"
+#include "plw.h"
+void type04_mov_002924E0();
+s32 ef_char_move();
+void type03_mv01();
+s32 Push_work();
+void pls2f_die();
+void efct_die_00293360();
+void ef2f_fire_die();
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", pl2f_wire_efct);
 
@@ -40,13 +48,17 @@ INCLUDE_ASM("asm/nonmatchings/pls2f", type03_mov_00292370);
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type03_mv00);
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", type03_mv01);
+void type03_mv01(PLW *wk) {
+    ef_char_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type04_move_00292420);
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type04_int_002924A0);
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", type04_mov_002924E0);
+void type04_mov_002924E0(PLW *wk) {
+    ef_char_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type05_move_002924F0);
 
@@ -84,9 +96,13 @@ INCLUDE_ASM("asm/nonmatchings/pls2f", type07_int_00292EE0);
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type07_mov_00292F80);
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", pls2f_die);
+void pls2f_die(PLW *wk) {
+    Push_work();
+}
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", pls2f_ers);
+void pls2f_ers(PLW *wk) {
+    Push_work();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", pls2f_char_set);
 
@@ -104,7 +120,10 @@ INCLUDE_ASM("asm/nonmatchings/pls2f", free_int_00293290);
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", free_mov_002932F0);
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", efct_die_00293360);
+void efct_die_00293360(PLW *wk) {
+    wk->unk_004 += 1;
+    pls2f_ers(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", free_char_set_00293370);
 
@@ -116,6 +135,9 @@ INCLUDE_ASM("asm/nonmatchings/pls2f", ef2f_fire_int);
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", ef2f_fire_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", ef2f_fire_die);
+void ef2f_fire_die(PLW *wk) {
+    wk->unk_002[0] = 0;
+    pls2f_ers(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", ef2f_fire_sub_ini);

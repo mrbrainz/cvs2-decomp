@@ -1,4 +1,19 @@
 #include "common.h"
+#include "plw.h"
+extern s8 COM_R_No_Disconnect;
+extern s8 COM_R_No_Logout;
+void tk_logout_init();
+s32 Send_Req_InvitationAgree();
+extern s8 COM_R_No_3;
+void nwReq_InvitationRequest();
+void lobby_act_18_01();
+s32 chat_msg_clean();
+extern u8 COM_R_No_2;
+void lobby_act_11_00();
+void *GetRecvData8();
+extern s8 VS_USER_FAIL;
+void Acc_VsUserLost();
+void Acc_RegurationFooter();
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_00_00);
 
@@ -82,7 +97,11 @@ INCLUDE_ASM("asm/nonmatchings/lobby", nwReq_InvitationText);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_28_02);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", nwReq_InvitationRequest);
+void nwReq_InvitationRequest(void) {
+    COM_R_No_2 = 3;
+    COM_R_No_3 = 0;
+    Send_Req_InvitationAgree();
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_28_03);
 
@@ -126,7 +145,10 @@ INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_02_05);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_02_06);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_11_00);
+void lobby_act_11_00(void) {
+    COM_R_No_2 += 1;
+    chat_msg_clean();
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_11_01);
 
@@ -234,7 +256,10 @@ INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_08_02);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_09_00);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", tk_logout_init);
+void tk_logout_init(void) {
+    COM_R_No_Logout = 0;
+    COM_R_No_Disconnect = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", tk_logout);
 
@@ -296,7 +321,9 @@ INCLUDE_ASM("asm/nonmatchings/lobby", DispTourLobbyString);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_18_00);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_18_01);
+void lobby_act_18_01(void) {
+    COM_R_No_2 = 2;
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_18_02);
 
@@ -438,7 +465,10 @@ INCLUDE_ASM("asm/nonmatchings/lobby", read_publicity_data);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", send_publicity_data);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", GetRecvData8);
+void *GetRecvData8(u8 *arg0, u8 *arg1) {
+    *arg0 = *arg1;
+    return arg1 + 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", GetRecvData16);
 
@@ -490,7 +520,9 @@ INCLUDE_ASM("asm/nonmatchings/lobby", Send_LogOut);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_ShotDown);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_VsUserLost);
+void Acc_VsUserLost(void) {
+    VS_USER_FAIL = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Send_Ans_ConnectionId);
 
@@ -728,7 +760,9 @@ INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RegurationHeader);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RegurationText);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RegurationFooter);
+void Acc_RegurationFooter(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_Ans_RegurationAgree);
 

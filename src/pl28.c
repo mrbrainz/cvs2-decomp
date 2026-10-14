@@ -1,6 +1,17 @@
 #include "common.h"
+#include "plw.h"
+void pl28_sit_p01();
+void pl28_sit_k01();
+void pl28_nml_p01();
+s32 pl_atck_move();
+void pl28_nml_k01();
+s32 efct28_set();
+void pl28_init();
+void em28_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_init);
+void pl28_init(PLW *wk) {
+    efct28_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_win);
 
@@ -28,25 +39,33 @@ INCLUDE_ASM("asm/nonmatchings/pl28", pl28_atck);
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_nml_p00);
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_nml_p01);
+void pl28_nml_p01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_nml_p02);
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_nml_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_nml_k01);
+void pl28_nml_k01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_nml_k02);
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sit_p00);
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sit_p01);
+void pl28_sit_p01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sit_p02);
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sit_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sit_k01);
+void pl28_sit_k01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_jatck_set);
 
@@ -68,7 +87,9 @@ INCLUDE_ASM("asm/nonmatchings/pl28", cmd_gc28_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl28", em28_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl28", em28_special);
+void em28_special(PLW *wk) {
+    pl28_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_special);
 

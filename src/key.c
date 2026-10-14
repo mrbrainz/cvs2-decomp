@@ -1,4 +1,7 @@
 #include "common.h"
+#include "plw.h"
+s32 apiask_28_OpenDic();
+void comkan_init();
 
 INCLUDE_ASM("asm/nonmatchings/key", kbd_exit);
 
@@ -160,4 +163,6 @@ INCLUDE_ASM("asm/nonmatchings/key", tk_eff_mv_window);
 
 INCLUDE_ASM("asm/nonmatchings/key", tk_eff_mv_cursor);
 
-INCLUDE_ASM("asm/nonmatchings/key", comkan_init);
+void comkan_init(void) {
+    apiask_28_OpenDic();
+}

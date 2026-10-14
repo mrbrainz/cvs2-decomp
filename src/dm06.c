@@ -1,4 +1,13 @@
 #include "common.h"
+#include "plw.h"
+void dm06_id11_move();
+void dm06_id11_init();
+void dm06_id10_init();
+void dm06_id03_move();
+void dm06_id03_init();
+s32 Push_work();
+void dm06_id02_move();
+void dm06_id01_move();
 
 INCLUDE_ASM("asm/nonmatchings/dm06", Dm06_set);
 
@@ -26,19 +35,27 @@ INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id01);
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id01_init);
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id01_move);
+void dm06_id01_move(PLW *wk) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id02);
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id02_init);
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id02_move);
+void dm06_id02_move(PLW *wk) {
+    Push_work();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id03);
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id03_init);
+void dm06_id03_init(PLW *wk) {
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id03_move);
+}
+
+void dm06_id03_move(PLW *wk) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id04);
 
@@ -92,12 +109,18 @@ INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0f_move);
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id10);
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id10_init);
+void dm06_id10_init(PLW *wk) {
+    dm06_id00_init(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id10_move);
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id11);
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id11_init);
+void dm06_id11_init(PLW *wk) {
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id11_move);
+}
+
+void dm06_id11_move(PLW *wk) {
+
+}

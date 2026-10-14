@@ -1,4 +1,8 @@
 #include "common.h"
+#include "plw.h"
+void pl17_spa3();
+s32 pl_suki_move();
+void pl17_nage2();
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_init);
 
@@ -214,7 +218,10 @@ INCLUDE_ASM("asm/nonmatchings/pl17", pl17_spa2);
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_spac);
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_spa3);
+void pl17_spa3(PLW *wk) {
+    wk->step += 1;
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_spa4);
 
@@ -264,7 +271,9 @@ INCLUDE_ASM("asm/nonmatchings/pl17", pl17_nage0);
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_nage1);
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_nage2);
+void pl17_nage2(PLW *wk) {
+    pl_suki_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_Knage0);
 

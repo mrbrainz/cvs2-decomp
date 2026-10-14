@@ -1,4 +1,7 @@
 #include "common.h"
+#include "plw.h"
+s32 Push_work();
+void pl0e_eff_erase();
 
 INCLUDE_ASM("asm/nonmatchings/move_2788C0", pl0e_eff_set);
 
@@ -46,4 +49,6 @@ INCLUDE_ASM("asm/nonmatchings/move_2788C0", move_0801);
 
 INCLUDE_ASM("asm/nonmatchings/move_2788C0", pl0e_eff_die);
 
-INCLUDE_ASM("asm/nonmatchings/move_2788C0", pl0e_eff_erase);
+void pl0e_eff_erase(PLW *wk) {
+    Push_work();
+}

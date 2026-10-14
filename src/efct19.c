@@ -1,4 +1,6 @@
 #include "common.h"
+#include "plw.h"
+void efct19_die();
 
 INCLUDE_ASM("asm/nonmatchings/efct19", efct19_set);
 
@@ -8,7 +10,10 @@ INCLUDE_ASM("asm/nonmatchings/efct19", efct19_int);
 
 INCLUDE_ASM("asm/nonmatchings/efct19", efct19_mov);
 
-INCLUDE_ASM("asm/nonmatchings/efct19", efct19_die);
+void efct19_die(PLW *wk) {
+    wk->unk_004 += 1;
+    efct19_ers(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct19", efct19_ers);
 

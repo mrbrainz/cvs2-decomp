@@ -1,6 +1,12 @@
 #include "common.h"
+#include "plw.h"
+s32 efct09_set();
+void pl09_init();
+void em09_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl09", pl09_init);
+void pl09_init(PLW *wk) {
+    efct09_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl09", pl09_win);
 
@@ -60,7 +66,9 @@ INCLUDE_ASM("asm/nonmatchings/pl09", em09_special_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl09", pl09_special);
 
-INCLUDE_ASM("asm/nonmatchings/pl09", em09_special);
+void em09_special(PLW *wk) {
+    pl09_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl09", pl09_jump_sub);
 

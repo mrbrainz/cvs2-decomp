@@ -1,6 +1,17 @@
 #include "common.h"
+#include "plw.h"
+void pl13_win3();
+void pl13_spa2();
+void pl13_spa1();
+s32 pl_to_normal();
+void pl13_spa0();
+s32 efct13_set();
+void pl13_init();
+void em13_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl13", pl13_init);
+void pl13_init(PLW *wk) {
+    efct13_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl13", pl13_win);
 
@@ -10,7 +21,9 @@ INCLUDE_ASM("asm/nonmatchings/pl13", pl13_win1);
 
 INCLUDE_ASM("asm/nonmatchings/pl13", pl13_win2);
 
-INCLUDE_ASM("asm/nonmatchings/pl13", pl13_win3);
+void pl13_win3(PLW *wk) {
+    score_wait_wait(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl13", pl13_appear);
 
@@ -68,7 +81,9 @@ INCLUDE_ASM("asm/nonmatchings/pl13", com_provoke_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl13", pl13_special);
 
-INCLUDE_ASM("asm/nonmatchings/pl13", em13_special);
+void em13_special(PLW *wk) {
+    pl13_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl13", pl13_sp0);
 
@@ -200,11 +215,17 @@ INCLUDE_ASM("asm/nonmatchings/pl13", pl13_sp96);
 
 INCLUDE_ASM("asm/nonmatchings/pl13", pl13_spa);
 
-INCLUDE_ASM("asm/nonmatchings/pl13", pl13_spa0);
+void pl13_spa0(PLW *wk) {
+    pl_to_normal();
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl13", pl13_spa1);
+void pl13_spa1(PLW *wk) {
+    pl_to_normal();
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl13", pl13_spa2);
+void pl13_spa2(PLW *wk) {
+    pl_to_normal();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl13", pl13_spb);
 

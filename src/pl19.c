@@ -1,6 +1,14 @@
 #include "common.h"
+#include "plw.h"
+void pl19_win3();
+s32 efct19_set();
+void pl19_init();
+void em19_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl19", pl19_init);
+void pl19_init(PLW *wk) {
+    wk->unk_195[1] = 1;
+    efct19_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl19", pl19_win);
 
@@ -10,7 +18,9 @@ INCLUDE_ASM("asm/nonmatchings/pl19", pl19_win1);
 
 INCLUDE_ASM("asm/nonmatchings/pl19", pl19_win2);
 
-INCLUDE_ASM("asm/nonmatchings/pl19", pl19_win3);
+void pl19_win3(PLW *wk) {
+    score_wait_wait(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl19", pl19_appear);
 
@@ -66,7 +76,9 @@ INCLUDE_ASM("asm/nonmatchings/pl19", cmd_provoke_ck_00219970);
 
 INCLUDE_ASM("asm/nonmatchings/pl19", em19_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl19", em19_special);
+void em19_special(PLW *wk) {
+    pl19_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl19", pl19_special);
 

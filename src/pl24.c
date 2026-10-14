@@ -1,6 +1,17 @@
 #include "common.h"
+#include "plw.h"
+void pl24_sit_p01();
+void pl24_sit_k01();
+void pl24_nml_p01();
+s32 pl_atck_move();
+void pl24_nml_k01();
+s32 efct24_set();
+void pl24_init();
+void em24_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_init);
+void pl24_init(PLW *wk) {
+    efct24_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl24", pl24_win);
 
@@ -38,7 +49,9 @@ INCLUDE_ASM("asm/nonmatchings/pl24", pl24_atck);
 
 INCLUDE_ASM("asm/nonmatchings/pl24", pl24_nml_p00);
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_nml_p01);
+void pl24_nml_p01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl24", pl24_nml_p02);
 
@@ -52,17 +65,23 @@ INCLUDE_ASM("asm/nonmatchings/pl24", pl24_nml_p06);
 
 INCLUDE_ASM("asm/nonmatchings/pl24", pl24_nml_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_nml_k01);
+void pl24_nml_k01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl24", pl24_nml_k02);
 
 INCLUDE_ASM("asm/nonmatchings/pl24", pl24_sit_p00);
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_sit_p01);
+void pl24_sit_p01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl24", pl24_sit_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_sit_k01);
+void pl24_sit_k01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl24", pl24_jatck_set);
 
@@ -92,7 +111,9 @@ INCLUDE_ASM("asm/nonmatchings/pl24", cmd_gc24_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl24", em24_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl24", em24_special);
+void em24_special(PLW *wk) {
+    pl24_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl24", pl24_special);
 

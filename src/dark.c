@@ -1,4 +1,7 @@
 #include "common.h"
+#include "plw.h"
+s32 Push_hitck();
+void dark_ers();
 
 INCLUDE_ASM("asm/nonmatchings/dark", darkness_set);
 
@@ -12,4 +15,6 @@ INCLUDE_ASM("asm/nonmatchings/dark", dark_set_pos);
 
 INCLUDE_ASM("asm/nonmatchings/dark", dark_die);
 
-INCLUDE_ASM("asm/nonmatchings/dark", dark_ers);
+void dark_ers(void) {
+    Push_hitck();
+}

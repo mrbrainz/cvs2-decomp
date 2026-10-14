@@ -1,4 +1,7 @@
 #include "common.h"
+#include "plw.h"
+s32 Push_work();
+void esel_work_die();
 
 INCLUDE_ASM("asm/nonmatchings/esel", flCreateTextureFromTIM2_2);
 
@@ -80,7 +83,9 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_sel_stg);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_set);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_die);
+void esel_work_die(void) {
+    Push_work();
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_move);
 

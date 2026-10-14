@@ -1,4 +1,8 @@
 #include "common.h"
+#include "plw.h"
+void gr_move0007();
+void gr_move0004();
+void cs_replay03();
 
 INCLUDE_ASM("asm/nonmatchings/gr", ReplayModeMain);
 
@@ -10,7 +14,9 @@ INCLUDE_ASM("asm/nonmatchings/gr", cs_replay01);
 
 INCLUDE_ASM("asm/nonmatchings/gr", cs_replay02);
 
-INCLUDE_ASM("asm/nonmatchings/gr", cs_replay03);
+void cs_replay03(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/gr", cs_replay04);
 
@@ -58,13 +64,17 @@ INCLUDE_ASM("asm/nonmatchings/gr", gr_col_set33_init2);
 
 INCLUDE_ASM("asm/nonmatchings/gr", num_char_col_chk);
 
-INCLUDE_ASM("asm/nonmatchings/gr", gr_move0004);
+void gr_move0004(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_move0005);
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_move0006);
 
-INCLUDE_ASM("asm/nonmatchings/gr", gr_move0007);
+void gr_move0007(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_move0008);
 

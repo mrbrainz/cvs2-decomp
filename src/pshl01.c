@@ -1,4 +1,7 @@
 #include "common.h"
+#include "plw.h"
+s32 Push_hitck();
+void pshl01_00_ers();
 
 INCLUDE_ASM("asm/nonmatchings/pshl01", pshl01_set);
 
@@ -14,4 +17,6 @@ INCLUDE_ASM("asm/nonmatchings/pshl01", pshl01_00_die0);
 
 INCLUDE_ASM("asm/nonmatchings/pshl01", pshl01_00_die1);
 
-INCLUDE_ASM("asm/nonmatchings/pshl01", pshl01_00_ers);
+void pshl01_00_ers(PLW *wk) {
+    Push_hitck();
+}

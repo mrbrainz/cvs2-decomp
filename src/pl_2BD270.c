@@ -1,8 +1,14 @@
 #include "common.h"
+#include "plw.h"
+void pl_counter_sd();
+s32 sdStreamPauseN(s32);
+void CpSnd_pause_off();
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_pause_on);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_pause_off);
+void CpSnd_pause_off(PLW *wk) {
+    sdStreamPauseN(0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_stream_play);
 
@@ -160,7 +166,9 @@ INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_no_hit_sd);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_gd_cancel_sd);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_counter_sd);
+void pl_counter_sd(PLW *wk) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_block_sd);
 

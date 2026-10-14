@@ -1,4 +1,9 @@
 #include "common.h"
+#include "plw.h"
+void type3_win03();
+s32 pl_suki_move();
+void pl08_sp25();
+void em08_special();
 
 INCLUDE_ASM("asm/nonmatchings/pl08", pl08_win);
 
@@ -18,7 +23,9 @@ INCLUDE_ASM("asm/nonmatchings/pl08", type3_win01);
 
 INCLUDE_ASM("asm/nonmatchings/pl08", type3_win02);
 
-INCLUDE_ASM("asm/nonmatchings/pl08", type3_win03);
+void type3_win03(PLW *wk) {
+    score_wait_wait(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl08", type4_win);
 
@@ -90,7 +97,9 @@ INCLUDE_ASM("asm/nonmatchings/pl08", com_bakuchu);
 
 INCLUDE_ASM("asm/nonmatchings/pl08", em08_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl08", em08_special);
+void em08_special(PLW *wk) {
+    pl08_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl08", pl08_special);
 
@@ -132,7 +141,9 @@ INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp23);
 
 INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp24);
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp25);
+void pl08_sp25(PLW *wk) {
+    pl_suki_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp2_to_land);
 

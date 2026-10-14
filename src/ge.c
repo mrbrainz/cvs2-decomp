@@ -1,4 +1,6 @@
 #include "common.h"
+#include "plw.h"
+s32 ex_usable_check();
 
 INCLUDE_ASM("asm/nonmatchings/ge", spr_window_set);
 
@@ -66,7 +68,9 @@ INCLUDE_ASM("asm/nonmatchings/ge", possibility_buy_goods);
 
 INCLUDE_ASM("asm/nonmatchings/ge", groove_money_limit_ck);
 
-INCLUDE_ASM("asm/nonmatchings/ge", ex_usable_check);
+s32 ex_usable_check(s16 *arg0) {
+    return *arg0 < 0xFA1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", gr_edit_move);
 

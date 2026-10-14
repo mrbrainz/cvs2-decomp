@@ -1,4 +1,11 @@
 #include "common.h"
+#include "plw.h"
+extern s8 color_edit_work[];
+void omake_setxxini();
+void omake_sub_messxx();
+s32 nfInit(s32);
+void mes_window_ini();
+void ce_work_mov00();
 
 INCLUDE_ASM("asm/nonmatchings/ce", ColorEditModeMain);
 
@@ -72,7 +79,9 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_work_set);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_move);
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov00);
+void ce_work_mov00(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov01);
 
@@ -160,7 +169,9 @@ INCLUDE_ASM("asm/nonmatchings/ce", mes_yesno_put);
 
 INCLUDE_ASM("asm/nonmatchings/ce", mes_window_sub);
 
-INCLUDE_ASM("asm/nonmatchings/ce", mes_window_ini);
+void mes_window_ini(void) {
+    nfInit(0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", omake_init);
 
@@ -174,7 +185,9 @@ INCLUDE_ASM("asm/nonmatchings/ce", omake_set00ini);
 
 INCLUDE_ASM("asm/nonmatchings/ce", omake_set05ini);
 
-INCLUDE_ASM("asm/nonmatchings/ce", omake_setxxini);
+void omake_setxxini(void) {
+    color_edit_work[15] = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", omake_set);
 
@@ -210,4 +223,6 @@ INCLUDE_ASM("asm/nonmatchings/ce", omake_sub_mess04);
 
 INCLUDE_ASM("asm/nonmatchings/ce", omake_sub_mess05);
 
-INCLUDE_ASM("asm/nonmatchings/ce", omake_sub_messxx);
+void omake_sub_messxx(void) {
+
+}

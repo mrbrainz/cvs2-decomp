@@ -1,4 +1,26 @@
 #include "common.h"
+#include "plw.h"
+void param3_read();
+void param2_read();
+void param1_read();
+void no_read();
+void if_reada2();
+void em_reset0();
+void em_reada3();
+void em_reada2();
+void em_reada19();
+void em_reada18();
+void em_read93();
+void em_read92();
+void em_read6_dm();
+void em_read627();
+void em_read619();
+void em_read618();
+void em_move05();
+extern s16 a0_cnt;
+extern s16 a0_cnt2;
+extern s16 a0_rem;
+void a0_work_clear();
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", enemy_read);
 
@@ -34,7 +56,11 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", a0_adrs_ret);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", a0_work_calc);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", a0_work_clear);
+void a0_work_clear(PLW *wk) {
+    a0_rem = 0;
+    a0_cnt2 = 0;
+    a0_cnt = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read);
 
@@ -198,9 +224,13 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", em_read616);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read617);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read618);
+void em_read618(PLW *wk) {
+    em_read61(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read619);
+void em_read619(PLW *wk) {
+    em_read61(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read61a);
 
@@ -214,7 +244,9 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", em_read61e);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read626);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read627);
+void em_read627(PLW *wk) {
+    em_read61(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read628);
 
@@ -224,7 +256,9 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", em_read62a);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read62b);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read6_dm);
+void em_read6_dm(PLW *wk) {
+    em_read61(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read61);
 
@@ -256,7 +290,9 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", if_reada);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", if_reada0);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", if_reada2);
+void if_reada2(PLW *wk) {
+    if_read_sub(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", if_readc);
 
@@ -274,9 +310,15 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", em_read90);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read91);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read92);
+void em_read92(PLW *wk) {
+    wk->unk_3C2[0xEF] = 0;
+    next_read(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read93);
+void em_read93(PLW *wk) {
+    wk->unk_3C2[0xEF] = 1;
+    next_read(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_reada);
 
@@ -332,9 +374,13 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", em_reada16);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_reada17);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_reada18);
+void em_reada18(PLW *wk) {
+    sw_case_seek(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_reada19);
+void em_reada19(PLW *wk) {
+    sw_case_seek(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_reada1a);
 
@@ -346,9 +392,13 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", em_reada1d);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_reada1e);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_reada2);
+void em_reada2(PLW *wk) {
+    next_read(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_reada3);
+void em_reada3(PLW *wk) {
+    sw_end_seek(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_reada4);
 
@@ -410,7 +460,9 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", em_move03);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_move04);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_move05);
+void em_move05(PLW *wk) {
+    em_move_exit(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_move06);
 
@@ -494,17 +546,27 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", em_special_ck);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_atck_read);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", param3_read);
+void param3_read(PLW *wk) {
+    a0_work_calc((PLW *)6);
+}
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", param2_read);
+void param2_read(PLW *wk) {
+    a0_work_calc((PLW *)4);
+}
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", param1_read);
+void param1_read(PLW *wk) {
+    a0_work_calc((PLW *)2);
+}
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", no_read);
+void no_read(PLW *wk) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", enemy_reset);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_reset0);
+void em_reset0(PLW *wk) {
+    em_move_exit(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_reset1);
 

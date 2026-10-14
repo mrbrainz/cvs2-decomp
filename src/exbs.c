@@ -1,4 +1,7 @@
 #include "common.h"
+#include "plw.h"
+s32 StaffrollMain();
+void ending_stuf();
 
 INCLUDE_ASM("asm/nonmatchings/exbs", EndingMainMove);
 
@@ -112,7 +115,9 @@ INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set14);
 
 INCLUDE_ASM("asm/nonmatchings/exbs", to_staff_init);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", ending_stuf);
+void ending_stuf(void) {
+    StaffrollMain();
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", ending_exit);
 

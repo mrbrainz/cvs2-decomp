@@ -1,4 +1,12 @@
 #include "common.h"
+#include "plw.h"
+s32 auto_save0a();
+s32 auto_save09();
+s32 auto_save07();
+s32 auto_save05();
+s32 auto_save04();
+s32 auto_save03();
+s32 auto_save02();
 
 INCLUDE_ASM("asm/nonmatchings/mc", memorycard_option_move);
 
@@ -90,23 +98,37 @@ INCLUDE_ASM("asm/nonmatchings/mc", auto_save00);
 
 INCLUDE_ASM("asm/nonmatchings/mc", auto_save01);
 
-INCLUDE_ASM("asm/nonmatchings/mc", auto_save02);
+s32 auto_save02(void) {
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/mc", auto_save03);
+s32 auto_save03(void) {
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/mc", auto_save04);
+s32 auto_save04(void) {
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/mc", auto_save05);
+s32 auto_save05(void) {
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", auto_save06);
 
-INCLUDE_ASM("asm/nonmatchings/mc", auto_save07);
+s32 auto_save07(void) {
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", auto_save08);
 
-INCLUDE_ASM("asm/nonmatchings/mc", auto_save09);
+s32 auto_save09(void) {
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/mc", auto_save0a);
+s32 auto_save0a(void) {
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", auto_save0b);
 

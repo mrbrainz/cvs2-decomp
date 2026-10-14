@@ -1,4 +1,11 @@
 #include "common.h"
+#include "plw.h"
+s32 dialing_proc();
+void internet_connect_00();
+s32 AT_disp(s32);
+void avetcp_terminate();
+s32 AT_init(s32);
+void avetcp_initialize();
 
 INCLUDE_ASM("asm/nonmatchings/dialing", data_init_1line);
 
@@ -8,9 +15,13 @@ INCLUDE_ASM("asm/nonmatchings/dialing", change_cm_disp);
 
 INCLUDE_ASM("asm/nonmatchings/dialing", vSyncCallbackProc);
 
-INCLUDE_ASM("asm/nonmatchings/dialing", avetcp_initialize);
+void avetcp_initialize(void) {
+    AT_init(0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/dialing", avetcp_terminate);
+void avetcp_terminate(void) {
+    AT_disp(0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dialing", dialing_00);
 
@@ -40,7 +51,9 @@ INCLUDE_ASM("asm/nonmatchings/dialing", disconnect);
 
 INCLUDE_ASM("asm/nonmatchings/dialing", tcp_init);
 
-INCLUDE_ASM("asm/nonmatchings/dialing", internet_connect_00);
+void internet_connect_00(void) {
+    dialing_proc();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dialing", internet_connect_10);
 

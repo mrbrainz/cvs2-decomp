@@ -1,6 +1,13 @@
 #include "common.h"
+#include "plw.h"
+void pl06_win3();
+s32 efct06_set();
+void pl06_init();
+void em06_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_init);
+void pl06_init(PLW *wk) {
+    efct06_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_win);
 
@@ -10,7 +17,9 @@ INCLUDE_ASM("asm/nonmatchings/pl06", pl06_win1);
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_win2);
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_win3);
+void pl06_win3(PLW *wk) {
+    score_wait_wait(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_appear);
 
@@ -52,7 +61,9 @@ INCLUDE_ASM("asm/nonmatchings/pl06", com_cyouhatu);
 
 INCLUDE_ASM("asm/nonmatchings/pl06", em06_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl06", em06_special);
+void em06_special(PLW *wk) {
+    pl06_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_special);
 

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "plw.h"
+void efct_die_00180F80();
 
 INCLUDE_ASM("asm/nonmatchings/efct_180AB0", efct11_set);
 
@@ -18,7 +20,10 @@ INCLUDE_ASM("asm/nonmatchings/efct_180AB0", free_mov_00180EA0);
 
 INCLUDE_ASM("asm/nonmatchings/efct_180AB0", efct_mov_00180F10);
 
-INCLUDE_ASM("asm/nonmatchings/efct_180AB0", efct_die_00180F80);
+void efct_die_00180F80(PLW *wk) {
+    wk->unk_004 += 1;
+    efct_ers_00180F90(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct_180AB0", efct_ers_00180F90);
 

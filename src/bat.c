@@ -1,4 +1,7 @@
 #include "common.h"
+#include "plw.h"
+s32 Push_work();
+void pl0e_bat_erase();
 
 INCLUDE_ASM("asm/nonmatchings/bat", pl0e_bat_set);
 
@@ -88,4 +91,6 @@ INCLUDE_ASM("asm/nonmatchings/bat", bat_d00_die);
 
 INCLUDE_ASM("asm/nonmatchings/bat", pl0e_bat_die);
 
-INCLUDE_ASM("asm/nonmatchings/bat", pl0e_bat_erase);
+void pl0e_bat_erase(PLW *wk) {
+    Push_work();
+}

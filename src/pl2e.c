@@ -1,4 +1,6 @@
 #include "common.h"
+#include "plw.h"
+void em2e_special();
 
 INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_init);
 
@@ -76,7 +78,9 @@ INCLUDE_ASM("asm/nonmatchings/pl2e", cmd_provoke_ck_0025E2B0);
 
 INCLUDE_ASM("asm/nonmatchings/pl2e", em2e_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl2e", em2e_special);
+void em2e_special(PLW *wk) {
+    pl2e_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_special);
 

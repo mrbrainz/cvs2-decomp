@@ -1,4 +1,11 @@
 #include "common.h"
+#include "plw.h"
+s32 cmd_632163214p_check();
+void cmd_6321463214p_check();
+s32 cmd_632163214k_check();
+void cmd_6321463214k_check();
+s32 check_until();
+void check_reset();
 
 INCLUDE_ASM("asm/nonmatchings/cmd", fdash_check);
 
@@ -96,9 +103,13 @@ INCLUDE_ASM("asm/nonmatchings/cmd", cmd_236236k_check);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", cmd_23623p_check);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_6321463214p_check);
+void cmd_6321463214p_check(void) {
+    cmd_632163214p_check();
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_6321463214k_check);
+void cmd_6321463214k_check(void) {
+    cmd_632163214k_check();
+}
 
 INCLUDE_ASM("asm/nonmatchings/cmd", cmd_632163214p_check);
 
@@ -244,7 +255,10 @@ INCLUDE_ASM("asm/nonmatchings/cmd", rnd_check_next);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", btn_check_next);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", check_reset);
+void check_reset(s8 *arg0) {
+    *arg0 = 0;
+    check_until();
+}
 
 INCLUDE_ASM("asm/nonmatchings/cmd", check_until);
 

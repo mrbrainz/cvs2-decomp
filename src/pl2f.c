@@ -1,4 +1,11 @@
 #include "common.h"
+#include "plw.h"
+void pl2f_win35();
+void pl2f_win316();
+void pl2f_lose36();
+void em2f_special();
+void em2f_sp_set04();
+void em2f_sp_set02();
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_init);
 
@@ -28,9 +35,13 @@ INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_win314);
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_win315);
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_win316);
+void pl2f_win316(PLW *wk) {
+    pl_char_move(wk->opp);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_win35);
+void pl2f_win35(PLW *wk) {
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", em_rate_sub);
 
@@ -52,7 +63,9 @@ INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_lose34);
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_lose35);
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_lose36);
+void pl2f_lose36(PLW *wk) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_appear);
 
@@ -122,7 +135,9 @@ INCLUDE_ASM("asm/nonmatchings/pl2f", cmd_gc2f_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", em2f_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", em2f_special);
+void em2f_special(PLW *wk) {
+    pl2f_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_special);
 
@@ -364,9 +379,14 @@ INCLUDE_ASM("asm/nonmatchings/pl2f", em2f_sp_set);
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", em2f_sp_set00);
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", em2f_sp_set02);
+void em2f_sp_set02(PLW *wk) {
+    wk->unk_3C2[0x14] = (s8) wk->unk_142;
+    wk->unk_3C2[0x15] = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", em2f_sp_set04);
+void em2f_sp_set04(PLW *wk) {
+    em2f_rnd_time(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", em2f_sp_set05);
 

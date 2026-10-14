@@ -1,4 +1,7 @@
 #include "common.h"
+#include "plw.h"
+void pl2d_sp0d();
+void em2d_special();
 
 INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_init);
 
@@ -80,7 +83,9 @@ INCLUDE_ASM("asm/nonmatchings/pl2d", cmd_provoke_ck_0025A5A0);
 
 INCLUDE_ASM("asm/nonmatchings/pl2d", em2d_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl2d", em2d_special);
+void em2d_special(PLW *wk) {
+    pl2d_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_special);
 
@@ -224,7 +229,9 @@ INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp0c0);
 
 INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp0c1);
 
-INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp0d);
+void pl2d_sp0d(PLW *wk) {
+    pl2d_sp0e(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp0e);
 

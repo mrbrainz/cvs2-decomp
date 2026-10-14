@@ -1,6 +1,18 @@
 #include "common.h"
+#include "plw.h"
+void pl2a_sit_p01();
+void pl2a_sit_k01();
+void pl2a_nml_p01();
+s32 pl_atck_move();
+void pl2a_nml_k01();
+s32 efct2a_set();
+void pl2a_init();
+void em2a_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_init);
+void pl2a_init(PLW *wk) {
+    wk->unk_195[1] = 1;
+    efct2a_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_win);
 
@@ -42,23 +54,31 @@ INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_atck);
 
 INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_nml_p00);
 
-INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_nml_p01);
+void pl2a_nml_p01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_nml_p02);
 
 INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_nml_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_nml_k01);
+void pl2a_nml_k01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_nml_k02);
 
 INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_sit_p00);
 
-INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_sit_p01);
+void pl2a_sit_p01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_sit_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_sit_k01);
+void pl2a_sit_k01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_jatck_set);
 
@@ -90,7 +110,9 @@ INCLUDE_ASM("asm/nonmatchings/pl2a", cmd_gc2a_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl2a", em2a_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl2a", em2a_special);
+void em2a_special(PLW *wk) {
+    pl2a_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_special);
 

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "plw.h"
+void op_sound_005();
 
 INCLUDE_ASM("asm/nonmatchings/op_1A97D0", sound_option_move);
 
@@ -20,7 +22,9 @@ INCLUDE_ASM("asm/nonmatchings/op_1A97D0", op_sound_004_sub);
 
 INCLUDE_ASM("asm/nonmatchings/op_1A97D0", op_sound_004);
 
-INCLUDE_ASM("asm/nonmatchings/op_1A97D0", op_sound_005);
+void op_sound_005(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/op_1A97D0", op_sound_006);
 

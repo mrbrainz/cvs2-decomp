@@ -1,4 +1,6 @@
 #include "common.h"
+#include "plw.h"
+void fade_screen();
 
 INCLUDE_ASM("asm/nonmatchings/continue", ContinueMainMove);
 
@@ -30,7 +32,9 @@ INCLUDE_ASM("asm/nonmatchings/continue", cont_fade_move);
 
 INCLUDE_ASM("asm/nonmatchings/continue", cont_set_0002_sub);
 
-INCLUDE_ASM("asm/nonmatchings/continue", fade_screen);
+void fade_screen(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/continue", continue_set00);
 

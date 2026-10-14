@@ -1,4 +1,6 @@
 #include "common.h"
+#include "plw.h"
+void em2c_special();
 
 INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_init);
 
@@ -96,7 +98,9 @@ INCLUDE_ASM("asm/nonmatchings/pl2c", cmd_gc2c_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl2c", em2c_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl2c", em2c_special);
+void em2c_special(PLW *wk) {
+    pl2c_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_special);
 

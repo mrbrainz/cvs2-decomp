@@ -1,6 +1,14 @@
 #include "common.h"
+#include "plw.h"
+s32 pl_atck_move();
+void pl12_sit_p02();
+s32 efct12_set();
+void pl12_init();
+void em12_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_init);
+void pl12_init(PLW *wk) {
+    efct12_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_win);
 
@@ -48,7 +56,10 @@ INCLUDE_ASM("asm/nonmatchings/pl12", pl12_nml_k00);
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sit_p00);
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sit_p02);
+void pl12_sit_p02(PLW *wk) {
+    wk->unk_1B7 = 0;
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sit_k00);
 
@@ -76,7 +87,9 @@ INCLUDE_ASM("asm/nonmatchings/pl12", cmd_provoke_ck_00203080);
 
 INCLUDE_ASM("asm/nonmatchings/pl12", em12_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl12", em12_special);
+void em12_special(PLW *wk) {
+    pl12_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_special);
 

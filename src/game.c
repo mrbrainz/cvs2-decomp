@@ -1,4 +1,13 @@
 #include "common.h"
+#include "plw.h"
+s32 GameoverMainMove();
+void game_over_main();
+s32 GameMainMove();
+void game_main();
+s32 EndingMainMove();
+void ending_main();
+s32 ContinueMainMove();
+void continue_main();
 
 INCLUDE_ASM("asm/nonmatchings/game", MainGame);
 
@@ -10,13 +19,21 @@ INCLUDE_ASM("asm/nonmatchings/game", initialize);
 
 INCLUDE_ASM("asm/nonmatchings/game", select_main);
 
-INCLUDE_ASM("asm/nonmatchings/game", game_main);
+void game_main(void) {
+    GameMainMove();
+}
 
-INCLUDE_ASM("asm/nonmatchings/game", continue_main);
+void continue_main(void) {
+    ContinueMainMove();
+}
 
-INCLUDE_ASM("asm/nonmatchings/game", game_over_main);
+void game_over_main(void) {
+    GameoverMainMove();
+}
 
-INCLUDE_ASM("asm/nonmatchings/game", ending_main);
+void ending_main(void) {
+    EndingMainMove();
+}
 
 INCLUDE_ASM("asm/nonmatchings/game", game_exit);
 

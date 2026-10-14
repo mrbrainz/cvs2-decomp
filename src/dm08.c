@@ -1,4 +1,8 @@
 #include "common.h"
+#include "plw.h"
+void dm08_id01_move();
+void dm08_id00_move();
+void dm08_id00_init();
 
 INCLUDE_ASM("asm/nonmatchings/dm08", Dm08_set);
 
@@ -18,15 +22,21 @@ INCLUDE_ASM("asm/nonmatchings/dm08", dm08_mv);
 
 INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id00);
 
-INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id00_init);
+void dm08_id00_init(PLW *wk) {
 
-INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id00_move);
+}
+
+void dm08_id00_move(PLW *wk) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id01);
 
 INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id01_init);
 
-INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id01_move);
+void dm08_id01_move(PLW *wk) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id02);
 

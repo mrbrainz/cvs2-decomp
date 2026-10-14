@@ -1,6 +1,11 @@
 #include "common.h"
+#include "plw.h"
+void pl15_win3();
+void pl15_init();
 
-INCLUDE_ASM("asm/nonmatchings/pl15", pl15_init);
+void pl15_init(PLW *wk) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl15", pl15_win);
 
@@ -10,7 +15,9 @@ INCLUDE_ASM("asm/nonmatchings/pl15", pl15_win1);
 
 INCLUDE_ASM("asm/nonmatchings/pl15", pl15_win2);
 
-INCLUDE_ASM("asm/nonmatchings/pl15", pl15_win3);
+void pl15_win3(PLW *wk) {
+    score_wait_wait(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl15", pl15_appear);
 

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "plw.h"
+void em0d_special();
 
 INCLUDE_ASM("asm/nonmatchings/pl0d", pl0d_init);
 
@@ -72,7 +74,9 @@ INCLUDE_ASM("asm/nonmatchings/pl0d", cmd_provoke_ck_001EF520);
 
 INCLUDE_ASM("asm/nonmatchings/pl0d", em0d_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl0d", em0d_special);
+void em0d_special(PLW *wk) {
+    pl0d_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0d", pl0d_special);
 

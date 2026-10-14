@@ -1,6 +1,18 @@
 #include "common.h"
+#include "plw.h"
+void pl29_sit_p01();
+void pl29_sit_k01();
+void pl29_nml_p01();
+s32 pl_atck_move();
+void pl29_nml_k01();
+s32 efct29_set();
+void pl29_init();
+void em29_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_init);
+void pl29_init(PLW *wk) {
+    wk->unk_3C2[7] = 0;
+    efct29_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_win);
 
@@ -40,23 +52,31 @@ INCLUDE_ASM("asm/nonmatchings/pl29", pl29_atck);
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_nml_p00);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_nml_p01);
+void pl29_nml_p01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_nml_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_nml_k01);
+void pl29_nml_k01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_nml_k02);
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sit_p00);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sit_p01);
+void pl29_sit_p01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sit_p02);
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sit_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sit_k01);
+void pl29_sit_k01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_jatck_set);
 
@@ -92,7 +112,9 @@ INCLUDE_ASM("asm/nonmatchings/pl29", cmd_gc29_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl29", em29_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", em29_special);
+void em29_special(PLW *wk) {
+    pl29_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_special);
 

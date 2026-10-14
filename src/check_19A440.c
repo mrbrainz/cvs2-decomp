@@ -1,4 +1,8 @@
 #include "common.h"
+#include "plw.h"
+s32 nfDisp_Sprite(s32, PLW *);
+extern s32 np;
+void nfDisp();
 
 INCLUDE_ASM("asm/nonmatchings/check_19A440", nfStartUp);
 
@@ -30,6 +34,8 @@ INCLUDE_ASM("asm/nonmatchings/check_19A440", nfSetScale);
 
 INCLUDE_ASM("asm/nonmatchings/check_19A440", nfSetTrnsl);
 
-INCLUDE_ASM("asm/nonmatchings/check_19A440", nfDisp);
+void nfDisp(PLW *wk) {
+    nfDisp_Sprite(np, wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/check_19A440", han2zen);

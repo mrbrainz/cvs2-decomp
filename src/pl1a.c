@@ -1,6 +1,14 @@
 #include "common.h"
+#include "plw.h"
+void pl1a_win4();
+s32 efct1a_set();
+void pl1a_init();
+void em1a_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_init);
+void pl1a_init(PLW *wk) {
+    wk->unk_195[1] = 1;
+    efct1a_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_win);
 
@@ -12,7 +20,9 @@ INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_win2);
 
 INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_win3);
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_win4);
+void pl1a_win4(PLW *wk) {
+    score_wait_wait(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_appear);
 
@@ -72,7 +82,9 @@ INCLUDE_ASM("asm/nonmatchings/pl1a", cmd_provoke_ck_0021D110);
 
 INCLUDE_ASM("asm/nonmatchings/pl1a", em1a_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", em1a_special);
+void em1a_special(PLW *wk) {
+    pl1a_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_special);
 

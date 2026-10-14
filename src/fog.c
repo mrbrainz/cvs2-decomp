@@ -1,13 +1,20 @@
 #include "common.h"
+#include "plw.h"
+void FontPutSysExit();
+void FontPutSys();
 
 INCLUDE_ASM("asm/nonmatchings/fog", fog_table_set);
 
 INCLUDE_ASM("asm/nonmatchings/fog", fog_enable_set);
 
-INCLUDE_ASM("asm/nonmatchings/fog", FontPutSys);
+void FontPutSys(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/fog", FontPutSysStart);
 
-INCLUDE_ASM("asm/nonmatchings/fog", FontPutSysExit);
+void FontPutSysExit(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/fog", FontPut);

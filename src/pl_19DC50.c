@@ -1,4 +1,6 @@
 #include "common.h"
+#include "plw.h"
+void pl_move00();
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", com_load_set);
 
@@ -12,7 +14,9 @@ INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_wait);
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_move);
 
-INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_move00);
+void pl_move00(PLW *wk) {
+    wk->unk_3C2[0x10B] += 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_move01);
 

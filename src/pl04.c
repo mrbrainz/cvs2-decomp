@@ -1,6 +1,13 @@
 #include "common.h"
+#include "plw.h"
+void pl04_win3();
+s32 efct04_set();
+void pl04_init();
+void em04_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_init);
+void pl04_init(PLW *wk) {
+    efct04_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl04", pl04_win);
 
@@ -10,7 +17,9 @@ INCLUDE_ASM("asm/nonmatchings/pl04", pl04_win1);
 
 INCLUDE_ASM("asm/nonmatchings/pl04", pl04_win2);
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_win3);
+void pl04_win3(PLW *wk) {
+    score_wait_wait(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl04", pl04_appear);
 
@@ -76,7 +85,9 @@ INCLUDE_ASM("asm/nonmatchings/pl04", com_provoke_001CE870);
 
 INCLUDE_ASM("asm/nonmatchings/pl04", em04_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl04", em04_special);
+void em04_special(PLW *wk) {
+    pl04_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl04", pl04_special);
 

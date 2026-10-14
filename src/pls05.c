@@ -1,4 +1,6 @@
 #include "common.h"
+#include "plw.h"
+void pls05_die();
 
 INCLUDE_ASM("asm/nonmatchings/pls05", pls05_set);
 
@@ -14,6 +16,9 @@ INCLUDE_ASM("asm/nonmatchings/pls05", ty00_m00_00276500);
 
 INCLUDE_ASM("asm/nonmatchings/pls05", ty00_m01_00276590);
 
-INCLUDE_ASM("asm/nonmatchings/pls05", pls05_die);
+void pls05_die(PLW *wk) {
+    wk->unk_004 += 1;
+    pls05_ers(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls05", pls05_ers);

@@ -1,6 +1,16 @@
 #include "common.h"
+#include "plw.h"
+void pet1e_set();
+s32 Push_work();
+void pet1e_ers();
+void mv0c_03();
+void mv08_03();
+s32 ef_char_move();
+void mv07_03();
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_set);
+void pet1e_set(PLW *wk) {
+    efct_set_001AEBA0(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", efct_set_001AEBA0);
 
@@ -68,7 +78,9 @@ INCLUDE_ASM("asm/nonmatchings/pet1e", mv07_01);
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv07_02);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv07_03);
+void mv07_03(PLW *wk) {
+    ef_char_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_mv08);
 
@@ -78,7 +90,9 @@ INCLUDE_ASM("asm/nonmatchings/pet1e", mv08_01);
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv08_02);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv08_03);
+void mv08_03(PLW *wk) {
+    ef_char_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_mv09);
 
@@ -112,11 +126,15 @@ INCLUDE_ASM("asm/nonmatchings/pet1e", mv0c_01);
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv0c_02);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv0c_03);
+void mv0c_03(PLW *wk) {
+    ef_char_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_die);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_ers);
+void pet1e_ers(PLW *wk) {
+    Push_work();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_ere_ck);
 

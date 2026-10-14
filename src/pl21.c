@@ -1,6 +1,16 @@
 #include "common.h"
+#include "plw.h"
+void pl21_sit_p01();
+void pl21_sit_k01();
+void pl21_nml_p01();
+s32 pl_atck_move();
+void pl21_nml_k01();
+void pl21_init();
+void em21_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl21", pl21_init);
+void pl21_init(PLW *wk) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl21", pl21_win);
 
@@ -40,19 +50,27 @@ INCLUDE_ASM("asm/nonmatchings/pl21", pl21_atck);
 
 INCLUDE_ASM("asm/nonmatchings/pl21", pl21_nml_p00);
 
-INCLUDE_ASM("asm/nonmatchings/pl21", pl21_nml_p01);
+void pl21_nml_p01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl21", pl21_nml_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl21", pl21_nml_k01);
+void pl21_nml_k01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl21", pl21_sit_p00);
 
-INCLUDE_ASM("asm/nonmatchings/pl21", pl21_sit_p01);
+void pl21_sit_p01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl21", pl21_sit_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl21", pl21_sit_k01);
+void pl21_sit_k01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl21", pl21_jatck_set);
 
@@ -82,7 +100,9 @@ INCLUDE_ASM("asm/nonmatchings/pl21", cmd_densetu_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl21", em21_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl21", em21_special);
+void em21_special(PLW *wk) {
+    pl21_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl21", pl21_special);
 

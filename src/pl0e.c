@@ -1,4 +1,8 @@
 #include "common.h"
+#include "plw.h"
+void rate0e_run4();
+void pl0e_win_char_move();
+void em0e_special();
 
 INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_init);
 
@@ -10,7 +14,9 @@ INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_win1);
 
 INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_win2);
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_win_char_move);
+void pl0e_win_char_move(PLW *wk) {
+    score_wait_wait(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_win3);
 
@@ -70,7 +76,9 @@ INCLUDE_ASM("asm/nonmatchings/pl0e", em0e_special_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_special);
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", em0e_special);
+void em0e_special(PLW *wk) {
+    pl0e_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_sp00);
 
@@ -248,7 +256,9 @@ INCLUDE_ASM("asm/nonmatchings/pl0e", rate0e_run2);
 
 INCLUDE_ASM("asm/nonmatchings/pl0e", rate0e_run3);
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", rate0e_run4);
+void rate0e_run4(PLW *wk) {
+    rate0e_run3(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0e", rate0e_run5);
 

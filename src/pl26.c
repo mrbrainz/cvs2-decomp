@@ -1,4 +1,12 @@
 #include "common.h"
+#include "plw.h"
+void pl26_win3();
+void pl26_sit_p01();
+void pl26_sit_k01();
+void pl26_nml_p01();
+s32 pl_atck_move();
+void pl26_nml_k01();
+void em26_special();
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_init);
 
@@ -10,7 +18,9 @@ INCLUDE_ASM("asm/nonmatchings/pl26", pl26_win1);
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_win2);
 
-INCLUDE_ASM("asm/nonmatchings/pl26", pl26_win3);
+void pl26_win3(PLW *wk) {
+    score_wait_wait(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_appear);
 
@@ -24,23 +34,31 @@ INCLUDE_ASM("asm/nonmatchings/pl26", pl26_atck);
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_nml_p00);
 
-INCLUDE_ASM("asm/nonmatchings/pl26", pl26_nml_p01);
+void pl26_nml_p01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_nml_p02);
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_nml_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl26", pl26_nml_k01);
+void pl26_nml_k01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_nml_k02);
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_sit_p00);
 
-INCLUDE_ASM("asm/nonmatchings/pl26", pl26_sit_p01);
+void pl26_sit_p01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_sit_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl26", pl26_sit_k01);
+void pl26_sit_k01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_jatck00);
 
@@ -74,7 +92,9 @@ INCLUDE_ASM("asm/nonmatchings/pl26", cmd_gc26_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl26", em26_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl26", em26_special);
+void em26_special(PLW *wk) {
+    pl26_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_special);
 

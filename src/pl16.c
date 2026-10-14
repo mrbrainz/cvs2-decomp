@@ -1,6 +1,13 @@
 #include "common.h"
+#include "plw.h"
+void pl16_win3();
+s32 efct16_set();
+void pl16_init();
+void em16_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_init);
+void pl16_init(PLW *wk) {
+    efct16_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl16", pl16_win);
 
@@ -10,7 +17,9 @@ INCLUDE_ASM("asm/nonmatchings/pl16", pl16_win1);
 
 INCLUDE_ASM("asm/nonmatchings/pl16", pl16_win2);
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_win3);
+void pl16_win3(PLW *wk) {
+    score_wait_wait(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl16", pl16_appear);
 
@@ -94,7 +103,9 @@ INCLUDE_ASM("asm/nonmatchings/pl16", com_provoke_0020EFE0);
 
 INCLUDE_ASM("asm/nonmatchings/pl16", em16_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl16", em16_special);
+void em16_special(PLW *wk) {
+    pl16_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl16", pl16_special);
 

@@ -1,4 +1,7 @@
 #include "common.h"
+#include "plw.h"
+void auto_load0f();
+void auto_load0e();
 
 INCLUDE_ASM("asm/nonmatchings/auto", auto_load);
 
@@ -38,9 +41,13 @@ INCLUDE_ASM("asm/nonmatchings/auto", auto_load0c);
 
 INCLUDE_ASM("asm/nonmatchings/auto", auto_load0d);
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load0e);
+void auto_load0e(void) {
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load0f);
+}
+
+void auto_load0f(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/auto", auto_load10);
 

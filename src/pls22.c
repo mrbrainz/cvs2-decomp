@@ -1,4 +1,7 @@
 #include "common.h"
+#include "plw.h"
+s32 Push_work();
+void pls22_ers();
 
 INCLUDE_ASM("asm/nonmatchings/pls22", pls22_set);
 
@@ -50,7 +53,9 @@ INCLUDE_ASM("asm/nonmatchings/pls22", type05_die);
 
 INCLUDE_ASM("asm/nonmatchings/pls22", pls22_die);
 
-INCLUDE_ASM("asm/nonmatchings/pls22", pls22_ers);
+void pls22_ers(PLW *wk) {
+    Push_work();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls22", pls22_move2);
 

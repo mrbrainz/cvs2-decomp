@@ -1,6 +1,12 @@
 #include "common.h"
+#include "plw.h"
+void pl18_win3();
+s32 efct18_set();
+void pl18_init();
 
-INCLUDE_ASM("asm/nonmatchings/pl18", pl18_init);
+void pl18_init(PLW *wk) {
+    efct18_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl18", pl18_win);
 
@@ -10,7 +16,9 @@ INCLUDE_ASM("asm/nonmatchings/pl18", pl18_win1);
 
 INCLUDE_ASM("asm/nonmatchings/pl18", pl18_win2);
 
-INCLUDE_ASM("asm/nonmatchings/pl18", pl18_win3);
+void pl18_win3(PLW *wk) {
+    score_wait_wait(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl18", pl18_appear);
 

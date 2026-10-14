@@ -1,4 +1,6 @@
 #include "common.h"
+#include "plw.h"
+void nfReload_Init();
 
 INCLUDE_ASM("asm/nonmatchings/nfreload", FcloseForce);
 
@@ -16,7 +18,9 @@ INCLUDE_ASM("asm/nonmatchings/nfreload", LoadTask);
 
 INCLUDE_ASM("asm/nonmatchings/nfreload", nfInit_Texture);
 
-INCLUDE_ASM("asm/nonmatchings/nfreload", nfReload_Init);
+void nfReload_Init(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/nfreload", nfReload_Texture);
 

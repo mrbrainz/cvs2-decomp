@@ -1,6 +1,12 @@
 #include "common.h"
+#include "plw.h"
+void smoke_sub();
+void pl20_init();
+void em20_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_init);
+void pl20_init(PLW *wk) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_win);
 
@@ -68,7 +74,9 @@ INCLUDE_ASM("asm/nonmatchings/pl20", em20_special_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_special);
 
-INCLUDE_ASM("asm/nonmatchings/pl20", em20_special);
+void em20_special(PLW *wk) {
+    pl20_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp0);
 
@@ -136,7 +144,9 @@ INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp85);
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_ratex_sub);
 
-INCLUDE_ASM("asm/nonmatchings/pl20", smoke_sub);
+void smoke_sub(PLW *wk) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_spc);
 

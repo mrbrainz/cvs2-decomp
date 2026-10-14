@@ -1,18 +1,39 @@
 #include "common.h"
+#include "plw.h"
+s32 FAskRom_Write();
+void d_write();
+s32 FAskRom_Seek();
+void d_seek();
+s32 FAskRom_Read();
+void d_read();
+s32 FAskRom_Open();
+void d_open();
+s32 FAskRom_Close();
+void d_close();
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", dic_getallnum);
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", ask_strncmp);
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", d_open);
+void d_open(void) {
+    FAskRom_Open();
+}
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", d_read);
+void d_read(void) {
+    FAskRom_Read();
+}
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", d_write);
+void d_write(void) {
+    FAskRom_Write();
+}
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", d_close);
+void d_close(void) {
+    FAskRom_Close();
+}
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", d_seek);
+void d_seek(void) {
+    FAskRom_Seek();
+}
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", set_dicname);
 

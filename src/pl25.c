@@ -1,6 +1,17 @@
 #include "common.h"
+#include "plw.h"
+void pl25_sit_p01();
+void pl25_sit_k01();
+void pl25_nml_p01();
+s32 pl_atck_move();
+void pl25_nml_k01();
+s32 efct25_set();
+void pl25_init();
+void em25_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl25", pl25_init);
+void pl25_init(PLW *wk) {
+    efct25_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl25", pl25_win);
 
@@ -24,21 +35,29 @@ INCLUDE_ASM("asm/nonmatchings/pl25", pl25_atck);
 
 INCLUDE_ASM("asm/nonmatchings/pl25", pl25_nml_p00);
 
-INCLUDE_ASM("asm/nonmatchings/pl25", pl25_nml_p01);
+void pl25_nml_p01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl25", pl25_nml_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl25", pl25_nml_k01);
+void pl25_nml_k01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl25", pl25_nml_k02);
 
 INCLUDE_ASM("asm/nonmatchings/pl25", pl25_sit_p00);
 
-INCLUDE_ASM("asm/nonmatchings/pl25", pl25_sit_p01);
+void pl25_sit_p01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl25", pl25_sit_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl25", pl25_sit_k01);
+void pl25_sit_k01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl25", pl25_jatck_set);
 
@@ -66,7 +85,9 @@ INCLUDE_ASM("asm/nonmatchings/pl25", cmd_gc25_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl25", em25_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl25", em25_special);
+void em25_special(PLW *wk) {
+    pl25_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl25", pl25_special);
 

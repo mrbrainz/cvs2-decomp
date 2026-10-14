@@ -1,6 +1,10 @@
 #include "common.h"
+#include "plw.h"
+void dcon_dummy();
 
-INCLUDE_ASM("asm/nonmatchings/dcon", dcon_dummy);
+void dcon_dummy(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/dcon", dcon_task_init);
 

@@ -1,6 +1,14 @@
 #include "common.h"
+#include "plw.h"
+s32 pl_suki_move();
+void pl1d_sp_exit();
+s32 efct1d_set();
+void pl1d_init();
+void em1d_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_init);
+void pl1d_init(PLW *wk) {
+    efct1d_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_win);
 
@@ -64,7 +72,9 @@ INCLUDE_ASM("asm/nonmatchings/pl1d", com_sp_provoke_ck_00227FF0);
 
 INCLUDE_ASM("asm/nonmatchings/pl1d", em1d_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl1d", em1d_special);
+void em1d_special(PLW *wk) {
+    pl1d_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_special);
 
@@ -210,4 +220,6 @@ INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_jnage0);
 
 INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_jnage1);
 
-INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_sp_exit);
+void pl1d_sp_exit(PLW *wk) {
+    pl_suki_move();
+}

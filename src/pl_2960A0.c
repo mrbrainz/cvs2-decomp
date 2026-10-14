@@ -1,4 +1,8 @@
 #include "common.h"
+#include "plw.h"
+void pl_rate_clr_y();
+void pl_rate_clr_x();
+void em_super3_ck();
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", jp_catch_check);
 
@@ -46,7 +50,9 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", catch_hosei1);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", super3_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", em_super3_ck);
+void em_super3_ck(PLW *wk) {
+    super3_ck(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", super_ck);
 
@@ -158,9 +164,15 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", land_pos_set);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_rate_clr);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_rate_clr_x);
+void pl_rate_clr_x(PLW *wk) {
+    wk->unk_090 = 0;
+    wk->unk_098 = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_rate_clr_y);
+void pl_rate_clr_y(PLW *wk) {
+    wk->unk_094 = 0;
+    wk->unk_09C = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_x_dir);
 

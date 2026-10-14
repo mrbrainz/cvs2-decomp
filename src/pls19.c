@@ -1,4 +1,8 @@
 #include "common.h"
+#include "plw.h"
+s32 Push_work();
+void pls19_ers();
+void pls19_die();
 
 INCLUDE_ASM("asm/nonmatchings/pls19", pls19_set);
 
@@ -74,6 +78,10 @@ INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov6);
 
 INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov60);
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_die);
+void pls19_die(PLW *wk) {
+    wk->unk_004 += 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_ers);
+void pls19_ers(PLW *wk) {
+    Push_work();
+}

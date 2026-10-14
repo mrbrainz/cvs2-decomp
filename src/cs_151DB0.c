@@ -1,4 +1,6 @@
 #include "common.h"
+#include "plw.h"
+s32 joy_ok_ck_sub();
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", MainMenu);
 
@@ -30,7 +32,9 @@ INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_in_check);
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", mode_cover_set);
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", joy_ok_ck_sub);
+s32 joy_ok_ck_sub(void) {
+    return 0x10;
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", joy_ok_ck_each);
 

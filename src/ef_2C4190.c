@@ -1,4 +1,9 @@
 #include "common.h"
+#include "plw.h"
+s32 ef_zanzo_int();
+void ef_zanzo_int01();
+s32 Push_work();
+void ef_zanzo_ers();
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_set);
 
@@ -26,7 +31,9 @@ INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_move0A);
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_int00);
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_int01);
+void ef_zanzo_int01(void) {
+    ef_zanzo_int();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_int05);
 
@@ -64,7 +71,9 @@ INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_mov);
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_die);
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_ers);
+void ef_zanzo_ers(void) {
+    Push_work();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_get_pl_data);
 

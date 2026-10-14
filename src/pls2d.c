@@ -1,4 +1,8 @@
 #include "common.h"
+#include "plw.h"
+s32 Push_work();
+void pls2d_ers();
+void pls2d_die();
 
 INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_set);
 
@@ -44,9 +48,13 @@ INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr4_mov);
 
 INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_die);
+void pls2d_die(PLW *wk) {
+    wk->unk_004 += 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_ers);
+void pls2d_ers(PLW *wk) {
+    Push_work();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr5_move);
 

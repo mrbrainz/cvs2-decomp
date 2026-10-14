@@ -1,4 +1,7 @@
 #include "common.h"
+#include "plw.h"
+void pit01_mv02_00();
+void pit01_mv01();
 
 INCLUDE_ASM("asm/nonmatchings/pit01", Pit01_set);
 
@@ -14,13 +17,17 @@ INCLUDE_ASM("asm/nonmatchings/pit01", pit01_02);
 
 INCLUDE_ASM("asm/nonmatchings/pit01", pit01_03);
 
-INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv01);
+void pit01_mv01(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/pit01", gauge_pull);
 
 INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02);
 
-INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02_00);
+void pit01_mv02_00(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02_c0);
 

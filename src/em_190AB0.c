@@ -1,4 +1,6 @@
 #include "common.h"
+#include "plw.h"
+void fog_move();
 
 INCLUDE_ASM("asm/nonmatchings/em_190AB0", em_jatck_ck);
 
@@ -12,6 +14,8 @@ INCLUDE_ASM("asm/nonmatchings/em_190AB0", em_delta_ck);
 
 INCLUDE_ASM("asm/nonmatchings/em_190AB0", fog_init);
 
-INCLUDE_ASM("asm/nonmatchings/em_190AB0", fog_move);
+void fog_move(PLW *wk) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_190AB0", fog_set_stage);

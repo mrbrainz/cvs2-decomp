@@ -1,6 +1,17 @@
 #include "common.h"
+#include "plw.h"
+void pl23_sit_p01();
+void pl23_sit_k01();
+void pl23_nml_p01();
+s32 pl_atck_move();
+void pl23_nml_k01();
+s32 efct23_set();
+void pl23_init();
+void em23_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_init);
+void pl23_init(PLW *wk) {
+    efct23_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl23", pl23_win);
 
@@ -38,19 +49,27 @@ INCLUDE_ASM("asm/nonmatchings/pl23", pl23_atck);
 
 INCLUDE_ASM("asm/nonmatchings/pl23", pl23_nml_p00);
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_nml_p01);
+void pl23_nml_p01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl23", pl23_nml_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_nml_k01);
+void pl23_nml_k01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sit_p00);
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sit_p01);
+void pl23_sit_p01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sit_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sit_k01);
+void pl23_sit_k01(PLW *wk) {
+    pl_atck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl23", pl23_jatck_set);
 
@@ -76,7 +95,9 @@ INCLUDE_ASM("asm/nonmatchings/pl23", cmd_gc23_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl23", em23_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl23", em23_special);
+void em23_special(PLW *wk) {
+    pl23_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl23", pl23_special);
 

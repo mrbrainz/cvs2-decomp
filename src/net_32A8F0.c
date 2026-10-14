@@ -1,6 +1,11 @@
 #include "common.h"
+#include "plw.h"
+s32 Dcon_Work_Init();
+void net_vs_room_obj_init();
 
-INCLUDE_ASM("asm/nonmatchings/net_32A8F0", net_vs_room_obj_init);
+void net_vs_room_obj_init(void) {
+    Dcon_Work_Init();
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_32A8F0", net_vs_room_obj);
 

@@ -1,6 +1,11 @@
 #include "common.h"
+#include "plw.h"
+void pl05_init();
+void em05_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl05", pl05_init);
+void pl05_init(PLW *wk) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl05", pl05_win);
 
@@ -64,7 +69,9 @@ INCLUDE_ASM("asm/nonmatchings/pl05", com_provoke_001D2B40);
 
 INCLUDE_ASM("asm/nonmatchings/pl05", em05_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl05", em05_special);
+void em05_special(PLW *wk) {
+    pl05_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl05", pl05_special);
 

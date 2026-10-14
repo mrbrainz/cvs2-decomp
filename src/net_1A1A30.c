@@ -1,4 +1,9 @@
 #include "common.h"
+#include "plw.h"
+s32 gouki_mp_on();
+void hibiki_mp_on0();
+extern s32 CS_net_vsconf;
+void get_net_vsconf();
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", CS_ConfigSet);
 
@@ -16,7 +21,9 @@ INCLUDE_ASM("asm/nonmatchings/net_1A1A30", download_data_set);
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", set_net_vsconf);
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", get_net_vsconf);
+void get_net_vsconf(s32 arg0) {
+    CS_net_vsconf = arg0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", net_rule_default);
 
@@ -62,7 +69,9 @@ INCLUDE_ASM("asm/nonmatchings/net_1A1A30", gouki_mp_on);
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", gouki_mp_off);
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", hibiki_mp_on0);
+void hibiki_mp_on0(void) {
+    gouki_mp_on();
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", hibiki_mp_on1);
 

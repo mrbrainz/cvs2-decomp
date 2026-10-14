@@ -1,4 +1,8 @@
 #include "common.h"
+#include "plw.h"
+s32 nando_cut();
+extern s16 nando_point;
+void nando_calc();
 
 INCLUDE_ASM("asm/nonmatchings/nando", nando_init);
 
@@ -26,7 +30,10 @@ INCLUDE_ASM("asm/nonmatchings/nando", nando_em_set);
 
 INCLUDE_ASM("asm/nonmatchings/nando", nando_em_set_sub);
 
-INCLUDE_ASM("asm/nonmatchings/nando", nando_calc);
+void nando_calc(s32 arg0) {
+    nando_point += arg0;
+    nando_cut();
+}
 
 INCLUDE_ASM("asm/nonmatchings/nando", nando_cut);
 

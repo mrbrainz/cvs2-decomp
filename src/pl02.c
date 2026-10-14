@@ -1,6 +1,15 @@
 #include "common.h"
+#include "plw.h"
+void pl02_win3();
+s32 pl_suki_move();
+void pl02_sit_k03();
+s32 efct02_set();
+void pl02_init();
+void em02_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl02", pl02_init);
+void pl02_init(PLW *wk) {
+    efct02_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl02", pl02_win);
 
@@ -10,7 +19,9 @@ INCLUDE_ASM("asm/nonmatchings/pl02", pl02_win1);
 
 INCLUDE_ASM("asm/nonmatchings/pl02", pl02_win2);
 
-INCLUDE_ASM("asm/nonmatchings/pl02", pl02_win3);
+void pl02_win3(PLW *wk) {
+    score_wait_wait(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl02", pl02_appear);
 
@@ -60,7 +71,10 @@ INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sit_k00);
 
 INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sit_k02);
 
-INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sit_k03);
+void pl02_sit_k03(PLW *wk) {
+    wk->unk_1B7 = 0;
+    pl_suki_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl02", pl02_jatck_set);
 
@@ -88,7 +102,9 @@ INCLUDE_ASM("asm/nonmatchings/pl02", com_provoke);
 
 INCLUDE_ASM("asm/nonmatchings/pl02", em02_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl02", em02_special);
+void em02_special(PLW *wk) {
+    pl02_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl02", pl02_special);
 

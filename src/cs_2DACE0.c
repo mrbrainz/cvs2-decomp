@@ -1,4 +1,6 @@
 #include "common.h"
+#include "plw.h"
+void CS_PauseMove002();
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_Music_Pause);
 
@@ -30,7 +32,9 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove000);
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove001);
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove002);
+void CS_PauseMove002(void) {
+
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", pause_menu_type);
 

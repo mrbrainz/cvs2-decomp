@@ -1,6 +1,13 @@
 #include "common.h"
+#include "plw.h"
+s32 efct2b_set();
+void pl2b_init();
+void em2b_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_init);
+void pl2b_init(PLW *wk) {
+    wk->unk_195[1] = 1;
+    efct2b_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_win);
 
@@ -72,7 +79,9 @@ INCLUDE_ASM("asm/nonmatchings/pl2b", cmd_gc2b_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl2b", em2b_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl2b", em2b_special);
+void em2b_special(PLW *wk) {
+    pl2b_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_special);
 

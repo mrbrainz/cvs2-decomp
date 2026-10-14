@@ -1,4 +1,10 @@
 #include "common.h"
+#include "plw.h"
+s32 VersusResult();
+void replay_save();
+s32 ReplayResult();
+void replay_resave();
+void easy_boss_sel();
 
 INCLUDE_ASM("asm/nonmatchings/body", GameMainMove);
 
@@ -30,9 +36,13 @@ INCLUDE_ASM("asm/nonmatchings/body", clear_demo);
 
 INCLUDE_ASM("asm/nonmatchings/body", boss_demo);
 
-INCLUDE_ASM("asm/nonmatchings/body", replay_save);
+void replay_save(void) {
+    VersusResult();
+}
 
-INCLUDE_ASM("asm/nonmatchings/body", replay_resave);
+void replay_resave(void) {
+    ReplayResult();
+}
 
 INCLUDE_ASM("asm/nonmatchings/body", net_wait);
 
@@ -82,7 +92,9 @@ INCLUDE_ASM("asm/nonmatchings/body", turbo_check);
 
 INCLUDE_ASM("asm/nonmatchings/body", next_stage_set);
 
-INCLUDE_ASM("asm/nonmatchings/body", easy_boss_sel);
+void easy_boss_sel(void) {
+    Sys->unk_13F[0xA] = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/body", player_face_type_check);
 

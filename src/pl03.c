@@ -1,6 +1,14 @@
 #include "common.h"
+#include "plw.h"
+void pl03_win3();
+void pl03_sp34();
+s32 efct03_set();
+void pl03_init();
+void em03_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl03", pl03_init);
+void pl03_init(PLW *wk) {
+    efct03_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl03", pl03_win);
 
@@ -10,7 +18,9 @@ INCLUDE_ASM("asm/nonmatchings/pl03", pl03_win1);
 
 INCLUDE_ASM("asm/nonmatchings/pl03", pl03_win2);
 
-INCLUDE_ASM("asm/nonmatchings/pl03", pl03_win3);
+void pl03_win3(PLW *wk) {
+    score_wait_wait(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl03", pl03_appear);
 
@@ -62,7 +72,9 @@ INCLUDE_ASM("asm/nonmatchings/pl03", com_snc_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl03", com_prv_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl03", em03_special);
+void em03_special(PLW *wk) {
+    pl03_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl03", pl03_special);
 
@@ -116,7 +128,9 @@ INCLUDE_ASM("asm/nonmatchings/pl03", pl03_sp32);
 
 INCLUDE_ASM("asm/nonmatchings/pl03", pl03_sp33);
 
-INCLUDE_ASM("asm/nonmatchings/pl03", pl03_sp34);
+void pl03_sp34(PLW *wk) {
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl03", pl03_sp4);
 

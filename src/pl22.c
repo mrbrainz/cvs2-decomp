@@ -1,7 +1,12 @@
 #include "common.h"
 #include "plw.h"
+s32 efct22_set();
+void pl22_init();
+void em22_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl22", pl22_init);
+void pl22_init(PLW *wk) {
+    efct22_set();
+}
 
 void pl22_win0(PLW *wk);
 void pl22_win1(PLW *wk);
@@ -104,7 +109,9 @@ INCLUDE_ASM("asm/nonmatchings/pl22", cmd_gc22_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl22", em22_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl22", em22_special);
+void em22_special(PLW *wk) {
+    pl22_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl22", pl22_special);
 

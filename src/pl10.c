@@ -1,6 +1,14 @@
 #include "common.h"
+#include "plw.h"
+void pl10_win3();
+void pl10_sp63();
+s32 efct10_set();
+void pl10_init();
+void em10_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_init);
+void pl10_init(PLW *wk) {
+    efct10_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl10", pl10_win);
 
@@ -10,7 +18,9 @@ INCLUDE_ASM("asm/nonmatchings/pl10", pl10_win1);
 
 INCLUDE_ASM("asm/nonmatchings/pl10", pl10_win2);
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_win3);
+void pl10_win3(PLW *wk) {
+    score_wait_wait(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl10", pl10_appear);
 
@@ -78,7 +88,9 @@ INCLUDE_ASM("asm/nonmatchings/pl10", cmd_aragemi_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl10", cmd_provoke_ck_001FBAF0);
 
-INCLUDE_ASM("asm/nonmatchings/pl10", em10_special);
+void em10_special(PLW *wk) {
+    pl10_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl10", pl10_special);
 
@@ -164,7 +176,10 @@ INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp61);
 
 INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp62);
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp63);
+void pl10_sp63(PLW *wk) {
+    wk->step += 1;
+    pl10_sp64(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp64);
 

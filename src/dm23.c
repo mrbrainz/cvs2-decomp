@@ -1,4 +1,10 @@
 #include "common.h"
+#include "plw.h"
+void dm23_work_mov04();
+void dm23_work_mov01();
+void dm23_work_mov00();
+s32 Push_work();
+void dm23_work_die();
 
 INCLUDE_ASM("asm/nonmatchings/dm23", Dm23_set);
 
@@ -26,19 +32,27 @@ INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_ini);
 
 INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_mov00);
+void dm23_work_mov00(PLW *wk) {
+    dm23_work_mov(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_mov01);
+void dm23_work_mov01(PLW *wk) {
+    dm23_work_mov(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_mov02);
 
 INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_mov03);
 
-INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_mov04);
+void dm23_work_mov04(PLW *wk) {
+    dm23_work_mov(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_mov);
 
-INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_die);
+void dm23_work_die(PLW *wk) {
+    Push_work();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm23", dm23_work_calc);
 

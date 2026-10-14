@@ -1,4 +1,6 @@
 #include "common.h"
+#include "plw.h"
+s32 is_jisknj();
 
 INCLUDE_ASM("asm/nonmatchings/is_356080", jiritu_makedisp);
 
@@ -26,7 +28,9 @@ INCLUDE_ASM("asm/nonmatchings/is_356080", to_ucode);
 
 INCLUDE_ASM("asm/nonmatchings/is_356080", is_kata);
 
-INCLUDE_ASM("asm/nonmatchings/is_356080", is_jisknj);
+s32 is_jisknj(s32 arg0) {
+    return (arg0 & 0xFFFF) >= 0x3020;
+}
 
 INCLUDE_ASM("asm/nonmatchings/is_356080", is_jiskig);
 

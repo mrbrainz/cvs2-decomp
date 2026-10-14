@@ -1,6 +1,12 @@
 #include "common.h"
+#include "plw.h"
+s32 efct0a_set();
+void pl0a_init();
+void em0a_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_init);
+void pl0a_init(PLW *wk) {
+    efct0a_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_win);
 
@@ -104,7 +110,9 @@ INCLUDE_ASM("asm/nonmatchings/pl0a", cmd_provoke);
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", em0a_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", em0a_special);
+void em0a_special(PLW *wk) {
+    pl0a_special(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_special);
 
