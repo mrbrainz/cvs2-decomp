@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void gouki_mp_on();
 void hibiki_mp_on0();
 extern s32 CS_net_vsconf;
@@ -17,7 +18,19 @@ INCLUDE_ASM("asm/nonmatchings/net_1A1A30", copy_col_setbuffer);
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", trading_data_set);
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", download_data_set);
+M2C_UNK CS_SecretOpen();
+extern s32 ReplayWork[];
+void download_data_set();
+void download_data_set(s32 arg0, s32 *arg1) {
+    switch (arg0) {                                 /* irregular */
+    case 0:
+        CS_SecretOpen();
+        return;
+    case 1:
+        memcpy(ReplayWork, arg1, 0x3980);
+        return;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", set_net_vsconf);
 
@@ -49,9 +62,21 @@ INCLUDE_ASM("asm/nonmatchings/net_1A1A30", shell_char_move);
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", ef_char_move);
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", hs_char_move);
+s32 hs_char_move();
+s32 hs_char_move(PLW *arg0) {
+    if (M2C_FIELD(arg0->unk_3A4, s8 *, 1) & 1) {
+        pl_char_move(arg0);
+    }
+    return (s8) arg0->frm_flags & 0x80;
+}
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", hs_char_move2);
+s32 hs_char_move2();
+s32 hs_char_move2(PLW *arg0) {
+    if (M2C_FIELD(arg0->unk_3A4, s8 *, 1) & 2) {
+        pl_char_move(arg0);
+    }
+    return (s8) arg0->frm_flags & 0x80;
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", pl_char_move);
 
@@ -127,9 +152,21 @@ void hibiki_mp_on0(void) {
     gouki_mp_on();
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", hibiki_mp_on1);
+void hibiki_mp_on1();
+void hibiki_mp_on1(void) {
+    flSetRenderState(0x14, -1);
+    player_work->unk_002[0] = 1;
+    player_work[1].unk_002[0] = 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", hibiki_mp_off);
+M2C_UNK bg_set(s32);
+M2C_UNK gouki_mp_off();
+extern s32 bg_type;
+void hibiki_mp_off();
+void hibiki_mp_off(void) {
+    gouki_mp_off();
+    bg_set(bg_type);
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", akebono_pull);
 

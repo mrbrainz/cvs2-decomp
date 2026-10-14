@@ -20,19 +20,43 @@ INCLUDE_ASM("asm/nonmatchings/pls16", type00_mov_0027D510);
 
 INCLUDE_ASM("asm/nonmatchings/pls16", ty00_m00_0027D580);
 
-INCLUDE_ASM("asm/nonmatchings/pls16", type01_move_0027D5E0);
+extern void (*type01_jmp_tbl__78[])();
+void type01_move_0027D5E0();
+void type01_move_0027D5E0(PLW *wk) {
+    if ((u8) wk->unk_01C[5] != 0) {
+        wk->unk_01C[8] = wk->owner->unk_01C[8];
+        wk->unk_044[0x47] = wk->owner->unk_044[0x47] + 1;
+    }
+    type01_jmp_tbl__78[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls16", type01_int_0027D630);
 
 INCLUDE_ASM("asm/nonmatchings/pls16", type01_mov_0027D6F0);
 
-INCLUDE_ASM("asm/nonmatchings/pls16", type02_move_0027D790);
+extern void (*type02_jmp_tbl__103[])();
+void type02_move_0027D790();
+void type02_move_0027D790(PLW *wk) {
+    if ((u8) wk->unk_01C[5] != 0) {
+        wk->unk_01C[8] = wk->owner->unk_01C[8];
+        wk->unk_044[0x47] = wk->owner->unk_044[0x47] + 1;
+    }
+    type02_jmp_tbl__103[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls16", type02_int_0027D7E0);
 
 INCLUDE_ASM("asm/nonmatchings/pls16", type02_mov_0027D8A0);
 
-INCLUDE_ASM("asm/nonmatchings/pls16", type03_move);
+extern void (*type03_jmp_tbl__128[])();
+void type03_move();
+void type03_move(PLW *wk) {
+    if ((u8) wk->unk_01C[5] != 0) {
+        wk->unk_01C[8] = wk->owner->unk_01C[8];
+        wk->unk_044[0x47] = wk->owner->unk_044[0x47] + 1;
+    }
+    type03_jmp_tbl__128[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls16", type03_int);
 
@@ -40,9 +64,22 @@ INCLUDE_ASM("asm/nonmatchings/pls16", type03_mov);
 
 INCLUDE_ASM("asm/nonmatchings/pls16", ty03_m00);
 
-INCLUDE_ASM("asm/nonmatchings/pls16", ty03_m01);
+void ty03_m01();
+void ty03_m01(PLW *wk) {
+    ef_char_move();
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/pls16", type04_move);
+extern void (*type04_jmp_tbl__172[])();
+void type04_move();
+void type04_move(PLW *wk) {
+    wk->unk_01C[8] = wk->owner->unk_01C[8];
+    wk->unk_044[0x47] = wk->owner->unk_044[0x47] + 1;
+    type04_jmp_tbl__172[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls16", type04_int);
 

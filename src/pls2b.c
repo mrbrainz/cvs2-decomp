@@ -38,7 +38,15 @@ INCLUDE_ASM("asm/nonmatchings/pls2b", pls2b_mov1);
 
 INCLUDE_ASM("asm/nonmatchings/pls2b", pls2b_int2);
 
-INCLUDE_ASM("asm/nonmatchings/pls2b", pls2b_mov2);
+void pls2b_mov2();
+void pls2b_mov2(PLW *wk) {
+    if (wk->owner->unk_14E == 0) {
+        ef_char_move();
+    }
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+    }
+}
 
 void pls2b_die(PLW *wk) {
     wk->unk_004 += 1;

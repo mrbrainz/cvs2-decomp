@@ -23,13 +23,23 @@ INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_01);
 
 INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_02);
 
-INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_03);
+extern void (*cedit_main_jmp__84[])();
+void cs_c_edit_03();
+void cs_c_edit_03(void) {
+    cedit_main_jmp__84[Sys->unk_000[5]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_04);
 
 INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_05);
 
-INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_06);
+M2C_UNK screen_fade_set(M2C_UNK, s16, M2C_UNK);
+void cs_c_edit_06();
+void cs_c_edit_06(void) {
+    Sys->unk_000[4] += 1;
+    M2C_FIELD(Sys, s16 *, 8) = 0x20;
+    screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 8), 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_07);
 
@@ -45,7 +55,11 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_name_01);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_name_02);
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_pcng);
+extern void (*ce_pcng_jmp__242[])();
+void ce_pcng();
+void ce_pcng(void) {
+    ce_pcng_jmp__242[Sys->unk_000[6]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_pcng_00);
 
@@ -125,7 +139,14 @@ void ce_work_mov05(void *arg0) {
     ce_work_mov05_jmp__733[M2C_FIELD(arg0, s8 *, 4)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov05_00);
+void ce_work_mov05_00();
+void ce_work_mov05_00(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+    M2C_FIELD(arg0, s32 *, 0x28) = 0x400;
+    M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F000000;
+    M2C_FIELD(arg0, s32 *, 0x68) = 0x3F000000;
+    M2C_FIELD(arg0, s32 *, 0x64) = 0x3F000000;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov05_01);
 

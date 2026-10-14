@@ -46,7 +46,13 @@ INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr2_mov1);
 
 INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr2_mov2);
 
-INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr3_mov);
+void pls2d_fr3_mov();
+void pls2d_fr3_mov(PLW *wk) {
+    ef_char_move();
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr4_mov);
 

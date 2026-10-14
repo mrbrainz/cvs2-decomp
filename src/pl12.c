@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*pl12_sp0_tbl__426[])();
 void pl12_sp0();
 void vs29_appear0();
@@ -29,7 +30,13 @@ void pl12_win0(PLW *wk) {
     pl_char_set(wk, 0, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_win1);
+void pl12_win1();
+void pl12_win1(PLW *wk) {
+    if (Sys->unk_125 == 0) {
+        wk->step += 1;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_win2);
 
@@ -44,7 +51,13 @@ void pl12_appear0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_appear1);
 
-INCLUDE_ASM("asm/nonmatchings/pl12", vs01_appear0_00202200);
+M2C_UNK pls12_set(PLW *, M2C_UNK);
+void vs01_appear0_00202200();
+void vs01_appear0_00202200(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x51);
+    pls12_set(wk, 2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl12", vs01_appear1_00202250);
 
@@ -126,7 +139,15 @@ void pl12_sp0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp00);
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp01);
+M2C_UNK pshl12_00_set(PLW *, s32);
+void pl12_sp01();
+void pl12_sp01(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        pshl12_00_set(wk, (wk->unk_142 + 6) & 0xFF);
+    }
+}
 
 extern void (*pl12_sp1_tbl__441[])();
 void pl12_sp1();
@@ -136,7 +157,16 @@ void pl12_sp1(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp10);
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp11);
+M2C_UNK pls12_set(PLW *, M2C_UNK);
+void pl12_sp11();
+void pl12_sp11(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        pls12_set(wk, 3);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp12);
 
@@ -162,7 +192,14 @@ void pl12_sp3(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp30);
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp31);
+void pl12_sp31();
+void pl12_sp31(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp32);
 
@@ -172,7 +209,15 @@ void pl12_sp4(PLW *wk) {
     pl12_sp4_tbl__534[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp40);
+M2C_UNK provoke_gauge_up();
+void pl12_sp40();
+void pl12_sp40(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1AF = 0;
+    wk->unk_1B7 = 0;
+    provoke_gauge_up();
+    pl_char_set(wk, 2, 0x14);
+}
 
 extern void (*pl12_sp5_tbl__543[])();
 void pl12_sp5();
@@ -180,11 +225,27 @@ void pl12_sp5(PLW *wk) {
     pl12_sp5_tbl__543[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp50);
+M2C_UNK combo_calc();
+void pl12_sp50();
+void pl12_sp50(PLW *wk) {
+    wk->step += 1;
+    combo_calc();
+    wk->unk_3C0[0] = 0;
+    pl_char_set(wk, 2, wk->unk_142 + 0x15);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp51);
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp52);
+M2C_UNK super_time_set(PLW *);
+void pl12_sp52();
+void pl12_sp52(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 0;
+        super_time_set(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp53);
 
@@ -198,9 +259,25 @@ INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp60);
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp61);
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp62);
+void pl12_sp62();
+void pl12_sp62(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 0;
+        super_time_set(wk);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp63);
+void pl12_sp63();
+void pl12_sp63(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        pls12_set(wk, 5);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp64);
 
@@ -232,7 +309,14 @@ void pl12_sp8(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp80);
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp81);
+void pl12_sp81();
+void pl12_sp81(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        pshl12_00_set(wk, (wk->unk_142 + 6) & 0xFF);
+    }
+}
 
 extern void (*pl12_sp9_tbl__688[])();
 void pl12_sp9();

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*type00_mov_tbl__63_00392D80[])();
 void type00_mov_00276F10();
 void pls08_die();
@@ -28,7 +29,19 @@ INCLUDE_ASM("asm/nonmatchings/pls08", ty00_m01_00277030);
 
 INCLUDE_ASM("asm/nonmatchings/pls08", ty00_m02_002770B0);
 
-INCLUDE_ASM("asm/nonmatchings/pls08", ty00_m03_00277100);
+void ty00_m03_00277100();
+void ty00_m03_00277100(PLW *wk) {
+    s16 temp_a1;
+
+    M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) | 0x20);
+    M2C_FIELD(wk, f32 *, 0x60) = (f32) (M2C_FIELD(wk, f32 *, 0x60) - 0.033333335f);
+    temp_a1 = M2C_FIELD(wk, s16 *, 0x1C);
+    M2C_FIELD(wk, s16 *, 0x1C) = (s16) (temp_a1 - 1);
+    if (temp_a1 == 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+    }
+}
 
 extern void (*pls08_jmp_tbl__99[])();
 void type01_move();
@@ -46,7 +59,13 @@ void type01_mov(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls08", ty01_m00);
 
-INCLUDE_ASM("asm/nonmatchings/pls08", ty01_m01);
+void ty01_m01();
+void ty01_m01(PLW *wk) {
+    ef_char_move();
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+    }
+}
 
 void pls08_die(PLW *wk) {
     wk->unk_004 += 1;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 typedef long long s64;
 typedef unsigned long long u64;
 typedef s32 M2C_UNK;
@@ -45,7 +46,14 @@ INCLUDE_ASM("asm/nonmatchings/mflinit", flpad_ram_clear);
 
 INCLUDE_ASM("asm/nonmatchings/mflinit", mlPADInitialize);
 
-INCLUDE_ASM("asm/nonmatchings/mflinit", flPADWorkClear);
+M2C_UNK flpad_ram_clear(M2C_UNK *, M2C_UNK);
+extern u8 flpad_conf[];
+extern u8 flpad_root[];
+void flPADWorkClear();
+void flPADWorkClear(void) {
+    flpad_ram_clear((void *)flpad_root, 0x220);
+    flpad_ram_clear((void *)flpad_conf, 0x220);
+}
 
 INCLUDE_ASM("asm/nonmatchings/mflinit", mlPADConfigSet);
 

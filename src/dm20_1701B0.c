@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 s32 Push_work();
 void dm20_work_mov01();
 
@@ -11,9 +12,25 @@ INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_wait);
 
 INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_fwait);
+void dm20_fwait();
+void dm20_fwait(PLW *wk) {
+    if (screen_fade_ck() == 0) {
+        Sys->unk_000[7] += 1;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_exit);
+M2C_UNK sdStreamStopN();
+void dm20_exit();
+void dm20_exit(PLW *wk) {
+    Sys->unk_000[7] = -1;
+    M2C_FIELD(Sys, s16 *, 0x14) = 0;
+    M2C_FIELD(Sys, s16 *, 0x12) = 0;
+    M2C_FIELD(Sys, s16 *, 0x10) = 0;
+    M2C_FIELD(Sys, s16 *, 0xC) = 0;
+    M2C_FIELD(Sys, s16 *, 0xE) = 0;
+    M2C_FIELD(Sys, s8 *, 0x177) = 0;
+    sdStreamStopN();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_cam_init);
 

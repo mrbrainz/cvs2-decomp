@@ -27,7 +27,11 @@ INCLUDE_ASM("asm/nonmatchings/exbs", EndingMainMove);
 
 INCLUDE_ASM("asm/nonmatchings/exbs", ending_init);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", ending_move);
+extern void (*ending_move_jp__60[])();
+void ending_move();
+void ending_move(void) {
+    ending_move_jp__60[M2C_FIELD(Sys, s16 *, 0x16)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", nmnm_ending);
 
@@ -150,7 +154,16 @@ void ending_stuf(void) {
     StaffrollMain();
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", ending_exit);
+void ending_exit();
+void ending_exit(void) {
+    Sys->unk_000[2] = 5;
+    Sys->unk_000[3] = 0;
+    Sys->unk_000[4] = 0;
+    Sys->unk_000[5] = 0;
+    Sys->unk_000[6] = 0;
+    Sys->unk_000[7] = 0;
+    Sys->unk_03B[0xC8] = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", ending_mes_sub);
 

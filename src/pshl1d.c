@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 typedef long long s64;
 typedef unsigned long long u64;
 typedef s32 M2C_UNK;
@@ -46,7 +47,15 @@ void pshl1d_00_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl1d", pshl1d_00_die0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1d", pshl1d_00_die1);
+M2C_UNK shell_char_move();
+void pshl1d_00_die1();
+void pshl1d_00_die1(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+    }
+    shell_char_move();
+}
 
 void pshl1d_00_ers(PLW *wk) {
     wk->unk_14C = 0;

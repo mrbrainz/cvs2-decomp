@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*bat_400_jp__163[])();
 void bat_400();
 void pl0e_bat_die();
@@ -8,7 +9,13 @@ void pl0e_bat_erase();
 
 INCLUDE_ASM("asm/nonmatchings/bat", pl0e_bat_set);
 
-INCLUDE_ASM("asm/nonmatchings/bat", rate_add_nm);
+void rate_add_nm();
+void rate_add_nm(PLW *wk) {
+    M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+    wk->unk_090 += wk->unk_098;
+    M2C_FIELD(wk, s32 *, 0x40) = (s32) (M2C_FIELD(wk, s32 *, 0x40) + wk->unk_094);
+    wk->unk_094 += wk->unk_09C;
+}
 
 INCLUDE_ASM("asm/nonmatchings/bat", rate_add_sub);
 
@@ -82,7 +89,11 @@ void bat_a00(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_a00_init);
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_a00_move);
+void bat_a00_move();
+void bat_a00_move(PLW *wk) {
+    ef_char_move();
+    bat_prio_set(wk);
+}
 
 extern void (*PRIO_BAT_FR00_jp__323[])();
 void bat_b00();
@@ -94,7 +105,11 @@ INCLUDE_ASM("asm/nonmatchings/bat", bat_b00_init);
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_b00_move);
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_b00_die);
+void bat_b00_die();
+void bat_b00_die(PLW *wk) {
+    ef_char_move();
+    bat_prio_set(wk);
+}
 
 extern void (*bat_c00_jp__346[])();
 void bat_c00();

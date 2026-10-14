@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*rate_run_tbl__1309[])();
 void rate_run();
 void cancel_time_set();
@@ -81,7 +82,16 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_btn_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_btn_ck2);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_sp_ok);
+void pl_sp_ok();
+void pl_sp_ok(void *arg0, s32 arg1) {
+    if (arg1 == 0) {
+        M2C_FIELD(arg0, s8 *, 0x1A5) = 1;
+        M2C_FIELD(arg0, s8 *, 0x1A6) = 0;
+    }
+    M2C_FIELD(arg0, s8 *, 0x1B7) = 0;
+    M2C_FIELD(arg0, s8 *, 0x140) = 0;
+    M2C_FIELD(arg0, s8 *, 0x198) = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_sp_ok_ck_1);
 
@@ -91,9 +101,37 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_oricom_ok_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_max_start_ok_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_sp_punch);
+M2C_UNK pl_com_all_clr();
+void pl_sp_punch();
+void pl_sp_punch(void *arg0, void *arg1) {
+    u16 temp_v1;
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_sp_kick);
+    temp_v1 = M2C_FIELD(arg1, u16 *, 6);
+    if (temp_v1 & 0x400) {
+        M2C_FIELD(arg0, s8 *, 0x142) = 2;
+    } else if (temp_v1 & 0x200) {
+        M2C_FIELD(arg0, s8 *, 0x142) = 1;
+    } else {
+        M2C_FIELD(arg0, s8 *, 0x142) = 0;
+    }
+    pl_com_all_clr();
+}
+
+M2C_UNK pl_com_all_clr();
+void pl_sp_kick();
+void pl_sp_kick(void *arg0, void *arg1) {
+    u16 temp_v1;
+
+    temp_v1 = M2C_FIELD(arg1, u16 *, 6);
+    if (temp_v1 & 0x40) {
+        M2C_FIELD(arg0, s8 *, 0x142) = 2;
+    } else if (temp_v1 & 0x20) {
+        M2C_FIELD(arg0, s8 *, 0x142) = 1;
+    } else {
+        M2C_FIELD(arg0, s8 *, 0x142) = 0;
+    }
+    pl_com_all_clr();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", combo_punch);
 
@@ -167,7 +205,13 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl0f_auto_atck);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", auto_atck_set);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", auto_atck_ck);
+void auto_atck_ck();
+void auto_atck_ck(void *arg0, void *arg1) {
+    M2C_FIELD(arg0, u8 *, 0x1F8) = (u8) M2C_FIELD(arg1, u8 *, 0x1F8);
+    M2C_FIELD(arg0, u8 *, 0x1F9) = (u8) M2C_FIELD(arg1, u8 *, 0x1F9);
+    M2C_FIELD(arg0, u8 *, 0x142) = (u8) M2C_FIELD(arg1, u8 *, 0x142);
+    M2C_FIELD(arg0, u16 *, 0x206) = (u16) M2C_FIELD(arg1, u16 *, 0x206);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", land_pos_ck);
 
@@ -229,7 +273,11 @@ void land_pos_set(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x40) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_rate_clr);
+void pl_rate_clr();
+void pl_rate_clr(PLW *wk) {
+    pl_rate_clr_x();
+    pl_rate_clr_y(wk);
+}
 
 void pl_rate_clr_x(PLW *wk) {
     wk->unk_090 = 0;
@@ -241,15 +289,29 @@ void pl_rate_clr_y(PLW *wk) {
     wk->unk_09C = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_x_dir);
+void rate_x_dir();
+void rate_x_dir(PLW *wk) {
+    if (wk->dir == 0) {
+        wk->unk_090 = -wk->unk_090;
+        wk->unk_098 = -wk->unk_098;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_rate_add);
+void pl_rate_add();
+void pl_rate_add(PLW *wk) {
+    pl_rate_add_x();
+    pl_rate_add_y(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_rate_add_x);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_rate_add_y);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_rate_dir);
+void pl_rate_dir();
+void pl_rate_dir(PLW *wk) {
+    pl_rate_dir_x(wk);
+    pl_rate_add_y(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_rate_dir_x);
 

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "plw.h"
+#include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/win", CpuHereCheck);
 
@@ -6,7 +8,11 @@ INCLUDE_ASM("asm/nonmatchings/win", BossBattleCheck);
 
 INCLUDE_ASM("asm/nonmatchings/win", BossBattleSet);
 
-INCLUDE_ASM("asm/nonmatchings/win", WinDemo);
+extern void (*win_demo_jmp__241[])();
+void WinDemo();
+void WinDemo(PLW *wk) {
+    win_demo_jmp__241[Sys->unk_000[4]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/win", win_demo00);
 
@@ -18,9 +24,24 @@ INCLUDE_ASM("asm/nonmatchings/win", win_demo03);
 
 INCLUDE_ASM("asm/nonmatchings/win", win_demo04);
 
-INCLUDE_ASM("asm/nonmatchings/win", win_demo05);
+M2C_UNK CpuHereMain();
+M2C_UNK GameTransSet(M2C_UNK *);
+M2C_UNK Work_move(M2C_UNK);
+extern u8 draw_dm00[];
+void win_demo05();
+void win_demo05(PLW *wk) {
+    Work_move(5);
+    GameTransSet((void *)draw_dm00);
+    CpuHereMain();
+}
 
-INCLUDE_ASM("asm/nonmatchings/win", win_demo06);
+s32 Dm20_set();
+void win_demo06();
+void win_demo06(PLW *wk) {
+    if (Dm20_set() != 0) {
+        Sys->unk_000[4] = 4;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/win", set_mess_adrs);
 

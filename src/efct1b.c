@@ -3,11 +3,23 @@
 void efct1b_ers();
 void efct1b_die();
 
-INCLUDE_ASM("asm/nonmatchings/efct1b", efct1b_set);
+void efct1b_set();
+void efct1b_set(PLW *wk) {
+    free_set_00182D40(wk);
+    efct_set_00182DB0(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/efct1b", efct1c_set);
+void efct1c_set();
+void efct1c_set(PLW *arg0) {
+    free_set_00182D40(arg0);
+    efct_set_00182DB0(arg0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/efct1b", efct1d_set);
+void efct1d_set();
+void efct1d_set(PLW *arg0) {
+    free_set_00182D40(arg0);
+    efct_set_00182DB0(arg0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct1b", free_set_00182D40);
 

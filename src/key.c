@@ -3,7 +3,15 @@
 s32 apiask_28_OpenDic();
 void comkan_init();
 
-INCLUDE_ASM("asm/nonmatchings/key", kbd_exit);
+extern s32 kb_work[];
+extern s8 kbd_act_flag;
+void kbd_exit();
+void kbd_exit(void) {
+    if (kbd_act_flag != 0) {
+        kbd_act_flag = 0;
+        kb_work[1] = -1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", kbd_reset_ck);
 

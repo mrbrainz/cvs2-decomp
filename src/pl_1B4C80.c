@@ -3,7 +3,11 @@
 void tex_sel_sub_wait();
 void pl_sel_sub_wait();
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", SelectMainMove);
+extern void (*sel_main_jmp__38[])();
+void SelectMainMove();
+void SelectMainMove(PLW *wk) {
+    sel_main_jmp__38[Sys->unk_000[3]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_init);
 

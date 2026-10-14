@@ -43,7 +43,15 @@ void type01_die_002A7000(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/type01", type01_die0);
 
-INCLUDE_ASM("asm/nonmatchings/type01", type01_die1);
+M2C_UNK shell_char_move();
+void type01_die1();
+void type01_die1(void *arg0) {
+    if (M2C_FIELD(arg0, s8 *, 0xB3) < 0) {
+        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+        M2C_FIELD(arg0, s8 *, 5) = 0;
+    }
+    shell_char_move();
+}
 
 extern void (*type02_move_jmp_tbl__139[])();
 void type02_move_002A7120();

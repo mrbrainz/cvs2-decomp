@@ -17,7 +17,15 @@ INCLUDE_ASM("asm/nonmatchings/pls00", pls00_int);
 
 INCLUDE_ASM("asm/nonmatchings/pls00", pls00_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pls00", pls00_die);
+void pls00_die();
+void pls00_die(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        pls00_ers();
+        return;
+    }
+    ef_char_move();
+}
 
 void pls00_ers(PLW *wk) {
     Push_work();

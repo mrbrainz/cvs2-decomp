@@ -30,7 +30,12 @@ void pl_move00(PLW *wk) {
     wk->unk_3C2[0x10B] += 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_move01);
+void pl_move01();
+void pl_move01(PLW *wk) {
+    if (!(wk->unk_3C2[0x116] & (Sys->unk_03B[0xC8] | Sys->unk_03B[0xC9])) || (Sys->unk_03B[0xCD] != 0)) {
+        wk->unk_3C2[0x10B] += 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_move02);
 
@@ -63,7 +68,15 @@ INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_entry_mv00);
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_entry_mv01);
 
-INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_entry_mv02);
+void pl_entry_mv02();
+void pl_entry_mv02(PLW *wk) {
+    if (wk->unk_550[3] != 0) {
+        slang_check(wk);
+    } else {
+        rename_sub(wk);
+    }
+    ne_to_end(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_entry_mv03);
 
@@ -73,7 +86,16 @@ INCLUDE_ASM("asm/nonmatchings/pl_19DC50", to_game_init);
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", to_continue_init);
 
-INCLUDE_ASM("asm/nonmatchings/pl_19DC50", to_attend_sub);
+void to_attend_sub();
+void to_attend_sub(PLW *wk) {
+    Sys->unk_000[0x2C] |= wk->unk_3C2[0x116];
+    Sys->unk_03B[0xC9] |= wk->unk_3C2[0x116];
+    Sys->unk_03B[0xCF] = 1;
+    Sys->unk_033[0] = 0;
+    Sys->unk_032 = 1;
+    wk->unk_3C2[0x10A] = 1;
+    wk->unk_3C2[0x10B] = 0;
+}
 
 void to_continue_sub(PLW *wk) {
     wk->unk_3C2[0x10A] = 2;

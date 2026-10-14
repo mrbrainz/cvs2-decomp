@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 s32 dialing_proc();
 void internet_connect_00();
 s32 AT_disp(s32);
@@ -13,7 +14,15 @@ INCLUDE_ASM("asm/nonmatchings/dialing", data_set_1line);
 
 INCLUDE_ASM("asm/nonmatchings/dialing", change_cm_disp);
 
-INCLUDE_ASM("asm/nonmatchings/dialing", vSyncCallbackProc);
+M2C_UNK Work_move(M2C_UNK);
+M2C_UNK draw_net_mode();
+s32 vSyncCallbackProc();
+s32 vSyncCallbackProc(void) {
+    Work_move(5);
+    Work_move(3);
+    draw_net_mode();
+    return 0;
+}
 
 void avetcp_initialize(void) {
     AT_init(0);

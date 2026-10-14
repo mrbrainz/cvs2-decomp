@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 s32 VersusResult();
 void replay_save();
 s32 ReplayResult();
@@ -8,13 +9,23 @@ void easy_boss_sel();
 
 INCLUDE_ASM("asm/nonmatchings/body", GameMainMove);
 
-INCLUDE_ASM("asm/nonmatchings/body", rival_demo);
+s32 Dm20_set();
+void rival_demo();
+void rival_demo(void) {
+    if (Dm20_set() != 0) {
+        Sys->unk_000[3] = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/body", stage_init);
 
 INCLUDE_ASM("asm/nonmatchings/body", start_demo);
 
-INCLUDE_ASM("asm/nonmatchings/body", game_body);
+extern void (*game_body_jmp__259[])();
+void game_body();
+void game_body(void) {
+    game_body_jmp__259[Sys->unk_000[4]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/body", body_load);
 
@@ -32,7 +43,16 @@ INCLUDE_ASM("asm/nonmatchings/body", body_score);
 
 INCLUDE_ASM("asm/nonmatchings/body", body_exit);
 
-INCLUDE_ASM("asm/nonmatchings/body", clear_demo);
+M2C_UNK SurvivalClearDemo();
+M2C_UNK WinDemo();
+void clear_demo();
+void clear_demo(void) {
+    if (Sys->unk_03B[0xB] == 1) {
+        SurvivalClearDemo();
+        return;
+    }
+    WinDemo();
+}
 
 INCLUDE_ASM("asm/nonmatchings/body", boss_demo);
 
@@ -86,7 +106,19 @@ INCLUDE_ASM("asm/nonmatchings/body", ToFileSelect2);
 
 INCLUDE_ASM("asm/nonmatchings/body", ToReplayResult);
 
-INCLUDE_ASM("asm/nonmatchings/body", turbo_init);
+void turbo_init();
+void turbo_init(void) {
+    s8 temp_a0;
+
+    Sys->unk_03B[0xDD] = 0;
+    Sys->unk_03B[0xDB] = 1;
+    Sys->unk_03B[0xDF] = 0;
+    temp_a0 = Sys->unk_03B[0xDC];
+    if (temp_a0 != 0) {
+        Sys->unk_03B[0xDF] = 9 - temp_a0;
+    }
+    Sys->unk_03B[0xDE] = Sys->unk_03B[0xDF];
+}
 
 INCLUDE_ASM("asm/nonmatchings/body", turbo_check);
 
@@ -108,7 +140,18 @@ INCLUDE_ASM("asm/nonmatchings/body", Pl_color_set);
 
 INCLUDE_ASM("asm/nonmatchings/body", pl_color_ck);
 
-INCLUDE_ASM("asm/nonmatchings/body", PlDemoMove);
+M2C_UNK GameTransSet(M2C_UNK *);
+M2C_UNK game_move_sub();
+M2C_UNK game_sort_sub();
+M2C_UNK nando_move();
+extern u8 draw_game[];
+void PlDemoMove();
+void PlDemoMove(void) {
+    nando_move();
+    game_move_sub();
+    game_sort_sub();
+    GameTransSet((void *)draw_game);
+}
 
 INCLUDE_ASM("asm/nonmatchings/body", ending_set);
 

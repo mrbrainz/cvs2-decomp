@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void pls2f_mv_com00();
 extern void (*ef2f_fire_jmp_tbl__416[])();
 void ef2f_fire_move();
@@ -23,13 +24,30 @@ INCLUDE_ASM("asm/nonmatchings/pls2f", type00_int_00291C60);
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type00_mov_00291D40);
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", type00_mv00);
+void type00_mv00();
+void type00_mv00(void *a0) {
+    if (M2C_FIELD(M2C_FIELD(a0, void **, 0x18), u8 *, 0x3DC) == 1) {
+        M2C_FIELD(a0, s8 *, 5) = (s8) (M2C_FIELD(a0, s8 *, 5) + 1);
+        pls2f_char_set(a0, (void *)0x57);
+        return;
+    }
+    ef_char_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type01_move_00291DF0);
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type01_int_00291E70);
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", type01_mov_00291EB0);
+s32 screen_lr_ck();
+void type01_mov_00291EB0();
+void type01_mov_00291EB0(PLW *wk) {
+    if (screen_lr_ck() == 0) {
+        wk->unk_004 += 1;
+        wk->unk_000 = 2;
+        return;
+    }
+    pls2f_mv_com00(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type02_move_00291F00);
 
@@ -47,7 +65,14 @@ INCLUDE_ASM("asm/nonmatchings/pls2f", type03_move_002922B0);
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type03_int_00292330);
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", type03_mov_00292370);
+void type03_mov_00292370();
+void type03_mov_00292370(PLW *wk) {
+    if (wk->unk_005 == 0) {
+        type03_mv00(wk);
+        return;
+    }
+    type03_mv01();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type03_mv00);
 
@@ -71,7 +96,14 @@ INCLUDE_ASM("asm/nonmatchings/pls2f", type05_mov_00292690);
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type05_mv00);
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", type05_mv01);
+void type05_mv01();
+void type05_mv01(PLW *wk) {
+    if ((s8) wk->frm_flags >= 0) {
+        ef_char_move();
+        return;
+    }
+    wk->unk_004 += 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type05_mv02);
 
@@ -118,7 +150,13 @@ void pls2f_mv_com00(PLW *wk) {
     ef_char_move();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", pls2f_rate_sub);
+void pls2f_rate_sub();
+void pls2f_rate_sub(PLW *wk) {
+    M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+    wk->unk_090 += wk->unk_098;
+    M2C_FIELD(wk, s32 *, 0x40) = (s32) (M2C_FIELD(wk, s32 *, 0x40) + wk->unk_094);
+    wk->unk_094 += wk->unk_09C;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", efct2f_set);
 

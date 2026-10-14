@@ -5,7 +5,12 @@ void st01_01_move();
 #include "m2c.h"
 void st01_00_move();
 
-INCLUDE_ASM("asm/nonmatchings/st01", st01_wk_move);
+extern void (*st01_wk_jmp_tbl__38[])();
+void st01_wk_move();
+void st01_wk_move(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 2) = 1;
+    st01_wk_jmp_tbl__38[M2C_FIELD(arg0, s8 *, 0x20)]();
+}
 
 void st01_00_move(void) {
 

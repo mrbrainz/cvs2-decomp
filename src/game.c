@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 s32 GameoverMainMove();
 void game_over_main();
 s32 GameMainMove();
@@ -13,11 +14,24 @@ INCLUDE_ASM("asm/nonmatchings/game", MainGame);
 
 INCLUDE_ASM("asm/nonmatchings/game", game_root_init);
 
-INCLUDE_ASM("asm/nonmatchings/game", game_root_main);
+extern void (*gm_root_m_jmp__76[])();
+void game_root_main();
+void game_root_main(void) {
+    gm_root_m_jmp__76[Sys->unk_000[2]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/game", initialize);
 
-INCLUDE_ASM("asm/nonmatchings/game", select_main);
+M2C_UNK EasySelectMainMove();
+M2C_UNK SelectMainMove();
+void select_main();
+void select_main(void) {
+    if (Sys->unk_126[2] != 0) {
+        EasySelectMainMove();
+        return;
+    }
+    SelectMainMove();
+}
 
 void game_main(void) {
     GameMainMove();
@@ -37,7 +51,12 @@ void ending_main(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game", game_exit);
 
-INCLUDE_ASM("asm/nonmatchings/game", make_enemy_tbl);
+M2C_UNK make_enemy_tbl_sub(PLW *);
+void make_enemy_tbl();
+void make_enemy_tbl(void) {
+    make_enemy_tbl_sub(player_work);
+    make_enemy_tbl_sub(&player_work[1]);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game", make_enemy_tbl_sub);
 

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void pls1e_die();
 s32 Push_work();
 void pls1e_ers();
@@ -16,17 +17,35 @@ INCLUDE_ASM("asm/nonmatchings/pls1e", type00_mov_00283360);
 
 INCLUDE_ASM("asm/nonmatchings/pls1e", ty00_m00_00283440);
 
-INCLUDE_ASM("asm/nonmatchings/pls1e", ty00_m01_002834D0);
+void ty00_m01_002834D0();
+void ty00_m01_002834D0(PLW *wk) {
+    if (wk->owner->unk_3C2[2] != 0) {
+        wk->unk_005 += 1;
+        M2C_FIELD(wk, s16 *, 0x1C) = 0x28;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls1e", ty00_m02_00283500);
 
-INCLUDE_ASM("asm/nonmatchings/pls1e", type01_move_00283560);
+extern void (*type01_jmp_tbl__98[])();
+void type01_move_00283560();
+void type01_move_00283560(PLW *wk) {
+    if ((u8) wk->owner->opp->unk_1A3[1] == 0) {
+        type01_jmp_tbl__98[wk->unk_004]();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls1e", type01_int_002835B0);
 
 INCLUDE_ASM("asm/nonmatchings/pls1e", type01_mov_002836C0);
 
-INCLUDE_ASM("asm/nonmatchings/pls1e", ty01_m00_00283770);
+void ty01_m00_00283770();
+void ty01_m00_00283770(PLW *wk) {
+    if (wk->owner->unk_3C2[2] != 0) {
+        wk->unk_005 += 1;
+        M2C_FIELD(wk, s16 *, 0x1C) = 0x28;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls1e", ty01_m01_002837A0);
 

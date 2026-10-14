@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*pshl21_00_die_tbl__90[])();
 void pshl21_00_die();
 typedef long long s64;
@@ -28,9 +29,27 @@ INCLUDE_ASM("asm/nonmatchings/pshl21", pshl21_00_die0);
 
 INCLUDE_ASM("asm/nonmatchings/pshl21", pshl21_00_die1);
 
-INCLUDE_ASM("asm/nonmatchings/pshl21", pshl21_00_die2);
+M2C_UNK shell_char_move();
+void pshl21_00_die2();
+void pshl21_00_die2(PLW *wk) {
+    shell_char_move();
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+        return;
+    }
+    pshl21_rate_move(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pshl21", pshl21_00_die3);
+M2C_UNK shell_char_move();
+void pshl21_00_die3();
+void pshl21_00_die3(PLW *wk) {
+    shell_char_move();
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+    }
+}
 
 void pshl21_00_ers(PLW *wk) {
     Push_hitck();

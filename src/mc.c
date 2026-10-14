@@ -30,7 +30,16 @@ INCLUDE_ASM("asm/nonmatchings/mc", memory_card_move);
 
 INCLUDE_ASM("asm/nonmatchings/mc", to_vm_select);
 
-INCLUDE_ASM("asm/nonmatchings/mc", no_vm_err_sub);
+extern s8 mc_mes_no;
+extern s32 mc_r_no;
+extern s8 mc_yn_f;
+void no_vm_err_sub();
+void no_vm_err_sub(void) {
+    M2C_FIELD(Sys, s16 *, 0x10) = 6;
+    mc_mes_no = 2;
+    mc_yn_f = -1;
+    mc_r_no = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", data_load_sub);
 
@@ -56,7 +65,15 @@ INCLUDE_ASM("asm/nonmatchings/mc", vm_ok_ck);
 
 INCLUDE_ASM("asm/nonmatchings/mc", mc_mes_disp);
 
-INCLUDE_ASM("asm/nonmatchings/mc", memory_card_move_init);
+extern s32 as_mode_f;
+void memory_card_move_init();
+void memory_card_move_init(void) {
+    M2C_FIELD(Sys, s16 *, 0x10) = 0;
+    M2C_FIELD(Sys, s16 *, 0x12) = 0;
+    M2C_FIELD(Sys, s16 *, 0x14) = 0;
+    M2C_FIELD(Sys, s16 *, 0x16) = 0;
+    as_mode_f = (s32) Sys->unk_03B[7];
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", netfile_save_sub_init);
 

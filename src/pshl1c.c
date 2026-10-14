@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 typedef long long s64;
 typedef unsigned long long u64;
 typedef s32 M2C_UNK;
@@ -26,7 +27,16 @@ void pshl1c_00_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_00_die0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_00_die1);
+M2C_UNK shell_char_move();
+void pshl1c_00_die1();
+void pshl1c_00_die1(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+        wk->unk_002[0] = 0;
+    }
+    shell_char_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_01_int);
 
@@ -42,11 +52,24 @@ void pshl1c_02_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_02_die0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_02_die1);
+void pshl1c_02_die1();
+void pshl1c_02_die1(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+    }
+    shell_char_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_03_move);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_03_int);
+void pshl1c_03_int();
+void pshl1c_03_int(PLW *wk) {
+    pshl1c_01_int(wk);
+    wk->unk_154[0] = 1;
+    wk->unk_155 = 1;
+    wk->unk_156 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_03_mov);
 
@@ -54,7 +77,14 @@ INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_03_die);
 
 INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_04_move);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_04_int);
+void pshl1c_04_int();
+void pshl1c_04_int(PLW *wk) {
+    pshl1c_01_int(wk);
+    wk->unk_154[0] = 0;
+    wk->unk_155 = 0;
+    wk->unk_156 = 0;
+    M2C_FIELD(wk, s16 *, 0x1C) = (s16) (wk->unk_142 + 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_04_mov);
 

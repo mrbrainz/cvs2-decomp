@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*pshl28_jmp_tbl__44[])();
 void pshl28_move();
 typedef long long s64;
@@ -40,7 +41,15 @@ void pshl28_00_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl28", pshl28_00_die0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl28", pshl28_00_die1);
+M2C_UNK shell_char_move();
+void pshl28_00_die1();
+void pshl28_00_die1(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+    }
+    shell_char_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl28", pshl28_03_move);
 
@@ -56,7 +65,14 @@ void pshl28_03_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl28", pshl28_03_die0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl28", pshl28_03_die1);
+void pshl28_03_die1();
+void pshl28_03_die1(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+    }
+    shell_char_move();
+}
 
 void pshl28_ers(PLW *wk) {
     Push_hitck();

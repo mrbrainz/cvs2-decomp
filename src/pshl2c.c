@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void pshl2c_201();
 extern void (*pshl2c_02_jmp_tbl__242[])();
 void pshl2c_02_mov();
@@ -25,7 +26,12 @@ INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_00_move);
 
 INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_00_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_00_mov);
+extern void (*pshl2c_00_jmp_tbl__71[])();
+void pshl2c_00_mov();
+void pshl2c_00_mov(PLW *wk) {
+    wk->unk_002[0] = wk->owner->unk_002[0];
+    pshl2c_00_jmp_tbl__71[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_000);
 
@@ -37,7 +43,16 @@ INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_003);
 
 INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_004);
 
-INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_005);
+M2C_UNK shell_char_move();
+void pshl2c_005();
+void pshl2c_005(PLW *wk) {
+    shell_char_move();
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->step = 0;
+        wk->unk_002[0] = 0;
+    }
+}
 
 extern void (*pshl2c_00_die_tbl__138[2])();
 void pshl2c_00_die();
@@ -47,13 +62,26 @@ void pshl2c_00_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_00_die0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_00_die1);
+M2C_UNK shell_char_move();
+void pshl2c_00_die1();
+void pshl2c_00_die1(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+    }
+    shell_char_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_01_move);
 
 INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_01_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_01_mov);
+extern void (*pshl2c_01_jmp_tbl__176[])();
+void pshl2c_01_mov();
+void pshl2c_01_mov(PLW *wk) {
+    wk->unk_002[0] = wk->owner->unk_002[0];
+    pshl2c_01_jmp_tbl__176[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_100);
 
@@ -69,7 +97,14 @@ void pshl2c_01_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_01_die0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_01_die1);
+void pshl2c_01_die1();
+void pshl2c_01_die1(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+    }
+    shell_char_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_02_move);
 
@@ -87,7 +122,16 @@ void pshl2c_201(PLW *wk) {
     wk->unk_000 = 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_02_die);
+void pshl2c_02_die();
+void pshl2c_02_die(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->owner;
+    wk->unk_004 += 1;
+    wk->unk_002[0] = 0;
+    temp_a1->unk_1D6 -= 1;
+    M2C_FIELD(temp_a1, s32 *, 0x3AC) = 0;
+}
 
 void pshl2c_ers(PLW *wk) {
     Push_hitck();

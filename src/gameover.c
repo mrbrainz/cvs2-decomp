@@ -2,7 +2,16 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/gameover", GameoverMainMove);
+s32 GameTransSet(M2C_UNK *);
+M2C_UNK Work_move(M2C_UNK);
+extern u8 draw_dm00[];
+extern void (*gameover_main_jmp__38[])();
+s32 GameoverMainMove();
+s32 GameoverMainMove(void) {
+    gameover_main_jmp__38[Sys->unk_000[3]]();
+    Work_move(5);
+    return GameTransSet((void *)draw_dm00);
+}
 
 INCLUDE_ASM("asm/nonmatchings/gameover", gameover_load);
 
@@ -10,7 +19,13 @@ INCLUDE_ASM("asm/nonmatchings/gameover", gameover_init);
 
 INCLUDE_ASM("asm/nonmatchings/gameover", gameover_move);
 
-INCLUDE_ASM("asm/nonmatchings/gameover", gameover_save);
+s32 AutoSave();
+void gameover_save();
+void gameover_save(void) {
+    if (AutoSave() == 0) {
+        Sys->unk_000[3] += 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/gameover", gameover_exit);
 

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void st00_00_move();
 s32 _isdip();
 
@@ -7,7 +8,12 @@ s32 _isdip(s32 a0, s32 a1) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/st00", st00_wk_move);
+extern void (*st00_wk_jmp_tbl__38[])();
+void st00_wk_move();
+void st00_wk_move(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 2) = 1;
+    st00_wk_jmp_tbl__38[M2C_FIELD(arg0, s8 *, 0x20)]();
+}
 
 void st00_00_move(void) {
 
@@ -25,7 +31,14 @@ INCLUDE_ASM("asm/nonmatchings/st00", st00_05_move);
 
 INCLUDE_ASM("asm/nonmatchings/st00", st00_06_move);
 
-INCLUDE_ASM("asm/nonmatchings/st00", st00_07_check_sub);
+void st00_07_check_sub();
+void st00_07_check_sub(void *arg0, void *arg1) {
+    if ((M2C_FIELD(arg1, u8 *, 0x192) != 0) && (M2C_FIELD(arg1, s8 *, 0x157) != 0)) {
+        M2C_FIELD(arg0, s8 *, 4) = 1;
+        M2C_FIELD(arg0, s16 *, 0x1C) = 0;
+        M2C_FIELD(arg0, void **, 0x18) = arg1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/st00", st00_07_pull_sub);
 

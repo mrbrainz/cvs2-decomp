@@ -8,7 +8,11 @@ s32 Push_work();
 void pls28_ers();
 void efct_die_0028AA50();
 
-INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", efct28_set);
+void efct28_set();
+void efct28_set(PLW *arg0) {
+    free_set_0028A5E0(arg0);
+    efct_set_0028A650(arg0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", free_set_0028A5E0);
 

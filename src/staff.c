@@ -13,9 +13,24 @@ INCLUDE_ASM("asm/nonmatchings/staff", staff_roll01);
 
 INCLUDE_ASM("asm/nonmatchings/staff", staff_roll02);
 
-INCLUDE_ASM("asm/nonmatchings/staff", staff_roll03);
+M2C_UNK Work_init_all();
+void staff_roll03();
+void staff_roll03(void) {
+    if (screen_fade_ck() == 0) {
+        Work_init_all();
+        Sys->unk_000[3] += 1;
+        Sys->unk_000[4] = 0;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/staff", staff_end);
+M2C_UNK screen_fade_set(M2C_UNK, M2C_UNK, M2C_UNK);
+void staff_end();
+void staff_end(void) {
+    Sys->unk_000[4] = 3;
+    Sys->unk_000[5] = 0;
+    screen_fade_set(0xFF000000, 0x1E, 1);
+    sdStreamFadeOutN(0x3C);
+}
 
 INCLUDE_ASM("asm/nonmatchings/staff", staff_model_set);
 

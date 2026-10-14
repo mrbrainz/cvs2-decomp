@@ -22,9 +22,27 @@ INCLUDE_ASM("asm/nonmatchings/gr", ReplayModeMain);
 
 INCLUDE_ASM("asm/nonmatchings/gr", cs_replay00_sub);
 
-INCLUDE_ASM("asm/nonmatchings/gr", cs_replay00);
+M2C_UNK cs_replay00_sub();
+extern s8 nt_f;
+void cs_replay00();
+void cs_replay00(void) {
+    if (LoadBusyCheck() == 0) {
+        Sys->unk_000[3] = 2;
+        Sys->unk_000[4] = 0;
+        nt_f = 0;
+        cs_replay00_sub();
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/gr", cs_replay01);
+M2C_UNK cs_replay02();
+void cs_replay01();
+void cs_replay01(void) {
+    if (LoadBusyCheck() == 0) {
+        Sys->unk_000[3] = 2;
+        cs_replay00_sub();
+        cs_replay02();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/gr", cs_replay02);
 
@@ -85,9 +103,26 @@ void gr_col_set33_init(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
 }
 
-INCLUDE_ASM("asm/nonmatchings/gr", gr_col_set33_init2);
+void gr_col_set33_init2();
+void gr_col_set33_init2(void *arg0) {
+    M2C_FIELD(arg0, s16 *, 0x1C) = 0;
+    M2C_FIELD(arg0, s16 *, 0x1E) = 1;
+    M2C_FIELD(arg0, s32 *, 0x60) = 0x3F800000;
+    M2C_FIELD(arg0, s32 *, 0x64) = 0x3F19999A;
+    M2C_FIELD(arg0, s32 *, 0x68) = 0x3F19999A;
+    M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F19999A;
+}
 
-INCLUDE_ASM("asm/nonmatchings/gr", num_char_col_chk);
+extern s8 gr_data_ix;
+extern s8 gr_dec_timer;
+void num_char_col_chk();
+void num_char_col_chk(void *arg0) {
+    if ((gr_dec_timer != 0) && (M2C_FIELD(arg0, u8 *, 0x21) == gr_data_ix)) {
+        M2C_FIELD(arg0, s32 *, 0x64) = 0x3F000000;
+        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F000000;
+        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F000000;
+    }
+}
 
 void gr_move0004(void) {
 

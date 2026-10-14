@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*dm08_id_jmp__254[])();
 void dm08_mv();
 void dm08_id01_move();
@@ -56,7 +57,14 @@ void dm08_id02(PLW *wk) {
     dm08_id02_jmp__287[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id02_init);
+void dm08_id02_init();
+void dm08_id02_init(PLW *wk) {
+    wk->unk_004 += 1;
+    M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) & ~0xE);
+    M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) | 0x4000);
+    M2C_FIELD(wk, s32 *, 0x54) = 0x3B800000;
+    M2C_FIELD(wk, s32 *, 0x58) = 0x3B800000;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id02_move);
 

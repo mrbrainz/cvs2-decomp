@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 typedef long long s64;
 typedef unsigned long long u64;
 typedef s32 M2C_UNK;
@@ -55,7 +56,13 @@ INCLUDE_ASM("asm/nonmatchings/init_3522D0", close_dic);
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", seek_dic);
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", init_page);
+M2C_UNK init_entid_tab();
+M2C_UNK init_page_tab();
+void init_page();
+void init_page(void) {
+    init_page_tab();
+    init_entid_tab();
+}
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", read_head);
 
@@ -152,7 +159,14 @@ INCLUDE_ASM("asm/nonmatchings/init_3522D0", clear_entid_tmp);
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", init_temp);
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", flush_temp);
+M2C_UNK write_temp();
+extern u8 temp_updated;
+void flush_temp();
+void flush_temp(void) {
+    if (temp_updated != 0) {
+        write_temp();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", init_node_tab);
 

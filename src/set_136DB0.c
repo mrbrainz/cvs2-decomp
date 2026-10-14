@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/set_136DB0", Set_Interface_Type);
 
@@ -17,7 +18,13 @@ INCLUDE_ASM("asm/nonmatchings/set_136DB0", fmsReleaseFrame);
 
 INCLUDE_ASM("asm/nonmatchings/set_136DB0", plmemTemporaryUse);
 
-INCLUDE_ASM("asm/nonmatchings/set_136DB0", plmemGetFreeSpace);
+s32 plmemGetFreeSpace();
+s32 plmemGetFreeSpace(void *arg0) {
+    if (M2C_FIELD(arg0, s32 *, 0xC) != 0) {
+        return (M2C_FIELD(arg0, s32 *, 0x14) + M2C_FIELD(arg0, s32 *, 4)) - M2C_FIELD(arg0, s32 *, 0x10);
+    }
+    return M2C_FIELD(arg0, s32 *, 0x10) - (M2C_FIELD(arg0, s32 *, 0x14) - M2C_FIELD(arg0, s32 *, 4));
+}
 
 INCLUDE_ASM("asm/nonmatchings/set_136DB0", plmemInit);
 
