@@ -32,3 +32,35 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | hit_mark_set | 0x147360 | matched | src/dm.c |
 | hit_mark_sub | 0x147490 | matched | src/dm.c; spark pos + effects |
 | grd_enable_ck | 0x149570 | matched | src/dm.c; guard/auto-guard; tables anon_1337/1338 in C; `if (!(x == 0)) return 1; else return 0;` needed |
+| dm_set_ashi | 0x147FE0 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_bbokki | 0x148020 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_body0 | 0x147E40 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_body1 | 0x147E80 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_body2 | 0x147EC0 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_die | 0x148150 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_dkihon | 0x1480B0 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_down | 0x147FA0 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_edown | 0x148110 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_fdown | 0x1480D0 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_guru | 0x148070 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_h_back | 0x148220 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_hbokki | 0x148000 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_head0 | 0x147D80 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_head1 | 0x147DC0 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_head2 | 0x147E00 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_kihon | 0x148030 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_kuzure | 0x1481B0 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_land | 0x1481E0 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_ne | 0x148190 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_nml | 0x147CD0 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_pdown | 0x1480F0 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_poidown | 0x148130 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_poison | 0x148040 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_ranbu | 0x1481D0 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_seiou | 0x148010 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_sit0 | 0x147F00 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_sit1 | 0x147F10 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_sit2 | 0x147F20 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_sleep | 0x148170 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_tobi | 0x147F30 | matched | src/dm.c; sets reaction type +0x187 |
+| dm_set_vec | 0x147FC0 | matched | src/dm.c; sets reaction type +0x187 |

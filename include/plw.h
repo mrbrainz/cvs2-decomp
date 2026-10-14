@@ -25,7 +25,8 @@ typedef struct ATKBOX {
     /* 0x08 */ u8 level;       /* calc_main: & 0x7F = row of atck_level_tbl (32 bytes per row) */
     /* 0x09 */ s8 unk_09;      /* damage_set: copied to defender +0x188 */
     /* 0x0A */ s8 unk_0A;      /* damage_set: copied to defender +0x18B */
-    /* 0x0B */ u8 unk_0B[3];
+    /* 0x0B */ u8 unk_0B[2];
+    /* 0x0D */ s8 dm_kind;     /* dm_set_kihon etc.: copied to defender +0x187 (reaction type); dm_set_nml: 0/1/2 head/body variant */
     /* 0x0E */ u8 unk_0E;      /* pl_ck_sub: compared with defender PLW+0x19D (skip if equal, unless at_shl_ck) */
     /* 0x0F */ s8 unk_0F;      /* damage_set: != -1 => pl_hit_tbl_sd(def, unk_0F) (sound?) */
     /* 0x10 */ s8 hitstop_lv;  /* hs_timer_set: row of hs_timer_tbl; < 0 = no hitstop */
@@ -112,7 +113,8 @@ typedef struct PLW {
     /* 0x144 */ s16 unk_144; /* pl_ck_sub: cleared on defender in the _isdip(0,6) debug hit; calc_main: < 0 => KO (vital? UNVERIFIED) */
     /* 0x146 */ s8 unk_146[0x2];
     /* 0x148 */ s16 unk_148; /* def_calc: max of unk_144 (vital max? guts thresholds 15%/30%) */
-    /* 0x14A */ s8 unk_14A[0x2];
+    /* 0x14A */ s8 unk_14A[0x1];
+    /* 0x14B */ s8 unk_14B; /* dm_set_poison: set to 1 */
     /* 0x14C */ u8 unk_14C; /* pl_ck_sub: attacker must have 0 */
     /* 0x14D */ s8 hitstop; /* hs_timer_set: freeze frames from hs_timer_tbl (both players) */
     /* 0x14E */ s8 unk_14E; /* damage_set: 16 (attacker) / 8 or 0 (defender) on some counters */
@@ -137,7 +139,8 @@ typedef struct PLW {
     /* 0x17C */ s8 unk_17C[0x7];
     /* 0x183 */ u8 unk_183; /* pl_ck_sub: defender; compared with atk->unk_1F */
     /* 0x184 */ u8 unk_184; /* calc_main: defender combo scaling input (hit count?) */
-    /* 0x185 */ s8 unk_185[0x2];
+    /* 0x185 */ u8 unk_185; /* hit_back_sub/dm_rate_set: 0 => pushback/launch x negated (side) */
+    /* 0x186 */ s8 unk_186[0x1];
     /* 0x187 */ s8 unk_187; /* hs_timer_set: -1 on defender => use 2nd pair of hs_timer_tbl row (guard? UNVERIFIED) */
     /* 0x188 */ s8 unk_188; /* damage_set: = ATKBOX+0x09 */
     /* 0x189 */ s8 unk_189[0x2];
@@ -163,7 +166,9 @@ typedef struct PLW {
     /* 0x1AE */ u8 unk_1AE; /* damage_set: attacker non-zero => guard-crush /2 */
     /* 0x1AF */ u8 unk_1AF; /* cmd_sp_upper_ck: set to 1 on super */
     /* 0x1B0 */ s8 unk_1B0; /* damage_set: = ATKBOX+0x1C */
-    /* 0x1B1 */ s8 unk_1B1[0x5];
+    /* 0x1B1 */ s8 unk_1B1[0x2];
+    /* 0x1B3 */ s8 hb_step; /* hit_back_sub: index into the hit_back_tbl list (stun frame counter) */
+    /* 0x1B4 */ s8 unk_1B4[0x2];
     /* 0x1B6 */ u8 unk_1B6;
     /* 0x1B7 */ u8 unk_1B7; /* grd_enable_ck: 0 = standing guard (pl_char_set 1,12), 1 = crouching (1,15) on auto-guard */
     /* 0x1B8 */ u8 unk_1B8; /* hit_mark_set: incremented per hit spark */
@@ -172,7 +177,9 @@ typedef struct PLW {
     /* 0x1CF */ s8 unk_1CF; /* damage_set: = unk_005 (previous state snapshot) */
     /* 0x1D0 */ s8 unk_1D0; /* damage_set: = unk_006 */
     /* 0x1D1 */ s8 unk_1D1; /* damage_set: = step */
-    /* 0x1D2 */ s8 unk_1D2[0x4];
+    /* 0x1D2 */ u8 unk_1D2; /* dm_set_down/vec/ashi: set to 1 (knockdown pending?); dm_set_tobi clears unless attacker unk_15A */
+    /* 0x1D3 */ u8 unk_1D3; /* hit_back_sub: 1 while pushback runs */
+    /* 0x1D4 */ s8 unk_1D4[0x2];
     /* 0x1D6 */ u8 unk_1D6; /* cmd_sp_upper_ck: must be 0 to allow super */
     /* 0x1D7 */ s8 unk_1D7[0x2];
     /* 0x1D9 */ u8 unk_1D9; /* pl22_win2: index into win_chr_tbl */
@@ -186,7 +193,8 @@ typedef struct PLW {
     /* 0x1ED */ s8 unk_1ED; /* grd_enable_ck: 0 => cannot guard (auto-guard / frame attr 3) */
     /* 0x1EE */ s8 unk_1EE[0x9];
     /* 0x1F7 */ u8 unk_1F7; /* total_calc: both players 0 => low-vital announcer voice allowed */
-    /* 0x1F8 */ s8 unk_1F8[0x3];
+    /* 0x1F8 */ s8 unk_1F8[0x2];
+    /* 0x1FA */ u8 unk_1FA; /* hit_back_sub: frames to skip moving x */
     /* 0x1FB */ u8 unk_1FB; /* damage_set: src non-zero skips the counter switch */
     /* 0x1FC */ s8 unk_1FC[0x4];
     /* 0x200 */ s16 unk_200; /* cmd_sp_upper_ck: set to 3 */
@@ -265,6 +273,7 @@ PLW_CHECK(PLW, unk_142, 0x142);
 PLW_CHECK(PLW, hit_parts, 0x143);
 PLW_CHECK(PLW, unk_144, 0x144);
 PLW_CHECK(PLW, unk_148, 0x148);
+PLW_CHECK(PLW, unk_14B, 0x14b);
 PLW_CHECK(PLW, unk_14C, 0x14c);
 PLW_CHECK(PLW, hitstop, 0x14d);
 PLW_CHECK(PLW, unk_14E, 0x14e);
@@ -285,6 +294,7 @@ PLW_CHECK(PLW, hurt_sets, 0x174);
 PLW_CHECK(PLW, hurt_idx, 0x178);
 PLW_CHECK(PLW, unk_183, 0x183);
 PLW_CHECK(PLW, unk_184, 0x184);
+PLW_CHECK(PLW, unk_185, 0x185);
 PLW_CHECK(PLW, unk_187, 0x187);
 PLW_CHECK(PLW, unk_188, 0x188);
 PLW_CHECK(PLW, unk_18B, 0x18b);
@@ -301,6 +311,7 @@ PLW_CHECK(PLW, unk_1A9, 0x1a9);
 PLW_CHECK(PLW, unk_1AE, 0x1ae);
 PLW_CHECK(PLW, unk_1AF, 0x1af);
 PLW_CHECK(PLW, unk_1B0, 0x1b0);
+PLW_CHECK(PLW, hb_step, 0x1b3);
 PLW_CHECK(PLW, unk_1B6, 0x1b6);
 PLW_CHECK(PLW, unk_1B7, 0x1b7);
 PLW_CHECK(PLW, unk_1B8, 0x1b8);
@@ -308,6 +319,8 @@ PLW_CHECK(PLW, unk_1CE, 0x1ce);
 PLW_CHECK(PLW, unk_1CF, 0x1cf);
 PLW_CHECK(PLW, unk_1D0, 0x1d0);
 PLW_CHECK(PLW, unk_1D1, 0x1d1);
+PLW_CHECK(PLW, unk_1D2, 0x1d2);
+PLW_CHECK(PLW, unk_1D3, 0x1d3);
 PLW_CHECK(PLW, unk_1D6, 0x1d6);
 PLW_CHECK(PLW, unk_1D9, 0x1d9);
 PLW_CHECK(PLW, unk_1DD, 0x1dd);
@@ -315,6 +328,7 @@ PLW_CHECK(PLW, unk_1E2, 0x1e2);
 PLW_CHECK(PLW, unk_1E9, 0x1e9);
 PLW_CHECK(PLW, unk_1ED, 0x1ed);
 PLW_CHECK(PLW, unk_1F7, 0x1f7);
+PLW_CHECK(PLW, unk_1FA, 0x1fa);
 PLW_CHECK(PLW, unk_1FB, 0x1fb);
 PLW_CHECK(PLW, unk_200, 0x200);
 PLW_CHECK(PLW, unk_208, 0x208);

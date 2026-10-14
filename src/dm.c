@@ -38,6 +38,20 @@ void pl_guard_sd(PLW *wk);
 void pl_atemi_sd(PLW *wk);
 void pl29_crack_set(PLW *wk);
 void no_guard_sub(PLW *atk, PLW *def);
+void land_pos_set(PLW *wk);
+void pl_spin_sd(PLW *wk);
+void dm_set_h_back(PLW *wk);
+void dm_set_sit0(PLW *wk);
+void dm_set_sit1(PLW *wk);
+void dm_set_sit2(PLW *wk);
+void dm_set_head0(PLW *wk);
+void dm_set_head1(PLW *wk);
+void dm_set_head2(PLW *wk);
+void dm_set_body0(PLW *wk);
+void dm_set_body1(PLW *wk);
+void dm_set_body2(PLW *wk);
+void dm_set_down(PLW *wk);
+void dm_set_dkihon(PLW *wk);
 s32 grd_enable_ck(PLW *def, PLW *atk, ATKBOX *ab);
 void auto_grd_time_set(PLW *wk);
 void Vib_req(s32 no, s32 kind);
@@ -333,69 +347,344 @@ INCLUDE_ASM("asm/nonmatchings/dm", no_guard_set);
 
 INCLUDE_ASM("asm/nonmatchings/dm", dm_calc_die);
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_nml);
+void dm_set_nml(PLW *wk) {
+    ATKBOX *ab = wk->hit_atk;
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_head0);
+    if ((u16)wk->hit_dist[0] < (u16)wk->hit_dist[1]) {
+        if (ab->dm_kind == 0) {
+            dm_set_head0(wk);
+        } else if (ab->dm_kind == 1) {
+            dm_set_head1(wk);
+        } else {
+            dm_set_head2(wk);
+        }
+    } else if (ab->dm_kind == 0) {
+        dm_set_body0(wk);
+    } else if (ab->dm_kind == 1) {
+        dm_set_body1(wk);
+    } else {
+        dm_set_body2(wk);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_head1);
+void dm_set_head0(PLW *wk);
+void dm_set_head1(PLW *wk);
+void dm_set_head2(PLW *wk);
+void dm_set_body0(PLW *wk);
+void dm_set_body1(PLW *wk);
+void dm_set_body2(PLW *wk);
+void dm_set_down(PLW *wk);
+void dm_set_dkihon(PLW *wk);
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_head2);
+void dm_set_head0(PLW *wk) {
+    if (wk->unk_1B7 == 0) {
+        wk->unk_187 = 3;
+        dm_set_h_back(wk);
+    } else {
+        dm_set_sit0(wk);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_body0);
+void dm_set_head1(PLW *wk);
+void dm_set_head2(PLW *wk);
+void dm_set_body0(PLW *wk);
+void dm_set_body1(PLW *wk);
+void dm_set_body2(PLW *wk);
+void dm_set_down(PLW *wk);
+void dm_set_dkihon(PLW *wk);
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_body1);
+void dm_set_head1(PLW *wk) {
+    if (wk->unk_1B7 == 0) {
+        wk->unk_187 = 4;
+        dm_set_h_back(wk);
+    } else {
+        dm_set_sit1(wk);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_body2);
+void dm_set_head2(PLW *wk);
+void dm_set_body0(PLW *wk);
+void dm_set_body1(PLW *wk);
+void dm_set_body2(PLW *wk);
+void dm_set_down(PLW *wk);
+void dm_set_dkihon(PLW *wk);
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_sit0);
+void dm_set_head2(PLW *wk) {
+    if (wk->unk_1B7 == 0) {
+        wk->unk_187 = 5;
+        dm_set_h_back(wk);
+    } else {
+        dm_set_sit2(wk);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_sit1);
+void dm_set_body0(PLW *wk);
+void dm_set_body1(PLW *wk);
+void dm_set_body2(PLW *wk);
+void dm_set_down(PLW *wk);
+void dm_set_dkihon(PLW *wk);
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_sit2);
+void dm_set_body0(PLW *wk) {
+    if (wk->unk_1B7 == 0) {
+        wk->unk_187 = 6;
+        dm_set_h_back(wk);
+    } else {
+        dm_set_sit0(wk);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_tobi);
+void dm_set_body1(PLW *wk);
+void dm_set_body2(PLW *wk);
+void dm_set_down(PLW *wk);
+void dm_set_dkihon(PLW *wk);
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_down);
+void dm_set_body1(PLW *wk) {
+    if (wk->unk_1B7 == 0) {
+        wk->unk_187 = 7;
+        dm_set_h_back(wk);
+    } else {
+        dm_set_sit1(wk);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_vec);
+void dm_set_body2(PLW *wk);
+void dm_set_down(PLW *wk);
+void dm_set_dkihon(PLW *wk);
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_ashi);
+void dm_set_body2(PLW *wk) {
+    if (wk->unk_1B7 == 0) {
+        wk->unk_187 = 8;
+        dm_set_h_back(wk);
+    } else {
+        dm_set_sit2(wk);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_hbokki);
+void dm_set_sit0(PLW *wk);
+void dm_set_sit1(PLW *wk);
+void dm_set_sit2(PLW *wk);
+void dm_set_head0(PLW *wk);
+void dm_set_head1(PLW *wk);
+void dm_set_head2(PLW *wk);
+void dm_set_body0(PLW *wk);
+void dm_set_body1(PLW *wk);
+void dm_set_body2(PLW *wk);
+void dm_set_down(PLW *wk);
+void dm_set_dkihon(PLW *wk);
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_seiou);
+void dm_set_sit0(PLW *wk) {
+    wk->unk_187 = 9;
+    dm_set_h_back(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_bbokki);
+void dm_set_sit1(PLW *wk);
+void dm_set_sit2(PLW *wk);
+void dm_set_head0(PLW *wk);
+void dm_set_head1(PLW *wk);
+void dm_set_head2(PLW *wk);
+void dm_set_body0(PLW *wk);
+void dm_set_body1(PLW *wk);
+void dm_set_body2(PLW *wk);
+void dm_set_down(PLW *wk);
+void dm_set_dkihon(PLW *wk);
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_kihon);
+void dm_set_sit1(PLW *wk) {
+    wk->unk_187 = 10;
+    dm_set_h_back(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_poison);
+void dm_set_sit2(PLW *wk);
+void dm_set_head0(PLW *wk);
+void dm_set_head1(PLW *wk);
+void dm_set_head2(PLW *wk);
+void dm_set_body0(PLW *wk);
+void dm_set_body1(PLW *wk);
+void dm_set_body2(PLW *wk);
+void dm_set_down(PLW *wk);
+void dm_set_dkihon(PLW *wk);
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_guru);
+void dm_set_sit2(PLW *wk) {
+    wk->unk_187 = 11;
+    dm_set_h_back(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_dkihon);
+void dm_set_tobi(PLW *wk) {
+    ATKBOX *ab = wk->hit_atk;
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_fdown);
+    if (wk->opp->unk_15A == 0) {
+        wk->unk_1D2 = 0;
+    }
+    if (wk->unk_19A || ab->kind || wk->unk_144 < 0 || wk->unk_1D2) {
+        dm_set_down(wk);
+    } else {
+        wk->unk_187 = 12;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_pdown);
+void dm_set_down(PLW *wk);
+void dm_set_dkihon(PLW *wk);
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_edown);
+void dm_set_down(PLW *wk) {
+    wk->unk_1D2 = 1;
+    wk->unk_187 = 13;
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_poidown);
+void dm_set_vec(PLW *wk) {
+    ATKBOX *ab = wk->hit_atk;
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_die);
+    wk->unk_1D2 = 1;
+    wk->unk_187 = ab->dm_kind;
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_sleep);
+void dm_set_ashi(PLW *wk) {
+    ATKBOX *ab = wk->hit_atk;
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_ne);
+    wk->unk_1D2 = 1;
+    wk->unk_187 = ab->dm_kind;
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_kuzure);
+void dm_set_hbokki(PLW *wk) {
+    wk->unk_1B7 = 0;
+    wk->unk_187 = 5;
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_ranbu);
+void dm_set_seiou(PLW *wk) {
+    wk->unk_1B7 = 0;
+    wk->unk_187 = 0x31;
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_land);
+void dm_set_bbokki(PLW *wk) {
+    wk->unk_1B7 = 0;
+    wk->unk_187 = 8;
+}
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_set_h_back);
+void dm_set_kihon(PLW *wk) {
+    wk->unk_187 = wk->hit_atk->dm_kind;
+}
+
+void dm_set_poison(PLW *wk) {
+    ATKBOX *ab = wk->hit_atk;
+
+    wk->unk_1B7 = 0;
+    wk->unk_14B = 1;
+    wk->unk_141 = 2;
+    wk->unk_183 = 0;
+    wk->unk_187 = ab->dm_kind;
+}
+
+void dm_set_guru(PLW *wk) {
+    pl_spin_sd(wk);
+    dm_set_dkihon(wk);
+    wk->unk_187 = 0x1A;
+}
+
+void dm_set_dkihon(PLW *wk);
+
+void dm_set_dkihon(PLW *wk) {
+    ATKBOX *ab = wk->hit_atk;
+
+    wk->unk_1D2 = 1;
+    wk->unk_187 = ab->dm_kind;
+}
+
+void dm_set_fdown(PLW *wk) {
+    wk->unk_1D2 = 1;
+    wk->unk_187 = 0x15;
+}
+
+void dm_set_pdown(PLW *wk) {
+    wk->unk_1D2 = 1;
+    wk->unk_187 = 0x18;
+}
+
+void dm_set_edown(PLW *wk) {
+    wk->unk_1D2 = 1;
+    wk->unk_187 = 0x1B;
+}
+
+void dm_set_poidown(PLW *wk) {
+    wk->unk_1D2 = 1;
+    wk->unk_187 = 0x2A;
+}
+
+void dm_set_die(PLW *wk) {
+    wk->unk_1D2 = 1;
+    wk->unk_187 = 13;
+}
+
+void dm_set_sleep(PLW *wk) {
+    wk->unk_187 = 0x1E;
+    wk->unk_157 = 0;
+    wk->unk_1D2 = 1;
+    land_pos_set(wk);
+}
+
+void dm_set_ne(PLW *wk) {
+    wk->unk_187 = 0x20;
+    wk->unk_157 = 0;
+    wk->unk_1D2 = 1;
+    land_pos_set(wk);
+}
+
+void dm_set_kuzure(PLW *wk) {
+    wk->unk_187 = 0x21;
+    wk->unk_140 = 1;
+    wk->unk_188 = 0;
+}
+
+void dm_set_ranbu(PLW *wk) {
+    wk->unk_187 = wk->hit_atk->dm_kind;
+}
+
+void dm_set_land(PLW *wk) {
+    wk->unk_157 = 0;
+    wk->unk_1B7 = 0;
+    wk->unk_1D2 = 0;
+    land_pos_set(wk);
+    wk->unk_187 = 8;
+    dm_set_h_back(wk);
+}
+
+void dm_set_h_back(PLW *wk);
+void dm_set_sit0(PLW *wk);
+void dm_set_sit1(PLW *wk);
+void dm_set_sit2(PLW *wk);
+void dm_set_head0(PLW *wk);
+void dm_set_head1(PLW *wk);
+void dm_set_head2(PLW *wk);
+void dm_set_body0(PLW *wk);
+void dm_set_body1(PLW *wk);
+void dm_set_body2(PLW *wk);
+void dm_set_down(PLW *wk);
+void dm_set_dkihon(PLW *wk);
+
+void dm_set_h_back(PLW *wk) {
+    ATKBOX *ab = wk->hit_atk;
+    PLW *opp = wk->opp;
+
+    if ((u8)wk->unk_188 < 3 && ab->kind == 0) {
+        if (opp->unk_157) {
+            if (opp->unk_142 == 0) {
+                wk->unk_188 = 0x20;
+            } else {
+                wk->unk_188 = 0;
+            }
+        }
+        if (wk->unk_15F) {
+            switch ((u8)wk->unk_188) {
+            case 0:
+                wk->unk_188 = 0x22;
+                break;
+            case 1:
+                wk->unk_188 = 0x23;
+                break;
+            case 2:
+                wk->unk_188 = 0x24;
+                break;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", slow_time_set);
 

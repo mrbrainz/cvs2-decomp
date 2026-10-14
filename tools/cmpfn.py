@@ -15,7 +15,7 @@ def norm(m, ops):
     ops = re.sub(r"\((0x[0-9A-Fa-f]+)&0xFFFF\)", lambda x: hex(int(x.group(1), 16) & 0xFFFF), ops)
     ops = re.sub(r"-?0x[0-9a-fA-F]+", lambda x: str(int(x.group(0), 16)), ops)
     if m in ("jal", "j") or m.startswith("b"):  # targets differ
-        ops = ",".join(o for o in ops.split(",") if o in REGS)
+        ops = ",".join(o for o in ops.split(",")[:-1] if o in REGS)  # last operand = target (may print as e.g. "a0")
     # relocated immediates: objdump shows the addend (0 for %hi), splat shows sym + 0xN
     ops = re.sub(r"%hi\([^)]*\)", "0", ops)
     ops = re.sub(r"%(lo|gp_rel)\(([^)+]*)(?:\+(0x[0-9A-Fa-f]+|\d+))?\)",
