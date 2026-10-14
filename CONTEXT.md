@@ -5,7 +5,7 @@ Read this first in every new conversation. Keep it short; update "Current state"
 ## Project
 Personal study decompilation of **Capcom vs. SNK 2 (PS2)** from the user's own disc image.
 - Aim 1: understand game logic (hitboxes, frame data, move state machines).
-- Aim 2: matching or functionally equivalent C for selected functions. Not a full-game matching decomp.
+- Aim 2 (upgraded 2026-10-14): full 1:1 matching decomp, to enable future ports.
 - Host: macOS, Apple Silicon (arm64). x86-only tools run in Docker `linux/amd64`.
 
 ## Hard rules
@@ -37,4 +37,4 @@ STATUS.md      per-function tracking: matched | close | functional | unknown
 m2c → clean C (names/types) → compile with original compiler/flags → objdiff → iterate → log in STATUS.md.
 
 ## Current state
-- 2026-10-14: Folder has ISO only. Env: arm64, brew, python3, java, 7z, git present; docker, ninja, rust, isoinfo missing. Awaiting user answers before extraction.
+- 2026-10-14: Goal upgraded by user to **full 1:1 matching decomp** (for future porting). Repo: private GitHub `cvs2-decomp`. ELF analysed: see NOTES.md. Compiler is Metrowerks MW MIPS 2.4.1.01 — need decision on compiler sourcing. Tools: ninja (brew), objdiff in tools/bin, colima, Ghidra, PCSX2 (brew).
