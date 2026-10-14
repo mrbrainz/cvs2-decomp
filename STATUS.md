@@ -22,3 +22,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | hit_checker | 0x146890 | matched | src/dm.c |
 | dm_data_set | 0x1472B0 | matched | src/dm.c; hit pipeline |
 | hs_timer_set | 0x1476F0 | matched | src/dm.c; hitstop |
+| calc_main | 0x14AE00 | matched | src/dm.c; damage formula; switch table anon_1870 in C |
+| damage_set | 0x148620 | decoded | NOTES "Hit detection model"; not matched (925 instrs, 2 switch tables) |
