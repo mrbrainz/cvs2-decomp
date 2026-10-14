@@ -32,6 +32,63 @@ NAMES = [("RYU", "Ryu"), ("KEN", "Ken"), ("CHU", "Chun-Li"), ("GUI", "Guile"), (
          ("GOD", "Ocean/God Rugal"), ("ROL", "Rolento")]
 
 
+# kind 3 (pl_atck_nml): shared layout, verified on pl00 and pl0a (nml_p00/nml_k00/sit_*/jatck_set)
+NML = {}
+for i, b in enumerate(("LP", "MP", "HP", "LK", "MK", "HK")):
+    NML[2 * i], NML[2 * i + 1] = f"close {b}", f"far {b}"
+for i, b in enumerate(("LP", "MP", "HP", "LK", "MK", "HK")):
+    NML[12 + i] = f"crouch {b}"
+    NML[18 + i] = f"neutral jump {b}"
+    NML[24 + i] = f"diagonal jump {b}"
+# kind 0/1: from the shared setter that uses the constant (tools/charset_calls.py)
+SYS_ANIM = {(0, 0): "stand", (0, 1): "crouch (pl_mv000)", (0, 2): "walk (em_mv20)", (0, 3): "walk (pl_walk_set)",
+            (0, 10): "turn", (0, 16): "jump start", (0, 17): "land", (0, 21): "guard (pl_guard_set)",
+            (0, 24): "guard (pl_guard_set)", (0, 27): "guard (pl_guard_set)", (0, 30): "escape/roll",
+            (0, 32): "forward dash", (0, 33): "back dash", (0, 37): "run", (0, 38): "run",
+            (0, 52): "ukemi", (0, 53): "ukemi", (0, 58): "throw (pl_nage_on)", (0, 59): "throw (pl_nage_on)",
+            (1, 12): "guard reaction (grd_enable_ck: standing)", (1, 15): "guard reaction (crouching)",
+            (1, 18): "guard reaction (dm_grd_init)", (1, 36): "dm_vec0", (1, 37): "dm_vec1", (1, 39): "dm_vec2",
+            (1, 41): "dm_vec3", (1, 42): "dm_vec4"}
+
+
+def char_labels(ch):
+    """(kind, no) -> label from the character's own code (TU pl<NN>*): specials via plNN_spXY."""
+    import glob, re
+    from charset_calls import calls
+    tu = f"pl{ch:02x}"
+    sp_ids = {}  # special id (PLW+0x200) -> input checker name
+    for path in glob.glob(f"asm/nonmatchings/{tu}*/cmd_*_ck*.s"):
+        lines = open(path).read().splitlines()
+        for k, l in enumerate(lines):
+            m = re.search(r"\bsh\s+\$(\w+), 0x200\(", l)
+            if not m:
+                continue
+            v = 0 if m.group(1) == "zero" else None
+            for prev in reversed(lines[max(0, k - 10):k]):
+                mm = re.search(r"addiu\s+\$" + m.group(1) + r", \$zero, (0x[0-9A-F]+|\d+)", prev)
+                if mm:
+                    v = int(mm.group(1), 0)
+                    break
+            if v is not None:
+                sp_ids.setdefault(v, re.sub(r"_[0-9A-F]{8}$", "", path.split("/")[-1][4:-5]))
+    out = {}
+    for t, fn, kind, no in calls(tu + "*"):
+        m = re.match(r"pl[0-9a-f]{2}_sp([0-9a-f])", fn)
+        what = fn
+        if m:
+            sid = int(m.group(1), 16)
+            what = f"special {sid}" + (f" ({sp_ids[sid]})" if sid in sp_ids else "") + f" [{fn}]"
+        if kind not in (2, 3) and not isinstance(kind, int):
+            continue
+        if isinstance(no, int):
+            out.setdefault((kind, no), what)
+        elif isinstance(no, str) and re.fullmatch(r"str(\+\d+)?", no):
+            base = int(no[4:] or 0)
+            for j, st in enumerate("LMH"):
+                out.setdefault((kind, base + j), f"{what} {st}")
+    return out
+
+
 def elf_u16(addr):
     d = open(ELF, "rb").read()
     phoff, = struct.unpack_from("<I", d, 0x1C)
@@ -52,6 +109,9 @@ def main():
     ch = int(a) if a.isdigit() else [c for c, _ in NAMES].index(a)
     print(f"# {ch:#04x} {NAMES[ch][0]} {NAMES[ch][1]}")
     only = int(sys.argv[2]) if len(sys.argv) > 2 else None
+    labels = {**{(3, k): v for k, v in NML.items()}, **SYS_ANIM}
+    for key, v in char_labels(ch).items():
+        labels.setdefault(key, v)
     anim = entry(elf_u16(PL_TBL_TBL + ch * 2))
     hit = entry(elf_u16(PL_HIT_TBL + ch * 2))
 
@@ -74,7 +134,7 @@ def main():
         end = min(s for s in starts if s > ks)
         for no in range((end - ks) // 4):
             fo = u32(anim, ks + 4 * no)
-            print(f"kind {k} no {no} @{fo:#x}")
+            print(f"kind {k} no {no} @{fo:#x}" + (f"  = {labels[(k, no)]}" if (k, no) in labels else ""))
             for i in range(256):
                 f = anim[fo + 20 * i: fo + 20 * i + 20]
                 if len(f) < 20:
