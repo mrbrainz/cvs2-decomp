@@ -1,0 +1,23 @@
+# Game data — user supplies own copy. NEVER commit.
+*.iso
+*.ISO
+*.bin
+*.elf
+SLUS_*
+disc/
+assets/
+# Generated
+asm/
+build/
+expected/
+*.o
+*.ld
+undefined_*.txt
+# Ghidra local project
+ghidra/
+*.gpr
+*.rep/
+# Python / OS
+.venv/
+__pycache__/
+.DS_Store
