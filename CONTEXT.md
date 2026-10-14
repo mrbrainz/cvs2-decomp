@@ -37,4 +37,4 @@ STATUS.md      per-function tracking: matched | close | functional | unknown
 m2c → clean C (names/types) → compile with original compiler/flags → objdiff → iterate → log in STATUS.md.
 
 ## Current state
-- 2026-10-14: Goal upgraded by user to **full 1:1 matching decomp** (for future porting). Repo: private GitHub `cvs2-decomp`. ELF analysed: see NOTES.md. Compiler is Metrowerks MW MIPS 2.4.1.01 — need decision on compiler sourcing. Tools: ninja (brew), objdiff in tools/bin, colima, Ghidra, PCSX2 (brew).
+- 2026-10-14: Goal upgraded by user to **full 1:1 matching decomp** (for future porting). Repo: private GitHub `cvs2-decomp`. ELF analysed: see NOTES.md. Compiler is Metrowerks MW MIPS 2.4.1.01 — user supplied matching compiler; runs via tools/mwcc.sh (wibo, native macOS). Next: Python venv (splat, m2c, spimdisasm), splat yaml, find compiler flags.
