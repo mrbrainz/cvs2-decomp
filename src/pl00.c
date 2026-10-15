@@ -649,7 +649,7 @@ void pl00_sp54(PLW *wk) {
             return;
         }
     }
-    M2C_FIELD(wk, s32 *, 0x40) = (s32) (M2C_FIELD(wk, s32 *, 0x40) + 0x2000);
+    wk->pos_fx_y = (s32) (wk->pos_fx_y + 0x2000);
     pl_char_move(wk);
 }
 

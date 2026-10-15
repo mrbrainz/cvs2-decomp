@@ -38,7 +38,7 @@ void pshl1d_00_mov(PLW *wk) {
             wk->unk_002 = 0;
         }
         shell_char_move(wk);
-        M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+        wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
     }
 }
 

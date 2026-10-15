@@ -20,7 +20,7 @@ s32 pshl2e_set(PLW *arg0, s32 arg1) {
 
     temp_v0 = (void *) (Pull_hitck(0, 0x80, 0));
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = pshl2e_move;
+        temp_v0->move = (void (*)(PLW *))pshl2e_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) arg0->unk_001;
         temp_v0->unk_08C = (s8) arg0->unk_548;
@@ -61,7 +61,7 @@ void pshl2e_00_mov(PLW *wk) {
 
     temp_s1 = wk->owner;
     if (pshl_hit_stop_ck() == 0) {
-        M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+        wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
         if (screen_lr_ck(wk) == 0) {
             wk->unk_004 += 1;
             wk->unk_002 = 0;
@@ -275,10 +275,10 @@ void pshl2e_05_mov(PLW *wk) {
             wk->unk_090 -= 1;
         }
         if (wk->unk_090 < 0x1C) {
-            M2C_FIELD(wk, f32 *, 0x48) *= 0.8f;
+            wk->unk_048 *= 0.8f;
         }
         if (wk->unk_090 < 0x30) {
-            M2C_FIELD(wk, f32 *, 0x4C) *= 1.2f;
+            wk->unk_04C *= 1.2f;
         }
         if (((u8) temp_s0->unk_190[2] != 0) || (wk->unk_090 == 0)) {
             wk->unk_004 += 1;

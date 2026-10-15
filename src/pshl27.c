@@ -21,7 +21,7 @@ s32 pshl27_set(PLW *arg0, s32 arg1) {
 
     temp_v0 = (void *) (Pull_hitck(0, 0x80, 0));
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = pshl27_move;
+        temp_v0->move = (void (*)(PLW *))pshl27_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) arg0->unk_001;
         temp_v0->unk_08C = (s8) arg0->unk_548;
@@ -83,7 +83,7 @@ void pshl27_00_001(s32 arg0) {
 void pshl27_00_01();
 void pshl27_00_01(PLW *wk) {
     if ((pet_sp_sinku_ck() == 0) && (pet_sp_hisyo_ck(wk) == 0) && (pet_hisyo_ck(wk) == 0) && (pet_sippu_ck(wk) == 0) && (pet_kuretu_ck(wk) == 0) && (pet_iroiro_ck((s32) wk) == 0) && (pet_turn_ck((s32) wk) == 0) && (pet_run_ck((s32) wk) == 0) && (pet_walk_ck((s32) wk) != 0)) {
-        M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+        wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
         shell_char_move(wk);
     }
 }
@@ -149,7 +149,7 @@ void pshl27_00_044(PLW *wk) {
     s16 temp_v1;
 
     if (pet_damage_ck() == 0) {
-        M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+        wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
         shell_char_move(wk);
         temp_v1 = wk->timer - 1;
         wk->timer = temp_v1;
@@ -207,7 +207,7 @@ void pshl27_00_051(PLW *wk) {
     if (pet_damage_ck() == 0) {
         shell_char_move(wk);
         if (wk->frm_03 == 0) {
-            M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+            wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
         }
         temp_v1 = wk->timer - 1;
         wk->timer = temp_v1;

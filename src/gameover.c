@@ -109,7 +109,7 @@ void sand_storm_set(void) {
 
     temp_v0 = Pull_work(0, 5, 0);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)sand_storm;
+        temp_v0->move = (void (*)(PLW *))sand_storm;
         M2C_FIELD(Sys, s16 *, 0xE) = -1;
     }
 }

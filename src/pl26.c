@@ -691,7 +691,7 @@ void pl26_sp60(PLW *wk) {
     temp_v1 = wk->ground_y;
     if (wk->pos_y < temp_v1) {
         wk->pos_y = temp_v1;
-        M2C_FIELD(wk, s16 *, 0x40) = 0;
+        wk->pos_y_frac = 0;
     }
     if (wk->unk_142 != 2) {
         pl_char_set(wk, 2, 0x23);
@@ -871,8 +871,8 @@ void pl26_sp82(PLW *wk) {
         wk->unk_153 = 0;
         wk->unk_090 = -0x80000;
         wk->unk_094 = -0x40000;
-        wk->unk_098 = M2C_FIELD(wk, s32 *, 0x3C);
-        wk->unk_09C = M2C_FIELD(wk, s32 *, 0x40);
+        wk->unk_098 = wk->pos_fx_x;
+        wk->unk_09C = wk->pos_fx_y;
         pls26_set(wk, 6, 0);
         pls26_set(wk, 6, 1);
         if (wk->dir != 0) {

@@ -35,8 +35,8 @@ void pls1b_int(PLW *wk) {
     wk->unk_022 = 0;
     temp_v1 = temp_s0->cd->anim;
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (s32) wk->unk_020);
-    M2C_FIELD(wk, s32 *, 0x54) = 0;
-    M2C_FIELD(wk, s32 *, 0x58) = 0;
+    wk->unk_054 = 0;
+    wk->unk_058 = 0;
     pls1b_pos_set(wk);
     wk->unk_0A5[0] = 1;
     wk->disp_prio = (s16) temp_s0->disp_prio;

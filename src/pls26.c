@@ -134,8 +134,8 @@ void type05_mov_00288B10(PLW *wk) {
     s16 temp_v1;
 
     ef_char_move();
-    M2C_FIELD(wk, f32 *, 0x48) = (f32) (M2C_FIELD(wk, f32 *, 0x48) - 0.1f);
-    M2C_FIELD(wk, f32 *, 0x4C) = (f32) (M2C_FIELD(wk, f32 *, 0x4C) - 0.1f);
+    wk->unk_048 = (f32) (wk->unk_048 - 0.1f);
+    wk->unk_04C = (f32) (wk->unk_04C - 0.1f);
     temp_v1 = wk->timer - 1;
     wk->timer = temp_v1;
     if ((s16) temp_v1 == 0) {
@@ -208,8 +208,8 @@ void type0A_mov();
 void type0A_mov(PLW *wk) {
     s16 temp_v1;
 
-    M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
-    M2C_FIELD(wk, s32 *, 0x40) = (s32) (M2C_FIELD(wk, s32 *, 0x40) + wk->unk_094);
+    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
+    wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->unk_094);
     wk->alpha = (f32) (wk->alpha - 0.1f);
     temp_v1 = wk->timer - 1;
     wk->timer = temp_v1;

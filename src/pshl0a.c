@@ -12,7 +12,7 @@ s32 pshl0a_set(PLW *arg0) {
 
     temp_v0 = (void *) (Pull_hitck(0, 0x80, 0));
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = pshl0a_move;
+        temp_v0->move = (void (*)(PLW *))pshl0a_move;
         temp_v0->unk_020 = 0;
         temp_v0->unk_021 = 0;
         temp_v0->unk_142 = (u8) arg0->unk_142;

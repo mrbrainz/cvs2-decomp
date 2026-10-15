@@ -20,7 +20,7 @@ s32 pshl21_set(PLW *arg0, s32 arg1) {
 
     temp_v0 = (void *) (Pull_hitck(0, 0x80, 0));
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = pshl21_00_move;
+        temp_v0->move = (void (*)(PLW *))pshl21_00_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) arg0->unk_001;
         temp_v0->unk_08C = (s8) arg0->unk_548;

@@ -32,7 +32,7 @@ void dm09_akebono_set2(PLW *wk) {
 
     temp_v0 = (void *) (Pull_work(0, 5, 0));
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = dm09_02_move;
+        temp_v0->move = (void (*)(PLW *))dm09_02_move;
         temp_v0->unk_002 = 1;
         temp_v0->disp_flags = 0x10420;
         M2C_FIELD(temp_v0, s32 *, 0x30) = 0;

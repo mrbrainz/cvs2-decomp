@@ -291,7 +291,7 @@ void pl0d_sp020(PLW *wk) {
     wk->unk_157 = 1;
     wk->unk_196[2] = 1;
     ef_jmp_set(wk);
-    M2C_FIELD(wk, s16 *, 0x1E) = 8;
+    wk->timer2 = 8;
     wk->unk_094 = 0x2EC00;
     wk->unk_09C = -0x6000;
     wk->unk_098 = 0;
@@ -299,15 +299,15 @@ void pl0d_sp020(PLW *wk) {
     switch (temp_a0) {                              /* irregular */
     case 0:
         wk->unk_090 = 0x28000;
-        M2C_FIELD(wk, s16 *, 0x1C) = 0;
+        wk->timer = 0;
         break;
     case 1:
         wk->unk_090 = 0x32000;
-        M2C_FIELD(wk, s16 *, 0x1C) = 2;
+        wk->timer = 2;
         break;
     case 2:
         wk->unk_090 = 0x3C000;
-        M2C_FIELD(wk, s16 *, 0x1C) = 3;
+        wk->timer = 3;
         break;
     }
     rate_x_dir(wk);
@@ -320,7 +320,7 @@ void pl0d_sp021(PLW *wk) {
     s16 temp_v0;
 
     pl_rate_add_x();
-    M2C_FIELD(wk, s32 *, 0x40) = (s32) (M2C_FIELD(wk, s32 *, 0x40) + wk->unk_094);
+    wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->unk_094);
     temp_v0 = wk->timer2 - 1;
     wk->timer2 = temp_v0;
     if ((s16) temp_v0 <= 0) {

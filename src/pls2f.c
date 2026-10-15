@@ -201,9 +201,9 @@ void pls2f_mv_com00(PLW *wk) {
 
 void pls2f_rate_sub();
 void pls2f_rate_sub(PLW *wk) {
-    M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
     wk->unk_090 += wk->unk_098;
-    M2C_FIELD(wk, s32 *, 0x40) = (s32) (M2C_FIELD(wk, s32 *, 0x40) + wk->unk_094);
+    wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->unk_094);
     wk->unk_094 += wk->unk_09C;
 }
 
@@ -215,7 +215,7 @@ s32 efct2f_set(void *arg0) {
 
     temp_v0 = Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)free_move_002931F0;
+        temp_v0->move = (void (*)(PLW *))free_move_002931F0;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) M2C_FIELD(arg0, s8 *, 1);
         temp_v0->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);

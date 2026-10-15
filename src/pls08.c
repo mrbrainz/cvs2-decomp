@@ -14,7 +14,7 @@ void pls08_set(PLW *arg0, s32 arg1, s32 arg2) {
 
     temp_v0 = (void *) (Pull_work(0, 0, 0));
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls08_move;
+        temp_v0->move = (void (*)(PLW *))pls08_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) arg0->unk_001;
         temp_v0->unk_08C = (s8) arg0->unk_548;
@@ -52,7 +52,7 @@ void ty00_m01_00277030(PLW *wk) {
     temp_a0 = temp_s1->ground_y;
     if (wk->pos_y < temp_a0) {
         wk->pos_y = temp_a0;
-        M2C_FIELD(wk, s16 *, 0x40) = 0;
+        wk->pos_y_frac = 0;
         wk->unk_005 += 1;
         temp_v1 = temp_s1->cd->anim;
         ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 6);

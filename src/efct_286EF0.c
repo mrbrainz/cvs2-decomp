@@ -46,7 +46,7 @@ s32 pls24_set(PLW *arg0, s32 arg1) {
 
     temp_v0 = (void *) (Pull_work(0, 0, 0));
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls24_move;
+        temp_v0->move = (void (*)(PLW *))pls24_move;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) arg0->unk_001;

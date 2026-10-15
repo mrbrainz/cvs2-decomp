@@ -172,7 +172,7 @@ void continue_fade(void) {
 
     temp_v0 = (void *) (Pull_work(0, 5, 1));
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = fade_screen;
+        temp_v0->move = (void (*)(PLW *))fade_screen;
         temp_v0->unk_002 = 1;
         temp_v0->disp_flags = 0x40421;
         M2C_FIELD(temp_v0, s32 *, 0x38) = 0xC1400000;

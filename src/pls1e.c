@@ -12,7 +12,7 @@ s32 pls1e_set(PLW *arg0, s32 arg1) {
 
     temp_v0 = (void *) (Pull_work(0, 0, 0));
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = pls1e_move;
+        temp_v0->move = (void (*)(PLW *))pls1e_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) arg0->unk_001;
         temp_v0->unk_08C = (s8) arg0->unk_548;
@@ -57,8 +57,8 @@ void ty00_m02_00283500(PLW *wk) {
     s16 temp_a1_2;
 
     temp_a1 = wk->owner;
-    M2C_FIELD(wk, f32 *, 0x48) = (f32) (M2C_FIELD(wk, f32 *, 0x48) - (M2C_FIELD(temp_a1, f32 *, 0x48) / 40.0f));
-    M2C_FIELD(wk, f32 *, 0x4C) = (f32) (M2C_FIELD(wk, f32 *, 0x4C) - (M2C_FIELD(temp_a1, f32 *, 0x4C) / 40.0f));
+    M2C_FIELD(wk, f32 *, 0x48) = (f32) (M2C_FIELD(wk, f32 *, 0x48) - (M2C_FIELD(temp_a1, f32 *, 0x48) / 40.0f)); /* keep M2C_FIELD */
+    M2C_FIELD(wk, f32 *, 0x4C) = (f32) (M2C_FIELD(wk, f32 *, 0x4C) - (M2C_FIELD(temp_a1, f32 *, 0x4C) / 40.0f)); /* keep M2C_FIELD */
     temp_a1_2 = wk->timer;
     wk->timer = (s16) (temp_a1_2 - 1);
     if (temp_a1_2 == 0) {
@@ -91,7 +91,7 @@ void ty01_m01_002837A0();
 void ty01_m01_002837A0(PLW *wk) {
     s16 temp_a1;
 
-    M2C_FIELD(wk, f32 *, 0x48) = (f32) (M2C_FIELD(wk, f32 *, 0x48) + ((M2C_FIELD(wk->owner, f32 *, 0x48) / 40.0f) / 2.0f));
+    wk->unk_048 = (f32) (wk->unk_048 + ((wk->owner->unk_048 / 40.0f) / 2.0f));
     wk->alpha = (f32) (wk->alpha - 0.025f);
     temp_a1 = wk->timer;
     wk->timer = (s16) (temp_a1 - 1);
@@ -121,7 +121,7 @@ void type04_mov_00283DE0();
 void type04_mov_00283DE0(PLW *wk) {
     ef_char_move();
     if (wk->frm_03 != 0) {
-        M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+        wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
     }
     if (screen_lr_ck(wk) == 0) {
         wk->unk_004 += 1;
@@ -145,8 +145,8 @@ void ty05_m00(PLW *wk) {
     u8 *temp_v1;
 
     temp_a1 = wk->owner;
-    temp_v0 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = temp_v0;
+    temp_v0 = wk->timer - 1;
+    wk->timer = temp_v0;
     if ((s16) temp_v0 == 0) {
         wk->unk_005 += 1;
         temp_a1->unk_3D7[6] = 1;
@@ -155,7 +155,7 @@ void ty05_m00(PLW *wk) {
         return;
     }
     ef_char_move();
-    M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
 }
 
 INCLUDE_ASM("asm/nonmatchings/pls1e", ty05_m01);

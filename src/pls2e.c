@@ -47,7 +47,7 @@ void free_set_002904D0(s32 arg0, s32 arg1) {
 
     temp_v0 = (void *) (Pull_work(0, 0, 0));
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls2e_move;
+        temp_v0->move = (void (*)(PLW *))pls2e_move;
         temp_v0->owner = (void *) (arg0);
         temp_v0->unk_001 = M2C_FIELD(arg0, s8 *, 1);
         temp_v0->unk_08C = M2C_FIELD(arg0, s8 *, 0x548);
@@ -65,7 +65,7 @@ void free_set2_00290560(PLW *arg0, s32 arg1) {
 
     temp_v0 = (void *) (Pull_work(0, 2, 0));
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls2e_fr4_move;
+        temp_v0->move = (void (*)(PLW *))pls2e_fr4_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) arg0->unk_001;
         temp_v0->unk_08C = (s8) arg0->unk_548;
@@ -88,8 +88,8 @@ void pls2e_fr4_int(PLW *wk) {
     wk->dir = 0;
     temp_v1 = temp_s1->cd->anim;
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0);
-    M2C_FIELD(wk, s32 *, 0x54) = 0;
-    M2C_FIELD(wk, s32 *, 0x58) = 0;
+    wk->unk_054 = 0;
+    wk->unk_058 = 0;
     wk->unk_0A5[0] = 1;
     wk->disp_prio = (s16) temp_s1->disp_prio;
     wk->unk_002 = 1;

@@ -11,9 +11,9 @@ INCLUDE_ASM("asm/nonmatchings/bat", pl0e_bat_set);
 
 void rate_add_nm();
 void rate_add_nm(PLW *wk) {
-    M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
     wk->unk_090 += wk->unk_098;
-    M2C_FIELD(wk, s32 *, 0x40) = (s32) (M2C_FIELD(wk, s32 *, 0x40) + wk->unk_094);
+    wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->unk_094);
     wk->unk_094 += wk->unk_09C;
 }
 

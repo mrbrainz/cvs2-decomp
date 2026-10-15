@@ -105,8 +105,8 @@ void pls2d_fr2_mov2(PLW *wk) {
     s16 temp_v0;
 
     wk->alpha = (f32) (wk->alpha - 0.011111111f);
-    M2C_FIELD(wk, f32 *, 0x48) = (f32) (M2C_FIELD(wk, f32 *, 0x48) - 0.011111111f);
-    M2C_FIELD(wk, f32 *, 0x4C) = (f32) (M2C_FIELD(wk, f32 *, 0x4C) - 0.011111111f);
+    wk->unk_048 = (f32) (wk->unk_048 - 0.011111111f);
+    wk->unk_04C = (f32) (wk->unk_04C - 0.011111111f);
     temp_v0 = wk->timer - 1;
     wk->timer = temp_v0;
     if ((s16) temp_v0 <= 0) {
@@ -161,8 +161,8 @@ void pls2d_fr5_int(PLW *wk) {
     wk->dir = 0;
     temp_v1 = temp_s1->cd->anim;
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 7);
-    M2C_FIELD(wk, s32 *, 0x54) = 0;
-    M2C_FIELD(wk, s32 *, 0x58) = 0;
+    wk->unk_054 = 0;
+    wk->unk_058 = 0;
     wk->unk_0A5[0] = 1;
     wk->disp_prio = (s16) temp_s1->disp_prio;
     wk->unk_002 = 1;

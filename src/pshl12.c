@@ -20,7 +20,7 @@ s32 pshl12_00_set(PLW *arg0, s32 arg1) {
 
     temp_v0 = (void *) (Pull_hitck(0, 0x80, 0));
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = pshl12_move;
+        temp_v0->move = (void (*)(PLW *))pshl12_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) arg0->unk_001;
         temp_v0->unk_08C = (s8) arg0->unk_548;
@@ -88,7 +88,7 @@ INCLUDE_ASM("asm/nonmatchings/pshl12", pshl12_08_int);
 void pshl12_08_mov();
 void pshl12_08_mov(PLW *wk) {
     if (pshl_hit_stop_ck() == 0) {
-        M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+        wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
         if (screen_lr_ck(wk) == 0) {
             wk->unk_004 += 1;
             wk->unk_002 = 0;

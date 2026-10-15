@@ -12,7 +12,7 @@ s32 efct19_set(void *arg0) {
 
     temp_v0 = Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)efct19_move;
+        temp_v0->move = (void (*)(PLW *))efct19_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) M2C_FIELD(arg0, s8 *, 1);
         temp_v0->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);

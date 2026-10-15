@@ -15,7 +15,7 @@ s32 pls29_set(PLW *arg0, s32 arg1, s32 arg2) {
     temp_v0 = (void *) (Pull_work(0, 0, 0));
     if (temp_v0 != 0) {
         temp_v0->unk_000 = 1;
-        M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls29_move;
+        temp_v0->move = (void (*)(PLW *))pls29_move;
         temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_021 = (s8) arg2;
         temp_v0->owner = arg0;
@@ -232,8 +232,8 @@ void type07_mov_0028CA00(PLW *wk) {
 
     temp_s0 = wk->owner;
     ef_char_move();
-    M2C_FIELD(wk, f32 *, 0x48) = (f32) (2.0f * M2C_FIELD(temp_s0, f32 *, 0x48));
-    M2C_FIELD(wk, f32 *, 0x4C) = (f32) (2.0f * M2C_FIELD(temp_s0, f32 *, 0x4C));
+    wk->unk_048 = (f32) (2.0f * temp_s0->unk_048);
+    wk->unk_04C = (f32) (2.0f * temp_s0->unk_04C);
     if ((s8) wk->frm_flags < 0) {
         Push_work(wk);
     }

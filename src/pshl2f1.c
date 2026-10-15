@@ -12,7 +12,7 @@ void *pshl2f_set(PLW *arg0, s32 arg1, s32 arg2) {
     temp_v0 = (void *) (Pull_hitck(0, 0x80, 0));
     if (temp_v0 != 0) {
         temp_v0->unk_000 = 1;
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = pshl2f_move;
+        temp_v0->move = (void (*)(PLW *))pshl2f_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) arg0->unk_001;
         temp_v0->unk_08C = (s8) arg0->unk_548;
@@ -155,9 +155,9 @@ void pshl2f_char_set(PLW *arg0, s32 arg1) {
 
 void pshl2f_rate_sub();
 void pshl2f_rate_sub(PLW *wk) {
-    M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
     wk->unk_090 += wk->unk_098;
-    M2C_FIELD(wk, s32 *, 0x40) = (s32) (M2C_FIELD(wk, s32 *, 0x40) + wk->unk_094);
+    wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->unk_094);
     wk->unk_094 += wk->unk_09C;
 }
 

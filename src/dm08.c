@@ -71,8 +71,8 @@ void dm08_id02_init(PLW *wk) {
     wk->unk_004 += 1;
     wk->disp_flags = (s32) (wk->disp_flags & ~0xE);
     wk->disp_flags = (s32) (wk->disp_flags | 0x4000);
-    M2C_FIELD(wk, s32 *, 0x54) = 0x3B800000;
-    M2C_FIELD(wk, s32 *, 0x58) = 0x3B800000;
+    wk->unk_054 = 0x3B800000;
+    wk->unk_058 = 0x3B800000;
 }
 
 INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id02_move);

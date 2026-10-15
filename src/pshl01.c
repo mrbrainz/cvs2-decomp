@@ -12,7 +12,7 @@ s32 pshl01_set(PLW *arg0, s32 arg1) {
 
     temp_v0 = Pull_hitck(0, 0x80, 0);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, s32 *, 0x10) = (s32) pshl01_set_tbl__38;
+        temp_v0->move = (void (*)(PLW *))pshl01_set_tbl__38;
         temp_v0->owner = arg0;
         temp_v0->unk_08C = (s8) arg0->unk_08C;
         temp_v0->unk_001 = (s8) arg0->unk_001;

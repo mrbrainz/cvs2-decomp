@@ -12,7 +12,7 @@ void efct08_set(PLW *arg0) {
 
     temp_v0 = Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)efct08_move;
+        temp_v0->move = (void (*)(PLW *))efct08_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) arg0->unk_001;
         temp_v0->unk_08C = (s8) arg0->unk_548;
@@ -46,7 +46,7 @@ s32 efct08_mask_set(void *arg0) {
 
     temp_v0 = Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)efct08_mask_move;
+        temp_v0->move = (void (*)(PLW *))efct08_mask_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) M2C_FIELD(arg0, s8 *, 1);
         temp_v0->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);
@@ -63,7 +63,7 @@ void mask_set(PLW *arg0) {
 
     temp_v0 = Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)mask_move;
+        temp_v0->move = (void (*)(PLW *))mask_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) arg0->unk_001;
         temp_v0->unk_08C = (s8) arg0->unk_548;
@@ -132,7 +132,7 @@ s32 efct08_nail_set(PLW *arg0) {
 
     temp_v0 = Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)efct08_nail_move;
+        temp_v0->move = (void (*)(PLW *))efct08_nail_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) arg0->unk_001;
         temp_v0->unk_08C = (s8) arg0->unk_548;
@@ -149,7 +149,7 @@ void nail_set(void *arg0) {
 
     temp_v0 = Pull_work(0, 0, 0);
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)nail_move;
+        temp_v0->move = (void (*)(PLW *))nail_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) M2C_FIELD(arg0, s8 *, 1);
         temp_v0->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);

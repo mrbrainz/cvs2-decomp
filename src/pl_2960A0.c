@@ -407,7 +407,7 @@ typedef s64 M2C_UNK64;
 void land_pos_set();
 void land_pos_set(PLW *arg0) {
     arg0->pos_y = (s16) arg0->ground_y;
-    M2C_FIELD(arg0, s16 *, 0x40) = 0;
+    arg0->pos_y_frac = 0;
 }
 
 void pl_rate_clr();

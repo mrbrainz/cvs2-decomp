@@ -26,13 +26,13 @@ void dm09_00_0002(PLW *wk) {
     switch (temp_a1) {                              /* irregular */
     case 0:
         wk->unk_004 = temp_a1 + 1;
-        M2C_FIELD(wk, s16 *, 0x1C) = 0;
+        wk->timer = 0;
         fight_common_set(wk);
         CpSnd_na_vo_Req(0x84, 8);
         /* fallthrough */
     case 1:
-        M2C_FIELD(wk, s16 *, 0x1C) = (s16) (M2C_FIELD(wk, s16 *, 0x1C) + 1);
-        if (M2C_FIELD(wk, s16 *, 0x1C) >= 0x12C) {
+        wk->timer = (s16) (wk->timer + 1);
+        if (wk->timer >= 0x12C) {
             wk->unk_004 += 1;
             break;
         }
@@ -89,7 +89,7 @@ void dm09_round_set(PLW *wk) {
 
     temp_v0 = (void *) (Pull_work(0, 6, 0));
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = dm09_00_move_0016C440;
+        temp_v0->move = (void (*)(PLW *))dm09_00_move_0016C440;
         temp_v0->unk_002 = 0;
         temp_v0->timer = 0;
         temp_v0->timer2 = 0;
@@ -118,7 +118,7 @@ void dm09_fight_set(PLW *wk) {
 
     temp_v0 = (void *) (Pull_work(0, 6, 0));
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = dm09_00_move_0016C440;
+        temp_v0->move = (void (*)(PLW *))dm09_00_move_0016C440;
         temp_v0->unk_002 = 0;
         temp_v0->timer = 0;
         temp_v0->timer2 = 0;
@@ -140,7 +140,7 @@ void dm09_result_set(PLW *wk) {
     if ((temp_a0 != 1) && (temp_a0 != 4) && (temp_a0 != 5)) {
         temp_v0 = (void *) (Pull_work(0, 6, 0));
         if (temp_v0 != 0) {
-            M2C_FIELD(temp_v0, void (**)(), 0x10) = dm09_00_move_0016C440;
+            temp_v0->move = (void (*)(PLW *))dm09_00_move_0016C440;
             temp_v0->unk_002 = 0;
             temp_v0->timer = 0;
             temp_v0->timer2 = 0;

@@ -599,7 +599,7 @@ void pl2f_sp004(PLW *wk) {
         M2C_FIELD(wk, s32 *, 0x3C4) = 0;
         M2C_FIELD(wk, s32 *, 0x3CC) = 0xA800;
         M2C_FIELD(wk, s32 *, 0x3C8) = 0;
-        M2C_FIELD(wk, s32 *, 0x3C0) = (s32) ((s32) (M2C_FIELD(wk, s32 *, 0x3C) - M2C_FIELD(temp_s1, s32 *, 0x3C)) >> 4);
+        M2C_FIELD(wk, s32 *, 0x3C0) = (s32) ((s32) (wk->pos_fx_x - temp_s1->pos_fx_x) >> 4);
     }
     pl_char_move(wk);
 }
@@ -617,8 +617,8 @@ void pl2f_catch_rate(PLW *wk) {
     PLW *temp_a2;
 
     temp_a2 = wk->opp;
-    M2C_FIELD(temp_a2, s32 *, 0x3C) = (s32) (M2C_FIELD(temp_a2, s32 *, 0x3C) + M2C_FIELD(wk, s32 *, 0x3C0));
-    M2C_FIELD(temp_a2, s32 *, 0x40) = (s32) (M2C_FIELD(temp_a2, s32 *, 0x40) + M2C_FIELD(wk, s32 *, 0x3C4));
+    temp_a2->pos_fx_x = (s32) (temp_a2->pos_fx_x + M2C_FIELD(wk, s32 *, 0x3C0));
+    temp_a2->pos_fx_y = (s32) (temp_a2->pos_fx_y + M2C_FIELD(wk, s32 *, 0x3C4));
     M2C_FIELD(wk, s32 *, 0x3C0) = (s32) (M2C_FIELD(wk, s32 *, 0x3C0) + M2C_FIELD(wk, s32 *, 0x3C8));
     M2C_FIELD(wk, s32 *, 0x3C4) = (s32) (M2C_FIELD(wk, s32 *, 0x3C4) + M2C_FIELD(wk, s32 *, 0x3CC));
 }
@@ -826,7 +826,7 @@ void pl2f_sp54_miss();
 void pl2f_sp54_miss(PLW *wk) {
     wk->step = 7;
     wk->unk_157 = 0;
-    M2C_FIELD(wk, s16 *, 0x3C) = 0;
+    wk->pos_x_frac = 0;
     land_pos_set(wk);
     pl_char_set(wk, 2, 0x26);
 }
@@ -956,7 +956,7 @@ void pl2f_sp84(PLW *wk) {
     pl_jump_sub();
     if (land_pos_ck((s32) wk) == 1) {
         wk->unk_157 = 0;
-        M2C_FIELD(wk, s16 *, 0x3C) = 0;
+        wk->pos_x_frac = 0;
         land_pos_set(wk);
         pl_land_sd(wk);
         pl_to_sit(wk);

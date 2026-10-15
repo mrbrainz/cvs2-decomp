@@ -1575,7 +1575,7 @@ void pl_walk_sub(PLW *wk) {
     } else if (wk->unk_500 & 4) {
         pl_walk_set(wk);
     }
-    M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
 }
 
 M2C_UNK land_pos_ck(PLW *);

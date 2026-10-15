@@ -760,7 +760,7 @@ void pl29_sp83(PLW *wk) {
         temp_a1 = wk->step + 1;
         wk->step = temp_a1;
         wk->frm_03 = 0;
-        M2C_FIELD(wk, s16 *, 0x1C) = 0x28;
+        wk->timer = 0x28;
         wk->unk_090 = 0x68000;
         wk->unk_098 = 0;
         rate_x_dir(wk);

@@ -21,7 +21,7 @@ s32 pshl2c_set(PLW *arg0, s32 arg1) {
 
     temp_v0 = (void *) (Pull_hitck(0, 0x80, 0));
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(), 0x10) = pshl2c_move;
+        temp_v0->move = (void (*)(PLW *))pshl2c_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) arg0->unk_001;
         temp_v0->unk_08C = (s8) arg0->unk_548;
@@ -82,8 +82,8 @@ void pshl2c_002(PLW *wk) {
     s16 temp_v1;
 
     shell_char_move();
-    M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
-    M2C_FIELD(wk, s32 *, 0x40) = (s32) (M2C_FIELD(wk, s32 *, 0x40) + wk->unk_094);
+    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
+    wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->unk_094);
     temp_v1 = wk->timer - 1;
     wk->timer = temp_v1;
     if ((s16) temp_v1 == 0) {
@@ -178,8 +178,8 @@ void pshl2c_102(PLW *wk) {
     shell_char_move();
     pshl2c_se_set(wk);
     if (wk->frm_03 == 0) {
-        M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
-        M2C_FIELD(wk, s32 *, 0x40) = (s32) (M2C_FIELD(wk, s32 *, 0x40) + wk->unk_094);
+        wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
+        wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->unk_094);
     }
     temp_v1 = wk->timer - 1;
     wk->timer = temp_v1;

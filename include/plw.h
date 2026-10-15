@@ -88,7 +88,8 @@ typedef struct PLW {
     /* 0x005 */ s8 unk_005; /* hit_check_sub: 1 or 3 => do not snapshot (keep_p1/2) */
     /* 0x006 */ s8 unk_006;
     /* 0x007 */ s8 step; /* sub-state index, pl22_win switches on it */
-    /* 0x008 */ s8 unk_008[0xc];
+    /* 0x008 */ s8 unk_008[0x8];
+    /* 0x010 */ void (*move)(struct PLW *); /* move routine: *_set spawners store the per-frame routine (efct*_move, pls*_move, pshl*_move) right after Pull_work; UNVERIFIED */
     /* 0x014 */ struct PLW *link; /* link to a partner work: efct/free14 spawners store the parent wk in the child; pl05 sp12/sp22/sp84 wait for it to clear (== 0); UNVERIFIED */
     /* 0x018 */ struct PLW *owner; /* calc_main: damage source when at_shl_ck(wk) (projectile's owner) */
     /* 0x01C */ s16 timer; /* generic countdown (402 uses: x = timer - 1; timer = x; if x == 0) in pl, pls and dm files; dm03/dm06 compare with Sys+0xE; UNVERIFIED */
@@ -101,11 +102,28 @@ typedef struct PLW {
     /* 0x025 */ s8 unk_025[0x3];
     /* 0x028 */ s32 disp_flags; /* display flag word: continue.c sets 0x40421 on the fade_screen work; dm03/06/08 clear 0xE, set 0x4000; pls05/08 set 0x20; UNVERIFIED */
     /* 0x02C */ void *unk_02C; /* m2c void** accesses on PLW vars (4) */
-    /* 0x030 */ s8 unk_030[0xe];
-    /* 0x03E */ s16 pos_x; /* hit_range_ck adds box x offset */
-    /* 0x040 */ s8 unk_040[0x2];
-    /* 0x042 */ s16 pos_y; /* hit_range_ck adds box y offset */
-    /* 0x044 */ s8 unk_044[0x1c];
+    /* 0x030 */ s8 unk_030[0xc];
+    /* 0x03C */ union {
+        s32 pos_fx_x; /* 16.16 fixed-point x: movers do pos_fx_x += unk_090 each frame (27x), dm/pls snapshot it into unk_098; UNVERIFIED */
+        struct {
+            /* 0x03C */ s16 pos_x_frac; /* low half of pos_fx_x (cleared to 0 on spawn) */
+            /* 0x03E */ s16 pos_x; /* hit_range_ck adds box x offset */
+        };
+    };
+    /* 0x040 */ union {
+        s32 pos_fx_y; /* 16.16 fixed-point y: pos_fx_y += unk_094 (10x), += 0x2000; UNVERIFIED */
+        struct {
+            /* 0x040 */ s16 pos_y_frac; /* low half of pos_fx_y */
+            /* 0x042 */ s16 pos_y; /* hit_range_ck adds box y offset */
+        };
+    };
+    /* 0x044 */ s8 unk_044[0x4];
+    /* 0x048 */ f32 unk_048; /* f32 (19 uses on wk): -= 0.1f, *= 0.8f next to unk_04C; one s32 store of 0x3F3D70A4 (0.74f bits) stays M2C_FIELD */
+    /* 0x04C */ f32 unk_04C; /* f32 (17 uses): -= 0.1f, *= 1.2f, -= parent unk_04C / 40 */
+    /* 0x050 */ s8 unk_050[0x4];
+    /* 0x054 */ s32 unk_054; /* s32 stores of 0 and 0x3B800000 (1/256f bits) paired with unk_058; maybe f32 written as bits */
+    /* 0x058 */ s32 unk_058; /* see unk_054 */
+    /* 0x05C */ s8 unk_05C[0x4];
     /* 0x060 */ f32 alpha; /* fade value: pls05/08/0a subtract 1/30, 1/16, 0.1 per frame next to timer; pls1b = 0.4 * parent; UNVERIFIED */
     /* 0x064 */ s32 scale_x; /* = 0x3F800000 (1.0f bits) with 0x068/0x06C, 0 on spawn; UNVERIFIED */
     /* 0x068 */ s32 scale_y; /* see scale_x; UNVERIFIED */
@@ -317,6 +335,7 @@ PLW_CHECK(PLW, unk_004, 0x4);
 PLW_CHECK(PLW, unk_005, 0x5);
 PLW_CHECK(PLW, unk_006, 0x6);
 PLW_CHECK(PLW, step, 0x7);
+PLW_CHECK(PLW, move, 0x10);
 PLW_CHECK(PLW, link, 0x14);
 PLW_CHECK(PLW, owner, 0x18);
 PLW_CHECK(PLW, timer, 0x1c);
@@ -328,8 +347,16 @@ PLW_CHECK(PLW, unk_023, 0x23);
 PLW_CHECK(PLW, unk_024, 0x24);
 PLW_CHECK(PLW, disp_flags, 0x28);
 PLW_CHECK(PLW, unk_02C, 0x2c);
+PLW_CHECK(PLW, pos_fx_x, 0x3c);
+PLW_CHECK(PLW, pos_x_frac, 0x3c);
 PLW_CHECK(PLW, pos_x, 0x3e);
+PLW_CHECK(PLW, pos_fx_y, 0x40);
+PLW_CHECK(PLW, pos_y_frac, 0x40);
 PLW_CHECK(PLW, pos_y, 0x42);
+PLW_CHECK(PLW, unk_048, 0x48);
+PLW_CHECK(PLW, unk_04C, 0x4c);
+PLW_CHECK(PLW, unk_054, 0x54);
+PLW_CHECK(PLW, unk_058, 0x58);
 PLW_CHECK(PLW, alpha, 0x60);
 PLW_CHECK(PLW, scale_x, 0x64);
 PLW_CHECK(PLW, scale_y, 0x68);

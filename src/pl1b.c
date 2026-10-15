@@ -107,7 +107,7 @@ void pl1b_appear0(PLW *wk) {
     temp_v1 = temp_a1->unk_001;
     if ((temp_v1 == 0x10) || (temp_v1 == 0x25)) {
         pl_char_set(wk, 0, 0x50);
-        M2C_FIELD(wk, s16 *, 0x1C) = 0x3E;
+        wk->timer = 0x3E;
         return;
     }
     if ((u8) temp_a1->unk_1DE[3] == 1) {

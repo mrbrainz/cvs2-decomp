@@ -13,7 +13,7 @@ void efct0e_set(PLW *wk) {
     temp_s0 = wk->owner;
     temp_v0 = (void *) (Pull_work(0, 0, 0));
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = efct_move_001804D0;
+        temp_v0->move = (void (*)(PLW *))efct_move_001804D0;
         temp_v0->owner = temp_s0;
         temp_v0->unk_001 = (s8) temp_s0->unk_001;
         temp_v0->unk_08C = (s8) temp_s0->unk_548;

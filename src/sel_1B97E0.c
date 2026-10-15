@@ -13,13 +13,13 @@ void net_item00_set(void) {
 
     temp_v0 = (void *) (Pull_work(0, 5, 0));
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)sel_item00;
+        temp_v0->move = (void (*)(PLW *))sel_item00;
         temp_v0->unk_020 = 0;
         temp_v0->unk_088 = 0;
         temp_v0->unk_02C = (void *) (model_work + 0x60);
         temp_v0_2 = (void *) (Pull_work(0, 5, 0));
         if (temp_v0_2 != 0) {
-            M2C_FIELD(temp_v0_2, M2C_UNK **, 0x10) = (void *)sel_item00;
+            temp_v0_2->move = (void (*)(PLW *))sel_item00;
             temp_v0_2->unk_020 = 3;
             temp_v0_2->unk_088 = 1;
             temp_v0_2->unk_02C = (void *) (model_work + 0x60);

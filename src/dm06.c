@@ -59,7 +59,7 @@ void dm06_id02_init(PLW *wk) {
     s16 temp_a0;
 
     temp_a0 = M2C_FIELD(Sys, s16 *, 0xE);
-    if (temp_a0 >= M2C_FIELD(wk, s16 *, 0x1C)) {
+    if (temp_a0 >= wk->timer) {
         sel_item00_set();
         wk->unk_004 += 1;
     }

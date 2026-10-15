@@ -87,7 +87,7 @@ void pls17_mv40(PLW *wk) {
         wk->unk_001 = temp_s0->unk_001;
     }
     if (wk->frm_03 != 0) {
-        M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+        wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
     }
 }
 

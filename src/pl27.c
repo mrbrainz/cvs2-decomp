@@ -78,7 +78,7 @@ void pl27_appear0(PLW *wk) {
     }
     if ((u8) temp_a1->unk_1DE[3] != 1) {
         wk->step = 4;
-        M2C_FIELD(wk, s16 *, 0x1C) = 0x48;
+        wk->timer = 0x48;
         pl_char_set(wk, 0, 0x51);
         return;
     }
