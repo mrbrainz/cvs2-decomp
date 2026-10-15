@@ -337,7 +337,18 @@ void pl20_sp50(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0x17);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp51);
+extern u8 sp51_tbl[];
+void pl20_sp51();
+void pl20_sp51(PLW *wk) {
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->vel_x = (((s32 *)sp51_tbl)[wk->unk_142]);
+        wk->acc_x = -0x6000;
+        CpSnd_cm_vo_Req(wk, 0x3D);
+        ef_smoke_attack_set(wk, 0x10);
+    }
+    pl_char_move(wk);
+}
 
 void pl20_sp52();
 void pl20_sp52(PLW *wk) {

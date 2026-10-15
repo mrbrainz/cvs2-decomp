@@ -409,7 +409,23 @@ void pl0c_sp3(PLW *wk) {
     pl0c_sp3_tbl__545[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_sp30);
+extern u8 pl0e_sp50_tbl[];
+void pl0c_sp30();
+void pl0c_sp30(PLW *wk) {
+    PLW *temp_s1;
+
+    temp_s1 = wk->opp;
+    wk->step += 1;
+    wk->unk_1B7 = 0;
+    wk->unk_196[1] = 1;
+    wk->unk_1B4[1] = 1;
+    super_add(wk, 4);
+    M2C_FIELD(wk, s16 *, 0x3C8) = (s16) (((s16 *)pl0e_sp50_tbl)[temp_s1->unk_001]);
+    wk->unk_3C7 = 0;
+    wk->unk_3CA[2] = 0;
+    wk->unk_3CA[3] = 0;
+    pl_char_set(wk, 2, 0x17);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_sp31);
 

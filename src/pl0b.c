@@ -111,7 +111,14 @@ void pl0b_appear10(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_appear11);
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_appear12);
+void pl0b_appear12();
+void pl0b_appear12(PLW *wk) {
+    (*(u8 *)&wk->unk_3C8[0]) -= 1;
+    if ((s32) (*(u8 *)&wk->unk_3C8[0]) <= 0) {
+        wk->step += 1;
+    }
+    pl_char_move(wk);
+}
 
 void pl0b_appear13();
 void pl0b_appear13(PLW *wk) {
@@ -152,7 +159,14 @@ void pl0b_appear21(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_appear22);
+void pl0b_appear22();
+void pl0b_appear22(PLW *wk) {
+    (*(u8 *)&wk->unk_3C8[0]) -= 1;
+    if ((s32) (*(u8 *)&wk->unk_3C8[0]) <= 0) {
+        wk->step += 1;
+    }
+    pl_char_move(wk);
+}
 
 void pl0b_appear23();
 void pl0b_appear23(PLW *wk) {

@@ -28,9 +28,36 @@ void nage_pdrive01(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/nage_1D1150", nage_pdrive02);
+void nage_pdrive02();
+void nage_pdrive02(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 == 1) {
+        wk->frm_03 = 0;
+        (*(u8 *)&wk->unk_3C5[0]) += 1;
+        catch_out(wk, 0x46);
+        pl_jump_sd(wk);
+        wk->unk_157 = 1;
+        wk->vel_x = -0x30000;
+        wk->acc_x = 0x1000;
+        wk->vel_y = 0x38000;
+        wk->acc_y = -0x5000;
+        rate_x_dir(wk);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/nage_1D1150", nage_pdrive03);
+void nage_pdrive03();
+void nage_pdrive03(PLW *wk) {
+    pl_char_move(wk);
+    pl_jump_sub(wk);
+    if (land_pos_ck((s32) wk) == 1) {
+        (*(u8 *)&wk->unk_3C5[0]) += 1;
+        wk->unk_157 = 0;
+        land_pos_set(wk);
+        pl_char_set(wk, 2, 7);
+        pl_land_sd(wk);
+        ef_gr_set(wk, 0, 0);
+    }
+}
 
 extern void (*nage_kami_tbl__1024[2])();
 void nage_kami();

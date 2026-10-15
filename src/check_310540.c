@@ -6,7 +6,27 @@ INCLUDE_ASM("asm/nonmatchings/check_310540", entry_init);
 
 INCLUDE_ASM("asm/nonmatchings/check_310540", entry_move);
 
-INCLUDE_ASM("asm/nonmatchings/check_310540", entry_exit);
+void entry_exit();
+void entry_exit(PLW *wk) {
+    s16 temp_v1_2;
+    u8 temp_v1;
+
+    temp_v1 = wk->unk_003;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        wk->unk_003 = temp_v1 + 1;
+        M2C_FIELD(wk, s16 *, 0) = 0x28;
+        screen_fade_set(-1, 0x28, 1);
+        /* fallthrough */
+    case 1:
+        temp_v1_2 = M2C_FIELD(wk, s16 *, 0) - 1;
+        M2C_FIELD(wk, s16 *, 0) = temp_v1_2;
+        if ((s16) temp_v1_2 == 0) {
+            (*(u8 *)&wk->unk_002) += 1;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/check_310540", netEnter_UserInfomarion);
 
@@ -26,7 +46,26 @@ INCLUDE_ASM("asm/nonmatchings/check_310540", tk_eff0_mv);
 
 INCLUDE_ASM("asm/nonmatchings/check_310540", tk_eff_cursor1_mv);
 
-INCLUDE_ASM("asm/nonmatchings/check_310540", tk_effd_mv);
+void tk_effd_mv();
+void tk_effd_mv(PLW *wk) {
+    s8 temp_a1;
+    u8 temp_a1_2;
+    void *temp_a2;
+
+    temp_a1 = wk->unk_004;
+    temp_a2 = M2C_FIELD(wk, void **, 0x14);
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        wk->unk_004 = temp_a1 + 1;
+        /* fallthrough */
+    case 1:
+        temp_a1_2 = M2C_FIELD(temp_a2, u8 *, 0xD);
+        if (temp_a1_2 == 2) {
+            tk_eff_release(wk);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/check_310540", tk_eff_cursor5_mv);
 

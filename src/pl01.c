@@ -658,7 +658,17 @@ void pl01_sp6(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl01", pl01_sp60);
 
-INCLUDE_ASM("asm/nonmatchings/pl01", pl01_sp61);
+void pl01_sp61();
+void pl01_sp61(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+        return;
+    }
+    if (wk->frm_03 == 0) {
+        pl_rate_add_x(wk);
+    }
+    pl_char_move(wk);
+}
 
 extern void (*pl01_sp7_tbl__755[2])();
 void pl01_sp7();

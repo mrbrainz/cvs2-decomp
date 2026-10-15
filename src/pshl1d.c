@@ -52,7 +52,16 @@ void pshl1d_01_move(PLW *wk) {
     pshl1d_01_jmp_tbl__70[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl1d", pshl1d_01_int);
+extern u8 pshl1d_01_spd_tbl[];
+void pshl1d_01_int();
+void pshl1d_01_int(PLW *wk) {
+    pshl1d_00_int(wk);
+    wk->vel_x = (((s32 *)pshl1d_01_spd_tbl)[wk->unk_142]);
+    wk->vel_y = 0;
+    if (wk->dir == 0) {
+        wk->vel_x = -wk->vel_x;
+    }
+}
 
 extern void (*pshl1d_02_jmp_tbl__84[])();
 void pshl1d_02_move();
@@ -78,7 +87,21 @@ void pshl1d_03_move(PLW *wk) {
     pshl1d_03_jmp_tbl__118[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl1d", pshl1d_03_int);
+void pshl1d_03_int();
+void pshl1d_03_int(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    pshl1d_00_int(wk);
+    wk->vel_x = (((s32 *)pshl1d_01_spd_tbl)[wk->unk_142]);
+    wk->vel_y = 0;
+    if (wk->dir == 0) {
+        wk->vel_x = -wk->vel_x;
+    }
+    temp_v1 = temp_s0->cd->anim;
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], wk->unk_142 + 6);
+}
 
 extern void (*pshl1d_04_jmp_tbl__133[])();
 void pshl1d_04_move();

@@ -64,7 +64,14 @@ void type02_app(PLW *wk) {
     type02_app_tbl__143[(u8) wk->unk_3C2[0]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl02", ty02_app00);
+void ty02_app00();
+void ty02_app00(PLW *wk) {
+    (*(u8 *)&wk->unk_3C2[0]) += 1;
+    pl_char_set(wk, 0, 0x53);
+    wk->unk_3C0[1] = 0;
+    M2C_FIELD(wk, s16 *, 0x1C) = 1;
+    M2C_FIELD(wk, s16 *, 0x1E) = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl02", ty02_app01);
 
@@ -635,7 +642,23 @@ void nage_ryusei(PLW *wk) {
     nage_ryusei_tbl__835[(u8) wk->unk_3C2[0]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl02", ryusei_mv00);
+void ryusei_mv00();
+void ryusei_mv00(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 == 0) {
+        pl_rate_add(wk);
+    }
+    if (land_pos_ck((s32) wk) == 1) {
+        land_pos_set(wk);
+        if ((s8) wk->frm_flags < 0) {
+            (*(u8 *)&wk->unk_3C2[0]) += 1;
+            wk->unk_157 = 0;
+            ef_gr_set(wk, 0, 0);
+            pl_land_sd(wk);
+            pl_char_set(wk, 2, 2);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl02", ryusei_mv01);
 

@@ -73,7 +73,13 @@ void dm25_exit(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm25", dm25_mes_init);
+extern u8 dm25_mes_tbl[];
+void dm25_mes_init();
+void dm25_mes_init(PLW *wk) {
+    M2C_FIELD(Sys, s16 *, 0x12) = 0;
+    M2C_FIELD(Sys, s16 *, 0x10) = (s16) (((s32 *)dm25_mes_tbl)[M2C_FIELD(Sys, s16 *, 0x12)]);
+    nfInit(0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm25", dm25_mes_move);
 

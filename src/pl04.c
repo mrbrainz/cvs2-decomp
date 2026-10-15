@@ -88,7 +88,18 @@ INCLUDE_ASM("asm/nonmatchings/pl04", ty02_app01_001CDA80);
 
 INCLUDE_ASM("asm/nonmatchings/pl04", ty02_app02_001CDC30);
 
-INCLUDE_ASM("asm/nonmatchings/pl04", ty02_app03_001CDCE0);
+void ty02_app03_001CDCE0();
+void ty02_app03_001CDCE0(PLW *wk) {
+    s16 temp_v1;
+
+    pl_char_move(wk);
+    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    if ((s16) temp_v1 < 0) {
+        (*(u8 *)&wk->unk_3C5[0]) += 1;
+        pl_char_set(wk, 2, 1);
+    }
+}
 
 void ty02_app04_001CDD40();
 void ty02_app04_001CDD40(PLW *wk) {
@@ -564,7 +575,16 @@ void pl04_sp62(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp63);
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp64);
+extern u8 sp64_rate_t[];
+void pl04_sp64();
+void pl04_sp64(PLW *wk) {
+    pl_char_move(wk);
+    pl_rate_add(wk);
+    if (wk->vel_y < 0) {
+        wk->step += 1;
+        wk->acc_y = (((s32 *)sp64_rate_t)[wk->unk_142]);
+    }
+}
 
 M2C_UNK catch_dm_calc(PLW *, s32);
 void pl04_sp65();
@@ -641,7 +661,16 @@ INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp72);
 
 INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp73);
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp74);
+extern u8 sp74_rate_t[];
+void pl04_sp74();
+void pl04_sp74(PLW *wk) {
+    pl_rate_add();
+    if (wk->vel_y < 0) {
+        wk->step += 1;
+        wk->acc_y = (((s32 *)sp74_rate_t)[wk->unk_142]);
+        pl_char_set(wk, 2, 0x20);
+    }
+}
 
 void pl04_sp75();
 void pl04_sp75(PLW *wk) {

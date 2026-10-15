@@ -89,7 +89,17 @@ INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_atck);
 
 INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_nml_p00);
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_nml_p02);
+void pl0f_nml_p02();
+void pl0f_nml_p02(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+        return;
+    }
+    if (wk->frm_02 != 0) {
+        pl_rate_add_x(wk);
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_nml_p03);
 

@@ -11,7 +11,49 @@ void dm23_work_die();
 
 INCLUDE_ASM("asm/nonmatchings/dm23", Dm23_set);
 
-INCLUDE_ASM("asm/nonmatchings/dm23", dm23_init);
+M2C_UNK dm23_cam_init();
+M2C_UNK dm23_mes_init();
+M2C_UNK load_demo_message();
+M2C_UNK sdDemoVoiceLoadN(M2C_UNK);
+void dm23_init();
+void dm23_init(void) {
+    s8 temp_v1;
+
+    if (M2C_FIELD(Sys, s8 *, 0x177) != 0) {
+        Sys->unk_000[7] = 0;
+        return;
+    }
+    Sys->unk_000[7] += 1;
+    M2C_FIELD(Sys, s16 *, 0x10) = 0;
+    M2C_FIELD(Sys, s16 *, 0xE) = 0;
+    M2C_FIELD(Sys, s16 *, 0xC) = 0;
+    M2C_FIELD(Sys, s16 *, 0x14) = 0;
+    M2C_FIELD(Sys, s16 *, 0x12) = 0;
+    temp_v1 = Sys->unk_03B[0xE4];
+    if (temp_v1 == 0) {
+        M2C_FIELD(Sys, s16 *, 0xA) = 1;
+    } else if (temp_v1 == 1) {
+        M2C_FIELD(Sys, s16 *, 0xA) = 2;
+    } else {
+        M2C_FIELD(Sys, s16 *, 0xA) = 0;
+    }
+    Sys->unk_000[0x2E] = 1;
+    Sys->unk_03B[0xD7] = 1;
+    Palette_Init();
+    Texture_Init();
+    Work_init_all();
+    LoadReqKill();
+    camera_init(0);
+    bg_set(0);
+    fog_init(0);
+    light_set(0);
+    dm23_cam_init();
+    dm23_mes_init();
+    ending_sl_vo_work_init();
+    load_demo_message();
+    sdDemoVoiceLoadN(0);
+    load(26);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm23", dm23_wait);
 

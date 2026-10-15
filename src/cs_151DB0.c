@@ -34,7 +34,21 @@ void cs_main_menu00(void) {
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_main_menu01);
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_main_menu02);
+void cs_main_menu02();
+void cs_main_menu02(void) {
+    s16 temp_v1;
+
+    temp_v1 = M2C_FIELD(Sys, s16 *, 8) - 1;
+    M2C_FIELD(Sys, s16 *, 8) = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        if (M2C_FIELD(Sys, s16 *, 0x16) != 0) {
+            sdStreamStopN();
+            CpSnd_stream_play(29);
+        }
+        Sys->unk_000[1] = 3;
+        Sys->unk_000[2] = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_main_menu03);
 

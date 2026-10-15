@@ -155,7 +155,25 @@ void demo_adx(void) {
     demo_adx_jmp__124[Sys->unk_000[2]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/demo", demo_adx00);
+M2C_UNK demo_spr_work_pull(M2C_UNK);
+void demo_adx00();
+void demo_adx00(void) {
+    Sys->unk_000[2] += 1;
+    Sys->unk_000[7] = 0;
+    Sys->unk_000[6] = 0;
+    Sys->unk_000[5] = 0;
+    Sys->unk_000[4] = 0;
+    Sys->unk_000[3] = 0;
+    M2C_FIELD(Sys, s16 *, 8) = 0x12C;
+    Palette_Init();
+    Texture_Init();
+    Work_init_all();
+    bg_set(0);
+    screen_init();
+    screen_fade_set(-0x01000000, 0x1E, 0);
+    load(64);
+    demo_spr_work_pull(3);
+}
 
 extern u8 draw_dm00[];
 void demo_adx01();

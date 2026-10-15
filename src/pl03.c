@@ -165,7 +165,17 @@ INCLUDE_ASM("asm/nonmatchings/pl03", pl03_nml_p00);
 
 INCLUDE_ASM("asm/nonmatchings/pl03", pl03_nml_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl03", pl03_nml_k02);
+void pl03_nml_k02();
+void pl03_nml_k02(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+        return;
+    }
+    if (wk->frm_03 == 0) {
+        pl_rate_add_x(wk);
+    }
+    pl_char_move(wk);
+}
 
 void pl03_nml_k03();
 void pl03_nml_k03(PLW *wk) {

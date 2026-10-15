@@ -5,9 +5,16 @@ s32 Push_work();
 void pls0f_ers();
 void pls0f_die();
 
-INCLUDE_ASM("asm/nonmatchings/pls0f", aaSin);
+extern u8 aaSin_tbl[];
+s32 aaSin();
+s32 aaSin(s32 arg0) {
+    return (((s32 *)aaSin_tbl)[((s32) (arg0 & 0xFF00) >> 8)]);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pls0f", aaCos);
+s32 aaCos();
+s32 aaCos(s32 arg0) {
+    return (((s32 *)aaSin_tbl)[((s32) ((arg0 + 0x4000) & 0xFF00) >> 8)]);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls0f", pls0f_set);
 

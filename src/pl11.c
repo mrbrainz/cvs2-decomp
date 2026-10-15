@@ -553,7 +553,13 @@ void pl11_sp43(PLW *wk) {
     pl11_sp43_tbl__700[(u8) wk->unk_3C2[0]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp430);
+void pl11_sp430();
+void pl11_sp430(PLW *wk) {
+    (*(u8 *)&wk->unk_3C2[0]) += 1;
+    rekka11_rate_set2(wk);
+    ef_jmp_set(wk);
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp431);
 
@@ -807,4 +813,25 @@ void pl11_nage0(PLW *wk) {
     pl_char_set(wk, 2, 0x3C);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl11", pl11_nage1);
+void pl11_nage1();
+void pl11_nage1(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_v1;
+
+    temp_v1 = wk->frm_03;
+    temp_s0 = wk->opp;
+    if (temp_v1 == 1) {
+        wk->step += 1;
+        if (wk->unk_1DA[2] == 0) {
+            catch_out(wk, 0x2B);
+        } else {
+            catch_out(wk, 0x2C);
+        }
+        ef_phit_blade_set(temp_s0, -0x1E, 0x43);
+        return;
+    }
+    if (temp_v1 == 2) {
+        pl_jump_sub(wk);
+    }
+    pl_char_move(wk);
+}

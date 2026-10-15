@@ -473,6 +473,71 @@ def drop_self_casts(code):
     return out if out != code else None
 
 
+def scaled_loads(code, cast="s32"):
+    """m2c types unknown tables `extern u8 T[]` and reads `*((u8 *)T + (i * 4))`: MWCC then emits
+    lbu instead of lw (aaSin, pl04_sp64). Scale 4 -> `((s32 *)T)[i]`, scale 2 -> s16. None if n/a."""
+    def rep(m):
+        e = m.group(2)
+        t = {"4": cast, "2": "s16"}[m.group(3)]
+        return f"((({t} *){m.group(1)})[{e}])"
+    out = re.sub(r"\*\(\(u8 \*\)(\w+) \+ \((.+?) \* ([24])\)\)(?! =[^=])", rep, code)
+    return out if out != code else None
+
+
+def chained_store(code, rev=False):
+    """`a = G;` `b = G;` (same side-effect-free G on consecutive lines) -> `b = a = G;`
+    (flMISCGetTimeOfDay: MWCC loads G once only for the chained form). rev: `a = b = G;`."""
+    def rep(m):
+        ind, a, g, b = m.group(1), m.group(2), m.group(3), m.group(4)
+        if "(" in g and not re.fullmatch(r"[\w.>\[\]()* -]+", g) or re.search(r"\w\s*\(", g):
+            return m.group(0)
+        return f"{ind}{a} = {b} = {g};" if rev else f"{ind}{b} = {a} = {g};"
+    out = re.sub(r"^(\s+)([^=;\n]+?) = ([^=;\n]+);\n\1([^=;\n]+?) = \3;$", rep, code, flags=re.M)
+    return out if out != code else None
+
+
+def add_wk_arg(code, only=None):
+    """Re-pass the PLW *wk param to bare `f();` calls: helpers like pl_rate_add_x read $a0
+    without it showing in the call_params scan, and the trimmed call loses the delay-slot
+    `paddub a0` (beql/bnel vs beqz/bnez; pl00_nml_p03). only: restrict to that callee."""
+    if not re.search(r"^\w[\w ]*\w+\(PLW \*wk\b", code, re.M):
+        return None
+    pat = rf"\b({only or r'(?!return\b|if\b|while\b)[a-z_]\w*'})\(\);"
+    out = re.sub(pat, r"\1(wk);", code)
+    return out if out != code else None
+
+
+def u8_view(code):
+    """`(u8) p->f` on an s8 field (PLW 0x3C0 per-character scratch) still loads with lb;
+    `(*(u8 *)&p->f)` makes MWCC use lbu (pl0b_appear12, pl11_sp430). None if n/a."""
+    out = re.sub(r"^(\s+)(\w+->\w+(?:\[\w+\])?) = \(u8\) \2 ([-+]) (\w+);$", r"\1(*(u8 *)&\2) \3= \4;", code, flags=re.M)
+    out = re.sub(r"\(u8\) (\w+->\w+(?:\[\w+\])?)", r"(*(u8 *)&\1)", out)
+    return out if out != code else None
+
+
+def const_args(code, asm_text):
+    """Re-add constant first args that trim_call_args dropped: `f();` where the target sets
+    `addiu $a0, $zero, N` right before or in the delay slot of every `jal f` -> `f(N);`
+    (dm21_init, demo_adx00). None if n/a."""
+    lines = [l.split("*/")[-1].strip() for l in asm_text.splitlines() if "*/" in l]
+    seen = {}
+    for i, l in enumerate(lines):
+        m = re.match(r"jal\s+(\w+)$", l)
+        if not m:
+            continue
+        n = None
+        for k in (i + 1, i - 1):
+            mm = 0 <= k < len(lines) and re.match(r"addiu\s+\$a0, \$zero, (-?0x[0-9A-Fa-f]+|-?\d+)$", lines[k])
+            if mm:
+                n = int(mm.group(1), 0); break
+        seen.setdefault(m.group(1), set()).add(n)
+    out = code
+    for f, ns in seen.items():
+        if len(ns) == 1 and None not in ns:
+            out = re.sub(rf"\b{f}\(\);", f"{f}({ns.pop()});", out)
+    return out if out != code else None
+
+
 def switch_break(code):
     """m2c ends each case of a function-final switch with `return;`; MWCC keeps a dead copy of
     a hoisted delay-slot insn only for `break;` (pls01_set, exp10_set). In a void function whose
@@ -691,7 +756,7 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
                 if code:
                     code = ctx_decls(code, vdecl, fn)
-                for c in [code] + ([default_last(code), compound(code), field_alias(code), drop_self_casts(code), switch_break(code), ne_chain_switch(code), trim_args(code, vdecl)] if code else []):
+                for c in [code] + ([default_last(code), compound(code), field_alias(code), drop_self_casts(code), switch_break(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), u8_view(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
                     if c is None and code is not None:
                         continue
                     if drafts is not None:

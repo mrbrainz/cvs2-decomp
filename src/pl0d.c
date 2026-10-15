@@ -88,7 +88,17 @@ INCLUDE_ASM("asm/nonmatchings/pl0d", pl0d_atck);
 
 INCLUDE_ASM("asm/nonmatchings/pl0d", pl0d_nml_p00);
 
-INCLUDE_ASM("asm/nonmatchings/pl0d", pl0d_nml_p02);
+void pl0d_nml_p02();
+void pl0d_nml_p02(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+        return;
+    }
+    if (wk->frm_02 != 0) {
+        pl_rate_add_x(wk);
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0d", pl0d_nml_k00);
 
@@ -814,7 +824,17 @@ void pl0d_sp0d(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl0d", pl0d_sp0d0);
 
-INCLUDE_ASM("asm/nonmatchings/pl0d", pl0d_sp0d1);
+void pl0d_sp0d1();
+void pl0d_sp0d1(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+        return;
+    }
+    if (wk->frm_03 == 0) {
+        pl_rate_add_x(wk);
+    }
+    pl_char_move(wk);
+}
 
 extern void (*pl0d_sp0e_tbl__1010[])();
 void pl0d_sp0e();

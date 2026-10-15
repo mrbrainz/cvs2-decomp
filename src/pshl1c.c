@@ -11,7 +11,30 @@ typedef s64 M2C_UNK64;
 M2C_UNK Push_hitck();
 void pshl1c_ers();
 
-INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_00_set);
+extern u8 adrs1c_tbl__38[];
+s32 pshl1c_00_set();
+s32 pshl1c_00_set(PLW *arg0, s32 arg1) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_hitck(0, 0x80, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, s32 *, 0x10) = (s32) (((s32 *)adrs1c_tbl__38)[(arg1 & 0xFF)]);
+        M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->unk_001;
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
+        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
+        M2C_FIELD(temp_v0, u8 *, 0x142) = (u8) arg0->unk_142;
+        M2C_FIELD(temp_v0, u8 *, 0x15C) = (u8) arg0->unk_15C;
+        M2C_FIELD(temp_v0, s8 *, 0xAF) = (s8) arg0->unk_0AF;
+        M2C_FIELD(temp_v0, s16 *, 0x15A) = (s16) arg0->unk_15A;
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        M2C_FIELD(temp_v0, s8 *, 0x24) = 2;
+        arg0->unk_1D6 += 1;
+    }
+    M2C_FIELD(arg0, void **, 0x3AC) = temp_v0;
+    return (s32) temp_v0;
+}
 
 extern void (*pshl1c_00_jmp_tbl__45[])();
 void pshl1c_00_move();

@@ -14,7 +14,11 @@ s32 flMISCGetSerialID(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/vib", flMISCGetDate);
 
-INCLUDE_ASM("asm/nonmatchings/vib", flMISCGetTimeOfDay);
+s32 flMISCGetTimeOfDay();
+s32 flMISCGetTimeOfDay(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0) = M2C_FIELD(arg0, s32 *, 4) = (s32) acr_timer;
+    return 0;
+}
 
 s32 flMISCGetMicroSecond(void) {
     return acr_timer;

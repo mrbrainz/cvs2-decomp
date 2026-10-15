@@ -60,7 +60,13 @@ void point_change(void) {
     Sys->unk_03B[0xC7] = (s8) var_a0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/nando", clr_nando);
+extern u8 clr_adj_tbl[];
+extern u8 clr_nando_tbl[];
+void clr_nando();
+void clr_nando(void) {
+    nando_point -= (((s16 *)clr_nando_tbl)[Sys->unk_03B[0x19]]);
+    nando_point -= (((s16 *)clr_adj_tbl)[(Rnd() & 0x1F)]);
+}
 
 extern s16 nando_timer;
 void timer_nando();
