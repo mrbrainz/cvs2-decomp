@@ -16,10 +16,10 @@ s32 pls06_set(PLW *arg0, s32 arg1, s32 arg2) {
         M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls06_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) arg0->unk_001;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = (s8) arg2;
+        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->unk_08E = 0;
+        temp_v0->unk_020 = (s8) arg1;
+        temp_v0->unk_021 = (s8) arg2;
         temp_v0->unk_000 = 1;
     }
     return (s32) temp_v0;
@@ -44,7 +44,7 @@ void ty00_m00_00276860(PLW *wk) {
     ef_char_move();
     if ((s8) wk->frm_flags < 0) {
         wk->unk_004 += 1;
-        wk->unk_002[0] = 0;
+        wk->unk_002 = 0;
     }
 }
 

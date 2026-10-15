@@ -46,11 +46,11 @@ void pl09_win3(PLW *wk) {
     if (wk->frm_03 != 0) {
         wk->step += 1;
         if (wk->frm_03 == 1) {
-            wk->unk_1FC = pl_speech(wk, 2);
+            wk->wait_timer = pl_speech(wk, 2);
             return;
         }
-        wk->unk_1FC = pl_speech(wk, 1);
-        wk->unk_1FC = (s16) (wk->unk_1FC + 0x14);
+        wk->wait_timer = pl_speech(wk, 1);
+        wk->wait_timer = (s16) (wk->wait_timer + 0x14);
     }
 }
 
@@ -125,11 +125,11 @@ void pl09_nml_k02(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 == 1) {
         if ((wk->unk_549 == 0) && (wk->unk_504 & 0x20)) {
-            wk->unk_020[2] = 1;
+            wk->unk_022 = 1;
         }
     } else {
         wk->step = 1;
-        if (wk->unk_020[2] != 0) {
+        if (wk->unk_022 != 0) {
             pl_char_set(wk, 3, 0x1E);
         }
     }
@@ -351,7 +351,7 @@ void pl09_sp10(PLW *wk) {
         pl_char_set(wk, 2, wk->unk_142 + 9);
         return;
     }
-    wk->unk_195[3] = 1;
+    wk->unk_196[2] = 1;
     super_add(wk, 4);
     pl_char_set(wk, 2, wk->unk_142 + 6);
 }
@@ -581,7 +581,7 @@ void pl09_sp7(PLW *wk) {
 void pl09_sp70();
 void pl09_sp70(PLW *wk) {
     wk->step += 1;
-    wk->unk_195[3] = 1;
+    wk->unk_196[2] = 1;
     combo_calc();
     if ((u16) wk->unk_200 == 8) {
         pl_char_set(wk, 2, 0x27);
@@ -736,7 +736,7 @@ void pl09_nage01(PLW *wk) {
 void pl09_nage10();
 void pl09_nage10(PLW *wk) {
     wk->step += 1;
-    wk->unk_1FC = 0x64;
+    wk->wait_timer = 0x64;
     wk->unk_3C0[0] = 0;
     pl_char_set(wk, 2, 0x29);
 }

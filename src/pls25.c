@@ -28,7 +28,7 @@ void type01_mov_00287BC0(PLW *wk) {
     ef_char_move();
     if ((s8) wk->frm_flags < 0) {
         wk->unk_004 += 1;
-        wk->unk_002[0] = 0;
+        wk->unk_002 = 0;
     }
 }
 

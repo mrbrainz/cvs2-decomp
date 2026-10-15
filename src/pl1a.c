@@ -12,7 +12,7 @@ void pl1a_init();
 void em1a_special();
 
 void pl1a_init(PLW *wk) {
-    wk->unk_195[1] = 1;
+    wk->unk_196[0] = 1;
     efct1a_set();
 }
 
@@ -307,8 +307,8 @@ void pl1a_sp03(PLW *wk) {
     s16 temp_v0;
 
     if ((s8) wk->frm_flags < 0) {
-        temp_v0 = wk->unk_01C - 1;
-        wk->unk_01C = temp_v0;
+        temp_v0 = wk->timer - 1;
+        wk->timer = temp_v0;
         if ((s16) temp_v0 <= 0) {
             wk->step += 1;
             pl_char_set(wk, 2, wk->unk_142 + 3);
@@ -588,7 +588,7 @@ void pl1a_sp80();
 void pl1a_sp80(PLW *wk) {
     wk->step += 1;
     super_add(wk, 4);
-    wk->unk_195[3] = 1;
+    wk->unk_196[2] = 1;
     pl_char_set(wk, 2, wk->unk_142 + 0x26);
 }
 

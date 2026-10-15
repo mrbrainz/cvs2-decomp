@@ -46,10 +46,10 @@ void free_set_0027C770(PLW *arg0, s32 arg1) {
         M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls12_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) arg0->unk_001;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x8C);
-        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
+        temp_v0->unk_08C = (s8) arg0->unk_08C;
+        temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_000 = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = 3;
+        temp_v0->unk_024 = 3;
     }
 }
 
@@ -113,8 +113,8 @@ INCLUDE_ASM("asm/nonmatchings/pls12", pls12_int2);
 extern void (*pls12_mjmp_tbl2__161[2])();
 void pls12_mov2();
 void pls12_mov2(PLW *wk) {
-    wk->unk_020[4] = 2;
-    wk->unk_070[0x1B] = -1;
+    wk->unk_024 = 2;
+    wk->unk_08B = -1;
     if (Sys->unk_13F[3] == 0) {
         pls12_mjmp_tbl2__161[wk->unk_005]();
     }

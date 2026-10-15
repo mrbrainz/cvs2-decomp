@@ -182,7 +182,7 @@ void pl18_sit_k00(PLW *wk) {
         pl_atck_nml((s32) wk, 0x10);
         break;
     case 2:
-        if (M2C_FIELD(wk, u16 *, 0x206) & 4) {
+        if (wk->unk_206 & 4) {
             pl_atck_nml((s32) wk, 0x1F);
             break;
         }
@@ -297,7 +297,7 @@ void pl18_sp0(PLW *wk) {
 void pl18_sp00();
 void pl18_sp00(PLW *wk) {
     wk->step += 1;
-    wk->unk_195[3] = 1;
+    wk->unk_196[2] = 1;
     super_add(wk, 4);
     pl_char_set(wk, 2, (s32) wk->unk_142);
 }
@@ -315,7 +315,7 @@ void pl18_sp01(PLW *wk) {
 void pl18_sp02();
 void pl18_sp02(PLW *wk) {
     pl_char_move(wk);
-    if (wk->unk_014 == 0) {
+    if (wk->link == 0) {
         wk->step += 1;
         pl_char_set(wk, 2, wk->unk_142 + 0x3B);
     }
@@ -370,7 +370,7 @@ void pl18_sp13(PLW *wk) {
 void pl18_sp14();
 void pl18_sp14(PLW *wk) {
     pl_char_move(wk);
-    if (wk->unk_014 == 0) {
+    if (wk->link == 0) {
         wk->step += 1;
         pl_char_set(wk, 2, wk->unk_142 + 0x38);
     }
@@ -742,7 +742,7 @@ void pl18_sp90(PLW *wk) {
     wk->step += 1;
     wk->unk_1AF = 0;
     wk->unk_3C0[0] = 0;
-    wk->unk_01C = 0;
+    wk->timer = 0;
     pl_char_set(wk, 2, 0x25);
 }
 
@@ -761,7 +761,7 @@ void pl18_sp92(PLW *wk) {
 void pl18_sp93();
 void pl18_sp93(PLW *wk) {
     if (catch_check(wk, 0x28) == 1) {
-        if (wk->unk_01C == 0) {
+        if (wk->timer == 0) {
             ok_catch(wk);
             pl_catch_sd(wk);
             pl_char_set(wk, 2, 0x26);
@@ -772,7 +772,7 @@ void pl18_sp93(PLW *wk) {
     }
 block_4:
     wk->unk_3C0[0] = 0;
-    wk->unk_01C = 1;
+    wk->timer = 1;
     if ((s8) wk->frm_flags < 0) {
         wk->step += 1;
         pl_char_set(wk, 2, 0x1B);
@@ -1017,9 +1017,9 @@ void pl18_nage1(PLW *wk) {
 void pl18_K_nage0();
 void pl18_K_nage0(PLW *wk) {
     wk->step += 1;
-    wk->unk_1FC = 0x78;
-    wk->unk_01C = 0;
-    wk->unk_01E = 0;
+    wk->wait_timer = 0x78;
+    wk->timer = 0;
+    wk->timer2 = 0;
     pl_char_set(wk, 2, 0x34);
     pl18_K_nage1(wk);
 }

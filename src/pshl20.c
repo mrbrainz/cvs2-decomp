@@ -55,7 +55,7 @@ void pshl20_000_die(PLW *wk) {
     temp_a2 = temp_a1->opp;
     fa_temp_a2_3AC = (void *)temp_a2;
     wk->unk_004 += 1;
-    wk->unk_002[0] = 0;
+    wk->unk_002 = 0;
     if (wk->unk_14F[2] != 0) {
         if (temp_a2->shell == wk) {
             fa_temp_a2_3AC->v = 0;

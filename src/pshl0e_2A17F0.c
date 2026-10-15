@@ -50,7 +50,7 @@ void pshl0e_001_die1(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
         wk->unk_004 += 1;
         wk->unk_005 = 0;
-        wk->unk_002[0] = 0;
+        wk->unk_002 = 0;
     }
     shell_char_move();
 }

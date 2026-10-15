@@ -50,7 +50,7 @@ void pl04_appear(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/pl04", pl04_app_int);
 
 void pl04_app_mov(PLW *wk) {
-    app_move_tbl__84[wk->unk_020[0]]();
+    app_move_tbl__84[wk->unk_020]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl04", type00_app_001CD710);
@@ -155,14 +155,14 @@ void pl04_sit_k00(PLW *wk) {
         pl_atck_nml((s32) wk, 0xF);
         break;
     case 1:
-        if (M2C_FIELD(wk, u16 *, 0x206) & 8) {
+        if (wk->unk_206 & 8) {
             pl_atck_nml((s32) wk, 0x22);
             break;
         }
         pl_atck_nml((s32) wk, 0x10);
         break;
     case 2:
-        if (M2C_FIELD(wk, u16 *, 0x206) & 8) {
+        if (wk->unk_206 & 8) {
             pl_atck_nml((s32) wk, 0x23);
             break;
         }
@@ -257,7 +257,7 @@ void pl04_sp00(PLW *wk) {
     provoke_gauge_up();
     pl_char_set(wk, 2, 0);
     CpSnd_pl_vo_Req(wk, 0x10);
-    wk->unk_01C = 0x31;
+    wk->timer = 0x31;
 }
 
 void pl04_sp01();
@@ -265,8 +265,8 @@ void pl04_sp01(PLW *wk) {
     s16 temp_v1;
 
     pl_char_move(wk);
-    temp_v1 = wk->unk_01C - 1;
-    wk->unk_01C = temp_v1;
+    temp_v1 = wk->timer - 1;
+    wk->timer = temp_v1;
     if ((s16) temp_v1 < 0) {
         wk->step += 1;
         pl_char_set(wk, 2, 1);
@@ -397,7 +397,7 @@ void pl04_sp3(PLW *wk) {
 void pl04_sp30();
 void pl04_sp30(PLW *wk) {
     wk->step += 1;
-    wk->unk_195[3] = 1;
+    wk->unk_196[2] = 1;
     super_add(wk, 4);
     wk->unk_090 = -0x18000;
     pl_char_set(wk, 2, 0xB);
@@ -416,7 +416,7 @@ void pl04_sp4(PLW *wk) {
 void pl04_sp40();
 void pl04_sp40(PLW *wk) {
     wk->step += 1;
-    wk->unk_195[3] = 1;
+    wk->unk_196[2] = 1;
     super_add(wk, 4);
     wk->unk_090 = -0x10000;
     pl_char_set(wk, 2, 0xC);
@@ -553,8 +553,8 @@ void pl04_sp62(PLW *wk) {
         pl_char_set(wk, 2, 0x1C);
         return;
     }
-    temp_a0 = wk->unk_01C;
-    wk->unk_01C = (s16) (temp_a0 - 1);
+    temp_a0 = wk->timer;
+    wk->timer = (s16) (temp_a0 - 1);
     if (temp_a0 == 0) {
         wk->step = 8;
         pl_rate_clr_x(wk);
@@ -922,24 +922,24 @@ void pl04_nage_int(PLW *wk) {
     if (wk->unk_1DA[2] == 0) {
         wk->dir = (s8) wk->unk_1B6;
         if (wk->unk_206 & 4) {
-            wk->unk_020[0] = 1;
+            wk->unk_020 = 1;
             pl_char_set(wk, 2, 0x2C);
             return;
         }
         wk->dir ^= 1;
-        wk->unk_020[0] = 0;
+        wk->unk_020 = 0;
         pl_char_set(wk, 2, 0x2D);
         return;
     }
-    wk->unk_020[0] = 2;
+    wk->unk_020 = 2;
     pl_char_set(wk, 2, 0x2E);
-    wk->unk_1FC = 0xB4;
-    wk->unk_01C = 0;
-    wk->unk_01E = 0;
+    wk->wait_timer = 0xB4;
+    wk->timer = 0;
+    wk->timer2 = 0;
 }
 
 extern void (*pl04_nage_mov_tbl__978[])();
 void pl04_nage_mov();
 void pl04_nage_mov(PLW *wk) {
-    pl04_nage_mov_tbl__978[wk->unk_020[0]]();
+    pl04_nage_mov_tbl__978[wk->unk_020]();
 }

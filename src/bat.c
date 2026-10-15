@@ -135,7 +135,7 @@ INCLUDE_ASM("asm/nonmatchings/bat", bat_d00_die);
 
 void pl0e_bat_die(PLW *wk) {
     wk->unk_004 += 1;
-    wk->unk_002[0] = 0;
+    wk->unk_002 = 0;
 }
 
 void pl0e_bat_erase(PLW *wk) {

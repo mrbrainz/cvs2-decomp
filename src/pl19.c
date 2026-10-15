@@ -11,7 +11,7 @@ void pl19_init();
 void em19_special();
 
 void pl19_init(PLW *wk) {
-    wk->unk_195[1] = 1;
+    wk->unk_196[0] = 1;
     efct19_set();
 }
 
@@ -164,7 +164,7 @@ void vs0a_appear0_00218CE0(PLW *wk) {
     wk->step += 1;
     pls19_set(wk, 3);
     pl_char_set(wk, 0, 0x53);
-    wk->unk_01E = 0;
+    wk->timer2 = 0;
 }
 
 void vs0a_appear1_00218D30();
@@ -181,7 +181,7 @@ void vs0a_appear1_00218D30(PLW *wk) {
         }
         pl_char_move(wk);
         if (wk->frm_03 != 0) {
-            wk->unk_01E = 1;
+            wk->timer2 = 1;
         }
     }
 }
@@ -440,7 +440,7 @@ void pl19_sp21(PLW *wk) {
 void pl19_sp22();
 void pl19_sp22(PLW *wk) {
     pl_char_move(wk);
-    if (wk->unk_014 == 0) {
+    if (wk->link == 0) {
         wk->step += 1;
         pl_char_set(wk, 2, wk->unk_142 + 0xB);
     }

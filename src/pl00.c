@@ -162,8 +162,8 @@ void vs13_appear1(PLW *wk) {
 
     pl_char_move(wk);
     if (Sys->unk_13F[3] == 0) {
-        temp_a0 = wk->unk_1FC;
-        wk->unk_1FC = (s16) (temp_a0 - 1);
+        temp_a0 = wk->wait_timer;
+        wk->wait_timer = (s16) (temp_a0 - 1);
         if (temp_a0 < 0) {
             wk->step += 1;
             pl_char_set(wk, 0, 0x10);
@@ -421,7 +421,7 @@ void pl00_sp20(PLW *wk) {
 
     wk->step += 1;
     wk->unk_157 = 1;
-    wk->unk_195[3] = 1;
+    wk->unk_196[2] = 1;
     ef_jmp_set(wk);
     wk->unk_094 = 0x40000;
     wk->unk_098 = 0;
@@ -430,15 +430,15 @@ void pl00_sp20(PLW *wk) {
     switch (temp_a0) {                              /* irregular */
     case 0:
         wk->unk_090 = 0x28000;
-        wk->unk_01C = 0;
+        wk->timer = 0;
         break;
     case 1:
         wk->unk_090 = 0x32000;
-        wk->unk_01C = 2;
+        wk->timer = 2;
         break;
     case 2:
         wk->unk_090 = 0x3C000;
-        wk->unk_01C = 3;
+        wk->timer = 3;
         break;
     }
     rate_x_dir(wk);
@@ -463,8 +463,8 @@ void pl00_sp22(PLW *wk) {
 
     if (wk->frm_03 != 0) {
         wk->frm_03 = 0;
-        temp_v0 = wk->unk_01C - 1;
-        wk->unk_01C = temp_v0;
+        temp_v0 = wk->timer - 1;
+        wk->timer = temp_v0;
         if ((s16) temp_v0 < 0) {
             wk->step += 1;
             wk->unk_094 = -0x2000;
@@ -511,8 +511,8 @@ void pl00_sp31(PLW *wk) {
     }
     if (wk->frm_03 != 0) {
         wk->frm_03 = 0;
-        temp_v0 = wk->unk_01C - 1;
-        wk->unk_01C = temp_v0;
+        temp_v0 = wk->timer - 1;
+        wk->timer = temp_v0;
         if ((s16) temp_v0 == 0) {
             wk->step += 1;
             pl_char_set(wk, 2, 0x10);
@@ -641,8 +641,8 @@ void pl00_sp54(PLW *wk) {
 
     if (wk->frm_03 != 0) {
         wk->frm_03 = 0;
-        temp_v0 = wk->unk_1FC - 1;
-        wk->unk_1FC = temp_v0;
+        temp_v0 = wk->wait_timer - 1;
+        wk->wait_timer = temp_v0;
         if ((s16) temp_v0 == 0) {
             wk->step += 1;
             pl_char_set(wk, 2, wk->unk_142 + 0x19);

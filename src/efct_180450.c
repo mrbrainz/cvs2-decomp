@@ -16,9 +16,9 @@ void efct0e_set(PLW *wk) {
         M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = efct_move_001804D0;
         temp_v0->owner = temp_s0;
         temp_v0->unk_001 = (s8) temp_s0->unk_001;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) temp_s0->unk_548;
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        temp_v0->unk_014 = wk;
+        temp_v0->unk_08C = (s8) temp_s0->unk_548;
+        temp_v0->unk_08E = 0;
+        temp_v0->link = wk;
         temp_v0->unk_000 = 1;
     }
 }

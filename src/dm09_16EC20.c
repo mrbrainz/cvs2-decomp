@@ -5,7 +5,7 @@ extern void (*dm09_01_move_jp__38[])();
 void dm09_01_move();
 
 void dm09_01_move(PLW *wk) {
-    dm09_01_move_jp__38[wk->unk_020[0]]();
+    dm09_01_move_jp__38[wk->unk_020]();
 }
 
 void dm09_01_0000();
@@ -34,7 +34,7 @@ void dm09_01_0000(PLW *wk) {
     switch (temp_a2) {                              /* irregular */
     case 0:
         wk->unk_004 = temp_a2 + 1;
-        wk->unk_002[0] = 1;
+        wk->unk_002 = 1;
         fa_wk_28->v = (s32) (fa_wk_28->v | 0x400);
         fa_wk_6C->v = 0;
         fa_wk_68->v = 0;
@@ -49,7 +49,7 @@ void dm09_01_0000(PLW *wk) {
         fa_wk_1E->v = (s16) (fa_wk_1E->v - 1);
         if (fa_wk_1C->v <= 0) {
             wk->unk_004 += 1;
-            wk->unk_002[0] = 0;
+            wk->unk_002 = 0;
             CpSnd_cm_sd_Req(0x6B, 8);
             break;
         }
@@ -60,7 +60,7 @@ void dm09_01_0000(PLW *wk) {
         fa_wk_1E->v = (s16) (fa_wk_1E->v - 1);
         if (fa_wk_1E->v <= 0) {
             wk->unk_004 += 1;
-            wk->unk_002[0] = 0;
+            wk->unk_002 = 0;
             break;
         }
         break;
@@ -94,7 +94,7 @@ void dm09_01_0002(PLW *wk) {
     switch (temp_a2) {                              /* irregular */
     case 0:
         wk->unk_004 = temp_a2 + 1;
-        wk->unk_002[0] = 1;
+        wk->unk_002 = 1;
         fa_wk_1C->v = 0xA0;
         fa_wk_54->v = (f32) ((M2C_FIELD(wk, f32 *, 0x70) - fa_wk_7C->v) / (f32) fa_wk_1C->v);
         fa_wk_5C->v = (f32) ((M2C_FIELD(wk, f32 *, 0x78) - fa_wk_38->v) / (f32) fa_wk_1C->v);
@@ -104,7 +104,7 @@ void dm09_01_0002(PLW *wk) {
         fa_wk_1C->v = (s16) (fa_wk_1C->v - 1);
         if (fa_wk_1C->v <= 0) {
             wk->unk_004 += 1;
-            wk->unk_002[0] = 0;
+            wk->unk_002 = 0;
             break;
         }
         fa_wk_7C->v = (f32) (fa_wk_7C->v + fa_wk_54->v);

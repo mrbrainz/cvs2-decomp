@@ -22,15 +22,15 @@ s32 pshl26_set(PLW *arg0, s32 arg1) {
         M2C_FIELD(temp_v0, void (**)(), 0x10) = pshl26_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) arg0->unk_001;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
+        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->unk_08E = 0;
+        temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_142 = (u8) arg0->unk_142;
         temp_v0->unk_0AF = (s8) arg0->unk_0AF;
         temp_v0->unk_15A = (s16) arg0->unk_15A;
         temp_v0->unk_15C = (u8) arg0->unk_15C;
         temp_v0->unk_000 = 1;
-        arg0->unk_014 = temp_v0;
+        arg0->link = temp_v0;
         arg0->unk_1D6 += 1;
     }
     arg0->shell = temp_v0;
@@ -38,7 +38,7 @@ s32 pshl26_set(PLW *arg0, s32 arg1) {
 }
 
 void pshl26_move(PLW *wk) {
-    pshl26_jmp_tbl__44[wk->unk_020[0]]();
+    pshl26_jmp_tbl__44[wk->unk_020]();
 }
 
 extern void (*pshl26_00_jmp_tbl__49[])();
@@ -99,8 +99,8 @@ void pshl26_01_die1();
 void pshl26_01_die1(PLW *wk) {
     s16 temp_v0;
 
-    temp_v0 = wk->unk_01C - 1;
-    wk->unk_01C = temp_v0;
+    temp_v0 = wk->timer - 1;
+    wk->timer = temp_v0;
     if ((s16) temp_v0 == 0) {
         wk->unk_004 += 1;
         wk->unk_005 = 0;
@@ -132,12 +132,12 @@ void pshl26_02_mov2();
 void pshl26_02_mov2(PLW *wk) {
     s16 temp_v1;
 
-    temp_v1 = wk->unk_01C - 1;
-    wk->unk_01C = temp_v1;
+    temp_v1 = wk->timer - 1;
+    wk->timer = temp_v1;
     if ((s16) temp_v1 == 0) {
         wk->unk_004 += 1;
         wk->unk_005 = 0;
-        wk->unk_002[0] = 0;
+        wk->unk_002 = 0;
         return;
     }
     M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
@@ -156,8 +156,8 @@ void pshl26_02_die1();
 void pshl26_02_die1(PLW *wk) {
     s16 temp_v1;
 
-    temp_v1 = wk->unk_01C - 1;
-    wk->unk_01C = temp_v1;
+    temp_v1 = wk->timer - 1;
+    wk->timer = temp_v1;
     if ((s16) temp_v1 == 0) {
         wk->unk_004 += 1;
     }
@@ -183,7 +183,7 @@ void pshl26_04_int(PLW *arg0) {
 
     temp_s0 = arg0->owner;
     arg0->unk_004 += 1;
-    arg0->unk_020[2] = 0;
+    arg0->unk_022 = 0;
     arg0->cd = temp_s0->cd;
     arg0->unk_154[0] = 0;
     arg0->unk_155 = 0;
@@ -198,28 +198,28 @@ void pshl26_04_int(PLW *arg0) {
     }
     temp_v1 = temp_s0->cd->anim;
     shell_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), temp_s0->unk_142 + 9);
-    arg0->unk_028 = 0;
-    arg0->unk_06C = 0x3F800000;
-    arg0->unk_068 = 0x3F800000;
-    arg0->unk_064 = 0x3F800000;
+    arg0->disp_flags = 0;
+    arg0->scale_z = 0x3F800000;
+    arg0->scale_y = 0x3F800000;
+    arg0->scale_x = 0x3F800000;
     M2C_FIELD(arg0, s32 *, 0x60) = 0x3F800000;
     M2C_FIELD(arg0, s32 *, 0x50) = 0x3F800000;
     M2C_FIELD(arg0, s32 *, 0x4C) = 0x3F800000;
     M2C_FIELD(arg0, s32 *, 0x48) = 0x3F800000;
-    arg0->unk_020[4] = 2;
+    arg0->unk_024 = 2;
     arg0->unk_0A5[0] = 1;
-    arg0->unk_0A6 = (s16) temp_s0->unk_0A6;
+    arg0->disp_prio = (s16) temp_s0->disp_prio;
     arg0->dir = temp_s0->dir;
-    arg0->unk_002[0] = 1;
-    arg0->unk_01C = (s16) temp_s0->unk_01E;
+    arg0->unk_002 = 1;
+    arg0->timer = (s16) temp_s0->timer2;
     temp_a2 = temp_s0->unk_157;
-    arg0->unk_020[1] = temp_a2;
+    arg0->unk_021 = temp_a2;
     arg0->unk_0A8[1] = 0x10;
     arg0->unk_0A8[0] = 0x10;
     arg0->unk_0A8[3] = 0x20;
     arg0->unk_0A8[2] = 0x20;
-    arg0->unk_020[6] = 4;
-    arg0->unk_020[7] = 1;
+    arg0->unk_025[1] = 4;
+    arg0->unk_025[2] = 1;
     pshl26_04_pos((s32) arg0, 0x10, (s32) temp_a2, 1);
 }
 
@@ -250,7 +250,7 @@ void pshl26_04_die1(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
         wk->unk_004 += 1;
         wk->unk_005 = 0;
-        wk->unk_002[0] = 0;
+        wk->unk_002 = 0;
     }
     shell_char_move();
 }

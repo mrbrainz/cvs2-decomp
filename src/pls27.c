@@ -16,10 +16,10 @@ s32 pls27_set(PLW *arg0, s32 arg1, s32 arg2) {
         M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls27_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) arg0->unk_001;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = (s8) arg2;
+        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->unk_08E = 0;
+        temp_v0->unk_020 = (s8) arg1;
+        temp_v0->unk_021 = (s8) arg2;
         temp_v0->unk_000 = 1;
     }
     return (s32) temp_v0;
@@ -39,14 +39,14 @@ void type01_die_00289C60();
 void type01_die_00289C60(PLW *wk) {
     s16 temp_v1;
 
-    temp_v1 = wk->unk_01C - 1;
-    wk->unk_01C = temp_v1;
+    temp_v1 = wk->timer - 1;
+    wk->timer = temp_v1;
     if ((s16) temp_v1 == 0) {
         wk->unk_004 += 1;
-        wk->unk_002[0] = 0;
+        wk->unk_002 = 0;
         return;
     }
-    wk->unk_060 = (f32) (wk->unk_060 - 0.1f);
+    wk->alpha = (f32) (wk->alpha - 0.1f);
 }
 
 extern void (*pls27_ty02_tbl__79[])();
@@ -63,14 +63,14 @@ void type02_die();
 void type02_die(PLW *wk) {
     s16 temp_v1;
 
-    temp_v1 = wk->unk_01C - 1;
-    wk->unk_01C = temp_v1;
+    temp_v1 = wk->timer - 1;
+    wk->timer = temp_v1;
     if ((s16) temp_v1 == 0) {
         wk->unk_004 += 1;
-        wk->unk_002[0] = 0;
+        wk->unk_002 = 0;
         return;
     }
-    wk->unk_060 = (f32) (wk->unk_060 - 0.1f);
+    wk->alpha = (f32) (wk->alpha - 0.1f);
 }
 
 extern void (*pls27_ty03_tbl__107[])();
@@ -106,7 +106,7 @@ void type05_mov_0028A550(PLW *wk) {
     ef_char_move();
     if ((s8) wk->frm_flags < 0) {
         wk->unk_004 += 1;
-        wk->unk_002[0] = 0;
+        wk->unk_002 = 0;
     }
 }
 

@@ -5,7 +5,7 @@ extern void (*dm09_00_move_jp__38[])();
 void dm09_00_move_0016C440();
 
 void dm09_00_move_0016C440(PLW *wk) {
-    dm09_00_move_jp__38[wk->unk_020[0]]();
+    dm09_00_move_jp__38[wk->unk_020]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0000);
@@ -13,7 +13,7 @@ INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0000);
 extern void (*dm09_00_0001_jp__64[2])();
 void dm09_00_0001();
 void dm09_00_0001(PLW *wk) {
-    dm09_00_0001_jp__64[(u8) wk->unk_020[1]]();
+    dm09_00_0001_jp__64[(u8) wk->unk_021]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_100);
@@ -67,13 +67,13 @@ void dm09_round_set(PLW *wk) {
     temp_v0 = (void *) (Pull_work(0, 6, 0));
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, void (**)(), 0x10) = dm09_00_move_0016C440;
-        M2C_FIELD(temp_v0, s8 *, 2) = 0;
-        temp_v0->unk_01C = 0;
-        temp_v0->unk_01E = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x23) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x22) = 0;
-        temp_v0->unk_028 = 0;
+        temp_v0->unk_002 = 0;
+        temp_v0->timer = 0;
+        temp_v0->timer2 = 0;
+        temp_v0->unk_020 = 0;
+        temp_v0->unk_023 = 0;
+        temp_v0->unk_022 = 0;
+        temp_v0->disp_flags = 0;
     }
 }
 
@@ -96,13 +96,13 @@ void dm09_fight_set(PLW *wk) {
     temp_v0 = (void *) (Pull_work(0, 6, 0));
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, void (**)(), 0x10) = dm09_00_move_0016C440;
-        M2C_FIELD(temp_v0, s8 *, 2) = 0;
-        temp_v0->unk_01C = 0;
-        temp_v0->unk_01E = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = 2;
-        M2C_FIELD(temp_v0, s8 *, 0x23) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x22) = 0;
-        temp_v0->unk_028 = 0;
+        temp_v0->unk_002 = 0;
+        temp_v0->timer = 0;
+        temp_v0->timer2 = 0;
+        temp_v0->unk_020 = 2;
+        temp_v0->unk_023 = 0;
+        temp_v0->unk_022 = 0;
+        temp_v0->disp_flags = 0;
     }
 }
 
@@ -118,14 +118,14 @@ void dm09_result_set(PLW *wk) {
         temp_v0 = (void *) (Pull_work(0, 6, 0));
         if (temp_v0 != 0) {
             M2C_FIELD(temp_v0, void (**)(), 0x10) = dm09_00_move_0016C440;
-            M2C_FIELD(temp_v0, s8 *, 2) = 0;
-            temp_v0->unk_01C = 0;
-            temp_v0->unk_01E = 0;
-            M2C_FIELD(temp_v0, s8 *, 0x20) = 4;
-            M2C_FIELD(temp_v0, s8 *, 0x21) = (s8) wk;
-            M2C_FIELD(temp_v0, s8 *, 0x23) = 0;
-            M2C_FIELD(temp_v0, s8 *, 0x22) = 0;
-            temp_v0->unk_028 = 0;
+            temp_v0->unk_002 = 0;
+            temp_v0->timer = 0;
+            temp_v0->timer2 = 0;
+            temp_v0->unk_020 = 4;
+            temp_v0->unk_021 = (s8) wk;
+            temp_v0->unk_023 = 0;
+            temp_v0->unk_022 = 0;
+            temp_v0->disp_flags = 0;
         }
     }
 }

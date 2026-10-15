@@ -15,10 +15,10 @@ s32 pls0a_set(PLW *arg0, s32 arg1, s32 arg2) {
         M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls0a_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) arg0->unk_001;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = (s8) arg2;
+        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->unk_08E = 0;
+        temp_v0->unk_020 = (s8) arg1;
+        temp_v0->unk_021 = (s8) arg2;
         temp_v0->unk_000 = 1;
     }
     return (s32) temp_v0;
@@ -53,12 +53,12 @@ void ty01_m00_00277810(PLW *wk) {
     s16 temp_a0;
 
     pl_rate_add();
-    wk->unk_060 = (f32) (wk->unk_060 - 0.033333335f);
-    temp_a0 = wk->unk_01C;
-    wk->unk_01C = (s16) (temp_a0 - 1);
+    wk->alpha = (f32) (wk->alpha - 0.033333335f);
+    temp_a0 = wk->timer;
+    wk->timer = (s16) (temp_a0 - 1);
     if (temp_a0 == 0) {
         wk->unk_004 += 1;
-        wk->unk_002[0] = 0;
+        wk->unk_002 = 0;
     }
 }
 
@@ -71,17 +71,17 @@ void type02_mov(PLW *wk) {
     s16 temp_a0;
 
     pl_rate_add();
-    wk->unk_060 = (f32) (wk->unk_060 - 0.0625f);
-    temp_a0 = wk->unk_01C;
-    wk->unk_01C = (s16) (temp_a0 - 1);
+    wk->alpha = (f32) (wk->alpha - 0.0625f);
+    temp_a0 = wk->timer;
+    wk->timer = (s16) (temp_a0 - 1);
     if (temp_a0 == 0) {
         wk->unk_004 += 1;
-        wk->unk_002[0] = 0;
+        wk->unk_002 = 0;
     }
 }
 
 void pls0a_die(PLW *wk) {
-    wk->unk_002[0] = 0;
+    wk->unk_002 = 0;
     wk->unk_004 += 1;
 }
 

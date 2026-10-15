@@ -102,11 +102,11 @@ void dm06_id09(PLW *wk) {
 
 void dm06_id09_init();
 void dm06_id09_init(PLW *wk) {
-    if (M2C_FIELD(Sys, s16 *, 0xE) >= wk->unk_01C) {
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= wk->timer) {
         wk->unk_004 += 1;
-        wk->unk_002[0] = 1;
-        wk->unk_028 = (s32) (wk->unk_028 & ~0xE);
-        wk->unk_028 = (s32) (wk->unk_028 | 0x4000);
+        wk->unk_002 = 1;
+        wk->disp_flags = (s32) (wk->disp_flags & ~0xE);
+        wk->disp_flags = (s32) (wk->disp_flags | 0x4000);
         dm06_id09_move(wk);
     }
 }
@@ -176,7 +176,7 @@ void dm06_id0e_init(PLW *wk) {
         fa_wk_28->v = (s32) (fa_wk_28->v & ~0xE);
         fa_wk_28->v = (s32) (fa_wk_28->v | 1);
         fa_wk_38->v = 0xC1200000;
-        wk->unk_002[0] = 1;
+        wk->unk_002 = 1;
         fa_wk_58->v = 0x3D000000;
         fa_wk_54->v = 0x3DF00000;
     }

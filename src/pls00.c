@@ -26,7 +26,7 @@ void pls00_mov(PLW *wk) {
     wk->pos_x = temp_s0->pos_x;
     if ((u8) temp_s0->unk_190[2] != 0) {
         wk->unk_004 += 1;
-        wk->unk_002[0] = 0;
+        wk->unk_002 = 0;
         return;
     }
     if ((temp_s0->unk_004 != 1) || (temp_s0->unk_005 != 0) || (temp_s0->unk_006 != 8) || (temp_s0->step >= 5) || ((u16) temp_s0->unk_200 != 5)) {

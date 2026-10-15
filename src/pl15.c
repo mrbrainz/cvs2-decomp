@@ -262,7 +262,7 @@ void pl15_sp02_em(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
         wk->step += 1;
         pl_char_set(wk, 2, 0);
-        wk->unk_01C = 2;
+        wk->timer = 2;
         return;
     }
     pl_char_move(wk);
@@ -355,7 +355,7 @@ void pl15_sp30();
 void pl15_sp30(PLW *wk) {
     wk->step += 1;
     wk->unk_1B7 = 0;
-    wk->unk_195[3] = 1;
+    wk->unk_196[2] = 1;
     wk->unk_3C2[1] = 0;
     super_add(wk, 4);
     wk->unk_3C0[0] = 0x1D;
@@ -748,7 +748,7 @@ void pl15_spc(PLW *wk) {
 void pl15_spc0();
 void pl15_spc0(PLW *wk) {
     wk->step += 1;
-    wk->unk_195[3] = 1;
+    wk->unk_196[2] = 1;
     wk->unk_1B7 = 1;
     super_add(wk, 4);
     pl_char_set(wk, 2, wk->unk_142 + 0x43);

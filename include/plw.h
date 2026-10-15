@@ -82,29 +82,42 @@ typedef struct PLW {
     /* @fields PLW size=0x5D0 */
     /* 0x000 */ s8 unk_000; /* pl_ck_sub: must be 1 for attacker (active?) */
     /* 0x001 */ s8 unk_001; /* character id (= chr_id, load_player); index into pl_piyo_ctr_tbl (damage_set) */
-    /* 0x002 */ s8 unk_002[0x1];
+    /* 0x002 */ s8 unk_002; /* pls0f/10/11 shells set it to 1 after ef_char_set */
     /* 0x003 */ u8 unk_003; /* at_shl_ck: != 0xFF => true (shell/projectile owner?) */
     /* 0x004 */ s8 unk_004; /* damage_set: set to 1 on hit (with unk_005 = 1, unk_006 = 0, step = 0) */
     /* 0x005 */ s8 unk_005; /* hit_check_sub: 1 or 3 => do not snapshot (keep_p1/2) */
     /* 0x006 */ s8 unk_006;
     /* 0x007 */ s8 step; /* sub-state index, pl22_win switches on it */
     /* 0x008 */ s8 unk_008[0xc];
-    /* 0x014 */ struct PLW *unk_014; /* m2c: PLW** loads (temp_a1/temp_s0 deref), void* stores, s32 ==0 tests -> pointer to another work */
+    /* 0x014 */ struct PLW *link; /* link to a partner work: efct/free14 spawners store the parent wk in the child; pl05 sp12/sp22/sp84 wait for it to clear (== 0); UNVERIFIED */
     /* 0x018 */ struct PLW *owner; /* calc_main: damage source when at_shl_ck(wk) (projectile's owner) */
-    /* 0x01C */ s16 unk_01C; /* m2c draft accesses (PLW *wk); type from load/store width */
-    /* 0x01E */ s16 unk_01E; /* m2c draft accesses (PLW *wk); type from load/store width */
-    /* 0x020 */ s8 unk_020[0x8];
-    /* 0x028 */ s32 unk_028; /* m2c draft accesses (PLW *wk); type from load/store width */
-    /* 0x02C */ s8 unk_02C[0x12];
+    /* 0x01C */ s16 timer; /* generic countdown (402 uses: x = timer - 1; timer = x; if x == 0) in pl, pls and dm files; dm03/dm06 compare with Sys+0xE; UNVERIFIED */
+    /* 0x01E */ s16 timer2; /* second countdown (set 0x1E/0x30, decremented like timer); UNVERIFIED */
+    /* 0x020 */ s8 unk_020; /* pls10/11: anim arg of ef_char_set (byte) */
+    /* 0x021 */ s8 unk_021; /* byte; m2c s8 accesses */
+    /* 0x022 */ s8 unk_022; /* pls10/11: anim arg of ef_char_set (byte) */
+    /* 0x023 */ s8 unk_023; /* byte; m2c s8 accesses */
+    /* 0x024 */ s8 unk_024; /* byte; m2c s8 accesses */
+    /* 0x025 */ s8 unk_025[0x3];
+    /* 0x028 */ s32 disp_flags; /* display flag word: continue.c sets 0x40421 on the fade_screen work; dm03/06/08 clear 0xE, set 0x4000; pls05/08 set 0x20; UNVERIFIED */
+    /* 0x02C */ void *unk_02C; /* m2c void** accesses on PLW vars (4) */
+    /* 0x030 */ s8 unk_030[0xe];
     /* 0x03E */ s16 pos_x; /* hit_range_ck adds box x offset */
     /* 0x040 */ s8 unk_040[0x2];
     /* 0x042 */ s16 pos_y; /* hit_range_ck adds box y offset */
     /* 0x044 */ s8 unk_044[0x1c];
-    /* 0x060 */ f32 unk_060; /* m2c draft accesses (PLW *wk); type from load/store width */
-    /* 0x064 */ s32 unk_064; /* m2c draft accesses (PLW *wk); type from load/store width */
-    /* 0x068 */ s32 unk_068; /* m2c draft accesses (PLW *wk); type from load/store width */
-    /* 0x06C */ s32 unk_06C; /* m2c draft accesses (PLW *wk); type from load/store width */
-    /* 0x070 */ s8 unk_070[0x20];
+    /* 0x060 */ f32 alpha; /* fade value: pls05/08/0a subtract 1/30, 1/16, 0.1 per frame next to timer; pls1b = 0.4 * parent; UNVERIFIED */
+    /* 0x064 */ s32 scale_x; /* = 0x3F800000 (1.0f bits) with 0x068/0x06C, 0 on spawn; UNVERIFIED */
+    /* 0x068 */ s32 scale_y; /* see scale_x; UNVERIFIED */
+    /* 0x06C */ s32 scale_z; /* see scale_x; UNVERIFIED */
+    /* 0x070 */ s8 unk_070[0x18];
+    /* 0x088 */ s16 unk_088; /* m2c s16 accesses (4) */
+    /* 0x08A */ s8 unk_08A[0x1];
+    /* 0x08B */ s8 unk_08B; /* byte */
+    /* 0x08C */ s8 unk_08C; /* efct_180450: = parent unk_548 (owner player slot?) */
+    /* 0x08D */ s8 unk_08D[0x1];
+    /* 0x08E */ s8 unk_08E; /* efct_180450: cleared on spawn */
+    /* 0x08F */ s8 unk_08F[0x1];
     /* 0x090 */ s32 unk_090; /* dm_rate_set: = dm_vector_tbl[.][0], negated when unk_185 == 0 (x speed?) */
     /* 0x094 */ s32 unk_094; /* dm_rate_set: = dm_vector_tbl[.][2] */
     /* 0x098 */ s32 unk_098; /* dm_rate_set: = dm_vector_tbl[.][1], negated when unk_185 == 0 (x accel?) */
@@ -112,7 +125,7 @@ typedef struct PLW {
     /* 0x0A0 */ CHAR_DATA *cd; /* &pl_table_bin[slot] (load_player, pl_local_work_init) */
     /* 0x0A4 */ s8 dir; /* non-zero mirrors box x offset (hit_range_ck); set from unk_1B6 (pl22_win0) */
     /* 0x0A5 */ s8 unk_0A5[0x1];
-    /* 0x0A6 */ s16 unk_0A6; /* m2c draft accesses (PLW *wk); type from load/store width */
+    /* 0x0A6 */ s16 disp_prio; /* pls0f/10/11 shells copy it from the parent PLW next to dir (draw priority/layer?); UNVERIFIED */
     /* 0x0A8 */ s8 unk_0A8[0x7];
     /* 0x0AF */ s8 unk_0AF; /* damage_set: index into hit_keeper[] */
     /* 0x0B0 */ s8 frm_03; /* char_set3: frame->unk_03 */
@@ -168,7 +181,8 @@ typedef struct PLW {
     /* 0x18F */ s8 unk_18F; /* damage_set: cleared on hit */
     /* 0x190 */ s8 unk_190[0x4];
     /* 0x194 */ s8 unk_194; /* damage_set: cleared on hit */
-    /* 0x195 */ s8 unk_195[0x5];
+    /* 0x195 */ s8 unk_195; /* byte */
+    /* 0x196 */ s8 unk_196[0x4];
     /* 0x19A */ u8 unk_19A; /* damage_set: cleared on hit if set */
     /* 0x19B */ s8 unk_19B[0x2];
     /* 0x19D */ u8 unk_19D; /* pl_ck_sub: defender; equal to atk->unk_0E => no hit (unless at_shl_ck) */
@@ -214,16 +228,16 @@ typedef struct PLW {
     /* 0x1F8 */ s8 unk_1F8[0x2];
     /* 0x1FA */ u8 unk_1FA; /* hit_back_sub: frames to skip moving x */
     /* 0x1FB */ u8 unk_1FB; /* damage_set: src non-zero skips the counter switch */
-    /* 0x1FC */ s16 unk_1FC; /* m2c draft accesses (PLW *wk); type from load/store width */
+    /* 0x1FC */ s16 wait_timer; /* countdown (= 0xB4 = 180, 8, or pl_speech(wk, frm_03)); pl11/pl1f set it from unk_49A & 0xF; UNVERIFIED */
     /* 0x1FE */ s8 unk_1FE[0x2];
     /* 0x200 */ s16 unk_200; /* cmd_sp_upper_ck: set to 3 */
-    /* 0x202 */ s8 unk_202[0x2];
-    /* 0x204 */ u16 unk_204; /* pl02/pl0a/pl12: bit tests 0x10/0x200/0x400/0x700 (u16 lhu); pl0e stores 0 (sh) */
-    /* 0x206 */ u16 unk_206; /* m2c draft accesses (PLW *wk); type from load/store width */
+    /* 0x202 */ s16 unk_202; /* m2c s16 accesses (5) */
+    /* 0x204 */ u16 unk_204; /* input bits (u16 lhu): & 0x700 == 0x400, & 0x200/0x400/0x10, paired with unk_4F4/unk_4F8 in pl02/pl0a/pl12; pl0e stores 0 (sh); UNVERIFIED */
+    /* 0x206 */ u16 unk_206; /* input/state bits: & 1 allows guard (with unk_159), 0x700, 0x70, 8, 4, 0x8000 tested; UNVERIFIED */
     /* 0x208 */ s16 unk_208; /* calc_main: groove-mode flag (max/rage?) for groups 3-5 */
     /* 0x20A */ s16 unk_20A; /* damage_set: = pl_piyo_ctr_tbl[unk_001], then 180 (stun timer?) */
     /* 0x20C */ s8 unk_20C[0x2];
-    /* 0x20E */ s16 unk_20E; /* m2c draft accesses (PLW *wk); type from load/store width */
+    /* 0x20E */ s16 ground_y; /* floor height: pl06/pl26/pl2a compare pos_y with it (landing, +8/+0x28 margins), pl2a sets pos_y = ground_y; UNVERIFIED */
     /* 0x210 */ s16 anim_kind; /* pl_char_set: kind (index into anim_kinds) */
     /* 0x212 */ s8 unk_212[0x2];
     /* 0x214 */ s16 hit_x_other; /* hit_range_ck: world x of the other box (written on the 2nd PLW arg) */
@@ -244,7 +258,7 @@ typedef struct PLW {
     /* 0x258 */ s8 unk_258[0x80];
     /* 0x2D8 */ s8 unk_2D8[4]; /* cmd_sp_upper_ck: passed to cmd_236236p_check/combo_punch; size unknown */
     /* 0x2DC */ s8 unk_2DC[0xa8];
-    /* 0x384 */ void *unk_384; /* m2c draft accesses (PLW *wk); type from load/store width */
+    /* 0x384 */ void *rate_tbl; /* velocity table: pl24 loads unk_090/094/098/09C from +0x10/+0x14/+0x18/+0x1C (s32, like dm_vector_tbl); UNVERIFIED */
     /* 0x388 */ s8 unk_388[0x10];
     /* 0x398 */ ATKBOX *hit_atk; /* defender: attack entry that hit (pl_ck_sub); hit_checker -> dm_data_set if set */
     /* 0x39C */ struct PLW *hit_from; /* defender: attacking PLW (pl_ck_sub) */
@@ -261,21 +275,24 @@ typedef struct PLW {
     /* 0x3C7 */ u8 unk_3C7; /* pl08 type3_win/type00_app/nage_* table index (lbu) */
     /* 0x3C8 */ s8 unk_3C8[0x1];
     /* 0x3C9 */ u8 unk_3C9; /* pl0a type0x_app/nage_dead table index (lbu) */
-    /* 0x3CA */ s8 unk_3CA[0xd0];
-    /* 0x49A */ s16 unk_49A; /* m2c draft accesses (PLW *wk); type from load/store width */
+    /* 0x3CA */ s8 unk_3CA[0xa];
+    /* 0x3D4 */ s16 unk_3D4; /* pl2f: s16 countdown (-1, x1.5); pl1e stores s32 0 over 0x3D4..0x3D7 (per-char scratch, left as M2C_FIELD) */
+    /* 0x3D6 */ s8 unk_3D6; /* pl2f: s8 countdown next to unk_3D4 */
+    /* 0x3D7 */ s8 unk_3D7[0xc3];
+    /* 0x49A */ s16 unk_49A; /* pl11/pl1f: wait_timer = unk_49A & 0xF when unk_549 != 0; UNVERIFIED */
     /* 0x49C */ s8 unk_49C[0x9];
     /* 0x4A5 */ u8 unk_4A5; /* em_read62 decrements (lbu); em_184520 compares as u8 */
     /* 0x4A6 */ s8 unk_4A6[0xc];
     /* 0x4B2 */ u8 unk_4B2; /* em_reada0/a4 read with lbu */
     /* 0x4B3 */ s8 unk_4B3[0x41];
-    /* 0x4F4 */ u16 unk_4F4; /* m2c draft accesses (PLW *wk); type from load/store width */
+    /* 0x4F4 */ u16 unk_4F4; /* input bits: low nibble == 0/2/6 (lever?), 0x110, 0x400, 0x440 tested; UNVERIFIED */
     /* 0x4F6 */ s8 unk_4F6[0x2];
-    /* 0x4F8 */ u16 unk_4F8; /* m2c draft accesses (PLW *wk); type from load/store width */
+    /* 0x4F8 */ u16 unk_4F8; /* input bits: & 0x700 == 0x400/0x200, & 0x200/0x400, with unk_204; UNVERIFIED */
     /* 0x4FA */ s8 unk_4FA[0x4];
-    /* 0x4FE */ u16 unk_4FE; /* m2c draft accesses (PLW *wk); type from load/store width */
+    /* 0x4FE */ u16 unk_4FE; /* input bits: & 0x770 gated by unk_549 == 0; UNVERIFIED */
     /* 0x500 */ u16 unk_500; /* grd_enable_ck: bit 3 enables guarding when unk_549 == 0 (input flags? UNVERIFIED) */
     /* 0x502 */ s8 unk_502[0x2];
-    /* 0x504 */ u16 unk_504; /* m2c draft accesses (PLW *wk); type from load/store width */
+    /* 0x504 */ u16 unk_504; /* input bits: & 0x77F, & 0x20 gated by unk_549 == 0; UNVERIFIED */
     /* 0x506 */ s8 unk_506[0x42];
     /* 0x548 */ s8 unk_548; /* calc_main: index into vital_buff0 (player slot?) */
     /* 0x549 */ s8 unk_549; /* atck_calc: chars 0x2D/0x2E with this set => x150% */
@@ -283,7 +300,7 @@ typedef struct PLW {
     /* 0x54B */ s8 unk_54B[0x1];
     /* 0x54C */ u8 *data_base; /* load_player: RAM_FREE_WORK_START + slot * 0x180000 + 0x200000 */
     /* 0x550 */ s8 unk_550[0x6];
-    /* 0x556 */ s16 unk_556; /* m2c draft accesses (PLW *wk); type from load/store width */
+    /* 0x556 */ s16 unk_556; /* pl_266FC0: cleared with unk_1E2/unk_208 when unk_1E9 == 3 (groove gauge state?); UNVERIFIED */
     /* 0x558 */ s8 unk_558[0x78];
     /* @end PLW */
 } PLW;
@@ -294,29 +311,40 @@ typedef struct PLW {
 /* @checks PLW */
 PLW_CHECK(PLW, unk_000, 0x0);
 PLW_CHECK(PLW, unk_001, 0x1);
+PLW_CHECK(PLW, unk_002, 0x2);
 PLW_CHECK(PLW, unk_003, 0x3);
 PLW_CHECK(PLW, unk_004, 0x4);
 PLW_CHECK(PLW, unk_005, 0x5);
 PLW_CHECK(PLW, unk_006, 0x6);
 PLW_CHECK(PLW, step, 0x7);
-PLW_CHECK(PLW, unk_014, 0x14);
+PLW_CHECK(PLW, link, 0x14);
 PLW_CHECK(PLW, owner, 0x18);
-PLW_CHECK(PLW, unk_01C, 0x1c);
-PLW_CHECK(PLW, unk_01E, 0x1e);
-PLW_CHECK(PLW, unk_028, 0x28);
+PLW_CHECK(PLW, timer, 0x1c);
+PLW_CHECK(PLW, timer2, 0x1e);
+PLW_CHECK(PLW, unk_020, 0x20);
+PLW_CHECK(PLW, unk_021, 0x21);
+PLW_CHECK(PLW, unk_022, 0x22);
+PLW_CHECK(PLW, unk_023, 0x23);
+PLW_CHECK(PLW, unk_024, 0x24);
+PLW_CHECK(PLW, disp_flags, 0x28);
+PLW_CHECK(PLW, unk_02C, 0x2c);
 PLW_CHECK(PLW, pos_x, 0x3e);
 PLW_CHECK(PLW, pos_y, 0x42);
-PLW_CHECK(PLW, unk_060, 0x60);
-PLW_CHECK(PLW, unk_064, 0x64);
-PLW_CHECK(PLW, unk_068, 0x68);
-PLW_CHECK(PLW, unk_06C, 0x6c);
+PLW_CHECK(PLW, alpha, 0x60);
+PLW_CHECK(PLW, scale_x, 0x64);
+PLW_CHECK(PLW, scale_y, 0x68);
+PLW_CHECK(PLW, scale_z, 0x6c);
+PLW_CHECK(PLW, unk_088, 0x88);
+PLW_CHECK(PLW, unk_08B, 0x8b);
+PLW_CHECK(PLW, unk_08C, 0x8c);
+PLW_CHECK(PLW, unk_08E, 0x8e);
 PLW_CHECK(PLW, unk_090, 0x90);
 PLW_CHECK(PLW, unk_094, 0x94);
 PLW_CHECK(PLW, unk_098, 0x98);
 PLW_CHECK(PLW, unk_09C, 0x9c);
 PLW_CHECK(PLW, cd, 0xa0);
 PLW_CHECK(PLW, dir, 0xa4);
-PLW_CHECK(PLW, unk_0A6, 0xa6);
+PLW_CHECK(PLW, disp_prio, 0xa6);
 PLW_CHECK(PLW, unk_0AF, 0xaf);
 PLW_CHECK(PLW, frm_03, 0xb0);
 PLW_CHECK(PLW, frm_02, 0xb1);
@@ -359,6 +387,7 @@ PLW_CHECK(PLW, unk_18B, 0x18b);
 PLW_CHECK(PLW, unk_18E, 0x18e);
 PLW_CHECK(PLW, unk_18F, 0x18f);
 PLW_CHECK(PLW, unk_194, 0x194);
+PLW_CHECK(PLW, unk_195, 0x195);
 PLW_CHECK(PLW, unk_19A, 0x19a);
 PLW_CHECK(PLW, unk_19D, 0x19d);
 PLW_CHECK(PLW, unk_1A1, 0x1a1);
@@ -388,13 +417,14 @@ PLW_CHECK(PLW, unk_1ED, 0x1ed);
 PLW_CHECK(PLW, unk_1F7, 0x1f7);
 PLW_CHECK(PLW, unk_1FA, 0x1fa);
 PLW_CHECK(PLW, unk_1FB, 0x1fb);
-PLW_CHECK(PLW, unk_1FC, 0x1fc);
+PLW_CHECK(PLW, wait_timer, 0x1fc);
 PLW_CHECK(PLW, unk_200, 0x200);
+PLW_CHECK(PLW, unk_202, 0x202);
 PLW_CHECK(PLW, unk_204, 0x204);
 PLW_CHECK(PLW, unk_206, 0x206);
 PLW_CHECK(PLW, unk_208, 0x208);
 PLW_CHECK(PLW, unk_20A, 0x20a);
-PLW_CHECK(PLW, unk_20E, 0x20e);
+PLW_CHECK(PLW, ground_y, 0x20e);
 PLW_CHECK(PLW, anim_kind, 0x210);
 PLW_CHECK(PLW, hit_x_other, 0x214);
 PLW_CHECK(PLW, hit_x_self, 0x216);
@@ -409,7 +439,7 @@ PLW_CHECK(PLW, unk_250, 0x250);
 PLW_CHECK(PLW, unk_251, 0x251);
 PLW_CHECK(PLW, unk_257, 0x257);
 PLW_CHECK(PLW, unk_2D8, 0x2d8);
-PLW_CHECK(PLW, unk_384, 0x384);
+PLW_CHECK(PLW, rate_tbl, 0x384);
 PLW_CHECK(PLW, hit_atk, 0x398);
 PLW_CHECK(PLW, hit_from, 0x39c);
 PLW_CHECK(PLW, anim_kinds, 0x3a0);
@@ -421,6 +451,8 @@ PLW_CHECK(PLW, unk_3C0, 0x3c0);
 PLW_CHECK(PLW, unk_3C4, 0x3c4);
 PLW_CHECK(PLW, unk_3C7, 0x3c7);
 PLW_CHECK(PLW, unk_3C9, 0x3c9);
+PLW_CHECK(PLW, unk_3D4, 0x3d4);
+PLW_CHECK(PLW, unk_3D6, 0x3d6);
 PLW_CHECK(PLW, unk_49A, 0x49a);
 PLW_CHECK(PLW, unk_4A5, 0x4a5);
 PLW_CHECK(PLW, unk_4B2, 0x4b2);

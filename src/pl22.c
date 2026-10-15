@@ -63,8 +63,8 @@ void pl22_appear2();
 void pl22_appear2(PLW *wk) {
     s16 temp_v0;
 
-    temp_v0 = wk->unk_01C - 1;
-    wk->unk_01C = temp_v0;
+    temp_v0 = wk->timer - 1;
+    wk->timer = temp_v0;
     if ((s16) temp_v0 <= 0) {
         wk->step += 1;
         pl_char_set(wk, 0, 0x52);
@@ -82,7 +82,7 @@ void pl22_appear3(PLW *wk) {
         wk->step = 0;
         wk->unk_1B4[0] = 0;
         pl_char_set(wk, 0, 0);
-        wk->unk_020[1] = 0;
+        wk->unk_021 = 0;
         return;
     }
     pl_char_move(wk);
@@ -415,8 +415,8 @@ void pl22_sp43(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 == 1) {
         wk->frm_03 = 0;
-        temp_v1 = wk->unk_01C - 1;
-        wk->unk_01C = temp_v1;
+        temp_v1 = wk->timer - 1;
+        wk->timer = temp_v1;
         if ((s16) temp_v1 == 0) {
             wk->step += 1;
             pl_char_set(wk, 2, wk->unk_142 + 0x25);
@@ -589,7 +589,7 @@ void pl22_sp83(PLW *wk) {
     if (wk->frm_03 == 1) {
         wk->frm_03 = 0;
         wk->step += 1;
-        wk->unk_01C = 0x58;
+        wk->timer = 0x58;
         if (pshl22_set(wk, 0xB) != 0) {
             wk->unk_1D6 += 1;
         }
@@ -696,9 +696,9 @@ void pl22_nage2(PLW *wk) {
 void pl22_K_nage0();
 void pl22_K_nage0(PLW *wk) {
     wk->step += 1;
-    wk->unk_1FC = 0xB4;
-    wk->unk_01C = 0;
-    wk->unk_01E = 0;
+    wk->wait_timer = 0xB4;
+    wk->timer = 0;
+    wk->timer2 = 0;
     pl_char_set(wk, 2, 1);
     pl22_K_nage1(wk);
 }

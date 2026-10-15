@@ -23,7 +23,7 @@ INCLUDE_ASM("asm/nonmatchings/dm03", dm03_scl_set);
 INCLUDE_ASM("asm/nonmatchings/dm03", dm03_alp_set);
 
 void dm03_mv(PLW *wk) {
-    dm03_id_jmp__168[wk->unk_020[3]]();
+    dm03_id_jmp__168[wk->unk_023]();
 }
 
 extern void (*dm03_id00_jmp__173[2])();
@@ -156,7 +156,7 @@ void dm03_id0b_init(PLW *wk) {
     fa_wk_28 = (void *)wk;
     fa_wk_1C = (void *)wk;
     if (M2C_FIELD(Sys, s16 *, 0xE) >= fa_wk_1C->v) {
-        wk->unk_002[0] = 1;
+        wk->unk_002 = 1;
         wk->unk_004 += 1;
         fa_wk_28->v = (s32) (fa_wk_28->v & ~0xE);
         fa_wk_1C->v = 1;
@@ -238,11 +238,11 @@ void dm03_id12(PLW *wk) {
 
 void dm03_id12_init();
 void dm03_id12_init(PLW *wk) {
-    if (M2C_FIELD(Sys, s16 *, 0xE) >= wk->unk_01C) {
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= wk->timer) {
         wk->unk_004 += 1;
-        wk->unk_002[0] = 1;
-        wk->unk_028 = (s32) (wk->unk_028 & ~0xE);
-        wk->unk_028 = (s32) (wk->unk_028 | 0x4000);
+        wk->unk_002 = 1;
+        wk->disp_flags = (s32) (wk->disp_flags & ~0xE);
+        wk->disp_flags = (s32) (wk->disp_flags | 0x4000);
         dm03_id12_move(wk);
     }
 }

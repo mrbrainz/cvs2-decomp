@@ -23,15 +23,15 @@ s32 pshl21_set(PLW *arg0, s32 arg1) {
         M2C_FIELD(temp_v0, void (**)(), 0x10) = pshl21_00_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) arg0->unk_001;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
+        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->unk_08E = 0;
+        temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_142 = (u8) arg0->unk_142;
         temp_v0->unk_0AF = (s8) arg0->unk_0AF;
         temp_v0->unk_15A = (s16) arg0->unk_15A;
         temp_v0->unk_15C = (u8) arg0->unk_15C;
         temp_v0->unk_000 = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = 2;
+        temp_v0->unk_024 = 2;
     }
     arg0->shell = temp_v0;
     return (s32) temp_v0;

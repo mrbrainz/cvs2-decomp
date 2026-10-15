@@ -24,15 +24,15 @@ s32 pshl2c_set(PLW *arg0, s32 arg1) {
         M2C_FIELD(temp_v0, void (**)(), 0x10) = pshl2c_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) arg0->unk_001;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
+        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->unk_08E = 0;
+        temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_142 = (u8) arg0->unk_142;
         temp_v0->unk_15C = (u8) arg0->unk_15C;
         temp_v0->unk_0AF = (s8) arg0->unk_0AF;
         temp_v0->unk_15A = (s16) arg0->unk_15A;
         temp_v0->unk_000 = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) arg0->unk_020[4];
+        temp_v0->unk_024 = (s8) arg0->unk_024;
         arg0->unk_1D6 += 1;
     }
     arg0->shell = temp_v0;
@@ -42,7 +42,7 @@ s32 pshl2c_set(PLW *arg0, s32 arg1) {
 extern void (*pshl2c_jmp_tbl__44[])();
 void pshl2c_move();
 void pshl2c_move(PLW *wk) {
-    pshl2c_jmp_tbl__44[wk->unk_020[0]]();
+    pshl2c_jmp_tbl__44[wk->unk_020]();
 }
 
 extern void (*pshl2c_00_jmp_tbl__49[])();
@@ -60,7 +60,7 @@ INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_00_int);
 extern void (*pshl2c_00_jmp_tbl__71[])();
 void pshl2c_00_mov();
 void pshl2c_00_mov(PLW *wk) {
-    wk->unk_002[0] = wk->owner->unk_002[0];
+    wk->unk_002 = wk->owner->unk_002;
     pshl2c_00_jmp_tbl__71[wk->step]();
 }
 
@@ -73,7 +73,7 @@ void pshl2c_001(PLW *wk) {
         wk->step += 1;
         wk->unk_090 = -wk->unk_090;
         wk->unk_094 = -wk->unk_094;
-        wk->unk_01C = 0x1E;
+        wk->timer = 0x1E;
     }
 }
 
@@ -84,12 +84,12 @@ void pshl2c_002(PLW *wk) {
     shell_char_move();
     M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
     M2C_FIELD(wk, s32 *, 0x40) = (s32) (M2C_FIELD(wk, s32 *, 0x40) + wk->unk_094);
-    temp_v1 = wk->unk_01C - 1;
-    wk->unk_01C = temp_v1;
+    temp_v1 = wk->timer - 1;
+    wk->timer = temp_v1;
     if ((s16) temp_v1 == 0) {
         wk->unk_004 += 1;
         wk->step = 0;
-        wk->unk_002[0] = 0;
+        wk->unk_002 = 0;
     }
 }
 
@@ -104,7 +104,7 @@ void pshl2c_005(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
         wk->unk_004 += 1;
         wk->step = 0;
-        wk->unk_002[0] = 0;
+        wk->unk_002 = 0;
     }
 }
 
@@ -163,7 +163,7 @@ INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_01_int);
 extern void (*pshl2c_01_jmp_tbl__176[])();
 void pshl2c_01_mov();
 void pshl2c_01_mov(PLW *wk) {
-    wk->unk_002[0] = wk->owner->unk_002[0];
+    wk->unk_002 = wk->owner->unk_002;
     pshl2c_01_jmp_tbl__176[wk->step]();
 }
 
@@ -181,12 +181,12 @@ void pshl2c_102(PLW *wk) {
         M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
         M2C_FIELD(wk, s32 *, 0x40) = (s32) (M2C_FIELD(wk, s32 *, 0x40) + wk->unk_094);
     }
-    temp_v1 = wk->unk_01C - 1;
-    wk->unk_01C = temp_v1;
+    temp_v1 = wk->timer - 1;
+    wk->timer = temp_v1;
     if ((s16) temp_v1 == 0) {
         wk->unk_004 += 1;
         wk->step = 0;
-        wk->unk_002[0] = 0;
+        wk->unk_002 = 0;
     }
 }
 
@@ -248,7 +248,7 @@ void pshl2c_02_mov(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_200);
 
 void pshl2c_201(PLW *wk) {
-    wk->unk_002[0] = 0;
+    wk->unk_002 = 0;
     wk->unk_004 = 2;
     wk->unk_000 = 2;
 }
@@ -259,7 +259,7 @@ void pshl2c_02_die(PLW *wk) {
 
     temp_a1 = wk->owner;
     wk->unk_004 += 1;
-    wk->unk_002[0] = 0;
+    wk->unk_002 = 0;
     temp_a1->unk_1D6 -= 1;
     temp_a1->shell = 0;
 }

@@ -14,20 +14,20 @@ s32 pshl05_set(PLW *arg0, s32 arg1, s32 arg2) {
     temp_v0 = (void *) (Pull_hitck(0, 0x80, 0));
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, void (**)(), 0x10) = pshl05_move;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = (s8) arg2;
+        temp_v0->unk_020 = (s8) arg1;
+        temp_v0->unk_021 = (s8) arg2;
         temp_v0->unk_142 = (u8) arg0->unk_142;
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        temp_v0->unk_08E = 0;
         arg0->unk_1D6 += 1;
-        arg0->unk_014 = temp_v0;
+        arg0->link = temp_v0;
         temp_v0->owner = arg0;
         temp_v0->unk_0AF = (s8) arg0->unk_0AF;
         temp_v0->unk_15A = (s16) arg0->unk_15A;
         temp_v0->unk_15C = (u8) arg0->unk_15C;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
+        temp_v0->unk_08C = (s8) arg0->unk_548;
         temp_v0->unk_001 = (s8) arg0->unk_001;
         temp_v0->unk_000 = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = 2;
+        temp_v0->unk_024 = 2;
     }
     arg0->shell = temp_v0;
     return (s32) temp_v0;
@@ -40,7 +40,7 @@ void pshl05_move(PLW *wk) {
         Push_hitck();
         return;
     }
-    pshl05_jmp_tbl__44[wk->unk_020[0]]();
+    pshl05_jmp_tbl__44[wk->unk_020]();
 }
 
 void type00_move_0029D350(PLW *wk) {
@@ -54,7 +54,7 @@ void type00_mov_0029D520(PLW *wk) {
     shell_char_move();
     pl_rate_add_x(wk);
     if (screen_lr_ck(wk) == 0) {
-        wk->unk_002[0] = 0;
+        wk->unk_002 = 0;
         wk->unk_004 += 1;
         wk->unk_005 = 0;
         wk->unk_000 = 2;
@@ -194,8 +194,8 @@ void pshl05_die_mov(PLW *wk) {
     fa_temp_v1_14 = (void *)temp_v1;
     if ((s8) wk->frm_flags < 0) {
         wk->unk_004 += 1;
-        wk->unk_002[0] = 0;
-        if (wk == temp_v1->unk_014) {
+        wk->unk_002 = 0;
+        if (wk == temp_v1->link) {
             fa_temp_v1_14->v = 0;
         }
     }
@@ -211,7 +211,7 @@ void type01_die_0029E2A0(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/pshl05", type01_die_int);
 
 void pshl05_ers(PLW *wk) {
-    wk->unk_002[0] = 0;
+    wk->unk_002 = 0;
     Push_hitck();
 }
 

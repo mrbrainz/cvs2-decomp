@@ -1,29 +1,40 @@
 # PLW field list -> include/plw.h via tools/gen_struct.py. Names UNVERIFIED unless noted; evidence in comments / NOTES.md.
 0x000 s8 unk_000            # pl_ck_sub: must be 1 for attacker (active?)
 0x001 s8 unk_001            # character id (= chr_id, load_player); index into pl_piyo_ctr_tbl (damage_set)
+0x002 s8 unk_002            # pls0f/10/11 shells set it to 1 after ef_char_set
 0x003 u8 unk_003            # at_shl_ck: != 0xFF => true (shell/projectile owner?)
 0x004 s8 unk_004            # damage_set: set to 1 on hit (with unk_005 = 1, unk_006 = 0, step = 0)
 0x005 s8 unk_005            # hit_check_sub: 1 or 3 => do not snapshot (keep_p1/2)
 0x006 s8 unk_006
 0x007 s8 step               # sub-state index, pl22_win switches on it
-0x014 PLW* unk_014            # m2c: PLW** loads (temp_a1/temp_s0 deref), void* stores, s32 ==0 tests -> pointer to another work
+0x014 PLW* link             # link to a partner work: efct/free14 spawners store the parent wk in the child; pl05 sp12/sp22/sp84 wait for it to clear (== 0); UNVERIFIED
 0x018 PLW* owner             # calc_main: damage source when at_shl_ck(wk) (projectile's owner)
-0x01C s16 unk_01C           # m2c draft accesses (PLW *wk); type from load/store width
-0x01E s16 unk_01E           # m2c draft accesses (PLW *wk); type from load/store width
-0x028 s32 unk_028           # m2c draft accesses (PLW *wk); type from load/store width
+0x01C s16 timer             # generic countdown (402 uses: x = timer - 1; timer = x; if x == 0) in pl, pls and dm files; dm03/dm06 compare with Sys+0xE; UNVERIFIED
+0x01E s16 timer2            # second countdown (set 0x1E/0x30, decremented like timer); UNVERIFIED
+0x020 s8 unk_020            # pls10/11: anim arg of ef_char_set (byte)
+0x021 s8 unk_021            # byte; m2c s8 accesses
+0x022 s8 unk_022            # pls10/11: anim arg of ef_char_set (byte)
+0x023 s8 unk_023            # byte; m2c s8 accesses
+0x024 s8 unk_024            # byte; m2c s8 accesses
+0x028 s32 disp_flags        # display flag word: continue.c sets 0x40421 on the fade_screen work; dm03/06/08 clear 0xE, set 0x4000; pls05/08 set 0x20; UNVERIFIED
+0x02C void* unk_02C         # m2c void** accesses on PLW vars (4)
 0x03E s16 pos_x             # hit_range_ck adds box x offset
 0x042 s16 pos_y             # hit_range_ck adds box y offset
-0x060 f32 unk_060           # m2c draft accesses (PLW *wk); type from load/store width
-0x064 s32 unk_064           # m2c draft accesses (PLW *wk); type from load/store width
-0x068 s32 unk_068           # m2c draft accesses (PLW *wk); type from load/store width
-0x06C s32 unk_06C           # m2c draft accesses (PLW *wk); type from load/store width
+0x060 f32 alpha             # fade value: pls05/08/0a subtract 1/30, 1/16, 0.1 per frame next to timer; pls1b = 0.4 * parent; UNVERIFIED
+0x064 s32 scale_x           # = 0x3F800000 (1.0f bits) with 0x068/0x06C, 0 on spawn; UNVERIFIED
+0x068 s32 scale_y           # see scale_x; UNVERIFIED
+0x06C s32 scale_z           # see scale_x; UNVERIFIED
+0x088 s16 unk_088           # m2c s16 accesses (4)
+0x08B s8 unk_08B            # byte
+0x08C s8 unk_08C            # efct_180450: = parent unk_548 (owner player slot?)
+0x08E s8 unk_08E            # efct_180450: cleared on spawn
 0x090 s32 unk_090            # dm_rate_set: = dm_vector_tbl[.][0], negated when unk_185 == 0 (x speed?)
 0x094 s32 unk_094            # dm_rate_set: = dm_vector_tbl[.][2]
 0x098 s32 unk_098            # dm_rate_set: = dm_vector_tbl[.][1], negated when unk_185 == 0 (x accel?)
 0x09C s32 unk_09C            # dm_rate_set: = dm_vector_tbl[.][3]
 0x0A0 CHAR_DATA* cd          # &pl_table_bin[slot] (load_player, pl_local_work_init)
 0x0A4 s8 dir                # non-zero mirrors box x offset (hit_range_ck); set from unk_1B6 (pl22_win0)
-0x0A6 s16 unk_0A6           # m2c draft accesses (PLW *wk); type from load/store width
+0x0A6 s16 disp_prio         # pls0f/10/11 shells copy it from the parent PLW next to dir (draw priority/layer?); UNVERIFIED
 0x0AF s8 unk_0AF            # damage_set: index into hit_keeper[]
 0x0B0 s8 frm_03             # char_set3: frame->unk_03
 0x0B1 s8 frm_02             # char_set3: frame->unk_02
@@ -66,6 +77,7 @@
 0x18E s8 unk_18E            # damage_set: guard flag? 1 on guard, 0 on hit/crush
 0x18F s8 unk_18F            # damage_set: cleared on hit
 0x194 s8 unk_194            # damage_set: cleared on hit
+0x195 s8 unk_195            # byte
 0x19A u8 unk_19A            # damage_set: cleared on hit if set
 0x19D u8 unk_19D            # pl_ck_sub: defender; equal to atk->unk_0E => no hit (unless at_shl_ck)
 0x1A1 u8 unk_1A1            # hs_timer_set: defender non-zero => hitstop at least 16
@@ -95,13 +107,14 @@
 0x1F7 u8 unk_1F7            # total_calc: both players 0 => low-vital announcer voice allowed
 0x1FA u8 unk_1FA            # hit_back_sub: frames to skip moving x
 0x1FB u8 unk_1FB            # damage_set: src non-zero skips the counter switch
-0x1FC s16 unk_1FC           # m2c draft accesses (PLW *wk); type from load/store width
+0x1FC s16 wait_timer        # countdown (= 0xB4 = 180, 8, or pl_speech(wk, frm_03)); pl11/pl1f set it from unk_49A & 0xF; UNVERIFIED
 0x200 s16 unk_200           # cmd_sp_upper_ck: set to 3
-0x204 u16 unk_204           # pl02/pl0a/pl12: bit tests 0x10/0x200/0x400/0x700 (u16 lhu); pl0e stores 0 (sh)
-0x206 u16 unk_206           # m2c draft accesses (PLW *wk); type from load/store width
+0x202 s16 unk_202           # m2c s16 accesses (5)
+0x204 u16 unk_204           # input bits (u16 lhu): & 0x700 == 0x400, & 0x200/0x400/0x10, paired with unk_4F4/unk_4F8 in pl02/pl0a/pl12; pl0e stores 0 (sh); UNVERIFIED
+0x206 u16 unk_206           # input/state bits: & 1 allows guard (with unk_159), 0x700, 0x70, 8, 4, 0x8000 tested; UNVERIFIED
 0x208 s16 unk_208           # calc_main: groove-mode flag (max/rage?) for groups 3-5
 0x20A s16 unk_20A           # damage_set: = pl_piyo_ctr_tbl[unk_001], then 180 (stun timer?)
-0x20E s16 unk_20E           # m2c draft accesses (PLW *wk); type from load/store width
+0x20E s16 ground_y          # floor height: pl06/pl26/pl2a compare pos_y with it (landing, +8/+0x28 margins), pl2a sets pos_y = ground_y; UNVERIFIED
 0x210 s16 anim_kind         # pl_char_set: kind (index into anim_kinds)
 0x214 s16 hit_x_other       # hit_range_ck: world x of the other box (written on the 2nd PLW arg)
 0x216 s16 hit_x_self
@@ -116,7 +129,7 @@
 0x251 s8 unk_251            # damage_set: 1 / -1 on counters
 0x257 s8 unk_257            # grd_enable_ck: cleared
 0x2D8 s8 unk_2D8[4]         # cmd_sp_upper_ck: passed to cmd_236236p_check/combo_punch; size unknown
-0x384 void* unk_384         # m2c draft accesses (PLW *wk); type from load/store width
+0x384 void* rate_tbl        # velocity table: pl24 loads unk_090/094/098/09C from +0x10/+0x14/+0x18/+0x1C (s32, like dm_vector_tbl); UNVERIFIED
 0x398 ATKBOX* hit_atk       # defender: attack entry that hit (pl_ck_sub); hit_checker -> dm_data_set if set
 0x39C PLW* hit_from         # defender: attacking PLW (pl_ck_sub)
 0x3A0 u32* anim_kinds       # pl_type_set: anim file + u32[0]; offsets of per-kind frame-offset lists
@@ -128,16 +141,18 @@
 0x3C4 u8 unk_3C4            # pl16 type0x_app tables index (lbu, ty03_app00); pl1e sets 1
 0x3C7 u8 unk_3C7            # pl08 type3_win/type00_app/nage_* table index (lbu)
 0x3C9 u8 unk_3C9            # pl0a type0x_app/nage_dead table index (lbu)
-0x49A s16 unk_49A           # m2c draft accesses (PLW *wk); type from load/store width
+0x3D4 s16 unk_3D4           # pl2f: s16 countdown (-1, x1.5); pl1e stores s32 0 over 0x3D4..0x3D7 (per-char scratch, left as M2C_FIELD)
+0x3D6 s8 unk_3D6            # pl2f: s8 countdown next to unk_3D4
+0x49A s16 unk_49A           # pl11/pl1f: wait_timer = unk_49A & 0xF when unk_549 != 0; UNVERIFIED
 0x4A5 u8 unk_4A5            # em_read62 decrements (lbu); em_184520 compares as u8
 0x4B2 u8 unk_4B2            # em_reada0/a4 read with lbu
-0x4F4 u16 unk_4F4           # m2c draft accesses (PLW *wk); type from load/store width
-0x4F8 u16 unk_4F8           # m2c draft accesses (PLW *wk); type from load/store width
-0x4FE u16 unk_4FE           # m2c draft accesses (PLW *wk); type from load/store width
+0x4F4 u16 unk_4F4           # input bits: low nibble == 0/2/6 (lever?), 0x110, 0x400, 0x440 tested; UNVERIFIED
+0x4F8 u16 unk_4F8           # input bits: & 0x700 == 0x400/0x200, & 0x200/0x400, with unk_204; UNVERIFIED
+0x4FE u16 unk_4FE           # input bits: & 0x770 gated by unk_549 == 0; UNVERIFIED
 0x500 u16 unk_500           # grd_enable_ck: bit 3 enables guarding when unk_549 == 0 (input flags? UNVERIFIED)
-0x504 u16 unk_504           # m2c draft accesses (PLW *wk); type from load/store width
+0x504 u16 unk_504           # input bits: & 0x77F, & 0x20 gated by unk_549 == 0; UNVERIFIED
 0x548 s8 unk_548            # calc_main: index into vital_buff0 (player slot?)
 0x549 s8 unk_549            # atck_calc: chars 0x2D/0x2E with this set => x150%
 0x54A s8 chr_id             # load_player: character 0..47 (copied to unk_001; indexes pl_*_tbl)
 0x54C u8* data_base         # load_player: RAM_FREE_WORK_START + slot * 0x180000 + 0x200000
-0x556 s16 unk_556           # m2c draft accesses (PLW *wk); type from load/store width
+0x556 s16 unk_556           # pl_266FC0: cleared with unk_1E2/unk_208 when unk_1E9 == 3 (groove gauge state?); UNVERIFIED

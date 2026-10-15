@@ -17,12 +17,12 @@ void darkness_set(void *arg0) {
         temp_v0->unk_0AF = (s8) M2C_FIELD(arg0, s8 *, 0xAF);
         temp_v0->unk_15A = (s16) M2C_FIELD(arg0, s16 *, 0x15A);
         temp_v0->unk_15C = (u8) M2C_FIELD(arg0, u8 *, 0x15C);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 1;
+        temp_v0->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->unk_08E = 1;
         temp_v0->unk_001 = (s8) M2C_FIELD(arg0, s8 *, 1);
         temp_v0->unk_000 = 1;
         M2C_FIELD(temp_v0, s8 *, 0x14A) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = 2;
+        temp_v0->unk_024 = 2;
     }
 }
 

@@ -142,8 +142,8 @@ typedef s64 M2C_UNK64;
 #define M2C_TAS_B(a) (0)
 void gouki_mp_on(void) {
     M2C_FIELD(Sys, s16 *, 0x11C) = -1;
-    player_work->unk_002[0] = 0;
-    player_work[1].unk_002[0] = 0;
+    player_work->unk_002 = 0;
+    player_work[1].unk_002 = 0;
 }
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", gouki_mp_off);
@@ -155,8 +155,8 @@ void hibiki_mp_on0(void) {
 void hibiki_mp_on1();
 void hibiki_mp_on1(void) {
     flSetRenderState(0x14, -1);
-    player_work->unk_002[0] = 1;
-    player_work[1].unk_002[0] = 1;
+    player_work->unk_002 = 1;
+    player_work[1].unk_002 = 1;
 }
 
 M2C_UNK bg_set(s32);

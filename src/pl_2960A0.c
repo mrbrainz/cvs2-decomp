@@ -261,8 +261,8 @@ void rate_dash3();
 void rate_dash3(PLW *wk) {
     s16 temp_v1;
 
-    temp_v1 = wk->unk_01C - 1;
-    wk->unk_01C = temp_v1;
+    temp_v1 = wk->timer - 1;
+    wk->timer = temp_v1;
     if ((s16) temp_v1 <= 0) {
         wk->unk_004 = 1;
         wk->unk_005 = 0;
@@ -406,7 +406,7 @@ typedef s64 M2C_UNK64;
 #define M2C_TAS_B(a) (0)
 void land_pos_set();
 void land_pos_set(PLW *arg0) {
-    arg0->pos_y = (s16) arg0->unk_20E;
+    arg0->pos_y = (s16) arg0->ground_y;
     M2C_FIELD(arg0, s16 *, 0x40) = 0;
 }
 

@@ -47,7 +47,7 @@ INCLUDE_ASM("asm/nonmatchings/pl29", pl29_win2);
 extern void (*win_move_tbl__72[])();
 void pl29_win3();
 void pl29_win3(PLW *wk) {
-    win_move_tbl__72[wk->unk_020[0]]();
+    win_move_tbl__72[wk->unk_020]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_win_type0);
@@ -442,7 +442,7 @@ void pl29_sp33(PLW *wk) {
     }
     if (land_pos_ck((s32) wk) == 1) {
         wk->step = 5;
-        wk->unk_028 = 0;
+        wk->disp_flags = 0;
         M2C_FIELD(wk, s32 *, 0x60) = 0x3F800000;
         wk->unk_157 = 0;
         land_pos_set(wk);
@@ -463,7 +463,7 @@ void pl29_sp4(PLW *wk) {
 void pl29_sp40();
 void pl29_sp40(PLW *wk) {
     wk->step += 1;
-    wk->unk_01E = -1;
+    wk->timer2 = -1;
     wk->unk_1AF = 0;
     pl_char_set(wk, 2, 0x21);
 }
@@ -484,7 +484,7 @@ void pl29_sp46(PLW *wk) {
     if (wk->frm_03 == 1) {
         wk->frm_03 = 0;
         wk->step = 6;
-        wk->unk_01E = -1;
+        wk->timer2 = -1;
         ef_zanzo_set((s32) wk, 8);
     }
 }
@@ -506,7 +506,7 @@ void pl29_sp5(PLW *wk) {
 void pl29_sp50();
 void pl29_sp50(PLW *wk) {
     wk->step += 1;
-    wk->unk_01E = -1;
+    wk->timer2 = -1;
     super_add(wk, 2);
     pl_char_set(wk, 2, wk->unk_142 + 0x26);
 }
@@ -540,7 +540,7 @@ void pl29_sp54(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 == 1) {
         wk->step += 1;
-        wk->unk_01E = (s16) wk->frm_sprite;
+        wk->timer2 = (s16) wk->frm_sprite;
     }
 }
 
@@ -605,7 +605,7 @@ INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp65);
 
 void pl29_sp6_key_ck(PLW *wk) {
     if (!(wk->unk_206 & 0x700)) {
-        wk->unk_01C = 0;
+        wk->timer = 0;
     }
 }
 

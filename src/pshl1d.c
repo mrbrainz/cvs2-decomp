@@ -30,12 +30,12 @@ void pshl1d_00_mov(PLW *wk) {
     s16 temp_v1;
 
     if (pshl_hit_stop_ck() == 0) {
-        if ((screen_lr_ck(wk) == 0) || (temp_v1 = wk->unk_01C, wk->unk_01C = (s16) (temp_v1 - 1), (temp_v1 <= 0))) {
+        if ((screen_lr_ck(wk) == 0) || (temp_v1 = wk->timer, wk->timer = (s16) (temp_v1 - 1), (temp_v1 <= 0))) {
             wk->unk_004 += 1;
             wk->unk_005 = 0;
             wk->unk_006 = 0;
             wk->step = 0;
-            wk->unk_002[0] = 0;
+            wk->unk_002 = 0;
         }
         shell_char_move(wk);
         M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);

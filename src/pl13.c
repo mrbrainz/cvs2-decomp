@@ -97,8 +97,8 @@ void vs00_appear1_002048F0(PLW *wk) {
     s16 temp_v1;
 
     if (Sys->unk_13F[3] == 0) {
-        temp_v1 = wk->unk_1FC;
-        wk->unk_1FC = (s16) (temp_v1 - 1);
+        temp_v1 = wk->wait_timer;
+        wk->wait_timer = (s16) (temp_v1 - 1);
         if (temp_v1 < 0) {
             wk->step += 1;
             pl_char_set(wk, 0, 0x10);
@@ -266,14 +266,14 @@ void pl13_sp01(PLW *wk) {
         wk->step += 1;
         wk->unk_1A3[1] = 1;
         pl_spcom_ef(wk, 0, 0x44);
-        wk->unk_01C = 0x32;
+        wk->timer = 0x32;
     }
 }
 
 void pl13_sp02();
 void pl13_sp02(PLW *wk) {
-    wk->unk_01C = (s16) (wk->unk_01C - 1);
-    if (wk->unk_01C <= 0) {
+    wk->timer = (s16) (wk->timer - 1);
+    if (wk->timer <= 0) {
         wk->step += 1;
         wk->unk_1A3[1] = 0;
         shl_super_time_set(wk);
@@ -329,7 +329,7 @@ void pl13_sp14(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 != 0) {
         wk->step += 1;
-        wk->unk_01C = 8;
+        wk->timer = 8;
         pshl13_00_set(wk, 1);
         wk->unk_098 = 0;
     }

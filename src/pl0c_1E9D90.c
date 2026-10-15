@@ -328,7 +328,7 @@ void pl0c_sp2(PLW *wk) {
 void pl0c_sp20();
 void pl0c_sp20(PLW *wk) {
     wk->step += 1;
-    wk->unk_195[3] = 1;
+    wk->unk_196[2] = 1;
     wk->unk_1B7 = 0;
     super_add(wk, 4);
     if (wk->unk_157 != 0) {
@@ -873,7 +873,7 @@ void pl0c_sp71(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 < 0) {
         wk->step += 1;
-        wk->unk_01C = 9;
+        wk->timer = 9;
         wk->unk_1A3[1] = 1;
         pl_spcom_ef(wk, 9, 0x4C);
     }
@@ -900,8 +900,8 @@ void pl0c_sp74(PLW *wk) {
         if (wk->unk_142 == 0) {
             if (wk->unk_153 != 0) {
                 wk->unk_153 = 0;
-                temp_v0 = wk->unk_01C - 1;
-                wk->unk_01C = temp_v0;
+                temp_v0 = wk->timer - 1;
+                wk->timer = temp_v0;
                 if ((s16) temp_v0 == 0) {
                     wk->unk_14C = 1;
                 }
@@ -921,7 +921,7 @@ void pl0c_sp74(PLW *wk) {
         wk->step += 1;
         wk->unk_09C = -0x800;
         wk->unk_14C = 1;
-        wk->unk_01C = 0;
+        wk->timer = 0;
     }
     pl_char_move(wk);
 }
@@ -935,9 +935,9 @@ void pl0c_sp75(PLW *wk) {
         pl_char_set(wk, 2, (wk->unk_142 * 2) + 0x37);
         return;
     }
-    wk->unk_01C = (s16) (wk->unk_01C + 1);
-    wk->unk_01C = (s16) (wk->unk_01C & 1);
-    if (!(wk->unk_1FC & 1)) {
+    wk->timer = (s16) (wk->timer + 1);
+    wk->timer = (s16) (wk->timer & 1);
+    if (!(wk->wait_timer & 1)) {
         pl_char_move(wk);
     }
 }
@@ -1138,8 +1138,8 @@ INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_jnage00);
 M2C_UNK catch_hosei0();
 void pl0c_jnage01();
 void pl0c_jnage01(PLW *wk) {
-    wk->unk_01C = (s16) (wk->unk_01C - 1);
-    if (wk->unk_01C <= 0) {
+    wk->timer = (s16) (wk->timer - 1);
+    if (wk->timer <= 0) {
         wk->step += 1;
     }
     catch_hosei0();
@@ -1181,7 +1181,7 @@ void pl0c_jnage10(PLW *wk) {
     wk->unk_094 = 0;
     wk->unk_090 = 0;
     wk->unk_09C = -0x4000;
-    wk->unk_01C = 0xC;
+    wk->timer = 0xC;
     pl_char_set(wk, 2, 0x1F);
     catch_hosei1(wk);
 }
@@ -1189,8 +1189,8 @@ void pl0c_jnage10(PLW *wk) {
 M2C_UNK catch_hosei1();
 void pl0c_jnage11();
 void pl0c_jnage11(PLW *wk) {
-    wk->unk_01C = (s16) (wk->unk_01C - 1);
-    if (wk->unk_01C <= 0) {
+    wk->timer = (s16) (wk->timer - 1);
+    if (wk->timer <= 0) {
         wk->step += 1;
     }
     catch_hosei1();

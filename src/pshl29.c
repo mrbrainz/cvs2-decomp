@@ -22,7 +22,7 @@ void pshl29_move(PLW *wk) {
         Push_hitck();
         return;
     }
-    pshl29_move_jmp_tbl__44[wk->unk_020[0]]();
+    pshl29_move_jmp_tbl__44[wk->unk_020]();
 }
 
 void type00_move_002B77D0(PLW *wk) {
@@ -49,7 +49,7 @@ void type01_mov_002B7B70(PLW *wk) {
 
     temp_s1 = wk->owner;
     temp_s2 = temp_s1->unk_3C0;
-    if ((pshl_hit_stop_ck() == 0) && ((shell_char_move(wk), (M2C_FIELD(temp_s2, u8 *, 6) == 1)) || (temp_v1 = wk->unk_01C - 1, wk->unk_01C = temp_v1, ((s16) temp_v1 == 0)) || ((u8) temp_s1->unk_190[2] != 0))) {
+    if ((pshl_hit_stop_ck() == 0) && ((shell_char_move(wk), (M2C_FIELD(temp_s2, u8 *, 6) == 1)) || (temp_v1 = wk->timer - 1, wk->timer = temp_v1, ((s16) temp_v1 == 0)) || ((u8) temp_s1->unk_190[2] != 0))) {
         wk->unk_004 += 1;
         wk->unk_000 = 2;
     }
@@ -78,6 +78,6 @@ INCLUDE_ASM("asm/nonmatchings/pshl29", type03_mov_002B8010);
 INCLUDE_ASM("asm/nonmatchings/pshl29", pshl29_die);
 
 void pshl29_ers(PLW *wk) {
-    wk->unk_002[0] = 0;
+    wk->unk_002 = 0;
     Push_hitck();
 }

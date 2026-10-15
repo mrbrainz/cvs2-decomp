@@ -51,7 +51,7 @@ void pl02_appear(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/pl02", pl02_app_int);
 
 void pl02_app_mov(PLW *wk) {
-    app_move_tbl__100[wk->unk_020[0]]();
+    app_move_tbl__100[wk->unk_020]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl02", type00_app);
@@ -118,11 +118,11 @@ void pl02_nml_k03(PLW *wk) {
     pl_atck_move();
     if (wk->unk_549 == 0) {
         if (wk->unk_204 & 0x10) {
-            wk->unk_01C = 1;
+            wk->timer = 1;
         }
         if (wk->frm_03 != 0) {
             wk->step = 1;
-            if (wk->unk_01C != 0) {
+            if (wk->timer != 0) {
                 pl_atck_nml((s32) wk, 0x24);
             }
         }
@@ -306,7 +306,7 @@ void pl02_sp0(PLW *wk) {
 void pl02_sp00();
 void pl02_sp00(PLW *wk) {
     wk->step += 1;
-    wk->unk_195[3] = 1;
+    wk->unk_196[2] = 1;
     super_add(wk, 4);
     pl_char_set(wk, 2, wk->unk_142 + 4);
     pl_at_mv_x(wk);
@@ -319,7 +319,7 @@ void pl02_sp01(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
         wk->step += 1;
         wk->unk_157 = 1;
-        wk->unk_01C = (s16) (wk->unk_142 + 1);
+        wk->timer = (s16) (wk->unk_142 + 1);
         wk->unk_090 = 0x38000;
         wk->unk_098 = 0;
         pl_char_set(wk, 2, wk->unk_142 + 7);
@@ -333,8 +333,8 @@ void pl02_sp02(PLW *wk) {
     pl_char_move(wk);
     pl_rate_dir_x(wk);
     if ((s8) wk->frm_flags < 0) {
-        temp_v1 = wk->unk_01C - 1;
-        wk->unk_01C = temp_v1;
+        temp_v1 = wk->timer - 1;
+        wk->timer = temp_v1;
         if ((s16) temp_v1 <= 0) {
             wk->step += 1;
             wk->unk_157 = 0;
@@ -441,7 +441,7 @@ void pl02_sp33(PLW *wk) {
     pl_at_mv_x(wk);
     if (wk->frm_03 == 2) {
         wk->step += 1;
-        wk->unk_01C = (s16) (wk->unk_142 + 4);
+        wk->timer = (s16) (wk->unk_142 + 4);
         wk->unk_090 = 0xC0000;
         wk->unk_098 = 0;
         rate_x_dir(wk);
@@ -453,8 +453,8 @@ void pl02_sp34(PLW *wk) {
     s16 temp_v1;
 
     pl_rate_add_x();
-    temp_v1 = wk->unk_01C - 1;
-    wk->unk_01C = temp_v1;
+    temp_v1 = wk->timer - 1;
+    wk->timer = temp_v1;
     if (((s16) temp_v1 <= 0) || ((u8) wk->unk_19B[0] != 0)) {
         wk->step += 1;
         pl_char_move(wk);
@@ -600,15 +600,15 @@ void pl02_nage_int(PLW *wk) {
     wk->unk_3C2[0] = 0;
     if ((u8) wk->unk_1F8[0] == 0) {
         if (wk->unk_1DA[2] == 0) {
-            wk->unk_020[0] = 0;
+            wk->unk_020 = 0;
             pl_char_set(wk, 2, 0);
             return;
         }
-        wk->unk_020[0] = 2;
+        wk->unk_020 = 2;
         pl_char_set(wk, 2, 3);
         return;
     }
-    wk->unk_020[0] = 1;
+    wk->unk_020 = 1;
     pl_char_set(wk, 2, 1);
     if (wk->unk_206 & 8) {
         wk->dir ^= 1;
@@ -618,7 +618,7 @@ void pl02_nage_int(PLW *wk) {
 extern void (*pl02_nage_mov_tbl__811[])();
 void pl02_nage_mov();
 void pl02_nage_mov(PLW *wk) {
-    pl02_nage_mov_tbl__811[wk->unk_020[0]]();
+    pl02_nage_mov_tbl__811[wk->unk_020]();
 }
 
 extern void (*nage_koshu_tbl__816[2])();

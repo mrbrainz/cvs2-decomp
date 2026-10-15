@@ -117,7 +117,7 @@ void type05_mov_00292690(PLW *wk) {
         wk->unk_004 += 1;
         return;
     }
-    wk->unk_002[0] = 1;
+    wk->unk_002 = 1;
     type05_mv_jmp__209[wk->unk_005](wk);
 }
 
@@ -165,9 +165,9 @@ void type06_mv03();
 void type06_mv03(PLW *wk) {
     s16 temp_v1;
 
-    wk->unk_002[0] = 0;
-    temp_v1 = wk->unk_01C - 1;
-    wk->unk_01C = temp_v1;
+    wk->unk_002 = 0;
+    temp_v1 = wk->timer - 1;
+    wk->timer = temp_v1;
     if ((s16) temp_v1 <= 0) {
         wk->unk_004 += 1;
         wk->unk_005 = 0;
@@ -218,8 +218,8 @@ s32 efct2f_set(void *arg0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)free_move_002931F0;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 1;
+        temp_v0->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->unk_08E = 1;
         temp_v0->unk_000 = 1;
     }
     return (s32) temp_v0;
@@ -249,7 +249,7 @@ INCLUDE_ASM("asm/nonmatchings/pls2f", ef2f_fire_int);
 INCLUDE_ASM("asm/nonmatchings/pls2f", ef2f_fire_mov);
 
 void ef2f_fire_die(PLW *wk) {
-    wk->unk_002[0] = 0;
+    wk->unk_002 = 0;
     pls2f_ers(wk);
 }
 

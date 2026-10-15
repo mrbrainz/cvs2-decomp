@@ -16,16 +16,16 @@ s32 pls29_set(PLW *arg0, s32 arg1, s32 arg2) {
     if (temp_v0 != 0) {
         temp_v0->unk_000 = 1;
         M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls29_move;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = (s8) arg2;
+        temp_v0->unk_020 = (s8) arg1;
+        temp_v0->unk_021 = (s8) arg2;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) arg0->unk_001;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->unk_08E = 0;
         M2C_FIELD(temp_v0, s8 *, 0xA5) = 1;
-        temp_v0->unk_0A6 = (s16) arg0->unk_0A6;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = 2;
-        M2C_FIELD(temp_v0, s8 *, 0x8B) = (s8) (arg0->unk_070[0x1B] - 1);
+        temp_v0->disp_prio = (s16) arg0->disp_prio;
+        temp_v0->unk_024 = 2;
+        temp_v0->unk_08B = (s8) (arg0->unk_08B - 1);
     }
     return (s32) temp_v0;
 }
@@ -72,7 +72,7 @@ void ty02_m01_0028BDC0(PLW *wk) {
     ef_char_move();
     if ((s8) wk->frm_flags < 0) {
         wk->unk_005 += 1;
-        wk->unk_01C = 0xB4;
+        wk->timer = 0xB4;
         M2C_FIELD(temp_s0, s8 *, 0xA) = 1;
     }
 }
@@ -129,7 +129,7 @@ typedef s64 M2C_UNK64;
 #define M2C_TAS_B(a) (0)
 void ty02_m02();
 void ty02_m02(PLW *wk) {
-    wk->unk_01C = (s16) (wk->unk_01C - 1);
+    wk->timer = (s16) (wk->timer - 1);
 }
 
 INCLUDE_ASM("asm/nonmatchings/pls29", type03_move_0028BE30);
@@ -147,10 +147,10 @@ void type03_mov_0028BFA0(PLW *wk) {
     }
     type03_pos_set(wk);
     ef_char_move(wk);
-    if (temp_s1->frame->unk_0B[1] != wk->unk_020[2]) {
+    if (temp_s1->frame->unk_0B[1] != wk->unk_022) {
         wk->unk_004 += 1;
-        wk->unk_01C = 8;
-        wk->unk_01E = 8;
+        wk->timer = 8;
+        wk->timer2 = 8;
         type03_die(wk);
     }
 }
@@ -269,7 +269,7 @@ INCLUDE_ASM("asm/nonmatchings/pls29", type0a_mov_0028CDF0);
 
 void pls29_die(PLW *wk) {
     wk->unk_004 += 1;
-    wk->unk_002[0] = 0;
+    wk->unk_002 = 0;
 }
 
 void pls29_ers(PLW *wk) {

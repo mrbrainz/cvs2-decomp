@@ -48,9 +48,9 @@ void free_set2(PLW *arg0, s32 arg1) {
         M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls0d_fr4_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) arg0->unk_001;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
+        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->unk_08E = 0;
+        temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_000 = 1;
     }
 }
@@ -64,9 +64,9 @@ void efct_set_00277C00(PLW *arg0, s32 arg1) {
         M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls0d_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) arg0->unk_001;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
+        temp_v0->unk_08C = (s8) arg0->unk_548;
+        temp_v0->unk_08E = 0;
+        temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_000 = 1;
     }
 }
@@ -93,7 +93,7 @@ void pls0d_fr4_mov(PLW *wk) {
     if (temp_v1 == 0) {
         if (M2C_FIELD(Sys, s16 *, 0x11C) == 0) {
             wk->unk_004 += 1;
-            wk->unk_002[0] = 0;
+            wk->unk_002 = 0;
         }
     } else {
         fa_wk_1C->v = (s16) (temp_v1 - 1);
@@ -109,9 +109,9 @@ INCLUDE_ASM("asm/nonmatchings/pls0d", pls0d_fr2_int);
 void pls0d_fr5_int();
 void pls0d_fr5_int(PLW *wk) {
     pls0d_fr2_int(wk);
-    wk->unk_06C = 0x3F800000;
-    wk->unk_068 = 0x3F800000;
-    wk->unk_064 = 0x3F800000;
+    wk->scale_z = 0x3F800000;
+    wk->scale_y = 0x3F800000;
+    wk->scale_x = 0x3F800000;
     M2C_FIELD(wk, s32 *, 0x60) = 0x3F800000;
 }
 

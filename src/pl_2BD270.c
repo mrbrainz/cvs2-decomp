@@ -154,7 +154,7 @@ INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_kick2_sd);
 void pl_blade0_sd();
 void pl_blade0_sd(PLW *wk) {
     pl_all_stop();
-    if ((u8) wk->opp->unk_195[1] != 0) {
+    if ((u8) wk->opp->unk_196[0] != 0) {
         CpSnd_cm_vo_Req(wk, 8);
         return;
     }
@@ -164,7 +164,7 @@ void pl_blade0_sd(PLW *wk) {
 void pl_blade1_sd();
 void pl_blade1_sd(PLW *wk) {
     pl_all_stop();
-    if ((u8) wk->opp->unk_195[1] != 0) {
+    if ((u8) wk->opp->unk_196[0] != 0) {
         CpSnd_cm_vo_Req(wk, 9);
         return;
     }
@@ -174,7 +174,7 @@ void pl_blade1_sd(PLW *wk) {
 void pl_blade2_sd();
 void pl_blade2_sd(PLW *wk) {
     pl_all_stop();
-    if ((u8) wk->opp->unk_195[1] != 0) {
+    if ((u8) wk->opp->unk_196[0] != 0) {
         CpSnd_cm_vo_Req(wk, 0xA);
         return;
     }

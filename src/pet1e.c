@@ -243,7 +243,7 @@ void mv0c_03(PLW *wk) {
 
 void pet1e_die(PLW *wk) {
     wk->unk_004 += 1;
-    wk->unk_002[0] = 0;
+    wk->unk_002 = 0;
     pet1e_ers();
 }
 

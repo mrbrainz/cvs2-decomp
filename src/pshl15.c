@@ -49,18 +49,18 @@ void pshl15_set(PLW *wk) {
     temp_v0 = (void *) (Pull_hitck(0, 0x80, 0));
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, void (**)(), 0x10) = pshl15_move;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x21) = 0;
+        temp_v0->unk_020 = 0;
+        temp_v0->unk_021 = 0;
         temp_v0->unk_142 = (u8) wk->unk_142;
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        temp_v0->unk_08E = 0;
         temp_v0->owner = wk;
         temp_v0->unk_15C = (u8) wk->unk_15C;
         temp_v0->unk_0AF = (s8) wk->unk_0AF;
         temp_v0->unk_15A = (s16) wk->unk_15A;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) wk->unk_548;
+        temp_v0->unk_08C = (s8) wk->unk_548;
         temp_v0->unk_001 = (s8) wk->unk_001;
         temp_v0->unk_000 = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = 2;
+        temp_v0->unk_024 = 2;
     }
     wk->shell = temp_v0;
 }
@@ -72,7 +72,7 @@ void pshl15_move(PLW *wk) {
         Push_hitck();
         return;
     }
-    pshl15_move_jmp_tbl__44[wk->unk_020[0]]();
+    pshl15_move_jmp_tbl__44[wk->unk_020]();
 }
 
 extern void (*type00_move_jmp_tbl__52_0039B930[])();
@@ -97,7 +97,7 @@ void move_damg_002DAC90(PLW *wk) {
 
 void pshl15_die(PLW *wk) {
     wk->unk_004 += 1;
-    wk->unk_002[0] = 0;
+    wk->unk_002 = 0;
 }
 
 void pshl15_ers(PLW *wk) {

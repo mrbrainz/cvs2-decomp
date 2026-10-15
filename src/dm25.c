@@ -82,7 +82,7 @@ INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_set);
 INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_ini);
 
 void dm25_work_move(PLW *wk) {
-    dm25_work_move_jp__141[wk->unk_020[0]]();
+    dm25_work_move_jp__141[wk->unk_020]();
 }
 
 void dm25_work_mov00(PLW *wk) {
@@ -98,15 +98,15 @@ void dm25_work_mov02(PLW *wk) {
     s32 var_a0;
 
     dm25_work_mov(wk);
-    temp_v1 = wk->unk_01C;
+    temp_v1 = wk->timer;
     var_a0 = temp_v1 >> 1;
     if (temp_v1 < 0) {
         var_a0 = (s32) (temp_v1 + 1) >> 1;
     }
     if ((var_a0 % 2) == 0) {
         wk->unk_098 = (s32) (wk->unk_098 + 1) % 8;
-        M2C_FIELD(wk, s16 *, 0x88) = (s16) (M2C_FIELD(wk, s16 *, 0x94) + (s16) wk->unk_098);
-        M2C_FIELD(wk, void **, 0x2C) = (void *) (model_work + 0x40);
+        wk->unk_088 = (s16) (M2C_FIELD(wk, s16 *, 0x94) + (s16) wk->unk_098);
+        wk->unk_02C = (void *) (model_work + 0x40);
     }
 }
 

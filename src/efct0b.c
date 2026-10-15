@@ -16,8 +16,8 @@ s32 efct0b_set(void *arg0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)efct0b_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 1;
+        temp_v0->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->unk_08E = 1;
         temp_v0->unk_000 = 1;
     }
     return (s32) temp_v0;
@@ -31,7 +31,7 @@ INCLUDE_ASM("asm/nonmatchings/efct0b", efct0b_mov);
 
 void efct0b_die(PLW *wk) {
     wk->unk_004 += 1;
-    wk->unk_002[0] = 0;
+    wk->unk_002 = 0;
 }
 
 void efct0b_ers(PLW *wk) {
@@ -50,8 +50,8 @@ void efct0b_set2(void *arg0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)efct0b_move2;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 1;
+        temp_v0->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->unk_08E = 1;
         temp_v0->unk_000 = 1;
     }
 }

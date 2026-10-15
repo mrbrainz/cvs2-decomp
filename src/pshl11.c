@@ -66,14 +66,14 @@ void pshl11_01_mov(PLW *wk) {
 
     if (pshl_hit_stop_ck() == 0) {
         if (screen_lr_ck(wk) == 0) {
-            wk->unk_002[0] = 0;
+            wk->unk_002 = 0;
             wk->unk_004 += 1;
             wk->unk_005 = 0;
             wk->unk_006 = 0;
             wk->step = 1;
         } else {
-            temp_v1 = wk->unk_01C;
-            wk->unk_01C = (s16) (temp_v1 - 1);
+            temp_v1 = wk->timer;
+            wk->timer = (s16) (temp_v1 - 1);
             if (temp_v1 <= 0) {
                 wk->unk_004 += 1;
                 wk->unk_005 = 0;
@@ -149,7 +149,7 @@ void pshl11_01_die1(PLW *wk) {
     fa_temp_a1_3AC = (void *)temp_a1;
     temp_a2 = temp_a1->opp;
     fa_temp_a2_3AC = (void *)temp_a2;
-    temp_a1->unk_002[0] = 0;
+    temp_a1->unk_002 = 0;
     wk->unk_004 += 1;
     if (wk->unk_14F[2] != 0) {
         temp_a2->unk_1D6 -= 1;

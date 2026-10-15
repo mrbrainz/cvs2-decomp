@@ -352,7 +352,7 @@ void pl25_sp40(PLW *wk) {
 
     wk->step += 1;
     super_add(wk, 4);
-    temp_a0 = M2C_FIELD(wk, s16 *, 0x1C);
+    temp_a0 = wk->timer;
     switch (temp_a0) {                              /* irregular */
     case 0:
         pl_char_set(wk, 2, wk->unk_142 + 0x12);

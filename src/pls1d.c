@@ -36,23 +36,23 @@ void pls1d_int(PLW *wk) {
     temp_s0 = wk->owner;
     wk->unk_004 += 1;
     wk->cd = temp_s0->cd;
-    wk->unk_020[2] = 0;
+    wk->unk_022 = 0;
     temp_v1 = temp_s0->cd->anim;
-    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (s32) wk->unk_020[0]);
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (s32) wk->unk_020);
     M2C_FIELD(wk, s32 *, 0x54) = 0;
     M2C_FIELD(wk, s32 *, 0x58) = 0;
     pls1d_pos_set(wk);
     wk->unk_0A5[0] = 1;
-    wk->unk_0A6 = (s16) temp_s0->unk_0A6;
+    wk->disp_prio = (s16) temp_s0->disp_prio;
     wk->dir = temp_s0->dir;
-    wk->unk_002[0] = 1;
+    wk->unk_002 = 1;
     wk->unk_0A8[1] = 0x10;
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->unk_020[6] = 4;
-    wk->unk_020[7] = 5;
-    wk->unk_01C = (s16) M2C_FIELD(temp_s0, s16 *, 0x23C);
+    wk->unk_025[1] = 4;
+    wk->unk_025[2] = 5;
+    wk->timer = (s16) M2C_FIELD(temp_s0, s16 *, 0x23C);
 }
 
 INCLUDE_ASM("asm/nonmatchings/pls1d", pls1d_move);
@@ -95,7 +95,7 @@ void pls1d_mov1(PLW *wk) {
     pl_rate_add();
     if (screen_lr_ck(wk) == 0) {
         wk->unk_004 += 1;
-        wk->unk_002[0] = 0;
+        wk->unk_002 = 0;
     }
 }
 
@@ -105,8 +105,8 @@ void pls1d_int2();
 void pls1d_int2(PLW *wk) {
     if (wk->owner->frm_02 == 2) {
         pls1d_int(wk);
-        wk->unk_020[6] = 4;
-        wk->unk_020[7] = 1;
+        wk->unk_025[1] = 4;
+        wk->unk_025[2] = 1;
     }
 }
 
@@ -116,7 +116,7 @@ void pls1d_mov2(PLW *wk) {
     ef_char_move(wk);
     if ((s8) wk->frm_flags < 0) {
         wk->unk_004 += 1;
-        wk->unk_002[0] = 0;
+        wk->unk_002 = 0;
     }
 }
 

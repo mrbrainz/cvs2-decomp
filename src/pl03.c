@@ -318,7 +318,7 @@ void pl03_sp1(PLW *wk) {
 void pl03_sp10();
 void pl03_sp10(PLW *wk) {
     wk->step += 1;
-    wk->unk_195[2] = 1;
+    wk->unk_196[1] = 1;
     super_add(wk, 4);
     pl_char_set(wk, 2, wk->unk_142 + 8);
 }

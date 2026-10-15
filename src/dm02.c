@@ -5,7 +5,7 @@ extern void (*dm02_id_jmp__38[])();
 void dm02_move();
 
 void dm02_move(PLW *wk) {
-    dm02_id_jmp__38[wk->unk_020[3]]();
+    dm02_id_jmp__38[wk->unk_023]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_000);
@@ -50,12 +50,12 @@ void dm02_move_013(PLW *wk) {
     switch (temp_a2) {                              /* irregular */
     case 0:
         wk->unk_004 = temp_a2 + 1;
-        wk->unk_002[0] = 1;
+        wk->unk_002 = 1;
         /* fallthrough */
     case 1:
-        if (M2C_FIELD(temp_a3, s16 *, 0x1C) == 0) {
+        if (temp_a3->timer == 0) {
             wk->unk_004 += 1;
-            wk->unk_002[0] = 0;
+            wk->unk_002 = 0;
         }
         M2C_FIELD(wk, f32 *, 0x64) = (f32) M2C_FIELD(temp_a3, f32 *, 0x64);
         M2C_FIELD(wk, f32 *, 0x68) = (f32) M2C_FIELD(temp_a3, f32 *, 0x68);

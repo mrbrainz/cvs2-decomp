@@ -13,17 +13,17 @@ s32 pshl0f_set(PLW *arg0, s32 arg1) {
     if (temp_v0 != 0) {
         temp_v0->unk_000 = 1;
         M2C_FIELD(temp_v0, void (**)(), 0x10) = pshl0f_00_move;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
+        temp_v0->unk_020 = (s8) arg1;
         temp_v0->unk_142 = (u8) arg0->unk_142;
         temp_v0->unk_15A = (s16) arg0->unk_15A;
         temp_v0->unk_15C = (u8) arg0->unk_15C;
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        temp_v0->unk_08E = 0;
         temp_v0->owner = arg0;
         temp_v0->unk_0AF = (s8) arg0->unk_0AF;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_070[0x1C];
+        temp_v0->unk_08C = (s8) arg0->unk_08C;
         temp_v0->unk_001 = (s8) arg0->unk_001;
         temp_v0->unk_000 = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = 2;
+        temp_v0->unk_024 = 2;
     }
     arg0->shell = temp_v0;
     return (s32) temp_v0;

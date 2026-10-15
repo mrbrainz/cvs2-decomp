@@ -15,9 +15,9 @@ s32 efct14_set(void *arg0) {
         M2C_FIELD(temp_v0_2, void (**)(PLW *), 0x10) = free14_move;
         temp_v0_2->owner = arg0;
         temp_v0_2->unk_001 = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0_2, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0_2, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0_2, s8 *, 0x20) = 0;
+        temp_v0_2->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0_2->unk_08E = 0;
+        temp_v0_2->unk_020 = 0;
         temp_v0_2->unk_000 = 1;
     }
     temp_v0 = (void *) (Pull_work(0, 0, 0));
@@ -25,9 +25,9 @@ s32 efct14_set(void *arg0) {
         M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = free14_move;
         temp_v0->owner = arg0;
         temp_v0->unk_001 = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, s8 *, 0x20) = 1;
+        temp_v0->unk_08C = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->unk_08E = 0;
+        temp_v0->unk_020 = 1;
         temp_v0->unk_000 = 1;
     }
     return (s32) temp_v0;
@@ -44,10 +44,10 @@ void free14_ps_set(PLW *wk) {
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = free14_ps_move;
         temp_v0->owner = temp_s0;
-        temp_v0->unk_014 = wk;
+        temp_v0->link = wk;
         temp_v0->unk_001 = (s8) temp_s0->unk_001;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) temp_s0->unk_548;
-        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        temp_v0->unk_08C = (s8) temp_s0->unk_548;
+        temp_v0->unk_08E = 0;
         temp_v0->unk_000 = 1;
     }
 }

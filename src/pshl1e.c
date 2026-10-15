@@ -27,7 +27,7 @@ void pshl1e_move(PLW *wk) {
         Push_hitck();
         return;
     }
-    pshl1e_jmp_tbl__50[wk->unk_020[0]]();
+    pshl1e_jmp_tbl__50[wk->unk_020]();
 }
 
 void type00_move_002AC650(PLW *wk) {
@@ -83,10 +83,10 @@ void type03_mov_002ACFA0(PLW *wk) {
 
     temp_a1 = wk->owner;
     if (temp_a1->unk_14E == 0) {
-        if (((u8) temp_a1->unk_190[2] != 0) || (temp_v1 = wk->unk_01C - 1, wk->unk_01C = temp_v1, ((s16) temp_v1 == 0))) {
+        if (((u8) temp_a1->unk_190[2] != 0) || (temp_v1 = wk->timer - 1, wk->timer = temp_v1, ((s16) temp_v1 == 0))) {
             wk->unk_004 += 1;
             wk->unk_005 = 0;
-            wk->unk_002[0] = 0;
+            wk->unk_002 = 0;
             return;
         }
         type03_pos_set_002AD060(wk);
@@ -132,6 +132,6 @@ void type04_die(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/pshl1e", pshl1e_die);
 
 void pshl1e_ers(PLW *wk) {
-    wk->unk_002[0] = 0;
+    wk->unk_002 = 0;
     Push_hitck();
 }

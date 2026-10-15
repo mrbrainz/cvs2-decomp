@@ -269,7 +269,7 @@ void pl12_sit_p00(PLW *wk) {
         pl_atck_nml((s32) wk, 0xD);
         break;
     case 2:
-        if (M2C_FIELD(wk, u16 *, 0x206) & 4) {
+        if (wk->unk_206 & 4) {
             wk->unk_1B7 = 0;
             wk->step = 2;
             pl_atck_nml((s32) wk, 0x1E);

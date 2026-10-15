@@ -55,8 +55,8 @@ void pl28_win4();
 void pl28_win4(PLW *wk) {
     s16 temp_v0;
 
-    temp_v0 = wk->unk_01C - 1;
-    wk->unk_01C = temp_v0;
+    temp_v0 = wk->timer - 1;
+    wk->timer = temp_v0;
     if ((s16) temp_v0 <= 0) {
         score_wait_wait(wk);
         return;
@@ -143,27 +143,27 @@ void pl28_nml_k00(PLW *wk) {
     temp_a2 = wk->unk_142;
     switch (temp_a2) {                              /* irregular */
     case 0:
-        if (M2C_FIELD(wk, s16 *, 0x202) < 0x30) {
+        if (wk->unk_202 < 0x30) {
             pl_atck_nml((s32) wk, 6);
             break;
         }
         pl_atck_nml((s32) wk, 7);
         break;
     case 1:
-        if (M2C_FIELD(wk, u16 *, 0x206) & 4) {
+        if (wk->unk_206 & 4) {
             wk->step = 2;
             pl_atck_nml((s32) wk, 0x1E);
-            wk->unk_195[3] = 1;
+            wk->unk_196[2] = 1;
             break;
         }
-        if (M2C_FIELD(wk, s16 *, 0x202) < 0x32) {
+        if (wk->unk_202 < 0x32) {
             pl_atck_nml((s32) wk, 8);
             break;
         }
         pl_atck_nml((s32) wk, 9);
         break;
     case 2:
-        if (M2C_FIELD(wk, s16 *, 0x202) < 0x36) {
+        if (wk->unk_202 < 0x36) {
             pl_atck_nml((s32) wk, 0xA);
             break;
         }

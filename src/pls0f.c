@@ -27,15 +27,15 @@ void pls0f_fr4_int(PLW *wk) {
     temp_v1 = temp_s1->cd->anim;
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0);
     wk->unk_0A5[0] = 1;
-    wk->unk_0A6 = (s16) temp_s1->unk_0A6;
-    wk->unk_002[0] = 1;
-    wk->unk_01C = 0xA;
+    wk->disp_prio = (s16) temp_s1->disp_prio;
+    wk->unk_002 = 1;
+    wk->timer = 0xA;
     wk->unk_0A8[1] = 0x10;
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->unk_020[6] = 4;
-    wk->unk_020[7] = 5;
+    wk->unk_025[1] = 4;
+    wk->unk_025[2] = 5;
 }
 
 void pls0f_fr4_mov();
@@ -48,7 +48,7 @@ void pls0f_fr4_mov(PLW *wk) {
     if (temp_v1 == 0) {
         if (M2C_FIELD(Sys, s16 *, 0x11C) == 0) {
             wk->unk_004 += 1;
-            wk->unk_002[0] = 0;
+            wk->unk_002 = 0;
         }
     } else {
         fa_wk_1C->v = (s16) (temp_v1 - 1);

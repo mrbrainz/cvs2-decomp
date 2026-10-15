@@ -30,7 +30,7 @@ void ty00_m00(PLW *wk) {
     temp_s0 = wk->owner;
     ef_char_move();
     pl_rate_add(wk);
-    if (wk->pos_y < temp_s0->unk_20E) {
+    if (wk->pos_y < temp_s0->ground_y) {
         wk->unk_005 += 1;
         temp_v1 = temp_s0->cd->anim;
         ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 1);
@@ -46,7 +46,7 @@ void ty00_m01(PLW *wk) {
 
     temp_s0 = wk->owner;
     ef_char_move();
-    if (temp_s0->unk_01E != 0) {
+    if (temp_s0->timer2 != 0) {
         wk->unk_005 += 1;
         temp_v1 = temp_s0->cd->anim;
         ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 3);
@@ -87,7 +87,7 @@ void ty00_m03(PLW *wk) {
     pl_rate_add(wk);
     if (screen_lr_ck(wk) == 0) {
         wk->unk_004 += 1;
-        wk->unk_002[0] = 0;
+        wk->unk_002 = 0;
     }
 }
 
