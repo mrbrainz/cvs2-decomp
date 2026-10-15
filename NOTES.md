@@ -219,3 +219,10 @@ Recommendations:
 - Jump tables (233) are next. The `jr`->`jalr` rewrite only fits fn-pointer tables, so switch `jtbl` tables need m2c `--jump-table` handling or a rodata decl fixup.
 - Leave lobby/esel/ce (big, UI/network, many callees) and the 200+ bucket for manual or permuter work. MMI, varargs and big stacks are too rare to be worth generator work.
 - Do one pl* TU end to end first: the character TUs share code shapes, so a fix that wins there carries over to ~40 TUs.
+
+## CRI ADX: EE-GCC match (2026-10-15)
+- **Compiler: ee-gcc 2.9-ee-991111 (decomp.me `ee-gcc2.9-991111`; `-991111-01` identical on trials), `-O2`.** ADXT_SetOutVol, ADXT_Stop, ADXF_GetFsizeSct all MATCH (try/adxgcc/*.c).
+- ee-gcc 2.96 (2.96-ee-001003-1): no — always builds a frame, different reg alloc (10/20 diff lines). `-O1`: 6 diff lines on 2 of 3.
+- Not yet discriminated: -O2 vs -O3 (no inlining in trials), -G0 vs -G8 (no small-data access in trials); 991111 vs 991111-01. Pick a function touching .sdata/statics to settle -G.
+- Tooling: `try/adxgcc/gcccmp.py <asm.s> <file.c> ee-gcc2.9-991111 "-O2 -G0" [-v]` (cmpfn normalization; compiles+assembles with the compiler's bundled `as` in Docker image `eegcc` built from try/adxgcc/Dockerfile = amd64 debian + libc6:i386). Compilers extracted to `~/.cache/eegcc/<name>/` from github.com/decompme/compilers releases. Docker (Colima) cannot see /tmp — keep compilers and sources under $HOME.
+- Integrating into the build needs a separate GCC rule for src/adx*.c (not done; no ninja/src edits).
