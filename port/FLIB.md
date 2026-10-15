@@ -19,8 +19,8 @@ So the port cannot reuse any flib C: every hardware-facing call is shimmed by na
 | **Pad** | tarPADInit/Read, PADRead_for_PS2 (612 instrs), pad_port_open, ps2PADWorkClear, tarPADFixedAnalogSelectSwitch, mlPADConfigSetACRtoXX, flupdate_pad_* (3), mlPADFixedAnalogSelectSwitch, padconf_setup_depth (12) | Decodes scePadRead into `tarpad_root`. **Shimmed (host_paddec.c)** with Set_Interface_Type/update_pad_stick_dir/lever_analog_to_digital (set_136DB0); see Pad decode below. |
 | **Memcard glue** | ps2McInit, ps2McModuleInit, ps2McSync (3) | Over sceMc* (shimmed). **Shimmed (host_mcglue.c)**, state `Ps2_card_work` in include/port_mc.h; tested in tests/test_host_io.c. |
 | **Graphics: DMA/VIF/GIF** | flPS2Dma* (10), flPS2VIF1* (9), flPS2GIFSetDma, flPS2StoreImage, flUpdateSSPalette, flpsAddQueue, flps0600/0D00/0F00 (~27) | Packet building; the port replaces it, not emulates it. |
-| **Graphics: render state/frame** | flSetRenderState (492), flGetRenderState, flPS2SendRenderState_* (5), flPS2InitRenderState, Set/GetClearColor, flBegin/EndRender, flClear, flFlip, flInitialize (688), flPS2SetDispalyXY, interrupt (~19) | -> SDL/GL frame + state. |
-| **Graphics: VRAM/texture** | flPS2Vram* / list mgmt (13), texture & palette handles, lock/unlock, Conv4/8to32 swizzles, flReloadTexture, flCreateTextureFromMemory, plMEMSet*ContextFromThd (~38) | Swizzle code is pure and testable; handles map to host textures. |
+| **Graphics: render state/frame** | flSetRenderState (492), flGetRenderState, flPS2SendRenderState_* (5), flPS2InitRenderState, Set/GetClearColor, flBegin/EndRender, flClear, flFlip, flInitialize (688), flPS2SetDispalyXY, interrupt (~19) | **Shimmed (host_render.c)**: state globals per the asm (see Render state), host RGBA frame buffer, flFlip -> SDL2 present + 60 Hz + TmpBuff swap; GS packets (SendRenderState_*) dropped. Tested in tests/test_host_gfx.c. |
+| **Graphics: VRAM/texture** | flPS2Vram* / list mgmt (13), texture & palette handles, lock/unlock, Conv4/8to32 swizzles, flReloadTexture, flCreateTextureFromMemory, plMEMSet*ContextFromThd (~38) | **Shimmed (host_tex.c)**: Conv4/8to32 1:1 with the ELF tables; flTexture/flPalette handle tables + info/size/VRAM-block helpers per the asm; pixels kept linear in a system-memory handle (no VRAM list, no swizzle on upload); lock returns the buffer. VRAM list functions not needed. |
 | **Graphics: clay/material/matrix upload** | flPS2*Clay*, flPS2SetMaterialData*, flPS2ConvClayData (844), flPS2SetShaderParam (840), flPS2AddMatrix_00xx (25 variants, ~6.5 KB), flGetHierarchy*, motion-set handles (~55) | Model pipeline; largest and most PS2-specific. |
 | **Misc** | flPS2IopModuleLoad, flInitPhaseStarted/Finished, flLogOut, CS_System_Init, Palette_Init, Texture_Init, begin/end_render, main (~10) | `main` lives here. |
 | **Sound** | none | Sound is outside flib: sd*N, Tamsnd, ADXT (already separate shim groups). |
@@ -43,7 +43,12 @@ So the port cannot reuse any flib C: every hardware-facing call is shimmed by na
    (wait loops); retries gone -> cmd=0, 1; success -> cmd=retry=0, 0. GetInfo -1/-2 -> cmd=0, 1.
    ps2McInit loops sceMcInit while -101, clears Ps2_card_work/Ps2_slot_work, 1. ps2McModuleInit loads IRX on
    the PS2, host no-op returning 1. Host sceMcGetEntSpace now reports cmd 0x12 (was 0x80).
-6. **Render frame/state + texture/VRAM** -> SDL2/GL backend (flInitialize, flFlip, flClear, render state, texture handles + swizzles).
+6. **Render frame/state + texture/VRAM** (done): host_render.c + host_tex.c, layouts in include/port_gfx.h, tests in
+   tests/test_host_gfx.c. Frame = host RGBA buffer presented by flFlip through SDL_Renderer (a streaming texture);
+   `PORT_HEADLESS=1` skips the window. Nothing draws primitives into it yet: that is the clay/AddMatrix pipeline (step 7)
+   plus the game's own sprite path (flps*, still asm). Not done: lock modes 1-3 (PS2 converts formats via
+   plConvertContext; host logs and returns the native buffer), PaletteConvertRECtoNATIVE (host keeps file order),
+   GL texture upload of `dirty` handles, and real resolution modes (flInitialize keeps 640x448).
 7. **Clay/material/AddMatrix** model pipeline, last: largest, and needs the AMO/clay format (NOTES "Asset formats", tools/clay.py).
 
 ## Math conventions (read from asm/nonmatchings/flmatmul33)
@@ -118,3 +123,25 @@ also re-queries. The host scePadInfoMode returns 7 for both CurID and CurExID, s
 +0xC old, +0x10 trigger (new & ~old), +0x14 release (old & ~new), +0x18 trigger|release, +0x1C depth[16],
 +0x2C/+0x38 sticks, +0x44 copy of trigger, +0x48 u16 hold counters x24 (u8 increment saturating at 0xFF, cleared as u16
 on release). flupdate_pad_stick_dir uses atan2(y, x) (no negate) and tests x + y == 0, as the asm does.
+
+## Render state (read from asm/nonmatchings/flps2sendrenderstate, flps2vraminit)
+`flSetRenderState(s, v)` always returns 1. Codes: 0x19..0x38 copy a matrix into flMATRIX[s-0x19] and set flMATRIXFLAG bit
+(s-0x19) (v = NULL clears it); 0x39..0x58 copy 0x4C bytes into flMATERIAL[s-0x39]; 0x59..0x5B copy 0x5C bytes into
+flLIGHT[s-0x59] and normalise its +0x34 vector. Others: 1 -> flSystemRenderState bits 0x380 (1: 0x100, 2: 0x80);
+2 -> bits 0xC (1: 4, 2: 8); 4..7 -> word [s] after flViewportDW, i.e. flTextureStage[0/1] (4 also flCTH; 6/7 alias
+flVramNum/flVramList on the PS2, kept separate on the host); 0xC -> bit 0x40 (v == 1); 0xD -> flSystemRenderOperation
+bits 0xC00 (v or-ed in) + ALPHA; 0xE flAmbient; 0xF flFogColor (+FOGCOL); 0x10/0x11 flFogStart/End (float bits);
+0x12 -> bits 0x18000 cleared, 0x8000 if v; 0x14 clear colour (flPs2State+0x380); 0x15 -> bits 3 (2: 2); 0x16 copy
+flMATRIX[33]; 0x17 copy flMATRIX[32], recompute flPS2VIEWPROJ/flACRVIEWPROJ; 0x18 {x,y,w,h,near,far} ->
+flmatrMakeViewport(0x22); (0x16-0x18 set flMATRIXFLAG = -1); 0x5C -> keep low 24 bits, or v; 0x5D -> operation low byte
+(+ALPHA); 0x5F flAlphaRefValue; 0x60 bit 0x4000; 0x61 operation bit 0x10000 (+TEX1); 0x62 operation bits 0x60000
+(0x20000 only); 0x64 bit 0x20000; 0x65 flFadeColor; 0x67 flPs2ZOpe for v in {0,1,3,7} (+TEST).
+`flGetRenderState(s)` (s < 0x5C, else 0): 1 -> 0x80: 2, 0x100: 1, else 0; 4..7 the words above; 0x14 clear colour;
+0x15 -> bits 3, 0 reads as 1; 0x16/0x17 &flMATRIX[33]/[32]; 0x18 &flACRVIEWPORT; 0x19..0x38 &flMATRIX[]; 0x39..0x58
+&flMATERIAL[]; others 0. flBegin/EndRender store 1/2 at flPs2State+0x3D4. flClear(mode, 0xAARRGGBB): mode 0 colour+Z,
+1 colour only, else nothing; returns 0. flFlip: if the clear colour is non-zero the next frame is cleared to it;
+swaps the TmpBuff index (flPs2State+0x3D8). Texture handles: flTexture/flPalette 256 x 0x40 (port_gfx.h); texture
+handle = index+1 (full: 257), palette = (index+1) << 16 from flPS2GetPaletteHandle; flCreateTextureFromMemory
+returns palette << 16 | texture. thd: s16 w, h; format (low nibble bytes/pixel, high 0/0x10 4-bit/0x20 8-bit indexed);
+pixels; CLUT after the pixels. psm from bytes/pixel: 4 -> 0, 3 -> 1, 2 -> 2, 1 -> 0x13, 0 -> 0x14; width/height
+must be 32..1024 powers of two. 32-bit images get flPS2ConvertAlpha (0xFF -> 0x80, else a/2, min 1).

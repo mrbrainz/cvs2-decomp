@@ -36,6 +36,12 @@ Needs clang (Apple clang works) and python3.
   `sceMc*` to `$PORT_SAVE_DIR/mc<port>/` (default `save`), async calls complete at once and report via `sceMcSync`.
 - `shims/host_mcglue.c`: flib memcard glue (ps2McModuleInit no-op, ps2McInit, ps2McSync retry/poll over `Ps2_card_work`,
   layout in `include/port_mc.h`); the ps2Mc* per-call wrappers are game code (pshl15).
+- `shims/host_render.c`: flib render state/frame (flSet/GetRenderState globals, flClear/flFlip on a host RGBA frame
+  buffer presented with SDL2, flInitialize, flBegin/EndRender, clear colour, display offset); `PORT_HEADLESS=1` = no window.
+- `shims/host_tex.c`: flib texture/palette handles (flTexture/flPalette tables, create-from-memory/context, lock/unlock,
+  release, reload) with linear host pixels, plus the Conv4to32/Conv8to32 GS swizzles; layouts in `include/port_gfx.h`.
+- `tests/test_host_gfx.c` (`make test`): swizzles (permutation, column table, page tiling), sizes/VRAM blocks, handle
+  lifecycle + lock, render-state bits, clear/flip/TmpBuff swap (headless).
 - `tests/test_host_pad.c` (`make test`): synthetic 0x79 buffers -> tarpad_root (settle, edges, pressure threshold,
   opposing directions, sticks + dead zone, disconnect), flpad edges/hold counters.
 - `tests/test_host_math.c` (`make test`): flib math vs hand-computed results.
@@ -62,8 +68,8 @@ First run (2026-10-15): 568/570 TUs compile, 5357 matched C functions, 8409 stil
 2914 undefined after shims = 1141 unmatched-asm functions + 0 unshimmed lib functions + 1773 data.
 
 ## Limits
-- Stubs are no-ops; nothing renders, plays sound or reads pads yet. SDL2 backing is the next step
-  (flFlip/vsync, tarPADRead, sd*N, ADXT_*).
+- flFlip opens an SDL2 window and presents the frame buffer, but nothing draws into it yet (model/sprite
+  pipeline is FLIB.md step 7). Sound (sd*N, ADXT_*) is still stubbed.
 - Prototypes in ps2_shims.h are unprototyped `()` so they never clash with m2c declarations;
   argument types are not checked.
 - Calls made only from asm are not visible, so the list grows as more functions are matched.
