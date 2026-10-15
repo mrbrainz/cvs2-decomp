@@ -12,7 +12,22 @@ INCLUDE_ASM("asm/nonmatchings/kh", kstrncpy);
 
 INCLUDE_ASM("asm/nonmatchings/kh", raw_kouho);
 
-INCLUDE_ASM("asm/nonmatchings/kh", khmem_raw);
+M2C_UNK free_khmemlist(s32);
+s32 raw_kouho(s32, s32, s32);
+extern s32 cur_len;
+extern s32 cur_pos;
+extern u8 hchar[];
+void khmem_raw();
+void khmem_raw(s32 arg0) {
+    struct { s8 p[0xc]; s32 v; } *fa_temp_s0_C;
+    void *temp_s0;
+
+    temp_s0 = hchar + (cur_pos * 0x1C);
+
+    fa_temp_s0_C = (void *)temp_s0;
+    free_khmemlist(fa_temp_s0_C->v);
+    fa_temp_s0_C->v = raw_kouho(cur_pos, cur_len, arg0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/kh", kh_mergesort);
 

@@ -44,7 +44,14 @@ void hr_work_move(void *arg0) {
     hr_work_move_jp__318[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/hr", hr_work_mov00);
+M2C_UNK hr_boss_check();
+extern u8 model_work[];
+void hr_work_mov00();
+void hr_work_mov00(void *arg0) {
+    hr_boss_check();
+    M2C_FIELD(arg0, s16 *, 0x88) = (s16) (M2C_FIELD(arg0, u8 *, 0x21) + M2C_FIELD(arg0, s16 *, 0x9C));
+    M2C_FIELD(arg0, void **, 0x2C) = (void *) (model_work + 0x40);
+}
 
 INCLUDE_ASM("asm/nonmatchings/hr", hr_work_mov01);
 

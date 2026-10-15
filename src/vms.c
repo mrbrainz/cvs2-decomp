@@ -174,7 +174,13 @@ INCLUDE_ASM("asm/nonmatchings/vms", scramble_set);
 
 INCLUDE_ASM("asm/nonmatchings/vms", scramble_reset);
 
-INCLUDE_ASM("asm/nonmatchings/vms", icon_load_req);
+extern u8 mc_icon_idx[];
+extern s32 target_ptr;
+extern s32 vms_keep;
+void icon_load_req();
+void icon_load_req(s32 arg0) {
+    LoadBinReq((vms_keep + (*(mc_icon_idx + arg0) * 4)) | 0x30000, target_ptr);
+}
 
 INCLUDE_ASM("asm/nonmatchings/vms", icon_title_set);
 

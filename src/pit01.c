@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void pit01_mv02_00();
 void pit01_mv01();
 
@@ -13,7 +14,37 @@ INCLUDE_ASM("asm/nonmatchings/pit01", pit01_04);
 
 INCLUDE_ASM("asm/nonmatchings/pit01", pit01_01);
 
-INCLUDE_ASM("asm/nonmatchings/pit01", pit01_02);
+extern u8 model_work[];
+void pit01_02();
+void pit01_02(void *arg0, void *arg1) {
+    struct { s8 p[0x100]; f32 v; } *fa_arg0_100;
+    struct { s8 p[0x104]; s32 v; } *fa_arg0_104;
+    struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
+    struct { s8 p[0x88]; s16 v; } *fa_arg0_88;
+    struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
+    struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
+    s8 var_v1;
+
+    fa_arg0_4 = (void *)arg0;
+    fa_arg0_2 = (void *)arg0;
+    fa_arg0_88 = (void *)arg0;
+    fa_arg0_28 = (void *)arg0;
+    fa_arg0_104 = (void *)arg0;
+    fa_arg0_100 = (void *)arg0;
+    if (fa_arg0_4->v == 0) {
+        fa_arg0_88->v = (s16) ((M2C_FIELD(arg0, s8 *, 0x20) * 4) + 0xA);
+        M2C_FIELD(arg0, void **, 0x2C) = (void *) (model_work + 0x40);
+        fa_arg0_2->v = 1;
+        fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
+        fa_arg0_28->v = 0x4000;
+        fa_arg0_104->v = 0;
+    }
+    var_v1 = M2C_FIELD(arg1, s8 *, 0x1A9);
+    if (var_v1 < 0) {
+        var_v1 = 0;
+    }
+    fa_arg0_100->v = (f32) (0.5f * (1.0f - ((f32) var_v1 / (f32) M2C_FIELD(arg1, s8 *, 0x1A8))));
+}
 
 INCLUDE_ASM("asm/nonmatchings/pit01", pit01_03);
 

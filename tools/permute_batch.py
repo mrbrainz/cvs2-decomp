@@ -21,7 +21,7 @@ def one(fn):
     if not asm:
         return f"{fn} noasm"
     subprocess.run([PY, "tools/permute.py", fn, "--time", str(a.time), "-j", str(a.j),
-                    "--extra", "--stop-on-zero"], stdin=subprocess.DEVNULL,
+                    "--extra=--stop-on-zero"], stdin=subprocess.DEVNULL,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     outs = glob.glob(f"try/perm/{fn}/output-*/source.c")
     best = None

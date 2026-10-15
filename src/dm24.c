@@ -26,7 +26,25 @@ s32 Dm24_set(void) {
 
 INCLUDE_ASM("asm/nonmatchings/dm24", dm24_init);
 
-INCLUDE_ASM("asm/nonmatchings/dm24", dm24_wait);
+M2C_UNK dm24_work_set();
+extern u8 dm24_time_tbl[];
+void dm24_wait();
+void dm24_wait(void) {
+    s8 temp_v1;
+
+    if (LoadBusyCheck() == 0) {
+        Sys->unk_000[7] += 1;
+        dm24_work_set();
+        screen_fade_set(-0x10000, 0x14, 0);
+        sdStreamStopN();
+        CpSnd_stream_play(0x20);
+        M2C_FIELD(Sys, s16 *, 0xC) = 1;
+        temp_v1 = *(dm24_time_tbl + 3 + (M2C_FIELD(Sys, s16 *, 0xE) * 4));
+        if (temp_v1 >= 0) {
+            CpSnd_sl_vo_Req(temp_v1 & 0xFF, 8, 0);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm24", dm24_move);
 

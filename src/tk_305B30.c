@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 s8 win_player_ck();
 typedef long long s64;
 typedef unsigned long long u64;
@@ -22,7 +23,12 @@ INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_eff_set);
 
 INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_eff_set2);
 
-INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_eff_change);
+extern u8 model_work[];
+void tk_eff_change();
+void tk_eff_change(void *arg0, s32 arg1) {
+    M2C_FIELD(arg0, s16 *, 0x88) = (s16) arg1;
+    M2C_FIELD(arg0, void **, 0x2C) = (void *) (model_work + 0x40);
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_eff_change2);
 

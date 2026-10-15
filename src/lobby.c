@@ -1918,7 +1918,11 @@ u8 Acc_TourEntry(void) {
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TrEntryAgain);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TrMyEntry);
+extern u8 MyEntryInfo[];
+void Acc_TrMyEntry();
+void Acc_TrMyEntry(void) {
+    GetRecvData8(MyEntryInfo + 5, GetRecvData8(MyEntryInfo + 4, GetRecvData8(MyEntryInfo + 3, GetRecvData8(MyEntryInfo + 2, GetRecvData8(MyEntryInfo + 1, recv_work)))));
+}
 
 u8 Acc_FightAnswerTour();
 u8 Acc_FightAnswerTour(void) {
@@ -1928,7 +1932,14 @@ u8 Acc_FightAnswerTour(void) {
     return sp1F;
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_TrEndSignal);
+extern u8 WinnersInfo[];
+u8 Acc_TrEndSignal();
+u8 Acc_TrEndSignal(void) {
+    u8 sp1F;
+
+    GetRecvData8(WinnersInfo + 0x22, GetRecvData8(WinnersInfo + 0x21, GetRecvData8(WinnersInfo + 2, GetRecvData8(WinnersInfo + 1, GetRecvData8(&sp1F, recv_work)))));
+    return sp1F;
+}
 
 extern u8 Tournament_status;
 void Acc_TournamentStatus();

@@ -145,7 +145,11 @@ INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_plt_defcol);
 
 INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_plt_makage);
 
-INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_plt_backup);
+extern u8 ColorRam[];
+void cs_c_edit_plt_backup();
+void cs_c_edit_plt_backup(void) {
+    memcpy(ColorRam + 0xD0, ColorRam + 0x10, 0x20);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_plt_undo);
 
@@ -318,7 +322,10 @@ INCLUDE_ASM("asm/nonmatchings/ce", omake_set07);
 
 INCLUDE_ASM("asm/nonmatchings/ce", omake_set04_sub);
 
-INCLUDE_ASM("asm/nonmatchings/ce", omakeram_set);
+void omakeram_set();
+void omakeram_set(void) {
+    memcpy(ColorRam + 0x100, ColorRam + 0x10, 0x20);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", omake_window);
 

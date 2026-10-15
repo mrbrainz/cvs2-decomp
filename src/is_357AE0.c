@@ -1,14 +1,29 @@
 #include "common.h"
+#include "plw.h"
 
 INCLUDE_ASM("asm/nonmatchings/is_357AE0", kh_priority);
 
-INCLUDE_ASM("asm/nonmatchings/is_357AE0", is_alphanum);
+extern u8 rmtype[];
+s32 is_alphanum();
+s32 is_alphanum(s32 arg0) {
+    return *(rmtype + (arg0 & 0xFF)) & 0xC0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/is_357AE0", is_num);
+s32 is_num();
+s32 is_num(s32 arg0) {
+    return *(rmtype + (arg0 & 0xFF)) & 0x80;
+}
 
-INCLUDE_ASM("asm/nonmatchings/is_357AE0", is_alpha);
+extern u8 rmtype[];
+s32 is_alpha();
+s32 is_alpha(s32 arg0) {
+    return *(rmtype + (arg0 & 0xFF)) & 0x40;
+}
 
-INCLUDE_ASM("asm/nonmatchings/is_357AE0", is_paren);
+s32 is_paren();
+s32 is_paren(s32 arg0) {
+    return *(rmtype + (arg0 & 0xFF)) & 0x20;
+}
 
 INCLUDE_ASM("asm/nonmatchings/is_357AE0", to_roman);
 

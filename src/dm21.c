@@ -20,7 +20,25 @@ s32 Dm21_set(void) {
 
 INCLUDE_ASM("asm/nonmatchings/dm21", dm21_init);
 
-INCLUDE_ASM("asm/nonmatchings/dm21", dm21_wait);
+M2C_UNK dm21_work_set();
+M2C_UNK ending_sl_vo_init(M2C_UNK, M2C_UNK, M2C_UNK);
+extern u8 dm21_cam_tbl[];
+void dm21_wait();
+void dm21_wait(void) {
+    s8 temp_v0;
+
+    if (LoadBusyCheck() == 0) {
+        Sys->unk_000[7] += 1;
+        dm21_work_set();
+        screen_fade_set(-1, 0x14, 0);
+        temp_v0 = *(dm21_cam_tbl + 7 + (M2C_FIELD(Sys, s16 *, 0x12) * 8));
+        if (temp_v0 >= 0) {
+            CpSnd_sl_vo_Req(temp_v0 & 0xFF, 8, 0);
+        }
+        sdStreamFadeOutN(0x1E0);
+        ending_sl_vo_init(0, 0, 0x1E0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm21", dm21_move);
 

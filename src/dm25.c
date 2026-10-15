@@ -29,7 +29,25 @@ s32 Dm25_set(void) {
 
 INCLUDE_ASM("asm/nonmatchings/dm25", dm25_init);
 
-INCLUDE_ASM("asm/nonmatchings/dm25", dm25_wait);
+M2C_UNK dm25_work_set();
+extern u8 dm25_time_tbl[];
+void dm25_wait();
+void dm25_wait(void) {
+    s8 temp_v1;
+
+    if (LoadBusyCheck() == 0) {
+        Sys->unk_000[7] += 1;
+        dm25_work_set();
+        screen_fade_set(-0x10000, 0x14, 0);
+        sdStreamStopN();
+        CpSnd_stream_play(0x20);
+        M2C_FIELD(Sys, s16 *, 0xC) = 1;
+        temp_v1 = *(dm25_time_tbl + 3 + (M2C_FIELD(Sys, s16 *, 0xE) * 4));
+        if (temp_v1 >= 0) {
+            CpSnd_sl_vo_Req(temp_v1 & 0xFF, 8, 0);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm25", dm25_move);
 
@@ -73,7 +91,24 @@ void dm25_work_mov00(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_mov01);
 
-INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_mov02);
+extern u8 model_work[];
+void dm25_work_mov02();
+void dm25_work_mov02(PLW *wk) {
+    s16 temp_v1;
+    s32 var_a0;
+
+    dm25_work_mov(wk);
+    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C);
+    var_a0 = temp_v1 >> 1;
+    if (temp_v1 < 0) {
+        var_a0 = (s32) (temp_v1 + 1) >> 1;
+    }
+    if ((var_a0 % 2) == 0) {
+        wk->unk_098 = (s32) (wk->unk_098 + 1) % 8;
+        M2C_FIELD(wk, s16 *, 0x88) = (s16) (M2C_FIELD(wk, s16 *, 0x94) + (s16) M2C_FIELD(wk, s32 *, 0x98));
+        M2C_FIELD(wk, void **, 0x2C) = (void *) (model_work + 0x40);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_mov03);
 

@@ -464,6 +464,15 @@ def compound(code):
     return out if out != code else None
 
 
+def drop_self_casts(code):
+    """`(T *)X` where X is declared `extern T X[]` in the draft -> `X`: the redundant cast stops
+    MWCC folding `X + n` into %lo(X+n) (lui/addiu/addiu instead of lui/addiu). None if n/a."""
+    out = code
+    for t, x in re.findall(r"^extern ([\w ]+?) (\w+)\[\w*\];", code, re.M):
+        out = re.sub(rf"\({re.escape(t)} \*\) ?{x}\b(?!\[)", x, out)
+    return out if out != code else None
+
+
 def field_alias(code):
     """'Address CSE into delay slot' class: for a field stored through a cast (M2C_FIELD), MWCC
     hoists `addiu tmp, base, off` and stores via 0(tmp); through a pointer variable of a struct
@@ -590,7 +599,7 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
                 if code:
                     code = ctx_decls(code, vdecl, fn)
-                for c in [code] + ([default_last(code), compound(code), field_alias(code)] if code else []):
+                for c in [code] + ([default_last(code), compound(code), field_alias(code), drop_self_casts(code)] if code else []):
                     if c is None and code is not None:
                         continue
                     if drafts is not None:

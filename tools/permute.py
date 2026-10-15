@@ -45,7 +45,7 @@ except subprocess.TimeoutExpired:
 finally:  # kill only our own process group (permuter + its wibo children); never pkill wibo
     for sig in (signal.SIGINT, signal.SIGKILL):
         try: os.killpg(p.pid, sig)
-        except ProcessLookupError: break
+        except (ProcessLookupError, PermissionError): break
         time.sleep(3)
 outs = sorted(glob.glob(f"{d}/output-*"), key=lambda s: int(s.split("-")[-2]) if s.split("-")[-2].isdigit() else 1e9)
 print(f"{a.fn}: best = {outs[0] if outs else 'none (no improvement over base)'}")

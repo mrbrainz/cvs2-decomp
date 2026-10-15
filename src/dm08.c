@@ -45,7 +45,16 @@ void dm08_id01(PLW *wk) {
     dm08_id01_jmp__272[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id01_init);
+extern u8 model_work[];
+void dm08_id01_init();
+void dm08_id01_init(PLW *wk) {
+    wk->unk_004 += 1;
+    if (wk->unk_006 != 0) {
+        wk->step = 0x4F;
+    }
+    M2C_FIELD(wk, s16 *, 0x88) = (s16) wk->step;
+    M2C_FIELD(wk, void **, 0x2C) = (void *) (model_work + 0x40);
+}
 
 void dm08_id01_move(PLW *wk) {
 
