@@ -144,7 +144,11 @@ io_map[map[i]] and raises conf depth[map[i]] (map < 16; map >= 0x19 would call p
 table, host skips). Depth for bits 16..23 comes from uninitialised stack on the PS2 (host: 0). Then button_data/on_cnt,
 +0x44 = trigger, and the conf sticks are flipped **in place** (1: x = -x, ang = 540 - ang; 2: y = -y, ang = 360 - ang;
 3: both, ang += 180; then ang %= 360) + flupdate_pad_stick_dir. Quirk: nothing copies the root sticks into flpad_conf, so
-conf stick values stay as cleared unless game code writes them (UNVERIFIED whether it does).
+conf stick values stay as cleared.
+**Consumers** (grep asm/ + src/, 2026-10-15): outside mflinit only CS_IORead (cs_13B5A0) and vib_connect_ck (vib) use
+flpad_adr, both as `lw %gp_rel(flpad_adr)` = word 0 = **flpad_root** (stride 0x88): CS_IORead copies root +0x2C/+0x2E
+(left stick x/y, when kind byte +1 & 0x30) into Psw +0xC/+0xE and reads +0x8 button bits; vib_connect_ck reads +0x6.
+No code reads flpad_adr+4 / flpad_conf, so the unfilled conf sticks are harmless.
 
 ## Render state (read from asm/nonmatchings/flps2sendrenderstate, flps2vraminit)
 `flSetRenderState(s, v)` always returns 1. Codes: 0x19..0x38 copy a matrix into flMATRIX[s-0x19] and set flMATRIXFLAG bit
