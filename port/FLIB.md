@@ -18,7 +18,7 @@ So the port cannot reuse any flib C: every hardware-facing call is shimmed by na
 | **Math** | flmat* (25), flvec* (7), flSin/Cos/Tan/ArcTan/Pow/Sqrt/SinCos/RoundOff, flmatrMakeProjection/Viewport, flPS2MakeClipProjection (~40) | Pure VU0/FPU math. **Shimmed (host_math.c)**, conventions below; tested in tests/test_host_math.c. |
 | **Pad** | tarPADInit/Read, PADRead_for_PS2 (612 instrs), mlPADGetALL/flPADACRConf (mflinit glue), pad_port_open, ps2PADWorkClear, tarPADFixedAnalogSelectSwitch, mlPADConfigSetACRtoXX, flupdate_pad_* (3), mlPADFixedAnalogSelectSwitch, padconf_setup_depth (12) | Decodes scePadRead into `tarpad_root`. **Shimmed (host_paddec.c)** with Set_Interface_Type/update_pad_stick_dir/lever_analog_to_digital (set_136DB0); see Pad decode below. mflinit glue shimmed in host_padglue.c (Pad glue). |
 | **Memcard glue** | ps2McInit, ps2McModuleInit, ps2McSync (3) | Over sceMc* (shimmed). **Shimmed (host_mcglue.c)**, state `Ps2_card_work` in include/port_mc.h; tested in tests/test_host_io.c. |
-| **Graphics: DMA/VIF/GIF** | flPS2Dma* (10), flPS2VIF1* (9), flPS2GIFSetDma, flPS2StoreImage, flUpdateSSPalette, flpsAddQueue, flps0600/0D00/0F00 (~27) | Packet building; the port replaces it, not emulates it. **flps0F00/0D00/0600 + flpsAddQueue shimmed (host_draw.c)**: they rasterise into the host frame (see Draw path); raw packets dropped. flTransSS (0xDB8, flMeltTrans) not done. |
+| **Graphics: DMA/VIF/GIF** | flPS2Dma* (10), flPS2VIF1* (9), flPS2GIFSetDma, flPS2StoreImage, flUpdateSSPalette, flpsAddQueue, flps0600/0D00/0F00 (~27) | Packet building; the port replaces it, not emulates it. **flps0F00/0D00/0600 + flpsAddQueue shimmed (host_draw.c)**: they rasterise into the host frame (see Draw path); raw packets dropped. flTransSS + flCreate/ReleaseSSHandle + flUpdateSSSystem shimmed (host_ss.c, see Sprite sets); flUpdateSSPalette still a stub. |
 | **Graphics: render state/frame** | flSetRenderState (492), flGetRenderState, flPS2SendRenderState_* (5), flPS2InitRenderState, Set/GetClearColor, flBegin/EndRender, flClear, flFlip, flInitialize (688), flPS2SetDispalyXY, interrupt (~19) | **Shimmed (host_render.c)**: state globals per the asm (see Render state), host RGBA frame buffer, flFlip -> SDL2 present + 60 Hz + TmpBuff swap; GS packets (SendRenderState_*) dropped. Tested in tests/test_host_gfx.c. |
 | **Graphics: VRAM/texture** | flPS2Vram* / list mgmt (13), texture & palette handles, lock/unlock, Conv4/8to32 swizzles, flReloadTexture, flCreateTextureFromMemory, plMEMSet*ContextFromThd (~38) | **Shimmed (host_tex.c)**: Conv4/8to32 1:1 with the ELF tables; flTexture/flPalette handle tables + info/size/VRAM-block helpers per the asm; pixels kept linear in a system-memory handle (no VRAM list, no swizzle on upload); lock returns the buffer. VRAM list functions not needed. |
 | **Graphics: clay/material/matrix upload** | flPS2*Clay*, flPS2SetMaterialData*, flPS2ConvClayData (844), flPS2SetShaderParam (840), flPS2AddMatrix_00xx (25 variants, ~6.5 KB), flGetHierarchy*, motion-set handles (~55) | Model pipeline. **flCreateClayHandle/flExecuteClay/flReleaseClayHandle/flCompactClay shimmed (host_clay.c)**: VU1 replaced by a CPU transform + port_draw_triangle (see Clay pipeline). Hierarchy/motion-set handles not done. |
@@ -265,3 +265,30 @@ material +0x04 * light (lit: flAmbient + sum max(0, n . L_i) * flLIGHT[i]+0x04; 
 material +0x44 when kind 0x35; culled strips keep GL-front (counter-clockwise, y up) triangles; weight models use
 flMATRIX[0] only; fog and the +0x24/+0x14 material colours unused. Open: VU1 microcode (lighting formula,
 specular, clipping, cull sense), flPS2ConvClayData packet format, weight-model layout, hierarchy/motion-set handles.
+
+## Sprite sets (flTransSS) (read from asm/nonmatchings/fpcmp; shimmed in host_ss.c, tests/test_host_ss.c)
+Game callers: flMeltTrans(work, frame, pal, argb) = flmatrLoad(m, 0) + flTransSS(work+0x10, frame, m, argb, pal)
+(st09, plus cptrans_sub/cptrans_shd, draw_game, body_load, demo_play00 via flMeltTrans*). `SeqSpHandle[16]` = {data copy,
+cache table 0x900, 48 texture handles, 16 palette handles} (system-memory handles).
+- **flCreateSSHandle(data, mode)**: first free slot; copies data[+0x14] bytes. mode != 1 returns 0 and leaks the copy
+  (slot stays free). Cache table zeroed (0x240 entries), 48 textures T4 128x128 (context desc 0x14, pitch 0x40, flags 3),
+  16 palettes of 16 from the BGR555 words at data + size (after the copy): A = bit15 ? 0x80 : 0. Returns slot + 1.
+- **Data**: +4 char table offset, +0xC frame table offset, +0x14 size. Frame = s16 count + count x 8-byte parts
+  {s16 dx, s16 dy, s16 attr, s16 char}; the position is cumulative: pos -= (dx, dy) per part. attr 0x8000 H flip,
+  0x4000 V flip, bits 4..7 + pal arg (& 15) = palette. Char = {u8 flip w/8, flip h/8, W/8, H/8, lz_ext3 4bpp data}.
+- **Tiles**: W >= H: W/H square tiles of H in a row, else H/W of W in a column; flip starts at pos + w - tile and steps
+  back. Area W*H selects the cache: <= 0x100 16x16 slots (256 entries, 64 per texture, textures 0..3), <= 0x400 32x32
+  (0xC0, textures 4..15), else 64x64 (0x80, textures 16..47). Sub-tile k sits at `tst__135[k]` * tile inside the slot
+  (4x4 Morton order); the decompressed data is tile by tile, tile/2 bytes x tile rows.
+- **check_cache**(table, n, key = char): entries 1..n-1 {u16 key+1, s16 age}. Hit -> age 0x18, i | 0x80000000 (no
+  upload). Miss -> the highest free index (delay-slot quirk), age 0x18, i (decompress into MeltBuff, lock, copy, unlock).
+  Full -> 0x80000000: slot 0 drawn, nothing uploaded. **flUpdateSSSystem** ages every entry by 1 and frees it at 0.
+- **Draw** (calc_vertex): per tile a 4-vertex tri strip (PRIM 0x54 strip+TME+ABE), TEX0 from set_texture (TCC=1,
+  MODULATE, CLD 2), CLAMP REGION_CLAMP to the tile (u..u+tile-1), RGBAQ = (byte + 1) >> 1 per channel, Q 1,
+  Z = -0.5 (m[3][2] - 1) * flPs2State+0x30 for all vertices. Corners (x, y), (x+t, y), (x, y+t), (x+t, y+t) go through
+  apply_mat (row vector * m, vftoi4 x/y); the strip is dropped unless every GS X/Y < 0x10000. ST = slot texel / 128,
+  arranged by attr 0x8000/0x4000; the base s/t move back by (t/128)/edge length/128 when attr XOR the matrix's own
+  mirroring (from the transformed corners) has the flip bit (UV arrangement itself uses attr only).
+- Host: draws the strip with port_draw_triangle (sampler with port_sampler_region for REGION_CLAMP); textures/palettes
+  are written in host-native layout, so locks use mode 0. Field-mode Y halving skipped (as host_draw). A zero-length
+  edge (PS2: rsqrt by 0) is not drawn. Not done: flUpdateSSPalette (stub; reads SeqSpHandle palettes).

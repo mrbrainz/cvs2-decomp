@@ -73,6 +73,7 @@ static long long cur_alpha(void) {
 typedef struct {
     const unsigned char *pix, *clut;
     int w, h, psm, cpsm, repeat;
+    int rgn, u0, u1, v0, v1;   /* REGION_CLAMP (flTransSS): texel x in u0..u1, y in v0..v1 */
 } Sampler;
 
 static void unpack(int psm, const unsigned char *p, unsigned char o[4]) {
@@ -99,7 +100,7 @@ static int bind(unsigned cth, Sampler *s) {
     s->pix = flPS2GetSystemBuffAdrs(t->mem);
     s->w = t->width; s->h = t->height; s->psm = t->psm;
     s->repeat = (flSystemRenderOperation & 0x60000) == 0;
-    s->clut = 0; s->cpsm = 0;
+    s->clut = 0; s->cpsm = 0; s->rgn = 0;
     if (t->desc & 4) {
         FLTexture *p = (pi && pi <= FL_TEXTURE_MAX) ? &flPalette[pi - 1] : 0;
         if (!p || !p->used || !p->mem) return 0;
@@ -114,8 +115,13 @@ static int wrap(int i, int n, int repeat) {
 }
 static void texel(const Sampler *s, int x, int y, unsigned char o[4]) {
     unsigned idx;
-    x = wrap(x, s->w, s->repeat);
-    y = wrap(y, s->h, s->repeat);
+    if (s->rgn) {
+        x = x < s->u0 ? s->u0 : x > s->u1 ? s->u1 : x;
+        y = y < s->v0 ? s->v0 : y > s->v1 ? s->v1 : y;
+    } else {
+        x = wrap(x, s->w, s->repeat);
+        y = wrap(y, s->h, s->repeat);
+    }
     switch (s->psm) {
     case 0x13: idx = s->pix[y * s->w + x]; break;
     case 0x14: idx = (s->pix[(y * s->w + x) >> 1] >> ((x & 1) * 4)) & 0xF; break;   /* low nibble first */
@@ -314,6 +320,11 @@ void port_draw_triangle(const PortVtx v[3], const void *texp) {
 }
 int port_bind_texture(unsigned cth, void *s) { return bind(cth, s); }
 size_t port_sampler_size(void) { return sizeof(Sampler); }
+/* GS CLAMP REGION_CLAMP on a bound sampler (texel bounds inclusive); declared where used (host_ss.c). */
+void port_sampler_region(void *sp, int u0, int u1, int v0, int v1) {
+    Sampler *s = sp;
+    s->rgn = 1; s->u0 = u0; s->u1 = u1; s->v0 = v0; s->v1 = v1;
+}
 
 int flps0600(const FLPSTriT *p) {
     Sampler s;
