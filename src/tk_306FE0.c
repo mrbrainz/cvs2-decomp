@@ -60,7 +60,10 @@ void CpSnd_BGM_fade_in(void) {
     sdStreamFadeInN();
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", Sound_Heart_SYSTEM);
+void Sound_Heart_SYSTEM();
+void Sound_Heart_SYSTEM(s32 arg0, s32 arg1) {
+    CpSnd_na_vo_Req(arg1 & 0xFF, 8);
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_ms_cursor);
 

@@ -7,7 +7,39 @@ s32 Push_work();
 void pls2e_ers();
 void pls2e_die();
 
-INCLUDE_ASM("asm/nonmatchings/pls2e", pls2e_set);
+void free_set2_00290560(s32, s32);
+void free_set_002904D0(s32, s32);
+void pls2e_set();
+void pls2e_set(PLW *arg0, s32 arg1) {
+    u32 temp_v1;
+
+    temp_v1 = arg1 & 0xFF;
+    switch (temp_v1) {
+    case 0:
+        free_set2_00290560((s32) arg0, 0);
+        return;
+    case 1:
+        free_set_002904D0((s32) arg0, 1);
+        return;
+    case 2:
+        free_set_002904D0((s32) arg0, 2);
+        return;
+    case 3:
+        free_set_002904D0((s32) arg0, 3);
+        return;
+    case 4:
+        free_set_002904D0((s32) arg0, 4);
+        return;
+    case 5:
+        free_set_002904D0((s32) arg0, 5);
+        return;
+    case 6:
+        free_set_002904D0((s32) arg0, 6);
+        /* fallthrough */
+    default:
+        return;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2e", free_set_002904D0);
 

@@ -452,7 +452,16 @@ void pl0e_sp04c(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_sp043);
+void pl0e_sp043();
+void pl0e_sp043(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        pl0e_eff_set(wk, 6, 0);
+        pl_char_set(wk, 2, 0xF);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_sp044);
 

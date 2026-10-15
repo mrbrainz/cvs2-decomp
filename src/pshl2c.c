@@ -201,7 +201,13 @@ void pshl2c_ers(PLW *wk) {
     Push_hitck();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_char_set);
+void pshl2c_char_set();
+void pshl2c_char_set(PLW *arg0, s32 arg1) {
+    u8 *temp_v1;
+
+    temp_v1 = arg0->owner->cd->anim;
+    shell_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), arg1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_char_set2);
 

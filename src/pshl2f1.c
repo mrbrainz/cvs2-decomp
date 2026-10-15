@@ -109,7 +109,13 @@ void pshl2f_init_comn(void *arg0, void *arg1, s32 arg2) {
     M2C_FIELD(arg0, s8 *, 0x27) = 5;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f_char_set);
+void pshl2f_char_set();
+void pshl2f_char_set(PLW *arg0, s32 arg1) {
+    u8 *temp_v1;
+
+    temp_v1 = arg0->owner->cd->anim;
+    shell_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), arg1);
+}
 
 void pshl2f_rate_sub();
 void pshl2f_rate_sub(PLW *wk) {

@@ -38,7 +38,50 @@ block_5:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/demo", demo_init);
+extern SYS SystemWork;
+extern s32 CS_ResetStop;
+extern s8 dm_insert_flag;
+extern s8 dm_insert_timer;
+void demo_init();
+void demo_init(void) {
+    s8 temp_v0;
+
+    Sys->unk_000[1] += 1;
+    Sys->unk_000[2] = 0;
+    Sys->unk_000[3] = 0;
+    Sys->unk_000[4] = 0;
+    Sys->unk_000[5] = 0;
+    Sys->unk_000[6] = 0;
+    Sys->unk_000[7] = 0;
+    Sys->unk_030 = 0x40;
+    Sys->unk_03B[0xE9] = 0;
+    Sys->unk_000[0x2E] = 0;
+    Sys->unk_03B[0xB] = 0;
+    if (Sys->unk_03B[0x1A] == 0) {
+        Sys->unk_03B[0x1A] = 1;
+        load_sub(0xA);
+        load_sub(0x11);
+    }
+    temp_v0 = Sys->unk_000[0x27];
+    if (temp_v0 != 0) {
+        Sys->unk_000[1] = temp_v0;
+        Sys->unk_000[0x27] = 0;
+    }
+    memset((s32) &SystemWork.unk_03B[0xC5], 0, 0x100);
+    Work_init_all();
+    CS_ResetStop = 0;
+    CS_ConfigSet();
+    dm_insert_flag = 1;
+    dm_insert_timer = 0x14;
+    camera_init(0);
+    bg_set(0);
+    light_set(0);
+    fog_init(0);
+    Palette_Init();
+    Texture_Init();
+    screen_init();
+    LoadReqKill();
+}
 
 void demo_demo(void) {
     AdDemoMain();

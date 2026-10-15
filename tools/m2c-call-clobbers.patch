@@ -1,0 +1,77 @@
+diff --git a/m2c/arch_mips.py b/m2c/arch_mips.py
+index 9bb83b9..eaf52b5 100644
+--- a/m2c/arch_mips.py
++++ b/m2c/arch_mips.py
+@@ -11,6 +11,16 @@ from typing import (
+ )
+ 
+ from .error import DecompFailure
++import json as _json, os as _os
++
++# Local patch (Capcom vs SNK 2 decomp): M2C_CALL_CLOBBERS=<json file> maps a callee name to
++# the caller-saved registers it may write. MWCC IPA keeps other caller-saved regs live across
++# calls to known same-TU functions; without this m2c reports "Read from unset register".
++_CALL_CLOBBERS = (
++    _json.load(open(_os.environ["M2C_CALL_CLOBBERS"]))
++    if _os.environ.get("M2C_CALL_CLOBBERS")
++    else {}
++)
+ from .options import Target
+ from .asm_file import Label
+ from .asm_instruction import (
+@@ -1060,6 +1070,14 @@ class MipsArch(Arch):
+             inputs = list(cls.argument_regs)
+             outputs = list(cls.all_return_regs)
+             clobbers = list(cls.temp_regs)
++            if (
++                isinstance(args[0], AsmGlobalSymbol)
++                and args[0].symbol_name in _CALL_CLOBBERS
++            ):
++                written = set(_CALL_CLOBBERS[args[0].symbol_name])
++                clobbers = [
++                    r for r in clobbers if r.register_name in written or r in outputs
++                ]
+             function_target = args[0]
+             has_delay_slot = True
+             eval_fn = lambda s, a: s.make_function_call(a.sym_imm(0), outputs)
+diff --git a/m2c/translate.py b/m2c/translate.py
+index 0bbddbb..07b355a 100644
+--- a/m2c/translate.py
++++ b/m2c/translate.py
+@@ -9,6 +9,7 @@ import struct
+ import sys
+ import traceback
+ import typing
++from typing import Container
+ from typing import (
+     AbstractSet,
+     Callable,
+@@ -3717,9 +3718,9 @@ class NodeState:
+             )
+         return expr
+ 
+-    def clear_caller_save_regs(self) -> None:
++    def clear_caller_save_regs(self, keep: Container[Register] = ()) -> None:
+         for reg in self.stack_info.global_info.arch.temp_regs:
+-            if reg in self.regs:
++            if reg in self.regs and reg not in keep:
+                 del self.regs[reg]
+ 
+     def maybe_clear_local_var_writes(self, func_args: List[Expression]) -> None:
+@@ -3934,7 +3935,15 @@ class NodeState:
+ 
+         # Clear out caller-save registers, for clarity and to ensure that
+         # argument regs don't get passed into the next function.
+-        self.clear_caller_save_regs()
++        # (local patch: regs the callee is known not to write stay live, see arch_mips)
++        keep = []
++        if call_instr is not None:
++            keep = [
++                r
++                for r in arch.temp_regs
++                if r not in call_instr.instruction.clobbers and r not in outputs
++            ]
++        self.clear_caller_save_regs(keep)
+ 
+         # Clear out local var write tracking if any argument contains a stack
+         # reference. That dict is used to track register saves/restores, which

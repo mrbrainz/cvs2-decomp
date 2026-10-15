@@ -159,8 +159,12 @@ def m2c_asm(asm):
     return p
 
 
-def m2c(asm):
-    r = sh(f"{PY} tools/m2c/m2c.py -t mipsel-gcc-c --valid-syntax --context {WORK}/ctx.h {m2c_asm(asm)}")
+CLOB = f"{OUT}/call_clobbers.json"  # tools/call_clobbers.py; read by the local m2c patch
+
+
+def m2c(asm, clob=False):
+    env = f"M2C_CALL_CLOBBERS={CLOB} " if clob else ""
+    r = sh(f"{env}{PY} tools/m2c/m2c.py -t mipsel-gcc-c --valid-syntax --context {WORK}/ctx.h {m2c_asm(asm)}")
     return r.stdout
 
 
@@ -379,9 +383,10 @@ def compound(code):
     return out if out != code else None
 
 
-def try_one(decl, fn, tu, asm, learn, tu_fns=()):
+def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
     """Draft with each context variant (TU functions guessed as `void f(PLW *)`, or not), compile
-    and compare each; keep the best (MATCH, else fewest diff lines) in OUT/<fn>.c."""
+    and compare each; keep the best (MATCH, else fewest diff lines) in OUT/<fn>.c.
+    With a `drafts` list: only collect every candidate draft into it (no compile, no write)."""
     asm_text = open(asm).read()
     if re.search(r"\bsyscall\b", asm_text):
         return "asm"  # SDK kernel stub: hand-written asm, not compiled C
@@ -396,29 +401,43 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=()):
             vdecl = {k: v for k, v in decl.items() if k not in redecl}
             if not context(vdecl, fn, plw_arg, tu_fns, extra, returns_value(asm_text)):
                 continue
-            raw = m2c(asm)
-            if learn and attempt == 0 and learn_fields(raw, asm):
-                learned = True
-                break
-            code = fixup(raw, asm_text)
-            if code and redecl:  # m2c prints no prototypes for context functions
-                protos = [l for l in extra.splitlines() if re.match(rf"void ({'|'.join(redecl)})\(", l)
-                          and re.search(rf"\b{l.split()[1].split('(')[0]}\(", code)]
-                code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
-            if code:
-                code = ctx_decls(code, vdecl, fn)
-            for c in [code] + ([default_last(code), compound(code)] if code else []):
-                if c is None and code is not None:
-                    continue
-                st, rank = _score(fn, asm, c)
-                if best is None or rank < best[0]:
-                    best = (rank, st, c)
-                if st == "MATCH":
+            # second m2c run with the IPA clobber map (only when it changes the output): live
+            # regs across known calls fix "unset register" reads but can leak extra call args
+            raws = [m2c(asm)]
+            if os.path.exists(CLOB) and "Read from unset register" in raws[0]:
+                r2 = m2c(asm, True)
+                if r2 != raws[0]:
+                    raws.append(r2)
+            for raw in raws:
+                if learn and attempt == 0 and learn_fields(raw, asm):
+                    learned = True
                     break
-            if best[1] == "MATCH":
+                code = fixup(raw, asm_text)
+                if code and redecl:  # m2c prints no prototypes for context functions
+                    protos = [l for l in extra.splitlines() if re.match(rf"void ({'|'.join(redecl)})\(", l)
+                              and re.search(rf"\b{l.split()[1].split('(')[0]}\(", code)]
+                    code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
+                if code:
+                    code = ctx_decls(code, vdecl, fn)
+                for c in [code] + ([default_last(code), compound(code)] if code else []):
+                    if c is None and code is not None:
+                        continue
+                    if drafts is not None:
+                        drafts.append(c)
+                        continue
+                    st, rank = _score(fn, asm, c)
+                    if best is None or rank < best[0]:
+                        best = (rank, st, c)
+                    if st == "MATCH":
+                        break
+                if best and best[1] == "MATCH":
+                    break
+            if learned or (best and best[1] == "MATCH"):
                 break
         if not learned:
             break
+    if drafts is not None:
+        return None
     if best is None:
         return "ctx"
     if best[2]:
@@ -460,7 +479,7 @@ def cmd_try(a):
         if not row.strip():
             continue
         cnt, tu, fn = row.split()
-        if fn in done:
+        if fn in done or (getattr(a, "only", None) is not None and fn not in a.only):
             continue
         asm = next((f"asm/nonmatchings/{d}/{fn}.s" for d in [tu] if os.path.exists(f"asm/nonmatchings/{d}/{fn}.s")), None)
         if not asm:
@@ -480,6 +499,50 @@ def cmd_try(a):
             n += 1
             hit += st == "MATCH"
             print(f"[{n}/{len(jobs)} {hit} MATCH {time.time() - t0:.0f}s] {fn:40s} {tu:16s} {cnt:>4s} {st}", flush=True)
+
+
+def _changed_job(job):
+    """True when the current pipeline would no longer produce the saved best draft."""
+    fn, tu, asm, cnt, tu_fns = job
+    drafts = []
+    try:
+        if try_one(_W["decl"], fn, tu, asm, False, tu_fns, drafts) == "asm":
+            return fn, False
+    except Exception as e:
+        print(f"{fn}: {e}", file=sys.stderr, flush=True)
+        return fn, False
+    p = f"{OUT}/{fn}.c"
+    saved = open(p).read() if os.path.exists(p) else None
+    return fn, saved not in drafts
+
+
+def cmd_retry_changed(a):
+    """Re-score only non-MATCH results whose saved draft the current m2c+fixups would not
+    regenerate (m2c/fixup change). Drafts only (no MWCC) to find them, then a normal `try`."""
+    import multiprocessing, fnmatch
+    res = f"{OUT}/results.txt"
+    rows = [l.split() for l in open(res) if l.strip()]
+    keep = {r[0] for r in rows if r[2] == "MATCH"}
+    jobs, tu_fns = [], {}
+    for fn, tu, st, cnt in rows:
+        if fn in keep or st in ("asm",) or not fnmatch.fnmatch(tu, a.tu) or int(cnt) > a.max:
+            continue
+        m = re.search(rf'INCLUDE_ASM\("asm/nonmatchings/([^"]+)", {fn}\)', open(f"src/{tu}.c").read())
+        if not m:
+            continue  # applied/matched since
+        if tu not in tu_fns:
+            tu_fns[tu] = re.findall(r'INCLUDE_ASM\("[^"]+", (\w+)\);', open(f"src/{tu}.c").read())
+        jobs.append((fn, tu, f"asm/nonmatchings/{m.group(1)}/{fn}.s", cnt, tu_fns[tu]))
+    jobs = list({j[0]: j for j in jobs}.values())
+    with multiprocessing.Pool(a.jobs, _worker_init, (False,)) as pool:
+        changed = {fn for fn, ch in pool.imap_unordered(_changed_job, jobs, 8) if ch}
+    print(f"checked {len(jobs)}, changed {len(changed)}", flush=True)
+    if not changed or a.dry:
+        print("\n".join(sorted(changed)) if a.dry else "", end="")
+        return
+    open(res, "w").writelines(f"{' '.join(r)}\n" for r in rows if r[0] not in changed)
+    a.only = changed
+    cmd_try(a)
 
 
 def _apply_one(s, tu, fn):
@@ -621,14 +684,17 @@ def cmd_apply(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["try", "apply"])
+    ap.add_argument("cmd", choices=["try", "apply", "retry-changed"])
     ap.add_argument("--max", type=int, default=20)
     ap.add_argument("--tu", default="*")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--learn", action="store_true")
+    ap.add_argument("--only", help="try: file listing the only functions to (re-)try")
+    ap.add_argument("--dry", action="store_true", help="retry-changed: only list changed functions")
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     a = ap.parse_args()
-    {"try": cmd_try, "apply": cmd_apply}[a.cmd](a)
+    a.only = set(open(a.only).read().split()) if a.only else None
+    {"try": cmd_try, "apply": cmd_apply, "retry-changed": cmd_retry_changed}[a.cmd](a)
 
 
 if __name__ == "__main__":

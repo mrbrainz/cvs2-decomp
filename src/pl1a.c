@@ -125,7 +125,12 @@ INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_appear0f0);
 
 INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_appear0f1);
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_appear190);
+void pl1a_appear190();
+void pl1a_appear190(PLW *wk) {
+    wk->step += 1;
+    pls1a_set(wk, 5);
+    pl_char_set(wk, 0, 0x53);
+}
 
 void pl1a_appear191();
 void pl1a_appear191(PLW *wk) {
