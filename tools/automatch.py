@@ -34,7 +34,7 @@ def prototypes():
     for f in files:
         for m in re.finditer(r"^(?:extern )?[A-Za-z_][\w ]*?[\s*]+(\w+)\(([^;{}]*)\);", open(f).read(), re.M):
             decl.setdefault(m.group(1), m.group(0))
-        for m in re.finditer(r"^extern [^;(]*?(\w+)(\[[^\]]*\])*;", open(f).read(), re.M):
+        for m in re.finditer(r"^extern (?:struct \{[^{}]*\} )?[^;({]*?(\w+)(\[[^\]]*\])*;", open(f).read(), re.M):
             decl.setdefault(m.group(1), m.group(0))
     return decl
 
@@ -273,9 +273,14 @@ def fixup(code, asm_text=""):
             code = body.replace("\0", f"extern {t} {x}[];")
     # MWCC rejects arithmetic on void *: byte pointers give the same code
     code = re.sub(r"\(void \*\)(\w+) ([+-]) ", r"(u8 *)\1 \2 ", code)
-    for v in set(re.findall(r"^\s+void \*(temp_\w+);$", code, re.M)):
-        if re.search(rf"\b{v} [+-] ", code):
+    code = re.sub(r"([+-] )\(void \*\)(\w+)\b", r"\1(u8 *)\2", code)
+    for v in set(re.findall(r"^\s+void \*((?:temp|var)_\w+);$", code, re.M)):
+        if re.search(rf"(?<![\w.>]){v} (?:[+-] |[+-]= )", code):
             code = re.sub(rf"^(\s+)void \*{v};$", rf"\1u8 *{v};", code, flags=re.M)
+    # void * params in arithmetic: cast at the use (the param type is shared with TU callers)
+    sig = re.search(r"^\w[^\n;]*\(([^)\n]*)\)\s*\{", code, re.M)
+    for v in re.findall(r"\bvoid \*(arg\d+)\b", sig.group(1) if sig else ""):
+        code = re.sub(rf"(?<![\w.>)*]){v} ([+-]) (?!=)", rf"(u8 *){v} \1 ", code)
     if re.search(r"M2C_(?!FIELD|BITWISE|UNK)", code):
         return None  # other m2c macros stand for unhandled instructions
     if "M2C_" in code:  # --valid-syntax types/macros: include/m2c.h
@@ -300,6 +305,19 @@ def ctx_decls(code, decl, fn):
             head = head.replace(g.group(0), d)
         elif not re.search(rf"\b{n}\b", head):
             add.append(d)
+    # undeclared callee whose result is dereferenced (Pull_work): implicit int would need a cast
+    # at every use. Only when the result variable is used as a pointer; a blanket void *f()
+    # for every pointer-typed result raised compile 515 -> 665 (session 10).
+    ptrs = set(re.findall(r"^    [\w ]+\*+\s*(\w+);$", body, re.M))
+    for v, f in re.findall(r"(?<![\w.>])(\w+) = (\w+)\(", body):
+        if v not in ptrs or f == fn or f in decl or f.isupper() or f.startswith("M2C") \
+                or re.search(rf"\b{f}\b", head) or any(re.search(rf"\b{f}\(", a) for a in add):
+            continue
+        if not re.search(rf"M2C_FIELD\({v}, |(?<![\w.>]){v}->|\*{v}\b|\b{v}\[", body):
+            continue
+        if re.search(rf"\b{f}\([^;]*\)\s*[-+*/&|<>=!]|[-+*/&|<>!]=?\s*{f}\(", body):
+            continue  # also used as a number
+        add.append(f"void *{f}();")
     if add:
         head = head.replace(HDR, HDR + "".join(a + "\n" for a in add), 1) if HDR in head else "\n".join(add) + "\n" + head
     return head + body
@@ -405,6 +423,8 @@ def cast_repair(code, out):
         # m2c reads a callee-saved reg the function never set: an uninitialized local
         i = code.find("{\n", code.rfind('#include "')) + 2
         return code[:i] + f"    s32 {x};\n" + code[i:] if i > 1 else None
+    if hd and msg.startswith("pointer/array required"):
+        return deref_int(code, int(hd.group(1)) - 1)
     m = hd and re.match(r"illegal implicit conversion from '([^']+)'\s*to\s*'([^']+)'", msg)
     if not m or m.group(1) == "void":
         return None
@@ -429,6 +449,31 @@ def cast_repair(code, out):
         return None
     lines[ln] = f"{a.group(1)}({t}) ({a.group(2)});{a.group(3)}"
     return "\n".join(lines)
+
+
+def deref_int(code, ln):
+    """`*(A + B)` on an int expression (m2c: int param/temp used as a base address): cast the
+    address, width from the index scale (`* 2` -> u16, `* 4`/none -> s32, `* 1` byte)."""
+    lines = code.split("\n")
+    if ln >= len(lines):
+        return None
+    l = lines[ln]
+    for m in re.finditer(r"(?<![\w)\]])\*\(", l):
+        i, d = m.end(), 1
+        while i < len(l) and d:
+            d += {"(": 1, ")": -1}.get(l[i], 0)
+            i += 1
+        inner = l[m.end():i - 1]
+        if d or inner.lstrip().startswith(("(s", "(u", "(f", "(void")) or " + " not in inner:
+            continue
+        k = re.search(r"\* (\d+)\)*$", inner) or re.search(r"<< (\d)\)*$", inner)
+        n = int(k.group(1)) if k else 4
+        if k and k.group(0).startswith("<<"):
+            n = 1 << n
+        t = {1: "u8", 2: "u16"}.get(n, "s32")
+        lines[ln] = l[:m.start()] + f"*({t} *)({inner})" + l[i:]
+        return "\n".join(lines)
+    return None
 
 
 def default_last(code):

@@ -53,7 +53,13 @@ INCLUDE_ASM("asm/nonmatchings/dm22", dm22_cam_init);
 
 INCLUDE_ASM("asm/nonmatchings/dm22", dm22_cam_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm22", dm22_mes_init);
+extern u8 dm22_mes_tbl[];
+void dm22_mes_init();
+void dm22_mes_init(PLW *wk) {
+    M2C_FIELD(Sys, s16 *, 0xE) = 0;
+    M2C_FIELD(Sys, s16 *, 0xC) = (s16) *(s32 *)((((s32 *)dm22_mes_tbl)[M2C_FIELD(Sys, s16 *, 0x12)]) + (M2C_FIELD(Sys, s16 *, 0xE) * 4));
+    nfInit(0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm22", dm22_mes_move);
 

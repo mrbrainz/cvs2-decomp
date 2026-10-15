@@ -39,7 +39,7 @@ s32 Dm23_set(void) {
 }
 
 M2C_UNK dm23_cam_init();
-M2C_UNK dm23_mes_init();
+s32 dm23_mes_init();
 M2C_UNK load_demo_message();
 M2C_UNK sdDemoVoiceLoadN(M2C_UNK);
 void dm23_init();
@@ -118,7 +118,12 @@ INCLUDE_ASM("asm/nonmatchings/dm23", dm23_cam_move);
 
 INCLUDE_ASM("asm/nonmatchings/dm23", dm23_cam_shake_mov);
 
-INCLUDE_ASM("asm/nonmatchings/dm23", dm23_mes_init);
+extern u8 dm23_mes_tbl[];
+s32 dm23_mes_init(void) {
+    M2C_FIELD(Sys, s16 *, 0x12) = 0;
+    M2C_FIELD(Sys, s16 *, 0x14) = (s16) *(s32 *)((((s32 *)dm23_mes_tbl)[M2C_FIELD(Sys, s16 *, 0xA)]) + (M2C_FIELD(Sys, s16 *, 0x12) * 4));
+    return nfInit(0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm23", dm23_mes_move);
 

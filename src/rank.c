@@ -19,7 +19,24 @@ void Ranking_demo(void) {
 
 INCLUDE_ASM("asm/nonmatchings/rank", rank_demo00);
 
-INCLUDE_ASM("asm/nonmatchings/rank", get_rankin);
+s32 get_rankin();
+s32 get_rankin(void *arg0) {
+    s32 var_v0;
+    u8 *var_a0;
+
+    var_a0 = arg0;
+    var_v0 = 0xA;
+loop_1:
+    if (M2C_FIELD(var_a0, s8 *, 4) != 0) {
+        return var_v0;
+    }
+    var_v0 -= 1;
+    var_a0 -= 0x20;
+    if (var_v0 <= 0) {
+        return 0;
+    }
+    goto loop_1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/rank", rank_demo01);
 
