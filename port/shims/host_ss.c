@@ -309,3 +309,42 @@ int flTransSS(int n, int frame, const float mtx[4][4], unsigned argb, int palbas
     } while (--count > 0);
     return 1;
 }
+
+/* plGetColor (cs_13B5A0) for a direct-colour context: the pixel at (x, y) widened to 8-bit channels,
+   A<<24 | R<<16 | G<<8 | B (channel = (p >> shift) & mask << (8 - bits)). Indexed contexts return the index. */
+static unsigned ss_get_color(const PLContext *c, int x, int y) {
+    const unsigned char *p;
+    unsigned v;
+    int i, sh[4] = { 16, 8, 0, 24 };
+    unsigned out = 0;
+    if (x < 0 || y < 0 || x >= c->width || y >= c->height) return 0;
+    if (c->desc & 4) {
+        p = (const unsigned char *)c->ptr + y * c->pitch + (c->bpp ? x * c->bpp : x / 2);
+        return c->bpp == 0 ? ((x & 1) ^ !!(c->desc & 0x10) ? *p >> 4 : *p & 0xF) : c->bpp == 2 ? (unsigned)(p[0] | p[1] << 8) : *p;
+    }
+    p = (const unsigned char *)c->ptr + y * c->pitch + x * c->bpp;
+    v = c->bpp == 4 ? (unsigned)(p[0] | p[1] << 8 | p[2] << 16 | (unsigned)p[3] << 24)
+      : c->bpp == 3 ? (unsigned)(p[0] | p[1] << 8 | p[2] << 16) : (unsigned)(p[0] | p[1] << 8);
+    for (i = 0; i < 4; i++)
+        out |= (((v >> c->ch[i][1]) & (unsigned)c->ch[i][2]) << (8 - c->ch[i][0]) & 0xFF) << sh[i];
+    return out;
+}
+
+/* flUpdateSSPalette(n, pal, ctx) (asm/nonmatchings/flupdatesspalette, 0x122E00): n = flCreateSSHandle result
+   (1..16, slot must be in use), pal 0..15; else 0. Locks SeqSpHandle palette `pal` (PS2: mode 3, ARGB), copies
+   row 0, x = 0..15 of ctx through plGetColor -> plDrawPixel_3, unlocks, 1. Host CLUT bytes are R,G,B,A. */
+int flUpdateSSPalette(unsigned n, int pal, const PLContext *ctx) {
+    int *ph, k;
+    PLContext l;
+    if (n - 1 >= 16 || !SeqSpHandle[n - 1][0]) return 0;
+    if (pal < 0 || pal >= 16) return 0;
+    ph = flPS2GetSystemBuffAdrs(SeqSpHandle[n - 1][3]);
+    flLockPalette(0, (unsigned)ph[pal], &l, 0);
+    for (k = 0; k < 16; k++) {
+        unsigned c = ss_get_color(ctx, k, 0);
+        unsigned char *o = (unsigned char *)l.ptr + k * 4;
+        o[0] = (unsigned char)(c >> 16); o[1] = (unsigned char)(c >> 8); o[2] = (unsigned char)c; o[3] = (unsigned char)(c >> 24);
+    }
+    flUnlockPalette((unsigned)ph[pal]);
+    return 1;
+}

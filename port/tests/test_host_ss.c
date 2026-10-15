@@ -12,6 +12,7 @@ int check_cache(unsigned char *table, int n, int key);
 int flCreateSSHandle(const unsigned char *data, int mode);
 int flReleaseSSHandle(int n);
 void flUpdateSSSystem(void);
+int flUpdateSSPalette(unsigned n, int pal, const PLContext *ctx);
 int flTransSS(int n, int frame, const float mtx[4][4], unsigned argb, int palbase);
 
 static int fails;
@@ -120,6 +121,28 @@ static void test_ss(void) {
     flClear(1, 0);
     flTransSS(h, 0, m, 0xFFFFFFFF, 0);
     CHECK(px(100, 50) == 0x800000F8u);
+    /* flUpdateSSPalette: palette 15 <- 16 ARGB words (blue, A 0x80); bad handle/index -> 0 */
+    {
+        uint32_t argb[16]; PLContext c;
+        for (i = 0; i < 16; i++) argb[i] = 0x800000F8u;
+        memset(&c, 0, sizeof c);
+        c.width = 16; c.height = 1; c.pitch = 0x40; c.bpp = 4; c.ptr = argb;
+        c.ch[0][0] = 8; c.ch[0][1] = 16; c.ch[0][2] = 0xFF; c.ch[1][0] = 8; c.ch[1][1] = 8; c.ch[1][2] = 0xFF;
+        c.ch[2][0] = 8; c.ch[2][1] = 0; c.ch[2][2] = 0xFF; c.ch[3][0] = 8; c.ch[3][1] = 24; c.ch[3][2] = 0xFF;
+        CHECK(flUpdateSSPalette(2, 0, &c) == 0 && flUpdateSSPalette(h, 16, &c) == 0 && flUpdateSSPalette(0, 0, &c) == 0);
+        CHECK(flUpdateSSPalette(h, 15, &c) == 1);
+        flClear(1, 0);
+        flTransSS(h, 0, m, 0xFFFFFFFF, 15);
+        CHECK(px(100, 51) == 0x80F80000u);
+        /* 5-bit channels widen by << 3 */
+        for (i = 0; i < 16; i++) argb[i] = 0x801Fu;
+        c.ch[0][0] = 5; c.ch[0][1] = 0; c.ch[0][2] = 0x1F; c.ch[3][0] = 1; c.ch[3][1] = 15; c.ch[3][2] = 1;
+        c.ch[1][2] = 0; c.ch[2][2] = 0;
+        CHECK(flUpdateSSPalette(h, 14, &c) == 1);
+        flClear(1, 0);
+        flTransSS(h, 0, m, 0xFFFFFFFF, 14);
+        CHECK(px(100, 51) == 0x800000F8u);
+    }
     /* H flip: x = pos + w - tile, ST mirrored */
     flClear(1, 0);
     flTransSS(h, 1, m, 0xFFFFFFFF, 0);

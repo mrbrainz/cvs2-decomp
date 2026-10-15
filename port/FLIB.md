@@ -291,4 +291,8 @@ cache table 0x900, 48 texture handles, 16 palette handles} (system-memory handle
   mirroring (from the transformed corners) has the flip bit (UV arrangement itself uses attr only).
 - Host: draws the strip with port_draw_triangle (sampler with port_sampler_region for REGION_CLAMP); textures/palettes
   are written in host-native layout, so locks use mode 0. Field-mode Y halving skipped (as host_draw). A zero-length
-  edge (PS2: rsqrt by 0) is not drawn. Not done: flUpdateSSPalette (stub; reads SeqSpHandle palettes).
+  edge (PS2: rsqrt by 0) is not drawn.
+- **flUpdateSSPalette(n, pal, ctx)** (0x122E00): 0 unless n is 1..16 with a live slot and pal 0..15; locks
+  SeqSpHandle palette `pal` (mode 3), writes x = 0..15 of ctx row 0 via plGetColor (0x13BA50: direct contexts widen
+  each channel `(p >> shift) & mask << (8 - bits)` to A<<24|R<<16|G<<8|B; indexed return the index) + plDrawPixel_3,
+  unlocks, 1. Host: same, into the R,G,B,A host CLUT (test in test_host_ss.c).
