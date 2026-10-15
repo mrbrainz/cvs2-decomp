@@ -117,7 +117,7 @@ void pl02_nml_k03();
 void pl02_nml_k03(PLW *wk) {
     pl_atck_move();
     if (wk->unk_549 == 0) {
-        if (M2C_FIELD(wk, u16 *, 0x204) & 0x10) {
+        if (wk->unk_204 & 0x10) {
             wk->unk_01C = 1;
         }
         if (wk->frm_03 != 0) {
@@ -185,7 +185,7 @@ void pl02_jatck01(PLW *wk) {
     pl_rate_add();
     pl_char_move(wk);
     if (wk->unk_549 == 0) {
-        if ((wk->frm_03 != 0) && ((wk->unk_4F8 & 0x400) || (M2C_FIELD(wk, u16 *, 0x204) & 0x400))) {
+        if ((wk->frm_03 != 0) && ((wk->unk_4F8 & 0x400) || (wk->unk_204 & 0x400))) {
             wk->step += 1;
             pl_atck_nml((s32) wk, 0x21);
             return;

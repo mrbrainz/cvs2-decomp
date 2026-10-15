@@ -751,22 +751,22 @@ void dm_nage(PLW *wk) {
     dm_down();
 }
 
-void fire_set(void *a0) {
+void fire_set(PLW *a0) {
     M2C_FIELD(a0, s8 *, 0x195) = 1;
     ef_fire_set(a0, (void *)1);
 }
 
-void elec_set(void *a0) {
+void elec_set(PLW *a0) {
     M2C_FIELD(a0, s8 *, 0x195) = 3;
     ef_fire_set(a0, (void *)3);
 }
 
-void psyco_set(void *a0) {
+void psyco_set(PLW *a0) {
     M2C_FIELD(a0, s8 *, 0x195) = 2;
     ef_fire_set(a0, (void *)2);
 }
 
-void poison_set(void *a0) {
+void poison_set(PLW *a0) {
     M2C_FIELD(a0, s8 *, 0x195) = 4;
     ef_fire_set(a0, (void *)3);
 }
@@ -1534,7 +1534,7 @@ void pl_to_ochi(PLW *arg0) {
     arg0->unk_1B4[0] = 0;
     arg0->unk_1AF = 0;
     arg0->unk_1DE[1] = 0;
-    M2C_FIELD(arg0, s16 *, 0x204) = 0;
+    arg0->unk_204 = 0;
     arg0->unk_183 = 0;
     arg0->unk_1DE[0] = 0;
     arg0->unk_212[1] = 0;

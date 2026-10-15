@@ -8,18 +8,18 @@ void efct_move_001804D0();
 void efct0e_set();
 void efct0e_set(PLW *wk) {
     PLW *temp_s0;
-    void *temp_v0;
+    PLW *temp_v0;
 
     temp_s0 = wk->owner;
     temp_v0 = (void *) (Pull_work(0, 0, 0));
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = efct_move_001804D0;
-        M2C_FIELD(temp_v0, PLW **, 0x18) = temp_s0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) temp_s0->unk_001;
+        temp_v0->owner = temp_s0;
+        temp_v0->unk_001 = (s8) temp_s0->unk_001;
         M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) temp_s0->unk_548;
         M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(temp_v0, PLW **, 0x14) = wk;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->unk_014 = wk;
+        temp_v0->unk_000 = 1;
     }
 }
 

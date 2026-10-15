@@ -19,7 +19,7 @@ void ef_sp_wall_hit_set(void *arg0, M2C_UNK arg1, M2C_UNK arg2) {
 
 M2C_UNK ef_explosion_set(void *, M2C_UNK, M2C_UNK);
 void ef_bomb_set();
-void ef_bomb_set(void *arg0, M2C_UNK arg1, M2C_UNK arg2) {
+void ef_bomb_set(PLW *arg0, M2C_UNK arg1, M2C_UNK arg2) {
     Vib_req((s32) M2C_FIELD(arg0, s8 *, 0x8C), 4);
     ef_explosion_set(arg0, arg1, arg2);
 }

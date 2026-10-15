@@ -128,11 +128,11 @@ void ty00_app00(PLW *wk) {
     pl_char_set(wk, 0, 0x24);
 }
 
-void pls08_set(s32, s32, s32);
+void pls08_set(PLW *, s32, s32);
 void ty00_app01();
-void ty00_app01(s32 a0) {
+void ty00_app01(PLW *a0) {
     if (Sys->unk_13F[3] == 0) {
-        M2C_FIELD(a0, u8 *, 0x3C7) += 1;
+        a0->unk_3C7 += 1;
         pls08_set(a0, 1, 0);
     }
 }

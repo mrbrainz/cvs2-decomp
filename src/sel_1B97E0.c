@@ -8,8 +8,8 @@ extern u8 model_work[];
 extern u8 sel_item00[];
 void net_item00_set();
 void net_item00_set(void) {
-    void *temp_v0;
-    void *temp_v0_2;
+    PLW *temp_v0;
+    PLW *temp_v0_2;
 
     temp_v0 = (void *) (Pull_work(0, 5, 0));
     if (temp_v0 != 0) {

@@ -5,9 +5,9 @@ s32 Push_work();
 void pls0d_ers();
 void pls0d_die();
 
-void efct_set_00277C00(s32, s32);
+void efct_set_00277C00(PLW *, s32);
 void free_set_00277AF0(s32, s32);
-void free_set2(s32, s32);
+void free_set2(PLW *, s32);
 void pls0d_set();
 void pls0d_set(PLW *arg0, s32 arg1) {
     u32 temp_v1;
@@ -15,7 +15,7 @@ void pls0d_set(PLW *arg0, s32 arg1) {
     temp_v1 = arg1 & 0xFF;
     switch (temp_v1) {
     case 0:
-        efct_set_00277C00((s32) arg0, 2);
+        efct_set_00277C00(arg0, 2);
         return;
     case 1:
         free_set_00277AF0((s32) arg0, 0);
@@ -27,7 +27,7 @@ void pls0d_set(PLW *arg0, s32 arg1) {
         free_set_00277AF0((s32) arg0, 3);
         return;
     case 4:
-        free_set2((s32) arg0, 4);
+        free_set2(arg0, 4);
         return;
     case 5:
         free_set_00277AF0((s32) arg0, 5);
@@ -40,34 +40,34 @@ void pls0d_set(PLW *arg0, s32 arg1) {
 INCLUDE_ASM("asm/nonmatchings/pls0d", free_set_00277AF0);
 
 void pls0d_fr4_move();
-void free_set2(s32 arg0, s32 arg1) {
-    void *temp_v0;
+void free_set2(PLW *arg0, s32 arg1) {
+    PLW *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 2, 0));
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls0d_fr4_move;
-        M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->owner = arg0;
+        temp_v0->unk_001 = (s8) arg0->unk_001;
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
         M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
         M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->unk_000 = 1;
     }
 }
 
 void pls0d_move();
-void efct_set_00277C00(s32 arg0, s32 arg1) {
-    void *temp_v0;
+void efct_set_00277C00(PLW *arg0, s32 arg1) {
+    PLW *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 0, 0));
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls0d_move;
-        M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->owner = arg0;
+        temp_v0->unk_001 = (s8) arg0->unk_001;
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
         M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
         M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->unk_000 = 1;
     }
 }
 

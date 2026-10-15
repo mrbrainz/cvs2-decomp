@@ -646,7 +646,7 @@ void pl10_sp55();
 void pl10_sp55(PLW *wk) {
     void *temp_v1;
 
-    temp_v1 = M2C_FIELD(wk, void **, 0x14);
+    temp_v1 = wk->unk_014;
     if ((temp_v1 == 0) || (M2C_FIELD(temp_v1, s8 *, 0x14E) == 0)) {
         if ((s8) wk->frm_flags < 0) {
             pl_to_normal(wk);

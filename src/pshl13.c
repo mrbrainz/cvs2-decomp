@@ -67,7 +67,7 @@ void pshl13_01_die0(PLW *wk) {
     }
     if (wk->unk_14F[2] != 0) {
         temp_s1->unk_1D6 -= 1;
-        if (M2C_FIELD(temp_s1, PLW **, 0x3AC) == wk) {
+        if (temp_s1->shell == wk) {
             fa_temp_s1_3AC->v = 0;
         }
     } else {

@@ -17,23 +17,23 @@ void pshl27_ers();
 void pshl27_move();
 s32 pshl27_set();
 s32 pshl27_set(PLW *arg0, s32 arg1) {
-    void *temp_v0;
+    PLW *temp_v0;
 
     temp_v0 = (void *) (Pull_hitck(0, 0x80, 0));
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, void (**)(), 0x10) = pshl27_move;
-        M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->unk_001;
+        temp_v0->owner = arg0;
+        temp_v0->unk_001 = (s8) arg0->unk_001;
         M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
         M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
         M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
-        M2C_FIELD(temp_v0, u8 *, 0x142) = (u8) arg0->unk_142;
-        M2C_FIELD(temp_v0, s8 *, 0xAF) = (s8) arg0->unk_0AF;
-        M2C_FIELD(temp_v0, s16 *, 0x15A) = (s16) arg0->unk_15A;
-        M2C_FIELD(temp_v0, u8 *, 0x15C) = (u8) arg0->unk_15C;
+        temp_v0->unk_142 = (u8) arg0->unk_142;
+        temp_v0->unk_0AF = (s8) arg0->unk_0AF;
+        temp_v0->unk_15A = (s16) arg0->unk_15A;
+        temp_v0->unk_15C = (u8) arg0->unk_15C;
     }
     if (arg1 == 0) {
-        M2C_FIELD(arg0, void **, 0x3AC) = temp_v0;
+        arg0->shell = temp_v0;
     }
     return (s32) temp_v0;
 }
@@ -475,44 +475,44 @@ INCLUDE_ASM("asm/nonmatchings/pshl27", pet_damage_ck);
 INCLUDE_ASM("asm/nonmatchings/pshl27", pet_iroiro_ck);
 
 s32 pet_hisyo_ck();
-s32 pet_hisyo_ck(void *arg0) {
+s32 pet_hisyo_ck(PLW *arg0) {
     void *temp_a1;
 
-    temp_a1 = M2C_FIELD(arg0, void **, 0x18);
+    temp_a1 = arg0->owner;
     if (M2C_FIELD(M2C_FIELD(temp_a1, void **, 0xB8), u8 *, 0x13) == 3) {
         M2C_FIELD(arg0, s8 *, 0x22) = 3;
-        M2C_FIELD(arg0, s8 *, 7) = 0;
-        M2C_FIELD(arg0, u8 *, 0x142) = (u8) M2C_FIELD(temp_a1, u8 *, 0x142);
+        arg0->step = 0;
+        arg0->unk_142 = (u8) M2C_FIELD(temp_a1, u8 *, 0x142);
         return 1;
     }
     return 0;
 }
 
 s32 pet_kuretu_ck();
-s32 pet_kuretu_ck(void *arg0) {
+s32 pet_kuretu_ck(PLW *arg0) {
     void *temp_a1;
 
-    temp_a1 = M2C_FIELD(arg0, void **, 0x18);
+    temp_a1 = arg0->owner;
     if (M2C_FIELD(M2C_FIELD(temp_a1, void **, 0xB8), u8 *, 0x13) == 4) {
         M2C_FIELD(arg0, s8 *, 0x22) = 4;
-        M2C_FIELD(arg0, s8 *, 7) = 0;
-        M2C_FIELD(arg0, u8 *, 0x142) = (u8) M2C_FIELD(temp_a1, u8 *, 0x142);
+        arg0->step = 0;
+        arg0->unk_142 = (u8) M2C_FIELD(temp_a1, u8 *, 0x142);
         return 1;
     }
     return 0;
 }
 
 s32 pet_sippu_ck();
-s32 pet_sippu_ck(void *arg0) {
+s32 pet_sippu_ck(PLW *arg0) {
     void *temp_a1;
 
-    temp_a1 = M2C_FIELD(arg0, void **, 0x18);
+    temp_a1 = arg0->owner;
     if (M2C_FIELD(M2C_FIELD(temp_a1, void **, 0xB8), u8 *, 0x13) == 5) {
         M2C_FIELD(arg0, s8 *, 0x22) = 5;
-        M2C_FIELD(arg0, s8 *, 7) = 0;
-        M2C_FIELD(arg0, u8 *, 0x142) = (u8) M2C_FIELD(temp_a1, u8 *, 0x142);
-        M2C_FIELD(arg0, s8 *, 0x153) = 0;
-        M2C_FIELD(arg0, s8 *, 0x14D) = 0;
+        arg0->step = 0;
+        arg0->unk_142 = (u8) M2C_FIELD(temp_a1, u8 *, 0x142);
+        arg0->unk_153 = 0;
+        arg0->hitstop = 0;
         return 1;
     }
     return 0;
@@ -533,14 +533,14 @@ s32 pet_sp_sinku_ck(void *arg0) {
 }
 
 s32 pet_sp_hisyo_ck();
-s32 pet_sp_hisyo_ck(void *arg0) {
+s32 pet_sp_hisyo_ck(PLW *arg0) {
     void *temp_a1;
 
-    temp_a1 = M2C_FIELD(arg0, void **, 0x18);
+    temp_a1 = arg0->owner;
     if (M2C_FIELD(M2C_FIELD(temp_a1, void **, 0xB8), u8 *, 0x13) == 9) {
         M2C_FIELD(arg0, s8 *, 0x22) = 9;
-        M2C_FIELD(arg0, s8 *, 7) = 0;
-        M2C_FIELD(arg0, u8 *, 0x142) = (u8) M2C_FIELD(temp_a1, u8 *, 0x142);
+        arg0->step = 0;
+        arg0->unk_142 = (u8) M2C_FIELD(temp_a1, u8 *, 0x142);
         return 1;
     }
     return 0;

@@ -88,7 +88,8 @@ typedef struct PLW {
     /* 0x005 */ s8 unk_005; /* hit_check_sub: 1 or 3 => do not snapshot (keep_p1/2) */
     /* 0x006 */ s8 unk_006;
     /* 0x007 */ s8 step; /* sub-state index, pl22_win switches on it */
-    /* 0x008 */ s8 unk_008[0x10];
+    /* 0x008 */ s8 unk_008[0xc];
+    /* 0x014 */ struct PLW *unk_014; /* m2c: PLW** loads (temp_a1/temp_s0 deref), void* stores, s32 ==0 tests -> pointer to another work */
     /* 0x018 */ struct PLW *owner; /* calc_main: damage source when at_shl_ck(wk) (projectile's owner) */
     /* 0x01C */ s16 unk_01C; /* m2c draft accesses (PLW *wk); type from load/store width */
     /* 0x01E */ s16 unk_01E; /* m2c draft accesses (PLW *wk); type from load/store width */
@@ -216,7 +217,8 @@ typedef struct PLW {
     /* 0x1FC */ s16 unk_1FC; /* m2c draft accesses (PLW *wk); type from load/store width */
     /* 0x1FE */ s8 unk_1FE[0x2];
     /* 0x200 */ s16 unk_200; /* cmd_sp_upper_ck: set to 3 */
-    /* 0x202 */ s8 unk_202[0x4];
+    /* 0x202 */ s8 unk_202[0x2];
+    /* 0x204 */ u16 unk_204; /* pl02/pl0a/pl12: bit tests 0x10/0x200/0x400/0x700 (u16 lhu); pl0e stores 0 (sh) */
     /* 0x206 */ u16 unk_206; /* m2c draft accesses (PLW *wk); type from load/store width */
     /* 0x208 */ s16 unk_208; /* calc_main: groove-mode flag (max/rage?) for groups 3-5 */
     /* 0x20A */ s16 unk_20A; /* damage_set: = pl_piyo_ctr_tbl[unk_001], then 180 (stun timer?) */
@@ -249,7 +251,7 @@ typedef struct PLW {
     /* 0x3A0 */ u32 *anim_kinds; /* pl_type_set: anim file + u32[0]; offsets of per-kind frame-offset lists */
     /* 0x3A4 */ u8 *unk_3A4; /* char_set3: unk_3A8 + frame->unk_0A * 4 */
     /* 0x3A8 */ u8 *unk_3A8; /* pl_type_set: hit file + u32[0] (4-byte entries) */
-    /* 0x3AC */ s8 unk_3AC[0x4];
+    /* 0x3AC */ struct PLW *shell; /* pshl27_set (and other *_set): = Pull_hitck(...) result, the spawned shell's work; pl*: == 0 => no shell out */
     /* 0x3B0 */ struct PLW *opp; /* damage_set: counters need def->opp == attacker; pl_ukemi_set uses it as the other player */
     /* 0x3B4 */ s8 unk_3B4[0xc];
     /* 0x3C0 */ u8 unk_3C0[2]; /* atck_calc: opp->unk_3C0[1] == 0 enables the char-8 modifiers */
@@ -297,6 +299,7 @@ PLW_CHECK(PLW, unk_004, 0x4);
 PLW_CHECK(PLW, unk_005, 0x5);
 PLW_CHECK(PLW, unk_006, 0x6);
 PLW_CHECK(PLW, step, 0x7);
+PLW_CHECK(PLW, unk_014, 0x14);
 PLW_CHECK(PLW, owner, 0x18);
 PLW_CHECK(PLW, unk_01C, 0x1c);
 PLW_CHECK(PLW, unk_01E, 0x1e);
@@ -387,6 +390,7 @@ PLW_CHECK(PLW, unk_1FA, 0x1fa);
 PLW_CHECK(PLW, unk_1FB, 0x1fb);
 PLW_CHECK(PLW, unk_1FC, 0x1fc);
 PLW_CHECK(PLW, unk_200, 0x200);
+PLW_CHECK(PLW, unk_204, 0x204);
 PLW_CHECK(PLW, unk_206, 0x206);
 PLW_CHECK(PLW, unk_208, 0x208);
 PLW_CHECK(PLW, unk_20A, 0x20a);
@@ -411,6 +415,7 @@ PLW_CHECK(PLW, hit_from, 0x39c);
 PLW_CHECK(PLW, anim_kinds, 0x3a0);
 PLW_CHECK(PLW, unk_3A4, 0x3a4);
 PLW_CHECK(PLW, unk_3A8, 0x3a8);
+PLW_CHECK(PLW, shell, 0x3ac);
 PLW_CHECK(PLW, opp, 0x3b0);
 PLW_CHECK(PLW, unk_3C0, 0x3c0);
 PLW_CHECK(PLW, unk_3C4, 0x3c4);

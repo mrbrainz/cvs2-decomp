@@ -47,7 +47,7 @@ void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
 extern u8 sand_storm[];
 void sand_storm_set();
 void sand_storm_set(void) {
-    void *temp_v0;
+    PLW *temp_v0;
 
     temp_v0 = Pull_work(0, 5, 0);
     if (temp_v0 != 0) {

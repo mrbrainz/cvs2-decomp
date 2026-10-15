@@ -241,7 +241,7 @@ void pl0a_jatck00(PLW *wk) {
     pl_rate_add();
     pl_char_move(wk);
     if (wk->unk_549 == 0) {
-        if ((wk->frm_03 == 0) && ((M2C_FIELD(wk, u16 *, 0x204) & 0x200) || (wk->unk_4F8 & 0x200))) {
+        if ((wk->frm_03 == 0) && ((wk->unk_204 & 0x200) || (wk->unk_4F8 & 0x200))) {
             wk->step += 1;
             pl_atck_nml((s32) wk, 0x1E);
             return;

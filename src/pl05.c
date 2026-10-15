@@ -201,7 +201,7 @@ void pl05_sp11(PLW *wk) {
 void pl05_sp12();
 void pl05_sp12(PLW *wk) {
     pl_char_move(wk);
-    if (M2C_FIELD(wk, s32 *, 0x14) == 0) {
+    if (wk->unk_014 == 0) {
         wk->step += 1;
         pl_char_set(wk, 2, 0x11);
     }
@@ -233,7 +233,7 @@ void pl05_sp21(PLW *wk) {
 
 void pl05_sp22();
 void pl05_sp22(PLW *wk) {
-    if (M2C_FIELD(wk, s32 *, 0x14) == 0) {
+    if (wk->unk_014 == 0) {
         wk->step += 1;
         pl_char_set(wk, 2, 0x15);
     }
@@ -439,7 +439,7 @@ void pl05_sp83(PLW *wk) {
 
 void pl05_sp84();
 void pl05_sp84(PLW *wk) {
-    if (M2C_FIELD(wk, s32 *, 0x14) == 0) {
+    if (wk->unk_014 == 0) {
         wk->step += 1;
         wk->unk_190[3] = 0;
         pl_char_set(wk, 2, 0x26);
@@ -495,7 +495,7 @@ void pl05_sp93(PLW *wk) {
 
 void pl05_sp94();
 void pl05_sp94(PLW *wk) {
-    if (M2C_FIELD(wk, s32 *, 0x14) == 0) {
+    if (wk->unk_014 == 0) {
         wk->step += 1;
         wk->unk_190[3] = 0;
         pl_char_set(wk, 2, 0x24);
@@ -551,7 +551,7 @@ void pl05_spa3(PLW *wk) {
 
 void pl05_spa4();
 void pl05_spa4(PLW *wk) {
-    if (M2C_FIELD(wk, s32 *, 0x14) == 0) {
+    if (wk->unk_014 == 0) {
         wk->step += 1;
         wk->unk_190[3] = 0;
         pl_char_set(wk, 2, 0x2B);

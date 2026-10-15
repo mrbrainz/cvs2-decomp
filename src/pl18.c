@@ -258,7 +258,7 @@ void pl18_sp01(PLW *wk) {
 void pl18_sp02();
 void pl18_sp02(PLW *wk) {
     pl_char_move(wk);
-    if (M2C_FIELD(wk, s32 *, 0x14) == 0) {
+    if (wk->unk_014 == 0) {
         wk->step += 1;
         pl_char_set(wk, 2, wk->unk_142 + 0x3B);
     }
@@ -313,7 +313,7 @@ void pl18_sp13(PLW *wk) {
 void pl18_sp14();
 void pl18_sp14(PLW *wk) {
     pl_char_move(wk);
-    if (M2C_FIELD(wk, s32 *, 0x14) == 0) {
+    if (wk->unk_014 == 0) {
         wk->step += 1;
         pl_char_set(wk, 2, wk->unk_142 + 0x38);
     }

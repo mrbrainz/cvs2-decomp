@@ -78,7 +78,7 @@ void pl0e_jatck01(PLW *wk) {
         land_pos_set(wk);
         wk->unk_157 = 0;
         wk->unk_1AF = 0;
-        M2C_FIELD(wk, s16 *, 0x204) = 0;
+        wk->unk_204 = 0;
         wk->unk_1DE[1] = 0;
         pl_com_clr(&wk->unk_258[0x10]);
         pl_to_clr(wk);
@@ -114,7 +114,7 @@ void pl0e_jatck02(PLW *wk) {
         pl_land_sd(wk);
         wk->unk_157 = 0;
         wk->unk_1AF = 0;
-        M2C_FIELD(wk, s16 *, 0x204) = 0;
+        wk->unk_204 = 0;
         wk->unk_1DE[1] = 0;
         pl_com_clr(&wk->unk_258[0x10]);
         pl_to_clr(wk);

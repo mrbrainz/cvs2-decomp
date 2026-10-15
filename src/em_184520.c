@@ -399,7 +399,7 @@ void em_read607(PLW *wk) {
     void *temp_v1;
 
     temp_v0 = wk->opp;
-    temp_v1 = M2C_FIELD(temp_v0, void **, 0x3AC);
+    temp_v1 = temp_v0->shell;
     if (temp_v0->unk_1D6 == 0) {
         em_read61(wk);
         return;
@@ -497,7 +497,7 @@ void em_read611(PLW *wk) {
         em_read61(wk);
         return;
     }
-    if (M2C_FIELD(wk, s32 *, 0x3AC) != 0) {
+    if (wk->shell != 0) {
         em_read61(wk);
         return;
     }
@@ -783,7 +783,7 @@ void em_reada07(PLW *wk) {
     void *temp_v1;
 
     temp_v0 = wk->opp;
-    temp_v1 = M2C_FIELD(temp_v0, void **, 0x3AC);
+    temp_v1 = temp_v0->shell;
     if ((temp_v0->unk_1D6 == 0) || (temp_v1 == 0) || (M2C_FIELD(temp_v1, s8 *, 4) != 1)) {
         sw_case_seek(wk);
         return;
@@ -846,7 +846,7 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", em_reada10);
 
 void em_reada11();
 void em_reada11(PLW *wk) {
-    if ((wk->unk_1D6 == 0) && (M2C_FIELD(wk, s32 *, 0x3AC) == 0)) {
+    if ((wk->unk_1D6 == 0) && (wk->shell == 0)) {
         next_read(wk);
         return;
     }
@@ -1023,13 +1023,13 @@ void em_move00(PLW *wk) {
 
 s32 em_yoke_ck();
 void em_move01();
-void em_move01(void *arg0) {
+void em_move01(PLW *arg0) {
     if (em_yoke_ck() != 0) {
         em_yoke_set(arg0);
         return;
     }
-    if (M2C_FIELD(arg0, s8 *, 6) != 0) {
-        if (M2C_FIELD(arg0, u8 *, 0x1B7) != 0) {
+    if (arg0->unk_006 != 0) {
+        if (arg0->unk_1B7 != 0) {
             goto block_5;
         }
     } else {
@@ -1039,13 +1039,13 @@ block_5:
 }
 
 void em_move02();
-void em_move02(void *arg0) {
+void em_move02(PLW *arg0) {
     if (em_yoke_ck() != 0) {
         em_yoke_set(arg0);
         return;
     }
-    if (M2C_FIELD(arg0, s8 *, 6) != 0) {
-        if (M2C_FIELD(arg0, u8 *, 0x1B7) == 0) {
+    if (arg0->unk_006 != 0) {
+        if (arg0->unk_1B7 == 0) {
             goto block_5;
         }
     } else {
@@ -1055,12 +1055,12 @@ block_5:
 }
 
 void em_move03();
-void em_move03(void *arg0) {
+void em_move03(PLW *arg0) {
     if (em_yoke_ck() != 0) {
         em_yoke_set(arg0);
         return;
     }
-    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x3B0), s8 *, 0x157) != 1) {
+    if (M2C_FIELD(arg0->opp, s8 *, 0x157) != 1) {
         em_move_exit(arg0);
     }
 }
@@ -1122,7 +1122,7 @@ void em_move09(PLW *wk) {
         em_move_exit(wk);
         return;
     }
-    if (M2C_FIELD(wk, s32 *, 0x3AC) == 0) {
+    if (wk->shell == 0) {
         em_move_exit(wk);
     }
 }

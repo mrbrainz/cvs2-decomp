@@ -364,7 +364,7 @@ void pl1c_sp11(PLW *wk) {
 }
 
 void pl1c_sp12(PLW *wk) {
-    if (M2C_FIELD(wk, s32 *, 0x3AC) == 0) {
+    if (wk->shell == 0) {
         wk->step += 1;
     }
     pl_char_move(wk);
@@ -396,7 +396,7 @@ void pl1c_sp21(PLW *wk) {
 
 void pl1c_sp22();
 void pl1c_sp22(PLW *wk) {
-    if (M2C_FIELD(wk, s32 *, 0x3AC) == 0) {
+    if (wk->shell == 0) {
         wk->step += 1;
         pl_char_set(wk, 2, wk->unk_142 + 0xF);
     }

@@ -106,7 +106,7 @@ void type03_die_002AD020(PLW *wk) {
 
     fa_temp_a1_3AC = (void *)temp_a1;
     wk->unk_004 += 1;
-    if (M2C_FIELD(temp_a1, PLW **, 0x3AC) == wk) {
+    if (temp_a1->shell == wk) {
         fa_temp_a1_3AC->v = 0;
     }
     fa_temp_a1_3D4->v = 0;

@@ -30,6 +30,9 @@ def load(path):
     return by_off
 
 
+# access types that read/write a field identically (same width; pointer vs int vs void *)
+COMPAT = {"PLW*": ("void**", "s32*"), "u16": ("s16*",)}
+
 FIELD = re.compile(r"M2C_FIELD\((\w+), ([\w ]+\*+), (0x[0-9A-Fa-f]+|\d+)\)")
 FUNC = re.compile(r"^[A-Za-z_][\w \*]*\b(\w+)\(([^;]*)\)\s*\{\s*$")
 
@@ -56,7 +59,7 @@ def rewrite(text, plw):
             if var not in ptrs or off not in plw:
                 return mm.group(0)
             ftyp, fname = plw[off]
-            if ftyp + "*" != tp.replace(" ", ""):
+            if ftyp + "*" != tp.replace(" ", "") and tp.replace(" ", "") not in COMPAT.get(ftyp, ()):
                 return mm.group(0)
             n += 1
             return f"{var}->{fname}"

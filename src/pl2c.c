@@ -734,7 +734,7 @@ void pl2c_sp82(PLW *wk) {
 }
 
 void pl2c_sp83(PLW *wk) {
-    if (M2C_FIELD(wk, s32 *, 0x3AC) == 0) {
+    if (wk->shell == 0) {
         wk->step += 1;
     }
 }
@@ -853,7 +853,7 @@ void pl2c_sp95(PLW *wk) {
 
 void pl2c_sp96();
 void pl2c_sp96(PLW *wk) {
-    if (M2C_FIELD(M2C_FIELD(wk, void **, 0x3AC), s16 *, 0x42) == wk->unk_20E) {
+    if (M2C_FIELD(wk->shell, s16 *, 0x42) == wk->unk_20E) {
         wk->step += 1;
     }
 }

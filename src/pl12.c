@@ -243,7 +243,7 @@ INCLUDE_ASM("asm/nonmatchings/pl12", pl12_nml_p00);
 void pl12_nml_p02();
 void pl12_nml_p02(PLW *wk) {
     pl_atck_move();
-    if ((wk->unk_153 != 0) && (wk->unk_549 == 0) && ((M2C_FIELD(wk, u16 *, 0x204) & 0x700) == 0x400) && ((wk->unk_4F4 & 0xF) == 6)) {
+    if ((wk->unk_153 != 0) && (wk->unk_549 == 0) && ((wk->unk_204 & 0x700) == 0x400) && ((wk->unk_4F4 & 0xF) == 6)) {
         wk->unk_1B7 = 0;
         wk->unk_1F8[0] = 1;
         wk->unk_1F8[1] = 0;

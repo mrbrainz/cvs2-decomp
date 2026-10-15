@@ -53,7 +53,7 @@ void pshl1c_00_die0(PLW *wk) {
     }
     if (wk->unk_14F[2] != 0) {
         temp_s1->unk_1D6 -= 1;
-        if (M2C_FIELD(temp_s1, PLW **, 0x3AC) == wk) {
+        if (temp_s1->shell == wk) {
             fa_temp_s1_3AC->v = 0;
         }
     } else {
@@ -145,7 +145,7 @@ void pshl1c_03_die(PLW *wk) {
         wk->unk_002[0] = 0;
         if (wk->unk_14F[2] != 0) {
             temp_s1->unk_1D6 -= 1;
-            if (M2C_FIELD(temp_s1, PLW **, 0x3AC) == wk) {
+            if (temp_s1->shell == wk) {
                 fa_temp_s1_3AC->v = 0;
             }
         } else {
@@ -217,7 +217,7 @@ void pshl1c_die(PLW *wk) {
     wk->unk_005 = 0;
     if (wk->unk_14F[2] != 0) {
         temp_a2->unk_1D6 -= 1;
-        if (M2C_FIELD(temp_a2, PLW **, 0x3AC) == wk) {
+        if (temp_a2->shell == wk) {
             fa_temp_a2_3AC->v = 0;
         }
     } else {

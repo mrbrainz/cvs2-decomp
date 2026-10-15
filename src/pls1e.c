@@ -8,17 +8,17 @@ void pls1e_ers();
 void pls1e_move();
 s32 pls1e_set();
 s32 pls1e_set(PLW *arg0, s32 arg1) {
-    void *temp_v0;
+    PLW *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 0, 0));
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, void (**)(), 0x10) = pls1e_move;
-        M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->unk_001;
+        temp_v0->owner = arg0;
+        temp_v0->unk_001 = (s8) arg0->unk_001;
         M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
         M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
         M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->unk_000 = 1;
         M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) arg0->unk_020[4];
         M2C_FIELD(temp_v0, s8 *, 0x8B) = -1;
     }

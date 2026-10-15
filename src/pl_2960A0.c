@@ -405,8 +405,8 @@ typedef s64 M2C_UNK64;
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
 void land_pos_set();
-void land_pos_set(void *arg0) {
-    M2C_FIELD(arg0, s16 *, 0x42) = (s16) M2C_FIELD(arg0, s16 *, 0x20E);
+void land_pos_set(PLW *arg0) {
+    arg0->pos_y = (s16) arg0->unk_20E;
     M2C_FIELD(arg0, s16 *, 0x40) = 0;
 }
 

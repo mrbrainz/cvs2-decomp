@@ -14,26 +14,26 @@ void pshl18_00_ers();
 void pshl18_00_move();
 s32 pshl18_00_set();
 s32 pshl18_00_set(PLW *arg0, s32 arg1) {
-    void *temp_v0;
+    PLW *temp_v0;
 
     temp_v0 = (void *) (Pull_hitck(0, 0x80, 0));
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, void (**)(), 0x10) = pshl18_00_move;
-        M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->unk_001;
+        temp_v0->owner = arg0;
+        temp_v0->unk_001 = (s8) arg0->unk_001;
         M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
         M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
-        M2C_FIELD(arg0, void **, 0x14) = temp_v0;
+        arg0->unk_014 = temp_v0;
         M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
-        M2C_FIELD(temp_v0, u8 *, 0x142) = (u8) arg0->unk_142;
-        M2C_FIELD(temp_v0, u8 *, 0x15C) = (u8) arg0->unk_15C;
-        M2C_FIELD(temp_v0, s8 *, 0xAF) = (s8) arg0->unk_0AF;
-        M2C_FIELD(temp_v0, s16 *, 0x15A) = (s16) arg0->unk_15A;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->unk_142 = (u8) arg0->unk_142;
+        temp_v0->unk_15C = (u8) arg0->unk_15C;
+        temp_v0->unk_0AF = (s8) arg0->unk_0AF;
+        temp_v0->unk_15A = (s16) arg0->unk_15A;
+        temp_v0->unk_000 = 1;
         M2C_FIELD(temp_v0, s8 *, 0x24) = 2;
         arg0->unk_1D6 += 1;
     }
-    M2C_FIELD(arg0, void **, 0x3AC) = temp_v0;
+    arg0->shell = temp_v0;
     return (s32) temp_v0;
 }
 
@@ -75,7 +75,7 @@ void pshl18_00_die0(PLW *wk) {
     wk->unk_005 += 1;
     if (wk->unk_14F[2] != 0) {
         temp_a2->unk_1D6 -= 1;
-        if (M2C_FIELD(temp_a2, PLW **, 0x3AC) == wk) {
+        if (temp_a2->shell == wk) {
             fa_temp_a2_3AC->v = 0;
         }
     } else {
@@ -86,7 +86,7 @@ void pshl18_00_die0(PLW *wk) {
         wk->unk_004 += 1;
         wk->unk_005 = 0;
         wk->unk_002[0] = 0;
-        if (wk == M2C_FIELD(temp_a1, PLW **, 0x14)) {
+        if (wk == temp_a1->unk_014) {
             fa_temp_a1_14->v = 0;
         }
     }
@@ -103,7 +103,7 @@ void pshl18_00_die1(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
         wk->unk_004 += 1;
         wk->unk_005 = 0;
-        if (wk == M2C_FIELD(temp_v1, PLW **, 0x14)) {
+        if (wk == temp_v1->unk_014) {
             fa_temp_v1_14->v = 0;
         }
     }

@@ -98,14 +98,14 @@ void dm25_work_mov02(PLW *wk) {
     s32 var_a0;
 
     dm25_work_mov(wk);
-    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C);
+    temp_v1 = wk->unk_01C;
     var_a0 = temp_v1 >> 1;
     if (temp_v1 < 0) {
         var_a0 = (s32) (temp_v1 + 1) >> 1;
     }
     if ((var_a0 % 2) == 0) {
         wk->unk_098 = (s32) (wk->unk_098 + 1) % 8;
-        M2C_FIELD(wk, s16 *, 0x88) = (s16) (M2C_FIELD(wk, s16 *, 0x94) + (s16) M2C_FIELD(wk, s32 *, 0x98));
+        M2C_FIELD(wk, s16 *, 0x88) = (s16) (M2C_FIELD(wk, s16 *, 0x94) + (s16) wk->unk_098);
         M2C_FIELD(wk, void **, 0x2C) = (void *) (model_work + 0x40);
     }
 }

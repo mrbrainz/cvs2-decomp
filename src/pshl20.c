@@ -57,7 +57,7 @@ void pshl20_000_die(PLW *wk) {
     wk->unk_004 += 1;
     wk->unk_002[0] = 0;
     if (wk->unk_14F[2] != 0) {
-        if (M2C_FIELD(temp_a2, PLW **, 0x3AC) == wk) {
+        if (temp_a2->shell == wk) {
             fa_temp_a2_3AC->v = 0;
         }
     } else {

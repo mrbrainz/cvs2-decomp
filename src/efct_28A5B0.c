@@ -47,14 +47,14 @@ INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", efct_char_set_0028AAF0);
 void pls28_move();
 s32 pls28_set();
 s32 pls28_set(PLW *arg0, s32 arg1) {
-    void *temp_v0;
+    PLW *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 0, 0));
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->unk_000 = 1;
         M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls28_move;
-        M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->unk_001;
+        temp_v0->owner = arg0;
+        temp_v0->unk_001 = (s8) arg0->unk_001;
         M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_070[0x1C];
         M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
         M2C_FIELD(temp_v0, s8 *, 0x24) = 2;

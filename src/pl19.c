@@ -406,7 +406,7 @@ void pl19_sp21(PLW *wk) {
 void pl19_sp22();
 void pl19_sp22(PLW *wk) {
     pl_char_move(wk);
-    if (M2C_FIELD(wk, s32 *, 0x14) == 0) {
+    if (wk->unk_014 == 0) {
         wk->step += 1;
         pl_char_set(wk, 2, wk->unk_142 + 0xB);
     }

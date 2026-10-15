@@ -9,19 +9,19 @@ void pls08_ers();
 
 void pls08_move();
 void pls08_set();
-void pls08_set(s32 arg0, s32 arg1, s32 arg2) {
-    void *temp_v0;
+void pls08_set(PLW *arg0, s32 arg1, s32 arg2) {
+    PLW *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 0, 0));
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls08_move;
-        M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->owner = arg0;
+        temp_v0->unk_001 = (s8) arg0->unk_001;
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
         M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
         M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
         M2C_FIELD(temp_v0, s8 *, 0x21) = (s8) arg2;
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->unk_000 = 1;
     }
 }
 

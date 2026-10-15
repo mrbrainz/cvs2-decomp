@@ -8,19 +8,19 @@ void *Pull_hitck(M2C_UNK, M2C_UNK, M2C_UNK);
 extern u8 dark_move[];
 void darkness_set();
 void darkness_set(void *arg0) {
-    void *temp_v0;
+    PLW *temp_v0;
 
     temp_v0 = Pull_hitck(0, 0x80, 0);
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)dark_move;
-        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 0xAF) = (s8) M2C_FIELD(arg0, s8 *, 0xAF);
-        M2C_FIELD(temp_v0, s16 *, 0x15A) = (s16) M2C_FIELD(arg0, s16 *, 0x15A);
-        M2C_FIELD(temp_v0, u8 *, 0x15C) = (u8) M2C_FIELD(arg0, u8 *, 0x15C);
+        temp_v0->owner = arg0;
+        temp_v0->unk_0AF = (s8) M2C_FIELD(arg0, s8 *, 0xAF);
+        temp_v0->unk_15A = (s16) M2C_FIELD(arg0, s16 *, 0x15A);
+        temp_v0->unk_15C = (u8) M2C_FIELD(arg0, u8 *, 0x15C);
         M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
         M2C_FIELD(temp_v0, s8 *, 0x8E) = 1;
-        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
-        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        temp_v0->unk_001 = (s8) M2C_FIELD(arg0, s8 *, 1);
+        temp_v0->unk_000 = 1;
         M2C_FIELD(temp_v0, s8 *, 0x14A) = 1;
         M2C_FIELD(temp_v0, s8 *, 0x24) = 2;
     }
