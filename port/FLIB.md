@@ -16,7 +16,7 @@ So the port cannot reuse any flib C: every hardware-facing call is shimmed by na
 | **File** | flFileWrite, flFileAppend (2) | `"cdrom0:"+strupr(name)+";1"` over sceOpen/Write/Lseek/Close. **Shimmed (host_file.c).** |
 | **Memory** | flAllocMemory, flAllocMemoryS, flGetFrame, flReleaseFrame, flMemcpy, flMemset, flCompact, flPS2GetSystemMemoryHandle, flPS2GetSystemBuffAdrs, flPS2ReleaseSystemMemory, flPS2SystemTmpBuffInit/Flush, flPS2GetSystemTmpBuff (13) | Thin wrappers: `fms*(&flFMS, ...)` frame heap, `mfl*`->`plmem*(sysmemmgr)` handles; TmpBuff = 2x 512 KB ring in `flPs2State+0x3D4..0x3E8`, waits on flFlip when full. **Shimmed (host_mem.c)**: frame heap per fms* asm; handles at fl* level (malloc, flCompact no-op); TmpBuff overflow = abort (PS2 hangs). |
 | **Math** | flmat* (25), flvec* (7), flSin/Cos/Tan/ArcTan/Pow/Sqrt/SinCos/RoundOff, flmatrMakeProjection/Viewport, flPS2MakeClipProjection (~40) | Pure VU0/FPU math. **Shimmed (host_math.c)**, conventions below; tested in tests/test_host_math.c. |
-| **Pad** | tarPADInit/Read, PADRead_for_PS2 (612 instrs), pad_port_open, ps2PADWorkClear, tarPADFixedAnalogSelectSwitch, mlPADConfigSetACRtoXX, flupdate_pad_* (3), mlPADFixedAnalogSelectSwitch, padconf_setup_depth (12) | Decodes scePadRead into `tarpad_root`. **Shimmed (host_paddec.c)** with Set_Interface_Type/update_pad_stick_dir/lever_analog_to_digital (set_136DB0); see Pad decode below. |
+| **Pad** | tarPADInit/Read, PADRead_for_PS2 (612 instrs), mlPADGetALL/flPADACRConf (mflinit glue), pad_port_open, ps2PADWorkClear, tarPADFixedAnalogSelectSwitch, mlPADConfigSetACRtoXX, flupdate_pad_* (3), mlPADFixedAnalogSelectSwitch, padconf_setup_depth (12) | Decodes scePadRead into `tarpad_root`. **Shimmed (host_paddec.c)** with Set_Interface_Type/update_pad_stick_dir/lever_analog_to_digital (set_136DB0); see Pad decode below. mflinit glue shimmed in host_padglue.c (Pad glue). |
 | **Memcard glue** | ps2McInit, ps2McModuleInit, ps2McSync (3) | Over sceMc* (shimmed). **Shimmed (host_mcglue.c)**, state `Ps2_card_work` in include/port_mc.h; tested in tests/test_host_io.c. |
 | **Graphics: DMA/VIF/GIF** | flPS2Dma* (10), flPS2VIF1* (9), flPS2GIFSetDma, flPS2StoreImage, flUpdateSSPalette, flpsAddQueue, flps0600/0D00/0F00 (~27) | Packet building; the port replaces it, not emulates it. **flps0F00/0D00/0600 + flpsAddQueue shimmed (host_draw.c)**: they rasterise into the host frame (see Draw path); raw packets dropped. flTransSS (0xDB8, flMeltTrans) not done. |
 | **Graphics: render state/frame** | flSetRenderState (492), flGetRenderState, flPS2SendRenderState_* (5), flPS2InitRenderState, Set/GetClearColor, flBegin/EndRender, flClear, flFlip, flInitialize (688), flPS2SetDispalyXY, interrupt (~19) | **Shimmed (host_render.c)**: state globals per the asm (see Render state), host RGBA frame buffer, flFlip -> SDL2 present + 60 Hz + TmpBuff swap; GS packets (SendRenderState_*) dropped. Tested in tests/test_host_gfx.c. |
@@ -34,8 +34,8 @@ So the port cannot reuse any flib C: every hardware-facing call is shimmed by na
    mallocs never move, so mfl*/plmem* are not needed). TmpBuff: Flush rewinds buffer `index` (flPs2State+0x3D8,
    `port_tmpbuff_select` on the host); overflow spins on flFlip on the PS2, aborts on the host.
 3. **Math** (done): 40 functions in host_math.c (see Math conventions).
-4. **Pad decode** (done): host_paddec.c, tests/test_host_pad.c. mlPADGetALL/flPADACRConf (mflinit, game glue, asm) still
-   copy tarpad_root -> flpad_root; they need matching or shimming before input reaches game logic.
+4. **Pad decode + glue** (done): host_paddec.c + host_padglue.c (mlPADInitialize/ConfigSet/GetALL, flPADACRConf,
+   flPADWorkClear, flpad_ram_clear), tests/test_host_pad.c. Host keys/SDL pad now reach flpad_root/flpad_conf.
 5. **Memcard glue** (done): host_mcglue.c. The per-call wrappers ps2McOpen/Read/Write/... are game code (pshl15, asm):
    they refuse while `Ps2_card_work.cmd` != 0, issue sceMc*, store cmd (sceMcFunc no.) + args, and arm retry=5 if 0.
    ps2McSync(wait): cmd 0 -> 0; polls sceMcSync(1, &cmd, &result) (wait=0: != 1 -> -1; wait!=0: loop);
@@ -123,6 +123,23 @@ also re-queries. The host scePadInfoMode returns 7 for both CurID and CurExID, s
 +0xC old, +0x10 trigger (new & ~old), +0x14 release (old & ~new), +0x18 trigger|release, +0x1C depth[16],
 +0x2C/+0x38 sticks, +0x44 copy of trigger, +0x48 u16 hold counters x24 (u8 increment saturating at 0xFF, cleared as u16
 on release). flupdate_pad_stick_dir uses atan2(y, x) (no negate) and tests x + y == 0, as the asm does.
+
+**Pad glue** (read from asm/nonmatchings/mflinit; shimmed in host_padglue.c, structs FLPAD/FLPAD_CONFIG in port_pad.h).
+`mlPADInitialize`: tarPADInit, flPADWorkClear (zero flpad_root + flpad_conf, 0x220 each), flpad_adr = {flpad_root,
+flpad_conf}, mlPADConfigSet(&fltpad_config_basic, 0..3); returns tarPADInit's result. `mlPADConfigSet(c, n)` copies 0x2C
+bytes into flpad_config[n] and calls mlPADConfigSetACRtoXX(n, +0x24, +0x26, +0x28). `mlPADGetALL`: tarPADRead; per pad
+copy state/kind/type/port word, sticks, depth[16]; NumOfValidPads counts type != 0 && != 0x8000; flupdate_pad_button_data
+(tarpad sw), on_cnt, +0x44 = trigger; then flPADACRConf.
+**flpad_config** (0x2C x4): +0 map[24] (soft bit i -> output bit; 0x18 none), +0x18 8 bytes unused, +0x20 flip[3] (d-pad,
+left stick, right stick), +0x24 s16 threshold, +0x26/+0x28 dead zones. Default `fltpad_config_basic` (0x3C2200): identity
+map, no flip, 1/1/1. Flip modes (`fllever_flip_data[4][16]` on the UDLR nibble, `fllever_depth_flip_data[4][4]`):
+1 swaps L/R, 2 swaps U/D, 3 both. **flPADACRConf** builds flpad_conf[n] from flpad_root[n]: flips the d-pad nibble and the
+stick nibbles (bits 16..19, 20..23), reorders depth[0..3] by the d-pad flip, clears conf depth, then for each of 24 bits ORs
+io_map[map[i]] and raises conf depth[map[i]] (map < 16; map >= 0x19 would call padconf_setup_depth with io_map read past the
+table, host skips). Depth for bits 16..23 comes from uninitialised stack on the PS2 (host: 0). Then button_data/on_cnt,
++0x44 = trigger, and the conf sticks are flipped **in place** (1: x = -x, ang = 540 - ang; 2: y = -y, ang = 360 - ang;
+3: both, ang += 180; then ang %= 360) + flupdate_pad_stick_dir. Quirk: nothing copies the root sticks into flpad_conf, so
+conf stick values stay as cleared unless game code writes them (UNVERIFIED whether it does).
 
 ## Render state (read from asm/nonmatchings/flps2sendrenderstate, flps2vraminit)
 `flSetRenderState(s, v)` always returns 1. Codes: 0x19..0x38 copy a matrix into flMATRIX[s-0x19] and set flMATRIXFLAG bit
