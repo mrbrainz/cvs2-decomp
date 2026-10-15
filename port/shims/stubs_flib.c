@@ -8,10 +8,8 @@ int flReloadTexture() { PORT_STUB("flReloadTexture"); return 0; }
 int flClear() { PORT_STUB("flClear"); return 0; }
 int flmatMakeLookAt() { PORT_STUB("flmatMakeLookAt"); return 0; }
 int flmatInit() { PORT_STUB("flmatInit"); return 0; }
-int flGetFrame() { PORT_STUB("flGetFrame"); return 0; }
 int flmatMul() { PORT_STUB("flmatMul"); return 0; }
 int flmatRotZ33() { PORT_STUB("flmatRotZ33"); return 0; }
-int flReleaseFrame() { PORT_STUB("flReleaseFrame"); return 0; }
 int flps0D00() { PORT_STUB("flps0D00"); return 0; }
 int flvecrRotTransPers() { PORT_STUB("flvecrRotTransPers"); return 0; }
 int flps0F00() { PORT_STUB("flps0F00"); return 0; }
@@ -21,7 +19,6 @@ int flmatMakeScale() { PORT_STUB("flmatMakeScale"); return 0; }
 int flmatSetTrans() { PORT_STUB("flmatSetTrans"); return 0; }
 int flmatCopy() { PORT_STUB("flmatCopy"); return 0; }
 int flmatMakeTrans() { PORT_STUB("flmatMakeTrans"); return 0; }
-int flCompact() { PORT_STUB("flCompact"); return 0; }
 int flCreateTextureFromTIM2_2() { PORT_STUB("flCreateTextureFromTIM2_2"); return 0; }
 int flFlip() { PORT_STUB("flFlip"); return 0; }
 void * flLockTexture() { PORT_STUB("flLockTexture"); return 0; }

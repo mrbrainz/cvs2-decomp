@@ -24,7 +24,7 @@ float flPow(float x, float y) { return powf(x, y); }
 float flRoundOff(float x) { return roundf(x); }
 void *flMemcpy(void *d, const void *s, int n) { return memcpy(d, s, n); }
 void *flMemset(void *d, int c, int n) { return memset(d, c, n); }
-void *flAllocMemory(int size) { return calloc(1, size); }
+/* flAllocMemory: frame heap in host_mem.c */
 
 /* timing */
 int flMISCGetMicroSecond(void) {

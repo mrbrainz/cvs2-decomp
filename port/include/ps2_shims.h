@@ -41,6 +41,7 @@ int flmatMakeLookAt();
 int flmatInit();
 int flGetFrame();
 void * flAllocMemory();
+void * flAllocMemoryS();
 float flRoundOff();
 int flmatMul();
 int flmatRotZ33();
@@ -107,6 +108,12 @@ int flPADWorkClear();
 int flPADACRConf();
 int flFileWrite();
 int flFileAppend();
+int flPS2GetSystemMemoryHandle();
+void * flPS2GetSystemBuffAdrs();
+int flPS2ReleaseSystemMemory();
+int flPS2SystemTmpBuffInit();
+int flPS2SystemTmpBuffFlush();
+void * flPS2GetSystemTmpBuff();
 
 /* tamsnd */
 int ps2TamsndModuleInit();

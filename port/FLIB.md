@@ -14,7 +14,7 @@ So the port cannot reuse any flib C: every hardware-facing call is shimmed by na
 | Subsystem | Functions | Notes |
 |---|---|---|
 | **File** | flFileWrite, flFileAppend (2) | `"cdrom0:"+strupr(name)+";1"` over sceOpen/Write/Lseek/Close. **Shimmed (host_file.c).** |
-| **Memory** | flAllocMemory, flAllocMemoryS, flGetFrame, flReleaseFrame, flMemcpy, flMemset, flCompact, flPS2GetSystemMemoryHandle, flPS2GetSystemBuffAdrs, flPS2ReleaseSystemMemory, flPS2SystemTmpBuffInit/Flush, flPS2GetSystemTmpBuff (13) | Thin wrappers: `fms*(&flFMS, ...)` frame heap, `mfl*`->`plmem*(sysmemmgr)` handles; TmpBuff = 2x 512 KB ring in `flPs2State+0x3D4..0x3E8`, waits on flFlip when full. flAllocMemory/flMemcpy/flMemset already have host bodies. |
+| **Memory** | flAllocMemory, flAllocMemoryS, flGetFrame, flReleaseFrame, flMemcpy, flMemset, flCompact, flPS2GetSystemMemoryHandle, flPS2GetSystemBuffAdrs, flPS2ReleaseSystemMemory, flPS2SystemTmpBuffInit/Flush, flPS2GetSystemTmpBuff (13) | Thin wrappers: `fms*(&flFMS, ...)` frame heap, `mfl*`->`plmem*(sysmemmgr)` handles; TmpBuff = 2x 512 KB ring in `flPs2State+0x3D4..0x3E8`, waits on flFlip when full. **Shimmed (host_mem.c)**: frame heap per fms* asm; handles at fl* level (malloc, flCompact no-op); TmpBuff overflow = abort (PS2 hangs). |
 | **Math** | flmat* (25), flvec* (7), flSin/Cos/Tan/ArcTan/Pow/Sqrt/SinCos/RoundOff, flmatrMakeProjection/Viewport, flPS2MakeClipProjection (~40) | Pure VU0 math; host-portable with plain float code. Trig already on libm. |
 | **Pad** | tarPADInit/Read, PADRead_for_PS2 (612 instrs), pad_port_open, ps2PADWorkClear, tarPADFixedAnalogSelectSwitch, mlPADConfigSetACRtoXX, flupdate_pad_* (3), mlPADFixedAnalogSelectSwitch, padconf_setup_depth (12) | Decodes scePadRead into `tarpad_root`. scePad* is shimmed (SDL); this decode layer is the gap. |
 | **Memcard glue** | ps2McInit, ps2McModuleInit, ps2McSync (3) | Over sceMc* (shimmed). |
@@ -27,7 +27,12 @@ So the port cannot reuse any flib C: every hardware-facing call is shimmed by na
 
 ## Proposed shim order
 1. **File** (done): 2 functions, existing fileio backing, no state.
-2. **Memory**: real frame heap for flGetFrame/flReleaseFrame/flAllocMemoryS and the TmpBuff ring (needs `fms*` semantics read from set_136DB0 asm first). Unblocks anything that allocates per frame.
+2. **Memory** (done): `fms*` semantics from set_136DB0: FMS = {mem, bottom0, top0, bottom, top, align}; flInitialize sets align 0x40.
+   flAllocMemory rounds size up to align and takes from the bottom, flAllocMemoryS from the top; NULL when bottom+n > top.
+   flGetFrame saves `{bottom, 0}`, flReleaseFrame restores it (top allocations persist). Handles: the port shims
+   flPS2GetSystemMemoryHandle/BuffAdrs/ReleaseSystemMemory/flCompact directly (plmem compaction moves blocks; host
+   mallocs never move, so mfl*/plmem* are not needed). TmpBuff: Flush rewinds buffer `index` (flPs2State+0x3D8,
+   `port_tmpbuff_select` on the host); overflow spins on flFlip on the PS2, aborts on the host.
 3. **Math**: ~40 pure functions, unit-testable against hand-computed matrices; needed by every draw path. Matrix layout (row vs column, `flmatMul` operand order) must be read from the asm before writing.
 4. **Pad decode** (PADRead_for_PS2 -> tarpad_root): makes input reach game logic; scePad* shims already exist.
 5. **Memcard glue** (3, trivial over sceMc*).

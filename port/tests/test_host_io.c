@@ -15,7 +15,12 @@ int sceMcSeek(int, int, int); int sceMcClose(int); int sceMcDelete(int, int, con
 int sceMcGetDir(int, int, const char *, unsigned, int, void *);
 int scePadRead(int, int, unsigned char *); int sceCdReadClock(unsigned char *);
 int sceOpen(const char *, int); int sceWrite(int, const void *, int); int sceLseek(int, int, int); int sceClose(int);
-int flFileWrite(const char *, const void *, int); int flFileAppend(const char *, const void *, int);
+#include <stdint.h>
+int flFileWrite(const char *, const void *, int);
+typedef struct { uintptr_t ptr; int index; } Frame;
+void *flAllocMemory(int); void *flAllocMemoryS(int); int flGetFrame(Frame *); void flReleaseFrame(Frame *);
+int flPS2GetSystemMemoryHandle(int, int); void *flPS2GetSystemBuffAdrs(int); int flPS2ReleaseSystemMemory(int);
+void flPS2SystemTmpBuffInit(void); void flPS2SystemTmpBuffFlush(void); void *flPS2GetSystemTmpBuff(int, int); int flFileAppend(const char *, const void *, int);
 
 static int fails;
 #define CHECK(c) do { if (!(c)) { fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #c); fails++; } } while (0)
@@ -134,6 +139,41 @@ static void test_flfile(const char *dir) {
     CHECK(flFileWrite("nodir/x.bin", "q", 1) == 0);
 }
 
+static void test_mem(void) {
+    Frame fr; char *a, *b, *c, *t, *u, *v; int h, h2, i;
+    port_mem_init(0x1000);
+    a = flAllocMemory(1);
+    CHECK(a && ((uintptr_t)a & 0x3F) == 0);
+    b = flAllocMemory(0x41);                  /* rounds to 0x80 */
+    CHECK(b == a + 0x40);
+    CHECK(flGetFrame(&fr) == 1 && fr.ptr == (uintptr_t)(b + 0x80) && fr.index == 0);
+    c = flAllocMemory(0x100); CHECK(c == b + 0x80);
+    t = flAllocMemoryS(0x10);                 /* top end, aligned */
+    CHECK(t == a + 0x1000 - 0x40);
+    flReleaseFrame(&fr);
+    CHECK(flAllocMemory(0x10) == c);          /* bottom rewound, top kept */
+    CHECK(flAllocMemory(0x1000) == 0);        /* no room */
+    CHECK(flAllocMemoryS(0x40) == t - 0x40);
+
+    h = flPS2GetSystemMemoryHandle(100, 1); h2 = flPS2GetSystemMemoryHandle(200, 1);
+    CHECK(h > 0 && h2 > 0 && h != h2 && flPS2GetSystemBuffAdrs(h) && flPS2GetSystemBuffAdrs(h) != flPS2GetSystemBuffAdrs(h2));
+    CHECK(flPS2ReleaseSystemMemory(h) == 1 && flPS2GetSystemBuffAdrs(h) == 0 && flPS2ReleaseSystemMemory(h) == 0);
+    flPS2ReleaseSystemMemory(h2);
+
+    flPS2SystemTmpBuffInit();
+    u = flPS2GetSystemTmpBuff(3, 1);
+    v = flPS2GetSystemTmpBuff(16, 16);
+    CHECK(((uintptr_t)v & 15) == 0 && v >= u + 3 && v < u + 3 + 16);
+    for (i = 0; i < 7; i++) flPS2GetSystemTmpBuff(0x10000, 16);   /* fill most of 512 KB */
+    flPS2SystemTmpBuffFlush();
+    CHECK(flPS2GetSystemTmpBuff(3, 1) == u); /* rewound */
+    port_tmpbuff_select(1); flPS2SystemTmpBuffFlush();
+    t = flPS2GetSystemTmpBuff(0x80000, 1);   /* exactly fits the other buffer */
+    CHECK(t && t != u);
+    port_tmpbuff_select(0); flPS2SystemTmpBuffFlush();
+    CHECK(flPS2GetSystemTmpBuff(1, 1) == u);
+}
+
 int main(void) {
     char tmpl[] = "/tmp/porttestXXXXXX", save[600];
     char *dir = mkdtemp(tmpl);
@@ -144,6 +184,7 @@ int main(void) {
     test_mc();
     test_fileio_pad_clock(dir);
     test_flfile(dir);
+    test_mem();
     test_real_disc();
     printf(fails ? "%d FAILED\n" : "all host I/O tests passed\n", fails);
     return fails != 0;

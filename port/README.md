@@ -17,11 +17,12 @@ Needs clang (Apple clang works) and python3.
   Com* modem, libgcc softfloat helpers, plus `[host*]` groups (libc/libm names the host runtime supplies).
   `name:r` sets the return type (i/v/f/d/p); a trailing `*` means a hand-written body in `shims/host_impl.c`.
 - `tools/gen_stubs.py`: generates `shims/stubs_<group>.c` (no-op, return 0) and `include/ps2_shims.h`.
-- `shims/host_impl.c`: real bodies: fl* math (libm), flMemcpy/flMemset/flAllocMemory, timing via
+- `shims/host_impl.c`: real bodies: fl* math (libm), flMemcpy/flMemset, timing via
   gettimeofday, CreateSema, strupr/__assert, softfloat helpers (fptosi, dpmul, _dpfle...).
+- `shims/host_mem.c`: flib Memory group (frame heap flAllocMemory/S + flGetFrame/flReleaseFrame, system memory
+  handles, 2x 512 KB TmpBuff). `port_mem_init(size)` resizes the heap (default 0x1700000 on first use).
 - `shims/host_time.c`: 60 Hz vsync pacing (`sceGsSyncV`, `sceGsSyncVCallback`, `ADXM_WaitVsync`),
-  `sceCdReadClock`/`flMISCGetDate` from the host clock. (`flGetFrame` is flib's frame-memory allocator,
-  `fmsGetFrame`, not timing: still a stub.)
+  `sceCdReadClock`/`flMISCGetDate` from the host clock. 
 - `shims/host_pad.c`: libpad (`scePadRead` 0x79 DualShock2 buffer, state/mode queries, `scePadSetActDirect`
   -> SDL rumble) fed by SDL2 controllers + keyboard (arrows, Z/X/C/A, S/D/Q/W, Enter, RShift). Built with
   SDL when `sdl2-config` is found. `tarPADRead`/`tarPADInit` only poll: flib's decoding into `tarpad_root`
@@ -30,7 +31,7 @@ Needs clang (Apple clang works) and python3.
   `AFS0n.AFS` unless rebound by `ADXF_LoadPartitionNw`; synchronous reads, 2048-byte sectors);
   `sceOpen/Lseek/Write/Close` to host paths (`host0:` as-is, `cdrom0:\X;1` under the disc dir);
   `sceMc*` to `$PORT_SAVE_DIR/mc<port>/` (default `save`), async calls complete at once and report via `sceMcSync`.
-- `tests/test_host_io.c` (`make test`): AFS reads, save round-trip, GetDir, fileio, pad buffer, RTC.
+- `tests/test_host_io.c` (`make test`): AFS reads, save round-trip, GetDir, fileio, pad buffer, RTC, flib memory (alignment, frame release, TmpBuff flush).
   `PORT_REAL_DISC=../disc/PS2 ./build/test_host_io` also compares AFS01 entry 0 with the real disc.
 - `tools/port_report.py`: compiles each TU, collects symbols with `nm`, writes the report.
 

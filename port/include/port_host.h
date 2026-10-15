@@ -15,4 +15,9 @@ void port_pad_set_keys(int port, unsigned buttons);   /* test/override hook */
 /* paths: PORT_DISC_DIR (default "disc/PS2"), PORT_SAVE_DIR (default "save") */
 const char *port_disc_dir(void);
 const char *port_save_dir(void);
+
+/* flib memory: (re)create the flFMS frame heap (default 0x1700000 on first use); pick the TmpBuff
+   flushed by flPS2SystemTmpBuffFlush (flFlip's job on the PS2). */
+void port_mem_init(unsigned size);
+void port_tmpbuff_select(int index);
 #endif
