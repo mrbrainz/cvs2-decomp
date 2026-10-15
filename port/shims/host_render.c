@@ -100,7 +100,9 @@ int flSetRenderState(int s, uintptr_t value) {
     case 0x62: flSystemRenderOperation &= ~0x60000u; if (v == 0x20000) flSystemRenderOperation |= 0x20000; break;
     case 0x64: flSystemRenderState &= ~0x20000u; if (v) flSystemRenderState |= 0x20000; break;
     case 0x65: flFadeColor = v; break;
-    case 0x67: if (v < 8 && ((0x8Bu >> v) & 1)) flPs2ZOpe = (int)v; break; /* 0,1,3,7: GS TEST */
+    case 0x67: /* 0,1,3,7: GS TEST, sent only on change */
+        if (v < 8 && ((0x8Bu >> v) & 1) && (int)v != flPs2ZOpe) { flPs2ZOpe = (int)v; port_gs_send_test((int)v); }
+        break;
     }
     return 1;
 }
@@ -158,6 +160,7 @@ static void fill(unsigned argb) {
 /* mode 0: colour + Z, 1: colour only (GS TEST 0x3200F / 0x30003); other modes do nothing. Returns 0. */
 int flClear(int mode, unsigned argb) {
     if (mode == 0 || mode == 1) fill(argb);
+    if (mode == 0) port_zbuffer_clear();
     return 0;
 }
 static void present(void) {
@@ -192,7 +195,7 @@ int flFlip(int mode) {
     st_set(0x3D8, st_i(0x3D8) ^ 1);
     port_tmpbuff_select(st_i(0x3D8));
     flPS2SystemTmpBuffFlush();
-    if (flPS2GetClearColor()) fill(flPS2GetClearColor());
+    if (flPS2GetClearColor()) { fill(flPS2GetClearColor()); port_zbuffer_clear(); }   /* Z: UNVERIFIED */
     return 1;
 }
 /* PS2: resets flPs2State, IOP, GS, DMA, the 0x1700000 frame heap and TmpBuff. Host: heap, TmpBuff,
@@ -204,6 +207,7 @@ int flInitialize(void) {
     port_tmpbuff_select(0);
     flSystemRenderState = flSystemRenderOperation = flMATRIXFLAG = 0;
     flFrame = flCTNum = 0;
+    flPs2ZOpe = 0; port_gs_test = 0; port_zbuffer_clear();
     memset(flTexture, 0, sizeof flTexture);
     memset(flPalette, 0, sizeof flPalette);
     port_framebuffer();

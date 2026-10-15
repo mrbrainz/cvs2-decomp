@@ -2,6 +2,7 @@
 #define PORT_GFX_H
 /* flib render frame/state + texture handles (FLIB.md step 6). Layouts keep the PS2 offsets
    (asm/nonmatchings/flcreatetexturehandle, flcreatetexturefrommemory, flps2sendrenderstate, flps2vraminit). */
+#include <stddef.h>
 #include <stdint.h>
 
 /* plContext (0x48): pixel-buffer description, filled by plMEMSetContextFromThd / flLockTexture. */
@@ -110,4 +111,14 @@ float flPS2ConvScreenFX(float x);
 float flPS2ConvScreenFY(float y);
 float flPS2ConvScreenFZ(float z);
 long long port_alpha_reg(unsigned op);   /* GS ALPHA for flSystemRenderOperation (-1: none) */
+/* GS TEST + host Z buffer (host_draw.c): flSetRenderState 0x67 -> port_gs_send_test(flPs2ZOpe). */
+extern unsigned port_gs_test;             /* last TEST value sent, 0 = none (no Z/alpha test) */
+void port_gs_send_test(int zope);
+float *port_zbuffer(void);                /* flWidth x flHeight, larger = nearer */
+void port_zbuffer_clear(void);
+/* Shared rasteriser: frame pixels, GS Z, STQ (st normalised), RGBA bytes with 0x80 = 1.0 (Gouraud). */
+typedef struct { float x, y, z, q, s, t; unsigned char c[4]; } PortVtx;
+void port_draw_triangle(const PortVtx v[3], const void *sampler);   /* sampler from port_bind_texture or NULL */
+int port_bind_texture(unsigned cth, void *sampler);                  /* 0 if cth has no texture */
+size_t port_sampler_size(void);
 #endif

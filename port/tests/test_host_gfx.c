@@ -316,6 +316,64 @@ static void test_draw(void) {
       CHECK(px(331, 300) == 0x8000FF00u && px(300, 300) == 0x800000FFu); }
 }
 
+/* GS TEST (flSetRenderState 0x67 -> Z test, alpha test drop As == 0) and TEX1 bilinear (operation bit 0x10000). */
+static void flat(float x, float y, float z, unsigned col) {
+    FLPSSprF f;
+    memset(&f, 0, sizeof f);
+    f.x0 = x; f.y0 = y; f.x1 = x + 4; f.y1 = y + 4; f.z0 = f.z1 = z; f.q0 = f.q1 = 1; f.col = col;
+    flps0D00(&f);
+}
+static void test_tests(void) {
+    static unsigned char rgba[32 * 32 * 4];
+    float r = 65535.0f;
+    FLPSSprT s;
+    unsigned h;
+    int x, y;
+    flInitialize();
+    memset(flPs2State + 0x38C, 0, 8);
+    memcpy(flPs2State + 0x30, &r, 4);
+    flSetRenderState(0x5D, 1);
+    flClear(0, 0);
+    CHECK(port_gs_test == 0);
+    flat(10, 10, 0.5f, 0xFF00FF00); CHECK(px(11, 11) == 0x8000FF00u);   /* no TEST sent yet: drawn */
+    flClear(0, 0);
+    flSetRenderState(0x67, 1); CHECK(port_gs_test == 0x5000F);          /* GEQUAL */
+    flat(10, 10, 0.0f, 0xFFFF0000); CHECK(px(11, 11) == 0x800000FFu);   /* Z r/2 >= 0 */
+    flat(10, 10, 0.5f, 0xFF00FF00); CHECK(px(11, 11) == 0x800000FFu);   /* farther: rejected */
+    flat(10, 10, 0.0f, 0xFF00FF00); CHECK(px(11, 11) == 0x8000FF00u);   /* equal: GEQUAL passes */
+    flat(10, 10, -0.5f, 0xFF0000FF); CHECK(px(11, 11) == 0x80FF0000u);  /* nearer */
+    flSetRenderState(0x67, 3); CHECK(port_gs_test == 0x7000F);          /* GREATER */
+    flat(10, 10, -0.5f, 0xFFFF0000); CHECK(px(11, 11) == 0x80FF0000u);
+    flSetRenderState(0x67, 7); CHECK(port_gs_test == 0x3000F);          /* ALWAYS */
+    flat(10, 10, 0.9f, 0xFFFF0000); CHECK(px(11, 11) == 0x800000FFu);
+    flat(10, 10, 0.9f, 0x0000FF00); CHECK(px(11, 11) == 0x800000FFu);   /* As 0: alpha test drops it */
+    flSetRenderState(0x67, 0); CHECK(port_gs_test == 0x1000F);          /* NEVER */
+    flat(10, 10, -1.0f, 0xFF00FF00); CHECK(px(11, 11) == 0x800000FFu);
+    flSetRenderState(0x67, 1);
+    flClear(0, 0);                                                      /* Z back to 0 */
+    flat(10, 10, 0.99f, 0xFF00FF00); CHECK(px(11, 11) == 0x8000FF00u);
+    flSetRenderState(0x67, 7);
+    /* bilinear: red 0 for x < 16, 0xFF for x >= 16, stretched 2x; pixel 31 samples u*w = 15.75 */
+    for (y = 0; y < 32; y++)
+        for (x = 0; x < 32; x++) {
+            unsigned char *p = rgba + (y * 32 + x) * 4;
+            p[0] = x < 16 ? 0 : 0xFF; p[1] = p[2] = 0; p[3] = 0xFF;
+        }
+    h = make_tex(4, 32, 32, rgba);
+    flSetRenderState(4, h);
+    memset(&s, 0, sizeof s);
+    s.x1 = 64; s.y1 = 64; s.q0 = s.q1 = 1; s.col = 0xFFFFFFFF; s.s1 = s.t1 = 1;
+    flClear(0, 0);
+    flps0F00(&s);
+    CHECK((px(31, 10) & 0xFF) == 0 && (px(32, 10) & 0xFF) == 0xFF);       /* NEAREST */
+    flSetRenderState(0x61, 0x10000); CHECK(flSystemRenderOperation & 0x10000);
+    flps0F00(&s);
+    CHECK((px(31, 10) & 0xFF) == 0x40 && (px(32, 10) & 0xFF) == 0xBF);    /* LINEAR: 0.25, 0.75 */
+    CHECK((px(0, 10) & 0xFF) == 0x40 && (px(63, 10) & 0xFF) == 0xBF);     /* REPEAT: edges blend with the wrapped texel */
+    flSetRenderState(0x61, 0);
+    flReleaseTextureHandle(h);
+}
+
 int main(void) {
     test_swizzle();
     test_sizes();
@@ -323,6 +381,7 @@ int main(void) {
     test_render_state();
     test_frame();
     test_draw();
+    test_tests();
     if (fails) { fprintf(stderr, "test_host_gfx: %d failures\n", fails); return 1; }
     puts("test_host_gfx: OK");
     return 0;

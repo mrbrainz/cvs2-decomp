@@ -207,5 +207,16 @@ the host frame is always 640x448, and flFlip now presents it 1:1 instead of stre
 x0 <= px < x1 sampled at pixel centres with UVs linear across; triangle uses edge functions with a top-left
 rule and perspective STQ. Point sampling from the linear pixels (CT32 alpha already halved, CT24 alpha 0x80,
 CT16 alpha bit -> 0x80 / 0, T8/T4 through the CLUT in file order, alpha as stored, T4 low nibble = even pixel),
-MODULATE (tex * colour >> 7 per channel, alpha too), then the ALPHA blend above; frame alpha = As. Not done:
-Z test (flPs2ZOpe), alpha test (flAlphaRefValue), fog, bilinear (TEX1, state 0x61), field mode, flTransSS.
+MODULATE (tex * colour >> 7 per channel, alpha too), then the ALPHA blend above; frame alpha = As.
+
+TEST (flPS2SendRenderState_TEST, sent by flSetRenderState 0x67 only when flPs2ZOpe changes; flPS2InitRenderState
+sends 1): `test_reg_tbl__286` via jump table anon_304: ZOpe 0 -> 0x1000F (ZTST NEVER), 1 -> 0x5000F (GEQUAL), 3 ->
+0x7000F (GREATER), 7 -> 0x3000F (ALWAYS). Every entry has ATE=1, ATST=NOTEQUAL, AREF=0, AFAIL=KEEP, i.e. the alpha
+test only drops As == 0; flAlphaRefValue (state 0x5F) is stored but no flib code reads it. TEX1
+(flPS2SendRenderState_TEX1): operation bit 0x10000 (state 0x61) -> 0x60 (MMAG/MMIN LINEAR), else 0 (NEAREST).
+Host: `port_gs_test` holds the last TEST sent (0 = none yet: no tests); host Z buffer of floats (GS Z, larger =
+nearer), sprites take Z from the second vertex, triangles interpolate it; Z is written whenever a pixel passes
+(ZBUF.ZMSK assumed 0, UNVERIFIED: the ZBUF setup in flInitialize was not read); flClear mode 0 and the flFlip clear
+reset it to 0 (flFlip: UNVERIFIED). Bilinear = 2x2 texels around (u*w - 0.5, v*h - 0.5), wrap/clamp per texel.
+`port_draw_triangle` (Gouraud RGBA + Z + STQ) is the shared rasteriser for flps0600 and the clay renderer.
+Not done: fog, field mode.

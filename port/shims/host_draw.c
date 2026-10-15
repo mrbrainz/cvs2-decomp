@@ -6,11 +6,13 @@
  * TmpBuff and queues it with flpsAddQueue. The host rasterises the same primitive straight into
  * port_framebuffer(): point-sampled from the linear texture/palette pixels, TFX MODULATE + TCC (colour and alpha
  * scaled by vertex/0x80), then the GS ALPHA blend that flPS2SendRenderState_ALPHA derives from
- * flSystemRenderOperation. No Z test, alpha test, fog or bilinear (TEX1) yet. Coordinates are the frame's own
+ * flSystemRenderOperation. GS TEST (Z + alpha test, port_gs_test from flSetRenderState 0x67) and TEX1 bilinear
+ * (operation bit 0x10000) are applied; fog is not. Coordinates are the frame's own
  * pixels: x - flPs2State+0x38C, y - flPs2State+0x390 (the PS2 also halves y in field mode; the host frame is
  * always flWidth x flHeight). */
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "port_gfx.h"
 
@@ -110,10 +112,10 @@ static int wrap(int i, int n, int repeat) {
     if (repeat) return i & (n - 1);
     return i < 0 ? 0 : i >= n ? n - 1 : i;
 }
-static void sample(const Sampler *s, float u, float v, unsigned char o[4]) {
-    int x = wrap((int)(u * s->w + (u < 0 ? -1.0f : 0.0f)), s->w, s->repeat);
-    int y = wrap((int)(v * s->h + (v < 0 ? -1.0f : 0.0f)), s->h, s->repeat);
+static void texel(const Sampler *s, int x, int y, unsigned char o[4]) {
     unsigned idx;
+    x = wrap(x, s->w, s->repeat);
+    y = wrap(y, s->h, s->repeat);
     switch (s->psm) {
     case 0x13: idx = s->pix[y * s->w + x]; break;
     case 0x14: idx = (s->pix[(y * s->w + x) >> 1] >> ((x & 1) * 4)) & 0xF; break;   /* low nibble first */
@@ -121,8 +123,67 @@ static void sample(const Sampler *s, float u, float v, unsigned char o[4]) {
     }
     unpack(s->cpsm, s->clut + idx * bytes_of(s->cpsm), o);   /* CLUT in file order, alpha as stored */
 }
+/* TEX1 (flPS2SendRenderState_TEX1): operation bit 0x10000 -> MMAG/MMIN = LINEAR (0x60), else NEAREST (0).
+   Linear = GS bilinear over the 2x2 texels around (u*w - 0.5, v*h - 0.5), CLAMP/REPEAT per texel. */
+static void sample(const Sampler *s, float u, float v, unsigned char o[4]) {
+    float fu = u * s->w, fv = v * s->h;
+    if (flSystemRenderOperation & 0x10000) {
+        unsigned char t[4][4];
+        int x0, y0, i;
+        float ax, ay;
+        fu -= 0.5f; fv -= 0.5f;
+        x0 = (int)floorf(fu); y0 = (int)floorf(fv);
+        ax = fu - (float)x0; ay = fv - (float)y0;
+        texel(s, x0, y0, t[0]); texel(s, x0 + 1, y0, t[1]);
+        texel(s, x0, y0 + 1, t[2]); texel(s, x0 + 1, y0 + 1, t[3]);
+        for (i = 0; i < 4; i++) {
+            float top = t[0][i] + (t[1][i] - t[0][i]) * ax, bot = t[2][i] + (t[3][i] - t[2][i]) * ax;
+            o[i] = (unsigned char)(top + (bot - top) * ay + 0.5f);
+        }
+        return;
+    }
+    texel(s, (int)floorf(fu), (int)floorf(fv), o);
+}
 
 /* ---- pixel pipeline ---- */
+/* GS TEST as last sent by flPS2SendRenderState_TEST (test_reg_tbl__286 via flPs2ZOpe: 0 -> 0x1000F, 1 -> 0x5000F,
+   3 -> 0x7000F, 7 -> 0x3000F). 0 = never sent (host start: no tests). All table values have ATE=1, ATST=NOTEQUAL,
+   AREF=0, AFAIL=KEEP (drop As == 0) and ZTE=1 with ZTST bits 17-18: 0 NEVER, 1 ALWAYS, 2 GEQUAL, 3 GREATER. */
+unsigned port_gs_test;
+static const unsigned test_tbl[4] = {0x7000F, 0x5000F, 0x3000F, 0x1000F};
+void port_gs_send_test(int zope) {
+    switch (zope) {
+    case 0: port_gs_test = test_tbl[3]; break;
+    case 1: port_gs_test = test_tbl[1]; break;
+    case 3: port_gs_test = test_tbl[0]; break;
+    case 7: port_gs_test = test_tbl[2]; break;
+    }
+}
+/* Host Z buffer (GS Z as float, larger = nearer: flPS2ConvScreenFZ maps z -1..1 to r..0). Cleared to 0 by
+   flClear mode 0 and the flFlip clear. Written on every pixel that passes (ZBUF.ZMSK assumed 0, UNVERIFIED). */
+static float *zbuf;
+static int zbuf_n;
+float *port_zbuffer(void) {
+    int n = flWidth * flHeight;
+    if (n != zbuf_n) { free(zbuf); zbuf = calloc((size_t)n, sizeof *zbuf); zbuf_n = zbuf ? n : 0; }
+    return zbuf;
+}
+void port_zbuffer_clear(void) { float *z = port_zbuffer(); if (z) memset(z, 0, (size_t)zbuf_n * sizeof *z); }
+/* 1 if the pixel at index i with source alpha `as` and depth z is drawn (and its Z written). */
+static int test_pass(int i, int as, float z) {
+    unsigned t = port_gs_test;
+    float *zb;
+    if (!t) return 1;
+    if ((t & 1) && ((t >> 1) & 7) == 7 && as == ((t >> 4) & 0xFF)) return 0;   /* ATST NOTEQUAL AREF */
+    if (!(t & 0x10000) || !(zb = port_zbuffer())) return 1;
+    switch ((t >> 17) & 3) {
+    case 0: return 0;
+    case 2: if (z < zb[i]) return 0; break;
+    case 3: if (z <= zb[i]) return 0; break;
+    }
+    zb[i] = z;
+    return 1;
+}
 static int clamp255(int v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
 /* GS: ((A - B) * C >> 7) + D per channel; A/B/D: 0 Cs, 1 Cd, 2 zero; C: 0 As, 1 Ad, 2 FIX. Frame alpha = As. */
 static void put(uint32_t *d, const unsigned char s[4], long long alpha) {
@@ -150,8 +211,8 @@ static void rgba_of(unsigned argb, unsigned char o[4]) {
 static float sx(float x) { return x - (float)st_i(0x38C); }
 static float sy(float y) { return y - (float)st_i(0x390); }
 
-/* GS SPRITE: pixels with x0 <= px < x1, y0 <= py < y1 (sampled at pixel corners), UV linear across. */
-static void sprite(float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1,
+/* GS SPRITE: Z (and colour) from the second vertex; pixels with x0 <= px < x1, y0 <= py < y1 (sampled at pixel corners), UV linear across. */
+static void sprite(float x0, float y0, float x1, float y1, float z, float u0, float v0, float u1, float v1,
                    const unsigned char col[4], const Sampler *tex) {
     uint32_t *fb = port_framebuffer();
     long long al = cur_alpha();
@@ -173,7 +234,7 @@ static void sprite(float x0, float y0, float x1, float y1, float u0, float v0, f
                 sample(tex, u0 + (u1 - u0) * (((float)px + 0.5f - x0) / (x1 - x0)), v, c);
                 modulate(c, col);
             } else memcpy(c, col, 4);
-            put(&fb[py * flWidth + px], c, al);
+            if (test_pass(py * flWidth + px, c[3], z)) put(&fb[py * flWidth + px], c, al);
         }
     }
 }
@@ -184,13 +245,13 @@ int flps0F00(const FLPSSprT *p) {
     unsigned char col[4];
     if (!bind((unsigned)flCTH, &s)) return 0;
     rgba_of(flPS2ConvColor(p->col, 0), col);
-    sprite(sx(p->x0), sy(p->y0), sx(p->x1), sy(p->y1), p->s0, p->t0, p->s1, p->t1, col, &s);
+    sprite(sx(p->x0), sy(p->y0), sx(p->x1), sy(p->y1), flPS2ConvScreenFZ(p->z1), p->s0, p->t0, p->s1, p->t1, col, &s);
     return 1;
 }
 int flps0D00(const FLPSSprF *p) {
     unsigned char col[4];
     rgba_of(flPS2ConvColor(p->col, 1), col);
-    sprite(sx(p->x0), sy(p->y0), sx(p->x1), sy(p->y1), 0, 0, 0, 0, col, 0);
+    sprite(sx(p->x0), sy(p->y0), sx(p->x1), sy(p->y1), flPS2ConvScreenFZ(p->z1), 0, 0, 0, 0, col, 0);
     return 1;
 }
 
@@ -198,24 +259,22 @@ int flps0D00(const FLPSSprF *p) {
 static float edge(float ax, float ay, float bx, float by, float px, float py) {
     return (bx - ax) * (py - ay) - (by - ay) * (px - ax);
 }
-int flps0600(const FLPSTriT *p) {
-    Sampler s;
-    unsigned char col[4];
+/* Shared triangle: frame-pixel x/y, GS Z, q (STQ), normalised st, per-vertex RGBA (GS bytes, 0x80 = 1.0; Gouraud),
+   optional texture (MODULATE). Used by flps0600 (flat colour) and the clay renderer (host_clay.c). */
+void port_draw_triangle(const PortVtx v[3], const void *texp) {
+    const Sampler *tex = texp;
     uint32_t *fb;
     long long al;
-    float x[3], y[3], area, minx, miny, maxx, maxy;
+    float area, minx, miny, maxx, maxy;
     int i, px, py;
-    if (!bind((unsigned)flCTH, &s)) return 0;
-    rgba_of(flPS2ConvColor(p->col, 0), col);
-    for (i = 0; i < 3; i++) { x[i] = sx(p->v[i][0]); y[i] = sy(p->v[i][1]); }
-    area = edge(x[0], y[0], x[1], y[1], x[2], y[2]);
-    if (area == 0) return 1;
-    minx = maxx = x[0]; miny = maxy = y[0];
+    area = edge(v[0].x, v[0].y, v[1].x, v[1].y, v[2].x, v[2].y);
+    if (area == 0) return;
+    minx = maxx = v[0].x; miny = maxy = v[0].y;
     for (i = 1; i < 3; i++) {
-        if (x[i] < minx) minx = x[i];
-        if (x[i] > maxx) maxx = x[i];
-        if (y[i] < miny) miny = y[i];
-        if (y[i] > maxy) maxy = y[i];
+        if (v[i].x < minx) minx = v[i].x;
+        if (v[i].x > maxx) maxx = v[i].x;
+        if (v[i].y < miny) miny = v[i].y;
+        if (v[i].y > maxy) maxy = v[i].y;
     }
     if (minx < 0) minx = 0;
     if (miny < 0) miny = 0;
@@ -225,27 +284,50 @@ int flps0600(const FLPSTriT *p) {
     al = cur_alpha();
     for (py = (int)miny; py < (int)ceilf(maxy); py++)
         for (px = (int)minx; px < (int)ceilf(maxx); px++) {
-            float cx = (float)px + 0.5f, cy = (float)py + 0.5f, w[3], q, u, v;
-            unsigned char c[4];
+            float cx = (float)px + 0.5f, cy = (float)py + 0.5f, w[3], q, u, t, z;
+            unsigned char c[4], g[4];
             int k, in = 1;
             for (k = 0; k < 3; k++) {
                 int a = (k + 1) % 3, b = (k + 2) % 3;
-                w[k] = edge(x[a], y[a], x[b], y[b], cx, cy) / area;
-                if (w[k] < 0 || (w[k] == 0 && !(y[a] == y[b] ? (area > 0) == (x[b] < x[a]) : (area > 0) == (y[b] > y[a]))))
+                w[k] = edge(v[a].x, v[a].y, v[b].x, v[b].y, cx, cy) / area;
+                if (w[k] < 0 || (w[k] == 0 && !(v[a].y == v[b].y ? (area > 0) == (v[b].x < v[a].x)
+                                                                  : (area > 0) == (v[b].y > v[a].y))))
                     in = 0;
             }
             if (!in) continue;
-            q = u = v = 0;
+            q = u = t = z = 0;
             for (k = 0; k < 3; k++) {
-                q += w[k] * p->v[k][3];
-                u += w[k] * p->st[k][0] * p->v[k][3];
-                v += w[k] * p->st[k][1] * p->v[k][3];
+                q += w[k] * v[k].q;
+                u += w[k] * v[k].s * v[k].q;
+                t += w[k] * v[k].t * v[k].q;
+                z += w[k] * v[k].z;
             }
-            if (q != 0) { u /= q; v /= q; }
-            sample(&s, u, v, c);
-            modulate(c, col);
-            put(&fb[py * flWidth + px], c, al);
+            for (i = 0; i < 4; i++)
+                g[i] = (unsigned char)clamp255((int)(w[0] * v[0].c[i] + w[1] * v[1].c[i] + w[2] * v[2].c[i] + 0.5f));
+            if (tex) {
+                if (q != 0) { u /= q; t /= q; }
+                sample(tex, u, t, c);
+                modulate(c, g);
+            } else memcpy(c, g, 4);
+            if (test_pass(py * flWidth + px, c[3], z)) put(&fb[py * flWidth + px], c, al);
         }
+}
+int port_bind_texture(unsigned cth, void *s) { return bind(cth, s); }
+size_t port_sampler_size(void) { return sizeof(Sampler); }
+
+int flps0600(const FLPSTriT *p) {
+    Sampler s;
+    PortVtx v[3];
+    unsigned char col[4];
+    int i;
+    if (!bind((unsigned)flCTH, &s)) return 0;
+    rgba_of(flPS2ConvColor(p->col, 0), col);
+    for (i = 0; i < 3; i++) {
+        v[i].x = sx(p->v[i][0]); v[i].y = sy(p->v[i][1]); v[i].z = flPS2ConvScreenFZ(p->v[i][2]);
+        v[i].q = p->v[i][3]; v[i].s = p->st[i][0]; v[i].t = p->st[i][1];
+        memcpy(v[i].c, col, 4);
+    }
+    port_draw_triangle(v, &s);
     return 1;
 }
 
