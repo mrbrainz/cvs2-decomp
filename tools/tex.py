@@ -1,0 +1,254 @@
+#!/usr/bin/env python3
+"""Texture export for CvS2 (PS2): TIM2 / Softimage PIC / 24-bit BMP -> PNG.
+
+Formats as accepted by flib (see NOTES "Asset formats"):
+  TIM2  flCreateTextureFromTIM2_2 (plTIM2*): standard Sony TIM2, pixels stored LINEAR.
+        flPS2Conv4_8_32 (Conv4to32/Conv8to32 -> PageConv/BlockConv) only re-swizzles
+        PSMT4/PSMT8 into PSMCT32 order for the GS upload; nothing on disc is swizzled.
+  PIC   flCreateTextureFromPIC_2 (plPICSetContextFromImage): Softimage PIC, magic
+        0x5380F634, big-endian, w/h at 0x5C/0x5E, channel packets from 0x60.
+  BMP   flCreateTextureFromBMP_2: "BM", 24 bpp only (else plReport error).
+Packed AFS02 entries: u32 offset table (first offset = 4 * count) whose parts are
+Meltw-compressed (tools/melt.py) or raw; containers nest.
+
+Usage: tex.py png <file> <outdir>        one TIM2/PIC/BMP file (raw or Meltw-packed)
+       tex.py afs <n> <outdir> [entry..]  every texture found in AFS0n (default all)
+       tex.py swizzle-test               self-check of the GS PSMT8/PSMT4 (un)swizzle"""
+import os, struct, sys, zlib
+sys.path.insert(0, os.path.dirname(__file__))
+import melt as _melt
+
+# ---------------------------------------------------------------- PNG writer
+def write_png(path, w, h, rgba):
+    raw = b"".join(b"\0" + rgba[y * w * 4:(y + 1) * w * 4] for y in range(h))
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+    with open(path, "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
+                + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b""))
+
+def a2(a):  # PS2 alpha: 0x80 = opaque
+    return min(255, a * 2)
+
+def color(d, o, bpp):
+    if bpp == 16:
+        v, = struct.unpack_from("<H", d, o)
+        return bytes(((v & 31) * 255 // 31, (v >> 5 & 31) * 255 // 31, (v >> 10 & 31) * 255 // 31,
+                      255 if v & 0x8000 else 0))
+    if bpp == 24:
+        return d[o:o + 3] + b"\xff"
+    return d[o:o + 3] + bytes((a2(d[o + 3]),))
+
+# ---------------------------------------------------------------- TIM2
+def tim2_pictures(d):
+    """Yield (width, height, rgba bytes, info str) for each picture."""
+    assert d[:4] == b"TIM2", d[:4]
+    ver, fmt, n = struct.unpack_from("<BBH", d, 4)
+    p = 0x80 if fmt else 0x10
+    for i in range(n):
+        (total, clut_sz, img_sz, hdr_sz, clut_n, pfmt, mips, clut_t, img_t,
+         w, h) = struct.unpack_from("<IIIHHBBBBHH", d, p)
+        img = p + hdr_sz
+        clut = img + img_sz
+        pal = []
+        if clut_n:
+            cbpp = {1: 16, 2: 24, 3: 32}[clut_t & 0x3F]
+            pal = [color(d, clut + k * cbpp // 8, cbpp) for k in range(clut_n)]
+            if not clut_t & 0x80 and clut_n == 256:   # CSM1: swap index bits 3 and 4
+                pal = [pal[(k & ~0x18) | (k & 8) << 1 | (k & 16) >> 1] for k in range(256)]
+        out = bytearray()
+        if img_t in (1, 2, 3):
+            bpp = (16, 24, 32)[img_t - 1]
+            for k in range(w * h):
+                out += color(d, img + k * bpp // 8, bpp)
+        elif img_t == 5:
+            for k in range(w * h):
+                out += pal[d[img + k]]
+        elif img_t == 4:
+            for k in range(w * h):
+                b = d[img + k // 2]
+                out += pal[(b >> 4) if k & 1 else (b & 15)]
+        else:
+            raise ValueError(f"TIM2 image type {img_t}")
+        yield w, h, bytes(out), f"type{img_t} clut{clut_n}"
+        p += total
+
+# ---------------------------------------------------------------- Softimage PIC
+def pic_image(d):
+    assert struct.unpack_from(">I", d)[0] == 0x5380F634
+    w, h = struct.unpack_from(">HH", d, 0x5C)
+    p, packets = 0x68, []
+    while True:
+        chained, size, ptype, chans = d[p:p + 4]
+        packets.append((size, ptype, chans)); p += 4
+        if not chained:
+            break
+    out = bytearray(b"\0\0\0\xff" * (w * h))
+    for y in range(h):
+        for size, ptype, chans in packets:
+            idx = [i for i, bit in enumerate((0x80, 0x40, 0x20, 0x10)) if chans & bit]
+            def put(x, px):
+                for j, c in enumerate(idx):
+                    out[(y * w + x) * 4 + c] = px[j]
+            n = len(idx); x = 0
+            while x < w:
+                if ptype == 0:
+                    put(x, d[p:p + n]); p += n; x += 1
+                elif ptype == 1:
+                    cnt = d[p]; px = d[p + 1:p + 1 + n]; p += 1 + n
+                    for _ in range(cnt): put(x, px); x += 1
+                else:
+                    c = d[p]; p += 1
+                    if c < 128:
+                        for _ in range(c + 1): put(x, d[p:p + n]); p += n; x += 1
+                    else:
+                        cnt = struct.unpack_from(">H", d, p)[0] if c == 128 else c - 127
+                        if c == 128: p += 2
+                        px = d[p:p + n]; p += n
+                        for _ in range(cnt): put(x, px); x += 1
+    return w, h, bytes(out)
+
+# ---------------------------------------------------------------- BMP (24 bpp)
+def bmp_image(d):
+    off, = struct.unpack_from("<I", d, 10)
+    w, h, _, bpp = struct.unpack_from("<iiHH", d, 0x12)
+    assert bpp == 24, bpp
+    stride = (w * 3 + 3) & ~3
+    out = bytearray()
+    for y in range(abs(h)):
+        row = off + (abs(h) - 1 - y if h > 0 else y) * stride
+        for x in range(w):
+            b, g, r = d[row + 3 * x:row + 3 * x + 3]
+            out += bytes((r, g, b, 255))
+    return w, abs(h), bytes(out)
+
+# ---------------------------------------------------------------- GS swizzle (reference)
+# flPS2Conv4_8_32 rearranges linear PSMT8/PSMT4 pixels so that uploading them as PSMCT32
+# lands them correctly in GS memory. Needed only when reading raw VRAM dumps; kept here
+# as the documented host equivalent of Conv8to32/Conv4to32.
+def unswizzle8(buf, w, h):
+    """Inverse of the PSMT8->PSMCT32 swizzle (the well-known GS PSMT8 layout)."""
+    out = bytearray(w * h)
+    for y in range(h):
+        for x in range(w):
+            block = (y & ~0xF) * w + (x & ~0xF) * 2
+            swap = (((y + 2) >> 2) & 1) * 4
+            posy = (((y & ~3) >> 1) + (y & 1)) & 7
+            col = posy * w * 2 + ((x + swap) & 7) * 4
+            byte = ((y >> 1) & 1) + ((x >> 2) & 2)
+            out[y * w + x] = buf[block + col + byte]
+    return bytes(out)
+
+def swizzle8(buf, w, h):
+    out = bytearray(w * h)
+    for y in range(h):
+        for x in range(w):
+            block = (y & ~0xF) * w + (x & ~0xF) * 2
+            swap = (((y + 2) >> 2) & 1) * 4
+            posy = (((y & ~3) >> 1) + (y & 1)) & 7
+            col = posy * w * 2 + ((x + swap) & 7) * 4
+            byte = ((y >> 1) & 1) + ((x >> 2) & 2)
+            out[block + col + byte] = buf[y * w + x]
+    return bytes(out)
+
+# ---------------------------------------------------------------- scanning
+PIC_MAGIC = b"\x53\x80\xf6\x34"
+
+def is_image(d):
+    return d[:4] == b"TIM2" or d[:4] == PIC_MAGIC or (d[:2] == b"BM" and len(d) > 0x36)
+
+def try_melt(d):
+    try:
+        out = _melt.melt(d, limit=max(8 << 20, 16 * len(d)))
+    except (struct.error, IndexError, ValueError):
+        return None
+    return out
+
+def offset_table(d):
+    if len(d) < 8:
+        return None
+    first, = struct.unpack_from("<I", d)
+    if first < 4 or first % 4 or first > len(d) or first > 4 * 4096:
+        return None
+    offs = list(struct.unpack_from(f"<{first // 4}I", d))
+    nz = [o for o in offs if o]
+    if nz != sorted(nz) or nz[-1] >= len(d):
+        return None
+    return offs
+
+def walk(d, name, depth=0):
+    """Yield (name, image bytes) for every image inside blob d. Blobs with no
+    recognised structure (sprite/model archives) are searched for embedded TIM2s,
+    raw and after Meltw (whole-entry packed files)."""
+    found = False
+    for item in _walk(d, name, depth):
+        found = True
+        yield item
+    if not found:
+        for tag, blob in (("", d), ("m", try_melt(d))):
+            if not blob:
+                continue
+            i = blob.find(b"TIM2")
+            while i >= 0:
+                yield f"{name}_{tag}{i:x}", blob[i:]
+                i = blob.find(b"TIM2", i + 4)
+
+def _walk(d, name, depth=0):
+    if is_image(d):
+        yield name, d
+        return
+    m = try_melt(d) if depth else None
+    if m and is_image(m):
+        yield name, m
+        return
+    if depth > 3:
+        return
+    offs = offset_table(d)
+    if not offs:
+        return
+    nz = sorted(set(o for o in offs if o)) + [len(d)]
+    for i, o in enumerate(offs):
+        if o:
+            end = nz[nz.index(o) + 1]
+            yield from _walk(d[o:end], f"{name}_{i}", depth + 1)
+
+def export(name, img, outdir):
+    n = 0
+    if img[:4] == b"TIM2":
+        for k, (w, h, rgba, info) in enumerate(tim2_pictures(img)):
+            write_png(f"{outdir}/{name}_{k}.png", w, h, rgba); n += 1
+    elif img[:4] == PIC_MAGIC:
+        w, h, rgba = pic_image(img); write_png(f"{outdir}/{name}.png", w, h, rgba); n += 1
+    else:
+        w, h, rgba = bmp_image(img); write_png(f"{outdir}/{name}.png", w, h, rgba); n += 1
+    return n
+
+def main(a):
+    if a[0] == "png":
+        os.makedirs(a[2], exist_ok=True)
+        d = open(a[1], "rb").read()
+        base = os.path.splitext(os.path.basename(a[1]))[0]
+        print(sum(export(n, img, a[2]) for n, img in walk(d, base, 1)), "images")
+    elif a[0] == "afs":
+        import afs
+        n = int(a[1]); os.makedirs(a[2], exist_ok=True)
+        with open(f"disc/PS2/AFS{n:02d}.AFS", "rb") as f:
+            _, cnt = struct.unpack("<4sI", f.read(8))
+        ids = [int(x, 0) for x in a[3:]] or range(cnt)
+        total = fail = 0
+        for e in ids:
+            d = afs.entry((n << 16) | e if n != 2 else e)
+            for name, img in walk(d, f"afs{n:02d}_{e:03d}"):
+                try:
+                    total += export(name, img, a[2])
+                except Exception as ex:
+                    fail += 1; print("FAIL", name, ex)
+        print(total, "images,", fail, "failed")
+    elif a[0] == "swizzle-test":
+        import random
+        buf = bytes(random.randrange(256) for _ in range(64 * 32))
+        assert unswizzle8(swizzle8(buf, 64, 32), 64, 32) == buf
+        print("ok")
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
