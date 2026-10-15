@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*dm09_01_move_jp__38[])();
 void dm09_01_move();
 
@@ -7,11 +8,114 @@ void dm09_01_move(PLW *wk) {
     dm09_01_move_jp__38[wk->unk_020[0]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16EC20", dm09_01_0000);
+void dm09_01_0000();
+void dm09_01_0000(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    struct { s8 p[0x1e]; s16 v; } *fa_wk_1E;
+    struct { s8 p[0x28]; s32 v; } *fa_wk_28;
+    struct { s8 p[0x50]; f32 v; } *fa_wk_50;
+    struct { s8 p[0x5c]; f32 v; } *fa_wk_5C;
+    struct { s8 p[0x64]; f32 v; } *fa_wk_64;
+    struct { s8 p[0x68]; s32 v; } *fa_wk_68;
+    struct { s8 p[0x6c]; s32 v; } *fa_wk_6C;
+    struct { s8 p[0x70]; f32 v; } *fa_wk_70;
+    s8 temp_a2;
+
+    fa_wk_70 = (void *)wk;
+    fa_wk_6C = (void *)wk;
+    fa_wk_68 = (void *)wk;
+    fa_wk_64 = (void *)wk;
+    fa_wk_5C = (void *)wk;
+    fa_wk_50 = (void *)wk;
+    fa_wk_28 = (void *)wk;
+    fa_wk_1E = (void *)wk;
+    fa_wk_1C = (void *)wk;
+    temp_a2 = wk->unk_004;
+    switch (temp_a2) {                              /* irregular */
+    case 0:
+        wk->unk_004 = temp_a2 + 1;
+        wk->unk_002[0] = 1;
+        fa_wk_28->v = (s32) (fa_wk_28->v | 0x400);
+        fa_wk_6C->v = 0;
+        fa_wk_68->v = 0;
+        fa_wk_64->v = 0.0f;
+        fa_wk_1C->v = 0x64;
+        fa_wk_1E->v = 0xA0;
+        fa_wk_5C->v = (f32) ((M2C_FIELD(wk, f32 *, 0x78) - fa_wk_50->v) / (f32) fa_wk_1C->v);
+        fa_wk_70->v = (f32) (0.15f / (f32) fa_wk_1C->v);
+        break;
+    case 1:
+        fa_wk_1C->v = (s16) (fa_wk_1C->v - 1);
+        fa_wk_1E->v = (s16) (fa_wk_1E->v - 1);
+        if (fa_wk_1C->v <= 0) {
+            wk->unk_004 += 1;
+            wk->unk_002[0] = 0;
+            CpSnd_cm_sd_Req(0x6B, 8);
+            break;
+        }
+        fa_wk_50->v = (f32) (fa_wk_50->v + fa_wk_5C->v);
+        fa_wk_64->v = (f32) (fa_wk_64->v + fa_wk_70->v);
+        break;
+    case 2:
+        fa_wk_1E->v = (s16) (fa_wk_1E->v - 1);
+        if (fa_wk_1E->v <= 0) {
+            wk->unk_004 += 1;
+            wk->unk_002[0] = 0;
+            break;
+        }
+        break;
+    case 3:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16EC20", dm09_01_0001);
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16EC20", dm09_01_0002);
+void dm09_01_0002();
+void dm09_01_0002(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    struct { s8 p[0x38]; f32 v; } *fa_wk_38;
+    struct { s8 p[0x48]; f32 v; } *fa_wk_48;
+    struct { s8 p[0x54]; f32 v; } *fa_wk_54;
+    struct { s8 p[0x58]; f32 v; } *fa_wk_58;
+    struct { s8 p[0x5c]; f32 v; } *fa_wk_5C;
+    struct { s8 p[0x7c]; f32 v; } *fa_wk_7C;
+    s8 temp_a2;
+
+    fa_wk_7C = (void *)wk;
+    fa_wk_5C = (void *)wk;
+    fa_wk_58 = (void *)wk;
+    fa_wk_54 = (void *)wk;
+    fa_wk_48 = (void *)wk;
+    fa_wk_38 = (void *)wk;
+    fa_wk_1C = (void *)wk;
+    temp_a2 = wk->unk_004;
+    switch (temp_a2) {                              /* irregular */
+    case 0:
+        wk->unk_004 = temp_a2 + 1;
+        wk->unk_002[0] = 1;
+        fa_wk_1C->v = 0xA0;
+        fa_wk_54->v = (f32) ((M2C_FIELD(wk, f32 *, 0x70) - fa_wk_7C->v) / (f32) fa_wk_1C->v);
+        fa_wk_5C->v = (f32) ((M2C_FIELD(wk, f32 *, 0x78) - fa_wk_38->v) / (f32) fa_wk_1C->v);
+        fa_wk_58->v = (f32) ((M2C_FIELD(wk, f32 *, 0x74) - fa_wk_48->v) / (f32) fa_wk_1C->v);
+        break;
+    case 1:
+        fa_wk_1C->v = (s16) (fa_wk_1C->v - 1);
+        if (fa_wk_1C->v <= 0) {
+            wk->unk_004 += 1;
+            wk->unk_002[0] = 0;
+            break;
+        }
+        fa_wk_7C->v = (f32) (fa_wk_7C->v + fa_wk_54->v);
+        fa_wk_38->v = (f32) (fa_wk_38->v + fa_wk_5C->v);
+        fa_wk_48->v = (f32) (fa_wk_48->v + fa_wk_58->v);
+        break;
+    case 2:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16EC20", dm09_01_0003);
 

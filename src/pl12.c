@@ -255,14 +255,54 @@ void pl12_nml_p02(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_nml_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sit_p00);
+void pl12_sit_p00();
+void pl12_sit_p00(PLW *wk) {
+    u8 temp_a1;
+
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xC);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0xD);
+        break;
+    case 2:
+        if (M2C_FIELD(wk, u16 *, 0x206) & 4) {
+            wk->unk_1B7 = 0;
+            wk->step = 2;
+            pl_atck_nml((s32) wk, 0x1E);
+            break;
+        }
+        pl_atck_nml((s32) wk, 0xE);
+        break;
+    }
+}
 
 void pl12_sit_p02(PLW *wk) {
     wk->unk_1B7 = 0;
     pl_atck_move();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sit_k00);
+void pl12_sit_k00();
+void pl12_sit_k00(PLW *wk) {
+    u8 temp_a1;
+
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xF);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0x10);
+        break;
+    case 2:
+        pl_atck_nml((s32) wk, 0x11);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_jatck_set);
 

@@ -3,7 +3,21 @@
 void pls01_ers();
 void pls01_die();
 
-INCLUDE_ASM("asm/nonmatchings/pls01", pls01_set);
+void free_set_00275780(s32, s32);
+void pls01_set();
+void pls01_set(PLW *arg0, s32 arg1) {
+    s32 temp_a1;
+
+    temp_a1 = arg1 & 0xFF;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        free_set_00275780((s32) arg0, 0);
+        break;
+    case 1:
+        free_set_00275780((s32) arg0, 2);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls01", free_set_00275780);
 

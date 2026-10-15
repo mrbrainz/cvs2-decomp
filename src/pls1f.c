@@ -4,7 +4,33 @@
 void pls1f_ers();
 void pls1f_die();
 
-INCLUDE_ASM("asm/nonmatchings/pls1f", pls1f_set);
+void free_set_00284270(s32, s32, s32);
+void efct_set_00284310(s32, s32, s32);
+void pls1f_set();
+void pls1f_set(s32 arg0, s32 arg1) {
+    s32 temp_v1;
+
+    temp_v1 = arg1 & 0xFF;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        free_set_00284270(arg0, 1, 0);
+        efct_set_00284310(arg0, 2, 0);
+        break;
+    case 1:
+        free_set_00284270(arg0, 5, 1);
+        break;
+    case 2:
+        free_set_00284270(arg0, 4, 2);
+        break;
+    case 3:
+        free_set_00284270(arg0, 6, 3);
+        break;
+    case 4:
+        free_set_00284270(arg0, 1, 4);
+        efct_set_00284310(arg0, 2, 1);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls1f", free_set_00284270);
 

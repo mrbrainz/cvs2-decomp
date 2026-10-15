@@ -178,9 +178,47 @@ void pl14_nml_k02(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl14", pl14_sit_p00);
+void pl14_sit_p00();
+void pl14_sit_p00(PLW *wk) {
+    u8 temp_a1;
 
-INCLUDE_ASM("asm/nonmatchings/pl14", pl14_sit_k00);
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xC);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0xD);
+        break;
+    case 2:
+        pl_atck_nml((s32) wk, 0xE);
+        break;
+    }
+}
+
+void pl14_sit_k00();
+void pl14_sit_k00(PLW *wk) {
+    u8 temp_a2;
+
+    wk->step += 1;
+    temp_a2 = wk->unk_142;
+    switch (temp_a2) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xF);
+        break;
+    case 1:
+        wk->step = 2;
+        wk->unk_090 = 0x98000;
+        wk->unk_098 = -0x10000;
+        pl_atck_nml((s32) wk, 0x10);
+        ef_smoke_dash_set(wk, (u8) wk->dir);
+        break;
+    case 2:
+        pl_atck_nml((s32) wk, 0x11);
+        break;
+    }
+}
 
 void pl14_sit_k02();
 void pl14_sit_k02(PLW *wk) {

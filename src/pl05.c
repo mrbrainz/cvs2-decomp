@@ -71,9 +71,79 @@ INCLUDE_ASM("asm/nonmatchings/pl05", pl05_nml_p00);
 
 INCLUDE_ASM("asm/nonmatchings/pl05", pl05_nml_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl05", pl05_sit_p00);
+void pl05_sit_p00();
+void pl05_sit_p00(PLW *wk) {
+    u8 temp_a1;
 
-INCLUDE_ASM("asm/nonmatchings/pl05", pl05_sit_k00);
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        if (M2C_FIELD(wk, u16 *, 0x206) & 8) {
+            pl_atck_nml((s32) wk, 0xC);
+            break;
+        }
+        pl_atck_nml((s32) wk, 0x1E);
+        break;
+    case 1:
+        if (M2C_FIELD(wk, u16 *, 0x206) & 8) {
+            pl_atck_nml((s32) wk, 0xD);
+            break;
+        }
+        pl_atck_nml((s32) wk, 0x1F);
+        break;
+    case 2:
+        if (M2C_FIELD(wk, u16 *, 0x206) & 8) {
+            pl_atck_nml((s32) wk, 0xE);
+            break;
+        }
+        pl_atck_nml((s32) wk, 0x20);
+        break;
+    }
+}
+
+void pl05_sit_k00();
+void pl05_sit_k00(PLW *wk) {
+    u8 temp_a2;
+
+    wk->step += 1;
+    temp_a2 = wk->unk_142;
+    switch (temp_a2) {                              /* irregular */
+    case 0:
+        if (M2C_FIELD(wk, u16 *, 0x206) & 8) {
+            pl_atck_nml((s32) wk, 0xF);
+            break;
+        }
+        wk->step = 2;
+        wk->unk_090 = 0x80000;
+        wk->unk_098 = -0x10000;
+        pl_atck_nml((s32) wk, 0x21);
+        ef_smoke_dash_set(wk, (u8) wk->dir);
+        break;
+    case 1:
+        if (M2C_FIELD(wk, u16 *, 0x206) & 8) {
+            pl_atck_nml((s32) wk, 0x10);
+            break;
+        }
+        wk->step = 2;
+        wk->unk_090 = 0x98000;
+        wk->unk_098 = -0x10000;
+        pl_atck_nml((s32) wk, 0x22);
+        ef_smoke_dash_set(wk, (u8) wk->dir);
+        break;
+    case 2:
+        if (M2C_FIELD(wk, u16 *, 0x206) & 8) {
+            pl_atck_nml((s32) wk, 0x11);
+            break;
+        }
+        wk->step = 2;
+        wk->unk_090 = 0xB0000;
+        wk->unk_098 = -0x10000;
+        pl_atck_nml((s32) wk, 0x23);
+        ef_smoke_dash_set(wk, (u8) wk->dir);
+        break;
+    }
+}
 
 void pl05_sit_k02();
 void pl05_sit_k02(PLW *wk) {

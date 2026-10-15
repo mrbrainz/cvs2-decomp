@@ -202,7 +202,27 @@ void pl29_nml_k02(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sit_p00);
+void pl29_sit_p00();
+void pl29_sit_p00(PLW *wk) {
+    u8 temp_a1;
+
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xC);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0xD);
+        break;
+    case 2:
+        wk->step = 2;
+        wk->unk_090 = 0xC0000;
+        wk->unk_098 = -0x3C000;
+        pl_atck_nml((s32) wk, 0xE);
+        break;
+    }
+}
 
 void pl29_sit_p01(PLW *wk) {
     pl_atck_move();
@@ -220,7 +240,24 @@ void pl29_sit_p02(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sit_k00);
+void pl29_sit_k00();
+void pl29_sit_k00(PLW *wk) {
+    u8 temp_a1;
+
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xF);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0x10);
+        break;
+    case 2:
+        pl_atck_nml((s32) wk, 0x11);
+        break;
+    }
+}
 
 void pl29_sit_k01(PLW *wk) {
     pl_atck_move();
@@ -348,7 +385,31 @@ INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp22);
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp23);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp24);
+void pl29_sp24();
+void pl29_sp24(PLW *wk) {
+    s8 temp_a0;
+
+    pl_rate_add_x();
+    pl_char_move(wk);
+    temp_a0 = wk->frm_03;
+    switch (temp_a0) {                              /* irregular */
+    case 1:
+        wk->frm_03 = 0;
+        wk->unk_090 = 0;
+        wk->unk_098 = 0;
+        wk->unk_157 = 0;
+        land_pos_set(wk);
+        pls29_set(wk, 5, 1);
+        break;
+    case 2:
+        wk->step = 4;
+        wk->frm_03 = 0;
+        pls29_set(wk, 6, 3);
+        pls29_set(wk, 6, 4);
+        pls29_set(wk, 6, 5);
+        break;
+    }
+}
 
 extern void (*pl29_sp3_tbl__669[])();
 void pl29_sp3();
@@ -483,7 +544,33 @@ void pl29_sp54(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_crack_set);
+void pl29_crack_set();
+void pl29_crack_set(PLW *wk) {
+    PLW *temp_s1;
+    u8 temp_a0;
+
+    temp_s1 = wk->opp;
+    pl_special_set(wk);
+    wk->step = 3;
+    wk->unk_200 = 5;
+    wk->unk_14E = 8;
+    temp_s1->unk_14E = 0x20;
+    wk->unk_1AF = 1;
+    pl_atemi_sd(wk);
+    pl_char_set(wk, 2, wk->unk_142 + 0x29);
+    temp_a0 = wk->unk_142;
+    switch (temp_a0) {                              /* irregular */
+    case 0:
+        ef_pgcancel_set(wk, -0x1C, 0x58);
+        break;
+    case 1:
+        ef_pgcancel_set(wk, -0x1C, 0x40);
+        break;
+    case 2:
+        ef_pgcancel_set(wk, -0x14, 0x20);
+        break;
+    }
+}
 
 extern void (*pl29_sp6_tbl__939[])();
 void pl29_sp6();

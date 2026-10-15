@@ -58,7 +58,26 @@ void pl18_appear(PLW *wk) {
     pl18_appear_tbl__66[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl18", pl18_appear0);
+void pl18_appear0();
+void pl18_appear0(PLW *wk) {
+    s32 temp_a0;
+
+    if (wk->unk_548 == Sys->unk_03B[0xD6]) {
+        pl_to_normal();
+        return;
+    }
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x24);
+    temp_a0 = Rnd() & 1;
+    switch (temp_a0) {                              /* irregular */
+    case 0:
+        pl_char_set(wk, 0, 0x24);
+        break;
+    case 1:
+        pl_char_set(wk, 0, 0x50);
+        break;
+    }
+}
 
 void pl18_appear1();
 void pl18_appear1(PLW *wk) {
@@ -130,9 +149,47 @@ void pl18_nml_k02(PLW *wk) {
     wk->unk_157 = wk->frm_03;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl18", pl18_sit_p00);
+void pl18_sit_p00();
+void pl18_sit_p00(PLW *wk) {
+    u8 temp_a1;
 
-INCLUDE_ASM("asm/nonmatchings/pl18", pl18_sit_k00);
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xC);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0xD);
+        break;
+    case 2:
+        pl_atck_nml((s32) wk, 0xE);
+        break;
+    }
+}
+
+void pl18_sit_k00();
+void pl18_sit_k00(PLW *wk) {
+    u8 temp_a1;
+
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xF);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0x10);
+        break;
+    case 2:
+        if (M2C_FIELD(wk, u16 *, 0x206) & 4) {
+            pl_atck_nml((s32) wk, 0x1F);
+            break;
+        }
+        pl_atck_nml((s32) wk, 0x11);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl18", pl18_jatck_set);
 

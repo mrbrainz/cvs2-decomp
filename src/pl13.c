@@ -153,9 +153,43 @@ INCLUDE_ASM("asm/nonmatchings/pl13", pl13_nml_p00);
 
 INCLUDE_ASM("asm/nonmatchings/pl13", pl13_nml_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl13", pl13_sit_p00);
+void pl13_sit_p00();
+void pl13_sit_p00(PLW *wk) {
+    u8 temp_a1;
 
-INCLUDE_ASM("asm/nonmatchings/pl13", pl13_sit_k00);
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xC);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0xD);
+        break;
+    case 2:
+        pl_atck_nml((s32) wk, 0xE);
+        break;
+    }
+}
+
+void pl13_sit_k00();
+void pl13_sit_k00(PLW *wk) {
+    u8 temp_a1;
+
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xF);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0x10);
+        break;
+    case 2:
+        pl_atck_nml((s32) wk, 0x11);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl13", pl13_jatck_set);
 

@@ -197,13 +197,47 @@ void pl2a_nml_k01(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_nml_k02);
 
-INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_sit_p00);
+void pl2a_sit_p00();
+void pl2a_sit_p00(PLW *wk) {
+    u8 temp_a1;
+
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xC);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0xD);
+        break;
+    case 2:
+        pl_atck_nml((s32) wk, 0xE);
+        break;
+    }
+}
 
 void pl2a_sit_p01(PLW *wk) {
     pl_atck_move();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_sit_k00);
+void pl2a_sit_k00();
+void pl2a_sit_k00(PLW *wk) {
+    u8 temp_a1;
+
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xF);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0x10);
+        break;
+    case 2:
+        pl_atck_nml((s32) wk, 0x11);
+        break;
+    }
+}
 
 void pl2a_sit_k01(PLW *wk) {
     pl_atck_move();

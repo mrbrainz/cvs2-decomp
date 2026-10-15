@@ -249,9 +249,43 @@ void pl16_nml_k02(PLW *wk) {
     pl_atck_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sit_p00);
+void pl16_sit_p00();
+void pl16_sit_p00(PLW *wk) {
+    u8 temp_a1;
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sit_k00);
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xC);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0xD);
+        break;
+    case 2:
+        pl_atck_nml((s32) wk, 0xE);
+        break;
+    }
+}
+
+void pl16_sit_k00();
+void pl16_sit_k00(PLW *wk) {
+    u8 temp_a1;
+
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xF);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0x10);
+        break;
+    case 2:
+        pl_atck_nml((s32) wk, 0x11);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl16", pl16_jatck_set);
 
@@ -537,7 +571,35 @@ void pl16_sp16(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_atemi_set);
+void pl16_atemi_set();
+void pl16_atemi_set(PLW *wk) {
+    PLW *temp_s1;
+    u8 temp_a0;
+
+    temp_s1 = wk->opp;
+    pl_special_set(wk);
+    wk->step = 6;
+    wk->unk_200 = 1;
+    wk->unk_1AF = 1;
+    wk->unk_14E = 8;
+    temp_s1->unk_14E = 0x10;
+    pl_guard_sd(temp_s1);
+    pl_catch_sd(wk);
+    ok_catch(wk);
+    pl_char_set(wk, 2, wk->unk_142 + 6);
+    temp_a0 = wk->unk_142;
+    switch (temp_a0) {                              /* irregular */
+    case 0:
+        ef_pgcancel_set(wk, -0x23, 0x63);
+        break;
+    case 1:
+        ef_pgcancel_set(wk, -0x1A, 0x49);
+        break;
+    case 2:
+        ef_pgcancel_set(wk, -0x1F, 0x22);
+        break;
+    }
+}
 
 extern void (*pl16_sp2_tbl__578[])();
 void pl16_sp2();

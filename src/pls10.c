@@ -6,7 +6,22 @@ void pls10_die();
 
 INCLUDE_ASM("asm/nonmatchings/pls10", pls10_set);
 
-INCLUDE_ASM("asm/nonmatchings/pls10", exp10_set);
+void exp_fr_set(s32, s32, s32);
+void exp_bk_set(s32, s32, s32);
+void exp10_set();
+void exp10_set(PLW *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s32 temp_a1;
+
+    temp_a1 = arg1 & 0xFF;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        exp_fr_set((s32) arg0, arg2, arg3);
+        break;
+    case 1:
+        exp_bk_set((s32) arg0, arg2, arg3);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls10", free_set_002797D0);
 

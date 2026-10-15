@@ -9,7 +9,24 @@ void st04_wk_move(void *arg0) {
     st04_wk_jmp_tbl__38[M2C_FIELD(arg0, s8 *, 0x20)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/st04", st04_00_move);
+void st04_00_move();
+void st04_00_move(void *arg0) {
+    struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
+    struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
+    s8 temp_a1;
+
+    fa_arg0_4 = (void *)arg0;
+    fa_arg0_28 = (void *)arg0;
+    fa_arg0_28->v = 0x2000;
+    temp_a1 = fa_arg0_4->v;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        fa_arg0_4->v = (s8) (temp_a1 + 1);
+        /* fallthrough */
+    case 1:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/st04", st04_01_pull_sub);
 

@@ -473,6 +473,98 @@ def drop_self_casts(code):
     return out if out != code else None
 
 
+def switch_break(code):
+    """m2c ends each case of a function-final switch with `return;`; MWCC keeps a dead copy of
+    a hoisted delay-slot insn only for `break;` (pls01_set, exp10_set). In a void function whose
+    last statement is a switch (no loops or nested switch in it), `return;` -> `break;`."""
+    m = re.search(r"^void \w+\(.*\{\n(?:.*\n)*?(    switch \(.*\{.*\n)((?:.*\n)*?)    \}\n\}\n", code, re.M)
+    if not m or re.search(r"\b(for|while|do|switch)\b", m.group(2)) or "return;" not in m.group(2):
+        return None
+    return code[:m.start(2)] + re.sub(r"^(\s+)return;$", r"\1break;", m.group(2), flags=re.M) + code[m.end(2):]
+
+
+def ne_chain_switch(code, zero=True):
+    """m2c prints a small switch as a nested `if (v != K1) { if (v != K2) { D } else { B2 } }
+    else { B1 }` chain; MWCC's layout (delay slot filled with the next compare's li) only comes
+    from `switch (v) { case 0: default: D; break; case K..: ...}` with cases ascending (CS_PauseMove*).
+    Handles chains of depth >= 2 with simple-name or constant-free v. None if n/a."""
+    lines = code.split("\n")
+    for i, l in enumerate(lines):
+        m = re.match(r"^( +)if \((\w+) != (-?(?:0x)?[0-9A-Fa-f]+)\) \{$", l)
+        if not m:
+            continue
+        ind, v = m.group(1), m.group(2)
+        cases, j, depth = [], i, 0
+        # walk down the chain: each level opens `if (v != K) {` at indent ind + 4*depth
+        while True:
+            mm = re.match(rf"^{ind}{'    ' * depth}if \({v} != (-?(?:0x)?[0-9A-Fa-f]+)\) \{{$", lines[j])
+            if not mm:
+                break
+            cases.append(mm.group(1)); depth += 1; j += 1
+        if depth < 2:
+            continue
+        di = ind + "    " * depth
+        dflt = []
+        while j < len(lines) and lines[j].startswith(di):
+            dflt.append(lines[j][len(di):]); j += 1
+        bodies = []
+        ok = True
+        for d in range(depth - 1, -1, -1):
+            ci = ind + "    " * d
+            if lines[j] != ci + "} else {":
+                ok = False; break
+            j += 1; b = []
+            while j < len(lines) and lines[j].startswith(ci + "    "):
+                b.append(lines[j][len(ci) + 4:]); j += 1
+            if lines[j] != ci + "}":
+                ok = False; break
+            j += 1
+            bodies.append((cases[d], b))
+        if not ok or any(re.search(r"\b(break|continue)\b", x) for _, b in bodies for x in b) \
+                or any(re.search(r"\b(break|continue)\b", x) for x in dflt):
+            continue
+        ks = [int(k, 0) for k, _ in bodies]
+        if len(set(ks)) != len(ks):
+            continue
+        out = [f"{ind}switch ({v}) {{"]
+        def emit(lbls, b):
+            out.extend(f"{ind}{x}:" for x in lbls)
+            out.extend(f"{ind}    {x}" if x else x for x in b)
+            if not (b and b[-1].strip().startswith(("return", "goto"))):
+                out.append(f"{ind}    break;")
+        items = sorted(bodies, key=lambda kb: int(kb[0], 0))
+        dl = (["case 0", "default"] if zero and 0 not in ks else ["default"])
+        placed = False
+        for k, b in items:
+            if not placed and (int(k, 0) > 0 or not zero):
+                emit(dl, dflt); placed = True
+            emit([f"case {k}"], b)
+        if not placed:
+            emit(dl, dflt)
+        out.append(f"{ind}}}")
+        return "\n".join(lines[:i] + out + lines[j:])
+    return None
+
+
+_PROTOS = None
+
+
+def trim_args(code, decl=None):
+    """Variant: trim_call_args on every draft (not only clobber-map ones). m2c passes a still-live
+    $aN to a no-arg callee (demo_wait00: `LoadReqKill(Sys)` -> `LoadReqKill()`; MWCC then reloads
+    the global after intervening stores). None if nothing changed."""
+    global _PROTOS
+    if decl is None:
+        if _PROTOS is None:
+            _PROTOS = prototypes()
+        decl = _PROTOS
+    fns = re.findall(r"^[A-Za-z_][\w *]*?\b(\w+)\([^;]*\) \{$", code, re.M)
+    if not fns:
+        return None
+    out = trim_call_args(code, fns[-1], decl)
+    return out if out != code else None
+
+
 def field_alias(code):
     """'Address CSE into delay slot' class: for a field stored through a cast (M2C_FIELD), MWCC
     hoists `addiu tmp, base, off` and stores via 0(tmp); through a pointer variable of a struct
@@ -599,7 +691,7 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
                 if code:
                     code = ctx_decls(code, vdecl, fn)
-                for c in [code] + ([default_last(code), compound(code), field_alias(code), drop_self_casts(code)] if code else []):
+                for c in [code] + ([default_last(code), compound(code), field_alias(code), drop_self_casts(code), switch_break(code), ne_chain_switch(code), trim_args(code, vdecl)] if code else []):
                     if c is None and code is not None:
                         continue
                     if drafts is not None:

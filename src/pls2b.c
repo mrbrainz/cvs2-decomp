@@ -6,7 +6,24 @@ s32 Push_work();
 void pls2b_ers();
 void pls2b_die();
 
-INCLUDE_ASM("asm/nonmatchings/pls2b", pls2b_set);
+void free_set_0028DD70(s32, s32);
+void pls2b_set();
+void pls2b_set(PLW *arg0, s32 arg1) {
+    s32 temp_v1;
+
+    temp_v1 = arg1 & 0xFF;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        free_set_0028DD70((s32) arg0, 0);
+        break;
+    case 1:
+        free_set_0028DD70((s32) arg0, 1);
+        break;
+    case 2:
+        free_set_0028DD70((s32) arg0, 2);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2b", free_set_0028DD70);
 

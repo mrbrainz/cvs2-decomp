@@ -224,9 +224,46 @@ INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_nml_k02);
 
 INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_nml_k03);
 
-INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_sit_p00);
+void pl2b_sit_p00();
+void pl2b_sit_p00(PLW *wk) {
+    u8 temp_a1;
 
-INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_sit_k00);
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xC);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0xD);
+        break;
+    case 2:
+        pl_atck_nml((s32) wk, 0xE);
+        break;
+    }
+}
+
+void pl2b_sit_k00();
+void pl2b_sit_k00(PLW *wk) {
+    u8 temp_a1;
+
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xF);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0x10);
+        break;
+    case 2:
+        wk->step = 2;
+        wk->unk_090 = 0x80000;
+        wk->unk_098 = -0x6000;
+        pl_atck_nml((s32) wk, 0x11);
+        break;
+    }
+}
 
 M2C_UNK pl_rate_dir_x(PLW *);
 void pl2b_sit_k02();

@@ -73,4 +73,48 @@ INCLUDE_ASM("asm/nonmatchings/dialing", internet_connect_10);
 
 INCLUDE_ASM("asm/nonmatchings/dialing", internet_to_modem);
 
-INCLUDE_ASM("asm/nonmatchings/dialing", internet_disconnect);
+extern s8 COM_R_No_1;
+extern s8 COM_R_No_3;
+extern s8 COM_R_No_Disconnect;
+extern s16 Vs_Cnt_0;
+extern u8 COM_R_No_0;
+s32 disconnect(u8);
+M2C_UNK sock_close(s32);
+extern s8 COM_RET;
+extern s8 PPP_ErrorStatus;
+extern s32 sock;
+void internet_disconnect();
+void internet_disconnect(void) {
+    s16 temp_v1;
+    u8 temp_a0;
+
+    temp_a0 = (u8) COM_R_No_1;
+    switch (temp_a0) {                              /* irregular */
+    case 0:
+        COM_R_No_1 = temp_a0 + 1;
+        sdStreamStopN(temp_a0);
+        break;
+    case 1:
+        COM_R_No_1 = temp_a0 + 1;
+        sock_close(sock);
+        COM_R_No_3 = 0;
+        COM_R_No_Disconnect = 0;
+        Vs_Cnt_0 = 0x3C;
+        break;
+    case 2:
+        temp_v1 = Vs_Cnt_0 - 1;
+        Vs_Cnt_0 = temp_v1;
+        if ((s16) temp_v1 < 0) {
+            COM_R_No_1 = temp_a0 + 1;
+            break;
+        }
+        break;
+    case 3:
+        if (disconnect(temp_a0) != 0) {
+            sdStreamStopN();
+            COM_R_No_0 = 0x10;
+            COM_RET = PPP_ErrorStatus;
+        }
+        break;
+    }
+}

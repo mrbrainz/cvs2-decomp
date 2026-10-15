@@ -117,7 +117,24 @@ void pl07_sit_p01(PLW *wk) {
     pl_atck_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl07", pl07_sit_k00);
+void pl07_sit_k00();
+void pl07_sit_k00(PLW *wk) {
+    u8 temp_a1;
+
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xF);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0x10);
+        break;
+    case 2:
+        pl_atck_nml((s32) wk, 0x11);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl07", pl07_jatck_set);
 

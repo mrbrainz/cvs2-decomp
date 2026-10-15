@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void search_move_00();
 extern s8 SearchErrorNo;
 s8 rival_answer_wait();
@@ -17,7 +18,63 @@ INCLUDE_ASM("asm/nonmatchings/search", search_init);
 
 INCLUDE_ASM("asm/nonmatchings/search", tk_eff_mv8);
 
-INCLUDE_ASM("asm/nonmatchings/search", tk_eff_mv9);
+M2C_UNK tk_bright_sub(void *);
+s32 tk_kettei_sub(void *);
+extern s8 routine_2;
+extern s8 routine_3;
+extern u8 signal2;
+extern f32 sub04_tbl[];
+void tk_eff_mv9();
+void tk_eff_mv9(void *arg0) {
+    struct { s8 p[0x30]; f32 v; } *fa_arg0_30;
+    struct { s8 p[0x34]; f32 v; } *fa_arg0_34;
+    struct { s8 p[0x5]; s8 v; } *fa_arg0_5;
+    s8 temp_a0;
+
+    fa_arg0_5 = (void *)arg0;
+    fa_arg0_34 = (void *)arg0;
+    fa_arg0_30 = (void *)arg0;
+    fa_arg0_30->v = (f32) sub04_tbl[0];
+    fa_arg0_34->v = (f32) (sub04_tbl[2] + ((f32) routine_3 * sub04_tbl[1]));
+    if ((fa_arg0_5->v < 4) && (routine_2 == 0)) {
+        fa_arg0_5->v = 4;
+        netInit_Cursor();
+    }
+    temp_a0 = fa_arg0_5->v;
+    switch (temp_a0) {                              /* irregular */
+    case 0:
+        fa_arg0_5->v = (s8) (temp_a0 + 1);
+        netInit_Cursor(arg0);
+        /* fallthrough */
+    case 1:
+        if (signal2 != 0) {
+            fa_arg0_5->v = (s8) (fa_arg0_5->v + 1);
+        } else {
+            tk_bright_sub(arg0);
+        }
+        /* fallthrough */
+    case 2:
+        if (signal2 == 0) {
+            fa_arg0_5->v = 1;
+            break;
+        }
+        if (tk_kettei_sub(arg0) != 0) {
+            fa_arg0_5->v = (s8) (fa_arg0_5->v + 1);
+            break;
+        }
+        break;
+    case 3:
+        if (signal2 == 0) {
+            fa_arg0_5->v = 1;
+            break;
+        }
+        tk_bright_sub(arg0);
+        break;
+    default:
+        tk_eff_release(arg0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/search", tk_eff_mv7_0032BDA0);
 

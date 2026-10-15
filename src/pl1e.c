@@ -124,11 +124,55 @@ INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_nml_k00);
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_nml_k02);
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_sit_p00);
+void pl1e_sit_p00();
+void pl1e_sit_p00(PLW *wk) {
+    u8 temp_a1;
+
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xC);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0xD);
+        break;
+    case 2:
+        if (M2C_FIELD(wk, u16 *, 0x206) & 4) {
+            wk->step = 2;
+            wk->unk_090 = -0x40000;
+            wk->unk_098 = 0;
+            if (wk->dir != 0) {
+                wk->unk_090 = -wk->unk_090;
+            }
+            pl_atck_nml((s32) wk, 0x1E);
+            break;
+        }
+        pl_atck_nml((s32) wk, 0xE);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_sit_p02);
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_sit_k00);
+void pl1e_sit_k00();
+void pl1e_sit_k00(PLW *wk) {
+    u8 temp_a1;
+
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xF);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0x10);
+        break;
+    case 2:
+        pl_atck_nml((s32) wk, 0x11);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_jatck_set);
 

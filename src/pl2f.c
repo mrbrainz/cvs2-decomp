@@ -380,7 +380,26 @@ void pl2f_nml_k02(PLW *wk) {
     pl_to_normal();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sit_p00);
+void pl2f_sit_p00();
+void pl2f_sit_p00(PLW *wk) {
+    u8 temp_a1;
+
+    wk->step += 1;
+    wk->dir = (s8) wk->unk_1B6;
+    wk->unk_1AF = 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xC);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0xD);
+        break;
+    case 2:
+        pl_atck_nml((s32) wk, 0xE);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sit_k00);
 

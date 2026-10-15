@@ -54,7 +54,56 @@ INCLUDE_ASM("asm/nonmatchings/continue", cont_set_0002);
 
 INCLUDE_ASM("asm/nonmatchings/continue", cont_set_0003);
 
-INCLUDE_ASM("asm/nonmatchings/continue", cont_num_move);
+extern f32 continue_ang[];
+extern f32 continue_pos[];
+void cont_num_move();
+void cont_num_move(void *arg0) {
+    struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
+    struct { s8 p[0x30]; f32 v; } *fa_arg0_30;
+    struct { s8 p[0x34]; f32 v; } *fa_arg0_34;
+    struct { s8 p[0x38]; f32 v; } *fa_arg0_38;
+    struct { s8 p[0x54]; f32 v; } *fa_arg0_54;
+    struct { s8 p[0x58]; f32 v; } *fa_arg0_58;
+    struct { s8 p[0x5c]; f32 v; } *fa_arg0_5C;
+    struct { s8 p[0x74]; f32 v; } *fa_arg0_74;
+    struct { s8 p[0x80]; f32 v; } *fa_arg0_80;
+    struct { s8 p[0x7]; s8 v; } *fa_arg0_7;
+    s8 temp_a1;
+
+    fa_arg0_7 = (void *)arg0;
+    fa_arg0_80 = (void *)arg0;
+    fa_arg0_74 = (void *)arg0;
+    fa_arg0_5C = (void *)arg0;
+    fa_arg0_58 = (void *)arg0;
+    fa_arg0_54 = (void *)arg0;
+    fa_arg0_38 = (void *)arg0;
+    fa_arg0_34 = (void *)arg0;
+    fa_arg0_30 = (void *)arg0;
+    fa_arg0_1C = (void *)arg0;
+    temp_a1 = fa_arg0_7->v;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        fa_arg0_7->v = (s8) (temp_a1 + 1);
+        fa_arg0_1C->v = 0x190;
+        fa_arg0_54->v = (f32) ((continue_pos[3] - fa_arg0_30->v) / (f32) fa_arg0_1C->v);
+        fa_arg0_58->v = (f32) ((continue_pos[4] - fa_arg0_34->v) / (f32) fa_arg0_1C->v);
+        fa_arg0_5C->v = (f32) ((continue_pos[5] - fa_arg0_38->v) / (f32) fa_arg0_1C->v);
+        fa_arg0_74->v = (f32) ((continue_ang[4] - fa_arg0_80->v) / (f32) fa_arg0_1C->v);
+        /* fallthrough */
+    case 1:
+        fa_arg0_1C->v = (s16) (fa_arg0_1C->v - 1);
+        if (fa_arg0_1C->v < 0) {
+            fa_arg0_7->v = (s8) (fa_arg0_7->v + 1);
+            break;
+        }
+        fa_arg0_30->v = (f32) (fa_arg0_30->v + fa_arg0_54->v);
+        fa_arg0_34->v = (f32) (fa_arg0_34->v + fa_arg0_58->v);
+        fa_arg0_38->v = (f32) (fa_arg0_38->v + fa_arg0_5C->v);
+        fa_arg0_80->v = (f32) (fa_arg0_80->v + fa_arg0_74->v);
+    case 2:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/continue", cont_fade_move);
 

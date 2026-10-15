@@ -135,7 +135,44 @@ void pl28_nml_p01(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_nml_p02);
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_nml_k00);
+void pl28_nml_k00();
+void pl28_nml_k00(PLW *wk) {
+    u8 temp_a2;
+
+    wk->step += 1;
+    temp_a2 = wk->unk_142;
+    switch (temp_a2) {                              /* irregular */
+    case 0:
+        if (M2C_FIELD(wk, s16 *, 0x202) < 0x30) {
+            pl_atck_nml((s32) wk, 6);
+            break;
+        }
+        pl_atck_nml((s32) wk, 7);
+        break;
+    case 1:
+        if (M2C_FIELD(wk, u16 *, 0x206) & 4) {
+            wk->step = 2;
+            pl_atck_nml((s32) wk, 0x1E);
+            wk->unk_195[3] = 1;
+            break;
+        }
+        if (M2C_FIELD(wk, s16 *, 0x202) < 0x32) {
+            pl_atck_nml((s32) wk, 8);
+            break;
+        }
+        pl_atck_nml((s32) wk, 9);
+        break;
+    case 2:
+        if (M2C_FIELD(wk, s16 *, 0x202) < 0x36) {
+            pl_atck_nml((s32) wk, 0xA);
+            break;
+        }
+        wk->step = 2;
+        wk->unk_098 = 0;
+        pl_atck_nml((s32) wk, 0xB);
+        break;
+    }
+}
 
 void pl28_nml_k01(PLW *wk) {
     pl_atck_move();
@@ -143,7 +180,25 @@ void pl28_nml_k01(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_nml_k02);
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sit_p00);
+void pl28_sit_p00();
+void pl28_sit_p00(PLW *wk) {
+    u8 temp_a1;
+
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xC);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0xD);
+        break;
+    case 2:
+        wk->step = 2;
+        pl_atck_nml((s32) wk, 0xE);
+        break;
+    }
+}
 
 void pl28_sit_p01(PLW *wk) {
     pl_atck_move();
@@ -166,7 +221,24 @@ void pl28_sit_p02(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sit_k00);
+void pl28_sit_k00();
+void pl28_sit_k00(PLW *wk) {
+    u8 temp_a1;
+
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xF);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0x10);
+        break;
+    case 2:
+        pl_atck_nml((s32) wk, 0x11);
+        break;
+    }
+}
 
 void pl28_sit_k01(PLW *wk) {
     pl_atck_move();

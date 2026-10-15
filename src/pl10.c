@@ -219,9 +219,47 @@ INCLUDE_ASM("asm/nonmatchings/pl10", pl10_nml_p00);
 
 INCLUDE_ASM("asm/nonmatchings/pl10", pl10_nml_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sit_p00);
+void pl10_sit_p00();
+void pl10_sit_p00(PLW *wk) {
+    u8 temp_a1;
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sit_k00);
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xC);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0xD);
+        break;
+    case 2:
+        pl_atck_nml((s32) wk, 0xE);
+        break;
+    }
+}
+
+void pl10_sit_k00();
+void pl10_sit_k00(PLW *wk) {
+    u8 temp_a1;
+
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xF);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0x10);
+        break;
+    case 2:
+        if (M2C_FIELD(wk, u16 *, 0x206) & 4) {
+            pl_atck_nml((s32) wk, 0x1F);
+            break;
+        }
+        pl_atck_nml((s32) wk, 0x11);
+        break;
+    }
+}
 
 M2C_UNK pl_land_set(PLW *);
 void pl10_jatck00();
@@ -796,7 +834,42 @@ INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp80);
 
 INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp81);
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp82);
+void pl10_sp82();
+void pl10_sp82(PLW *wk) {
+    u8 temp_a0;
+
+    pl_rate_dir();
+    pl_char_move(wk);
+    temp_a0 = wk->unk_142;
+    switch (temp_a0) {                              /* irregular */
+    case 0:
+        if (land_pos_ck((s32) wk) == 1) {
+            wk->step = 6;
+            land_pos_set(wk);
+            wk->unk_157 = 0;
+            pl_land_sd(wk);
+            ef_gr_set(wk, 0, 0);
+            pl_char_set(wk, 2, 0x46);
+            break;
+        }
+        break;
+    case 1:
+        if ((s8) wk->frm_flags < 0) {
+            wk->step += 1;
+            wk->unk_09C = -0x1000;
+            pl_char_set(wk, 2, 0x43);
+            break;
+        }
+        break;
+    case 2:
+        if ((s8) wk->frm_flags < 0) {
+            wk->step += 1;
+            wk->unk_09C = -0x1000;
+            pl_char_set(wk, 2, 0x44);
+        }
+        break;
+    }
+}
 
 void pl10_sp83();
 void pl10_sp83(PLW *wk) {

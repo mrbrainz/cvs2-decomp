@@ -37,21 +37,101 @@ INCLUDE_ASM("asm/nonmatchings/auto", auto_load04);
 
 INCLUDE_ASM("asm/nonmatchings/auto", auto_load05);
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load06);
+s32 yes_no_check(M2C_UNK);
+void auto_load06();
+void auto_load06(void) {
+    s32 temp_v0;
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load07);
+    temp_v0 = yes_no_check(8);
+    switch (temp_v0) {                              /* irregular */
+    case 1:
+        next_auto_load(0x10);
+        break;
+    case 2:
+        next_auto_load(1);
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load08);
+s32 yes_no_check(M2C_UNK);
+void auto_load07();
+void auto_load07(void) {
+    s32 temp_v0;
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load09);
+    temp_v0 = yes_no_check(0xA);
+    switch (temp_v0) {                              /* irregular */
+    case 1:
+        next_auto_load(0xA);
+        break;
+    case 2:
+        next_auto_load(0x10);
+        break;
+    }
+}
+
+void auto_load08();
+void auto_load08(void) {
+    s32 temp_v0;
+
+    temp_v0 = yes_no_check(5);
+    switch (temp_v0) {                              /* irregular */
+    case 1:
+        next_auto_load(0x10);
+        break;
+    case 2:
+        next_auto_load(1);
+        break;
+    }
+}
+
+void auto_load09();
+void auto_load09(void) {
+    s32 temp_v0;
+
+    temp_v0 = yes_no_check(6);
+    switch (temp_v0) {                              /* irregular */
+    case 1:
+        next_auto_load(0x10);
+        break;
+    case 2:
+        next_auto_load(1);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/auto", auto_load0a);
 
 INCLUDE_ASM("asm/nonmatchings/auto", auto_load0b);
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load0c);
+void auto_load0c();
+void auto_load0c(void) {
+    s32 temp_v0;
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load0d);
+    temp_v0 = yes_no_check(0xF);
+    switch (temp_v0) {                              /* irregular */
+    case 1:
+        next_auto_load(0x10);
+        break;
+    case 2:
+        next_auto_load(1);
+        break;
+    }
+}
+
+void auto_load0d();
+void auto_load0d(void) {
+    s32 temp_v0;
+
+    temp_v0 = yes_no_check(0x1D);
+    switch (temp_v0) {                              /* irregular */
+    case 1:
+        next_auto_load(0x10);
+        break;
+    case 2:
+        next_auto_load(1);
+        break;
+    }
+}
 
 void auto_load0e(void) {
 
@@ -63,11 +143,37 @@ void auto_load0f(void) {
 
 INCLUDE_ASM("asm/nonmatchings/auto", auto_load10);
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load11);
+void auto_load11();
+void auto_load11(void) {
+    s32 temp_v0;
+
+    temp_v0 = yes_no_check(7);
+    switch (temp_v0) {                              /* irregular */
+    case 1:
+        next_auto_load(0x12);
+        break;
+    case 2:
+        next_auto_load(0x10);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/auto", auto_load12);
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load13);
+void auto_load13();
+void auto_load13(void) {
+    s32 temp_v0;
+
+    temp_v0 = yes_no_check(0x11);
+    switch (temp_v0) {                              /* irregular */
+    case 1:
+        next_auto_load(0x10);
+        break;
+    case 2:
+        next_auto_load(1);
+        break;
+    }
+}
 
 void auto_load14();
 void auto_load14(void) {
