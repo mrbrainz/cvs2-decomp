@@ -34,12 +34,16 @@ stubs:
 report: $(BUILD)/libport_shims.a
 	$(PY) tools/port_report.py --cc "$(CC)" --cflags "$(CFLAGS)" --build $(BUILD) --src $(SRC)
 
-# Host unit tests for the real shims (AFS reads, memory-card round-trip, pad, fileio).
+# Host unit tests for the real shims (flib math in test_host_math; AFS reads, memory-card round-trip, pad, fileio).
 # PORT_REAL_DISC=../disc/PS2 also checks an entry of the real AFS01.AFS.
-test: $(BUILD)/test_host_io
+test: $(BUILD)/test_host_io $(BUILD)/test_host_math
 	./$(BUILD)/test_host_io
+	./$(BUILD)/test_host_math
 
 $(BUILD)/test_host_io: tests/test_host_io.c $(BUILD)/libport_shims.a
+	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
+
+$(BUILD)/test_host_math: tests/test_host_math.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
 
 clean:

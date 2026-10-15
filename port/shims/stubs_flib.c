@@ -3,34 +3,19 @@
 
 int flSetRenderState() { PORT_STUB("flSetRenderState"); return 0; }
 int flPS2IopModuleLoad() { PORT_STUB("flPS2IopModuleLoad"); return 0; }
-int flmatrMakeProjection() { PORT_STUB("flmatrMakeProjection"); return 0; }
 int flReloadTexture() { PORT_STUB("flReloadTexture"); return 0; }
 int flClear() { PORT_STUB("flClear"); return 0; }
-int flmatMakeLookAt() { PORT_STUB("flmatMakeLookAt"); return 0; }
-int flmatInit() { PORT_STUB("flmatInit"); return 0; }
-int flmatMul() { PORT_STUB("flmatMul"); return 0; }
-int flmatRotZ33() { PORT_STUB("flmatRotZ33"); return 0; }
 int flps0D00() { PORT_STUB("flps0D00"); return 0; }
-int flvecrRotTransPers() { PORT_STUB("flvecrRotTransPers"); return 0; }
 int flps0F00() { PORT_STUB("flps0F00"); return 0; }
-int flmatRotY33() { PORT_STUB("flmatRotY33"); return 0; }
 int flGetRenderState() { PORT_STUB("flGetRenderState"); return 0; }
-int flmatMakeScale() { PORT_STUB("flmatMakeScale"); return 0; }
-int flmatSetTrans() { PORT_STUB("flmatSetTrans"); return 0; }
-int flmatCopy() { PORT_STUB("flmatCopy"); return 0; }
-int flmatMakeTrans() { PORT_STUB("flmatMakeTrans"); return 0; }
 int flCreateTextureFromTIM2_2() { PORT_STUB("flCreateTextureFromTIM2_2"); return 0; }
 int flFlip() { PORT_STUB("flFlip"); return 0; }
 void * flLockTexture() { PORT_STUB("flLockTexture"); return 0; }
 int flUnlockTexture() { PORT_STUB("flUnlockTexture"); return 0; }
 void * flLockPalette() { PORT_STUB("flLockPalette"); return 0; }
 int flUnlockPalette() { PORT_STUB("flUnlockPalette"); return 0; }
-int flmatRotX33() { PORT_STUB("flmatRotX33"); return 0; }
 int flExecuteClay() { PORT_STUB("flExecuteClay"); return 0; }
-int flmatScaleFactor33() { PORT_STUB("flmatScaleFactor33"); return 0; }
 int flMeltTrans() { PORT_STUB("flMeltTrans"); return 0; }
-int flmatrLoad() { PORT_STUB("flmatrLoad"); return 0; }
-int flvecApplyMat() { PORT_STUB("flvecApplyMat"); return 0; }
 int flCreateInitMotionSetHandle() { PORT_STUB("flCreateInitMotionSetHandle"); return 0; }
 int flGetHierarchy() { PORT_STUB("flGetHierarchy"); return 0; }
 int flGetHierarchyNum() { PORT_STUB("flGetHierarchyNum"); return 0; }
@@ -39,8 +24,6 @@ int flMeltTransUpdate() { PORT_STUB("flMeltTransUpdate"); return 0; }
 int flMeltTransInitialize() { PORT_STUB("flMeltTransInitialize"); return 0; }
 int flPS2SetDispalyXY() { PORT_STUB("flPS2SetDispalyXY"); return 0; }
 int flUpdateSSPalette() { PORT_STUB("flUpdateSSPalette"); return 0; }
-int flmatRotXYZ33() { PORT_STUB("flmatRotXYZ33"); return 0; }
-int flmatSetXYZ33() { PORT_STUB("flmatSetXYZ33"); return 0; }
 int flps0600() { PORT_STUB("flps0600"); return 0; }
 int flMeltTransChangeData() { PORT_STUB("flMeltTransChangeData"); return 0; }
 int flPS2ConvertAlpha() { PORT_STUB("flPS2ConvertAlpha"); return 0; }
@@ -56,6 +39,6 @@ int flMeltTransTerminate() { PORT_STUB("flMeltTransTerminate"); return 0; }
 int flInitialize() { PORT_STUB("flInitialize"); return 0; }
 int flBeginRender() { PORT_STUB("flBeginRender"); return 0; }
 int flEndRender() { PORT_STUB("flEndRender"); return 0; }
-int flvecApplyMat33() { PORT_STUB("flvecApplyMat33"); return 0; }
 int flMISCGetSerialID() { PORT_STUB("flMISCGetSerialID"); return 0; }
 int flPADACRConf() { PORT_STUB("flPADACRConf"); return 0; }
+void flPS2SendRenderState_SCISSOR() { PORT_STUB("flPS2SendRenderState_SCISSOR");  }

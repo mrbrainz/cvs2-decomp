@@ -14,14 +14,7 @@ void port_stub_hit(const char *name, int *seen) {
     *seen = 1;
 }
 
-/* flib math (PS2 originals are thin wrappers over VU0/libm) */
-float flSin(float x) { return sinf(x); }
-float flCos(float x) { return cosf(x); }
-float flTan(float x) { return tanf(x); }
-float flArcTan(float y, float x) { return atan2f(y, x); }
-float flSqrt(float x) { return sqrtf(x); }
-float flPow(float x, float y) { return powf(x, y); }
-float flRoundOff(float x) { return roundf(x); }
+/* flib math: shims/host_math.c */
 void *flMemcpy(void *d, const void *s, int n) { return memcpy(d, s, n); }
 void *flMemset(void *d, int c, int n) { return memset(d, c, n); }
 /* flAllocMemory: frame heap in host_mem.c */

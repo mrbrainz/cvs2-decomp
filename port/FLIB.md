@@ -15,7 +15,7 @@ So the port cannot reuse any flib C: every hardware-facing call is shimmed by na
 |---|---|---|
 | **File** | flFileWrite, flFileAppend (2) | `"cdrom0:"+strupr(name)+";1"` over sceOpen/Write/Lseek/Close. **Shimmed (host_file.c).** |
 | **Memory** | flAllocMemory, flAllocMemoryS, flGetFrame, flReleaseFrame, flMemcpy, flMemset, flCompact, flPS2GetSystemMemoryHandle, flPS2GetSystemBuffAdrs, flPS2ReleaseSystemMemory, flPS2SystemTmpBuffInit/Flush, flPS2GetSystemTmpBuff (13) | Thin wrappers: `fms*(&flFMS, ...)` frame heap, `mfl*`->`plmem*(sysmemmgr)` handles; TmpBuff = 2x 512 KB ring in `flPs2State+0x3D4..0x3E8`, waits on flFlip when full. **Shimmed (host_mem.c)**: frame heap per fms* asm; handles at fl* level (malloc, flCompact no-op); TmpBuff overflow = abort (PS2 hangs). |
-| **Math** | flmat* (25), flvec* (7), flSin/Cos/Tan/ArcTan/Pow/Sqrt/SinCos/RoundOff, flmatrMakeProjection/Viewport, flPS2MakeClipProjection (~40) | Pure VU0 math; host-portable with plain float code. Trig already on libm. |
+| **Math** | flmat* (25), flvec* (7), flSin/Cos/Tan/ArcTan/Pow/Sqrt/SinCos/RoundOff, flmatrMakeProjection/Viewport, flPS2MakeClipProjection (~40) | Pure VU0/FPU math. **Shimmed (host_math.c)**, conventions below; tested in tests/test_host_math.c. |
 | **Pad** | tarPADInit/Read, PADRead_for_PS2 (612 instrs), pad_port_open, ps2PADWorkClear, tarPADFixedAnalogSelectSwitch, mlPADConfigSetACRtoXX, flupdate_pad_* (3), mlPADFixedAnalogSelectSwitch, padconf_setup_depth (12) | Decodes scePadRead into `tarpad_root`. scePad* is shimmed (SDL); this decode layer is the gap. |
 | **Memcard glue** | ps2McInit, ps2McModuleInit, ps2McSync (3) | Over sceMc* (shimmed). |
 | **Graphics: DMA/VIF/GIF** | flPS2Dma* (10), flPS2VIF1* (9), flPS2GIFSetDma, flPS2StoreImage, flUpdateSSPalette, flpsAddQueue, flps0600/0D00/0F00 (~27) | Packet building; the port replaces it, not emulates it. |
@@ -33,8 +33,40 @@ So the port cannot reuse any flib C: every hardware-facing call is shimmed by na
    flPS2GetSystemMemoryHandle/BuffAdrs/ReleaseSystemMemory/flCompact directly (plmem compaction moves blocks; host
    mallocs never move, so mfl*/plmem* are not needed). TmpBuff: Flush rewinds buffer `index` (flPs2State+0x3D8,
    `port_tmpbuff_select` on the host); overflow spins on flFlip on the PS2, aborts on the host.
-3. **Math**: ~40 pure functions, unit-testable against hand-computed matrices; needed by every draw path. Matrix layout (row vs column, `flmatMul` operand order) must be read from the asm before writing.
+3. **Math** (done): 40 functions in host_math.c (see Math conventions).
 4. **Pad decode** (PADRead_for_PS2 -> tarpad_root): makes input reach game logic; scePad* shims already exist.
 5. **Memcard glue** (3, trivial over sceMc*).
 6. **Render frame/state + texture/VRAM** -> SDL2/GL backend (flInitialize, flFlip, flClear, render state, texture handles + swizzles).
 7. **Clay/material/AddMatrix** model pipeline, last: largest, and needs the AMO/clay format (NOTES "Asset formats", tools/clay.py).
+
+## Math conventions (read from asm/nonmatchings/flmatmul33)
+- Matrix = `float[4][4]` (0x40 bytes), row-major, **row vectors**: `v' = v * M`. Translation is row 3 (+0x30/0x34/0x38);
+  flmatMakeTrans/SetTrans write it, w column (+0x0C/0x1C/0x2C) is 0 for affine matrices.
+- `flmatMul(d, a, b)` = **a * b** (each row of a times b; VU0 `vmulax/vmadd*` over b's rows), so a is applied first.
+  Copies both operands to the stack first, so d may alias either.
+- `*33` variants touch only the upper-left 3x3 (+0x00..0x08, 0x10..0x18, 0x20..0x28): flmatInit33/MakeScale33 never
+  write w or row 3; flmatMul33 computes `.xyz` of 3 rows and stores 9 floats. `flmatMul33_2(m, a)`: **m = a * m**.
+  `flmatScaleFactor33(m, sx, sy, sz)`: m = S * m (scales rows).
+- `flmatRotX/Y/Z33(m, a)`: m = m * R, per row: X: (y,z) -> (c y - s z, s y + c z); Y: (x,z) -> (c x + s z, -s x + c z);
+  Z: (x,y) -> (c x - s y, s x + c y). `flmatRotXYZ33` = X, then Y, then Z. `flmatSetXYZ33(m, x, y, z)` writes the 3x3 of
+  Rx*Ry*Rz, i.e. RotXYZ33 applied to identity.
+- Angles: radians. flSin/Cos/Tan/Pow are `j sinf/cosf/tanf/powf`; **flArcTan(x) = atanf(x)** (one argument; the old
+  shim used atan2f(y,x)); **flRoundOff(x) returns x** (`jr ra; mov.s f0,f12`, the old shim used roundf); flSqrt = VU0
+  vsqrt; flSinCos(a, &s, &c).
+- Vectors: `flvecApplyMat(d, v4, m)` = (x,y,z,w) * m, writes 4 floats; `flvecApplyMat33(d, v3, m)` writes 3.
+  `flvecApplyMatTrans(d, v3, m)`: (x,y,z,1) * m, then xyz *= 1/w (w left in d[3]); w == 0 zeroes all 4.
+  `flvecOuterProduct(d, a, b)` = a x b; flvecInnerProduct = 3-component dot; flvecNormalize uses vrsqrt (zero stays zero).
+- `flvecrRotTransPers(d, v)`: ApplyMatTrans with flMATRIX[0] * flMATRIX[33] * flACRVIEWPROJ.
+- `flmatMakeLookAt(m, eye, at, up)`: z = norm(eye - at), x = norm(norm(up) x z), y = z x x; x/y/z are the **columns**,
+  row 3 = -(eye.x, eye.y, eye.z), m33 = 1.
+- `flmatMakeProjection(m, near, far, fov, aspect)`: GL-style in row form: m00 = cot(fov/2)/aspect, m11 = cot(fov/2),
+  m22 = -(n+f)/(n-f), m23 = -1, m32 = -2nf/(n-f), m33 = 0 (z = -n -> +1, z = -f -> -1 after the divide).
+- `flmatMakeViewport(m, x, y, w, h, near, far)`: flACRVIEWPORT = screen-space viewport (m00 = (w/2)/1.333333,
+  m11 = -h/2, m22 = far-near, row 3 = (x+w/2, y+h/2, near, 1)); if `flPs2State+0` == 0 (field mode) y and h are
+  halved for m; m adds the GS offset 2048 - flWidth/2 (resp. flHeight), m22 *= -0.5*`flPs2State+0x30`, m32 = 0.5*that.
+  Sets flViewportCX/CY/DX/DY/DW/DH, LX/LY = 2048 - |2048 - C| (guard band), then flmatMakeClipViewport -> flPS2VIEWPORT.
+- `flPS2MakeClipProjection(m)`: flPS2CLIPPROJ = m with m00 = 2 m00 / (LX/(DW/2)) / 1.333333, m11 = 2 m11 / (LY/(DH/2)).
+- `flmatrMakeProjection(idx, ...)` / `flmatrMakeViewport(idx, ...)`: build into flMATRIX[idx] (35 slots; [32] = 0x800,
+  [33] = 0x840, [34] = 0x880), then flPS2VIEWPROJ = [32] * [34], flACRVIEWPROJ = [32] * flACRVIEWPORT; Viewport also
+  sends SCISSOR(x, y, w, h) (y/h halved in field mode). On the host these flib globals are defined in host_math.c.
+- No matched game C calls flmat*/flvec* directly yet (only asm), so struct layouts above come from the asm alone.
