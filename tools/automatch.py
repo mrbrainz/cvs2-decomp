@@ -201,6 +201,7 @@ def fixup(code, asm_text=""):
             l = "s32 " + l[2:]
         l = re.sub(r"\(\?\)", "(s32)", l)
         l = re.sub(r"\bNULL\b", "0", l)
+        l = re.sub(r"\bf64\b", "s64", l)  # m2c types 64-bit ld/sd copies as f64 (no such type here)
         # m2c's sign-extension idiom: MWCC emits the dsll32/dsra32 pair twice for it; a cast once
         l = re.sub(r"\(\(s64\) \(\(s64\) ([\w>.\-\[\]]+) << 0x(30|38|20)\) >> 0x\2\)",
                    lambda m: f"({ {'30': 's16', '38': 's8', '20': 's32'}[m.group(2)]}) {m.group(1)}", l)
@@ -383,6 +384,58 @@ def compound(code):
     return out if out != code else None
 
 
+_PARAMS = None
+
+
+def _split_args(s):
+    out, d, cur = [], 0, ""
+    for c in s:
+        if c == "," and d == 0:
+            out.append(cur.strip()); cur = ""
+            continue
+        d += (c in "([") - (c in ")]")
+        cur += c
+    return out + ([cur.strip()] if cur.strip() else [])
+
+
+def trim_call_args(code, fn, decl):
+    """Clobber-map drafts keep live $aN across calls, so m2c passes them as extra args
+    (super_nando -> nando_calc(8, arg0)): cut each call to the callee's real param count
+    (C prototype, else call_params.json from the callee's asm) and its draft prototype too."""
+    global _PARAMS
+    if _PARAMS is None:
+        p = os.path.join(os.path.dirname(CLOB), "call_params.json")
+        _PARAMS = __import__("json").load(open(p)) if os.path.exists(p) else {}
+
+    def count(f):
+        d = decl.get(f)
+        if d and "(" in d and "M2C_UNK" not in d:
+            inner = d.split("(", 1)[1].rsplit(")", 1)[0].strip()
+            return None if "..." in inner else (0 if inner in ("", "void") else inner.count(",") + 1)
+        return _PARAMS.get(f)
+
+    out, i = [], 0
+    for m in re.finditer(r"(?<![\w.>])([A-Za-z_]\w*)\(", code):
+        f = m.group(1)
+        if f == fn or m.start() < i:
+            continue
+        n = count(f)
+        if n is None:
+            continue
+        j, d = m.end(), 1
+        while j < len(code) and d:
+            d += (code[j] == "(") - (code[j] == ")")
+            j += 1
+        if d:
+            continue
+        args = _split_args(code[m.end():j - 1])
+        if len(args) <= n:
+            continue
+        out.append(code[i:m.end()] + ", ".join(args[:n]) + ")")
+        i = j
+    return "".join(out) + code[i:]
+
+
 def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
     """Draft with each context variant (TU functions guessed as `void f(PLW *)`, or not), compile
     and compare each; keep the best (MATCH, else fewest diff lines) in OUT/<fn>.c.
@@ -413,6 +466,8 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     learned = True
                     break
                 code = fixup(raw, asm_text)
+                if code and raw is not raws[0]:
+                    code = trim_call_args(code, fn, vdecl)
                 if code and redecl:  # m2c prints no prototypes for context functions
                     protos = [l for l in extra.splitlines() if re.match(rf"void ({'|'.join(redecl)})\(", l)
                               and re.search(rf"\b{l.split()[1].split('(')[0]}\(", code)]
