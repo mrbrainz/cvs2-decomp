@@ -1,0 +1,22 @@
+# group  ret  name   (ret: i=int, v=void, f=float, d=double, p=pointer)
+# shim implementation: functions with a hand-written body live in shims/host_impl.c and are marked '*'
+[cri] ADXM_WaitVsync ADXF_Close ADXF_GetStat ADXT_Pause ADXF_Open:p ADXF_OpenAfs:p ADXF_GetFsizeSct ADXF_ReadNw ADXT_Stop ADXT_SetOutVol ps2CriadxInit ADXPS2_ExecVint ADXT_StartAfs ADXT_SetOutputMono ADXT_Init ADXT_EntryErrFunc ADXT_Create:p ADXT_SetAutoRcvr ADXF_LoadPartitionNw ADXF_GetPtStat ADXT_GetStat
+[flib] flSetRenderState flSin:f* flCos:f* flTan:f* flArcTan:f* flPS2IopModuleLoad flmatrMakeProjection flReloadTexture flClear flmatMakeLookAt flmatInit flGetFrame flAllocMemory:p* flRoundOff:f* flmatMul flmatRotZ33 flReleaseFrame flps0D00 flvecrRotTransPers flps0F00 flmatRotY33 flGetRenderState flMemcpy:p* flMISCGetTimeOfDay* flmatMakeScale flmatSetTrans flmatCopy flmatMakeTrans flSqrt:f* flCompact flCreateTextureFromTIM2_2 flFlip flLockTexture:p flUnlockTexture flLockPalette:p flUnlockPalette flmatRotX33 flExecuteClay flmatScaleFactor33 flMeltTrans flmatrLoad flvecApplyMat flCreateInitMotionSetHandle flGetHierarchy flGetHierarchyNum flReleaseInitMotionSetHandle flMeltTransUpdate flMeltTransInitialize flMemset:p* flMISCGetMicroSecond* flPS2SetDispalyXY flUpdateSSPalette flmatRotXYZ33 flmatSetXYZ33 flps0600 flPow:f* flMeltTransChangeData flPS2ConvertAlpha flReleasePaletteHandle flReleaseTextureHandle flCreateTextureFromMemory flCreateTextureFromPIC_2 flCreateTextureFromBMP_2 flReleaseClayHandle flCompactClay flCreateClayHandle flMeltTransTerminate flInitialize flBeginRender flEndRender flvecApplyMat33 flMISCGetDate flMISCGetSerialID tarPADInit tarPADRead flPADWorkClear flPADACRConf
+[tamsnd] ps2TamsndModuleInit ps2CriadxModuleInit ps2TamsndInit ps2TamsndControll
+[adxglue] adxf_open_ck:p Adx_init
+[sound] sdStreamStopN sdStreamFadeOutN sdAllSoundOffN sdStrVolumeSetN sdRequestN sdDemoVoiceLoadN sdContVoiceLoadN sdAllSeOffN sdStVoiceLoadN sdPlVoiceLoadN sdStreamFadeInN sdPortSoundOffN sdSoundModeSetN sdRequestEnableN sdStreamStartN sdSelVoiceLoadN sdVolumeSet2N sdOpenVoiceLoadN sdInitN sdSoundServerN sdStageVoiceOffN sdStreamPauseN sdPanSetN sdRequestDisableN
+[kernel] FlushCache SignalSema WaitSema CreateSema* PollSema GetThreadId AddDmacHandler SleepThread SetAlarm DIntr EIntr EnableDmac iWakeupThread
+[cdvd] sceCdInit sceCdMmode sceCdReadClock
+[dma] sceDmaSend sceDmaGetChan:p sceDmaReset
+[graph] sceGsSyncPath sceGsResetGraph sceGsSetHalfOffset sceGsSetHalfOffset2 sceGsSetDefStoreImage sceGsExecStoreImage sceGsResetPath sceGsSetDefDBuffDc sceGsSyncV sceGsSyncVCallback:p sceGsSwapDBuffDc sceGsSetDefLoadImage sceGsExecLoadImage
+[mc] sceMcSync sceMcInit sceMcGetInfo sceMcChdir sceMcMkdir sceMcGetDir sceMcFormat sceMcOpen sceMcClose sceMcSeek sceMcRead sceMcWrite sceMcFlush sceMcDelete sceMcGetEntSpace
+[pad] scePadInfoMode scePadSetActDirect scePadSetActAlign scePadGetReqState scePadInit scePadGetSlotMax scePadPortOpen scePadGetState scePadSetMainMode scePadInfoPressMode scePadEnterPressMode scePadRead
+[usbkb] sceUsbKbSync sceUsbKbGetInfo sceUsbKbInit sceUsbKbSetRepeat sceUsbKbSetCodeType sceUsbKbSetArrangement sceUsbKbSetReadMode sceUsbKbSetLEDMode sceUsbKbRead
+[vu0] sceVpu0Reset
+[modem] ComWrite modem_module_initialize ComCarrierCheck ComATScriptSet ComRead ComInitialize ComOpen ComClose ComFinish ComReflush GetPerData get_optional_status
+[sif] sceSifCallRpc sceSifBindRpc sceSifInitRpc sceSifLoadModule sceOpen sceWrite sceClose sceSifInitIopHeap sceLseek sceSifRebootIop sceSifSyncIop sceFsReset
+[libc] strupr:p* __assert:v*
+[libgcc] fptosi* fptoui* fptodp:d* dptofp:f* dpmul:d* dpdiv:d* _dpfle* litodp:d* dpsub:d* dpadd:d* _dpflt* _dpfge* dptoli* _d_utod:d*
+# Provided by the host C runtime (no stub generated; group names starting with "host").
+[hostlibc] strlen:p memset:p memcpy:p sprintf strcpy:p strncpy:p strncmp strcat:p strcmp abs vsprintf strchr:p strstr:p printf fopen:p fclose malloc:p fputs fputc strcspn
+[hostlibm] cos:d sin:d sqrt:d atan2:d sinf:f cosf:f

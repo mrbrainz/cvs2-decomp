@@ -1,0 +1,47 @@
+# port/ — host-build scaffold
+
+Compiles the already-matched game C in `../src` (read-only) for a host compiler against shim
+implementations of the PS2 library surface, then reports which symbols are still missing.
+Nothing here touches `src/`, `include/`, `tools/`, `try/am/` or the ninja build.
+
+```
+cd port && make          # build shims, compile game TUs, write build/port_report.txt
+make stubs               # regenerate shims/stubs_*.c + include/ps2_shims.h from tools/symbols.txt
+PORT_TRACE_STUBS=1 ...   # (at runtime) log first call to each no-op stub
+```
+Needs clang (Apple clang works) and python3.
+
+## Layout
+- `tools/symbols.txt`: the library boundary (from the port-readiness survey, section 1): CRI ADX (21),
+  flib (77), Tamsoft snd, ADX glue, sd*N sound driver (24), kernel, sceCd/Dma/Gs/Mc/Pad/UsbKb/Vu0/Sif,
+  Com* modem, libgcc softfloat helpers, plus `[host*]` groups (libc/libm names the host runtime supplies).
+  `name:r` sets the return type (i/v/f/d/p); a trailing `*` means a hand-written body in `shims/host_impl.c`.
+- `tools/gen_stubs.py`: generates `shims/stubs_<group>.c` (no-op, return 0) and `include/ps2_shims.h`.
+- `shims/host_impl.c`: real bodies: fl* math (libm), flMemcpy/flMemset/flAllocMemory, timing via
+  gettimeofday, CreateSema, strupr/__assert, softfloat helpers (fptosi, dpmul, _dpfle...).
+- `tools/port_report.py`: compiles each TU, collects symbols with `nm`, writes the report.
+
+## How the game build works
+- Game TUs are compiled with `--target=i686-unknown-linux-gnu -ffreestanding`: `include/plw.h`
+  static-asserts 4-byte pointers (structs keep PS2 layout), so a 64-bit host compile fails. The objects
+  are 32-bit ELF; they are checked symbolically, not linked into an executable. A runnable port needs
+  a 32-bit target (Linux i686 / -m32) or pointer-width cleanup in the structs.
+- `INCLUDE_ASM` expands to nothing, so only matched C functions are compiled. Anything a matched
+  function calls that is still asm shows up as undefined.
+
+## Report sections (build/port_report.txt)
+1. Unmatched asm called from matched C, sorted by number of calling TUs: the port blocker list.
+2. Library functions (type:func in config/symbol_addrs.txt) with no shim: add them to symbols.txt.
+3. Data/unknown: globals still in asm/data (e.g. `Sys`), or functions in TUs that failed to compile.
+4. Shim names now also defined by game C: game wins; drop the shim once that function is trusted.
+5. TUs that fail to compile on clang (MWCC-only quirks).
+
+First run (2026-10-15): 568/570 TUs compile, 5357 matched C functions, 8409 still INCLUDE_ASM;
+2914 undefined after shims = 1141 unmatched-asm functions + 0 unshimmed lib functions + 1773 data.
+
+## Limits
+- Stubs are no-ops; nothing renders, plays sound or reads pads yet. SDL2 backing is the next step
+  (flFlip/vsync, tarPADRead, sd*N, ADXT_*).
+- Prototypes in ps2_shims.h are unprototyped `()` so they never clash with m2c declarations;
+  argument types are not checked.
+- Calls made only from asm are not visible, so the list grows as more functions are matched.
