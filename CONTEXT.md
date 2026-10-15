@@ -64,7 +64,7 @@ Token hygiene: pipe long outputs through `tail`/`grep -c`/summaries; write analy
 - TODO (cross-session, 2026-10-15):
   - [ ] automatch session 10 (draft-time `void *f();` in ctx_decls): its first sweep raised `compile` 515 -> 665; the change in tools/automatch.py is uncommitted in the main checkout. Fix or revert it before the next sweep.
   - [ ] Merge the ee-gcc library sessions (branches claude/busy-dhawan-20749a, claude/amazing-fermat-4f2dc5: newlib/libgcc/SDK with ee-gcc 2.9) once they finish; review the diff stat first.
-  - [ ] Build integration for GCC-compiled code: a separate ninja rule for CRI ADX + Sony SCE libs (ee-gcc 2.9-ee-991111 -O2 -G0, NOTES "CRI ADX: EE-GCC match"); still open: -O2 vs -O3 and -G0 vs -G8 for ADX.
+  - (optional, low priority) Decision: SDK/CRI ADX libraries stay as asm for the matching decomp (the port replaces them with shims). ee-gcc 2.9-ee-991111 -O2 -G0 is known to match them (NOTES "CRI ADX: EE-GCC match"), so a GCC ninja rule is possible later, but it is not planned.
   - [ ] Port: port/ has the shim scaffold + real timing/pad (SDL2)/ADXF/AFS/fileio/memcard shims; next is the `fl*` middleware layer (224 functions, ~90 KB; the only hardware-facing layer per the port-readiness survey). Use port/'s missing-symbol report to pick work.
   - [ ] Assets: tools/melt.py, tex.py, snd.py, clay.py extract LZ/TIM2/PIC/Tamsoft/ADX/AMO (NOTES "Asset formats"); nothing consumes them yet (port renderer).
   - [ ] Matching: "address CSE into delay slot" near-miss class; permuter on diff<=5; M2C_FIELD -> PLW names (see Next).
