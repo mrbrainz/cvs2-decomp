@@ -34,6 +34,37 @@ typedef struct {        /* 0x0C, ps2slot[4] */
     void *dma;          /* 0x08 (4 bytes on the PS2) */
 } PS2SLOT;
 
+typedef struct {        /* 0x88, flpad_root[4] / flpad_conf[4] (game side, mflinit) */
+    unsigned char state, kind; unsigned short type; /* 0x00: copied from TARPAD */
+    unsigned char port, slot, ext, pad7;            /* 0x04: copied as one word */
+    unsigned int sw, old, trg, rel, chg;            /* 0x08: flupdate_pad_button_data: trg = new&~old, rel, trg|rel */
+    unsigned char depth[16];                        /* 0x1C */
+    TARSTICK stick[2];                              /* 0x2C, 0x38 */
+    unsigned int trg2;                              /* 0x44: copy of trg */
+    unsigned short on_cnt[24];                      /* 0x48: u8 held counter (saturates 0xFF), cleared as u16 */
+    unsigned char pad78[0x10];
+} FLPAD;
+
+typedef struct {        /* 0x2C, flpad_config[4] (mlPADConfigSet copies fltpad_config_basic) */
+    unsigned char map[24];  /* 0x00: soft bit i -> output bit map[i] (0x18 = none); < 16 also routes depth */
+    unsigned char map_x[8]; /* 0x18: unused by flPADACRConf (0x18 in the default) */
+    unsigned char flip[3];  /* 0x20: d-pad, left stick, right stick: 1 swap L/R (stick x = -x), 2 swap U/D (y = -y), 3 both */
+    unsigned char pad23;
+    short thr, dz_l, dz_r;  /* 0x24: -> mlPADConfigSetACRtoXX */
+    short pad2a;
+} FLPAD_CONFIG;
+
+extern FLPAD flpad_root[4], flpad_conf[4], *flpad_adr[2];
+extern FLPAD_CONFIG flpad_config[4];
+extern const FLPAD_CONFIG fltpad_config_basic;
+extern unsigned char NumOfValidPads;
+int mlPADInitialize(void);
+void mlPADConfigSet(const FLPAD_CONFIG *c, int pad);
+void mlPADGetALL(void);
+void flPADACRConf(void);
+void flPADWorkClear(void);
+void flpad_ram_clear(void *p, int n);
+
 extern TARPAD tarpad_root[4];
 extern short ps2pad_config[4][4];  /* [0] pressure threshold, [1] L stick dead zone, [2] R stick dead zone */
 extern unsigned char flPadFASS[4], flPadFixedAnalogSelectSwitch[4];

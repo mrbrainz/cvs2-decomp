@@ -143,4 +143,3 @@ int scePadSetActDirect(int port, int slot, const unsigned char *data) {
     return 1;
 }
 
-void flPADWorkClear(void) { pad_buttons[0] = pad_buttons[1] = 0; }

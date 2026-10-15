@@ -112,6 +112,43 @@ int main(void) {
     padconf_setup_depth(depth, 0x40, FLPAD_UP | FLPAD_CROSS);
     CHECK(depth[0] == 0x40 && depth[4] == 0x70 && depth[1] == 0);
 
+    /* Pad glue (host_padglue.c): host key press -> scePadRead -> tarPADRead -> mlPADGetALL -> flpad_root/conf. */
+    CHECK(sizeof(FLPAD) == 0x88 && sizeof(FLPAD_CONFIG) == 0x2C);
+    port_pad_set_keys(0, 0); port_pad_set_keys(1, 0);
+    CHECK(mlPADInitialize() == 1);
+    CHECK(flpad_adr[0] == flpad_root && flpad_adr[1] == flpad_conf && flpad_config[3].map[23] == 23);
+    CHECK(flpad_config[0].map_x[0] == 0x18 && ps2pad_config[2][0] == 1 && ps2pad_config[2][2] == 1);
+    for (i = 0; i < 20; i++) mlPADGetALL();
+    CHECK(flpad_root[0].state == 2 && flpad_root[0].type == 1 && flpad_root[1].port == 1);
+    CHECK(NumOfValidPads == 2 && flpad_root[0].sw == 0 && flpad_conf[0].sw == 0);
+    port_pad_set_keys(0, 0x4000 | 0x80); /* CROSS + LEFT */
+    mlPADGetALL();
+    CHECK(flpad_root[0].sw == (FLPAD_CROSS | FLPAD_LEFT) && flpad_root[0].trg == flpad_root[0].sw);
+    CHECK(flpad_root[0].trg2 == flpad_root[0].trg && flpad_root[0].on_cnt[4] == 1 && flpad_root[0].depth[4] == 0x7F);
+    CHECK(flpad_conf[0].sw == flpad_root[0].sw && flpad_conf[0].depth[2] == 0x7F && flpad_conf[0].on_cnt[2] == 1);
+    CHECK(flpad_root[1].sw == 0);
+    mlPADGetALL();
+    CHECK(flpad_root[0].trg == 0 && flpad_root[0].on_cnt[4] == 2 && flpad_conf[0].on_cnt[4] == 2);
+    /* Config: d-pad flip 1 swaps L/R (bits and depth), map[4] = 5 routes CROSS to CIRCLE. */
+    flpad_config[0].flip[0] = 1; flpad_config[0].map[4] = 5;
+    mlPADGetALL();
+    CHECK(flpad_root[0].sw == (FLPAD_CROSS | FLPAD_LEFT));
+    CHECK(flpad_conf[0].sw == (FLPAD_CIRCLE | FLPAD_RIGHT) && flpad_conf[0].trg == flpad_conf[0].sw);
+    CHECK(flpad_conf[0].depth[3] == 0x7F && flpad_conf[0].depth[5] == 0x7F && flpad_conf[0].depth[4] == 0);
+    port_pad_set_keys(0, 0);
+    mlPADGetALL();
+    CHECK(flpad_root[0].sw == 0 && flpad_root[0].rel == (FLPAD_CROSS | FLPAD_LEFT) && flpad_root[0].on_cnt[4] == 0);
+    CHECK(flpad_conf[0].rel == (FLPAD_CIRCLE | FLPAD_RIGHT));
+    /* Sticks reach flpad_root; flpad_conf sticks are never copied from it (only flipped in place, as in the asm). */
+    { static const unsigned char right[4] = { 0x80, 0x80, 0xFF, 0x80 };
+      feed(0, 0, right, 0); mlPADGetALL();
+      CHECK(flpad_root[0].stick[0].x == 127 && (flpad_root[0].sw & (FLPAD_RIGHT << 16)));
+      CHECK(flpad_conf[0].stick[0].x == 0 && (flpad_conf[0].sw & (FLPAD_RIGHT << 16)));
+      flpad_config[0].flip[1] = 1; mlPADGetALL();
+      CHECK(flpad_conf[0].sw & (FLPAD_LEFT << 16));
+      port_pad_test_raw(0, NULL); }
+    flpad_config[0] = fltpad_config_basic;
+
     tarPADFixedAnalogSelectSwitch(1);
     CHECK(flPadFixedAnalogSelectSwitch[0] == 1 && flPadFixedAnalogSelectSwitch[3] == 1);
 

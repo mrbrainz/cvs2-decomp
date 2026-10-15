@@ -20,5 +20,4 @@ int flCompactClay() { PORT_STUB("flCompactClay"); return 0; }
 int flCreateClayHandle() { PORT_STUB("flCreateClayHandle"); return 0; }
 int flMeltTransTerminate() { PORT_STUB("flMeltTransTerminate"); return 0; }
 int flMISCGetSerialID() { PORT_STUB("flMISCGetSerialID"); return 0; }
-int flPADACRConf() { PORT_STUB("flPADACRConf"); return 0; }
 void flPS2SendRenderState_SCISSOR() { PORT_STUB("flPS2SendRenderState_SCISSOR");  }
