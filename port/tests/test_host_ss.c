@@ -43,11 +43,13 @@ static void test_cache(void) {
     unsigned char t[16 * 4];
     unsigned short k;
     memset(t, 0, sizeof t);
-    CHECK(check_cache(t, 16, 5) == 15);                       /* highest free index */
-    memcpy(&k, t + 15 * 4, 2); CHECK(k == 6 && t[15 * 4 + 2] == 0x18);
-    CHECK(check_cache(t, 16, 7) == 14);
-    CHECK(check_cache(t, 16, 5) == (int)(15 | 0x80000000u));  /* hit */
-    memset(t + 4, 0xFF, 14 * 4);                              /* all taken except index 0 (never used) */
+    CHECK(check_cache(t, 16, 5) == 1);                        /* lowest free index */
+    memcpy(&k, t + 1 * 4, 2); CHECK(k == 6 && t[1 * 4 + 2] == 0x18);
+    CHECK(check_cache(t, 16, 7) == 2);
+    t[1 * 4] = t[1 * 4 + 1] = 0;                              /* free index 1 again: reused before 3.. */
+    CHECK(check_cache(t, 16, 9) == 1);
+    CHECK(check_cache(t, 16, 7) == (int)(2 | 0x80000000u));   /* hit */
+    memset(t + 4, 0xFF, 15 * 4);                              /* all taken except index 0 (never used) */
     CHECK(check_cache(t, 16, 9) == (int)0x80000000u);
 }
 
@@ -102,19 +104,19 @@ static void test_ss(void) {
     CHECK(px(100, 50) == 0x800000F8u && px(107, 65) == 0x800000F8u);   /* red (0x1F << 3) */
     CHECK(px(108, 50) == 0x8000F800u && px(115, 65) == 0x8000F800u);   /* green */
     CHECK(px(99, 50) == 0xFF000000u && px(116, 50) == 0xFF000000u && px(100, 66) == 0xFF000000u);
-    /* cache: key 0 in the 16x16 table at the highest free index 0xFF -> texture 3, slot (112, 112) */
+    /* cache: key 0 in the 16x16 table at the lowest free index 1 -> texture 0, slot (16, 0) */
     cache = flPS2GetSystemBuffAdrs(SeqSpHandle[0][1]);
-    memcpy(&k, cache + 0xFF * 4, 2); CHECK(k == 1 && cache[0xFF * 4 + 2] == 0x18);
+    memcpy(&k, cache + 1 * 4, 2); CHECK(k == 1 && cache[1 * 4 + 2] == 0x18);
     tex = flPS2GetSystemBuffAdrs(SeqSpHandle[0][2]);
-    CHECK(((unsigned char *)port_texture_pixels((unsigned)tex[3]))[112 * 64 + 56] == 0x11);
+    CHECK(((unsigned char *)port_texture_pixels((unsigned)tex[0]))[0 * 64 + 8] == 0x11);
     /* hit: no re-upload (wipe the slot, the redraw reads the wiped texels: index 0, transparent black) */
-    memset((unsigned char *)port_texture_pixels((unsigned)tex[3]) + 112 * 64 + 56, 0, 8);
+    memset((unsigned char *)port_texture_pixels((unsigned)tex[0]) + 0 * 64 + 8, 0, 8);
     flClear(1, 0);
     flTransSS(h, 0, m, 0xFFFFFFFF, 0);
     CHECK(px(100, 50) == 0x00000000u && px(100, 51) == 0x800000F8u);
     /* ageing: 0x18 updates free the entry, the next draw uploads again */
     for (i = 0; i < 0x18; i++) flUpdateSSSystem();
-    memcpy(&k, cache + 0xFF * 4, 2); CHECK(k == 0);
+    memcpy(&k, cache + 1 * 4, 2); CHECK(k == 0);
     flClear(1, 0);
     flTransSS(h, 0, m, 0xFFFFFFFF, 0);
     CHECK(px(100, 50) == 0x800000F8u);

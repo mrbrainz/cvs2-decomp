@@ -281,7 +281,7 @@ cache table 0x900, 48 texture handles, 16 palette handles} (system-memory handle
   (0xC0, textures 4..15), else 64x64 (0x80, textures 16..47). Sub-tile k sits at `tst__135[k]` * tile inside the slot
   (4x4 Morton order); the decompressed data is tile by tile, tile/2 bytes x tile rows.
 - **check_cache**(table, n, key = char): entries 1..n-1 {u16 key+1, s16 age}. Hit -> age 0x18, i | 0x80000000 (no
-  upload). Miss -> the highest free index (delay-slot quirk), age 0x18, i (decompress into MeltBuff, lock, copy, unlock).
+  upload). Miss -> the lowest free index (`bgez t0` delay slot is a nop: first free entry wins), age 0x18, i (decompress into MeltBuff, lock, copy, unlock).
   Full -> 0x80000000: slot 0 drawn, nothing uploaded. **flUpdateSSSystem** ages every entry by 1 and frees it at 0.
 - **Draw** (calc_vertex): per tile a 4-vertex tri strip (PRIM 0x54 strip+TME+ABE), TEX0 from set_texture (TCC=1,
   MODULATE, CLD 2), CLAMP REGION_CLAMP to the tile (u..u+tile-1), RGBAQ = (byte + 1) >> 1 per channel, Q 1,

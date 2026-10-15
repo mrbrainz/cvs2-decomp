@@ -50,8 +50,8 @@ void lz_ext3(const unsigned char *src, unsigned char *dst, unsigned char *end) {
 }
 
 /* check_cache(table, n, key): entries 1..n-1 at table + 4*i = {u16 key + 1, s16 age}. Hit: age = 0x18,
-   returns i | 0x80000000 (no upload). Miss: the highest-index free entry (the `paddub t0,a3` sits in a plain
-   delay slot, so every free entry overwrites t0) gets key + 1 and age 0x18, returns i. No free entry:
+   returns i | 0x80000000 (no upload). Miss: the lowest-index free entry (`bgez t0` has a nop delay slot, so
+   `paddub t0,a3` only runs while t0 < 0: the first free entry wins) gets key + 1 and age 0x18, returns i. No free entry:
    0x80000000 (no upload; draws from slot 0). */
 int check_cache(unsigned char *table, int n, int key) {
     int free_i = -1, a3 = n - 1;
@@ -64,7 +64,7 @@ int check_cache(unsigned char *table, int n, int key) {
             memcpy(e + 2, &age, 2);
             return (int)((unsigned)(n - a3) | 0x80000000u);
         }
-        if (k == 0) free_i = a3;
+        if (k == 0 && free_i < 0) free_i = a3;
         a3--;
         e += 4;
     }
