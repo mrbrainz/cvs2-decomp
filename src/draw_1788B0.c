@@ -219,7 +219,14 @@ INCLUDE_ASM("asm/nonmatchings/draw_1788B0", draw_work_stack);
 
 INCLUDE_ASM("asm/nonmatchings/draw_1788B0", draw_playe_name);
 
-INCLUDE_ASM("asm/nonmatchings/draw_1788B0", draw_screen);
+extern s32 ScreenWork[];
+M2C_UNK draw_fade_screen(s32);
+void draw_screen();
+void draw_screen(void) {
+    draw_initialize();
+    camera_set_on_cockpit_grid();
+    draw_fade_screen(ScreenWork[0x2]);
+}
 
 void draw_wipe();
 void draw_wipe(void) {

@@ -164,7 +164,16 @@ void auto_load0f(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load10);
+extern s8 CS_Option_Work[];
+void auto_load10();
+void auto_load10(void) {
+    Sys->unk_000[1] = 0xB;
+    Sys->unk_000[2] = 0;
+    Sys->unk_03B[7] = 0;
+    if (CS_Option_Work[0x6] == 0) {
+        Sys->unk_03B[0xF] = 3;
+    }
+}
 
 void auto_load11();
 void auto_load11(void) {

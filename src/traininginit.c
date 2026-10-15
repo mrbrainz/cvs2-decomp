@@ -18,7 +18,21 @@ void CmdBuffInit(void) {
     memset((s32) (void *)cmd_buff, 0, 0x28);
 }
 
-INCLUDE_ASM("asm/nonmatchings/traininginit", CmdBuffPut);
+extern s8 CS_Train_Work[];
+void draw_cmdbuff();
+M2C_UNK cmd_buff_set(PLW *);
+void CmdBuffPut();
+void CmdBuffPut(void) {
+    if (CS_Train_Work[0x11] == 0) {
+        if (Sys->unk_000[0x2D] & 1) {
+            cmd_buff_set(player_work);
+        }
+        if (Sys->unk_000[0x2D] & 2) {
+            cmd_buff_set(&player_work[1]);
+        }
+        SysTransSet((s32 *) draw_cmdbuff);
+    }
+}
 
 M2C_UNK cmdbuffsubput(PLW *);
 void draw_cmdbuff();

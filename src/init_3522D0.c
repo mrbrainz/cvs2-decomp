@@ -188,7 +188,18 @@ INCLUDE_ASM("asm/nonmatchings/init_3522D0", init_hash_tab);
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", reset_temp);
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", hashfunc);
+s32 hashfunc();
+s32 hashfunc(u8 *arg0) {
+    u8 temp_v1;
+
+    temp_v1 = *arg0;
+    if ((s32) temp_v1 >= 0xA0) {
+        if ((s32) temp_v1 < 0xF0) {
+            return temp_v1 - 0xA0;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", alloc_node);
 

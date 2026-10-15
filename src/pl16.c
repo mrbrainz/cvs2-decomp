@@ -70,7 +70,20 @@ void ty00_app00_0020DE50(PLW *wk) {
     pl_char_set(wk, 0, 0x24);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", ty00_app01_0020DE70);
+void ty00_app01_0020DE70();
+void ty00_app01_0020DE70(PLW *wk) {
+
+    if (Sys->unk_13F[3] == 0) {
+        wk->unk_3C4 += 1;
+        if (Rnd() & 1) {
+            pl_speech(wk, 0);
+            M2C_FIELD(wk, s16 *, 0x1C) = 0x84;
+        } else {
+            pl_speech(wk, 1);
+            M2C_FIELD(wk, s16 *, 0x1C) = 0x8A;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl16", ty00_app02_0020DEF0);
 
@@ -224,9 +237,45 @@ void pl16_atck(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl16", pl16_nml_p00);
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_nml_p02);
+void pl16_nml_p02();
+void pl16_nml_p02(PLW *wk) {
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_nml_p03);
+    pl_atck_move();
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        if (wk->dir == 0) {
+            wk->pos_x = wk->pos_x - 0x10;
+        } else {
+            wk->pos_x = wk->pos_x + 0x10;
+        }
+    }
+}
+
+void pl16_nml_p03();
+void pl16_nml_p03(PLW *wk) {
+    s8 temp_a0;
+    s8 temp_a0_2;
+
+    pl_atck_move();
+    temp_a0 = wk->frm_03;
+    if (temp_a0 & 1) {
+        wk->frm_03 = temp_a0 & ~1;
+        if (wk->dir == 0) {
+            wk->pos_x = wk->pos_x - 0x20;
+        } else {
+            wk->pos_x = wk->pos_x + 0x20;
+        }
+    }
+    temp_a0_2 = wk->frm_03;
+    if (temp_a0_2 & 2) {
+        wk->frm_03 = temp_a0_2 & ~2;
+        if (wk->dir == 0) {
+            wk->pos_x = wk->pos_x - 0x10;
+        } else {
+            wk->pos_x = wk->pos_x + 0x10;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl16", pl16_nml_k00);
 
@@ -431,7 +480,19 @@ INCLUDE_ASM("asm/nonmatchings/pl16", com_sippuu);
 
 INCLUDE_ASM("asm/nonmatchings/pl16", com_jyaei);
 
-INCLUDE_ASM("asm/nonmatchings/pl16", com_provoke_0020EFE0);
+s32 cmd_start_check();
+s32 com_provoke_0020EFE0(s32 arg0) {
+    if (cmd_start_check() == 1) {
+        if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 6;
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl16", em16_special_ck);
 
@@ -868,7 +929,12 @@ void pl16_sp90(PLW *wk) {
     pl_char_set(wk, 2, 0x2B);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_nage);
+extern void (*pl16_nage_tbl__799[2])();
+void pl16_nage();
+void pl16_nage(PLW *wk) {
+    pl16_nage_tbl__799[wk->step](wk);
+    catch_hosei0(wk);
+}
 
 void pl16_nage_int();
 void pl16_nage_int(PLW *wk) {

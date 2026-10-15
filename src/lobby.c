@@ -434,7 +434,23 @@ INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_16_02);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_16_03);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Check_CallSign);
+M2C_UNK lobby_act_search();
+extern u8 Hear_Come_Enable;
+extern u8 manager_message_flag;
+s32 Check_CallSign();
+s32 Check_CallSign(void) {
+    if (VS_SEARCH_FLAG != 0) {
+        lobby_act_search();
+        return 1;
+    }
+    if (manager_message_flag != 0) {
+        if (Hear_Come_Enable != 0) {
+            lobby_act_search();
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_10_00);
 
@@ -520,7 +536,21 @@ void lobby_act_08_00(void) {
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_08_01);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_08_02);
+extern s16 dcon_tk_w[];
+void lobby_act_08_02();
+void lobby_act_08_02(void) {
+    s16 temp_v1;
+
+    Scrap_RecvData();
+    temp_v1 = dcon_tk_w[0x4] - 1;
+    dcon_tk_w[0x4] = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        COM_R_No_2 = 0;
+        COM_R_No_3 = 0;
+        dcon_tk_w[0x4] = 0;
+        COM_R_No_1 = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_09_00);
 
@@ -618,7 +648,18 @@ void lobby_act_14_00(void) {
     screen_fade_set(-0x01000000, 1, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_14_01);
+extern s16 Vs_Cnt_0;
+extern s16 dcon_tk_w[];
+void lobby_act_14_01();
+void lobby_act_14_01(void) {
+    Vs_Cnt_0 = 0;
+    COM_R_No_2 += 1;
+    Dcon_Work_Init();
+    tk_bg_set();
+    tk_disp_dialog(0x4A);
+    dcon_tk_w[0x4] = 0x14;
+    screen_fade_set(-0x01000000, 0x14, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_14_02);
 
@@ -758,7 +799,26 @@ INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_18_03);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_18_04);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", To_TournamentStart);
+extern u16 rest_entry_time;
+extern s8 lobby_sound;
+void To_TournamentStart();
+void To_TournamentStart(void) {
+    COM_R_No_2 = 5;
+    COM_R_No_3 = 0;
+    COM_R_No_4 = 0;
+    COM_R_No_5 = 0;
+    kbd_exit();
+    CHAT_LOG_VIEW = 0;
+    rest_entry_time = 0;
+    Tr_matching_chat = 0;
+    Cursor_ptr = 0;
+    sdStrVolumeSetN(0);
+    bgm_play_flag = 1;
+    lobby_sound = 1;
+    CpSnd_stream_play(0xF);
+    dcon_tk_w[0x4] = 0x98;
+    tk_disp_dialog(0x62);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_18_05);
 
@@ -824,7 +884,33 @@ INCLUDE_ASM("asm/nonmatchings/lobby", Ck_key_tour_schedule);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Ck_key_tour_chat);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Set_DispEntryPtr);
+extern u8 DispBlockLevel;
+s8 GetMaxLine(u8);
+extern u8 BlockInfo[];
+extern u8 BlockInfo2[];
+extern u8 BlockInfo3[];
+extern s8 CurrentBlockType;
+extern u8 DispBlockNumber;
+extern void *DispEntryPtr;
+void Set_DispEntryPtr();
+void Set_DispEntryPtr(void) {
+
+    if (DispBlockLevel == 0) {
+        DispBlockLevel = 1;
+    }
+    if (DispBlockNumber == 0) {
+        DispBlockNumber = 1;
+    }
+    DispBlockLevel &= 3;
+    if (DispBlockLevel == 1) {
+        DispEntryPtr = (u8 *)BlockInfo + ((DispBlockNumber - 1) << 8);
+    } else if (DispBlockLevel == 2) {
+        DispEntryPtr = (u8 *)BlockInfo2 + ((DispBlockNumber - 1) << 8);
+    } else {
+        DispEntryPtr = (u8 *)BlockInfo3 + ((DispBlockNumber - 1) << 8);
+    }
+    CurrentBlockType = GetMaxLine(DispBlockLevel);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Tournament_page_sub);
 
@@ -1367,7 +1453,11 @@ void Acc_PlazaRemove(void) {
     GetRecvDataString((void *)anser_string, (void *)recv_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_SiteMovement);
+s8 Acc_SiteMovement();
+s8 Acc_SiteMovement(void) {
+    GetRecvDataString((s32 *) anser_string, (s32 *) recv_work);
+    return recv_header[0x8];
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_PlazaJoin);
 
@@ -1507,7 +1597,11 @@ void Acc_CallSign(void) {
     fight_appear();
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_Ans_CallRequest);
+s8 Acc_Ans_CallRequest();
+s8 Acc_Ans_CallRequest(void) {
+    GetRecvDataString((s32 *) anser_string, (s32 *) recv_work);
+    return recv_header[0x8];
+}
 
 extern s32 CHAT_SEND_MESSAGE[];
 void Send_ChatMessage();

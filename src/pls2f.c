@@ -60,7 +60,32 @@ void type01_mov_00291EB0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type02_move_00291F00);
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", type02_int_00291FD0);
+void pls2f_init_comn(s32, s32);
+void type02_int_00291FD0();
+void type02_int_00291FD0(void *arg0) {
+    s32 temp_a2;
+    s32 temp_a3;
+    void *temp_s0;
+    void *temp_s1;
+
+    temp_s0 = M2C_FIELD(arg0, void **, 0x18);
+    temp_s1 = M2C_FIELD(temp_s0, void **, 0x3B0);
+    pls2f_init_comn((s32) arg0, (s32) temp_s0);
+    M2C_FIELD(arg0, s8 *, 0x22) = 0;
+    if (M2C_FIELD(temp_s0, s8 *, 0xA4) == 0) {
+        M2C_FIELD(arg0, s16 *, 0x3E) = M2C_FIELD(temp_s0, s16 *, 0x3E) - 0x33;
+    } else {
+        M2C_FIELD(arg0, s16 *, 0x3E) = M2C_FIELD(temp_s0, s16 *, 0x3E) + 0x33;
+    }
+    M2C_FIELD(arg0, s16 *, 0x42) = (s16) (M2C_FIELD(temp_s0, s16 *, 0x20E) + 0x3B);
+    temp_a3 = M2C_FIELD(temp_s1, s32 *, 0x3C);
+    temp_a2 = (s32) (temp_a3 - M2C_FIELD(temp_s0, s32 *, 0x3C)) >> 6;
+    M2C_FIELD(arg0, s32 *, 0x90) = temp_a2;
+    M2C_FIELD(arg0, s32 *, 0x98) = 0;
+    M2C_FIELD(arg0, s32 *, 0x94) = 0x30000;
+    M2C_FIELD(arg0, s32 *, 0x9C) = 0xFFFF6000;
+    pls2f_char_set((s32) arg0, 0x4F, temp_a2, temp_a3);
+}
 
 extern void (*type02_mv_jmp__128[])();
 void type02_mov_00292080();
@@ -140,7 +165,28 @@ INCLUDE_ASM("asm/nonmatchings/pls2f", type05_rate_set);
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type06_move_00292A10);
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", type06_int_00292AC0);
+void pls2f_init_comn(s32, s32);
+void type06_int_00292AC0();
+void type06_int_00292AC0(void *arg0) {
+    void *temp_s0;
+    void *temp_s2;
+
+    temp_s0 = M2C_FIELD(arg0, void **, 0x18);
+    temp_s2 = M2C_FIELD(temp_s0, void **, 0x3B0);
+    pls2f_init_comn((s32) arg0, (s32) temp_s0);
+    M2C_FIELD(arg0, s8 *, 0x22) = 0;
+    pls2f_char_set((s32) arg0, 0x4F);
+    M2C_FIELD(arg0, s32 *, 0x90) = (s32) ((s32) (M2C_FIELD(temp_s2, s32 *, 0x3C) - M2C_FIELD(temp_s0, s32 *, 0x3C)) >> 7);
+    M2C_FIELD(arg0, s32 *, 0x98) = 0;
+    M2C_FIELD(arg0, s32 *, 0x94) = 0x30000;
+    M2C_FIELD(arg0, s32 *, 0x9C) = 0xFFFF6000;
+    if (M2C_FIELD(temp_s0, s8 *, 0xA4) == 0) {
+        M2C_FIELD(arg0, s16 *, 0x3E) = M2C_FIELD(temp_s0, s16 *, 0x3E) - 0x33;
+    } else {
+        M2C_FIELD(arg0, s16 *, 0x3E) = M2C_FIELD(temp_s0, s16 *, 0x3E) + 0x33;
+    }
+    M2C_FIELD(arg0, s16 *, 0x42) = (s16) (M2C_FIELD(temp_s0, s16 *, 0x20E) + 0x3B);
+}
 
 extern void (*type06_mv_jmp__274[])();
 void type06_mov_00292B70();
@@ -176,7 +222,26 @@ void type06_mv03(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type07_move_00292E10);
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", type07_int_00292EE0);
+void pls2f_init_comn(s32, s32);
+void type07_int_00292EE0();
+void type07_int_00292EE0(void *arg0) {
+    s32 temp_s0;
+
+    temp_s0 = M2C_FIELD(arg0, s32 *, 0x18);
+    pls2f_init_comn((s32) arg0, temp_s0);
+    M2C_FIELD(arg0, s8 *, 0x22) = 0;
+    pls2f_char_set((s32) arg0, 0x4F);
+    M2C_FIELD(arg0, s32 *, 0x90) = 0;
+    M2C_FIELD(arg0, s32 *, 0x98) = 0;
+    M2C_FIELD(arg0, s32 *, 0x94) = 0x60000;
+    M2C_FIELD(arg0, s32 *, 0x9C) = 0xFFFF6000;
+    if (M2C_FIELD(temp_s0, s8 *, 0xA4) == 0) {
+        M2C_FIELD(arg0, s16 *, 0x3E) = M2C_FIELD(temp_s0, s16 *, 0x3E) - 0x33;
+    } else {
+        M2C_FIELD(arg0, s16 *, 0x3E) = M2C_FIELD(temp_s0, s16 *, 0x3E) + 0x33;
+    }
+    M2C_FIELD(arg0, s16 *, 0x42) = (s16) (M2C_FIELD(temp_s0, s16 *, 0x20E) + 0x3B);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type07_mov_00292F80);
 

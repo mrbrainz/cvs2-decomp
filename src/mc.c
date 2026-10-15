@@ -38,7 +38,18 @@ void memory_card00_sub(void) {
     M2C_FIELD(Sys, s16 *, 0xE) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/mc", op_bgm_check);
+extern s8 CS_Option_Work[];
+extern s8 bgm_work;
+void op_bgm_check();
+void op_bgm_check(void) {
+    if (bgm_work != CS_Option_Work[0xb]) {
+        if (CS_Option_Work[0xb] != 0) {
+            CpSnd_stream_play(0x1D);
+            return;
+        }
+        sdStreamStopN(bgm_work);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", memory_card_move);
 

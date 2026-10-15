@@ -227,7 +227,19 @@ INCLUDE_ASM("asm/nonmatchings/pl1e", com_eye);
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", cmd_gc1e_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", com_provoke_0022B620);
+s32 cmd_start_check();
+s32 com_provoke_0022B620(s32 arg0) {
+    if (cmd_start_check() == 1) {
+        if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 0;
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", em1e_special_ck);
 
@@ -804,7 +816,20 @@ void pl1e_spc2(PLW *wk) {
     pl1e_rate_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_nage);
+extern void (*pl1e_nage_tbl__995[2])();
+void pl1e_nage();
+void pl1e_nage(PLW *wk) {
+    pl1e_nage_tbl__995[wk->step](wk);
+    if (wk->unk_1DA[2] == 0) {
+        if (wk->frm_02 == 0) {
+            catch_hosei0(wk);
+            return;
+        }
+        catch_hosei1(wk);
+        return;
+    }
+    catch_hosei1(wk);
+}
 
 void pl1e_nage_int();
 void pl1e_nage_int(PLW *wk) {

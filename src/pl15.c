@@ -192,7 +192,19 @@ INCLUDE_ASM("asm/nonmatchings/pl15", cmd_ryusei_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl15", cmd_haki_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl15", cmd_provoke_ck_0020B570);
+s32 cmd_start_check();
+s32 cmd_provoke_ck_0020B570(s32 arg0) {
+    if (cmd_start_check() == 1) {
+        if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 5;
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 void em15_special(PLW *wk) {
     pl15_sp_tbl__381[(u16) wk->unk_200]();
@@ -448,7 +460,12 @@ void pl15_sp62(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl15", pl15_sp7);
+extern void (*pl15_sp6_tbl__689[])();
+void pl15_sp7();
+void pl15_sp7(PLW *wk) {
+    pl15_sp6_tbl__689[wk->step](wk);
+    catch_hosei0(wk);
+}
 
 M2C_UNK combo_calc();
 void pl15_sp70();
@@ -775,7 +792,32 @@ void pl15_spc0(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0x43);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl15", pl15_spc1);
+void pl15_spc1();
+void pl15_spc1(PLW *wk) {
+    u8 temp_v1;
+
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        temp_v1 = wk->unk_142;
+        switch (temp_v1) {                          /* irregular */
+        case 0:
+            wk->vel_x = 0x30000;
+            M2C_FIELD(wk, s16 *, 0x1C) = 9;
+block_11:
+            break;
+        case 1:
+            wk->vel_x = 0x48000;
+            M2C_FIELD(wk, s16 *, 0x1C) = 0xE;
+            goto block_11;
+        case 2:
+            wk->vel_x = 0x60000;
+            M2C_FIELD(wk, s16 *, 0x1C) = 0x12;
+            goto block_11;
+        }
+    }
+    pl_char_move(wk);
+    pl_at_mv_x(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl15", pl15_spc2);
 
@@ -863,4 +905,23 @@ void pl15_nage10(PLW *wk) {
     pl_char_set(wk, 2, 0x19);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl15", pl15_nage11);
+void pl15_nage11();
+void pl15_nage11(PLW *wk) {
+
+    pl_char_move(wk);
+    if (wk->frm_02 != 0) {
+        ef_phit_set(wk, -0x40, 0x40);
+        catch_dm_calc(wk, 0x4D);
+        wk->frm_02 = 0;
+    }
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        if (wk->dir != 0) {
+            wk->pos_x = wk->pos_x + 0x10;
+        } else {
+            wk->pos_x = wk->pos_x - 0x10;
+        }
+        ef_phit_set(wk, -0x40, 0x40);
+        catch_out(wk, 0x2D);
+    }
+}

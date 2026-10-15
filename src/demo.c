@@ -231,7 +231,44 @@ void demo_wait00(void) {
     screen_fade_set(-1, 0x28, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/demo", demo_wait01);
+void draw_AdDemo();
+M2C_UNK CreditSd(M2C_UNK);
+M2C_UNK TitleLogoCamMove();
+M2C_UNK copyright_disp();
+void demo_wait01();
+void demo_wait01(void) {
+    s16 temp_v0;
+
+    temp_v0 = M2C_FIELD(Sys, s16 *, 8) - 1;
+    M2C_FIELD(Sys, s16 *, 8) = temp_v0;
+    if ((s16) temp_v0 < 0) {
+        Sys->unk_000[7] = 0;
+        Sys->unk_000[6] = 0;
+        Sys->unk_000[5] = 0;
+        Sys->unk_000[4] = 0;
+        Sys->unk_000[3] = 0;
+        Sys->unk_000[2] = 0;
+        Sys->unk_000[1] = 0;
+        Sys->unk_000[0x26] = 0;
+        Sys->unk_03B[0x1D] = 0;
+        Sys->unk_03B[0x1F] = 0;
+        Work_init_all();
+        return;
+    }
+    if ((Psw[0x2] | Psw[0xc]) & 0x8000) {
+        Sys->unk_000[2] += 1;
+        M2C_FIELD(Sys, s16 *, 8) = 0xA;
+        sdStreamStopN();
+        sdAllSeOffN();
+        CreditSd(1);
+        screen_fade_set(-1, 0xA, 1);
+    }
+    TitleLogoCamMove();
+    Work_move(0);
+    Work_move(1);
+    GameTransSet((s32 *) draw_AdDemo);
+    copyright_disp();
+}
 
 INCLUDE_ASM("asm/nonmatchings/demo", demo_wait02);
 

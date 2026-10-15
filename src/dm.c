@@ -1378,7 +1378,15 @@ INCLUDE_ASM("asm/nonmatchings/dm", pshl_pl_hit);
 
 INCLUDE_ASM("asm/nonmatchings/dm", oshi_check);
 
-INCLUDE_ASM("asm/nonmatchings/dm", kabe_oshi_set);
+void kabe_oshi_set();
+void kabe_oshi_set(void *arg0, void *arg1, s32 arg2) {
+
+    if (M2C_FIELD(arg0, u8 *, 0x1E0) == 1) {
+        M2C_FIELD(arg1, s16 *, 0x3E) = M2C_FIELD(arg1, s16 *, 0x3E) + arg2;
+    } else {
+        M2C_FIELD(arg1, s16 *, 0x3E) = M2C_FIELD(arg1, s16 *, 0x3E) - arg2;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", oshi_set);
 

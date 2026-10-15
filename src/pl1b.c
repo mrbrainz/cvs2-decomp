@@ -255,7 +255,22 @@ INCLUDE_ASM("asm/nonmatchings/pl1b", cmd_gc1b_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl1b", com_sp_denei_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl1b", com_sp_raikou1_ck);
+s32 com_sp_raikou1_ck(s32 arg0) {
+    s8 *temp_s1;
+
+    temp_s1 = (void *) (arg0 + 0x2D8);
+    if (cmd_236236p_check((PLW *) arg0, temp_s1) == 1) {
+        if ((M2C_FIELD((PLW *) arg0, u8 *, 0x1D6) == 0) && (super_ck((PLW *) arg0) == 1) && (super_ok_ck((PLW *) arg0) == 1)) {
+            pl_super_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 3;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            combo_punch((PLW *) arg0, temp_s1);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1b", com_sp_raijin2_ck);
 
@@ -273,7 +288,19 @@ INCLUDE_ASM("asm/nonmatchings/pl1b", com_sp_core_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl1b", com_sp_elect_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl1b", com_sp_provoke_ck_00221690);
+s32 cmd_start_check();
+s32 com_sp_provoke_ck_00221690(s32 arg0) {
+    if (cmd_start_check() == 1) {
+        if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 5;
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 em1b_special_ck();
 s32 em1b_special_ck(void *arg0) {
@@ -826,7 +853,20 @@ void pl1b_spb2(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_nage);
+extern void (*pl1b_jnage_tbl__876[])();
+extern void (*pl1b_nage_tbl__875[])();
+void pl1b_nage();
+void pl1b_nage(PLW *wk) {
+    if ((u8) wk->unk_1F8[0] != 0) {
+        if (wk->unk_1DA[2] == 0) {
+            pl1b_jnage_tbl__876[wk->step](wk);
+        }
+        catch_hosei0(wk);
+        return;
+    }
+    pl1b_nage_tbl__875[wk->step](wk);
+    catch_hosei0(wk);
+}
 
 void pl1b_nage0();
 void pl1b_nage0(PLW *wk) {

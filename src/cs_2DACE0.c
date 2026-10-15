@@ -352,7 +352,16 @@ void CS_PauseMove051(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove052);
+void CS_PauseMove052();
+void CS_PauseMove052(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0xC) = 0;
+    M2C_FIELD(arg0, s8 *, 0xD) = 0;
+    M2C_FIELD(arg0, s8 *, 0x18) = 0;
+    sdAllSoundOffN();
+    sdStreamStopN();
+    CS_Train_Work[0x30] = 0;
+    ToSelect();
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove06);
 

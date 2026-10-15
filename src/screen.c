@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void screen_stop_here();
 extern s32 ScreenWork[];
 s32 screen_fade_ck();
@@ -24,7 +25,14 @@ void screen_stop_here(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/screen", screen_wipe_in);
+void draw_wipe();
+extern void (*wipe_in_jmp__87[])();
+void screen_wipe_in();
+void screen_wipe_in(void) {
+    Sys->unk_000[0x2E] = 1;
+    wipe_in_jmp__87[ScreenWork[0x5]](1);
+    SysTransSet((s32 *) draw_wipe);
+}
 
 INCLUDE_ASM("asm/nonmatchings/screen", wipe_in00);
 
@@ -32,15 +40,33 @@ INCLUDE_ASM("asm/nonmatchings/screen", wipe_in01);
 
 INCLUDE_ASM("asm/nonmatchings/screen", wipe_in02);
 
-INCLUDE_ASM("asm/nonmatchings/screen", screen_wipe_out);
+extern void (*wipe_out_jmp__119[])();
+void screen_wipe_out();
+void screen_wipe_out(void) {
+    Sys->unk_000[0x2E] = 1;
+    wipe_out_jmp__119[ScreenWork[0x5]](1);
+    SysTransSet((s32 *) draw_wipe);
+}
 
 INCLUDE_ASM("asm/nonmatchings/screen", wipe_out00);
 
 INCLUDE_ASM("asm/nonmatchings/screen", wipe_out01);
 
-INCLUDE_ASM("asm/nonmatchings/screen", wipe_out02);
+M2C_UNK sdRequestEnableN();
+void wipe_out02();
+void wipe_out02(void) {
+    sdRequestEnableN();
+    ScreenWork[0x3] = 0;
+    Work_move(9);
+}
 
-INCLUDE_ASM("asm/nonmatchings/screen", screen_move);
+extern void (*screen_move_jmp__148[])();
+void screen_move();
+void screen_move(void) {
+    if (ScreenWork[0x0] != 0) {
+        screen_move_jmp__148[ScreenWork[0x1]]();
+    }
+}
 
 s32 screen_fade_ck(void) {
     return ScreenWork[3];

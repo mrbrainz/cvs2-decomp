@@ -289,7 +289,19 @@ INCLUDE_ASM("asm/nonmatchings/pl03", com_ssk_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl03", com_snc_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl03", com_prv_ck);
+s32 cmd_start_check();
+s32 com_prv_ck(s32 arg0) {
+    if (cmd_start_check() == 1) {
+        if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 4;
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 void em03_special(PLW *wk) {
     pl03_special(wk);

@@ -309,7 +309,19 @@ INCLUDE_ASM("asm/nonmatchings/pl19", cmd_gpress_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl19", cmd_reppu_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl19", cmd_provoke_ck_00219970);
+s32 cmd_start_check();
+s32 cmd_provoke_ck_00219970(s32 arg0) {
+    if (cmd_start_check() == 1) {
+        if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 0xA;
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 em19_special_ck();
 s32 em19_special_ck(void *arg0) {
@@ -452,7 +464,32 @@ void pl19_sp3(PLW *wk) {
     pl19_sp3_tbl__507[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp30);
+void pl19_sp30();
+void pl19_sp30(PLW *wk) {
+    u8 temp_v1;
+
+    wk->step += 1;
+    super_add(wk, 4);
+    temp_v1 = wk->unk_142;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        wk->vel_x = 0x8000;
+        wk->vel_y = 0x50000;
+block_10:
+        break;
+    case 1:
+        wk->vel_x = 0xC000;
+        wk->vel_y = 0x70000;
+        goto block_10;
+    case 2:
+        wk->vel_x = 0x10000;
+        wk->vel_y = 0x90000;
+        goto block_10;
+    }
+    wk->acc_x = 0;
+    wk->acc_y = -0x6000;
+    pl_char_set(wk, 2, wk->unk_142 + 0xE);
+}
 
 void pl19_sp31();
 void pl19_sp31(PLW *wk) {
@@ -481,7 +518,12 @@ void pl19_sp32(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp4);
+extern void (*pl19_sp4_tbl__534[])();
+void pl19_sp4();
+void pl19_sp4(PLW *wk) {
+    pl19_sp4_tbl__534[wk->step](wk);
+    catch_hosei0(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp40);
 
@@ -611,7 +653,12 @@ void pl19_sp62(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp7);
+extern void (*pl19_sp7_tbl__665[])();
+void pl19_sp7();
+void pl19_sp7(PLW *wk) {
+    pl19_sp7_tbl__665[wk->step](wk);
+    catch_hosei0(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp70);
 
@@ -701,7 +748,12 @@ void pl19_sp7b(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp8);
+extern void (*pl19_sp8_tbl__796[])();
+void pl19_sp8();
+void pl19_sp8(PLW *wk) {
+    pl19_sp8_tbl__796[wk->step](wk);
+    catch_hosei0(wk);
+}
 
 void pl19_sp80();
 void pl19_sp80(PLW *wk) {

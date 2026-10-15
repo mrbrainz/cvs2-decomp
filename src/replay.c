@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern s16 Csw[];
 void Replay_common_init();
 void pl_screen_ck();
@@ -74,7 +75,17 @@ void Replay_record_continue(void) {
     Sys->unk_03B[0x12] = 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/replay", Replay_record_stop);
+extern s8 ReplayWork[];
+M2C_UNK Replay_record_pause();
+void Replay_record_stop();
+void Replay_record_stop(void) {
+    if (Sys->unk_03B[0x12] != 0) {
+        Replay_record_pause();
+        Sys->unk_03B[0x12] = 0;
+        ReplayWork[0x12] = (s8) Sys->unk_03B[0xD6];
+        ReplayWork[0x12d] = (s8) (Sys->unk_03B[0xD6] + 0x30);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/replay", Replay_play_start);
 

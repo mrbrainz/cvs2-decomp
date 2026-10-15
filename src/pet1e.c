@@ -269,7 +269,18 @@ INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_win_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_win2_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_lose_ck);
+s32 pet1e_lose_ck();
+s32 pet1e_lose_ck(void *arg0, void *arg1) {
+    if (M2C_FIELD(arg1, s8 *, 4) == 1) {
+        if (M2C_FIELD(arg1, s8 *, 5) == 5) {
+            M2C_FIELD(arg1, s8 *, 0x3C9) = 0;
+            action_set(arg0, 8);
+            M2C_FIELD(arg0, u8 *, 0x25) = (u8) M2C_FIELD(arg1, u8 *, 0x142);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_app_ck);
 

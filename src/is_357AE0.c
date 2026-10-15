@@ -27,7 +27,18 @@ s32 is_paren(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/is_357AE0", to_roman);
 
-INCLUDE_ASM("asm/nonmatchings/is_357AE0", ToUpper);
+s32 ToUpper();
+s32 ToUpper(s32 arg0) {
+    s32 temp_v1;
+
+    temp_v1 = arg0 & 0xFF;
+    if (temp_v1 >= 0x61) {
+        if (temp_v1 < 0x7B) {
+            return (temp_v1 - 0x20) & 0xFF;
+        }
+    }
+    return arg0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/is_357AE0", getrda2);
 

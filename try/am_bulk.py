@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Bulk-score an automatch transform on saved drafts: try/am_bulk.py FUNC [--jobs N] [--write] [--max-diff D]
-FUNC = name of a code->code|None function in tools/automatch.py (e.g. switch_break). For every
+FUNC[:ARG] = name of a code->code|None function in tools/automatch.py (e.g. switch_break). For every
 `diff=N` row in try/am/results.txt, applies it to try/am/<fn>.c, scores with cmpfn; prints
 MATCH/better/worse counts. --write keeps improved drafts and updates their results rows."""
 import sys, os, re, subprocess, argparse
@@ -10,13 +10,16 @@ ap.add_argument("--write", action="store_true"); ap.add_argument("--max-diff", t
 a = ap.parse_args()
 sys.argv = ["x"]; sys.path.insert(0, "tools")
 import automatch
-tf = getattr(automatch, a.func)
+fname, _, farg = a.func.partition(":")
+_tf = getattr(automatch, fname)
+tf = (lambda c: _tf(c, eval(farg))) if farg else _tf
+a.func = a.func.replace(":", "_")
 rows = [l.split() for l in open("try/am/results.txt")]
 todo = []
 for r in rows:
     if len(r) >= 3 and r[2].startswith("diff=") and int(r[2][5:]) <= a.max_diff and os.path.exists(f"try/am/{r[0]}.c"):
         c = open(f"try/am/{r[0]}.c").read()
-        n = tf(c)
+        n = tf(c, open(f"asm/nonmatchings/{r[1]}/{r[0]}.s").read()) if fname == "const_args" else tf(c)
         if n and n != c: todo.append((r, n))
 print(f"{len(todo)} drafts changed by {a.func}", flush=True)
 os.makedirs(f"build/bulk_{a.func}", exist_ok=True)

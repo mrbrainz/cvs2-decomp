@@ -122,11 +122,29 @@ s32 joy_ok_ck_sub(void) {
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", joy_ok_ck_each);
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", joy_ok_ck);
+s32 joy_ok_ck_each(M2C_UNK);
+s32 joy_ok_ck();
+s32 joy_ok_ck(void) {
+    if (joy_ok_ck_each(0) == 0) {
+        if (joy_ok_ck_each(1) == 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", joy_cancel_ck_each);
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", joy_cancel_ck);
+s32 joy_cancel_ck_each(M2C_UNK);
+s32 joy_cancel_ck();
+s32 joy_cancel_ck(void) {
+    if (joy_cancel_ck_each(0) == 0) {
+        if (joy_cancel_ck_each(1) == 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 void demo_exit_sub();
 void demo_exit_sub(void) {

@@ -190,4 +190,11 @@ INCLUDE_ASM("asm/nonmatchings/vms", file_name_set);
 
 INCLUDE_ASM("asm/nonmatchings/vms", icon_name_set);
 
-INCLUDE_ASM("asm/nonmatchings/vms", check_out_ck);
+extern s8 CS_Option_Work[];
+extern s32 Ps2_card_work[];
+void check_out_ck();
+void check_out_ck(s32 arg0) {
+    if ((CS_Option_Work[0x6] != 0) && (Sys->unk_03B[0xF] == arg0) && (Ps2_card_work[2] == -1)) {
+        Sys->unk_03B[0x10] = 1;
+    }
+}

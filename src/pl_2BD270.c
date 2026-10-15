@@ -46,7 +46,14 @@ void CpSnd_pause_off(PLW *wk) {
     sdStreamPauseN(0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_stream_play);
+extern s8 CS_Option_Work[];
+M2C_UNK sdStreamStartN();
+void CpSnd_stream_play();
+void CpSnd_stream_play(s32 arg0) {
+    if (CS_Option_Work[0xb] != 0) {
+        sdStreamStartN();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_cm_vo_Req);
 
@@ -56,7 +63,12 @@ INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_pl_vo_Req);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_wk_vo_Req);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_st_vo_Req);
+void CpSnd_st_vo_Req();
+void CpSnd_st_vo_Req(PLW *wk) {
+    if (CS_Option_Work[0xc] != 0) {
+        sdRequestN(0x22, (s32) wk & 0xFF, 0, 0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_sw_vo_Req);
 
@@ -64,7 +76,12 @@ INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_st_pan_Req);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_st_vol_Req);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_cm_sd_Req);
+void CpSnd_cm_sd_Req();
+void CpSnd_cm_sd_Req(s32 arg0, s32 arg1) {
+    if (CS_Option_Work[0xc] != 0) {
+        sdRequestN(0x11, arg0 & 0xFF, arg1, 0);
+    }
+}
 
 M2C_UNK sdRequestN(M2C_UNK, s32, M2C_UNK, M2C_UNK);
 void CpSnd_cm_sd_Req2();
@@ -72,13 +89,42 @@ void CpSnd_cm_sd_Req2(s32 arg0, M2C_UNK arg1) {
     sdRequestN(0x11, arg0 & 0xFF, arg1, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_na_vo_Req);
+void CpSnd_na_vo_Req();
+void CpSnd_na_vo_Req(s32 no, s32 kind) {
+    if (CS_Option_Work[0xc] != 0) {
+        sdRequestN(0x11, no & 0xFF, kind, 0);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_sl_vo_Req);
+void CpSnd_sl_vo_Req();
+void CpSnd_sl_vo_Req(s32 arg0, s32 arg1, s32 arg2) {
+    if (CS_Option_Work[0xc] != 0) {
+        sdRequestN(0x33, arg0 & 0xFF, arg1, 0);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_sl_vol_Req);
+M2C_UNK sdVolumeSet2N(M2C_UNK, s32, M2C_UNK);
+void CpSnd_sl_vol_Req();
+void CpSnd_sl_vol_Req(s32 arg0, M2C_UNK arg1) {
+    if (CS_Option_Work[0xc] != 0) {
+        sdVolumeSet2N(0x33, arg0 & 0xFF, arg1);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CreditSd);
+void CreditSd();
+void CreditSd(PLW *wk) {
+    u32 temp_s0;
+
+    if (CS_Option_Work[0xc] != 0) {
+        if (wk == 0) {
+            CpSnd_cm_sd_Req(0x9F, 8);
+            return;
+        }
+        temp_s0 = Rnd() % 3U;
+        CpSnd_cm_sd_Req(0x92, 8);
+        CpSnd_na_vo_Req((temp_s0 + 0x7D) & 0xFF, 8);
+    }
+}
 
 void pl_die1_sd();
 void pl_die1_sd(PLW *wk) {

@@ -202,7 +202,19 @@ INCLUDE_ASM("asm/nonmatchings/pl20", cmd_trnp_lhk);
 
 INCLUDE_ASM("asm/nonmatchings/pl20", cmd_trnp_mhk);
 
-INCLUDE_ASM("asm/nonmatchings/pl20", cmd_provoke_hk);
+s32 cmd_start_check();
+s32 cmd_provoke_hk(s32 arg0) {
+    if (cmd_start_check() == 1) {
+        if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 6;
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl20", em20_special_ck);
 

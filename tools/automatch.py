@@ -507,6 +507,83 @@ def add_wk_arg(code, only=None):
     return out if out != code else None
 
 
+def tbl_wk_arg(code):
+    """Jump-table calls `tbl[wk->step]();` -> `tbl[wk->step](wk);`: the handlers take wk, and
+    without the arg MWCC copies wk to s0 in the jalr delay slot instead of before the index
+    load (pl00_nage). None if n/a."""
+    if not re.search(r"^\w[\w ]*\w+\(PLW \*wk\b", code, re.M):
+        return None
+    out = re.sub(r"(\w+\[[^\]\n]+\])\(\);", r"\1(wk);", code)
+    return out if out != code else None
+
+
+def sink_store(code):
+    """m2c merges per-branch stores into `var_x = E;` in each branch + one `LHS = var_x;`;
+    MWCC only duplicates the store into each branch (sw in the b delay slot) when the C does:
+    every `var_x = E;` -> `LHS = E;`, drop the merged store and the local (vs2f_appear0,
+    pl24_sp00). Only for var_* locals read exactly once. None if n/a."""
+    out = code
+    for v in dict.fromkeys(re.findall(r"\bvar_\w+\b", code)):
+        m = re.findall(rf"^( +)([^=;\n]+?) = {v};\n", out, re.M)
+        if len(m) != 1 or len(re.findall(rf"\b{v}\b(?! = )", out)) != 2:   # decl + the one read
+            continue
+        lhs = m[0][1]
+        if v in lhs or not re.fullmatch(r"[\w.>\[\]()*, -]+", lhs):
+            continue
+        n = re.sub(rf"^( +){re.escape(lhs)} = {v};\n", "", out, count=1, flags=re.M)
+        n = re.sub(rf"^( +){v} = ", lambda mm: mm.group(1) + lhs + " = ", n, flags=re.M)
+        n = re.sub(rf"^ +[\w ]+\*? *{v};\n", "", n, count=1, flags=re.M)
+        out = n
+    return out if out != code else None
+
+
+def plw_byte_off(code):
+    """`p + 0x3C0` on a `PLW *p` scales by sizeof(PLW) (lui/ori/addu); m2c meant a byte
+    offset -> `(u8 *)p + 0x3C0` (pl11_sp410). None if n/a."""
+    out = code
+    for v in set(re.findall(r"\bPLW \*(\w+)\b", code)):
+        out = re.sub(rf"(?<![\w)*&>.]){v} ([+-]) (0x[0-9A-Fa-f]+|\d+)\b", rf"(u8 *){v} \1 \2", out)
+    return out if out != code else None
+
+
+def global_view(code):
+    """`M2C_FIELD(G, T *, N)` on an `extern X G[]` builds the address (lui/addiu) and loads
+    via 0(reg); MWCC folds %lo(G+N) only for a plain element: retype the decl to `extern T G[]`
+    and use `G[N / sizeof(T)]` when every use of G agrees on T (CpSnd_stream_play). None if n/a."""
+    sz = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4, "f32": 4}
+    out = code
+    for g in set(re.findall(r"^extern \w+ (\w+)\[\];$", code, re.M)):
+        uses = re.findall(rf"\b{g}\b", out)
+        fs = re.findall(rf"M2C_FIELD\({g}, (\w+) \*, (0x[0-9A-Fa-f]+|\d+)\)", out)
+        if not fs or len(uses) != len(fs) + 1 or len({t for t, _ in fs}) != 1 or fs[0][0] not in sz:
+            continue
+        t = fs[0][0]
+        if any(int(n, 0) % sz[t] for _, n in fs):
+            continue
+        out = re.sub(rf"^extern \w+ {g}\[\];$", f"extern {t} {g}[];", out, flags=re.M)
+        out = re.sub(rf"M2C_FIELD\({g}, \w+ \*, (0x[0-9A-Fa-f]+|\d+)\)", lambda m: f"{g}[{hex(int(m.group(1), 0) // sz[t])}]", out)
+    return out if out != code else None
+
+
+def cast_deref(code):
+    """`(s32) *(T + E)` / `(s16) *(...)` on a u8 table: lbu then cast; the target loads the
+    word: `*(s32 *)(T + E)` (rekka11_rate_set: byte offset premultiplied, so scaled_loads
+    misses it). None if n/a."""
+    out, i = code, 0
+    while True:
+        m = re.compile(r"\((s32|u32|s16|u16|f32|void \*)\) \*\(").search(out, i)
+        if not m:
+            break
+        j, d = m.end(), 1
+        while j < len(out) and d:
+            d += {"(": 1, ")": -1}.get(out[j], 0); j += 1
+        inner = out[m.end() - 1:j]
+        rep = f"*({m.group(1)} *){inner}"
+        out = out[:m.start()] + rep + out[j:]
+        i = m.start() + len(rep)
+    return out if out != code else None
+
+
 def u8_view(code):
     """`(u8) p->f` on an s8 field (PLW 0x3C0 per-character scratch) still loads with lb;
     `(*(u8 *)&p->f)` makes MWCC use lbu (pl0b_appear12, pl11_sp430). None if n/a."""
@@ -535,6 +612,15 @@ def const_args(code, asm_text):
     for f, ns in seen.items():
         if len(ns) == 1 and None not in ns:
             out = re.sub(rf"\b{f}\(\);", f"{f}({ns.pop()});", out)
+    return out if out != code else None
+
+
+def dup_return(code):
+    """m2c's `/* Duplicate return node */ return X; }` followed by the same `return X;` after
+    the block: drop the inner copy so control falls through to the shared return (MWCC emits one
+    epilogue; the copy gives an extra `b` + delay-slot `paddub v0` on pl_walk_ck). None if n/a."""
+    pat = r"^ *(?:/\* Duplicate return node #\d+\. Try simplifying control flow for better match \*/\n)?( +)return ([^;\n]*);\n((?: *\}\n)+)(\s+)return \2;$"
+    out = re.sub(pat, lambda m: m.group(3) + m.group(4) + "return " + m.group(2) + ";", code, flags=re.M)
     return out if out != code else None
 
 
@@ -756,7 +842,7 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
                 if code:
                     code = ctx_decls(code, vdecl, fn)
-                for c in [code] + ([default_last(code), compound(code), field_alias(code), drop_self_casts(code), switch_break(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), u8_view(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
+                for c in [code] + ([default_last(code), compound(code), field_alias(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), u8_view(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
                     if c is None and code is not None:
                         continue
                     if drafts is not None:

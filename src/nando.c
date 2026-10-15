@@ -104,7 +104,23 @@ void nando_cut(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/nando", cont_nando);
+extern u8 cont_adj_tbl[];
+extern s8 nando_cont_cnt;
+void cont_nando();
+void cont_nando(void *arg0) {
+
+    if (Sys->unk_000[0x2F] == 0) {
+        stage_nando();
+        nando_cont_cnt = 1;
+    }
+    if (Rnd() & 1) {
+        nando_point = nando_point - (M2C_FIELD(arg0, s8 *, 0x4D9) * 0x30);
+    } else {
+        nando_point = nando_point - (M2C_FIELD(arg0, s8 *, 0x4D9) << 6);
+    }
+    nando_calc((((s16 *)cont_adj_tbl)[(Rnd() & 0x1F)]));
+    nando_cut();
+}
 
 INCLUDE_ASM("asm/nonmatchings/nando", round_end_nando);
 

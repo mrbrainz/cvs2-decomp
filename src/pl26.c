@@ -340,7 +340,19 @@ INCLUDE_ASM("asm/nonmatchings/pl26", cmd_through_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl26", cmd_arrow_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl26", cmd_provoke_ck_00244860);
+s32 cmd_start_check();
+s32 cmd_provoke_ck_00244860(s32 arg0) {
+    if (cmd_start_check() == 1) {
+        if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 9;
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl26", cmd_gc26_ck);
 
@@ -444,7 +456,58 @@ void pl26_sp10(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl26", pl26_sp11);
+void pl26_sp11();
+void pl26_sp11(PLW *wk) {
+    u8 temp_a0;
+
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        temp_a0 = wk->unk_142;
+        switch (temp_a0) {                          /* irregular */
+        case 0:
+            wk->vel_x = -0x40000;
+            wk->vel_y = 0x50000;
+            M2C_FIELD(wk, s16 *, 0x1C) = 2;
+            break;
+        case 1:
+            wk->vel_x = -0x40000;
+            wk->vel_y = 0x60000;
+            M2C_FIELD(wk, s16 *, 0x1C) = 5;
+block_11:
+            break;
+        case 2:
+            wk->vel_x = -0x40000;
+            wk->vel_y = 0x70000;
+            M2C_FIELD(wk, s16 *, 0x1C) = 7;
+            goto block_11;
+        }
+        wk->acc_x = 0x8000;
+        wk->acc_y = -0x6000;
+        if (wk->dir != 0) {
+            wk->vel_x = -wk->vel_x;
+            wk->acc_x = -wk->acc_x;
+        }
+        if (wk->unk_157 == 0) {
+            wk->unk_157 = 1;
+            pl_jump_sd(wk);
+        }
+    }
+    pl_char_move(wk);
+    if ((wk->frm_02 != 0) && (wk->unk_157 == 0)) {
+        wk->frm_02 = 0;
+        if (wk->unk_142 == 1) {
+            if (wk->dir != 0) {
+                wk->pos_x = wk->pos_x + 4;
+            } else {
+                wk->pos_x = wk->pos_x - 4;
+            }
+        } else if (wk->dir != 0) {
+            wk->pos_x = wk->pos_x + 6;
+        } else {
+            wk->pos_x = wk->pos_x - 6;
+        }
+    }
+}
 
 void pl26_sp12();
 void pl26_sp12(PLW *wk) {

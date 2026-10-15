@@ -31,7 +31,51 @@ void esel_sub_main(void) {
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_init);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_wait);
+extern u8 draw_dm00[];
+M2C_UNK com_load_set(M2C_UNK);
+M2C_UNK esel_work_set();
+M2C_UNK load_req(M2C_UNK);
+M2C_UNK load_req_player_face(M2C_UNK);
+void esel_wait();
+void esel_wait(void) {
+    if (LoadBusyCheck() == 0) {
+        SelectWork[0x0] += 1;
+        if (SelectWork[0x1f] == 0) {
+            Sys->unk_000[0x2E] = 0;
+        }
+        sel_item00_set();
+        esel_work_set();
+        M2C_FIELD(Sys, s16 *, 0x10) = 0x1E;
+        screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 0x10), 0);
+        if (SelectWork[0x1f] != 4) {
+            if (M2C_FIELD(Sys, s32 *, 0x1C) & 1) {
+                CpSnd_stream_play(0xE);
+            } else {
+                CpSnd_stream_play(0xF);
+            }
+        }
+        if (Sys->unk_03B[0x1E] != 0) {
+            LoadReqKill();
+            if (Sys->unk_03B[0xB] == 1) {
+                load_req(0x31);
+            } else {
+                load_req(6);
+            }
+            load_req(2);
+            load_req(1);
+            load_req(0xB);
+            load_req_player_face(3);
+            if (Sys->unk_03B[0xB] == 0) {
+                load_req(0);
+            }
+        }
+        if (Sys->unk_03B[0xB] == 5) {
+            com_load_set(0);
+        }
+        Work_move(5);
+        GameTransSet((s32 *) draw_dm00);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_main);
 

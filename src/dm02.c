@@ -8,7 +8,23 @@ void dm02_move(PLW *wk) {
     dm02_id_jmp__38[wk->unk_023]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_000);
+extern u16 SelectWork[];
+void dm02_move_000();
+void dm02_move_000(PLW *wk) {
+    s8 temp_a3;
+
+    temp_a3 = wk->unk_004;
+    switch (temp_a3) {                              /* irregular */
+    case 0:
+        if ((s32) SelectWork[0x5] >= M2C_FIELD(wk, s16 *, 0x1C)) {
+            wk->unk_004 = temp_a3 + 1;
+            wk->unk_002 = 1;
+        }
+        /* fallthrough */
+    case 1:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_001);
 
@@ -26,7 +42,54 @@ INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_005);
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_006);
 
-INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_007);
+void dm02_move_007();
+void dm02_move_007(PLW *wk) {
+    struct { s8 p[0x1e]; s16 v; } *fa_wk_1E;
+    struct { s8 p[0x28]; s32 v; } *fa_wk_28;
+    struct { s8 p[0x48]; s32 v; } *fa_wk_48;
+    struct { s8 p[0x4c]; f32 v; } *fa_wk_4C;
+    struct { s8 p[0x50]; s32 v; } *fa_wk_50;
+    struct { s8 p[0x74]; f32 v; } *fa_wk_74;
+    s8 temp_a1;
+
+    fa_wk_74 = (void *)wk;
+    fa_wk_50 = (void *)wk;
+    fa_wk_4C = (void *)wk;
+    fa_wk_48 = (void *)wk;
+    fa_wk_28 = (void *)wk;
+    fa_wk_1E = (void *)wk;
+    temp_a1 = wk->unk_004;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        wk->unk_004 = temp_a1 + 1;
+        fa_wk_28->v = (s32) (fa_wk_28->v | 0x10);
+        fa_wk_50->v = 0x3F800000;
+        fa_wk_48->v = 0x3F800000;
+        fa_wk_4C->v = 0.0f;
+        fa_wk_1E->v = (s16) (0x5F - M2C_FIELD(wk, s16 *, 0x1C));
+        fa_wk_74->v = (f32) (1.0f / (f32) fa_wk_1E->v);
+        /* fallthrough */
+    case 1:
+        if ((s32) SelectWork[0x5] >= M2C_FIELD(wk, s16 *, 0x1C)) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 1;
+        case 2:
+            fa_wk_1E->v = (s16) (fa_wk_1E->v - 1);
+            if (fa_wk_1E->v <= 0) {
+                wk->unk_004 += 1;
+                fa_wk_4C->v = 1.0f;
+                break;
+            }
+            fa_wk_4C->v = (f32) (fa_wk_4C->v + fa_wk_74->v);
+            break;
+        }
+    case 3:
+        break;
+    case 4:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_008);
 
@@ -71,7 +134,45 @@ INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_014);
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_015);
 
-INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_016);
+void dm02_move_016();
+void dm02_move_016(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    struct { s8 p[0x30]; f32 v; } *fa_wk_30;
+    struct { s8 p[0x34]; f32 v; } *fa_wk_34;
+    struct { s8 p[0x58]; f32 v; } *fa_wk_58;
+    s8 temp_a1;
+
+    fa_wk_58 = (void *)wk;
+    fa_wk_34 = (void *)wk;
+    fa_wk_30 = (void *)wk;
+    fa_wk_1C = (void *)wk;
+    temp_a1 = wk->unk_004;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        wk->unk_004 = temp_a1 + 1;
+        fa_wk_1C->v = 8;
+        /* fallthrough */
+    case 1:
+        if (SelectWork[0x5] & 1) {
+            wk->unk_002 = 1;
+        } else {
+            wk->unk_002 = 0;
+        }
+        fa_wk_1C->v = (s16) (fa_wk_1C->v - 1);
+        if (fa_wk_1C->v < 0) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+            break;
+        }
+        fa_wk_30->v = (f32) (fa_wk_30->v + M2C_FIELD(wk, f32 *, 0x54));
+        fa_wk_34->v = (f32) (fa_wk_34->v + fa_wk_58->v);
+        fa_wk_58->v = (f32) (fa_wk_58->v + M2C_FIELD(wk, f32 *, 0x74));
+        break;
+    case 2:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_017);
 

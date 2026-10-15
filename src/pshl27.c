@@ -106,7 +106,32 @@ INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_030);
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_031);
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_032);
+void pshl27_00_032();
+void pshl27_00_032(PLW *wk) {
+    u8 temp_a0;
+
+    if ((pet_damage_ck() == 0) && (shell_char_move(wk), (wk->frm_03 == 0))) {
+        wk->step += 1;
+        wk->acc_x = -0x2000;
+        wk->acc_y = -0x6000;
+        temp_a0 = wk->unk_142;
+        switch (temp_a0) {                          /* irregular */
+        case 0:
+            wk->vel_x = 0x40000;
+            wk->vel_y = 0x80000;
+block_12:
+            break;
+        case 1:
+            wk->vel_x = 0x48000;
+            wk->vel_y = 0x90000;
+            goto block_12;
+        case 2:
+            wk->vel_x = 0x50000;
+            wk->vel_y = 0xA0000;
+            goto block_12;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_033);
 

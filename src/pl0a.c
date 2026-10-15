@@ -67,7 +67,23 @@ void ty00_app00_001E1C40(PLW *wk) {
     pl_char_set(wk, 0, 0x24);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", ty00_app01_001E1C60);
+void ty00_app01_001E1C60();
+void ty00_app01_001E1C60(PLW *wk) {
+    PLW *temp_s1;
+
+    temp_s1 = wk->opp;
+    pl_char_move(wk);
+    if ((Sys->unk_13F[3] == 0) && ((temp_s1->unk_001 != 0x19) || (M2C_FIELD(temp_s1, s16 *, 0x1E) != 0))) {
+        wk->unk_3C9 += 1;
+        if (Rnd() & 1) {
+            pl_speech(wk, 0);
+            M2C_FIELD(wk, s16 *, 0x1C) = 0x54;
+        } else {
+            pl_speech(wk, 1);
+            M2C_FIELD(wk, s16 *, 0x1C) = 0x8A;
+        }
+    }
+}
 
 void ty00_app02();
 void ty00_app02(PLW *wk) {
@@ -191,7 +207,24 @@ void ty02_app03_001E20E0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", ty02_app04_001E2130);
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", ty02_app05_001E21E0);
+extern u8 pl_init_pos_tbl[];
+void ty02_app05_001E21E0();
+void ty02_app05_001E21E0(PLW *wk) {
+    s8 temp_a1;
+
+    pl_rate_add();
+    pl_char_move(wk);
+    if (land_pos_ck((s32) wk) == 1) {
+        land_pos_set(wk);
+        temp_a1 = wk->unk_548;
+        M2C_FIELD(wk, s32 *, 0x3C) = *(s32 *)((u8 *)pl_init_pos_tbl + (temp_a1 * 0xC));
+        wk->unk_3C9 += 1;
+        pl_land_sd(wk, temp_a1);
+        ef_gr_set(wk, 0, 0);
+        pl_char_set(wk, 2, 0x17);
+        wk->unk_1B1[1] = 0;
+    }
+}
 
 void ty02_app06();
 void ty02_app06(PLW *wk) {
@@ -349,7 +382,18 @@ INCLUDE_ASM("asm/nonmatchings/pl0a", cmd_press);
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", cmd_wnee);
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", cmd_provoke);
+s32 cmd_start_check();
+s32 cmd_provoke(s32 arg0) {
+    if (cmd_start_check() == 1) {
+        if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 2;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", em0a_special_ck);
 
@@ -1034,7 +1078,12 @@ void pl0a_sp0e5(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_nage);
+extern void (*pl0a_nage_tbl__1189[2])();
+void pl0a_nage();
+void pl0a_nage(PLW *wk) {
+    pl0a_nage_tbl__1189[wk->step](wk);
+    catch_hosei0(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_nage_int);
 

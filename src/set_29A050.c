@@ -2,7 +2,7 @@
 #include "plw.h"
 #include "m2c.h"
 
-M2C_UNK score_wait_set();
+void score_wait_set();
 void score_wait_wait();
 void score_wait_wait(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
@@ -11,7 +11,16 @@ void score_wait_wait(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/set_29A050", score_wait_set);
+void score_wait_set(void *arg0) {
+
+    if (M2C_FIELD(Sys, s16 *, 0x11C) == 0) {
+        if (M2C_FIELD(arg0, s8 *, 0x548) == 0) {
+            Sys->unk_13F[1] = Sys->unk_13F[1] | 1;
+        } else {
+            Sys->unk_13F[1] = Sys->unk_13F[1] | 2;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/set_29A050", plt_move);
 

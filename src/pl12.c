@@ -338,7 +338,19 @@ INCLUDE_ASM("asm/nonmatchings/pl12", cmd_barn_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl12", cmd_cshoot_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl12", cmd_provoke_ck_00203080);
+s32 cmd_start_check();
+s32 cmd_provoke_ck_00203080(s32 arg0) {
+    if (cmd_start_check() == 1) {
+        if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 4;
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 em12_special_ck();
 s32 em12_special_ck(void *arg0) {
@@ -402,7 +414,33 @@ void pl12_sp1(PLW *wk) {
     pl12_sp1_tbl__441[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp10);
+void pl12_sp10();
+void pl12_sp10(PLW *wk) {
+    u8 temp_v1;
+
+    wk->step += 1;
+    temp_v1 = wk->unk_142;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        wk->vel_x = 0xC0000;
+        wk->vel_y = 0x5000;
+block_9:
+        break;
+    case 1:
+        wk->vel_x = 0xC0000;
+        wk->vel_y = 0x7800;
+        goto block_9;
+    case 2:
+        wk->vel_x = 0xC0000;
+        wk->vel_y = 0xA000;
+        goto block_9;
+    }
+    wk->acc_x = 0;
+    wk->acc_y = -0x1000;
+    rate_x_dir(wk);
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 5);
+}
 
 M2C_UNK pls12_set(PLW *, M2C_UNK);
 void pl12_sp11();
@@ -434,7 +472,33 @@ void pl12_sp2(PLW *wk) {
     pl12_sp2_tbl__466[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp20);
+void pl12_sp20();
+void pl12_sp20(PLW *wk) {
+    u8 temp_v1;
+
+    wk->step += 1;
+    temp_v1 = wk->unk_142;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        wk->vel_x = 0;
+        wk->vel_y = 0x50000;
+block_8:
+        break;
+    case 1:
+        wk->vel_x = 0x8000;
+        wk->vel_y = 0x70000;
+        goto block_8;
+    case 2:
+        wk->vel_x = 0x10000;
+        wk->vel_y = 0x90000;
+        goto block_8;
+    }
+    wk->acc_x = 0;
+    wk->acc_y = -0x6000;
+    rate_x_dir(wk);
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 0xB);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp21);
 
@@ -459,7 +523,33 @@ void pl12_sp3(PLW *wk) {
     pl12_sp3_tbl__509[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp30);
+void pl12_sp30();
+void pl12_sp30(PLW *wk) {
+    u8 temp_v1;
+
+    wk->step += 1;
+    temp_v1 = wk->unk_142;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        wk->vel_x = 0x40000;
+        wk->vel_y = 0x60000;
+block_9:
+        break;
+    case 1:
+        wk->vel_x = 0x40000;
+        wk->vel_y = 0x70000;
+        goto block_9;
+    case 2:
+        wk->vel_x = 0x40000;
+        wk->vel_y = 0x80000;
+        goto block_9;
+    }
+    wk->acc_x = 0;
+    wk->acc_y = -0x8000;
+    rate_x_dir(wk);
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 0x10);
+}
 
 void pl12_sp31();
 void pl12_sp31(PLW *wk) {
@@ -601,7 +691,25 @@ void pl12_sp64(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp66);
+void pl12_sp66();
+void pl12_sp66(PLW *arg0) {
+    void *temp_s1;
+
+    temp_s1 = (u8 *)arg0 + 0x3C0;
+    pl_jump_sub();
+    pl_char_move(arg0);
+    if (arg0->frm_03 == 2) {
+        arg0->frm_03 = 0;
+        arg0->vel_x = 0;
+        arg0->acc_x = 0;
+        cam_shake_set(1U);
+        M2C_FIELD(temp_s1, u8 *, 1) += 1;
+    }
+    if ((s8) arg0->frm_flags < 0) {
+        arg0->step += 1;
+        pl_char_set(arg0, 2, arg0->unk_142 + 0x21);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp67);
 

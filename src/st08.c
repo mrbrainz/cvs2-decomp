@@ -18,7 +18,25 @@ INCLUDE_ASM("asm/nonmatchings/st08", st08_01_move_002D28A0);
 
 INCLUDE_ASM("asm/nonmatchings/st08", st08_02_move);
 
-INCLUDE_ASM("asm/nonmatchings/st08", st08_03_move);
+extern s8 scroll_work[];
+void st08_03_move();
+void st08_03_move(void *arg0) {
+    struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
+    struct { s8 p[0x64]; s32 v; } *fa_arg0_64;
+    struct { s8 p[0x68]; s32 v; } *fa_arg0_68;
+    struct { s8 p[0x6c]; s32 v; } *fa_arg0_6C;
+    fa_arg0_6C = (void *)arg0;
+    fa_arg0_68 = (void *)arg0;
+    fa_arg0_64 = (void *)arg0;
+    fa_arg0_28 = (void *)arg0;
+    fa_arg0_28->v = 0;
+    if (scroll_work[0x3d] != 0) {
+        fa_arg0_28->v = 0x400;
+        fa_arg0_6C->v = 0x3DCCCCCD;
+        fa_arg0_68->v = 0x3DCCCCCD;
+        fa_arg0_64->v = 0x3DCCCCCD;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/st08", st08_04_move);
 

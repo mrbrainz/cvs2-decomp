@@ -154,7 +154,37 @@ void dm06_id0d(PLW *wk) {
     dm06_id0d_jmp__486[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0d_init);
+extern u8 id0d_pos_tbl__491[];
+void dm06_id0d_init();
+void dm06_id0d_init(void *arg0) {
+    struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
+    struct { s8 p[0x1e]; s16 v; } *fa_arg0_1E;
+    struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
+    struct { s8 p[0x38]; f32 v; } *fa_arg0_38;
+    struct { s8 p[0x54]; s32 v; } *fa_arg0_54;
+    struct { s8 p[0x58]; s32 v; } *fa_arg0_58;
+    struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
+    struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
+    fa_arg0_4 = (void *)arg0;
+    fa_arg0_2 = (void *)arg0;
+    fa_arg0_58 = (void *)arg0;
+    fa_arg0_54 = (void *)arg0;
+    fa_arg0_38 = (void *)arg0;
+    fa_arg0_28 = (void *)arg0;
+    fa_arg0_1E = (void *)arg0;
+    fa_arg0_1C = (void *)arg0;
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= fa_arg0_1C->v) {
+        fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
+        fa_arg0_1C->v = 4;
+        fa_arg0_1E->v = 0;
+        fa_arg0_28->v = (s32) (fa_arg0_28->v & ~0xE);
+        fa_arg0_28->v = (s32) (fa_arg0_28->v | 0x4001);
+        fa_arg0_2->v = 1;
+        fa_arg0_54->v = 0x3B800000;
+        fa_arg0_58->v = 0x3B800000;
+        fa_arg0_38->v = *(f32 *)(id0d_pos_tbl__491 + (M2C_FIELD(arg0, s8 *, 0x20) * 4));
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0d_move);
 

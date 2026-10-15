@@ -6,7 +6,27 @@ void hibiki_mp_on0();
 extern s32 CS_net_vsconf;
 void get_net_vsconf();
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", CS_ConfigSet);
+extern s8 CS_Option_Work[];
+void CS_ConfigSet();
+void CS_ConfigSet(void) {
+    Sys->unk_03B[0] = CS_Option_Work[0x5];
+    Sys->unk_03B[1] = 1;
+    Sys->unk_03B[3] = 1;
+    Sys->unk_033[4] = CS_Option_Work[0x0];
+    Sys->unk_033[5] = 1;
+    Sys->unk_033[6] = CS_Option_Work[0x1];
+    Sys->unk_03A = CS_Option_Work[0x2];
+    Sys->unk_03B[5] = 0;
+    Sys->unk_03B[6] = 1;
+    Sys->unk_03B[2] = CS_Option_Work[0x3];
+    Sys->unk_033[3] = 0;
+    Sys->unk_03B[4] = 0;
+    Sys->unk_03B[0x13] = 0;
+    Sys->unk_033[2] = 0;
+    Sys->unk_033[1] = 0;
+    Sys->unk_03B[0xC] = CS_Option_Work[0x1d];
+    AdjustScreen(1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", CS_GameConfigSet);
 
@@ -16,7 +36,26 @@ INCLUDE_ASM("asm/nonmatchings/net_1A1A30", send_col_setbuffer);
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", copy_col_setbuffer);
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", trading_data_set);
+extern u8 NET_EDITCOL_WORK[];
+extern s8 USER_PL_ID;
+extern M2C_UNK *editcol_rx_ptr;
+extern s8 editcol_tx_left;
+extern M2C_UNK *editcol_tx_ptr;
+void trading_data_set();
+void trading_data_set(void) {
+
+    if (Sys->unk_03B[0xB] == 5) {
+        if (USER_PL_ID == 0) {
+            editcol_tx_left = 0x60;
+            editcol_tx_ptr = (void *)NET_EDITCOL_WORK;
+            editcol_rx_ptr = (void *) (NET_EDITCOL_WORK + 0x60);
+        } else {
+            editcol_tx_left = 0x60;
+            editcol_tx_ptr = (void *) (NET_EDITCOL_WORK + 0x60);
+            editcol_rx_ptr = (void *)NET_EDITCOL_WORK;
+        }
+    }
+}
 
 M2C_UNK CS_SecretOpen();
 extern s32 ReplayWork[];

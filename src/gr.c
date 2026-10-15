@@ -187,7 +187,17 @@ INCLUDE_ASM("asm/nonmatchings/gr", gr_move0008);
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_face_rewrite);
 
-INCLUDE_ASM("asm/nonmatchings/gr", gr_face_hide);
+extern u8 face_hide_x[];
+extern u8 model_work[];
+void gr_face_hide();
+void gr_face_hide(void *arg0, s32 arg1) {
+    M2C_FIELD(arg0, s8 *, 2) = 1;
+    M2C_FIELD(arg0, s16 *, 0x88) = 0x3A;
+    M2C_FIELD(arg0, void **, 0x2C) = (void *) (model_work + 0x40);
+    M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) & ~0x4000);
+    M2C_FIELD(arg0, f32 *, 0x30) = *(f32 *)(face_hide_x + (((arg1 & 0xFF) + (M2C_FIELD(arg0, s8 *, 0x8C) * 2)) * 4));
+    M2C_FIELD(arg0, f32 *, 0x34) = (f32) (M2C_FIELD(arg0, u8 *, 0x21) * -0x15);
+}
 
 INCLUDE_ASM("asm/nonmatchings/gr", replay_set00);
 
