@@ -228,8 +228,8 @@ void pl29_sit_p00(PLW *wk) {
         break;
     case 2:
         wk->step = 2;
-        wk->unk_090 = 0xC0000;
-        wk->unk_098 = -0x3C000;
+        wk->vel_x = 0xC0000;
+        wk->acc_x = -0x3C000;
         pl_atck_nml((s32) wk, 0xE);
         break;
     }
@@ -243,9 +243,9 @@ void pl29_sit_p02();
 void pl29_sit_p02(PLW *wk) {
     pl_atck_move();
     if (wk->frm_03 == 1) {
-        if (wk->unk_090 < 0) {
-            wk->unk_090 = 0;
-            wk->unk_098 = 0;
+        if (wk->vel_x < 0) {
+            wk->vel_x = 0;
+            wk->acc_x = 0;
         }
         pl_rate_dir_x(wk);
     }
@@ -363,7 +363,7 @@ void pl29_sp12();
 void pl29_sp12(PLW *wk) {
     pl_char_move(wk);
     pl_rate_add(wk);
-    if (wk->unk_094 <= 0) {
+    if (wk->vel_y <= 0) {
         wk->step += 1;
         pl_char_set(wk, 2, wk->unk_142 + 9);
     }
@@ -406,8 +406,8 @@ void pl29_sp24(PLW *wk) {
     switch (temp_a0) {                              /* irregular */
     case 1:
         wk->frm_03 = 0;
-        wk->unk_090 = 0;
-        wk->unk_098 = 0;
+        wk->vel_x = 0;
+        wk->acc_x = 0;
         wk->unk_157 = 0;
         land_pos_set(wk);
         pls29_set(wk, 5, 1);
@@ -438,8 +438,8 @@ void pl29_sp32(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 == 1) {
         wk->step = 5;
-        wk->unk_090 = 0;
-        wk->unk_098 = 0;
+        wk->vel_x = 0;
+        wk->acc_x = 0;
     }
 }
 
@@ -543,10 +543,10 @@ void pl29_sp52(PLW *wk) {
         temp_a2 = wk->step + 1;
         wk->step = temp_a2;
         wk->unk_157 = 1;
-        wk->unk_090 = 0x30000;
-        wk->unk_098 = 0;
-        wk->unk_094 = 0x50000;
-        wk->unk_09C = -0x8000;
+        wk->vel_x = 0x30000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x50000;
+        wk->acc_y = -0x8000;
         rate_x_dir(wk);
     }
 }
@@ -634,7 +634,7 @@ INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp64);
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp65);
 
 void pl29_sp6_key_ck(PLW *wk) {
-    if (!(wk->unk_206 & 0x700)) {
+    if (!(wk->lever_act & 0x700)) {
         wk->timer = 0;
     }
 }
@@ -694,7 +694,7 @@ void pl29_sp77();
 void pl29_sp77(PLW *wk) {
     pl_char_move(wk);
     pl_rate_add(wk);
-    if (wk->unk_094 <= 0) {
+    if (wk->vel_y <= 0) {
         wk->step += 1;
         pl_char_set(wk, 2, 0x3F);
     }
@@ -761,8 +761,8 @@ void pl29_sp83(PLW *wk) {
         wk->step = temp_a1;
         wk->frm_03 = 0;
         wk->timer = 0x28;
-        wk->unk_090 = 0x68000;
-        wk->unk_098 = 0;
+        wk->vel_x = 0x68000;
+        wk->acc_x = 0;
         rate_x_dir(wk);
     }
 }

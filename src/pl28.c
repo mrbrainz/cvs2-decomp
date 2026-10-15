@@ -150,7 +150,7 @@ void pl28_nml_k00(PLW *wk) {
         pl_atck_nml((s32) wk, 7);
         break;
     case 1:
-        if (wk->unk_206 & 4) {
+        if (wk->lever_act & 4) {
             wk->step = 2;
             pl_atck_nml((s32) wk, 0x1E);
             wk->unk_196[2] = 1;
@@ -168,7 +168,7 @@ void pl28_nml_k00(PLW *wk) {
             break;
         }
         wk->step = 2;
-        wk->unk_098 = 0;
+        wk->acc_x = 0;
         pl_atck_nml((s32) wk, 0xB);
         break;
     }
@@ -212,10 +212,10 @@ void pl28_sit_p02(PLW *wk) {
         return;
     }
     if (wk->frm_02 != 0) {
-        wk->unk_090 = 0x100000;
+        wk->vel_x = 0x100000;
         wk->frm_02 = 0;
         if (wk->dir == 0) {
-            wk->unk_090 = -wk->unk_090;
+            wk->vel_x = -wk->vel_x;
         }
         pl_rate_add_x(wk);
     }
@@ -366,10 +366,10 @@ void pl28_sp22(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_02 == 0) {
         wk->step += 1;
-        wk->unk_090 = 0;
-        wk->unk_098 = 0;
-        wk->unk_094 = 0x20000;
-        wk->unk_09C = -0x6000;
+        wk->vel_x = 0;
+        wk->acc_x = 0;
+        wk->vel_y = 0x20000;
+        wk->acc_y = -0x6000;
     }
 }
 

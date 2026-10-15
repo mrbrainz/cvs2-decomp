@@ -208,8 +208,8 @@ void type0A_mov();
 void type0A_mov(PLW *wk) {
     s16 temp_v1;
 
-    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
-    wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->unk_094);
+    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
+    wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->vel_y);
     wk->alpha = (f32) (wk->alpha - 0.1f);
     temp_v1 = wk->timer - 1;
     wk->timer = temp_v1;

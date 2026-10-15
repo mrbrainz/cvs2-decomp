@@ -292,11 +292,11 @@ void rate_run2(PLW *wk) {
     pl_char_move(wk);
     pl_rate_add_x(wk);
     if (wk->unk_549 != 0) {
-        if (wk->unk_090 <= 0) {
-            if (wk->unk_098 <= 0) {
+        if (wk->vel_x <= 0) {
+            if (wk->acc_x <= 0) {
                 pl_to_normal(wk);
             }
-        } else if (wk->unk_098 >= 0) {
+        } else if (wk->acc_x >= 0) {
             pl_to_normal(wk);
         }
     } else {
@@ -316,11 +316,11 @@ void rate_run2(PLW *wk) {
             pl_jump_set(wk);
             return;
         }
-        if (wk->unk_090 <= 0) {
-            if (wk->unk_098 <= 0) {
+        if (wk->vel_x <= 0) {
+            if (wk->acc_x <= 0) {
                 pl_to_normal(wk);
             }
-        } else if (wk->unk_098 >= 0) {
+        } else if (wk->acc_x >= 0) {
             pl_to_normal(wk);
         }
     }
@@ -417,20 +417,20 @@ void pl_rate_clr(PLW *wk) {
 }
 
 void pl_rate_clr_x(PLW *wk) {
-    wk->unk_090 = 0;
-    wk->unk_098 = 0;
+    wk->vel_x = 0;
+    wk->acc_x = 0;
 }
 
 void pl_rate_clr_y(PLW *wk) {
-    wk->unk_094 = 0;
-    wk->unk_09C = 0;
+    wk->vel_y = 0;
+    wk->acc_y = 0;
 }
 
 void rate_x_dir();
 void rate_x_dir(PLW *wk) {
     if (wk->dir == 0) {
-        wk->unk_090 = -wk->unk_090;
-        wk->unk_098 = -wk->unk_098;
+        wk->vel_x = -wk->vel_x;
+        wk->acc_x = -wk->acc_x;
     }
 }
 

@@ -227,7 +227,7 @@ INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp01);
 void pl20_sp02();
 void pl20_sp02(PLW *wk) {
     pl20_ratex_sub(wk);
-    if (wk->unk_090 < 0) {
+    if (wk->vel_x < 0) {
         wk->step += 1;
         CpSnd_cm_vo_Req(wk, 0x36);
     }
@@ -262,20 +262,20 @@ void pl20_sp40(PLW *wk) {
     temp_v1 = wk->unk_142;
     switch (temp_v1) {                              /* irregular */
     case 0:
-        wk->unk_090 = 0x68000;
-        wk->unk_098 = -0x5800;
+        wk->vel_x = 0x68000;
+        wk->acc_x = -0x5800;
         break;
     case 1:
-        wk->unk_090 = 0x88000;
-        wk->unk_098 = -0x2800;
+        wk->vel_x = 0x88000;
+        wk->acc_x = -0x2800;
         break;
     case 2:
-        wk->unk_090 = 0xA8000;
-        wk->unk_098 = 0;
+        wk->vel_x = 0xA8000;
+        wk->acc_x = 0;
         break;
     }
-    wk->unk_094 = 0xC0000;
-    wk->unk_09C = -0x12000;
+    wk->vel_y = 0xC0000;
+    wk->acc_y = -0x12000;
     super_add(wk, 4);
     pl_char_set(wk, 2, wk->unk_142 + 0x22);
 }
@@ -295,12 +295,12 @@ void pl20_sp41(PLW *wk) {
 void pl20_sp42();
 void pl20_sp42(PLW *wk) {
     pl_rate_dir();
-    if (wk->unk_094 < 0) {
+    if (wk->vel_y < 0) {
         wk->step += 1;
-        wk->unk_098 = 0;
-        wk->unk_090 = 0;
-        wk->unk_094 = 0;
-        wk->unk_09C = -0x7000;
+        wk->acc_x = 0;
+        wk->vel_x = 0;
+        wk->vel_y = 0;
+        wk->acc_y = -0x7000;
     }
     if (wk->frm_03 == 0) {
         pl_char_move(wk);
@@ -343,7 +343,7 @@ void pl20_sp52();
 void pl20_sp52(PLW *wk) {
     smoke_sub();
     pl20_ratex_sub(wk);
-    if (wk->unk_090 < 0) {
+    if (wk->vel_x < 0) {
         wk->step += 1;
     }
     if (wk->frm_03 == 0) {
@@ -432,7 +432,7 @@ INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp73);
 void pl20_sp74();
 void pl20_sp74(PLW *wk) {
     pl20_ratex_sub(wk);
-    if (wk->unk_090 < 0) {
+    if (wk->vel_x < 0) {
         wk->step += 1;
     }
     pl_char_move(wk);
@@ -473,11 +473,11 @@ void pl20_sp82(PLW *wk) {
         wk->step += 1;
         wk->unk_1A3[1] = 0;
         super_time_set(wk);
-        wk->unk_09C = 0x400000;
-        wk->unk_090 = 0x80000;
-        wk->unk_098 = -0xA000;
+        wk->acc_y = 0x400000;
+        wk->vel_x = 0x80000;
+        wk->acc_x = -0xA000;
         wk->timer = 0xC;
-        if (wk->unk_500 & 0x70) {
+        if (wk->lever2 & 0x70) {
             pl_char_set(wk, 2, wk->unk_142 + 0x2B);
         } else {
             pl_char_set(wk, 2, wk->unk_142 + 0x28);
@@ -501,7 +501,7 @@ void pl20_sp85();
 void pl20_sp85(PLW *wk) {
     smoke_sub();
     pl20_ratex_sub(wk);
-    if (wk->unk_090 < 0) {
+    if (wk->vel_x < 0) {
         wk->step += 1;
         pl_char_move(wk);
         return;
@@ -527,10 +527,10 @@ void pl20_spc0();
 void pl20_spc0(PLW *wk) {
     wk->step += 1;
     wk->unk_196[2] = 1;
-    wk->unk_090 = 0x68000;
-    wk->unk_098 = -0x5800;
-    wk->unk_094 = 0xC0000;
-    wk->unk_09C = -0x12000;
+    wk->vel_x = 0x68000;
+    wk->acc_x = -0x5800;
+    wk->vel_y = 0xC0000;
+    wk->acc_y = -0x12000;
     pl_char_set(wk, 2, 7);
 }
 
@@ -549,12 +549,12 @@ void pl20_spc1(PLW *wk) {
 void pl20_spc2();
 void pl20_spc2(PLW *wk) {
     pl_rate_dir();
-    if (wk->unk_094 < 0) {
+    if (wk->vel_y < 0) {
         wk->step += 1;
-        wk->unk_098 = 0;
-        wk->unk_090 = 0;
-        wk->unk_094 = 0;
-        wk->unk_09C = -0x7000;
+        wk->acc_x = 0;
+        wk->vel_x = 0;
+        wk->vel_y = 0;
+        wk->acc_y = -0x7000;
     }
     if (wk->frm_03 == 0) {
         pl_char_move(wk);

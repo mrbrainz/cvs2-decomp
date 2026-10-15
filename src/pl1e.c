@@ -138,12 +138,12 @@ void pl1e_sit_p00(PLW *wk) {
         pl_atck_nml((s32) wk, 0xD);
         break;
     case 2:
-        if (wk->unk_206 & 4) {
+        if (wk->lever_act & 4) {
             wk->step = 2;
-            wk->unk_090 = -0x40000;
-            wk->unk_098 = 0;
+            wk->vel_x = -0x40000;
+            wk->acc_x = 0;
             if (wk->dir != 0) {
-                wk->unk_090 = -wk->unk_090;
+                wk->vel_x = -wk->vel_x;
             }
             pl_atck_nml((s32) wk, 0x1E);
             break;
@@ -264,7 +264,7 @@ INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_sp12);
 
 void pl1e_sp13();
 void pl1e_sp13(PLW *wk) {
-    if ((wk->unk_090 * wk->unk_098) < 0) {
+    if ((wk->vel_x * wk->acc_x) < 0) {
         pl_rate_add_x();
     }
     pl_char_move(wk);
@@ -369,15 +369,15 @@ void pl1e_sp42(PLW *wk) {
     if (temp_a0 == 0) {
         wk->step += 1;
         pl_char_set(wk, 2, 0x12);
-        wk->unk_098 = -0x3000;
-        wk->unk_09C = -0x6000;
+        wk->acc_x = -0x3000;
+        wk->acc_y = -0x6000;
     }
 }
 
 void pl1e_sp43();
 void pl1e_sp43(PLW *wk) {
     pl_char_move(wk);
-    if (wk->unk_090 > 0) {
+    if (wk->vel_x > 0) {
         pl_rate_dir_x(wk);
     }
     pl_rate_add_y(wk);
@@ -435,8 +435,8 @@ void pl1e_sp60(PLW *wk) {
     wk->unk_3C0[0] = 3;
     wk->unk_3C8[0] = 0;
     pl_rate_clr();
-    wk->unk_094 = 0x80000;
-    wk->unk_09C = -0x5000;
+    wk->vel_y = 0x80000;
+    wk->acc_y = -0x5000;
     wk->unk_157 = 1;
     wk->timer = 0x168;
     pl_jump_sd(wk);
@@ -515,9 +515,9 @@ void pl1e_sp71(PLW *wk) {
         wk->unk_157 = 0;
         pl_char_set(wk, 2, wk->unk_142 + 0x24);
         pl_rate_clr_y(wk);
-        wk->unk_098 = 0x8000;
+        wk->acc_x = 0x8000;
         if (wk->dir != 0) {
-            wk->unk_098 = -wk->unk_098;
+            wk->acc_x = -wk->acc_x;
         }
         ef_gr_set(wk, 0, 0);
         pl_land_sd(wk);
@@ -526,7 +526,7 @@ void pl1e_sp71(PLW *wk) {
 
 void pl1e_sp72();
 void pl1e_sp72(PLW *wk) {
-    if ((wk->unk_090 * wk->unk_098) < 0) {
+    if ((wk->vel_x * wk->acc_x) < 0) {
         pl_rate_add_x();
     }
     pl_char_move(wk);
@@ -549,13 +549,13 @@ void pl1e_sp80(PLW *wk) {
     wk->unk_3C8[0] = 0;
     wk->unk_3C0[0] = 1;
     pl_rate_clr(wk);
-    wk->unk_090 = 0x10000;
-    wk->unk_098 = -0x400;
-    wk->unk_094 = 0x50000;
-    wk->unk_09C = -0x5000;
+    wk->vel_x = 0x10000;
+    wk->acc_x = -0x400;
+    wk->vel_y = 0x50000;
+    wk->acc_y = -0x5000;
     if (wk->dir != 0) {
-        wk->unk_090 = -wk->unk_090;
-        wk->unk_098 = -wk->unk_098;
+        wk->vel_x = -wk->vel_x;
+        wk->acc_x = -wk->acc_x;
     }
     CpSnd_pl_vo_Req(wk, 0x1E);
 }
@@ -563,7 +563,7 @@ void pl1e_sp80(PLW *wk) {
 void pl1e_sp81();
 void pl1e_sp81(PLW *wk) {
     pl_char_move(wk);
-    if ((wk->unk_090 * wk->unk_098) < 0) {
+    if ((wk->vel_x * wk->acc_x) < 0) {
         pl_rate_add_x(wk);
     }
     pl_rate_add_y(wk);
@@ -657,8 +657,8 @@ void pl1e_spb0(PLW *wk) {
     wk->unk_3C0[0] = 3;
     wk->unk_3C8[0] = 0;
     pl_rate_clr();
-    wk->unk_094 = 0x80000;
-    wk->unk_09C = -0x5000;
+    wk->vel_y = 0x80000;
+    wk->acc_y = -0x5000;
     wk->unk_157 = 1;
     wk->timer = 0x168;
     pl_jump_sd(wk);
@@ -696,7 +696,7 @@ INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_spb3);
 
 void pl1e_spb4();
 void pl1e_spb4(PLW *wk) {
-    if ((wk->unk_090 * wk->unk_098) < 0) {
+    if ((wk->vel_x * wk->acc_x) < 0) {
         pl_rate_add_x();
     }
     pl_char_move(wk);
@@ -824,12 +824,12 @@ void ruten_mv00(PLW *wk) {
         wk->frm_03 = temp_v1_2 & ~1;
         wk->unk_3CA[3] += 1;
         catch_out(wk, 0x29);
-        wk->unk_090 = 0x30000;
-        wk->unk_098 = 0;
-        wk->unk_094 = 0x60000;
-        wk->unk_09C = -0x5000;
+        wk->vel_x = 0x30000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x60000;
+        wk->acc_y = -0x5000;
         if (wk->dir != 0) {
-            wk->unk_090 = -wk->unk_090;
+            wk->vel_x = -wk->vel_x;
         }
     }
     pl_char_move(wk);
@@ -839,7 +839,7 @@ void ruten_mv01();
 void ruten_mv01(PLW *wk) {
     pl_char_move(wk);
     pl_rate_add(wk);
-    if ((wk->unk_094 < 0) && (land_pos_ck2(wk, -0x2C) == 1)) {
+    if ((wk->vel_y < 0) && (land_pos_ck2(wk, -0x2C) == 1)) {
         wk->unk_3CA[3] += 1;
         pl_char_set(wk, 2, 3);
     }

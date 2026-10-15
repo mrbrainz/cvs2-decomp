@@ -93,7 +93,7 @@ void type03_mov_002866C0(PLW *wk) {
     fa_wk_3C = (void *)wk;
     fa_wk_1C = (void *)wk;
     ef_char_move();
-    fa_wk_3C->v = (s32) (fa_wk_3C->v + wk->unk_090);
+    fa_wk_3C->v = (s32) (fa_wk_3C->v + wk->vel_x);
     temp_v1 = fa_wk_1C->v - 1;
     fa_wk_1C->v = temp_v1;
     if ((s16) temp_v1 == 0) {

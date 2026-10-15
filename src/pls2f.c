@@ -201,10 +201,10 @@ void pls2f_mv_com00(PLW *wk) {
 
 void pls2f_rate_sub();
 void pls2f_rate_sub(PLW *wk) {
-    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
-    wk->unk_090 += wk->unk_098;
-    wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->unk_094);
-    wk->unk_094 += wk->unk_09C;
+    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
+    wk->vel_x += wk->acc_x;
+    wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->vel_y);
+    wk->vel_y += wk->acc_y;
 }
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);

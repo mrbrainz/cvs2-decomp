@@ -620,8 +620,8 @@ void pl23_sp64(PLW *wk) {
     if (wk->frm_02 == 1) {
         wk->step += 1;
         wk->frm_02 = 0;
-        wk->unk_090 = 0x120000;
-        wk->unk_098 = 0;
+        wk->vel_x = 0x120000;
+        wk->acc_x = 0;
     }
 }
 
@@ -632,8 +632,8 @@ void pl23_sp65(PLW *wk) {
     if (wk->frm_02 == 1) {
         wk->step += 1;
         wk->frm_02 = 0;
-        wk->unk_090 = 0;
-        wk->unk_098 = 0;
+        wk->vel_x = 0;
+        wk->acc_x = 0;
     }
 }
 

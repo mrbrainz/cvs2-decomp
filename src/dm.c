@@ -1083,7 +1083,7 @@ s32 grd_enable_ck(PLW *wk, PLW *atk, ATKBOX *ab) {
         if (wk->unk_157 && ((wk->unk_1CF == 0 && wk->unk_1D0 == 3 && wk->unk_159 != -1 && (wk->unk_1D1 == 1 || (u32)(wk->unk_1D1 - 4) <= 2))
             || (wk->unk_1CF == 1 && wk->unk_187 == -1))) {
             if (!wk->unk_549) {
-                if (!(wk->unk_500 & 8)) return 0;
+                if (!(wk->lever2 & 8)) return 0;
             } else if ((Rnd() & 0x3F) >= wk->unk_1DD) {
                 return 0;
             }

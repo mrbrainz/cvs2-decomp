@@ -155,10 +155,10 @@ void pshl2f_char_set(PLW *arg0, s32 arg1) {
 
 void pshl2f_rate_sub();
 void pshl2f_rate_sub(PLW *wk) {
-    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
-    wk->unk_090 += wk->unk_098;
-    wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->unk_094);
-    wk->unk_094 += wk->unk_09C;
+    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
+    wk->vel_x += wk->acc_x;
+    wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->vel_y);
+    wk->vel_y += wk->acc_y;
 }
 
 INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f_pl_atck_ck);

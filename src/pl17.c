@@ -532,7 +532,7 @@ INCLUDE_ASM("asm/nonmatchings/pl17", pl17_sp10);
 
 void pl17_sp11();
 void pl17_sp11(PLW *wk) {
-    if ((Sys->unk_13E != 0) || (Sys->unk_13B != 0) || (Sys->unk_032 != 0) || !(wk->unk_206 & 0x8000)) {
+    if ((Sys->unk_13E != 0) || (Sys->unk_13B != 0) || (Sys->unk_032 != 0) || !(wk->lever_act & 0x8000)) {
         wk->step += 1;
         return;
     }
@@ -774,10 +774,10 @@ void pl17_sp81(PLW *wk) {
     u16 temp_s0;
     u8 temp_a0;
 
-    temp_s0 = wk->unk_206;
+    temp_s0 = wk->lever_act;
     pl_char_move(wk);
     if (wk->frm_03 != 0) {
-        wk->unk_090 += wk->unk_098;
+        wk->vel_x += wk->acc_x;
         temp_v1 = wk->timer + 1;
         wk->timer = temp_v1;
         if ((s16) temp_v1 >= 0x1E0) {
@@ -1032,7 +1032,7 @@ void pl17_spa5(PLW *wk) {
     s16 temp_v1;
 
     pl_char_move(wk);
-    if (wk->unk_4FE & 0x770) {
+    if (wk->lever_chg & 0x770) {
         wk->timer = (s16) (wk->timer + 1);
     }
     temp_v1 = wk->timer2 - 1;
@@ -1053,7 +1053,7 @@ void pl17_spa6(PLW *wk) {
     s16 temp_v1;
 
     pl_char_move(wk);
-    if (wk->unk_4FE & 0x770) {
+    if (wk->lever_chg & 0x770) {
         wk->timer = (s16) (wk->timer + 1);
     }
     temp_v1 = wk->timer2 - 1;
@@ -1074,7 +1074,7 @@ void pl17_spa7(PLW *wk) {
     s16 temp_v1;
 
     pl_char_move(wk);
-    if (wk->unk_4FE & 0x770) {
+    if (wk->lever_chg & 0x770) {
         wk->timer = (s16) (wk->timer + 1);
     }
     temp_v1 = wk->timer2 - 1;

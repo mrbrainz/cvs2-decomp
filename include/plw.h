@@ -104,14 +104,14 @@ typedef struct PLW {
     /* 0x02C */ void *unk_02C; /* m2c void** accesses on PLW vars (4) */
     /* 0x030 */ s8 unk_030[0xc];
     /* 0x03C */ union {
-        s32 pos_fx_x; /* 16.16 fixed-point x: movers do pos_fx_x += unk_090 each frame (27x), dm/pls snapshot it into unk_098; UNVERIFIED */
+        s32 pos_fx_x; /* 16.16 fixed-point x: movers do pos_fx_x += vel_x each frame (27x), dm/pls snapshot it into acc_x; UNVERIFIED */
         struct {
             /* 0x03C */ s16 pos_x_frac; /* low half of pos_fx_x (cleared to 0 on spawn) */
             /* 0x03E */ s16 pos_x; /* hit_range_ck adds box x offset */
         };
     };
     /* 0x040 */ union {
-        s32 pos_fx_y; /* 16.16 fixed-point y: pos_fx_y += unk_094 (10x), += 0x2000; UNVERIFIED */
+        s32 pos_fx_y; /* 16.16 fixed-point y: pos_fx_y += vel_y (10x), += 0x2000; UNVERIFIED */
         struct {
             /* 0x040 */ s16 pos_y_frac; /* low half of pos_fx_y */
             /* 0x042 */ s16 pos_y; /* hit_range_ck adds box y offset */
@@ -136,10 +136,10 @@ typedef struct PLW {
     /* 0x08D */ s8 unk_08D[0x1];
     /* 0x08E */ s8 unk_08E; /* efct_180450: cleared on spawn */
     /* 0x08F */ s8 unk_08F[0x1];
-    /* 0x090 */ s32 unk_090; /* dm_rate_set: = dm_vector_tbl[.][0], negated when unk_185 == 0 (x speed?) */
-    /* 0x094 */ s32 unk_094; /* dm_rate_set: = dm_vector_tbl[.][2] */
-    /* 0x098 */ s32 unk_098; /* dm_rate_set: = dm_vector_tbl[.][1], negated when unk_185 == 0 (x accel?) */
-    /* 0x09C */ s32 unk_09C; /* dm_rate_set: = dm_vector_tbl[.][3] */
+    /* 0x090 */ s32 vel_x; /* x velocity, 16.16 (pos_fx_x += vel_x); dm_rate_set: dm_vector_tbl[.][0], negated when unk_185 == 0; UNVERIFIED */
+    /* 0x094 */ s32 vel_y; /* y velocity, 16.16 (pos_fx_y += vel_y; launches 0x40000-0x70000); dm_rate_set: dm_vector_tbl[.][2]; UNVERIFIED */
+    /* 0x098 */ s32 acc_x; /* x acceleration, 16.16 (vel_x += acc_x); dm_rate_set: dm_vector_tbl[.][1], negated with vel_x; UNVERIFIED */
+    /* 0x09C */ s32 acc_y; /* y acceleration, 16.16 (vel_y += acc_y; gravity -0x4000..-0x8000); dm_rate_set: dm_vector_tbl[.][3]; UNVERIFIED */
     /* 0x0A0 */ CHAR_DATA *cd; /* &pl_table_bin[slot] (load_player, pl_local_work_init) */
     /* 0x0A4 */ s8 dir; /* non-zero mirrors box x offset (hit_range_ck); set from unk_1B6 (pl22_win0) */
     /* 0x0A5 */ s8 unk_0A5[0x1];
@@ -250,8 +250,8 @@ typedef struct PLW {
     /* 0x1FE */ s8 unk_1FE[0x2];
     /* 0x200 */ s16 unk_200; /* cmd_sp_upper_ck: set to 3 */
     /* 0x202 */ s16 unk_202; /* m2c s16 accesses (5) */
-    /* 0x204 */ u16 unk_204; /* input bits (u16 lhu): & 0x700 == 0x400, & 0x200/0x400/0x10, paired with unk_4F4/unk_4F8 in pl02/pl0a/pl12; pl0e stores 0 (sh); UNVERIFIED */
-    /* 0x206 */ u16 unk_206; /* input/state bits: & 1 allows guard (with unk_159), 0x700, 0x70, 8, 4, 0x8000 tested; UNVERIFIED */
+    /* 0x204 */ u16 atck_btn; /* latched attack buttons: pl_atck_ck stores lever_trg when lever_trg & 0x770; pl_touroku ORs lever_trg in; cleared on landing/jatck; UNVERIFIED */
+    /* 0x206 */ u16 lever_act; /* pl_lever_set: copy of lever (facing-adjusted hold), zeroed when pl_win_ck == 1; & 1 allows guard with unk_159; UNVERIFIED */
     /* 0x208 */ s16 unk_208; /* calc_main: groove-mode flag (max/rage?) for groups 3-5 */
     /* 0x20A */ s16 unk_20A; /* damage_set: = pl_piyo_ctr_tbl[unk_001], then 180 (stun timer?) */
     /* 0x20C */ s8 unk_20C[0x2];
@@ -276,7 +276,7 @@ typedef struct PLW {
     /* 0x258 */ s8 unk_258[0x80];
     /* 0x2D8 */ s8 unk_2D8[4]; /* cmd_sp_upper_ck: passed to cmd_236236p_check/combo_punch; size unknown */
     /* 0x2DC */ s8 unk_2DC[0xa8];
-    /* 0x384 */ void *rate_tbl; /* velocity table: pl24 loads unk_090/094/098/09C from +0x10/+0x14/+0x18/+0x1C (s32, like dm_vector_tbl); UNVERIFIED */
+    /* 0x384 */ void *rate_tbl; /* velocity table: pl24 loads vel_x/vel_y/acc_x/acc_y from +0x10/+0x14/+0x18/+0x1C (s32, like dm_vector_tbl); UNVERIFIED */
     /* 0x388 */ s8 unk_388[0x10];
     /* 0x398 */ ATKBOX *hit_atk; /* defender: attack entry that hit (pl_ck_sub); hit_checker -> dm_data_set if set */
     /* 0x39C */ struct PLW *hit_from; /* defender: attacking PLW (pl_ck_sub) */
@@ -303,14 +303,14 @@ typedef struct PLW {
     /* 0x4A6 */ s8 unk_4A6[0xc];
     /* 0x4B2 */ u8 unk_4B2; /* em_reada0/a4 read with lbu */
     /* 0x4B3 */ s8 unk_4B3[0x41];
-    /* 0x4F4 */ u16 unk_4F4; /* input bits: low nibble == 0/2/6 (lever?), 0x110, 0x400, 0x440 tested; UNVERIFIED */
+    /* 0x4F4 */ u16 lever; /* pl_lever_set: held input, L/R (0xC) swapped when dir != 0; bits 1 U 2 D 4 back? 8 fwd?, 0x10/0x20/0x40 punches, 0x100/0x200/0x400 kicks; old copy at 0x4F6; UNVERIFIED */
     /* 0x4F6 */ s8 unk_4F6[0x2];
-    /* 0x4F8 */ u16 unk_4F8; /* input bits: & 0x700 == 0x400/0x200, & 0x200/0x400, with unk_204; UNVERIFIED */
+    /* 0x4F8 */ u16 lever_trg; /* pl_lever_set: newly pressed (raw new & ~old at 0x510), dir-adjusted; old copy at 0x4FA, release at 0x4FC; UNVERIFIED */
     /* 0x4FA */ s8 unk_4FA[0x4];
-    /* 0x4FE */ u16 unk_4FE; /* input bits: & 0x770 gated by unk_549 == 0; UNVERIFIED */
-    /* 0x500 */ u16 unk_500; /* grd_enable_ck: bit 3 enables guarding when unk_549 == 0 (input flags? UNVERIFIED) */
+    /* 0x4FE */ u16 lever_chg; /* pl_lever_set: lever ^ old lever (0x4F6); UNVERIFIED */
+    /* 0x500 */ u16 lever2; /* pl_lever_set: second held set, L/R swapped when unk_1B6 != 0; grd_enable_ck bit 3; old 0x502, release 0x508, change 0x50A; UNVERIFIED */
     /* 0x502 */ s8 unk_502[0x2];
-    /* 0x504 */ u16 unk_504; /* input bits: & 0x77F, & 0x20 gated by unk_549 == 0; UNVERIFIED */
+    /* 0x504 */ u16 lever2_trg; /* pl_lever_set: second set newly pressed (unk_1B6-adjusted); old copy 0x506; UNVERIFIED */
     /* 0x506 */ s8 unk_506[0x42];
     /* 0x548 */ s8 unk_548; /* calc_main: index into vital_buff0 (player slot?) */
     /* 0x549 */ s8 unk_549; /* atck_calc: chars 0x2D/0x2E with this set => x150% */
@@ -365,10 +365,10 @@ PLW_CHECK(PLW, unk_088, 0x88);
 PLW_CHECK(PLW, unk_08B, 0x8b);
 PLW_CHECK(PLW, unk_08C, 0x8c);
 PLW_CHECK(PLW, unk_08E, 0x8e);
-PLW_CHECK(PLW, unk_090, 0x90);
-PLW_CHECK(PLW, unk_094, 0x94);
-PLW_CHECK(PLW, unk_098, 0x98);
-PLW_CHECK(PLW, unk_09C, 0x9c);
+PLW_CHECK(PLW, vel_x, 0x90);
+PLW_CHECK(PLW, vel_y, 0x94);
+PLW_CHECK(PLW, acc_x, 0x98);
+PLW_CHECK(PLW, acc_y, 0x9c);
 PLW_CHECK(PLW, cd, 0xa0);
 PLW_CHECK(PLW, dir, 0xa4);
 PLW_CHECK(PLW, disp_prio, 0xa6);
@@ -447,8 +447,8 @@ PLW_CHECK(PLW, unk_1FB, 0x1fb);
 PLW_CHECK(PLW, wait_timer, 0x1fc);
 PLW_CHECK(PLW, unk_200, 0x200);
 PLW_CHECK(PLW, unk_202, 0x202);
-PLW_CHECK(PLW, unk_204, 0x204);
-PLW_CHECK(PLW, unk_206, 0x206);
+PLW_CHECK(PLW, atck_btn, 0x204);
+PLW_CHECK(PLW, lever_act, 0x206);
 PLW_CHECK(PLW, unk_208, 0x208);
 PLW_CHECK(PLW, unk_20A, 0x20a);
 PLW_CHECK(PLW, ground_y, 0x20e);
@@ -483,11 +483,11 @@ PLW_CHECK(PLW, unk_3D6, 0x3d6);
 PLW_CHECK(PLW, unk_49A, 0x49a);
 PLW_CHECK(PLW, unk_4A5, 0x4a5);
 PLW_CHECK(PLW, unk_4B2, 0x4b2);
-PLW_CHECK(PLW, unk_4F4, 0x4f4);
-PLW_CHECK(PLW, unk_4F8, 0x4f8);
-PLW_CHECK(PLW, unk_4FE, 0x4fe);
-PLW_CHECK(PLW, unk_500, 0x500);
-PLW_CHECK(PLW, unk_504, 0x504);
+PLW_CHECK(PLW, lever, 0x4f4);
+PLW_CHECK(PLW, lever_trg, 0x4f8);
+PLW_CHECK(PLW, lever_chg, 0x4fe);
+PLW_CHECK(PLW, lever2, 0x500);
+PLW_CHECK(PLW, lever2_trg, 0x504);
 PLW_CHECK(PLW, unk_548, 0x548);
 PLW_CHECK(PLW, unk_549, 0x549);
 PLW_CHECK(PLW, chr_id, 0x54a);

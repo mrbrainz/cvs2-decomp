@@ -236,7 +236,7 @@ void pl16_nml_k02(PLW *wk) {
 
     if (wk->frm_03 & 1) {
         pl_rate_dir_x(wk);
-        if (wk->unk_090 < 0) {
+        if (wk->vel_x < 0) {
             pl_rate_clr(wk);
         }
     }
@@ -820,8 +820,8 @@ void pl16_sp73(PLW *wk) {
     if (wk->frm_03 != 0) {
         wk->frm_03 = 0;
         wk->step += 1;
-        wk->unk_090 = 0x70000;
-        wk->unk_098 = 0;
+        wk->vel_x = 0x70000;
+        wk->acc_x = 0;
         rate_x_dir(wk);
         wk->timer = 0x28;
         CpSnd_cm_vo_Req(wk, 0x52);

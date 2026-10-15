@@ -54,7 +54,7 @@ void pshl25_00_mov1(PLW *wk) {
 
     fa_wk_3C = (void *)wk;
     fa_wk_1C = (void *)wk;
-    fa_wk_3C->v = (s32) (fa_wk_3C->v + wk->unk_090);
+    fa_wk_3C->v = (s32) (fa_wk_3C->v + wk->vel_x);
     temp_v1 = fa_wk_1C->v - 1;
     fa_wk_1C->v = temp_v1;
     if ((s16) temp_v1 == 0) {
@@ -67,7 +67,7 @@ void pshl25_00_mov2();
 void pshl25_00_mov2(PLW *wk) {
     s16 temp_v1;
 
-    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
+    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
     wk->unk_048 = (f32) (wk->unk_048 - 0.1f);
     wk->unk_04C = (f32) (wk->unk_04C - 0.1f);
     temp_v1 = wk->timer - 1;
@@ -100,7 +100,7 @@ void pshl25_00_die1(PLW *wk) {
         wk->unk_005 = 0;
         wk->unk_002 = 0;
     }
-    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
+    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
 }
 
 M2C_UNK shell_char_move();
@@ -226,7 +226,7 @@ void pshl25_03_02(PLW *wk) {
 
     temp_s0 = wk->owner;
     shell_char_move();
-    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
+    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
     if (wk->frame->atk_idx == 0) {
         wk->unk_000 = 1;
         wk->unk_14C = 0;
@@ -237,9 +237,9 @@ void pshl25_03_02(PLW *wk) {
         wk->timer = temp_v1;
         if ((s16) temp_v1 == 0) {
             wk->step += 1;
-            wk->unk_090 = 0x40000;
+            wk->vel_x = 0x40000;
             if (wk->dir != 0) {
-                wk->unk_090 = -wk->unk_090;
+                wk->vel_x = -wk->vel_x;
             }
             temp_v1_2 = temp_s0->cd->anim;
             shell_char_set(wk, &temp_v1_2[M2C_FIELD(temp_v1_2, s32 *, 8)], 0xF);
@@ -251,7 +251,7 @@ void pshl25_03_03();
 void pshl25_03_03(PLW *wk) {
     shell_char_move();
     if (wk->frm_03 != 0) {
-        wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
+        wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
     }
     if (wk->frame->atk_idx == 0) {
         wk->unk_000 = 1;
@@ -260,9 +260,9 @@ void pshl25_03_03(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
         wk->step += 1;
         wk->timer = 0x1E;
-        wk->unk_090 = 0x80000;
+        wk->vel_x = 0x80000;
         if (wk->dir != 0) {
-            wk->unk_090 = -wk->unk_090;
+            wk->vel_x = -wk->vel_x;
         }
     }
 }
@@ -271,7 +271,7 @@ void pshl25_03_04();
 void pshl25_03_04(PLW *wk) {
     s16 temp_v1;
 
-    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
+    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
     temp_v1 = wk->timer - 1;
     wk->timer = temp_v1;
     if ((s16) temp_v1 == 0) {
@@ -326,7 +326,7 @@ void pshl25_04_02();
 void pshl25_04_02(PLW *wk) {
     s16 temp_v1;
 
-    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
+    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
     temp_v1 = wk->timer - 1;
     wk->timer = temp_v1;
     if ((s16) temp_v1 == 0) {
@@ -440,7 +440,7 @@ void pshl25_07_mov1(PLW *wk) {
 
     fa_wk_3C = (void *)wk;
     fa_wk_1C = (void *)wk;
-    fa_wk_3C->v = (s32) (fa_wk_3C->v + wk->unk_090);
+    fa_wk_3C->v = (s32) (fa_wk_3C->v + wk->vel_x);
     temp_v1 = fa_wk_1C->v - 1;
     fa_wk_1C->v = temp_v1;
     if ((s16) temp_v1 == 0) {
@@ -453,7 +453,7 @@ void pshl25_07_mov2();
 void pshl25_07_mov2(PLW *wk) {
     s16 temp_v1;
 
-    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
+    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
     wk->unk_048 = (f32) (wk->unk_048 - 0.1f);
     wk->unk_04C = (f32) (wk->unk_04C - 0.1f);
     temp_v1 = wk->timer - 1;

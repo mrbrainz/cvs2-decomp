@@ -259,9 +259,9 @@ void pl26_jatck00(PLW *wk) {
         wk->step = 1;
         wk->timer = 8;
         wk->unk_022 = -1;
-        wk->unk_090 = -wk->unk_090;
-        wk->unk_098 = -wk->unk_098;
-        wk->unk_094 = 0x80000;
+        wk->vel_x = -wk->vel_x;
+        wk->acc_x = -wk->acc_x;
+        wk->vel_y = 0x80000;
         pl_char_set(wk, 3, 0x20);
         return;
     }
@@ -437,7 +437,7 @@ void pl26_sp12(PLW *wk) {
     s16 temp_v0;
 
     pl_jump_sub();
-    if (wk->unk_090 == 0) {
+    if (wk->vel_x == 0) {
         wk->step += 1;
     }
     if (wk->unk_153 != 0) {
@@ -467,7 +467,7 @@ void pl26_sp13(PLW *wk) {
             wk->unk_14C = 1;
         }
     }
-    if (wk->unk_094 < 0) {
+    if (wk->vel_y < 0) {
         wk->step += 1;
         pls26_set(wk, 7, 0);
         pl_char_set(wk, 2, wk->unk_142 + 0xC);
@@ -565,8 +565,8 @@ void pl26_sp32(PLW *wk) {
     if (land_pos_ck((s32) wk) == 1) {
         wk->step += 1;
         wk->unk_157 = 0;
-        wk->unk_090 = 0x10000;
-        wk->unk_098 = -0x1000;
+        wk->vel_x = 0x10000;
+        wk->acc_x = -0x1000;
         land_pos_set(wk);
         wk->unk_14C = 0;
         ef_gr_set(wk, 0, 0);
@@ -739,10 +739,10 @@ void pl26_sp64();
 void pl26_sp64(PLW *wk) {
     if (wk->frm_03 != 0) {
         wk->step += 1;
-        wk->unk_090 = 0;
-        wk->unk_098 = 0;
-        wk->unk_094 = 0;
-        wk->unk_09C = -0x6000;
+        wk->vel_x = 0;
+        wk->acc_x = 0;
+        wk->vel_y = 0;
+        wk->acc_y = -0x6000;
     }
     pl_char_move(wk);
 }
@@ -799,10 +799,10 @@ void pl26_sp72(PLW *wk) {
     pl_char_move(wk);
     if ((s8) wk->frm_flags < 0) {
         wk->step += 1;
-        wk->unk_090 = 0;
-        wk->unk_098 = 0;
-        wk->unk_094 = 0;
-        wk->unk_09C = -0x6000;
+        wk->vel_x = 0;
+        wk->acc_x = 0;
+        wk->vel_y = 0;
+        wk->acc_y = -0x6000;
     }
 }
 
@@ -869,14 +869,14 @@ void pl26_sp82(PLW *wk) {
         wk->timer = (s16) (wk->unk_142 + 3);
         wk->timer2 = 6;
         wk->unk_153 = 0;
-        wk->unk_090 = -0x80000;
-        wk->unk_094 = -0x40000;
-        wk->unk_098 = wk->pos_fx_x;
-        wk->unk_09C = wk->pos_fx_y;
+        wk->vel_x = -0x80000;
+        wk->vel_y = -0x40000;
+        wk->acc_x = wk->pos_fx_x;
+        wk->acc_y = wk->pos_fx_y;
         pls26_set(wk, 6, 0);
         pls26_set(wk, 6, 1);
         if (wk->dir != 0) {
-            wk->unk_090 = -wk->unk_090;
+            wk->vel_x = -wk->vel_x;
         }
         pl_char_set(wk, 2, wk->unk_142 + 0x2E);
     }
@@ -923,14 +923,14 @@ void pl26_spa(PLW *wk) {
 void pl26_spa0();
 void pl26_spa0(PLW *wk) {
     wk->step += 1;
-    wk->unk_090 = -0x40000;
-    wk->unk_094 = 0x50000;
+    wk->vel_x = -0x40000;
+    wk->vel_y = 0x50000;
     wk->timer = 3;
-    wk->unk_098 = 0x8000;
-    wk->unk_09C = -0x6000;
+    wk->acc_x = 0x8000;
+    wk->acc_y = -0x6000;
     if (wk->dir != 0) {
-        wk->unk_090 = -wk->unk_090;
-        wk->unk_098 = -wk->unk_098;
+        wk->vel_x = -wk->vel_x;
+        wk->acc_x = -wk->acc_x;
     }
     pl_char_set(wk, 2, 0x3C);
 }
@@ -942,7 +942,7 @@ void pl26_spa2(PLW *wk) {
     s16 temp_v0;
 
     pl_jump_sub();
-    if (wk->unk_090 == 0) {
+    if (wk->vel_x == 0) {
         wk->step += 1;
     }
     if (wk->unk_153 != 0) {
@@ -970,7 +970,7 @@ void pl26_spa3(PLW *wk) {
             wk->unk_14C = 1;
         }
     }
-    if (wk->unk_094 < 0) {
+    if (wk->vel_y < 0) {
         wk->step += 1;
         pls26_set(wk, 7, 0);
         pl_char_set(wk, 2, 0x3D);
@@ -1061,12 +1061,12 @@ void pl26_jnage1(PLW *wk) {
         wk->step += 1;
         wk->unk_1B1[1] = 0;
         catch_out(wk, 0x1F);
-        wk->unk_090 = -0x40000;
-        wk->unk_098 = 0;
-        wk->unk_094 = 0x60000;
-        wk->unk_09C = -0x6000;
+        wk->vel_x = -0x40000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x60000;
+        wk->acc_y = -0x6000;
         if (wk->dir == 0) {
-            wk->unk_090 = -wk->unk_090;
+            wk->vel_x = -wk->vel_x;
         }
     }
 }

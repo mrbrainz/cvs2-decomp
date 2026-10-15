@@ -374,7 +374,7 @@ M2C_UNK pl_jump_sub();
 void pl11_sp02();
 void pl11_sp02(PLW *wk) {
     pl_jump_sub();
-    if (wk->unk_090 == 0) {
+    if (wk->vel_x == 0) {
         wk->step += 1;
     }
     pl_char_move(wk);
@@ -514,8 +514,8 @@ void pl11_sp40(PLW *wk) {
     wk->unk_3C0[0] = 0;
     wk->unk_3C0[1] = 0;
     wk->unk_3C2[0] = 0;
-    wk->unk_094 = 0;
-    wk->unk_09C = 0;
+    wk->vel_y = 0;
+    wk->acc_y = 0;
     super_add(wk, 4);
     if (wk->unk_549 != 0) {
         wk->wait_timer = (s16) (wk->unk_49A & 0xF);
@@ -726,7 +726,7 @@ void pl11_sp73();
 void pl11_sp73(PLW *wk) {
     s16 temp_v0;
 
-    if (!(wk->unk_206 & 0x700) || (temp_v0 = wk->timer - 1, wk->timer = temp_v0, ((s16) temp_v0 == 0))) {
+    if (!(wk->lever_act & 0x700) || (temp_v0 = wk->timer - 1, wk->timer = temp_v0, ((s16) temp_v0 == 0))) {
         wk->step += 1;
         pl_char_set(wk, 2, wk->unk_142 + 0x39);
         return;
@@ -766,7 +766,7 @@ INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp81);
 void pl11_sp82();
 void pl11_sp82(PLW *wk) {
     pl_jump_sub();
-    if (wk->unk_090 == 0) {
+    if (wk->vel_x == 0) {
         wk->step += 1;
     }
     pl_char_move(wk);
@@ -796,13 +796,13 @@ void pl11_nage0(PLW *wk) {
         pl_char_set(wk, 2, 0x3C);
         return;
     }
-    wk->unk_090 = -0x40000;
-    wk->unk_098 = 0;
-    wk->unk_094 = 0;
-    wk->unk_09C = 0;
+    wk->vel_x = -0x40000;
+    wk->acc_x = 0;
+    wk->vel_y = 0;
+    wk->acc_y = 0;
     if (wk->dir != 0) {
-        wk->unk_090 = -wk->unk_090;
-        wk->unk_098 = -wk->unk_098;
+        wk->vel_x = -wk->vel_x;
+        wk->acc_x = -wk->acc_x;
     }
     pl_char_set(wk, 2, 0x3C);
 }

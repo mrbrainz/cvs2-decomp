@@ -77,12 +77,12 @@ void pshl14_00_die(PLW *wk) {
         wk->unk_153 = 0;
         temp_v1 = temp_a1->cd->anim;
         shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 3);
-        wk->unk_090 = -0x20000;
-        wk->unk_098 = 0;
-        wk->unk_094 = 0x20000;
-        wk->unk_09C = -0x8000;
+        wk->vel_x = -0x20000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x20000;
+        wk->acc_y = -0x8000;
         if (wk->dir == 0) {
-            wk->unk_090 = -wk->unk_090;
+            wk->vel_x = -wk->vel_x;
         }
     } else {
         if (wk->unk_14F[2] != 0) {
@@ -148,13 +148,13 @@ void pshl14_06_die(PLW *wk) {
         wk->unk_153 = 0;
         temp_v1 = temp_a1->cd->anim;
         shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 3);
-        wk->unk_090 = -0x20000;
-        wk->unk_098 = 0;
-        wk->unk_094 = 0x20000;
-        wk->unk_09C = -0x8000;
+        wk->vel_x = -0x20000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x20000;
+        wk->acc_y = -0x8000;
         if (wk->dir == 0) {
-            wk->unk_090 = -wk->unk_090;
-            wk->unk_098 = -wk->unk_098;
+            wk->vel_x = -wk->vel_x;
+            wk->acc_x = -wk->acc_x;
         }
     } else {
         if (wk->unk_14F[2] != 0) {
@@ -198,13 +198,13 @@ void pshl14_08_die(PLW *wk) {
         wk->unk_153 = 0;
         temp_v1 = temp_a1->cd->anim;
         shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 3);
-        wk->unk_090 = -0x20000;
-        wk->unk_098 = 0;
-        wk->unk_094 = 0x20000;
-        wk->unk_09C = -0x8000;
+        wk->vel_x = -0x20000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x20000;
+        wk->acc_y = -0x8000;
         if (wk->dir == 0) {
-            wk->unk_090 = -wk->unk_090;
-            wk->unk_098 = -wk->unk_098;
+            wk->vel_x = -wk->vel_x;
+            wk->acc_x = -wk->acc_x;
         }
     } else {
         if (wk->unk_14F[2] != 0) {

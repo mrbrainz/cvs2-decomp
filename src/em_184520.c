@@ -524,7 +524,7 @@ void em_read614(PLW *wk) {
         em_read61(wk);
         return;
     }
-    if (temp_a1->unk_094 < 0) {
+    if (temp_a1->vel_y < 0) {
         em_read61(wk);
         return;
     }
@@ -540,7 +540,7 @@ void em_read615(PLW *wk) {
         em_read61(wk);
         return;
     }
-    if (temp_a1->unk_094 >= 0) {
+    if (temp_a1->vel_y >= 0) {
         em_read61(wk);
         return;
     }
@@ -866,7 +866,7 @@ void em_reada13(PLW *wk) {
 
 void em_reada14();
 void em_reada14(PLW *wk) {
-    if ((wk->opp->unk_157 != 0) && (wk->unk_094 >= 0)) {
+    if ((wk->opp->unk_157 != 0) && (wk->vel_y >= 0)) {
         next_read(wk);
         return;
     }
@@ -875,7 +875,7 @@ void em_reada14(PLW *wk) {
 
 void em_reada15();
 void em_reada15(PLW *wk) {
-    if ((wk->opp->unk_157 != 0) && (wk->unk_094 < 0)) {
+    if ((wk->opp->unk_157 != 0) && (wk->vel_y < 0)) {
         next_read(wk);
         return;
     }

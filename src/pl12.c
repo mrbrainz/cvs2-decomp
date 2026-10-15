@@ -243,7 +243,7 @@ INCLUDE_ASM("asm/nonmatchings/pl12", pl12_nml_p00);
 void pl12_nml_p02();
 void pl12_nml_p02(PLW *wk) {
     pl_atck_move();
-    if ((wk->unk_153 != 0) && (wk->unk_549 == 0) && ((wk->unk_204 & 0x700) == 0x400) && ((wk->unk_4F4 & 0xF) == 6)) {
+    if ((wk->unk_153 != 0) && (wk->unk_549 == 0) && ((wk->atck_btn & 0x700) == 0x400) && ((wk->lever & 0xF) == 6)) {
         wk->unk_1B7 = 0;
         wk->unk_1F8[0] = 1;
         wk->unk_1F8[1] = 0;
@@ -269,7 +269,7 @@ void pl12_sit_p00(PLW *wk) {
         pl_atck_nml((s32) wk, 0xD);
         break;
     case 2:
-        if (wk->unk_206 & 4) {
+        if (wk->lever_act & 4) {
             wk->unk_1B7 = 0;
             wk->step = 2;
             pl_atck_nml((s32) wk, 0x1E);
@@ -583,10 +583,10 @@ void pl12_sp64(PLW *wk) {
         wk->step = 6;
         wk->unk_153 = 0;
         wk->unk_157 = 0;
-        wk->unk_090 = 0x20000;
-        wk->unk_098 = -0x1000;
-        wk->unk_094 = 0;
-        wk->unk_09C = 0;
+        wk->vel_x = 0x20000;
+        wk->acc_x = -0x1000;
+        wk->vel_y = 0;
+        wk->acc_y = 0;
         rate_x_dir(wk);
         land_pos_set(wk);
         cam_shake_set(2U);
@@ -623,7 +623,7 @@ INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp71);
 void pl12_sp72();
 void pl12_sp72(PLW *wk) {
     pl_jump_sub();
-    if (wk->unk_094 < 0x5A000) {
+    if (wk->vel_y < 0x5A000) {
         wk->step += 1;
         wk->unk_153 = 0;
         pl_char_set(wk, 2, wk->unk_142 + 0x27);
@@ -636,13 +636,13 @@ void pl12_sp73(PLW *wk) {
     s8 temp_a1;
 
     pl_jump_sub();
-    if (wk->unk_094 < 0x24000) {
+    if (wk->vel_y < 0x24000) {
         temp_a1 = wk->step + 1;
         wk->step = temp_a1;
-        wk->unk_090 = 0x50000;
-        wk->unk_098 = 0;
-        wk->unk_094 = 0x18000;
-        wk->unk_09C = -0x8000;
+        wk->vel_x = 0x50000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x18000;
+        wk->acc_y = -0x8000;
         rate_x_dir(wk);
     }
     pl_char_move(wk);

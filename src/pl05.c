@@ -79,21 +79,21 @@ void pl05_sit_p00(PLW *wk) {
     temp_a1 = wk->unk_142;
     switch (temp_a1) {                              /* irregular */
     case 0:
-        if (wk->unk_206 & 8) {
+        if (wk->lever_act & 8) {
             pl_atck_nml((s32) wk, 0xC);
             break;
         }
         pl_atck_nml((s32) wk, 0x1E);
         break;
     case 1:
-        if (wk->unk_206 & 8) {
+        if (wk->lever_act & 8) {
             pl_atck_nml((s32) wk, 0xD);
             break;
         }
         pl_atck_nml((s32) wk, 0x1F);
         break;
     case 2:
-        if (wk->unk_206 & 8) {
+        if (wk->lever_act & 8) {
             pl_atck_nml((s32) wk, 0xE);
             break;
         }
@@ -110,35 +110,35 @@ void pl05_sit_k00(PLW *wk) {
     temp_a2 = wk->unk_142;
     switch (temp_a2) {                              /* irregular */
     case 0:
-        if (wk->unk_206 & 8) {
+        if (wk->lever_act & 8) {
             pl_atck_nml((s32) wk, 0xF);
             break;
         }
         wk->step = 2;
-        wk->unk_090 = 0x80000;
-        wk->unk_098 = -0x10000;
+        wk->vel_x = 0x80000;
+        wk->acc_x = -0x10000;
         pl_atck_nml((s32) wk, 0x21);
         ef_smoke_dash_set(wk, (u8) wk->dir);
         break;
     case 1:
-        if (wk->unk_206 & 8) {
+        if (wk->lever_act & 8) {
             pl_atck_nml((s32) wk, 0x10);
             break;
         }
         wk->step = 2;
-        wk->unk_090 = 0x98000;
-        wk->unk_098 = -0x10000;
+        wk->vel_x = 0x98000;
+        wk->acc_x = -0x10000;
         pl_atck_nml((s32) wk, 0x22);
         ef_smoke_dash_set(wk, (u8) wk->dir);
         break;
     case 2:
-        if (wk->unk_206 & 8) {
+        if (wk->lever_act & 8) {
             pl_atck_nml((s32) wk, 0x11);
             break;
         }
         wk->step = 2;
-        wk->unk_090 = 0xB0000;
-        wk->unk_098 = -0x10000;
+        wk->vel_x = 0xB0000;
+        wk->acc_x = -0x10000;
         pl_atck_nml((s32) wk, 0x23);
         ef_smoke_dash_set(wk, (u8) wk->dir);
         break;
@@ -151,7 +151,7 @@ void pl05_sit_k02(PLW *wk) {
     if (wk->frm_03 != 0) {
         pl_rate_dir_x(wk);
     }
-    if (wk->unk_090 < 0) {
+    if (wk->vel_x < 0) {
         wk->step = 1;
         pl_rate_clr(wk);
         pl_char_set(wk, 3, wk->unk_142 + 0x24);
@@ -372,10 +372,10 @@ void pl05_sp50(PLW *wk) {
     wk->unk_1AF = 0;
     provoke_gauge_up();
     wk->wait_timer = 0xF0;
-    wk->unk_090 = 0;
-    wk->unk_098 = 0;
-    wk->unk_094 = 0x8000;
-    wk->unk_09C = -0x800;
+    wk->vel_x = 0;
+    wk->acc_x = 0;
+    wk->vel_y = 0x8000;
+    wk->acc_y = -0x800;
     pl_char_set(wk, 2, 0xA);
 }
 
@@ -637,8 +637,8 @@ void pl05_spd(PLW *wk) {
 void pl05_spd0();
 void pl05_spd0(PLW *wk) {
     wk->step += 1;
-    wk->unk_090 = 0xB0000;
-    wk->unk_098 = -0x10000;
+    wk->vel_x = 0xB0000;
+    wk->acc_x = -0x10000;
     ef_smoke_dash_set(wk, (u8) wk->dir);
     pl_char_set(wk, 2, 0x2D);
 }
@@ -649,7 +649,7 @@ void pl05_spd1(PLW *wk) {
     if (wk->frm_03 != 0) {
         pl_rate_dir_x(wk);
     }
-    if (wk->unk_090 < 0) {
+    if (wk->vel_x < 0) {
         wk->step += 1;
         pl_rate_clr(wk);
         pl_char_set(wk, 2, 0x2E);

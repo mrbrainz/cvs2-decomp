@@ -11,10 +11,10 @@ INCLUDE_ASM("asm/nonmatchings/bat", pl0e_bat_set);
 
 void rate_add_nm();
 void rate_add_nm(PLW *wk) {
-    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
-    wk->unk_090 += wk->unk_098;
-    wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->unk_094);
-    wk->unk_094 += wk->unk_09C;
+    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
+    wk->vel_x += wk->acc_x;
+    wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->vel_y);
+    wk->vel_y += wk->acc_y;
 }
 
 INCLUDE_ASM("asm/nonmatchings/bat", rate_add_sub);

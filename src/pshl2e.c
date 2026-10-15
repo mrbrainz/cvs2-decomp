@@ -61,7 +61,7 @@ void pshl2e_00_mov(PLW *wk) {
 
     temp_s1 = wk->owner;
     if (pshl_hit_stop_ck() == 0) {
-        wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
+        wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
         if (screen_lr_ck(wk) == 0) {
             wk->unk_004 += 1;
             wk->unk_002 = 0;
@@ -272,15 +272,15 @@ void pshl2e_05_mov(PLW *wk) {
         if (screen_lr_ck(wk) == 0) {
             wk->unk_004 += 1;
         } else {
-            wk->unk_090 -= 1;
+            wk->vel_x -= 1;
         }
-        if (wk->unk_090 < 0x1C) {
+        if (wk->vel_x < 0x1C) {
             wk->unk_048 *= 0.8f;
         }
-        if (wk->unk_090 < 0x30) {
+        if (wk->vel_x < 0x30) {
             wk->unk_04C *= 1.2f;
         }
-        if (((u8) temp_s0->unk_190[2] != 0) || (wk->unk_090 == 0)) {
+        if (((u8) temp_s0->unk_190[2] != 0) || (wk->vel_x == 0)) {
             wk->unk_004 += 1;
             wk->unk_002 = 0;
         }

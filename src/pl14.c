@@ -209,8 +209,8 @@ void pl14_sit_k00(PLW *wk) {
         break;
     case 1:
         wk->step = 2;
-        wk->unk_090 = 0x98000;
-        wk->unk_098 = -0x10000;
+        wk->vel_x = 0x98000;
+        wk->acc_x = -0x10000;
         pl_atck_nml((s32) wk, 0x10);
         ef_smoke_dash_set(wk, (u8) wk->dir);
         break;
@@ -226,7 +226,7 @@ void pl14_sit_k02(PLW *wk) {
     if (wk->frm_03 != 0) {
         pl_rate_dir_x(wk);
     }
-    if (wk->unk_090 < 0) {
+    if (wk->vel_x < 0) {
         wk->step = 1;
         pl_rate_clr(wk);
         pl_char_set(wk, 3, 0x1E);
@@ -687,10 +687,10 @@ void pl14_nage2(PLW *wk) {
 void pl14_jnage0();
 void pl14_jnage0(PLW *wk) {
     wk->step += 1;
-    wk->unk_090 = 0;
-    wk->unk_098 = 0;
-    wk->unk_094 = 0;
-    wk->unk_09C = -0x8000;
+    wk->vel_x = 0;
+    wk->acc_x = 0;
+    wk->vel_y = 0;
+    wk->acc_y = -0x8000;
 }
 
 void pl14_jnage1();
@@ -705,10 +705,10 @@ void pl14_jnage1(PLW *wk) {
             land_pos_set(wk);
             temp_a1 = wk->pos_y + 1;
             wk->pos_y = temp_a1;
-            wk->unk_090 = -0x30000;
-            wk->unk_098 = 0;
-            wk->unk_094 = 0x98000;
-            wk->unk_09C = -0x8000;
+            wk->vel_x = -0x30000;
+            wk->acc_x = 0;
+            wk->vel_y = 0x98000;
+            wk->acc_y = -0x8000;
             rate_x_dir(wk);
             cam_shake_set(1U);
             ef_sp_gr_hit_set(wk, 0, 0);

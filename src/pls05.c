@@ -28,14 +28,14 @@ void ty00_m00_00276500(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
         wk->unk_005 += 1;
         wk->timer = 0x1E;
-        wk->unk_090 = 0;
-        wk->unk_098 = 0;
-        wk->unk_094 = -0x2000;
-        wk->unk_09C = 0;
+        wk->vel_x = 0;
+        wk->acc_x = 0;
+        wk->vel_y = -0x2000;
+        wk->acc_y = 0;
         M2C_FIELD(wk, s32 *, 0x60) = 0x3F800000;
         if (wk->dir != 0) {
-            wk->unk_090 = -wk->unk_090;
-            wk->unk_098 = -wk->unk_098;
+            wk->vel_x = -wk->vel_x;
+            wk->acc_x = -wk->acc_x;
         }
     }
 }

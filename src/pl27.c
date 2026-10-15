@@ -308,10 +308,10 @@ void pl27_sit_p00(PLW *wk) {
         pl_atck_nml((s32) wk, 0xD);
         break;
     case 2:
-        if (wk->unk_206 & 4) {
+        if (wk->lever_act & 4) {
             wk->step = 2;
-            wk->unk_090 = 0xB0000;
-            wk->unk_098 = -0x10000;
+            wk->vel_x = 0xB0000;
+            wk->acc_x = -0x10000;
             ef_smoke_dash_set(wk, (u8) wk->dir);
             pl_atck_nml((s32) wk, 0x1E);
             break;
@@ -427,7 +427,7 @@ void pl27_sp01(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 != 0) {
         wk->step += 1;
-        wk->unk_090 = 0x8000;
+        wk->vel_x = 0x8000;
         pshl27_set(wk, 1);
     }
 }
@@ -607,12 +607,12 @@ void pl27_sp63(PLW *wk) {
     }
     if ((temp_v1 < 0) || (temp_v0 = wk->timer - 1, wk->timer = temp_v0, ((s16) temp_v0 == 0))) {
         wk->step += 1;
-        wk->unk_094 = 0x40000;
-        wk->unk_09C = -0x6000;
-        wk->unk_090 = 0x20000;
-        wk->unk_098 = 0;
+        wk->vel_y = 0x40000;
+        wk->acc_y = -0x6000;
+        wk->vel_x = 0x20000;
+        wk->acc_x = 0;
         if (wk->dir == 0) {
-            wk->unk_090 = -wk->unk_090;
+            wk->vel_x = -wk->vel_x;
         }
         wk->unk_157 = 1;
         pl_char_set(wk, 2, 0x15);
@@ -801,8 +801,8 @@ void pl27_sp9(PLW *wk) {
 void pl27_sp90();
 void pl27_sp90(PLW *wk) {
     wk->step += 1;
-    wk->unk_090 = 0xB0000;
-    wk->unk_098 = -0x10000;
+    wk->vel_x = 0xB0000;
+    wk->acc_x = -0x10000;
     ef_smoke_dash_set(wk, (u8) wk->dir);
     pl_char_set(wk, 2, 0x25);
 }

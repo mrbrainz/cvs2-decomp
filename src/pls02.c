@@ -68,13 +68,13 @@ void ty00_m02(PLW *wk) {
         ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 2);
         ef_phit_spe_set(wk, 0, 0x30);
         pl_punch1_sd(temp_s1);
-        wk->unk_090 = 0x40000;
-        wk->unk_098 = 0;
-        wk->unk_094 = 0;
-        wk->unk_09C = 0;
+        wk->vel_x = 0x40000;
+        wk->acc_x = 0;
+        wk->vel_y = 0;
+        wk->acc_y = 0;
         if (wk->dir != 0) {
-            wk->unk_090 = -wk->unk_090;
-            wk->unk_098 = -wk->unk_098;
+            wk->vel_x = -wk->vel_x;
+            wk->acc_x = -wk->acc_x;
         }
     }
 }

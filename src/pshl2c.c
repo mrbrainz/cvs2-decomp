@@ -71,8 +71,8 @@ void pshl2c_001(PLW *wk) {
     shell_char_move();
     if (wk->frm_03 != 0) {
         wk->step += 1;
-        wk->unk_090 = -wk->unk_090;
-        wk->unk_094 = -wk->unk_094;
+        wk->vel_x = -wk->vel_x;
+        wk->vel_y = -wk->vel_y;
         wk->timer = 0x1E;
     }
 }
@@ -82,8 +82,8 @@ void pshl2c_002(PLW *wk) {
     s16 temp_v1;
 
     shell_char_move();
-    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
-    wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->unk_094);
+    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
+    wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->vel_y);
     temp_v1 = wk->timer - 1;
     wk->timer = temp_v1;
     if ((s16) temp_v1 == 0) {
@@ -178,8 +178,8 @@ void pshl2c_102(PLW *wk) {
     shell_char_move();
     pshl2c_se_set(wk);
     if (wk->frm_03 == 0) {
-        wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
-        wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->unk_094);
+        wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
+        wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->vel_y);
     }
     temp_v1 = wk->timer - 1;
     wk->timer = temp_v1;

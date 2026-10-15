@@ -88,7 +88,7 @@ INCLUDE_ASM("asm/nonmatchings/pshl12", pshl12_08_int);
 void pshl12_08_mov();
 void pshl12_08_mov(PLW *wk) {
     if (pshl_hit_stop_ck() == 0) {
-        wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
+        wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
         if (screen_lr_ck(wk) == 0) {
             wk->unk_004 += 1;
             wk->unk_002 = 0;

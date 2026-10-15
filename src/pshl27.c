@@ -83,7 +83,7 @@ void pshl27_00_001(s32 arg0) {
 void pshl27_00_01();
 void pshl27_00_01(PLW *wk) {
     if ((pet_sp_sinku_ck() == 0) && (pet_sp_hisyo_ck(wk) == 0) && (pet_hisyo_ck(wk) == 0) && (pet_sippu_ck(wk) == 0) && (pet_kuretu_ck(wk) == 0) && (pet_iroiro_ck((s32) wk) == 0) && (pet_turn_ck((s32) wk) == 0) && (pet_run_ck((s32) wk) == 0) && (pet_walk_ck((s32) wk) != 0)) {
-        wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
+        wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
         shell_char_move(wk);
     }
 }
@@ -149,14 +149,14 @@ void pshl27_00_044(PLW *wk) {
     s16 temp_v1;
 
     if (pet_damage_ck() == 0) {
-        wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
+        wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
         shell_char_move(wk);
         temp_v1 = wk->timer - 1;
         wk->timer = temp_v1;
         if ((s16) temp_v1 == 0) {
             wk->step += 1;
-            wk->unk_094 = 0;
-            wk->unk_09C = -0x6000;
+            wk->vel_y = 0;
+            wk->acc_y = -0x6000;
         }
     }
 }
@@ -207,19 +207,19 @@ void pshl27_00_051(PLW *wk) {
     if (pet_damage_ck() == 0) {
         shell_char_move(wk);
         if (wk->frm_03 == 0) {
-            wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
+            wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
         }
         temp_v1 = wk->timer - 1;
         wk->timer = temp_v1;
         if (((s16) temp_v1 == 0) || (wk->unk_153 != 0)) {
             wk->step += 1;
-            wk->unk_090 = 0x30000;
-            wk->unk_098 = -0x1000;
-            wk->unk_094 = 0x60000;
-            wk->unk_09C = -0x2000;
+            wk->vel_x = 0x30000;
+            wk->acc_x = -0x1000;
+            wk->vel_y = 0x60000;
+            wk->acc_y = -0x2000;
             if (temp_s0->dir == 0) {
-                wk->unk_090 = -wk->unk_090;
-                wk->unk_098 = -wk->unk_098;
+                wk->vel_x = -wk->vel_x;
+                wk->acc_x = -wk->acc_x;
             }
             pls27_set(temp_s0, 1, 0);
             CpSnd_cw_vo_Req(wk, 0x54);
@@ -296,11 +296,11 @@ void pshl27_00_080(PLW *arg0) {
     arg0->step += 1;
     CpSnd_wk_vo_Req(arg0, ((Rnd() & 1) + 0x23) & 0xFF);
     CpSnd_wk_vo_Req(arg0, 0x25);
-    arg0->unk_090 = 0x40000;
-    arg0->unk_094 = 0x60000;
-    arg0->unk_09C = -0x6000;
+    arg0->vel_x = 0x40000;
+    arg0->vel_y = 0x60000;
+    arg0->acc_y = -0x6000;
     if (arg0->dir != 0) {
-        arg0->unk_090 = -arg0->unk_090;
+        arg0->vel_x = -arg0->vel_x;
     }
     arg0->unk_000 = 2;
     pshl27_char_set(arg0, 8);
@@ -333,10 +333,10 @@ void pshl27_00_092(PLW *wk) {
         shell_char_move(wk);
         if (wk->frm_03 == 0) {
             wk->step += 1;
-            wk->unk_098 = -0x2000;
-            wk->unk_09C = -0x6000;
-            wk->unk_090 = 0x30000;
-            wk->unk_094 = 0x90000;
+            wk->acc_x = -0x2000;
+            wk->acc_y = -0x6000;
+            wk->vel_x = 0x30000;
+            wk->vel_y = 0x90000;
         }
     }
 }

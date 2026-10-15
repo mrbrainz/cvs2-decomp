@@ -367,9 +367,9 @@ void pl0b_sp10();
 void pl0b_sp10(PLW *wk) {
     wk->step += 1;
     super_add(wk, 4);
-    wk->unk_090 = 0x60000;
-    wk->unk_098 = 0;
-    wk->unk_09C = -0x6000;
+    wk->vel_x = 0x60000;
+    wk->acc_x = 0;
+    wk->acc_y = -0x6000;
     rate_x_dir(wk);
     pl_char_set(wk, 2, wk->unk_142 + 0xA);
 }
@@ -378,8 +378,8 @@ INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_sp11);
 
 void pl0b_sp12();
 void pl0b_sp12(PLW *wk) {
-    if (wk->unk_094 < 0) {
-        wk->unk_09C = -0x5000;
+    if (wk->vel_y < 0) {
+        wk->acc_y = -0x5000;
     }
     pl_rate_add_y(wk);
     if (land_pos_ck((s32) wk) == 1) {
@@ -566,14 +566,14 @@ void pl0b_sp63(PLW *wk) {
     s32 var_v0;
 
     if (wk->dir != 0) {
-        var_v0 = wk->unk_090;
+        var_v0 = wk->vel_x;
     } else {
-        var_v0 = -wk->unk_090;
+        var_v0 = -wk->vel_x;
     }
     if (var_v0 < 0) {
         wk->step += 1;
-        wk->unk_098 = 0;
-        wk->unk_090 = 0;
+        wk->acc_x = 0;
+        wk->vel_x = 0;
     } else {
         if (wk->frm_03 == 0) {
             wk->unk_157 = 1;
@@ -588,7 +588,7 @@ M2C_UNK pl_rate_add_y();
 void pl0b_sp64();
 void pl0b_sp64(PLW *wk) {
     pl_rate_add_y();
-    if (wk->unk_094 < 0) {
+    if (wk->vel_y < 0) {
         wk->step += 1;
     }
     pl_char_move(wk);
@@ -644,8 +644,8 @@ void pl0b_sp72(PLW *wk) {
         wk->step += 1;
         wk->unk_1A3[1] = 0;
         super_time_set(wk);
-        wk->unk_090 = 0x30000;
-        wk->unk_098 = 0;
+        wk->vel_x = 0x30000;
+        wk->acc_x = 0;
         ef_smoke_attack_set(wk, 0x10);
     }
 }
@@ -656,9 +656,9 @@ void pl0b_sp73(PLW *wk) {
     if (wk->frm_03 != 0) {
         wk->step += 1;
         wk->frm_03 = 0;
-        wk->unk_098 = -0x4000;
+        wk->acc_x = -0x4000;
     }
-    if (wk->unk_090 >= 0) {
+    if (wk->vel_x >= 0) {
         pl_rate_dir_x(wk);
     }
 }
@@ -698,10 +698,10 @@ void pl0b_sp90();
 void pl0b_sp90(PLW *wk) {
     wk->step += 1;
     super_add(wk, 4);
-    wk->unk_090 = 0x60000;
-    wk->unk_098 = 0;
-    wk->unk_09C = 0;
-    wk->unk_094 = 0;
+    wk->vel_x = 0x60000;
+    wk->acc_x = 0;
+    wk->acc_y = 0;
+    wk->vel_y = 0;
     rate_x_dir(wk);
     pl_char_set(wk, 2, wk->unk_142 + 0x4A);
     ef_smoke_attack_set(wk, 0x10);
@@ -720,8 +720,8 @@ void pl0b_sp91(PLW *wk) {
     if (temp_v1 != 0) {
         wk->step += 1;
         wk->frm_03 = 0;
-        wk->unk_090 = 0x18000;
-        wk->unk_098 = 0;
+        wk->vel_x = 0x18000;
+        wk->acc_x = 0;
         rate_x_dir(wk);
     }
 }
@@ -909,18 +909,18 @@ void pl0b_spd1(PLW *wk) {
         wk->unk_157 = 1;
         pl_jump_sd(wk);
         ef_jmp_set(wk);
-        wk->unk_090 = 0x18000;
-        wk->unk_098 = 0;
-        wk->unk_09C = -0x6000;
-        wk->unk_094 = 0x50000;
+        wk->vel_x = 0x18000;
+        wk->acc_x = 0;
+        wk->acc_y = -0x6000;
+        wk->vel_y = 0x50000;
         rate_x_dir(wk);
     }
 }
 
 void pl0b_spd2();
 void pl0b_spd2(PLW *wk) {
-    if (wk->unk_094 < 0) {
-        wk->unk_09C = -0x5000;
+    if (wk->vel_y < 0) {
+        wk->acc_y = -0x5000;
     }
     pl_rate_add_y(wk);
     if (land_pos_ck((s32) wk) == 1) {
@@ -978,8 +978,8 @@ INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_spe4);
 void pl0b_spe5();
 void pl0b_spe5(PLW *wk) {
     pl_char_move(wk);
-    if (wk->unk_094 < 0) {
-        wk->unk_09C = -0x5000;
+    if (wk->vel_y < 0) {
+        wk->acc_y = -0x5000;
     }
     pl_rate_add_y(wk);
     if (land_pos_ck((s32) wk) == 1) {
@@ -994,7 +994,7 @@ void pl0b_spe6(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 == 0) {
         pl_rate_add_x(wk);
-        if ((wk->unk_090 * wk->unk_098) > 0) {
+        if ((wk->vel_x * wk->acc_x) > 0) {
             wk->step += 1;
             pl_char_set(wk, 2, 0x2A);
         }
@@ -1088,10 +1088,10 @@ void pl0b_nage03(PLW *wk) {
     if (wk->frm_03 != 0) {
         temp_s0 = wk->opp;
         wk->step += 1;
-        wk->unk_094 = 0;
-        wk->unk_098 = 0;
-        wk->unk_090 = 0;
-        wk->unk_09C = -0x6000;
+        wk->vel_y = 0;
+        wk->acc_x = 0;
+        wk->vel_x = 0;
+        wk->acc_y = -0x6000;
         catch_out(wk, 1);
         Vib_req((s32) wk->unk_548, 3);
         ef_phit_set(wk, 0x1C, 0x46);
@@ -1129,7 +1129,7 @@ void pl0b_nage05(PLW *wk) {
 void pl0b_nage06();
 void pl0b_nage06(PLW *wk) {
     pl_rate_add();
-    if (wk->unk_094 < 0) {
+    if (wk->vel_y < 0) {
         if (land_pos_ck((s32) wk) == 1) {
             land_pos_set(wk);
             wk->unk_157 = 0;

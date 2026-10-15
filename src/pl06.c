@@ -232,16 +232,16 @@ void pl06_sp11(PLW *wk) {
 void pl06_sp12();
 void pl06_sp12(PLW *wk) {
     pl_rate_dir();
-    if (wk->unk_090 > 0) {
+    if (wk->vel_x > 0) {
         if (wk->frm_03 == 0) {
             pl_char_move(wk);
         }
     } else {
         wk->step += 1;
-        wk->unk_090 = 0;
-        wk->unk_098 = 0;
-        wk->unk_094 = -0x40000;
-        wk->unk_09C = -0x4C00;
+        wk->vel_x = 0;
+        wk->acc_x = 0;
+        wk->vel_y = -0x40000;
+        wk->acc_y = -0x4C00;
         pl_char_move(wk);
     }
 }
@@ -399,7 +399,7 @@ INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp48);
 void pl06_sp49();
 void pl06_sp49(PLW *wk) {
     pl_char_move(wk);
-    if (wk->unk_090 > 0) {
+    if (wk->vel_x > 0) {
         pl_rate_dir_x(wk);
     } else {
         pl_rate_clr_x(wk);
@@ -464,10 +464,10 @@ void pl06_sp54(PLW *wk) {
     pl_char_move(wk);
     pl_rate_add(wk);
     pl_rate_add(temp_s1);
-    if ((temp_s1->unk_094 < 0) && (land_pos_ck((s32) temp_s1) == 1)) {
+    if ((temp_s1->vel_y < 0) && (land_pos_ck((s32) temp_s1) == 1)) {
         pl_rate_clr(temp_s1);
     }
-    if ((wk->unk_094 < 0) && ((wk->ground_y + 8) >= wk->pos_y)) {
+    if ((wk->vel_y < 0) && ((wk->ground_y + 8) >= wk->pos_y)) {
         wk->step += 1;
         land_pos_set(wk);
         wk->pos_y += 8;
@@ -566,18 +566,18 @@ void pl06_sp67(PLW *wk) {
         temp_a2 = wk->step + 1;
         wk->step = temp_a2;
         wk->unk_157 = 1;
-        wk->unk_090 = 0x20000;
-        wk->unk_098 = 0;
-        wk->unk_094 = 0xC0000;
-        wk->unk_09C = -0xC000;
+        wk->vel_x = 0x20000;
+        wk->acc_x = 0;
+        wk->vel_y = 0xC0000;
+        wk->acc_y = -0xC000;
         rate_x_dir(wk);
-        temp_s0->unk_090 = 0x40000;
-        temp_s0->unk_098 = -0x6000;
-        temp_s0->unk_094 = 0x20000;
-        temp_s0->unk_09C = -0xC000;
+        temp_s0->vel_x = 0x40000;
+        temp_s0->acc_x = -0x6000;
+        temp_s0->vel_y = 0x20000;
+        temp_s0->acc_y = -0xC000;
         if (wk->dir != 0) {
-            temp_s0->unk_090 = -temp_s0->unk_090;
-            temp_s0->unk_098 = -temp_s0->unk_098;
+            temp_s0->vel_x = -temp_s0->vel_x;
+            temp_s0->acc_x = -temp_s0->acc_x;
         }
     }
 }

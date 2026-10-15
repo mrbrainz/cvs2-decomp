@@ -140,8 +140,8 @@ void pshl26_02_mov2(PLW *wk) {
         wk->unk_002 = 0;
         return;
     }
-    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
-    wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->unk_094);
+    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
+    wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->vel_y);
 }
 
 extern void (*pshl26_02_die_tbl__261[2])();
@@ -233,8 +233,8 @@ INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_04_mov1);
 
 void pshl26_04_mov2();
 void pshl26_04_mov2(PLW *wk) {
-    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
-    wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->unk_094);
+    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
+    wk->pos_fx_y = (s32) (wk->pos_fx_y + wk->vel_y);
 }
 
 extern void (*pshl26_04_die_tbl__385[2])();

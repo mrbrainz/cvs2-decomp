@@ -104,8 +104,8 @@ void dm25_work_mov02(PLW *wk) {
         var_a0 = (s32) (temp_v1 + 1) >> 1;
     }
     if ((var_a0 % 2) == 0) {
-        wk->unk_098 = (s32) (wk->unk_098 + 1) % 8;
-        wk->unk_088 = (s16) (M2C_FIELD(wk, s16 *, 0x94) + (s16) wk->unk_098);
+        wk->acc_x = (s32) (wk->acc_x + 1) % 8;
+        wk->unk_088 = (s16) (M2C_FIELD(wk, s16 *, 0x94) + (s16) wk->acc_x);
         wk->unk_02C = (void *) (model_work + 0x40);
     }
 }

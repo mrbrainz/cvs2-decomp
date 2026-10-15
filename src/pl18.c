@@ -182,7 +182,7 @@ void pl18_sit_k00(PLW *wk) {
         pl_atck_nml((s32) wk, 0x10);
         break;
     case 2:
-        if (wk->unk_206 & 4) {
+        if (wk->lever_act & 4) {
             pl_atck_nml((s32) wk, 0x1F);
             break;
         }
@@ -413,7 +413,7 @@ void pl18_sp31(PLW *wk) {
 void pl18_sp32();
 void pl18_sp32(PLW *wk) {
     pl_rate_dir_x(wk);
-    if (wk->unk_090 < 0) {
+    if (wk->vel_x < 0) {
         wk->step += 1;
         pl_char_set(wk, 2, wk->unk_142 + 0xA);
     }
@@ -444,7 +444,7 @@ void pl18_sp42();
 void pl18_sp42(PLW *wk) {
     wk->unk_3C0[1] -= 1;
     if ((s32) wk->unk_3C0[1] <= 0) {
-        wk->unk_09C = -0x8000;
+        wk->acc_y = -0x8000;
     }
     pl_rate_add(wk);
     if (land_pos_ck((s32) wk) == 1) {
@@ -503,7 +503,7 @@ void pl18_sp52();
 void pl18_sp52(PLW *wk) {
     pl_char_move(wk);
     pl_rate_add(wk);
-    if (wk->unk_094 <= 0) {
+    if (wk->vel_y <= 0) {
         if (jp_catch_check2(wk, 0x19) == 1) {
             wk->step += 1;
             ok_catch(wk);
@@ -588,7 +588,7 @@ INCLUDE_ASM("asm/nonmatchings/pl18", pl18_sp63);
 void pl18_sp64();
 void pl18_sp64(PLW *wk) {
     pl_rate_add();
-    if (wk->unk_094 <= 0) {
+    if (wk->vel_y <= 0) {
         wk->step += 1;
     }
     if (wk->frm_03 == 0) {
@@ -605,19 +605,19 @@ void pl18_sp65(PLW *wk) {
     if (wk->frm_03 == 2) {
         wk->step += 1;
         catch_out(wk, 0x59);
-        wk->unk_090 = -0x30000;
-        wk->unk_098 = 0;
-        wk->unk_094 = 0x50000;
-        wk->unk_09C = -0x4000;
+        wk->vel_x = -0x30000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x50000;
+        wk->acc_y = -0x4000;
         wk->unk_3C9 = 0;
         if (wk->dir != 0) {
-            temp_s0->unk_090 = 0x50000;
+            temp_s0->vel_x = 0x50000;
         } else {
-            temp_s0->unk_090 = -0x50000;
+            temp_s0->vel_x = -0x50000;
         }
-        temp_s0->unk_098 = 0;
-        temp_s0->unk_094 = -0x20000;
-        temp_s0->unk_09C = -0x8000;
+        temp_s0->acc_x = 0;
+        temp_s0->vel_y = -0x20000;
+        temp_s0->acc_y = -0x8000;
         return;
     }
     pl_char_move(wk);
@@ -865,7 +865,7 @@ M2C_UNK pl_rate_add();
 void pl18_spa6();
 void pl18_spa6(PLW *wk) {
     pl_rate_add();
-    if (wk->unk_094 <= 0) {
+    if (wk->vel_y <= 0) {
         wk->step += 1;
     }
     if (wk->frm_03 == 0) {

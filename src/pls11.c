@@ -131,10 +131,10 @@ void yami_kasu11_int(PLW *wk) {
     wk->cd = temp_s1->cd;
     temp_v1 = temp_s1->cd->anim;
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0);
-    wk->unk_090 = 0;
-    wk->unk_098 = 0;
-    wk->unk_094 = 0;
-    wk->unk_09C = 0;
+    wk->vel_x = 0;
+    wk->acc_x = 0;
+    wk->vel_y = 0;
+    wk->acc_y = 0;
     wk->unk_0A5[0] = 1;
     wk->disp_prio = (s16) temp_s1->disp_prio;
     wk->unk_002 = 1;

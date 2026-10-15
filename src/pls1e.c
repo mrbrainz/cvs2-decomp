@@ -121,7 +121,7 @@ void type04_mov_00283DE0();
 void type04_mov_00283DE0(PLW *wk) {
     ef_char_move();
     if (wk->frm_03 != 0) {
-        wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
+        wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
     }
     if (screen_lr_ck(wk) == 0) {
         wk->unk_004 += 1;
@@ -155,7 +155,7 @@ void ty05_m00(PLW *wk) {
         return;
     }
     ef_char_move();
-    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->unk_090);
+    wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
 }
 
 INCLUDE_ASM("asm/nonmatchings/pls1e", ty05_m01);
