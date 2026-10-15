@@ -143,6 +143,9 @@ void flvecOuterProduct();
 void flvecNormalize();
 void flvecApplyMatTrans();
 void flPS2SendRenderState_SCISSOR();
+int ps2McInit();
+int ps2McModuleInit();
+int ps2McSync();
 
 /* tamsnd */
 int ps2TamsndModuleInit();

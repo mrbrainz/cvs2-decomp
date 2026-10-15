@@ -108,6 +108,94 @@ static void test_mc(void) {
     sceMcOpen(0, 0, "/BASLUS-20246CVS2/SAVE.DAT", 1); mc(&r); CHECK(r < 0);
 }
 
+/* ---- memory-card glue: ps2McSync over test copies of the pshl15 wrappers (game code, still asm) ---- */
+#include "port_mc.h"
+int sceMcFormat(int, int); int sceMcFlush(int); int sceMcGetEntSpace(int, int, const char *);
+static int glue_issued;
+/* As in pshl15: refuse while a command is pending, issue (up to 5 tries), record cmd/args, arm 5 retries. */
+static int glue_arm(int cmd) {
+    glue_issued++;
+    Ps2_card_work.cmd = cmd;
+    if (!Ps2_card_work.retry) Ps2_card_work.retry = 5;
+    return 0;
+}
+#define BUSY() if (Ps2_card_work.cmd) return -1
+int ps2McGetInfo(int port, int slot) {
+    BUSY(); unsigned char *s = Ps2_slot_work[port & 1];
+    if (sceMcGetInfo(port, slot, (int *)s, (int *)(s + 4), (int *)(s + 8))) return -1;
+    Ps2_card_work.port = port; Ps2_card_work.slot = slot; return glue_arm(1);
+}
+static int glue_ps(int cmd, int r, int port, int slot, const char *name) {
+    if (r) return -1;
+    Ps2_card_work.port = port; Ps2_card_work.slot = slot; Ps2_card_work.name = name; return glue_arm(cmd);
+}
+int ps2McChdir(int port, int slot, const char *name) { BUSY(); return glue_ps(0xC, sceMcChdir(port, slot, name, 0), port, slot, name); }
+int ps2McMkdir(int port, int slot, const char *name) { BUSY(); return glue_ps(0xB, sceMcMkdir(port, slot, name), port, slot, name); }
+int ps2McDelete(int port, int slot, const char *name) { BUSY(); return glue_ps(0xF, sceMcDelete(port, slot, name), port, slot, name); }
+int ps2McGetEntSpace(int port, int slot, const char *name) { BUSY(); return glue_ps(0x12, sceMcGetEntSpace(port, slot, name), port, slot, name); }
+int ps2McFormat(int port, int slot) { BUSY(); return glue_ps(0x10, sceMcFormat(port, slot), port, slot, 0); }
+int ps2McGetDir(int port, int slot, const char *name, int maxent, void *table) {
+    BUSY(); if (glue_ps(0xD, sceMcGetDir(port, slot, name, 0, maxent, table), port, slot, name)) return -1;
+    Ps2_card_work.maxent = maxent; Ps2_card_work.table = table; return 0;
+}
+int ps2McOpen(int port, int slot, const char *name, int mode) {
+    BUSY(); if (port >= 2 || slot > 0) return -1;
+    if (glue_ps(2, sceMcOpen(port, slot, name, mode), port, slot, name)) return -1;
+    Ps2_card_work.mode = mode; return 0;
+}
+static int glue_fd(int cmd, int r, int fd) { if (r) return -1; Ps2_card_work.fd = fd; return glue_arm(cmd); }
+int ps2McClose(int fd) { BUSY(); return glue_fd(3, sceMcClose(fd), fd); }
+int ps2McFlush(int fd) { BUSY(); return glue_fd(0xA, sceMcFlush(fd), fd); }
+int ps2McSeek(int fd, int off, int whence) {
+    BUSY(); if (glue_fd(4, sceMcSeek(fd, off, whence), fd)) return -1;
+    Ps2_card_work.offset = off; Ps2_card_work.whence = whence; return 0;
+}
+static int glue_rw(int cmd, int r, int fd, void *buf, int size) {
+    if (glue_fd(cmd, r, fd)) return -1;
+    Ps2_card_work.buf = buf; Ps2_card_work.size = size; return 0;
+}
+int ps2McRead(int fd, void *buf, int size) { BUSY(); return glue_rw(5, sceMcRead(fd, buf, size), fd, buf, size); }
+int ps2McWrite(int fd, void *buf, int size) { BUSY(); return glue_rw(6, sceMcWrite(fd, buf, size), fd, buf, size); }
+
+static void test_mc_glue(void) {
+    char data[200], back[200]; unsigned char tbl[4][64]; int fd, i;
+    PS2_CARD_WORK *w = &Ps2_card_work;
+    for (i = 0; i < 200; i++) data[i] = (char)(i * 3 + 1);
+    CHECK(ps2McModuleInit() == 1);
+    w->cmd = 7; Ps2_slot_work[1][3] = 9;
+    CHECK(ps2McInit() == 1 && w->cmd == 0 && Ps2_slot_work[1][3] == 0);
+    CHECK(ps2McSync(0) == 0 && ps2McSync(1) == 0); /* nothing pending */
+
+    CHECK(ps2McGetInfo(1, 0) == 0 && w->retry == 5);
+    CHECK(ps2McGetInfo(1, 0) == -1);                /* busy until synced */
+    CHECK(ps2McSync(0) == 0 && w->cmd == 0 && w->retry == 0 && w->result == 0);
+    CHECK(*(int *)Ps2_slot_work[1] == 2);           /* PS2 card */
+    ps2McMkdir(1, 0, "/BASLUS-20246GLUE"); CHECK(ps2McSync(1) == 0);
+    ps2McOpen(1, 0, "/BASLUS-20246GLUE/DATA", 0x203); CHECK(ps2McSync(1) == 0 && (fd = w->result) >= 0);
+    ps2McWrite(fd, data, 200); CHECK(ps2McSync(0) == 0 && w->result == 200);
+    ps2McClose(fd); CHECK(ps2McSync(1) == 0);
+    ps2McOpen(1, 0, "/BASLUS-20246GLUE/DATA", 1); CHECK(ps2McSync(1) == 0 && (fd = w->result) >= 0);
+    ps2McSeek(fd, 50, 0); CHECK(ps2McSync(1) == 0 && w->result == 50);
+    ps2McRead(fd, back, 150); CHECK(ps2McSync(1) == 0 && w->result == 150 && !memcmp(data + 50, back, 150));
+    ps2McClose(fd); CHECK(ps2McSync(1) == 0);
+    ps2McGetDir(1, 0, "/BASLUS-20246GLUE/*", 4, tbl);
+    CHECK(ps2McSync(1) == 0 && w->result == 1 && !strcmp((char *)tbl[0] + 32, "DATA"));
+    ps2McGetEntSpace(1, 0, "/BASLUS-20246GLUE"); CHECK(ps2McSync(1) == 0 && w->cmd == 0);
+
+    /* Missing file: -4 each time, re-issued until the 5 tries run out. */
+    glue_issued = 0;
+    ps2McOpen(1, 0, "/BASLUS-20246GLUE/NOPE", 1);
+    CHECK(ps2McSync(0) == -1 && w->retry == 4 && w->cmd == 2); /* non-blocking: re-issued, busy */
+    CHECK(ps2McSync(1) == 1 && w->result == -4 && w->cmd == 0 && w->retry == 0 && glue_issued == 5);
+    /* Mkdir of an existing dir fails (-4) the same way; Delete of a non-empty dir fails with != 0. */
+    ps2McMkdir(1, 0, "/BASLUS-20246GLUE"); CHECK(ps2McSync(1) == 1 && w->result == -4);
+    ps2McDelete(1, 0, "/BASLUS-20246GLUE"); CHECK(ps2McSync(1) == 1 && w->result < 0);
+    /* Bad port: the wrapper refuses, nothing is pending. */
+    CHECK(ps2McOpen(2, 0, "/X", 1) == -1 && ps2McSync(1) == 0 && w->cmd == 0);
+    ps2McDelete(1, 0, "/BASLUS-20246GLUE/DATA"); CHECK(ps2McSync(1) == 0);
+    ps2McDelete(1, 0, "/BASLUS-20246GLUE"); CHECK(ps2McSync(1) == 0);
+}
+
 static void test_fileio_pad_clock(const char *dir) {
     char path[512], back[8]; unsigned char pad[32], clk[8]; int fd; FILE *f;
     snprintf(path, sizeof path, "host0:%s/log.txt", dir);
@@ -182,6 +270,7 @@ int main(void) {
     setenv("PORT_SAVE_DIR", save, 1);
     test_afs(dir);
     test_mc();
+    test_mc_glue();
     test_fileio_pad_clock(dir);
     test_flfile(dir);
     test_mem();

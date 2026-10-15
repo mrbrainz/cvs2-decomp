@@ -34,10 +34,12 @@ Needs clang (Apple clang works) and python3.
   `AFS0n.AFS` unless rebound by `ADXF_LoadPartitionNw`; synchronous reads, 2048-byte sectors);
   `sceOpen/Lseek/Write/Close` to host paths (`host0:` as-is, `cdrom0:\X;1` under the disc dir);
   `sceMc*` to `$PORT_SAVE_DIR/mc<port>/` (default `save`), async calls complete at once and report via `sceMcSync`.
+- `shims/host_mcglue.c`: flib memcard glue (ps2McModuleInit no-op, ps2McInit, ps2McSync retry/poll over `Ps2_card_work`,
+  layout in `include/port_mc.h`); the ps2Mc* per-call wrappers are game code (pshl15).
 - `tests/test_host_pad.c` (`make test`): synthetic 0x79 buffers -> tarpad_root (settle, edges, pressure threshold,
   opposing directions, sticks + dead zone, disconnect), flpad edges/hold counters.
 - `tests/test_host_math.c` (`make test`): flib math vs hand-computed results.
-- `tests/test_host_io.c` (`make test`): AFS reads, save round-trip, GetDir, fileio, pad buffer, RTC, flib memory (alignment, frame release, TmpBuff flush).
+- `tests/test_host_io.c` (`make test`): AFS reads, save round-trip, GetDir, fileio, memcard glue (round-trip, retries, bad port), pad buffer, RTC, flib memory (alignment, frame release, TmpBuff flush).
   `PORT_REAL_DISC=../disc/PS2 ./build/test_host_io` also compares AFS01 entry 0 with the real disc.
 - `tools/port_report.py`: compiles each TU, collects symbols with `nm`, writes the report.
 

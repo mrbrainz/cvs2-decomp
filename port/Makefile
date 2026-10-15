@@ -20,7 +20,7 @@ SHIM_OBJS := $(patsubst shims/%.c,$(BUILD)/shims/%.o,$(SHIM_SRCS))
 
 all: report
 
-$(BUILD)/shims/%.o: shims/%.c include/port_log.h include/port_host.h include/port_pad.h
+$(BUILD)/shims/%.o: shims/%.c include/port_log.h include/port_host.h include/port_pad.h include/port_mc.h
 	@mkdir -p $(dir $@)
 	$(CC) $(SHIM_CFLAGS) -c $< -o $@
 

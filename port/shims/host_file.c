@@ -208,7 +208,7 @@ int sceMcGetInfo(int port, int slot, int *type, int *free_, int *format) {
 }
 
 int sceMcFormat(int port, int slot) { (void)slot; char r[512]; mc_root(port, r, sizeof r); mkdirs(r); return mc_done(16, 0); }
-int sceMcGetEntSpace(int port, int slot, const char *path) { (void)port; (void)slot; (void)path; return mc_done(0x80, 8000); }
+int sceMcGetEntSpace(int port, int slot, const char *path) { (void)port; (void)slot; (void)path; return mc_done(0x12, 8000); }
 
 int sceMcMkdir(int port, int slot, const char *name) {
     char p[512]; (void)slot;

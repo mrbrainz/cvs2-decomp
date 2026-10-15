@@ -17,7 +17,7 @@ So the port cannot reuse any flib C: every hardware-facing call is shimmed by na
 | **Memory** | flAllocMemory, flAllocMemoryS, flGetFrame, flReleaseFrame, flMemcpy, flMemset, flCompact, flPS2GetSystemMemoryHandle, flPS2GetSystemBuffAdrs, flPS2ReleaseSystemMemory, flPS2SystemTmpBuffInit/Flush, flPS2GetSystemTmpBuff (13) | Thin wrappers: `fms*(&flFMS, ...)` frame heap, `mfl*`->`plmem*(sysmemmgr)` handles; TmpBuff = 2x 512 KB ring in `flPs2State+0x3D4..0x3E8`, waits on flFlip when full. **Shimmed (host_mem.c)**: frame heap per fms* asm; handles at fl* level (malloc, flCompact no-op); TmpBuff overflow = abort (PS2 hangs). |
 | **Math** | flmat* (25), flvec* (7), flSin/Cos/Tan/ArcTan/Pow/Sqrt/SinCos/RoundOff, flmatrMakeProjection/Viewport, flPS2MakeClipProjection (~40) | Pure VU0/FPU math. **Shimmed (host_math.c)**, conventions below; tested in tests/test_host_math.c. |
 | **Pad** | tarPADInit/Read, PADRead_for_PS2 (612 instrs), pad_port_open, ps2PADWorkClear, tarPADFixedAnalogSelectSwitch, mlPADConfigSetACRtoXX, flupdate_pad_* (3), mlPADFixedAnalogSelectSwitch, padconf_setup_depth (12) | Decodes scePadRead into `tarpad_root`. **Shimmed (host_paddec.c)** with Set_Interface_Type/update_pad_stick_dir/lever_analog_to_digital (set_136DB0); see Pad decode below. |
-| **Memcard glue** | ps2McInit, ps2McModuleInit, ps2McSync (3) | Over sceMc* (shimmed). |
+| **Memcard glue** | ps2McInit, ps2McModuleInit, ps2McSync (3) | Over sceMc* (shimmed). **Shimmed (host_mcglue.c)**, state `Ps2_card_work` in include/port_mc.h; tested in tests/test_host_io.c. |
 | **Graphics: DMA/VIF/GIF** | flPS2Dma* (10), flPS2VIF1* (9), flPS2GIFSetDma, flPS2StoreImage, flUpdateSSPalette, flpsAddQueue, flps0600/0D00/0F00 (~27) | Packet building; the port replaces it, not emulates it. |
 | **Graphics: render state/frame** | flSetRenderState (492), flGetRenderState, flPS2SendRenderState_* (5), flPS2InitRenderState, Set/GetClearColor, flBegin/EndRender, flClear, flFlip, flInitialize (688), flPS2SetDispalyXY, interrupt (~19) | -> SDL/GL frame + state. |
 | **Graphics: VRAM/texture** | flPS2Vram* / list mgmt (13), texture & palette handles, lock/unlock, Conv4/8to32 swizzles, flReloadTexture, flCreateTextureFromMemory, plMEMSet*ContextFromThd (~38) | Swizzle code is pure and testable; handles map to host textures. |
@@ -36,7 +36,13 @@ So the port cannot reuse any flib C: every hardware-facing call is shimmed by na
 3. **Math** (done): 40 functions in host_math.c (see Math conventions).
 4. **Pad decode** (done): host_paddec.c, tests/test_host_pad.c. mlPADGetALL/flPADACRConf (mflinit, game glue, asm) still
    copy tarpad_root -> flpad_root; they need matching or shimming before input reaches game logic.
-5. **Memcard glue** (3, trivial over sceMc*).
+5. **Memcard glue** (done): host_mcglue.c. The per-call wrappers ps2McOpen/Read/Write/... are game code (pshl15, asm):
+   they refuse while `Ps2_card_work.cmd` != 0, issue sceMc*, store cmd (sceMcFunc no.) + args, and arm retry=5 if 0.
+   ps2McSync(wait): cmd 0 -> 0; polls sceMcSync(1, &cmd, &result) (wait=0: != 1 -> -1; wait!=0: loop);
+   error (result < 0; != 0 for Close/Flush/Delete/Format; GetInfo < -2) -> retry--, re-issue via the wrapper, -1
+   (wait loops); retries gone -> cmd=0, 1; success -> cmd=retry=0, 0. GetInfo -1/-2 -> cmd=0, 1.
+   ps2McInit loops sceMcInit while -101, clears Ps2_card_work/Ps2_slot_work, 1. ps2McModuleInit loads IRX on
+   the PS2, host no-op returning 1. Host sceMcGetEntSpace now reports cmd 0x12 (was 0x80).
 6. **Render frame/state + texture/VRAM** -> SDL2/GL backend (flInitialize, flFlip, flClear, render state, texture handles + swizzles).
 7. **Clay/material/AddMatrix** model pipeline, last: largest, and needs the AMO/clay format (NOTES "Asset formats", tools/clay.py).
 
