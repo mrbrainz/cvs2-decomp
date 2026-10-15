@@ -52,7 +52,20 @@ void pl1d_win2(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_win3);
 
-INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_win4);
+void pl1d_win4();
+void pl1d_win4(PLW *wk) {
+    struct { s8 p[0x1fc]; s16 v; } *fa_wk_1FC;
+    s16 temp_v0;
+
+    fa_wk_1FC = (void *)wk;
+    temp_v0 = fa_wk_1FC->v;
+    if (temp_v0 == 0) {
+        score_wait_wait(wk);
+    } else {
+        fa_wk_1FC->v = (s16) (temp_v0 - 1);
+    }
+    pl_char_move(wk);
+}
 
 extern void (*pl1d_appear_tbl__88[2])();
 void pl1d_appear();

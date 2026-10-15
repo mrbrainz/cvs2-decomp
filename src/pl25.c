@@ -40,7 +40,20 @@ void pl25_win1(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl25", pl25_win2);
 
-INCLUDE_ASM("asm/nonmatchings/pl25", pl25_win3);
+void pl25_win3();
+void pl25_win3(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    s16 temp_v0;
+
+    fa_wk_1C = (void *)wk;
+    temp_v0 = fa_wk_1C->v;
+    if (temp_v0 == 0) {
+        score_wait_wait(wk);
+        return;
+    }
+    fa_wk_1C->v = (s16) (temp_v0 - 1);
+    pl_char_move(wk);
+}
 
 void pl25_appear(PLW *wk) {
     pl25_appear_tbl__72[wk->step]();
@@ -633,7 +646,22 @@ void pl25_sp8(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl25", pl25_sp80);
 
-INCLUDE_ASM("asm/nonmatchings/pl25", pl25_sp81);
+void pl25_sp81();
+void pl25_sp81(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    s16 temp_v1;
+
+    fa_wk_1C = (void *)wk;
+    pl_char_move(wk);
+    temp_v1 = fa_wk_1C->v;
+    if (temp_v1 <= 0) {
+        if ((s8) wk->frm_flags < 0) {
+            pl_to_normal(wk);
+        }
+    } else {
+        fa_wk_1C->v = (s16) (temp_v1 - 1);
+    }
+}
 
 extern void (*pl25_sp9_tbl__748[])();
 void pl25_sp9();

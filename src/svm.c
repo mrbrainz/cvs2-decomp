@@ -101,4 +101,36 @@ INCLUDE_ASM("asm/nonmatchings/svm", dc13_mv0b);
 
 INCLUDE_ASM("asm/nonmatchings/svm", dc13_mv0c);
 
-INCLUDE_ASM("asm/nonmatchings/svm", dc13_mv0d);
+extern s8 req_flag;
+void dc13_mv0d();
+void dc13_mv0d(void *arg0) {
+    struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
+    struct { s8 p[0x38]; s32 v; } *fa_arg0_38;
+    struct { s8 p[0x60]; s32 v; } *fa_arg0_60;
+    struct { s8 p[0x64]; s32 v; } *fa_arg0_64;
+    struct { s8 p[0x68]; s32 v; } *fa_arg0_68;
+    struct { s8 p[0x6c]; s32 v; } *fa_arg0_6C;
+    struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
+    struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
+    fa_arg0_4 = (void *)arg0;
+    fa_arg0_2 = (void *)arg0;
+    fa_arg0_6C = (void *)arg0;
+    fa_arg0_68 = (void *)arg0;
+    fa_arg0_64 = (void *)arg0;
+    fa_arg0_60 = (void *)arg0;
+    fa_arg0_38 = (void *)arg0;
+    fa_arg0_28 = (void *)arg0;
+    if (fa_arg0_4->v == 0) {
+        fa_arg0_2->v = 0;
+        if (req_flag != 0) {
+            fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
+            fa_arg0_2->v = 1;
+            fa_arg0_28->v = 0x40421;
+            fa_arg0_38->v = 0xC10E6666;
+            fa_arg0_60->v = 0x3F000000;
+            fa_arg0_64->v = 0;
+            fa_arg0_68->v = 0;
+            fa_arg0_6C->v = 0;
+        }
+    }
+}

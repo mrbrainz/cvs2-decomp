@@ -94,7 +94,24 @@ void type03_mov_002ACFA0(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl1e", type03_die_002AD020);
+void type03_die_002AD020();
+void type03_die_002AD020(PLW *wk) {
+    struct { s8 p[0x3ac]; s32 v; } *fa_temp_a1_3AC;
+    struct { s8 p[0x3d4]; s32 v; } *fa_temp_a1_3D4;
+    PLW *temp_a1;
+
+    temp_a1 = wk->owner;
+
+    fa_temp_a1_3D4 = (void *)temp_a1;
+
+    fa_temp_a1_3AC = (void *)temp_a1;
+    wk->unk_004 += 1;
+    if (M2C_FIELD(temp_a1, PLW **, 0x3AC) == wk) {
+        fa_temp_a1_3AC->v = 0;
+    }
+    fa_temp_a1_3D4->v = 0;
+    temp_a1->unk_1D6 -= 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl1e", type03_pos_set_002AD060);
 

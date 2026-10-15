@@ -72,7 +72,23 @@ INCLUDE_ASM("asm/nonmatchings/pl28", pl28_appear0);
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_appear1);
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_appear2);
+void pl28_appear2();
+void pl28_appear2(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    s16 temp_v0;
+
+    fa_wk_1C = (void *)wk;
+    temp_v0 = fa_wk_1C->v;
+    if (temp_v0 != 0) {
+        fa_wk_1C->v = (s16) (temp_v0 - 1);
+    }
+    if ((fa_wk_1C->v == 0) && ((s8) wk->frm_flags < 0)) {
+        wk->step += 1;
+        pl_char_set(wk, 0, 0x50);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 void pl28_appear3();
 void pl28_appear3(PLW *wk) {

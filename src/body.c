@@ -257,6 +257,25 @@ INCLUDE_ASM("asm/nonmatchings/body", suv_disp_timer);
 
 INCLUDE_ASM("asm/nonmatchings/body", edit_player_set);
 
-INCLUDE_ASM("asm/nonmatchings/body", pl_gauge_recover);
+M2C_UNK super_calc(PLW *, M2C_UNK);
+void pl_gauge_recover();
+void pl_gauge_recover(s32 arg0) {
+    struct { s8 p[0x556]; s16 v; } *fa_temp_s0_556;
+    PLW *temp_s0;
+    s16 temp_v1;
+
+    temp_s0 = &player_work[arg0];
+
+    fa_temp_s0_556 = (void *)temp_s0;
+    temp_v1 = fa_temp_s0_556->v;
+    if (temp_v1 != 0) {
+        fa_temp_s0_556->v = (s16) (temp_v1 - 1);
+        return;
+    }
+    super_calc(temp_s0, 1);
+    if (temp_s0->unk_208 == 0) {
+        sp_gauge_up(temp_s0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/body", training_check);

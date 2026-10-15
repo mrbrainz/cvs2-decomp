@@ -60,7 +60,20 @@ void ty00_m01_00277030(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls08", ty00_m02_002770B0);
+void ty00_m02_002770B0();
+void ty00_m02_002770B0(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    s16 temp_a0;
+
+    fa_wk_1C = (void *)wk;
+    ef_char_move();
+    temp_a0 = fa_wk_1C->v;
+    fa_wk_1C->v = (s16) (temp_a0 - 1);
+    if (temp_a0 == 0) {
+        wk->unk_005 += 1;
+        fa_wk_1C->v = 0x1E;
+    }
+}
 
 void ty00_m03_00277100();
 void ty00_m03_00277100(PLW *wk) {

@@ -42,7 +42,23 @@ INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_sp_calc_ss);
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_sp_calc_as);
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_pos_add);
+void dm09_pos_add();
+void dm09_pos_add(void *arg0, void *arg1, void *arg2) {
+    struct { s8 p[0x4]; f32 v; } *fa_arg0_4;
+    struct { s8 p[0x8]; f32 v; } *fa_arg0_8;
+    struct { s8 p[0x4]; f32 v; } *fa_arg1_4;
+    struct { s8 p[0x8]; f32 v; } *fa_arg1_8;
+    fa_arg1_8 = (void *)arg1;
+    fa_arg1_4 = (void *)arg1;
+    fa_arg0_8 = (void *)arg0;
+    fa_arg0_4 = (void *)arg0;
+    M2C_FIELD(arg0, f32 *, 0) = (f32) (M2C_FIELD(arg0, f32 *, 0) + M2C_FIELD(arg1, f32 *, 0));
+    M2C_FIELD(arg1, f32 *, 0) = (f32) (M2C_FIELD(arg1, f32 *, 0) + M2C_FIELD(arg2, f32 *, 0));
+    fa_arg0_4->v = (f32) (fa_arg0_4->v + fa_arg1_4->v);
+    fa_arg1_4->v = (f32) (fa_arg1_4->v + M2C_FIELD(arg2, f32 *, 4));
+    fa_arg0_8->v = (f32) (fa_arg0_8->v + fa_arg1_8->v);
+    fa_arg1_8->v = (f32) (fa_arg1_8->v + M2C_FIELD(arg2, f32 *, 8));
+}
 
 void dm09_round_set();
 void dm09_round_set(PLW *wk) {

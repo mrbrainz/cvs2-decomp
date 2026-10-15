@@ -256,7 +256,29 @@ void pl2f_appear3(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", vs2a_appear0);
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", vs2a_appear1);
+void vs2a_appear1();
+void vs2a_appear1(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    s16 temp_v1;
+
+    fa_wk_1C = (void *)wk;
+    if (Sys->unk_13F[3] == 0) {
+        temp_v1 = fa_wk_1C->v - 1;
+        fa_wk_1C->v = temp_v1;
+        if ((s16) temp_v1 <= 0) {
+            wk->step += 1;
+            wk->unk_157 = 1;
+            fa_wk_1C->v = 0;
+            wk->unk_090 = -0x8E666;
+            wk->unk_098 = 0;
+            wk->unk_094 = 0x58000;
+            wk->unk_09C = -0x4000;
+            CpSnd_pl_vo_Req(wk, 0xD);
+            CpSnd_cm_vo_Req(wk, 0x3C);
+            rate_x_dir(wk);
+        }
+    }
+}
 
 M2C_UNK pl_rate_add(PLW *);
 void vs2a_appear2();

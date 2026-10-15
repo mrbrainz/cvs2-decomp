@@ -92,7 +92,26 @@ INCLUDE_ASM("asm/nonmatchings/pl02", pl02_nml_p00);
 
 INCLUDE_ASM("asm/nonmatchings/pl02", pl02_nml_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl02", pl02_nml_k02);
+void pl02_nml_k02();
+void pl02_nml_k02(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    fa_wk_1C = (void *)wk;
+    pl_atck_move();
+    if (wk->unk_549 == 0) {
+        if (M2C_FIELD(wk, u16 *, 0x204) & 0x10) {
+            fa_wk_1C->v = 1;
+        }
+        if (wk->frm_03 != 0) {
+            if (fa_wk_1C->v != 0) {
+                fa_wk_1C->v = 0;
+                wk->step += 1;
+                pl_atck_nml((s32) wk, 0x23);
+                return;
+            }
+            wk->step = 1;
+        }
+    }
+}
 
 void pl02_nml_k03();
 void pl02_nml_k03(PLW *wk) {

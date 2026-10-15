@@ -62,7 +62,20 @@ void pl23_win3(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_win4);
+void pl23_win4();
+void pl23_win4(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    s16 temp_v0;
+
+    fa_wk_1C = (void *)wk;
+    temp_v0 = fa_wk_1C->v;
+    if (temp_v0 == 0) {
+        score_wait_wait(wk);
+        return;
+    }
+    fa_wk_1C->v = (s16) (temp_v0 - 1);
+    pl_char_move(wk);
+}
 
 extern void (*pl23_appear_tbl__75[])();
 extern void (*vs04_appear_tbl__76[])();

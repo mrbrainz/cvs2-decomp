@@ -158,7 +158,23 @@ void ty02_app01_001E2020(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", ty02_app02_001E2090);
+void ty02_app02_001E2090();
+void ty02_app02_001E2090(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    struct { s8 p[0x1e]; s16 v; } *fa_wk_1E;
+    s16 temp_a0;
+
+    fa_wk_1E = (void *)wk;
+    fa_wk_1C = (void *)wk;
+    pl_char_move(wk);
+    temp_a0 = fa_wk_1C->v;
+    fa_wk_1C->v = (s16) (temp_a0 - 1);
+    if (temp_a0 == 0) {
+        wk->unk_3C9 += 1;
+        fa_wk_1E->v = 1;
+        fa_wk_1C->v = 0x1E;
+    }
+}
 
 void ty02_app03_001E20E0();
 void ty02_app03_001E20E0(PLW *wk) {

@@ -59,7 +59,44 @@ INCLUDE_ASM("asm/nonmatchings/pshl14", pshl14_00_int);
 
 INCLUDE_ASM("asm/nonmatchings/pshl14", pshl14_00_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pshl14", pshl14_00_die);
+void pshl14_00_die();
+void pshl14_00_die(PLW *wk) {
+    struct { s8 p[0x3ac]; s32 v; } *fa_temp_a1_3AC;
+    struct { s8 p[0x3ac]; s32 v; } *fa_temp_a2_3AC;
+    PLW *temp_a1;
+    PLW *temp_a2;
+    u8 *temp_v1;
+
+    temp_a1 = wk->owner;
+
+    fa_temp_a1_3AC = (void *)temp_a1;
+    temp_a2 = temp_a1->opp;
+    fa_temp_a2_3AC = (void *)temp_a2;
+    if (wk->unk_153 != 0) {
+        wk->unk_004 = 1;
+        wk->unk_153 = 0;
+        temp_v1 = temp_a1->cd->anim;
+        shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 3);
+        wk->unk_090 = -0x20000;
+        wk->unk_098 = 0;
+        wk->unk_094 = 0x20000;
+        wk->unk_09C = -0x8000;
+        if (wk->dir == 0) {
+            wk->unk_090 = -wk->unk_090;
+        }
+    } else {
+        if (wk->unk_14F[2] != 0) {
+            temp_a2->unk_1D6 -= 1;
+            if (M2C_FIELD(temp_a2, PLW **, 0x3AC) == wk) {
+                fa_temp_a2_3AC->v = 0;
+            }
+        } else {
+            temp_a1->unk_1D6 -= 1;
+            fa_temp_a1_3AC->v = 0;
+        }
+        wk->unk_004 += 1;
+    }
+}
 
 void pshl14_ers(PLW *wk) {
     Push_hitck();
@@ -93,7 +130,45 @@ INCLUDE_ASM("asm/nonmatchings/pshl14", pshl14_06_int);
 
 INCLUDE_ASM("asm/nonmatchings/pshl14", pshl14_06_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pshl14", pshl14_06_die);
+void pshl14_06_die();
+void pshl14_06_die(PLW *wk) {
+    struct { s8 p[0x3ac]; s32 v; } *fa_temp_a1_3AC;
+    struct { s8 p[0x3ac]; s32 v; } *fa_temp_a2_3AC;
+    PLW *temp_a1;
+    PLW *temp_a2;
+    u8 *temp_v1;
+
+    temp_a1 = wk->owner;
+
+    fa_temp_a1_3AC = (void *)temp_a1;
+    temp_a2 = temp_a1->opp;
+    fa_temp_a2_3AC = (void *)temp_a2;
+    if (wk->unk_153 != 0) {
+        wk->unk_004 = 1;
+        wk->unk_153 = 0;
+        temp_v1 = temp_a1->cd->anim;
+        shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 3);
+        wk->unk_090 = -0x20000;
+        wk->unk_098 = 0;
+        wk->unk_094 = 0x20000;
+        wk->unk_09C = -0x8000;
+        if (wk->dir == 0) {
+            wk->unk_090 = -wk->unk_090;
+            wk->unk_098 = -wk->unk_098;
+        }
+    } else {
+        if (wk->unk_14F[2] != 0) {
+            temp_a2->unk_1D6 -= 1;
+            if (M2C_FIELD(temp_a2, PLW **, 0x3AC) == wk) {
+                fa_temp_a2_3AC->v = 0;
+            }
+        } else {
+            temp_a1->unk_1D6 -= 1;
+            fa_temp_a1_3AC->v = 0;
+        }
+        wk->unk_004 += 1;
+    }
+}
 
 extern void (*pshl14_08_jmp_tbl__197[])();
 void pshl14_08_move();
@@ -105,7 +180,45 @@ INCLUDE_ASM("asm/nonmatchings/pshl14", pshl14_08_int);
 
 INCLUDE_ASM("asm/nonmatchings/pshl14", pshl14_08_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pshl14", pshl14_08_die);
+void pshl14_08_die();
+void pshl14_08_die(PLW *wk) {
+    struct { s8 p[0x3ac]; s32 v; } *fa_temp_a1_3AC;
+    struct { s8 p[0x3ac]; s32 v; } *fa_temp_a2_3AC;
+    PLW *temp_a1;
+    PLW *temp_a2;
+    u8 *temp_v1;
+
+    temp_a1 = wk->owner;
+
+    fa_temp_a1_3AC = (void *)temp_a1;
+    temp_a2 = temp_a1->opp;
+    fa_temp_a2_3AC = (void *)temp_a2;
+    if (wk->unk_153 != 0) {
+        wk->unk_004 = 1;
+        wk->unk_153 = 0;
+        temp_v1 = temp_a1->cd->anim;
+        shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 3);
+        wk->unk_090 = -0x20000;
+        wk->unk_098 = 0;
+        wk->unk_094 = 0x20000;
+        wk->unk_09C = -0x8000;
+        if (wk->dir == 0) {
+            wk->unk_090 = -wk->unk_090;
+            wk->unk_098 = -wk->unk_098;
+        }
+    } else {
+        if (wk->unk_14F[2] != 0) {
+            temp_a2->unk_1D6 -= 1;
+            if (M2C_FIELD(temp_a2, PLW **, 0x3AC) == wk) {
+                fa_temp_a2_3AC->v = 0;
+            }
+        } else {
+            temp_a1->unk_1D6 -= 1;
+            fa_temp_a1_3AC->v = 0;
+        }
+        wk->unk_004 += 1;
+    }
+}
 
 extern void (*pshl14_0a_jmp_tbl__245[])();
 void pshl14_0a_move();

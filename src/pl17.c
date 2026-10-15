@@ -222,7 +222,25 @@ void vs12_appear1_00210CC0(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl17", vs12_appear2);
+void vs12_appear2();
+void vs12_appear2(PLW *wk) {
+    struct { s8 p[0x1fc]; s16 v; } *fa_wk_1FC;
+    s8 temp_v0;
+
+    fa_wk_1FC = (void *)wk;
+    temp_v0 = wk->frm_03;
+    if (temp_v0 != 0) {
+        fa_wk_1FC->v = pl_speech(wk, (s8) (s8) temp_v0);
+        wk->frm_03 = 0;
+    }
+    fa_wk_1FC->v = (s16) (fa_wk_1FC->v - 1);
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        pl_char_set(wk, 0, 0x53);
+        fa_wk_1FC->v = (s16) (fa_wk_1FC->v + 0xA);
+    }
+}
 
 void vs12_appear3();
 void vs12_appear3(PLW *wk) {

@@ -131,7 +131,27 @@ void pl1b_jatck00(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_jatck01);
 
-INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_jatck02);
+void pl1b_jatck02();
+void pl1b_jatck02(PLW *wk) {
+    struct { s8 p[0x1fc]; s16 v; } *fa_wk_1FC;
+    s16 temp_v1;
+
+    fa_wk_1FC = (void *)wk;
+    temp_v1 = fa_wk_1FC->v;
+    if (temp_v1 != 0) {
+        fa_wk_1FC->v = (s16) (temp_v1 - 1);
+        return;
+    }
+    if ((s8) wk->frm_flags < 0) {
+        if (pl_sit_ck() == 1) {
+            pl_to_sit(wk);
+            return;
+        }
+        pl_to_normal(wk);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_jatck_set);
 
@@ -178,7 +198,39 @@ INCLUDE_ASM("asm/nonmatchings/pl1b", com_sp_elect_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl1b", com_sp_provoke_ck_00221690);
 
-INCLUDE_ASM("asm/nonmatchings/pl1b", em1b_special_ck);
+s32 em1b_special_ck();
+s32 em1b_special_ck(void *arg0) {
+    struct { s8 p[0x1af]; s8 v; } *fa_arg0_1AF;
+    struct { s8 p[0x200]; u16 v; } *fa_arg0_200;
+    u16 temp_v0;
+
+    fa_arg0_200 = (void *)arg0;
+    fa_arg0_1AF = (void *)arg0;
+    temp_v0 = fa_arg0_200->v;
+    switch (temp_v0) {
+    case 5:
+    case 9:
+        fa_arg0_1AF->v = 0;
+        /* fallthrough */
+    case 0:
+    case 1:
+    case 2:
+    case 6:
+    case 8:
+        return 1;
+    case 4:
+        fa_arg0_200->v = 3U;
+        return em_super_ck();
+    case 10:
+        fa_arg0_1AF->v = 0;
+        /* fallthrough */
+    case 3:
+    case 7:
+        return em_super_ck();
+    default:
+        return 0;
+    }
+}
 
 void em1b_special(PLW *wk) {
     pl1b_special(wk);

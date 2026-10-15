@@ -132,7 +132,27 @@ void pl0e_jatck02(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_jatck03);
+void pl0e_jatck03();
+void pl0e_jatck03(PLW *wk) {
+    struct { s8 p[0x1fc]; s16 v; } *fa_wk_1FC;
+    s16 temp_v1;
+
+    fa_wk_1FC = (void *)wk;
+    temp_v1 = fa_wk_1FC->v;
+    if (temp_v1 != 0) {
+        fa_wk_1FC->v = (s16) (temp_v1 - 1);
+        return;
+    }
+    if ((s8) wk->frm_flags < 0) {
+        if (pl_sit_ck() == 1) {
+            pl_to_sit(wk);
+            return;
+        }
+        pl_to_normal(wk);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_jatck_set);
 
@@ -627,7 +647,45 @@ INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_sp074);
 
 INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_sp075);
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_sp076);
+void pl0e_sp076();
+void pl0e_sp076(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    s16 temp_v0;
+
+    fa_wk_1C = (void *)wk;
+    temp_v0 = fa_wk_1C->v;
+    if (temp_v0 != 0) {
+        fa_wk_1C->v = (s16) (temp_v0 - 1);
+        if (fa_wk_1C->v <= 0) {
+            wk->unk_195[3] = 1;
+            wk->unk_153 = 0;
+            wk->unk_240[5] = 0;
+            wk->unk_01C[6] = 1;
+        }
+    }
+    if (wk->unk_549 == 0) {
+        if (M2C_FIELD(wk, u16 *, 0x504) & 0x70) {
+            wk->step += 1;
+            wk->unk_153 = 0;
+            wk->unk_01C[6] = 1;
+            pl_char_set(wk, 2, wk->unk_142 + 0x18);
+        } else if (pl0e_land_sub(wk) != 0) {
+            wk->step = 0xA;
+            wk->unk_1B1[1] = 0;
+            pl_sd_stop(wk);
+        } else {
+            pl_char_move(wk);
+        }
+    } else {
+        wk->step += 1;
+        wk->unk_153 = 0;
+        wk->unk_01C[6] = 1;
+        pl_char_set(wk, 2, wk->unk_142 + 0x18);
+    }
+    if (wk->unk_01C[6] != 0) {
+        wk->unk_140 = 0;
+    }
+}
 
 void pl0e_sp077();
 void pl0e_sp077(PLW *wk) {
@@ -1028,7 +1086,23 @@ void pl0e_nage12(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_nage13);
+void pl0e_nage13();
+void pl0e_nage13(PLW *wk) {
+    struct { s8 p[0x1e]; s16 v; } *fa_wk_1E;
+    s16 temp_v0;
+
+    fa_wk_1E = (void *)wk;
+    temp_v0 = fa_wk_1E->v;
+    if (temp_v0 != 0) {
+        fa_wk_1E->v = (s16) (temp_v0 - 1);
+        if (fa_wk_1E->v <= 0) {
+            wk->step += 1;
+            fa_wk_1E->v = 0x20;
+            wk->unk_1B1[1] = 0;
+        }
+    }
+    pl_char_move(wk);
+}
 
 void pl0e_nage14();
 void pl0e_nage14(PLW *wk) {

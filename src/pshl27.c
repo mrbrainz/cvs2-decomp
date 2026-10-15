@@ -172,7 +172,27 @@ void pshl27_00_046(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_05);
+extern void (*pshl27_00_05_tbl__282[])();
+void pshl27_00_05();
+void pshl27_00_05(PLW *wk) {
+    struct { s8 p[0x1e]; s16 v; } *fa_wk_1E;
+    s8 temp_v1;
+
+    fa_wk_1E = (void *)wk;
+    temp_v1 = wk->hitstop;
+    if (temp_v1 != 0) {
+        wk->hitstop = temp_v1 - 1;
+        return;
+    }
+    pshl27_00_05_tbl__282[wk->step]();
+    if ((wk->frm_03 != 0) && (wk->unk_153 != 0) && (fa_wk_1E->v != 0)) {
+        wk->unk_000 = 1;
+        wk->unk_14C = 0;
+        wk->unk_153 = 0;
+        wk->frm_02 = 0;
+        fa_wk_1E->v = (s16) (fa_wk_1E->v - 1);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_050);
 

@@ -20,7 +20,60 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseCheck);
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseCheckSub);
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_ShutSetSub);
+void CS_ShutSetSub();
+void CS_ShutSetSub(void *arg0, s32 arg1) {
+    struct { s8 p[0x10]; s32 v; } *fa_arg0_10;
+    struct { s8 p[0x14]; s32 v; } *fa_arg0_14;
+    struct { s8 p[0x18]; s8 v; } *fa_arg0_18;
+    struct { s8 p[0x1a]; s8 v; } *fa_arg0_1A;
+    struct { s8 p[0x1c]; s32 v; } *fa_arg0_1C;
+    struct { s8 p[0xa]; s16 v; } *fa_arg0_A;
+    struct { s8 p[0xc]; s8 v; } *fa_arg0_C;
+    struct { s8 p[0xd]; s8 v; } *fa_arg0_D;
+    struct { s8 p[0x3]; s8 v; } *fa_arg0_3;
+    struct { s8 p[0x8]; s16 v; } *fa_arg0_8;
+    fa_arg0_8 = (void *)arg0;
+    fa_arg0_3 = (void *)arg0;
+    fa_arg0_D = (void *)arg0;
+    fa_arg0_C = (void *)arg0;
+    fa_arg0_A = (void *)arg0;
+    fa_arg0_1C = (void *)arg0;
+    fa_arg0_1A = (void *)arg0;
+    fa_arg0_18 = (void *)arg0;
+    fa_arg0_14 = (void *)arg0;
+    fa_arg0_10 = (void *)arg0;
+    fa_arg0_18->v = 0;
+    fa_arg0_3->v = 0;
+    fa_arg0_C->v = 0;
+    fa_arg0_D->v = 0;
+    fa_arg0_1A->v = 0;
+    fa_arg0_1C->v = 0;
+    fa_arg0_8->v = 0x4650;
+    fa_arg0_A->v = 0xA;
+    if (arg1 != 0) {
+        fa_arg0_10->v = 0x42C40000;
+        fa_arg0_14->v = 0x42A00000;
+        if (M2C_FIELD(arg0, s8 *, 0x19) != 0) {
+            fa_arg0_10->v = 0x43480000;
+            fa_arg0_14->v = 0x42C80000;
+        }
+        if (M2C_FIELD(arg0, s8 *, 0x1B) != 0) {
+            fa_arg0_10->v = 0x43700000;
+            fa_arg0_14->v = 0x430C0000;
+        }
+        if ((Sys->unk_03B[8] != 0) && (M2C_FIELD(arg0, s8 *, 0) == 0)) {
+            CS_Music_Pause(0);
+        }
+    } else {
+        fa_arg0_10->v = 0x43400000;
+        fa_arg0_14->v = 0x42000000;
+        Vib_stop();
+        if (Sys->unk_03B[8] == 0) {
+            CS_Music_Pause(1);
+        }
+        pause_se(0x92, 0);
+    }
+}
 
 M2C_UNK Vib_stop();
 M2C_UNK pause_se(M2C_UNK, M2C_UNK);

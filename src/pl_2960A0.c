@@ -235,7 +235,19 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pshl_tbl_set);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pshl_tbl_set2);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pshl_hit_stop_ck);
+s32 pshl_hit_stop_ck();
+s32 pshl_hit_stop_ck(void *arg0) {
+    struct { s8 p[0x14e]; s8 v; } *fa_arg0_14E;
+    s8 temp_v0;
+
+    fa_arg0_14E = (void *)arg0;
+    temp_v0 = fa_arg0_14E->v;
+    if (temp_v0 != 0) {
+        fa_arg0_14E->v = (s8) (temp_v0 - 1);
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_dash);
 

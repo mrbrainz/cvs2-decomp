@@ -184,7 +184,23 @@ void pshl05_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl05", pshl05_die_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl05", pshl05_die_mov);
+void pshl05_die_mov();
+void pshl05_die_mov(PLW *wk) {
+    struct { s8 p[0x14]; s32 v; } *fa_temp_v1_14;
+    PLW *temp_v1;
+
+    temp_v1 = wk->owner;
+
+    fa_temp_v1_14 = (void *)temp_v1;
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+        if (wk == M2C_FIELD(temp_v1, PLW **, 0x14)) {
+            fa_temp_v1_14->v = 0;
+        }
+    }
+    shell_char_move();
+}
 
 extern void (*type01_die_tbl__234[2])();
 void type01_die_0029E2A0();

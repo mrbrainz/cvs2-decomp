@@ -258,7 +258,38 @@ void pl10_special_ck(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl10", cmd_gc10_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl10", em10_special_ck);
+s32 em10_special_ck();
+s32 em10_special_ck(void *arg0) {
+    struct { s8 p[0x1af]; s8 v; } *fa_arg0_1AF;
+    struct { s8 p[0x200]; u16 v; } *fa_arg0_200;
+    u16 temp_v0;
+
+    fa_arg0_200 = (void *)arg0;
+    fa_arg0_1AF = (void *)arg0;
+    temp_v0 = fa_arg0_200->v;
+    switch (temp_v0) {
+    case 0:
+        fa_arg0_1AF->v = 0;
+        /* fallthrough */
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 8:
+    case 9:
+        return 1;
+    case 5:
+    case 6:
+        if (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) {
+            return em_super_ck();
+        }
+        break;
+    case 7:
+        fa_arg0_200->v = 3U;
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl10", cmd_orochi_ck);
 
@@ -578,7 +609,23 @@ void pl10_sp51(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp52);
+void pl10_sp52();
+void pl10_sp52(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    s16 temp_v1;
+
+    fa_wk_1C = (void *)wk;
+    pl_char_move(wk);
+    temp_v1 = fa_wk_1C->v - 1;
+    fa_wk_1C->v = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 0;
+        super_time_set(wk);
+        fa_wk_1C->v = 0x3C;
+        pl_char_set(wk, 2, wk->unk_142 + 0x2D);
+    }
+}
 
 void pl10_sp53();
 void pl10_sp53(PLW *wk) {
@@ -643,7 +690,25 @@ void pl10_sp61(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp62);
+void pl10_sp62();
+void pl10_sp62(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    s16 temp_v1;
+
+    fa_wk_1C = (void *)wk;
+    pl_char_move(wk);
+    temp_v1 = fa_wk_1C->v - 1;
+    fa_wk_1C->v = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 0;
+        wk->unk_190[3] = 1;
+        super_time_set(wk);
+        fa_wk_1C->v = 0x3C;
+        pls10_set(wk, 2);
+        pl_char_set(wk, 2, wk->unk_142 + 0x34);
+    }
+}
 
 void pl10_sp63(PLW *wk) {
     wk->step += 1;

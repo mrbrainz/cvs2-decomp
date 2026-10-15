@@ -344,6 +344,9 @@ def _need_m2c_h(code):
     """Variants without M2C_FIELD skip m2c.h, but may still use s64/u64."""
     if '"m2c.h"' not in code and re.search(r"\b(s64|u64|M2C_\w+)\b", code):
         code = code.replace('#include "plw.h"\n', '#include "plw.h"\n#include "m2c.h"\n', 1)
+    elif code.find(M2C_INC) > code.find('#include "plw.h"\n') >= 0:
+        # decls added above the include (ctx_decls, protos) may use M2C_UNK: include it first
+        code = code.replace(M2C_INC, "", 1).replace('#include "plw.h"\n', '#include "plw.h"\n' + M2C_INC, 1)
     return code
 
 
@@ -353,7 +356,7 @@ def _score(fn, asm, code):
         return "m2c", 3, None
     src = f"{OUT}/{fn}.c"
     code = _need_m2c_h(code)
-    for _ in range(6):
+    for _ in range(10):
         open(src, "w").write(code)
         r = sh(f"{PY} tools/cmpfn.py {asm} {src} '-c -O3,p'")
         if not r.returncode:
@@ -398,6 +401,10 @@ def cast_repair(code, out):
         # a game function used only as a value (callback, effect routine) before its definition
         i = code.find("\n", code.rfind('#include "')) + 1
         return code[:i] + f"void {u.group(1)}();\n" + code[i:]
+    if u and re.match(r"saved_reg_\w+$", x) and not re.search(rf"^\s+s32 {x};", code, re.M):
+        # m2c reads a callee-saved reg the function never set: an uninitialized local
+        i = code.find("{\n", code.rfind('#include "')) + 2
+        return code[:i] + f"    s32 {x};\n" + code[i:] if i > 1 else None
     m = hd and re.match(r"illegal implicit conversion from '([^']+)'\s*to\s*'([^']+)'", msg)
     if not m or m.group(1) == "void":
         return None
@@ -407,6 +414,16 @@ def cast_repair(code, out):
     if t is None or ln >= len(lines):
         return None
     l = lines[ln]
+    s = re.match(r"struct (\w+) \*$", to)
+    if s and m.group(1) == "int":
+        # int passed to a struct pointer param: cast the first uncast plain variable call arg
+        for c in re.finditer(r"(\w+)\(((?:[^()]|\([^()]*\))*?)(?<![\w)] )\b(arg\d+|temp_\w+|var_\w+)(?=[,)])", l):
+            if c.group(2).strip() and not c.group(2).rstrip().endswith(","):
+                continue
+            if re.search(rf"^\w[\w ]* \**{c.group(1)}\((?:s32|int|u32)\b", code, re.M):
+                continue  # callee declared with an int first param: not this one
+            lines[ln] = l[:c.start(3)] + f"({s.group(1)} *) " + l[c.start(3):]
+            return "\n".join(lines)
     a = re.match(r"^(\s*(?:return |[^=;(]+?[^=!<>+\-*/&|^%]= ))(.+);(\s*(?://.*)?)$", l)
     if not a or a.group(2).startswith(f"({t})"):
         return None
@@ -445,6 +462,42 @@ def compound(code):
         return f"{m.group(1)}{m.group(2)} {m.group(5)}= {m.group(6)};"
     out = re.sub(r"^(\s+)(.+?) = \((f32|[su](?:8|16))\) \((.+?) ([-+*/&|^]|<<|>>) (.+)\);$", rep, code, flags=re.M)
     return out if out != code else None
+
+
+def field_alias(code):
+    """'Address CSE into delay slot' class: for a field stored through a cast (M2C_FIELD), MWCC
+    hoists `addiu tmp, base, off` and stores via 0(tmp); through a pointer variable of a struct
+    type it addresses the field directly. Per stored (base, off): declare
+    `struct { s8 p[off]; T v; } *fa_base_off`, assign it after every `base = ...;` (or at the
+    top for a parameter) and use `fa->v` for every M2C_FIELD(base, *, off). None if n/a."""
+    pat = r"M2C_FIELD\((\w+), ([\w *]+?) \*, (0x[0-9A-Fa-f]+|\d+)\)"
+    stores = {(m.group(1), m.group(3)) for m in re.finditer(pat + r" (?:[-+*/&|^]|<<|>>)?= ", code)}
+    head = re.search(r"^\w[^\n]*\b\w+\(([^)]*)\) \{\n", code, re.M)
+    if not stores or not head:
+        return None
+    params = set(re.findall(r"(\w+)\s*(?:,|$)", head.group(1)))
+    decls, out = [], code
+    for base, off in sorted(stores):
+        n = int(off, 0)
+        uses = list(re.finditer(rf"M2C_FIELD\({base}, ([\w *]+?) \*, {off}\)", out))
+        t = uses[0].group(1)
+        size = 2 if re.search(r"16", t) else 1 if re.search(r"\b[su]8\b", t) else 4
+        if n == 0 or n % size:
+            continue
+        a = f"fa_{base}_{n:X}"
+        decls.append(f"    struct {{ s8 p[{n:#x}]; {t} v; }} *{a};\n")
+        out = re.sub(rf"M2C_FIELD\({base}, [\w *]+? \*, {off}\)", f"{a}->v", out)
+        out = re.sub(rf"^(\s+){base} = [^\n]*;\n", lambda m: m.group(0) + f"{m.group(1)}{a} = (void *){base};\n", out, flags=re.M)
+        if base in params:
+            body = out.index("{\n", out.index(head.group(0))) + 2
+            # first statement = first line after the declaration block (m2c ends it with a blank line)
+            blank = out.find("\n\n", body)
+            pos = blank + 2 if blank >= 0 and not re.search(r";\n\s+(?!\w[\w *]* \**\w+;)", out[body:blank + 1]) else body
+            out = out[:pos] + f"    {a} = (void *){base};\n" + out[pos:]
+    if not decls:
+        return None
+    body = out.index("{\n", out.index(head.group(0))) + 2
+    return out[:body] + "".join(decls) + out[body:]
 
 
 _PARAMS = None
@@ -537,7 +590,7 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
                 if code:
                     code = ctx_decls(code, vdecl, fn)
-                for c in [code] + ([default_last(code), compound(code)] if code else []):
+                for c in [code] + ([default_last(code), compound(code), field_alias(code)] if code else []):
                     if c is None and code is not None:
                         continue
                     if drafts is not None:

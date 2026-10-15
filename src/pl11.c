@@ -670,7 +670,23 @@ INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp70);
 
 INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp71);
 
-INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp72);
+void pl11_sp72();
+void pl11_sp72(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    s16 temp_v1;
+
+    fa_wk_1C = (void *)wk;
+    pl_char_move(wk);
+    temp_v1 = fa_wk_1C->v - 1;
+    fa_wk_1C->v = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 0;
+        super_time_set(wk);
+        fa_wk_1C->v = 0x3C;
+        pl_char_set(wk, 2, wk->unk_142 + 0x36);
+    }
+}
 
 void pl11_sp73();
 void pl11_sp73(PLW *wk) {

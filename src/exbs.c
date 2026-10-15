@@ -86,7 +86,35 @@ INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move08);
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move09);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move0a);
+s32 comn_dead_ck();
+M2C_UNK exbs_set_move07(void *);
+void exbs_set_move0a();
+void exbs_set_move0a(void *arg0) {
+    struct { s8 p[0x1e]; s16 v; } *fa_arg0_1E;
+    struct { s8 p[0x54]; f32 v; } *fa_arg0_54;
+    struct { s8 p[0x58]; f32 v; } *fa_arg0_58;
+    struct { s8 p[0x5c]; f32 v; } *fa_arg0_5C;
+    struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
+    struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
+    fa_arg0_4 = (void *)arg0;
+    fa_arg0_2 = (void *)arg0;
+    fa_arg0_5C = (void *)arg0;
+    fa_arg0_58 = (void *)arg0;
+    fa_arg0_54 = (void *)arg0;
+    fa_arg0_1E = (void *)arg0;
+    if (fa_arg0_4->v == 0) {
+        fa_arg0_2->v = 1;
+        fa_arg0_1E->v = (s16) (fa_arg0_1E->v - 1);
+        if (fa_arg0_1E->v <= 0) {
+            fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
+            fa_arg0_54->v = (f32) ((M2C_FIELD(arg0, f32 *, 0x70) - M2C_FIELD(arg0, f32 *, 0x30)) / (f32) M2C_FIELD(arg0, s16 *, 0x1C));
+            fa_arg0_58->v = (f32) ((M2C_FIELD(arg0, f32 *, 0x74) - M2C_FIELD(arg0, f32 *, 0x34)) / (f32) M2C_FIELD(arg0, s16 *, 0x1C));
+            fa_arg0_5C->v = (f32) ((M2C_FIELD(arg0, f32 *, 0x78) - M2C_FIELD(arg0, f32 *, 0x38)) / (f32) M2C_FIELD(arg0, s16 *, 0x1C));
+        }
+    } else if (comn_dead_ck() == 0) {
+        exbs_set_move07(arg0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move0b);
 

@@ -47,7 +47,36 @@ void pshl13_01_die(PLW *wk) {
     pshl13_die_tbl__127[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl13", pshl13_01_die0);
+void pshl13_01_die0();
+void pshl13_01_die0(PLW *wk) {
+    struct { s8 p[0x3ac]; s32 v; } *fa_temp_s0_3AC;
+    struct { s8 p[0x3ac]; s32 v; } *fa_temp_s1_3AC;
+    PLW *temp_s0;
+    PLW *temp_s1;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+
+    fa_temp_s0_3AC = (void *)temp_s0;
+    temp_s1 = temp_s0->opp;
+    fa_temp_s1_3AC = (void *)temp_s1;
+    wk->unk_005 += 1;
+    if ((wk->unk_153 == 1) && (wk->unk_144 < 0)) {
+        wk->unk_153 = 0;
+        CpSnd_cm_vo_Req(temp_s1, 2);
+    }
+    if (wk->unk_14F[2] != 0) {
+        temp_s1->unk_1D6 -= 1;
+        if (M2C_FIELD(temp_s1, PLW **, 0x3AC) == wk) {
+            fa_temp_s1_3AC->v = 0;
+        }
+    } else {
+        temp_s0->unk_1D6 -= 1;
+        fa_temp_s0_3AC->v = 0;
+    }
+    temp_v1 = temp_s0->cd->anim;
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 0xB);
+}
 
 extern void (*pshl13_die_tbl__145[2])();
 void pshl13_die();

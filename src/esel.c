@@ -207,7 +207,42 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_cur_blink_mov);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_com_blink00_ini);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_com_blink00_mov);
+void esel_com_blink00_mov();
+void esel_com_blink00_mov(void *arg0) {
+    struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
+    struct { s8 p[0x5c]; f32 v; } *fa_arg0_5C;
+    struct { s8 p[0x60]; f32 v; } *fa_arg0_60;
+    struct { s8 p[0x64]; f32 v; } *fa_arg0_64;
+    struct { s8 p[0x68]; f32 v; } *fa_arg0_68;
+    struct { s8 p[0x6c]; f32 v; } *fa_arg0_6C;
+    struct { s8 p[0x70]; f32 v; } *fa_arg0_70;
+    struct { s8 p[0x74]; f32 v; } *fa_arg0_74;
+    struct { s8 p[0x78]; f32 v; } *fa_arg0_78;
+    s16 temp_v1;
+
+    fa_arg0_78 = (void *)arg0;
+    fa_arg0_74 = (void *)arg0;
+    fa_arg0_70 = (void *)arg0;
+    fa_arg0_6C = (void *)arg0;
+    fa_arg0_68 = (void *)arg0;
+    fa_arg0_64 = (void *)arg0;
+    fa_arg0_60 = (void *)arg0;
+    fa_arg0_5C = (void *)arg0;
+    fa_arg0_1C = (void *)arg0;
+    temp_v1 = fa_arg0_1C->v - 1;
+    fa_arg0_1C->v = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        fa_arg0_1C->v = (s16) M2C_FIELD(arg0, u8 *, 0x8F);
+        fa_arg0_5C->v = (f32) (-1.0f * fa_arg0_5C->v);
+        fa_arg0_70->v = (f32) (-1.0f * fa_arg0_70->v);
+        fa_arg0_74->v = (f32) (-1.0f * fa_arg0_74->v);
+        fa_arg0_78->v = (f32) (-1.0f * fa_arg0_78->v);
+    }
+    fa_arg0_60->v = (f32) (fa_arg0_60->v + fa_arg0_5C->v);
+    fa_arg0_64->v = (f32) (fa_arg0_64->v + fa_arg0_70->v);
+    fa_arg0_68->v = (f32) (fa_arg0_68->v + fa_arg0_74->v);
+    fa_arg0_6C->v = (f32) (fa_arg0_6C->v + fa_arg0_78->v);
+}
 
 M2C_UNK CpSnd_cm_sd_Req(M2C_UNK, s32);
 void cs_snd_chrcur();

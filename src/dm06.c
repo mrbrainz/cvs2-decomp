@@ -155,7 +155,32 @@ void dm06_id0e(PLW *wk) {
     dm06_id0e_jmp__536[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0e_init);
+void dm06_id0e_init();
+void dm06_id0e_init(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    struct { s8 p[0x1e]; s16 v; } *fa_wk_1E;
+    struct { s8 p[0x28]; s32 v; } *fa_wk_28;
+    struct { s8 p[0x38]; s32 v; } *fa_wk_38;
+    struct { s8 p[0x54]; s32 v; } *fa_wk_54;
+    struct { s8 p[0x58]; s32 v; } *fa_wk_58;
+    fa_wk_58 = (void *)wk;
+    fa_wk_54 = (void *)wk;
+    fa_wk_38 = (void *)wk;
+    fa_wk_28 = (void *)wk;
+    fa_wk_1E = (void *)wk;
+    fa_wk_1C = (void *)wk;
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= fa_wk_1C->v) {
+        wk->unk_004 += 1;
+        fa_wk_1C->v = 0;
+        fa_wk_1E->v = 0;
+        fa_wk_28->v = (s32) (fa_wk_28->v & ~0xE);
+        fa_wk_28->v = (s32) (fa_wk_28->v | 1);
+        fa_wk_38->v = 0xC1200000;
+        wk->unk_002[0] = 1;
+        fa_wk_58->v = 0x3D000000;
+        fa_wk_54->v = 0x3DF00000;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0e_move);
 

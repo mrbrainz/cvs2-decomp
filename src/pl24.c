@@ -52,7 +52,20 @@ void pl24_win2(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl24", pl24_win3);
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_win4);
+void pl24_win4();
+void pl24_win4(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    s16 temp_v0;
+
+    fa_wk_1C = (void *)wk;
+    temp_v0 = fa_wk_1C->v;
+    if (temp_v0 == 0) {
+        score_wait_wait(wk);
+        return;
+    }
+    fa_wk_1C->v = (s16) (temp_v0 - 1);
+    pl_char_move(wk);
+}
 
 extern void (*pl24_appear_tbl__86[])();
 extern void (*vs17_appear_tbl__87[2])();
@@ -1191,7 +1204,35 @@ void pl24_sp72(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl24", pl24_sp73);
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_sp74);
+void pl24_sp74();
+void pl24_sp74(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    s16 temp_v0;
+
+    fa_wk_1C = (void *)wk;
+    temp_v0 = fa_wk_1C->v - 1;
+    fa_wk_1C->v = temp_v0;
+    if ((s16) temp_v0 == 0) {
+        wk->step = 6;
+        wk->unk_098 = -0x4000;
+        if (wk->dir == 0) {
+            wk->unk_098 = -wk->unk_098;
+        }
+        pl_char_set(wk, 2, 0x41);
+        return;
+    }
+    pl_char_move(wk);
+    pl_rate_add_x(wk);
+    if (M2C_FIELD(wk, u16 *, 0x4F8) & 0x70) {
+        wk->step += 1;
+        fa_wk_1C->v = 0x18;
+        wk->unk_090 = 0x80000;
+        if (wk->dir == 0) {
+            wk->unk_090 = -wk->unk_090;
+        }
+        pl_char_set(wk, 2, wk->unk_142 + 0x2B);
+    }
+}
 
 void pl24_sp75();
 void pl24_sp75(PLW *wk) {
@@ -1246,7 +1287,23 @@ void pl24_sp80(PLW *wk) {
     pl_char_set(wk, 2, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_sp81);
+void pl24_sp81();
+void pl24_sp81(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    s16 temp_v1;
+
+    fa_wk_1C = (void *)wk;
+    pl_char_move(wk);
+    temp_v1 = fa_wk_1C->v;
+    if (temp_v1 <= 0) {
+        if ((s8) wk->frm_flags < 0) {
+            wk->step += 1;
+            pl_char_set(wk, 2, 0x3A);
+        }
+    } else {
+        fa_wk_1C->v = (s16) (temp_v1 - 1);
+    }
+}
 
 extern void (*pl24_sp9_tbl__1242[])();
 void pl24_sp9();

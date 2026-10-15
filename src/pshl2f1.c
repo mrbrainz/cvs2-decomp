@@ -86,7 +86,19 @@ INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f1_free02);
 
 INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f1_die);
 
-INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f1_ers);
+void pshl2f1_ers();
+void pshl2f1_ers(PLW *wk) {
+    struct { s8 p[0x3ac]; s32 v; } *fa_temp_v1_3AC;
+    PLW *temp_v1;
+
+    temp_v1 = wk->owner;
+
+    fa_temp_v1_3AC = (void *)temp_v1;
+    if (M2C_FIELD(temp_v1, PLW **, 0x3AC) == wk) {
+        fa_temp_v1_3AC->v = 0;
+    }
+    Push_hitck();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f1_exp0_pull);
 

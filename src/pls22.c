@@ -84,7 +84,23 @@ INCLUDE_ASM("asm/nonmatchings/pls22", type03_move_002864F0);
 
 INCLUDE_ASM("asm/nonmatchings/pls22", type03_int_00286570);
 
-INCLUDE_ASM("asm/nonmatchings/pls22", type03_mov_002866C0);
+void type03_mov_002866C0();
+void type03_mov_002866C0(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    struct { s8 p[0x3c]; s32 v; } *fa_wk_3C;
+    s16 temp_v1;
+
+    fa_wk_3C = (void *)wk;
+    fa_wk_1C = (void *)wk;
+    ef_char_move();
+    fa_wk_3C->v = (s32) (fa_wk_3C->v + wk->unk_090);
+    temp_v1 = fa_wk_1C->v - 1;
+    fa_wk_1C->v = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        wk->unk_004 += 1;
+        fa_wk_1C->v = (s16) M2C_FIELD(wk, s16 *, 0x1E);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls22", type04_move_00286730);
 
@@ -100,7 +116,26 @@ INCLUDE_ASM("asm/nonmatchings/pls22", type05_mov_00286A60);
 
 INCLUDE_ASM("asm/nonmatchings/pls22", type05_die);
 
-INCLUDE_ASM("asm/nonmatchings/pls22", pls22_die);
+void pls22_die();
+void pls22_die(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    struct { s8 p[0x28]; s32 v; } *fa_wk_28;
+    struct { s8 p[0x60]; f32 v; } *fa_wk_60;
+    s16 temp_v0;
+
+    fa_wk_60 = (void *)wk;
+    fa_wk_28 = (void *)wk;
+    fa_wk_1C = (void *)wk;
+    temp_v0 = fa_wk_1C->v - 1;
+    fa_wk_1C->v = temp_v0;
+    if ((s16) temp_v0 <= 0) {
+        Push_work();
+        return;
+    }
+    ef_char_move();
+    fa_wk_28->v = (s32) (fa_wk_28->v | 0x20);
+    fa_wk_60->v = (f32) ((f32) fa_wk_1C->v * (1.0f / (f32) M2C_FIELD(wk, s16 *, 0x1E)));
+}
 
 void pls22_ers(PLW *wk) {
     Push_work();

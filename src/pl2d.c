@@ -808,7 +808,27 @@ INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp123);
 
 INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp124);
 
-INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp125);
+void pl2d_sp125();
+void pl2d_sp125(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    s16 temp_v0;
+
+    fa_wk_1C = (void *)wk;
+    temp_v0 = fa_wk_1C->v - 1;
+    fa_wk_1C->v = temp_v0;
+    if ((s16) temp_v0 == 0) {
+        fa_wk_1C->v = 7;
+        cam_shake_set(1U);
+    }
+    pl_char_move(wk);
+    wk->step += 1;
+    if (wk->unk_153 == 1) {
+        CpSnd_pl_vo_Req(wk, 0x2C);
+        pls2d_set(wk, 4);
+        return;
+    }
+    pls2d_set(wk, 5);
+}
 
 void pl2d_sp126();
 void pl2d_sp126(PLW *wk) {

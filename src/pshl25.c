@@ -46,7 +46,22 @@ void pshl25_00_mov(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_00_mov0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_00_mov1);
+void pshl25_00_mov1();
+void pshl25_00_mov1(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    struct { s8 p[0x3c]; s32 v; } *fa_wk_3C;
+    s16 temp_v1;
+
+    fa_wk_3C = (void *)wk;
+    fa_wk_1C = (void *)wk;
+    fa_wk_3C->v = (s32) (fa_wk_3C->v + wk->unk_090);
+    temp_v1 = fa_wk_1C->v - 1;
+    fa_wk_1C->v = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        wk->step += 1;
+        fa_wk_1C->v = 6;
+    }
+}
 
 void pshl25_00_mov2();
 void pshl25_00_mov2(PLW *wk) {
@@ -417,7 +432,22 @@ void pshl25_07_mov(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_07_mov0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_07_mov1);
+void pshl25_07_mov1();
+void pshl25_07_mov1(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    struct { s8 p[0x3c]; s32 v; } *fa_wk_3C;
+    s16 temp_v1;
+
+    fa_wk_3C = (void *)wk;
+    fa_wk_1C = (void *)wk;
+    fa_wk_3C->v = (s32) (fa_wk_3C->v + wk->unk_090);
+    temp_v1 = fa_wk_1C->v - 1;
+    fa_wk_1C->v = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        wk->step += 1;
+        fa_wk_1C->v = 6;
+    }
+}
 
 void pshl25_07_mov2();
 void pshl25_07_mov2(PLW *wk) {

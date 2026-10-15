@@ -54,7 +54,20 @@ void pl09_win3(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl09", pl09_win4);
+void pl09_win4();
+void pl09_win4(PLW *wk) {
+    struct { s8 p[0x1fc]; s16 v; } *fa_wk_1FC;
+    s16 temp_v1;
+
+    fa_wk_1FC = (void *)wk;
+    pl_char_move(wk);
+    temp_v1 = fa_wk_1FC->v;
+    if (temp_v1 == 0) {
+        score_wait_set(wk);
+        return;
+    }
+    fa_wk_1FC->v = (s16) (temp_v1 - 1);
+}
 
 extern void (*pl09_appear_tbl__78[2])();
 void pl09_appear();

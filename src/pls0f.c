@@ -38,7 +38,22 @@ void pls0f_fr4_int(PLW *wk) {
     wk->unk_01C[0xB] = 5;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls0f", pls0f_fr4_mov);
+void pls0f_fr4_mov();
+void pls0f_fr4_mov(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    s16 temp_v1;
+
+    fa_wk_1C = (void *)wk;
+    temp_v1 = fa_wk_1C->v;
+    if (temp_v1 == 0) {
+        if (M2C_FIELD(Sys, s16 *, 0x11C) == 0) {
+            wk->unk_004 += 1;
+            wk->unk_002[0] = 0;
+        }
+    } else {
+        fa_wk_1C->v = (s16) (temp_v1 - 1);
+    }
+}
 
 void pls0f_die(PLW *wk) {
     wk->unk_004 += 1;

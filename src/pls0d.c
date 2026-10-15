@@ -83,7 +83,22 @@ INCLUDE_ASM("asm/nonmatchings/pls0d", pls0d_fr4_move);
 
 INCLUDE_ASM("asm/nonmatchings/pls0d", pls0d_fr4_int);
 
-INCLUDE_ASM("asm/nonmatchings/pls0d", pls0d_fr4_mov);
+void pls0d_fr4_mov();
+void pls0d_fr4_mov(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    s16 temp_v1;
+
+    fa_wk_1C = (void *)wk;
+    temp_v1 = fa_wk_1C->v;
+    if (temp_v1 == 0) {
+        if (M2C_FIELD(Sys, s16 *, 0x11C) == 0) {
+            wk->unk_004 += 1;
+            wk->unk_002[0] = 0;
+        }
+    } else {
+        fa_wk_1C->v = (s16) (temp_v1 - 1);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls0d", pls0d_move);
 

@@ -14,7 +14,20 @@ void flMeltTransUpdate();
 
 INCLUDE_ASM("asm/nonmatchings/st09", flMeltTransInitialize);
 
-INCLUDE_ASM("asm/nonmatchings/st09", flMeltTransChangeData);
+s32 flCreateSSHandle(s32, M2C_UNK);
+void flMeltTransChangeData();
+void flMeltTransChangeData(void *arg0) {
+    struct { s8 p[0x10]; s32 v; } *fa_arg0_10;
+    s32 temp_a0;
+
+    fa_arg0_10 = (void *)arg0;
+    temp_a0 = fa_arg0_10->v;
+    if (temp_a0 != 0) {
+        flReleaseSSHandle(temp_a0);
+        fa_arg0_10->v = 0;
+    }
+    fa_arg0_10->v = flCreateSSHandle(M2C_FIELD(arg0, s32 *, 0), 1);
+}
 
 M2C_UNK flReleaseSSHandle(s32);
 extern s32 pl_mt[];
