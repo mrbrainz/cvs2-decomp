@@ -59,7 +59,14 @@ $(BUILD)/test_host_asset: tests/test_host_asset.c $(BUILD)/libport_shims.a
 $(BUILD)/test_host_math: tests/test_host_math.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
 
+# Pad smoke (needs SDL2 + a display): `make smoke`, then press keys / pad buttons; Esc quits.
+smoke: $(BUILD)/pad_smoke
+	./$(BUILD)/pad_smoke
+
+$(BUILD)/pad_smoke: tools/pad_smoke.c $(BUILD)/libport_shims.a
+	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
+
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all report stubs test clean
+.PHONY: all report stubs test smoke clean
