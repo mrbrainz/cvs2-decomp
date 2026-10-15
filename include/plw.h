@@ -85,8 +85,8 @@ typedef struct PLW {
     /* 0x002 */ s8 unk_002; /* pls0f/10/11 shells set it to 1 after ef_char_set */
     /* 0x003 */ u8 unk_003; /* at_shl_ck: != 0xFF => true (shell/projectile owner?) */
     /* 0x004 */ s8 unk_004; /* damage_set: set to 1 on hit (with unk_005 = 1, unk_006 = 0, step = 0) */
-    /* 0x005 */ s8 unk_005; /* hit_check_sub: 1 or 3 => do not snapshot (keep_p1/2) */
-    /* 0x006 */ s8 unk_006;
+    /* 0x005 */ s8 unk_005; /* hit_check_sub: 1 or 3 => do not snapshot (keep_p1/2). Action group when unk_004 == 1: 0 free/movement (pl_*_set below), 1 move1_exit_set, 4/5 win poses (pl_win_set), 6 sleep_param_set. UNVERIFIED names */
+    /* 0x006 */ s8 unk_006; /* action within group 0 (unk_004 == 1, unk_005 == 0): 1 pl_sit_set/pl_stand_set, 2 pl_walk_set, 3 pl_delta_set/pl_to_ochi (air/fall), 4 pl_turn_set, 7 pl_special_set + pl_gc_set (guard cancel), 8 pl_super_set. cmd_ck lever fallback excludes 7/8 */
     /* 0x007 */ s8 step; /* sub-state index, pl22_win switches on it */
     /* 0x008 */ s8 unk_008[0x8];
     /* 0x010 */ void (*move)(struct PLW *); /* move routine: *_set spawners store the per-frame routine (efct*_move, pls*_move, pshl*_move) right after Pull_work; UNVERIFIED */
