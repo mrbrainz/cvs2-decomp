@@ -1,0 +1,187 @@
+# Port-readiness survey: Capcom vs. SNK 2 (PS2, SLUS_202.46)
+
+Read-only survey. Method: the original ELF (`disc/SLUS_202.46`, symtab with 13,902 functions) is decoded directly with a small MIPS/R5900 scanner (`try/port_scan.py` + helpers), so it covers matched and unmatched functions alike (not only `asm/nonmatchings`). Call edges = `jal` only (846 `jalr` in game code are function-pointer calls, unresolved; callbacks passed to libraries are listed where visible). Library zones come from symbol names and the TU layout in `config/cvs2.yaml`. Full per-function list (addr, size, name, group, TU, call-site counts): `try/port-library-functions.csv`.
+
+## 0. One-page summary
+
+**The key finding: there is a Capcom middleware layer, `fl*` ("flib", 224 funcs / 89.7 KB), between the game and almost all Sony hardware APIs.** The 12.1 K game functions (2.13 MB of 3.0 MB code) contain **zero** direct GS/VIF/DMA/timer register accesses, **zero** scratchpad accesses, **zero** VU0 macro ops, **zero** VU1 uploads and no SIMD MMI ops. Everything hardware-specific is in (a) Sony libs, (b) flib, (c) the CRI ADX stack, (d) a handful of IOP-RPC wrappers.
+
+| Layer | Funcs | Bytes | Port stance |
+|---|--:|--:|---|
+| Game code (pl*/pls*/pshl*/cmd/dm*/ge/ce/sel/menus/net UI/...) | ~12,126 | 2.13 MB | portable C (needs matching decomp first) |
+| Capcom flib `fl*` (GS/DMA/VIF1/VU1 renderer, textures, matrices, pad, memory, timing) | 224 | 89.7 KB | **reimplement** (GL/Vulkan/SDL backend); only 77 funcs are called from outside it |
+| CRI ADX (EE-GCC-built) | 793 | 89.4 KB | keep as asm in matching build; in a port replace with ~21-function shim (or CRI's PC ADX / own decoder) |
+| Sony SDK (Gs, Dma, Vu0, Sif/IOP/fs, Cd, Pad, Mc, UsbKb, kernel syscalls, tty/deci2) | 473 | 66.6 KB | compat layer; game-facing surface is only ~70 funcs, nearly all via flib |
+| newlib libc/libm + libgcc softfloat | 197 | 71.8 KB | use host libc; `dp*`/`fptosi` softfloat helpers are compiler intrinsics (960 call sites) |
+| Game-side IOP glue (`sd*N` sound driver 40, modem `Com*` 29, ADX glue 4, Tamsoft init 4) | 77 | 9.1 KB | thin; `sd*N` is the single audio choke point |
+
+Sony API surface a compat layer must implement (functions actually called from game/flib/glue code):
+`sceGs` 13, `sceDma` 3, `scePad` 12, `sceMc` 15, `sceUsbKb` 9, `sceCd` 3, `sceSif/io` 14, kernel (`Sema`/`Thread`/`FlushCache`/`AddDmacHandler`/`SetAlarm`) 9, `sceVpu0Reset` 1; newlib 22 + 6 math; CRI ADX 21. **Total about 130 functions**, and only **~22 of the ~70 Sony ones are called from game TUs rather than flib** (Mc 15, UsbKb 9, PadSetAct* 2, Sif/Rpc via modem 3 ...). Capcom flib API used by game: 77 funcs, 47 game TUs call it (`draw_13D3E0` 64 fl-callees, `camera_142AB0` 44, `ar` 29, `flcreatetexturefrommemory` 13, `nfreload` 12).
+
+Direct hardware touchers (non-Sony-lib): **flib only**: 5 funcs touch regs directly (`flFlip` GS 0x1200 + timer, `flInitialize` timers, `flPS2GIFSetDma` DMA + scratchpad, `flps0F00` scratchpad (sprite put), `flTransSS` scratchpad); 9 flib funcs use scratchpad (`lui 0x7000`), 6 use uncached/accelerated pointers (`lui 0x2000/0x3000`), 7 use VU0 macro mode (`flmatMul`, `flmatMul33`, `flvecApplyMat[33]`, `flvecNormalize`, `flvecOuterProduct`, `flSqrt`), 49-entry VU1 shader-param table (`flPS2SetShaderParam`) pointing into 51 VU1 microprograms (`_$Vu1Code_xxxx_yyyy`, 0x36B080-0x37C780, ~70 KB). Game side: 22 funcs with real 128-bit `lq/sq` (compiler struct copies: `camera_set_on_*_grid`, `pl1e_get_dir`, `cmd_sp_button`, ...: plain C), 3 with `mult1`-class ops, 1 `cop0` (`wait_alarm` in the net stack). Everything else is compiler idioms (see section 2).
+
+Rendering is **well contained**: the whole 2D/3D draw path funnels through ~35 flib entry points; sprites go through `flps0F00` (cpSprPut/nfDisp_Sprite/FontPut), quads/boards through `flps0D00`, models through `flExecuteClay`/`flps0600`.
+
+**Port difficulty ranking (easiest to hardest):**
+1. **Timing/vsync: easy.** `flMISCGet*` (4 funcs), `flGetFrame`, `ADXM_WaitVsync`, `sceGsSyncV[Callback]`, `SetAlarm` (net only); game loop is vsync-paced in `main` (TU `flcreatetexturefrommemory`: `flFlip`, `begin_render`, `end_render`).
+2. **Input: easy.** Game never calls `scePadRead`; it goes through `tarPADRead`/`mlPADGetALL` (TU `mflinit`) and vibration `scePadSetActDirect/Align` (TU `vib`). USB keyboard (`usbkbdm`, 9 calls) is optional.
+3. **File I/O + save: easy-moderate.** Disc reads: `ADXF_Open/OpenAfs/ReadNw/Close/GetStat` (only TU `nfreload`, `FcloseForce`) + `sceOpen/Lseek/Close/Write` from flib + `fopen/fclose` (2 sites). Memory card: 15 `sceMc*` funcs, 2 TUs (`flupdate`, `pshl15`). IOP module loads (`flPS2IopModuleLoad` 16 sites) become no-ops.
+4. **Audio: moderate.** Single choke point `sd*N` (24 funcs, 167 call sites from 36 TUs) -> Tamsoft IOP sound driver via RPC (not ADX); ADX only for streams (`ADXT_*` 12 funcs, called by `sd*` glue). Needs a bank/SE/stream player; sound data formats (Tamsoft packs, ADX/AHX) are the real work, not the API.
+5. **Graphics: hardest.** flib is a GS/VIF1/VU1 renderer: textures in GS VRAM with PSMT4/8 swizzle + CLUT, palette ops (`flLockPalette`), render states = GS registers (`flSetRenderState` 78 call sites, TEST/ALPHA/FOGCOL/TEX1/SCISSOR), 51 VU1 microprograms for models (3D stage/props), sprite packets. A replacement renderer implementing ~35 fl entry points is feasible, but the VU1 shaders (material/lighting/clip) need re-expression in shaders, and any raw GIF/VIF data in game assets (clay models, TIM2 textures, `plbmp*` pixel access, `plDrawPixel`) needs format-aware loaders.
+6. (Out of scope, drop) Network/modem/online: `Com*`, `lobby` (421 funcs, 77 KB), `sock/tcp/ppp/adns/dialing/search` are dead online features; stub them.
+
+## 1. Library boundary (Sony SDK, CRI, flib)
+
+Group boundaries and classification: by symbol-name prefix and address range. Notes: the ADX zone is 0x2EA1C0-`SurvivalDemoMain` (793 funcs incl. ADXT/ADXB/ADXF/ADXSJD/ADXM/ADXRNA/cvFs/SRD/DTR/DTX/dvCi/htCi/LSC/PS2RNA/SJ*/SVM; CRI is EE-GCC code). `game ADX glue` and `game sound driver` are Capcom/Tamsoft code that wraps IOP RPC and sits in the "game" part of the binary. `Com*` is the modem-module RPC wrapper. The `libgcc` group are compiler runtime softfloat helpers (`dpmul`, `fptosi`...), `kernel syscalls` are the 16-byte EE-kernel stubs (`syscall` ops, 137 of them).
+
+Column legend below: `Nx[G/F/M]` = call sites from Game, flib, Mid-layer glue (sd*/Com*/Tamsnd). Library-internal calls (lib->lib) are omitted. `(B)` = function size.
+
+### Table: library / middleware groups (function count, bytes, functions called from non-library code, call sites)
+| kind | group | funcs | bytes | funcs called by game/flib/glue | call sites |
+|---|---|--:|--:|--:|--:|
+| flib | Capcom flib (fl*, PS2 render middleware) | 224 | 89660 | 77 | 441 |
+| lib | CRI ADX middleware (ADX*/cvFs/SJ/SVM/...) | 793 | 89376 | 21 | 38 |
+| lib | libc (newlib) | 112 | 35516 | 22 | 907 |
+| lib | sif/iop/fs (sceSif*, sceOpen..) | 110 | 24632 | 14 | 27 |
+| lib | libm (newlib math) | 38 | 21384 | 6 | 20 |
+| lib | libgcc (softfloat/ll) | 47 | 14828 | 18 | 960 |
+| lib | libgraph (sceGs*) | 21 | 8044 | 13 | 19 |
+| lib | tty/deci2/kprintf (EE debug) | 49 | 6488 | 2 | 2 |
+| lib | libcdvd (sceCd*) | 26 | 6212 | 3 | 5 |
+| lib | libmc (sceMc*) | 26 | 6016 | 15 | 16 |
+| lib | libusbkb (sceUsbKb*) | 27 | 5224 | 9 | 13 |
+| lib | libpad (scePad*) | 29 | 4668 | 12 | 18 |
+| lib | libvu0 (sceVu0*) | 42 | 3304 | 1 | 1 |
+| lib | kernel syscalls (ee-kernel stubs) | 153 | 2996 | 9 | 23 |
+| lib | libdma (sceDma*) | 17 | 2736 | 3 | 12 |
+| mid | game sound driver (sd*N/tmsnd* -> IOP RPC) | 40 | 4784 | 24 | 167 |
+| mid | modem IOP RPC wrapper (Com*) | 29 | 3608 | 12 | 30 |
+| mid | game ADX glue | 4 | 452 | 2 | 4 |
+| mid | Tamsoft snd IOP wrapper (ps2Tamsnd*) | 4 | 296 | 4 | 4 |
+
+#### CRI ADX middleware (ADX*/cvFs/SJ/SVM/...): 21 functions used from game/flib/glue
+`ADXM_WaitVsync`(28B) 5×[GM]; `ADXF_Close`(172B) 4×[G]; `ADXF_GetStat`(48B) 3×[G]; `ADXT_Pause`(492B) 3×[M]; `ADXF_Open`(172B) 2×[G]; `ADXF_OpenAfs`(172B) 2×[G]; `ADXF_GetFsizeSct`(48B) 2×[G]; `ADXF_ReadNw`(56B) 2×[G]; `ADXT_Stop`(96B) 2×[M]; `ADXT_SetOutVol`(20B) 2×[M]; `ps2CriadxInit`(240B) 1×[F]; `ADXPS2_ExecVint`(172B) 1×[F]; `ADXT_StartAfs`(224B) 1×[M]; `ADXT_SetOutputMono`(8B) 1×[M]; `ADXT_Init`(192B) 1×[M]; `ADXT_EntryErrFunc`(8B) 1×[M]; `ADXT_Create`(648B) 1×[M]; `ADXT_SetAutoRcvr`(8B) 1×[M]; `ADXF_LoadPartitionNw`(328B) 1×[M]; `ADXF_GetPtStat`(644B) 1×[M]; `ADXT_GetStat`(8B) 1×[M]
+Game TUs calling it: nfreload
+
+#### Capcom flib (fl*, PS2 render middleware): 77 functions used from game/flib/glue
+`flSetRenderState`(1960B) 78×[G]; `flSin`(8B) 71×[G]; `flCos`(8B) 38×[G]; `flTan`(8B) 29×[G]; `flArcTan`(8B) 22×[G]; `flPS2IopModuleLoad`(220B) 16×[GM]; `flmatrMakeProjection`(116B) 10×[G]; `flReloadTexture`(776B) 8×[G]; `flClear`(264B) 8×[G]; `flmatMakeLookAt`(408B) 8×[G]; `flmatInit`(72B) 6×[G]; `flGetFrame`(20B) 6×[G]; `flAllocMemory`(20B) 6×[GM]; `flRoundOff`(8B) 6×[G]; `flmatMul`(204B) 5×[G]; `flmatRotZ33`(188B) 5×[G]; `flReleaseFrame`(16B) 5×[G]; `flps0D00`(416B) 5×[G]; `flvecrRotTransPers`(104B) 4×[G]; `flps0F00`(788B) 4×[G]; `flmatRotY33`(200B) 4×[G]; `flGetRenderState`(320B) 4×[G]; `flMemcpy`(56B) 4×[G]; `flMISCGetTimeOfDay`(20B) 4×[G]; `flmatMakeScale`(84B) 3×[G]; `flmatSetTrans`(16B) 3×[G]; `flmatCopy`(44B) 3×[G]; `flmatMakeTrans`(72B) 3×[G]; `flSqrt`(40B) 3×[G]; `flCompact`(44B) 3×[G]; `flCreateTextureFromTIM2_2`(580B) 2×[G]; `flFlip`(780B) 2×[G]; `flLockTexture`(92B) 2×[G]; `flUnlockTexture`(88B) 2×[G]; `flLockPalette`(192B) 2×[G]; `flUnlockPalette`(88B) 2×[G]; `flmatRotX33`(188B) 2×[G]; `flExecuteClay`(852B) 2×[G]; `flmatScaleFactor33`(52B) 2×[G]; `flMeltTrans`(108B) 2×[G]; `flmatrLoad`(60B) 2×[G]; `flvecApplyMat`(172B) 2×[G]; `flCreateInitMotionSetHandle`(120B) 2×[G]; `flGetHierarchy`(352B) 2×[G]; `flGetHierarchyNum`(48B) 2×[G]; `flReleaseInitMotionSetHandle`(32B) 2×[G]; `flMeltTransUpdate`(8B) 2×[G]; `flMeltTransInitialize`(56B) 2×[G]; `flMemset`(104B) 2×[G]; `flMISCGetMicroSecond`(8B) 2×[G]; `flPS2SetDispalyXY`(176B) 1×[G]; `flUpdateSSPalette`(244B) 1×[G]; `flmatRotXYZ33`(84B) 1×[G]; `flmatSetXYZ33`(252B) 1×[G]; `flps0600`(816B) 1×[G]; `flPow`(8B) 1×[G]; `flMeltTransChangeData`(72B) 1×[G]; `flPS2ConvertAlpha`(128B) 1×[G]; `flReleasePaletteHandle`(168B) 1×[G]; `flReleaseTextureHandle`(168B) 1×[G]; `flCreateTextureFromMemory`(480B) 1×[G]; `flCreateTextureFromPIC_2`(872B) 1×[G]; `flCreateTextureFromBMP_2`(348B) 1×[G]; `flReleaseClayHandle`(196B) 1×[G]; `flCompactClay`(8B) 1×[G]; `flCreateClayHandle`(428B) 1×[G]; `flMeltTransTerminate`(60B) 1×[G]; `flInitialize`(2752B) 1×[G]; `flBeginRender`(16B) 1×[G]; `flEndRender`(20B) 1×[G]; `flvecApplyMat33`(148B) 1×[G]; `flMISCGetDate`(456B) 1×[G]; `flMISCGetSerialID`(28B) 1×[G]; `tarPADInit`(708B) 1×[G]; `flPADWorkClear`(52B) 1×[G]; `tarPADRead`(304B) 1×[G]; `flPADACRConf`(1304B) 1×[G]
+Game TUs calling it: 47 TUs
+
+#### Tamsoft snd IOP wrapper (ps2Tamsnd*): 4 functions used from game/flib/glue
+`ps2TamsndModuleInit`(144B) 1×[F]; `ps2CriadxModuleInit`(48B) 1×[F]; `ps2TamsndInit`(72B) 1×[F]; `ps2TamsndControll`(32B) 1×[F]
+
+#### game ADX glue: 2 functions used from game/flib/glue
+`adxf_open_ck`(104B) 3×[G]; `Adx_init`(172B) 1×[G]
+Game TUs calling it: flcreatetexturefrommemory, nfreload
+
+#### game sound driver (sd*N/tmsnd* -> IOP RPC): 24 functions used from game/flib/glue
+`sdStreamStopN`(56B) 58×[G]; `sdStreamFadeOutN`(120B) 22×[G]; `sdAllSoundOffN`(8B) 15×[G]; `sdStrVolumeSetN`(156B) 14×[G]; `sdRequestN`(124B) 9×[G]; `sdDemoVoiceLoadN`(136B) 7×[G]; `sdContVoiceLoadN`(112B) 6×[G]; `sdAllSeOffN`(8B) 5×[G]; `sdStVoiceLoadN`(136B) 4×[G]; `sdPlVoiceLoadN`(200B) 3×[G]; `sdStreamFadeInN`(176B) 3×[G]; `sdPortSoundOffN`(64B) 3×[G]; `sdSoundModeSetN`(60B) 2×[G]; `sdRequestEnableN`(8B) 2×[G]; `sdStreamStartN`(148B) 2×[G]; `sdSelVoiceLoadN`(112B) 2×[G]; `sdVolumeSet2N`(128B) 2×[G]; `sdOpenVoiceLoadN`(112B) 2×[G]; `sdInitN`(136B) 1×[G]; `sdSoundServerN`(76B) 1×[G]; `sdStageVoiceOffN`(44B) 1×[G]; `sdStreamPauseN`(48B) 1×[G]; `sdPanSetN`(124B) 1×[G]; `sdRequestDisableN`(12B) 1×[G]
+Game TUs calling it: ad_3675B0, body, continue, cs_13B5A0, cs_151DB0, cs_2DACE0, dcon, demo, dialing, dm20_1701B0, dm20_170F70, dm21, dm22, dm23, dm24, dm25, esel, exbs, flcreatetexturefrommemory, game, gameover, here, lobby, mc, net_1A1A30, nwsetmenu_36A880, op_1A97D0, pl2a, pl_19DC50, pl_1B4C80, pl_2BD270, rank, screen, staff, svm, win
+
+#### kernel syscalls (ee-kernel stubs): 9 functions used from game/flib/glue
+`FlushCache`(16B) 8×[FG]; `SignalSema`(16B) 4×[G]; `WaitSema`(16B) 3×[G]; `CreateSema`(16B) 2×[G]; `PollSema`(16B) 2×[G]; `GetThreadId`(16B) 1×[G]; `AddDmacHandler`(16B) 1×[F]; `SleepThread`(16B) 1×[G]; `SetAlarm`(16B) 1×[G]
+Game TUs calling it: ave, makebuff
+
+#### libc (newlib): 22 functions used from game/flib/glue
+`strlen`(312B) 205×[FGM]; `memset`(192B) 184×[FGM]; `memcpy`(176B) 135×[FG]; `sprintf`(112B) 123×[GM]; `strcpy`(276B) 117×[FG]; `strncpy`(444B) 46×[G]; `strncmp`(440B) 29×[G]; `strcat`(300B) 26×[FG]; `strcmp`(324B) 8×[G]; `abs`(20B) 6×[G]; `vsprintf`(84B) 5×[FG]; `strchr`(400B) 4×[G]; `strstr`(108B) 4×[G]; `printf`(80B) 3×[FG]; `strupr`(84B) 2×[F]; `__assert`(52B) 2×[FG]; `fopen`(44B) 2×[G]; `fclose`(260B) 2×[G]; `malloc`(40B) 1×[F]; `fputs`(80B) 1×[G]; `fputc`(132B) 1×[G]; `strcspn`(92B) 1×[G]
+Game TUs calling it: 76 TUs
+
+#### libcdvd (sceCd*): 3 functions used from game/flib/glue
+`sceCdInit`(736B) 2×[F]; `sceCdMmode`(196B) 2×[F]; `sceCdReadClock`(248B) 1×[F]
+
+#### libdma (sceDma*): 3 functions used from game/flib/glue
+`sceDmaSend`(216B) 9×[F]; `sceDmaGetChan`(40B) 2×[F]; `sceDmaReset`(220B) 1×[F]
+
+#### libgcc (softfloat/ll): 18 functions used from game/flib/glue
+`fptosi`(140B) 673×[FGM]; `fptoui`(152B) 74×[FGM]; `fptodp`(64B) 69×[G]; `dptofp`(84B) 38×[G]; `dpmul`(680B) 29×[G]; `dpdiv`(360B) 19×[G]; `_dpfle`(36B) 12×[G]; `litodp`(184B) 11×[G]; `dpsub`(100B) 7×[G]; `dpadd`(88B) 7×[G]; `_dpflt`(32B) 4×[G]; `check_cache`(136B) 3×[F]; `lz_ext3`(156B) 3×[F]; `set_texture`(188B) 3×[F]; `calc_vertex`(1092B) 3×[F]; `_dpfge`(36B) 3×[G]; `dptoli`(148B) 1×[G]; `_d_utod`(12B) 1×[G]
+Game TUs calling it: 121 TUs
+
+#### libgraph (sceGs*): 13 functions used from game/flib/glue
+`sceGsSyncPath`(788B) 4×[F]; `sceGsResetGraph`(400B) 2×[F]; `sceGsSetHalfOffset`(136B) 2×[F]; `sceGsSetHalfOffset2`(136B) 2×[F]; `sceGsSetDefStoreImage`(320B) 1×[F]; `sceGsExecStoreImage`(1676B) 1×[F]; `sceGsResetPath`(104B) 1×[F]; `sceGsSetDefDBuffDc`(740B) 1×[F]; `sceGsSyncV`(148B) 1×[F]; `sceGsSyncVCallback`(160B) 1×[F]; `sceGsSwapDBuffDc`(92B) 1×[F]; `sceGsSetDefLoadImage`(484B) 1×[F]; `sceGsExecLoadImage`(380B) 1×[F]
+
+#### libm (newlib math): 6 functions used from game/flib/glue
+`cos`(264B) 6×[G]; `sin`(244B) 6×[G]; `sqrt`(268B) 4×[G]; `atan2`(280B) 2×[G]; `sinf`(240B) 1×[F]; `cosf`(232B) 1×[F]
+Game TUs calling it: flupdate, plmatinit, set_136DB0
+
+#### libmc (sceMc*): 15 functions used from game/flib/glue
+`sceMcSync`(224B) 2×[G]; `sceMcInit`(436B) 1×[G]; `sceMcGetInfo`(388B) 1×[G]; `sceMcChdir`(336B) 1×[G]; `sceMcMkdir`(52B) 1×[G]; `sceMcGetDir`(344B) 1×[G]; `sceMcFormat`(200B) 1×[G]; `sceMcOpen`(308B) 1×[G]; `sceMcClose`(180B) 1×[G]; `sceMcSeek`(212B) 1×[G]; `sceMcRead`(284B) 1×[G]; `sceMcWrite`(380B) 1×[G]; `sceMcFlush`(180B) 1×[G]; `sceMcDelete`(296B) 1×[G]; `sceMcGetEntSpace`(280B) 1×[G]
+Game TUs calling it: flupdate, pshl15
+
+#### libpad (scePad*): 12 functions used from game/flib/glue
+`scePadInfoMode`(312B) 3×[F]; `scePadSetActDirect`(184B) 3×[G]; `scePadSetActAlign`(216B) 2×[FG]; `scePadGetReqState`(80B) 2×[F]; `scePadInit`(320B) 1×[F]; `scePadGetSlotMax`(104B) 1×[F]; `scePadPortOpen`(484B) 1×[F]; `scePadGetState`(120B) 1×[F]; `scePadSetMainMode`(180B) 1×[F]; `scePadInfoPressMode`(92B) 1×[F]; `scePadEnterPressMode`(84B) 1×[F]; `scePadRead`(124B) 1×[F]
+Game TUs calling it: vib
+
+#### libusbkb (sceUsbKb*): 9 functions used from game/flib/glue
+`sceUsbKbSync`(144B) 4×[G]; `sceUsbKbGetInfo`(156B) 2×[G]; `sceUsbKbInit`(488B) 1×[G]; `sceUsbKbSetRepeat`(68B) 1×[G]; `sceUsbKbSetCodeType`(76B) 1×[G]; `sceUsbKbSetArrangement`(76B) 1×[G]; `sceUsbKbSetReadMode`(108B) 1×[G]; `sceUsbKbSetLEDMode`(236B) 1×[G]; `sceUsbKbRead`(208B) 1×[G]
+Game TUs calling it: usbkbdm
+
+#### libvu0 (sceVu0*): 1 functions used from game/flib/glue
+`sceVpu0Reset`(92B) 1×[F]
+
+#### modem IOP RPC wrapper (Com*): 12 functions used from game/flib/glue
+`ComWrite`(140B) 11×[G]; `modem_module_initialize`(36B) 4×[G]; `ComCarrierCheck`(84B) 4×[G]; `ComATScriptSet`(456B) 2×[G]; `ComRead`(168B) 2×[G]; `ComInitialize`(60B) 1×[G]; `ComOpen`(92B) 1×[G]; `ComClose`(84B) 1×[G]; `ComFinish`(60B) 1×[G]; `ComReflush`(60B) 1×[G]; `GetPerData`(8B) 1×[G]; `get_optional_status`(36B) 1×[G]
+Game TUs calling it: lobby, modem_19ADC0, net_15BA10, nwsetmenu_36A880
+
+#### sif/iop/fs (sceSif*, sceOpen..): 14 functions used from game/flib/glue
+`sceSifCallRpc`(492B) 5×[G]; `sceSifBindRpc`(320B) 4×[GM]; `sceSifInitRpc`(412B) 2×[F]; `sceSifLoadModule`(32B) 2×[F]; `sceOpen`(644B) 2×[F]; `sceWrite`(704B) 2×[F]; `sceClose`(380B) 2×[F]; `sceSifInitIopHeap`(136B) 2×[F]; `DIntr`(72B) 1×[F]; `EIntr`(24B) 1×[F]; `sceLseek`(568B) 1×[F]; `sceSifRebootIop`(272B) 1×[F]; `sceSifSyncIop`(56B) 1×[F]; `sceFsReset`(52B) 1×[F]
+Game TUs calling it: ave, comsifcallrpc, makebuff, modem_2DF580
+
+#### tty/deci2/kprintf (EE debug): 2 functions used from game/flib/glue
+`EnableDmac`(104B) 1×[F]; `iWakeupThread`(148B) 1×[G]
+Game TUs calling it: makebuff
+
+### Library-internal observations
+- flib (not game code) is the only caller of: all `sceGs*`, `sceDma*`, `sceCd*`, `scePadRead/Init/...`, `sceSifLoadModule/RebootIop`, `sceOpen/Write`. Game code never touches them.
+- Game TUs call directly: `sceMc*` (TUs `flupdate`, `pshl15`), `sceUsbKb*` (`usbkbdm`), `scePadSetAct*` (`vib`), `sceSifCallRpc/BindRpc` (`comsifcallrpc`, `modem_2DF580`, `makebuff`, `ave` = net/modem stack), `Sema/Alarm/Thread` kernel calls (`ave`, `makebuff`: net stack only).
+- Callbacks handed to libs (address-of) are few: `sceGsSyncVCallback`, `AddDmacHandler` (flib), ADX/SVM error/vsync callbacks (`ADXT_EntryErrFunc`). A compat layer must invoke those from its own vsync / DMA-complete events.
+
+## 2. Direct hardware access in game code
+
+Method: constant propagation of `lui/addiu/ori` pairs and effective-address calculation for every load/store in each function; plus opcode scans for MMI (`0x1C`), `lq/sq`, COP2 (`0x12`), COP0, `syscall`, `cache`.
+
+| Item | Game code (12,126 funcs) | flib | Sony libs / CRI / IOP glue |
+|---|---|---|---|
+| Stores/loads to 0x1000_xxxx (timers, IPU, GIF, VIF, DMA, INTC), 0x1100_xxxx (VU mem), 0x1200_xxxx (GS priv.) | **0** | 5 funcs (`flFlip`: GS priv. + timer, `flInitialize`: timers, `flPS2GIFSetDma`: DMAC, `flTransSS`, `flps0F00`: scratchpad) | libgraph 6 funcs, libdma 5, libvu0 2, kernel stubs 2, tty 2, sif 1 |
+| Scratchpad (0x7000_0000) | **0** | 9 funcs reference it (`flPS2DmaAddNextTag/RefTag/EndTag`, `flPS2GIFSetDma`, `flPS2ClayRetouchMaterialTag_sub`, `flps0F00`, `flTransSS`, ...) | - |
+| Uncached/accel (lui 0x2000/0x3000) | **0** | 6 funcs (`flExecuteClay`, `flPS2DmaAddNextTag/RefTag`, `flPS2DmaInterrupt`, `flpsAddQueue`, `flPS2ClayRetouchMaterialTag_sub`) | - |
+| 128-bit `lq/sq` with non-`$sp` base | 22 funcs (struct copies) | 12 lq / 16 sq funcs | libc `memcpy/memmove` family 12, libgraph 5, libvu0 6 |
+| SIMD MMI ops (pextlw/pcpy.../padd..) | **0** (the 34,719 `paddub rd,rs,$zero` hits are **MWCC's 128-bit `move` idiom**; `por`-moves similar) | 0 | libvu0 2 funcs, libc 11 (mem/str routines) |
+| Other MMI (`mult1/madd/pmfhl...`) | 3 funcs: `plCalcAddress`, `pl1e_rate_sub`, `st00_08_move` (+ 3 flib texture convert funcs) | 3 | libpad 16 (`mult1` idiom), CRI 3 |
+| VU0 macro mode (`vadd..`, `vmul..`, qmtc2/qmfc2/cfc2/ctc2) | **0** | 7 funcs, 25 ops (`flmatMul` 4, `flmatMul33` 3, `flvecApplyMat33` 3, `flvecApplyMat` 4, `flvecNormalize` 6, `flvecOuterProduct` 2, `flSqrt` 3) | libvu0 31 funcs (180 ops), libgcc 1 |
+| `vcallms/vcallmsr` | 0 | 0 | 0 (VU1 is driven through DMA/VIF1 `MSCAL` codes: `flPS2VIF1CodeAddMscalf/Mscnt`) |
+| VU1 microcode | none | `flPS2SetShaderParam` is the only reader of the 49-entry `param_xxxx_yyyy$n` table (0x37F560-0x37FE8C) -> pointers into microcode 0x36B080-0x37C780 (51 programs `_$Vu1Code_aaaa_bbbb_{START,MAIN,MATERIAL,CLIP,...}`, 461 labels) | - |
+| `syscall` | 0 | 0 | 137 kernel stubs + 5 in tty |
+| COP0 (`mfc0/mtc0`) | 1: `wait_alarm` (TU `makebuff`, net stack; `vblank_e_handler` is libusbkb) | 2: `flPS2DmaInterrupt`, `interrupt` | libs 16 |
+| `cache` ops | 0 | 0 | tty/sif 3 funcs (`FlushCache` syscall wrapper is called from flib 7x, game 1x, libs 7x) |
+| Raw `lui` of 0x1000-0x1200 in non-lib code | 4 false positives (`0x1062` = a loop count in `gr_move0003`, `hr_put_gp00/01`, `sign_mess_set`) | `flFlip` (GS), 20 funcs `lui 0x1000` (VIF/DMA/GIF tag constants, e.g. `flPS2AddMatrix_*`) | - |
+
+Hardware-touching "game" functions: effectively none. Candidate list to wrap in the port: the 22 `lq/sq` copy sites (plain struct/vec4 copies; recompile as C struct copy, no action needed) and `wait_alarm` (net; drop).
+
+`lq/sq` game list: `CS_ConfDefault`, `nfInit_Texture`, `load_tex_dc09`, `camera_set_on_{stage,demo,ad_demo,net,gauge,cockpit,cockpit2}_grid`, `groove_edit00`, `ce_work_mov03_01`, `dm23_work_mov03`, `hr_work_mov02`, `op_buff_set`, `pl17_sp94`, `pl1d_sp83`, `pl1e_get_dir`, `cmd_sp_button`, `type01_int`, `pshl25_04_01`, `tk_eff_mv`.
+
+## 3. Rendering path
+
+Chain (all measured from `jal` edges):
+
+```
+game (draw_game / draw_stage / draw_cockpit_* / draw_work_* / CS_PauseDraw* / FontPut / nfDisp_Sprite)
+   -> flib entry points (flps0F00 sprite, flps0D00 quad/board, flps0600/flExecuteClay model, flSetRenderState, flClear/flFlip, texture/palette API)
+      -> flib internals (flpsAddQueue -> flPS2Dma{Add*Tag,Queue,Send,Wait} -> flPS2GIFSetDma / VIF1 codes (MSCAL, UNPACK, DIRECT) -> sceDmaSend)
+         -> VU1 microcode (51 programs) -> GIF -> GS
+      -> sceGs* (init, double-buffer swap, SyncV, load/store image)
+```
+
+- **Draw TUs**: `draw_13D3E0` (0x13D3E0, 23 funcs, 9.7 KB: the render backend of the game: `draw_work_model_sub/exec/fade/atrb`, `draw_work_sprite_sub`, `draw_work_board_sub[2]`, `draw_reverse_screen`, `draw_fade_screen`, `cpSprPut`, `cpBeta`, `cpExecuteClay`, `cptrans_sub/shd`, `cpSetTrnslMode`, `calc_2d_zpos`, `cptrans_pos_calc`) - 64 distinct flib callees; `draw_1788B0` (22 funcs: `draw_stage`, `draw_cockpit_front/back`, `draw_wipe`, `draw_here`, `draw_work_stack`, `draw_work_model2`); `camera_142AB0` (44 flib call sites: camera/grid setup per screen mode); `nfreload` (12: `nfDisp_Sprite`, `nfReload_Texture`, `cpChangePaletteFromMemory`: 2D sprite/texture reload); `fog` (`FontPut`, `FontPutSysStart`: font sprites); `ar` (29: model/light setup `AR_set_model`, `AR_light_init`, `AR_load_texture_from_memory`); `flcreatetexturefrommemory` (13: `main`, `begin_render`, `end_render`, `CS_System_Init`).
+- **47 game TUs** call flib at all; everything else (character logic, AI, move tables, UI logic) is renderer-agnostic and only writes to game structs / display lists consumed by the `draw_*` TUs.
+- **2D characters/backgrounds**: sprites via `flps0F00` (callers `cpSprPut`, `nfDisp_Sprite`, `FontPut`) and quads via `flps0D00` (`draw_work_board_sub[2]`, `cpBeta`, `draw_reverse_screen`, `draw_fade_screen`); textures bound through `flReloadTexture` / `flLockTexture` / `flLockPalette` (palette-swapped characters use CLUT updates: `cpChangePaletteFromMemory`, `flUpdateSSPalette`); screen-space transform helper `flvecrRotTransPers` (4 callers). 3D (stages as clay models, effects) via `flExecuteClay` (2 callers) and `flPS2AddMatrix_000x..0019` (26 KB VU1 packet builders in TU `flps2addmatrix`).
+- **Direct GS/DMA calls from game code: none.** The only callers of `sceDma*`/`sceGs*` are flib (`sceDmaSend` 9 sites in flib; `sceGsSyncPath` 4; others 1-2).
+- **Assessment: contained.** Replace ~35 flib symbols (list in section 1) and the game compiles unchanged. The data side is the larger risk: textures are loaded as TIM2/PIC/BMP (`flCreateTextureFromTIM2_2`, `...FromPIC_2`, `...FromBMP_2`, `flCreateTextureFromMemory`) with GS-swizzle conversion code in flib (`Conv4to32`, `PageConv`, `BlockConv`), which is host-portable C. Clay (3D) data and VU1 material shaders (`flPS2SetMaterialData*`, `flPS2MakeMaterialDmaData`, 51 microprograms) require shader re-implementation; the 2D fighting path is the easier half. Also keep a software path for `plDrawPixel`/`plbmp*` (CPU pixel access into texture memory).
+
+## 4. Port difficulty ranking (summary again)
+1. Timing - trivial. 2. Input - easy (single read function `tarPADRead`). 3. File I/O/save - easy-moderate (ADXF + sceMc + AFS archives). 4. Audio - moderate (`sd*N` 24 funcs; Tamsoft pack formats + ADX streaming). 5. Graphics - hardest (reimplement flib: ~35 entry points, VU1 shaders, GS texture/palette model). Dead online code: drop.
+
+## 5. Limits of this survey
+- `jalr` (846 in game code) and function-pointer tables are not resolved; library functions reached only through such pointers (e.g. callbacks) would be missed in call counts. Address-of detection is limited to `lui+addiu/ori` loads.
+- Group boundaries are heuristic (names + TU map). Items like the net stack (`sock/tcp/ppp/adns/dcon/makebuff/dialing`, ~2 K lines) and `mc` (save logic, 57 funcs) are counted as **game** code.
+- Counts include matched and unmatched functions; no per-function match state is shown.
+- Scripts: `try/port_scan.py` (scanner), `try/port_cls.py` (group zones are inside `scan.py`), outputs `try/port-library-functions.csv`.

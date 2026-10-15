@@ -23,16 +23,11 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2)** from the user's own d
 - Names: `snake_case` for functions in game code, keep original SDK names (`sceGsSyncV`, etc.) when identified by signature/ps2sdk. Prefix unknowns `func_XXXXXXXX` / `D_XXXXXXXX` (splat convention) until verified.
 - Sync names Ghidra → `config/symbol_addrs.txt` so splat/m2c see them.
 
-## Layout (planned)
-```
-config/        splat yaml, symbol_addrs.txt
-tools/         configure.py, helper scripts, Dockerfile for EE-GCC
-src/           decompiled C
-include/       headers, structs
-asm/ build/ disc/ assets/   (generated / user-supplied — gitignored)
-NOTES.md       findings: compiler+flags, memory map, structs, conventions
-STATUS.md      per-function tracking: matched | close | functional | unknown
-```
+## Where things live
+- NOTES.md: compiler/flags, memory map, build, splat, matching tooling. Mechanics → docs/mechanics.md, character data → docs/chardata.md, assets → docs/assets.md (NOTES keeps stub headings, so `NOTES "X"` references still resolve).
+- STATUS.md: hand-matched functions only. Overall progress: `tools/coverage.py --check`.
+- port/: port work (README, FLIB.md, READINESS.md survey). try/: gitignored scratch.
+- config/ (splat yaml, symbol_addrs.txt), src/, include/; asm/ build/ disc/ assets/ are generated/user-supplied and gitignored.
 
 ## Per-function workflow
 m2c → clean C (names/types) → compile with original compiler/flags → objdiff → iterate → log in STATUS.md.

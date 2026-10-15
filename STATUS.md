@@ -1,6 +1,8 @@
 # Function status
 Legend: matched | close | functional | unknown. Only list functions that have been worked on.
 
+**Scope:** hand-matched functions only. Most matches come from `tools/automatch.py` (NOTES "Batch matching") and are not listed here; overall progress is `tools/coverage.py --check`.
+
 | Function | Addr | Status | Notes |
 |---|---|---|---|
 | pl22_win | 0x2360A0 | matched | src/pl22.c; static fn table pl22_win_tbl moved to C |

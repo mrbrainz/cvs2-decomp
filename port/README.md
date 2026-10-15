@@ -12,7 +12,7 @@ PORT_TRACE_STUBS=1 ...   # (at runtime) log first call to each no-op stub
 Needs clang (Apple clang works) and python3.
 
 ## Layout
-- `tools/symbols.txt`: the library boundary (from the port-readiness survey, section 1): CRI ADX (21),
+- `tools/symbols.txt`: the library boundary (from the port-readiness survey, READINESS.md, section 1): CRI ADX (21),
   flib (77), Tamsoft snd, ADX glue, sd*N sound driver (24), kernel, sceCd/Dma/Gs/Mc/Pad/UsbKb/Vu0/Sif,
   Com* modem, libgcc softfloat helpers, plus `[host*]` groups (libc/libm names the host runtime supplies).
   `name:r` sets the return type (i/v/f/d/p); a trailing `*` means a hand-written body in `shims/host_impl.c`.
