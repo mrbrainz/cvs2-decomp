@@ -1151,7 +1151,21 @@ void pl08_spb3(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_spb4);
+void pl08_spb4();
+void pl08_spb4(PLW *wk) {
+    s8 temp_a1;
+
+    pl_char_move(wk);
+    if (wk->frm_03 == 2) {
+        temp_a1 = wk->step + 1;
+        wk->step = temp_a1;
+        wk->frm_03 = 0;
+        wk->unk_094 = 0x50000;
+        wk->unk_157 = 1;
+        pl_jump_sd(wk);
+        ef_jmp_set(wk);
+    }
+}
 
 void pl08_spb5();
 void pl08_spb5(PLW *wk) {

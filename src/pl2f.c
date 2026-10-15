@@ -70,7 +70,25 @@ void pl2f_win311(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_win312);
+M2C_UNK Rolent_fire_pull(PLW *);
+void pl2f_win312();
+void pl2f_win312(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_a2;
+
+    temp_s0 = wk->opp;
+    if (wk->frm_03 == 3) {
+        temp_a2 = wk->unk_3D7[7] + 1;
+        wk->unk_3D7[7] = temp_a2;
+        wk->frm_03 = 0;
+        wk->unk_094 = 0x5C000;
+        wk->unk_09C = -0x5400;
+        temp_s0->unk_157 = 1;
+        Rolent_fire_pull(temp_s0);
+        CpSnd_cm_vo_Req(temp_s0, 0x50);
+        pl_char_set(temp_s0, 1, 0x13);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_win313);
 

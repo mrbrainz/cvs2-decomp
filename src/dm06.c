@@ -54,7 +54,16 @@ void dm06_id02(PLW *wk) {
     dm06_id02_jmp__216[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id02_init);
+void dm06_id02_init();
+void dm06_id02_init(PLW *wk) {
+    s16 temp_a0;
+
+    temp_a0 = M2C_FIELD(Sys, s16 *, 0xE);
+    if (temp_a0 >= M2C_FIELD(wk, s16 *, 0x1C)) {
+        sel_item00_set();
+        wk->unk_004 += 1;
+    }
+}
 
 void dm06_id02_move(PLW *wk) {
     Push_work();

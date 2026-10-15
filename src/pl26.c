@@ -109,7 +109,22 @@ void pl26_appear(PLW *wk) {
     pl26_appear_tbl__66[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl26", pl26_appear0);
+void pl26_appear0();
+void pl26_appear0(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->opp;
+    if ((wk->unk_548 == Sys->unk_03B[0xD6]) && (temp_a1->unk_001 != 0xB)) {
+        pl_to_normal();
+        return;
+    }
+    wk->step += 1;
+    if (temp_a1->unk_001 == 0xB) {
+        pl_char_set(wk, 0, 0x50);
+        return;
+    }
+    pl_char_set(wk, 0, 0x24);
+}
 
 void pl26_appear1();
 void pl26_appear1(PLW *wk) {

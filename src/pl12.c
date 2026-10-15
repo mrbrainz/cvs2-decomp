@@ -631,7 +631,22 @@ void pl12_sp72(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp73);
+void pl12_sp73();
+void pl12_sp73(PLW *wk) {
+    s8 temp_a1;
+
+    pl_jump_sub();
+    if (wk->unk_094 < 0x24000) {
+        temp_a1 = wk->step + 1;
+        wk->step = temp_a1;
+        wk->unk_090 = 0x50000;
+        wk->unk_098 = 0;
+        wk->unk_094 = 0x18000;
+        wk->unk_09C = -0x8000;
+        rate_x_dir(wk);
+    }
+    pl_char_move(wk);
+}
 
 void pl12_sp74();
 void pl12_sp74(PLW *wk) {

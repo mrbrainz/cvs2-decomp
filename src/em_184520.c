@@ -1294,7 +1294,15 @@ void em_move5(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_move6);
+void em_move6();
+void em_move6(PLW *wk) {
+    s8 temp_a1;
+
+    temp_a1 = wk->unk_004;
+    if ((temp_a1 == 1) && (wk->unk_005 == 0) && (wk->unk_006 == 0)) {
+        em_move_exit();
+    }
+}
 
 void em_move7();
 void em_move7(PLW *wk) {

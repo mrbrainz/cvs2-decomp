@@ -76,7 +76,36 @@ INCLUDE_ASM("asm/nonmatchings/exbs", uvset04);
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move04);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move05);
+extern s8 ending_free;
+void exbs_set_move05();
+void exbs_set_move05(void *arg0) {
+    struct { s8 p[0x22]; s8 v; } *fa_arg0_22;
+    struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
+    struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
+    s8 temp_a2;
+
+    fa_arg0_4 = (void *)arg0;
+    fa_arg0_2 = (void *)arg0;
+    fa_arg0_22 = (void *)arg0;
+    temp_a2 = fa_arg0_4->v;
+    switch (temp_a2) {                              /* irregular */
+    case 0:
+        fa_arg0_4->v = (s8) (temp_a2 + 1);
+        fa_arg0_2->v = 1;
+        fa_arg0_22->v = (s8) ((s8) fa_arg0_22->v % 3);
+        /* fallthrough */
+    case 1:
+        if (ending_free == 0) {
+            fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
+            fa_arg0_2->v = 0;
+            break;
+        }
+        break;
+    case 2:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move06);
 

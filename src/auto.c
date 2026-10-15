@@ -27,7 +27,30 @@ void auto_load00(void) {
     M2C_FIELD(Sys, s16 *, 0xC) = 0x3C;
 }
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load01);
+extern s32 vms_routine;
+s32 Vms_check_unit();
+M2C_UNK auto_load_disp(M2C_UNK);
+void auto_load01();
+void auto_load01(void) {
+    s32 temp_v0;
+    s32 temp_v1;
+
+    if (Sys->unk_000[3] != 1) {
+        Sys->unk_000[3] += 1;
+        vms_routine = 0;
+    }
+    temp_v0 = Vms_check_unit();
+    if (temp_v0 >= 0) {
+        temp_v1 = temp_v0 & 3;
+        M2C_FIELD(Sys, s32 *, 0x50) = temp_v1;
+        if (temp_v1 != 0) {
+            next_auto_load(2);
+        } else {
+            next_auto_load(8);
+        }
+    }
+    auto_load_disp(0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/auto", auto_load02);
 

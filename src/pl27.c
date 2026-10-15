@@ -67,7 +67,24 @@ void pl27_appear(PLW *wk) {
     pl27_appear_tbl__66[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl27", pl27_appear0);
+void pl27_appear0();
+void pl27_appear0(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->opp;
+    if (wk->unk_548 == Sys->unk_03B[0xD6]) {
+        pl_to_normal();
+        return;
+    }
+    if ((u8) temp_a1->unk_1DE[3] != 1) {
+        wk->step = 4;
+        M2C_FIELD(wk, s16 *, 0x1C) = 0x48;
+        pl_char_set(wk, 0, 0x51);
+        return;
+    }
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x24);
+}
 
 void pl27_appear1();
 void pl27_appear1(PLW *wk) {

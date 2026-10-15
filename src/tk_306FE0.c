@@ -110,7 +110,18 @@ INCLUDE_ASM("asm/nonmatchings/tk_306FE0", cm_1line_kabe);
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_mmenu_mv00);
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_mmenu_mv02);
+void tk_mmenu_mv02();
+void tk_mmenu_mv02(void *arg0) {
+    void *temp_a1;
+
+    temp_a1 = M2C_FIELD(arg0, void **, 0x14);
+    M2C_FIELD(arg0, f32 *, 0x30) = (f32) M2C_FIELD(temp_a1, f32 *, 0x30);
+    M2C_FIELD(arg0, f32 *, 0x34) = (f32) M2C_FIELD(temp_a1, f32 *, 0x34);
+    M2C_FIELD(arg0, f32 *, 0x38) = (f32) (0.1f + M2C_FIELD(temp_a1, f32 *, 0x38));
+    if (M2C_FIELD(temp_a1, s8 *, 4) >= 2) {
+        tk_eff_release();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_mmenu_mv01);
 

@@ -491,7 +491,17 @@ void tk_eff_mv(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", tk_eff_mv_window);
+void tk_eff_mv_window();
+void tk_eff_mv_window(void *arg0) {
+    s32 temp_a1;
+
+    M2C_FIELD(arg0, f32 *, 0x30) = (f32) (M2C_FIELD(kb, s32 *, 0xC) - 0x90);
+    temp_a1 = M2C_FIELD(kb, s32 *, 0x10);
+    M2C_FIELD(arg0, f32 *, 0x34) = (f32) (0xE4 - temp_a1);
+    if (M2C_FIELD(kb, s32 *, 4) != 0) {
+        tk_eff_release();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", tk_eff_mv_cursor);
 

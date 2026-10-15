@@ -712,7 +712,21 @@ void pl07_sp91(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl07", pl07_sp92);
+void pl07_sp92();
+void pl07_sp92(PLW *wk) {
+    s8 temp_a1;
+
+    pl_rate_add();
+    if (wk->unk_094 < 0) {
+        temp_a1 = wk->step + 1;
+        wk->step = temp_a1;
+        wk->unk_090 = -0x10000;
+        wk->unk_098 = 0x1000;
+        rate_x_dir(wk);
+        pl_rate_add_x(wk);
+        pl_char_set(wk, 2, 5);
+    }
+}
 
 void pl07_sp93();
 void pl07_sp93(PLW *wk) {

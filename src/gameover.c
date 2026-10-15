@@ -37,7 +37,65 @@ void gover_set_move(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/gameover", gover_set_0000);
 
-INCLUDE_ASM("asm/nonmatchings/gameover", gover_set_0001);
+void gover_set_0001();
+void gover_set_0001(void *arg0) {
+    struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
+    struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
+    struct { s8 p[0x54]; f32 v; } *fa_arg0_54;
+    struct { s8 p[0x60]; f32 v; } *fa_arg0_60;
+    struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
+    struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
+    s8 temp_a1;
+
+    fa_arg0_4 = (void *)arg0;
+    fa_arg0_2 = (void *)arg0;
+    fa_arg0_60 = (void *)arg0;
+    fa_arg0_54 = (void *)arg0;
+    fa_arg0_28 = (void *)arg0;
+    fa_arg0_1C = (void *)arg0;
+    temp_a1 = fa_arg0_4->v;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        fa_arg0_4->v = (s8) (temp_a1 + 1);
+        fa_arg0_28->v = (s32) (fa_arg0_28->v | 0x20);
+        fa_arg0_60->v = 0.0f;
+        fa_arg0_2->v = 1;
+        fa_arg0_1C->v = 0x3C;
+        fa_arg0_54->v = (f32) (1.0f / (f32) fa_arg0_1C->v);
+        /* fallthrough */
+    case 1:
+        fa_arg0_1C->v = (s16) (fa_arg0_1C->v - 1);
+        if (fa_arg0_1C->v <= 0) {
+            fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
+            fa_arg0_1C->v = 0x3C;
+            fa_arg0_60->v = 1.0f;
+            break;
+        }
+        fa_arg0_60->v = (f32) (fa_arg0_60->v + fa_arg0_54->v);
+        break;
+    case 2:
+        fa_arg0_1C->v = (s16) (fa_arg0_1C->v - 1);
+        if (fa_arg0_1C->v < 0) {
+            fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
+            fa_arg0_1C->v = 0x5A;
+            fa_arg0_54->v = (f32) (1.0f / (f32) fa_arg0_1C->v);
+            break;
+        }
+        break;
+    case 3:
+        fa_arg0_1C->v = (s16) (fa_arg0_1C->v - 1);
+        if (fa_arg0_1C->v <= 0) {
+            fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
+            fa_arg0_2->v = 0;
+            break;
+        }
+        fa_arg0_60->v = (f32) (fa_arg0_60->v - fa_arg0_54->v);
+        break;
+    case 4:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/gameover", gemeover_set00);
 

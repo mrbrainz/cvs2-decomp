@@ -170,7 +170,27 @@ void pshl11_02_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl11", pshl11_02_die0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl11", pshl11_02_die1);
+void pshl11_02_die1();
+void pshl11_02_die1(s32 a0) {
+    s8 temp_a1;
+    u8 *temp_a2;
+    void *temp_a3;
+    void *temp_s1;
+
+    temp_a2 = M2C_FIELD(a0, void **, 0x18);
+    temp_s1 = M2C_FIELD(temp_a2, void **, 0x3B0);
+    temp_a3 = temp_a2 + 0x3C0;
+    if ((M2C_FIELD(temp_s1, u8 *, 0x1D2) != 0) || (temp_a1 = M2C_FIELD(temp_s1, s8 *, 0x187), (temp_a1 != 0x25)) || (M2C_FIELD(temp_s1, s8 *, 0x14B) == 0)) {
+        M2C_FIELD(a0, s8 *, 4) += 1;
+        M2C_FIELD(a0, s8 *, 5) = 0;
+        M2C_FIELD(temp_a3, s8 *, 4) = 0;
+        M2C_FIELD(temp_a2, u8 *, 0x1D6) -= 1;
+        M2C_FIELD(temp_a2, s32 *, 0x3AC) = 0;
+        return;
+    }
+    shell_char_move(a0);
+    M2C_FIELD(a0, s16 *, 0x3E) = (s16) M2C_FIELD(temp_s1, s16 *, 0x3E);
+}
 
 void pshl11_ers(PLW *wk) {
     Push_hitck();

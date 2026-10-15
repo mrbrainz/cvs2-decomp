@@ -690,7 +690,25 @@ void pl0f_sp0a1(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp0a2);
+void pl0f_sp0a2();
+void pl0f_sp0a2(PLW *wk) {
+    s8 temp_a2;
+
+    pl_char_move(wk);
+    if (wk->frm_03 == 0) {
+        temp_a2 = wk->step + 1;
+        wk->step = temp_a2;
+        wk->unk_1A3[1] = 0;
+        wk->unk_153 = 0;
+        wk->unk_090 = -0x80000;
+        wk->unk_098 = 0x8000;
+        wk->unk_094 = 0xA0000;
+        wk->unk_09C = -0x6000;
+        rate_x_dir(wk);
+        super_time_set(wk);
+        wk->unk_140 = 0xA;
+    }
+}
 
 void pl0f_sp0a3();
 void pl0f_sp0a3(PLW *wk) {

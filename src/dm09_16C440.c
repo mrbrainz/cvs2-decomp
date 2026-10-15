@@ -18,7 +18,30 @@ void dm09_00_0001(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_100);
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0002);
+void dm09_00_0002();
+void dm09_00_0002(PLW *wk) {
+    s8 temp_a1;
+
+    temp_a1 = wk->unk_004;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        wk->unk_004 = temp_a1 + 1;
+        M2C_FIELD(wk, s16 *, 0x1C) = 0;
+        fight_common_set(wk);
+        CpSnd_na_vo_Req(0x84, 8);
+        /* fallthrough */
+    case 1:
+        M2C_FIELD(wk, s16 *, 0x1C) = (s16) (M2C_FIELD(wk, s16 *, 0x1C) + 1);
+        if (M2C_FIELD(wk, s16 *, 0x1C) >= 0x12C) {
+            wk->unk_004 += 1;
+            break;
+        }
+        break;
+    case 2:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0003);
 

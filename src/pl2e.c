@@ -710,7 +710,26 @@ void pl2e_sp92(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_sp93);
+void pl2e_sp93();
+void pl2e_sp93(PLW *wk) {
+    s8 temp_a2;
+
+    if ((s8) wk->frm_flags < 0) {
+        temp_a2 = wk->step + 1;
+        wk->step = temp_a2;
+        wk->unk_090 = 0x10000;
+        wk->unk_094 = 0x60000;
+        wk->unk_098 = 0;
+        wk->unk_09C = -0x4000;
+        if (wk->unk_142 == 2) {
+            wk->unk_094 = 0x50000;
+        }
+        rate_x_dir(wk);
+        pl_char_set(wk, 2, wk->unk_142 + 0x30);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 void pl2e_sp94();
 void pl2e_sp94(PLW *wk) {

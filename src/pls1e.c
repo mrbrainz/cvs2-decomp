@@ -138,7 +138,25 @@ void type05_mov(PLW *wk) {
     type05_mov_tbl__213[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1e", ty05_m00);
+void ty05_m00();
+void ty05_m00(PLW *wk) {
+    PLW *temp_a1;
+    s16 temp_v0;
+    u8 *temp_v1;
+
+    temp_a1 = wk->owner;
+    temp_v0 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = temp_v0;
+    if ((s16) temp_v0 == 0) {
+        wk->unk_005 += 1;
+        temp_a1->unk_3D7[6] = 1;
+        temp_v1 = temp_a1->cd->anim;
+        ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x1B);
+        return;
+    }
+    ef_char_move();
+    M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls1e", ty05_m01);
 

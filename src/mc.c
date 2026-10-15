@@ -67,7 +67,35 @@ INCLUDE_ASM("asm/nonmatchings/mc", data_save_sub2);
 
 INCLUDE_ASM("asm/nonmatchings/mc", mc_saving_sub);
 
-INCLUDE_ASM("asm/nonmatchings/mc", vm_port_ck);
+extern s32 vms_routine;
+s32 Vms_check_unit();
+extern s32 mc_ctr;
+void vm_port_ck();
+void vm_port_ck(void) {
+    s32 temp_v0;
+    s32 temp_v1;
+
+    switch (mc_r_no) {                              /* irregular */
+    case 0:
+        mc_ctr = 1;
+        mc_r_no += 1;
+        /* fallthrough */
+    case 1:
+        temp_v1 = mc_ctr - 1;
+        mc_ctr = temp_v1;
+        if (temp_v1 == 0) {
+            vms_routine = 0;
+            mc_r_no += 1;
+        case 2:
+            temp_v0 = Vms_check_unit();
+            if (temp_v0 >= 0) {
+                mc_vm_f = temp_v0;
+                mc_r_no = 0;
+            }
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", vm_port_ck2);
 
@@ -117,7 +145,29 @@ INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0000);
 
 INCLUDE_ASM("asm/nonmatchings/mc", vm_col_set);
 
-INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0001);
+void op_dead_check(s32);
+void mc_card_move_0001();
+void mc_card_move_0001(s32 a0) {
+    struct { s8 p[0x2]; s8 v; } *fa_a0_2;
+    struct { s8 p[0x4]; s8 v; } *fa_a0_4;
+    s8 temp_a1;
+
+    fa_a0_4 = (void *)a0;
+    fa_a0_2 = (void *)a0;
+    temp_a1 = fa_a0_4->v;
+    switch (temp_a1) {                              /* irregular */
+    case 0x0:
+        fa_a0_4->v = (s8) (temp_a1 + 1);
+        fa_a0_2->v = 1;
+        /* fallthrough */
+    case 0x1:
+        op_dead_check(a0);
+        break;
+    case 0x63:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0002);
 

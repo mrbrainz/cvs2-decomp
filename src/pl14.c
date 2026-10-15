@@ -693,7 +693,30 @@ void pl14_jnage0(PLW *wk) {
     wk->unk_09C = -0x8000;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl14", pl14_jnage1);
+void pl14_jnage1();
+void pl14_jnage1(PLW *wk) {
+    s16 temp_a1;
+
+    if (wk->frm_03 == 0) {
+        pl_rate_add_y();
+        if (land_pos_ck2(wk, -0x10) == 1) {
+            wk->step += 1;
+            wk->unk_157 = 0;
+            land_pos_set(wk);
+            temp_a1 = wk->pos_y + 1;
+            wk->pos_y = temp_a1;
+            wk->unk_090 = -0x30000;
+            wk->unk_098 = 0;
+            wk->unk_094 = 0x98000;
+            wk->unk_09C = -0x8000;
+            rate_x_dir(wk);
+            cam_shake_set(1U);
+            ef_sp_gr_hit_set(wk, 0, 0);
+            pl_char_set(wk, 2, 0x37);
+        }
+    }
+    pl_char_move(wk);
+}
 
 void pl14_jnage2();
 void pl14_jnage2(PLW *wk) {

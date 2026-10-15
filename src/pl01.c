@@ -120,7 +120,27 @@ void vs00_appear1(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl01", vs00_appear2);
+void vs00_appear2();
+void vs00_appear2(PLW *wk) {
+    s8 temp_a2;
+
+    if (wk->frm_03 == 0) {
+        temp_a2 = wk->step + 1;
+        wk->step = temp_a2;
+        wk->unk_157 = 1;
+        wk->unk_090 = 0x58000;
+        wk->unk_094 = 0x68000;
+        wk->unk_098 = -0x1000;
+        wk->unk_09C = -0x8000;
+        if (wk->dir != 0) {
+            wk->unk_090 = -wk->unk_090;
+            wk->unk_098 = -wk->unk_098;
+        }
+        pl_bstep_sd();
+        return;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl01", vs00_appear3);
 

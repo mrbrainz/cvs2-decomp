@@ -107,7 +107,29 @@ void replay_work_move(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_dead_check);
 
-INCLUDE_ASM("asm/nonmatchings/gr", gr_move0000);
+void gr_dead_check(s32);
+void gr_move0000();
+void gr_move0000(s32 a0, s32 a1) {
+    struct { s8 p[0x2]; s8 v; } *fa_a0_2;
+    struct { s8 p[0x4]; s8 v; } *fa_a0_4;
+    s8 temp_a2;
+
+    fa_a0_4 = (void *)a0;
+    fa_a0_2 = (void *)a0;
+    temp_a2 = fa_a0_4->v;
+    switch (temp_a2) {                              /* irregular */
+    case 0x0:
+        fa_a0_4->v = (s8) (temp_a2 + 1);
+        fa_a0_2->v = 1;
+        break;
+    case 0x1:
+        gr_dead_check(a0);
+        break;
+    case 0x63:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_move0001);
 

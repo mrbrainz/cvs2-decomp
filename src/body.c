@@ -31,7 +31,25 @@ INCLUDE_ASM("asm/nonmatchings/body", body_load);
 
 INCLUDE_ASM("asm/nonmatchings/body", body_init);
 
-INCLUDE_ASM("asm/nonmatchings/body", body_sync);
+M2C_UNK com_load_set(M2C_UNK);
+void body_sync();
+void body_sync(void) {
+    s8 temp_a0;
+
+    Sys->unk_000[4] += 1;
+    Sys->unk_000[5] = 0;
+    Sys->unk_000[0x2E] = 0;
+    M2C_FIELD(Sys, s32 *, 0x1C) = 0;
+    M2C_FIELD(Sys, s8 *, 0x1E0) = 0;
+    if (Sys->unk_03B[0xB] == 5) {
+        com_load_set(0);
+    }
+    temp_a0 = Sys->unk_03B[0xB];
+    if (temp_a0 == 3) {
+        Sys->unk_13C[1] = 1;
+        TrainingWorkSet();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/body", body_round);
 
@@ -76,7 +94,53 @@ INCLUDE_ASM("asm/nonmatchings/body", round_timer_type_set);
 
 INCLUDE_ASM("asm/nonmatchings/body", round_timer_calc);
 
-INCLUDE_ASM("asm/nonmatchings/body", game_move_sub);
+M2C_UNK Hitck_move(M2C_UNK);
+M2C_UNK ScrollMainMove();
+M2C_UNK camera_move(M2C_UNK);
+M2C_UNK check();
+M2C_UNK oshi_move();
+M2C_UNK player_move();
+M2C_UNK plt_move();
+M2C_UNK stage_set_move();
+M2C_UNK suv_disp_timer();
+void game_move_sub(void) {
+    s8 temp_v0;
+
+    Sys->unk_03B[0xE9] = 0;
+    if (Sys->unk_125 != 0) {
+        temp_v0 = Sys->unk_126[0] - 1;
+        Sys->unk_126[0] = temp_v0;
+        if ((s8) temp_v0 == 0) {
+            Sys->unk_125 -= 1;
+            Sys->unk_126[0] = Sys->unk_126[1];
+        } else {
+            Sys->unk_03B[0xE9] = 1;
+        }
+    }
+    player_move();
+    if (Sys->unk_03B[0xE9] == 0) {
+        oshi_move();
+        check();
+        plt_move();
+        ScrollMainMove();
+        camera_move(1);
+        fog_move();
+        if (((u8) player_work->unk_1A3[1] | (u8) player_work[1].unk_1A3[1]) == 0) {
+            stage_set_move();
+            Hitck_move(0x80);
+            Work_move(1);
+            Work_move(4);
+            Work_move(7);
+        }
+        Work_move(0);
+        Work_move(3);
+    }
+    Work_move(2);
+    Work_move(5);
+    Work_move(6);
+    suv_disp_timer();
+    SerifuMove();
+}
 
 M2C_UNK Hitck_trans(M2C_UNK);
 M2C_UNK Player_trans();
@@ -94,7 +158,36 @@ s32 game_sort_sub(void) {
     return WorkStackSort();
 }
 
-INCLUDE_ASM("asm/nonmatchings/body", game_round_end_ck);
+M2C_UNK round_timer_set();
+void game_round_end_ck();
+void game_round_end_ck(void) {
+    s16 temp_v1;
+    s16 temp_v1_2;
+
+    if ((Sys->unk_033[6] != 3) && (M2C_FIELD(Sys, s16 *, 0x11C) == 0) && (((u8) player_work->unk_1A3[1] | (u8) player_work[1].unk_1A3[1]) == 0)) {
+        temp_v1 = M2C_FIELD(Sys, s16 *, 0x10E) - 1;
+        M2C_FIELD(Sys, s16 *, 0x10E) = temp_v1;
+        if ((s16) temp_v1 < 0) {
+            round_timer_set();
+            temp_v1_2 = M2C_FIELD(Sys, s16 *, 0x10C) - 1;
+            M2C_FIELD(Sys, s16 *, 0x10C) = temp_v1_2;
+            if ((s16) temp_v1_2 < 0) {
+                Sys->unk_03B[0xCC] = 1;
+                Sys->unk_13B = 1;
+                M2C_FIELD(Sys, s16 *, 0x10C) = 0;
+                M2C_FIELD(Sys, s16 *, 0x10E) = 0;
+            }
+        }
+    }
+    M2C_FIELD(Sys, s32 *, 0x15C) = (s32) (M2C_FIELD(Sys, s32 *, 0x15C) + 1);
+    if (M2C_FIELD(Sys, s32 *, 0x15C) < 0) {
+        M2C_FIELD(Sys, s32 *, 0x15C) = 0x7FFFFFFF;
+    }
+    if ((player_work->unk_144 < 0) || (player_work[1].unk_144 < 0)) {
+        Sys->unk_03B[0xCC] = 1;
+        Sys->unk_13E = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/body", game_round_next);
 
@@ -208,7 +301,34 @@ void easy_boss_sel(void) {
 
 INCLUDE_ASM("asm/nonmatchings/body", player_face_type_check);
 
-INCLUDE_ASM("asm/nonmatchings/body", oder_select);
+void oder_sel_sub(s32);
+void oder_select();
+void oder_select(void) {
+    s32 uninit_a1;
+    s16 temp_v1;
+    s8 temp_a0;
+
+    M2C_FIELD(Sys, s16 *, 0x16) = 0;
+    temp_a0 = Sys->unk_000[5];
+    switch (temp_a0) {                              /* irregular */
+    case 0:
+        oder_sel_sub((s32) player_work);
+        oder_sel_sub((s32) &player_work[1]);
+        if (Sys->unk_000[6] == 3) {
+            M2C_FIELD(Sys, s16 *, 0x12) = 0x3C;
+            Sys->unk_000[5] += 1;
+            break;
+        }
+        break;
+    case 1:
+        temp_v1 = M2C_FIELD(Sys, s16 *, 0x12) - 1;
+        M2C_FIELD(Sys, s16 *, 0x12) = temp_v1;
+        if ((s16) temp_v1 < 0) {
+            Sys->unk_000[4] += 1;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/body", oder_sel_sub);
 
@@ -239,7 +359,7 @@ INCLUDE_ASM("asm/nonmatchings/body", Pl_color_set);
 INCLUDE_ASM("asm/nonmatchings/body", pl_color_ck);
 
 M2C_UNK GameTransSet(M2C_UNK *);
-M2C_UNK game_move_sub();
+void game_move_sub();
 s32 game_sort_sub();
 M2C_UNK nando_move();
 extern u8 draw_game[];

@@ -95,7 +95,31 @@ void demo_play(void) {
 
 INCLUDE_ASM("asm/nonmatchings/demo", demo_play00);
 
-INCLUDE_ASM("asm/nonmatchings/demo", demo_play01);
+extern u8 draw_dm00[];
+M2C_UNK sdAllSeOffN();
+void demo_play01();
+void demo_play01(void) {
+    s16 temp_v1;
+
+    demo_insert_disp();
+    demo_credit_disp();
+    PlDemoMove();
+    SysTransSet((s32 *) draw_dm00);
+    GameTransSet((s32 *) battle_type_disp);
+    temp_v1 = M2C_FIELD(Sys, s16 *, 8) - 1;
+    M2C_FIELD(Sys, s16 *, 8) = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        Sys->unk_000[7] = 0;
+        Sys->unk_000[6] = 0;
+        Sys->unk_000[5] = 0;
+        Sys->unk_000[4] = 0;
+        Sys->unk_000[3] = 0;
+        Sys->unk_000[2] = 0;
+        Sys->unk_000[1] = 0;
+        sdStreamStopN();
+        sdAllSeOffN();
+    }
+}
 
 M2C_UNK Ranking_demo();
 M2C_UNK demo_insert_disp();
@@ -172,7 +196,22 @@ void demo_wait(void) {
     patch_version_disp();
 }
 
-INCLUDE_ASM("asm/nonmatchings/demo", demo_wait00);
+M2C_UNK TitleLogoDispInit();
+M2C_UNK sdAllSeOffN();
+M2C_UNK sdOpenVoiceLoadN();
+void demo_wait00();
+void demo_wait00(void) {
+    Sys->unk_000[2] += 1;
+    M2C_FIELD(Sys, s16 *, 8) = 0x708;
+    Sys->unk_03B[0xB] = 0;
+    CS_ResetStop = 0;
+    LoadReqKill();
+    sdStreamStopN();
+    sdAllSeOffN();
+    sdOpenVoiceLoadN();
+    TitleLogoDispInit();
+    screen_fade_set(-1, 0x28, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/demo", demo_wait01);
 

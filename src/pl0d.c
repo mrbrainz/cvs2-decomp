@@ -283,7 +283,37 @@ void pl0d_sp02(PLW *wk) {
     pl0d_sp02_tbl__545[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0d", pl0d_sp020);
+void pl0d_sp020();
+void pl0d_sp020(PLW *wk) {
+    u8 temp_a0;
+
+    wk->step += 1;
+    wk->unk_157 = 1;
+    wk->unk_196[2] = 1;
+    ef_jmp_set(wk);
+    M2C_FIELD(wk, s16 *, 0x1E) = 8;
+    wk->unk_094 = 0x2EC00;
+    wk->unk_09C = -0x6000;
+    wk->unk_098 = 0;
+    temp_a0 = wk->unk_142;
+    switch (temp_a0) {                              /* irregular */
+    case 0:
+        wk->unk_090 = 0x28000;
+        M2C_FIELD(wk, s16 *, 0x1C) = 0;
+        break;
+    case 1:
+        wk->unk_090 = 0x32000;
+        M2C_FIELD(wk, s16 *, 0x1C) = 2;
+        break;
+    case 2:
+        wk->unk_090 = 0x3C000;
+        M2C_FIELD(wk, s16 *, 0x1C) = 3;
+        break;
+    }
+    rate_x_dir(wk);
+    super_add(wk, 4);
+    pl_char_set(wk, 2, 9);
+}
 
 void pl0d_sp021();
 void pl0d_sp021(PLW *wk) {

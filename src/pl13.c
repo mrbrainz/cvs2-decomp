@@ -649,7 +649,22 @@ void pl13_sp75(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl13", pl13_sp76);
+void pl13_sp76();
+void pl13_sp76(PLW *wk) {
+    s8 temp_a1;
+
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        temp_a1 = wk->step + 1;
+        wk->step = temp_a1;
+        wk->unk_090 = 0x18000;
+        wk->unk_098 = 0;
+        wk->unk_094 = 0x50000;
+        wk->unk_09C = -0x6000;
+        rate_x_dir(wk);
+        pl_char_set(wk, 2, wk->unk_142 + 0x3B);
+    }
+}
 
 void pl13_sp77();
 void pl13_sp77(PLW *wk) {

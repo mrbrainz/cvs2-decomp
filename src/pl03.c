@@ -180,7 +180,22 @@ void pl03_nml_k03(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl03", pl03_nml_k05);
+void pl03_nml_k05();
+void pl03_nml_k05(PLW *wk) {
+    s8 temp_a2;
+
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        temp_a2 = wk->step + 1;
+        wk->step = temp_a2;
+        wk->unk_157 = 1;
+        wk->unk_090 = 0x40000;
+        wk->unk_098 = 0;
+        wk->unk_094 = 0x30000;
+        wk->unk_09C = -0x8000;
+        rate_x_dir(wk);
+    }
+}
 
 void pl03_nml_k06();
 void pl03_nml_k06(PLW *wk) {

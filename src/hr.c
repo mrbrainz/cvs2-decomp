@@ -4,7 +4,18 @@
 
 INCLUDE_ASM("asm/nonmatchings/hr", his_rank_init);
 
-INCLUDE_ASM("asm/nonmatchings/hr", his_rank_move);
+M2C_UNK hr_scr();
+M2C_UNK hr_work_set();
+extern void (*rank_put_tbl_jmp__60[])();
+void his_rank_move();
+void his_rank_move(void) {
+    if ((M2C_FIELD(Sys, s16 *, 0x12) == 0) && (M2C_FIELD(Sys, s16 *, 0xC) == 0)) {
+        M2C_FIELD(Sys, s16 *, 0x12) = 1;
+        hr_work_set();
+    }
+    hr_scr();
+    rank_put_tbl_jmp__60[M2C_FIELD(Sys, s16 *, 0x16)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/hr", hr_scr);
 

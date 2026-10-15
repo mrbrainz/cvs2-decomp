@@ -75,7 +75,32 @@ void pl09_appear(PLW *wk) {
     pl09_appear_tbl__78[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl09", pl09_appear0);
+void pl09_appear0();
+void pl09_appear0(PLW *wk) {
+    PLW *temp_a1;
+    s8 temp_v1;
+
+    temp_a1 = wk->opp;
+    wk->step += 1;
+    temp_v1 = temp_a1->unk_001;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        pl_char_set(wk, 0, 0x51);
+        return;
+    case 29:
+        /* fallthrough */
+    case 34:
+        pl_char_set(wk, 0, 0x50);
+        return;
+    default:
+        if (wk->unk_548 == Sys->unk_03B[0xD6]) {
+            pl_to_normal();
+            return;
+        }
+        pl_char_set(wk, 0, 0x24);
+        return;
+    }
+}
 
 void pl09_appear1();
 void pl09_appear1(PLW *wk) {

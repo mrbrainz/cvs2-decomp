@@ -69,7 +69,18 @@ void pl29_appear(PLW *wk) {
     pl29_appear_tbl__137[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_appear0);
+void pl29_appear0();
+void pl29_appear0(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->opp;
+    if ((wk->unk_548 == Sys->unk_03B[0xD6]) && (temp_a1->unk_001 != 0x12)) {
+        pl_to_normal();
+        return;
+    }
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x24);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_appear1);
 
@@ -519,7 +530,26 @@ void pl29_sp51(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp52);
+void pl29_sp52();
+void pl29_sp52(PLW *wk) {
+    s8 temp_a2;
+
+    pl_char_move(wk);
+    if (wk->frm_03 == 2) {
+        wk->frm_03 = 0;
+        ef_zanzo_set((s32) wk, 8);
+    }
+    if (wk->frm_03 == 1) {
+        temp_a2 = wk->step + 1;
+        wk->step = temp_a2;
+        wk->unk_157 = 1;
+        wk->unk_090 = 0x30000;
+        wk->unk_098 = 0;
+        wk->unk_094 = 0x50000;
+        wk->unk_09C = -0x8000;
+        rate_x_dir(wk);
+    }
+}
 
 void pl29_sp53();
 void pl29_sp53(PLW *wk) {
@@ -721,7 +751,21 @@ void pl29_sp82(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp83);
+void pl29_sp83();
+void pl29_sp83(PLW *wk) {
+    s8 temp_a1;
+
+    pl_char_move(wk);
+    if (wk->frm_03 == 1) {
+        temp_a1 = wk->step + 1;
+        wk->step = temp_a1;
+        wk->frm_03 = 0;
+        M2C_FIELD(wk, s16 *, 0x1C) = 0x28;
+        wk->unk_090 = 0x68000;
+        wk->unk_098 = 0;
+        rate_x_dir(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp84);
 

@@ -59,7 +59,18 @@ void pl25_appear(PLW *wk) {
     pl25_appear_tbl__72[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl25", pl25_appear0);
+void pl25_appear0();
+void pl25_appear0(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->opp;
+    if ((wk->unk_548 == Sys->unk_03B[0xD6]) && (temp_a1->unk_001 != 0x1B)) {
+        pl_to_normal();
+        return;
+    }
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x24);
+}
 
 void pl25_appear1();
 void pl25_appear1(PLW *wk) {

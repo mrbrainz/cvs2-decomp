@@ -23,7 +23,27 @@ INCLUDE_ASM("asm/nonmatchings/bat", pl0e_bat_main);
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_prio_set);
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_000);
+void bat_000();
+void bat_000(PLW *wk) {
+    s8 temp_a1;
+
+    temp_a1 = wk->unk_004;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        wk->unk_004 = temp_a1 + 1;
+        wk->unk_002 = 0;
+        break;
+    case 1:
+        bat_prio_set(wk);
+        break;
+    case 2:
+        pl0e_bat_die();
+        break;
+    case 3:
+        pl0e_bat_erase();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_100);
 

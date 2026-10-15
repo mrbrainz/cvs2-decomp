@@ -503,7 +503,19 @@ void pl23_sp42(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_gatck_set);
+void pl23_gatck_set();
+void pl23_gatck_set(PLW *wk) {
+    PLW *temp_a2;
+
+    temp_a2 = wk->opp;
+    wk->unk_3C0[1] = 1;
+    wk->unk_153 = -1;
+    wk->hitstop = 0xC;
+    temp_a2->unk_14E = 0x16;
+    ef_gcancel_set();
+    CpSnd_pl_vo_Req(wk, 0x1A);
+    pl_atemi_sd(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sp5);
 

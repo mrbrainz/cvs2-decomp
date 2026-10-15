@@ -10,7 +10,20 @@ void ending_main();
 s32 ContinueMainMove();
 void continue_main();
 
-INCLUDE_ASM("asm/nonmatchings/game", MainGame);
+extern s8 CS_Pause_Work[];
+M2C_UNK PlOverMove();
+M2C_UNK sw_set();
+extern void (*main_game_jmp__38[2])();
+void MainGame();
+void MainGame(void) {
+    PlOverMove();
+    if (*CS_Pause_Work == 0) {
+        sw_set();
+    }
+    if (CS_SoftResetCheck(1) == 0) {
+        main_game_jmp__38[Sys->unk_000[1]]();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game", game_root_init);
 

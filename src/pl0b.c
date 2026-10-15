@@ -237,7 +237,45 @@ void pl0b_sit_k00(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_jatck_set);
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", em0b_special_ck);
+s32 em0b_special_ck();
+s32 em0b_special_ck(void *arg0) {
+    struct { s8 p[0x200]; u16 v; } *fa_arg0_200;
+    u16 temp_a1;
+
+    fa_arg0_200 = (void *)arg0;
+    temp_a1 = fa_arg0_200->v;
+    switch (temp_a1) {
+    case 5:
+        if (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) {
+            return em_super_ck();
+        }
+block_15:
+        break;
+    case 6:
+    case 7:
+        return em_super_ck();
+    case 0:
+        if (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) {
+            fa_arg0_200->v = 0xAU;
+            return 1;
+        }
+        goto block_15;
+    case 4:
+        if (M2C_FIELD(arg0, s8 *, 0x157) != 0) {
+            return 1;
+        }
+        goto block_15;
+    case 11:
+        if ((M2C_FIELD(arg0, s8 *, 4) == 1) && (M2C_FIELD(arg0, s8 *, 5) == 0) && (M2C_FIELD(arg0, s8 *, 6) == 7) && (temp_a1 == 2)) {
+            return 1;
+        }
+        goto block_15;
+    case 1:
+    case 2:
+        return 1;
+    }
+    return 0;
+}
 
 M2C_UNK cmd_gc0b_ck(s32);
 s32 com_hadou_ck2(s32);

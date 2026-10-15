@@ -81,7 +81,18 @@ void type03_move_00289F40(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls27", type03_int_00289F60);
 
-INCLUDE_ASM("asm/nonmatchings/pls27", type03_mov_0028A0E0);
+void type03_mov_0028A0E0();
+void type03_mov_0028A0E0(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->owner;
+    if (((s8) wk->frm_flags < 0) || ((u8) temp_a1->unk_190[2] != 0)) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+        return;
+    }
+    ef_char_move();
+}
 
 extern void (*pls27_ty04_tbl__128[])();
 void type04_move_0028A130();

@@ -584,7 +584,20 @@ void pl17_sp23(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0x10);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_sp24);
+void pl17_sp24();
+void pl17_sp24(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->opp;
+    if ((s8) wk->frm_flags < 0) {
+        if (wk->unk_153 == 1) {
+            temp_a1->unk_183 = 0;
+        }
+        pl_to_normal();
+        return;
+    }
+    pl_char_move(wk);
+}
 
 M2C_UNK ef_pgcancel_set(PLW *, M2C_UNK, M2C_UNK);
 void pl17_sado_set();
