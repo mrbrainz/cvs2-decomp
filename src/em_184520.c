@@ -177,7 +177,7 @@ void read05(PLW *wk) {
     cancel_time_set(wk);
     wk->unk_1AF = 1;
     wk->unk_4A6[8] = 0;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
 }
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", read06);
@@ -218,7 +218,7 @@ void read011(PLW *wk) {
     cancel_time_set(wk);
     wk->unk_1AF = 1;
     wk->unk_4A6[8] = 0;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
 }
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", read012);
@@ -1095,7 +1095,7 @@ void em_move06(PLW *wk) {
         cancel_time_set(wk);
         wk->unk_1AF = 1;
         wk->unk_4A6[8] = 0;
-        wk->dir = (s8) wk->unk_1B6;
+        wk->dir = (s8) wk->opp_dir;
     }
 }
 

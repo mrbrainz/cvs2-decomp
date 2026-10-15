@@ -744,13 +744,13 @@ void damage_set(PLW *atk, PLW *def) {
     if (!src->unk_1FB) {
         switch (def->frame->unk_0D) {
         case 4:
-            if (def->dir == def->unk_1B6 && (atk->hit_parts & 1) && ab->kind != 2) {
+            if (def->dir == def->opp_dir && (atk->hit_parts & 1) && ab->kind != 2) {
                 grd_special(atk, def);
                 return;
             }
             break;
         case 5:
-            if (!at_shl_ck(atk) && def->dir == def->unk_1B6 && (atk->hit_parts & 1) && ab->kind != 2) {
+            if (!at_shl_ck(atk) && def->dir == def->opp_dir && (atk->hit_parts & 1) && ab->kind != 2) {
                 atemi_ok_flag++;
                 def->unk_250 = 1;
                 def->unk_251 = 1;
@@ -769,7 +769,7 @@ void damage_set(PLW *atk, PLW *def) {
             }
             break;
         case 7:
-            if (def->dir == def->unk_1B6 && atk->hit_parts && atk == def->opp &&
+            if (def->dir == def->opp_dir && atk->hit_parts && atk == def->opp &&
                 (atk->unk_157 || ab->kind == 2 || ab->kind == 1 || ab->kind == 3)) {
                 atemi_ok_flag++;
                 def->unk_250 = 1;
@@ -780,7 +780,7 @@ void damage_set(PLW *atk, PLW *def) {
             }
             break;
         case 8:
-            if (def->dir == def->unk_1B6 && atk->hit_parts && atk == def->opp && !(ab->unk_15 & 1) &&
+            if (def->dir == def->opp_dir && atk->hit_parts && atk == def->opp && !(ab->unk_15 & 1) &&
                 !atk->unk_157 && ab->kind == 0) {
                 atemi_ok_flag++;
                 def->unk_250 = 1;
@@ -791,7 +791,7 @@ void damage_set(PLW *atk, PLW *def) {
             }
             break;
         case 9:
-            if (def->dir == def->unk_1B6 && atk->hit_parts && atk == def->opp && (ab->unk_15 & 1) &&
+            if (def->dir == def->opp_dir && atk->hit_parts && atk == def->opp && (ab->unk_15 & 1) &&
                 !atk->unk_157 && ab->kind == 0) {
                 atemi_ok_flag++;
                 def->unk_250 = 1;
@@ -802,7 +802,7 @@ void damage_set(PLW *atk, PLW *def) {
             }
             break;
         case 10:
-            if (def->dir == def->unk_1B6 && atk == def->opp && (atk->hit_parts & (1 << def->unk_142)) &&
+            if (def->dir == def->opp_dir && atk == def->opp && (atk->hit_parts & (1 << def->unk_142)) &&
                 ab->kind != 2) {
                 atemi_ok_flag++;
                 def->unk_140 = 1;
@@ -811,7 +811,7 @@ void damage_set(PLW *atk, PLW *def) {
             }
             break;
         case 11:
-            if (def->dir == def->unk_1B6 && at_shl_ck(atk) == 1 && atk->hit_parts && atk->unk_156 == 1) {
+            if (def->dir == def->opp_dir && at_shl_ck(atk) == 1 && atk->hit_parts && atk->unk_156 == 1) {
                 atemi_ok_flag++;
                 def->unk_251 = -1;
                 def->unk_250 = 1;
@@ -820,7 +820,7 @@ void damage_set(PLW *atk, PLW *def) {
             }
             break;
         case 12:
-            if (def->dir == def->unk_1B6 && atk->hit_parts && atk == def->opp &&
+            if (def->dir == def->opp_dir && atk->hit_parts && atk == def->opp &&
                 (ab->kind == 0 || (u32)(ab->kind - 1) < 3)) {
                 atemi_ok_flag++;
                 def->unk_250 = 1;
@@ -834,7 +834,7 @@ void damage_set(PLW *atk, PLW *def) {
             }
             break;
         case 13:
-            if (def->dir == def->unk_1B6 && atk->hit_parts && atk == def->opp && !(ab->unk_15 & 1) &&
+            if (def->dir == def->opp_dir && atk->hit_parts && atk == def->opp && !(ab->unk_15 & 1) &&
                 (ab->kind == 0 || ab->kind == 1 || ab->kind == 3)) {
                 atemi_ok_flag++;
                 def->unk_250 = 1;
@@ -848,7 +848,7 @@ void damage_set(PLW *atk, PLW *def) {
             }
             break;
         case 14:
-            if (def->dir == def->unk_1B6 && atk->hit_parts && atk == def->opp && ab->kind != 2 &&
+            if (def->dir == def->opp_dir && atk->hit_parts && atk == def->opp && ab->kind != 2 &&
                 (atk->unk_157 || ab->kind == 1 || ab->kind == 3)) {
                 atemi_ok_flag++;
                 def->unk_250 = 1;
@@ -859,7 +859,7 @@ void damage_set(PLW *atk, PLW *def) {
             }
             break;
         case 15:
-            if (def->dir == def->unk_1B6 && atk->hit_parts && atk == def->opp && !(ab->unk_15 & 1) &&
+            if (def->dir == def->opp_dir && atk->hit_parts && atk == def->opp && !(ab->unk_15 & 1) &&
                 !atk->unk_157 && ab->kind == 0) {
                 atemi_ok_flag++;
                 def->unk_250 = 1;
@@ -870,7 +870,7 @@ void damage_set(PLW *atk, PLW *def) {
             }
             break;
         case 16:
-            if (def->dir == def->unk_1B6 && atk->hit_parts && atk == def->opp && (ab->unk_15 & 1) &&
+            if (def->dir == def->opp_dir && atk->hit_parts && atk == def->opp && (ab->unk_15 & 1) &&
                 !atk->unk_157 && ab->kind == 0) {
                 atemi_ok_flag++;
                 def->unk_250 = 1;
@@ -881,7 +881,7 @@ void damage_set(PLW *atk, PLW *def) {
             }
             break;
         case 17:
-            if (def->dir == def->unk_1B6 && atk->hit_parts && atk == def->opp && !(ab->unk_15 & 1)) {
+            if (def->dir == def->opp_dir && atk->hit_parts && atk == def->opp && !(ab->unk_15 & 1)) {
                 atemi_ok_flag++;
                 def->unk_250 = 1;
                 def->unk_251 = 1;
@@ -892,7 +892,7 @@ void damage_set(PLW *atk, PLW *def) {
             }
             break;
         case 18:
-            if (def->dir == def->unk_1B6 && atk->hit_parts && atk == def->opp && (ab->unk_15 & 1)) {
+            if (def->dir == def->opp_dir && atk->hit_parts && atk == def->opp && (ab->unk_15 & 1)) {
                 atemi_ok_flag++;
                 def->unk_250 = 1;
                 def->unk_251 = 1;

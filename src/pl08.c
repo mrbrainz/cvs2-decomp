@@ -24,7 +24,7 @@ void pl08_win(PLW *wk) {
 
 void pl08_win0(PLW *wk) {
     wk->step += 1;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     pl_char_set(wk, 0, 0);
 }
 
@@ -1293,7 +1293,7 @@ void pl08_nage_int(PLW *wk) {
             wk->unk_020 = 0;
             pl_char_set(wk, 2, 0x30);
             wk->dir = (wk->dir + 1) & 1;
-            wk->unk_1B6 = ((s8) wk->unk_1B6 + 1) & 1;
+            wk->opp_dir = ((s8) wk->opp_dir + 1) & 1;
             return;
         }
         wk->unk_020 = 3;
@@ -1355,7 +1355,7 @@ void bdrop_mv01(PLW *wk) {
     if (wk->frm_03 == 2) {
         wk->frm_03 = 0;
         wk->dir = (wk->dir + 1) & 1;
-        wk->unk_1B6 = ((s8) wk->unk_1B6 + 1) & 1;
+        wk->opp_dir = ((s8) wk->opp_dir + 1) & 1;
     }
 }
 

@@ -26,7 +26,7 @@ void pl12_win(PLW *wk) {
 
 void pl12_win0(PLW *wk) {
     wk->step += 1;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     pl_char_set(wk, 0, 0);
 }
 
@@ -728,7 +728,7 @@ void pl12_nage0(PLW *wk) {
         return;
     }
     wk->dir = (wk->dir + 1) & 1;
-    wk->unk_1B6 = ((s8) wk->unk_1B6 + 1) & 1;
+    wk->opp_dir = ((s8) wk->opp_dir + 1) & 1;
     pl_char_set(wk, 2, 1);
 }
 
@@ -752,7 +752,7 @@ void pl12_nage2(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
         if (wk->unk_1DA[2] != 0) {
             wk->dir = (wk->dir + 1) & 1;
-            wk->unk_1B6 = ((s8) wk->unk_1B6 + 1) & 1;
+            wk->opp_dir = ((s8) wk->opp_dir + 1) & 1;
         }
         pl_to_normal();
         return;

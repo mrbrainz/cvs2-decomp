@@ -25,7 +25,7 @@ void pl00_win(PLW *wk) {
 
 void pl00_win0(PLW *wk) {
     wk->step += 1;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     pl_char_set(wk, 0, 0);
 }
 

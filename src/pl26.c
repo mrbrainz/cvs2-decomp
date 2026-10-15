@@ -82,7 +82,7 @@ void pl26_win(PLW *wk) {
 
 void pl26_win0(PLW *wk) {
     wk->step += 1;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     pl_char_set(wk, 0, 0);
 }
 
@@ -572,7 +572,7 @@ void pl26_sp32(PLW *wk) {
         ef_gr_set(wk, 0, 0);
         pl_char_set(wk, 2, wk->unk_142 + 0x18);
         if (wk->unk_142 == 2) {
-            wk->dir = (s8) wk->unk_1B6;
+            wk->dir = (s8) wk->opp_dir;
         }
     } else {
         if (wk->unk_153 != 0) {

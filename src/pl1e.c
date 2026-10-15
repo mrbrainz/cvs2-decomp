@@ -17,7 +17,7 @@ void pl1e_win(PLW *wk) {
 
 void pl1e_win0(PLW *wk) {
     wk->step += 1;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     pl_char_set(wk, 0, 0);
 }
 
@@ -53,7 +53,7 @@ void pl1e_init(PLW *wk) {
     pet1e_set();
     efct1e_set(wk);
     M2C_FIELD(wk, s32 *, 0x3D4) = 0;
-    wk->unk_3D7[7] = temp_s1->unk_506[0x28];
+    wk->unk_3D7[7] = temp_s1->unk_518[0x16];
     temp_a0 = temp_s1->unk_001;
     if (((temp_a0 == 0x2D) || (temp_a0 == 0x2E)) && (temp_s1->unk_549 != 0)) {
         wk->unk_550[4] = 0;

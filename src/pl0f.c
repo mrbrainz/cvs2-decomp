@@ -23,7 +23,7 @@ void pl0f_win(PLW *wk) {
 
 void pl0f_win0(PLW *wk) {
     wk->step += 1;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     pl_char_set(wk, 0, 0);
 }
 
@@ -816,7 +816,7 @@ void pl0f_sp0c3(PLW *wk) {
     temp_v0 = wk->wait_timer - 1;
     wk->wait_timer = temp_v0;
     if ((s16) temp_v0 == 0) {
-        wk->dir = (s8) wk->unk_1B6;
+        wk->dir = (s8) wk->opp_dir;
         pl_to_normal();
         return;
     }

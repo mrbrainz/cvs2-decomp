@@ -296,7 +296,7 @@ void pl_mv064(PLW *wk) {
     PLW *temp_v1;
 
     temp_v1 = wk->opp;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     wk->unk_1B7 = 0;
     if ((u8) temp_v1->unk_196[2] != 0) {
         wk->unk_1B7 = 1;
@@ -492,7 +492,7 @@ void pl_mv0F0();
 void pl_mv0F0(PLW *wk) {
     wk->step += 1;
     if (wk->unk_157 == 0) {
-        wk->dir = (s8) wk->unk_1B6;
+        wk->dir = (s8) wk->opp_dir;
         pl_char_set(wk, 0, 0x43);
         return;
     }
@@ -1058,7 +1058,7 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_move1_exit);
 
 void dm_chr_dir_set(PLW *wk) {
     if ((u8) wk->opp->unk_18C[1] == 0) {
-        wk->dir = (s8) wk->unk_1B6;
+        wk->dir = (s8) wk->opp_dir;
     }
 }
 
@@ -1198,7 +1198,7 @@ void plxx_lost(PLW *wk) {
 void plxx_lost0();
 void plxx_lost0(PLW *wk) {
     wk->step += 1;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     if ((wk->unk_1E9 == 1) && (wk->unk_15A != 0)) {
         wk->unk_1E2 = 0;
         wk->unk_15A = 0;
@@ -1295,7 +1295,7 @@ void pl_turn_set(PLW *wk) {
     wk->unk_004 = 1;
     wk->unk_005 = 0;
     wk->unk_006 = 4;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     if (wk->unk_1B7 == 0) {
         wk->step = 0;
         pl_char_set(wk, 0, 0xA);
@@ -1465,7 +1465,7 @@ void pl_win_set(PLW *wk) {
         wk->unk_006 = 0;
         wk->step = 0;
         wk->unk_140 = 1;
-        wk->dir = (s8) wk->unk_1B6;
+        wk->dir = (s8) wk->opp_dir;
         wk->unk_1D9 = (u8) (Rnd() % 6U);
         return;
     }
@@ -1474,7 +1474,7 @@ void pl_win_set(PLW *wk) {
     wk->unk_006 = 0;
     wk->step = 0;
     wk->unk_140 = 1;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_here_ck);

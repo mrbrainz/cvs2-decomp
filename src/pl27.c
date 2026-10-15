@@ -25,7 +25,7 @@ void pl27_win(PLW *wk) {
 
 void pl27_win0(PLW *wk) {
     wk->step += 1;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     pl_char_set(wk, 0, 0);
 }
 
@@ -827,7 +827,7 @@ void pl27_nage0(PLW *wk) {
         pl_char_set(wk, 2, 1);
         return;
     }
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     pl_char_set(wk, 2, 2);
 }
 

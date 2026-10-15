@@ -31,7 +31,7 @@ void pl2f_win(PLW *wk) {
 void pl2f_win0();
 void pl2f_win0(PLW *wk) {
     wk->step += 1;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     wk->unk_3D7[0xB] = 0;
     pl_char_set(wk, 0, 0);
 }
@@ -403,7 +403,7 @@ void pl2f_sit_p00(PLW *wk) {
     u8 temp_a1;
 
     wk->step += 1;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     wk->unk_1AF = 1;
     temp_a1 = wk->unk_142;
     switch (temp_a1) {                              /* irregular */

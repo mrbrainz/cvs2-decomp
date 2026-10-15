@@ -23,7 +23,7 @@ void pl04_win(PLW *wk) {
 
 void pl04_win0(PLW *wk) {
     wk->step += 1;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     pl_char_set(wk, 0, 0);
 }
 
@@ -717,8 +717,8 @@ void pl04_sp82(PLW *wk) {
     if (jp_catch_check(wk, 0x20) != 0) {
         ok_catch(wk);
         pl_catch_sd(wk);
-        wk->unk_1B6 = ((s8) wk->unk_1B6 + 1) & 1;
-        wk->dir = ((s8) wk->unk_1B6 + 1) & 1;
+        wk->opp_dir = ((s8) wk->opp_dir + 1) & 1;
+        wk->dir = ((s8) wk->opp_dir + 1) & 1;
         temp_v1 = wk->unk_142;
         switch (temp_v1) {                          /* irregular */
         case 0:
@@ -852,7 +852,7 @@ void pl04_sp8b(PLW *wk) {
     pl_char_move(wk);
     if ((s8) wk->frm_flags < 0) {
         wk->dir ^= 1;
-        wk->unk_1B6 ^= 1;
+        wk->opp_dir ^= 1;
         pl_to_normal(wk);
     }
 }
@@ -920,7 +920,7 @@ void pl04_nage_int(PLW *wk) {
     wk->unk_3C5[0] = 0;
     CpSnd_pl_vo_Req(wk, 8);
     if (wk->unk_1DA[2] == 0) {
-        wk->dir = (s8) wk->unk_1B6;
+        wk->dir = (s8) wk->opp_dir;
         if (wk->lever_act & 4) {
             wk->unk_020 = 1;
             pl_char_set(wk, 2, 0x2C);

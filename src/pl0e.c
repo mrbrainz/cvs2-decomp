@@ -24,7 +24,7 @@ void pl0e_win(PLW *wk) {
 
 void pl0e_win0(PLW *wk) {
     wk->step += 1;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     pl_char_set(wk, 0, 0);
 }
 
@@ -633,7 +633,7 @@ void pl0e_sp07(PLW *wk) {
 void pl0e_sp070();
 void pl0e_sp070(PLW *wk) {
     wk->step += 1;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     wk->unk_022 = 0;
     wk->timer2 = 0;
     wk->pos_y += 0x20;

@@ -23,7 +23,7 @@ void pl16_win(PLW *wk) {
 
 void pl16_win0(PLW *wk) {
     wk->step += 1;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     pl_char_set(wk, 0, 0);
 }
 
@@ -877,12 +877,12 @@ void pl16_nage_int(PLW *wk) {
     if (wk->unk_1DA[2] == 0) {
         wk->unk_020 = 0;
         wk->dir ^= 1;
-        wk->unk_1B6 ^= 1;
+        wk->opp_dir ^= 1;
         pl_char_set(wk, 2, 0x29);
         return;
     }
     wk->dir ^= 1;
-    wk->unk_1B6 ^= 1;
+    wk->opp_dir ^= 1;
     wk->unk_020 = 1;
     pl_char_set(wk, 2, 0x2A);
 }

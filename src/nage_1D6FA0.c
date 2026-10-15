@@ -12,7 +12,7 @@ void nage_tawara(PLW *wk) {
     if (wk->frm_03 == 2) {
         wk->frm_03 = 0;
         wk->dir ^= 1;
-        wk->unk_1B6 ^= 1;
+        wk->opp_dir ^= 1;
     }
     pl_char_move(wk);
     if ((s8) wk->frm_flags < 0) {

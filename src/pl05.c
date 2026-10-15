@@ -19,7 +19,7 @@ void pl05_win(PLW *wk) {
 
 void pl05_win0(PLW *wk) {
     wk->step += 1;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     pl_char_set(wk, 0, 0);
 }
 
@@ -699,7 +699,7 @@ void pl05_K_nage0(PLW *wk) {
     wk->step += 1;
     pl_char_set(wk, 2, 6);
     wk->dir ^= 1;
-    wk->unk_1B6 ^= 1;
+    wk->opp_dir ^= 1;
 }
 
 void pl05_K_nage1();

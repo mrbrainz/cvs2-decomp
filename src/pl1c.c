@@ -22,7 +22,7 @@ void pl1c_win(PLW *wk) {
 
 void pl1c_win0(PLW *wk) {
     wk->step += 1;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     pl_char_set(wk, 0, 0);
 }
 
@@ -973,7 +973,7 @@ void pl1c_nage0(PLW *wk) {
     }
     wk->step = 3;
     wk->dir = (wk->dir + 1) & 1;
-    wk->unk_1B6 = ((s8) wk->unk_1B6 + 1) & 1;
+    wk->opp_dir = ((s8) wk->opp_dir + 1) & 1;
     pl_char_set(wk, 2, 0x56);
 }
 

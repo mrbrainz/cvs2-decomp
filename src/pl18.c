@@ -23,7 +23,7 @@ void pl18_win(PLW *wk) {
 
 void pl18_win0(PLW *wk) {
     wk->step += 1;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     pl_char_set(wk, 0, 0);
 }
 
@@ -800,7 +800,7 @@ void pl18_sp96(PLW *wk) {
     if (wk->frm_03 == 2) {
         wk->frm_03 = 0;
         wk->dir ^= 1;
-        wk->unk_1B6 ^= 1;
+        wk->opp_dir ^= 1;
     }
     if ((s8) wk->frm_flags < 0) {
         wk->unk_3C0[0] = 0;

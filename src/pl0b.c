@@ -25,7 +25,7 @@ void pl0b_win(PLW *wk) {
 void pl0b_win0();
 void pl0b_win0(PLW *wk) {
     wk->step += 1;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     pl_char_set(wk, 0, 0);
     wk->unk_3C5[1] = 0;
 }
@@ -1005,7 +1005,7 @@ void pl0b_spe7();
 void pl0b_spe7(PLW *wk) {
     pl_char_move(wk);
     if ((s8) wk->frm_flags < 0) {
-        wk->dir = (s8) wk->unk_1B6;
+        wk->dir = (s8) wk->opp_dir;
         pl_to_normal(wk);
     }
 }
@@ -1063,7 +1063,7 @@ void pl0b_nage00(PLW *wk) {
     wk->timer = 0;
     wk->timer2 = 0;
     wk->dir = (wk->dir + 1) & 1;
-    wk->unk_1B6 = ((s8) wk->unk_1B6 + 1) & 1;
+    wk->opp_dir = ((s8) wk->opp_dir + 1) & 1;
     wk->unk_3C9 = 0;
     pl_char_set(wk, 2, 2);
 }

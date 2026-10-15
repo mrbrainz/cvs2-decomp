@@ -30,7 +30,7 @@ void pl2a_win(PLW *wk) {
 
 void pl2a_win0(PLW *wk) {
     wk->step += 1;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     pl_char_set(wk, 0, 0);
 }
 
@@ -376,7 +376,7 @@ void pl2a_sp17();
 void pl2a_sp17(PLW *wk) {
     pl_char_move(wk);
     if ((s8) wk->frm_flags < 0) {
-        wk->dir = (s8) wk->unk_1B6;
+        wk->dir = (s8) wk->opp_dir;
         pl_to_normal(wk);
     }
 }
@@ -441,7 +441,7 @@ void pl2a_sp35(PLW *wk) {
     temp_s0 = wk->opp;
     pl_char_move(wk);
     if ((s8) wk->frm_flags < 0) {
-        wk->dir = (s8) wk->unk_1B6;
+        wk->dir = (s8) wk->opp_dir;
         temp_s0->unk_183 = 0;
         temp_s0->unk_240[9] = 0;
         pl_to_normal(wk);
@@ -667,7 +667,7 @@ void pl2a_sp58();
 void pl2a_sp58(PLW *wk) {
     pl_char_move(wk);
     if ((s8) wk->frm_flags < 0) {
-        wk->dir = (s8) wk->unk_1B6;
+        wk->dir = (s8) wk->opp_dir;
         pl_to_normal(wk);
     }
     if (wk->frm_03 != 0) {
@@ -913,7 +913,7 @@ void pl2a_sp79();
 void pl2a_sp79(PLW *wk) {
     pl_char_move(wk);
     if ((s8) wk->frm_flags < 0) {
-        wk->dir = (s8) wk->unk_1B6;
+        wk->dir = (s8) wk->opp_dir;
         pl_to_normal(wk);
     }
 }

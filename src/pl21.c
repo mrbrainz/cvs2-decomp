@@ -27,7 +27,7 @@ void pl21_win(PLW *wk) {
 
 void pl21_win0(PLW *wk) {
     wk->step += 1;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     pl_char_set(wk, 0, 0);
 }
 
@@ -782,7 +782,7 @@ void pl21_sp81(PLW *wk) {
         wk->step += 1;
         wk->unk_157 = 0;
         wk->timer = 0x48;
-        wk->dir = (s8) wk->unk_1B6;
+        wk->dir = (s8) wk->opp_dir;
         provoke_gauge_up();
         if ((u16) wk->unk_200 == 8) {
             pl_char_set(wk, 2, 0x14);

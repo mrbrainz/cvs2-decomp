@@ -44,9 +44,9 @@ void win_demo04(PLW *wk) {
     } else {
         temp_a1 = Sys->unk_03B[0xD6];
         temp_v1 = &player_work[temp_a1];
-        temp_v1->unk_502[0x22] = 0;
-        temp_v1->unk_502[0x23] = 1;
-        temp_v1->unk_502[0x24] = 2;
+        temp_v1->unk_518[0xC] = 0;
+        temp_v1->unk_518[0xD] = 1;
+        temp_v1->unk_518[0xE] = 2;
         Work_init_all();
         if (Sys->unk_03B[0xB] == 5) {
             Sys->unk_000[3] = 6;

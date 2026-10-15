@@ -17,7 +17,7 @@ void pl2d_win(PLW *wk) {
 
 void pl2d_win0(PLW *wk) {
     wk->step += 1;
-    wk->dir = (s8) wk->unk_1B6;
+    wk->dir = (s8) wk->opp_dir;
     pl_char_set(wk, 0, 0);
 }
 
@@ -103,14 +103,14 @@ void pl2d_appear1(PLW *wk) {
             wk->unk_006 = 0;
             wk->step = 0;
             wk->unk_1B4[0] = 0;
-            wk->dir = (s8) wk->unk_1B6;
+            wk->dir = (s8) wk->opp_dir;
             pl_char_set(wk, 0, 0);
             return;
         }
         pl_char_move(wk);
         if (wk->frm_03 != 0) {
             wk->frm_03 = 0;
-            wk->dir = (s8) wk->unk_1B6;
+            wk->dir = (s8) wk->opp_dir;
         }
     }
 }
