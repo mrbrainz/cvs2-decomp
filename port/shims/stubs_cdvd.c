@@ -3,4 +3,3 @@
 
 int sceCdInit() { PORT_STUB("sceCdInit"); return 0; }
 int sceCdMmode() { PORT_STUB("sceCdMmode"); return 0; }
-int sceCdReadClock() { PORT_STUB("sceCdReadClock"); return 0; }

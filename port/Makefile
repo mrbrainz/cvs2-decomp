@@ -7,14 +7,20 @@ SRC     := ../src
 # Game TUs: 32-bit ELF, freestanding (game headers assert 4-byte pointers; only repo headers are used).
 GAME_TARGET ?= --target=i686-unknown-linux-gnu
 CFLAGS  := $(GAME_TARGET) -ffreestanding -fno-pic -std=gnu89 -w -fno-builtin -fcommon -O0 -g -I../include -Iinclude -include include/host_compat.h
-SHIM_CFLAGS := -std=c99 -O1 -g -Iinclude -fno-builtin
+SHIM_CFLAGS := -std=c99 -D_DEFAULT_SOURCE -D_DARWIN_C_SOURCE -O1 -g -Iinclude -fno-builtin
+# SDL2 (pad/rumble) is optional: without it the pad shims return idle input.
+SDL_CONFIG ?= $(shell command -v sdl2-config 2>/dev/null)
+ifneq ($(SDL_CONFIG),)
+SHIM_CFLAGS += -DPORT_HAVE_SDL $(shell $(SDL_CONFIG) --cflags)
+SHIM_LIBS   := $(shell $(SDL_CONFIG) --libs)
+endif
 
 SHIM_SRCS := $(wildcard shims/*.c)
 SHIM_OBJS := $(patsubst shims/%.c,$(BUILD)/shims/%.o,$(SHIM_SRCS))
 
 all: report
 
-$(BUILD)/shims/%.o: shims/%.c include/port_log.h
+$(BUILD)/shims/%.o: shims/%.c include/port_log.h include/port_host.h
 	@mkdir -p $(dir $@)
 	$(CC) $(SHIM_CFLAGS) -c $< -o $@
 
@@ -28,7 +34,15 @@ stubs:
 report: $(BUILD)/libport_shims.a
 	$(PY) tools/port_report.py --cc "$(CC)" --cflags "$(CFLAGS)" --build $(BUILD) --src $(SRC)
 
+# Host unit tests for the real shims (AFS reads, memory-card round-trip, pad, fileio).
+# PORT_REAL_DISC=../disc/PS2 also checks an entry of the real AFS01.AFS.
+test: $(BUILD)/test_host_io
+	./$(BUILD)/test_host_io
+
+$(BUILD)/test_host_io: tests/test_host_io.c $(BUILD)/libport_shims.a
+	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
+
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all report stubs clean
+.PHONY: all report stubs test clean

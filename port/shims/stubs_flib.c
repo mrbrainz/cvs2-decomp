@@ -60,9 +60,5 @@ int flInitialize() { PORT_STUB("flInitialize"); return 0; }
 int flBeginRender() { PORT_STUB("flBeginRender"); return 0; }
 int flEndRender() { PORT_STUB("flEndRender"); return 0; }
 int flvecApplyMat33() { PORT_STUB("flvecApplyMat33"); return 0; }
-int flMISCGetDate() { PORT_STUB("flMISCGetDate"); return 0; }
 int flMISCGetSerialID() { PORT_STUB("flMISCGetSerialID"); return 0; }
-int tarPADInit() { PORT_STUB("tarPADInit"); return 0; }
-int tarPADRead() { PORT_STUB("tarPADRead"); return 0; }
-int flPADWorkClear() { PORT_STUB("flPADWorkClear"); return 0; }
 int flPADACRConf() { PORT_STUB("flPADACRConf"); return 0; }
