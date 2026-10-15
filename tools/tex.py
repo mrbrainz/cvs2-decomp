@@ -13,7 +13,17 @@ Meltw-compressed (tools/melt.py) or raw; containers nest.
 
 Usage: tex.py png <file> <outdir>        one TIM2/PIC/BMP file (raw or Meltw-packed)
        tex.py afs <n> <outdir> [entry..]  every texture found in AFS0n (default all)
-       tex.py swizzle-test               self-check of the GS PSMT8/PSMT4 (un)swizzle"""
+       tex.py ptx <file> <out.ptx>        port texture set (port/shims/host_asset.c): every picture
+                                          as a flCreateTextureFromMemory thd, indexed data kept
+       tex.py swizzle-test               self-check of the GS PSMT8/PSMT4 (un)swizzle
+
+PTX (little-endian; written by ptx_pack, read by port_load_ptx):
+  u32 'PTX1', u32 count, then per picture: u16 w, u16 h, u32 thd format, u32 pixel bytes,
+  u32 clut bytes, pixels, clut (contiguous, as the thd CLUT follows the pixels), pad to 4.
+  format = thd format: low nibble bytes/pixel (direct; for indexed, of the CLUT), 0x10 4-bit /
+  0x20 8-bit indexed. 32-bit direct alpha is 0..255 (flCreateTextureFromMemory halves it);
+  CLUT alpha stays PS2 (0x80 opaque). CLUTs are in index order (CSM1 swap undone), which is
+  what host_draw.c's clut[idx] lookup expects."""
 import os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(__file__))
 import melt as _melt
@@ -72,6 +82,50 @@ def tim2_pictures(d):
             raise ValueError(f"TIM2 image type {img_t}")
         yield w, h, bytes(out), f"type{img_t} clut{clut_n}"
         p += total
+
+def tim2_thd(d):
+    """Yield (w, h, format, pixels, clut) per picture in thd form (see PTX above)."""
+    assert d[:4] == b"TIM2", d[:4]
+    ver, fmt, n = struct.unpack_from("<BBH", d, 4)
+    p = 0x80 if fmt else 0x10
+    for i in range(n):
+        (total, clut_sz, img_sz, hdr_sz, clut_n, pfmt, mips, clut_t, img_t,
+         w, h) = struct.unpack_from("<IIIHHBBBBHH", d, p)
+        img = p + hdr_sz
+        clut = img + img_sz
+        if img_t in (1, 2, 3):
+            bpp = (2, 3, 4)[img_t - 1]
+            px = bytearray(d[img:img + w * h * bpp])
+            if bpp == 4:   # back to 0..255 so flPS2ConvertAlpha restores the stored value
+                for k in range(3, len(px), 4):
+                    px[k] = a2(px[k])
+            yield w, h, bpp, bytes(px), b""
+        elif img_t in (4, 5):
+            cb = {1: 2, 2: 3, 3: 4}[clut_t & 0x3F]
+            n_ent = 16 if img_t == 4 else 256
+            ents = [d[clut + k * cb:clut + (k + 1) * cb] for k in range(min(clut_n, n_ent))]
+            ents += [bytes(cb)] * (n_ent - len(ents))
+            if not clut_t & 0x80 and n_ent == 256:   # CSM1: swap index bits 3 and 4
+                ents = [ents[(k & ~0x18) | (k & 8) << 1 | (k & 16) >> 1] for k in range(256)]
+            npx = w * h // 2 if img_t == 4 else w * h
+            yield w, h, (0x10 if img_t == 4 else 0x20) | cb, bytes(d[img:img + npx]), b"".join(ents)
+        else:
+            raise ValueError(f"TIM2 image type {img_t}")
+        p += total
+
+def ptx_pack(pics):
+    """pics: [(w, h, format, pixels, clut)] -> PTX bytes."""
+    out = bytearray(struct.pack("<4sI", b"PTX1", len(pics)))
+    for w, h, fmt, px, clut in pics:
+        out += struct.pack("<HHIII", w, h, fmt, len(px), len(clut)) + px + clut
+        out += bytes(-len(out) & 3)
+    return bytes(out)
+
+def thd_pictures(img):
+    if img[:4] == b"TIM2":
+        return list(tim2_thd(img))
+    w, h, rgba = pic_image(img) if img[:4] == PIC_MAGIC else bmp_image(img)
+    return [(w, h, 4, rgba, b"")]
 
 # ---------------------------------------------------------------- Softimage PIC
 def pic_image(d):
@@ -258,6 +312,11 @@ def main(a):
                 except Exception as ex:
                     fail += 1; print("FAIL", name, ex)
         print(total, "images,", fail, "failed")
+    elif a[0] == "ptx":
+        d = open(a[1], "rb").read()
+        pics = [p for _, img in walk(d, "x", 1) for p in thd_pictures(img)]
+        open(a[2], "wb").write(ptx_pack(pics))
+        print(len(pics), "pictures ->", a[2])
     elif a[0] == "swizzle-test":
         import random
         buf = bytes(random.randrange(256) for _ in range(64 * 32))

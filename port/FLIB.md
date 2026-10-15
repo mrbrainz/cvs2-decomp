@@ -49,6 +49,11 @@ So the port cannot reuse any flib C: every hardware-facing call is shimmed by na
    plConvertContext; host logs and returns the native buffer), PaletteConvertRECtoNATIVE (host keeps file order),
    GL texture upload of `dirty` handles, and real resolution modes (flInitialize keeps 640x448).
 7. **2D draw path** (done): host_draw.c, tests in tests/test_host_gfx.c (see Draw path).
+   Asset loader (host_asset.c, port_asset.h, tests/test_host_asset.c): `tools/tex.py ptx` texture sets ->
+   flCreateTextureFromMemory (indexed kept, CLUT in index order with the TIM2 CSM1 swap undone for host_draw's
+   clut[idx], 32-bit alpha written 0..255 so flPS2ConvertAlpha restores it; < 32 or non-power-of-two sizes are
+   rejected as flib does, handle 0); `tools/clay.py pmd` models (materials, textures, unrolled strips) with
+   port_pmd_bind: material texture index -> AMO texture record position -> handle (pairing UNVERIFIED).
 8. **Clay/material/AddMatrix** model pipeline, last: largest, and needs the AMO/clay format (NOTES "Asset formats", tools/clay.py).
 
 ## Math conventions (read from asm/nonmatchings/flmatmul33)

@@ -20,7 +20,7 @@ SHIM_OBJS := $(patsubst shims/%.c,$(BUILD)/shims/%.o,$(SHIM_SRCS))
 
 all: report
 
-$(BUILD)/shims/%.o: shims/%.c include/port_log.h include/port_host.h include/port_pad.h include/port_mc.h include/port_gfx.h
+$(BUILD)/shims/%.o: shims/%.c include/port_log.h include/port_host.h include/port_pad.h include/port_mc.h include/port_gfx.h include/port_asset.h
 	@mkdir -p $(dir $@)
 	$(CC) $(SHIM_CFLAGS) -c $< -o $@
 
@@ -36,11 +36,13 @@ report: $(BUILD)/libport_shims.a
 
 # Host unit tests for the real shims (flib math in test_host_math; AFS reads, memory-card round-trip, pad, fileio).
 # PORT_REAL_DISC=../disc/PS2 also checks an entry of the real AFS01.AFS.
-test: $(BUILD)/test_host_io $(BUILD)/test_host_math $(BUILD)/test_host_pad $(BUILD)/test_host_gfx
+test: $(BUILD)/test_host_io $(BUILD)/test_host_math $(BUILD)/test_host_pad $(BUILD)/test_host_gfx $(BUILD)/test_host_asset
 	./$(BUILD)/test_host_io
 	./$(BUILD)/test_host_math
 	./$(BUILD)/test_host_pad
 	./$(BUILD)/test_host_gfx
+	$(PY) tools/gen_asset_fixtures.py $(BUILD)/fixtures
+	./$(BUILD)/test_host_asset $(BUILD)/fixtures
 
 $(BUILD)/test_host_io: tests/test_host_io.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
@@ -49,6 +51,9 @@ $(BUILD)/test_host_pad: tests/test_host_pad.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
 
 $(BUILD)/test_host_gfx: tests/test_host_gfx.c $(BUILD)/libport_shims.a
+	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
+
+$(BUILD)/test_host_asset: tests/test_host_asset.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
 
 $(BUILD)/test_host_math: tests/test_host_math.c $(BUILD)/libport_shims.a

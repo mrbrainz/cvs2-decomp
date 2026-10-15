@@ -26,7 +26,14 @@ flCreateClayHandle / flPS2ConvClayData then turn this into VU1 DMA packets (runt
 
 Usage: clay.py info <entry>          AFS02 entry (or a file path)
        clay.py obj <entry> <outdir>  write <outdir>/amo<entry>.obj + .mtl
-                                     (textures: tex<idx>.png, export with tools/tex.py)"""
+                                     (textures: tex<idx>.png, export with tools/tex.py)
+       clay.py pmd <entry> <out.pmd>  port model (port/shims/host_asset.c, port_load_pmd)
+
+PMD (little-endian; pmd_pack / port_load_pmd): u32 'PMD1', n_tex, n_mat, n_mesh;
+  tex  {u32 index, w, h}; mat {f32 diffuse[4], ambient[4], specular[4], power, s32 texture};
+  mesh {u32 n_vtx, n_tri, flags (1 normals, 2 st)} + n_vtx x f32 {x,y,z, nx,ny,nz, s,t}
+       + n_tri x u32 {i0, i1, i2, material} (strips unrolled as in `obj`, degenerates dropped;
+       coordinates as stored, PS2 y-down)."""
 import os, struct, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import afs
@@ -86,6 +93,32 @@ def mesh(d, m):
     return (arr(0x800, "<3f", 12), arr(0x1000, "<3f", 12), arr(0x4000, "<2f", 8),
             prims, matlist, primmat)
 
+def triangles(prims, ml, pm):
+    for j, (cull, idx) in enumerate(prims):
+        mat = ml[pm[j]] if j < len(pm) and pm[j] < len(ml) else 0xFFFFFFFF
+        for k in range(len(idx) - 2):
+            tri = (idx[k], idx[k + 1], idx[k + 2]) if k % 2 == 0 else (idx[k + 1], idx[k], idx[k + 2])
+            if len(set(tri)) == 3:
+                yield tri + (mat,)
+
+def pmd_pack(info, meshes):
+    """meshes: [(verts, normals, st, prims, matlist, primmat)] as from mesh()."""
+    out = bytearray(struct.pack("<4s3I", b"PMD1", len(info["textures"]), len(info["materials"]), len(meshes)))
+    for t in info["textures"]:
+        out += struct.pack("<3I", *t[:3])
+    for m in info["materials"]:
+        out += struct.pack("<13fi", *m["diffuse"], *m["ambient"], *m["specular"], m["power"], m["texture"])
+    for v, n, st, prims, ml, pm in meshes:
+        tris = list(triangles(prims, ml, pm))
+        out += struct.pack("<3I", len(v), len(tris), (1 if n else 0) | (2 if st else 0))
+        for k, p in enumerate(v):
+            nn = n[k] if k < len(n) else (0.0, 0.0, 0.0)
+            ss = st[k] if k < len(st) else (0.0, 0.0)
+            out += struct.pack("<8f", *p, *nn, *ss)
+        for t in tris:
+            out += struct.pack("<4I", *t)
+    return bytes(out)
+
 def load(arg):
     return open(arg, "rb").read() if os.path.exists(arg) else afs.entry(int(arg, 0))
 
@@ -103,6 +136,10 @@ def main(a):
             print(f"  material {i}: tex {mt['texture']} diffuse {mt['diffuse']}")
         for t in info["textures"]:
             print(f"  texture {t[0]}: {t[1]}x{t[2]}")
+    elif a[0] == "pmd":
+        meshes = [mesh(d, m) for m in info["models"] if m["kind"] == 2]
+        open(a[2], "wb").write(pmd_pack(info, meshes))
+        print(a[2], len(meshes), "meshes")
     elif a[0] == "obj":
         out = a[2]; os.makedirs(out, exist_ok=True)
         name = "amo" + os.path.basename(a[1])
