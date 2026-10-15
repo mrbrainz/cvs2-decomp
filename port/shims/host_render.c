@@ -5,7 +5,7 @@
  * RGBA buffer (flWidth x flHeight): flClear fills it, flFlip presents it through SDL2 (SDL_Renderer, a
  * streaming texture), paces to 60 Hz with sceGsSyncV, bumps flFrame, flips + flushes the TmpBuff and, like
  * the PS2, clears the next frame to the clear colour when it is non-zero. No window is opened without SDL,
- * with PORT_HEADLESS=1, or after port_gfx_set_headless(1). Primitive drawing comes with step 7. */
+ * with PORT_HEADLESS=1, or after port_gfx_set_headless(1). 2D primitives are drawn by host_draw.c; models come with step 7. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -169,13 +169,13 @@ static void present(void) {
                                SDL_WINDOW_RESIZABLE);
         ren = win ? SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED) : 0;
         if (!ren) { fprintf(stderr, "SDL renderer: %s\n", SDL_GetError()); headless = 1; return; }
-        SDL_RenderSetLogicalSize(ren, fb_w, fb_h * 2);
+        SDL_RenderSetLogicalSize(ren, fb_w, fb_h);
     }
     if (!tex) tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, fb_w, fb_h);
     SDL_UpdateTexture(tex, 0, fb, fb_w * 4);
     SDL_RenderClear(ren);
     {
-        SDL_Rect d = {disp_x, disp_y, fb_w, fb_h * 2};
+        SDL_Rect d = {disp_x, disp_y, fb_w, fb_h};
         SDL_RenderCopy(ren, tex, 0, &d);
     }
     SDL_RenderPresent(ren);

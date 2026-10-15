@@ -94,4 +94,20 @@ void flPS2SetDispalyXY(int x, int y);
 uint32_t *port_framebuffer(void);
 void port_display_offset(int *x, int *y);
 void port_gfx_set_headless(int on);   /* no window (tests / PORT_HEADLESS=1) */
+
+/* 2D draw path (host_draw.c): flps* argument blocks keep the PS2 offsets. Corners/vertices are x, y, z, q;
+   colours 0xAARRGGBB (textured: 0x80 = 1.0 after flPS2ConvColor halving); ST normalised (0..1). */
+typedef struct { float x0, y0, z0, q0, x1, y1, z1, q1; unsigned col; float s0, t0, s1, t1; } FLPSSprT;   /* 0x34 */
+typedef struct { float x0, y0, z0, q0, x1, y1, z1, q1; unsigned col; } FLPSSprF;                          /* 0x24 */
+typedef struct { float v[3][4]; unsigned col; float st[3][2]; } FLPSTriT;                                 /* 0x4C */
+extern int flCTH;
+int flps0F00(const FLPSSprT *p);   /* textured sprite with flCTH */
+int flps0D00(const FLPSSprF *p);   /* flat sprite */
+int flps0600(const FLPSTriT *p);   /* textured triangle with flCTH */
+int flpsAddQueue(void *packet);
+unsigned flPS2ConvColor(unsigned argb, int mode);
+float flPS2ConvScreenFX(float x);
+float flPS2ConvScreenFY(float y);
+float flPS2ConvScreenFZ(float z);
+long long port_alpha_reg(unsigned op);   /* GS ALPHA for flSystemRenderOperation (-1: none) */
 #endif

@@ -40,7 +40,11 @@ Needs clang (Apple clang works) and python3.
   buffer presented with SDL2, flInitialize, flBegin/EndRender, clear colour, display offset); `PORT_HEADLESS=1` = no window.
 - `shims/host_tex.c`: flib texture/palette handles (flTexture/flPalette tables, create-from-memory/context, lock/unlock,
   release, reload) with linear host pixels, plus the Conv4to32/Conv8to32 GS swizzles; layouts in `include/port_gfx.h`.
-- `tests/test_host_gfx.c` (`make test`): swizzles (permutation, column table, page tiling), sizes/VRAM blocks, handle
+- `shims/host_draw.c`: flib 2D draw path (flps0F00 textured sprite, flps0D00 flat sprite, flps0600 textured triangle)
+  rasterised into the host frame from the linear texture/palette pixels with MODULATE and the GS ALPHA blend chosen by
+  flSystemRenderOperation (`port_alpha_reg`); flPS2ConvColor/ConvScreenF*; flpsAddQueue drops raw packets. FLIB.md "Draw path".
+- `tests/test_host_gfx.c` (`make test`): drawn quads (CT32/T8/T4 sprites, flipped UVs, display offset, opaque/blend/
+  additive flat sprites, triangles with a shared edge), swizzles (permutation, column table, page tiling), sizes/VRAM blocks, handle
   lifecycle + lock, render-state bits, clear/flip/TmpBuff swap (headless).
 - `tests/test_host_pad.c` (`make test`): synthetic 0x79 buffers -> tarpad_root (settle, edges, pressure threshold,
   opposing directions, sticks + dead zone, disconnect), flpad edges/hold counters.
@@ -68,8 +72,8 @@ First run (2026-10-15): 568/570 TUs compile, 5357 matched C functions, 8409 stil
 2914 undefined after shims = 1141 unmatched-asm functions + 0 unshimmed lib functions + 1773 data.
 
 ## Limits
-- flFlip opens an SDL2 window and presents the frame buffer, but nothing draws into it yet (model/sprite
-  pipeline is FLIB.md step 7). Sound (sd*N, ADXT_*) is still stubbed.
+- flFlip opens an SDL2 window and presents the frame buffer; the 2D flps* primitives draw into it, but their game
+  callers (cpSprPut, FontPut, ...) are still asm, and models need the clay/AddMatrix pipeline (FLIB.md step 8). Sound (sd*N, ADXT_*) is still stubbed.
 - Prototypes in ps2_shims.h are unprototyped `()` so they never clash with m2c declarations;
   argument types are not checked.
 - Calls made only from asm are not visible, so the list grows as more functions are matched.

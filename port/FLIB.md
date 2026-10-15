@@ -18,7 +18,7 @@ So the port cannot reuse any flib C: every hardware-facing call is shimmed by na
 | **Math** | flmat* (25), flvec* (7), flSin/Cos/Tan/ArcTan/Pow/Sqrt/SinCos/RoundOff, flmatrMakeProjection/Viewport, flPS2MakeClipProjection (~40) | Pure VU0/FPU math. **Shimmed (host_math.c)**, conventions below; tested in tests/test_host_math.c. |
 | **Pad** | tarPADInit/Read, PADRead_for_PS2 (612 instrs), pad_port_open, ps2PADWorkClear, tarPADFixedAnalogSelectSwitch, mlPADConfigSetACRtoXX, flupdate_pad_* (3), mlPADFixedAnalogSelectSwitch, padconf_setup_depth (12) | Decodes scePadRead into `tarpad_root`. **Shimmed (host_paddec.c)** with Set_Interface_Type/update_pad_stick_dir/lever_analog_to_digital (set_136DB0); see Pad decode below. |
 | **Memcard glue** | ps2McInit, ps2McModuleInit, ps2McSync (3) | Over sceMc* (shimmed). **Shimmed (host_mcglue.c)**, state `Ps2_card_work` in include/port_mc.h; tested in tests/test_host_io.c. |
-| **Graphics: DMA/VIF/GIF** | flPS2Dma* (10), flPS2VIF1* (9), flPS2GIFSetDma, flPS2StoreImage, flUpdateSSPalette, flpsAddQueue, flps0600/0D00/0F00 (~27) | Packet building; the port replaces it, not emulates it. |
+| **Graphics: DMA/VIF/GIF** | flPS2Dma* (10), flPS2VIF1* (9), flPS2GIFSetDma, flPS2StoreImage, flUpdateSSPalette, flpsAddQueue, flps0600/0D00/0F00 (~27) | Packet building; the port replaces it, not emulates it. **flps0F00/0D00/0600 + flpsAddQueue shimmed (host_draw.c)**: they rasterise into the host frame (see Draw path); raw packets dropped. flTransSS (0xDB8, flMeltTrans) not done. |
 | **Graphics: render state/frame** | flSetRenderState (492), flGetRenderState, flPS2SendRenderState_* (5), flPS2InitRenderState, Set/GetClearColor, flBegin/EndRender, flClear, flFlip, flInitialize (688), flPS2SetDispalyXY, interrupt (~19) | **Shimmed (host_render.c)**: state globals per the asm (see Render state), host RGBA frame buffer, flFlip -> SDL2 present + 60 Hz + TmpBuff swap; GS packets (SendRenderState_*) dropped. Tested in tests/test_host_gfx.c. |
 | **Graphics: VRAM/texture** | flPS2Vram* / list mgmt (13), texture & palette handles, lock/unlock, Conv4/8to32 swizzles, flReloadTexture, flCreateTextureFromMemory, plMEMSet*ContextFromThd (~38) | **Shimmed (host_tex.c)**: Conv4/8to32 1:1 with the ELF tables; flTexture/flPalette handle tables + info/size/VRAM-block helpers per the asm; pixels kept linear in a system-memory handle (no VRAM list, no swizzle on upload); lock returns the buffer. VRAM list functions not needed. |
 | **Graphics: clay/material/matrix upload** | flPS2*Clay*, flPS2SetMaterialData*, flPS2ConvClayData (844), flPS2SetShaderParam (840), flPS2AddMatrix_00xx (25 variants, ~6.5 KB), flGetHierarchy*, motion-set handles (~55) | Model pipeline; largest and most PS2-specific. |
@@ -45,11 +45,11 @@ So the port cannot reuse any flib C: every hardware-facing call is shimmed by na
    the PS2, host no-op returning 1. Host sceMcGetEntSpace now reports cmd 0x12 (was 0x80).
 6. **Render frame/state + texture/VRAM** (done): host_render.c + host_tex.c, layouts in include/port_gfx.h, tests in
    tests/test_host_gfx.c. Frame = host RGBA buffer presented by flFlip through SDL_Renderer (a streaming texture);
-   `PORT_HEADLESS=1` skips the window. Nothing draws primitives into it yet: that is the clay/AddMatrix pipeline (step 7)
-   plus the game's own sprite path (flps*, still asm). Not done: lock modes 1-3 (PS2 converts formats via
+   `PORT_HEADLESS=1` skips the window. 2D primitives come from host_draw.c (step 7); models need the clay/AddMatrix pipeline (step 8). Not done: lock modes 1-3 (PS2 converts formats via
    plConvertContext; host logs and returns the native buffer), PaletteConvertRECtoNATIVE (host keeps file order),
    GL texture upload of `dirty` handles, and real resolution modes (flInitialize keeps 640x448).
-7. **Clay/material/AddMatrix** model pipeline, last: largest, and needs the AMO/clay format (NOTES "Asset formats", tools/clay.py).
+7. **2D draw path** (done): host_draw.c, tests in tests/test_host_gfx.c (see Draw path).
+8. **Clay/material/AddMatrix** model pipeline, last: largest, and needs the AMO/clay format (NOTES "Asset formats", tools/clay.py).
 
 ## Math conventions (read from asm/nonmatchings/flmatmul33)
 - Matrix = `float[4][4]` (0x40 bytes), row-major, **row vectors**: `v' = v * M`. Translation is row 3 (+0x30/0x34/0x38);
@@ -145,3 +145,45 @@ handle = index+1 (full: 257), palette = (index+1) << 16 from flPS2GetPaletteHand
 returns palette << 16 | texture. thd: s16 w, h; format (low nibble bytes/pixel, high 0/0x10 4-bit/0x20 8-bit indexed);
 pixels; CLUT after the pixels. psm from bytes/pixel: 4 -> 0, 3 -> 1, 2 -> 2, 1 -> 0x13, 0 -> 0x14; width/height
 must be 32..1024 powers of two. 32-bit images get flPS2ConvertAlpha (0xFF -> 0x80, else a/2, min 1).
+
+## Draw path (read from asm/nonmatchings/flgethierarchynum, flps2setmaterialdata, flps2sendrenderstate)
+Callers (all asm today): flps0F00 from cpSprPut, FontPut, nfDisp_Sprite; flps0D00 from cpBeta, draw_fade_screen,
+draw_reverse_screen, draw_work_board_sub/sub2; flps0600 from cpExecuteClay; flpsAddQueue also from flClear and flTransSS.
+begin_render = flBeginRender + state 0x5D = 0x32 + 0x61 = 0; end_render = 0x5D = 1 + flEndRender.
+
+| func | argument | GIF template | PRIM |
+|---|---|---|---|
+| flps0F00 | 0x34: v0 {x,y,z,q}, v1 {x,y,z,q}, +0x20 colour, +0x24 s0,t0, +0x2C s1,t1 | DrawSpr3DTF_data (PRIM TEX0 CLAMP RGBAQ ST XYZ2 ST XYZ2) | 0x56 sprite+TME+ABE |
+| flps0D00 | 0x24: v0, v1, +0x20 colour | DrawSpr3DF_data (PRIM RGBAQ XYZ2 XYZ2) | 0x46 sprite+ABE |
+| flps0600 | 0x4C: v[3] {x,y,z,q}, +0x30 colour, +0x34 st[3] | DrawTri3DTF_data (PRIM TEX0 CLAMP RGBAQ (ST XYZ2) x3) | 0x53 triangle+TME+ABE |
+
+All return 1; the textured ones return 0 when flPS2Set_TEX0_CLAMP_Register rejects flCTH (texture index 0 or no VRAM
+base; host: not `used`). flCTH = texture | palette << 16 (state 4). Colour: flPS2ConvColor(argb, mode) halves bytes like
+flPS2ConvertAlpha (0xFF -> 0x80, else v/2, min 1, 0 stays 0): mode 0 (textured) all four, mode 1 (flat) alpha only,
+then RGBAQ = R,G,B,A bytes, Q = q. ST is written as s*q, t*q (normalised UVs). Screen: x - flPs2State+0x38C,
+y - flPs2State+0x390 (halved in field mode, flPs2State+0 == 0), plus the GS offset 0x384/0x388, 12.4 fixed; Z =
+-0.5 (z - 1) * flPs2State+0x30. TEX0: TCC=1, TFX=0 (MODULATE), CLUT CSM1 at the palette's VRAM; CLAMP from
+operation bits 0x60000 (0: REPEAT, else REGION_CLAMP 0..width/height).
+
+ALPHA from flSystemRenderOperation (flPS2SendRenderState_ALPHA; low nibble picks the row, bits 4..7 the column;
+anything else sends nothing). Value = A | B<<2 | C<<4 | D<<6 | FIX<<32, out = ((A - B) * C >> 7) + D,
+A/B/D 0 Cs 1 Cd 2 zero, C 0 As 1 Ad 2 FIX; F = FIX 0x80:
+
+| low \ high | 0x00 | 0x10 | 0x20 | 0x30 | 0x40 | 0x50 |
+|---|---|---|---|---|---|---|
+| 0 | F 0xAA | F 0x6A | 0x89 | 0x46 | 0x99 | 0x56 |
+| 1 | F 0xA8 | (op & 0xC00) 0: F 0x29, 0x400: F 0xA4 | 0x09 | 0x06 | 0x19 | 0x16 |
+| 2 | 0x88 | 0x48 | - | 0x44 | - | - |
+| 3 | 0x02 | - | 0x01 | - | - | - |
+| 4 | 0x98 | 0x58 | - | - | - | 0x54 |
+| 5 | 0x12 | - | - | - | 0x11 | - |
+
+So 0x32 (begin_render) = 0x44 Cs*As + Cd*(1-As); 1 (end_render) = F 0xA8 opaque; 0x12 = 0x48 additive.
+
+Host (host_draw.c): rasterises into port_framebuffer() in frame pixels (x - 0x38C, y - 0x390; no field halving,
+the host frame is always 640x448, and flFlip now presents it 1:1 instead of stretching y by 2). Sprite covers
+x0 <= px < x1 sampled at pixel centres with UVs linear across; triangle uses edge functions with a top-left
+rule and perspective STQ. Point sampling from the linear pixels (CT32 alpha already halved, CT24 alpha 0x80,
+CT16 alpha bit -> 0x80 / 0, T8/T4 through the CLUT in file order, alpha as stored, T4 low nibble = even pixel),
+MODULATE (tex * colour >> 7 per channel, alpha too), then the ALPHA blend above; frame alpha = As. Not done:
+Z test (flPs2ZOpe), alpha test (flAlphaRefValue), fog, bilinear (TEX1, state 0x61), field mode, flTransSS.

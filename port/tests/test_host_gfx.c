@@ -1,4 +1,5 @@
-/* Host tests for flib render state/frame (host_render.c) and texture handles + swizzles (host_tex.c). */
+/* Host tests for flib render state/frame (host_render.c), texture handles + swizzles (host_tex.c) and the
+   2D draw path (host_draw.c). */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -197,12 +198,131 @@ static void test_frame(void) {
     flPS2SetDispalyXY(3, 4); port_display_offset(&x, &y); CHECK(x == 3 && y == 4);
 }
 
+/* ---- 2D draw path (host_draw.c) ---- */
+static uint32_t px(int x, int y) { return port_framebuffer()[y * flWidth + x]; }
+static unsigned make_tex(int format, int w, int h, unsigned char *buf) {
+    FLThd thd;
+    thd.w = (short)w; thd.h = (short)h; thd.format = (unsigned)format; thd.pixels = buf;
+    return flCreateTextureFromMemory(&thd, 0);
+}
+static void test_draw(void) {
+    static unsigned char rgba[32 * 32 * 4], idx8[32 * 32 + 256 * 4], idx4[32 * 32 / 2 + 16 * 4];
+    static const unsigned char quad[4][4] = {{0xFF, 0, 0, 0xFF}, {0, 0xFF, 0, 0xFF}, {0, 0, 0xFF, 0xFF}, {0xFF, 0xFF, 0xFF, 0xFF}};
+    FLPSSprT s;
+    FLPSSprF f;
+    FLPSTriT t;
+    unsigned h;
+    int x, y, i;
+    flInitialize();
+    memset(flPs2State + 0x38C, 0, 8);
+    CHECK(port_alpha_reg(0x32) == 0x44 && port_alpha_reg(1) == (0x80LL << 32 | 0xA8) && port_alpha_reg(0x0F) == -1);
+    CHECK(flPS2ConvColor(0xFF80FF00, 0) == 0x80408000u && flPS2ConvColor(0xFF80FF00, 1) == 0x8080FF00u);
+    /* CT32 32x32: quadrants red, green / blue, white */
+    for (y = 0; y < 32; y++)
+        for (x = 0; x < 32; x++) memcpy(rgba + (y * 32 + x) * 4, quad[(y >= 16) * 2 + (x >= 16)], 4);
+    h = make_tex(4, 32, 32, rgba);
+    CHECK(h == 1);
+    flSetRenderState(4, h);
+    flSetRenderState(0x5D, 1);            /* end_render: FIX 0x80, Cs opaque */
+    flClear(1, 0);
+    memset(&s, 0, sizeof s);
+    s.x0 = 100; s.y0 = 50; s.x1 = 164; s.y1 = 114; s.q0 = s.q1 = 1;
+    s.col = 0xFFFFFFFF; s.s1 = s.t1 = 1;
+    CHECK(flps0F00(&s) == 1);
+    CHECK(px(100, 50) == 0x800000FFu);    /* red, frame alpha = As 0x80 */
+    CHECK(px(163, 50) == 0x8000FF00u);    /* green */
+    CHECK(px(100, 113) == 0x80FF0000u);   /* blue */
+    CHECK(px(163, 113) == 0x80FFFFFFu);   /* white */
+    CHECK(px(131, 81) == 0x800000FFu && px(132, 82) == 0x80FFFFFFu);   /* 2x scale: texel 15 / 16 boundary */
+    CHECK(px(99, 50) == 0xFF000000u && px(164, 50) == 0xFF000000u && px(100, 49) == 0xFF000000u && px(100, 114) == 0xFF000000u);
+    /* half vertex colour modulates: 0x80 -> 0x40, 0xFF * 0x40 >> 7 = 0x7F */
+    s.col = 0xFF808080; s.x0 = 0; s.y0 = 0; s.x1 = 32; s.y1 = 32;
+    flps0F00(&s);
+    CHECK(px(0, 0) == 0x8000007Fu && px(31, 31) == 0x807F7F7Fu);
+    /* flipped UV mirrors */
+    s.col = 0xFFFFFFFF; s.s0 = 1; s.s1 = 0; s.x0 = 200; s.x1 = 232;
+    flps0F00(&s);
+    CHECK(px(200, 0) == 0x8000FF00u && px(231, 0) == 0x800000FFu);
+    s.s0 = 0; s.s1 = 1;
+    /* display offset (flPs2State+0x38C/0x390) shifts left/up */
+    i = 100; memcpy(flPs2State + 0x38C, &i, 4);
+    s.x0 = 300; s.x1 = 332; s.y0 = 200; s.y1 = 232;
+    flps0F00(&s);
+    CHECK(px(200, 200) == 0x800000FFu);
+    i = 0; memcpy(flPs2State + 0x38C, &i, 4);
+    /* no texture bound -> 0, nothing drawn */
+    flSetRenderState(4, 0);
+    s.x0 = 400; s.x1 = 410; s.y0 = 400; s.y1 = 410;
+    CHECK(flps0F00(&s) == 0 && px(405, 405) == 0xFF000000u);
+    /* flat sprite, alpha blend (begin_render 0x32: Cs*As + Cd*(1-As)): alpha 0x80 -> 0x40 = 1/2 over black */
+    flSetRenderState(0x5D, 0x32);
+    memset(&f, 0, sizeof f);
+    f.x0 = 10; f.y0 = 300; f.x1 = 20; f.y1 = 310; f.col = 0x80FF0000;
+    CHECK(flps0D00(&f) == 1);
+    CHECK(px(10, 300) == 0x4000007Fu && px(19, 309) == 0x4000007Fu && px(20, 300) == 0xFF000000u);
+    f.col = 0xFF0000FF;                    /* opaque blue over it */
+    flps0D00(&f);
+    CHECK(px(15, 305) == 0x80FF0000u);
+    /* op 0x02 (ALPHA 0x88): Cs*As only; op 0x12 (0x48): Cs*As + Cd, additive */
+    CHECK(port_alpha_reg(0x02) == 0x88 && port_alpha_reg(0x12) == 0x48);
+    flSetRenderState(0x5D, 0x02);
+    f.col = 0xFFFF0000;
+    flps0D00(&f);
+    CHECK(px(15, 305) == 0x800000FFu);
+    flSetRenderState(0x5D, 0x12);
+    f.col = 0xFF0000FF;
+    flps0D00(&f);
+    CHECK(px(15, 305) == 0x80FF00FFu);
+    /* T8 with a 32-bit CLUT (file order, alpha as stored): index = quadrant */
+    flSetRenderState(0x5D, 1);
+    for (y = 0; y < 32; y++)
+        for (x = 0; x < 32; x++) idx8[y * 32 + x] = (unsigned char)((y >= 16) * 2 + (x >= 16));
+    memset(idx8 + 32 * 32, 0, 256 * 4);
+    for (i = 0; i < 4; i++) { memcpy(idx8 + 32 * 32 + i * 4, quad[i], 4); idx8[32 * 32 + i * 4 + 3] = 0x80; }
+    h = make_tex(0x24, 32, 32, idx8);
+    CHECK((h & 0xFFFF) != 0 && (h >> 16) != 0);
+    flSetRenderState(4, h);
+    s.x0 = 0; s.y0 = 100; s.x1 = 32; s.y1 = 132;
+    CHECK(flps0F00(&s) == 1);
+    CHECK(px(0, 100) == 0x800000FFu && px(31, 100) == 0x8000FF00u && px(0, 131) == 0x80FF0000u && px(31, 131) == 0x80FFFFFFu);
+    /* T4 (low nibble = even pixel) with a 16-bit CLUT: 1 = red, 2 = green (5:5:5:1) */
+    for (i = 0; i < 32 * 32 / 2; i++) idx4[i] = 0x21;
+    memset(idx4 + 32 * 32 / 2, 0, 16 * 4);
+    idx4[512 + 2] = 0x1F; idx4[512 + 3] = 0x80;                 /* entry 1: R=31, A=1 */
+    idx4[512 + 4] = 0xE0; idx4[512 + 5] = 0x83;                 /* entry 2: G=31, A=1 */
+    h = make_tex(0x12, 32, 32, idx4);
+    flSetRenderState(4, h);
+    s.x0 = 40; s.x1 = 72;
+    flps0F00(&s);
+    CHECK(px(40, 100) == 0x800000F8u && px(41, 100) == 0x8000F800u);
+    /* textured triangle (lower-left half of a 32x32 square, CT32 texture) */
+    flSetRenderState(4, 1);
+    memset(&t, 0, sizeof t);
+    t.v[0][0] = 300; t.v[0][1] = 300; t.v[1][0] = 300; t.v[1][1] = 332; t.v[2][0] = 332; t.v[2][1] = 332;
+    for (i = 0; i < 3; i++) t.v[i][3] = 1;
+    t.st[1][1] = 1; t.st[2][0] = 1; t.st[2][1] = 1;
+    t.col = 0xFFFFFFFF;
+    CHECK(flps0600(&t) == 1);
+    CHECK(px(300, 301) == 0x800000FFu && px(301, 331) == 0x80FF0000u && px(331, 331) == 0x80FFFFFFu);
+    CHECK(px(331, 300) == 0xFF000000u && px(310, 305) == 0xFF000000u);
+    /* the shared diagonal is drawn once: the other half fills exactly the rest */
+    t.v[1][0] = 332; t.v[1][1] = 300; t.st[1][0] = 1; t.st[1][1] = 0;
+    { int n = 0; uint32_t *fb = port_framebuffer();
+      flSetRenderState(0x5D, 0x02); flClear(1, 0);
+      t.v[1][0] = 300; t.v[1][1] = 332; flps0600(&t);
+      t.v[1][0] = 332; t.v[1][1] = 300; flps0600(&t);
+      for (y = 290; y < 340; y++) for (x = 290; x < 340; x++) if (fb[y * flWidth + x] != 0xFF000000u) n++;
+      CHECK(n == 32 * 32);
+      CHECK(px(331, 300) == 0x8000FF00u && px(300, 300) == 0x800000FFu); }
+}
+
 int main(void) {
     test_swizzle();
     test_sizes();
     test_handles();
     test_render_state();
     test_frame();
+    test_draw();
     if (fails) { fprintf(stderr, "test_host_gfx: %d failures\n", fails); return 1; }
     puts("test_host_gfx: OK");
     return 0;
