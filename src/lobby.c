@@ -1170,7 +1170,17 @@ INCLUDE_ASM("asm/nonmatchings/lobby", Acc_UserHandle);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_UserRegistResult);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_UserHandle);
+extern s32 USER_HANDLE[];
+extern M2C_UNK USER_ID;
+void Send_UserHandle();
+void Send_UserHandle(void) {
+    SetSendCommand((s32 *) send_work, 0x6112);
+    SetSendCategory((s32 *) send_work, 1);
+    SetSendStringData2(send_work, &USER_ID, 6);
+    SetSendStringData2(send_work, USER_HANDLE, strlen(USER_HANDLE) & 0xFFFF);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
 
 M2C_UNK SetSendStringData2(u8 *, M2C_UNK *, s32);
 s32 strlen(M2C_UNK *);
@@ -1617,7 +1627,18 @@ void Send_Req_DownLoadTag(void) {
     Write_Socket((void *)send_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_DownLoadData);
+extern u8 download_file_name[];
+void Send_Req_DownLoadData();
+void Send_Req_DownLoadData(s32 arg0) {
+    s32 *temp_s0;
+
+    SetSendCommand((s32 *) send_work, 0x6842);
+    SetSendCategory((s32 *) send_work, 1);
+    temp_s0 = (void *) ((u8 *)download_file_name + ((arg0 & 0xFF) << 7));
+    SetSendStringData2(send_work, temp_s0, strlen(temp_s0) & 0xFFFF);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
 
 extern u16 data_ping_number;
 extern s32 data_ping_str[];

@@ -668,7 +668,23 @@ INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp41);
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp42);
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp43);
+void pl2f_sp43();
+void pl2f_sp43(PLW *wk) {
+    void *temp_v0;
+
+    if (wk->frm_03 == 1) {
+        temp_v0 = (void *) (pshl2f_set(wk, 0, (s32) (u8) wk->unk_01C[6]));
+        if (temp_v0 != 0) {
+            M2C_FIELD(temp_v0, s8 *, 0x142) = (s8) wk->unk_01C[6];
+            wk->unk_090 = 0;
+            wk->unk_094 = 0;
+        }
+        wk->step += 1;
+        wk->frm_03 = 0;
+        M2C_FIELD(wk, s16 *, 0x1C) = 2;
+    }
+    pl_char_move(wk);
+}
 
 void pl2f_sp44();
 void pl2f_sp44(PLW *wk) {

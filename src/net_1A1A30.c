@@ -170,4 +170,16 @@ void hibiki_mp_off(void) {
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", akebono_pull);
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", akebono_move);
+void draw_here();
+s16 akebono_move();
+s16 akebono_move(void) {
+    if (M2C_FIELD(Sys, s16 *, 0x11C) > 0) {
+        M2C_FIELD(Sys, s16 *, 0x11C) -= 1;
+        if (M2C_FIELD(Sys, s16 *, 0x11C) == 0) {
+            sdStreamFadeInN(0x78);
+        }
+    }
+    Work_move(8);
+    GameTransSet((s32 *) draw_here);
+    return M2C_FIELD(Sys, s16 *, 0x11C);
+}

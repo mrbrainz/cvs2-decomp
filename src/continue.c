@@ -70,4 +70,19 @@ INCLUDE_ASM("asm/nonmatchings/continue", continue_set01);
 
 INCLUDE_ASM("asm/nonmatchings/continue", continue_set02);
 
-INCLUDE_ASM("asm/nonmatchings/continue", continue_fade);
+void continue_fade();
+void continue_fade(void) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 5, 1));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = fade_screen;
+        M2C_FIELD(temp_v0, s8 *, 2) = 1;
+        M2C_FIELD(temp_v0, s32 *, 0x28) = 0x40421;
+        M2C_FIELD(temp_v0, s32 *, 0x38) = 0xC1400000;
+        M2C_FIELD(temp_v0, s32 *, 0x60) = 0x3F000000;
+        M2C_FIELD(temp_v0, s32 *, 0x64) = 0;
+        M2C_FIELD(temp_v0, s32 *, 0x68) = 0;
+        M2C_FIELD(temp_v0, s32 *, 0x6C) = 0;
+    }
+}

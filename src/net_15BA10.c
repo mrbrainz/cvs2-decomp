@@ -4,7 +4,23 @@ extern void (*net_menu_jmp__200[])();
 void net_menu_mv();
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/net_15BA10", NetworkModeMain);
+void draw_net_mode();
+extern u8 net_draw_skip;
+extern u8 net_move_skip;
+extern void (*network_mode_jmp__52[])();
+void NetworkModeMain();
+void NetworkModeMain(void) {
+    net_draw_skip = 0;
+    net_move_skip = 0;
+    network_mode_jmp__52[Sys->unk_000[3]]();
+    if (net_move_skip == 0) {
+        Work_move(5);
+        Work_move(3);
+    }
+    if (net_draw_skip == 0) {
+        GameTransSet((s32 *) draw_net_mode);
+    }
+}
 
 M2C_UNK menu_model_set();
 M2C_UNK net_char_load(M2C_UNK);

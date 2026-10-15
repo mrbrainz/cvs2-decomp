@@ -6,7 +6,26 @@ void dm20_01_work_die();
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", CheckDemoCut);
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", Dm20_01_set);
+void draw_dm23();
+s32 CheckDemoCut(M2C_UNK);
+extern void (*dm20_01_main_jmp__38[])();
+s32 Dm20_01_set();
+s32 Dm20_01_set(void) {
+    dm20_01_main_jmp__38[Sys->unk_000[7]]();
+    if (Sys->unk_000[7] == 0) {
+        return 1;
+    }
+    if ((M2C_FIELD(Sys, s16 *, 0xE) == 1) && (CheckDemoCut(2) != 0)) {
+        Sys->unk_000[7] = 3;
+    }
+    if (M2C_FIELD(Sys, s8 *, 0x177) == 0) {
+        Work_move(3);
+        Work_move(6);
+    }
+    fog_move();
+    GameTransSet((s32 *) draw_dm23);
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_init);
 

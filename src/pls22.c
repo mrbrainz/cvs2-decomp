@@ -4,11 +4,48 @@
 s32 Push_work();
 void pls22_ers();
 
-INCLUDE_ASM("asm/nonmatchings/pls22", pls22_set);
+void pls22_move();
+s32 pls22_set();
+s32 pls22_set(PLW *arg0, s32 arg1, s32 arg2) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = pls22_move;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
+        M2C_FIELD(temp_v0, s8 *, 0x21) = (s8) arg2;
+        M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->unk_001;
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
+        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) arg0->unk_01C[8];
+        M2C_FIELD(temp_v0, s8 *, 0x8B) = (s8) (arg0->unk_044[0x47] - 1);
+    }
+    return (s32) temp_v0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls22", pls22_set2);
 
-INCLUDE_ASM("asm/nonmatchings/pls22", pls22_cyc_set);
+void pls22_move2();
+s32 pls22_cyc_set();
+s32 pls22_cyc_set(PLW *arg0, s32 arg1) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls22_move2;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
+        M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->unk_001;
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
+        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) arg0->unk_01C[8];
+        M2C_FIELD(temp_v0, s8 *, 0x8B) = (s8) (arg0->unk_044[0x47] - 1);
+    }
+    return (s32) temp_v0;
+}
 
 s32 special_req_ck();
 extern void (*pls22_jmp_tbl__56[])();

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*type00_mov_jp__62_0039B940[])();
 void type00_mov_002DABD0();
 void pshl15_die();
@@ -40,7 +41,29 @@ INCLUDE_ASM("asm/nonmatchings/pshl15", ps2McDelete);
 
 INCLUDE_ASM("asm/nonmatchings/pshl15", ps2McGetEntSpace);
 
-INCLUDE_ASM("asm/nonmatchings/pshl15", pshl15_set);
+void pshl15_move();
+void pshl15_set();
+void pshl15_set(PLW *wk) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_hitck(0, 0x80, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = pshl15_move;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x21) = 0;
+        M2C_FIELD(temp_v0, u8 *, 0x142) = (u8) wk->unk_142;
+        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        M2C_FIELD(temp_v0, PLW **, 0x18) = wk;
+        M2C_FIELD(temp_v0, u8 *, 0x15C) = (u8) wk->unk_15C;
+        M2C_FIELD(temp_v0, s8 *, 0xAF) = (s8) wk->unk_0AF;
+        M2C_FIELD(temp_v0, s16 *, 0x15A) = (s16) wk->unk_15A;
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) wk->unk_548;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) wk->unk_001;
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        M2C_FIELD(temp_v0, s8 *, 0x24) = 2;
+    }
+    M2C_FIELD(wk, void **, 0x3AC) = temp_v0;
+}
 
 extern void (*pshl15_move_jmp_tbl__44[2])();
 void pshl15_move();

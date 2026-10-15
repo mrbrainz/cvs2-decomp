@@ -4,7 +4,32 @@
 s32 Push_work();
 void dm20_work_mov01();
 
-INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", Dm20_set);
+void draw_dm20();
+s32 CheckDemoCut(M2C_UNK);
+extern void (*dm20_main_jmp__38[])();
+s32 Dm20_set();
+s32 Dm20_set(void) {
+    if ((Sys->unk_032 == 0) || (Sys->unk_000[7] == 0)) {
+        dm20_main_jmp__38[Sys->unk_000[7]]();
+        if (Sys->unk_000[7] == -1) {
+            Sys->unk_000[7] = 0;
+            return 1;
+        }
+        if (CheckDemoCut(0) != 0) {
+            screen_fade_set(-1, 0x28, 6);
+            Sys->unk_000[7] = 3;
+        }
+        if (M2C_FIELD(Sys, s8 *, 0x177) == 0) {
+            Work_move(5);
+            Work_move(7);
+            Work_move(6);
+        }
+        goto block_8;
+    }
+block_8:
+    GameTransSet((s32 *) draw_dm20);
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_init);
 

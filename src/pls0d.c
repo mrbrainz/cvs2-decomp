@@ -39,9 +39,37 @@ void pls0d_set(PLW *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/pls0d", free_set_00277AF0);
 
-INCLUDE_ASM("asm/nonmatchings/pls0d", free_set2);
+void pls0d_fr4_move();
+void free_set2(s32 arg0, s32 arg1) {
+    void *temp_v0;
 
-INCLUDE_ASM("asm/nonmatchings/pls0d", efct_set_00277C00);
+    temp_v0 = (void *) (Pull_work(0, 2, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls0d_fr4_move;
+        M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+    }
+}
+
+void pls0d_move();
+void efct_set_00277C00(s32 arg0, s32 arg1) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls0d_move;
+        M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls0d", pls0d_fr1_move);
 

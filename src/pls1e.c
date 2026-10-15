@@ -5,7 +5,25 @@ void pls1e_die();
 s32 Push_work();
 void pls1e_ers();
 
-INCLUDE_ASM("asm/nonmatchings/pls1e", pls1e_set);
+void pls1e_move();
+s32 pls1e_set();
+s32 pls1e_set(PLW *arg0, s32 arg1) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = pls1e_move;
+        M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->unk_001;
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
+        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) arg0->unk_01C[8];
+        M2C_FIELD(temp_v0, s8 *, 0x8B) = -1;
+    }
+    return (s32) temp_v0;
+}
 
 extern void (*pls1e_jmp_tbl__44[])();
 void pls1e_move();

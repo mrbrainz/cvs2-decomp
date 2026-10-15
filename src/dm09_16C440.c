@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*dm09_00_move_jp__38[])();
 void dm09_00_move_0016C440();
 
@@ -43,7 +44,22 @@ INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_sp_calc_as);
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_pos_add);
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_round_set);
+void dm09_round_set();
+void dm09_round_set(PLW *wk) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 6, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = dm09_00_move_0016C440;
+        M2C_FIELD(temp_v0, s8 *, 2) = 0;
+        M2C_FIELD(temp_v0, s16 *, 0x1C) = 0;
+        M2C_FIELD(temp_v0, s16 *, 0x1E) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x23) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x22) = 0;
+        M2C_FIELD(temp_v0, s32 *, 0x28) = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", round_common_set);
 
@@ -57,11 +73,46 @@ void round_etc_set(void *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", round_etc_set_sub);
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_fight_set);
+void dm09_fight_set();
+void dm09_fight_set(PLW *wk) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 6, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = dm09_00_move_0016C440;
+        M2C_FIELD(temp_v0, s8 *, 2) = 0;
+        M2C_FIELD(temp_v0, s16 *, 0x1C) = 0;
+        M2C_FIELD(temp_v0, s16 *, 0x1E) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = 2;
+        M2C_FIELD(temp_v0, s8 *, 0x23) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x22) = 0;
+        M2C_FIELD(temp_v0, s32 *, 0x28) = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", fight_common_set);
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_result_set);
+void dm09_result_set();
+void dm09_result_set(PLW *wk) {
+    s8 temp_a0;
+    void *temp_v0;
+
+    temp_a0 = Sys->unk_03B[0xE0];
+    if ((temp_a0 != 1) && (temp_a0 != 4) && (temp_a0 != 5)) {
+        temp_v0 = (void *) (Pull_work(0, 6, 0));
+        if (temp_v0 != 0) {
+            M2C_FIELD(temp_v0, void (**)(), 0x10) = dm09_00_move_0016C440;
+            M2C_FIELD(temp_v0, s8 *, 2) = 0;
+            M2C_FIELD(temp_v0, s16 *, 0x1C) = 0;
+            M2C_FIELD(temp_v0, s16 *, 0x1E) = 0;
+            M2C_FIELD(temp_v0, s8 *, 0x20) = 4;
+            M2C_FIELD(temp_v0, s8 *, 0x21) = (s8) wk;
+            M2C_FIELD(temp_v0, s8 *, 0x23) = 0;
+            M2C_FIELD(temp_v0, s8 *, 0x22) = 0;
+            M2C_FIELD(temp_v0, s32 *, 0x28) = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", judgement_etc_set_sub);
 

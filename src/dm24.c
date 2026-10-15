@@ -5,7 +5,24 @@ void dm24_work_mov00();
 s32 Push_work();
 void dm24_work_die();
 
-INCLUDE_ASM("asm/nonmatchings/dm24", Dm24_set);
+void draw_dm23();
+s32 CheckDemoCut(M2C_UNK);
+extern void (*dm24_main_jmp__38[])();
+s32 Dm24_set();
+s32 Dm24_set(void) {
+    dm24_main_jmp__38[Sys->unk_000[7]]();
+    if (Sys->unk_000[7] == 0) {
+        return 1;
+    }
+    if (CheckDemoCut(1) != 0) {
+        Sys->unk_000[7] = 3;
+    }
+    if (M2C_FIELD(Sys, s8 *, 0x177) == 0) {
+        Work_move(5);
+    }
+    GameTransSet((s32 *) draw_dm23);
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm24", dm24_init);
 

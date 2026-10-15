@@ -4,7 +4,19 @@
 s32 Push_work();
 void dm21_work_mov01();
 
-INCLUDE_ASM("asm/nonmatchings/dm21", Dm21_set);
+void draw_dm23();
+extern void (*dm21_main_jmp__38[])();
+s32 Dm21_set();
+s32 Dm21_set(void) {
+    dm21_main_jmp__38[Sys->unk_000[7]]();
+    if (Sys->unk_000[7] == 0) {
+        return 1;
+    }
+    Work_move(3);
+    Work_move(6);
+    GameTransSet((s32 *) draw_dm23);
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm21", dm21_init);
 

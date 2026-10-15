@@ -5,7 +5,16 @@ void staff_mv();
 #include "m2c.h"
 void staff_mv03();
 
-INCLUDE_ASM("asm/nonmatchings/staff", StaffrollMain);
+void draw_dm29();
+extern void (*staff_roll_jmp__38[])();
+s32 StaffrollMain();
+s32 StaffrollMain(void) {
+    staff_roll_jmp__38[Sys->unk_000[4]]();
+    Work_move(4);
+    Work_move(5);
+    Work_move(3);
+    return GameTransSet((s32 *) draw_dm29);
+}
 
 INCLUDE_ASM("asm/nonmatchings/staff", staff_roll00);
 

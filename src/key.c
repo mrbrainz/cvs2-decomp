@@ -443,7 +443,23 @@ void skb_kill(void) {
     M2C_FIELD(kb, s8 *, 0x49) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", kmj_exec);
+void tk_eff_mv();
+extern s16 csr_pos_tbl[];
+void kmj_exec();
+void kmj_exec(void) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (tk_eff_set(1, 0x35, (s32 *) tk_eff_mv));
+    M2C_FIELD(temp_v0, void **, 0x14) = (void *) kb;
+    M2C_FIELD(temp_v0, f32 *, 0x30) = (f32) csr_pos_tbl[76];
+    M2C_FIELD(temp_v0, f32 *, 0x34) = (f32) (30.0f + (f32) csr_pos_tbl[77]);
+    M2C_FIELD(temp_v0, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0, s32 *, 0x28) | 0x10);
+    M2C_FIELD(temp_v0, s32 *, 0x48) = 0x40000000;
+    M2C_FIELD(temp_v0, s32 *, 0x50) = 0x3F800000;
+    M2C_FIELD(temp_v0, s32 *, 0x4C) = 0x3F800000;
+    M2C_FIELD(kb, void **, 0x34) = temp_v0;
+    M2C_FIELD(kb, s8 *, 0x51) = 1;
+}
 
 void kmj_kill();
 void kmj_kill(void) {

@@ -34,7 +34,10 @@ for l in open(tgt):
     m = re.match(r"\s+/\*.*?\*/\s+(\S+)\s*(.*)", l)
     if m: a.append(norm(m.group(1), re.sub(r"/\*.*?\*/", "", m.group(2))))
 o = f"build/try/{fn}.o"
-subprocess.run(f"MWCIncludes=. .venv/bin/python tools/mwccgap/mwccgap.py {src} {o} --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/wibo-macos --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc {flags} -Iinclude", shell=True, check=True, stdout=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+r = subprocess.run(f"MWCIncludes=. .venv/bin/python tools/mwccgap/mwccgap.py {src} {o} --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/wibo-macos --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc {flags} -Iinclude", shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, stdin=subprocess.DEVNULL)
+if r.returncode:  # MWCC's diagnostics on stdout, for callers that repair drafts (automatch.cast_repair)
+    print(r.stdout)
+    sys.exit(1)
 d = subprocess.run(["mipsel-linux-gnu-objdump", "-d", "-z", "--no-show-raw-insn", "-M", "no-aliases", o], capture_output=True, text=True).stdout
 b = []
 for l in d.splitlines():

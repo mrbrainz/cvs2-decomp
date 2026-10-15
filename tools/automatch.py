@@ -12,7 +12,7 @@ regenerates include/plw.h (gen_struct asserts every offset) and retries once.
 `apply` replaces each matched INCLUDE_ASM with its C, adds missing prototypes/externs to the
 top of the TU, runs `ninja`, and reverts the TU if the build is not byte-identical.
 Everything under try/ is scratch (gitignored)."""
-import argparse, os, re, subprocess, sys
+import argparse, os, re, subprocess, sys, time
 
 PY = ".venv/bin/python"
 OUT = "try/am"
@@ -209,6 +209,10 @@ def fixup(code, asm_text=""):
             l = l.replace("?", "s32")
         out.append(l)
     code = "\n".join(out) + "\n"
+    # a word field compared with the PLW *wk param: MWCC rejects int == pointer (same lw either way)
+    fld = r"M2C_FIELD\(([^()]*(?:\([^()]*\))?[^()]*), s32 \*, (\w+)\)"
+    code = re.sub(rf"{fld} == wk\b", r"M2C_FIELD(\1, PLW **, \2) == wk", code)
+    code = re.sub(rf"\bwk == {fld}", r"wk == M2C_FIELD(\1, PLW **, \2)", code)
     # s64 parameter only read sign-extended (`(s64) (argN << 0x30) >> 0x30`): a narrow signed param
     W = {"30": "s16", "38": "s8", "20": "s32"}
     for a in set(re.findall(r"\bs64 (arg\d)\b", code)):
@@ -336,19 +340,78 @@ def learn_fields(code, asm):
     return added
 
 
+def _need_m2c_h(code):
+    """Variants without M2C_FIELD skip m2c.h, but may still use s64/u64."""
+    if '"m2c.h"' not in code and re.search(r"\b(s64|u64|M2C_\w+)\b", code):
+        code = code.replace('#include "plw.h"\n', '#include "plw.h"\n#include "m2c.h"\n', 1)
+    return code
+
+
 def _score(fn, asm, code):
     """(status, rank) of a draft: MATCH 0 < diff=N < compile 2 < m2c 3."""
     if code is None:
-        return "m2c", 3
+        return "m2c", 3, None
     src = f"{OUT}/{fn}.c"
-    open(src, "w").write(code)
-    r = sh(f"{PY} tools/cmpfn.py {asm} {src} '-c -O3,p'")
-    if r.returncode:
-        return "compile", 2
+    code = _need_m2c_h(code)
+    for _ in range(6):
+        open(src, "w").write(code)
+        r = sh(f"{PY} tools/cmpfn.py {asm} {src} '-c -O3,p'")
+        if not r.returncode:
+            break
+        code2 = cast_repair(code, r.stdout)
+        if code2 is None:
+            return "compile", 2, code
+        code = code2
+    else:
+        return "compile", 2, code
     if "MATCH" in r.stdout:
-        return "MATCH", 0
+        return "MATCH", 0, code
     n = int(r.stdout.split(":")[-1].split()[0])
-    return f"diff={n}", 1 + n / 1e6
+    return f"diff={n}", 1 + n / 1e6, code
+
+
+_FUNCS = None
+
+
+def _funcs():
+    """Names typed as functions in config/symbol_addrs.txt."""
+    global _FUNCS
+    if _FUNCS is None:
+        _FUNCS = set(re.findall(r"^(\w+) = \w+; // type:func", open("config/symbol_addrs.txt").read(), re.M))
+    return _FUNCS
+
+
+def cast_repair(code, out):
+    """Fix the first MWCC `illegal implicit conversion` (mostly an undeclared callee's implicit
+    int return stored to a pointer temp, or `ptr + n` into a differently typed pointer) with an
+    explicit cast of the assigned/returned value; casts between int and pointer emit no code.
+    None if the first error is anything else."""
+    L = out.splitlines()
+    e = next((i for i, l in enumerate(L) if "Error:" in l), None)
+    hd = e and re.match(r"#\s+(\d+): ", L[e - 1])
+    msg = e and " ".join(l.lstrip("#").strip() for l in L[e + 1:e + 4] if l.startswith("#   "))
+    u = hd and re.match(r"undefined identifier '(\w+)'", msg)
+    x = u and u.group(1)
+    if u and not re.search(rf"\b{x}\b", code[:code.find("{")]) and not re.search(rf"\b{x}\s*\(", code) and (
+            re.search(rf"void \(\*\*\)\(.*\) = (?:\(\w[^)]*\) )?&?{x};", L[e - 1])
+            or x in _funcs()):
+        # a game function used only as a value (callback, effect routine) before its definition
+        i = code.find("\n", code.rfind('#include "')) + 1
+        return code[:i] + f"void {u.group(1)}();\n" + code[i:]
+    m = hd and re.match(r"illegal implicit conversion from '([^']+)'\s*to\s*'([^']+)'", msg)
+    if not m or m.group(1) == "void":
+        return None
+    ln, to = int(hd.group(1)) - 1, m.group(2)
+    t = "void *" if to.endswith("*") else "s32" if to in ("int", "signed int", "unsigned int") else None
+    lines = code.split("\n")
+    if t is None or ln >= len(lines):
+        return None
+    l = lines[ln]
+    a = re.match(r"^(\s*(?:return |[^=;(]+?[^=!<>+\-*/&|^%]= ))(.+);(\s*(?://.*)?)$", l)
+    if not a or a.group(2).startswith(f"({t})"):
+        return None
+    lines[ln] = f"{a.group(1)}({t}) ({a.group(2)});{a.group(3)}"
+    return "\n".join(lines)
 
 
 def default_last(code):
@@ -480,7 +543,7 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     if drafts is not None:
                         drafts.append(c)
                         continue
-                    st, rank = _score(fn, asm, c)
+                    st, rank, c = _score(fn, asm, c)
                     if best is None or rank < best[0]:
                         best = (rank, st, c)
                     if st == "MATCH":
@@ -571,6 +634,30 @@ def _changed_job(job):
     return fn, saved not in drafts
 
 
+def _progress(what, it, total, every=200):
+    """{fn for fn, flag in it if flag}, printing a count every `every` results."""
+    out, t0 = set(), time.time()
+    for n, (fn, flag) in enumerate(it, 1):
+        if flag:
+            out.add(fn)
+        if n % every == 0 or n == total:
+            print(f"[{what} {n}/{total}, {len(out)} yes, {time.time() - t0:.0f}s]", flush=True)
+    return out
+
+
+def _repairable_job(job):
+    """True when the saved `compile` draft's first MWCC error is one cast_repair handles."""
+    fn, asm = job[0], job[2]
+    p = f"{OUT}/{fn}.c"
+    if not os.path.exists(p):
+        return fn, False
+    code = open(p).read()
+    if _need_m2c_h(code) != code:
+        return fn, True
+    r = sh(f"{PY} tools/cmpfn.py {asm} {p} '-c -O3,p'")
+    return fn, bool(r.returncode) and cast_repair(code, r.stdout) is not None
+
+
 def cmd_retry_changed(a):
     """Re-score only non-MATCH results whose saved draft the current m2c+fixups would not
     regenerate (m2c/fixup change). Drafts only (no MWCC) to find them, then a normal `try`."""
@@ -582,6 +669,8 @@ def cmd_retry_changed(a):
     for fn, tu, st, cnt in rows:
         if fn in keep or st in ("asm",) or not fnmatch.fnmatch(tu, a.tu) or int(cnt) > a.max:
             continue
+        if a.compile_only and st != "compile":
+            continue
         m = re.search(rf'INCLUDE_ASM\("asm/nonmatchings/([^"]+)", {fn}\)', open(f"src/{tu}.c").read())
         if not m:
             continue  # applied/matched since
@@ -590,7 +679,13 @@ def cmd_retry_changed(a):
         jobs.append((fn, tu, f"asm/nonmatchings/{m.group(1)}/{fn}.s", cnt, tu_fns[tu]))
     jobs = list({j[0]: j for j in jobs}.values())
     with multiprocessing.Pool(a.jobs, _worker_init, (False,)) as pool:
-        changed = {fn for fn, ch in pool.imap_unordered(_changed_job, jobs, 8) if ch}
+        changed = _progress("checking drafts", pool.imap_unordered(_changed_job, jobs, 8), len(jobs))
+    if a.recompile:  # scoring-side repairs (cast_repair) change results without changing drafts
+        cj = [j for j in jobs if j[0] in {r[0] for r in rows if r[2] == "compile"} and j[0] not in changed]
+        with multiprocessing.Pool(a.jobs) as pool:
+            rep = _progress("checking compile errors", pool.imap_unordered(_repairable_job, cj, 8), len(cj))
+        print(f"compile: {len(cj)}, repairable {len(rep)}", flush=True)
+        changed |= rep
     print(f"checked {len(jobs)}, changed {len(changed)}", flush=True)
     if not changed or a.dry:
         print("\n".join(sorted(changed)) if a.dry else "", end="")
@@ -745,6 +840,9 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--learn", action="store_true")
     ap.add_argument("--only", help="try: file listing the only functions to (re-)try")
+    ap.add_argument("--recompile", action="store_true", help="retry-changed: also re-score every `compile` result")
+    ap.add_argument("--compile-only", action="store_true",
+                    help="retry-changed: only check `compile` rows (for fixes that only touch non-compiling drafts)")
     ap.add_argument("--dry", action="store_true", help="retry-changed: only list changed functions")
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     a = ap.parse_args()

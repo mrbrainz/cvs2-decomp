@@ -40,7 +40,23 @@ void pls19_set(PLW *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls19", free_set_0027EB90);
+void pls19_move();
+void free_set_0027EB90(s32 arg0, s32 arg1) {
+    PLW *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls19_move;
+        temp_v0->owner = (void *) (arg0);
+        temp_v0->unk_001 = M2C_FIELD(arg0, s8 *, 1);
+        temp_v0->unk_044[0x48] = M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->unk_01C[4] = (s8) arg1;
+        temp_v0->unk_000 = 1;
+        temp_v0->unk_044[0x4A] = 0;
+        temp_v0->unk_01C[8] = 2;
+    }
+    pls19_move(temp_v0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls19", pls19_move);
 

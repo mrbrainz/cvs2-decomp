@@ -13,7 +13,19 @@ void cs_menu_move();
 #include "m2c.h"
 s32 joy_ok_ck_sub();
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", MainMenu);
+void draw_dm23();
+extern void (*cs_main_menu_jmp__66[])();
+void MainMenu();
+void MainMenu(void) {
+    if (CS_SoftResetCheck(1) == 0) {
+        cs_main_menu_jmp__66[Sys->unk_000[1]]();
+        if (Sys->unk_000[1] != 7) {
+            Work_move(5);
+            Work_move(3);
+            GameTransSet((s32 *) draw_dm23);
+        }
+    }
+}
 
 void cs_main_menu00(void) {
     Sys->unk_000[1] = 1;
