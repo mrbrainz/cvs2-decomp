@@ -22,7 +22,7 @@ void pshl2b_move(PLW *wk) {
         Push_hitck();
         return;
     }
-    pshl2b_jmp_tbl__44[wk->unk_01C[4]]();
+    pshl2b_jmp_tbl__44[wk->unk_020[0]]();
 }
 
 void pshl2b_00_move(PLW *wk) {

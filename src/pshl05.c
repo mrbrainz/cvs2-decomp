@@ -40,7 +40,7 @@ void pshl05_move(PLW *wk) {
         Push_hitck();
         return;
     }
-    pshl05_jmp_tbl__44[wk->unk_01C[4]]();
+    pshl05_jmp_tbl__44[wk->unk_020[0]]();
 }
 
 void type00_move_0029D350(PLW *wk) {

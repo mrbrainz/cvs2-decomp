@@ -4,7 +4,7 @@ extern void (*dm02_id_jmp__38[])();
 void dm02_move();
 
 void dm02_move(PLW *wk) {
-    dm02_id_jmp__38[wk->unk_01C[7]]();
+    dm02_id_jmp__38[wk->unk_020[3]]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_000);

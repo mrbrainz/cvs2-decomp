@@ -31,7 +31,7 @@ s32 pshl28_set(PLW *arg0, s32 arg1, s32 arg2) {
         M2C_FIELD(temp_v0, s8 *, 0xAF) = (s8) arg0->unk_0AF;
         M2C_FIELD(temp_v0, s16 *, 0x15A) = (s16) arg0->unk_15A;
         M2C_FIELD(temp_v0, s8 *, 0) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) arg0->unk_01C[8];
+        M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) arg0->unk_020[4];
         arg0->unk_1D6 += 1;
     }
     M2C_FIELD(arg0, void **, 0x3AC) = temp_v0;
@@ -39,7 +39,7 @@ s32 pshl28_set(PLW *arg0, s32 arg1, s32 arg2) {
 }
 
 void pshl28_move(PLW *wk) {
-    pshl28_jmp_tbl__44[wk->unk_01C[4]]();
+    pshl28_jmp_tbl__44[wk->unk_020[0]]();
 }
 
 extern void (*pshl28_00_jmp_tbl__49[])();

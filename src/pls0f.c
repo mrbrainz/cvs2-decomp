@@ -27,15 +27,15 @@ void pls0f_fr4_int(PLW *wk) {
     temp_v1 = temp_s1->cd->anim;
     ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0);
     wk->unk_0A5[0] = 1;
-    M2C_FIELD(wk, s16 *, 0xA6) = (s16) M2C_FIELD(temp_s1, s16 *, 0xA6);
+    wk->unk_0A6 = (s16) temp_s1->unk_0A6;
     wk->unk_002[0] = 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = 0xA;
-    wk->unk_0A5[4] = 0x10;
-    wk->unk_0A5[3] = 0x10;
-    wk->unk_0A5[6] = 0x20;
-    wk->unk_0A5[5] = 0x20;
-    wk->unk_01C[0xA] = 4;
-    wk->unk_01C[0xB] = 5;
+    wk->unk_01C = 0xA;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_020[6] = 4;
+    wk->unk_020[7] = 5;
 }
 
 void pls0f_fr4_mov();

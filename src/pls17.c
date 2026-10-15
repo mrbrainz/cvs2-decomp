@@ -24,7 +24,7 @@ void pls17_int2(PLW *wk) {
 
     temp_s0 = wk->owner;
     pls17_int(wk);
-    M2C_FIELD(wk, s32 *, 0x28) = (s32) M2C_FIELD(temp_s0, s32 *, 0x28);
+    wk->unk_028 = (s32) temp_s0->unk_028;
 }
 
 INCLUDE_ASM("asm/nonmatchings/pls17", pls17_mov2);
@@ -36,10 +36,10 @@ INCLUDE_ASM("asm/nonmatchings/pls17", pls17_move3);
 void pls17_int3();
 void pls17_int3(PLW *wk) {
     pls17_int(wk);
-    wk->unk_01C[0xA] = 4;
-    wk->unk_01C[0xB] = 1;
+    wk->unk_020[6] = 4;
+    wk->unk_020[7] = 1;
     M2C_FIELD(wk, s32 *, 0x60) = 0x3F333333;
-    M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) | 0x20);
+    wk->unk_028 = (s32) (wk->unk_028 | 0x20);
 }
 
 INCLUDE_ASM("asm/nonmatchings/pls17", free_set3);
@@ -63,7 +63,7 @@ void pls17_mov4(PLW *wk) {
         return;
     }
     pls17_jmp_mv4_tbl__181[wk->unk_005]();
-    M2C_FIELD(wk, s32 *, 0x28) = (s32) M2C_FIELD(temp_s0, s32 *, 0x28);
+    wk->unk_028 = (s32) temp_s0->unk_028;
 }
 
 M2C_UNK CpSnd_wk_vo_Req(PLW *, M2C_UNK);
@@ -80,10 +80,10 @@ void pls17_mv40(PLW *wk) {
     ef_char_move(wk);
     if (wk->frm_02 != 0) {
         wk->frm_02 = 0;
-        wk->unk_044[0x48] = temp_s2->unk_548;
+        wk->unk_070[0x1C] = temp_s2->unk_548;
         wk->unk_001 = temp_s2->unk_001;
         CpSnd_wk_vo_Req(wk, 0x2C);
-        wk->unk_044[0x48] = temp_s0->unk_548;
+        wk->unk_070[0x1C] = temp_s0->unk_548;
         wk->unk_001 = temp_s0->unk_001;
     }
     if (wk->frm_03 != 0) {
@@ -104,10 +104,10 @@ void pls17_mv41(PLW *wk) {
         wk->unk_005 += 1;
         temp_v1 = temp_s0->cd->anim;
         ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x31);
-        wk->unk_044[0x48] = temp_s1->unk_548;
+        wk->unk_070[0x1C] = temp_s1->unk_548;
         wk->unk_001 = temp_s1->unk_001;
         CpSnd_wk_vo_Req(wk, 0x2C);
-        wk->unk_044[0x48] = temp_s0->unk_548;
+        wk->unk_070[0x1C] = temp_s0->unk_548;
         wk->unk_001 = temp_s0->unk_001;
     }
 }

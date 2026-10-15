@@ -102,11 +102,11 @@ void dm06_id09(PLW *wk) {
 
 void dm06_id09_init();
 void dm06_id09_init(PLW *wk) {
-    if (M2C_FIELD(Sys, s16 *, 0xE) >= M2C_FIELD(wk, s16 *, 0x1C)) {
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= wk->unk_01C) {
         wk->unk_004 += 1;
         wk->unk_002[0] = 1;
-        M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) & ~0xE);
-        M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) | 0x4000);
+        wk->unk_028 = (s32) (wk->unk_028 & ~0xE);
+        wk->unk_028 = (s32) (wk->unk_028 | 0x4000);
         dm06_id09_move(wk);
     }
 }

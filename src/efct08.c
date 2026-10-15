@@ -86,7 +86,7 @@ void mask_remove_ck(PLW *wk) {
 
     temp_s0 = wk->owner;
     if (!(Rnd() & 3)) {
-        wk->unk_01C[6] = 0x10;
+        wk->unk_020[2] = 0x10;
         CpSnd_pl_vo_Req(temp_s0, 2);
         mask_set(temp_s0);
     }

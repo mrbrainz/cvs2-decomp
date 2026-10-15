@@ -39,14 +39,14 @@ void type01_die_00289C60();
 void type01_die_00289C60(PLW *wk) {
     s16 temp_v1;
 
-    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    temp_v1 = wk->unk_01C - 1;
+    wk->unk_01C = temp_v1;
     if ((s16) temp_v1 == 0) {
         wk->unk_004 += 1;
         wk->unk_002[0] = 0;
         return;
     }
-    M2C_FIELD(wk, f32 *, 0x60) = (f32) (M2C_FIELD(wk, f32 *, 0x60) - 0.1f);
+    wk->unk_060 = (f32) (wk->unk_060 - 0.1f);
 }
 
 extern void (*pls27_ty02_tbl__79[])();
@@ -63,14 +63,14 @@ void type02_die();
 void type02_die(PLW *wk) {
     s16 temp_v1;
 
-    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    temp_v1 = wk->unk_01C - 1;
+    wk->unk_01C = temp_v1;
     if ((s16) temp_v1 == 0) {
         wk->unk_004 += 1;
         wk->unk_002[0] = 0;
         return;
     }
-    M2C_FIELD(wk, f32 *, 0x60) = (f32) (M2C_FIELD(wk, f32 *, 0x60) - 0.1f);
+    wk->unk_060 = (f32) (wk->unk_060 - 0.1f);
 }
 
 extern void (*pls27_ty03_tbl__107[])();

@@ -27,7 +27,7 @@ void ty00_m00_00276500(PLW *wk) {
     ef_char_move();
     if ((s8) wk->frm_flags < 0) {
         wk->unk_005 += 1;
-        M2C_FIELD(wk, s16 *, 0x1C) = 0x1E;
+        wk->unk_01C = 0x1E;
         wk->unk_090 = 0;
         wk->unk_098 = 0;
         wk->unk_094 = -0x2000;
@@ -45,10 +45,10 @@ void ty00_m01_00276590(PLW *wk) {
     s16 temp_a0;
 
     pl_rate_add();
-    M2C_FIELD(wk, s32 *, 0x28) = 0x20;
-    M2C_FIELD(wk, f32 *, 0x60) = (f32) (M2C_FIELD(wk, f32 *, 0x60) - 0.033333335f);
-    temp_a0 = M2C_FIELD(wk, s16 *, 0x1C);
-    M2C_FIELD(wk, s16 *, 0x1C) = (s16) (temp_a0 - 1);
+    wk->unk_028 = 0x20;
+    wk->unk_060 = (f32) (wk->unk_060 - 0.033333335f);
+    temp_a0 = wk->unk_01C;
+    wk->unk_01C = (s16) (temp_a0 - 1);
     if (temp_a0 == 0) {
         wk->unk_004 += 1;
         wk->unk_002[0] = 0;

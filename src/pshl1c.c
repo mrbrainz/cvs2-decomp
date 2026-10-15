@@ -171,7 +171,7 @@ void pshl1c_04_int(PLW *wk) {
     wk->unk_154[0] = 0;
     wk->unk_155 = 0;
     wk->unk_156 = 0;
-    M2C_FIELD(wk, s16 *, 0x1C) = (s16) (wk->unk_142 + 1);
+    wk->unk_01C = (s16) (wk->unk_142 + 1);
 }
 
 INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_04_mov);

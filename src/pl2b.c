@@ -50,7 +50,7 @@ void pl2b_win3(PLW *wk) {
         if (wk->frm_03 != 0) {
             wk->step += 1;
             pl_speech(wk, 5);
-            M2C_FIELD(wk, s16 *, 0x1C) = 0x42;
+            wk->unk_01C = 0x42;
             return;
         }
         break;
@@ -58,7 +58,7 @@ void pl2b_win3(PLW *wk) {
     case 3:
     case 5:
         wk->step += 1;
-        M2C_FIELD(wk, s16 *, 0x1C) = 0;
+        wk->unk_01C = 0;
         break;
     }
     return;
@@ -105,7 +105,7 @@ void pl2b_appear0(PLW *wk) {
         return;
     }
     wk->step = 4;
-    M2C_FIELD(wk, s16 *, 0x1FC) = 0;
+    wk->unk_1FC = 0;
     pl_char_set(wk, 0, 0x51);
 }
 
@@ -123,7 +123,7 @@ void pl2b_appear2(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 != 0) {
         wk->step += 1;
-        M2C_FIELD(wk, s16 *, 0x1FC) = 0x78;
+        wk->unk_1FC = 0x78;
         pl_speech(wk, 1);
     }
 }
@@ -178,7 +178,7 @@ INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_appear11);
 void pl2b_appear12();
 void pl2b_appear12(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
-        if (M2C_FIELD(wk, s16 *, 0x1FC) == 0) {
+        if (wk->unk_1FC == 0) {
             wk->unk_004 = 1;
             wk->unk_005 = 0;
             wk->unk_006 = 0;
@@ -398,8 +398,8 @@ void pl2b_sp43(PLW *wk) {
     pl_rate_add_x(wk);
     if (wk->frm_03 != 0) {
         wk->frm_03 = 0;
-        temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-        M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+        temp_v1 = wk->unk_01C - 1;
+        wk->unk_01C = temp_v1;
         if ((s16) temp_v1 == 0) {
             wk->step += 1;
             pl_char_set(wk, 2, wk->unk_142 + 0x18);

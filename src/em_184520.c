@@ -264,9 +264,9 @@ void read19(PLW *wk) {
         wk->step = 0;
         wk->unk_1B7 = 0;
         ef_smoke_dash_set(wk, (u8) wk->dir);
-        wk->unk_01C[6] = 1;
+        wk->unk_020[2] = 1;
         pl_char_set(wk, 0, 0x20);
-        wk->unk_3CA[0xD7] = 1;
+        wk->unk_49C[5] = 1;
         return;
     }
     next_read(wk);
@@ -438,7 +438,7 @@ void em_read60b(PLW *wk) {
         em_read61(wk);
         return;
     }
-    if (temp_a1->unk_01C[6] != 1) {
+    if (temp_a1->unk_020[2] != 1) {
         em_read61(wk);
         return;
     }
@@ -454,7 +454,7 @@ void em_read60c(PLW *wk) {
         em_read61(wk);
         return;
     }
-    if (temp_a1->unk_01C[6] != 0) {
+    if (temp_a1->unk_020[2] != 0) {
         em_read61(wk);
         return;
     }
@@ -470,7 +470,7 @@ void em_read60d(PLW *wk) {
         em_read61(wk);
         return;
     }
-    if (temp_a1->unk_01C[6] != -1) {
+    if (temp_a1->unk_020[2] != -1) {
         em_read61(wk);
         return;
     }
@@ -806,7 +806,7 @@ void em_reada0a(PLW *wk) {
 
 void em_reada0b();
 void em_reada0b(PLW *wk) {
-    if ((wk->opp->unk_157 == 1) && (wk->unk_01C[6] == 1)) {
+    if ((wk->opp->unk_157 == 1) && (wk->unk_020[2] == 1)) {
         next_read(wk);
         return;
     }
@@ -815,7 +815,7 @@ void em_reada0b(PLW *wk) {
 
 void em_reada0c();
 void em_reada0c(PLW *wk) {
-    if ((wk->opp->unk_157 == 1) && (wk->unk_01C[6] == 0)) {
+    if ((wk->opp->unk_157 == 1) && (wk->unk_020[2] == 0)) {
         next_read(wk);
         return;
     }
@@ -824,7 +824,7 @@ void em_reada0c(PLW *wk) {
 
 void em_reada0d();
 void em_reada0d(PLW *wk) {
-    if ((wk->opp->unk_157 == 1) && (wk->unk_01C[6] == -1)) {
+    if ((wk->opp->unk_157 == 1) && (wk->unk_020[2] == -1)) {
         next_read(wk);
         return;
     }

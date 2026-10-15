@@ -37,7 +37,7 @@ extern u8 win_chr_tbl__57_003900E0[];
 void pl20_win2();
 void pl20_win2(PLW *wk) {
     wk->step += 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = 0x1E;
+    wk->unk_01C = 0x1E;
     pl_char_set(wk, 0, *((u8 *)win_chr_tbl__57_003900E0 + wk->unk_1D9) + 0x2C);
 }
 
@@ -288,7 +288,7 @@ void pl20_sp50();
 void pl20_sp50(PLW *wk) {
     wk->step += 1;
     M2C_FIELD(wk, s32 *, 0x3C4) = (s32) wk->unk_142;
-    M2C_FIELD(wk, s16 *, 0x1C) = 0x18;
+    wk->unk_01C = 0x18;
     super_add(wk, 4);
     pl_char_set(wk, 2, wk->unk_142 + 0x17);
 }
@@ -405,7 +405,7 @@ void pl20_sp80(PLW *wk) {
     wk->step += 1;
     wk->unk_1B7 = 0;
     wk->unk_1A3[1] = 0;
-    M2C_FIELD(wk, s16 *, 0x1C) = 0xC;
+    wk->unk_01C = 0xC;
     combo_calc();
     M2C_FIELD(wk, s32 *, 0x3C8) = (s32) (wk->unk_142 + 1);
     M2C_FIELD(wk, s32 *, 0x3C4) = (s32) (wk->unk_142 + 1);
@@ -432,7 +432,7 @@ void pl20_sp82(PLW *wk) {
         wk->unk_09C = 0x400000;
         wk->unk_090 = 0x80000;
         wk->unk_098 = -0xA000;
-        M2C_FIELD(wk, s16 *, 0x1C) = 0xC;
+        wk->unk_01C = 0xC;
         if (wk->unk_500 & 0x70) {
             pl_char_set(wk, 2, wk->unk_142 + 0x2B);
         } else {

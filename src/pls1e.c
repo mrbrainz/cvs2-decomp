@@ -19,7 +19,7 @@ s32 pls1e_set(PLW *arg0, s32 arg1) {
         M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
         M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
         M2C_FIELD(temp_v0, s8 *, 0) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) arg0->unk_01C[8];
+        M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) arg0->unk_020[4];
         M2C_FIELD(temp_v0, s8 *, 0x8B) = -1;
     }
     return (s32) temp_v0;
@@ -32,7 +32,7 @@ void pls1e_move(PLW *wk) {
         Push_work();
         return;
     }
-    pls1e_jmp_tbl__44[wk->unk_01C[4]]();
+    pls1e_jmp_tbl__44[wk->unk_020[0]]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pls1e", type00_move_002831F0);
@@ -47,7 +47,7 @@ void ty00_m01_002834D0();
 void ty00_m01_002834D0(PLW *wk) {
     if ((s8) wk->owner->unk_3C4 != 0) {
         wk->unk_005 += 1;
-        M2C_FIELD(wk, s16 *, 0x1C) = 0x28;
+        wk->unk_01C = 0x28;
     }
 }
 
@@ -59,8 +59,8 @@ void ty00_m02_00283500(PLW *wk) {
     temp_a1 = wk->owner;
     M2C_FIELD(wk, f32 *, 0x48) = (f32) (M2C_FIELD(wk, f32 *, 0x48) - (M2C_FIELD(temp_a1, f32 *, 0x48) / 40.0f));
     M2C_FIELD(wk, f32 *, 0x4C) = (f32) (M2C_FIELD(wk, f32 *, 0x4C) - (M2C_FIELD(temp_a1, f32 *, 0x4C) / 40.0f));
-    temp_a1_2 = M2C_FIELD(wk, s16 *, 0x1C);
-    M2C_FIELD(wk, s16 *, 0x1C) = (s16) (temp_a1_2 - 1);
+    temp_a1_2 = wk->unk_01C;
+    wk->unk_01C = (s16) (temp_a1_2 - 1);
     if (temp_a1_2 == 0) {
         wk->unk_004 += 1;
         wk->unk_002[0] = 0;
@@ -83,7 +83,7 @@ void ty01_m00_00283770();
 void ty01_m00_00283770(PLW *wk) {
     if ((s8) wk->owner->unk_3C4 != 0) {
         wk->unk_005 += 1;
-        M2C_FIELD(wk, s16 *, 0x1C) = 0x28;
+        wk->unk_01C = 0x28;
     }
 }
 
@@ -92,9 +92,9 @@ void ty01_m01_002837A0(PLW *wk) {
     s16 temp_a1;
 
     M2C_FIELD(wk, f32 *, 0x48) = (f32) (M2C_FIELD(wk, f32 *, 0x48) + ((M2C_FIELD(wk->owner, f32 *, 0x48) / 40.0f) / 2.0f));
-    M2C_FIELD(wk, f32 *, 0x60) = (f32) (M2C_FIELD(wk, f32 *, 0x60) - 0.025f);
-    temp_a1 = M2C_FIELD(wk, s16 *, 0x1C);
-    M2C_FIELD(wk, s16 *, 0x1C) = (s16) (temp_a1 - 1);
+    wk->unk_060 = (f32) (wk->unk_060 - 0.025f);
+    temp_a1 = wk->unk_01C;
+    wk->unk_01C = (s16) (temp_a1 - 1);
     if (temp_a1 == 0) {
         wk->unk_004 += 1;
         wk->unk_002[0] = 0;

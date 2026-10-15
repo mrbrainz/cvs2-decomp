@@ -839,7 +839,7 @@ void pl0c_sp71(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 < 0) {
         wk->step += 1;
-        M2C_FIELD(wk, s16 *, 0x1C) = 9;
+        wk->unk_01C = 9;
         wk->unk_1A3[1] = 1;
         pl_spcom_ef(wk, 9, 0x4C);
     }
@@ -866,8 +866,8 @@ void pl0c_sp74(PLW *wk) {
         if (wk->unk_142 == 0) {
             if (wk->unk_153 != 0) {
                 wk->unk_153 = 0;
-                temp_v0 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-                M2C_FIELD(wk, s16 *, 0x1C) = temp_v0;
+                temp_v0 = wk->unk_01C - 1;
+                wk->unk_01C = temp_v0;
                 if ((s16) temp_v0 == 0) {
                     wk->unk_14C = 1;
                 }
@@ -880,14 +880,14 @@ void pl0c_sp74(PLW *wk) {
             if (Rnd() & 1) {
                 wk->frm_time = 1;
             }
-        } else if (M2C_FIELD(wk, u16 *, 0x504) & 0x77F) {
+        } else if (wk->unk_504 & 0x77F) {
             wk->frm_time = 1;
         }
     } else {
         wk->step += 1;
         wk->unk_09C = -0x800;
         wk->unk_14C = 1;
-        M2C_FIELD(wk, s16 *, 0x1C) = 0;
+        wk->unk_01C = 0;
     }
     pl_char_move(wk);
 }
@@ -901,9 +901,9 @@ void pl0c_sp75(PLW *wk) {
         pl_char_set(wk, 2, (wk->unk_142 * 2) + 0x37);
         return;
     }
-    M2C_FIELD(wk, s16 *, 0x1C) = (s16) (M2C_FIELD(wk, s16 *, 0x1C) + 1);
-    M2C_FIELD(wk, s16 *, 0x1C) = (s16) (M2C_FIELD(wk, s16 *, 0x1C) & 1);
-    if (!(M2C_FIELD(wk, s16 *, 0x1FC) & 1)) {
+    wk->unk_01C = (s16) (wk->unk_01C + 1);
+    wk->unk_01C = (s16) (wk->unk_01C & 1);
+    if (!(wk->unk_1FC & 1)) {
         pl_char_move(wk);
     }
 }
@@ -1104,8 +1104,8 @@ INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_jnage00);
 M2C_UNK catch_hosei0();
 void pl0c_jnage01();
 void pl0c_jnage01(PLW *wk) {
-    M2C_FIELD(wk, s16 *, 0x1C) = (s16) (M2C_FIELD(wk, s16 *, 0x1C) - 1);
-    if (M2C_FIELD(wk, s16 *, 0x1C) <= 0) {
+    wk->unk_01C = (s16) (wk->unk_01C - 1);
+    if (wk->unk_01C <= 0) {
         wk->step += 1;
     }
     catch_hosei0();
@@ -1147,7 +1147,7 @@ void pl0c_jnage10(PLW *wk) {
     wk->unk_094 = 0;
     wk->unk_090 = 0;
     wk->unk_09C = -0x4000;
-    M2C_FIELD(wk, s16 *, 0x1C) = 0xC;
+    wk->unk_01C = 0xC;
     pl_char_set(wk, 2, 0x1F);
     catch_hosei1(wk);
 }
@@ -1155,8 +1155,8 @@ void pl0c_jnage10(PLW *wk) {
 M2C_UNK catch_hosei1();
 void pl0c_jnage11();
 void pl0c_jnage11(PLW *wk) {
-    M2C_FIELD(wk, s16 *, 0x1C) = (s16) (M2C_FIELD(wk, s16 *, 0x1C) - 1);
-    if (M2C_FIELD(wk, s16 *, 0x1C) <= 0) {
+    wk->unk_01C = (s16) (wk->unk_01C - 1);
+    if (wk->unk_01C <= 0) {
         wk->step += 1;
     }
     catch_hosei1();

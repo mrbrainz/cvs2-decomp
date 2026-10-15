@@ -14,7 +14,7 @@ INCLUDE_ASM("asm/nonmatchings/move_284F70", pl20_eff_main);
 INCLUDE_ASM("asm/nonmatchings/move_284F70", pl20_eff_init);
 
 void pl20_eff_move(PLW *wk) {
-    eff_move_tbl__58_003934F0[wk->unk_01C[4]]();
+    eff_move_tbl__58_003934F0[wk->unk_020[0]]();
 }
 
 extern void (*type_0000_jp__63[])();

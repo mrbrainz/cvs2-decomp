@@ -41,9 +41,9 @@ INCLUDE_ASM("asm/nonmatchings/pls16", ty00_m00_0027D580);
 extern void (*type01_jmp_tbl__78[])();
 void type01_move_0027D5E0();
 void type01_move_0027D5E0(PLW *wk) {
-    if ((u8) wk->unk_01C[5] != 0) {
-        wk->unk_01C[8] = wk->owner->unk_01C[8];
-        wk->unk_044[0x47] = wk->owner->unk_044[0x47] + 1;
+    if ((u8) wk->unk_020[1] != 0) {
+        wk->unk_020[4] = wk->owner->unk_020[4];
+        wk->unk_070[0x1B] = wk->owner->unk_070[0x1B] + 1;
     }
     type01_jmp_tbl__78[wk->unk_004]();
 }
@@ -55,9 +55,9 @@ INCLUDE_ASM("asm/nonmatchings/pls16", type01_mov_0027D6F0);
 extern void (*type02_jmp_tbl__103[])();
 void type02_move_0027D790();
 void type02_move_0027D790(PLW *wk) {
-    if ((u8) wk->unk_01C[5] != 0) {
-        wk->unk_01C[8] = wk->owner->unk_01C[8];
-        wk->unk_044[0x47] = wk->owner->unk_044[0x47] + 1;
+    if ((u8) wk->unk_020[1] != 0) {
+        wk->unk_020[4] = wk->owner->unk_020[4];
+        wk->unk_070[0x1B] = wk->owner->unk_070[0x1B] + 1;
     }
     type02_jmp_tbl__103[wk->unk_004]();
 }
@@ -69,9 +69,9 @@ INCLUDE_ASM("asm/nonmatchings/pls16", type02_mov_0027D8A0);
 extern void (*type03_jmp_tbl__128[])();
 void type03_move();
 void type03_move(PLW *wk) {
-    if ((u8) wk->unk_01C[5] != 0) {
-        wk->unk_01C[8] = wk->owner->unk_01C[8];
-        wk->unk_044[0x47] = wk->owner->unk_044[0x47] + 1;
+    if ((u8) wk->unk_020[1] != 0) {
+        wk->unk_020[4] = wk->owner->unk_020[4];
+        wk->unk_070[0x1B] = wk->owner->unk_070[0x1B] + 1;
     }
     type03_jmp_tbl__128[wk->unk_004]();
 }
@@ -92,7 +92,7 @@ void ty03_m00(PLW *wk) {
         wk->unk_005 += 1;
         temp_a0 = temp_s1->cd->anim;
         temp_a1 = &temp_a0[M2C_FIELD(temp_a0, s32 *, 0xC)];
-        if ((u8) wk->unk_01C[5] == 0) {
+        if ((u8) wk->unk_020[1] == 0) {
             ef_char_set(wk, temp_a1, 7);
             return;
         }
@@ -112,8 +112,8 @@ void ty03_m01(PLW *wk) {
 extern void (*type04_jmp_tbl__172[])();
 void type04_move();
 void type04_move(PLW *wk) {
-    wk->unk_01C[8] = wk->owner->unk_01C[8];
-    wk->unk_044[0x47] = wk->owner->unk_044[0x47] + 1;
+    wk->unk_020[4] = wk->owner->unk_020[4];
+    wk->unk_070[0x1B] = wk->owner->unk_070[0x1B] + 1;
     type04_jmp_tbl__172[wk->unk_004]();
 }
 

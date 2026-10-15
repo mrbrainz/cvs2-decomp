@@ -55,8 +55,8 @@ void pl28_win4();
 void pl28_win4(PLW *wk) {
     s16 temp_v0;
 
-    temp_v0 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = temp_v0;
+    temp_v0 = wk->unk_01C - 1;
+    wk->unk_01C = temp_v0;
     if ((s16) temp_v0 <= 0) {
         score_wait_wait(wk);
         return;

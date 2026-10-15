@@ -46,7 +46,7 @@ void pshl2e_move(PLW *wk) {
         Push_hitck();
         return;
     }
-    pshl2e_jmp_tbl__44[wk->unk_01C[4]]();
+    pshl2e_jmp_tbl__44[wk->unk_020[0]]();
 }
 
 void pshl2e_00_move(PLW *wk) {
@@ -146,8 +146,8 @@ void pshl2e_02_mov1(PLW *wk) {
     s16 temp_v1;
 
     temp_a2 = wk->owner;
-    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    temp_v1 = wk->unk_01C - 1;
+    wk->unk_01C = temp_v1;
     if ((s16) temp_v1 <= 0) {
         wk->unk_004 += 1;
         wk->unk_005 = 0;

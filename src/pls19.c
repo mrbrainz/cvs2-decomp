@@ -49,11 +49,11 @@ void free_set_0027EB90(s32 arg0, s32 arg1) {
         M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls19_move;
         temp_v0->owner = (void *) (arg0);
         temp_v0->unk_001 = M2C_FIELD(arg0, s8 *, 1);
-        temp_v0->unk_044[0x48] = M2C_FIELD(arg0, s8 *, 0x548);
-        temp_v0->unk_01C[4] = (s8) arg1;
+        temp_v0->unk_070[0x1C] = M2C_FIELD(arg0, s8 *, 0x548);
+        temp_v0->unk_020[0] = (s8) arg1;
         temp_v0->unk_000 = 1;
-        temp_v0->unk_044[0x4A] = 0;
-        temp_v0->unk_01C[8] = 2;
+        temp_v0->unk_070[0x1E] = 0;
+        temp_v0->unk_020[4] = 2;
     }
     pls19_move(temp_v0);
 }
@@ -158,8 +158,8 @@ void pls19_mov20(PLW *wk) {
     if ((temp_a1->unk_004 != 1) && (temp_a1->unk_005 != 1)) {
         wk->unk_005 += 1;
     } else {
-        M2C_FIELD(wk, s16 *, 0x1C) = (s16) (M2C_FIELD(wk, s16 *, 0x1C) - 1);
-        if (M2C_FIELD(wk, s16 *, 0x1C) == 0) {
+        wk->unk_01C = (s16) (wk->unk_01C - 1);
+        if (wk->unk_01C == 0) {
             wk->unk_005 += 1;
             temp_v1 = temp_a1->cd->anim;
             ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0xE);
@@ -191,8 +191,8 @@ void pls19_mov30(PLW *wk) {
     if ((temp_s0->unk_004 != 1) && (temp_s0->unk_005 != 1)) {
         wk->unk_005 += 1;
     } else {
-        M2C_FIELD(wk, s16 *, 0x1C) = (s16) (M2C_FIELD(wk, s16 *, 0x1C) - 1);
-        if (M2C_FIELD(wk, s16 *, 0x1C) == 0) {
+        wk->unk_01C = (s16) (wk->unk_01C - 1);
+        if (wk->unk_01C == 0) {
             wk->unk_005 += 1;
             temp_v1 = temp_s0->cd->anim;
             ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x10);

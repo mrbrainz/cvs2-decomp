@@ -228,7 +228,7 @@ void pl15_sp02_em(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
         wk->step += 1;
         pl_char_set(wk, 2, 0);
-        M2C_FIELD(wk, s16 *, 0x1C) = 2;
+        wk->unk_01C = 2;
         return;
     }
     pl_char_move(wk);

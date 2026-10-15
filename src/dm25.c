@@ -64,7 +64,7 @@ INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_set);
 INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_ini);
 
 void dm25_work_move(PLW *wk) {
-    dm25_work_move_jp__141[wk->unk_01C[4]]();
+    dm25_work_move_jp__141[wk->unk_020[0]]();
 }
 
 void dm25_work_mov00(PLW *wk) {

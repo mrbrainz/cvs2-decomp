@@ -19,23 +19,23 @@ void pls1d_int(PLW *wk) {
     temp_s0 = wk->owner;
     wk->unk_004 += 1;
     wk->cd = temp_s0->cd;
-    wk->unk_01C[6] = 0;
+    wk->unk_020[2] = 0;
     temp_v1 = temp_s0->cd->anim;
-    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (s32) wk->unk_01C[4]);
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (s32) wk->unk_020[0]);
     M2C_FIELD(wk, s32 *, 0x54) = 0;
     M2C_FIELD(wk, s32 *, 0x58) = 0;
     pls1d_pos_set(wk);
     wk->unk_0A5[0] = 1;
-    M2C_FIELD(wk, s16 *, 0xA6) = (s16) M2C_FIELD(temp_s0, s16 *, 0xA6);
+    wk->unk_0A6 = (s16) temp_s0->unk_0A6;
     wk->dir = temp_s0->dir;
     wk->unk_002[0] = 1;
-    wk->unk_0A5[4] = 0x10;
-    wk->unk_0A5[3] = 0x10;
-    wk->unk_0A5[6] = 0x20;
-    wk->unk_0A5[5] = 0x20;
-    wk->unk_01C[0xA] = 4;
-    wk->unk_01C[0xB] = 5;
-    M2C_FIELD(wk, s16 *, 0x1C) = (s16) M2C_FIELD(temp_s0, s16 *, 0x23C);
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_020[6] = 4;
+    wk->unk_020[7] = 5;
+    wk->unk_01C = (s16) M2C_FIELD(temp_s0, s16 *, 0x23C);
 }
 
 INCLUDE_ASM("asm/nonmatchings/pls1d", pls1d_move);
@@ -88,8 +88,8 @@ void pls1d_int2();
 void pls1d_int2(PLW *wk) {
     if (wk->owner->frm_02 == 2) {
         pls1d_int(wk);
-        wk->unk_01C[0xA] = 4;
-        wk->unk_01C[0xB] = 1;
+        wk->unk_020[6] = 4;
+        wk->unk_020[7] = 1;
     }
 }
 

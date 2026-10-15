@@ -35,8 +35,8 @@ void ty00_m02_00288180(PLW *wk) {
     s16 temp_v1;
 
     ef_char_move();
-    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    temp_v1 = wk->unk_01C - 1;
+    wk->unk_01C = temp_v1;
     if ((s16) temp_v1 == 0) {
         wk->unk_004 += 1;
         wk->unk_002[0] = 0;
@@ -60,8 +60,8 @@ void type01_mov_00288360(PLW *wk) {
     s16 temp_v1;
 
     ef_char_move();
-    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    temp_v1 = wk->unk_01C - 1;
+    wk->unk_01C = temp_v1;
     if ((s16) temp_v1 == 0) {
         wk->unk_004 += 1;
         wk->unk_002[0] = 0;
@@ -136,8 +136,8 @@ void type05_mov_00288B10(PLW *wk) {
     ef_char_move();
     M2C_FIELD(wk, f32 *, 0x48) = (f32) (M2C_FIELD(wk, f32 *, 0x48) - 0.1f);
     M2C_FIELD(wk, f32 *, 0x4C) = (f32) (M2C_FIELD(wk, f32 *, 0x4C) - 0.1f);
-    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    temp_v1 = wk->unk_01C - 1;
+    wk->unk_01C = temp_v1;
     if ((s16) temp_v1 == 0) {
         wk->unk_004 += 1;
         wk->unk_002[0] = 0;
@@ -210,9 +210,9 @@ void type0A_mov(PLW *wk) {
 
     M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
     M2C_FIELD(wk, s32 *, 0x40) = (s32) (M2C_FIELD(wk, s32 *, 0x40) + wk->unk_094);
-    M2C_FIELD(wk, f32 *, 0x60) = (f32) (M2C_FIELD(wk, f32 *, 0x60) - 0.1f);
-    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    wk->unk_060 = (f32) (wk->unk_060 - 0.1f);
+    temp_v1 = wk->unk_01C - 1;
+    wk->unk_01C = temp_v1;
     if ((s16) temp_v1 == 0) {
         wk->unk_004 += 1;
         wk->unk_002[0] = 0;

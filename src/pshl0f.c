@@ -20,7 +20,7 @@ s32 pshl0f_set(PLW *arg0, s32 arg1) {
         M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
         M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
         M2C_FIELD(temp_v0, s8 *, 0xAF) = (s8) arg0->unk_0AF;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_044[0x48];
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_070[0x1C];
         M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->unk_001;
         M2C_FIELD(temp_v0, s8 *, 0) = 1;
         M2C_FIELD(temp_v0, s8 *, 0x24) = 2;

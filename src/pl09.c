@@ -46,11 +46,11 @@ void pl09_win3(PLW *wk) {
     if (wk->frm_03 != 0) {
         wk->step += 1;
         if (wk->frm_03 == 1) {
-            M2C_FIELD(wk, s16 *, 0x1FC) = pl_speech(wk, 2);
+            wk->unk_1FC = pl_speech(wk, 2);
             return;
         }
-        M2C_FIELD(wk, s16 *, 0x1FC) = pl_speech(wk, 1);
-        M2C_FIELD(wk, s16 *, 0x1FC) = (s16) (M2C_FIELD(wk, s16 *, 0x1FC) + 0x14);
+        wk->unk_1FC = pl_speech(wk, 1);
+        wk->unk_1FC = (s16) (wk->unk_1FC + 0x14);
     }
 }
 
@@ -124,12 +124,12 @@ void pl09_nml_k02();
 void pl09_nml_k02(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 == 1) {
-        if ((wk->unk_549 == 0) && (M2C_FIELD(wk, u16 *, 0x504) & 0x20)) {
-            wk->unk_01C[6] = 1;
+        if ((wk->unk_549 == 0) && (wk->unk_504 & 0x20)) {
+            wk->unk_020[2] = 1;
         }
     } else {
         wk->step = 1;
-        if (wk->unk_01C[6] != 0) {
+        if (wk->unk_020[2] != 0) {
             pl_char_set(wk, 3, 0x1E);
         }
     }
@@ -702,7 +702,7 @@ void pl09_nage01(PLW *wk) {
 void pl09_nage10();
 void pl09_nage10(PLW *wk) {
     wk->step += 1;
-    M2C_FIELD(wk, s16 *, 0x1FC) = 0x64;
+    wk->unk_1FC = 0x64;
     wk->unk_3C0[0] = 0;
     pl_char_set(wk, 2, 0x29);
 }

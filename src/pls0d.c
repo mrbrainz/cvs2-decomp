@@ -109,9 +109,9 @@ INCLUDE_ASM("asm/nonmatchings/pls0d", pls0d_fr2_int);
 void pls0d_fr5_int();
 void pls0d_fr5_int(PLW *wk) {
     pls0d_fr2_int(wk);
-    M2C_FIELD(wk, s32 *, 0x6C) = 0x3F800000;
-    M2C_FIELD(wk, s32 *, 0x68) = 0x3F800000;
-    M2C_FIELD(wk, s32 *, 0x64) = 0x3F800000;
+    wk->unk_06C = 0x3F800000;
+    wk->unk_068 = 0x3F800000;
+    wk->unk_064 = 0x3F800000;
     M2C_FIELD(wk, s32 *, 0x60) = 0x3F800000;
 }
 

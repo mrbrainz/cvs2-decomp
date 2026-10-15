@@ -35,7 +35,7 @@ void efct13_mov(PLW *wk) {
         Push_work();
         return;
     }
-    efct13_mov_jp__56[wk->unk_01C[4]]();
+    efct13_mov_jp__56[wk->unk_020[0]]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/efct13", type_0000_001815E0);

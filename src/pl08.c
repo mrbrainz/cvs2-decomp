@@ -38,14 +38,14 @@ void pl08_win1(PLW *wk) {
         wk->step += 1;
         wk->unk_3C7 = 0;
         if ((u8) temp_s1->unk_1DE[3] == 1) {
-            wk->unk_01C[4] = 4;
+            wk->unk_020[0] = 4;
             return;
         }
-        wk->unk_01C[4] = Rnd() & 3;
-        if ((wk->unk_01C[4] == 2) && (wk->unk_3C0[1] == 0)) {
-            wk->unk_01C[4] = 1;
+        wk->unk_020[0] = Rnd() & 3;
+        if ((wk->unk_020[0] == 2) && (wk->unk_3C0[1] == 0)) {
+            wk->unk_020[0] = 1;
         }
-        if (wk->unk_01C[4] == 1) {
+        if (wk->unk_020[0] == 1) {
             efct08_set(wk);
         }
     }
@@ -54,7 +54,7 @@ void pl08_win1(PLW *wk) {
 extern void (*win_move_tbl__60[])();
 void pl08_win2();
 void pl08_win2(PLW *wk) {
-    win_move_tbl__60[wk->unk_01C[4]]();
+    win_move_tbl__60[wk->unk_020[0]]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl08", type0_win_001DA560);
@@ -113,7 +113,7 @@ void pl08_appear(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/pl08", pl08_app_int);
 
 void pl08_app_mov(PLW *wk) {
-    app_move_tbl__142[wk->unk_01C[4]]();
+    app_move_tbl__142[wk->unk_020[0]]();
 }
 
 extern void (*type00_app_tbl__147[])();
@@ -296,7 +296,7 @@ void pl08_sp10();
 void pl08_sp10(PLW *wk) {
     wk->step += 1;
     wk->unk_1B7 = 0;
-    M2C_FIELD(wk, s16 *, 0x1E) = (s16) wk->unk_142;
+    wk->unk_01E = (s16) wk->unk_142;
     super_add(wk, 4);
     pl_char_set(wk, 2, wk->unk_142 + 1);
 }
@@ -317,8 +317,8 @@ void pl08_sp12(PLW *wk) {
     }
 block_4:
     wk->step = 1;
-    temp_v0 = M2C_FIELD(wk, s16 *, 0x1E) - 1;
-    M2C_FIELD(wk, s16 *, 0x1E) = temp_v0;
+    temp_v0 = wk->unk_01E - 1;
+    wk->unk_01E = temp_v0;
     if ((s16) temp_v0 < 0) {
         wk->step = 3;
     }
@@ -428,8 +428,8 @@ void pl08_sp31();
 void pl08_sp31(PLW *wk) {
     s16 temp_v1;
 
-    temp_v1 = M2C_FIELD(wk, s16 *, 0x1E) - 1;
-    M2C_FIELD(wk, s16 *, 0x1E) = temp_v1;
+    temp_v1 = wk->unk_01E - 1;
+    wk->unk_01E = temp_v1;
     if ((s16) temp_v1 == 0) {
         wk->step += 1;
     }
@@ -623,8 +623,8 @@ void pl08_sp71();
 void pl08_sp71(PLW *wk) {
     s16 temp_v1;
 
-    temp_v1 = M2C_FIELD(wk, s16 *, 0x1E) - 1;
-    M2C_FIELD(wk, s16 *, 0x1E) = temp_v1;
+    temp_v1 = wk->unk_01E - 1;
+    wk->unk_01E = temp_v1;
     if ((s16) temp_v1 == 0) {
         wk->step += 1;
     }
@@ -787,10 +787,10 @@ void pl08_sp7e();
 void pl08_sp7e(PLW *wk) {
     s16 temp_v1;
 
-    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    temp_v1 = wk->unk_01C - 1;
+    wk->unk_01C = temp_v1;
     if ((s16) temp_v1 < 0) {
-        wk->step = wk->unk_01C[4];
+        wk->step = wk->unk_020[0];
         wk->unk_1A3[1] = 0;
         CpSnd_cm_vo_Req(wk, 0x3D);
     }
@@ -977,8 +977,8 @@ void pl08_spa4(PLW *wk) {
     }
 block_4:
     wk->step = 3;
-    temp_v0 = M2C_FIELD(wk, s16 *, 0x1E) - 1;
-    M2C_FIELD(wk, s16 *, 0x1E) = temp_v0;
+    temp_v0 = wk->unk_01E - 1;
+    wk->unk_01E = temp_v0;
     if ((s16) temp_v0 < 0) {
         wk->step = 5;
     }
@@ -1235,29 +1235,29 @@ void pl08_nage_int(PLW *wk) {
     wk->unk_3C7 = 0;
     if ((u8) wk->unk_1F8[0] == 0) {
         if (wk->unk_1DA[2] == 0) {
-            wk->unk_01C[4] = 0;
+            wk->unk_020[0] = 0;
             pl_char_set(wk, 2, 0x30);
             wk->dir = (wk->dir + 1) & 1;
             wk->unk_1B6 = ((s8) wk->unk_1B6 + 1) & 1;
             return;
         }
-        wk->unk_01C[4] = 3;
+        wk->unk_020[0] = 3;
         pl_char_set(wk, 2, 0x31);
         return;
     }
     if (wk->unk_1DA[2] == 0) {
-        wk->unk_01C[4] = 1;
+        wk->unk_020[0] = 1;
         pl_char_set(wk, 2, 0x32);
         return;
     }
-    wk->unk_01C[4] = 2;
+    wk->unk_020[0] = 2;
     pl_char_set(wk, 2, 0x33);
 }
 
 extern void (*pl08_nage_mov_tbl__1374[])();
 void pl08_nage_mov();
 void pl08_nage_mov(PLW *wk) {
-    pl08_nage_mov_tbl__1374[wk->unk_01C[4]]();
+    pl08_nage_mov_tbl__1374[wk->unk_020[0]]();
 }
 
 extern void (*nage_bdrop_tbl__1379[2])();

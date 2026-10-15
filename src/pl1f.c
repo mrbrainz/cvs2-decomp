@@ -307,7 +307,7 @@ void pl1f_sp40(PLW *wk) {
     wk->unk_09C = 0;
     super_add(wk, 4);
     if (wk->unk_549 != 0) {
-        M2C_FIELD(wk, s16 *, 0x1FC) = (s16) (M2C_FIELD(wk, s16 *, 0x49A) & 0xF);
+        wk->unk_1FC = (s16) (wk->unk_49A & 0xF);
     }
     pl_char_set(wk, 2, wk->unk_142 + 0xC);
 }
@@ -425,7 +425,7 @@ M2C_UNK combo_calc();
 void pl1f_sp60();
 void pl1f_sp60(PLW *wk) {
     wk->step += 1;
-    wk->unk_01C[6] = wk->dir;
+    wk->unk_020[2] = wk->dir;
     combo_calc();
     pl_char_set(wk, 2, 0x27);
 }
@@ -440,7 +440,7 @@ void pl1f_sp62(PLW *wk) {
         wk->unk_1A3[1] = 0;
         super_time_set(wk);
         pl_char_set(wk, 2, wk->unk_142 + 0x28);
-        M2C_FIELD(wk, s16 *, 0x1C) = (s16) ((wk->unk_142 + 1) * 0x10);
+        wk->unk_01C = (s16) ((wk->unk_142 + 1) * 0x10);
     }
 }
 

@@ -49,14 +49,14 @@ void ty00_m01_00277030(PLW *wk) {
 
     temp_s1 = wk->owner;
     pl_rate_add();
-    temp_a0 = M2C_FIELD(temp_s1, s16 *, 0x20E);
+    temp_a0 = temp_s1->unk_20E;
     if (wk->pos_y < temp_a0) {
         wk->pos_y = temp_a0;
         M2C_FIELD(wk, s16 *, 0x40) = 0;
         wk->unk_005 += 1;
         temp_v1 = temp_s1->cd->anim;
         ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 6);
-        M2C_FIELD(wk, s16 *, 0x1C) = 0x3C;
+        wk->unk_01C = 0x3C;
     }
 }
 
@@ -79,10 +79,10 @@ void ty00_m03_00277100();
 void ty00_m03_00277100(PLW *wk) {
     s16 temp_a1;
 
-    M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) | 0x20);
-    M2C_FIELD(wk, f32 *, 0x60) = (f32) (M2C_FIELD(wk, f32 *, 0x60) - 0.033333335f);
-    temp_a1 = M2C_FIELD(wk, s16 *, 0x1C);
-    M2C_FIELD(wk, s16 *, 0x1C) = (s16) (temp_a1 - 1);
+    wk->unk_028 = (s32) (wk->unk_028 | 0x20);
+    wk->unk_060 = (f32) (wk->unk_060 - 0.033333335f);
+    temp_a1 = wk->unk_01C;
+    wk->unk_01C = (s16) (temp_a1 - 1);
     if (temp_a1 == 0) {
         wk->unk_004 += 1;
         wk->unk_002[0] = 0;

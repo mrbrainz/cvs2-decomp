@@ -685,7 +685,7 @@ void pl18_sp90(PLW *wk) {
     wk->step += 1;
     wk->unk_1AF = 0;
     wk->unk_3C0[0] = 0;
-    M2C_FIELD(wk, s16 *, 0x1C) = 0;
+    wk->unk_01C = 0;
     pl_char_set(wk, 2, 0x25);
 }
 
@@ -704,7 +704,7 @@ void pl18_sp92(PLW *wk) {
 void pl18_sp93();
 void pl18_sp93(PLW *wk) {
     if (catch_check(wk, 0x28) == 1) {
-        if (M2C_FIELD(wk, s16 *, 0x1C) == 0) {
+        if (wk->unk_01C == 0) {
             ok_catch(wk);
             pl_catch_sd(wk);
             pl_char_set(wk, 2, 0x26);
@@ -715,7 +715,7 @@ void pl18_sp93(PLW *wk) {
     }
 block_4:
     wk->unk_3C0[0] = 0;
-    M2C_FIELD(wk, s16 *, 0x1C) = 1;
+    wk->unk_01C = 1;
     if ((s8) wk->frm_flags < 0) {
         wk->step += 1;
         pl_char_set(wk, 2, 0x1B);
@@ -960,9 +960,9 @@ void pl18_nage1(PLW *wk) {
 void pl18_K_nage0();
 void pl18_K_nage0(PLW *wk) {
     wk->step += 1;
-    M2C_FIELD(wk, s16 *, 0x1FC) = 0x78;
-    M2C_FIELD(wk, s16 *, 0x1C) = 0;
-    M2C_FIELD(wk, s16 *, 0x1E) = 0;
+    wk->unk_1FC = 0x78;
+    wk->unk_01C = 0;
+    wk->unk_01E = 0;
     pl_char_set(wk, 2, 0x34);
     pl18_K_nage1(wk);
 }

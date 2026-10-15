@@ -55,7 +55,7 @@ s32 pls28_set(PLW *arg0, s32 arg1) {
         M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls28_move;
         M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
         M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->unk_001;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_044[0x48];
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_070[0x1C];
         M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
         M2C_FIELD(temp_v0, s8 *, 0x24) = 2;
         M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;

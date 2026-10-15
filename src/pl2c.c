@@ -77,7 +77,7 @@ extern void (*pl2c_appear_mov_tbl__121[])();
 void pl2c_appear1();
 void pl2c_appear1(PLW *wk) {
     if (Sys->unk_13F[3] == 0) {
-        pl2c_appear_mov_tbl__121[wk->unk_01C[4]]();
+        pl2c_appear_mov_tbl__121[wk->unk_020[0]]();
     }
 }
 
@@ -89,9 +89,9 @@ void pl2c_appear2(PLW *wk) {
         wk->unk_006 = 0;
         wk->step = 0;
         wk->unk_1B4[0] = 0;
-        wk->unk_01C[4] = 0;
-        M2C_FIELD(wk, s16 *, 0x1C) = 0;
-        M2C_FIELD(wk, s16 *, 0x1E) = 0;
+        wk->unk_020[0] = 0;
+        wk->unk_01C = 0;
+        wk->unk_01E = 0;
         pl_char_set(wk, 0, 0);
         return;
     }
@@ -131,7 +131,7 @@ void pl2c_appear20(PLW *wk) {
 void vs02_appear0_00255BF0();
 void vs02_appear0_00255BF0(PLW *wk) {
     wk->step += 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = 0;
+    wk->unk_01C = 0;
     wk->unk_098 = 0;
     wk->unk_090 = 0;
     wk->unk_094 = 0x40000;
@@ -463,7 +463,7 @@ void pl2c_sp30(PLW *wk) {
     wk->step += 1;
     pls2c_set(wk, 2, 0);
     pshl2c_set(wk, 2);
-    if (M2C_FIELD(wk, s16 *, 0x1C) == 0) {
+    if (wk->unk_01C == 0) {
         super_add(wk, 4);
         pl_char_set(wk, 2, wk->unk_142 + 0x12);
         return;
@@ -853,7 +853,7 @@ void pl2c_sp95(PLW *wk) {
 
 void pl2c_sp96();
 void pl2c_sp96(PLW *wk) {
-    if (M2C_FIELD(M2C_FIELD(wk, void **, 0x3AC), s16 *, 0x42) == M2C_FIELD(wk, s16 *, 0x20E)) {
+    if (M2C_FIELD(M2C_FIELD(wk, void **, 0x3AC), s16 *, 0x42) == wk->unk_20E) {
         wk->step += 1;
     }
 }

@@ -32,7 +32,7 @@ s32 pshl2c_set(PLW *arg0, s32 arg1) {
         M2C_FIELD(temp_v0, s8 *, 0xAF) = (s8) arg0->unk_0AF;
         M2C_FIELD(temp_v0, s16 *, 0x15A) = (s16) arg0->unk_15A;
         M2C_FIELD(temp_v0, s8 *, 0) = 1;
-        M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) arg0->unk_01C[8];
+        M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) arg0->unk_020[4];
         arg0->unk_1D6 += 1;
     }
     M2C_FIELD(arg0, void **, 0x3AC) = temp_v0;
@@ -42,7 +42,7 @@ s32 pshl2c_set(PLW *arg0, s32 arg1) {
 extern void (*pshl2c_jmp_tbl__44[])();
 void pshl2c_move();
 void pshl2c_move(PLW *wk) {
-    pshl2c_jmp_tbl__44[wk->unk_01C[4]]();
+    pshl2c_jmp_tbl__44[wk->unk_020[0]]();
 }
 
 extern void (*pshl2c_00_jmp_tbl__49[])();
@@ -73,7 +73,7 @@ void pshl2c_001(PLW *wk) {
         wk->step += 1;
         wk->unk_090 = -wk->unk_090;
         wk->unk_094 = -wk->unk_094;
-        M2C_FIELD(wk, s16 *, 0x1C) = 0x1E;
+        wk->unk_01C = 0x1E;
     }
 }
 
@@ -84,8 +84,8 @@ void pshl2c_002(PLW *wk) {
     shell_char_move();
     M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
     M2C_FIELD(wk, s32 *, 0x40) = (s32) (M2C_FIELD(wk, s32 *, 0x40) + wk->unk_094);
-    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    temp_v1 = wk->unk_01C - 1;
+    wk->unk_01C = temp_v1;
     if ((s16) temp_v1 == 0) {
         wk->unk_004 += 1;
         wk->step = 0;
@@ -181,8 +181,8 @@ void pshl2c_102(PLW *wk) {
         M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
         M2C_FIELD(wk, s32 *, 0x40) = (s32) (M2C_FIELD(wk, s32 *, 0x40) + wk->unk_094);
     }
-    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    temp_v1 = wk->unk_01C - 1;
+    wk->unk_01C = temp_v1;
     if ((s16) temp_v1 == 0) {
         wk->unk_004 += 1;
         wk->step = 0;

@@ -113,8 +113,8 @@ INCLUDE_ASM("asm/nonmatchings/pls12", pls12_int2);
 extern void (*pls12_mjmp_tbl2__161[2])();
 void pls12_mov2();
 void pls12_mov2(PLW *wk) {
-    wk->unk_01C[8] = 2;
-    wk->unk_044[0x47] = -1;
+    wk->unk_020[4] = 2;
+    wk->unk_070[0x1B] = -1;
     if (Sys->unk_13F[3] == 0) {
         pls12_mjmp_tbl2__161[wk->unk_005]();
     }

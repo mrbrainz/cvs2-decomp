@@ -14,7 +14,7 @@ s32 pshl01_set(PLW *arg0, s32 arg1) {
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, s32 *, 0x10) = (s32) pshl01_set_tbl__38;
         M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
-        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_044[0x48];
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_070[0x1C];
         M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->unk_001;
         M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
         M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;

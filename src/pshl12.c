@@ -45,7 +45,7 @@ void pshl12_move(PLW *wk) {
         Push_hitck();
         return;
     }
-    pshl12_jmp_tbl__44[wk->unk_01C[4]]();
+    pshl12_jmp_tbl__44[wk->unk_020[0]]();
 }
 
 void pshl12_00_move(PLW *wk) {

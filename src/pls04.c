@@ -24,7 +24,7 @@ void pls04_mov(PLW *wk) {
     ef_char_move();
     wk->pos_x = temp_s0->pos_x;
     temp_a1 = temp_s0->unk_004;
-    if ((temp_a1 == 1) && (temp_s0->unk_005 == 7) && (temp_s0->unk_01C[4] == 2)) {
+    if ((temp_a1 == 1) && (temp_s0->unk_005 == 7) && (temp_s0->unk_020[0] == 2)) {
         if (temp_s0->frm_03 != 2) {
             wk->unk_004 += 1;
             wk->unk_002[0] = 0;

@@ -125,7 +125,7 @@ void pl25_nml_k02(PLW *wk) {
 
     temp_s0 = wk->opp;
     pl_atck_move();
-    if ((wk->unk_153 == 1) && ((wk->unk_159 == 1) || (M2C_FIELD(wk, u16 *, 0x206) & 1))) {
+    if ((wk->unk_153 == 1) && ((wk->unk_159 == 1) || (wk->unk_206 & 1))) {
         temp_s0->unk_183 = 0;
         wk->unk_157 = 1;
         wk->unk_159 = 1;
@@ -717,7 +717,7 @@ void pl25_sp94(PLW *wk) {
         pl_to_normal(wk);
         return;
     }
-    if ((wk->unk_194 == 2) && ((wk->unk_159 == 1) || (M2C_FIELD(wk, u16 *, 0x206) & 1))) {
+    if ((wk->unk_194 == 2) && ((wk->unk_159 == 1) || (wk->unk_206 & 1))) {
         temp_s0->unk_183 = 0;
         wk->unk_157 = 1;
         wk->unk_159 = 1;

@@ -41,7 +41,7 @@ s32 pshl27_set(PLW *arg0, s32 arg1) {
 extern void (*pshl27_jmp_tbl__46[2])();
 void pshl27_move();
 void pshl27_move(PLW *wk) {
-    pshl27_jmp_tbl__46[wk->unk_01C[4]]();
+    pshl27_jmp_tbl__46[wk->unk_020[0]]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_move);
@@ -51,13 +51,13 @@ INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_int);
 extern void (*pshl27_00_mov_tbl__77[])();
 void pshl27_00_mov();
 void pshl27_00_mov(PLW *wk) {
-    wk->unk_01C[8] = wk->owner->unk_01C[8];
-    if ((wk->unk_01C[6] == 0x11) && (wk->unk_153 != 0)) {
+    wk->unk_020[4] = wk->owner->unk_020[4];
+    if ((wk->unk_020[2] == 0x11) && (wk->unk_153 != 0)) {
         wk->unk_153 = 0;
         pshl27_hosei(wk);
     }
     if (pshl_hit_stop_ck(wk) == 0) {
-        pshl27_00_mov_tbl__77[wk->unk_01C[6]](wk);
+        pshl27_00_mov_tbl__77[wk->unk_020[2]](wk);
     }
 }
 
@@ -93,7 +93,7 @@ void pshl27_00_02();
 void pshl27_00_02(PLW *wk) {
     shell_char_move();
     if ((s8) wk->frm_flags < 0) {
-        wk->unk_01C[6] = 0;
+        wk->unk_020[2] = 0;
         wk->step = 0;
     }
 }
@@ -114,7 +114,7 @@ void pshl27_00_034();
 void pshl27_00_034(PLW *wk) {
     shell_char_move();
     if ((s8) wk->frm_flags < 0) {
-        wk->unk_01C[6] = 7;
+        wk->unk_020[2] = 7;
         wk->step = 0;
     }
 }
@@ -151,8 +151,8 @@ void pshl27_00_044(PLW *wk) {
     if (pet_damage_ck() == 0) {
         M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
         shell_char_move(wk);
-        temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-        M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+        temp_v1 = wk->unk_01C - 1;
+        wk->unk_01C = temp_v1;
         if ((s16) temp_v1 == 0) {
             wk->step += 1;
             wk->unk_094 = 0;
@@ -167,7 +167,7 @@ void pshl27_00_046();
 void pshl27_00_046(PLW *wk) {
     shell_char_move();
     if ((s8) wk->frm_flags < 0) {
-        wk->unk_01C[6] = 7;
+        wk->unk_020[2] = 7;
         wk->step = 0;
     }
 }
@@ -209,8 +209,8 @@ void pshl27_00_051(PLW *wk) {
         if (wk->frm_03 == 0) {
             M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
         }
-        temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-        M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+        temp_v1 = wk->unk_01C - 1;
+        wk->unk_01C = temp_v1;
         if (((s16) temp_v1 == 0) || (wk->unk_153 != 0)) {
             wk->step += 1;
             wk->unk_090 = 0x30000;
@@ -235,7 +235,7 @@ void pshl27_00_054();
 void pshl27_00_054(PLW *wk) {
     shell_char_move();
     if ((s8) wk->frm_flags < 0) {
-        wk->unk_01C[6] = 7;
+        wk->unk_020[2] = 7;
         wk->step = 0;
     }
 }
@@ -312,7 +312,7 @@ void pshl27_00_082();
 void pshl27_00_082(PLW *wk) {
     shell_char_move();
     if ((s8) wk->frm_flags < 0) {
-        wk->unk_01C[6] = 7;
+        wk->unk_020[2] = 7;
         wk->step = 0;
     }
 }
@@ -347,7 +347,7 @@ void pshl27_00_094();
 void pshl27_00_094(PLW *wk) {
     shell_char_move();
     if ((s8) wk->frm_flags < 0) {
-        wk->unk_01C[6] = 7;
+        wk->unk_020[2] = 7;
         wk->step = 0;
     }
 }
@@ -359,7 +359,7 @@ void pshl27_00_0a(PLW *wk) {
     temp_s0 = wk->owner;
     shell_char_move();
     if (temp_s0->frame->unk_13 != 0xB) {
-        wk->unk_01C[6] = 7;
+        wk->unk_020[2] = 7;
         wk->step = 0;
     }
 }
@@ -371,7 +371,7 @@ void pshl27_00_0b(PLW *wk) {
     temp_s0 = wk->owner;
     shell_char_move();
     if (temp_s0->frame->unk_13 != 0xC) {
-        wk->unk_01C[6] = 7;
+        wk->unk_020[2] = 7;
         wk->step = 0;
     }
 }
@@ -383,7 +383,7 @@ void pshl27_00_0c(PLW *wk) {
     temp_s0 = wk->owner;
     shell_char_move();
     if (temp_s0->frame->unk_13 != 0xD) {
-        wk->unk_01C[6] = 7;
+        wk->unk_020[2] = 7;
         wk->step = 0;
     }
 }
@@ -395,7 +395,7 @@ void pshl27_00_0d(PLW *wk) {
     temp_s0 = wk->owner;
     shell_char_move();
     if (temp_s0->frame->unk_13 != 0xE) {
-        wk->unk_01C[6] = 7;
+        wk->unk_020[2] = 7;
         wk->step = 0;
     }
 }
@@ -407,7 +407,7 @@ void pshl27_00_0e(PLW *wk) {
     temp_s0 = wk->owner;
     shell_char_move();
     if (temp_s0->frame->unk_13 != 0xF) {
-        wk->unk_01C[6] = 7;
+        wk->unk_020[2] = 7;
         wk->step = 0;
     }
 }
@@ -438,7 +438,7 @@ void pshl27_00_0f2();
 void pshl27_00_0f2(PLW *wk) {
     shell_char_move();
     if ((s8) wk->frm_flags < 0) {
-        wk->unk_01C[6] = 0;
+        wk->unk_020[2] = 0;
         wk->step = 0;
     }
 }
@@ -450,7 +450,7 @@ void pshl27_00_10(PLW *wk) {
     temp_s0 = wk->owner;
     shell_char_move();
     if (temp_s0->frame->unk_13 != 0x11) {
-        wk->unk_01C[6] = 7;
+        wk->unk_020[2] = 7;
         wk->step = 0;
     }
 }
@@ -459,7 +459,7 @@ void pshl27_00_11();
 void pshl27_00_11(PLW *wk) {
     shell_char_move();
     if ((s8) wk->frm_flags < 0) {
-        wk->unk_01C[6] = 0;
+        wk->unk_020[2] = 0;
         wk->step = 0;
     }
 }

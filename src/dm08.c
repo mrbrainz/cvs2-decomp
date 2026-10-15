@@ -22,7 +22,7 @@ INCLUDE_ASM("asm/nonmatchings/dm08", SetGroove);
 INCLUDE_ASM("asm/nonmatchings/dm08", set_groove_sub);
 
 void dm08_mv(PLW *wk) {
-    dm08_id_jmp__254[wk->unk_01C[7]]();
+    dm08_id_jmp__254[wk->unk_020[3]]();
 }
 
 extern void (*dm08_id00_jmp__259[2])();
@@ -60,8 +60,8 @@ void dm08_id02(PLW *wk) {
 void dm08_id02_init();
 void dm08_id02_init(PLW *wk) {
     wk->unk_004 += 1;
-    M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) & ~0xE);
-    M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) | 0x4000);
+    wk->unk_028 = (s32) (wk->unk_028 & ~0xE);
+    wk->unk_028 = (s32) (wk->unk_028 | 0x4000);
     M2C_FIELD(wk, s32 *, 0x54) = 0x3B800000;
     M2C_FIELD(wk, s32 *, 0x58) = 0x3B800000;
 }

@@ -40,9 +40,9 @@ void pls2d_fr1_mov(PLW *wk) {
     s16 temp_a0;
 
     pl_rate_add();
-    M2C_FIELD(wk, f32 *, 0x60) = (f32) (M2C_FIELD(wk, f32 *, 0x60) - 0.0625f);
-    temp_a0 = M2C_FIELD(wk, s16 *, 0x1C);
-    M2C_FIELD(wk, s16 *, 0x1C) = (s16) (temp_a0 - 1);
+    wk->unk_060 = (f32) (wk->unk_060 - 0.0625f);
+    temp_a0 = wk->unk_01C;
+    wk->unk_01C = (s16) (temp_a0 - 1);
     if (temp_a0 == 0) {
         wk->unk_004 += 1;
         wk->unk_002[0] = 0;
@@ -104,11 +104,11 @@ void pls2d_fr2_mov2();
 void pls2d_fr2_mov2(PLW *wk) {
     s16 temp_v0;
 
-    M2C_FIELD(wk, f32 *, 0x60) = (f32) (M2C_FIELD(wk, f32 *, 0x60) - 0.011111111f);
+    wk->unk_060 = (f32) (wk->unk_060 - 0.011111111f);
     M2C_FIELD(wk, f32 *, 0x48) = (f32) (M2C_FIELD(wk, f32 *, 0x48) - 0.011111111f);
     M2C_FIELD(wk, f32 *, 0x4C) = (f32) (M2C_FIELD(wk, f32 *, 0x4C) - 0.011111111f);
-    temp_v0 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = temp_v0;
+    temp_v0 = wk->unk_01C - 1;
+    wk->unk_01C = temp_v0;
     if ((s16) temp_v0 <= 0) {
         wk->unk_004 += 1;
         wk->unk_005 = 0;
@@ -129,9 +129,9 @@ void pls2d_fr4_mov(PLW *wk) {
     s16 temp_a0;
 
     pl_rate_add();
-    M2C_FIELD(wk, f32 *, 0x60) = (f32) (M2C_FIELD(wk, f32 *, 0x60) - 0.03125f);
-    temp_a0 = M2C_FIELD(wk, s16 *, 0x1C);
-    M2C_FIELD(wk, s16 *, 0x1C) = (s16) (temp_a0 - 1);
+    wk->unk_060 = (f32) (wk->unk_060 - 0.03125f);
+    temp_a0 = wk->unk_01C;
+    wk->unk_01C = (s16) (temp_a0 - 1);
     if (temp_a0 == 0) {
         wk->unk_004 += 1;
         wk->unk_002[0] = 0;
@@ -164,15 +164,15 @@ void pls2d_fr5_int(PLW *wk) {
     M2C_FIELD(wk, s32 *, 0x54) = 0;
     M2C_FIELD(wk, s32 *, 0x58) = 0;
     wk->unk_0A5[0] = 1;
-    M2C_FIELD(wk, s16 *, 0xA6) = (s16) M2C_FIELD(temp_s1, s16 *, 0xA6);
+    wk->unk_0A6 = (s16) temp_s1->unk_0A6;
     wk->unk_002[0] = 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = 0xA;
-    wk->unk_0A5[4] = 0x10;
-    wk->unk_0A5[3] = 0x10;
-    wk->unk_0A5[6] = 0x20;
-    wk->unk_0A5[5] = 0x20;
-    wk->unk_01C[0xA] = 4;
-    wk->unk_01C[0xB] = 5;
+    wk->unk_01C = 0xA;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_020[6] = 4;
+    wk->unk_020[7] = 5;
     pls2d_fr5_mov(wk);
 }
 

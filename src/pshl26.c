@@ -38,7 +38,7 @@ s32 pshl26_set(PLW *arg0, s32 arg1) {
 }
 
 void pshl26_move(PLW *wk) {
-    pshl26_jmp_tbl__44[wk->unk_01C[4]]();
+    pshl26_jmp_tbl__44[wk->unk_020[0]]();
 }
 
 extern void (*pshl26_00_jmp_tbl__49[])();
@@ -99,8 +99,8 @@ void pshl26_01_die1();
 void pshl26_01_die1(PLW *wk) {
     s16 temp_v0;
 
-    temp_v0 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = temp_v0;
+    temp_v0 = wk->unk_01C - 1;
+    wk->unk_01C = temp_v0;
     if ((s16) temp_v0 == 0) {
         wk->unk_004 += 1;
         wk->unk_005 = 0;
@@ -132,8 +132,8 @@ void pshl26_02_mov2();
 void pshl26_02_mov2(PLW *wk) {
     s16 temp_v1;
 
-    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    temp_v1 = wk->unk_01C - 1;
+    wk->unk_01C = temp_v1;
     if ((s16) temp_v1 == 0) {
         wk->unk_004 += 1;
         wk->unk_005 = 0;
@@ -156,8 +156,8 @@ void pshl26_02_die1();
 void pshl26_02_die1(PLW *wk) {
     s16 temp_v1;
 
-    temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+    temp_v1 = wk->unk_01C - 1;
+    wk->unk_01C = temp_v1;
     if ((s16) temp_v1 == 0) {
         wk->unk_004 += 1;
     }
@@ -183,7 +183,7 @@ void pshl26_04_int(PLW *arg0) {
 
     temp_s0 = arg0->owner;
     arg0->unk_004 += 1;
-    arg0->unk_01C[6] = 0;
+    arg0->unk_020[2] = 0;
     arg0->cd = temp_s0->cd;
     arg0->unk_154[0] = 0;
     arg0->unk_155 = 0;
@@ -198,28 +198,28 @@ void pshl26_04_int(PLW *arg0) {
     }
     temp_v1 = temp_s0->cd->anim;
     shell_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), temp_s0->unk_142 + 9);
-    M2C_FIELD(arg0, s32 *, 0x28) = 0;
-    M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
-    M2C_FIELD(arg0, s32 *, 0x68) = 0x3F800000;
-    M2C_FIELD(arg0, s32 *, 0x64) = 0x3F800000;
+    arg0->unk_028 = 0;
+    arg0->unk_06C = 0x3F800000;
+    arg0->unk_068 = 0x3F800000;
+    arg0->unk_064 = 0x3F800000;
     M2C_FIELD(arg0, s32 *, 0x60) = 0x3F800000;
     M2C_FIELD(arg0, s32 *, 0x50) = 0x3F800000;
     M2C_FIELD(arg0, s32 *, 0x4C) = 0x3F800000;
     M2C_FIELD(arg0, s32 *, 0x48) = 0x3F800000;
-    arg0->unk_01C[8] = 2;
+    arg0->unk_020[4] = 2;
     arg0->unk_0A5[0] = 1;
-    M2C_FIELD(arg0, s16 *, 0xA6) = (s16) M2C_FIELD(temp_s0, s16 *, 0xA6);
+    arg0->unk_0A6 = (s16) temp_s0->unk_0A6;
     arg0->dir = temp_s0->dir;
     arg0->unk_002[0] = 1;
-    M2C_FIELD(arg0, s16 *, 0x1C) = (s16) M2C_FIELD(temp_s0, s16 *, 0x1E);
+    arg0->unk_01C = (s16) temp_s0->unk_01E;
     temp_a2 = temp_s0->unk_157;
-    arg0->unk_01C[5] = temp_a2;
-    arg0->unk_0A5[4] = 0x10;
-    arg0->unk_0A5[3] = 0x10;
-    arg0->unk_0A5[6] = 0x20;
-    arg0->unk_0A5[5] = 0x20;
-    arg0->unk_01C[0xA] = 4;
-    arg0->unk_01C[0xB] = 1;
+    arg0->unk_020[1] = temp_a2;
+    arg0->unk_0A8[1] = 0x10;
+    arg0->unk_0A8[0] = 0x10;
+    arg0->unk_0A8[3] = 0x20;
+    arg0->unk_0A8[2] = 0x20;
+    arg0->unk_020[6] = 4;
+    arg0->unk_020[7] = 1;
     pshl26_04_pos((s32) arg0, 0x10, (s32) temp_a2, 1);
 }
 

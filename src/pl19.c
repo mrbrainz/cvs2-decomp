@@ -164,7 +164,7 @@ void vs0a_appear0_00218CE0(PLW *wk) {
     wk->step += 1;
     pls19_set(wk, 3);
     pl_char_set(wk, 0, 0x53);
-    M2C_FIELD(wk, s16 *, 0x1E) = 0;
+    wk->unk_01E = 0;
 }
 
 void vs0a_appear1_00218D30();
@@ -181,7 +181,7 @@ void vs0a_appear1_00218D30(PLW *wk) {
         }
         pl_char_move(wk);
         if (wk->frm_03 != 0) {
-            M2C_FIELD(wk, s16 *, 0x1E) = 1;
+            wk->unk_01E = 1;
         }
     }
 }

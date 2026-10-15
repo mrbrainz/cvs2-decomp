@@ -64,7 +64,7 @@ extern void (*dm24_work_move_jp__140[])();
 void dm24_work_move();
 void dm24_work_move(PLW *wk) {
     dm24_work_mov(wk);
-    dm24_work_move_jp__140[wk->unk_01C[4]](wk);
+    dm24_work_move_jp__140[wk->unk_020[0]](wk);
 }
 
 void dm24_work_mov00(PLW *wk) {

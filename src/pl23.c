@@ -58,7 +58,7 @@ void pl23_win3(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 != 0) {
         wk->step += 1;
-        M2C_FIELD(wk, s16 *, 0x1C) = (s16) wk->frm_03;
+        wk->unk_01C = (s16) wk->frm_03;
     }
 }
 
@@ -136,7 +136,7 @@ INCLUDE_ASM("asm/nonmatchings/pl23", vs04_appear2_002390A0);
 
 void vs27_appear0(PLW *wk) {
     wk->step += 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = 0x30;
+    wk->unk_01C = 0x30;
     pl_char_set(wk, 0, 0);
 }
 
@@ -145,8 +145,8 @@ void vs27_appear1(PLW *wk) {
     s16 temp_v0;
 
     if (Sys->unk_13F[3] == 0) {
-        temp_v0 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-        M2C_FIELD(wk, s16 *, 0x1C) = temp_v0;
+        temp_v0 = wk->unk_01C - 1;
+        wk->unk_01C = temp_v0;
         if ((s16) temp_v0 <= 0) {
             wk->step += 1;
             pl_char_set(wk, 2, 0x11);
@@ -292,8 +292,8 @@ void pl23_sp01(PLW *wk) {
     pl23_se_set(wk);
     if (wk->frm_03 != 0) {
         wk->frm_03 = 0;
-        temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-        M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+        temp_v1 = wk->unk_01C - 1;
+        wk->unk_01C = temp_v1;
         if ((s16) temp_v1 == 0) {
             wk->step += 1;
             pl_char_set(wk, 2, wk->unk_142 + 3);
@@ -445,8 +445,8 @@ void pl23_sp4(PLW *wk) {
 void pl23_sp40();
 void pl23_sp40(PLW *wk) {
     wk->step += 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = 0x10;
-    M2C_FIELD(wk, s16 *, 0x1E) = 0x3C;
+    wk->unk_01C = 0x10;
+    wk->unk_01E = 0x3C;
     super_add(wk, 4);
     wk->unk_3C0[0] = 0;
     wk->unk_3C0[1] = 0;
@@ -476,7 +476,7 @@ INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sp5);
 void pl23_sp50();
 void pl23_sp50(PLW *wk) {
     wk->step += 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = (s16) (wk->unk_142 + 3);
+    wk->unk_01C = (s16) (wk->unk_142 + 3);
     pl23_se_init();
     combo_calc(wk);
     pl_char_set(wk, 2, wk->unk_142 + 0x1C);
@@ -605,7 +605,7 @@ void pl23_sp70(PLW *wk) {
     wk->step += 1;
     wk->unk_1AF = 0;
     wk->unk_1B7 = 0;
-    M2C_FIELD(wk, s16 *, 0x1C) = 0x66;
+    wk->unk_01C = 0x66;
     provoke_gauge_up();
     pl_char_set(wk, 2, 0x18);
 }
@@ -614,8 +614,8 @@ void pl23_sp71();
 void pl23_sp71(PLW *wk) {
     s16 temp_v0;
 
-    temp_v0 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
-    M2C_FIELD(wk, s16 *, 0x1C) = temp_v0;
+    temp_v0 = wk->unk_01C - 1;
+    wk->unk_01C = temp_v0;
     if ((s16) temp_v0 == 0) {
         wk->step += 1;
         pl_char_set(wk, 2, 0x19);

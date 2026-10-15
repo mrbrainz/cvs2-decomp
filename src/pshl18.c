@@ -82,7 +82,7 @@ void pshl18_00_die0(PLW *wk) {
         temp_a1->unk_1D6 -= 1;
         fa_temp_a1_3AC->v = 0;
     }
-    if (wk->unk_01C[4] == 0) {
+    if (wk->unk_020[0] == 0) {
         wk->unk_004 += 1;
         wk->unk_005 = 0;
         wk->unk_002[0] = 0;

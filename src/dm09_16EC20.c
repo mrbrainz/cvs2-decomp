@@ -4,7 +4,7 @@ extern void (*dm09_01_move_jp__38[])();
 void dm09_01_move();
 
 void dm09_01_move(PLW *wk) {
-    dm09_01_move_jp__38[wk->unk_01C[4]]();
+    dm09_01_move_jp__38[wk->unk_020[0]]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16EC20", dm09_01_0000);

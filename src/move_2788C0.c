@@ -32,7 +32,7 @@ INCLUDE_ASM("asm/nonmatchings/move_2788C0", pl0e_eff_main);
 INCLUDE_ASM("asm/nonmatchings/move_2788C0", pl0e_eff_init);
 
 void pl0e_eff_move(PLW *wk) {
-    eff_move_tbl__57[wk->unk_01C[4]]();
+    eff_move_tbl__57[wk->unk_020[0]]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/move_2788C0", type_0000_00278A60);

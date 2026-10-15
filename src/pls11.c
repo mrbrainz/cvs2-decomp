@@ -40,20 +40,20 @@ void pls11_fr_1_int(PLW *wk) {
     temp_s0 = wk->owner;
     wk->unk_004 += 1;
     wk->cd = temp_s0->cd;
-    wk->unk_01C[6] = wk->unk_01C[4];
+    wk->unk_020[2] = wk->unk_020[0];
     temp_v1 = temp_s0->cd->anim;
-    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (s32) wk->unk_01C[6]);
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (s32) wk->unk_020[2]);
     pls11_fr_1_pos_set(wk);
     wk->unk_0A5[0] = 1;
-    M2C_FIELD(wk, s16 *, 0xA6) = (s16) M2C_FIELD(temp_s0, s16 *, 0xA6);
+    wk->unk_0A6 = (s16) temp_s0->unk_0A6;
     wk->dir = temp_s0->dir;
     wk->unk_002[0] = 1;
-    wk->unk_0A5[4] = 0x10;
-    wk->unk_0A5[3] = 0x10;
-    wk->unk_0A5[6] = 0x20;
-    wk->unk_0A5[5] = 0x20;
-    wk->unk_01C[0xA] = 4;
-    wk->unk_01C[0xB] = 1;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_020[6] = 4;
+    wk->unk_020[7] = 1;
 }
 
 INCLUDE_ASM("asm/nonmatchings/pls11", pls11_fr_2_int);
@@ -66,20 +66,20 @@ void pls11_fr_3_int(PLW *wk) {
     temp_s0 = wk->owner;
     wk->unk_004 += 1;
     wk->cd = temp_s0->cd;
-    wk->unk_01C[6] = wk->unk_01C[4];
+    wk->unk_020[2] = wk->unk_020[0];
     temp_v1 = temp_s0->cd->anim;
-    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (s32) wk->unk_01C[6]);
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (s32) wk->unk_020[2]);
     pls11_fr_3_pos_set(wk);
     wk->unk_0A5[0] = 1;
-    M2C_FIELD(wk, s16 *, 0xA6) = (s16) M2C_FIELD(temp_s0, s16 *, 0xA6);
+    wk->unk_0A6 = (s16) temp_s0->unk_0A6;
     wk->dir = temp_s0->dir;
     wk->unk_002[0] = 1;
-    wk->unk_0A5[4] = 0x10;
-    wk->unk_0A5[3] = 0x10;
-    wk->unk_0A5[6] = 0x20;
-    wk->unk_0A5[5] = 0x20;
-    wk->unk_01C[0xA] = 4;
-    wk->unk_01C[0xB] = 1;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_020[6] = 4;
+    wk->unk_020[7] = 1;
 }
 
 INCLUDE_ASM("asm/nonmatchings/pls11", exp11_int);
@@ -99,14 +99,14 @@ void yami_kasu11_int(PLW *wk) {
     wk->unk_094 = 0;
     wk->unk_09C = 0;
     wk->unk_0A5[0] = 1;
-    M2C_FIELD(wk, s16 *, 0xA6) = (s16) M2C_FIELD(temp_s1, s16 *, 0xA6);
+    wk->unk_0A6 = (s16) temp_s1->unk_0A6;
     wk->unk_002[0] = 1;
-    wk->unk_0A5[4] = 0x10;
-    wk->unk_0A5[3] = 0x10;
-    wk->unk_0A5[6] = 0x20;
-    wk->unk_0A5[5] = 0x20;
-    wk->unk_01C[0xA] = 4;
-    wk->unk_01C[0xB] = 1;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_020[6] = 4;
+    wk->unk_020[7] = 1;
 }
 
 INCLUDE_ASM("asm/nonmatchings/pls11", pls11_mov);

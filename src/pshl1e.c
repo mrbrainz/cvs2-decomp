@@ -27,7 +27,7 @@ void pshl1e_move(PLW *wk) {
         Push_hitck();
         return;
     }
-    pshl1e_jmp_tbl__50[wk->unk_01C[4]]();
+    pshl1e_jmp_tbl__50[wk->unk_020[0]]();
 }
 
 void type00_move_002AC650(PLW *wk) {
@@ -83,7 +83,7 @@ void type03_mov_002ACFA0(PLW *wk) {
 
     temp_a1 = wk->owner;
     if (temp_a1->unk_14E == 0) {
-        if (((u8) temp_a1->unk_190[2] != 0) || (temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1, M2C_FIELD(wk, s16 *, 0x1C) = temp_v1, ((s16) temp_v1 == 0))) {
+        if (((u8) temp_a1->unk_190[2] != 0) || (temp_v1 = wk->unk_01C - 1, wk->unk_01C = temp_v1, ((s16) temp_v1 == 0))) {
             wk->unk_004 += 1;
             wk->unk_005 = 0;
             wk->unk_002[0] = 0;
