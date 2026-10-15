@@ -663,7 +663,45 @@ void pl04_sp81(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp8f);
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp82);
+s32 jp_catch_check(PLW *, M2C_UNK);
+void pl04_sp82();
+void pl04_sp82(PLW *wk) {
+    s32 saved_reg_s0;
+    s32 var_s0;
+    u8 temp_v1;
+
+    var_s0 = saved_reg_s0;
+    pl_jump_sub();
+    if (jp_catch_check(wk, 0x20) != 0) {
+        ok_catch(wk);
+        pl_catch_sd(wk);
+        wk->unk_1B6 = ((s8) wk->unk_1B6 + 1) & 1;
+        wk->dir = ((s8) wk->unk_1B6 + 1) & 1;
+        temp_v1 = wk->unk_142;
+        switch (temp_v1) {                          /* irregular */
+        case 0:
+            var_s0 = 0x24;
+            wk->step = 5;
+            break;
+        case 1:
+            var_s0 = 0x27;
+            wk->step = 7;
+            break;
+        case 2:
+            wk->step = 0xC;
+            pl_kiai_vc(wk);
+            var_s0 = 0x2A;
+            break;
+        }
+        pl_char_set(wk, 2, var_s0);
+        return;
+    }
+    if (wk->unk_094 < 0) {
+        wk->step += 1;
+        pl_char_set(wk, 2, 0x25);
+        wk->unk_098 = 0;
+    }
+}
 
 void pl04_sp83();
 void pl04_sp83(PLW *wk) {
