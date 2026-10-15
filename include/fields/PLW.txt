@@ -156,13 +156,13 @@
 0x4A5 u8 unk_4A5            # em_read62 decrements (lbu); em_184520 compares as u8
 0x4B2 u8 unk_4B2            # em_reada0/a4 read with lbu
 0x4F0 u16* lever_src      # pl_lever_set: pointer to the u16 source input word read each frame; UNVERIFIED
-0x4F4 u16 lever          # pl_lever_set: held input, L/R (0xC) swapped when dir != 0; bits 1 U 2 D 4 back? 8 fwd?, 0x10/0x20/0x40 punches, 0x100/0x200/0x400 kicks; old copy at 0x4F6; UNVERIFIED
+0x4F4 u16 lever          # pl_lever_set: held input relative to own facing (L/R 0xC swapped when dir != 0); bits 1 U 2 D 4 fwd 8 back, 0x70 kicks, 0x700 punches (cmd_*_tbl, docs/mechanics.md Input words); cmd_ck_init/move use it instead of lever2 only in a special state; UNVERIFIED
 0x4F6 u16 lever_old       # pl_lever_set: previous lever; UNVERIFIED
 0x4F8 u16 lever_trg      # pl_lever_set: newly pressed (raw new & ~old at 0x510), dir-adjusted; old copy at 0x4FA, release at 0x4FC; UNVERIFIED
 0x4FA u16 lever_trg_old   # pl_lever_set: previous lever_trg; UNVERIFIED
 0x4FC u16 lever_rel       # pl_lever_set: released bits (old & ~new), dir-adjusted; UNVERIFIED
 0x4FE u16 lever_chg      # pl_lever_set: lever ^ old lever (0x4F6); UNVERIFIED
-0x500 u16 lever2         # pl_lever_set: second held set, L/R swapped when opp_dir != 0; grd_enable_ck bit 3; old 0x502, release 0x508, change 0x50A; UNVERIFIED
+0x500 u16 lever2         # pl_lever_set: held input relative to the opponent side (L/R swapped when opp_dir != 0): 4 = toward, 8 = away (guard); read by motion checks cmd_ck_init/cmd_ck_move, dash/charge/button checks; grd_enable_ck bit 3; old 0x502, release 0x508, change 0x50A; UNVERIFIED
 0x502 u16 lever2_old      # pl_lever_set: previous lever2; UNVERIFIED
 0x504 u16 lever2_trg     # pl_lever_set: second set newly pressed (opp_dir-adjusted); old copy 0x506; UNVERIFIED
 0x506 u16 lever2_trg_old  # pl_lever_set: previous lever2_trg; UNVERIFIED

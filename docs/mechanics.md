@@ -39,3 +39,14 @@ Call chain: `player_check` → `pl_ck_sub(atk, def)` (0x1463A0) → `hit_range_c
 - **Counter hit** (def+0x15F, also ×120% damage): `dm_set_h_back` maps strength 0/1/2 → 0x22/0x23/0x24 (only for ATKBOX.kind 0) ⇒ stun 14/20/25 (+2/+3/+4 vs normal hit). Attacker +0x157 forces 0x20 (light, 10 frames) or 0.
 - Not yet checked against published frame data: mizuumi.wiki and srk.shib.live block automated fetches (2026-10-14); compare by hand / training mode.
 - `framedata.py` prints `startup/active/recovery/total | hitstun blockstun adv` per attack animation (held 0x40 frame excluded, advantage when the first active frame connects; hitstop cancels for rows 0-31). UNVERIFIED ±1 vs in-game; also `counter` advantage.
+
+## Input words: lever bits, lever vs lever2 (session 18, evidence: TU `cmd`)
+Motion tables `cmd_*_tbl` (u16 steps, read from the ELF; names are the original symbols in numpad notation):
+`cmd_236p_tbl` 0x3F10E0 = `0002 0006 2004 0700`, `cmd_214p_tbl` 0x3F1130 = `0002 000A 2008 0700`,
+`cmd_623p_tbl` 0x3F1110 = `0004 0002 2006 0700`, `cmd_236k_tbl` 0x3F10F0 = `... 0070`, `cmd_28k_tbl` = `1002 3001 0070`.
+Each step: low nibble = direction (compared `== step & 0xF` with the lever nibble), 0x2000 = last direction step (then `cmd_ck_shot`), 0x1000/0x3000 flags on charge-style steps, final word = button mask.
+- 6 (fwd) = 4, 4 (back) = 8, 3 = 6 (2|4), 1 = 0xA (2|8), 8 (up) = 1, 2 (down) = 2. So **bit 4 = forward, bit 8 = back**.
+- **0x070 = kicks, 0x700 = punches** (every `*p_tbl` ends in 0700, every `*k_tbl` in 0070; `cmd_hadou_ck` 0x1C3C00 calls `cmd_236p_check` then `pl_sp_punch`). This corrects the session 16 guess (0x70 punches / 0x700 kicks).
+- `cmd_ck_init` 0x2942F0 / `cmd_ck_move` 0x2943E0: compare against `lh 0x500` (`lever2`) & 0xF; they use `lh 0x4F4` (`lever`) instead only when the check work's byte 4 is set and PLW 0x4 == 1 and PLW 0x6 is not 7/8 (not decoded). `dash_ck_init`, `chg_ck_*`, `schg_ck_init`, `button0/1_ck_*` also read 0x500/0x504/0x50A.
+- So `lever` = relative to own facing `dir` (0x0A4), `lever2` = relative to the opponent side `opp_dir` (0x1B6): a motion is "forward" toward the opponent even mid-crossup. On a successful special, `cmd_hadou_ck`/`cmd_syoryu_ck` copy `opp_dir` into `dir` (`sb 0x1B6 -> 0xA4`) i.e. the special turns to face the opponent.
+- Combined with grd_enable_ck reading lever2 bit 3 (0x8 = back = away from opponent) for guarding. Which raw pad bit is left vs right is not settled here (pl_lever_set swaps 0xC when dir/opp_dir != 0).
