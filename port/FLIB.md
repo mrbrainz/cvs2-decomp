@@ -296,3 +296,9 @@ cache table 0x900, 48 texture handles, 16 palette handles} (system-memory handle
   SeqSpHandle palette `pal` (mode 3), writes x = 0..15 of ctx row 0 via plGetColor (0x13BA50: direct contexts widen
   each channel `(p >> shift) & mask << (8 - bits)` to A<<24|R<<16|G<<8|B; indexed return the index) + plDrawPixel_3,
   unlocks, 1. Host: same, into the R,G,B,A host CLUT (test in test_host_ss.c).
+- **Real data check** (`make spritetest`, tools/sprite_test.c; 2026-10-15): AFS02 entry 433 (`ss.py dump`) loads via
+  flCreateSSHandle(data, 1) (586 frames) and animates with flUpdateSSSystem + flTransSS + flFlip. Identity matrix with
+  m[3][0..1] = screen position of the frame origin, z 0, argb 0xFFFFFFFF (= 0x80 MODULATE, unchanged texels), op 0x32.
+  Headless PPM dump (`PORT_HEADLESS=1 sprite_test FILE first 1 1 1 out.ppm`) vs ss.py frames/NNNN.png: frames 0, 1, 7, 50,
+  100..585 pixel-identical, no stray pixels; no shim bugs found. Not yet checked: cache churn over long runs (full
+  cache -> slot 0), flips/pal arg on real data, flUpdateSSPalette on real data.

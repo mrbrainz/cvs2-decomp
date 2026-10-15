@@ -70,7 +70,18 @@ smoke: $(BUILD)/pad_smoke
 $(BUILD)/pad_smoke: tools/pad_smoke.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
 
+# Sprite-set smoke (needs SDL2 + a display, and `tools/ss.py dump 433 assets/ss/433` first): cycles 8 frames.
+# SS=path FIRST=n COUNT=n override; PORT_HEADLESS=1 + extra args to dump a PPM.
+SS    ?= ../assets/ss/433/433.ss
+FIRST ?= 0
+COUNT ?= 8
+spritetest: $(BUILD)/sprite_test
+	./$(BUILD)/sprite_test $(SS) $(FIRST) $(COUNT)
+
+$(BUILD)/sprite_test: tools/sprite_test.c $(BUILD)/libport_shims.a
+	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
+
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all report stubs test smoke clean
+.PHONY: all report stubs test smoke spritetest clean
