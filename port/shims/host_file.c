@@ -1,0 +1,295 @@
+/* File I/O: CRI ADXF over the disc's AFS archives, sceOpen/... to host files, sceMc* to a save dir. */
+#include <ctype.h>
+#include <dirent.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <time.h>
+#include <unistd.h>
+#include "port_host.h"
+
+const char *port_disc_dir(void) { const char *e = getenv("PORT_DISC_DIR"); return e && *e ? e : "disc/PS2"; }
+const char *port_save_dir(void) { const char *e = getenv("PORT_SAVE_DIR"); return e && *e ? e : "save"; }
+
+/* "cdrom0:\DIR\FILE.EXT;1" / "host0:x" / "\x" -> host path (disc paths are relative to the disc dir). */
+static void map_path(const char *in, char *out, size_t n) {
+    const char *p = in, *base = port_disc_dir();
+    char *q;
+    if (!strncmp(p, "host0:", 6) || !strncmp(p, "host:", 5)) { snprintf(out, n, "%s", strchr(p, ':') + 1); return; }
+    if (!strncmp(p, "cdrom0:", 7) || !strncmp(p, "cdrom:", 6)) p = strchr(p, ':') + 1;
+    while (*p == '\\' || *p == '/') p++;
+    snprintf(out, n, "%s/%s", base, p);
+    for (q = out + strlen(base); *q; q++) if (*q == '\\') *q = '/';
+    if ((q = strrchr(out, ';')) != 0) *q = 0;
+}
+
+/* ---- CRI ADXF ---- */
+#define ADXF_SCT 2048
+enum { ADXF_STAT_STOP = 1, ADXF_STAT_READING = 2, ADXF_STAT_READEND = 3, ADXF_STAT_ERROR = 4 };
+#define ADXF_MAX 16
+#define ADXF_PT_MAX 16
+
+typedef struct { FILE *fp; long base, size, pos; int stat, used; } HostAdxf;
+static HostAdxf adxf[ADXF_MAX];
+static char pt_name[ADXF_PT_MAX][256];
+
+static HostAdxf *adxf_new(FILE *fp, long base, long size) {
+    int i;
+    if (!fp) return 0;
+    for (i = 0; i < ADXF_MAX; i++)
+        if (!adxf[i].used) {
+            adxf[i].fp = fp; adxf[i].base = base; adxf[i].size = size; adxf[i].pos = 0;
+            adxf[i].stat = ADXF_STAT_STOP; adxf[i].used = 1;
+            return &adxf[i];
+        }
+    fclose(fp);
+    return 0;
+}
+
+void *ADXF_Open(const char *fname, void *atr) {
+    char path[512]; FILE *fp; long size;
+    (void)atr;
+    map_path(fname, path, sizeof path);
+    if (!(fp = fopen(path, "rb"))) return 0;
+    fseek(fp, 0, SEEK_END); size = ftell(fp);
+    return adxf_new(fp, 0, size);
+}
+
+/* Partition ptid -> AFS file. Default AFS<ptid>.AFS; ADXF_LoadPartitionNw rebinds it. */
+static void pt_path(int ptid, char *out, size_t n) {
+    if (ptid >= 0 && ptid < ADXF_PT_MAX && pt_name[ptid][0]) map_path(pt_name[ptid], out, n);
+    else snprintf(out, n, "%s/AFS%02d.AFS", port_disc_dir(), ptid);
+}
+
+int ADXF_LoadPartitionNw(int ptid, const char *fname, void *ptinfo, void *nfile) {
+    (void)ptinfo; (void)nfile;
+    if (ptid < 0 || ptid >= ADXF_PT_MAX) return -1;
+    snprintf(pt_name[ptid], sizeof pt_name[ptid], "%s", fname);
+    return 0;
+}
+int ADXF_GetPtStat(int ptid) { (void)ptid; return ADXF_STAT_READEND; }
+
+/* AFS header (tools/afs.py): "AFS\0", u32 count, count x (u32 offset, u32 size), little-endian. */
+static uint32_t le32(const unsigned char *b) { return b[0] | b[1] << 8 | b[2] << 16 | (uint32_t)b[3] << 24; }
+
+void *ADXF_OpenAfs(int ptid, int fid) {
+    char path[512]; unsigned char h[8]; FILE *fp;
+    pt_path(ptid, path, sizeof path);
+    if (!(fp = fopen(path, "rb"))) return 0;
+    if (fread(h, 1, 8, fp) != 8 || memcmp(h, "AFS", 4) || fid < 0 || (uint32_t)fid >= le32(h + 4)) goto bad;
+    if (fseek(fp, 8 + 8L * fid, SEEK_SET) || fread(h, 1, 8, fp) != 8) goto bad;
+    return adxf_new(fp, (long)le32(h), (long)le32(h + 4));
+bad:
+    fclose(fp);
+    return 0;
+}
+
+/* Synchronous: the whole request completes before returning, GetStat then reports READEND. */
+int ADXF_ReadNw(HostAdxf *f, int nsct, void *buf) {
+    long want, got;
+    if (!f || !f->used) return -1;
+    want = (long)nsct * ADXF_SCT;
+    if (f->pos + want > f->size) want = f->size - f->pos;
+    if (want < 0) want = 0;
+    fseek(f->fp, f->base + f->pos, SEEK_SET);
+    got = (long)fread(buf, 1, (size_t)want, f->fp);
+    if (got < (long)nsct * ADXF_SCT) memset((char *)buf + got, 0, (size_t)((long)nsct * ADXF_SCT - got));
+    f->pos += (long)nsct * ADXF_SCT;
+    f->stat = got == want ? ADXF_STAT_READEND : ADXF_STAT_ERROR;
+    return (int)((got + ADXF_SCT - 1) / ADXF_SCT);
+}
+int ADXF_GetStat(HostAdxf *f) { return f && f->used ? f->stat : ADXF_STAT_ERROR; }
+int ADXF_GetFsizeSct(HostAdxf *f) { return f && f->used ? (int)((f->size + ADXF_SCT - 1) / ADXF_SCT) : 0; }
+int ADXF_Close(HostAdxf *f) {
+    if (f && f->used) { fclose(f->fp); f->used = 0; }
+    return 0;
+}
+
+/* ---- sceOpen / sceLseek / sceWrite / sceClose (fileio, SCE_* flags) ---- */
+enum { SCE_RDONLY = 1, SCE_WRONLY = 2, SCE_RDWR = 3, SCE_APPEND = 0x100, SCE_CREAT = 0x200, SCE_TRUNC = 0x400 };
+
+static int host_flags(int f) {
+    int h = (f & 3) == SCE_RDWR ? O_RDWR : (f & 3) == SCE_WRONLY ? O_WRONLY : O_RDONLY;
+    if (f & SCE_APPEND) h |= O_APPEND;
+    if (f & SCE_CREAT) h |= O_CREAT;
+    if (f & SCE_TRUNC) h |= O_TRUNC;
+    return h;
+}
+
+int sceOpen(const char *name, int flags) {
+    char path[512]; int fd;
+    map_path(name, path, sizeof path);
+    fd = open(path, host_flags(flags), 0644);
+    return fd < 0 ? -errno : fd;
+}
+int sceClose(int fd) { return close(fd) < 0 ? -errno : 0; }
+int sceLseek(int fd, int off, int whence) { off_t r = lseek(fd, off, whence); return r < 0 ? -errno : (int)r; }
+int sceWrite(int fd, const void *buf, int n) { ssize_t r = write(fd, buf, (size_t)n); return r < 0 ? -errno : (int)r; }
+
+/* ---- memory card: <save>/mc<port>/<path>; async calls finish at once, sceMcSync reports them ---- */
+enum { MC_FUNC_NONE = 0, MC_EXEC_FINISH = 1, MC_EXEC_IDLE = -1 };
+#define MC_FD_MAX 8
+static int mc_cmd, mc_result, mc_pending;
+static char mc_cwd[2][256] = { "/", "/" };
+static int mc_fd[MC_FD_MAX];
+static int mc_fd_used[MC_FD_MAX];
+
+static int mc_done(int cmd, int result) { mc_cmd = cmd; mc_result = result; mc_pending = 1; return 0; }
+
+static void mc_root(int port, char *out, size_t n) { snprintf(out, n, "%s/mc%d", port_save_dir(), port & 1); }
+
+static void mkdirs(const char *path) {
+    char tmp[512], *p;
+    snprintf(tmp, sizeof tmp, "%s", path);
+    for (p = tmp + 1; *p; p++) if (*p == '/') { *p = 0; mkdir(tmp, 0755); *p = '/'; }
+    mkdir(tmp, 0755);
+}
+
+/* Resolve a card path against the per-port cwd ("." / ".." handled) into a host path. */
+static void mc_path(int port, const char *name, char *out, size_t n) {
+    char full[512], norm[512] = "", *tok, *save;
+    if (name[0] == '/') snprintf(full, sizeof full, "%s", name);
+    else snprintf(full, sizeof full, "%s/%s", mc_cwd[port & 1], name);
+    for (tok = strtok_r(full, "/", &save); tok; tok = strtok_r(0, "/", &save)) {
+        if (!strcmp(tok, ".")) continue;
+        if (!strcmp(tok, "..")) { char *s = strrchr(norm, '/'); if (s) *s = 0; continue; }
+        strncat(norm, "/", sizeof norm - strlen(norm) - 1);
+        strncat(norm, tok, sizeof norm - strlen(norm) - 1);
+    }
+    mc_root(port, out, n);
+    strncat(out, norm, n - strlen(out) - 1);
+}
+
+int sceMcInit(void) { return 0; }
+
+/* cmd, result are sceMcFunc* / result of the last call; returns 1 = finished, -1 = nothing pending. */
+int sceMcSync(int mode, int *cmd, int *result) {
+    (void)mode;
+    if (!mc_pending) { if (cmd) *cmd = MC_FUNC_NONE; return MC_EXEC_IDLE; }
+    mc_pending = 0;
+    if (cmd) *cmd = mc_cmd;
+    if (result) *result = mc_result;
+    return MC_EXEC_FINISH;
+}
+
+/* type 2 = PS2 card, free in 1 KB clusters (8 MB card), format 1 = formatted. Result 0 = same card. */
+int sceMcGetInfo(int port, int slot, int *type, int *free_, int *format) {
+    char root[512];
+    (void)slot;
+    mc_root(port, root, sizeof root); mkdirs(root);
+    if (type) *type = 2;
+    if (free_) *free_ = 8000;
+    if (format) *format = 1;
+    return mc_done(1, 0);
+}
+
+int sceMcFormat(int port, int slot) { (void)slot; char r[512]; mc_root(port, r, sizeof r); mkdirs(r); return mc_done(16, 0); }
+int sceMcGetEntSpace(int port, int slot, const char *path) { (void)port; (void)slot; (void)path; return mc_done(0x80, 8000); }
+
+int sceMcMkdir(int port, int slot, const char *name) {
+    char p[512]; (void)slot;
+    mc_path(port, name, p, sizeof p);
+    if (mkdir(p, 0755) < 0) return mc_done(11, errno == EEXIST ? -4 : -2);
+    return mc_done(11, 0);
+}
+
+int sceMcChdir(int port, int slot, const char *newdir, char *olddir) {
+    char p[512], cur[256]; struct stat st; (void)slot;
+    if (olddir) strcpy(olddir, mc_cwd[port & 1]);
+    mc_path(port, newdir, p, sizeof p);
+    if (stat(p, &st) < 0 || !S_ISDIR(st.st_mode)) return mc_done(12, -4);
+    { char root[512]; mc_root(port, root, sizeof root);
+      snprintf(cur, sizeof cur, "%s", p[strlen(root)] ? p + strlen(root) : "/"); }
+    strcpy(mc_cwd[port & 1], cur);
+    return mc_done(12, 0);
+}
+
+int sceMcDelete(int port, int slot, const char *name) {
+    char p[512]; (void)slot;
+    mc_path(port, name, p, sizeof p);
+    if (remove(p) < 0) return mc_done(15, errno == ENOTEMPTY ? -6 : -4);
+    return mc_done(15, 0);
+}
+
+/* sceMcTblGetDir (64 bytes): sceMcStDateTime _Create, _Modify (8 each), u32 FileSizeByte,
+   u16 AttrFile, u16 Reserve1, u32 Reserve2, u32 PdaAplNo, u8 EntryName[32]. */
+typedef struct { unsigned char create[8], modify[8]; uint32_t size; uint16_t attr, r1; uint32_t r2, apl; char name[32]; } McTblGetDir;
+
+static void mc_time(time_t t, unsigned char *d) {
+    struct tm tm; uint16_t y; localtime_r(&t, &tm); y = (uint16_t)(tm.tm_year + 1900);
+    d[0] = 0; d[1] = tm.tm_sec; d[2] = tm.tm_min; d[3] = tm.tm_hour; d[4] = tm.tm_mday; d[5] = tm.tm_mon + 1;
+    memcpy(d + 6, &y, 2);
+}
+
+static int wild(const char *pat, const char *s) {
+    if (!*pat) return !*s;
+    if (*pat == '*') return wild(pat + 1, s) || (*s && wild(pat, s + 1));
+    return *s && (*pat == '?' || *pat == *s) && wild(pat + 1, s + 1);
+}
+
+int sceMcGetDir(int port, int slot, const char *name, unsigned mode, int maxent, McTblGetDir *tbl) {
+    char p[512], dir[512], *pat; DIR *d; struct dirent *e; int n = 0; (void)slot; (void)mode;
+    mc_path(port, name, p, sizeof p);
+    pat = strrchr(p, '/'); *pat++ = 0; snprintf(dir, sizeof dir, "%s", p);
+    if (!(d = opendir(dir))) return mc_done(13, -4);
+    while ((e = readdir(d)) && n < maxent) {
+        char full[1024]; struct stat st;
+        if (e->d_name[0] == '.' || !wild(pat, e->d_name)) continue; /* no ./.. entries */
+        snprintf(full, sizeof full, "%s/%s", dir, e->d_name);
+        if (stat(full, &st) < 0) continue;
+        memset(&tbl[n], 0, sizeof *tbl);
+        mc_time(st.st_ctime, tbl[n].create); mc_time(st.st_mtime, tbl[n].modify);
+        tbl[n].size = (uint32_t)st.st_size;
+        tbl[n].attr = S_ISDIR(st.st_mode) ? 0x8427 : 0x8497; /* sceMcFileAttr{Readable|Writeable|Exec|SubDir/File|Exists} */
+        snprintf(tbl[n].name, sizeof tbl[n].name, "%s", e->d_name);
+        n++;
+    }
+    closedir(d);
+    return mc_done(13, n);
+}
+
+int sceMcOpen(int port, int slot, const char *name, int mode) {
+    char p[512]; int fd, i; (void)slot;
+    mc_path(port, name, p, sizeof p);
+    if ((fd = open(p, host_flags(mode), 0644)) < 0) return mc_done(2, -4);
+    for (i = 0; i < MC_FD_MAX; i++) if (!mc_fd_used[i]) { mc_fd_used[i] = 1; mc_fd[i] = fd; return mc_done(2, i); }
+    close(fd);
+    return mc_done(2, -7);
+}
+
+static int mc_host_fd(int fd) { return fd >= 0 && fd < MC_FD_MAX && mc_fd_used[fd] ? mc_fd[fd] : -1; }
+
+int sceMcClose(int fd) {
+    int h = mc_host_fd(fd);
+    if (h < 0) return mc_done(3, -4);
+    close(h); mc_fd_used[fd] = 0;
+    return mc_done(3, 0);
+}
+int sceMcSeek(int fd, int off, int whence) {
+    int h = mc_host_fd(fd); off_t r;
+    if (h < 0) return mc_done(4, -4);
+    r = lseek(h, off, whence);
+    return mc_done(4, r < 0 ? -4 : (int)r);
+}
+int sceMcRead(int fd, void *buf, int size) {
+    int h = mc_host_fd(fd); ssize_t r;
+    if (h < 0) return mc_done(5, -4);
+    r = read(h, buf, (size_t)size);
+    return mc_done(5, r < 0 ? -4 : (int)r);
+}
+int sceMcWrite(int fd, const void *buf, int size) {
+    int h = mc_host_fd(fd); ssize_t r;
+    if (h < 0) return mc_done(6, -4);
+    r = write(h, buf, (size_t)size);
+    return mc_done(6, r < 0 ? -4 : (int)r);
+}
+int sceMcFlush(int fd) {
+    int h = mc_host_fd(fd);
+    if (h < 0) return mc_done(10, -4);
+    fsync(h);
+    return mc_done(10, 0);
+}

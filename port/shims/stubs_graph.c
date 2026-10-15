@@ -9,8 +9,6 @@ int sceGsSetDefStoreImage() { PORT_STUB("sceGsSetDefStoreImage"); return 0; }
 int sceGsExecStoreImage() { PORT_STUB("sceGsExecStoreImage"); return 0; }
 int sceGsResetPath() { PORT_STUB("sceGsResetPath"); return 0; }
 int sceGsSetDefDBuffDc() { PORT_STUB("sceGsSetDefDBuffDc"); return 0; }
-int sceGsSyncV() { PORT_STUB("sceGsSyncV"); return 0; }
-void * sceGsSyncVCallback() { PORT_STUB("sceGsSyncVCallback"); return 0; }
 int sceGsSwapDBuffDc() { PORT_STUB("sceGsSwapDBuffDc"); return 0; }
 int sceGsSetDefLoadImage() { PORT_STUB("sceGsSetDefLoadImage"); return 0; }
 int sceGsExecLoadImage() { PORT_STUB("sceGsExecLoadImage"); return 0; }

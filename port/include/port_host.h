@@ -1,0 +1,18 @@
+#ifndef PORT_HOST_H
+#define PORT_HOST_H
+/* Host-side services behind the real (non-stub) shims. */
+
+/* time */
+int port_wait_vsync(void);
+unsigned port_vsync_count(void);
+
+/* pad: PS2 DualShock2 button bits, active-high (SELECT=0x1 ... SQUARE=0x8000). */
+void port_pad_poll(void);
+unsigned port_pad_buttons(int port);
+void port_pad_analog(int port, unsigned char out[4]); /* rx, ry, lx, ly (0x80 = centre) */
+void port_pad_set_keys(int port, unsigned buttons);   /* test/override hook */
+
+/* paths: PORT_DISC_DIR (default "disc/PS2"), PORT_SAVE_DIR (default "save") */
+const char *port_disc_dir(void);
+const char *port_save_dir(void);
+#endif
