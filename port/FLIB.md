@@ -16,7 +16,7 @@ So the port cannot reuse any flib C: every hardware-facing call is shimmed by na
 | **File** | flFileWrite, flFileAppend (2) | `"cdrom0:"+strupr(name)+";1"` over sceOpen/Write/Lseek/Close. **Shimmed (host_file.c).** |
 | **Memory** | flAllocMemory, flAllocMemoryS, flGetFrame, flReleaseFrame, flMemcpy, flMemset, flCompact, flPS2GetSystemMemoryHandle, flPS2GetSystemBuffAdrs, flPS2ReleaseSystemMemory, flPS2SystemTmpBuffInit/Flush, flPS2GetSystemTmpBuff (13) | Thin wrappers: `fms*(&flFMS, ...)` frame heap, `mfl*`->`plmem*(sysmemmgr)` handles; TmpBuff = 2x 512 KB ring in `flPs2State+0x3D4..0x3E8`, waits on flFlip when full. **Shimmed (host_mem.c)**: frame heap per fms* asm; handles at fl* level (malloc, flCompact no-op); TmpBuff overflow = abort (PS2 hangs). |
 | **Math** | flmat* (25), flvec* (7), flSin/Cos/Tan/ArcTan/Pow/Sqrt/SinCos/RoundOff, flmatrMakeProjection/Viewport, flPS2MakeClipProjection (~40) | Pure VU0/FPU math. **Shimmed (host_math.c)**, conventions below; tested in tests/test_host_math.c. |
-| **Pad** | tarPADInit/Read, PADRead_for_PS2 (612 instrs), pad_port_open, ps2PADWorkClear, tarPADFixedAnalogSelectSwitch, mlPADConfigSetACRtoXX, flupdate_pad_* (3), mlPADFixedAnalogSelectSwitch, padconf_setup_depth (12) | Decodes scePadRead into `tarpad_root`. scePad* is shimmed (SDL); this decode layer is the gap. |
+| **Pad** | tarPADInit/Read, PADRead_for_PS2 (612 instrs), pad_port_open, ps2PADWorkClear, tarPADFixedAnalogSelectSwitch, mlPADConfigSetACRtoXX, flupdate_pad_* (3), mlPADFixedAnalogSelectSwitch, padconf_setup_depth (12) | Decodes scePadRead into `tarpad_root`. **Shimmed (host_paddec.c)** with Set_Interface_Type/update_pad_stick_dir/lever_analog_to_digital (set_136DB0); see Pad decode below. |
 | **Memcard glue** | ps2McInit, ps2McModuleInit, ps2McSync (3) | Over sceMc* (shimmed). |
 | **Graphics: DMA/VIF/GIF** | flPS2Dma* (10), flPS2VIF1* (9), flPS2GIFSetDma, flPS2StoreImage, flUpdateSSPalette, flpsAddQueue, flps0600/0D00/0F00 (~27) | Packet building; the port replaces it, not emulates it. |
 | **Graphics: render state/frame** | flSetRenderState (492), flGetRenderState, flPS2SendRenderState_* (5), flPS2InitRenderState, Set/GetClearColor, flBegin/EndRender, flClear, flFlip, flInitialize (688), flPS2SetDispalyXY, interrupt (~19) | -> SDL/GL frame + state. |
@@ -34,7 +34,8 @@ So the port cannot reuse any flib C: every hardware-facing call is shimmed by na
    mallocs never move, so mfl*/plmem* are not needed). TmpBuff: Flush rewinds buffer `index` (flPs2State+0x3D8,
    `port_tmpbuff_select` on the host); overflow spins on flFlip on the PS2, aborts on the host.
 3. **Math** (done): 40 functions in host_math.c (see Math conventions).
-4. **Pad decode** (PADRead_for_PS2 -> tarpad_root): makes input reach game logic; scePad* shims already exist.
+4. **Pad decode** (done): host_paddec.c, tests/test_host_pad.c. mlPADGetALL/flPADACRConf (mflinit, game glue, asm) still
+   copy tarpad_root -> flpad_root; they need matching or shimming before input reaches game logic.
 5. **Memcard glue** (3, trivial over sceMc*).
 6. **Render frame/state + texture/VRAM** -> SDL2/GL backend (flInitialize, flFlip, flClear, render state, texture handles + swizzles).
 7. **Clay/material/AddMatrix** model pipeline, last: largest, and needs the AMO/clay format (NOTES "Asset formats", tools/clay.py).
@@ -70,3 +71,44 @@ So the port cannot reuse any flib C: every hardware-facing call is shimmed by na
   [33] = 0x840, [34] = 0x880), then flPS2VIEWPROJ = [32] * [34], flACRVIEWPROJ = [32] * flACRVIEWPORT; Viewport also
   sends SCISSOR(x, y, w, h) (y/h halved in field mode). On the host these flib globals are defined in host_math.c.
 - No matched game C calls flmat*/flvec* directly yet (only asm), so struct layouts above come from the asm alone.
+
+## Pad decode (read from asm/nonmatchings/flinitphasestarted, flupdate, set_136DB0)
+Flow per frame: `mlPADGetALL` -> `tarPADRead` -> `PADRead_for_PS2(n)` x4 -> scePad* -> `tarpad_root[4]`; mlPADGetALL then copies
+each TARPAD into `flpad_root` (via `flpad_adr`) and runs flupdate_pad_button_data/on_cnt; flPADACRConf builds the
+second set (flpad_adr+4) with padconf_setup_depth/flupdate_pad_stick_dir. Structs in `port/include/port_pad.h`.
+
+**TARPAD** (0x34, `tarpad_root` 0xD0 = 4 pads): +0 u8 state (ps2slot.state: 0 not opened, 1 disconnected/no data,
+2 connected), +1 u8 kind (0x01 face-button pressure, 0x02 L/R pressure, 0x10 d-pad pressure, 0x20 left stick,
+0x40 right stick), +2 u16 type (0 none, 1 DualShock/digital, 0x8000 other; from Set_Interface_Type: id 0x79 -> 1/0x73,
+0x73 -> 1/0x60, 0x41 -> 1/0, 0x63 -> 8 -> 0x8000, 0 -> 0, else 0x8000), +4 u8 port, +5 u8 slot, +6 u8 ext (CurExID != 0),
++8 u32 sw, +0xC u8 depth[16] (per soft bit: 0x7F when pressed; for pressure buttons pressure/2, 0 when below
+`ps2pad_config[n][0]`), +0x1C left stick, +0x28 right stick. Stick (0xC): s16 x, y (byte-0x80, clamped to -127), s16 pow
+(min(127, |v|)), s16 ang (degrees, atan2(-y, x)), f32 rad (0..2pi); pow < dead zone (`ps2pad_config[n][1]`/`[2]`) zeroes it.
+Only sw/depth/sticks change per frame; types other than 0x20/0x10/8/4/2/1 zero sw and the stick x/y.
+
+**sw bits** (soft = `flpad_io_map[i]` = 1 << i; hard = active-high halfword `~(rdata[2] | rdata[3] << 8)`):
+
+| bit | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| button | UP | DOWN | LEFT | RIGHT | CROSS | CIRCLE | R2 | L2 | SQUARE | TRI | R1 | L1 | L3 | R3 | SELECT | START |
+| hard | 0x10 | 0x40 | 0x80 | 0x20 | 0x4000 | 0x2000 | 0x200 | 0x100 | 0x8000 | 0x1000 | 0x800 | 0x400 | 0x2 | 0x4 | 0x1 | 0x8 |
+| pressure byte | 2 | 3 | 1 | 0 | 6 | 5 | 11 | 10 | 7 | 4 | 9 | 8 | - | - | - | - |
+
+Pressure byte k = rdata[8 + k] (R L U D tri circle cross square L1 R1 L2 R2). tarPADRead then cancels opposing
+directions (`etclever_wrong_data`: U+D -> neither, L+R -> neither) and ORs the sticks as digital directions:
+bits 16..19 left stick, 20..23 right (`ps2lever_analog_to_digital[(y+127)>>5][(x+127)>>5]`, an 8x8 table with the
+centre 4x2 block neutral). Bits 24+ are unused.
+
+**ps2slot** (0xC x4): state, phase, port, slot, id (last rdata[1]), ext, -, -, dma ptr. tarPADInit opens ports 0 and 1
+slot 0 (MtapPort = -1), pads 2/3 stay state 0 and PADRead_for_PS2 returns 0 for them. Phase machine: 0x0A
+InfoMode(CurID, CurExID; ext overrides) -> 4: 0x28 (analog lock if flPadFixedAnalogSelectSwitch: 0x29 SetMainMode(1),
+0x2A wait ReqState), 7: 0x46 InfoPressMode -> 0x4C EnterPressMode -> 0x4D wait -> 0x5A; else 0x5A reads. A change of
+rdata[1] goes back to 0x0A (so a fresh pad takes ~11 frames to settle), status byte 0xFF -> state 1, GetState 0 ->
+state 1 and the cleared buffer, GetState 7 -> state 2, re-query. Changing flPadFixedAnalogSelectSwitch vs flPadFASS
+also re-queries. The host scePadInfoMode returns 7 for both CurID and CurExID, so pads enter pressure mode (0x79).
+`ps2pad_config[4][4]` s16: threshold, L dead zone, R dead zone (default {1,1,1,0}; mlPADConfigSetACRtoXX).
+
+**flpad_root** (0x88 x4, game side; written by mlPADGetALL): +0 state, +1 kind, +2 type, +4 port..ext, +8 sw,
++0xC old, +0x10 trigger (new & ~old), +0x14 release (old & ~new), +0x18 trigger|release, +0x1C depth[16],
++0x2C/+0x38 sticks, +0x44 copy of trigger, +0x48 u16 hold counters x24 (u8 increment saturating at 0xFF, cleared as u16
+on release). flupdate_pad_stick_dir uses atan2(y, x) (no negate) and tests x + y == 0, as the asm does.

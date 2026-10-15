@@ -26,12 +26,16 @@ Needs clang (Apple clang works) and python3.
   `sceCdReadClock`/`flMISCGetDate` from the host clock. 
 - `shims/host_pad.c`: libpad (`scePadRead` 0x79 DualShock2 buffer, state/mode queries, `scePadSetActDirect`
   -> SDL rumble) fed by SDL2 controllers + keyboard (arrows, Z/X/C/A, S/D/Q/W, Enter, RShift). Built with
-  SDL when `sdl2-config` is found. `tarPADRead`/`tarPADInit` only poll: flib's decoding into `tarpad_root`
-  (`PADRead_for_PS2`) is still asm and reads through `scePadRead`.
+  SDL when `sdl2-config` is found. Test hooks `port_pad_test_state`/`port_pad_test_raw` override
+  scePadGetState / the scePadRead buffer.
+- `shims/host_paddec.c`: flib pad decode (tarPADInit/tarPADRead/PADRead_for_PS2 -> `tarpad_root`, port state
+  machine, flupdate_pad_*, padconf_setup_depth); layouts in `include/port_pad.h` and FLIB.md "Pad decode".
 - `shims/host_file.c`: CRI ADXF over `$PORT_DISC_DIR` (default `disc/PS2`) AFS archives (partition n =
   `AFS0n.AFS` unless rebound by `ADXF_LoadPartitionNw`; synchronous reads, 2048-byte sectors);
   `sceOpen/Lseek/Write/Close` to host paths (`host0:` as-is, `cdrom0:\X;1` under the disc dir);
   `sceMc*` to `$PORT_SAVE_DIR/mc<port>/` (default `save`), async calls complete at once and report via `sceMcSync`.
+- `tests/test_host_pad.c` (`make test`): synthetic 0x79 buffers -> tarpad_root (settle, edges, pressure threshold,
+  opposing directions, sticks + dead zone, disconnect), flpad edges/hold counters.
 - `tests/test_host_math.c` (`make test`): flib math vs hand-computed results.
 - `tests/test_host_io.c` (`make test`): AFS reads, save round-trip, GetDir, fileio, pad buffer, RTC, flib memory (alignment, frame release, TmpBuff flush).
   `PORT_REAL_DISC=../disc/PS2 ./build/test_host_io` also compares AFS01 entry 0 with the real disc.

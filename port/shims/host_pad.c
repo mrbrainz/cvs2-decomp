@@ -1,8 +1,9 @@
 /* Input: libpad surface fed from SDL2 game controllers + keyboard (when built with PORT_HAVE_SDL).
-   flib's own tarPADRead/PADRead_for_PS2 are still asm; tarPADRead here only polls, and the
-   scePad* calls flib makes (scePadRead buffer layout) are real so the decompiled flib pad code works. */
+   flib's decode layer (tarPADInit/tarPADRead/PADRead_for_PS2 -> tarpad_root) is in host_paddec.c and
+   reads through these scePad* calls; tarPADRead polls via port_pad_poll first. */
 #include <string.h>
 #include "port_host.h"
+#include "port_pad.h"
 #ifdef PORT_HAVE_SDL
 #include <SDL.h>
 #endif
@@ -82,15 +83,29 @@ unsigned port_pad_buttons(int port) { return pad_buttons[port & 1]; }
 void port_pad_analog(int port, unsigned char out[4]) { memcpy(out, pad_axes[port & 1], 4); }
 void port_pad_set_keys(int port, unsigned b) { pad_override[port & 1] = b; }
 
+/* Test hooks: test_state[p] >= 0 replaces scePadGetState; test_raw[p] replaces the scePadRead buffer. */
+static int test_state[2] = { -1, -1 };
+static unsigned char test_raw[2][32];
+static int test_raw_on[2];
+void port_pad_test_state(int port, int state) { test_state[port & 1] = state; }
+void port_pad_test_raw(int port, const unsigned char *buf32) {
+    test_raw_on[port & 1] = buf32 != 0;
+    if (buf32) memcpy(test_raw[port & 1], buf32, 32);
+}
+
 /* libpad. Port/slot handles: port index 0/1. */
 int scePadInit(int mode) { (void)mode; port_pad_poll(); return 1; }
 int scePadPortOpen(int port, int slot, void *dma) { (void)slot; (void)dma; return 1; }
 int scePadGetSlotMax(int port) { (void)port; return 1; }
-int scePadGetState(int port, int slot) { (void)port; (void)slot; return 6; /* scePadStateStable */ }
+int scePadGetState(int port, int slot) {
+    (void)slot;
+    return test_state[port & 1] >= 0 ? test_state[port & 1] : 6; /* scePadStateStable */
+}
 int scePadGetReqState(int port, int slot) { (void)port; (void)slot; return 0; /* scePadReqStateComplete */ }
 int scePadInfoMode(int port, int slot, int term, int offs) {
     (void)port; (void)slot; (void)offs;
-    return term == 1 ? 7 /* InfoModeCurID: DualShock */ : term == 2 ? 1 /* CurExID */ : 0;
+    /* CurID 7 = DualShock, CurExID 7 = DualShock2: PADRead_for_PS2 then enters pressure mode (0x79). */
+    return term == 1 || term == 2 ? 7 : 0;
 }
 int scePadSetMainMode(int port, int slot, int offs, int lock) { (void)port; (void)slot; (void)offs; (void)lock; return 1; }
 int scePadInfoPressMode(int port, int slot) { (void)port; (void)slot; return 1; }
@@ -105,6 +120,7 @@ int scePadRead(int port, int slot, unsigned char *rdata) {
     unsigned b = pad_buttons[port & 1], v = ~b & 0xFFFF;
     int i;
     (void)slot;
+    if (test_raw_on[port & 1]) { memcpy(rdata, test_raw[port & 1], 32); return 32; }
     memset(rdata, 0, 32);
     rdata[1] = 0x79;
     rdata[2] = (unsigned char)v; rdata[3] = (unsigned char)(v >> 8);
@@ -127,8 +143,4 @@ int scePadSetActDirect(int port, int slot, const unsigned char *data) {
     return 1;
 }
 
-/* flib front-end: flib's pad decoding (tarPADRead -> PADRead_for_PS2 -> scePadRead) is still asm,
-   so these just keep the host state fresh; the game reads it through scePadRead once flib is C. */
-int tarPADInit(void) { scePadInit(0); return 1; }
-int tarPADRead(void) { port_pad_poll(); return 1; }
 void flPADWorkClear(void) { pad_buttons[0] = pad_buttons[1] = 0; }
