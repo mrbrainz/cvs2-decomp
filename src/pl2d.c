@@ -133,7 +133,39 @@ void pl2d_nml_p02(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_nml_p03);
 
-INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_nml_k00);
+void pl2d_nml_k00();
+void pl2d_nml_k00(void *arg0, s32 arg1) {
+    s32 var_a1;
+    u8 temp_v1;
+
+    var_a1 = arg1;
+    M2C_FIELD(arg0, s8 *, 7) = (s8) (M2C_FIELD(arg0, s8 *, 7) + 1);
+    temp_v1 = M2C_FIELD(arg0, u8 *, 0x142);
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x30) {
+            var_a1 = 6;
+        } else {
+            var_a1 = 7;
+        }
+        break;
+    case 1:
+        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x32) {
+            var_a1 = 8;
+        } else {
+            var_a1 = 9;
+        }
+        break;
+    case 2:
+        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x34) {
+            var_a1 = 0xA;
+        } else {
+            var_a1 = 0xB;
+        }
+        break;
+    }
+    pl_atck_nml((s32) arg0, var_a1);
+}
 
 void pl2d_sit_p00();
 void pl2d_sit_p00(PLW *wk) {
@@ -195,7 +227,7 @@ s32 cmd_ashura_bf_ck_0025A0C0(s32);
 s32 cmd_ashura_f_ck_00259E80(s32);
 s32 cmd_ashura_ff_ck_00259F40(s32);
 s32 cmd_f_hadou_ck_0025A210(s32);
-M2C_UNK cmd_gc2d_ck(s32);
+s32 cmd_gc2d_ck();
 s32 cmd_hadou_ck_0025A2B0(s32);
 s32 cmd_kaireki_ck(s32);
 s32 cmd_provoke_ck_0025A5A0(s32);
@@ -214,7 +246,24 @@ void pl2d_special_ck(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2d", cmd_gc2d_ck);
+s32 cmd_gc_check();
+M2C_UNK pl_gc_set(s32);
+s32 pl_sp_ok_ck3(s32);
+s32 cmd_gc2d_ck(s32 arg0) {
+    if (M2C_FIELD(arg0, s8 *, 0x1F1) == 1) {
+        if (cmd_gc_check() == 1) {
+            if (pl_sp_ok_ck3(arg0) == 1) {
+                M2C_FIELD(arg0, s16 *, 0x200) = 6;
+                M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+                M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+                M2C_FIELD(arg0, s8 *, 0x142) = 1;
+                pl_gc_set(arg0);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2d", cmd_kaireki_ck);
 

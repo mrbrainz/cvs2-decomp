@@ -198,7 +198,48 @@ void pl29_nml_p01(PLW *wk) {
     pl_atck_move();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_nml_k00);
+void pl29_nml_k00();
+void pl29_nml_k00(PLW *wk) {
+    s32 saved_reg_s1;
+    s32 var_s1;
+    u8 temp_a1;
+
+    var_s1 = saved_reg_s1;
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        if (M2C_FIELD(wk, s16 *, 0x202) < 0x30) {
+            var_s1 = 6;
+        } else {
+            var_s1 = 7;
+        }
+        break;
+    case 1:
+        if (M2C_FIELD(wk, u16 *, 0x206) & 4) {
+            wk->step = 2;
+            wk->vel_x = 0x10000;
+            var_s1 = 0x1E;
+            wk->acc_x = 0;
+            pl_rate_dir_x(wk);
+        } else {
+            if (M2C_FIELD(wk, s16 *, 0x202) < 0x30) {
+                var_s1 = 8;
+            } else {
+                var_s1 = 9;
+            }
+        }
+        break;
+    case 2:
+        if (M2C_FIELD(wk, s16 *, 0x202) < 0x34) {
+            var_s1 = 0xA;
+        } else {
+            var_s1 = 0xB;
+        }
+        break;
+    }
+    pl_atck_nml((s32) wk, var_s1);
+}
 
 void pl29_nml_k01(PLW *wk) {
     pl_atck_move();
@@ -277,7 +318,7 @@ void pl29_sit_k01(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_jatck_set);
 
 s32 cmd_crack_ck(s32);
-M2C_UNK cmd_gc29_ck(s32);
+s32 cmd_gc29_ck();
 s32 cmd_hard_ck(s32);
 s32 cmd_provoke_ck_0024C920(s32);
 s32 cmd_rage_ck(s32);
@@ -337,7 +378,24 @@ s32 cmd_provoke_ck_0024C920(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", cmd_gc29_ck);
+s32 cmd_gc_check();
+M2C_UNK pl_gc_set(s32);
+s32 pl_sp_ok_ck3(s32);
+s32 cmd_gc29_ck(s32 arg0) {
+    if (M2C_FIELD(arg0, s8 *, 0x1F1) == 1) {
+        if (cmd_gc_check() == 1) {
+            if (pl_sp_ok_ck3(arg0) == 1) {
+                M2C_FIELD(arg0, s16 *, 0x200) = 0xB;
+                M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+                M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+                M2C_FIELD(arg0, s8 *, 0x142) = 1;
+                pl_gc_set(arg0);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", em29_special_ck);
 

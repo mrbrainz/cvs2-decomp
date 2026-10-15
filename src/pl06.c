@@ -132,7 +132,7 @@ INCLUDE_ASM("asm/nonmatchings/pl06", pl06_jatck_set);
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_jatck00);
 
-M2C_UNK cmd_gc06_ck(s32);
+s32 cmd_gc06_ck();
 s32 com_cyouhatu(s32);
 s32 com_f_icyou(s32);
 s32 com_f_zutuki(s32);
@@ -147,7 +147,24 @@ void pl06_special_ck(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl06", cmd_gc06_ck);
+s32 cmd_gc_check();
+M2C_UNK pl_gc_set(s32);
+s32 pl_sp_ok_ck3(s32);
+s32 cmd_gc06_ck(s32 arg0) {
+    if (M2C_FIELD(arg0, s8 *, 0x1F1) == 1) {
+        if (cmd_gc_check() == 1) {
+            if (pl_sp_ok_ck3(arg0) == 1) {
+                M2C_FIELD(arg0, s16 *, 0x200) = 7;
+                M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+                M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+                M2C_FIELD(arg0, s8 *, 0x142) = 1;
+                pl_gc_set(arg0);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl06", com_f_icyou);
 
@@ -324,7 +341,36 @@ void pl06_sp30(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0x10);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp31);
+extern struct { s32 a; s32 b; } sp31_rate_t[];
+void pl06_sp31();
+void pl06_sp31(PLW *wk) {
+    u8 temp_a0;
+
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        wk->vel_x = sp31_rate_t[wk->unk_142].a;
+        wk->acc_x = sp31_rate_t[wk->unk_142].b;
+        M2C_FIELD(wk, s16 *, 0x3C4) = 0;
+        wk->unk_3C5[1] = 0;
+        temp_a0 = wk->unk_142;
+        switch (temp_a0) {                          /* irregular */
+        case 0:
+            M2C_FIELD(wk, s16 *, 0x1C) = 0x10;
+            M2C_FIELD(wk, s16 *, 0x3C2) = 0x100;
+block_11:
+            break;
+        case 1:
+            M2C_FIELD(wk, s16 *, 0x1C) = 0xE;
+            M2C_FIELD(wk, s16 *, 0x3C2) = 0x200;
+            goto block_11;
+        case 2:
+            M2C_FIELD(wk, s16 *, 0x1C) = 0xC;
+            M2C_FIELD(wk, s16 *, 0x3C2) = 0x400;
+            goto block_11;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp32);
 

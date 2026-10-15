@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl10_sp64();
 extern void (*pl10_sp0_tbl__462[])();
 void pl10_sp0();
 void pl10_win0();
@@ -217,7 +218,43 @@ void pl10_atck(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl10", pl10_nml_p00);
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_nml_k00);
+void pl10_nml_k00();
+void pl10_nml_k00(void *arg0, s32 arg1) {
+    s32 var_a1;
+    u8 temp_v1;
+
+    var_a1 = arg1;
+    M2C_FIELD(arg0, s8 *, 7) = (s8) (M2C_FIELD(arg0, s8 *, 7) + 1);
+    temp_v1 = M2C_FIELD(arg0, u8 *, 0x142);
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x30) {
+            var_a1 = 6;
+        } else {
+            var_a1 = 7;
+        }
+        break;
+    case 1:
+        if (M2C_FIELD(arg0, u16 *, 0x206) & 4) {
+            var_a1 = 0x1E;
+        } else {
+            if (M2C_FIELD(arg0, s16 *, 0x202) < 0x30) {
+                var_a1 = 8;
+            } else {
+                var_a1 = 9;
+            }
+        }
+        break;
+    case 2:
+        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x34) {
+            var_a1 = 0xA;
+        } else {
+            var_a1 = 0xB;
+        }
+        break;
+    }
+    pl_atck_nml((s32) arg0, var_a1);
+}
 
 void pl10_sit_p00();
 void pl10_sit_p00(PLW *wk) {
@@ -278,7 +315,7 @@ INCLUDE_ASM("asm/nonmatchings/pl10", pl10_jatck_set);
 s32 cmd_aragemi_ck(s32);
 s32 cmd_aratuika_ck(s32);
 s32 cmd_dokutuika_ck(s32);
-M2C_UNK cmd_gc10_ck(s32);
+s32 cmd_gc10_ck();
 s32 cmd_kai_ck(s32);
 s32 cmd_kototuki_ck(s32);
 s32 cmd_musiki_ck(s32);
@@ -294,7 +331,24 @@ void pl10_special_ck(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl10", cmd_gc10_ck);
+s32 cmd_gc_check();
+M2C_UNK pl_gc_set(s32);
+s32 pl_sp_ok_ck3(s32);
+s32 cmd_gc10_ck(s32 arg0) {
+    if (M2C_FIELD(arg0, s8 *, 0x1F1) == 1) {
+        if (cmd_gc_check() == 1) {
+            if (pl_sp_ok_ck3(arg0) == 1) {
+                M2C_FIELD(arg0, s16 *, 0x200) = 0xA;
+                M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+                M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+                M2C_FIELD(arg0, s8 *, 0x142) = 1;
+                pl_gc_set(arg0);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 s32 em10_special_ck();
 s32 em10_special_ck(void *arg0) {
@@ -828,7 +882,20 @@ void pl10_sp63(PLW *wk) {
     pl10_sp64(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp64);
+void pl10_sp64(PLW *arg0) {
+    void *temp_s0;
+
+    temp_s0 = (u8 *)arg0 + 0x3C0;
+    pl_char_move(arg0);
+    if (arg0->frm_03 != 0) {
+        arg0->frm_03 = 0;
+        arg0->step += 1;
+        pls10_set(arg0, 4);
+    }
+    if (M2C_FIELD(arg0, u16 *, 0x4FE) & 0x770) {
+        M2C_FIELD(temp_s0, u8 *, 3) += 1;
+    }
+}
 
 void pl10_sp65();
 void pl10_sp65(PLW *arg0) {

@@ -584,6 +584,53 @@ def cast_deref(code):
     return out if out != code else None
 
 
+def goto_return(code):
+    """`goto block_N;` where `block_N:` is followed by `return X;` -> `return X;` (then
+    dup_return can merge the copies; oricom_ck). None if n/a."""
+    out = code
+    for lab, ret in re.findall(r"^(block_\d+):\n +(return[^;\n]*;)\n", code, re.M):
+        out = re.sub(rf"goto {lab};", ret, out)
+        if not re.search(rf"goto {lab};", out):
+            out = re.sub(rf"^{lab}:\n", "", out, flags=re.M)
+    if out == code:
+        return None
+    for _ in range(4):
+        n = dup_return(out)
+        if not n:
+            break
+        out = n
+    return out
+
+
+def default_else(code):
+    """m2c's `x = A; if (c) { x = B; }` -> `if (c) { x = B; } else { x = A; }`: MWCC puts the
+    default in the branch delay slot only for the else form (pl01_nml_p00). None if n/a."""
+    pat = r"^( +)(\w+) = ([^;\n]+);\n\1if \(([^\n]+)\) \{\n\1    \2 = ([^;\n]+);\n\1\}\n(?!\1else)"
+    out = re.sub(pat, lambda m: f"{m.group(1)}if ({m.group(4)}) {{\n{m.group(1)}    {m.group(2)} = {m.group(5)};\n{m.group(1)}}} else {{\n{m.group(1)}    {m.group(2)} = {m.group(3)};\n{m.group(1)}}}\n", code, flags=re.M)
+    return out if out != code else None
+
+
+def pair_table(code):
+    """u8 table read as 8-byte records `*(T + (E * 8))` / `*(T + 4 + (E * 8))` (or via a
+    `t = E * 8;` temp): MWCC builds %lo(T+4) as the base only for a struct element, so declare
+    `extern struct { s32 a; s32 b; } T[]` and read `T[E].a` / `.b` (rekka11_rate_set). None if n/a."""
+    out = code
+    for t in set(re.findall(r"^extern u8 (\w+)\[\];$", code, re.M)):
+        temps = dict((v, e) for v, e in re.findall(rf"^ +(\w+) = (.+?) \* 8;$", out, re.M))
+        def rep(m):
+            off, e = m.group(1), m.group(2)
+            if e is None:
+                e = temps.get(m.group(3))
+                if e is None:
+                    return m.group(0)
+            return f"{t}[{e}].{'b' if off else 'a'}"
+        n = re.sub(rf"(?:\(s32\) )?\*\((?:\(s32 \*\))?\({t} (?:\+ (4) )?\+ (?:\((.+?) \* 8\)|(\w+))\)\)", rep, out)
+        n = re.sub(rf"(?:\(s32\) )?\*\({t} (?:\+ (4) )?\+ (?:\((.+?) \* 8\)|(\w+))\)", rep, n)
+        if n != out and not re.search(rf"\b{t}\b(?!\[)", n.replace(f"extern u8 {t}[];", "")):
+            out = n.replace(f"extern u8 {t}[];", f"extern struct {{ s32 a; s32 b; }} {t}[];")
+    return out if out != code else None
+
+
 def u8_view(code):
     """`(u8) p->f` on an s8 field (PLW 0x3C0 per-character scratch) still loads with lb;
     `(*(u8 *)&p->f)` makes MWCC use lbu (pl0b_appear12, pl11_sp430). None if n/a."""
@@ -842,7 +889,7 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
                 if code:
                     code = ctx_decls(code, vdecl, fn)
-                for c in [code] + ([default_last(code), compound(code), field_alias(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), u8_view(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
+                for c in [code] + ([default_last(code), compound(code), field_alias(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), goto_return(code), default_else(code), pair_table(code), u8_view(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
                     if c is None and code is not None:
                         continue
                     if drafts is not None:
@@ -1036,7 +1083,18 @@ def _apply_one(s, tu, fn):
     proto = re.sub(r"\(.*\)", "()", m.group(0).rstrip("{ \n"), flags=re.S) + ";"
     # an earlier draft's placeholder "s32 fn();" with the wrong return type: replace it
     new = re.sub(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\(\s*\)\s*;$", lambda _: proto, new, flags=re.M)
-    if not re.search(rf"^[A-Za-z_][^\n;{{}}=]*\b{fn}\s*\([^\n;{{}}]*\)\s*;", new, re.M):
+    # a stale full prototype ("void f(s32, s32, s32);" vs the draft params): unprototyped decl so callers keep their arg types
+    new = re.sub(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\([^\n;{{}}()]+\)\s*;$", lambda _: proto, new, flags=re.M)
+    decl = re.search(rf"^[A-Za-z_][^\n;{{}}=]*\b{fn}\s*\([^\n;{{}}]*\)\s*;", new, re.M)
+    if decl and decl.start() > new.index(body.rstrip()):
+        decl = None
+    pre = new[:new.index(body.rstrip())]
+    if not decl and re.search(rf"\b{fn}\s*\(", pre):
+        # called above the draft with no declaration (implicit int): prototype at file top
+        inc = list(re.finditer(r"^#include .*\n", pre, re.M))
+        at = inc[-1].end() if inc else 0
+        new = new[:at] + proto + "\n" + new[at:]
+    elif not decl:
         keep.append(proto)  # only when no file-scope declaration exists yet
     if keep:
         # right above the draft: everything earlier in the TU (m2c typedefs etc.) is visible

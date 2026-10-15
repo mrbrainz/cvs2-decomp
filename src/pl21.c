@@ -354,7 +354,7 @@ s32 cmd_bgoro_ck(s32);
 s32 cmd_burai_ck(s32);
 s32 cmd_densetu_ck();
 s32 cmd_fgoro_ck(s32);
-M2C_UNK cmd_gc21_ck(s32);
+s32 cmd_gc21_ck();
 s32 cmd_hadou_ck_00233EF0(s32);
 s32 cmd_provoke_ck_00234150(s32);
 s32 cmd_senpu_ck_00233F90(s32);
@@ -387,7 +387,24 @@ s32 cmd_sp_hadou_ck_00233BF0(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl21", cmd_sp_syoryu_ck_00233CA0);
 
-INCLUDE_ASM("asm/nonmatchings/pl21", cmd_gc21_ck);
+s32 cmd_gc_check();
+M2C_UNK pl_gc_set(s32);
+s32 pl_sp_ok_ck3(s32);
+s32 cmd_gc21_ck(s32 arg0) {
+    if (M2C_FIELD(arg0, s8 *, 0x1F1) == 1) {
+        if (cmd_gc_check() == 1) {
+            if (pl_sp_ok_ck3(arg0) == 1) {
+                M2C_FIELD(arg0, s16 *, 0x200) = 0xC;
+                M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+                M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+                M2C_FIELD(arg0, s8 *, 0x142) = 1;
+                pl_gc_set(arg0);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl21", cmd_burai_ck);
 

@@ -261,7 +261,7 @@ void pl03_sit_k00(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl03", pl03_jatck_set);
 
-M2C_UNK cmd_gc03_ck(s32);
+s32 cmd_gc03_ck();
 s32 com_cfb_ck(s32);
 s32 com_prv_ck(s32);
 s32 com_snc_ck(s32);
@@ -277,7 +277,24 @@ void pl03_special_ck(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl03", em03_special_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl03", cmd_gc03_ck);
+s32 cmd_gc_check();
+M2C_UNK pl_gc_set(s32);
+s32 pl_sp_ok_ck3(s32);
+s32 cmd_gc03_ck(s32 arg0) {
+    if (M2C_FIELD(arg0, s8 *, 0x1F1) == 1) {
+        if (cmd_gc_check() == 1) {
+            if (pl_sp_ok_ck3(arg0) == 1) {
+                M2C_FIELD(arg0, s16 *, 0x200) = 6;
+                M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+                M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+                M2C_FIELD(arg0, s8 *, 0x142) = 1;
+                pl_gc_set(arg0);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl03", com_sss_ck);
 

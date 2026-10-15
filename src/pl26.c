@@ -306,7 +306,7 @@ INCLUDE_ASM("asm/nonmatchings/pl26", pl26_jatck_set);
 
 s32 cmd_arrow_ck(s32);
 s32 cmd_ball_ck(s32);
-M2C_UNK cmd_gc26_ck(s32);
+s32 cmd_gc26_ck();
 s32 cmd_provoke_ck_00244860(s32);
 s32 cmd_reflect_ck(s32);
 s32 cmd_sp_arrow_ck(s32);
@@ -354,7 +354,24 @@ s32 cmd_provoke_ck_00244860(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl26", cmd_gc26_ck);
+s32 cmd_gc_check();
+M2C_UNK pl_gc_set(s32);
+s32 pl_sp_ok_ck3(s32);
+s32 cmd_gc26_ck(s32 arg0) {
+    if (M2C_FIELD(arg0, s8 *, 0x1F1) == 1) {
+        if (cmd_gc_check() == 1) {
+            if (pl_sp_ok_ck3(arg0) == 1) {
+                M2C_FIELD(arg0, s16 *, 0x200) = 0xA;
+                M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+                M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+                M2C_FIELD(arg0, s8 *, 0x142) = 1;
+                pl_gc_set(arg0);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 s32 em26_special_ck();
 s32 em26_special_ck(void *arg0) {

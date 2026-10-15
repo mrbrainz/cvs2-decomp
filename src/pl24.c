@@ -374,7 +374,7 @@ INCLUDE_ASM("asm/nonmatchings/pl24", pl24_jatck_set);
 
 s32 cmd_delta2_ck(s32);
 s32 cmd_delta_ck(s32);
-M2C_UNK cmd_gc24_ck(s32);
+s32 cmd_gc24_ck();
 s32 cmd_hayagake_ck(s32);
 s32 cmd_izuna_ck(s32);
 s32 cmd_provoke_ck_0023CA10(s32);
@@ -448,7 +448,24 @@ s32 cmd_provoke_ck_0023CA10(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", cmd_gc24_ck);
+s32 cmd_gc_check();
+M2C_UNK pl_gc_set(s32);
+s32 pl_sp_ok_ck3(s32);
+s32 cmd_gc24_ck(s32 arg0) {
+    if (M2C_FIELD(arg0, s8 *, 0x1F1) == 1) {
+        if (cmd_gc_check() == 1) {
+            if (pl_sp_ok_ck3(arg0) == 1) {
+                M2C_FIELD(arg0, s16 *, 0x200) = 9;
+                M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+                M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+                M2C_FIELD(arg0, s8 *, 0x142) = 1;
+                pl_gc_set(arg0);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl24", em24_special_ck);
 

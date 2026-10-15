@@ -25,7 +25,26 @@ INCLUDE_ASM("asm/nonmatchings/check_19A440", nfSearch);
 
 INCLUDE_ASM("asm/nonmatchings/check_19A440", check_code);
 
-INCLUDE_ASM("asm/nonmatchings/check_19A440", check_ascii);
+s32 check_ascii();
+s32 check_ascii(s32 arg0) {
+    s32 temp_v1;
+    s32 var_v0;
+
+    temp_v1 = arg0 & 0xFF;
+    if (temp_v1 < 0x60) {
+        var_v0 = temp_v1 + 0x7FFF + 0x520;
+        return var_v0 & 0xFFFF;
+    }
+    if (temp_v1 < 0x80) {
+        var_v0 = temp_v1 + 0x7FFF + 0x521;
+        return var_v0 & 0xFFFF;
+    }
+    if (temp_v1 == 0xA5) {
+        return 0x85A3;
+    }
+    var_v0 = temp_v1 + 0x7FFF + 0x4FF;
+    return var_v0 & 0xFFFF;
+}
 
 void nfSetColor();
 void nfSetColor(PLW *wk) {

@@ -284,7 +284,7 @@ void pl08_sit_k02(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl08", pl08_jatck_set);
 
-M2C_UNK cmd_gc08_ck(s32);
+s32 cmd_gc08_ck();
 s32 com_bakuchu(s32);
 s32 com_bakuten(s32);
 s32 com_barcelona(s32);
@@ -302,7 +302,24 @@ void pl08_special_ck(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", cmd_gc08_ck);
+s32 cmd_gc_check();
+M2C_UNK pl_gc_set(s32);
+s32 pl_sp_ok_ck3(s32);
+s32 cmd_gc08_ck(s32 arg0) {
+    if (M2C_FIELD(arg0, s8 *, 0x1F1) == 1) {
+        if (cmd_gc_check() == 1) {
+            if (pl_sp_ok_ck3(arg0) == 1) {
+                M2C_FIELD(arg0, s16 *, 0x200) = 0xE;
+                M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+                M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+                M2C_FIELD(arg0, s8 *, 0x142) = 1;
+                pl_gc_set(arg0);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl08", com_lv3red);
 
@@ -952,7 +969,22 @@ void pl08_sp81(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp82);
+extern struct { s32 a; s32 b; } sp8_irate_t[];
+void pl08_sp82();
+void pl08_sp82(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 0;
+        super_time_set(wk);
+        wk->vel_x = sp8_irate_t[wk->unk_142].a;
+        wk->acc_x = sp8_irate_t[wk->unk_142].b;
+        if (wk->dir != 0) {
+            wk->vel_x = -wk->vel_x;
+            wk->acc_x = -wk->acc_x;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp83);
 

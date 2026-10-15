@@ -1476,7 +1476,18 @@ void down_esc_set(PLW *wk) {
     auto_grd_time_set(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", sp_gauge_up_ck);
+s32 cmd_HH_check();
+s32 sp_gauge_up_ck();
+s32 sp_gauge_up_ck(PLW *arg0) {
+    if (arg0->unk_549 == 0) {
+        if (arg0->unk_1E9 == 3) {
+            if ((cmd_HH_check() == 1) && (arg0->unk_157 == 0) && (arg0->unk_208 == 0)) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", sp_gauge_up_set);
 
@@ -1691,7 +1702,18 @@ void joke_ck(PLW *wk) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", oricom_ck);
+s32 cmd_HH_check();
+s32 oricom_ck();
+s32 oricom_ck(void *arg0) {
+    if (M2C_FIELD(arg0, s8 *, 0x1E9) == 1) {
+        if (M2C_FIELD(arg0, s8 *, 0x549) == 0) {
+            if ((cmd_HH_check() == 1) && (M2C_FIELD(arg0, s16 *, 0x1E2) == 0x90)) {
+                return oricom_ok_ck(arg0);
+            }
+        }
+    }
+    return 0;
+}
 
 void pl_oricom_set();
 void pl_oricom_set(PLW *wk) {
@@ -1704,7 +1726,17 @@ void pl_oricom_set(PLW *wk) {
     wk->unk_1AF = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", max_start_ck);
+s32 max_start_ck();
+s32 max_start_ck(PLW *arg0) {
+    if (arg0->unk_1E9 == 4) {
+        if (arg0->unk_549 == 0) {
+            if ((arg0->unk_208 == 0) && (cmd_HH_check() == 1) && (arg0->unk_1E2 >= 0x48)) {
+                return max_start_ok_ck(arg0);
+            }
+        }
+    }
+    return 0;
+}
 
 void max_start_set();
 void max_start_set(PLW *wk) {
@@ -1728,7 +1760,19 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_super_set);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_gc_set);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_gc_roll_ck);
+s32 cmd_gc_r_check();
+s32 pl_sp_ok_ck3(void *);
+s32 pl_gc_roll_ck();
+s32 pl_gc_roll_ck(void *arg0) {
+    if (M2C_FIELD(arg0, s8 *, 0x1F2) == 1) {
+        if (cmd_gc_r_check() == 1) {
+            if (pl_sp_ok_ck3(arg0) == 1) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_gc_roll_set);
 

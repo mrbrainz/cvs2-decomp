@@ -9,7 +9,34 @@ void dm23_work_mov00();
 s32 Push_work();
 void dm23_work_die();
 
-INCLUDE_ASM("asm/nonmatchings/dm23", Dm23_set);
+void draw_dm23();
+extern void (*dm23_main_jmp__38[])();
+s32 Dm23_set();
+s32 Dm23_set(void) {
+    s32 var_a0;
+
+    dm23_main_jmp__38[Sys->unk_000[7]]();
+    if (Sys->unk_000[7] == 0) {
+        return 1;
+    }
+    if (M2C_FIELD(Sys, s16 *, 0xA) == 0) {
+        if (M2C_FIELD(Sys, s16 *, 0x10) < 3) {
+            var_a0 = 1;
+        } else {
+            var_a0 = 2;
+        }
+        if (CheckDemoCut(var_a0) != 0) {
+            Sys->unk_000[7] = 3;
+        }
+    }
+    if (M2C_FIELD(Sys, s8 *, 0x177) == 0) {
+        Work_move(5);
+        Work_move(3);
+        Work_move(6);
+    }
+    GameTransSet((s32 *) draw_dm23);
+    return 0;
+}
 
 M2C_UNK dm23_cam_init();
 M2C_UNK dm23_mes_init();

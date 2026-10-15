@@ -27,15 +27,137 @@ INCLUDE_ASM("asm/nonmatchings/pshl15", ps2McFormat);
 
 INCLUDE_ASM("asm/nonmatchings/pshl15", ps2McOpen);
 
-INCLUDE_ASM("asm/nonmatchings/pshl15", ps2McClose);
+s32 sceMcClose(s32);
+extern s32 Ps2_card_work[];
+s32 ps2McClose();
+s32 ps2McClose(s32 arg0) {
+    s32 var_s0;
 
-INCLUDE_ASM("asm/nonmatchings/pshl15", ps2McSeek);
+    if (Ps2_card_work[1] != 0) {
+        return -1;
+    }
+    var_s0 = 0;
+loop_3:
+    if (sceMcClose(arg0) == 0) {
+        Ps2_card_work[1] = 3;
+        Ps2_card_work[9] = arg0;
+        if (Ps2_card_work[0] == 0) {
+            Ps2_card_work[0] = 5;
+        }
+        return 0;
+    }
+    var_s0 += 1;
+    if (var_s0 >= 5) {
+        return -1;
+    }
+    goto loop_3;
+}
 
-INCLUDE_ASM("asm/nonmatchings/pshl15", ps2McRead);
+s32 sceMcSeek(s32, s32, s32);
+s32 ps2McSeek();
+s32 ps2McSeek(s32 arg0, s32 arg1, s32 arg2) {
+    s32 var_s0;
 
-INCLUDE_ASM("asm/nonmatchings/pshl15", ps2McWrite);
+    if (Ps2_card_work[1] != 0) {
+        return -1;
+    }
+    var_s0 = 0;
+loop_3:
+    if (sceMcSeek(arg0, arg1, arg2) == 0) {
+        Ps2_card_work[1] = 4;
+        Ps2_card_work[9] = arg0;
+        Ps2_card_work[10] = arg1;
+        Ps2_card_work[11] = arg2;
+        if (Ps2_card_work[0] == 0) {
+            Ps2_card_work[0] = 5;
+        }
+        return 0;
+    }
+    var_s0 += 1;
+    if (var_s0 >= 5) {
+        return -1;
+    }
+    goto loop_3;
+}
 
-INCLUDE_ASM("asm/nonmatchings/pshl15", ps2McFlush);
+s32 sceMcRead(s32, s32, s32);
+s32 ps2McRead();
+s32 ps2McRead(s32 arg0, s32 arg1, s32 arg2) {
+    s32 var_s0;
+
+    if (Ps2_card_work[1] != 0) {
+        return -1;
+    }
+    var_s0 = 0;
+loop_3:
+    if (sceMcRead(arg0, arg1, arg2) == 0) {
+        Ps2_card_work[1] = 5;
+        Ps2_card_work[9] = arg0;
+        Ps2_card_work[12] = arg1;
+        Ps2_card_work[13] = arg2;
+        if (Ps2_card_work[0] == 0) {
+            Ps2_card_work[0] = 5;
+        }
+        return 0;
+    }
+    var_s0 += 1;
+    if (var_s0 >= 5) {
+        return -1;
+    }
+    goto loop_3;
+}
+
+s32 sceMcWrite(s32, s32, s32);
+s32 ps2McWrite();
+s32 ps2McWrite(s32 arg0, s32 arg1, s32 arg2) {
+    s32 var_s0;
+
+    if (Ps2_card_work[1] != 0) {
+        return -1;
+    }
+    var_s0 = 0;
+loop_3:
+    if (sceMcWrite(arg0, arg1, arg2) == 0) {
+        Ps2_card_work[1] = 6;
+        Ps2_card_work[9] = arg0;
+        Ps2_card_work[12] = arg1;
+        Ps2_card_work[13] = arg2;
+        if (Ps2_card_work[0] == 0) {
+            Ps2_card_work[0] = 5;
+        }
+        return 0;
+    }
+    var_s0 += 1;
+    if (var_s0 >= 5) {
+        return -1;
+    }
+    goto loop_3;
+}
+
+s32 sceMcFlush(s32);
+s32 ps2McFlush();
+s32 ps2McFlush(s32 arg0) {
+    s32 var_s0;
+
+    if (Ps2_card_work[1] != 0) {
+        return -1;
+    }
+    var_s0 = 0;
+loop_3:
+    if (sceMcFlush(arg0) == 0) {
+        Ps2_card_work[1] = 0xA;
+        Ps2_card_work[9] = arg0;
+        if (Ps2_card_work[0] == 0) {
+            Ps2_card_work[0] = 5;
+        }
+        return 0;
+    }
+    var_s0 += 1;
+    if (var_s0 >= 5) {
+        return -1;
+    }
+    goto loop_3;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl15", ps2McDelete);
 

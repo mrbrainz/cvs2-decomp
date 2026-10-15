@@ -333,7 +333,7 @@ void pl2b_sit_k02(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_jatck_set);
 
-M2C_UNK cmd_gc2b_ck(s32);
+s32 cmd_gc2b_ck();
 s32 cmd_hadou_ck_00254090(s32);
 s32 cmd_nise_ck(s32);
 s32 cmd_provoke_ck_00254260(s32);
@@ -374,7 +374,24 @@ s32 cmd_provoke_ck_00254260(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2b", cmd_gc2b_ck);
+s32 cmd_gc_check();
+M2C_UNK pl_gc_set(s32);
+s32 pl_sp_ok_ck3(s32);
+s32 cmd_gc2b_ck(s32 arg0) {
+    if (M2C_FIELD(arg0, s8 *, 0x1F1) == 1) {
+        if (cmd_gc_check() == 1) {
+            if (pl_sp_ok_ck3(arg0) == 1) {
+                M2C_FIELD(arg0, s16 *, 0x200) = 7;
+                M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+                M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+                M2C_FIELD(arg0, s8 *, 0x142) = 1;
+                pl_gc_set(arg0);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2b", em2b_special_ck);
 
