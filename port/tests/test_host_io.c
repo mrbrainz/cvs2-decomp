@@ -15,6 +15,7 @@ int sceMcSeek(int, int, int); int sceMcClose(int); int sceMcDelete(int, int, con
 int sceMcGetDir(int, int, const char *, unsigned, int, void *);
 int scePadRead(int, int, unsigned char *); int sceCdReadClock(unsigned char *);
 int sceOpen(const char *, int); int sceWrite(int, const void *, int); int sceLseek(int, int, int); int sceClose(int);
+int flFileWrite(const char *, const void *, int); int flFileAppend(const char *, const void *, int);
 
 static int fails;
 #define CHECK(c) do { if (!(c)) { fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #c); fails++; } } while (0)
@@ -120,6 +121,19 @@ static void test_fileio_pad_clock(const char *dir) {
     CHECK(sceCdReadClock(clk) == 1 && (clk[6] >> 4) <= 1 && (clk[6] & 0xF) <= 9);
 }
 
+/* flFileWrite/flFileAppend: "cdrom0:" + upper-cased name + ";1" under the disc dir. */
+static void test_flfile(const char *dir) {
+    char path[512], back[16]; FILE *f;
+    CHECK(flFileWrite("dump.bin", "abc", 3) == 1);
+    CHECK(flFileAppend("Dump.Bin", "de", 2) == 1);
+    CHECK(flFileWrite("dump.bin", "XY", 2) == 1 && flFileAppend("dump.bin", "Z", 1) == 1); /* write truncates */
+    snprintf(path, sizeof path, "%s/DUMP.BIN", dir);
+    f = fopen(path, "rb");
+    CHECK(f && fread(back, 1, sizeof back, f) == 3 && !memcmp(back, "XYZ", 3)); if (f) fclose(f);
+    CHECK(flFileAppend("missing.bin", "q", 1) == 0); /* append does not create */
+    CHECK(flFileWrite("nodir/x.bin", "q", 1) == 0);
+}
+
 int main(void) {
     char tmpl[] = "/tmp/porttestXXXXXX", save[600];
     char *dir = mkdtemp(tmpl);
@@ -129,6 +143,7 @@ int main(void) {
     test_afs(dir);
     test_mc();
     test_fileio_pad_clock(dir);
+    test_flfile(dir);
     test_real_disc();
     printf(fails ? "%d FAILED\n" : "all host I/O tests passed\n", fails);
     return fails != 0;

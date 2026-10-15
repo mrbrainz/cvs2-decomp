@@ -130,6 +130,26 @@ int sceClose(int fd) { return close(fd) < 0 ? -errno : 0; }
 int sceLseek(int fd, int off, int whence) { off_t r = lseek(fd, off, whence); return r < 0 ? -errno : (int)r; }
 int sceWrite(int fd, const void *buf, int n) { ssize_t r = write(fd, buf, (size_t)n); return r < 0 ? -errno : (int)r; }
 
+/* ---- flib file helpers (asm: flps2dmasend flFileWrite / flFileAppend) ----
+   Both build "cdrom0:" + strupr(name) + ";1" and return 1, or 0 if the open fails (write result ignored).
+   flFileWrite opens 0x602 (WRONLY|CREAT|TRUNC). flFileAppend opens 0x100 (APPEND, no access bits; on the
+   PS2 cdrom0: is read-only anyway) then sceLseek(fd, 0, SEEK_END). The host adds WRONLY so append works;
+   like the original it does not create a missing file. */
+static int fl_file_put(const char *name, const void *buf, int size, int append) {
+    char path[0x800]; char *p; int fd;
+    snprintf(path, sizeof path, "cdrom0:%s", name);
+    for (p = path + 7; *p; p++) *p = (char)toupper((unsigned char)*p);
+    strncat(path, ";1", sizeof path - strlen(path) - 1);
+    fd = sceOpen(path, append ? SCE_APPEND | SCE_WRONLY : SCE_WRONLY | SCE_CREAT | SCE_TRUNC);
+    if (fd < 0) return 0;
+    if (append) sceLseek(fd, 0, SEEK_END);
+    sceWrite(fd, buf, size);
+    sceClose(fd);
+    return 1;
+}
+int flFileWrite(const char *name, const void *buf, int size) { return fl_file_put(name, buf, size, 0); }
+int flFileAppend(const char *name, const void *buf, int size) { return fl_file_put(name, buf, size, 1); }
+
 /* ---- memory card: <save>/mc<port>/<path>; async calls finish at once, sceMcSync reports them ---- */
 enum { MC_FUNC_NONE = 0, MC_EXEC_FINISH = 1, MC_EXEC_IDLE = -1 };
 #define MC_FD_MAX 8

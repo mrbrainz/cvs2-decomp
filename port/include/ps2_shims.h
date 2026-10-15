@@ -105,6 +105,8 @@ int tarPADInit();
 int tarPADRead();
 int flPADWorkClear();
 int flPADACRConf();
+int flFileWrite();
+int flFileAppend();
 
 /* tamsnd */
 int ps2TamsndModuleInit();

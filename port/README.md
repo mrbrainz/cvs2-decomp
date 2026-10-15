@@ -58,3 +58,4 @@ First run (2026-10-15): 568/570 TUs compile, 5357 matched C functions, 8409 stil
 - Prototypes in ps2_shims.h are unprototyped `()` so they never clash with m2c declarations;
   argument types are not checked.
 - Calls made only from asm are not visible, so the list grows as more functions are matched.
+- `FLIB.md`: survey of the fl* middleware layer (groups, decompiled status, shim order).
