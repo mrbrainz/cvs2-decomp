@@ -20,7 +20,7 @@ SHIM_OBJS := $(patsubst shims/%.c,$(BUILD)/shims/%.o,$(SHIM_SRCS))
 
 all: report
 
-$(BUILD)/shims/%.o: shims/%.c include/port_log.h include/port_host.h include/port_pad.h include/port_mc.h include/port_gfx.h include/port_asset.h
+$(BUILD)/shims/%.o: shims/%.c include/port_log.h include/port_host.h include/port_pad.h include/port_mc.h include/port_gfx.h include/port_asset.h include/port_snd.h
 	@mkdir -p $(dir $@)
 	$(CC) $(SHIM_CFLAGS) -c $< -o $@
 
@@ -79,6 +79,13 @@ spritetest: $(BUILD)/sprite_test
 	./$(BUILD)/sprite_test $(SS) $(FIRST) $(COUNT)
 
 $(BUILD)/sprite_test: tools/sprite_test.c $(BUILD)/libport_shims.a
+	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
+
+# Audio: `make sndtest` plays AFS00 BGM 0 (SND=n SECS=s); PORT_HEADLESS=1 checks a rendered second instead.
+sndtest: $(BUILD)/snd_test
+	PORT_DISC_DIR=$${PORT_DISC_DIR:-../disc/PS2} ./$(BUILD)/snd_test $(or $(SND),0) $(or $(SECS),5)
+
+$(BUILD)/snd_test: tools/snd_test.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
 
 clean:

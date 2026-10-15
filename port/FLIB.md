@@ -302,3 +302,9 @@ cache table 0x900, 48 texture handles, 16 palette handles} (system-memory handle
   Headless PPM dump (`PORT_HEADLESS=1 sprite_test FILE first 1 1 1 out.ppm`) vs ss.py frames/NNNN.png: frames 0, 1, 7, 50,
   100..585 pixel-identical, no stray pixels; no shim bugs found. Not yet checked: cache churn over long runs (full
   cache -> slot 0), flips/pal arg on real data, flUpdateSSPalette on real data.
+
+## Audio (host_snd.c, port_snd.h; `make sndtest [SND=n SECS=s]`, PORT_HEADLESS=1 = offline check)
+Sound is game-side sd*N (asm, sceusbkbsetreadmode TU, 0x3045B0..0x304B2C) over ADXT (CRI) for BGM and tmsndRequest (Tamsoft, IOP) for SE/voice.
+- sdStreamStartN 0x3046E0 (n): ADXT_Pause/Stop(adxt), ADXT_StartAfs(adxt, 0, adx_tbl[n]) (adx_tbl 0x3B4170: n for 0..37), sdStrVolumeSetN(0x7F). sdStreamStopN 0x304810, sdStreamPauseN -> ADXT_Pause. sdStrVolumeSetN 0x304980: ADXT_SetOutVol(adxt, ADX_VolumeTbl[v&0x7F]) (0x3B4280, 0.1 dB; host approximates -3*(127-v)). sdRequestN 0x304660 -> tmsndRequest(slot, id) (id remap for slots 3/4, +4 when id >= 0x80). sdInitN loads packs 0x10000/1 into slots 1/5. Adx_init: ADXT_Init, EntryErrFunc, Create, SetAutoRcvr, adxLoadPT.
+- Shimmed: ADXT_Init/Create/StartAfs/Stop/Pause/SetOutVol/GetStat/SetOutputMono/SetAutoRcvr/EntryErrFunc, ps2CriadxInit, ADXPS2_ExecVint, sdStreamStart/Stop/PauseN, sdStrVolumeSetN. Streams decode whole on StartAfs (ADX type 3, v3 loop block at 0x18, end inclusive); mixer 16 voices, 48 kHz stereo, SDL2 callback.
+- Not done: SE (sdRequestN/tmsnd sequences; `port_pack_vag` decodes a pack VAG but the TSDRTseq id->VAG mapping is unread), fades, voice loads. sndtest audible playback not checked by ear (headless peak check only).
