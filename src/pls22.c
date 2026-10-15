@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 s32 Push_work();
 void pls22_ers();
 
@@ -82,4 +83,10 @@ void pls22_mov2(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls22", pls22_init_comn);
 
-INCLUDE_ASM("asm/nonmatchings/pls22", pls22_char_set);
+void pls22_char_set();
+void pls22_char_set(PLW *arg0, s32 arg1) {
+    u8 *temp_v1;
+
+    temp_v1 = arg0->owner->cd->anim;
+    ef_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 0xC), arg1);
+}

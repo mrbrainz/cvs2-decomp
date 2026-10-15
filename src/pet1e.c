@@ -80,7 +80,15 @@ INCLUDE_ASM("asm/nonmatchings/pet1e", mv03_01);
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv03_02);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_mv04);
+extern void (*pet1e_mv04_jmp__217[])();
+void pet1e_mv04();
+void pet1e_mv04(void *arg0, void *arg1) {
+    if ((M2C_FIELD(arg1, s8 *, 4) != 1) || (M2C_FIELD(arg1, s8 *, 5) != 0)) {
+        action_set(arg0, 2);
+        return;
+    }
+    pet1e_mv04_jmp__217[M2C_FIELD(arg0, s8 *, 6)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv04_00);
 
@@ -88,7 +96,15 @@ INCLUDE_ASM("asm/nonmatchings/pet1e", mv04_01);
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv04_02);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_mv05);
+extern void (*pet1e_mv05_jmp__246[])();
+void pet1e_mv05();
+void pet1e_mv05(void *arg0, void *arg1) {
+    if ((M2C_FIELD(arg1, s8 *, 4) != 1) || (M2C_FIELD(arg1, s8 *, 5) != 0)) {
+        action_set(arg0, 2);
+        return;
+    }
+    pet1e_mv05_jmp__246[M2C_FIELD(arg0, s8 *, 6)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv05_00);
 

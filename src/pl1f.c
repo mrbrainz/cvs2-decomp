@@ -91,7 +91,28 @@ void pl1f_appear2(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_atck);
+extern void (*pl1f_nk_tbl__100[2])();
+extern void (*pl1f_np_tbl__99[])();
+extern void (*pl1f_sk_tbl__102[2])();
+extern void (*pl1f_sp_tbl__101[2])();
+void pl1f_atck();
+void pl1f_atck(PLW *wk) {
+    if ((u8) wk->unk_1F8[0] == 0) {
+        wk->unk_1B7 = 0;
+        if ((u8) wk->unk_1F8[1] == 0) {
+            pl1f_np_tbl__99[wk->step]();
+            return;
+        }
+        pl1f_nk_tbl__100[wk->step]();
+        return;
+    }
+    wk->unk_1B7 = 1;
+    if ((u8) wk->unk_1F8[1] == 0) {
+        pl1f_sp_tbl__101[wk->step]();
+        return;
+    }
+    pl1f_sk_tbl__102[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_nml_p00);
 
@@ -185,7 +206,12 @@ void pl1f_sp1(PLW *wk) {
     pl1f_sp1_tbl__390[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp10);
+void pl1f_sp10();
+void pl1f_sp10(PLW *wk) {
+    wk->step += 1;
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 6);
+}
 
 void pl1f_sp11();
 void pl1f_sp11(PLW *wk) {
@@ -222,7 +248,23 @@ void pl1f_sp30(PLW *wk) {
     pl_char_set(wk, 2, 0xA);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp31);
+void pl1f_sp31();
+void pl1f_sp31(PLW *wk) {
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        if (catch_check(wk, 0x20) == 1) {
+            wk->step += 1;
+            super_add(wk, 4);
+            pl_char_set(wk, 2, 0xB);
+            pl_catch_sd(wk);
+            ok_catch(wk);
+            return;
+        }
+        wk->step = 4;
+        return;
+    }
+    pl_char_move(wk);
+}
 
 M2C_UNK dm_cnt_calc(PLW *, PLW *);
 void pl1f_sp32();
@@ -449,7 +491,15 @@ void pl1f_sp7(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp70);
 
-INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp71);
+void pl1f_sp71();
+void pl1f_sp71(PLW *wk) {
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 1;
+        pl_spcom_ef(wk, -0x10, 0x29);
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp72);
 

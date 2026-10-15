@@ -60,11 +60,37 @@ INCLUDE_ASM("asm/nonmatchings/ge", mode_edit_0000);
 
 INCLUDE_ASM("asm/nonmatchings/ge", mode_edit_0001);
 
-INCLUDE_ASM("asm/nonmatchings/ge", mode_edit_0002);
+M2C_UNK gr_menu_set03();
+extern s8 ge_no;
+void mode_edit_0002();
+void mode_edit_0002(void) {
+    if (M2C_FIELD(Sys, s16 *, 0xA) != 0) {
+        M2C_FIELD(Sys, s16 *, 0xA) -= 1;
+        return;
+    }
+    Sys->unk_000[4] += 1;
+    M2C_FIELD(Sys, s16 *, 0xA) = 0x15;
+    screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 0xA), 0);
+    ge_no = 0;
+    gr_menu_set03();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", mode_edit_0003);
 
-INCLUDE_ASM("asm/nonmatchings/ge", mode_edit_0004);
+M2C_UNK gr_menu_set04();
+void mode_edit_0004();
+void mode_edit_0004(void) {
+    if (M2C_FIELD(Sys, s16 *, 0xA) != 0) {
+        M2C_FIELD(Sys, s16 *, 0xA) -= 1;
+        return;
+    }
+    Sys->unk_000[4] += 1;
+    M2C_FIELD(Sys, s16 *, 0xA) = 0x15;
+    screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 0xA), 0);
+    M2C_FIELD(Sys, s16 *, 0xE) = 0;
+    ge_no = 0;
+    gr_menu_set04();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", mode_edit_0005);
 
@@ -78,7 +104,12 @@ INCLUDE_ASM("asm/nonmatchings/ge", ge_window_set);
 
 INCLUDE_ASM("asm/nonmatchings/ge", ge_warning_disp);
 
-INCLUDE_ASM("asm/nonmatchings/ge", mode_edit_0008);
+void mode_edit_0008();
+void mode_edit_0008(void) {
+    Sys->unk_000[4] += 1;
+    M2C_FIELD(Sys, s16 *, 0xA) = 0x15;
+    screen_fade_set(-1, 0x14, 1);
+}
 
 void mode_edit_0009();
 void mode_edit_0009(void) {

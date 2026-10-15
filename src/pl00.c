@@ -189,7 +189,28 @@ void vs13_appear4(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl00", pl00_atck);
+extern void (*pl00_nk_tbl__185[])();
+extern void (*pl00_np_tbl__184[])();
+extern void (*pl00_sk_tbl__187[2])();
+extern void (*pl00_sp_tbl__186[2])();
+void pl00_atck();
+void pl00_atck(PLW *wk) {
+    if ((u8) wk->unk_1F8[0] == 0) {
+        wk->unk_1B7 = 0;
+        if ((u8) wk->unk_1F8[1] == 0) {
+            pl00_np_tbl__184[wk->step]();
+            return;
+        }
+        pl00_nk_tbl__185[wk->step]();
+        return;
+    }
+    wk->unk_1B7 = 1;
+    if ((u8) wk->unk_1F8[1] == 0) {
+        pl00_sp_tbl__186[wk->step]();
+        return;
+    }
+    pl00_sk_tbl__187[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl00", pl00_nml_p00);
 
@@ -360,7 +381,36 @@ void pl00_sp2(PLW *wk) {
     pl00_sp2_tbl__544[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl00", pl00_sp20);
+void pl00_sp20();
+void pl00_sp20(PLW *wk) {
+    u8 temp_a0;
+
+    wk->step += 1;
+    wk->unk_157 = 1;
+    wk->unk_195[3] = 1;
+    ef_jmp_set(wk);
+    wk->unk_094 = 0x40000;
+    wk->unk_098 = 0;
+    wk->unk_09C = -0x6000;
+    temp_a0 = wk->unk_142;
+    switch (temp_a0) {                              /* irregular */
+    case 0:
+        wk->unk_090 = 0x28000;
+        M2C_FIELD(wk, s16 *, 0x1C) = 0;
+        break;
+    case 1:
+        wk->unk_090 = 0x32000;
+        M2C_FIELD(wk, s16 *, 0x1C) = 2;
+        break;
+    case 2:
+        wk->unk_090 = 0x3C000;
+        M2C_FIELD(wk, s16 *, 0x1C) = 3;
+        break;
+    }
+    rate_x_dir(wk);
+    super_add(wk, 4);
+    pl_char_set(wk, 2, 0xC);
+}
 
 void pl00_sp21();
 void pl00_sp21(PLW *wk) {
@@ -482,7 +532,15 @@ void pl00_sp40(PLW *wk) {
     pl_char_set(wk, 2, 0x1D);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl00", pl00_sp41);
+void pl00_sp41();
+void pl00_sp41(PLW *wk) {
+    if (wk->frm_02 != 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 1;
+        pl_spcom_ef(wk, 0xD, 0x46);
+    }
+    pl_char_move(wk);
+}
 
 M2C_UNK shl_super_time_set(PLW *);
 void pl00_sp42();
@@ -520,7 +578,15 @@ void pl00_sp5(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl00", pl00_sp50);
 
-INCLUDE_ASM("asm/nonmatchings/pl00", pl00_sp51);
+void pl00_sp51();
+void pl00_sp51(PLW *wk) {
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 1;
+        pl_spcom_ef(wk, 0x28, 0x1D);
+    }
+    pl_char_move(wk);
+}
 
 M2C_UNK super_time_set(PLW *);
 void pl00_sp52();

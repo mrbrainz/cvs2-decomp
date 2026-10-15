@@ -13,7 +13,30 @@ s32 auto_load();
 void demo_auto();
 void battle_type_disp();
 
-INCLUDE_ASM("asm/nonmatchings/demo", MainDemo);
+s32 CS_SoftResetCheck(M2C_UNK);
+extern u16 Psw[];
+extern void (*main_demo_jmp__38[])();
+void MainDemo();
+void MainDemo(void) {
+    s8 temp_a1;
+
+    main_demo_jmp__38[Sys->unk_000[1]]();
+    Rnd();
+    if ((CS_SoftResetCheck(0) == 0) && (Sys->unk_030 == 0x40)) {
+        if (!(Psw[2] & 0x8000)) {
+            if (Psw[12] & 0x8000) {
+                goto block_5;
+            }
+        } else {
+block_5:
+            temp_a1 = Sys->unk_000[1];
+            if ((temp_a1 != 6) && (temp_a1 != 7) && (temp_a1 != 8) && (temp_a1 != 9) && (temp_a1 != 0xA) && (temp_a1 != 5) && (temp_a1 != 0xB)) {
+                Sys->unk_000[1] = 5;
+                Sys->unk_000[2] = 0;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/demo", demo_init);
 

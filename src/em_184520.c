@@ -638,7 +638,16 @@ void if_read61(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", if_read62);
+extern u8 d5_w;
+void if_read62();
+void if_read62(PLW *wk) {
+    wk->unk_4A5 -= 1;
+    d5_w = d6_w;
+    d5_w = (s8) d5_w - (s8) wk->unk_4A5;
+    if ((s8) d5_w != 1) {
+        if_read_sub(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", if_read7);
 

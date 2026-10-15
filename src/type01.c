@@ -69,7 +69,37 @@ void type02_move_002A7120(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/type01", type02_int_002A7140);
 
-INCLUDE_ASM("asm/nonmatchings/type01", type02_mov_002A72A0);
+void type02_mov_002A72A0();
+void type02_mov_002A72A0(void *arg0) {
+    u8 temp_v1;
+    void *temp_s1;
+
+    temp_s1 = M2C_FIELD(arg0, void **, 0x18);
+    if (pshl_hit_stop_ck() == 0) {
+        shell_char_move(arg0);
+        if (M2C_FIELD(temp_s1, u8 *, 0x3C2) != 0) {
+            M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+            M2C_FIELD(arg0, s8 *, 2) = 0;
+            M2C_FIELD(arg0, s8 *, 0) = 2;
+            return;
+        }
+        temp_v1 = M2C_FIELD(arg0, u8 *, 0x21);
+        switch (temp_v1) {                          /* irregular */
+        case 0:
+            if ((M2C_FIELD(temp_s1, s8 *, 4) != 1) || (M2C_FIELD(temp_s1, s8 *, 5) != 0) || (M2C_FIELD(temp_s1, s8 *, 6) != 7)) {
+                M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+                M2C_FIELD(arg0, s8 *, 0) = 2;
+                return;
+            }
+            break;
+        case 1:
+            if ((M2C_FIELD(temp_s1, s8 *, 4) != 1) || (M2C_FIELD(temp_s1, s8 *, 5) != 7)) {
+                M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+            }
+            break;
+        }
+    }
+}
 
 extern void (*type03_move_jmp_tbl__170[])();
 void type03_move_002A7390();

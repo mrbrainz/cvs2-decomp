@@ -21,7 +21,19 @@ INCLUDE_ASM("asm/nonmatchings/move_2788C0", type_0000_00278A60);
 
 INCLUDE_ASM("asm/nonmatchings/move_2788C0", pos_set_00);
 
-INCLUDE_ASM("asm/nonmatchings/move_2788C0", move_0000);
+void move_0000();
+void move_0000(PLW *wk) {
+    PLW *temp_s1;
+    u8 *temp_v1;
+
+    temp_s1 = wk->owner;
+    wk->step += 1;
+    temp_v1 = temp_s1->cd->anim;
+    M2C_FIELD(wk, u8 **, 0xC0) = &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)];
+    ef_char_set(wk, M2C_FIELD(wk, u8 **, 0xC0), 5);
+    wk->dir = temp_s1->dir ^ 1;
+    pos_set_00(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/move_2788C0", move_0001);
 

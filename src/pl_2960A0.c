@@ -68,7 +68,24 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", oricom_ok_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", max_start_ok_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", super_ok_ck);
+s32 super_ok_ck();
+s32 super_ok_ck(PLW *wk) {
+    s32 var_s0;
+
+    var_s0 = 0;
+    if ((u8) wk->unk_1A6 == 0) {
+        var_s0 = 1;
+        if (wk->unk_157 != 0) {
+            return 0;
+        }
+        if (pl_sp_ok_ck_2(wk, 1, 1) == 0) {
+            return 0;
+        }
+        goto block_6;
+    }
+block_6:
+    return pl_sp_ok_ck_1(wk, var_s0);
+}
 
 s32 pl_sp_ok_ck_1(void *, M2C_UNK);
 s32 pl_sp_ok_ck_2(void *, M2C_UNK, M2C_UNK);
@@ -89,7 +106,24 @@ s32 super_ok_ck2(void *arg0) {
     return pl_sp_ok_ck_1(arg0, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_sp_ok_ck);
+s32 pl_sp_ok_ck();
+s32 pl_sp_ok_ck(void *arg0) {
+    s32 var_s0;
+
+    var_s0 = 0;
+    if (M2C_FIELD(arg0, u8 *, 0x1A6) == 0) {
+        var_s0 = 1;
+        if (M2C_FIELD(arg0, s8 *, 0x157) != 0) {
+            return 0;
+        }
+        if (pl_sp_ok_ck_2(arg0, 1, 0) == 0) {
+            return 0;
+        }
+        goto block_6;
+    }
+block_6:
+    return pl_sp_ok_ck_1(arg0, var_s0);
+}
 
 s32 pl_sp_ok_ck_1(void *, M2C_UNK);
 s32 pl_sp_ok_ck_2(void *, M2C_UNK, M2C_UNK);
@@ -236,7 +270,49 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_run0);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_run1);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_run2);
+M2C_UNK pl_atck_set(PLW *);
+s32 pl_escape_ck(PLW *);
+s32 pl_jump_ck(PLW *);
+s32 sp_gauge_up_ck(PLW *);
+M2C_UNK sp_gauge_up_set(PLW *);
+void rate_run2();
+void rate_run2(PLW *wk) {
+    pl_char_move(wk);
+    pl_rate_add_x(wk);
+    if (wk->unk_549 != 0) {
+        if (wk->unk_090 <= 0) {
+            if (wk->unk_098 <= 0) {
+                pl_to_normal(wk);
+            }
+        } else if (wk->unk_098 >= 0) {
+            pl_to_normal(wk);
+        }
+    } else {
+        if (pl_escape_ck(wk) == 1) {
+            pl_escape_set(wk);
+            return;
+        }
+        if (sp_gauge_up_ck(wk) == 1) {
+            sp_gauge_up_set(wk);
+            return;
+        }
+        if (pl_atck_ck(wk) == 1) {
+            pl_atck_set(wk);
+            return;
+        }
+        if (pl_jump_ck(wk) == 1) {
+            pl_jump_set(wk);
+            return;
+        }
+        if (wk->unk_090 <= 0) {
+            if (wk->unk_098 <= 0) {
+                pl_to_normal(wk);
+            }
+        } else if (wk->unk_098 >= 0) {
+            pl_to_normal(wk);
+        }
+    }
+}
 
 extern void (*rate_escape_tbl__1380[2])();
 void rate_escape();

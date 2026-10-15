@@ -117,7 +117,13 @@ INCLUDE_ASM("asm/nonmatchings/efct08", mask_mv0);
 
 INCLUDE_ASM("asm/nonmatchings/efct08", mask_mv1);
 
-INCLUDE_ASM("asm/nonmatchings/efct08", mask_char_set2);
+void mask_char_set2();
+void mask_char_set2(PLW *arg0, s32 arg1) {
+    u8 *temp_v1;
+
+    temp_v1 = arg0->owner->cd->anim;
+    ef_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), arg1 & 0xFFFF);
+}
 
 extern u8 efct08_nail_move[];
 s32 efct08_nail_set();
@@ -187,4 +193,10 @@ INCLUDE_ASM("asm/nonmatchings/efct08", nail_mv0);
 
 INCLUDE_ASM("asm/nonmatchings/efct08", nail_mv1);
 
-INCLUDE_ASM("asm/nonmatchings/efct08", nail_char_set2);
+void nail_char_set2();
+void nail_char_set2(PLW *arg0, s32 arg1) {
+    u8 *temp_v1;
+
+    temp_v1 = arg0->owner->cd->anim;
+    ef_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), arg1 & 0xFFFF);
+}

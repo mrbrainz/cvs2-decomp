@@ -346,7 +346,12 @@ void pl02_sp2(PLW *wk) {
     pl02_sp2_tbl__606[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sp20);
+void pl02_sp20();
+void pl02_sp20(PLW *wk) {
+    super_add(wk, 4);
+    wk->step += 1;
+    pl_char_set(wk, 2, wk->unk_142 + 0xD);
+}
 
 M2C_UNK pshl02_set(PLW *, M2C_UNK, M2C_UNK);
 void pl02_sp21();
@@ -455,7 +460,12 @@ void pl02_sp4(PLW *wk) {
     pl02_sp4_tbl__671[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sp40);
+void pl02_sp40();
+void pl02_sp40(PLW *wk) {
+    wk->step += 1;
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 0x11);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sp41);
 

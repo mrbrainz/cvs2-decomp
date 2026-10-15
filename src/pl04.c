@@ -98,7 +98,28 @@ void ty02_app04_001CDD40(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_atck);
+extern void (*pl04_nk_tbl__189[2])();
+extern void (*pl04_np_tbl__188[2])();
+extern void (*pl04_sk_tbl__191[2])();
+extern void (*pl04_sp_tbl__190[2])();
+void pl04_atck();
+void pl04_atck(PLW *wk) {
+    if ((u8) wk->unk_1F8[0] == 0) {
+        wk->unk_1B7 = 0;
+        if ((u8) wk->unk_1F8[1] == 0) {
+            pl04_np_tbl__188[wk->step]();
+            return;
+        }
+        pl04_nk_tbl__189[wk->step]();
+        return;
+    }
+    wk->unk_1B7 = 1;
+    if ((u8) wk->unk_1F8[1] == 0) {
+        pl04_sp_tbl__190[wk->step]();
+        return;
+    }
+    pl04_sk_tbl__191[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl04", pl04_nml_p00);
 
@@ -296,7 +317,12 @@ void pl04_sp2(PLW *wk) {
     pl04_sp2_tbl__521[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp20);
+void pl04_sp20();
+void pl04_sp20(PLW *wk) {
+    wk->step += 1;
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 8);
+}
 
 M2C_UNK pshl04_set(PLW *, M2C_UNK, M2C_UNK);
 void pl04_sp21();
@@ -540,7 +566,13 @@ void pl04_sp68(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp7);
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp70);
+void pl04_sp70();
+void pl04_sp70(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1AF = 0;
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 0x16);
+}
 
 s32 catch_check(PLW *, M2C_UNK);
 void pl04_sp71();
@@ -802,7 +834,29 @@ INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp92);
 
 INCLUDE_ASM("asm/nonmatchings/pl04", pl04_nage);
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_nage_int);
+void pl04_nage_int();
+void pl04_nage_int(PLW *wk) {
+    wk->step += 1;
+    wk->unk_3C5[0] = 0;
+    CpSnd_pl_vo_Req(wk, 8);
+    if (wk->unk_1DA[2] == 0) {
+        wk->dir = (s8) wk->unk_1B6;
+        if (M2C_FIELD(wk, u16 *, 0x206) & 4) {
+            wk->unk_01C[4] = 1;
+            pl_char_set(wk, 2, 0x2C);
+            return;
+        }
+        wk->dir ^= 1;
+        wk->unk_01C[4] = 0;
+        pl_char_set(wk, 2, 0x2D);
+        return;
+    }
+    wk->unk_01C[4] = 2;
+    pl_char_set(wk, 2, 0x2E);
+    M2C_FIELD(wk, s16 *, 0x1FC) = 0xB4;
+    M2C_FIELD(wk, s16 *, 0x1C) = 0;
+    M2C_FIELD(wk, s16 *, 0x1E) = 0;
+}
 
 extern void (*pl04_nage_mov_tbl__978[])();
 void pl04_nage_mov();

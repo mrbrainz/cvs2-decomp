@@ -62,7 +62,15 @@ INCLUDE_ASM("asm/nonmatchings/type00_29BF40", type01_int_0029C3D0);
 
 INCLUDE_ASM("asm/nonmatchings/type00_29BF40", type01_mov_0029C4C0);
 
-INCLUDE_ASM("asm/nonmatchings/type00_29BF40", pshl02_die);
+void pshl02_die();
+void pshl02_die(void *arg0) {
+    void *temp_a1;
+
+    temp_a1 = M2C_FIELD(arg0, void **, 0x18);
+    M2C_FIELD(arg0, s8 *, 4) += 1;
+    M2C_FIELD(temp_a1, u8 *, 0x1D6) -= 1;
+    M2C_FIELD(arg0, s8 *, 2) = 0;
+}
 
 void pshl02_ers(void *arg0) {
     M2C_FIELD(arg0, s8 *, 2) = 0;

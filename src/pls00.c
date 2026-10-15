@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 s32 Push_work();
 void pls00_ers();
 
@@ -15,7 +16,25 @@ INCLUDE_ASM("asm/nonmatchings/pls00", pls00_move);
 
 INCLUDE_ASM("asm/nonmatchings/pls00", pls00_int);
 
-INCLUDE_ASM("asm/nonmatchings/pls00", pls00_mov);
+void pls00_mov();
+void pls00_mov(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    ef_char_move();
+    wk->pos_x = temp_s0->pos_x;
+    if ((u8) temp_s0->unk_190[2] != 0) {
+        wk->unk_004 += 1;
+        wk->unk_002[0] = 0;
+        return;
+    }
+    if ((temp_s0->unk_004 != 1) || (temp_s0->unk_005 != 0) || (temp_s0->unk_006 != 8) || (temp_s0->step >= 5) || ((u16) temp_s0->unk_200 != 5)) {
+        wk->unk_004 += 1;
+        temp_v1 = temp_s0->cd->anim;
+        ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 1);
+    }
+}
 
 void pls00_die();
 void pls00_die(PLW *wk) {

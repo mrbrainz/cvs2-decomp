@@ -1206,7 +1206,15 @@ void Send_CountryCode(void) {
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Send_GameCode);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_GameVersion);
+extern s32 anon_49_003DF910[];
+void Send_GameVersion();
+void Send_GameVersion(void) {
+    SetSendCommand((s32 *) send_work, 0x6117);
+    SetSendCategory((s32 *) send_work, 2);
+    SetSendStringData2(send_work, anon_49_003DF910, 4);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Send_BattleResult);
 
@@ -1300,13 +1308,40 @@ void Send_Req_KDDICharges(void) {
     Write_Socket((void *)send_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_GameParamater);
+extern s32 USER_GAME_PARAM[];
+void Send_GameParamater();
+void Send_GameParamater(void) {
+    SetSendCommand((s32 *) send_work, 0x6143);
+    SetSendCategory((s32 *) send_work, 1);
+    SetSendStringData2(send_work, USER_GAME_PARAM, 0x280);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_RankRanking);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_WinLose);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_DeviceData);
+M2C_UNK get_optional_status(u16 *, u16 *, u16 *);
+extern u16 device1;
+extern u16 device2;
+extern u16 device3;
+void Send_DeviceData();
+void Send_DeviceData(void) {
+    get_optional_status(&device1, &device2, &device3);
+    SetSendCommand((s32 *) send_work, 0x6148);
+    SetSendCategory((s32 *) send_work, 1);
+    SetSendData16(send_work, device1);
+    SetSendData16(send_work, device2);
+    SetSendData16(send_work, device3);
+    SetSendData16(send_work, 0U);
+    SetSendData16(send_work, 0U);
+    SetSendData16(send_work, 0U);
+    SetSendData16(send_work, 0U);
+    SetSendData16(send_work, 0U);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Unit2ClientUnit);
 
@@ -1464,7 +1499,15 @@ void Acc_CallSign(void) {
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_Ans_CallRequest);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_ChatMessage);
+extern s32 CHAT_SEND_MESSAGE[];
+void Send_ChatMessage();
+void Send_ChatMessage(void) {
+    SetSendCommand((s32 *) send_work, 0x6701);
+    SetSendCategory((s32 *) send_work, 0x10);
+    SetSendStringData2(send_work, CHAT_SEND_MESSAGE, strlen(CHAT_SEND_MESSAGE) & 0xFFFF);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
 
 M2C_UNK SetSendStringData2(u8 *, M2C_UNK *, s32);
 s32 strlen(M2C_UNK *);

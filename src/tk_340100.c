@@ -38,7 +38,32 @@ INCLUDE_ASM("asm/nonmatchings/tk_340100", entry_exit_00340C30);
 
 INCLUDE_ASM("asm/nonmatchings/tk_340100", To_Regulation_Exit);
 
-INCLUDE_ASM("asm/nonmatchings/tk_340100", nwSetMenu_RulesAndRegulation);
+M2C_UNK entry_exit_00340C30();
+M2C_UNK entry_init_00340310();
+M2C_UNK entry_move_00340410();
+s32 nwSetMenu_RulesAndRegulation();
+s32 nwSetMenu_RulesAndRegulation(s32 *arg0) {
+    u8 temp_v1;
+
+    temp_v1 = M2C_FIELD(arg0, u8 *, 2);
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        entry_init_00340310();
+block_13:
+        break;
+    case 1:
+        entry_move_00340410();
+        goto block_13;
+    case 2:
+        entry_exit_00340C30();
+        goto block_13;
+    case 3:
+        return 0;
+    case 4:
+        return 1;
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_340100", tk_eff_mv_00340DD0);
 

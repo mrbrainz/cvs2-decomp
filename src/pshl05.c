@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*type00_jmp_tbl__52[])();
 void type00_move_0029D350();
 s32 Push_hitck();
@@ -43,7 +44,40 @@ void type01_move_0029D580(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl05", type01_int_0029D5A0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl05", type01_mov_0029D6B0);
+M2C_UNK type01_pos_set(void *, void *);
+void type01_mov_0029D6B0();
+void type01_mov_0029D6B0(void *arg0) {
+    s16 temp_a0;
+    void *temp_s1;
+
+    temp_s1 = M2C_FIELD(arg0, void **, 0x18);
+    shell_char_move();
+    type01_pos_set(arg0, temp_s1);
+    if ((M2C_FIELD(temp_s1, s8 *, 4) != 1) || (M2C_FIELD(temp_s1, s8 *, 5) != 0) || (M2C_FIELD(temp_s1, s8 *, 6) != 7)) {
+        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+        M2C_FIELD(arg0, s8 *, 5) = 0;
+        M2C_FIELD(arg0, s8 *, 0) = 2;
+        M2C_FIELD(arg0, s16 *, 0x1E) = 1;
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+        return;
+    }
+    if (M2C_FIELD(temp_s1, u8 *, 0x192) != 0) {
+        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+        M2C_FIELD(arg0, s8 *, 5) = 0;
+        M2C_FIELD(arg0, s8 *, 0) = 2;
+        M2C_FIELD(arg0, s16 *, 0x1E) = 1;
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+        return;
+    }
+    temp_a0 = M2C_FIELD(arg0, s16 *, 0x1C);
+    M2C_FIELD(arg0, s16 *, 0x1C) = (s16) (temp_a0 - 1);
+    if (temp_a0 == 0) {
+        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+        M2C_FIELD(arg0, s8 *, 5) = 0;
+        M2C_FIELD(arg0, s8 *, 0) = 2;
+        M2C_FIELD(arg0, s16 *, 0x1E) = 1;
+    }
+}
 
 extern void (*type02_jmp_tbl__95[])();
 void type02_move_0029D7A0();
@@ -53,7 +87,39 @@ void type02_move_0029D7A0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl05", type02_int_0029D7C0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl05", type02_mov_0029D8D0);
+M2C_UNK type02_pos_set(void *, void *);
+void type02_mov_0029D8D0();
+void type02_mov_0029D8D0(void *arg0) {
+    s16 temp_a0;
+    void *temp_s1;
+
+    temp_s1 = M2C_FIELD(arg0, void **, 0x18);
+    shell_char_move();
+    type02_pos_set(arg0, temp_s1);
+    if ((M2C_FIELD(temp_s1, s8 *, 4) != 1) || (M2C_FIELD(temp_s1, s8 *, 5) != 0) || (M2C_FIELD(temp_s1, s8 *, 6) != 7)) {
+        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+        M2C_FIELD(arg0, s8 *, 5) = 0;
+        M2C_FIELD(arg0, s8 *, 0) = 2;
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+        return;
+    }
+    if (M2C_FIELD(temp_s1, u8 *, 0x192) != 0) {
+        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+        M2C_FIELD(arg0, s8 *, 5) = 0;
+        M2C_FIELD(arg0, s8 *, 0) = 2;
+        M2C_FIELD(arg0, s16 *, 0x1E) = 1;
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+        return;
+    }
+    temp_a0 = M2C_FIELD(arg0, s16 *, 0x1C);
+    M2C_FIELD(arg0, s16 *, 0x1C) = (s16) (temp_a0 - 1);
+    if (temp_a0 == 0) {
+        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+        M2C_FIELD(arg0, s8 *, 5) = 0;
+        M2C_FIELD(arg0, s16 *, 0x1E) = 1;
+        M2C_FIELD(arg0, s8 *, 0) = 2;
+    }
+}
 
 extern void (*type03_jmp_tbl__117[])();
 void type03_move_0029D9C0();

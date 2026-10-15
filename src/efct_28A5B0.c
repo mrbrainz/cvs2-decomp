@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*type00_jmp_tbl__138[])();
 void type00_move_0028ACA0();
 void efct_ers_0028AA60();
@@ -74,4 +75,10 @@ void pls28_ers(PLW *wk) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", pls28_char_set);
+void pls28_char_set();
+void pls28_char_set(PLW *arg0, s32 arg1) {
+    u8 *temp_v1;
+
+    temp_v1 = arg0->owner->cd->anim;
+    ef_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 0xC), arg1);
+}

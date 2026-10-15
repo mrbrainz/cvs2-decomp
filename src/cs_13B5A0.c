@@ -54,7 +54,38 @@ s32 VBlankInIrq(void) {
 
 INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", CS_SoftResetCheck);
 
-INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", CS_SoftReset);
+M2C_UNK CS_ConfigSet();
+s32 CS_SoftReset();
+s32 CS_SoftReset(s32 arg0) {
+    SystemSleep = 0x1E;
+    Sys->unk_030 = 0x40;
+    Sys->unk_000[0] = 1;
+    Sys->unk_000[1] = 0;
+    Sys->unk_000[2] = 0;
+    Sys->unk_000[3] = 0;
+    Sys->unk_000[4] = 0;
+    Sys->unk_000[5] = 0;
+    Sys->unk_000[6] = 0;
+    Sys->unk_000[7] = 0;
+    Sys->unk_000[0x27] = 5;
+    Sys->unk_03B[0x1A] = 0;
+    Sys->unk_000[0x26] = 0;
+    Sys->unk_03B[0x1D] = 0;
+    Sys->unk_03B[0x1F] = 0;
+    LoadReqKill(1);
+    GameTransReset();
+    SysTransReset();
+    screen_init();
+    Work_init_all_all();
+    bg_set(0);
+    CS_ConfigSet();
+    sdStreamStopN();
+    sdAllSoundOffN();
+    Vib_stop();
+    nwInit_WorkSoftReset();
+    Texture_Init();
+    return Palette_Init();
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", CS_ConfDefault);
 

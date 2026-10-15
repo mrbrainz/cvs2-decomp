@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*pls2c_ty00_tbl__54[])();
 void type00_move_0028E5D0();
 void pls2c_ers();
@@ -90,4 +91,10 @@ void pls2c_ers(PLW *wk) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2c", pls2c_char_set);
+void pls2c_char_set();
+void pls2c_char_set(PLW *arg0, s32 arg1) {
+    u8 *temp_v1;
+
+    temp_v1 = arg0->owner->cd->anim;
+    ef_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 0xC), arg1);
+}

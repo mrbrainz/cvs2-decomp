@@ -1,4 +1,5 @@
 #include "common.h"
+#include "plw.h"
 
 INCLUDE_ASM("asm/nonmatchings/ar", AR_camera_init);
 
@@ -28,4 +29,40 @@ INCLUDE_ASM("asm/nonmatchings/ar", AR_set_model);
 
 INCLUDE_ASM("asm/nonmatchings/ar", AR_set_effect_model);
 
-INCLUDE_ASM("asm/nonmatchings/ar", set_shader_status);
+extern s32 AR_scissor_flag;
+extern s8 fog_w[];
+void set_shader_status();
+void set_shader_status(s32 arg0) {
+    s32 temp_s0;
+    s32 temp_s1;
+    s32 var_a1;
+    s32 var_s2;
+
+    flSetRenderState(0x64, 1);
+    temp_s0 = !(arg0 & 1) ? 2 : 1;
+    flSetRenderState(0x15, temp_s0);
+    temp_s1 = !(arg0 & 2) ? 0 : 1;
+    flSetRenderState(0x60, temp_s1);
+    var_a1 = 0;
+    if (fog_w[0] != 0) {
+        if (arg0 & 4) {
+            var_a1 = 0x8000;
+        }
+        if (temp_s1 == 0) {
+            var_a1 = 0;
+        }
+    }
+    flSetRenderState(0x12, var_a1);
+    if (AR_scissor_flag == 0) {
+        var_s2 = 0;
+    } else {
+        var_s2 = 0;
+        if (temp_s0 == 1) {
+            if (temp_s1 == 1) {
+                var_s2 = 1;
+                flSetRenderState(0x12, 0x8000);
+            }
+        }
+    }
+    flSetRenderState(0xC, var_s2);
+}

@@ -220,7 +220,19 @@ void ef_zanzo_mov05(void *arg0) {
     ef_zanzo_mov();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_mov06);
+void ef_zanzo_mov06();
+void ef_zanzo_mov06(s32 a0) {
+    s8 temp_a1;
+    void *temp_a2;
+
+    temp_a2 = M2C_FIELD(a0, void **, 0x18);
+    if ((M2C_FIELD(temp_a2, s8 *, 4) != 1) || (M2C_FIELD(temp_a2, s8 *, 5) != 0) || (temp_a1 = M2C_FIELD(temp_a2, s8 *, 6), (temp_a1 != 7))) {
+        M2C_FIELD(a0, s8 *, 4) = (s8) (M2C_FIELD(a0, s8 *, 4) + 1);
+        M2C_FIELD(a0, s8 *, 2) = 0;
+        return;
+    }
+    ef_zanzo_mov(a0, (s32) temp_a1, (s32) temp_a2);
+}
 
 void ef_zanzo_mov07();
 void ef_zanzo_mov07(s32 a0) {
@@ -252,9 +264,33 @@ void ef_zanzo_mov08(s32 a0) {
     ef_zanzo_mov(a0, (s32) temp_a1, (s32) temp_a2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_mov09);
+void ef_zanzo_mov09();
+void ef_zanzo_mov09(s32 a0) {
+    s8 temp_a1;
+    void *temp_a2;
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_mov0A);
+    temp_a2 = M2C_FIELD(a0, void **, 0x18);
+    if ((M2C_FIELD(temp_a2, s8 *, 4) != 1) || (M2C_FIELD(temp_a2, s8 *, 5) != 0) || (temp_a1 = M2C_FIELD(temp_a2, s8 *, 6), (temp_a1 != 9))) {
+        M2C_FIELD(a0, s8 *, 4) = (s8) (M2C_FIELD(a0, s8 *, 4) + 1);
+        M2C_FIELD(a0, s8 *, 2) = 0;
+        return;
+    }
+    ef_zanzo_mov(a0, (s32) temp_a1, (s32) temp_a2);
+}
+
+void ef_zanzo_mov0A();
+void ef_zanzo_mov0A(s32 a0) {
+    s8 temp_a1;
+    void *temp_a2;
+
+    temp_a2 = M2C_FIELD(a0, void **, 0x18);
+    if ((M2C_FIELD(temp_a2, s8 *, 4) != 1) || (M2C_FIELD(temp_a2, s8 *, 5) != 0) || (temp_a1 = M2C_FIELD(temp_a2, s8 *, 6), (temp_a1 != 0x13))) {
+        M2C_FIELD(a0, s8 *, 4) = (s8) (M2C_FIELD(a0, s8 *, 4) + 1);
+        M2C_FIELD(a0, s8 *, 2) = 0;
+        return;
+    }
+    ef_zanzo_mov(a0, (s32) temp_a1, (s32) temp_a2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C4190", ef_zanzo_mov);
 

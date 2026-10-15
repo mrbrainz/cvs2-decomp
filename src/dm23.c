@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 extern void (*dm23_work_move_jp__230[])();
 void dm23_work_move();
 void dm23_work_mov04();
@@ -16,7 +17,31 @@ INCLUDE_ASM("asm/nonmatchings/dm23", dm23_wait);
 
 INCLUDE_ASM("asm/nonmatchings/dm23", dm23_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm23", dm23_exit);
+void dm23_exit();
+void dm23_exit(PLW *wk) {
+    if (screen_fade_ck() == 0) {
+        if ((M2C_FIELD(Sys, s8 *, 0x177) != 0) && (M2C_FIELD(Sys, s16 *, 0xA) == 0)) {
+            if (M2C_FIELD(Sys, s16 *, 0x10) < 3) {
+                M2C_FIELD(Sys, s8 *, 0x181) = 1;
+            } else {
+                M2C_FIELD(Sys, s8 *, 0x181) = 0;
+                sdStreamStopN();
+            }
+        } else {
+            sdStreamStopN();
+            M2C_FIELD(Sys, s8 *, 0x181) = 0;
+        }
+        Sys->unk_000[7] = 0;
+        M2C_FIELD(Sys, s16 *, 0x10) = 0;
+        M2C_FIELD(Sys, s16 *, 0xE) = 0;
+        M2C_FIELD(Sys, s16 *, 0xC) = 0;
+        M2C_FIELD(Sys, s16 *, 0x14) = 0;
+        M2C_FIELD(Sys, s16 *, 0x12) = 0;
+        M2C_FIELD(Sys, s16 *, 0xA) = 0;
+        Work_chain_init(5);
+        Work_chain_init(3);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm23", dm23_cam_init);
 

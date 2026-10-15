@@ -104,7 +104,40 @@ void pl_dm0_sd(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_dm1_sd);
+extern ATKBOX *hit_keeper[2];
+extern u8 damage_level_tbl__198[];
+void pl_dm1_sd();
+void pl_dm1_sd(PLW *wk) {
+    ATKBOX *temp_s1;
+    s8 temp_a0;
+    s8 temp_a0_2;
+
+    temp_s1 = hit_keeper[wk->unk_548];
+    pl_all_stop();
+    temp_a0 = temp_s1->unk_0F;
+    if ((temp_a0 >= 0) && (wk->unk_144 >= 0)) {
+        temp_a0_2 = *((u8 *)damage_level_tbl__198 + temp_a0);
+        switch (temp_a0_2) {                        /* irregular */
+        case 0:
+            if (!(Rnd() & 3)) {
+                CpSnd_pl_vo_Req(wk, ((Rnd() & 1) + 1) & 0xFF);
+                return;
+            }
+            break;
+        case 1:
+            if (!(Rnd() & 3)) {
+                CpSnd_pl_vo_Req(wk, ((Rnd() & 1) + 2) & 0xFF);
+                return;
+            }
+            break;
+        case 2:
+            if (!(Rnd() & 1)) {
+                CpSnd_pl_vo_Req(wk, ((Rnd() & 1) + 2) & 0xFF);
+            }
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_punch0_sd);
 
@@ -278,7 +311,12 @@ void pl_crash_sd(void *arg0) {
     CpSnd_pl_vo_Req(arg0, (void *)5);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_catch_sd);
+s32 pl_catch_sd();
+s32 pl_catch_sd(PLW *arg0) {
+    pl_piyo_stop(arg0->opp);
+    pl_all_stop(arg0->opp);
+    return CpSnd_cm_vo_Req(arg0, 0x2B);
+}
 
 void pl_sliding_sd(void *a0) {
     CpSnd_cm_vo_Req(a0, (void *)0x30);

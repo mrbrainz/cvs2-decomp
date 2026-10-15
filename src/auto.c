@@ -69,4 +69,11 @@ INCLUDE_ASM("asm/nonmatchings/auto", auto_load12);
 
 INCLUDE_ASM("asm/nonmatchings/auto", auto_load13);
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load14);
+void auto_load14();
+void auto_load14(void) {
+    if (M2C_FIELD(Sys, s16 *, 0xC) > 0) {
+        M2C_FIELD(Sys, s16 *, 0xC) -= 1;
+        return;
+    }
+    next_auto_load(1);
+}

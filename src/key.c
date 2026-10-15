@@ -130,18 +130,30 @@ s32 zenkaku_ck(void) {
     return M2C_FIELD(kb, u8 *, 0x4B) & 4;
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", zenkaku_chg);
+void zenkaku_chg();
+void zenkaku_chg(void) {
+    M2C_FIELD(kb, u8 *, 0x4B) ^= 4;
+}
 
 s32 kanainp_ck();
 s32 kanainp_ck(void) {
     return M2C_FIELD(kb, u8 *, 0x4B) & 8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", kanainp_chg);
+void kanainp_chg();
+void kanainp_chg(void) {
+    M2C_FIELD(kb, u8 *, 0x4B) ^= 8;
+}
 
-INCLUDE_ASM("asm/nonmatchings/key", kanainp_set);
+void kanainp_set();
+void kanainp_set(void) {
+    M2C_FIELD(kb, u8 *, 0x4B) |= 8;
+}
 
-INCLUDE_ASM("asm/nonmatchings/key", kanainp_clr);
+void kanainp_clr();
+void kanainp_clr(void) {
+    M2C_FIELD(kb, u8 *, 0x4B) &= 0xF7;
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", letlenB);
 
@@ -372,7 +384,18 @@ void key_delete(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", key_end);
+void key_end();
+void key_end(void) {
+    s32 temp_v0;
+
+    if ((M2C_FIELD(kb, u8 *, 0x4C) == 0) && (*inbuf == 0)) {
+        temp_v0 = strlen((s32 *) basebuf);
+        if (M2C_FIELD(kb, u8 *, 0x50) != temp_v0) {
+            M2C_FIELD(kb, u8 *, 0x50) = (u8) temp_v0;
+            M2C_FIELD(kb, s8 *, 0x4E) = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", key_r_cursor);
 

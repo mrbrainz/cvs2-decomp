@@ -202,7 +202,35 @@ INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_03_00);
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_03_01);
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_03_02);
+M2C_UNK shell_char_set(PLW *, u8 *, M2C_UNK);
+void pshl25_03_02();
+void pshl25_03_02(PLW *wk) {
+    PLW *temp_s0;
+    s16 temp_v1;
+    u8 *temp_v1_2;
+
+    temp_s0 = wk->owner;
+    shell_char_move();
+    M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->unk_090);
+    if (wk->frame->atk_idx == 0) {
+        wk->unk_000 = 1;
+        wk->unk_14C = 0;
+    }
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+        M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+        if ((s16) temp_v1 == 0) {
+            wk->step += 1;
+            wk->unk_090 = 0x40000;
+            if (wk->dir != 0) {
+                wk->unk_090 = -wk->unk_090;
+            }
+            temp_v1_2 = temp_s0->cd->anim;
+            shell_char_set(wk, &temp_v1_2[M2C_FIELD(temp_v1_2, s32 *, 8)], 0xF);
+        }
+    }
+}
 
 void pshl25_03_03();
 void pshl25_03_03(PLW *wk) {

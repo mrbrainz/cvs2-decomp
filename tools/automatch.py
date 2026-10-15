@@ -73,11 +73,11 @@ def passthrough_protos(decl, fn, asm_text):
 
 
 def returns_value(asm_text):
-    """$v0 written in the `jr $ra` delay slot or just before it: the function returns a value."""
+    """$v0/$f0 written in the `jr $ra` delay slot or just before it: the function returns a value."""
     ins = [l.split("*/", 1)[1].strip() for l in asm_text.splitlines() if "*/" in l and l.split("*/", 1)[1].strip()]
     for i, l in enumerate(ins):
         if re.match(r"jr\s+\$ra\b", l):
-            if any(re.match(r"[a-z.0-9]+\s+\$v0,", x) for x in ins[max(i - 1, 0):i + 2] if x is not l):
+            if any(re.match(r"[a-z.0-9]+\s+\$(v0|f0),", x) for x in ins[max(i - 1, 0):i + 2] if x is not l):
                 return True
     return False
 
@@ -164,8 +164,24 @@ def m2c(asm):
     return r.stdout
 
 
+def _balanced(t):
+    d = 0
+    for c in t:
+        d += (c == "(") - (c == ")")
+        if d < 0:
+            return False
+    return d == 0
+
+
 def fixup(code, asm_text=""):
     """Make m2c output compilable: '?' externs -> s32, macros from m2c_macros.h."""
+    # a register read before any write: the original returned/used an uninitialized local
+    # (MWCC: `movz $v0, $zero, $a0` for `r = x ? r : 0`)
+    regs = sorted(set(re.findall(r"M2C_ERROR\(/\* Read from unset register \$(\w+) \*/\)", code)))
+    if regs:
+        code = re.sub(r"M2C_ERROR\(/\* Read from unset register \$(\w+) \*/\)", r"uninit_\1", code)
+        decl = "".join(f"    {'f32' if r.startswith('f') else 's32'} uninit_{r};\n" for r in regs)
+        code = re.sub(r"^(\S[^\n;]*\)\s*\{\n)", lambda m: m.group(1) + decl, code, count=1, flags=re.M)
     if "M2C_ERROR" in code or "Decompilation failure" in code:
         return None
     # a callee "argument" that is just the switch table address left in $aN: no argument
@@ -188,6 +204,14 @@ def fixup(code, asm_text=""):
             l = l.replace("?", "s32")
         out.append(l)
     code = "\n".join(out) + "\n"
+    # s64 parameter only read sign-extended (`(s64) (argN << 0x30) >> 0x30`): a narrow signed param
+    W = {"30": "s16", "38": "s8", "20": "s32"}
+    for a in set(re.findall(r"\bs64 (arg\d)\b", code)):
+        ks = re.findall(rf"\(\(?s64\)? ?\(?{a} << 0x(30|38|20)\)\)? >> 0x\1\)?", code)
+        uses = len(re.findall(rf"\b{a}\b", code)) - 1
+        if ks and len(set(ks)) == 1 and len(ks) == uses:
+            code = re.sub(rf"\(?\(s64\) \({a} << 0x{ks[0]}\) >> 0x{ks[0]}\)?", a, code)
+            code = re.sub(rf"\bs64 {a}\b", f"{W[ks[0]]} {a}", code, count=1)
     # call through a table of function pointers: *(&X + (i * 4))(...) -> X[i](...)
     for x in set(re.findall(r"\*\(&(\w+) \+ \(.*?\* 4\)\)\(", code)):
         code = re.sub(rf"\*\(&{x} \+ \((.*?) \* 4\)\)\(", lambda mm: f"{x}[{mm.group(1)}](", code)
@@ -343,6 +367,18 @@ def default_last(code):
     return out
 
 
+def compound(code):
+    """`X = (T) (X op Y);` -> `X op= Y;` (T f32 or a narrow int). MWCC keeps X as the first
+    add.s/sub.s operand only for the compound form, and loads a u8 X with lb for the cast form.
+    None if nothing changed."""
+    def rep(m):
+        if m.group(2) != m.group(4) or not _balanced(m.group(6)):
+            return m.group(0)
+        return f"{m.group(1)}{m.group(2)} {m.group(5)}= {m.group(6)};"
+    out = re.sub(r"^(\s+)(.+?) = \((f32|[su](?:8|16))\) \((.+?) ([-+*/&|^]|<<|>>) (.+)\);$", rep, code, flags=re.M)
+    return out if out != code else None
+
+
 def try_one(decl, fn, tu, asm, learn, tu_fns=()):
     """Draft with each context variant (TU functions guessed as `void f(PLW *)`, or not), compile
     and compare each; keep the best (MATCH, else fewest diff lines) in OUT/<fn>.c."""
@@ -371,7 +407,7 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=()):
                 code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
             if code:
                 code = ctx_decls(code, vdecl, fn)
-            for c in [code] + ([default_last(code)] if code else []):
+            for c in [code] + ([default_last(code), compound(code)] if code else []):
                 if c is None and code is not None:
                     continue
                 st, rank = _score(fn, asm, c)

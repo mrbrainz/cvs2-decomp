@@ -88,7 +88,28 @@ void pl28_appear3(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_atck);
+extern void (*pl28_nk_tbl__131[])();
+extern void (*pl28_np_tbl__130[])();
+extern void (*pl28_sk_tbl__133[2])();
+extern void (*pl28_sp_tbl__132[])();
+void pl28_atck();
+void pl28_atck(PLW *wk) {
+    if ((u8) wk->unk_1F8[0] == 0) {
+        wk->unk_1B7 = 0;
+        if ((u8) wk->unk_1F8[1] == 0) {
+            pl28_np_tbl__130[wk->step]();
+            return;
+        }
+        pl28_nk_tbl__131[wk->step]();
+        return;
+    }
+    wk->unk_1B7 = 1;
+    if ((u8) wk->unk_1F8[1] == 0) {
+        pl28_sp_tbl__132[wk->step]();
+        return;
+    }
+    pl28_sk_tbl__133[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_nml_p00);
 
@@ -179,7 +200,12 @@ void pl28_sp0(PLW *wk) {
     pl28_sp0_tbl__395[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp00);
+void pl28_sp00();
+void pl28_sp00(PLW *wk) {
+    wk->step += 1;
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 3);
+}
 
 M2C_UNK pshl28_set(PLW *, M2C_UNK, M2C_UNK);
 void pl28_sp01();
@@ -200,7 +226,12 @@ void pl28_sp1(PLW *wk) {
     pl28_sp1_tbl__410[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp10);
+void pl28_sp10();
+void pl28_sp10(PLW *wk) {
+    wk->step += 1;
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 6);
+}
 
 void pl28_sp11();
 void pl28_sp11(PLW *wk) {
@@ -220,7 +251,12 @@ void pl28_sp2(PLW *wk) {
     pl28_sp2_tbl__425[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp20);
+void pl28_sp20();
+void pl28_sp20(PLW *wk) {
+    wk->step += 1;
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 9);
+}
 
 void pl28_sp21();
 void pl28_sp21(PLW *wk) {
@@ -321,7 +357,15 @@ void pl28_sp40(PLW *wk) {
     pl_char_set(wk, 2, 0x16);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp41);
+void pl28_sp41();
+void pl28_sp41(PLW *wk) {
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 1;
+        pl_spcom_ef(wk, 0x18, 0x7E);
+    }
+    pl_char_move(wk);
+}
 
 M2C_UNK super_time_set(PLW *);
 void pl28_sp42();
@@ -362,7 +406,15 @@ void pl28_sp50(PLW *wk) {
     pl_char_set(wk, 2, 0x1F);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp51);
+void pl28_sp51();
+void pl28_sp51(PLW *wk) {
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 1;
+        pl_spcom_ef(wk, -0x20, 0x50);
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp52);
 

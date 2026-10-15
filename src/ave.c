@@ -62,9 +62,19 @@ s32 AutoSaveInit(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ave", Ave_SifCallRpc);
 
-INCLUDE_ASM("asm/nonmatchings/ave", Ave_TcpInitialize);
+extern u8 SifRPCBuffer[];
+s16 Ave_TcpInitialize();
+s16 Ave_TcpInitialize(void) {
+    Ave_SifCallRpc(5, 0x20, 0x20);
+    return M2C_FIELD(SifRPCBuffer, s16 *, 0x18);
+}
 
-INCLUDE_ASM("asm/nonmatchings/ave", Ave_TcpTerminate);
+extern u8 SifRPCBuffer[];
+s16 Ave_TcpTerminate();
+s16 Ave_TcpTerminate(void) {
+    Ave_SifCallRpc(6, 0x20, 0x20);
+    return M2C_FIELD(SifRPCBuffer, s16 *, 0x18);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ave", Ave_TcpOpen);
 
@@ -76,19 +86,39 @@ INCLUDE_ASM("asm/nonmatchings/ave", Ave_TcpSend);
 
 INCLUDE_ASM("asm/nonmatchings/ave", Ave_TcpRecv);
 
-INCLUDE_ASM("asm/nonmatchings/ave", Ave_PppInit);
+extern u8 SifRPCBuffer[];
+s16 Ave_PppInit();
+s16 Ave_PppInit(void) {
+    Ave_SifCallRpc(0x1F, 0x20, 0x20);
+    return M2C_FIELD(SifRPCBuffer, s16 *, 0x18);
+}
 
-INCLUDE_ASM("asm/nonmatchings/ave", Ave_PppDisp);
+extern u8 SifRPCBuffer[];
+s64 Ave_PppDisp();
+s64 Ave_PppDisp(void) {
+    Ave_SifCallRpc(0x20, 0x20, 0x20);
+    return (s64) M2C_FIELD(SifRPCBuffer, s16 *, 0x18);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ave", Ave_PppStart);
 
-INCLUDE_ASM("asm/nonmatchings/ave", Ave_PppFinish);
+extern u8 SifRPCBuffer[];
+s64 Ave_PppFinish();
+s64 Ave_PppFinish(void) {
+    Ave_SifCallRpc(0x22, 0x20, 0x20);
+    return (s64) M2C_FIELD(SifRPCBuffer, s16 *, 0x18);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ave", Ave_PppStatus);
 
 INCLUDE_ASM("asm/nonmatchings/ave", Ave_DnsInit);
 
-INCLUDE_ASM("asm/nonmatchings/ave", Ave_DnsDisp);
+extern u8 SifRPCBuffer[];
+s16 Ave_DnsDisp();
+s16 Ave_DnsDisp(void) {
+    Ave_SifCallRpc(0x39, 0x20, 0x20);
+    return M2C_FIELD(SifRPCBuffer, s16 *, 0x18);
+}
 
 M2C_UNK Ave_SifCallRpc(M2C_UNK, M2C_UNK, M2C_UNK);
 M2C_UNK strncpy(void *, s32, M2C_UNK);

@@ -183,7 +183,22 @@ void turbo_init(void) {
     Sys->unk_03B[0xDE] = Sys->unk_03B[0xDF];
 }
 
-INCLUDE_ASM("asm/nonmatchings/body", turbo_check);
+void turbo_check();
+void turbo_check(void) {
+    s8 temp_v1;
+
+    Sys->unk_03B[0xDD] = 0;
+    Sys->unk_03B[0xDB] = 1;
+    if (Sys->unk_03B[0xDC] != 0) {
+        temp_v1 = Sys->unk_03B[0xDE] - 1;
+        Sys->unk_03B[0xDE] = temp_v1;
+        if ((s8) temp_v1 == 0) {
+            Sys->unk_03B[0xDE] = Sys->unk_03B[0xDF];
+            Sys->unk_03B[0xDD] = 1;
+            Sys->unk_03B[0xDB] = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/body", next_stage_set);
 

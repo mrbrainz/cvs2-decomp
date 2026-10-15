@@ -2,7 +2,51 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/main", System_Init);
+extern s8 stage_type;
+extern s8 FontON;
+extern s32 SystemSleep;
+M2C_UNK Rank_work_init();
+M2C_UNK softdip_init();
+extern s8 Debug_in;
+extern s8 Debug_type;
+extern u8 PATCH_AREA[];
+extern s8 Pal_flag;
+extern s8 Pal_timer;
+extern s8 Pal_turbo;
+extern SYS SystemWork;
+extern s8 fog_type;
+extern s8 reload_flag;
+void System_Init();
+void System_Init(void) {
+    Sys = &SystemWork;
+    memset((s32) &SystemWork, 0, 0x100);
+    Sys->unk_030 = 0x20;
+    Sys->unk_000[0x25] = 0;
+    Sys->unk_031[0] = 1;
+    Sys->unk_000[0x27] = 0;
+    Sys->unk_03B[0x1E] = 1;
+    memset((s32) (void *)PATCH_AREA, 0, 0x800);
+    Pal_timer = 6;
+    Pal_flag = 0;
+    Pal_turbo = 0;
+    Debug_type = 0;
+    Debug_in = 0;
+    stage_type = 0;
+    fog_type = 0;
+    reload_flag = 0;
+    FontON = 0;
+    SystemSleep = 3;
+    Sys->unk_03B[0x20] = 0;
+    Sys->unk_000[0x23] = 0;
+    camera_init(0);
+    bg_set(0);
+    light_set(0);
+    fog_init(0);
+    softdip_init();
+    Sys->unk_000[0x20] = 0;
+    Rank_work_init();
+    Work_init_all_all();
+}
 
 M2C_UNK cpsprsyc();
 s32 main_loop_sub();

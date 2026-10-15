@@ -72,7 +72,44 @@ INCLUDE_ASM("asm/nonmatchings/load_140750", load_modface_set);
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_selface_set);
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", Reload_set);
+M2C_UNK end_face_reload();
+M2C_UNK mod_face_reload(M2C_UNK);
+M2C_UNK pit_face_reload();
+M2C_UNK sel_face_reload(M2C_UNK);
+extern s8 reload_flag;
+void Reload_set();
+void Reload_set(void) {
+    switch (reload_flag) {
+    case 1:
+        sel_face_reload(0);
+        break;
+    case 2:
+        sel_face_reload(1);
+        break;
+    case 3:
+        sel_face_reload(0);
+        reload_flag = 2;
+        return;
+    case 5:
+        mod_face_reload(0);
+        break;
+    case 6:
+        mod_face_reload(1);
+        break;
+    case 7:
+        mod_face_reload(0);
+        reload_flag = 6;
+        return;
+    case 8:
+        pit_face_reload();
+        break;
+    case 9:
+        end_face_reload();
+        break;
+    }
+    reload_flag = 0;
+    return;
+}
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", sel_face_reload);
 

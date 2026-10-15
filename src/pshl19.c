@@ -148,7 +148,24 @@ void pshl19_02_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl19", pshl19_02_die0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl19", pshl19_02_die1);
+void pshl19_02_die1();
+void pshl19_02_die1(s32 a0) {
+    void *temp_a1;
+
+    temp_a1 = M2C_FIELD(a0, void **, 0x18);
+    M2C_FIELD(a0, s32 *, 0x90) = (s32) (M2C_FIELD(a0, s32 *, 0x90) - 1);
+    M2C_FIELD(a0, f32 *, 0x48) -= (0.05f * M2C_FIELD(temp_a1, f32 *, 0x4C));
+    M2C_FIELD(a0, f32 *, 0x4C) -= (0.05f * M2C_FIELD(temp_a1, f32 *, 0x4C));
+    if (M2C_FIELD(a0, s32 *, 0x90) == 0) {
+        M2C_FIELD(a0, s8 *, 4) += 1;
+        M2C_FIELD(a0, s8 *, 5) = 0;
+        M2C_FIELD(a0, s8 *, 6) = 0;
+        M2C_FIELD(a0, s8 *, 2) = 0;
+        M2C_FIELD(temp_a1, u8 *, 0x1D6) -= 1;
+        M2C_FIELD(temp_a1, s32 *, 0x3AC) = 0;
+    }
+    shell_char_move(a0, (s32) temp_a1);
+}
 
 extern void (*pshl19_03_jmp_tbl__239[])();
 void pshl19_03_move();
@@ -192,7 +209,30 @@ void pshl19_05_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl19", pshl19_05_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl19", pshl19_05_mov);
+void pshl19_05_mov();
+void pshl19_05_mov(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        if (screen_lr_ck(wk) == 0) {
+            wk->unk_004 += 1;
+        } else {
+            wk->unk_090 -= 1;
+        }
+        if (wk->unk_090 < 0x1C) {
+            M2C_FIELD(wk, f32 *, 0x48) *= 0.8f;
+        }
+        if (wk->unk_090 < 0x30) {
+            M2C_FIELD(wk, f32 *, 0x4C) *= 1.2f;
+        }
+        if (((u8) temp_s0->unk_190[2] != 0) || (wk->unk_090 == 0)) {
+            wk->unk_004 += 1;
+            wk->unk_002[0] = 0;
+        }
+        shell_char_move(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl19", pshl19_05_die);
 

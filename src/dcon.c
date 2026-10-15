@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void dcon_dummy();
 
 void dcon_dummy(void) {
@@ -72,4 +73,55 @@ INCLUDE_ASM("asm/nonmatchings/dcon", Set_PPPModemError);
 
 INCLUDE_ASM("asm/nonmatchings/dcon", tk_sw_set);
 
-INCLUDE_ASM("asm/nonmatchings/dcon", net_char_load);
+M2C_UNK load_feplib();
+void net_char_load();
+void net_char_load(s32 arg0) {
+    u32 temp_v1;
+
+    temp_v1 = arg0 & 0xFF;
+    switch (temp_v1) {
+    case 0:
+        Palette_Init();
+        Texture_Init();
+        load(0x38);
+        load(0x3D);
+        load(7);
+        nfInit(2);
+        load_feplib();
+        return;
+    case 1:
+        Palette_Init();
+        Texture_Init();
+        load(0x39);
+        load(0x3D);
+        load(7);
+        nfInit(2);
+        load_feplib();
+        return;
+    case 2:
+    case 3:
+        Palette_Init();
+        Texture_Init();
+        load(0x3A);
+        load(7);
+        nfInit(2);
+        return;
+    case 4:
+        Palette_Init();
+        Texture_Init();
+        load(0x3E);
+        load(7);
+        nfInit(2);
+        return;
+    case 5:
+        Palette_Init();
+        Texture_Init();
+        load(0x3B);
+        load(7);
+        nfInit(2);
+        load_feplib();
+        /* fallthrough */
+    default:
+        return;
+    }
+}

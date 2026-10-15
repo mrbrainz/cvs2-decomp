@@ -255,4 +255,9 @@ void pls29_ers(PLW *wk) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls29", pls29_char_set);
+void pls29_char_set(s32 arg0, s32 arg1) {
+    u8 *temp_v1;
+
+    temp_v1 = M2C_FIELD(M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), void **, 0xA0), void **, 0x14);
+    ef_char_set((PLW *) arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 0xC), arg1);
+}

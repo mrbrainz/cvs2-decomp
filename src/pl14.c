@@ -51,7 +51,30 @@ void pl14_win3(PLW *wk) {
     score_wait_wait(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl14", pl14_appear);
+extern void (*pl14_appear_tbl02__67[2])();
+extern void (*pl14_appear_tbl22__68[2])();
+extern void (*pl14_appear_tbl__66[2])();
+void pl14_appear();
+void pl14_appear(PLW *wk) {
+    s8 temp_v1;
+
+    temp_v1 = wk->opp->unk_001;
+    switch (temp_v1) {                              /* irregular */
+    case 2:
+        pl14_appear_tbl02__67[wk->step]();
+        return;
+    case 34:
+        pl14_appear_tbl22__68[wk->step]();
+        return;
+    default:
+        if (wk->unk_548 == Sys->unk_03B[0xD6]) {
+            pl_to_normal();
+            return;
+        }
+        pl14_appear_tbl__66[wk->step]();
+        return;
+    }
+}
 
 void pl14_appear0(PLW *wk) {
     wk->step += 1;
@@ -116,7 +139,28 @@ void pl14_appear221(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl14", pl14_atck);
+extern void (*pl14_nk_tbl__120[])();
+extern void (*pl14_np_tbl__119[2])();
+extern void (*pl14_sk_tbl__122[])();
+extern void (*pl14_sp_tbl__121[2])();
+void pl14_atck();
+void pl14_atck(PLW *wk) {
+    if ((u8) wk->unk_1F8[0] == 0) {
+        wk->unk_1B7 = 0;
+        if ((u8) wk->unk_1F8[1] == 0) {
+            pl14_np_tbl__119[wk->step]();
+            return;
+        }
+        pl14_nk_tbl__120[wk->step]();
+        return;
+    }
+    wk->unk_1B7 = 1;
+    if ((u8) wk->unk_1F8[1] == 0) {
+        pl14_sp_tbl__121[wk->step]();
+        return;
+    }
+    pl14_sk_tbl__122[wk->step]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl14", pl14_nml_p00);
 
@@ -153,7 +197,23 @@ void pl14_sit_k02(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl14", pl14_jatck_set);
 
-INCLUDE_ASM("asm/nonmatchings/pl14", pl14_special_ck);
+s32 cmd_benisuzaku_ck();
+M2C_UNK cmd_gc14_ck(s32);
+s32 cmd_jmusasa_ck(s32);
+s32 cmd_kacyou_ck(s32);
+s32 cmd_kagerou_ck(s32);
+s32 cmd_mizudori_ck(s32);
+s32 cmd_musasa_ck(s32);
+s32 cmd_provoke_ck_002089E0(s32);
+s32 cmd_ryuuen_ck(s32);
+s32 cmd_shinobi_ck(s32);
+s32 cmd_spshinobi_ck(s32);
+void pl14_special_ck();
+void pl14_special_ck(s32 arg0) {
+    if ((cmd_benisuzaku_ck() == 0) && (cmd_spshinobi_ck(arg0) == 0) && (cmd_mizudori_ck(arg0) == 0) && (cmd_kacyou_ck(arg0) == 0) && (cmd_ryuuen_ck(arg0) == 0) && (cmd_jmusasa_ck(arg0) == 0) && (cmd_musasa_ck(arg0) == 0) && (cmd_kagerou_ck(arg0) == 0) && (cmd_shinobi_ck(arg0) == 0) && (cmd_provoke_ck_002089E0(arg0) == 0)) {
+        cmd_gc14_ck(arg0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl14", cmd_gc14_ck);
 
@@ -227,7 +287,12 @@ void pl14_sp0(PLW *wk) {
     pl14_sp0_tbl__400[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl14", pl14_sp00);
+void pl14_sp00();
+void pl14_sp00(PLW *wk) {
+    wk->step += 1;
+    super_add(wk, 4);
+    pl_char_set(wk, 2, (s32) wk->unk_142);
+}
 
 M2C_UNK pshl14_00_set(PLW *, M2C_UNK);
 void pl14_sp01();
@@ -261,7 +326,12 @@ void pl14_sp2(PLW *wk) {
     pl14_sp2_tbl__424[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl14", pl14_sp20);
+void pl14_sp20();
+void pl14_sp20(PLW *wk) {
+    wk->step += 1;
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 4);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl14", pl14_sp21);
 
@@ -506,7 +576,27 @@ void pl14_spa0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl14", pl14_spa1);
 
-INCLUDE_ASM("asm/nonmatchings/pl14", pl14_nage);
+extern void (*pl14_jnage_tbl__778[])();
+extern void (*pl14_nage_tbl__777[])();
+void pl14_nage();
+void pl14_nage(PLW *wk) {
+    if ((u8) wk->unk_1F8[0] == 0) {
+        pl14_nage_tbl__777[wk->step]();
+        if (wk->unk_1DA[2] == 0) {
+            if (wk->frm_03 == 0) {
+                catch_hosei1(wk);
+                return;
+            }
+            land_pos_set(wk);
+            catch_hosei0(wk);
+            return;
+        }
+        catch_hosei0(wk);
+        return;
+    }
+    pl14_jnage_tbl__778[wk->step]();
+    catch_hosei0(wk);
+}
 
 void pl14_nage0();
 void pl14_nage0(PLW *wk) {
@@ -567,7 +657,15 @@ void pl14_jnage0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl14", pl14_jnage1);
 
-INCLUDE_ASM("asm/nonmatchings/pl14", pl14_jnage2);
+void pl14_jnage2();
+void pl14_jnage2(PLW *wk) {
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        catch_out(wk, 0x2F);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 void pl14_jnage3();
 void pl14_jnage3(PLW *wk) {
