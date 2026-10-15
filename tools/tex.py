@@ -154,6 +154,19 @@ def swizzle8(buf, w, h):
 # ---------------------------------------------------------------- scanning
 PIC_MAGIC = b"\x53\x80\xf6\x34"
 
+def tim2_ok(d):
+    """Plausible TIM2 header (the embedded search also hits stray 'TIM2' bytes)."""
+    if len(d) < 0x40 or bytes(d[:4]) != b"TIM2":
+        return False
+    ver, fmt, n = struct.unpack_from("<BBH", d, 4)
+    p = 0x80 if fmt else 0x10
+    if ver not in (3, 4) or fmt > 1 or not 0 < n < 256 or p + 0x30 > len(d):
+        return False
+    total, clut_sz, img_sz, hdr_sz, clut_n, _, _, clut_t, img_t, w, h = \
+        struct.unpack_from("<IIIHHBBBBHH", d, p)
+    return (1 <= img_t <= 5 and 0 < w <= 2048 and 0 < h <= 2048 and hdr_sz >= 0x30
+            and p + hdr_sz + img_sz + clut_sz <= len(d) and img_sz >= w * h * (4, 16, 24, 32, 4, 8)[img_t] // 8)
+
 def is_image(d):
     return d[:4] == b"TIM2" or d[:4] == PIC_MAGIC or (d[:2] == b"BM" and len(d) > 0x36)
 
@@ -190,7 +203,8 @@ def walk(d, name, depth=0):
                 continue
             i = blob.find(b"TIM2")
             while i >= 0:
-                yield f"{name}_{tag}{i:x}", blob[i:]
+                if tim2_ok(memoryview(blob)[i:]):
+                    yield f"{name}_{tag}{i:x}", blob[i:]
                 i = blob.find(b"TIM2", i + 4)
 
 def _walk(d, name, depth=0):
