@@ -3,7 +3,6 @@
 
 int flPS2IopModuleLoad() { PORT_STUB("flPS2IopModuleLoad"); return 0; }
 int flCreateTextureFromTIM2_2() { PORT_STUB("flCreateTextureFromTIM2_2"); return 0; }
-int flExecuteClay() { PORT_STUB("flExecuteClay"); return 0; }
 int flMeltTrans() { PORT_STUB("flMeltTrans"); return 0; }
 int flCreateInitMotionSetHandle() { PORT_STUB("flCreateInitMotionSetHandle"); return 0; }
 int flGetHierarchy() { PORT_STUB("flGetHierarchy"); return 0; }
@@ -15,9 +14,6 @@ int flUpdateSSPalette() { PORT_STUB("flUpdateSSPalette"); return 0; }
 int flMeltTransChangeData() { PORT_STUB("flMeltTransChangeData"); return 0; }
 int flCreateTextureFromPIC_2() { PORT_STUB("flCreateTextureFromPIC_2"); return 0; }
 int flCreateTextureFromBMP_2() { PORT_STUB("flCreateTextureFromBMP_2"); return 0; }
-int flReleaseClayHandle() { PORT_STUB("flReleaseClayHandle"); return 0; }
-int flCompactClay() { PORT_STUB("flCompactClay"); return 0; }
-int flCreateClayHandle() { PORT_STUB("flCreateClayHandle"); return 0; }
 int flMeltTransTerminate() { PORT_STUB("flMeltTransTerminate"); return 0; }
 int flMISCGetSerialID() { PORT_STUB("flMISCGetSerialID"); return 0; }
 void flPS2SendRenderState_SCISSOR() { PORT_STUB("flPS2SendRenderState_SCISSOR");  }

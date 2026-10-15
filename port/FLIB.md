@@ -21,7 +21,7 @@ So the port cannot reuse any flib C: every hardware-facing call is shimmed by na
 | **Graphics: DMA/VIF/GIF** | flPS2Dma* (10), flPS2VIF1* (9), flPS2GIFSetDma, flPS2StoreImage, flUpdateSSPalette, flpsAddQueue, flps0600/0D00/0F00 (~27) | Packet building; the port replaces it, not emulates it. **flps0F00/0D00/0600 + flpsAddQueue shimmed (host_draw.c)**: they rasterise into the host frame (see Draw path); raw packets dropped. flTransSS (0xDB8, flMeltTrans) not done. |
 | **Graphics: render state/frame** | flSetRenderState (492), flGetRenderState, flPS2SendRenderState_* (5), flPS2InitRenderState, Set/GetClearColor, flBegin/EndRender, flClear, flFlip, flInitialize (688), flPS2SetDispalyXY, interrupt (~19) | **Shimmed (host_render.c)**: state globals per the asm (see Render state), host RGBA frame buffer, flFlip -> SDL2 present + 60 Hz + TmpBuff swap; GS packets (SendRenderState_*) dropped. Tested in tests/test_host_gfx.c. |
 | **Graphics: VRAM/texture** | flPS2Vram* / list mgmt (13), texture & palette handles, lock/unlock, Conv4/8to32 swizzles, flReloadTexture, flCreateTextureFromMemory, plMEMSet*ContextFromThd (~38) | **Shimmed (host_tex.c)**: Conv4/8to32 1:1 with the ELF tables; flTexture/flPalette handle tables + info/size/VRAM-block helpers per the asm; pixels kept linear in a system-memory handle (no VRAM list, no swizzle on upload); lock returns the buffer. VRAM list functions not needed. |
-| **Graphics: clay/material/matrix upload** | flPS2*Clay*, flPS2SetMaterialData*, flPS2ConvClayData (844), flPS2SetShaderParam (840), flPS2AddMatrix_00xx (25 variants, ~6.5 KB), flGetHierarchy*, motion-set handles (~55) | Model pipeline; largest and most PS2-specific. |
+| **Graphics: clay/material/matrix upload** | flPS2*Clay*, flPS2SetMaterialData*, flPS2ConvClayData (844), flPS2SetShaderParam (840), flPS2AddMatrix_00xx (25 variants, ~6.5 KB), flGetHierarchy*, motion-set handles (~55) | Model pipeline. **flCreateClayHandle/flExecuteClay/flReleaseClayHandle/flCompactClay shimmed (host_clay.c)**: VU1 replaced by a CPU transform + port_draw_triangle (see Clay pipeline). Hierarchy/motion-set handles not done. |
 | **Misc** | flPS2IopModuleLoad, flInitPhaseStarted/Finished, flLogOut, CS_System_Init, Palette_Init, Texture_Init, begin/end_render, main (~10) | `main` lives here. |
 | **Sound** | none | Sound is outside flib: sd*N, Tamsnd, ADXT (already separate shim groups). |
 
@@ -54,7 +54,7 @@ So the port cannot reuse any flib C: every hardware-facing call is shimmed by na
    clut[idx], 32-bit alpha written 0..255 so flPS2ConvertAlpha restores it; < 32 or non-power-of-two sizes are
    rejected as flib does, handle 0); `tools/clay.py pmd` models (materials, textures, unrolled strips) with
    port_pmd_bind: material texture index -> AMO texture record position -> handle (pairing UNVERIFIED).
-8. **Clay/material/AddMatrix** model pipeline, last: largest, and needs the AMO/clay format (NOTES "Asset formats", tools/clay.py).
+8. **Clay/material/AddMatrix** (done, host-side VU1 stand-in): host_clay.c, tests in tests/test_host_gfx.c (see Clay pipeline).
 
 ## Math conventions (read from asm/nonmatchings/flmatmul33)
 - Matrix = `float[4][4]` (0x40 bytes), row-major, **row vectors**: `v' = v * M`. Translation is row 3 (+0x30/0x34/0x38);
@@ -224,3 +224,44 @@ nearer), sprites take Z from the second vertex, triangles interpolate it; Z is w
 reset it to 0 (flFlip: UNVERIFIED). Bilinear = 2x2 texels around (u*w - 0.5, v*h - 0.5), wrap/clamp per texel.
 `port_draw_triangle` (Gouraud RGBA + Z + STQ) is the shared rasteriser for flps0600 and the clay renderer.
 Not done: fog, field mode.
+
+## Clay pipeline (read from asm/nonmatchings/flps2setmaterialdata, flreleaseclayhandle, flps2addmatrix, convertmodelmeshamo)
+MLCLAY (0x24, built by ConvertModelMeshAMO_NormalModel/2 from an AMO mesh; WeightModel not read): +0 type 0x21000
+(0x1000 = strips carry index lists; | 0x400000 when CheckMaterialChangeAMO finds per-strip materials; weight models
+0x100000), +4 strip count, +8 u16 strip stream, +0xC kind (0x35 NormalModel: textured, st; 0x25 NormalModel2: no
+st), +0x10 vertices, +0x14 count, +0x18 vertex bytes, +0x1C stream bytes, +0x20 s16 material-list count. Vertex 0x24:
+f32 pos[3], f32 normal[3], u32 0xAARRGGBB at +0x18 (fptoui of the AMO float colour), f32 st[2] at +0x1C. Strip:
+u16 `n | 0x8000` (culled) or `| 0x4000` (two-sided), u16 material if 0x400000, 4 bytes if 0x100000, u16 idx[n] if 0x1000.
+
+flPS2Clay: 0x400 x 0x170. flCreateClayHandle(ml, flags): first entry with +4 == 0, cleared; +0 flags, +4 type,
++8 kind, +0xC flSystemRenderState; unless flags & 4 the MLCLAY is copied into a system handle (+0x14; header, strips
+at +0x30, vertices 16-aligned after) and re-read via flPS2GetMLCLAY. flPS2CreateClay = flPS2SetShaderParam (+0x3C id,
++0x40 descriptor; -1 = no shader -> fail, handle released, 0) + flPS2GetClaySize (+0x28 material count, +0x50
+distinct material ids ascending, +0x30 triangles, +0x34 strip vertices, +0x38 material changes, handles +0x1C VU
+packets, +0x20 material packets, +0x24 per-change table) + flPS2ConvClayData. Material ids index flMATERIAL[] (0x4C,
+filled by plAMOSetMaterialData: +0x04 RGBA from AMO +0x10, +0x14 from +0x20, +0x24 from +0x00, +0x44 texture
+handle, +0x48 int power from +0x30); flPS2SetMaterialData packs +0x04 (alpha * 128) and +0x24 per material type
+(descriptor +0x14, 6 types). flPS2ClayMakeTextureList: +0x70[i] = material texture, +0xF0 = distinct non-zero
+handles except those whose texture (and palette) entry has flags == 3; count +0x2C. flExecuteClay(h): unless flags & 4,
+a changed flSystemRenderState re-creates the clay; material packets are rebuilt every call into TmpBuff unless flags &
+2 (kept in +0x20); flReloadTexture(+0x2C, +0xF0) when non-empty; VU1 program upload when flPs2State+0x3C4 != +0x3C;
+descriptor +0x10 (AddMatrix) builds the matrix packet; flMATRIXFLAG = 0; returns 1. flReleaseClayHandle: 0 if free,
+else frees the 4 handles, clears, 1. flCompactClay: returns 1.
+
+Shader select (flPS2SetShaderParam): key = state & 0xFFFFFF (top byte 0, 1 or 6 picks one of three trees), then
+`type | kind` (0x21025/0x21035, | 0x400000). Over all 37 keys the descriptors whose AddMatrix reads flLIGHT are
+exactly the keys with bit 0x100 (state 1 = 1): lit iff state & 0x100. Keys with 0x8000 (state 0x12) use the fog
+uploaders, 0x4000/0x20000 the multi-matrix ones. AddMatrix_0000 (lit) uploads: ambient = flAmbient RGB/255 *
+descriptor +0x28 (128.0 untextured, 255.0 textured), A * 0.5; flMATRIX[0] * flMATRIX[33] * flPS2VIEWPROJ and
+* flPS2CLIPPROJ; the 3 light directions -flLIGHT[i]+0x34 through transpose(flMATRIX[0]) (normalised); light colours
+flLIGHT[i]+0x04; sum of flLIGHT[i]+0x24 * scale; 128.0. AddMatrix_0005 (unlit): ambient + the two matrices only.
+
+Host (host_clay.c, FLClay/FLMLClay in port_gfx.h, native pointers): handle table, copy/in-place, material list,
+texture list and the flags 2/4 behaviour follow the asm; no shader table (every state accepted, no VU packets).
+Draw = CPU stand-in for VU1 (microcode NOT read, all UNVERIFIED): screen xy = v * W * flACRVIEWPROJ / w with
+W = flMATRIX[0] * flMATRIX[33] (as flvecrRotTransPers), Z = flPS2ConvScreenFZ(clip z / w) with clip = v * W *
+flPS2VIEWPROJ, q = 1/w, triangles with a vertex at w <= 0 dropped (no clipping); colour = vertex RGBA/255 *
+material +0x04 * light (lit: flAmbient + sum max(0, n . L_i) * flLIGHT[i]+0x04; unlit: 1), 0x80 = 1.0; texture from
+material +0x44 when kind 0x35; culled strips keep GL-front (counter-clockwise, y up) triangles; weight models use
+flMATRIX[0] only; fog and the +0x24/+0x14 material colours unused. Open: VU1 microcode (lighting formula,
+specular, clipping, cull sense), flPS2ConvClayData packet format, weight-model layout, hierarchy/motion-set handles.

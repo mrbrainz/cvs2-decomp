@@ -121,4 +121,47 @@ typedef struct { float x, y, z, q, s, t; unsigned char c[4]; } PortVtx;
 void port_draw_triangle(const PortVtx v[3], const void *sampler);   /* sampler from port_bind_texture or NULL */
 int port_bind_texture(unsigned cth, void *sampler);                  /* 0 if cth has no texture */
 size_t port_sampler_size(void);
+
+/* Clay (model) pipeline (host_clay.c). FLMLClay = the 0x24-byte MLCLAY built by ConvertModelMeshAMO_NormalModel/2
+   (host: native pointers). Vertex 0x24: f32 pos[3], f32 normal[3], u32 0xAARRGGBB colour (+0x18), f32 st[2]
+   (+0x1C, kind 0x35 only). Strip stream: see clay_size in host_clay.c. */
+typedef struct {
+    uint32_t type;      /* +00 0x21000 (0x1000 index lists), | 0x400000 per-strip material, 0x100000 weights */
+    int32_t  nprim;     /* +04 strips */
+    void    *prims;     /* +08 u16 stream */
+    uint32_t kind;      /* +0C 0x35 textured (st), 0x25 untextured */
+    void    *verts;     /* +10 */
+    int32_t  nvert;     /* +14 */
+    int32_t  vbytes;    /* +18 */
+    int32_t  pbytes;    /* +1C */
+    int16_t  nmatlist;  /* +20 plAMOGetMaterialListNum */
+} FLMLClay;
+#define FL_CLAY_KIND_ST 0x35
+#define FL_CLAY_MAX 0x400
+/* flPS2Clay entry (0x170 on the PS2; PS2 offsets in the comments). */
+typedef struct {
+    uint32_t flags;     /* +00 create flags: 2 materials built once, 4 use the caller's MLCLAY in place */
+    uint32_t type;      /* +04 MLCLAY type (0 = free) */
+    uint32_t kind;      /* +08 MLCLAY kind */
+    uint32_t state;     /* +0C flSystemRenderState at create / last execute */
+    int32_t  size;      /* +10 */
+    int32_t  mem;       /* +14 MLCLAY copy handle */
+    int32_t  nmat;      /* +28 */
+    int32_t  ntex;      /* +2C */
+    int32_t  ntri;      /* +30 */
+    int32_t  nidx;      /* +34 */
+    int32_t  nmatchg;   /* +38 */
+    int32_t  shader;    /* +3C shader id (host: 0) */
+    unsigned char mat[32];        /* +50 material ids (flMATERIAL slots) */
+    unsigned mtex[32];            /* +70 texture handle per material */
+    unsigned tex[32];             /* +F0 distinct textures for flReloadTexture */
+    FLMLClay ml;                  /* host: MLCLAY with pointers into the copy */
+    unsigned char mats[32][0x4C]; /* host: material snapshot (PS2: packets at +0x20) */
+} FLClay;
+extern unsigned char flMATERIAL[32][0x4C];
+unsigned flCreateClayHandle(const FLMLClay *ml, unsigned flags);
+int flExecuteClay(unsigned h);
+int flReleaseClayHandle(unsigned h);
+int flCompactClay(void);
+FLClay *port_clay(unsigned h);
 #endif
