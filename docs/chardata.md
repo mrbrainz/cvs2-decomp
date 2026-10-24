@@ -54,3 +54,23 @@ Source: SuperCombo Wiki pages for Ryu, Terry and Sagat (wiki.supercombo.gg, read
 - **Advantage** = hit_back list length + 1 − remaining attacker frames, from the asm trace. It matches the Terry and Sagat pages exactly for 14 of 20 single-hit normals. The other 6 read 2 higher on the wiki (Terry far MP/cl.MP/far MK, Sagat LK/MK/HK). **The Ryu page reads 2 higher on almost every move.** That is a wiki convention difference, not game data: Ryu cl.LP and Terry cl.LP have identical data (3/4/6, str 0, hitstop row 10, the same 12-frame list), yet the wiki lists +7 vs +5. Ryu far HP (−6 vs 0) remains unexplained.
 - Multi-hit moves (Ryu close HP/far HK/cl.HK, Terry cl.HP) use the first hit's strength and the first active frame, so they don't compare directly.
 - H Shoryuken has no summary. Kind 2 no 2 ends in a 0x80 jump into an airborne loop that ends on landing (code-driven, like L/M via kind 2 no 3), so the frame list alone gives no total. Not handled.
+
+### Guile, Sakura, Cammy (2026-10-24, after the 0x80 self-loop hold fix)
+Same source and convention (wiki startup = ours − 1). Ground normals only (jump normals have no wiki recovery/adv). 52 single-hit normals compared (Guile cr.HK and Sakura st.HP are multi-hit and skipped; Guile cr.HK active span 5(28)5 = our 38 does match).
+- Startup: 51/52 match. Active: 52/52. Damage: 52/52. Recovery: 48/52. Advantage: 48/52.
+- Sakura: everything matches except the 2-frame residue on both jabs (st.LP, cr.LP), same class as Terry/Sagat.
+- Mismatches:
+
+| move | ours | wiki | note |
+|---|---|---|---|
+| Guile far MP | 5/5/18, −3 | 4/5/18, +2 | adv +5 off |
+| Guile far HP | 7/6/14, +4 | 6/6/18, +4 | recovery 4 short |
+| Guile far HK | 10/6/14, +4 | 15/6/14, +4 | startup; wiki total 35 is consistent with its 15 |
+| Guile cl.MP | 4/3/15, +2 | 3/3/16, +2 | recovery 1 |
+| Guile cr.LP | 4/4/6, +5 | 3/4/5, +5 | recovery 1 (ours longer) |
+| Sakura st.LP | 3/4/5, +6 | 2/4/5, +8 | 2-frame residue |
+| Sakura cr.LP | 4/4/6, +5 | 3/4/6, +7 | 2-frame residue |
+| Cammy far HP | 4/10/9, +5 | 3/10/9, +9 | adv +4 off |
+| Cammy cl.LK | 4/6/6, +3 | 3/6/8, +3 | recovery 2 short |
+
+The self-loop hold rule gives correct numbers for these characters (no systematic offset vs Ryu/Terry/Sagat). Guile far MP and Cammy far HP (+4/+5 off with matching recovery) may be a hitstun-strength mismatch; not traced.
