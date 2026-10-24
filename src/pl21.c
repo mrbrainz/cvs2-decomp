@@ -1160,7 +1160,33 @@ void pl21_spb3(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl21", pl21_spb4);
+extern u8 spb_gp__827[];
+extern u8 spb_time__826[];
+extern u8 spb_voice__825[];
+M2C_UNK pl_gp_calc();
+void pl21_spb4();
+void pl21_spb4(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        if ((Sys->unk_13E == 0) || (Sys->unk_13B == 0) || (Sys->unk_032 == 0)) {
+            wk->step += 1;
+            CpSnd_pl_vo_Req(wk, (s32) *((u8 *)spb_voice__825 + wk->wait_timer));
+            wk->timer2 = (s16) *((u8 *)spb_time__826 + wk->wait_timer);
+            pl_gp_calc(wk, (((s32 *)spb_gp__827)[wk->wait_timer]), -1);
+            wk->wait_timer += 1;
+            wk->timer += 1;
+            wk->dir = (s8) wk->opp_dir;
+            provoke_gauge_up(wk);
+            pl_char_set(wk, 2, 0x1E);
+            return;
+        }
+        pl_to_sit(wk);
+        return;
+    }
+    if (wk->frm_03 != 0) {
+        pl_rate_add_x(wk);
+    }
+    pl_char_move(wk);
+}
 
 void pl21_spb_f0();
 void pl21_spb_f0(PLW *wk) {

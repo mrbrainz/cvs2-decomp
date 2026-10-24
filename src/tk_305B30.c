@@ -93,7 +93,57 @@ void netInit_Cursor(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_bright_sub);
 
-INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_kettei_sub);
+s32 tk_kettei_sub();
+s32 tk_kettei_sub(void *arg0) {
+    s32 var_v0;
+    s32 var_v0_2;
+    s8 temp_v1;
+    void *temp_a1;
+
+    temp_v1 = M2C_FIELD(arg0, s8 *, 0x92);
+    temp_a1 = (u8 *)arg0 + 0x90;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        M2C_FIELD(temp_a1, s8 *, 2) = (s8) (M2C_FIELD(temp_a1, s8 *, 2) + 1);
+        M2C_FIELD(arg0, s16 *, 0x90) = 0x10;
+        M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 0x400);
+block_16:
+        break;
+    case 1:
+        M2C_FIELD(arg0, s16 *, 0x90) = (s16) (M2C_FIELD(arg0, s16 *, 0x90) - 1);
+        var_v0 = 0x3F800000;
+        if (M2C_FIELD(arg0, s16 *, 0x90) & 1) {
+            var_v0 = 0x3F000000;
+            M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F000000;
+            M2C_FIELD(arg0, s32 *, 0x68) = 0x3F000000;
+            M2C_FIELD(arg0, s32 *, 0x64) = var_v0;
+        } else {
+            M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
+            M2C_FIELD(arg0, s32 *, 0x68) = 0x3F800000;
+            M2C_FIELD(arg0, s32 *, 0x64) = var_v0;
+        }
+        if (M2C_FIELD(arg0, s16 *, 0x90) == 0) {
+            M2C_FIELD(temp_a1, s8 *, 2) = (s8) (M2C_FIELD(temp_a1, s8 *, 2) + 1);
+            return 1;
+        }
+        goto block_16;
+    case 2:
+        M2C_FIELD(arg0, s16 *, 0x90) = (s16) (M2C_FIELD(arg0, s16 *, 0x90) - 1);
+        var_v0_2 = 0x3F800000;
+        if (M2C_FIELD(arg0, s16 *, 0x90) & 1) {
+            var_v0_2 = 0x3F000000;
+            M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F000000;
+            M2C_FIELD(arg0, s32 *, 0x68) = 0x3F000000;
+            M2C_FIELD(arg0, s32 *, 0x64) = var_v0_2;
+        } else {
+            M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
+            M2C_FIELD(arg0, s32 *, 0x68) = 0x3F800000;
+            M2C_FIELD(arg0, s32 *, 0x64) = var_v0_2;
+        }
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_lever_ck);
 
