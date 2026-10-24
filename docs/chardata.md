@@ -32,3 +32,20 @@ Moved from NOTES.md.
 - `tools/framedata.py <ch> [kind]` dumps every animation (frames, durations, hurtboxes, attack boxes + raw ATKBOX bytes) from the AFS files. Output is disc-derived: keep it under `assets/` (gitignored).
   - `framedata.py all [outdir]` writes `assets/fd/<ch>.txt` for all 48 in one process (~4 s cold, <1 s warm; was ~170 s). Move labels are cached in `build/framedata_labels.pkl`, rebuilt when framedata.py/charset_calls.py/symbol_addrs.txt/the ELF or the asm tree (newest mtime, file count) change.
   - `tools/coverage.py [--check|--update]` prints labelled/total per list (kind 0-3, kind 3 >= 30, proj, eff; @0x0 excluded) over `assets/fd`; `--check` fails if a labelled count drops or a total changes vs `tools/coverage_baseline.json` (counts only). 2026-10-14: kind0 2434/3983, kind1 1824/2431, kind2 2620/3207, kind3 1551/1597 (>=30: 111/157), proj 423/852, eff 794/1394.
+- `framedata.py export --json [out]` (default `try/framedata.json`, disc-derived, gitignored): every animation that has a frame summary (2,079 over 48 characters) with label, startup/active/recovery/total, str, hitstun/blockstun, adv hit/block/counter, ATKBOX kind, and damage = `atck_level_tbl` (0x3C88C0, u8[128][32]) row for `ATKBOX+0x08 & 0x7F`, ×100: `col16` (== level) and min/max over the 32 columns (column = PLW+0x1DD, UNVERIFIED). Dizzy stun per move is not decoded (null). Checked: the JSON reproduces all 2,079 `  = ` lines of `framedata.py all`, and `all`'s text output is unchanged.
+
+## Spot-check vs community frame data (2026-10-24)
+Source: SuperCombo Wiki, Capcom vs SNK 2/Ryu (wiki.supercombo.gg, read 2026-10-24). Ryu, ours (startup/active/recovery, adv hit/block, damage col16) vs wiki:
+
+| move | ours | wiki |
+|---|---|---|
+| cr.LP (3/12) | 4/4/4, +4/+4, 300 | 3/4/6, +7/+7, 300 |
+| cr.MK (3/16) | 5/6/15, -4/-4, 800 | 4/6/17, -1/-1, 800 |
+| far HP (3/5) | 8/10/18, -7/-7, 1400 | 7/10/20, 0/0, 1400 |
+| close HP (3/4) | 4/8/22, -9/-9, 1200 | 3/8/24, -8/-8, 1200 (1st hit) |
+
+- **Damage matches** in all four, so col16 (= level × 100) looks like the normal-play column of atck_level_tbl. Still UNVERIFIED: PLW+0x1DD's writer has not been traced.
+- **Active frames match.** Startup is always ours − 1: the wiki counts the frames *before* the first active frame, and we report the first active frame. This is a convention difference, not a bug.
+- **Recovery is 2 frames short in all four moves.** The total is wiki − 2 + 1, which would be consistent with a fixed ~2-frame return to neutral after the last PL_FRAME. That could be the excluded 0x40 hold frame plus the frame `pl_char_move` reports the end on. UNVERIFIED; the frame_summary end condition needs checking against the asm.
+- **Advantage is wrong by 3 to 7 frames, and the gap grows with strength** (L: −3, M: −3, H: −7/−1). So "stun = hit_back list length" (12/17/21) is too short for heavy attacks. The wiki's far HP 0 on block implies ≈30 frames of blockstun. The likely missing pieces are a hitstop asymmetry, the reaction animation outlasting the pushback list, or a strength-dependent extra (dm_* timers). Treat `adv_*` in the export/viewer as UNRELIABLE until hit_back_sub/pl_dm01's exit is re-read.
+- H Shoryuken has no summary (kind 2 no 2 ends in a 0x80 loop/jump, so frame_summary returns None). Not compared.

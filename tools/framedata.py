@@ -12,6 +12,8 @@ Output is derived from the disc: write it under assets/ (gitignored), never comm
 
 Usage: framedata.py <char 0..47 | code e.g. RYU> [kind|proj|eff]
        framedata.py all [outdir]   (default assets/fd: writes <outdir>/<ch>.txt for 0..47)
+       framedata.py export --json [out]   (default try/framedata.json: all characters, every
+             animation with a frame summary; same numbers as the "  = " lines of `all`)
 Move labels (charset_calls over asm/) are cached in build/framedata_labels.pkl, rebuilt when
 tools/framedata.py, tools/charset_calls.py, config/symbol_addrs.txt, the ELF or asm/ change."""
 import functools, os, pickle, struct, sys
@@ -263,6 +265,10 @@ def all_labels():
 
 def main():
     a = sys.argv[1].upper()
+    if a == "EXPORT":
+        args = [x for x in sys.argv[2:] if x != "--json"]
+        export_json(args[0] if args else "try/framedata.json")
+        return
     if a == "ALL":
         import contextlib
         out = sys.argv[2] if len(sys.argv) > 2 else "assets/fd"
@@ -276,7 +282,38 @@ def main():
     dump(ch, int(only) if only and only.isdigit() else only)
 
 
-def dump(ch, only):
+ATCK_LEVEL_TBL = 0x3C88C0  # u8[128][32]: base damage / 100 by (ATKBOX+0x08 & 0x7F, PLW+0x1DD)
+
+
+def export_json(out):
+    """All characters -> one JSON file (disc-derived: keep it under try/ or assets/)."""
+    import contextlib, json
+    lv = {}
+    chars = []
+    for ch in range(len(NAMES)):
+        rec = []
+        with open(os.devnull, "w") as f, contextlib.redirect_stdout(f):
+            dump(ch, None, rec)
+        for r in rec:
+            l = r.pop("dmg_level")
+            if l is not None and l not in lv:
+                lv[l] = [elf_u16(ATCK_LEVEL_TBL + l * 32 + i) & 0xFF for i in range(32)]
+            r["damage"] = None if l is None else {
+                "level": l, "col16": lv[l][16] * 100, "min": lv[l][0] * 100, "max": lv[l][31] * 100}
+        chars.append({"id": ch, "code": NAMES[ch][0], "name": NAMES[ch][1], "moves": rec})
+    meta = {"source": "tools/framedata.py export --json",
+            "notes": ["startup = first active frame (1-based; community charts list startup - 1); advantage assumes the first active frame connects, standing",
+                      "advantage UNRELIABLE: 3-7 frames below community data for Ryu normals (stun model too short, worse for heavies); recovery 2 frames short (docs/chardata.md spot-check)",
+                      "damage: atck_level_tbl[level][PLW+0x1DD] * 100 before modifiers; the column in normal play is UNVERIFIED (col16 == level)",
+                      "stun (dizzy) per move not decoded (pl_piyo_ctr_tbl); hitstun/blockstun from hit_back lists",
+                      "labels UNVERIFIED unless the name comes from the code (handler names)"]}
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+    with open(out, "w") as f:
+        json.dump({"meta": meta, "characters": chars}, f, separators=(",", ":"))
+    print(f"{out}: {sum(len(c['moves']) for c in chars)} moves, {len(chars)} characters")
+
+
+def dump(ch, only, rec=None):
     print(f"# {ch:#04x} {NAMES[ch][0]} {NAMES[ch][1]}")
     cache = all_labels()
     labels = {**{(3, k): v for k, v in NML.items()}, **SYS_ANIM}
@@ -379,7 +416,7 @@ def dump(ch, only):
                     line += (f"\n       ATK {ai}: box={box(a, 0)} lv={a[8]:#x} hitstop={struct.unpack_from('b', a, 0x10)[0]}"
                              f" kind={a[0x13]} grd_at={struct.unpack_from('b', a, 0x1A)[0]} raw={a[8:].hex(' ')}")
                 print(line)
-                summ.append((tm, fl, ai, a[9] if ai else 0, a[0x13] if ai else 0))
+                summ.append((tm, fl, ai, a[9] if ai else 0, a[0x13] if ai else 0, a[8] & 0x7F if ai else 0))
                 if fl & 0x40:  # terminal frame (held)
                     break
                 if fl & 0x80:  # next record is a jump: u32 offset from the anim base
@@ -388,6 +425,11 @@ def dump(ch, only):
             fd = frame_summary(summ, stun)
             if fd:
                 print("  = " + fd)
+                if rec is not None:
+                    n = frame_numbers(summ, stun)
+                    lvl = next((a for t, fl, ai, st, kd, a in summ if ai), None)
+                    rec.append({"kind": k, "no": no, "label": labels.get((k, no)),
+                                **n, "dmg_level": lvl, "atk_kind": next(kd for t, fl, ai, st, kd, a in summ if ai)})
 
 
 def list_labels(ch):
@@ -419,7 +461,7 @@ def list_labels(ch):
     return {k: ", ".join(sorted(v)[:4]) + (" ..." if len(v) > 4 else "") for k, v in out.items()}
 
 
-def frame_summary(summ, stun):
+def frame_numbers(summ, stun):
     """startup/active/recovery from the frame list (held 0x40 frame not counted), and
     advantage if the first active frame connects: stun - remaining attacker frames.
     Hitstop is symmetric for hs_timer_tbl rows 0-31, so it cancels."""
@@ -427,7 +469,7 @@ def frame_summary(summ, stun):
         return None
     t = 0
     act = []
-    for tm, fl, ai, st, kd in summ:
+    for tm, fl, ai, st, kd, _ in summ:
         if fl & 0x40:
             break
         if ai:
@@ -438,10 +480,21 @@ def frame_summary(summ, stun):
     s0, e0, st, kd = act[0][0], act[-1][1], act[0][2], act[0][3]
     hs, gs = stun[st]
     rem = t - s0
-    r = (f"startup {s0 + 1} active {e0 - s0} recovery {t - e0} total {t}"
-         f" | str {st}: hitstun {hs} blockstun {gs} adv hit {hs - rem:+d} block {gs - rem:+d}")
+    n = {"startup": s0 + 1, "active": e0 - s0, "recovery": t - e0, "total": t, "str": st,
+         "hitstun": hs, "blockstun": gs, "adv_hit": hs - rem, "adv_block": gs - rem, "adv_counter": None}
     if st < 3 and kd == 0:  # dm_set_h_back: counter hit (def+0x15F) -> str 0x22 + st
-        r += f" counter {stun[0x22 + st][0] - rem:+d}"
+        n["adv_counter"] = stun[0x22 + st][0] - rem
+    return n
+
+
+def frame_summary(summ, stun):
+    n = frame_numbers(summ, stun)
+    if not n:
+        return None
+    r = (f"startup {n['startup']} active {n['active']} recovery {n['recovery']} total {n['total']}"
+         f" | str {n['str']}: hitstun {n['hitstun']} blockstun {n['blockstun']} adv hit {n['adv_hit']:+d} block {n['adv_block']:+d}")
+    if n["adv_counter"] is not None:
+        r += f" counter {n['adv_counter']:+d}"
     return r
 
 
