@@ -151,7 +151,25 @@ void pshl25_01_die(PLW *wk) {
     pshl25_01_die_tbl__206[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_01_die0);
+void pshl25_01_die0();
+void pshl25_01_die0(s32 a0) {
+    void *temp_a1;
+    void *temp_v1;
+
+    temp_v1 = M2C_FIELD(a0, void **, 0x18);
+    temp_a1 = M2C_FIELD(temp_v1, void **, 0x3B0);
+    M2C_FIELD(a0, s8 *, 5) += 1;
+    if (M2C_FIELD(a0, s8 *, 0x151) != 0) {
+        M2C_FIELD(temp_a1, u8 *, 0x1D6) -= 1;
+        if (M2C_FIELD(temp_a1, s32 *, 0x3AC) == a0) {
+            ((struct { s8 p[0x3ac]; s32 v; } *)temp_a1)->v = 0;
+        }
+    } else {
+        M2C_FIELD(temp_v1, u8 *, 0x1D6) -= 1;
+        ((struct { s8 p[0x3ac]; s32 v; } *)temp_v1)->v = 0;
+    }
+    shell_char_move(a0, (s32) temp_a1);
+}
 
 void pshl25_01_die1();
 void pshl25_01_die1(PLW *wk) {
@@ -183,7 +201,25 @@ void pshl25_02_die(PLW *wk) {
     pshl25_02_die_tbl__253[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_02_die0);
+void pshl25_02_die0();
+void pshl25_02_die0(s32 a0) {
+    void *temp_a1;
+    void *temp_v1;
+
+    temp_v1 = M2C_FIELD(a0, void **, 0x18);
+    temp_a1 = M2C_FIELD(temp_v1, void **, 0x3B0);
+    M2C_FIELD(a0, s8 *, 5) += 1;
+    if (M2C_FIELD(a0, s8 *, 0x151) != 0) {
+        M2C_FIELD(temp_a1, u8 *, 0x1D6) -= 1;
+        if (M2C_FIELD(temp_a1, s32 *, 0x3AC) == a0) {
+            ((struct { s8 p[0x3ac]; s32 v; } *)temp_a1)->v = 0;
+        }
+    } else {
+        M2C_FIELD(temp_v1, u8 *, 0x1D6) -= 1;
+        ((struct { s8 p[0x3ac]; s32 v; } *)temp_v1)->v = 0;
+    }
+    shell_char_move(a0, (s32) temp_a1);
+}
 
 void pshl25_02_die1();
 void pshl25_02_die1(PLW *wk) {
@@ -288,7 +324,25 @@ void pshl25_03_die(PLW *wk) {
     pshl25_03_die_tbl__353[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_03_die0);
+void pshl25_03_die0();
+void pshl25_03_die0(s32 a0) {
+    void *temp_a1;
+    void *temp_v1;
+
+    temp_v1 = M2C_FIELD(a0, void **, 0x18);
+    temp_a1 = M2C_FIELD(temp_v1, void **, 0x3B0);
+    M2C_FIELD(a0, s8 *, 5) += 1;
+    if (M2C_FIELD(a0, s8 *, 0x151) != 0) {
+        M2C_FIELD(temp_a1, u8 *, 0x1D6) -= 1;
+        if (M2C_FIELD(temp_a1, s32 *, 0x3AC) == a0) {
+            ((struct { s8 p[0x3ac]; s32 v; } *)temp_a1)->v = 0;
+        }
+    } else {
+        M2C_FIELD(temp_v1, u8 *, 0x1D6) -= 1;
+        ((struct { s8 p[0x3ac]; s32 v; } *)temp_v1)->v = 0;
+    }
+    shell_char_move(a0, (s32) temp_a1);
+}
 
 void pshl25_03_die1();
 void pshl25_03_die1(PLW *wk) {
@@ -389,7 +443,25 @@ void pshl25_06_die(PLW *wk) {
     pshl25_06_die_tbl__529[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_06_die0);
+void pshl25_06_die0();
+void pshl25_06_die0(s32 a0) {
+    void *temp_a1;
+    void *temp_v1;
+
+    temp_v1 = M2C_FIELD(a0, void **, 0x18);
+    temp_a1 = M2C_FIELD(temp_v1, void **, 0x3B0);
+    M2C_FIELD(a0, s8 *, 5) += 1;
+    if (M2C_FIELD(a0, s8 *, 0x151) != 0) {
+        M2C_FIELD(temp_a1, u8 *, 0x1D6) -= 1;
+        if (M2C_FIELD(temp_a1, s32 *, 0x3AC) == a0) {
+            ((struct { s8 p[0x3ac]; s32 v; } *)temp_a1)->v = 0;
+        }
+    } else {
+        M2C_FIELD(temp_v1, u8 *, 0x1D6) -= 1;
+        ((struct { s8 p[0x3ac]; s32 v; } *)temp_v1)->v = 0;
+    }
+    shell_char_move(a0, (s32) temp_a1);
+}
 
 void pshl25_06_die1();
 void pshl25_06_die1(PLW *wk) {

@@ -1330,7 +1330,51 @@ INCLUDE_ASM("asm/nonmatchings/dm", sp_point_set);
 
 INCLUDE_ASM("asm/nonmatchings/dm", damage_point_set);
 
-INCLUDE_ASM("asm/nonmatchings/dm", provoke_gauge_up);
+s32 sp_gauge_up_sub(PLW *);
+s32 provoke_gauge_up();
+s32 provoke_gauge_up(void *arg0) {
+    PLW *temp_s0;
+    s8 temp_v0;
+
+    temp_s0 = M2C_FIELD(arg0, PLW **, 0x3B0);
+    ((struct { s8 p[0x244]; s8 v; } *)arg0)->v = 1;
+    if ((Sys->unk_03B[0xD5] == 0) && (M2C_FIELD(arg0, s8 *, 0x549) == 0)) {
+        M2C_FIELD(arg0, s8 *, 0x544) = (s8) (M2C_FIELD(arg0, s8 *, 0x544) + 1);
+        if (M2C_FIELD(arg0, s8 *, 0x544) > 0x63) {
+            ((struct { s8 p[0x544]; s8 v; } *)arg0)->v = 0x63;
+        }
+    }
+    temp_v0 = temp_s0->unk_1E9;
+    switch (temp_v0) {
+    case 0:
+        super_calc(temp_s0, 0x15);
+        break;
+    case 1:
+        if (temp_s0->unk_15A == 0) {
+            super_calc(temp_s0, 0x12);
+        }
+        break;
+    case 2:
+        super_calc(temp_s0, 0x18);
+        break;
+    case 3:
+        if (temp_s0->unk_208 == 0) {
+            super_calc(temp_s0, 0xC);
+        }
+        break;
+    case 4:
+        if (temp_s0->unk_208 == 0) {
+            super_calc(temp_s0, 0x1B);
+        }
+        break;
+    case 5:
+        if (temp_s0->unk_208 == 0) {
+            super_calc(temp_s0, 9);
+        }
+        break;
+    }
+    return sp_gauge_up_sub(temp_s0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", super_calc);
 

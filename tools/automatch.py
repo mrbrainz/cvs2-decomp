@@ -941,6 +941,19 @@ def trim_args(code, decl=None):
     return out if out != code else None
 
 
+def const_store_view(code):
+    """'Address CSE into delay slot', constant-store form: when a field is both read-modify-written
+    and stored a constant through M2C_FIELD, MWCC CSEs `addiu tmp, base, off` into an early delay
+    slot (-nop +addiu, *_nml_k00 `step`). Rewrites only the `M2C_FIELD(b, T *, off) = CONST;`
+    statements to `((struct { s8 p[off]; T v; } *)b)->v = CONST;`. None if n/a."""
+    pat = r"^(\s+)M2C_FIELD\((\w+), ([\w ]+?) \*, (0x[0-9A-Fa-f]+|\d+)\) = (-?(?:0x[0-9A-Fa-f]+|\d+));$"
+    def rep(m):
+        n = int(m.group(4), 0)
+        return m.group(0) if n == 0 else f"{m.group(1)}((struct {{ s8 p[{n:#x}]; {m.group(3)} v; }} *){m.group(2)})->v = {m.group(5)};"
+    out = re.sub(pat, rep, code, flags=re.M)
+    return out if out != code else None
+
+
 def field_alias(code):
     """'Address CSE into delay slot' class: for a field stored through a cast (M2C_FIELD), MWCC
     hoists `addiu tmp, base, off` and stores via 0(tmp); through a pointer variable of a struct
@@ -1067,7 +1080,7 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
                 if code:
                     code = ctx_decls(code, vdecl, fn)
-                for c in [code] + ([default_last(code), compound(code), field_alias(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), goto_return(code), default_else(code), ternary_if(code), hoist_ptr(code), wk_sole_arg(code), ge_gt(code), ge_gt(code, True), goto_tail(code), sink_after_else(code), drop_dup_ret(code), pair_table(code), u8_view(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
+                for c in [code] + ([default_last(code), compound(code), field_alias(code), const_store_view(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), goto_return(code), default_else(code), ternary_if(code), hoist_ptr(code), wk_sole_arg(code), ge_gt(code), ge_gt(code, True), goto_tail(code), sink_after_else(code), drop_dup_ret(code), pair_table(code), u8_view(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
                     if c is None and code is not None:
                         continue
                     if drafts is not None:

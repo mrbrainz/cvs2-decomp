@@ -57,7 +57,23 @@ INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_entry_mv);
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", name_time_limit);
 
-INCLUDE_ASM("asm/nonmatchings/pl_19DC50", ne_flash_sub);
+void ne_flash_sub();
+void ne_flash_sub(PLW *wk) {
+
+    M2C_FIELD(wk, s16 *, 0x4D6) = (s16) (M2C_FIELD(wk, s16 *, 0x4D6) - 1);
+    if (M2C_FIELD(wk, s16 *, 0x4D6) <= 0) {
+        wk->unk_4B3[0x1C] ^= 1;
+        if (wk->unk_4B3[0x1B] == 5) {
+            ((struct { s8 p[0x4d6]; s16 v; } *)wk)->v = 1;
+        } else {
+            if (wk->unk_4B3[0x1C] != 0) {
+                ((struct { s8 p[0x4d6]; s16 v; } *)wk)->v = 0x28;
+            } else {
+                ((struct { s8 p[0x4d6]; s16 v; } *)wk)->v = 0x14;
+            }
+        }
+    }
+}
 
 void ne_flash_reset(PLW *wk) {
     M2C_FIELD(wk, s16 *, 0x4D6) = 0x28;

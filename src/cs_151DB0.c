@@ -188,7 +188,28 @@ void lozenge_reset(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x5C) = (f32) (1.0f / (f32) M2C_FIELD(arg0, s16 *, 0x1E));
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", lozenge_sub);
+void lozenge_sub();
+void lozenge_sub(void *arg0) {
+    f32 temp_f0;
+    f32 temp_f0_2;
+
+    M2C_FIELD(arg0, s16 *, 0x1E) = (s16) (M2C_FIELD(arg0, s16 *, 0x1E) - 1);
+    if (M2C_FIELD(arg0, s16 *, 0x1E) <= 0) {
+        ((struct { s8 p[0x1e]; s16 v; } *)arg0)->v = 0x3C;
+        M2C_FIELD(arg0, f32 *, 0x54) = (f32) -M2C_FIELD(arg0, f32 *, 0x54);
+        M2C_FIELD(arg0, f32 *, 0x5C) = (f32) -M2C_FIELD(arg0, f32 *, 0x5C);
+        return;
+    }
+    if (M2C_FIELD(arg0, s8 *, 4) < 2) {
+        temp_f0 = M2C_FIELD(arg0, f32 *, 0x48) + M2C_FIELD(arg0, f32 *, 0x54);
+        M2C_FIELD(arg0, f32 *, 0x48) = temp_f0;
+        M2C_FIELD(arg0, f32 *, 0x4C) = temp_f0;
+    }
+    temp_f0_2 = M2C_FIELD(arg0, f32 *, 0x64) + M2C_FIELD(arg0, f32 *, 0x5C);
+    M2C_FIELD(arg0, f32 *, 0x64) = temp_f0_2;
+    M2C_FIELD(arg0, f32 *, 0x6C) = temp_f0_2;
+    M2C_FIELD(arg0, f32 *, 0x68) = temp_f0_2;
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_002);
 
