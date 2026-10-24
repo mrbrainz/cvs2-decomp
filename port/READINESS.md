@@ -195,6 +195,15 @@ def_calc / kezuri_calc / total_calc -> calc_die_set for all 128 ATKBOX levels (n
 column 16 x 100) plus 13 modifier cases (counter x1.2, level 0/3, Sys damage setting, guts, combo
 scaling, custom combo, gauge, chip on/off, disabled, training), the announcer path into the
 `na_check` hole and the KO path into the `dm_calc_die` hole: 149/149 pass.
+Slice 2 (same test, + `src/pl_266FC0.c`): reaction dispatch `dm_set_nml` -> head/body/sit (reaction 3..11 by
+hit_dist, ATKBOX dm_kind, crouch), `dm_set_h_back` (counter 0x22-0x24, opponent 0x157 -> 0x20, >= 3 kept),
+`grd_enable_ck` (frame attr 0 needs lever2 back bit 8 in a guardable state; attr 1/2 vs ATKBOX+0x15 high/low
+flags; kind 2, 0x1A2, Sys+0x12E = 13 refuse; training auto-guard 8 crouch-guards through the `pl_char_set`
+hole), and `dm_rate_set` for every (0x18B, kind) pair of the real `dm_bound_tbl`/`dm_vector_tbl` (0x3C7E80 /
+0x3C7FB0; x mirrored by 0x185; 277 upward launches with negative gravity): 1,042/1,042 pass. The two TUs
+leave 108 function holes and 49 asm-data symbols. `hit_back_sub` (stun length) is still asm, so stun timing can't run yet.
+Not run on purpose: `pl_sleep_set` calls `sleep_param_set()` with no args, and natively the callee reads a garbage `wk`.
+On the PS2 the live $a0 makes it work (the pl27/pl2d class below; it compiles here because the call precedes the prototype).
 
 Why native 64-bit and not i686: the existing report build targets i686 ELF objects, which macOS can't link
 or run. Running them needs Docker (colima is installed but stopped; an i686/amd64 Linux image would

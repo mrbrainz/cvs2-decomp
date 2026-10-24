@@ -114,17 +114,18 @@ clean:
 
 .PHONY: all report stubs test claytest smoke spritetest motiontest sndtest setest clean
 
-# Native game slice (64-bit host, real data): src/dm.c damage path on the ELF's atck_level_tbl.
+# Native game slice (64-bit host, real data): src/dm.c damage/reaction/guard path and pl_266FC0's dm_rate_set
+# on the ELF's atck_level_tbl, dm_bound_tbl and dm_vector_tbl.
 # Shadow plw.h/m2c.h (tools/host_headers.py) drop the PS2 offset checks and map M2C_FIELD offsets
 # on PLW * to host offsets; tools/hole_stubs.py stubs every INCLUDE_ASM hole the slice links against.
 NATIVE_INC    := $(BUILD)/hostinc
 NATIVE_CFLAGS := -std=gnu89 -w -fno-builtin -fcommon -fwrapv -O1 -g -I$(NATIVE_INC) -I../include -Iinclude -include include/host_compat.h
-SLICE_DM_OBJS := $(BUILD)/native/dm.o $(BUILD)/native/slice_dm.o $(BUILD)/native/plw_offmap.o
+SLICE_DM_OBJS := $(BUILD)/native/dm.o $(BUILD)/native/pl_266FC0.o $(BUILD)/native/slice_dm.o $(BUILD)/native/plw_offmap.o
 
 $(NATIVE_INC)/plw_offmap.c: tools/host_headers.py ../include/plw.h ../include/m2c.h
 	$(PY) tools/host_headers.py ../include $(NATIVE_INC)
 
-$(BUILD)/native/dm.o: ../src/dm.c $(NATIVE_INC)/plw_offmap.c
+$(BUILD)/native/%.o: ../src/%.c $(NATIVE_INC)/plw_offmap.c
 	@mkdir -p $(dir $@)
 	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
 
