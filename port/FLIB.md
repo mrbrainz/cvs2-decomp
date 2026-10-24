@@ -229,8 +229,9 @@ Not done: fog, field mode.
 MLCLAY (0x24, built by ConvertModelMeshAMO_NormalModel/2 from an AMO mesh; WeightModel not read): +0 type 0x21000
 (0x1000 = strips carry index lists; | 0x400000 when CheckMaterialChangeAMO finds per-strip materials; weight models
 0x100000), +4 strip count, +8 u16 strip stream, +0xC kind (0x35 NormalModel: textured, st; 0x25 NormalModel2: no
-st), +0x10 vertices, +0x14 count, +0x18 vertex bytes, +0x1C stream bytes, +0x20 s16 material-list count. Vertex 0x24:
-f32 pos[3], f32 normal[3], u32 0xAARRGGBB at +0x18 (fptoui of the AMO float colour), f32 st[2] at +0x1C. Strip:
+st), +0x10 vertices, +0x14 count, +0x18 vertex bytes, +0x1C stream bytes, +0x20 s16 material-list count. Vertex 0x24 (kind 0x35;
+0x1C for 0x25, no st; 0x28 for weight models 0x235): f32 pos[3], f32 normal[3], u32 0xAARRGGBB at +0x18 (fptoui of the
+AMO float colour), f32 st[2] at +0x1C. Strip:
 u16 `n | 0x8000` (culled) or `| 0x4000` (two-sided), u16 material if 0x400000, 4 bytes if 0x100000, u16 idx[n] if 0x1000.
 
 flPS2Clay: 0x400 x 0x170. flCreateClayHandle(ml, flags): first entry with +4 == 0, cleared; +0 flags, +4 type,
@@ -252,19 +253,62 @@ Shader select (flPS2SetShaderParam): key = state & 0xFFFFFF (top byte 0, 1 or 6 
 `type | kind` (0x21025/0x21035, | 0x400000). Over all 37 keys the descriptors whose AddMatrix reads flLIGHT are
 exactly the keys with bit 0x100 (state 1 = 1): lit iff state & 0x100. Keys with 0x8000 (state 0x12) use the fog
 uploaders, 0x4000/0x20000 the multi-matrix ones. AddMatrix_0000 (lit) uploads: ambient = flAmbient RGB/255 *
-descriptor +0x28 (128.0 untextured, 255.0 textured), A * 0.5; flMATRIX[0] * flMATRIX[33] * flPS2VIEWPROJ and
+descriptor +0x28 (I: 128.0 for kind 0x35, 255.0 for kind 0x25), A * 0.5; flMATRIX[0] * flMATRIX[33] * flPS2VIEWPROJ and
 * flPS2CLIPPROJ; the 3 light directions -flLIGHT[i]+0x34 through transpose(flMATRIX[0]) (normalised); light colours
 flLIGHT[i]+0x04; sum of flLIGHT[i]+0x24 * scale; 128.0. AddMatrix_0005 (unlit): ambient + the two matrices only.
 
+### VU1 microcode (tools/vudis.py; read 2026-10-24)
+Shader descriptor `param_KKKK_MMMM` (flreleaseclayhandle data, 0x2C): +0x00 DMA chain = one DMAtag (id end) + VIF
+NOP + MPG to VU addr 0, `python3 tools/vudis.py disc/SLUS_202.46 --chain <+0>` disassembles it; +0x0C program bytes
+(flExecuteClay stores (+0xC - +8) >> 3 in flPs2State+0x3C8 and uploads when flPs2State+0x3C4 != shader id); +0x10
+AddMatrix; +0x14 material packet type (flPS2SetMaterialData case); +0x18 VU input format = mdl_input_data[i]
+{qw/vertex, mask 1 pos, 2 normal, 4 colour, 8 st, 0x10/0x20 weights}; +0x1C GIF format = mdl_output_data[i] {PRIM,
+REGS, NREG}: 0 = PRIM 0x5C (tri-strip, Gouraud, TME, ABE) STQ RGBA XYZ2, 1 = 0x4C (no TME) RGBA XYZ2; ConvClayData
+ORs FGE (0x20) when state & 0x18000 == 0x8000; +0x28 I. MMMM = model: 0002 kind 0x35, 0006 kind 0x25, 0004 weights.
+
+Shader select, full (key = state & 0xFFFFFF with top byte 0; accepts type|kind 0x21025/0x421025 (k25), 0x21035/0x421035
+(k35), 0x121235/0x521235 (k235); anything else -> -1 and flCreateClayHandle fails):
+0x102 k35 0 / k235 1 / k25 2 (param_0001); 0x20102 3/4 (0002); 0x106 k35 5 / k235 6 (0007, specular, material
+type 2); 0x100 7/8 (0008); 0x20100 9/10 (0009); 0x0 11/12 (000f); 0x2 13/14 (0010); 0x20000 15/16 (0011); 0x20002
+17/18 (0012); k35 only: 0x142 19, 0x8102 20, 0x28102 21, 0x8100 22, 0x8000 23, 0x8002 24, 0x28100 25, 0x28000 26,
+0x28002 27, 0x4102 28, 0x24102 29, 0x4100 30, 0x24100 31, 0x4002 32, 0x24002 33, 0x4000 34, 0x24000 35, 0xC102 36,
+0x2C102 37, 0xC100 38, 0x2C100 39, 0xC002 40, 0x2C002 41, 0xC000 42, 0x2C000 44, 0x28040 45, 0x2C040 46, 0x2C140 47;
+top byte 1 + k25 48 (0100, AddMatrix_000C); top byte 6 + k235 49 (0500, AddMatrix_000D). State bits 0x4/0x8/0x80
+(states 2, 1 = 2) are in no key.
+
+VU input (flPS2ConvClayData, one qw per mask bit): pos (x, y, z, w = 0x8000 on the first two vertices of a strip:
+ADC), normal (nx, ny, nz, 1.0), colour (kind 0x35: R, G, B, A all * 0.5; kind 0x25: R, G, B, A * 0.5; floats of the
+bytes), st (s, t, 1.0, 0). Formats: param_0001 pos+n(+st), 0008 pos+n+col(+st), 000f pos+col(+st), 0010 pos(+st).
+Batch header word 1 = strip (GIF tag copied, NLOOP += 2: output lags two vertices through VU mem 1018-1023), else a
+material packet (count qws of GIF A+D passed through, then the colours below).
+Material packet types 0 (textured)/1 (no texture): vf29 = (+0x04, +0x08, +0x0C, +0x10 * 128), vf30 = +0x24..+0x30;
+types 3/4 (vertex colour shaders) carry no colour; 2 adds +0x14 and the +0x48 power.
+VU data (AddMatrix_0000 lit / _0005 unlit, unpacked at qw 0): qw0 = flAmbient R, G, B / 255 * I; qw1-4 W *
+flPS2VIEWPROJ; qw5-8 W * flPS2CLIPPROJ (W = flMATRIX[0] * flMATRIX[33]); lit also qw9-11 = transpose of the 3
+object-space light directions (normalise(-flLIGHT[i]+0x34 * transpose(flMATRIX[0] 3x3))), qw12-14 flLIGHT[i]+0x04,
+qw15 = sum flLIGHT[i]+0x24 * I (light ambient; w 128).
+Per vertex (row vectors): S = p * M1, Q = 1/S.w, XYZ2 = ftoi4(S.xyz * Q) (GS window coords; Z also gets the *16),
+STQ = (s, t, 1) * Q; C = p * M2, CLIPW flags (|x|, |y|, |z| > |w|); FCAND 0x3FFFF: the vertex gets ADC (no kick)
+if it or either previous vertex is outside, or it carries the strip-start 0x8000. No clipping and no culling (the
+0x8000/0x4000 strip header bits are masked off by ConvClayData; GS draws both windings). dl_i = max(0, n . l_i)
+with the raw vertex normal. Colour (FTOI0 = truncate; I = 128 or 255; all mins per component):
+- 0x102 lit, material colour (param_0001): D_i = min(I, lcol_i * matD * I), A = min(I, (qw0 + qw15) * matA) per
+  material; RGB = min(I, A + sum dl_i D_i); alpha = matD.a * 128. The vertex colour is not used.
+- 0x100 lit, vertex colour (0008): RGB = min(I, min(I, qw0 + qw15) + sum dl_i * lcol_i * vcol) (ambient not
+  modulated by vcol); alpha = vcol.a.
+- 0x002 unlit, material colour (0010): RGB = min(I, matD * I); alpha = matD.a * 128.
+- 0x000 unlit, vertex colour (000f): RGBA = vcol.
+
 Host (host_clay.c, FLClay/FLMLClay in port_gfx.h, native pointers): handle table, copy/in-place, material list,
-texture list and the flags 2/4 behaviour follow the asm; no shader table (every state accepted, no VU packets).
-Draw = CPU stand-in for VU1 (microcode NOT read, all UNVERIFIED): screen xy = v * W * flACRVIEWPROJ / w with
-W = flMATRIX[0] * flMATRIX[33] (as flvecrRotTransPers), Z = flPS2ConvScreenFZ(clip z / w) with clip = v * W *
-flPS2VIEWPROJ, q = 1/w, triangles with a vertex at w <= 0 dropped (no clipping); colour = vertex RGBA/255 *
-material +0x04 * light (lit: flAmbient + sum max(0, n . L_i) * flLIGHT[i]+0x04; unlit: 1), 0x80 = 1.0; texture from
-material +0x44 when kind 0x35; culled strips keep GL-front (counter-clockwise, y up) triangles; weight models use
-flMATRIX[0] only; fog and the +0x24/+0x14 material colours unused. Open: VU1 microcode (lighting formula,
-specular, clipping, cull sense), flPS2ConvClayData packet format, weight-model layout.
+texture list and the flags 2/4 behaviour follow the asm; shader select as above (create/re-create fail without a
+descriptor). Draw = the VU1 programs in C (vu1_matrices/vu1_material/vu1_vertex, clay_draw): the four families above
+exact for kinds 0x25/0x35; host frame xy = GS window - (0x800 - flWidth/2, 0x800 - flHeight/2), y * 2 in field mode
+(flPs2State+0 == 0), - flPs2State+0x38C/0x390; z = S.z * Q (without the ftoi4 * 16); textures from material +0x44
+for kind 0x35. tests/test_host_clay.c (`make claytest`) checks it against the old CPU stand-in where they agree
+(screen xy; kind 0x35 colours with white materials and no light ambient, within 1). The other shaders draw with the
+family of their state & 0x102 bits (UNVERIFIED). Open: fog (0x8000, 0019..), multi-matrix 0x4000/0x20000 (AddMatrix
+000E/000F...), 0x40, specular 0x106/0x142, top-byte 1/6 programs, weight models (0x28 vertex layout; host uses
+flMATRIX[0] only), the Z * 16 vs flPs2State+0x30 range.
 
 ## Sprite sets (flTransSS) (read from asm/nonmatchings/fpcmp; shimmed in host_ss.c, tests/test_host_ss.c)
 Game callers: flMeltTrans(work, frame, pal, argb) = flmatrLoad(m, 0) + flTransSS(work+0x10, frame, m, argb, pal)
