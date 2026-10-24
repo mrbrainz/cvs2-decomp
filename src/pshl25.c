@@ -193,7 +193,40 @@ void pshl25_02_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_02_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_02_mov);
+void pshl25_02_mov();
+void pshl25_02_mov(PLW *wk) {
+    PLW *temp_s1;
+
+    temp_s1 = wk->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        wk->pos_fx_x += wk->vel_x;
+        wk->pos_fx_y += wk->vel_y;
+        if (wk->pos_y < temp_s1->ground_y) {
+            wk->unk_002 = 0;
+            wk->unk_004 += 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+            goto block_9;
+        }
+        if (screen_lr_ck(wk) == 0) {
+            wk->unk_002 = 0;
+            wk->unk_004 += 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+            goto block_9;
+        }
+        shell_char_move(wk);
+        if ((s8) wk->frm_flags < 0) {
+            wk->unk_004 += 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+block_9:;
+        }
+    }
+}
 
 extern void (*pshl25_02_die_tbl__253[2])();
 void pshl25_02_die();

@@ -100,13 +100,149 @@ void btn_aa6cd_check(void *a0, void *a1) {
     button1_check(a0, a1, (void *)btn_aa6cd_tbl);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_PP_check);
+s32 cmd_PP_check();
+s32 cmd_PP_check(void *arg0) {
+    struct { s8 p[0x5]; u8 v; } *fa_temp_a2_5;
+    u16 temp_a1;
+    u8 temp_a1_2;
+    u8 temp_v0;
+    void *temp_a2;
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_KK_check);
+    temp_a1 = M2C_FIELD(arg0, u16 *, 0x4FE);
+    temp_a2 = (u8 *)arg0 + 0x280;
+    fa_temp_a2_5 = (void *)temp_a2;
+    if ((temp_a1 & 0x300) == 0x300) {
+        fa_temp_a2_5->v = 2U;
+        goto block_7;
+    }
+    if ((temp_a1 & 0x500) == 0x500) {
+        fa_temp_a2_5->v = 2U;
+        goto block_7;
+    }
+    if ((temp_a1 & 0x600) == 0x600) {
+        fa_temp_a2_5->v = 2U;
+block_7:;
+    }
+    temp_a1_2 = fa_temp_a2_5->v;
+    if (temp_a1_2 != 0) {
+        if (M2C_FIELD(arg0, s8 *, 6) != 0xD) {
+            temp_v0 = temp_a1_2 - 1;
+            fa_temp_a2_5->v = temp_v0;
+            if (temp_v0 & 0xFF) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_PPP_check);
+s32 cmd_KK_check();
+s32 cmd_KK_check(void *arg0) {
+    struct { s8 p[0x5]; u8 v; } *fa_temp_a2_5;
+    u16 temp_a1;
+    u8 temp_a1_2;
+    u8 temp_v0;
+    void *temp_a2;
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_KKK_check);
+    temp_a1 = M2C_FIELD(arg0, u16 *, 0x4FE);
+    temp_a2 = (u8 *)arg0 + 0x288;
+    fa_temp_a2_5 = (void *)temp_a2;
+    if ((temp_a1 & 0x30) == 0x30) {
+        fa_temp_a2_5->v = 2U;
+        goto block_7;
+    }
+    if ((temp_a1 & 0x50) == 0x50) {
+        fa_temp_a2_5->v = 2U;
+        goto block_7;
+    }
+    if ((temp_a1 & 0x60) == 0x60) {
+        fa_temp_a2_5->v = 2U;
+block_7:;
+    }
+    temp_a1_2 = fa_temp_a2_5->v;
+    if (temp_a1_2 != 0) {
+        if (M2C_FIELD(arg0, s8 *, 6) != 0xD) {
+            temp_v0 = temp_a1_2 - 1;
+            fa_temp_a2_5->v = temp_v0;
+            if (temp_v0 & 0xFF) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+s32 cmd_PPP_check();
+s32 cmd_PPP_check(void *arg0) {
+    struct { s8 p[0x5]; u8 v; } *fa_temp_a2_5;
+    u16 temp_a1;
+    u8 temp_a1_2;
+    u8 temp_v0;
+    void *temp_a2;
+
+    temp_a1 = M2C_FIELD(arg0, u16 *, 0x4FE);
+    temp_a2 = (u8 *)arg0 + 0x290;
+    fa_temp_a2_5 = (void *)temp_a2;
+    if ((temp_a1 & 0x300) == 0x300) {
+        fa_temp_a2_5->v = 2U;
+        goto block_7;
+    }
+    if ((temp_a1 & 0x500) == 0x500) {
+        fa_temp_a2_5->v = 2U;
+        goto block_7;
+    }
+    if ((temp_a1 & 0x600) == 0x600) {
+        fa_temp_a2_5->v = 2U;
+block_7:;
+    }
+    temp_a1_2 = fa_temp_a2_5->v;
+    if (temp_a1_2 != 0) {
+        if (M2C_FIELD(arg0, s8 *, 6) != 0xD) {
+            temp_v0 = temp_a1_2 - 1;
+            fa_temp_a2_5->v = temp_v0;
+            if (temp_v0 & 0xFF) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+s32 cmd_KKK_check();
+s32 cmd_KKK_check(void *arg0) {
+    struct { s8 p[0x5]; u8 v; } *fa_temp_a2_5;
+    u16 temp_a1;
+    u8 temp_a1_2;
+    u8 temp_v0;
+    void *temp_a2;
+
+    temp_a1 = M2C_FIELD(arg0, u16 *, 0x4FE);
+    temp_a2 = (u8 *)arg0 + 0x298;
+    fa_temp_a2_5 = (void *)temp_a2;
+    if ((temp_a1 & 0x30) == 0x30) {
+        fa_temp_a2_5->v = 2U;
+        goto block_7;
+    }
+    if ((temp_a1 & 0x50) == 0x50) {
+        fa_temp_a2_5->v = 2U;
+        goto block_7;
+    }
+    if ((temp_a1 & 0x60) == 0x60) {
+        fa_temp_a2_5->v = 2U;
+block_7:;
+    }
+    temp_a1_2 = fa_temp_a2_5->v;
+    if (temp_a1_2 != 0) {
+        if (M2C_FIELD(arg0, s8 *, 6) != 0xD) {
+            temp_v0 = temp_a1_2 - 1;
+            fa_temp_a2_5->v = temp_v0;
+            if (temp_v0 & 0xFF) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 s32 cmd_LL_check();
 s32 cmd_LL_check(void *arg0) {

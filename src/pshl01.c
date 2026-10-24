@@ -41,7 +41,33 @@ void pshl01_00_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl01", pshl01_00_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl01", pshl01_00_mov);
+M2C_UNK shell_char_move();
+void pshl01_00_mov();
+void pshl01_00_mov(PLW *wk) {
+    s16 temp_v1;
+
+    if (pshl_hit_stop_ck() == 0) {
+        if (screen_lr_ck(wk) == 0) {
+            wk->unk_002 = 0;
+            wk->unk_004 += 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+            goto block_5;
+        }
+        temp_v1 = wk->timer;
+        wk->timer = temp_v1 - 1;
+        if (temp_v1 <= 0) {
+            wk->unk_004 += 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+block_5:;
+        }
+        shell_char_move(wk);
+        wk->pos_fx_x += wk->vel_x;
+    }
+}
 
 extern void (*pshl01_00_die_tbl__72[2])();
 void pshl01_00_die();

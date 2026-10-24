@@ -809,7 +809,51 @@ void pl18_sp61(PLW *wk) {
     catch_hosei0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl18", pl18_sp63);
+M2C_UNK catch_dm_calc();
+void pl18_sp63();
+void pl18_sp63(PLW *wk) {
+    u8 temp_v1;
+
+    if (wk->frm_02 != 0) {
+        wk->frm_02 = 0;
+        ef_sp_gr_hit_set(wk, -0x40, -8);
+        wk->unk_1B1[1] = 0;
+        cam_shake_set(0U);
+        catch_dm_calc(wk, wk->unk_142 + 0x43);
+    }
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        CpSnd_cm_vo_Req(wk, 0x3D);
+        temp_v1 = wk->unk_142;
+        switch (temp_v1) {                          /* irregular */
+        case 0:
+            wk->vel_x = 0x20000;
+            wk->acc_x = 0;
+            wk->vel_y = 0x80000;
+            wk->acc_y = -0x8000;
+block_13:;
+            break;
+        case 1:
+            wk->vel_x = 0x20000;
+            wk->acc_x = 0;
+            wk->vel_y = 0x90000;
+            wk->acc_y = -0x8000;
+            goto block_13;
+        case 2:
+            wk->vel_x = 0x20000;
+            wk->acc_x = 0;
+            wk->vel_y = 0xA0000;
+            wk->acc_y = -0x8000;
+            goto block_13;
+        }
+        rate_x_dir(wk);
+        pl_char_set(wk, 2, 0x1D);
+    } else {
+        pl_char_move(wk);
+    }
+    catch_hosei0(wk);
+}
 
 void pl18_sp64();
 void pl18_sp64(PLW *wk) {
@@ -1100,7 +1144,50 @@ void pl18_spa3(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl18", pl18_spa5);
+M2C_UNK catch_dm_calc();
+void pl18_spa5();
+void pl18_spa5(PLW *wk) {
+    u8 temp_v1;
+
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        CpSnd_cm_vo_Req(wk, 0x3D);
+        temp_v1 = wk->unk_142;
+        switch (temp_v1) {                          /* irregular */
+        case 0:
+            wk->vel_x = 0x20000;
+            wk->acc_x = 0;
+            wk->vel_y = 0x80000;
+            wk->acc_y = -0x8000;
+block_11:;
+            break;
+        case 1:
+            wk->vel_x = 0x20000;
+            wk->acc_x = 0;
+            wk->vel_y = 0x90000;
+            wk->acc_y = -0x8000;
+            goto block_11;
+        case 2:
+            wk->vel_x = 0x20000;
+            wk->acc_x = 0;
+            wk->vel_y = 0xA0000;
+            wk->acc_y = -0x8000;
+            goto block_11;
+        }
+        rate_x_dir(wk);
+        pl_char_set(wk, 2, 0x1D);
+        return;
+    }
+    pl_char_move(wk);
+    if (wk->frm_02 != 0) {
+        wk->frm_02 = 0;
+        ef_sp_gr_hit_set(wk, -0x40, 0);
+        catch_dm_calc(wk, wk->unk_142 + 0x3A);
+        wk->unk_1B1[1] = 0;
+        cam_shake_set(1U);
+    }
+}
 
 M2C_UNK pl_rate_add();
 void pl18_spa6();

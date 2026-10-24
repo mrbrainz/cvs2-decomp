@@ -258,7 +258,32 @@ void pl06_sp01(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp02);
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp03);
+void pl06_sp03();
+void pl06_sp03(PLW *wk) {
+    s16 temp_a0;
+
+    pl_rate_add_x();
+    if (wk->unk_153 != 0) {
+        wk->step = 4;
+        return;
+    }
+    if (((u8) wk->unk_1DE[2] - wk->dir) == 1) {
+        wk->step = 5;
+        wk->vel_x = 0;
+        goto block_8;
+    }
+    if ((u8) wk->unk_19B[0] != 0) {
+        wk->step = 6;
+        return;
+    }
+    temp_a0 = wk->timer;
+    wk->timer = temp_a0 - 1;
+    if (temp_a0 == 0) {
+        wk->step = 5;
+        wk->vel_x = 0;
+block_8:;
+    }
+}
 
 void pl06_sp04();
 void pl06_sp04(PLW *wk) {

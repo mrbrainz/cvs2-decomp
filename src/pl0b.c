@@ -1226,7 +1226,32 @@ void pl0b_spe3(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_spe4);
+s32 pshl_vs_atck_ck(PLW *);
+void pl0b_spe4();
+void pl0b_spe4(PLW *arg0) {
+    pl_char_move(arg0);
+    if (arg0->unk_153 == 0) {
+        if (pshl_vs_atck_ck(arg0) == 1) {
+            arg0->step = 8;
+            arg0->vel_y = 0x58000;
+            goto block_5;
+        }
+    } else {
+        arg0->step = 8;
+        arg0->vel_y = 0x58000;
+block_5:;
+    }
+    if (arg0->vel_y < 0) {
+        arg0->acc_y = -0x5000;
+    }
+    pl_rate_add_y(arg0);
+    if (land_pos_ck((s32) arg0) == 1) {
+        pl0b_spe_land_set(arg0);
+        return;
+    }
+    pl_rate_add_x(arg0);
+    pl_char_move(arg0);
+}
 
 void pl0b_spe5();
 void pl0b_spe5(PLW *wk) {

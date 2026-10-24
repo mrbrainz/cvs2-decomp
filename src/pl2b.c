@@ -660,7 +660,41 @@ void pl2b_sp43(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_sp44);
+void pl2b_sp44();
+void pl2b_sp44(PLW *wk) {
+    u8 temp_v1;
+
+    pl_char_move(wk);
+    pl_rate_add_x(wk);
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        pls2b_set(wk, 2);
+        temp_v1 = wk->unk_142;
+        switch (temp_v1) {                          /* irregular */
+        case 0:
+            wk->vel_y = 0x90000;
+            wk->acc_y = -0x6000;
+block_11:;
+            break;
+        case 1:
+            wk->vel_y = 0xB0000;
+            wk->acc_y = -0x6000;
+            goto block_11;
+        case 2:
+            wk->vel_y = 0xD0000;
+            wk->acc_y = -0x6000;
+            goto block_11;
+        }
+        wk->vel_x = -0x80000;
+        wk->acc_x = 0x8000;
+        if (wk->dir != 0) {
+            wk->vel_x = -wk->vel_x;
+            wk->acc_x = -wk->acc_x;
+        }
+        pl_jump_sd(wk);
+    }
+}
 
 M2C_UNK pl_jump_sub();
 void pl2b_sp45();

@@ -311,7 +311,56 @@ void pl02_sit_k03(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl02", pl02_jatck_set);
 
-INCLUDE_ASM("asm/nonmatchings/pl02", pl02_jatck00);
+M2C_UNK pl_land_set();
+void pl02_jatck00();
+void pl02_jatck00(PLW *wk) {
+    PLW *temp_s0;
+    s32 temp_v0;
+
+    temp_s0 = wk->opp;
+    pl_char_move(wk);
+    pl_jump_sub(wk);
+    if (wk->unk_153 != 0) {
+        wk->vel_x = -0x40000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x60000;
+        wk->acc_y = -0x6000;
+        if (wk->dir != 0) {
+            wk->vel_x = -wk->vel_x;
+            wk->acc_x = -wk->acc_x;
+        }
+        if (((u8) temp_s0->unk_1DE[2] != 0) || ((u8) wk->unk_1DE[2] != 0)) {
+            temp_v0 = wk->vel_x;
+            if (temp_v0 < 0) {
+                wk->vel_x = -temp_v0;
+                wk->acc_x = -wk->acc_x;
+            }
+            if (wk->pos_x > 0) {
+                wk->vel_x = -wk->vel_x;
+                wk->acc_x = -wk->acc_x;
+            }
+        }
+        wk->unk_022 = 1;
+        if (wk->dir != 0) {
+            if (wk->vel_x < 0) {
+                wk->unk_022 = -1;
+                goto block_15;
+            }
+        } else if (wk->vel_x > 0) {
+            wk->unk_022 = -1;
+block_15:;
+        }
+        wk->unk_004 = 1;
+        wk->unk_005 = 0;
+        wk->unk_006 = 3;
+        wk->step = 1;
+    }
+    if (land_pos_ck((s32) wk) == 1) {
+        pl_land_set(wk);
+        pl_land_sd(wk);
+        ef_gr_set(wk, 0, 0);
+    }
+}
 
 void pl02_jatck01();
 void pl02_jatck01(PLW *wk) {

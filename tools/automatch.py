@@ -886,6 +886,47 @@ def goto_store_sink(code):
     return out if out != code else None
 
 
+def goto_dup_stmt(code):
+    """`goto block_N;` ... `block_N: S;` with S one simple store: copy S before each goto and
+    move the label after it (pshl22_01_mov: target stores in the `b` delay slot). None if n/a."""
+    out = code
+    for m in list(re.finditer(r"^(block_\d+):\n(\s+)([^;\n{}]+ = [^;\n{}]+;)\n", code, re.M)):
+        lab, ind, st = m.groups()
+        if "(" in st.split("=", 1)[1]:
+            continue
+        n = out.replace(m.group(0), f"{ind}{st}\n{lab}:;\n", 1)
+        n = re.sub(rf"^(\s+)goto {lab};$", lambda k: f"{k.group(1)}{st}\n{k.group(1)}goto {lab};", n, flags=re.M)
+        out = n
+    return out if out != code else None
+
+
+def flip_cmp(code):
+    """`if (A < B)` with A, B both member reads -> `if (B > A)`: MWCC loads the left operand
+    first (mask_mv0: lh order). None if n/a."""
+    fl = {"<": ">", ">": "<", "<=": ">=", ">=": "<=", "==": "==", "!=": "!="}
+    op = r"(\w+(?:->\w+|\.\w+|\[\w+\])+)"
+    out = re.sub(rf"\b(if|while) \({op} (<=|>=|<|>|==|!=) {op}\)", lambda m: f"{m.group(1)} ({m.group(4)} {fl[m.group(3)]} {m.group(2)})", code)
+    return out if out != code else None
+
+
+def sdiv_pow2(code):
+    """m2c's expanded signed division `t = E; X = t >> N; if (t < 0) { X = (s32) (t + M) >> N; }`
+    -> `X = E / 2^N;` (pl0e_sp0d5: sra in the bgez delay slot). None if n/a."""
+    pat = re.compile(r"^(\s+)(\w+) = (.+?);\n\1(.+?) = \2 >> (\d+);\n\1if \(\2 < 0\) \{\n\s+\4 = \(s32\) \(\2 \+ (0x[0-9A-F]+|\d+)\) >> \5;\n\1\}\n", re.M)
+    def rep(m):
+        ind, t, e, x, n, k = m.groups()
+        if int(k, 0) != (1 << int(n)) - 1:
+            return m.group(0)
+        return f"{ind}{x} = {e} / {1 << int(n)};\n"
+    out = pat.sub(rep, code)
+    if out == code:
+        return None
+    for t in set(m.group(2) for m in pat.finditer(code)):
+        if not re.search(rf"\b{t}\b", re.sub(rf"^\s+\w+ {t};\n", "", out, flags=re.M)):
+            out = re.sub(rf"^\s+\w+ {t};\n", "", out, flags=re.M)
+    return out
+
+
 def u8_view(code):
     """`(u8) p->f` on an s8 field (PLW 0x3C0 per-character scratch) still loads with lb;
     `(*(u8 *)&p->f)` makes MWCC use lbu (pl0b_appear12, pl11_sp430). None if n/a."""
@@ -1157,7 +1198,7 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
                 if code:
                     code = ctx_decls(code, vdecl, fn)
-                for c in [code] + ([default_last(code), compound(code), field_alias(code), const_store_view(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), u8_tbl_word(code), u8_tbl_word(code, "s16"), goto_return(code), default_else(code), ternary_if(code), hoist_ptr(code), wk_sole_arg(code), ge_gt(code), ge_gt(code, True), goto_tail(code), sink_after_else(code), drop_dup_ret(code), pair_table(code), rec_table(code), fp_protos(code), goto_store_sink(code), u8_view(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
+                for c in [code] + ([default_last(code), compound(code), field_alias(code), const_store_view(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), u8_tbl_word(code), u8_tbl_word(code, "s16"), goto_return(code), default_else(code), ternary_if(code), hoist_ptr(code), wk_sole_arg(code), ge_gt(code), ge_gt(code, True), goto_tail(code), sink_after_else(code), drop_dup_ret(code), pair_table(code), rec_table(code), fp_protos(code), goto_store_sink(code), goto_dup_stmt(code), flip_cmp(code), sdiv_pow2(code), u8_view(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
                     if c is None and code is not None:
                         continue
                     if drafts is not None:

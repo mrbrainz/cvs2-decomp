@@ -1416,7 +1416,7 @@ block_4:
     }
 }
 
-M2C_UNK pshl_pl_hit(void *, PLW *);
+void pshl_pl_hit();
 extern void *Hitck_chain_top;
 void pshl_pl_check();
 void pshl_pl_check(void) {
@@ -1451,7 +1451,53 @@ void pshl_pl_check(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", pshl_pl_hit);
+void pshl_pl_hit(PLW *arg0, PLW *arg1) {
+    PLW *temp_s2;
+    s16 temp_v1;
+    s8 temp_a1;
+    s8 var_v1;
+
+    temp_s2 = arg1->opp;
+    dm_data_set(arg0, arg1);
+    if (arg1->unk_548 == 0) {
+        gp_at_checker(temp_s2, arg1, keep_p1);
+    } else {
+        gp_at_checker(temp_s2, arg1, keep_p2);
+    }
+    arg0->unk_000 += 1;
+    if (arg0->unk_14A[0] == 0) {
+        arg0->unk_004 = 1;
+        arg0->unk_005 = 1;
+        arg0->unk_006 = 0;
+        arg0->step = 0;
+        temp_v1 = arg0->unk_144 - 1;
+        arg0->unk_144 = temp_v1;
+        if ((s16) temp_v1 < 0) {
+            arg0->unk_004 = 2;
+            arg0->unk_005 = 0;
+        }
+    } else {
+        var_v1 = -1;
+        if ((u8) arg1->unk_18E == 0) {
+            temp_a1 = arg1->unk_1D7[1];
+            var_v1 = -1;
+            if (temp_a1 == 1) {
+                var_v1 = -2;
+                arg0->unk_153 = var_v1;
+                goto block_15;
+            }
+            if (temp_a1 == -1) {
+                arg0->unk_153 = var_v1;
+                goto block_15;
+            }
+            arg0->unk_153 = 1;
+        } else {
+            arg0->unk_153 = var_v1;
+block_15:;
+        }
+        arg0->unk_14C = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", oshi_check);
 

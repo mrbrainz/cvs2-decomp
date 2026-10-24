@@ -47,7 +47,32 @@ void dm22_wait(void) {
 
 INCLUDE_ASM("asm/nonmatchings/dm22", dm22_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm22", dm22_exit);
+void dm22_exit();
+void dm22_exit(PLW *wk) {
+    if (screen_fade_ck() == 0) {
+        if (M2C_FIELD(Sys, s16 *, 0x12) < 2) {
+            M2C_FIELD(Sys, s8 *, 0x177) = 0;
+            if (M2C_FIELD(Sys, s16 *, 0xA) != 0) {
+                M2C_FIELD(Sys, s8 *, 0x181) = 1;
+                goto block_7;
+            }
+        } else if ((M2C_FIELD(Sys, s8 *, 0x177) != 0) && (M2C_FIELD(Sys, s16 *, 0xA) != 0)) {
+            M2C_FIELD(Sys, s8 *, 0x181) = 1;
+block_7:;
+        }
+        Sys->unk_000[7] = 0;
+        M2C_FIELD(Sys, s16 *, 0xC) = 0;
+        M2C_FIELD(Sys, s16 *, 0xE) = 0;
+        M2C_FIELD(Sys, s16 *, 0x10) = 0;
+        M2C_FIELD(Sys, s16 *, 0x12) = 0;
+        M2C_FIELD(Sys, s16 *, 0x14) = 0;
+        M2C_FIELD(Sys, s16 *, 0xA) = 0;
+        CpSnd_sl_vo_Req(3, 8, 0);
+        CpSnd_sl_vo_Req(9, 8, 0);
+        Work_chain_init(5);
+        Work_chain_init(3);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm22", dm22_cam_init);
 

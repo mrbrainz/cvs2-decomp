@@ -538,7 +538,36 @@ void pl1b_sp20(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_sp21);
 
-INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_sp22);
+void pl1b_sp22();
+void pl1b_sp22(PLW *wk) {
+    u8 temp_v1;
+
+    pl_char_move(wk);
+    pl_rate_add_x(wk);
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        wk->unk_022 = wk->dir;
+        pl_char_set(wk, 2, wk->unk_142 + 0x3F);
+        temp_v1 = wk->unk_142;
+        switch (temp_v1) {                          /* irregular */
+        case 0:
+            wk->vel_y = 0x48000;
+            wk->acc_y = -0x4800;
+block_11:;
+            break;
+        case 1:
+            wk->vel_y = 0x58000;
+            wk->acc_y = -0x4800;
+            goto block_11;
+        case 2:
+            wk->vel_y = 0x68000;
+            wk->acc_y = -0x4800;
+            goto block_11;
+        }
+        pls1b_set(wk, 6);
+        ef_jmp_set(wk);
+    }
+}
 
 void pl1b_sp23();
 void pl1b_sp23(PLW *wk) {
@@ -871,7 +900,32 @@ void pl1b_sp8(PLW *wk) {
     pl1b_sp8_tbl__742[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_sp80);
+void pl1b_sp80();
+void pl1b_sp80(PLW *wk) {
+    u8 temp_v1;
+
+    wk->step += 1;
+    wk->unk_022 = wk->dir;
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 0x21);
+    temp_v1 = wk->unk_142;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        wk->vel_y = 0x48000;
+        wk->acc_y = -0x4800;
+block_10:;
+        break;
+    case 1:
+        wk->vel_y = 0x58000;
+        wk->acc_y = -0x4800;
+        goto block_10;
+    case 2:
+        wk->vel_y = 0x68000;
+        wk->acc_y = -0x4800;
+        goto block_10;
+    }
+    pls1b_set(wk, 6);
+}
 
 void pl1b_sp81();
 void pl1b_sp81(PLW *wk) {

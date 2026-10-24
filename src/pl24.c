@@ -1292,7 +1292,39 @@ void pl24_sp52(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_sp53);
+void pl24_sp53();
+void pl24_sp53(PLW *wk) {
+    u8 temp_a0;
+
+    pl_char_move(wk);
+    if (wk->frm_03 == 1) {
+        wk->frm_03 = 0;
+        pl_rate_add_x(wk);
+    }
+    if (wk->frm_03 == 2) {
+        wk->frm_03 = 0;
+        wk->step += 1;
+        wk->vel_x = 0;
+        wk->acc_x = 0;
+        temp_a0 = wk->unk_142;
+        switch (temp_a0) {                          /* irregular */
+        case 0:
+            wk->vel_y = 0x40000;
+            wk->acc_y = -0x6000;
+block_13:;
+            break;
+        case 1:
+            wk->vel_y = 0x60000;
+            wk->acc_y = -0x6000;
+            goto block_13;
+        case 2:
+            wk->vel_y = 0x80000;
+            wk->acc_y = -0x6000;
+            goto block_13;
+        }
+        wk->unk_157 = 1;
+    }
+}
 
 void pl24_sp54();
 void pl24_sp54(PLW *wk) {

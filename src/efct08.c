@@ -113,7 +113,21 @@ void mask_mov(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct08", mask_mv0);
+void mask_char_set2();
+void mask_mv0();
+void mask_mv0(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    pl_rate_add();
+    if (temp_s0->ground_y > wk->pos_y) {
+        wk->unk_005 += 1;
+        wk->pos_y = temp_s0->ground_y;
+        wk->pos_y_frac = 0;
+        mask_char_set2(wk, 1);
+    }
+    ef_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct08", mask_mv1);
 
@@ -189,7 +203,21 @@ void nail_mov(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct08", nail_mv0);
+void nail_char_set2();
+void nail_mv0();
+void nail_mv0(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    pl_rate_add();
+    if (temp_s0->ground_y > wk->pos_y) {
+        wk->unk_005 += 1;
+        wk->pos_y = temp_s0->ground_y;
+        wk->pos_y_frac = 0;
+        nail_char_set2(wk, 3);
+    }
+    ef_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct08", nail_mv1);
 

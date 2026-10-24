@@ -55,7 +55,28 @@ void type00_move_002A6A60(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/type01", type00_int_002A6A80);
 
-INCLUDE_ASM("asm/nonmatchings/type01", type00_mov_002A6C60);
+M2C_UNK shell_char_move();
+void type00_mov_002A6C60();
+void type00_mov_002A6C60(PLW *arg0) {
+    PLW *temp_s1;
+
+    temp_s1 = arg0->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        pl_rate_add(arg0);
+        shell_char_move(arg0);
+        if (screen_lr_ck(arg0) == 0) {
+            arg0->unk_004 += 1;
+            arg0->unk_002 = 0;
+            arg0->unk_000 = 2;
+            return;
+        }
+        if (arg0->pos_y <= temp_s1->ground_y) {
+            arg0->unk_004 += 1;
+            arg0->unk_000 = 2;
+            pl_setoff_sd(arg0);
+        }
+    }
+}
 
 extern void (*type01_move_jmp_tbl__78[])();
 void type01_move_002A6D10();
@@ -143,7 +164,33 @@ void type04_move_002A7650(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/type01", type04_int_002A7670);
 
-INCLUDE_ASM("asm/nonmatchings/type01", type04_mov_002A7800);
+void type04_mov_002A7800();
+void type04_mov_002A7800(void *arg0) {
+    s16 temp_a0;
+    void *temp_s1;
+
+    temp_s1 = M2C_FIELD(arg0, void **, 0x18);
+    if (pshl_hit_stop_ck() == 0) {
+        if (M2C_FIELD(temp_s1, u8 *, 0x3C0) != 0) {
+            M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+            M2C_FIELD(arg0, s8 *, 2) = 0;
+            M2C_FIELD(arg0, s8 *, 0) = 2;
+            goto block_9;
+        }
+        temp_a0 = M2C_FIELD(arg0, s16 *, 0x1C);
+        M2C_FIELD(arg0, s16 *, 0x1C) = (s16) (temp_a0 - 1);
+        if (temp_a0 == 0) {
+            M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+            M2C_FIELD(arg0, s8 *, 0) = 2;
+            goto block_9;
+        }
+        if ((M2C_FIELD(temp_s1, s8 *, 4) != 1) || (M2C_FIELD(temp_s1, s8 *, 5) != 0) || (M2C_FIELD(temp_s1, s8 *, 6) != 8)) {
+            M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+            M2C_FIELD(arg0, s8 *, 0) = 2;
+block_9:;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/type01", pshl16_die);
 

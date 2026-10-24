@@ -58,7 +58,36 @@ void pshl21_00_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl21", pshl21_00_die0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl21", pshl21_00_die1);
+M2C_UNK shell_char_move();
+void pshl21_00_die1();
+void pshl21_00_die1(PLW *wk) {
+    u8 *temp_a1;
+    u8 *temp_a1_2;
+    PLW *hp_owner = wk->owner;
+
+    wk->unk_005 += 1;
+    temp_a1 = hp_owner->cd->anim;
+    temp_a1_2 = &temp_a1[M2C_FIELD(temp_a1, s32 *, 8)];
+    if (wk->timer2 == 0) {
+        wk->unk_005 += 1;
+        wk->vel_x = 0;
+        wk->acc_x = 0;
+        if (wk->unk_020 <= 0) {
+            shell_char_set(wk, temp_a1_2, 8);
+        } else {
+            shell_char_set(wk, temp_a1_2, 9);
+        }
+    } else {
+        if (wk->unk_020 <= 0) {
+            shell_char_set(wk, temp_a1_2, 6);
+        } else {
+            shell_char_set(wk, temp_a1_2, 7);
+        }
+        wk->vel_x = wk->vel_x / 2;
+    }
+    shell_char_move(wk);
+    pshl21_rate_move(wk);
+}
 
 M2C_UNK shell_char_move();
 void pshl21_00_die2();

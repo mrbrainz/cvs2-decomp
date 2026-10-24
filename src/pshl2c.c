@@ -173,7 +173,23 @@ void pshl2c_003(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_004);
+void pshl2c_004();
+void pshl2c_004(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    shell_char_move();
+    wk->pos_fx_x += wk->vel_x;
+    wk->pos_fx_y += wk->vel_y;
+    wk->vel_y += wk->acc_y;
+    if (temp_s0->ground_y > wk->pos_y) {
+        wk->step += 1;
+        wk->unk_14C = 0;
+        wk->pos_y = temp_s0->ground_y;
+        wk->pos_y_frac = 0;
+        pshl2c_char_set(wk, 4);
+    }
+}
 
 M2C_UNK shell_char_move();
 void pshl2c_005();
@@ -245,7 +261,22 @@ void pshl2c_01_mov(PLW *wk) {
     pshl2c_01_jmp_tbl__176[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_100);
+void pshl2c_100();
+void pshl2c_100(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    shell_char_move();
+    wk->pos_fx_x += wk->vel_x;
+    wk->pos_fx_y += wk->vel_y;
+    if (temp_s0->ground_y > wk->pos_y) {
+        wk->step += 1;
+        wk->unk_14C = 0;
+        wk->pos_y = temp_s0->ground_y;
+        wk->pos_y_frac = 0;
+        pshl2c_char_set2(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_101);
 

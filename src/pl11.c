@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void rekka11_rate_set2();
 void pl11_special();
 extern void (*pl11_sp0_tbl__509[])();
 void pl11_sp0();
@@ -799,7 +800,34 @@ void rekka11_rate_set(s32 a0) {
     rate_x_dir(a0, temp_a1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl11", rekka11_rate_set2);
+void rekka11_rate_set2(PLW *wk) {
+    u8 temp_v1;
+
+    wk->unk_157 = 1;
+    temp_v1 = wk->unk_142;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        wk->vel_x = 0x58000;
+        wk->vel_y = 0x40000;
+        wk->acc_x = 0;
+        wk->acc_y = -0x6000;
+block_10:;
+        break;
+    case 1:
+        wk->vel_x = 0x64000;
+        wk->vel_y = 0x40000;
+        wk->acc_x = 0;
+        wk->acc_y = -0x6000;
+        goto block_10;
+    case 2:
+        wk->vel_x = 0x70000;
+        wk->vel_y = 0x40000;
+        wk->acc_x = 0;
+        wk->acc_y = -0x6000;
+        goto block_10;
+    }
+    rate_x_dir(wk);
+}
 
 extern void (*pl11_sp5_tbl__738[])();
 void pl11_sp5();

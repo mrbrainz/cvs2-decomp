@@ -496,7 +496,33 @@ void pl14_sp4(PLW *wk) {
     pl14_sp4_tbl__486[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl14", pl14_sp40);
+void pl14_sp40();
+void pl14_sp40(PLW *wk) {
+    u8 temp_v1;
+
+    wk->step += 1;
+    temp_v1 = wk->unk_142;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        wk->vel_x = 0x50000;
+        wk->vel_y = 0x40000;
+block_9:;
+        break;
+    case 1:
+        wk->vel_x = 0x50000;
+        wk->vel_y = 0x40000;
+        goto block_9;
+    case 2:
+        wk->vel_x = 0x50000;
+        wk->vel_y = 0x40000;
+        goto block_9;
+    }
+    wk->acc_x = 0;
+    wk->acc_y = -0x4000;
+    rate_x_dir(wk);
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 0xA);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl14", pl14_sp41);
 
@@ -519,7 +545,34 @@ void pl14_sp5(PLW *wk) {
     pl14_sp5_tbl__519[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl14", pl14_sp50);
+void pl14_sp50();
+void pl14_sp50(PLW *wk) {
+    u8 temp_v1;
+
+    wk->step += 1;
+    wk->unk_3C8[0] = 0;
+    combo_calc();
+    temp_v1 = wk->unk_142;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        wk->vel_x = 0x50000;
+        wk->vel_y = 0x40000;
+block_9:;
+        break;
+    case 1:
+        wk->vel_x = 0x68000;
+        wk->vel_y = 0x40000;
+        goto block_9;
+    case 2:
+        wk->vel_x = 0;
+        wk->vel_y = 0x40000;
+        goto block_9;
+    }
+    wk->acc_x = 0;
+    wk->acc_y = -0x4000;
+    rate_x_dir(wk);
+    pl_char_set(wk, 2, wk->unk_142 + 0x10);
+}
 
 void pl14_sp51();
 void pl14_sp51(PLW *wk) {

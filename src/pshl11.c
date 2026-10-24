@@ -57,7 +57,38 @@ INCLUDE_ASM("asm/nonmatchings/pshl11", pshl11_01_int);
 
 INCLUDE_ASM("asm/nonmatchings/pshl11", pshl11_02_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl11", pshl11_00_mov);
+M2C_UNK shell_char_move();
+M2C_UNK yami_kasu11_set();
+void pshl11_00_mov();
+void pshl11_00_mov(PLW *wk) {
+    s16 temp_v1;
+
+    if (pshl_hit_stop_ck() == 0) {
+        if (screen_lr_ck(wk) == 0) {
+            wk->unk_002 = 0;
+            wk->unk_004 += 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+            goto block_5;
+        }
+        temp_v1 = wk->timer;
+        wk->timer = temp_v1 - 1;
+        if (temp_v1 <= 0) {
+            wk->unk_004 += 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+block_5:;
+        }
+        shell_char_move(wk);
+        if (wk->frm_03 != 0) {
+            wk->frm_03 = 0;
+            yami_kasu11_set(wk);
+        }
+        wk->pos_fx_x += wk->vel_x;
+    }
+}
 
 M2C_UNK yami_kasu11_set(PLW *);
 void pshl11_01_mov();

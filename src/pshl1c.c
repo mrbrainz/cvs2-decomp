@@ -147,7 +147,34 @@ void pshl1c_03_int(PLW *wk) {
     wk->unk_156 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_03_mov);
+void pshl1c_03_mov();
+void pshl1c_03_mov(PLW *wk) {
+    PLW *temp_s1;
+    s16 temp_v1;
+
+    temp_s1 = wk->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        if (temp_s1->unk_005 != 0) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+            return;
+        }
+        wk->pos_fx_x += wk->vel_x;
+        if ((s8) wk->frm_flags < 0) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+            goto block_7;
+        }
+        temp_v1 = wk->timer;
+        wk->timer = temp_v1 - 1;
+        if (temp_v1 <= 0) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+block_7:;
+        }
+        shell_char_move(wk);
+    }
+}
 
 void pshl1c_03_die();
 void pshl1c_03_die(PLW *wk) {
@@ -197,7 +224,29 @@ void pshl1c_04_int(PLW *wk) {
     wk->timer = (s16) (wk->unk_142 + 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_04_mov);
+void pshl1c_04_mov();
+void pshl1c_04_mov(PLW *wk) {
+    PLW *temp_s1;
+    s16 temp_v0;
+
+    temp_s1 = wk->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        if ((s8) wk->frm_flags < 0) {
+            temp_v0 = wk->timer - 1;
+            wk->timer = temp_v0;
+            if ((s16) temp_v0 < 0) {
+                wk->unk_004 += 1;
+                wk->unk_002 = 0;
+                goto block_7;
+            }
+        } else if ((temp_s1->unk_006 != 7) || ((u16) temp_s1->unk_200 != 2)) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+block_7:;
+        }
+        shell_char_move(wk);
+    }
+}
 
 extern void (*pshl1c_05_jmp_tbl__224[])();
 void pshl1c_05_move();

@@ -63,7 +63,35 @@ void type02_move_002B7C10(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl29", type02_int_002B7C30);
 
-INCLUDE_ASM("asm/nonmatchings/pshl29", type02_mov_002B7DB0);
+void type02_mov_002B7DB0();
+void type02_mov_002B7DB0(PLW *wk) {
+    PLW *temp_s1;
+    s16 temp_a0;
+    u8 *temp_s2;
+
+    temp_s1 = wk->owner;
+    temp_s2 = temp_s1->unk_3C0;
+    if (pshl_hit_stop_ck() == 0) {
+        if (M2C_FIELD(temp_s2, u8 *, 5) != 0) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+            wk->unk_000 = 2;
+            goto block_9;
+        }
+        temp_a0 = wk->timer;
+        wk->timer = temp_a0 - 1;
+        if (temp_a0 == 0) {
+            wk->unk_004 += 1;
+            wk->unk_000 = 2;
+            goto block_9;
+        }
+        if ((temp_s1->unk_004 != 1) || (temp_s1->unk_005 != 0) || (temp_s1->unk_006 != 8)) {
+            wk->unk_004 += 1;
+            wk->unk_000 = 2;
+block_9:;
+        }
+    }
+}
 
 extern void (*type03_move_jmp_tbl__136[])();
 void type03_move_002B7E90();

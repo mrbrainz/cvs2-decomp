@@ -1097,7 +1097,57 @@ void pl2a_sp74(PLW *wk) {
     wk->timer2 = (s16) (wk->timer2 + 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_sp75);
+void pl2a_sp75();
+void pl2a_sp75(PLW *wk) {
+    s16 temp_a1;
+
+    pl_rate_add_x();
+    pl_char_move(wk);
+    if ((wk->unk_549 != 0) && (wk->unk_153 != 0)) {
+        temp_a1 = wk->timer;
+        if (temp_a1 == 0) {
+            if (wk->timer2 == 9) {
+                wk->step = 6;
+                return;
+            }
+            goto block_6;
+        }
+block_6:
+        if (temp_a1 == 2) {
+            if (wk->timer2 == 9) {
+                wk->step = 0xA;
+                return;
+            }
+            goto block_10;
+        }
+block_10:
+        switch (temp_a1) {                          /* irregular */
+        case 0:
+            if (pl2a_sp74_tbl0[wk->timer2] != 0x27) {
+                wk->step = 4;
+block_20:;
+            }
+            break;
+        case 1:
+            if (pl2a_sp74_tbl1[wk->timer2] != 0x27) {
+                wk->step = 4;
+                goto block_20;
+            }
+            break;
+        case 2:
+            if (pl2a_sp74_tbl2[wk->timer2] != 0x27) {
+                wk->step = 4;
+                goto block_20;
+            }
+            break;
+        }
+        goto block_21;
+    }
+block_21:
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+    }
+}
 
 void pl2a_sp76();
 void pl2a_sp76(PLW *wk) {

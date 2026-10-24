@@ -800,7 +800,37 @@ void pl12_sp70(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0x24);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp71);
+void pl12_sp71();
+void pl12_sp71(PLW *wk) {
+    s8 temp_a1;
+    u8 temp_v1;
+
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        temp_a1 = wk->step + 1;
+        wk->step = temp_a1;
+        wk->unk_157 = 1;
+        wk->vel_x = 0x40000;
+        wk->acc_x = 0;
+        temp_v1 = wk->unk_142;
+        switch (temp_v1) {                          /* irregular */
+        case 0:
+            wk->vel_y = 0x60000;
+            wk->acc_y = -0x4000;
+block_11:;
+            break;
+        case 1:
+            wk->vel_y = 0x6C000;
+            wk->acc_y = -0x4000;
+            goto block_11;
+        case 2:
+            wk->vel_y = 0x78000;
+            wk->acc_y = -0x4000;
+            goto block_11;
+        }
+        rate_x_dir(wk);
+    }
+}
 
 void pl12_sp72();
 void pl12_sp72(PLW *wk) {

@@ -396,7 +396,31 @@ INCLUDE_ASM("asm/nonmatchings/pl15", pl15_sp21);
 
 INCLUDE_ASM("asm/nonmatchings/pl15", pl15_sp2_sub);
 
-INCLUDE_ASM("asm/nonmatchings/pl15", pl15_sp22);
+void pl15_sp22();
+void pl15_sp22(PLW *wk) {
+    if (pl15_sp2_sub() != 0) {
+        pl_char_move(wk);
+        if (wk->frm_02 != 0) {
+            if (wk->unk_142 == 2) {
+                if (wk->unk_549 == 0) {
+                    if ((wk->lever_act & 2) && ((wk->lever2_trg & 0x40) == 0x40)) {
+                        wk->unk_3C2[0] = 1;
+                        goto block_9;
+                    }
+                } else if ((s32) wk->unk_1DD > 0x18) {
+                    wk->unk_3C2[0] = 1;
+block_9:;
+                }
+                if (((u8) wk->unk_3C2[0] != 0) && (wk->unk_153 != 0)) {
+                    wk->step += 1;
+                    wk->unk_153 = 0;
+                }
+            }
+        } else {
+            wk->step = 4;
+        }
+    }
+}
 
 void pl15_sp23();
 void pl15_sp23(PLW *wk) {
@@ -898,7 +922,45 @@ block_11:
     pl_at_mv_x(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl15", pl15_spc2);
+void pl15_spc2();
+void pl15_spc2(PLW *wk) {
+    s16 temp_v1;
+    u8 temp_a0;
+
+    pl_rate_dir_x(wk);
+    pl_char_move(wk);
+    pl_at_mv_x(wk);
+    temp_v1 = wk->timer - 1;
+    wk->timer = temp_v1;
+    if (((s16) temp_v1 <= 0) || (wk->unk_153 != 0)) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        pl_char_set(wk, 2, wk->unk_142 + 0x46);
+        ef_jmp_set(wk);
+        temp_a0 = wk->unk_142;
+        switch (temp_a0) {                          /* irregular */
+        case 0:
+            wk->vel_x = 0x28000;
+            wk->vel_y = 0x40000;
+            wk->acc_x = -0x500;
+            wk->acc_y = -0x4800;
+block_12:;
+            break;
+        case 1:
+            wk->vel_x = 0x30000;
+            wk->vel_y = 0x48000;
+            wk->acc_x = -0x500;
+            wk->acc_y = -0x4800;
+            goto block_12;
+        case 2:
+            wk->vel_x = 0x38000;
+            wk->vel_y = 0x50000;
+            wk->acc_x = -0x500;
+            wk->acc_y = -0x4800;
+            goto block_12;
+        }
+    }
+}
 
 void pl15_spc3();
 void pl15_spc3(PLW *wk) {

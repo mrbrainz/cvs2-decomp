@@ -55,7 +55,28 @@ void type00_move_0029C060(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/type00_29BF40", type00_int_0029C080);
 
-INCLUDE_ASM("asm/nonmatchings/type00_29BF40", type00_mov_0029C230);
+M2C_UNK shell_char_move();
+void type00_mov_0029C230();
+void type00_mov_0029C230(PLW *arg0) {
+    s16 temp_a0;
+
+    shell_char_move();
+    pl_rate_add_x(arg0);
+    if (screen_lr_ck(arg0) == 0) {
+        arg0->unk_004 += 1;
+        arg0->unk_002 = 0;
+        arg0->unk_000 = 2;
+        goto block_4;
+    }
+    temp_a0 = arg0->timer;
+    arg0->timer = temp_a0 - 1;
+    if (temp_a0 == 0) {
+        arg0->unk_004 += 1;
+        arg0->timer2 = 1;
+        arg0->unk_000 = 2;
+block_4:;
+    }
+}
 
 extern void (*pshl02_00_die_tbl__76[2])();
 void type00_die();

@@ -681,7 +681,41 @@ void pl26_sp3(PLW *wk) {
     pl26_sp3_tbl__579[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl26", pl26_sp30);
+void pl26_sp30();
+void pl26_sp30(PLW *wk) {
+    u8 temp_a0;
+
+    wk->step += 1;
+    super_add(wk, 4);
+    temp_a0 = wk->unk_142;
+    switch (temp_a0) {                              /* irregular */
+    case 0:
+        wk->vel_x = -0x30000;
+        wk->vel_y = -0x50000;
+        wk->timer = 2;
+        break;
+    case 1:
+        wk->vel_x = -0x50000;
+        wk->vel_y = -0x50000;
+        wk->timer = 3;
+block_10:;
+        break;
+    case 2:
+        wk->vel_x = -0x70000;
+        wk->vel_y = -0x50000;
+        wk->timer = 3;
+        goto block_10;
+    }
+    wk->acc_x = 0;
+    wk->acc_y = 0;
+    if (wk->dir != 0) {
+        wk->vel_x = -wk->vel_x;
+        wk->acc_x = -wk->acc_x;
+    }
+    pls26_set(wk, 6, 0);
+    pls26_set(wk, 6, 1);
+    pl_char_set(wk, 2, wk->unk_142 + 0x15);
+}
 
 void pl26_sp31(PLW *wk) {
     if (wk->frm_03 == 0) {

@@ -1188,7 +1188,18 @@ void pl10_sp9(PLW *wk) {
     pl10_sp9_tbl__997[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl10", sp90_tuika_ck);
+void sp90_tuika_ck();
+void sp90_tuika_ck(PLW *wk) {
+    if (wk->unk_549 == 0) {
+        if ((wk->frm_03 != 0) && (wk->lever2_trg & 0x70)) {
+            wk->unk_3C4 = 1;
+            goto block_7;
+        }
+    } else if ((wk->frm_03 != 0) && ((s32) wk->unk_1DD > 0x13)) {
+        wk->unk_3C4 = 1;
+block_7:;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp90);
 

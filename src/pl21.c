@@ -605,7 +605,24 @@ void pl21_sp01(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl21", pl21_sp02);
+void pl21_sp02();
+void pl21_sp02(PLW *wk) {
+    pl_rate_add();
+    if (wk->acc_x > 0) {
+        if (wk->vel_x >= 0) {
+            wk->step += 1;
+            wk->vel_x = 0;
+            wk->acc_x = 0;
+            goto block_5;
+        }
+    } else if (wk->vel_x <= 0) {
+        wk->step += 1;
+        wk->vel_x = 0;
+        wk->acc_x = 0;
+block_5:;
+    }
+    pl_char_move(wk);
+}
 
 void pl21_sp03();
 void pl21_sp03(PLW *wk) {

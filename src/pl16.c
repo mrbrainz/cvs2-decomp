@@ -633,7 +633,34 @@ void pl16_sp1(PLW *wk) {
     pl16_sp1_tbl__519[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp10);
+void pl16_sp10();
+void pl16_sp10(PLW *wk) {
+    s32 temp_v1;
+    u8 var_v0;
+
+    wk->step += 1;
+    wk->unk_1AF = 0;
+    super_add(wk, 4);
+    if (wk->unk_549 != 0) {
+        var_v0 = 2;
+        temp_v1 = (u16) wk->unk_49A & 0xF;
+        if (temp_v1 != 2) {
+            var_v0 = 1;
+            switch (temp_v1) {                      /* irregular */
+            case 0:
+                wk->unk_142 = 0;
+                break;
+            case 1:
+                wk->unk_142 = var_v0;
+                goto block_7;
+            }
+        } else {
+            wk->unk_142 = var_v0;
+block_7:;
+        }
+    }
+    pl_char_set(wk, 2, wk->unk_142 + 3);
+}
 
 void pl16_sp11();
 void pl16_sp11(PLW *wk) {
@@ -850,7 +877,27 @@ void pl16_sp40(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp41);
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp42);
+void pl16_sp42();
+void pl16_sp42(PLW *wk) {
+    s16 temp_a0;
+
+    pl_rate_add_x();
+    pl_char_move(wk);
+    if (wk->unk_202 < 0x38) {
+        wk->step += 1;
+        wk->vel_x = wk->vel_x / 2;
+        pl_char_set(wk, 2, wk->unk_142 + 0x12);
+        return;
+    }
+    temp_a0 = wk->timer;
+    wk->timer = temp_a0 - 1;
+    if (temp_a0 == 0) {
+        wk->frm_03 = 0;
+        pl_char_set(wk, 2, wk->unk_142 + 0x15);
+        pl_land_sd(wk);
+        wk->step = 4;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp43);
 
@@ -991,7 +1038,26 @@ void pl16_sp73(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp74);
+void pl16_sp74();
+void pl16_sp74(PLW *wk) {
+    s16 temp_a0_2;
+
+    pl_rate_add_x();
+    pl_char_move(wk);
+    if (wk->unk_153 != 0) {
+        wk->step += 1;
+        pl_char_set(wk, 2, 0x1F);
+        wk->vel_x = wk->vel_x / 4;
+        return;
+    }
+    temp_a0_2 = wk->timer;
+    wk->timer = temp_a0_2 - 1;
+    if (temp_a0_2 == 0) {
+        pl_char_set(wk, 2, 0x1E);
+        pl_land_sd(wk);
+        wk->step = 6;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp75);
 

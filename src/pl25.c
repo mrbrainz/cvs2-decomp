@@ -553,7 +553,46 @@ void pl25_sp42(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl25", pl25_sp44);
+void pl25_sp44();
+void pl25_sp44(PLW *wk) {
+    u8 temp_v1;
+
+    pl_char_move(wk);
+    pl_jump_sub(wk);
+    if (land_pos_ck((s32) wk) == 1) {
+        wk->step = 3;
+        wk->unk_157 = 0;
+        land_pos_set(wk);
+        ef_gr_set(wk, 0, 0);
+        pl_char_set(wk, 2, wk->unk_142 + 0x15);
+        return;
+    }
+    if (wk->frm_03 == 0) {
+        wk->step = 2;
+        wk->frm_03 = 0;
+        wk->unk_157 = 1;
+        wk->acc_x = 0;
+        temp_v1 = wk->unk_142;
+        switch (temp_v1) {                          /* irregular */
+        case 0:
+            wk->vel_x = 0;
+            wk->vel_y = 0x40000;
+            wk->acc_y = -0x6000;
+block_10:;
+            break;
+        case 1:
+            wk->vel_x = 0;
+            wk->vel_y = 0x58000;
+            wk->acc_y = -0x6000;
+            goto block_10;
+        case 2:
+            wk->vel_x = 0;
+            wk->vel_y = 0x70000;
+            wk->acc_y = -0x6000;
+            goto block_10;
+        }
+    }
+}
 
 extern void (*pl25_sp5_tbl__556[])();
 void pl25_sp5();
@@ -1043,7 +1082,43 @@ void pl25_spb3(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl25", pl25_spb4);
+void pl25_spb4();
+void pl25_spb4(PLW *wk) {
+    u8 temp_v1;
+
+    pl_jump_sub();
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        wk->frm_03 = 0;
+        temp_v1 = wk->unk_142;
+        switch (temp_v1) {                          /* irregular */
+        case 0:
+            wk->vel_x = 0x10000;
+            wk->acc_x = 0;
+            wk->vel_y = 0x50000;
+            wk->acc_y = -0x3000;
+block_11:;
+            break;
+        case 1:
+            wk->vel_x = 0x10000;
+            wk->acc_x = 0;
+            wk->vel_y = 0x58000;
+            wk->acc_y = -0x3000;
+            goto block_11;
+        case 2:
+            wk->vel_x = 0x10000;
+            wk->acc_x = 0;
+            wk->vel_y = 0x60000;
+            wk->acc_y = -0x3000;
+            goto block_11;
+        }
+        if (wk->dir == 0) {
+            wk->vel_x = -wk->vel_x;
+        }
+        pls25_set(wk, 1, 0x24);
+    }
+}
 
 void pl25_spb5();
 void pl25_spb5(PLW *wk) {

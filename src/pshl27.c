@@ -300,7 +300,50 @@ void pshl27_00_06(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_060);
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_061);
+void pshl27_00_061();
+void pshl27_00_061(PLW *wk) {
+    PLW *temp_s0;
+    s16 temp_v1;
+    u8 temp_v1_2;
+
+    temp_s0 = wk->owner;
+    if (pet_damage_ck() == 0) {
+        if (wk->frm_03 == 0) {
+            wk->pos_fx_x += wk->vel_x;
+        }
+        shell_char_move(wk);
+        if (wk->frm_03 == 0) {
+            temp_v1 = wk->timer - 1;
+            wk->timer = temp_v1;
+            if ((s16) temp_v1 == 0) {
+                wk->step += 1;
+                wk->unk_000 = 1;
+                wk->timer = 0x78;
+                temp_v1_2 = wk->unk_142;
+                switch (temp_v1_2) {                /* irregular */
+                case 0:
+                    wk->vel_x = 0;
+                    wk->acc_x = 0;
+block_14:;
+                    break;
+                case 1:
+                    wk->vel_x = 0x8000;
+                    wk->acc_x = 0;
+                    goto block_14;
+                case 2:
+                    wk->vel_x = 0x10000;
+                    wk->acc_x = 0;
+                    goto block_14;
+                }
+                if (temp_s0->dir == 0) {
+                    wk->vel_x = -wk->vel_x;
+                }
+                CpSnd_pl_vo_Req(temp_s0, 0x2A);
+                pls27_set(temp_s0, 2, 0);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_062);
 

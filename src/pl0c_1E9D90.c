@@ -559,7 +559,39 @@ void pl0c_sp30(PLW *wk) {
     pl_char_set(wk, 2, 0x17);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_sp31);
+void pl0c_sp31();
+void pl0c_sp31(PLW *wk) {
+    u8 temp_a0;
+
+    pl_char_move(wk);
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        ef_jmp_set(wk);
+        temp_a0 = wk->unk_142;
+        switch (temp_a0) {                          /* irregular */
+        case 0:
+            wk->vel_x = 0x20000;
+            wk->acc_x = 0;
+            wk->vel_y = 0x70000;
+            wk->acc_y = -0x5800;
+block_11:;
+            break;
+        case 1:
+            wk->vel_x = 0x3C000;
+            wk->acc_x = 0;
+            wk->vel_y = 0x64000;
+            wk->acc_y = -0x5800;
+            goto block_11;
+        case 2:
+            wk->vel_x = 0x58000;
+            wk->acc_x = 0;
+            wk->vel_y = 0x58000;
+            wk->acc_y = -0x5800;
+            goto block_11;
+        }
+    }
+}
 
 void pl0c_sp32();
 void pl0c_sp32(PLW *wk) {

@@ -568,7 +568,41 @@ void key_end(void) {
 
 INCLUDE_ASM("asm/nonmatchings/key", key_r_cursor);
 
-INCLUDE_ASM("asm/nonmatchings/key", key_l_cursor);
+s32 apiask_34_ShorterKouho(u8 *, u8 *);
+s32 letlenB(u8 *, u8);
+void key_l_cursor();
+void key_l_cursor(void) {
+    s32 temp_v0;
+
+    if (M2C_FIELD(kb, u8 *, 0x4C) == 0) {
+        if (*inbuf != 0) {
+            if (M2C_FIELD(kb, u8 *, 0x4D) != 0) {
+                if (ctrl_key_ck() == 0) {
+                    M2C_FIELD(kb, u8 *, 0x4D) -= 2;
+                } else {
+                    M2C_FIELD(kb, u8 *, 0x4D) = 0U;
+                }
+                M2C_FIELD(kb, s8 *, 0x4E) = 0;
+                goto block_12;
+            }
+        } else if (M2C_FIELD(kb, u8 *, 0x50) != 0) {
+            if (ctrl_key_ck() == 0) {
+                M2C_FIELD(kb, u8 *, 0x50) -= (letlenB(basebuf, M2C_FIELD(kb, u8 *, 0x50)) & 0xFF);
+            } else {
+                M2C_FIELD(kb, u8 *, 0x50) = 0U;
+            }
+            M2C_FIELD(kb, s8 *, 0x4E) = 0;
+block_12:;
+        }
+        kmj_kill();
+        return;
+    }
+    temp_v0 = apiask_34_ShorterKouho(kouho, kouzoku);
+    if (temp_v0 > 0) {
+        M2C_FIELD(kb, s32 *, 0x5C) = temp_v0;
+        kata_kouho_set();
+    }
+}
 
 void key_kata_hira();
 void key_kata_hira(void) {
