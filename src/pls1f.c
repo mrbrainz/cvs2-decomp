@@ -102,7 +102,25 @@ void pls1f_fr_3_int(PLW *wk) {
     wk->unk_025[2] = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1f", pls1f_mov);
+void pls1f_mov();
+void pls1f_mov(PLW *wk) {
+    PLW *temp_s1;
+    s8 temp_a1;
+
+    temp_s1 = wk->owner;
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+        return;
+    }
+    if ((temp_s1->unk_004 != 1) || (temp_s1->unk_005 != 0) || (temp_a1 = temp_s1->unk_006, (temp_a1 != 7))) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+        return;
+    }
+    ef_char_move(wk);
+    wk->pos_x = temp_s1->pos_x;
+}
 
 void pls1f_fr_1_mov();
 void pls1f_fr_1_mov(PLW *wk) {
@@ -136,7 +154,25 @@ void pls1f_fr_3_mov(PLW *wk) {
     ef_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1f", pls1f_fr_4_mov);
+void pls1f_fr_4_mov();
+void pls1f_fr_4_mov(PLW *wk) {
+    PLW *temp_s1;
+    s8 temp_a1;
+
+    temp_s1 = wk->owner;
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+        return;
+    }
+    if ((temp_s1->unk_004 != 1) || (temp_s1->unk_005 != 0) || (temp_a1 = temp_s1->unk_006, (temp_a1 != 8))) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+        return;
+    }
+    ef_char_move(wk);
+    wk->pos_x = temp_s1->pos_x;
+}
 
 void pls1f_die(PLW *wk) {
     wk->unk_004 += 1;

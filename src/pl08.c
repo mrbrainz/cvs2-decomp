@@ -422,7 +422,22 @@ void pl08_sp10(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp11);
+void pl08_sp11();
+void pl08_sp11(PLW *wk) {
+    s8 temp_a3;
+
+    if (wk->frm_03 == 0) {
+        temp_a3 = wk->step + 1;
+        wk->step = temp_a3;
+        wk->unk_157 = 1;
+        wk->vel_x = 0x50000;
+        wk->vel_y = 0x80000;
+        wk->acc_x = 0;
+        wk->acc_y = -0x10000;
+        rate_x_dir(wk);
+    }
+    pl_char_move(wk);
+}
 
 void pl08_sp12();
 void pl08_sp12(PLW *wk) {

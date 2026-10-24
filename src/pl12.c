@@ -870,7 +870,19 @@ void pl12_sp9(PLW *wk) {
     pl12_sp9_tbl__688[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp90);
+void pl12_sp90();
+void pl12_sp90(PLW *wk) {
+    s8 temp_a1;
+
+    temp_a1 = wk->step + 1;
+    wk->step = temp_a1;
+    wk->vel_x = 0;
+    wk->vel_y = 0x50000;
+    wk->acc_x = 0;
+    wk->acc_y = -0x6000;
+    rate_x_dir(wk);
+    pl_char_set(wk, 2, 0x2D);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp91);
 

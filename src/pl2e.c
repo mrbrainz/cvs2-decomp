@@ -658,7 +658,27 @@ void pl2e_sp60(PLW *wk) {
     pshl2e_set(wk, 4);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_sp61);
+void pl2e_sp61();
+void pl2e_sp61(PLW *wk) {
+    s8 temp_a2;
+    s8 temp_v1;
+
+    temp_v1 = wk->frm_03;
+    if (temp_v1 == 2) {
+        temp_a2 = wk->step + 1;
+        wk->step = temp_a2;
+        wk->vel_x = 0x70000;
+        wk->acc_x = 0;
+        wk->vel_y = -0x30000;
+        wk->acc_y = -0x1000;
+        rate_x_dir(wk);
+        return;
+    }
+    if (temp_v1 == 1) {
+        wk->frm_03 = 0;
+    }
+    pl_char_move(wk);
+}
 
 void pl2e_sp62();
 void pl2e_sp62(PLW *wk) {

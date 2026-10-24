@@ -260,7 +260,16 @@ INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp02);
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp03);
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp04);
+void pl06_sp04();
+void pl06_sp04(PLW *wk) {
+    s8 temp_a1;
+
+    temp_a1 = wk->step + 1;
+    wk->step = temp_a1;
+    wk->vel_x = -0x40000;
+    wk->acc_x = 0x2000;
+    rate_x_dir(wk);
+}
 
 void pl06_sp05();
 void pl06_sp05(PLW *wk) {

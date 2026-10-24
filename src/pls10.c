@@ -136,7 +136,22 @@ INCLUDE_ASM("asm/nonmatchings/pls10", pls10_mov);
 
 INCLUDE_ASM("asm/nonmatchings/pls10", pls10_fr_1_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pls10", pls10_fr_2_mov);
+void pls10_fr_2_mov();
+void pls10_fr_2_mov(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_a1;
+
+    temp_s0 = wk->owner;
+    if ((temp_s0->unk_004 != 1) || (temp_s0->unk_005 != 0) || (temp_s0->unk_006 != 8) || (temp_a1 = temp_s0->step, (temp_a1 != 4))) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+        return;
+    }
+    if (Sys->unk_13F[3] == 0) {
+        ef_char_move(wk);
+        wk->pos_x = temp_s0->pos_x;
+    }
+}
 
 extern void (*pls10_fr_3_jmp_tbl__300[2])();
 void pls10_fr_3_mov();

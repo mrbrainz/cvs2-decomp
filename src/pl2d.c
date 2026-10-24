@@ -728,7 +728,19 @@ void pl2d_sp06(PLW *wk) {
     pl2d_sp06_tbl__743[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp060);
+void pl2d_sp060();
+void pl2d_sp060(PLW *wk) {
+    s8 temp_a3;
+
+    temp_a3 = wk->step + 1;
+    wk->step = temp_a3;
+    wk->vel_x = 0x60000;
+    wk->vel_y = 0x70000;
+    wk->acc_x = -0x8000;
+    wk->acc_y = -0x6000;
+    rate_x_dir(wk);
+    pl_char_set(wk, 2, 0x2F);
+}
 
 void pl2d_sp061();
 void pl2d_sp061(PLW *wk) {
@@ -770,7 +782,19 @@ void pl2d_sp07(PLW *wk) {
     pl2d_sp07_tbl__770[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp070);
+void pl2d_sp070();
+void pl2d_sp070(PLW *wk) {
+    s8 temp_a2;
+
+    temp_a2 = wk->step + 1;
+    wk->step = temp_a2;
+    wk->unk_022 = 1;
+    wk->vel_x = 0x80000;
+    wk->acc_x = -0x8000;
+    rate_x_dir(wk);
+    combo_calc(wk);
+    pl_char_set(wk, 2, wk->unk_142 + 0x1C);
+}
 
 void pl2d_sp071();
 void pl2d_sp071(PLW *wk) {

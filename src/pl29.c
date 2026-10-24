@@ -1049,7 +1049,19 @@ void pl29_spb(PLW *wk) {
     pl29_spb_tbl__1176[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_spb0);
+void pl29_spb0();
+void pl29_spb0(PLW *wk) {
+    s8 temp_a2;
+
+    temp_a2 = wk->step + 1;
+    wk->step = temp_a2;
+    wk->vel_x = 0xA0000;
+    wk->vel_y = 0x5000;
+    wk->acc_x = 0;
+    wk->acc_y = -0x1000;
+    rate_x_dir(wk);
+    pl_char_set(wk, 2, 0x4D);
+}
 
 void pl29_spb1();
 void pl29_spb1(PLW *arg0) {

@@ -12,7 +12,7 @@ regenerates include/plw.h (gen_struct asserts every offset) and retries once.
 `apply` replaces each matched INCLUDE_ASM with its C, adds missing prototypes/externs to the
 top of the TU, runs `ninja`, and reverts the TU if the build is not byte-identical.
 Everything under try/ is scratch (gitignored)."""
-import argparse, os, re, subprocess, sys, time
+import argparse, json, os, re, subprocess, sys, time
 
 PY = ".venv/bin/python"
 OUT = "try/am"
@@ -710,6 +710,27 @@ def hoist_ptr(code):
     return out if out != code else None
 
 
+_CALL_PARAMS = None
+
+
+def wk_sole_arg(code):
+    """`f(temp_a1)` / `f(0x70000)` where f reads only $a0 (try/am/call_params.json == 1): m2c
+    took a live $aN for the arg, the real arg is the PLW *wk param still in $a0 (pl00_sp50
+    combo_calc, rate_x_dir). None if n/a."""
+    global _CALL_PARAMS
+    if not re.search(r"^\w[\w ]*\w+\(PLW \*wk\b", code, re.M):
+        return None
+    if _CALL_PARAMS is None:
+        try:
+            _CALL_PARAMS = json.load(open(f"{OUT}/call_params.json"))
+        except OSError:
+            _CALL_PARAMS = {}
+    def rep(m):
+        return f"{m.group(1)}(wk)" if _CALL_PARAMS.get(m.group(1)) == 1 else m.group(0)
+    out = re.sub(r"\b([a-z_]\w*)\((temp_a[1-3]\w*|var_a[1-3]\w*|-?0x[0-9A-Fa-f]+|-?\d+)\)(?=;)", rep, code)
+    return out if out != code else None
+
+
 def pair_table(code):
     """u8 table read as 8-byte records `*(T + (E * 8))` / `*(T + 4 + (E * 8))` (or via a
     `t = E * 8;` temp): MWCC builds %lo(T+4) as the base only for a struct element, so declare
@@ -989,7 +1010,7 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
                 if code:
                     code = ctx_decls(code, vdecl, fn)
-                for c in [code] + ([default_last(code), compound(code), field_alias(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), goto_return(code), default_else(code), ternary_if(code), hoist_ptr(code), pair_table(code), u8_view(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
+                for c in [code] + ([default_last(code), compound(code), field_alias(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), goto_return(code), default_else(code), ternary_if(code), hoist_ptr(code), wk_sole_arg(code), pair_table(code), u8_view(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
                     if c is None and code is not None:
                         continue
                     if drafts is not None:

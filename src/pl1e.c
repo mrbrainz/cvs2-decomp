@@ -388,7 +388,21 @@ void pl1e_sp2(PLW *wk) {
     pl1e_sp2_tbl__504[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_sp20);
+M2C_UNK combo_calc();
+void pl1e_sp20();
+void pl1e_sp20(PLW *wk) {
+    s8 temp_a1;
+
+    temp_a1 = wk->step + 1;
+    wk->step = temp_a1;
+    wk->unk_1AF = 0;
+    M2C_FIELD(wk, s16 *, 0x3C2) = 0x28;
+    wk->unk_3C4 = 0;
+    wk->unk_142 = 2;
+    combo_calc(wk);
+    pl_char_set(wk, 2, 0xA);
+    wk->unk_3C0[0] = 5;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_sp21);
 

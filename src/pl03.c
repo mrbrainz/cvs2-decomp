@@ -492,7 +492,22 @@ void pl03_sp24(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl03", pl03_sp25);
+void pl03_sp25();
+void pl03_sp25(PLW *wk) {
+    s8 temp_a2;
+
+    if (wk->frm_03 == 0) {
+        temp_a2 = wk->step + 1;
+        wk->step = temp_a2;
+        wk->vel_x = 0x30000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x50000;
+        wk->acc_y = -0x8000;
+        rate_x_dir(wk);
+        pl_rate_add_x(wk);
+    }
+    pl_char_move(wk);
+}
 
 void pl03_sp26();
 void pl03_sp26(PLW *wk) {
@@ -616,7 +631,17 @@ void pl03_sp5(PLW *wk) {
     pl03_sp5_tbl__550[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl03", pl03_sp50);
+void pl03_sp50();
+void pl03_sp50(PLW *wk) {
+    s8 temp_a1;
+
+    temp_a1 = wk->step + 1;
+    wk->step = temp_a1;
+    wk->unk_196[1] = 1;
+    wk->unk_142 = 2;
+    combo_calc(wk);
+    pl_char_set(wk, 2, wk->unk_142 + 0x14);
+}
 
 void pl03_sp51();
 void pl03_sp51(PLW *wk) {

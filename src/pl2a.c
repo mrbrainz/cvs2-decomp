@@ -144,7 +144,28 @@ void vs2f_appear0(PLW *wk) {
     pl_char_set(wk, 0, 0x51);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2a", vs2f_appear1);
+void vs2f_appear1();
+void vs2f_appear1(PLW *wk) {
+    s16 temp_v0;
+    s8 temp_a2;
+
+    if (Sys->unk_13F[3] == 0) {
+        temp_v0 = wk->timer - 1;
+        wk->timer = temp_v0;
+        if ((s16) temp_v0 <= 0) {
+            temp_a2 = wk->step + 1;
+            wk->step = temp_a2;
+            wk->vel_x = -0x58000;
+            wk->acc_x = 0x1000;
+            wk->vel_y = 0x48000;
+            wk->acc_y = -0x8000;
+            rate_x_dir(wk);
+            pl_char_set(wk, 0, 0x52);
+            return;
+        }
+        pl_char_move(wk);
+    }
+}
 
 void vs2f_appear2();
 void vs2f_appear2(PLW *wk) {

@@ -12,7 +12,24 @@ INCLUDE_ASM("asm/nonmatchings/pls17", pls17_move);
 
 INCLUDE_ASM("asm/nonmatchings/pls17", pls17_int);
 
-INCLUDE_ASM("asm/nonmatchings/pls17", pls17_mov);
+void pls17_mov();
+void pls17_mov(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_a1;
+
+    temp_s0 = wk->owner;
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+    } else if ((temp_s0->unk_004 != 1) || (temp_s0->unk_005 != 0) || (temp_a1 = temp_s0->unk_006, (temp_a1 != 7))) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+    } else {
+        ef_char_move(wk);
+        wk->pos_x = temp_s0->pos_x;
+    }
+    wk->disp_flags = temp_s0->disp_flags;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls17", efct_set2);
 
@@ -27,7 +44,24 @@ void pls17_int2(PLW *wk) {
     wk->disp_flags = (s32) temp_s0->disp_flags;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls17", pls17_mov2);
+void pls17_mov2();
+void pls17_mov2(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_a1;
+
+    temp_s0 = wk->owner;
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+    } else if ((temp_s0->unk_004 != 1) || (temp_s0->unk_005 != 0) || (temp_a1 = temp_s0->unk_006, (temp_a1 != 7))) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+    } else {
+        ef_char_move(wk);
+        wk->pos_x = temp_s0->pos_x;
+    }
+    wk->disp_flags = temp_s0->disp_flags;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls17", free_set2_0027E340);
 

@@ -1093,7 +1093,21 @@ void pl21_spb(PLW *wk) {
     pl21_spb_tbl__798[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl21", pl21_spb0);
+void pl21_spb0();
+void pl21_spb0(PLW *wk) {
+    s8 temp_a1;
+
+    temp_a1 = wk->step + 1;
+    wk->step = temp_a1;
+    wk->unk_1AF = 0;
+    wk->unk_1B7 = 0;
+    wk->unk_142 = 2;
+    wk->unk_240[5] = 1;
+    wk->unk_022 = 1;
+    combo_calc(wk);
+    wk->unk_1E2 = 0;
+    pl_char_set(wk, 2, 3);
+}
 
 void pl21_spb1();
 void pl21_spb1(PLW *wk) {

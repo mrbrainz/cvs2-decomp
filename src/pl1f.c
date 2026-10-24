@@ -695,7 +695,17 @@ void pl1f_sp7(PLW *wk) {
     pl1f_sp7_tbl__746[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp70);
+void pl1f_sp70();
+void pl1f_sp70(PLW *wk) {
+    s8 temp_a1;
+
+    temp_a1 = wk->step + 1;
+    wk->step = temp_a1;
+    wk->vel_x = 0x80000;
+    wk->acc_x = -0x8000;
+    combo_calc(wk);
+    pl_char_set(wk, 2, wk->unk_142 + 0x3E);
+}
 
 void pl1f_sp71();
 void pl1f_sp71(PLW *wk) {

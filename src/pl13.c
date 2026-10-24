@@ -109,7 +109,25 @@ void vs00_appear1_002048F0(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl13", vs00_appear2_00204950);
+void vs00_appear2_00204950();
+void vs00_appear2_00204950(PLW *wk) {
+    s8 temp_a2;
+
+    if ((s8) wk->frm_flags < 0) {
+        temp_a2 = wk->step + 1;
+        wk->step = temp_a2;
+        wk->unk_157 = 1;
+        wk->vel_x = -0x20000;
+        wk->vel_y = 0x74000;
+        wk->acc_x = 0x500;
+        wk->acc_y = -0x5000;
+        rate_x_dir(wk);
+        pl_char_set(wk, 0, 0x14);
+        pl_jump_sd(wk);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl13", vs00_appear3_002049E0);
 

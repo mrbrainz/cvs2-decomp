@@ -69,7 +69,19 @@ void pl28_appear(PLW *wk) {
     pl28_appear_tbl__87[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_appear0);
+void pl28_appear0();
+void pl28_appear0(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->opp;
+    if ((wk->unk_548 == Sys->unk_03B[0xD6]) && (temp_a1->unk_001 != 0x24)) {
+        pl_to_normal(wk);
+        return;
+    }
+    wk->step += 1;
+    pl_char_set(wk, 0, 0x24);
+    pls28_set(wk, 0);
+}
 
 void pl28_appear1();
 void pl28_appear1(PLW *wk) {

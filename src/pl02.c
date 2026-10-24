@@ -258,7 +258,36 @@ void pl02_sit_p00(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sit_k00);
+void pl02_sit_k00();
+void pl02_sit_k00(PLW *wk) {
+    u8 temp_a1;
+
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xF);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0x10);
+        break;
+    case 2:
+        if (wk->lever_act & 4) {
+            wk->step = 2;
+            wk->unk_157 = 1;
+            wk->unk_1B7 = 0;
+            wk->vel_x = 0x20000;
+            wk->acc_x = 0;
+            wk->vel_y = 0xA0000;
+            wk->acc_y = -0x8000;
+            rate_x_dir(wk);
+            pl_atck_nml((s32) wk, 0x1F);
+            break;
+        }
+        pl_atck_nml((s32) wk, 0x11);
+        break;
+    }
+}
 
 void pl02_sit_k02();
 void pl02_sit_k02(PLW *wk) {

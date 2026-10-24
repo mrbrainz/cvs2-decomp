@@ -725,7 +725,21 @@ void pl14_sp9(PLW *wk) {
     pl14_sp9_tbl__711[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl14", pl14_sp90);
+void pl14_sp90();
+void pl14_sp90(PLW *wk) {
+    s8 temp_a1;
+
+    temp_a1 = wk->step + 1;
+    wk->step = temp_a1;
+    wk->unk_3C8[0] = 0;
+    wk->vel_x = 0x80000;
+    wk->vel_y = -0x38000;
+    wk->acc_x = 0;
+    wk->acc_y = 0;
+    rate_x_dir(wk);
+    combo_calc(wk);
+    pl_char_set(wk, 2, 0x30);
+}
 
 void pl14_sp91();
 void pl14_sp91(PLW *wk) {

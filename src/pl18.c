@@ -1072,7 +1072,23 @@ void pl18_spa6(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl18", pl18_spa7);
+void pl18_spa7();
+void pl18_spa7(PLW *wk) {
+    s8 temp_a2;
+
+    if (wk->frm_03 == 2) {
+        temp_a2 = wk->step + 1;
+        wk->step = temp_a2;
+        wk->vel_x = 0x58000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x40000;
+        wk->acc_y = -0x8000;
+        rate_x_dir(wk);
+        pl_char_set(wk, 2, 0x2C);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 void pl18_spa8();
 void pl18_spa8(PLW *wk) {

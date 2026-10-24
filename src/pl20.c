@@ -509,7 +509,22 @@ void pl20_sp7(PLW *wk) {
     pl20_sp7_tbl__560[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp70);
+M2C_UNK pl20_eff_set(PLW *, M2C_UNK, M2C_UNK);
+void pl20_sp70();
+void pl20_sp70(PLW *wk) {
+    s8 temp_a1;
+
+    temp_a1 = wk->step + 1;
+    wk->step = temp_a1;
+    wk->unk_1B7 = 0;
+    wk->unk_1A3[1] = 0;
+    wk->timer = 0xFF;
+    wk->unk_142 = 2;
+    combo_calc(wk);
+    pl20_eff_set(wk, 5, 0);
+    pl20_eff_set(wk, 6, 0);
+    pl_char_set(wk, 2, 0x31);
+}
 
 void pl20_sp71();
 void pl20_sp71(PLW *wk) {

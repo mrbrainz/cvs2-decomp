@@ -1007,7 +1007,19 @@ void pl11_sp8(PLW *wk) {
     pl11_sp8_tbl__965[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp80);
+void pl11_sp80();
+void pl11_sp80(PLW *wk) {
+    s8 temp_a2;
+
+    temp_a2 = wk->step + 1;
+    wk->step = temp_a2;
+    wk->vel_x = 0x18000;
+    wk->vel_y = 0x70000;
+    wk->acc_x = -0x2000;
+    wk->acc_y = -0x6000;
+    rate_x_dir(wk);
+    pl_char_set(wk, 2, 0x3E);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp81);
 

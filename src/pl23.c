@@ -129,7 +129,20 @@ void pl23_appear2(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl23", vs04_appear0_00238EB0);
+void vs04_appear0_00238EB0();
+void vs04_appear0_00238EB0(PLW *wk) {
+    s8 temp_a2;
+
+    temp_a2 = wk->step + 1;
+    wk->step = temp_a2;
+    wk->unk_1B1[1] = 1;
+    wk->vel_x = 0x18000;
+    wk->acc_x = 0;
+    wk->timer = 0x16;
+    wk->timer2 = 0;
+    rate_x_dir(wk);
+    pl_char_set(wk, 2, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl23", vs04_appear1_00238F20);
 
