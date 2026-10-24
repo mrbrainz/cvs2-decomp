@@ -236,7 +236,35 @@ void pl21_atck(PLW *wk) {
     pl21_sk_tbl__173[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl21", pl21_nml_p00);
+void pl_atck_nml();
+void pl21_nml_p00();
+void pl21_nml_p00(PLW *wk) {
+    s32 var_a1;
+    u8 temp_v1;
+
+    wk->step += 1;
+    temp_v1 = wk->unk_142;
+    if (temp_v1 == 0) {
+        if (wk->unk_202 < 0x20) {
+            var_a1 = 0;
+        } else {
+            var_a1 = 1;
+        }
+    } else if (temp_v1 == 1) {
+        if (wk->unk_202 < 0x2C) {
+            var_a1 = 2;
+        } else {
+            var_a1 = 3;
+        }
+    } else {
+        if (wk->unk_202 < 0x3A) {
+            var_a1 = 4;
+        } else {
+            var_a1 = 5;
+        }
+    }
+    pl_atck_nml((s32) wk, var_a1);
+}
 
 void pl21_nml_p01(PLW *wk) {
     pl_atck_move();

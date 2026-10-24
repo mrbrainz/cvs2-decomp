@@ -655,6 +655,38 @@ def default_else(code):
     return out if out != code else None
 
 
+def _split_top(s, sep):
+    """Index of the first top-level (paren depth 0) occurrence of sep in s, else -1."""
+    d = 0
+    for i, ch in enumerate(s):
+        if ch in "([": d += 1
+        elif ch in ")]": d -= 1
+        elif d == 0 and s.startswith(sep, i): return i
+    return -1
+
+
+def ternary_if(code):
+    """Statement `x = (c) ? A : B;` -> `if (c) { x = A; } else { x = B; }`, plus default_else:
+    MWCC fills the delay slots differently for ?: (pl01_nml_p00 family). None if n/a."""
+    def rep(m):
+        ind, lhs, rest = m.group(1), m.group(2), m.group(3)
+        if not rest.startswith("("): return m.group(0)
+        d, i = 0, 0
+        for i, ch in enumerate(rest):
+            d += (ch == "(") - (ch == ")")
+            if d == 0: break
+        cond, tail = rest[1:i], rest[i + 1:]
+        if not tail.startswith(" ? "): return m.group(0)
+        tail = tail[3:]
+        j = _split_top(tail, " : ")
+        if j < 0 or "?" in tail: return m.group(0)
+        a, b = tail[:j], tail[j + 3:]
+        return f"{ind}if ({cond}) {{\n{ind}    {lhs} = {a};\n{ind}}} else {{\n{ind}    {lhs} = {b};\n{ind}}}"
+    out = re.sub(r"^( +)([\w.>\-\[\]]+) = (.+);$", rep, code, flags=re.M)
+    out = default_else(out) or out
+    return out if out != code else None
+
+
 def pair_table(code):
     """u8 table read as 8-byte records `*(T + (E * 8))` / `*(T + 4 + (E * 8))` (or via a
     `t = E * 8;` temp): MWCC builds %lo(T+4) as the base only for a struct element, so declare
@@ -934,7 +966,7 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
                 if code:
                     code = ctx_decls(code, vdecl, fn)
-                for c in [code] + ([default_last(code), compound(code), field_alias(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), goto_return(code), default_else(code), pair_table(code), u8_view(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
+                for c in [code] + ([default_last(code), compound(code), field_alias(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), goto_return(code), default_else(code), ternary_if(code), pair_table(code), u8_view(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
                     if c is None and code is not None:
                         continue
                     if drafts is not None:

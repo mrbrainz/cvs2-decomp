@@ -69,7 +69,39 @@ INCLUDE_ASM("asm/nonmatchings/pl05", pl05_app_mov);
 
 INCLUDE_ASM("asm/nonmatchings/pl05", pl05_atck);
 
-INCLUDE_ASM("asm/nonmatchings/pl05", pl05_nml_p00);
+void pl05_nml_p00();
+void pl05_nml_p00(void *arg0, s32 arg1) {
+    s32 var_a1;
+    u8 temp_v0;
+
+    var_a1 = arg1;
+    M2C_FIELD(arg0, s8 *, 7) = (s8) (M2C_FIELD(arg0, s8 *, 7) + 1);
+    temp_v0 = M2C_FIELD(arg0, u8 *, 0x142);
+    switch (temp_v0) {                              /* irregular */
+    case 0:
+        if (M2C_FIELD(arg0, u16 *, 0x206) & 8) {
+            var_a1 = 0;
+        } else {
+            var_a1 = 1;
+        }
+        break;
+    case 1:
+        if (M2C_FIELD(arg0, u16 *, 0x206) & 8) {
+            var_a1 = 2;
+        } else {
+            var_a1 = 3;
+        }
+        break;
+    case 2:
+        if (M2C_FIELD(arg0, u16 *, 0x206) & 8) {
+            var_a1 = 4;
+        } else {
+            var_a1 = 5;
+        }
+        break;
+    }
+    pl_atck_nml((s32) arg0, var_a1);
+}
 
 void pl05_nml_k00();
 void pl05_nml_k00(void *arg0, s32 arg1) {
