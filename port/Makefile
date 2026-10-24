@@ -36,13 +36,14 @@ report: $(BUILD)/libport_shims.a
 
 # Host unit tests for the real shims (flib math in test_host_math; AFS reads, memory-card round-trip, pad, fileio).
 # PORT_REAL_DISC=../disc/PS2 also checks an entry of the real AFS01.AFS.
-test: $(BUILD)/test_host_io $(BUILD)/test_host_math $(BUILD)/test_host_pad $(BUILD)/test_host_gfx $(BUILD)/test_host_asset $(BUILD)/test_host_ss $(BUILD)/test_host_motion
+test: $(BUILD)/test_host_io $(BUILD)/test_host_math $(BUILD)/test_host_pad $(BUILD)/test_host_gfx $(BUILD)/test_host_asset $(BUILD)/test_host_ss $(BUILD)/test_host_motion $(BUILD)/test_host_clay
 	./$(BUILD)/test_host_io
 	./$(BUILD)/test_host_math
 	./$(BUILD)/test_host_pad
 	./$(BUILD)/test_host_gfx
 	./$(BUILD)/test_host_ss
 	./$(BUILD)/test_host_motion
+	./$(BUILD)/test_host_clay
 	$(PY) tools/gen_asset_fixtures.py $(BUILD)/fixtures
 	./$(BUILD)/test_host_asset $(BUILD)/fixtures
 
@@ -63,6 +64,13 @@ $(BUILD)/test_host_ss: tests/test_host_ss.c $(BUILD)/libport_shims.a
 
 $(BUILD)/test_host_motion: tests/test_host_motion.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
+
+# Clay/VU1 tests: the test includes shims/host_clay.c (VU1 functions are static), so it does not take host_clay.o.
+$(BUILD)/test_host_clay: tests/test_host_clay.c shims/host_clay.c $(BUILD)/libport_shims.a
+	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
+
+claytest: $(BUILD)/test_host_clay
+	./$(BUILD)/test_host_clay
 
 $(BUILD)/test_host_math: tests/test_host_math.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
@@ -104,7 +112,7 @@ $(BUILD)/snd_test: tools/snd_test.c $(BUILD)/libport_shims.a
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all report stubs test smoke spritetest motiontest sndtest setest clean
+.PHONY: all report stubs test claytest smoke spritetest motiontest sndtest setest clean
 
 # Native game slice (64-bit host, real data): src/dm.c damage path on the ELF's atck_level_tbl.
 # Shadow plw.h/m2c.h (tools/host_headers.py) drop the PS2 offset checks and map M2C_FIELD offsets

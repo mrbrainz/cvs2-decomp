@@ -374,109 +374,6 @@ static void test_tests(void) {
     flReleaseTextureHandle(h);
 }
 
-/* ---- clay pipeline (host_clay.c) ---- */
-extern FMATRIX flPS2VIEWPROJ, flACRVIEWPROJ;
-extern unsigned flAmbient;
-static void ident(FMATRIX m) { memset(m, 0, 0x40); m[0][0] = m[1][1] = m[2][2] = m[3][3] = 1; }
-static void setf(unsigned char *p, int off, float a, float b, float c, float d) {
-    float v[4]; v[0] = a; v[1] = b; v[2] = c; v[3] = d; memcpy(p + off, v, 16);
-}
-typedef struct { float p[3], n[3]; unsigned col; float st[2]; } ClayV;   /* 0x24 */
-static void test_clay(void) {
-    static ClayV vtx[8];
-    static unsigned char rgba[32 * 32 * 4], mat[0x4C], light[0x5C];
-    uint16_t strip[16], strip2[16];
-    FLMLClay ml;
-    FLClay *c;
-    float r = 65535.0f;
-    unsigned h, h2, th;
-    int i, a, b;
-    CHECK(sizeof(ClayV) == 0x24);
-    flInitialize();
-    memset(flPs2State + 0x38C, 0, 8);
-    memcpy(flPs2State + 0x30, &r, 4);
-    ident(flMATRIX[0]); ident(flMATRIX[33]); ident(flPS2VIEWPROJ);
-    ident(flACRVIEWPROJ);                     /* screen = (100 + 100x, 100 - 100y) */
-    flACRVIEWPROJ[0][0] = 100; flACRVIEWPROJ[1][1] = -100; flACRVIEWPROJ[3][0] = 100; flACRVIEWPROJ[3][1] = 100;
-    /* unit quad as one strip 0,1,2,3, normals +z, red */
-    for (i = 0; i < 4; i++) {
-        memset(&vtx[i], 0, sizeof vtx[i]);
-        vtx[i].p[0] = (float)(i & 1); vtx[i].p[1] = (float)(i >> 1); vtx[i].n[2] = 1;
-        vtx[i].col = 0xFFFF0000; vtx[i].st[0] = (float)(i & 1); vtx[i].st[1] = (float)(i >> 1);
-    }
-    strip[0] = 0x4000 | 4; strip[1] = 0; strip[2] = 1; strip[3] = 2; strip[4] = 3;
-    memset(&ml, 0, sizeof ml);
-    ml.type = 0x21000; ml.nprim = 1; ml.prims = strip; ml.kind = 0x25; ml.verts = vtx; ml.nvert = 4;
-    ml.vbytes = 4 * 0x24; ml.pbytes = 10;
-    memset(mat, 0, sizeof mat);
-    setf(mat, 4, 1, 1, 1, 1);
-    flSetRenderState(0x39, (uintptr_t)mat);   /* flMATERIAL[0] */
-    h = flCreateClayHandle(&ml, 0);
-    CHECK(h == 1 && (c = port_clay(h)) != 0);
-    CHECK(c->nmat == 1 && c->mat[0] == 0 && c->ntri == 2 && c->nidx == 4 && c->ntex == 0 && c->mem != 0);
-    CHECK(c->ml.prims != (void *)strip && c->ml.verts != (void *)vtx);   /* copied (flags & 4 clear) */
-    flSetRenderState(0x5D, 1);
-    flClear(0, 0);
-    flMATRIXFLAG = 3;
-    CHECK(flExecuteClay(h) == 1 && flMATRIXFLAG == 0);
-    CHECK(px(150, 50) == 0x80000080u && px(110, 90) == 0x80000080u && px(250, 50) == 0xFF000000u);
-    /* lit (state 1 = 1 -> bit 0x100): ambient 0 + light 0 colour 0.5 along -z, normal +z -> 0.5 */
-    flSetRenderState(1, 1);
-    flAmbient = 0;
-    memset(light, 0, sizeof light);
-    setf(light, 4, 0.5f, 0.5f, 0.5f, 1);
-    setf(light, 0x34, 0, 0, -2, 0);         /* normalised by flSetRenderState */
-    flSetRenderState(0x59, (uintptr_t)light);
-    flClear(0, 0);
-    flExecuteClay(h);
-    CHECK(c->state & 0x100);
-    CHECK(px(150, 50) == 0x80000040u);
-    flAmbient = 0x00404040;                    /* + 0x40/255 */
-    flExecuteClay(h);
-    CHECK((px(150, 50) & 0xFF) == 0x60);
-    flSetRenderState(1, 0);
-    flAmbient = 0;
-    /* culling: 0x8000 drops one winding; the swapped triangle gives the other */
-    strip2[0] = 0x8000 | 3; strip2[1] = 0; strip2[2] = 1; strip2[3] = 2;
-    ml.prims = strip2; ml.pbytes = 8;
-    h2 = flCreateClayHandle(&ml, 0);
-    CHECK(h2 == 2);
-    flClear(0, 0); flExecuteClay(h2); a = px(120, 80) != 0xFF000000u;
-    strip2[2] = 2; strip2[3] = 1;
-    flReleaseClayHandle(h2);
-    CHECK(flCreateClayHandle(&ml, 0) == 2);
-    flClear(0, 0); flExecuteClay(2); b = px(120, 80) != 0xFF000000u;
-    CHECK(a != b);
-    CHECK(flReleaseClayHandle(2) == 1 && flReleaseClayHandle(2) == 0 && port_clay(2) == 0);
-    /* per-strip materials (0x400000): ids 5 then 2 -> list {2, 5}; strip 2 green; in place (flags & 4) */
-    strip2[0] = 0x4000 | 3; strip2[1] = 5; strip2[2] = 0; strip2[3] = 1; strip2[4] = 2;
-    strip2[5] = 0x4000 | 3; strip2[6] = 2; strip2[7] = 1; strip2[8] = 3; strip2[9] = 2;
-    ml.type = 0x421000; ml.nprim = 2; ml.prims = strip2; ml.pbytes = 20;
-    setf(mat, 4, 1, 1, 1, 1); flSetRenderState(0x39 + 5, (uintptr_t)mat);
-    setf(mat, 4, 0, 0, 0, 1); flSetRenderState(0x39 + 2, (uintptr_t)mat);   /* black */
-    h2 = flCreateClayHandle(&ml, 4);
-    c = port_clay(h2);
-    CHECK(c && c->nmat == 2 && c->mat[0] == 2 && c->mat[1] == 5 && c->nmatchg == 2 && c->ml.prims == (void *)strip2);
-    flClear(0, 0); flExecuteClay(h2);
-    CHECK(px(110, 90) == 0x80000080u && px(190, 10) == 0x80000000u);
-    flReleaseClayHandle(h2);
-    /* textured (kind 0x35): material +0x44 texture, st from the vertices; texture list for flReloadTexture */
-    for (i = 0; i < 32 * 32; i++) { rgba[i * 4] = 0; rgba[i * 4 + 1] = 0xFF; rgba[i * 4 + 2] = 0; rgba[i * 4 + 3] = 0xFF; }
-    th = make_tex(4, 32, 32, rgba);
-    setf(mat, 4, 1, 1, 1, 1);
-    memcpy(mat + 0x44, &th, 4);
-    flSetRenderState(0x39, (uintptr_t)mat);
-    flReleaseClayHandle(h);
-    ml.type = 0x21000; ml.nprim = 1; ml.prims = strip; ml.pbytes = 10; ml.kind = 0x35;
-    for (i = 0; i < 4; i++) vtx[i].col = 0xFFFFFFFF;
-    h = flCreateClayHandle(&ml, 2);
-    c = port_clay(h);
-    CHECK(h == 1 && c->ntex == 1 && c->tex[0] == th && c->mtex[0] == th);
-    flClear(0, 0); flExecuteClay(h);
-    CHECK(px(150, 50) == 0x8000FF00u);         /* green texel (0x80 after ConvertAlpha... RGB 0xFF * 0x80 >> 7) */
-    flReleaseClayHandle(h);
-    flReleaseTextureHandle(th);
-}
 
 int main(void) {
     test_swizzle();
@@ -486,7 +383,6 @@ int main(void) {
     test_frame();
     test_draw();
     test_tests();
-    test_clay();
     if (fails) { fprintf(stderr, "test_host_gfx: %d failures\n", fails); return 1; }
     puts("test_host_gfx: OK");
     return 0;
