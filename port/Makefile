@@ -89,10 +89,12 @@ $(BUILD)/sprite_test: tools/sprite_test.c $(BUILD)/libport_shims.a
 sndtest: $(BUILD)/snd_test
 	PORT_DISC_DIR=$${PORT_DISC_DIR:-../disc/PS2} ./$(BUILD)/snd_test $(or $(SND),0) $(or $(SECS),5)
 
+setest: $(BUILD)/snd_test
+	SE=$(or $(SE),0x10:0) PORT_DISC_DIR=$${PORT_DISC_DIR:-../disc/PS2} ./$(BUILD)/snd_test 0 $(or $(SECS),2)
 $(BUILD)/snd_test: tools/snd_test.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
 
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all report stubs test smoke spritetest clean
+.PHONY: all report stubs test smoke spritetest sndtest setest clean

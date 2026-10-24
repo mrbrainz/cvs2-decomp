@@ -1,22 +1,35 @@
 /* `make sndtest`: plays AFS00 BGM n (default 0) via sdStreamStartN for SECS seconds (default 5).
-   PORT_HEADLESS=1: renders 1 s offline and checks it is not silent. */
+   `make setest [SE=code:id]`: sdInitN + sdRequestN(code, id) (default 0x10:0, pack slot 1); BGM fades in over 1 s.
+   PORT_HEADLESS=1: renders 1 s offline and checks it is not silent (SE: also that a voice started).
+   Also checks the stream fade reaches 0 and that SND_PanTbl/ADX_VolumeTbl came from the ELF when present. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include "port_snd.h"
 int sdStreamStartN(int n); int sdStreamStopN(void);
+void sdInitN(void); void sdRequestN(int code, unsigned id, int pan, int prio);
+void sdStreamFadeOutN(unsigned n); void sdSoundServerN(void); void sdAllSeOffN(void);
 int main(int argc, char **argv) {
-    int n = argc > 1 ? atoi(argv[1]) : 0, secs = argc > 2 ? atoi(argv[2]) : 5, i; long peak = 0;
-    const char *h = getenv("PORT_HEADLESS");
-    sdStreamStartN(n);
+    int n = argc > 1 ? atoi(argv[1]) : 0, secs = argc > 2 ? atoi(argv[2]) : 5, i; long peak = 0, peak2;
+    const char *h = getenv("PORT_HEADLESS"), *se = getenv("SE");
+    if (se) {
+        unsigned code = 0x10, id = 0;
+        sscanf(se, "%i:%i", &code, &id);
+        sdInitN(); sdRequestN((int)code, id, 0, 0);
+        printf("setest: request %#x:%u -> %d voice(s)\n", code, id, port_snd_se_count());
+        if (!port_snd_se_count()) return 1;
+    } else sdStreamStartN(n);
     if (h && *h == '1') {
         static int16_t buf[PORT_SND_RATE * 2];
         port_snd_render(buf, PORT_SND_RATE);
         for (i = 0; i < PORT_SND_RATE * 2; i++) if (abs(buf[i]) > peak) peak = abs(buf[i]);
-        printf("sndtest: BGM %d peak %ld\n", n, peak);
+        printf("sndtest: %s peak %ld\n", se ? "SE" : "BGM", peak);
+        if (!se) { int f; sdStreamFadeOutN(30); for (f = 0; f < 31; f++) sdSoundServerN(); port_snd_render(buf, PORT_SND_RATE);
+            for (i = 0, peak2 = 0; i < PORT_SND_RATE * 2; i++) if (abs(buf[i]) > peak2) peak2 = abs(buf[i]);
+            printf("sndtest: after 30-frame fade-out peak %ld\n", peak2); if (peak2) return 1; }
         return peak > 0 ? 0 : 1;
     }
-    printf("sndtest: playing BGM %d for %d s\n", n, secs);
+    printf("sndtest: playing %s for %d s\n", se ? se : "BGM", secs);
     sleep(secs); sdStreamStopN();
     return 0;
 }

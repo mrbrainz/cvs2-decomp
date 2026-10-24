@@ -23,6 +23,15 @@ int  port_pack_vag(const uint8_t *pack, long len, int i, PortPcm *out);
 
 void port_snd_init(void);              /* opens the device once (no-op headless) */
 int  port_snd_play(PortPcm *p, int db10); /* takes ownership of p->pcm; voice id or -1 */
+/* gain linear, pan 0..0x7F (0x40 centre, -1 none), delay = output frames of silence first,
+   max_frames > 0 cuts the voice after that many output frames, se = stopped by port_snd_stop_se. */
+int  port_snd_play_ex(PortPcm *p, float gain, int pan, long delay, long max_frames, int se);
+void port_snd_stop_se(void);
+/* Tamsoft SE (tmsnd*): pack = AFS01 entry image, slot 0..7. Request = record id -> seq -> tone -> VAG. */
+int  port_snd_pack_load_afs(int slot, int afs01_entry);   /* 0 ok */
+int  port_snd_se_count(void);                             /* SE voices started since init (tests) */
+/* Read n bytes at EE vaddr from the game ELF ($PORT_ELF, else $PORT_DISC_DIR/../SLUS_202.46). 0 ok. */
+int  port_elf_read(uint32_t vaddr, void *out, long n);
 void port_snd_stop(int voice);
 void port_snd_pause(int voice, int on);
 void port_snd_set_vol(int voice, int db10);   /* CRI units: 0.1 dB, 0 = full, <= -960 silent */

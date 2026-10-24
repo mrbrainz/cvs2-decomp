@@ -156,6 +156,10 @@ int ps2TamsndModuleInit();
 int ps2CriadxModuleInit();
 int ps2TamsndInit();
 int ps2TamsndControll();
+int tmsndPackLoad();
+int tmsndPackFree();
+int tmsndRequest();
+int tmsndAllStop();
 
 /* adxglue */
 void * adxf_open_ck();
