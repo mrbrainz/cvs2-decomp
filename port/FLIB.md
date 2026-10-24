@@ -300,8 +300,15 @@ cache table 0x900, 48 texture handles, 16 palette handles} (system-memory handle
   flCreateSSHandle(data, 1) (586 frames) and animates with flUpdateSSSystem + flTransSS + flFlip. Identity matrix with
   m[3][0..1] = screen position of the frame origin, z 0, argb 0xFFFFFFFF (= 0x80 MODULATE, unchanged texels), op 0x32.
   Headless PPM dump (`PORT_HEADLESS=1 sprite_test FILE first 1 1 1 out.ppm`) vs ss.py frames/NNNN.png: frames 0, 1, 7, 50,
-  100..585 pixel-identical, no stray pixels; no shim bugs found. Not yet checked: cache churn over long runs (full
-  cache -> slot 0), flips/pal arg on real data, flUpdateSSPalette on real data.
+  100..585 pixel-identical, no stray pixels; no shim bugs found.
+  2026-10-24: cache churn: all 586 frames at hold 1 for 700 vsyncs (entries age out and slots get reused), last frame
+  (113) pixel-identical. Peak occupancy simulated from the frame tables is 103/255 (16x16), 85/191 (32x32), 69/127
+  (64x64): real playback of one set never fills a cache, so the full -> slot 0 path is only covered by test_cache.
+  Flips: all 145 frames with H/V flip parts pixel-identical. Pal arg (`sprite_test ... out.ppm PAL`): frames 0, 7, 20,
+  100, 300, 585 x pal 0/3/9/15 match ss.py frame_png with palettes rotated by PAL (attr bits + pal, & 15).
+  flUpdateSSPalette (`PORT_SS_PALSWAP=D,S`: palette D <- palette S of the file as ARGB8888 ctx row): matches the
+  reference with pals[D] = pals[S] (frame 0 uses palette 4: D=4,S=12 changes 8452 pixels, all as expected).
+  433's palettes 7..11 and 13..15 duplicate 1..5 (attr bits + pal wrap). No shim bugs found.
 
 ## Audio (host_snd.c, port_snd.h; `make sndtest [SND=n SECS=s]`, PORT_HEADLESS=1 = offline check)
 Sound is game-side sd*N (asm, sceusbkbsetreadmode TU, 0x3045B0..0x304B2C) over ADXT (CRI) for BGM and tmsndRequest (Tamsoft, IOP) for SE/voice.
