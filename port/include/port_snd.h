@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 #define PORT_SND_RATE   48000
-#define PORT_SND_VOICES 16
+#define PORT_SND_VOICES 48   /* SPU2: 2 cores x 24 */
 
 typedef struct {
     int16_t *pcm;          /* interleaved, ch channels, owned by the voice once played */
@@ -32,6 +32,7 @@ void port_snd_set_voice_ctx(int p1_char, int p2_char, int stage_type); /* player
 int  port_snd_pack_load_afs(int slot, int afs01_entry);   /* 0 ok */
 int  port_snd_se_count(void);                             /* SE voices started since init (tests) */
 int  port_snd_se_tracks(int slot);                        /* live SE tracks of a slot (tests) */
+int  port_snd_se_tracks_id(int slot, int id);              /* live SE tracks of a slot playing record id (tests) */
 void port_snd_set_cs_pause(int on);                       /* CS_Pause_Work stand-in: sdSoundServerN skips while set */
 /* Read n bytes at EE vaddr from the game ELF ($PORT_ELF, else $PORT_DISC_DIR/../SLUS_202.46). 0 ok. */
 int  port_elf_read(uint32_t vaddr, void *out, long n);

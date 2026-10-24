@@ -2,7 +2,7 @@
    `make setest [SE=code:id]`: sdInitN + sdRequestN(code, id) (default 0x10:0, pack slot 1); BGM fades in over 1 s.
    VC=p1:p2:stage also loads the character/stage voice packs (then e.g. SE=0x30:0).
    PORT_HEADLESS=1: renders 1 s offline and checks it is not silent (SE: also that a voice started).
-   Also checks the stream fade reaches 0 and that SND_PanTbl/ADX_VolumeTbl came from the ELF when present. */
+   SE also checks track limits, priority stealing and an F8 (endless) seq. Also checks the stream fade reaches 0 and that SND_PanTbl/ADX_VolumeTbl came from the ELF when present. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -42,6 +42,23 @@ int main(int argc, char **argv) {
             tmsndVolChg(1, 0, 0x7F, 0); b = peak_of(buf, PORT_SND_RATE / 20);
             printf("setest: 20 x request 1:0 -> %d track(s); VolChg 0 peak %ld, 0x7F peak %ld\n", nt, a, b);
             if (nt < 1 || nt > 16 || a || !b) return 1;
+            /* stealing (IRX 0x43F4): slot 1 ids 32 (prio 8) and 48 (prio 0xA) are non-exclusive. 17 x id 32 fill
+               16 tracks and drop the 17th (equal prio never steals); id 48 then steals one; 16 more x id 48 take
+               the other 15 and the last is dropped (prio 0xA tracks are not stealable by 0xA). */
+            tmsndAllStop();
+            for (k = 0; k < 17; k++) tmsndRequest(1, 32, 0, 0);
+            a = port_snd_se_tracks_id(1, 32);
+            tmsndRequest(1, 48, 0, 0);
+            b = port_snd_se_tracks_id(1, 48);
+            for (k = 0; k < 16; k++) tmsndRequest(1, 48, 0, 0);
+            nt = port_snd_se_tracks_id(1, 48);
+            printf("setest: steal: 17 x id 32 -> %ld; +id 48 -> %ld; +16 x id 48 -> %d of %d\n", a, b, nt, port_snd_se_tracks(1));
+            if (a != 16 || b != 1 || nt != 16 || port_snd_se_tracks(1) != 16) return 1;
+            /* F8 (IRX 0x516C): slot 1 id 69 = seq 69, an endless empty loop; the track stays live after its note */
+            tmsndAllStop(); tmsndRequest(1, 69, 0, 0); peak_of(buf, PORT_SND_RATE);
+            nt = port_snd_se_tracks_id(1, 69);
+            printf("setest: F8 seq after 1 s -> %d track(s)\n", nt);
+            if (nt != 1) return 1;
         }
         return peak > 0 ? 0 : 1;
     }

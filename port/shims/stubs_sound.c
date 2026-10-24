@@ -4,6 +4,4 @@
 int sdAllSoundOffN() { PORT_STUB("sdAllSoundOffN"); return 0; }
 int sdPortSoundOffN() { PORT_STUB("sdPortSoundOffN"); return 0; }
 int sdSoundModeSetN() { PORT_STUB("sdSoundModeSetN"); return 0; }
-int sdVolumeSet2N() { PORT_STUB("sdVolumeSet2N"); return 0; }
 int sdStageVoiceOffN() { PORT_STUB("sdStageVoiceOffN"); return 0; }
-int sdPanSetN() { PORT_STUB("sdPanSetN"); return 0; }
