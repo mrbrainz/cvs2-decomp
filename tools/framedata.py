@@ -545,36 +545,47 @@ def land_frame(vy, ay, start=2):
         f += 1
 
 
+class _Anim:
+    """pl_char_set / pl_char_move stepper over a character's anim records (kind, no)."""
+
+    def __init__(self, ch, kind, no):
+        self.anim = entry(elf_u16(PL_TBL_TBL + ch * 2))
+        self.ks = u32(self.anim, u32(self.anim, 0) + 4 * kind)
+        self.set(no)
+
+    def set(self, no):  # pl_char_set
+        self.setr(u32(self.anim, self.ks + 4 * no))
+
+    def setr(self, o):
+        r = self.anim[o:o + 20]
+        self.cur, self.b2, self.b3 = o, struct.unpack("b", r[0:1])[0], r[1]
+        self.b0 = struct.unpack("b", r[3:4])[0]  # frm_03
+
+    def move(self):  # char_move
+        anim = self.anim
+        if anim[self.cur + 1] & 0x40:
+            self.b3 = 0xFF
+            return
+        self.b2 -= 1
+        if self.b2:
+            return
+        nxt = self.cur + 20
+        self.setr(u32(anim, nxt) if self.b3 & 0x80 else nxt)
+        if anim[self.cur + 1] & 0x40:
+            self.b3 = 0xFF
+
+
 def syoryu_total(ch, kind, no, vx, vy, ax, ay, land):
     """pl00_sp00..sp03 + pl_suki_move frame-step: sp01 leaves on the first frame whose record
     has frm_03 (byte 3) == 0, sp02 = pl_rate_add until vel_x == 0, sp03 = pl_rate_add_y until
     land_pos_ck, then pl_char_set(2, land) and pl_char_move in the same frame; pl_suki_move
     exits when frm_flags < 0. Returns the exit frame = total (END_FRAMES convention)."""
-    anim = entry(elf_u16(PL_TBL_TBL + ch * 2))
-    ks = u32(anim, u32(anim, 0) + 4 * kind)
-    st = {}
-
-    def setr(o):
-        r = anim[o:o + 20]
-        st.update(cur=o, b2=struct.unpack("b", r[0:1])[0], b3=r[1], b0=struct.unpack("b", r[3:4])[0])
-
-    def move():  # char_move
-        if anim[st["cur"] + 1] & 0x40:
-            st["b3"] = 0xFF
-            return
-        st["b2"] -= 1
-        if st["b2"]:
-            return
-        nxt = st["cur"] + 20
-        setr(u32(anim, nxt) if st["b3"] & 0x80 else nxt)
-        if anim[st["cur"] + 1] & 0x40:
-            st["b3"] = 0xFF
-    setr(u32(anim, ks + 4 * no))
+    a = _Anim(ch, kind, no)
     y, step, f = 0, 1, 1
     while f < 300:
         f += 1
         if step == 1:
-            step += st["b0"] == 0
+            step += a.b0 == 0
         elif step == 2:
             vx += ax
             y += vy
@@ -585,10 +596,35 @@ def syoryu_total(ch, kind, no, vx, vy, ax, ay, land):
             vy += ay
             if y >> 16 < 0:
                 step = 4
-                setr(u32(anim, ks + 4 * land))
-        elif st["b3"] & 0x80:
+                a.set(land)
+        elif a.b3 & 0x80:
             return f
-        move()
+        a.move()
+    return None
+
+
+def guile_hop_total(ch, kind, no, vx, vy, ay, land):
+    """pl03_nml_k05/k06 + pl_suki_move: k05 = char_move, then jump (vel/acc set) once the
+    record has frm_03 != 0; k06 = char_move + pl_rate_add until vel_y < 0 and land_pos_ck,
+    then pl_char_set(3, land) without a move; pl_suki_move exits on frm_flags < 0."""
+    a = _Anim(ch, kind, no)
+    y, step, f = 0, 5, 1
+    while f < 300:
+        f += 1
+        if step == 5:
+            a.move()
+            step += a.b0 != 0
+        elif step == 6:
+            a.move()
+            y += vy
+            vy += ay
+            if vy < 0 and y >> 16 < 0:
+                step = 4
+                a.set(land)
+        elif a.b3 & 0x80:
+            return f
+        else:
+            a.move()
     return None
 
 
@@ -599,6 +635,10 @@ def _code_driven():
     # acc_y -0x9C00) with no pl_char_move: record 0 holds until landing, then frm_time = 1
     out[(3, 3, 11)] = {"rec0": land_frame(0x20000, -0x9C00) - 1,
                        "why": "hop: record 0 held until landing (pl03_nml_k03)"}
+    # Guile fb+LK (pl03_nml_k00 str 0, lever_act & 0xC, 0x1B5 == 0): step 5 = pl03_nml_k05
+    # jumps (vel 4.0/3.0, acc_y -0x8000) on frm_03; k06 lands into anim 3/0x22, then step 4
+    out[(3, 3, 0x21)] = {"total": guile_hop_total(3, 3, 0x21, 0x40000, 0x30000, -0x8000, 0x22),
+                         "why": "jump on frm_03 + landing anim 0x22 (pl03_nml_k05/k06)"}
     # Ryu Shoryuken (pl00_sp00 vel/acc by strength 0x142, landing anim 2/(3 + str))
     # Same 4-step handler (sp0_tbl ends in pl_suki_move): Ken pl01_sp00 (own speeds), Akuma
     # pl0d_sp000, Evil Ryu pl0f_sp000, Shin Akuma pl2d_sp000 (Ryu's speeds)
