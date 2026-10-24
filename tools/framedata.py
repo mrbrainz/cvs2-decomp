@@ -303,7 +303,7 @@ def export_json(out):
         chars.append({"id": ch, "code": NAMES[ch][0], "name": NAMES[ch][1], "moves": rec})
     meta = {"source": "tools/framedata.py export --json",
             "notes": ["startup = first active frame (1-based; community charts list startup - 1); advantage assumes the first active frame connects, standing",
-                      "advantage UNRELIABLE: 3-7 frames below community data for Ryu normals (stun model too short, worse for heavies); recovery 2 frames short (docs/chardata.md spot-check)",
+                      "advantage: hit_back list length + 1 - remaining frames, from the first active frame (asm trace; matches the Terry/Sagat wiki pages for 14 of 20 normals, Ryu's page reads 2 higher); multi-hit moves use the first hit; recovery includes the 2 exit frames (docs/chardata.md spot-check)",
                       "damage: atck_level_tbl[level][PLW+0x1DD] * 100 before modifiers; the column in normal play is UNVERIFIED (col16 == level)",
                       "stun (dizzy) per move not decoded (pl_piyo_ctr_tbl); hitstun/blockstun from hit_back lists",
                       "labels UNVERIFIED unless the name comes from the code (handler names)"]}
@@ -462,9 +462,13 @@ def list_labels(ch):
 
 
 def frame_numbers(summ, stun):
-    """startup/active/recovery from the frame list (held 0x40 frame not counted), and
-    advantage if the first active frame connects: stun - remaining attacker frames.
-    Hitstop is symmetric for hs_timer_tbl rows 0-31, so it cancels."""
+    """startup/active/recovery from the frame list, and advantage if the first active
+    frame connects (docs/mechanics.md "Hitstun / blockstun / pushback", timing).
+    recovery/total add END_FRAMES: the 0x40 hold record is entered at t, the player acts
+    2 frames later (matches the wiki recovery for 34 of 37 Ryu/Terry/Sagat normals). Hitstop
+    freezes both sides equally (pl_move0 vs pl_dm_init0 + pl_dm_init1; guard's pl_dm_init2
+    waits one frame more, which cancels hit's extra pl_dm02 frame, so hit == block).
+    adv = hit_back list length + ADV_EXTRA - remaining attacker frames (from the asm trace)."""
     if not summ or summ[-1][1] & 0x80:
         return None
     t = 0
@@ -479,12 +483,16 @@ def frame_numbers(summ, stun):
         return None
     s0, e0, st, kd = act[0][0], act[-1][1], act[0][2], act[0][3]
     hs, gs = stun[st]
-    rem = t - s0
-    n = {"startup": s0 + 1, "active": e0 - s0, "recovery": t - e0, "total": t, "str": st,
-         "hitstun": hs, "blockstun": gs, "adv_hit": hs - rem, "adv_block": gs - rem, "adv_counter": None}
+    rem = t - s0 - ADV_EXTRA
+    n = {"startup": s0 + 1, "active": e0 - s0, "recovery": t - e0 + END_FRAMES, "total": t + END_FRAMES,
+         "str": st, "hitstun": hs, "blockstun": gs, "adv_hit": hs - rem, "adv_block": gs - rem, "adv_counter": None}
     if st < 3 and kd == 0:  # dm_set_h_back: counter hit (def+0x15F) -> str 0x22 + st
         n["adv_counter"] = stun[0x22 + st][0] - rem
     return n
+
+
+END_FRAMES = 2  # frames from entering the 0x40 hold record to the first actionable frame
+ADV_EXTRA = 1   # defender: list + terminator frame + exit frames, net of the attacker's END_FRAMES
 
 
 def frame_summary(summ, stun):
