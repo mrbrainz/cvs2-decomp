@@ -2,14 +2,8 @@
 #include "port_log.h"
 
 int sdAllSoundOffN() { PORT_STUB("sdAllSoundOffN"); return 0; }
-int sdDemoVoiceLoadN() { PORT_STUB("sdDemoVoiceLoadN"); return 0; }
-int sdContVoiceLoadN() { PORT_STUB("sdContVoiceLoadN"); return 0; }
-int sdStVoiceLoadN() { PORT_STUB("sdStVoiceLoadN"); return 0; }
-int sdPlVoiceLoadN() { PORT_STUB("sdPlVoiceLoadN"); return 0; }
 int sdPortSoundOffN() { PORT_STUB("sdPortSoundOffN"); return 0; }
 int sdSoundModeSetN() { PORT_STUB("sdSoundModeSetN"); return 0; }
-int sdSelVoiceLoadN() { PORT_STUB("sdSelVoiceLoadN"); return 0; }
 int sdVolumeSet2N() { PORT_STUB("sdVolumeSet2N"); return 0; }
-int sdOpenVoiceLoadN() { PORT_STUB("sdOpenVoiceLoadN"); return 0; }
 int sdStageVoiceOffN() { PORT_STUB("sdStageVoiceOffN"); return 0; }
 int sdPanSetN() { PORT_STUB("sdPanSetN"); return 0; }

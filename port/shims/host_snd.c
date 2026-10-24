@@ -346,8 +346,36 @@ int tmsndRequest(int slot, int id, int pan, int prio) {
     return 0;
 }
 
-/* ---- sd*N SE entry points (sceusbkbsetreadmode). The voice loaders (sdPlVoiceLoadN etc.) read game globals
-   (player_work, stage_type, Load_stage_tbl) and LoadBin: still stubs; port_snd_pack_load_afs does their job. */
+/* ---- sd*N SE entry points (sceusbkbsetreadmode). */
+void sdRequestEnableN(void);
+/* Voice loaders (asm 0x304B..): free slots 4/3 (and 2), LoadBin a game file 0x10000+n (= AFS01 entry n) into
+   RAM_FREE_WORK, tmsndPackLoad it, clear disable_request (= se_disabled here). The game globals they read
+   (player_work+0x1 / +0x5D1 char ids, stage_type) come from port_snd_set_voice_ctx until the port has the real
+   player_work; Load_stage_tbl (0x3B4230, 20 u32: [0..11] stage, [12] sel, [13] cont, [14] open, [15..] demo)
+   is read from the ELF. The spw +0x2C/0x40/0x54 file-id and +0x3A/0x4E/0x62 result bytes are not kept. */
+static int vc_p1, vc_p2, vc_stage;
+static uint32_t stage_tbl[20]; static int stage_tbl_ok = -1;
+void port_snd_set_voice_ctx(int p1_char, int p2_char, int stage_type) { vc_p1 = p1_char; vc_p2 = p2_char; vc_stage = stage_type; }
+static int stage_file(int i) {
+    if (stage_tbl_ok < 0) stage_tbl_ok = port_elf_read(0x3B4230, stage_tbl, sizeof stage_tbl);
+    if (stage_tbl_ok != 0 || i < 0 || i >= 20) { fprintf(stderr, "sd: no Load_stage_tbl[%d]\n", i); return -1; }
+    return (int)stage_tbl[i];
+}
+static void voice_load(int slot, int file) {
+    if (file >= 0x10000) port_snd_pack_load_afs(slot, file - 0x10000);
+}
+static void voice_free(void) { tmsndPackFree(4); tmsndPackFree(3); }
+void sdPlVoiceLoadN(void) {
+    voice_free();
+    voice_load(3, 0x10002 + (int8_t)vc_p1);   /* PS2 reuses the buffer when both ids match; same result */
+    voice_load(4, 0x10002 + (int8_t)vc_p2);
+    sdRequestEnableN();
+}
+void sdStVoiceLoadN(void) { voice_free(); tmsndPackFree(2); voice_load(2, stage_file((int8_t)vc_stage)); sdRequestEnableN(); }
+void sdDemoVoiceLoadN(int n) { voice_free(); voice_load(3, stage_file(15 + (int8_t)n)); sdRequestEnableN(); }
+void sdSelVoiceLoadN(void) { voice_free(); voice_load(3, stage_file(12)); sdRequestEnableN(); }
+void sdContVoiceLoadN(void) { voice_free(); voice_load(3, stage_file(13)); sdRequestEnableN(); }
+void sdOpenVoiceLoadN(void) { voice_free(); voice_load(3, stage_file(14)); sdRequestEnableN(); }
 void sdRequestEnableN(void) { se_disabled = 0; }
 void sdRequestDisableN(void) { se_disabled = 1; }
 void sdAllSeOffN(void) { tmsndAllStop(); }

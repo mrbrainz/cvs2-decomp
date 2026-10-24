@@ -1,5 +1,6 @@
 /* `make sndtest`: plays AFS00 BGM n (default 0) via sdStreamStartN for SECS seconds (default 5).
    `make setest [SE=code:id]`: sdInitN + sdRequestN(code, id) (default 0x10:0, pack slot 1); BGM fades in over 1 s.
+   VC=p1:p2:stage also loads the character/stage voice packs (then e.g. SE=0x30:0).
    PORT_HEADLESS=1: renders 1 s offline and checks it is not silent (SE: also that a voice started).
    Also checks the stream fade reaches 0 and that SND_PanTbl/ADX_VolumeTbl came from the ELF when present. */
 #include <stdio.h>
@@ -7,7 +8,7 @@
 #include <unistd.h>
 #include "port_snd.h"
 int sdStreamStartN(int n); int sdStreamStopN(void);
-void sdInitN(void); void sdRequestN(int code, unsigned id, int pan, int prio);
+void sdInitN(void); void sdPlVoiceLoadN(void); void sdStVoiceLoadN(void); void sdRequestN(int code, unsigned id, int pan, int prio);
 void sdStreamFadeOutN(unsigned n); void sdSoundServerN(void); void sdAllSeOffN(void);
 int main(int argc, char **argv) {
     int n = argc > 1 ? atoi(argv[1]) : 0, secs = argc > 2 ? atoi(argv[2]) : 5, i; long peak = 0, peak2;
@@ -15,7 +16,10 @@ int main(int argc, char **argv) {
     if (se) {
         unsigned code = 0x10, id = 0;
         sscanf(se, "%i:%i", &code, &id);
-        sdInitN(); sdRequestN((int)code, id, 0, 0);
+        const char *vc = getenv("VC");   /* VC=p1:p2:stage -> sdPlVoiceLoadN + sdStVoiceLoadN (slots 3/4/2) */
+        sdInitN();
+        if (vc) { int a = 0, b = 0, st = 0; sscanf(vc, "%i:%i:%i", &a, &b, &st); port_snd_set_voice_ctx(a, b, st); sdStVoiceLoadN(); sdPlVoiceLoadN(); }   /* St frees 2-4, so it goes first */
+        sdRequestN((int)code, id, 0, 0);
         printf("setest: request %#x:%u -> %d voice(s)\n", code, id, port_snd_se_count());
         if (!port_snd_se_count()) return 1;
     } else sdStreamStartN(n);

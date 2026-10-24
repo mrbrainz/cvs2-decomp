@@ -28,6 +28,7 @@ int  port_snd_play(PortPcm *p, int db10); /* takes ownership of p->pcm; voice id
 int  port_snd_play_ex(PortPcm *p, float gain, int pan, long delay, long max_frames, int se);
 void port_snd_stop_se(void);
 /* Tamsoft SE (tmsnd*): pack = AFS01 entry image, slot 0..7. Request = record id -> seq -> tone -> VAG. */
+void port_snd_set_voice_ctx(int p1_char, int p2_char, int stage_type); /* player_work/stage_type stand-in for sd*VoiceLoadN */
 int  port_snd_pack_load_afs(int slot, int afs01_entry);   /* 0 ok */
 int  port_snd_se_count(void);                             /* SE voices started since init (tests) */
 /* Read n bytes at EE vaddr from the game ELF ($PORT_ELF, else $PORT_DISC_DIR/../SLUS_202.46). 0 ok. */
