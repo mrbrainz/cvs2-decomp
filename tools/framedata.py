@@ -264,6 +264,7 @@ def all_labels():
 
 
 def main():
+    CODE_DRIVEN.update(_code_driven())
     a = sys.argv[1].upper()
     if a == "EXPORT":
         args = [x for x in sys.argv[2:] if x != "--json"]
@@ -303,7 +304,9 @@ def export_json(out):
         chars.append({"id": ch, "code": NAMES[ch][0], "name": NAMES[ch][1], "moves": rec})
     meta = {"source": "tools/framedata.py export --json",
             "notes": ["startup = first active frame (1-based; community charts list startup - 1); advantage assumes the first active frame connects, standing",
-                      "advantage: hit_back list length + 1 - remaining frames, from the first active frame (asm trace; matches the Terry/Sagat wiki pages for 14 of 20 normals, Ryu's page reads 2 higher); multi-hit moves use the first hit; recovery includes the 2 exit frames (docs/chardata.md spot-check)",
+                      "advantage: hit_back list length + 1 - remaining frames, from the first active frame (asm trace; matches the Terry/Sagat wiki pages for 14 of 20 normals, Ryu's page reads 2 higher); recovery includes the 2 exit frames (docs/chardata.md spot-check)",
+                      "boxes: one entry per attack box change with the advantage if that box connects on its first frame; a new hit starts after a frame without a box or when ATKBOX+0x0E changes (pl_ck_sub vs def+0x19D); hits / adv_*_last = last hit of a combo where every hit connects",
+                      "code: timing from the move's handler, not the frame list alone (Guile far HK hop, Ryu Shoryuken air arc + landing)",
                       "damage: atck_level_tbl[level][PLW+0x1DD] * 100 before modifiers; the column in normal play is UNVERIFIED (col16 == level)",
                       "stun (dizzy) per move not decoded (pl_piyo_ctr_tbl); hitstun/blockstun from hit_back lists",
                       "labels UNVERIFIED unless the name comes from the code (handler names)"]}
@@ -416,7 +419,7 @@ def dump(ch, only, rec=None):
                     line += (f"\n       ATK {ai}: box={box(a, 0)} lv={a[8]:#x} hitstop={struct.unpack_from('b', a, 0x10)[0]}"
                              f" kind={a[0x13]} grd_at={struct.unpack_from('b', a, 0x1A)[0]} raw={a[8:].hex(' ')}")
                 print(line)
-                summ.append((tm, fl, ai, a[9] if ai else 0, a[0x13] if ai else 0, a[8] & 0x7F if ai else 0))
+                summ.append((tm, fl, ai, a[9] if ai else 0, a[0x13] if ai else 0, a[8] & 0x7F if ai else 0, a[0x0E] if ai else 0))
                 if fl & 0x40:  # terminal frame (held)
                     break
                 if fl & 0x80:  # next record is a jump: u32 offset from the anim base
@@ -427,14 +430,14 @@ def dump(ch, only, rec=None):
                         # (s8)frm_flags < 0, true on entering a 0x80 record as for 0x40
                         summ[-1] = (tm, fl | 0x40, *summ[-1][2:])
                     break
-            fd = frame_summary(summ, stun)
+            fd = frame_summary(summ, stun, CODE_DRIVEN.get((ch, k, no)))
             if fd:
                 print("  = " + fd)
                 if rec is not None:
-                    n = frame_numbers(summ, stun)
-                    lvl = next((a for t, fl, ai, st, kd, a in summ if ai), None)
+                    n = frame_numbers(summ, stun, CODE_DRIVEN.get((ch, k, no)))
+                    lvl = next((a for t, fl, ai, st, kd, a, g in summ if ai), None)
                     rec.append({"kind": k, "no": no, "label": labels.get((k, no)),
-                                **n, "dmg_level": lvl, "atk_kind": next(kd for t, fl, ai, st, kd, a in summ if ai)})
+                                **n, "dmg_level": lvl, "atk_kind": next(kd for t, fl, ai, st, kd, a, g in summ if ai)})
 
 
 def list_labels(ch):
@@ -466,33 +469,63 @@ def list_labels(ch):
     return {k: ", ".join(sorted(v)[:4]) + (" ..." if len(v) > 4 else "") for k, v in out.items()}
 
 
-def frame_numbers(summ, stun):
+def frame_numbers(summ, stun, code=None):
     """startup/active/recovery from the frame list, and advantage if the first active
     frame connects (docs/mechanics.md "Hitstun / blockstun / pushback", timing).
     recovery/total add END_FRAMES: the 0x40 hold record is entered at t, the player acts
     2 frames later (matches the wiki recovery for 34 of 37 Ryu/Terry/Sagat normals). Hitstop
     freezes both sides equally (pl_move0 vs pl_dm_init0 + pl_dm_init1; guard's pl_dm_init2
     waits one frame more, which cancels hit's extra pl_dm02 frame, so hit == block).
-    adv = hit_back list length + ADV_EXTRA - remaining attacker frames (from the asm trace)."""
-    if not summ or summ[-1][1] & 0xC0 == 0x80:
+    adv = hit_back list length + ADV_EXTRA - remaining attacker frames (from the asm trace).
+    boxes: one entry per attack box change, with the advantage if that box is the one that
+    connects on its first frame; new_hit marks where the move can hit again (pl_ck_sub:
+    def+0x19D != ATKBOX+0x0E; damage_set stores 0x0E & 0x7F, hit_type_clr clears it on a
+    frame without a box). adv_*_last = the last hit, for a combo where every hit connects.
+    code: CODE_DRIVEN override for timing the frame list alone does not give."""
+    if code and "rec0" in code:
+        summ = [(code["rec0"], *summ[0][1:])] + summ[1:]
+    total = code.get("total") if code else None
+    if not summ or (summ[-1][1] & 0xC0 == 0x80 and total is None):
         return None
     t = 0
     act = []
-    for tm, fl, ai, st, kd, _ in summ:
-        if fl & 0x40:
+    for tm, fl, ai, st, kd, _, grp in summ:
+        if fl & 0xC0 and total is None:
             break
         if ai:
-            act.append((t, t + tm, st, kd))
+            act.append((t, t + tm, st, kd, ai, grp))
+        if fl & 0xC0:
+            break
         t += tm
+    if total is not None:
+        t = total - END_FRAMES
     if not act or t <= 0 or act[0][2] >= 63:
         return None
-    s0, e0, st, kd = act[0][0], act[-1][1], act[0][2], act[0][3]
+    s0, e0, st, kd = act[0][0], min(act[-1][1], t), act[0][2], act[0][3]
     hs, gs = stun[st]
     rem = t - s0 - ADV_EXTRA
     n = {"startup": s0 + 1, "active": e0 - s0, "recovery": t - e0 + END_FRAMES, "total": t + END_FRAMES,
          "str": st, "hitstun": hs, "blockstun": gs, "adv_hit": hs - rem, "adv_block": gs - rem, "adv_counter": None}
     if st < 3 and kd == 0:  # dm_set_h_back: counter hit (def+0x15F) -> str 0x22 + st
         n["adv_counter"] = stun[0x22 + st][0] - rem
+    boxes, prev = [], None
+    for b0, b1, bst, bkd, ai, grp in act:
+        if prev and prev[4] == ai and prev[1] == b0:
+            prev = (b0, b1, bst, bkd, ai, grp)
+            continue  # same box continues
+        new = prev is None or prev[1] != b0 or grp & 0x80 or (prev[5] & 0x7F) != grp
+        if bst < 63:
+            r = t - b0 - ADV_EXTRA
+            boxes.append({"frame": b0 + 1, "atk": ai, "str": bst, "new_hit": bool(new),
+                          "adv_hit": stun[bst][0] - r, "adv_block": stun[bst][1] - r})
+        prev = (b0, b1, bst, bkd, ai, grp)
+    n["hits"] = sum(x["new_hit"] for x in boxes)
+    n["boxes"] = boxes
+    last = [x for x in boxes if x["new_hit"]][-1:] or [None]
+    n["adv_hit_last"] = last[0] and last[0]["adv_hit"]
+    n["adv_block_last"] = last[0] and last[0]["adv_block"]
+    if code:
+        n["code"] = code["why"]
     return n
 
 
@@ -500,14 +533,94 @@ END_FRAMES = 2  # frames from entering the 0x40 hold record to the first actiona
 ADV_EXTRA = 1   # defender: list + terminator frame + exit frames, net of the attacker's END_FRAMES
 
 
-def frame_summary(summ, stun):
-    n = frame_numbers(summ, stun)
+def land_frame(vy, ay, start=2):
+    """First frame (1-based) a pl_rate_add_y + land_pos_ck loop starting at `start` lands
+    (pos_y + frame byte 0x0B < ground_y; byte 0x0B is 0 in the records used here)."""
+    y, f = 0, start
+    while True:
+        y += vy
+        vy += ay
+        if vy < 0 and y >> 16 < 0:
+            return f
+        f += 1
+
+
+def syoryu_total(ch, kind, no, vx, vy, ax, ay, land):
+    """pl00_sp00..sp03 + pl_suki_move frame-step: sp01 leaves on the first frame whose record
+    has frm_03 (byte 3) == 0, sp02 = pl_rate_add until vel_x == 0, sp03 = pl_rate_add_y until
+    land_pos_ck, then pl_char_set(2, land) and pl_char_move in the same frame; pl_suki_move
+    exits when frm_flags < 0. Returns the exit frame = total (END_FRAMES convention)."""
+    anim = entry(elf_u16(PL_TBL_TBL + ch * 2))
+    ks = u32(anim, u32(anim, 0) + 4 * kind)
+    st = {}
+
+    def setr(o):
+        r = anim[o:o + 20]
+        st.update(cur=o, b2=struct.unpack("b", r[0:1])[0], b3=r[1], b0=struct.unpack("b", r[3:4])[0])
+
+    def move():  # char_move
+        if anim[st["cur"] + 1] & 0x40:
+            st["b3"] = 0xFF
+            return
+        st["b2"] -= 1
+        if st["b2"]:
+            return
+        nxt = st["cur"] + 20
+        setr(u32(anim, nxt) if st["b3"] & 0x80 else nxt)
+        if anim[st["cur"] + 1] & 0x40:
+            st["b3"] = 0xFF
+    setr(u32(anim, ks + 4 * no))
+    y, step, f = 0, 1, 1
+    while f < 300:
+        f += 1
+        if step == 1:
+            step += st["b0"] == 0
+        elif step == 2:
+            vx += ax
+            y += vy
+            vy += ay
+            step += vx == 0
+        elif step == 3:
+            y += vy
+            vy += ay
+            if y >> 16 < 0:
+                step = 4
+                setr(u32(anim, ks + 4 * land))
+        elif st["b3"] & 0x80:
+            return f
+        move()
+    return None
+
+
+def _code_driven():
+    """(ch, kind, no) -> override, each traced in the character's handler (docs/chardata.md)."""
+    out = {}
+    # Guile far HK (pl03_nml_k00, 0x202 >= 0x36): step 3 = pl03_nml_k03, a hop (vel_y 0x20000,
+    # acc_y -0x9C00) with no pl_char_move: record 0 holds until landing, then frm_time = 1
+    out[(3, 3, 11)] = {"rec0": land_frame(0x20000, -0x9C00) - 1,
+                       "why": "hop: record 0 held until landing (pl03_nml_k03)"}
+    # Ryu Shoryuken (pl00_sp00 vel/acc by strength 0x142, landing anim 2/(3 + str))
+    for s, (vx, vy) in enumerate(((0x40000, 0x50000), (0x60000, 0x70000), (0x80000, 0x90000))):
+        out[(0, 2, s)] = {"total": syoryu_total(0, 2, s, vx, vy, -0x8000, -0x6000, 3 + s),
+                          "why": "air arc + landing anim (pl00_sp00..sp03)"}
+    return out
+
+
+CODE_DRIVEN = {}
+
+
+def frame_summary(summ, stun, code=None):
+    n = frame_numbers(summ, stun, code)
     if not n:
         return None
     r = (f"startup {n['startup']} active {n['active']} recovery {n['recovery']} total {n['total']}"
          f" | str {n['str']}: hitstun {n['hitstun']} blockstun {n['blockstun']} adv hit {n['adv_hit']:+d} block {n['adv_block']:+d}")
     if n["adv_counter"] is not None:
         r += f" counter {n['adv_counter']:+d}"
+    if len(n["boxes"]) > 1:
+        r += " | boxes " + " ".join(f"{'+' if x['new_hit'] else '/'}f{x['frame']}:{x['adv_hit']:+d}/{x['adv_block']:+d}" for x in n["boxes"])
+    if "code" in n:
+        r += f" | {n['code']}"
     return r
 
 
