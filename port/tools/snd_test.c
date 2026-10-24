@@ -10,6 +10,8 @@
 int sdStreamStartN(int n); int sdStreamStopN(void);
 void sdInitN(void); void sdPlVoiceLoadN(void); void sdStVoiceLoadN(void); void sdRequestN(int code, unsigned id, int pan, int prio);
 void sdStreamFadeOutN(unsigned n); void sdSoundServerN(void); void sdAllSeOffN(void);
+int tmsndRequest(int slot, int id, int pan, int prio); int tmsndVolChg(int slot, int id, int vol, int prio); int tmsndAllStop(void);
+static long peak_of(int16_t *b, int frames) { long p = 0; int i; port_snd_render(b, frames); for (i = 0; i < frames * 2; i++) if (abs(b[i]) > p) p = abs(b[i]); return p; }
 int main(int argc, char **argv) {
     int n = argc > 1 ? atoi(argv[1]) : 0, secs = argc > 2 ? atoi(argv[2]) : 5, i; long peak = 0, peak2;
     const char *h = getenv("PORT_HEADLESS"), *se = getenv("SE");
@@ -31,6 +33,16 @@ int main(int argc, char **argv) {
         if (!se) { int f; sdStreamFadeOutN(30); for (f = 0; f < 31; f++) sdSoundServerN(); port_snd_render(buf, PORT_SND_RATE);
             for (i = 0, peak2 = 0; i < PORT_SND_RATE * 2; i++) if (abs(buf[i]) > peak2) peak2 = abs(buf[i]);
             printf("sndtest: after 30-frame fade-out peak %ld\n", peak2); if (peak2) return 1; }
+        if (se) {   /* tracks: 20 requests of slot 1 id 0 keep <= 16 tracks (exclusive group: 1); VolChg 0 mutes it */
+            long a, b; int k, nt;
+            tmsndAllStop();
+            for (k = 0; k < 20; k++) tmsndRequest(1, 0, 0, 0);
+            nt = port_snd_se_tracks(1);
+            tmsndVolChg(1, 0, 0, 0); a = peak_of(buf, PORT_SND_RATE / 20);
+            tmsndVolChg(1, 0, 0x7F, 0); b = peak_of(buf, PORT_SND_RATE / 20);
+            printf("setest: 20 x request 1:0 -> %d track(s); VolChg 0 peak %ld, 0x7F peak %ld\n", nt, a, b);
+            if (nt < 1 || nt > 16 || a || !b) return 1;
+        }
         return peak > 0 ? 0 : 1;
     }
     printf("sndtest: playing %s for %d s\n", se ? se : "BGM", secs);

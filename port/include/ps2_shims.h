@@ -160,6 +160,9 @@ int tmsndPackLoad();
 int tmsndPackFree();
 int tmsndRequest();
 int tmsndAllStop();
+int tmsndVolChg();
+int tmsndPanChg();
+int tmsndPortVol();
 
 /* adxglue */
 void * adxf_open_ck();
@@ -190,6 +193,7 @@ int sdStageVoiceOffN();
 int sdStreamPauseN();
 int sdPanSetN();
 int sdRequestDisableN();
+int sdVolumeSetN();
 
 /* kernel */
 int FlushCache();

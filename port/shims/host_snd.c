@@ -112,10 +112,16 @@ int port_pack_vag(const uint8_t *pack, long len, int idx, PortPcm *out) {
 }
 
 /* ---- mixer */
-typedef struct { int used, paused, se; PortPcm p; double pos, step; float gain, gl, gr; long delay, left; } Voice;
+typedef struct { int used, paused, se; PortPcm p; double pos, step; float gain, gl, gr; long delay, left;
+                 int tag, poff; float g0; } Voice; /* tag/poff/g0: SE track (tmsnd) */
 static Voice voices[PORT_SND_VOICES];
 static int mono;
 
+/* linear pan, 1.0 both sides at the centre (0x40) */
+static void voice_pan(Voice *x, int pan) {
+    x->gl = x->gr = 1.0f;
+    if (pan >= 0) { if (pan > 0x7F) pan = 0x7F; x->gl = pan <= 0x40 ? 1.0f : (0x7F - pan) / 63.0f; x->gr = pan >= 0x40 ? 1.0f : pan / 64.0f; }
+}
 static float db10_gain(int db10) { return db10 <= -960 ? 0.0f : (float)pow(10.0, db10 / 200.0); }
 
 void port_snd_render(int16_t *out, int frames) {
@@ -167,8 +173,7 @@ int port_snd_play_ex(PortPcm *p, float gain, int pan, long delay, long max_frame
         Voice *x = &voices[v];
         x->p = *p; x->used = 1; x->paused = 0; x->pos = 0; x->se = se;
         x->step = (double)p->rate / PORT_SND_RATE; x->gain = gain;
-        x->gl = x->gr = 1.0f;   /* linear pan, 1.0 both sides at the centre (0x40) */
-        if (pan >= 0) { if (pan > 0x7F) pan = 0x7F; x->gl = pan <= 0x40 ? 1.0f : (0x7F - pan) / 63.0f; x->gr = pan >= 0x40 ? 1.0f : pan / 64.0f; }
+        voice_pan(x, pan);
         x->delay = delay; x->left = max_frames > 0 ? max_frames + 1 : 0;
     }
     UNLOCK();
@@ -253,19 +258,74 @@ int port_elf_read(uint32_t va, void *out, long n) {
     return ok;
 }
 
-/* ---- Tamsoft SE: tmsnd* (asm, tmsndoutputmode TU) + the TSNDDRV.IRX side (docs/assets.md "Sound pack").
+/* ---- Tamsoft SE: tmsnd* (asm, tmsndoutputmode TU) + the TSNDDRV.IRX side (docs/assets.md "Sound pack",
+   port/FLIB.md "Audio" for the IRX offsets). The IRX turns each seq into MIDI messages for Sony modmidi/modhsyn.
    tmsndRequest(slot, id, pan, prio): record id of part [3]; byte 0 == 1 plays, byte 3 != 0 chains to id+1.
-   Record byte 9 = seq index (part [2]); byte 4 bit 7 = absolute pan (& 0x7F), else SND_PanTbl[pan].
-   Seq bytecode: E0 vol, E1 pan, E2 prog, note-on `0x80|k, nn, vel` + u16 delta, `0x80|k, nn, 0` off, FF end.
-   Key k+12 picks the program tone (single-key ranges) -> Sset -> Smpl (u16 vagi at +0) -> Vagi.
-   UNVERIFIED (IOP seq interpreter not read): k+12 (fits 656/660 note-ons), tick = 1/600 s (delta vs sample
-   length), gain = seqvol*vel*tonevol*progvol/127^4, pan sum around 0x40; samples play at the VAG rate. */
-#define SE_TICK_RATE 600
+   Record byte 9 = seq index (part [2]); byte 4 bit 7 = absolute pan (& 0x7F), else SND_PanTbl[pan];
+   group = rec[0xE] + prio*20 (& 0x7F), exclusive (stops same-group tracks of the slot) unless rec[0xE] == 0xFF.
+   Track start (IRX 0x4314): 16 tracks per slot; a free one, else steal the oldest track whose priority
+   (Tseq entry high byte) is below the new one's (both 0 also steals), else drop. Track vol 0x7F, pan = request pan.
+   Seq walker (IRX 0x4C6C, one step per 240 Hz tick): deltas `b0 b1` (both < 0x80) = b0 + b1<<7 ticks, a lone
+   b0 = 4*b0 + 3; E0 v -> CC7 = v * trackvol / 127; E1 p -> CC10 = trackpan - 0x40 + p (clamped); E2 prog;
+   note `0x80|k, [0x80|x], vel` -> modmidi note k+12 (vel 0 = off); F8 = loop (jump), FF = end.
+   Key k+12 picks the program tone (single-key ranges) -> Sset -> Smpl (u16 vagi at +0; base note +0x0B equals
+   the key and fine +0x0A is 0 in all 2,038 tones, so samples play at the VAG rate).
+   UNVERIFIED (inside Sony MODHSYN.IRX, not read): gain = CC7*vel*tonevol*progvol/127^4 and the tone/prog pan
+   offsets; tmsndPortVol(port, v) -> SdrPortMasterVol(port, v*2) taken as linear v/127. F8 loops play once. */
+#define SE_TICK_RATE 240 /* IRX 0x1FEC: hard timer, sysclock 36.864 MHz / compare 0x25800 = 240 Hz */
+#define SE_TRACKS 16
 static struct { uint8_t *d; long len; } packs[8];
 static int se_count, se_disabled;
 static uint32_t pan_tbl[16]; static int pan_tbl_ok = -1;
+/* tracks: IRX 0x7280 + slot*0x140, 16 x 0x14 {+0 flags, +1 prio, +4 id, +5 group, +6 vol, +7 pan, +E age} */
+typedef struct { int used, prio, id, group, vol, pan, start; } SeTrack;
+static SeTrack trk[8][SE_TRACKS];
+static int se_serial, port_vol[8] = { 127, 127, 127, 127, 127, 127, 127, 127 };
+#define TAG(slot, t) ((slot) * SE_TRACKS + (t) + 1)
 
-int tmsndPackFree(int slot) { if (slot >= 0 && slot < 8) { free(packs[slot].d); packs[slot].d = 0; packs[slot].len = 0; } return 0; }
+/* re-apply track vol/pan and port vol to the voices of (slot, t); t < 0 = every track of the slot */
+static void se_update(int slot, int t) {
+    int v;
+    LOCK();
+    for (v = 0; v < PORT_SND_VOICES; v++) {
+        Voice *x = &voices[v]; int tt = x->tag - 1 - slot * SE_TRACKS, p;
+        if (!x->used || !x->tag || tt < 0 || tt >= SE_TRACKS || (t >= 0 && tt != t)) continue;
+        x->gain = x->g0 * trk[slot][tt].vol / 127.0f * port_vol[slot] / 127.0f;
+        p = trk[slot][tt].pan + x->poff; voice_pan(x, p < 0 ? 0 : p);
+    }
+    UNLOCK();
+}
+static int track_alive(int slot, int t) {
+    int v, r = 0;
+    LOCK(); for (v = 0; v < PORT_SND_VOICES; v++) if (voices[v].used && voices[v].tag == TAG(slot, t)) r = 1; UNLOCK();
+    if (!r) trk[slot][t].used = 0;
+    return r;
+}
+static void track_stop(int slot, int t) {
+    int v;
+    LOCK(); for (v = 0; v < PORT_SND_VOICES; v++) if (voices[v].used && voices[v].tag == TAG(slot, t)) { free(voices[v].p.pcm); memset(&voices[v], 0, sizeof voices[v]); } UNLOCK();
+    trk[slot][t].used = 0;
+}
+/* IRX 0x43F4..0x45BC: free track scanning 15 -> 0, else the oldest (ties: highest index) with prio <= max(new-1, 0) */
+static int track_alloc(int slot, int prio, int id, int group, int excl) {
+    int t, best = -1, lim = prio ? prio - 1 : 0;
+    if (excl) for (t = 0; t < SE_TRACKS; t++) if (trk[slot][t].used && trk[slot][t].group == group) track_stop(slot, t);
+    for (t = SE_TRACKS - 1; t >= 0; t--) if (!trk[slot][t].used || !track_alive(slot, t)) break;
+    if (t < 0) {
+        for (t = SE_TRACKS - 1; t >= 0; t--)
+            if (trk[slot][t].prio <= lim && (best < 0 || trk[slot][t].start < trk[slot][best].start)) best = t;
+        if ((t = best) < 0) return -1;
+        track_stop(slot, t);
+    }
+    trk[slot][t].used = 1; trk[slot][t].prio = prio; trk[slot][t].id = id; trk[slot][t].group = group;
+    trk[slot][t].vol = 0x7F; trk[slot][t].start = se_serial++;
+    return t;
+}
+
+int tmsndPackFree(int slot) {
+    if (slot >= 0 && slot < 8) { int t; for (t = 0; t < SE_TRACKS; t++) track_stop(slot, t); free(packs[slot].d); packs[slot].d = 0; packs[slot].len = 0; }
+    return 0;
+}
 int tmsndPackLoad(const uint8_t *buf, int slot) {
     long len = 0; int i;
     if (slot < 0 || slot >= 8 || !buf) return -1;
@@ -283,8 +343,14 @@ int port_snd_pack_load_afs(int slot, int e) {
     ADXF_Close(f); free(buf);
     return r;
 }
-int tmsndAllStop(void) { port_snd_stop_se(); return 0; }
+int tmsndAllStop(void) { port_snd_stop_se(); memset(trk, 0, sizeof trk); return 0; }
 int port_snd_se_count(void) { return se_count; }
+int port_snd_se_tracks(int slot) {
+    int t, n = 0;
+    if (slot < 0 || slot >= 8) return 0;
+    for (t = 0; t < SE_TRACKS; t++) if (trk[slot][t].used && track_alive(slot, t)) n++;
+    return n;
+}
 
 /* chunk entry i of an IECS table chunk at hd+co (offsets relative to the chunk), 0 if out of range */
 static const uint8_t *hd_ent(const uint8_t *hd, long hs, uint32_t co, unsigned i) {
@@ -293,58 +359,95 @@ static const uint8_t *hd_ent(const uint8_t *hd, long hs, uint32_t co, unsigned i
     o = le32(hd + co + 16 + 4 * i);
     return o == 0xFFFFFFFF || co + o >= (uint32_t)hs ? 0 : hd + co + o;
 }
-static void se_note(int slot, int prog, int key, int vol, int pan, int vel, long t0, long ticks) {
+/* vol = seq E0 value (CC7 before the track vol), poff = seq E1 - 0x40 (added to the track pan) */
+static void se_note(int slot, int t, int prog, int key, int vol, int poff, int vel, long t0, long ticks) {
     const uint8_t *pk = packs[slot].d, *hd = pk + le32(pk), *pr, *tn, *ss, *sm; long hs = (long)le32(pk + 4);
-    uint32_t head = 0x10; int n, i, vi; PortPcm pcm;
+    uint32_t head = 0x10; int n, i, vi, v, p; PortPcm pcm; float g0;
     if (!(pr = hd_ent(hd, hs, le32(hd + head + 0x14), (unsigned)prog))) return;
-    for (i = 0, tn = 0; i < pr[4]; i++) { const uint8_t *t = pr + le32(pr) + i * pr[5]; if (t[2] <= key && key <= t[4]) { tn = t; break; } }
+    for (i = 0, tn = 0; i < pr[4]; i++) { const uint8_t *x = pr + le32(pr) + i * pr[5]; if (x[2] <= key && key <= x[4]) { tn = x; break; } }
     if (!tn || !(ss = hd_ent(hd, hs, le32(hd + head + 0x18), tn[0] | tn[1] << 8)) || !(n = ss[3])) return;
     if (!(sm = hd_ent(hd, hs, le32(hd + head + 0x1C), ss[4] | ss[5] << 8))) return;
     vi = sm[0] | sm[1] << 8;
     if (port_pack_vag(pk, packs[slot].len, vi, &pcm)) return;
-    pan += tn[17] - 0x40 + pr[7] - 0x40;
-    pan = pan < 0 ? 0 : pan > 0x7F ? 0x7F : pan;
-    if (port_snd_play_ex(&pcm, vol * vel * tn[16] * pr[6] / (127.0f * 127 * 127 * 127), pan,
-                         t0 * PORT_SND_RATE / SE_TICK_RATE, pcm.loop_end > 0 ? ticks * PORT_SND_RATE / SE_TICK_RATE : 0, 1) >= 0)
-        se_count++;
+    if (sm[0x0B] != key || sm[0x0A]) pcm.rate = (int)(pcm.rate * pow(2.0, (key - sm[0x0B]) / 12.0)); /* never in the data */
+    poff += tn[17] - 0x40 + pr[7] - 0x40;
+    g0 = vol * vel * tn[16] * pr[6] / (127.0f * 127 * 127 * 127);
+    p = trk[slot][t].pan + poff;
+    v = port_snd_play_ex(&pcm, g0 * trk[slot][t].vol / 127.0f * port_vol[slot] / 127.0f, p < 0 ? 0 : p,
+                         t0 * PORT_SND_RATE / SE_TICK_RATE, pcm.loop_end > 0 ? ticks * PORT_SND_RATE / SE_TICK_RATE : 0, 1);
+    if (v >= 0) { LOCK(); voices[v].tag = TAG(slot, t); voices[v].g0 = g0; voices[v].poff = poff; UNLOCK(); se_count++; }
 }
-static void se_seq(int slot, int seq, int pan) {
-    const uint8_t *pk = packs[slot].d, *tb = pk + le32(pk + 16), *s; long ts = (long)le32(pk + 20), t = 0; uint32_t o;
-    int vol = 0x7F, sp = 0x40, prog = 0, i, on_k = -1; long on_t = 0; int on_vel = 0;
-    if (16 + 4 * seq + 4 > ts || seq >= (tb[14] | tb[15] << 8)) return;
+static void se_seq(int slot, int t, int seq) {
+    const uint8_t *pk = packs[slot].d, *tb = pk + le32(pk + 16), *s; long ts = (long)le32(pk + 20), tm = 0; uint32_t o;
+    int vol = 0x7F, poff = 0, prog = 0, i, on_k = -1; long on_t = 0; int on_vel = 0;
     o = le32(tb + 16 + 4 * seq) & 0xFFFFFF;
-    for (s = tb + o, i = 0; o + i < (uint32_t)ts && s[i] != 0xFF; ) {
+    for (s = tb + o, i = 0; o + i + 2 < (uint32_t)ts && s[i] != 0xFF && s[i] != 0xF8; ) {
         uint8_t b = s[i];
-        if (b == 0xE0) { vol = s[i + 1]; i += 2; }
-        else if (b == 0xE1) { sp = s[i + 1]; i += 2; }
+        if (b < 0x80) { /* delta (IRX 0x4D7C) */
+            if (s[i + 1] < 0x80) { tm += b | s[i + 1] << 7; i += 2; } else { tm += 4 * b + 3; i += 1; }
+        }
+        else if (b == 0xE0) { vol = s[i + 1]; i += 2; }
+        else if (b == 0xE1) { poff = s[i + 1] - 0x40; i += 2; }
         else if (b == 0xE2) { prog = s[i + 1]; i += 2; }
-        else if (b >= 0x80 && b < 0xE0) {
-            int k = b & 0x7F, vel = s[i + 2];
-            if (vel && on_k < 0) { on_k = k; on_t = t; on_vel = vel; }
-            else if (!vel && k == on_k) { se_note(slot, prog, on_k + 12, vol, pan + sp - 0x40, on_vel, on_t, t - on_t); on_k = -1; }
-            i += 3;
-            if (s[i] != 0xFF && s[i] < 0x80) { t += s[i] | s[i + 1] << 8; i += 2; }
+        else if ((b >= 0xE3 && b <= 0xEA) || b == 0xFD || b == 0xFE) i += b == 0xE3 ? 3 : b == 0xE5 || b == 0xE6 ? 1 : 2; /* not in the data */
+        else if (b < 0xE0) { /* note (IRX 0x4DC4) */
+            int k = b & 0x7F, vel;
+            i++; if (s[i] & 0x80) i++;
+            vel = s[i++];
+            if (vel && on_k < 0) { on_k = k; on_t = tm; on_vel = vel; }
+            else if (!vel && k == on_k) { se_note(slot, t, prog, on_k + 12, vol, poff, on_vel, on_t, tm - on_t); on_k = -1; }
         } else { fprintf(stderr, "tmsnd: seq %d op %02X\n", seq, b); break; }
     }
-    if (on_k >= 0) se_note(slot, prog, on_k + 12, vol, pan + sp - 0x40, on_vel, on_t, 0);
+    if (on_k >= 0) se_note(slot, t, prog, on_k + 12, vol, poff, on_vel, on_t, 0);
 }
+static int rec_pan(const uint8_t *r, int pan) {
+    if (r[4] & 0x80) return r[4] & 0x7F;
+    if (pan_tbl_ok < 0) pan_tbl_ok = port_elf_read(0x3B4480, pan_tbl, sizeof pan_tbl); /* SND_PanTbl */
+    return pan_tbl_ok == 0 && pan >= 0 && pan < 16 ? (int)(le32((uint8_t *)&pan_tbl[pan]) & 0x7F) : 0x40;
+}
+static int rec_group(const uint8_t *r, int prio) { return r[0xE] == 0xFF ? 0 : (r[0xE] + prio * 20) & 0x7F; }
 int tmsndRequest(int slot, int id, int pan, int prio) {
-    const uint8_t *pk, *rec; long n;
-    (void)prio;
+    const uint8_t *pk, *rec, *tb; long n, ts;
     slot &= 0x7F;
     if (slot >= 8 || !(pk = packs[slot].d)) return 0;
-    if (pan_tbl_ok < 0) pan_tbl_ok = port_elf_read(0x3B4480, pan_tbl, sizeof pan_tbl); /* SND_PanTbl */
     rec = pk + le32(pk + 24); n = (long)le32(pk + 28) / 16;
+    tb = pk + le32(pk + 16); ts = (long)le32(pk + 20);
     for (; id < 0x80 && id < n; id++) {
         const uint8_t *r = rec + 16 * id;
-        if (r[0] == 1) {
-            int p = r[4] & 0x80 ? r[4] & 0x7F : pan_tbl_ok == 0 && pan >= 0 && pan < 16 ? (int)(le32((uint8_t *)&pan_tbl[pan]) & 0x7F) : 0x40;
-            se_seq(slot, r[9], p);
+        int seq = r[9];
+        if (r[0] == 1 && 16 + 4 * seq + 4 <= ts && seq < (tb[14] | tb[15] << 8) && (le32(tb + 16 + 4 * seq) & 0xFFFFFF)) {
+            int t = track_alloc(slot, (int)(le32(tb + 16 + 4 * seq) >> 24), id, rec_group(r, prio), r[0xE] != 0xFF);
+            if (t >= 0) { trk[slot][t].pan = rec_pan(r, pan); se_seq(slot, t, seq); }
         }
         if (!r[3]) break;
     }
     return 0;
 }
+/* tmsndVolChg / tmsndPanChg (asm 0x305820 / 0x3056F0): per chained record, SdrSeChg(slot<<16 | id<<8 | group,
+   vol, pan, -1) -> IRX 0x46E0 sets +6 vol / +7 pan of the slot's tracks with that id and group (-1 = keep). */
+static void se_chg(int slot, int id, int prio, int vol, int pan, int use_rec_pan) {
+    const uint8_t *pk, *rec; long n; int t;
+    slot &= 0x7F;
+    if (slot >= 8 || !(pk = packs[slot].d)) return;
+    rec = pk + le32(pk + 24); n = (long)le32(pk + 28) / 16;
+    for (; id < 0x80 && id < n; id++) {
+        const uint8_t *r = rec + 16 * id;
+        if (r[0] == 1) {
+            int g = rec_group(r, prio), p = use_rec_pan ? rec_pan(r, pan) : -1;
+            for (t = 0; t < SE_TRACKS; t++)
+                if (trk[slot][t].used && trk[slot][t].id == id && trk[slot][t].group == g) {
+                    if (vol >= 0) trk[slot][t].vol = vol & 0x7F;
+                    if (p >= 0) trk[slot][t].pan = p;
+                    se_update(slot, t);
+                }
+        }
+        if (!r[3]) break;
+    }
+}
+int tmsndVolChg(int slot, int id, int vol, int prio) { se_chg(slot, id, prio, (int8_t)vol, -1, 0); return 0; }
+int tmsndPanChg(int slot, int id, int pan, int prio) { se_chg(slot, id, prio, -1, pan, 1); return 0; }
+/* tmsndPortVol (asm): SdrPortMasterVol(port, v*2); port = pack slot */
+int tmsndPortVol(int port, int v) { port &= 0xFF; if (port < 8) { port_vol[port] = v & 0x7F; se_update(port, -1); } return 0; }
 
 /* ---- sd*N SE entry points (sceusbkbsetreadmode). */
 void sdRequestEnableN(void);
@@ -431,5 +534,28 @@ static void sd_stream_fade_ctrl(void) {
     if ((int)((unsigned)v & 0xFF) != str_vol) ADXT_SetOutVol(sd_h(), sd_vol_db10((int)v));
     str_volf = v; str_vol = (int)((unsigned)v & 0xFF);
 }
-/* PS2: skipped while CS_Pause_Work != 0 (game global, not checked here); _sdFadeCtrl(1..4) SE fades not done. */
-void sdSoundServerN(void) { sd_stream_fade_ctrl(); }
+/* SE port fades: spw[n] (0x14 stride) +8 f32 step, +0xC f32 vol, +0x10 u8 cur, +0x11 u8 max. Only sdVolumeSetN
+   writes them (step 0, vol 127, cur/max 0x7F; _sdWorkInit clears spw), so no SE fade ever moves in the game. */
+static struct { float step, vol; int cur, max; } se_fade[5];
+static int cs_pause;
+void port_snd_set_cs_pause(int on) { cs_pause = on; }
+/* sdVolumeSetN(port, vol, n) 0x304A..: tmsndPortVol(port, vol & 0xFF), then resets spw[n] */
+int sdVolumeSetN(int port, int vol, int n) {
+    tmsndPortVol(port, vol & 0xFF);
+    if (n >= 0 && n < 5) { se_fade[n].cur = 0x7F; se_fade[n].vol = 127.0f; se_fade[n].max = 0x7F; se_fade[n].step = 0; }
+    return 0;
+}
+static void sd_fade_ctrl(int n) {   /* _sdFadeCtrl */
+    float v = se_fade[n].vol + se_fade[n].step;
+    if (v < 0) { v = 0; se_fade[n].step = 0; }
+    if ((int)((unsigned)v & 0xFF) > se_fade[n].max) { v = (float)se_fade[n].max; se_fade[n].step = 0; }
+    if ((int)((unsigned)v & 0xFF) != se_fade[n].cur) tmsndPortVol(n, (int)v);
+    se_fade[n].cur = (int)((unsigned)v & 0xFF); se_fade[n].vol = v;
+}
+/* sdSoundServerN: nothing while CS_Pause_Work != 0 (game global; the port sets it via port_snd_set_cs_pause) */
+void sdSoundServerN(void) {
+    int n;
+    if (cs_pause) return;
+    sd_stream_fade_ctrl();
+    for (n = 1; n <= 4; n++) sd_fade_ctrl(n);
+}
