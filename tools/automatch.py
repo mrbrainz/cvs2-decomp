@@ -1363,6 +1363,13 @@ def _apply_one(s, tu, fn):
     if not m:
         return None
     body, head = c[m.start():], c[:m.start()]
+    # extern array the TU already declares with another element type (s16 vs s32 scroll_work):
+    # read it through a cast view in the draft instead of redeclaring
+    for t, n in re.findall(r"^extern ([\w ]+?) (\w+)\[\];$", head, re.M):
+        o = re.search(rf"^extern ([\w ]+?) {n}\[\];$", s, re.M)
+        if o and o.group(1) != t:
+            head = head.replace(f"extern {t} {n}[];", "")
+            body = re.sub(rf"(?<![\w.>]){n}\b(?!\s*\()", f"(({t} *){n})", body)
     new = re.sub(rf'INCLUDE_ASM\("asm/nonmatchings/[^"]+", {fn}\);\n', lambda _: body.rstrip() + "\n", s)
     if new == s:
         return None
@@ -1380,7 +1387,7 @@ def _apply_one(s, tu, fn):
         if not l.strip() or l.startswith(("#", "//", "/*", " *")):
             continue
         # function-pointer decls: the name is inside "(*name"; else first "name(" / "name[" / "name;"
-        name = re.search(r"\(\s*\*\s*(\w+)", l) or re.search(r"(\w+)\s*(\(|\[|;)", l)
+        name = re.search(r"\(\s*\*\s*(\w+)", l) or re.search(r"(\w+)\s*(\(|\[|;)", l.rsplit("}", 1)[-1])
         if not name:
             continue
         n = name.group(1)

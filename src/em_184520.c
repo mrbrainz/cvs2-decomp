@@ -97,7 +97,24 @@ void a0_work_clear(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", next_read);
+s16 a0_read();
+void next_read_sub();
+void next_read();
+void next_read(PLW *wk) {
+    struct { s8 p[0x498]; s16 v; } *fa_wk_498;
+    struct { s8 p[0x4c4]; s32 v; } *fa_wk_4C4;
+    fa_wk_4C4 = (void *)wk;
+    fa_wk_498 = (void *)wk;
+    fa_wk_498->v = a0_read(2);
+    a0_work_calc((PLW *)2);
+    fa_wk_4C4->v = a0_adrs_ret();
+    if ((0xFF00 & (u16) fa_wk_498->v) != 0xFF00) {
+        em_read_sub(wk);
+        return;
+    }
+    next_read_sub(wk);
+    em_read_sub(wk);
+}
 
 extern void (*next_read_tbl__303[])();
 void next_read_sub();
@@ -407,7 +424,7 @@ void read32(void *arg0) {
         return;
     }
     a0_work_calc(2);
-    next_read(arg0);
+    next_read((PLW *)arg0);
 }
 
 s32 max_start_ok_ck(PLW *);
@@ -457,7 +474,7 @@ void em_read51(void *arg0) {
         goto block_5;
     }
 block_5:
-    next_read(arg0);
+    next_read((PLW *)arg0);
 }
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read6);
@@ -597,7 +614,7 @@ s32 em_catch_ck();
 void em_read60e();
 void em_read60e(s32 arg0) {
     if (em_catch_ck() != 0) {
-        next_read(arg0);
+        next_read((PLW *)arg0);
         return;
     }
     em_read61(arg0);
@@ -736,7 +753,7 @@ extern u8 d6_w;
 void em_read61(void *arg0) {
     d6_w = M2C_FIELD(arg0, u8 *, 0x4A5);
     if_read_sub();
-    next_read(arg0);
+    next_read((PLW *)arg0);
 }
 
 void em_read62();
@@ -812,7 +829,7 @@ void em_read70(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0x494) = 1;
     M2C_FIELD(arg0, s32 *, 0x4B4) = a0_adrs_ret();
     atck_reset();
-    next_read(arg0);
+    next_read((PLW *)arg0);
 }
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read71);
@@ -956,7 +973,7 @@ void em_reada0d(PLW *wk) {
 void em_reada0e();
 void em_reada0e(s32 arg0) {
     if (em_catch_ck() != 0) {
-        next_read(arg0);
+        next_read((PLW *)arg0);
         return;
     }
     sw_case_seek(arg0);
@@ -1062,14 +1079,14 @@ M2C_UNK sw_read_sub();
 void sw_case_seek(void *arg0) {
     d6_w = M2C_FIELD(arg0, u8 *, 0x4B2);
     sw_read_sub();
-    next_read(arg0);
+    next_read((PLW *)arg0);
 }
 
 M2C_UNK es_read_sub();
 void sw_end_seek(void *arg0) {
     d6_w = M2C_FIELD(arg0, u8 *, 0x4B2);
     es_read_sub();
-    next_read(arg0);
+    next_read((PLW *)arg0);
 }
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", sw_read_sub);

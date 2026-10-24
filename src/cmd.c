@@ -830,13 +830,21 @@ INCLUDE_ASM("asm/nonmatchings/cmd", button0_check);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", button0_ck_init);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", btn_ck_ok_ck);
+void btn_check_next();
+s32 btn_check_ok();
+
+void btn_ck_ok_ck(void *arg0, u16 arg1) {
+    if (arg1 & 0xFFFF & 0x2000) {
+        btn_check_ok();
+        return;
+    }
+    btn_check_next();
+}
 
 INCLUDE_ASM("asm/nonmatchings/cmd", button0_ck_move);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", button1_check);
 
-M2C_UNK btn_ck_ok_ck(void *, u16);
 void button1_ck_init();
 void button1_ck_init(void *arg0, void *arg1, s32 arg2) {
     u16 temp_v1;
