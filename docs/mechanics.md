@@ -58,3 +58,68 @@ Each step: low nibble = direction (compared `== step & 0xF` with the lever nibbl
 - **Charge time.** `chg_ck_init` 0x294730: timer (chk[3]) = table byte 0 (0x3C), or 1 when PLW 0x15A != 0 (UNVERIFIED meaning).
 - **Raw pad left/right (inferred, UNVERIFIED).** `pl_lever_set` 0x2673B0 copies `*lever_src` raw into `lever`/`lever2` and xors 0xC only when exactly one of bits 4/8 is set and dir (resp. opp_dir) != 0. `pl_type_set` 0x272A10 (`lb a2,0x548; xori a2,0x548,1; sb 0x1B6; sb 0xA4`) sets opp_dir = dir = PLW 0x548 ^ 1 at init. If 0x548 is the player slot (calc_main indexes vital_buff0 with it) and 1P starts on the left facing right, then dir 1 = facing right, the swap turns raw right into fwd (4): **raw bit 8 = right, raw bit 4 = left**, dir 0 = facing left. Not checked against flib pad bits (port/FLIB.md "Pad decode") or in-game.
 
+
+## Groove system (sessions 21-22, read-only asm)
+Groove id = PLW 0x1E9 (s8): 0 C, 1 A, 2 P, 3 S, 4 N, 5 K (game order; -1 = none). Evidence: `super_calc` 0x14C1B0 jump table `anon_2202` 0x3C6C70 indexed by `0x1E9 + 1`, and S/K-only paths in `sp_gauge_up_sub` (3, 5). Name mapping from in-game order is UNVERIFIED but every cap below fits it.
+- **Meter** = PLW 0x1E2 (s16). `super_calc(wk, n)` 0x14C1B0: no-op if `Sys`+0x13B, `Sys`+0x32, wk+0x180, wk/opp+0x1F7, wk+0x15A. n > 0 adds (n == 0 treated as 1 in C/A/P/S/K), clamps to the cap and plays `pl_gauge_max_sd` at each level crossing; n < 0 subtracts, floors 0, and sets 0x556 = 120 when `Sys`+0x130[slot] != 0 (UNVERIFIED: refill delay in training?).
+  | groove | cap | level crossings (sd) |
+  |---|---|---|
+  | C | 168 (0xA8) | 56, 112 (3 levels) |
+  | A | 144 (0x90) | 72 |
+  | P | 192 (0xC0) | full only |
+  | S | 100 (0x64) | full -> `sp_gauge_up_sub` (MAX) |
+  | N | 216 (0xD8) | 72, 144 -> `pl_n_stock_sd` (3 stocks); not filled while 0x208 != 0 |
+  | K | 72 (0x48) | full -> `sp_gauge_up_sub` (rage) |
+- **0x208 (s16) = MAX/rage timer.** `sp_gauge_up_sub` 0x271C60: S at 100 -> 0x1E2 = 100, 0x248 = 10, 0x208 = 1 (S MAX on; `pl_gauge_max_sd` unless `Sys`+0x30 == 0x40). K at >= 72 -> 0x1E2 = 0, `ef_ikari_set`, `pl_dm_stop`, 0x208 = **1080 (0x438) frames rage** (only if vital 0x144 >= 0).
+- `sp_gauge_sub` 0x271D60 (per frame, skipped on `Sys`+0x107 / own or opponent 0x1A4): S MAX drains 1 point (`super_calc(-1)`) every 10 frames (0x248 countdown), ends (0x208 = 0x556 = 0) at 0; N/K: 0x208 -= 1 per frame unless `Sys`+0x130[slot] == 3 (UNVERIFIED: infinite-gauge training); K clears 0x1E2 when it ends.
+- **S charge**: `sp_gauge_up_ck` (matched): groove 3, `cmd_HH_check() == 1` (held buttons, UNVERIFIED), 0x157 == 0, 0x208 == 0. `sp_gauge_up_set` 0x271A70: routine 1/0/0x0B, dir = opp_dir, 0x1E4 = 0, 0x248 = `sp_gauge_tbl`[0x1E4] (0x3D05D0) or `sp_gauge_tbl2` (0x3D05E0) when vital 0x144 <= 0x246 (low-life threshold), `ef_tame_set`. `sp_gauge_up` 0x271B40: every 0x248 frames `super_calc(+1)`, 0x1E4++ (cap 15), reload 0x248 from the table: charging speeds up with time. Table bytes not read yet.
+- **Gain on hit/guard** (session 22): `sp_point_set(def)` 0x14BD40 (called from damage_set) gives meter to the **attacker** (`def`+0x3B0): `super_add(atk, idx*2)` 0x14C590, then `damage_point_set(def)`. Skipped when either vital 0x144 < 0. idx from ab = def+0x398: ab+0x11 != 0 -> idx = ab+0x11 (-1 -> 0); else by ab+0x13 (attack class, UNVERIFIED names): 2 or 3 -> 0; 1 -> 1 if guarded (def+0x187 == -1), 4 if def+0x184 == 1, else 2; 0 -> 1 if guarded, 2 if def+0x184 != 1, else by opp+0x142 (0 -> 2, 1 -> 4, 2 -> 6). So gain = 2/4/8/12 points; guarded = 2.
+- `super_add` 0x14C590 has the same gates and caps as super_calc, but its table `anon_2283` (index 0x1E9+1) sends **S and K to the no-op**: hits give no meter in S/K. A gains nothing while 0x15A != 0 (custom combo), N nothing while 0x208 != 0. n == 0 counts as 1. Special-move routines call `super_add(wk, 4)` at startup (199 sites in src/pl*.c, e.g. pl00_sp10; `super_add(wk, 2)` once, pl29_sp50).
+- **Taunt** `provoke_gauge_up` 0x14C070: own 0x244 = 1, taunt count 0x544++ (cap 99; not if `Sys`+0x110 or CPU 0x549), then the **opponent** gains (super_calc): C 21, A 18 (not during CC), P 24, S 12 / N 27 / K 9 (only while their 0x208 == 0) = 1/8 of each cap; then `sp_gauge_up_sub(opp)`.
+- `pl_gauge_recover(slot)` (src/body.c, called only from `training_check`): counts 0x556 down first, then `super_calc(+1)` per call and `sp_gauge_up` when 0x208 == 0 = training meter refill. So 0x556 = 120 set by super_calc on spend = 2 s refill delay (training only).
+- `sp_gauge_tbl` 0x3D05D0 (S charge frames per point, by 0x1E4 = 0..15): 4 4 4 3 3 3 2 2 2 1 1 1 1 1 1 1. `sp_gauge_tbl2` 0x3D05E0 (used at low life, 0x144 <= 0x246): 6 6 6 5 5 5 4 4 4 3 3 3 2 2 2 1. Both from asm/data/pl_266FC0.rodata.s. Low life charges slower (UNVERIFIED that 0x246 is the low-life threshold).
+
+### Groove ability flags (`pl_ism_set` 0x2733B0)
+0x1D7 = selected groove 0..5 (C A P S N K); 6 and 7 = custom: 0x1E9 = `Sys`+0x1D6[slot*2 + 0x1D7] (6 -> -1), every flag read from bits of the s16 `Sys`+0x1C8[slot*2 + 0x1D7] (UNVERIFIED: groove edit). Jump tables anon_4390..4405 are in case order. Uses from the `0xNNN(` readers in asm:
+| flag | C A P S N K | custom bit | read by | meaning |
+|---|---|---|---|---|
+| 0x1E5 | 1 1 1 -1 -1 -1 | 0x40 -> 1, 0x80 -> -1 | pl_fdash_set/ck, pl_bdash_ck | -1 = run (routine 0x10, pl_mv10 uses rate_run*), else dash (routine 9) |
+| 0x1E6 | 0 1 0 0 1 1 | 0x8000 | down_esc_ck | knockdown recovery type A (UNVERIFIED) |
+| 0x1E7 | 1 0 1 1 0 0 | 0x4000 | down_esc_ck, pl_dm43 | knockdown recovery type B (UNVERIFIED) |
+| 0x1E8 | 1 1 0 -1 1 0 | 0x100 -> 1, 0x200 -> -1 | pl_escape_set/ck | 1 = roll, -1 = dodge (S) (UNVERIFIED names) |
+| 0x1EA | 0 (1 when char 0x01 == 0xE) | 0x4 | pl_atck_ck, pl_touroku | UNVERIFIED |
+| 0x1EB | 0 0 1 0 0 0 | 0x1 | blocking_ck/ok_ck, gc_init, gc_ctr_set | parry |
+| 0x1EC | 0 0 0 0 0 1 | 0x2 | jd_ck/ok_ck, gc_init, gc_ctr_set | just defend |
+| 0x1ED | 1 0 0 0 0 0 | 0x1000 | grd_enable_ck (dm.c) | air guard (UNVERIFIED) |
+| 0x1EE | 0 0 1 1 1 1 | 0x2000 | pl_jump_set, pl_mv03* | small jump (UNVERIFIED) |
+| 0x1EF / 0x1F0 | all 0 | 0x20 / 0x10 | pl_sp_ok_ck_2, pl_btn_ck | UNVERIFIED |
+| 0x1F1 | 1 1 0 1 1 0 | 0x400 | cmd_gc*_ck | guard cancel attack |
+| 0x1F2 | 0 0 0 0 1 0 | 0x800 | pl_gc_roll_ck | guard cancel roll |
+| 0x1F3 | all 0 | 0x8 | pl_atck_ck, pl_touroku | UNVERIFIED |
+
+### P parry
+- Input `blocking_ck` 0x2740F0 (per frame; all windows cleared if 0x1EB == 0 or a button changes, lever2_chg 0x50A & 0x770). Windows 0x1BD high, 0x1BE low, 0x1BF air; lockouts 0x1C0/0x1C1/0x1C2. With lockout 0 and window closed: lever2_trg (0x504 & 0x77F) == fwd (4; low: down 2) with nothing held before (0x502 & 0x77F == 0) -> window = 6, lockout = 24. While locked out and open: re-tap fwd or hold back closes it; releasing the direction (lever2_rel 0x508 == it) with nothing held adds 5 (air: 3); holding any direction other than neutral/that one closes it. timer_dec_sub counts all six down (UNVERIFIED per-frame).
+- `blocking_ok_ck(def, ab)` 0x149B30: returns 1 high / 2 low / 3 air / 0. Needs routine 1/0 with state 0x6 not in {5,7..12,14,16,17,19}; 0 during CC (0x15A), `Sys`+0x13E/0x13B/0x32, 0x180, either 0x1F7. ab+0x16 bits block parries: 1 high, 2 low, 4 air. Ground: window 0x1BD and !(ab16&1) -> 1, 0x1BE and !(ab16&2) -> 2; air (0x157): 0x1BF, saved pre-hit state (0x1CF/0x1D0/0x1D1) in jump (0,3,{1,4,5,6}) with 0x159 != -1 or (0,0xD,*) i.e. already parrying, and !(ab16&4) -> 3. Not in (0,3,2) with 0x1FC != 0. CPU (0x549): if ab+0x13 != 2, Rnd&0x7F < 0x1DD (parry chance). Training dummy: `Sys`+0x12E[slot] table anon_1513 sets the forced flag 0x24A (always or Rnd&1).
+- `blocking_set(def, atk, kind)` 0x14A100: atemi_ok_flag++, dir = opp_dir, routine 1/0/0xD, all parry/JD windows and lockouts cleared, 0x24A = 6, 0x1FC = 18, attacker 0x14E = 17 (hitstop, UNVERIFIED), 0x153 = -2; air parry: vel_y made >= 0 then *3/10; parrier gains **+5** (C, A unless CC, P; S/N/K only while 0x208 == 0; table anon_1545); anim 0x3F + kind; 0x1B7 = crouch (kind 2); effect at the box midpoint (0x214..0x21A -> 0x24C/0x24E), `ef_blocking_set`.
+
+### K just defend
+- Input `jd_ck` 0x2743A0 (0x1EC gate, same button-change clear): windows 0x1C6 stand / 0x1C7 crouch / 0x1C8 air = 8 frames on a tap of back (8) / down-back (0xA) / either (air) from neutral; holding the other direction moves an open window between 0x1C6 and 0x1C7. Releasing back (0x508 & 8) closes all and sets lockouts 0x1C9/0x1CA/0x1CB = 8.
+- `jd_ok_ck` 0x14A3B0: same shape as blocking_ok_ck with flag 0x1EC, CPU flag 0x24B, ab+0x15 as the "no JD" bits, windows 0x1C6/0x1C7/0x1C8. Return 1/2/3.
+- `jd_set` 0x14A940: routine 1/0/0x12, windows/lockouts cleared, dir = opp_dir; **life back**: vital 0x144 += ((ab+8 & 0x7F)/16 + 1) * 100 (damage byte, UNVERIFIED), skipped on the CC / system gates; clamp depends on `Sys`+0x46 (2 or 7; UNVERIFIED). shock_set, dm_rate_set, dm_set_h_back (pushback), **+6** meter (super_calc, groove-gated like the parry), `pl_jdef_sd`, `pl_block_vc`.
+
+### Guard crush (guard bar)
+- `gc_init` 0x267990: 0x1A8 (max) = 48; P (0x1EB) 48*80/100 = 38; K (0x1EC) 48*90/100 = 43; 0x1A9 = max, 0x1A7 = 0x1AA = 0.
+- Guard damage in `damage_set` (src/dm.c, matched): grd = ab->grd_at (0 -> ab->level & 0x7F, < 0 -> none). Attacker groove: C by meter 56/112/168 -> *101/102/105%; S/N MAX *115/120%; K rage *135% (kind 0) / 130% (kind 1); K kind 2 always *110%. Then air guard *150%, halved (grd - grd/2), /4 during the attacker's CC, /4 for kind 2, /2 if atk 0x1AE, min 1; training `Sys`+0x158[slot] == 2 -> 0. 0x1A9 -= grd; < 0 -> 0x1A1 = 1 (crush), 0x141 = 2; else gc_ctr_set.
+- Regen (timer_dec_sub 0x268130, skipped on `Sys`+0x158 or dead): 0x1A7 delay counts down first (damage_set sets 120), then every 0x1AA frames 0x1A9 += 1 up to the max. `gc_ctr_set` 0x267A50: 0x1AA = 31, or below half bar (not P/K) `pl_gc_sub_tbl`[char 0x01][0x1A9] (per-character table, not read).
+- Crush: `dm_grd_init` -> `dm_grd_piyo` 0x26DAB0 when 0x1A9 < 0: gc_init (full bar), 0x1A2 = 60 (no guard; UNVERIFIED as stun length), anim 0x12 air / 0x0C stand / 0x0F crouch. `dm_set_kuzure` (dm.c): 0x187 = 0x21, 0x140 = 1.
+
+### Guard cancel
+- Cost check `gc_ck` 0x297840 / pay `gc_calc` 0x298BF0 (table index 0x1E9+1): C >= 56, pays 56; A >= 72, pays 72; P needs exactly 192 (full), pays 192; S needs MAX (0x208), ends it (0x208 = 0x1E2 = 0); N >= 72, pays 72 (one stock); K: during rage ends rage, else >= 36, pays 36. P and K have 0x1F1 = 0 (no counter attack) in the presets, so their rows apply only to custom grooves.
+- Inputs: `cmd_gc_check` 0x293C00: lever2 & 0xF == fwd (4) + both 0x220 buttons (one punch + one kick bit; UNVERIFIED which strength) = counter attack. `cmd_gc_r_check` 0x293CE0: (lever_trg | 0x4FA) & 0x110 == 0x110 and lever & 3 == 0 = roll buttons. Both force success for the training dummy via `Sys`+0x12E[slot] (Rnd&1 case).
+- `pl_gc_set` (counter attack): routine 1/0/7, 0x141 = 18, own 0x14E = 16, opp 0x14E = 8, `atemi_nando`, `gc_calc`, `ef_gcancel_set`; 0x1A9 adjusted (exact rule not read). `pl_gc_roll_set`: routine 1/0/0x13, 0x14F = 27, both 0x14E = 16, gc_calc, ef_gcancel_set.
+
+### N/S MAX start, A custom combo
+- N MAX: `max_start_ck` 0x274040: groove 4, human, 0x208 == 0, `cmd_HH_check() == 1`, meter >= 72, `max_start_ok_ck` (0x208 == 0, ground, `pl_max_start_ok_ck` state list / `pl_sp_ok_ck_1` when 0x1A6). `max_start_set`: routine 1/0/0x11, anim 0x45. `pl_mv111` (pl_266FC0.c, after 7 frames): `pl_n_max_sd`, **0x208 = 900**, `super_calc(-72)` (one stock), `ef_power_max_set`. CPU: em_184520 checks the same (>= 72).
+- A custom combo: `oricom_ck` 0x273FA0: groove 1, human, `cmd_HH_check() == 1`, meter == 144 (full; CPU >= 72, em_184520), `oricom_ok_ck` 0x297A40 (0x15A < 2; ground or air unless in jump start 0,3,2; 0x159 != -1). `pl_oricom_set`: routine 1/0/0xF, 0x1AF = 1. `pl_mv0F0`: anim 0x43 (ground, dir = opp_dir) / 0x44 (air); `pl_mv0F1`: 28-frame freeze, `pl_oricom_ef`, `pl_sd_stop`; `pl_mv0F2` 0x26C7A0: `super_calc(+72)` (no-op at full; UNVERIFIED why), `ef_zanzo_set(5)` (shadows), **0x15A = meter**, 0x23A = 3. timer_dec_sub: every 3 frames 0x15A -= 1 and 0x1E2 = 0x15A, i.e. 144*3 = 432 frames (UNVERIFIED in-game); ends (0x204 = 0) at 0, and getting hit (state 0,8) zeroes the meter. Shells copy the owner's 0x15A (pshl*_set). pl_move60 clears CC/MAX state.
+- Rolls: `cmd_roll_ck`/`cmd_vroll_ck`/`cmd_bsroll_ck` are **character specials** (charge 46P/28K/46K -> pl_special_set), not the system roll; system roll/dodge = pl_escape_ck/set (0x1E8), not read in detail.
+- Not read: `pl_escape_*` timing, `down_esc_ck`, dash/run speeds (`rate_run*`, `run_rate_tbl`), `pl_gc_sub_tbl` bytes, N stock use in supers (super cost paths), `cmd_HH_check`.

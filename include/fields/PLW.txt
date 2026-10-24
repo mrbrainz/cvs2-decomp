@@ -67,7 +67,7 @@
 0x156 s8 unk_156            # damage_set: case 11 needs attacker == 1
 0x157 s8 unk_157            # pl_ck_sub: defender gate (with unk_1CE, unk_183)
 0x159 s8 unk_159            # grd_enable_ck: != -1 (with unk_1D0 == 3) allows auto-guard
-0x15A s16 unk_15A           # pl_ck_sub: attacker; non-zero bypasses the unk_157 gate; chg_ck_init 0x294730: non-zero sets the charge time to 1 frame instead of the table's first byte (0x3C); UNVERIFIED
+0x15A s16 unk_15A           # pl_ck_sub: attacker; non-zero bypasses the unk_157 gate; chg_ck_init 0x294730: non-zero sets the charge time to 1 frame instead of the table's first byte (0x3C); UNVERIFIED ; A-groove custom combo timer: pl_mv0F2 copies meter here, timer_dec_sub drains 1 per 3 frames into 0x1E2 (docs/mechanics.md Groove system)
 0x15C u8 unk_15C            # atck_calc: attack level 0..3 => damage x82/100/117/130% (x80% more if opp also 3); UNVERIFIED
 0x15D s8 unk_15D            # pl_ck_sub: attacker; non-zero ignores defender frame->unk_0D == -1
 0x15E s8 unk_15E            # pl_ck_sub: attacker must have 0
@@ -90,10 +90,10 @@
 0x19A u8 unk_19A            # damage_set: cleared on hit if set
 0x19D u8 unk_19D            # pl_ck_sub: defender; equal to atk->unk_0E => no hit (unless at_shl_ck)
 0x1A1 u8 unk_1A1            # hs_timer_set: defender non-zero => hitstop at least 16
-0x1A2 s8 unk_1A2            # damage_set: non-zero => cannot guard
+0x1A2 s8 unk_1A2            # damage_set: non-zero => cannot guard ; dm_grd_piyo: 60 after guard crush (UNVERIFIED crush stun)
 0x1A6 s8 unk_1A6            # damage_set: cleared at start
-0x1A7 s8 unk_1A7            # damage_set: set to 120 on hit
-0x1A9 s8 unk_1A9            # damage_set: guard bar? reduced by guard-crush value; < 0 => crush
+0x1A7 s8 unk_1A7            # damage_set: set to 120 on hit ; timer_dec_sub: guard bar regen delay (0x1A9 regen only at 0)
+0x1A9 s8 unk_1A9            # damage_set: guard bar? reduced by guard-crush value; < 0 => crush ; guard bar current; max 0x1A8 = 48 (P 38, K 43, gc_init 0x267990); +1 per 0x1AA tick (gc_ctr_set)
 0x1AE u8 unk_1AE            # damage_set: attacker non-zero => guard-crush /2
 0x1AF u8 unk_1AF            # cmd_sp_upper_ck: set to 1 on super
 0x1B0 s8 unk_1B0            # damage_set: = ATKBOX+0x1C
@@ -110,9 +110,9 @@
 0x1D6 u8 unk_1D6            # cmd_sp_upper_ck: must be 0 to allow super
 0x1D9 u8 unk_1D9            # pl22_win2: index into win_chr_tbl
 0x1DD u8 unk_1DD            # calc_main: column of atck_level_tbl (0..31)
-0x1E2 s16 unk_1E2           # calc_main: gauge-like (56/112/168 thresholds) in group 0
-0x1E9 s8 unk_1E9            # calc_main: switch -1..5 (groove? UNVERIFIED)
-0x1ED s8 unk_1ED            # grd_enable_ck: 0 => cannot guard (auto-guard / frame attr 3)
+0x1E2 s16 unk_1E2           # calc_main: gauge-like (56/112/168 thresholds) in group 0 ; = super meter (super_calc caps C168/A144/P192/S100/N216/K72, docs/mechanics.md Groove system)
+0x1E9 s8 unk_1E9            # calc_main: switch -1..5 (groove? UNVERIFIED) ; groove id 0 C 1 A 2 P 3 S 4 N 5 K (super_calc table index 0x1E9+1)
+0x1ED s8 unk_1ED            # grd_enable_ck: 0 => cannot guard (auto-guard / frame attr 3) ; pl_ism_set: groove ability flag, C only (air guard, UNVERIFIED)
 0x1F7 u8 unk_1F7            # total_calc: both players 0 => low-vital announcer voice allowed
 0x1FA u8 unk_1FA            # hit_back_sub: frames to skip moving x
 0x1FB u8 unk_1FB            # damage_set: src non-zero skips the counter switch
@@ -121,7 +121,7 @@
 0x202 s16 unk_202           # m2c s16 accesses (5)
 0x204 u16 atck_btn       # latched attack buttons: pl_atck_ck stores lever_trg when lever_trg & 0x770; pl_touroku ORs lever_trg in; cleared on landing/jatck; UNVERIFIED
 0x206 u16 lever_act      # pl_lever_set: copy of lever (facing-adjusted hold), zeroed when pl_win_ck == 1; & 1 allows guard with unk_159; UNVERIFIED
-0x208 s16 unk_208           # calc_main: groove-mode flag (max/rage?) for groups 3-5
+0x208 s16 unk_208           # calc_main: groove-mode flag (max/rage?) for groups 3-5 ; MAX/rage timer: S MAX flag (drains meter 1 per 10f), K rage 1080f, N MAX countdown
 0x20A s16 unk_20A           # damage_set: = pl_piyo_ctr_tbl[unk_001], then 180 (stun timer?)
 0x20E s16 ground_y          # floor height: pl06/pl26/pl2a compare pos_y with it (landing, +8/+0x28 margins), pl2a sets pos_y = ground_y; UNVERIFIED
 0x210 s16 anim_kind         # pl_char_set: kind (index into anim_kinds)
