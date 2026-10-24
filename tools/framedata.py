@@ -420,7 +420,12 @@ def dump(ch, only, rec=None):
                 if fl & 0x40:  # terminal frame (held)
                     break
                 if fl & 0x80:  # next record is a jump: u32 offset from the anim base
-                    print(f"  -> loop to @{u32(anim, fo + 20 * (i + 1)):#x}")
+                    tgt = u32(anim, fo + 20 * (i + 1))
+                    print(f"  -> loop to @{tgt:#x}")
+                    if tgt == fo + 20 * i:
+                        # self-loop = hold (e.g. Guile's normals): move handlers end on
+                        # (s8)frm_flags < 0, true on entering a 0x80 record as for 0x40
+                        summ[-1] = (tm, fl | 0x40, *summ[-1][2:])
                     break
             fd = frame_summary(summ, stun)
             if fd:
@@ -469,7 +474,7 @@ def frame_numbers(summ, stun):
     freezes both sides equally (pl_move0 vs pl_dm_init0 + pl_dm_init1; guard's pl_dm_init2
     waits one frame more, which cancels hit's extra pl_dm02 frame, so hit == block).
     adv = hit_back list length + ADV_EXTRA - remaining attacker frames (from the asm trace)."""
-    if not summ or summ[-1][1] & 0x80:
+    if not summ or summ[-1][1] & 0xC0 == 0x80:
         return None
     t = 0
     act = []
