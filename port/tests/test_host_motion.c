@@ -32,8 +32,8 @@ static struct { FLMotionSet h; FLMotionRec r[3]; } set;
 
 static void rec(int i, int child, int sib, float rx, float ry, float rz, float tx, float ty, float tz) {
     FLMotionRec *r = &set.r[i];
-    r->id = (int16_t)(10 + i); r->attr = 0x8001; r->unk_06 = (int16_t)child; r->unk_08 = (int16_t)sib;
-    r->unk_0A = (int16_t)(20 + i);
+    r->id = (int16_t)(10 + i); r->attr = 0x8001; r->child = (int16_t)child; r->sibling = (int16_t)sib;
+    r->mesh = (int16_t)(20 + i);
     r->scale[0] = r->scale[1] = r->scale[2] = 1.0f + i;
     r->rot[0] = rx; r->rot[1] = ry; r->rot[2] = rz;
     r->trans[0] = tx; r->trans[1] = ty; r->trans[2] = tz;
@@ -67,7 +67,7 @@ static void test_hierarchy(void) {
     memset(nodes, 0xCD, sizeof nodes);
     CHECK(flGetHierarchy(nodes, h) == 1);
     for (i = 0; i < 3; i++) {
-        CHECK(nodes[i].count == 3 && nodes[i].id == 10 + i && nodes[i].unk_18 == 20 + i && nodes[i].attr == 0x8001);
+        CHECK(nodes[i].count == 3 && nodes[i].id == 10 + i && nodes[i].mesh == 20 + i && nodes[i].attr == 0x8001);
         CHECK(nodes[i].unk_1C == 0 && nodes[i].unk_120 == 0 && nodes[i].unk_124 == 0);
         CHECK(nodes[i].scale[1] == 1.0f + i && nodes[i].trans[0] == set.r[i].trans[0]);
         flmatMul(p, nodes[i].world, nodes[i].inv); CHECK(is_ident(p));

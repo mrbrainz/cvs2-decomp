@@ -44,7 +44,8 @@ Needs clang (Apple clang works) and python3.
   rasterised into the host frame from the linear texture/palette pixels with MODULATE and the GS ALPHA blend chosen by
   flSystemRenderOperation (`port_alpha_reg`); flPS2ConvColor/ConvScreenF*; flpsAddQueue drops raw packets. FLIB.md "Draw path".
 - `shims/host_motion.c`: flib hierarchy/init-motion-set handles (flCreateInitMotionSetHandle, flGetHierarchy*, plmatInvert);
-  node layout in `include/port_motion.h`, FLIB.md "Hierarchy and motion sets". Test: `tests/test_host_motion.c`.
+  node layout in `include/port_motion.h`, FLIB.md "Hierarchy and motion sets". Also the AHI builders (plAHI*, plCreateInitMotionSetFromAHI). Test:
+  `tests/test_host_motion.c`; real data: `make motiontest` (tools/motion_test.c + motion_ref.py, all 42 AHI entries).
 - `tests/test_host_gfx.c` (`make test`): drawn quads (CT32/T8/T4 sprites, flipped UVs, display offset, opaque/blend/
   additive flat sprites, triangles with a shared edge), swizzles (permutation, column table, page tiling), sizes/VRAM blocks, handle
   lifecycle + lock, render-state bits, clear/flip/TmpBuff swap (headless).

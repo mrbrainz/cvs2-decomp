@@ -67,12 +67,12 @@ void flGetHierarchyData(FLHierNode *n, FLMotionSet *set, int i) {
     flmatInit(n->local);
     flmatRotXYZ33(n->local, r->rot[0], r->rot[1], r->rot[2]);
     n->local[3][0] = r->trans[0]; n->local[3][1] = r->trans[1]; n->local[3][2] = r->trans[2];
-    n->unk_18 = r->unk_0A;
+    n->mesh = r->mesh;
     n->id = r->id;
     n->attr = r->attr;
-    n->child = r->unk_06;
-    n->sibling = r->unk_08;
-    memcpy(n->scale, r->scale, sizeof n->scale);
+    n->child = r->child;
+    n->sibling = r->sibling;
+    memcpy(n->scale, r->scale, sizeof n->scale); /* xyz only */
     memcpy(n->rot, r->rot, sizeof n->rot);
     memcpy(n->trans, r->trans, sizeof n->trans);
     n->unk_124 = n->unk_120 = 0;
@@ -100,5 +100,75 @@ int flGetHierarchy(FLHierNode *nodes, int h) {
     }
     flmatInit(id);
     if (n > 0) init_posture(nodes, nodes, id); /* PS2 poses node 0 even when n <= 0 */
+    return 1;
+}
+
+/* ---- AHI accessors + init-motion-set builder (asm/nonmatchings/plahigetmodelnum, convertmodelmeshamo) ---- */
+static uint32_t rd32(const uint8_t *p) { uint32_t v; memcpy(&v, p, 4); return v; }
+
+/* GetDataHeadAHI(ahi, type): first block whose type byte == type. */
+static const uint8_t *data_head(const uint8_t *ahi, int type) {
+    const uint8_t *p = ahi + 0xC; uint32_t i, n = rd32(ahi + 4);
+    for (i = 0; i < n; i++, p += rd32(p + 8)) if (p[0] == type) return p;
+    return 0;
+}
+/* GetModelDataHeadAHI(ahi, idx): idx-th block with a non-zero type byte (idx < block count). */
+static const uint8_t *model_head(const uint8_t *ahi, int idx) {
+    const uint8_t *p = ahi + 0xC; uint32_t i, n = rd32(ahi + 4); int k = 0;
+    if ((uint32_t)idx >= n) return 0;
+    for (i = 0; i < n; i++, p += rd32(p + 8))
+        if (p[0]) { if (k == idx) return p; k++; }
+    return 0;
+}
+int plAHIGetModelNum(const uint8_t *ahi) { return (int)rd32(ahi + 4) - ((rd32(ahi) & 0x80000000u) ? 1 : 0); }
+int plAHIGetTreeNum(const uint8_t *ahi) { const uint8_t *t = data_head(ahi, 0); return t ? (int)rd32(t + 4) : 0; }
+int plAHIGetTreeRootModel(const uint8_t *ahi, int tree) {
+    const uint8_t *t = data_head(ahi, 0);
+    if (!t || (uint32_t)tree >= rd32(t + 4)) return -1;
+    return (int)rd32(t + 0xC + tree * 4);
+}
+AHIModel *GetModelDataAHI(const uint8_t *ahi, int idx) {
+    const uint8_t *p = model_head(ahi, idx);
+    return p ? (AHIModel *)(p + 0xC) : 0;
+}
+/* GetTreeModelNum: counts the model and recurses into child and sibling (from the root, its siblings count too). */
+static int tree_count(const uint8_t *ahi, int idx) {
+    AHIModel *m = GetModelDataAHI(ahi, idx); int n = 1;
+    if (m->child != -1) n += tree_count(ahi, m->child);
+    if (m->sibling != -1) n += tree_count(ahi, m->sibling);
+    return n;
+}
+int plAHIGetTreeModelNum(const uint8_t *ahi, int tree) { return tree_count(ahi, plAHIGetTreeRootModel(ahi, tree)); }
+int plGetInitMotionSetSizeFromAHI(const uint8_t *ahi, int tree) {
+    if (tree >= plAHIGetTreeNum(ahi)) return 0;
+    return plAHIGetTreeModelNum(ahi, tree) * 0x40 + 0x10;
+}
+/* Fills buf with the set for one tree (models root .. root + count - 1, which must be contiguous: child/sibling
+   become indices relative to the root), copies the header into desc and sets desc->data = buf. 0 if tree is out of range. */
+int plCreateInitMotionSetFromAHI(FLMotionDesc *desc, void *buf, const uint8_t *ahi, int tree) {
+    FLMotionSet *set = buf; FLMotionRec *r = (FLMotionRec *)((uint8_t *)buf + 0x10);
+    int i, n, root;
+    if (tree >= plAHIGetTreeNum(ahi)) return 0;
+    set->size = (uint32_t)plGetInitMotionSetSizeFromAHI(ahi, tree);
+    n = plAHIGetTreeModelNum(ahi, tree);
+    set->count = (int16_t)n; set->rec_off = 0x10; set->unk_08 = 0;
+    for (i = 0; i < n; i++) {
+        memset(r[i].scale, 0, sizeof r[i].scale); memset(r[i].rot, 0, sizeof r[i].rot);
+        memset(r[i].trans, 0, sizeof r[i].trans);
+    }
+    root = plAHIGetTreeRootModel(ahi, tree);
+    for (i = 0; i < n; i++) {
+        AHIModel *m = GetModelDataAHI(ahi, root + i);
+        r[i].id = (int16_t)m->id;
+        r[i].attr = m->attr;
+        r[i].child = (int16_t)m->child;     /* lhu of the low half */
+        r[i].sibling = (int16_t)m->sibling;
+        if (r[i].child != -1) r[i].child = (int16_t)(r[i].child - root);
+        if (r[i].sibling != -1) r[i].sibling = (int16_t)(r[i].sibling - root);
+        r[i].mesh = (int16_t)m->mesh;
+        memcpy(r[i].scale, m->scale, 16); memcpy(r[i].rot, m->rot, 16); memcpy(r[i].trans, m->trans, 16);
+    }
+    memcpy(desc, set, 8); desc->unk_0C = set->size; /* PS2: the 4 header words, then +08 = set */
+    desc->data = set;
     return 1;
 }

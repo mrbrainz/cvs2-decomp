@@ -328,10 +328,28 @@ handle only lives long enough to fill the caller's node array (RootIDWork). Layo
   copied but never applied (name UNVERIFIED); +4/+18/+1A meanings unknown.
 - **plmatInvert(d, s)**: affine inverse for rows = scaled rotation: l_i = |row i|, d[i][j] = s[j][i] / l_j^2,
   d[3][j] = -(t . s col j / l_j) / l_j, column 3 from identity (no general 4x4 inverse).
+- **AHI builders** (plahigetmodelnum, convertmodelmeshamo; also shimmed in host_motion.c): AHI = entry header +04
+  (layout in port_motion.h / docs/assets.md). GetDataHeadAHI(ahi, type) = first block with that type byte;
+  GetModelDataHeadAHI(ahi, i) = i-th block with a non-zero type byte (i < block count), model data at +0C.
+  plAHIGetModelNum = blocks - (flags bit 31); plAHIGetTreeNum = tree block +4; plAHIGetTreeRootModel(t) = tree block
+  +0C[t] (-1 out of range); plAHIGetTreeModelNum = GetTreeModelNum from the root (counts child and sibling recursively,
+  global tree_model_num). plGetInitMotionSetSizeFromAHI(t) = 0 if t >= trees, else n * 0x40 + 0x10.
+  plCreateInitMotionSetFromAHI(desc, buf, ahi, t): 0 if out of range; set +C size, +2 n, +4 0x10, +8 0; records' vec4s
+  zeroed, then per model root+i: +0 = AHI +00, +2 = +44, +6/+8 = child/sibling - root (unless -1), +A = +40 (mesh),
+  vec4 copies of +10/+20/+30; desc[0..3] = set header words, desc+8 = buf; 1. This assumes each tree's models are
+  contiguous from its root (true on every file below).
 - Host: nodes keep the 0x170 stride (the callers step by it). Links +10/+14 are 32 bits: pointers on a 32-bit host,
   byte offset from nodes[0] + 1 on a 64-bit host (`port_hier_link`). A missing buffer returns 1 without writing
-  (PS2 reads NULL). count <= 0: the PS2 still poses node 0, the host skips it. Not read: the AHI builders
-  (plGetInitMotionSetSizeFromAHI / plCreateInitMotionSetFromAHI) and how motions animate the nodes afterwards.
+  (PS2 reads NULL). count <= 0: the PS2 still poses node 0, the host skips it.
+- **Real data check** (`make motiontest [ENTRIES="233 245"]`, tools/motion_test.c + tools/motion_ref.py; 2026-10-24):
+  motion_test does AR_set_model's loop (size, build, handle, flGetHierarchy, step by HierarchyNum, release) on a raw
+  AFS02 entry; motion_ref.py parses the AHI itself, poses it independently (rotation rows from plvecRotX/Y/Z, X then Y
+  then Z) and compares. All 42 AHI entries in 173..297 / 491..511 (odd) pass: node total = plAHIGetModelNum, id/mesh/
+  links per node, world within 4e-7 relative, world * inv = I; format invariants hold (trees contiguous and cover every
+  model once, AHI +04 = chain parent). Coverage: 1-level trees only (max depth 1), 186 rotated nodes incl. 38 with
+  all three axes and 10 rotated children. The other 31 odd entries in that range are not AHI-headed (header +04 is
+  not an in-file offset; not investigated). Not checked: that the pose looks right on screen (the reference shares the
+  asm reading of the rotation order and signs), the mesh -> clay pairing in AR_set_model, and motions after the bind pose.
 
 ## Audio (host_snd.c, port_snd.h; `make sndtest [SND=n SECS=s]`, PORT_HEADLESS=1 = offline check)
 Sound is game-side sd*N (asm, sceusbkbsetreadmode TU, 0x3045B0..0x304B2C) over ADXT (CRI) for BGM and tmsndRequest (Tamsoft, IOP) for SE/voice.

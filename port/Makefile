@@ -67,6 +67,13 @@ $(BUILD)/test_host_motion: tests/test_host_motion.c $(BUILD)/libport_shims.a
 $(BUILD)/test_host_math: tests/test_host_math.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
 
+# Hierarchy real-data check (needs disc/PS2): poses every AHI in AFS02 stage/effect entries, compares with motion_ref.py.
+motiontest: $(BUILD)/motion_test
+	cd .. && $(PY) port/tools/motion_ref.py $(ENTRIES)
+
+$(BUILD)/motion_test: tools/motion_test.c $(BUILD)/libport_shims.a
+	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
+
 # Pad smoke (needs SDL2 + a display): `make smoke`, then press keys / pad buttons; Esc quits.
 smoke: $(BUILD)/pad_smoke
 	./$(BUILD)/pad_smoke
@@ -97,4 +104,4 @@ $(BUILD)/snd_test: tools/snd_test.c $(BUILD)/libport_shims.a
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all report stubs test smoke spritetest sndtest setest clean
+.PHONY: all report stubs test smoke spritetest motiontest sndtest setest clean

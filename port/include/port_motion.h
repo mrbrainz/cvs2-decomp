@@ -7,35 +7,61 @@
 
 /* Init motion set record (0x40), at set data + 0x10 + i * 0x40. */
 typedef struct {
-    int16_t  id;        /* +00 -> node +04 */
-    uint16_t attr;      /* +02 -> node +1A (lhu) */
+    int16_t  id;        /* +00 -> node +04: AHI +00 (= the model's AHI index in every file checked) */
+    uint16_t attr;      /* +02 -> node +1A (lhu): AHI +44, 0 in every file checked */
     int16_t  unk_04;    /* +04 unused by flGetHierarchyData */
-    int16_t  unk_06;    /* +06 -> node +0A (child index, -1 none) */
-    int16_t  unk_08;    /* +08 -> node +08 (sibling index, -1 none) */
-    int16_t  unk_0A;    /* +0A -> node +18 */
+    int16_t  child;     /* +06 -> node +0A: AHI child index - tree root, -1 none */
+    int16_t  sibling;   /* +08 -> node +08: AHI sibling index - tree root, -1 none */
+    int16_t  mesh;      /* +0A -> node +18: AHI +40, AMO model index, -1 (0xFFFF) = group node */
     uint8_t  pad_0C[4];
-    float    scale[3];  /* +10 -> node +12C (copied, not applied to the matrix; UNVERIFIED name) */
-    uint8_t  pad_1C[4];
-    float    rot[3];    /* +20 -> node +138, plmatRotXYZ33 angles */
-    uint8_t  pad_2C[4];
-    float    trans[3];  /* +30 -> node +144 and local matrix row 3 */
-    uint8_t  pad_3C[4];
+    float    scale[4];  /* +10 -> node +12C (copied, not applied to the matrix; UNVERIFIED name) */
+    float    rot[4];    /* +20 -> node +138, plmatRotXYZ33 angles */
+    float    trans[4];  /* +30 -> node +144 and local matrix row 3 (w = 1.0 in the files) */
 } FLMotionRec;
 
 /* Set data header: +02 s16 node count, +0C u32 total byte size (copied by flCreateInitMotionSetHandle). */
 typedef struct {
     int16_t  unk_00;
     int16_t  count;     /* +02 */
-    uint8_t  pad_04[8];
+    uint32_t rec_off;   /* +04 0x10 (plCreateInitMotionSetFromAHI) */
+    uint32_t unk_08;    /* +08 0 */
     uint32_t size;      /* +0C */
     /* +10 FLMotionRec[count] */
 } FLMotionSet;
 
-/* Caller's descriptor (filled by plCreateInitMotionSetFromAHI, 0x18 bytes on the stack): only +08 is read. */
+/* Caller's descriptor (0x18 bytes on the stack): plCreateInitMotionSetFromAHI copies the set header's first 16
+   bytes into it and then stores the set pointer at +08; flCreateInitMotionSetHandle reads only +08. */
 typedef struct {
     uint32_t unk_00, unk_04;
     FLMotionSet *data;  /* +08 (32-bit pointer on the PS2) */
+    uint32_t unk_0C;    /* (32-bit PS2: size) */
 } FLMotionDesc;
+
+/* AHI hierarchy file (AR_set_model: stage/effect model entry header +04, relocated): u32 flags (bit 31: block 0 is
+   the tree table), u32 block count, u32 size; blocks {u32 type, u32 count, u32 size incl. this 12-byte header}
+   from +0C. Type low byte 0 = tree table {u32 n, ...} with u32 root model index[n] at block +0C; other blocks are
+   models (0x40000001 group, 0x40000002 mesh), data at block +0C: */
+typedef struct {
+    uint16_t id;        /* +00 */
+    uint16_t pad_02;
+    int32_t  parent;    /* +04 parent model index, -1 root (not read by flib; matches child/sibling chains) */
+    int32_t  child;     /* +08 model index or -1 */
+    int32_t  sibling;   /* +0C */
+    float    scale[4];  /* +10 */
+    float    rot[4];    /* +20 */
+    float    trans[4];  /* +30 */
+    uint16_t mesh;      /* +40 AMO model index, 0xFFFF none */
+    uint16_t pad_42;
+    uint16_t attr;      /* +44 */
+} AHIModel;
+
+int plAHIGetModelNum(const uint8_t *ahi);
+int plAHIGetTreeNum(const uint8_t *ahi);
+int plAHIGetTreeRootModel(const uint8_t *ahi, int tree);
+int plAHIGetTreeModelNum(const uint8_t *ahi, int tree);
+AHIModel *GetModelDataAHI(const uint8_t *ahi, int idx);
+int plGetInitMotionSetSizeFromAHI(const uint8_t *ahi, int tree);
+int plCreateInitMotionSetFromAHI(FLMotionDesc *desc, void *buf, const uint8_t *ahi, int tree);
 
 /* Hierarchy node (0x170): the caller passes an array of count nodes. Links +10/+14 are 32-bit pointers on the
    PS2 (stride arithmetic in the callers needs 0x170 exactly): on a 32-bit host they hold the pointer, on a 64-bit
@@ -49,7 +75,7 @@ typedef struct {
     uint8_t  pad_0C[4];
     uint32_t sibling_p; /* +10 */
     uint32_t child_p;   /* +14 */
-    int16_t  unk_18;    /* +18 */
+    int16_t  mesh;      /* +18 AMO model index, -1 group node */
     uint16_t attr;      /* +1A */
     uint32_t unk_1C;    /* +1C zeroed */
     uint8_t  pad_20[0x40];
@@ -58,7 +84,7 @@ typedef struct {
     float    inv[4][4];   /* +E0 plmatInvert(world): bind-pose inverse */
     uint32_t unk_120, unk_124; /* zeroed */
     uint8_t  pad_128[4];
-    float    scale[3];  /* +12C */
+    float    scale[3];  /* +12C (record +10; never applied by flib) */
     float    rot[3];    /* +138 */
     float    trans[3];  /* +144 */
     uint8_t  pad_150[0x20];
