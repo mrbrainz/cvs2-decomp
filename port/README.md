@@ -54,6 +54,9 @@ Needs clang (Apple clang works) and python3.
 - `tests/test_host_math.c` (`make test`): flib math vs hand-computed results.
 - `tests/test_host_io.c` (`make test`): AFS reads, save round-trip, GetDir, fileio, memcard glue (round-trip, retries, bad port), pad buffer, RTC, flib memory (alignment, frame release, TmpBuff flush).
   `PORT_REAL_DISC=../disc/PS2 ./build/test_host_io` also compares AFS01 entry 0 with the real disc.
+- Native slice (`make slicetest`): `src/dm.c` damage path built for the 64-bit host and run on the ELF's
+  `atck_level_tbl` (`tests/slice_dm.c`); shadow headers from `tools/host_headers.py` (PLW offset map for
+  M2C_FIELD), asm-hole traps from `tools/hole_stubs.py`. READINESS.md section 6.
 - `tools/port_report.py`: compiles each TU, collects symbols with `nm`, writes the report.
 
 ## How the game build works

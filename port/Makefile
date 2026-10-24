@@ -95,9 +95,9 @@ $(BUILD)/sprite_test: tools/sprite_test.c $(BUILD)/libport_shims.a
 # Audio: `make sndtest` plays AFS00 BGM 0 (SND=n SECS=s); PORT_HEADLESS=1 checks a rendered second instead.
 sndtest: $(BUILD)/snd_test
 	PORT_DISC_DIR=$${PORT_DISC_DIR:-../disc/PS2} ./$(BUILD)/snd_test $(or $(SND),0) $(or $(SECS),5)
-
 setest: $(BUILD)/snd_test
 	SE=$(or $(SE),0x10:0) PORT_DISC_DIR=$${PORT_DISC_DIR:-../disc/PS2} ./$(BUILD)/snd_test 0 $(or $(SECS),2)
+
 $(BUILD)/snd_test: tools/snd_test.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
 
@@ -105,3 +105,35 @@ clean:
 	rm -rf $(BUILD)
 
 .PHONY: all report stubs test smoke spritetest motiontest sndtest setest clean
+
+# Native game slice (64-bit host, real data): src/dm.c damage path on the ELF's atck_level_tbl.
+# Shadow plw.h/m2c.h (tools/host_headers.py) drop the PS2 offset checks and map M2C_FIELD offsets
+# on PLW * to host offsets; tools/hole_stubs.py stubs every INCLUDE_ASM hole the slice links against.
+NATIVE_INC    := $(BUILD)/hostinc
+NATIVE_CFLAGS := -std=gnu89 -w -fno-builtin -fcommon -fwrapv -O1 -g -I$(NATIVE_INC) -I../include -Iinclude -include include/host_compat.h
+SLICE_DM_OBJS := $(BUILD)/native/dm.o $(BUILD)/native/slice_dm.o $(BUILD)/native/plw_offmap.o
+
+$(NATIVE_INC)/plw_offmap.c: tools/host_headers.py ../include/plw.h ../include/m2c.h
+	$(PY) tools/host_headers.py ../include $(NATIVE_INC)
+
+$(BUILD)/native/dm.o: ../src/dm.c $(NATIVE_INC)/plw_offmap.c
+	@mkdir -p $(dir $@)
+	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
+
+$(BUILD)/native/slice_dm.o: tests/slice_dm.c $(NATIVE_INC)/plw_offmap.c
+	@mkdir -p $(dir $@)
+	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
+
+$(BUILD)/native/plw_offmap.o: $(NATIVE_INC)/plw_offmap.c
+	@mkdir -p $(dir $@)
+	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
+
+$(BUILD)/native/slice_dm_holes.c: $(SLICE_DM_OBJS) tools/hole_stubs.py
+	$(PY) tools/hole_stubs.py ../config/symbol_addrs.txt $@ $(SLICE_DM_OBJS) -L $(BUILD)/libport_shims.a
+
+$(BUILD)/slice_dm: $(SLICE_DM_OBJS) $(BUILD)/native/slice_dm_holes.c $(BUILD)/libport_shims.a
+	$(CC) -w -c $(BUILD)/native/slice_dm_holes.c -o $(BUILD)/native/slice_dm_holes.o
+	$(CC) $(SLICE_DM_OBJS) $(BUILD)/native/slice_dm_holes.o $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
+
+slicetest: $(BUILD)/slice_dm
+	./$(BUILD)/slice_dm $${PORT_ELF:-../disc/SLUS_202.46}

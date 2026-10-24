@@ -185,3 +185,43 @@ game (draw_game / draw_stage / draw_cockpit_* / draw_work_* / CS_PauseDraw* / Fo
 - Group boundaries are heuristic (names + TU map). Items like the net stack (`sock/tcp/ppp/adns/dcon/makebuff/dialing`, ~2 K lines) and `mc` (save logic, 57 funcs) are counted as **game** code.
 - Counts include matched and unmatched functions; no per-function match state is shown.
 - Scripts: `try/port_scan.py` (scanner), `try/port_cls.py` (group zones are inside `scan.py`), outputs `try/port-library-functions.csv`.
+
+## 6. First native slice: game C running on the host (2026-10-24)
+
+`make -C port slicetest`: `src/dm.c` (read-only) compiled **natively for arm64 (64-bit)**, linked with
+`libport_shims.a` and stepped on the real `atck_level_tbl` (0x3C88C0, read from `disc/SLUS_202.46`
+PT_LOAD segments; `PORT_ELF` overrides). Test `port/tests/slice_dm.c`: calc_main -> atck_calc /
+def_calc / kezuri_calc / total_calc -> calc_die_set for all 128 ATKBOX levels (neutral damage =
+column 16 x 100) plus 13 modifier cases (counter x1.2, level 0/3, Sys damage setting, guts, combo
+scaling, custom combo, gauge, chip on/off, disabled, training), the announcer path into the
+`na_check` hole and the KO path into the `dm_calc_die` hole: 149/149 pass.
+
+Why native 64-bit and not i686: the existing report build targets i686 ELF objects, which macOS can't link
+or run. Running them needs Docker (colima is installed but stopped; an i686/amd64 Linux image would
+have to be pulled). Building natively works for this slice, with the build-time shims below. The other
+route is still open: an i686 Linux container gives the PS2 layout for free.
+
+Build pieces (nothing in src/ or include/ is edited):
+- `port/tools/host_headers.py` -> `build/hostinc/{plw.h,m2c.h,plw_offmap.c}`, placed before `-I../include`.
+  plw.h: PLW_CHECK disabled (host PLW is 0x638 bytes, PS2 0x5D0: 8-byte pointers). m2c.h:
+  `M2C_FIELD(e, T, off)` on an expression of type `struct PLW *` goes through `port_plw_field(e, off)`,
+  which maps the PS2 offset to the host offset from the 180 PLW_CHECK rows (deltas inside a field are kept);
+  other bases keep raw offsets. Checked by the test (calc_die_set's `M2C_FIELD(def, s16 *, 0x146)` write).
+- `port/tools/hole_stubs.py` -> `build/native/slice_dm_holes.c`: every symbol the slice leaves undefined
+  (minus host libc names and shims) becomes `port_asm_hole("name")` (functions; the test aborts with the
+  name unless it allows that hole) or a zeroed 2x-size byte array (data). dm.c alone: 50 holes, e.g.
+  `na_check`, `dm_calc_die`, `no_guard_set`, `blocking_*`, `jd_*`, `sp_point_set`, `gp_at_checker`, `pl_char_set`.
+  The data the slice actually reads (`Sys`, `player_work`, `dm_buff`, `vital_*`, `atck_level_tbl`) is defined
+  with real types in the test, not by the generator.
+- Flags: `-std=gnu89 -fwrapv -fcommon -fno-builtin`. `-fwrapv` matters: the game relies on s16 wrap
+  (`dm_buff * 140 / 100` with dm_buff up to 25,500 overflows s16 before the 0x7FFF clamp).
+
+### Blockers measured over all 570 TUs (native 64-bit compile with the shadow headers)
+| Class | Count | Effect / fix |
+|---|--:|---|
+| TUs that fail to compile | 2 (pl27, pl2d) | `pl_to_sit()` called with 0 args against a 1-arg prototype: MWCC accepted it because the asm passes the live `$a0` (= wk). Same "trimmed-arg relies on live $aN" class as automatch `trim_args`/`add_wk_arg`. Fix in the build: a per-TU `-D` shim, or pass `wk` once the src is cleaned up. |
+| pointer <-> int casts | 2,473 warnings in 158 TUs (832 int->ptr, 716 int->void*, 806 ptr->int, 119 void*->int) | pointers stored in `s32` (m2c `(s32)`/`(void *)` casts, shells `owner = arg0` before session 13 retypes). Silent truncation on 64-bit. Needs source cleanup (retype to pointers) or an i686 build. |
+| M2C_FIELD | 2,940 lines; bases: `argN` 2,136, `temp_vN` 353, `Sys` 277, `wk` 267, `aN` 105, `temp_sN` 71, `kb` 71 | Only bases typed `PLW *` are remapped. `Sys` is safe (SYS has no pointers). Untyped bases (`argN`/`temp_*` as void*/s32) that are really PLW keep PS2 offsets: wrong past 0x010 on 64-bit. tools/plw_type.py retyping (sessions 13-15) is the fix; the i686 route avoids it. |
+| INCLUDE_ASM holes | 7,062 in src; dm.c slice needs 50 | each is a trap stub; a slice is runnable when its tested paths avoid them. The report build's section 1 ranks the most-called holes. |
+| gp-relative globals | no host issue | MWCC `-G` only changes addressing. The issue is data owned by asm `.data` (1,985 in port_report section 3): a slice must define it (as slice_dm.c does) or load it from the ELF. Sized `extern u8 X[]` views of typed tables (session 4) need the real type when the host reads them as non-bytes. |
+| Implicit-int callees / unprototyped calls | (no errors in 568 TUs) | clang gnu89 accepts them. On 64-bit, a pointer returned through an implicit `int` is truncated; it falls under the casts row. |
