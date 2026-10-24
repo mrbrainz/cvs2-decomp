@@ -306,7 +306,7 @@ def export_json(out):
             "notes": ["startup = first active frame (1-based; community charts list startup - 1); advantage assumes the first active frame connects, standing",
                       "advantage: hit_back list length + 1 - remaining frames, from the first active frame (asm trace; matches the Terry/Sagat wiki pages for 14 of 20 normals, Ryu's page reads 2 higher); recovery includes the 2 exit frames (docs/chardata.md spot-check)",
                       "boxes: one entry per attack box change with the advantage if that box connects on its first frame; a new hit starts after a frame without a box or when ATKBOX+0x0E changes (pl_ck_sub vs def+0x19D); hits / adv_*_last = last hit of a combo where every hit connects",
-                      "code: timing from the move's handler, not the frame list alone (Guile far HK hop, Ryu Shoryuken air arc + landing)",
+                      "code: timing from the move's handler, not the frame list alone (Guile far HK hop, Shoryuken air arc + landing: Ryu, Ken, Akuma, Evil Ryu, Shin Akuma)",
                       "damage: atck_level_tbl[level][PLW+0x1DD] * 100 before modifiers; the column in normal play is UNVERIFIED (col16 == level)",
                       "stun (dizzy) per move not decoded (pl_piyo_ctr_tbl); hitstun/blockstun from hit_back lists",
                       "labels UNVERIFIED unless the name comes from the code (handler names)"]}
@@ -600,9 +600,15 @@ def _code_driven():
     out[(3, 3, 11)] = {"rec0": land_frame(0x20000, -0x9C00) - 1,
                        "why": "hop: record 0 held until landing (pl03_nml_k03)"}
     # Ryu Shoryuken (pl00_sp00 vel/acc by strength 0x142, landing anim 2/(3 + str))
-    for s, (vx, vy) in enumerate(((0x40000, 0x50000), (0x60000, 0x70000), (0x80000, 0x90000))):
-        out[(0, 2, s)] = {"total": syoryu_total(0, 2, s, vx, vy, -0x8000, -0x6000, 3 + s),
-                          "why": "air arc + landing anim (pl00_sp00..sp03)"}
+    # Same 4-step handler (sp0_tbl ends in pl_suki_move): Ken pl01_sp00 (own speeds), Akuma
+    # pl0d_sp000, Evil Ryu pl0f_sp000, Shin Akuma pl2d_sp000 (Ryu's speeds)
+    ryu = ((0x40000, 0x50000), (0x60000, 0x70000), (0x80000, 0x90000))
+    ken = ((0x40000, 0x50000), (0x78000, 0x78000), (0xB0000, 0xA0000))
+    for ch, tag, vels in ((0, "pl00_sp00", ryu), (1, "pl01_sp00", ken), (13, "pl0d_sp000", ryu),
+                          (15, "pl0f_sp000", ryu), (45, "pl2d_sp000", ryu)):
+        for s, (vx, vy) in enumerate(vels):
+            out[(ch, 2, s)] = {"total": syoryu_total(ch, 2, s, vx, vy, -0x8000, -0x6000, 3 + s),
+                               "why": f"air arc + landing anim ({tag}..)"}
     return out
 
 
