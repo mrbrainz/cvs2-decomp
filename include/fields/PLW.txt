@@ -95,8 +95,8 @@
 0x1A7 s8 unk_1A7            # damage_set: set to 120 on hit ; timer_dec_sub: guard bar regen delay (0x1A9 regen only at 0)
 0x1A9 s8 unk_1A9            # damage_set: guard bar? reduced by guard-crush value; < 0 => crush ; guard bar current; max 0x1A8 = 48 (P 38, K 43, gc_init 0x267990); +1 per 0x1AA tick (gc_ctr_set)
 0x1AE u8 unk_1AE            # damage_set: attacker non-zero => guard-crush /2
-0x1AF u8 unk_1AF            # cmd_sp_upper_ck: set to 1 on super
-0x1B0 s8 unk_1B0            # damage_set: = ATKBOX+0x1C
+0x1AF u8 unk_1AF            # cmd_sp_upper_ck: set to 1 on super ; pl_super_set 0x2745F0 and pl_oricom_set also set 1
+0x1B0 s8 unk_1B0            # damage_set: = ATKBOX+0x1C ; knockdown ground time: pl_dm43 adds 8 (+15 C/P/S two-punch option), pl_dm44 counts it down then getup
 0x1B3 s8 hb_step            # hit_back_sub: index into the hit_back_tbl list (stun frame counter)
 0x1B6 u8 opp_dir             # dm guard checks: dir == opp_dir means facing the opponent; pl_lever_set swaps lever2 L/R when != 0; direction toward opponent, UNVERIFIED
 0x1B7 u8 unk_1B7            # grd_enable_ck: 0 = standing guard (pl_char_set 1,12), 1 = crouching (1,15) on auto-guard
@@ -111,7 +111,7 @@
 0x1D9 u8 unk_1D9            # pl22_win2: index into win_chr_tbl
 0x1DD u8 unk_1DD            # calc_main: column of atck_level_tbl (0..31)
 0x1E2 s16 unk_1E2           # calc_main: gauge-like (56/112/168 thresholds) in group 0 ; = super meter (super_calc caps C168/A144/P192/S100/N216/K72, docs/mechanics.md Groove system)
-0x1E9 s8 unk_1E9            # calc_main: switch -1..5 (groove? UNVERIFIED) ; groove id 0 C 1 A 2 P 3 S 4 N 5 K (super_calc table index 0x1E9+1)
+0x1E9 s8 unk_1E9            # calc_main: switch -1..5 (groove? UNVERIFIED) ; groove id 0 C 1 A 2 P 3 S 4 N 5 K (super_calc table index 0x1E9+1) ; super_ck/super3_ck/combo_calc super costs (docs/mechanics.md)
 0x1ED s8 unk_1ED            # grd_enable_ck: 0 => cannot guard (auto-guard / frame attr 3) ; pl_ism_set: groove ability flag, C only (air guard, UNVERIFIED)
 0x1F7 u8 unk_1F7            # total_calc: both players 0 => low-vital announcer voice allowed
 0x1FA u8 unk_1FA            # hit_back_sub: frames to skip moving x
