@@ -711,7 +711,21 @@ void pl09_sp54(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp55);
 
-INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp56);
+extern struct { s32 f0; s32 f1; s32 f2; s32 f3; } pl09_sp56_tbl__568[];
+void pl09_sp56();
+void pl09_sp56(PLW *wk) {
+    if (wk->frm_03 == 6) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        pl_jump_sd();
+        ef_jmp_set(wk);
+        wk->vel_x = pl09_sp56_tbl__568[wk->unk_142].f0;
+        wk->vel_y = pl09_sp56_tbl__568[wk->unk_142].f1;
+        wk->acc_x = pl09_sp56_tbl__568[wk->unk_142].f2;
+        wk->acc_y = pl09_sp56_tbl__568[wk->unk_142].f3;
+    }
+    pl_char_move(wk);
+}
 
 M2C_UNK pl_rate_dir();
 void pl09_sp57();

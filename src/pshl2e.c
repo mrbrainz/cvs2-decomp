@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pshl2e_02_pos();
 extern void (*pshl2e_00_jmp_tbl__52[])();
 void pshl2e_00_move();
 typedef long long s64;
@@ -162,7 +163,20 @@ void pshl2e_02_mov1(PLW *wk) {
     shell_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2e", pshl2e_02_pos);
+s32 fptosi(f32);
+void pshl2e_02_pos(PLW *wk) {
+    PLW *temp_s0;
+    s32 var_v0;
+
+    temp_s0 = wk->owner;
+    if (wk->dir == 1) {
+        var_v0 = fptosi((f32) temp_s0->pos_x + (72.0f * temp_s0->unk_048));
+    } else {
+        var_v0 = fptosi((f32) temp_s0->pos_x - (72.0f * temp_s0->unk_048));
+    }
+    wk->pos_x = (s16) var_v0;
+    wk->pos_y = fptosi((f32) temp_s0->pos_y + (52.0f * temp_s0->unk_04C));
+}
 
 extern void (*pshl2e_02_die_tbl__225[2])();
 void pshl2e_02_die();
@@ -209,7 +223,26 @@ void pshl2e_03_mov(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl2e", pshl2e_03_mov00);
 
-INCLUDE_ASM("asm/nonmatchings/pshl2e", pshl2e_03_mov01);
+void pshl2e_03_mov01();
+void pshl2e_03_mov01(PLW *wk) {
+    PLW *temp_s0;
+    s32 var_v0;
+
+    temp_s0 = wk->owner;
+    if (screen_lr_ck(wk) == 0) {
+        wk->unk_004 += 1;
+    } else if (((u8) temp_s0->unk_190[2] != 0) || (temp_s0->frm_03 == 0)) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+    }
+    if (wk->dir == 1) {
+        var_v0 = fptosi((f32) temp_s0->pos_x + (116.0f * temp_s0->unk_048));
+    } else {
+        var_v0 = fptosi((f32) temp_s0->pos_x - (116.0f * temp_s0->unk_048));
+    }
+    wk->pos_x = (s16) var_v0;
+    shell_char_move(wk);
+}
 
 void pshl2e_03_die();
 void pshl2e_03_die(PLW *wk) {

@@ -73,7 +73,36 @@ void pshl1d_02_move(PLW *wk) {
     pshl1d_02_jmp_tbl__84[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl1d", pshl1d_02_int);
+s32 fptosi(f32);
+extern u8 pshl1d_02_spd_tbl[];
+extern u8 pshl1d_damage_tbl[];
+void pshl1d_02_int();
+void pshl1d_02_int(PLW *wk) {
+    PLW *temp_s0;
+    s32 var_v0;
+
+    temp_s0 = wk->owner;
+    pshl1d_00_int(wk);
+    if (temp_s0->dir == 0) {
+        wk->vel_x = -wk->vel_x;
+        var_v0 = fptosi((f32) temp_s0->pos_x - (73.0f * temp_s0->unk_048));
+    } else {
+        var_v0 = fptosi((f32) temp_s0->pos_x + (73.0f * temp_s0->unk_048));
+    }
+    wk->pos_x = (s16) var_v0;
+    wk->pos_y = fptosi((f32) temp_s0->pos_y + (52.0f * temp_s0->unk_04C));
+    wk->vel_x = (((s32 *)pshl1d_02_spd_tbl)[wk->unk_142]);
+    wk->vel_y = 0;
+    if (wk->dir == 0) {
+        wk->vel_x = -wk->vel_x;
+    }
+    wk->unk_144 = (((s32 *)pshl1d_damage_tbl)[wk->unk_142]);
+    M2C_FIELD(wk, s16 *, 0x146) = (s16) wk->unk_144;
+    pshl_tbl_set((s32) wk, (s32) wk->unk_142);
+    wk->unk_154[0] = 0;
+    wk->unk_155 = 0;
+    wk->unk_156 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl1d", pshl1d_02_mov);
 
@@ -113,7 +142,34 @@ void pshl1d_04_move(PLW *wk) {
     pshl1d_04_jmp_tbl__133[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl1d", pshl1d_04_int);
+void pshl1d_04_int();
+void pshl1d_04_int(PLW *wk) {
+    PLW *temp_s0;
+    s32 var_v0;
+
+    temp_s0 = wk->owner;
+    wk->unk_020 = 2;
+    pshl1d_00_int(wk);
+    if (temp_s0->dir == 0) {
+        wk->vel_x = -wk->vel_x;
+        var_v0 = fptosi((f32) temp_s0->pos_x - (73.0f * temp_s0->unk_048));
+    } else {
+        var_v0 = fptosi((f32) temp_s0->pos_x + (73.0f * temp_s0->unk_048));
+    }
+    wk->pos_x = (s16) var_v0;
+    wk->pos_y = fptosi((f32) temp_s0->pos_y + (52.0f * temp_s0->unk_04C));
+    wk->vel_x = (((s32 *)pshl1d_02_spd_tbl)[wk->unk_142]);
+    wk->vel_y = 0;
+    if (wk->dir == 0) {
+        wk->vel_x = -wk->vel_x;
+    }
+    wk->unk_144 = (((s32 *)pshl1d_damage_tbl)[wk->unk_142]);
+    M2C_FIELD(wk, s16 *, 0x146) = (s16) wk->unk_144;
+    pshl_tbl_set((s32) wk, (wk->unk_142 + 9) & 0xFF);
+    wk->unk_154[0] = 0;
+    wk->unk_155 = 0;
+    wk->unk_156 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl1d", pshl1d_04_mov);
 

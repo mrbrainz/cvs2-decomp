@@ -110,7 +110,24 @@ void pls19_mov(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov00);
+void pls19_mov00();
+void pls19_mov00(PLW *wk) {
+    PLW *temp_s1;
+
+    temp_s1 = wk->owner;
+    if (screen_lr_ck(wk) == 0) {
+        wk->unk_005 = wk->unk_005 + 1;
+        goto block_8;
+    }
+    if (((temp_s1->unk_004 != 1) && (temp_s1->unk_005 != 1)) || (wk->pos_y < temp_s1->ground_y)) {
+        wk->unk_005 += 1;
+    }
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_005 = wk->unk_005 + 1;
+block_8:;
+    }
+    ef_char_move(wk);
+}
 
 s32 screen_lr_ck();
 void pls19_mov01();
@@ -130,7 +147,20 @@ void pls19_mov1(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov10);
+void pls19_mov10();
+void pls19_mov10(PLW *wk) {
+
+    if (screen_lr_ck(wk) == 0) {
+        wk->unk_004 = wk->unk_004 + 1;
+        goto block_4;
+    }
+    wk->vel_x -= 1;
+    if (wk->vel_x == 0) {
+        wk->unk_004 = wk->unk_004 + 1;
+block_4:;
+    }
+    ef_char_move(wk);
+}
 
 void pls19_mov11();
 void pls19_mov11(PLW *wk) {
@@ -181,7 +211,23 @@ void pls19_mov21(PLW *wk) {
     ef_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov22);
+s32 fptosi(f32);
+void pls19_mov22();
+void pls19_mov22(PLW *wk) {
+    PLW *temp_s1;
+
+    temp_s1 = wk->owner;
+    if (screen_lr_ck(wk) == 0) {
+        wk->unk_004 += 1;
+        return;
+    }
+    if (wk->dir != 0) {
+        wk->pos_x = wk->pos_x - fptosi(3.0f * temp_s1->unk_048);
+    } else {
+        wk->pos_x = wk->pos_x + fptosi(3.0f * temp_s1->unk_048);
+    }
+    ef_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls19", pls19_int3);
 
@@ -234,7 +280,22 @@ void pls19_mov31(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov32);
+void pls19_mov32();
+void pls19_mov32(PLW *wk) {
+    PLW *temp_s1;
+
+    temp_s1 = wk->owner;
+    if (screen_lr_ck(wk) == 0) {
+        wk->unk_004 += 1;
+        return;
+    }
+    if (wk->dir != 0) {
+        wk->pos_x = wk->pos_x - fptosi(3.0f * temp_s1->unk_048);
+    } else {
+        wk->pos_x = wk->pos_x + fptosi(3.0f * temp_s1->unk_048);
+    }
+    ef_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls19", pls19_int4);
 

@@ -898,7 +898,28 @@ void pl04_sp62(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp63);
+extern struct { s32 f0; s32 f1; s32 f2; s32 f3; } sp63_rate_t[];
+void pl04_sp63();
+void pl04_sp63(PLW *wk) {
+    s32 temp_a1;
+    s32 temp_a2;
+
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        wk->step += 1;
+        wk->unk_157 = 1;
+        CpSnd_pl_vo_Req(wk, 0x1D);
+        pl_jump_sd(wk);
+        wk->vel_x = sp63_rate_t[wk->unk_142].f0;
+        temp_a2 = wk->unk_142 * 0x10;
+        wk->acc_x = sp63_rate_t[wk->unk_142].f1;
+        temp_a1 = wk->unk_142 * 0x10;
+        wk->vel_y = sp63_rate_t[wk->unk_142].f2;
+        wk->acc_y = sp63_rate_t[wk->unk_142].f3;
+        rate_x_dir(wk, temp_a1, temp_a2);
+    }
+}
 
 extern u8 sp64_rate_t[];
 void pl04_sp64();
@@ -927,7 +948,27 @@ void pl04_sp65(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp66);
+extern struct { s32 f0; s32 f1; s32 f2; s32 f3; } sp66_rate_t[];
+void pl04_sp66();
+void pl04_sp66(PLW *wk) {
+    s32 temp_a1;
+    s32 temp_a2;
+
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        wk->step += 1;
+        wk->unk_157 = 1;
+        catch_out(wk, 0x58);
+        wk->vel_x = sp66_rate_t[wk->unk_142].f0;
+        temp_a2 = wk->unk_142 * 0x10;
+        wk->acc_x = sp66_rate_t[wk->unk_142].f1;
+        temp_a1 = wk->unk_142 * 0x10;
+        wk->vel_y = sp66_rate_t[wk->unk_142].f2;
+        wk->acc_y = sp66_rate_t[wk->unk_142].f3;
+        rate_x_dir(wk, temp_a1, temp_a2);
+    }
+}
 
 void pl04_sp67();
 void pl04_sp67(PLW *wk) {
@@ -1035,7 +1076,27 @@ void pl04_sp75(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp76);
+extern struct { s32 f0; s32 f1; s32 f2; s32 f3; } sp76_rate_t[];
+void pl04_sp76();
+void pl04_sp76(PLW *wk) {
+    s32 temp_a1;
+    s32 temp_a2;
+
+    pl_char_move(wk);
+    if (wk->frm_03 == 1) {
+        wk->frm_03 = 0;
+        wk->step += 1;
+        wk->unk_157 = 1;
+        catch_out(wk, 0x50);
+        wk->vel_x = sp76_rate_t[wk->unk_142].f0;
+        temp_a2 = wk->unk_142 * 0x10;
+        wk->acc_x = sp76_rate_t[wk->unk_142].f1;
+        temp_a1 = wk->unk_142 * 0x10;
+        wk->vel_y = sp76_rate_t[wk->unk_142].f2;
+        wk->acc_y = sp76_rate_t[wk->unk_142].f3;
+        rate_x_dir(wk, temp_a1, temp_a2);
+    }
+}
 
 void pl04_sp77();
 void pl04_sp77(PLW *wk) {

@@ -279,7 +279,21 @@ INCLUDE_ASM("asm/nonmatchings/body", stage_clr_check);
 
 INCLUDE_ASM("asm/nonmatchings/body", round_win_cnt_up);
 
-INCLUDE_ASM("asm/nonmatchings/body", complete_check);
+void complete_check();
+void complete_check(void *arg0) {
+
+    if (Sys->unk_03B[0x13] != 1) {
+        if (M2C_FIELD(arg0, s8 *, 0x52E) == 0) {
+            Sys->unk_13F[7] = 1;
+            Sys->unk_13F[6] = Sys->unk_13F[6] + 1;
+            goto block_5;
+        }
+    } else if (Sys->unk_03B[0xC6] == (Sys->unk_126[4] - 1)) {
+        Sys->unk_13F[7] = 1;
+        Sys->unk_13F[6] = Sys->unk_13F[6] + 1;
+block_5:;
+    }
+}
 
 void ToSelect();
 void ToSelect(void) {

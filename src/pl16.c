@@ -750,7 +750,34 @@ void pl16_sp20(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 9);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp21);
+extern struct { s32 f0; s32 f1; s32 f2; s32 f3; } sp21_rate_t[];
+void pl16_sp21();
+void pl16_sp21(PLW *wk) {
+    s32 temp_a1;
+    s32 temp_a2;
+    s8 temp_a0;
+    s8 temp_a0_2;
+
+    pl_char_move(wk);
+    temp_a0 = wk->frm_03;
+    if (temp_a0 & 2) {
+        wk->frm_03 = temp_a0 & ~2;
+        pls16_set(wk, 0, 0);
+    }
+    temp_a0_2 = wk->frm_03;
+    if (temp_a0_2 & 1) {
+        wk->frm_03 = temp_a0_2 & ~1;
+        wk->step += 1;
+        pshl16_set(wk, 0, 0);
+        wk->vel_x = sp21_rate_t[wk->unk_142].f0;
+        temp_a2 = wk->unk_142 * 0x10;
+        wk->acc_x = sp21_rate_t[wk->unk_142].f1;
+        temp_a1 = wk->unk_142 * 0x10;
+        wk->vel_y = sp21_rate_t[wk->unk_142].f2;
+        wk->acc_y = sp21_rate_t[wk->unk_142].f3;
+        rate_x_dir(wk, temp_a1, temp_a2);
+    }
+}
 
 void pl16_sp22();
 void pl16_sp22(PLW *wk) {

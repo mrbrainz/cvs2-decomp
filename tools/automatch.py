@@ -610,6 +610,16 @@ def global_view(code):
     return out if out != code else None
 
 
+def u8_tbl_word(code, cast="s32"):
+    """Uncast `*(T + E)` on an `extern u8 T[]` assigned to a word field: lbu, target lw
+    (pl*_sp* rate tables with 16-byte records, unscaled index). -> `*(s32 *)(T + E)`. None if n/a."""
+    syms = re.findall(r"^extern u8 (\w+)\[\];", code, re.M)
+    if not syms:
+        return None
+    out = re.sub(r"(?<![\w)])\*\((" + "|".join(syms) + r") \+ ", lambda m: f"*({cast} *)({m.group(1)} + ", code)
+    return out if out != code else None
+
+
 def cast_deref(code):
     """`(s32) *(T + E)` / `(s16) *(...)` on a u8 table: lbu then cast; the target loads the
     word: `*(s32 *)(T + E)` (rekka11_rate_set: byte offset premultiplied, so scaled_loads
@@ -806,6 +816,73 @@ def pair_table(code):
         n = re.sub(rf"(?:\(s32\) )?\*\({t} (?:\+ (4) )?\+ (?:\((.+?) \* 8\)|(\w+))\)", rep, n)
         if n != out and not re.search(rf"\b{t}\b(?!\[)", n.replace(f"extern u8 {t}[];", "")):
             out = n.replace(f"extern u8 {t}[];", f"extern struct {{ s32 a; s32 b; }} {t}[];")
+    return out if out != code else None
+
+
+def rec_table(code):
+    """pair_table for any record size: u8 table read as `*(T [+ K] + (E * S))`, S in 12..64,
+    K a multiple of 4 < S -> `extern struct { s32 f0; ... } T[]`, `T[E].fK/4` (%lo(T+K) base;
+    pl*_sp* 16-byte rate tables). None if n/a."""
+    out = code
+    for t in set(re.findall(r"^extern u8 (\w+)\[\];$", code, re.M)):
+        temps = {v: (e, z) for v, e, z in re.findall(r"^ +(\w+) = (.+?) \* (0x[0-9A-F]+|\d+);$", out, re.M)}
+        out0 = out
+        for v, (e, z) in temps.items():
+            out = re.sub(rf"(\*\((?:\(s32 \*\))?\(?{t} (?:\+ (?:0x[0-9A-F]+|\d+) )?\+ ){v}\b", rf"\1({e} * {z})", out)
+        pat = rf"(?:\(s32\) )?\*\((?:\(s32 \*\))?\(?{t} (?:\+ (0x[0-9A-F]+|\d+) )?\+ \((.+?) \* (0x[0-9A-F]+|\d+)\)\)?\)?"
+        ms = list(re.finditer(pat, out))
+        sizes = {int(m.group(3), 0) for m in ms}
+        if len(sizes) != 1:
+            out = out0
+            continue
+        sz = sizes.pop()
+        if sz < 12 or sz > 64 or sz % 4:
+            out = out0
+            continue
+        ok = True
+        def rep(m):
+            nonlocal ok
+            k = int(m.group(1), 0) if m.group(1) else 0
+            if k % 4 or k >= sz or m.group(0).count("(") != m.group(0).count(")"):
+                ok = False
+            return f"{t}[{m.group(2)}].f{k // 4}"
+        n = re.sub(pat, rep, out)
+        if ok and not re.search(rf"\b{t}\b(?!\[)", n.replace(f"extern u8 {t}[];", "")):
+            fields = " ".join(f"s32 f{i};" for i in range(sz // 4))
+            out = n.replace(f"extern u8 {t}[];", f"extern struct {{ {fields} }} {t}[];")
+        else:
+            out = out0
+    return out if out != code else None
+
+
+def fp_protos(code):
+    """Undeclared `fptosi(x)` / `fptoui(x)` with a float arg: the implicit K&R call promotes
+    to double (extra conversion jal); declare `s32 fptosi(f32);` (pls19_mov22). None if n/a."""
+    add = [f"{'s32' if f == 'fptosi' else 'u32'} {f}(f32);" for f in ("fptosi", "fptoui")
+           if re.search(rf"\b{f}\(", code) and not re.search(rf"^[^=\n]*\b{f}\([^)]*\);$", code, re.M)]
+    if not add:
+        return None
+    m = list(re.finditer(r"^#include .*$", code, re.M))
+    at = m[-1].end() if m else 0
+    return code[:at] + "\n" + "\n".join(add) + code[at:]
+
+
+def goto_store_sink(code):
+    """`var = E; goto block_N;` ... `var = E2; block_N: LHS = var;` (m2c merged the stores at
+    a goto label; narrow var adds dsll32/dsra32): store `LHS = E;` before each goto and in place
+    of the last `var =`, label left empty (pls19_mov10: `b` + `sb` in the delay slot). None if n/a."""
+    out = code
+    for m in list(re.finditer(r"^(block_\d+):\n(\s+)(.+?) = (\w+);\n", code, re.M)):
+        lab, ind, lhs, var = m.groups()
+        if not re.search(rf"^\s+\w[\w ]*\*?\s*{var};$", out, re.M):
+            continue
+        if f"{var} = {var}" in out or lhs.startswith(var):
+            continue
+        n = out.replace(m.group(0), f"{lab}:;\n", 1)
+        n = re.sub(rf"^(\s+){var} = (.+?);$", lambda k: f"{k.group(1)}{lhs} = {k.group(2)};", n, flags=re.M)
+        if re.search(rf"\b{var}\b", re.sub(rf"^\s+\w[\w ]*\*?\s*{var};\n", "", n, flags=re.M)):
+            continue
+        out = re.sub(rf"^\s+\w[\w ]*\*?\s*{var};\n", "", n, flags=re.M)
     return out if out != code else None
 
 
@@ -1080,7 +1157,7 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
                 if code:
                     code = ctx_decls(code, vdecl, fn)
-                for c in [code] + ([default_last(code), compound(code), field_alias(code), const_store_view(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), goto_return(code), default_else(code), ternary_if(code), hoist_ptr(code), wk_sole_arg(code), ge_gt(code), ge_gt(code, True), goto_tail(code), sink_after_else(code), drop_dup_ret(code), pair_table(code), u8_view(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
+                for c in [code] + ([default_last(code), compound(code), field_alias(code), const_store_view(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), u8_tbl_word(code), u8_tbl_word(code, "s16"), goto_return(code), default_else(code), ternary_if(code), hoist_ptr(code), wk_sole_arg(code), ge_gt(code), ge_gt(code, True), goto_tail(code), sink_after_else(code), drop_dup_ret(code), pair_table(code), rec_table(code), fp_protos(code), goto_store_sink(code), u8_view(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
                     if c is None and code is not None:
                         continue
                     if drafts is not None:

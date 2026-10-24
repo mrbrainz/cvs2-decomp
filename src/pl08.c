@@ -744,7 +744,23 @@ void pl08_sp50(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0x14);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp51);
+extern struct { s32 f0; s32 f1; s32 f2; s32 f3; } sp5_rate_t_0038CEE0[];
+void pl08_sp51();
+void pl08_sp51(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        wk->vel_x = sp5_rate_t_0038CEE0[wk->unk_142].f0;
+        wk->acc_x = sp5_rate_t_0038CEE0[wk->unk_142].f1;
+        wk->vel_y = sp5_rate_t_0038CEE0[wk->unk_142].f2;
+        wk->acc_y = sp5_rate_t_0038CEE0[wk->unk_142].f3;
+        if (wk->dir != 0) {
+            wk->vel_x = -wk->vel_x;
+            wk->acc_x = -wk->acc_x;
+        }
+    }
+}
 
 void pl08_sp52();
 void pl08_sp52(PLW *wk) {

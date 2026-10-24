@@ -60,7 +60,21 @@ INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_cam_init);
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_cam_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_mes_init);
+extern u8 dm20_01_mes_tbl[];
+void dm20_01_mes_init();
+void dm20_01_mes_init(PLW *wk) {
+    s32 var_v0;
+
+    if (M2C_FIELD(Sys, s16 *, 0xE) == 1) {
+        var_v0 = 3;
+    } else {
+        var_v0 = *(&player_work->unk_518[0x15] + (Sys->unk_03B[0xD6] * 0x5D0)) - 1;
+    }
+    M2C_FIELD(Sys, s16 *, 0xC) = 0;
+    M2C_FIELD(Sys, s16 *, 0xA) = (s16) *(s32 *)(*(s32 *)(dm20_01_mes_tbl + (var_v0 * 4)) + (M2C_FIELD(Sys, s16 *, 0xC) * 4));
+    M2C_FIELD(Sys, s8 *, 0x162) = (s8) (*(&player_work->unk_548 + (Sys->unk_03B[0xD6] * 0x5D0)) * 3);
+    nfInit(0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_mes_move);
 

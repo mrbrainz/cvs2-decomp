@@ -456,7 +456,22 @@ void pl0c_sp20(PLW *wk) {
     wk->unk_3C0[1] = (u8) wk->unk_157;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_sp21);
+extern struct { s32 f0; s32 f1; s32 f2; s32 f3; } sp21_rate_tbl[];
+void pl0c_sp21();
+void pl0c_sp21(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        pl_jump_sd(wk);
+        ef_smoke_attack_set(wk, 0x10);
+        wk->vel_x = sp21_rate_tbl[wk->unk_142].f0;
+        wk->vel_y = sp21_rate_tbl[wk->unk_142].f1;
+        wk->acc_x = sp21_rate_tbl[wk->unk_142].f2;
+        wk->acc_y = sp21_rate_tbl[wk->unk_142].f3;
+        wk->unk_3C5[1] = ((s8) wk->unk_142 * 4) + 0xC;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_sp22);
 

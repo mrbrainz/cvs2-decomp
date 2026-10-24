@@ -986,7 +986,21 @@ void pl21_sp74(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl21", pl21_sp75);
+void pl21_sp75();
+void pl21_sp75(PLW *wk) {
+
+    pl_rate_add();
+    if (wk->acc_x < 0) {
+        if (wk->vel_x < 0) {
+            wk->step = wk->step + 1;
+            goto block_5;
+        }
+    } else if (wk->vel_x > 0) {
+        wk->step = wk->step + 1;
+block_5:;
+    }
+    pl_char_move(wk);
+}
 
 void pl21_sp76();
 void pl21_sp76(PLW *wk) {
@@ -1069,7 +1083,29 @@ void pl21_spa(PLW *wk) {
     pl21_spa_tbl__776[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl21", pl21_spa0);
+extern struct { s32 f0; s32 f1; s32 f2; s32 f3; } spa0_rate__781[];
+void pl21_spa0();
+void pl21_spa0(PLW *wk) {
+    s32 temp_a0;
+    s32 var_v1;
+
+    wk->step += 1;
+    super_add(wk, 4);
+    wk->vel_y = spa0_rate__781[wk->unk_142].f2;
+    wk->acc_y = spa0_rate__781[wk->unk_142].f3;
+    temp_a0 = wk->unk_142 * 0x10;
+    var_v1 = spa0_rate__781[wk->unk_142].f0;
+    wk->acc_x = spa0_rate__781[wk->unk_142].f1;
+    if (wk->unk_022 < 0) {
+        var_v1 = -var_v1;
+        wk->vel_x = (s32) wk->vel_x >> 1;
+    }
+    if (wk->dir == 0) {
+        var_v1 = -var_v1;
+    }
+    wk->vel_x += var_v1;
+    pl_char_set(wk, 2, wk->unk_142 + 0x27);
+}
 
 void pl21_spa1();
 void pl21_spa1(PLW *wk) {

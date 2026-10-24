@@ -142,7 +142,30 @@ void type03_move_00288660(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls26", type03_int_00288680);
 
-INCLUDE_ASM("asm/nonmatchings/pls26", type03_mov_00288790);
+s32 fptosi(f32);
+void type03_mov_00288790();
+void type03_mov_00288790(void *arg0) {
+    struct { s8 p[0x27]; s8 v; } *fa_arg0_27;
+    struct { s8 p[0x42]; s16 v; } *fa_arg0_42;
+    struct { s8 p[0xb0]; s8 v; } *fa_arg0_B0;
+    struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
+    struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
+    fa_arg0_4 = (void *)arg0;
+    fa_arg0_2 = (void *)arg0;
+    fa_arg0_B0 = (void *)arg0;
+    fa_arg0_42 = (void *)arg0;
+    fa_arg0_27 = (void *)arg0;
+    ef_char_move();
+    if (M2C_FIELD(arg0, s8 *, 0xB3) < 0) {
+        fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
+        fa_arg0_2->v = 0;
+    }
+    if (fa_arg0_B0->v != 0) {
+        fa_arg0_B0->v = 0;
+        fa_arg0_27->v = 1;
+        fa_arg0_42->v = (s16) (fa_arg0_42->v + fptosi(64.0f * M2C_FIELD(arg0, f32 *, 0x4C)));
+    }
+}
 
 extern void (*pls26_ty04_tbl__164[])();
 void type04_move_00288810();

@@ -1201,7 +1201,23 @@ INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp70);
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp71);
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp72);
+extern struct { s32 f0; s32 f1; s32 f2; s32 f3; } sp72_rate_tbl__1290[];
+void pl2f_sp72();
+void pl2f_sp72(PLW *wk) {
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        wk->vel_x = sp72_rate_tbl__1290[wk->unk_022].f0;
+        wk->acc_x = sp72_rate_tbl__1290[wk->unk_022].f1;
+        wk->vel_y = sp72_rate_tbl__1290[wk->unk_022].f2;
+        wk->acc_y = sp72_rate_tbl__1290[wk->unk_022].f3;
+        if (wk->dir != 0) {
+            wk->vel_x = -wk->vel_x;
+            wk->acc_x = -wk->acc_x;
+        }
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp73);
 

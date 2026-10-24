@@ -56,7 +56,31 @@ void type_2000(PLW *wk) {
     type_2000_jp__98[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/move_284F70", move_2000);
+s32 fptosi(f32);
+extern s16 scroll_work[];
+void move_2000();
+void move_2000(PLW *wk) {
+    PLW *temp_v1;
+    s16 var_v0;
+
+    temp_v1 = wk->owner;
+    wk->unk_005 += 1;
+    wk->dir = temp_v1->dir;
+    wk->pos_x = scroll_work[0x3];
+    wk->pos_y = temp_v1->pos_y;
+    if (wk->dir != 0) {
+        var_v0 = wk->pos_x + fptosi(8.0f * temp_v1->unk_048);
+        wk->pos_x = var_v0;
+    } else {
+        var_v0 = wk->pos_x - fptosi(8.0f * temp_v1->unk_048);
+        wk->pos_x = var_v0;
+    }
+    wk->unk_0A8[1] = 0x40;
+    wk->unk_0A8[0] = 0x40;
+    wk->unk_0A8[3] = 0x40;
+    wk->unk_0A8[2] = 0x40;
+    ef_char_set(wk, M2C_FIELD(wk, u8 **, 0xBC), 2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/move_284F70", move_2001);
 
@@ -66,7 +90,29 @@ void type_3000(PLW *wk) {
     type_3000_jp__125[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/move_284F70", move_3000);
+void move_3000();
+void move_3000(PLW *wk) {
+    PLW *temp_v1;
+    s16 var_v0;
+
+    temp_v1 = wk->owner;
+    wk->unk_005 += 1;
+    wk->dir = temp_v1->dir;
+    wk->pos_x = scroll_work[0x3];
+    wk->pos_y = temp_v1->pos_y;
+    if (wk->dir != 0) {
+        var_v0 = wk->pos_x - fptosi(70.0f * temp_v1->unk_048);
+        wk->pos_x = var_v0;
+    } else {
+        var_v0 = wk->pos_x + fptosi(70.0f * temp_v1->unk_048);
+        wk->pos_x = var_v0;
+    }
+    wk->unk_0A8[1] = 0x40;
+    wk->unk_0A8[0] = 0x40;
+    wk->unk_0A8[3] = 0x40;
+    wk->unk_0A8[2] = 0x40;
+    ef_char_set(wk, M2C_FIELD(wk, u8 **, 0xBC), 3);
+}
 
 INCLUDE_ASM("asm/nonmatchings/move_284F70", move_3001);
 
@@ -76,7 +122,25 @@ void type_4000(PLW *wk) {
     type_4000_jp__153[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/move_284F70", move_4000);
+s32 fptosi(f32);
+void move_4000();
+void move_4000(PLW *wk) {
+    PLW *temp_v1;
+
+    temp_v1 = wk->owner;
+    wk->unk_005 += 1;
+    wk->dir = temp_v1->dir;
+    wk->pos_x = temp_v1->pos_x;
+    wk->pos_y = temp_v1->ground_y;
+    if (wk->dir != 0) {
+        wk->pos_x = wk->pos_x - fptosi(48.0f * temp_v1->unk_048);
+    } else {
+        wk->pos_x = wk->pos_x + fptosi(48.0f * temp_v1->unk_048);
+    }
+    wk->vel_y = 0;
+    wk->acc_y = 0x3000;
+    ef_char_set(wk, M2C_FIELD(wk, u8 **, 0xBC), 4);
+}
 
 M2C_UNK pl_rate_add_y();
 void move_4001();

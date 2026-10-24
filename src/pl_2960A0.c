@@ -61,7 +61,44 @@ void pl_furi_check(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_nige_check);
+s32 pl_nige_check();
+s32 pl_nige_check(PLW *arg0, PLW *arg1) {
+
+    if (Sys->unk_13B == 0) {
+        if (arg1->unk_144 < 0) {
+            return 0;
+        }
+        if (arg1->unk_549 == 0) {
+            if (arg1->lever_chg != 0) {
+                arg1->unk_1DA[1] = 2;
+                if (arg1->lever_chg & 0xF) {
+                    arg0->wait_timer -= 3;
+                }
+                if (arg1->lever_chg & 0x770) {
+                    arg0->wait_timer = arg0->wait_timer - 1;
+                    goto block_14;
+                }
+            }
+        } else if ((u32) (Rnd() & 0x7F) < (u8) arg1->unk_1DD) {
+            arg1->unk_1DA[1] = 2;
+            if ((u32) (Rnd() & 0x7F) < (u8) arg1->unk_1DD) {
+                arg0->wait_timer -= 3;
+            }
+            if ((u32) (Rnd() & 0x3F) < (u8) arg1->unk_1DD) {
+                arg0->wait_timer = arg0->wait_timer - 1;
+block_14:;
+            }
+        }
+        arg0->wait_timer -= 1;
+        if (arg0->wait_timer >= 0) {
+            return 0;
+        }
+        goto block_18;
+    }
+block_18:
+    arg0->wait_timer = 0;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", catch_hosei0);
 

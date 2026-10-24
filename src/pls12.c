@@ -120,7 +120,25 @@ void pls12_mov2(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls12", pls12_mov20);
+void pls12_mov20();
+void pls12_mov20(PLW *wk) {
+    PLW *temp_s1;
+
+    temp_s1 = wk->owner;
+    if (screen_lr_ck(wk) == 0) {
+        wk->unk_005 += 1;
+    } else {
+        if ((temp_s1->unk_004 != 1) && (temp_s1->unk_005 != 1)) {
+            wk->unk_004 = wk->unk_004 + 1;
+            goto block_7;
+        }
+        if ((s8) wk->frm_flags < 0) {
+            wk->unk_004 = wk->unk_004 + 1;
+block_7:;
+        }
+    }
+    ef_char_move(wk);
+}
 
 void pls12_mov21();
 void pls12_mov21(PLW *wk) {

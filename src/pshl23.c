@@ -24,7 +24,35 @@ void pshl23_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl23", pshl23_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl23", pshl23_mov);
+void pshl23_mov();
+void pshl23_mov(PLW *wk) {
+    PLW *temp_s0;
+    s16 temp_a0;
+
+    temp_s0 = wk->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        shell_char_move(wk);
+        if (wk->frm_03 == 0) {
+            wk->pos_fx_x += wk->vel_x;
+            wk->pos_fx_y += wk->vel_y;
+        }
+        if (screen_lr_ck(wk) == 0) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+            return;
+        }
+        temp_a0 = wk->timer;
+        wk->timer = temp_a0 - 1;
+        if (temp_a0 <= 0) {
+            wk->unk_004 = wk->unk_004 + 1;
+            goto block_9;
+        }
+        if (wk->pos_y < temp_s0->ground_y) {
+            wk->unk_004 = wk->unk_004 + 1;
+block_9:;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl23", pshl23_die);
 
