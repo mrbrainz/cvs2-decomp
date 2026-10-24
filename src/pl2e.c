@@ -7,7 +7,13 @@ extern void (*pl2e_appear_tbl__84[])();
 void pl2e_appear();
 void em2e_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_init);
+void pl2e_init();
+void pl2e_init(PLW *wk) {
+    PLW *hp_opp = wk->opp;
+    wk->unk_196[0] = 1;
+    wk->unk_3C7 = (u8) hp_opp->unk_518[0x16];
+    efct2e_set();
+}
 
 extern void (*pl2e_win_tbl__42[])();
 void pl2e_win();

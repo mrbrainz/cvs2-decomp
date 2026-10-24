@@ -26,7 +26,16 @@ void type00_mov_002880B0(PLW *wk) {
     type00_mov_tbl__66[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls26", ty00_m00_002880D0);
+void ty00_m00_002880D0();
+void ty00_m00_002880D0(PLW *wk) {
+    u8 *temp_v1;
+    PLW *hp_owner = wk->owner;
+
+    wk->unk_005 += 1;
+    wk->timer = 0x12;
+    temp_v1 = hp_owner->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x16);
+}
 
 void ty00_m01_00288100();
 void ty00_m01_00288100(PLW *wk) {
@@ -106,7 +115,15 @@ void type02_mov_002885D0(PLW *wk) {
     type02_mov_tbl__130[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls26", ty02_m00);
+void ty02_m00();
+void ty02_m00(PLW *wk) {
+    u8 *temp_v1;
+    PLW *hp_owner = wk->owner;
+
+    wk->unk_005 += 1;
+    temp_v1 = hp_owner->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x15);
+}
 
 void ty02_m01();
 void ty02_m01(PLW *wk) {

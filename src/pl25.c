@@ -242,7 +242,33 @@ void pl25_sit_p01(PLW *wk) {
     pl_atck_move();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl25", pl25_sit_k00);
+void pl25_sit_k00();
+void pl25_sit_k00(PLW *wk) {
+    u8 temp_a1;
+    PLW *hp_opp = wk->opp;
+
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml((s32) wk, 0xF);
+        break;
+    case 1:
+        pl_atck_nml((s32) wk, 0x10);
+        break;
+    case 2:
+        if (wk->lever_act & 4) {
+            wk->step = 2;
+            wk->unk_153 = 0;
+            wk->unk_159 = 0;
+            hp_opp->unk_1CE = 0;
+            pl_atck_nml((s32) wk, 0xA);
+            break;
+        }
+        pl_atck_nml((s32) wk, 0x11);
+        break;
+    }
+}
 
 void pl25_sit_k01(PLW *wk) {
     pl_atck_move();

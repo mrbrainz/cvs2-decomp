@@ -687,6 +687,29 @@ def ternary_if(code):
     return out if out != code else None
 
 
+def hoist_ptr(code):
+    """`wk->opp->f` read through a PLW pointer field -> `PLW *hp_opp = wk->opp;` at the top of
+    the function: MWCC schedules that load first (pl12_win2, pl2c_sp00). None if n/a."""
+    m = re.search(r"^(\w[^\n;]*?\b\w+\((?:PLW \*)?(\w+)[^\n]*\)) \{\n", code, re.M)
+    if not m:
+        return None
+    out = code
+    for base, f in sorted(set(re.findall(r"\b(\w+)->(opp|owner|link|shell)->", code))):
+        v = f"hp_{f}"
+        if v in out:
+            continue
+        body = out[out.index("{", m.start()):]
+        n = body.replace(f"{base}->{f}->", f"{v}->")
+        if re.search(rf"\b{base}->{f}\b", n):
+            continue  # also used bare / reassigned: leave it
+        # after the local declarations block
+        dm = re.match(r"\{\n((?: +[^\n=(]*;\n)*)", n)
+        decl = dm.group(1) if dm else ""
+        n = "{\n" + decl + f"    PLW *{v} = {base}->{f};\n" + n[len("{\n") + len(decl):]
+        out = out[:out.index("{", m.start())] + n
+    return out if out != code else None
+
+
 def pair_table(code):
     """u8 table read as 8-byte records `*(T + (E * 8))` / `*(T + 4 + (E * 8))` (or via a
     `t = E * 8;` temp): MWCC builds %lo(T+4) as the base only for a struct element, so declare
@@ -966,7 +989,7 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
                 if code:
                     code = ctx_decls(code, vdecl, fn)
-                for c in [code] + ([default_last(code), compound(code), field_alias(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), goto_return(code), default_else(code), ternary_if(code), pair_table(code), u8_view(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
+                for c in [code] + ([default_last(code), compound(code), field_alias(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), goto_return(code), default_else(code), ternary_if(code), hoist_ptr(code), pair_table(code), u8_view(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
                     if c is None and code is not None:
                         continue
                     if drafts is not None:

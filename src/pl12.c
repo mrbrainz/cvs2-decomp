@@ -39,7 +39,17 @@ void pl12_win1(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_win2);
+extern u8 win_chr_tbl__57_0038E5C0[];
+void pl12_win2();
+void pl12_win2(PLW *wk) {
+    PLW *hp_opp = wk->opp;
+    wk->step += 1;
+    if (hp_opp->unk_001 == 0x29) {
+        pl_char_set(wk, 0, 0x56);
+        return;
+    }
+    pl_char_set(wk, 0, *((u8 *)win_chr_tbl__57_0038E5C0 + wk->unk_1D9) + 0x2C);
+}
 
 void pl12_win3();
 void pl12_win3(PLW *wk) {
@@ -764,7 +774,18 @@ void pl12_sp66(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp67);
+void pl12_sp67();
+void pl12_sp67(PLW *wk) {
+    PLW *hp_opp = wk->opp;
+    if ((s8) wk->frm_flags < 0) {
+        if (wk->unk_153 != 0) {
+            hp_opp->unk_183 = 0;
+        }
+        pl_to_normal();
+        return;
+    }
+    pl_char_move(wk);
+}
 
 extern void (*pl12_sp7_tbl__631[])();
 void pl12_sp7();

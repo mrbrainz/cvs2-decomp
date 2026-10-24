@@ -417,7 +417,16 @@ void pl05_sp3(PLW *wk) {
     pl05_sp3_tbl__571[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl05", pl05_sp30);
+void pl05_sp30();
+void pl05_sp30(PLW *wk) {
+    PLW *hp_opp = wk->opp;
+    wk->step += 1;
+    wk->unk_1AF = 0;
+    wk->unk_240[5] = 1;
+    M2C_FIELD(wk, s16 *, 0x3C4) = (s16) hp_opp->pos_x;
+    M2C_FIELD(wk, s32 *, 0x3C8) = 0xA;
+    pl_char_set(wk, 2, 7);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl05", pl05_sp31);
 
@@ -554,7 +563,16 @@ void pl05_sp7(PLW *wk) {
     pl05_sp7_tbl__687[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl05", pl05_sp70);
+void pl05_sp70();
+void pl05_sp70(PLW *wk) {
+    PLW *hp_opp = wk->opp;
+    wk->step += 1;
+    wk->unk_1AF = 0;
+    wk->unk_240[5] = 1;
+    M2C_FIELD(wk, s16 *, 0x3C4) = (s16) hp_opp->pos_x;
+    M2C_FIELD(wk, s32 *, 0x3C8) = 0xA;
+    pl_char_set(wk, 2, 7);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl05", pl05_sp71);
 

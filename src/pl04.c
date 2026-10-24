@@ -49,7 +49,30 @@ void pl04_appear(PLW *wk) {
     pl04_appear_tbl__66[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_app_int);
+void pl04_app_int();
+void pl04_app_int(PLW *wk) {
+    s8 temp_v1;
+    PLW *hp_opp = wk->opp;
+
+    wk->unk_3C5[0] = 0;
+    wk->unk_020 = 0;
+    temp_v1 = hp_opp->unk_001;
+    if (temp_v1 == 0x18) {
+        wk->unk_020 = 1;
+        goto block_7;
+    }
+    if (temp_v1 == 0x23) {
+        wk->unk_020 = 2;
+        goto block_7;
+    }
+    if (Sys->unk_03B[0xD6] == wk->unk_548) {
+        pl_to_normal();
+        return;
+    }
+block_7:
+    wk->step += 1;
+    pl04_app_mov();
+}
 
 void pl04_app_mov(PLW *wk) {
     app_move_tbl__84[wk->unk_020]();

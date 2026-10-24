@@ -229,7 +229,18 @@ void pls2e_mov20(PLW *wk) {
     ef_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2e", pls2e_mov21);
+void pls2e_mov21();
+void pls2e_mov21(PLW *wk) {
+    u8 *temp_v1;
+    PLW *hp_owner = wk->owner;
+
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_005 += 1;
+        temp_v1 = hp_owner->cd->anim;
+        ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0xF);
+    }
+    ef_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2e", pls2e_mov22);
 

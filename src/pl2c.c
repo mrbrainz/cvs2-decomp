@@ -556,7 +556,15 @@ void pl2c_sp0(PLW *wk) {
     pl2c_sp0_tbl__673[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_sp00);
+void pl2c_sp00();
+void pl2c_sp00(PLW *wk) {
+    PLW *hp_opp = wk->opp;
+    wk->step += 1;
+    wk->acc_x = 0;
+    hp_opp->unk_1CE = 0;
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 0xF);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_sp01);
 

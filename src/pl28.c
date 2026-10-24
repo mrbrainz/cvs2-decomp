@@ -71,7 +71,33 @@ void pl28_appear(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl28", pl28_appear0);
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_appear1);
+void pl28_appear1();
+void pl28_appear1(PLW *wk) {
+    s32 temp_v0;
+    PLW *hp_opp = wk->opp;
+
+    if (Sys->unk_13F[3] == 0) {
+        if (wk->frm_03 != 0) {
+            wk->step += 1;
+            wk->frm_03 = 0;
+            if (hp_opp->unk_001 == 0x24) {
+                wk->timer = pl_speech(wk, 3);
+                goto block_11;
+            }
+            temp_v0 = Rnd() & 1;
+            switch (temp_v0) {                      /* irregular */
+            case 0:
+                wk->timer = pl_speech(wk, 0);
+block_11:
+                break;
+            case 1:
+                wk->timer = pl_speech(wk, 1);
+                goto block_11;
+            }
+        }
+        pl_char_move(wk);
+    }
+}
 
 void pl28_appear2();
 void pl28_appear2(PLW *wk) {
@@ -590,7 +616,16 @@ void pl28_sp53(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp54);
+void pl28_sp54();
+void pl28_sp54(PLW *wk) {
+    PLW *hp_opp = wk->opp;
+    wk->step += 1;
+    hp_opp->hitstop = 0xA;
+    ok_catch(wk);
+    pl_catch_sd(wk);
+    pl_char_set(wk, 2, wk->unk_142 + 0x19);
+    ef_pgcancel_set(wk, -0x2A, 0x44);
+}
 
 M2C_UNK catch_hosei0(PLW *);
 void pl28_sp55();

@@ -162,7 +162,13 @@ INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f2_int);
 
 INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f2_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f2_die);
+void pshl2f2_die();
+void pshl2f2_die(PLW *wk) {
+    PLW *hp_owner = wk->owner;
+    wk->unk_004 += 1;
+    wk->unk_000 = 2;
+    hp_owner->shell = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f2_ers);
 

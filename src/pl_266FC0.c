@@ -1627,7 +1627,24 @@ void pl_move42(PLW *wk) {
     pl_move4_jmp[wk->unk_001]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_move43);
+void pl_move43();
+void pl_move43(PLW *wk) {
+    s8 temp_v1;
+    PLW *hp_opp = wk->opp;
+
+    if ((wk->unk_549 == 0) && (wk->lever_trg & 0x770)) {
+        temp_v1 = hp_opp->unk_005;
+        if (temp_v1 != 4) {
+            if ((u32) (temp_v1 - 5) < 2U) {
+                goto block_5;
+            }
+        } else {
+block_5:
+            score_wait_set(wk);
+        }
+    }
+    pl_move4_jmp[wk->unk_001](wk);
+}
 
 extern void (*pl_move5_jmp[])();
 void pl_move5();

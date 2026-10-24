@@ -123,7 +123,42 @@ void pl1b_appear0(PLW *wk) {
     pl_char_set(wk, 0, 0x24);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_appear1);
+void pl1b_appear1();
+void pl1b_appear1(PLW *wk) {
+    s16 temp_v1;
+    PLW *hp_opp = wk->opp;
+
+    if (Sys->unk_13F[3] == 0) {
+        if ((s8) wk->frm_flags < 0) {
+            wk->unk_004 = 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+            wk->timer = 0;
+            wk->unk_1B4[0] = 0;
+            pl_char_set(wk, 0, 0);
+            return;
+        }
+        if (hp_opp->unk_001 == 0x25) {
+            temp_v1 = wk->timer;
+            if (temp_v1 == 0) {
+                pl_char_move(wk);
+                if (wk->frm_03 == 1) {
+                    wk->frm_03 = 0;
+                    pl_speech(wk, 5);
+                }
+            } else {
+                wk->timer = temp_v1 - 1;
+            }
+        } else {
+            pl_char_move(wk);
+            if (wk->frm_03 == 1) {
+                wk->frm_03 = 0;
+                pl_speech(wk, 0);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_atck);
 

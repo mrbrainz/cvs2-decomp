@@ -151,7 +151,13 @@ void vs10_appear0_001FEDF0(PLW *wk) {
     pl_char_set(wk, 0, 0x50);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl11", vs10_appear1_001FEE10);
+void vs10_appear1_001FEE10();
+void vs10_appear1_001FEE10(PLW *wk) {
+    PLW *hp_opp = wk->opp;
+    if ((Sys->unk_13F[3] == 0) && (hp_opp->step == 3)) {
+        wk->step += 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl11", vs10_appear2);
 
@@ -185,7 +191,14 @@ void vs10_appear4(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl11", vs0a_appear0);
 
-INCLUDE_ASM("asm/nonmatchings/pl11", vs0a_appear1);
+void vs0a_appear1();
+void vs0a_appear1(PLW *wk) {
+    PLW *hp_opp = wk->opp;
+    if ((Sys->unk_13F[3] == 0) && (hp_opp->timer2 != 0)) {
+        wk->step += 1;
+        pl_char_set(wk, 0, 0x55);
+    }
+}
 
 void vs0a_appear2();
 void vs0a_appear2(PLW *wk) {

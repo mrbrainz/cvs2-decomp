@@ -635,7 +635,16 @@ void pl08_sp34(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp35);
+void pl08_sp35();
+void pl08_sp35(PLW *wk) {
+    PLW *hp_opp = wk->opp;
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        hp_opp->unk_1D2 = 1;
+        catch_out(wk, 0x2E);
+    }
+    pl_char_move(wk);
+}
 
 extern void (*pl08_sp4_tbl__773[])();
 void pl08_sp4();
