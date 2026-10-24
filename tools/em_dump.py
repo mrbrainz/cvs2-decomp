@@ -1,0 +1,126 @@
+"""Decode CPU AI scripts (em file, em_tbl_tbl) per character. Disc-derived output: keep under assets/ or try/.
+usage: python3 tools/em_dump.py CH [CH...]   (CH decimal or 0x..)"""
+import struct, sys
+sys.path.insert(0, __import__("os").path.dirname(__file__))
+from framedata import elf_u16, elf_u32, NAMES
+from afs import entry
+
+EM_TBL_TBL = 0x003CC270
+EMLIB_LIMIT = 0x00389800
+# operand words per opcode, from the skip scanner tables (if_read*/es_read60_tbl)
+G0 = {0: 1, 4: 1, 6: 1, 7: 1, 0xd: 1, 0xe: 2, 0xf: 2}
+G1 = {0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 2, 6: 2, 7: 2, 0xb: 1, 0xc: 1}
+COND1 = {0, 1, 3, 8, 9, 0xf, 0x10, 0x12, 0x16, 0x17, 0x1a, 0x1c, 0x1d, 0x28, 0x29}
+COND = {0: "dist<={}", 1: "dist>={}", 2: "rnd 1/2", 3: "meter {:#x}", 4: "opp air", 5: "opp crouch",
+        6: "opp down/getup", 7: "opp proj active", 8: "opp proj dist<{}", 9: "opp proj dist>={}",
+        0xa: "opp hitbox live", 0xb: "opp jump fwd", 0xc: "opp jump neutral", 0xd: "opp jump back",
+        0xe: "throw range", 0xf: "level<={}", 0x10: "level>={}", 0x11: "own proj free",
+        0x12: "opp vital<{}", 0x13: "opp vital<own", 0x14: "opp rising", 0x15: "opp falling",
+        0x16: "opp height<={}", 0x17: "opp height>={}", 0x1a: "own vital<{}", 0x1b: "rnd 1/4",
+        0x1c: "opp char=={:#x}", 0x1d: "own char=={:#x}", 0x1e: "own 0x153", 0x25: "own 0x153",
+        0x26: "own CC", 0x28: "own 0x1D7=={}", 0x29: "rnd<={}/32", 0x2a: "own MAX", 0x2b: "atck_ritu roll"}
+NAMES0 = {1: "stand", 2: "crouch", 5: "normal", 6: "normal_t", 7: "approach<", 8: "react_wait", 0xa: "throw?",
+          0xb: "react_wait", 0xd: "wait", 0xe: "wait2", 0xf: "wait2b", 0x10: "throw2?", 0x11: "auto_atck0f"}
+NAMES1 = {0x18: "roll", 0x19: "fdash", 0x1a: "bdash", 0x1b: "run", 0x1c: "run_until"}
+
+
+def u16(d, o): return struct.unpack_from("<H", d, o)[0]
+def u32(d, o): return struct.unpack_from("<I", d, o)[0]
+
+
+def cond(c, args):
+    s = COND.get(c, f"cond{c:#x}")
+    return s.format(*args) if "{" in s else s
+
+
+def decode(d, o, out, limit=2000, hdr=True):
+    depth = 0
+    if hdr:
+        out.append(f"  [reset={u16(d, o)}]"); o += 2
+    for _ in range(limit):
+        if o + 2 > len(d):
+            out.append("  <eof>"); return
+        w = u16(d, o); g, s = w >> 8, w & 0xFF
+        o += 2
+        def rd(n):
+            nonlocal o
+            r = [u16(d, o + 2 * i) for i in range(n)]; o += 2 * n; return r
+        ind = "  " * (depth + 1)
+        if g == 0xFF:
+            out.append(f"{ind}END {['->attack', '->wait', '->rnd wait/attack'][s] if s < 3 else s}"); return
+        if g == 0:
+            a = rd(G0.get(s, 0)); out.append(f"{ind}{NAMES0.get(s, f'op00{s:02x}')} {a if a else ''}")
+        elif g == 1:
+            a = rd(G1.get(s, 0)); out.append(f"{ind}{NAMES1.get(s, f'move1{s:x}')} {a if a else ''}")
+        elif g == 2:
+            a = rd(3); out.append(f"{ind}act2{s:x} atk={a[0]:#06x} kind={a[1]:#06x} t={a[2]}")
+        elif g in (3, 4, 5, 0xB):
+            a = rd(1)
+            nm = {(3, 0): "attack", (3, 1): "attack_c", (3, 2): "charge", (3, 3): "max",
+                  (4, s): "special", (5, 0): "special", (5, 1): "custom_combo", (0xB, s): "throw"}.get((g, s), f"op{g:x}{s:x}")
+            out.append(f"{ind}{nm} {a[0]:#06x}")
+        elif g == 6:
+            s &= 0xF
+            if s == 0:
+                c = rd(1)[0]; a = rd(1) if c in COND1 else []
+                out.append(f"{ind}IF {cond(c, a)}"); depth += 1
+            elif s == 1:
+                out.append(f"{'  ' * depth}ELSE")
+            else:
+                depth -= 1; out.append(f"{'  ' * (depth + 1)}ENDIF")
+        elif g == 7:
+            out.append(f"{ind}{'GOTO_ATTACK' if s == 0 else 'MAYBE_ATTACK'}")
+        elif g == 8:
+            out.append(f"{ind}guard_if_needed")
+        elif g == 9:
+            a = rd(2) if s < 2 else []
+            out.append(f"{ind}" + (f"eye_enable lvl<{a[0]} bits={a[1]:#x}" if s == 0 else
+                                   f"op91 {a}" if s == 1 else f"evade {'on' if s == 2 else 'off'}"))
+        elif g == 0xA:
+            if s in (0, 1):
+                c = rd(1)[0]; a = rd(1) if c in COND1 else []
+                if s == 0: out.append(f"{ind}SEL {cond(c, a)}"); depth += 1
+                else: out.append(f"{'  ' * depth}ELIF {cond(c, a)}")
+            elif s == 2: out.append(f"{'  ' * depth}OTHERWISE")
+            elif s == 3: out.append(f"{ind}BREAK")
+            else: depth -= 1; out.append(f"{'  ' * (depth + 1)}ENDSEL")
+        elif g == 0xC:
+            s &= 0xF
+            if s == 0: out.append(f"{ind}CALL lib{rd(1)[0]}")
+            else: out.append(f"{ind}RET"); return
+        else:
+            out.append(f"{ind}?? {w:#06x} (stop)"); return
+
+
+def dump(ch):
+    d = entry(elf_u16(EM_TBL_TBL + ch * 2))
+    h = [u32(d, 4 * i) for i in range(8)]
+    out = [f"# {ch:#04x} {NAMES[ch][0]}  em file {len(d)} bytes, header {[hex(x) for x in h]}"]
+    T, A, Y, E, R, L, A2 = h[:7]
+    for t in range(4):
+        out.append(f"\n## wait tier {t}"); decode(d, T + u32(d, T + 4 * t), out)
+    for nm, base, nblk in (("attack", A, 4), ("attack_alt", A2, 4 if ch == 0x16 else 0), ("evade", Y, None)):
+        if nblk is None:  # evade blocks: count until offsets stop looking valid
+            nblk = 0
+            while nblk < 64 and 4 * (nblk + 1) <= u32(d, base) and base + u32(d, base + 4 * nblk) < len(d): nblk += 1
+        for b in range(nblk):
+            B = base + u32(d, base + 4 * b)
+            roll = list(d[B:B + 0x60])
+            out.append(f"\n## {nm} block {b}: roll col0 {roll[:32]} col20 {roll[32:64]} col40 {roll[64:96]}")
+            for i in sorted(set(roll)):
+                out.append(f"### {nm} {b} script {i}"); decode(d, base + u32(d, B + 0x60 + 4 * i), out)
+    for k in range(4):
+        out.append(f"\n## reaction kind {k}"); decode(d, E + u32(d, E + 4 * k), out)
+    out.append(f"\n## evade chance by level (popcount/32): {[bin(u32(d, R + 4 * i)).count('1') for i in range(32)]}")
+    return out, (L, d)
+
+
+if __name__ == "__main__":
+    import framedata
+    for a in sys.argv[1:]:
+        ch = int(a, 0)
+        out, (L, d) = dump(ch)
+        n = framedata.elf_u32(EMLIB_LIMIT + (ch & ~3)) >> (8 * (ch & 3)) & 0xFF
+        for i in range(n):
+            out.append(f"\n## lib {i}"); decode(d, L + u32(d, L + 4 * i), out, hdr=False)
+        print("\n".join(out))
