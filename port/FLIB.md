@@ -21,7 +21,7 @@ So the port cannot reuse any flib C: every hardware-facing call is shimmed by na
 | **Graphics: DMA/VIF/GIF** | flPS2Dma* (10), flPS2VIF1* (9), flPS2GIFSetDma, flPS2StoreImage, flUpdateSSPalette, flpsAddQueue, flps0600/0D00/0F00 (~27) | Packet building; the port replaces it, not emulates it. **flps0F00/0D00/0600 + flpsAddQueue shimmed (host_draw.c)**: they rasterise into the host frame (see Draw path); raw packets dropped. flTransSS + flCreate/ReleaseSSHandle + flUpdateSSSystem shimmed (host_ss.c, see Sprite sets); flUpdateSSPalette still a stub. |
 | **Graphics: render state/frame** | flSetRenderState (492), flGetRenderState, flPS2SendRenderState_* (5), flPS2InitRenderState, Set/GetClearColor, flBegin/EndRender, flClear, flFlip, flInitialize (688), flPS2SetDispalyXY, interrupt (~19) | **Shimmed (host_render.c)**: state globals per the asm (see Render state), host RGBA frame buffer, flFlip -> SDL2 present + 60 Hz + TmpBuff swap; GS packets (SendRenderState_*) dropped. Tested in tests/test_host_gfx.c. |
 | **Graphics: VRAM/texture** | flPS2Vram* / list mgmt (13), texture & palette handles, lock/unlock, Conv4/8to32 swizzles, flReloadTexture, flCreateTextureFromMemory, plMEMSet*ContextFromThd (~38) | **Shimmed (host_tex.c)**: Conv4/8to32 1:1 with the ELF tables; flTexture/flPalette handle tables + info/size/VRAM-block helpers per the asm; pixels kept linear in a system-memory handle (no VRAM list, no swizzle on upload); lock returns the buffer. VRAM list functions not needed. |
-| **Graphics: clay/material/matrix upload** | flPS2*Clay*, flPS2SetMaterialData*, flPS2ConvClayData (844), flPS2SetShaderParam (840), flPS2AddMatrix_00xx (25 variants, ~6.5 KB), flGetHierarchy*, motion-set handles (~55) | Model pipeline. **flCreateClayHandle/flExecuteClay/flReleaseClayHandle/flCompactClay shimmed (host_clay.c)**: VU1 replaced by a CPU transform + port_draw_triangle (see Clay pipeline). Hierarchy/motion-set handles not done. |
+| **Graphics: clay/material/matrix upload** | flPS2*Clay*, flPS2SetMaterialData*, flPS2ConvClayData (844), flPS2SetShaderParam (840), flPS2AddMatrix_00xx (25 variants, ~6.5 KB), flGetHierarchy*, motion-set handles (~55) | Model pipeline. **flCreateClayHandle/flExecuteClay/flReleaseClayHandle/flCompactClay shimmed (host_clay.c)**: VU1 replaced by a CPU transform + port_draw_triangle (see Clay pipeline). Hierarchy/motion-set handles shimmed (host_motion.c, see Hierarchy and motion sets). |
 | **Misc** | flPS2IopModuleLoad, flInitPhaseStarted/Finished, flLogOut, CS_System_Init, Palette_Init, Texture_Init, begin/end_render, main (~10) | `main` lives here. |
 | **Sound** | none | Sound is outside flib: sd*N, Tamsnd, ADXT (already separate shim groups). |
 
@@ -264,7 +264,7 @@ flPS2VIEWPROJ, q = 1/w, triangles with a vertex at w <= 0 dropped (no clipping);
 material +0x04 * light (lit: flAmbient + sum max(0, n . L_i) * flLIGHT[i]+0x04; unlit: 1), 0x80 = 1.0; texture from
 material +0x44 when kind 0x35; culled strips keep GL-front (counter-clockwise, y up) triangles; weight models use
 flMATRIX[0] only; fog and the +0x24/+0x14 material colours unused. Open: VU1 microcode (lighting formula,
-specular, clipping, cull sense), flPS2ConvClayData packet format, weight-model layout, hierarchy/motion-set handles.
+specular, clipping, cull sense), flPS2ConvClayData packet format, weight-model layout.
 
 ## Sprite sets (flTransSS) (read from asm/nonmatchings/fpcmp; shimmed in host_ss.c, tests/test_host_ss.c)
 Game callers: flMeltTrans(work, frame, pal, argb) = flmatrLoad(m, 0) + flTransSS(work+0x10, frame, m, argb, pal)
@@ -308,7 +308,30 @@ cache table 0x900, 48 texture handles, 16 palette handles} (system-memory handle
   100, 300, 585 x pal 0/3/9/15 match ss.py frame_png with palettes rotated by PAL (attr bits + pal, & 15).
   flUpdateSSPalette (`PORT_SS_PALSWAP=D,S`: palette D <- palette S of the file as ARGB8888 ctx row): matches the
   reference with pals[D] = pals[S] (frame 0 uses palette 4: D=4,S=12 changes 8452 pixels, all as expected).
+  Check scripts: try/sscheck/ (cmp.py, ref.py, sim.py; gitignored scratch).
   433's palettes 7..11 and 13..15 duplicate 1..5 (attr bits + pal wrap). No shim bugs found.
+
+## Hierarchy and motion sets (read from asm/nonmatchings/flmatmul33, flgethierarchynum, convertmodelmeshamo, plmatinit; shimmed in host_motion.c, tests/test_host_motion.c)
+Game callers: AR_set_model / AR_set_effect_model (ar, asm), per model part: flGetFrame; plGetInitMotionSetSizeFromAHI +
+plmalloc + plCreateInitMotionSetFromAHI fill a 0x18-byte descriptor on the stack; h = flCreateInitMotionSetHandle(&desc);
+flReleaseFrame; flGetHierarchy(nodes, h); nodes += flGetHierarchyNum(h) * 0x170; flReleaseInitMotionSetHandle(h). So the
+handle only lives long enough to fill the caller's node array (RootIDWork). Layouts in include/port_motion.h.
+- **flCreateInitMotionSetHandle(desc)**: set = desc+8; system handle (size = set+0xC, type 3), byte copy, returns the handle.
+  **flReleaseInitMotionSetHandle(h)**: flPS2ReleaseSystemMemory, 1. **flGetHierarchyNum(h)**: 0 if no buffer, else s16 set+2.
+- **Set**: +2 s16 count, +0xC u32 size, records 0x40 at +0x10: +0 s16 -> node +4, +2 u16 -> +1A, +6 s16 child index -> +A,
+  +8 s16 sibling index -> +8, +A s16 -> +18, f32[3] at +10 / +20 (angles) / +30 (translation) -> node +12C / +138 / +144.
+- **flGetHierarchy(nodes, h)**: per node: +6 = count, +8/+A = -1, +10/+14/+1C/+120/+124 = 0, plmatInit(+60); then
+  flGetHierarchyData(node, set, i): local +60 = plmatInit, plmatRotXYZ33(x, y, z) (= X then Y then Z on the rows, same as
+  flmatRotXYZ33; plvecRot* use double sin/cos), row 3 = translation, fields copied as above. Links: +14 = &nodes[child],
+  +10 = &nodes[sibling]. plInitPostureHierarchy(node0, identity): world +A0 = local * parent (plmatMul d = a * b), +E0 =
+  plmatInvert(world), recurse into child with world and into sibling with the same parent. Returns 1. The +12C scale is
+  copied but never applied (name UNVERIFIED); +4/+18/+1A meanings unknown.
+- **plmatInvert(d, s)**: affine inverse for rows = scaled rotation: l_i = |row i|, d[i][j] = s[j][i] / l_j^2,
+  d[3][j] = -(t . s col j / l_j) / l_j, column 3 from identity (no general 4x4 inverse).
+- Host: nodes keep the 0x170 stride (the callers step by it). Links +10/+14 are 32 bits: pointers on a 32-bit host,
+  byte offset from nodes[0] + 1 on a 64-bit host (`port_hier_link`). A missing buffer returns 1 without writing
+  (PS2 reads NULL). count <= 0: the PS2 still poses node 0, the host skips it. Not read: the AHI builders
+  (plGetInitMotionSetSizeFromAHI / plCreateInitMotionSetFromAHI) and how motions animate the nodes afterwards.
 
 ## Audio (host_snd.c, port_snd.h; `make sndtest [SND=n SECS=s]`, PORT_HEADLESS=1 = offline check)
 Sound is game-side sd*N (asm, sceusbkbsetreadmode TU, 0x3045B0..0x304B2C) over ADXT (CRI) for BGM and tmsndRequest (Tamsoft, IOP) for SE/voice.

@@ -4,10 +4,6 @@
 int flPS2IopModuleLoad() { PORT_STUB("flPS2IopModuleLoad"); return 0; }
 int flCreateTextureFromTIM2_2() { PORT_STUB("flCreateTextureFromTIM2_2"); return 0; }
 int flMeltTrans() { PORT_STUB("flMeltTrans"); return 0; }
-int flCreateInitMotionSetHandle() { PORT_STUB("flCreateInitMotionSetHandle"); return 0; }
-int flGetHierarchy() { PORT_STUB("flGetHierarchy"); return 0; }
-int flGetHierarchyNum() { PORT_STUB("flGetHierarchyNum"); return 0; }
-int flReleaseInitMotionSetHandle() { PORT_STUB("flReleaseInitMotionSetHandle"); return 0; }
 int flMeltTransUpdate() { PORT_STUB("flMeltTransUpdate"); return 0; }
 int flMeltTransInitialize() { PORT_STUB("flMeltTransInitialize"); return 0; }
 int flMeltTransChangeData() { PORT_STUB("flMeltTransChangeData"); return 0; }
