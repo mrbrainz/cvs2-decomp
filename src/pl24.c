@@ -148,7 +148,16 @@ void vs28_appear0(PLW *wk) {
     pl_char_set(wk, 0, 0x50);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", vs28_appear1);
+void vs28_appear1();
+void vs28_appear1(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->opp;
+    if ((temp_a1->step > 1) && (temp_a1->timer == 0)) {
+        wk->step += 1;
+        pl_char_move(wk);
+    }
+}
 
 s16 pl_speech(PLW *, M2C_UNK);
 void vs28_appear2();

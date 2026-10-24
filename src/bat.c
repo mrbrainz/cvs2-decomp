@@ -56,19 +56,40 @@ void bat_000(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_100);
+extern void (*bat_100_jp__84[])();
+void bat_100();
+void bat_100(PLW *wk) {
+    if ((wk->unk_020 > 3) && (wk->unk_004 < 2)) {
+        wk->unk_004 = 2;
+    }
+    bat_100_jp__84[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_100_init);
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_100_move);
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_200);
+extern void (*bat_200_jp__112[])();
+void bat_200();
+void bat_200(PLW *wk) {
+    if ((wk->unk_020 > 3) && (wk->unk_004 < 2)) {
+        wk->unk_004 = 2;
+    }
+    bat_200_jp__112[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_200_init);
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_200_move);
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_300);
+extern void (*bat_300_jp__148[])();
+void bat_300();
+void bat_300(PLW *wk) {
+    if ((wk->unk_020 > 3) && (wk->unk_004 < 2)) {
+        wk->unk_004 = 2;
+    }
+    bat_300_jp__148[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_300_init);
 
@@ -80,7 +101,14 @@ INCLUDE_ASM("asm/nonmatchings/bat", bat_400_init);
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_400_move);
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_500);
+extern void (*bat_500_jp__185[])();
+void bat_500();
+void bat_500(PLW *wk) {
+    if ((wk->unk_020 > 3) && (wk->unk_004 < 2)) {
+        wk->unk_004 = 2;
+    }
+    bat_500_jp__185[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_500_init);
 
@@ -108,7 +136,14 @@ INCLUDE_ASM("asm/nonmatchings/bat", bat_800_move);
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_800_die);
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_900);
+extern void (*bat_900_jp__284[])();
+void bat_900();
+void bat_900(PLW *wk) {
+    if ((wk->unk_020 > 3) && (wk->unk_004 < 2)) {
+        wk->unk_004 = 2;
+    }
+    bat_900_jp__284[wk->unk_004]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_900_init);
 

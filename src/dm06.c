@@ -24,7 +24,24 @@ INCLUDE_ASM("asm/nonmatchings/dm06", dm06_ang_set);
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_scl_set);
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_mv);
+extern void (*dm06_id_jmp__167[])();
+void dm06_mv();
+void dm06_mv(PLW *wk) {
+    s16 temp_v0;
+    s8 temp_v1;
+
+    temp_v0 = M2C_FIELD(Sys, s16 *, 0xE);
+    if (temp_v0 < 0) {
+        Push_work();
+        return;
+    }
+    temp_v1 = wk->unk_023;
+    if ((temp_v1 < 0xD) && (temp_v0 > 0x12C)) {
+        Push_work();
+        return;
+    }
+    dm06_id_jmp__167[temp_v1]();
+}
 
 extern void (*dm06_id00_jmp__180[2])();
 void dm06_id00();
@@ -138,7 +155,31 @@ void dm06_id0b(PLW *wk) {
     dm06_id0b_jmp__401[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0b_init);
+extern u8 model_work[];
+void dm06_id0b_init();
+void dm06_id0b_init(PLW *wk) {
+    PLW *var_v1;
+
+    if (Sys->unk_03B[0xC8] == 0) {
+        Push_work();
+        return;
+    }
+    dm06_id0a_init(wk);
+    if ((M2C_FIELD(Sys, s16 *, 0xE) >= wk->timer) && (Sys->unk_03B[0xD5] != 0)) {
+        if (Sys->unk_03B[0xD6] == 0) {
+            var_v1 = player_work;
+        } else {
+            var_v1 = &player_work[1];
+        }
+        if (var_v1->unk_4B3[0x28] > 1) {
+            wk->step = 0x45;
+        } else {
+            wk->step = wk->step + 1;
+        }
+        wk->unk_088 = (s16) (u8) wk->step;
+        wk->unk_02C = model_work + 0x40;
+    }
+}
 
 extern void (*dm06_id0c_jmp__427[2])();
 void dm06_id0c();

@@ -4,9 +4,37 @@
 s32 Push_work();
 void pls00_ers();
 
-INCLUDE_ASM("asm/nonmatchings/pls00", oricom_atck_ck);
+void oricom_atck_ck();
+void oricom_atck_ck(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_a0;
 
-INCLUDE_ASM("asm/nonmatchings/pls00", oricom_jatck_ck);
+    temp_s0 = wk->opp;
+    if ((wk->unk_549 == 0) && (wk->unk_15A > 1) && (wk->unk_240[5] == 0) && ((wk->unk_153 != 0) || (wk->unk_194 != 0))) {
+        temp_a0 = wk->unk_006;
+        if ((temp_a0 != 9) && (wk->unk_157 == 0) && (special_req_ck(temp_a0) == 0) && (wk->alpha == 1.0f) && (wk->unk_15E == 0) && (temp_s0->unk_15E == 0) && (pl_atck_ck(wk) == 1)) {
+            if (wk->unk_194 != 0) {
+                wk->atck_btn = wk->lever_trg;
+            }
+            if (wk->unk_157 == 0) {
+                pl_atck_set(wk);
+            }
+        }
+    }
+}
+
+void oricom_jatck_ck();
+void oricom_jatck_ck(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->opp;
+    if ((wk->unk_549 == 0) && (wk->unk_15A > 1) && (wk->unk_240[5] == 0) && ((wk->unk_153 != 0) || (wk->unk_194 != 0)) && (special_req_ck() == 0) && (wk->alpha == 1.0f) && (wk->unk_15E == 0) && (temp_s0->unk_15E == 0) && (pl_atck_ck(wk) == 1)) {
+        if (wk->unk_194 != 0) {
+            wk->atck_btn = wk->lever_trg;
+        }
+        pl_jatck_set(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls00", pls00_set);
 

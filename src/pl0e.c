@@ -905,7 +905,26 @@ void pl0e_sp073(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_sp074);
+extern s32 scroll_work[];
+void pl0e_sp074();
+void pl0e_sp074(PLW *wk) {
+    s32 var_v1;
+
+    pl_jump_sub();
+    var_v1 = wk->pos_fx_x - scroll_work[0x1];
+    if (var_v1 < 0) {
+        var_v1 = -var_v1;
+    }
+    if (var_v1 > 0xA00000) {
+        wk->unk_022 = 1;
+        if (var_v1 > 0x1800000) {
+            wk->step += 1;
+            wk->unk_022 = 0;
+            wk->timer = 4;
+        }
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_sp075);
 

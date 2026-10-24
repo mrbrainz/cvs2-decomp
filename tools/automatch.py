@@ -731,6 +731,20 @@ def wk_sole_arg(code):
     return out if out != code else None
 
 
+def ge_gt(code, le=False):
+    """`x >= N` -> `x > N-1` (le: `x <= N` -> `x < N+1`): m2c canonicalises to >=, but MWCC
+    emits `slti at` + bnez for the > form and `slti v0` for >= (bat_100, dm06_mv). None if n/a."""
+    def num(t):
+        return int(t, 16) if t.lower().lstrip("-").startswith("0x") else int(t)
+    def fmt(v, t):
+        return (hex(v) if v >= 0 else "-" + hex(-v)).replace("0x", "0x").upper().replace("0X", "0x") if "x" in t.lower() else str(v)
+    if le:
+        out = re.sub(r" <= (-?(?:0x[0-9A-Fa-f]+|\d+))\b", lambda m: f" < {fmt(num(m.group(1)) + 1, m.group(1))}", code)
+    else:
+        out = re.sub(r" >= (-?(?:0x[0-9A-Fa-f]+|\d+))\b", lambda m: f" > {fmt(num(m.group(1)) - 1, m.group(1))}", code)
+    return out if out != code else None
+
+
 def pair_table(code):
     """u8 table read as 8-byte records `*(T + (E * 8))` / `*(T + 4 + (E * 8))` (or via a
     `t = E * 8;` temp): MWCC builds %lo(T+4) as the base only for a struct element, so declare
@@ -1010,7 +1024,7 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
                 if code:
                     code = ctx_decls(code, vdecl, fn)
-                for c in [code] + ([default_last(code), compound(code), field_alias(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), goto_return(code), default_else(code), ternary_if(code), hoist_ptr(code), wk_sole_arg(code), pair_table(code), u8_view(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
+                for c in [code] + ([default_last(code), compound(code), field_alias(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), goto_return(code), default_else(code), ternary_if(code), hoist_ptr(code), wk_sole_arg(code), ge_gt(code), ge_gt(code, True), pair_table(code), u8_view(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
                     if c is None and code is not None:
                         continue
                     if drafts is not None:

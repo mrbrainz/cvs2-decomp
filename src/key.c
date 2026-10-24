@@ -281,7 +281,21 @@ void cmd_exit(void) {
 
 INCLUDE_ASM("asm/nonmatchings/key", cmd_henkan);
 
-INCLUDE_ASM("asm/nonmatchings/key", cmd_muhenkan);
+extern u8 kouho[];
+extern u8 kouzoku[];
+M2C_UNK apiask_38_FirstHenkanToHira(u8 *, u8 *);
+M2C_UNK kata_kouho_set();
+void cmd_muhenkan();
+void cmd_muhenkan(void) {
+    if (M2C_FIELD(kb, s32 *, 0x5C) > 1) {
+        apiask_38_FirstHenkanToHira(kouho, kouzoku);
+        kata_kouho_set();
+        return;
+    }
+    if (M2C_FIELD(kb, s32 *, 0x58) == 1) {
+        M2C_FIELD(kb, s32 *, 0x58) = apiask_21_NextKouho(kouho, kouzoku);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", cmd_next_bun);
 
@@ -291,9 +305,39 @@ INCLUDE_ASM("asm/nonmatchings/key", cmd_kakutei_all);
 
 INCLUDE_ASM("asm/nonmatchings/key", cmd_komoji);
 
-INCLUDE_ASM("asm/nonmatchings/key", cmd_dakuten);
+s32 dakuten_ck(s32);
+extern s32 ten_moji;
+void cmd_input();
+void cmd_dakuten();
+void cmd_dakuten(void) {
+    if (M2C_FIELD(kb, u8 *, 0x4C) == 0) {
+        if (inp_mode_get() > 1) {
+            cmd_input();
+            return;
+        }
+        if (dakuten_ck(ten_moji) == 0) {
+            cmd_input();
+            return;
+        }
+        kmj_kill();
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/key", cmd_handakuten);
+extern s32 maru_moji;
+void cmd_handakuten();
+void cmd_handakuten(void) {
+    if (M2C_FIELD(kb, u8 *, 0x4C) == 0) {
+        if (inp_mode_get() > 1) {
+            cmd_input();
+            return;
+        }
+        if (dakuten_ck(maru_moji) == 0) {
+            cmd_input();
+            return;
+        }
+        kmj_kill();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", cmd_delete);
 
@@ -361,7 +405,7 @@ void key_space(s32 arg0) {
     }
 }
 
-M2C_UNK cmd_dakuten();
+void cmd_dakuten();
 void key_dakuten();
 void key_dakuten(void) {
     if (M2C_FIELD(kb, u8 *, 0x4C) == 0) {
@@ -373,7 +417,7 @@ void key_dakuten(void) {
     }
 }
 
-M2C_UNK cmd_handakuten();
+void cmd_handakuten();
 void key_handakuten();
 void key_handakuten(void) {
     if (M2C_FIELD(kb, u8 *, 0x4C) == 0) {
@@ -556,7 +600,7 @@ void key_henkan(void) {
     }
 }
 
-M2C_UNK cmd_muhenkan();
+void cmd_muhenkan();
 void key_muhenkan();
 void key_muhenkan(void) {
     if ((zenkaku_ck() != 0) && (inbuf[0] != 0)) {

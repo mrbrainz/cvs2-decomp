@@ -92,7 +92,21 @@ INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_over);
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", to_game_init);
 
-INCLUDE_ASM("asm/nonmatchings/pl_19DC50", to_continue_init);
+void to_continue_init();
+void to_continue_init(PLW *wk) {
+    s8 temp_v0;
+
+    temp_v0 = wk->unk_4B3[0x26] + 1;
+    wk->unk_4B3[0x26] = temp_v0;
+    if ((s8) temp_v0 > 0x9) {
+        wk->unk_4B3[0x26] = 9;
+    }
+    wk->unk_558[0x16] = 0;
+    M2C_FIELD(wk, s32 *, 0x530) = (s32) M2C_FIELD(wk, s32 *, 0x4E8);
+    wk->unk_4B3[0x28] = 0;
+    M2C_FIELD(wk, s16 *, 0x546) = 0;
+    cont_nando();
+}
 
 void to_attend_sub();
 void to_attend_sub(PLW *wk) {

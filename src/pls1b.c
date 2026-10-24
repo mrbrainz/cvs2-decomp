@@ -211,7 +211,23 @@ void pls1b_mov7(PLW *wk) {
     pls1b_mov7_tbl__300[wk->unk_005](wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_mov7_00);
+void pls1b_mov7_00();
+void pls1b_mov7_00(PLW *wk) {
+    s8 temp_v0;
+    u8 *temp_v1;
+    PLW *hp_owner = wk->owner;
+
+    if ((s8) wk->frm_flags < 0) {
+        temp_v0 = wk->unk_020 + 1;
+        wk->unk_020 = temp_v0;
+        if ((s8) temp_v0 > 0x2E) {
+            wk->unk_020 = 0x15;
+        }
+        temp_v1 = hp_owner->cd->anim;
+        ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (s32) wk->unk_020);
+    }
+    ef_char_move(wk);
+}
 
 void pls1b_mov7_01(void *a0) {
     void *temp_a1;

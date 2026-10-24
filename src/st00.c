@@ -125,4 +125,21 @@ INCLUDE_ASM("asm/nonmatchings/st00", st00_0c_move);
 
 INCLUDE_ASM("asm/nonmatchings/st00", st00_0d_move);
 
-INCLUDE_ASM("asm/nonmatchings/st00", st00_0e_move);
+void st00_0e_move();
+void st00_0e_move(void *arg0) {
+    struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
+    struct { s8 p[0x22]; s8 v; } *fa_arg0_22;
+    struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
+    s16 temp_v1;
+
+    fa_arg0_2 = (void *)arg0;
+    fa_arg0_22 = (void *)arg0;
+    fa_arg0_1C = (void *)arg0;
+    fa_arg0_2->v = (s8) fa_arg0_22->v;
+    temp_v1 = fa_arg0_1C->v + 1;
+    fa_arg0_1C->v = temp_v1;
+    if ((s16) temp_v1 > 0x3C) {
+        fa_arg0_1C->v = 0;
+        fa_arg0_22->v = (s8) (1 - fa_arg0_22->v);
+    }
+}

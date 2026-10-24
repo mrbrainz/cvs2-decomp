@@ -21,6 +21,7 @@ void pl_mv020();
 void pl_dm23();
 void pl_com_clr();
 #include "m2c.h"
+void dm_down0();
 void pl_to_clr();
 void pl_move21();
 void pl_dm24();
@@ -784,7 +785,20 @@ void dm_ashi(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_down);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_down0);
+extern u8 dm_down0_tbl[];
+void dm_down0(PLW *wk) {
+    wk->unk_186[0] = 4;
+    wk->unk_157 = -1;
+    if ((s32) (u8) wk->unk_18B > 0xF) {
+        dm_down_init();
+        return;
+    }
+    if (land_pos_ck((s32) wk) == 1) {
+        land_pos_set(wk);
+    }
+    wk->unk_183 += 1;
+    pl_char_set(wk, 1, (s32) *((u8 *)dm_down0_tbl + (u8) wk->unk_18B));
+}
 
 void dm_vec0();
 void dm_vec0(PLW *wk) {
