@@ -840,7 +840,29 @@ void pl1a_sp7(PLW *wk) {
     catch_hosei0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_sp70);
+void pl1a_sp70();
+void pl1a_sp70(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1AF = 0;
+    super_add(wk, 4);
+    if (wk->unk_142 == 0) {
+        wk->vel_x = 0x30000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x80000;
+        wk->acc_y = -0x8000;
+    } else {
+        wk->vel_x = 0x40000;
+        wk->acc_x = 0;
+        wk->vel_y = 0xA0000;
+        wk->acc_y = -0x8000;
+    }
+    if (wk->dir == 0) {
+        wk->vel_x = -wk->vel_x;
+        wk->acc_x = -wk->acc_x;
+    }
+    wk->unk_157 = 1;
+    pl_char_set(wk, 2, 0x19);
+}
 
 void pl1a_sp71();
 void pl1a_sp71(PLW *wk) {

@@ -274,7 +274,22 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov08_01_00);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov08_01_01);
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov08_01_02);
+void ce_work_mov08_01_02();
+void ce_work_mov08_01_02(void *arg0) {
+    s32 var_v1;
+
+    var_v1 = 0x3F800000;
+    if (color_edit_work[0x2] != 1) {
+        var_v1 = 0x3F000000;
+        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F000000;
+        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F000000;
+        M2C_FIELD(arg0, s32 *, 0x64) = var_v1;
+    } else {
+        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
+        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F800000;
+        M2C_FIELD(arg0, s32 *, 0x64) = var_v1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov09);
 

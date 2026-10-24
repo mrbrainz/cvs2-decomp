@@ -132,7 +132,26 @@ void exp10_int(PLW *wk) {
     wk->unk_025[2] = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls10", pls10_mov);
+void pls10_mov();
+void pls10_mov(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_a0;
+
+    temp_s0 = wk->owner;
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+        return;
+    }
+    if ((temp_s0->unk_004 == 1) && (temp_s0->unk_005 == 0) && ((temp_a0 = temp_s0->unk_006, (temp_a0 == 7)) || (temp_a0 == 8))) {
+        ef_char_move(wk);
+        wk->pos_x = temp_s0->pos_x;
+        return;
+    }
+    wk->unk_004 += 1;
+block_8:
+    wk->unk_002 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls10", pls10_fr_1_mov);
 

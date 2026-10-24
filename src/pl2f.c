@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl2f_spb1();
 void pl2f_sp81();
 void pl2f_special();
 void pl2f_spb0();
@@ -1368,7 +1369,38 @@ void pl2f_spb0(PLW *wk) {
     pl_char_set(wk, 2, 8);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_spb1);
+void pl2f_spb1(PLW *wk) {
+    s32 var_a2;
+
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 = 1;
+        wk->unk_005 = 0;
+        wk->unk_006 = 3;
+        wk->step = 1;
+        wk->unk_157 = 1;
+        wk->unk_1B7 = 0;
+        if (wk->unk_022 < 0) {
+            wk->vel_x = 0x78000;
+            wk->vel_y = 0x74000;
+            wk->acc_x = -0x500;
+            var_a2 = 0xB;
+            wk->acc_y = -0x5A00;
+        } else {
+            wk->vel_x = -0x78000;
+            wk->vel_y = 0x70000;
+            wk->acc_x = 0x500;
+            var_a2 = 0xA;
+            wk->acc_y = -0x5A00;
+        }
+        if (wk->dir != 0) {
+            wk->vel_x = -wk->vel_x;
+            wk->acc_x = -wk->acc_x;
+        }
+        pl_char_set(wk, 2, var_a2);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 extern void (*pl2f_spc_tbl__1450[])();
 void pl2f_spc();
@@ -1719,7 +1751,45 @@ INCLUDE_ASM("asm/nonmatchings/pl2f", em2f_rnd_time);
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", em2f_rnd_atck);
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_atck_sub_ck);
+void pl2f_atck_sub_ck();
+void pl2f_atck_sub_ck(void *arg0, void *arg1) {
+    u16 temp_a0;
+
+    temp_a0 = M2C_FIELD(arg0, u16 *, 0x4FE);
+    if (temp_a0 & 0x100) {
+        M2C_FIELD(arg1, s8 *, 0) = 0;
+        M2C_FIELD(arg1, s8 *, 1) = 0;
+        return;
+    }
+    if (temp_a0 & 0x200) {
+        M2C_FIELD(arg1, s8 *, 0) = 1;
+        M2C_FIELD(arg1, s8 *, 1) = 0;
+        return;
+    }
+    if (temp_a0 & 0x400) {
+        M2C_FIELD(arg1, s8 *, 0) = 2;
+        M2C_FIELD(arg1, s8 *, 1) = 0;
+        return;
+    }
+    if (temp_a0 & 0x10) {
+        M2C_FIELD(arg1, s8 *, 0) = 0;
+        M2C_FIELD(arg1, s8 *, 1) = 1;
+        return;
+    }
+    if (temp_a0 & 0x20) {
+        M2C_FIELD(arg1, s8 *, 0) = 1;
+        M2C_FIELD(arg1, s8 *, 1) = 1;
+        return;
+    }
+    if (temp_a0 & 0x40) {
+        M2C_FIELD(arg1, s8 *, 0) = 2;
+        M2C_FIELD(arg1, s8 *, 1) = 1;
+        return;
+    }
+    M2C_FIELD(arg1, s8 *, 0) = 0;
+block_18:
+    M2C_FIELD(arg1, s8 *, 1) = 0;
+}
 
 s32 pl2f_jlv_k1_ck();
 s32 pl2f_jlv_k1_ck(void *arg0) {

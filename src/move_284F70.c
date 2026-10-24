@@ -89,7 +89,23 @@ void move_4001(PLW *wk) {
     ef_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/move_284F70", type_5000);
+extern void (*type_5000_jp__172[])();
+void type_5000();
+void type_5000(PLW *wk) {
+    PLW *temp_s1;
+    s8 var_v1;
+
+    temp_s1 = wk->owner;
+    type_5000_jp__172[wk->unk_005](wk);
+    wk->unk_024 = temp_s1->unk_024;
+    if (wk->unk_0BC[4] != 4) {
+        var_v1 = -1;
+        wk->unk_08B = var_v1;
+    } else {
+        var_v1 = 1;
+        wk->unk_08B = var_v1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/move_284F70", move_5000);
 

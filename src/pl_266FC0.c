@@ -2110,7 +2110,26 @@ void pl_win_set(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_here_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_time_over);
+void pl_time_over();
+void pl_time_over(PLW *wk) {
+    if (Sys->unk_03B[0xD6] == wk->unk_548) {
+        wk->unk_004 = 1;
+        wk->unk_005 = 4;
+        wk->unk_006 = 0;
+        wk->step = 0;
+    } else {
+        wk->unk_004 = 1;
+        wk->unk_005 = 5;
+        wk->unk_006 = 0;
+        wk->step = 0;
+    }
+    if (wk->unk_549 == 0) {
+        wk->unk_518[0x2D] |= 1;
+    }
+    wk->unk_140 = 1;
+    wk->dir = (s8) wk->opp_dir;
+    pl_char_set(wk, 0, 0);
+}
 
 void pl_to_normal(PLW *arg0) {
     arg0->unk_004 = 1;

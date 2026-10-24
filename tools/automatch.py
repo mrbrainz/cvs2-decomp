@@ -745,6 +745,40 @@ def ge_gt(code, le=False):
     return out if out != code else None
 
 
+def goto_tail(code):
+    """`goto block_N;` where `block_N:` starts the function's last 1-3 plain statements (void
+    function) -> copy them + `return;` at the goto: MWCC puts the store in the `b` delay slot of
+    each branch only when the C repeats it (pls10_mov). None if n/a."""
+    out = code
+    for m in re.finditer(r"^(block_\d+):\n((?:    [^\n{}:]*;\n){1,3})\}\n", code, re.M):
+        lab, tail = m.group(1), m.group(2)
+        if "return" in tail or "goto" in tail:
+            continue
+        def rep(g):
+            ind = g.group(1)
+            stm = "".join(ind + l.strip() + "\n" for l in tail.splitlines())
+            return stm + ind + "return;"
+        n = re.sub(rf"^( +)goto {lab};", rep, out, flags=re.M)
+        if n != out:
+            out = n
+    return out if out != code else None
+
+
+def sink_after_else(code):
+    """`if (c) { A } else { B } S;` -> `if (c) { A S } else { B S }` for the first simple
+    statement S after a brace-free if/else: MWCC fills each branch's `b` delay slot with S only
+    when it is repeated (pl_time_over). Applies to the first such site. None if n/a."""
+    pat = (r"^( +)if \(([^\n]*)\) \{\n((?:\1    [^\n{}]*\n)+)\1\} else \{\n((?:\1    [^\n{}]*\n)+)"
+           r"\1\}\n\1([^\n{}]*;)\n")
+    m = re.search(pat, code, re.M)
+    if not m or re.match(r"(return|goto|if|while|for|switch)\b", m.group(5)):
+        return None
+    ind, st = m.group(1), m.group(5)
+    rep = (f"{ind}if ({m.group(2)}) {{\n{m.group(3)}{ind}    {st}\n{ind}}} else {{\n"
+           f"{m.group(4)}{ind}    {st}\n{ind}}}\n")
+    return code[:m.start()] + rep + code[m.end():]
+
+
 def pair_table(code):
     """u8 table read as 8-byte records `*(T + (E * 8))` / `*(T + 4 + (E * 8))` (or via a
     `t = E * 8;` temp): MWCC builds %lo(T+4) as the base only for a struct element, so declare
@@ -1024,7 +1058,7 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
                 if code:
                     code = ctx_decls(code, vdecl, fn)
-                for c in [code] + ([default_last(code), compound(code), field_alias(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), goto_return(code), default_else(code), ternary_if(code), hoist_ptr(code), wk_sole_arg(code), ge_gt(code), ge_gt(code, True), pair_table(code), u8_view(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
+                for c in [code] + ([default_last(code), compound(code), field_alias(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), goto_return(code), default_else(code), ternary_if(code), hoist_ptr(code), wk_sole_arg(code), ge_gt(code), ge_gt(code, True), goto_tail(code), sink_after_else(code), pair_table(code), u8_view(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
                     if c is None and code is not None:
                         continue
                     if drafts is not None:

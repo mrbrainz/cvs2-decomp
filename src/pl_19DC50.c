@@ -66,7 +66,24 @@ void ne_flash_reset(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", ne_to_end);
 
-INCLUDE_ASM("asm/nonmatchings/pl_19DC50", rename_sub);
+void rename_sub();
+void rename_sub(PLW *wk) {
+    s8 var_v1;
+
+    if (Rnd() & 1) {
+        wk->unk_558[0x18] = 2;
+        var_v1 = 0xF;
+        wk->unk_558[0x19] = 0;
+        wk->unk_558[0x1A] = var_v1;
+    } else {
+        wk->unk_558[0x18] = 2;
+        wk->unk_558[0x19] = 0xE;
+        var_v1 = 0xC;
+        wk->unk_558[0x1A] = var_v1;
+    }
+    wk->unk_558[0x1B] = 0x2A;
+    wk->unk_550[3] = 7;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", rename_sub2);
 

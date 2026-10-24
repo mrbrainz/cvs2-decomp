@@ -450,7 +450,22 @@ INCLUDE_ASM("asm/nonmatchings/cmd", cmd_ck_shot);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", charge_check);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", chg_ck_init);
+M2C_UNK chg_ck_move();
+void chg_ck_init();
+void chg_ck_init(void *arg0, void *arg1, u8 *arg2) {
+    u8 var_v0;
+
+    M2C_FIELD(arg1, s8 *, 1) = 0;
+    M2C_FIELD(arg1, s8 *, 0) = (s8) (M2C_FIELD(arg1, s8 *, 0) + 1);
+    if (M2C_FIELD(arg0, s16 *, 0x15A) == 0) {
+        var_v0 = *arg2;
+        M2C_FIELD(arg1, u8 *, 3) = var_v0;
+    } else {
+        var_v0 = 1;
+        M2C_FIELD(arg1, u8 *, 3) = var_v0;
+    }
+    chg_ck_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/cmd", chg_ck_move);
 

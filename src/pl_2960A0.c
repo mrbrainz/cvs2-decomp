@@ -266,7 +266,21 @@ s32 pshl_hit_stop_ck(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_dash);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_dash0);
+void rate_dash0();
+void rate_dash0(PLW *wk) {
+    s16 var_v1;
+
+    wk->step += 1;
+    wk->unk_1B7 = 0;
+    wk->unk_157 = 0;
+    if (wk->unk_022 == 1) {
+        var_v1 = 2;
+        wk->timer = var_v1;
+    } else {
+        var_v1 = 3;
+        wk->timer = var_v1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_dash1);
 
