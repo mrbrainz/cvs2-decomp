@@ -65,7 +65,32 @@ void nage_kami(PLW *wk) {
     nage_kami_tbl__1024[(u8) wk->unk_3C5[0]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/nage_1D1150", nage_kami00);
+void nage_kami00();
+void nage_kami00(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->opp;
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        ef_phit_set(wk, -0x44, 0x59);
+        CpSnd_cm_vo_Req(wk, 0x14);
+        if (wk->timer == 0) {
+            wk->timer = 1;
+            catch_dm_calc3(wk, 0x6D);
+        } else {
+            catch_dm_calc3(wk, 0x6E);
+        }
+        if ((temp_s0->unk_144 <= 0) || (wk->timer2 != 0)) {
+            (*(u8 *)&wk->unk_3C5[0]) += 1;
+            pl_char_set(wk, 2, 0x2F);
+        }
+    }
+    pl_furi_check(wk);
+    if (pl_nige_check(wk, temp_s0) == 1) {
+        wk->timer2 = 1;
+    }
+}
 
 void nage_kami01();
 void nage_kami01(PLW *wk) {

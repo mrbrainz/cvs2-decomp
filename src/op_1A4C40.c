@@ -65,7 +65,22 @@ void option_menu_return(void) {
 
 INCLUDE_ASM("asm/nonmatchings/op_1A4C40", game_option_move);
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", restore_game_option);
+extern s8 CS_Option_Work[];
+extern s8 game_option_buff[];
+void restore_game_option();
+void restore_game_option(void) {
+    CS_Option_Work[0x0] = game_option_buff[0];
+    CS_Option_Work[0x1] = (s8) game_option_buff[1];
+    CS_Option_Work[0x40] = (s8) game_option_buff[2];
+    CS_Option_Work[0x41] = (s8) game_option_buff[3];
+    CS_Option_Work[0x2] = (s8) game_option_buff[4];
+    CS_Option_Work[0x3] = (s8) game_option_buff[5];
+    CS_Option_Work[0x8] = (s8) game_option_buff[6];
+    CS_Option_Work[0x9] = (s8) game_option_buff[7];
+    CS_Option_Work[0x42] = (s8) game_option_buff[8];
+    CS_Option_Work[0x43] = (s8) game_option_buff[9];
+    CS_Option_Work[0xa] = (s8) game_option_buff[10];
+}
 
 s32 AutoSave();
 void cs_option_03();

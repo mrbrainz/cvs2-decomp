@@ -112,7 +112,31 @@ INCLUDE_ASM("asm/nonmatchings/pls22", type05_move_002868B0);
 
 INCLUDE_ASM("asm/nonmatchings/pls22", type05_int_00286920);
 
-INCLUDE_ASM("asm/nonmatchings/pls22", type05_mov_00286A60);
+void type05_mov_00286A60();
+void type05_mov_00286A60(PLW *wk) {
+    PLW *temp_s1;
+    s16 temp_v1;
+
+    temp_s1 = wk->link;
+    if ((u8) wk->owner->unk_190[2] != 0) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+        wk->unk_006 = 0;
+        wk->step = 0;
+        wk->timer = 0;
+        return;
+    }
+    if (temp_s1->unk_14E == 0) {
+        ef_char_move();
+        temp_v1 = wk->timer;
+        if (temp_v1 > 0) {
+            wk->timer = temp_v1 - 1;
+        }
+        if (temp_s1->unk_004 >= 2) {
+            wk->unk_004 += 1;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls22", type05_die);
 

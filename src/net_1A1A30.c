@@ -30,7 +30,17 @@ void CS_ConfigSet(void) {
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", CS_GameConfigSet);
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", CS_SecretOpen);
+extern s32 UsePlayer[2];
+void CS_SecretOpen();
+void CS_SecretOpen(void) {
+    UsePlayer[0] = -1;
+    UsePlayer[1] = 0xFFFF;
+    CS_Option_Work[0x4e] = 1;
+    CS_Option_Work[0x4f] = 1;
+    CS_Option_Work[0x50] = 1;
+    CS_Option_Work[0xd] = 3;
+    CS_Option_Work[0x1f] = 3;
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", send_col_setbuffer);
 
@@ -57,7 +67,7 @@ void trading_data_set(void) {
     }
 }
 
-M2C_UNK CS_SecretOpen();
+void CS_SecretOpen();
 extern s32 ReplayWork[];
 void download_data_set();
 void download_data_set(s32 arg0, s32 *arg1) {

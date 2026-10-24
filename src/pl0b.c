@@ -1099,7 +1099,44 @@ block_11:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_spe2);
+void pl0b_spe2();
+void pl0b_spe2(PLW *wk) {
+    s16 temp_v0;
+    u16 temp_v1;
+
+    if (wk->timer2 != 0) {
+        temp_v1 = wk->lever2_trg;
+        if (temp_v1 & 0x700) {
+            wk->unk_3CA[0] = 1;
+            wk->timer2 -= 1;
+            wk->step = 4;
+        } else {
+            temp_v0 = wk->timer;
+            if (temp_v0 == 0) {
+                if (((u8) wk->unk_3CA[0] == 0) && (temp_v1 & 0x70)) {
+                    wk->step = 9;
+                    wk->vel_x = 0;
+                    wk->acc_x = 0;
+                    wk->vel_y = 0;
+                    wk->acc_y = -0x5000;
+                    CpSnd_pl_vo_Req(wk, 7);
+                    pl_char_set(wk, 0, 0x33);
+                }
+            } else {
+                wk->timer = temp_v0 - 1;
+            }
+        }
+    }
+    if (wk->vel_y < 0) {
+        wk->acc_y = -0x5000;
+    }
+    pl_rate_add_y(wk);
+    if (land_pos_ck((s32) wk) == 1) {
+        pl0b_spe_land_set(wk);
+        return;
+    }
+    pl_rate_add_x(wk);
+}
 
 void pl0b_spe3();
 void pl0b_spe3(PLW *wk) {
@@ -1146,7 +1183,24 @@ void pl0b_spe7(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_spe8);
+void pl0b_spe8();
+void pl0b_spe8(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->vel_y < 0) {
+        wk->acc_y = -0x5000;
+    }
+    pl_rate_add_y(wk);
+    if (land_pos_ck((s32) wk) == 1) {
+        pl0b_spe_land_set(wk);
+        return;
+    }
+    pl_rate_add_x(wk);
+    if (wk->timer2 != 0) {
+        wk->step = 2;
+        wk->unk_153 = 0;
+        pl_char_set(wk, 2, 0x2E - wk->timer2);
+    }
+}
 
 void pl0b_spe9();
 void pl0b_spe9(PLW *wk) {
@@ -1204,7 +1258,36 @@ void pl0b_nage00(PLW *wk) {
     pl_char_set(wk, 2, 2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_nage01);
+void pl0b_nage01();
+void pl0b_nage01(PLW *wk) {
+    PLW *temp_s1;
+    s16 temp_v0;
+
+    temp_s1 = wk->opp;
+    pl_furi_check(wk);
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        temp_v0 = wk->timer;
+        if (temp_v0 == 0) {
+            wk->timer = temp_v0 + 1;
+            catch_dm_calc3(wk, 3);
+        } else {
+            catch_dm_calc3(wk, 2);
+        }
+        if ((temp_s1->unk_144 <= 0) || (wk->timer2 != 0)) {
+            wk->step += 1;
+            wk->unk_157 = 1;
+            pl_char_set(wk, 2, 3);
+            return;
+        }
+        goto block_8;
+    }
+block_8:
+    if ((wk->timer != 0) && (pl_nige_check(wk, temp_s1) == 1)) {
+        wk->timer2 = 1;
+    }
+}
 
 void pl0b_nage02();
 void pl0b_nage02(PLW *wk) {

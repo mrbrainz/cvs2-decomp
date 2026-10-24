@@ -672,7 +672,32 @@ void pl23_sp52(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sp53);
+void pl23_sp53();
+void pl23_sp53(PLW *wk) {
+    s16 temp_v1;
+    s8 var_v0;
+
+    pl_char_move(wk);
+    if (wk->frm_03 == 2) {
+        wk->frm_03 = 0;
+        efct23_smoke_set(wk);
+    }
+    if (wk->frm_03 == 1) {
+        wk->frm_03 = 0;
+        temp_v1 = wk->timer - 1;
+        wk->timer = temp_v1;
+        if ((s16) temp_v1 == 0) {
+            wk->unk_153 = 0;
+            if (wk->unk_142 == 2) {
+                var_v0 = 4;
+            } else {
+                var_v0 = 6;
+            }
+            wk->step = var_v0;
+            pl_char_set(wk, 2, wk->unk_142 + 0x1F);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sp54);
 

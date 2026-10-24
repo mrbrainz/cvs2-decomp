@@ -11,7 +11,22 @@ INCLUDE_ASM("asm/nonmatchings/move_284F70", pl20_eff_set);
 
 INCLUDE_ASM("asm/nonmatchings/move_284F70", pl20_eff_main);
 
-INCLUDE_ASM("asm/nonmatchings/move_284F70", pl20_eff_init);
+void pl20_eff_init();
+void pl20_eff_init(PLW *wk) {
+    PLW *temp_a3;
+    s16 temp_a2;
+
+    temp_a3 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_a3->cd;
+    temp_a2 = temp_a3->disp_prio;
+    wk->disp_prio = temp_a2;
+    wk->dir = 0;
+    wk->unk_002 = 1;
+    wk->unk_025[1] = 4;
+    wk->unk_025[2] = 5;
+    pl20_eff_move();
+}
 
 void pl20_eff_move(PLW *wk) {
     eff_move_tbl__58_003934F0[wk->unk_020]();

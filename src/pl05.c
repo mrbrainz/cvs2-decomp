@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl05_P_nage1();
 extern void (*pl05_sp0_tbl__514[])();
 void pl05_sp0();
 void pl05_win0();
@@ -743,7 +744,35 @@ void pl05_P_nage0(PLW *wk) {
     pl05_P_nage1(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl05", pl05_P_nage1);
+void pl05_P_nage1(PLW *wk) {
+    PLW *temp_s1;
+    s16 temp_v0;
+
+    temp_s1 = wk->opp;
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        ef_phit_set(wk, -0x2E, 0x46);
+        temp_v0 = wk->timer;
+        if (temp_v0 == 0) {
+            wk->timer = temp_v0 + 1;
+            catch_dm_calc3(wk, 2);
+        } else {
+            catch_dm_calc3(wk, 3);
+        }
+        if ((temp_s1->unk_144 <= 0) || (wk->timer2 != 0)) {
+            wk->step += 1;
+            pl_char_set(wk, 2, 5);
+            return;
+        }
+        goto block_9;
+    }
+block_9:
+    pl_furi_check(wk);
+    if ((wk->timer != 0) && (pl_nige_check(wk, temp_s1) == 1)) {
+        wk->timer2 = 1;
+    }
+}
 
 void pl05_P_nage2();
 void pl05_P_nage2(PLW *wk) {

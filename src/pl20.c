@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl20_ratex_sub();
 void pl20_win0();
 extern void (*pl20_sp0_tbl__412[])();
 void pl20_sp0();
@@ -625,7 +626,15 @@ void pl20_sp85(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_ratex_sub);
+void pl20_ratex_sub(void *arg0) {
+
+    if (M2C_FIELD(arg0, s8 *, 0xA4) != 0) {
+        M2C_FIELD(arg0, s32 *, 0x3C) = M2C_FIELD(arg0, s32 *, 0x3C) + M2C_FIELD(arg0, s32 *, 0x90);
+    } else {
+        M2C_FIELD(arg0, s32 *, 0x3C) = M2C_FIELD(arg0, s32 *, 0x3C) - M2C_FIELD(arg0, s32 *, 0x90);
+    }
+    M2C_FIELD(arg0, s32 *, 0x90) = (s32) (M2C_FIELD(arg0, s32 *, 0x90) + M2C_FIELD(arg0, s32 *, 0x98));
+}
 
 void smoke_sub(PLW *wk) {
 

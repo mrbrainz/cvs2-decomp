@@ -57,7 +57,22 @@ void pshl2f0_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f0_die0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f0_die1);
+void pshl2f0_die1();
+void pshl2f0_die1(PLW *wk) {
+    PLW *temp_a2;
+
+    temp_a2 = wk->owner;
+    wk->pos_fx_y += wk->vel_y;
+    wk->vel_y += wk->acc_y;
+    if (wk->pos_y < temp_a2->ground_y) {
+        wk->unk_005 += 1;
+        wk->pos_y = temp_a2->ground_y;
+        wk->pos_y_frac = 0;
+        wk->vel_y = 0x20000;
+        wk->acc_y = -0x4000;
+    }
+    shell_char_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f0_die2);
 

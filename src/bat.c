@@ -21,7 +21,18 @@ INCLUDE_ASM("asm/nonmatchings/bat", rate_add_sub);
 
 INCLUDE_ASM("asm/nonmatchings/bat", pl0e_bat_main);
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_prio_set);
+void bat_prio_set();
+void bat_prio_set(PLW *wk) {
+    PLW *temp_a2;
+
+    temp_a2 = wk->owner;
+    wk->unk_024 = temp_a2->unk_024;
+    if (wk->unk_0BC[0x34] == 4) {
+        wk->unk_08B = temp_a2->unk_08B - 1;
+    } else {
+        wk->unk_08B = temp_a2->unk_08B + 1;
+    }
+}
 
 void bat_000();
 void bat_000(PLW *wk) {

@@ -766,7 +766,42 @@ void pl0d_sp092(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0d", pl0d_sp093);
+void pl0d_sp093();
+void pl0d_sp093(PLW *wk) {
+    s16 temp_v0;
+    s16 temp_v0_2;
+
+    temp_v0 = wk->wait_timer;
+    if (temp_v0 != 0) {
+        temp_v0_2 = temp_v0 - 1;
+        wk->wait_timer = temp_v0_2;
+        if ((s16) temp_v0_2 == 0) {
+            if (wk->dir == 0) {
+                wk->vel_x = 0x10000;
+                wk->acc_x = -0x500;
+            } else {
+                wk->vel_x = -0x10000;
+                wk->acc_x = 0x500;
+            }
+            wk->vel_y = 0x74000;
+            wk->acc_y = -0x5000;
+        }
+        pl_char_move(wk);
+        return;
+    }
+    pl_jump_sub();
+    if (land_pos_ck((s32) wk) == 1) {
+        pl0d_sp09_land_set(wk);
+        return;
+    }
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        wk->unk_1AF = 0;
+        pl_char_set(wk, 0, 0x33);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 s32 land_pos_ck(PLW *);
 M2C_UNK pl_jump_sub();

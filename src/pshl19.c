@@ -169,7 +169,27 @@ void pshl19_02_mov(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl19", pshl19_02_mov0);
+void pshl19_02_mov0();
+void pshl19_02_mov0(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->owner;
+    wk->vel_x -= 1;
+    wk->unk_048 += 0.1f * temp_a1->unk_04C;
+    wk->unk_04C += 0.1f * temp_a1->unk_04C;
+    if (wk->vel_x == 0) {
+        wk->unk_005 += 1;
+        wk->unk_048 = temp_a1->unk_048;
+        wk->unk_04C = temp_a1->unk_04C;
+    }
+    if (((u8) temp_a1->unk_190[2] != 0) || (temp_a1->unk_153 != 0)) {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+        wk->unk_002 = 0;
+    }
+    pshl19_02_pos(wk);
+    shell_char_move(wk);
+}
 
 void pshl19_02_mov1();
 void pshl19_02_mov1(PLW *wk) {

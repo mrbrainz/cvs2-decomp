@@ -704,7 +704,43 @@ void pl1b_sp73(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_sp74);
+void pl1b_sp74();
+void pl1b_sp74(PLW *wk) {
+    s16 temp_v0;
+    s16 temp_v0_2;
+
+    pl_char_move(wk);
+    wk->disp_flags = 0x20;
+    wk->alpha -= 0.05f;
+    if (wk->unk_153 == 1) {
+        temp_v0 = wk->timer - 1;
+        wk->timer = temp_v0;
+        if ((s16) temp_v0 <= 0) {
+            temp_v0_2 = wk->timer2 - 1;
+            wk->timer2 = temp_v0_2;
+            if ((s16) temp_v0_2 <= 0) {
+                wk->timer = 0x64;
+            } else {
+                wk->timer = 3;
+                catch_dm_calc(wk, wk->unk_142 + 0x4B);
+                ef_phit_sup_set(wk, -0x2B, 0x2B);
+            }
+        }
+    }
+    if (wk->alpha < 0.0f) {
+        wk->step += 1;
+        wk->disp_flags = 0;
+        wk->alpha = 1.0f;
+        pl_char_set(wk, 2, 0x1E);
+        if (wk->unk_153 == 1) {
+            pls1b_set(wk, 2);
+            CpSnd_pl_vo_Req(wk, 0x21);
+            CpSnd_pl_vo_Req(wk, 0x2C);
+        }
+    } else {
+        pl_rate_add_x(wk);
+    }
+}
 
 void pl1b_sp75();
 void pl1b_sp75(PLW *wk) {

@@ -29,7 +29,59 @@ void game_body(void) {
 
 INCLUDE_ASM("asm/nonmatchings/body", body_load);
 
-INCLUDE_ASM("asm/nonmatchings/body", body_init);
+extern s8 stage_type;
+M2C_UNK CS_PauseInit();
+M2C_UNK Pit00_set();
+M2C_UNK Pit01_set(PLW *);
+M2C_UNK Pit02_set();
+M2C_UNK PullSign();
+M2C_UNK ScrollInit();
+M2C_UNK SerifuInit();
+M2C_UNK edit_player_set(PLW *);
+M2C_UNK fog_set_stage();
+M2C_UNK round_timer_type_set();
+M2C_UNK round_work_init();
+void body_init();
+void body_init(void) {
+    Sys->unk_000[4] += 1;
+    Sys->unk_000[0x2E] = 1;
+    Sys->unk_13E = 1;
+    Sys->unk_13F[1] = 0;
+    edit_player_set(player_work);
+    edit_player_set(&player_work[1]);
+    round_work_init();
+    plt_init();
+    CS_PauseInit();
+    round_timer_type_set();
+    round_timer_set();
+    if (Sys->unk_033[6] < 2) {
+        M2C_FIELD(Sys, s16 *, 0x10E) = 0;
+    }
+    Work_chain_init(0);
+    Work_chain_init(1);
+    Work_chain_init(2);
+    Work_chain_init(3);
+    Work_chain_init(4);
+    Work_chain_init(5);
+    Work_chain_init(6);
+    Work_chain_init(8);
+    Hitck_init();
+    Player_work_init(0);
+    Player_work_init(1);
+    WorkStackClear();
+    SerifuInit();
+    camera_init(1);
+    bg_set(stage_type + 8);
+    fog_set_stage();
+    light_set_stage();
+    ScrollInit();
+    Pit01_set(player_work);
+    Pit01_set(&player_work[1]);
+    Pit00_set();
+    Pit02_set();
+    PullSign();
+    round_nando();
+}
 
 M2C_UNK com_load_set(M2C_UNK);
 void body_sync();

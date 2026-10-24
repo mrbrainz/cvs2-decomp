@@ -14,7 +14,22 @@ INCLUDE_ASM("asm/nonmatchings/load_140750", load_set);
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_stage);
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_effect);
+extern s32 RAM_FREE_WORK_START;
+extern u8 model_work[];
+M2C_UNK AR_load_texture_memory(M2C_UNK, s32);
+M2C_UNK AR_set_effect_model(u8 *, s32, s32, M2C_UNK);
+M2C_UNK AR_set_material(u8 *, s32, M2C_UNK);
+M2C_UNK poladrs_change(s32, s32);
+extern s32 RAM_COM_EFCT_START;
+void load_tex_effect();
+void load_tex_effect(void *arg0) {
+    light_set(0);
+    Meltw(RAM_FREE_WORK_START + M2C_FIELD(arg0, s32 *, 4), RAM_FREE_WORK_START);
+    poladrs_change(RAM_FREE_WORK_START + M2C_FIELD(arg0, s32 *, 0), RAM_FREE_WORK_START);
+    AR_load_texture_memory(0x850, RAM_FREE_WORK_START);
+    AR_set_material(model_work + 0x20, RAM_FREE_WORK_START + M2C_FIELD(arg0, s32 *, 0), 0x850);
+    AR_set_effect_model(model_work + 0x20, RAM_FREE_WORK_START + M2C_FIELD(arg0, s32 *, 0), RAM_COM_EFCT_START, 0x10000);
+}
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm00);
 

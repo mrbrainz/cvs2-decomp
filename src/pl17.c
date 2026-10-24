@@ -1051,7 +1051,42 @@ void em17_spa(PLW *wk) {
     catch_hosei0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl17", em17_spa4);
+void em17_spa4();
+void em17_spa4(PLW *wk) {
+    s32 temp_a0;
+
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        catch_out(wk, 0x5E);
+    }
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        pl_char_set(wk, 2, 0x38);
+        CpSnd_pl_vo_Req(wk, 0x27);
+        temp_a0 = Rnd() & 3;
+        switch (temp_a0) {                          /* irregular */
+        case 0:
+            wk->unk_020 = 0;
+            wk->timer2 = 0x64;
+            wk->step = 8;
+            return;
+        case 1:
+            wk->unk_020 = 1;
+            wk->timer2 = 0x32;
+block_13:
+            break;
+        case 2:
+            wk->unk_020 = 2;
+            wk->timer2 = 0x21;
+            goto block_13;
+        case 3:
+            wk->unk_020 = 3;
+            wk->timer2 = 0x19;
+            goto block_13;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl17", em17_spa5);
 

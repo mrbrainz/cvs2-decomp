@@ -61,7 +61,31 @@ void pshl26_00_die(PLW *wk) {
     pshl26_00_die_tbl__87[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_00_die0);
+void pshl26_00_die0();
+void pshl26_00_die0(PLW *wk) {
+    PLW *temp_s0;
+    PLW *temp_v1;
+    u8 *temp_v1_2;
+
+    temp_s0 = wk->owner;
+    temp_v1 = temp_s0->opp;
+    wk->unk_005 += 1;
+    wk->disp_flags |= 0x20;
+    if (wk->unk_14F[2] != 0) {
+        temp_v1->unk_1D6 -= 1;
+        if (temp_v1->shell == wk) {
+            temp_v1->shell = 0;
+        }
+    } else {
+        temp_s0->unk_1D6 -= 1;
+        temp_s0->shell = 0;
+    }
+    temp_v1_2 = temp_s0->cd->anim;
+    shell_char_set(wk, &temp_v1_2[M2C_FIELD(temp_v1_2, s32 *, 8)], 0xC);
+    if (wk == temp_s0->link) {
+        temp_s0->link = 0;
+    }
+}
 
 M2C_UNK shell_char_move();
 void pshl26_00_die1();
@@ -93,7 +117,30 @@ void pshl26_01_die(PLW *wk) {
     pshl26_01_die_tbl__152[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_01_die0);
+void pshl26_01_die0();
+void pshl26_01_die0(PLW *wk) {
+    PLW *temp_a2;
+    PLW *temp_a3;
+
+    temp_a2 = wk->owner;
+    temp_a3 = temp_a2->opp;
+    wk->unk_005 += 1;
+    wk->disp_flags |= 0x20;
+    wk->timer = 0xA;
+    if (wk->unk_14F[2] != 0) {
+        temp_a3->unk_1D6 -= 1;
+        if (temp_a3->shell == wk) {
+            temp_a3->shell = 0;
+        }
+    } else {
+        temp_a2->unk_1D6 -= 1;
+        temp_a2->shell = 0;
+    }
+    wk->alpha = 0.5f;
+    if (wk == temp_a2->link) {
+        temp_a2->link = 0;
+    }
+}
 
 void pshl26_01_die1();
 void pshl26_01_die1(PLW *wk) {
@@ -243,7 +290,31 @@ void pshl26_04_die(PLW *wk) {
     pshl26_04_die_tbl__385[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_04_die0);
+void pshl26_04_die0();
+void pshl26_04_die0(PLW *wk) {
+    PLW *temp_a1;
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    temp_a1 = temp_s0->opp;
+    wk->unk_005 += 1;
+    wk->timer = 1;
+    if (wk->unk_14F[2] != 0) {
+        temp_a1->unk_1D6 -= 1;
+        if (temp_a1->shell == wk) {
+            temp_a1->shell = 0;
+        }
+    } else {
+        temp_s0->unk_1D6 -= 1;
+        temp_s0->shell = 0;
+    }
+    temp_v1 = temp_s0->cd->anim;
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 0xC);
+    if (wk == temp_s0->link) {
+        temp_s0->link = 0;
+    }
+}
 
 void pshl26_04_die1();
 void pshl26_04_die1(PLW *wk) {

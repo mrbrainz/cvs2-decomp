@@ -85,7 +85,26 @@ void ty00_app01_0020DE70(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", ty00_app02_0020DEF0);
+void ty00_app02_0020DEF0();
+void ty00_app02_0020DEF0(PLW *wk) {
+    s16 temp_v1;
+    s8 temp_a0;
+
+    temp_v1 = wk->timer;
+    if (temp_v1 != 0) {
+        wk->timer = temp_v1 - 1;
+    } else {
+        pl_char_move(wk);
+    }
+    temp_a0 = wk->frm_03;
+    if (temp_a0 & 1) {
+        wk->frm_03 = temp_a0 & ~1;
+        pls16_set(wk, 4, 0);
+    }
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+    }
+}
 
 extern void (*type01_app_tbl__121[])();
 void type01_app_0020DF70();

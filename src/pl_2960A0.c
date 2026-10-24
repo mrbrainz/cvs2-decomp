@@ -44,7 +44,20 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", catch_dm_calc2);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", catch_dm_calc3);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_furi_check);
+void pl_furi_check();
+void pl_furi_check(PLW *arg0) {
+    u16 temp_v1;
+
+    temp_v1 = arg0->lever_chg;
+    if (temp_v1 != 0) {
+        if (temp_v1 & 0xF) {
+            pl_char_move(arg0);
+        }
+        if (arg0->lever_chg & 0x770) {
+            pl_char_move(arg0);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_nige_check);
 
@@ -332,7 +345,22 @@ void rate_escape(PLW *wk) {
     rate_escape_tbl__1380[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_escape0);
+void rate_escape0();
+void rate_escape0(PLW *arg0) {
+
+    arg0->unk_1B7 = 0;
+    arg0->step += 1;
+    if (arg0->unk_022 == 1) {
+        arg0->vel_x = M2C_FIELD(M2C_FIELD(arg0, void **, 0x390), s32 *, 0);
+    } else {
+        arg0->vel_x = M2C_FIELD(M2C_FIELD(arg0, void **, 0x390), s32 *, 4);
+    }
+    if (arg0->dir != 0) {
+        arg0->vel_x = -arg0->vel_x;
+    }
+    pl_char_move(arg0);
+    rate_escape1(arg0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_escape1);
 

@@ -10,7 +10,24 @@ INCLUDE_ASM("asm/nonmatchings/ex", arrow_flash_move2);
 
 INCLUDE_ASM("asm/nonmatchings/ex", extra_option_move);
 
-INCLUDE_ASM("asm/nonmatchings/ex", restore_extra_option);
+extern s8 CS_Option_Work[];
+M2C_UNK restore_extra_option2(s8, s8, s8, s8);
+extern s8 D_0046A699[];
+extern s8 extra_option_buff[];
+void restore_extra_option();
+void restore_extra_option(void) {
+    CS_Option_Work[0x44] = (s8) extra_option_buff[0];
+    CS_Option_Work[0x45] = (s8) extra_option_buff[1];
+    CS_Option_Work[0x46] = (s8) extra_option_buff[2];
+    CS_Option_Work[0x47] = (s8) extra_option_buff[3];
+    CS_Option_Work[0x48] = (s8) extra_option_buff[4];
+    CS_Option_Work[0x49] = (s8) extra_option_buff[5];
+    CS_Option_Work[0x4a] = (s8) extra_option_buff[6];
+    CS_Option_Work[0x4b] = (s8) extra_option_buff[7];
+    CS_Option_Work[0x4c] = (s8) extra_option_buff[8];
+    CS_Option_Work[0x4d] = (s8) D_0046A699[0];
+    restore_extra_option2(extra_option_buff[7], extra_option_buff[6], extra_option_buff[1], extra_option_buff[0]);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ex", restore_extra_option2);
 

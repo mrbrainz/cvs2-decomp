@@ -99,7 +99,26 @@ void cs_c_edit_07(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_xx);
+extern s8 mc_id;
+void cs_c_edit_xx();
+void cs_c_edit_xx(void) {
+    s8 temp_a0;
+    s8 temp_v1;
+
+    if (EasySelectMainMove() != 0) {
+        Sys->unk_000[4] += 1;
+        temp_a0 = Sys->unk_000[0x2D];
+        if (temp_a0 & 1) {
+            color_edit_work[0xc] = 0;
+        } else if (temp_a0 & 2) {
+            color_edit_work[0xc] = 1;
+        }
+        M2C_FIELD(Sys, s8 *, 0x162) = (s8) *(&player_work->unk_001 + (color_edit_work[0xc] * 0x5D0));
+        temp_v1 = *(&player_work->unk_001 + (color_edit_work[0xc] * 0x5D0));
+        color_edit_work[0xd] = temp_v1;
+        mc_id = temp_v1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_menu);
 
@@ -313,7 +332,14 @@ void omake_set00ini(void) {
     color_edit_work[15] = (s8) color_edit_work[13];
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", omake_set05ini);
+void omake_set05ini();
+void omake_set05ini(void) {
+    color_edit_work[0xf] = 0;
+    color_edit_work[0x6] = 0;
+    color_edit_work[0x1b] = 0;
+    color_edit_work[0x1a] = 0;
+    color_edit_work[0x19] = 0;
+}
 
 void omake_setxxini(void) {
     color_edit_work[15] = 0;

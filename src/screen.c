@@ -38,7 +38,16 @@ INCLUDE_ASM("asm/nonmatchings/screen", wipe_in00);
 
 INCLUDE_ASM("asm/nonmatchings/screen", wipe_in01);
 
-INCLUDE_ASM("asm/nonmatchings/screen", wipe_in02);
+void wipe_in02();
+void wipe_in02(void) {
+    ScreenWork[0x5] = 0;
+    ScreenWork[0x3] = 0;
+    ScreenWork[0x0] = 0;
+    if (Sys->unk_03B[0xC8] != 0) {
+        Sys->unk_000[0x2E] = 0;
+    }
+    screen_init();
+}
 
 extern void (*wipe_out_jmp__119[])();
 void screen_wipe_out();

@@ -123,7 +123,20 @@ void lobby_act_23_00(void) {
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_23_01);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_23_02);
+extern s16 dcon_tk_w[];
+extern s8 COM_R_No_1;
+M2C_UNK nwReload_LobbyChar(M2C_UNK);
+void lobby_act_23_02();
+void lobby_act_23_02(void) {
+    dcon_tk_w[0x4] = (s16) (dcon_tk_w[0x4] - 1);
+    if (dcon_tk_w[0x4] < 0) {
+        nwReload_LobbyChar(1);
+        COM_R_No_1 = 0x15;
+        COM_R_No_2 = 0;
+        COM_R_No_3 = 0;
+        screen_fade_set(-0x01000000, 0x14, 0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_24_00);
 
@@ -663,7 +676,26 @@ void lobby_act_14_01(void) {
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_14_02);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_14_03);
+extern s8 Play_Junle;
+extern s8 lobby_sound;
+M2C_UNK To_tournament_reentry(M2C_UNK);
+void lobby_act_14_03();
+void lobby_act_14_03(void) {
+    s16 temp_v1;
+
+    temp_v1 = dcon_tk_w[0x4] - 1;
+    dcon_tk_w[0x4] = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        if (Play_Junle != 0) {
+            To_tournament_reentry(3);
+            return;
+        }
+        To_TopPage();
+        bgm_play_flag = 1;
+        lobby_sound = 0;
+        CpSnd_stream_play(0x1D);
+    }
+}
 
 extern s8 COM_R_No_4;
 extern s8 COM_R_No_5;

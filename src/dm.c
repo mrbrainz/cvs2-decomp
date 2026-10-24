@@ -1372,7 +1372,40 @@ block_4:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", pshl_pl_check);
+M2C_UNK pshl_pl_hit(void *, PLW *);
+extern void *Hitck_chain_top;
+void pshl_pl_check();
+void pshl_pl_check(void) {
+    struct { s8 p[0x143]; u8 v; } *fa_var_s0_143;
+    PLW *var_s1;
+    s8 temp_a0;
+    void *var_s0;
+
+    var_s0 = Hitck_chain_top;
+
+    fa_var_s0_143 = (void *)var_s0;
+    if (var_s0 != 0) {
+        do {
+            if ((M2C_FIELD(var_s0, s8 *, 2) != 0) && (M2C_FIELD(var_s0, s8 *, 0) == 1) && (M2C_FIELD(var_s0, u8 *, 0x14C) == 0) && (M2C_FIELD(var_s0, s8 *, 4) == 1)) {
+                temp_a0 = M2C_FIELD(var_s0, s8 *, 0xAF);
+                if (temp_a0 != 0) {
+                    var_s1 = player_work;
+                } else {
+                    var_s1 = &player_work[1];
+                }
+                if ((var_s1->unk_0AF != temp_a0) && (vs_no_hit_ck(var_s1) == 1) && (M2C_FIELD(M2C_FIELD(var_s0, void **, 0xB8), u8 *, 9) != 0)) {
+                    fa_var_s0_143->v = 0U;
+                    pl_ck_sub(var_s0, var_s1);
+                    if (fa_var_s0_143->v != 0) {
+                        pshl_pl_hit(var_s0, var_s1);
+                    }
+                }
+            }
+            var_s0 = M2C_FIELD(var_s0, void **, 0xC);
+            fa_var_s0_143 = (void *)var_s0;
+        } while (var_s0 != 0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", pshl_pl_hit);
 

@@ -29,7 +29,21 @@ s32 pl0e_eff_set(PLW *arg0, s32 arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/move_2788C0", pl0e_eff_main);
 
-INCLUDE_ASM("asm/nonmatchings/move_2788C0", pl0e_eff_init);
+void pl0e_eff_init();
+void pl0e_eff_init(PLW *wk) {
+    PLW *temp_a2;
+
+    wk->unk_004 += 1;
+    temp_a2 = wk->owner;
+    wk->cd = temp_a2->cd;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_a2->disp_prio;
+    wk->dir = 0;
+    wk->unk_002 = 1;
+    wk->unk_025[1] = 4;
+    wk->unk_025[2] = 1;
+    pl0e_eff_move();
+}
 
 void pl0e_eff_move(PLW *wk) {
     eff_move_tbl__57[wk->unk_020]();

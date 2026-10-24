@@ -28,7 +28,23 @@ void type00_mov_002880B0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls26", ty00_m00_002880D0);
 
-INCLUDE_ASM("asm/nonmatchings/pls26", ty00_m01_00288100);
+void ty00_m01_00288100();
+void ty00_m01_00288100(PLW *wk) {
+    PLW *temp_s0;
+    s16 temp_v1;
+    u8 *temp_v1_2;
+
+    temp_s0 = wk->owner;
+    ef_char_move();
+    temp_v1 = wk->timer - 1;
+    wk->timer = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        wk->unk_005 += 1;
+        wk->timer = 0x12;
+        temp_v1_2 = temp_s0->cd->anim;
+        ef_char_set(wk, &temp_v1_2[M2C_FIELD(temp_v1_2, s32 *, 0xC)], 0x17);
+    }
+}
 
 void ty00_m02_00288180();
 void ty00_m02_00288180(PLW *wk) {

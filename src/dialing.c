@@ -55,7 +55,23 @@ INCLUDE_ASM("asm/nonmatchings/dialing", dialing_40);
 
 INCLUDE_ASM("asm/nonmatchings/dialing", dialing_50);
 
-INCLUDE_ASM("asm/nonmatchings/dialing", dialing_60);
+extern s16 dcon_tk_w[];
+extern s8 COM_R_No_1;
+extern s8 COM_R_No_3;
+extern u8 COM_R_No_0;
+void dialing_60();
+void dialing_60(void) {
+    s16 temp_v1;
+
+    temp_v1 = dcon_tk_w[0x4] - 1;
+    dcon_tk_w[0x4] = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        COM_R_No_1 = 0;
+        COM_R_No_2 = 0;
+        COM_R_No_3 = 0;
+        COM_R_No_0 += 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dialing", dialing_70);
 

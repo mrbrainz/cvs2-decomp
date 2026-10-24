@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl22_K_nage1();
 void vs14_appear0();
 s32 efct22_set();
 void pl22_init();
@@ -741,7 +742,22 @@ void pl22_sp83(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl22", pl22_sp84);
+void pl22_sp84();
+void pl22_sp84(PLW *wk) {
+    PLW *temp_v1;
+    s16 temp_v1_2;
+
+    temp_v1 = wk->shell;
+    if ((temp_v1 == 0) || (temp_v1->unk_14E == 0)) {
+        pl_char_move(wk);
+        temp_v1_2 = wk->timer - 1;
+        wk->timer = temp_v1_2;
+        if (((s16) temp_v1_2 <= 0) && (wk->shell == 0)) {
+            wk->step += 1;
+            pl_char_set(wk, 2, 0x32);
+        }
+    }
+}
 
 extern void (*pl22_sp9_tbl__794[])();
 void pl22_sp9();
@@ -844,6 +860,34 @@ void pl22_K_nage0(PLW *wk) {
     pl22_K_nage1(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl22", pl22_K_nage1);
+void pl22_K_nage1(PLW *wk) {
+    PLW *temp_s1;
+    s16 temp_v0;
+
+    temp_s1 = wk->opp;
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        ef_phit_set(wk, -0x50, 0x40);
+        temp_v0 = wk->timer;
+        if (temp_v0 == 0) {
+            wk->timer = temp_v0 + 1;
+            catch_dm_calc3(wk, 0x21);
+        } else {
+            catch_dm_calc3(wk, 0x22);
+        }
+        if ((temp_s1->unk_144 <= 0) || (wk->timer2 != 0)) {
+            wk->step += 1;
+            pl_char_set(wk, 2, 0x12);
+            return;
+        }
+        goto block_9;
+    }
+block_9:
+    pl_furi_check(wk);
+    if ((wk->timer != 0) && (pl_nige_check(wk, temp_s1) == 1)) {
+        wk->timer2 = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl22", pl22_K_nage2);

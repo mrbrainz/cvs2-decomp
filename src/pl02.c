@@ -75,11 +75,58 @@ void ty02_app00(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl02", ty02_app01);
 
-INCLUDE_ASM("asm/nonmatchings/pl02", ty02_app02);
+void ty02_app02();
+void ty02_app02(PLW *wk) {
+    s16 temp_a1;
 
-INCLUDE_ASM("asm/nonmatchings/pl02", ty02_app03);
+    temp_a1 = wk->timer;
+    wk->timer = temp_a1 - 1;
+    if (temp_a1 == 0) {
+        (*(u8 *)&wk->unk_3C2[0]) += 1;
+        CpSnd_pl_vo_Req(wk, 0x22);
+        wk->timer = 0x86;
+        wk->timer -= 0xF;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl02", ty02_app04);
+void ty02_app03();
+void ty02_app03(PLW *wk) {
+    s16 temp_a0;
+
+    if (wk->timer == 0x37) {
+        wk->timer2 = 1;
+    }
+    temp_a0 = wk->timer;
+    wk->timer = temp_a0 - 1;
+    if (temp_a0 == 0) {
+        (*(u8 *)&wk->unk_3C2[0]) += 1;
+        wk->unk_3C0[1] = 1;
+        CpSnd_pl_vo_Req(wk, 0x23);
+        wk->timer = -1;
+    }
+}
+
+void ty02_app04();
+void ty02_app04(PLW *wk) {
+    s16 temp_v1;
+    s16 temp_v1_2;
+
+    pl_char_move(wk);
+    temp_v1 = wk->timer;
+    if (temp_v1 < 0) {
+        if (wk->frm_03 != 0) {
+            wk->frm_03 = 0;
+            wk->timer = pl_speech(wk, 5);
+        }
+    } else {
+        temp_v1_2 = temp_v1 - 1;
+        wk->timer = temp_v1_2;
+        if ((s16) temp_v1_2 == 0) {
+            (*(u8 *)&wk->unk_3C2[0]) += 1;
+            pl_char_set(wk, 0, 0x54);
+        }
+    }
+}
 
 void ty02_app05();
 void ty02_app05(PLW *wk) {

@@ -1636,9 +1636,38 @@ void pl24_spa2(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_spa3);
+M2C_UNK pl_jump_rate(PLW *);
+void pl24_spa3();
+void pl24_spa3(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_159 = 1;
+        wk->unk_157 = 1;
+        pl_jump_set(wk);
+        wk->unk_022 = 1;
+        pl_jump_rate(wk);
+        return;
+    }
+    if (wk->frm_03 != 0) {
+        pl_rate_add_x(wk);
+    }
+    pl_char_move(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_spa4);
+void pl24_spa4();
+void pl24_spa4(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_159 = 1;
+        wk->unk_157 = 1;
+        pl_jump_set(wk);
+        wk->unk_022 = -1;
+        pl_jump_rate(wk);
+        return;
+    }
+    if (wk->frm_03 != 0) {
+        pl_rate_add_x(wk);
+    }
+    pl_char_move(wk);
+}
 
 void pl24_spa6();
 void pl24_spa6(PLW *wk) {

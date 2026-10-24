@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl18_K_nage1();
 extern void (*pl18_emsp_tbl__434[])();
 void em18_special();
 void pl18_win0();
@@ -1195,7 +1196,38 @@ void pl18_K_nage0(PLW *wk) {
     pl18_K_nage1(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl18", pl18_K_nage1);
+void pl18_K_nage1(PLW *wk) {
+    PLW *temp_s1;
+    s16 temp_v0;
+
+    temp_s1 = wk->opp;
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        ef_phit_set(wk, -0x37, 0x6C);
+        pl_tight_sd(temp_s1);
+        temp_v0 = wk->timer;
+        if (temp_v0 == 0) {
+            wk->timer = temp_v0 + 1;
+            catch_dm_calc3(wk, 0x21);
+        } else {
+            catch_dm_calc3(wk, 0x22);
+        }
+        if ((temp_s1->unk_144 <= 0) || (wk->timer2 != 0)) {
+            wk->step += 1;
+            pl_char_set(wk, 2, 0x35);
+            return;
+        }
+        goto block_9;
+    }
+block_9:
+    pl_furi_check(wk);
+    if (wk->timer != 0) {
+        if (pl_nige_check(wk, temp_s1) == 1) {
+            wk->timer2 = 1;
+        }
+    }
+    pl_char_move(wk);
+}
 
 M2C_UNK pl_tight_sd(PLW *);
 void pl18_K_nage2();
