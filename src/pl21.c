@@ -3,6 +3,7 @@
 void vs22_appear0();
 void vs1c_appear0();
 #include "m2c.h"
+void pl21_special();
 void vs09_appear0_002333E0();
 void pl21_win0();
 extern void (*pl21_sp0_tbl__474[])();
@@ -241,7 +242,35 @@ void pl21_nml_p01(PLW *wk) {
     pl_atck_move();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl21", pl21_nml_k00);
+void pl_atck_nml();
+void pl21_nml_k00();
+void pl21_nml_k00(PLW *wk) {
+    s32 var_a1;
+    u8 temp_v1;
+
+    wk->step += 1;
+    temp_v1 = wk->unk_142;
+    if (temp_v1 == 0) {
+        if (M2C_FIELD(wk, s16 *, 0x202) < 0x30) {
+            var_a1 = 6;
+        } else {
+            var_a1 = 7;
+        }
+    } else if (temp_v1 == 1) {
+        if (M2C_FIELD(wk, s16 *, 0x202) < 0x30) {
+            var_a1 = 8;
+        } else {
+            var_a1 = 9;
+        }
+    } else {
+        if (M2C_FIELD(wk, s16 *, 0x202) < 0x34) {
+            var_a1 = 0xA;
+        } else {
+            var_a1 = 0xB;
+        }
+    }
+    pl_atck_nml((s32) wk, var_a1);
+}
 
 void pl21_nml_k01(PLW *wk) {
     pl_atck_move();
@@ -461,7 +490,10 @@ void em21_special(PLW *wk) {
     pl21_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl21", pl21_special);
+extern void (*pl21_sp_tbl__469[])();
+void pl21_special(PLW *wk) {
+    pl21_sp_tbl__469[(u16) wk->unk_200]();
+}
 
 void pl21_sp0(PLW *wk) {
     pl21_sp0_tbl__474[wk->step]();

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void type03_die();
 extern void (*type02_mov_tbl__177[])();
 void type02_mov_0028BCC0();
 void pls29_die();
@@ -62,7 +63,32 @@ void type02_mov_0028BCC0(PLW *wk) {
     type02_mov_tbl__177[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls29", ty02_m00_0028BCE0);
+void pls29_char_set();
+void ty02_m00_0028BCE0();
+void ty02_m00_0028BCE0(PLW *wk) {
+    PLW *temp_s0;
+    s16 temp_a0;
+
+    temp_s0 = wk->owner;
+    ef_char_move();
+    wk->pos_fx_x += wk->vel_x;
+    wk->pos_fx_y += wk->vel_y;
+    wk->vel_x += wk->acc_x;
+    wk->vel_y += wk->acc_y;
+    temp_a0 = wk->pos_y;
+    if (temp_a0 < wk->timer2) {
+        wk->unk_005 += 1;
+        wk->pos_y = wk->timer2;
+        wk->pos_y_frac = 0;
+        pls29_char_set((s32) wk, 0x15);
+        return;
+    }
+    if (temp_a0 < temp_s0->pos_y) {
+        wk->unk_005 += 1;
+        wk->pos_fx_y = temp_s0->pos_fx_y;
+        pls29_char_set((s32) wk, 0x15);
+    }
+}
 
 void ty02_m01_0028BDC0();
 void ty02_m01_0028BDC0(PLW *wk) {
@@ -155,7 +181,30 @@ void type03_mov_0028BFA0(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls29", type03_die);
+void type03_die(void *arg0) {
+    struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
+    struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
+    struct { s8 p[0x60]; f32 v; } *fa_arg0_60;
+    s16 temp_v0;
+
+    fa_arg0_60 = (void *)arg0;
+    fa_arg0_28 = (void *)arg0;
+    fa_arg0_1C = (void *)arg0;
+    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), u8 *, 0x192) != 0) {
+        Push_work();
+        return;
+    }
+    type03_pos_set();
+    temp_v0 = fa_arg0_1C->v - 1;
+    fa_arg0_1C->v = temp_v0;
+    if ((s16) temp_v0 <= 0) {
+        Push_work(arg0);
+        return;
+    }
+    ef_char_move(arg0);
+    fa_arg0_28->v = (s32) (fa_arg0_28->v | 0x20);
+    fa_arg0_60->v = (f32) ((f32) fa_arg0_1C->v * (1.0f / (f32) M2C_FIELD(arg0, s16 *, 0x1E)));
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls29", type03_pos_set);
 

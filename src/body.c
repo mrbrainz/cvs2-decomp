@@ -40,7 +40,7 @@ M2C_UNK SerifuInit();
 M2C_UNK edit_player_set(PLW *);
 M2C_UNK fog_set_stage();
 M2C_UNK round_timer_type_set();
-M2C_UNK round_work_init();
+void round_work_init();
 void body_init();
 void body_init(void) {
     Sys->unk_000[4] += 1;
@@ -136,7 +136,31 @@ void replay_resave(void) {
 
 INCLUDE_ASM("asm/nonmatchings/body", net_wait);
 
-INCLUDE_ASM("asm/nonmatchings/body", round_work_init);
+void turbo_init();
+void round_work_init(void) {
+    M2C_FIELD(Sys, s16 *, 0x11C) = 0;
+    Sys->unk_03B[0xE0] = 0;
+    Sys->unk_03B[0xE9] = 0;
+    Sys->unk_125 = 0;
+    Sys->unk_126[0] = 0;
+    Sys->unk_126[1] = 0;
+    Sys->unk_03B[0xDA] = 0;
+    Sys->unk_03B[0xCC] = 0;
+    Sys->unk_13B = 0;
+    Sys->unk_13C[0] = 0;
+    Sys->unk_13C[1] = 0;
+    M2C_FIELD(Sys, s32 *, 0x120) = 0;
+    round_timer_set();
+    round_timer_type_set();
+    if (Sys->unk_033[6] < 2) {
+        M2C_FIELD(Sys, s16 *, 0x10E) = 0;
+    }
+    turbo_init();
+    player_work->unk_002 = 0;
+    player_work->unk_17C[4] = 0;
+    player_work[1].unk_002 = 0;
+    player_work[1].unk_17C[4] = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/body", body_score_sub);
 

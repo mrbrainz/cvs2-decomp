@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl03_special();
 extern void (*pl03_sp0_tbl__376[])();
 void pl03_sp0();
 void pl03_win2();
@@ -324,7 +325,10 @@ void em03_special(PLW *wk) {
     pl03_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl03", pl03_special);
+extern void (*pl03_sp_tbl__371[])();
+void pl03_special(PLW *wk) {
+    pl03_sp_tbl__371[(u16) wk->unk_200]();
+}
 
 void pl03_sp0(PLW *wk) {
     pl03_sp0_tbl__376[wk->step]();

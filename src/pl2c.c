@@ -4,6 +4,7 @@ void pl2c_win0();
 void pl2c_spa0();
 void pl2c_sp83();
 #include "m2c.h"
+void pl2c_special();
 void pl2c_sp40();
 extern void (*pl2c_sp0_tbl__673[])();
 void pl2c_sp0();
@@ -546,7 +547,10 @@ void em2c_special(PLW *wk) {
     pl2c_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_special);
+extern void (*pl2c_sp_tbl__668[])();
+void pl2c_special(PLW *wk) {
+    pl2c_sp_tbl__668[(u16) wk->unk_200]();
+}
 
 void pl2c_sp0(PLW *wk) {
     pl2c_sp0_tbl__673[wk->step]();

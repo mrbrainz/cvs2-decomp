@@ -81,7 +81,19 @@ INCLUDE_ASM("asm/nonmatchings/pl15", pl15_nml_p00);
 
 INCLUDE_ASM("asm/nonmatchings/pl15", pl15_nml_k00);
 
-INCLUDE_ASM("asm/nonmatchings/pl15", pl15_nml_k02);
+void pl15_to_ura();
+void pl15_nml_k02();
+void pl15_nml_k02(PLW *wk) {
+    u8 temp_v1;
+
+    if (wk->frm_03 != 0) {
+        temp_v1 = wk->unk_3C0[1];
+        if (temp_v1 == (temp_v1 & M2C_FIELD(wk, u16 *, 0x206))) {
+            pl15_to_ura(wk);
+        }
+    }
+    pl_atck_move(wk);
+}
 
 void pl15_sit_p00();
 void pl15_sit_p00(PLW *wk) {

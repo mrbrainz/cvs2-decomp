@@ -95,7 +95,33 @@ INCLUDE_ASM("asm/nonmatchings/pls0d", pls0d_fr3_move);
 
 INCLUDE_ASM("asm/nonmatchings/pls0d", pls0d_fr4_move);
 
-INCLUDE_ASM("asm/nonmatchings/pls0d", pls0d_fr4_int);
+extern s16 scroll_work[];
+void pls0d_fr4_mov();
+void pls0d_fr4_int();
+void pls0d_fr4_int(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->dir = 0;
+    temp_v1 = temp_s0->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0);
+    wk->pos_x = scroll_work[0x3];
+    wk->pos_y = temp_s0->ground_y + 0x58;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->unk_002 = 1;
+    wk->timer = 0xA;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_025[1] = 4;
+    wk->unk_025[2] = 5;
+    pls0d_fr4_mov(wk, 0x20, 0x10, 0xA);
+}
 
 void pls0d_fr4_mov();
 void pls0d_fr4_mov(PLW *wk) {

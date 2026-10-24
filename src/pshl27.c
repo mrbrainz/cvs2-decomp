@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pshl27_char_set();
 void pshl27_01_die();
 extern void (*pshl27_00_03_tbl__146[])();
 void pshl27_00_03();
@@ -672,6 +673,11 @@ void pshl27_ers(PLW *wk) {
     Push_hitck();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_char_set);
+void pshl27_char_set(PLW *arg0, s32 arg1) {
+    u8 *temp_v1;
+
+    temp_v1 = arg0->owner->cd->anim;
+    shell_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), arg1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_hit_ck);

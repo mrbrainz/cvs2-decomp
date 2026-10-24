@@ -1,6 +1,9 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void sw_end_seek();
+void sw_case_seek();
+void em_read61();
 extern void (*em_read_tbl__1649[])();
 void em_move();
 void em_move_exit();
@@ -276,7 +279,32 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", read1a);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", read1b);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read1c);
+s16 a0_read();
+void read1c();
+void read1c(PLW *wk) {
+    if (wk->unk_1E4[1] == -1) {
+        wk->unk_49A = a0_read(2);
+        a0_work_calc((PLW *)2);
+        if ((s32) (u16) wk->unk_49A >= wk->unk_202) {
+            next_read(wk);
+            return;
+        }
+        wk->unk_3D7[0xBB] = 1;
+        wk->unk_3D7[0xBC] = 0xA;
+        wk->unk_004 = 1;
+        wk->unk_005 = 0;
+        wk->unk_006 = 0x10;
+        wk->step = 0;
+        ef_smoke_dash_set(wk, (u8) wk->dir);
+        wk->unk_022 = 1;
+        wk->unk_49C[5] = 1;
+        pl_char_set(wk, 0, 0x25);
+        wk->lever_act = 4;
+        return;
+    }
+    a0_work_calc((PLW *)2);
+    next_read(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read2);
 
@@ -288,11 +316,99 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", read23);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read3);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read30);
+M2C_UNK em_atck_read(void *, u16);
+void read30();
+void read30(void *arg0) {
+    struct { s8 p[0x153]; s8 v; } *fa_arg0_153;
+    struct { s8 p[0x1af]; s8 v; } *fa_arg0_1AF;
+    struct { s8 p[0x492]; s8 v; } *fa_arg0_492;
+    struct { s8 p[0x493]; s8 v; } *fa_arg0_493;
+    struct { s8 p[0x49a]; s16 v; } *fa_arg0_49A;
+    struct { s8 p[0xa4]; u8 v; } *fa_arg0_A4;
+    struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
+    struct { s8 p[0x5]; s8 v; } *fa_arg0_5;
+    struct { s8 p[0x6]; s8 v; } *fa_arg0_6;
+    struct { s8 p[0x7]; s8 v; } *fa_arg0_7;
+    fa_arg0_7 = (void *)arg0;
+    fa_arg0_6 = (void *)arg0;
+    fa_arg0_5 = (void *)arg0;
+    fa_arg0_4 = (void *)arg0;
+    fa_arg0_A4 = (void *)arg0;
+    fa_arg0_49A = (void *)arg0;
+    fa_arg0_493 = (void *)arg0;
+    fa_arg0_492 = (void *)arg0;
+    fa_arg0_1AF = (void *)arg0;
+    fa_arg0_153 = (void *)arg0;
+    fa_arg0_492->v = 3;
+    fa_arg0_493->v = 0;
+    fa_arg0_4->v = 1;
+    fa_arg0_5->v = 0;
+    fa_arg0_6->v = 5;
+    fa_arg0_7->v = 0;
+    cancel_time_set();
+    fa_arg0_1AF->v = 1;
+    fa_arg0_A4->v = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+    fa_arg0_153->v = 0;
+    fa_arg0_49A->v = a0_read(2);
+    a0_work_calc(2);
+    em_atck_read(arg0, (u16) fa_arg0_49A->v);
+}
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read31);
+void read31();
+void read31(void *arg0) {
+    struct { s8 p[0x153]; s8 v; } *fa_arg0_153;
+    struct { s8 p[0x1af]; s8 v; } *fa_arg0_1AF;
+    struct { s8 p[0x492]; s8 v; } *fa_arg0_492;
+    struct { s8 p[0x493]; s8 v; } *fa_arg0_493;
+    struct { s8 p[0x49a]; s16 v; } *fa_arg0_49A;
+    struct { s8 p[0x4ae]; s8 v; } *fa_arg0_4AE;
+    struct { s8 p[0xa4]; u8 v; } *fa_arg0_A4;
+    struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
+    struct { s8 p[0x5]; s8 v; } *fa_arg0_5;
+    struct { s8 p[0x6]; s8 v; } *fa_arg0_6;
+    struct { s8 p[0x7]; s8 v; } *fa_arg0_7;
+    fa_arg0_7 = (void *)arg0;
+    fa_arg0_6 = (void *)arg0;
+    fa_arg0_5 = (void *)arg0;
+    fa_arg0_4 = (void *)arg0;
+    fa_arg0_A4 = (void *)arg0;
+    fa_arg0_4AE = (void *)arg0;
+    fa_arg0_49A = (void *)arg0;
+    fa_arg0_493 = (void *)arg0;
+    fa_arg0_492 = (void *)arg0;
+    fa_arg0_1AF = (void *)arg0;
+    fa_arg0_153 = (void *)arg0;
+    fa_arg0_492->v = 3;
+    fa_arg0_493->v = 1;
+    fa_arg0_4->v = 1;
+    fa_arg0_5->v = 0;
+    fa_arg0_6->v = 5;
+    fa_arg0_7->v = 0;
+    cancel_time_set();
+    fa_arg0_1AF->v = 1;
+    fa_arg0_4AE->v = 1;
+    fa_arg0_A4->v = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+    fa_arg0_153->v = 0;
+    fa_arg0_49A->v = a0_read(2);
+    a0_work_calc(2);
+    em_atck_read(arg0, (u16) fa_arg0_49A->v);
+}
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read32);
+void sp_gauge_up_set(s32);
+void read32();
+void read32(void *arg0) {
+    if ((M2C_FIELD(arg0, s8 *, 0x1E9) == 3) && (M2C_FIELD(arg0, s16 *, 0x208) == 0)) {
+        M2C_FIELD(arg0, s8 *, 0x492) = 3;
+        M2C_FIELD(arg0, s8 *, 0x493) = 2;
+        sp_gauge_up_set((s32) arg0);
+        M2C_FIELD(arg0, s8 *, 0x153) = 0;
+        M2C_FIELD(arg0, s16 *, 0x4AA) = a0_read(2);
+        a0_work_calc(2);
+        return;
+    }
+    a0_work_calc(2);
+    next_read(arg0);
+}
 
 s32 max_start_ok_ck(PLW *);
 void read33();
@@ -615,7 +731,13 @@ void em_read6_dm(PLW *wk) {
     em_read61(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read61);
+M2C_UNK if_read_sub();
+extern u8 d6_w;
+void em_read61(void *arg0) {
+    d6_w = M2C_FIELD(arg0, u8 *, 0x4A5);
+    if_read_sub();
+    next_read(arg0);
+}
 
 void em_read62();
 void em_read62(PLW *wk) {
@@ -936,9 +1058,19 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", em_readb);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_readc);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", sw_case_seek);
+M2C_UNK sw_read_sub();
+void sw_case_seek(void *arg0) {
+    d6_w = M2C_FIELD(arg0, u8 *, 0x4B2);
+    sw_read_sub();
+    next_read(arg0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", sw_end_seek);
+M2C_UNK es_read_sub();
+void sw_end_seek(void *arg0) {
+    d6_w = M2C_FIELD(arg0, u8 *, 0x4B2);
+    es_read_sub();
+    next_read(arg0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", sw_read_sub);
 
@@ -1386,7 +1518,33 @@ void em_reset0(PLW *wk) {
     em_move_exit(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_reset1);
+extern s32 a0;
+void em_reset1();
+void em_reset1(PLW *wk) {
+    struct { s8 p[0x496]; u16 v; } *fa_wk_496;
+    struct { s8 p[0x498]; s16 v; } *fa_wk_498;
+    struct { s8 p[0x4c4]; s32 v; } *fa_wk_4C4;
+    s32 temp_v0;
+
+    fa_wk_4C4 = (void *)wk;
+    fa_wk_498 = (void *)wk;
+    fa_wk_496 = (void *)wk;
+    wk->unk_3D7[0xBD] = 0;
+    wk->unk_4A5 = 0;
+    wk->unk_4B2 = 0;
+    fa_wk_496->v = (u16) M2C_FIELD(wk, u16 *, 0x4A8);
+    wk->unk_3D7[0xBD] = 0;
+    temp_v0 = M2C_FIELD(wk, s32 *, 0x4B4);
+    fa_wk_4C4->v = temp_v0;
+    a0 = temp_v0;
+    a0_work_clear(wk);
+    fa_wk_498->v = a0_read(2);
+    a0_work_calc((PLW *)2);
+    if ((0xFF00 & (u16) fa_wk_498->v) == 0xFF00) {
+        taiki_reset(wk);
+        next_read_sub(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_reset2);
 

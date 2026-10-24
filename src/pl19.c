@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl19_special();
 extern void (*pl19_sp0_tbl__438[])();
 void pl19_sp1();
 void vs1a_appear0();
@@ -407,7 +408,10 @@ void em19_special(PLW *wk) {
     pl19_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl19", pl19_special);
+extern void (*pl19_sp_tbl__415[])();
+void pl19_special(PLW *wk) {
+    pl19_sp_tbl__415[(u16) wk->unk_200]();
+}
 
 extern void (*pl19_sp0_tbl__420[2])();
 void pl19_sp0();

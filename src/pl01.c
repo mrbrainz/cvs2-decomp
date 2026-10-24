@@ -1,6 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl01_sp3_e();
+void pl01_special();
 extern void (*pl01_sp0_tbl__454[])();
 void pl01_sp0();
 void vs12_appear0();
@@ -361,7 +363,10 @@ void em01_special(PLW *wk) {
     pl01_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl01", pl01_special);
+extern void (*pl01_sp_tbl__449[])();
+void pl01_special(PLW *wk) {
+    pl01_sp_tbl__449[(u16) wk->unk_200]();
+}
 
 void pl01_sp0(PLW *wk) {
     pl01_sp0_tbl__454[wk->step]();
@@ -609,7 +614,15 @@ void pl01_sp34(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl01", pl01_sp3_e);
+void pl01_sp3_e(PLW *wk) {
+    wk->step = 4;
+    land_pos_set(wk);
+    wk->unk_157 = 0;
+    wk->unk_1AF = 0;
+    pl_land_sd(wk);
+    ef_gr_set(wk, 0, 0);
+    pl_char_set(wk, 2, 0x11);
+}
 
 extern void (*pl01_sp4_tbl__605[])();
 void pl01_sp4();

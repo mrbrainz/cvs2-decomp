@@ -64,7 +64,46 @@ void pshl2c_00_mov(PLW *wk) {
     pshl2c_00_jmp_tbl__71[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_000);
+void pshl2c_char_set();
+M2C_UNK shell_char_move();
+void pshl2c_000();
+void pshl2c_000(PLW *wk) {
+    PLW *temp_s0;
+    s16 temp_a0;
+
+    temp_s0 = wk->owner;
+    shell_char_move();
+    if (wk->unk_153 == 0) {
+        wk->pos_fx_x += wk->vel_x;
+    }
+    wk->pos_fx_y += wk->vel_y;
+    if ((u8) temp_s0->unk_190[2] != 0) {
+        wk->step = 4;
+        wk->vel_x = 0x60000;
+        wk->vel_y = 0x80000;
+        wk->acc_y = -0x6000;
+        if (wk->dir != 0) {
+            wk->vel_x = -wk->vel_x;
+        }
+        pshl2c_char_set(wk, 3);
+        return;
+    }
+    temp_a0 = temp_s0->ground_y;
+    if (wk->pos_y < temp_a0) {
+        wk->pos_y = temp_a0;
+        wk->pos_y_frac = 0;
+        if ((wk->unk_153 == 1) && (temp_s0->unk_004 == 1) && (temp_s0->unk_005 == 0) && (temp_s0->unk_006 == 8)) {
+            wk->step = 3;
+            wk->unk_14C = 0;
+            wk->unk_153 = 0;
+            wk->unk_000 = 1;
+            pshl2c_char_set(wk, wk->unk_142 + 8);
+            return;
+        }
+        wk->step += 1;
+        pshl2c_char_set(wk, 2);
+    }
+}
 
 void pshl2c_001();
 void pshl2c_001(PLW *wk) {
@@ -93,7 +132,46 @@ void pshl2c_002(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_003);
+void pshl2c_char_set();
+void pshl2c_003();
+void pshl2c_003(PLW *wk) {
+    s32 temp_v1;
+    s32 var_a0;
+
+    shell_char_move();
+    if (wk->frm_02 != 0) {
+        wk->unk_000 = 1;
+        wk->unk_14C = 0;
+        temp_v1 = wk->vel_x;
+        var_a0 = temp_v1 >> 1;
+        if (temp_v1 < 0) {
+            var_a0 = (s32) (temp_v1 + 1) >> 1;
+        }
+        wk->pos_fx_x += var_a0;
+        if (wk->unk_153 != 0) {
+            wk->unk_153 = 0;
+            if (wk->timer2 == 0) {
+                CpSnd_wk_vo_Req(wk, 0x29);
+            }
+            wk->timer2 ^= 1;
+        }
+    }
+    if (wk->frm_03 == 2) {
+        wk->frm_03 = 0;
+        if (wk->unk_153 != 1) {
+            wk->step = 1;
+            pshl2c_char_set(wk, 2);
+        }
+    }
+    if (wk->frm_03 != 0) {
+        wk->step = 2;
+        wk->vel_y = -wk->vel_y;
+        wk->timer = 0x1E;
+        if (screen_lr_ck(wk) != 0) {
+            CpSnd_wk_vo_Req(wk, 0x16);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_004);
 

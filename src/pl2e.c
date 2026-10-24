@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl2e_special();
 void pl2e_win0();
 extern void (*pl2e_appear_tbl__84[])();
 void pl2e_appear();
@@ -313,7 +314,10 @@ void em2e_special(PLW *wk) {
     pl2e_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_special);
+extern void (*pl2e_sp_tbl__474[])();
+void pl2e_special(PLW *wk) {
+    pl2e_sp_tbl__474[(u16) wk->unk_200]();
+}
 
 extern void (*pl2e_sp0_tbl__479[2])();
 void pl2e_sp0();
@@ -986,7 +990,49 @@ void pl2e_spc2(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_spc3);
+void pl2e_spc3_ng();
+void pl2e_spc3_ok();
+void pl2e_spc3();
+void pl2e_spc3(PLW *wk) {
+    s16 temp_v1;
+    s16 temp_v1_2;
+    s8 temp_a0;
+
+    temp_v1 = wk->timer2 - 1;
+    wk->timer2 = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        pl2e_spc3_ng();
+        return;
+    }
+    temp_v1_2 = wk->wait_timer;
+    if (temp_v1_2 == 0) {
+        pl_rate_add_x();
+        temp_a0 = wk->unk_022;
+        if (temp_a0 == 0) {
+            if ((u8) wk->unk_1DE[2] != 1) {
+                goto block_6;
+            }
+            goto block_8;
+        }
+block_6:
+        if (temp_a0 == 1) {
+            if ((u8) wk->unk_1DE[2] == 2) {
+block_8:
+                pl2e_spc3_ng(wk);
+                return;
+            }
+            goto block_10;
+        }
+block_10:
+        if (catch_check(wk, 0x57) == 1) {
+            pl2e_spc3_ok(wk);
+            return;
+        }
+        pl_char_move(wk);
+        return;
+    }
+    wk->wait_timer = temp_v1_2 - 1;
+}
 
 M2C_UNK ok_catch(PLW *);
 M2C_UNK pl_catch_sd(PLW *);

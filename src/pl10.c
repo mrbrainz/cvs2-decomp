@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl10_special();
 void pl10_sp64();
 extern void (*pl10_sp0_tbl__462[])();
 void pl10_sp0();
@@ -436,7 +437,10 @@ void em10_special(PLW *wk) {
     pl10_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_special);
+extern void (*pl10_sp_tbl__457[])();
+void pl10_special(PLW *wk) {
+    pl10_sp_tbl__457[(u16) wk->unk_200]();
+}
 
 void pl10_sp0(PLW *wk) {
     pl10_sp0_tbl__462[wk->step]();

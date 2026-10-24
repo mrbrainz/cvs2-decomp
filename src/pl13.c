@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl13_sp13();
 extern void (*pl13_sp0_tbl__405[])();
 void pl13_sp0();
 void pl13_win0();
@@ -383,7 +384,11 @@ void pl13_sp11(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl13", pl13_sp13);
+void pl13_sp13(PLW *wk) {
+    wk->step += 1;
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 7);
+}
 
 void pl13_sp14();
 void pl13_sp14(PLW *wk) {

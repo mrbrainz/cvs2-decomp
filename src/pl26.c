@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl26_special();
 void pl26_win0();
 void pl26_sp50();
 void pl26_sp40();
@@ -412,7 +413,10 @@ void em26_special(PLW *wk) {
     pl26_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl26", pl26_special);
+extern void (*pl26_sp_tbl__439[])();
+void pl26_special(PLW *wk) {
+    pl26_sp_tbl__439[(u16) wk->unk_200]();
+}
 
 extern void (*pl26_sp0_tbl__444[])();
 void pl26_sp0();

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pshl1e_die();
 extern void (*type00_jmp_tbl__58[])();
 void type00_move_002AC650();
 void type04_die();
@@ -129,7 +130,14 @@ void type04_die(PLW *wk) {
     pshl1e_die(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl1e", pshl1e_die);
+void pshl1e_die(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->owner;
+    temp_a1->unk_1D6 -= 1;
+    wk->unk_004 += 1;
+    wk->unk_002 = 0;
+}
 
 void pshl1e_ers(PLW *wk) {
     wk->unk_002 = 0;

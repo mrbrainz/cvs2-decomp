@@ -4,6 +4,7 @@ void pl1e_win0();
 void pl1e_spc0();
 void pl1e_sp24();
 #include "m2c.h"
+void pl1e_special();
 extern void (*nage_ruten_tbl__1018[])();
 void nage_ruten();
 void pl1e_win3();
@@ -69,7 +70,27 @@ void pl1e_appear(PLW *wk) {
     pl1e_appear_tbl__108[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_app_int);
+M2C_UNK pls1e_set(PLW *, M2C_UNK);
+void pl1e_app_mov00();
+void pl1e_app_int();
+void pl1e_app_int(PLW *wk) {
+    if (wk->unk_548 == Sys->unk_03B[0xD6]) {
+        pl_to_normal();
+        return;
+    }
+    if (Rnd() & 1) {
+        wk->step += 1;
+        wk->unk_3C0[0] = 7;
+        pl_char_set(wk, 0, 0x24);
+        pl1e_app_mov00(wk);
+        wk->unk_550[4] = 0;
+        return;
+    }
+    wk->step += 2;
+    pl_char_set(wk, 0, 0x50);
+    pls1e_set(wk, 4);
+    wk->unk_550[4] = 1;
+}
 
 void pl1e_app_mov00();
 void pl1e_app_mov00(PLW *wk) {
@@ -264,7 +285,10 @@ void em1e_special(PLW *wk) {
     pl1e_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_special);
+extern void (*pl1e_sp_tbl__454[])();
+void pl1e_special(PLW *wk) {
+    pl1e_sp_tbl__454[(u16) wk->unk_200]();
+}
 
 extern void (*pl1e_sp0_tbl__459[2])();
 void pl1e_sp0();

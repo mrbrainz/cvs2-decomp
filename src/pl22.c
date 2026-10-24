@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl22_special();
 void pl22_K_nage1();
 void vs14_appear0();
 s32 efct22_set();
@@ -274,7 +275,10 @@ void em22_special(PLW *wk) {
     pl22_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl22", pl22_special);
+extern void (*pl22_sp_tbl__411[])();
+void pl22_special(PLW *wk) {
+    pl22_sp_tbl__411[(u16) wk->unk_200]();
+}
 
 extern void (*pl22_sp0_tbl__416[])();
 void pl22_sp0();

@@ -1,6 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl_rate_add_y();
+void pl_rate_add_x();
 extern void (*rate_run_tbl__1309[])();
 void rate_run();
 void cancel_time_set();
@@ -291,7 +293,23 @@ void rate_run(PLW *wk) {
     rate_run_tbl__1309[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_run0);
+void rate_x_dir();
+void rate_run0();
+void rate_run0(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 == 0) {
+        wk->unk_1B7 = 0;
+        wk->step += 1;
+        wk->vel_x = *M2C_FIELD(wk, s32 **, 0x394);
+        wk->acc_x = 0;
+        wk->vel_y = 0;
+        wk->acc_y = 0;
+        M2C_FIELD(wk, s16 *, 0x1C) = 0;
+        rate_x_dir(wk);
+        pl_fstep_sd(wk);
+        pl_char_set(wk, 0, 0x25);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_run1);
 
@@ -468,9 +486,15 @@ void pl_rate_add(PLW *wk) {
     pl_rate_add_y(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_rate_add_x);
+void pl_rate_add_x(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0x3C) = (s32) (M2C_FIELD(arg0, s32 *, 0x3C) + M2C_FIELD(arg0, s32 *, 0x90));
+    M2C_FIELD(arg0, s32 *, 0x90) = (s32) (M2C_FIELD(arg0, s32 *, 0x90) + M2C_FIELD(arg0, s32 *, 0x98));
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_rate_add_y);
+void pl_rate_add_y(PLW *wk) {
+    M2C_FIELD(wk, s32 *, 0x40) = (s32) (M2C_FIELD(wk, s32 *, 0x40) + wk->vel_y);
+    wk->vel_y += wk->acc_y;
+}
 
 void pl_rate_dir();
 void pl_rate_dir(PLW *wk) {

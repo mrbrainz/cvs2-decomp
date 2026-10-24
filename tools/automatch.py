@@ -1107,7 +1107,7 @@ def _apply_one(s, tu, fn):
     if M2C_INC in c and M2C_INC not in new:
         new = new.replace(HDR, HDR + M2C_INC, 1)
     pre = new[:new.index(body.rstrip())]
-    keep = []
+    keep, top = [], []
     for l in head.splitlines():
         d = re.match(r"#define\s+(\w+)", l)
         if d and M2C_INC not in pre and not re.search(rf"#define\s+{d.group(1)}\b", pre):
@@ -1124,7 +1124,19 @@ def _apply_one(s, tu, fn):
         if re.search(rf"\b{n}\b\s*(\(|\[|;)", pre):
             continue
         later = re.search(rf"^static\b[^\n;=]*\b{n}\s*\(", new, re.M)
-        keep.append(("static " + l.replace("extern ", "")) if later and not l.startswith("static") else l)
+        l = ("static " + l.replace("extern ", "")) if later and not l.startswith("static") else l
+        if re.search(rf"(?<![\w.>])\b{n}\s*\(", pre) and "(*" not in l:
+            top.append(l)  # called above the draft without a declaration (implicit int): declare at file top
+        else:
+            keep.append(l)
+    # draft callees declared/defined only further down the TU (e.g. "void f();" from an earlier apply)
+    later_part = new[new.index(body.rstrip()) + len(body.rstrip()):]
+    for n in sorted(set(re.findall(r"(?<![\w.>])(\w+)\s*\(", body[body.index("{"):]))):
+        if n == fn or re.search(rf"\b{n}\b\s*(\(|\[|;)", pre) or any(re.search(rf"\b{n}\s*\(", k) for k in keep):
+            continue
+        d = re.search(rf"^((?:static\s+)?[A-Za-z_][\w \t*]*?[\s*]){n}\s*\([^;{{}}]*\)\s*[;{{]", later_part, re.M)
+        if d and not re.match(r"\s*(if|while|for|switch|return|sizeof)\b", d.group(1)) and not re.match(r"(static\s+)?(int|s32)\s*$", d.group(1).strip() + " "):
+            keep.append(d.group(1).strip() + " " + n + "();")
     proto = re.sub(r"\(.*\)", "()", m.group(0).rstrip("{ \n"), flags=re.S) + ";"
     # an earlier draft's placeholder "s32 fn();" with the wrong return type: replace it
     new = re.sub(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\(\s*\)\s*;$", lambda _: proto, new, flags=re.M)
@@ -1141,6 +1153,10 @@ def _apply_one(s, tu, fn):
         new = new[:at] + proto + "\n" + new[at:]
     elif not decl:
         keep.append(proto)  # only when no file-scope declaration exists yet
+    if top:
+        inc = list(re.finditer(r"^#include .*\n", new[:new.index(body.rstrip())], re.M))
+        at = inc[-1].end() if inc else 0
+        new = new[:at] + "\n".join(top) + "\n" + new[at:]
     if keep:
         # right above the draft: everything earlier in the TU (m2c typedefs etc.) is visible
         b = body.rstrip()

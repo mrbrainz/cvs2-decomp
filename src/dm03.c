@@ -124,7 +124,24 @@ void dm03_id09(PLW *wk) {
     dm03_id09_jmp__411[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id09_init);
+extern s8 stage_type;
+extern u8 model_work[];
+extern u8 stage_mdl_no__416[];
+void dm03_id09_move();
+void dm03_id09_init();
+void dm03_id09_init(PLW *wk) {
+    s32 temp_a2;
+
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= M2C_FIELD(wk, s16 *, 0x1C)) {
+        wk->unk_002 = 1;
+        wk->unk_004 += 1;
+        temp_a2 = M2C_FIELD(wk, s32 *, 0x28);
+        M2C_FIELD(wk, s32 *, 0x28) = (s32) (temp_a2 & ~0xE);
+        M2C_FIELD(wk, s16 *, 0x88) = (s16) *(stage_mdl_no__416 + stage_type);
+        M2C_FIELD(wk, void **, 0x2C) = (void *) (model_work + 0x40);
+        dm03_id09_move();
+    }
+}
 
 void dm03_id09_move();
 void dm03_id09_move(PLW *wk) {

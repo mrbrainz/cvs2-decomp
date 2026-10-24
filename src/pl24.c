@@ -1,6 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl24_special();
+void pl24_nage11();
 void vs28_appear0();
 void vs17_appear0();
 void pl24_win2();
@@ -96,7 +98,15 @@ void pl24_appear0(PLW *wk) {
     pl_char_set(wk, 0, 0x24);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_appear1);
+s16 pl_speech();
+void pl24_appear1();
+void pl24_appear1(PLW *wk) {
+    if (Sys->unk_13F[3] == 0) {
+        wk->step += 1;
+        pl_speech(wk, 2);
+        pl_char_move(wk);
+    }
+}
 
 void pl24_appear2();
 void pl24_appear2(PLW *wk) {
@@ -473,7 +483,10 @@ void em24_special(PLW *wk) {
     pl24_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_special);
+extern void (*pl24_sp_tbl__539[])();
+void pl24_special(PLW *wk) {
+    pl24_sp_tbl__539[(u16) wk->unk_200]();
+}
 
 void pl24_sp0(PLW *wk) {
     pl24_sp0_tbl__544[wk->step]();
@@ -1758,7 +1771,37 @@ void pl24_nage10(PLW *wk) {
     pl24_nage11(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_nage11);
+void pl24_nage12();
+void pl24_nage11(PLW *wk) {
+    PLW *temp_s1;
+    s16 temp_v0;
+
+    temp_s1 = wk->opp;
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        ef_phit_set(wk, -0x38, 0x44);
+        temp_v0 = wk->timer;
+        if (temp_v0 == 0) {
+            wk->timer = temp_v0 + 1;
+            catch_dm_calc3(wk, 0x45);
+        } else {
+            catch_dm_calc3(wk, 0x46);
+        }
+        if (temp_s1->unk_144 <= 0) {
+            wk->step += 1;
+            pl24_nage12(wk);
+            return;
+        }
+        goto block_8;
+    }
+block_8:
+    pl_furi_check(wk);
+    if ((wk->timer != 0) && (pl_nige_check(wk, temp_s1) == 1)) {
+        wk->step += 1;
+        pl24_nage12(wk);
+    }
+}
 
 void pl24_nage12();
 void pl24_nage12(PLW *wk) {

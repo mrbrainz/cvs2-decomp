@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl27_special();
 void vs23_appear0();
 void vs15_appear0();
 void pl27_win0();
@@ -461,7 +462,10 @@ void em27_special(PLW *wk) {
     pl27_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl27", pl27_special);
+extern void (*pl27_sp_tbl__469[])();
+void pl27_special(PLW *wk) {
+    pl27_sp_tbl__469[(u16) wk->unk_200]();
+}
 
 void pl27_sp0(PLW *wk) {
     pl27_sp0_tbl__474[wk->step]();

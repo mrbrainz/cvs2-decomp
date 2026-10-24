@@ -1,6 +1,9 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl08_sp2_to_land();
+void pl08_sp6_to_land();
+void pl08_special();
 extern void (*app_move_tbl__142[])();
 void pl08_app_mov();
 void s_barcelona_set();
@@ -383,7 +386,10 @@ void em08_special(PLW *wk) {
     pl08_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_special);
+extern void (*pl08_sp_tbl__518[])();
+void pl08_special(PLW *wk) {
+    pl08_sp_tbl__518[(u16) wk->unk_200]();
+}
 
 extern void (*pl08_sp0_tbl__523[2])();
 void pl08_sp0();
@@ -524,9 +530,40 @@ void pl08_sp25(PLW *wk) {
     pl_suki_move();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp2_to_land);
+void pl08_sp2_to_land(PLW *wk) {
+    wk->step = 7;
+    land_pos_set(wk);
+    wk->unk_157 = 0;
+    wk->vel_x = -0x30000;
+    wk->vel_y = 0xC0000;
+    wk->acc_x = 0;
+    wk->acc_y = -0x1C000;
+    wk->dir = 1;
+    if (wk->opp_dir == 0) {
+        wk->dir = 0;
+        wk->vel_x = -wk->vel_x;
+        wk->acc_x = -wk->acc_x;
+    }
+    pl_char_set(wk, 2, 0xB);
+    pl_land_sd(wk);
+    ef_gr_set(wk, 0, 0);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl08", izuna_set);
+M2C_UNK ok_catch();
+M2C_UNK pl_catch_sd();
+void r_izuna_set();
+void izuna_set();
+void izuna_set(PLW *wk) {
+    if ((u16) wk->unk_200 == 0xD) {
+        r_izuna_set();
+        wk->step = 0xD;
+        return;
+    }
+    pl_special_set(wk);
+    wk->unk_200 = 3;
+    ok_catch(wk);
+    pl_catch_sd(wk);
+}
 
 void barcelona_set(PLW *wk) {
     wk->step = 6;
@@ -738,7 +775,23 @@ void pl08_sp68(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp6_to_land);
+void pl08_sp6_to_land(PLW *wk) {
+    wk->step = 7;
+    land_pos_set(wk);
+    wk->unk_157 = 0;
+    wk->vel_x = -0x30000;
+    wk->vel_y = 0xC0000;
+    wk->acc_x = 0;
+    wk->acc_y = -0x1C000;
+    wk->dir = 1;
+    if (wk->opp_dir == 0) {
+        wk->dir = 0;
+        wk->vel_x = -wk->vel_x;
+        wk->acc_x = -wk->acc_x;
+    }
+    pl_char_set(wk, 2, 0xB);
+    pl_land_sd(wk);
+}
 
 M2C_UNK CpSnd_pl_vo_Req(PLW *, M2C_UNK);
 M2C_UNK ok_catch(PLW *);

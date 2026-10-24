@@ -1,6 +1,9 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl0f_sp0f_e();
+void pl0f_sp03_e();
+void pl0f_special();
 extern void (*pl0f_appear_tbl__68[])();
 void pl0f_appear();
 void pl0f_win0();
@@ -330,7 +333,10 @@ void em0f_special(PLW *wk) {
     pl0f_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_special);
+extern void (*pl0f_sp_tbl__502[])();
+void pl0f_special(PLW *wk) {
+    pl0f_sp_tbl__502[(u16) wk->unk_200]();
+}
 
 extern void (*pl0f_sp00_tbl__507[])();
 void pl0f_sp00();
@@ -575,7 +581,15 @@ void pl0f_sp033(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp03_e);
+void pl0f_sp03_e(PLW *wk) {
+    wk->step = 4;
+    land_pos_set(wk);
+    pl_land_sd(wk);
+    ef_gr_set(wk, 0, 0);
+    wk->unk_157 = 0;
+    wk->unk_1AF = 0;
+    pl_char_set(wk, 2, 0x14);
+}
 
 extern void (*pl0f_sp04_tbl__655[])();
 void pl0f_sp04();
@@ -767,7 +781,49 @@ void pl0f_sp072(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp073);
+void pl0f_sp073_ng();
+void pl0f_sp073_ok();
+void pl0f_sp073();
+void pl0f_sp073(PLW *wk) {
+    s16 temp_v1;
+    s16 temp_v1_2;
+    s8 temp_a0;
+
+    temp_v1 = wk->timer2 - 1;
+    wk->timer2 = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        pl0f_sp073_ng();
+        return;
+    }
+    temp_v1_2 = wk->wait_timer;
+    if (temp_v1_2 == 0) {
+        pl_rate_add_x();
+        temp_a0 = wk->unk_022;
+        if (temp_a0 == 0) {
+            if ((u8) wk->unk_1DE[2] != 1) {
+                goto block_6;
+            }
+            goto block_8;
+        }
+block_6:
+        if (temp_a0 == 1) {
+            if ((u8) wk->unk_1DE[2] == 2) {
+block_8:
+                pl0f_sp073_ng(wk);
+                return;
+            }
+            goto block_10;
+        }
+block_10:
+        if (catch_check(wk, 0x53) == 1) {
+            pl0f_sp073_ok(wk);
+            return;
+        }
+        pl_char_move(wk);
+        return;
+    }
+    wk->wait_timer = temp_v1_2 - 1;
+}
 
 M2C_UNK ok_catch(PLW *);
 M2C_UNK pl_catch_sd(PLW *);
@@ -1121,7 +1177,15 @@ void pl0f_sp0f4(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp0f_e);
+void pl0f_sp0f_e(PLW *wk) {
+    wk->step = 4;
+    land_pos_set(wk);
+    pl_land_sd(wk);
+    ef_gr_set(wk, 0, 0);
+    wk->unk_157 = 0;
+    wk->unk_1AF = 0;
+    pl_char_set(wk, 2, 0x14);
+}
 
 extern void (*pl0f_nage_tbl__1090[])();
 void pl0f_nage();

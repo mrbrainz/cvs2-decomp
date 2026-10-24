@@ -1,6 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void free_set_0028A5E0();
+void efct_set_0028A650();
 extern void (*type00_jmp_tbl__138[])();
 void type00_move_0028ACA0();
 void efct_ers_0028AA60();
@@ -15,9 +17,37 @@ void efct28_set(PLW *arg0) {
     efct_set_0028A650(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", free_set_0028A5E0);
+void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
+extern u8 free_move_0028A6C0[];
+void free_set_0028A5E0(void *arg0) {
+    void *temp_v0;
 
-INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", efct_set_0028A650);
+    temp_v0 = Pull_work(0, 0, 0);
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)free_move_0028A6C0;
+        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x8C);
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        M2C_FIELD(temp_v0, s8 *, 0x8D) = 0;
+    }
+}
+
+void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
+extern u8 efct_move_0028A750[];
+void efct_set_0028A650(void *arg0) {
+    void *temp_v0;
+
+    temp_v0 = Pull_work(0, 0, 0);
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)efct_move_0028A750;
+        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x8C);
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        M2C_FIELD(temp_v0, s8 *, 0x8D) = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", free_move_0028A6C0);
 
@@ -81,7 +111,22 @@ void type01_move_0028AEB0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", type01_int_0028AED0);
 
-INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", type01_mov_0028AFE0);
+void pls28_char_set();
+void type01_mov_0028AFE0();
+void type01_mov_0028AFE0(PLW *wk) {
+    s16 temp_v1;
+
+    ef_char_move();
+    if (wk->unk_005 == 0) {
+        M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + wk->vel_x);
+        temp_v1 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+        M2C_FIELD(wk, s16 *, 0x1C) = temp_v1;
+        if ((s16) temp_v1 == 0) {
+            wk->unk_005 += 1;
+            pls28_char_set(wk, 0xF);
+        }
+    }
+}
 
 void pls28_die(PLW *wk) {
     wk->unk_004 += 1;

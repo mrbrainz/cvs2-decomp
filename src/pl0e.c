@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl0e_appear2();
 extern void (*pl0e_appear_tbl__92[])();
 void pl0e_appear();
 void pl0e_win0();
@@ -56,7 +57,28 @@ void pl0e_appear1(PLW *wk) {
     pl0e_appear2(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_appear2);
+void pl0e_appear2(PLW *wk) {
+    if (Sys->unk_13F[3] == 0) {
+        if ((s8) wk->frm_flags < 0) {
+            wk->unk_004 = 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+            wk->unk_1B4[0] = 0;
+            pl_char_set(wk, 0, 0);
+            return;
+        }
+        pl_char_move(wk);
+        if (wk->frm_03 != 0) {
+            wk->frm_03 = 0;
+            if (Rnd() & 1) {
+                pl_speech(wk, 0);
+                return;
+            }
+            pl_speech(wk, 1);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_atck);
 

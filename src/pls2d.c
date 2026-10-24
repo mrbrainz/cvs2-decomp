@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pls2d_fr5_mov();
 extern void (*pls2d_fr2_mov_jmp_tbl__158[])();
 void pls2d_fr2_mov();
 s32 Push_work();
@@ -176,7 +177,19 @@ void pls2d_fr5_int(PLW *wk) {
     pls2d_fr5_mov(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr5_mov);
+void pls2d_fr5_mov(PLW *wk) {
+    s16 temp_v1;
+
+    temp_v1 = wk->timer;
+    if (temp_v1 == 0) {
+        if (M2C_FIELD(Sys, s16 *, 0x11C) == 0) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+        }
+    } else {
+        wk->timer = temp_v1 - 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr6_move);
 

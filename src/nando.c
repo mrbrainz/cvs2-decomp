@@ -80,14 +80,18 @@ void timer_nando(void) {
 
 INCLUDE_ASM("asm/nonmatchings/nando", nando_limit);
 
-M2C_UNK nando_em_set_sub(PLW *);
+void nando_em_set_sub();
 void nando_em_set();
 void nando_em_set(void) {
     nando_em_set_sub(player_work);
     nando_em_set_sub(&player_work[1]);
 }
 
-INCLUDE_ASM("asm/nonmatchings/nando", nando_em_set_sub);
+void nando_em_set_sub(void *arg0) {
+    if ((M2C_FIELD(arg0, s8 *, 0x549) != 0) && (M2C_FIELD(arg0, s8 *, 0) != 0)) {
+        M2C_FIELD(arg0, s8 *, 0x1DD) = (s8) Sys->unk_03B[0xC7];
+    }
+}
 
 void nando_calc(s32 arg0) {
     nando_point += arg0;

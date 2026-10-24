@@ -5,7 +5,35 @@ void tk_eff_mv_003300D0();
 #include "m2c.h"
 void tk_eff_mv_00();
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_tournament_entrance);
+void tk_cursor_mv();
+void tk_string_mv();
+void tk_eff_dummy();
+void set_rest_time();
+void * tk_eff_set();
+void tk_tournament_entrance();
+void tk_tournament_entrance(void) {
+    void *temp_v0;
+    void *temp_v0_2;
+    void *temp_v0_3;
+
+    tk_bg_set();
+    tk_eff_set(1, 0x1F, (s32 *) tk_eff_dummy);
+    tk_eff_set(1, 0xA5, (s32 *) tk_eff_dummy);
+    temp_v0 = (void *) (tk_eff_set(1, 0, (s32 *) tk_eff_mv_003300D0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, s8 *, 0x20) = 3;
+    }
+    temp_v0_2 = (void *) (tk_eff_set(1, 0, (s32 *) tk_string_mv));
+    if (temp_v0_2 != 0) {
+        M2C_FIELD(temp_v0_2, s8 *, 0x20) = 1;
+    }
+    temp_v0_3 = (void *) (tk_eff_set(1, 0x1B, (s32 *) tk_cursor_mv));
+    if (temp_v0_3 != 0) {
+        M2C_FIELD(temp_v0_3, s8 *, 0x20) = 0;
+    }
+    net_time_disp();
+    set_rest_time();
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_tournament_lobby);
 
@@ -49,7 +77,16 @@ INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_string_mv_01);
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_string_mv_02);
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", Set_disp_tour_info);
+void * tk_eff_set();
+void Set_disp_tour_info();
+void Set_disp_tour_info(void) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (tk_eff_set(1, 0, (s32 *) tk_string_mv));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_mask_mv_00);
 

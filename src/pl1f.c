@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl1f_special();
 void pl1f_sp80();
 void pl1f_sp51();
 void pl1f_sp30();
@@ -262,7 +263,10 @@ void em1f_special(PLW *wk) {
     pl1f_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_special);
+extern void (*pl1f_sp_tbl__345[])();
+void pl1f_special(PLW *wk) {
+    pl1f_sp_tbl__345[(u16) wk->unk_200]();
+}
 
 extern void (*pl1f_sp0_tbl__350[])();
 void pl1f_sp0();

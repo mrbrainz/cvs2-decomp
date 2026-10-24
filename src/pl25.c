@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl25_special();
 void pl25_win0();
 void pl25_spa0();
 extern void (*pl25_appear_tbl__72[])();
@@ -304,7 +305,10 @@ void em25_special(PLW *wk) {
     pl25_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl25", pl25_special);
+extern void (*pl25_sp_tbl__407[])();
+void pl25_special(PLW *wk) {
+    pl25_sp_tbl__407[(u16) wk->unk_200]();
+}
 
 extern void (*pl25_sp0_tbl__412[])();
 void pl25_sp0();

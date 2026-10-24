@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pshl21_rate_move();
 extern void (*pshl21_00_die_tbl__90[])();
 void pshl21_00_die();
 typedef long long s64;
@@ -85,4 +86,16 @@ void pshl21_00_ers(PLW *wk) {
     Push_hitck();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl21", pshl21_rate_move);
+void pshl21_rate_move(PLW *wk) {
+    s32 temp_a1;
+
+    temp_a1 = wk->vel_x;
+    if (temp_a1 != 0) {
+        M2C_FIELD(wk, s32 *, 0x3C) = (s32) (M2C_FIELD(wk, s32 *, 0x3C) + temp_a1);
+        wk->vel_x += wk->acc_x;
+        if ((wk->vel_x * wk->acc_x) > 0) {
+            wk->vel_x = 0;
+            wk->acc_x = 0;
+        }
+    }
+}

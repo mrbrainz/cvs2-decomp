@@ -227,17 +227,41 @@ void pl_blade2_sd(PLW *wk) {
     CpSnd_cm_vo_Req(wk, 2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_explose_sd);
+void pl_explose_sd();
+void pl_explose_sd(s32 arg0) {
+    pl_all_stop();
+    CpSnd_cm_vo_Req(arg0, 0x10);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_fire_sd);
+void pl_fire_sd();
+void pl_fire_sd(s32 arg0) {
+    pl_all_stop();
+    CpSnd_cm_vo_Req(arg0, 0x11);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_elec_sd);
+void pl_elec_sd();
+void pl_elec_sd(s32 arg0) {
+    pl_all_stop();
+    CpSnd_cm_vo_Req(arg0, 0x12);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_tight_sd);
+void pl_tight_sd();
+void pl_tight_sd(s32 arg0) {
+    pl_all_stop();
+    CpSnd_cm_vo_Req(arg0, 0x13);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_bite_sd);
+void pl_bite_sd();
+void pl_bite_sd(s32 arg0) {
+    pl_all_stop();
+    CpSnd_cm_vo_Req(arg0, 0x14);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_bone_sd);
+void pl_bone_sd();
+void pl_bone_sd(s32 arg0) {
+    pl_all_stop();
+    CpSnd_cm_vo_Req(arg0, 0x15);
+}
 
 void pl_down1_sd();
 void pl_down1_sd(void *arg0) {

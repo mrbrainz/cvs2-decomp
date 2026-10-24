@@ -3,6 +3,7 @@
 void pl1c_win0();
 void pl1c_sp12();
 #include "m2c.h"
+void pl1c_special();
 extern void (*pl1c_appear_tbl__81[])();
 void pl1c_appear();
 void pl1c_win5();
@@ -384,7 +385,10 @@ void em1c_special(PLW *wk) {
     pl1c_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_special);
+extern void (*pl1c_sp_tbl__421[])();
+void pl1c_special(PLW *wk) {
+    pl1c_sp_tbl__421[(u16) wk->unk_200]();
+}
 
 extern void (*pl1c_sp0_tbl__426[])();
 void pl1c_sp0();

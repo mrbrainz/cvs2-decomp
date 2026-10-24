@@ -1,6 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl1b_jatck01();
+void pl1b_special();
 extern void (*pl1b_sp0_tbl__478[])();
 void pl1b_sp0();
 void pl1b_win0();
@@ -206,7 +208,35 @@ void pl1b_jatck00(PLW *wk) {
     pl1b_jatck01(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_jatck01);
+void pl1b_jatck01(PLW *wk) {
+    if (wk->frm_03 == 0) {
+        pl_rate_add();
+    }
+    if (land_pos_ck((s32) wk) == 1) {
+        wk->step += 1;
+        wk->unk_1B7 = 0;
+        land_pos_set(wk);
+        wk->unk_157 = 0;
+        wk->unk_1AF = 0;
+        M2C_FIELD(wk, s16 *, 0x204) = 0;
+        wk->unk_1DE[1] = 0;
+        pl_com_clr(&wk->unk_258[0x10]);
+        pl_to_clr(wk);
+        if (wk->unk_159 == -1) {
+            wk->unk_159 = 0;
+            M2C_FIELD(wk, s16 *, 0x1FC) = 7;
+        } else {
+            wk->unk_159 = 0;
+            M2C_FIELD(wk, s16 *, 0x1FC) = 0;
+        }
+        wk->unk_1AF = 0;
+        pl_char_set(wk, 3, 0x1F);
+        pl_land_sd(wk);
+        ef_gr_set(wk, 0, 0);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 void pl1b_jatck02();
 void pl1b_jatck02(PLW *wk) {
@@ -357,7 +387,10 @@ void em1b_special(PLW *wk) {
     pl1b_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_special);
+extern void (*pl1b_sp_tbl__473[])();
+void pl1b_special(PLW *wk) {
+    pl1b_sp_tbl__473[(u16) wk->unk_200]();
+}
 
 void pl1b_sp0(PLW *wk) {
     pl1b_sp0_tbl__478[wk->step]();

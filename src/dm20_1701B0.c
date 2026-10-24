@@ -31,7 +31,35 @@ block_8:
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_init);
+extern s8 stage_type;
+M2C_UNK dm20_cam_init();
+M2C_UNK fog_set_stage();
+M2C_UNK load_demo_message();
+void dm20_wait();
+void dm20_init();
+void dm20_init(void) {
+    if (LoadBusyCheck() == 0) {
+        Sys->unk_000[7] += 1;
+        M2C_FIELD(Sys, s8 *, 0x177) = 0;
+        M2C_FIELD(Sys, s16 *, 0x14) = 0;
+        M2C_FIELD(Sys, s16 *, 0x12) = 0;
+        M2C_FIELD(Sys, s16 *, 0x10) = 0;
+        Palette_Init();
+        Texture_Init();
+        Work_init_all();
+        LoadReqKill();
+        stage_type = 7;
+        camera_init(1);
+        bg_set(0);
+        fog_set_stage();
+        light_set_stage();
+        dm20_cam_init();
+        load(0x21);
+        load(0);
+        load_demo_message();
+        dm20_wait();
+    }
+}
 
 M2C_UNK CpSnd_stream_play(M2C_UNK);
 M2C_UNK dm20_mes_init();

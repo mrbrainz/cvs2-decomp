@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl04_special();
 void sp6_pos_sub();
 extern void (*app_move_tbl__84[])();
 void pl04_app_mov();
@@ -360,7 +361,10 @@ void em04_special(PLW *wk) {
     pl04_special(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_special);
+extern void (*pl04_sp_tbl__431[])();
+void pl04_special(PLW *wk) {
+    pl04_sp_tbl__431[(u16) wk->unk_200]();
+}
 
 extern void (*pl04_sp0_tbl__436[])();
 void pl04_sp0();
