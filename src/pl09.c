@@ -610,7 +610,23 @@ void pl09_sp31(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp32);
 
-INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp33);
+
+#include "common.h"
+#include "plw.h"
+void pl09_sp33(PLW *wk) {
+    if (pl09_jump_sub((s32) wk) != 0) {
+        wk->step += 1;
+        land_pos_set(wk);
+        wk->unk_157 = 0;
+        pl_land_sd(wk);
+        ef_gr_set(wk, 0, 0);
+        pl_char_move(wk);
+        return;
+    }
+    if (wk->frm_03 == 0) {
+        pl_char_move(wk);
+    }
+}
 
 void pl09_sp34();
 void pl09_sp34(PLW *wk) {
@@ -709,7 +725,23 @@ void pl09_sp54(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp55);
+
+#include "common.h"
+#include "plw.h"
+void pl09_sp55(PLW *wk) {
+    if (pl09_jump_sub((s32) wk) != 0) {
+        wk->step += 1;
+        wk->unk_157 = 0;
+        land_pos_set(wk);
+        pl_land_sd(wk);
+        ef_gr_set(wk, 0, 0);
+        pl_char_set(wk, 2, wk->unk_142 + 0x19);
+        return;
+    }
+    if (wk->frm_03 == 4) {
+        pl_char_move(wk);
+    }
+}
 
 extern struct { s32 f0; s32 f1; s32 f2; s32 f3; } pl09_sp56_tbl__568[];
 void pl09_sp56();
@@ -740,7 +772,30 @@ void pl09_sp57(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp58);
+
+#include "common.h"
+#include "plw.h"
+void pl09_sp58(PLW *wk) {
+    if (pl09_jump_sub((s32) wk) != 0) {
+        if (wk->unk_142 == 2) {
+            wk->step = 6;
+            wk->unk_142 = 3;
+            pl_char_set(wk, 2, 0x1C);
+            return;
+        }
+        wk->step += 1;
+        if (wk->unk_142 == 3) {
+            wk->unk_142 = 2;
+        }
+        land_pos_set(wk);
+        wk->unk_157 = 0;
+        pl_land_sd(wk);
+        ef_gr_set(wk, 0, 0);
+        pl_char_set(wk, 2, wk->unk_142 + 0x1D);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 void pl09_sp59();
 void pl09_sp59(PLW *wk) {

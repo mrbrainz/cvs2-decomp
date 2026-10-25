@@ -180,7 +180,7 @@ void pl0f_nml_k02(PLW *wk) {
     }
     wk->unk_157 = 1;
     pl_jump_sub();
-    if (land_pos_ck((s32) wk) == 1) {
+    if (land_pos_ck((PLW *)((s32) wk)) == 1) {
         wk->step += 1;
         land_pos_set(wk);
         wk->unk_157 = 0;
@@ -237,7 +237,7 @@ void pl0f_jatck01(PLW *wk) {
     if (wk->frm_03 == 0) {
         pl_rate_add(wk);
     }
-    if (land_pos_ck((s32) wk) == 1) {
+    if (land_pos_ck((PLW *)((s32) wk)) == 1) {
         pl_land_set(wk);
         pl_land_sd(wk);
         ef_gr_set(wk, 0, 0);
@@ -398,7 +398,7 @@ void pl0f_sp002(PLW *wk) {
 void pl0f_sp003();
 void pl0f_sp003(PLW *wk) {
     pl_rate_add_y();
-    if (land_pos_ck((s32) wk) == 1) {
+    if (land_pos_ck((PLW *)((s32) wk)) == 1) {
         wk->step += 1;
         wk->unk_157 = 0;
         land_pos_set(wk);
@@ -514,7 +514,7 @@ void pl0f_sp022(PLW *wk) {
 void pl0f_sp023();
 void pl0f_sp023(PLW *wk) {
     pl_rate_add();
-    if (land_pos_ck((s32) wk) == 1) {
+    if (land_pos_ck((PLW *)((s32) wk)) == 1) {
         wk->step += 1;
         land_pos_set(wk);
         wk->unk_157 = 0;
@@ -540,7 +540,7 @@ void pl0f_sp031(PLW *wk) {
 
     pl_char_move(wk);
     pl_rate_add(wk);
-    if (land_pos_ck((s32) wk) == 1) {
+    if (land_pos_ck((PLW *)((s32) wk)) == 1) {
         pl0f_sp03_e(wk);
         return;
     }
@@ -559,7 +559,7 @@ void pl0f_sp032();
 void pl0f_sp032(PLW *wk) {
     pl_char_move(wk);
     pl_rate_add(wk);
-    if (land_pos_ck((s32) wk) == 1) {
+    if (land_pos_ck((PLW *)((s32) wk)) == 1) {
         pl0f_sp03_e(wk);
         return;
     }
@@ -971,7 +971,23 @@ void pl0f_sp0a3(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp0a4);
+
+#include "common.h"
+#include "plw.h"
+void pl0f_sp0a4(PLW *wk) {
+    pl_rate_add(wk);
+    if (wk->vel_x <= 0) {
+        wk->vel_x = 0;
+        wk->acc_x = 0;
+    }
+    if (land_pos_ck((PLW *)((s32) wk)) == 1) {
+        wk->step += 1;
+        wk->unk_157 = 0;
+        land_pos_set(wk);
+        pl_char_set(wk, 2, 0x21);
+    }
+    pl_char_move(wk);
+}
 
 void pl0f_sp0a6();
 void pl0f_sp0a6(PLW *wk) {

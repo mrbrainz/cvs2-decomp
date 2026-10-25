@@ -1224,7 +1224,18 @@ INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp63);
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp64);
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp65);
+void pl2f_sp6_land();
+M2C_UNK pl2f_lever_sub(s32, M2C_UNK);
+
+void pl2f_sp65(s32 arg0) {
+    pl_rate_add((PLW *) arg0);
+    pl2f_lever_sub(arg0, 5);
+    if (land_pos_ck(arg0) == 1) {
+        pl2f_sp6_land(arg0);
+        return;
+    }
+    pl_char_move((PLW *) arg0);
+}
 
 void pl2f_sp66();
 void pl2f_sp66(PLW *wk) {

@@ -1296,9 +1296,45 @@ void gc_bound_set(PLW *wk) {
     pl_char_set(wk, 2, 0x68);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_spa2);
 
-INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_spa3);
+#include "common.h"
+#include "plw.h"
+void pl0c_spa2(PLW *wk) {
+    if (wk->unk_153 == 0) {
+        pl_rate_dir_x(wk);
+        wk->unk_3C0[0] -= 1;
+        if ((s32) wk->unk_3C0[0] <= 0) {
+            wk->step += 1;
+            wk->vel_y = 0x60000;
+            wk->acc_y = -0x6000;
+        }
+        pl_char_move(wk);
+        return;
+    }
+    gc_bound_set(wk);
+}
+
+
+#include "common.h"
+#include "plw.h"
+void pl0c_spa3(PLW *wk) {
+    if (wk->unk_153 != 0) {
+        gc_bound_set(wk);
+        return;
+    }
+    pl_rate_dir();
+    if (wk->vel_x < 0) {
+        wk->acc_x = 0;
+        wk->vel_x = 0;
+    }
+    if (wk->vel_y < 0) {
+        wk->step += 1;
+        wk->vel_x = 0x8000;
+        wk->acc_x = 0;
+        pl_char_set(wk, 2, 0x67);
+    }
+    pl_char_move(wk);
+}
 
 void pl0c_spa4();
 void pl0c_spa4(PLW *wk) {

@@ -489,7 +489,18 @@ block_13:
     pl_rate_dir_x(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_sp02);
+
+M2C_UNK pl_rate_add_y();
+M2C_UNK pl_rate_dir_x();
+
+void pl2b_sp02(PLW *wk) {
+    pl_rate_dir_x();
+    pl_rate_add_y(wk);
+    if (wk->vel_x < 0) {
+        wk->step += 1;
+    }
+    pl_char_move(wk);
+}
 
 void pl2b_sp03();
 void pl2b_sp03(PLW *wk) {

@@ -223,7 +223,7 @@ void pl0d_jatck01(PLW *wk) {
     if (wk->frm_03 == 0) {
         pl_rate_add(wk);
     }
-    if (land_pos_ck((s32) wk) == 1) {
+    if (land_pos_ck((PLW *)((s32) wk)) == 1) {
         pl_land_set(wk);
         pl_land_sd(wk);
         ef_gr_set(wk, 0, 0);
@@ -399,7 +399,7 @@ void pl0d_sp002(PLW *wk) {
 void pl0d_sp003();
 void pl0d_sp003(PLW *wk) {
     pl_rate_add_y();
-    if (land_pos_ck((s32) wk) == 1) {
+    if (land_pos_ck((PLW *)((s32) wk)) == 1) {
         wk->step += 1;
         wk->unk_157 = 0;
         land_pos_set(wk);
@@ -511,7 +511,7 @@ void pl0d_sp022(PLW *wk) {
 void pl0d_sp023();
 void pl0d_sp023(PLW *wk) {
     pl_rate_add();
-    if (land_pos_ck((s32) wk) == 1) {
+    if (land_pos_ck((PLW *)((s32) wk)) == 1) {
         wk->step += 1;
         land_pos_set(wk);
         wk->unk_157 = 0;
@@ -537,7 +537,7 @@ void pl0d_sp031(PLW *wk) {
     s16 temp_v0;
 
     pl_rate_add();
-    if (land_pos_ck((s32) wk) == 1) {
+    if (land_pos_ck((PLW *)((s32) wk)) == 1) {
         pl0d_sp03_e(wk);
         return;
     }
@@ -560,7 +560,7 @@ void pl0d_sp03_e();
 void pl0d_sp032();
 void pl0d_sp032(PLW *wk) {
     pl_rate_add();
-    if (land_pos_ck((s32) wk) == 1) {
+    if (land_pos_ck((PLW *)((s32) wk)) == 1) {
         pl0d_sp03_e(wk);
         return;
     }
@@ -577,7 +577,7 @@ void pl0d_sp03_e();
 void pl0d_sp033();
 void pl0d_sp033(PLW *wk) {
     pl_rate_add();
-    if (land_pos_ck((s32) wk) == 1) {
+    if (land_pos_ck((PLW *)((s32) wk)) == 1) {
         pl_land_sd(wk);
         ef_gr_set(wk, 0, 0);
         pl0d_sp03_e(wk);
@@ -613,7 +613,7 @@ void pl0d_sp040(PLW *wk) {
 void pl0d_sp041();
 void pl0d_sp041(PLW *wk) {
     pl_jump_sub();
-    if (land_pos_ck((s32) wk) == 1) {
+    if (land_pos_ck((PLW *)((s32) wk)) == 1) {
         pl0d_sp4_land_set(wk);
         return;
     }
@@ -628,7 +628,7 @@ void pl0d_sp041(PLW *wk) {
 void pl0d_sp042();
 void pl0d_sp042(PLW *wk) {
     pl_jump_sub();
-    if (land_pos_ck((s32) wk) == 1) {
+    if (land_pos_ck((PLW *)((s32) wk)) == 1) {
         pl0d_sp4_land_set(wk);
         return;
     }
@@ -644,7 +644,7 @@ void pl0d_sp042(PLW *wk) {
 void pl0d_sp043();
 void pl0d_sp043(PLW *wk) {
     pl_jump_sub();
-    if (land_pos_ck((s32) wk) == 1) {
+    if (land_pos_ck((PLW *)((s32) wk)) == 1) {
         pl0d_sp4_land_set(wk);
         return;
     }
@@ -788,7 +788,7 @@ void pl0d_sp074(PLW *wk) {
 void pl0d_sp075();
 void pl0d_sp075(PLW *wk) {
     pl_rate_add_y();
-    if (land_pos_ck((s32) wk) == 1) {
+    if (land_pos_ck((PLW *)((s32) wk)) == 1) {
         wk->step += 1;
         wk->unk_157 = 0;
         land_pos_set(wk);
@@ -904,7 +904,7 @@ void pl0d_sp093(PLW *wk) {
         return;
     }
     pl_jump_sub();
-    if (land_pos_ck((s32) wk) == 1) {
+    if (land_pos_ck((PLW *)((s32) wk)) == 1) {
         pl0d_sp09_land_set(wk);
         return;
     }
@@ -1403,7 +1403,24 @@ void pl0d_sp0ed(PLW *wk) {
     catch_hosei0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0d", pl0d_sp0ee);
+
+M2C_UNK catch_dm_calc(PLW *, s32);
+
+void pl0d_sp0ee(PLW *wk) {
+    pl_rate_add(wk);
+    if (land_pos_ck((PLW *)((s32) wk)) == 1) {
+        wk->step += 1;
+        wk->unk_157 = 0;
+        land_pos_set(wk);
+        ef_sp_gr_hit_set(wk, 0, 0);
+        pl_land_sd(wk);
+        catch_dm_calc(wk, wk->unk_142 + 0x74);
+        pl_char_set(wk, 2, 0x3E);
+    } else {
+        pl_char_move(wk);
+    }
+    catch_hosei0(wk);
+}
 
 void pl0d_sp0ef();
 void pl0d_sp0ef(PLW *wk) {
