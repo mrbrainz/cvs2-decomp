@@ -966,7 +966,16 @@ void em_read62a(PLW *wk) {
     em_read61(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read62b);
+s32 kakuritu_sub(PLW *, void *);
+extern u8 atck_ritu_tbl[];
+void em_read62b(PLW *arg0);
+void em_read62b(PLW *arg0) {
+    if (kakuritu_sub(arg0, atck_ritu_tbl) != 0) {
+        next_read(arg0);
+        return;
+    }
+    em_read61(arg0);
+}
 
 void em_read6_dm(PLW *wk) {
     em_read61(wk);
@@ -1056,7 +1065,14 @@ void em_read70(void *arg0) {
     next_read((PLW *)arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read71);
+void em_read71(PLW *arg0);
+void em_read71(PLW *arg0) {
+    if (kakuritu_sub(arg0, atck_ritu_tbl) != 0) {
+        em_read70(arg0);
+        return;
+    }
+    next_read(arg0);
+}
 
 void em_read8();
 void em_read8(PLW *wk) {
