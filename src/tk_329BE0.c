@@ -20,7 +20,16 @@ INCLUDE_ASM("asm/nonmatchings/tk_329BE0", tk_eff_mv3_0032A210);
 
 INCLUDE_ASM("asm/nonmatchings/tk_329BE0", tk_eff_mv7);
 
-INCLUDE_ASM("asm/nonmatchings/tk_329BE0", nwSetEff_AutoSelectMark);
+void *tk_eff_set(M2C_UNK, M2C_UNK, M2C_UNK *);
+extern u8 tk_eff_mv7[];
+void nwSetEff_AutoSelectMark(s8 arg0);
+void nwSetEff_AutoSelectMark(s8 arg0) {
+    void *temp_v0;
+
+    temp_v0 = tk_eff_set(1, 0xB1, (void *)tk_eff_mv7);
+    M2C_FIELD(temp_v0, s8 *, 0x8C) = arg0;
+    M2C_FIELD(temp_v0, s8 *, 2) = 0;
+}
 
 void *tk_eff_set(M2C_UNK, M2C_UNK, M2C_UNK *);
 extern u8 COM_R_No_0;

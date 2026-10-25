@@ -21,7 +21,25 @@ INCLUDE_ASM("asm/nonmatchings/tk_305B30", nwSet_ModelDefaultPos);
 
 INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_eff_set);
 
-INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_eff_set2);
+extern u8 model_work[];
+void *tk_eff_set2(s16 arg0, s32 arg1);
+void *tk_eff_set2(s16 arg0, s32 arg1) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 3, 0));
+    if (temp_v0 == 0) {
+        return 0;
+    }
+    M2C_FIELD(temp_v0, s8 *, 2) = 1;
+    M2C_FIELD(temp_v0, s32 *, 0x10) = arg1;
+    M2C_FIELD(temp_v0, s32 *, 0x28) = 1;
+    M2C_FIELD(temp_v0, s32 *, 0x64) = 0x3F800000;
+    M2C_FIELD(temp_v0, s32 *, 0x68) = 0x3F800000;
+    M2C_FIELD(temp_v0, s32 *, 0x6C) = 0x3F800000;
+    M2C_FIELD(temp_v0, s16 *, 0x88) = arg0;
+    M2C_FIELD(temp_v0, void **, 0x2C) = (void *) (model_work + 0x80);
+    return temp_v0;
+}
 
 extern u8 model_work[];
 void tk_eff_change();
@@ -30,7 +48,11 @@ void tk_eff_change(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, void **, 0x2C) = (void *) (model_work + 0x40);
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_eff_change2);
+void tk_eff_change2(void *arg0, s16 arg1);
+void tk_eff_change2(void *arg0, s16 arg1) {
+    M2C_FIELD(arg0, s16 *, 0x88) = arg1;
+    M2C_FIELD(arg0, void **, 0x2C) = (void *) (model_work + 0x80);
+}
 
 void tk_eff_release(void) {
     Push_work();

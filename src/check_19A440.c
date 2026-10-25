@@ -51,11 +51,22 @@ void nfSetColor(PLW *wk) {
     M2C_FIELD(np, PLW **, 0x14C4) = wk;
 }
 
-INCLUDE_ASM("asm/nonmatchings/check_19A440", nfSetSize);
+void nfSetSize(f32 arg0);
+void nfSetSize(f32 arg0) {
+    M2C_FIELD(np, f32 *, 0x14B8) = (f32) (arg0 * M2C_FIELD(np, f32 *, 0x14CC));
+    M2C_FIELD(np, f32 *, 0x14BC) = (f32) (arg0 * M2C_FIELD(np, f32 *, 0x14CC));
+}
 
-INCLUDE_ASM("asm/nonmatchings/check_19A440", nfSetScale);
+void nfSetScale(f32 arg0, f32 arg1);
+void nfSetScale(f32 arg0, f32 arg1) {
+    M2C_FIELD(np, f32 *, 0x14B8) = (f32) (arg0 * M2C_FIELD(np, f32 *, 0x14CC));
+    M2C_FIELD(np, f32 *, 0x14BC) = (f32) (arg1 * M2C_FIELD(np, f32 *, 0x14CC));
+}
 
-INCLUDE_ASM("asm/nonmatchings/check_19A440", nfSetTrnsl);
+void nfSetTrnsl(f32 arg0);
+void nfSetTrnsl(f32 arg0) {
+    M2C_FIELD(np, f32 *, 0x14C0) = arg0;
+}
 
 void nfDisp(PLW *wk) {
     nfDisp_Sprite(np, wk);

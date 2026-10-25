@@ -69,7 +69,12 @@ INCLUDE_ASM("asm/nonmatchings/dcon", network_connect);
 
 INCLUDE_ASM("asm/nonmatchings/dcon", Set_DirectModemError);
 
-INCLUDE_ASM("asm/nonmatchings/dcon", Set_PPPModemError);
+void Set_PPPModemError(s8 arg0);
+void Set_PPPModemError(s8 arg0) {
+    dcon_tk_w[4] = 4;
+    dcon_tk_w[5] = 0;
+    dcon_tk_w[24] = arg0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dcon", tk_sw_set);
 

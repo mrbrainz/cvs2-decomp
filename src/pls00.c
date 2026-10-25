@@ -38,7 +38,23 @@ void oricom_jatck_ck(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls00", pls00_set);
 
-INCLUDE_ASM("asm/nonmatchings/pls00", free_set_00275410);
+extern u8 pls00_move[];
+void free_set_00275410(void *arg0, s8 arg1);
+void free_set_00275410(void *arg0, s8 arg1) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)pls00_move;
+        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x24) = 2;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls00", pls00_move);
 

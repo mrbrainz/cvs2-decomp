@@ -210,7 +210,21 @@ INCLUDE_ASM("asm/nonmatchings/mc", mc_card_set00);
 
 INCLUDE_ASM("asm/nonmatchings/mc", mc_card_set01);
 
-INCLUDE_ASM("asm/nonmatchings/mc", mc_card_yn_set);
+void mc_card_yn_set(s8 arg0);
+void mc_card_yn_set(s8 arg0) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 3, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = mc_card_move;
+        M2C_FIELD(temp_v0, s32 *, 0x28) = 0x401;
+        M2C_FIELD(temp_v0, s8 *, 2) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x23) = 7;
+        M2C_FIELD(temp_v0, s16 *, 0x1C) = 0;
+        M2C_FIELD(temp_v0, s16 *, 0x1E) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x21) = arg0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", AutoSave);
 

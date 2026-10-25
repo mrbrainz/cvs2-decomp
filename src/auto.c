@@ -6,7 +6,11 @@ void auto_load0e();
 
 INCLUDE_ASM("asm/nonmatchings/auto", auto_load);
 
-INCLUDE_ASM("asm/nonmatchings/auto", next_auto_load);
+void next_auto_load(s8 arg0);
+void next_auto_load(s8 arg0) {
+    Sys->unk_000[2] = arg0;
+    Sys->unk_000[3] = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/auto", auto_load_window);
 
@@ -14,7 +18,7 @@ INCLUDE_ASM("asm/nonmatchings/auto", auto_load_disp);
 
 INCLUDE_ASM("asm/nonmatchings/auto", yes_no_check);
 
-M2C_UNK next_auto_load(M2C_UNK);
+void next_auto_load(s8 arg0);
 extern s32 msg_no_003F2860;
 void auto_load00();
 void auto_load00(void) {

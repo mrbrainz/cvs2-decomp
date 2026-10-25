@@ -45,7 +45,13 @@ INCLUDE_ASM("asm/nonmatchings/exbs", second_ending);
 
 INCLUDE_ASM("asm/nonmatchings/exbs", ending_camera_shake);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", ending_camera_shake_set);
+void ending_camera_shake_set(s16 arg0);
+void ending_camera_shake_set(s16 arg0) {
+    M2C_FIELD(Sys, s16 *, 0xC) = 0;
+    M2C_FIELD(Sys, s16 *, 0xE) = arg0;
+    M2C_FIELD(Sys, s16 *, 0x10) = 0;
+    M2C_FIELD(Sys, s16 *, 0x12) = 0;
+}
 
 void ending_sl_vo_work_init(void) {
     ending_timer = 0;
@@ -252,10 +258,21 @@ void dm_mes_ini(void) {
     dm_mes_work[3] = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", dm_mes_put01);
+void dm_mes_put01(s8 arg0, s8 arg1, s8 arg2);
+void dm_mes_put01(s8 arg0, s8 arg1, s8 arg2) {
+    dm_mes_work[0] = arg0;
+    dm_mes_work[1] = arg1;
+    dm_mes_work[2] = arg2;
+    dm_mes_work[3] = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", draw_dm_mes);
 
 INCLUDE_ASM("asm/nonmatchings/exbs", dm_mes_name_set);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", dm_mes_choi_ck);
+void dm_mes_choi_ck(s16 arg0, s16 arg1);
+void dm_mes_choi_ck(s16 arg0, s16 arg1) {
+    if ((arg0 == 0xE7) && (arg1 == 1)) {
+        nfSetColor(0xA);
+    }
+}

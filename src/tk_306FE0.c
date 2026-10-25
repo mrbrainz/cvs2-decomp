@@ -127,7 +127,14 @@ INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_mmenu_mv01);
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_taskbar_disp);
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_disp_dialog);
+extern s8 dialog_flag;
+extern u8 tk_dialog_mv00[];
+void tk_disp_dialog(s8 arg0);
+void tk_disp_dialog(s8 arg0) {
+    dialog_flag = -1;
+    dialog_act = 1;
+    M2C_FIELD(tk_eff_set(1, 8, (void *)tk_dialog_mv00), s8 *, 0x8C) = arg0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_disp_dialog2);
 
@@ -141,7 +148,11 @@ INCLUDE_ASM("asm/nonmatchings/tk_306FE0", nwSetEff_FreeDialog2);
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", nwSetEff_ConnectChar);
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_erase_dialog);
+extern s8 dialog_flag;
+void tk_erase_dialog(s8 arg0);
+void tk_erase_dialog(s8 arg0) {
+    dialog_flag = arg0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_dialog_mv00);
 

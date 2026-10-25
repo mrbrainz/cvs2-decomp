@@ -1574,4 +1574,12 @@ void em_init_yu(PLW *wk) {
     em_err_w[1] = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", error_to_taiki);
+M2C_UNK em_read(void *);
+void error_to_taiki(void *arg0, s8 arg1);
+void error_to_taiki(void *arg0, s8 arg1) {
+    em_err_w[M2C_FIELD(arg0, s8 *, 0x548)] = arg1;
+    taiki_reset();
+    M2C_FIELD(arg0, s32 *, 0x4C4) = (s32) M2C_FIELD(arg0, s32 *, 0x4B4);
+    em_read(arg0);
+    em_move(arg0);
+}

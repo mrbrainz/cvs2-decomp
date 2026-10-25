@@ -49,13 +49,49 @@ INCLUDE_ASM("asm/nonmatchings/staff", thunder_set0);
 
 INCLUDE_ASM("asm/nonmatchings/staff", thunder_set1);
 
-INCLUDE_ASM("asm/nonmatchings/staff", staff_model_sub);
+void staff_model_sub(s8 arg0, s8 arg1, s8 arg2, s16 arg3);
+void staff_model_sub(s8 arg0, s8 arg1, s8 arg2, s16 arg3) {
+    void *temp_v0;
 
-INCLUDE_ASM("asm/nonmatchings/staff", staff_model_sub2);
+    temp_v0 = (void *) (Pull_work(0, 5, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = staff_mv;
+        M2C_FIELD(temp_v0, s8 *, 0x23) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
+        M2C_FIELD(temp_v0, s8 *, 0x21) = arg2;
+        M2C_FIELD(temp_v0, s16 *, 0x1E) = arg3;
+    }
+}
+
+void staff_model_sub2(s8 arg0, s8 arg1, s8 arg2, s16 arg3);
+void staff_model_sub2(s8 arg0, s8 arg1, s8 arg2, s16 arg3) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 3, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = staff_mv;
+        M2C_FIELD(temp_v0, s8 *, 0x23) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
+        M2C_FIELD(temp_v0, s8 *, 0x21) = arg2;
+        M2C_FIELD(temp_v0, s16 *, 0x1E) = arg3;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/staff", staff_model_sub3);
 
-INCLUDE_ASM("asm/nonmatchings/staff", staff_model_sub4);
+void staff_model_sub4(s8 arg0, s8 arg1, s8 arg2, s16 arg3);
+void staff_model_sub4(s8 arg0, s8 arg1, s8 arg2, s16 arg3) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 4, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = staff_mv;
+        M2C_FIELD(temp_v0, s8 *, 0x23) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
+        M2C_FIELD(temp_v0, s8 *, 0x21) = arg2;
+        M2C_FIELD(temp_v0, s16 *, 0x1E) = arg3;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/staff", staff_name_set);
 

@@ -7,7 +7,11 @@ void op_sound_005();
 
 INCLUDE_ASM("asm/nonmatchings/op_1A97D0", sound_option_move);
 
-INCLUDE_ASM("asm/nonmatchings/op_1A97D0", op_sound_add);
+void op_sound_add(s8 arg0);
+void op_sound_add(s8 arg0) {
+    M2C_FIELD(Sys, s16 *, 0xA) += arg0;
+    M2C_FIELD(Sys, s16 *, 0xA) = (s16) ((s32) (M2C_FIELD(Sys, s16 *, 0xA) + 0x23) % 35);
+}
 
 INCLUDE_ASM("asm/nonmatchings/op_1A97D0", op_sound_enable_sub);
 

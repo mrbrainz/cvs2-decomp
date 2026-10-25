@@ -26,7 +26,27 @@ INCLUDE_ASM("asm/nonmatchings/st07", st07_01_move);
 
 INCLUDE_ASM("asm/nonmatchings/st07", st07_02_move);
 
-INCLUDE_ASM("asm/nonmatchings/st07", st07_03_move);
+extern s8 scroll_work[];
+void st07_03_move(void *arg0, s8 arg1);
+void st07_03_move(void *arg0, s8 arg1) {
+    s8 var_a1;
+
+    var_a1 = arg1;
+    if (M2C_FIELD(arg0, s8 *, 0x22) != 0) {
+        if ((Sys->unk_03B[0xC6] >= 2) || (var_a1 = scroll_work[0x3d], (var_a1 == 3))) {
+            M2C_FIELD(arg0, s8 *, 2) = 0;
+            Push_work();
+            return;
+        }
+        goto block_7;
+    }
+    if ((Sys->unk_03B[0xC6] < 2) && (scroll_work[0x3d] != 3)) {
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+    }
+block_7:
+    M2C_FIELD(arg0, s16 *, 0x1C) = (s16) (M2C_FIELD(arg0, s16 *, 0x1C) - 1);
+    M2C_FIELD(arg0, f32 *, 0x80) = (f32) ((f32) M2C_FIELD(arg0, s16 *, 0x1C) / 10.0f);
+}
 
 INCLUDE_ASM("asm/nonmatchings/st07", st07_04_move);
 

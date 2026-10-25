@@ -160,7 +160,15 @@ INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_25_01);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_25_02);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", nwReq_TopRankingSuu);
+M2C_UNK Send_Req_TopRankingSuu();
+extern s8 top_rank_now;
+void nwReq_TopRankingSuu(s8 arg0);
+void nwReq_TopRankingSuu(s8 arg0) {
+    top_rank_now = arg0;
+    COM_R_No_2 = 3;
+    COM_R_No_3 = 0;
+    Send_Req_TopRankingSuu();
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", nwReq_TopRankingData);
 
@@ -1623,7 +1631,21 @@ INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_search);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", internet_lobby_act);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", To_ErrorLogOut);
+extern s16 DISCONNECT_FLAG;
+extern u8 net_char_change;
+extern s8 net_warning;
+void To_ErrorLogOut(s8 arg0);
+void To_ErrorLogOut(s8 arg0) {
+    if (net_char_change != 0) {
+        nwReload_LobbyChar(0);
+    }
+    COM_R_No_1 = 9;
+    COM_R_No_4 = 3;
+    net_warning = arg0;
+    COM_R_No_2 = 0;
+    COM_R_No_3 = 0;
+    DISCONNECT_FLAG = -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Set_ErrorDialog);
 
@@ -1678,7 +1700,10 @@ INCLUDE_ASM("asm/nonmatchings/lobby", Scrap_RecvData);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", SetSendCommand);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", SetSendCategory);
+void SetSendCategory(void *arg0, s8 arg1);
+void SetSendCategory(void *arg0, s8 arg1) {
+    M2C_FIELD(arg0, s8 *, 5) = arg1;
+}
 
 #define M2C_MACROS_H
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
@@ -1729,7 +1754,12 @@ void SetSendCommandLen(void *arg0) {
     M2C_FIELD(arg0, u8 *, 9) = (u8) M2C_FIELD(arg0, u16 *, 2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", SetSendData8);
+void SetSendData8(u8 *arg0, u8 arg1);
+void SetSendData8(u8 *arg0, u8 arg1) {
+    M2C_FIELD(&arg0[M2C_FIELD(arg0, u16 *, 2)], u8 *, 0x10) = arg1;
+    M2C_FIELD(arg0, u16 *, 0) += 1;
+    M2C_FIELD(arg0, u16 *, 2) += 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", SetSendData16);
 
@@ -1743,7 +1773,7 @@ INCLUDE_ASM("asm/nonmatchings/lobby", Write_Socket);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Encode);
 
-M2C_UNK SetSendCategory(M2C_UNK *, M2C_UNK);
+void SetSendCategory(void *arg0, s8 arg1);
 M2C_UNK SetSendCommand(M2C_UNK *, M2C_UNK);
 M2C_UNK Write_Socket(M2C_UNK *);
 extern u8 send_work[];
@@ -1771,7 +1801,7 @@ void Acc_VsUserLost(void) {
     VS_USER_FAIL = 1;
 }
 
-M2C_UNK SetSendCategory(M2C_UNK *, M2C_UNK);
+void SetSendCategory(void *arg0, s8 arg1);
 M2C_UNK SetSendCommand(M2C_UNK *, M2C_UNK);
 M2C_UNK Write_Socket(M2C_UNK *);
 extern u8 send_work[];
@@ -1793,7 +1823,7 @@ void Send_Ans_WarningMessage(void) {
     Write_Socket((void *)send_work);
 }
 
-M2C_UNK SetSendData8(u8 *, u8);
+void SetSendData8(u8 *arg0, u8 arg1);
 extern u8 Net_mode_state;
 void Send_LoginType();
 void Send_LoginType(void) {
@@ -1832,7 +1862,7 @@ void Send_StartLogin(void) {
     Write_Socket((s32 *) send_work);
 }
 
-M2C_UNK SetSendData8(u8 *, u8);
+void SetSendData8(u8 *arg0, u8 arg1);
 extern u8 platform;
 void Send_PlatformCode();
 void Send_PlatformCode(void) {

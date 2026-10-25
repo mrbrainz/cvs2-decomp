@@ -952,7 +952,12 @@ void pl2f_sp34(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", sp3_cmd_check);
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp3_exit);
+void pl2f_sp3_exit(PLW *arg0, s8 arg1);
+void pl2f_sp3_exit(PLW *arg0, s8 arg1) {
+    arg0->step = 4;
+    pl_char_set(arg0, 2, arg1 + 0x16);
+    sp3_rate_sub(arg0);
+}
 
 extern struct { s32 a; s32 b; } sp3_rate_tbl__922[];
 void sp3_rate_set();

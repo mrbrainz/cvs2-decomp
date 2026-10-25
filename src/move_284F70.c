@@ -7,7 +7,28 @@ void pl20_eff_die();
 s32 Push_work();
 void pl20_eff_erase();
 
-INCLUDE_ASM("asm/nonmatchings/move_284F70", pl20_eff_set);
+extern u8 pl20_eff_main[];
+void pl20_eff_set(void *arg0, s8 arg1, s8 arg2);
+void pl20_eff_set(void *arg0, s8 arg1, s8 arg2) {
+    u8 *temp_a0;
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)pl20_eff_main;
+        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
+        M2C_FIELD(temp_v0, s8 *, 0x21) = arg2;
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) M2C_FIELD(arg0, s8 *, 0x24);
+        M2C_FIELD(temp_v0, s8 *, 0x8B) = -1;
+        temp_a0 = M2C_FIELD(M2C_FIELD(arg0, void **, 0xA0), void **, 0x14);
+        M2C_FIELD(temp_v0, void **, 0xBC) = (void *) (temp_a0 + M2C_FIELD(temp_a0, s32 *, 0xC));
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/move_284F70", pl20_eff_main);
 

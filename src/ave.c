@@ -78,7 +78,12 @@ s16 Ave_TcpTerminate(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ave", Ave_TcpOpen);
 
-INCLUDE_ASM("asm/nonmatchings/ave", Ave_TcpClose);
+s16 Ave_TcpClose(s16 arg0);
+s16 Ave_TcpClose(s16 arg0) {
+    M2C_FIELD(SifRPCBuffer, s16 *, 0x1C) = arg0;
+    Ave_SifCallRpc(0xB, 0x22, 0x20);
+    return M2C_FIELD(SifRPCBuffer, s16 *, 0x18);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ave", Ave_TcpStat);
 
@@ -134,4 +139,10 @@ s16 Ave_DnsGetTicket(s32 arg0) {
     return M2C_FIELD((void *)SifRPCBuffer, s16 *, 0x18);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ave", Ave_DnsLookUp);
+s16 Ave_DnsLookUp(s16 arg0, s32 *arg1);
+s16 Ave_DnsLookUp(s16 arg0, s32 *arg1) {
+    M2C_FIELD((void *)SifRPCBuffer, s16 *, 0x1C) = arg0;
+    Ave_SifCallRpc(0x3C, 0x28, 0x28);
+    *arg1 = M2C_FIELD(((u8 *)SifRPCBuffer + 0x1C), s32 *, 4);
+    return M2C_FIELD((void *)SifRPCBuffer, s16 *, 0x18);
+}

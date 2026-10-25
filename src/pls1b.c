@@ -16,9 +16,43 @@ void pls1b_ers();
 
 INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_set);
 
-INCLUDE_ASM("asm/nonmatchings/pls1b", free_set_00280B50);
+extern u8 free_mv_tbl__63[];
+void free_set_00280B50(void *arg0, s8 arg1, s32 arg2, s8 arg3);
+void free_set_00280B50(void *arg0, s8 arg1, s32 arg2, s8 arg3) {
+    void *temp_v0;
 
-INCLUDE_ASM("asm/nonmatchings/pls1b", efct_set_00280BF0);
+    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, s32 *, 0x10) = (s32) (((s32 *)free_mv_tbl__63)[(arg2 & 0xFF)]);
+        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x21) = arg3;
+    }
+}
+
+extern u8 efct_mv_tbl__70_00393258[];
+void efct_set_00280BF0(void *arg0, s8 arg1, s32 arg2, s8 arg3);
+void efct_set_00280BF0(void *arg0, s8 arg1, s32 arg2, s8 arg3) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 1, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, s32 *, 0x10) = (s32) (((s32 *)efct_mv_tbl__70_00393258)[(arg2 & 0xFF)]);
+        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x21) = arg3;
+        M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) M2C_FIELD(arg0, s8 *, 0x24);
+        M2C_FIELD(temp_v0, s8 *, 0x8B) = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls1b", efct_set_k);
 

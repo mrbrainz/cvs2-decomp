@@ -397,7 +397,20 @@ INCLUDE_ASM("asm/nonmatchings/pet1e", action_set);
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", basho_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", basho_ck2);
+s32 basho_ck2(void *arg0, s16 arg1, s16 arg2);
+s32 basho_ck2(void *arg0, s16 arg1, s16 arg2) {
+    s32 temp_v0;
+    s32 temp_v0_2;
+
+    temp_v0 = M2C_FIELD(arg0, s16 *, 0x3E) - arg1;
+    if ((temp_v0 < 3) && (temp_v0 > -3)) {
+        temp_v0_2 = M2C_FIELD(arg0, s16 *, 0x42) - arg2;
+        if ((temp_v0_2 < 3) && (temp_v0_2 > -3)) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", basho_ck3);
 

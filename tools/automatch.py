@@ -1517,10 +1517,11 @@ def _apply_one(s, tu, fn):
         d = re.search(rf"^((?:static\s+)?[A-Za-z_][\w \t*]*?[\s*]){n}\s*\([^;{{}}]*\)\s*[;{{]", later_part, re.M)
         if d and not re.match(r"\s*(if|while|for|switch|return|sizeof)\b", d.group(1)) and not re.match(r"(static\s+)?(int|s32)\s*$", d.group(1).strip() + " "):
             keep.append(d.group(1).strip() + " " + n + "();")
-    proto = re.sub(r"\(.*\)", "()", m.group(0).rstrip("{ \n"), flags=re.S) + ";"
+    proto = m.group(0).rstrip("{ \n") + ";"
     # an earlier draft's placeholder "s32 fn();" with the wrong return type: replace it
     new = re.sub(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\(\s*\)\s*;$", lambda _: proto, new, flags=re.M)
-    # a stale full prototype ("void f(s32, s32, s32);" vs the draft params): unprototyped decl so callers keep their arg types
+    # Use the definition signature: an unprototyped declaration conflicts with
+    # narrow parameters under MWCC default argument promotions.
     new = re.sub(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\([^\n;{{}}()]+\)\s*;$", lambda _: proto, new, flags=re.M)
     decl = re.search(rf"^[A-Za-z_][^\n;{{}}=]*\b{fn}\s*\([^\n;{{}}]*\)\s*;", new, re.M)
     if decl and decl.start() > new.index(body.rstrip()):

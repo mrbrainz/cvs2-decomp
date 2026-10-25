@@ -155,7 +155,7 @@ void demo_adx(void) {
     demo_adx_jmp__124[Sys->unk_000[2]]();
 }
 
-M2C_UNK demo_spr_work_pull(M2C_UNK);
+void demo_spr_work_pull(s16 arg0);
 void demo_adx00();
 void demo_adx00(void) {
     Sys->unk_000[2] += 1;
@@ -272,7 +272,20 @@ void demo_wait01(void) {
 
 INCLUDE_ASM("asm/nonmatchings/demo", demo_wait02);
 
-INCLUDE_ASM("asm/nonmatchings/demo", demo_spr_work_pull);
+void demo_spr_work_pull(s16 arg0) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 5, 1));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = demo_spr_work_move;
+        M2C_FIELD(temp_v0, s8 *, 2) = 1;
+        M2C_FIELD(temp_v0, s32 *, 0x28) = 0x8000;
+        M2C_FIELD(temp_v0, s16 *, 0x88) = arg0;
+        M2C_FIELD(temp_v0, s32 *, 0x34) = 0;
+        M2C_FIELD(temp_v0, s32 *, 0x30) = 0;
+        M2C_FIELD(temp_v0, s32 *, 0x38) = 0x41100000;
+    }
+}
 
 void demo_spr_work_move(void) {
 

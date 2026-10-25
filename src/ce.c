@@ -391,7 +391,13 @@ void omakeram_set(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ce", omake_window);
 
-INCLUDE_ASM("asm/nonmatchings/ce", omake_sub_mess);
+extern void (*omake_sub_mess_jmp_tbl__1545[])();
+void omake_sub_mess(s8 arg0);
+void omake_sub_mess(s8 arg0) {
+    if (color_edit_work[0x18] == arg0) {
+        omake_sub_mess_jmp_tbl__1545[color_edit_work[0x18]](color_edit_work[0x18]);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", omake_sub_mess00);
 

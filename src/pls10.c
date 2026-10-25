@@ -23,7 +23,54 @@ void exp10_set(PLW *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls10", free_set_002797D0);
+extern u8 free_mv_tbl__61[];
+void free_set_002797D0(void *arg0, s8 arg1, s32 arg2);
+void free_set_002797D0(void *arg0, s8 arg1, s32 arg2) {
+    struct { s8 p[0x10]; s32 v; } *fa_temp_v0_10;
+    struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
+    struct { s8 p[0x24]; s8 v; } *fa_temp_v0_24;
+    struct { s8 p[0x8c]; s8 v; } *fa_temp_v0_8C;
+    struct { s8 p[0x8e]; s8 v; } *fa_temp_v0_8E;
+    struct { s8 p[0x8f]; s8 v; } *fa_temp_v0_8F;
+    struct { s8 p[0x1]; s8 v; } *fa_temp_v0_1;
+    struct { s8 p[0x2]; s8 v; } *fa_temp_v0_2;
+    s32 temp_a2;
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 0, 0));
+
+    fa_temp_v0_2 = (void *)temp_v0;
+
+    fa_temp_v0_1 = (void *)temp_v0;
+
+    fa_temp_v0_8F = (void *)temp_v0;
+
+    fa_temp_v0_8E = (void *)temp_v0;
+
+    fa_temp_v0_8C = (void *)temp_v0;
+
+    fa_temp_v0_24 = (void *)temp_v0;
+
+    fa_temp_v0_20 = (void *)temp_v0;
+
+    fa_temp_v0_10 = (void *)temp_v0;
+    if (temp_v0 != 0) {
+        temp_a2 = arg2 & 0xFF;
+        fa_temp_v0_10->v = *(s32 *)(free_mv_tbl__61 + (temp_a2 * 4));
+        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
+        fa_temp_v0_1->v = (s8) M2C_FIELD(arg0, s8 *, 1);
+        fa_temp_v0_8C->v = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        fa_temp_v0_8E->v = 0;
+        fa_temp_v0_20->v = arg1;
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        fa_temp_v0_2->v = 0;
+        fa_temp_v0_8F->v = 0;
+        if (temp_a2 == 8) {
+            fa_temp_v0_24->v = 2;
+            fa_temp_v0_8F->v = 2;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls10", efct_set_00279880);
 
