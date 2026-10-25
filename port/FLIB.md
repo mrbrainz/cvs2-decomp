@@ -269,6 +269,10 @@ AddMatrix; +0x14 material packet type (flPS2SetMaterialData case); +0x18 VU inpu
 REGS, NREG}: 0 = PRIM 0x5C (tri-strip, Gouraud, TME, ABE) STQ RGBA XYZ2, 1 = 0x4C (no TME) RGBA XYZ2; ConvClayData
 ORs FGE (0x20) when state & 0x18000 == 0x8000; +0x28 I. MMMM = model: 0002 kind 0x35, 0006 kind 0x25, 0004 weights.
 
+**Session 37 correction:** the clay batch tags below use **XYZF2**, including the base pass.
+Older `XYZ2` labels in this clay section describe the coordinate lane informally and are incorrect
+as GIF register names. See the descriptor audit below; sprite/board XYZ2 labels are unaffected.
+
 Shader select, full (key = state & 0xFFFFFF with top byte 0; accepts type|kind 0x21025/0x421025 (k25), 0x21035/0x421035
 (k35), 0x121235/0x521235 (k235); anything else -> -1 and flCreateClayHandle fails):
 0x102 k35 0 / k235 1 / k25 2 (param_0001); 0x20102 k35 3 / k25 4 (0002); 0x106 k35 5 / k235 6 (0007, specular, material
@@ -414,8 +418,8 @@ Session 33 follow-up (2026-10-25; investigation only):
 - Correction to the depth inference above: FTOI4 alone does **not** establish a universal x16 error.
   Packed GIF XYZF2 extracts `(u32(z_lane) >> 4) & 0xFFFFFF`, whereas packed XYZ2 retains the full
   Z lane. This is directly implemented by [PCSX2 GIF packed handlers](https://github.com/PCSX2/pcsx2/blob/master/pcsx2/GS/GSState.cpp)
-  (`GIFPackedRegHandlerXYZF2` / `XYZ2`). Consequently fog/specular/toon XYZF2 streams and base XYZ2
-  streams need separate treatment; integer overflow, buffer-format truncation and comparison semantics
+  (`GIFPackedRegHandlerXYZF2` / `XYZ2`). The session-37 descriptor audit below corrects the base-pass label: it too is XYZF2.
+  Clay versus sprite/board streams need separate treatment; integer overflow, buffer-format truncation and comparison semantics
   still require per-path validation. No host depth changes.
 - Mixed ordering is real: draw_work_model 0x178E60, chain 7 at 0x178EA8..0x178F34 dispatches
   sprite/board/board2/model in linked-list order using PLW+0x28 flags. Other chains collect the same
@@ -423,6 +427,48 @@ Session 33 follow-up (2026-10-25; investigation only):
   0x178F90..0x179004), then dispatch. calc_2d_zpos 0x13FA20..0x13FA6C projects (0,0,z)
   with identity world and returns projected Z for sprites/boards. A global depth rescale could therefore
   change interleaved ordering; do not apply it without packet-level mixed-scene evidence.
+
+Session 37 descriptor / ordering audit (2026-10-25; no host behaviour changes):
+- **All 49 descriptors select packed XYZF2 for their base batches.** ELF table `mdl_output_data`
+  0x37F540 is two 12-byte records: `(PRIM=0x5C, REGS=0x412, NREG=3)` and
+  `(0x4C, 0x41, 2)`. REGS low nibble first: STQ/RGBAQ/**XYZF2** and RGBAQ/**XYZF2**;
+  register 4 is XYZF2, 5 would be XYZ2. All descriptor +0x1C values in
+  0x37F560..0x37FE60 are 0 or 1 (eight untextured format-1 descriptors).
+  `flPS2ConvClayData` 0x12870C..0x128754 selects the record with stride 12;
+  state & 0x18000 == 0x8000 only ORs PRIM FGE, without changing REGS.
+  0x128914..0x128920 copies REGS into the emitted tag at +0x18, zeroing its upper word.
+  Toon descriptor 0x37FE60 selects format 0 too; its extra tags at 0x378088/0x378098
+  have REGS 0x412/0x41. Thus its base, outline and ramp all use XYZF2.
+  Scratch assertions: `python3 try/session37_audit.py` (49/49); decoded toon upload:
+  `python3 tools/vudis.py disc/SLUS_202.46 --chain 0x3771F0`.
+- GS input extraction and buffer storage are separate operations. Packed XYZF2 first takes
+  `(u32(lane) >> 4) & 0xFFFFFF`; packed XYZ2 keeps 32 bits. Buffer width must not be
+  applied blindly to both source and destination before testing. The primary
+  [PCSX2 software rasterizer](https://github.com/PCSX2/pcsx2/blob/master/pcsx2/GS/Renderers/SW/GSDrawScanline.cpp)
+  `TestZ` block (lines 642..678 inspected) optionally clamps source Z, masks destination Z to
+  24/16 bits, and rejects source < destination for GEQUAL or <= for GREATER. Its write stage
+  follows separately. This is emulator implementation evidence, not a hardware overflow test;
+  source-clamp selection and out-of-range interpolation remain UNVERIFIED here.
+  Game init supports multiple formats: 0x134F34..0x134F54 selects 0x32/0x3A (16/16S).
+  A single universal 24-bit comparison rule is therefore unjustified.
+- Draw order within toon is fixed: upload 0x3771F0, VU PCs 0xE00/0xE20/0xE40 kick
+  base/outline/ramp (outline conditional). None writes ALPHA_2/TEST_2. Between clay draws,
+  `flExecuteClay` 0x12A108..0x12A13C queues descriptor +0 setup only when the shader id
+  differs from flPs2State+0x3C4, then queues the draw at 0x12A19C..0x12A1B4.
+  `flPS2DmaAddQueue` 0x12385C..0x123888 appends at the ring tail; it does not depth-sort.
+  Therefore shader setup is an order event, not an unconditional property of every draw.
+- Proven conditional state transitions: an executed additive setup (A+D addresses listed above)
+  establishes additive ALPHA_2 and GEQUAL TEST_2; a following toon upload/draw preserves both;
+  flip reset 0x380720 changes TEST_2 to GREATER while preserving ALPHA_2. A toon after that
+  reset uses GREATER until another TEST_2 writer executes, even if additive ALPHA_2 survives.
+  Ordinary base/outline context-1 primitives do not establish ramp context-2 state.
+  These are instruction/packet-derived transitions, **not a captured game draw sequence**.
+  Actual toon reachability and which setup precedes it remain UNVERIFIED: the 68-model scan
+  supplies no weighted/toon fixture and there is no booted game capture in this repository.
+  Do not promote the host's fixed additive/GEQUAL pair to verified behaviour or change host Z.
+  Next evidence needed: chronological VIF/GIF capture including flip, shader uploads, context-2
+  register writes, ZBUF formats and mixed sprite/board/clay XYZ lanes through the first toon ramp.
+
 
 Host (host_clay.c, FLClay/FLMLClay in port_gfx.h, native pointers): handle table, copy/in-place, material list,
 texture list and the flags 2/4 behaviour follow the asm; shader select as above (create/re-create fail without a
