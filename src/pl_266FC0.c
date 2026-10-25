@@ -1066,7 +1066,7 @@ void dm_guru(PLW *wk) {
 }
 
 void dm_kuzure();
-void dm_kuzure(PLW *wk) {
+void dm_kuzure(wk) PLW *wk; {
     wk->unk_186[0] = 8;
     wk->unk_195 = 0;
     dm_chr_dir_set();
@@ -1145,7 +1145,39 @@ void pl_dm00(PLW *wk) {
     pl_dm01();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_dm01);
+void dm_down0();
+s32 hit_back_sub(PLW *, M2C_UNK);
+
+s32 pl_dm01(arg0) PLW *arg0; {
+    pl_char_move(arg0);
+    if (hit_back_sub(arg0, 0) == 1) {
+        if (arg0->unk_187 == 0x31) {
+            if (arg0->unk_144 < 0) {
+                arg0->step = 3;
+                pl_char_set(arg0, 1, 0x30);
+            } else {
+                dm_kuzure(arg0, 1);
+            }
+            return;
+        }
+        arg0->unk_195 = 0;
+        if (arg0->pos_y != M2C_FIELD(arg0, s16 *, 0x20E)) {
+            arg0->unk_004 = 1;
+            arg0->unk_005 = 1;
+            arg0->unk_006 = 1;
+            arg0->step = 0;
+            arg0->unk_187 = 0xD;
+            dm_down0(arg0, 1);
+            return;
+        }
+        arg0->step += 1;
+        return;
+    }
+    if ((arg0->unk_144 < 0) && (arg0->unk_187 == 0x22)) {
+        arg0->step = 3;
+        pl_char_set(arg0, 1, 0x30);
+    }
+}
 
 void pl_sleep_set();
 void pl_dm02();
