@@ -584,6 +584,24 @@ Session 33 follow-up (2026-10-25; investigation only):
   separate packet/descriptor entries if necessary), capture live RAM at 0x00FF1340,
   then correlate descriptor selection at 0x12A130 with ordered chain traversal.
   No host changes; no port_ctx2_ad_chain() call is proposed.
+  Session 62c watch-state correction and bounded continuation: user corrected the
+  session-61c interpretation: only the first row visibly renders a checkbox; lower
+  cells are blank, not established disabled. Fresh screenshot confirms this rendering.
+  AX reports values for these cells but is not independently validated against the
+  runtime Break bit. All three enable states therefore remain UNVERIFIED; do not ask
+  the user to tick nonexistent checkboxes or use zero hit counts as negative evidence.
+  PCSX2 v2.8.2 [BreakpointModel.cpp](https://github.com/PCSX2/pcsx2/blob/v2.8.2/pcsx2-qt/Debugger/Breakpoints/BreakpointModel.cpp)
+  CheckStateRole/flags/setData exposes a checkable Break bit for every memory row;
+  this does not explain the observed rendering. [Breakpoints.cpp](https://github.com/PCSX2/pcsx2/blob/v2.8.2/pcsx2/DebugTools/Breakpoints.cpp)
+  FindMemCheck compares both normalized start and end, so the two same-start,
+  different-end watches are distinct by source semantics. Runtime coverage is untested.
+  [BreakpointView.cpp](https://github.com/PCSX2/pcsx2/blob/v2.8.2/pcsx2-qt/Debugger/Breakpoints/BreakpointView.cpp)
+  opens Edit through its context menu; double-clicking a description edits that cell.
+  Automated right-click still did not open the menu; requested user open Edit for
+  0x36B080 size 0x14E0C and leave the dialog open. No Run/Step was performed.
+  Fresh paused screenshot still shows PC 0x102564, s0=0x10009000, s3=0x00FF1340.
+  Live root bytes/traversal, descriptor selection, write-watch coverage and executed
+  orphan ownership remain uncaptured. No host changes or wiring proposed.
   `flInitialize` 0x1352B8..0x1352E8 passes ztest=3 and zpsm from flPs2State+0x20 to
   sceGsSetDefDBuffDc. Its context-1/2 builders receive the same buffer arguments
   (0x101E98..0x101F04); sceGsSetDefDrawEnv2 0x101BE8..0x101C64 writes FRAME_2/ZBUF_2.
