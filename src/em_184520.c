@@ -136,13 +136,57 @@ s32 a0_adrs_ret(void) {
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", a0_work_calc);
 
-void a0_work_clear(PLW *wk) {
+void a0_work_clear() {
     a0_rem = 0;
     a0_cnt2 = 0;
     a0_cnt = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read);
+void next_read_sub();
+extern s32 a0;
+
+void em_read(PLW *wk) {
+    struct { s8 p[0x498]; s16 v; } *fa_wk_498;
+    struct { s8 p[0x4b4]; s32 v; } *fa_wk_4B4;
+    struct { s8 p[0x4b8]; s32 v; } *fa_wk_4B8;
+    struct { s8 p[0x4bc]; s32 v; } *fa_wk_4BC;
+    struct { s8 p[0x4c0]; s32 v; } *fa_wk_4C0;
+    struct { s8 p[0x4c4]; s32 v; } *fa_wk_4C4;
+    u8 temp_a0;
+
+    fa_wk_4C4 = (void *)wk;
+    fa_wk_4C0 = (void *)wk;
+    fa_wk_4BC = (void *)wk;
+    fa_wk_4B8 = (void *)wk;
+    fa_wk_4B4 = (void *)wk;
+    fa_wk_498 = (void *)wk;
+    a0 = fa_wk_4C4->v;
+    a0_work_clear();
+    fa_wk_498->v = a0_read(2);
+    a0_work_calc((PLW *)2);
+    if ((0xFF00 & (u16) fa_wk_498->v) == 0xFF00) {
+        next_read_sub(wk);
+    }
+    em_read_sub(wk);
+    a0 = a0_adrs_ret();
+    a0_work_clear();
+    fa_wk_4C4->v = (s32) a0;
+    temp_a0 = (u8) wk->unk_3D7[0xBD];
+    switch (temp_a0) {                              /* irregular */
+    case 0:
+        fa_wk_4B4->v = (s32) a0;
+        break;
+    case 1:
+        fa_wk_4B8->v = (s32) a0;
+        break;
+    case 2:
+        fa_wk_4BC->v = (s32) a0;
+        break;
+    case 3:
+        fa_wk_4C0->v = (s32) a0;
+        break;
+    }
+}
 
 s16 a0_read();
 void next_read_sub();
@@ -169,7 +213,24 @@ void next_read_sub(PLW *wk) {
     next_read_tbl__303[(u8) wk->unk_3D7[0xC1]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", next_read0);
+
+extern s32 a0;
+
+void next_read0(PLW *wk) {
+    s32 temp_v0;
+
+    if ((u8) wk->unk_3D7[0xBD] == 0) {
+        taiki_reset(wk);
+    }
+    wk->unk_3D7[0xBD] = 1;
+    atck_reset(wk);
+    temp_v0 = M2C_FIELD(wk, s32 *, 0x4B8);
+    M2C_FIELD(wk, s32 *, 0x4C4) = temp_v0;
+    a0 = temp_v0;
+    a0_work_clear();
+    M2C_FIELD(wk, s16 *, 0x498) = a0_read(2);
+    a0_work_calc((PLW *)2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", next_read1);
 
@@ -1661,7 +1722,7 @@ void em_init_yu(PLW *wk) {
     em_err_w[1] = 0;
 }
 
-M2C_UNK em_read(void *);
+void em_read(PLW *wk);
 void error_to_taiki(void *arg0, s8 arg1);
 void error_to_taiki(void *arg0, s8 arg1) {
     em_err_w[M2C_FIELD(arg0, s8 *, 0x548)] = arg1;
