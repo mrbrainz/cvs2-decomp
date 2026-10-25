@@ -11,7 +11,8 @@ void pl08_win0();
 void pl08_spe0();
 void pl08_sp60();
 void kabe_jmp_set_R();
-extern s32 scroll_work[];
+/* scroll_work (0x49CFA0, 0xAC bytes): pl08 reads s32 [1] (fixed-point x) and s16 [3] (its integer half, kabe_jmp1) */
+extern union { s32 w[0xAC / 4]; s16 h[0xAC / 2]; } scroll_work;
 void kabe_jmp_set_L();
 void barcelona_set();
 void type3_win03();
@@ -526,14 +527,39 @@ void kabe_jmp0(PLW *wk) {
     pl_char_set(wk, 2, 6);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", kabe_jmp1);
+void kabe_jmp1(PLW *wk) {
+    u16 temp_v1;
+
+    pl_char_move(wk);
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        CpSnd_cm_vo_Req(wk, 0x3B);
+        if (wk->unk_549 == 0) {
+            temp_v1 = wk->raw_lever;
+            if (temp_v1 & 0xC) {
+                if (temp_v1 & 4) {
+                    kabe_jmp_set_L(wk);
+                    return;
+                }
+                kabe_jmp_set_R(wk);
+                return;
+            }
+        }
+        if (wk->pos_x > scroll_work.h[3]) {
+            kabe_jmp_set_R(wk);
+            return;
+        }
+        kabe_jmp_set_L(wk);
+    }
+}
 
 void kabe_jmp_set_R(void *a0) {
-    kabe_jmp_set(a0, scroll_work[1] + 0x03400000);
+    kabe_jmp_set(a0, scroll_work.w[1] + 0x03400000);
 }
 
 void kabe_jmp_set_L(void *a0) {
-    kabe_jmp_set(a0, scroll_work[1] + 0x01C00000);
+    kabe_jmp_set(a0, scroll_work.w[1] + 0x01C00000);
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl08", kabe_jmp_set);
@@ -798,9 +824,9 @@ void pl08_sp63();
 void pl08_sp63(PLW *wk) {
 
     if (wk->dir != 0) {
-        M2C_FIELD(wk, s32 *, 0x3C) = scroll_work[0x1] + 0xA00000;
+        M2C_FIELD(wk, s32 *, 0x3C) = scroll_work.w[1] + 0xA00000;
     } else {
-        M2C_FIELD(wk, s32 *, 0x3C) = scroll_work[0x1] + 0xFF600000;
+        M2C_FIELD(wk, s32 *, 0x3C) = scroll_work.w[1] + 0xFF600000;
     }
     pl_char_move(wk);
     if (wk->frm_03 != 0) {
