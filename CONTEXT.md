@@ -36,7 +36,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 ## Ownership (claim before editing; one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies | – | free |
+| Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies | Claude Opus 5.5 2026-10-25 (resumes s36) | claimed |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | Claude Opus 5.5 2026-10-25 (resumes s43) | claimed |
 | Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |
