@@ -31,7 +31,7 @@ extern u8 anser_string[];
 extern u8 recv_work[];
 void Acc_Ans_InvitationAgree();
 extern s8 recv_header[];
-s8 Check_RequestResult();
+s32 Check_RequestResult();
 extern s8 COM_R_No_Disconnect;
 extern s8 COM_R_No_Logout;
 void tk_logout_init();
@@ -126,7 +126,7 @@ INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_23_01);
 
 extern s16 dcon_tk_w[];
 extern s8 COM_R_No_1;
-M2C_UNK nwReload_LobbyChar(M2C_UNK);
+void nwReload_LobbyChar(s32 arg0);
 void lobby_act_23_02();
 void lobby_act_23_02(void) {
     dcon_tk_w[0x4] = (s16) (dcon_tk_w[0x4] - 1);
@@ -397,7 +397,37 @@ INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_01_05);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_01_06);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_02_00);
+extern u16 wait_join;
+void Send_Req_RoomMax();
+extern s8 COM_R_No_3;
+extern u8 COM_R_No_2;
+extern s8 COM_R_No_4;
+extern u8 RoomErrorFlag;
+extern s8 Shot_ptr;
+M2C_UNK net_vs_room_obj();
+extern s8 Cursor_ptr;
+extern s8 FirstRoomNo;
+extern s8 RoomDispCount;
+extern u8 RoomInfo[];
+extern s8 RoomPageNo;
+
+void lobby_act_02_00(void) {
+    Scrap_RecvData();
+    COM_R_No_3 = 0;
+    COM_R_No_2 += 1;
+    FirstRoomNo = (RoomPageNo * 0xA) + 1;
+    COM_R_No_4 = 0;
+    RoomDispCount = 0;
+    RoomErrorFlag = 0;
+    Cursor_ptr = 0;
+    Shot_ptr = 0;
+    wait_join = 0;
+    memset((s32) (void *)RoomInfo, 0, 0x2D0);
+    Send_Req_RoomMax();
+    Dcon_Work_Init();
+    net_vs_room_obj_init();
+    net_vs_room_obj();
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_02_01);
 
@@ -416,7 +446,18 @@ void lobby_act_11_00(void) {
     chat_msg_clean();
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_11_01);
+extern u16 wait_join;
+extern u8 COM_R_No_2;
+M2C_UNK net_vs_room_set();
+extern s8 Cursor_ptr;
+
+void lobby_act_11_01(void) {
+    COM_R_No_2 += 1;
+    Dcon_Work_Init();
+    Cursor_ptr = 0;
+    wait_join = 0;
+    net_vs_room_set();
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_11_02);
 
@@ -484,13 +525,134 @@ block_15:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_11_05);
+extern s8 COM_R_No_3;
+extern u8 COM_R_No_2;
+extern s16 dcon_tk_w[];
+extern s8 COM_R_No_1;
+extern s8 Shot_ptr;
+extern s8 VS_USER_FAIL;
+M2C_UNK Acc_ChatMessage();
+M2C_UNK Acc_RoomJoin();
+M2C_UNK Acc_RoomTitle();
+s32 Check_RecvData(u16 *);
+M2C_UNK Send_Req_MatchingEntry();
+M2C_UNK chat_msg_disp();
+M2C_UNK recv_data_lost(u16 *);
+extern s8 Cursor_ptr1;
+extern s8 PS_shot_flag;
+extern u16 wait_join;
+
+void lobby_act_11_05(void) {
+    u16 sp1E;
+
+    chat_msg_disp();
+    if (Check_RecvData(&sp1E) != 0) {
+        switch (sp1E) {                             /* irregular */
+        case 0x7006:
+            Acc_TournamentStatus();
+            goto block_15;
+        case 0x6702:
+            Acc_ChatMessage();
+            goto block_15;
+        case 0x6402:
+            Acc_RoomTitle();
+            goto block_15;
+        case 0x6403:
+            Acc_RoomJoin();
+            goto block_15;
+        case 0x6506:
+            Acc_WaitJoin();
+            goto block_15;
+        case 0x6505:
+            Acc_RoomRemove();
+            COM_R_No_3 = 0;
+            COM_R_No_2 = 6;
+            return;
+        default:
+            recv_data_lost(&sp1E);
+            goto block_15;
+        }
+    } else {
+block_15:
+        dcon_tk_w[0x4] = (s16) (dcon_tk_w[0x4] - 1);
+        if (dcon_tk_w[0x4] < 0) {
+            COM_R_No_1 = 3;
+            COM_R_No_2 = 0;
+            Shot_ptr = 0;
+            Cursor_ptr1 = 0;
+            PS_shot_flag = 0;
+            VS_USER_FAIL = 0;
+            Send_Req_MatchingEntry();
+            wait_join += 1;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_11_06);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_03_00);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_03_01);
+extern u16 wait_join;
+void To_ReadyBattle();
+void To_VsUserLost();
+extern s8 COM_R_No_1;
+extern s8 COM_R_No_3;
+extern u8 COM_R_No_2;
+extern s8 VS_USER_FAIL;
+M2C_UNK Acc_ChatMessage();
+M2C_UNK Acc_RoomJoin();
+s32 Check_RecvData(u16 *);
+M2C_UNK chat_msg_disp();
+M2C_UNK recv_data_lost(u16 *);
+
+void lobby_act_03_01(void) {
+    u16 sp1E;
+
+    chat_msg_disp();
+    if (Check_RecvData(&sp1E) != 0) {
+        switch (sp1E) {                             /* irregular */
+        case 0x6702:
+            Acc_ChatMessage();
+            return;
+        case 0x7006:
+            Acc_TournamentStatus();
+            return;
+        case 0x6403:
+            Acc_RoomJoin();
+            return;
+        case 0x6901:
+            To_ReadyBattle();
+            return;
+        case 0x6504:
+            if (Check_RequestResult() == 0) {
+                COM_R_No_1 = 0xB;
+                COM_R_No_3 = 0;
+                COM_R_No_2 = 2;
+                if (wait_join != 0) {
+                    wait_join -= 1;
+                    return;
+                }
+            } else {
+                COM_R_No_2 = 0;
+                COM_R_No_3 = 0;
+                return;
+            }
+            break;
+        case 0x6505:
+            Acc_RoomRemove();
+            COM_R_No_3 = 0;
+            COM_R_No_2 = 2;
+            return;
+        default:
+            if (VS_USER_FAIL != 0) {
+                To_VsUserLost();
+                return;
+            }
+            recv_data_lost(&sp1E);
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_03_02);
 
@@ -572,7 +734,47 @@ INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_05_00);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_05_01);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_05_02);
+void Acc_LobbyJoin();
+extern u8 COM_R_No_2;
+extern s8 COM_R_No_3;
+extern s16 dcon_tk_w[];
+extern s8 VS_USER_FAIL;
+s32 Check_RecvData(u16 *);
+M2C_UNK recv_data_lost(u16 *);
+extern s8 Wait_cancel_flag;
+
+void lobby_act_05_02(void) {
+    u16 sp1E;
+
+    if (Check_RecvData(&sp1E) != 0) {
+        switch (sp1E) {                             /* irregular */
+        case 0x6303:
+            Acc_LobbyJoin();
+            return;
+        case 0x6901:
+            To_ReadyBattle();
+            return;
+        case 0x6504:
+            if (Check_RequestResult() == 0) {
+                COM_R_No_2 = 3;
+                COM_R_No_3 = 0;
+                dcon_tk_w[0x4] = 0;
+                Wait_cancel_flag = 2;
+                return;
+            }
+            Wait_cancel_flag = 0;
+            COM_R_No_2 -= 1;
+            return;
+        default:
+            if (VS_USER_FAIL != 0) {
+                To_VsUserLost();
+                return;
+            }
+            recv_data_lost(&sp1E);
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_05_03);
 
@@ -1709,7 +1911,7 @@ INCLUDE_ASM("asm/nonmatchings/lobby", GetRecvDataOption);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", GetRecvDataOption2);
 
-s8 Check_RequestResult(void) {
+s32 Check_RequestResult(void) {
     return recv_header[8];
 }
 
@@ -2271,10 +2473,10 @@ void Acc_RoomRemove(void) {
     GetRecvDataString((void *)anser_string, (void *)recv_work);
 }
 
-extern M2C_UNK wait_join;
+extern u16 wait_join;
 void Acc_WaitJoin();
 void Acc_WaitJoin(void) {
-    GetRecvData16(&wait_join, recv_work);
+    GetRecvData16((M2C_UNK *)(&wait_join),(u8 *)(recv_work));
 }
 
 void Send_Req_RoomExit();
@@ -2709,10 +2911,10 @@ void Acc_PubTextData(void) {
 }
 
 M2C_UNK GetRecvData16(M2C_UNK *, u8 *);
-extern M2C_UNK Disp_pub_timer;
+extern s16 Disp_pub_timer;
 void Acc_PubTime();
 void Acc_PubTime(void) {
-    GetRecvData16(&Disp_pub_timer, recv_work);
+    GetRecvData16((M2C_UNK *)(&Disp_pub_timer),(u8 *)(recv_work));
 }
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PubGraphHeader);
@@ -3027,4 +3229,21 @@ void nwInit_WorkSoftReset(void) {
     kbd[2] = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", nwReload_LobbyChar);
+extern u8 net_char_change;
+M2C_UNK data_init_1line();
+M2C_UNK net_char_load(M2C_UNK);
+extern s16 Disp_pub_timer;
+extern s8 PUB_R_No_0;
+extern s8 publicity_req_timer;
+
+void nwReload_LobbyChar(s32 arg0) {
+    net_char_change = 0;
+    Dcon_Work_Init();
+    net_char_load(1);
+    data_init_1line();
+    if (arg0 != 0) {
+        PUB_R_No_0 = 0xA;
+        Disp_pub_timer = 0x3C;
+        publicity_req_timer = 0x3C;
+    }
+}
