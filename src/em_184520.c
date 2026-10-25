@@ -64,7 +64,26 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", yoke_reset);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_eye);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", eye_reset);
+s16 a0_read();
+extern s32 a0;
+
+void eye_reset(PLW *wk) {
+    s32 *temp_a0;
+    u8 *temp_a1;
+
+    wk->unk_4A6[0xB] = 0;
+    temp_a1 = wk->cd->unk_20[3];
+    wk->unk_4A6[7] = wk->unk_4A6[6];
+    temp_a0 = (s32 *) (temp_a1 + ((u8) wk->unk_4A6[7] * 4));
+    a0 = (s32)&wk->cd->unk_20[3][*temp_a0];
+    a0_work_clear();
+    M2C_FIELD(wk, s16 *, 0x496) = a0_read(2);
+    a0_work_calc((PLW *)2);
+    M2C_FIELD(wk, s32 *, 0x4C0) = a0_adrs_ret();
+    wk->unk_4A5 = 0;
+    wk->unk_4B2 = 0;
+}
+
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_eye_ck);
 
