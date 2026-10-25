@@ -59,6 +59,118 @@ def sp_names(ch):
     return out
 
 
+def special_gates(ch):
+    """Read jump targets from the ELF; symbolically follow each asm case, including delay slots.
+
+    Conditions are literal PLW field comparisons. Unknown instructions fail closed to
+    UNVERIFIED rather than assigning a plausible ground/super label.
+    """
+    import glob, re
+    paths = glob.glob(f"asm/nonmatchings/pl{ch:02x}*/em{ch:02x}_special_ck.s")
+    if len(paths) != 1:
+        return ["UNVERIFIED: special checker asm missing or ambiguous"]
+    source = open(paths[0]).read()
+    code = {}
+    for m in re.finditer(r"/\* [0-9A-F]+ ([0-9A-F]+) [0-9A-F]+ \*/[ \t]+(\w+)[ \t]*([^\n]*)", source):
+        code[int(m[1], 16)] = (m[2], [x.strip() for x in m[3].split(",") if x.strip()])
+    count = re.search(r"sltiu\s+\$at, \$\w+, (0x[0-9A-F]+|\d+)", source)
+    table = re.search(r"%hi\(([^)]+)\)", source)
+    symbols = dict(re.findall(r"^(\w+) = (0x[0-9A-Fa-f]+);", open("config/symbol_addrs.txt").read(), re.M))
+    base = int(symbols[table[1]], 16) if table and table[1] in symbols else None
+    if table and base is None:
+        suffix = re.search(r"_([0-9A-F]{8})$", table[1])
+        base = int(suffix[1], 16) if suffix else None
+    if table and (base is None or not count):
+        return [f"UNVERIFIED: unresolved checker table @{min(code):#x}"]
+    n = int(count[1], 0) if count else max(SP, default=-1) + 1
+
+    def trace(start, special_id):
+        answers = []
+        def run(pc, regs, conditions, budget):
+            def val(x):
+                return 0 if x == "$zero" else regs[x] if x.startswith("$") else int(x, 0)
+            def step(addr):
+                op, a = code[addr]
+                if op in ("nop", "sq", "lq", "sb", "sh"): return
+                if op in ("lb", "lbu", "lh", "lhu", "lw"):
+                    off, reg = re.fullmatch(r"(0x[0-9A-F]+)\((\$\w+)\)", a[1]).groups()
+                    owner, offset = val(reg), int(off, 16)
+                    if owner == "wk":
+                        regs[a[0]] = special_id if offset == 0x200 else {0x157: "air", 0x1D6: "projectile"}.get(offset, f"PLW[{off}]")
+                    elif owner == "PLW[0x3AC]":
+                        regs[a[0]] = f"shell[{off}]"
+                    else: raise ValueError(f"load {off}({owner})")
+                elif op == "paddub":
+                    if val(a[2]) != 0: raise ValueError(op)
+                    regs[a[0]] = val(a[1])
+                elif op in ("xor", "andi", "subu", "addu", "slti", "slt", "dsll32", "dsra32"):
+                    x, y = val(a[1]), val(a[2])
+                    sign = {"xor": "^", "andi": "&", "subu": "-", "addu": "+", "slti": "<", "slt": "<", "dsll32": "dsll32", "dsra32": "dsra32"}[op]
+                    regs[a[0]] = f"{op}({x},{y})" if op.startswith("ds") else f"({x}{sign}{y})"
+                elif op == "addiu":
+                    x, y = val(a[1]), val(a[2])
+                    regs[a[0]] = x + y if isinstance(x, int) else x if y == 0 else f"({x}+{y})"
+                else: raise ValueError(op)
+            while budget:
+                budget -= 1
+                op, a = code[pc]
+                if op == "jr":
+                    step(pc + 4)
+                    result = regs["$v0"]
+                    if result != 0:
+                        if result != 1: conditions = conditions + [str(result)]
+                        answers.append(" & ".join(conditions) or "always")
+                    return
+                if op == "jal":
+                    step(pc + 4)
+                    if a[0] not in ("em_super_ck", "em_super3_ck", "catch_check", "Rnd"):
+                        raise ValueError(a[0])
+                    regs["$v0"] = {"em_super_ck": "super", "em_super3_ck": "super3"}.get(a[0], a[0])
+                    pc += 8; continue
+                if op == "b":
+                    step(pc + 4); pc = int(a[0].split(".L")[-1], 16); continue
+                if op in ("beqz", "bnez", "beq", "bne", "beql", "bgez", "blez"):
+                    x = val(a[0]); y = val(a[1]) if op in ("beq", "bne", "beql") else 0
+                    cmp = "==" if op in ("beqz", "beq", "beql") else "!=" if op in ("bnez", "bne") else ">=" if op == "bgez" else "<="
+                    target = int(a[-1].split(".L")[-1], 16)
+                    original = regs.copy()
+                    step(pc + 4)
+                    taken = regs.copy()
+                    regs.clear(); regs.update(original if op == "beql" else taken)
+                    if isinstance(x, int) and isinstance(y, int):
+                        yes = {"==": x == y, "!=": x != y, ">=": x >= y, "<=": x <= y}[cmp]
+                        if yes: regs.clear(); regs.update(taken)
+                        pc = target if yes else pc + 8; continue
+                    inverse = {"==": "!=", "!=": "==", ">=": "<", "<=": ">"}[cmp]
+                    run(target, taken, conditions + [f"{x}{cmp}{y}"], budget)
+                    conditions = conditions + [f"{x}{inverse}{y}"]
+                    pc += 8; continue
+                step(pc); pc += 4
+            raise ValueError("trace limit")
+        initial = {"$a0": "wk", "$sp": 0}
+        if base is not None:
+            # Preserve player/id/shell registers prepared before the table dispatch.
+            for addr, (op, args) in sorted(code.items()):
+                if op == "jr": break
+                if op == "paddub" and args[2] == "$zero" and args[1] in initial:
+                    initial[args[0]] = initial[args[1]]
+                elif op in ("lw", "lhu") and args[1] in ("0x200($a0)", "0x3AC($a0)"):
+                    initial[args[0]] = special_id if op == "lhu" else "PLW[0x3AC]"
+        run(start, initial, [], 150)
+        return " | ".join(dict.fromkeys(answers)) or "never"
+
+    out = [f"special gates: em{ch:02x}_special_ck @{min(code):#x}, table {hex(base) if base is not None else 'none (branch dispatch)'} ({n} ids)"]
+    for i in range(n):
+        target = elf_u32(base + i * 4) if base is not None else min(code)
+        try:
+            gate = trace(target, i)
+        except (ValueError, KeyError, AttributeError) as exc:
+            gate = f"UNVERIFIED ({exc})"
+        gate = gate.replace("air==0", "ground").replace("air!=0", "air").replace("projectile==0", "no-projectile")
+        out.append(f"  sp{i}: {SP.get(i, '?')} -> {gate} [case {target:#x}]")
+    return out
+
+
 def atk(w, sp):
     """attack word (em_atck_read 0x18B5E0): specials/supers by id, normals by lever/buttons."""
     if w & 0x1800:
@@ -146,6 +258,7 @@ def dump(ch):
     d = entry(elf_u16(EM_TBL_TBL + ch * 2))
     h = [u32(d, 4 * i) for i in range(8)]
     out = [f"# {ch:#04x} {NAMES[ch][0]}  em file {len(d)} bytes, header {[hex(x) for x in h]}"]
+    out.extend(special_gates(ch))
     T, A, Y, E, R, L, A2 = h[:7]
     for t in range(4):
         out.append(f"\n## wait tier {t}"); decode(d, T + u32(d, T + 4 * t), out)
