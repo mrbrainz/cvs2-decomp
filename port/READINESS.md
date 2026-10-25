@@ -426,3 +426,15 @@ From the asm (all INCLUDE_ASM; field offsets are PLW/work offsets, names UNVERIF
 - port/tools/live_args.py now trims calls with more arguments than a same-TU definition (pl_dm01: dm_kuzure(wk, 1),
   dm_down0(wk, 1)) and NATIVE_CFLAGS adds -Wno-return-mismatch (K&R `s32` with bare `return;`); src/ untouched.
 - Next: game_move_sub's Work_move chain numbers ($a0 before each jal Work_move).
+
+### Session 56p: game_move_sub chain calls (2026-10-25)
+- Read-only trace of `asm/nonmatchings/body/game_move_sub.s` (0x193D90). Each `jal Work_move` address and
+  effective `$a0` (including the call's delay slot): 0x193E6C -> 1 (0x193E70), 0x193E74 -> 4 (0x193E78),
+  0x193E7C -> 7 (0x193E80), 0x193E88 -> 0 (0x193E58 on the taken branch or 0x193E84 on fallthrough),
+  0x193E90 -> 3 (0x193E94), 0x193E9C -> 2 (0x193E0C on the taken branch or 0x193E98 on fallthrough),
+  0x193EA4 -> 5 (0x193EA8), 0x193EAC -> 6 (0x193EB0).
+- Normal order: **1,4,7,0,3,2,5,6**. If either player byte +0x1A4 is nonzero (OR at 0x193E50,
+  branch 0x193E54), skip 1/4/7, yielding 0,3,2,5,6. If Sys+0x124 is nonzero (branch 0x193E08),
+  only 2,5,6 run. Thus chain 3 really is walked here (0x193E90); chains 8/9 never are.
+- `port_work_step()` deliberately remains the generic host test helper: ascending **0..9**, which differs
+  in order, includes 8/9, and has neither game gate. It is not a faithful game frame scheduler.
