@@ -7,12 +7,13 @@
 #include "plw.h"
 
 void game_move_sub(void);
+void game_move_sub_serifu_real(void), SerifuMove(void);
 void port_work_reset(void);
 void *Pull_work(s32, s32, s32);
 extern s16 port_work_chain_ctr[];
 extern PLW *port_work_chain_top[];
 
-enum { PLAYER=10, OSHI, CHECK, PLT, SCROLL, CAMERA, FOG, STAGE, HIT, TIMER, SERIFU };
+enum { PLAYER=10, OSHI, CHECK, PLT, SCROLL, CAMERA, FOG, STAGE, HIT, TIMER, SERIFU, SUB0, SUB1 };
 static int events[64], n, bad, camera_arg, hit_arg, countdown_seen;
 /* -1 means preserve; mutation sites use native struct members. */
 static int player_sys, middle_sys, fog_p0, fog_p1, stage_gate, hit_gate, work_gate;
@@ -119,4 +120,71 @@ void port_test_scheduler_contract(int *checks, int *fails) {
     port_work_reset();
     Sys = saved_sys; memcpy(player_work,saved_players,sizeof(saved_players));
     printf("scheduler contract: %d scenarios, %d checks (explicit doubles; orchestration only)\n",scenario,*checks-before);
+}
+
+/* Session 61p: SerifuMove (0x3426E0) and screen_fade_ck are the matched src bodies,
+   linked natively; storage below is the initialized fixture state they read.
+   serifu_move_sub (asm hole, 0x3428D0) remains an explicit logging double. */
+s8 CS_Pause_Work[16];
+s32 ScreenWork[8];
+void contract_serifu_move_sub(s32 side) { log_event(side == 0 ? SUB0 : side == 1 ? SUB1 : -1); }
+
+void port_test_serifu_real(int *checks, int *fails) {
+    /* Gates (0x3426E0..): Sys+0x30==0x60, CS_Pause_Work[0]==0, ScreenWork[3]==0,
+       Sys+0x152!=0, Sys+0x46==5; all true -> serifu_move_sub(0) then (1). */
+    static const int mode[] = {0x60, 0x5F, 0x61, -0x20}, zero[] = {0, 1, -1};
+    static const int talk[] = {1, 0, -1}, scene[] = {5, 4, 6, -5};
+    static const int open_tail[] = {TIMER, SUB0, SUB1}, sys_trace[] = {PLAYER,2,5,6,TIMER};
+    SYS fixture, snapshot, *saved_sys = Sys;
+    PLW saved_players[2];
+    s32 screen_snapshot[8];
+    int a, b, c, d, e, scenario = 0, before = *checks;
+    memcpy(saved_players, player_work, sizeof(saved_players));
+    Sys = &fixture;
+    for (a=0;a<4;++a) for(b=0;b<3;++b) for(c=0;c<3;++c) for(d=0;d<3;++d) for(e=0;e<4;++e) {
+        int open = a==0 && b==0 && c==0 && talk[d] != 0 && e==0;
+        memset(&fixture, 0x5A, sizeof(fixture));
+        fixture.unk_030 = mode[a]; fixture.unk_152[0] = talk[d]; fixture.unk_03B[0xB] = scene[e];
+        memset(CS_Pause_Work, 0x33, sizeof(CS_Pause_Work)); CS_Pause_Work[0] = zero[b];
+        memset(ScreenWork, 0x44, sizeof(ScreenWork)); ScreenWork[3] = zero[c];
+        snapshot = fixture; memcpy(screen_snapshot, ScreenWork, sizeof(ScreenWork));
+        n = 0;
+        SerifuMove();
+        verify(open ? n==2 && events[0]==SUB0 && events[1]==SUB1 : n==0, "real SerifuMove gate truth table", scenario, checks, fails);
+        verify(!memcmp(&snapshot,&fixture,sizeof(fixture)) && !memcmp(screen_snapshot,ScreenWork,sizeof(ScreenWork)) && CS_Pause_Work[0]==zero[b],
+               "real SerifuMove/screen_fade_ck write no fixture state", scenario, checks, fails);
+        ++scenario;
+    }
+    /* Matched scheduler, ten doubles, real SerifuMove last: dialogue updates follow
+       the timer on Sys-gated and ungated ticks alike, only when all gates are open. */
+    for (a=0;a<2;++a) for(c=0;c<3;++c) for(b=0;b<2;++b) {
+        int chain, expected_n, ok;
+        memset(&fixture, 0, sizeof(fixture));
+        memset(player_work, 0, sizeof(saved_players));
+        memset(CS_Pause_Work, 0, sizeof(CS_Pause_Work)); memset(ScreenWork, 0, sizeof(ScreenWork));
+        player_work[0].opp = &player_work[1]; player_work[1].opp = &player_work[0];
+        fixture.unk_03B[0xE9] = -1;
+        fixture.unk_125 = c != 0; fixture.unk_126[0] = c; fixture.unk_126[1] = 7;
+        countdown_seen = c == 2;
+        fixture.unk_030 = 0x60; fixture.unk_152[0] = 1; fixture.unk_03B[0xB] = a ? 5 : 4;
+        player_work[0].unk_1A3[1] = b;
+        player_sys = middle_sys = fog_p0 = fog_p1 = stage_gate = hit_gate = work_gate = -1;
+        port_work_reset();
+        for(chain=0;chain<10;++chain) {
+            PLW *w = Pull_work(0,chain,1);
+            if (!w) abort();
+            w->move = work_callback;
+        }
+        n=bad=0;
+        game_move_sub_serifu_real();
+        expected_n = a ? 3 : 1;
+        ok = !bad && n >= expected_n && !memcmp(events + n - expected_n, open_tail, expected_n*sizeof(int));
+        if (c == 2) ok = ok && n == 5 + expected_n - 1 && !memcmp(events, sys_trace, sizeof(sys_trace));
+        else ok = ok && n == (b ? 13 : 18) + expected_n - 1;
+        verify(ok, "scheduler with real SerifuMove: trailing dialogue order", scenario, checks, fails);
+        ++scenario;
+    }
+    port_work_reset();
+    Sys = saved_sys; memcpy(player_work,saved_players,sizeof(saved_players));
+    printf("serifu real: %d scenarios, %d checks (SerifuMove/screen_fade_ck real; serifu_move_sub double)\n",scenario,*checks-before);
 }

@@ -587,3 +587,23 @@ Smallest executable milestone proposed (not implemented):
   initialization/dispatch blockers remain. This is not a real or complete game frame.
   Next promotion requires verified real callees and initialized native state for every
   reachable path, rather than permitting generated traps or silently accepting doubles.
+
+### Session 61p: first real direct callee — SerifuMove (2026-10-25)
+- Chosen double: **SerifuMove** (0x3426E0), matched C in src/serifu.c whose only callee
+  inside the gate is the asm hole serifu_move_sub (0x3428D0); its gate helper
+  screen_fade_ck (src/screen.c, returns ScreenWork[3]) is matched C too. fog_move was
+  rejected as a candidate: an empty body certifies nothing.
+- `port/tools/fn_source.py` extracts SerifuMove and screen_fade_ck verbatim from read-only
+  src/ into build/native/serifu_real.c; serifu_move_sub is redirected to an explicit logging
+  double. `scheduler_source.py` takes an optional real-callee list and output name, giving
+  `game_move_sub_serifu_real` (ten doubles, real SerifuMove). The all-doubles 60p harness and
+  its 624 scenarios are unchanged.
+- Initialized native fixture: CS_Pause_Work[16]/ScreenWork[8] defined in the test, SYS filled
+  with 0x5A. Acceptance: 432-case truth table over Sys+0x30 {0x60,0x5F,0x61,-0x20},
+  CS_Pause_Work[0]/ScreenWork[3] {0,1,-1}, Sys+0x152 {1,0,-1}, Sys+0x46 {5,4,6,-5}:
+  sub(0) then sub(1) iff all gates open (negative +0x152 counts as open); SYS, ScreenWork and
+  the pause byte are bit-identical afterward. Twelve scheduler scenarios (Sys/player gated
+  and ungated, dialogue on/off) put the sub calls right after suv_disp_timer.
+- 876 new checks; slicetest 5,758 -> **6,634/6,634**. Three scratch faults in the generated
+  real body (dropped +0x46 gate, wrong side argument, screen_fade_ck forced 0) all rejected.
+- Still orchestration: ten direct doubles plus serifu_move_sub remain. Not a real frame.
