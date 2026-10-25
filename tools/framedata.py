@@ -322,6 +322,7 @@ def export_json(out):
                       "boxes: one entry per attack box change with the advantage if that box connects on its first frame; a new hit starts after a frame without a box or when ATKBOX+0x0E changes (pl_ck_sub vs def+0x19D); hits / adv_*_last = last hit of a combo where every hit connects",
                       "code: timing from the move's handler, not the frame list alone (Guile far HK hop + Bazooka Knee; DP air arc + landing: Ryu, Ken, Akuma, Evil Ryu, Shin Akuma, Sakura, Dan, Sagat, Joe)",
                  "jump normals: advantage for the deepest hit (last airborne frame), landing recovery 0 (pl_land_set); airborne hits use dm_set_h_back (LP/LK 10-frame hitstun, M/H 12); total depends on the jump arc (UNVERIFIED model)",
+                      "freeze (Yuri 2/0x32..34, Orochi Iori 2/0x3E..40): frames are the attacker's own invocation-frames; the freeze record gives the own 0x1A4 set/release ticks, opponent 0x14D hold and the two conditional resume ticks (player_move_main order); advantages null (docs/chardata.md session 45)",
                       "damage: atck_level_tbl[level][PLW+0x1DD] * 100 before modifiers; the column in normal play is UNVERIFIED (col16 == level)",
                       "stun (dizzy) per move not decoded (pl_piyo_ctr_tbl); hitstun/blockstun from hit_back lists",
                       "labels UNVERIFIED unless the name comes from the code (handler names)"]}
@@ -450,6 +451,9 @@ def dump(ch, only, rec=None):
                 print("  = " + fd)
                 if rec is not None:
                     n = frame_numbers(summ, stun, CODE_DRIVEN.get((ch, k, no)))
+                    freeze = (CODE_DRIVEN.get((ch, k, no)) or {}).get("freeze")
+                    if freeze:
+                        _freeze_numbers(n, freeze)
                     lvl = next((a for t, fl, ai, st, kd, a, g in summ if ai), None)
                     rec.append({"kind": k, "no": no, "label": labels.get((k, no)),
                                 **n, "dmg_level": lvl, "atk_kind": next(kd for t, fl, ai, st, kd, a, g in summ if ai)})
@@ -959,6 +963,86 @@ def kyo_path(first=None, second=None):
     raise RuntimeError("Kyo path did not finish in 300 frames")
 
 
+def super_freeze_path(ch, base, strength):
+    """Yuri pl1c_sp80..85 / Orochi Iori pl1f_sp70..75 + pl_suki_move, flat ground, no contact.
+
+    Frames are the attacker's own invocation-frames (frame 1 = sp80/sp70 pl_char_set): its
+    own 0x1A4 lets it dispatch throughout the freeze (pl_move_2 0x267BE8). Returns
+    (total, act_end, trace, set_frame, release_frame). See docs/chardata.md session 45.
+    """
+    yuri = ch == 28
+    tbl = 0x38FA20 if yuri else 0x3900A0  # pl1c_sp82_tbl / pl1f_sp72_tbl: (vel_x, vel_y)
+    a = _Anim(ch, 2, base + strength)
+    step, frozen, y, vx, ax, vy, ay = 1, False, 0, 0x80000, -0x8000, 0, 0
+    s_frame = r_frame = None
+    trace = []
+    for f in range(1, 301):
+        if f > 1:
+            if step == 1:  # sp81/sp71: frm_03 != 0 sets own 0x1A4 before char_move
+                if a.b0 != 0:
+                    step, frozen, s_frame = 2, True, f
+                a.move()
+            elif step == 2:  # sp82/sp72: char_move first
+                a.move()
+                if a.b0 < 0:
+                    step, ax, ay = 3, -0x8000, -0x6000
+                    vx, vy = elf_u32(tbl + 8 * strength), elf_u32(tbl + 8 * strength + 4)
+                else:
+                    if a.b0 == 2:
+                        a.b0, vx, ax = 0, 0x80000, -0x8000
+                    if a.b0 == 0:
+                        if frozen:  # clear 0x1A4, super_time_set
+                            frozen, r_frame = False, f
+                        vx += ax
+                        if vx < 0:
+                            vx = ax = 0
+            elif step == 3:  # sp83/sp73: vel_x < 0 ends the slide; char_move either way
+                if vx < 0:
+                    step = 4
+                else:
+                    if a.b0 == 0:
+                        y += vy
+                        vy += ay
+                    vx += ax
+                a.move()
+            elif step == 4:  # sp84 switches to 2/(0x35+str) when falling; sp74 keeps the anim
+                y += vy
+                vy += ay
+                if vy < 0:
+                    step = 5
+                    if yuri:
+                        a.set(0x35 + strength)
+                a.move()
+            elif step == 5:  # sp85/sp75: landing sets 2/(0x38|0x41 + str) without char_move
+                y += vy
+                vy += ay
+                if (y >> 16) + struct.unpack_from("b", a.anim, a.cur + 11)[0] < 0:
+                    step, y = 6, 0
+                    a.set((0x38 if yuri else 0x41) + strength)
+                elif a.b0 == 0:
+                    a.move()
+            else:  # pl_suki_move
+                if a.b3 & 0x80:
+                    return f, a.act_end, trace, s_frame, r_frame
+                a.move()
+        trace.append(a.anim[a.cur + 9])
+        a.seen(f, held_box=True)
+    raise RuntimeError("super path did not finish in 300 frames")
+
+
+def _freeze_numbers(n, fz):
+    """Attach the explicit freeze record; drop advantages (contact may fall inside the
+    opponent's freeze/hold window, whose hit handling is not traced)."""
+    n["freeze"] = fz
+    for key in ("adv_hit", "adv_block", "adv_counter", "adv_hit_last", "adv_block_last"):
+        if key in n:
+            n[key] = None
+    for b in n.get("boxes") or []:
+        for key in ("adv_hit", "adv_block", "adv_counter"):
+            if key in b:
+                b[key] = None
+
+
 def _box_timeline(ch, trace):
     """Frame-step attack indices -> the summary format, preserving airborne loops.
     No animation flags: this is an executed sequence, including early anim switches."""
@@ -1041,6 +1125,25 @@ def _code_driven():
         out[(18, 2, 0x10 + strength)] = {**_sim(result), "timeline": _box_timeline(18, trace),
                                         "air_btn": strength,
                                         "why": "air arc + landing 2/0x13 (pl12_sp30..32); airborne hit rule"}
+    # Yuri Haoh Shoukou Ken-style super 2/0x32.. (pl1c_sp80..85) and Orochi Iori 2/0x3E..
+    # (pl1f_sp70..75): own-clock sims; opponent freeze/hold timing is conditional on
+    # player_move_main order (docs/chardata.md sessions 34/40/45), so it is exported as a
+    # separate record and advantages are left null
+    for ch, base in ((28, 0x32), (31, 0x3E)):
+        for strength in range(3):
+            total, act_end, trace, s, r = super_freeze_path(ch, base, strength)
+            hold = 2 + 2 * strength  # super_time_set 0x298CB0: opponent 0x14D
+            out[(ch, 2, base + strength)] = {
+                "total": total, "act_end": act_end, "timeline": _box_timeline(ch, trace),
+                "why": f"super-freeze path ({'pl1c_sp80..85' if ch == 28 else 'pl1f_sp70..75'}); own-clock frames",
+                "freeze": {"clock": "attacker invocation-frames",
+                           "set_frame": s, "release_frame": r, "opponent_hold": hold,
+                           "own_throw_protect": (4, 10, 18)[strength],
+                           "opponent_dispatch_skipped": {"min": 48, "max": 50},
+                           "opponent_resume": {"attacker_first_at_release": r + hold,
+                                               "opponent_first_at_release": r + hold + 1},
+                           "assumes": "flat ground, no contact/interruption/simultaneous super, +0x15E zero; "
+                                      "order per player_move_main (Rnd()&1); pls1f_set objects (Iori) not modelled"}}
     # Jump normals (kind 3 no 18..29, pl_jatck_set): the anim runs until the jump arc lands;
     # pl_land_set leaves wait_timer 0, so pl_mv032 takes input on the next frame. Advantage
     # is for the deepest hit (last airborne frame); the hit uses dm_set_h_back's airborne rule
