@@ -225,7 +225,7 @@ void lobby_act_28_00(void) {
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_28_01);
 
-M2C_UNK Send_Req_InvitationText(s32);
+void Send_Req_InvitationText(s32 arg0);
 extern M2C_UNK invitation_button;
 extern u8 invitation_button_string[];
 extern s8 invitation_button_suu;
@@ -1086,7 +1086,7 @@ void lobby_act_17_01(void) {
 
 extern u8 Tournament_status;
 M2C_UNK DispTourEntranceString();
-M2C_UNK Send_Req_TrEntryList(u8);
+void Send_Req_TrEntryList(s32 arg0);
 extern u8 FirstEntryNo;
 void lobby_act_17_02();
 void lobby_act_17_02(void) {
@@ -1201,7 +1201,7 @@ void lobby_act_18_01(void) {
 }
 
 M2C_UNK DispTourLobbyString();
-M2C_UNK Send_Req_TrEntryList(u8);
+void Send_Req_TrEntryList(s32 arg0);
 extern u8 FirstEntryNo;
 void lobby_act_18_02();
 void lobby_act_18_02(void) {
@@ -1783,9 +1783,9 @@ void SetSendCommandLen(void *arg0) {
     M2C_FIELD(arg0, u8 *, 9) = (u8) M2C_FIELD(arg0, u16 *, 2);
 }
 
-void SetSendData8(u8 *arg0, u8 arg1);
-void SetSendData8(u8 *arg0, u8 arg1) {
-    M2C_FIELD(&arg0[M2C_FIELD(arg0, u16 *, 2)], u8 *, 0x10) = arg1;
+void SetSendData8(u8 *arg0, s32 arg1);
+void SetSendData8(u8 *arg0, s32 arg1) {
+    M2C_FIELD(&arg0[M2C_FIELD(arg0, u16 *, 2)], u8 *, 0x10) = (u8) arg1;
     M2C_FIELD(arg0, u16 *, 0) += 1;
     M2C_FIELD(arg0, u16 *, 2) += 1;
 }
@@ -1852,7 +1852,7 @@ void Send_Ans_WarningMessage(void) {
     Write_Socket((void *)send_work);
 }
 
-void SetSendData8(u8 *arg0, u8 arg1);
+void SetSendData8(u8 *arg0, s32 arg1);
 extern u8 Net_mode_state;
 void Send_LoginType();
 void Send_LoginType(void) {
@@ -1891,7 +1891,7 @@ void Send_StartLogin(void) {
     Write_Socket((s32 *) send_work);
 }
 
-void SetSendData8(u8 *arg0, u8 arg1);
+void SetSendData8(u8 *arg0, s32 arg1);
 extern u8 platform;
 void Send_PlatformCode();
 void Send_PlatformCode(void) {
@@ -1911,7 +1911,15 @@ void Send_CountryCode(void) {
     Write_Socket((s32 *) send_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_GameCode);
+void SetSendData8();
+
+void Send_GameCode(s32 arg0) {
+    SetSendCommand((s32 *) send_work, 0x6116);
+    SetSendCategory((s32 *) send_work, 2);
+    SetSendData8(send_work, arg0);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
 
 extern s32 anon_49_003DF910[];
 void Send_GameVersion();
@@ -2051,9 +2059,25 @@ void Send_GameParamater(void) {
     Write_Socket((s32 *) send_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_RankRanking);
+void SetSendData8();
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_WinLose);
+void Send_Req_RankRanking(s32 arg0) {
+    SetSendCommand((s32 *) send_work, 0x6144);
+    SetSendCategory((s32 *) send_work, 1);
+    SetSendData8(send_work, arg0);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
+
+void SetSendData8();
+
+void Send_Req_WinLose(s32 arg0) {
+    SetSendCommand((s32 *) send_work, 0x6145);
+    SetSendCategory((s32 *) send_work, 1);
+    SetSendData8(send_work, arg0);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
 
 M2C_UNK get_optional_status(u16 *, u16 *, u16 *);
 extern u16 device1;
@@ -2357,7 +2381,15 @@ void Acc_MatchingTelNumber(void) {
     GetRecvDataString((void *)YouTelNo, (void *)recv_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_PlayerSide);
+void SetSendData8();
+
+void Send_Req_PlayerSide(s32 arg0) {
+    SetSendCommand((s32 *) send_work, 0x6902);
+    SetSendCategory((s32 *) send_work, 1);
+    SetSendData8(send_work, arg0);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
 
 void Send_Req_VsPlayerInfomation();
 void Send_Req_VsPlayerInfomation(void) {
@@ -2403,7 +2435,15 @@ void Send_Req_NewsTag(void) {
     Write_Socket((void *)send_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_NewsText);
+void SetSendData8();
+
+void Send_Req_NewsText(s32 arg0) {
+    SetSendCommand((s32 *) send_work, 0x6802);
+    SetSendCategory((s32 *) send_work, 1);
+    SetSendData8(send_work, arg0);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_DownLoadTag);
 
@@ -2521,11 +2561,35 @@ void Send_Req_InvitationTag(void) {
     Write_Socket((void *)send_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_InvitationText);
+void SetSendData8();
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_InvitationAgree);
+void Send_Req_InvitationText(s32 arg0) {
+    SetSendCommand((s32 *) send_work, 0x6811);
+    SetSendCategory((s32 *) send_work, 1);
+    SetSendData8(send_work, arg0);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_InvitationButton);
+void SetSendData8();
+
+s32 Send_Req_InvitationAgree(s32 arg0) {
+    SetSendCommand((s32 *) send_work, 0x6812);
+    SetSendCategory((s32 *) send_work, 1);
+    SetSendData8(send_work, arg0);
+    SetSendCommandLen(send_work);
+    return Write_Socket((s32 *) send_work);
+}
+
+void SetSendData8();
+
+void Send_Req_InvitationButton(s32 arg0) {
+    SetSendCommand((s32 *) send_work, 0x6813);
+    SetSendCategory((s32 *) send_work, 1);
+    SetSendData8(send_work, arg0);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RegurationHeader);
 
@@ -2760,7 +2824,15 @@ void Send_Req_TrEntryJoin(void) {
     Write_Socket((void *)send_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_TrEntryList);
+void SetSendData8();
+
+void Send_Req_TrEntryList(s32 arg0) {
+    SetSendCommand((s32 *) send_work, 0x7008);
+    SetSendCategory((s32 *) send_work, 1);
+    SetSendData8(send_work, arg0);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
 
 void Send_Req_TrBattleInfomation();
 void Send_Req_TrBattleInfomation(void) {
@@ -2788,7 +2860,15 @@ void Send_Req_TrGameRule(void) {
     Write_Socket((void *)send_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_TournamentBlock);
+void SetSendData8();
+
+void Send_Req_TournamentBlock(s32 arg0) {
+    SetSendCommand((s32 *) send_work, 0x700F);
+    SetSendCategory((s32 *) send_work, 1);
+    SetSendData8(send_work, arg0);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
 
 void Send_Req_TrEntryTime();
 void Send_Req_TrEntryTime(void) {
