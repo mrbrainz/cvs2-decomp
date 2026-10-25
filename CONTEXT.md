@@ -38,7 +38,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 |---|---|---|---|
 | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies | – | free |
 | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
-| Mechanics docs | docs/mechanics.md | – | free |
+| Mechanics docs | docs/mechanics.md | Codex/session 43 2026-10-25 | claimed |
 | Frame data | tools/framedata.py, docs/chardata.md | Codex/session 40 2026-10-25 | claimed |
 | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | – | free |
 | Port 3D | port/shims/host_clay.c, host_motion.c | Codex/session 42 2026-10-25 | claimed |
