@@ -38,13 +38,13 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 |---|---|---|---|
 | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies | – | free |
 | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
-| Mechanics docs | docs/mechanics.md | – | free |
+| Mechanics docs | docs/mechanics.md | Codex/session 30 2026-10-25 | claimed |
 | Frame data | tools/framedata.py, docs/chardata.md | – | free |
 | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | – | free |
 | Port 3D | port/shims/host_clay.c, host_motion.c | – | free |
 | Port audio | port/shims/host_snd.c | – | free |
 | Port game slice / build | port/game/, port/tools/, port/Makefile | – | free |
-| Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, em_dump.py, docs/assets.md | – | free |
+| Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, em_dump.py, docs/assets.md | Codex/session 30 2026-10-25 (tools/em_dump.py only) | claimed |
 Set Owner to `model/session name + date`, Status to `claimed`; reset to `–`/`free` when committed. Read-only work needs no claim.
 
 ## Hard rules
