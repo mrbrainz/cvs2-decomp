@@ -116,6 +116,8 @@ void port_game_move_chains(u8 sys_gate, u8 player0_gate, u8 player1_gate);
 void port_game_move_countdown(SYS *sys);
 void port_test_scheduler_contract(int *checks, int *fails);
 void port_test_serifu_real(int *checks, int *fails);
+void port_test_plt(int *checks, int *fails);
+extern u8 status_col_tbl[];
 static PLW *mv_seen[80]; static s32 mv_n;
 static void mv_log(PLW *w) { if (mv_n < 80) mv_seen[mv_n++] = w; }
 static void mv_free(PLW *w) { mv_log(w); Push_work(w); }
@@ -1251,6 +1253,8 @@ int main(int argc, char **argv) {
     }
     port_test_scheduler_contract(&checks, &fails);
     port_test_serifu_real(&checks, &fails);
+    if (!elf_read(elf, 0x394370, status_col_tbl, 0x38)) { printf("slice_dm: cannot read status_col_tbl\n"); return 2; }
+    port_test_plt(&checks, &fails);
     printf("slice_dm: %d/%d checks passed (sizeof(PLW) host 0x%X, PS2 0x5D0)\n", checks - fails, checks, (unsigned)sizeof(PLW));
     return fails != 0;
 }

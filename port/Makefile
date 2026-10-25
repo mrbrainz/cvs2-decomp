@@ -123,7 +123,8 @@ NATIVE_INC    := $(BUILD)/hostinc
 NATIVE_CFLAGS := -std=gnu89 -w -Wno-error=int-conversion -Wno-return-mismatch -fno-builtin -fcommon -fwrapv -O1 -g -I$(NATIVE_INC) -I../include -Iinclude -include include/host_compat.h
 SLICE_DM_OBJS := $(BUILD)/native/dm.o $(BUILD)/native/pl_266FC0.o $(BUILD)/native/pl_2BD270.o $(BUILD)/native/slice_dm.o $(BUILD)/native/plw_offmap.o \
                  $(BUILD)/native/game/dm_holes.o $(BUILD)/native/game/nando_holes.o $(BUILD)/native/game/fx_holes.o $(BUILD)/native/game/frame_state.o $(BUILD)/native/scheduler_contract.o $(BUILD)/native/scheduler_matched.o \
-                 $(BUILD)/native/scheduler_serifu.o $(BUILD)/native/serifu_real.o
+                 $(BUILD)/native/scheduler_serifu.o $(BUILD)/native/serifu_real.o \
+                 $(BUILD)/native/set_29A050.o $(BUILD)/native/game/plt_holes.o $(BUILD)/native/plt_test.o
 
 $(NATIVE_INC)/plw_offmap.c: tools/host_headers.py ../include/plw.h ../include/m2c.h
 	$(PY) tools/host_headers.py ../include $(NATIVE_INC)
@@ -132,6 +133,13 @@ $(NATIVE_INC)/plw_offmap.c: tools/host_headers.py ../include/plw.h ../include/m2
 # caller's first parameter; the copy keeps #line so diagnostics point at ../src.
 $(BUILD)/native/src/%.c: ../src/%.c tools/live_args.py
 	$(PY) tools/live_args.py ../src $< $@
+
+# plt_chg_check reaches PLW+0x1D8 through a raw `struct { s8 p[0x1D8]; s8 v; } *` cast (PS2 layout);
+# the host PLW is larger, so the native copy reads it through M2C_FIELD's host offset map instead.
+$(BUILD)/native/src/set_29A050.c: ../src/set_29A050.c tools/live_args.py Makefile
+	$(PY) tools/live_args.py ../src $< $@
+	sed -i.bak 's/fa->v/M2C_FIELD(wk, s8 *, 0x1D8)/g' $@ && rm -f $@.bak
+	grep -q 'M2C_FIELD(wk, s8 \*, 0x1D8)' $@
 
 $(BUILD)/native/%.o: $(BUILD)/native/src/%.c $(NATIVE_INC)/plw_offmap.c
 	@mkdir -p $(dir $@)
@@ -192,6 +200,11 @@ $(BUILD)/native/scheduler_serifu.o: $(BUILD)/native/scheduler_serifu.c $(NATIVE_
 	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
 
 $(BUILD)/native/serifu_real.o: $(BUILD)/native/serifu_real.c $(NATIVE_INC)/plw_offmap.c
+	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
+
+# Session 66p: real plt_move closure (src/set_29A050.c) with host fade_col_set/calc_col_00 bodies.
+$(BUILD)/native/plt_test.o: tests/plt_test.c $(NATIVE_INC)/plw_offmap.c
+	@mkdir -p $(dir $@)
 	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
 
 $(BUILD)/native/scheduler_contract.o: tests/scheduler_contract.c $(NATIVE_INC)/plw_offmap.c
