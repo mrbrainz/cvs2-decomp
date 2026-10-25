@@ -443,6 +443,10 @@ Session 33 follow-up (2026-10-25; investigation only):
   ALPHA_2/TEX1_2, but a flip restores strict Z testing until another such chain writes 0x5000F.
   Toon chain 0x3771F0 has no DIRECT, so hard-coded additive + GEQUAL is not universally established.
   Actual toon execution order remains UNVERIFIED; keep the host implementation provisional.
+  Session 57b claytest `test_ctx2_order` pins the current host: spec_ctx/toon_ctx (host_clay.c) are fixed to the
+  A+D chain values (ALPHA_2 0x80_00000029, TEST_2 0x5000F) regardless of order; same-Z additive passes, and a
+  TEST_2 0x7000F context rejects same Z and passes nearer Z. Gap (UNVERIFIED, host unchanged): the host has no
+  context-2 state, so it models neither TEX1_2 0x60, nor the flFlip reset to GREATER, nor toon inheriting it.
   `flInitialize` 0x1352B8..0x1352E8 passes ztest=3 and zpsm from flPs2State+0x20 to
   sceGsSetDefDBuffDc. Its context-1/2 builders receive the same buffer arguments
   (0x101E98..0x101F04); sceGsSetDefDrawEnv2 0x101BE8..0x101C64 writes FRAME_2/ZBUF_2.
