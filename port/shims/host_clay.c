@@ -8,8 +8,9 @@
  * into VIF packets, and flExecuteClay queues the material packets + the AddMatrix matrices + the clay for VU1, which
  * transforms, lights, clip-rejects and kicks GIF triangle strips. The host keeps the MLCLAY and runs the VU1 programs
  * as C (vu1_* below, read from the microcode with tools/vudis.py: FLIB.md "VU1 microcode") into port_draw_triangle.
- * Decoded exactly: the four base families (render state 0x102/0x100/0x2/0x0, param_0001/0008/0010/000f, kinds
- * 0x25/0x35); the other shaders are mapped onto them (UNVERIFIED). */
+ * Decoded: the four base families (render state 0x102/0x100/0x2/0x0, kinds 0x25/0x35) and the variant bits fade
+ * 0x20000, texture matrix 0x4000, fog 0x8000 (factor only), clipper 0x40, specular 0x4 (pass 2 computed, not drawn).
+ * Top-byte 1/6 shaders and weight models are not read. */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -17,8 +18,9 @@
 #include "port_gfx.h"
 
 typedef float FMATRIX[4][4];
-extern FMATRIX flMATRIX[35], flPS2VIEWPROJ, flPS2CLIPPROJ;
-extern unsigned flAmbient;
+extern FMATRIX flMATRIX[35], flPS2VIEWPROJ, flPS2CLIPPROJ, flPS2VIEWPORT;
+extern unsigned flAmbient, flFadeColor;
+extern float flFogStart, flFogEnd;
 extern unsigned char flPs2State[0x420];
 extern unsigned char flMATERIAL[32][0x4C], flLIGHT[3][0x5C];
 void flmatMul(FMATRIX d, FMATRIX a, FMATRIX b);
@@ -165,138 +167,293 @@ static void vmul(float d[4], const float v[4], FMATRIX m) {   /* row vector: d =
     int j;
     for (j = 0; j < 4; j++) d[j] = v[0] * m[0][j] + v[1] * m[1][j] + v[2] * m[2][j] + v[3] * m[3][j];
 }
+static void vnorm(float v[3]) {   /* MUL/ADDy/ADDz + RSQRT Q, vf0w (flvecNormalize on the CPU side) */
+    float l = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+    l = l > 0 ? 1.0f / sqrtf(l) : 0;
+    v[0] *= l; v[1] *= l; v[2] *= l;
+}
 static unsigned char ftoi0(float f) { return (unsigned char)(int)f; }   /* FTOI0 truncates; GIF PACKED keeps 8 bits */
+static float byte_f(unsigned v, int sh) { return (float)((v >> sh) & 0xFF); }
 
-/* VU1 data memory as AddMatrix_0000 (lit) / _0005 (unlit) upload it at qw 0..15, plus the material registers the
-   material packet loads (vf29/vf30 of the program). I = descriptor +0x28: 128.0 for kind 0x35 (textured, MODULATE),
-   255.0 for kind 0x25 (untextured). */
+/* Render state bits the shaders are built from (FLIB.md "VU1 microcode", shader select): */
+#define VU_MATCOL   0x2       /* material colour instead of vertex colour (state 0x15 = 2) */
+#define VU_SPECULAR 0x4       /* second, specular pass (state 2 = 1; key 0x106 only) */
+#define VU_CLIP     0x40      /* polygon clipper instead of CLIPW reject (state 0xC = 1) */
+#define VU_LIT      0x100     /* 3 directional lights (state 1 = 1) */
+#define VU_TEXMAT   0x4000    /* st through flMATRIX[1] */
+#define VU_FOG      0x8000    /* per-vertex fog factor (state 0x12) */
+#define VU_FADE     0x20000   /* final RGBA * flFadeColor / 255 */
+
+/* VU1 data memory as the AddMatrix uploaders fill it, plus the material registers the material packet loads.
+   I = descriptor +0x28: 128.0 for kind 0x35 (textured, MODULATE), 255.0 for kind 0x25 (untextured). The qw numbers
+   move with the variant (0x20000 inserts the fade colour at qw1, lit fog puts its pair at qw16, ...); the values do
+   not. */
 typedef struct {
+    unsigned st;                  /* render state (the shader's bits) */
     float I;
-    FMATRIX m1, m2;               /* qw1-4 W*flPS2VIEWPROJ (screen), qw5-8 W*flPS2CLIPPROJ (CLIPW) */
-    float ldir[3][3];             /* qw9-11 transposed: object-space directions, n . ldir[i] */
-    float lcol[3][4];             /* qw12-14 flLIGHT[i]+0x04 */
-    float amb[4];                 /* qw0 + qw15: flAmbient RGB/255 * I + sum flLIGHT[i]+0x24 * I */
+    FMATRIX mv;                   /* specular: W = flMATRIX[0] * flMATRIX[33] (view-space position and normal) */
+    FMATRIX m1, m2;               /* W*flPS2VIEWPROJ (screen), W*flPS2CLIPPROJ (CLIPW / clipper space) */
+    float ldir[3][3];             /* n . ldir[i]: object space (base), view space (specular) */
+    float hdir[3][3];             /* specular: normalise(flLIGHT[i]+0x34 * flMATRIX[33] 3x3), V - hdir = half vector */
+    float lcol[3][4];             /* flLIGHT[i]+0x04 */
+    float lspec[3][4];            /* specular: flLIGHT[i]+0x14 */
+    float amb[4];                 /* flAmbient RGB/255 * I + sum flLIGHT[i]+0x24 * I */
+    float fade[4];                /* 0x20000: flFadeColor R, G, B, A / 255 */
+    float fog_end, fog_k;         /* 0x8000: flFogEnd, 1 / (flFogEnd - flFogStart) */
+    float texm[3][2];             /* 0x4000: flMATRIX[1] rows 0, 1, 3 (x, y) */
     /* per material (material packet branch) */
     float d[3][4], a[4];          /* lit + material colour: diffuse per light, ambient */
-    unsigned char mc[4];          /* material RGBA (unlit material colour; lit: alpha only) */
+    float md[4];                  /* material diffuse RGB, alpha * 128 */
+    float sc[3][4];               /* specular: min(255, lspec_i * material +0x14 * 255) */
+    int pow_n, pow_sq;            /* specular power: n squarings (power 2^n) or n multiplies (power n + 1) */
 } VU1;
 
-static void vu1_matrices(VU1 *u, int lit) {
+static void vu1_matrices(VU1 *u, unsigned st) {
     FMATRIX w;
     int i, j;
+    u->st = st;
     flmatMul(w, flMATRIX[0], flMATRIX[33]);
+    memcpy(u->mv, w, sizeof w);
     flmatMul(u->m1, w, flPS2VIEWPROJ);
     flmatMul(u->m2, w, flPS2CLIPPROJ);
-    u->amb[0] = (float)((flAmbient >> 16) & 0xFF) / 255.0f * u->I;
-    u->amb[1] = (float)((flAmbient >> 8) & 0xFF) / 255.0f * u->I;
-    u->amb[2] = (float)(flAmbient & 0xFF) / 255.0f * u->I;
-    u->amb[3] = 0;   /* qw0.w = A/255 * 0.5, qw15.w = 128: only reach the w lane, which the output never uses */
-    if (!lit) return;
-    for (i = 0; i < 3; i++) {   /* -dir * transpose(world 3x3), normalised (flmatMul33 + flvecNormalize) */
-        float d[3], len;
+    u->amb[0] = byte_f(flAmbient, 16) / 255.0f * u->I;
+    u->amb[1] = byte_f(flAmbient, 8) / 255.0f * u->I;
+    u->amb[2] = byte_f(flAmbient, 0) / 255.0f * u->I;
+    u->amb[3] = 0;   /* qw0.w = A/255 * 0.5, light-ambient w = 128: only reach the w lane, which the output never uses */
+    u->fade[0] = byte_f(flFadeColor, 16) / 255.0f; u->fade[1] = byte_f(flFadeColor, 8) / 255.0f;
+    u->fade[2] = byte_f(flFadeColor, 0) / 255.0f; u->fade[3] = byte_f(flFadeColor, 24) / 255.0f;
+    u->fog_end = flFogEnd;
+    u->fog_k = 1.0f / (flFogEnd - flFogStart);
+    for (j = 0; j < 2; j++) {
+        u->texm[0][j] = flMATRIX[1][0][j]; u->texm[1][j] = flMATRIX[1][1][j]; u->texm[2][j] = flMATRIX[1][3][j];
+    }
+    if (!(st & VU_LIT)) return;
+    for (i = 0; i < 3; i++) {
+        float d[3];
         for (j = 0; j < 3; j++)
-            d[j] = -(rdf(flLIGHT[i], 0x34) * flMATRIX[0][j][0] + rdf(flLIGHT[i], 0x38) * flMATRIX[0][j][1] +
-                     rdf(flLIGHT[i], 0x3C) * flMATRIX[0][j][2]);
-        len = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
-        len = len > 0 ? 1.0f / sqrtf(len) : 0;
-        for (j = 0; j < 3; j++) u->ldir[i][j] = d[j] * len;
+            if (st & VU_SPECULAR)   /* -dir * flMATRIX[33] 3x3 (flmatMul33 with the view matrix) */
+                d[j] = -(rdf(flLIGHT[i], 0x34) * flMATRIX[33][0][j] + rdf(flLIGHT[i], 0x38) * flMATRIX[33][1][j] +
+                         rdf(flLIGHT[i], 0x3C) * flMATRIX[33][2][j]);
+            else                    /* -dir * transpose(world 3x3) */
+                d[j] = -(rdf(flLIGHT[i], 0x34) * flMATRIX[0][j][0] + rdf(flLIGHT[i], 0x38) * flMATRIX[0][j][1] +
+                         rdf(flLIGHT[i], 0x3C) * flMATRIX[0][j][2]);
+        vnorm(d);
+        memcpy(u->ldir[i], d, sizeof d);
+        for (j = 0; j < 3; j++) u->hdir[i][j] = -d[j];
         for (j = 0; j < 4; j++) u->lcol[i][j] = rdf(flLIGHT[i], 4 + 4 * j);
+        for (j = 0; j < 4; j++) u->lspec[i][j] = rdf(flLIGHT[i], 0x14 + 4 * j);
         for (j = 0; j < 3; j++) u->amb[j] += rdf(flLIGHT[i], 0x24 + 4 * j) * u->I;
     }
 }
 
-/* Material packet (flPS2SetMaterialData types 0/1): vf29 = (+0x04, +0x08, +0x0C, +0x10 * 128), vf30 = +0x24..+0x30. */
-static void vu1_material(VU1 *u, const unsigned char *mat, int lit) {
-    float md[4];
-    int i, j;
-    for (j = 0; j < 3; j++) md[j] = rdf(mat, 4 + 4 * j);
-    md[3] = rdf(mat, 0x10) * 128.0f;
-    u->mc[3] = ftoi0(md[3]);
-    for (j = 0; j < 3; j++) u->mc[j] = ftoi0(minf(md[j] * u->I, u->I));
-    if (lit)
+/* Material packet (flPS2SetMaterialData types 0/1/2): vf29 = (+0x04, +0x08, +0x0C, +0x10 * 128), vf30 = +0x24..+0x30;
+   type 2 (specular) adds vf31 = +0x14..+0x20 and the power word from +0x48: 0..2 -> 1 squaring, 2^n (n 2..8) -> n
+   squarings, anything else -> power - 1 multiplies. */
+static void vu1_material(VU1 *u, const unsigned char *mat) {
+    int i, j, pw;
+    for (j = 0; j < 3; j++) u->md[j] = rdf(mat, 4 + 4 * j);
+    u->md[3] = rdf(mat, 0x10) * 128.0f;
+    if (u->st & VU_LIT)
         for (j = 0; j < 4; j++) {
-            for (i = 0; i < 3; i++) u->d[i][j] = minf(u->lcol[i][j] * md[j] * u->I, u->I);
+            for (i = 0; i < 3; i++) u->d[i][j] = minf(u->lcol[i][j] * u->md[j] * u->I, u->I);
             u->a[j] = minf(u->amb[j] * rdf(mat, 0x24 + 4 * j), u->I);
         }
+    if (!(u->st & VU_SPECULAR)) return;
+    for (i = 0; i < 3; i++)
+        for (j = 0; j < 4; j++) u->sc[i][j] = minf(u->lspec[i][j] * rdf(mat, 0x14 + 4 * j) * 255.0f, 255.0f);
+    memcpy(&pw, mat + 0x48, 4);
+    u->pow_sq = 1;
+    if (pw >= 0 && pw <= 2) u->pow_n = 1;
+    else if (pw <= 0x100 && !(pw & (pw - 1))) for (u->pow_n = 0; (1 << u->pow_n) < pw; u->pow_n++) {}
+    else { u->pow_n = pw - 1; u->pow_sq = 0; }
 }
 
-/* One vertex through the program: ConvClayData's VU input (pos, normal (w 1.0), colour, st (w 1.0)) -> STQ, RGBA,
-   XYZ2 + CLIPW flags. Colour by family (render state bits 0x100 lit, 0x2 material colour):
+/* One vertex through the program: ConvClayData's VU input (pos, normal (w 1.0), colour, st (1.0, 0)) -> STQ, RGBA,
+   XYZ2 + CLIPW flags (+ the fog byte and the specular pass colour). Colour by family:
      0x102  min(I, A + sum max(0, n . l_i) * D_i), A/D_i from vu1_material, alpha = material alpha * 128
      0x100  min(I, min(I, amb) + sum max(0, n . l_i) * lcol_i * vcol), alpha = vcol.a
-     0x002  material RGB * I (min I), alpha = material alpha * 128
+     0x002  min(I, material RGB * I), alpha = material alpha * 128
      0x000  vcol
-   vcol = ConvClayData's float colour: kind 0x35 (R, G, B, A) * 0.5; kind 0x25 (R, G, B, A * 0.5). */
-typedef struct { PortVtx v; int clip; } VUOut;
-static VUOut vu1_vertex(const VU1 *u, const unsigned char *vx, unsigned kind, unsigned fam) {
+   vcol = ConvClayData's float colour: kind 0x35 (R, G, B, A) * 0.5; kind 0x25 (R, G, B, A * 0.5).
+   0x20000 multiplies the final four lanes by fade before FTOI0. 0x4 (0x106 only): n = normalise(n * W 3x3), lights
+   in view space; pass 2 colour = min(255, sum s_i * sc_i) with s_i = max(0, normalise(V - hdir_i) . n)^power,
+   V = normalise(-p * W), alpha 0x80. */
+typedef struct {
+    PortVtx v;
+    int clip;
+    float c[4];                   /* W*flPS2CLIPPROJ position (clipper) */
+    float s0, t0;                 /* st before Q (after the 0x4000 matrix) */
+    float col[4];                 /* colour before FTOI0 (clipper lerps this) */
+    unsigned char fog;            /* 0x8000: XYZF2 F (255 = no fog) */
+    unsigned char spec[4];        /* 0x4: pass 2 RGBA */
+} VUOut;
+
+static void vu1_screen(const VU1 *u, VUOut *r, const float s[4]) {
+    float q = 1.0f / s[3];   /* DIV Q, vf0w, w */
+    int j;
+    if (!isfinite(q)) { q = 0; r->clip |= 0x40; }
+    /* XYZ2 = ftoi4(s * q): GS window coords (2048-centred, y halved in field mode) -> host frame pixels */
+    r->v.x = s[0] * q - (float)(0x800 - (flWidth >> 1)) - st_off(0x38C);
+    r->v.y = s[1] * q - (float)(0x800 - (flHeight >> 1));
+    if (st_off(0) == 0) r->v.y *= 2.0f;   /* field mode: flmatMakeViewport halved y */
+    r->v.y -= st_off(0x390);
+    r->v.z = s[2] * q;   /* the VU sends ftoi4(z * q) = 16 * this (FLIB.md: open) */
+    r->v.q = q;
+    r->v.s = r->s0; r->v.t = r->t0;
+    if (u->st & VU_FOG) {   /* (flFogEnd - w) / (end - start) * 255, MINI 255, MAX 0, FTOI4 into F */
+        float f = (u->fog_end - s[3]) * u->fog_k * 255.0f;
+        r->fog = ftoi0(f < 0 ? 0 : minf(f, 255.0f));
+    }
+    for (j = 0; j < 4; j++) r->v.c[j] = ftoi0(r->col[j]);
+}
+
+static VUOut vu1_vertex(const VU1 *u, const unsigned char *vx, unsigned kind) {
     VUOut r;
-    float p[4], s[4], c[4], vc[4], col[4], q;
-    unsigned argb;
+    float p[4], s[4], vc[4], *col = r.col;
+    unsigned argb, st = u->st;
     int j;
     memset(&r, 0, sizeof r);
     p[0] = rdf(vx, 0); p[1] = rdf(vx, 4); p[2] = rdf(vx, 8); p[3] = 1.0f;
     vmul(s, p, (float (*)[4])u->m1);
-    vmul(c, p, (float (*)[4])u->m2);
+    vmul(r.c, p, (float (*)[4])u->m2);
     for (j = 0; j < 3; j++) {   /* CLIP: +x > |w|, -x < -|w| per axis */
-        float aw = fabsf(c[3]);
-        if (c[j] > aw) r.clip |= 1 << (2 * j);
-        if (c[j] < -aw) r.clip |= 2 << (2 * j);
+        float aw = fabsf(r.c[3]);
+        if (r.c[j] > aw) r.clip |= 1 << (2 * j);
+        if (r.c[j] < -aw) r.clip |= 2 << (2 * j);
     }
-    q = 1.0f / s[3];   /* DIV Q, vf0w, w */
-    if (!isfinite(q)) { q = 0; r.clip |= 0x40; }
-    /* XYZ2 = ftoi4(s * q): GS window coords (2048-centred, y halved in field mode) -> host frame pixels */
-    r.v.x = s[0] * q - (float)(0x800 - (flWidth >> 1)) - st_off(0x38C);
-    r.v.y = s[1] * q - (float)(0x800 - (flHeight >> 1));
-    if (st_off(0) == 0) r.v.y *= 2.0f;   /* field mode: flmatMakeViewport halved y */
-    r.v.y -= st_off(0x390);
-    r.v.z = s[2] * q;   /* the VU sends ftoi4(z * q) = 16 * this (FLIB.md: open) */
-    r.v.q = q;
-    if (kind == FL_CLAY_KIND_ST) { r.v.s = rdf(vx, 0x1C); r.v.t = rdf(vx, 0x20); }
+    if (kind == FL_CLAY_KIND_ST) {
+        r.s0 = rdf(vx, 0x1C); r.t0 = rdf(vx, 0x20);
+        if (st & VU_TEXMAT) {   /* MULAx/MADDAy/MADDw.xy: (s, t, 1) * (row0, row1, row3) */
+            float s1 = r.s0 * u->texm[0][0] + r.t0 * u->texm[1][0] + u->texm[2][0];
+            r.t0 = r.s0 * u->texm[0][1] + r.t0 * u->texm[1][1] + u->texm[2][1];
+            r.s0 = s1;
+        }
+    }
     memcpy(&argb, vx + 0x18, 4);
-    vc[0] = (float)((argb >> 16) & 0xFF); vc[1] = (float)((argb >> 8) & 0xFF);
-    vc[2] = (float)(argb & 0xFF); vc[3] = (float)(argb >> 24) * 0.5f;
+    vc[0] = byte_f(argb, 16); vc[1] = byte_f(argb, 8); vc[2] = byte_f(argb, 0); vc[3] = byte_f(argb, 24) * 0.5f;
     if (kind == FL_CLAY_KIND_ST) for (j = 0; j < 3; j++) vc[j] *= 0.5f;
-    if (fam & 0x100) {
+    if (st & VU_LIT) {
         float n[3], dl[3];
         int i;
         n[0] = rdf(vx, 0xC); n[1] = rdf(vx, 0x10); n[2] = rdf(vx, 0x14);
+        if (st & VU_SPECULAR) {
+            float t[3];
+            for (j = 0; j < 3; j++) t[j] = n[0] * u->mv[0][j] + n[1] * u->mv[1][j] + n[2] * u->mv[2][j];
+            vnorm(t);
+            memcpy(n, t, sizeof t);
+        }
         for (i = 0; i < 3; i++) {
             dl[i] = n[0] * u->ldir[i][0] + n[1] * u->ldir[i][1] + n[2] * u->ldir[i][2];
             if (dl[i] < 0) dl[i] = 0;   /* MAXx vf0 */
         }
         for (j = 0; j < 3; j++) {
-            if (fam & 2) col[j] = u->a[j] + dl[0] * u->d[0][j] + dl[1] * u->d[1][j] + dl[2] * u->d[2][j];
+            if (st & VU_MATCOL) col[j] = u->a[j] + dl[0] * u->d[0][j] + dl[1] * u->d[1][j] + dl[2] * u->d[2][j];
             else col[j] = minf(u->amb[j], u->I) +
                           (dl[0] * u->lcol[0][j] + dl[1] * u->lcol[1][j] + dl[2] * u->lcol[2][j]) * vc[j];
-            r.v.c[j] = ftoi0(minf(col[j], u->I));
+            col[j] = minf(col[j], u->I);
         }
-        r.v.c[3] = (fam & 2) ? u->mc[3] : ftoi0(vc[3]);
-    } else if (fam & 2) {
-        memcpy(r.v.c, u->mc, 4);
+        col[3] = (st & VU_MATCOL) ? u->md[3] : vc[3];
+        if (st & VU_SPECULAR) {
+            float v[3], sp[3], e[3];
+            int k;
+            vmul(e, p, (float (*)[4])u->mv);   /* view-space position (e[3] unused) */
+            for (j = 0; j < 3; j++) v[j] = -e[j];
+            vnorm(v);
+            for (i = 0; i < 3; i++) {
+                float h[3];
+                for (j = 0; j < 3; j++) h[j] = v[j] - u->hdir[i][j];
+                vnorm(h);
+                sp[i] = h[0] * n[0] + h[1] * n[1] + h[2] * n[2];
+                if (sp[i] < 0) sp[i] = 0;
+            }
+            for (i = 0; i < 3; i++) {
+                float b = sp[i];
+                for (k = 0; k < u->pow_n; k++) sp[i] = u->pow_sq ? sp[i] * sp[i] : sp[i] * b;
+            }
+            for (j = 0; j < 3; j++)
+                r.spec[j] = ftoi0(minf(sp[0] * u->sc[0][j] + sp[1] * u->sc[1][j] + sp[2] * u->sc[2][j], 255.0f));
+            r.spec[3] = 0x80;
+        }
+    } else if (st & VU_MATCOL) {
+        for (j = 0; j < 3; j++) col[j] = minf(u->md[j] * u->I, u->I);
+        col[3] = u->md[3];
     } else
-        for (j = 0; j < 4; j++) r.v.c[j] = ftoi0(vc[j]);
+        memcpy(col, vc, sizeof vc);
+    if (st & VU_FADE) for (j = 0; j < 4; j++) col[j] *= u->fade[j];
+    vu1_screen(u, &r, s);
     return r;
+}
+
+/* 0x40 clipper (param_0015/0030-0032; 6 plane routines, UNVERIFIED in detail): a triangle whose three vertices are
+   outside the same plane is dropped (FCOR per plane), otherwise it is clipped against |x|, |y|, |z| <= w in
+   W*flPS2CLIPPROJ space and the pieces go to the screen through flPS2VIEWPORT (the guard-band viewport, which maps
+   that space onto the same GS window coordinates as W*flPS2VIEWPROJ). Attributes are lerped linearly in clip space. */
+#define CLIP_MAX 9
+static void lerp_out(VUOut *d, const VUOut *a, const VUOut *b, float t) {
+    int j;
+    *d = *a;
+    for (j = 0; j < 4; j++) { d->c[j] = a->c[j] + (b->c[j] - a->c[j]) * t; d->col[j] = a->col[j] + (b->col[j] - a->col[j]) * t; }
+    d->s0 = a->s0 + (b->s0 - a->s0) * t;
+    d->t0 = a->t0 + (b->t0 - a->t0) * t;
+}
+static void clip_draw(const VU1 *u, const VUOut t[3], const void *sampler) {
+    VUOut buf[2][CLIP_MAX];
+    int n = 3, plane, i;
+    if (t[0].clip & t[1].clip & t[2].clip & 0x3F) return;
+    if (!((t[0].clip | t[1].clip | t[2].clip) & 0x3F)) {
+        PortVtx v[3];
+        for (i = 0; i < 3; i++) v[i] = t[i].v;
+        port_draw_triangle(v, sampler);
+        return;
+    }
+    memcpy(buf[0], t, 3 * sizeof *t);
+    for (plane = 0; plane < 6 && n >= 3; plane++) {
+        VUOut *in = buf[plane & 1], *out = buf[(plane & 1) ^ 1];
+        int ax = plane >> 1, m = 0;
+        float sg = (plane & 1) ? -1.0f : 1.0f;
+        for (i = 0; i < n; i++) {
+            const VUOut *a = &in[i], *b = &in[(i + 1) % n];
+            float da = a->c[3] - sg * a->c[ax], db = b->c[3] - sg * b->c[ax];
+            if (da >= 0 && m < CLIP_MAX) out[m++] = *a;
+            if ((da >= 0) != (db >= 0) && m < CLIP_MAX) lerp_out(&out[m++], a, b, da / (da - db));
+        }
+        n = m;
+    }
+    if (n < 3) return;
+    {
+        VUOut *poly = buf[0];   /* 6 planes: the result is back in buf[0] */
+        for (i = 0; i < n; i++) {
+            float s[4];
+            vmul(s, poly[i].c, flPS2VIEWPORT);
+            vu1_screen(u, &poly[i], s);
+        }
+        for (i = 1; i + 1 < n; i++) {
+            PortVtx v[3];
+            v[0] = poly[0].v; v[1] = poly[i].v; v[2] = poly[i + 1].v;
+            port_draw_triangle(v, sampler);
+        }
+    }
 }
 
 /* Draws clay h with the current matrices/lights (flExecuteClay's AddMatrix + VU1 kick). Every strip is one GS
    triangle strip (PRIM 0x5C textured for kind 0x35, 0x4C untextured for 0x25; both ABE, no culling: the
    0x8000/0x4000 strip header bits are masked off by flPS2ConvClayData). A vertex is kicked (ADC clear) unless it is
    one of the first two of its strip (pos.w = 0x8000) or it or either of the two vertices before it failed CLIPW
-   against W*flPS2CLIPPROJ (FCAND vi1, 0x3FFFF): no clipping, triangles touching the guard band are dropped.
-   Families other than the four decoded ones (fog 0x8000, multi-matrix 0x4000/0x20000, 0x40, 0x106/0x142, the
-   top-byte 1/6 shaders) are drawn with the family of their 0x102 bits (UNVERIFIED). Weight models (0x100000; vertex
+   against W*flPS2CLIPPROJ (FCAND vi1, 0x3FFFF): triangles touching the guard band are dropped, unless the shader
+   has the 0x40 clipper (clip_draw). Not drawn (FLIB.md: open): the fog colour blend (the host rasteriser has no
+   fog; the F byte is computed) and the specular pass 2 (its GIF tag/blend at VU 1007 is not written by any clay
+   code found; colours are computed). Top-byte 1/6 shaders draw as their low bits. Weight models (0x100000; vertex
    0x28 bytes, layout unread) use flMATRIX[0] only. */
 static void clay_draw(FLClay *c) {
     VU1 u;
     const uint16_t *p = c->ml.prims;
     const unsigned char *verts = c->ml.verts;
     unsigned char sampler[256];
-    unsigned fam = c->state & 0x102;
-    int lit = (fam & 0x100) != 0, i, k, next = 0, mat = 0, last = -1, tex = 0;
+    int i, k, next = 0, mat = 0, last = -1, tex = 0;
     size_t stride = (c->type & 0x100000) ? 0x28 : c->kind == FL_CLAY_KIND_ST ? 0x24 : 0x1C;
     memset(&u, 0, sizeof u);
     u.I = c->kind == FL_CLAY_KIND_ST ? 128.0f : 255.0f;
-    vu1_matrices(&u, lit);
+    vu1_matrices(&u, c->state & 0xFFFFFF);
     for (i = 0; i < c->ml.nprim; i++) {
         int n = p[0] & 0x3FFF, m;
         const uint16_t *idx;
@@ -311,7 +468,7 @@ static void clay_draw(FLClay *c) {
             last = mat;
             for (m = 0; m < c->nmat && c->mat[m] != mat; m++) {}
             md = (c->flags & 2) && m < c->nmat ? c->mats[m] : flMATERIAL[mat & 31];
-            vu1_material(&u, md, lit);
+            vu1_material(&u, md);
             tex = 0;
             if (c->kind == FL_CLAY_KIND_ST) {
                 unsigned th;
@@ -321,11 +478,14 @@ static void clay_draw(FLClay *c) {
         }
         for (k = 0; k < n; k++) {
             int vi = idx ? idx[k] : next + k;
+            VUOut cur;
             if (vi >= c->ml.nvert) break;
-            VUOut cur = vu1_vertex(&u, verts + (size_t)vi * stride, c->kind, fam);
+            cur = vu1_vertex(&u, verts + (size_t)vi * stride, c->kind);
             if (k > 2) { t[0] = t[1]; t[1] = t[2]; }
             t[k < 2 ? k : 2] = cur;
-            if (k >= 2 && !(t[0].clip | t[1].clip | t[2].clip)) {
+            if (k < 2) continue;
+            if (u.st & VU_CLIP) clip_draw(&u, t, tex ? sampler : 0);
+            else if (!(t[0].clip | t[1].clip | t[2].clip)) {
                 PortVtx v[3];
                 v[0] = t[0].v; v[1] = t[1].v; v[2] = t[2].v;
                 port_draw_triangle(v, tex ? sampler : 0);

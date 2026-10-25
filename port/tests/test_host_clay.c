@@ -79,6 +79,8 @@ static void set_view(void) {
     flPS2VIEWPROJ[3][1] += (float)(0x800 - flHeight / 2);
 }
 
+static VUOut vv(VU1 *u, const unsigned char *vx, unsigned kind, unsigned st) { u->st = st; return vu1_vertex(u, vx, kind); }
+
 static void test_shader_select(void) {
     CHECK(clay_shader(0x102, 0x21000, 0x35) == 0 && clay_shader(0x102, 0x21000, 0x25) == 2);
     CHECK(clay_shader(0x102, 0x121200, 0x35) == 1 && clay_shader(0x102, 0x421000, 0x35) == 0);
@@ -105,8 +107,8 @@ static void test_vertex(void) {
     setf(mat, 4, 1, 1, 1, 1);
     /* unlit vertex colour (state 0), kind 0x35: vcol = RGBA * 0.5 ~ stand-in byte/255 * 128 */
     memset(&u, 0, sizeof u); u.I = 128;
-    vu1_matrices(&u, 0); vu1_material(&u, mat, 0);
-    o = vu1_vertex(&u, (unsigned char *)&v, 0x35, 0);
+    vu1_matrices(&u, 0); vu1_material(&u, mat);
+    o = vv(&u, (unsigned char *)&v, 0x35, 0);
     r = ref_xform((unsigned char *)&v, mat, 0);
     CHECK(o.clip == 0 && NEAR(o.v.x, r.x, 1e-3f) && NEAR(o.v.y, r.y, 1e-3f) && NEAR(o.v.x, 150, 1e-3f));
     for (i = 0; i < 4; i++) CHECK(NEAR(o.v.c[i], r.c[i], 1));
@@ -123,8 +125,8 @@ static void test_vertex(void) {
     memset(flLIGHT[1], 0, 0x5C); memset(flLIGHT[2], 0, 0x5C);
     setf(mat, 0x24, 1, 1, 1, 1);
     memset(&u, 0, sizeof u); u.I = 128;
-    vu1_matrices(&u, 1); vu1_material(&u, mat, 1);
-    o = vu1_vertex(&u, (unsigned char *)&v, 0x35, 0x102);
+    vu1_matrices(&u, VU_LIT); vu1_material(&u, mat);
+    o = vv(&u, (unsigned char *)&v, 0x35, 0x102);
     r = ref_xform((unsigned char *)&v, mat, 1);
     for (i = 0; i < 3; i++) CHECK(NEAR(o.v.c[i], r.c[i], 1));
     CHECK(o.v.c[0] == (int)(128 * (32 / 255.0f) + 64) && o.v.c[3] == 128);
@@ -132,23 +134,23 @@ static void test_vertex(void) {
     /* per-light ambient flLIGHT[i]+0x24 (* I) and material ambient +0x24 scale the ambient term */
     setf(light, 0x24, 0.25f, 0, 0, 0); memcpy(flLIGHT[0], light, sizeof light);
     setf(mat, 0x24, 0.5f, 1, 1, 1);
-    vu1_matrices(&u, 1); vu1_material(&u, mat, 1);
-    o = vu1_vertex(&u, (unsigned char *)&v, 0x35, 0x102);
+    vu1_matrices(&u, VU_LIT); vu1_material(&u, mat);
+    o = vv(&u, (unsigned char *)&v, 0x35, 0x102);
     CHECK(o.v.c[0] == (int)((128 * (32 / 255.0f) + 32) * 0.5f + 64));
     /* saturation: each diffuse term and the ambient clamp at I, and the sum too */
     setf(light, 4, 4, 4, 4, 1); setf(light, 0x24, 0, 0, 0, 0); memcpy(flLIGHT[0], light, sizeof light);
-    vu1_matrices(&u, 1); vu1_material(&u, mat, 1);
-    o = vu1_vertex(&u, (unsigned char *)&v, 0x35, 0x102);
+    vu1_matrices(&u, VU_LIT); vu1_material(&u, mat);
+    o = vv(&u, (unsigned char *)&v, 0x35, 0x102);
     CHECK(o.v.c[0] == 128 && o.v.c[1] == 128);
     /* lit vertex colour (0x100): ambient is added unmodulated, diffuse = lcol * vcol (no I factor) */
     setf(light, 4, 0.5f, 0.5f, 0.5f, 1); memcpy(flLIGHT[0], light, sizeof light);
     v.col = 0x80404040;   /* vcol 32 (kind 0x35 halves) */
-    vu1_matrices(&u, 1); vu1_material(&u, mat, 1);
-    o = vu1_vertex(&u, (unsigned char *)&v, 0x35, 0x100);
+    vu1_matrices(&u, VU_LIT); vu1_material(&u, mat);
+    o = vv(&u, (unsigned char *)&v, 0x35, 0x100);
     CHECK(o.v.c[0] == (int)(128 * (32 / 255.0f) + 16) && o.v.c[3] == 0x40);
     /* back-facing normal: max(0, n . l) leaves the ambient only */
     v.n[2] = -1;
-    o = vu1_vertex(&u, (unsigned char *)&v, 0x35, 0x100);
+    o = vv(&u, (unsigned char *)&v, 0x35, 0x100);
     CHECK(o.v.c[0] == (int)(128 * (32 / 255.0f)));
     v.n[2] = 1;
     /* unlit material colour (0x2): material RGB * I, alpha * 128; kind 0x25 has I = 255 and 0x1C-byte vertices */
@@ -156,17 +158,17 @@ static void test_vertex(void) {
     memset(&v25, 0, sizeof v25);
     v25.p[0] = 0.5f; v25.col = 0xFFFF0000;
     memset(&u, 0, sizeof u); u.I = 255;
-    vu1_matrices(&u, 0); vu1_material(&u, mat, 0);
-    o = vu1_vertex(&u, (unsigned char *)&v25, 0x25, 2);
+    vu1_matrices(&u, 0); vu1_material(&u, mat);
+    o = vv(&u, (unsigned char *)&v25, 0x25, 2);
     CHECK(o.v.c[0] == 255 && o.v.c[1] == 127 && o.v.c[2] == 0 && o.v.c[3] == 64);
-    o = vu1_vertex(&u, (unsigned char *)&v25, 0x25, 0);   /* kind 0x25 vertex colour: RGB as is, A * 0.5 */
+    o = vv(&u, (unsigned char *)&v25, 0x25, 0);   /* kind 0x25 vertex colour: RGB as is, A * 0.5 */
     CHECK(o.v.c[0] == 255 && o.v.c[1] == 0 && o.v.c[3] == 127);
     /* CLIPW against W * flPS2CLIPPROJ: outside |w| flags the vertex */
     v.p[0] = 1.5f;
-    o = vu1_vertex(&u, (unsigned char *)&v, 0x35, 0);
+    o = vv(&u, (unsigned char *)&v, 0x35, 0);
     CHECK(o.clip == 1);
     v.p[0] = -1.5f; v.p[2] = 2;
-    o = vu1_vertex(&u, (unsigned char *)&v, 0x35, 0);
+    o = vv(&u, (unsigned char *)&v, 0x35, 0);
     CHECK(o.clip == (2 | 0x10));
     flAmbient = 0;
 }
@@ -275,10 +277,138 @@ static void test_draw(void) {
     flReleaseTextureHandle(th);
 }
 
+static void test_variants(void) {
+    static unsigned char mat[0x4C], light[0x5C];
+    ClayV v;
+    VU1 u;
+    VUOut o, b;
+    int pw;
+    set_view();
+    memset(&v, 0, sizeof v);
+    v.p[0] = 0.5f; v.p[1] = 0.25f; v.n[2] = 1; v.col = 0xFE804020; v.st[0] = 0.5f; v.st[1] = 0.75f;
+    memset(mat, 0, sizeof mat);
+    setf(mat, 4, 1, 0.5f, 1, 1);
+    memset(&u, 0, sizeof u); u.I = 128;
+    /* 0x20000 fade: final RGBA * flFadeColor/255 before FTOI0 (alpha too) */
+    flFadeColor = 0x80FF8000;   /* A 0x80, R 0xFF, G 0x80, B 0 */
+    vu1_matrices(&u, VU_FADE); vu1_material(&u, mat);
+    o = vv(&u, (unsigned char *)&v, 0x35, VU_FADE);
+    CHECK(o.v.c[0] == 0x40 && o.v.c[1] == (int)(0x20 * (128 / 255.0f)) && o.v.c[2] == 0 &&
+          o.v.c[3] == (int)(127 * (128 / 255.0f)));
+    o = vv(&u, (unsigned char *)&v, 0x35, VU_FADE | VU_MATCOL);   /* min(I, mat * I) * fade, alpha 128 * fade.a */
+    CHECK(o.v.c[0] == 128 && o.v.c[1] == (int)(64 * (128 / 255.0f)) && o.v.c[3] == (int)(128 * (128 / 255.0f)));
+    flFadeColor = 0;
+    /* 0x4000: st' = (s, t, 1) * flMATRIX[1] rows 0, 1, 3 */
+    ident(flMATRIX[1]);
+    flMATRIX[1][0][0] = 2; flMATRIX[1][1][0] = 1; flMATRIX[1][3][0] = 0.25f; flMATRIX[1][3][1] = -0.5f;
+    vu1_matrices(&u, VU_TEXMAT);
+    o = vv(&u, (unsigned char *)&v, 0x35, VU_TEXMAT);
+    CHECK(o.v.s == 2 * 0.5f + 0.75f + 0.25f && o.v.t == 0.75f - 0.5f);
+    ident(flMATRIX[1]);
+    /* 0x8000 fog byte: clamp((end - w) / (end - start) * 255, 0, 255); colour and position unchanged */
+    flFogStart = 0; flFogEnd = 4;
+    flPS2VIEWPROJ[2][3] = 1;   /* w = 1 + z */
+    v.p[2] = 1;
+    vu1_matrices(&u, VU_FOG);
+    o = vv(&u, (unsigned char *)&v, 0x35, VU_FOG);
+    b = vv(&u, (unsigned char *)&v, 0x35, 0);
+    CHECK(o.fog == (int)((4 - 2) / 4.0f * 255) && b.fog == 0);
+    CHECK(o.v.x == b.v.x && o.v.c[0] == b.v.c[0]);
+    v.p[2] = 9;
+    o = vv(&u, (unsigned char *)&v, 0x35, VU_FOG);
+    CHECK(o.fog == 0);
+    v.p[2] = -0.5f;                         /* w = 0.5 < start 1: (4 - 0.5) / 3 * 255 > 255 */
+    flFogStart = 1; vu1_matrices(&u, VU_FOG);
+    o = vv(&u, (unsigned char *)&v, 0x35, VU_FOG);
+    CHECK(o.fog == 255);
+    v.p[2] = 0;
+    set_view();
+    /* 0x106 specular: pass 1 = 0x102 with view-space normal (normalised), pass 2 = Blinn per light, power */
+    memset(light, 0, sizeof light);
+    setf(light, 4, 0.5f, 0.5f, 0.5f, 1);
+    setf(light, 0x14, 1, 0.5f, 0.25f, 1);
+    setf(light, 0x34, 0, 0, -1, 0);       /* light along -z: toward the eye at +z; V = -p ~ -z ... */
+    memcpy(flLIGHT[0], light, sizeof light);
+    memset(flLIGHT[1], 0, 0x5C); memset(flLIGHT[2], 0, 0x5C);
+    flAmbient = 0;
+    setf(mat, 4, 1, 1, 1, 1);
+    setf(mat, 0x14, 1, 1, 1, 1);
+    setf(mat, 0x24, 1, 1, 1, 1);
+    pw = 4; memcpy(mat + 0x48, &pw, 4);
+    memset(&v, 0, sizeof v);
+    v.p[2] = -1; v.n[2] = 2;                /* unnormalised normal: specular normalises, base does not */
+    vu1_matrices(&u, VU_LIT | VU_MATCOL | VU_SPECULAR); vu1_material(&u, mat);
+    CHECK(u.pow_n == 2 && u.pow_sq == 1);
+    o = vv(&u, (unsigned char *)&v, 0x35, VU_LIT | VU_MATCOL | VU_SPECULAR);
+    CHECK(o.v.c[0] == 64);                  /* n . l = 1 after normalising: 0.5 * 128 */
+    /* V = normalise(-(0,0,-1)) = +z, hdir = dir = -z, H = normalise(V - hdir) = +z, n . H = 1 -> full spec colour */
+    CHECK(o.spec[0] == 255 && o.spec[1] == 127 && o.spec[2] == 63 && o.spec[3] == 0x80);
+    vu1_matrices(&u, VU_LIT | VU_MATCOL); vu1_material(&u, mat);
+    b = vv(&u, (unsigned char *)&v, 0x35, VU_LIT | VU_MATCOL);
+    CHECK(b.v.c[0] == 128 && b.spec[0] == 0);   /* base: raw |n| = 2 doubles the diffuse (clamped) */
+    /* power encodings */
+    vu1_matrices(&u, VU_LIT | VU_MATCOL | VU_SPECULAR);
+    pw = 1; memcpy(mat + 0x48, &pw, 4); vu1_material(&u, mat); CHECK(u.pow_n == 1 && u.pow_sq);
+    pw = 0x100; memcpy(mat + 0x48, &pw, 4); vu1_material(&u, mat); CHECK(u.pow_n == 8 && u.pow_sq);
+    pw = 5; memcpy(mat + 0x48, &pw, 4); vu1_material(&u, mat); CHECK(u.pow_n == 4 && !u.pow_sq);
+    /* off-axis: n . H = cos 45 -> ^5 */
+    v.n[0] = 1; v.n[2] = 1;
+    o = vv(&u, (unsigned char *)&v, 0x35, VU_LIT | VU_MATCOL | VU_SPECULAR);
+    CHECK(NEAR(o.spec[0], 255 * powf(sqrtf(0.5f), 5), 1));
+}
+
+/* 0x40 clipper: a triangle crossing x = w is cut, not dropped; one fully outside a plane is dropped */
+static void test_clipper(void) {
+    static ClayV25 v[3];
+    static unsigned char mat[0x4C];
+    uint16_t strip[4];
+    FLMLClay ml;
+    unsigned h;
+    int i;
+    set_view();
+    memcpy(flPS2VIEWPORT, flPS2VIEWPROJ, 0x40);   /* CLIPPROJ = identity: clip space -> screen as VIEWPROJ */
+    for (i = 0; i < 3; i++) memset(&v[i], 0, sizeof v[i]);
+    v[0].p[0] = 0; v[0].p[1] = 0;
+    v[1].p[0] = 3; v[1].p[1] = 0;               /* outside x <= w */
+    v[2].p[0] = 0; v[2].p[1] = 1;
+    for (i = 0; i < 3; i++) v[i].col = 0xFFFFFFFF;
+    strip[0] = 3; strip[1] = 0; strip[2] = 1; strip[3] = 2;
+    memset(&ml, 0, sizeof ml);
+    ml.type = 0x21000; ml.nprim = 1; ml.prims = strip; ml.kind = 0x25; ml.verts = v; ml.nvert = 3;
+    ml.vbytes = 3 * 0x1C; ml.pbytes = 8;
+    memset(mat, 0, sizeof mat); setf(mat, 4, 1, 1, 1, 1);
+    flSetRenderState(0x39, (uintptr_t)mat);
+    flSetRenderState(1, 0); flSetRenderState(2, 0); flSetRenderState(0x15, 0); flSetRenderState(0x12, 0);
+    flSetRenderState(0xC, 0);
+    h = flCreateClayHandle(&ml, 0);
+    flClear(0, 0); flExecuteClay(h);
+    CHECK(px(110, 95) == 0xFF000000u);           /* plain shader: the triangle touching the outside vertex is dropped */
+    flReleaseClayHandle(h);
+    flSetRenderState(0xC, 1);                    /* state 0x40: key 0x40 alone has no shader */
+    CHECK(flCreateClayHandle(&ml, 0) == 0);
+    {
+        VU1 u;
+        VUOut t[3];
+        memset(&u, 0, sizeof u); u.I = 255;
+        vu1_matrices(&u, VU_CLIP); vu1_material(&u, mat);
+        for (i = 0; i < 3; i++) t[i] = vu1_vertex(&u, (unsigned char *)&v[i], 0x25);
+        CHECK(t[1].clip == 1 && !t[0].clip && !t[2].clip);
+        flClear(0, 0); clip_draw(&u, t, 0);
+        CHECK(px(110, 95) != 0xFF000000u && px(195, 99) != 0xFF000000u && px(205, 99) == 0xFF000000u);
+        v[0].p[0] = v[2].p[0] = 2;                /* all three outside x <= w: dropped */
+        for (i = 0; i < 3; i++) t[i] = vu1_vertex(&u, (unsigned char *)&v[i], 0x25);
+        flClear(0, 0); clip_draw(&u, t, 0);
+        CHECK(px(250, 95) == 0xFF000000u && px(110, 95) == 0xFF000000u);
+    }
+    flSetRenderState(0xC, 0);
+}
+
 int main(void) {
     test_shader_select();
     test_vertex();
     test_draw();
+    test_variants();
+    test_clipper();
     if (fails) { fprintf(stderr, "test_host_clay: %d failures\n", fails); return 1; }
     printf("test_host_clay: OK\n");
     return 0;
