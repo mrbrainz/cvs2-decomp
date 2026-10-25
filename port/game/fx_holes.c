@@ -426,12 +426,52 @@ extern s16 *mot_dataX_tbl[2], *mot_dataY_tbl[2], *mot_dataA_tbl[2];
 extern s8 set06_scl_cnt[2], set06_alp_cnt[2];
 extern u8 set06_time_tbl[2];
 void Push_work(PLW *wk);
+/* Run step shared by type00/01_move (0x2C55A8.. / 0x2C5798..): scale/alpha from the keyframes, end at time. */
+static void ikari_run(PLW *wk) {
+    s16 *t = &M2C_FIELD(wk, s16 *, 0x1C);
+    s8 *st = &M2C_FIELD(wk, s8 *, 0x04);
+    s8 i;
+    f32 a;
+    i = M2C_FIELD(wk, s8 *, 0x20);
+    M2C_FIELD(wk, f32 *, 0x48) = (f32)(motion_float_liner(mot_dataX_tbl[i], *t, set06_scl_cnt[i]) / 16.0);
+    M2C_FIELD(wk, f32 *, 0x4C) = (f32)(motion_float_liner(mot_dataY_tbl[i], *t, set06_scl_cnt[i]) / 16.0);
+    a = (f32)(motion_float_liner(mot_dataA_tbl[i], *t, set06_alp_cnt[i]) / 16.0);
+    M2C_FIELD(wk, f32 *, 0x64) = M2C_FIELD(wk, f32 *, 0x68) = M2C_FIELD(wk, f32 *, 0x6C) = a;
+    *t += 1;
+    if (set06_time_tbl[i] < *t) *st = 3;
+}
+
+/* 0x2C54D0 type00_move: as type01 without the +0x8F counter; init sets +0x1E = init_time_tbl__62[+0x21 / 3]
+   (0x3F1558, s16 x2) and +0xAC = init_ang_tbl__63[+0x21] (0x395E30, u16 x6). */
+extern s16 init_time_tbl__62[2];
+extern u16 init_ang_tbl__63[6];
+__attribute__((weak)) void type00_move_002C54D0(PLW *wk) {
+    s8 *st = &M2C_FIELD(wk, s8 *, 0x04);
+    s16 *wait = &M2C_FIELD(wk, s16 *, 0x1E);
+    u8 n;
+    switch (*st) {
+    case 3: Push_work(wk); return;
+    case 0:
+        *st += 1; M2C_FIELD(wk, s8 *, 0x02) = 0;
+        n = M2C_FIELD(wk, u8 *, 0x21);
+        *wait = init_time_tbl__62[n / 3];
+        M2C_FIELD(wk, u16 *, 0xAC) = init_ang_tbl__63[n];
+        /* fall through */
+    case 1:
+        M2C_FIELD(wk, s16 *, 0x1C) = 0;
+        if (--*wait >= 0) return;
+        *wait = 0; M2C_FIELD(wk, s8 *, 0x02) = 1; *st += 1;
+        /* fall through */
+    case 2:
+        ikari_run(wk);
+        return;
+    }
+}
+
 __attribute__((weak)) void type01_move_002C56F0(PLW *wk) {
     s8 *st = &M2C_FIELD(wk, s8 *, 0x04);
     s16 *t = &M2C_FIELD(wk, s16 *, 0x1C), *wait = &M2C_FIELD(wk, s16 *, 0x1E);
     u8 *cnt = &M2C_FIELD(wk, u8 *, 0x8F);
-    s8 i;
-    f32 a;
     switch (*st) {
     case 3: Push_work(wk); return;
     case 0:
@@ -444,13 +484,7 @@ __attribute__((weak)) void type01_move_002C56F0(PLW *wk) {
         /* fall through */
     case 2:
         if (*cnt != 9) *cnt += 1;
-        i = M2C_FIELD(wk, s8 *, 0x20);
-        M2C_FIELD(wk, f32 *, 0x48) = (f32)(motion_float_liner(mot_dataX_tbl[i], *t, set06_scl_cnt[i]) / 16.0);
-        M2C_FIELD(wk, f32 *, 0x4C) = (f32)(motion_float_liner(mot_dataY_tbl[i], *t, set06_scl_cnt[i]) / 16.0);
-        a = (f32)(motion_float_liner(mot_dataA_tbl[i], *t, set06_alp_cnt[i]) / 16.0);
-        M2C_FIELD(wk, f32 *, 0x64) = M2C_FIELD(wk, f32 *, 0x68) = M2C_FIELD(wk, f32 *, 0x6C) = a;
-        *t += 1;
-        if (set06_time_tbl[i] < *t) *st = 3;
+        ikari_run(wk);
         return;
     }
 }
