@@ -448,6 +448,26 @@ Session 33 follow-up (2026-10-25; investigation only):
   ramp C draws with the current port_ctx2. Claytest `test_ctx2_order` pins all three. UNVERIFIED: the start value
   (GS state before any chain), and which host paths correspond to the other two chains 0x36BAE0 / 0x3765E0 (not wired).
   TEX1_2 is stored but not used by the sampler.
+  Session 58c static chain ownership audit: A+D 0x36BAE0 belongs to the standalone END packet
+  0x36B080..0x36BB10 (DIRECT at 0x36BACC); A+D 0x3765E0 belongs to END packet
+  0x375990..0x376610 (DIRECT at 0x3765CC). Both write TEX1_2=0x60, TEST_2=0x5000F,
+  ALPHA_2=0x80_00000029. Neither is referenced by any of the 50 param descriptors at
+  0x37F560..0x37FE60: no shader id / param_XXXX owner is established. In particular,
+  param_0001_0004 (id 1, descriptor 0x37F590; selected at 0x12A544..0x12A554) starts
+  at 0x36BB10, AFTER the first packet; param_0001_0002 (id 0, descriptor 0x37F560;
+  selected at 0x12A52C..0x12A53C) starts at 0x376610, AFTER the second. Decoding those
+  two referenced END packets with tools/vudis.py --chain shows no DIRECT: adjacency
+  is not ownership. flExecuteClay 0x12A124..0x12A13C queues descriptor+0 directly.
+  Static scan of ELF addresses 0x100000..<0x3F8000 found no aligned pointer to either
+  orphan packet start (including low-28-bit DMA pointer encodings); code scan
+  0x100000..<0x36A000 found no J/JAL or LUI plus ADDIU/ORI materialization of either
+  start (same base register, next 16 instructions). Computed/interior pointers and
+  runtime patching remain UNVERIFIED; these packets are unreferenced by the audited
+  static paths, not proven unreachable under arbitrary runtime code. No existing host
+  shader path can safely be assigned either packet, so no port_ctx2_ad_chain() call
+  is proposed or wired. If a future xref establishes ownership, the state operation is
+  one port_ctx2_ad_chain() call at the corresponding executed setup event (shader-id
+  change per 0x12A108..0x12A13C), before the draw; it must not be inferred per triangle.
   `flInitialize` 0x1352B8..0x1352E8 passes ztest=3 and zpsm from flPs2State+0x20 to
   sceGsSetDefDBuffDc. Its context-1/2 builders receive the same buffer arguments
   (0x101E98..0x101F04); sceGsSetDefDrawEnv2 0x101BE8..0x101C64 writes FRAME_2/ZBUF_2.
