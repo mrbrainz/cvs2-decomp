@@ -915,7 +915,23 @@ void pl04_sp60(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0x16);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp61);
+extern struct { s32 a; s32 b; } sp61_rate_t[];
+extern u8 sp6_time_t[3];
+void pl04_sp61(PLW *wk);
+void pl04_sp61(PLW *wk) {
+    s32 temp_a1;
+
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        wk->step += 1;
+        temp_a1 = wk->unk_142 * 8;
+        wk->vel_x = sp61_rate_t[wk->unk_142].a;
+        wk->acc_x = sp61_rate_t[wk->unk_142].b;
+        rate_x_dir(wk, temp_a1);
+        wk->timer = (s16) sp6_time_t[wk->unk_142];
+    }
+}
 
 void pl04_sp62();
 void pl04_sp62(PLW *wk) {

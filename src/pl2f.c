@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl2f_sp53_e1(PLW *wk);
 void pl2f_spb1();
 void pl2f_sp81();
 void pl2f_special();
@@ -701,7 +702,33 @@ void pl2f_sp00(PLW *wk) {
     pl_char_set(wk, 2, 0x32);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp01);
+extern u8 sp01_rate_tbl__651[];
+extern s8 sp6_muteki_tbl__652[3];
+void pl2f_sp01(PLW *wk);
+void pl2f_sp01(PLW *wk) {
+    s8 temp_a0;
+
+    pl_char_move(wk);
+    temp_a0 = wk->frm_03;
+    if (temp_a0 == 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 0;
+        super_time_set(wk);
+        wk->unk_141 = sp6_muteki_tbl__652[wk->unk_142];
+        wk->vel_x = (((s32 *)sp01_rate_tbl__651)[wk->unk_142]);
+        if (wk->dir == 0) {
+            wk->vel_x = -wk->vel_x;
+        }
+        pl_char_set(wk, 2, wk->unk_142 + 0x35);
+        CpSnd_pl_vo_Req(wk, 0x2E);
+        return;
+    }
+    if (temp_a0 != 2) {
+        wk->frm_03 = 2;
+        wk->unk_1A3[1] = 1;
+        pl_spcom_ef(wk, -0x1D, 5);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp02);
 
@@ -1162,7 +1189,26 @@ void pl2f_sp53(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp53_e1);
+extern s8 sp53_time_tbl__1074[4];
+void pl2f_sp53_e1(PLW *wk) {
+
+    wk->step += 1;
+    super_add(wk, 4);
+    pl_sliding_sd(wk);
+    CpSnd_pl_vo_Req(wk, 0x1D);
+    wk->vel_y = 0;
+    wk->acc_y = 0;
+    wk->timer2 = 7;
+    wk->timer = (s16) sp53_time_tbl__1074[(wk->unk_022 & 3)];
+    if (wk->dir == 0) {
+        wk->vel_x = -0x30000;
+        wk->acc_x = -0x8000;
+    } else {
+        wk->vel_x = 0x30000;
+        wk->acc_x = 0x8000;
+    }
+    pl_char_set(wk, 2, wk->unk_022 + 0x22);
+}
 
 void pl2f_sp53_e3();
 void pl2f_sp53_e3(PLW *wk) {

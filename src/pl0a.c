@@ -1010,7 +1010,23 @@ void pl0a_sp0a(PLW *wk) {
     pl0a_sp0a_tbl__961[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sp0a0);
+extern struct { s32 a; s32 b; } spa0_rate_t[];
+extern u8 spa0_time_t[3];
+void pl0a_sp0a0(PLW *wk);
+void pl0a_sp0a0(PLW *wk) {
+    wk->step += 1;
+    super_add(wk, 4);
+    wk->vel_x = spa0_rate_t[wk->unk_142].a;
+    wk->acc_x = spa0_rate_t[wk->unk_142].b;
+    if (wk->dir != 0) {
+        wk->vel_x = -wk->vel_x;
+        wk->acc_x = -wk->acc_x;
+    }
+    wk->timer = (s16) spa0_time_t[wk->unk_142];
+    pl_char_set(wk, 2, wk->unk_142 + 0x26);
+    CpSnd_pl_vo_Req(wk, 6);
+    CpSnd_cm_vo_Req(wk, 0x3D);
+}
 
 extern struct { s32 a; s32 b; } spa1_rate_t[];
 void pl0a_sp0a1();

@@ -89,7 +89,7 @@ void CS_ShutSetSub(void *arg0, s32 arg1) {
 }
 
 M2C_UNK Vib_stop();
-M2C_UNK pause_se(M2C_UNK, M2C_UNK);
+s32 pause_se(s32 arg0, s32 arg1);
 void CS_PauseSetSub();
 void CS_PauseSetSub(void *arg0) {
     M2C_FIELD(arg0, s8 *, 3) = 0;
@@ -684,6 +684,15 @@ void train_opt_def(void) {
     memcpy((s32 *) (CS_Train_Work + 0x10), (s32 *) (train_def_tbl + 0x10), 8);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", pause_se);
+extern s8 pause_pan[3];
+s32 pause_se(s32 arg0, s32 arg1) {
+    s32 var_a0;
+
+    var_a0 = arg0;
+    if (arg1 == 2) {
+        var_a0 += 5;
+    }
+    return CpSnd_cm_sd_Req(var_a0 & 0xFF, (s32) pause_pan[arg1]);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", pause_pr);

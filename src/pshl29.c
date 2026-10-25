@@ -126,7 +126,33 @@ INCLUDE_ASM("asm/nonmatchings/pshl29", type03_int_002B7EB0);
 
 INCLUDE_ASM("asm/nonmatchings/pshl29", type03_mov_002B8010);
 
-INCLUDE_ASM("asm/nonmatchings/pshl29", pshl29_die);
+M2C_UNK ef_delshl29_set(PLW *);
+extern s8 die_type_tbl__168[4];
+void pshl29_die(PLW *wk);
+void pshl29_die(PLW *wk) {
+    PLW *temp_s0;
+    PLW *temp_s1;
+    s8 temp_a1;
+
+    temp_s0 = wk->owner;
+    temp_s1 = temp_s0->opp;
+    wk->unk_004 += 1;
+    if ((wk->unk_153 != 0) || (wk->unk_002 == 0)) {
+        temp_a1 = wk->unk_020;
+        if (die_type_tbl__168[temp_a1] != -1) {
+            ef_delshl29_set(wk);
+        }
+    }
+    if (wk->unk_14F[2] != 0) {
+        temp_s1->unk_1D6 -= 1;
+        if (temp_s1->shell == wk) {
+            temp_s1->shell = 0;
+        }
+    } else {
+        temp_s0->unk_1D6 -= 1;
+        temp_s0->shell = 0;
+    }
+}
 
 void pshl29_ers(PLW *wk) {
     wk->unk_002 = 0;
