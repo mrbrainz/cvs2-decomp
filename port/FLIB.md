@@ -482,6 +482,38 @@ Session 33 follow-up (2026-10-25; investigation only):
   is proposed or wired. If a future xref establishes ownership, the state operation is
   one port_ctx2_ad_chain() call at the corresponding executed setup event (shader-id
   change per 0x12A108..0x12A13C), before the draw; it must not be inferred per triangle.
+  Session 59c computed/interior + patch audit (bounded negative): neither orphan has an
+  address-backed shader/param owner. ELF word scan 0x100000..<0x3F8000 found zero
+  aligned values whose low 28 bits fall anywhere in [0x36B080,0x36BB10) or
+  [0x375990,0x376610), extending session 58c from starts to complete interiors.
+  Code scan 0x100000..<0x36A000 also found zero LUI + ADDIU/ORI interior
+  materializations (same source register, any destination, following 64 instructions;
+  stop on ordinary scalar overwrites). Zero LUI-relative stores target the interiors.
+  A separate unpruned candidate scan checked LUI + ADDIU/ORI followed by a store
+  through the result register (64 instructions for each stage; aliases 0x0/0x2/0x8/0xA
+  in the top nibble; SB/SH/SWL/SW/SDL/SDR/SWR/SD/SQ). It found zero candidates;
+  this deliberately retains candidates across clobbers/branches, not a runtime trace.
+  The obvious computed route from adjacent starts would subtract 0xA90 or 0xC80.
+  Scanning all ADDIU/DADDIU instructions in that code range found just 0x21D458
+  and 0x2188D8 respectively; preceding LUI instructions at 0x21D454/0x2188D4
+  build unrelated 0x38F570 (pl1a_sp1) / 0x38F380 (pl19_win2), not chain pointers.
+  Runtime-write boundary: flPS2SetShaderParam 0x12A2C0..0x12AFD8 selects descriptor
+  pointers into clay+0x40 and ids into clay+0x3C; its stores do not patch descriptor
+  contents. flExecuteClay 0x12A124..0x12A13C loads descriptor+0, masks to 28 bits,
+  and queues it without a displacement. flPS2DmaAddQueue 0x12380C..0x123874
+  saves that argument and writes it unchanged into the queue. flPS2DmaSend
+  0x123CEC..0x123D70 loads the queued entry; its type-0 branch masks the address
+  and passes it to sceDmaSend. Writes at 0x123D44/0x123D60 configure DMA channel
+  control, not packet memory. Thus this submission path supplies no backward
+  adjustment or packet/descriptor patch that reaches the orphan DIRECTs.
+  Limits: not whole-program pointer analysis; multi-stage arithmetic, loaded/computed
+  bases, copies, offsets other than the two exact predecessor deltas, arbitrary
+  descriptor/packet writers, and runtime-generated code remain UNVERIFIED. No
+  runtime capture was made. Neither adjacency nor this bounded negative establishes
+  universal unreachability. No host path is assigned, no port_ctx2_ad_chain() call
+  proposed, and no host wiring changed. Next: trace a concrete computed-base writer
+  or instrument descriptor+0 / packet-range writes and VIF1 submissions at runtime;
+  require an executed address-backed owner before proposing wiring for approval.
   `flInitialize` 0x1352B8..0x1352E8 passes ztest=3 and zpsm from flPs2State+0x20 to
   sceGsSetDefDBuffDc. Its context-1/2 builders receive the same buffer arguments
   (0x101E98..0x101F04); sceGsSetDefDrawEnv2 0x101BE8..0x101C64 writes FRAME_2/ZBUF_2.
