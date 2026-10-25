@@ -475,7 +475,7 @@ Session 44 GS-capture audit (2026-10-25; resumes s42; scratch try/session44_trac
 - Three real-game dumps (`..._20261025113152/113249/113337`). PRE GIF tags seen: 0x5C REGS 0x412 NREG 3 (376 tags,
   113249: the format-0 clay base batch, no fog), 0x7C REGS 0x412 (288 tags, 113337: 0x5C | FGE, i.e. ConvClayData's
   fog OR for state & 0x18000 == 0x8000) and 0x7D REGS 0x412 (362 tags, 113337: same with PRIM type 5, fan;
-  source UNVERIFIED). Context 2 is never drawn: no PRIM with CTXT (0x200) and no ALPHA_2 write in any dump; the only
+  source: clipper fan tags, session 51 below). Context 2 is never drawn: no PRIM with CTXT (0x200) and no ALPHA_2 write in any dump; the only
   TEST_2 writes are 0x70000 / 0x0 (flip/init). So **no 0x24C specular pass-2 packet (VU 1007 tag) was captured**;
   param_0007's pass 2 (host: spec_ctx {0x80_00000029, 0x5000F}, PRIM 0x24C from the ELF chain 0x36D8B8) remains
   ELF-derived only. Context-1 sequence per frame: TEST_1 0x70000/0x30000/0x5000F/0x3200F, ALPHA_1 0x44 ->
@@ -509,6 +509,18 @@ Session 44 GS-capture audit (2026-10-25; resumes s42; scratch try/session44_trac
   while a straight line in Z gives rms 51 / 1.0 / 28. Since perspective Z is affine in 1/w, F is affine in w, which
   is exactly host_clay's F = clamp((end - w) * 255 / (end - start)). Absolute start/end per stage need fog_w from RAM
   (not in a GS dump) and the projection scale: UNVERIFIED.
+- Session 51 PRIM 0x7D source (try/s51_fan.py scans the ELF for PRE GIF tags with PRIM type 5; tools/vudis.py --chain).
+  The fan tags are the 0x40 clipper's output tags: each clipper chain ends with VIF UNPACK V4-32 1 qw -> VU 0x3A0 (928)
+  holding EOP|PRE, NLOOP 0, NREG 3, REGS 0x412 (STQ RGBAQ XYZF2): param_0015 (key 0x142, chain 0x37A2E0, tag 0x37B468)
+  PRIM 0x5D (fan, IIP, TME, ABE; no FGE), param_0030 (0x28040, 0x379200, tag 0x37A2C8), param_0031 (0x2C040, 0x3780B0,
+  tag 0x3791E8), param_0032 (0x2C140, 0x37B480, tag 0x37C760) PRIM 0x7D (+ FGE: all three fog keys). FGE is baked into
+  the microcode tag, not ORed by ConvClayData (whose mdl_output_data only has 0x5C/0x4C). param_0030 VU 0x0CC8..0x0E98:
+  after the plane routines, the polygon is emitted as one fan: tag = qw 928 with NLOOP += vertex count (vi4), then per
+  vertex VIEWPORT * p, Q = 1/w, ST * Q, XYZ ftoi4, colour * vf10, and F = ftoi4(max(0, min(I, (vf9.x - w) * vf9.y * I)))
+  ORed into the w lane, i.e. fog is recomputed from the clipped vertex's w, not interpolated. Unclipped triangles still
+  leave through the strip tag (0x7C in fog scenes). Host: clip_draw splits the fan into (0, i, i+1) triangles and
+  vu1_screen recomputes F from w after clipping (lerp_out's fog lerp is overwritten), so it matches; no code change.
+  The higher 0x7D fit rms (0.65 vs 0.3) is not explained (UNVERIFIED; vf9/I values per key not read).
 
 Host (host_clay.c, FLClay/FLMLClay in port_gfx.h, native pointers): handle table, copy/in-place, material list,
 texture list and the flags 2/4 behaviour follow the asm; shader select as above (create/re-create fail without a
