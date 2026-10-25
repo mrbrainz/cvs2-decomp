@@ -289,3 +289,17 @@ also check the successful combo-record voice request (143, 8), return values
 0/-1/1, mode-64 and both player suppression flags; this does not exercise audio.
 `slicetest`: **2,883/2,883** (was 2,074). `hit_back_sub` remains asm, so
 12/17/21-frame checks are still pending. Earlier hole lists are snapshots.
+
+### Session 46: hit-voice bodies linked (2026-10-25)
+`hit_back_sub` is still asm, so the 12/17/21-frame stun checks are still pending. The slice now links the
+matched TU `src/pl_2BD270.c` instead of trapping its sound entry points. ELF bytes confirm
+`pl_counter_sd` (0x2BEA50) is `jr ra; nop`: a counter hit makes **no** sound request. `pl_all_stop`
+(0x2BEB80) is `j CpSnd_pl_vo_Req` with a1 = 0x36. `pl_dm1_sd` (0x2BD940) reads
+`damage_level_tbl__198` (0x395600, now loaded from the ELF: classes 0/1/2 in slots 0..8, 2 in slot 24,
+0 elsewhere) through `hit_keeper[wk +0x548]`. The checks cover every slot, a negative +0x0F, a negative
+vital and scripted `Rnd` values. `CpSnd_na_vo_Req` is real too: with CS_Option_Work[0xC] set it calls
+`sdRequestN(0x11, no & 0xFF, kind, 0)`. Tests watch it through a new optional shim observer,
+`port_sd_request_hook` (host_snd.c, NULL by default). Test doubles remain for the asm `Rnd` (0x19F780,
+default 0 like the old hole) and `CpSnd_pl_vo_Req` (0x2BD3F0). Hole order strings now show the real
+calls. `slicetest`: **3,550/3,550** (was 2,883); port test passes. nativeall was 570/570 at HEAD; the
+concurrent matching session's working-tree `src/lobby.c` draft fails (int->pointer at line 2562).

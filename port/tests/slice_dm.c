@@ -10,6 +10,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+#include "port_snd.h"
 
 void calc_main(PLW *atk, PLW *def);
 void dm_set_nml(PLW *wk);
@@ -80,10 +81,28 @@ s8 na_check(void) {
     port_asm_hole("na_check");
     return announcer_ready;
 }
-void CpSnd_na_vo_Req(s32 voice, s32 priority) {
-    port_asm_hole("CpSnd_na_vo_Req");
-    announcer_voice = voice; announcer_priority = priority;
+/* CpSnd_na_vo_Req is matched C (src/pl_2BD270.c): gated by CS_Option_Work[0xC], it calls
+   sdRequestN(0x11, voice, priority, 0). The shim's observer logs the request as "sdRequestN". */
+static void sd_request_seen(int code, unsigned id, int pan, int prio) {
+    if (strlen(hole_log) + 12 < sizeof(hole_log)) { if (hole_log[0]) strcat(hole_log, ","); strcat(hole_log, "sdRequestN"); }
+    if (code == 0x11 && prio == 0) { announcer_voice = (s32)id; announcer_priority = pan; }
+    else announcer_voice = announcer_priority = -2;
 }
+
+/* Rnd (0x19F780, asm) and CpSnd_pl_vo_Req (0x2BD3F0, asm): scripted / recording doubles that keep
+   hole logging, so the matched pl_dm1_sd / pl_counter_sd / pl_all_stop bodies run for real. */
+static u32 rnd_seq[8]; static int rnd_n, rnd_i;
+u32 Rnd(void) { port_asm_hole("Rnd"); return rnd_i < rnd_n ? rnd_seq[rnd_i++] : 0; }
+static PLW *pl_voice_wk; static s32 pl_voice[4]; static int pl_voices;
+void CpSnd_pl_vo_Req(PLW *wk, s32 no) {
+    port_asm_hole("CpSnd_pl_vo_Req"); pl_voice_wk = wk;
+    if (pl_voices < 4) pl_voice[pl_voices] = no;
+    pl_voices++;
+}
+extern s8 CS_Option_Work[];
+void pl_dm1_sd(PLW *wk); void pl_counter_sd(PLW *wk); void pl_all_stop(PLW *wk);
+void CpSnd_na_vo_Req(s32 no, s32 kind);
+u8 damage_level_tbl__198[0x20];          /* 0x395600: ATKBOX +0x0F -> hit-voice class 0..2 */
 
 /* Read `size` bytes at PS2 vaddr from a 32-bit MIPS ELF (PT_LOAD segments). */
 static int elf_read(const char *path, u32 vaddr, void *dst, u32 size) {
@@ -114,8 +133,12 @@ static int fails, checks;
 #define CHECK(c, ...) do { checks++; if (!(c)) { fails++; printf("FAIL %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); } } while (0)
 
 static ATKBOX ab;
+/* pl_dm1_sd with ATKBOX +0x0F in a class-0 slot and Rnd() = 0: pl_all_stop's voice 0x36, then
+   !(Rnd() & 3) and voice (Rnd() & 1) + 1. */
+#define DM1_CLASS0 "CpSnd_pl_vo_Req,Rnd,Rnd,CpSnd_pl_vo_Req"
 
 /* Neutral fight: P1 hits P2 with ATKBOX level lv, column 16 (normal play), no modifiers. */
+extern ATKBOX *hit_keeper[2];
 static void setup(int lv) {
     PLW *a = &player_work[0], *d = &player_work[1];
     memset(player_work, 0, sizeof(player_work));
@@ -136,11 +159,13 @@ static void setup(int lv) {
     ab.level = lv;
     d->hit_atk = &ab;
     M2C_FIELD(d, u8 *, 0x19F) = 150;
+    hit_keeper[0] = hit_keeper[1] = &ab;  /* pl_dm1_sd reads hit_keeper[wk +0x548] */
+    CS_Option_Work[0xC] = 1;              /* voice option on (CpSnd_*_Req gate) */
+    rnd_n = rnd_i = 0; pl_voice_wk = NULL; pl_voices = 0;
 }
 
 /* Sequential s16 scaling like the game: dm_buff = dm_buff * n / d (int math, stored s16). */
 /* damage_set stores the ATKBOX in hit_keeper[def +0x0AF] (2 pointers, asm .data). */
-extern ATKBOX *hit_keeper[2];
 static int hit_keeper_ok(PLW *d, ATKBOX *b) { return hit_keeper[d->unk_0AF] == b; }
 
 static s16 sc(s16 v, int n, int d) { return (s16)(v * n / d); }
@@ -149,6 +174,8 @@ int main(int argc, char **argv) {
     const char *elf = getenv("PORT_ELF") ? getenv("PORT_ELF") : argc > 1 ? argv[1] : "../disc/SLUS_202.46";
     PLW *a = &player_work[0], *d = &player_work[1];
     int lv, nz = 0;
+
+    port_sd_request_hook = sd_request_seen;
 
     /* Original piyo_calc byte arithmetic and early exits. */
     for (lv = 0; lv < 256; lv++) {
@@ -220,10 +247,10 @@ int main(int argc, char **argv) {
         if (lv == 1) M2C_FIELD(Sys, s8 *, 0x30) = 64;
         if (lv == 2) a->unk_1F7 = 1;
         if (lv == 3) d->unk_1F7 = 1;
-        hole_allowed = "na_check,CpSnd_na_vo_Req"; hole_log[0] = 0;
+        hole_allowed = "na_check"; hole_log[0] = 0;
         dm_cnt_calc(a, d);
         CHECK(sys_work.unk_150 == 300 &&
-              !strcmp(hole_log, lv == 0 ? "na_check,CpSnd_na_vo_Req" :
+              !strcmp(hole_log, lv == 0 ? "na_check,sdRequestN" :
                        lv < 4 ? "" : "na_check"), "combo voice gates %d: %s", lv, hole_log);
         CHECK(announcer_voice == (lv == 0 ? 143 : -1) &&
               announcer_priority == (lv == 0 ? 8 : -1), "combo voice args %d", lv);
@@ -276,7 +303,8 @@ int main(int argc, char **argv) {
     }
     if (!elf_read(elf, 0x3C7E80, dm_bound_tbl, sizeof(dm_bound_tbl)) ||
         !elf_read(elf, 0x3C7FB0, dm_vector_tbl, sizeof(dm_vector_tbl)) ||
-        !elf_read(elf, 0x381450, hs_timer_tbl, sizeof(hs_timer_tbl))) {
+        !elf_read(elf, 0x381450, hs_timer_tbl, sizeof(hs_timer_tbl)) ||
+        !elf_read(elf, 0x395600, damage_level_tbl__198, sizeof(damage_level_tbl__198))) {
         printf("slice_dm: cannot read dm_bound_tbl/dm_vector_tbl/hs_timer_tbl from %s\n", elf);
         return 2;
     }
@@ -461,7 +489,7 @@ int main(int argc, char **argv) {
        real hs_timer_tbl (0x381450) -> shock_set/hit_flag_set (port/game/dm_holes.c, from the asm) -> hit_mark_set
        -> sp_point_set. Remaining asm holes are allowed and their call order checked. */
     {
-        static const char *hit_holes = "blocking_ok_ck,jd_ok_ck,Vib_req,pl_dm1_sd,shl_slow_ck,shl_slow_ck,cam_shake_set,ef_hit_set,pl_hit_tbl_sd,sp_point_set";
+        static const char *hit_holes = "blocking_ok_ck,jd_ok_ck,Vib_req,Rnd,CpSnd_pl_vo_Req,shl_slow_ck,shl_slow_ck,cam_shake_set,ef_hit_set,pl_hit_tbl_sd,sp_point_set";
         static const char *grd_holes = "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,gc_ctr_set,shl_slow_ck,cam_shake_set,"
                                        "ef_guard_set,pl_guard_sd,ef_gcrush_set,sp_point_set";
         PL_FRAME fr;
@@ -487,7 +515,7 @@ int main(int argc, char **argv) {
             if (d->hitstop) hitstops++;
         }
         CHECK(hitstops > 10, "only %d nonzero hitstops: wrong hs_timer_tbl?", hitstops);
-        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req,pl_dm1_sd,shl_slow_ck,shl_slow_ck,sp_point_set"), "hit holes: %s", hole_log);
+        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req,CpSnd_pl_vo_Req,shl_slow_ck,shl_slow_ck,sp_point_set"), "hit holes: %s", hole_log);
         CHECK(a->unk_153 == 1 && d->unk_004 == 1 && d->unk_005 == 1 && d->unk_006 == 0 && d->step == 0 &&
               d->unk_188 == 2 && d->unk_18B == 7 && d->unk_1CE == 3 && d->unk_1B0 == 9 && d->unk_1A7 == 120 &&
               d->unk_20A == 180 && d->unk_1A9 == 60 && d->unk_18E == 0 && keep_p2[5] == 0,
@@ -498,7 +526,7 @@ int main(int argc, char **argv) {
         /* Hit with spark/sound/shake: those effect holes run in hit_mark_sub order. */
         DSETUP(10, 0); ab.shake = 1; ab.unk_14 = 0; ab.unk_0F = 3;
         hole_allowed = hit_holes; dm_data_set(a, d);
-        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req,pl_dm1_sd,shl_slow_ck,shl_slow_ck,cam_shake_set,ef_hit_set,pl_hit_tbl_sd,sp_point_set"),
+        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req," DM1_CLASS0 ",shl_slow_ck,shl_slow_ck,cam_shake_set,ef_hit_set,pl_hit_tbl_sd,sp_point_set"),
               "hit fx holes: %s", hole_log);
 
         /* Guard: standing-guard frame (attr 1) vs a mid (unk_15 0). Guard-crush meter loses g - g/2, g = level & 0x7F. */
@@ -565,7 +593,7 @@ int main(int argc, char **argv) {
         int kind, crouch, air, flag;
         u8 frame_attr[4] = {0, 0, 0, 0};
         PLW owner;
-        const char *ng_holes = "Vib_req,pl_dm1_sd,pl_counter_sd,slow_time_set,dm_calc_die,pl_all_stop,Rnd,CpSnd_pl_vo_Req,na_check";
+        const char *ng_holes = "Vib_req,slow_time_set,dm_calc_die,Rnd,CpSnd_pl_vo_Req,na_check";
 #define NGSET() do { setup(10); d->unk_3A4 = frame_attr; hole_allowed = ng_holes; hole_log[0] = 0; hole_calls = 0; } while (0)
         for (kind = 0; kind < 12; kind++) for (crouch = 0; crouch < 2; crouch++) {
             int want = kind < 3 ? 6 + kind : kind;
@@ -574,7 +602,7 @@ int main(int argc, char **argv) {
             no_guard_set(a, d);
             CHECK(d->unk_187 == want && M2C_FIELD(d, s8 *, 0x192) == 1 && !d->unk_1A6,
                   "no_guard reaction %d crouch %d -> %d want %d", kind, crouch, d->unk_187, want);
-            CHECK(!strcmp(hole_log, "Vib_req,pl_dm1_sd"), "no_guard order: %s", hole_log);
+            CHECK(!strcmp(hole_log, "Vib_req," DM1_CLASS0), "no_guard order: %s", hole_log);
         }
         /* Each counter source and its exclusions; random hole returns 0, hence mode 2 fires. */
         for (kind = 0; kind < 6; kind++) {
@@ -586,14 +614,16 @@ int main(int argc, char **argv) {
             no_guard_set(a, d);
             CHECK(d->unk_15F == (kind < 4) && M2C_FIELD(d, s8 *, 0x252) == (kind < 4),
                   "counter source %d flags %d/%d", kind, d->unk_15F, M2C_FIELD(d, s8 *, 0x252));
-            CHECK(!!strstr(hole_log, "pl_counter_sd") == (kind < 4), "counter source %d order %s", kind, hole_log);
+            /* pl_counter_sd (0x2BEA50, size 8) is an empty body: the counter path makes no sound request. */
+            CHECK(!strcmp(hole_log, kind == 3 ? "Rnd,Vib_req," DM1_CLASS0 : "Vib_req," DM1_CLASS0),
+                  "counter source %d order %s", kind, hole_log);
         }
         NGSET(); d->unk_1AF = 1; frame_attr[3] = 0x80;
         no_guard_set(a, d);
         CHECK(!d->unk_15F, "negative frame attr must suppress counter"); frame_attr[3] = 0;
         NGSET(); d->unk_1AF = 1; d->unk_1D0 = 16;
         no_guard_set(a, d);
-        CHECK(!strcmp(hole_log, "pl_counter_sd,pl_counter_sd,Vib_req,pl_dm1_sd"), "two counter sources: %s", hole_log);
+        CHECK(!strcmp(hole_log, "Vib_req," DM1_CLASS0), "two counter sources: %s", hole_log);
         for (flag = 0; flag < 2; flag++) {
             NGSET(); memset(&owner, 0, sizeof(owner)); owner.opp = d; owner.unk_549 = 1;
             a->unk_003 = 0; a->owner = &owner; d->unk_0AF = 1;
@@ -613,7 +643,7 @@ int main(int argc, char **argv) {
             NGSET(); d->unk_19A = air; d->unk_157 = !air; d->unk_1F7 = flag;
             no_guard_set(a, d);
             CHECK(d->unk_187 == (air ? 13 : 12), "air selector %d reaction %d", air, d->unk_187);
-            CHECK(!!strstr(hole_log, "pl_all_stop,Rnd,CpSnd_pl_vo_Req") == !flag,
+            CHECK(!!strstr(hole_log, "Rnd,CpSnd_pl_vo_Req") == !flag,
                   "air voice suppressed %d order %s", flag, hole_log);
         }
         NGSET(); d->unk_144 = -1; no_guard_set(a, d);
@@ -623,6 +653,58 @@ int main(int argc, char **argv) {
         CHECK(sys_work.unk_150 == 300 && strstr(hole_log, "na_check"), "announcer timer/order: %s", hole_log);
         hole_allowed = NULL;
 #undef NGSET
+    }
+
+    /* 13. Hit-voice bodies, matched C in src/pl_2BD270.c. pl_all_stop (0x2BEB80) is j CpSnd_pl_vo_Req
+       with a1 = 0x36 in the delay slot; pl_counter_sd (0x2BEA50) is jr ra; nop. pl_dm1_sd (0x2BD940) picks a
+       hit voice from damage_level_tbl__198[ATKBOX +0x0F] (ELF 0x395600): class 0 -> 1..2 and class 1 -> 2..3
+       when Rnd() & 3 == 0, class 2 -> 2..3 when Rnd() & 1 == 0, other bytes none; skipped for a negative
+       +0x0F or a negative vital. The table is real data, so classes are checked from the ELF bytes. */
+    {
+        int idx, r1, r2, vital, seen[3] = {0, 0, 0};
+        PLW before;
+        for (idx = -1; idx < 0x20; idx++) for (vital = 0; vital < 2; vital++)
+        for (r1 = 0; r1 < 5; r1++) for (r2 = 0; r2 < 2; r2++) {
+            int cls = idx < 0 || !vital ? -1 : (s8)damage_level_tbl__198[idx];
+            int nrnd = cls == 0 || cls == 1 || cls == 2 ? 1 : 0, voice = -1;
+            if ((cls <= 1 && cls >= 0 && !(r1 & 3)) || (cls == 2 && !(r1 & 1))) {
+                nrnd = 2; voice = (r2 & 1) + (cls == 0 ? 1 : 2);
+            }
+            setup(10); ab.unk_0F = idx; d->unk_144 = vital ? 100 : -1;
+            rnd_seq[0] = r1; rnd_seq[1] = r2; rnd_n = 2;
+            hole_allowed = "Rnd,CpSnd_pl_vo_Req"; hole_log[0] = 0;
+            pl_dm1_sd(d);
+            CHECK(pl_voice_wk == d && pl_voice[0] == 0x36 && rnd_i == nrnd &&
+                  pl_voices == (voice < 0 ? 1 : 2) && (voice < 0 || pl_voice[1] == voice),
+                  "dm1_sd idx %d vital %d rnd %d/%d: voices %d [%d %d] rnd %d (want %d, %d)",
+                  idx, vital, r1, r2, pl_voices, pl_voice[0], pl_voice[1], rnd_i, voice, nrnd);
+            if (cls >= 0 && cls < 3) seen[cls]++;
+        }
+        CHECK(seen[0] && seen[1] && seen[2], "damage_level_tbl classes %d/%d/%d: wrong table?", seen[0], seen[1], seen[2]);
+        /* Real table: classes 0/1/2 repeat in slots 0..8, slot 24 is class 2, everything else class 0. */
+        CHECK(damage_level_tbl__198[1] == 1 && damage_level_tbl__198[2] == 2 && damage_level_tbl__198[24] == 2 &&
+              damage_level_tbl__198[9] == 0, "damage_level_tbl bytes");
+        /* hit_keeper is indexed by the defender's own +0x548 side, not +0x0AF. */
+        setup(10); hit_keeper[1] = NULL; hit_keeper[0] = &ab; ab.unk_0F = 2;
+        hole_allowed = "Rnd,CpSnd_pl_vo_Req"; hole_log[0] = 0;
+        pl_dm1_sd(a);
+        CHECK(pl_voices == 2 && pl_voice[1] == 2, "dm1_sd uses hit_keeper[+0x548]: %d %d", pl_voices, pl_voice[1]);
+
+        setup(10); before = *d; hole_allowed = ""; hole_log[0] = 0;
+        pl_counter_sd(d);
+        CHECK(!memcmp(&before, d, sizeof(before)) && !hole_log[0], "pl_counter_sd has no effect");
+        hole_allowed = "CpSnd_pl_vo_Req"; pl_all_stop(d);
+        CHECK(pl_voices == 1 && pl_voice[0] == 0x36 && pl_voice_wk == d, "pl_all_stop voice 0x36");
+
+        /* CpSnd_na_vo_Req (matched): sdRequestN(0x11, voice & 0xFF, priority, 0) only with the voice option on. */
+        for (vital = 0; vital < 2; vital++) {
+            setup(10); CS_Option_Work[0xC] = vital; hole_allowed = NULL; hole_log[0] = 0;
+            announcer_voice = announcer_priority = -1;
+            CpSnd_na_vo_Req(0x18F, 8);
+            CHECK(!strcmp(hole_log, vital ? "sdRequestN" : "") && announcer_voice == (vital ? 0x8F : -1) &&
+                  announcer_priority == (vital ? 8 : -1), "na_vo option %d: %s %d", vital, hole_log, announcer_voice);
+        }
+        hole_allowed = NULL;
     }
 
     printf("slice_dm: %d/%d checks passed (sizeof(PLW) host 0x%X, PS2 0x5D0)\n", checks - fails, checks, (unsigned)sizeof(PLW));

@@ -509,7 +509,9 @@ static int sd_slot(int code, unsigned *id) {
     if (slot == 1 && *id >= 0x80) { slot += 4; *id -= 0x80; }
     return slot;
 }
-void sdRequestN(int code, unsigned id, int pan, int prio) { int s = sd_slot(code, &id); if (s >= 0) tmsndRequest(s, (int)id, pan, prio); }
+/* Optional observer (tests): sees every sdRequestN call with the caller's arguments, before the remap. */
+void (*port_sd_request_hook)(int code, unsigned id, int pan, int prio) = 0;
+void sdRequestN(int code, unsigned id, int pan, int prio) { int s; if (port_sd_request_hook) port_sd_request_hook(code, id, pan, prio); s = sd_slot(code, &id); if (s >= 0) tmsndRequest(s, (int)id, pan, prio); }
 /* sdVolumeSet2N(code, id, vol) asm: tmsndVolChg(slot, id, vol & 0xFF, 0) */
 void sdVolumeSet2N(int code, unsigned id, int vol) { int s = sd_slot(code, &id); if (s >= 0) tmsndVolChg(s, (int)id, vol & 0xFF, 0); }
 /* sdPanSetN(code, id, pan, prio) asm: tmsndPanChg(slot, id, pan, prio), pan/prio passed through */
