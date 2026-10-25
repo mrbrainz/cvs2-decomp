@@ -514,6 +514,47 @@ Session 33 follow-up (2026-10-25; investigation only):
   proposed, and no host wiring changed. Next: trace a concrete computed-base writer
   or instrument descriptor+0 / packet-range writes and VIF1 submissions at runtime;
   require an executed address-backed owner before proposing wiring for approval.
+  Session 60c runtime instrumentation survey: installed PCSX2 v2.8.2 is an x86_64
+  macOS executable with an EE debugger (opened with user assistance). Tools -> Show
+  Advanced Settings was enabled with approval; the Debug menu was visible to the user
+  but absent from automation's accessibility tree. The debugger itself exposes Run,
+  Step, GPR and Breakpoints; initial paused PC was 0x1359D4 in the flip path, with
+  a1=0x12001000 (register observation, NOT an orphan submission).
+  The local tools/ee_interp.py CPU.put can observe supported scalar stores, but only
+  logs synthetic PLW writes by default. Its allow-list, missing COP/VU/MMI operations
+  and absence of DMA/IRQ preclude treating it as a boot/game runtime monitor. Existing
+  GS dumps contain downstream GIF/state data, not an EE writer PC/descriptor provenance.
+  tools/ctx2_snapshot.py reads the local ELF and a local PCSX2 ZIP savestate without
+  emitting game bytes. Existing SLUS-20246 (15149318).01.p2s: zero differing bytes in
+  either orphan interval and zero changed/orphan-pointing descriptor+0 words. It checks
+  49 named param descriptors from 0x37F560 through 0x37FE60 inclusive (0x30 stride);
+  this corrects the earlier prose count of 50. A saved snapshot cannot exclude transient
+  writes, restored values, execution of unchanged packets, or submissions between saves.
+  Concrete monitor plan (EE, not IOP): Breakpoints table context menu -> New; add
+  write watches covering [0x36B080,0x36BB10), [0x375990,0x376610), and descriptor
+  table [0x37F560,0x37FE8C). The broad table watch includes nonzero fields: filter
+  hits by overlap with each 4-byte descriptor+0 word, not just store start address.
+  Record PC, instruction/store width, effective address, old/new bytes and call stack.
+  Validate alias and wide/unaligned store coverage before claiming a negative trace.
+  Add execute probes at 0x12A130 (v1=selected descriptor, s0=clay; clay+0x3C=id)
+  and 0x1024C8 (sceDmaSend: a0=channel, a1=chain). Correlate VIF1 channel
+  0x10009000; flExecuteClay's queue control is 0x45ED70, NOT the channel MMIO base.
+  For hardware submission, also observe VIF1 CHCR/TADR/MADR/QWC writes at
+  0x10009000/30/10/20, including paths bypassing sceDmaSend. At 0x102568 the SDK
+  writes chain s3 to channel+0x30; 0x102588 starts CHCR. Decode DMA CALL/NEXT/REF
+  chains from each submitted root: an orphan can be reached indirectly from a root
+  outside either interval. Preserve per-event order; an SDK-entry breakpoint alone
+  does not prove DMA completion or execution of the orphan DIRECT.
+  PCSX2 v2.8.2 primary sources: [menu gating](https://github.com/PCSX2/pcsx2/blob/v2.8.2/pcsx2-qt/MainWindow.cpp),
+  [New/context menu](https://github.com/PCSX2/pcsx2/blob/v2.8.2/pcsx2-qt/Debugger/Breakpoints/BreakpointView.cpp),
+  [range semantics](https://github.com/PCSX2/pcsx2/blob/v2.8.2/pcsx2-qt/Debugger/Breakpoints/BreakpointDialog.cpp).
+  Memory watches use Address + Size (sizes 0xA90, 0xC80, 0x92C respectively);
+  select Write, clear Read/On Change to catch same-value writes, enable Break and Log.
+  A context-menu automation failure persists on the empty Breakpoints table: element
+  and coordinate right-clicks, Control-click and Shift-F10 left the table unchanged.
+  User assistance to choose New was requested. No watches have yet been installed,
+  no Run/Step action was performed, and no executed negative or owner is claimed.
+  No address-backed executed shader/param owner established; no host wiring changed.
   `flInitialize` 0x1352B8..0x1352E8 passes ztest=3 and zpsm from flPs2State+0x20 to
   sceGsSetDefDBuffDc. Its context-1/2 builders receive the same buffer arguments
   (0x101E98..0x101F04); sceGsSetDefDrawEnv2 0x101BE8..0x101C64 writes FRAME_2/ZBUF_2.
