@@ -38,13 +38,13 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 |---|---|---|---|---|
 | Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
-| RE | Mechanics docs | docs/mechanics.md | Codex/session 43 2026-10-25 | claimed |
+| RE | Mechanics docs | docs/mechanics.md | Claude Opus 5.5 2026-10-25 (resumes s43) | claimed |
 | Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |
 | Port | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | Claude Opus 5.5/session 44 2026-10-25 (fog) | claimed |
 | Port | Port 3D | port/shims/host_clay.c, host_motion.c | Claude Opus 5.5/session 44 2026-10-25 (resumes s42) | claimed |
 | Port | Port audio | port/shims/host_snd.c | – | free |
 | Port | Port game slice / build | port/game/, port/tools/, port/Makefile | – | free |
-| Data | Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, em_dump.py, docs/assets.md | – | free |
+| Data | Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, em_dump.py, docs/assets.md | Claude Opus 5.5 2026-10-25 (em_dump.py only) | claimed |
 Set Owner to `model/session name + date`, Status to `claimed`; reset to `–`/`free` when committed. Read-only work needs no claim.
 
 ## Hard rules
