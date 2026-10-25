@@ -1143,7 +1143,45 @@ void dm_grd_piyo(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_dm_init1);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_dm_init2);
+extern u8 pl_yure_tbl[];
+void pl_dm_init2(PLW *wk);
+void pl_dm_init2(PLW *wk) {
+    struct { s8 p[0x20c]; s16 v; } *fa_wk_20C;
+    s8 temp_v1;
+    s8 temp_v1_2;
+    u8 temp_a1;
+
+    fa_wk_20C = (void *)wk;
+
+    temp_v1 = wk->hitstop - 1;
+    wk->hitstop = temp_v1;
+    if ((s8) temp_v1 < 0) {
+        temp_v1_2 = wk->unk_14E - 1;
+        wk->unk_14E = temp_v1_2;
+        if ((s8) temp_v1_2 < 0) {
+            wk->unk_006 += 1;
+            wk->step = 0;
+            wk->hitstop = 0;
+            wk->unk_14E = 0;
+            pl_move1_move(wk);
+            return;
+        }
+    }
+    if (wk->hitstop < 0) {
+        wk->hitstop = 0;
+    }
+    if (wk->unk_14E < 0) {
+        wk->unk_14E = 0;
+    }
+    temp_a1 = (u8) wk->unk_186[0];
+    if (temp_a1 != 1) {
+        fa_wk_20C->v = (s16) (((s16 *)pl_yure_tbl)[wk->hitstop]);
+        if (wk->unk_185 == 0) {
+            fa_wk_20C->v = (s16) -fa_wk_20C->v;
+        }
+        hs_char_move();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_move1_move);
 
@@ -2141,7 +2179,27 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", block_nage_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_nage_on);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_nage_set);
+
+extern u8 pl_action_flag[2];
+
+void pl_nage_set(PLW *wk) {
+    pl_action_flag[wk->unk_548] = 1;
+    wk->unk_004 = 1;
+    wk->unk_005 = 2;
+    wk->unk_006 = 0;
+    wk->step = 0;
+    wk->dir = (s8) wk->opp_dir;
+    wk->disp_flags = 0;
+    wk->alpha = 1.0f;
+    super_add(wk, 5);
+    if (wk->unk_157 == 0) {
+        wk->unk_1F8[0] = 0;
+    } else {
+        wk->unk_1F8[0] = 1;
+        pl_move2(wk);
+    }
+    nage_nando(wk);
+}
 
 s32 pl_atck_ck();
 s32 pl_atck_ck(PLW *arg0) {
@@ -2318,7 +2376,33 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_guard_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_guard_ck2);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_guard_set);
+
+extern u8 pl_action_flag[2];
+
+void pl_guard_set(PLW *wk) {
+    pl_action_flag[wk->unk_548] = 1;
+    if (wk->unk_157 == 0) {
+        wk->dir = (s8) wk->opp_dir;
+        wk->unk_004 = 1;
+        wk->unk_005 = 0;
+        wk->unk_006 = 6;
+        if (!(wk->lever & 2)) {
+            wk->unk_1B7 = 0;
+            wk->step = 0;
+            pl_char_set(wk, 0, 0x15);
+            return;
+        }
+        wk->unk_1B7 = 1;
+        wk->step = 2;
+        pl_char_set(wk, 0, 0x18);
+        return;
+    }
+    wk->unk_004 = 1;
+    wk->unk_005 = 0;
+    wk->unk_006 = 3;
+    wk->step = 4;
+    pl_char_set(wk, 0, 0x1B);
+}
 
 s32 pl_walk_ck();
 s32 pl_walk_ck(void *arg0) {

@@ -858,7 +858,21 @@ void pl16_sp32(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp33);
+
+extern u8 sp33_tamacnt_t[4];
+
+void pl16_sp33(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        wk->step += 1;
+        pls16_set(wk, 3, 0);
+        pls16_set(wk, 3, 1);
+        pshl16_set(wk, 3, 0);
+        wk->unk_3C5[0] = (s8) sp33_tamacnt_t[wk->unk_142];
+        wk->timer2 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp34);
 

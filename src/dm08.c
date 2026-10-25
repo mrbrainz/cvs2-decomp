@@ -9,7 +9,12 @@ void dm08_id00_init();
 
 INCLUDE_ASM("asm/nonmatchings/dm08", Dm08_set);
 
-INCLUDE_ASM("asm/nonmatchings/dm08", get_gp_pts);
+
+extern u8 gp_buff[8];
+
+s8 get_gp_pts(s8 arg0) {
+    return gp_buff[arg0];
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm08", rank_set_sub);
 

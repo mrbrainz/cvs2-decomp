@@ -1401,7 +1401,16 @@ void pl08_spa(PLW *wk) {
     pl08_spa_tbl__1178[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_spa0);
+
+extern u8 korogari_t[4];
+
+void pl08_spa0(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1B7 = 0;
+    wk->timer2 = (s16) korogari_t[wk->unk_142];
+    pl_char_set(wk, 2, wk->unk_142 + 0x28);
+    combo_calc(wk);
+}
 
 void pl08_spa1();
 void pl08_spa1(PLW *wk) {

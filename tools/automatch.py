@@ -518,6 +518,40 @@ def drop_self_casts(code):
     return out if out != code else None
 
 
+def scalar_table(code, element="u8"):
+    """Unknown scalar addressed as a table -> typed array, scored per element type.
+    Preserve known symbol size for gp-relative arrays; full-build validation is required.
+    """
+    if "*(&" not in code or "extern M2C_UNK " not in code:
+        return None
+    sizes = {m[1]: int(m[2], 0) for m in re.finditer(
+        r"^(\w+) = [^;\n]+;[^\n]*size:(0x[0-9A-Fa-f]+|\d+)",
+        open("config/symbol_addrs.txt").read(), re.M)}
+    width = {"u8": 1, "s8": 1, "s16": 2, "u16": 2}[element]
+    out = code
+    for name in re.findall(r"^extern M2C_UNK (\w+);$", code, re.M):
+        size = sizes.get(name)
+        if not size or size % width:
+            continue
+        prefix = f"*(&{name} + "
+        changed = False
+        while prefix in out:
+            start = out.index(prefix)
+            begin = start + len(prefix)
+            end, depth = begin, 1
+            while end < len(out) and depth:
+                depth += (out[end] == "(") - (out[end] == ")")
+                end += 1
+            if depth:
+                break
+            index = out[begin:end - 1]
+            out = out[:start] + f"{name}[{index}]" + out[end:]
+            changed = True
+        if changed:
+            out = out.replace(f"extern M2C_UNK {name};", f"extern {element} {name}[{size // width}];")
+    return out if out != code else None
+
+
 def scaled_loads(code, cast="s32"):
     """m2c types unknown tables `extern u8 T[]` and reads `*((u8 *)T + (i * 4))`: MWCC then emits
     lbu instead of lw (aaSin, pl04_sp64). Scale 4 -> `((s32 *)T)[i]`, scale 2 -> s16. None if n/a."""
@@ -673,6 +707,15 @@ def _split_top(s, sep):
         elif ch in ")]": d -= 1
         elif d == 0 and s.startswith(sep, i): return i
     return -1
+
+
+def if_ternary(code):
+    """Value-select if/else -> ternary; retains local branch joins (pl2f_nml_k00).
+    Score as a variant because the equivalent control flow can schedule differently.
+    """
+    pat = r"^( +)if \(([^\n]+)\) \{\n\1    ([\w.>\-\[\]]+) = ([^;\n]+);\n\1} else \{\n\1    \3 = ([^;\n]+);\n\1}"
+    out = re.sub(pat, lambda m: f"{m[1]}{m[3]} = ({m[2]}) ? {m[4]} : {m[5]};", code, flags=re.M)
+    return out if out != code else None
 
 
 def ternary_if(code):
@@ -998,6 +1041,22 @@ def u8_view(code):
     return out if out != code else None
 
 
+def u8_inc(code):
+    """Try unsigned byte increments of PLW fields (pl22_sp11/sp33).
+    Keep as a scored variant: unsigned loads are not appropriate for every caller.
+    """
+    fields = set(re.findall(r"/\* 0x[0-9A-Fa-f]+ \*/ [su]8 (\w+)", open("include/plw.h").read()))
+    bases = set(re.findall(r"PLW \*(\w+)", code))
+    # Named groups avoid duplicating the complete lvalue in the replacement.
+    pat = r"^( +)(?P<lhs>(?P<base>\w+)->(?P<field>\w+)(?:\[[^\]\n]+\])?) = (?P=lhs) \+ 1;$"
+    def replace(m):
+        if m['base'] not in bases or m['field'] not in fields:
+            return m.group(0)
+        return f"{m.group(1)}(*(u8 *)&{m['lhs']})++;"
+    out = re.sub(pat, replace, code, flags=re.M)
+    return out if out != code else None
+
+
 def const_args(code, asm_text):
     """Re-add constant first args that trim_call_args dropped: `f();` where the target sets
     `addiu $a0, $zero, N` right before or in the delay slot of every `jal f` -> `f(N);`
@@ -1261,7 +1320,7 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
                 if code:
                     code = ctx_decls(code, vdecl, fn)
-                for c in [code] + ([default_last(code), compound(code), field_alias(code), const_store_view(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), u8_tbl_word(code), u8_tbl_word(code, "s16"), goto_return(code), default_else(code), ternary_if(code), hoist_ptr(code), wk_sole_arg(code), ge_gt(code), ge_gt(code, True), goto_tail(code), sink_after_else(code), drop_dup_ret(code), pair_table(code), rec_table(code), fp_protos(code), goto_store_sink(code), goto_dup_stmt(code), flip_cmp(code), sdiv_pow2(code), u8_view(code), u8_dec(code), ne_chain_case(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
+                for c in [code] + ([default_last(code), compound(code), field_alias(code), const_store_view(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), scalar_table(code), scalar_table(code, "s8"), scalar_table(code, "s16"), scalar_table(code, "u16"), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), u8_tbl_word(code), u8_tbl_word(code, "s16"), goto_return(code), default_else(code), ternary_if(code), if_ternary(code), hoist_ptr(code), wk_sole_arg(code), ge_gt(code), ge_gt(code, True), goto_tail(code), sink_after_else(code), drop_dup_ret(code), pair_table(code), rec_table(code), fp_protos(code), goto_store_sink(code), goto_dup_stmt(code), flip_cmp(code), sdiv_pow2(code), u8_view(code), u8_inc(code), u8_dec(code), ne_chain_case(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
                     if c is None and code is not None:
                         continue
                     if drafts is not None:

@@ -54,7 +54,28 @@ void rank_demo02(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/rank", rank_demo03);
+
+extern u8 rank_type_tbl__131[4];
+
+void rank_demo03(void) {
+    sdStreamStopN();
+    Work_init_all();
+    Sys->unk_000[1] += 1;
+    Sys->unk_000[7] = 0;
+    Sys->unk_000[6] = 0;
+    Sys->unk_000[5] = 0;
+    Sys->unk_000[4] = 0;
+    Sys->unk_000[3] = 0;
+    Sys->unk_000[2] = 0;
+    Sys->unk_000[0x26] += 1;
+    if (!(Sys->unk_000[0x26] & 1)) {
+        Sys->unk_03B[0x1F] += 1;
+        if (Sys->unk_03B[0x1F] > 2) {
+            Sys->unk_03B[0x1F] = 0;
+        }
+        Sys->unk_03B[0x1D] = (s8) rank_type_tbl__131[Sys->unk_03B[0x1F]];
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/rank", Rank_work_init);
 
