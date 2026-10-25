@@ -558,6 +558,25 @@ void port_work_step(void) {
     for (c = 0; c < PORT_CHAINS; c++) Work_move(c);
 }
 
+/* Chain-only projection of game_move_sub (0x193D90), not a game frame.
+   Caller supplies the gate bytes at their original evaluation points: Sys+0x124
+   after player_move (0x193E04), player +0x1A4 after fog_move (0x193E44/4C).
+   Snapshot gates once; callbacks cannot change this invocation's chosen path. */
+void port_game_move_chains(u8 sys_gate, u8 player0_gate, u8 player1_gate) {
+    if (!sys_gate) {
+        if (!(player0_gate | player1_gate)) {
+            Work_move(1);
+            Work_move(4);
+            Work_move(7);
+        }
+        Work_move(0);
+        Work_move(3);
+    }
+    Work_move(2);
+    Work_move(5);
+    Work_move(6);
+}
+
 /* Move routines are still asm: the spawners store their addresses as opaque pointers (only an effect task loop
    would call them). model_work (0x49D6A0) is only taken by address. */
 void set02_mv(PLW *wk);

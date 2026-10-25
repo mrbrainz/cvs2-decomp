@@ -449,3 +449,25 @@ From the asm (all INCLUDE_ASM; field offsets are PLW/work offsets, names UNVERIF
   reject if s16 y (+0x42) + extentA8 > scroll.y + 224 + bound38, or y - extentA9 < scroll.y + bound3A.
   Equality is on screen. Nine added checks cover on screen, each edge touching/outside, signed scroll and
   extents >127. Existing effect checks still use the strong double.
+
+### Session 57p: host chain scheduler (2026-10-25)
+- API in `port/game/fx_holes.c`: `void port_game_move_chains(u8 sys_gate, u8 player0_gate, u8 player1_gate)`.
+  Calls Work_move in order **1,4,7,0,3,2,5,6**; either nonzero player gate skips 1/4/7;
+  nonzero sys_gate takes precedence and runs only **2,5,6**. Never walks 8/9. Gate arguments are
+  snapshots, tested for nonzero (including 0x80/0xFF), not flags restricted to 1. Does not read/write Sys or players.
+- Timing confirmed against game_move_sub (0x193D90): the original first clears Sys+0x124 (0x193D9C),
+  updates the +0x125/+0x126 countdown using +0x127, potentially sets +0x124 (0x193DF4), then calls
+  player_move (0x193DF8). It reads Sys+0x124 at 0x193E04, before oshi_move/check/plt_move/
+  ScrollMainMove/camera_move(1)/fog_move. Only after those calls are the player +0x1A4 bytes read
+  (0x193E44/0x193E4C, second player at player_work+0x774). The player gate precedes stage_set_move
+  and Hitck_move(0x80); Work_move calls follow at 0x193E6C..0x193EAC. Neither gate is rechecked
+  between chains. Supply the values from those evaluation points; entry-frame values need not agree.
+- This is a **chain-only helper**, not a game_move_sub implementation or complete game frame.
+  It omits all the preceding state updates and non-Work_move callees just listed, plus the trailing
+  suv_disp_timer (0x193EB4) and SerifuMove (0x193EBC). It cannot reproduce their interleaving or
+  side effects; a future full scheduler must run them and evaluate gates at the original points.
+  `port_work_step()` remains the independent ascending 0..9 generic test helper, without gates.
+- slice_dm adds 73 checks: all ten chains populated with logging callbacks; normal order, either/both
+  player gates, Sys gate with/without player gates, exact visits/omissions for every chain, skipped tasks
+  retained, and generic 0..9 regression. Verification: 3,802 -> **3,875/3,875**; `make -C port test` OK.
+  Existing screen bounds and strong scr_in double unchanged. src/ untouched.

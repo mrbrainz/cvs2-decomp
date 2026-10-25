@@ -112,6 +112,7 @@ extern PLW port_work_pool[]; extern s32 port_work_limit, port_work_used, port_wo
 extern PLW *port_work_chain_top[], *port_work_chain_end[];
 PLW *port_work_prev(PLW *w); PLW *port_work_next(PLW *w); PLW *port_pull_work_at(PLW *at, s32 chain, s32 kind);
 void *Pull_work(s32 a0, s32 chain, s32 kind); void Push_work(PLW *w); void Work_move(s32 chain); void Work_chain_init(s32 chain); void port_work_step(void);
+void port_game_move_chains(u8 sys_gate, u8 player0_gate, u8 player1_gate);
 static PLW *mv_seen[80]; static s32 mv_n;
 static void mv_log(PLW *w) { if (mv_n < 80) mv_seen[mv_n++] = w; }
 static void mv_free(PLW *w) { mv_log(w); Push_work(w); }
@@ -1001,6 +1002,46 @@ int main(int argc, char **argv) {
         port_work_reset(); port_work_limit = 3; ef_ikari_set(a, 0, 0);
         CHECK(port_work_used == 3, "ef_ikari_set exhaustion: %d", port_work_used);
         port_work_limit = 64; fx_real = 0;
+    }
+
+    /* Session 57p: one live logging task in every chain exposes both order and omissions. */
+    {
+        static const u8 gates[][3] = {
+            {0, 0, 0}, {0, 0x80, 0}, {0, 0, 0xFF}, {0, 1, 1},
+            {0x80, 0, 0}, {1, 1, 1}
+        };
+        static const s32 normal[] = {1, 4, 7, 0, 3, 2, 5, 6};
+        static const s32 player_gated[] = {0, 3, 2, 5, 6};
+        static const s32 sys_gated[] = {2, 5, 6};
+        PLW *tasks[10];
+        s32 c, k, i, n, ok;
+        port_work_reset();
+        for (c = 0; c < 10; c++) {
+            tasks[c] = Pull_work(0, c, 1);
+            tasks[c]->move = mv_log;
+        }
+        for (k = 0; k < (s32)(sizeof(gates) / sizeof(gates[0])); k++) {
+            const s32 *want = gates[k][0] ? sys_gated :
+                (gates[k][1] | gates[k][2]) ? player_gated : normal;
+            n = gates[k][0] ? 3 : (gates[k][1] | gates[k][2]) ? 5 : 8;
+            mv_n = 0;
+            port_game_move_chains(gates[k][0], gates[k][1], gates[k][2]);
+            ok = mv_n == n;
+            for (i = 0; i < n; i++) ok &= mv_seen[i] == tasks[want[i]];
+            CHECK(ok, "game chains path %d order/count (%d)", k, mv_n);
+            for (c = 0; c < 10; c++) {
+                s32 seen = 0, expected = 0;
+                for (i = 0; i < mv_n; i++) seen += mv_seen[i] == tasks[c];
+                for (i = 0; i < n; i++) expected += want[i] == c;
+                CHECK(seen == expected, "game chains path %d chain %d visits %d expected %d", k, c, seen, expected);
+            }
+            CHECK(port_work_live == 10, "game chains path %d preserves skipped tasks", k);
+        }
+        /* Generic helper still includes 8/9 and uses ascending order. */
+        mv_n = 0; port_work_step(); ok = mv_n == 10;
+        for (c = 0; c < 10; c++) ok &= mv_seen[c] == tasks[c];
+        CHECK(ok, "generic work step remains ascending 0..9");
+        port_work_reset();
     }
 
     /* Work chains (Session 53c): link order per Pull_work_jmp__111 kind, Push_work unlink/free FIFO, Work_move. */
