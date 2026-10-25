@@ -18,14 +18,14 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 
 ## Status (update at the end of every session)
 - Keep this section to ~5 short lines of current state. Per-session findings go in docs/HISTORY.md and the area docs, not here.
-- Matching: byte-identical build. **6,751 INCLUDE_ASM left** of 11,889 functions (~43.2%). Hand matches: STATUS.md; bulk: tools/automatch.py (NOTES "Batch matching").
+- Matching: byte-identical build. **6,732 INCLUDE_ASM left** of 11,889 functions (~43.4%). Hand matches: STATUS.md; bulk: tools/automatch.py (NOTES "Batch matching").
 - Mechanics/Data: hit/guard/stun, inputs, grooves, CPU AI, special/super gates, throws, walk ops documented (docs/mechanics.md, docs/chardata.md). Frame data: `tools/framedata.py export --json`, 2,804 moves (Yuri/Iori super last-hit adv incl. Safe Fall / Tactical Recovery, session 52); viewer artifact private v13 (Safe Fall / Tactical Recovery, session 52d). Runtime traces via tools/ee_interp.py; s58: Honda act23 through real pl_main/pl_move0 + shipped animation; walk distance/wait complete with only Rnd stubbed (manual cadence/invalid opponent state; complete game trace UNVERIFIED).
 - Port: all flib shims done; slice tests **5,758/5,758** (s60p matched game_move_sub contract: 624 explicit-double scenarios; orchestration only). Countdown-only helper and generic 0..9 port_work_step unchanged. s58p nine direct asm holes/native initialization blockers remain; full frame not integrated. `make -C port test` OK. No boot path yet.
 - Port 3D s59c: orphan context-2 interiors / literal-derived patches audited; bounded negative, no owner or wiring (port/FLIB.md).
 - Last updated: 2026-10-25. Detail archived in docs/HISTORY.md "Status archive 2026-10-25".
 
 ## Next (top 5; one line each, detail in the named doc)
-1. Match: s53 fail list cleared; next hit_back_sub (22-line regalloc diff), then regroup remaining game diff 3-8 classes. NOTES "Batch matching" session 58; try/am/hit_back_sub.c, try/s37_rest.log.
+1. Match: pursue scalar_table improvements/other element types, then remaining diff 3–8 classes (s59: 591 drafts / 307 classes). NOTES "Batch matching" session 59; try/s59_groups.txt, try/s59_scalar_u8.log. hit_back_sub still 22-line regalloc diff.
 2. Port feasibility: read-only survey of static recompilation (PS2Recomp-style) + boot call graph to a first title frame.
 3. Port: context-2 ramp order + mixed-scene depth (ids 1/6 weighted/toon unreachable from disc data, FLIB "Shader-key trace"; VU-reference checks only); set02_ef_move + ef_ikari type00/01 bodies so port_work_step runs spawned effects (READINESS s53c).
 4. PLW cleanup after matching pauses: M2C_FIELD -> members, 0x3C0-0x3FF unions, byte-identical.
@@ -45,7 +45,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 ## Ownership (claim before editing; one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | Codex GPT-6 session 59 2026-10-25 | claimed |
+| Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
 | Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |
