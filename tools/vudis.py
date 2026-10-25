@@ -221,12 +221,27 @@ def main():
         va = int(a[2], 0)
         hdr = elf_read(a[0], va, 16)
         qwc = struct.unpack_from("<I", hdr, 0)[0] & 0xFFFF
-        vif = struct.unpack_from("<I", hdr, 12)[0]
-        assert vif >> 24 & 0x7F == 0x4A, f"no MPG at +12 ({vif:08x})"
-        num = (vif >> 16 & 0xFF) or 256
-        addr = (vif & 0xFFFF) * 8
-        print(f"; DMA qwc {qwc}, MPG {num} instructions at VU addr 0x{addr:x}")
-        print(disasm(elf_read(a[0], va + 16, num * 8), addr))
+        pkt = elf_read(a[0], va + 8, 8 + qwc * 16)   # VIF codes start in the tag's upper 64 bits
+        code, base, pos = b"", None, 0
+        while pos + 4 <= len(pkt):
+            vif = struct.unpack_from("<I", pkt, pos)[0]
+            cmd = vif >> 24 & 0x7F
+            pos += 4
+            if cmd == 0:
+                continue
+            if cmd != 0x4A:
+                break
+            num = (vif >> 16 & 0xFF) or 256
+            addr = (vif & 0xFFFF) * 8
+            if base is None:
+                base = addr
+            assert addr == base + len(code), f"MPG at 0x{addr:x} not contiguous"
+            pos = (pos + 7) & ~7
+            code += pkt[pos:pos + num * 8]
+            pos += num * 8
+        assert base is not None, "no MPG in the packet"
+        print(f"; DMA qwc {qwc}, MPG {len(code) // 8} instructions at VU addr 0x{base:x}")
+        print(disasm(code, base))
     elif len(a) == 3:
         print(disasm(elf_read(a[0], int(a[1], 0), int(a[2], 0))))
     else:
