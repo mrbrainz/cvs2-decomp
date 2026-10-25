@@ -44,9 +44,9 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 ## Ownership (claim before editing; one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | – | free |
+| Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | Codex GPT-6 session 58 2026-10-25 | claimed |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
-| RE | Mechanics docs | docs/mechanics.md | – | free |
+| RE | Mechanics docs | docs/mechanics.md | Codex GPT-6 session 56 2026-10-25 | claimed |
 | Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |
 | Port | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | Claude Opus 5.5 s57c 2026-10-25 | claimed |
 | Port | Port 3D | port/shims/host_clay.c, host_motion.c, port/tests/test_host_clay.c | Claude Opus 5.5 s57c 2026-10-25 | claimed |
