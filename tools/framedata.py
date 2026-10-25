@@ -979,10 +979,10 @@ def knockdown_exit(dch, launch, ground_time, kind, quick_rise=False):
     (44 counts it down, no move on the tick it ends), anim 0x19 get-up (45) exits on frm_flags < 0.
     Grounded defender on flat ground, no quick rise (down_esc_ck), no 0x1E7 +15 extension.
     Checked against the original MIPS (try/session51_wakeup.py, all 48 defenders x 2 kinds).
-    quick_rise: down_esc_ck fires on the first pl_dm42 dispatch (the earliest two-punch input,
-    def +0x1E6 == 1); down_esc_set -> routine (0, 0xC): pl_mv0C0 lands and sets anim (0, 0x3E),
+    quick_rise (training menu SAFE FALL): down_esc_ck fires on the first pl_dm42 dispatch
+    (the earliest two-punch input, def +0x1E6 == 1); down_esc_set -> routine (0, 0xC): pl_mv0C0 lands and sets anim (0, 0x3E),
     pl_mv0C1 plays it until frm_flags < 0, pl_mv0C2 counts 0x1C = 6 and calls move1_exit_set.
-    The pl_dm43 +15 option is ground_time + 15. Both checked by try/session52_quickrise.py."""
+    The pl_dm43 +15 option (TACTICAL RECOVERY) is ground_time + 15. Both checked by try/session52_quickrise.py."""
     def vec(i):
         o = DM_VECTOR_TBL + 16 * (elf_u16(DM_BOUND_TBL + (2 * launch + i & ~1)) >> 8 * (2 * launch + i & 1) & 0xFF)
         return [struct.unpack("<i", struct.pack("<I", elf_u32(o + 4 * k)))[0] for k in (2, 3)]
@@ -1142,16 +1142,16 @@ def _freeze_numbers(n, fz, ch):
           for d in range(len(NAMES))}
     ext = {NAMES[d][0]: knockdown_exit(d, a[0x0A], a[0x1C] + 15, kind) - 1 - rem for d in range(len(NAMES))}
     n["adv_hit_last"] = last[0]["adv_hit"] = min(by.values())
-    n["adv_hit_last_quick_rise"] = min(qr.values())
-    n["adv_hit_last_extended"] = min(ext.values())
+    n["adv_hit_last_safe_fall"] = min(qr.values())
+    n["adv_hit_last_tactical_recovery"] = min(ext.values())
     n["knockdown"] = {"reaction": {18: "dm_down", 24: "dm_dpsy"}[kind], "def_0x187": kind,
                       "launch": a[0x0A], "ground_time": a[0x1C] + 8,
                       "adv_hit_last": {"min": min(by.values()), "max": max(by.values()), "by_defender": by},
-                      "quick_rise": {"min": min(qr.values()), "max": max(qr.values()),
-                                     "grooves": "A N K (def +0x1E6)",
-                                     "input": "two punches on the first pl_dm42 tick (earliest; CPU only on the last)"},
-                      "extended": {"min": min(ext.values()), "max": max(ext.values()),
-                                   "grooves": "C P S (def +0x1E7)", "input": "two punches held on landing (pl_dm43 +15)"},
+                      "safe_fall": {"min": min(qr.values()), "max": max(qr.values()),
+                                    "grooves": "A N K (def +0x1E6)",
+                                    "input": "two punches on the first pl_dm42 tick (earliest; CPU only on the last)"},
+                      "tactical_recovery": {"min": min(ext.values()), "max": max(ext.values()),
+                                            "grooves": "C P S (def +0x1E7)", "input": "two punches held on landing (pl_dm43 +15)"},
                       "assumes": "grounded defender, flat ground, every hit connects; adv_hit_last = no option; "
                                  "versus Sys+0x182 == 0 (training sets other cases); original-MIPS checks "
                                  "try/session51_wakeup.py, try/session52_quickrise.py"}

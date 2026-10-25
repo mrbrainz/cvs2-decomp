@@ -270,9 +270,9 @@ Export 2,804 → 2,804: only these six rows change (`adv_hit_last`, the last box
 - **What this means for frame data (versus, case 0):** both options are the defender's choice. The +15 only makes the defender get up later, so the exported no-option minimum stays a lower bound for C/P/S defenders. Air recovery for A/N/K defenders cuts the chain at pl_dm42 and can lower the advantage, depending on routine 0xC's length.
 - **Quick rise path (verified):** pl_dm42 → down_esc_set → pl_move_tbl[+5 = 0] = pl_move0 → pl_move0_tbl[+6 = 0xC] = **pl_mv0C**. pl_mv0C0 0x26BB80 lands (land_pos_ck, vel_y < 0), sets anim (0, 0x3E), 0x90 = −0x40000 and rate_x_dir. pl_mv0C1 plays the anim until frm_flags < 0, then sets 0x1C = 6. pl_mv0C2 counts 0x1C down and calls move1_exit_set. The earliest input is on the first pl_dm42 tick (a human two-punch input on any of the 6 ticks; a CPU only on the last, 0x1C == 1).
 - **MIPS check:** `try/session52_quickrise.py` runs the real down_esc_ck/down_esc_set/pl_mv0C0..2/pl_dm43 with Sys+0x182 forced (1 = always quick rise, 3 = always +15). It agrees with `framedata.knockdown_exit(..., quick_rise=True)` and `knockdown_exit(ground_time + 15)` for 96/96 defender × kind pairs. Ryu dm_down: plain exit at 92, quick rise fires on dispatch 35 and exits at 62; +15 exits at 107.
-- **Exported:** `adv_hit_last_quick_rise` and `adv_hit_last_extended` are the minimum over the 48 defenders. `knockdown.quick_rise` / `knockdown.extended` hold the min/max, the grooves and the input. The export goes from 2,804 to 2,804 rows; only the six rows change and meta is unchanged.
+- **Exported:** `adv_hit_last_safe_fall` and `adv_hit_last_tactical_recovery` (renamed in session 52d from `_quick_rise` / `_extended`) are the minimum over the 48 defenders. `knockdown.safe_fall` / `knockdown.tactical_recovery` hold the min/max, the grooves and the input. The export goes from 2,804 to 2,804 rows; only the six rows change and meta is unchanged.
 
-| Row | no option | quick rise (A N K) | +15 (C P S) |
+| Row | no option | Safe Fall (A N K) | Tactical Recovery +15 (C P S) |
 |---|---|---|---|
 | Yuri L | +37 | +9 | +52 |
 | Yuri M | +26 | −2 | +41 |
