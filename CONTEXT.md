@@ -54,6 +54,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 | Port | Port game slice / build | port/game/, port/tools/, port/Makefile | – | free |
 | Data | Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, em_dump.py, docs/assets.md | – | free |
 Set Owner to `model/session name + date`, Status to `claimed`; reset to `–`/`free` when committed. Read-only work needs no claim.
+Claim protocol (avoids clashes): one session per row, ever; `src/` and `ninja` runs on it belong only to the Match row. Commit the claim alone, path-limited: `git commit -m "CONTEXT: claim ..." -- CONTEXT.md`. On index.lock/commit failure wait 15 s and retry (never delete the lock). If the row is already claimed, stop and tell the user.
 
 ## Hard rules
 - **Never commit** the ISO/ELF, extracted assets, splat asm/bin output, `.s` files, Ghidra DBs, or anything derived byte-for-byte from the disc. Run `tools/check_commit.sh` before committing (installed as a pre-commit hook: `git config core.hooksPath .githooks`). Never `git add -A` / `git add .` (asm/, disc/, .venv are symlinks in worktrees): add files by name.
