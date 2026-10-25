@@ -538,3 +538,21 @@ Smallest executable milestone proposed (not implemented):
    and chains 2/5/6; it is not currently an executable real-frame shortcut. Full normal
    integration additionally needs every middle/stage/Hitck closure above. Do not
    feed entry snapshots into port_game_move_chains and call the result a frame.
+
+### Session 59p: executable countdown-only state update (2026-10-25)
+- Added `void port_game_move_countdown(SYS *sys)` in port/game/frame_state.c,
+  linked into slicetest. Implements only 0x193D98..0x193DF4 from game_move_sub:
+  clears +0x124, conditionally decrements +0x126 with byte wrapping, decrements
+  +0x125/reloads from +0x127 on expiry, otherwise sets the gate. Uses native SYS
+  members and unsigned byte stores, with no raw host layout offsets or global Sys.
+- No player calls, chain dispatch, gate snapshotting or frame orchestration. The
+  post-player gate must still be read after a future real player_move call. This
+  helper is not wired into a production game loop and does not close the s58p holes.
+- slice_dm checks all 65,536 incoming count/phase byte pairs for each reload byte
+  0,1,2,127,128,255 (393,216 transitions). Oracle classifies incoming phase==1;
+  full SYS memcmp checks preservation of reload and every other byte. Six aggregate
+  checks cover these sweeps, four cover expiry/reload/disabled repeated ticks, and
+  one checks incoming phase zero expires after 256 ticks. 3,875 -> 3,886/3,886.
+  `make -C port test`, `git diff --check`, tools/check_commit.sh passed. src/ untouched.
+- Next bounded milestone remains s58p's explicit-double scheduler contract harness;
+  a successful harness is not a real game frame. No new frame readiness claim.

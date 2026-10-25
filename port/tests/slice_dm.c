@@ -113,6 +113,7 @@ extern PLW *port_work_chain_top[], *port_work_chain_end[];
 PLW *port_work_prev(PLW *w); PLW *port_work_next(PLW *w); PLW *port_pull_work_at(PLW *at, s32 chain, s32 kind);
 void *Pull_work(s32 a0, s32 chain, s32 kind); void Push_work(PLW *w); void Work_move(s32 chain); void Work_chain_init(s32 chain); void port_work_step(void);
 void port_game_move_chains(u8 sys_gate, u8 player0_gate, u8 player1_gate);
+void port_game_move_countdown(SYS *sys);
 static PLW *mv_seen[80]; static s32 mv_n;
 static void mv_log(PLW *w) { if (mv_n < 80) mv_seen[mv_n++] = w; }
 static void mv_free(PLW *w) { mv_log(w); Push_work(w); }
@@ -1187,6 +1188,65 @@ int main(int argc, char **argv) {
         }
     }
 
+    /* Countdown oracle expressed by incoming phase classes, independent of the
+       implementation's decrement-and-branch. Compare the entire SYS, including
+       sentinel bytes, to catch any write outside +0x124/+0x125/+0x126. */
+    {
+        static const unsigned reloads[] = {0, 1, 2, 127, 128, 255};
+        unsigned r, count, phase;
+        for (r = 0; r < sizeof(reloads)/sizeof(reloads[0]); ++r) {
+            int ok = 1;
+            for (count = 0; count < 256; ++count) {
+                for (phase = 0; phase < 256; ++phase) {
+                    SYS actual, expected;
+                    memset(&actual, 0xA5, sizeof(actual));
+                    actual.unk_03B[0xE9] = (s8)(count ^ phase);
+                    actual.unk_125 = (s8)count;
+                    actual.unk_126[0] = (s8)phase;
+                    actual.unk_126[1] = (s8)reloads[r];
+                    memcpy(&expected, &actual, sizeof(expected));
+                    expected.unk_03B[0xE9] = count != 0 && phase != 1;
+                    if (count != 0) {
+                        expected.unk_125 = (s8)(count - (phase == 1));
+                        expected.unk_126[0] = (s8)(phase == 1 ? reloads[r] :
+                                                            (phase + 255) % 256);
+                    }
+                    port_game_move_countdown(&actual);
+                    if (memcmp(&actual, &expected, sizeof(actual)) != 0) {
+                        if (ok) fprintf(stderr, "countdown mismatch count=%u phase=%u reload=%u\n",
+                                        count, phase, reloads[r]);
+                        ok = 0;
+                    }
+                }
+            }
+            CHECK(ok, "countdown exhaustive count/phase reload=%u", reloads[r]);
+        }
+        /* Repeated ticks exercise expiry/reload, last-count expiry and disabled
+           preservation; a separate fixture covers 0 -> 255 underflow. */
+        {
+            SYS state;
+            static const unsigned want[][3] = {
+                {0, 1, 2}, {1, 1, 1}, {0, 0, 2}, {0, 0, 2}
+            };
+            unsigned tick;
+            memset(&state, 0, sizeof(state));
+            state.unk_125 = 2;
+            state.unk_126[0] = 1;
+            state.unk_126[1] = 2;
+            for (tick = 0; tick < 4; ++tick) {
+                port_game_move_countdown(&state);
+                CHECK((u8)state.unk_03B[0xE9] == want[tick][0] &&
+                      (u8)state.unk_125 == want[tick][1] &&
+                      (u8)state.unk_126[0] == want[tick][2] && state.unk_126[1] == 2,
+                      "countdown repeated tick %u", tick);
+            }
+            state.unk_125 = 1;
+            state.unk_126[0] = 0;
+            for (tick = 0; tick < 256; ++tick) port_game_move_countdown(&state);
+            CHECK(state.unk_03B[0xE9] == 0 && state.unk_125 == 0 &&
+                  state.unk_126[0] == 2, "countdown zero phase expires after 256 ticks");
+        }
+    }
     printf("slice_dm: %d/%d checks passed (sizeof(PLW) host 0x%X, PS2 0x5D0)\n", checks - fails, checks, (unsigned)sizeof(PLW));
     return fails != 0;
 }
