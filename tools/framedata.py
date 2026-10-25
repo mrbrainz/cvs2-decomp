@@ -11,6 +11,7 @@ each. Layouts (evidence in NOTES.md "Character data files"):
 Output is derived from the disc: write it under assets/ (gitignored), never commit it.
 
 Usage: framedata.py <char 0..47 | code e.g. RYU> [kind|proj|eff]
+       framedata.py kyo-paths FIRST|- SECOND|-  (explicit accepted-input frames; JSON stdout)
        framedata.py all [outdir]   (default assets/fd: writes <outdir>/<ch>.txt for 0..47)
        framedata.py export --json [out]   (default try/framedata.json: all characters, every
              animation with a frame summary; same numbers as the "  = " lines of `all`)
@@ -266,6 +267,13 @@ def all_labels():
 def main():
     CODE_DRIVEN.update(_code_driven())
     a = sys.argv[1].upper()
+    if a == "KYO-PATHS":
+        import json
+        frames = [None if x == "-" else int(x) for x in sys.argv[2:]]
+        if len(frames) != 2:
+            raise SystemExit("usage: framedata.py kyo-paths FIRST|- SECOND|-")
+        print(json.dumps(kyo_path(*frames), indent=2))
+        return
     if a == "EXPORT":
         args = [x for x in sys.argv[2:] if x != "--json"]
         export_json(args[0] if args else "try/framedata.json")
@@ -301,6 +309,12 @@ def export_json(out):
                 lv[l] = [elf_u16(ATCK_LEVEL_TBL + l * 32 + i) & 0xFF for i in range(32)]
             r["damage"] = None if l is None else {
                 "level": l, "col16": lv[l][16] * 100, "min": lv[l][0] * 100, "max": lv[l][31] * 100}
+        if ch == 16:
+            for r in rec:
+                if (r["kind"], r["no"]) == (2, 0xF):
+                    r["input_paths"] = {"no_extension": kyo_path(),
+                                        "one_extension": kyo_path(27),
+                                        "two_extensions": kyo_path(27, 41)}
         chars.append({"id": ch, "code": NAMES[ch][0], "name": NAMES[ch][1], "moves": rec})
     meta = {"source": "tools/framedata.py export --json",
             "notes": ["startup = first active frame (1-based; community charts list startup - 1); advantage assumes the first active frame connects, standing",
@@ -874,6 +888,75 @@ def terry_crack_total(ch, kind, no, vy, trace=None):
         else:
             a.move()
     return None, None
+
+
+def kyo_path(first=None, second=None):
+    """Uninterrupted pl10_spb0..5 / pl_suki_move, flat ground, no contact.
+
+    first: invocation-frame where cmd_63214p_check returns 1 (not raw motion
+    start); checker runs before the handler. second: frame of forward+P trigger
+    (lever 4, trigger 0x100), read inside spb2 after char_move. None = no input.
+    Frame 1 is spb0's pl_char_set. See docs/chardata.md session 40.
+    """
+    if any(v is not None and (not isinstance(v, int) or v < 2) for v in (first, second)):
+        raise ValueError("input frames must be integers >= 2, or None")
+    a = _Anim(16, 2, 0xF)
+    step, count, pending, y, vx, vy = 1, 0, False, 0, 0, 0
+    trace, events = [], []
+    for f in range(1, 301):
+        if f > 1:
+            # cmd_dokutuika_ck: first input may latch before the frm_03 gate.
+            if f == first and not pending and count == 0:
+                pending = True
+                events.append((f, "63214+P accepted"))
+            if step in (1, 2, 6) and a.b3 & 0x80:
+                return {"inputs": {"63214p_result_frame": first,
+                                   "forward_p_trigger_frame": second},
+                        "extensions": count, "events": events,
+                        **frame_numbers([], stun_tables(),
+                                        {"why": "explicit input path (pl10_spb0..5)",
+                                         "total": f, "act_end": a.act_end,
+                                         "timeline": _box_timeline(16, trace)})}
+            if step in (1, 2):
+                a.move()
+                if step == 1 and a.b0 == -1 and pending:
+                    pending, count, step = False, 1, 2
+                    a.set(0x56)
+                    events.append((f, "set 2/0x56"))
+                elif step == 2:
+                    if f == second and not pending:
+                        pending = True
+                        events.append((f, "forward+P latched"))
+                    if a.b0 != 0 and count == 1 and pending:
+                        pending, count, step = False, 2, 3
+                        a.set(0x57)
+                        events.append((f, "set 2/0x57"))
+            elif step == 3:
+                a.move()
+                if a.b0 != 0:
+                    step, vx, vy = 4, 0x40000, 0x70000
+                    events.append((f, "takeoff"))
+            elif step == 4:
+                # pl_jump_sub = pl_rate_add + pure land_pos_ck; no clamp.
+                y += vy
+                vy -= 0x6000
+                vx -= 0x8000
+                if vx == 0:
+                    step = 5
+                a.move()
+            elif step == 5:
+                y += vy
+                vy -= 0x6000
+                a.move()
+                if (y >> 16) + struct.unpack_from("b", a.anim, a.cur + 11)[0] < 0:
+                    step, y = 6, 0
+                    a.set(0x58)
+                    events.append((f, "land; set 2/0x58"))
+            else:
+                a.move()
+        trace.append(a.anim[a.cur + 9])
+        a.seen(f, held_box=True)
+    raise RuntimeError("Kyo path did not finish in 300 frames")
 
 
 def _box_timeline(ch, trace):

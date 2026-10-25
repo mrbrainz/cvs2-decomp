@@ -27,7 +27,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 2. Port feasibility: static recompilation of the remaining MIPS (PS2Recomp-style) linked with the shims; map the boot call graph to a first title-screen frame. Read-only survey first.
 3. Port: validate a real weighted/toon draw and context-2 ramp inheritance; resolve mixed-scene depth truncation/ordering (session 37: all 49 clay descriptors use XYZF2; flip resets TEST_2, shader setup is cached) (FLIB.md has addresses). Top-byte-0 weighted ids 1/6 done; next game slice: match hit_back_sub (stun 12/17/21), then replace remaining counter-sound/effect holes (piyo_calc/dm_cnt_calc/combo_nando and eligibility host bodies done).
 4. PLW cleanup (after matching sweeps pause): M2C_FIELD -> PLW members, 0x3C0-0x3FF per-character scratch unions, byte-identical.
-5. Mechanics/frame data: CPU jump kind 0xFF00 unconditional attack suppression disproved statically; unused 0223 has no additional standard throw entry in outer-dispatch audit and skips kick/strength/lever decoding (docs/mechanics.md sessions 35/39; runtime lifetime UNVERIFIED); frame-data viewer republish (Claude); Yuri/Orochi Iori release-tick player update order and freeze-aware export convention, explicit Kyo input-branch sims, further airborne hit-rule audits (docs/chardata.md sessions 31/34).
+5. Mechanics/frame data: CPU jump kind 0xFF00 unconditional attack suppression disproved statically; unused 0223 has no additional standard throw entry in outer-dispatch audit and skips kick/strength/lever decoding (docs/mechanics.md sessions 35/39; runtime lifetime UNVERIFIED); frame-data viewer republish (Claude); Yuri/Orochi Iori freeze-aware export convention and conditional super sims, Kyo input-path viewer support, further airborne hit-rule audits (docs/chardata.md sessions 31/34/40).
 
 ## Open decisions (ask the user)
 - SDK/CRI ADX libraries stay as asm for matching (ee-gcc 2.9-ee-991111 -O2 -G0 matches them; GCC ninja rule possible, not planned). Parked branches: claude/amazing-fermat-4f2dc5 (newlib/libgcc), claude/pensive-bohr-a48fc4 (ADX probe).
@@ -39,7 +39,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies | – | free |
 | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
 | Mechanics docs | docs/mechanics.md | Codex/session 43 2026-10-25 | claimed |
-| Frame data | tools/framedata.py, docs/chardata.md | Codex/session 40 2026-10-25 | claimed |
+| Frame data | tools/framedata.py, docs/chardata.md | – | free |
 | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | – | free |
 | Port 3D | port/shims/host_clay.c, host_motion.c | Codex/session 42 2026-10-25 | claimed |
 | Port audio | port/shims/host_snd.c | – | free |
