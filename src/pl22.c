@@ -59,7 +59,24 @@ void pl22_appear(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl22", pl22_appear0);
 
-INCLUDE_ASM("asm/nonmatchings/pl22", pl22_appear1);
+extern u8 pl22_ap_tbl0__92[3];
+extern s16 pl22_ap_tbl1__93[3];
+void pl22_appear1(PLW *wk);
+void pl22_appear1(PLW *wk) {
+    if (Sys->unk_13F[3] == 0) {
+        pl_char_move(wk);
+        if ((s32) (u8) wk->unk_021 > 2) {
+            wk->step = 3;
+            return;
+        }
+        if (wk->frm_03 == 1) {
+            wk->frm_03 = 0;
+            wk->step += 1;
+            wk->timer = pl22_ap_tbl1__93[(u8) wk->unk_021];
+            CpSnd_pl_vo_Req(wk, (s32) pl22_ap_tbl0__92[(u8) wk->unk_021]);
+        }
+    }
+}
 
 void pl22_appear2();
 void pl22_appear2(PLW *wk) {

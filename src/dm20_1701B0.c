@@ -62,7 +62,7 @@ void dm20_init(void) {
 }
 
 M2C_UNK CpSnd_stream_play(M2C_UNK);
-M2C_UNK dm20_mes_init();
+void dm20_mes_init(void);
 M2C_UNK dm20_work_set();
 M2C_UNK screen_init();
 M2C_UNK stage_set_init();
@@ -104,7 +104,19 @@ INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_cam_init);
 
 INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_cam_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_mes_init);
+extern s32 *dm20_mes_tbl[2];
+void dm20_mes_init(void) {
+    s32 var_v1;
+
+    var_v1 = 1;
+    if (Sys->unk_03B[0xC8] == 1) {
+        var_v1 = 0;
+    }
+    M2C_FIELD(Sys, s16 *, 0xE) = 0;
+    M2C_FIELD(Sys, s16 *, 0xC) = (s16) dm20_mes_tbl[var_v1][M2C_FIELD(Sys, s16 *, 0xE)];
+    nfInit(0);
+    dm_mes_ini();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_mes_move);
 

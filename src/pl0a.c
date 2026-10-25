@@ -1117,7 +1117,20 @@ void pl0a_sp0b2(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sp0b3);
+extern u8 spb0_rate_t[];
+extern u8 spb0_time_t[4];
+void pl0a_sp0b3(PLW *wk);
+void pl0a_sp0b3(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        wk->vel_x = *(s32 *)(spb0_rate_t + (wk->unk_142 * 8));
+        if (wk->dir != 0) {
+            wk->vel_x = -wk->vel_x;
+        }
+        wk->timer = (s16) spb0_time_t[wk->unk_142];
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sp0b4);
 

@@ -2235,7 +2235,38 @@ s32 block_atck_ck(void *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_atck_set);
+void cancel_time_set(PLW *);
+void pl_atck_set(PLW *arg0);
+void pl_atck_set(PLW *arg0) {
+    pl_action_flag[arg0->unk_548] = 1;
+    cancel_time_set(arg0);
+    arg0->unk_004 = 1;
+    arg0->unk_005 = 0;
+    arg0->unk_006 = 5;
+    arg0->step = 0;
+    if (arg0->unk_001 == 7) {
+        pl_sd_stop(arg0);
+    }
+    arg0->unk_153 = 0;
+    arg0->unk_194 = 0;
+    arg0->unk_1AF = 1;
+    arg0->dir = (s8) arg0->opp_dir;
+    arg0->unk_196[2] = 0;
+    arg0->unk_1FB = 0;
+    arg0->unk_190[0] = 0;
+    arg0->unk_14C = 0;
+    arg0->disp_flags = 0;
+    arg0->alpha = 1.0f;
+    pl_atck_sub(arg0);
+    if (pl_sit_ck(arg0) == 0) {
+        arg0->unk_1B7 = 0;
+        arg0->unk_1F8[0] = 0;
+    } else {
+        arg0->unk_1B7 = 1;
+        arg0->unk_1F8[0] = 1;
+    }
+    pl_mv05(arg0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", sake_atck_set);
 
