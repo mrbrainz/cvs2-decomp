@@ -271,6 +271,11 @@ static float edge(float ax, float ay, float bx, float by, float px, float py) {
    C' = (F * C + (255 - F) * FOGCOL) / 255 on RGB after the texture function (GS order: texture, fog, alpha test,
    blend); FOGCOL = flFogColor 0x00RRGGBB (flPS2SendRenderState_FOGCOL 0x127BC0). ctx != NULL = a context-2 PRIM
    (CTXT) with its own ALPHA_2/TEST_2 instead of flSystemRenderOperation / port_gs_test. */
+/* Start value = the A+D triple (UNVERIFIED: the GS state before any context-2 chain is not traced). */
+PortGsCtx port_ctx2 = { (0x80LL << 32) | 0x29, 0x5000F };
+unsigned long long port_ctx2_tex1 = 0x60;
+void port_ctx2_ad_chain(void) { port_ctx2.alpha = (0x80LL << 32) | 0x29; port_ctx2.test = 0x5000F; port_ctx2_tex1 = 0x60; }
+void port_ctx2_flip_reset(void) { port_ctx2.test = 0x7000F; }
 void port_draw_triangle(const PortVtx v[3], const void *texp) { port_draw_triangle_x(v, texp, 0, 0); }
 void port_draw_triangle_x(const PortVtx v[3], const void *texp, const unsigned char *fog, const PortGsCtx *ctx) {
     const Sampler *tex = texp;

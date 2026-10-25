@@ -567,33 +567,44 @@ static void test_weighted(void) {
 /* Context 2 order (FLIB "Context 2 is order-dependent"). ELF: every A+D chain that writes context 2 (0x36BAE0,
    0x36D8F0, 0x36E240, 0x3765E0) sets ALPHA_2 = 0x80_00000029 (additive), TEST_2 = 0x5000F (Z GEQUAL), TEX1_2 = 0x60;
    flFlip's reset table (A+D at 0x380720) sets TEST_2 = 0x7000F (Z GREATER) only; the toon chain 0x3771F0 has no
-   DIRECT and inherits whatever was last set. The host does not track this state: spec_ctx / toon_ctx are fixed to
-   the A+D chain values whatever ran before (no TEX1_2, no flFlip reset). These checks pin that host behaviour and
-   the GEQUAL / GREATER semantics a tracked state would need (UNVERIFIED gap, FLIB). */
+   DIRECT and draws with whatever is current (port_ctx2). Specular pass 2 is the host's A+D chain. */
 static void test_ctx2_order(void) {
-    static const PortGsCtx base = { 0x2A, 0x5000F };                  /* plain write, Z GEQUAL: sets Z */
-    static const PortGsCtx flip = { (0x80LL << 32) | 0x29, 0x7000F };  /* after flFlip: ALPHA_2 kept, TEST_2 GREATER */
+    static const PortGsCtx base = { 0x2A, 0x5000F };   /* plain write, Z GEQUAL: sets Z */
+    const long long add = (0x80LL << 32) | 0x29;
     PortVtx v[3], w[3];
+    VUOut t[3];
+    VU1 u;
     unsigned char o[4];
     int i;
-    CHECK(spec_ctx.alpha == ((0x80LL << 32) | 0x29) && spec_ctx.test == 0x5000F);
-    CHECK(toon_ctx.alpha == spec_ctx.alpha && toon_ctx.test == spec_ctx.test);   /* toon: no inherited state */
     flInitialize();
+    CHECK(port_ctx2.alpha == add && port_ctx2.test == 0x5000F && port_ctx2_tex1 == 0x60);
+    flFlip(0);
+    CHECK(port_ctx2.alpha == add && port_ctx2.test == 0x7000F && port_ctx2_tex1 == 0x60);   /* TEST_2 only */
     memset(v, 0, sizeof v);
     v[0].x = 0; v[0].y = 0; v[1].x = 100; v[1].y = 0; v[2].x = 0; v[2].y = 100;
     for (i = 0; i < 3; i++) { v[i].z = 1000; v[i].q = 1; v[i].c[0] = 100; v[i].c[1] = 20; v[i].c[3] = 0x80; }
     memcpy(w, v, sizeof w);
     for (i = 0; i < 3; i++) { w[i].c[0] = 50; w[i].c[1] = 50; w[i].c[2] = 50; }
-    /* A+D chain state: same-Z additive pass is drawn */
+    /* after a flip (toon inherits): same Z fails GREATER, nearer Z passes */
     flClear(0, 0); port_zbuffer_clear();
-    port_draw_triangle_x(v, 0, 0, &base); port_draw_triangle_x(w, 0, 0, &spec_ctx); pxb(20, 20, o);
-    CHECK(o[0] == 150 && o[1] == 70 && o[2] == 50);
-    /* flFlip state: same Z fails GREATER, nearer Z passes */
-    flClear(0, 0); port_zbuffer_clear();
-    port_draw_triangle_x(v, 0, 0, &base); port_draw_triangle_x(w, 0, 0, &flip); pxb(20, 20, o);
+    port_draw_triangle_x(v, 0, 0, &base); port_draw_triangle_x(w, 0, 0, &port_ctx2); pxb(20, 20, o);
     CHECK(o[0] == 100 && o[1] == 20 && o[2] == 0);
     for (i = 0; i < 3; i++) w[i].z = 1001;
-    port_draw_triangle_x(w, 0, 0, &flip); pxb(20, 20, o);
+    port_draw_triangle_x(w, 0, 0, &port_ctx2); pxb(20, 20, o);
+    CHECK(o[0] == 150 && o[1] == 70 && o[2] == 50);
+    /* specular pass 2 (A+D chain) restores GEQUAL; a following toon-style draw at the same Z then passes */
+    memset(&u, 0, sizeof u);
+    u.st = VU_SPECULAR;
+    memset(t, 0, sizeof t);
+    for (i = 0; i < 3; i++) { t[i].v = v[i]; t[i].spec[3] = 0x80; }
+    port_gs_test = 0;
+    flSystemRenderOperation = 0x01;   /* pass 1 plain write */
+    flClear(0, 0); port_zbuffer_clear();
+    tri_draw(&u, t, 0);
+    flSystemRenderOperation = 0;
+    CHECK(port_ctx2.test == 0x5000F && port_ctx2.alpha == add && port_ctx2_tex1 == 0x60);
+    for (i = 0; i < 3; i++) w[i].z = 1000;
+    port_draw_triangle_x(w, 0, 0, &port_ctx2); pxb(20, 20, o);
     CHECK(o[0] == 150 && o[1] == 70 && o[2] == 50);
 }
 

@@ -195,6 +195,7 @@ int flFlip(int mode) {
     st_set(0x3D8, st_i(0x3D8) ^ 1);
     port_tmpbuff_select(st_i(0x3D8));
     flPS2SystemTmpBuffFlush();
+    port_ctx2_flip_reset();   /* giftag_reset_tbl__94 0x3806F0, A+D 0x380720 */
     if (flPS2GetClearColor()) { fill(flPS2GetClearColor()); port_zbuffer_clear(); }   /* Z: UNVERIFIED */
     return 1;
 }
@@ -208,6 +209,7 @@ int flInitialize(void) {
     flSystemRenderState = flSystemRenderOperation = flMATRIXFLAG = 0;
     flFrame = flCTNum = 0;
     flPs2ZOpe = 0; port_gs_test = 0; port_zbuffer_clear();
+    port_ctx2_ad_chain();   /* start value, UNVERIFIED */
     memset(flTexture, 0, sizeof flTexture);
     memset(flPalette, 0, sizeof flPalette);
     port_framebuffer();

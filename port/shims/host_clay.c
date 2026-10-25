@@ -482,8 +482,8 @@ static VUOut vu1_vertex_env(const VU1 *u, const unsigned char *vx) {
    0x254 (strip, TME, ABE, CTXT 1) NREG 3 STQ RGBAQ XYZF2; 1007 = PRE PRIM 0x4 (flat strip, context 1, no blend)
    NREG 2 RGBAQ XYZF2. The chain sets no context-2 ALPHA/TEST: every ALPHA_2/TEST_2/TEX1_2 write in the ELF is the
    same A+D triple (0x29 | 0x80 << 32 additive, 0x5000F, 0x60: 0x36BAE0, 0x36D8F0, 0x36E240, 0x3765E0) and
-   flPS2SendRenderState_ALPHA/TEST are only called for context 1, so C is taken as additive (UNVERIFIED: the GS keeps
-   whatever an earlier chain left). The material registers this program computes (qw10-13 * material) are unused. */
+   flPS2SendRenderState_ALPHA/TEST are only called for context 1, so C draws with the current port_ctx2 (whatever the
+   last A+D chain or flFlip left; host_draw.c). The material registers this program computes (qw10-13 * material) are unused. */
 typedef struct { VUOut a, b, c; int bclip, bkick; float e[3], n[3]; } SkinOut;
 static void vu1_vertex_skin(const VU1 *u, const unsigned char *vx, const int bones[4], SkinOut *o) {
     float q[4], s[4], e[4], vc[4];
@@ -538,7 +538,6 @@ static int skin_outline_kick(const SkinOut t[3]) {
     sg = d < 0 ? -1.0f : 1.0f;
     return f[2] * sg < 0;
 }
-static const PortGsCtx toon_ctx = { (0x80LL << 32) | 0x29, 0x5000F };
 static void skin_strip(const VU1 *u, const SkinOut *o, int n, const void *tex, const void *ramp) {
     int k, i;
     for (k = 2; k < n; k++) {   /* A */
@@ -562,7 +561,7 @@ static void skin_strip(const VU1 *u, const SkinOut *o, int n, const void *tex, c
         PortVtx v[3];
         if (o[k - 2].a.clip | o[k - 1].a.clip | o[k].a.clip) continue;
         for (i = 0; i < 3; i++) v[i] = o[k - 2 + i].c.v;
-        port_draw_triangle_x(v, ramp, 0, &toon_ctx);
+        port_draw_triangle_x(v, ramp, 0, &port_ctx2);   /* no DIRECT: inherits context 2 */
     }
     (void)u;
 }
@@ -585,7 +584,6 @@ static void lerp_out(VUOut *d, const VUOut *a, const VUOut *b, float t) {
    DIRECT A+D TEX1_2 0x60, TEST_2 0x5000F, ALPHA_2 0x80_00000029. Tag: EOP, PRE, PRIM 0x24C (tri-strip, Gouraud,
    ABE, CTXT 1, no TME), NREG 2 RGBAQ XYZF2. So pass 2 = untextured Gouraud triangles at the same XYZ, colour
    VUOut.spec, blend (Cd - 0) * 0x80 / 0x80 + Cs (additive), alpha test NOTEQUAL 0, Z GEQUAL. */
-static const PortGsCtx spec_ctx = { (0x80LL << 32) | 0x29, 0x5000F };
 static void tri_draw(const VU1 *u, const VUOut t[3], const void *sampler) {
     PortVtx v[3];
     unsigned char f[3];
@@ -594,7 +592,8 @@ static void tri_draw(const VU1 *u, const VUOut t[3], const void *sampler) {
     port_draw_triangle_x(v, sampler, (u->st & VU_FOG) ? f : 0, 0);
     if (u->st & VU_SPECULAR) {
         for (i = 0; i < 3; i++) { memcpy(v[i].c, t[i].spec, 4); v[i].q = 1; v[i].s = v[i].t = 0; }
-        port_draw_triangle_x(v, 0, 0, &spec_ctx);
+        port_ctx2_ad_chain();   /* pass-2 packet DIRECT (0x36D8F0 / 0x36E240) */
+        port_draw_triangle_x(v, 0, 0, &port_ctx2);
     }
 }
 static void clip_draw(const VU1 *u, const VUOut t[3], const void *sampler) {

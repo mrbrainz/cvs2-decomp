@@ -122,6 +122,13 @@ void port_draw_triangle(const PortVtx v[3], const void *sampler);   /* sampler f
 /* GS context-2 registers for a CTXT=1 PRIM (ALPHA_2 as port_alpha_reg, TEST_2 as port_gs_test). */
 typedef struct { long long alpha; unsigned test; } PortGsCtx;
 /* + PRIM FGE fog (fog[3] = XYZF2 F per vertex, 255 = none; NULL = FGE off) and an optional context-2 override. */
+/* Current context-2 state (FLIB "Context 2 is order-dependent"). port_ctx2_ad_chain = the A+D triple every context-2
+   chain writes (ALPHA_2 0x80_00000029, TEST_2 0x5000F, TEX1_2 0x60); port_ctx2_flip_reset = flFlip's reset table
+   (A+D 0x380720: TEST_2 0x7000F only). Chains without DIRECT (toon 0x3771F0) draw with whatever is current. */
+extern PortGsCtx port_ctx2;
+extern unsigned long long port_ctx2_tex1;
+void port_ctx2_ad_chain(void);
+void port_ctx2_flip_reset(void);
 void port_draw_triangle_x(const PortVtx v[3], const void *sampler, const unsigned char *fog, const PortGsCtx *ctx);
 int port_bind_texture(unsigned cth, void *sampler);                  /* 0 if cth has no texture */
 size_t port_sampler_size(void);
