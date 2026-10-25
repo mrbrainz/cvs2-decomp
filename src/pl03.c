@@ -829,7 +829,16 @@ void pl03_jnage1(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl03", pl03_jnage2);
+void pl03_jnage2(PLW *wk) {
+    pl_jump_sub(wk);
+    if (land_pos_ck((s32) wk) == 1) {
+        land_pos_set(wk);
+        pl_land_sd(wk);
+        pl_to_sit(wk);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 void pl03_jnagek1();
 void pl03_jnagek1(PLW *wk) {

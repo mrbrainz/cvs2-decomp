@@ -566,7 +566,20 @@ INCLUDE_ASM("asm/nonmatchings/pl08", kabe_jmp_set);
 
 INCLUDE_ASM("asm/nonmatchings/pl08", kabe_jmp2);
 
-INCLUDE_ASM("asm/nonmatchings/pl08", kabe_jmp3);
+void kabe_jmp3(PLW *wk) {
+
+    if (wk->dir != 0) {
+        wk->pos_x = scroll_work.h[3] + 0xA0;
+    } else {
+        wk->pos_x = scroll_work.h[3] - 0xA0;
+    }
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        wk->unk_1B1[1] = 0;
+        CpSnd_cm_vo_Req(wk, 0x3D);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp20);
 
@@ -816,7 +829,32 @@ void pl08_sp60(PLW *wk) {
     pl_char_set(wk, 2, 4);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp61);
+void pl08_sp61(PLW *wk) {
+    u16 temp_v1;
+
+    pl_char_move(wk);
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        CpSnd_cm_vo_Req(wk, 0x3B);
+        if (wk->unk_549 == 0) {
+            temp_v1 = wk->raw_lever;
+            if (temp_v1 & 0xC) {
+                if (temp_v1 & 4) {
+                    kabe_jmp_set_L(wk);
+                    return;
+                }
+                kabe_jmp_set_R(wk);
+                return;
+            }
+        }
+        if (wk->pos_x > scroll_work.h[3]) {
+            kabe_jmp_set_R(wk);
+            return;
+        }
+        kabe_jmp_set_L(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp62);
 
