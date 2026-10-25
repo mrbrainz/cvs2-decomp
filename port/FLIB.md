@@ -602,6 +602,26 @@ Session 33 follow-up (2026-10-25; investigation only):
   Fresh paused screenshot still shows PC 0x102564, s0=0x10009000, s3=0x00FF1340.
   Live root bytes/traversal, descriptor selection, write-watch coverage and executed
   orphan ownership remain uncaptured. No host changes or wiring proposed.
+  Session 63c live root snapshot: user opened Edit on the combined watch.
+  Dialog inspection confirmed address 0x36B080, size 0x14E0C, Memory, Write=on,
+  Read=off, Change=off, Log=on, Enable=on, no condition. Accepted unchanged.
+  Thus the combined packet/descriptor watch's configured Break state is confirmed;
+  blank lower-row cells do not mean disabled. Other entries' independent settings,
+  same-value/alias/wide-store coverage and counters remain UNVERIFIED.
+  User navigated live Memory to 0x00FF1340 without running. At the same paused
+  PC 0x102564 / s0=0x10009000 / s3=0x00FF1340, screenshot decoding shows root
+  DMA ID=7 (END), QWC=2, IRQ=1, ADDR=0; inline payload is
+  [0x00FF1350,0x00FF1370). No CALL/NEXT/REF or return edge exists in this
+  single-tag root, so neither orphan interval is reached by the chain as captured.
+  Decoder semantics checked against PCSX2 v2.8.2 [Dmac.h](https://github.com/PCSX2/pcsx2/blob/v2.8.2/pcsx2/Dmac.h)
+  (tDMA_TAG and tag_id). Bytes visible at 0x00FF1370 and later are outside this
+  END chain; do not concatenate adjacent apparent tags. This is a paused live RAM
+  observation, not proof of CHCR start/completion, immutable future contents, other
+  submissions, or whole-program unreachability. No raw game-byte artifact saved.
+  User suggested Control-click: it selected a byte but did not open a context menu;
+  fresh right-click and G shortcut also failed to expose navigation. Requested user
+  open Breakpoints -> New for execute probe 0x12A130. No Run/Step performed,
+  no descriptor/id correlation or executed orphan owner, no host wiring proposed.
   `flInitialize` 0x1352B8..0x1352E8 passes ztest=3 and zpsm from flPs2State+0x20 to
   sceGsSetDefDBuffDc. Its context-1/2 builders receive the same buffer arguments
   (0x101E98..0x101F04); sceGsSetDefDrawEnv2 0x101BE8..0x101C64 writes FRAME_2/ZBUF_2.
