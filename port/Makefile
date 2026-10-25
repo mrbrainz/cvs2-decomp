@@ -121,7 +121,8 @@ clean:
 # on PLW * to host offsets; tools/hole_stubs.py stubs every INCLUDE_ASM hole the slice links against.
 NATIVE_INC    := $(BUILD)/hostinc
 NATIVE_CFLAGS := -std=gnu89 -w -fno-builtin -fcommon -fwrapv -O1 -g -I$(NATIVE_INC) -I../include -Iinclude -include include/host_compat.h
-SLICE_DM_OBJS := $(BUILD)/native/dm.o $(BUILD)/native/pl_266FC0.o $(BUILD)/native/slice_dm.o $(BUILD)/native/plw_offmap.o
+SLICE_DM_OBJS := $(BUILD)/native/dm.o $(BUILD)/native/pl_266FC0.o $(BUILD)/native/slice_dm.o $(BUILD)/native/plw_offmap.o \
+                 $(BUILD)/native/game/dm_holes.o
 
 $(NATIVE_INC)/plw_offmap.c: tools/host_headers.py ../include/plw.h ../include/m2c.h
 	$(PY) tools/host_headers.py ../include $(NATIVE_INC)
@@ -144,6 +145,11 @@ nativeall: $(NATIVE_INC)/plw_offmap.c
 	  || { fail=$$((fail+1)); echo "FAIL $$b"; }; done; echo "nativeall: $$((n-fail))/$$n TUs compile"
 
 $(BUILD)/native/slice_dm.o: tests/slice_dm.c $(NATIVE_INC)/plw_offmap.c
+	@mkdir -p $(dir $@)
+	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
+
+# port/game/: host bodies for asm holes on the slice path (weak; matched game C wins).
+$(BUILD)/native/game/%.o: game/%.c $(NATIVE_INC)/plw_offmap.c
 	@mkdir -p $(dir $@)
 	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
 

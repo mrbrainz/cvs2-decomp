@@ -16,6 +16,8 @@ void dm_set_h_back(PLW *wk);
 s32 grd_enable_ck(PLW *wk, PLW *atk, ATKBOX *ab);
 void dm_rate_set(PLW *wk, s32 kind);
 void pl_sleep_set(PLW *wk);
+void dm_data_set(PLW *atk, PLW *def);
+void shock_set(PLW *atk, PLW *def);
 int port_plw_ps2_off(int host_off);
 
 /* Data owned by asm/.data in the PS2 build. */
@@ -30,11 +32,36 @@ u8 atck_level_tbl[0x1000];
 u8 dm_bound_tbl[0x122];
 s32 dm_vector_tbl[0x910 / 16][4];
 s8 auto_grd_timer[2];
+u8 hs_timer_tbl[0x8C];
+u8 keep_p1[6], keep_p2[6];
+s16 grd_at_buff, grd_at_org;
+u8 atemi_ok_flag;
 
+/* hole_allowed: one hole name, or a comma-separated list; allowed calls return 0 and are appended
+   to hole_log (comma-separated, in call order). */
 static const char *hole_allowed;
 static int hole_calls;
+static char hole_log[512];
+static int hole_ok(const char *name) {
+    const char *p = hole_allowed;
+    size_t n = strlen(name);
+    while (p && *p) {
+        const char *e = strchr(p, ',');
+        size_t len = e ? (size_t)(e - p) : strlen(p);
+        if (len == n && !strncmp(p, name, n)) return 1;
+        p = e ? e + 1 : NULL;
+    }
+    return 0;
+}
 int port_asm_hole(const char *name) {
-    if (hole_allowed && !strcmp(name, hole_allowed)) { hole_calls++; return 0; }
+    if (hole_ok(name)) {
+        hole_calls++;
+        if (strlen(hole_log) + strlen(name) + 2 < sizeof(hole_log)) {
+            if (hole_log[0]) strcat(hole_log, ",");
+            strcat(hole_log, name);
+        }
+        return 0;
+    }
     fprintf(stderr, "slice_dm: reached INCLUDE_ASM hole %s\n", name);
     abort();
 }
@@ -92,6 +119,10 @@ static void setup(int lv) {
 }
 
 /* Sequential s16 scaling like the game: dm_buff = dm_buff * n / d (int math, stored s16). */
+/* damage_set stores the ATKBOX in hit_keeper[def +0x0AF] (2 pointers, asm .data). */
+extern ATKBOX *hit_keeper[2];
+static int hit_keeper_ok(PLW *d, ATKBOX *b) { return hit_keeper[d->unk_0AF] == b; }
+
 static s16 sc(s16 v, int n, int d) { return (s16)(v * n / d); }
 
 int main(int argc, char **argv) {
@@ -104,8 +135,9 @@ int main(int argc, char **argv) {
         return 2;
     }
     if (!elf_read(elf, 0x3C7E80, dm_bound_tbl, sizeof(dm_bound_tbl)) ||
-        !elf_read(elf, 0x3C7FB0, dm_vector_tbl, sizeof(dm_vector_tbl))) {
-        printf("slice_dm: cannot read dm_bound_tbl/dm_vector_tbl from %s\n", elf);
+        !elf_read(elf, 0x3C7FB0, dm_vector_tbl, sizeof(dm_vector_tbl)) ||
+        !elf_read(elf, 0x381450, hs_timer_tbl, sizeof(hs_timer_tbl))) {
+        printf("slice_dm: cannot read dm_bound_tbl/dm_vector_tbl/hs_timer_tbl from %s\n", elf);
         return 2;
     }
 
@@ -282,6 +314,109 @@ int main(int argc, char **argv) {
               "sleep: %d/%d/%d step %d 1D4 %d calls %d", d->unk_004, d->unk_005, d->unk_006, d->step, d->unk_1D4[0], hole_calls);
         CHECK(o->unk_004 == 0 && o->unk_005 == 0, "sleep wrote the other PLW");
         hole_allowed = NULL;
+    }
+
+    /* 10. dm_data_set end to end: damage_set (no parry/JD: blocking_ok_ck/jd_ok_ck holes return 0) ->
+       hit (no_guard_sub) or guard (grd_enable_ck, guard-crush meter +0x1A9) -> calc_main -> hs_timer_set on the
+       real hs_timer_tbl (0x381450) -> shock_set/hit_flag_set (port/game/dm_holes.c, from the asm) -> hit_mark_set
+       -> sp_point_set. Remaining asm holes are allowed and their call order checked. */
+    {
+        static const char *hit_holes = "blocking_ok_ck,jd_ok_ck,no_guard_set,shl_slow_ck,shl_slow_ck,cam_shake_set,ef_hit_set,pl_hit_tbl_sd,sp_point_set";
+        static const char *grd_holes = "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,gc_ctr_set,shl_slow_ck,cam_shake_set,"
+                                       "ef_guard_set,pl_guard_sd,ef_gcrush_set,sp_point_set";
+        PL_FRAME fr;
+        int lv, hitstops = 0;
+        memset(&fr, 0, sizeof(fr));
+#define DSETUP(lv_, attr) do { setup(lv_); fr.unk_0D = (attr); d->frame = &fr; a->dir = 1; a->pos_x = 100; d->pos_x = 160; \
+        ab.unk_09 = 2; ab.unk_0A = 7; ab.unk_19 = 3; ab.unk_1C = 9; ab.hitstop_lv = 2; ab.unk_0F = -1; ab.unk_14 = -1; \
+        ab.shake = -1; ab.unk_0B[0] = 0; d->unk_1A9 = 60; d->hit_dist[0] = 30; d->hit_dist[1] = 10; d->hit_dist[2] = 40; \
+        d->hit_pos[1].x_self = 10; d->hit_pos[1].x_other = 30; d->hit_pos[1].y_self = 50; d->hit_pos[1].y_other = 90; \
+        hole_log[0] = 0; hole_calls = 0; } while (0)
+
+        /* Hit: frame attr 0, not holding back -> no_guard_sub (its shl_slow_ck/shock_set/hit_flag_set run, then
+           dm_data_set runs them again: atemi_ok_flag stays 0). */
+        for (lv = 0; lv < 128; lv++) {
+            s16 base = (s16)(atck_level_tbl[lv * 32 + 16] * 100);
+            s16 want = base && base <= 100 ? 100 : base;
+            DSETUP(lv, 0); ab.hitstop_lv = lv % (0x8C / 4);
+            hole_allowed = hit_holes;
+            dm_data_set(a, d);
+            CHECK(dm_buff == want && d->unk_144 == 14400 - want, "hit lv %d: dm %d want %d", lv, dm_buff, want);
+            CHECK(a->hitstop == hs_timer_tbl[ab.hitstop_lv * 4] && d->hitstop == hs_timer_tbl[ab.hitstop_lv * 4 + 1],
+                  "hit lv %d hitstop %d/%d", lv, a->hitstop, d->hitstop);
+            if (d->hitstop) hitstops++;
+        }
+        CHECK(hitstops > 10, "only %d nonzero hitstops: wrong hs_timer_tbl?", hitstops);
+        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,no_guard_set,shl_slow_ck,shl_slow_ck,sp_point_set"), "hit holes: %s", hole_log);
+        CHECK(a->unk_153 == 1 && d->unk_004 == 1 && d->unk_005 == 1 && d->unk_006 == 0 && d->step == 0 &&
+              d->unk_188 == 2 && d->unk_18B == 7 && d->unk_1CE == 3 && d->unk_1B0 == 9 && d->unk_1A7 == 120 &&
+              d->unk_20A == 180 && d->unk_1A9 == 60 && d->unk_18E == 0 && keep_p2[5] == 0,
+              "hit state: 153 %d 188 %d 18B %d 1A9 %d", a->unk_153, d->unk_188, d->unk_18B, d->unk_1A9);
+        CHECK(d->unk_185 == 1 && d->unk_1B8 == 1 && d->hit_mark_x == 20 && d->hit_mark_y == 70 && hit_keeper_ok(d, &ab),
+              "hit mark: 185 %d 1B8 %d mark %d,%d", d->unk_185, d->unk_1B8, d->hit_mark_x, d->hit_mark_y);
+
+        /* Hit with spark/sound/shake: those effect holes run in hit_mark_sub order. */
+        DSETUP(10, 0); ab.shake = 1; ab.unk_14 = 0; ab.unk_0F = 3;
+        hole_allowed = hit_holes; dm_data_set(a, d);
+        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,no_guard_set,shl_slow_ck,shl_slow_ck,cam_shake_set,ef_hit_set,pl_hit_tbl_sd,sp_point_set"),
+              "hit fx holes: %s", hole_log);
+
+        /* Guard: standing-guard frame (attr 1) vs a mid (unk_15 0). Guard-crush meter loses g - g/2, g = level & 0x7F. */
+        for (lv = 1; lv < 128; lv += 9) {
+            int g = lv & 0x7F;
+            DSETUP(lv, 1); d->unk_1A9 = 127;
+            hole_allowed = grd_holes;
+            dm_data_set(a, d);
+            g -= g / 2; g &= 0x7F; if (g == 0) g = 1;
+            CHECK(d->unk_187 == -1 && d->unk_18E == 1 && keep_p2[5] == 1 && grd_at_org == (lv & 0x7F) && grd_at_buff == g &&
+                  d->unk_1A9 == 127 - g && d->unk_1A1 == 0 && dm_buff == 0 && d->unk_144 == 14400,
+                  "guard lv %d: 187 %d 1A9 %d (g %d buff %d) dm %d", lv, d->unk_187, d->unk_1A9, g, grd_at_buff, dm_buff);
+            CHECK(a->hitstop == hs_timer_tbl[2 * 4 + 2] && d->hitstop == hs_timer_tbl[2 * 4 + 3], "guard hitstop %d/%d", a->hitstop, d->hitstop);
+            CHECK(a->unk_153 == -1, "guard: hit_flag_set 153 %d", a->unk_153);
+        }
+        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,gc_ctr_set,shl_slow_ck,pl_guard_sd,sp_point_set"),
+              "guard holes: %s", hole_log);
+        /* Low attack vs standing guard (unk_15 bit 0) -> hit. */
+        DSETUP(20, 1); ab.unk_15 = 1; hole_allowed = hit_holes; dm_data_set(a, d);
+        CHECK(d->unk_18E == 0 && dm_buff > 0, "low vs stand guard: 18E %d dm %d", d->unk_18E, dm_buff);
+        /* Guard crush: meter below the guard value -> +0x1A1, +0x141 = 2, hitstop at least 16, crush effect. */
+        DSETUP(40, 1); d->unk_1A9 = 3; ab.unk_14 = 0;
+        hole_allowed = grd_holes; dm_data_set(a, d);
+        CHECK(d->unk_1A1 == 1 && d->unk_141 == 2 && d->unk_18E == 0 && d->unk_1A9 == 3 - 20 && a->hitstop >= 16 && d->hitstop >= 16,
+              "crush: 1A1 %d 141 %d 1A9 %d hs %d/%d", d->unk_1A1, d->unk_141, d->unk_1A9, a->hitstop, d->hitstop);
+        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,shl_slow_ck,ef_gcrush_set,sp_point_set"),
+              "crush holes: %s", hole_log);
+        /* Guarded shell: hit_flag_set marks the owner +0x194 (-1, or -2 for ATKBOX kind 2). */
+        {
+            PLW *shl = &player_work[0];
+            static PLW owner;
+            int k;
+            for (k = 0; k < 3; k += 2) {
+                DSETUP(10, 1); memset(&owner, 0, sizeof(owner)); owner.unk_003 = 0xFF; owner.unk_15C = 1; owner.unk_1E9 = -1;
+                    owner.opp = d; owner.unk_1DD = 16; owner.unk_144 = owner.unk_148 = 14400;
+                shl->unk_003 = 1; shl->owner = &owner; ab.kind = k;
+                hole_allowed = grd_holes; dm_data_set(shl, d);
+                CHECK(owner.unk_194 == (k == 2 ? -2 : -1) && shl->unk_153 == -1, "shell kind %d: owner 194 %d", k, owner.unk_194);
+            }
+        }
+        hole_allowed = NULL;
+#undef DSETUP
+    }
+
+    /* 11. shock_set side flag (+0x185) from ATKBOX+0x0B: 4/<0 by position, 3 inverted, else dir ^ value; 4 + attacker
+       +0x202 >= 25 forces +0x18B = 5. */
+    {
+        setup(1); a->dir = 1; a->pos_x = 100; d->pos_x = 50;
+        ab.unk_0B[0] = 4; d->unk_18B = 1; a->unk_202 = 25; shock_set(a, d);
+        CHECK(d->unk_185 == 0 && d->unk_18B == 5, "shock 4: %d 18B %d", d->unk_185, d->unk_18B);
+        a->unk_202 = 24; d->unk_18B = 1; d->pos_x = 150; shock_set(a, d);
+        CHECK(d->unk_185 == 1 && d->unk_18B == 1, "shock 4 right: %d 18B %d", d->unk_185, d->unk_18B);
+        ab.unk_0B[0] = 3; shock_set(a, d);
+        CHECK(d->unk_185 == 0, "shock 3: %d", d->unk_185);
+        ab.unk_0B[0] = 0xFF; shock_set(a, d);
+        CHECK(d->unk_185 == 1, "shock -1: %d", d->unk_185);
+        ab.unk_0B[0] = 1; shock_set(a, d);
+        CHECK(d->unk_185 == 0, "shock xor: %d", d->unk_185);
     }
 
     printf("slice_dm: %d/%d checks passed (sizeof(PLW) host 0x%X, PS2 0x5D0)\n", checks - fails, checks, (unsigned)sizeof(PLW));
