@@ -116,6 +116,8 @@ static PLW *mv_seen[80]; static s32 mv_n;
 static void mv_log(PLW *w) { if (mv_n < 80) mv_seen[mv_n++] = w; }
 static void mv_free(PLW *w) { mv_log(w); Push_work(w); }
 void port_work_reset(void); void set02_mv(PLW *wk); void set02_ef_move(PLW *wk); void ef_ikari_move(PLW *wk);
+f32 particle_data[3][3]; static s32 scr_in = 1;
+s32 screen_in_ck(PLW *wk) { (void)wk; return scr_in; }
 u8 set02_set_tbl[0xCC]; u16 particle_num[9]; f32 scale_tbl__243[3]; u8 model_tbl__242[3]; u8 set06_mdl_tbl[2]; u8 model_work[0x140];
 s16 *mot_dataX_tbl[2], *mot_dataY_tbl[2], *mot_dataA_tbl[2]; s8 set06_scl_cnt[2], set06_alp_cnt[2]; u8 set06_time_tbl[2];
 static s16 mot_keys[6][64]; s16 init_time_tbl__62[2]; u16 init_ang_tbl__63[6];
@@ -337,6 +339,7 @@ int main(int argc, char **argv) {
         !elf_read(elf, 0x395600, damage_level_tbl__198, sizeof(damage_level_tbl__198)) ||
         !elf_read(elf, 0x3C6910, shake_time_tbl, 6) ||
         !elf_read(elf, 0x3958C0, set02_set_tbl, sizeof(set02_set_tbl)) ||
+        !elf_read(elf, 0x395A40, particle_data, sizeof(particle_data)) ||
         !elf_read(elf, 0x395A20, particle_num, sizeof(particle_num)) ||
         !elf_read(elf, 0x395A80, scale_tbl__243, sizeof(scale_tbl__243)) ||
         !elf_read(elf, 0x3F1440, model_tbl__242, sizeof(model_tbl__242)) ||
@@ -1081,6 +1084,40 @@ int main(int argc, char **argv) {
                   "type00 lifetime %d (wait %d time %d)", steps, init_time_tbl__62[1], set06_time_tbl[0]);
             port_work_reset();
         }
+    }
+
+    { /* set02_ef_move (0x2C2A00): init from Rnd + particle_data, then fly; screen_in_ck == 0 frees it next step */
+        PLW *ef;
+        s32 k, steps;
+        hole_allowed = "Rnd";
+        CHECK(particle_data[0][0] > 0.0f && particle_data[0][0] < 64.0f, "particle_data[0][0] %f", particle_data[0][0]);
+        for (k = 0; k < 2; k++) {
+            setup(10); port_work_reset(); scr_in = 1;
+            M2C_FIELD(a, u8 *, 0x18B) = 0x10; M2C_FIELD(a, u8 *, 0x1B6) = k;
+            ef = Pull_work(0, 3, 1); ef->owner = a; ef->move = set02_ef_move;
+            M2C_FIELD(ef, s8 *, 0x20) = 1; ef->pos_x = 100; ef->vel_x = 100; ef->vel_y = 40;
+            rnd_seq[0] = 5; rnd_seq[1] = 7; rnd_seq[2] = 0x1234; rnd_i = 0; rnd_n = 3;
+            port_work_step();
+            CHECK(M2C_FIELD(ef, s8 *, 0x04) == 1 && M2C_FIELD(ef, s8 *, 0x02) == 1 &&
+                  M2C_FIELD(ef, f32 *, 0x54) == particle_data[1][0] + 2.0f &&
+                  M2C_FIELD(ef, f32 *, 0x70) == particle_data[1][1] / 10.0f * 1.0f + particle_data[1][1] &&
+                  M2C_FIELD(ef, u16 *, 0xAC) == (u16)(0x1234 - (0x1000 - 0x1000)) && M2C_FIELD(ef, u8 *, 0xA4) == k,
+                  "set02_ef_move init side %d: spd %f ang %X", k, M2C_FIELD(ef, f32 *, 0x54), M2C_FIELD(ef, u16 *, 0xAC));
+            port_work_step();
+            CHECK(M2C_FIELD(ef, s16 *, 0x1C) == 1 &&
+                  ef->pos_x == (k ? 100 - (s32)(particle_data[1][0] + 2.0f) : 100 + (s32)(particle_data[1][0] + 2.0f)),
+                  "set02_ef_move first fly side %d: x %d", k, ef->pos_x);
+            for (steps = 2; port_work_live && steps < 1000; steps++) port_work_step();
+            CHECK(port_work_live == 0 && steps < 1000, "set02_ef_move lifetime side %d: %d", k, steps);
+        }
+        port_work_reset(); scr_in = 0; rnd_i = rnd_n = 0;
+        ef = Pull_work(0, 3, 1); ef->owner = a; ef->move = set02_ef_move;
+        port_work_step(); port_work_step();
+        CHECK(M2C_FIELD(ef, s8 *, 0x04) == 2 && M2C_FIELD(ef, s8 *, 0x02) == 0 && port_work_live == 1,
+              "set02_ef_move off screen: state %d", M2C_FIELD(ef, s8 *, 0x04));
+        port_work_step();
+        CHECK(port_work_live == 0, "set02_ef_move off screen not freed");
+        scr_in = 1; port_work_reset(); hole_allowed = NULL;
     }
 
     printf("slice_dm: %d/%d checks passed (sizeof(PLW) host 0x%X, PS2 0x5D0)\n", checks - fails, checks, (unsigned)sizeof(PLW));

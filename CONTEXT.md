@@ -20,7 +20,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 - Keep this section to ~5 short lines of current state. Per-session findings go in docs/HISTORY.md and the area docs, not here.
 - Matching: byte-identical build. **6,776 INCLUDE_ASM left** of 11,889 functions (~42.8%). Hand matches: STATUS.md; bulk: tools/automatch.py (NOTES "Batch matching").
 - Mechanics/Data: hit/guard/stun, inputs, grooves, CPU AI, special/super gates, throws, walk ops documented (docs/mechanics.md, docs/chardata.md). Frame data: `tools/framedata.py export --json`, 2,804 moves (Yuri/Iori super last-hit adv incl. Safe Fall / Tactical Recovery, session 52); viewer artifact private v13 (Safe Fall / Tactical Recovery, session 52d). Runtime traces via tools/ee_interp.py.
-- Port: all flib shims done and tested on real data (s53: fan fog residual is not from the matrices, FLIB "Session 53"); `make -C port slicetest` 3,778/3,778 (host work chains + Work_move task loop, s53c); `make -C port nativeall` builds all 570 TUs. Unverified: real weighted draws. No boot path yet (port/READINESS.md section 6).
+- Port: all flib shims done and tested on real data (s53: fan fog residual is not from the matrices, FLIB "Session 53"); `make -C port slicetest` 3,793/3,793 (set02_ef_move host body, s55p); `make -C port nativeall` builds all 570 TUs. Unverified: real weighted draws. No boot path yet (port/READINESS.md section 6).
 - Last updated: 2026-10-25. Detail archived in docs/HISTORY.md "Status archive 2026-10-25".
 
 ## Next (top 5; one line each, detail in the named doc)
@@ -51,7 +51,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 | Port | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | – | free |
 | Port | Port 3D | port/shims/host_clay.c, host_motion.c | – | free |
 | Port | Port audio | port/shims/host_snd.c | – | free |
-| Port | Port game slice / build | port/game/, port/tools/, port/Makefile | Claude Opus 5.5 (Port: set02_ef_move) 2026-10-25 | claimed |
+| Port | Port game slice / build | port/game/, port/tools/, port/Makefile | – | free |
 | Data | Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, em_dump.py, docs/assets.md | – | free |
 Set Owner to `model/session name + date`, Status to `claimed`; reset to `–`/`free` when committed. Read-only work needs no claim.
 Claim protocol (avoids clashes): one session per row, ever; `src/` and `ninja` runs on it belong only to the Match row. Commit the claim alone, path-limited: `git commit -m "CONTEXT: claim ..." -- CONTEXT.md`. On index.lock/commit failure wait 15 s and retry (never delete the lock). If the row is already claimed, stop and tell the user.

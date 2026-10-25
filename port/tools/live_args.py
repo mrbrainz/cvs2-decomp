@@ -81,6 +81,38 @@ def rewrite(text, names):
     return "".join(out), sites
 
 
+# Calls with more arguments than a definition in the same TU (K&R `s32 f(a) PLW *a; {` or prototyped, e.g.
+# pl_dm01's dm_kuzure(wk, 1) / dm_down0(wk, 1)): MWCC passes the extra ones in registers the callee ignores,
+# clang rejects them once the definition is in scope. Trim such calls to the defined count.
+KR_DEF = re.compile(r'^[A-Za-z_][\w \t\*]*?\b(\w+)\(([\w\s,]+)\)\s*(?:[^;{}()]+;\s*)+\{', re.M)
+
+
+def trim_kr(text):
+    defs = {m.group(1): len(m.group(2).split(",")) for m in KR_DEF.finditer(text)}
+    for m in DEF.finditer(text):
+        if first_param(m.group(2)) and "..." not in m.group(2):
+            defs.setdefault(m.group(1), len(m.group(2).split(",")))
+    if not defs:
+        return text
+    out, last = [], 0
+    for m in re.finditer(r'\b(%s)\(' % "|".join(defs), text):
+        if text.rfind("\n", 0, m.start()) + 1 == m.start():
+            continue  # the definition / declaration itself
+        i, depth, commas = m.end(), 1, []
+        while depth and i < len(text):
+            c = text[i]
+            depth += {"(": 1, ")": -1}.get(c, 0)
+            if c == "," and depth == 1:
+                commas.append(i)
+            i += 1
+        n = defs[m.group(1)]
+        if len(commas) >= n:
+            out.append(text[last:commas[n - 1]])
+            last = i - 1
+    out.append(text[last:])
+    return "".join(out)
+
+
 def main():
     src = sys.argv[1]
     if sys.argv[2] == "--all":
@@ -92,7 +124,7 @@ def main():
         dst = sys.argv[3]
         os.makedirs(dst, exist_ok=True)
         for fn, body in sources.items():
-            text, _ = rewrite(body, names)
+            text, _ = rewrite(trim_kr(body), names)
             path = os.path.abspath(os.path.join(src, fn))
             open(os.path.join(dst, fn), "w").write('#line 1 "%s"\n' % path + text)
         return
@@ -109,7 +141,7 @@ def main():
         print("%d sites, %d after another call" % (total, clob))
         return
     tu, dst = sys.argv[2], sys.argv[3]
-    text, _ = rewrite(open(tu).read(), names)
+    text, _ = rewrite(trim_kr(open(tu).read()), names)
     os.makedirs(os.path.dirname(dst) or ".", exist_ok=True)
     open(dst, "w").write('#line 1 "%s"\n' % os.path.abspath(tu) + text)
 

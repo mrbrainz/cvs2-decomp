@@ -489,6 +489,59 @@ __attribute__((weak)) void type01_move_002C56F0(PLW *wk) {
     }
 }
 
+/* 0x2C2A00 set02_ef_move (hit spark particle): +0x04 0 init, 1 fly, 2 Push_work. i = s8 +0x20 indexes particle_data
+   (0x395A40, f32 [3][3] = {speed base, decel, hold time}). Init: +0x54 speed = pd[i][0] + Rnd() % 3, +0x70 decel =
+   pd[i][1] * (1 + (Rnd() % 6) / 10), +0xAC angle = Rnd() % 0x1800 - (0x1000 - (owner +0x18B << 8)) (u16 math),
+   +0xA4 = owner +0x1B6 (side). Fly: ++ +0x1C; past the hold time speed -= decel, alpha +0x64..6C = 1 - 1 / speed,
+   speed < 1 -> state 2. x +0x3E +/- (s32)speed by +0xA4; y +0x42 = +0x94 + tan(angle deg) * |+0x90 - x|.
+   screen_in_ck(wk) == 0 -> state 2 (freed on the next step). */
+extern f32 particle_data[3][3];
+u32 Rnd(void);
+f32 flTan(f32 x);
+s32 fptosi(f32 x);
+s32 screen_in_ck(PLW *wk);
+/* 0x19FB80 screen_in_ck (src/replay.c asm): needs camera globals; host stub says on screen. UNVERIFIED. */
+__attribute__((weak)) s32 screen_in_ck(PLW *wk) { (void)wk; return 1; }
+__attribute__((weak)) void set02_ef_move(PLW *wk) {
+    s8 *st = &M2C_FIELD(wk, s8 *, 0x04);
+    f32 *spd = &M2C_FIELD(wk, f32 *, 0x54), *dec = &M2C_FIELD(wk, f32 *, 0x70);
+    s16 *x = &M2C_FIELD(wk, s16 *, 0x3E), *t = &M2C_FIELD(wk, s16 *, 0x1C);
+    PLW *own = wk->owner;
+    s8 i;
+    f32 b, d;
+    s32 dx;
+    switch (*st) {
+    case 2: Push_work(wk); return;
+    case 0:
+        *st += 1; M2C_FIELD(wk, s8 *, 0x02) = 1;
+        i = M2C_FIELD(wk, s8 *, 0x20);
+        *spd = particle_data[i][0] + (f32)(Rnd() % 3);
+        b = particle_data[i][1];
+        d = b / 10.0f;
+        *dec = d * (f32)(Rnd() % 6) + b;
+        M2C_FIELD(wk, u16 *, 0xAC) = (u16)(Rnd() % 0x1800) -
+                                     (u16)(0x1000 - (s16)(M2C_FIELD(own, u8 *, 0x18B) << 8));
+        M2C_FIELD(wk, u8 *, 0xA4) = M2C_FIELD(own, u8 *, 0x1B6);
+        return;
+    case 1:
+        *t += 1;
+        i = M2C_FIELD(wk, s8 *, 0x20);
+        if (!((f32)*t <= particle_data[i][2])) {
+            *spd -= *dec;
+            if (*spd < 1.0f) { *t = 0; M2C_FIELD(wk, s8 *, 0x02) = 0; *st += 1; return; }
+            M2C_FIELD(wk, f32 *, 0x64) = M2C_FIELD(wk, f32 *, 0x6C) = M2C_FIELD(wk, f32 *, 0x68) = 1.0f - 1.0f / *spd;
+        }
+        if (M2C_FIELD(wk, s8 *, 0xA4) == 0) *x += fptosi(*spd);
+        else *x -= fptosi(*spd);
+        dx = M2C_FIELD(wk, s32 *, 0x90) - *x;
+        if (dx < 0) dx = -dx;
+        M2C_FIELD(wk, s16 *, 0x42) = M2C_FIELD(wk, s32 *, 0x94) +
+            fptosi(flTan(3.1415927f * (f32)M2C_FIELD(wk, u16 *, 0xAC) / 180.0f) * (f32)dx);
+        if (!screen_in_ck(wk)) { M2C_FIELD(wk, s8 *, 0x02) = 0; *st += 1; }
+        return;
+    }
+}
+
 /* Host name for the task loop step over all chains (the PS2 calls Work_move per chain from game_move_sub etc.). */
 void port_work_step(void) {
     s32 c;

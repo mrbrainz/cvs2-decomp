@@ -418,3 +418,11 @@ From the asm (all INCLUDE_ASM; field offsets are PLW/work offsets, names UNVERIF
   Fields: r +0x20 +0x3E +0x54 +0x70 +0x90 +0x94 +0xA4 +0xAC; w +0x02 +0x04 +0x1C +0x3E +0x42 +0x54 +0x64..0x6C
   +0x70 +0xA4 +0xAC. Needs a Rnd stream and screen_in_ck (camera globals) on the host: larger than type00/01.
 - Order for host bodies: motion_float_liner -> type01 -> type00 (needs init tables) -> set02_ef_move.
+
+### Session 55p: set02_ef_move host body (2026-10-25)
+- Weak `set02_ef_move` in port/game/fx_holes.c from the 0x2C2A00 asm (states 0 init / 1 fly / 2 Push_work); particle_data
+  (0x395A40) read from the ELF in slice_dm. `screen_in_ck` (0x19FB80) is a weak stub returning 1: UNVERIFIED (camera globals).
+  slicetest 3,784 -> 3,793 (init fields from scripted Rnd, first fly step both sides, lifetime, off-screen free next step).
+- port/tools/live_args.py now trims calls with more arguments than a same-TU definition (pl_dm01: dm_kuzure(wk, 1),
+  dm_down0(wk, 1)) and NATIVE_CFLAGS adds -Wno-return-mismatch (K&R `s32` with bare `return;`); src/ untouched.
+- Next: game_move_sub's Work_move chain numbers ($a0 before each jal Work_move).
