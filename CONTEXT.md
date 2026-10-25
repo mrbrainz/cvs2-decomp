@@ -19,7 +19,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 ## Status (update at the end of every session)
 - Keep this section to ~5 short lines of current state. Per-session findings go in docs/HISTORY.md and the area docs, not here.
 - Matching: byte-identical build. **6,751 INCLUDE_ASM left** of 11,889 functions (~43.2%). Hand matches: STATUS.md; bulk: tools/automatch.py (NOTES "Batch matching").
-- Mechanics/Data: hit/guard/stun, inputs, grooves, CPU AI, special/super gates, throws, walk ops documented (docs/mechanics.md, docs/chardata.md). Frame data: `tools/framedata.py export --json`, 2,804 moves (Yuri/Iori super last-hit adv incl. Safe Fall / Tactical Recovery, session 52); viewer artifact private v13 (Safe Fall / Tactical Recovery, session 52d). Runtime traces via tools/ee_interp.py; s56: act23 selector paths (12 distinct sites), live low-air gate and body_init redispatch documented.
+- Mechanics/Data: hit/guard/stun, inputs, grooves, CPU AI, special/super gates, throws, walk ops documented (docs/mechanics.md, docs/chardata.md). Frame data: `tools/framedata.py export --json`, 2,804 moves (Yuri/Iori super last-hit adv incl. Safe Fall / Tactical Recovery, session 52); viewer artifact private v13 (Safe Fall / Tactical Recovery, session 52d). Runtime traces via tools/ee_interp.py; s57: real AI walk/reaction timers reach Honda act23; nonfinal round winner-mask / exit+init clears traced with listed stubs (complete game trace UNVERIFIED).
 - Port: all flib shims done; slice tests **3,875/3,875** (s57p chain-only port_game_move_chains with verified order/gates). port_work_step remains generic 0..9; s58p non-work/countdown audit in READINESS: nine direct asm holes; full frame not integrated. `make -C port test` OK. Unverified: real weighted draws. No boot path yet.
 - Port 3D s59c: orphan context-2 interiors / literal-derived patches audited; bounded negative, no owner or wiring (port/FLIB.md).
 - Last updated: 2026-10-25. Detail archived in docs/HISTORY.md "Status archive 2026-10-25".
@@ -47,7 +47,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 |---|---|---|---|---|
 | Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | Codex GPT-6 session 59 2026-10-25 | claimed |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
-| RE | Mechanics docs | docs/mechanics.md | Codex GPT-6 session 57 act23 2026-10-25 | claimed |
+| RE | Mechanics docs | docs/mechanics.md | – | free |
 | Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |
 | Port | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | – | free |
 | Port | Port 3D | port/shims/host_clay.c, host_motion.c | – | free |
