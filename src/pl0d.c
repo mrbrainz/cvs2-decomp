@@ -1128,7 +1128,31 @@ void pl0d_sp0e0(PLW *wk) {
     pl_char_set(wk, 2, 0x2E);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0d", pl0d_sp0e1);
+void pl0d_sp0e1();
+void pl0d_sp0e1(PLW *wk) {
+
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        wk->frm_03 = 0;
+        wk->unk_157 = 1;
+        switch (wk->unk_142) {
+        case 0:
+            wk->vel_x = 0x20000;
+            break;
+        case 1:
+            wk->vel_x = 0x30000;
+            break;
+        case 2:
+            wk->vel_x = 0x40000;
+            break;
+        }
+        wk->acc_x = 0;
+        wk->vel_y = 0x70000;
+        wk->acc_y = -0x5800;
+        rate_x_dir(wk);
+    }
+}
 
 M2C_UNK pl_rate_add(PLW *);
 void pl0d_sp0e2();

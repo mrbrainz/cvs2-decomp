@@ -469,7 +469,28 @@ void pl06_sp4(PLW *wk) {
     pl06_sp4_tbl__551[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp40);
+void pl06_sp40();
+void pl06_sp40(PLW *wk) {
+
+    wk->step += 1;
+    pl_rate_clr();
+    switch (wk->unk_142) {
+    case 0:
+        wk->vel_x = 0x80000;
+        break;
+    case 1:
+        wk->vel_x = 0xA0000;
+        break;
+    case 2:
+        wk->vel_x = 0xA0000;
+        break;
+    }
+    wk->acc_x = 0;
+    rate_x_dir(wk);
+    combo_calc(wk);
+    pl_char_set(wk, 2, wk->unk_142 + 0x21);
+    CpSnd_pl_vo_Req(wk, 0x1C);
+}
 
 void pl06_sp41();
 void pl06_sp41(PLW *wk) {

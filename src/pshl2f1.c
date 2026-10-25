@@ -76,7 +76,16 @@ void pshl2f0_die1(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f0_die2);
 
-INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f0_ers);
+void pshl2f0_ers();
+void pshl2f0_ers(PLW *wk) {
+    PLW *temp_v1;
+
+    temp_v1 = wk->owner;
+    if (--*(u8 *)&temp_v1->unk_1D6 == 0) {
+        temp_v1->shell = 0;
+    }
+    Push_hitck();
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f1_move);
 
@@ -170,7 +179,16 @@ void pshl2f2_die(PLW *wk) {
     hp_owner->shell = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f2_ers);
+void pshl2f2_ers();
+void pshl2f2_ers(PLW *wk) {
+    PLW *temp_v1;
+
+    temp_v1 = wk->owner;
+    if (--*(u8 *)&temp_v1->unk_1D6 == 0) {
+        temp_v1->shell = 0;
+    }
+    Push_hitck();
+}
 
 void pshl2f_init_comn();
 void pshl2f_init_comn(void *arg0, void *arg1, s32 arg2) {

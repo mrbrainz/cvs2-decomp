@@ -345,7 +345,33 @@ INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_sp01);
 
 INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", spike_bound_set);
 
-INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_sp02);
+M2C_UNK pl_rate_dir_x();
+void pl0c_sp02();
+void pl0c_sp02(PLW *wk) {
+
+    if (wk->unk_153 == 0) {
+        pl_rate_dir_x(wk);
+        wk->unk_3C0[0] -= 1;
+        if ((s32) wk->unk_3C0[0] <= 0) {
+            wk->step += 1;
+            switch (wk->unk_142) {
+            case 0:
+                wk->vel_y = 0x60000;
+                break;
+            case 1:
+                wk->vel_y = 0x80000;
+                break;
+            case 2:
+                wk->vel_y = 0xA0000;
+                break;
+            }
+            wk->acc_y = -0x6000;
+        }
+        pl_char_move(wk);
+        return;
+    }
+    spike_bound_set(wk);
+}
 
 void pl0c_sp03();
 void pl0c_sp03(PLW *wk) {

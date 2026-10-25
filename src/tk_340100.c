@@ -36,7 +36,18 @@ INCLUDE_ASM("asm/nonmatchings/tk_340100", entry_move_00340410);
 
 INCLUDE_ASM("asm/nonmatchings/tk_340100", entry_exit_00340C30);
 
-INCLUDE_ASM("asm/nonmatchings/tk_340100", To_Regulation_Exit);
+void To_Regulation_Exit();
+void To_Regulation_Exit(void *arg0, s32 arg1) {
+
+    switch (arg1 & 0xFF) {
+    case 0:
+        M2C_FIELD(arg0, s8 *, 2) = 3;
+        break;
+    case 1:
+        M2C_FIELD(arg0, s8 *, 2) = 4;
+        break;
+    }
+}
 
 M2C_UNK entry_exit_00340C30();
 M2C_UNK entry_init_00340310();

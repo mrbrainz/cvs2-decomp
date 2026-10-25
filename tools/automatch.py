@@ -927,6 +927,69 @@ def sdiv_pow2(code):
     return out
 
 
+def _brace_end(code, i):
+    """Index just past the `}` matching the `{` at code[i]."""
+    d = 0
+    for k in range(i, len(code)):
+        d += {"{": 1, "}": -1}.get(code[k], 0)
+        if d == 0:
+            return k + 1
+    return None
+
+
+def ne_chain_case(code):
+    """m2c's `t = E; v = K0; if (t != C0) { v = K1; if (t != C1) { ... } }` with each path
+    doing `LHS = v;` -> `switch (E) { case C0: LHS = K0; break; ... }` (pl07_sp51, pl06_sp40:
+    target `beqz` + li in the delay slot per case). None if n/a."""
+    m = re.search(r"^(\s+)(\w+) = ([^;\n]+);\n\1(\w+) = ([^;\n]+);\n\1if \(\2 != (\w+)\) \{\n", code, re.M)
+    if not m:
+        return None
+    ind, t, e, v = m.group(1), m.group(2), m.group(3), m.group(4)
+    pairs = [(m.group(6), m.group(5))]
+    pos = m.end()
+    while True:
+        mm = re.compile(r"(\s+)" + v + r" = ([^;\n]+);\n\1if \(" + t + r" != (\w+)\) \{\n").match(code, pos)
+        if not mm:
+            break
+        pairs.append((mm.group(3), mm.group(2))); pos = mm.end()
+    if len(pairs) < 2:
+        return None
+    st = re.search(r"^\s+(.+?) = " + v + r";$", code[m.end():], re.M)
+    if not st:
+        return None
+    lhs = st.group(1)
+    end = _brace_end(code, m.end() - 2)
+    me = re.compile(r" else \{").match(code, end)
+    if me:
+        end = _brace_end(code, me.end() - 1)
+    rest = code[end:]
+    tail = re.match(r"\nblock_\d+:;?\n\s+" + re.escape(lhs) + " = " + v + r";\n\}", rest)
+    if tail:
+        rest = "\n}" + rest[tail.end():]
+    cases = "".join(f"{ind}case {c}:\n{ind}    {lhs} = {k};\n{ind}    break;\n" for c, k in sorted(pairs, key=lambda p: int(p[0], 0)))
+    out = code[:m.start()] + f"{ind}switch ({e}) {{\n{cases}{ind}}}" + rest
+    for x in (t, v):
+        if not re.search(rf"\b{x}\b", re.sub(rf"^\s+[\w ]+ {x};\n", "", out, flags=re.M)):
+            out = re.sub(rf"^\s+[\w ]+ {x};\n", "", out, flags=re.M)
+    return out
+
+
+def u8_dec(code):
+    """`t = X - 1; X = t; if (!(t & 0xFF))` with u8 t on an s8 field -> `if (--*(u8 *)&X == 0)`
+    (pshl*_mov timers: target lbu, m2c's form loads lb). Also `!= 0` / `+ 1`. None if n/a."""
+    pat = re.compile(r"^(\s+)(\w+) = (\w+(?:->\w+|\.\w+|\[\w+\])+) ([-+]) 1;\n\1\3 = \2;\n\1if \((!?)\(\2 & 0xFF\)( != 0)?\) \{", re.M)
+    def rep(m):
+        ind, t, x, op, neg, ne = m.groups()
+        return f"{ind}if ({op}{op}*(u8 *)&{x} {'==' if neg else '!='} 0) {{"
+    out = pat.sub(rep, code)
+    if out == code:
+        return None
+    for t in set(m.group(2) for m in pat.finditer(code)):
+        if not re.search(rf"\b{t}\b", re.sub(rf"^\s+\w+ {t};\n", "", out, flags=re.M)):
+            out = re.sub(rf"^\s+\w+ {t};\n", "", out, flags=re.M)
+    return out
+
+
 def u8_view(code):
     """`(u8) p->f` on an s8 field (PLW 0x3C0 per-character scratch) still loads with lb;
     `(*(u8 *)&p->f)` makes MWCC use lbu (pl0b_appear12, pl11_sp430). None if n/a."""
@@ -1198,7 +1261,7 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
                 if code:
                     code = ctx_decls(code, vdecl, fn)
-                for c in [code] + ([default_last(code), compound(code), field_alias(code), const_store_view(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), u8_tbl_word(code), u8_tbl_word(code, "s16"), goto_return(code), default_else(code), ternary_if(code), hoist_ptr(code), wk_sole_arg(code), ge_gt(code), ge_gt(code, True), goto_tail(code), sink_after_else(code), drop_dup_ret(code), pair_table(code), rec_table(code), fp_protos(code), goto_store_sink(code), goto_dup_stmt(code), flip_cmp(code), sdiv_pow2(code), u8_view(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
+                for c in [code] + ([default_last(code), compound(code), field_alias(code), const_store_view(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), u8_tbl_word(code), u8_tbl_word(code, "s16"), goto_return(code), default_else(code), ternary_if(code), hoist_ptr(code), wk_sole_arg(code), ge_gt(code), ge_gt(code, True), goto_tail(code), sink_after_else(code), drop_dup_ret(code), pair_table(code), rec_table(code), fp_protos(code), goto_store_sink(code), goto_dup_stmt(code), flip_cmp(code), sdiv_pow2(code), u8_view(code), u8_dec(code), ne_chain_case(code), const_args(code, asm_text), trim_args(code, vdecl)] if code else []):
                     if c is None and code is not None:
                         continue
                     if drafts is not None:

@@ -1201,7 +1201,30 @@ block_7:;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp90);
+void pl10_sp90();
+void pl10_sp90(PLW *wk) {
+    PLW *hp_opp = wk->opp;
+
+    wk->step += 1;
+    hp_opp->unk_1CE = 0;
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 0x49);
+    wk->unk_3C4 = 0;
+    switch (wk->unk_142) {
+    case 0:
+        wk->vel_x = 0x8000;
+        break;
+    case 1:
+        wk->vel_x = 0xC000;
+        break;
+    case 2:
+        wk->vel_x = 0x10000;
+        break;
+    }
+    wk->acc_x = 0;
+    wk->acc_y = 0;
+    wk->vel_y = 0;
+}
 
 void pl10_sp91();
 void pl10_sp91(PLW *wk) {

@@ -676,7 +676,33 @@ void pl27_sp61(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl27", pl27_sp62);
+M2C_UNK super_time_set();
+void pl27_sp62();
+void pl27_sp62(PLW *wk) {
+
+    pl_char_move(wk);
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 0;
+        super_time_set(wk);
+        switch (wk->unk_142) {
+        case 0:
+            wk->timer = 0xA;
+            break;
+        case 1:
+            wk->timer = 0x14;
+            break;
+        case 2:
+            wk->timer = 0x1E;
+            break;
+        }
+        wk->vel_x = 0x60000;
+        wk->acc_x = 0;
+        if (wk->dir == 0) {
+            wk->vel_x = -wk->vel_x;
+        }
+    }
+}
 
 void pl27_sp63();
 void pl27_sp63(PLW *wk) {

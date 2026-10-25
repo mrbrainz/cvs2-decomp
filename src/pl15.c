@@ -392,7 +392,32 @@ void pl15_sp20(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0x10);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl15", pl15_sp21);
+void pl15_sp21();
+void pl15_sp21(PLW *wk) {
+
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        ef_jmp_set(wk);
+        CpSnd_cm_vo_Req(wk, 0x3C);
+        switch (wk->unk_142) {
+        case 0:
+            wk->vel_y = 0x60000;
+            break;
+        case 1:
+            wk->vel_y = 0x70000;
+            break;
+        case 2:
+            wk->vel_y = 0x80000;
+            break;
+        }
+        wk->vel_x = 0x18000;
+        wk->acc_x = 0;
+        wk->acc_y = -0x5000;
+        rate_x_dir(wk);
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl15", pl15_sp2_sub);
 
@@ -468,7 +493,28 @@ void pl15_sp4(PLW *wk) {
     pl15_sp4_tbl__626[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl15", pl15_sp40);
+void pl15_sp40();
+void pl15_sp40(PLW *wk) {
+
+    wk->step += 1;
+    super_add(wk, 4);
+    switch (wk->unk_142) {
+    case 0:
+        wk->vel_x = 0x30000;
+        break;
+    case 1:
+        wk->vel_x = 0x40000;
+        break;
+    case 2:
+        wk->vel_x = 0x50000;
+        break;
+    }
+    wk->acc_x = 0;
+    wk->vel_y = -0x36000;
+    wk->acc_y = 0;
+    rate_x_dir(wk);
+    pl_char_set(wk, 2, wk->unk_142 + 0x1E);
+}
 
 void pl15_sp41();
 void pl15_sp41(PLW *wk) {

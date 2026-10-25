@@ -377,7 +377,31 @@ void pl03_sp00(PLW *wk) {
     pl_char_set(wk, 2, (wk->unk_142 * 2) + 0xB);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl03", pl03_sp01);
+void pl03_sp01();
+void pl03_sp01(PLW *wk) {
+
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        ef_jmp_set(wk);
+        switch (wk->unk_142) {
+        case 0:
+            wk->vel_y = 0x80000;
+            break;
+        case 1:
+            wk->vel_y = 0x90000;
+            break;
+        case 2:
+            wk->vel_y = 0xA0000;
+            break;
+        }
+        wk->vel_x = 0x18000;
+        wk->acc_x = 0;
+        wk->acc_y = -0x6000;
+        rate_x_dir(wk);
+    }
+    pl_char_move(wk);
+}
 
 void pl03_sp02();
 void pl03_sp02(PLW *wk) {
