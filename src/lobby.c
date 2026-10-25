@@ -26,7 +26,7 @@ typedef s8  M2C_UNK8;
 typedef s16 M2C_UNK16;
 typedef s32 M2C_UNK32;
 typedef s64 M2C_UNK64;
-M2C_UNK GetRecvDataString(M2C_UNK *, M2C_UNK *);
+M2C_UNK GetRecvDataString();
 extern u8 anser_string[];
 extern u8 recv_work[];
 void Acc_Ans_InvitationAgree();
@@ -1890,7 +1890,7 @@ INCLUDE_ASM("asm/nonmatchings/lobby", read_publicity_data);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", send_publicity_data);
 
-void *GetRecvData8(u8 *arg0, u8 *arg1) {
+void *GetRecvData8(arg0, arg1) u8 *arg0; u8 *arg1; {
     *arg0 = *arg1;
     return arg1 + 1;
 }
@@ -1928,7 +1928,18 @@ INCLUDE_ASM("asm/nonmatchings/lobby", Check_RecvData);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", recv_three_data);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", search_data_get);
+
+#include "common.h"
+#include "plw.h"
+extern u8 call_sign_type;
+extern u8 recv_work[];
+extern s32 VS_USER_COMMENT[];
+extern s32 VS_USER_HANDLE[];
+extern s32 VS_USER_ID;
+
+s32 search_data_get(void) {
+    return GetRecvDataString(VS_USER_COMMENT, GetRecvDataString(VS_USER_HANDLE, GetRecvDataString(&VS_USER_ID, GetRecvData8(&call_sign_type, recv_work))));
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", recv_data_lost);
 
@@ -2049,7 +2060,15 @@ void Send_Ans_ConnectionId(void) {
     Write_Socket((void *)send_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_WarningMessage);
+extern u8 warning_message[];
+extern u8 recv_work[];
+extern s32 warning_message_tag[];
+extern s32 warning_message_timer;
+extern M2C_UNK warning_status;
+
+void Acc_WarningMessage(void) {
+    GetRecvData16(&warning_message_timer, GetRecvDataString((s32 *) warning_message, GetRecvDataString(warning_message_tag, GetRecvData8(&warning_status, recv_work))));
+}
 
 void Send_Ans_WarningMessage();
 void Send_Ans_WarningMessage(void) {
@@ -2738,7 +2757,14 @@ void Acc_PatchHeader(void) {
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PatchData);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PatchPing);
+extern u8 data_ping_platform;
+extern u16 data_ping_number;
+extern u8 data_ping_gamecode;
+extern u8 recv_work[];
+
+void Acc_PatchPing(void) {
+    GetRecvData16(&data_ping_number, GetRecvData8(&data_ping_gamecode, GetRecvData8(&data_ping_platform, recv_work)));
+}
 
 extern u8 crule;
 extern s32 game_version_now;
@@ -2797,7 +2823,17 @@ void Acc_Ans_InvitationAgree(void) {
     GetRecvDataString((void *)anser_string, (void *)recv_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_InvitationButton);
+
+#include "common.h"
+#include "plw.h"
+extern u8 recv_work[];
+extern u8 free_request_num;
+extern u8 invitation_button_string[];
+extern u8 invitation_certify_string[];
+
+void Acc_InvitationButton(void) {
+    GetRecvDataString((u8 *)invitation_certify_string + ((free_request_num - 1) * 0x300), GetRecvDataString((u8 *)invitation_button_string + ((free_request_num - 1) << 7), (s32 *) recv_work));
+}
 
 void Send_Req_InvitationTag();
 void Send_Req_InvitationTag(void) {
@@ -2839,7 +2875,18 @@ void Send_Req_InvitationButton(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RegurationHeader);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RegurationText);
+
+#include "common.h"
+#include "plw.h"
+extern u8 reguration_text_buffer[];
+extern u8 reguration_tag_buffer[];
+extern u8 recv_work[];
+void Acc_RegurationText(s32 arg0) {
+    s32 temp_s0;
+
+    temp_s0 = arg0 & 0xFF;
+    GetRecvDataString(reguration_text_buffer + (temp_s0 * 0x300), GetRecvDataString(reguration_tag_buffer + (temp_s0 << 7), (s32 *) recv_work));
+}
 
 void Acc_RegurationFooter(void) {
 
@@ -2862,7 +2909,12 @@ void Send_RegurationAgree(void) {
     Write_Socket((s32 *) send_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PubInfomation);
+extern u8 recv_work[];
+extern M2C_UNK Read_pub_number;
+
+void Acc_PubInfomation(void) {
+    GetRecvData8(&Read_pub_number, recv_work);
+}
 
 M2C_UNK GetRecvDataString();
 #include "common.h"
