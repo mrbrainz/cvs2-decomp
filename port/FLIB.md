@@ -417,6 +417,20 @@ Session 33 follow-up (2026-10-25; investigation only):
   both attrs, which no on-disc AMO has, so ids 1/6 are unreachable from disc data via this path (dead code in
   practice; now confirmed, see session 56 below).
   A runtime capture would not produce a weighted draw; validate ids 1/6 only against the VU reference.
+  Session 58c indirect-call scan: no additional static caller found for flCreateClayHandle
+  (0x128130) or flPS2CreateClay (0x1282E0). Across 0x100000..<0x3F8000, neither
+  entry address appears as an aligned pointer (also checked low-28-bit encodings).
+  Across code 0x100000..<0x36A000, no LUI plus ADDIU/ORI forms either address using
+  the same base register within the following 16 instructions. The symbol-bounded
+  function scan finds 1,087 JALR sites; none can acquire either target through those
+  literal-pointer / address-materialization forms. Direct J/JAL targets remain only
+  0x1441C8 -> flCreateClayHandle and 0x128270 / 0x129F34 -> flPS2CreateClay.
+  Nearby indirect calls are distinct: flExecuteClay JALR 0x12A0F8 calls descriptor+0x10
+  (AddMatrix), not a creator; AR_set_model JALR 0x1442FC loads plmalloc at
+  0x1442F8. This is a bounded static negative result, not full
+  value-set analysis of all 1,087 calls: computed targets, copied/modified function
+  pointers and runtime registration remain UNVERIFIED. The session-56 direct-path
+  reachability conclusion stands; arbitrary indirect reachability is still open.
 - Shader-key trace (session 56, static): flCreateClayHandle 0x1281A8..0x1281B8 stores clay+4 = src[0],
   clay+8 = src[0xC]; 0x128278 (delay slot of jal flPS2CreateClay) stores clay+0xC = flSystemRenderState.
   flPS2SetShaderParam 0x12A2C0..0x12A2EC: family = clay+0xC & 0xFF000000 (0 / 0x1000000 / 0x6000000),
