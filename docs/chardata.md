@@ -268,3 +268,17 @@ Export 2,804 → 2,804: only these six rows change (`adv_hit_last`, the last box
 - **down_esc_set 0x271980**: routine (1, 0, 0xC), pl_to_clr, 0x140 = 1, 0x181 = 1, clears 0x195/0x184/0x14D/0x14E/0x1FA/0x18F/0x192/0x19A/0x14B, pl_dm_stop, auto_grd_time_set. The knockdown chain ends here; the defender's next state is move routine 0xC, not yet traced for duration.
 - **pl_dm43 +15** (0x1E7 = 1: C P S; table anon_2800 0x3CFF40). Cases: 0 → human holding two punches on the landing tick (0x4F4 & 0x300/0x500/0x600), CPU Rnd&0x3F < 0x1DD and Rnd&1 == 0; 3 → always; 4, 5 → Rnd&1; 1, 2 → never. It adds 0x1B0 += 15 and ef_zanzo_set(4).
 - **What this means for frame data (versus, case 0):** both options are the defender's choice. The +15 only makes the defender get up later, so the exported no-option minimum stays a lower bound for C/P/S defenders. Air recovery for A/N/K defenders cuts the chain at pl_dm42 and can lower the advantage, depending on routine 0xC's length.
+- **Quick rise path (verified):** pl_dm42 → down_esc_set → pl_move_tbl[+5 = 0] = pl_move0 → pl_move0_tbl[+6 = 0xC] = **pl_mv0C**. pl_mv0C0 0x26BB80 lands (land_pos_ck, vel_y < 0), sets anim (0, 0x3E), 0x90 = −0x40000 and rate_x_dir. pl_mv0C1 plays the anim until frm_flags < 0, then sets 0x1C = 6. pl_mv0C2 counts 0x1C down and calls move1_exit_set. The earliest input is on the first pl_dm42 tick (a human two-punch input on any of the 6 ticks; a CPU only on the last, 0x1C == 1).
+- **MIPS check:** `try/session52_quickrise.py` runs the real down_esc_ck/down_esc_set/pl_mv0C0..2/pl_dm43 with Sys+0x182 forced (1 = always quick rise, 3 = always +15). It agrees with `framedata.knockdown_exit(..., quick_rise=True)` and `knockdown_exit(ground_time + 15)` for 96/96 defender × kind pairs. Ryu dm_down: plain exit at 92, quick rise fires on dispatch 35 and exits at 62; +15 exits at 107.
+- **Exported:** `adv_hit_last_quick_rise` and `adv_hit_last_extended` are the minimum over the 48 defenders. `knockdown.quick_rise` / `knockdown.extended` hold the min/max, the grooves and the input. The export goes from 2,804 to 2,804 rows; only the six rows change and meta is unchanged.
+
+| Row | no option | quick rise (A N K) | +15 (C P S) |
+|---|---|---|---|
+| Yuri L | +37 | +9 | +52 |
+| Yuri M | +26 | −2 | +41 |
+| Yuri H | +26 | −2 | +41 |
+| Orochi Iori L | +29 | +1 | +44 |
+| Orochi Iori M | +21 | −7 | +36 |
+| Orochi Iori H | +21 | −7 | +36 |
+
+The viewer artifact (v11) does not show these fields yet.

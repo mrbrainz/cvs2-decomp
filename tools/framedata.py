@@ -971,14 +971,18 @@ DAMAGE_TBL = 0x3CFEF0     # u8 by def+0x187: kind-1 anim set by dm_down_init
 KNOCKDOWN_187 = {0x12: 18, 0x18: 24}  # grounded dm_set_nml_jmp__536: dkihon -> dm_down, pdown -> dm_dpsy
 
 
-def knockdown_exit(dch, launch, ground_time, kind):
+def knockdown_exit(dch, launch, ground_time, kind, quick_rise=False):
     """Defender dispatches of pl_dm40..45 (0x186 = 4: dm_down / dm_dpsy) up to and including
     the one that calls move1_exit_set; dispatch 1 = pl_dm40 (+ pl_dm41 in the same call).
     41: fall (dm_rate_set 0) until land_pos_ck with vel_y < 0, anim 0x14, 6-tick timer (42);
     then dm_rate_set 1 + anim 0x15 bounce (43) until landing, ground timer 0x1B0 += 8, anim 0x16
     (44 counts it down, no move on the tick it ends), anim 0x19 get-up (45) exits on frm_flags < 0.
     Grounded defender on flat ground, no quick rise (down_esc_ck), no 0x1E7 +15 extension.
-    Checked against the original MIPS (try/session51_wakeup.py, all 48 defenders x 2 kinds)."""
+    Checked against the original MIPS (try/session51_wakeup.py, all 48 defenders x 2 kinds).
+    quick_rise: down_esc_ck fires on the first pl_dm42 dispatch (the earliest two-punch input,
+    def +0x1E6 == 1); down_esc_set -> routine (0, 0xC): pl_mv0C0 lands and sets anim (0, 0x3E),
+    pl_mv0C1 plays it until frm_flags < 0, pl_mv0C2 counts 0x1C = 6 and calls move1_exit_set.
+    The pl_dm43 +15 option is ground_time + 15. Both checked by try/session52_quickrise.py."""
     def vec(i):
         o = DM_VECTOR_TBL + 16 * (elf_u16(DM_BOUND_TBL + (2 * launch + i & ~1)) >> 8 * (2 * launch + i & 1) & 0xFF)
         return [struct.unpack("<i", struct.pack("<I", elf_u32(o + 4 * k)))[0] for k in (2, 3)]
@@ -1000,6 +1004,14 @@ def knockdown_exit(dch, launch, ground_time, kind):
                     a.set(0x16)
             a.move()
         elif step == 2:
+            if quick_rise:
+                q = _Anim(dch, 0, 0x3E)
+                q.move()
+                n = 1
+                while not q.b3 & 0x80:
+                    q.move()
+                    n += 1
+                return f + 1 + n + 6
             a.move()
             t -= 1
             if t == 0:
@@ -1126,13 +1138,23 @@ def _freeze_numbers(n, fz, ch):
         return
     rem = n["total"] - last[0]["frame"] - END_FRAMES
     by = {NAMES[d][0]: knockdown_exit(d, a[0x0A], a[0x1C], kind) - 1 - rem for d in range(len(NAMES))}
+    qr = {NAMES[d][0]: knockdown_exit(d, a[0x0A], a[0x1C], kind, quick_rise=True) - 1 - rem
+          for d in range(len(NAMES))}
+    ext = {NAMES[d][0]: knockdown_exit(d, a[0x0A], a[0x1C] + 15, kind) - 1 - rem for d in range(len(NAMES))}
     n["adv_hit_last"] = last[0]["adv_hit"] = min(by.values())
+    n["adv_hit_last_quick_rise"] = min(qr.values())
+    n["adv_hit_last_extended"] = min(ext.values())
     n["knockdown"] = {"reaction": {18: "dm_down", 24: "dm_dpsy"}[kind], "def_0x187": kind,
                       "launch": a[0x0A], "ground_time": a[0x1C] + 8,
                       "adv_hit_last": {"min": min(by.values()), "max": max(by.values()), "by_defender": by},
-                      "assumes": "grounded defender, flat ground, every hit connects; no quick rise "
-                                 "(down_esc_ck 0x271820 in pl_dm42) and no +15 ground-time extension "
-                                 "(pl_dm43, def +0x1E7 == 1); original-MIPS check try/session51_wakeup.py"}
+                      "quick_rise": {"min": min(qr.values()), "max": max(qr.values()),
+                                     "grooves": "A N K (def +0x1E6)",
+                                     "input": "two punches on the first pl_dm42 tick (earliest; CPU only on the last)"},
+                      "extended": {"min": min(ext.values()), "max": max(ext.values()),
+                                   "grooves": "C P S (def +0x1E7)", "input": "two punches held on landing (pl_dm43 +15)"},
+                      "assumes": "grounded defender, flat ground, every hit connects; adv_hit_last = no option; "
+                                 "versus Sys+0x182 == 0 (training sets other cases); original-MIPS checks "
+                                 "try/session51_wakeup.py, try/session52_quickrise.py"}
 
 
 def _box_timeline(ch, trace):

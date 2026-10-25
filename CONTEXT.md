@@ -19,7 +19,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 ## Status (update at the end of every session)
 - Keep this section to ~5 short lines of current state. Per-session findings go in docs/HISTORY.md and the area docs, not here.
 - Matching: byte-identical build. **6,830 INCLUDE_ASM left** of 11,889 functions (~42.5%). Hand matches: STATUS.md; bulk: tools/automatch.py (NOTES "Batch matching").
-- Mechanics/Data: hit/guard/stun, inputs, grooves, CPU AI, special/super gates, throws, walk ops documented (docs/mechanics.md, docs/chardata.md). Frame data: `tools/framedata.py export --json`, 2,804 moves (Yuri/Iori super last-hit on-hit adv from the knockdown chain, session 51); viewer artifact private v11 (knockdown details, session 51b). Runtime traces via tools/ee_interp.py.
+- Mechanics/Data: hit/guard/stun, inputs, grooves, CPU AI, special/super gates, throws, walk ops documented (docs/mechanics.md, docs/chardata.md). Frame data: `tools/framedata.py export --json`, 2,804 moves (Yuri/Iori super last-hit adv incl. quick rise / +15 options, session 52); viewer artifact private v11 (knockdown details, session 51b). Runtime traces via tools/ee_interp.py.
 - Port: all flib shims done and tested on real data; `make -C port slicetest` 3,638/3,638; `make -C port nativeall` builds all 570 TUs. Unverified: real weighted draws. No boot path yet (port/READINESS.md section 6).
 - Last updated: 2026-10-25. Detail archived in docs/HISTORY.md "Status archive 2026-10-25".
 
@@ -28,7 +28,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 2. Port feasibility: read-only survey of static recompilation (PS2Recomp-style) + boot call graph to a first title frame.
 3. Port: validate a weighted/toon draw, context-2 ramp, mixed-scene depth (port/FLIB.md); next holes ef_hit_comn, hit_efct_set, ef_ikari_set.
 4. PLW cleanup after matching pauses: M2C_FIELD -> members, 0x3C0-0x3FF unions, byte-identical.
-5. RE/Data: ee_interp keep_pw consumer + 0B00 emitters, 0223 runtime lifetime, Kyo input paths in viewer (docs/mechanics.md, docs/chardata.md).
+5. Data: republish viewer with adv_hit_last_quick_rise/_extended (s52). RE/Data: ee_interp keep_pw consumer + 0B00 emitters, 0223 runtime lifetime, Kyo input paths in viewer (docs/mechanics.md, docs/chardata.md).
 
 ## Token budget (all sessions; plan limits are shared across every session)
 - Check usage at the start and after each milestone (Claude: `get_usage`). At >=70% of the 5-hour limit or context: commit and write the HISTORY handoff now, then continue. At >=85%: finish the current step, hand off, stop. Don't start a new sub-task.
@@ -47,7 +47,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 | Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | Claude Opus 5.5 s52 2026-10-25 | claimed |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
-| Data | Frame data | tools/framedata.py, docs/chardata.md | Claude Opus 5.5 s52 2026-10-25 | claimed |
+| Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |
 | Port | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | – | free |
 | Port | Port 3D | port/shims/host_clay.c, host_motion.c | – | free |
 | Port | Port audio | port/shims/host_snd.c | – | free |
