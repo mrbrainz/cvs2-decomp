@@ -506,8 +506,16 @@ def frame_numbers(summ, stun, code=None):
     rem = t - s0 - ADV_EXTRA
     n = {"startup": s0 + 1, "active": e0 - s0, "recovery": t - e0 + END_FRAMES, "total": t + END_FRAMES,
          "str": st, "hitstun": hs, "blockstun": gs, "adv_hit": hs - rem, "adv_block": gs - rem, "adv_counter": None}
-    if st < 3 and kd == 0:  # dm_set_h_back: counter hit (def+0x15F) -> str 0x22 + st
+    air = code.get("air_btn") if code else None
+
+    def hit_str(bst, bkd):  # dm_set_h_back (hit only): airborne attacker (+0x157) -> 0x20 / 0
+        return (0x20 if air == 0 else 0) if air is not None and bst < 3 and bkd == 0 else bst
+    hs = stun[hit_str(st, kd)][0]
+    n["hitstun"], n["adv_hit"] = hs, hs - rem
+    if st < 3 and kd == 0 and air is None:  # dm_set_h_back: counter hit (def+0x15F) -> str 0x22 + st
         n["adv_counter"] = stun[0x22 + st][0] - rem
+    elif air is not None and st < 3 and kd == 0:  # 0x20 / 0 then go through the counter switch
+        n["adv_counter"] = (hs if air == 0 else stun[0x22][0]) - rem
     boxes, prev = [], None
     for b0, b1, bst, bkd, ai, grp in act:
         if prev and prev[4] == ai and prev[1] == b0:
@@ -517,7 +525,7 @@ def frame_numbers(summ, stun, code=None):
         if bst < 63:
             r = t - b0 - ADV_EXTRA
             boxes.append({"frame": b0 + 1, "atk": ai, "str": bst, "new_hit": bool(new),
-                          "adv_hit": stun[bst][0] - r, "adv_block": stun[bst][1] - r})
+                          "adv_hit": stun[hit_str(bst, bkd)][0] - r, "adv_block": stun[bst][1] - r})
         prev = (b0, b1, bst, bkd, ai, grp)
     n["hits"] = sum(x["new_hit"] for x in boxes)
     n["boxes"] = boxes
@@ -638,7 +646,8 @@ def _code_driven():
     # Guile fb+LK (pl03_nml_k00 str 0, lever_act & 0xC, 0x1B5 == 0): step 5 = pl03_nml_k05
     # jumps (vel 4.0/3.0, acc_y -0x8000) on frm_03; k06 lands into anim 3/0x22, then step 4
     out[(3, 3, 0x21)] = {"total": guile_hop_total(3, 3, 0x21, 0x40000, 0x30000, -0x8000, 0x22),
-                         "why": "jump on frm_03 + landing anim 0x22 (pl03_nml_k05/k06)"}
+                         "air_btn": 0,  # k05 sets 0x157 on frame 3, box frames 7-11; LK (0x142 = 0)
+                         "why": "jump on frm_03 + landing anim 0x22 (pl03_nml_k05/k06); hit str 0x20 (airborne LK, dm_set_h_back)"}
     # Ryu Shoryuken (pl00_sp00 vel/acc by strength 0x142, landing anim 2/(3 + str))
     # Same 4-step handler (sp0_tbl ends in pl_suki_move): Ken pl01_sp00 (own speeds), Akuma
     # pl0d_sp000, Evil Ryu pl0f_sp000, Shin Akuma pl2d_sp000 (Ryu's speeds)
