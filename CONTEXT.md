@@ -28,7 +28,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 2. Port feasibility: read-only survey of static recompilation (PS2Recomp-style) + boot call graph to a first title frame.
 3. Port: validate a weighted/toon draw, context-2 ramp, mixed-scene depth (port/FLIB.md); next holes ef_hit_comn, hit_efct_set, ef_ikari_set.
 4. PLW cleanup after matching pauses: M2C_FIELD -> members, 0x3C0-0x3FF unions, byte-identical.
-5. RE/Data: CS_Train_Work+6 menu labels; ee_interp keep_pw consumer + 0B00 emitters, 0223 runtime lifetime, Kyo input paths in viewer (docs/mechanics.md, docs/chardata.md).
+5. RE/Data: ee_interp keep_pw consumer + 0B00 emitters, 0223 runtime lifetime, Kyo input paths in viewer (docs/mechanics.md, docs/chardata.md).
 
 ## Token budget (all sessions; plan limits are shared across every session)
 - Check usage at the start and after each milestone (Claude: `get_usage`). At >=70% of the 5-hour limit or context: commit and write the HISTORY handoff now, then continue. At >=85%: finish the current step, hand off, stop. Don't start a new sub-task.
