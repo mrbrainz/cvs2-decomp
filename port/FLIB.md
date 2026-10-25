@@ -406,6 +406,10 @@ Session 33 follow-up (2026-10-25; investigation only):
   size 0x9518, top-level chunk sizes extend beyond that); validate individual chunks against the blob.
   Successful decompression alone is not evidence of a meaningful container. No real weighted/toon fixture found;
   arbitrary unaligned data, other compression schemes and runtime-generated models remain UNVERIFIED.
+- Session 54c re-scan (2026-10-25): `tools/clay.py info N` over raw AFS entries 0..517 parses 71 AMO files /
+  4,261 models; 0 carry weight 0x10000 or matrix-index 0x20000. AMO has no shader id field (the shader is picked
+  by code via flPS2SetShaderParam 0x12A2C0), and both id 1 and id 6 (incl. its toon ramp C) need format-8 weighted
+  input, so no on-disc model can drive either id. No ids exercised on real data; claytest unchanged.
 - Context 2 is order-dependent, with an additional reset missed previously: `flFlip` 0x135B6C..0x135BA4
   sends `giftag_reset_tbl__94` (0x3806F0); A+D at 0x380720 writes TEST_2 = 0x7000F (ZTST GREATER,
   not GEQUAL). The table has no ALPHA_2 or TEX1_2 write. Thus an earlier additive chain establishes
