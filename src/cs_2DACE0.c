@@ -268,7 +268,29 @@ void CS_PauseMove022(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw02);
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove03);
+void CS_PauseMove030();
+void CS_PauseMove031();
+extern s32 CS_PauseDraw03[];
+void CS_PauseMove032();
+
+void CS_PauseMove03(void *arg0) {
+    s8 temp_v1;
+
+    temp_v1 = M2C_FIELD(arg0, s8 *, 0xD);
+    switch (temp_v1) {
+    case 0:
+    default:
+        CS_PauseMove030();
+        break;
+    case 1:
+        CS_PauseMove031();
+        break;
+    case 2:
+        CS_PauseMove032();
+        break;
+    }
+    SysTransSet(CS_PauseDraw03);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", key_cfg_ld);
 
