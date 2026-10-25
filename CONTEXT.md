@@ -18,7 +18,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 
 ## Status (update at the end of every session)
 - Matching: byte-identical build. **6,962 INCLUDE_ASM left** (`git grep -c INCLUDE_ASM -- src`, summed). Hand-matched list: STATUS.md. Bulk matching: tools/automatch.py (NOTES "Batch matching").
-- Mechanics RE: hit/guard/stun pipeline, input words, grooves (complete), CPU AI script interpreter + difficulty, special/super gates, meter conds, attack words, evade classes, walk ops (docs/mechanics.md; em_dump.py labels moves). Frame data: `tools/framedata.py export --json` (2,795 moves; DP handlers for 9 characters, deepest-hit jump-normal model), viewer artifact (private, Claude).
+- Mechanics RE: hit/guard/stun pipeline, input words, grooves (complete), CPU AI script interpreter + difficulty, special/super gates (all 48 dump headers), meter conds, attack words, numbered evade classes, walk ops, screen-bound/throw fields (docs/mechanics.md; em_dump.py labels moves). Frame data: `tools/framedata.py export --json` (2,795 moves; DP handlers for 9 characters, deepest-hit jump-normal model), viewer artifact (private, Claude).
 - Port: flib shims for memory/files/math/pad/memcard/render/textures/2D draw (+fog)/sprite sets/clay+VU1 (all variants incl. specular pass 2)/motion sets/audio are done and tested on real data. Native game C: `make -C port slicetest` runs src/dm.c + src/pl_266FC0.c on arm64 (dm_data_set end to end, 1,361 checks); `make -C port nativeall` compiles all 570 TUs natively (tools/live_args.py fixes live-$a0 0-arg calls). No boot path yet; ~7k functions are still asm (trap stubs in the port). See port/READINESS.md section 6.
 - Last updated: 2026-10-25.
 
@@ -27,7 +27,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 2. Port feasibility: static recompilation of the remaining MIPS (PS2Recomp-style) linked with the shims; map the boot call graph to a first title-screen frame. Read-only survey first.
 3. Port: clay top-byte-0 weighted (k235) programs param_xxxx_0004 (top-byte 1/6 done); hit_back_sub needs matching for the next native slice.
 4. PLW cleanup (after matching sweeps pause): M2C_FIELD -> PLW members, 0x3C0-0x3FF per-character scratch unions, byte-identical.
-5. Frame data: Terry Rising Tackle (pl12_sp21/22 are asm), Yuri/Kyo DP handlers, air specials with the airborne hit rule (docs/chardata.md session 28).
+5. Mechanics/frame data: CPU jump kind 0xFF00 attack-suppression hypothesis remains UNVERIFIED (docs/mechanics.md session 30); Terry Rising Tackle (pl12_sp21/22 asm), Yuri/Kyo DP handlers, airborne hit rule (docs/chardata.md session 28).
 
 ## Open decisions (ask the user)
 - SDK/CRI ADX libraries stay as asm for matching (ee-gcc 2.9-ee-991111 -O2 -G0 matches them; GCC ninja rule possible, not planned). Parked branches: claude/amazing-fermat-4f2dc5 (newlib/libgcc), claude/pensive-bohr-a48fc4 (ADX probe).
@@ -38,13 +38,13 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 |---|---|---|---|
 | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies | GPT-6/session 30 2026-10-25 | claimed |
 | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
-| Mechanics docs | docs/mechanics.md | Codex/session 30 2026-10-25 | claimed |
+| Mechanics docs | docs/mechanics.md | – | free |
 | Frame data | tools/framedata.py, docs/chardata.md | Codex/session 31 2026-10-25 | claimed |
 | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | – | free |
 | Port 3D | port/shims/host_clay.c, host_motion.c | Codex/session 32 2026-10-25 | claimed |
 | Port audio | port/shims/host_snd.c | – | free |
 | Port game slice / build | port/game/, port/tools/, port/Makefile | Codex/session 32 2026-10-25 | claimed |
-| Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, em_dump.py, docs/assets.md | Codex/session 30 2026-10-25 (tools/em_dump.py only) | claimed |
+| Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, em_dump.py, docs/assets.md | – | free |
 Set Owner to `model/session name + date`, Status to `claimed`; reset to `–`/`free` when committed. Read-only work needs no claim.
 
 ## Hard rules
