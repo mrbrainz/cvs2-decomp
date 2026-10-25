@@ -396,7 +396,27 @@ void pl22_sp10(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl22", pl22_sp11);
+void pl22_sp11(PLW *wk);
+void pl22_sp11(PLW *wk) {
+    s8 temp_v1;
+
+    pl_char_move(wk);
+    temp_v1 = wk->frm_03;
+    if (temp_v1 != 0) {
+        if ((s8) temp_v1 == 2) {
+            wk->frm_03 = 0;
+            pshl22_set(wk, 7);
+            (*(u8 *)&wk->unk_1D6)++;
+        } else {
+            wk->frm_03 = 0;
+            pshl22_set(wk, 0);
+            (*(u8 *)&wk->unk_1D6)++;
+        }
+    }
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+    }
+}
 
 extern void (*pl22_sp2_tbl__477[])();
 void pl22_sp2();
@@ -492,7 +512,32 @@ void pl22_sp32(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl22", pl22_sp33);
+void pl22_sp33(PLW *wk);
+void pl22_sp33(PLW *wk) {
+    s8 temp_v1;
+    s8 temp_v1_2;
+
+    pl_char_move(wk);
+    temp_v1 = (s8) wk->frm_flags;
+    if (temp_v1 < 0) {
+        pl_to_normal(wk);
+        return;
+    }
+    if (temp_v1 == 0) {
+        temp_v1_2 = wk->frm_03;
+        if (temp_v1_2 != 0) {
+            if ((s8) temp_v1_2 == 1) {
+                wk->frm_03 = 0;
+                pshl22_set(wk, (wk->unk_142 + 1) & 0xFF);
+                (*(u8 *)&wk->unk_1D6)++;
+            } else {
+                wk->frm_03 = 0;
+                pshl22_set(wk, (wk->unk_142 + 4) & 0xFF);
+                (*(u8 *)&wk->unk_1D6)++;
+            }
+        }
+    }
+}
 
 extern void (*pl22_sp4_tbl__561[])();
 void pl22_sp4();

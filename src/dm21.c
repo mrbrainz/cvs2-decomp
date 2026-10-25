@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+extern struct { s16 timer; s8 pad[4]; s8 fade; s8 voice; } dm21_cam_tbl[];
 s32 Push_work();
 void dm21_work_mov01();
 
@@ -22,7 +23,7 @@ INCLUDE_ASM("asm/nonmatchings/dm21", dm21_init);
 
 M2C_UNK dm21_work_set();
 M2C_UNK ending_sl_vo_init(M2C_UNK, M2C_UNK, M2C_UNK);
-extern u8 dm21_cam_tbl[];
+
 void dm21_wait();
 void dm21_wait(void) {
     s8 temp_v0;
@@ -31,7 +32,7 @@ void dm21_wait(void) {
         Sys->unk_000[7] += 1;
         dm21_work_set();
         screen_fade_set(-1, 0x14, 0);
-        temp_v0 = *(dm21_cam_tbl + 7 + (M2C_FIELD(Sys, s16 *, 0x12) * 8));
+        temp_v0 = dm21_cam_tbl[M2C_FIELD(Sys, s16 *, 0x12)].voice;
         if (temp_v0 >= 0) {
             CpSnd_sl_vo_Req(temp_v0 & 0xFF, 8, 0);
         }
@@ -40,7 +41,40 @@ void dm21_wait(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm21", dm21_move);
+M2C_UNK ending_sl_vo_move();
+void dm21_move(PLW *wk);
+void dm21_move(PLW *wk) {
+    s32 uninit_a0;
+    SYS *var_a0;
+    s16 temp_v1;
+    s8 temp_v1_2;
+
+    var_a0 = Sys;
+    temp_v1 = M2C_FIELD(var_a0, s16 *, 0x14) - 1;
+    M2C_FIELD(var_a0, s16 *, 0x14) = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        M2C_FIELD(Sys, s16 *, 0x12) = (s16) (M2C_FIELD(Sys, s16 *, 0x12) + 1);
+        M2C_FIELD(Sys, s16 *, 0x14) = (s16) dm21_cam_tbl[M2C_FIELD(Sys, s16 *, 0x12)].timer;
+        if (dm21_cam_tbl[M2C_FIELD(Sys, s16 *, 0x12)].fade != 0) {
+            screen_fade_set(-1, 0x14, 1);
+            ending_sl_vo_init(0, 2, 0x14);
+        }
+        temp_v1_2 = dm21_cam_tbl[M2C_FIELD(Sys, s16 *, 0x12)].voice;
+        if (temp_v1_2 >= 0) {
+            CpSnd_sl_vo_Req(temp_v1_2 & 0xFF, 8, 0);
+        }
+        var_a0 = (SYS *) M2C_FIELD(Sys, s16 *, 0x14);
+        if (var_a0 == (SYS *)-1) {
+            Sys->unk_000[7] += 1;
+            return;
+        }
+        goto block_7;
+    }
+block_7:
+    ending_sl_vo_move();
+    dm21_cam_move();
+    dm21_mes_move();
+}
 
 M2C_UNK CpSnd_sl_vo_Req(M2C_UNK, M2C_UNK, M2C_UNK);
 void dm21_exit();

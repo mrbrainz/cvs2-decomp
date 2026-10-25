@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pshl27_hosei(PLW *wk);
 void pshl27_char_set();
 void pshl27_01_die();
 extern void (*pshl27_00_03_tbl__146[])();
@@ -688,7 +689,18 @@ s32 pet_sp_hisyo_ck(PLW *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_hosei);
+extern struct { s16 x; s16 y; } hosei_tbl__734[];
+void pshl27_hosei(PLW *wk) {
+    PLW *temp_v1;
+
+    temp_v1 = wk->owner->opp;
+    if (wk->dir == 0) {
+        temp_v1->pos_x = wk->pos_x + hosei_tbl__734[temp_v1->unk_001].x;
+    } else {
+        temp_v1->pos_x = wk->pos_x - hosei_tbl__734[temp_v1->unk_001].x;
+    }
+    temp_v1->pos_y = wk->pos_y - hosei_tbl__734[temp_v1->unk_001].y;
+}
 
 extern void (*pshl27_00_die_tbl__742[2])();
 void pshl27_00_die();

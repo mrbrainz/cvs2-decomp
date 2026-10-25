@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+extern struct { s16 timer; s8 fade; s8 voice; } dm25_time_tbl[];
 extern void (*dm25_work_move_jp__141[])();
 void dm25_work_move();
 void dm25_work_mov00();
@@ -30,7 +31,7 @@ s32 Dm25_set(void) {
 INCLUDE_ASM("asm/nonmatchings/dm25", dm25_init);
 
 M2C_UNK dm25_work_set();
-extern u8 dm25_time_tbl[];
+
 void dm25_wait();
 void dm25_wait(void) {
     s8 temp_v1;
@@ -42,14 +43,46 @@ void dm25_wait(void) {
         sdStreamStopN();
         CpSnd_stream_play(0x20);
         M2C_FIELD(Sys, s16 *, 0xC) = 1;
-        temp_v1 = *(dm25_time_tbl + 3 + (M2C_FIELD(Sys, s16 *, 0xE) * 4));
+        temp_v1 = dm25_time_tbl[M2C_FIELD(Sys, s16 *, 0xE)].voice;
         if (temp_v1 >= 0) {
             CpSnd_sl_vo_Req(temp_v1 & 0xFF, 8, 0);
         }
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm25", dm25_move);
+M2C_UNK ending_sl_vo_move();
+void dm25_move(PLW *wk);
+void dm25_move(PLW *wk) {
+    s32 uninit_a0;
+    SYS *var_a0;
+    s16 temp_v1;
+    s8 temp_v1_2;
+
+    var_a0 = Sys;
+    temp_v1 = M2C_FIELD(var_a0, s16 *, 0x14) - 1;
+    M2C_FIELD(var_a0, s16 *, 0x14) = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        M2C_FIELD(Sys, s16 *, 0xE) = (s16) (M2C_FIELD(Sys, s16 *, 0xE) + 1);
+        M2C_FIELD(Sys, s16 *, 0x14) = (s16) dm25_time_tbl[M2C_FIELD(Sys, s16 *, 0xE)].timer;
+        if (dm25_time_tbl[M2C_FIELD(Sys, s16 *, 0xE)].fade != 0) {
+            screen_fade_set(-0xEFEFF0, 0x14, 1);
+            ending_sl_vo_init(0, 5, 0x14);
+        }
+        temp_v1_2 = dm25_time_tbl[M2C_FIELD(Sys, s16 *, 0xE)].voice;
+        if (temp_v1_2 >= 0) {
+            CpSnd_sl_vo_Req(temp_v1_2 & 0xFF, 8, 0);
+        }
+        var_a0 = (SYS *) M2C_FIELD(Sys, s16 *, 0x14);
+        if (var_a0 == (SYS *)-1) {
+            Sys->unk_000[7] += 1;
+            return;
+        }
+        goto block_7;
+    }
+block_7:
+    ending_sl_vo_move();
+    dm25_mes_move();
+}
 
 M2C_UNK CpSnd_sl_vo_Req(M2C_UNK, M2C_UNK, M2C_UNK);
 void dm25_exit();

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 
 void ef_nagenuke_public(s32, s32, s32, s32);
 void ef_nagenuke_set();
@@ -24,7 +25,19 @@ INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_tame_set);
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_tame_move);
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C58E0", ef_tame_pos_set);
+extern struct { s16 x; s16 y; } pl_tame_pos_tbl[];
+void ef_tame_pos_set(void *arg0);
+void ef_tame_pos_set(void *arg0) {
+    void *temp_a3;
+
+    temp_a3 = M2C_FIELD(arg0, void **, 0x18);
+    if (M2C_FIELD(temp_a3, s8 *, 0xA4) == 0) {
+        M2C_FIELD(arg0, s16 *, 0x3E) = M2C_FIELD(temp_a3, s16 *, 0x3E) + pl_tame_pos_tbl[M2C_FIELD(temp_a3, s8 *, 1)].x;
+    } else {
+        M2C_FIELD(arg0, s16 *, 0x3E) = M2C_FIELD(temp_a3, s16 *, 0x3E) - pl_tame_pos_tbl[M2C_FIELD(temp_a3, s8 *, 1)].x;
+    }
+    M2C_FIELD(arg0, s16 *, 0x42) = (s16) (M2C_FIELD(temp_a3, s16 *, 0x42) + pl_tame_pos_tbl[M2C_FIELD(arg0, s8 *, 1)].y);
+}
 
 typedef long long s64;
 typedef unsigned long long u64;
