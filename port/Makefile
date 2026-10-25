@@ -112,7 +112,8 @@ $(BUILD)/snd_test: tools/snd_test.c $(BUILD)/libport_shims.a
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all report stubs test claytest smoke spritetest motiontest sndtest setest clean
+.SECONDARY:
+.PHONY: nativeall all report stubs test claytest smoke spritetest motiontest sndtest setest clean
 
 # Native game slice (64-bit host, real data): src/dm.c damage/reaction/guard path and pl_266FC0's dm_rate_set
 # on the ELF's atck_level_tbl, dm_bound_tbl and dm_vector_tbl.
@@ -125,9 +126,22 @@ SLICE_DM_OBJS := $(BUILD)/native/dm.o $(BUILD)/native/pl_266FC0.o $(BUILD)/nativ
 $(NATIVE_INC)/plw_offmap.c: tools/host_headers.py ../include/plw.h ../include/m2c.h
 	$(PY) tools/host_headers.py ../include $(NATIVE_INC)
 
-$(BUILD)/native/%.o: ../src/%.c $(NATIVE_INC)/plw_offmap.c
+# tools/live_args.py: 0-arg calls that relied on the live $$a0 (pl_to_sit(), sleep_param_set()) get the
+# caller's first parameter; the copy keeps #line so diagnostics point at ../src.
+$(BUILD)/native/src/%.c: ../src/%.c tools/live_args.py
+	$(PY) tools/live_args.py ../src $< $@
+
+$(BUILD)/native/%.o: $(BUILD)/native/src/%.c $(NATIVE_INC)/plw_offmap.c
 	@mkdir -p $(dir $@)
 	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
+
+# Native compile of every TU (no link): `make nativeall` lists the TUs that still fail on the host.
+nativeall: $(NATIVE_INC)/plw_offmap.c
+	@mkdir -p $(BUILD)/native/all; fail=0; n=0; \
+	for f in ../src/*.c; do b=$$(basename $$f .c); n=$$((n+1)); \
+	  $(PY) tools/live_args.py ../src $$f $(BUILD)/native/all/$$b.c && \
+	  $(CC) $(NATIVE_CFLAGS) -c $(BUILD)/native/all/$$b.c -o $(BUILD)/native/all/$$b.o 2>$(BUILD)/native/all/$$b.err \
+	  || { fail=$$((fail+1)); echo "FAIL $$b"; }; done; echo "nativeall: $$((n-fail))/$$n TUs compile"
 
 $(BUILD)/native/slice_dm.o: tests/slice_dm.c $(NATIVE_INC)/plw_offmap.c
 	@mkdir -p $(dir $@)

@@ -15,6 +15,7 @@ void dm_set_nml(PLW *wk);
 void dm_set_h_back(PLW *wk);
 s32 grd_enable_ck(PLW *wk, PLW *atk, ATKBOX *ab);
 void dm_rate_set(PLW *wk, s32 kind);
+void pl_sleep_set(PLW *wk);
 int port_plw_ps2_off(int host_off);
 
 /* Data owned by asm/.data in the PS2 build. */
@@ -268,6 +269,19 @@ int main(int argc, char **argv) {
         printf("dm_rate_set: %d upward launch entries; kind 0, 0x18B=1: vel %X/%X acc %X/%X\n", up,
                dm_vector_tbl[dm_bound_tbl[2]][0], dm_vector_tbl[dm_bound_tbl[2]][2],
                dm_vector_tbl[dm_bound_tbl[2]][1], dm_vector_tbl[dm_bound_tbl[2]][3]);
+    }
+
+    /* 9. pl_sleep_set: src calls sleep_param_set() with no args (live $a0 on the PS2);
+       tools/live_args.py passes wk, so the state words land on the same PLW, then pl_char_set (hole). */
+    {
+        PLW *o = &player_work[0];
+        setup(1); d->step = 7;
+        hole_allowed = "pl_char_set"; hole_calls = 0;
+        pl_sleep_set(d);
+        CHECK(d->unk_004 == 1 && d->unk_005 == 6 && d->unk_006 == 0 && d->step == 0 && d->unk_1D4[0] == 1 && hole_calls == 1,
+              "sleep: %d/%d/%d step %d 1D4 %d calls %d", d->unk_004, d->unk_005, d->unk_006, d->step, d->unk_1D4[0], hole_calls);
+        CHECK(o->unk_004 == 0 && o->unk_005 == 0, "sleep wrote the other PLW");
+        hole_allowed = NULL;
     }
 
     printf("slice_dm: %d/%d checks passed (sizeof(PLW) host 0x%X, PS2 0x5D0)\n", checks - fails, checks, (unsigned)sizeof(PLW));
