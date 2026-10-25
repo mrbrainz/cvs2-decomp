@@ -470,6 +470,23 @@ Session 37 descriptor / ordering audit (2026-10-25; no host behaviour changes):
   register writes, ZBUF formats and mixed sprite/board/clay XYZ lanes through the first toon ramp.
 
 
+Session 44 GS-capture audit (2026-10-25; resumes s42; scratch try/session44_trace.py / session44_fog.py parse PCSX2
+`.gs.zst` dumps: zstd, header, GS state v9, GIF stream; PCSX2 sources used only as a format reference):
+- Three real-game dumps (`..._20261025113152/113249/113337`). PRE GIF tags seen: 0x5C REGS 0x412 NREG 3 (376 tags,
+  113249: the format-0 clay base batch, no fog), 0x7C REGS 0x412 (288 tags, 113337: 0x5C | FGE, i.e. ConvClayData's
+  fog OR for state & 0x18000 == 0x8000) and 0x7D REGS 0x412 (362 tags, 113337: same with PRIM type 5, fan;
+  source UNVERIFIED). Context 2 is never drawn: no PRIM with CTXT (0x200) and no ALPHA_2 write in any dump; the only
+  TEST_2 writes are 0x70000 / 0x0 (flip/init). So **no 0x24C specular pass-2 packet (VU 1007 tag) was captured**;
+  param_0007's pass 2 (host: spec_ctx {0x80_00000029, 0x5000F}, PRIM 0x24C from the ELF chain 0x36D8B8) remains
+  ELF-derived only. Context-1 sequence per frame: TEST_1 0x70000/0x30000/0x5000F/0x3200F, ALPHA_1 0x44 ->
+  0x80_000000A8.
+- Fog is live in a 3D scene: 113337 XYZF2 F bytes (w lane bits 4-11) for PRIM 0x7C take 235 distinct values
+  0..255 (6,788 vertices at 255 = unfogged); 0x5C batches carry F = 0. Matches the host's 0x8000 F =
+  clamp((end - S.w) * k * 255) path in shape; per-vertex numerical agreement with flFogStart/End and FOGCOL (not
+  written in the stream; initial-state value not decoded) is UNVERIFIED.
+- Next evidence: a dump of a scene that selects key 0x106 (state 2 = 1, material type 2) to confirm PRIM 0x24C and
+  the context-2 triple.
+
 Host (host_clay.c, FLClay/FLMLClay in port_gfx.h, native pointers): handle table, copy/in-place, material list,
 texture list and the flags 2/4 behaviour follow the asm; shader select as above (create/re-create fail without a
 descriptor). Draw = the VU1 programs in C (vu1_matrices/vu1_material/vu1_vertex, clip_draw, clay_draw): the four
