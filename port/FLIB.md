@@ -484,6 +484,10 @@ Session 44 GS-capture audit (2026-10-25; resumes s42; scratch try/session44_trac
   0..255 (6,788 vertices at 255 = unfogged); 0x5C batches carry F = 0. Matches the host's 0x8000 F =
   clamp((end - S.w) * k * 255) path in shape; per-vertex numerical agreement with flFogStart/End and FOGCOL (not
   written in the stream; initial-state value not decoded) is UNVERIFIED.
+- Three more single-frame dumps (training mode, 2026-10-25): training grid stage (124121: 0x5C/0x4C only, no
+  fog), the stage after training (124239: 428 x 0x7C, F 0..255) and Kenya (124551: 372 x 0x7C, 163 distinct F,
+  112 x 0x5C, 68 x 0x4C). Still no ALPHA_2 write and no CTXT PRIM: specular key 0x106 is not used by these stages
+  in the captured frame (whether any stage/object uses it at all is UNVERIFIED).
 - Next evidence: a dump of a scene that selects key 0x106 (state 2 = 1, material type 2) to confirm PRIM 0x24C and
   the context-2 triple.
 
