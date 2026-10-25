@@ -39,7 +39,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies | Claude Opus 5.5, 2026-10-25 | claimed |
 | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
 | Mechanics docs | docs/mechanics.md | Claude Opus 5.5 2026-10-25 (CPU AI) | claimed |
-| Frame data | tools/framedata.py, docs/chardata.md | – | free |
+| Frame data | tools/framedata.py, docs/chardata.md | Claude Opus 5.5, 2026-10-25 | claimed |
 | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | Claude Opus 5.5 2026-10-25 | claimed |
 | Port 3D | port/shims/host_clay.c, host_motion.c | Claude Opus 5.5 2026-10-25 | claimed |
 | Port audio | port/shims/host_snd.c | – | free |
