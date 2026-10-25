@@ -403,6 +403,23 @@ __attribute__((weak)) void ef_ikari_move(PLW *wk) {
     else type01_move_002C56F0(wk);
 }
 
+/* 0x1A29F0 motion_float_liner: n keys {s16 val, s16 time}; first key with t < time (0x1A2A00); none -> last val,
+   key 0 -> first val, else lerp from the previous key (0x1A2A5C..0x1A2AB8). */
+__attribute__((weak)) f32 motion_float_liner(s16 *tbl, s32 t, s32 n) {
+    s32 i = 0;
+    f32 f, a;
+    if (n > 0) {
+        while (t >= tbl[i * 2 + 1]) {
+            if (++i >= n) break;
+        }
+    }
+    if (i == n) return (f32)tbl[(i - 1) * 2];
+    if (i == 0) return (f32)tbl[0];
+    f = (f32)(t - tbl[(i - 1) * 2 + 1]) / (f32)(tbl[i * 2 + 1] - tbl[(i - 1) * 2 + 1]);
+    a = (f32)tbl[(i - 1) * 2];
+    return a + f * ((f32)tbl[i * 2] - a);
+}
+
 /* Host name for the task loop step over all chains (the PS2 calls Work_move per chain from game_move_sub etc.). */
 void port_work_step(void) {
     s32 c;

@@ -1029,6 +1029,14 @@ int main(int argc, char **argv) {
         port_work_reset();
     }
 
+    { /* motion_float_liner (0x1A29F0): keys {val, time} */
+        extern f32 motion_float_liner(s16 *tbl, s32 t, s32 n);
+        static s16 k[] = {10, 0, 30, 4, -2, 8};
+        CHECK(motion_float_liner(k, -1, 3) == 10.0f && motion_float_liner(k, 0, 3) == 10.0f &&
+              motion_float_liner(k, 2, 3) == 20.0f && motion_float_liner(k, 6, 3) == 14.0f &&
+              motion_float_liner(k, 8, 3) == -2.0f && motion_float_liner(k, 99, 3) == -2.0f, "motion_float_liner keys");
+    }
+
     printf("slice_dm: %d/%d checks passed (sizeof(PLW) host 0x%X, PS2 0x5D0)\n", checks - fails, checks, (unsigned)sizeof(PLW));
     return fails != 0;
 }
