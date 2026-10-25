@@ -471,3 +471,70 @@ From the asm (all INCLUDE_ASM; field offsets are PLW/work offsets, names UNVERIF
   player gates, Sys gate with/without player gates, exact visits/omissions for every chain, skipped tasks
   retained, and generic 0..9 regression. Verification: 3,802 -> **3,875/3,875**; `make -C port test` OK.
   Existing screen bounds and strong scr_in double unchanged. src/ untouched.
+
+### Session 58p: game_move_sub frame integration audit (2026-10-25)
+
+Scope: original `game_move_sub` at **0x193D90**, current matched `src/body.c` body,
+its eleven direct non-Work_move callees, and current port link surface. No implementation;
+no set02_ef_move/type00/01 re-survey. The matched scheduler already exists, but is not
+linked by `SLICE_DM_OBJS` (port/Makefile); adding body.o alone is not executable integration.
+
+Countdown contract (addresses are instruction addresses in game_move_sub):
+- 0x193D9C clears Sys+0x124 on every invocation. If signed byte +0x125 is zero
+  (0x193DA4..A8), leave +0x125/+0x126/+0x127 unchanged and proceed to player_move.
+- Otherwise decrement +0x126 modulo 256 (signed load 0x193DB0, byte store 0x193DB8),
+  testing the **stored byte** for zero (0x193DBC..C4). Nonzero sets +0x124=1
+  (0x193DF4), without decrementing +0x125 or reloading +0x126.
+- Zero decrements +0x125 modulo 256 (0x193DD0..D8) and reloads +0x126 from +0x127
+  (0x193DE0..E8), even if +0x125 just became zero. +0x124 stays zero. Thus incoming
+  +0x126=0 wraps to 0xFF and gates; incoming 1 expires and ungates. Negative bytes
+  are nonzero, not a special disabled state. No write to +0x127 here.
+- `player_move` always follows (0x193DF8), including gated ticks. Read Sys+0x124
+  only afterward (0x193E04); do not cache it before the call. After the six middle
+  callees, read player +0x1A4 bytes (0x193E44/4C). Stage/Hitck can mutate state after
+  that read; no gate is rechecked. See Sessions 56p/57p for chain order.
+
+Direct callee inventory: **nine asm holes, two matched C bodies; no host replacement
+for any of these eleven in port/game or port/shims** at audit time. Addresses below
+are entry points from config/symbol_addrs.txt and original asm. A matched C body is
+source availability, not proof of an initialized or fully linked host path.
+
+| Callee (entry) | Availability and concrete integration blocker |
+|---|---|
+| player_move (0x266FC0) | Asm. Calls chr_dir_sub for both players (0x266FD4/E8), copies +0x157 to +0x158 and clears +0x1A5 in both players before its internal Sys+0x124 test (0x267024). Ungated path calls pl_lever_set twice and matched player_move_main (0x267034..48); chr_dir_sub, pl_lever_set, pl_yusen_set remain asm. Later ordering/priority updates still run on gated ticks; replacing this call with nothing is invalid. player_move_main itself reaches pl_main; its whole state-machine closure is not certified here. |
+| oshi_move (0x14C8D0) | Asm; repeated oshi_check calls (first 0x14C91C), also asm. Needs both initialized players, collision/push state and native pointers. |
+| check (0x1460A0) | Asm; dist_init (first 0x146190), pshl_pshl_check (0x1461A4), player_check (0x1461C4), pshl_pl_check (0x1461E4), na_check (0x146260), CpSnd_na_vo_Req (0x146280). player_check/pshl_pl_check have C, but dist_init/pshl_pshl_check/na_check remain asm. Existing damage tests do not supply this collision driver. |
+| plt_move (0x29A0D0) | Asm; updates palette_timer (0x29A0E0..F4), iterates players; plt_chg_check/plt_reset/plt_chg calls (0x29A12C/13C/150) are asm too. Palette state updates cannot be replaced with a visual no-op. |
+| ScrollMainMove (0x2C0CD0) | Asm tail-dispatch via scr_main_jmp__38 indexed by scroll_work[0] (0x2C0CE0..F4), passing scroll_work. Needs native dispatch entries and selected handler closure; a zero-filled generated data array is not a dispatch table. |
+| camera_move(1) (0x145DB0) | Asm. Mode 1 reaches cam_shake_move (0x145DDC, asm), then scroll_work reads and camera updates (0x145DE8 onward). Need camera storage, shake state and verified host layout. |
+| fog_move (0x191130) | Matched empty C, size 8; usable no-op. Definition has an unused PLW* formal while caller supplies no arguments; no live argument/state is consumed. Preserve this fact when choosing a host declaration. |
+| stage_set_move (0x2D53D0) | Asm; scroll_work+0x3C state 0 clears +0x3D..48 and advances (0x2D5410..38), state 1 advances (0x2D543C..48), state 2 dispatches stage_mv_jmp_tbl__58[stage_type] (0x2D544C..68). Requires initialized stage_type, native function table and selected handler; other states return. |
+| Hitck_move(0x80) (0x2D8580) | Asm; masks argument with 0x7F (0x2D8580), so this selects chain **0**. Walks Hitck_chain_top[0], calls node callback +0x10 (0x2D85AC), then reads next +0x0C **after** callback (0x2D85B4). Needs a separately verified native Hitck node layout/callback registry; Work chains are not a substitute. |
+| suv_disp_timer (0x195E40) | Asm, always called after chain 6. Mode/fade gates (0x195E58..64) then player timer formatting; calls screen_fade_ck, fptosi, sprintf, GTrPrint (0x195FA4/FC4). First has matched C; conversion has host support and sprintf is libc; GTrPrint remains asm. Not the +0x125/+0x126 countdown helper. |
+| SerifuMove (0x3426E0) | Matched C, always called after suv_disp_timer. Only enters dialogue updates when Sys+0x30=0x60, CS_Pause_Work[0]=0, screen_fade_ck()=0, Sys+0x152!=0, Sys+0x46=5. screen_fade_ck (src/screen.c) returns ScreenWork[3], matched C. Calls serifu_move_sub(0/1), still asm (0x3428D0); that reads player+0x4EC pointer (0x3428F8). Requires real native player/input state even though a gate-disabled fixture can avoid this hole. |
+
+Host blockers beyond missing bodies: Sys (pointer global 0x3F2570) must point at
+initialized SYS storage; player_work must be native PLW[2] (PS2 stride 0x5D0 must
+not be used as a host stride). CS_Pause_Work (0x517AD0), ScreenWork (0x4701B0),
+scroll/camera/palette/stage storage and callback tables need actual initialization.
+`hole_stubs.py` generates aborting function traps and oversized zero data arrays;
+allowing a trap or obtaining a successful link does not implement state updates.
+The existing slice has test doubles and only its listed TUs, not body/serifu/screen/
+em_190AB0. Transitive closures and arbitrary stage/scroll handlers remain UNVERIFIED.
+
+Smallest executable milestone proposed (not implemented):
+1. Add a narrowly named countdown-only host helper for the four SYS bytes, with
+   exhaustive 256x256 (+0x125/+0x126) transition checks, reload edge values, and
+   unchanged-byte assertions. This is executable state-update coverage, not a frame.
+2. Then add a separate **scheduler contract test** using matched game_move_sub (or
+   a port wrapper with the same control flow), initialized native Sys/PLW fixtures,
+   logging test doubles for unresolved callees, and real Work callbacks. Assert full
+   interleaving, arguments 1/0x80, always-run player/trailing calls, and mutations of
+   Sys gate by player_move and player gates by middle/stage calls. Keep doubles
+   explicit; this certifies orchestration only and must never be labeled a real frame.
+3. Promote a bounded real-state fixture only after replacing every reachable double
+   and generated trap with verified bodies and initialized native data. The Sys-gated
+   path reduces work but still requires real player_move, suv_disp_timer, SerifuMove
+   and chains 2/5/6; it is not currently an executable real-frame shortcut. Full normal
+   integration additionally needs every middle/stage/Hitck closure above. Do not
+   feed entry snapshots into port_game_move_chains and call the result a frame.
