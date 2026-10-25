@@ -40,3 +40,6 @@ try/
 tools/m2c/
 tools/decomp-permuter/
 .claude/worktrees/
+
+# never commit splat-derived asm from scratch dirs
+try/**/*.s
