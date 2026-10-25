@@ -483,6 +483,8 @@ def frame_numbers(summ, stun, code=None):
     def+0x19D != ATKBOX+0x0E; damage_set stores 0x0E & 0x7F, hit_type_clr clears it on a
     frame without a box). adv_*_last = the last hit, for a combo where every hit connects.
     code: CODE_DRIVEN override for timing the frame list alone does not give."""
+    if code and "timeline" in code:
+        summ = code["timeline"]
     if code and "rec0" in code:
         summ = [(code["rec0"], *summ[0][1:])] + summ[1:]
     total = code.get("total") if code else None
@@ -570,8 +572,8 @@ class _Anim:
         self.act_end = None
         self.set(no)
 
-    def seen(self, f):  # end of frame f: note it if the current record has an attack box (byte 9)
-        if self.anim[self.cur + 9] and self.b3 != 0xFF:
+    def seen(self, f, held_box=False):  # code-driven arcs may keep a 0x40 attack box out
+        if self.anim[self.cur + 9] and (held_box or self.b3 != 0xFF):
             self.act_end = f
 
     def set(self, no):  # pl_char_set
@@ -782,6 +784,115 @@ def joe_total(ch, kind, no, vx, vy, ax, ay):
     return None, None
 
 
+def terry_total(ch, kind, no, vy, trace=None):
+    """pl12_sp20..23 + pl_suki_move: move then jump on frm_03 == 0; move +
+    pl_rate_add until vel_y <= 0, set apex anim 2/0xE; move + rate_y until
+    landing, set 2/0xF without moving it that frame. Horizontal offsets do not
+    affect timing. Returns (total, act_end)."""
+    a = _Anim(ch, kind, no)
+    y, step, f = 0, 1, 1
+    while f < 300:
+        if trace is not None:
+            trace.append(a.anim[a.cur + 9])
+        a.seen(f, held_box=True)
+        f += 1
+        if step == 1:
+            a.move()
+            step += a.b0 == 0
+        elif step == 2:
+            a.move()
+            y += vy
+            vy -= 0x6000
+            if vy <= 0:
+                step = 3
+                a.set(0xE)
+        elif step == 3:
+            a.move()
+            y += vy
+            vy -= 0x6000
+            if y >> 16 < 0:
+                step = 4
+                a.set(0xF)
+        elif a.b3 & 0x80:
+            return f, a.act_end
+        else:
+            a.move()
+    return None, None
+
+
+def rugal_total(ch, kind, no, vy, strength, trace=None):
+    """pl19_sp30..32 + pl_suki_move (Genocide Cutter). sp31 tests frm_03
+    before moving; apex and landing animations both move in their set frame."""
+    a = _Anim(ch, kind, no)
+    y, step, f = 0, 1, 1
+    while f < 300:
+        if trace is not None:
+            trace.append(a.anim[a.cur + 9])
+        a.seen(f, held_box=True)
+        f += 1
+        if step == 1:
+            if a.b0 == 0:
+                y += vy
+                vy -= 0x6000
+                if vy <= 0:
+                    step = 2
+                    a.set(0x11 + strength)
+        elif step == 2:
+            y += vy
+            vy -= 0x6000
+            if (y >> 16) + struct.unpack_from("b", a.anim, a.cur + 11)[0] < 0:
+                step = 3
+                a.set(0x14 + strength)
+        elif a.b3 & 0x80:
+            return f, a.act_end
+        a.move()
+    return None, None
+
+
+def terry_crack_total(ch, kind, no, vy, trace=None):
+    """pl12_sp30..32 + pl_suki_move: char_move then takeoff; char_move +
+    pl_jump_sub until landing, set 2/0x13 without moving that new anim."""
+    a = _Anim(ch, kind, no)
+    y, step, f = 0, 1, 1
+    while f < 300:
+        if trace is not None:
+            trace.append(a.anim[a.cur + 9])
+        a.seen(f, held_box=True)
+        f += 1
+        if step == 1:
+            a.move()
+            step += a.b0 == 0
+        elif step == 2:
+            a.move()
+            y += vy
+            vy -= 0x8000
+            if (y >> 16) + struct.unpack_from("b", a.anim, a.cur + 11)[0] < 0:
+                step = 3
+                a.set(0x13)
+        elif a.b3 & 0x80:
+            return f, a.act_end
+        else:
+            a.move()
+    return None, None
+
+
+def _box_timeline(ch, trace):
+    """Frame-step attack indices -> the summary format, preserving airborne loops.
+    No animation flags: this is an executed sequence, including early anim switches."""
+    hit = entry(elf_u16(PL_HIT_TBL + ch * 2))
+    atk = u32(hit, u32(hit, 8) + 16)
+    out = []
+    for ai in trace:
+        a = hit[atk + 32 * ai:atk + 32 * (ai + 1)] if ai else b""
+        fields = (0, ai, a[9] if ai else 0, a[0x13] if ai else 0,
+                  a[8] & 0x7F if ai else 0, a[0x0E] if ai else 0)
+        if out and out[-1][1:] == fields:
+            out[-1] = (out[-1][0] + 1, *fields)
+        else:
+            out.append((1, *fields))
+    return out
+
+
 def _sim(r):
     """(total, act_end) from a frame-step sim -> override keys."""
     return {"total": r[0], "act_end": r[1]}
@@ -826,6 +937,27 @@ def _code_driven():
     for s, v in enumerate(((0x40000, 0x50000), (0x60000, 0x70000), (0x80000, 0x90000))):
         out[(34, 2, 5 + s)] = {**_sim(joe_total(34, 2, 5 + s, *v, -0x8000, -0x6000)),
                                "why": "air arc, frm_03 hold until landing (pl22_sp00..03)"}
+    # Terry Rising Tackle: the first box precedes takeoff; all boxes are kind 1,
+    # outside dm_set_h_back's kind-0 airborne override.
+    for strength, vy in enumerate((0x50000, 0x70000, 0x90000)):
+        trace = []
+        result = terry_total(18, 2, 0xB + strength, vy, trace)
+        out[(18, 2, 0xB + strength)] = {**_sim(result),
+                                       "timeline": _box_timeline(18, trace),
+                                       "why": "air arc + apex 2/0xE + landing 2/0xF (pl12_sp20..23)"}
+    # Rugal Genocide Cutter: first box precedes takeoff; all boxes are kind 1.
+    for strength, vy in enumerate((0x50000, 0x70000, 0x90000)):
+        trace = []
+        result = rugal_total(25, 2, 0xE + strength, vy, strength, trace)
+        out[(25, 2, 0xE + strength)] = {**_sim(result), "timeline": _box_timeline(25, trace),
+                                       "why": "air arc + apex/landing anims (pl19_sp30..32)"}
+    # Terry Crack Shoot: sp31 sets 0x157 before the boxes; sp32 clears on land.
+    for strength, vy in enumerate((0x60000, 0x70000, 0x80000)):
+        trace = []
+        result = terry_crack_total(18, 2, 0x10 + strength, vy, trace)
+        out[(18, 2, 0x10 + strength)] = {**_sim(result), "timeline": _box_timeline(18, trace),
+                                        "air_btn": strength,
+                                        "why": "air arc + landing 2/0x13 (pl12_sp30..32); airborne hit rule"}
     # Jump normals (kind 3 no 18..29, pl_jatck_set): the anim runs until the jump arc lands;
     # pl_land_set leaves wait_timer 0, so pl_mv032 takes input on the next frame. Advantage
     # is for the deepest hit (last airborne frame); the hit uses dm_set_h_back's airborne rule
