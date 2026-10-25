@@ -306,7 +306,8 @@ def export_json(out):
             "notes": ["startup = first active frame (1-based; community charts list startup - 1); advantage assumes the first active frame connects, standing",
                       "advantage: hit_back list length + 1 - remaining frames, from the first active frame (asm trace; matches the Terry/Sagat wiki pages for 14 of 20 normals, Ryu's page reads 2 higher); recovery includes the 2 exit frames (docs/chardata.md spot-check)",
                       "boxes: one entry per attack box change with the advantage if that box connects on its first frame; a new hit starts after a frame without a box or when ATKBOX+0x0E changes (pl_ck_sub vs def+0x19D); hits / adv_*_last = last hit of a combo where every hit connects",
-                      "code: timing from the move's handler, not the frame list alone (Guile far HK hop, Shoryuken air arc + landing: Ryu, Ken, Akuma, Evil Ryu, Shin Akuma)",
+                      "code: timing from the move's handler, not the frame list alone (Guile far HK hop + Bazooka Knee; DP air arc + landing: Ryu, Ken, Akuma, Evil Ryu, Shin Akuma, Sakura, Dan, Sagat, Joe)",
+                 "jump normals: advantage for the deepest hit (last airborne frame), landing recovery 0 (pl_land_set); airborne hits use dm_set_h_back (LP/LK 10-frame hitstun, M/H 12); total depends on the jump arc (UNVERIFIED model)",
                       "damage: atck_level_tbl[level][PLW+0x1DD] * 100 before modifiers; the column in normal play is UNVERIFIED (col16 == level)",
                       "stun (dizzy) per move not decoded (pl_piyo_ctr_tbl); hitstun/blockstun from hit_back lists",
                       "labels UNVERIFIED unless the name comes from the code (handler names)"]}
@@ -485,7 +486,8 @@ def frame_numbers(summ, stun, code=None):
     if code and "rec0" in code:
         summ = [(code["rec0"], *summ[0][1:])] + summ[1:]
     total = code.get("total") if code else None
-    if not summ or (summ[-1][1] & 0xC0 == 0x80 and total is None):
+    jump = bool(code and code.get("jump"))
+    if not summ or (summ[-1][1] & 0xC0 == 0x80 and total is None and not jump):
         return None
     t = 0
     act = []
@@ -502,8 +504,12 @@ def frame_numbers(summ, stun, code=None):
     if not act or t <= 0 or act[0][2] >= 63:
         return None
     s0, e0, st, kd = act[0][0], min(act[-1][1], t), act[0][2], act[0][3]
+    if code and code.get("act_end"):  # sim: a box record held past its frame count
+        e0 = max(e0, code["act_end"])
     hs, gs = stun[st]
     rem = t - s0 - ADV_EXTRA
+    if jump:  # deepest jump-in: the box connects on the last airborne frame L - 1
+        rem = -1  # pl_land_set (wait_timer 0): pl_mv032 acts on L + 1 = suki exit at L
     n = {"startup": s0 + 1, "active": e0 - s0, "recovery": t - e0 + END_FRAMES, "total": t + END_FRAMES,
          "str": st, "hitstun": hs, "blockstun": gs, "adv_hit": hs - rem, "adv_block": gs - rem, "adv_counter": None}
     air = code.get("air_btn") if code else None
@@ -523,7 +529,7 @@ def frame_numbers(summ, stun, code=None):
             continue  # same box continues
         new = prev is None or prev[1] != b0 or grp & 0x80 or (prev[5] & 0x7F) != grp
         if bst < 63:
-            r = t - b0 - ADV_EXTRA
+            r = -1 if jump else t - b0 - ADV_EXTRA
             boxes.append({"frame": b0 + 1, "atk": ai, "str": bst, "new_hit": bool(new),
                           "adv_hit": stun[hit_str(bst, bkd)][0] - r, "adv_block": stun[bst][1] - r})
         prev = (b0, b1, bst, bkd, ai, grp)
@@ -532,6 +538,8 @@ def frame_numbers(summ, stun, code=None):
     last = [x for x in boxes if x["new_hit"]][-1:] or [None]
     n["adv_hit_last"] = last[0] and last[0]["adv_hit"]
     n["adv_block_last"] = last[0] and last[0]["adv_block"]
+    if jump:  # lands when the jump arc does: no total; landing recovery 0 (pl_land_set)
+        n["recovery"], n["total"] = 0, None
     if code:
         n["code"] = code["why"]
     return n
@@ -559,7 +567,12 @@ class _Anim:
     def __init__(self, ch, kind, no):
         self.anim = entry(elf_u16(PL_TBL_TBL + ch * 2))
         self.ks = u32(self.anim, u32(self.anim, 0) + 4 * kind)
+        self.act_end = None
         self.set(no)
+
+    def seen(self, f):  # end of frame f: note it if the current record has an attack box (byte 9)
+        if self.anim[self.cur + 9] and self.b3 != 0xFF:
+            self.act_end = f
 
     def set(self, no):  # pl_char_set
         self.setr(u32(self.anim, self.ks + 4 * no))
@@ -587,10 +600,11 @@ def syoryu_total(ch, kind, no, vx, vy, ax, ay, land):
     """pl00_sp00..sp03 + pl_suki_move frame-step: sp01 leaves on the first frame whose record
     has frm_03 (byte 3) == 0, sp02 = pl_rate_add until vel_x == 0, sp03 = pl_rate_add_y until
     land_pos_ck, then pl_char_set(2, land) and pl_char_move in the same frame; pl_suki_move
-    exits when frm_flags < 0. Returns the exit frame = total (END_FRAMES convention)."""
+    exits when frm_flags < 0. Returns (exit frame = total (END_FRAMES convention), last frame with a box)."""
     a = _Anim(ch, kind, no)
     y, step, f = 0, 1, 1
     while f < 300:
+        a.seen(f)
         f += 1
         if step == 1:
             step += a.b0 == 0
@@ -606,9 +620,9 @@ def syoryu_total(ch, kind, no, vx, vy, ax, ay, land):
                 step = 4
                 a.set(land)
         elif a.b3 & 0x80:
-            return f
+            return f, a.act_end
         a.move()
-    return None
+    return None, None
 
 
 def guile_hop_total(ch, kind, no, vx, vy, ay, land):
@@ -618,6 +632,7 @@ def guile_hop_total(ch, kind, no, vx, vy, ay, land):
     a = _Anim(ch, kind, no)
     y, step, f = 0, 5, 1
     while f < 300:
+        a.seen(f)
         f += 1
         if step == 5:
             a.move()
@@ -630,10 +645,146 @@ def guile_hop_total(ch, kind, no, vx, vy, ay, land):
                 step = 4
                 a.set(land)
         elif a.b3 & 0x80:
-            return f
+            return f, a.act_end
         else:
             a.move()
-    return None
+    return None, None
+
+
+def sakura_total(ch, kind, no, vy, land):
+    """pl0b_sp10..sp13 (Shououken): sp11 = char_move, then slide (frm_03 < 0) or jump once
+    frm_03 > 0 (vel_y by strength, acc_y -0x6000); sp12 = acc_y -0x5000 once falling,
+    pl_rate_add_y, on land_pos_ck pl_char_set(2, land) without a move, else char_move;
+    sp13 = exit on frm_flags < 0, else char_move."""
+    a = _Anim(ch, kind, no)
+    y, ay, step, f = 0, -0x6000, 1, 1
+    while f < 300:
+        a.seen(f)
+        f += 1
+        if step == 1:
+            a.move()
+            if a.b0 > 0:
+                step = 2
+        elif step == 2:
+            if vy < 0:
+                ay = -0x5000
+            y += vy
+            vy += ay
+            if y >> 16 < 0:
+                step = 3
+                a.set(land)
+            else:
+                a.move()
+        elif a.b3 & 0x80:
+            return f, a.act_end
+        else:
+            a.move()
+    return None, None
+
+
+def dan_total(ch, kind, no, vx, vy, ax, ay):
+    """pl21_sp00..sp03 + pl_suki_move (Koryuken): like syoryu_total, but sp03 only char_moves
+    while frm_03 == 0 (the frm_03 = 1 record holds in the air) and landing sets no anim."""
+    a = _Anim(ch, kind, no)
+    y, step, f = 0, 1, 1
+    while f < 300:
+        a.seen(f)
+        f += 1
+        if step == 1:
+            step += a.b0 == 0
+        elif step == 2:
+            vx += ax
+            y += vy
+            vy += ay
+            step += vx == 0
+        elif step == 3:
+            y += vy
+            vy += ay
+            if y >> 16 < 0:
+                step = 4
+                continue
+            if a.b0 != 0:
+                continue
+        elif a.b3 & 0x80:
+            return f, a.act_end
+        a.move()
+    return None, None
+
+
+def sagat_total(ch, kind, no, vx, vy, ax, ay, land):
+    """pl09_sp00..sp05 (Tiger Uppercut): sp01 = char_move, leave once frm_03 != 0; sp02 =
+    leave on frm_03 == 0, char_move; sp03 = if vel_x < 0 stop x, else pl_rate_dir, char_move;
+    sp04 = pl_rate_dir, on land_pos_ck pl_char_set(2, land) without a move, else char_move;
+    sp05 = exit on frm_flags < 0, else char_move."""
+    a = _Anim(ch, kind, no)
+    y, step, f = 0, 1, 1
+    while f < 300:
+        a.seen(f)
+        f += 1
+        if step == 1:
+            a.move()
+            step += a.b0 != 0
+            continue
+        if step == 2:
+            step += a.b0 == 0
+        elif step == 3:
+            if vx < 0:
+                step = 4
+            else:
+                vx += ax
+                y += vy
+                vy += ay
+        elif step == 4:
+            y += vy
+            vy += ay
+            if y >> 16 < 0:
+                step = 5
+                a.set(land)
+                continue
+        elif a.b3 & 0x80:
+            return f, a.act_end
+        a.move()
+    return None, None
+
+
+def joe_total(ch, kind, no, vx, vy, ax, ay):
+    """pl22_sp00..sp03 + pl_suki_move: sp01 = char_move, leave on frm_03 == 0; sp02 =
+    pl_rate_dir, on vel_x <= 0 leave and clear frm_03, char_move only while frm_03 == 0;
+    sp03 = pl_rate_add_y, on land_pos_ck frm_time = 1 + char_move, else char_move only
+    while frm_03 == 0 and falling."""
+    a = _Anim(ch, kind, no)
+    y, step, f = 0, 1, 1
+    while f < 300:
+        a.seen(f)
+        f += 1
+        if step == 1:
+            a.move()
+            step += a.b0 == 0
+            continue
+        if step == 2:
+            vx += ax
+            y += vy
+            vy += ay
+            if vx <= 0:
+                step, a.b0 = 3, 0
+            if a.b0 != 0:
+                continue
+        elif step == 3:
+            y += vy
+            vy += ay
+            if y >> 16 < 0:
+                step, a.b2 = 4, 1
+            elif a.b0 != 0 or vy >= 0:
+                continue
+        elif a.b3 & 0x80:
+            return f, a.act_end
+        a.move()
+    return None, None
+
+
+def _sim(r):
+    """(total, act_end) from a frame-step sim -> override keys."""
+    return {"total": r[0], "act_end": r[1]}
 
 
 def _code_driven():
@@ -645,7 +796,7 @@ def _code_driven():
                        "why": "hop: record 0 held until landing (pl03_nml_k03)"}
     # Guile fb+LK (pl03_nml_k00 str 0, lever_act & 0xC, 0x1B5 == 0): step 5 = pl03_nml_k05
     # jumps (vel 4.0/3.0, acc_y -0x8000) on frm_03; k06 lands into anim 3/0x22, then step 4
-    out[(3, 3, 0x21)] = {"total": guile_hop_total(3, 3, 0x21, 0x40000, 0x30000, -0x8000, 0x22),
+    out[(3, 3, 0x21)] = {**_sim(guile_hop_total(3, 3, 0x21, 0x40000, 0x30000, -0x8000, 0x22)),
                          "air_btn": 0,  # k05 sets 0x157 on frame 3, box frames 7-11; LK (0x142 = 0)
                          "why": "jump on frm_03 + landing anim 0x22 (pl03_nml_k05/k06); hit str 0x20 (airborne LK, dm_set_h_back)"}
     # Ryu Shoryuken (pl00_sp00 vel/acc by strength 0x142, landing anim 2/(3 + str))
@@ -656,8 +807,33 @@ def _code_driven():
     for ch, tag, vels in ((0, "pl00_sp00", ryu), (1, "pl01_sp00", ken), (13, "pl0d_sp000", ryu),
                           (15, "pl0f_sp000", ryu), (45, "pl2d_sp000", ryu)):
         for s, (vx, vy) in enumerate(vels):
-            out[(ch, 2, s)] = {"total": syoryu_total(ch, 2, s, vx, vy, -0x8000, -0x6000, 3 + s),
+            out[(ch, 2, s)] = {**_sim(syoryu_total(ch, 2, s, vx, vy, -0x8000, -0x6000, 3 + s)),
                                "why": f"air arc + landing anim ({tag}..)"}
+    # Sakura Shououken (pl0b_sp10 anim 2/(0xA + str), vel_x 6.0 slide; pl0b_sp11 jump
+    # vel_y 5.0/6.0/7.5 by 0x142; pl0b_sp12 lands into 2/0xD)
+    for s, vy in enumerate((0x50000, 0x60000, 0x78000)):
+        out[(11, 2, 0xA + s)] = {**_sim(sakura_total(11, 2, 0xA + s, vy, 0xD)),
+                                 "why": "slide + jump on frm_03 > 0, landing anim 2/0xD (pl0b_sp10..13)"}
+    # Dan Koryuken (pl21_sp00 anim 2/(4 + str), vel 3/5, 5/7, 7/9, acc -0x8000/-0x6000)
+    for s, v in enumerate(((0x30000, 0x50000), (0x50000, 0x70000), (0x70000, 0x90000))):
+        out[(33, 2, 4 + s)] = {**_sim(dan_total(33, 2, 4 + s, *v, -0x8000, -0x6000)),
+                               "why": "air arc, frm_03 hold until landing (pl21_sp00..03)"}
+    # Sagat Tiger Uppercut (pl09_sp00 anim 2/str, vel 4/6, 6/7.5, 8/9, landing anim 2/(3 + str))
+    for s, v in enumerate(((0x40000, 0x60000), (0x60000, 0x78000), (0x80000, 0x90000))):
+        out[(9, 2, s)] = {**_sim(sagat_total(9, 2, s, *v, -0x8000, -0x6000, 3 + s)),
+                          "why": "air arc + landing anim (pl09_sp00..05)"}
+    # Joe Tiger Kick (pl22_sp00 anim 2/(5 + str), vel 4/5, 6/7, 8/9)
+    for s, v in enumerate(((0x40000, 0x50000), (0x60000, 0x70000), (0x80000, 0x90000))):
+        out[(34, 2, 5 + s)] = {**_sim(joe_total(34, 2, 5 + s, *v, -0x8000, -0x6000)),
+                               "why": "air arc, frm_03 hold until landing (pl22_sp00..03)"}
+    # Jump normals (kind 3 no 18..29, pl_jatck_set): the anim runs until the jump arc lands;
+    # pl_land_set leaves wait_timer 0, so pl_mv032 takes input on the next frame. Advantage
+    # is for the deepest hit (last airborne frame); the hit uses dm_set_h_back's airborne rule
+    # (0x157 is set for the whole jump): LP/LK (0x142 = 0) -> 0x20, M/H -> 0
+    for ch in range(len(NAMES)):
+        for no in range(18, 30):
+            out.setdefault((ch, 3, no), {"jump": True, "air_btn": 0 if (no - 18) % 3 == 0 else 1,
+                                         "why": "jump normal: deepest hit, landing recovery 0 (pl_land_set); airborne hit rule"})
     return out
 
 
