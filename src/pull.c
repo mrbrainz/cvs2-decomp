@@ -1,10 +1,24 @@
 #include "common.h"
+#include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/pull", Work_init);
 
 INCLUDE_ASM("asm/nonmatchings/pull", Work_chain_init);
 
-INCLUDE_ASM("asm/nonmatchings/pull", Work_move);
+
+extern u8 Work_chain_top[];
+
+void Work_move(s32 arg0) {
+    void *var_s0;
+
+    var_s0 = (void *) ((((s32 *)Work_chain_top)[(arg0 & 0xFF)]));
+    if (var_s0 != 0) {
+        do {
+            M2C_FIELD(var_s0, s32 (**)(void *), 0x10)(var_s0);
+            var_s0 = M2C_FIELD(var_s0, void **, 0xC);
+        } while (var_s0 != 0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pull", Pull_work);
 

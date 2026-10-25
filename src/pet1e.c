@@ -1,6 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void action_set();
+#include "m2c.h"
 extern void (*pet1e_mv03_jmp__168[])();
 void pet1e_mv03();
 typedef long long s64;
@@ -112,7 +114,7 @@ INCLUDE_ASM("asm/nonmatchings/pet1e", mv05_01);
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv05_02);
 
-M2C_UNK action_set(void *, M2C_UNK);
+void action_set();
 extern void (*pet1e_mv06_jmp__280[])();
 void pet1e_mv06();
 void pet1e_mv06(void *arg0, void *arg1) {
@@ -393,7 +395,16 @@ INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_char_set);
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_char_set2);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", action_set);
+
+void action_set(arg0, arg1)
+void *arg0;
+s32 arg1;
+{
+    M2C_FIELD(arg0, s8 *, 5) = arg1;
+    M2C_FIELD(arg0, s8 *, 7) = 0;
+    M2C_FIELD(arg0, s8 *, 6) = 0;
+    M2C_FIELD(arg0, s32 *, 0x14) = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", basho_ck);
 

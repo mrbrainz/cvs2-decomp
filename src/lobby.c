@@ -160,7 +160,7 @@ INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_25_01);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_25_02);
 
-M2C_UNK Send_Req_TopRankingSuu();
+void Send_Req_TopRankingSuu();
 extern s8 top_rank_now;
 void nwReq_TopRankingSuu(s8 arg0);
 void nwReq_TopRankingSuu(s8 arg0) {
@@ -2828,7 +2828,18 @@ void Send_Req_TopRankingTag(void) {
     Write_Socket((void *)send_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_TopRankingSuu);
+
+void SetSendData8();
+
+void Send_Req_TopRankingSuu(arg0)
+s32 arg0;
+{
+    SetSendCommand((s32 *) send_work, 0x6852);
+    SetSendCategory((s32 *) send_work, 1);
+    SetSendData8(send_work, arg0);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_TopRanking);
 

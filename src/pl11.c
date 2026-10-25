@@ -190,7 +190,21 @@ void vs10_appear4(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl11", vs0a_appear0);
+extern struct { s32 f0; s32 f1; s32 f2; } pl_init_pos_tbl[];
+void vs0a_appear0(PLW *wk) {
+    s8 temp_v1;
+
+    wk->step += 1;
+    wk->unk_1B1[1] = 1;
+    pl_char_set(wk, 0, 0x54);
+    temp_v1 = wk->unk_548;
+    if (temp_v1 == 0) {
+        wk->pos_fx_x = pl_init_pos_tbl[(s8) temp_v1].f0 + 0x800000;
+    } else {
+        wk->pos_fx_x = pl_init_pos_tbl[(s8) temp_v1].f0 + 0xFF800000;
+    }
+}
+
 
 void vs0a_appear1();
 void vs0a_appear1(PLW *wk) {
@@ -234,7 +248,6 @@ void vs0a_appear4(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl11", vs0a_appear5);
 
-extern u8 pl_init_pos_tbl[];
 void vs0a_appear6();
 void vs0a_appear6(PLW *wk) {
     s8 temp_a1;
