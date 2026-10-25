@@ -415,8 +415,28 @@ Session 33 follow-up (2026-10-25; investigation only):
   0x3DF00 (includes weight 0x10000 + matrix index 0x20000) -> ConvertModelMeshAMO_WeightModel (writes header
   0x21000), 0x9F00 -> _NormalModel2, 0xDF00 -> _NormalModel, else returns 0. Weighted conversion therefore needs
   both attrs, which no on-disc AMO has, so ids 1/6 are unreachable from disc data via this path (dead code in
-  practice; UNVERIFIED that WeightModel's output is what selects id 1/6, and runtime-built models are not excluded).
+  practice; now confirmed, see session 56 below).
   A runtime capture would not produce a weighted draw; validate ids 1/6 only against the VU reference.
+- Shader-key trace (session 56, static): flCreateClayHandle 0x1281A8..0x1281B8 stores clay+4 = src[0],
+  clay+8 = src[0xC]; 0x128278 (delay slot of jal flPS2CreateClay) stores clay+0xC = flSystemRenderState.
+  flPS2SetShaderParam 0x12A2C0..0x12A2EC: family = clay+0xC & 0xFF000000 (0 / 0x1000000 / 0x6000000),
+  key = clay+0xC & 0xFFFFFF, format = clay+4 | clay+8. Family 0: id 1 = key 0x102 (0x12A4D4) with format
+  0x121235/0x521235 (0x12A4F0..0x12A500 -> 0x12A544, param_0001_0004); id 6 = key 0x106 (0x12A5E0) with the same
+  formats (-> 0x12A63C, param_0007_0004). Every other family-0 format test is 0x421025/0x21025/0x421035/0x21035.
+  The header word 0x21000 does **not** discriminate: NormalModel, NormalModel2 and WeightModel all write it to
+  a0+0 (e.g. WeightModel 0x139354..0x139368). The weighted bits are WeightModel-only: src[0] |= 0x100000
+  (0x1393A0..0x1393B4; |= 0x400000 at 0x139390 is shared with the normal converters) and src[0xC] = 0x35 | 0x200
+  (0x1395D8..0x1395F0). The normal converters write neither bit, so id 1/6 needs WeightModel output **and**
+  render state 0x102/0x106. Confirmed: WeightModel output -> ids 1/6 (the render-state half is runtime and not traced).
+- Runtime paths (session 56): jal callers, ConvertModelMeshAMO <- plAMOCreateClayFromImage only;
+  plAMOCreateClayFromImage <- AR_set_model, AR_set_effect_model; flCreateClayHandle <- AR_set_model only;
+  flPS2CreateClay <- flCreateClayHandle, flExecuteClay; flPS2SetShaderParam <- flPS2CreateClay only.
+  AR_set_effect_model converts AMO but copies the primitives/vertices (plClayGetPrimitiveSize, plVertexGetSize,
+  flMemcpy) and makes no clay handle. flExecuteClay 0x129F48..0x129FB4 rebuilds an existing handle when
+  flSystemRenderState changed: it refreshes only clay+0xC and recreates via flPS2GetMLCLAY; the format words keep
+  their converted values. So no runtime path synthesizes the 0x100000/0x200 format bits; both AMO sources are
+  loaded files (no weighted mesh on disc). Ids 1/6 are unreachable in practice. jalr/function-pointer callers were
+  not scanned (UNVERIFIED). Keep the host id 1/6 paths, checked against the VU reference only.
 - Context 2 is order-dependent, with an additional reset missed previously: `flFlip` 0x135B6C..0x135BA4
   sends `giftag_reset_tbl__94` (0x3806F0); A+D at 0x380720 writes TEST_2 = 0x7000F (ZTST GREATER,
   not GEQUAL). The table has no ALPHA_2 or TEX1_2 write. Thus an earlier additive chain establishes

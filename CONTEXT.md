@@ -26,7 +26,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 ## Next (top 5; one line each, detail in the named doc)
 1. Match: ~25 failfix rows left (pointer/array required, eye_reset regalloc, exbs_set_move07, Acc_RankRanking; BYTE: pl2f_nml_k00 branch threading); then hit_back_sub, diff 3-8 classes. NOTES "Batch matching", try/s37_rest.log.
 2. Port feasibility: read-only survey of static recompilation (PS2Recomp-style) + boot call graph to a first title frame.
-3. Port: validate a weighted/toon draw, context-2 ramp, mixed-scene depth (port/FLIB.md); set02_ef_move + ef_ikari type00/01 bodies so port_work_step runs spawned effects (READINESS s53c).
+3. Port: context-2 ramp order + mixed-scene depth (ids 1/6 weighted/toon unreachable from disc data, FLIB "Shader-key trace"; VU-reference checks only); set02_ef_move + ef_ikari type00/01 bodies so port_work_step runs spawned effects (READINESS s53c).
 4. PLW cleanup after matching pauses: M2C_FIELD -> members, 0x3C0-0x3FF unions, byte-identical.
 5. RE/Data: ee_interp keep_pw consumer + 0B00 emitters, 0223 runtime lifetime, Kyo input paths in viewer (docs/mechanics.md, docs/chardata.md).
 
