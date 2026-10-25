@@ -299,16 +299,43 @@ with the raw vertex normal. Colour (FTOI0 = truncate; I = 128 or 255; all mins p
 - 0x002 unlit, material colour (0010): RGB = min(I, matD * I); alpha = matD.a * 128.
 - 0x000 unlit, vertex colour (000f): RGBA = vcol.
 
+Variant bits (read 2026-10-25; every key is a combination of these over the four families; the qw numbers shift per
+variant, the values do not):
+- 0x20000 fade (param_0002/0009/0011/0012/00x..., AddMatrix_000E/000F/0012/0013/0014/0015/0016/0017/0019): extra qw =
+  flFadeColor R, G, B, A / 255; the final four colour lanes are multiplied by it before FTOI0 (lit material: after the
+  min(I), alpha = matD.a * 128 * F.a; vertex colour: alpha = vcol.a * F.a).
+- 0x8000 fog (k35 only; 0016-001d, 0x2C...): qw (flFogEnd, 1 / (flFogEnd - flFogStart)) (qw9 unlit, qw16 lit);
+  F = FTOI4(clamp((end - S.w) * k * 255, 0, 255)) goes to the XYZF2 F byte (w lane bits 4-11) with the ADC bit;
+  S.w = the W*flPS2VIEWPROJ w. ConvClayData sets PRIM FGE; FOGCOL is the GS register (flFogColor).
+- 0x4000 texture matrix (k35 only; 001e-0025): qw = flMATRIX[1] rows 0, 1, 3; st' = (s, t, 1) * those (xy lanes)
+  before the Q multiply.
+- 0x40 clipper (state 0xC = 1; keys 0x142, 0x28040, 0x2C040, 0x2C140: param_0015/0030/0031/0032, 0x1098-0x12B0 byte
+  programs, AddMatrix_0016-0019 also upload flPS2VIEWPORT): FCOR 0xFDF7DF.. per plane drops a triangle whose three
+  vertices are outside the same plane; otherwise 6 BAL'd plane routines clip it in W*flPS2CLIPPROJ space and the
+  pieces are projected through flPS2VIEWPORT. The plane routines' lerp details are not read (host: linear in clip
+  space).
+- 0x4 specular (key 0x106 only: param_0007 k35, 422 instructions in two MPGs; material type 2; AddMatrix_0003): qw1-4
+  W, 5-8 W*flPS2VIEWPROJ, 9-12 W*flPS2CLIPPROJ, 13-15 transposed normalise(-dir * flMATRIX[33] 3x3) (view space),
+  16-18 flLIGHT+0x04, 19 sum flLIGHT+0x24 * 128, 20-22 normalise(dir * flMATRIX[33] 3x3) (rows), 23-25 flLIGHT[i]+0x14.
+  Material packet adds vf31 = +0x14..+0x20 and (n, squaring) from +0x48: 0..2 -> (1, 1), 2^k (k 2..8) -> (k, 1),
+  other p -> (p - 1, 0). Pass 1: n = normalise(n * W 3x3), dl_i against the view-space lights, colour as 0x102.
+  Pass 2 (a second GIF stream kicked after pass 1, its GIF tag copied from VU 1007): V = normalise(-p * W),
+  s_i = max(0, normalise(V - hdir_i) . n) then squared n times (power 2^n) or multiplied n times (power n + 1);
+  RGB = min(255, sum s_i * min(255, flLIGHT[i]+0x14 * material +0x14 * 255)), alpha 0x80, same XYZ2/STQ. Nothing in
+  the clay code found writes VU 1007, so pass 2's PRIM/blend is unknown.
+- Top byte 1 (param_0100, k25, AddMatrix_000C: ambient + matrices) and 6 (param_0500, weight models,
+  AddMatrix_000D): not read.
+
 Host (host_clay.c, FLClay/FLMLClay in port_gfx.h, native pointers): handle table, copy/in-place, material list,
 texture list and the flags 2/4 behaviour follow the asm; shader select as above (create/re-create fail without a
-descriptor). Draw = the VU1 programs in C (vu1_matrices/vu1_material/vu1_vertex, clay_draw): the four families above
-exact for kinds 0x25/0x35; host frame xy = GS window - (0x800 - flWidth/2, 0x800 - flHeight/2), y * 2 in field mode
-(flPs2State+0 == 0), - flPs2State+0x38C/0x390; z = S.z * Q (without the ftoi4 * 16); textures from material +0x44
-for kind 0x35. tests/test_host_clay.c (`make claytest`) checks it against the old CPU stand-in where they agree
-(screen xy; kind 0x35 colours with white materials and no light ambient, within 1). The other shaders draw with the
-family of their state & 0x102 bits (UNVERIFIED). Open: fog (0x8000, 0019..), multi-matrix 0x4000/0x20000 (AddMatrix
-000E/000F...), 0x40, specular 0x106/0x142, top-byte 1/6 programs, weight models (0x28 vertex layout; host uses
-flMATRIX[0] only), the Z * 16 vs flPs2State+0x30 range.
+descriptor). Draw = the VU1 programs in C (vu1_matrices/vu1_material/vu1_vertex, clip_draw, clay_draw): the four
+families and the fade, texture matrix, clipper and specular pass-1 variants; host frame xy = GS window - (0x800 -
+flWidth/2, 0x800 - flHeight/2), y * 2 in field mode (flPs2State+0 == 0), - flPs2State+0x38C/0x390; z = S.z * Q
+(without the ftoi4 * 16); textures from material +0x44 for kind 0x35. Computed but not drawn: the fog byte (the host
+rasteriser in host_draw.c has no fog) and the specular pass 2 (blend unknown). tests/test_host_clay.c (`make
+claytest`) checks the families against the old CPU stand-in where they agree and each variant by hand. Open: fog
+blending in port_draw_triangle, the pass-2 tag at VU 1007, the clipper's lerp, top-byte 1/6 programs, weight models
+(0x28 vertex layout; host uses flMATRIX[0] only), the Z * 16 vs flPs2State+0x30 range.
 
 ## Sprite sets (flTransSS) (read from asm/nonmatchings/fpcmp; shimmed in host_ss.c, tests/test_host_ss.c)
 Game callers: flMeltTrans(work, frame, pal, argb) = flmatrLoad(m, 0) + flTransSS(work+0x10, frame, m, argb, pal)
