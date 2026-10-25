@@ -38,3 +38,129 @@ __attribute__((weak)) void shock_set(PLW *atk, PLW *def) {
         def->unk_185 = def->pos_x < atk->pos_x ? 0 : 1;
     }
 }
+
+#include "m2c.h"
+extern SYS *Sys;
+extern PLW player_work[2];
+void dm_cnt_calc(PLW *, PLW *);
+void piyo_calc(PLW *);
+void pl_counter_sd(PLW *);
+void dm_calc_die(PLW *);
+s8 na_check(void);
+void CpSnd_na_vo_Req(s32, s32);
+void slow_time_set(PLW *, s32);
+void Vib_req(s32, s32);
+void pl_all_stop(PLW *);
+u32 Rnd(void);
+void CpSnd_pl_vo_Req(PLW *, s32);
+void pl_dm1_sd(PLW *);
+/* 0x3814E0 / 0x3815B0: semantic dispatch tables, host function pointers. */
+void dm_set_ashi(PLW *);
+void dm_set_bbokki(PLW *);
+void dm_set_body0(PLW *);
+void dm_set_body1(PLW *);
+void dm_set_body2(PLW *);
+void dm_set_dkihon(PLW *);
+void dm_set_down(PLW *);
+void dm_set_edown(PLW *);
+void dm_set_fdown(PLW *);
+void dm_set_guru(PLW *);
+void dm_set_hbokki(PLW *);
+void dm_set_head0(PLW *);
+void dm_set_head1(PLW *);
+void dm_set_head2(PLW *);
+void dm_set_kihon(PLW *);
+void dm_set_kuzure(PLW *);
+void dm_set_land(PLW *);
+void dm_set_ne(PLW *);
+void dm_set_nml(PLW *);
+void dm_set_pdown(PLW *);
+void dm_set_poidown(PLW *);
+void dm_set_poison(PLW *);
+void dm_set_ranbu(PLW *);
+void dm_set_seiou(PLW *);
+void dm_set_sit0(PLW *);
+void dm_set_sit1(PLW *);
+void dm_set_sit2(PLW *);
+void dm_set_sleep(PLW *);
+void dm_set_tobi(PLW *);
+void dm_set_vec(PLW *);
+static void (*const normal_reaction[50])(PLW *) = {
+    dm_set_nml, dm_set_nml, dm_set_nml, dm_set_head0, dm_set_head1,
+    dm_set_head2, dm_set_body0, dm_set_body1, dm_set_body2, dm_set_sit0,
+    dm_set_sit1, dm_set_sit2, dm_set_tobi, dm_set_down, dm_set_ashi,
+    dm_set_dkihon, dm_set_hbokki, dm_set_bbokki, dm_set_dkihon, dm_set_kihon,
+    dm_set_kihon, dm_set_fdown, dm_set_kihon, dm_set_kihon, dm_set_pdown,
+    dm_set_dkihon, dm_set_guru, dm_set_dkihon, dm_set_dkihon, dm_set_dkihon,
+    dm_set_sleep, dm_set_dkihon, dm_set_ne, dm_set_kuzure, dm_set_kuzure,
+    dm_set_kihon, dm_set_kihon, dm_set_poison, dm_set_nml, dm_set_ranbu,
+    dm_set_kihon, dm_set_kihon, dm_set_poidown, dm_set_vec, dm_set_vec,
+    dm_set_vec, dm_set_vec, dm_set_vec, dm_set_land, dm_set_seiou,
+};
+static void (*const air_reaction[50])(PLW *) = {
+    dm_set_tobi, dm_set_tobi, dm_set_tobi, dm_set_tobi, dm_set_tobi,
+    dm_set_tobi, dm_set_tobi, dm_set_tobi, dm_set_tobi, dm_set_tobi,
+    dm_set_tobi, dm_set_tobi, dm_set_tobi, dm_set_down, dm_set_ashi,
+    dm_set_down, dm_set_down, dm_set_down, dm_set_dkihon, dm_set_fdown,
+    dm_set_fdown, dm_set_fdown, dm_set_pdown, dm_set_pdown, dm_set_pdown,
+    dm_set_dkihon, dm_set_guru, dm_set_edown, dm_set_dkihon, dm_set_down,
+    dm_set_sleep, dm_set_dkihon, dm_set_ne, dm_set_down, dm_set_down,
+    dm_set_edown, dm_set_edown, dm_set_poison, dm_set_down, dm_set_ranbu,
+    dm_set_poidown, dm_set_poidown, dm_set_poidown, dm_set_vec, dm_set_vec,
+    dm_set_vec, dm_set_vec, dm_set_vec, dm_set_land, dm_set_guru,
+};
+
+/* 0x1477E0..0x147BC0. M2C_FIELD keeps the documented PS2 offsets for fields whose
+   generated PLW names are still opaque; typed PLW bases use the host offset map. */
+__attribute__((weak)) void no_guard_set(PLW *atk, PLW *def) {
+    ATKBOX *ab = def->hit_atk;
+    PLW *own = at_shl_ck(atk) == 1 ? atk->owner : atk;
+    s8 mode, reaction;
+    if (!M2C_FIELD(Sys, s8 *, 0x115)) {
+        M2C_FIELD(Sys, s8 *, 0x115) = def->unk_0AF + 1;
+        if (own->unk_549) M2C_FIELD(own->opp, s8 *, 0x543)++;
+    }
+    dm_cnt_calc(own, def);
+    M2C_FIELD(def, s8 *, 0x192) = 1;
+    def->unk_1A6 = 0;
+    if (def->unk_1AF && (s8)def->unk_3A4[3] >= 0) {
+        def->unk_15F = 1; M2C_FIELD(def, s8 *, 0x252) = 1;
+        pl_counter_sd(def);
+    }
+    if (!def->unk_1CF && def->unk_1D0 == 16) {
+        def->unk_15F = 1; M2C_FIELD(def, s8 *, 0x252) = 1;
+        pl_counter_sd(def);
+    }
+    if (!def->unk_15F) {
+        mode = M2C_FIELD(Sys, s8 *, 0x14E + def->unk_548);
+        if ((mode == 1 || (mode == 2 && !(Rnd() & 1))) &&
+            def->unk_1CF != 1 && def->unk_1CF != 3) {
+            def->unk_15F = 1; M2C_FIELD(def, s8 *, 0x252) = 1;
+            pl_counter_sd(def);
+        }
+    }
+    piyo_calc(def);
+    if (def->unk_144 < 0) { dm_calc_die(def); return; }
+    if (M2C_FIELD(Sys, u32 *, 0x120) < 300 && !M2C_FIELD(Sys, s16 *, 0x150) &&
+        (M2C_FIELD(ab, s8 *, 0x13) || atk->unk_15A)) {
+        M2C_FIELD(Sys, s16 *, 0x150) = 300;
+        if (M2C_FIELD(Sys, s8 *, 0x30) != 64 && !player_work[0].unk_1F7 &&
+            !player_work[1].unk_1F7 && na_check() == 1) CpSnd_na_vo_Req(141, 8);
+    }
+    M2C_FIELD(def, s8 *, 0x213) = M2C_FIELD(ab, s8 *, 0x17);
+    if (M2C_FIELD(ab, s8 *, 0x1D)) slow_time_set(def, M2C_FIELD(ab, s8 *, 0x1D));
+    mode = M2C_FIELD(ab, s8 *, 0x13);
+    if (mode == 2) { M2C_FIELD(def, s8 *, 0x213) = 1; Vib_req(def->unk_548, 5); }
+    if (mode == 1 || mode == 3) Vib_req(def->unk_548, 4);
+    if (mode == 0) Vib_req(def->unk_548, 3);
+    reaction = M2C_FIELD(ab, s8 *, 0x0D);
+    /* Original table has 50 entries; invalid indices are a corrupt attack box. */
+    if (def->unk_19A || def->unk_157) air_reaction[(u8)reaction](def);
+    else normal_reaction[(u8)reaction](def);
+    if (def->unk_187 == 12 || def->unk_1D2) {
+        if (!def->unk_1F7) {
+            pl_all_stop(def);
+            CpSnd_pl_vo_Req(def, (Rnd() & 1) + 2);
+        }
+    } else pl_dm1_sd(def);
+}
