@@ -555,6 +555,35 @@ Session 33 follow-up (2026-10-25; investigation only):
   User assistance to choose New was requested. No watches have yet been installed,
   no Run/Step action was performed, and no executed negative or owner is claimed.
   No address-backed executed shader/param owner established; no host wiring changed.
+  Session 61c live continuation: user opened New three times; installed Write-only,
+  Change-off, Log+Enable memory entries for orphan A (0x36B080 size 0xA90),
+  combined packet/descriptor span (0x36B080 size 0x14E0C, ending 0x37FE8C),
+  and VIF1 DMA registers (0x10009000 size 0x34). The combined watch intentionally
+  includes intervening data; filter hits to the two packet ranges / descriptor+0.
+  Three Run actions advanced from initial flip PC 0x1359D4 through VIF1 watch stops:
+  (1) 0x123D44 sb a0,0(s2), s2=0x10009000, a0=0xC5, s1=0x00FF1340;
+  (2) displayed PC 0x123D5C, with the next store in its jal delay slot 0x123D60;
+  (3) displayed PC 0x102564 (bnel), watching its delay-slot store 0x102568
+  sw s3,0x30(s0), with settled s0=0x10009000 and s3=0x00FF1340. Thus the
+  instrument can stop on executed VIF1 control/TADR programming in the real game.
+  Root 0x00FF1340 is outside either orphan; its live DMA contents / indirect traversal
+  have NOT been captured, so this does not establish whether either orphan is reached.
+  No completed CHCR-start / DMA-completion event is claimed for this three-stop window.
+  Exact limitation: screenshot/AX state can lag register updates; a second settled
+  screenshot was needed at the SDK stop. Table enable state also proved inconsistent:
+  newly inserted entries appeared checked while older entries appeared unchecked.
+  Latest AX after user interaction showed orphan A enabled, combined watch disabled,
+  VIF1 enabled; an attempt to toggle combined was rejected because the user changed
+  the app. User assistance to enable combined is pending. Hit columns remained zero
+  even at MMIO stops; do not use them as a validated event counter. No zero-write
+  conclusion is supported for packets/descriptors; same-value/alias/width coverage
+  remains unvalidated. Debugger left paused at SDK branch 0x102564; no breakpoint
+  settings export/save or new RAM savestate was made. This is a bounded positive
+  instrumentation result, not an orphan owner or universal reachability result.
+  Next: verify combined enabled alongside VIF1 (remove duplicate-start ambiguity via
+  separate packet/descriptor entries if necessary), capture live RAM at 0x00FF1340,
+  then correlate descriptor selection at 0x12A130 with ordered chain traversal.
+  No host changes; no port_ctx2_ad_chain() call is proposed.
   `flInitialize` 0x1352B8..0x1352E8 passes ztest=3 and zpsm from flPs2State+0x20 to
   sceGsSetDefDBuffDc. Its context-1/2 builders receive the same buffer arguments
   (0x101E98..0x101F04); sceGsSetDefDrawEnv2 0x101BE8..0x101C64 writes FRAME_2/ZBUF_2.
