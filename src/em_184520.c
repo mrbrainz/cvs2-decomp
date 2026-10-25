@@ -238,7 +238,21 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", next_read2);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read_sub);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read0);
+void error_to_taiki(void *arg0, s8 arg1);
+extern u8 em_err_w2[4];
+extern void (*em_read0_tbl__342[])();
+void em_read0(void *arg0);
+void em_read0(void *arg0) {
+    s32 temp_s0;
+
+    temp_s0 = M2C_FIELD(arg0, u8 *, 0x498);
+    if ((s32) temp_s0 >= 0x13) {
+        error_to_taiki((void *)arg0, 2);
+        *(s16 *)&em_err_w2[(M2C_FIELD(arg0, s8 *, 0x548) * 2)] = temp_s0;
+        return;
+    }
+    em_read0_tbl__342[(temp_s0 & 0xFFFF)]();
+}
 
 void em_read0_sub();
 void em_read0_sub(PLW *wk) {
@@ -370,7 +384,19 @@ void read011(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", read012);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read1);
+extern void (*em_read1_tbl__493[])();
+void em_read1(void *arg0);
+void em_read1(void *arg0) {
+    s32 temp_s0;
+
+    temp_s0 = M2C_FIELD(arg0, u8 *, 0x498);
+    if ((s32) temp_s0 >= 0xD) {
+        error_to_taiki((void *)arg0, 3);
+        *(s16 *)&em_err_w2[(M2C_FIELD(arg0, s8 *, 0x548) * 2)] = temp_s0;
+        return;
+    }
+    em_read1_tbl__493[(temp_s0 & 0xFFFF)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", read10);
 
@@ -471,7 +497,19 @@ void read1c(PLW *wk) {
     next_read(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read2);
+extern void (*em_read2_tbl__601[])();
+void em_read2(void *arg0);
+void em_read2(void *arg0) {
+    s32 temp_s0;
+
+    temp_s0 = M2C_FIELD(arg0, u8 *, 0x498);
+    if ((s32) temp_s0 >= 4) {
+        error_to_taiki((void *)arg0, 4);
+        *(s16 *)&em_err_w2[(M2C_FIELD(arg0, s8 *, 0x548) * 2)] = temp_s0;
+        return;
+    }
+    em_read2_tbl__601[(temp_s0 & 0xFFFF)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", read20);
 
@@ -479,7 +517,19 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", read22);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", read23);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read3);
+extern void (*em_read3_tbl__636[])();
+void em_read3(void *arg0);
+void em_read3(void *arg0) {
+    s32 temp_s0;
+
+    temp_s0 = M2C_FIELD(arg0, u8 *, 0x498);
+    if ((s32) temp_s0 >= 4) {
+        error_to_taiki((void *)arg0, 7);
+        *(s16 *)&em_err_w2[(M2C_FIELD(arg0, s8 *, 0x548) * 2)] = temp_s0;
+        return;
+    }
+    em_read3_tbl__636[(temp_s0 & 0xFFFF)]();
+}
 
 M2C_UNK em_atck_read(void *, u16);
 void read30();
@@ -595,7 +645,19 @@ block_6:
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read4);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read5);
+extern void (*em_read5_tbl__680[2])();
+void em_read5(void *arg0);
+void em_read5(void *arg0) {
+    s32 temp_s0;
+
+    temp_s0 = M2C_FIELD(arg0, s16 *, 0x498) & 0xF;
+    if (temp_s0 >= 2) {
+        error_to_taiki((void *)arg0, 8);
+        *(s16 *)&em_err_w2[(M2C_FIELD(arg0, s8 *, 0x548) * 2)] = temp_s0;
+        return;
+    }
+    em_read5_tbl__680[(temp_s0 & 0xFFFF)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read50);
 
@@ -625,7 +687,21 @@ block_5:
     next_read((PLW *)arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read6);
+void error_to_taiki(void *arg0, s8 arg1);
+extern u8 em_err_w2[4];
+extern void (*em_read6_tbl__706[])();
+void em_read6(s32 a0);
+void em_read6(s32 a0) {
+    s32 temp_a2;
+
+    temp_a2 = M2C_FIELD(a0, s16 *, 0x498) & 0xF;
+    if (temp_a2 >= 3) {
+        *(s16 *)&em_err_w2[(M2C_FIELD(a0, s8 *, 0x548) * 2)] = temp_a2;
+        error_to_taiki((void *)a0, 9);
+        return;
+    }
+    em_read6_tbl__706[(temp_a2 & 0xFFFF)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read60);
 
