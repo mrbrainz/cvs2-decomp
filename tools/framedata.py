@@ -1031,8 +1031,9 @@ def super_freeze_path(ch, base, strength):
 
 
 def _freeze_numbers(n, fz):
-    """Attach the explicit freeze record; drop advantages (contact may fall inside the
-    opponent's freeze/hold window, whose hit handling is not traced)."""
+    """Attach the explicit freeze record; drop advantages. Collision is skipped while
+    either 0x1A4 is set (check 0x14611C), and a hit during the 0x14D hold replaces that
+    hold with ordinary hitstop (hs_timer_set), but the multi-hit outcome is not simulated."""
     n["freeze"] = fz
     for key in ("adv_hit", "adv_block", "adv_counter", "adv_hit_last", "adv_block_last"):
         if key in n:
@@ -1143,7 +1144,7 @@ def _code_driven():
                            "opponent_resume": {"attacker_first_at_release": r + hold,
                                                "opponent_first_at_release": r + hold + 1},
                            "assumes": "flat ground, no contact/interruption/simultaneous super, +0x15E zero; "
-                                      "order per player_move_main (Rnd()&1); pls1f_set objects (Iori) not modelled"}}
+                                      "order per player_move_main (Rnd()&1); pls1f_set objects (Iori) are effect-pool works with no hit-chain entry (no attack boxes)"}}
     # Jump normals (kind 3 no 18..29, pl_jatck_set): the anim runs until the jump arc lands;
     # pl_land_set leaves wait_timer 0, so pl_mv032 takes input on the next frame. Advantage
     # is for the deepest hit (last airborne frame); the hit uses dm_set_h_back's airborne rule
