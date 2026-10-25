@@ -24,7 +24,8 @@ void score_wait_set(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/set_29A050", plt_move);
 
-M2C_UNK plt_sub_reset(PLW *);
+void plt_sub_reset(PLW *);
+void nml_col_set(u16 *src, s32 idx);
 extern s32 palette_timer;
 extern s8 plt_ctr_work[8];
 void plt_init();
@@ -42,13 +43,89 @@ void plt_init(void) {
     plt_sub_reset(&player_work[1]);
 }
 
-INCLUDE_ASM("asm/nonmatchings/set_29A050", plt_chg_check);
+s32 plt_chg_check(PLW *wk) {
+    s32 col;
+    s8 tm;
+    u8 st;
+    struct { s8 p[0x1D8]; s8 v; } *fa;
+
+    fa = (void *)wk;
+    tm = 0;
+    col = 0;
+    st = M2C_FIELD(wk, u8 *, 0x18A);
+    if (st == 5) {
+        col = 0xB;
+        plt_ctr_work[wk->unk_548 * 4] = col;
+        plt_ctr_work[wk->unk_548 * 4 + 3] = col;
+    } else if (wk->unk_15F == 1) {
+        tm = 4;
+        col = 5;
+    } else if (st > 0 && st < 5) {
+        col = st;
+    } else if (fa->v == 1) {
+        col = 6;
+        tm = 6;
+        if (Sys->unk_030 == 0x40) {
+            fa->v = 0;
+        }
+    } else if (fa->v == -1) {
+        col = 7;
+        tm = 8;
+        if (Sys->unk_030 == 0x40) {
+            fa->v = 0;
+        }
+    } else if (M2C_FIELD(wk, u8 *, 0x1D5) == 1) {
+        col = 0xD;
+        tm = 8;
+    } else if (st == 6) {
+        col = 0xC;
+    } else if (wk->unk_208 != 0 && wk->unk_1E9 == 5) {
+        col = 9;
+    } else if (wk->unk_208 != 0 && wk->unk_1E9 == 4) {
+        col = 0xA;
+    }
+    plt_ctr_work[wk->unk_548 * 4 + 3] = col;
+    if (plt_ctr_work[wk->unk_548 * 4 + 2] != 0) {
+        plt_ctr_work[wk->unk_548 * 4 + 2]--;
+        return plt_ctr_work[wk->unk_548 * 4];
+    }
+    plt_ctr_work[wk->unk_548 * 4] = col;
+    plt_ctr_work[wk->unk_548 * 4 + 2] = tm;
+    return col;
+}
 
 INCLUDE_ASM("asm/nonmatchings/set_29A050", plt_chg);
 
-INCLUDE_ASM("asm/nonmatchings/set_29A050", plt_reset);
+void plt_reset(PLW *wk) {
+    if (plt_ctr_work[wk->unk_548 * 4 + 1] == plt_ctr_work[wk->unk_548 * 4]) {
+        return;
+    }
+    plt_sub_reset(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/set_29A050", plt_sub_reset);
+void plt_sub_reset(PLW *wk) {
+    s32 pal;
+    s8 id;
+    u8 *src;
+
+    pal = wk->unk_025[0];
+    if (pal > 7) {
+        src = (u8 *)Sys + (wk->unk_548 << 5) + 0x184;
+    } else {
+        src = wk->cd->unk_00[2] + (pal * 0xC0);
+    }
+    nml_col_set((u16 *)src, wk->disp_prio);
+    id = wk->unk_001;
+    if ((id == 0x2A) || (id == 0x27) || (id == 8) || (id == 0x2B) || (id == 0x11) || (id == 0x1F)) {
+        pal = wk->unk_025[0];
+        if (pal > 7) {
+            src = wk->cd->unk_00[2] + 0x20;
+        } else {
+            src = wk->cd->unk_00[2] + (pal * 0xC0) + 0x20;
+        }
+        nml_col_set((u16 *)src, wk->disp_prio + 1);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/set_29A050", calc_col_00);
 
@@ -58,7 +135,29 @@ INCLUDE_ASM("asm/nonmatchings/set_29A050", calc_col_02);
 
 INCLUDE_ASM("asm/nonmatchings/set_29A050", calc_col_03);
 
-INCLUDE_ASM("asm/nonmatchings/set_29A050", nml_col_set);
+extern u8 ColorRam[];
+void nml_col_set(u16 *src, s32 idx) {
+    u8 *p;
+    u16 *d;
+    u32 i;
+
+    p = ColorRam + idx * 0x30;
+    i = 1;
+    d = (u16 *)(p + 0x10);
+    p[8] = 1;
+    d++;
+    src++;
+    *(u16 *)(p + 0x10) = 0;
+    goto check;
+body:
+    *d = *src;
+    i++;
+    src++;
+    *d |= 0x8000;
+    d++;
+check:
+    if (i < 0x10) goto body;
+}
 
 INCLUDE_ASM("asm/nonmatchings/set_29A050", fade_col_set);
 
