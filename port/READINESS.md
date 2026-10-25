@@ -326,3 +326,35 @@ Second follow-up: `super_calc` (0x14C1B0) is `super_add` plus grooves 3 (cap 100
 groove 5 at >= 72 empties the gauge and, if not KO, calls ef_ikari_set(wk, 0, 0x40) and pl_dm_stop (voice 0x47) and sets
 +0x208 = 1080. Both play pl_gauge_max_sd unless Sys +0x030 == 0x40. A groove-5 cap reached through super_calc therefore
 plays pl_gauge_max_sd twice (checked). Frontier hole: `ef_ikari_set` (0x2C5250). `slicetest`: **3,638/3,638**.
+
+### Session 53: effect spawner survey (read-only, 2026-10-25)
+Survey of the three Session 47 frontier holes from the asm (no code changed). **Verdict: all three are feasible weak
+bodies**; the one shared blocker is the effect-work allocator `Pull_work` (0x2D8160), which no host code provides yet.
+- **Allocator `Pull_work(a0, chain, kind)`** (0x2D8160, src/pull.c asm): pops a 0x140-byte work from a free list
+  (`Work_free_top` 0x3F2550 via next pointer at +0x08, `Work_free_ctr` 0x3F2548 decremented, `Work_free_end` 0x3F254C
+  cleared when the count hits 0; returns NULL when `Work_free_ctr` == 0 at 0x2D8184), increments
+  `Work_chain_ctr[chain]` (s16, 0x2D81C0), memsets 0x140, stores chain at +0x03 and links via
+  `Pull_work_jmp__111[kind]` (0x39A590, 4 entries; 0x2D820C). All three spawners call `Pull_work(0, 3, 0)`.
+  Port plan: a host pool (fixed array of 0x140-byte works plus a capture log for tests) behind a weak `Pull_work`;
+  the chain-link variants (Pull_work_top/end/next/prev 0x2D8240..0x2D8370) are only needed once effects are moved.
+- **`ef_hit_comn(wk, x, y, part, no)`** (0x2C20B0, 0x148 bytes): one Pull_work; on NULL returns. Writes ef+0x10 =
+  `set02_mv` (0x2C2200), +0x18 = wk, +0x01 = wk+0x01, +0x8C = wk+0x548, +0x23 = part, +0x20 = no (3 -> 1, 0x2C2144),
+  from `set02_set_tbl[no]` (0x3958C0, stride 12, 17 entries): +0x07 = byte 0, +0x88 = s16 at 0, +0x24 = byte 2,
+  +0x8B = byte 3, +0x48/+0x4C = floats at +4/+8; +0x2C = &model_work+0x20 (0x49D6C0), +0x3E = x, +0x42 = y,
+  +0x50/+0x64/+0x68/+0x6C = 1.0f, +0xAC = 0, +0x26 = 4, +0x27 = 1, +0x28 = 0x440. No globals written besides the pool.
+- **`hit_efct_set(wk, x, y)`** (0x2C27C0, 0x1B0 bytes): kind = (wk+0x398)->+0x13 (3 -> 1, 0x2C2800); for i in 0..2,
+  n = `hit_combo_check(wk, kind, i)` (0x2C2970: `particle_num[kind][i]` u16 at 0x395A20, 3x3; when wk+0x184 combo
+  >= 3 it returns max(table - combo, 1)); spawns n works with +0x10 = `set02_ef_move` (asm in src/ef_2C19E0.c),
+  +0x20 = i, +0x21 = j, +0x88 = `model_tbl__242[kind]` (gp, 0x3F1440), +0x24 = 5, +0x3E/+0x90 = x, +0x42/+0x94 = y,
+  +0x48/+0x4C = `scale_tbl__243[i]` (0x395A80), +0xA8..+0xAB = 0x10, rest as ef_hit_comn. Pull_work NULL aborts the
+  whole loop (0x2C2850 branches to the epilogue).
+- **`ef_ikari_set(wk, a, b)`** (0x2C5250, 0xD4 bytes): seven calls to `ef_mark_comn_002C5330(wk, a, b, p, q)` with
+  (p, q) = (0,0..5) then (1,0). Each pulls one work: +0x10 = `ef_ikari_move` (0x2C5490), +0x20 = p, +0x21 = q,
+  +0x88 = `set06_mdl_tbl[p]` (gp, 0x3F1550, 2 bytes), +0x24 = 0, +0x90/+0x94 = a/b, +0x3E = wk+0x3E + a,
+  +0x42 = wk+0x42 -/+ b (minus when wk+0xAC & 0x8000, 0x2C53F0), +0x48/+0x4C/+0x50 = 1.0f, +0xA4 = wk+0xA4.
+- Not blockers for spawning: the move callbacks (`set02_mv`, `set02_ef_move`, `ef_ikari_move`) only run once an effect
+  task loop exists; a host body can store their addresses as opaque function pointers. Data tables
+  (set02_set_tbl, particle_num, scale_tbl__243, model_tbl__242, set06_mdl_tbl) must be resolved by name from the ELF
+  like pl_hit_tbl_sd's table. `model_work` (0x49D6A0) is only taken by address.
+- Next (implementation session): weak `Pull_work` host pool + the three bodies + tests on combo counts 0..5 per kind
+  and pool exhaustion. UNVERIFIED: what `Pull_work_jmp__111[0]` links (chain insert order) beyond setting +0x03.
