@@ -1,5 +1,7 @@
 #include "common.h"
 #include "plw.h"
+void em_mv20(PLW *wk);
+void pl_bdash_set(PLW *wk);
 void psyco_set();
 void poison_set();
 void fire_set();
@@ -233,7 +235,16 @@ void pl_mv020(PLW *wk) {
     em_mv20(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", em_mv20);
+void em_mv20(PLW *wk) {
+    wk->dir = (s8) wk->opp_dir;
+    if (M2C_FIELD(wk, s8 *, 0x22) == 0) {
+        pl_char_set(wk, 0, 2);
+    } else {
+        pl_char_set(wk, 0, 3);
+    }
+    pl_walk_rate(wk);
+    pl_mv021(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv021);
 
@@ -2216,7 +2227,17 @@ u8 pl_bdash_ck(void *arg0) {
     return 0U;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_bdash_set);
+void pl_bdash_set(PLW *wk) {
+    wk->unk_004 = 1;
+    wk->unk_005 = 0;
+    wk->unk_006 = 9;
+    wk->step = 0;
+    wk->unk_1B7 = 0;
+    ef_smoke_dash_set(wk, (wk->dir ^ 1) & 0xFF);
+    M2C_FIELD(wk, s8 *, 0x22) = -1;
+    pl_char_set(wk, 0, 0x21);
+    pl_com_clr((PLW *)&wk->unk_258[8]);
+}
 
 s32 cmd_LL_check();
 s32 pl_escape_ck();

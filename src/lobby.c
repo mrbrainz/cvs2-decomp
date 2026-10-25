@@ -2255,7 +2255,23 @@ void Acc_KDDICharges(void) {
     GetRecvData32(&USER_MONEY, recv_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_RankRanking);
+extern u8 recv_work[];
+extern u8 USER_RANK;
+extern s32 USER_RANKING;
+extern s32 USER_RANKING_TOTAL;
+extern s8 top_rank_now;
+extern u8 user_rank2;
+extern s32 user_ranking2;
+extern s32 user_ranking_total2;
+
+void Acc_RankRanking(void) {
+    GetRecvData32(&user_ranking_total2, GetRecvData32(&user_ranking2, GetRecvData8(&user_rank2, recv_work)));
+    if ((u8)top_rank_now == 0) {
+        USER_RANK = user_rank2;
+        USER_RANKING = user_ranking2;
+        USER_RANKING_TOTAL = user_ranking_total2;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_WinLose);
 
