@@ -488,7 +488,15 @@ Session 44 GS-capture audit (2026-10-25; resumes s42; scratch try/session44_trac
   fog), the stage after training (124239: 428 x 0x7C, F 0..255) and Kenya (124551: 372 x 0x7C, 163 distinct F,
   112 x 0x5C, 68 x 0x4C). Still no ALPHA_2 write and no CTXT PRIM: specular key 0x106 is not used by these stages
   in the captured frame (whether any stage/object uses it at all is UNVERIFIED).
-- Next evidence: a dump of a scene that selects key 0x106 (state 2 = 1, material type 2) to confirm PRIM 0x24C and
+- **Static result: key 0x106 is unreachable in the shipped game.** State bit 0x4 is set only by flSetRenderState(2, 1)
+  (or code 0x5C ORing it into the top byte); flSystemRenderState is written only in flSetRenderState /
+  flPS2InitRenderState, and flCreateClayHandle / flExecuteClay copy it. A scan of every `jal flSetRenderState` in
+  asm/ (try/session44_rs.py) plus the matched src/*.c callers finds exactly one code-2 call, AR_light_init (a1 = 0:
+  off); no code-0x5C call; the non-constant a0 sites are flMATERIAL/flLIGHT slots (0x39 + i, 0x59 + i), fog_enable_set
+  (0xF/0x10/0x11/0x12) and load_tex_stage (code 1, a1 = 1: lighting). No data reference takes flSetRenderState's
+  address. So param_0007 (pass 1 and 2) is flib code the game never selects; the host keeps it as an ELF-derived
+  implementation, and no capture can verify it.
+- (Superseded) Next evidence: a dump of a scene that selects key 0x106 (state 2 = 1, material type 2) to confirm PRIM 0x24C and
   the context-2 triple.
 
 Host (host_clay.c, FLClay/FLMLClay in port_gfx.h, native pointers): handle table, copy/in-place, material list,
