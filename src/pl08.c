@@ -676,7 +676,34 @@ void pl08_sp3(PLW *wk) {
     catch_hosei0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp30);
+
+void pl08_sp30(PLW *wk) {
+    u16 temp_v1;
+
+    wk->step = 3;
+    wk->dir = 0;
+    if ((wk->unk_549 == 0) && (temp_v1 = wk->raw_lever, ((temp_v1 & 0xC) != 0))) {
+        if (temp_v1 & 4) {
+            wk->dir = 1;
+            goto block_6;
+        }
+    } else if (wk->pos_x > scroll_work.h[3]) {
+        wk->dir = 1;
+block_6:;
+    }
+    if (land_pos_ck2(wk, -0x18) == 1) {
+        land_pos_set(wk);
+        pl_land_sd(wk);
+        ef_gr_set(wk, 0, 0);
+        wk->step = 1;
+        wk->vel_x = -0x1000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x60000;
+        wk->acc_y = -0x8000;
+        wk->timer2 = 8;
+    }
+    pl_char_set(wk, 2, 0xC);
+}
 
 void pl08_sp31();
 void pl08_sp31(PLW *wk) {
@@ -965,7 +992,32 @@ void pl08_sp7(PLW *wk) {
     catch_hosei0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp70);
+
+void pl08_sp70(PLW *wk) {
+    u16 temp_v1;
+
+    wk->step = 3;
+    wk->dir = 0;
+    if ((wk->unk_549 == 0) && (temp_v1 = wk->raw_lever, ((temp_v1 & 0xC) != 0))) {
+        if (temp_v1 & 4) {
+            wk->dir = 1;
+            goto block_6;
+        }
+    } else if (wk->pos_x > scroll_work.h[3]) {
+        wk->dir = 1;
+block_6:;
+    }
+    if (land_pos_ck2(wk, -0x18) == 1) {
+        land_pos_set(wk);
+        wk->step = 1;
+        wk->vel_x = -0x1000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x60000;
+        wk->acc_y = -0x8000;
+        wk->timer2 = 8;
+    }
+    pl_char_set(wk, 2, 0x1B);
+}
 
 void pl08_sp71();
 void pl08_sp71(PLW *wk) {
@@ -1129,7 +1181,39 @@ void pl08_sp7b(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp7d);
+
+void pl08_sp7d(PLW *wk) {
+    u16 temp_v1;
+
+    wk->step += 1;
+    wk->unk_020 = 3;
+    wk->dir = 0;
+    wk->timer = 0x32;
+    if ((wk->unk_549 == 0) && (temp_v1 = wk->raw_lever, ((temp_v1 & 0xC) != 0))) {
+        if (temp_v1 & 4) {
+            wk->dir = 1;
+            goto block_6;
+        }
+    } else if (wk->pos_x > scroll_work.h[3]) {
+        wk->dir = 1;
+block_6:;
+    }
+    if (land_pos_ck2(wk, -0x18) == 1) {
+        land_pos_set(wk);
+        wk->unk_020 = 1;
+        wk->vel_x = -0x1000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x60000;
+        wk->acc_y = -0x8000;
+        wk->timer2 = 8;
+    }
+    pl_char_set(wk, 2, 0x1B);
+    catch_hosei0(wk);
+    wk->unk_1A3[1] = 1;
+    pl_spcom_ef(wk, -0x25, 0x72);
+    combo_calc(wk);
+    CpSnd_pl_vo_Req(wk, 0x12);
+}
 
 void pl08_sp7e();
 void pl08_sp7e(PLW *wk) {
