@@ -448,6 +448,58 @@ static void test_fog_spec(void) {
     flSystemRenderOperation = 0;
 }
 
+/* Top byte 1 (sphere map) and 6 (skinned: A base, B outline, C toon ramp). */
+typedef struct { float p[3], n[3]; unsigned col; float st[2]; unsigned w; } ClayV235;   /* 0x28 */
+static void test_env_skin(void) {
+    static unsigned char mat[0x4C];
+    ClayV25 e;
+    ClayV235 w;
+    VU1 u;
+    VUOut o;
+    SkinOut so, tri[3];
+    int bones[4] = {1, 2, 0, 0}, i;
+    set_view();
+    memset(&u, 0, sizeof u);
+    u.I = 128.0f;
+    vu1_matrices(&u, 0);
+    memset(mat, 0, sizeof mat);
+    setf(mat, 4, 0.5f, 2.0f, 0.25f, 1.0f);
+    vu1_material(&u, mat);
+    memset(&e, 0, sizeof e);
+    e.n[0] = 1; e.n[1] = -0.5f;   /* raw normal, not normalised: ST = n.xy * 0.5 + 0.5 */
+    o = vu1_vertex_env(&u, (const unsigned char *)&e);
+    CHECK(NEAR(o.v.s, 1.0f, 1e-6f) && NEAR(o.v.t, 0.25f, 1e-6f) && o.v.q == 1.0f);
+    CHECK(o.v.c[0] == 64 && o.v.c[1] == 128 && o.v.c[2] == 32 && o.v.c[3] == 128);
+    CHECK(NEAR(o.v.x, 100, 1e-3f) && NEAR(o.v.y, 100, 1e-3f));   /* origin -> viewport centre as the base shaders */
+    /* skin: bone 1 = translate x +1, bone 2 = translate y +1, weights 0.6 / 0.4 */
+    ident(flMATRIX[1]); ident(flMATRIX[2]);
+    flMATRIX[1][3][0] = 1; flMATRIX[2][3][1] = 1;
+    flMATRIXFLAG = 0x6;   /* bits 1, 2: times flMATRIX[33] (identity) in place */
+    memset(flLIGHT, 0, sizeof flLIGHT);
+    { float d = -1.0f; memcpy(flLIGHT[0] + 0x3C, &d, 4); }   /* qw9 = -dir = (0, 0, 1) */
+    vu1_bones(&u);
+    flMATRIXFLAG = 0;
+    memset(&w, 0, sizeof w);
+    w.n[2] = 2;                       /* normalised by the program */
+    w.col = 0xFF804020; w.st[0] = 0.25f; w.st[1] = 0.75f;
+    w.w = (153u << 24) | (102u << 16);   /* bytes 3, 2 = weights of bones[0], bones[1] */
+    vu1_vertex_skin(&u, (const unsigned char *)&w, bones, &so);
+    /* p' = (0.6, 0.4, 0): screen x = 100 + 60, y = 100 - 40 */
+    CHECK(NEAR(so.a.v.x, 160, 0.01f) && NEAR(so.a.v.y, 60, 0.01f));
+    CHECK(so.a.v.c[0] == 64 && so.a.v.c[1] == 32 && so.a.v.c[2] == 16 && so.a.v.c[3] == 0x80);
+    CHECK(NEAR(so.a.v.s, 0.25f, 1e-6f) && NEAR(so.a.v.t, 0.75f, 1e-6f));
+    CHECK(NEAR(so.n[2], 1, 1e-6f) && NEAR(so.c.v.t, 1.0f, 1e-6f) && so.c.v.s == 0 && so.c.v.q == 1.0f);
+    CHECK(NEAR(so.e[2], 1, 1e-6f) && so.b.v.c[0] == 0 && so.b.v.c[3] == 0x80);   /* outline: p' + n' */
+    /* outline facing: f = (e1 - e0) x (e2 - e0) oriented by n'; kicked iff its z is negative */
+    memset(tri, 0, sizeof tri);
+    tri[1].e[0] = 1; tri[2].e[1] = 1;   /* f = (1, 0, 0) x (0, 1, 0) = (0, 0, 1) */
+    tri[2].n[2] = -1;                   /* f . n' < 0: s = -1, f.z * s < 0 -> kick */
+    CHECK(skin_outline_kick(tri));
+    tri[2].n[2] = 1;                    /* f . n' > 0: s = 1, f.z * s > 0 -> no kick */
+    CHECK(!skin_outline_kick(tri));
+    for (i = 0; i < 3; i++) memset(flMATRIX[i], 0, sizeof(FMATRIX));
+}
+
 int main(void) {
     test_shader_select();
     test_vertex();
@@ -455,6 +507,7 @@ int main(void) {
     test_variants();
     test_clipper();
     test_fog_spec();
+    test_env_skin();
     if (fails) { fprintf(stderr, "test_host_clay: %d failures\n", fails); return 1; }
     printf("test_host_clay: OK\n");
     return 0;

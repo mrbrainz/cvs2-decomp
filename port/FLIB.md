@@ -329,8 +329,32 @@ variant, the values do not):
   (the program fills it), EOP, PRE, PRIM 0x24C (tri-strip, IIP, ABE, CTXT 1; no TME, no FGE), FLG packed, NREG 2,
   REGS RGBAQ XYZF2. So pass 2 is an untextured additive Gouraud strip in GS context 2. The context-2 FRAME/ZBUF are
   not read (host: same buffers).
-- Top byte 1 (param_0100, k25, AddMatrix_000C: ambient + matrices) and 6 (param_0500, weight models,
-  AddMatrix_000D): not read.
+- Top byte 1: param_0100_0006 (0x37FE30; chain 0x376D20, 150 instructions; k25; AddMatrix_000C 0x12DA70; VU input
+  format 2 = pos + normal; GIF format 0 = PRIM 0x5C STQ RGBA XYZ2; material type 0). AddMatrix_000C: qw0 ambient * I
+  (unused), qw1-4 W, qw5-8 W*flPS2VIEWPROJ, qw9-12 W*flPS2CLIPPROJ. A sphere map: ST = (n * W 3x3).xy * 0.5 + 0.5
+  (raw normal), STQ q = 1.0 (not Q); RGB = FTOI0(min(128, material +0x04..+0x0C * 128)), alpha = material +0x10 *
+  128; textured with material +0x44 although the model has no st. Unlit.
+- Top byte 6: param_0500_0004 (0x37FE60; chain 0x3771F0, 462 instructions; weight models type 0x121200 | 0x35;
+  AddMatrix_000D 0x12DCB0; VU input format 9 = pos, normal, colour, st, 4 bone addresses, 4 weights (0x60 bytes);
+  material type 5 = case 0x12988C: TEX0_1/CLAMP_1 from material +0x44, TEX0_2/CLAMP_2 from flTextureStage[1]
+  (flPS2SetMaterialData_sub_mult), vf29 = material colour). AddMatrix_000D: qw0 ambient, qw1-4 flPS2VIEWPROJ, qw5-8
+  flPS2CLIPPROJ, qw9 -flLIGHT[0]+0x34 (w 0, not normalised), qw10 flLIGHT[0]+0x04, qw11 flLIGHT[0]+0x24..+0x2C * I
+  (w 128), qw14 + 4i bone i for i < 32: flMATRIX[i] = flMATRIX[i] * flMATRIX[33] in place when flMATRIXFLAG bit i is
+  set, then copied. Vertex 0x28 (ConvClayData 0x128690, weight branch): pos, normal, u32 colour +0x18 (all four
+  bytes * 0.5), st +0x1C, u32 +0x24 = weights: bytes 3, 2, 1, 0 / 255 for bones 0-3. The strip header's 4 bytes are
+  the bone ids (byte1, byte0, byte3, byte2), sent as VU addresses descriptor +0x24 (14) + 4 * id. Program: M = sum
+  w_k * bone_k, p' = p * M, n' = normalise(n * M 3x3); three GIF streams per batch, kicked in order: A (batch tag):
+  STQ = st * Q, RGBA = (FTOI0 colour rgb, 0x80), XYZ2 = p' * qw1-4, CLIPW over p' * qw5-8; B (tag VU 1007): outline,
+  e = p' + n' * 1.0, RGBA (0, 0, 0, 0x80), own CLIPW over e, plus a facing test f = (e1 - e0) x (e2 - e0) (e2 =
+  current), s = -1 if f . n' < 0 else 1, kicked iff f.z * s < 0; C (tag VU 1006): toon ramp, STQ = (0, (n' . qw9 +
+  1) * 0.5, 1), RGBA and XYZ/ADC as A. The tags: the chain ends with BASE 0x90, OFFSET 0x1AC, STCYCL 4/4, UNPACK
+  0x6C0203EE (at 0x378084) = 2 qw to VU 0x3EE: 1006 = EOP, PRE, PRIM 0x254 (strip, TME, ABE, CTXT 1), NREG 3 STQ
+  RGBAQ XYZF2; 1007 = PRE, PRIM 0x4 (flat strip, no blend, context 1), NREG 2 RGBAQ XYZF2. No DIRECT: context 2 is
+  left as set before. Every ALPHA_2/TEST_2/TEX1_2 write in the ELF is the same triple (0x80_00000029 additive,
+  0x5000F, 0x60) in four shader chains (A+D at 0x36BAE0, 0x36D8F0, 0x36E240, 0x3765E0), and flPS2SendRenderState_ALPHA
+  / _TEST are only called with a1 = 0 (context 1; flPS2InitRenderState, flSetRenderState), so C is additive
+  (UNVERIFIED: depends on an earlier chain having run). The material registers the batch header computes (qw10-13
+  * material, vf12-15) are never read.
 
 Host (host_clay.c, FLClay/FLMLClay in port_gfx.h, native pointers): handle table, copy/in-place, material list,
 texture list and the flags 2/4 behaviour follow the asm; shader select as above (create/re-create fail without a
@@ -341,10 +365,12 @@ flWidth/2, 0x800 - flHeight/2), y * 2 in field mode (flPs2State+0 == 0), - flPs2
 interpolates the F byte and blends C' = (F * C + (255 - F) * FOGCOL) / 255 after the texture (FOGCOL = flFogColor
 0x00RRGGBB, flPS2SendRenderState_FOGCOL 0x127BC0 packs R from bits 16-23; the GS divides by 256, host by 255 so
 F = 255 is exact); the clipper lerps F. Specular pass 2 is drawn per triangle after pass 1 (tri_draw) with a
-PortGsCtx {ALPHA_2, TEST_2}. tests/test_host_clay.c (`make
+PortGsCtx {ALPHA_2, TEST_2}. Top byte 1 = vu1_vertex_env; top byte 6 = vu1_bones + vu1_vertex_skin + skin_strip
+(streams A, B, C per strip; B uses the context-1 TEST and a plain write, C the additive context-2 pair with the
+flTextureStage[1] texture). The other k235 shaders (top byte 0, param_xxxx_0004) are not read: host uses flMATRIX[0]
+and ignores the weights. tests/test_host_clay.c (`make
 claytest`) checks the families against the old CPU stand-in where they agree and each variant by hand. Open: the
-clipper's lerp, top-byte 1/6 programs, weight models
-(0x28 vertex layout; host uses flMATRIX[0] only), the Z * 16 vs flPs2State+0x30 range.
+clipper's lerp, the top-byte-0 k235 programs (param_xxxx_0004), the Z * 16 vs flPs2State+0x30 range.
 
 ## Sprite sets (flTransSS) (read from asm/nonmatchings/fpcmp; shimmed in host_ss.c, tests/test_host_ss.c)
 Game callers: flMeltTrans(work, frame, pal, argb) = flmatrLoad(m, 0) + flTransSS(work+0x10, frame, m, argb, pal)

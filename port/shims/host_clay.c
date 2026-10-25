@@ -10,7 +10,7 @@
  * as C (vu1_* below, read from the microcode with tools/vudis.py: FLIB.md "VU1 microcode") into port_draw_triangle.
  * Decoded: the four base families (render state 0x102/0x100/0x2/0x0, kinds 0x25/0x35) and the variant bits fade
  * 0x20000, texture matrix 0x4000, fog 0x8000, clipper 0x40, specular 0x4 (both passes).
- * Top-byte 1/6 shaders and weight models are not read. */
+ * Top byte 1 (param_0100 sphere map) and 6 (param_0500 skinned toon + outline); the other k235 programs are not read. */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -206,6 +206,9 @@ typedef struct {
     float md[4];                  /* material diffuse RGB, alpha * 128 */
     float sc[3][4];               /* specular: min(255, lspec_i * material +0x14 * 255) */
     int pow_n, pow_sq;            /* specular power: n squarings (power 2^n) or n multiplies (power n + 1) */
+    /* param_0500 (AddMatrix_000D): qw14 + 4i = bone i, qw9 = -flLIGHT[0]+0x34 (not normalised) */
+    FMATRIX bone[32];
+    float tl[3];
 } VU1;
 
 static void vu1_matrices(VU1 *u, unsigned st) {
@@ -244,6 +247,25 @@ static void vu1_matrices(VU1 *u, unsigned st) {
         for (j = 0; j < 4; j++) u->lspec[i][j] = rdf(flLIGHT[i], 0x14 + 4 * j);
         for (j = 0; j < 3; j++) u->amb[j] += rdf(flLIGHT[i], 0x24 + 4 * j) * u->I;
     }
+}
+
+/* AddMatrix_000D (0x12DCB0; param_0500): qw0 ambient (unused by the program), qw1-4 flPS2VIEWPROJ, qw5-8
+   flPS2CLIPPROJ, qw9 -flLIGHT[0]+0x34 (w 0), qw10 flLIGHT[0]+0x04, qw11 flLIGHT[0]+0x24..0x2C * I (w 128), qw14 + 4i
+   for the 32 bones: flMATRIX[i] = flMATRIX[i] * flMATRIX[33] in place when flMATRIXFLAG bit i is set (the caller then
+   clears flMATRIXFLAG), so a bone is in view space. */
+static void vu1_bones(VU1 *u) {
+    int i;
+    memcpy(u->m1, flPS2VIEWPROJ, sizeof(FMATRIX));
+    memcpy(u->m2, flPS2CLIPPROJ, sizeof(FMATRIX));
+    for (i = 0; i < 32; i++) {
+        if (flMATRIXFLAG & (1u << i)) {
+            FMATRIX t;
+            flmatMul(t, flMATRIX[i], flMATRIX[33]);
+            memcpy(flMATRIX[i], t, sizeof t);
+        }
+        memcpy(u->bone[i], flMATRIX[i], sizeof(FMATRIX));
+    }
+    for (i = 0; i < 3; i++) u->tl[i] = -rdf(flLIGHT[0], 0x34 + 4 * i);
 }
 
 /* Material packet (flPS2SetMaterialData types 0/1/2): vf29 = (+0x04, +0x08, +0x0C, +0x10 * 128), vf30 = +0x24..+0x30;
@@ -384,6 +406,142 @@ static VUOut vu1_vertex(const VU1 *u, const unsigned char *vx, unsigned kind) {
     return r;
 }
 
+/* Top byte 1: param_0100_0006 (kind 0x25 only, AddMatrix_000C 0x12DA70: qw0 ambient, qw1-4 W, qw5-8 W*flPS2VIEWPROJ,
+   qw9-12 W*flPS2CLIPPROJ; VU input pos + normal; GIF format 0: PRIM 0x5C STQ RGBA XYZ2; material type 0). A sphere
+   map: ST = (n * W 3x3).xy * 0.5 + 0.5 with the raw normal, Q = 1.0 (no perspective); RGB = FTOI0(min(128,
+   material +0x04..+0x0C * 128)), alpha = FTOI0(material +0x10 * 128); texture = material +0x44 (TEX0_1). */
+static VUOut vu1_vertex_env(const VU1 *u, const unsigned char *vx) {
+    VUOut r;
+    float p[4], s[4], n[3];
+    int j;
+    memset(&r, 0, sizeof r);
+    p[0] = rdf(vx, 0); p[1] = rdf(vx, 4); p[2] = rdf(vx, 8); p[3] = 1.0f;
+    n[0] = rdf(vx, 0xC); n[1] = rdf(vx, 0x10); n[2] = rdf(vx, 0x14);
+    vmul(s, p, (float (*)[4])u->m1);
+    vmul(r.c, p, (float (*)[4])u->m2);
+    for (j = 0; j < 3; j++) {
+        float aw = fabsf(r.c[3]);
+        if (r.c[j] > aw) r.clip |= 1 << (2 * j);
+        if (r.c[j] < -aw) r.clip |= 2 << (2 * j);
+    }
+    r.s0 = (n[0] * u->mv[0][0] + n[1] * u->mv[1][0] + n[2] * u->mv[2][0]) * 0.5f + 0.5f;
+    r.t0 = (n[0] * u->mv[0][1] + n[1] * u->mv[1][1] + n[2] * u->mv[2][1]) * 0.5f + 0.5f;
+    for (j = 0; j < 3; j++) r.col[j] = minf(u->md[j] * 128.0f, 128.0f);
+    r.col[3] = u->md[3];
+    vu1_screen(u, &r, s);
+    r.v.q = 1.0f;   /* STQ q = 1.0 (ADDi.z vf0, 1.0), not Q */
+    return r;
+}
+
+/* Top byte 6: param_0500_0004 (weight models type 0x121200 | 0x35, AddMatrix_000D; VU input format 9 = pos, normal,
+   colour, st, 4 bone addresses, 4 weights; material type 5 = TEX0_1/CLAMP_1 from material +0x44 and TEX0_2/CLAMP_2
+   from flTextureStage[1]). ConvClayData, per strip, reads the 4 header bytes as bone ids b = (byte1, byte0, byte3,
+   byte2) and stores VU addresses descriptor +0x24 (14) + 4 * b; per vertex the weights are the 0x28-byte vertex's
+   u32 at +0x24, bytes 3, 2, 1, 0 / 255 (colour halved as for kind 0x35). The program skins M = sum w_k * bone_k
+   (rows), p' = p * M, n' = normalise(n * M 3x3), and writes three GIF streams per batch, kicked in this order:
+   A (the batch tag, PRIM 0x5C): STQ = st * Q, RGBA = (FTOI0 vcol.rgb, 0x80), XYZ2 = p' * flPS2VIEWPROJ, ADC as usual;
+   B (tag from VU 1007): an outline: e = p' + n', XYZ = e * flPS2VIEWPROJ, RGBA (0, 0, 0, 0x80); its own CLIPW/FCAND
+   over e, and a facing test against the two previous e: f = (e1 - e0) x (e2 - e0), s = -1 if f . n' < 0 else 1,
+   kicked only if f.z * s < 0;
+   C (tag from VU 1006): a toon ramp: STQ = (0, (n' . qw9 + 1) * 0.5, 1), RGBA as A, XYZ and ADC as A.
+   The tags come from the shader's own chain (UNPACK 0x6C0203EE at 0x378084: 2 qw to VU 0x3EE): 1006 = EOP PRE PRIM
+   0x254 (strip, TME, ABE, CTXT 1) NREG 3 STQ RGBAQ XYZF2; 1007 = PRE PRIM 0x4 (flat strip, context 1, no blend)
+   NREG 2 RGBAQ XYZF2. The chain sets no context-2 ALPHA/TEST: every ALPHA_2/TEST_2/TEX1_2 write in the ELF is the
+   same A+D triple (0x29 | 0x80 << 32 additive, 0x5000F, 0x60: 0x36BAE0, 0x36D8F0, 0x36E240, 0x3765E0) and
+   flPS2SendRenderState_ALPHA/TEST are only called for context 1, so C is taken as additive (UNVERIFIED: the GS keeps
+   whatever an earlier chain left). The material registers this program computes (qw10-13 * material) are unused. */
+typedef struct { VUOut a, b, c; int bclip, bkick; float e[3], n[3]; } SkinOut;
+static void vu1_vertex_skin(const VU1 *u, const unsigned char *vx, const int bones[4], SkinOut *o) {
+    float p[4], m[4][4], q[4], s[4], e[4], w[4], vc[4];
+    unsigned wt, argb;
+    int i, j, k;
+    memset(o, 0, sizeof *o);
+    memcpy(&wt, vx + 0x24, 4);
+    for (k = 0; k < 4; k++) w[k] = (float)((wt >> (8 * (3 - k))) & 0xFF) / 255.0f;
+    for (i = 0; i < 4; i++)
+        for (j = 0; j < 4; j++)
+            m[i][j] = w[0] * u->bone[bones[0]][i][j] + w[1] * u->bone[bones[1]][i][j] +
+                      w[2] * u->bone[bones[2]][i][j] + w[3] * u->bone[bones[3]][i][j];
+    p[0] = rdf(vx, 0); p[1] = rdf(vx, 4); p[2] = rdf(vx, 8); p[3] = 1.0f;
+    vmul(q, p, m);
+    for (j = 0; j < 3; j++) o->n[j] = rdf(vx, 0xC) * m[0][j] + rdf(vx, 0x10) * m[1][j] + rdf(vx, 0x14) * m[2][j];
+    vnorm(o->n);
+    memcpy(&argb, vx + 0x18, 4);
+    vc[0] = byte_f(argb, 16) * 0.5f; vc[1] = byte_f(argb, 8) * 0.5f; vc[2] = byte_f(argb, 0) * 0.5f; vc[3] = 128.0f;
+    /* A */
+    q[3] = 1.0f;
+    vmul(s, q, (float (*)[4])u->m1);
+    vmul(o->a.c, q, (float (*)[4])u->m2);
+    for (j = 0; j < 3; j++) {
+        float aw = fabsf(o->a.c[3]);
+        if (o->a.c[j] > aw) o->a.clip |= 1 << (2 * j);
+        if (o->a.c[j] < -aw) o->a.clip |= 2 << (2 * j);
+    }
+    o->a.s0 = rdf(vx, 0x1C); o->a.t0 = rdf(vx, 0x20);
+    memcpy(o->a.col, vc, sizeof vc);
+    vu1_screen(u, &o->a, s);
+    /* C: same position, ramp coordinate, q = 1 */
+    o->c = o->a;
+    o->c.v.s = 0;
+    o->c.v.t = ((o->n[0] * u->tl[0] + o->n[1] * u->tl[1] + o->n[2] * u->tl[2]) + 1.0f) * 0.5f;
+    o->c.v.q = 1.0f;
+    /* B: extruded along n', black */
+    for (j = 0; j < 3; j++) e[j] = q[j] + o->n[j];
+    e[3] = 1.0f;
+    memcpy(o->e, e, sizeof o->e);
+    vmul(s, e, (float (*)[4])u->m1);
+    vmul(o->b.c, e, (float (*)[4])u->m2);
+    for (j = 0; j < 3; j++) {
+        float aw = fabsf(o->b.c[3]);
+        if (o->b.c[j] > aw) o->b.clip |= 1 << (2 * j);
+        if (o->b.c[j] < -aw) o->b.clip |= 2 << (2 * j);
+    }
+    vu1_screen(u, &o->b, s);
+    for (j = 0; j < 3; j++) o->b.v.c[j] = 0;
+    o->b.v.c[3] = 0x80;
+}
+/* B's facing test for the triangle ending at t[2] (the vertex normal is t[2]'s). */
+static int skin_outline_kick(const SkinOut t[3]) {
+    float a[3], b[3], f[3], d, sg;
+    int j;
+    for (j = 0; j < 3; j++) { a[j] = t[2].e[j] - t[0].e[j]; b[j] = t[1].e[j] - t[0].e[j]; }
+    f[0] = b[1] * a[2] - b[2] * a[1];   /* OPMULA/OPMSUB vf29 = vf21 x vf20 */
+    f[1] = b[2] * a[0] - b[0] * a[2];
+    f[2] = b[0] * a[1] - b[1] * a[0];
+    vnorm(f);
+    d = f[0] * t[2].n[0] + f[1] * t[2].n[1] + f[2] * t[2].n[2];
+    sg = d < 0 ? -1.0f : 1.0f;
+    return f[2] * sg < 0;
+}
+static const PortGsCtx toon_ctx = { (0x80LL << 32) | 0x29, 0x5000F };
+static void skin_strip(const VU1 *u, const SkinOut *o, int n, const void *tex, const void *ramp) {
+    int k, i;
+    for (k = 2; k < n; k++) {   /* A */
+        PortVtx v[3];
+        if (o[k - 2].a.clip | o[k - 1].a.clip | o[k].a.clip) continue;
+        for (i = 0; i < 3; i++) v[i] = o[k - 2 + i].a.v;
+        port_draw_triangle_x(v, tex, 0, 0);
+    }
+    for (k = 2; k < n; k++) {   /* B: context 1, untextured; ALPHA from the PRIM's ABE = 0: plain write */
+        static const PortGsCtx outline = { 0x2A, 0 };
+        PortGsCtx cx = outline;
+        PortVtx v[3];
+        if (o[k - 2].b.clip | o[k - 1].b.clip | o[k].b.clip) continue;
+        if (!skin_outline_kick(&o[k - 2])) continue;
+        cx.test = port_gs_test;
+        for (i = 0; i < 3; i++) v[i] = o[k - 2 + i].b.v;
+        port_draw_triangle_x(v, 0, 0, &cx);
+    }
+    if (!ramp) return;
+    for (k = 2; k < n; k++) {   /* C */
+        PortVtx v[3];
+        if (o[k - 2].a.clip | o[k - 1].a.clip | o[k].a.clip) continue;
+        for (i = 0; i < 3; i++) v[i] = o[k - 2 + i].c.v;
+        port_draw_triangle_x(v, ramp, 0, &toon_ctx);
+    }
+    (void)u;
+}
+
 /* 0x40 clipper (param_0015/0030-0032; 6 plane routines, UNVERIFIED in detail): a triangle whose three vertices are
    outside the same plane is dropped (FCOR per plane), otherwise it is clipped against |x|, |y|, |z| <= w in
    W*flPS2CLIPPROJ space and the pieces go to the screen through flPS2VIEWPORT (the guard-band viewport, which maps
@@ -458,25 +616,34 @@ static void clip_draw(const VU1 *u, const VUOut t[3], const void *sampler) {
    against W*flPS2CLIPPROJ (FCAND vi1, 0x3FFFF): triangles touching the guard band are dropped, unless the shader
    has the 0x40 clipper (clip_draw). Fog (0x8000) goes to port_draw_triangle_x as the F bytes; specular (0x4) draws
    pass 2 after each triangle (tri_draw; per triangle instead of per batch gives the same pixels: additive, Z
-   GEQUAL, pass 2 has no texture). Top-byte 1/6 shaders draw as their low bits. Weight models (0x100000; vertex
-   0x28 bytes, layout unread) use flMATRIX[0] only. */
+   GEQUAL, pass 2 has no texture). Top byte 1 (shader 48) = vu1_vertex_env, top byte 6
+   (49) = vu1_vertex_skin + skin_strip (A, B, C per strip). Weight models under the top-byte-0 keys (k235 ids 1, 6,
+   ...: param_xxxx_0004, not read) still use flMATRIX[0] and ignore the weights. */
 static void clay_draw(FLClay *c) {
     VU1 u;
     const uint16_t *p = c->ml.prims;
     const unsigned char *verts = c->ml.verts;
-    unsigned char sampler[256];
-    int i, k, next = 0, mat = 0, last = -1, tex = 0;
+    unsigned char sampler[256], ramp[256];
+    int i, k, next = 0, mat = 0, last = -1, tex = 0, ramp_ok = 0, env = c->shader == 48, skin = c->shader == 49;
+    int bones[4] = {0, 0, 0, 0};
     size_t stride = (c->type & 0x100000) ? 0x28 : c->kind == FL_CLAY_KIND_ST ? 0x24 : 0x1C;
     memset(&u, 0, sizeof u);
-    u.I = c->kind == FL_CLAY_KIND_ST ? 128.0f : 255.0f;
-    vu1_matrices(&u, c->state & 0xFFFFFF);
+    u.I = (c->kind == FL_CLAY_KIND_ST || env) ? 128.0f : 255.0f;   /* descriptor +0x28 (param_0100: 128.0) */
+    vu1_matrices(&u, (env || skin) ? 0 : c->state & 0xFFFFFF);
+    if (skin) {
+        vu1_bones(&u);
+        ramp_ok = port_sampler_size() <= sizeof ramp && port_bind_texture(flTextureStage[1], ramp);
+    }
     for (i = 0; i < c->ml.nprim; i++) {
         int n = p[0] & 0x3FFF, m;
         const uint16_t *idx;
         VUOut t[3];
         p++;
         if (c->ml.type & 0x400000) mat = *p++;
-        if (c->ml.type & 0x100000) p += 2;
+        if (c->ml.type & 0x100000) {   /* bone ids: (byte1, byte0, byte3, byte2) of the two u16 */
+            bones[0] = (p[0] >> 8) & 31; bones[1] = p[0] & 31; bones[2] = (p[1] >> 8) & 31; bones[3] = p[1] & 31;
+            p += 2;
+        }
         idx = (c->ml.type & 0x1000) ? p : 0;
         if (idx) p += n;
         if (mat != last) {   /* material change: a material packet before the strip */
@@ -486,17 +653,30 @@ static void clay_draw(FLClay *c) {
             md = (c->flags & 2) && m < c->nmat ? c->mats[m] : flMATERIAL[mat & 31];
             vu1_material(&u, md);
             tex = 0;
-            if (c->kind == FL_CLAY_KIND_ST) {
+            if (c->kind == FL_CLAY_KIND_ST || env) {
                 unsigned th;
                 memcpy(&th, md + 0x44, 4);
                 tex = port_sampler_size() <= sizeof sampler && port_bind_texture(th, sampler);
             }
         }
+        if (skin) {
+            SkinOut *o = n > 0 ? malloc((size_t)n * sizeof *o) : 0;
+            int got = 0;
+            for (k = 0; o && k < n; k++) {
+                int vi = idx ? idx[k] : next + k;
+                if (vi >= c->ml.nvert) break;
+                vu1_vertex_skin(&u, verts + (size_t)vi * stride, bones, &o[got++]);
+            }
+            if (o) skin_strip(&u, o, got, tex ? sampler : 0, ramp_ok ? ramp : 0);
+            free(o);
+            if (!idx) next += n;
+            continue;
+        }
         for (k = 0; k < n; k++) {
             int vi = idx ? idx[k] : next + k;
             VUOut cur;
             if (vi >= c->ml.nvert) break;
-            cur = vu1_vertex(&u, verts + (size_t)vi * stride, c->kind);
+            cur = env ? vu1_vertex_env(&u, verts + (size_t)vi * stride) : vu1_vertex(&u, verts + (size_t)vi * stride, c->kind);
             if (k > 2) { t[0] = t[1]; t[1] = t[2]; }
             t[k < 2 ? k : 2] = cur;
             if (k < 2) continue;
