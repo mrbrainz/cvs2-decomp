@@ -269,3 +269,23 @@ with/without counter scaling, default attack modes, exclusions, wrap and transit
 counts 0..100 and announcement boundaries. `slicetest`: **2,074/2,074**; port test
 passes; nativeall **570/570**. `hit_back_sub` is still asm, so 12/17/21-frame stun
 checks remain pending. Earlier slice-3 hole lists/counts above describe their snapshots.
+
+### Session 41: combo difficulty eligibility (2026-10-25)
+The slice now links weak `combo_nando` (0x19A080–0x19A0F8), `nando_check_ck`
+(0x199F60–0x199FA8), and `training_nando_check` (0x199890–0x199964) in
+`game/nando_holes.c`. The training/versus predicate has observable writes: modes
+2/7 reset both player +0x1DD values to 16; mode 3 does so only with Sys+0x110
+nonzero, then returns the selected player's signed +0x549 byte. The other modes
+return whether Sys+0x110 is zero. `nando_check_ck` filters that result through
+Sys+0x110 and its own player's +0x549.
+
+`combo_nando` does not award difficulty points: the instructions at 0x19A0D8
+and 0x19A0E0 require the same loaded opponent +6 byte to equal 7 and 5.
+Confirmed against both original asm and ELF instructions; the host preserves the
+unreachable `nando_calc(2)` path. Its eligibility call still performs the writes
+above, even before the combo-count test. Tests cover the mode/side/CPU matrix,
+all 256 opponent-state bytes, and the pre-count reset. Announcer test doubles
+also check the successful combo-record voice request (143, 8), return values
+0/-1/1, mode-64 and both player suppression flags; this does not exercise audio.
+`slicetest`: **2,883/2,883** (was 2,074). `hit_back_sub` remains asm, so
+12/17/21-frame checks are still pending. Earlier hole lists are snapshots.
