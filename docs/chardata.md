@@ -222,3 +222,41 @@ Fresh baseline: `try/framedata_session50_baseline.json` (2,804 moves). Result: *
 **Guard restarts per hit.** `damage_set` (dm.c) sets def routine 1/1/0, step 0 on every hit before the guard test (src/dm.c `def->unk_004 = 1 ... step = 0`). `pl_dm_init0` then calls `pl_dm_to_clr` (clears hb_step +0x1B3 at 0x26F8C8) and, with 0x187 = −1, `dm_grd_init`. So each guarded hit restarts the blockstun list (hit_back_kind row by 0x188 = box str), and an earlier 0x14D hold (super_time_set) is overwritten by `hs_timer_set`. `hs_timer_tbl` 0x381450 rows are (lv, lv, lv, lv): run on the original MIPS (`try/session50_verify.py`, tools/ee_interp.py) for lv 2/4 with 0x187 = 8 and −1, both players get hitstop = lv. Hitstop is symmetric, as in the normal-move timing convention (docs/mechanics.md "Timing"), so the ordinary formula applies.
 
 **What is exported.** Per-box `adv_block` = blockstun − remaining attacker frames for boxes with frame > R+N+1 (later resume order, session 40); boxes at or before it can land while the opponent is still held in its pre-freeze state, whose guardability is unknown: null. Move `adv_block` = first box (Yuri L −57, Iori L −62; null for M/H). `adv_block_last` (every hit connects and is guarded, the export's multi-hit convention): Yuri L/M/H **−29 / −40 / −40**, Orochi Iori L/M/H **−38 / −46 / −46**. Pushback separation between hits (whether all hits connect) is not simulated, the same as for other multi-hit rows. Export 2,804 → 2,804: only these six rows change (adv_block fields), meta unchanged. `framedata.py all`, `coverage.py --check`, `git diff --check`, `tools/check_commit.sh` pass. No src/asm edits.
+
+### Wake-up timing after the Yuri/Orochi Iori super knockdowns (2026-10-25, session 51; Claude)
+
+Fresh baseline: `try/framedata_session51_baseline.json` (2,804 moves). Result: **`adv_hit_last` is now verified per defender** (conditional on the assumptions below). Earlier boxes keep `adv_hit` null.
+
+**Knockdown chain (0x186 = 4; dm_down 0x26D0D0 and dm_dpsy 0x26D5A0 both set it, then dm_down_init 0x26D050 sets kind-1 anim damage_tbl 0x3CFEF0[0x187]: 18 → 34, 24 → 19).** After hitstop, pl_dm_init1 0x26DB40 → pl_move1_move dispatches by step, the same entry as hit_back:
+- pl_dm40 0x26E730 (dispatch 1) calls dm_rate_set(0), then pl_dm41 in the same call.
+- pl_dm41 is the fall. It runs pl_jump_sub until land_pos_ck 0x299DA0 (pos_y + record byte 0x0B < ground 0x20E) with vel_y < 0. Then it sets anim 0x14 and a 6-tick timer.
+- pl_dm42 counts the timer down (quick rise `down_esc_ck` 0x271820 is checked here), then sets dm_rate_set(1) and anim 0x15.
+- pl_dm43 0x26E930 is the bounce until landing. It sets 0x1B0 += 8 (ATKBOX+0x1C = 0 for all six last boxes) and anim 0x16.
+- pl_dm44 counts 0x1B0 down. On the tick it ends it sets anim 0x19 and does not move.
+- pl_dm45 0x26EB50 calls move1_exit_set when frm_flags (+0xB3) < 0.
+
+dm_rate_set uses dm_bound_tbl 0x3C7E80[ATKBOX+0x0A][fall/bounce] → dm_vector_tbl 0x3C7FB0. psyco_set (dm_dpsy) only sets +0x195 = 2 (colour), which pl_dm4x never reads.
+
+**Convention.** pl_dm11 exits on the dispatch that reads the list's −1, so a hit_back list of length L exits on dispatch L+1. A knockdown that exits on dispatch D therefore stands in for hitstun D − 1: adv = D − 1 − remaining (remaining = total − box frame − END_FRAMES, as for every move). Hitstop is symmetric on hit (session 50).
+
+**Verified on the original MIPS.** `try/session51_wakeup.py` runs pl_dm40..45, dm_rate_set, pl_jump_sub/pl_rate_add(_x/_y), land_pos_ck/set and move1_exit_set on tools/ee_interp.py. pl_char_set/move are hooked to framedata `_Anim`; down_esc_ck returns 0; sound and effect calls are no-ops. It agrees with `framedata.knockdown_exit` for all 48 defenders × both kinds (96/96). For Ryu, dm_down exits on dispatch 92: 33 falling, 6 bounce timer, 19 bounce, 8 on the ground, 25 get-up. dm_dpsy (launch 0x10) is one dispatch later for every defender. The spread across defenders (88–101) comes from get-up anim lengths.
+
+**Exported.** `adv_hit_last` (and the last box's `adv_hit`) = the minimum over the 48 defenders. The full range and each defender's value are in a new per-move `knockdown` record:
+
+| Row | min | max |
+|---|---|---|
+| Yuri L | +37 | +49 |
+| Yuri M | +26 | +38 |
+| Yuri H | +26 | +38 |
+| Orochi Iori L | +29 | +41 |
+| Orochi Iori M | +21 | +33 |
+| Orochi Iori H | +21 | +33 |
+
+Yuri L: Hibiki is the worst case (+37) and Chang the best (+49); Ryu is +41.
+
+**Assumptions:**
+- The defender is grounded on flat ground and every hit connects.
+- No quick rise. `down_esc_ck` (gated on +0x1E6 == 1, the per-player case Sys+0x182, two punches for a human, Rnd for CPU) would cut the chain at pl_dm42. down_esc_set was not traced.
+- No +15 ground-time extension. pl_dm43 adds it when +0x1E7 == 1, by Sys+0x182 case.
+
+Export 2,804 → 2,804: only these six rows change (`adv_hit_last`, the last box's `adv_hit`, plus `knockdown`); meta is unchanged. `framedata.py all`, `coverage.py --check`, `git diff --check` and `tools/check_commit.sh` pass. No src/asm edits.

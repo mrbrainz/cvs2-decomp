@@ -453,7 +453,7 @@ def dump(ch, only, rec=None):
                     n = frame_numbers(summ, stun, CODE_DRIVEN.get((ch, k, no)))
                     freeze = (CODE_DRIVEN.get((ch, k, no)) or {}).get("freeze")
                     if freeze:
-                        _freeze_numbers(n, freeze)
+                        _freeze_numbers(n, freeze, ch)
                     lvl = next((a for t, fl, ai, st, kd, a, g in summ if ai), None)
                     rec.append({"kind": k, "no": no, "label": labels.get((k, no)),
                                 **n, "dmg_level": lvl, "atk_kind": next(kd for t, fl, ai, st, kd, a, g in summ if ai)})
@@ -963,6 +963,62 @@ def kyo_path(first=None, second=None):
     raise RuntimeError("Kyo path did not finish in 300 frames")
 
 
+DM_BOUND_TBL = 0x3C7E80   # u8[.][2]: (fall, bounce) dm_vector_tbl index per ATKBOX+0x0A (dm_rate_set)
+DM_VECTOR_TBL = 0x3C7FB0  # s32[.][4]: vel_x, acc_x, vel_y, acc_y
+DAMAGE_TBL = 0x3CFEF0     # u8 by def+0x187: kind-1 anim set by dm_down_init
+
+
+KNOCKDOWN_187 = {0x12: 18, 0x18: 24}  # grounded dm_set_nml_jmp__536: dkihon -> dm_down, pdown -> dm_dpsy
+
+
+def knockdown_exit(dch, launch, ground_time, kind):
+    """Defender dispatches of pl_dm40..45 (0x186 = 4: dm_down / dm_dpsy) up to and including
+    the one that calls move1_exit_set; dispatch 1 = pl_dm40 (+ pl_dm41 in the same call).
+    41: fall (dm_rate_set 0) until land_pos_ck with vel_y < 0, anim 0x14, 6-tick timer (42);
+    then dm_rate_set 1 + anim 0x15 bounce (43) until landing, ground timer 0x1B0 += 8, anim 0x16
+    (44 counts it down, no move on the tick it ends), anim 0x19 get-up (45) exits on frm_flags < 0.
+    Grounded defender on flat ground, no quick rise (down_esc_ck), no 0x1E7 +15 extension.
+    Checked against the original MIPS (try/session51_wakeup.py, all 48 defenders x 2 kinds)."""
+    def vec(i):
+        o = DM_VECTOR_TBL + 16 * (elf_u16(DM_BOUND_TBL + (2 * launch + i & ~1)) >> 8 * (2 * launch + i & 1) & 0xFF)
+        return [struct.unpack("<i", struct.pack("<I", elf_u32(o + 4 * k)))[0] for k in (2, 3)]
+    anim = elf_u32(DAMAGE_TBL + (kind & ~3)) >> 8 * (kind & 3) & 0xFF
+    a = _Anim(dch, 1, anim)
+    lands = lambda: (y >> 16) + struct.unpack("b", a.anim[a.cur + 11:a.cur + 12])[0] < 0
+    y, (vy, ay), step, t, g = 0, vec(0), 1, 0, ground_time
+    for f in range(1, 400):
+        if step in (1, 3):
+            y += vy
+            vy += ay
+            if lands() and vy < 0:
+                y = 0
+                if step == 1:
+                    step, t = 2, 6
+                    a.set(0x14)
+                else:
+                    step, g = 4, g + 8
+                    a.set(0x16)
+            a.move()
+        elif step == 2:
+            a.move()
+            t -= 1
+            if t == 0:
+                step, (vy, ay) = 3, vec(1)
+                a.set(0x15)
+        elif step == 4:
+            g -= 1
+            if g <= 0:
+                step = 5
+                a.set(0x19)
+            else:
+                a.move()
+        else:
+            if a.b3 & 0x80:
+                return f
+            a.move()
+    raise AssertionError("knockdown did not end")
+
+
 def super_freeze_path(ch, base, strength):
     """Yuri pl1c_sp80..85 / Orochi Iori pl1f_sp70..75 + pl_suki_move, flat ground, no contact.
 
@@ -1030,7 +1086,7 @@ def super_freeze_path(ch, base, strength):
     raise RuntimeError("super path did not finish in 300 frames")
 
 
-def _freeze_numbers(n, fz):
+def _freeze_numbers(n, fz, ch):
     """Attach the explicit freeze record. Collision is skipped while either 0x1A4 is set
     (check 0x14611C); a hit during the 0x14D hold replaces it (hs_timer_set).
     Block advantage is kept for boxes after the later resume tick R+N+1: every hit or
@@ -1038,9 +1094,13 @@ def _freeze_numbers(n, fz):
     hb_step, so blockstun restarts per guarded hit; hs_timer_set gives both players the
     same hitstop on hit and guard (lv 2/4, ee_interp). Earlier boxes can land while the
     opponent is still held in its pre-freeze state (guardability unknown): null.
-    Hit advantage stays null: the last box is dm_kind 0x12 (dm_set_dkihon -> 18 dm_down)
-    or 0x18 (dm_set_pdown -> 24 dm_dpsy), and 0x10/0x11 on an airborne defender go to
-    dm_set_down (dm_set_nml_jmp__536 / dm_set_jmp_jmp__537): knockdowns, not hitstun."""
+    The last box is dm_kind 0x12 (dm_set_dkihon -> 18 dm_down) or 0x18 (dm_set_pdown ->
+    24 dm_dpsy): a knockdown (pl_dm40..45), so only adv_hit_last is given, from
+    knockdown_exit per defender (exit dispatch D plays the role of hit_back length + 1, as
+    pl_dm11 exits on the dispatch that reads the -1): adv = D - 1 - remaining frames;
+    adv_hit_last = the minimum over the 48 defenders, all of them in n["knockdown"].
+    Earlier boxes stay null (0x10/0x11 on an airborne defender go to dm_set_down, and
+    whether every hit connects as hitstun is not simulated)."""
     n["freeze"] = fz
     late = fz["opponent_resume"]["opponent_first_at_release"]
     for b in n.get("boxes") or []:
@@ -1056,6 +1116,23 @@ def _freeze_numbers(n, fz):
     n["adv_block"] = boxes[0].get("adv_block")
     last = [b for b in boxes if b.get("new_hit")][-1:]
     n["adv_block_last"] = last[0]["adv_block"] if last else None
+    if not last:
+        return
+    hit = entry(elf_u16(PL_HIT_TBL + ch * 2))
+    atk = u32(hit, u32(hit, 8) + 16)
+    a = hit[atk + 32 * last[0]["atk"]:atk + 32 * (last[0]["atk"] + 1)]
+    kind = KNOCKDOWN_187.get(a[0x0D])
+    if kind is None:
+        return
+    rem = n["total"] - last[0]["frame"] - END_FRAMES
+    by = {NAMES[d][0]: knockdown_exit(d, a[0x0A], a[0x1C], kind) - 1 - rem for d in range(len(NAMES))}
+    n["adv_hit_last"] = last[0]["adv_hit"] = min(by.values())
+    n["knockdown"] = {"reaction": {18: "dm_down", 24: "dm_dpsy"}[kind], "def_0x187": kind,
+                      "launch": a[0x0A], "ground_time": a[0x1C] + 8,
+                      "adv_hit_last": {"min": min(by.values()), "max": max(by.values()), "by_defender": by},
+                      "assumes": "grounded defender, flat ground, every hit connects; no quick rise "
+                                 "(down_esc_ck 0x271820 in pl_dm42) and no +15 ground-time extension "
+                                 "(pl_dm43, def +0x1E7 == 1); original-MIPS check try/session51_wakeup.py"}
 
 
 def _box_timeline(ch, trace):
