@@ -25,7 +25,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 ## Next (top 5)
 1. Matching: teach _apply_one the session-29 fail-row fixes (union decl for clashing extern types, anon-struct extern dedupe, wk for arg-less calls) and re-apply the ~210 `fail` rows in try/am/applied.txt; diff 3-8 classes are now flat (top 18).
 2. Port feasibility: static recompilation of the remaining MIPS (PS2Recomp-style) linked with the shims; map the boot call graph to a first title-screen frame. Read-only survey first.
-3. Port: clay top-byte 1/6 shaders (param_0100/0500) + 0x28 weighted vertex layout; hit_back_sub needs matching for the next native slice.
+3. Port: clay top-byte-0 weighted (k235) programs param_xxxx_0004 (top-byte 1/6 done); hit_back_sub needs matching for the next native slice.
 4. PLW cleanup (after matching sweeps pause): M2C_FIELD -> PLW members, 0x3C0-0x3FF per-character scratch unions, byte-identical.
 5. Frame data: Terry Rising Tackle (pl12_sp21/22 are asm), Yuri/Kyo DP handlers, air specials with the airborne hit rule (docs/chardata.md session 28).
 
@@ -41,7 +41,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 | Mechanics docs | docs/mechanics.md | – | free |
 | Frame data | tools/framedata.py, docs/chardata.md | – | free |
 | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | – | free |
-| Port 3D | port/shims/host_clay.c, host_motion.c | Claude Opus 5.5 2026-10-25 | claimed |
+| Port 3D | port/shims/host_clay.c, host_motion.c | – | free |
 | Port audio | port/shims/host_snd.c | – | free |
 | Port game slice / build | port/game/, port/tools/, port/Makefile | – | free |
 | Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, em_dump.py, docs/assets.md | – | free |
