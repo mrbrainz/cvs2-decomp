@@ -394,3 +394,26 @@ From the asm (src/pull.c, all INCLUDE_ASM):
   ef_hit_move00.. still asm); `ef_ikari_move` (0x2C5490, 0x38) now has a weak host body (+0x20 == 0 ->
   type00_move_002C54D0 else type01_move_002C56F0, both holes); `set02_ef_move` (0x2C2A00, 0x35C, switch on +0x04
   0/1/2 at 0x2C2A24..0x2C2A38) is too large for this session. port_work_step on spawned effects reaches those holes. Which chain number the game's frame loop walks for effects (3) is UNVERIFIED.
+
+### Session 54p: set02_ef_move + type00/01_move survey (read-only, 2026-10-25)
+From the asm (all INCLUDE_ASM; field offsets are PLW/work offsets, names UNVERIFIED unless in PLW.txt):
+- **`motion_float_liner(tbl, t, n)`** (0x1A29F0, 0xD0, src/net_1A1A30.c asm): piecewise-linear keyframes, `tbl` = n
+  pairs `{s16 val, s16 time}`. Finds the first key with t < time (0x1A2A00 loop); past the last key -> last val, before
+  the first -> first val, else lerp between keys (div.s/mul.s at 0x1A2A98..). Pure, no globals: easy host body.
+- **`type01_move_002C56F0`** (0x2C56F0, 0x1E4): state machine on +0x04 (0 init, 1 wait, 2 run, 3 Push_work).
+  0: +0x04=1, +0x02=0, +0x1E=0, +0x8F=0. 1: +0x1C=0, --+0x1E; when <0 -> +0x02=1, +0x04=2. 2: +0x8F counts up to 9;
+  i = s8 +0x20; +0x48 = liner(mot_dataX_tbl[i], +0x1C, set06_scl_cnt[i]) / 16.0 (0x40300000 = 16.0 as double, via
+  fptodp/dpdiv/dptofp), +0x4C same with mot_dataY_tbl, +0x64/+0x68/+0x6C = liner(mot_dataA_tbl[i], .., set06_alp_cnt[i])
+  / 16; +++0x1C; if set06_time_tbl[i] < +0x1C -> +0x04=3. 3: Push_work(wk).
+  Globals (gp_rel): mot_dataX_tbl 0x3F1530, mot_dataY_tbl 0x3F1538, mot_dataA_tbl 0x3F1540 (2 pointers each),
+  set06_scl_cnt 0x3F1548, set06_alp_cnt 0x3F154C, set06_time_tbl 0x3F1554 (2 bytes each).
+  Note ef_ikari_move calls type01 when +0x20 != 0, so only index 1 is used (tables have 2 entries).
+- **`type00_move_002C54D0`** (0x2C54D0, 0x220): same shape and same three liner calls/stores as type01, plus an init
+  step that reads +0x21 to index init_ang_tbl__63 (0x395E30, 0xC) -> +0xAC (s16) and init_time_tbl__62 (0x3F1558,
+  4 bytes) -> +0x1E (the wait time). Callees: motion_float_liner x3, fptodp/dpdiv/dptofp x3, Push_work.
+- **`set02_ef_move`** (0x2C2A00, 0x35C; work in $s1): switch on +0x04 (0/1/2). Callees: Rnd x3 (0x19F780),
+  fptosi x3, flTan (0x125CF0), screen_in_ck (0x19FB80, replay.c asm), Push_work (when screen_in_ck returns 0,
+  0x2C2D38). Data: particle_data (0x395A40, 0x24 = 3-byte-stride rows indexed by +0x20*3, +0/+4/+8 sub-tables).
+  Fields: r +0x20 +0x3E +0x54 +0x70 +0x90 +0x94 +0xA4 +0xAC; w +0x02 +0x04 +0x1C +0x3E +0x42 +0x54 +0x64..0x6C
+  +0x70 +0xA4 +0xAC. Needs a Rnd stream and screen_in_ck (camera globals) on the host: larger than type00/01.
+- Order for host bodies: motion_float_liner -> type01 -> type00 (needs init tables) -> set02_ef_move.
