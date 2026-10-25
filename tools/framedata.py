@@ -1031,17 +1031,31 @@ def super_freeze_path(ch, base, strength):
 
 
 def _freeze_numbers(n, fz):
-    """Attach the explicit freeze record; drop advantages. Collision is skipped while
-    either 0x1A4 is set (check 0x14611C), and a hit during the 0x14D hold replaces that
-    hold with ordinary hitstop (hs_timer_set), but the multi-hit outcome is not simulated."""
+    """Attach the explicit freeze record. Collision is skipped while either 0x1A4 is set
+    (check 0x14611C); a hit during the 0x14D hold replaces it (hs_timer_set).
+    Block advantage is kept for boxes after the later resume tick R+N+1: every hit or
+    guard resets the defender to routine 1/1/0 step 0 (damage_set), pl_dm_init0 clears
+    hb_step, so blockstun restarts per guarded hit; hs_timer_set gives both players the
+    same hitstop on hit and guard (lv 2/4, ee_interp). Earlier boxes can land while the
+    opponent is still held in its pre-freeze state (guardability unknown): null.
+    Hit advantage stays null: the last box is dm_kind 0x12 (dm_set_dkihon -> 18 dm_down)
+    or 0x18 (dm_set_pdown -> 24 dm_dpsy), and 0x10/0x11 on an airborne defender go to
+    dm_set_down (dm_set_nml_jmp__536 / dm_set_jmp_jmp__537): knockdowns, not hitstun."""
     n["freeze"] = fz
-    for key in ("adv_hit", "adv_block", "adv_counter", "adv_hit_last", "adv_block_last"):
-        if key in n:
-            n[key] = None
+    late = fz["opponent_resume"]["opponent_first_at_release"]
     for b in n.get("boxes") or []:
-        for key in ("adv_hit", "adv_block", "adv_counter"):
+        for key in ("adv_hit", "adv_counter"):
             if key in b:
                 b[key] = None
+        if b["frame"] <= late:
+            b["adv_block"] = None
+    for key in ("adv_hit", "adv_counter", "adv_hit_last"):
+        if key in n:
+            n[key] = None
+    boxes = n.get("boxes") or [{}]
+    n["adv_block"] = boxes[0].get("adv_block")
+    last = [b for b in boxes if b.get("new_hit")][-1:]
+    n["adv_block_last"] = last[0]["adv_block"] if last else None
 
 
 def _box_timeline(ch, trace):
