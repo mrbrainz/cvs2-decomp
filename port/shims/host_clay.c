@@ -10,7 +10,7 @@
  * as C (vu1_* below, read from the microcode with tools/vudis.py: FLIB.md "VU1 microcode") into port_draw_triangle.
  * Decoded: the four base families (render state 0x102/0x100/0x2/0x0, kinds 0x25/0x35) and the variant bits fade
  * 0x20000, texture matrix 0x4000, fog 0x8000, clipper 0x40, specular 0x4 (both passes).
- * Top byte 1 (param_0100 sphere map) and 6 (param_0500 skinned toon + outline); the other k235 programs are not read. */
+ * Top byte 1 (param_0100 sphere map) and 6 (param_0500 skinned toon + outline); top-byte-0 k235 diffuse and specular skinning. */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -207,6 +207,7 @@ typedef struct {
     float sc[3][4];               /* specular: min(255, lspec_i * material +0x14 * 255) */
     int pow_n, pow_sq;            /* specular power: n squarings (power 2^n) or n multiplies (power n + 1) */
     /* param_0500 (AddMatrix_000D): qw14 + 4i = bone i, qw9 = -flLIGHT[0]+0x34 (not normalised) */
+    int weighted, bones[4];       /* top-byte-0 param_0001/0007_0004, strip-local bone ids */
     FMATRIX bone[32];
     float tl[3];
 } VU1;
@@ -215,6 +216,7 @@ static void vu1_matrices(VU1 *u, unsigned st) {
     FMATRIX w;
     int i, j;
     u->st = st;
+    u->weighted = 0;
     flmatMul(w, flMATRIX[0], flMATRIX[33]);
     memcpy(u->mv, w, sizeof w);
     flmatMul(u->m1, w, flPS2VIEWPROJ);
@@ -266,6 +268,36 @@ static void vu1_bones(VU1 *u) {
         memcpy(u->bone[i], flMATRIX[i], sizeof(FMATRIX));
     }
     for (i = 0; i < 3; i++) u->tl[i] = -rdf(flLIGHT[0], 0x34 + 4 * i);
+}
+
+/* Shared weighted matrix/normal path: param_0001_0004 VU 0x01C0..0x03C0,
+   param_0007_0004 0x0240..0x0438 and param_0500. Weight bytes are not renormalised. */
+static void vu1_skin_math(const VU1 *u, const unsigned char *vx, const int bones[4], float q[4], float n[3]) {
+    float p[4], m[4][4], w[4];
+    unsigned wt;
+    int i, j, k;
+    memcpy(&wt, vx + 0x24, 4);
+    for (k = 0; k < 4; k++) w[k] = (float)((wt >> (8 * (3 - k))) & 0xFF) / 255.0f;
+    for (i = 0; i < 4; i++)
+        for (j = 0; j < 4; j++)
+            m[i][j] = w[0] * u->bone[bones[0]][i][j] + w[1] * u->bone[bones[1]][i][j] +
+                      w[2] * u->bone[bones[2]][i][j] + w[3] * u->bone[bones[3]][i][j];
+    p[0] = rdf(vx, 0); p[1] = rdf(vx, 4); p[2] = rdf(vx, 8); p[3] = 1.0f;
+    vmul(q, p, m);
+    q[3] = 1.0f;                 /* projection uses vf0.w, not the blended matrix's w */
+    for (j = 0; j < 3; j++) n[j] = rdf(vx, 0xC) * m[0][j] + rdf(vx, 0x10) * m[1][j] + rdf(vx, 0x14) * m[2][j];
+    vnorm(n);
+}
+
+/* AddMatrix_0001 (0x12B400) / _0002 (0x12B850): projection without world/view;
+   bones already include view, lights are normalised in view space. Bases qw16 / qw22. */
+static void vu1_weighted_matrices(VU1 *u, unsigned st) {
+    vu1_matrices(u, st | VU_SPECULAR);
+    u->st = st;
+    u->weighted = 1;
+    vu1_bones(u);
+    memset(u->mv, 0, sizeof u->mv);
+    u->mv[0][0] = u->mv[1][1] = u->mv[2][2] = u->mv[3][3] = 1;
 }
 
 /* Material packet (flPS2SetMaterialData types 0/1/2): vf29 = (+0x04, +0x08, +0x0C, +0x10 * 128), vf30 = +0x24..+0x30;
@@ -331,11 +363,12 @@ static void vu1_screen(const VU1 *u, VUOut *r, const float s[4]) {
 
 static VUOut vu1_vertex(const VU1 *u, const unsigned char *vx, unsigned kind) {
     VUOut r;
-    float p[4], s[4], vc[4], *col = r.col;
+    float p[4], s[4], vc[4], skn[3], *col = r.col;
     unsigned argb, st = u->st;
     int j;
     memset(&r, 0, sizeof r);
     p[0] = rdf(vx, 0); p[1] = rdf(vx, 4); p[2] = rdf(vx, 8); p[3] = 1.0f;
+    if (u->weighted) vu1_skin_math(u, vx, u->bones, p, skn);
     vmul(s, p, (float (*)[4])u->m1);
     vmul(r.c, p, (float (*)[4])u->m2);
     for (j = 0; j < 3; j++) {   /* CLIP: +x > |w|, -x < -|w| per axis */
@@ -358,6 +391,7 @@ static VUOut vu1_vertex(const VU1 *u, const unsigned char *vx, unsigned kind) {
         float n[3], dl[3];
         int i;
         n[0] = rdf(vx, 0xC); n[1] = rdf(vx, 0x10); n[2] = rdf(vx, 0x14);
+        if (u->weighted) memcpy(n, skn, sizeof n);
         if (st & VU_SPECULAR) {
             float t[3];
             for (j = 0; j < 3; j++) t[j] = n[0] * u->mv[0][j] + n[1] * u->mv[1][j] + n[2] * u->mv[2][j];
@@ -452,20 +486,11 @@ static VUOut vu1_vertex_env(const VU1 *u, const unsigned char *vx) {
    whatever an earlier chain left). The material registers this program computes (qw10-13 * material) are unused. */
 typedef struct { VUOut a, b, c; int bclip, bkick; float e[3], n[3]; } SkinOut;
 static void vu1_vertex_skin(const VU1 *u, const unsigned char *vx, const int bones[4], SkinOut *o) {
-    float p[4], m[4][4], q[4], s[4], e[4], w[4], vc[4];
-    unsigned wt, argb;
-    int i, j, k;
+    float q[4], s[4], e[4], vc[4];
+    unsigned argb;
+    int j;
     memset(o, 0, sizeof *o);
-    memcpy(&wt, vx + 0x24, 4);
-    for (k = 0; k < 4; k++) w[k] = (float)((wt >> (8 * (3 - k))) & 0xFF) / 255.0f;
-    for (i = 0; i < 4; i++)
-        for (j = 0; j < 4; j++)
-            m[i][j] = w[0] * u->bone[bones[0]][i][j] + w[1] * u->bone[bones[1]][i][j] +
-                      w[2] * u->bone[bones[2]][i][j] + w[3] * u->bone[bones[3]][i][j];
-    p[0] = rdf(vx, 0); p[1] = rdf(vx, 4); p[2] = rdf(vx, 8); p[3] = 1.0f;
-    vmul(q, p, m);
-    for (j = 0; j < 3; j++) o->n[j] = rdf(vx, 0xC) * m[0][j] + rdf(vx, 0x10) * m[1][j] + rdf(vx, 0x14) * m[2][j];
-    vnorm(o->n);
+    vu1_skin_math(u, vx, bones, q, o->n);
     memcpy(&argb, vx + 0x18, 4);
     vc[0] = byte_f(argb, 16) * 0.5f; vc[1] = byte_f(argb, 8) * 0.5f; vc[2] = byte_f(argb, 0) * 0.5f; vc[3] = 128.0f;
     /* A */
@@ -617,8 +642,7 @@ static void clip_draw(const VU1 *u, const VUOut t[3], const void *sampler) {
    has the 0x40 clipper (clip_draw). Fog (0x8000) goes to port_draw_triangle_x as the F bytes; specular (0x4) draws
    pass 2 after each triangle (tri_draw; per triangle instead of per batch gives the same pixels: additive, Z
    GEQUAL, pass 2 has no texture). Top byte 1 (shader 48) = vu1_vertex_env, top byte 6
-   (49) = vu1_vertex_skin + skin_strip (A, B, C per strip). Weight models under the top-byte-0 keys (k235 ids 1, 6,
-   ...: param_xxxx_0004, not read) still use flMATRIX[0] and ignore the weights. */
+   (49) = vu1_vertex_skin + skin_strip (A, B, C per strip). Top-byte-0 weighted ids 1/6 share the skin matrix/normal math, then run the diffuse/specular families. */
 static void clay_draw(FLClay *c) {
     VU1 u;
     const uint16_t *p = c->ml.prims;
@@ -630,6 +654,7 @@ static void clay_draw(FLClay *c) {
     memset(&u, 0, sizeof u);
     u.I = (c->kind == FL_CLAY_KIND_ST || env) ? 128.0f : 255.0f;   /* descriptor +0x28 (param_0100: 128.0) */
     vu1_matrices(&u, (env || skin) ? 0 : c->state & 0xFFFFFF);
+    if (c->shader == 1 || c->shader == 6) vu1_weighted_matrices(&u, c->state & 0xFFFFFF);
     if (skin) {
         vu1_bones(&u);
         ramp_ok = port_sampler_size() <= sizeof ramp && port_bind_texture(flTextureStage[1], ramp);
@@ -644,6 +669,7 @@ static void clay_draw(FLClay *c) {
             bones[0] = (p[0] >> 8) & 31; bones[1] = p[0] & 31; bones[2] = (p[1] >> 8) & 31; bones[3] = p[1] & 31;
             p += 2;
         }
+        memcpy(u.bones, bones, sizeof bones);
         idx = (c->ml.type & 0x1000) ? p : 0;
         if (idx) p += n;
         if (mat != last) {   /* material change: a material packet before the strip */

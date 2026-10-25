@@ -268,9 +268,9 @@ ORs FGE (0x20) when state & 0x18000 == 0x8000; +0x28 I. MMMM = model: 0002 kind 
 
 Shader select, full (key = state & 0xFFFFFF with top byte 0; accepts type|kind 0x21025/0x421025 (k25), 0x21035/0x421035
 (k35), 0x121235/0x521235 (k235); anything else -> -1 and flCreateClayHandle fails):
-0x102 k35 0 / k235 1 / k25 2 (param_0001); 0x20102 3/4 (0002); 0x106 k35 5 / k235 6 (0007, specular, material
-type 2); 0x100 7/8 (0008); 0x20100 9/10 (0009); 0x0 11/12 (000f); 0x2 13/14 (0010); 0x20000 15/16 (0011); 0x20002
-17/18 (0012); k35 only: 0x142 19, 0x8102 20, 0x28102 21, 0x8100 22, 0x8000 23, 0x8002 24, 0x28100 25, 0x28000 26,
+0x102 k35 0 / k235 1 / k25 2 (param_0001); 0x20102 k35 3 / k25 4 (0002); 0x106 k35 5 / k235 6 (0007, specular, material
+type 2); 0x100 k35 7 / k25 8 (0008); 0x20100 k35 9 / k25 10 (0009); 0x0 k35 11 / k25 12 (000f); 0x2 k35 13 / k25 14 (0010); 0x20000 k35 15 / k25 16 (0011); 0x20002
+k35 17 / k25 18 (0012); k35 only: 0x142 19, 0x8102 20, 0x28102 21, 0x8100 22, 0x8000 23, 0x8002 24, 0x28100 25, 0x28000 26,
 0x28002 27, 0x4102 28, 0x24102 29, 0x4100 30, 0x24100 31, 0x4002 32, 0x24002 33, 0x4000 34, 0x24000 35, 0xC102 36,
 0x2C102 37, 0xC100 38, 0x2C100 39, 0xC002 40, 0x2C002 41, 0xC000 42, 0x2C000 44, 0x28040 45, 0x2C040 46, 0x2C140 47;
 top byte 1 + k25 48 (0100, AddMatrix_000C); top byte 6 + k235 49 (0500, AddMatrix_000D). State bits 0x4/0x8/0x80
@@ -323,7 +323,7 @@ variant, the values do not):
   s_i = max(0, normalise(V - hdir_i) . n) then squared n times (power 2^n) or multiplied n times (power n + 1);
   RGB = min(255, sum s_i * min(255, flLIGHT[i]+0x14 * material +0x14 * 255)), alpha 0x80, same XYZ. VU 1007 is
   written by the shader's own upload chain after the MPGs (param_0007_0002 at 0x36D8B8, param_0007_0004 at 0x36E208;
-  tools/vudis.py --chain shows only the MPGs): VIF BASE 0x1A, OFFSET 0x1EA, STCYCL 4/4, UNPACK V4-32 1 qw -> 0x3EF
+  tools/vudis.py --chain shows only the MPGs): VIF BASE/OFFSET 0x1A/0x1EA (k35) or 0x96/0x1AC (k235), STCYCL 4/4, UNPACK V4-32 1 qw -> 0x3EF
   (0x6C0103EF at 0x36D8C4 / 0x36E214), then DIRECT 4 qw: A+D TEX1_2 = 0x60, TEST_2 = 0x5000F (ATE, ATST NOTEQUAL
   AREF 0, ZTE, ZTST GEQUAL), ALPHA_2 = 0x80_00000029 ((Cd - 0) * FIX 0x80 >> 7 + Cs: additive). The tag: NLOOP 0
   (the program fills it), EOP, PRE, PRIM 0x24C (tri-strip, IIP, ABE, CTXT 1; no TME, no FGE), FLG packed, NREG 2,
@@ -356,6 +356,39 @@ variant, the values do not):
   (UNVERIFIED: depends on an earlier chain having run). The material registers the batch header computes (qw10-13
   * material, vf12-15) are never read.
 
+- Top-byte-0 weighted shaders (read 2026-10-25): only ids 1 and 6. Descriptor table at 0x37F560..0x37F8EC
+  and selector flPS2SetShaderParam (0x12A2C0) show ids 4/8/10/12/14/16/18 are `_0006` k25, not `_0004` k235;
+  those keys reject k235. Disassembled all nine pairs: param_0001 at 0x37F560/0x37F590, 0002 at
+  0x37F5F0/0x37F620, 0007 at 0x37F650/0x37F680, 0008 at 0x37F6B0/0x37F6E0, 0009 at
+  0x37F710/0x37F740, 000f at 0x37F770/0x37F7A0, 0010 at 0x37F7D0/0x37F800, 0011 at
+  0x37F830/0x37F860, 0012 at 0x37F890/0x37F8C0. The seven k25 siblings use the same uploaders as k35,
+  no bone base, no weighted input. param_0001_0004 chain 0x36BB10 (172 instructions), AddMatrix_0001
+  0x12B400, input format 8 = pos, normal, st, bone addresses, weights; descriptor +0x24 = 16.
+  Upload: qw0 ambient; qw1-4 VIEWPROJ, qw5-8 CLIPPROJ; qw9-11 transposed view-space light directions,
+  qw12-14 diffuse, qw15 light ambient; qw16+4i bones. Uploader 0x12B5EC..0x12B634 multiplies flagged bones
+  by flMATRIX[33] in place (same as _000D); 0x12B684..0x12B734 normalises/transposes view-space lights.
+  VU 0x01C0..0x0280 blends the four matrices, 0x0288..0x03C0 transforms position and normal, normalises
+  the latter; projection uses p'.xyz and w=1 (not the blended matrix's w). The rest matches the _0002
+  diffuse/material family with view-space normals/lights. param_0007_0004 chain 0x36D920 (282 instructions),
+  AddMatrix_0002 0x12B850, same input format, bone base 22: qw1-8 projection/clip, qw9-15 lights as above,
+  qw16-18 half-vector light directions, qw19-21 specular colours, qw22+4i bones (uploader
+  0x12BA30..0x12BA84); VU 0x0240..0x0340 blends/transforms, 0x0408..0x0438 normalises normal,
+  then diffuse and Blinn specular match the _0002 sibling. Its trailing VIF state is at 0x36E208..0x36E260
+  (context-2 additive state described above). Host reuses vu1_bones/vu1_skin_math in vu1_vertex, with
+  projection-only matrices and view-space lights; it does not apply flMATRIX[0] or view a second time.
+
+Real-data follow-up (2026-10-25): a scan of all 518 raw AFS02 entries found 68 parseable AMO containers and
+no mesh with weight attribute 0x10000 or matrix-index attribute 0x20000 (accessors GetWeightAMOModelMesh
+0x1389B0 / GetMatrixIndexAMOModelMesh 0x138AA0). This scan does not cover compressed/nested containers.
+No real weighted draw or execution-order trace was available; toon context-2 additive inheritance remains
+UNVERIFIED. Depth evidence: flInitialize 0x134F6C..0x134F7C sets range R to float bits 0x477FFF00,
+0x134FA0..0x134FB0 and 0x134FF8..0x135004 use 0x4B7FFF28. flmatMakeViewport
+0x124BAC..0x124C2C scales Z by -R/2 and biases by R/2, with no /16 compensation. The VU's FTOI4
+(e.g. param_0001_0004 VU 0x0350) scales Z by 16; flps0600 0x1262B4..0x126308 instead calls
+flPS2ConvScreenFZ (0x127DA0) and fptoui with no shift of Z. This confirms a scale discrepancy between
+clay and 2D depth in the host. Correct handling of GS Z-width truncation/overflow and mixed 2D/3D
+ordering remains UNVERIFIED; no depth behaviour changed in this session.
+
 Host (host_clay.c, FLClay/FLMLClay in port_gfx.h, native pointers): handle table, copy/in-place, material list,
 texture list and the flags 2/4 behaviour follow the asm; shader select as above (create/re-create fail without a
 descriptor). Draw = the VU1 programs in C (vu1_matrices/vu1_material/vu1_vertex, clip_draw, clay_draw): the four
@@ -367,10 +400,9 @@ interpolates the F byte and blends C' = (F * C + (255 - F) * FOGCOL) / 255 after
 F = 255 is exact); the clipper lerps F. Specular pass 2 is drawn per triangle after pass 1 (tri_draw) with a
 PortGsCtx {ALPHA_2, TEST_2}. Top byte 1 = vu1_vertex_env; top byte 6 = vu1_bones + vu1_vertex_skin + skin_strip
 (streams A, B, C per strip; B uses the context-1 TEST and a plain write, C the additive context-2 pair with the
-flTextureStage[1] texture). The other k235 shaders (top byte 0, param_xxxx_0004) are not read: host uses flMATRIX[0]
-and ignores the weights. tests/test_host_clay.c (`make
+flTextureStage[1] texture). Top-byte-0 k235 ids 1/6 use the weighted path above; the other ids in the nine descriptor pairs are k25. tests/test_host_clay.c (`make
 claytest`) checks the families against the old CPU stand-in where they agree and each variant by hand. Open: the
-clipper's lerp, the top-byte-0 k235 programs (param_xxxx_0004), the Z * 16 vs flPs2State+0x30 range.
+clipper's lerp, real weighted draw/context-2 inheritance, and GS depth truncation/mixed ordering.
 
 ## Sprite sets (flTransSS) (read from asm/nonmatchings/fpcmp; shimmed in host_ss.c, tests/test_host_ss.c)
 Game callers: flMeltTrans(work, frame, pal, argb) = flmatrLoad(m, 0) + flTransSS(work+0x10, frame, m, argb, pal)

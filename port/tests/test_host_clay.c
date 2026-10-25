@@ -500,6 +500,70 @@ static void test_env_skin(void) {
     for (i = 0; i < 3; i++) memset(flMATRIX[i], 0, sizeof(FMATRIX));
 }
 
+/* The only top-byte-0 weighted descriptors are ids 1/6. Four distinct bones,
+   non-unit normals and a non-identity view catch world/view applied twice. */
+static void test_weighted(void) {
+    VU1 u;
+    VUOut o;
+    ClayV235 v[3];
+    unsigned char mat[0x4C];
+    unsigned keys[] = {0x20102, 0x100, 0x20100, 0, 2, 0x20000, 0x20002};
+    int bones[4] = {1, 2, 3, 31}, i, spec;
+    uint16_t strip[] = {3, 0x0102, 0x031F, 0, 1, 2};
+    FLMLClay ml;
+    unsigned h;
+    set_view();
+    for (i = 0; i < 7; i++) CHECK(clay_shader(keys[i], 0x121200, 0x35) == -1);
+    memset(mat, 0, sizeof mat); setf(mat, 4, 0.5f, 0.25f, 1, 1);
+    setf(mat, 0x14, 1, 0.5f, 0.25f, 1); setf(mat, 0x24, 1, 1, 1, 1);
+    memset(flLIGHT, 0, sizeof flLIGHT); flAmbient = 0;
+    setf(flLIGHT[0], 4, 1, 1, 1, 1); setf(flLIGHT[0], 0x14, 1, 1, 1, 1);
+    setf(flLIGHT[0], 0x34, 0, 0, -1, 0);
+    for (i = 0; i < 32; i++) ident(flMATRIX[i]);
+    flMATRIX[0][3][0] = 10;  /* unused world matrix must not move a weighted vertex */
+    for (i = 0; i < 4; i++) flMATRIX[bones[i]][3][0] = (float)i * 0.2f;
+    flMATRIX[33][3][1] = 0.1f;
+    memset(v, 0, sizeof v);
+    v[0].p[2] = -0.5f; v[0].n[2] = 4; v[0].w = 0x66334C1A; /* 102,51,76,26: sum 255 */
+    v[0].st[0] = 0.25f; v[0].st[1] = 0.75f;
+    for (spec = 0; spec < 2; spec++) {
+        unsigned st = 0x102 | (spec ? VU_SPECULAR : 0);
+        memset(&u, 0, sizeof u); u.I = 128;
+        flMATRIXFLAG = spec ? 0 : 0x8000000Eu;
+        vu1_weighted_matrices(&u, st); flMATRIXFLAG = 0;
+        memcpy(u.bones, bones, sizeof bones); vu1_material(&u, mat);
+        o = vu1_vertex(&u, (unsigned char *)v, 0x35);
+        CHECK(NEAR(o.v.x, 100 + 100 * (51 * 0.2f + 76 * 0.4f + 26 * 0.6f) / 255, 0.01f));
+        CHECK(NEAR(o.v.y, 90, 0.01f) && NEAR(o.v.z, -0.5f, 1e-6f));
+        CHECK(o.v.c[0] == 64 && o.v.c[1] == 32 && o.v.c[2] == 128 && o.v.c[3] == 128);
+        CHECK(NEAR(o.v.s, 0.25f, 1e-6f) && NEAR(o.v.t, 0.75f, 1e-6f) && !o.clip);
+        if (spec) CHECK(o.spec[0] > 200 && o.spec[1] > 100 && o.spec[3] == 128);
+        else CHECK(o.spec[0] == 0);
+    }
+    /* Packed weights are not normalised to sum 1. */
+    v[0].w = 0x80000000;
+    o = vu1_vertex(&u, (unsigned char *)v, 0x35);
+    CHECK(NEAR(o.v.y, 100 - 10 * 128.0f / 255, 0.01f));
+    /* Handle path consumes strip-local ids and 0x28 stride; moves the triangle to x=150. */
+    set_view();
+    for (i = 0; i < 32; i++) ident(flMATRIX[i]);
+    flMATRIX[0][3][0] = 10; flMATRIX[1][3][0] = 0.5f;
+    for (i = 0; i < 3; i++) {
+        memset(&v[i], 0, sizeof v[i]); v[i].n[2] = 3; v[i].w = 0xFF000000;
+    }
+    v[1].p[0] = 0.4f; v[2].p[1] = 0.4f;
+    memset(&ml, 0, sizeof ml); ml.type = 0x121200; ml.kind = 0x35;
+    ml.nprim = 1; ml.prims = strip; ml.pbytes = sizeof strip;
+    ml.nvert = 3; ml.verts = v; ml.vbytes = sizeof v;
+    flSetRenderState(0x39, (uintptr_t)mat);
+    flSystemRenderState = 0x102; flSystemRenderOperation = 1; port_gs_test = 0;
+    h = flCreateClayHandle(&ml, 0); CHECK(h && port_clay(h)->shader == 1);
+    flMATRIXFLAG = 2; flClear(0, 0); CHECK(flExecuteClay(h) && flMATRIXFLAG == 0);
+    CHECK(px(155, 95) != 0xFF000000u && px(105, 95) == 0xFF000000u);
+    flReleaseClayHandle(h);
+    flSystemRenderState = 0;
+}
+
 int main(void) {
     test_shader_select();
     test_vertex();
@@ -508,6 +572,7 @@ int main(void) {
     test_clipper();
     test_fog_spec();
     test_env_skin();
+    test_weighted();
     if (fails) { fprintf(stderr, "test_host_clay: %d failures\n", fails); return 1; }
     printf("test_host_clay: OK\n");
     return 0;
