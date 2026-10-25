@@ -806,7 +806,7 @@ INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_16_00);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_16_01);
 
-M2C_UNK Acc_PlayerSide();
+void Acc_PlayerSide(void);
 M2C_UNK Acc_VsPlayerInfomation();
 extern s8 USER_PL_ID;
 void Acc_RuleData();
@@ -1895,9 +1895,14 @@ void *GetRecvData8(u8 *arg0, u8 *arg1) {
     return arg1 + 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", GetRecvData16);
 
-s32 GetRecvData32(s32 *arg0, u8 *arg1) {
+s32 GetRecvData16(arg0, arg1) s32 *arg0; u8 *arg1; {
+    M2C_FIELD(arg0, u8 *, 1) = (u8) M2C_FIELD(arg1, u8 *, 0);
+    M2C_FIELD(arg0, u8 *, 0) = (u8) M2C_FIELD(arg1, u8 *, 1);
+    return (s32) (arg1 + 2);
+}
+
+s32 GetRecvData32(arg0, arg1) s32 *arg0; u8 *arg1; {
     M2C_FIELD(arg0, u8 *, 3) = (u8) M2C_FIELD(arg1, u8 *, 0);
     M2C_FIELD(arg0, u8 *, 2) = (u8) M2C_FIELD(arg1, u8 *, 1);
     M2C_FIELD(arg0, u8 *, 1) = (u8) M2C_FIELD(arg1, u8 *, 2);
@@ -2224,7 +2229,7 @@ void Send_EndUserRegist(void) {
     Write_Socket((void *)send_work);
 }
 
-M2C_UNK GetRecvData32(M2C_UNK *, u8 *);
+M2C_UNK GetRecvData32();
 extern M2C_UNK USER_MONEY;
 void Acc_KDDICharges();
 void Acc_KDDICharges(void) {
@@ -2401,7 +2406,7 @@ void Send_Req_PlazaExit(void) {
     Write_Socket((void *)send_work);
 }
 
-M2C_UNK GetRecvData16(M2C_UNK *, u8 *);
+M2C_UNK GetRecvData16();
 extern M2C_UNK ROOM_SUU;
 void Acc_RoomMax();
 void Acc_RoomMax(void) {
@@ -2572,7 +2577,12 @@ void Send_Ans_CallSigh(s32 arg0) {
     Write_Socket((s32 *) send_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PlayerSide);
+extern s8 USER_PL_ID;
+extern u8 recv_work[];
+
+void Acc_PlayerSide(void) {
+    GetRecvData8((u8 *)&USER_PL_ID, recv_work);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_VsPlayerInfomation);
 
@@ -2635,7 +2645,15 @@ void Send_Req_MatchingTelNumber(void) {
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_NewsTag);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_NewsText);
+extern s8 read_news_num;
+#include "common.h"
+#include "plw.h"
+extern u8 recv_work[];
+extern u8 news_text_buffer[];
+
+void Acc_NewsText(void) {
+    GetRecvDataString((s32 *)((u8 *)news_text_buffer + ((u8)read_news_num * 0x300)), (s32 *) recv_work);
+}
 
 void Send_Req_NewsTag();
 void Send_Req_NewsTag(void) {
@@ -2657,7 +2675,16 @@ void Send_Req_NewsText(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_DownLoadTag);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_DownLoadHeader);
+extern s16 download_split;
+#include "common.h"
+#include "plw.h"
+extern u8 recv_work[];
+extern s32 download_checksum;
+extern s32 download_data_length;
+
+void Acc_DownLoadHeader(void) {
+    GetRecvData32(&download_checksum, GetRecvData32(&download_data_length, GetRecvData16(&download_split, recv_work)));
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_DownLoadData);
 
@@ -2698,7 +2725,16 @@ void Send_DownLoadPing(void) {
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PatchInfomation);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PatchHeader);
+extern s16 download_split;
+#include "common.h"
+#include "plw.h"
+extern u8 recv_work[];
+extern s32 download_checksum;
+extern s32 download_data_length;
+
+void Acc_PatchHeader(void) {
+    GetRecvData32(&download_checksum, GetRecvData32(&download_data_length, GetRecvData16(&download_split, recv_work)));
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PatchData);
 
@@ -2918,7 +2954,7 @@ void Acc_PubTextData(void) {
     GetRecvDataString(NET_PUB_PTR + 0xC00, (void *)recv_work);
 }
 
-M2C_UNK GetRecvData16(M2C_UNK *, u8 *);
+M2C_UNK GetRecvData16();
 extern s16 Disp_pub_timer;
 void Acc_PubTime();
 void Acc_PubTime(void) {
