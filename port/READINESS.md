@@ -366,3 +366,31 @@ bodies**; the one shared blocker is the effect-work allocator `Pull_work` (0x2D8
   Tests: every set02_set_tbl row, kinds 0..3 x combo 0..5, ikari facing flip, exhaustion mid-loop. Stun not tested.
   Host hazard seen: newly matched `pl_*_sd(s32 arg0)` take a PLW * as s32 (truncated on 64-bit); harmless while
   it only reaches the CpSnd_cm_vo_Req hole.
+
+### Session 53c: work chains + task loop (2026-10-25)
+From the asm (src/pull.c, all INCLUDE_ASM):
+- **Layout.** `Work_init` (0x2D7F80) memsets 300 (0x12C) works of 0x140 bytes in `Global_work` (0x4853A0), threads them
+  through +0x08 into the free list (`Work_free_top` = first, `Work_free_end` = Global_work+0x175C0, last), clears 10
+  chains (`Work_chain_top` 0x485370, `Work_chain_end` 0x485340, `Work_chain_ctr` 0x485320 s16; loop bound 0xA at
+  0x2D802C) and sets `Work_free_ctr` = 300 (0x2D8044). Live works: +0x08 prev, +0x0C next, +0x03 chain.
+- **`Pull_work_jmp__111`** (0x39A590), called `(a0, work, chain)` at 0x2D820C: [0] `Pull_work_top` 0x2D8240 inserts at
+  the head; [1] `Pull_work_end` 0x2D82B0 appends; [2] `Pull_work_next` 0x2D8370 inserts after a0 (new end when a0->next
+  is 0); [3] `Pull_work_prev` 0x2D8320 inserts before a0 (new top when a0->prev is 0). So a0 is an anchor work for
+  kinds 2/3 and unused for 0/1. top/end set both top and end only when both are 0 (0x2D8258/0x2D8270).
+- **`Push_work(w)`** (0x2D83D0): unlinks from chain w+0x03 (fixing top/end), `Work_chain_ctr`--, appends to the free
+  end (FIFO: the next Pull_work returns the oldest free work, not the one just freed), +0x08 = 0, `Work_free_ctr`++.
+  It never clears +0x0C.
+- **`Work_move(chain)`** (0x2D8100) is the task loop: from `Work_chain_top[chain]` call `w->move` (+0x10, jalr at
+  0x2D8130) then follow +0x0C. Because Push_work keeps +0x0C, a move routine may free its own work mid-walk.
+  `Work_chain_init(chain)` (0x2D8060) Push_works the whole chain and clears top/end/counter. Callers (jal counts):
+  Work_init_all, game_move_sub, body_init, here_demo01, dm06_id05_init, ... (UNVERIFIED which chain each walks).
+- **Host (port/game/fx_holes.c):** weak `Pull_work` (FIFO free list, `port_work_live`, limit = max live works),
+  `Pull_work_top/end/next/prev`, `Push_work`, `Work_move`, `Work_chain_init`, plus `port_work_step()` (Work_move over
+  all 10 chains) and `port_pull_work_at(anchor, chain, kind)`. Links live in side arrays, not +0x08/+0x0C (64-bit
+  pointers). Pull_work's s32 a0 cannot carry a host pointer, so via Pull_work kinds 2/3 are not linked; use
+  port_pull_work_at. Tests (slice_dm, +7): link order of all four kinds, Work_move order, self-freeing move mid-walk,
+  top/end unlink, FIFO reuse after 64 pulls, exhaustion, Work_chain_init and live count after free.
+- Move callbacks: `set02_mv` (0x2C2200, 0x20) is matched C (src/ef_2C19E0.c: `set02_jmp__172[wk+0x23]`, children
+  ef_hit_move00.. still asm); `ef_ikari_move` (0x2C5490, 0x38) now has a weak host body (+0x20 == 0 ->
+  type00_move_002C54D0 else type01_move_002C56F0, both holes); `set02_ef_move` (0x2C2A00, 0x35C, switch on +0x04
+  0/1/2 at 0x2C2A24..0x2C2A38) is too large for this session. port_work_step on spawned effects reaches those holes. Which chain number the game's frame loop walks for effects (3) is UNVERIFIED.

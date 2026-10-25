@@ -6,6 +6,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+#include <stdint.h>
 #include <string.h>
 
 void ef_hit_comn(PLW *wk, s16 x, s16 y, s32 part, s32 no);
@@ -236,36 +237,176 @@ __attribute__((weak)) void ef_hit_set(PLW *wk) {
    Bodies are port_<name> so tests can reach them past the recording doubles in tests/slice_dm.c; the weak
    <name> wrappers at the end forward to them. */
 
-/* 0x2D8160 (pull): host pool behind Pull_work(a0, chain, kind). The PS2 pops a 0x140-byte work off the
-   Work_free_top list (NULL when Work_free_ctr is 0), bumps Work_chain_ctr[chain], memsets it, stores chain at
-   +0x03 and links it through Pull_work_jmp__111[kind]. Host: a fixed array of PLW (effects are PLWs too),
-   cleared whole, +0x03 = chain, a per-chain counter, and a capture log for tests. The chain link itself is not
-   modelled (UNVERIFIED what Pull_work_jmp__111 inserts where); the task loop that would walk it does not exist yet. */
+/* ---- Work pool + chains (src/pull.c, port/READINESS.md section 6 "Session 53c"). ----
+   PS2: Work_init (0x2D7F80) threads 300 0x140-byte works of Global_work (0x4853A0) into a FIFO free list
+   (Work_free_top 0x3F2550 / Work_free_end 0x3F254C, link +0x08, Work_free_ctr 0x3F2548 s16). Live works sit on
+   10 doubly linked chains (Work_chain_top 0x485370 / Work_chain_end 0x485340, +0x08 prev, +0x0C next,
+   Work_chain_ctr 0x485320 s16). Host: 64 PLWs, links kept in side arrays (pointer-width safe) not in +0x08/+0x0C. */
 #define PORT_WORK_MAX 64
+#define PORT_CHAINS 10
 PLW port_work_pool[PORT_WORK_MAX];
-s32 port_work_limit = PORT_WORK_MAX;    /* tests lower it to force exhaustion */
-s32 port_work_used;                     /* works handed out since port_work_reset */
+s32 port_work_limit = PORT_WORK_MAX;    /* tests lower it to force exhaustion (max live works) */
+s32 port_work_used;                     /* pulls since port_work_reset (port_work_log index) */
+s32 port_work_live;                     /* PORT_WORK_MAX - Work_free_ctr */
 s16 port_work_chain_ctr[16];            /* host Work_chain_ctr (s16 per chain, 0x2D81C0) */
-s32 port_work_log[PORT_WORK_MAX][3];    /* (a0, chain, kind) per successful pull */
+s32 port_work_log[PORT_WORK_MAX][3];    /* (a0, chain, kind) per successful pull (first PORT_WORK_MAX pulls) */
+PLW *port_work_chain_top[PORT_CHAINS], *port_work_chain_end[PORT_CHAINS];
+static PLW *wk_prev[PORT_WORK_MAX], *wk_next[PORT_WORK_MAX];   /* PS2 +0x08 / +0x0C */
+static PLW *free_top, *free_end;
 
+#define WI(w) ((w) - port_work_pool)
+PLW *port_work_prev(PLW *w) { return wk_prev[WI(w)]; }
+PLW *port_work_next(PLW *w) { return wk_next[WI(w)]; }
+
+/* Work_init 0x2D7F80 (+ host log/counter reset): free list = pool in order, chains empty. */
 void port_work_reset(void) {
-    port_work_used = 0;
+    s32 i;
+    for (i = 0; i < PORT_WORK_MAX; i++) {
+        wk_prev[i] = i + 1 < PORT_WORK_MAX ? &port_work_pool[i + 1] : NULL;   /* free link reuses +0x08 */
+        wk_next[i] = NULL;
+    }
+    free_top = &port_work_pool[0];
+    free_end = &port_work_pool[PORT_WORK_MAX - 1];
+    port_work_used = port_work_live = 0;
     memset(port_work_chain_ctr, 0, sizeof(port_work_chain_ctr));
+    memset(port_work_chain_top, 0, sizeof(port_work_chain_top));
+    memset(port_work_chain_end, 0, sizeof(port_work_chain_end));
 }
 
+/* Pull_work_jmp__111 (0x39A590) entries, args (anchor, new, chain). */
+/* 0x2D8240: push at the chain head (new->prev = 0, new->next = old top). */
+__attribute__((weak)) void Pull_work_top(PLW *at, PLW *w, s32 chain) {
+    s32 c = (u8)chain;
+    (void)at;
+    if (port_work_chain_top[c] == NULL && port_work_chain_end[c] == NULL) {
+        port_work_chain_end[c] = port_work_chain_top[c] = w;
+        return;
+    }
+    wk_prev[WI(w)] = NULL;
+    wk_next[WI(w)] = port_work_chain_top[c];
+    wk_prev[WI(port_work_chain_top[c])] = w;
+    port_work_chain_top[c] = w;
+}
+/* 0x2D82B0: append at the chain end. */
+__attribute__((weak)) void Pull_work_end(PLW *at, PLW *w, s32 chain) {
+    s32 c = (u8)chain;
+    (void)at;
+    if (port_work_chain_top[c] == NULL && port_work_chain_end[c] == NULL) {
+        port_work_chain_end[c] = port_work_chain_top[c] = w;
+        return;
+    }
+    wk_next[WI(w)] = NULL;
+    wk_prev[WI(w)] = port_work_chain_end[c];
+    wk_next[WI(port_work_chain_end[c])] = w;
+    port_work_chain_end[c] = w;
+}
+/* 0x2D8370: insert after anchor (new end when anchor was last). */
+__attribute__((weak)) void Pull_work_next(PLW *at, PLW *w, s32 chain) {
+    PLW *n = wk_next[WI(at)];
+    wk_prev[WI(w)] = at;
+    wk_next[WI(w)] = n;
+    if (n == NULL) port_work_chain_end[(u8)chain] = w;
+    else wk_prev[WI(n)] = w;
+    wk_next[WI(at)] = w;
+}
+/* 0x2D8320: insert before anchor (new top when anchor was first). */
+__attribute__((weak)) void Pull_work_prev(PLW *at, PLW *w, s32 chain) {
+    PLW *p = wk_prev[WI(at)];
+    wk_prev[WI(w)] = p;
+    wk_next[WI(w)] = at;
+    if (p == NULL) port_work_chain_top[(u8)chain] = w;
+    else wk_next[WI(p)] = w;
+    wk_prev[WI(at)] = w;
+}
+static void (*const Pull_work_jmp__111[4])(PLW *, PLW *, s32) = {
+    Pull_work_top, Pull_work_end, Pull_work_next, Pull_work_prev,
+};
+
+/* 0x2D8160: pop the free top (NULL when empty), Work_chain_ctr[chain]++, memset 0x140, +0x03 = chain, link
+   through Pull_work_jmp__111[kind](a0, work, chain). Host also honours port_work_limit. */
 __attribute__((weak)) void *Pull_work(s32 a0, s32 chain, s32 kind) {
     PLW *ef;
 
-    if (port_work_used >= port_work_limit || port_work_used >= PORT_WORK_MAX) return NULL;
-    ef = &port_work_pool[port_work_used];
-    port_work_log[port_work_used][0] = a0;
-    port_work_log[port_work_used][1] = chain;
-    port_work_log[port_work_used][2] = kind;
+    if (free_top == NULL && port_work_used == 0 && port_work_live == 0) port_work_reset();   /* lazy Work_init */
+    if (free_top == NULL || port_work_live >= port_work_limit) return NULL;
+    ef = free_top;
+    free_top = wk_prev[WI(ef)];
+    if (free_top == NULL) free_end = NULL;
+    port_work_live++;
+    if (port_work_used < PORT_WORK_MAX) {
+        port_work_log[port_work_used][0] = a0;
+        port_work_log[port_work_used][1] = chain;
+        port_work_log[port_work_used][2] = kind;
+    }
     port_work_used++;
     port_work_chain_ctr[(u8)chain & 0xF]++;
     memset(ef, 0, sizeof(*ef));
+    wk_prev[WI(ef)] = wk_next[WI(ef)] = NULL;   /* the PS2 memset clears +0x08/+0x0C */
     ef->unk_003 = chain;
+    /* a0 is an anchor PLW * for kinds 2/3; s32 on the PS2 ABI, so the host anchors only kinds 0/1 by value. */
+    if ((u8)chain < PORT_CHAINS && (u8)kind < 2) Pull_work_jmp__111[(u8)kind]((PLW *)(intptr_t)a0, ef, chain);
     return ef;
+}
+
+/* Host entry for kinds 2/3 with a real anchor pointer (Pull_work's s32 a0 cannot carry one on 64-bit). */
+PLW *port_pull_work_at(PLW *at, s32 chain, s32 kind) {
+    PLW *ef = Pull_work(0, chain, 0x80);   /* kind 0x80: pull without linking */
+    if (ef != NULL) Pull_work_jmp__111[kind & 3](at, ef, chain);
+    return ef;
+}
+
+/* 0x2D83D0: unlink from chain +0x03 (fixing top/end), Work_chain_ctr--, append to the free end. +0x0C (next) is
+   left intact, so Work_move's walk continues past a work that frees itself in its move routine. */
+__attribute__((weak)) void Push_work(PLW *w) {
+    s32 c = w->unk_003, i = WI(w);
+    PLW *p = wk_prev[i], *n = wk_next[i];
+
+    if (p == NULL) {
+        port_work_chain_top[c] = n;
+        if (n == NULL) port_work_chain_end[c] = NULL;
+        else wk_prev[WI(n)] = NULL;
+    } else if (n == NULL) {
+        port_work_chain_end[c] = p;
+        wk_next[WI(p)] = NULL;
+    } else {
+        wk_prev[WI(n)] = p;
+        wk_next[WI(p)] = n;
+    }
+    port_work_chain_ctr[c & 0xF]--;
+    if (free_end != NULL) wk_prev[WI(free_end)] = w;
+    else free_top = w;
+    wk_prev[i] = NULL;
+    free_end = w;
+    port_work_live--;
+}
+
+/* 0x2D8100: per-frame task loop for one chain: for each work from the top, call +0x10 move, then follow +0x0C. */
+__attribute__((weak)) void Work_move(s32 chain) {
+    PLW *w;
+    for (w = port_work_chain_top[(u8)chain]; w != NULL; w = wk_next[WI(w)]) w->move(w);
+}
+
+/* 0x2D8060: Push_work every work on the chain, then clear top/end/counter. */
+__attribute__((weak)) void Work_chain_init(s32 chain) {
+    s32 c = (u8)chain;
+    PLW *w;
+    for (w = port_work_chain_top[c]; w != NULL; w = wk_next[WI(w)]) Push_work(w);
+    port_work_chain_top[c] = port_work_chain_end[c] = NULL;
+    port_work_chain_ctr[c] = 0;
+}
+
+/* 0x2C5490 ef_ikari_move: +0x20 == 0 -> type00_move_002C54D0, else type01_move_002C56F0 ($a0 passed through). */
+void type00_move_002C54D0(PLW *wk);
+void type01_move_002C56F0(PLW *wk);
+__attribute__((weak)) void ef_ikari_move(PLW *wk) {
+    if (wk->unk_020 == 0) type00_move_002C54D0(wk);
+    else type01_move_002C56F0(wk);
+}
+
+/* Host name for the task loop step over all chains (the PS2 calls Work_move per chain from game_move_sub etc.). */
+void port_work_step(void) {
+    s32 c;
+    for (c = 0; c < PORT_CHAINS; c++) Work_move(c);
 }
 
 /* Move routines are still asm: the spawners store their addresses as opaque pointers (only an effect task loop

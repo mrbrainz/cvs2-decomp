@@ -108,7 +108,13 @@ static PLW *ikari_wk; static s32 ikari_a, ikari_b;
 static int fx_real;
 void port_ef_hit_comn(PLW *wk, s16 x, s16 y, s32 part, s32 no); void port_hit_efct_set(PLW *wk, s16 x, s16 y);
 void port_ef_ikari_set(PLW *wk, s32 a, s32 b); s32 hit_combo_check(PLW *wk, s32 kind, s32 i);
-extern PLW port_work_pool[]; extern s32 port_work_limit, port_work_used, port_work_log[][3]; extern s16 port_work_chain_ctr[];
+extern PLW port_work_pool[]; extern s32 port_work_limit, port_work_used, port_work_live, port_work_log[][3]; extern s16 port_work_chain_ctr[];
+extern PLW *port_work_chain_top[], *port_work_chain_end[];
+PLW *port_work_prev(PLW *w); PLW *port_work_next(PLW *w); PLW *port_pull_work_at(PLW *at, s32 chain, s32 kind);
+void *Pull_work(s32 a0, s32 chain, s32 kind); void Push_work(PLW *w); void Work_move(s32 chain); void Work_chain_init(s32 chain); void port_work_step(void);
+static PLW *mv_seen[80]; static s32 mv_n;
+static void mv_log(PLW *w) { if (mv_n < 80) mv_seen[mv_n++] = w; }
+static void mv_free(PLW *w) { mv_log(w); Push_work(w); }
 void port_work_reset(void); void set02_mv(PLW *wk); void set02_ef_move(PLW *wk); void ef_ikari_move(PLW *wk);
 u8 set02_set_tbl[0xCC]; u16 particle_num[9]; f32 scale_tbl__243[3]; u8 model_tbl__242[3]; u8 set06_mdl_tbl[2]; u8 model_work[0x140];
 void ef_ikari_set(PLW *wk, s32 a, s32 b) { if (fx_real) { port_ef_ikari_set(wk, a, b); return; } port_asm_hole("ef_ikari_set"); ikari_wk = wk; ikari_a = a; ikari_b = b; }
@@ -985,6 +991,42 @@ int main(int argc, char **argv) {
         port_work_reset(); port_work_limit = 3; ef_ikari_set(a, 0, 0);
         CHECK(port_work_used == 3, "ef_ikari_set exhaustion: %d", port_work_used);
         port_work_limit = 64; fx_real = 0;
+    }
+
+    /* Work chains (Session 53c): link order per Pull_work_jmp__111 kind, Push_work unlink/free FIFO, Work_move. */
+    {
+        PLW *w0, *w1, *w2, *w3, *w4, *x;
+        s32 i, ok;
+        port_work_reset();
+        w0 = Pull_work(0, 4, 1); w1 = Pull_work(0, 4, 1); w2 = Pull_work(0, 4, 0);       /* end, end, top */
+        w3 = port_pull_work_at(w0, 4, 2); w4 = port_pull_work_at(w2, 4, 3);              /* after w0, before w2 */
+        {
+            PLW *want[5]; want[0] = w4; want[1] = w2; want[2] = w0; want[3] = w3; want[4] = w1;
+            for (ok = 1, i = 0, x = port_work_chain_top[4]; i < 5; i++, x = port_work_next(x)) ok &= x == want[i];
+            ok &= x == NULL && port_work_chain_end[4] == w1 && port_work_prev(w4) == NULL && port_work_prev(w3) == w0 &&
+                  port_work_prev(w1) == w3;
+            CHECK(ok && port_work_chain_ctr[4] == 5 && port_work_live == 5 && w0->unk_003 == 4, "chain link order");
+        }
+        mv_n = 0; w4->move = w2->move = w0->move = w3->move = w1->move = mv_log; port_work_step();
+        CHECK(mv_n == 5 && mv_seen[0] == w4 && mv_seen[2] == w0 && mv_seen[4] == w1, "Work_move order (%d)", mv_n);
+        /* A move routine that frees itself: the walk still reaches the rest (+0x0C kept). */
+        w2->move = w3->move = mv_free; mv_n = 0; Work_move(4);
+        CHECK(mv_n == 5 && port_work_live == 3 && port_work_chain_ctr[4] == 3 && port_work_chain_top[4] == w4 &&
+              port_work_next(w4) == w0 && port_work_next(w0) == w1 && port_work_prev(w1) == w0,
+              "Push_work during Work_move: %d moves, %d live", mv_n, port_work_live);
+        Push_work(w4); Push_work(w1);
+        CHECK(port_work_chain_top[4] == w0 && port_work_chain_end[4] == w0 && port_work_live == 1, "unlink top/end");
+        /* FIFO free list: freed works come back only after the untouched rest of the pool. */
+        for (ok = 1, i = 5; i < 64; i++) ok &= Pull_work(0, 2, 1) == &port_work_pool[i];
+        x = Pull_work(0, 2, 1);
+        CHECK(ok && x == w2 && Pull_work(0, 2, 1) == w3 && Pull_work(0, 2, 1) == w4 && Pull_work(0, 2, 1) == w1 &&
+              Pull_work(0, 2, 1) == NULL && port_work_live == 64, "free list reuse order");
+        Work_chain_init(2);
+        CHECK(port_work_live == 1 && port_work_chain_ctr[2] == 0 && port_work_chain_top[2] == NULL &&
+              port_work_chain_end[2] == NULL && Pull_work(0, 2, 0) != NULL, "Work_chain_init frees the chain");
+        Work_chain_init(4);
+        CHECK(port_work_live == 1 && port_work_chain_top[4] == NULL, "pool count after free: %d", port_work_live);
+        port_work_reset();
     }
 
     printf("slice_dm: %d/%d checks passed (sizeof(PLW) host 0x%X, PS2 0x5D0)\n", checks - fails, checks, (unsigned)sizeof(PLW));
