@@ -21,7 +21,52 @@ COND = {0: "dist<={}", 1: "dist>={}", 2: "rnd 1/2", 3: "meter {:#x}", 4: "opp ai
         0x26: "own CC", 0x28: "own 0x1D7=={}", 0x29: "rnd<={}/32", 0x2a: "own MAX", 0x2b: "atck_ritu roll"}
 NAMES0 = {1: "stand", 2: "crouch", 5: "normal", 6: "normal_t", 7: "approach<", 8: "react_wait", 0xa: "throw?",
           0xb: "react_wait", 0xd: "wait", 0xe: "wait2", 0xf: "wait2b", 0x10: "throw2?", 0x11: "auto_atck0f"}
-NAMES1 = {0x18: "roll", 0x19: "fdash", 0x1a: "bdash", 0x1b: "run", 0x1c: "run_until"}
+NAMES1 = {0: "walk_to<=", 1: "back_to>", 2: "walk_toward", 3: "walk_t", 4: "back_t", 5: "walk_to<=,t",
+          6: "back_to>,t", 7: "walk_toward,t", 8: "roll", 9: "fdash", 0xa: "bdash", 0xb: "run", 0xc: "run_until"}
+
+
+def sp_names(ch):
+    """special id (PLW 0x200) -> 'checker/handler' from cmd_*_ck stores and the plNN_sp_tbl jump table."""
+    import glob, re
+    tu = f"pl{ch:02x}"
+    ids = {}
+    for path in glob.glob(f"asm/nonmatchings/{tu}*/cmd_*_ck*.s"):
+        lines = open(path).read().splitlines()
+        for k, l in enumerate(lines):
+            m = re.search(r"\bsh\s+\$(\w+), 0x200\(", l)
+            if not m:
+                continue
+            v = 0 if m.group(1) == "zero" else None
+            for prev in reversed(lines[max(0, k - 10):k]):
+                mm = re.search(r"addiu\s+\$" + m.group(1) + r", \$zero, (0x[0-9A-F]+|\d+)", prev)
+                if mm:
+                    v = int(mm.group(1), 0); break
+            if v is not None:
+                ids.setdefault(v, re.sub(r"_[0-9A-F]{8}$", "", path.split("/")[-1][4:-5]))
+    syms, tbl = {}, None
+    for l in open("config/symbol_addrs.txt"):
+        m = re.match(r"(\w+) = (0x[0-9A-Fa-f]+);(?:.*size:(0x[0-9A-Fa-f]+))?", l)
+        if m:
+            a = int(m.group(2), 16); syms[a] = m.group(1)
+            if m.group(1).startswith(tu + "_sp_tbl__") and m.group(3) and int(m.group(3), 16) > 8 and tbl is None:
+                tbl = (a, int(m.group(3), 16) // 4)
+    out = {}
+    for i in range(tbl[1] if tbl else 0):
+        fn = syms.get(elf_u32(tbl[0] + 4 * i), "?")
+        out[i] = f"{ids[i]}/{fn}" if i in ids else fn
+    for i, n in ids.items():
+        out.setdefault(i, n)
+    return out
+
+
+def atk(w, sp):
+    """attack word (em_atck_read 0x18B5E0): specials/supers by id, normals by lever/buttons."""
+    if w & 0x1800:
+        i = (w >> 4) & 0x3F
+        return f"{'super' if w & 0x1000 else 'sp'}{i}:{sp.get(i, '?')} lv{w >> 13}{' b10' if w & 0x400 else ''}"
+    lv = "LMH"[w >> 13] if w >> 13 < 3 else str(w >> 13)
+    return (f"{'c.' if w & 0x100 else ''}{lv}{'K' if w & 0x400 else 'P'}" + (f" lever{w & 0xF:x}" if w & 0xF else "")
+            + (f" f{(w >> 8) & 3:x}" if w & 0x200 else "") + (" hmin" if w & 0xF0 else ""))
 
 
 def u16(d, o): return struct.unpack_from("<H", d, o)[0]
@@ -53,12 +98,12 @@ def decode(d, o, out, limit=2000, hdr=True):
         elif g == 1:
             a = rd(G1.get(s, 0)); out.append(f"{ind}{NAMES1.get(s, f'move1{s:x}')} {a if a else ''}")
         elif g == 2:
-            a = rd(3); out.append(f"{ind}act2{s:x} atk={a[0]:#06x} kind={a[1]:#06x} t={a[2]}")
+            a = rd(3); out.append(f"{ind}{'jump_atk' if s < 2 else f'act2{s:x}'} atk={a[0]:#06x} ({atk(a[0], SP) if s < 2 else ''}) kind={a[1]:#06x} t={a[2]}")
         elif g in (3, 4, 5, 0xB):
             a = rd(1)
             nm = {(3, 0): "attack", (3, 1): "attack_c", (3, 2): "charge", (3, 3): "max",
-                  (4, s): "special", (5, 0): "special", (5, 1): "custom_combo", (0xB, s): "throw"}.get((g, s), f"op{g:x}{s:x}")
-            out.append(f"{ind}{nm} {a[0]:#06x}")
+                  (4, s): "special", (5, 0): "super", (5, 1): "custom_combo", (0xB, s): "throw"}.get((g, s), f"op{g:x}{s:x}")
+            out.append(f"{ind}{nm} {a[0]:#06x}" + (f" ({atk(a[0], SP)})" if nm in ("attack", "attack_c", "special", "throw") else ""))
         elif g == 6:
             s &= 0xF
             if s == 0:
@@ -75,7 +120,7 @@ def decode(d, o, out, limit=2000, hdr=True):
         elif g == 9:
             a = rd(2) if s < 2 else []
             out.append(f"{ind}" + (f"eye_enable lvl<{a[0]} bits={a[1]:#x}" if s == 0 else
-                                   f"op91 {a}" if s == 1 else f"evade {'on' if s == 2 else 'off'}"))
+                                   f"eye_disable lvl<{a[0]} bits={a[1]:#x}" if s == 1 else f"evade {'on' if s == 2 else 'off'}"))
         elif g == 0xA:
             if s in (0, 1):
                 c = rd(1)[0]; a = rd(1) if c in COND1 else []
@@ -92,7 +137,12 @@ def decode(d, o, out, limit=2000, hdr=True):
             out.append(f"{ind}?? {w:#06x} (stop)"); return
 
 
+SP = {}
+
+
 def dump(ch):
+    global SP
+    SP = sp_names(ch)
     d = entry(elf_u16(EM_TBL_TBL + ch * 2))
     h = [u32(d, 4 * i) for i in range(8)]
     out = [f"# {ch:#04x} {NAMES[ch][0]}  em file {len(d)} bytes, header {[hex(x) for x in h]}"]
