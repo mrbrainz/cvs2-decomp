@@ -718,7 +718,40 @@ void Return_BattleApplyMode(void) {
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Hall_search_return);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_04_00);
+extern u8 Hear_Come_Enable;
+void Acc_CallSign();
+void Send_Ans_CallSigh();
+void lobby_act_04_00(void);
+void lobby_act_04_00(void) {
+    u16 sp1E;
+
+    if (Check_CallSign() == 0) {
+        if (Check_RecvData(&sp1E) != 0) {
+            switch (sp1E) {                         /* irregular */
+            case 0x6702:
+                Acc_ChatMessage();
+                goto block_14;
+            case 0x6708:
+                if (Hear_Come_Enable != 0) {
+                    Acc_CallSign();
+                    return;
+                }
+                Send_Ans_CallSigh(2);
+                goto block_14;
+            default:
+                if (VS_USER_FAIL != 0) {
+                    To_VsUserLost();
+                    return;
+                }
+                recv_data_lost(&sp1E);
+                goto block_14;
+            }
+        } else {
+block_14:
+            search_move();
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_04_01);
 
