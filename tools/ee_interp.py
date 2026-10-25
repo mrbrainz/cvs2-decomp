@@ -78,8 +78,8 @@ class CPU:
    if op==1:
     assert rt in (0,1,2,3);likely=rt>=2;take=(sx(r[rs],64)>=0) if rt&1 else (sx(r[rs],64)<0)
    else:take={4:lambda:r[rs]==r[rt],5:lambda:r[rs]!=r[rt],6:lambda:sx(r[rs],64)<=0,7:lambda:sx(r[rs],64)>0,0x14:lambda:r[rs]==r[rt],0x15:lambda:r[rs]!=r[rt],0x16:lambda:sx(r[rs],64)<=0,0x17:lambda:sx(r[rs],64)>0}[op]()
-  elif op in (9,0xa,0xb,0xc,0xd,0xe,0xf):
-   setr(rt,{0xe:lambda:r[rs]^im,9:lambda:sx((r[rs]+si)&0xffffffff,32),0xa:lambda:int(sx(r[rs],64)<si),0xb:lambda:int((r[rs]&((1<<64)-1))<(si&((1<<64)-1))),0xc:lambda:r[rs]&im,0xd:lambda:r[rs]|im,0xf:lambda:sx(im<<16,32)}[op]())
+  elif op in (8,9,0xa,0xb,0xc,0xd,0xe,0xf):
+   setr(rt,{0xe:lambda:r[rs]^im,9:lambda:sx((r[rs]+si)&0xffffffff,32),8:lambda:sx((r[rs]+si)&0xffffffff,32),0xa:lambda:int(sx(r[rs],64)<si),0xb:lambda:int((r[rs]&((1<<64)-1))<(si&((1<<64)-1))),0xc:lambda:r[rs]&im,0xd:lambda:r[rs]|im,0xf:lambda:sx(im<<16,32)}[op]())
   elif op in (0x20,0x21,0x23,0x24,0x25,0x1e,0x28,0x29,0x2b,0x1f):
    a=((r[rs]&0xffffffff)+si)&0xffffffff
    n={0x20:1,0x21:2,0x23:4,0x24:1,0x25:2,0x1e:16,0x28:1,0x29:2,0x2b:4,0x1f:16}[op]
