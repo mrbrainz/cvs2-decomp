@@ -403,12 +403,58 @@ static void test_clipper(void) {
     flSetRenderState(0xC, 0);
 }
 
+/* Fog (port_draw_triangle_x) and specular pass 2 (tri_draw): one big triangle over pixel (20, 20). */
+extern unsigned flFogColor;
+static void pxb(int x, int y, unsigned char o[4]) { uint32_t v = px(x, y); memcpy(o, &v, 4); }
+static void test_fog_spec(void) {
+    static const PortGsCtx cs = { 0x2A, 0 };   /* (0 - 0) * FIX + Cs: plain write, no test */
+    PortVtx v[3];
+    VUOut t[3];
+    VU1 u;
+    unsigned char f[3], o[4];
+    int i;
+    flInitialize();
+    memset(v, 0, sizeof v);
+    v[0].x = 0; v[0].y = 0; v[1].x = 100; v[1].y = 0; v[2].x = 0; v[2].y = 100;
+    for (i = 0; i < 3; i++) { v[i].q = 1; v[i].c[0] = 200; v[i].c[1] = 100; v[i].c[2] = 0; v[i].c[3] = 0x80; }
+    flFogColor = 0x0010FF40;   /* FOGCOL R 0x10, G 0xFF, B 0x40 */
+    f[0] = f[1] = f[2] = 255;   /* no fog */
+    flClear(0, 0); port_draw_triangle_x(v, 0, f, &cs); pxb(20, 20, o);
+    CHECK(o[0] == 200 && o[1] == 100 && o[2] == 0);
+    f[0] = f[1] = f[2] = 0;     /* full fog */
+    flClear(0, 0); port_draw_triangle_x(v, 0, f, &cs); pxb(20, 20, o);
+    CHECK(o[0] == 0x10 && o[1] == 0xFF && o[2] == 0x40 && o[3] == 0x80);
+    f[0] = f[1] = f[2] = 128;
+    flClear(0, 0); port_draw_triangle_x(v, 0, f, &cs); pxb(20, 20, o);
+    CHECK(o[0] == (128 * 200 + 127 * 0x10) / 255 && o[1] == (128 * 100 + 127 * 255) / 255 && o[2] == 127 * 0x40 / 255);
+    f[0] = 0; f[1] = f[2] = 255;   /* F interpolated: near vertex 0 mostly fogged */
+    flClear(0, 0); port_draw_triangle_x(v, 0, f, &cs); pxb(1, 1, o);
+    CHECK(o[1] > 240);
+    /* specular: pass 1 then pass 2 additive (ALPHA_2 0x80_00000029, TEST_2 0x5000F: Z GEQUAL, so same Z passes) */
+    memset(&u, 0, sizeof u);
+    u.st = VU_SPECULAR;
+    memset(t, 0, sizeof t);
+    for (i = 0; i < 3; i++) {
+        t[i].v = v[i]; t[i].v.c[0] = 100; t[i].v.c[1] = 20; t[i].v.c[2] = 0;
+        t[i].spec[0] = 100; t[i].spec[1] = 50; t[i].spec[2] = 30; t[i].spec[3] = 0x80;
+    }
+    port_gs_test = 0;
+    flSystemRenderOperation = 0x01;   /* ALPHA F|0xA8: (0 - 0) * FIX + Cs */
+    flClear(0, 0); tri_draw(&u, t, 0); pxb(20, 20, o);
+    CHECK(o[0] == 200 && o[1] == 70 && o[2] == 30);
+    t[0].spec[0] = t[1].spec[0] = t[2].spec[0] = 200;   /* clamps at 255 */
+    flClear(0, 0); tri_draw(&u, t, 0); pxb(20, 20, o);
+    CHECK(o[0] == 255);
+    flSystemRenderOperation = 0;
+}
+
 int main(void) {
     test_shader_select();
     test_vertex();
     test_draw();
     test_variants();
     test_clipper();
+    test_fog_spec();
     if (fails) { fprintf(stderr, "test_host_clay: %d failures\n", fails); return 1; }
     printf("test_host_clay: OK\n");
     return 0;

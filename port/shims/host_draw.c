@@ -17,6 +17,7 @@
 #include "port_gfx.h"
 
 extern unsigned char flPs2State[0x420];
+extern unsigned flFogColor;
 void *flPS2GetSystemBuffAdrs(int h);
 
 static int st_i(int off) { int v; memcpy(&v, flPs2State + off, 4); return v; }
@@ -176,8 +177,7 @@ float *port_zbuffer(void) {
 }
 void port_zbuffer_clear(void) { float *z = port_zbuffer(); if (z) memset(z, 0, (size_t)zbuf_n * sizeof *z); }
 /* 1 if the pixel at index i with source alpha `as` and depth z is drawn (and its Z written). */
-static int test_pass(int i, int as, float z) {
-    unsigned t = port_gs_test;
+static int test_pass(unsigned t, int i, int as, float z) {
     float *zb;
     if (!t) return 1;
     if ((t & 1) && ((t >> 1) & 7) == 7 && as == ((t >> 4) & 0xFF)) return 0;   /* ATST NOTEQUAL AREF */
@@ -240,7 +240,7 @@ static void sprite(float x0, float y0, float x1, float y1, float z, float u0, fl
                 sample(tex, u0 + (u1 - u0) * (((float)px + 0.5f - x0) / (x1 - x0)), v, c);
                 modulate(c, col);
             } else memcpy(c, col, 4);
-            if (test_pass(py * flWidth + px, c[3], z)) put(&fb[py * flWidth + px], c, al);
+            if (test_pass(port_gs_test, py * flWidth + px, c[3], z)) put(&fb[py * flWidth + px], c, al);
         }
     }
 }
@@ -266,11 +266,18 @@ static float edge(float ax, float ay, float bx, float by, float px, float py) {
     return (bx - ax) * (py - ay) - (by - ay) * (px - ax);
 }
 /* Shared triangle: frame-pixel x/y, GS Z, q (STQ), normalised st, per-vertex RGBA (GS bytes, 0x80 = 1.0; Gouraud),
-   optional texture (MODULATE). Used by flps0600 (flat colour) and the clay renderer (host_clay.c). */
-void port_draw_triangle(const PortVtx v[3], const void *texp) {
+   optional texture (MODULATE). Used by flps0600 (flat colour) and the clay renderer (host_clay.c).
+   port_draw_triangle_x adds the PRIM FGE fog (fog = the three XYZF2 F bytes, NULL = off): F interpolated, then
+   C' = (F * C + (255 - F) * FOGCOL) / 255 on RGB after the texture function (GS order: texture, fog, alpha test,
+   blend); FOGCOL = flFogColor 0x00RRGGBB (flPS2SendRenderState_FOGCOL 0x127BC0). ctx != NULL = a context-2 PRIM
+   (CTXT) with its own ALPHA_2/TEST_2 instead of flSystemRenderOperation / port_gs_test. */
+void port_draw_triangle(const PortVtx v[3], const void *texp) { port_draw_triangle_x(v, texp, 0, 0); }
+void port_draw_triangle_x(const PortVtx v[3], const void *texp, const unsigned char *fog, const PortGsCtx *ctx) {
     const Sampler *tex = texp;
     uint32_t *fb;
     long long al;
+    unsigned tst = ctx ? ctx->test : port_gs_test;
+    unsigned char fc[4];
     float area, minx, miny, maxx, maxy;
     int i, px, py;
     area = edge(v[0].x, v[0].y, v[1].x, v[1].y, v[2].x, v[2].y);
@@ -287,7 +294,8 @@ void port_draw_triangle(const PortVtx v[3], const void *texp) {
     if (maxx > flWidth) maxx = (float)flWidth;
     if (maxy > flHeight) maxy = (float)flHeight;
     fb = port_framebuffer();
-    al = cur_alpha();
+    al = ctx ? ctx->alpha : cur_alpha();
+    if (fog) rgba_of(flFogColor, fc);
     for (py = (int)miny; py < (int)ceilf(maxy); py++)
         for (px = (int)minx; px < (int)ceilf(maxx); px++) {
             float cx = (float)px + 0.5f, cy = (float)py + 0.5f, w[3], q, u, t, z;
@@ -315,7 +323,11 @@ void port_draw_triangle(const PortVtx v[3], const void *texp) {
                 sample(tex, u, t, c);
                 modulate(c, g);
             } else memcpy(c, g, 4);
-            if (test_pass(py * flWidth + px, c[3], z)) put(&fb[py * flWidth + px], c, al);
+            if (fog) {
+                int f = clamp255((int)(w[0] * fog[0] + w[1] * fog[1] + w[2] * fog[2] + 0.5f));
+                for (i = 0; i < 3; i++) c[i] = (unsigned char)((f * c[i] + (255 - f) * fc[i]) / 255);
+            }
+            if (test_pass(tst, py * flWidth + px, c[3], z)) put(&fb[py * flWidth + px], c, al);
         }
 }
 int port_bind_texture(unsigned cth, void *s) { return bind(cth, s); }

@@ -119,6 +119,10 @@ void port_zbuffer_clear(void);
 /* Shared rasteriser: frame pixels, GS Z, STQ (st normalised), RGBA bytes with 0x80 = 1.0 (Gouraud). */
 typedef struct { float x, y, z, q, s, t; unsigned char c[4]; } PortVtx;
 void port_draw_triangle(const PortVtx v[3], const void *sampler);   /* sampler from port_bind_texture or NULL */
+/* GS context-2 registers for a CTXT=1 PRIM (ALPHA_2 as port_alpha_reg, TEST_2 as port_gs_test). */
+typedef struct { long long alpha; unsigned test; } PortGsCtx;
+/* + PRIM FGE fog (fog[3] = XYZF2 F per vertex, 255 = none; NULL = FGE off) and an optional context-2 override. */
+void port_draw_triangle_x(const PortVtx v[3], const void *sampler, const unsigned char *fog, const PortGsCtx *ctx);
 int port_bind_texture(unsigned cth, void *sampler);                  /* 0 if cth has no texture */
 size_t port_sampler_size(void);
 

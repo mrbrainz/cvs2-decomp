@@ -9,7 +9,7 @@
  * transforms, lights, clip-rejects and kicks GIF triangle strips. The host keeps the MLCLAY and runs the VU1 programs
  * as C (vu1_* below, read from the microcode with tools/vudis.py: FLIB.md "VU1 microcode") into port_draw_triangle.
  * Decoded: the four base families (render state 0x102/0x100/0x2/0x0, kinds 0x25/0x35) and the variant bits fade
- * 0x20000, texture matrix 0x4000, fog 0x8000 (factor only), clipper 0x40, specular 0x4 (pass 2 computed, not drawn).
+ * 0x20000, texture matrix 0x4000, fog 0x8000, clipper 0x40, specular 0x4 (both passes).
  * Top-byte 1/6 shaders and weight models are not read. */
 #include <math.h>
 #include <stdio.h>
@@ -395,15 +395,31 @@ static void lerp_out(VUOut *d, const VUOut *a, const VUOut *b, float t) {
     for (j = 0; j < 4; j++) { d->c[j] = a->c[j] + (b->c[j] - a->c[j]) * t; d->col[j] = a->col[j] + (b->col[j] - a->col[j]) * t; }
     d->s0 = a->s0 + (b->s0 - a->s0) * t;
     d->t0 = a->t0 + (b->t0 - a->t0) * t;
+    d->fog = (unsigned char)(a->fog + (b->fog - a->fog) * t + 0.5f);
+}
+/* Pass 2 of the specular shader (param_0007_0002 / _0004): its own DMA packet, after the MPGs, does BASE 0x1A,
+   OFFSET 0x1EA, STCYCL 4/4, UNPACK V4-32 one qw to VU 0x3EF (= 1007: the pass-2 GIF tag, 0x36D8C4 / 0x36E214) and
+   DIRECT A+D TEX1_2 0x60, TEST_2 0x5000F, ALPHA_2 0x80_00000029. Tag: EOP, PRE, PRIM 0x24C (tri-strip, Gouraud,
+   ABE, CTXT 1, no TME), NREG 2 RGBAQ XYZF2. So pass 2 = untextured Gouraud triangles at the same XYZ, colour
+   VUOut.spec, blend (Cd - 0) * 0x80 / 0x80 + Cs (additive), alpha test NOTEQUAL 0, Z GEQUAL. */
+static const PortGsCtx spec_ctx = { (0x80LL << 32) | 0x29, 0x5000F };
+static void tri_draw(const VU1 *u, const VUOut t[3], const void *sampler) {
+    PortVtx v[3];
+    unsigned char f[3];
+    int i;
+    for (i = 0; i < 3; i++) { v[i] = t[i].v; f[i] = t[i].fog; }
+    port_draw_triangle_x(v, sampler, (u->st & VU_FOG) ? f : 0, 0);
+    if (u->st & VU_SPECULAR) {
+        for (i = 0; i < 3; i++) { memcpy(v[i].c, t[i].spec, 4); v[i].q = 1; v[i].s = v[i].t = 0; }
+        port_draw_triangle_x(v, 0, 0, &spec_ctx);
+    }
 }
 static void clip_draw(const VU1 *u, const VUOut t[3], const void *sampler) {
     VUOut buf[2][CLIP_MAX];
     int n = 3, plane, i;
     if (t[0].clip & t[1].clip & t[2].clip & 0x3F) return;
     if (!((t[0].clip | t[1].clip | t[2].clip) & 0x3F)) {
-        PortVtx v[3];
-        for (i = 0; i < 3; i++) v[i] = t[i].v;
-        port_draw_triangle(v, sampler);
+        tri_draw(u, t, sampler);
         return;
     }
     memcpy(buf[0], t, 3 * sizeof *t);
@@ -428,9 +444,9 @@ static void clip_draw(const VU1 *u, const VUOut t[3], const void *sampler) {
             vu1_screen(u, &poly[i], s);
         }
         for (i = 1; i + 1 < n; i++) {
-            PortVtx v[3];
-            v[0] = poly[0].v; v[1] = poly[i].v; v[2] = poly[i + 1].v;
-            port_draw_triangle(v, sampler);
+            VUOut tt[3];
+            tt[0] = poly[0]; tt[1] = poly[i]; tt[2] = poly[i + 1];
+            tri_draw(u, tt, sampler);
         }
     }
 }
@@ -440,9 +456,9 @@ static void clip_draw(const VU1 *u, const VUOut t[3], const void *sampler) {
    0x8000/0x4000 strip header bits are masked off by flPS2ConvClayData). A vertex is kicked (ADC clear) unless it is
    one of the first two of its strip (pos.w = 0x8000) or it or either of the two vertices before it failed CLIPW
    against W*flPS2CLIPPROJ (FCAND vi1, 0x3FFFF): triangles touching the guard band are dropped, unless the shader
-   has the 0x40 clipper (clip_draw). Not drawn (FLIB.md: open): the fog colour blend (the host rasteriser has no
-   fog; the F byte is computed) and the specular pass 2 (its GIF tag/blend at VU 1007 is not written by any clay
-   code found; colours are computed). Top-byte 1/6 shaders draw as their low bits. Weight models (0x100000; vertex
+   has the 0x40 clipper (clip_draw). Fog (0x8000) goes to port_draw_triangle_x as the F bytes; specular (0x4) draws
+   pass 2 after each triangle (tri_draw; per triangle instead of per batch gives the same pixels: additive, Z
+   GEQUAL, pass 2 has no texture). Top-byte 1/6 shaders draw as their low bits. Weight models (0x100000; vertex
    0x28 bytes, layout unread) use flMATRIX[0] only. */
 static void clay_draw(FLClay *c) {
     VU1 u;
@@ -485,11 +501,7 @@ static void clay_draw(FLClay *c) {
             t[k < 2 ? k : 2] = cur;
             if (k < 2) continue;
             if (u.st & VU_CLIP) clip_draw(&u, t, tex ? sampler : 0);
-            else if (!(t[0].clip | t[1].clip | t[2].clip)) {
-                PortVtx v[3];
-                v[0] = t[0].v; v[1] = t[1].v; v[2] = t[2].v;
-                port_draw_triangle(v, tex ? sampler : 0);
-            }
+            else if (!(t[0].clip | t[1].clip | t[2].clip)) tri_draw(&u, t, tex ? sampler : 0);
         }
         if (!idx) next += n;
     }

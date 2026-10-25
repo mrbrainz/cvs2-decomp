@@ -321,8 +321,14 @@ variant, the values do not):
   other p -> (p - 1, 0). Pass 1: n = normalise(n * W 3x3), dl_i against the view-space lights, colour as 0x102.
   Pass 2 (a second GIF stream kicked after pass 1, its GIF tag copied from VU 1007): V = normalise(-p * W),
   s_i = max(0, normalise(V - hdir_i) . n) then squared n times (power 2^n) or multiplied n times (power n + 1);
-  RGB = min(255, sum s_i * min(255, flLIGHT[i]+0x14 * material +0x14 * 255)), alpha 0x80, same XYZ2/STQ. Nothing in
-  the clay code found writes VU 1007, so pass 2's PRIM/blend is unknown.
+  RGB = min(255, sum s_i * min(255, flLIGHT[i]+0x14 * material +0x14 * 255)), alpha 0x80, same XYZ. VU 1007 is
+  written by the shader's own upload chain after the MPGs (param_0007_0002 at 0x36D8B8, param_0007_0004 at 0x36E208;
+  tools/vudis.py --chain shows only the MPGs): VIF BASE 0x1A, OFFSET 0x1EA, STCYCL 4/4, UNPACK V4-32 1 qw -> 0x3EF
+  (0x6C0103EF at 0x36D8C4 / 0x36E214), then DIRECT 4 qw: A+D TEX1_2 = 0x60, TEST_2 = 0x5000F (ATE, ATST NOTEQUAL
+  AREF 0, ZTE, ZTST GEQUAL), ALPHA_2 = 0x80_00000029 ((Cd - 0) * FIX 0x80 >> 7 + Cs: additive). The tag: NLOOP 0
+  (the program fills it), EOP, PRE, PRIM 0x24C (tri-strip, IIP, ABE, CTXT 1; no TME, no FGE), FLG packed, NREG 2,
+  REGS RGBAQ XYZF2. So pass 2 is an untextured additive Gouraud strip in GS context 2. The context-2 FRAME/ZBUF are
+  not read (host: same buffers).
 - Top byte 1 (param_0100, k25, AddMatrix_000C: ambient + matrices) and 6 (param_0500, weight models,
   AddMatrix_000D): not read.
 
@@ -331,10 +337,13 @@ texture list and the flags 2/4 behaviour follow the asm; shader select as above 
 descriptor). Draw = the VU1 programs in C (vu1_matrices/vu1_material/vu1_vertex, clip_draw, clay_draw): the four
 families and the fade, texture matrix, clipper and specular pass-1 variants; host frame xy = GS window - (0x800 -
 flWidth/2, 0x800 - flHeight/2), y * 2 in field mode (flPs2State+0 == 0), - flPs2State+0x38C/0x390; z = S.z * Q
-(without the ftoi4 * 16); textures from material +0x44 for kind 0x35. Computed but not drawn: the fog byte (the host
-rasteriser in host_draw.c has no fog) and the specular pass 2 (blend unknown). tests/test_host_clay.c (`make
-claytest`) checks the families against the old CPU stand-in where they agree and each variant by hand. Open: fog
-blending in port_draw_triangle, the pass-2 tag at VU 1007, the clipper's lerp, top-byte 1/6 programs, weight models
+(without the ftoi4 * 16); textures from material +0x44 for kind 0x35. Fog: port_draw_triangle_x (host_draw.c)
+interpolates the F byte and blends C' = (F * C + (255 - F) * FOGCOL) / 255 after the texture (FOGCOL = flFogColor
+0x00RRGGBB, flPS2SendRenderState_FOGCOL 0x127BC0 packs R from bits 16-23; the GS divides by 256, host by 255 so
+F = 255 is exact); the clipper lerps F. Specular pass 2 is drawn per triangle after pass 1 (tri_draw) with a
+PortGsCtx {ALPHA_2, TEST_2}. tests/test_host_clay.c (`make
+claytest`) checks the families against the old CPU stand-in where they agree and each variant by hand. Open: the
+clipper's lerp, top-byte 1/6 programs, weight models
 (0x28 vertex layout; host uses flMATRIX[0] only), the Z * 16 vs flPs2State+0x30 range.
 
 ## Sprite sets (flTransSS) (read from asm/nonmatchings/fpcmp; shimmed in host_ss.c, tests/test_host_ss.c)
