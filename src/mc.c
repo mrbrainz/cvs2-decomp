@@ -166,11 +166,38 @@ void mc_card_move(void *arg0) {
     mc_card_move__1213[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0000);
+s32 op_dead_check();
+M2C_UNK vm_col_set(void *);
+
+void mc_card_move_0000(void *arg0) {
+    struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
+    struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
+    s8 temp_a1;
+
+    fa_arg0_4 = (void *)arg0;
+    fa_arg0_2 = (void *)arg0;
+    vm_disp_ck(arg0);
+    temp_a1 = fa_arg0_4->v;
+    switch (temp_a1) {                              /* irregular */
+    case 0x0:
+        fa_arg0_4->v = (s8) (temp_a1 + 1);
+        fa_arg0_2->v = 1;
+        /* fallthrough */
+    case 0x1:
+        if (op_dead_check(arg0, temp_a1) == 0) {
+            vm_col_set(arg0);
+            break;
+        }
+        break;
+    case 0x63:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", vm_col_set);
 
-void op_dead_check(s32);
+s32 op_dead_check();
 void mc_card_move_0001();
 void mc_card_move_0001(s32 a0) {
     struct { s8 p[0x2]; s8 v; } *fa_a0_2;

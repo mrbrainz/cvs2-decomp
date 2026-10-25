@@ -81,7 +81,7 @@ INCLUDE_ASM("asm/nonmatchings/tk_306FE0", herecome_open);
 
 void *tk_eff_set(M2C_UNK, M2C_UNK, M2C_UNK *);
 extern s8 FONT_MOVE_END;
-extern u8 cm_1line_font[];
+void cm_1line_font(s32);
 extern u8 cm_1line_icon[];
 extern u8 cm_1line_kabe[];
 void disp_1line_set();
@@ -94,7 +94,27 @@ void disp_1line_set(s32 arg0) {
     M2C_FIELD(tk_eff_set(1, 0, (void *)cm_1line_font), s8 *, 2) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", cm_1line_font);
+void font_disp_type0(s32, s32, s32);
+void font_disp_type1(s32, s32, s32);
+extern s32 NET_PUB_PTR;
+extern u8 PUB_CURRENT_NO;
+extern u8 PUB_DATA_OK;
+
+void cm_1line_font(s32 a0) {
+    u8 temp_a1;
+
+    if (PUB_DATA_OK != 0) {
+        temp_a1 = M2C_FIELD(((PUB_CURRENT_NO << 8) + NET_PUB_PTR), u8 *, 0x1601);
+        switch (temp_a1) {                          /* irregular */
+        case 0:
+            font_disp_type0(a0, (s32) temp_a1, NET_PUB_PTR);
+            return;
+        case 1:
+            font_disp_type1(a0, (s32) temp_a1, NET_PUB_PTR);
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", disp_font_1line);
 
