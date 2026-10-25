@@ -607,3 +607,15 @@ Smallest executable milestone proposed (not implemented):
 - 876 new checks; slicetest 5,758 -> **6,634/6,634**. Three scratch faults in the generated
   real body (dropped +0x46 gate, wrong side argument, screen_fade_ck forced 0) all rejected.
 - Still orchestration: ten direct doubles plus serifu_move_sub remain. Not a real frame.
+
+### Session 61q: fog_move real in the same scheduler copy (2026-10-25)
+- `game_move_sub_serifu_real` now has two real direct callees: fog_move (0x191130, the
+  matched empty body from src/em_190AB0.c, extracted by fn_source.py, which now accepts any
+  parameter list) and SerifuMove. Nine direct doubles remain. The PLW* formal stays
+  unused; the scheduler calls it without arguments, as it does on the PS2.
+- The 12 scheduler scenarios now also check that no FOG double event appears, trace lengths
+  are one shorter on ungated paths, and both player +0x1A4 gate bytes are unchanged after
+  the frame. A scratch fault (real fog_move writing player 1's gate) is rejected (8 checks fail).
+- Makefile: generated sources depend on the Makefile, use explicit (non-pattern) object rules
+  and are `.SECONDARY`, so a clean rebuild cannot link a stale object. Check count unchanged,
+  **6,634/6,634**. Still orchestration only; not a real frame.

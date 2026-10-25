@@ -176,17 +176,22 @@ $(BUILD)/native/scheduler_matched.c: ../src/body.c tools/scheduler_source.py
 $(BUILD)/native/scheduler_matched.o: $(BUILD)/native/scheduler_matched.c $(NATIVE_INC)/plw_offmap.c
 	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
 
-# Session 61p: same scheduler with only SerifuMove real (matched src/serifu.c +
+# Session 61p/q: same scheduler with SerifuMove and fog_move real (matched src/serifu.c +
 # screen_fade_ck); serifu_move_sub stays an explicit double (asm hole).
-$(BUILD)/native/scheduler_serifu.c: ../src/body.c tools/scheduler_source.py
+# Keep generated sources/objects (make otherwise deletes them as intermediates).
+.SECONDARY: $(BUILD)/native/scheduler_serifu.c $(BUILD)/native/serifu_real.c $(BUILD)/native/scheduler_serifu.o $(BUILD)/native/serifu_real.o
+$(BUILD)/native/scheduler_serifu.c: ../src/body.c tools/scheduler_source.py Makefile
 	@mkdir -p $(dir $@)
-	$(PY) tools/scheduler_source.py $< $@ SerifuMove game_move_sub_serifu_real
+	$(PY) tools/scheduler_source.py $< $@ SerifuMove,fog_move game_move_sub_serifu_real
 
-$(BUILD)/native/serifu_real.c: ../src/serifu.c ../src/screen.c tools/fn_source.py
+$(BUILD)/native/serifu_real.c: ../src/serifu.c ../src/screen.c ../src/em_190AB0.c tools/fn_source.py Makefile
 	@mkdir -p $(dir $@)
-	$(PY) tools/fn_source.py $@ '#define serifu_move_sub contract_serifu_move_sub\nextern s8 CS_Pause_Work[];\nextern s32 ScreenWork[];\nvoid contract_serifu_move_sub(s32);\n' ../src/serifu.c:SerifuMove ../src/screen.c:screen_fade_ck
+	$(PY) tools/fn_source.py $@ '#define serifu_move_sub contract_serifu_move_sub\nextern s8 CS_Pause_Work[];\nextern s32 ScreenWork[];\nvoid contract_serifu_move_sub(s32);\n' ../src/serifu.c:SerifuMove ../src/screen.c:screen_fade_ck ../src/em_190AB0.c:fog_move
 
-$(BUILD)/native/scheduler_serifu.o $(BUILD)/native/serifu_real.o: $(BUILD)/native/%.o: $(BUILD)/native/%.c $(NATIVE_INC)/plw_offmap.c
+$(BUILD)/native/scheduler_serifu.o: $(BUILD)/native/scheduler_serifu.c $(NATIVE_INC)/plw_offmap.c
+	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
+
+$(BUILD)/native/serifu_real.o: $(BUILD)/native/serifu_real.c $(NATIVE_INC)/plw_offmap.c
 	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
 
 $(BUILD)/native/scheduler_contract.o: tests/scheduler_contract.c $(NATIVE_INC)/plw_offmap.c

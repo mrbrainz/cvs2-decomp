@@ -155,7 +155,7 @@ void port_test_serifu_real(int *checks, int *fails) {
                "real SerifuMove/screen_fade_ck write no fixture state", scenario, checks, fails);
         ++scenario;
     }
-    /* Matched scheduler, ten doubles, real SerifuMove last: dialogue updates follow
+    /* Matched scheduler, nine doubles, real fog_move (empty, 0x191130) and SerifuMove: dialogue updates follow
        the timer on Sys-gated and ungated ticks alike, only when all gates are open. */
     for (a=0;a<2;++a) for(c=0;c<3;++c) for(b=0;b<2;++b) {
         int chain, expected_n, ok;
@@ -180,8 +180,9 @@ void port_test_serifu_real(int *checks, int *fails) {
         expected_n = a ? 3 : 1;
         ok = !bad && n >= expected_n && !memcmp(events + n - expected_n, open_tail, expected_n*sizeof(int));
         if (c == 2) ok = ok && n == 5 + expected_n - 1 && !memcmp(events, sys_trace, sizeof(sys_trace));
-        else ok = ok && n == (b ? 13 : 18) + expected_n - 1;
-        verify(ok, "scheduler with real SerifuMove: trailing dialogue order", scenario, checks, fails);
+        else ok = ok && n == (b ? 12 : 17) + expected_n - 1;
+        for (chain = 0; chain < n; ++chain) ok = ok && events[chain] != FOG;
+        verify(ok && player_work[0].unk_1A3[1] == b && player_work[1].unk_1A3[1] == 0, "scheduler with real fog_move/SerifuMove: order, no fog writes", scenario, checks, fails);
         ++scenario;
     }
     port_work_reset();
