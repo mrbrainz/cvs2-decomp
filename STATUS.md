@@ -72,3 +72,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | plt_chg_check | 0x29A1D0 | matched | src/set_29A050.c; s32 col, field alias struct for the 0x1D8 store |
 | plt_sub_reset | 0x29A540 | matched | src/set_29A050.c; `s32 pal` (s8 gives slti/xori/beqz), `> 7` branch order |
 | plt_reset | 0x29A4F0 | matched | src/set_29A050.c; `if (a == b) return;` gives xor/sltiu/bnez |
+| plt_chg | 0x29A390 | matched | src/set_29A050.c; status_col_tbl typed as 14 x {u16 col, s8 set_type, s8 calc_type} (calc_col_00 reads +0, plt_chg +2/+3); calc_col_tbl[4] u16 (*)(PLW *, s32); `s32 col` declared first |
+| plt_move | 0x29A0D0 | matched | src/set_29A050.c; `for (i = 0; i < 2; i++) { wk = &player_work[i]; ...` (do/while or pointer-step loops swap s0/s1) |

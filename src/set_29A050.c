@@ -22,7 +22,31 @@ void score_wait_set(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/set_29A050", plt_move);
+extern s32 palette_timer;
+extern s8 plt_ctr_work[8];
+void plt_chg(PLW *wk, s32 st);
+s32 plt_chg_check(PLW *wk);
+void plt_reset(PLW *wk);
+
+void plt_move(void) {
+    PLW *wk;
+    s32 st;
+    s32 i;
+
+    palette_timer += 1;
+    for (i = 0; i < 2; i++) {
+        wk = &player_work[i];
+        plt_ctr_work[wk->unk_548 * 4 + 1] = plt_ctr_work[wk->unk_548 * 4];
+        if ((wk->unk_002 != 0) && ((u8)wk->opp->unk_1A3[1] == 0)) {
+            st = plt_chg_check(wk);
+            if (st == 0) {
+                plt_reset(wk);
+            } else {
+                plt_chg(wk, st);
+            }
+        }
+    }
+}
 
 void plt_sub_reset(PLW *);
 void nml_col_set(u16 *src, s32 idx);
@@ -94,7 +118,43 @@ s32 plt_chg_check(PLW *wk) {
     return col;
 }
 
-INCLUDE_ASM("asm/nonmatchings/set_29A050", plt_chg);
+/* status_col_tbl 0x394370: 14 x 4 bytes; plt_chg reads +2 (fade_col_set type) and +3 (calc_col_tbl index),
+   calc_col_00 returns +0 (u16 colour) */
+typedef struct {
+    u16 col;
+    s8 set_type;
+    s8 calc_type;
+} STATUS_COL;
+extern STATUS_COL status_col_tbl[14];
+extern u16 (*calc_col_tbl[4])(PLW *, s32);
+void fade_col_set(u16 *src, s32 idx, s32 type, u16 arg);
+void plt_chg(PLW *wk, s32 st) {
+    s32 col;
+    s32 type;
+    s32 pal;
+    s8 id;
+    u8 *src;
+
+    type = status_col_tbl[st].set_type;
+    col = calc_col_tbl[status_col_tbl[st].calc_type](wk, st);
+    pal = wk->unk_025[0];
+    if (pal > 7) {
+        src = (u8 *)Sys + (wk->unk_548 << 5) + 0x184;
+    } else {
+        src = wk->cd->unk_00[2] + (pal * 0xC0);
+    }
+    fade_col_set((u16 *)src, wk->disp_prio, type, col);
+    id = wk->unk_001;
+    if ((id == 0x2A) || (id == 0x27) || (id == 8) || (id == 0x2B) || (id == 0x11) || (id == 0x1F)) {
+        pal = wk->unk_025[0];
+        if (pal > 7) {
+            src = wk->cd->unk_00[2] + 0x20;
+        } else {
+            src = wk->cd->unk_00[2] + (pal * 0xC0) + 0x20;
+        }
+        fade_col_set((u16 *)src, wk->disp_prio + 1, type, col);
+    }
+}
 
 void plt_reset(PLW *wk) {
     if (plt_ctr_work[wk->unk_548 * 4 + 1] == plt_ctr_work[wk->unk_548 * 4]) {
