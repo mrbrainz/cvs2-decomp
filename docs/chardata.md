@@ -260,3 +260,11 @@ Yuri L: Hibiki is the worst case (+37) and Chang the best (+49); Ryu is +41.
 - No +15 ground-time extension. pl_dm43 adds it when +0x1E7 == 1, by Sys+0x182 case.
 
 Export 2,804 → 2,804: only these six rows change (`adv_hit_last`, the last box's `adv_hit`, plus `knockdown`); meta is unchanged. `framedata.py all`, `coverage.py --check`, `git diff --check` and `tools/check_commit.sh` pass. No src/asm edits.
+
+### Sys+0x182 and the knockdown options (2026-10-25, session 52; Claude)
+
+- **Sys+0x182[slot] is the training-mode recovery setting.** `TrainingWorkSet` 0x343EF0 runs only when `Sys`+0x46 == 3. It copies `CS_Train_Work`+6 (0x517B16) into slot `Sys`+0x2D (sb at 0x344008) and 0 into the other slot (0x344108). `CS_GameConfigSet` 0x1A1CB8 and `net_rule_set` 0x1A2624 set it to 0. So in versus/arcade it is always case 0. What the menu calls each value is UNVERIFIED.
+- **down_esc_ck 0x271820** (air recovery, 0x1E6 = 1: A N K; table anon_3743 0x3CFFA0). Gates: vital >= 0, pos_y < ground + 16, 0x19A == 0, 0x213 == 0. Cases: 0 → human `cmd_PP_check`, CPU on timer 0x1C == 1 with Rnd&0x3F < level 0x1DD and Rnd&1 == 0; 1 → always; 2 → Rnd&1; 3, 4 → never; 5 → always when 0x1E7 == 0 (true for every 0x1E6 groove), else Rnd&1.
+- **down_esc_set 0x271980**: routine (1, 0, 0xC), pl_to_clr, 0x140 = 1, 0x181 = 1, clears 0x195/0x184/0x14D/0x14E/0x1FA/0x18F/0x192/0x19A/0x14B, pl_dm_stop, auto_grd_time_set. The knockdown chain ends here; the defender's next state is move routine 0xC, not yet traced for duration.
+- **pl_dm43 +15** (0x1E7 = 1: C P S; table anon_2800 0x3CFF40). Cases: 0 → human holding two punches on the landing tick (0x4F4 & 0x300/0x500/0x600), CPU Rnd&0x3F < 0x1DD and Rnd&1 == 0; 3 → always; 4, 5 → Rnd&1; 1, 2 → never. It adds 0x1B0 += 15 and ef_zanzo_set(4).
+- **What this means for frame data (versus, case 0):** both options are the defender's choice. The +15 only makes the defender get up later, so the exported no-option minimum stays a lower bound for C/P/S defenders. Air recovery for A/N/K defenders cuts the chain at pl_dm42 and can lower the advantage, depending on routine 0xC's length.
