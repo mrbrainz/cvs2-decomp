@@ -98,7 +98,17 @@ INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_block_mv);
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_number_mv);
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_dummy_mv);
+extern u8 Tr_matching_chat;
+extern u8 CurrentBlockType;
+extern u8 change_current_tbl[];
+
+void tk_dummy_mv(void *arg0) {
+    if (((u8) Tr_matching_chat != 0) || (*(change_current_tbl + CurrentBlockType) != M2C_FIELD(arg0, u8 *, 0x21))) {
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+        return;
+    }
+    M2C_FIELD(arg0, s8 *, 2) = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_medal_mv);
 

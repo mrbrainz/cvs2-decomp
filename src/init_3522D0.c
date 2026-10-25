@@ -171,7 +171,20 @@ INCLUDE_ASM("asm/nonmatchings/init_3522D0", clear_entid_tmpall);
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", clear_entid_tmp);
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", init_temp);
+extern u8 temp_updated;
+M2C_UNK init_hash_tab();
+M2C_UNK init_node_tab();
+s32 read_temp();
+M2C_UNK reset_temp();
+
+void init_temp(void) {
+    init_node_tab();
+    init_hash_tab();
+    if (read_temp() == -1) {
+        reset_temp();
+    }
+    temp_updated = 0;
+}
 
 M2C_UNK write_temp();
 extern u8 temp_updated;

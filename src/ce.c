@@ -38,7 +38,22 @@ void cs_c_edit_00(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_01);
+M2C_UNK screen_fade_set(M2C_UNK, s16, M2C_UNK);
+M2C_UNK cs_c_edit_00_sub();
+
+void cs_c_edit_01(void) {
+    if (LoadBusyCheck() == 0) {
+        Sys->unk_000[4] += 1;
+        M2C_FIELD(Sys, s16 *, 8) = 0x20;
+        mes_window_ini();
+        cs_c_edit_00_sub();
+        sel_item00_set();
+        ce_work_set();
+        cs_c_edit_plt_kage();
+        cs_c_edit_plt_makage();
+        screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 8), 0);
+    }
+}
 
 void cs_c_edit_02();
 void cs_c_edit_02(void) {
@@ -341,7 +356,14 @@ INCLUDE_ASM("asm/nonmatchings/ce", omake_select);
 
 INCLUDE_ASM("asm/nonmatchings/ce", omake_exit_set);
 
-INCLUDE_ASM("asm/nonmatchings/ce", omake_menu_ini);
+void omakeram_set();
+extern s8 color_edit_work[];
+extern void (*omakeini_jmp_tbl__1177[])();
+
+void omake_menu_ini(void) {
+    omakeini_jmp_tbl__1177[color_edit_work[0x18]]();
+    omakeram_set();
+}
 
 void omake_set00ini(void) {
     color_edit_work[15] = (s8) color_edit_work[13];

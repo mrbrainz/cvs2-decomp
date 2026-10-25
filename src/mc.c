@@ -53,7 +53,21 @@ void op_bgm_check(void) {
 
 INCLUDE_ASM("asm/nonmatchings/mc", memory_card_move);
 
-INCLUDE_ASM("asm/nonmatchings/mc", to_vm_select);
+extern s32 as_mode_f;
+extern s8 mc_mes_no;
+extern s8 mc_ng_f;
+extern s32 mc_r_no;
+extern s8 mc_yn_f;
+
+void to_vm_select(void) {
+    M2C_FIELD(Sys, s16 *, 0x10) = 3;
+    mc_yn_f = -1;
+    mc_mes_no = 0;
+    mc_ng_f = 0;
+    M2C_FIELD(Sys, s16 *, 0x14) = 0;
+    Sys->unk_03B[7] = as_mode_f;
+    mc_r_no = 0;
+}
 
 extern s8 mc_mes_no;
 extern s32 mc_r_no;

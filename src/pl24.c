@@ -560,7 +560,26 @@ block_9:
     pl_char_set(wk, 2, wk->unk_142 + 5);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_sp01);
+M2C_UNK ef_smoke_dash_set(PLW *, u8);
+void pl24_sp01(PLW *wk) {
+    struct { s8 p[0x1c]; s16 v; } *fa_wk_1C;
+    s16 temp_v1;
+
+    fa_wk_1C = (void *)wk;
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+        return;
+    }
+    if (wk->frm_03 != 0) {
+        pl_rate_dir_x(wk);
+        temp_v1 = fa_wk_1C->v;
+        if (temp_v1 == 0) {
+            fa_wk_1C->v = (s16) (temp_v1 + 1);
+            ef_smoke_dash_set(wk, (u8) wk->dir);
+        }
+    }
+}
 
 extern void (*pl24_sp1_tbl__568[])();
 void pl24_sp1();
@@ -1556,7 +1575,20 @@ void pl24_sp72(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_sp73);
+M2C_UNK ef_smoke_dash_set(PLW *, u8);
+void pl24_sp73(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        M2C_FIELD(wk, s16 *, 0x1C) = 0x3C;
+        wk->vel_x = 0x60000;
+        wk->acc_x = 0;
+        if (wk->dir == 0) {
+            wk->vel_x = -wk->vel_x;
+        }
+        ef_smoke_dash_set(wk, (u8) wk->dir);
+    }
+}
 
 void pl24_sp74();
 void pl24_sp74(PLW *wk) {

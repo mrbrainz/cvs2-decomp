@@ -86,7 +86,16 @@ INCLUDE_ASM("asm/nonmatchings/dm", na_check);
 
 INCLUDE_ASM("asm/nonmatchings/dm", pl_na_check);
 
-INCLUDE_ASM("asm/nonmatchings/dm", player_check);
+void hit_mark_body(PLW *wk);
+void pl_ck_sub();
+void dm_data_set(PLW *atk, PLW *def);
+void hit_checker();
+
+void player_check(PLW *wk) {
+    pl_ck_sub(player_work, &player_work[1]);
+    pl_ck_sub(&player_work[1], player_work);
+    hit_checker(player_work, &player_work[1]);
+}
 
 /* Attacker wk's current attack box vs defender em's head/body/foot hurtboxes. */
 void pl_ck_sub(PLW *wk, PLW *em) {

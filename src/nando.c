@@ -48,7 +48,20 @@ void stage_vs_nando(void) {
     player_work[1].unk_1DD = 0x10;
 }
 
-INCLUDE_ASM("asm/nonmatchings/nando", nando_move);
+void timer_nando();
+void em_level_set();
+void nando_em_set();
+s32 training_nando_check();
+
+void nando_move(void) {
+    if (training_nando_check() != 0) {
+        em_level_set();
+        timer_nando();
+        nando_cut();
+        point_change();
+        nando_em_set();
+    }
+}
 
 void point_change(void) {
     s32 var_a0;

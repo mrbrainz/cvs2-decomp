@@ -527,7 +527,37 @@ void pl10_sp1(PLW *wk) {
     pl10_sp1_tbl__487[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp10);
+M2C_UNK ef_smoke_dash_set(PLW *, u8);
+#include "common.h"
+#include "plw.h"
+void pl10_sp10(PLW *wk) {
+    u8 temp_v1;
+
+    wk->step += 1;
+    temp_v1 = wk->unk_142;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        wk->vel_x = 0x10000;
+        wk->vel_y = 0x50000;
+block_9:
+        break;
+    case 1:
+        wk->vel_x = 0x18000;
+        wk->vel_y = 0x70000;
+        goto block_9;
+    case 2:
+        wk->vel_x = 0x20000;
+        wk->vel_y = 0x90000;
+        goto block_9;
+    }
+    wk->acc_x = -0x2000;
+    wk->acc_y = -0x6000;
+    rate_x_dir(wk);
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 1);
+    pl_at_mv_x(wk);
+    ef_smoke_dash_set(wk, (u8) wk->dir);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp11);
 

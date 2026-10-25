@@ -1290,7 +1290,27 @@ void pl_dm41(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_dm42);
+void down_esc_set();
+void dm_rate_set();
+s32 down_esc_ck();
+
+void pl_dm42(PLW *arg0) {
+    s16 temp_v1;
+
+    if (down_esc_ck() == 1) {
+        down_esc_set(arg0);
+        return;
+    }
+    pl_char_move(arg0);
+    temp_v1 = M2C_FIELD(arg0, s16 *, 0x1C) - 1;
+    M2C_FIELD(arg0, s16 *, 0x1C) = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        arg0->step += 1;
+        arg0->unk_157 = -1;
+        dm_rate_set(arg0, 1);
+        pl_char_set(arg0, 1, 0x15);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_dm43);
 

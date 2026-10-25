@@ -16,7 +16,11 @@ s32 pl_atck_move();
 void pl27_nml_k01();
 void em27_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl27", pl27_init);
+M2C_UNK pshl27_set();
+void pl27_init(s32 a0) {
+    M2C_FIELD(a0, s8 *, 0x196) = 1;
+    pshl27_set(a0, 0);
+}
 
 extern void (*pl27_win_tbl__42[])();
 void pl27_win();

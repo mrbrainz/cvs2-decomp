@@ -179,7 +179,19 @@ INCLUDE_ASM("asm/nonmatchings/key", cmd_mode_chg);
 
 INCLUDE_ASM("asm/nonmatchings/key", cmd_mode_chg2);
 
-INCLUDE_ASM("asm/nonmatchings/key", cmd_zenkaku);
+void zenkaku_chg();
+void skb_kill();
+M2C_UNK inp_mode_set(M2C_UNK);
+M2C_UNK skb_exec();
+
+void cmd_zenkaku(void) {
+    if (!(M2C_FIELD(kb, u8 *, 0x4A) & 2) && (zenkaku_ck() == 0)) {
+        zenkaku_chg();
+        inp_mode_set(0);
+        skb_kill();
+        skb_exec();
+    }
+}
 
 extern u8 inbuf[];
 M2C_UNK inp_mode_set(M2C_UNK);
@@ -303,7 +315,23 @@ INCLUDE_ASM("asm/nonmatchings/key", cmd_prev_bun);
 
 INCLUDE_ASM("asm/nonmatchings/key", cmd_kakutei_all);
 
-INCLUDE_ASM("asm/nonmatchings/key", cmd_komoji);
+void cmd_input();
+void kmj_exec();
+void kmj_kill();
+
+void cmd_komoji(void) {
+    if (M2C_FIELD(kb, u8 *, 0x4C) == 0) {
+        if (inp_mode_get() < 2) {
+            if (M2C_FIELD(kb, u8 *, 0x51) == 0) {
+                kmj_exec();
+                return;
+            }
+            kmj_kill();
+            return;
+        }
+        cmd_input();
+    }
+}
 
 s32 dakuten_ck(s32);
 extern s32 ten_moji;

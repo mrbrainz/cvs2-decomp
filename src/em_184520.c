@@ -68,7 +68,27 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", eye_reset);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_eye_ck);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", eye_dist_ck);
+
+s32 eye_routine_ck();
+
+s32 eye_dist_ck(void *arg0) {
+    void *temp_s0;
+
+    temp_s0 = M2C_FIELD(arg0, void **, 0x3B0);
+    if (eye_routine_ck() == 0) {
+        return 0;
+    }
+    if (M2C_FIELD(arg0, s16 *, 0x202) >= 0x30) {
+        return 0;
+    }
+    if (M2C_FIELD(temp_s0, u8 *, 0x1AF) == 0) {
+        return 0;
+    }
+    if ((M2C_FIELD(temp_s0, s8 *, 4) == 1) && (M2C_FIELD(temp_s0, s8 *, 5) == 0) && (M2C_FIELD(M2C_FIELD(temp_s0, void **, 0xB8), u8 *, 8) != 0)) {
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", eye_routine_ck);
 
