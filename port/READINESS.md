@@ -438,3 +438,14 @@ From the asm (all INCLUDE_ASM; field offsets are PLW/work offsets, names UNVERIF
   only 2,5,6 run. Thus chain 3 really is walked here (0x193E90); chains 8/9 never are.
 - `port_work_step()` deliberately remains the generic host test helper: ascending **0..9**, which differs
   in order, includes 8/9, and has neither game gate. It is not a faithful game frame scheduler.
+- `screen_in_ck` (0x19FB80) now has a weak host wrapper around `port_screen_in_ck`, allowing slice_dm's
+  existing strong `scr_in` double to remain in use while directly checking the real host calculation.
+  Only global read: `scroll_work` (0x49CFA0, size 0xAC). Signed s16 reads: +0x06 (0x49CFA6, x),
+  +0x0A (0x49CFAA, y), +0x34/+0x36 (0x49CFD4/0x49CFD6, horizontal bounds),
+  +0x38/+0x3A (0x49CFD8/0x49CFDA, vertical bounds). Field meanings are descriptive, not recovered names.
+  No separate camera global is read. Previously generated hole data now has explicit storage in slice_dm,
+  set by hand; fx_holes keeps its existing extern declaration.
+- Reject if work s16 x (+0x3E) + u8 extent (+0xAA) < scroll.x + bound34, or x - extentAB > scroll.x + bound36;
+  reject if s16 y (+0x42) + extentA8 > scroll.y + 224 + bound38, or y - extentA9 < scroll.y + bound3A.
+  Equality is on screen. Nine added checks cover on screen, each edge touching/outside, signed scroll and
+  extents >127. Existing effect checks still use the strong double.

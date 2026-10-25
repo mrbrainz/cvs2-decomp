@@ -116,7 +116,9 @@ static PLW *mv_seen[80]; static s32 mv_n;
 static void mv_log(PLW *w) { if (mv_n < 80) mv_seen[mv_n++] = w; }
 static void mv_free(PLW *w) { mv_log(w); Push_work(w); }
 void port_work_reset(void); void set02_mv(PLW *wk); void set02_ef_move(PLW *wk); void ef_ikari_move(PLW *wk);
+u8 scroll_work[0xAC]; /* 0x49CFA0: host camera data, set by hand for screen bounds checks. */
 f32 particle_data[3][3]; static s32 scr_in = 1;
+s32 port_screen_in_ck(PLW *wk);
 s32 screen_in_ck(PLW *wk) { (void)wk; return scr_in; }
 u8 set02_set_tbl[0xCC]; u16 particle_num[9]; f32 scale_tbl__243[3]; u8 model_tbl__242[3]; u8 set06_mdl_tbl[2]; u8 model_work[0x140];
 s16 *mot_dataX_tbl[2], *mot_dataY_tbl[2], *mot_dataA_tbl[2]; s8 set06_scl_cnt[2], set06_alp_cnt[2]; u8 set06_time_tbl[2];
@@ -330,7 +332,7 @@ int main(int argc, char **argv) {
     }
 
     if (!elf_read(elf, 0x3C88C0, atck_level_tbl, sizeof(atck_level_tbl))) {
-        printf("slice_dm: cannot read atck_level_tbl from %s (set PORT_ELF)\n", elf);
+    printf("slice_dm: cannot read atck_level_tbl from %s (set PORT_ELF)\n", elf);
         return 2;
     }
     if (!elf_read(elf, 0x3C7E80, dm_bound_tbl, sizeof(dm_bound_tbl)) ||
@@ -1118,6 +1120,30 @@ int main(int argc, char **argv) {
         port_work_step();
         CHECK(port_work_live == 0, "set02_ef_move off screen not freed");
         scr_in = 1; port_work_reset(); hole_allowed = NULL;
+    }
+
+    { /* screen_in_ck 0x19FB80: hand-set camera, all edges and inclusive boundaries. */
+        PLW w;
+        s32 edge, delta;
+        memset(&w, 0, sizeof(w)); memset(scroll_work, 0, 0xAC);
+        *(s16 *)&scroll_work[0x06] = -100;
+        *(s16 *)&scroll_work[0x0A] = -80;
+        *(s16 *)&scroll_work[0x34] = -20;
+        *(s16 *)&scroll_work[0x36] = 300;
+        *(s16 *)&scroll_work[0x38] = 300;
+        *(s16 *)&scroll_work[0x3A] = -300;
+        M2C_FIELD(&w, u8 *, 0xAA) = 201; M2C_FIELD(&w, u8 *, 0xAB) = 202;
+        M2C_FIELD(&w, u8 *, 0xA8) = 203; M2C_FIELD(&w, u8 *, 0xA9) = 204;
+        M2C_FIELD(&w, s16 *, 0x3E) = 0; M2C_FIELD(&w, s16 *, 0x42) = -60;
+        CHECK(port_screen_in_ck(&w) == 1, "screen_in_ck on screen (unsigned extents)");
+        for (edge = 0; edge < 4; edge++) for (delta = 0; delta <= 1; delta++) {
+            M2C_FIELD(&w, s16 *, 0x3E) = 0; M2C_FIELD(&w, s16 *, 0x42) = -60;
+            if (edge == 0) M2C_FIELD(&w, s16 *, 0x3E) = -120 - 201 - delta;
+            if (edge == 1) M2C_FIELD(&w, s16 *, 0x3E) = 200 + 202 + delta;
+            if (edge == 2) M2C_FIELD(&w, s16 *, 0x42) = 444 - 203 + delta;
+            if (edge == 3) M2C_FIELD(&w, s16 *, 0x42) = -380 + 204 - delta;
+            CHECK(port_screen_in_ck(&w) == !delta, "screen_in_ck edge %d outside %d", edge, delta);
+        }
     }
 
     printf("slice_dm: %d/%d checks passed (sizeof(PLW) host 0x%X, PS2 0x5D0)\n", checks - fails, checks, (unsigned)sizeof(PLW));

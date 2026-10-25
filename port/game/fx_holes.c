@@ -500,8 +500,18 @@ u32 Rnd(void);
 f32 flTan(f32 x);
 s32 fptosi(f32 x);
 s32 screen_in_ck(PLW *wk);
-/* 0x19FB80 screen_in_ck (src/replay.c asm): needs camera globals; host stub says on screen. UNVERIFIED. */
-__attribute__((weak)) s32 screen_in_ck(PLW *wk) { (void)wk; return 1; }
+/* 0x19FB80 (replay): signed scroll coordinates/bounds; unsigned work extents.
+   scroll_work 0x49CFA0 is extern host data (slice_dm sets it by hand). Touching an edge is on screen. */
+s32 port_screen_in_ck(PLW *wk) {
+    s32 x = M2C_FIELD(wk, s16 *, 0x3E), y = M2C_FIELD(wk, s16 *, 0x42);
+    s32 sx = *(s16 *)&scroll_work[0x06], sy = *(s16 *)&scroll_work[0x0A];
+    if (x + M2C_FIELD(wk, u8 *, 0xAA) < sx + *(s16 *)&scroll_work[0x34]) return 0;
+    if (x - M2C_FIELD(wk, u8 *, 0xAB) > sx + *(s16 *)&scroll_work[0x36]) return 0;
+    if (y + M2C_FIELD(wk, u8 *, 0xA8) > sy + 224 + *(s16 *)&scroll_work[0x38]) return 0;
+    if (y - M2C_FIELD(wk, u8 *, 0xA9) < sy + *(s16 *)&scroll_work[0x3A]) return 0;
+    return 1;
+}
+__attribute__((weak)) s32 screen_in_ck(PLW *wk) { return port_screen_in_ck(wk); }
 __attribute__((weak)) void set02_ef_move(PLW *wk) {
     s8 *st = &M2C_FIELD(wk, s8 *, 0x04);
     f32 *spd = &M2C_FIELD(wk, f32 *, 0x54), *dec = &M2C_FIELD(wk, f32 *, 0x70);
