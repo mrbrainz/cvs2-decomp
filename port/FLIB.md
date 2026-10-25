@@ -547,6 +547,13 @@ PortGsCtx {ALPHA_2, TEST_2}. Top byte 1 = vu1_vertex_env; top byte 6 = vu1_bones
 flTextureStage[1] texture). Top-byte-0 k235 ids 1/6 use the weighted path above; the other ids in the nine descriptor pairs are k25. tests/test_host_clay.c (`make
 claytest`) checks the families against the old CPU stand-in where they agree and each variant by hand. Open: the
 clipper's lerp, real weighted draw/context-2 inheritance, and GS depth truncation/mixed ordering.
+- Session 53 savestate matrices + fog_w (PCSX2 .p2s = zip, entries zstd (method 93, Python 3.14 zipfile reads them): eeMemory.bin 32 MB, vu1Memory.bin, GS.bin, ...; reader try/s53_sstate.py, run with `python3 -I` because try/grp.py shadows stdlib grp). Kenya-stage state, 2026-10-25:
+  - flFogColor 0x3F1F44 = 0xFEE6E6BE (RGB BE,E6,E6 = dump FOGCOL 0xBEE6E6, matches); flFogEnd 0x3F1F48 = 12100.0; flFogStart 0x3F1F4C = 48.790321.
+  - fog_w 0x49D150: words 0x201, 0x7F, colour 0x00E6E6BE, fog_w[3] = 12100.0 (= flFogEnd), then 1.0, 0.99213 (=126/127), ... (F ramp table, UNVERIFIED use).
+  - flPS2VIEWPROJ 0x4553F0 (row-vector): diag 320.00018, -160.00006; z row (-2048, -2048, 138, -1); w row Z = 1677713.875. So w = -z, Z = 1677713.875/w - 138.
+  - flPS2CLIPPROJ 0x4553B0: 0.3125, 0.15625, z col -1.0000166 / -0.2000017, w = -z. flPS2VIEWPORT 0x455370: 1024, -1024, -8388500, offsets (2048, 2048, 8388500), column 3 = (0,0,0,1).
+  - These are projection-only matrices with no camera terms, so the frame doesn't need to match the dump. Clip path Z = VIEWPORT*CLIPPROJ gives exactly Z_viewproj - 1.0 at every w (50..12000), and an identical w (= -z).
+  - Hypothesis REFUTED: 113337 0x7D points shifted by the true +1 Z on the 0x7C hyperbola: rms 0.927 -> 0.952, mean -0.588 -> -0.611 (far -1.05, near -0.44). The effect is ~0.03 F per Z unit, and the residual would need ~20 Z. Since F comes from w and w is the same on both paths, the ~0.55 F extra fog on fans is not from the matrices. Still open: clipped-vertex w interpolation or the clipper's F rounding (UNVERIFIED).
 
 ## Sprite sets (flTransSS) (read from asm/nonmatchings/fpcmp; shimmed in host_ss.c, tests/test_host_ss.c)
 Game callers: flMeltTrans(work, frame, pal, argb) = flmatrLoad(m, 0) + flTransSS(work+0x10, frame, m, argb, pal)

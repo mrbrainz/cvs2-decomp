@@ -20,7 +20,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 - Keep this section to ~5 short lines of current state. Per-session findings go in docs/HISTORY.md and the area docs, not here.
 - Matching: byte-identical build. **6,830 INCLUDE_ASM left** of 11,889 functions (~42.5%). Hand matches: STATUS.md; bulk: tools/automatch.py (NOTES "Batch matching").
 - Mechanics/Data: hit/guard/stun, inputs, grooves, CPU AI, special/super gates, throws, walk ops documented (docs/mechanics.md, docs/chardata.md). Frame data: `tools/framedata.py export --json`, 2,804 moves (Yuri/Iori super last-hit adv incl. quick rise / +15 options, session 52); viewer artifact private v11 (knockdown details, session 51b). Runtime traces via tools/ee_interp.py.
-- Port: all flib shims done and tested on real data; `make -C port slicetest` 3,638/3,638; `make -C port nativeall` builds all 570 TUs. Unverified: real weighted draws. No boot path yet (port/READINESS.md section 6).
+- Port: all flib shims done and tested on real data (s53: fan fog residual is not from the matrices, FLIB "Session 53"); `make -C port slicetest` 3,638/3,638; `make -C port nativeall` builds all 570 TUs. Unverified: real weighted draws. No boot path yet (port/READINESS.md section 6).
 - Last updated: 2026-10-25. Detail archived in docs/HISTORY.md "Status archive 2026-10-25".
 
 ## Next (top 5; one line each, detail in the named doc)
