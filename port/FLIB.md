@@ -388,9 +388,41 @@ UNVERIFIED. Depth evidence: flInitialize 0x134F6C..0x134F7C sets range R to floa
 0x134FA0..0x134FB0 and 0x134FF8..0x135004 use 0x4B7FFF28. flmatMakeViewport
 0x124BAC..0x124C2C scales Z by -R/2 and biases by R/2, with no /16 compensation. The VU's FTOI4
 (e.g. param_0001_0004 VU 0x0350) scales Z by 16; flps0600 0x1262B4..0x126308 instead calls
-flPS2ConvScreenFZ (0x127DA0) and fptoui with no shift of Z. This confirms a scale discrepancy between
-clay and 2D depth in the host. Correct handling of GS Z-width truncation/overflow and mixed 2D/3D
+flPS2ConvScreenFZ (0x127DA0) and fptoui with no shift of Z. This originally suggested a scale discrepancy between
+clay and 2D depth in the host; session 33 below corrects that inference for packed XYZF2. Correct handling of GS Z-width truncation/overflow and mixed 2D/3D
 ordering remains UNVERIFIED; no depth behaviour changed in this session.
+
+Session 33 follow-up (2026-10-25; investigation only):
+- Extended AFS02 search: all 518 entries, recursively traversing validated monotone u32 offset tables,
+  trying whole-blob Meltw at each node (depth <= 6), SHA-256 deduplicating blobs, and searching aligned
+  embedded AMO headers with bounded chunk validation. Scratch reproducer: `try/scan_clay_nested.py`.
+  3,071 unique blobs / 846 successful Meltw decodes still yield exactly the same 68 AMO files;
+  4,261 meshes, no 0x10000 weights or 0x20000 matrix indices. All meshes have 0x100/200/400/800/1000/8000/80000;
+  3,509 also have 0x4000. AMO file size is not a safe enclosing byte boundary (entry 173: AMO +0x120,
+  size 0x9518, top-level chunk sizes extend beyond that); validate individual chunks against the blob.
+  Successful decompression alone is not evidence of a meaningful container. No real weighted/toon fixture found;
+  arbitrary unaligned data, other compression schemes and runtime-generated models remain UNVERIFIED.
+- Context 2 is order-dependent, with an additional reset missed previously: `flFlip` 0x135B6C..0x135BA4
+  sends `giftag_reset_tbl__94` (0x3806F0); A+D at 0x380720 writes TEST_2 = 0x7000F (ZTST GREATER,
+  not GEQUAL). The table has no ALPHA_2 or TEX1_2 write. Thus an earlier additive chain establishes
+  ALPHA_2/TEX1_2, but a flip restores strict Z testing until another such chain writes 0x5000F.
+  Toon chain 0x3771F0 has no DIRECT, so hard-coded additive + GEQUAL is not universally established.
+  Actual toon execution order remains UNVERIFIED; keep the host implementation provisional.
+  `flInitialize` 0x1352B8..0x1352E8 passes ztest=3 and zpsm from flPs2State+0x20 to
+  sceGsSetDefDBuffDc. Its context-1/2 builders receive the same buffer arguments
+  (0x101E98..0x101F04); sceGsSetDefDrawEnv2 0x101BE8..0x101C64 writes FRAME_2/ZBUF_2.
+- Correction to the depth inference above: FTOI4 alone does **not** establish a universal x16 error.
+  Packed GIF XYZF2 extracts `(u32(z_lane) >> 4) & 0xFFFFFF`, whereas packed XYZ2 retains the full
+  Z lane. This is directly implemented by [PCSX2 GIF packed handlers](https://github.com/PCSX2/pcsx2/blob/master/pcsx2/GS/GSState.cpp)
+  (`GIFPackedRegHandlerXYZF2` / `XYZ2`). Consequently fog/specular/toon XYZF2 streams and base XYZ2
+  streams need separate treatment; integer overflow, buffer-format truncation and comparison semantics
+  still require per-path validation. No host depth changes.
+- Mixed ordering is real: draw_work_model 0x178E60, chain 7 at 0x178EA8..0x178F34 dispatches
+  sprite/board/board2/model in linked-list order using PLW+0x28 flags. Other chains collect the same
+  objects, stably sort ascending by PLW+0x38 when flag bit 0 is set (otherwise key 0;
+  0x178F90..0x179004), then dispatch. calc_2d_zpos 0x13FA20..0x13FA6C projects (0,0,z)
+  with identity world and returns projected Z for sprites/boards. A global depth rescale could therefore
+  change interleaved ordering; do not apply it without packet-level mixed-scene evidence.
 
 Host (host_clay.c, FLClay/FLMLClay in port_gfx.h, native pointers): handle table, copy/in-place, material list,
 texture list and the flags 2/4 behaviour follow the asm; shader select as above (create/re-create fail without a
