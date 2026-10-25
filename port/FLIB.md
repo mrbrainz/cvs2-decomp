@@ -498,6 +498,17 @@ Session 44 GS-capture audit (2026-10-25; resumes s42; scratch try/session44_trac
   implementation, and no capture can verify it.
 - (Superseded) Next evidence: a dump of a scene that selects key 0x106 (state 2 = 1, material type 2) to confirm PRIM 0x24C and
   the context-2 triple.
+- Session 50 fog numerics (try/s50_fogcol.py, s50_fit.py). GS state v9 FOGCOL (general-register block entry 5; TEXA
+  0x80_00008080 and the default DIMX confirm the layout) per dump: 113337 0x1C3291, 124239 0x221A20, Kenya 124551
+  0xBEE6E6 (FCR = 0xE6, FCG = 0xE6, FCB = 0xBE: pale haze). No FOGCOL write appears in any stream, so the colour is
+  set once per stage (fog_enable_set -> flSetRenderState(0xF)). Source: fog_enable_set 0x13FB10 reads fog_w
+  0x49D150: flFogColor = fog_w[2] | ((fog_w[1] << 1) & 0xFF) << 24, flFogEnd = fog_w[3] (float), flFogStart =
+  end / ((16 + (fog_w[1] & 0xF)) * 2^(fog_w[1] >> 4) / 16); fog off = colour 0, start = end = 1e7 (0x4B189680).
+  Per-vertex check: for every fogged PRIM 0x7C batch, F (0 < F < 255) against XYZF2 Z fits F = c0 + c1 / (Z - a)
+  with rms 0.31 / 0.30 / 0.29 (n = 1007 / 44 / 3841; 0x7D: 0.65, n = 298), i.e. the 1/sqrt(12) quantisation floor,
+  while a straight line in Z gives rms 51 / 1.0 / 28. Since perspective Z is affine in 1/w, F is affine in w, which
+  is exactly host_clay's F = clamp((end - w) * 255 / (end - start)). Absolute start/end per stage need fog_w from RAM
+  (not in a GS dump) and the projection scale: UNVERIFIED.
 
 Host (host_clay.c, FLClay/FLMLClay in port_gfx.h, native pointers): handle table, copy/in-place, material list,
 texture list and the flags 2/4 behaviour follow the asm; shader select as above (create/re-create fail without a
