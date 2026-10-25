@@ -19,13 +19,13 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 ## Status (update at the end of every session)
 - Matching: byte-identical build. **6,982 INCLUDE_ASM left** (`git grep -c INCLUDE_ASM -- src`, summed). Hand-matched list: STATUS.md. Bulk matching: tools/automatch.py (NOTES "Batch matching").
 - Mechanics RE: hit/guard/stun pipeline, input words, grooves (complete), CPU AI script interpreter + difficulty (docs/mechanics.md). Frame data: `tools/framedata.py export --json` (2,360 moves), viewer artifact (private, Claude).
-- Port: flib shims for memory/files/math/pad/memcard/render/textures/2D draw/sprite sets/clay+VU1/motion sets/audio are done and tested on real data. Native game C: `make -C port slicetest` runs src/dm.c + src/pl_266FC0.c on arm64. No boot path yet; ~7k functions are still asm (trap stubs in the port). See port/READINESS.md section 6.
+- Port: flib shims for memory/files/math/pad/memcard/render/textures/2D draw (+fog)/sprite sets/clay+VU1 (all variants incl. specular pass 2)/motion sets/audio are done and tested on real data. Native game C: `make -C port slicetest` runs src/dm.c + src/pl_266FC0.c on arm64. No boot path yet; ~7k functions are still asm (trap stubs in the port). See port/READINESS.md section 6.
 - Last updated: 2026-10-25.
 
 ## Next (top 5)
 1. Matching: regroup game diff 3-8 drafts by first differing insn and add automatch variants (sessions 21b-28 pattern; NOTES "Batch matching"). 219 `fail` rows in try/am/applied.txt.
 2. Port feasibility: static recompilation of the remaining MIPS (PS2Recomp-style) linked with the shims; map the boot call graph to a first title-screen frame. Read-only survey first.
-3. Port: fog blend + VU1 pass-2 (specular) in host_draw.c; hit_back_sub needs matching for the next native slice.
+3. Port: clay top-byte 1/6 shaders (param_0100/0500) + 0x28 weighted vertex layout; hit_back_sub needs matching for the next native slice.
 4. PLW cleanup (after matching sweeps pause): M2C_FIELD -> PLW members, 0x3C0-0x3FF per-character scratch unions, byte-identical.
 5. Frame data: Sakura/Dan DP-type handlers, air_btn for jump normals (needs a landing model).
 
@@ -40,8 +40,8 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
 | Mechanics docs | docs/mechanics.md | Claude Opus 5.5 2026-10-25 (CPU AI) | claimed |
 | Frame data | tools/framedata.py, docs/chardata.md | Claude Opus 5.5, 2026-10-25 | claimed |
-| Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | Claude Opus 5.5 2026-10-25 | claimed |
-| Port 3D | port/shims/host_clay.c, host_motion.c | Claude Opus 5.5 2026-10-25 | claimed |
+| Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | – | free |
+| Port 3D | port/shims/host_clay.c, host_motion.c | – | free |
 | Port audio | port/shims/host_snd.c | – | free |
 | Port game slice / build | port/game/, port/tools/, port/Makefile | Claude Opus 5.5 2026-10-25 | claimed |
 | Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, docs/assets.md | – | free |
