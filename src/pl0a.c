@@ -35,7 +35,13 @@ void pl0a_win1(PLW *wk) {
     pl_at_mv_x(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_win2);
+extern u8 win_chr_tbl__57_003F06F0[6];
+void pl0a_win2(PLW *wk);
+void pl0a_win2(PLW *wk) {
+    wk->step += 1;
+    pl_char_set(wk, 0, win_chr_tbl__57_003F06F0[wk->unk_1D9] + 0x2C);
+    pl_at_mv_x(wk);
+}
 
 M2C_UNK pl_at_mv_x(PLW *);
 void pl0a_win3();

@@ -37,7 +37,17 @@ void pl02_win1(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl02", pl02_win2);
+extern u8 win_chr_tbl__57[6];
+void pl02_win2(PLW *wk);
+void pl02_win2(PLW *wk) {
+    wk->step += 1;
+    if (Sys->unk_03B[0xE0] == 1) {
+        wk->unk_1D9 = 5;
+        pl_char_set(wk, 0, 0x31);
+        return;
+    }
+    pl_char_set(wk, 0, win_chr_tbl__57[wk->unk_1D9] + 0x2C);
+}
 
 void pl02_win3(PLW *wk) {
     score_wait_wait(wk);

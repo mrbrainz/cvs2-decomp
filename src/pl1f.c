@@ -40,7 +40,22 @@ void pl1f_win1(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_win2);
+extern u8 win_chr_tbl__57_003F0C28[6];
+void pl1f_win2(PLW *wk);
+void pl1f_win2(PLW *wk) {
+    PLW *temp_s1;
+
+    temp_s1 = wk->opp;
+    wk->step += 1;
+    if (!(Rnd() & 1)) {
+        CpSnd_pl_vo_Req(wk, 0x12);
+    } else if (temp_s1->unk_001 != 0x10) {
+        CpSnd_pl_vo_Req(wk, 0x13);
+    } else {
+        CpSnd_pl_vo_Req(wk, 0x12);
+    }
+    pl_char_set(wk, 0, win_chr_tbl__57_003F0C28[wk->unk_1D9] + 0x2C);
+}
 
 void pl1f_win3(PLW *wk) {
     score_wait_wait(wk);

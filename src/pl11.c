@@ -46,7 +46,32 @@ void pl11_win2(PLW *wk) {
     pl11_win2_tbl__57[(u8) wk->unk_3C2[1]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl11", pl11_win20);
+extern u8 win_chr_tbl__62_003F08A0[6];
+void pl11_win20(PLW *arg0);
+void pl11_win20(PLW *arg0) {
+    u8 temp_v1;
+    void *temp_a2;
+
+    temp_v1 = arg0->unk_1D9;
+    temp_a2 = (u8 *)arg0 + 0x3C0;
+    switch (temp_v1) {
+    case 0:
+    case 2:
+    case 4:
+        arg0->step += 1;
+        pl_char_set(arg0, 0, win_chr_tbl__62_003F08A0[arg0->unk_1D9] + 0x2C);
+        return;
+    case 1:
+    case 3:
+    case 5:
+        M2C_FIELD(temp_a2, u8 *, 3) += 1;
+        arg0->wait_timer = pl_speech(arg0, 3);
+        pl_char_set(arg0, 0, win_chr_tbl__62_003F08A0[arg0->unk_1D9] + 0x2C);
+        /* fallthrough */
+    default:
+        return;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl11", pl11_win21);
 
