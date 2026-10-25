@@ -556,3 +556,34 @@ Smallest executable milestone proposed (not implemented):
   `make -C port test`, `git diff --check`, tools/check_commit.sh passed. src/ untouched.
 - Next bounded milestone remains s58p's explicit-double scheduler contract harness;
   a successful harness is not a real game frame. No new frame readiness claim.
+
+### Session 60p: matched scheduler contract harness (2026-10-25)
+- `port/tools/scheduler_source.py` extracts the matched `game_move_sub` body verbatim
+  from read-only src/body.c into the native build directory. The harness compiles that
+  control flow, without linking unrelated body.c functions or a separately copied wrapper.
+  Make dependencies regenerate/recompile it when the matched source changes.
+  Preprocessor redirects isolate the eleven contract doubles under contract_* names,
+  so future real callees cannot collide with or silently replace the doubles.
+- `port/tests/scheduler_contract.c` supplies **explicit logging doubles for all eleven
+  direct non-Work callees**, including fog_move/SerifuMove despite their matched bodies.
+  Work_move, Pull_work and the native pool are the existing host implementations, with
+  real logging callbacks on all ten chains. No generated trap is permitted on this path.
+- 624 scenarios: disabled/expiry/active countdown; both player bytes 0/1/0x80/0xFF;
+  thirteen mutation configurations. Native zero-initialized SYS and PLW[2] fixtures use
+  native member indexing and opponent pointers, never PS2 strides. Restore caller Sys
+  and players afterward; clear Work pool. Doubles check the countdown gate at player_move.
+- Independent literal event traces assert the complete interleaving (0x193DF8..0x193EBC),
+  camera_move(1), Hitck_move(0x80), always-run player_move and trailing timer/dialogue calls.
+  Sys mutations by player_move prove its gate is read afterward (0x193E04); fog mutations
+  prove player gates are read afterward (0x193E44/4C). Middle Sys writes, stage/Hitck writes
+  and Work callback writes cannot cause gate rechecks. Tests verify exact chain visits,
+  chain order and retained skipped callbacks, with chains 8/9 always omitted.
+- 1,872 new checks; slicetest **5,758/5,758**. `make -C port test`, coverage check,
+  diff check and commit safety check pass. Seven scratch fault variants are rejected:
+  early Sys read, early player read, stage gate recheck, wrong camera/Hitck argument,
+  reordered chains, omitted trailing timer. src/ and existing countdown helper unchanged.
+- **Orchestration certification only.** These doubles do not implement player, collision,
+  palette, camera, stage, Hitck or trailing updates. All s58p direct asm holes and native
+  initialization/dispatch blockers remain. This is not a real or complete game frame.
+  Next promotion requires verified real callees and initialized native state for every
+  reachable path, rather than permitting generated traps or silently accepting doubles.

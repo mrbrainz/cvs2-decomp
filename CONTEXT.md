@@ -20,7 +20,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 - Keep this section to ~5 short lines of current state. Per-session findings go in docs/HISTORY.md and the area docs, not here.
 - Matching: byte-identical build. **6,751 INCLUDE_ASM left** of 11,889 functions (~43.2%). Hand matches: STATUS.md; bulk: tools/automatch.py (NOTES "Batch matching").
 - Mechanics/Data: hit/guard/stun, inputs, grooves, CPU AI, special/super gates, throws, walk ops documented (docs/mechanics.md, docs/chardata.md). Frame data: `tools/framedata.py export --json`, 2,804 moves (Yuri/Iori super last-hit adv incl. Safe Fall / Tactical Recovery, session 52); viewer artifact private v13 (Safe Fall / Tactical Recovery, session 52d). Runtime traces via tools/ee_interp.py; s57: real AI walk/reaction timers reach Honda act23; nonfinal round winner-mask / exit+init clears traced with listed stubs (complete game trace UNVERIFIED).
-- Port: all flib shims done; slice tests **3,886/3,886** (s59p countdown-only helper; s57p verified chain scheduler). port_work_step remains generic 0..9; s58p non-work/countdown audit in READINESS: nine direct asm holes; full frame not integrated. `make -C port test` OK. Unverified: real weighted draws. No boot path yet.
+- Port: all flib shims done; slice tests **5,758/5,758** (s60p matched game_move_sub contract: 624 explicit-double scenarios; orchestration only). Countdown-only helper and generic 0..9 port_work_step unchanged. s58p nine direct asm holes/native initialization blockers remain; full frame not integrated. `make -C port test` OK. No boot path yet.
 - Port 3D s59c: orphan context-2 interiors / literal-derived patches audited; bounded negative, no owner or wiring (port/FLIB.md).
 - Last updated: 2026-10-25. Detail archived in docs/HISTORY.md "Status archive 2026-10-25".
 
@@ -52,7 +52,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 | Port | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | – | free |
 | Port | Port 3D | port/shims/host_clay.c, host_motion.c | Codex GPT-6 session 60c 2026-10-25 | claimed |
 | Port | Port audio | port/shims/host_snd.c | – | free |
-| Port | Port game slice / build | port/game/, port/tools/, port/Makefile | Codex GPT-6 session 60p 2026-10-25 | claimed |
+| Port | Port game slice / build | port/game/, port/tools/, port/Makefile | – | free |
 | Data | Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, em_dump.py, docs/assets.md | – | free |
 Set Owner to `model/session name + date`, Status to `claimed`; reset to `–`/`free` when committed. Read-only work needs no claim.
 Claim protocol (avoids clashes): one session per row, ever; `src/` and `ninja` runs on it belong only to the Match row. Commit the claim alone, path-limited: `git commit -m "CONTEXT: claim ..." -- CONTEXT.md`. On index.lock/commit failure wait 15 s and retry (never delete the lock). If the row is already claimed, stop and tell the user.

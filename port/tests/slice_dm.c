@@ -114,6 +114,7 @@ PLW *port_work_prev(PLW *w); PLW *port_work_next(PLW *w); PLW *port_pull_work_at
 void *Pull_work(s32 a0, s32 chain, s32 kind); void Push_work(PLW *w); void Work_move(s32 chain); void Work_chain_init(s32 chain); void port_work_step(void);
 void port_game_move_chains(u8 sys_gate, u8 player0_gate, u8 player1_gate);
 void port_game_move_countdown(SYS *sys);
+void port_test_scheduler_contract(int *checks, int *fails);
 static PLW *mv_seen[80]; static s32 mv_n;
 static void mv_log(PLW *w) { if (mv_n < 80) mv_seen[mv_n++] = w; }
 static void mv_free(PLW *w) { mv_log(w); Push_work(w); }
@@ -1247,6 +1248,7 @@ int main(int argc, char **argv) {
                   state.unk_126[0] == 2, "countdown zero phase expires after 256 ticks");
         }
     }
+    port_test_scheduler_contract(&checks, &fails);
     printf("slice_dm: %d/%d checks passed (sizeof(PLW) host 0x%X, PS2 0x5D0)\n", checks - fails, checks, (unsigned)sizeof(PLW));
     return fails != 0;
 }

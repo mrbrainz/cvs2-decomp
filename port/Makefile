@@ -122,7 +122,7 @@ clean:
 NATIVE_INC    := $(BUILD)/hostinc
 NATIVE_CFLAGS := -std=gnu89 -w -Wno-error=int-conversion -Wno-return-mismatch -fno-builtin -fcommon -fwrapv -O1 -g -I$(NATIVE_INC) -I../include -Iinclude -include include/host_compat.h
 SLICE_DM_OBJS := $(BUILD)/native/dm.o $(BUILD)/native/pl_266FC0.o $(BUILD)/native/pl_2BD270.o $(BUILD)/native/slice_dm.o $(BUILD)/native/plw_offmap.o \
-                 $(BUILD)/native/game/dm_holes.o $(BUILD)/native/game/nando_holes.o $(BUILD)/native/game/fx_holes.o $(BUILD)/native/game/frame_state.o
+                 $(BUILD)/native/game/dm_holes.o $(BUILD)/native/game/nando_holes.o $(BUILD)/native/game/fx_holes.o $(BUILD)/native/game/frame_state.o $(BUILD)/native/scheduler_contract.o $(BUILD)/native/scheduler_matched.o
 
 $(NATIVE_INC)/plw_offmap.c: tools/host_headers.py ../include/plw.h ../include/m2c.h
 	$(PY) tools/host_headers.py ../include $(NATIVE_INC)
@@ -166,3 +166,15 @@ $(BUILD)/slice_dm: $(SLICE_DM_OBJS) $(BUILD)/native/slice_dm_holes.c $(BUILD)/li
 
 slicetest: $(BUILD)/slice_dm
 	./$(BUILD)/slice_dm $${PORT_ELF:-../disc/SLUS_202.46}
+
+# Matched scheduler only: eleven explicit doubles live in scheduler_contract.c.
+$(BUILD)/native/scheduler_matched.c: ../src/body.c tools/scheduler_source.py
+	@mkdir -p $(dir $@)
+	$(PY) tools/scheduler_source.py $< $@
+
+$(BUILD)/native/scheduler_matched.o: $(BUILD)/native/scheduler_matched.c $(NATIVE_INC)/plw_offmap.c
+	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
+
+$(BUILD)/native/scheduler_contract.o: tests/scheduler_contract.c $(NATIVE_INC)/plw_offmap.c
+	@mkdir -p $(dir $@)
+	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
