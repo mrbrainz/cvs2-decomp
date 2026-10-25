@@ -13,8 +13,9 @@ there the PS2 value is whatever the previous callee left; we still pass the firs
 
 Usage:
   live_args.py SRC_DIR TU.c OUT.c     rewrite one TU (with #line so diagnostics/debug point at src/)
-  live_args.py SRC_DIR --scan         list every rewritten call site over all TUs"""
-import os, re, sys
+  live_args.py SRC_DIR --scan         list every rewritten call site over all TUs
+  live_args.py SRC_DIR --all OUT_DIR  snapshot and rewrite all tracked TUs once"""
+import os, re, sys, subprocess
 
 DEF = re.compile(r'^(?!static\b|extern\b|typedef\b)[A-Za-z_][\w \t\*]*?\b(\w+)\(([^()]*)\)\s*\{', re.M)
 
@@ -27,9 +28,22 @@ def first_param(params):
     return m.group(1) if m else None
 
 
+def source_files(src_dir):
+    """Use tracked TUs in this repo; matching jobs create transient src/tmp*.c drafts."""
+    try:
+        files = subprocess.check_output(
+            ["git", "ls-files", "--", "*.c"], cwd=src_dir, stderr=subprocess.DEVNULL,
+            text=True).splitlines()
+        if files:
+            return sorted(files)
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    return sorted(fn for fn in os.listdir(src_dir) if fn.endswith(".c"))
+
+
 def callees(src_dir):
     out = set()
-    for fn in os.listdir(src_dir):
+    for fn in source_files(src_dir):
         if fn.endswith(".c"):
             for m in DEF.finditer(open(os.path.join(src_dir, fn)).read()):
                 if first_param(m.group(2)):
@@ -69,10 +83,23 @@ def rewrite(text, names):
 
 def main():
     src = sys.argv[1]
+    if sys.argv[2] == "--all":
+        # One snapshot also prevents a matching job's temporary drafts from changing
+        # the callee set halfway through a nativeall build.
+        sources = {fn: open(os.path.join(src, fn)).read() for fn in source_files(src)}
+        names = {m.group(1) for body in sources.values() for m in DEF.finditer(body)
+                 if first_param(m.group(2))}
+        dst = sys.argv[3]
+        os.makedirs(dst, exist_ok=True)
+        for fn, body in sources.items():
+            text, _ = rewrite(body, names)
+            path = os.path.abspath(os.path.join(src, fn))
+            open(os.path.join(dst, fn), "w").write('#line 1 "%s"\n' % path + text)
+        return
     names = callees(src)
     if sys.argv[2] == "--scan":
         total = clob = 0
-        for fn in sorted(os.listdir(src)):
+        for fn in source_files(src):
             if fn.endswith(".c"):
                 _, sites = rewrite(open(os.path.join(src, fn)).read(), names)
                 for line, f, c, p0, cl in sites:

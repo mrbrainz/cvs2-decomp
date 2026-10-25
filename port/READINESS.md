@@ -200,8 +200,7 @@ hit_dist, ATKBOX dm_kind, crouch), `dm_set_h_back` (counter 0x22-0x24, opponent 
 `grd_enable_ck` (frame attr 0 needs lever2 back bit 8 in a guardable state; attr 1/2 vs ATKBOX+0x15 high/low
 flags; kind 2, 0x1A2, Sys+0x12E = 13 refuse; training auto-guard 8 crouch-guards through the `pl_char_set`
 hole), and `dm_rate_set` for every (0x18B, kind) pair of the real `dm_bound_tbl`/`dm_vector_tbl` (0x3C7E80 /
-0x3C7FB0; x mirrored by 0x185; 277 upward launches with negative gravity): 1,042/1,042 pass. The two TUs
-leave 108 function holes and 49 asm-data symbols. `hit_back_sub` (stun length) is still asm, so stun timing can't run yet.
+0x3C7FB0; x mirrored by 0x185; 277 upward launches with negative gravity): 1,042/1,042 pass. The original slice-2 build left 108 function holes and 49 asm-data symbols. `hit_back_sub` (stun length) is still asm, so stun timing can't run yet.
 `pl_sleep_set` (calls `sleep_param_set()` with no args, live $a0 on the PS2) now runs: see "Live-$a0 calls" below.
 Slice 3 (2026-10-25, same test): `dm_data_set` end to end: `damage_set` (parry/JD holes return 0) -> hit
 (`no_guard_sub`) or guard (`grd_enable_ck`, guard-crush meter +0x1A9 loses g - g/2 with g = level & 0x7F; crush
@@ -210,14 +209,24 @@ sets +0x1A1, +0x141 = 2, hitstop >= 16) -> `calc_main` -> `hs_timer_set` on the 
 shells (owner +0x194 = -1/-2). The remaining holes on the path are allowed and their call order checked
 (`hole_allowed` takes a comma list, `hole_log` records order). `hit_flag_set` (0x147620) and `shock_set` (0x14AD20)
 are host bodies transcribed from the asm in `port/game/dm_holes.c`, weak so matched game C replaces them.
-Total 1,361/1,361. Still holes on the path: `no_guard_set` (hit reaction), `blocking_*`/`jd_*`, `sp_point_set`,
+Slice 3 extension (2026-10-25): weak host `no_guard_set` (0x1477E0–0x147BC0) now executes
+first-hit bookkeeping (shell owner via +0x18), counter flags, announcer/slow/vibration paths,
+and the normal/air reaction dispatch (semantic host-pointer tables corresponding to 0x3814E0 /
+0x3815B0). Added checks for reactions 0..11, crouch, both air selectors, counter sources/exclusions,
+shell first-hit flags, slow/vibration order, voice suppression and KO early exit. Total **1,443/1,443**.
+`dm_cnt_calc`, `piyo_calc`, counter sound and other effects remain allowed/logged holes; stun is not
+implemented by this host body. Still holes on the path: `blocking_*`/`jd_*`, `sp_point_set`,
 `shl_slow_ck`, `gc_ctr_set`, `auto_grd_time_set`, effects/sound. `hit_back_sub` still asm (stun 12/17/21 check pending).
 
 Live-$a0 calls: `port/tools/live_args.py` copies each TU to `build/native/src/` and rewrites `f()` to
 `f(<first parameter of the enclosing function>)` when f is defined anywhere in src/ with >= 1 parameter
-(`--scan`: 895 sites, top callees pl_to_normal 142, pl_rate_add 130, pl_jump_sub 107, pl_to_sit 25). 67 sites
-follow another call in the same body (flagged `clobbered`; the ones checked are on a different branch, so
-$a0 is still the first parameter). `#line` keeps diagnostics on ../src. `make nativeall` compiles all 570 TUs natively.
+(`--scan`: 896 sites, top callees pl_to_normal 142, pl_rate_add 130, pl_jump_sub 107, pl_to_sit 25). 67 sites
+follow a textual call-like expression (flagged `clobbered`). All 67 were reviewed against original
+instructions, including branch targets, delay slots and intervening leaf callees: all use the enclosing
+first parameter; no exclusions are needed. Some flags are macros, not machine calls. Per-site call PCs
+and evidence: [LIVE_ARGS_REVIEW.md](LIVE_ARGS_REVIEW.md). `#line` keeps diagnostics on ../src.
+`--all OUT_DIR` snapshots and rewrites the 570 tracked TUs once; nativeall uses that snapshot, excluding
+transient matching drafts under src/. The target now fails if any TU fails. `make nativeall`: 570/570.
 
 Why native 64-bit and not i686: the existing report build targets i686 ELF objects, which macOS can't link
 or run. Running them needs Docker (colima is installed but stopped; an i686/amd64 Linux image would
@@ -242,9 +251,9 @@ Build pieces (nothing in src/ or include/ is edited):
 ### Blockers measured over all 570 TUs (native 64-bit compile with the shadow headers)
 | Class | Count | Effect / fix |
 |---|--:|---|
-| TUs that fail to compile | 0 (was 2: pl27, pl2d) | `pl_to_sit()` with 0 args against a 1-arg prototype (live `$a0` = wk on the PS2). Fixed in the build by tools/live_args.py (895 trimmed-arg sites get the first parameter); `make nativeall` 570/570 (2026-10-25). |
-| pointer <-> int casts | 2,042 warnings in 150 TUs (688 int->ptr, 595 int->void*, 670 ptr->int, 107 void*->int; 2026-10-25, `-Wno-error` so no TU stops early; was 2,473/158) | pointers stored in `s32` (m2c `(s32)`/`(void *)` casts, shells `owner = arg0` before session 13 retypes). Silent truncation on 64-bit. Needs source cleanup (retype to pointers) or an i686 build. |
-| M2C_FIELD | 2,957 lines (2026-10-25; was 2,940); bases: `argN` 2,163, `temp_vN` 360, `Sys` 290, `wk` 290, `aN` 105, `kb` 82, `temp_sN` 76 | Only bases typed `PLW *` are remapped. `Sys` is safe (SYS has no pointers). Untyped bases (`argN`/`temp_*` as void*/s32) that are really PLW keep PS2 offsets: wrong past 0x010 on 64-bit. tools/plw_type.py retyping (sessions 13-15) is the fix; the i686 route avoids it. |
-| INCLUDE_ASM holes | 6,962 in src (2026-10-25, working tree incl. the matching session's uncommitted applies); dm.c + pl_266FC0.c slice links 106 function / 43 data holes, 2 host-bodied (port/game/) | each is a trap stub; a slice is runnable when its tested paths avoid them. The report build's section 1 ranks the most-called holes. |
+| TUs that fail to compile | 0 (was 2: pl27, pl2d) | `pl_to_sit()` with 0 args against a 1-arg prototype (live `$a0` = wk on the PS2). Fixed in the build by tools/live_args.py (896 trimmed-arg sites get the first parameter); `make nativeall` 570/570 (2026-10-25). |
+| pointer <-> int casts | 2,487 warnings in 158 TUs (834 int->ptr, 716 int->void*, 818 ptr->int, 119 void*->int; 2026-10-25 snapshot, all 570 compile; supersedes 2,042/150) | Native compile with `-Wno-error` and explicit `-Wno-error=implicit-function-declaration,int-conversion,incompatible-pointer-types,incompatible-function-pointer-types` (one flag per diagnostic), replacing `-w`; count diagnostic lines tagged `-W*pointer*-cast`. Pointers stored in `s32` silently truncate on 64-bit. Needs pointer cleanup or i686. |
+| M2C_FIELD | 2,996 lines (2026-10-25 snapshot); bases: `argN` 2,163, `temp_vN` 353, `wk` 296, `Sys` 290, `aN` 105, `kb` 82, `temp_sN` 77 | Only `PLW *` bases are remapped; `Sys` has no pointers. Untyped PLW bases still keep PS2 offsets. Counts include macro definition lines; base counts count occurrences. Matching work is concurrent. |
+| INCLUDE_ASM holes | 6,946 in the measured 570-TU snapshot (2026-10-25; matching work concurrent); slice links 112 function / 43 data holes, 3 host bodies (port/game/) | Each remaining function hole traps unless the test explicitly allows/logs it. The added reaction dispatch references more functions, so the linked hole count grew despite replacing no_guard_set. |
 | gp-relative globals | no host issue | MWCC `-G` only changes addressing. The issue is data owned by asm `.data` (1,985 in port_report section 3): a slice must define it (as slice_dm.c does) or load it from the ELF. Sized `extern u8 X[]` views of typed tables (session 4) need the real type when the host reads them as non-bytes. |
 | Implicit-int callees / unprototyped calls | (no errors in 568 TUs) | clang gnu89 accepts them. On 64-bit, a pointer returned through an implicit `int` is truncated; it falls under the casts row. |

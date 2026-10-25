@@ -138,11 +138,11 @@ $(BUILD)/native/%.o: $(BUILD)/native/src/%.c $(NATIVE_INC)/plw_offmap.c
 
 # Native compile of every TU (no link): `make nativeall` lists the TUs that still fail on the host.
 nativeall: $(NATIVE_INC)/plw_offmap.c
-	@mkdir -p $(BUILD)/native/all; fail=0; n=0; \
-	for f in ../src/*.c; do b=$$(basename $$f .c); n=$$((n+1)); \
-	  $(PY) tools/live_args.py ../src $$f $(BUILD)/native/all/$$b.c && \
+	$(PY) tools/live_args.py ../src --all $(BUILD)/native/all
+	@fail=0; n=0; \
+	for f in $$(git -C .. ls-files 'src/*.c' | sed 's|^|../|'); do b=$$(basename $$f .c); n=$$((n+1)); \
 	  $(CC) $(NATIVE_CFLAGS) -c $(BUILD)/native/all/$$b.c -o $(BUILD)/native/all/$$b.o 2>$(BUILD)/native/all/$$b.err \
-	  || { fail=$$((fail+1)); echo "FAIL $$b"; }; done; echo "nativeall: $$((n-fail))/$$n TUs compile"
+	  || { fail=$$((fail+1)); echo "FAIL $$b"; }; done; echo "nativeall: $$((n-fail))/$$n TUs compile"; test $$fail -eq 0
 
 $(BUILD)/native/slice_dm.o: tests/slice_dm.c $(NATIVE_INC)/plw_offmap.c
 	@mkdir -p $(dir $@)
