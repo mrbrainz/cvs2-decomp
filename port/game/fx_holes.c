@@ -2,7 +2,7 @@
    (asm/nonmatchings/<tu>/<name>.s) so the native slice runs hit_mark_sub / damage_set without effect holes.
    Weak: once the matching session matches one of these, the game C definition wins.
    Not matched C: offsets/branches follow the asm; names are the PLW.txt / ATKBOX field names.
-   Callees that are still asm (ef_hit_comn, hit_efct_set, super_calc, sp_gauge_up_sub, most pl_*_sd) stay holes. */
+   Callees that are still asm (ef_hit_comn, hit_efct_set, ef_ikari_set, most pl_*_sd) stay holes. */
 #include "common.h"
 #include "plw.h"
 
@@ -11,6 +11,8 @@ void hit_efct_set(PLW *wk, s16 x, s16 y);
 void super_add(PLW *wk, s32 pts);
 void damage_point_set(PLW *def);
 void super_calc(PLW *wk, s32 lv);
+void ef_ikari_set(PLW *wk, s32 a, s32 b);
+void pl_dm_stop(PLW *wk);
 void sp_gauge_up_sub(PLW *wk);
 void pl_gauge_max_sd(PLW *wk);
 void pl_n_stock_sd(PLW *wk);
@@ -67,13 +69,15 @@ __attribute__((weak)) void sp_point_set(PLW *def) {
 /* Gauge +0x1E2 crossing `lv` on the way to g + n. */
 static int crosses(s16 g, s32 n, s32 lv) { return g < lv && g + (s16)n >= lv; }
 
-/* 0x14C590 (dm): super gauge +0x1E2 += pts. Skipped when Sys +0x13B / +0x032, wk +0x180, either side's
-   +0x1F7 or wk +0x15A is set. pts <= 0: add, clamp at 0, and when pts != 0 and Sys +0x130[wk +0x548] is set,
-   wk +0x556 = 120. pts > 0 by groove +0x1E9 (jump table anon_2283, 0x3C6C90, indexed +0x1E9 + 1):
-   0: cap 168, pl_gauge_max_sd on crossing 56/112 and on reaching the cap; 1: cap 144, crossing 72;
-   2: cap 192, sound only at the cap; 4 (only while +0x208 == 0): cap 216, pl_n_stock_sd on crossing 72/144,
-   pl_gauge_max_sd + pl_n_stock_sd at the cap; -1, 3, 5: nothing. Already at the cap: nothing. */
-__attribute__((weak)) void super_add(PLW *wk, s32 pts) {
+/* Shared body of super_add (0x14C590) and super_calc (0x14C1B0): the two asm functions are identical except that
+   super_calc's jump table (anon_2202, 0x3C6C70) also handles grooves 3 and 5, where super_add's (anon_2283, 0x3C6C90)
+   returns. Super gauge +0x1E2 += pts. Skipped when Sys +0x13B / +0x032, wk +0x180, either side's +0x1F7 or
+   wk +0x15A is set. pts <= 0: add, clamp at 0, and when pts != 0 and Sys +0x130[wk +0x548] is set, wk +0x556 = 120.
+   pts > 0 by groove +0x1E9: 0: cap 168, pl_gauge_max_sd on crossing 56/112 and on reaching the cap; 1: cap 144,
+   crossing 72; 2: cap 192, sound only at the cap; 4 (only while +0x208 == 0): cap 216, pl_n_stock_sd on crossing
+   72/144, pl_gauge_max_sd + pl_n_stock_sd at the cap; super_calc only: 3: cap 100, 5: cap 72, each calling
+   sp_gauge_up_sub then pl_gauge_max_sd at the cap. Others: nothing. Already at the cap: nothing. */
+static void gauge_add(PLW *wk, s32 pts, int calc) {
     PLW *opp = wk->opp;
     s16 n = (s16)pts;
     s16 cap, lv1, lv2;
@@ -90,9 +94,11 @@ __attribute__((weak)) void super_add(PLW *wk, s32 pts) {
     case 0: cap = 0xA8; lv1 = 0x38; lv2 = 0x70; break;
     case 1: cap = 0x90; lv1 = 0x48; lv2 = 0; break;
     case 2: cap = 0xC0; lv1 = lv2 = 0; break;
+    case 3: if (!calc) return; cap = 0x64; lv1 = lv2 = 0; break;
     case 4:
         if (wk->unk_208) return;
         cap = 0xD8; lv1 = 0x48; lv2 = 0x90; lv_sd = pl_n_stock_sd; break;
+    case 5: if (!calc) return; cap = 0x48; lv1 = lv2 = 0; break;
     default: return;
     }
     if (wk->unk_1E2 >= cap) return;
@@ -101,8 +107,34 @@ __attribute__((weak)) void super_add(PLW *wk, s32 pts) {
     wk->unk_1E2 += pts;
     if (wk->unk_1E2 < cap) return;
     wk->unk_1E2 = cap;
+    if (wk->unk_1E9 == 3 || wk->unk_1E9 == 5) sp_gauge_up_sub(wk);
     pl_gauge_max_sd(wk);
     if (wk->unk_1E9 == 4) pl_n_stock_sd(wk);
+}
+__attribute__((weak)) void super_add(PLW *wk, s32 pts) { gauge_add(wk, pts, 0); }
+__attribute__((weak)) void super_calc(PLW *wk, s32 pts) { gauge_add(wk, pts, 1); }
+
+/* 0x271C60 (pl_266FC0): full gauge triggers, only while +0x208 == 0. Groove 3 at >= 100: +0x1E2 = 100,
+   +0x248 = 10, +0x208 = 1, pl_gauge_max_sd unless Sys +0x030 == 0x40. Groove 5 at >= 72: +0x1E2 = 0; if not KO
+   (+0x144 >= 0): ef_ikari_set(wk, 0, 0x40), pl_dm_stop(wk), pl_gauge_max_sd unless Sys +0x030 == 0x40,
+   +0x208 = 0x438 (1080). */
+__attribute__((weak)) void sp_gauge_up_sub(PLW *wk) {
+    if (wk->unk_208) return;
+    if (wk->unk_1E9 == 3) {
+        if (wk->unk_1E2 < 0x64) return;
+        wk->unk_1E2 = 0x64;
+        wk->unk_240[0x248 - 0x240] = 0xA;
+        wk->unk_208 = 1;
+        if (Sys->unk_030 != 0x40) pl_gauge_max_sd(wk);
+    } else if (wk->unk_1E9 == 5) {
+        if (wk->unk_1E2 < 0x48) return;
+        wk->unk_1E2 = 0;
+        if (wk->unk_144 < 0) return;
+        ef_ikari_set(wk, 0, 0x40);
+        pl_dm_stop(wk);
+        if (Sys->unk_030 != 0x40) pl_gauge_max_sd(wk);
+        wk->unk_208 = 0x438;
+    }
 }
 
 /* 0x14BE80 (dm): nothing for a guarding (+0x187 == -1) groove-5 defender or action +0x006 0x12 / 0x0D.

@@ -320,3 +320,9 @@ level sounds pl_gauge_max_sd at 56/112 (groove 0) or 72 (groove 1), pl_n_stock_s
 clamp at 0 and set +0x556 = 120 under Sys +0x130[+0x548]) and `damage_point_set` (0x14BE80; groove 5 scales n by vital
 110%/125%, others super_calc(def, 2)) are weak bodies too. Frontier holes: `super_calc` (0x14C1B0) and
 `sp_gauge_up_sub` (0x271C60). `slicetest`: **3,627/3,627**.
+Second follow-up: `super_calc` (0x14C1B0) is `super_add` plus grooves 3 (cap 100) and 5 (cap 72) in its jump table
+(anon_2202, 0x3C6C70), both calling sp_gauge_up_sub then pl_gauge_max_sd at the cap; fx_holes.c shares one body.
+`sp_gauge_up_sub` (0x271C60), only while +0x208 == 0: groove 3 at >= 100 sets +0x1E2 = 100, +0x248 = 10, +0x208 = 1;
+groove 5 at >= 72 empties the gauge and, if not KO, calls ef_ikari_set(wk, 0, 0x40) and pl_dm_stop (voice 0x47) and sets
++0x208 = 1080. Both play pl_gauge_max_sd unless Sys +0x030 == 0x40. A groove-5 cap reached through super_calc therefore
+plays pl_gauge_max_sd twice (checked). Frontier hole: `ef_ikari_set` (0x2C5250). `slicetest`: **3,638/3,638**.

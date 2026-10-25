@@ -252,7 +252,7 @@ void nwReq_InvitationRequest(void) {
 INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_28_03);
 
 M2C_UNK Scrap_RecvData();
-M2C_UNK Send_Req_PlazaJoin(M2C_UNK);
+void Send_Req_PlazaJoin(s32 arg0);
 M2C_UNK tk_dcon_junle_sel();
 extern s8 COM_R_No_4;
 extern s8 lobby_sound;
@@ -307,8 +307,8 @@ void lobby_act_01_00(void) {
 }
 
 M2C_UNK Scrap_RecvData();
-M2C_UNK Send_Req_LobbyJoin(M2C_UNK);
-M2C_UNK Send_Req_PlazaJoin(M2C_UNK);
+void Send_Req_LobbyJoin(s32 arg0);
+void Send_Req_PlazaJoin(s32 arg0);
 M2C_UNK tk_dcon_in_junle();
 extern u8 LOBBY_JOIN[];
 void lobby_act_01_01();
@@ -335,7 +335,7 @@ INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_01_03);
 extern s8 Cursor_ptr;
 M2C_UNK nwSetEff_AutoFight(M2C_UNK, s8 *);
 extern s8 Wait_cancel_flag;
-M2C_UNK Send_Req_LobbyEntry();
+void Send_Req_LobbyEntry(s32 arg0);
 void lobby_act_08_00();
 M2C_UNK search_init();
 M2C_UNK search_move();
@@ -1167,7 +1167,7 @@ INCLUDE_ASM("asm/nonmatchings/lobby", lobby_act_17_10);
 INCLUDE_ASM("asm/nonmatchings/lobby", DispTourLobbyString);
 
 extern u8 RoomErrorFlag;
-M2C_UNK Send_Req_LobbyEntry(M2C_UNK);
+void Send_Req_LobbyEntry(s32 arg0);
 M2C_UNK tk_tournament_lobby();
 extern s8 Cursor_ptr;
 extern s8 EntryDispCount;
@@ -1925,7 +1925,7 @@ void Send_GameVersion(void) {
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Send_BattleResult);
 
-M2C_UNK SetSendData16(u8 *, u16);
+M2C_UNK SetSendData16(u8 *, s32);
 extern u8 send_work[];
 extern s16 download_split;
 extern s32 download_data_length;
@@ -1952,7 +1952,7 @@ void Send_ReplayFooter(void) {
     Write_Socket((void *)send_work);
 }
 
-M2C_UNK SetSendData16(u8 *, u16);
+M2C_UNK SetSendData16(u8 *, s32);
 extern u16 read_download_num;
 void Send_ReplayPing();
 void Send_ReplayPing(void) {
@@ -2096,9 +2096,27 @@ s8 Acc_SiteMovement(void) {
     return recv_header[0x8];
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_PlazaJoin);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_PlazaEntry);
+M2C_UNK SetSendData16(u8 *, s32);
+
+void Send_Req_PlazaJoin(s32 arg0) {
+    SetSendCommand((s32 *) send_work, 0x6205);
+    SetSendCategory((s32 *) send_work, 1);
+    SetSendData16(send_work, arg0);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
+
+
+M2C_UNK SetSendData16(u8 *, s32);
+
+void Send_Req_PlazaEntry(s32 arg0) {
+    SetSendCommand((s32 *) send_work, 0x6207);
+    SetSendCategory((s32 *) send_work, 1);
+    SetSendData16(send_work, arg0);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
 
 void Send_Req_GoToTop();
 void Send_Req_GoToTop(void) {
@@ -2127,9 +2145,27 @@ void Acc_LobbyJoin(void) {
     GetRecvData16((u8 *)LOBBY_JOIN + ((sp1E - 1) * 2), GetRecvData16((s32 *) &sp1E, recv_work));
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_LobbyJoin);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_LobbyEntry);
+M2C_UNK SetSendData16(u8 *, s32);
+
+void Send_Req_LobbyJoin(s32 arg0) {
+    SetSendCommand((s32 *) send_work, 0x6303);
+    SetSendCategory((s32 *) send_work, 1);
+    SetSendData16(send_work, arg0);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
+
+
+M2C_UNK SetSendData16(u8 *, s32);
+
+void Send_Req_LobbyEntry(s32 arg0) {
+    SetSendCommand((s32 *) send_work, 0x6305);
+    SetSendCategory((s32 *) send_work, 1);
+    SetSendData16(send_work, arg0);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
 
 void Send_Req_PlazaExit();
 void Send_Req_PlazaExit(void) {
@@ -2164,11 +2200,38 @@ void Send_Req_RoomMax(void) {
     Write_Socket((void *)send_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_RoomTitle);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_RoomJoin);
+M2C_UNK SetSendData16(u8 *, s32);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_RoomStatus);
+void Send_Req_RoomTitle(s32 arg0) {
+    SetSendCommand((s32 *) send_work, 0x6402);
+    SetSendCategory((s32 *) send_work, 1);
+    SetSendData16(send_work, arg0);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
+
+
+M2C_UNK SetSendData16(u8 *, s32);
+
+void Send_Req_RoomJoin(s32 arg0) {
+    SetSendCommand((s32 *) send_work, 0x6403);
+    SetSendCategory((s32 *) send_work, 1);
+    SetSendData16(send_work, arg0);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
+
+
+M2C_UNK SetSendData16(u8 *, s32);
+
+void Send_Req_RoomStatus(s32 arg0) {
+    SetSendCommand((s32 *) send_work, 0x6404);
+    SetSendCategory((s32 *) send_work, 1);
+    SetSendData16(send_work, arg0);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_RoomEntry);
 
