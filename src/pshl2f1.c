@@ -239,4 +239,10 @@ void pshl2f_rate_sub(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f_pl_atck_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f_routine);
+void pshl2f_routine(void *arg0, s8 arg1, s8 arg2, s8 arg3, s32 arg4);
+void pshl2f_routine(void *arg0, s8 arg1, s8 arg2, s8 arg3, s32 arg4) {
+    M2C_FIELD(arg0, s8 *, 4) = arg1;
+    M2C_FIELD(arg0, s8 *, 5) = arg2;
+    M2C_FIELD(arg0, s8 *, 6) = arg3;
+    M2C_FIELD(arg0, s8 *, 7) = (s8) arg4;
+}

@@ -74,7 +74,13 @@ INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_sw_vo_Req);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_st_pan_Req);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_st_vol_Req);
+M2C_UNK sdVolumeSet2N();
+void CpSnd_st_vol_Req(PLW *wk, s32 arg1, s32 arg2);
+void CpSnd_st_vol_Req(PLW *wk, s32 arg1, s32 arg2) {
+    if (CS_Option_Work[0xc] != 0) {
+        sdVolumeSet2N(0x22, arg1 & 0xFF, arg2);
+    }
+}
 
 void CpSnd_cm_sd_Req();
 void CpSnd_cm_sd_Req(s32 arg0, s32 arg1) {

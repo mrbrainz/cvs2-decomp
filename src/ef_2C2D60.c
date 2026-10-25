@@ -8,7 +8,41 @@ INCLUDE_ASM("asm/nonmatchings/ef_2C2D60", ef_pguard_sp_set);
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C2D60", ef_gcrush_set);
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C2D60", ef_mark_comn);
+extern u8 model_work[];
+extern u8 ef_guard_move[];
+extern u8 set03_mdl_tbl[6];
+void ef_mark_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4);
+void ef_mark_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 3, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)ef_guard_move;
+        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        M2C_FIELD(temp_v0, s32 *, 0x28) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = arg3;
+        M2C_FIELD(temp_v0, s8 *, 0x21) = arg4;
+        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) set03_mdl_tbl[M2C_FIELD(temp_v0, s8 *, 0x20)];
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x20);
+        M2C_FIELD(temp_v0, s8 *, 0x24) = 0;
+        M2C_FIELD(temp_v0, s16 *, 0x3E) = arg1;
+        M2C_FIELD(temp_v0, s16 *, 0x42) = arg2;
+        M2C_FIELD(temp_v0, s32 *, 0x48) = 0x3F800000;
+        M2C_FIELD(temp_v0, s32 *, 0x4C) = 0x3F800000;
+        M2C_FIELD(temp_v0, s32 *, 0x50) = 0x3F800000;
+        M2C_FIELD(temp_v0, s8 *, 0xA4) = (s8) M2C_FIELD(arg0, s8 *, 0xA4);
+        M2C_FIELD(temp_v0, s16 *, 0xAC) = 0;
+        M2C_FIELD(temp_v0, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0, s32 *, 0x28) | 0x400);
+        M2C_FIELD(temp_v0, s32 *, 0x6C) = 0x3F800000;
+        M2C_FIELD(temp_v0, s32 *, 0x68) = 0x3F800000;
+        M2C_FIELD(temp_v0, s32 *, 0x64) = 0x3F800000;
+        M2C_FIELD(temp_v0, s8 *, 0x26) = 4;
+        M2C_FIELD(temp_v0, s8 *, 0x27) = 1;
+        M2C_FIELD(temp_v0, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0, s32 *, 0x28) | 0x40);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C2D60", motion_move);
 

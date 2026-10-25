@@ -16,7 +16,11 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", jp_catch_check2);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", jp_catch_check3);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", jp_catch_check4);
+void jp_catch_ck0(s32, s32, s32);
+void jp_catch_check4(s32 a0, s32 arg1);
+void jp_catch_check4(s32 a0, s32 arg1) {
+    jp_catch_ck0(a0, M2C_FIELD(a0, s32 *, 0x3B0), arg1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", jp_catch_ck0);
 

@@ -19,7 +19,37 @@ s32 Dm21_set(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm21", dm21_init);
+void dm21_mes_init();
+void dm21_init(PLW *wk);
+void dm21_init(PLW *wk) {
+    s16 temp_a0;
+
+    if (LoadBusyCheck() == 0) {
+        Sys->unk_000[7] += 1;
+        M2C_FIELD(Sys, s16 *, 0xC) = 0;
+        M2C_FIELD(Sys, s16 *, 0xE) = 0;
+        M2C_FIELD(Sys, s16 *, 0x10) = 0;
+        M2C_FIELD(Sys, s16 *, 0x12) = 0;
+        M2C_FIELD(Sys, s16 *, 0x14) = 0;
+        temp_a0 = (Rnd() & 1) + 1;
+        M2C_FIELD(Sys, s16 *, 0x10) = temp_a0;
+        Sys->unk_000[0x2E] = 1;
+        Sys->unk_03B[0xD7] = 1;
+        Palette_Init();
+        Texture_Init();
+        Work_init_all();
+        LoadReqKill();
+        camera_init(0);
+        bg_set(0);
+        fog_init(0);
+        light_set(0);
+        ending_sl_vo_work_init();
+        dm21_cam_init();
+        dm21_mes_init();
+        load(0x18);
+        load_demo_message();
+    }
+}
 
 M2C_UNK dm21_work_set();
 M2C_UNK ending_sl_vo_init(M2C_UNK, M2C_UNK, M2C_UNK);
