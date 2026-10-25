@@ -34,17 +34,17 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 - Port route: finish decomp + 64-bit cleanup vs static recompilation vs i686 Docker build (needs an image pull: ask first).
 
 ## Ownership (claim before editing; one writer per row)
-| Area | Files | Owner | Status |
-|---|---|---|---|
-| Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies | – | free |
-| Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
-| Mechanics docs | docs/mechanics.md | Codex/session 43 2026-10-25 | claimed |
-| Frame data | tools/framedata.py, docs/chardata.md | – | free |
-| Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | – | free |
-| Port 3D | port/shims/host_clay.c, host_motion.c | Codex/session 42 2026-10-25 | claimed |
-| Port audio | port/shims/host_snd.c | – | free |
-| Port game slice / build | port/game/, port/tools/, port/Makefile | – | free |
-| Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, em_dump.py, docs/assets.md | – | free |
+| Category | Area | Files | Owner | Status |
+|---|---|---|---|---|
+| Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies | – | free |
+| Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
+| RE | Mechanics docs | docs/mechanics.md | Codex/session 43 2026-10-25 | claimed |
+| Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |
+| Port | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | – | free |
+| Port | Port 3D | port/shims/host_clay.c, host_motion.c | Codex/session 42 2026-10-25 | claimed |
+| Port | Port audio | port/shims/host_snd.c | – | free |
+| Port | Port game slice / build | port/game/, port/tools/, port/Makefile | – | free |
+| Data | Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, em_dump.py, docs/assets.md | – | free |
 Set Owner to `model/session name + date`, Status to `claimed`; reset to `–`/`free` when committed. Read-only work needs no claim.
 
 ## Hard rules
@@ -71,6 +71,7 @@ Set Owner to `model/session name + date`, Status to `claimed`; reset to `–`/`f
 7. `try/` is gitignored scratch: tools that matter go in tools/.
 
 ## Conventions
+- Session titles: start with the work category, then the topic: `Match: regroup diff 3-8`, `Port: VU1 specular + fog`, `RE: CPU AI opcodes`, `Data: framedata landing model`. Categories: **Match** (matching/automatch/src, shared headers), **Port** (port/), **RE** (read-only reverse engineering, docs/mechanics.md), **Data** (framedata, asset tools, extracted-data docs). Claude Code: set the session title; other tools: use it as the session/branch name. Use the same `Category: topic` in the HISTORY.md handoff entry.
 - Names: `snake_case` game functions; keep SDK names (`sceGsSyncV`, `ADXT_*`, `fl*`). Unknowns: `func_XXXXXXXX` / `D_XXXXXXXX` (splat), PLW fields `unk_XXX` until named.
 - Ghidra (local, ignored) is never the source of truth: sync names to config/symbol_addrs.txt.
 - PLW.txt syntax: `OFF TYPE NAME  # comment`; types may contain spaces (name = last token); `(*)` = function pointer; an offset written `0x03E+` overlays the previous field (anonymous union). Regenerate plw.h with tools/gen_struct.py; rewrite accesses with tools/plw_fields.py / tools/plw_type.py.
