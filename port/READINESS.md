@@ -303,3 +303,15 @@ vital and scripted `Rnd` values. `CpSnd_na_vo_Req` is real too: with CS_Option_W
 default 0 like the old hole) and `CpSnd_pl_vo_Req` (0x2BD3F0). Hole order strings now show the real
 calls. `slicetest`: **3,550/3,550** (was 2,883); port test passes. nativeall was 570/570 at HEAD; the
 concurrent matching session's working-tree `src/lobby.c` draft fails (int->pointer at line 2562).
+
+### Session 47: damage-path effect holes as weak host bodies (2026-10-25)
+`hit_back_sub` is still asm, so the 12/17/21-frame stun checks remain pending. `port/game/fx_holes.c` adds weak
+bodies transcribed from the asm for `shl_slow_ck` (0x1475A0), `sp_point_set` (0x14BD40), `cam_shake_set`
+(0x145E70), `pl_hit_tbl_sd` (0x2BEB90) and `ef_hit_set` (0x2C19E0). `cam_shake_set` writes scroll_work
++0x4C/+0x4D/+0x58/+0x5A from `shake_time_tbl` (0x3C6910, ELF bytes 2,2,2,2,4,4). `pl_hit_tbl_sd` uses a host
+table with the ELF table's 26 entries (0x395620, resolved by name; slot 11 repeats pl_punch0_sd); host
+divergence: indices outside 0..25 are ignored. The new frontier holes are `super_add`, `damage_point_set`,
+`ef_hit_comn`, `hit_efct_set` and the asm `pl_*_sd` bodies; slice_dm.c records their arguments. Checks cover
+every shake level, the table shape vs the ELF, shell/non-shell `shl_slow_ck` per kind, 14 `sp_point_set` point
+cases plus KO skips, and 9 `ef_hit_set` spark sequences. `slicetest`: **3,588/3,588** (was 3,550); port test
+passes; nativeall 569/570 (only the Matching session's working-tree `src/lobby.c` draft fails).

@@ -102,6 +102,20 @@ void CpSnd_pl_vo_Req(PLW *wk, s32 no) {
 extern s8 CS_Option_Work[];
 void pl_dm1_sd(PLW *wk); void pl_counter_sd(PLW *wk); void pl_all_stop(PLW *wk);
 void CpSnd_na_vo_Req(s32 no, s32 kind);
+/* Effect-path callees still in asm (port/game/fx_holes.c calls them): recording doubles that keep hole logging. */
+static PLW *sp_wk, *dmpt_wk; static s32 sp_pts;
+void super_add(PLW *wk, s32 pts) { port_asm_hole("super_add"); sp_wk = wk; sp_pts = pts; }
+void damage_point_set(PLW *def) { port_asm_hole("damage_point_set"); dmpt_wk = def; }
+static s32 efc[8][2]; static int efcs; static s16 efc_x, efc_y; static PLW *efct_wk;
+void ef_hit_comn(PLW *wk, s16 x, s16 y, s32 part, s32 no) {
+    port_asm_hole("ef_hit_comn"); efc_x = x; efc_y = y;
+    if (efcs < 8) { efc[efcs][0] = part; efc[efcs][1] = no; } efcs++;
+}
+void hit_efct_set(PLW *wk, s16 x, s16 y) { port_asm_hole("hit_efct_set"); efct_wk = wk; }
+extern u8 scroll_work[]; extern s8 shake_time_tbl[];
+extern void (*const port_hit_sd_tbl[26])(PLW *wk);
+void shl_slow_ck(PLW *atk, PLW *def); void sp_point_set(PLW *def); void cam_shake_set(u8 lv);
+void pl_hit_tbl_sd(PLW *wk, s32 no); void ef_hit_set(PLW *wk);
 u8 damage_level_tbl__198[0x20];          /* 0x395600: ATKBOX +0x0F -> hit-voice class 0..2 */
 
 /* Read `size` bytes at PS2 vaddr from a 32-bit MIPS ELF (PT_LOAD segments). */
@@ -304,7 +318,8 @@ int main(int argc, char **argv) {
     if (!elf_read(elf, 0x3C7E80, dm_bound_tbl, sizeof(dm_bound_tbl)) ||
         !elf_read(elf, 0x3C7FB0, dm_vector_tbl, sizeof(dm_vector_tbl)) ||
         !elf_read(elf, 0x381450, hs_timer_tbl, sizeof(hs_timer_tbl)) ||
-        !elf_read(elf, 0x395600, damage_level_tbl__198, sizeof(damage_level_tbl__198))) {
+        !elf_read(elf, 0x395600, damage_level_tbl__198, sizeof(damage_level_tbl__198)) ||
+        !elf_read(elf, 0x3C6910, shake_time_tbl, 6)) {
         printf("slice_dm: cannot read dm_bound_tbl/dm_vector_tbl/hs_timer_tbl from %s\n", elf);
         return 2;
     }
@@ -487,11 +502,11 @@ int main(int argc, char **argv) {
     /* 10. dm_data_set end to end: damage_set (no parry/JD: blocking_ok_ck/jd_ok_ck holes return 0) ->
        hit (no_guard_sub) or guard (grd_enable_ck, guard-crush meter +0x1A9) -> calc_main -> hs_timer_set on the
        real hs_timer_tbl (0x381450) -> shock_set/hit_flag_set (port/game/dm_holes.c, from the asm) -> hit_mark_set
-       -> sp_point_set. Remaining asm holes are allowed and their call order checked. */
+       -> sp_point_set; effect holes run port/game/fx_holes.c bodies. Remaining asm holes are allowed and their call order checked. */
     {
-        static const char *hit_holes = "blocking_ok_ck,jd_ok_ck,Vib_req,Rnd,CpSnd_pl_vo_Req,shl_slow_ck,shl_slow_ck,cam_shake_set,ef_hit_set,pl_hit_tbl_sd,sp_point_set";
-        static const char *grd_holes = "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,gc_ctr_set,shl_slow_ck,cam_shake_set,"
-                                       "ef_guard_set,pl_guard_sd,ef_gcrush_set,sp_point_set";
+        static const char *hit_holes = "blocking_ok_ck,jd_ok_ck,Vib_req,Rnd,CpSnd_pl_vo_Req,ef_hit_comn,hit_efct_set,pl_kick0_sd,super_add,damage_point_set";
+        static const char *grd_holes = "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,gc_ctr_set,"
+                                       "ef_guard_set,pl_guard_sd,ef_gcrush_set,super_add,damage_point_set";
         PL_FRAME fr;
         int lv, hitstops = 0;
         memset(&fr, 0, sizeof(fr));
@@ -515,7 +530,7 @@ int main(int argc, char **argv) {
             if (d->hitstop) hitstops++;
         }
         CHECK(hitstops > 10, "only %d nonzero hitstops: wrong hs_timer_tbl?", hitstops);
-        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req,CpSnd_pl_vo_Req,shl_slow_ck,shl_slow_ck,sp_point_set"), "hit holes: %s", hole_log);
+        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req,CpSnd_pl_vo_Req,super_add,damage_point_set"), "hit holes: %s", hole_log);
         CHECK(a->unk_153 == 1 && d->unk_004 == 1 && d->unk_005 == 1 && d->unk_006 == 0 && d->step == 0 &&
               d->unk_188 == 2 && d->unk_18B == 7 && d->unk_1CE == 3 && d->unk_1B0 == 9 && d->unk_1A7 == 120 &&
               d->unk_20A == 180 && d->unk_1A9 == 60 && d->unk_18E == 0 && keep_p2[5] == 0,
@@ -526,7 +541,8 @@ int main(int argc, char **argv) {
         /* Hit with spark/sound/shake: those effect holes run in hit_mark_sub order. */
         DSETUP(10, 0); ab.shake = 1; ab.unk_14 = 0; ab.unk_0F = 3;
         hole_allowed = hit_holes; dm_data_set(a, d);
-        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req," DM1_CLASS0 ",shl_slow_ck,shl_slow_ck,cam_shake_set,ef_hit_set,pl_hit_tbl_sd,sp_point_set"),
+        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req," DM1_CLASS0 ",ef_hit_comn,ef_hit_comn,hit_efct_set,pl_kick0_sd,super_add,damage_point_set") &&
+              scroll_work[0x4C] == 1 && *(s16 *)&scroll_work[0x58] == shake_time_tbl[1],
               "hit fx holes: %s", hole_log);
 
         /* Guard: standing-guard frame (attr 1) vs a mid (unk_15 0). Guard-crush meter loses g - g/2, g = level & 0x7F. */
@@ -542,7 +558,7 @@ int main(int argc, char **argv) {
             CHECK(a->hitstop == hs_timer_tbl[2 * 4 + 2] && d->hitstop == hs_timer_tbl[2 * 4 + 3], "guard hitstop %d/%d", a->hitstop, d->hitstop);
             CHECK(a->unk_153 == -1, "guard: hit_flag_set 153 %d", a->unk_153);
         }
-        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,gc_ctr_set,shl_slow_ck,pl_guard_sd,sp_point_set"),
+        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,gc_ctr_set,pl_guard_sd,super_add,damage_point_set"),
               "guard holes: %s", hole_log);
         /* Low attack vs standing guard (unk_15 bit 0) -> hit. */
         DSETUP(20, 1); ab.unk_15 = 1; hole_allowed = hit_holes; dm_data_set(a, d);
@@ -552,7 +568,7 @@ int main(int argc, char **argv) {
         hole_allowed = grd_holes; dm_data_set(a, d);
         CHECK(d->unk_1A1 == 1 && d->unk_141 == 2 && d->unk_18E == 0 && d->unk_1A9 == 3 - 20 && a->hitstop >= 16 && d->hitstop >= 16,
               "crush: 1A1 %d 141 %d 1A9 %d hs %d/%d", d->unk_1A1, d->unk_141, d->unk_1A9, a->hitstop, d->hitstop);
-        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,shl_slow_ck,ef_gcrush_set,sp_point_set"),
+        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,ef_gcrush_set,super_add,damage_point_set"),
               "crush holes: %s", hole_log);
         /* Guarded shell: hit_flag_set marks the owner +0x194 (-1, or -2 for ATKBOX kind 2). */
         {
@@ -703,6 +719,94 @@ int main(int argc, char **argv) {
             CpSnd_na_vo_Req(0x18F, 8);
             CHECK(!strcmp(hole_log, vital ? "sdRequestN" : "") && announcer_voice == (vital ? 0x8F : -1) &&
                   announcer_priority == (vital ? 8 : -1), "na_vo option %d: %s %d", vital, hole_log, announcer_voice);
+        }
+        hole_allowed = NULL;
+    }
+
+    /* 12. Damage-path effect holes (port/game/fx_holes.c, from the asm): observable writes and callee args. */
+    {
+        PLW *a = &player_work[0], *d = &player_work[1];
+        static PLW owner;
+        u32 sd_elf[26];
+        int i, j, ok;
+
+        /* cam_shake_set (0x145E70): scroll_work +0x4C/+0x4D bytes, +0x58/+0x5A = (s8)shake_time_tbl[lv] (0x3C6910). */
+        CHECK(shake_time_tbl[0] == 2 && shake_time_tbl[3] == 2 && shake_time_tbl[4] == 4 && shake_time_tbl[5] == 4,
+              "shake_time_tbl %d %d %d %d", shake_time_tbl[0], shake_time_tbl[3], shake_time_tbl[4], shake_time_tbl[5]);
+        for (i = 0; i < 6; i++) {
+            memset(scroll_work, 0x55, 0x60);
+            cam_shake_set((u8)i);
+            CHECK(scroll_work[0x4C] == i && scroll_work[0x4D] == 0 && *(s16 *)&scroll_work[0x58] == shake_time_tbl[i] &&
+                  *(s16 *)&scroll_work[0x5A] == shake_time_tbl[i] && scroll_work[0x4B] == 0x55 && scroll_work[0x4E] == 0x55,
+                  "cam_shake_set %d", i);
+        }
+
+        /* pl_hit_tbl_sd (0x2BEB90): the host table has the ELF table's shape (0x395620, entries 0 and 11 equal). */
+        ok = elf_read(elf, 0x395620, sd_elf, sizeof(sd_elf));
+        for (i = 0; ok && i < 26; i++)
+            for (j = 0; j < 26; j++)
+                if ((sd_elf[i] == sd_elf[j]) != (port_hit_sd_tbl[i] == port_hit_sd_tbl[j])) ok = 0;
+        CHECK(ok && port_hit_sd_tbl[0] == port_hit_sd_tbl[11], "hit_sd_tbl shape differs from the ELF");
+        setup(10); hole_allowed = "pl_kick0_sd,pl_guard_sd,pl_punch0_sd"; hole_log[0] = 0;
+        pl_hit_tbl_sd(d, -1); pl_hit_tbl_sd(d, 0xFF); pl_hit_tbl_sd(d, 3); pl_hit_tbl_sd(d, 10); pl_hit_tbl_sd(d, 11);
+        CHECK(!strcmp(hole_log, "pl_kick0_sd,pl_guard_sd,pl_punch0_sd"), "pl_hit_tbl_sd: %s", hole_log);
+
+        /* shl_slow_ck (0x1475A0): only for shells; def +0x182 = 1, owner/def +0x194 = 2/-2 (kind 2) or 1/-1. */
+        setup(10); a->owner = &owner; memset(&owner, 0, sizeof(owner)); hole_allowed = NULL;
+        shl_slow_ck(a, d);
+        CHECK(d->unk_17C[6] == 0 && d->unk_194 == 0 && owner.unk_194 == 0, "shl_slow_ck: non-shell wrote");
+        for (i = 0; i < 3; i++) {
+            setup(10); a->owner = &owner; owner.unk_194 = 0; a->unk_003 = 1; ab.kind = i;
+            shl_slow_ck(a, d);
+            CHECK(d->unk_17C[6] == 1 && owner.unk_194 == (i == 2 ? 2 : 1) && d->unk_194 == (i == 2 ? -2 : -1),
+                  "shl_slow_ck kind %d: 182 %d own %d def %d", i, d->unk_17C[6], owner.unk_194, d->unk_194);
+        }
+
+        /* sp_point_set (0x14BD40): super_add(def->opp, 2n) then damage_point_set(def); KO on either side skips both. */
+        {
+            static const struct { s8 u11, kind, g187; u8 c184, o142; s32 pts; } sp[] = {
+                { 3, 0, 0, 0, 0, 6 }, { -1, 1, 0, 0, 0, 0 }, { 0, 0, -1, 0, 0, 2 }, { 0, 0, 0, 2, 2, 4 },
+                { 0, 0, 0, 1, 0, 4 }, { 0, 0, 0, 1, 1, 8 }, { 0, 0, 0, 1, 2, 12 }, { 0, 0, 0, 1, 3, 0 },
+                { 0, 1, -1, 1, 0, 2 }, { 0, 1, 0, 1, 0, 8 }, { 0, 1, 0, 0, 2, 4 }, { 0, 2, 0, 1, 2, 0 },
+                { 0, 3, -1, 1, 2, 0 }, { 0, 5, -1, 1, 2, 0 },
+            };
+            for (i = 0; i < (int)(sizeof(sp) / sizeof(sp[0])); i++) {
+                setup(10); ab.unk_11 = (u8)sp[i].u11; ab.kind = sp[i].kind; d->unk_187 = sp[i].g187;
+                d->unk_184 = sp[i].c184; a->unk_142 = sp[i].o142; sp_wk = dmpt_wk = NULL; sp_pts = -1;
+                hole_allowed = "super_add,damage_point_set"; hole_log[0] = 0;
+                sp_point_set(d);
+                CHECK(sp_wk == a && sp_pts == sp[i].pts && dmpt_wk == d && !strcmp(hole_log, "super_add,damage_point_set"),
+                      "sp_point_set case %d: pts %d want %d (%s)", i, sp_pts, sp[i].pts, hole_log);
+            }
+            for (i = 0; i < 2; i++) {
+                setup(10); (i ? a : d)->unk_144 = -1; hole_allowed = ""; hole_log[0] = 0;
+                sp_point_set(d);
+                CHECK(!hole_log[0], "sp_point_set KO side %d: %s", i, hole_log);
+            }
+        }
+
+        /* ef_hit_set (0x2C19E0): ef_hit_comn(part, no) sequence at the hit mark, then hit_efct_set. */
+        {
+            static const struct { s8 o0F, kind, s15F, chr; const char *seq; } ef[] = {
+                { 0, 0, 0, 0, "0,0 1,3" },            { 0, 2, 1, 0, "0,2 1,5 2,7 2,6" },
+                { 6, 0, 0, 0, "3,8 3,9 3,10" },        { 7, 1, 0, 0, "2,7 3,11 3,12 3,13" },
+                { 8, 2, 0, 0, "2,7 3,14 3,15 3,16" },  { 0x15, 1, 1, 0, "2,6 3,14 3,15 3,16" },
+                { 9, 1, 0, 0, "0,1 1,4 2,7" },         { 6, 1, 0, 8, "0,1 1,4 2,7" },
+            };
+            for (i = 0; i < (int)(sizeof(ef) / sizeof(ef[0])); i++) {
+                char got[64] = "";
+                setup(10); ab.unk_0F = ef[i].o0F; ab.kind = ef[i].kind; d->unk_15F = ef[i].s15F; a->unk_001 = ef[i].chr;
+                d->hit_mark_x = 123; d->hit_mark_y = -45; efcs = 0; efct_wk = NULL;
+                hole_allowed = "ef_hit_comn,hit_efct_set"; hole_log[0] = 0;
+                ef_hit_set(d);
+                for (j = 0; j < efcs && j < 8; j++) sprintf(got + strlen(got), "%s%d,%d", j ? " " : "", efc[j][0], efc[j][1]);
+                CHECK(!strcmp(got, ef[i].seq) && efc_x == 123 && efc_y == -45 && efct_wk == d,
+                      "ef_hit_set case %d: %s want %s", i, got, ef[i].seq);
+            }
+            /* Opponent char 8 with +0x196 set still takes the special path. */
+            setup(10); ab.unk_0F = 6; a->unk_001 = 8; a->unk_196[0] = 1; efcs = 0;
+            hole_allowed = "ef_hit_comn,hit_efct_set"; ef_hit_set(d);
+            CHECK(efcs == 3 && efc[0][0] == 3 && efc[0][1] == 8, "ef_hit_set char 8 +0x196: %d", efcs);
         }
         hole_allowed = NULL;
     }
