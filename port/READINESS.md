@@ -619,3 +619,14 @@ Smallest executable milestone proposed (not implemented):
 - Makefile: generated sources depend on the Makefile, use explicit (non-pattern) object rules
   and are `.SECONDARY`, so a clean rebuild cannot link a stale object. Check count unchanged,
   **6,634/6,634**. Still orchestration only; not a real frame.
+
+### Session 66p: real plt_move closure in the slice (2026-10-25)
+- src/set_29A050.c (matched plt_move, plt_chg_check, plt_chg, plt_reset, plt_sub_reset, nml_col_set)
+  is linked into slice_dm. Weak host bodies in game/plt_holes.c: fade_col_set (0x29A900) and
+  calc_col_00 (0x29A640), both from the asm. set_col_00..06 and calc_col_01..03 are still holes;
+  tests/plt_test.c installs doubles in set_col_tbl / calc_col_tbl. status_col_tbl is read from the ELF.
+- Host fix in the native copy only: plt_chg_check reads PLW+0x1D8 through a raw PS2-layout struct
+  cast; the Makefile rewrites it to M2C_FIELD (host PLW is 0x638). Without it the 0x1D8 case fails.
+- 34 checks: gates (unk_002, opp +0x1A4), reset path, col for 0x18A 1..6, 15F countdown, 0x1D8
+  clear, dual-palette id 0x2A with pal > 7. slicetest 6,634 -> **6,668/6,668**. A scratch fault
+  (|0x4000 instead of |0x8000) fails 4 checks. plt_move is not yet called from the scheduler copy.
