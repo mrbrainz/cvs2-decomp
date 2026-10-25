@@ -420,6 +420,41 @@ __attribute__((weak)) f32 motion_float_liner(s16 *tbl, s32 t, s32 n) {
     return a + f * ((f32)tbl[i * 2] - a);
 }
 
+/* 0x2C56F0 type01_move: +0x04 0 init, 1 wait on --+0x1E, 2 run (scale +0x48/+0x4C, alpha +0x64..6C = key / 16.0),
+   3 Push_work. i = s8 +0x20 indexes the 2-entry tables at 0x3F1530..0x3F1554 (keyframe pointers, key counts, end time). */
+extern s16 *mot_dataX_tbl[2], *mot_dataY_tbl[2], *mot_dataA_tbl[2];
+extern s8 set06_scl_cnt[2], set06_alp_cnt[2];
+extern u8 set06_time_tbl[2];
+void Push_work(PLW *wk);
+__attribute__((weak)) void type01_move_002C56F0(PLW *wk) {
+    s8 *st = &M2C_FIELD(wk, s8 *, 0x04);
+    s16 *t = &M2C_FIELD(wk, s16 *, 0x1C), *wait = &M2C_FIELD(wk, s16 *, 0x1E);
+    u8 *cnt = &M2C_FIELD(wk, u8 *, 0x8F);
+    s8 i;
+    f32 a;
+    switch (*st) {
+    case 3: Push_work(wk); return;
+    case 0:
+        *st += 1; M2C_FIELD(wk, s8 *, 0x02) = 0; *wait = 0; *cnt = 0;
+        /* fall through */
+    case 1:
+        *t = 0;
+        if (--*wait >= 0) return;
+        *wait = 0; M2C_FIELD(wk, s8 *, 0x02) = 1; *st += 1;
+        /* fall through */
+    case 2:
+        if (*cnt != 9) *cnt += 1;
+        i = M2C_FIELD(wk, s8 *, 0x20);
+        M2C_FIELD(wk, f32 *, 0x48) = (f32)(motion_float_liner(mot_dataX_tbl[i], *t, set06_scl_cnt[i]) / 16.0);
+        M2C_FIELD(wk, f32 *, 0x4C) = (f32)(motion_float_liner(mot_dataY_tbl[i], *t, set06_scl_cnt[i]) / 16.0);
+        a = (f32)(motion_float_liner(mot_dataA_tbl[i], *t, set06_alp_cnt[i]) / 16.0);
+        M2C_FIELD(wk, f32 *, 0x64) = M2C_FIELD(wk, f32 *, 0x68) = M2C_FIELD(wk, f32 *, 0x6C) = a;
+        *t += 1;
+        if (set06_time_tbl[i] < *t) *st = 3;
+        return;
+    }
+}
+
 /* Host name for the task loop step over all chains (the PS2 calls Work_move per chain from game_move_sub etc.). */
 void port_work_step(void) {
     s32 c;

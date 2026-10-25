@@ -117,6 +117,8 @@ static void mv_log(PLW *w) { if (mv_n < 80) mv_seen[mv_n++] = w; }
 static void mv_free(PLW *w) { mv_log(w); Push_work(w); }
 void port_work_reset(void); void set02_mv(PLW *wk); void set02_ef_move(PLW *wk); void ef_ikari_move(PLW *wk);
 u8 set02_set_tbl[0xCC]; u16 particle_num[9]; f32 scale_tbl__243[3]; u8 model_tbl__242[3]; u8 set06_mdl_tbl[2]; u8 model_work[0x140];
+s16 *mot_dataX_tbl[2], *mot_dataY_tbl[2], *mot_dataA_tbl[2]; s8 set06_scl_cnt[2], set06_alp_cnt[2]; u8 set06_time_tbl[2];
+static s16 mot_keys[6][64];
 void ef_ikari_set(PLW *wk, s32 a, s32 b) { if (fx_real) { port_ef_ikari_set(wk, a, b); return; } port_asm_hole("ef_ikari_set"); ikari_wk = wk; ikari_a = a; ikari_b = b; }
 void super_add(PLW *wk, s32 pts); void damage_point_set(PLW *def); void super_calc(PLW *wk, s32 pts); void sp_gauge_up_sub(PLW *wk);
 static s32 efc[8][2]; static int efcs; static s16 efc_x, efc_y; static PLW *efct_wk;
@@ -338,7 +340,9 @@ int main(int argc, char **argv) {
         !elf_read(elf, 0x395A20, particle_num, sizeof(particle_num)) ||
         !elf_read(elf, 0x395A80, scale_tbl__243, sizeof(scale_tbl__243)) ||
         !elf_read(elf, 0x3F1440, model_tbl__242, sizeof(model_tbl__242)) ||
-        !elf_read(elf, 0x3F1550, set06_mdl_tbl, sizeof(set06_mdl_tbl))) {
+        !elf_read(elf, 0x3F1550, set06_mdl_tbl, sizeof(set06_mdl_tbl)) ||
+        !elf_read(elf, 0x3F1548, set06_scl_cnt, 2) || !elf_read(elf, 0x3F154C, set06_alp_cnt, 2) ||
+        !elf_read(elf, 0x3F1554, set06_time_tbl, 2)) {
         printf("slice_dm: cannot read dm_bound_tbl/dm_vector_tbl/hs_timer_tbl from %s\n", elf);
         return 2;
     }
@@ -1035,6 +1039,36 @@ int main(int argc, char **argv) {
         CHECK(motion_float_liner(k, -1, 3) == 10.0f && motion_float_liner(k, 0, 3) == 10.0f &&
               motion_float_liner(k, 2, 3) == 20.0f && motion_float_liner(k, 6, 3) == 14.0f &&
               motion_float_liner(k, 8, 3) == -2.0f && motion_float_liner(k, 99, 3) == -2.0f, "motion_float_liner keys");
+    }
+
+    { /* type01_move (0x2C56F0): keyframe pointers at 0x3F1530/38/40 point into the ELF */
+        extern void type01_move_002C56F0(PLW *wk);
+        extern f32 motion_float_liner(s16 *tbl, s32 t, s32 n);
+        u32 ptr[6];
+        s16 **tb[3] = {mot_dataX_tbl, mot_dataY_tbl, mot_dataA_tbl};
+        s32 j, ok = elf_read(elf, 0x3F1530, ptr, 24), steps = 0;
+        for (j = 0; ok && j < 6; j++) {
+            s32 n = (j / 2 == 2 ? set06_alp_cnt : set06_scl_cnt)[j % 2];
+            ok = n > 0 && n <= 32 && elf_read(elf, ptr[j], mot_keys[j], n * 4);
+            tb[j / 2][j % 2] = mot_keys[j];
+        }
+        CHECK(ok, "type01 tables: ptr %08X cnt %d/%d time %d", ptr[1], set06_scl_cnt[1], set06_alp_cnt[1], set06_time_tbl[1]);
+        if (ok) {
+            PLW *ef;
+            port_work_reset();
+            ef = Pull_work(0, 3, 1);
+            M2C_FIELD(ef, s8 *, 0x20) = 1;
+            M2C_FIELD(ef, s16 *, 0x1E) = 2;
+            ef->move = ef_ikari_move;
+            type01_move_002C56F0(ef); /* state 0 -> 1 -> 2 with wait 0: runs frame 0 */
+            CHECK(M2C_FIELD(ef, s8 *, 0x04) == 2 && M2C_FIELD(ef, s16 *, 0x1C) == 1 &&
+                  M2C_FIELD(ef, f32 *, 0x48) == motion_float_liner(mot_dataX_tbl[1], 0, set06_scl_cnt[1]) / 16.0f &&
+                  M2C_FIELD(ef, f32 *, 0x64) == M2C_FIELD(ef, f32 *, 0x6C), "type01 first frame");
+            while (port_work_live && steps < 1000) { port_work_step(); steps++; }
+            CHECK(port_work_live == 0 && steps == set06_time_tbl[1] + 1, "type01 lifetime %d frames (time %d)",
+                  steps, set06_time_tbl[1]);
+            port_work_reset();
+        }
     }
 
     printf("slice_dm: %d/%d checks passed (sizeof(PLW) host 0x%X, PS2 0x5D0)\n", checks - fails, checks, (unsigned)sizeof(PLW));
