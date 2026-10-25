@@ -104,14 +104,22 @@ void pl_dm1_sd(PLW *wk); void pl_counter_sd(PLW *wk); void pl_all_stop(PLW *wk);
 void CpSnd_na_vo_Req(s32 no, s32 kind);
 /* Effect-path callees still in asm (port/game/fx_holes.c calls them): recording doubles that keep hole logging. */
 static PLW *ikari_wk; static s32 ikari_a, ikari_b;
-void ef_ikari_set(PLW *wk, s32 a, s32 b) { port_asm_hole("ef_ikari_set"); ikari_wk = wk; ikari_a = a; ikari_b = b; }
+/* fx_real: forward to the host bodies in port/game/fx_holes.c (port_<name>) instead of recording. */
+static int fx_real;
+void port_ef_hit_comn(PLW *wk, s16 x, s16 y, s32 part, s32 no); void port_hit_efct_set(PLW *wk, s16 x, s16 y);
+void port_ef_ikari_set(PLW *wk, s32 a, s32 b); s32 hit_combo_check(PLW *wk, s32 kind, s32 i);
+extern PLW port_work_pool[]; extern s32 port_work_limit, port_work_used, port_work_log[][3]; extern s16 port_work_chain_ctr[];
+void port_work_reset(void); void set02_mv(PLW *wk); void set02_ef_move(PLW *wk); void ef_ikari_move(PLW *wk);
+u8 set02_set_tbl[0xCC]; u16 particle_num[9]; f32 scale_tbl__243[3]; u8 model_tbl__242[3]; u8 set06_mdl_tbl[2]; u8 model_work[0x140];
+void ef_ikari_set(PLW *wk, s32 a, s32 b) { if (fx_real) { port_ef_ikari_set(wk, a, b); return; } port_asm_hole("ef_ikari_set"); ikari_wk = wk; ikari_a = a; ikari_b = b; }
 void super_add(PLW *wk, s32 pts); void damage_point_set(PLW *def); void super_calc(PLW *wk, s32 pts); void sp_gauge_up_sub(PLW *wk);
 static s32 efc[8][2]; static int efcs; static s16 efc_x, efc_y; static PLW *efct_wk;
 void ef_hit_comn(PLW *wk, s16 x, s16 y, s32 part, s32 no) {
+    if (fx_real) { port_ef_hit_comn(wk, x, y, part, no); return; }
     port_asm_hole("ef_hit_comn"); efc_x = x; efc_y = y;
     if (efcs < 8) { efc[efcs][0] = part; efc[efcs][1] = no; } efcs++;
 }
-void hit_efct_set(PLW *wk, s16 x, s16 y) { port_asm_hole("hit_efct_set"); efct_wk = wk; }
+void hit_efct_set(PLW *wk, s16 x, s16 y) { if (fx_real) { port_hit_efct_set(wk, x, y); return; } port_asm_hole("hit_efct_set"); efct_wk = wk; }
 extern u8 scroll_work[]; extern s8 shake_time_tbl[];
 extern void (*const port_hit_sd_tbl[26])(PLW *wk);
 void shl_slow_ck(PLW *atk, PLW *def); void sp_point_set(PLW *def); void cam_shake_set(u8 lv);
@@ -319,7 +327,12 @@ int main(int argc, char **argv) {
         !elf_read(elf, 0x3C7FB0, dm_vector_tbl, sizeof(dm_vector_tbl)) ||
         !elf_read(elf, 0x381450, hs_timer_tbl, sizeof(hs_timer_tbl)) ||
         !elf_read(elf, 0x395600, damage_level_tbl__198, sizeof(damage_level_tbl__198)) ||
-        !elf_read(elf, 0x3C6910, shake_time_tbl, 6)) {
+        !elf_read(elf, 0x3C6910, shake_time_tbl, 6) ||
+        !elf_read(elf, 0x3958C0, set02_set_tbl, sizeof(set02_set_tbl)) ||
+        !elf_read(elf, 0x395A20, particle_num, sizeof(particle_num)) ||
+        !elf_read(elf, 0x395A80, scale_tbl__243, sizeof(scale_tbl__243)) ||
+        !elf_read(elf, 0x3F1440, model_tbl__242, sizeof(model_tbl__242)) ||
+        !elf_read(elf, 0x3F1550, set06_mdl_tbl, sizeof(set06_mdl_tbl))) {
         printf("slice_dm: cannot read dm_bound_tbl/dm_vector_tbl/hs_timer_tbl from %s\n", elf);
         return 2;
     }
@@ -504,7 +517,7 @@ int main(int argc, char **argv) {
        real hs_timer_tbl (0x381450) -> shock_set/hit_flag_set (port/game/dm_holes.c, from the asm) -> hit_mark_set
        -> sp_point_set; effect holes run port/game/fx_holes.c bodies. Remaining asm holes are allowed and their call order checked. */
     {
-        static const char *hit_holes = "blocking_ok_ck,jd_ok_ck,Vib_req,Rnd,CpSnd_pl_vo_Req,ef_hit_comn,hit_efct_set,pl_kick0_sd";
+        static const char *hit_holes = "blocking_ok_ck,jd_ok_ck,Vib_req,Rnd,CpSnd_pl_vo_Req,ef_hit_comn,hit_efct_set,pl_kick0_sd,CpSnd_cm_vo_Req";
         static const char *grd_holes = "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,gc_ctr_set,"
                                        "ef_guard_set,pl_guard_sd,ef_gcrush_set";
         PL_FRAME fr;
@@ -541,7 +554,7 @@ int main(int argc, char **argv) {
         /* Hit with spark/sound/shake: those effect holes run in hit_mark_sub order. */
         DSETUP(10, 0); ab.shake = 1; ab.unk_14 = 0; ab.unk_0F = 3;
         hole_allowed = hit_holes; dm_data_set(a, d);
-        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req," DM1_CLASS0 ",ef_hit_comn,ef_hit_comn,hit_efct_set,pl_kick0_sd") &&
+        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req," DM1_CLASS0 ",ef_hit_comn,ef_hit_comn,hit_efct_set,CpSnd_pl_vo_Req,CpSnd_cm_vo_Req") && /* pl_kick0_sd matched: pl_all_stop voice + cm voice 4 */
               scroll_work[0x4C] == 1 && *(s16 *)&scroll_work[0x58] == shake_time_tbl[1],
               "hit fx holes: %s", hole_log);
 
@@ -747,9 +760,9 @@ int main(int argc, char **argv) {
             for (j = 0; j < 26; j++)
                 if ((sd_elf[i] == sd_elf[j]) != (port_hit_sd_tbl[i] == port_hit_sd_tbl[j])) ok = 0;
         CHECK(ok && port_hit_sd_tbl[0] == port_hit_sd_tbl[11], "hit_sd_tbl shape differs from the ELF");
-        setup(10); hole_allowed = "pl_kick0_sd,pl_guard_sd,pl_punch0_sd"; hole_log[0] = 0;
+        setup(10); hole_allowed = "pl_kick0_sd,pl_guard_sd,pl_punch0_sd,CpSnd_cm_vo_Req,CpSnd_pl_vo_Req"; hole_log[0] = 0;
         pl_hit_tbl_sd(d, -1); pl_hit_tbl_sd(d, 0xFF); pl_hit_tbl_sd(d, 3); pl_hit_tbl_sd(d, 10); pl_hit_tbl_sd(d, 11);
-        CHECK(!strcmp(hole_log, "pl_kick0_sd,pl_guard_sd,pl_punch0_sd"), "pl_hit_tbl_sd: %s", hole_log);
+        CHECK(!strcmp(hole_log, "CpSnd_pl_vo_Req,CpSnd_cm_vo_Req,pl_guard_sd,CpSnd_pl_vo_Req,CpSnd_cm_vo_Req"), "pl_hit_tbl_sd: %s", hole_log);
 
         /* shl_slow_ck (0x1475A0): only for shells; def +0x182 = 1, owner/def +0x194 = 2/-2 (kind 2) or 1/-1. */
         setup(10); a->owner = &owner; memset(&owner, 0, sizeof(owner)); hole_allowed = NULL;
@@ -901,6 +914,77 @@ int main(int argc, char **argv) {
         setup(10); a->unk_1E9 = 0; a->unk_1E2 = 200; hole_log[0] = 0; sp_gauge_up_sub(a);
         CHECK(a->unk_1E2 == 200 && !hole_log[0], "sp_gauge_up_sub other grooves");
         hole_allowed = NULL;
+    }
+
+    /* Effect spawners (port/game/fx_holes.c): host Pull_work pool + ef_hit_comn / hit_efct_set / ef_ikari_set. */
+    {
+        PLW *a = &player_work[0], *d = &player_work[1], *ef;
+        s32 kind, combo, i, j, n, want, k;
+
+        setup(10); fx_real = 1; port_work_limit = 64;
+        d->unk_001 = 5; d->unk_548 = 1;
+        CHECK(particle_num[0] > 0 && scale_tbl__243[0] > 0.0f && scale_tbl__243[0] < 16.0f,
+              "particle_num[0] %d scale %f: wrong tables?", particle_num[0], scale_tbl__243[0]);
+        /* ef_hit_comn: every set02_set_tbl row, no == 3 -> +0x20 = 1. */
+        for (k = 0; k < 17; k++) {
+            u8 *t = &set02_set_tbl[k * 12];
+            port_work_reset(); port_ef_hit_comn(d, 100, -20, 2, k); ef = &port_work_pool[0];
+            CHECK(port_work_used == 1 && port_work_log[0][0] == 0 && port_work_log[0][1] == 3 && port_work_log[0][2] == 0 &&
+                  port_work_chain_ctr[3] == 1 && ef->unk_003 == 3 && ef->move == set02_mv && ef->owner == d &&
+                  ef->unk_001 == 5 && ef->unk_08C == 1 && ef->unk_023 == 2 && ef->unk_020 == (k == 3 ? 1 : k) &&
+                  ef->step == (s8)t[0] && ef->unk_088 == *(s16 *)t && M2C_FIELD(ef, s8 *, 0x24) == (s8)t[2] &&
+                  M2C_FIELD(ef, s8 *, 0x8B) == (s8)t[3] && ef->unk_048 == *(f32 *)(t + 4) &&
+                  M2C_FIELD(ef, f32 *, 0x4C) == *(f32 *)(t + 8) && ef->unk_02C == &model_work[0x20] &&
+                  ef->pos_x == 100 && ef->pos_y == -20 && ef->disp_flags == 0x440 && M2C_FIELD(ef, f32 *, 0x50) == 1.0f &&
+                  M2C_FIELD(ef, f32 *, 0x64) == 1.0f && M2C_FIELD(ef, f32 *, 0x6C) == 1.0f &&
+                  M2C_FIELD(ef, s8 *, 0x26) == 4 && M2C_FIELD(ef, s8 *, 0x27) == 1, "ef_hit_comn no %d", k);
+        }
+        port_work_reset(); port_work_limit = 0; port_ef_hit_comn(d, 0, 0, 0, 0);
+        CHECK(port_work_used == 0, "ef_hit_comn on an empty pool");
+        port_work_limit = 64;
+
+        /* hit_efct_set: kinds 0..3 (3 -> 1) x combo 0..5; counts from particle_num, min 1 once combo >= 3. */
+        for (kind = 0; kind < 4; kind++) for (combo = 0; combo < 6; combo++) {
+            s32 kk = kind == 3 ? 1 : kind, ok = 1;
+            ab.kind = kind; d->unk_184 = combo; port_work_reset();
+            port_hit_efct_set(d, 30, 40);
+            for (want = 0, i = 0; i < 3; i++) {
+                n = particle_num[kk * 3 + i];
+                if (combo >= 3) n = n - combo > 0 ? n - combo : 1;
+                CHECK(hit_combo_check(d, kind == 3 ? 1 : kind, i) == n, "hit_combo_check %d/%d/%d", kind, combo, i);
+                for (j = 0; j < n; j++, want++) {
+                    ef = &port_work_pool[want];
+                    ok &= ef->unk_020 == i && ef->unk_021 == j && ef->move == set02_ef_move && ef->owner == d &&
+                          ef->unk_088 == model_tbl__242[kk] && M2C_FIELD(ef, s8 *, 0x24) == 5 && ef->pos_x == 30 &&
+                          ef->vel_x == 30 && ef->pos_y == 40 && ef->vel_y == 40 && ef->unk_048 == scale_tbl__243[i] &&
+                          M2C_FIELD(ef, f32 *, 0x4C) == scale_tbl__243[i] && ef->disp_flags == 0x440 &&
+                          ef->unk_0A8[0] == 0x10 && ef->unk_0A8[3] == 0x10 && ef->unk_0A8[4] == 0;
+                }
+            }
+            CHECK(port_work_used == want && ok, "hit_efct_set kind %d combo %d: %d works, want %d, fields %d",
+                  kind, combo, port_work_used, want, ok);
+        }
+        /* Exhaustion mid-loop: the whole spawn stops at the first NULL. */
+        ab.kind = 0; d->unk_184 = 0; port_work_reset(); port_work_limit = 2; port_hit_efct_set(d, 0, 0);
+        CHECK(port_work_used == 2, "hit_efct_set exhaustion: %d", port_work_used);
+
+        /* ef_ikari_set: (0,0..5) then (1,0); +0x42 = wk +0x42 -/+ b by wk +0xAC & 0x8000. */
+        for (k = 0; k < 2; k++) {
+            setup(10); fx_real = 1; port_work_limit = 64; port_work_reset();
+            a->pos_x = 200; a->pos_y = 50; a->dir = 1; M2C_FIELD(a, u16 *, 0xAC) = k ? 0x8001 : 0x7FFF;
+            ef_ikari_set(a, 3, 0x40);
+            CHECK(port_work_used == 7, "ef_ikari_set works %d", port_work_used);
+            for (i = 0; i < 7; i++) {
+                ef = &port_work_pool[i];
+                CHECK(ef->unk_020 == (i == 6) && ef->unk_021 == (i == 6 ? 0 : i) && ef->move == ef_ikari_move &&
+                      ef->unk_088 == set06_mdl_tbl[i == 6] && ef->vel_x == 3 && ef->vel_y == 0x40 && ef->pos_x == 203 &&
+                      ef->pos_y == (k ? 50 - 0x40 : 50 + 0x40) && ef->dir == 1 && ef->unk_048 == 1.0f &&
+                      M2C_FIELD(ef, s16 *, 0xAC) == 0 && ef->disp_flags == 0x440, "ef_ikari_set flip %d part %d", k, i);
+            }
+        }
+        port_work_reset(); port_work_limit = 3; ef_ikari_set(a, 0, 0);
+        CHECK(port_work_used == 3, "ef_ikari_set exhaustion: %d", port_work_used);
+        port_work_limit = 64; fx_real = 0;
     }
 
     printf("slice_dm: %d/%d checks passed (sizeof(PLW) host 0x%X, PS2 0x5D0)\n", checks - fails, checks, (unsigned)sizeof(PLW));

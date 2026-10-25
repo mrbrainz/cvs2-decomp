@@ -358,3 +358,11 @@ bodies**; the one shared blocker is the effect-work allocator `Pull_work` (0x2D8
   like pl_hit_tbl_sd's table. `model_work` (0x49D6A0) is only taken by address.
 - Next (implementation session): weak `Pull_work` host pool + the three bodies + tests on combo counts 0..5 per kind
   and pool exhaustion. UNVERIFIED: what `Pull_work_jmp__111[0]` links (chain insert order) beyond setting +0x03.
+- **Implemented (session 53b, 2026-10-25)** in port/game/fx_holes.c: weak `Pull_work` host pool (64 PLWs,
+  `port_work_limit` for exhaustion tests, `port_work_log` capture, per-chain counter; the chain link is not modelled),
+  weak `hit_combo_check` and `ef_mark_comn_002C5330`, and `port_ef_hit_comn` / `port_hit_efct_set` / `port_ef_ikari_set`
+  behind weak wrappers (slice_dm keeps recording doubles and forwards to the bodies when `fx_real` is set). Move
+  callbacks are stored as opaque pointers to their hole stubs. Tables read from the ELF by tests/slice_dm.c.
+  Tests: every set02_set_tbl row, kinds 0..3 x combo 0..5, ikari facing flip, exhaustion mid-loop. Stun not tested.
+  Host hazard seen: newly matched `pl_*_sd(s32 arg0)` take a PLW * as s32 (truncated on 64-bit); harmless while
+  it only reaches the CpSnd_cm_vo_Req hole.

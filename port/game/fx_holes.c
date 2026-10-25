@@ -5,6 +5,8 @@
    Callees that are still asm (ef_hit_comn, hit_efct_set, ef_ikari_set, most pl_*_sd) stay holes. */
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
+#include <string.h>
 
 void ef_hit_comn(PLW *wk, s16 x, s16 y, s32 part, s32 no);
 void hit_efct_set(PLW *wk, s16 x, s16 y);
@@ -229,3 +231,176 @@ __attribute__((weak)) void ef_hit_set(PLW *wk) {
     }
     hit_efct_set(wk, x, y);
 }
+
+/* ---- Effect spawners (Session 53 survey, port/READINESS.md section 6). ----
+   Bodies are port_<name> so tests can reach them past the recording doubles in tests/slice_dm.c; the weak
+   <name> wrappers at the end forward to them. */
+
+/* 0x2D8160 (pull): host pool behind Pull_work(a0, chain, kind). The PS2 pops a 0x140-byte work off the
+   Work_free_top list (NULL when Work_free_ctr is 0), bumps Work_chain_ctr[chain], memsets it, stores chain at
+   +0x03 and links it through Pull_work_jmp__111[kind]. Host: a fixed array of PLW (effects are PLWs too),
+   cleared whole, +0x03 = chain, a per-chain counter, and a capture log for tests. The chain link itself is not
+   modelled (UNVERIFIED what Pull_work_jmp__111 inserts where); the task loop that would walk it does not exist yet. */
+#define PORT_WORK_MAX 64
+PLW port_work_pool[PORT_WORK_MAX];
+s32 port_work_limit = PORT_WORK_MAX;    /* tests lower it to force exhaustion */
+s32 port_work_used;                     /* works handed out since port_work_reset */
+s16 port_work_chain_ctr[16];            /* host Work_chain_ctr (s16 per chain, 0x2D81C0) */
+s32 port_work_log[PORT_WORK_MAX][3];    /* (a0, chain, kind) per successful pull */
+
+void port_work_reset(void) {
+    port_work_used = 0;
+    memset(port_work_chain_ctr, 0, sizeof(port_work_chain_ctr));
+}
+
+__attribute__((weak)) void *Pull_work(s32 a0, s32 chain, s32 kind) {
+    PLW *ef;
+
+    if (port_work_used >= port_work_limit || port_work_used >= PORT_WORK_MAX) return NULL;
+    ef = &port_work_pool[port_work_used];
+    port_work_log[port_work_used][0] = a0;
+    port_work_log[port_work_used][1] = chain;
+    port_work_log[port_work_used][2] = kind;
+    port_work_used++;
+    port_work_chain_ctr[(u8)chain & 0xF]++;
+    memset(ef, 0, sizeof(*ef));
+    ef->unk_003 = chain;
+    return ef;
+}
+
+/* Move routines are still asm: the spawners store their addresses as opaque pointers (only an effect task loop
+   would call them). model_work (0x49D6A0) is only taken by address. */
+void set02_mv(PLW *wk);
+void set02_ef_move(PLW *wk);
+void ef_ikari_move(PLW *wk);
+extern u8 model_work[];
+extern u8 set02_set_tbl[];      /* 0x3958C0: 17 x 12 bytes {s8/s16 model, s8 +2, s8 +3, f32 sx, f32 sy} */
+extern u16 particle_num[];      /* 0x395A20: [kind 0..2][i 0..2] particle counts */
+extern f32 scale_tbl__243[];    /* 0x395A80: scale per particle size i */
+extern u8 model_tbl__242[];     /* 0x3F1440: model per kind */
+extern u8 set06_mdl_tbl[];      /* 0x3F1550: model per ikari part */
+
+/* Common tail of the three spawners: +0x50/+0x64/+0x68/+0x6C = 1.0f, +0xAC = 0, +0x26 = 4, +0x27 = 1,
+   +0x28 |= 0x440 (+0x28 was cleared first). */
+static void ef_common_tail(PLW *ef) {
+    M2C_FIELD(ef, f32 *, 0x50) = 1.0f;
+    M2C_FIELD(ef, s16 *, 0xAC) = 0;
+    ef->disp_flags |= 0x400;
+    M2C_FIELD(ef, f32 *, 0x6C) = 1.0f;
+    M2C_FIELD(ef, f32 *, 0x68) = 1.0f;
+    M2C_FIELD(ef, f32 *, 0x64) = 1.0f;
+    M2C_FIELD(ef, s8 *, 0x26) = 4;
+    M2C_FIELD(ef, s8 *, 0x27) = 1;
+    ef->disp_flags |= 0x40;
+}
+
+/* Header shared by the spawners: move, owner, +0x01 char id, +0x8C player slot, +0x28 = 0. */
+static void ef_head(PLW *ef, PLW *wk, void (*mv)(PLW *)) {
+    ef->move = mv;
+    ef->owner = wk;
+    ef->unk_001 = wk->unk_001;
+    ef->unk_08C = (s8)wk->unk_548;
+    ef->disp_flags = 0;
+}
+
+/* 0x2C20B0 (ef_2C19E0): one hit spark. +0x23 = part, +0x20 = no (3 -> 1), from set02_set_tbl[no] (stride 12):
+   +0x07 = (s8)byte 0, +0x88 = s16 at 0, +0x24 = byte 2, +0x8B = byte 3, +0x48/+0x4C = f32 at +4/+8;
+   +0x2C = &model_work[0x20], +0x3E = x, +0x42 = y. */
+void port_ef_hit_comn(PLW *wk, s16 x, s16 y, s32 part, s32 no) {
+    PLW *ef = Pull_work(0, 3, 0);
+    u8 *t;
+
+    if (ef == NULL) return;
+    t = &set02_set_tbl[no * 12];
+    ef_head(ef, wk, set02_mv);
+    ef->unk_023 = part;
+    ef->unk_020 = no;
+    if (ef->unk_020 == 3) ef->unk_020 = 1;
+    ef->step = (s8)t[0];
+    ef->unk_088 = *(s16 *)t;
+    ef->unk_02C = &model_work[0x20];
+    M2C_FIELD(ef, s8 *, 0x24) = (s8)t[2];
+    M2C_FIELD(ef, s8 *, 0x8B) = (s8)t[3];
+    M2C_FIELD(ef, s16 *, 0x3E) = x;
+    M2C_FIELD(ef, s16 *, 0x42) = y;
+    ef->unk_048 = *(f32 *)(t + 4);
+    M2C_FIELD(ef, f32 *, 0x4C) = *(f32 *)(t + 8);
+    ef_common_tail(ef);
+}
+
+/* 0x2C2970: particle_num[kind][i]; at combo (+0x184, u8) >= 3 it is table - combo, at least 1. */
+__attribute__((weak)) s32 hit_combo_check(PLW *wk, s32 kind, s32 i) {
+    s32 combo = (u8)wk->unk_184;
+    s32 n = particle_num[(u8)kind * 3 + (u8)i];
+
+    if (combo < 3) return n;
+    n -= combo;
+    return n > 0 ? n : 1;
+}
+
+/* 0x2C27C0: kind = hit ATKBOX +0x13 (3 -> 1); for size i 0..2 spawns hit_combo_check(wk, kind, i) particles:
+   +0x20 = i, +0x21 = j, +0x88 = model_tbl__242[kind], +0x24 = 5, +0x3E/+0x90 = x, +0x42/+0x94 = y,
+   +0x48/+0x4C = scale_tbl__243[i], +0xA8..+0xAB = 0x10. A NULL Pull_work ends the whole spawn. */
+void port_hit_efct_set(PLW *wk, s16 x, s16 y) {
+    s32 kind = wk->hit_atk->kind;
+    s32 i, j, n;
+    PLW *ef;
+
+    if (kind == 3) kind = 1;
+    for (i = 0; i < 3; i++) {
+        n = hit_combo_check(wk, kind, i);
+        for (j = 0; j < n; j++) {
+            if ((ef = Pull_work(0, 3, 0)) == NULL) return;
+            ef_head(ef, wk, set02_ef_move);
+            ef->unk_020 = i;
+            ef->unk_021 = j;
+            ef->unk_088 = model_tbl__242[kind];
+            ef->unk_02C = &model_work[0x20];
+            M2C_FIELD(ef, s8 *, 0x24) = 5;
+            M2C_FIELD(ef, s16 *, 0x3E) = x;
+            ef->vel_x = x;
+            M2C_FIELD(ef, s16 *, 0x42) = y;
+            ef->vel_y = y;
+            ef->unk_048 = scale_tbl__243[i];
+            M2C_FIELD(ef, f32 *, 0x4C) = scale_tbl__243[i];
+            ef_common_tail(ef);
+            memset(ef->unk_0A8, 0x10, 4);
+        }
+    }
+}
+
+/* 0x2C5330: one ikari (rage) mark part: +0x20 = p, +0x21 = q, +0x88 = set06_mdl_tbl[p], +0x24 = 0,
+   +0x90/+0x94 = a/b, +0x3E = wk+0x3E + a, +0x42 = wk+0x42 - b when wk+0xAC & 0x8000 else + b,
+   +0x48/+0x4C = 1.0f, +0xA4 = wk+0xA4. */
+__attribute__((weak)) void ef_mark_comn_002C5330(PLW *wk, s32 a, s32 b, s32 p, s32 q) {
+    PLW *ef = Pull_work(0, 3, 0);
+    s16 sa = a, sb = b;
+
+    if (ef == NULL) return;
+    ef_head(ef, wk, ef_ikari_move);
+    ef->unk_020 = p;
+    ef->unk_021 = q;
+    ef->unk_088 = set06_mdl_tbl[ef->unk_020];
+    ef->unk_02C = &model_work[0x20];
+    M2C_FIELD(ef, s8 *, 0x24) = 0;
+    ef->vel_x = sa;
+    ef->vel_y = sb;
+    M2C_FIELD(ef, s16 *, 0x3E) = M2C_FIELD(wk, s16 *, 0x3E) + sa;
+    if (M2C_FIELD(wk, u16 *, 0xAC) & 0x8000) M2C_FIELD(ef, s16 *, 0x42) = M2C_FIELD(wk, s16 *, 0x42) - sb;
+    else M2C_FIELD(ef, s16 *, 0x42) = M2C_FIELD(wk, s16 *, 0x42) + sb;
+    ef->unk_048 = 1.0f;
+    M2C_FIELD(ef, f32 *, 0x4C) = 1.0f;
+    ef->dir = wk->dir;
+    ef_common_tail(ef);
+}
+
+/* 0x2C5250: seven parts, (p, q) = (0, 0..5) then (1, 0). */
+void port_ef_ikari_set(PLW *wk, s32 a, s32 b) {
+    s32 q;
+
+    for (q = 0; q < 6; q++) ef_mark_comn_002C5330(wk, a, b, 0, q);
+    ef_mark_comn_002C5330(wk, a, b, 1, 0);
+}
+__attribute__((weak)) void ef_hit_comn(PLW *wk, s16 x, s16 y, s32 part, s32 no) { port_ef_hit_comn(wk, x, y, part, no); }
+__attribute__((weak)) void hit_efct_set(PLW *wk, s16 x, s16 y) { port_hit_efct_set(wk, x, y); }
+__attribute__((weak)) void ef_ikari_set(PLW *wk, s32 a, s32 b) { port_ef_ikari_set(wk, a, b); }

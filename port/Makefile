@@ -120,7 +120,7 @@ clean:
 # Shadow plw.h/m2c.h (tools/host_headers.py) drop the PS2 offset checks and map M2C_FIELD offsets
 # on PLW * to host offsets; tools/hole_stubs.py stubs every INCLUDE_ASM hole the slice links against.
 NATIVE_INC    := $(BUILD)/hostinc
-NATIVE_CFLAGS := -std=gnu89 -w -fno-builtin -fcommon -fwrapv -O1 -g -I$(NATIVE_INC) -I../include -Iinclude -include include/host_compat.h
+NATIVE_CFLAGS := -std=gnu89 -w -Wno-error=int-conversion -fno-builtin -fcommon -fwrapv -O1 -g -I$(NATIVE_INC) -I../include -Iinclude -include include/host_compat.h
 SLICE_DM_OBJS := $(BUILD)/native/dm.o $(BUILD)/native/pl_266FC0.o $(BUILD)/native/pl_2BD270.o $(BUILD)/native/slice_dm.o $(BUILD)/native/plw_offmap.o \
                  $(BUILD)/native/game/dm_holes.o $(BUILD)/native/game/nando_holes.o $(BUILD)/native/game/fx_holes.o
 
