@@ -18,13 +18,13 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 
 ## Status (update at the end of every session)
 - Keep this section to ~5 short lines of current state. Per-session findings go in docs/HISTORY.md and the area docs, not here.
-- Matching: byte-identical build. **6,810 INCLUDE_ASM left** of 11,889 functions (~42.7%). Hand matches: STATUS.md; bulk: tools/automatch.py (NOTES "Batch matching").
+- Matching: byte-identical build. **6,801 INCLUDE_ASM left** of 11,889 functions (~42.8%). Hand matches: STATUS.md; bulk: tools/automatch.py (NOTES "Batch matching").
 - Mechanics/Data: hit/guard/stun, inputs, grooves, CPU AI, special/super gates, throws, walk ops documented (docs/mechanics.md, docs/chardata.md). Frame data: `tools/framedata.py export --json`, 2,804 moves (Yuri/Iori super last-hit adv incl. Safe Fall / Tactical Recovery, session 52); viewer artifact private v13 (Safe Fall / Tactical Recovery, session 52d). Runtime traces via tools/ee_interp.py.
 - Port: all flib shims done and tested on real data (s53: fan fog residual is not from the matrices, FLIB "Session 53"); `make -C port slicetest` 3,771/3,771 (effect spawners + host Pull_work pool, s53b); `make -C port nativeall` builds all 570 TUs. Unverified: real weighted draws. No boot path yet (port/READINESS.md section 6).
 - Last updated: 2026-10-25. Detail archived in docs/HISTORY.md "Status archive 2026-10-25".
 
 ## Next (top 5; one line each, detail in the named doc)
-1. Match: ~59 failfix rows left (arity, pointer/char* conversions; BYTE: only pl2f_nml_k00 branch threading); then hit_back_sub, diff 3-8 classes. NOTES "Batch matching", try/s37_rest.log.
+1. Match: ~50 failfix rows left (pointer/array required, char*/short*/int* conversions; BYTE: pl2f_nml_k00 branch threading); then hit_back_sub, diff 3-8 classes. NOTES "Batch matching", try/s37_rest.log.
 2. Port feasibility: read-only survey of static recompilation (PS2Recomp-style) + boot call graph to a first title frame.
 3. Port: validate a weighted/toon draw, context-2 ramp, mixed-scene depth (port/FLIB.md); effect task loop for spawned works (READINESS s53).
 4. PLW cleanup after matching pauses: M2C_FIELD -> members, 0x3C0-0x3FF unions, byte-identical.
@@ -44,14 +44,14 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 ## Ownership (claim before editing; one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | Claude Opus 5.5 s52d 2026-10-25 | claimed |
+| Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
 | Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |
 | Port | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | – | free |
 | Port | Port 3D | port/shims/host_clay.c, host_motion.c | – | free |
 | Port | Port audio | port/shims/host_snd.c | – | free |
-| Port | Port game slice / build | port/game/, port/tools/, port/Makefile | – | free |
+| Port | Port game slice / build | port/game/, port/tools/, port/Makefile | Claude Opus 5.5 s53c 2026-10-25 | claimed |
 | Data | Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, em_dump.py, docs/assets.md | – | free |
 Set Owner to `model/session name + date`, Status to `claimed`; reset to `–`/`free` when committed. Read-only work needs no claim.
 
