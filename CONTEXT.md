@@ -19,7 +19,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 ## Status (update at the end of every session)
 - Matching: byte-identical build. **6,962 INCLUDE_ASM left** (`git grep -c INCLUDE_ASM -- src`, summed). Hand-matched list: STATUS.md. Bulk matching: tools/automatch.py (NOTES "Batch matching").
 - Mechanics RE: hit/guard/stun pipeline, input words, grooves (complete), CPU AI script interpreter + difficulty, special/super gates, meter conds, attack words, evade classes, walk ops (docs/mechanics.md; em_dump.py labels moves). Frame data: `tools/framedata.py export --json` (2,360 moves), viewer artifact (private, Claude).
-- Port: flib shims for memory/files/math/pad/memcard/render/textures/2D draw (+fog)/sprite sets/clay+VU1 (all variants incl. specular pass 2)/motion sets/audio are done and tested on real data. Native game C: `make -C port slicetest` runs src/dm.c + src/pl_266FC0.c on arm64. No boot path yet; ~7k functions are still asm (trap stubs in the port). See port/READINESS.md section 6.
+- Port: flib shims for memory/files/math/pad/memcard/render/textures/2D draw (+fog)/sprite sets/clay+VU1 (all variants incl. specular pass 2)/motion sets/audio are done and tested on real data. Native game C: `make -C port slicetest` runs src/dm.c + src/pl_266FC0.c on arm64 (dm_data_set end to end, 1,361 checks); `make -C port nativeall` compiles all 570 TUs natively (tools/live_args.py fixes live-$a0 0-arg calls). No boot path yet; ~7k functions are still asm (trap stubs in the port). See port/READINESS.md section 6.
 - Last updated: 2026-10-25.
 
 ## Next (top 5)
@@ -43,7 +43,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | – | free |
 | Port 3D | port/shims/host_clay.c, host_motion.c | Claude Opus 5.5 2026-10-25 | claimed |
 | Port audio | port/shims/host_snd.c | – | free |
-| Port game slice / build | port/game/, port/tools/, port/Makefile | Claude Opus 5.5 2026-10-25 | claimed |
+| Port game slice / build | port/game/, port/tools/, port/Makefile | – | free |
 | Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, em_dump.py, docs/assets.md | – | free |
 Set Owner to `model/session name + date`, Status to `claimed`; reset to `–`/`free` when committed. Read-only work needs no claim.
 

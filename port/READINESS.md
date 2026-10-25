@@ -202,8 +202,22 @@ flags; kind 2, 0x1A2, Sys+0x12E = 13 refuse; training auto-guard 8 crouch-guards
 hole), and `dm_rate_set` for every (0x18B, kind) pair of the real `dm_bound_tbl`/`dm_vector_tbl` (0x3C7E80 /
 0x3C7FB0; x mirrored by 0x185; 277 upward launches with negative gravity): 1,042/1,042 pass. The two TUs
 leave 108 function holes and 49 asm-data symbols. `hit_back_sub` (stun length) is still asm, so stun timing can't run yet.
-Not run on purpose: `pl_sleep_set` calls `sleep_param_set()` with no args, and natively the callee reads a garbage `wk`.
-On the PS2 the live $a0 makes it work (the pl27/pl2d class below; it compiles here because the call precedes the prototype).
+`pl_sleep_set` (calls `sleep_param_set()` with no args, live $a0 on the PS2) now runs: see "Live-$a0 calls" below.
+Slice 3 (2026-10-25, same test): `dm_data_set` end to end: `damage_set` (parry/JD holes return 0) -> hit
+(`no_guard_sub`) or guard (`grd_enable_ck`, guard-crush meter +0x1A9 loses g - g/2 with g = level & 0x7F; crush
+sets +0x1A1, +0x141 = 2, hitstop >= 16) -> `calc_main` -> `hs_timer_set` on the real `hs_timer_tbl` (0x381450) ->
+`shock_set` / `hit_flag_set` -> `hit_mark_set` -> `sp_point_set`, for all 128 levels on hit and 15 on guard, plus
+shells (owner +0x194 = -1/-2). The remaining holes on the path are allowed and their call order checked
+(`hole_allowed` takes a comma list, `hole_log` records order). `hit_flag_set` (0x147620) and `shock_set` (0x14AD20)
+are host bodies transcribed from the asm in `port/game/dm_holes.c`, weak so matched game C replaces them.
+Total 1,361/1,361. Still holes on the path: `no_guard_set` (hit reaction), `blocking_*`/`jd_*`, `sp_point_set`,
+`shl_slow_ck`, `gc_ctr_set`, `auto_grd_time_set`, effects/sound. `hit_back_sub` still asm (stun 12/17/21 check pending).
+
+Live-$a0 calls: `port/tools/live_args.py` copies each TU to `build/native/src/` and rewrites `f()` to
+`f(<first parameter of the enclosing function>)` when f is defined anywhere in src/ with >= 1 parameter
+(`--scan`: 895 sites, top callees pl_to_normal 142, pl_rate_add 130, pl_jump_sub 107, pl_to_sit 25). 67 sites
+follow another call in the same body (flagged `clobbered`; the ones checked are on a different branch, so
+$a0 is still the first parameter). `#line` keeps diagnostics on ../src. `make nativeall` compiles all 570 TUs natively.
 
 Why native 64-bit and not i686: the existing report build targets i686 ELF objects, which macOS can't link
 or run. Running them needs Docker (colima is installed but stopped; an i686/amd64 Linux image would
@@ -228,9 +242,9 @@ Build pieces (nothing in src/ or include/ is edited):
 ### Blockers measured over all 570 TUs (native 64-bit compile with the shadow headers)
 | Class | Count | Effect / fix |
 |---|--:|---|
-| TUs that fail to compile | 2 (pl27, pl2d) | `pl_to_sit()` called with 0 args against a 1-arg prototype: MWCC accepted it because the asm passes the live `$a0` (= wk). Same "trimmed-arg relies on live $aN" class as automatch `trim_args`/`add_wk_arg`. Fix in the build: a per-TU `-D` shim, or pass `wk` once the src is cleaned up. |
-| pointer <-> int casts | 2,473 warnings in 158 TUs (832 int->ptr, 716 int->void*, 806 ptr->int, 119 void*->int) | pointers stored in `s32` (m2c `(s32)`/`(void *)` casts, shells `owner = arg0` before session 13 retypes). Silent truncation on 64-bit. Needs source cleanup (retype to pointers) or an i686 build. |
-| M2C_FIELD | 2,940 lines; bases: `argN` 2,136, `temp_vN` 353, `Sys` 277, `wk` 267, `aN` 105, `temp_sN` 71, `kb` 71 | Only bases typed `PLW *` are remapped. `Sys` is safe (SYS has no pointers). Untyped bases (`argN`/`temp_*` as void*/s32) that are really PLW keep PS2 offsets: wrong past 0x010 on 64-bit. tools/plw_type.py retyping (sessions 13-15) is the fix; the i686 route avoids it. |
-| INCLUDE_ASM holes | 7,062 in src; dm.c slice needs 50 | each is a trap stub; a slice is runnable when its tested paths avoid them. The report build's section 1 ranks the most-called holes. |
+| TUs that fail to compile | 0 (was 2: pl27, pl2d) | `pl_to_sit()` with 0 args against a 1-arg prototype (live `$a0` = wk on the PS2). Fixed in the build by tools/live_args.py (895 trimmed-arg sites get the first parameter); `make nativeall` 570/570 (2026-10-25). |
+| pointer <-> int casts | 2,042 warnings in 150 TUs (688 int->ptr, 595 int->void*, 670 ptr->int, 107 void*->int; 2026-10-25, `-Wno-error` so no TU stops early; was 2,473/158) | pointers stored in `s32` (m2c `(s32)`/`(void *)` casts, shells `owner = arg0` before session 13 retypes). Silent truncation on 64-bit. Needs source cleanup (retype to pointers) or an i686 build. |
+| M2C_FIELD | 2,957 lines (2026-10-25; was 2,940); bases: `argN` 2,163, `temp_vN` 360, `Sys` 290, `wk` 290, `aN` 105, `kb` 82, `temp_sN` 76 | Only bases typed `PLW *` are remapped. `Sys` is safe (SYS has no pointers). Untyped bases (`argN`/`temp_*` as void*/s32) that are really PLW keep PS2 offsets: wrong past 0x010 on 64-bit. tools/plw_type.py retyping (sessions 13-15) is the fix; the i686 route avoids it. |
+| INCLUDE_ASM holes | 6,962 in src (2026-10-25, working tree incl. the matching session's uncommitted applies); dm.c + pl_266FC0.c slice links 106 function / 43 data holes, 2 host-bodied (port/game/) | each is a trap stub; a slice is runnable when its tested paths avoid them. The report build's section 1 ranks the most-called holes. |
 | gp-relative globals | no host issue | MWCC `-G` only changes addressing. The issue is data owned by asm `.data` (1,985 in port_report section 3): a slice must define it (as slice_dm.c does) or load it from the ELF. Sized `extern u8 X[]` views of typed tables (session 4) need the real type when the host reads them as non-bytes. |
 | Implicit-int callees / unprototyped calls | (no errors in 568 TUs) | clang gnu89 accepts them. On 64-bit, a pointer returned through an implicit `int` is truncated; it falls under the casts row. |
