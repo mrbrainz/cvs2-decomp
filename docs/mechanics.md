@@ -439,3 +439,105 @@ Tool: `tools/ee_interp.py` (unchanged), scenario try/session54_eye.py (ignored; 
 - **0203 [0x0100, kind 0] -> run -> em_eye_set**: after read23: 0x4B0 = 1, 0x1DC = 1, 0x206 = 0, routine (1,0,3,7). After run: 0x206 = 4, 0x4B0 = 1, 0x1DC = 1. After em_eye_set: **0x206 = 4, 0x4B0 = 1, 0x1DC = 1** (all three survive).
 - **Initial value (milestone 2, static)**: `Player_work_init` 0x2D7EA0 memsets 0x4CC bytes of player_work[n] (0x481780 + n*0x5D0) then `pl_local_work_init` 0x2D7F00 (no 0x4B0/0x1DC store). Callers: `body_init` (src/body.c:69) and `Work_init_all` (src/work.c:17), both for players 0 and 1. `Player_work_init_sys` 0x2D7E30 memsets the full 0x5D0 and sets 0x548 (callers play_demo_work_set, GameEntrance). 0x1DC and 0x4B0 are both < 0x4CC, so they start at **0** after either init. `pl_init` itself (from `pl_main` when routine byte 0x4 == 0, src/pl_266FC0.c:100) does not clear them (session 54). Whether body_init runs per round or per match is not checked (UNVERIFIED).
 - **Lifetime conclusion**: 0x4B0 / 0x1DC = 0 from Player_work_init; once 0203 sets them they survive run ops and reaction replacement, until the next em_atck_read (0x4B0) or throw check / em_readb (0x1DC), or the next Player_work_init. **Not dead**: shipped scripts for 5 characters run 0203 (re-count above), so a stale 0x4B0 = 1 can gate later jump attacks until the next em_atck_read.
+
+
+### Session 56: act23 selector reachability and live low-air gate (2026-10-25)
+
+**Scope / evidence.** Read-only ELF + em-file analysis; no src/ or PLW edits. Commands: `python3 -I tools/em_dump.py 6 20 0x20 2 8` (Bison is **0x20**, decimal 20 is Mai); scratch `python3 -I try/s56_map.py` records offsets/IF nesting/selector witnesses, `python3 -I try/s56_live_full.py` runs the Honda experiment. Logs/JSON stay ignored in try/. All opcode offsets below were checked for word 0x0203 (library call offsets for 0x0C00). **Static tables have no stubs.** “Yes” means there is a path through the shipped entry/selector graph under the listed conditions, allowing earlier actions to finish. It does not establish frequency or a complete unstubbed match trace; that remains **UNVERIFIED**.
+
+**39 is a dump-appearance count, not 39 distinct opcode addresses.** Shared tier pointers repeat Honda 21, Mai 8, Bison 8; Chun-Li and Balrog contribute one each. There are **12 distinct sites: 6 + 2 + 2 + 1 + 1**. No wait/reaction block directly contains act23 in these five dumps. Chun-Li's one site is a library routine called by attack blocks.
+
+**Common address evidence.** `load_player` 0x199218..0x199238 indexes `em_tbl_tbl` 0x3CC270 by character*2 and passes its AFS id to LoadBin. Em header words +0/+4/+8/+0xC/+0x14 select wait/attack/evade/reaction/library bases respectively. `taiki_reset` 0x184644..0x184688 follows wait[tier]; `atck_reset` 0x184754..0x1847EC follows attack[tier], then selector byte `block + PLW[0x4A3] + (Rnd() & 31)`, then `attack_base + u32(block+0x60+4*script)`. `yoke_reset` 0x184900..0x18498C uses evade[opponent animation header byte +3] and the same selector formula. The first u16 at each script is a reset word; execution begins two bytes later. `em_readc` 0x1892B4..0x189328 checks the library limit and follows library[id] without a reset word. `oni_country` 0x19A400..0x19A428 writes **0x40** to the CPU's 0x4A3 (called at 0x19A228/0x19A248), providing a real writer for column 0x40. `em_level_sub` 0x19A18C/0x19A200/0x19A204 supplies tier 0..3. Entry and em offsets below are addresses in their respective ELF/em-file spaces, not invented RAM load addresses.
+
+| Character | em_tbl_tbl halfword | AFS id | Header bases: wait / attack / evade / reaction / library |
+|---|---|---|---|
+| 0x06 | 0x3cc27c | 305 | 0x20 / 0x180 / 0x4a8 / 0x8b8 / 0xa78 |
+| 0x14 | 0x3cc298 | 319 | 0x20 / 0xb0 / 0x40c / 0x674 / 0x894 |
+| 0x20 | 0x3cc2b0 | 331 | 0x20 / 0x194 / 0x558 / 0xa40 / 0xbc4 |
+| 0x02 | 0x3cc274 | 301 | 0x20 / 0x194 / 0x1128 / 0x1c94 / 0x1ea4 |
+| 0x08 | 0x3cc280 | 307 | 0x20 / 0x18c / 0x814 / 0xb8c / 0xd0c |
+
+**Per-character sites.** A = attack, Y = evade; `tier` for Y means the opponent animation category indexed by yoke_reset, not difficulty. Grouped tiers explicitly account for every repeated dump appearance. Witness `column:roll` is one selector byte equal to the script id; it proves selector membership, independent of the subsequent IF chain. Conditions use em_dump's labels; dist is PLW halfword 0x202 (`em_read600` 0x186DB0, `em_read601` 0x186E10); air is opponent 0x157 != 0 (`em_read604` 0x186FB0). Falling is opponent 0x157 == 1 and signed velocity 0x94 < 0 (`em_read615` 0x1876F0). rnd 1/2 is condition 2 (`em_read602` 0x186E70); meter 0x30 below is the literal condition 3 operand (`em_read603` 0x186EC0), rather than a claimed resource interpretation.
+
+**Honda (0x06).**
+
+| Block / tiers; block header | Script start → opcode; appearances | Condition chain | Reachable + selector evidence |
+|---|---|---|---|
+| attack 0,1,2,3; 0x190 | s3 0x32c → 0x33a; 4 | opp air | Yes; 0x0:22 |
+| attack 0,1,2,3; 0x190 | s3 0x32c → 0x36e; 4 | NOT (dist<=48) & opp air | Yes; 0x0:22 |
+| attack 0,1,2,3; 0x190 | s6 0x42c → 0x432; 4 | opp air | Yes; 0x0:31 |
+| evade 0,2; 0x4b4 | s5 0x778 → 0x780; 2 | opp air | Yes; 0x40:12 |
+| evade 0,2; 0x4b4 | s6 0x800 → 0x86a; 2 | NOT (meter 0x30) & opp air | Yes; 0x40:18 |
+| evade 0,2; 0x4b4 | s6 0x800 → 0x880; 2 | NOT (meter 0x30) & NOT (opp air) & opp proj active | Yes; 0x40:18 |
+| evade 1; 0x534 | s5 0x778 → 0x780; 1 | opp air | Yes; 0x0:26 |
+| evade 1; 0x534 | s6 0x800 → 0x86a; 1 | NOT (meter 0x30) & opp air | Yes; 0x0:28 |
+| evade 1; 0x534 | s6 0x800 → 0x880; 1 | NOT (meter 0x30) & NOT (opp air) & opp proj active | Yes; 0x0:28 |
+
+A s3 starts with walk_to<=,t [96,20] and react_wait. Site +0x36E follows completion of +0x33A if its earlier air test was true; its dist>48 / air predicates are re-evaluated later, not assumed simultaneous with the earlier tests. Y s5/s6 begin with react_wait; Y s6 +0x880 also waits for approach<88 after disabling evade. These action completions are not a full gameplay trace (**UNVERIFIED**).
+
+**Mai (0x14).**
+
+| Block / tiers; block header | Script start → opcode; appearances | Condition chain | Reachable + selector evidence |
+|---|---|---|---|
+| attack 0,1,2,3; 0xc0 | s3 0x2b4 → 0x2ca; 4 | opp air & NOT (dist>=80) | Yes; 0x0:22 |
+| attack 0,1,2,3; 0xc0 | s4 0x300 → 0x306; 4 | opp air | Yes; 0x0:13 |
+
+**Bison (0x20).**
+
+| Block / tiers; block header | Script start → opcode; appearances | Condition chain | Reachable + selector evidence |
+|---|---|---|---|
+| attack 0,1,2,3; 0x1a4 | s6 0x428 → 0x43a; 4 | opp air & opp falling & dist<=48 | Yes; 0x40:4 |
+| attack 0,1,2,3; 0x1a4 | s6 0x428 → 0x452; 4 | opp air & NOT (opp falling) & dist<=160 | Yes; 0x40:4 |
+
+**Chun-Li (0x02).**
+
+| Block / tiers; block header | Script start → opcode; appearances | Condition chain | Reachable + selector evidence |
+|---|---|---|---|
+| Library 15, base 0x1ea4 | 0x22c0 → 0x22c0; 1 | Always inside library; callers below | Yes, via CALL lib15 |
+
+One concrete route: A0 block +0x1A4, selector 0:23 → s8 +0x634, dist<=128 and air → CALL +0x642 → lib15 +0x22C0 → act23. All discovered direct call edges (aliases grouped):
+
+| Attack tier / block / script start | CALL offset(s) | Condition chain at call |
+|---|---|---|
+| 0 / 0x1a4 / s2 0x400 | 0x42a | NOT (dist<=80) & rnd 1/2 & dist<=128 & opp air |
+| 0 / 0x1a4 / s8 0x634 | 0x642 | dist<=128 & opp air |
+| 1 / 0x244 / s1 0x844 | 0x862 | opp air & NOT (dist<=48) & dist<=96 |
+| 2,3 / 0x2e4 / s1 0xadc | 0xb20 | opp air & NOT (dist<=48) & rnd 1/2 |
+| 2,3 / 0x2e4 / s3 0xb64 | 0xb88 | dist<=96 & opp air |
+| 2,3 / 0x2e4 / s3 0xb64 | 0xb90 | dist<=96 & opp air & opp air |
+| 2,3 / 0x2e4 / s13 0xe14 | 0xe28 | opp air & dist<=80 & rnd 1/2 |
+| 2,3 / 0x2e4 / s13 0xe14 | 0xe5e | opp air & NOT (dist<=80) & dist<=160 & NOT (rnd 1/2) |
+| 2,3 / 0x2e4 / s13 0xe14 | 0xebe | NOT (opp air) & NOT (dist<=80) & NOT (dist<=120) & dist<=160 & rnd 1/2 & rnd 1/2 |
+
+**Balrog (0x08).**
+
+| Block / tiers; block header | Script start → opcode; appearances | Condition chain | Reachable + selector evidence |
+|---|---|---|---|
+| attack 3; 0x618 | s2 0x77c → 0x788; 1 | opp air | Yes; 0x0:24 |
+
+**Milestone 2: Honda's first selector-reachable site, real interpreter path.** Usage was 11% of the 5-hour limit before this test (<60%). Synthetic setup(6) loads the shipped Honda em file at W+0x4000, points CD+0x24 at its attack base, sets tier/column=0, and stubs Rnd to 22. Real atck_reset selects s3 header +0x32C and executable pointer **+0x32E**. Real em_read executes the walk setup. One explicit next_read call substitutes for completion of the walk (the movement/frame loop is not simulated); real read0b/react_wait, hansya_set, condition 4, and read23 execute through **file +0x33A** with opponent 0x157=1. The resulting 0x49A/0x49C/0x49E are 0x0001/0x0101/24, 0x4B0=1, 0x1DC=0, 0x1F8=1; routine=(1,0,3,7). The direct resume experiment in try/s56_live.py agrees, but try/s56_live_full.py additionally runs the prefix.
+
+Then call real `pl_mv031` 0x269BD0 with CPU 0x549=1, pos_y=16, 0x20E=0, 0x202=10. Its airborne CPU arm calls real em_jatck_ck at **0x269E70**. Control runs repeat the scenario from scratch; only the indicated flag/height differs:
+
+| 0x4B0 | pos_y + 0x20E | Observed result in pl_mv031 |
+|---|---|---|
+| 1 from actual act23 | 16 | em_jatck_ck returns 0; no pl_jatck_set; falls through em_delta_ck and pl_char_move; no PLW writes in this call |
+| 0 (control clears only byte) | 16 | em_jatck_ck returns 1; real pl_jatck_set and pl06_jatck_set reach stubbed pl_atck_nml; routine step 0x7 becomes 3 (store 0x1D472C) |
+| 1 from actual act23 | 32 | Same attack path as cleared-byte control |
+
+**Gate correction:** em_jatck_ck **0x190AC0..0x190AE8** rejects iff 0x4B0 != 0 and signed `(pos_y + 0x20E) < 0x20`; equality **passes**, so earlier “requires >0x20” wording was off by one. At 0x190C60..0x190C80, normal kind 1 with distance 10 <= 24 calls pl_jatck_set and returns 1. This establishes a live height gate from a shipped act23. Persistence into a later action is Session 55's separate run/eye result; this test does not simulate an entire later jump or a round.
+
+**All runtime stubs / limitations:**
+- `Rnd` 0x19f780: return 22 (selector witness).
+- `pl_jump_sub` 0x273dd0: return 0, suppress physics update.
+- `em_delta_ck` 0x190fa0: return 0, suppress follow-up action.
+- `pl_char_set` 0x1a31f0: no-op.
+- `pl_char_move` 0x1a3110: no-op.
+- `pl_jump_rate` 0x270a00: no-op.
+- `pl_jump_sd` 0x2be0a0: no-op.
+- `ef_jmp_set` 0x2c6b70: no-op.
+- `pl_atck_nml` 0x298d90: no-op (attack dispatch endpoint).
+
+The remaining setup allowlist is real ELF execution, not hooks; Honda additionally permits pl06_jatck_set 0x1D4720. No opponent simulation (only synthetic opponent 0x157), collision/hit, frame loop, renderer, or damage result is claimed. Only pl_mv031 was run; pl_mv0D0/pl_mv120 remain **UNVERIFIED** in this session.
+
+**Stretch: body_init caller and repeated-round path (static; no stubs).** `game_body` **0x191D60..0x191D7C** dispatches Sys[4] through table 0x389ED0: index 0 body_load, **index 1 at 0x389ED4 = body_init 0x192070**, then body_sync/body_round/body_main/body_wait/body_score/body_exit. Thus body_init is an indirect dispatch target, not a direct jal caller. `body_exit` 0x193238..0x193240 tests Sys[0x106]; when zero it branches to **0x1936BC**, stores **Sys[4]=1 at 0x1936C0**, increments Sys[0x101] at 0x1936C8..D0, and calls round_end_nando at 0x19383C. The next game_body invocation therefore runs body_init again. In body_init, both Player_work_init calls are **0x192148 and 0x192150**, clearing 0x4B0/0x1DC through Player_work_init 0x2D7EA0's 0x4CC memset (Session 55). This disproves “only once per match”: there is a repeated round/body path. Whether **every** mode and round transition takes that path is **UNVERIFIED**; mode-specific exit branches were not exhaustively traced.
