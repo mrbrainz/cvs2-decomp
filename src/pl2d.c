@@ -1178,7 +1178,23 @@ void pl2d_sp0e0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp0e2);
 
-INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp0e3);
+
+#include "common.h"
+#include "plw.h"
+void pl2d_sp0e3(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 == 0) {
+        pl_rate_add(wk);
+    }
+    if (land_pos_ck((PLW *)((s32) wk)) == 1) {
+        wk->step += 1;
+        wk->unk_157 = 0;
+        land_pos_set(wk);
+        ef_gr_set(wk, 0, 0);
+        pl_land_sd(wk);
+        pl_char_set(wk, 2, 0x37);
+    }
+}
 
 extern void (*pl2d_sp12_tbl__1075[])();
 void pl2d_sp12();
@@ -1210,7 +1226,21 @@ INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp122);
 
 INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp123);
 
-INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp124);
+
+void pl2d_sp124(PLW *wk) {
+    pl_char_move(wk);
+    pl_rate_add(wk);
+    if (land_pos_ck((PLW *)((s32) wk)) == 1) {
+        M2C_FIELD(wk, s16 *, 0x1C) = 7;
+        cam_shake_set(1U);
+        wk->step += 1;
+        wk->unk_157 = 0;
+        land_pos_set(wk);
+        ef_gr_set(wk, 0, 0);
+        pl_land_sd(wk);
+        pl_char_set(wk, 2, 0x39);
+    }
+}
 
 void pl2d_sp125();
 void pl2d_sp125(PLW *wk) {

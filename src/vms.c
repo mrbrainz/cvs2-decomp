@@ -48,7 +48,12 @@ void bupCheckFreeData(void) {
     Vms_check_block(0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/vms", bupCheckFreeData2);
+ Vms_check_block2();
+#include "common.h"
+#include "plw.h"
+void bupCheckFreeData2(s32 a0) {
+    Vms_check_block2(a0, 0);
+}
 
 void bupCheckFreeNetfile2(void *a0) {
     Vms_check_block2(a0, (void *)1);

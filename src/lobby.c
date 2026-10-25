@@ -2655,7 +2655,15 @@ INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PubGraphHeader);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PubGraphData);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PubWallHeader);
+
+#include "common.h"
+#include "plw.h"
+extern u8 recv_work[];
+extern u8 NetPub[];
+
+void Acc_PubWallHeader(void) {
+    GetRecvData32((s32 *)(NetPub + 0xC),(u8 *)(GetRecvData16((M2C_UNK *)(NetPub + 0x10),(u8 *)(recv_work))));
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PubWallData);
 

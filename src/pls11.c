@@ -4,7 +4,7 @@
 void pls11_ers();
 void pls11_die();
 
-void free_set_0027B5C0(s32, s32, s32);
+void free_set_0027B5C0(void *arg0, s8 arg1, s32 arg2);
 void efct_set_0027B660(s32, s32, s32);
 void pls11_set();
 void pls11_set(s32 arg0, s32 arg1) {
@@ -13,17 +13,17 @@ void pls11_set(s32 arg0, s32 arg1) {
     temp_v1 = arg1 & 0xFF;
     switch (temp_v1) {                              /* irregular */
     case 0:
-        free_set_0027B5C0(arg0, 1, 0);
+        free_set_0027B5C0((void *)(arg0), 1, 0);
         efct_set_0027B660(arg0, 2, 0);
         break;
     case 1:
-        free_set_0027B5C0(arg0, 5, 1);
+        free_set_0027B5C0((void *)(arg0), 5, 1);
         break;
     case 2:
-        free_set_0027B5C0(arg0, 4, 2);
+        free_set_0027B5C0((void *)(arg0), 4, 2);
         break;
     case 3:
-        free_set_0027B5C0(arg0, 6, 3);
+        free_set_0027B5C0((void *)(arg0), 6, 3);
         break;
     }
 }
@@ -47,7 +47,24 @@ void exp11_set(PLW *arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 INCLUDE_ASM("asm/nonmatchings/pls11", yami_kasu11_set);
 
-INCLUDE_ASM("asm/nonmatchings/pls11", free_set_0027B5C0);
+
+extern u8 free_mv_tbl__60[];
+
+void free_set_0027B5C0(void *arg0, s8 arg1, s32 arg2) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, s32 *, 0x10) = (s32) (((s32 *)free_mv_tbl__60)[(arg2 & 0xFF)]);
+        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        M2C_FIELD(temp_v0, s8 *, 0x8F) = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls11", efct_set_0027B660);
 

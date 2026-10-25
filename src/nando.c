@@ -11,9 +11,17 @@ INCLUDE_ASM("asm/nonmatchings/nando", nando_init);
 
 INCLUDE_ASM("asm/nonmatchings/nando", training_nando_check);
 
-INCLUDE_ASM("asm/nonmatchings/nando", nando_set_sub);
+void nando_em_set();
+M2C_UNK nando_limit();
 
-M2C_UNK nando_set_sub();
+void nando_set_sub(void) {
+    nando_limit();
+    nando_cut();
+    point_change();
+    nando_em_set();
+}
+
+void nando_set_sub(void);
 s32 training_nando_check();
 void stage_nando();
 void stage_nando(void) {
