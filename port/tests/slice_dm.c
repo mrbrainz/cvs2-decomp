@@ -20,6 +20,8 @@ void pl_sleep_set(PLW *wk);
 void dm_data_set(PLW *atk, PLW *def);
 void shock_set(PLW *atk, PLW *def);
 void no_guard_set(PLW *atk, PLW *def);
+void piyo_calc(PLW *);
+void dm_cnt_calc(PLW *, PLW *);
 int port_plw_ps2_off(int host_off);
 
 /* Data owned by asm/.data in the PS2 build. */
@@ -118,6 +120,7 @@ static void setup(int lv) {
     sys_work.unk_150 = 1;                 /* announcer voice already done */
     ab.level = lv;
     d->hit_atk = &ab;
+    M2C_FIELD(d, u8 *, 0x19F) = 150;
 }
 
 /* Sequential s16 scaling like the game: dm_buff = dm_buff * n / d (int math, stored s16). */
@@ -131,6 +134,67 @@ int main(int argc, char **argv) {
     const char *elf = getenv("PORT_ELF") ? getenv("PORT_ELF") : argc > 1 ? argv[1] : "../disc/SLUS_202.46";
     PLW *a = &player_work[0], *d = &player_work[1];
     int lv, nz = 0;
+
+    /* Original piyo_calc byte arithmetic and early exits. */
+    for (lv = 0; lv < 256; lv++) {
+        int counter;
+        for (counter = 0; counter < 2; counter++) {
+            setup(20); M2C_FIELD(&ab, u8 *, 0x0C) = lv;
+            d->unk_15F = counter;
+            M2C_FIELD(d, u8 *, 0x19F) = 255;
+            piyo_calc(d);
+            CHECK(M2C_FIELD(d, u8 *, 0x19E) == (lv == 255 || (lv == 213 && counter) ? 0 :
+                  (u8)((lv ? lv : 20) * (counter ? 120 : 100) / 100)),
+                  "dizzy amount %d counter %d", lv, counter);
+        }
+    }
+    for (lv = 0; lv < 8; lv++) {
+        setup(20); M2C_FIELD(&ab, u8 *, 0x0C) = 10;
+        M2C_FIELD(d, u8 *, 0x19E) = 140;
+        M2C_FIELD(d, u8 *, 0x19F) = 149;
+        M2C_FIELD(d, s16 *, 0x20A) = 123;
+        if (lv == 1) d->unk_144 = -1;
+        if (lv == 2) a->unk_15A = 1;
+        if (lv == 3) M2C_FIELD(a, s8 *, 0x1F6) = 1;
+        if (lv == 4) M2C_FIELD(a, u8 *, 0x1AE) = 1;
+        if (lv == 5) M2C_FIELD(d, s8 *, 0x18C) = 1;
+        if (lv == 6) M2C_FIELD(&ab, u8 *, 0x0C) = 255;
+        if (lv == 7) M2C_FIELD(d, u8 *, 0x19E) = 250;
+        piyo_calc(d);
+        CHECK(d->unk_19A == (lv == 0), "dizzy gate %d", lv);
+        if (!lv) CHECK(M2C_FIELD(d, u8 *, 0x19F) == 150 &&
+            !M2C_FIELD(d, u8 *, 0x19E) && !M2C_FIELD(d, s16 *, 0x20A) &&
+            M2C_FIELD(d, s8 *, 0x1DE) && M2C_FIELD(d, s8 *, 0x213) &&
+            M2C_FIELD(d, s8 *, 0x18C), "dizzy transition");
+    }
+    for (lv = 0; lv <= 100; lv++) {
+        setup(20); d->unk_184 = lv; vital_total[1] = 99;
+        hole_allowed = "combo_nando"; hole_log[0] = 0; hole_calls = 0;
+        dm_cnt_calc(a, d);
+        CHECK(d->unk_184 == (lv == 100 ? 100 : lv + 1) &&
+              hole_calls == (lv != 100) && vital_total[1] == (lv ? 99 : 0),
+              "combo count %d", lv);
+    }
+    for (lv = 0; lv < 4; lv++) {
+        setup(20); M2C_FIELD(&ab, s8 *, 0x13) = lv;
+        piyo_calc(d);
+        CHECK(M2C_FIELD(d, u8 *, 0x19E) == (lv < 2 ? 20 : 0),
+              "dizzy default mode %d", lv);
+    }
+    for (lv = 0; lv < 5; lv++) {
+        setup(20); d->unk_184 = 4; sys_work.unk_150 = 0;
+        M2C_FIELD(Sys, u32 *, 0x120) = lv ? 301 : 300;
+        if (lv == 2) M2C_FIELD(a, u8 *, 0x191) = 5;
+        if (lv == 3) sys_work.unk_150 = 1;
+        if (lv == 4) d->unk_187 = -1;
+        vital_total[1] = 99;
+        hole_allowed = "combo_nando,na_check"; hole_calls = 0;
+        dm_cnt_calc(a, d);
+        CHECK(hole_calls == (lv == 1 || lv == 4 ? 2 : 1) &&
+              sys_work.unk_150 == (lv == 1 || lv == 4 ? 300 : lv == 3 ? 1 : 0) &&
+              vital_total[1] == (lv == 4 ? 0 : 99), "combo announcement gate %d", lv);
+    }
+    hole_allowed = NULL;
 
     if (!elf_read(elf, 0x3C88C0, atck_level_tbl, sizeof(atck_level_tbl))) {
         printf("slice_dm: cannot read atck_level_tbl from %s (set PORT_ELF)\n", elf);
@@ -323,7 +387,7 @@ int main(int argc, char **argv) {
        real hs_timer_tbl (0x381450) -> shock_set/hit_flag_set (port/game/dm_holes.c, from the asm) -> hit_mark_set
        -> sp_point_set. Remaining asm holes are allowed and their call order checked. */
     {
-        static const char *hit_holes = "blocking_ok_ck,jd_ok_ck,dm_cnt_calc,piyo_calc,Vib_req,pl_dm1_sd,shl_slow_ck,shl_slow_ck,cam_shake_set,ef_hit_set,pl_hit_tbl_sd,sp_point_set";
+        static const char *hit_holes = "blocking_ok_ck,jd_ok_ck,combo_nando,Vib_req,pl_dm1_sd,shl_slow_ck,shl_slow_ck,cam_shake_set,ef_hit_set,pl_hit_tbl_sd,sp_point_set";
         static const char *grd_holes = "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,gc_ctr_set,shl_slow_ck,cam_shake_set,"
                                        "ef_guard_set,pl_guard_sd,ef_gcrush_set,sp_point_set";
         PL_FRAME fr;
@@ -349,7 +413,7 @@ int main(int argc, char **argv) {
             if (d->hitstop) hitstops++;
         }
         CHECK(hitstops > 10, "only %d nonzero hitstops: wrong hs_timer_tbl?", hitstops);
-        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,dm_cnt_calc,piyo_calc,Vib_req,pl_dm1_sd,shl_slow_ck,shl_slow_ck,sp_point_set"), "hit holes: %s", hole_log);
+        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,combo_nando,Vib_req,pl_dm1_sd,shl_slow_ck,shl_slow_ck,sp_point_set"), "hit holes: %s", hole_log);
         CHECK(a->unk_153 == 1 && d->unk_004 == 1 && d->unk_005 == 1 && d->unk_006 == 0 && d->step == 0 &&
               d->unk_188 == 2 && d->unk_18B == 7 && d->unk_1CE == 3 && d->unk_1B0 == 9 && d->unk_1A7 == 120 &&
               d->unk_20A == 180 && d->unk_1A9 == 60 && d->unk_18E == 0 && keep_p2[5] == 0,
@@ -360,7 +424,7 @@ int main(int argc, char **argv) {
         /* Hit with spark/sound/shake: those effect holes run in hit_mark_sub order. */
         DSETUP(10, 0); ab.shake = 1; ab.unk_14 = 0; ab.unk_0F = 3;
         hole_allowed = hit_holes; dm_data_set(a, d);
-        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,dm_cnt_calc,piyo_calc,Vib_req,pl_dm1_sd,shl_slow_ck,shl_slow_ck,cam_shake_set,ef_hit_set,pl_hit_tbl_sd,sp_point_set"),
+        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,combo_nando,Vib_req,pl_dm1_sd,shl_slow_ck,shl_slow_ck,cam_shake_set,ef_hit_set,pl_hit_tbl_sd,sp_point_set"),
               "hit fx holes: %s", hole_log);
 
         /* Guard: standing-guard frame (attr 1) vs a mid (unk_15 0). Guard-crush meter loses g - g/2, g = level & 0x7F. */
@@ -427,7 +491,7 @@ int main(int argc, char **argv) {
         int kind, crouch, air, flag;
         u8 frame_attr[4] = {0, 0, 0, 0};
         PLW owner;
-        const char *ng_holes = "dm_cnt_calc,piyo_calc,Vib_req,pl_dm1_sd,pl_counter_sd,slow_time_set,dm_calc_die,pl_all_stop,Rnd,CpSnd_pl_vo_Req,na_check";
+        const char *ng_holes = "combo_nando,Vib_req,pl_dm1_sd,pl_counter_sd,slow_time_set,dm_calc_die,pl_all_stop,Rnd,CpSnd_pl_vo_Req,na_check";
 #define NGSET() do { setup(10); d->unk_3A4 = frame_attr; hole_allowed = ng_holes; hole_log[0] = 0; hole_calls = 0; } while (0)
         for (kind = 0; kind < 12; kind++) for (crouch = 0; crouch < 2; crouch++) {
             int want = kind < 3 ? 6 + kind : kind;
@@ -436,7 +500,7 @@ int main(int argc, char **argv) {
             no_guard_set(a, d);
             CHECK(d->unk_187 == want && M2C_FIELD(d, s8 *, 0x192) == 1 && !d->unk_1A6,
                   "no_guard reaction %d crouch %d -> %d want %d", kind, crouch, d->unk_187, want);
-            CHECK(!strcmp(hole_log, "dm_cnt_calc,piyo_calc,Vib_req,pl_dm1_sd"), "no_guard order: %s", hole_log);
+            CHECK(!strcmp(hole_log, "combo_nando,Vib_req,pl_dm1_sd"), "no_guard order: %s", hole_log);
         }
         /* Each counter source and its exclusions; random hole returns 0, hence mode 2 fires. */
         for (kind = 0; kind < 6; kind++) {
@@ -455,7 +519,7 @@ int main(int argc, char **argv) {
         CHECK(!d->unk_15F, "negative frame attr must suppress counter"); frame_attr[3] = 0;
         NGSET(); d->unk_1AF = 1; d->unk_1D0 = 16;
         no_guard_set(a, d);
-        CHECK(!strcmp(hole_log, "dm_cnt_calc,pl_counter_sd,pl_counter_sd,piyo_calc,Vib_req,pl_dm1_sd"), "two counter sources: %s", hole_log);
+        CHECK(!strcmp(hole_log, "combo_nando,pl_counter_sd,pl_counter_sd,Vib_req,pl_dm1_sd"), "two counter sources: %s", hole_log);
         for (flag = 0; flag < 2; flag++) {
             NGSET(); memset(&owner, 0, sizeof(owner)); owner.opp = d; owner.unk_549 = 1;
             a->unk_003 = 0; a->owner = &owner; d->unk_0AF = 1;
@@ -479,7 +543,7 @@ int main(int argc, char **argv) {
                   "air voice suppressed %d order %s", flag, hole_log);
         }
         NGSET(); d->unk_144 = -1; no_guard_set(a, d);
-        CHECK(!strcmp(hole_log, "dm_cnt_calc,piyo_calc,dm_calc_die"), "KO exits before reaction: %s", hole_log);
+        CHECK(!strcmp(hole_log, "combo_nando,dm_calc_die"), "KO exits before reaction: %s", hole_log);
         NGSET(); sys_work.unk_150 = 0; M2C_FIELD(&ab, s8 *, 0x13) = 1;
         no_guard_set(a, d);
         CHECK(sys_work.unk_150 == 300 && strstr(hole_log, "na_check"), "announcer timer/order: %s", hole_log);

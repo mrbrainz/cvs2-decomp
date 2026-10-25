@@ -164,3 +164,50 @@ __attribute__((weak)) void no_guard_set(PLW *atk, PLW *def) {
         }
     } else pl_dm1_sd(def);
 }
+
+/* 0x148380..0x1484E8: byte-sized dizzy accumulation, including wrap before
+   the unsigned threshold comparison and threshold growth before the 150 cap. */
+__attribute__((weak)) void piyo_calc(PLW *def) {
+    ATKBOX *ab = def->hit_atk;
+    PLW *opp = def->opp;
+    u8 amount = M2C_FIELD(ab, u8 *, 0x0C);
+    s8 mode;
+    if ((s8)amount == -1 || def->unk_144 < 0) return;
+    if (!amount && !(ab->level & 0x80)) {
+        mode = M2C_FIELD(ab, s8 *, 0x13);
+        if (mode == 0 || mode == 1) amount = ab->level & 0x7F;
+        else if (mode == 2 || mode == 3) amount = 0;
+    }
+    if (def->unk_15F) amount = amount * 120 / 100;
+    if (opp->unk_15A || M2C_FIELD(opp, s8 *, 0x1F6) || M2C_FIELD(opp, u8 *, 0x1AE) ||
+        M2C_FIELD(def, s8 *, 0x18C)) return;
+    M2C_FIELD(def, u8 *, 0x19E) += (s8)amount;
+    if (M2C_FIELD(def, u8 *, 0x19E) < M2C_FIELD(def, u8 *, 0x19F)) return;
+    def->unk_19A = 1;
+    M2C_FIELD(def, u8 *, 0x19F) += 3;
+    if (M2C_FIELD(def, u8 *, 0x19F) > 150) M2C_FIELD(def, u8 *, 0x19F) = 150;
+    M2C_FIELD(def, s16 *, 0x20A) = 0;
+    M2C_FIELD(def, u8 *, 0x19E) = 0;
+    M2C_FIELD(def, s8 *, 0x1DE) = 1;
+    M2C_FIELD(def, s8 *, 0x213) = 1;
+    M2C_FIELD(def, s8 *, 0x18C) = 1;
+}
+
+void combo_nando(PLW *);
+extern s16 vital_total[2];
+/* 0x1484F0..0x148610: combo count saturates only at exactly 100; record
+   announcement requires a new maximum >= 5 and elapsed time strictly > 300. */
+__attribute__((weak)) void dm_cnt_calc(PLW *atk, PLW *def) {
+    if (def->unk_184 == 100) return;
+    if (!def->unk_184 || def->unk_187 == -1) vital_total[def->unk_548] = 0;
+    def->unk_184++;
+    combo_nando(def);
+    if (M2C_FIELD(atk, u8 *, 0x191) >= def->unk_184) return;
+    M2C_FIELD(atk, u8 *, 0x191) = def->unk_184;
+    if (def->unk_184 < 5 || M2C_FIELD(Sys, s16 *, 0x150) ||
+        M2C_FIELD(Sys, u32 *, 0x120) <= 300) return;
+    M2C_FIELD(Sys, s16 *, 0x150) = 300;
+    if (M2C_FIELD(Sys, s8 *, 0x30) == 64 || player_work[0].unk_1F7 ||
+        player_work[1].unk_1F7) return;
+    if (na_check() == 1) CpSnd_na_vo_Req(143, 8);
+}

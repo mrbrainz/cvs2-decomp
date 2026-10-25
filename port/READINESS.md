@@ -257,3 +257,15 @@ Build pieces (nothing in src/ or include/ is edited):
 | INCLUDE_ASM holes | 6,946 in the measured 570-TU snapshot (2026-10-25; matching work concurrent); slice links 112 function / 43 data holes, 3 host bodies (port/game/) | Each remaining function hole traps unless the test explicitly allows/logs it. The added reaction dispatch references more functions, so the linked hole count grew despite replacing no_guard_set. |
 | gp-relative globals | no host issue | MWCC `-G` only changes addressing. The issue is data owned by asm `.data` (1,985 in port_report section 3): a slice must define it (as slice_dm.c does) or load it from the ELF. Sized `extern u8 X[]` views of typed tables (session 4) need the real type when the host reads them as non-bytes. |
 | Implicit-int callees / unprototyped calls | (no errors in 568 TUs) | clang gnu89 accepts them. On 64-bit, a pointer returned through an implicit `int` is truncated; it falls under the casts row. |
+
+### Session 38: dizzy/combo holes (2026-10-25)
+Weak host bodies now execute `piyo_calc` (0x148380–0x1484E8) and `dm_cnt_calc`
+(0x1484F0–0x148610) from the original asm. Dizzy arithmetic preserves byte wrap,
+unsigned threshold comparisons, counter scaling, exclusion gates and the threshold-150
+cap. Combo bookkeeping preserves the exact count-100 stop, guard/first-hit total reset,
+record update and announcer timer >300 boundary. `combo_nando` remains a logged hole;
+announcer success/audio still depends on holes. Tests cover all 256 explicit dizzy bytes
+with/without counter scaling, default attack modes, exclusions, wrap and transition,
+counts 0..100 and announcement boundaries. `slicetest`: **2,074/2,074**; port test
+passes; nativeall **570/570**. `hit_back_sub` is still asm, so 12/17/21-frame stun
+checks remain pending. Earlier slice-3 hole lists/counts above describe their snapshots.
