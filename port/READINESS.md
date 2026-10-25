@@ -315,3 +315,8 @@ divergence: indices outside 0..25 are ignored. The new frontier holes are `super
 every shake level, the table shape vs the ELF, shell/non-shell `shl_slow_ck` per kind, 14 `sp_point_set` point
 cases plus KO skips, and 9 `ef_hit_set` spark sequences. `slicetest`: **3,588/3,588** (was 3,550); port test
 passes; nativeall 569/570 (only the Matching session's working-tree `src/lobby.c` draft fails).
+Follow-up: `super_add` (0x14C590; groove jump table anon_2283 at 0x3C6C90: grooves 0/1/2/4, caps 168/144/192/216,
+level sounds pl_gauge_max_sd at 56/112 (groove 0) or 72 (groove 1), pl_n_stock_sd at 72/144 (groove 4); negative points
+clamp at 0 and set +0x556 = 120 under Sys +0x130[+0x548]) and `damage_point_set` (0x14BE80; groove 5 scales n by vital
+110%/125%, others super_calc(def, 2)) are weak bodies too. Frontier holes: `super_calc` (0x14C1B0) and
+`sp_gauge_up_sub` (0x271C60). `slicetest`: **3,627/3,627**.

@@ -103,9 +103,10 @@ extern s8 CS_Option_Work[];
 void pl_dm1_sd(PLW *wk); void pl_counter_sd(PLW *wk); void pl_all_stop(PLW *wk);
 void CpSnd_na_vo_Req(s32 no, s32 kind);
 /* Effect-path callees still in asm (port/game/fx_holes.c calls them): recording doubles that keep hole logging. */
-static PLW *sp_wk, *dmpt_wk; static s32 sp_pts;
-void super_add(PLW *wk, s32 pts) { port_asm_hole("super_add"); sp_wk = wk; sp_pts = pts; }
-void damage_point_set(PLW *def) { port_asm_hole("damage_point_set"); dmpt_wk = def; }
+static PLW *sc_wk, *spg_wk; static s32 sc_lv;
+void super_calc(PLW *wk, s32 lv) { port_asm_hole("super_calc"); sc_wk = wk; sc_lv = lv; }
+void sp_gauge_up_sub(PLW *wk) { port_asm_hole("sp_gauge_up_sub"); spg_wk = wk; }
+void super_add(PLW *wk, s32 pts); void damage_point_set(PLW *def);
 static s32 efc[8][2]; static int efcs; static s16 efc_x, efc_y; static PLW *efct_wk;
 void ef_hit_comn(PLW *wk, s16 x, s16 y, s32 part, s32 no) {
     port_asm_hole("ef_hit_comn"); efc_x = x; efc_y = y;
@@ -504,9 +505,9 @@ int main(int argc, char **argv) {
        real hs_timer_tbl (0x381450) -> shock_set/hit_flag_set (port/game/dm_holes.c, from the asm) -> hit_mark_set
        -> sp_point_set; effect holes run port/game/fx_holes.c bodies. Remaining asm holes are allowed and their call order checked. */
     {
-        static const char *hit_holes = "blocking_ok_ck,jd_ok_ck,Vib_req,Rnd,CpSnd_pl_vo_Req,ef_hit_comn,hit_efct_set,pl_kick0_sd,super_add,damage_point_set";
+        static const char *hit_holes = "blocking_ok_ck,jd_ok_ck,Vib_req,Rnd,CpSnd_pl_vo_Req,ef_hit_comn,hit_efct_set,pl_kick0_sd,super_calc,sp_gauge_up_sub";
         static const char *grd_holes = "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,gc_ctr_set,"
-                                       "ef_guard_set,pl_guard_sd,ef_gcrush_set,super_add,damage_point_set";
+                                       "ef_guard_set,pl_guard_sd,ef_gcrush_set,super_calc,sp_gauge_up_sub";
         PL_FRAME fr;
         int lv, hitstops = 0;
         memset(&fr, 0, sizeof(fr));
@@ -530,7 +531,7 @@ int main(int argc, char **argv) {
             if (d->hitstop) hitstops++;
         }
         CHECK(hitstops > 10, "only %d nonzero hitstops: wrong hs_timer_tbl?", hitstops);
-        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req,CpSnd_pl_vo_Req,super_add,damage_point_set"), "hit holes: %s", hole_log);
+        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req,CpSnd_pl_vo_Req,super_calc,sp_gauge_up_sub"), "hit holes: %s", hole_log);
         CHECK(a->unk_153 == 1 && d->unk_004 == 1 && d->unk_005 == 1 && d->unk_006 == 0 && d->step == 0 &&
               d->unk_188 == 2 && d->unk_18B == 7 && d->unk_1CE == 3 && d->unk_1B0 == 9 && d->unk_1A7 == 120 &&
               d->unk_20A == 180 && d->unk_1A9 == 60 && d->unk_18E == 0 && keep_p2[5] == 0,
@@ -541,7 +542,7 @@ int main(int argc, char **argv) {
         /* Hit with spark/sound/shake: those effect holes run in hit_mark_sub order. */
         DSETUP(10, 0); ab.shake = 1; ab.unk_14 = 0; ab.unk_0F = 3;
         hole_allowed = hit_holes; dm_data_set(a, d);
-        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req," DM1_CLASS0 ",ef_hit_comn,ef_hit_comn,hit_efct_set,pl_kick0_sd,super_add,damage_point_set") &&
+        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req," DM1_CLASS0 ",ef_hit_comn,ef_hit_comn,hit_efct_set,pl_kick0_sd,super_calc,sp_gauge_up_sub") &&
               scroll_work[0x4C] == 1 && *(s16 *)&scroll_work[0x58] == shake_time_tbl[1],
               "hit fx holes: %s", hole_log);
 
@@ -558,7 +559,7 @@ int main(int argc, char **argv) {
             CHECK(a->hitstop == hs_timer_tbl[2 * 4 + 2] && d->hitstop == hs_timer_tbl[2 * 4 + 3], "guard hitstop %d/%d", a->hitstop, d->hitstop);
             CHECK(a->unk_153 == -1, "guard: hit_flag_set 153 %d", a->unk_153);
         }
-        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,gc_ctr_set,pl_guard_sd,super_add,damage_point_set"),
+        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,gc_ctr_set,pl_guard_sd,super_calc,sp_gauge_up_sub"),
               "guard holes: %s", hole_log);
         /* Low attack vs standing guard (unk_15 bit 0) -> hit. */
         DSETUP(20, 1); ab.unk_15 = 1; hole_allowed = hit_holes; dm_data_set(a, d);
@@ -568,7 +569,7 @@ int main(int argc, char **argv) {
         hole_allowed = grd_holes; dm_data_set(a, d);
         CHECK(d->unk_1A1 == 1 && d->unk_141 == 2 && d->unk_18E == 0 && d->unk_1A9 == 3 - 20 && a->hitstop >= 16 && d->hitstop >= 16,
               "crush: 1A1 %d 141 %d 1A9 %d hs %d/%d", d->unk_1A1, d->unk_141, d->unk_1A9, a->hitstop, d->hitstop);
-        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,ef_gcrush_set,super_add,damage_point_set"),
+        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,ef_gcrush_set,super_calc,sp_gauge_up_sub"),
               "crush holes: %s", hole_log);
         /* Guarded shell: hit_flag_set marks the owner +0x194 (-1, or -2 for ATKBOX kind 2). */
         {
@@ -772,11 +773,13 @@ int main(int argc, char **argv) {
             };
             for (i = 0; i < (int)(sizeof(sp) / sizeof(sp[0])); i++) {
                 setup(10); ab.unk_11 = (u8)sp[i].u11; ab.kind = sp[i].kind; d->unk_187 = sp[i].g187;
-                d->unk_184 = sp[i].c184; a->unk_142 = sp[i].o142; sp_wk = dmpt_wk = NULL; sp_pts = -1;
-                hole_allowed = "super_add,damage_point_set"; hole_log[0] = 0;
+                d->unk_184 = sp[i].c184; a->unk_142 = sp[i].o142; a->unk_1E9 = 2; sc_wk = spg_wk = NULL;
+                hole_allowed = "super_calc,sp_gauge_up_sub"; hole_log[0] = 0;
                 sp_point_set(d);
-                CHECK(sp_wk == a && sp_pts == sp[i].pts && dmpt_wk == d && !strcmp(hole_log, "super_add,damage_point_set"),
-                      "sp_point_set case %d: pts %d want %d (%s)", i, sp_pts, sp[i].pts, hole_log);
+                /* Groove 2 attacker: super_add adds the points to +0x1E2 with no sound below the cap. */
+                CHECK(a->unk_1E2 == sp[i].pts && sc_wk == d && sc_lv == 2 && spg_wk == d &&
+                      !strcmp(hole_log, "super_calc,sp_gauge_up_sub"),
+                      "sp_point_set case %d: gauge %d want %d (%s)", i, a->unk_1E2, sp[i].pts, hole_log);
             }
             for (i = 0; i < 2; i++) {
                 setup(10); (i ? a : d)->unk_144 = -1; hole_allowed = ""; hole_log[0] = 0;
@@ -807,6 +810,65 @@ int main(int argc, char **argv) {
             setup(10); ab.unk_0F = 6; a->unk_001 = 8; a->unk_196[0] = 1; efcs = 0;
             hole_allowed = "ef_hit_comn,hit_efct_set"; ef_hit_set(d);
             CHECK(efcs == 3 && efc[0][0] == 3 && efc[0][1] == 8, "ef_hit_set char 8 +0x196: %d", efcs);
+        }
+        /* super_add (0x14C590): gauge +0x1E2 by groove +0x1E9 (caps 168/144/192/216), level sounds on crossing. */
+        {
+            static const struct { s8 groove; s16 g0; s32 pts; s16 g1; const char *sd; } su[] = {
+                { 0, 50, 10, 60, "pl_gauge_max_sd" },   { 0, 100, 80, 168, "pl_gauge_max_sd,pl_gauge_max_sd" },
+                { 0, 10, 200, 168, "pl_gauge_max_sd,pl_gauge_max_sd,pl_gauge_max_sd" }, { 0, 168, 5, 168, "" },
+                { 0, 0, 55, 55, "" },                   { 1, 70, 5, 75, "pl_gauge_max_sd" },
+                { 1, 140, 10, 144, "pl_gauge_max_sd" }, { 2, 50, 100, 150, "" }, { 2, 190, 5, 192, "pl_gauge_max_sd" },
+                { 4, 70, 80, 150, "pl_n_stock_sd,pl_n_stock_sd" }, { 4, 200, 20, 216, "pl_gauge_max_sd,pl_n_stock_sd" },
+                { 3, 10, 50, 10, "" }, { 5, 10, 50, 10, "" }, { -1, 10, 50, 10, "" },
+                { 0, 50, -60, 0, "" }, { 4, 100, -30, 70, "" },
+            };
+            for (i = 0; i < (int)(sizeof(su) / sizeof(su[0])); i++) {
+                setup(10); a->unk_1E9 = su[i].groove; a->unk_1E2 = su[i].g0;
+                hole_allowed = "pl_gauge_max_sd,pl_n_stock_sd"; hole_log[0] = 0;
+                super_add(a, su[i].pts);
+                CHECK(a->unk_1E2 == su[i].g1 && !strcmp(hole_log, su[i].sd) && a->unk_556 == 0,
+                      "super_add case %d: %d want %d (%s)", i, a->unk_1E2, su[i].g1, hole_log);
+            }
+            setup(10); a->unk_1E9 = 4; a->unk_208 = 1; a->unk_1E2 = 10; super_add(a, 50);
+            CHECK(a->unk_1E2 == 10, "super_add groove 4 with +0x208");
+            /* Negative points: +0x556 = 120 only when Sys +0x130[+0x548] is set and pts != 0. */
+            setup(10); a->unk_1E2 = 50; sys_work.unk_130[0] = 1; super_add(a, -5);
+            CHECK(a->unk_1E2 == 45 && a->unk_556 == 0x78, "super_add negative: %d 556 %d", a->unk_1E2, a->unk_556);
+            setup(10); a->unk_1E2 = 50; sys_work.unk_130[0] = 1; super_add(a, 0);
+            CHECK(a->unk_1E2 == 50 && a->unk_556 == 0, "super_add 0: 556 %d", a->unk_556);
+            setup(10); a->unk_1E2 = 50; sys_work.unk_130[1] = 1; super_add(a, -5);
+            CHECK(a->unk_556 == 0, "super_add uses Sys +0x130[+0x548]");
+            for (i = 0; i < 6; i++) {
+                setup(10); a->unk_1E2 = 10;
+                switch (i) {
+                case 0: sys_work.unk_13B = 1; break;   case 1: sys_work.unk_032 = 1; break;
+                case 2: a->unk_17C[4] = 1; break;      case 3: a->unk_1F7 = 1; break;
+                case 4: d->unk_1F7 = 1; break;         case 5: a->unk_15A = 1; break;
+                }
+                super_add(a, 20);
+                CHECK(a->unk_1E2 == 10, "super_add gate %d", i);
+            }
+        }
+
+        /* damage_point_set (0x14BE80): super_calc(def, n) by groove / vital, then sp_gauge_up_sub. */
+        {
+            static const struct { s8 groove, g187, act; s16 s208; u8 lv; s16 vit; s32 n; const char *log; } dp[] = {
+                { 5, -1, 0, 0, 10, 14400, 0, "" },      { 0, 0, 0x12, 0, 10, 14400, 0, "" },
+                { 0, 0, 0xD, 0, 10, 14400, 0, "" },     { 0, 0, 0, 0, 0x80, 14400, 0, "sp_gauge_up_sub" },
+                { 5, 0, 0, 1, 10, 14400, 0, "sp_gauge_up_sub" }, { -1, 0, 0, 0, 10, 14400, 2, "super_calc,sp_gauge_up_sub" },
+                { 0, -1, 0, 0, 10, 14400, 2, "super_calc,sp_gauge_up_sub" },
+                { 5, 0, 0, 0, 10, 14400, 12, "super_calc,sp_gauge_up_sub" }, { 5, 0, 0, 0, 10, 7200, 13, "super_calc,sp_gauge_up_sub" },
+                { 5, 0, 0, 0, 10, 3600, 15, "super_calc,sp_gauge_up_sub" },  { 5, 0, 0, 0, 0x7E, 14400, 126, "super_calc,sp_gauge_up_sub" },
+                { 5, 0, 0, 0, 0x7D, 14400, 127, "super_calc,sp_gauge_up_sub" }, { 5, 0, 0, 0, 0xFF, 100, 30, "super_calc,sp_gauge_up_sub" },
+            };
+            for (i = 0; i < (int)(sizeof(dp) / sizeof(dp[0])); i++) {
+                setup(dp[i].lv); d->unk_1E9 = dp[i].groove; d->unk_187 = dp[i].g187; d->unk_006 = dp[i].act;
+                d->unk_208 = dp[i].s208; d->unk_144 = dp[i].vit; sc_lv = -1;
+                hole_allowed = "super_calc,sp_gauge_up_sub"; hole_log[0] = 0;
+                damage_point_set(d);
+                CHECK(!strcmp(hole_log, dp[i].log) && (!dp[i].n || sc_lv == dp[i].n),
+                      "damage_point_set case %d: n %d want %d (%s)", i, sc_lv, dp[i].n, hole_log);
+            }
         }
         hole_allowed = NULL;
     }

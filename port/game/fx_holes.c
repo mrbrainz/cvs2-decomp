@@ -2,7 +2,7 @@
    (asm/nonmatchings/<tu>/<name>.s) so the native slice runs hit_mark_sub / damage_set without effect holes.
    Weak: once the matching session matches one of these, the game C definition wins.
    Not matched C: offsets/branches follow the asm; names are the PLW.txt / ATKBOX field names.
-   Callees that are still asm (ef_hit_comn, hit_efct_set, super_add, damage_point_set, most pl_*_sd) stay holes. */
+   Callees that are still asm (ef_hit_comn, hit_efct_set, super_calc, sp_gauge_up_sub, most pl_*_sd) stay holes. */
 #include "common.h"
 #include "plw.h"
 
@@ -10,6 +10,10 @@ void ef_hit_comn(PLW *wk, s16 x, s16 y, s32 part, s32 no);
 void hit_efct_set(PLW *wk, s16 x, s16 y);
 void super_add(PLW *wk, s32 pts);
 void damage_point_set(PLW *def);
+void super_calc(PLW *wk, s32 lv);
+void sp_gauge_up_sub(PLW *wk);
+void pl_gauge_max_sd(PLW *wk);
+void pl_n_stock_sd(PLW *wk);
 
 /* 0x1475A0 (dm): shell hit (at_shl_ck(atk) == 1) -> def +0x182 = 1; ATKBOX kind 2: owner +0x194 = 2,
    def +0x194 = -2; other kinds: owner +0x194 = 1, def +0x194 = -1. */
@@ -58,6 +62,72 @@ __attribute__((weak)) void sp_point_set(PLW *def) {
     }
     super_add(opp, n * 2);
     damage_point_set(def);
+}
+
+/* Gauge +0x1E2 crossing `lv` on the way to g + n. */
+static int crosses(s16 g, s32 n, s32 lv) { return g < lv && g + (s16)n >= lv; }
+
+/* 0x14C590 (dm): super gauge +0x1E2 += pts. Skipped when Sys +0x13B / +0x032, wk +0x180, either side's
+   +0x1F7 or wk +0x15A is set. pts <= 0: add, clamp at 0, and when pts != 0 and Sys +0x130[wk +0x548] is set,
+   wk +0x556 = 120. pts > 0 by groove +0x1E9 (jump table anon_2283, 0x3C6C90, indexed +0x1E9 + 1):
+   0: cap 168, pl_gauge_max_sd on crossing 56/112 and on reaching the cap; 1: cap 144, crossing 72;
+   2: cap 192, sound only at the cap; 4 (only while +0x208 == 0): cap 216, pl_n_stock_sd on crossing 72/144,
+   pl_gauge_max_sd + pl_n_stock_sd at the cap; -1, 3, 5: nothing. Already at the cap: nothing. */
+__attribute__((weak)) void super_add(PLW *wk, s32 pts) {
+    PLW *opp = wk->opp;
+    s16 n = (s16)pts;
+    s16 cap, lv1, lv2;
+    void (*lv_sd)(PLW *) = pl_gauge_max_sd;
+
+    if (Sys->unk_13B || wk->unk_17C[0x180 - 0x17C] || wk->unk_1F7 || opp->unk_1F7 || wk->unk_15A || Sys->unk_032) return;
+    if (n <= 0) {
+        wk->unk_1E2 += n;
+        if (wk->unk_1E2 < 0) wk->unk_1E2 = 0;
+        if (pts != 0 && Sys->unk_130[wk->unk_548]) wk->unk_556 = 0x78;
+        return;
+    }
+    switch (wk->unk_1E9) {
+    case 0: cap = 0xA8; lv1 = 0x38; lv2 = 0x70; break;
+    case 1: cap = 0x90; lv1 = 0x48; lv2 = 0; break;
+    case 2: cap = 0xC0; lv1 = lv2 = 0; break;
+    case 4:
+        if (wk->unk_208) return;
+        cap = 0xD8; lv1 = 0x48; lv2 = 0x90; lv_sd = pl_n_stock_sd; break;
+    default: return;
+    }
+    if (wk->unk_1E2 >= cap) return;
+    if (lv1 && crosses(wk->unk_1E2, pts, lv1)) lv_sd(wk);
+    if (lv2 && crosses(wk->unk_1E2, pts, lv2)) lv_sd(wk);
+    wk->unk_1E2 += pts;
+    if (wk->unk_1E2 < cap) return;
+    wk->unk_1E2 = cap;
+    pl_gauge_max_sd(wk);
+    if (wk->unk_1E9 == 4) pl_n_stock_sd(wk);
+}
+
+/* 0x14BE80 (dm): nothing for a guarding (+0x187 == -1) groove-5 defender or action +0x006 0x12 / 0x0D.
+   n = ATKBOX level & 0x7F; n == 0 or +0x208 set: only sp_gauge_up_sub. Otherwise groove != 5:
+   super_calc(def, 2); groove 5: n = (n + 2) & 0x7F below 126, then by vital +0x144 vs max +0x148:
+   above half -> n, above a quarter -> n * 110 / 100, else n * 125 / 100 (& 0x7F); super_calc(def, n).
+   Then sp_gauge_up_sub(def). */
+__attribute__((weak)) void damage_point_set(PLW *def) {
+    s32 n, mx;
+
+    if (def->unk_187 == -1 && def->unk_1E9 == 5) return;
+    if (def->unk_006 == 0x12 || def->unk_006 == 0xD) return;
+    n = def->hit_atk->level & 0x7F;
+    if (n != 0 && def->unk_208 == 0) {
+        if (def->unk_1E9 != 5) {
+            super_calc(def, 2);
+        } else {
+            if (n < 0x7E) n = (n + 2) & 0x7F;
+            mx = def->unk_148;
+            if (mx / 2 < def->unk_144) super_calc(def, n);
+            else if (mx / 4 < def->unk_144) super_calc(def, (s16)(n * 110 / 100) & 0x7F);
+            else super_calc(def, (s16)(n * 125 / 100) & 0x7F);
+        }
+    }
+    sp_gauge_up_sub(def);
 }
 
 /* 0x145E70 (camera_1459C0): scroll_work +0x4C = lv, +0x4D = 0, +0x58 = +0x5A = (s8)shake_time_tbl[lv]
