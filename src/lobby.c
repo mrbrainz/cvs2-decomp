@@ -2766,14 +2766,15 @@ void Acc_PatchPing(void) {
     GetRecvData16(&data_ping_number, GetRecvData8(&data_ping_gamecode, GetRecvData8(&data_ping_platform, recv_work)));
 }
 
-extern u8 crule;
+/* crule (sdata, gp_rel): byte at +0 sent by Send_Req_PatchData, word at +4 passed as data pointer by Send_Req_RegurationHeader; layout UNVERIFIED */
+extern struct { u8 b0; u8 pad[3]; s32 *p4; } crule;
 extern s32 game_version_now;
 void Send_Req_PatchData();
 void Send_Req_PatchData(void) {
     SetSendCommand((s32 *) send_work, 0x6861);
     SetSendCategory((s32 *) send_work, 1);
     SetSendData8(send_work, platform);
-    SetSendData8(send_work, crule);
+    SetSendData8(send_work, crule.b0);
     SetSendStringData2(send_work, &game_version_now, 4);
     SetSendCommandLen(send_work);
     Write_Socket((s32 *) send_work);
@@ -2896,7 +2897,13 @@ void Acc_Ans_RegurationAgree(void) {
     GetRecvDataString((void *)anser_string, (void *)recv_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_RegurationHeader);
+void Send_Req_RegurationHeader(void) {
+    SetSendCommand((s32 *) send_work, 0x6820);
+    SetSendCategory((s32 *) send_work, 1);
+    SetSendStringData2(send_work, crule.p4, 4);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
 
 M2C_UNK SetSendStringData2(u8 *, M2C_UNK *, M2C_UNK);
 extern M2C_UNK reguration_version_now;
