@@ -520,7 +520,18 @@ Session 44 GS-capture audit (2026-10-25; resumes s42; scratch try/session44_trac
   ORed into the w lane, i.e. fog is recomputed from the clipped vertex's w, not interpolated. Unclipped triangles still
   leave through the strip tag (0x7C in fog scenes). Host: clip_draw splits the fan into (0, i, i+1) triangles and
   vu1_screen recomputes F from w after clipping (lerp_out's fog lerp is overwritten), so it matches; no code change.
-  The higher 0x7D fit rms (0.65 vs 0.3) is not explained (UNVERIFIED; vf9/I values per key not read).
+  Fog constants: the clipped path uses the same vf9 (qw10, loaded at VU 0x0040) and I = 255.0 (loi at 0x0188) as the
+  unclipped one (0x0208/0x0228 vs 0x0D98/0x0DB8); only the w source differs (vf28w = W*VIEWPROJ vs vf25w = VIEWPORT *
+  clipped p).
+  0x7D fit residual (try/s51_fans.py records per-tag XYZF2 lanes, try/s51_rms.py, dump 113337): 362 0x7D tags = 181 with
+  no vertices + 181 fans (98 x 4, 81 x 3, 2 x 5 vertices); the empty tags match VU 0x0CF8..0x0D38 kicking the
+  template before NLOOP is patched (UNVERIFIED as GS behaviour). Fan vertices lie below the 0x7C curve fitted on the same
+  dump (rms 0.93 on that curve; mean residual -0.55, the same for fan vertex 0/1/2/3), i.e. slightly more fog at equal
+  Z; the offset grows with distance (-1.2 at Z 941..1604 / F 104..162, -0.3 at Z > 3400) and shows no correlation with screen x/y
+  (|r| <= 0.12; x reaches the +-1024 guard-band edges). Per-fan mean offsets range -2.6..+0.8, so a single hyperbola
+  over 0x7D alone still leaves rms 0.65. Most likely cause: the VIEWPORT*CLIPPROJ pair gives a slightly different
+  (Z, w) relation from VIEWPROJ; confirming it needs both matrices from EE RAM (savestate): UNVERIFIED. The host
+  computes both paths from its own matrices, so this is a per-frame data question, not a shim change.
 
 Host (host_clay.c, FLClay/FLMLClay in port_gfx.h, native pointers): handle table, copy/in-place, material list,
 texture list and the flags 2/4 behaviour follow the asm; shader select as above (create/re-create fail without a
