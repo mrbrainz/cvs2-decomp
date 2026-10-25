@@ -1426,13 +1426,59 @@ def _apply_one(s, tu, fn):
     if not m:
         return None
     body, head = c[m.start():], c[:m.start()]
-    # extern array the TU already declares with another element type (s16 vs s32 scroll_work):
-    # read it through a cast view in the draft instead of redeclaring
+    # Anonymous structs have distinct types even when their fields are identical.
+    # Move the shared declaration above every user instead of introducing another.
+    for d in re.findall(r"^extern struct \{[^{}]*\} \w+\[[^\]]*\];$", head, re.M):
+        if d in s:
+            s = s.replace(d + "\n", "")
+            inc = list(re.finditer(r"^#include .*\n", s, re.M))
+            at = inc[-1].end() if inc else 0
+            s = s[:at] + d + "\n" + s[at:]
+            head = head.replace(d, "")
+    # Restore a live player argument omitted by m2c, only with a concrete TU
+    # prototype and a PLW *wk parameter in this draft. The build checks codegen.
+    if re.search(r"\bPLW\s*\*\s*wk\b", m.group(0)):
+        for callee in set(re.findall(r"(?<![\w.>])(\w+)\(\s*\);", body)):
+            if re.search(rf"^[^\n;{{}}]*\b{callee}\(\s*PLW\s*\*\s*(?:\w+)?\s*\);", s, re.M):
+                body = re.sub(rf"\b{callee}\(\s*\);", callee + "(wk);", body)
+    # Typed union members preserve MWCC's %lo(symbol + constant) folding;
+    # pointer casts introduce a separate address calculation. Use symbol sizes,
+    # never inferred array bounds, and rewrite both existing and incoming users.
+    widths = {"s8": 1, "u8": 1, "s16": 2, "u16": 2,
+              "s32": 4, "u32": 4, "f32": 4, "s64": 8, "u64": 8}
+    symbols = open("config/symbol_addrs.txt").read()
     for t, n in re.findall(r"^extern ([\w ]+?) (\w+)\[\];$", head, re.M):
+        union = re.search(rf"^extern union \{{([^{{}}]*)\}} {n};$", s, re.M)
+        if union:
+            member = re.search(rf"\b{t} (\w+)\[", union.group(1))
+            if member:
+                head = head.replace(f"extern {t} {n}[];", "")
+                body = re.sub(rf"(?<![\w.>]){n}\b(?!\s*\()",
+                              n + "." + member.group(1), body)
+                continue
         o = re.search(rf"^extern ([\w ]+?) {n}\[\];$", s, re.M)
-        if o and o.group(1) != t:
-            head = head.replace(f"extern {t} {n}[];", "")
-            body = re.sub(rf"(?<![\w.>]){n}\b(?!\s*\()", f"(({t} *){n})", body)
+        if not o or o.group(1) == t:
+            continue
+        old = o.group(1)
+        size = re.search(rf"^{n}\s*=.*?//.*?size:(0x[0-9a-fA-F]+|[0-9]+)\b", symbols, re.M)
+        if old not in widths or t not in widths or not size:
+            continue  # unsupported clashes remain build-checked failures
+        size = int(size.group(1), 0)
+        if any(size % widths[x] for x in (old, t)):
+            continue
+        names = {"s32": "w", "s16": "h"}
+        fields = {x: names.get(x, "v_" + x) for x in (old, t)}
+        decl = "extern union { " + " ".join(
+            f"{x} {fields[x]}[0x{size:X} / {widths[x]}];" for x in (old, t)) + f" }} {n};"
+        head = head.replace(f"extern {t} {n}[];", "")
+        # Exclude the declaration itself while rewriting all original uses.
+        s = s[:o.start()] + s[o.end():]
+        pat = rf"(?<![\w.>]){n}\b(?!\s*\()"
+        s = re.sub(pat, n + "." + fields[old], s)
+        body = re.sub(pat, n + "." + fields[t], body)
+        inc = list(re.finditer(r"^#include .*\n", s, re.M))
+        at = inc[-1].end() if inc else 0
+        s = s[:at] + decl + "\n" + s[at:]
     new = re.sub(rf'INCLUDE_ASM\("asm/nonmatchings/[^"]+", {fn}\);\n', lambda _: body.rstrip() + "\n", s)
     if new == s:
         return None
@@ -1569,9 +1615,10 @@ def cmd_apply(a):
     import fnmatch
     res = [l.split() for l in open(f"{OUT}/results.txt")]
     applied = set(l.split()[0] for l in open(f"{OUT}/applied.txt")) if os.path.exists(f"{OUT}/applied.txt") else set()
+    only = a.only
     by_tu = {}
     for fn, tu, st, *_ in res:
-        if st == "MATCH" and fnmatch.fnmatch(tu, a.tu) and fn not in applied:
+        if st == "MATCH" and fnmatch.fnmatch(tu, a.tu) and (fn in only if only is not None else fn not in applied):
             by_tu.setdefault(tu, []).append(fn)
     if not _build_ok():
         sys.exit("build not byte-identical before apply; fix that first")
@@ -1597,7 +1644,7 @@ def main():
     ap.add_argument("--tu", default="*")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--learn", action="store_true")
-    ap.add_argument("--only", help="try: file listing the only functions to (re-)try")
+    ap.add_argument("--only", help="file listing the only functions to try/apply (apply retries failures)")
     ap.add_argument("--recompile", action="store_true", help="retry-changed: also re-score every `compile` result")
     ap.add_argument("--compile-only", action="store_true",
                     help="retry-changed: only check `compile` rows (for fixes that only touch non-compiling drafts)")

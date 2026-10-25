@@ -1,9 +1,10 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+extern union { f32 v_f32[0x80 / 4]; s8 v_s8[0x80 / 1]; } CS_Option_Work;
 extern f32 CS_Adjust_X;
 extern f32 CS_Adjust_Y;
-extern f32 CS_Option_Work[];
+
 void AdjustScreen();
 
 INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", plReport);
@@ -89,11 +90,19 @@ s32 CS_SoftReset(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", CS_ConfDefault);
 
-INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", CS_SoundDefault);
+M2C_UNK sdSoundModeSetN(M2C_UNK);
+void CS_SoundDefault();
+void CS_SoundDefault(void) {
+    if (CS_Option_Work.v_s8[0x5] != 0) {
+        sdSoundModeSetN(1);
+        return;
+    }
+    sdSoundModeSetN(0);
+}
 
 void AdjustScreen(void) {
-    CS_Adjust_X = CS_Option_Work[4];
-    CS_Adjust_Y = CS_Option_Work[5];
+    CS_Adjust_X = CS_Option_Work.v_f32[4];
+    CS_Adjust_Y = CS_Option_Work.v_f32[5];
 }
 
 INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", CS_InitLoad);

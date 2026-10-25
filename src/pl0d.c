@@ -1282,7 +1282,21 @@ void pl0d_sp0ec(PLW *wk) {
     catch_hosei0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0d", pl0d_sp0ed);
+void pl0d_sp0ed();
+void pl0d_sp0ed(PLW *wk) {
+    pl_rate_add(wk);
+    if (wk->vel_y < 0) {
+        wk->step += 1;
+        wk->vel_x = 0;
+        wk->acc_x = 0;
+        wk->vel_y = 0;
+        wk->acc_y = -0x9000;
+        pl_char_set(wk, 2, 0x3D);
+    } else {
+        pl_char_move(wk);
+    }
+    catch_hosei0(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0d", pl0d_sp0ee);
 

@@ -833,7 +833,15 @@ void pl2b_sp71(PLW *wk) {
     pl_rate_dir_x(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_sp72);
+void pl2b_sp72();
+void pl2b_sp72(PLW *wk) {
+    pl_rate_dir_x(wk);
+    pl_rate_add_y(wk);
+    if (wk->vel_x < 0) {
+        wk->step += 1;
+    }
+    pl_char_move(wk);
+}
 
 void pl2b_sp73();
 void pl2b_sp73(PLW *wk) {

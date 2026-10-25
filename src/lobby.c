@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+extern union { u8 v_u8[0x28C / 1]; s8 v_s8[0x28C / 1]; } user_prof;
 extern s8 Shot_ptr;
 void lobby_act_01_00();
 void GetAnserString();
@@ -1904,19 +1905,30 @@ INCLUDE_ASM("asm/nonmatchings/lobby", Send_UserAddress);
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Send_UserCallNumber);
 
-extern u8 user_prof[];
+
 void Send_UserAge();
 void Send_UserAge(void) {
     SetSendCommand((s32 *) send_work, 0x6135);
     SetSendCategory((s32 *) send_work, 2);
-    SetSendData8(send_work, user_prof[650]);
+    SetSendData8(send_work, user_prof.v_u8[650]);
     SetSendCommandLen(send_work);
     Write_Socket((s32 *) send_work);
 }
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Send_UserMailAddress);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_UserDirectMail);
+void Send_UserDirectMail();
+void Send_UserDirectMail(void) {
+    SetSendCommand((s32 *) send_work, 0x6137);
+    SetSendCategory((s32 *) send_work, 2);
+    if (user_prof.v_s8[0x28b] == 0) {
+        SetSendData8(send_work, 1U);
+    } else {
+        SetSendData8(send_work, 0U);
+    }
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Send_UserWork);
 

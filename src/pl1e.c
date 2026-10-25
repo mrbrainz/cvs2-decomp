@@ -653,7 +653,13 @@ void pl1e_sp64(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_sp65);
+void pl1e_sp65();
+void pl1e_sp65(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_sit(wk);
+    }
+    pl_char_move(wk);
+}
 
 void pl1e_sp66();
 void pl1e_sp66(PLW *wk) {

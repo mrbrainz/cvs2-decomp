@@ -1171,7 +1171,28 @@ void pl1b_jnage2(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_jnage3);
+void pl1b_jnage3();
+void pl1b_jnage3(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->opp;
+    pl_rate_add_y(wk);
+    if (land_pos_ck2(wk, -0xC) == 1) {
+        wk->step += 1;
+        land_pos_set(wk);
+        wk->pos_y += 0xC;
+        wk->unk_157 = 0;
+        ef_gr_set(wk, 0, -0xC);
+        ef_sp_gr_hit_set(wk, -0x10, -0xC);
+        pl_down3_sd(wk);
+        pl_kick1_sd(temp_s0);
+        pl_char_set(wk, 2, 0x39);
+        catch_dm_calc(wk, 0x3F);
+        cam_shake_set(1U);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 void pl1b_jnage4();
 void pl1b_jnage4(PLW *wk) {

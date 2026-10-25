@@ -1215,7 +1215,19 @@ void pl0e_sp0d4(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_sp0d5);
+void pl0e_sp0d5();
+void pl0e_sp0d5(PLW *wk) {
+
+    pl_jump_sub(wk);
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        wk->vel_x = wk->vel_x / 64;
+        wk->acc_x = -wk->vel_x;
+        pl_char_set(wk, 2, 0xC);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 extern void (*pl0e_sp0e_tbl__1107[])();
 void pl0e_sp0e();
@@ -1273,7 +1285,23 @@ void pl0e_sp0e2(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_sp0e3);
+void pl0e_sp0e3();
+void pl0e_sp0e3(PLW *wk) {
+
+    pl_jump_sub(wk);
+    if (wk->vel_y <= 0) {
+        wk->vel_x = 0;
+        wk->acc_x = 0;
+    }
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        wk->vel_x = wk->vel_x / 64;
+        wk->acc_x = -wk->vel_x;
+        pl_char_set(wk, 2, 0x32);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 void pl0e_sp0e4();
 void pl0e_sp0e4(PLW *wk) {
