@@ -25,7 +25,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 ## Next (top 5)
 1. Matching: 195 fail rows remain after session-30 repairs (+16); most need signature/caller fixes beyond the three automated patterns. Diagnostics: try/session30_diag.log. Optional: hit_back_sub (22 diff lines), then flat diff 3-8 classes (top 18).
 2. Port feasibility: static recompilation of the remaining MIPS (PS2Recomp-style) linked with the shims; map the boot call graph to a first title-screen frame. Read-only survey first.
-3. Port: validate a real weighted/toon draw and context-2 ramp inheritance; resolve clay Z*16 vs 2D depth truncation/ordering (FLIB.md has addresses). Top-byte-0 weighted ids 1/6 done; hit_back_sub needs matching for the next native slice.
+3. Port: validate a real weighted/toon draw and context-2 ramp inheritance; resolve per-tag XYZ2/XYZF2 depth truncation/ordering (session 33: packed XYZF2 discards low 4 Z bits; flip resets TEST_2) (FLIB.md has addresses). Top-byte-0 weighted ids 1/6 done; hit_back_sub needs matching for the next native slice.
 4. PLW cleanup (after matching sweeps pause): M2C_FIELD -> PLW members, 0x3C0-0x3FF per-character scratch unions, byte-identical.
 5. Mechanics/frame data: CPU jump kind 0xFF00 attack-suppression hypothesis remains UNVERIFIED (docs/mechanics.md session 30); frame-data viewer republish (Claude); Yuri/Orochi Iori super-freeze paths, Kyo input-dependent follow-ups, further airborne hit-rule audits (docs/chardata.md session 31).
 
@@ -36,12 +36,12 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 ## Ownership (claim before editing; one writer per row)
 | Area | Files | Owner | Status |
 |---|---|---|---|
-| Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies | – | free |
+| Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies | Codex/session 36 2026-10-25 | claimed |
 | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
 | Mechanics docs | docs/mechanics.md | Codex/session 35 2026-10-25 | claimed |
 | Frame data | tools/framedata.py, docs/chardata.md | Codex/session 34 2026-10-25 | claimed |
 | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | – | free |
-| Port 3D | port/shims/host_clay.c, host_motion.c | Codex/session 33 2026-10-25 | claimed |
+| Port 3D | port/shims/host_clay.c, host_motion.c | – | free |
 | Port audio | port/shims/host_snd.c | – | free |
 | Port game slice / build | port/game/, port/tools/, port/Makefile | Codex/session 32 2026-10-25 | claimed |
 | Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, em_dump.py, docs/assets.md | – | free |
