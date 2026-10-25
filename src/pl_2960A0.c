@@ -319,7 +319,32 @@ void rate_dash0(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_dash1);
+void rate_x_dir();
+void rate_dash1(PLW *wk) {
+    s16 temp_v0;
+
+    temp_v0 = M2C_FIELD(wk, s16 *, 0x1C) - 1;
+    M2C_FIELD(wk, s16 *, 0x1C) = temp_v0;
+    if ((s16) temp_v0 <= 0) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        if (M2C_FIELD(wk, s8 *, 0x22) == 1) {
+            wk->vel_x = M2C_FIELD(M2C_FIELD(wk, void **, 0x38C), s32 *, 0);
+            wk->vel_y = M2C_FIELD(M2C_FIELD(wk, void **, 0x38C), s32 *, 4);
+            wk->acc_x = M2C_FIELD(M2C_FIELD(wk, void **, 0x38C), s32 *, 8);
+            wk->acc_y = M2C_FIELD(M2C_FIELD(wk, void **, 0x38C), s32 *, 0xC);
+            pl_fstep_sd();
+        } else {
+            wk->vel_x = M2C_FIELD(M2C_FIELD(wk, void **, 0x38C), s32 *, 0x10);
+            wk->vel_y = M2C_FIELD(M2C_FIELD(wk, void **, 0x38C), s32 *, 0x14);
+            wk->acc_x = M2C_FIELD(M2C_FIELD(wk, void **, 0x38C), s32 *, 0x18);
+            wk->acc_y = M2C_FIELD(M2C_FIELD(wk, void **, 0x38C), s32 *, 0x1C);
+            pl_bstep_sd();
+        }
+        rate_x_dir(wk);
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_dash2);
 

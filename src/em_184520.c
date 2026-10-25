@@ -341,7 +341,28 @@ void read19(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", read1a);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read1b);
+
+void read1b(PLW *wk) {
+    if (wk->unk_1E4[1] == -1) {
+        M2C_FIELD(wk, s16 *, 0x4AA) = a0_read(2);
+        a0_work_calc((PLW *)2);
+        wk->unk_3D7[0xBB] = 1;
+        wk->unk_3D7[0xBC] = 9;
+        wk->unk_004 = 1;
+        wk->unk_005 = 0;
+        wk->unk_006 = 0x10;
+        wk->step = 0;
+        wk->unk_1B7 = 0;
+        ef_smoke_dash_set(wk, (u8) wk->dir);
+        M2C_FIELD(wk, s8 *, 0x22) = 1;
+        wk->unk_49C[5] = 1;
+        pl_char_set(wk, 0, 0x25);
+        M2C_FIELD(wk, s16 *, 0x206) = 4;
+        return;
+    }
+    a0_work_calc((PLW *)2);
+    next_read(wk);
+}
 
 s16 a0_read();
 void read1c();

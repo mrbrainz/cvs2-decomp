@@ -28,7 +28,25 @@ INCLUDE_ASM("asm/nonmatchings/pls0a", pls0a_move);
 
 INCLUDE_ASM("asm/nonmatchings/pls0a", type00_move_00277450);
 
-INCLUDE_ASM("asm/nonmatchings/pls0a", type00_int_002774D0);
+void type00_mov_00277560();
+void type00_int_002774D0(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    M2C_FIELD(wk, s8 *, 0x22) = 0;
+    temp_v1 = temp_s0->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x38);
+    wk->unk_0A5[0] = 1;
+    M2C_FIELD(wk, s16 *, 0xA6) = (s16) M2C_FIELD(temp_s0, s16 *, 0xA6);
+    wk->dir = temp_s0->dir;
+    wk->unk_002 = 1;
+    M2C_FIELD(wk, s8 *, 0x26) = 4;
+    M2C_FIELD(wk, s8 *, 0x27) = 1;
+    type00_mov_00277560(wk, 1);
+}
 
 extern void (*type00_mov_tbl__63_003F0F68[2])();
 void type00_mov_00277560();
