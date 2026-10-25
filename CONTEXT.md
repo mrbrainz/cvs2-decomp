@@ -27,7 +27,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 2. Port feasibility: static recompilation of the remaining MIPS (PS2Recomp-style) linked with the shims; map the boot call graph to a first title-screen frame. Read-only survey first.
 3. Port: validate a real weighted/toon draw and context-2 ramp inheritance; resolve per-tag XYZ2/XYZF2 depth truncation/ordering (session 33: packed XYZF2 discards low 4 Z bits; flip resets TEST_2) (FLIB.md has addresses). Top-byte-0 weighted ids 1/6 done; next game slice: match hit_back_sub (stun 12/17/21), then replace piyo_calc/dm_cnt_calc holes.
 4. PLW cleanup (after matching sweeps pause): M2C_FIELD -> PLW members, 0x3C0-0x3FF per-character scratch unions, byte-identical.
-5. Mechanics/frame data: CPU jump kind 0xFF00 attack-suppression hypothesis remains UNVERIFIED (docs/mechanics.md session 30); frame-data viewer republish (Claude); Yuri/Orochi Iori super-freeze paths, Kyo input-dependent follow-ups, further airborne hit-rule audits (docs/chardata.md session 31).
+5. Mechanics/frame data: CPU jump kind 0xFF00 unconditional attack suppression disproved statically; unused 0223 sets throw fields but traced path has no throw call (docs/mechanics.md session 35); frame-data viewer republish (Claude); Yuri/Orochi Iori super-freeze paths, Kyo input-dependent follow-ups, further airborne hit-rule audits (docs/chardata.md session 31).
 
 ## Open decisions (ask the user)
 - SDK/CRI ADX libraries stay as asm for matching (ee-gcc 2.9-ee-991111 -O2 -G0 matches them; GCC ninja rule possible, not planned). Parked branches: claude/amazing-fermat-4f2dc5 (newlib/libgcc), claude/pensive-bohr-a48fc4 (ADX probe).
@@ -38,7 +38,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 |---|---|---|---|
 | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies | Codex/session 36 2026-10-25 | claimed |
 | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
-| Mechanics docs | docs/mechanics.md | Codex/session 35 2026-10-25 | claimed |
+| Mechanics docs | docs/mechanics.md | – | free |
 | Frame data | tools/framedata.py, docs/chardata.md | Codex/session 34 2026-10-25 | claimed |
 | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | – | free |
 | Port 3D | port/shims/host_clay.c, host_motion.c | – | free |
