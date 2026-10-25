@@ -27,7 +27,7 @@ void em_read619();
 void em_read618();
 void em_move05();
 extern s16 a0_cnt;
-extern s16 a0_cnt2;
+extern u16 a0_cnt2;
 extern s16 a0_rem;
 void a0_work_clear();
 
@@ -105,7 +105,15 @@ void em_eye_set(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", a0_read);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", a0_adrs_ret);
+
+#include "common.h"
+#include "plw.h"
+extern s32 a0;
+extern u16 a0_cnt2;
+
+s32 a0_adrs_ret(void) {
+    return a0 + (a0_cnt2 * 2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", a0_work_calc);
 
