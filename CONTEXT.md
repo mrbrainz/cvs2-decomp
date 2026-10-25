@@ -18,14 +18,14 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 
 ## Status (update at the end of every session)
 - Keep this section to ~5 short lines of current state. Per-session findings go in docs/HISTORY.md and the area docs, not here.
-- Matching: byte-identical build. **6,705 INCLUDE_ASM left** of 11,889 functions (~43.6%). Hand matches: STATUS.md; bulk: tools/automatch.py (NOTES "Batch matching").
+- Matching: byte-identical build. **6,699 INCLUDE_ASM left** of 11,889 functions (~43.7%). Hand matches: STATUS.md; bulk: tools/automatch.py (NOTES "Batch matching").
 - Mechanics/Data: hit/guard/stun, inputs, grooves, CPU AI, special/super gates, throws, walk ops documented (docs/mechanics.md, docs/chardata.md). Frame data: `tools/framedata.py export --json`, 2,804 moves (Yuri/Iori super last-hit adv incl. Safe Fall / Tactical Recovery, session 52); viewer artifact private v13 (Safe Fall / Tactical Recovery, session 52d). Runtime traces via tools/ee_interp.py; s59: real player_move_main + pl_init on both Honda slots; with a real grounded opponent cond 4 fails → jump, no act23 in 6,000 updates (only Rnd stubbed; frame/game trace UNVERIFIED).
 - Port: all flib shims done; slice tests **6,634/6,634** (s60p matched game_move_sub contract: 624 explicit-double scenarios; s61p/q real SerifuMove/screen_fade_ck/fog_move, nine direct doubles + serifu_move_sub left; orchestration only). Countdown-only helper and generic 0..9 port_work_step unchanged. s58p nine direct asm holes/native initialization blockers remain; full frame not integrated. `make -C port test` OK. No boot path yet.
 - Port 3D s63c: broad write watch confirmed enabled through Edit; paused live root 0x00FF1340 is END/QWC2, no indirect orphan link in that snapshot. Descriptor/id execution still uncaptured; no owner/wiring (port/FLIB.md).
 - Last updated: 2026-10-25 (s61). Detail archived in docs/HISTORY.md "Status archive 2026-10-25".
 
 ## Next (top 5; one line each, detail in the named doc)
-1. Match: s61 call-shape fixes (+20); next regroup diff 3–8 classes (try/s59_groups.txt), check draft call arity/prototypes vs TU first. NOTES "Batch matching" session 61. Parked: em_read603/629, rate_add_sub, hit_back_sub.
+1. Match: s65 plt_move/plt_chg +6; fade_col_set 30-line regalloc, calc_col_*/set_col_* still asm (NOTES s65). Then regroup diff 3–8 classes (try/s59_groups.txt), check draft call arity/prototypes vs TU first. NOTES "Batch matching" session 61. Parked: em_read603/629, rate_add_sub, hit_back_sub.
 2. Port feasibility: read-only survey of static recompilation (PS2Recomp-style) + boot call graph to a first title frame.
 3. Port: context-2 ramp order + mixed-scene depth (ids 1/6 weighted/toon unreachable from disc data, FLIB "Shader-key trace"; VU-reference checks only); set02_ef_move + ef_ikari type00/01 bodies so port_work_step runs spawned effects (READINESS s53c).
 4. PLW cleanup after matching pauses: M2C_FIELD -> members, 0x3C0-0x3FF unions, byte-identical.
