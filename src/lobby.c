@@ -535,7 +535,7 @@ M2C_UNK Acc_ChatMessage();
 M2C_UNK Acc_RoomJoin();
 M2C_UNK Acc_RoomTitle();
 s32 Check_RecvData(u16 *);
-M2C_UNK Send_Req_MatchingEntry();
+void Send_Req_MatchingEntry(void);
 M2C_UNK chat_msg_disp();
 M2C_UNK recv_data_lost(u16 *);
 extern s8 Cursor_ptr1;
@@ -2487,7 +2487,15 @@ void Send_Req_RoomExit(void) {
     Write_Socket((void *)send_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_MatchingEntry);
+void SetSendData8();
+
+void Send_Req_MatchingEntry(void) {
+    SetSendCommand((s32 *) send_work, 0x6504);
+    SetSendCategory((s32 *) send_work, 1);
+    SetSendData8(send_work);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
 
 void Send_Req_MatchingEntryCancel();
 void Send_Req_MatchingEntryCancel(void) {
@@ -3044,7 +3052,15 @@ void Send_Req_TrBattleInfomation(void) {
     Write_Socket((void *)send_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Send_Req_TrInfomation);
+void SetSendData8();
+
+void Send_Req_TrInfomation(void) {
+    SetSendCommand((s32 *) send_work, 0x700C);
+    SetSendCategory((s32 *) send_work, 1);
+    SetSendData8(send_work);
+    SetSendCommandLen(send_work);
+    Write_Socket((s32 *) send_work);
+}
 
 void Send_Req_TrTitle();
 void Send_Req_TrTitle(void) {

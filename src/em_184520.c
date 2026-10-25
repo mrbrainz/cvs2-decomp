@@ -228,7 +228,26 @@ void read05(PLW *wk) {
     wk->dir = (s8) wk->opp_dir;
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read06);
+
+void read06(PLW *wk) {
+    wk->unk_3D7[0xBB] = 0;
+    wk->unk_3D7[0xBC] = 6;
+    em_read0_sub(wk);
+    M2C_FIELD(wk, s16 *, 0x4AA) = a0_read(2);
+    a0_work_calc((PLW *)2);
+    if (auto_atck_set(wk) != 0) {
+        wk->unk_3D7[0xBB] = 3;
+        wk->unk_3D7[0xBC] = 0;
+        wk->unk_004 = 1;
+        wk->unk_005 = 0;
+        wk->unk_006 = 5;
+        wk->step = 0;
+        cancel_time_set(wk);
+        wk->unk_1AF = 1;
+        wk->unk_4A6[8] = 0;
+        wk->dir = (s8) wk->opp_dir;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", read07);
 

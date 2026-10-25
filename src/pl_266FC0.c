@@ -829,13 +829,32 @@ void dm_tobi(PLW *wk) {
     dm_down_init(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_down_init);
+
+#include "common.h"
+#include "plw.h"
+extern u8 damage_tbl[];
+
+s32 dm_down_init(arg0) PLW *arg0; {
+    arg0->unk_157 = -1;
+    arg0->unk_183 += 1;
+    if (land_pos_ck((s32) arg0) == 1) {
+        land_pos_set(arg0);
+    }
+    pl_char_set(arg0, 1, (s32) *((u8 *)damage_tbl + arg0->unk_187));
+}
 
 void dm_ashi(PLW *wk) {
     dm_down();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_down);
+
+#include "common.h"
+#include "plw.h"
+
+s32 dm_down(wk) PLW *wk; {
+    wk->unk_186[0] = 4;
+    dm_down_init(wk);
+}
 
 extern u8 dm_down0_tbl[];
 void dm_down0(PLW *wk) {
@@ -955,7 +974,14 @@ void dm_fire(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_dfire);
+
+#include "common.h"
+#include "plw.h"
+void dm_dfire(PLW *wk) {
+    wk->unk_186[0] = 4;
+    fire_set(wk);
+    dm_down_init(wk);
+}
 
 void dm_psy();
 void dm_psy(PLW *wk) {
@@ -968,9 +994,23 @@ void dm_psy(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_dpsy);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_delec);
+#include "common.h"
+#include "plw.h"
+void dm_dpsy(PLW *wk) {
+    wk->unk_186[0] = 4;
+    psyco_set(wk);
+    dm_down_init(wk);
+}
+
+
+#include "common.h"
+#include "plw.h"
+void dm_delec(PLW *wk) {
+    wk->unk_186[0] = 4;
+    elec_set(wk);
+    dm_down_init(wk);
+}
 
 extern u8 damage_tbl[];
 void dm_elec();
@@ -984,7 +1024,14 @@ void dm_elec(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_dpois);
+
+#include "common.h"
+#include "plw.h"
+void dm_dpois(PLW *wk) {
+    wk->unk_186[0] = 4;
+    poison_set(wk);
+    dm_down_init(wk);
+}
 
 void dm_pois();
 void dm_pois(PLW *wk) {
@@ -1040,7 +1087,28 @@ void dm_sleep(PLW *wk) {
     pl_char_set(wk, 1, (s32) *((u8 *)damage_tbl + wk->unk_187));
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_ranbu);
+
+#include "common.h"
+#include "plw.h"
+void dm_ranbu(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->opp;
+    wk->unk_186[0] = 0;
+    wk->unk_195 = 0;
+    if ((temp_a1->unk_004 == 1) && (temp_a1->unk_005 == 1)) {
+        wk->unk_187 = 0xD;
+        wk->unk_1D2 = 1;
+        dm_tobi(wk);
+        return;
+    }
+    wk->unk_157 = 0;
+    if ((s32) (u16) wk->hit_dist[0] < (s32) (u16) wk->hit_dist[1]) {
+        pl_char_set(wk, 1, 3);
+        return;
+    }
+    pl_char_set(wk, 1, 6);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_grd_init);
 

@@ -739,7 +739,24 @@ void pl15_sp81(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl15", pl15_sp82);
 
-INCLUDE_ASM("asm/nonmatchings/pl15", sp8_rate_sub);
+
+#include "common.h"
+#include "plw.h"
+s32 sp8_rate_sub(arg0) PLW *arg0; {
+    if (arg0->frm_03 == 0) {
+        pl_jump_sub();
+        if (land_pos_ck((s32) arg0) == 1) {
+            arg0->step = 7;
+            land_pos_set(arg0);
+            pl_land_sd(arg0);
+            ef_gr_set(arg0, 0, 0);
+            arg0->unk_157 = 0;
+            pl_char_set(arg0, 2, 0x36);
+            return 0;
+        }
+    }
+    return 1;
+}
 
 void pl15_sp83();
 void pl15_sp83(PLW *wk) {
