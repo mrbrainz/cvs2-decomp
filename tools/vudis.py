@@ -2,7 +2,7 @@
 """Minimal PS2 VU (VU0/VU1 micro mode) disassembler.
 
   vudis.py ELF VADDR SIZE      disassemble SIZE bytes of microcode at VADDR
-  vudis.py ELF --chain VADDR   follow a DMA tag + VIF MPG upload at VADDR
+  vudis.py ELF --chain VADDR   decode an inline DMA upload (MPGs + trailing VIF/GIF state) at VADDR
 
 Encodings from the VU User's Manual (upper/lower opcode tables). Output is one
 line per 64-bit pair: `addr  upper  lower` with the I/E/M/D/T flags of the upper
@@ -215,33 +215,103 @@ def elf_read(path, vaddr, size):
     raise SystemExit(f"0x{vaddr:x} not in a LOAD segment")
 
 
+GIF_REG = {0: "PRIM", 1: "RGBAQ", 2: "STQ", 3: "UV", 4: "XYZF2", 5: "XYZ2", 14: "A+D", 15: "NOP"}
+GS_AD = {0x14: "TEX1_1", 0x15: "TEX1_2", 0x42: "ALPHA_1", 0x43: "ALPHA_2",
+         0x47: "TEST_1", 0x48: "TEST_2", 0x06: "TEX0_1", 0x07: "TEX0_2"}
+
+
+def gif_tag(data):
+    lo, hi = struct.unpack_from("<QQ", data)
+    nr = (lo >> 60) or 16
+    regs = [GIF_REG.get(hi >> (4 * i) & 15, hex(hi >> (4 * i) & 15)) for i in range(nr)]
+    return (f"NLOOP={lo & 0x7fff} EOP={lo >> 15 & 1} PRE={lo >> 46 & 1} "
+            f"PRIM=0x{lo >> 47 & 0x7ff:x} FLG={lo >> 58 & 3} NREG={nr} REGS=" + ",".join(regs))
+
+
+def chain(path, va):
+    """Read one inline DMA upload packet, including the VIF state after its MPGs.
+
+    This is not a general DMA walker: NEXT/REF/CALL links are not followed.
+    Unsupported VIF commands stop decoding explicitly, rather than treating payload as codes.
+    """
+    hdr = elf_read(path, va, 16)
+    qwc = struct.unpack_from("<I", hdr)[0] & 0xffff
+    pkt = elf_read(path, va + 8, 8 + qwc * 16)
+    code, base, pos = b"", None, 0
+    lines = []
+    cl = wl = 1
+    while pos + 4 <= len(pkt):
+        at = va + 8 + pos
+        vif = struct.unpack_from("<I", pkt, pos)[0]
+        cmd, imm = vif >> 24 & 0x7f, vif & 0xffff
+        num = (vif >> 16 & 255) or 256
+        pos += 4
+        if cmd == 0:
+            continue
+        prefix = f"; VIF 0x{at:08x} {vif:08x} "
+        if cmd == 0x4a:
+            addr = imm * 8
+            if base is None:
+                base = addr
+            if addr != base + len(code):
+                raise ValueError(f"MPG at 0x{addr:x} not contiguous")
+            pos = (pos + 7) & ~7
+            size = num * 8
+            lines.append(prefix + f"MPG {num} -> VU 0x{addr:x}")
+        elif cmd == 1:
+            cl, wl = (imm & 255) or 256, (imm >> 8) or 256
+            lines.append(prefix + f"STCYCL CL={cl} WL={wl}")
+            continue
+        elif cmd in (2, 3):
+            lines.append(prefix + ("OFFSET" if cmd == 2 else "BASE") + f" 0x{imm:x}")
+            continue
+        elif cmd in (0x50, 0x51):
+            size = (imm or 65536) * 16
+            pos = ((va + 8 + pos + 15) & ~15) - (va + 8)
+            lines.append(prefix + ("DIRECTHL" if cmd == 0x51 else "DIRECT") + f" {size // 16} qw")
+        elif cmd & 0x60 == 0x60:
+            vn, vl = (cmd >> 2 & 3) + 1, cmd & 3
+            if vl == 3 and vn != 4:
+                lines.append(prefix + "unsupported UNPACK format; stopped")
+                break
+            consumed = num if cl >= wl else (num // wl) * cl + min(num % wl, cl)
+            size = (consumed * (16 if vl == 3 else vn * (32 >> vl)) + 31) // 32 * 4
+            lines.append(prefix + f"UNPACK V{vn}-{'5' if vl == 3 else str(32 >> vl)} {num} -> "
+                         f"VU 0x{imm & 0x3ff:x} USN={imm >> 14 & 1} TOPS={imm >> 15 & 1}")
+        elif cmd in (0x10, 0x11, 0x13, 0x14, 0x15, 0x17):
+            lines.append(prefix + {0x10: "FLUSHE", 0x11: "FLUSH", 0x13: "FLUSHA", 0x14: "MSCAL",
+                                   0x15: "MSCALF", 0x17: "MSCNT"}[cmd] + f" 0x{imm:x}")
+            continue
+        else:
+            lines.append(prefix + "unsupported command; stopped")
+            break
+        if pos + size > len(pkt):
+            raise ValueError(f"truncated VIF payload at 0x{at:x}")
+        payload = pkt[pos:pos + size]
+        if cmd == 0x4a:
+            code += payload
+        elif cmd in (0x50, 0x51):
+            # These shader chains contain one packed A+D GIF packet.
+            lines.append(";   GIF " + gif_tag(payload))
+            lo, regs = struct.unpack_from("<QQ", payload)
+            if (lo >> 58 & 3) == 0 and (lo >> 60) == 1 and regs & 15 == 14:
+                for k in range(min(lo & 0x7fff, size // 16 - 1)):
+                    value, reg = struct.unpack_from("<QQ", payload, 16 * (k + 1))
+                    lines.append(f";   A+D {GS_AD.get(reg & 255, hex(reg & 255))} = 0x{value:016x}")
+        elif cmd == 0x6c and not imm & 0xc000 and cl == wl and (imm & 0x3ff) in (0x3ee, 0x3ef):
+            for k in range(num):
+                lines.append(f";   VU 0x{(imm & 0x3ff) + k:x} GIF " + gif_tag(payload[k * 16:k * 16 + 16]))
+        pos += size
+    if base is None:
+        raise ValueError("no MPG in the packet")
+    return (f"; DMA qwc {qwc}, MPG {len(code) // 8} instructions at VU addr 0x{base:x}\n" +
+            disasm(code, base) + "\n" + "\n".join(lines))
+
+
 def main():
     a = sys.argv[1:]
     if len(a) == 3 and a[1] == "--chain":
-        va = int(a[2], 0)
-        hdr = elf_read(a[0], va, 16)
-        qwc = struct.unpack_from("<I", hdr, 0)[0] & 0xFFFF
-        pkt = elf_read(a[0], va + 8, 8 + qwc * 16)   # VIF codes start in the tag's upper 64 bits
-        code, base, pos = b"", None, 0
-        while pos + 4 <= len(pkt):
-            vif = struct.unpack_from("<I", pkt, pos)[0]
-            cmd = vif >> 24 & 0x7F
-            pos += 4
-            if cmd == 0:
-                continue
-            if cmd != 0x4A:
-                break
-            num = (vif >> 16 & 0xFF) or 256
-            addr = (vif & 0xFFFF) * 8
-            if base is None:
-                base = addr
-            assert addr == base + len(code), f"MPG at 0x{addr:x} not contiguous"
-            pos = (pos + 7) & ~7
-            code += pkt[pos:pos + num * 8]
-            pos += num * 8
-        assert base is not None, "no MPG in the packet"
-        print(f"; DMA qwc {qwc}, MPG {len(code) // 8} instructions at VU addr 0x{base:x}")
-        print(disasm(code, base))
+        print(chain(a[0], int(a[2], 0)))
     elif len(a) == 3:
         print(disasm(elf_read(a[0], int(a[1], 0), int(a[2], 0))))
     else:

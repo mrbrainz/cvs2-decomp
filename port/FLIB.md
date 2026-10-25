@@ -258,6 +258,9 @@ descriptor +0x28 (I: 128.0 for kind 0x35, 255.0 for kind 0x25), A * 0.5; flMATRI
 flLIGHT[i]+0x04; sum of flLIGHT[i]+0x24 * scale; 128.0. AddMatrix_0005 (unlit): ambient + the two matrices only.
 
 ### VU1 microcode (tools/vudis.py; read 2026-10-24)
+`--chain` decodes one inline DMA packet: MPGs, BASE/OFFSET/STCYCL, UNPACK and DIRECT, with addresses,
+GIF tags at VU 0x3EE/0x3EF and packed A+D writes. It does not follow DMA NEXT/REF/CALL links; unsupported
+VIF commands stop explicitly. All 49 descriptor chains decode, with unchanged MPG disassembly (2026-10-25).
 Shader descriptor `param_KKKK_MMMM` (flreleaseclayhandle data, 0x2C): +0x00 DMA chain = one DMAtag (id end) + VIF
 NOP + MPG to VU addr 0, `python3 tools/vudis.py disc/SLUS_202.46 --chain <+0>` disassembles it; +0x0C program bytes
 (flExecuteClay stores (+0xC - +8) >> 3 in flPs2State+0x3C8 and uploads when flPs2State+0x3C4 != shader id); +0x10
@@ -323,7 +326,7 @@ variant, the values do not):
   s_i = max(0, normalise(V - hdir_i) . n) then squared n times (power 2^n) or multiplied n times (power n + 1);
   RGB = min(255, sum s_i * min(255, flLIGHT[i]+0x14 * material +0x14 * 255)), alpha 0x80, same XYZ. VU 1007 is
   written by the shader's own upload chain after the MPGs (param_0007_0002 at 0x36D8B8, param_0007_0004 at 0x36E208;
-  tools/vudis.py --chain shows only the MPGs): VIF BASE/OFFSET 0x1A/0x1EA (k35) or 0x96/0x1AC (k235), STCYCL 4/4, UNPACK V4-32 1 qw -> 0x3EF
+  tools/vudis.py --chain now prints the trailing VIF/GIF state too): VIF BASE/OFFSET 0x1A/0x1EA (k35) or 0x96/0x1AC (k235), STCYCL 4/4, UNPACK V4-32 1 qw -> 0x3EF
   (0x6C0103EF at 0x36D8C4 / 0x36E214), then DIRECT 4 qw: A+D TEX1_2 = 0x60, TEST_2 = 0x5000F (ATE, ATST NOTEQUAL
   AREF 0, ZTE, ZTST GEQUAL), ALPHA_2 = 0x80_00000029 ((Cd - 0) * FIX 0x80 >> 7 + Cs: additive). The tag: NLOOP 0
   (the program fills it), EOP, PRE, PRIM 0x24C (tri-strip, IIP, ABE, CTXT 1; no TME, no FGE), FLG packed, NREG 2,
