@@ -410,6 +410,13 @@ Session 33 follow-up (2026-10-25; investigation only):
   4,261 models; 0 carry weight 0x10000 or matrix-index 0x20000. AMO has no shader id field (the shader is picked
   by code via flPS2SetShaderParam 0x12A2C0), and both id 1 and id 6 (incl. its toon ramp C) need format-8 weighted
   input, so no on-disc model can drive either id. No ids exercised on real data; claytest unchanged.
+- Reachability (session 54c): the only clay-handle creator is AR_set_model (jal flCreateClayHandle 0x1441C8, after
+  plAMOCreateClayFromImage). Per mesh, ConvertModelMeshAMO (0x138C3C..) masks attrs with 0xFFF3FF00 and dispatches:
+  0x3DF00 (includes weight 0x10000 + matrix index 0x20000) -> ConvertModelMeshAMO_WeightModel (writes header
+  0x21000), 0x9F00 -> _NormalModel2, 0xDF00 -> _NormalModel, else returns 0. Weighted conversion therefore needs
+  both attrs, which no on-disc AMO has, so ids 1/6 are unreachable from disc data via this path (dead code in
+  practice; UNVERIFIED that WeightModel's output is what selects id 1/6, and runtime-built models are not excluded).
+  A runtime capture would not produce a weighted draw; validate ids 1/6 only against the VU reference.
 - Context 2 is order-dependent, with an additional reset missed previously: `flFlip` 0x135B6C..0x135BA4
   sends `giftag_reset_tbl__94` (0x3806F0); A+D at 0x380720 writes TEST_2 = 0x7000F (ZTST GREATER,
   not GEQUAL). The table has no ALPHA_2 or TEX1_2 write. Thus an earlier additive chain establishes
