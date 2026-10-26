@@ -47,9 +47,54 @@ void tk_eff_mv_00(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_eff_mv_01);
+extern u8 Tr_matching_chat;
+/* layout UNVERIFIED: offsets from tk_eff_mv_01/02 accesses only */
+typedef struct { s8 u0[2]; s8 disp; s8 u3; s8 r0; s8 u5[0x23]; s32 f28; s32 u2c; s32 f30; s32 f34; s32 u38[4]; s32 f48; s32 f4c; s32 f50; } TKEFF_UNK;
+void tk_eff_mv_01(TKEFF_UNK *wk) {
+    switch (wk->r0) {
+    case 0:
+        wk->r0 = 1;
+        wk->disp = 1;
+        wk->f28 |= 0x10;
+        wk->f48 = 0x3F800000;
+        wk->f4c = 0x3F800000;
+        wk->f50 = 0x3F800000;
+        wk->f30 = 0;
+        wk->f34 = 0;
+    case 1:
+        if (Tr_matching_chat == 0) {
+            wk->disp = 1;
+        } else {
+            wk->disp = 0;
+        }
+    case 2:
+    case 3:
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_eff_mv_02);
+void tk_eff_mv_02(TKEFF_UNK *wk) {
+    switch (wk->r0) {
+    case 0:
+        wk->r0 = 1;
+        wk->disp = 1;
+        wk->f28 |= 0x10;
+        wk->f48 = 0x3F800000;
+        wk->f4c = 0x3F800000;
+        wk->f50 = 0x3F800000;
+        wk->f30 = 0;
+        wk->f34 = 0;
+    case 1:
+        if (Tr_matching_chat == 0) {
+            wk->disp = 0;
+        } else {
+            wk->disp = 1;
+        }
+    case 2:
+    case 3:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_eff_mv_03);
 

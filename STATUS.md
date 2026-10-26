@@ -83,3 +83,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | cam_shake_move | 0x145EB0 | matched | src/camera_1459C0.c; s74: switch {0,1,4,5} / {2,3}; table anon_109_003C6920 moved to config/c_data.txt |
 | camera_move | 0x145DB0 | matched | src/camera_1459C0.c; s74: switch case order 1, 2, 0 (each own break) gives beqz-first lowering; temps x/y store +0xC before +0x0 |
 | stage_set_move | 0x2D53D0 | matched | src/stg.c; s79: the a0/a1 swap was the jump-table call taking `sw` as its argument (`stage_mv_jmp_tbl__58[stage_type](sw)`); TU-local ScrollWorkStg view |
+| tk_eff_mv_01 | 0x330100 | matched | src/tk_32FD80.c; s82: M2C_FIELD casts CSE a0+4 (addiu a2); a TU-local struct param (TKEFF_UNK, layout UNVERIFIED) removes it |
+| tk_eff_mv_02 | 0x330190 | matched | src/tk_32FD80.c; s82: same struct as 01, Tr_matching_chat branch inverted |
