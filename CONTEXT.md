@@ -22,10 +22,10 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 - Mechanics/Data: s73 RE handoff only (76% starting usage; no new milestone); s72: real pl_char_move/char_set3 prerequisites resolve 41 more +0x1A4 writers: 120/146 demonstrated setting prefixes, 26 remain UNVERIFIED. Synthetic mapped records, no stubs; setting functions/full frames not completed. s71 countdown is 50 invocations, not verified frames; collision/scheduler gates unchanged (docs/mechanics.md). Frame data: tools/framedata.py export --json, 2,804 moves.
 - Port: s72r usage-only handoff (77% start; no new execution); static recomp guest FMS/TmpBuff + scalar globals implemented; partial flInitialize stops at IOP continuation 0x106648 (s71r, READINESS 7.6); all native flib shims done; slice tests **10,312/10,312** (s71p check + oshi_move real in scheduler copy as serifu_check/serifu_oshi_move; all three s69 candidates done; s70p ScrollMainMove real; s66r: check/oshi_move/ScrollMainMove all asm, next real callee blocked on Match; s66q plt_move real in the scheduler copy; s66p plt_move closure, fade_col_set/calc_col_00 host bodies) (s60p matched game_move_sub contract: 624 explicit-double scenarios; s61p/q real SerifuMove/screen_fade_ck/fog_move, nine direct doubles + serifu_move_sub left; orchestration only). Countdown-only helper and generic 0..9 port_work_step unchanged. s58p nine direct asm holes/native initialization blockers remain; full frame not integrated. `make -C port test` OK. No boot path yet.
 - Port 3D s67c: selection 0x12A130 explicitly re-enabled; insertion 0x123874/dequeue 0x123CEC Execute probes enabled. Three Run actions now paused 0x102564, pending TADR root argument 0x00F71370 (contents/start unverified). Queue-slot provenance, controlled watch coverage and orphan owners absent; no wiring (port/FLIB.md).
-- Last updated: 2026-10-26 (s70 Match: +2; s66 variants integrated, permutation job running). Detail archived in docs/HISTORY.md "Status archive 2026-10-25".
+- Last updated: 2026-10-26 (Match col funcs: +0; set_col_00 draft 63 -> 37 diff; existing fade permutation job running). Detail archived in docs/HISTORY.md.
 
 ## Next (top 5; one line each, detail in the named doc)
-1. Match: s70 folded s66 variants; 583 saved-group drafts rescored (+1 pls1d_int1), calc_col_02 by hand. calc_col_03 close (4 diff), set_col_00 (63 diff); fade_col_set permuter running 3000 s, try/s70_perm.log (HISTORY s70). Check call arity/prototypes vs TU first. Parked: em_read603/629, rate_add_sub, hit_back_sub.
+1. Match: calc_col_03 still 4 diff (try/s70/calc_col_03_close.c); set_col_00 improved to 37 diff (try/col_fade/finalset_assign.c). Existing fade permuter PID 73293 still running; saved score-665 candidate is 24 TU diff, score-595 is 26 (try/col_fade/). Do not restart its scratch setup. HISTORY "Match: col funcs + fade permutation results".
 2. Port recomp: 8/30 adapters + partial flInitialize memory/default-mode bootstrap, 423 guest bodies linked (s71r); stops at IOP continuation 0x106648 (call 0x1350EC), title 0x3583D0 not reached. Next: verified IOP/GS/framebuffer/render/audio/pad/IRQ initialization (READINESS 7.6, port/recomp/ABI.md).
 3. Port: context-2 ramp order + mixed-scene depth (ids 1/6 weighted/toon unreachable from disc data, FLIB "Shader-key trace"; VU-reference checks only); set02_ef_move + ef_ikari type00/01 bodies so port_work_step runs spawned effects (READINESS s53c).
 4. PLW cleanup after matching pauses: M2C_FIELD -> members, 0x3C0-0x3FF unions, byte-identical.
@@ -45,12 +45,12 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 ## Ownership (claim before editing; one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | Codex/col funcs + fade 2026-10-26 | claimed |
+| Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
 | Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |
 | Port | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | – | free |
-| Port | Port 3D | port/shims/host_clay.c, host_motion.c | – | free |
+| Port | Port 3D | port/shims/host_clay.c, host_motion.c | Codex/session 68c 2026-10-26 | claimed |
 | Port | Port audio | port/shims/host_snd.c | – | free |
 | Port | Port game slice / build | port/game/, port/tools/, port/Makefile | – | free |
 | Port | Static recomp | port/recomp/ (new dir), tools/recomp_*.py | – | free |
