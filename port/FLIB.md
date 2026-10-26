@@ -863,6 +863,27 @@ Session 33 follow-up (2026-10-25; investigation only):
   arms skip-at-current-PC on breakpoint pauses; SaveState.cpp PostLoadPrep resets
   skip state. This is relevant source evidence, NOT an explanation proven for
   the old 0x102590 bypass. SDK rewind harness remains retired. Docs-only checks.
+  Session 76c bounded accessible-menu survey (claim 0b37327): initial fresh
+  screenshot shows paused PC 0x1359EC, at=0x460000/t0=0x80, zero upper
+  lanes and six original NOPs 0x1359D4..0x1359E8. Original five Write
+  watches/three Execute probes visible; padded row remains above viewport.
+  Inspected exposed View menu: Always On Top, navigation, font size and
+  Full Screen only; no breakpoint New/Edit action. Dismissed with Escape,
+  then attempted upward scroll in breakpoint pane at (1410,1320); tool
+  returned AXError.notImplemented. AX remained unchanged. Subsequent explicit
+  screenshot returned unavailable, so no final screenshot reconfirmation is
+  claimed. No exhausted right-click/double-click/Zoom recovery was repeated.
+  Reliable custom-pane control remains blocked; no monitor changes, Run/Step,
+  patches, guards, load/save, boundary-RAM inspection or harness occurred.
+  Last observed PC/registers/instructions are the initial screenshot above.
+  Padded [0x37F550,0x37FEA0), size 0x950, retained DISABLED per historical
+  s74c direct observation; not independently rechecked. Original settings
+  preserved without reopening. Exact offset-6 SDL nominal 0x37FE8E, written
+  [0x37FE88,0x37FE8F), padded coverage and fresh successor 0x1359E4/exit
+  0x135A00 validation remain UNVERIFIED. Prior timing/provenance caveats
+  remain; no negative-write, queue-slot, owner or wiring claim. Next: restore
+  screenshot availability and reliable custom-pane input before isolation
+  and original-code guard validation, then the bounded harness/restoration.
   Session 75c bounded window-geometry recovery (claim b38f331): fresh screenshot
   independently confirms PC 0x1359EC, at=0x460000/t0=0x80, zero upper lanes,
   six original NOPs 0x1359D4..0x1359E8. Used the exposed window secondary
