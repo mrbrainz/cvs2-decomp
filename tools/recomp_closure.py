@@ -30,6 +30,32 @@ INDIRECT = {
     0x2F9568: 0x2F6740,  # dvCiGetInterface
     0x2FAAD0: 0x2F6700,  # htCiEntryErrFunc
     0x2FA770: 0x2F6740,  # htCiGetInterface via addDevice
+    0x2FEF48: 0x2FCE24,  # SJUNI_PutChunk via ps2rna_init_psj (s77r)
+    0x2FE640: 0x2FD63C,  # SJRBF_GetNumData from PS2RNA_Create+0x2d4 (s77r)
+    0x2F97A0: 0x2F72C4,  # dvCiGetFileSize from cvFsGetFileSize+0x94 (s77r)
+    0x2F9890: 0x2F6C84,  # dvCiOpen from cvFsOpen+0xcc (s77r)
+    0x2F9A28: 0x2F700C,  # dvCiSeek from cvFsSeek+0x34 (s77r)
+    0x2F9AC0: 0x2F6FA4,  # dvCiTell from cvFsTell+0x34 (s77r)
+    # s77r: CreateThread entry pointers (ee_thread_t +4), not JALR edges.
+    0x2F08B0: 0x2F0C98,  # adxm_safe_proc, adxm_SetupSafeThrd
+    0x2F0960: 0x2F0DA8,  # adxm_vsync_proc, adxm_SetupVsyncThrd
+    0x2F09E8: 0x2F0E20,  # adxm_mwidle_proc, adxm_SetupMwIdleThrd
+    0x1357C0: 0x13576C,  # interrupt, sceGsSyncVCallback handler (flInitialize, s77r)
+    0x2F1580: 0x3001F8,  # ADXPS2_ExecServerEx from SVM_ExecSvrFunc+0x60 (s77r)
+    0x2FAA50: 0x2F71A0,  # htCiExecServer from cvFsExecServer+0x38 (s77r)
+    0x2F96B0: 0x2F71A0,  # dvCiExecServer from cvFsExecServer+0x38 (s77r)
+    0x2FE690: 0x2F3084,  # SJRBF_GetChunk from adxstmf_stat_exec+0x1cc (s77r)
+    0x2F9AF8: 0x2F7074,  # dvCiReqRd from cvFsReqRd+0x34 (s77r)
+    0x2FF7C8: 0x2F923C,  # sjx_sndcbf from DTX_ExecHndl+0x94 (s77r)
+    0x2FEE18: 0x2FF87C,  # SJUNI_GetChunk from sjx_sndcbf+0xb4 (s77r)
+    0x2FD090: 0x2F923C,  # ps2rna_sndcbf from DTX_ExecHndl+0x94 (s77r)
+    0x2F9CE8: 0x2F7200,  # dvCiGetStat from cvFsGetStat+0x38 (s77r)
+    0x2FE7D8: 0x2F2F30,  # SJRBF_PutChunk from adxstmf_stat_exec+0x78 (s77r)
+    0x2FE910: 0x2F2F48,  # SJRBF_UngetChunk from adxstmf_stat_exec+0x90 (s77r)
+    0x2FF728: 0x2F920C,  # sjx_rcvcbf from DTX_ExecHndl+0x64 (s77r)
+    0x2FD038: 0x2F920C,  # ps2rna_rcvcbf from DTX_ExecHndl+0x64 (s77r)
+    0x2FE5D0: 0x2EF8D4,  # SJRBF_Destroy from adxf_CloseSjStm+0x54 (s77r)
+    0x2F99D0: 0x2F6F3C,  # dvCiClose from cvFsClose+0x3c (s77r)
 }
 # Reached from flInitialize's tail (s74r): leaf/guest-RAM flib bodies.
 GUEST_FLIB = {0x124020, 0x123750, 0x134460, 0x1243B0, 0x135C00, 0x1269A0,

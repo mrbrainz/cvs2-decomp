@@ -867,3 +867,27 @@ field of EE cycles before bootstrap_tail did not help (reverted).
 **New first blocker: missing indirect target SJUNI_PutChunk 0x2FEF48 from
 JALR 0x2FCE24 in ps2rna_init_psj 0x2FCC80** (watchdog exit 4, thread 1
 dormant at 0x2FEF48). Milestone 2 not started (usage gate).
+
+Session 77r milestone 2 (2026-10-26): **main reaches CS_InitLoad 0x13C410; the
+first unimplemented call is flCreateTextureFromTIM2_2 0x2DFFE0, from the JAL
+at 0x13C42C (ra 0x13C434), args a0 0x800680 (probe arena) / a1 4 / a2
+0x39FC78** (probe exit 2). TitleLogoDispInit 0x3583D0 not reached. Steps:
+- 25 indirect targets added to tools/recomp_closure.py INDIRECT with sources:
+  CRI SJ/RNA/cvFs/DTX vtable calls, ADX server functions, the three ADXM
+  thread entries (CreateThread +4) and `interrupt` 0x1357C0 (the
+  sceGsSyncVCallback handler set at 0x13576C; without a body the scheduler
+  never ran it, so ADXPS2_ExecVint 0x1358CC never woke ADX).
+- Main priority: the probe enters at main and skips crt0 _InitSys 0x10BFE8 ->
+  InitThread 0x104C00, which ends with ChangeThreadPriority(self, 1). At 0,
+  adxm_SetupSafeThrd 0x2F0CC4 copied main's ReferThreadStatus priority into
+  CreateThread and all ADX threads failed with -403. The probe now sets 1.
+- flInitialize tail on the thread: ADXM_SetupThrd lowers main to 0x18
+  (0x2F1114), so the ADX threads preempt it. That cannot happen in a
+  borrowed callback ("guest callback blocked"). The tail now runs as guest
+  calls on main's context through resume steps bound at the original return
+  addresses 0x135708/10/18/20/2C (port/recomp ABI.md).
+- Still open: SdrGetStateSend 0x336A74 sends rpc 0x10 and 0x8000000C to a
+  client with no bound sid (unhandled). TSNDDRV (IRX 9, base 0x5B100) logs
+  `unhandled import thmsgbx:4` at IOP pc 0x6087C; in the standard IOP export
+  table that slot should be CreateMbx, so the sid 0 server likely never
+  registers (UNVERIFIED). That gap is in PS2Recomp ps2xIOP, not in port code.

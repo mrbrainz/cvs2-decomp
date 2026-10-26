@@ -75,8 +75,8 @@ tail-call forwarders remain required alongside runtime overrides.
 
 ## IOP/GS/tail bootstrap (session 74r)
 
-`bootstrap_iop_gs` and `bootstrap_tail` replay flInitialize 0x1350EC..0x1357A4
-in original order through `callback` (which now returns v0 and fails on any
+`bootstrap_iop_gs` replays flInitialize 0x1350EC..0x1356F8 in original order
+through `callback` (which now returns v0 and fails on any
 address without a linked body; lookupFunction's fallback is not accepted).
 SDK calls reach PS2Recomp's HLE stubs; IRX files come from cdRoot = disc/.
 Only scalar state is mirrored to the host: flPs2State+0x38..0x43,
@@ -89,11 +89,17 @@ wait at 0x135754 needs the EE scheduler: see READINESS 7.6, session 74r.
 The probe runs main as EeScheduler thread 1 (`reset` + `run`) and stops it with
 a 20 s watchdog (exit 4, prints thread snapshots). A blocking HLE call must run
 on the thread's own context with pc set to a bound resume address; flInitialize
-does this at sceGsSyncV (`flinit_wait` / `flinit_resume` at 0x13575C).
+does this for its tail (s77r): `flinit_tail` pushes the probe frame and each of
+ps2McInit, ps2TamsndInit, ps2CriadxInit, mlPADInitialize and flPS2VramFullClear
+runs as a guest call with ra = its original return address (0x135708/10/18/20/2C),
+where `flinit_tail_resume` is bound and issues the next; then sceGsSyncV, which
+resumes at 0x13575C (`flinit_resume`).
 Synchronous `callback()` continues a child across checkpoint yields, but a
 callee that blocks is fatal. recomp_build registers every generated body at its
 `case 0x...u:` resume labels before entry points and install() overrides.
 The probe calls `rt.syncCoreSubsystems()` after RAM init (s77r): without it the
 first GS stub (sceGsResetGraph) binds lazily and resets the IOP after the IRX
-loads. Blocking SDK waits (SleepThread in SdrDelayThread) still fail inside
-synchronous callbacks such as bootstrap_tail.
+loads. It also sets main to priority 1 after `reset`, as crt0's InitThread
+0x104CB4 does; ADX copies main's priority into CreateThread. A host step hands
+control to a guest call by setting pc/ra and returning: dispatchGuestBranch
+returns false and the scheduler continues at pc.

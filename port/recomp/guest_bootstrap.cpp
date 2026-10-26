@@ -142,15 +142,6 @@ void bootstrap_iop_gs(uint8_t *ram, R5900Context &c, PS2Runtime &rt) {
     std::memcpy(flPs2State+0x38,span(ram,state+0x38,12),12);
     std::memcpy(flPs2State+0x394,span(ram,state+0x394,8),8);
 }
-void bootstrap_tail(uint8_t *ram, R5900Context &c, PS2Runtime &rt) {
-    put(ram,0x3f1f6c,1);                          // flCTH = 1 (0x135704)
-    call(ram,c,rt,0x2d96d0);                      // ps2McInit 0x135700
-    call(ram,c,rt,0x2ea120);                      // ps2TamsndInit 0x135708
-    call(ram,c,rt,0x2ea1c0);                      // ps2CriadxInit 0x135710
-    call(ram,c,rt,0x2d8cc0);                      // mlPADInitialize 0x135718
-    put(ram,0x3f1f58,100);                        // flLoadCount = 100 (0x135728)
-    call(ram,c,rt,0x135c00);                      // flPS2VramFullClear 0x135724
-}
 namespace {
 // Probe frame below main's sp while flInitialize waits: +0 caller ra, +4 wait count.
 constexpr uint32_t frame_size=16, sync_resume=0x13575c, max_sync=1000;
@@ -170,11 +161,40 @@ void sync_wait(uint8_t *ram, R5900Context &c, PS2Runtime &rt) {
     flinit_resume(ram,&c,&rt);                    // returned without blocking
 }
 }
-void flinit_wait(uint8_t *ram, R5900Context &c, PS2Runtime &rt) {
+namespace {
+// 0x135700..0x135724: the tail JALs and their return addresses (generated
+// resume labels). Each runs on main's own context with ra = the original
+// return address, where flinit_tail_resume is bound: a callee that blocks or
+// is preempted (ADXM_SetupThrd lowers main to 0x18, s77r) unwinds to
+// EeScheduler::run() and the thread resumes there, as on hardware.
+struct TailCall { uint32_t fn, ret; };
+constexpr TailCall tail[]={
+    {0x2d96d0,0x135708},                          // ps2McInit
+    {0x2ea120,0x135710},                          // ps2TamsndInit
+    {0x2ea1c0,0x135718},                          // ps2CriadxInit
+    {0x2d8cc0,0x135720},                          // mlPADInitialize
+    {0x135c00,0x13572c}};                         // flPS2VramFullClear
+void tail_call(uint8_t *ram, R5900Context &c, PS2Runtime &rt, unsigned i) {
+    if (i == 4) put(ram,0x3f1f58,100);            // flLoadCount = 100 (delay slot 0x135728)
+    if (!rt.hasFunction(tail[i].fn)) throw Unimplemented(tail[i].fn, "flInitialize tail callee");
+    int64_t ra=tail[i].ret; std::memcpy(&c.r[31],&ra,8);
+    c.pc=tail[i].fn; c.in_delay_slot=false;       // dispatched by the caller's scheduler loop
+}
+}
+void flinit_tail(uint8_t *ram, R5900Context &c, PS2Runtime &rt) {
     const uint32_t sp=word(c,29)-frame_size;
     put(ram,sp,word(c,31)); put(ram,sp+4,0);
     int64_t v=static_cast<int32_t>(sp); std::memcpy(&c.r[29],&v,8);
-    sync_wait(ram,c,rt);
+    put(ram,0x3f1f6c,1);                          // flCTH = 1 (delay slot 0x135704)
+    tail_call(ram,c,rt,0);
+}
+void flinit_tail_resume(uint8_t *ram, R5900Context *cp, PS2Runtime *rtp) {
+    R5900Context &c=*cp; PS2Runtime &rt=*rtp;
+    unsigned i=0;
+    while (i < 5 && tail[i].ret != c.pc) ++i;
+    if (i == 5) throw Unimplemented(c.pc, "flInitialize tail resume");
+    if (i < 4) { tail_call(ram,c,rt,i+1); return; }
+    sync_wait(ram,c,rt);                          // 0x13572C -> 0x135754 sceGsSyncV(0)
 }
 void flinit_resume(uint8_t *ram, R5900Context *cp, PS2Runtime *rtp) {
     R5900Context &c=*cp; PS2Runtime &rt=*rtp;

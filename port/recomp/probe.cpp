@@ -153,6 +153,15 @@ int main(int argc, char **argv) {
         // no thread can make progress (e.g. a missing body left it dormant).
         EeScheduler &ee = rt.eeScheduler();
         ee.reset(ram, c);
+        // crt0 _InitSys 0x10BFE8 -> InitThread 0x104C00 ends with
+        // ChangeThreadPriority(GetThreadId(), 1) (0x104CB4); the probe enters
+        // at main, so apply it here. At priority 0, ADXM_SetupThrd copies
+        // main's ReferThreadStatus priority into CreateThread (adxm_SetupSafeThrd
+        // 0x2F0CC4) and all three ADX threads fail with -403 (s77r, lldb).
+        // InitThread's priority-0 topThread is not created.
+        int old_prio = 0;
+        if (ee.changePriority(EeScheduler::kMainThreadId, 1, false, old_prio) < 0)
+            throw std::runtime_error("main priority 1 rejected");
         std::atomic<bool> watchdog{false};
         std::thread([&ee, &watchdog] {
             std::this_thread::sleep_for(std::chrono::seconds(20));

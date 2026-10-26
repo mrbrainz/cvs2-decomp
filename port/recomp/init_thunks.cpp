@@ -50,8 +50,7 @@ void thunk_flReleasePaletteHandle(uint8_t *, R5900Context *, PS2Runtime *) { thr
 void thunk_flInitialize(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
     bootstrap_memory(ram);
     bootstrap_iop_gs(ram, *c, *rt);
-    bootstrap_tail(ram, *c, *rt);
-    flinit_wait(ram, *c, *rt);                    // returns 1 via flinit_resume
+    flinit_tail(ram, *c, *rt);                    // continues on the thread; returns 1 via flinit_resume
 }
 void thunk_flCreateTextureFromMemory(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x001448D0, "flCreateTextureFromMemory"); }
 void thunk_flMeltTransTerminate(uint8_t *ram, R5900Context *c, PS2Runtime *) {
@@ -91,6 +90,11 @@ const Binding bindings[] = {
     {0x00131FA0, thunk_flReleaseTextureHandle},
     {0x00132050, thunk_flReleasePaletteHandle},
     {0x00134D00, thunk_flInitialize},
+    {0x00135708, flinit_tail_resume},             // flInitialize tail JAL return addresses
+    {0x00135710, flinit_tail_resume},
+    {0x00135718, flinit_tail_resume},
+    {0x00135720, flinit_tail_resume},
+    {0x0013572C, flinit_tail_resume},
     {0x0013575C, flinit_resume},                  // sceGsSyncV return address
     {0x001448D0, thunk_flCreateTextureFromMemory},
     {0x001452A0, thunk_flMeltTransTerminate},
