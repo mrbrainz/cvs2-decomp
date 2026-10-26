@@ -18,14 +18,14 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 
 ## Status (update at the end of every session)
 - Keep this section to ~5 short lines of current state. Per-session findings go in docs/HISTORY.md and the area docs, not here.
-- Matching: byte-identical build. **6,663 INCLUDE_ASM left** of 11,889 functions (~44.0%; s70 pls1d_int1, calc_col_02). Hand matches: STATUS.md; bulk: tools/automatch.py (NOTES "Batch matching").
+- Matching: byte-identical build. **6,659 INCLUDE_ASM left** of 11,889 functions (~44.0%; s74 fade_col_set, camera_move + cam_shake_set/move). Hand matches: STATUS.md; bulk: tools/automatch.py (NOTES "Batch matching").
 - Mechanics/Data: s74b: all 146/146 +0x1A4 writers have demonstrated setting prefixes (B0 value gates + real callees incl. land_pos_ck2, pl_jump_sub, combo_calc, pshl26_set; synthetic char_set records); s75: PL_FRAME end flag is byte +1 (0x40 hold/0x80 jump, pl_char_move 0x1A3110), 20/20 B0 gates have shipped sources (record timing UNVERIFIED). Synthetic mapped records, no stubs; setting functions/full frames not completed. s71 countdown is 50 invocations, not verified frames; collision/scheduler gates unchanged (docs/mechanics.md). Frame data: tools/framedata.py export --json, 2,804 moves.
 - Port: s73r usage-only handoff (82% start; no new execution); static recomp guest FMS/TmpBuff + scalar globals implemented; partial flInitialize stops at IOP continuation 0x106648 (s71r, READINESS 7.6); all native flib shims done; slice tests **10,312/10,312** (s71p check + oshi_move real in scheduler copy as serifu_check/serifu_oshi_move; all three s69 candidates done; s70p ScrollMainMove real; s66r: check/oshi_move/ScrollMainMove all asm, next real callee blocked on Match; s66q plt_move real in the scheduler copy; s66p plt_move closure, fade_col_set/calc_col_00 host bodies) (s60p matched game_move_sub contract: 624 explicit-double scenarios; s61p/q real SerifuMove/screen_fade_ck/fog_move, nine direct doubles + serifu_move_sub left; orchestration only). Countdown-only helper and generic 0..9 port_work_step unchanged. s58p nine direct asm holes/native initialization blockers remain; full frame not integrated. `make -C port test` OK. No boot path yet.
 - Port 3D s68c: root 0x00F71370 independently captured END/QWC2/IRQ1/ADDR0, payload [0x00F71380,0x00F713A0); CHCR 0xF00001C5 start executed, paused 0x10258C. No indirect orphan edge in snapshot. Completion/read-time contents, queue provenance and controlled watch coverage unverified; probes enabled, no wiring (port/FLIB.md).
-- Last updated: 2026-10-26 (Match: +0; new fade score-450 candidate is 16 TU diff; usage stop at 85%). Detail archived in docs/HISTORY.md.
+- Last updated: 2026-10-26 (s74 Match: +4, 6663 -> 6659; usage 32% at handoff). Detail archived in docs/HISTORY.md.
 
 ## Next (top 5; one line each, detail in the named doc)
-1. Match: calc_col_03 still 4 diff (try/s70/calc_col_03_close.c); set_col_00 improved to 36 diff (try/col_fade/lastset_u32.c). New fade score-450 candidate is 16 TU diff (try/col_fade/fade_output-450-helpers.c); process completion unverified (PID check sandbox-blocked). Do not restart its scratch setup. HISTORY "Match: col funcs + fade permutation results".
+1. Match: set_col_00 28 TU diff (try/s74/k1.c, regalloc only: masks want t2/t3, ours coalesce into a0/a1); calc_col_03 4 diff (a0 vs a2, 15 more shapes tried s74); camera_init (252 insns, m2c fails) is the last camera TU function. HISTORY s74.
 2. Port recomp: 8/30 adapters + partial flInitialize memory/default-mode bootstrap, 423 guest bodies linked (s71r); stops at IOP continuation 0x106648 (call 0x1350EC), title 0x3583D0 not reached. Next: verified IOP/GS/framebuffer/render/audio/pad/IRQ initialization (READINESS 7.6, port/recomp/ABI.md).
 3. Port: context-2 ramp order + mixed-scene depth (ids 1/6 weighted/toon unreachable from disc data, FLIB "Shader-key trace"; VU-reference checks only); set02_ef_move + ef_ikari type00/01 bodies so port_work_step runs spawned effects (READINESS s53c).
 4. PLW cleanup after matching pauses: M2C_FIELD -> members, 0x3C0-0x3FF unions, byte-identical.
@@ -45,7 +45,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 ## Ownership (claim before editing; one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | Claude Opus 5.5/s74 2026-10-26 | claimed |
+| Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | Claude Opus 5.5/s75b 2026-10-26 | claimed |
 | Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |
