@@ -1432,7 +1432,56 @@ INCLUDE_ASM("asm/nonmatchings/dm", super_calc);
 
 INCLUDE_ASM("asm/nonmatchings/dm", super_add);
 
-INCLUDE_ASM("asm/nonmatchings/dm", oshi_move);
+void oshi_check(PLW *a, PLW *b);
+void oshi_move(void) {
+    s32 t;
+    player_work[0].unk_19B[0] = 0;
+    player_work[1].unk_19B[0] = 0;
+    if ((u8)player_work[0].unk_19B[1] != 0 || (u8)player_work[1].unk_19B[1] != 0) {
+        if ((u8)player_work[0].unk_19B[1] != 0) {
+            oshi_check(&player_work[1], &player_work[0]);
+        } else {
+            oshi_check(&player_work[0], &player_work[1]);
+        }
+        player_work[0].unk_19B[1] = 0;
+        player_work[1].unk_19B[1] = 0;
+        return;
+    }
+    if ((t = (u8)player_work[0].unk_1DE[2]) != 0) {
+        if (t == 1) {
+            if (player_work[0].dir == 1) {
+                oshi_check(&player_work[1], &player_work[0]);
+                return;
+            }
+            oshi_check(&player_work[0], &player_work[1]);
+            return;
+        }
+        if (player_work[0].dir == 0) {
+            oshi_check(&player_work[1], &player_work[0]);
+            return;
+        }
+        oshi_check(&player_work[0], &player_work[1]);
+        return;
+    }
+    if ((t = (u8)player_work[1].unk_1DE[2]) != 0) {
+        if (t == 1) {
+            if (player_work[1].dir == 1) {
+                oshi_check(&player_work[1], &player_work[0]);
+                return;
+            }
+            oshi_check(&player_work[0], &player_work[1]);
+            return;
+        }
+        if (player_work[1].dir == 0) {
+            oshi_check(&player_work[1], &player_work[0]);
+            return;
+        }
+        oshi_check(&player_work[0], &player_work[1]);
+        return;
+    }
+    oshi_check(&player_work[0], &player_work[1]);
+}
+
 
 INCLUDE_ASM("asm/nonmatchings/dm", pshl_pshl_check);
 
