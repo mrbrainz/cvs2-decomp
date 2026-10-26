@@ -98,7 +98,49 @@ void tk_eff_mv_02(TKEFF_UNK *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_eff_mv_03);
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_eff_mv_04);
+extern s8 Tour_exit_flag;
+void tk_eff_mv_04(PLW *arg0);
+void tk_eff_mv_04(PLW *arg0) {
+    struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
+    struct { s8 p[0x30]; s32 v; } *fa_arg0_30;
+    struct { s8 p[0x34]; s32 v; } *fa_arg0_34;
+    struct { s8 p[0x48]; s32 v; } *fa_arg0_48;
+    struct { s8 p[0x4c]; s32 v; } *fa_arg0_4C;
+    struct { s8 p[0x50]; s32 v; } *fa_arg0_50;
+    struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
+    struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
+    s8 temp_a1;
+
+    fa_arg0_4 = (void *)arg0;
+    fa_arg0_2 = (void *)arg0;
+    fa_arg0_50 = (void *)arg0;
+    fa_arg0_4C = (void *)arg0;
+    fa_arg0_48 = (void *)arg0;
+    fa_arg0_34 = (void *)arg0;
+    fa_arg0_30 = (void *)arg0;
+    fa_arg0_28 = (void *)arg0;
+    temp_a1 = fa_arg0_4->v;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        fa_arg0_4->v = 1;
+        fa_arg0_2->v = 1;
+        fa_arg0_28->v = (s32) (fa_arg0_28->v | 0x10);
+        fa_arg0_48->v = 0x3F800000;
+        fa_arg0_4C->v = 0x3F800000;
+        fa_arg0_50->v = 0x3F800000;
+        fa_arg0_30->v = 0;
+        fa_arg0_34->v = 0;
+    case 1:
+        if ((u8) Tour_exit_flag == 0) {
+            fa_arg0_2->v = 0;
+            break;
+        }
+        fa_arg0_2->v = 1;
+    case 2:
+    case 3:
+        break;
+    }
+}
 
 extern void (*tk_cursor_mv_jmp__241[2])();
 void tk_cursor_mv();

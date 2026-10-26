@@ -712,6 +712,24 @@ def default_else_block(code):
     return out if out != code else None
 
 
+def pair_variants(code):
+    """Each ordered pair g(f(code)) of the cheap variants that apply to code (s84d: pl12_nml_p00
+    needed ternary_if then default_else_block). Only tried on diff<=4 drafts."""
+    fns = [default_else, default_else_block, ternary_if, if_ternary, flip_cmp, assign_in_if, neg_const,
+           gt_m1, plw_params, ge_gt, goto_tail, goto_return, sink_after_else, sink_store, compound,
+           drop_self_casts, switch_break, hoist_ptr, goto_dup_stmt, drop_dup_ret]
+    first = [(f, f(code)) for f in fns]
+    seen = set()
+    for f, a in first:
+        if a is None:
+            continue
+        for g in fns:
+            b = g(a) if g is not f else None
+            if b and b not in seen:
+                seen.add(b)
+                yield b
+
+
 def drop_tu_protos(code, tu_src, fn=None):
     """Drop draft prototype lines for functions the TU already declares or defines: m2c's
     guess clashes with the TU's (`identifier redeclared`, s84c pl0f_nml_p00)."""
@@ -1425,6 +1443,13 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                         best = (rank, st, c)
                     if st == "MATCH":
                         break
+                if code and drafts is None and best and re.fullmatch(r"diff=[1-4]", best[1]):
+                    for c in pair_variants(code):  # s84d: two rewrites together (pl12_nml_p00)
+                        st, rank, c = _score(fn, asm, c)
+                        if rank < best[0]:
+                            best = (rank, st, c)
+                        if st == "MATCH":
+                            break
                 if best and best[1] == "MATCH":
                     break
             if learned or (best and best[1] == "MATCH"):
