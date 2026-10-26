@@ -21,7 +21,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 - Matching: byte-identical build. **6,665 INCLUDE_ASM left** of 11,889 functions (~43.9%; s69 ScrollMainMove, check, oshi_move). Hand matches: STATUS.md; bulk: tools/automatch.py (NOTES "Batch matching").
 - Mechanics/Data: s70 RE: hit-stop +0x14D=10 at tick 798 (P countdown 799–808, Q 800–809); +0x1A4 stays zero through 859, same with plt_move/camera_move and sw_set fed Psw (docs/mechanics.md). Hit/guard/stun, inputs, grooves, CPU AI, special/super gates, throws, walk ops documented (docs/mechanics.md, docs/chardata.md). Frame data: `tools/framedata.py export --json`, 2,804 moves (Yuri/Iori super last-hit adv incl. Safe Fall / Tactical Recovery, session 52); viewer artifact private v13 (Safe Fall / Tactical Recovery, session 52d). Runtime traces via tools/ee_interp.py; s60r: real player_move + pl_lever_set; Q jumping from a fed pad word is airborne at P's cond 4 → Honda act23 at update 757 (no-input/late-press controls: none). Hooks Rnd + memset; frame/game trace UNVERIFIED.
 - Port: all flib shims done; slice tests **6,716/6,716** (s70p ScrollMainMove real in scheduler copy, check/oshi_move next; s66r: check/oshi_move/ScrollMainMove all asm, next real callee blocked on Match; s66q plt_move real in the scheduler copy; s66p plt_move closure, fade_col_set/calc_col_00 host bodies) (s60p matched game_move_sub contract: 624 explicit-double scenarios; s61p/q real SerifuMove/screen_fade_ck/fog_move, nine direct doubles + serifu_move_sub left; orchestration only). Countdown-only helper and generic 0..9 port_work_step unchanged. s58p nine direct asm holes/native initialization blockers remain; full frame not integrated. `make -C port test` OK. No boot path yet.
-- Port 3D s64c: executed id 44 / descriptor 0x37FD70 loads 0x3769C0; VIF1 watch re-enabled, CHCR start executed for root 0x00F71340; s65c post-start snapshot END/QWC2, no indirect orphan edge. Prior 0x00FF1340 snapshot END/QWC2. No orphan owner/wiring (port/FLIB.md).
+- Port 3D s66c: independent orphan A/B and descriptor-table write watches configured enabled (Write+Log, no Change); paused 0x10258C unchanged. Same-value/alias/width coverage, queue provenance and orphan ownership unverified; roots 0x00F71340 / 0x00FF1340 remain distinct END/QWC2 snapshots. No wiring (port/FLIB.md).
 - Last updated: 2026-10-26 (s66: +31 via switch-sort/ternary-flip variants, calc_col_00). Detail archived in docs/HISTORY.md "Status archive 2026-10-25".
 
 ## Next (top 5; one line each, detail in the named doc)
@@ -50,7 +50,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 | RE | Mechanics docs | docs/mechanics.md | Codex/session 71 2026-10-26 | claimed |
 | Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |
 | Port | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | – | free |
-| Port | Port 3D | port/shims/host_clay.c, host_motion.c | Codex/session 66c 2026-10-26 | claimed |
+| Port | Port 3D | port/shims/host_clay.c, host_motion.c | – | free |
 | Port | Port audio | port/shims/host_snd.c | – | free |
 | Port | Port game slice / build | port/game/, port/tools/, port/Makefile | – | free |
 | Port | Static recomp | port/recomp/ (new dir), tools/recomp_*.py | Codex/session 70r 2026-10-26 | claimed |

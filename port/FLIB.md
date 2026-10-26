@@ -684,6 +684,25 @@ Session 33 follow-up (2026-10-25; investigation only):
   the execute probe was disabled, and subsequent VIF1 roots / indirect traversals.
   UI navigation still requires user assistance to expose Go To / Edit dialogs.
   No raw game-byte artifact, host modification, or port_ctx2_ad_chain() proposal.
+  Session 66c independent watch configuration: user exposed orphan A Edit.
+  Direct inspection confirmed 0x36B080 size 0xA90, Memory, Enable/Write/Log on,
+  Read/Change off, condition empty; accepted unchanged. User then exposed New
+  twice. Configured and saved independent orphan B at 0x375990 size 0xC80
+  and descriptor table at 0x37F560 size 0x92C (end 0x37FE8C), both Memory,
+  Enable/Write/Log on, Read/Change off, condition empty. Dialog values were
+  inspected before acceptance; screenshots confirmed both resulting rows.
+  Filter descriptor hits by overlap with descriptor+0 words, not arbitrary table fields.
+  Fresh screenshots still show paused PC 0x10258C; no Run/Step performed.
+  Configuration is established, but same-value, alias, wide/unaligned overlap
+  coverage and hit counters remain UNVERIFIED. No negative-write claim follows.
+  Queue provenance remains uncaptured: static queue insertion is sw s4,0(v0)
+  at 0x123874; dequeue is lw s1,0(a1) at 0x123CEC. These are candidate
+  execute probes for recording queue-slot address/value alongside selection order,
+  not live evidence that either selected descriptor reached root 0x00F71340.
+  Next: validate coverage with a controlled executed-store observation, capture
+  selection -> queue insertion -> dequeue -> VIF1 start, then decode each live root.
+  Existing selection gap remains; neither orphan has an executed owner. No host
+  wiring, raw game-byte artifact, or port_ctx2_ad_chain() proposal. claytest/test passed.
   `flInitialize` 0x1352B8..0x1352E8 passes ztest=3 and zpsm from flPs2State+0x20 to
   sceGsSetDefDBuffDc. Its context-1/2 builders receive the same buffer arguments
   (0x101E98..0x101F04); sceGsSetDefDrawEnv2 0x101BE8..0x101C64 writes FRAME_2/ZBUF_2.
