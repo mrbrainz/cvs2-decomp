@@ -48,10 +48,10 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 | Docs | Operating manual | CONTEXT.md tool-specific notes, docs/HISTORY.md handoff | – | free |
 | Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
-| RE | Mechanics docs | docs/mechanics.md | – | free |
+| RE | Mechanics docs | docs/mechanics.md | Claude Opus 5.5 s83d 2026-10-26 | claimed |
 | Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |
 | Port | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | – | free |
-| Port | Port 3D | port/shims/host_clay.c, host_motion.c | – | free |
+| Port | Port 3D | port/shims/host_clay.c, host_motion.c | Codex s79c 2026-10-26 | claimed |
 | Port | Port audio | port/shims/host_snd.c | – | free |
 | Port | Port game slice / build | port/game/, port/tools/, port/Makefile | – | free |
 | Port | Static recomp | port/recomp/ (new dir), tools/recomp_*.py | Claude Opus 5.5 s84r 2026-10-26 | claimed |
