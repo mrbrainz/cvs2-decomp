@@ -102,3 +102,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl2a_nml_p00 | 0x24FEE0 | matched | src/pl2a.c; s84d: same as pl12_nml_p00 |
 | tk_eff_mv_04 | 0x3304A0 | matched | src/tk_32FD80.c; s84e: automatch pair_variants |
 | tk_eff3_mv | 0x3414C0 | matched | src/tk_340100.c; s84e: pair_variants (pair 4 matched alone but failed in TU; pair 5 kept) |
+| set04_type01 | 0x2C3BD0 | matched | src/set04.c; s84f: set04_time_tbl is s8 (lb), draft had u8 |

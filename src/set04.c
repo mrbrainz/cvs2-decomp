@@ -20,7 +20,18 @@ INCLUDE_ASM("asm/nonmatchings/set04", set04_mv);
 
 INCLUDE_ASM("asm/nonmatchings/set04", set04_type00);
 
-INCLUDE_ASM("asm/nonmatchings/set04", set04_type01);
+extern s8 set04_time_tbl[];
+void set04_type01(void *arg0);
+void set04_type01(void *arg0) {
+    struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
+    struct { s8 p[0xac]; u16 v; } *fa_arg0_AC;
+    fa_arg0_AC = (void *)arg0;
+    fa_arg0_1C = (void *)arg0;
+    if (fa_arg0_1C->v >= *(set04_time_tbl + M2C_FIELD(arg0, s8 *, 0x20))) {
+        fa_arg0_1C->v = 0;
+    }
+    fa_arg0_AC->v += 0x400;
+}
 
 INCLUDE_ASM("asm/nonmatchings/set04", set04_type02);
 
