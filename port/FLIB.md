@@ -863,6 +863,26 @@ Session 33 follow-up (2026-10-25; investigation only):
   arms skip-at-current-PC on breakpoint pauses; SaveState.cpp PostLoadPrep resets
   skip state. This is relevant source evidence, NOT an explanation proven for
   the old 0x102590 bypass. SDK rewind harness remains retired. Docs-only checks.
+  Session 74c bounded UI recovery attempt (claim 8090429): initial and final
+  live screenshots independently confirm PC 0x1359EC, at=0x460000/t0=0x80,
+  zero upper lanes and six original NOPs 0x1359D4..0x1359E8. Padded first row
+  visibly unchecked at 0x37F550, size 0x950: [0x37F550,0x37FEA0), RETAINED
+  DISABLED. Right-click and double-click on its observed description cell both
+  returned AXError.notImplemented. Subsequent AX/screenshot showed no dialog
+  or setting change. Requested user-opened broad monitor Edit; no dialog was
+  available before this bounded handoff. Reliable custom-pane interaction and
+  independent original settings inspection remain blocked. Original five Write
+  watches/three Execute probes retained, descriptor row below captured viewport;
+  blank non-first checkbox cells establish no enabled state. Earlier settings
+  are historical evidence only, not independently reconfirmed here.
+  No Run/Step, monitor edit, code/register patch, temporary guard, state load/save,
+  boundary-RAM inspection, successor/exit validation or LDL/SDL trial occurred.
+  Exact offset-6 nominal 0x37FE8E and written [0x37FE88,0x37FE8F) coverage remains
+  UNVERIFIED. No negative-write, event-count, queue-slot, owner or wiring claim.
+  Prior s70c/s71c timing/provenance caveats remain. Next: manually open broad
+  Edit, inspect/preserve original broad and descriptor settings, recover reliable
+  pane interaction, then isolate monitors and validate original-code guards
+  before the bounded natural-loop harness. No jobs started; docs-only checks.
   Session 73c bounded UI recovery attempt (claim 24d691f): fresh screenshot
   independently shows current PC 0x1359EC, at=0x460000/t0=0x80, zero upper
   lanes and six original NOPs at 0x1359D4..0x1359E8. Padded row remains visibly
