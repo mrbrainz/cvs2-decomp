@@ -666,6 +666,24 @@ Session 33 follow-up (2026-10-25; investigation only):
   User reports Control-click does open a floating menu above windows; automation's
   raised-window AX/screenshot still did not expose it. Treat this as an observation
   limitation, not proof that no menu opened. No host path assigned or wiring changed.
+  Session 65c submitted-root snapshot: user opened Memory Go To; automation
+  entered 0x00F71340. At paused PC 0x10258C, after the session-64c CHCR
+  start store, live memory decodes this root as ID=7 (END), QWC=2, IRQ=1,
+  ADDR=0. The only payload is [0x00F71350,0x00F71370); there is no
+  CALL/NEXT/REF/RET edge to traverse. Thus neither orphan is in this captured
+  root's DMA traversal. Adjacent apparent tags from 0x00F71370 onward are not
+  part of this END chain and must not be appended by adjacency. This independently
+  observes the new root; it does not reuse the 0x00FF1340 snapshot or prove byte
+  equality between buffers. No Run/Step was performed in this continuation.
+  Bounds: post-start RAM observation, not a DMA completion/consumption capture;
+  contents at exact DMA read time are not independently captured. No queue entry
+  connects this root to the selected descriptor 0x37FD70 / id 44. Root/selection
+  event ordering alone does not establish that link. Neither orphan has a confirmed
+  executed shader/param owner. Exact remaining trace gaps: independent packet and
+  descriptor watch configuration/alias/width/same-value coverage, selections after
+  the execute probe was disabled, and subsequent VIF1 roots / indirect traversals.
+  UI navigation still requires user assistance to expose Go To / Edit dialogs.
+  No raw game-byte artifact, host modification, or port_ctx2_ad_chain() proposal.
   `flInitialize` 0x1352B8..0x1352E8 passes ztest=3 and zpsm from flPs2State+0x20 to
   sceGsSetDefDBuffDc. Its context-1/2 builders receive the same buffer arguments
   (0x101E98..0x101F04); sceGsSetDefDrawEnv2 0x101BE8..0x101C64 writes FRAME_2/ZBUF_2.
