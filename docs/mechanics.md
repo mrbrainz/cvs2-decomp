@@ -1095,3 +1095,13 @@ Next: map the W+0x174 voice table and allow pl_chr_tbl_sd + CpSnd_*_vo_Req / Rnd
 "Record" is the record current when the handler call starts. **Result: 20/20 B0-gated W+0x1A4 stores fire from shipped animation records** (light strength / the immediate anim, PLW otherwise zero). **UNVERIFIED:** the spN0 → spN1 hand-over (handlers called directly), M/H strength anims, which allowed sound callees actually executed (only the allow set is recorded), and that handler calls equal game frames.
 
 Next: run spN0 for real and let it select spN1; repeat for M/H strengths.
+
+### Session 75d: real spN0 → spN1 hand-over, all strengths (2026-10-26)
+
+`python3 -I try/session75_chain.py NAME CH STOREPC STRENGTH` (log try/session75_chain.log, disc-derived, not committed). Real anim file mapped as in 75b; W+0x142 = strength; then once per call it runs `tbl[W+0x7]`, where tbl is the special's step table in data (found by its first word plXX_spN0, e.g. pl20_sp7_tbl__560 0x3901C0; pl15_sp8x live in pl15_sp6_tbl__774 0x38EBF0). The step handlers advance W+0x7 themselves (e.g. pl20_sp70 lb/addiu/sb 0x7). A function outside the allow set restarts the whole run with that function allowed (real code, no stubs; cap 60). Functions that got allowed this way include combo_calc, super_calc, Pull_work, pl20_eff_set, pl_char_set, char_set3, pl_char_move, pl_chr_tbl_sd, CpSnd_pl_vo_Req, pl_jump_sub, pl_rate_add, pl_rate_clr(_x/_y), rate_x_dir (list truncated in log lines; UNVERIFIED as complete).
+
+**Result: 60/60 (20 candidates × strength 0/1/2) reach the store with exactly one write W+0x1A4 = 1**, after spN0 runs and hands over to spN1 by itself. Call index of the store (spN0 = call 0): 4 for pl07_sp41, pl0c_sp61, pl0c_sp71, pl14_sp51, pl15_sp81; 5 for the other 14; **18** for pl1e_spb1 (gate is B0==2 at entry and ≠2 after pl_char_move, i.e. when the long anim 2/0x30 leaves its B0=2 record). Anim chosen by strength matches Session 75 (e.g. pl07 0x33/0x35/0x37, pl0c_sp71 0x36/0x38/0x3A). pl20_sp70 forces W+0x142 = 2 (sb 0x142 in the combo_calc delay slot) and sets 2/0x31 with an immediate, so all strengths behave alike there; pl14_sp91, pl18_spa1, pl19/2e_sp71, pl1a_spa1, pl15_sp81 also use one anim for every strength.
+
+**UNVERIFIED:** how input reaches spN0 (W+0x200 special id dispatch not run); other PLW state is zero (no opponent, no hitstop/freeze), so call index ≠ verified game frame; completeness of the auto-allowed list.
+
+Next: drive one candidate from its cmd_*_ck input checker through plXX_sp_tbl dispatch, and from player_move_main so calls map to frames.
