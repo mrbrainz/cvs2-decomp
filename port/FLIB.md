@@ -863,6 +863,21 @@ Session 33 follow-up (2026-10-25; investigation only):
   arms skip-at-current-PC on breakpoint pauses; SaveState.cpp PostLoadPrep resets
   skip state. This is relevant source evidence, NOT an explanation proven for
   the old 0x102590 bypass. SDK rewind harness remains retired. Docs-only checks.
+  Session 79c bounded live reinspection: fresh 3024x1780 screenshot confirms
+  paused PC 0x1359EC, at=0x460000/t0=0x80, zero upper lanes and six original
+  NOPs 0x1359D4..0x1359E8. Padded first row 0x37F550/size 0x950 is visibly
+  unchecked: [0x37F550,0x37FEA0), RETAINED DISABLED. Original five Write
+  watches/three Execute probes retained; descriptor row below viewport, original
+  Edit settings not reopened. Blank cells establish no enabled state.
+  Reviewed exhausted pane-input paths; did not repeat them. Requested user-opened
+  broad context menu to test reported keyboard navigation; no menu supplied or
+  keyboard navigation attempted before handoff. Reliable pane control remains
+  blocked. No execution, settings changes, patches, guards, state load/save or
+  boundary-RAM test. Fresh original-code successor 0x1359E4/exit 0x135A00
+  validation and exact offset-6 nominal 0x37FE8E, written [0x37FE88,0x37FE8F),
+  padded coverage remain UNVERIFIED. No negative-write, queue/owner/wiring claim;
+  prior s70c/s71c timing/provenance caveats remain. Next: user-opened context menu
+  and observed keyboard navigation before monitor isolation and bounded harness.
   Session 78c user-assisted padded/broad inspection: user opened padded Edit;
   AX plus screenshot confirm Memory 0x37F550, size 0x950, Enable off,
   Write/Log on, Read/Change off, empty condition. Cancelled unchanged.
