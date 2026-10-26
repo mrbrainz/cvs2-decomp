@@ -50,7 +50,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 | RE | Mechanics docs | docs/mechanics.md | Codex/session 70 RE 2026-10-26 | claimed |
 | Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |
 | Port | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | – | free |
-| Port | Port 3D | port/shims/host_clay.c, host_motion.c | – | free |
+| Port | Port 3D | port/shims/host_clay.c, host_motion.c | Codex/session 66c 2026-10-26 | claimed |
 | Port | Port audio | port/shims/host_snd.c | – | free |
 | Port | Port game slice / build | port/game/, port/tools/, port/Makefile | Claude Opus 5.5/session 70p 2026-10-26 | claimed |
 | Port | Static recomp | port/recomp/ (new dir), tools/recomp_*.py | Codex/session 70r 2026-10-26 | claimed |
