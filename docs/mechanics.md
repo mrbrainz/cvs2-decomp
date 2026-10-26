@@ -1047,3 +1047,23 @@ Next: follow computed pl_char_set numbers (strength offsets) and confirm the rec
 The Session 74c "no B0 found" list was an artefact of the wrong end flag (byte +4) and of skipping computed numbers; 20/20 now have a shipped source. **UNVERIFIED:** that the gate-value record is the current record on a frame where spN1 executes its gate (record order vs step transitions not traced); strength range 0..2 for every handler; natural input dispatch to spN0. pl19/pl2e and pl12/pl14 tables are near-identical per character pair (shared code, not checked further).
 
 Next: trace record index vs handler step for one candidate (e.g. pl20_sp71 2/0x31) with the real anim data mapped into the Session 74 harness, to show the store firing from shipped data.
+
+### Session 75b: stores fired from shipped records (2026-10-26)
+
+`python3 -I try/session75_fire.py NAME CH KIND NO STOREPC [extra allowed]`: maps the character's real anim file (tools/framedata.py entry) at 0x1800000, sets base = *(*(W+0xA0)+0x14) = file start and *(W+0x3A0) = file + u32(file,0) (kind table, as pl_char_set 0x1A31F0..0x1A3224 and framedata _Anim read it), calls real pl_char_set(W, KIND, NO), then calls the store handler once per frame (allowed: handler, pl_char_set, char_set3, pl_char_move; no stubs, PLW otherwise zero). The run stops at the first write from STOREPC.
+
+**Static (`try/session75_snd.py`):** in 19/20 setter anims the first gate-value record is **record index 1** (the record after the first, startup record); pl18_sp11 index 2, pl1e_spb1 index 0. In 15/20 a record before or at the gate carries a sound id (+6 ≠ -1), so char_set3 calls pl_chr_tbl_sd 0x2BEBD0 (0x1A3458), which reaches CpSnd_*_vo_Req / Rnd / pl_speech (pl20_sp71 stops at 0x2BD3F0 on frame 3).
+
+**Executed from shipped data (5/20; each asserts the one write W+0x1A4 = 1):**
+
+| Candidate | Anim | Store PC | Frame (handler calls) | Record (file offset) | B0 |
+|---|---|---|---|---|---|
+| pl07_sp41 | 2/0x33 (L) | 0x1D8B64 | 3 | 0x5884 (index 1) | -1 |
+| pl14_sp31 | 2/0x07 (L) | 0x208E38 | 4 | 0x3630 (index 1) | 2 |
+| pl18_sp11 | 2/0x03 (L) | 0x216328 | 4 | 0x4018 (index 2) | 2 |
+| pl18_spa1 | 2/0x27 | 0x217AF8 | 4 | 0x4360 (index 1) | 2 |
+| pl1e_spb1 | 2/0x30 | 0x22D108 | 3 | 0x44CC (index 0; store when pl_char_move leaves it) | 2 |
+
+So for these five the shipped records do supply the gate, and the store fires on the first handler call after the record's duration has elapsed. **UNVERIFIED:** that the spN0 handler moves to spN1 right after pl_char_set (spN0's own state was not run; the handler was called directly); M/H strength anims (only L run); the other 15 (need the sound path or a run that maps W+0x174/sound tables); frames (handler calls ≠ verified game frames).
+
+Next: map the W+0x174 voice table and allow pl_chr_tbl_sd + CpSnd_*_vo_Req / Rnd / pl_speech to run the other 15; run spN0 for real before spN1.
