@@ -630,3 +630,69 @@ Smallest executable milestone proposed (not implemented):
 - 34 checks: gates (unk_002, opp +0x1A4), reset path, col for 0x18A 1..6, 15F countdown, 0x1D8
   clear, dual-palette id 0x2A with pal > 7. slicetest 6,634 -> **6,668/6,668**. A scratch fault
   (|0x4000 instead of |0x8000) fails 4 checks. plt_move is not yet called from the scheduler copy.
+
+## 7. Static recomp survey (2026-10-25, session 67, read-only)
+
+Method: `mipsel-linux-gnu-objdump -d -m mips:5900 -M no-aliases build/SLUS_202.46.elf` (the byte-identical
+build ELF, all 11,889 symbols) for `jal` edges and lui/addiu/lw address pairs that resolve to symbols, plus
+`.word func` entries of 2,006 function-pointer tables in asm/data/*.s (7,436 entries). A function that loads a
+table address gets every entry of it as a callee, so reach counts are upper bounds. C/asm = INCLUDE_ASM in
+src/; "SDK" = Sony/CRI/libc by name/TU. Scratch scripts are in the session scratchpad only (not committed).
+
+### 7.1 Boot call graph: entry -> first title frame
+Entry 0x100008 (crt0) -> `_InitSys` 0x10BFE8, `FlushCache`, then `main` 0x1450E0 (**asm**, TU flcreatetexturefrommemory).
+`main` (one-time init): flInitialize [flib asm], flSetRenderState [flib asm], CS_System_Init [asm], CS_InitLoad [asm],
+VBlankInIrq [C, installed as IRQ], SysTransReset [C]; loop: Main_Loop [C], sdSoundServerN [asm], begin_render [asm],
+GameTrans [asm], flClear [flib asm], SysTrans [asm], Reload_set [C], end_render [asm], LoadTask [asm], flFlip [flib asm].
+Title path (static, through `main_loop_jmp__50` 0x39A580 and `main_demo_jmp__38` 0x39A4B0 tables):
+`Main_Loop`[C] -> `main_loop_sub` 0x2D7A80 [C] -> `MainDemo` [C] -> `demo_init` [C] then `demo_wait` [C] ->
+`demo_wait00` [C] -> `TitleLogoDispInit` 0x3583D0 [**asm**, dm15] (-> dm15_00_set, load_set, fog_init, Palette_Init,
+Texture_Init [asm]; bg_set, screen_init, Work_init_all [C]).
+Closure needed for the first title frame (init + loop body + demo_init/demo_wait00 subtrees; MainGame/MainMenu/
+demo_rank/demo_wait01/02 excluded): **1,230 functions: 56 C (54 game, 2 flib), 1,174 asm (506 game, 191 flib, 477 SDK)**;
+126 `jalr` sites inside. The heaviest asm TUs: flmatmul33 44/44, rfu000 40/40, convertmodelmeshamo 34/34, adxsjd 28/28,
+load_140750 27/31, flcreatetexturehandle 26/26, flps2addmatrix 25/25, cvfs 25/25, adxf 23/23. Whole-game reach from
+`main`: 2,600 of 11,912 (the rest goes through runtime-written pointers: PLW callbacks and the like).
+Conclusion: decompiling up to the title means about 1,170 more functions, mostly flib/SDK/CRI, which the port shims replace anyway.
+The 56 C + ~506 game asm is the real game share.
+
+### 7.2 ISA features (whole ELF; boot closure in brackets)
+| Feature | Count | Where / note |
+|---|--:|---|
+| COP2 / VU0 macro (lqc2/sqc2/qmtc2/vadd.../vcallms) | 367 insns in 42 funcs [8] | sceVu0* (Rot/Clip/ApplyMatrix), flmatMul 0x1255F0, flmatMul33 0x1256C0, flvecApplyMat(33) 0x125900/0x125860, flvecNormalize 0x125A60, flvecOuterProduct, flSqrt 0x125CC0, apply_mat 0x122850, sceGsSyncPath/ResetPath, sceVpu0Reset. No vcallms in game code. Small: one hand-written semantic per op (or shim the 11 fl* math functions, host_math.c already does). The 64 hits in `main_DATA_START` 0x36B080 are VU1 microcode (`vutext` bin 0x36B080..0x37C780), not EE code. |
+| MMI 128-bit (real ALU ops) | 235 insns in 58 funcs [38] | plmatMul 0x139D80 (32), libc str* (pcpy/pnor/psubb word scans), mult1/div1. Small. |
+| `paddub rd,rs,zero` (MWCC 128-bit move) | 36,481 in 7,876 funcs | One idiom: 128-bit GPR copy. Trivial for a recompiler that models 128-bit GPRs, but it means every GPR must be 128-bit (no 64-bit-only shortcut). |
+| lq/sq | 41,960 (41,710 on `sp`) | Save/restore of 128-bit callee-saved regs; 250 data uses. |
+| Jump tables (`jtbl_*`) | 7 | All in libc/SDK: _dtoa_r, sceGsSetDefLoadImage, sceGsExecStoreImage, _printf, _sceFs_Rcv_Intr, _vfprintf_r, _vfiprintf_r. MWCC game code uses compare chains: none in game C. |
+| `jalr` (indirect calls) | 1,092 sites in 734 funcs [126] | PLW/effect callbacks and the 2,006 data pointer tables. Needs a guest-address -> host-function map; all function starts are known from symbol_addrs (11,889), so it can be built statically. |
+| COP0 / syscall / eret / ei/di / cache | 165 funcs | Kernel/SDK plus game IRQ code: interrupt, vblank_e_handler, flPS2DmaInterrupt, mcHearAlarm, wait_alarm, setup, crt0 0x100008/0x1000C0. Must be HLE (host threads/events), not recompiled. |
+| MMIO (lui 0x1000/0x1001/0x1200, SPR 0x7000) | 58 funcs | GS/DMA/VIF/timers: flFlip, flInitialize, flPS2Dma*, flPS2AddMatrix_0016..19, flPS2SendRenderState_*, flTransSS, flps0F00, sceGs*, VSync/VSync2, InitAlarm, sceSifInitCmd. All are already shim targets by name (port/FLIB.md). Recompiled, they would need a GS/DMA emulator. |
+| IOP modules | SIO2MAN, PADMAN, MCMAN, MCSERV, modem/USB IRX + sound driver | Not EE code; out of reach of an EE recompiler. HLE at the sce*/sd* call level (stubs_sif.c, host_snd.c already do this). |
+| Overlays / self-modifying code | none found | No overlay segments in config/cvs2.yaml. |
+
+### 7.3 Fit and blockers for a PS2Recomp-style route
+Fits well: one fixed ELF, full symbols, a function list known to be byte-exact, only 7 jump tables (all SDK),
+little COP2/MMI ALU work, no overlays. A recompiler could emit all 11,889 functions as C and link them at once,
+far ahead of the ~6,700 functions still to decompile.
+Blockers (addresses above):
+1. **Shim ABI mismatch (the main one).** port/shims take host 64-bit pointers and host struct layouts (host PLW 0x638 vs PS2 0x5D0).
+   Recompiled code keeps PS2 32-bit addresses in a guest RAM array, so every shim needs a guest->host thunk (args/returns are
+   guest addresses; structs stay in PS2 layout). The existing shims are reusable as semantics, not as linkable code.
+   The 383 global functions in port/build/libport_shims.a (`nm -g`, incl. stubs) are the thunk list.
+2. **MMIO + IRQ functions** (58 MMIO, 165 COP0/syscall): must be replaced at function granularity by HLE (same names as the shims);
+   the recompiler must support "skip this function, call the host override".
+3. **VU1 microcode** 0x36B080..0x37C780: not recompilable; already replaced by host_clay.c CPU transform, so through the override list.
+4. **Indirect calls**: 1,092 `jalr` + 2,006 tables need a runtime dispatch on guest address; static map from symbol_addrs.
+5. **Tool availability**: no recompiler is installed; PS2Recomp's maturity on MWCC output (128-bit regs, COP2 macro mode, FPU
+   non-IEEE behaviour of the EE: no denormals/inf, round-to-zero) is **UNVERIFIED**. Trying it needs a clone/build: ask first.
+   EE FPU semantics matter for frame data (ad_cam_set has 658 COP1 insns, game logic uses float positions).
+Not a blocker: matching decomp is unaffected; recompiled functions can be swapped for matched C one by one if both use
+the guest-memory ABI (the reverse of the current native-64-bit slice approach).
+
+### 7.4 Recommendation
+Hybrid. Static recomp of the EE ELF with function-level HLE overrides (the shim names) is the shortest route to a boot
+path and a first title frame: about 1,174 asm functions on that path would otherwise have to be decompiled first.
+Keep the decomp + native slices for understanding and for gradually replacing recompiled bodies. Step 1 (needs user OK
+to clone/build a tool): recompile `main`'s init closure only, with guest RAM + thunks for flInitialize/CS_System_Init's
+shim calls, and get to `TitleLogoDispInit` without drawing. The i686 Docker route does not help here: it needs the same
+~1,174 functions as C first.

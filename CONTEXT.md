@@ -40,7 +40,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 
 ## Open decisions (ask the user)
 - SDK/CRI ADX libraries stay as asm for matching (ee-gcc 2.9-ee-991111 -O2 -G0 matches them; GCC ninja rule possible, not planned). Parked branches: claude/amazing-fermat-4f2dc5 (newlib/libgcc), claude/pensive-bohr-a48fc4 (ADX probe).
-- Port route: finish decomp + 64-bit cleanup vs static recompilation vs i686 Docker build (needs an image pull: ask first).
+- Port route: finish decomp + 64-bit cleanup vs static recompilation vs i686 Docker build (needs an image pull: ask first). Recommendation (s67, READINESS 7.4): hybrid, EE static recomp with function-level HLE overrides (shim names via guest->host thunks) for boot/title; decomp swaps in recompiled bodies over time. Needs user OK to clone/build a recompiler.
 
 ## Ownership (claim before editing; one writer per row)
 | Category | Area | Files | Owner | Status |
