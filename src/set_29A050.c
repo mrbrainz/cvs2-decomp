@@ -187,7 +187,9 @@ void plt_sub_reset(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/set_29A050", calc_col_00);
+u16 calc_col_00(PLW *wk, s32 st) {
+    return status_col_tbl[st].col;
+}
 
 INCLUDE_ASM("asm/nonmatchings/set_29A050", calc_col_01);
 
