@@ -1,3 +1,4 @@
+#include "runtime/ee_scheduler.h"
 #include "override_abi.h"
 #include "guest_bootstrap.h"
 // ELF32 program headers (System V ABI); no dependency on a platform elf.h.
@@ -145,6 +146,11 @@ int main(int argc, char **argv) {
     } catch (const cvs2::recomp::Unimplemented &e) {
         std::cout << "FIRST UNIMPLEMENTED: " << e.what() << " 0x" << std::hex << e.address << '\n';
         return 2;
+    } catch (const EeDispatcherTransfer &) {
+        // Guest blocked (thread wait/switch): needs EeScheduler::run(), which the
+        // direct-main probe and synchronous callbacks do not provide.
+        std::cout << "SCHEDULER TRANSFER: guest thread blocked; EeScheduler required\n";
+        return 3;
     } catch (const std::exception &e) {
         std::cerr << e.what() << '\n'; return 1;
     }

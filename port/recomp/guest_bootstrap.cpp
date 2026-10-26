@@ -141,4 +141,28 @@ void bootstrap_iop_gs(uint8_t *ram, R5900Context &c, PS2Runtime &rt) {
     std::memcpy(flPs2State+0x38,span(ram,state+0x38,12),12);
     std::memcpy(flPs2State+0x394,span(ram,state+0x394,8),8);
 }
+void bootstrap_tail(uint8_t *ram, R5900Context &c, PS2Runtime &rt) {
+    put(ram,0x3f1f6c,1);                          // flCTH = 1 (0x135704)
+    call(ram,c,rt,0x2d96d0);                      // ps2McInit 0x135700
+    call(ram,c,rt,0x2ea120);                      // ps2TamsndInit 0x135708
+    call(ram,c,rt,0x2ea1c0);                      // ps2CriadxInit 0x135710
+    call(ram,c,rt,0x2d8cc0);                      // mlPADInitialize 0x135718
+    put(ram,0x3f1f58,100);                        // flLoadCount = 100 (0x135728)
+    call(ram,c,rt,0x135c00);                      // flPS2VramFullClear 0x135724
+    // 0x135754..0x135764: state+0x38 = sceGsSyncV(0) until it returns 0.
+    for (int i = 0;; ++i) {
+        uint32_t f = call(ram,c,rt,0x100b80,{0}); put(ram,state+0x38,f);
+        if (!f) break;
+        if (i == 1000) throw std::runtime_error("sceGsSyncV never reached field 0");
+    }
+    // 0x13576C: sceGsSyncVCallback(interrupt 0x1357C0). interrupt is a host
+    // override stub; asynchronous VBlank delivery is not verified here.
+    call(ram,c,rt,0x101a68,{0x1357c0});
+    put(ram,state+0x3c4,0xffffffffu); put(ram,state+0x3c8,0);
+    call(ram,c,rt,0x1269a0);                      // flPS2InitRenderState 0x135784
+    // 0x13578C..0x1357A0: timer 0 T0_MODE 0x10000810 = 0x80, T0_COUNT 0x10000800 = 0.
+    rt.memory().write32(0x10000810,0x80); rt.memory().write32(0x10000800,0);
+    std::memcpy(flPs2State+0x38,span(ram,state+0x38,4),4);
+    std::memcpy(flPs2State+0x3c4,span(ram,state+0x3c4,8),8);
+}
 }

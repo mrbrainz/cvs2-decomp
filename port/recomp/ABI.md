@@ -72,3 +72,14 @@ JAL 0x1350EC). IOP, GS/framebuffer, later render globals, audio/pad and IRQ setu
 remain. This continuation is adapter progress, not execution of the original
 sceSifInitRpc body or evidence that main/title progressed. Generated direct
 tail-call forwarders remain required alongside runtime overrides.
+
+## IOP/GS/tail bootstrap (session 74r)
+
+`bootstrap_iop_gs` and `bootstrap_tail` replay flInitialize 0x1350EC..0x1357A4
+in original order through `callback` (which now returns v0 and fails on any
+address without a linked body; lookupFunction's fallback is not accepted).
+SDK calls reach PS2Recomp's HLE stubs; IRX files come from cdRoot = disc/.
+Only scalar state is mirrored to the host: flPs2State+0x38..0x43,
++0x394/0x398 (from state+0x68 bits 0..11 / 12..22) and +0x3C4/0x3C8.
+DMA channel handles, flFrameBuf and GS env stay in guest RAM. The sceGsSyncV
+wait at 0x135754 needs the EE scheduler: see READINESS 7.6, session 74r.

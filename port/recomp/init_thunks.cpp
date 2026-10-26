@@ -53,8 +53,8 @@ void thunk_flReleasePaletteHandle(uint8_t *, R5900Context *, PS2Runtime *) { thr
 void thunk_flInitialize(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
     bootstrap_memory(ram);
     bootstrap_iop_gs(ram, *c, *rt);
-    // Audio/pad/IRQ/render initialization is not implemented: never return success.
-    throw Unimplemented(0x002D96D0, "flInitialize: ps2McInit continuation (call 0x135700)");
+    bootstrap_tail(ram, *c, *rt);
+    result(*c, 1);                                // 0x1357A4: return 1
 }
 void thunk_flCreateTextureFromMemory(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x001448D0, "flCreateTextureFromMemory"); }
 void thunk_flMeltTransTerminate(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x001452A0, "flMeltTransTerminate"); }

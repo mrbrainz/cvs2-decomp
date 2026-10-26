@@ -64,3 +64,7 @@ Session 71r adds guest FMS/TmpBuff bootstrap and flAllocMemory/flGetFrame.
 flInitialize is still partial: it throws at the IOP initialization continuation
 0x106648 (original call 0x1350EC), after initializing memory and default-mode
 scalar globals. See ABI.md for verified layouts and the probe arena policy.
+
+Session 74r: `make probe` passes `disc/` as the CD root (IRX/AFS lookups).
+The probe exits 3 when the guest blocks on a thread/VSync wait (sceGsSyncV at
+0x135754); the next step is running under EeScheduler.

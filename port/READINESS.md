@@ -796,3 +796,24 @@ Session 73r (2026-10-26): starting five-hour usage 82% (weekly 44%);
 usage-only handoff under the >=70% rule. No implementation or execution
 evidence added; session 71r continuation and remaining initialization above
 are unchanged. Milestone 1 remains partial; title was not probed.
+
+Session 74r (2026-10-26): flInitialize's tail now runs from the original
+assembly through synchronous guest calls (guest_bootstrap.cpp). IOP
+0x1350EC..0x1351E0: SIF/CD init, sceSifRebootIop/SyncIop (retries are bounded
+in the probe), sceFsReset, and 10 IRX modules loaded by the runtime IOP from the
+local disc/ tree (probe argv[2] = cdRoot). GS/framebuffer 0x1351E8..0x1356F8:
+sceGsResetPath, sceDmaReset, 10 DMA channel handles at flPs2State+0x39C (guest
+addresses only), sceVpu0Reset, GIF/VIF1 control, sceGsResetGraph(0,1,2,1),
+sceGsSetDefDBuffDc(state+0x50, 0, 640, 224, 3, 0x30, 1), flFrameBuf 0x45F210
+in the psm-4 layout, flPS2VramInit. Milestone 2, 0x135700..0x135724: ps2McInit,
+ps2TamsndInit, ps2CriadxInit (it finds 4 AFS files on disc), mlPADInitialize,
+flPS2VramFullClear. **First blocker: sceGsSyncV 0x100B80, called at 0x135754.**
+It waits for VSync and throws the runtime's EeDispatcherTransfer, which only
+EeScheduler::run() may catch. The probe now exits 3 with "SCHEDULER TRANSFER".
+sceGsSyncVCallback(interrupt), flPS2InitRenderState, the timer-0 writes and
+`return 1` are implemented but have not run. Non-default interlace/PSM branches
+throw Unimplemented. The closure has 544 guest bodies and 32 forwarders, with
+fl* guest bodies and 6 observed indirect ADX callbacks listed with their source
+addresses in tools/recomp_closure.py. TitleLogoDispInit 0x3583D0 has not been reached.
+Next: run main under EeScheduler (guest thread + VBlank delivery) instead of
+direct calls. The synchronous callback helper cannot be suspended.

@@ -15,9 +15,26 @@ ROOTS = [0x134D00, 0x126A10, 0x144F00, 0x13C410, 0x13C050, 0x2D7C80]
 FLINIT_CALLEES = [0x106648, 0x10AC30, 0x10CD88, 0x10D260, 0x10BE30, 0x10BDF8,
                   0x107E68, 0x124020, 0x2D9680, 0x2EA090, 0x2EA190, 0x100348,
                   0x1021A0, 0x102178, 0x1038F0, 0x123750, 0x1001A8, 0x101DF8,
-                  0x134460]
+                  0x134460,
+                  # 0x135700..0x135784: memcard/sound/ADX/pad init, VRAM clear,
+                  # sceGsSyncV, sceGsSyncVCallback, flPS2InitRenderState.
+                  0x2D96D0, 0x2EA120, 0x2EA1C0, 0x2D8CC0, 0x135C00, 0x100B80,
+                  0x101A68, 0x1269A0]
 # flPS2GetSystemMemoryHandle 0x1243B0 (JAL 0x123788) allocates via guest mflRegister.
-GUEST_FLIB = {0x124020, 0x123750, 0x134460, 0x1243B0}
+# Indirect (JALR) targets observed by the s74r probe, source -> target. Evidence only
+# for this init path; not a complete indirect closure.
+INDIRECT = {
+    0x2F0750: 0x2FFBDC,  # adxm_unlock_002F0750
+    0x2F06D0: 0x2FFBB4,  # adxm_lock_002F06D0
+    0x2F9710: 0x2F6700,  # dvCiEntryErrFunc
+    0x2F9568: 0x2F6740,  # dvCiGetInterface
+    0x2FAAD0: 0x2F6700,  # htCiEntryErrFunc
+    0x2FA770: 0x2F6740,  # htCiGetInterface via addDevice
+}
+# Reached from flInitialize's tail (s74r): leaf/guest-RAM flib bodies.
+GUEST_FLIB = {0x124020, 0x123750, 0x134460, 0x1243B0, 0x135C00, 0x1269A0,
+              0x124290, 0x124420, 0x124430, 0x127320, 0x127790, 0x135ED0,
+              0x135EE0, 0x2D8BE0, 0x2D8D30}
 
 
 def inventory(directory):
@@ -25,7 +42,7 @@ def inventory(directory):
     for f in pathlib.Path(directory).glob('*_0x*.cpp'):
         name, address = f.stem.rsplit('_0x', 1)
         files[int(address, 16)] = (name, f)
-    seen, boundary, pending = set(), {}, ROOTS + FLINIT_CALLEES
+    seen, boundary, pending = set(), {}, ROOTS + FLINIT_CALLEES + list(INDIRECT)
     while pending:
         address = pending.pop()
         if address in seen:
