@@ -1196,3 +1196,17 @@ Next: build a W+0x2F8 buffer that makes the real chg_4646k_check return 1 (read 
 - **super_time_set 0x298CA0** (a0 = W, a3 = opp = W+0x3B0), by strength W+0x142 (lbu 0x298CA0): 0 → W+0x141 = 4, opp+0x14D = 2; 1 → 10 / 4; 2 → **0x12 (18) / 6**; other: no write. Executed here with W+0x142 = 2: P0 W+0x141 = 18 (0x298D0C), P1 +0x14D = 6 (0x298D04). W+0x141 is counted down by timer_dec_sub 0x26832C (seen 2 → 1 → 0 after combo_calc 0x298ACC set it on call 65), so it is a timer; meaning (post-super recovery/cancel window?) UNVERIFIED. opp+0x14D meaning UNVERIFIED.
 
 **UNVERIFIED:** call = game frame; game_move_sub branch not executed (s80 static reading stands); Work_move group contents; hitstop; sound stubs could hide side effects (not expected: sound request only).
+
+### Session 82: game_move_sub freeze branch executed; post-super timers (2026-10-26)
+
+`python3 -I try/session82_gms.py` (log try/s82_gms.log) runs the **real game_move_sub 0x193D90** once with P0 W+0x1A4 = 1 and once with 0 (Sys pointer 0x3F2570 → zeroed 0x1A00000, as s77). Every callee is a logging stub (v0 = 0): player_move, oshi_move, check, plt_move, ScrollMainMove, camera_move, fog_move, stage_set_move, Hitck_move, Work_move, suv_disp_timer, SerifuMove (new stubs, all of them; only game_move_sub's own code runs).
+- **W+0x1A4 = 0:** player_move, oshi_move, check, plt_move, ScrollMainMove, camera_move, fog_move, **stage_set_move**, **Hitck_move(a0 = 0x80)**, **Work_move 1, 4, 7**, then Work_move 0, 3, 2, 5, 6, suv_disp_timer, SerifuMove.
+- **W+0x1A4 = 1:** same list without stage_set_move, Hitck_move and Work_move 1/4/7. Confirms the s80 static reading, with one correction: **0x80 is Hitck_move's a0, not a Work_move group** (Work_move groups skipped = 1, 4, 7).
+- **Sys writes:** only sb Sys+0x124 = 0 at 0x193D9C (both cases, Sys zeroed so the value was 0 already); no write to Sys+0x125/0x126.
+
+`python3 -I try/session82_timers.py` (log try/s82_timers.log): the s81 run continued after the clear (call 119) until P0 W+0x141 and P1 W+0x14D (opp+0x14D) are both 0; reads logged (instruction fetch excluded).
+- **W+0x141 (18 from super_time_set 0x298D0C):** read only by **timer_dec_sub 0x26831C** (lbu) and decremented at **0x26832C**, once per call 120..137 (18 reads), reaching 0 on call 137. No other reader in these calls.
+- **opp+0x14D (6 at 0x298D04):** decremented by **pl_move0 0x268698** (read 0x268688; which player's pl_move0 not logged) on calls 119..124 → 0 on call 124 (6 decrements, read at 0x268688/0x268698 6 times). Read every call (19 reads, calls 119..137, also after 0) by **pl_move0 0x26862C**, **timer_dec_sub 0x26815C / 0x26836C** and **pl_special_ck 0x273E50** (which player's call was not logged; maybe gates specials while nonzero, UNVERIFIED).
+- Reads logged at pc 0x1FFFFFC (interpreter return sentinel, owner shown as usbKbConnectChk) are harness artefacts, not game reads.
+
+**UNVERIFIED:** call = game frame; callee bodies of game_move_sub not run in that test (stubs); Work_move 1/4/7 group contents; hitstop; meaning of W+0x141 / opp+0x14D (nothing outside timers and pl_special_ck reads them in this run; P1 is idle, so P1 branches taken may differ in real play).
