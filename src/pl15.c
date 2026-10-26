@@ -348,7 +348,24 @@ void pl15_sp0_em(PLW *wk) {
     pl15_sp0_tbl__445[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl15", pl15_sp00_em);
+void pl15_sp00_em(PLW *wk);
+void pl15_sp00_em(PLW *wk) {
+    s32 var_a1;
+
+    wk->step += 1;
+    wk->dir = (s8) wk->opp_dir;
+    wk->unk_1AF = 1;
+    if (wk->lever_act & 4) {
+        wk->unk_3C0[0] = 8;
+        var_a1 = 0x1E;
+        wk->unk_3C0[1] = 0x40;
+    } else {
+        var_a1 = (wk->unk_202 < 0x30) ? 0xA : 0xB;
+        wk->unk_3C0[0] = 9;
+        wk->unk_3C0[1] = 0x40;
+    }
+    pl_atck_nml((s32) wk, var_a1);
+}
 
 void pl15_sp01_em();
 void pl15_sp01_em(PLW *wk) {
