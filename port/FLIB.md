@@ -863,6 +863,23 @@ Session 33 follow-up (2026-10-25; investigation only):
   arms skip-at-current-PC on breakpoint pauses; SaveState.cpp PostLoadPrep resets
   skip state. This is relevant source evidence, NOT an explanation proven for
   the old 0x102590 bypass. SDK rewind harness remains retired. Docs-only checks.
+  Session 74c follow-up (claim e3a7e9d): user manually opened broad Edit;
+  AX plus screenshot independently confirmed address 0x36B080, size 0x14E0C,
+  Enable/Write/Log on, Read/Change off, empty condition. Cancelled unchanged.
+  User then opened original descriptor Edit: AX plus screenshot independently
+  confirmed 0x37F560, size 0x92C, same flags and empty condition. Cancelled
+  unchanged. Final debugger screenshot shows PC 0x1359EC, at=0x460000/t0=0x80,
+  zero upper lanes, six original NOPs 0x1359D4..E8 and original five Write
+  watches/three Execute probes. Padded row above current scrolled viewport;
+  retained DISABLED as last directly observed in s74c, no settings changed.
+  Raised debugger through its exposed Raise action; right-click on observed
+  descriptor row failed with server -10005 windowNotFoundAtPosition((370.0,
+  900.5)). Refreshed getApp binding and screenshot, then repeated right-click:
+  same error. This supersedes neither prior AXError evidence nor watch settings;
+  reliable custom-pane control remains blocked. No isolation, Run/Step, guard,
+  patch, state load/save, boundary-RAM inspection or harness was performed.
+  Exact offset-6 padded coverage remains UNVERIFIED. Next: recover custom-pane
+  input before changing monitor enables or validating guards/injecting harness.
   Session 74c bounded UI recovery attempt (claim 8090429): initial and final
   live screenshots independently confirm PC 0x1359EC, at=0x460000/t0=0x80,
   zero upper lanes and six original NOPs 0x1359D4..0x1359E8. Padded first row
