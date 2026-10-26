@@ -863,6 +863,29 @@ Session 33 follow-up (2026-10-25; investigation only):
   arms skip-at-current-PC on breakpoint pauses; SaveState.cpp PostLoadPrep resets
   skip state. This is relevant source evidence, NOT an explanation proven for
   the old 0x102590 bypass. SDK rewind harness remains retired. Docs-only checks.
+  Session 75c bounded window-geometry recovery (claim b38f331): fresh screenshot
+  independently confirms PC 0x1359EC, at=0x460000/t0=0x80, zero upper lanes,
+  six original NOPs 0x1359D4..0x1359E8. Used the exposed window secondary
+  action "zoom the window" as a new recovery path; screenshot width changed
+  2910 -> 3024 pixels. Right-click (310,866) produced no menu; screenshot
+  pointer was in the register pane, so this was not a descriptor-row test.
+  Corrected to observed descriptor description cell (620,1735): returned
+  AXError.notImplemented. AX unchanged; no context menu/Edit opened. Invoked
+  Zoom again; final screenshot remains 3024 pixels wide, so restoration of
+  initial window geometry is not established. Reliable custom-pane control
+  NOT recovered. Final screenshot independently confirms the same PC/registers
+  and six original NOPs; original five Write watches/three Execute probes
+  remain visible. Only first table checkbox renders; blank cells prove no state.
+  Padded [0x37F550,0x37FEA0), size 0x950, retained DISABLED per last direct
+  s74c observation; row above viewport, not independently rechecked this session.
+  Original broad/descriptor settings independently inspected in s74c follow-up
+  were not changed or reopened here. No Run/Step, isolation, monitor edit,
+  patch, temporary guard, state load/save or boundary-RAM inspection occurred.
+  Original-code successor 0x1359E4/exit 0x135A00 not revalidated; exact offset-6
+  SDL nominal 0x37FE8E, written [0x37FE88,0x37FE8F), padded coverage remains
+  UNVERIFIED. No negative-write/event-count/queue-slot/owner/wiring claim.
+  Prior s70c/s71c timing/provenance caveats remain. Next: recover reliable
+  custom-pane input before isolation, original-code guards and bounded harness.
   Session 74c follow-up (claim e3a7e9d): user manually opened broad Edit;
   AX plus screenshot independently confirmed address 0x36B080, size 0x14E0C,
   Enable/Write/Log on, Read/Change off, empty condition. Cancelled unchanged.
