@@ -2,7 +2,19 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/kh", free_kouholists);
+M2C_UNK free_mem(s32);
+void free_kouholists(PLW *arg0);
+void free_kouholists(PLW *arg0) {
+    void *var_s0;
+
+    var_s0 = arg0;
+    if (var_s0 != 0) {
+        do {
+            free_mem(M2C_FIELD(var_s0, s32 *, 8));
+            var_s0 = M2C_FIELD(var_s0, void **, 0xC);
+        } while (var_s0 != 0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/kh", null_kouho);
 

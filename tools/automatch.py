@@ -960,6 +960,26 @@ def assign_in_if(code):
     return out if out != code else None
 
 
+def neg_const(code):
+    """`+ 0xFFxxxxxx` -> `- c`: the unsigned literal makes the compare sltu, the target has slt
+    (s84 pshl27_00_062). None if n/a."""
+    out = re.sub(r" \+ (0x[89A-Fa-f][0-9A-Fa-f]{7})\b", lambda m: f" - {hex((1 << 32) - int(m.group(1), 16)).upper().replace('0X', '0x')}", code)
+    return out if out != code else None
+
+
+def gt_m1(code):
+    """`x > -1` -> `x >= 0`: m2c's form gives slti/bnez, the target has bltz (s84 pl0b_sp40). None if n/a."""
+    out = code.replace(" > -1)", " >= 0)")
+    return out if out != code else None
+
+
+def plw_params(code):
+    """`void *argN` params and `void *temp_*` locals -> `PLW *`: drafts that match alone fail in a TU
+    whose siblings are typed PLW * (s84 pshl0e_01_set). None if n/a."""
+    out = re.sub(r"\bvoid \*(arg\d|temp_\w+)\b", r"PLW *\1", code)
+    return out if out != code else None
+
+
 def sdiv_pow2(code):
     """m2c's expanded signed division `t = E; X = t >> N; if (t < 0) { X = (s32) (t + M) >> N; }`
     -> `X = E / 2^N;` (pl0e_sp0d5: sra in the bgez delay slot). None if n/a."""
@@ -1372,7 +1392,7 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
                 if code:
                     code = ctx_decls(code, vdecl, fn)
-                for c in [code] + ([default_last(code), compound(code), field_alias(code), const_store_view(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), scalar_table(code), scalar_table(code, "s8"), scalar_table(code, "s16"), scalar_table(code, "u16"), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), u8_tbl_word(code), u8_tbl_word(code, "s16"), goto_return(code), default_else(code), ternary_if(code), if_ternary(code), hoist_ptr(code), wk_sole_arg(code), ge_gt(code), ge_gt(code, True), goto_tail(code), sink_after_else(code), drop_dup_ret(code), pair_table(code), rec_table(code), fp_protos(code), goto_store_sink(code), goto_dup_stmt(code), flip_cmp(code), assign_in_if(code), sdiv_pow2(code), u8_view(code), u8_inc(code), u8_dec(code), ne_chain_case(code), const_args(code, asm_text), trim_args(code, vdecl), *switch_sort_variants(code), *ternary_flip_variants(code)] if code else []):
+                for c in [code] + ([default_last(code), compound(code), field_alias(code), const_store_view(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), scalar_table(code), scalar_table(code, "s8"), scalar_table(code, "s16"), scalar_table(code, "u16"), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), u8_tbl_word(code), u8_tbl_word(code, "s16"), goto_return(code), default_else(code), ternary_if(code), if_ternary(code), hoist_ptr(code), wk_sole_arg(code), ge_gt(code), ge_gt(code, True), goto_tail(code), sink_after_else(code), drop_dup_ret(code), pair_table(code), rec_table(code), fp_protos(code), goto_store_sink(code), goto_dup_stmt(code), flip_cmp(code), assign_in_if(code), neg_const(code), gt_m1(code), plw_params(code), sdiv_pow2(code), u8_view(code), u8_inc(code), u8_dec(code), ne_chain_case(code), const_args(code, asm_text), trim_args(code, vdecl), *switch_sort_variants(code), *ternary_flip_variants(code)] if code else []):
                     if c is None and code is not None:
                         continue
                     if drafts is not None:
