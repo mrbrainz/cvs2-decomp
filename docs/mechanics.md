@@ -1127,4 +1127,14 @@ Next: build a W+0x2F8 buffer that makes the real chg_4646k_check return 1 (read 
 
 **M2 executed (`python3 -I try/session76_frame.py`).** Real pl_main(W) once per frame from the M1 state, char id W+0x1 = 0x20, real anim file mapped as in 75b, 93 real callees auto-allowed (list in script output). Invocation 0: input accepted, W+0x6 1 → 8, W+0x200 = 7, and pl20_sp70 runs in the same call (W+0x7 0 → 1). Invocations 1-5: pl20_sp71. **Invocation 5: store 0x2326B4 writes W+0x1A4 = 1** (anim 0x31, B0 = -1, W+0x142 = 2), same count as 75e's direct dispatch.
 
-**UNVERIFIED:** invocation = game frame (one player only, opponent zeroed, Sys zero, no hitstop/freeze, no super-freeze screen pause, player_move_main's order/Rnd branch not run); natural input reaching buf+5.
+**UNVERIFIED:** invocation = game frame (one player only, opponent zeroed, Sys zero, no hitstop/freeze, no super-freeze screen pause, player_move_main's order/Rnd branch not run); natural input reaching buf+5 (done in 76b).
+
+### Session 76b: natural 4646+K input through the charge state machine (2026-10-26)
+
+`python3 -I try/session76b_motion.py CHARGE HOLD` (sweep log try/s76b_sweep.log, not committed). From the s76 idle/meter state with buf+5 = 0, every frame sets lever2 W+0x500 (lh, low nibble) and new-press W+0x50A (lhu, & 0x770 in chg_ck_shot 0x294A1C when W+0x15A == 0) and calls real pl_main(W) (126 real callees auto-allowed). Sequence: back (8) × CHARGE, forward (4) × HOLD, back × HOLD, forward + kick 0x010 on one frame.
+- **chg_4646k_tbl** 0x394030 as u16: `003C 1008 1004 1008 2004 0070` = charge 60, any-back, any-forward, any-back, last forward (0x2000 → chg_ck_shot), kicks.
+- **Buffer bytes (W+0x2F8):** +0 state index into chg_check_tbl__715 0x394250 (init/move/wait/levr/shot; chg_ck_init 0x294734 ++, chg_ck_move 0x2947F8 ++, chg_ck_wait 0x2948A8 ++); +1 table step (chg_ck_move 0x294804, chg_ck_levr 0x2949AC); +3 timer (charge count from tbl[0] at chg_ck_init 0x294754, −1 at chg_ck_move 0x2947DC; step timer 12, chg_ck_levr 0x2948F0 −1 → check_reset at 0; 0xC set at 0x2949B4); **+5 = 2, +6 = button: check_ok 0x295E80** (returns 1), the state M1 set by hand.
+- **Observed** (CHARGE 61, HOLD 2): buf+3 counts 59 → 1, state 2 on frame 59, state 3 / step 3 timer 12 on frame 61, step 4 on frame 63, kick on frame 65 → W+0x200 = 7 on 65 (same call), **store W+0x1A4 = 1 on frame 70** (super start + 5).
+- **Limits:** CHARGE 59 → no super, 60 → super (60 back frames). HOLD 1–11 per direction → super; 12, 13, 16 → none (step timer 12 runs out).
+
+**UNVERIFIED:** same caveats as 76 (one player, zero opponent/Sys, call = frame); raw-pad → lever2 conversion (pl_lever_set) not run, lever2 written directly; punch/other button rejection not tested.
