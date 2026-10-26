@@ -17,6 +17,9 @@ static_assert(sizeof(Elf32_Ehdr)==52 && sizeof(Elf32_Phdr)==32);
 #include <vector>
 #include <cstring>
 #include <limits>
+#include <atomic>
+#include <chrono>
+#include <thread>
 
 extern const uint32_t g_ps2RecompiledFunctionTableBase = 0x100000;
 extern const uint32_t g_ps2RecompiledFunctionTableEnd = 0x36b080;
@@ -138,19 +141,30 @@ int main(int argc, char **argv) {
         uint32_t sp=0x1fff000, gp=0x3f7c70;
         std::memcpy(&c.r[29], &sp, 4); std::memcpy(&c.r[28], &gp, 4);
         c.pc=0x1450e0;
-        auto fn=rt.lookupFunction(c.pc);
-        if (!fn) throw std::runtime_error("main missing from closure");
-        fn(ram, &c, &rt);
-        std::cout << "Probe returned at 0x" << std::hex << c.pc << " (title not reached)\n";
-        return 2;
+        if (!rt.hasFunction(c.pc)) throw std::runtime_error("main missing from closure");
+        // main is EeScheduler's main thread (id 1); VBlankStart events are
+        // delivered by the scheduler's own clock. Blocking HLE calls unwind to
+        // run() and resume at the thread's pc. A watchdog stops the run when
+        // no thread can make progress (e.g. a missing body left it dormant).
+        EeScheduler &ee = rt.eeScheduler();
+        ee.reset(ram, c);
+        std::atomic<bool> watchdog{false};
+        std::thread([&ee, &watchdog] {
+            std::this_thread::sleep_for(std::chrono::seconds(20));
+            watchdog = true; ee.requestStop();
+        }).detach();
+        ee.run();
+        auto snap = ee.snapshot();
+        std::cout << (watchdog ? "WATCHDOG STOP" : "SCHEDULER STOPPED") << ": vsync tick "
+                  << ee.currentVSyncTick() << ", running thread " << snap.runningThreadId << '\n';
+        for (auto &t : snap.threads)
+            std::cout << "  thread " << t.id << " pc 0x" << std::hex << t.pc << " ra 0x" << t.ra
+                      << std::dec << " status " << int(t.status) << " wait " << int(t.waitReason) << '\n';
+        std::cout << "title not reached\n";
+        return watchdog ? 4 : 2;
     } catch (const cvs2::recomp::Unimplemented &e) {
         std::cout << "FIRST UNIMPLEMENTED: " << e.what() << " 0x" << std::hex << e.address << '\n';
         return 2;
-    } catch (const EeDispatcherTransfer &) {
-        // Guest blocked (thread wait/switch): needs EeScheduler::run(), which the
-        // direct-main probe and synchronous callbacks do not provide.
-        std::cout << "SCHEDULER TRANSFER: guest thread blocked; EeScheduler required\n";
-        return 3;
     } catch (const std::exception &e) {
         std::cerr << e.what() << '\n'; return 1;
     }

@@ -1,4 +1,5 @@
 #include "override_abi.h"
+#include "runtime/ee_scheduler.h"
 #include <cstdio>
 #include <cstring>
 
@@ -41,9 +42,22 @@ uint32_t callback(uint8_t *ram, R5900Context &ctx, PS2Runtime &rt,
     }
     child.pc = address;
     child.in_delay_slot = false;
-    fn(ram, &child, &rt);
-    if (child.pc != word(ctx, 31))
-        throw std::runtime_error("guest callback yielded: asynchronous resume required");
+    // Under EeScheduler, generated code returns early at checkpoints with pc
+    // set to a resume label; keep dispatching the child until it returns.
+    // Events stay pending until then. A wait cannot be resumed from a
+    // borrowed context, so a blocking callee fails closed.
+    const uint32_t ret = word(ctx, 31);
+    try {
+        for (;;) {
+            fn(ram, &child, &rt);
+            if (child.pc == ret) break;
+            if (!child.pc || !rt.hasFunction(child.pc))
+                throw Unimplemented(child.pc, "guest callback continuation");
+            fn = rt.lookupFunction(child.pc);
+        }
+    } catch (const EeDispatcherTransfer &) {
+        throw std::runtime_error("guest callback blocked: asynchronous resume required");
+    }
     return word(child, 2);
 }
 }

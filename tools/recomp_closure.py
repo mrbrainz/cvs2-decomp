@@ -34,7 +34,11 @@ INDIRECT = {
 # Reached from flInitialize's tail (s74r): leaf/guest-RAM flib bodies.
 GUEST_FLIB = {0x124020, 0x123750, 0x134460, 0x1243B0, 0x135C00, 0x1269A0,
               0x124290, 0x124420, 0x124430, 0x127320, 0x127790, 0x135ED0,
-              0x135EE0, 0x2D8BE0, 0x2D8D30}
+              0x135EE0, 0x2D8BE0, 0x2D8D30,
+              # s76r: flPS2GetSystemTmpBuff, bump over state+0x3E0/0x3E4 (guest RAM).
+              0x124570,
+              # s76r: flPS2DmaAddQueue, guest DMA queue under DI/EI (flPS2SendRenderState_ALPHA 0x127B9C).
+              0x1237F0}
 
 
 def inventory(directory):

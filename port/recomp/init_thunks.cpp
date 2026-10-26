@@ -54,7 +54,7 @@ void thunk_flInitialize(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
     bootstrap_memory(ram);
     bootstrap_iop_gs(ram, *c, *rt);
     bootstrap_tail(ram, *c, *rt);
-    result(*c, 1);                                // 0x1357A4: return 1
+    flinit_wait(ram, *c, *rt);                    // returns 1 via flinit_resume
 }
 void thunk_flCreateTextureFromMemory(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x001448D0, "flCreateTextureFromMemory"); }
 void thunk_flMeltTransTerminate(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x001452A0, "flMeltTransTerminate"); }
@@ -88,6 +88,7 @@ const Binding bindings[] = {
     {0x00131FA0, thunk_flReleaseTextureHandle},
     {0x00132050, thunk_flReleasePaletteHandle},
     {0x00134D00, thunk_flInitialize},
+    {0x0013575C, flinit_resume},                  // sceGsSyncV return address
     {0x001448D0, thunk_flCreateTextureFromMemory},
     {0x001452A0, thunk_flMeltTransTerminate},
     {0x002D8F80, thunk_flPADACRConf},

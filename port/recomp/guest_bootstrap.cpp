@@ -1,4 +1,5 @@
 #include "guest_bootstrap.h"
+#include <cstdio>
 #include <cstring>
 #include <initializer_list>
 #include <stdexcept>
@@ -149,14 +150,41 @@ void bootstrap_tail(uint8_t *ram, R5900Context &c, PS2Runtime &rt) {
     call(ram,c,rt,0x2d8cc0);                      // mlPADInitialize 0x135718
     put(ram,0x3f1f58,100);                        // flLoadCount = 100 (0x135728)
     call(ram,c,rt,0x135c00);                      // flPS2VramFullClear 0x135724
-    // 0x135754..0x135764: state+0x38 = sceGsSyncV(0) until it returns 0.
-    for (int i = 0;; ++i) {
-        uint32_t f = call(ram,c,rt,0x100b80,{0}); put(ram,state+0x38,f);
-        if (!f) break;
-        if (i == 1000) throw std::runtime_error("sceGsSyncV never reached field 0");
-    }
-    // 0x13576C: sceGsSyncVCallback(interrupt 0x1357C0). interrupt is a host
-    // override stub; asynchronous VBlank delivery is not verified here.
+}
+namespace {
+// Probe frame below main's sp while flInitialize waits: +0 caller ra, +4 wait count.
+constexpr uint32_t frame_size=16, sync_resume=0x13575c, max_sync=1000;
+void sync_wait(uint8_t *ram, R5900Context &c, PS2Runtime &rt) {
+    // 0x135754 JAL sceGsSyncV(0): the HLE wait runs on the thread's own context
+    // with pc/ra at the original return address 0x13575C. If it blocks, the
+    // EeDispatcherTransfer unwinds to EeScheduler::run(), which resumes this
+    // thread at 0x13575C with v0 = the field once VBlank arrives.
+    const uint32_t sp=word(c,29), n=read(ram,sp+4);
+    if (n == max_sync) throw std::runtime_error("sceGsSyncV never reached field 0");
+    put(ram,sp+4,n+1);
+    int64_t zero=0, ra=sync_resume;
+    std::memcpy(&c.r[4],&zero,8); std::memcpy(&c.r[31],&ra,8);
+    c.pc=sync_resume; c.in_delay_slot=false;
+    if (!rt.hasFunction(0x100b80)) throw Unimplemented(0x100b80, "sceGsSyncV");
+    rt.lookupFunction(0x100b80)(ram,&c,&rt);
+    flinit_resume(ram,&c,&rt);                    // returned without blocking
+}
+}
+void flinit_wait(uint8_t *ram, R5900Context &c, PS2Runtime &rt) {
+    const uint32_t sp=word(c,29)-frame_size;
+    put(ram,sp,word(c,31)); put(ram,sp+4,0);
+    int64_t v=static_cast<int32_t>(sp); std::memcpy(&c.r[29],&v,8);
+    sync_wait(ram,c,rt);
+}
+void flinit_resume(uint8_t *ram, R5900Context *cp, PS2Runtime *rtp) {
+    R5900Context &c=*cp; PS2Runtime &rt=*rtp;
+    // 0x13575C..0x135764: state+0x38 = v0; loop while nonzero.
+    const uint32_t f=word(c,2), sp=word(c,29);
+    put(ram,state+0x38,f);
+    if (f) { sync_wait(ram,c,rt); return; }
+    std::fprintf(stderr,"[recomp] flInitialize: sceGsSyncV field 0 after %u scheduler wait(s)\n",read(ram,sp+4));
+    // 0x13576C: sceGsSyncVCallback(interrupt 0x1357C0); VBlank delivery is
+    // the scheduler's GsCallback invocation of 0x1357C0.
     call(ram,c,rt,0x101a68,{0x1357c0});
     put(ram,state+0x3c4,0xffffffffu); put(ram,state+0x3c8,0);
     call(ram,c,rt,0x1269a0);                      // flPS2InitRenderState 0x135784
@@ -164,5 +192,9 @@ void bootstrap_tail(uint8_t *ram, R5900Context &c, PS2Runtime &rt) {
     rt.memory().write32(0x10000810,0x80); rt.memory().write32(0x10000800,0);
     std::memcpy(flPs2State+0x38,span(ram,state+0x38,4),4);
     std::memcpy(flPs2State+0x3c4,span(ram,state+0x3c4,8),8);
+    const uint32_t ra=read(ram,sp);
+    int64_t v=static_cast<int32_t>(sp+frame_size); std::memcpy(&c.r[29],&v,8);
+    v=static_cast<int32_t>(ra); std::memcpy(&c.r[31],&v,8);
+    result(c,1);                                  // 0x1357A4: return 1
 }
 }

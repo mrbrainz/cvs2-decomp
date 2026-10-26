@@ -5,9 +5,16 @@ Generated guest C++ and registration stay in ignored port/build/recomp.
 import argparse
 import concurrent.futures
 import pathlib
+import re
 import shlex
 import subprocess
 from recomp_closure import inventory
+
+
+def resume_labels(path, entry):
+    """Mid-function `case 0x...u:` resume points, as upstream register_functions.cpp
+    registers them, so the EE scheduler can re-enter a body after a wait or checkpoint."""
+    return sorted({int(m, 16) for m in re.findall(r'case 0x([0-9a-f]+)u:', path.read_text())} - {entry})
 
 
 def main():
@@ -52,6 +59,7 @@ def main():
                 f'auto fn=rt->lookupFunction(0x{a:x}); if (!fn) throw cvs2::recomp::Unimplemented(0x{a:x}, "{n}");\n'
                 'fn(ram,c,rt); }\n' for a,n in forwarders) +
         'void cvs2_register_closure(PS2Runtime &rt) {\n' + ''.join(
+        f'rt.replaceFunction(0x{r:x}, {n});\n' for a, n in entries for r in resume_labels(files[a][1], a)) + ''.join(
         f'rt.replaceFunction(0x{a:x}, {n});\n' for a, n in entries) + '}\n')
     sources.append(registration)
     def compile_one(source):
