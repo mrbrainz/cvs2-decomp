@@ -863,6 +863,27 @@ Session 33 follow-up (2026-10-25; investigation only):
   arms skip-at-current-PC on breakpoint pauses; SaveState.cpp PostLoadPrep resets
   skip state. This is relevant source evidence, NOT an explanation proven for
   the old 0x102590 bypass. SDK rewind harness remains retired. Docs-only checks.
+  Session 78c user-assisted padded/broad inspection: user opened padded Edit;
+  AX plus screenshot confirm Memory 0x37F550, size 0x950, Enable off,
+  Write/Log on, Read/Change off, empty condition. Cancelled unchanged.
+  User opened broad Edit; independently confirmed 0x36B080, size 0x14E0C,
+  Enable/Write/Log on, Read/Change off, empty condition; cancelled unchanged.
+  Final screenshot shows padded first row unchecked, PC 0x1359EC,
+  at/t0=0x460000/0x80, upper lanes zero and six original NOPs D4..E8.
+  Original descriptor settings were independently confirmed in s77c, not
+  reopened here. Original five Write watches/three Execute probes retained;
+  descriptor row below current viewport. User supplied corrected menu order:
+  New, Edit, Copy, Delete, Copy all as CSV, Paste from CSV, Load from Settings,
+  Save to Settings; keyboard navigation is user-reported, not validated here.
+  Control-click at observed broad description cell (620,1350) returned server
+  -10005 windowNotFoundAtPosition((366.0,708.0)); no keyboard navigation sent.
+  Reliable pane control remains blocked. No settings changes, execution,
+  patches, guards, state load/save or boundary-RAM test. Padded range
+  [0x37F550,0x37FEA0) RETAINED DISABLED, now freshly confirmed. Exact offset-6
+  nominal 0x37FE8E/written [0x37FE88,0x37FE8F) coverage and fresh original-code
+  successor/exit guards remain UNVERIFIED. No negative-write/queue/owner/wiring
+  claim; prior timing/provenance caveats remain. Next: reliable pane control
+  before isolation, original-code guards, bounded natural-loop test/restoration.
   Session 77c screenshot recovery and descriptor reinspection (claim 30ab58d):
   screenshots available again at 1512x890 (previous s76c capture 3024x1780).
   Right-click on freshly observed descriptor cell (310,870) still returned
