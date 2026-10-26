@@ -1067,3 +1067,31 @@ Next: trace record index vs handler step for one candidate (e.g. pl20_sp71 2/0x3
 So for these five the shipped records do supply the gate, and the store fires on the first handler call after the record's duration has elapsed. **UNVERIFIED:** that the spN0 handler moves to spN1 right after pl_char_set (spN0's own state was not run; the handler was called directly); M/H strength anims (only L run); the other 15 (need the sound path or a run that maps W+0x174/sound tables); frames (handler calls ≠ verified game frames).
 
 Next: map the W+0x174 voice table and allow pl_chr_tbl_sd + CpSnd_*_vo_Req / Rnd / pl_speech to run the other 15; run spN0 for real before spN1.
+
+### Session 75c: remaining 15 stores fired through the real sound path (2026-10-26)
+
+**pl_chr_tbl_sd 0x2BEBD0 needs no W+0x174 table.** char_set3 only adds W+0x174 + 8*rec[+8] into W+0x178 (0x1A33D0..0x1A33E4); pl_chr_tbl_sd dispatches on the sound id itself: (id & 0xF000) == 0x1000 → CpSnd_cm_vo_Req (+ Rnd branches on id & 0xF00, 0x2BEBF0..0x2BED30); == 0x3000 → CpSnd_pl_vo_Req(wk, id & 0xFF) (0x2BED3C..0x2BED4C). The shipped ids in these anims are 0x30xx (e.g. pl20 2/0x31: 12309 = 0x3015). CpSnd_pl_vo_Req calls get_2d_pan (→ fptosi) and sdRequestN (→ tmsndRequest).
+
+`python3 -I try/session75_fire.py NAME CH 2 NO STOREPC pl_chr_tbl_sd CpSnd_pl_vo_Req CpSnd_cm_vo_Req Rnd pl_speech get_2d_pan fptosi sdRequestN tmsndRequest pl_jump_sub pl_rate_add pl_rate_add_x pl_rate_add_y land_pos_ck` (real code only, ELF data as loaded by tools/ee_interp.py, no stubs). Each run asserts exactly one write W+0x1A4 = 1 at the store PC:
+
+| Candidate | Anim | Store PC | Call | Record (file offset) |
+|---|---|---|---|---|
+| pl0c_sp61 | 2/0x21 | 0x1ECB04 | 3 | 0x534C |
+| pl0c_sp71 | 2/0x36 | 0x1ED0B4 | 3 | 0x5B44 (gate read after pl_char_move) |
+| pl20_sp71 | 2/0x31 | 0x2326B4 | 4 | 0x4370 |
+| pl20_sp81 | 2/0x25 | 0x2328D4 | 4 | 0x5284 |
+| pl12_sp51 | 2/0x15 | 0x203948 | 4 | 0x4B04 |
+| pl12_sp61 | 2/0x18 | 0x203BA8 | 4 | 0x4184 |
+| pl14_sp51 | 2/0x10 | 0x2092A4 | 3 | 0x5164 (gate after pl_char_move) |
+| pl14_sp91 | 2/0x30 | 0x209E28 | 4 | 0x3328 |
+| pl19_sp71 | 2/0x22 | 0x21AA58 | 4 | 0x56C4 |
+| pl19_sp91 | 2/0x2D | 0x21B648 | 4 | 0x5C5C |
+| pl1a_sp31 | 2/0x10 | 0x21D6D8 | 4 | 0x5E1C |
+| pl1a_spa1 | 2/0x34 | 0x21F108 | 4 | 0x48D4 |
+| pl2e_sp71 | 2/0x22 | 0x25F468 | 4 | 0x5500 |
+| pl2e_sp91 | 2/0x2D | 0x2600B8 | 4 | 0x5A98 |
+| pl15_sp81 | 2/0x35 | 0x20CEEC | 3 | 0x5D78 (gate after pl_char_move) |
+
+"Record" is the record current when the handler call starts. **Result: 20/20 B0-gated W+0x1A4 stores fire from shipped animation records** (light strength / the immediate anim, PLW otherwise zero). **UNVERIFIED:** the spN0 → spN1 hand-over (handlers called directly), M/H strength anims, which allowed sound callees actually executed (only the allow set is recorded), and that handler calls equal game frames.
+
+Next: run spN0 for real and let it select spN1; repeat for M/H strengths.
