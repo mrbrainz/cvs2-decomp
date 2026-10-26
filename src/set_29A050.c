@@ -224,7 +224,31 @@ check:
     if (i < 0x10) goto body;
 }
 
-INCLUDE_ASM("asm/nonmatchings/set_29A050", fade_col_set);
+extern u16 (*set_col_tbl[7])(u16, u16);
+void fade_col_set(u16 *src, s32 idx, s32 type, u16 arg) {
+    u8 *p;
+    u16 *s;
+    u16 *d;
+    u32 i;
+
+    s = src;
+    p = ColorRam + idx * 0x30;
+    i = 1;
+    p[8] = 1;
+    d = (u16 *)(p + 0x10);
+    *d = 0;
+    d++;
+    s++;
+    goto check;
+body:
+    *d = set_col_tbl[type](*s, arg);
+    s++;
+    i++;
+    *d |= 0x8000;
+    d++;
+check:
+    if (i < 0x10) goto body;
+}
 
 INCLUDE_ASM("asm/nonmatchings/set_29A050", set_col_00);
 

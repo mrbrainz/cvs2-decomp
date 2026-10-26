@@ -78,3 +78,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | check | 0x1460A0 | matched | src/dm.c; old-style `void player_check();` (called with no arg); 0x182 = unk_17C[6], 0x1A4 read as `(u8)unk_1A3[1]` (lbu; raw cast-pointer adds addiu) |
 | oshi_move | 0x14C8D0 | matched | src/dm.c; 0x19C = `(u8)unk_19B[1] != 0`, 0x1E0 via `s32 t = (u8)unk_1DE[2]` then `t == 1` (u8 local adds andi) |
 | calc_col_02 | 0x29A7B0 | matched | src/set_29A050.c; local u16 pair {0xB184, 0x8000}, signed (palette_timer / 8) % 2; compiler-emitted constant moved via config/c_data.txt |
+| fade_col_set | 0x29A900 | matched | src/set_29A050.c; s74: local src copy `s` declared before d, goto-rotated loop (permuter score-335 base) |
