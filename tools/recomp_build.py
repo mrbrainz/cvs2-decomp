@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Build ABI/probe against the already installed PS2Recomp runtime; no downloads.
+Generated guest C++ and registration stay in ignored port/build/recomp.
+"""
+import argparse
+import concurrent.futures
+import pathlib
+import shlex
+import subprocess
+from recomp_closure import inventory
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--generated', type=pathlib.Path, help='existing zero-error generated output')
+    ap.add_argument('--jobs', type=int, default=8)
+    args = ap.parse_args()
+    root = pathlib.Path(__file__).resolve().parents[1]
+    upstream = root/'tools/compilers/ps2recomp'
+    build = upstream/'out'
+    output = root/'port/build/recomp'
+    output.mkdir(parents=True, exist_ok=True)
+    commands = subprocess.check_output(['ninja', '-C', str(build), '-t', 'commands', 'ps2EntryRunner'], text=True).splitlines()
+    link = shlex.split(next(c for c in commands if '-o ps2xRuntime/ps2EntryRunner ' in c))
+    # Reuse this installed runtime's exact transitive libraries, without configuring/fetching.
+    libs = link[link.index('ps2xRuntime/libps2_runtime.a'):]
+    if '&&' in libs:
+        libs = libs[:libs.index('&&')]
+    flags = ['-std=c++20', '-O0', '-DUSE_SSE2NEON']
+    for directory in [upstream/'ps2xRuntime/include', upstream/'ps2xRuntime/src/lib/Kernel', upstream/'ps2xIOP/include',
+                      build/'_deps/sse2neon-src', root/'port/recomp']:
+        flags += ['-I', str(directory)]
+    sources = [root/'port/recomp'/n for n in ['override_abi.cpp', 'init_thunks.cpp', 'probe.cpp']]
+    entries = []
+    forwarders = []
+    if args.generated:
+        generated = args.generated.resolve()
+        files, seen, boundaries = inventory(generated)
+        # Runtime auto-stubs are excluded: unresolved dispatch is observable, never silently stubbed.
+        for a in sorted(seen | {0x1450e0}):
+            if a in files and a not in boundaries:
+                name, path = files[a]
+                sources.append(path)
+                entries.append((a, path.stem))
+        for a, name in sorted(boundaries.items()):
+            forwarders.append((a, files[a][1].stem))
+        flags += ['-I', str(generated)]
+    registration = output/'register.cpp'
+    registration.write_text('#include "override_abi.h"\n' + ''.join(
+        f'void {n}(uint8_t*, R5900Context*, PS2Runtime*);\n' for a, n in entries) +
+        ''.join(f'void {n}(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {{\n'
+                f'auto fn=rt->lookupFunction(0x{a:x}); if (!fn) throw cvs2::recomp::Unimplemented(0x{a:x}, "{n}");\n'
+                'fn(ram,c,rt); }\n' for a,n in forwarders) +
+        'void cvs2_register_closure(PS2Runtime &rt) {\n' + ''.join(
+        f'rt.replaceFunction(0x{a:x}, {n});\n' for a, n in entries) + '}\n')
+    sources.append(registration)
+    def compile_one(source):
+        obj = output/(source.stem+'.o')
+        cmd = ['c++', *flags, '-c', str(source), '-o', str(obj)]
+        stamp = obj.with_suffix('.flags')
+        signature = repr(flags)
+        dependencies = [source, root/'port/recomp/override_abi.h']
+        if (obj.exists() and stamp.exists() and stamp.read_text() == signature
+                and obj.stat().st_mtime >= max(p.stat().st_mtime for p in dependencies)):
+            return str(obj)
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode:
+            raise RuntimeError(f'{source.name}:\n{r.stderr[-4000:]}')
+        stamp.write_text(signature)
+        return str(obj)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        objects = list(pool.map(compile_one, sources))
+    executable = output/'probe'
+    linked = subprocess.run(['c++', *objects, str(root/'port/build/libport_shims.a'), *libs,
+                    '-o', str(executable)], cwd=build, capture_output=True, text=True)
+    if linked.returncode:
+        raise SystemExit(linked.stderr[-6000:])
+    print(f'Built {executable}: {len(entries)} guest bodies, 30 boundary thunks')
+
+
+if __name__ == '__main__':
+    main()

@@ -32,9 +32,28 @@ Config notes for next time:
 - The analyzer auto-stubs SDK names (sceGs*, _printf, ...) to runtime handlers and patches COP0/CACHE.
   Our override list (shim names) goes in `general.stubs`/`skip` the same way; guest->host ABI is still to be defined.
 
-## Override ABI (milestone 2: not started, session 69 stopped at 73% usage)
-Plan: guest RAM is one host array, guest addresses 32-bit; `general.stubs` entries bind to host handlers; thunks for the
-383 global symbols in port/build/libport_shims.a. Override list = READINESS 7.2 MMIO/COP0 rows + VU1 users (to list).
+## Override ABI and linked init probe (session 70r)
+
+[ABI.md](ABI.md) defines register, guest RAM, result, dispatch and synchronous
+callback rules. Six implemented adapters + 24 named failure adapters cover the
+30 flib boundaries in main's direct init graph. This is partial shim coverage;
+flInitialize still needs guest heap/global initialization before boot can advance.
+Generated direct tail calls require forwarding symbols as well as dispatch-map
+entries: recomp_build.py emits those into ignored build output.
+
+```
+make -C port/recomp runtime                 # existing runtime target, no downloads
+make -C port/recomp test                    # build and ABI checks, existing shim archive
+make -C port/recomp probe GENERATED=/absolute/path/to/zero-error/output
+```
+The probe builds the pre-loop direct closure plus main, loads ELF PT_LOAD segments
+into guest RAM (including BSS), sets sp=0x1FFF000 and gp=0x3F7C70, then calls main
+0x1450E0. GP evidence: flInitialize 0x1350B4 stores flWidth 0x3F1F64 at gp-0x5D0C.
+This deliberately bypasses crt0 and does not claim full kernel/IRQ initialization.
+The headless probe does not initialize the graphics window or install tools.
+All generated C++/objects/registration are ignored in port/build/recomp; never add
+them to Git. `GENERATED` is existing local PS2Recomp output (run the config commands
+above first). `make -C port test` maintains the existing shim regression coverage.
 
 ## FPU gap (proposed patch, not applied)
 Host FPU rounds to nearest; EE cvt.w.s truncates. The generated code uses nearbyintf (e.g. 0x2F4BF0). Proposal: emit

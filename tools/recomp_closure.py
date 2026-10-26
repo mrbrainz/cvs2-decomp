@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Inventory direct init edges in local PS2Recomp output; never copies guest code.
+
+Stops at fl* boundaries and includes main's pre-loop callees only. Indirect
+edges are intentionally not guessed: execution must stop on a missing target.
+"""
+import argparse
+import json
+import pathlib
+import re
+
+ROOTS = [0x134D00, 0x126A10, 0x144F00, 0x13C410, 0x13C050, 0x2D7C80]
+
+
+def inventory(directory):
+    files = {}
+    for f in pathlib.Path(directory).glob('*_0x*.cpp'):
+        name, address = f.stem.rsplit('_0x', 1)
+        files[int(address, 16)] = (name, f)
+    seen, boundary, pending = set(), {}, list(ROOTS)
+    while pending:
+        address = pending.pop()
+        if address in seen:
+            continue
+        seen.add(address)
+        if address not in files:
+            continue
+        name, path = files[address]
+        if name.startswith('fl'):
+            boundary[address] = name
+            continue
+        pending.extend(int(a, 16) for a in re.findall(
+            r'dispatchGuestBranch\(rdram, ctx, 0x([0-9a-fA-F]+)u', path.read_text()))
+        pending.extend(int(a, 16) for a in re.findall(
+            r'\b\w+_0x([0-9a-fA-F]+)\(rdram, ctx, runtime\)', path.read_text()))
+    return files, seen, boundary
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('generated')
+    ap.add_argument('--json', action='store_true')
+    args = ap.parse_args()
+    _, seen, boundary = inventory(args.generated)
+    if args.json:
+        print(json.dumps({f'0x{a:08X}': n for a, n in sorted(boundary.items())}, indent=2))
+    else:
+        print(f'direct init closure: {len(seen)} addresses; {len(boundary)} flib boundaries')
+        for a, name in sorted(boundary.items()):
+            print(f'{name} 0x{a:08X}')
+
+
+if __name__ == '__main__':
+    main()

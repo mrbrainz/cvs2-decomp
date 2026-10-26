@@ -1,0 +1,18 @@
+#pragma once
+#include "ps2_runtime.h"
+#include <stdexcept>
+
+namespace cvs2::recomp {
+constexpr uint32_t ram_size = 0x02000000;
+struct Unimplemented : std::runtime_error {
+    uint32_t address;
+    Unimplemented(uint32_t address, const char *name);
+};
+// All pointers crossing this boundary are guest addresses. No host PLW/FMS casts.
+uint8_t *span(uint8_t *ram, uint32_t address, uint32_t size);
+uint32_t word(const R5900Context &ctx, unsigned reg);
+void result(R5900Context &ctx, uint32_t value);
+void callback(uint8_t *ram, R5900Context &ctx, PS2Runtime &runtime,
+              uint32_t address, const uint32_t *args, unsigned count);
+void install(PS2Runtime &runtime);
+}
