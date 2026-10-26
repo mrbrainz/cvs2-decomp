@@ -863,6 +863,25 @@ Session 33 follow-up (2026-10-25; investigation only):
   arms skip-at-current-PC on breakpoint pauses; SaveState.cpp PostLoadPrep resets
   skip state. This is relevant source evidence, NOT an explanation proven for
   the old 0x102590 bypass. SDK rewind harness remains retired. Docs-only checks.
+  Session 73c bounded UI recovery attempt (claim 24d691f): fresh screenshot
+  independently shows current PC 0x1359EC, at=0x460000/t0=0x80, zero upper
+  lanes and six original NOPs at 0x1359D4..0x1359E8. Padded row remains visibly
+  unchecked, start 0x37F550/size 0x950: [0x37F550,0x37FEA0), RETAINED DISABLED.
+  Right-click on that observed row returned AXError.notImplemented. Selecting
+  Breakpoints tab, Tab, then shift+F10 opened no context menu; screenshot showed
+  broad row size-cell focus instead. An initial Shift+F10 spelling returned
+  keyNotFound("Shift") before the supported lowercase modifier attempt.
+  Reliable custom-pane interaction NOT recovered. No Run/Step, code/register
+  patch, temporary guard, watch edit, state load/save or queue trace occurred.
+  Original broad/descriptor Edit settings could not be independently inspected
+  this session; prior s71c/s72c settings remain the handoff baseline, unchanged
+  by this attempt. Blank non-first checkbox cells establish no enabled state.
+  Original five Write watches/three Execute probes retained; descriptor row was
+  below the captured viewport. No current boundary-RAM inspection, successor
+  0x1359E4/exit 0x135A00 validation or offset-6 LDL/SDL test was performed.
+  Exact padded SDL coverage and broader limits remain UNVERIFIED; no event
+  count, negative-write, owner or host-wiring claim. Next: recover New/Edit and
+  independently inspect original monitors before isolation and guarded testing.
   Session 72c padded-monitor setup (claim 8b4c7ca): fresh live screenshot
   confirmed PC 0x1359EC, at=0x460000/t0=0x80, upper lanes zero, original
   six NOPs 0x1359D4..E8 and original five Write watches/three Execute probes.
