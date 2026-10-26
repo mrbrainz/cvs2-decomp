@@ -87,4 +87,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | tk_eff_mv_02 | 0x330190 | matched | src/tk_32FD80.c; s82: same struct as 01, Tr_matching_chat branch inverted |
 | efct_set_k | 0x280CA0 | matched | src/pls1b.c; s83: `beqz v0` before `move s0,v0` needs `if ((t = Pull_work(..)) != 0)`; callee efct_set_00280BF0 declared `void *` with no return (implicit v0, callee unchanged) |
 | free_set_0027FF30 | 0x27FF30 | matched | src/pls1a.c; s83: same assign-in-if as efct_set_k |
-| dm24_work_set |  | matched | src/dm24.c; s83b: automatch assign_in_if variant; TU forward decl `M2C_UNK dm24_work_set()` -> `void dm24_work_set(void)` |
+| dm24_work_set | 0x176750 | matched | src/dm24.c; s83b: automatch assign_in_if variant; TU forward decl `M2C_UNK dm24_work_set()` -> `void dm24_work_set(void)` |
