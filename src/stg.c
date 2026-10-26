@@ -12,7 +12,42 @@ void st00_move();
 
 INCLUDE_ASM("asm/nonmatchings/stg", stage_set_init);
 
-INCLUDE_ASM("asm/nonmatchings/stg", stage_set_move);
+/* TU-local view of scroll_work (stores at 0x2D5410..); names UNVERIFIED.
+ * Jump-table callees take &scroll_work in a0 (jalr at 0x2D5464). */
+typedef struct {
+    s8 pad[0x3C];
+    s8 r_no_0;  /* 0x3C */
+    s8 r_no_1;
+    s8 r_no_2;
+    s8 r_no_3;
+    s16 unk_40;
+    s16 unk_42;
+    s32 unk_44;
+    s32 unk_48;
+} ScrollWorkStg;
+extern ScrollWorkStg scroll_work;
+extern void (*stage_mv_jmp_tbl__58[])(ScrollWorkStg *);
+void stage_set_move(void) {
+    ScrollWorkStg *sw = &scroll_work;
+    switch (scroll_work.r_no_0) {
+    case 0:
+        sw->r_no_0++;
+        sw->r_no_1 = 0;
+        sw->r_no_2 = 0;
+        sw->r_no_3 = 0;
+        sw->unk_40 = 0;
+        sw->unk_42 = 0;
+        sw->unk_44 = 0;
+        sw->unk_48 = 0;
+        break;
+    case 1:
+        sw->r_no_0++;
+        break;
+    case 2:
+        stage_mv_jmp_tbl__58[stage_type](sw);
+        break;
+    }
+}
 
 void st00_move(void) {
 
