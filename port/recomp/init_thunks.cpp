@@ -85,7 +85,8 @@ void vblank_interrupt(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
 }
 void flip(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
     rt->memory().gs().csr.fetch_and(~kCsrVsint);
-    flips.fetch_add(1, std::memory_order_relaxed);
+    uint64_t n = flips.fetch_add(1, std::memory_order_relaxed) + 1;
+    if (on_flip) on_flip(n);
     guest_flFlip(ram, c, rt);
 }
 struct Binding { uint32_t address; Fn fn; };
@@ -133,5 +134,6 @@ void install(PS2Runtime &runtime) {
             throw std::runtime_error("override address outside function table");
     }
 }
+void (*on_flip)(uint64_t) = nullptr;
 uint64_t flip_count() { return flips.load(std::memory_order_relaxed); }
 }

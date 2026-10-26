@@ -1,5 +1,8 @@
 # Uses the existing runtime and shim archive; never configures/downloads tools.
 ROOT := ../..
+# ELF= overrides the guest image, e.g. ELF=../../disc/SLUS_202.46 (relative: abspath splits on spaces) when another
+# session is rebuilding build/ (s80r2).
+ELF ?= $(ROOT)/build/SLUS_202.46.elf
 .PHONY: all test probe runtime
 all:
 	cd $(ROOT) && python3 tools/recomp_build.py $(if $(GENERATED),--generated "$(abspath $(GENERATED))",)
@@ -8,4 +11,4 @@ runtime:
 test: all
 	../build/recomp/probe
 probe: all
-	../build/recomp/probe "$(abspath $(ROOT)/build/SLUS_202.46.elf)" "$(abspath $(ROOT)/disc)"
+	../build/recomp/probe "$(abspath $(ELF))" "$(abspath $(ROOT)/disc)"

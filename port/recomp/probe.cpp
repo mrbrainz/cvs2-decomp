@@ -1,6 +1,7 @@
 #include "runtime/ee_scheduler.h"
 #include "override_abi.h"
 #include "guest_bootstrap.h"
+#include "Stubs/Pad.h"
 // ELF32 program headers (System V ABI); no dependency on a platform elf.h.
 #include <cstdint>
 struct Elf32_Ehdr {
@@ -20,6 +21,8 @@ static_assert(sizeof(Elf32_Ehdr)==52 && sizeof(Elf32_Phdr)==32);
 #include <atomic>
 #include <chrono>
 #include <thread>
+#include <string>
+#include <cstdio>
 #include <algorithm>
 #include <cstdlib>
 
@@ -29,6 +32,27 @@ extern const uint32_t g_ps2RecompiledFunctionTableSlotCount = (0x36b080-0x100000
 PS2Runtime::RecompiledFunction g_ps2RecompiledFunctionTable[(0x36b080-0x100000)/4] = {};
 void cvs2_register_closure(PS2Runtime &);
 namespace {
+// CVS2_PROBE_PAD="flip:buttons:frames,..." (buttons hex, PS2 pressed bits as in
+// scePadRead data[2] | data[3] << 8, e.g. 4000 = Cross): hold from that flFlip
+// count for `frames` flips, then release. Uses PS2Recomp's existing test hook
+// setPadOverrideState (active-low), no PS2Recomp change (s80r2).
+struct PadPress { uint64_t flip, frames; uint16_t buttons; };
+std::vector<PadPress> pad_script;
+void pad_on_flip(uint64_t n) {
+    uint16_t held = 0;
+    for (auto &p : pad_script) if (n >= p.flip && n < p.flip + p.frames) held |= p.buttons;
+    ps2_stubs::setPadOverrideState(static_cast<uint16_t>(~held), 0x80, 0x80, 0x80, 0x80);
+}
+void parse_pad_script(const char *env) {
+    std::string s(env);
+    for (size_t at = 0; at < s.size();) {
+        size_t end = s.find(',', at); if (end == std::string::npos) end = s.size();
+        PadPress p{}; unsigned b = 0; unsigned long long f = 0, d = 1;
+        if (std::sscanf(s.substr(at, end - at).c_str(), "%llu:%x:%llu", &f, &b, &d) >= 2)
+            pad_script.push_back({f, d, static_cast<uint16_t>(b)});
+        at = end + 1;
+    }
+}
 void check(bool ok) { if (!ok) throw std::runtime_error("ABI check failed"); }
 void callback_test(uint8_t *ram, R5900Context *c, PS2Runtime *) {
     *cvs2::recomp::span(ram, 0x100, 1) = static_cast<uint8_t>(cvs2::recomp::word(*c, 4));
@@ -169,6 +193,10 @@ int main(int argc, char **argv) {
         // flat count (s80r).
         int seconds = 20;
         if (const char *env = std::getenv("CVS2_PROBE_SECONDS")) seconds = std::max(1, std::atoi(env));
+        if (const char *env = std::getenv("CVS2_PROBE_PAD")) {
+            parse_pad_script(env);
+            cvs2::recomp::on_flip = pad_on_flip;
+        }
         std::atomic<bool> watchdog{false};
         // Sys 0x3F2570 (pointer, gp_rel): auto_load 0x344B60 dispatches on
         // byte Sys+2 through auto_load_jmp__121; bytes 0..3 are printed with

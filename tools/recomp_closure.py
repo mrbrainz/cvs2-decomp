@@ -27,6 +27,11 @@ FLINIT_CALLEES = [0x106648, 0x10AC30, 0x10CD88, 0x10D260, 0x10BE30, 0x10BDF8,
 # Indirect (JALR) targets observed by the s74r probe, source -> target. Evidence only
 # for this init path; not a complete indirect closure.
 INDIRECT = {
+    0x2D62D0: 0x2D5CD4,  # demo_adx (s80r2, MainDemo state 9)
+    0x2D62B0: 0x2D5CD4,  # demo_acc
+    0x2D6290: 0x2D5CD4,  # demo_flush
+    0x2D6270: 0x2D5CD4,  # ngp_check
+    0x345AC0: 0x344B7C,  # auto_load10
     0x2F0750: 0x2FFBDC,  # adxm_unlock_002F0750
     0x2F06D0: 0x2FFBB4,  # adxm_lock_002F06D0
     0x2F9710: 0x2F6700,  # dvCiEntryErrFunc

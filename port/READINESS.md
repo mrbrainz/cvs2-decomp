@@ -970,3 +970,21 @@ Sys 0x3F2570 bytes 0..3; `CVS2_PROBE_SECONDS` sets the watchdog (default 20).
   memory card image in mc0/mc1 so auto_load takes another branch, or skip
   auto_load by state. No new INDIRECT/GUEST_FLIB entries; 1043 guest bodies,
   23 boundaries unchanged. TitleLogoDispInit 0x3583D0 not reached.
+
+Session 80r2 (2026-10-26): **scripted pad input answers the auto_load07
+prompt; MainDemo advances to state 9.** `CVS2_PROBE_PAD="flip:buttons:frames,..."`
+holds PS2 buttons (hex, data[2] | data[3] << 8) from that flFlip count through
+PS2Recomp's existing test hook ps2_stubs::setPadOverrideState (no PS2Recomp
+change); the flip wrapper calls `on_flip`. `ELF=` overrides the guest image
+(use `ELF=../../disc/SLUS_202.46` while another session rebuilds build/: a
+draft build made bootstrap_iop_gs retry IOPRP234.IMG forever, before the
+watchdog thread starts; UNVERIFIED which build difference caused it).
+- yes/no OK = Psw+4 bit 0x10 (joy_ok_ck_each 0x1532A0..; joy_ok_ck_sub
+  0x153280 returns 0x10). Cross (0x4000) at flip 150 for 4 flips: Sys+2
+  7 -> 0x10 (auto_load10 0x345AC0), then Sys bytes 1 9 0 0 (MainDemo state
+  9) by t+20 s.
+- INDIRECT: auto_load10 (auto_load 0x344B7C); ngp_check/demo_flush/demo_acc/
+  demo_adx 0x2D6270/90/B0/D0 (MainDemo jalr 0x2D5CD4). 1048 guest bodies.
+- Probe (40 s, pad 150:4000:4, disc ELF): make exit 2, probe exit 4, 155 flips
+  (frames stop at 155: main is dormant on the missing target), blocker JR at
+  0x2D62E8 (in demo_adx) -> 0x2D62F0 (demo_adx00). TitleLogoDispInit not reached.
