@@ -988,3 +988,20 @@ In the first two groups the store is the delay slot of `jal pl_spcom_ef` (or pre
 **Milestone 2 — real land_pos_ck2 0x299E00 (`python3 -I try/session74_land.py [extra allowed]`).** Leaf, no callees. Semantics from asm and execution: off = a1 if rec(+0xB8)+4==1 && +5==0 && +6==5 (0x299E00..0x299E1C), else rec+0xB + a1 (0x299E34..0x299E3C); returns **1 iff (s16)(W+0x42 + off) < W+0x20E** (slt 0x299E5C, movz 0x299E68), else 0. pl08_sp7d calls it with a1=-0x18 at 0x1DDC24. Executed: W+0x42=100, +0x20E=0 → 0 (skips land_pos_set); +0x20E=1000 → 1, real land_pos_set completes (+0x20=1, +0x90=0xFFFFF000 at 0x1DDC40..). Both paths then stop at **pl_char_set 0x1A31F0** (unallowed). Allowing pl_char_set/char_set3/catch_hosei0 too, all three cases stop at **pl_chr_tbl_sd 0x2BEBD0**: the unmapped table at W+0x174 (zero) gives a sound id ≠ -1, so the setting store 0x1DDC90 (after catch_hosei0) is still not reached. pl08_sp7d stays UNVERIFIED. Stub dependencies: none. pl_jump_sub 0x273DD0 not run.
 
 Next: map a W+0x174 table record for pl_char_set(a1=2, a2=0x1B) with sound -1 to pass pl_chr_tbl_sd, then catch_hosei0; run real pl_jump_sub / combo_calc / pshl26_set for the remaining 8.
+
+### Session 74b: last 8 collision-off writers (2026-10-26)
+
+Same session, after usage stayed at 8%. All runs use real callees only (no stubs, no interpreter edits). Mapped state adds a pl_char_set record chain: rec = base + *(base + *(W+0x3A0)[a1] + a2*4) with base = *(*(W+0xA0)+0x14) (pl_char_set 0x1A31F0..0x1A3224, tail-jumps char_set3); synthetic tables W+0x5000 / W+0x5100 / base W+0x4000 point every (a1,a2) at one record with duration 2 and sound -1, so pl_chr_tbl_sd is skipped by the real char_set3 branch. This record is synthetic, not asset data.
+
+| Candidate | Store PC | Setting input (Session 72 hold/advance state) | Real callees completed before store |
+|---|---|---|---|
+| pl08_sp7d | 0x1DDC90 | any B0; land_pos_ck2 returns 0 or 1 (both paths) | land_pos_ck2, land_pos_set (ret 1 path), pl_char_set, char_set3, catch_hosei0 |
+| pl15_sp81 | 0x20CEEC | B0==2 after pl_char_move | pl_jump_sub, pl_rate_add, pl_rate_add_x, pl_rate_add_y, land_pos_ck, pl_char_move, char_set3 |
+| pl17_sp91 / pl17_spa1 | 0x212F8C / 0x2139D8 | B0≠0 (all tested 1/2/0x80) | combo_calc, super_calc (+ pl_char_move for spa1) |
+| pl1e_spb1 | 0x22D108 | entry B0==2 (0x22D0B0 beq), advance mode with next record B0=0 so B0≠2 after pl_char_move | pl_char_move, char_set3 |
+| pl26_sp71 / pl26_sp74 | 0x245E0C / 0x24606C | B0==1 | pl_char_move, pshl26_set, Pull_hitck |
+| pl29_sp61 | 0x24E34C | B0==1 | pl_char_move, pl29_sp6_key_ck |
+
+Every success asserts exactly one write at the store PC: W+0x1A4 = 1 (`python3 -I try/session74_land2.py pl_char_set char_set3 catch_hosei0`; `python3 -I try/session74_rest.py pl_jump_sub combo_calc pshl26_set pl_rate_add_y pl29_sp6_key_ck pl_rate_add super_calc Pull_hitck pl_rate_add_x land_pos_ck`). pl08_sp7d then stops at the next callee, pl_spcom_ef 0x2C3540.
+
+**Result: 146/146 direct-offset nonzero-register W+0x1A4 candidates have demonstrated setting prefixes.** Still UNVERIFIED: alias/overlapping writes, setting-function completion (traces stop at the store), whether shipped assets ever supply these B0 values/records, natural input dispatch, frames.
