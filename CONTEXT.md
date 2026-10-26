@@ -47,13 +47,13 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 |---|---|---|---|---|
 | Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | Codex/session 70 2026-10-26 | claimed |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
-| RE | Mechanics docs | docs/mechanics.md | – | free |
+| RE | Mechanics docs | docs/mechanics.md | Codex/session 70 RE 2026-10-26 | claimed |
 | Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |
 | Port | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | – | free |
 | Port | Port 3D | port/shims/host_clay.c, host_motion.c | – | free |
 | Port | Port audio | port/shims/host_snd.c | – | free |
 | Port | Port game slice / build | port/game/, port/tools/, port/Makefile | Claude Opus 5.5/session 70p 2026-10-26 | claimed |
-| Port | Static recomp | port/recomp/ (new dir), tools/recomp_*.py | – | free |
+| Port | Static recomp | port/recomp/ (new dir), tools/recomp_*.py | Codex/session 70r 2026-10-26 | claimed |
 | Data | Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, em_dump.py, docs/assets.md | – | free |
 Set Owner to `model/session name + date`, Status to `claimed`; reset to `–`/`free` when committed. Read-only work needs no claim.
 Claim protocol (avoids clashes): one session per row, ever; `src/` and `ninja` runs on it belong only to the Match row. Commit the claim alone, path-limited: `git commit -m "CONTEXT: claim ..." -- CONTEXT.md`. On index.lock/commit failure wait 15 s and retry (never delete the lock). If the row is already claimed, stop and tell the user.
