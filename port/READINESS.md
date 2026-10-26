@@ -929,3 +929,24 @@ VSINT 0x8; ps2_memory.cpp writeCsrHalf/Full treat only bits 0..1 as
 write-one-to-clear, so flFlip's `sd 8` at 0x135974 would set VSINT instead
 of clearing it. The DMA-leaf host recorder (flPS2DmaSend/flPS2GIFSetDma)
 is not written yet.
+
+Session 79r3 (2026-10-26): **frames advance; main runs Main_Loop through
+MainInit and MainDemo into auto_load. At the 20 s watchdog (exit 4) main was
+running (status 0) at flReloadTexture 0x133230, ra 0x13D138; one snapshot
+does not show whether this is a busy loader or a loop (UNVERIFIED).**
+TitleLogoDispInit 0x3583D0 not reached. 1043 guest bodies, 23 boundaries.
+- VSINT workaround, port code only (init_thunks.cpp; PS2Recomp untouched per
+  the user): the VBlank handler `interrupt` 0x1357C0 is wrapped to set CSR
+  bit 3, and flFlip 0x1358F0 is wrapped to clear it on entry. The original
+  generated bodies are called from the wrappers (lookupFunction in install).
+  Real hardware latches VSINT from the last clear, not from flFlip entry.
+- flPS2DmaInterrupt 0x1238C0 (AddDmacHandler at 0x1237B8) is a guest body;
+  without it flPS2DmaWait spun forever on the second frame.
+- INDIRECT: main_loop_jmp__50 0x39A580 (MainInit/MainDemo/MainGame/MainMenu
+  from main_loop_sub 0x2D7AB8), init_system/init_exit (MainInit 0x2D78D8),
+  demo_init/demo_auto (MainDemo 0x2D5CD4), auto_load00/01/02/03/07/14 (auto_load 0x344B7C).
+- GUEST_FLIB: flCreateTextureFromMemory, flLock/Unlock Texture/Palette
+  (flPS2StoreImage reads VRAM back through SDK sceGsExecStoreImage, i.e.
+  PS2Recomp's GS VRAM), flReloadTexture, flps0600/0D00/0F00 draw helpers.
+- The host flMemcpy override now hands non-RAM spans to the generated body
+  (flps0F00 0x126674 copies to scratchpad 0x70000000).

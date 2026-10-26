@@ -59,6 +59,21 @@ INDIRECT = {
     0x2FD038: 0x2F920C,  # ps2rna_rcvcbf from DTX_ExecHndl+0x64 (s77r)
     0x2FE5D0: 0x2EF8D4,  # SJRBF_Destroy from adxf_CloseSjStm+0x54 (s77r)
     0x2F99D0: 0x2F6F3C,  # dvCiClose from cvFsClose+0x3c (s77r)
+    0x1238C0: 0x1237B8,  # flPS2DmaInterrupt: AddDmacHandler handler from flPS2DmaInitControl+0x68 (s79r3)
+    0x2D78C0: 0x2D7AB8,  # MainInit: main_loop_jmp__50[0] 0x39A580 from main_loop_sub+0x38 (s79r3)
+    0x2D5CB0: 0x2D7AB8,  # MainDemo: main_loop_jmp__50[1] 0x39A580 from main_loop_sub+0x38 (s79r3)
+    0x2D6C20: 0x2D7AB8,  # MainGame: main_loop_jmp__50[2] 0x39A580 from main_loop_sub+0x38 (s79r3)
+    0x151DB0: 0x2D7AB8,  # MainMenu: main_loop_jmp__50[3] 0x39A580 from main_loop_sub+0x38 (s79r3)
+    0x2D78E0: 0x2D78D8,  # init_system: IndirectJump from MainInit+0x18 (s79r3)
+    0x2D7900: 0x2D78D8,  # init_exit: IndirectJump from MainInit+0x18 (s79r3)
+    0x2D5DB0: 0x2D5CD4,  # demo_init: IndirectCall from MainDemo+0x24 (s79r3)
+    0x2D6260: 0x2D5CD4,  # demo_auto: IndirectCall from MainDemo+0x24 (s79r3)
+    0x345380: 0x344B7C,  # auto_load00: IndirectJump from auto_load+0x1c (s79r3)
+    0x345C50: 0x344B7C,  # auto_load14: IndirectJump from auto_load+0x1c (s79r3)
+    0x3453D0: 0x344B7C,  # auto_load01: IndirectJump from auto_load+0x1c (s79r3)
+    0x345450: 0x344B7C,  # auto_load02: IndirectJump from auto_load+0x1c (s79r3)
+    0x345500: 0x344B7C,  # auto_load03: IndirectJump from auto_load+0x1c (s79r3)
+    0x345790: 0x344B7C,  # auto_load07: IndirectJump from auto_load+0x1c (s79r3)
 }
 # Reached from flInitialize's tail (s74r): leaf/guest-RAM flib bodies.
 GUEST_FLIB = {0x124020, 0x123750, 0x134460, 0x1243B0, 0x135C00, 0x1269A0,
@@ -97,7 +112,25 @@ GUEST_FLIB = {0x124020, 0x123750, 0x134460, 0x1243B0, 0x135C00, 0x1269A0,
               # s79r2: flFlip 0x1358F0 (JAL main 0x14518C) and its DMA callees from asm:
               # flPS2DmaSend 0x123C70 / flPS2GIFSetDma 0x123110 end in SDK sceDmaSend;
               # flPS2DmaWait spins on flPs2GIF/VIF1Control+0x14; TmpBuffFlush; SetMaterialDmaData.
-              0x1358F0, 0x123C70, 0x123110, 0x123EA0, 0x1244D0, 0x1293A0}
+              0x1358F0, 0x123C70, 0x123110, 0x123EA0, 0x1244D0, 0x1293A0,
+              # s79r3: flPS2DmaInterrupt (DMAC handler, INDIRECT): clears the busy flags
+              # flPS2DmaWait spins on and sends the next queued chain via sceDmaSend.
+              0x1238C0,
+              # s79r3: flCreateTextureFromMemory (auto_load path): same guest-RAM callees as
+              # flCreateTextureFromTIM2_2 plus PaletteConvertRECtoNATIVE.
+              0x1448D0,
+              # s79r3: flLock/UnlockTexture/Palette (nfReload_Texture JAL 0x13CB6C): guest
+              # tables + VIF1 packets; flPS2StoreImage 0x123690 reads VRAM back through SDK
+              # sceGsExecStoreImage, i.e. PS2Recomp's GS VRAM (UNVERIFIED contents).
+              0x132100, 0x132160, 0x132C30, 0x132C90, 0x132220, 0x132CF0, 0x123690,
+              0x134860, 0x134520, 0x123000, 0x123280, 0x1230F0, 0x123630,
+              # s79r3: flReloadTexture (JAL 0x13D130): guest VRAM list + queued VIF1 upload.
+              0x133230, 0x134AB0, 0x134780,
+              # s79r3: flps0F00 sprite draw (JAL 0x13D144) -> flpsAddQueue; TEX0/CLAMP, colour conv.
+              0x126650, 0x127ED0, 0x127DD0,
+              # s79r3: rest of the flps* draw family (flps0D00 JAL 0x13FA00): queue packets only.
+              0x126180, 0x1264B0, 0x127D40, 0x127D60, 0x127DA0,
+              0x124300}  # s79r3: flMemcpy body for the host copy's non-RAM fallback (scratchpad)
 
 
 def inventory(directory):

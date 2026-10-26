@@ -11,8 +11,13 @@ void flPS2SetDispalyXY(int, int);
 namespace cvs2::recomp {
 namespace {
 using Fn = PS2Runtime::RecompiledFunction;
-void copy(uint8_t *ram, R5900Context *c, PS2Runtime *) {
+Fn guest_flMemcpy = nullptr;
+bool in_ram(uint32_t a) { return a && ((a & 0xe0000000u) == 0 || (a & 0xc0000000u) == 0x80000000u); }
+void copy(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
     uint32_t dest = word(*c, 4), source = word(*c, 5), n = word(*c, 6);
+    // s79r3: flps0F00 0x126674 copies to scratchpad 0x70000000; leave non-RAM spans
+    // to the generated body, which goes through the runtime's memory map.
+    if (n && guest_flMemcpy && !(in_ram(dest) && in_ram(source))) return guest_flMemcpy(ram, c, rt);
     if (n) std::memcpy(span(ram, dest, n), span(ram, source, n), n);
     result(*c, dest);
 }
@@ -52,7 +57,6 @@ void thunk_flInitialize(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
     bootstrap_iop_gs(ram, *c, *rt);
     flinit_tail(ram, *c, *rt);                    // continues on the thread; returns 1 via flinit_resume
 }
-void thunk_flCreateTextureFromMemory(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x001448D0, "flCreateTextureFromMemory"); }
 void thunk_flMeltTransTerminate(uint8_t *ram, R5900Context *c, PS2Runtime *) {
     // 0x1452A0 (JAL Texture_Init 0x145078): free(0x4706C0), free(0x4706D4)
     // via newlib free 0x121820, then zero both. The probe arena replaces
@@ -65,6 +69,22 @@ void thunk_flMeltTransTerminate(uint8_t *ram, R5900Context *c, PS2Runtime *) {
 }
 void thunk_flCreateTextureFromBMP_2(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x002E0230, "flCreateTextureFromBMP_2"); }
 void thunk_flCreateTextureFromPIC_2(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x002E0390, "flCreateTextureFromPIC_2"); }
+// s79r3 VSINT workaround (PS2Recomp untouched): its VBlankStart event never sets
+// GS CSR VSINT (bit 3) and its CSR write-one-to-clear mask is 0x3, so flFlip's
+// `sd 8` at 0x135974 sets VSINT instead of clearing it. The VBlank handler
+// `interrupt` 0x1357C0 sets VSINT; flFlip clears it on entry, so its wait at
+// 0x135940..0x135968 lasts until the next VBlank. Real hardware latches VSINT
+// from the last clear instead (UNVERIFIED whether the game relies on that).
+constexpr uint64_t kCsrVsint = 0x8;
+Fn guest_interrupt = nullptr, guest_flFlip = nullptr;
+void vblank_interrupt(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
+    rt->memory().gs().csr.fetch_or(kCsrVsint);
+    guest_interrupt(ram, c, rt);
+}
+void flip(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
+    rt->memory().gs().csr.fetch_and(~kCsrVsint);
+    guest_flFlip(ram, c, rt);
+}
 struct Binding { uint32_t address; Fn fn; };
 const Binding bindings[] = {
     {0x00124300, copy},
@@ -92,13 +112,19 @@ const Binding bindings[] = {
     {0x00135720, flinit_tail_resume},
     {0x0013572C, flinit_tail_resume},
     {0x0013575C, flinit_resume},                  // sceGsSyncV return address
-    {0x001448D0, thunk_flCreateTextureFromMemory},
     {0x001452A0, thunk_flMeltTransTerminate},
     {0x002E0230, thunk_flCreateTextureFromBMP_2},
     {0x002E0390, thunk_flCreateTextureFromPIC_2},
 };
 }
 void install(PS2Runtime &runtime) {
+    if (runtime.hasFunction(0x001357C0) && runtime.hasFunction(0x001358F0)) {  // closure loaded
+        guest_flMemcpy = runtime.lookupFunction(0x00124300);
+        guest_interrupt = runtime.lookupFunction(0x001357C0);
+        guest_flFlip = runtime.lookupFunction(0x001358F0);
+        runtime.replaceFunction(0x001357C0, vblank_interrupt);
+        runtime.replaceFunction(0x001358F0, flip);
+    }
     for (auto &b : bindings) {
         if (!runtime.replaceFunction(b.address, b.fn))
             throw std::runtime_error("override address outside function table");
