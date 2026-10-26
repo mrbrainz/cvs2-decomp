@@ -48,17 +48,21 @@ static void scr_exit_double(void *a) { scr_double(2, a); }
 void (*scr_main_jmp__38[3])(void *) = { scr_init_double, scr_main_double, scr_exit_double };
 /* Session 71p: real check 0x1460A0 (src/dm.c, linked as serifu_check). Its eight direct callees are
    doubles logging into clog (kept apart from events so scheduler traces are unchanged). */
-enum { C_DIST0=100, C_DIST1, C_PSHL, C_PCHK, C_PSPL, C_NA, C_VO };
+enum { C_DIST0=100, C_DIST1, C_PSHL, C_PCHK, C_PSPL, C_NA, C_VO, C_OSHI01, C_OSHI10 };
 static int clog[32], cn, na_ret, vo_no, vo_kind, clog_bad;
 static void clog_event(int e) { if (cn >= 32) abort(); clog[cn++] = e; }
-void contract_dist_init(PLW *wk) { if (cn == 0) check_pt = palette_timer; clog_event(wk == &player_work[0] ? C_DIST0 : wk == &player_work[1] ? C_DIST1 : -1); }
+void contract_dist_init(PLW *wk) { if (check_pt == -1) check_pt = palette_timer; clog_event(wk == &player_work[0] ? C_DIST0 : wk == &player_work[1] ? C_DIST1 : -1); }
 void contract_pshl_pshl_check(void) { clog_event(C_PSHL); }
 void contract_player_check(void) { clog_event(C_PCHK); }
 void contract_pshl_pl_check(void) { clog_event(C_PSPL); }
 s8 contract_na_check(void) { clog_event(C_NA); return na_ret; }
 void contract_CpSnd_na_vo_Req(s32 no, s32 kind) { clog_event(C_VO); vo_no = no; vo_kind = kind; }
+/* Session 71p: real oshi_move 0x14C8D0 picks oshi_check's (pusher, pushed) order; logged as 01 / 10. */
+void contract_oshi_check(PLW *a, PLW *b) {
+    clog_event(a == &player_work[0] && b == &player_work[1] ? C_OSHI01 : a == &player_work[1] && b == &player_work[0] ? C_OSHI10 : -1);
+}
 extern s8 auto_grd_timer[2];
-void serifu_check(void);
+void serifu_check(void), serifu_oshi_move(void);
 void contract_camera_move(s32 mode) { log_event(CAMERA); camera_arg = mode; }
 void contract_fog_move(void) {
     log_event(FOG);
@@ -235,11 +239,11 @@ void port_test_serifu_real(int *checks, int *fails) {
         expected_n = a ? 3 : 1;
         ok = !bad && n >= expected_n && !memcmp(events + n - expected_n, open_tail, expected_n*sizeof(int));
         if (c == 2) ok = ok && n == 5 + expected_n - 1 && !memcmp(events, sys_trace, sizeof(sys_trace));
-        else ok = ok && n == (b ? 10 : 15) + expected_n - 1; /* no CHECK event: check is real */
+        else ok = ok && n == (b ? 9 : 14) + expected_n - 1; /* no OSHI/CHECK events: both real */
         for (chain = 0; chain < n; ++chain) ok = ok && events[chain] != FOG && events[chain] != PLT;
         verify(ok && player_work[0].unk_1A3[1] == b && player_work[1].unk_1A3[1] == 0, "scheduler with real fog_move/plt_move/SerifuMove: order, no fog writes", scenario, checks, fails);
         if (c == 2) {
-            verify(cn == 0, "Sys-gated tick skips real check", scenario, checks, fails);
+            verify(cn == 0, "Sys-gated tick skips real oshi_move and check", scenario, checks, fails);
             verify(palette_timer == 100 && check_pt == -1 && scroll_pt == -1 && plt_ctr_work[1] == 0 && plt_ctr_work[5] == 0,
                    "Sys-gated tick skips real plt_move", scenario, checks, fails);
             verify(plt_slot_clear(2) && plt_slot_clear(6), "Sys-gated tick: no ColorRam write", scenario, checks, fails);
@@ -247,7 +251,7 @@ void port_test_serifu_real(int *checks, int *fails) {
             verify(palette_timer == 101 && (b ? check_pt == -1 : check_pt == 100) && scroll_pt == 101, "real plt_move between check and ScrollMainMove, palette_timer +1", scenario, checks, fails);
             {
                 static const int inner[] = {C_DIST0,C_DIST1,C_PSHL,C_DIST0,C_DIST1,C_PCHK,C_DIST0,C_DIST1,C_PSPL};
-                verify(b ? cn == 0 : cn == 9 && !memcmp(clog, inner, sizeof(inner)), "real check: callee order, gated by (u8)P0 +0x1A4", scenario, checks, fails);
+                verify(clog[0] == C_OSHI01 && (b ? cn == 1 : cn == 10 && !memcmp(clog + 1, inner, sizeof(inner))), "real oshi_move then check: callee order, check gated by (u8)P0 +0x1A4", scenario, checks, fails);
             }
             verify(scr_entry == a + b && scr_arg_ok, "real ScrollMainMove: scr_main_jmp__38[scroll_work[0]](scroll_work)", scenario, checks, fails);
             verify(plt_ctr_work[1] == 9 && plt_ctr_work[5] == 7 && plt_ctr_work[3] == 1 && plt_ctr_work[0] == 1, "P0 ungated: ctr copy, col 1", scenario, checks, fails);
@@ -300,7 +304,34 @@ void port_test_serifu_real(int *checks, int *fails) {
             ++scenario;
         }
     }
+    /* Real oshi_move direct: clears +0x19B both sides; a set (u8) +0x19C wins (P0 first: oshi_check(P1,P0)),
+       then clears +0x19C; else P0 then P1 +0x1E0: 1 -> (P1,P0) iff that player's dir==1, other nonzero -> iff dir==0;
+       else (P0,P1). Exactly one oshi_check per call. */
+    {
+        static const int g8[] = {0, 1, 2, 255};
+        int a0, a1, e0, e1, d;
+        for (a0=0;a0<4;++a0) for(a1=0;a1<4;++a1) for(e0=0;e0<4;++e0) for(e1=0;e1<4;++e1) for(d=0;d<4;++d) {
+            int want;
+            memset(player_work, 0x22, sizeof(saved_players));
+            player_work[0].unk_19B[1] = g8[a0]; player_work[1].unk_19B[1] = g8[a1];
+            player_work[0].unk_1DE[2] = g8[e0]; player_work[1].unk_1DE[2] = g8[e1];
+            player_work[0].dir = d & 1; player_work[1].dir = d >> 1;
+            if (g8[a0]) want = C_OSHI10;
+            else if (g8[a1]) want = C_OSHI01;
+            else if (g8[e0]) want = (g8[e0] == 1 ? (d & 1) == 1 : (d & 1) == 0) ? C_OSHI10 : C_OSHI01;
+            else if (g8[e1]) want = (g8[e1] == 1 ? (d >> 1) == 1 : (d >> 1) == 0) ? C_OSHI10 : C_OSHI01;
+            else want = C_OSHI01;
+            cn = 0;
+            serifu_oshi_move();
+            verify(cn == 1 && clog[0] == want, "real oshi_move: oshi_check order from +0x19C / +0x1E0 / dir", scenario, checks, fails);
+            verify(player_work[0].unk_19B[0] == 0 && player_work[1].unk_19B[0] == 0
+                   && (g8[a0] || g8[a1] ? player_work[0].unk_19B[1] == 0 && player_work[1].unk_19B[1] == 0 : 1)
+                   && player_work[0].unk_1DE[2] == (s8)g8[e0] && player_work[1].unk_1DE[2] == (s8)g8[e1],
+                   "real oshi_move: +0x19B cleared, +0x19C cleared only when set, +0x1E0 kept", scenario, checks, fails);
+            ++scenario;
+        }
+    }
     port_work_reset();
     Sys = saved_sys; memcpy(player_work,saved_players,sizeof(saved_players));
-    printf("serifu real: %d scenarios, %d checks (SerifuMove/screen_fade_ck/ScrollMainMove/check real; serifu_move_sub, scr_*, check callees doubles)\n",scenario,*checks-before);
+    printf("serifu real: %d scenarios, %d checks (SerifuMove/screen_fade_ck/ScrollMainMove/check/oshi_move real; serifu_move_sub, scr_*, check/oshi_move callees doubles)\n",scenario,*checks-before);
 }

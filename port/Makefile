@@ -184,19 +184,20 @@ $(BUILD)/native/scheduler_matched.c: ../src/body.c tools/scheduler_source.py
 $(BUILD)/native/scheduler_matched.o: $(BUILD)/native/scheduler_matched.c $(NATIVE_INC)/plw_offmap.c
 	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
 
-# Session 61p/q/66q/70p/71p: same scheduler with SerifuMove, fog_move, plt_move, ScrollMainMove and check real
-# (check 0x1460A0 from src/dm.c as serifu_check, dm.o keeps the name; its eight callees are test doubles)
+# Session 61p/q/66q/70p/71p: same scheduler with SerifuMove, fog_move, plt_move, ScrollMainMove, check and oshi_move real
+# (check 0x1460A0 / oshi_move 0x14C8D0 from src/dm.c as serifu_check / serifu_oshi_move, dm.o keeps the names;
+# their direct callees, incl. oshi_check, are test doubles)
 # (ScrollMainMove 0x2C0CD0 from src/scr.c; scr_main_jmp__38 0x3957D8 entries are test doubles) (plt_move links set_29A050.o) (matched src/serifu.c +
 # screen_fade_ck); serifu_move_sub stays an explicit double (asm hole).
 # Keep generated sources/objects (make otherwise deletes them as intermediates).
 .SECONDARY: $(BUILD)/native/scheduler_serifu.c $(BUILD)/native/serifu_real.c $(BUILD)/native/scheduler_serifu.o $(BUILD)/native/serifu_real.o
 $(BUILD)/native/scheduler_serifu.c: ../src/body.c tools/scheduler_source.py Makefile
 	@mkdir -p $(dir $@)
-	$(PY) tools/scheduler_source.py $< $@ SerifuMove,fog_move,plt_move,ScrollMainMove,check=serifu_check game_move_sub_serifu_real
+	$(PY) tools/scheduler_source.py $< $@ SerifuMove,fog_move,plt_move,ScrollMainMove,check=serifu_check,oshi_move=serifu_oshi_move game_move_sub_serifu_real
 
 $(BUILD)/native/serifu_real.c: ../src/serifu.c ../src/screen.c ../src/em_190AB0.c ../src/scr.c ../src/dm.c tools/fn_source.py Makefile
 	@mkdir -p $(dir $@)
-	$(PY) tools/fn_source.py $@ '#define serifu_move_sub contract_serifu_move_sub\nextern s8 CS_Pause_Work[];\nextern s32 ScreenWork[];\nvoid contract_serifu_move_sub(s32);\nextern u8 scroll_work[];\nextern void (*scr_main_jmp__38[])(void *);\n#include "m2c.h"\n#define check serifu_check\n#define player_check contract_player_check\n#define pshl_pshl_check contract_pshl_pshl_check\n#define pshl_pl_check contract_pshl_pl_check\n#define dist_init contract_dist_init\n#define na_check contract_na_check\n#define CpSnd_na_vo_Req contract_CpSnd_na_vo_Req\nextern s8 auto_grd_timer[2];\nvoid player_check(void), pshl_pshl_check(void), pshl_pl_check(void), dist_init(PLW *), CpSnd_na_vo_Req(s32, s32);\ns8 na_check(void);\n' ../src/serifu.c:SerifuMove ../src/screen.c:screen_fade_ck ../src/em_190AB0.c:fog_move ../src/scr.c:ScrollMainMove ../src/dm.c:check
+	$(PY) tools/fn_source.py $@ '#define serifu_move_sub contract_serifu_move_sub\nextern s8 CS_Pause_Work[];\nextern s32 ScreenWork[];\nvoid contract_serifu_move_sub(s32);\nextern u8 scroll_work[];\nextern void (*scr_main_jmp__38[])(void *);\n#include "m2c.h"\n#define check serifu_check\n#define player_check contract_player_check\n#define pshl_pshl_check contract_pshl_pshl_check\n#define pshl_pl_check contract_pshl_pl_check\n#define dist_init contract_dist_init\n#define na_check contract_na_check\n#define CpSnd_na_vo_Req contract_CpSnd_na_vo_Req\nextern s8 auto_grd_timer[2];\nvoid player_check(void), pshl_pshl_check(void), pshl_pl_check(void), dist_init(PLW *), CpSnd_na_vo_Req(s32, s32);\ns8 na_check(void);\n#define oshi_move serifu_oshi_move\n#define oshi_check contract_oshi_check\nvoid oshi_check(PLW *, PLW *);\n' ../src/serifu.c:SerifuMove ../src/screen.c:screen_fade_ck ../src/em_190AB0.c:fog_move ../src/scr.c:ScrollMainMove ../src/dm.c:check ../src/dm.c:oshi_move
 
 $(BUILD)/native/scheduler_serifu.o: $(BUILD)/native/scheduler_serifu.c $(NATIVE_INC)/plw_offmap.c
 	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
