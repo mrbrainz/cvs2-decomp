@@ -99,3 +99,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl0f_nml_p00 | 0x1F7060 | matched | src/pl0f.c; s84c: dropped draft rate_x_dir proto (TU clash); `var_a1 = 3; if (..) {..}` -> if/else |
 | pl2d_nml_p00 | 0x2592C0 | matched | src/pl2d.c; s84c: same as pl0f_nml_p00 |
 | pl12_nml_p00 | 0x202620 | matched | src/pl12.c; s84d: drop_tu_protos + ternary_if + default_else_block |
+| pl2a_nml_p00 | 0x24FEE0 | matched | src/pl2a.c; s84d: same as pl12_nml_p00 |
