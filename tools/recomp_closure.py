@@ -72,7 +72,19 @@ GUEST_FLIB = {0x124020, 0x123750, 0x134460, 0x1243B0, 0x135C00, 0x1269A0,
               # callees over the guest matrix tables at 0x4553F0..0x455D30.
               0x1246E0, 0x124760, 0x124840, 0x124660, 0x125C30, 0x125CB0, 0x125830,
               0x1249E0, 0x124D50,  # flmatMakeViewport / flmatMakeClipViewport (flmatrMakeViewport)
-              0x12A2B0}  # flCompactClay: `return 1` (JAL AR_free_model_all 0x143F50)
+              0x12A2B0,  # flCompactClay: `return 1` (JAL AR_free_model_all 0x143F50)
+              # s79r: flCreateTextureFromTIM2_2 (JAL CS_InitLoad 0x13C42C, a1=4) and its fl
+              # callees: flTexture/flPalette tables, guest VRAM list (flVramControl), VIF1
+              # load-image packets queued via flPS2DmaAddQueue; mode 4 returns before VRAM/DMA
+              # (flPS2CreateTextureHandle 0x131A70 -> 0x131B78). flLogOut stays a boundary.
+              0x2DFFE0, 0x131BA0, 0x131860, 0x133640, 0x133540, 0x1335F0, 0x133DE0,
+              0x131F30, 0x131CD0, 0x133710, 0x1245E0, 0x131E10, 0x131A20,
+              0x123290, 0x122F00, 0x122FA0, 0x123230, 0x134890, 0x1349E0, 0x1345A0,
+              0x1345E0, 0x1344C0, 0x134570,
+              # s79r: mlPADGetALL pad helpers over flpad_adr/flpad_io_map/flpad_config (guest
+              # RAM): VBlankInIrq 0x13C050 -> CS_IORead JAL 0x13BCE0 -> mlPADGetALL JAL
+              # 0x2D8F08/0x2D8F14/0x2D8F54. flupdate_pad_stick_dir 0x2D9500 via flPADACRConf.
+              0x2D95A0, 0x2D95F0, 0x2D8F80, 0x2D9500}
 
 
 def inventory(directory):

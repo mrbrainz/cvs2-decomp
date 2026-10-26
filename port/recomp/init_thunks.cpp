@@ -63,10 +63,6 @@ void thunk_flMeltTransTerminate(uint8_t *ram, R5900Context *c, PS2Runtime *) {
     }
     c->pc = word(*c, 31);
 }
-void thunk_flPADACRConf(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x002D8F80, "flPADACRConf"); }
-void thunk_flupdate_pad_button_data(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x002D95A0, "flupdate_pad_button_data"); }
-void thunk_flupdate_pad_on_cnt(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x002D95F0, "flupdate_pad_on_cnt"); }
-void thunk_flCreateTextureFromTIM2_2(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x002DFFE0, "flCreateTextureFromTIM2_2"); }
 void thunk_flCreateTextureFromBMP_2(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x002E0230, "flCreateTextureFromBMP_2"); }
 void thunk_flCreateTextureFromPIC_2(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x002E0390, "flCreateTextureFromPIC_2"); }
 struct Binding { uint32_t address; Fn fn; };
@@ -98,10 +94,6 @@ const Binding bindings[] = {
     {0x0013575C, flinit_resume},                  // sceGsSyncV return address
     {0x001448D0, thunk_flCreateTextureFromMemory},
     {0x001452A0, thunk_flMeltTransTerminate},
-    {0x002D8F80, thunk_flPADACRConf},
-    {0x002D95A0, thunk_flupdate_pad_button_data},
-    {0x002D95F0, thunk_flupdate_pad_on_cnt},
-    {0x002DFFE0, thunk_flCreateTextureFromTIM2_2},
     {0x002E0230, thunk_flCreateTextureFromBMP_2},
     {0x002E0390, thunk_flCreateTextureFromPIC_2},
 };
