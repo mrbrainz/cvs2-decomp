@@ -735,3 +735,6 @@ build/SLUS_202.46.elf: 14,274 functions emitted in ~5 s (13,909 named + 365 `sub
 | MMIO | analyzer found 11 MMIO sites (e.g. 0x135A10 -> 0x10000000 timer, 0x37CBDC -> 0x1000F000 INTC); recompiled as runtime MMIO reads. |
 Not done (usage budget): runtime build, link, guest->host thunk ABI, stepping main to TitleLogoDispInit (milestone 2).
 Conclusion: the translator handles all EE ISA features of this ELF; remaining risk is runtime/HLE (overrides, IOP, GS) and FPU rounding, not decoding. Recommendation 7.4 stands.
+- Session 69: ps2xRuntime + ps2xIOP + ps2EntryRunner build on macOS arm64 with no patches. tools/recomp_cfg.py
+  (skip >= 0x36B080, stubs from port/recomp/overrides.txt + [mmio] functions) brings recompile errors to 0.
+  Not done: override ABI, linking main's init closure, stepping to TitleLogoDispInit 0x3583D0 (port/recomp/README.md).

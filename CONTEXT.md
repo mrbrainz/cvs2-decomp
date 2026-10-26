@@ -26,7 +26,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 
 ## Next (top 5; one line each, detail in the named doc)
 1. Match: s66 +31; fade_col_set 30-line regalloc (permute with includes), calc_col_01..03/set_col_* still asm (HISTORY s66). Then regroup diff 3–8 classes (try/s59_groups.txt), check draft call arity/prototypes vs TU first. NOTES "Batch matching" session 61. Parked: em_read603/629, rate_add_sub, hit_back_sub.
-2. Port recomp: PS2Recomp translates the whole ELF (READINESS 7.5); next build ps2xRuntime, thunk ABI + overrides (port/recomp/README.md), step main to TitleLogoDispInit.
+2. Port recomp: runtime built + recomp_cfg.py, 0 errors (s69); next: override ABI + thunks, link main init closure, step to TitleLogoDispInit 0x3583D0 (port/recomp/README.md).
 3. Port: context-2 ramp order + mixed-scene depth (ids 1/6 weighted/toon unreachable from disc data, FLIB "Shader-key trace"; VU-reference checks only); set02_ef_move + ef_ikari type00/01 bodies so port_work_step runs spawned effects (READINESS s53c).
 4. PLW cleanup after matching pauses: M2C_FIELD -> members, 0x3C0-0x3FF unions, byte-identical.
 5. RE/Data: ee_interp keep_pw consumer + 0B00 emitters, 0223 runtime lifetime, Kyo input paths in viewer (docs/mechanics.md, docs/chardata.md).
@@ -53,7 +53,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 | Port | Port 3D | port/shims/host_clay.c, host_motion.c | Codex/session 64c 2026-10-25 | claimed |
 | Port | Port audio | port/shims/host_snd.c | – | free |
 | Port | Port game slice / build | port/game/, port/tools/, port/Makefile | – | free |
-| Port | Static recomp | port/recomp/ (new dir), tools/recomp_*.py | Claude Opus 5.5/session 69 2026-10-26 | claimed |
+| Port | Static recomp | port/recomp/ (new dir), tools/recomp_*.py | – | free |
 | Data | Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, em_dump.py, docs/assets.md | – | free |
 Set Owner to `model/session name + date`, Status to `claimed`; reset to `–`/`free` when committed. Read-only work needs no claim.
 Claim protocol (avoids clashes): one session per row, ever; `src/` and `ninja` runs on it belong only to the Match row. Commit the claim alone, path-limited: `git commit -m "CONTEXT: claim ..." -- CONTEXT.md`. On index.lock/commit failure wait 15 s and retry (never delete the lock). If the row is already claimed, stop and tell the user.
