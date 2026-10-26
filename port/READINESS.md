@@ -645,6 +645,14 @@ Smallest executable milestone proposed (not implemented):
   scheduler run). slicetest 6,668 -> **6,708/6,708**. Scratch fault (opp +0x1A4 gate dropped in the
   native set_29A050.c copy) fails 5 checks (4 scheduler, 1 plt_test). Still orchestration only.
 
+### Session 66r: no matched candidate for the next scheduler callee (2026-10-26, read-only)
+- Of the three doubles named as candidates, none has a matched C body; all are INCLUDE_ASM:
+  check 0x001460A0 (size 0x1F4, src/dm.c:83), oshi_move 0x0014C8D0 (size 0x1FC, src/dm.c:1392),
+  ScrollMainMove 0x002C0CD0 (size 0x2C, src/scr.c:6). With player_move, camera_move, stage_set_move,
+  Hitck_move and suv_disp_timer also asm (66p), all eight direct doubles in game_move_sub_serifu_real
+  are blocked on matching. No code changed; slicetest stays 6,708/6,708.
+- Smallest next target for the Match row: ScrollMainMove (0x2C bytes, 11 insns), then check/oshi_move.
+
 ## 7. Static recomp survey (2026-10-25, session 67, read-only)
 
 Method: `mipsel-linux-gnu-objdump -d -m mips:5900 -M no-aliases build/SLUS_202.46.elf` (the byte-identical
