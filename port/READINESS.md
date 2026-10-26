@@ -784,3 +784,10 @@ assembly addresses are in recomp/ABI.md. flInitialize still fails explicitly
 at its sceSifInitRpc continuation 0x106648 (original call 0x1350EC); it does
 not return success. Remaining IOP/GS/framebuffer/render/audio/pad/IRQ work
 means milestone 1 is partial. TitleLogoDispInit 0x3583D0 remains unreached.
+
+Session 72r (2026-10-26): starting five-hour usage was 77%, above the 70%
+handoff threshold; no implementation milestone or probe run began. Session
+71r evidence above remains unchanged: 0x106648 is an adapter continuation
+marker, not executed sceSifInitRpc; original JAL is 0x1350EC. Resume remaining
+IOP/GS/framebuffer/render/audio/pad/IRQ initialization from original assembly
+when usage permits, preserving guest addresses and direct-tail forwarders.
