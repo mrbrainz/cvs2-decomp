@@ -703,6 +703,31 @@ Session 33 follow-up (2026-10-25; investigation only):
   selection -> queue insertion -> dequeue -> VIF1 start, then decode each live root.
   Existing selection gap remains; neither orphan has an executed owner. No host
   wiring, raw game-byte artifact, or port_ctx2_ad_chain() proposal. claytest/test passed.
+  Session 67c queue-probe configuration and bounded continuation: claim 1109aa8.
+  User exposed New twice. Saved enabled Execute probes at 0x123874
+  (sw s4,0(v0), queue insertion) and 0x123CEC (lw s1,0(a1), dequeue),
+  no conditions; inspected dialog settings and resulting instruction rows.
+  User exposed Edit for 0x12A130: Enable=off confirmed, switched on and
+  accepted, condition empty. These are configuration facts, not queue events.
+  From paused 0x10258C, three Run actions reached VIF1 write-watch stops:
+  0x123A68 sb a3,0(t2), settled t2=0x10009000/a3=0xC5;
+  0x123A88 sb v1,0(a3), settled a3=0x10009000/v1=0xC5/a2=0xC5;
+  then displayed 0x102564 before delay-slot TADR store 0x102568.
+  Settled s0=0x10009000, s3=0x00F71370, a1=0x00F71370.
+  Thus 0x00F71370 is a new pending root argument, not an appended tag of
+  the prior END root 0x00F71340. Its live contents have NOT been inspected;
+  no start-store or completion event for this candidate is established.
+  Initial post-Run screenshots retained stale registers; settled observations
+  supplied the values above. No selection/insertion/dequeue probe hit captured
+  in this window; no negative-write or coverage conclusion follows. The byte
+  stop with matching a2/v1 is not a controlled same-value RAM-watch test.
+  Same-value/alias/wide/unaligned coverage and hit counters remain UNVERIFIED.
+  Exact blocker: user assistance requested to expose Memory Go To for the new
+  candidate; queue-slot addresses/values and descriptor mapping still absent.
+  Next: inspect 0x00F71370 live, follow only its DMA edges through END, capture
+  its TADR/CHCR start, then continue ordered selection/insertion/dequeue capture.
+  Validate watches with controlled executed stores before negative claims.
+  Neither orphan has an executed owner; no host wiring or raw-byte artifact.
   `flInitialize` 0x1352B8..0x1352E8 passes ztest=3 and zpsm from flPs2State+0x20 to
   sceGsSetDefDBuffDc. Its context-1/2 builders receive the same buffer arguments
   (0x101E98..0x101F04); sceGsSetDefDrawEnv2 0x101BE8..0x101C64 writes FRAME_2/ZBUF_2.
