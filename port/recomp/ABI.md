@@ -83,3 +83,13 @@ Only scalar state is mirrored to the host: flPs2State+0x38..0x43,
 +0x394/0x398 (from state+0x68 bits 0..11 / 12..22) and +0x3C4/0x3C8.
 DMA channel handles, flFrameBuf and GS env stay in guest RAM. The sceGsSyncV
 wait at 0x135754 needs the EE scheduler: see READINESS 7.6, session 74r.
+
+## EeScheduler main thread (session 76r)
+
+The probe runs main as EeScheduler thread 1 (`reset` + `run`) and stops it with
+a 20 s watchdog (exit 4, prints thread snapshots). A blocking HLE call must run
+on the thread's own context with pc set to a bound resume address; flInitialize
+does this at sceGsSyncV (`flinit_wait` / `flinit_resume` at 0x13575C).
+Synchronous `callback()` continues a child across checkpoint yields, but a
+callee that blocks is fatal. recomp_build registers every generated body at its
+`case 0x...u:` resume labels before entry points and install() overrides.

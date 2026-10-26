@@ -38,16 +38,13 @@ void power(uint8_t *, R5900Context *c, PS2Runtime *) {
 void thunk_flAllocMemory(uint8_t *ram, R5900Context *c, PS2Runtime *) { result(*c, guest_alloc(ram, word(*c,4))); }
 void thunk_flGetFrame(uint8_t *ram, R5900Context *c, PS2Runtime *) { guest_frame(ram, word(*c,4)); result(*c,1); }
 void thunk_flReleaseFrame(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x00124380, "flReleaseFrame"); }
-void thunk_flmatrMakeProjection(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x001246E0, "flmatrMakeProjection"); }
 void thunk_flCreateInitMotionSetHandle(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x00125D00, "flCreateInitMotionSetHandle"); }
 void thunk_flReleaseInitMotionSetHandle(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x00125D80, "flReleaseInitMotionSetHandle"); }
 void thunk_flGetHierarchy(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x00125DA0, "flGetHierarchy"); }
 void thunk_flGetHierarchyNum(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x00126080, "flGetHierarchyNum"); }
-void thunk_flSetRenderState(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x00126A10, "flSetRenderState"); }
 void thunk_flGetRenderState(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x001271C0, "flGetRenderState"); }
 void thunk_flCreateClayHandle(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x00128130, "flCreateClayHandle"); }
 void thunk_flReleaseClayHandle(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x0012A1E0, "flReleaseClayHandle"); }
-void thunk_flCompactClay(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x0012A2B0, "flCompactClay"); }
 void thunk_flReleaseTextureHandle(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x00131FA0, "flReleaseTextureHandle"); }
 void thunk_flReleasePaletteHandle(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x00132050, "flReleasePaletteHandle"); }
 void thunk_flInitialize(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
@@ -57,7 +54,16 @@ void thunk_flInitialize(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
     flinit_wait(ram, *c, *rt);                    // returns 1 via flinit_resume
 }
 void thunk_flCreateTextureFromMemory(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x001448D0, "flCreateTextureFromMemory"); }
-void thunk_flMeltTransTerminate(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x001452A0, "flMeltTransTerminate"); }
+void thunk_flMeltTransTerminate(uint8_t *ram, R5900Context *c, PS2Runtime *) {
+    // 0x1452A0 (JAL Texture_Init 0x145078): free(0x4706C0), free(0x4706D4)
+    // via newlib free 0x121820, then zero both. The probe arena replaces
+    // guest malloc, so only the never-allocated (null) case is accepted.
+    for (uint32_t a : {0x4706c0u, 0x4706d4u}) {
+        uint32_t p; std::memcpy(&p, span(ram, a, 4), 4);
+        if (p) throw Unimplemented(0x00121820, "flMeltTransTerminate: free of a guest malloc block");
+    }
+    c->pc = word(*c, 31);
+}
 void thunk_flPADACRConf(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x002D8F80, "flPADACRConf"); }
 void thunk_flupdate_pad_button_data(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x002D95A0, "flupdate_pad_button_data"); }
 void thunk_flupdate_pad_on_cnt(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x002D95F0, "flupdate_pad_on_cnt"); }
@@ -71,7 +77,6 @@ const Binding bindings[] = {
     {0x00124360, thunk_flGetFrame},
     {0x00124380, thunk_flReleaseFrame},
     {0x00124440, compact},
-    {0x001246E0, thunk_flmatrMakeProjection},
     {0x00125C20, arctangent},
     {0x00125C90, power},
     {0x00125CF0, tangent},
@@ -79,12 +84,10 @@ const Binding bindings[] = {
     {0x00125D80, thunk_flReleaseInitMotionSetHandle},
     {0x00125DA0, thunk_flGetHierarchy},
     {0x00126080, thunk_flGetHierarchyNum},
-    {0x00126A10, thunk_flSetRenderState},
     {0x001271C0, thunk_flGetRenderState},
     {0x00128080, display},
     {0x00128130, thunk_flCreateClayHandle},
     {0x0012A1E0, thunk_flReleaseClayHandle},
-    {0x0012A2B0, thunk_flCompactClay},
     {0x00131FA0, thunk_flReleaseTextureHandle},
     {0x00132050, thunk_flReleasePaletteHandle},
     {0x00134D00, thunk_flInitialize},

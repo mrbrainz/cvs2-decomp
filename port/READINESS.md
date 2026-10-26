@@ -817,3 +817,29 @@ fl* guest bodies and 6 observed indirect ADX callbacks listed with their source
 addresses in tools/recomp_closure.py. TitleLogoDispInit 0x3583D0 has not been reached.
 Next: run main under EeScheduler (guest thread + VBlank delivery) instead of
 direct calls. The synchronous callback helper cannot be suspended.
+
+Session 76r (2026-10-26): main 0x1450E0 now runs as EeScheduler thread 1
+(sp 0x1FFF000, gp 0x3F7C70, same guest arena) with the scheduler's own VBlank
+clock. flInitialize is split at its sceGsSyncV call 0x135754: `flinit_wait`
+pushes a 16-byte probe frame (caller ra, wait count), sets pc/ra to the original
+return address 0x13575C and calls the HLE wait on the thread's own context. The
+wait blocks, unwinds to EeScheduler::run(), and resumes at 0x13575C
+(`flinit_resume`, bound there) with v0 = field. One wait reached field 0; then
+sceGsSyncVCallback(0x1357C0), flPS2InitRenderState, timer 0 and `return 1` run,
+and main continues. Generated bodies are registered at every `case` resume label
+(as upstream register_functions.cpp does), so main re-enters at 0x1450F4.
+`callback()` trampolines checkpoint yields until the child returns and turns a
+blocking callee into a fatal error (a borrowed context cannot resume).
+Milestone 2: flSetRenderState (JAL 0x145108), flmatrMakeProjection/Viewport
+chains, flPS2GetSystemTmpBuff, flPS2DmaAddQueue, flPS2SetClearColor and
+flCompactClay (`return 1`) now run from original asm (GUEST_FLIB, 565 bodies,
+29 forwarders). flMeltTransTerminate (Texture_Init 0x145078) is a thunk that
+accepts only null 0x4706C0/0x4706D4 (guest malloc is not the original).
+**First blocker: DTX_Init 0x2F92D8 (via PS2RNA_Init 0x2FD1E8, no direct JAL
+caller) spins forever on sceSifBindRpc 0x106CB8 for CRI DTX RPC id 0x7D000000
+(gp-0x61F0 = 0x3F1A80), client 0x3AB280, until client+0x24 != 0.** cri_adxi.irx
+is loaded but the runtime IOP registers no server for that id. The probe stops
+it with a 20 s watchdog (exit 4, thread 1 pc 0x2F9300). CS_InitLoad and
+TitleLogoDispInit 0x3583D0 are not reached. No new indirect targets were needed.
+Next: find whether cri_adxi's RPC server thread runs in the IOP emulator
+(sceSifRegisterRpc 0x7D000000) or needs an HLE route; then rerun the probe.

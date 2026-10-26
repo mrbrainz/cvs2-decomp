@@ -38,7 +38,15 @@ GUEST_FLIB = {0x124020, 0x123750, 0x134460, 0x1243B0, 0x135C00, 0x1269A0,
               # s76r: flPS2GetSystemTmpBuff, bump over state+0x3E0/0x3E4 (guest RAM).
               0x124570,
               # s76r: flPS2DmaAddQueue, guest DMA queue under DI/EI (flPS2SendRenderState_ALPHA 0x127B9C).
-              0x1237F0}
+              0x1237F0,
+              # s76r: flSetRenderState (JAL main 0x145108) and its leaf math / GS packet callees.
+              0x126A10, 0x1248F0, 0x1255F0, 0x125A60, 0x1275E0, 0x127BC0, 0x127C70,
+              0x127300,  # flPS2SetClearColor: one store to 0x45F150
+              # s76r: flmatrMakeProjection (JAL flSetRenderState) and leaf matrix/trig
+              # callees over the guest matrix tables at 0x4553F0..0x455D30.
+              0x1246E0, 0x124760, 0x124840, 0x124660, 0x125C30, 0x125CB0, 0x125830,
+              0x1249E0, 0x124D50,  # flmatMakeViewport / flmatMakeClipViewport (flmatrMakeViewport)
+              0x12A2B0}  # flCompactClay: `return 1` (JAL AR_free_model_all 0x143F50)
 
 
 def inventory(directory):
