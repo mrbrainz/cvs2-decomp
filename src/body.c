@@ -172,7 +172,7 @@ INCLUDE_ASM("asm/nonmatchings/body", round_timer_calc);
 
 M2C_UNK Hitck_move(M2C_UNK);
 M2C_UNK ScrollMainMove();
-M2C_UNK camera_move(M2C_UNK);
+void camera_move(s32 type);
 M2C_UNK check();
 M2C_UNK oshi_move();
 M2C_UNK player_move();

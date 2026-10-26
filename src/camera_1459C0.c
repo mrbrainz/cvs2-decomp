@@ -21,7 +21,29 @@ extern s8 shake_time_tbl[];
 
 INCLUDE_ASM("asm/nonmatchings/camera_1459C0", camera_init);
 
-INCLUDE_ASM("asm/nonmatchings/camera_1459C0", camera_move);
+extern f32 cam_w[];
+void cam_shake_move(void);
+
+void camera_move(s32 type) {
+    f32 x;
+    f32 y;
+
+    switch (type) {
+    case 1:
+        cam_shake_move();
+        x = 1.625f * (f32)(scroll_work.unk_06 + scroll_work.unk_52);
+        cam_w[3] = x;
+        cam_w[0] = x;
+        y = 95.0f + (f32)(scroll_work.unk_0A + scroll_work.unk_54);
+        cam_w[4] = y;
+        cam_w[1] = y;
+        break;
+    case 2:
+        break;
+    case 0:
+        break;
+    }
+}
 
 void cam_shake_set(u8 lv) {
     s8 t;
