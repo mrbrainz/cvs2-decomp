@@ -25,7 +25,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 - Last updated: 2026-10-26 (s78 RE: real player_move frame, +0; s79r Port: recomp first frame to flFlip, +0; s79 Match: stage_set_move, +1). Detail archived in docs/HISTORY.md.
 
 ## Next (top 5; one line each, detail in the named doc)
-1. Match: camera_init 28 (fov div register only, try/s74/v1.c + cit.sh); set_col_00 26 (try/s78/kt_s32_u32.c); calc_col_03 4. HISTORY s78, s79.
+1. Match: camera_init 28 (fov div register) and set_col_00 26 (andi into fresh regs): s78-s80 hand variants + permuter exhausted, park; calc_col_03 4. HISTORY s80.
 2. Port recomp: s79r2 flFlip spins at VSINT wait 0x135940; ask user: patch PS2Recomp (VBlankStart set CSR 0x8, W1C mask 0x3->0xF) or port-side workaround; then DMA-leaf recorder for flPS2DmaSend/GIFSetDma, TitleLogoDispInit 0x3583D0 (READINESS 7.6 s79r2).
 3. Port: context-2 ramp order + mixed-scene depth (ids 1/6 weighted/toon unreachable from disc data, FLIB "Shader-key trace"; VU-reference checks only); set02_ef_move + ef_ikari type00/01 bodies so port_work_step runs spawned effects (READINESS s53c).
 4. PLW cleanup after matching pauses: M2C_FIELD -> members, 0x3C0-0x3FF unions, byte-identical.
@@ -45,7 +45,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 ## Ownership (claim before editing; one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | Claude Opus 5.5 s80 2026-10-26 | claimed |
+| Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | Claude Opus 5.5 s79 2026-10-26 | claimed |
 | Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |
