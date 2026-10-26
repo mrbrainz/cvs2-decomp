@@ -46,6 +46,19 @@ static void scr_init_double(void *a) { scr_double(0, a); }
 static void scr_main_double(void *a) { scr_double(1, a); }
 static void scr_exit_double(void *a) { scr_double(2, a); }
 void (*scr_main_jmp__38[3])(void *) = { scr_init_double, scr_main_double, scr_exit_double };
+/* Session 71p: real check 0x1460A0 (src/dm.c, linked as serifu_check). Its eight direct callees are
+   doubles logging into clog (kept apart from events so scheduler traces are unchanged). */
+enum { C_DIST0=100, C_DIST1, C_PSHL, C_PCHK, C_PSPL, C_NA, C_VO };
+static int clog[32], cn, na_ret, vo_no, vo_kind, clog_bad;
+static void clog_event(int e) { if (cn >= 32) abort(); clog[cn++] = e; }
+void contract_dist_init(PLW *wk) { if (cn == 0) check_pt = palette_timer; clog_event(wk == &player_work[0] ? C_DIST0 : wk == &player_work[1] ? C_DIST1 : -1); }
+void contract_pshl_pshl_check(void) { clog_event(C_PSHL); }
+void contract_player_check(void) { clog_event(C_PCHK); }
+void contract_pshl_pl_check(void) { clog_event(C_PSPL); }
+s8 contract_na_check(void) { clog_event(C_NA); return na_ret; }
+void contract_CpSnd_na_vo_Req(s32 no, s32 kind) { clog_event(C_VO); vo_no = no; vo_kind = kind; }
+extern s8 auto_grd_timer[2];
+void serifu_check(void);
 void contract_camera_move(s32 mode) { log_event(CAMERA); camera_arg = mode; }
 void contract_fog_move(void) {
     log_event(FOG);
@@ -199,7 +212,7 @@ void port_test_serifu_real(int *checks, int *fails) {
         countdown_seen = c == 2;
         fixture.unk_030 = 0x60; fixture.unk_152[0] = 1; fixture.unk_03B[0xB] = a ? 5 : 4;
         player_work[0].unk_1A3[1] = b;
-        memset(ColorRam, 0, 0x300); memset(plt_ctr_work, 0, 8); palette_timer = 100; check_pt = scroll_pt = -1; scr_entry = -1; scr_arg_ok = 0;
+        memset(ColorRam, 0, 0x300); memset(plt_ctr_work, 0, 8); palette_timer = 100; check_pt = scroll_pt = -1; scr_entry = -1; scr_arg_ok = 0; cn = 0;
         scroll_work[0] = (u8)(a + b); /* entry 0..2 */
         plt_ctr_work[0] = 9; plt_ctr_work[4] = 7;
         for (chain = 0; chain < 2; ++chain) {
@@ -222,15 +235,20 @@ void port_test_serifu_real(int *checks, int *fails) {
         expected_n = a ? 3 : 1;
         ok = !bad && n >= expected_n && !memcmp(events + n - expected_n, open_tail, expected_n*sizeof(int));
         if (c == 2) ok = ok && n == 5 + expected_n - 1 && !memcmp(events, sys_trace, sizeof(sys_trace));
-        else ok = ok && n == (b ? 11 : 16) + expected_n - 1;
+        else ok = ok && n == (b ? 10 : 15) + expected_n - 1; /* no CHECK event: check is real */
         for (chain = 0; chain < n; ++chain) ok = ok && events[chain] != FOG && events[chain] != PLT;
         verify(ok && player_work[0].unk_1A3[1] == b && player_work[1].unk_1A3[1] == 0, "scheduler with real fog_move/plt_move/SerifuMove: order, no fog writes", scenario, checks, fails);
         if (c == 2) {
+            verify(cn == 0, "Sys-gated tick skips real check", scenario, checks, fails);
             verify(palette_timer == 100 && check_pt == -1 && scroll_pt == -1 && plt_ctr_work[1] == 0 && plt_ctr_work[5] == 0,
                    "Sys-gated tick skips real plt_move", scenario, checks, fails);
             verify(plt_slot_clear(2) && plt_slot_clear(6), "Sys-gated tick: no ColorRam write", scenario, checks, fails);
         } else {
-            verify(palette_timer == 101 && check_pt == 100 && scroll_pt == 101, "real plt_move between check and ScrollMainMove, palette_timer +1", scenario, checks, fails);
+            verify(palette_timer == 101 && (b ? check_pt == -1 : check_pt == 100) && scroll_pt == 101, "real plt_move between check and ScrollMainMove, palette_timer +1", scenario, checks, fails);
+            {
+                static const int inner[] = {C_DIST0,C_DIST1,C_PSHL,C_DIST0,C_DIST1,C_PCHK,C_DIST0,C_DIST1,C_PSPL};
+                verify(b ? cn == 0 : cn == 9 && !memcmp(clog, inner, sizeof(inner)), "real check: callee order, gated by (u8)P0 +0x1A4", scenario, checks, fails);
+            }
             verify(scr_entry == a + b && scr_arg_ok, "real ScrollMainMove: scr_main_jmp__38[scroll_work[0]](scroll_work)", scenario, checks, fails);
             verify(plt_ctr_work[1] == 9 && plt_ctr_work[5] == 7 && plt_ctr_work[3] == 1 && plt_ctr_work[0] == 1, "P0 ungated: ctr copy, col 1", scenario, checks, fails);
             verify(plt_slot_ok(2, 0, 1), "P0 ungated: ColorRam[2] = set_col(pal0, col 1) | 0x8000", scenario, checks, fails);
@@ -239,7 +257,50 @@ void port_test_serifu_real(int *checks, int *fails) {
         }
         ++scenario;
     }
+    /* Real check direct: per-tick clears, auto-guard timers (Sys+0x12E), the (u8) +0x1A4 gate on both
+       players, Sys+0x150 countdown, and the 300-tick announcer request (0x120/0x115/0x030/+0x1F7/na_check). */
+    {
+        static const int g8[] = {0, 1, 128, 255}, ag[] = {0, 1, 2};
+        static const int inner[] = {C_DIST0,C_DIST1,C_PSHL,C_DIST0,C_DIST1,C_PCHK,C_DIST0,C_DIST1,C_PSPL};
+        int p, q, t, k;
+        for (p=0;p<4;++p) for(q=0;q<4;++q) for(t=0;t<3;++t) for(k=0;k<8;++k) {
+            int open = g8[p] == 0 && g8[q] == 0, cd = k == 1, vo, i, base, ok, want0;
+            memset(&fixture, 0, sizeof(fixture));
+            memset(player_work, 0x11, sizeof(saved_players));
+            player_work[0].unk_1A3[1] = g8[p]; player_work[1].unk_1A3[1] = g8[q];
+            player_work[0].unk_1F7 = player_work[1].unk_1F7 = 0;
+            fixture.unk_12E[0] = ag[t]; fixture.unk_12E[1] = 2 - ag[t];
+            auto_grd_timer[0] = 5; auto_grd_timer[1] = 5;
+            fixture.unk_150 = cd ? 3 : 0;
+            M2C_FIELD(&fixture, s32 *, 0x120) = k == 2 ? 299 : 300;
+            M2C_FIELD(&fixture, s8 *, 0x115) = k == 3;
+            fixture.unk_030 = k == 4 ? 0x40 : 0x60;
+            if (k == 5) player_work[1].unk_1F7 = 1;
+            na_ret = k == 6 ? 0 : 1;
+            cn = 0; vo_no = vo_kind = -1;
+            serifu_check();
+            vo = !cd && k != 2 && k != 3 && k != 4 && k != 5 && k != 6;
+            base = open ? 9 : 0;
+            ok = cn >= base && (!open || !memcmp(clog, inner, sizeof(inner)));
+            if (!cd && k != 2 && k != 3 && k != 4 && k != 5) ok = ok && cn > base && clog[base] == C_NA;
+            ok = ok && (vo ? cn == base + 2 && clog[base + 1] == C_VO && vo_no == 0x8C && vo_kind == 8 : vo_no == -1);
+            ok = ok && cn == base + (!cd && k != 2 && k != 3 && k != 4 && k != 5) + vo;
+            verify(ok, "real check: dist/pshl/player_check order, na_check + CpSnd_na_vo_Req(0x8C, 8) gates", scenario, checks, fails);
+            verify(fixture.unk_150 == (cd ? 2 : k != 2 && k != 3 ? 300 : 0), "real check: Sys+0x150 countdown / 300 reload", scenario, checks, fails);
+            /* timer: cleared when 0x12E==0; when open, set to 2 if 0x12E==2, then decremented if nonzero */
+            for (i = 0, want0 = 1; i < 2; ++i) {
+                int a12e = fixture.unk_12E[i], w = a12e == 0 ? 0 : 5;
+                if (open) { if (a12e == 2) w = 2; if (w) w--; }
+                want0 = want0 && auto_grd_timer[i] == w;
+            }
+            verify(want0, "real check: auto_grd_timer clear/set/decrement", scenario, checks, fails);
+            verify(player_work[0].hit_atk == 0 && player_work[1].hit_atk == 0 && player_work[0].hit_from == 0 && player_work[1].hit_from == 0
+                   && player_work[0].unk_15F == 0 && player_work[1].unk_15F == 0 && player_work[0].unk_17C[6] == 0 && player_work[1].unk_17C[6] == 0
+                   && player_work[0].unk_250 == 0 && player_work[1].unk_250 == 0, "real check: per-tick PLW clears", scenario, checks, fails);
+            ++scenario;
+        }
+    }
     port_work_reset();
     Sys = saved_sys; memcpy(player_work,saved_players,sizeof(saved_players));
-    printf("serifu real: %d scenarios, %d checks (SerifuMove/screen_fade_ck/ScrollMainMove real; serifu_move_sub, scr_* doubles)\n",scenario,*checks-before);
+    printf("serifu real: %d scenarios, %d checks (SerifuMove/screen_fade_ck/ScrollMainMove/check real; serifu_move_sub, scr_*, check callees doubles)\n",scenario,*checks-before);
 }
