@@ -579,7 +579,18 @@ void pl22_sp41(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl22", pl22_sp42);
+void pl22_sp42(PLW *wk);
+void pl22_sp42(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 0;
+        super_time_set(wk);
+        wk->timer = wk->unk_142 + 1;
+        wk->vel_x = (wk->dir == 0) ? -0x28000 : 0x28000;
+        wk->acc_x = 0;
+    }
+}
 
 void pl22_sp43();
 void pl22_sp43(PLW *wk) {

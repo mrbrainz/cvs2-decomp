@@ -672,7 +672,36 @@ void pl1c_sp4(PLW *wk) {
     pl1c_sp4_tbl__606[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_sp40);
+void pl1c_sp40(PLW *wk);
+void pl1c_sp40(PLW *wk) {
+    u8 temp_v1;
+
+    wk->step += 1;
+    temp_v1 = wk->unk_142;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        wk->vel_x = (wk->dir != 0) ? 0x40000 : -0x40000;
+        wk->acc_x = (wk->dir != 0) ? -0x1000 : 0x1000;
+        wk->vel_y = 0x50000;
+        wk->acc_y = -0x6000;
+block_7:;
+        break;
+    case 1:
+        wk->vel_x = (wk->dir != 0) ? 0x44000 : -0x44000;
+        wk->acc_x = (wk->dir != 0) ? -0x1000 : 0x1000;
+        wk->vel_y = 0x6C000;
+        wk->acc_y = -0x6000;
+        goto block_7;
+    case 2:
+        wk->vel_x = (wk->dir != 0) ? 0x48000 : -0x48000;
+        wk->acc_x = (wk->dir != 0) ? -0x1000 : 0x1000;
+        wk->vel_y = 0x70000;
+        wk->acc_y = -0x6000;
+        goto block_7;
+    }
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 0x21);
+}
 
 void pl1c_sp41();
 void pl1c_sp41(PLW *wk) {
@@ -959,7 +988,22 @@ void pl1c_sp91(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_sp92);
+void pl1c_sp92(PLW *wk);
+void pl1c_sp92(PLW *wk) {
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        wk->step += 1;
+        wk->unk_1A3[1] = 0;
+        super_time_set(wk);
+        wk->timer = 0x1E;
+        wk->vel_x = (wk->dir != 0) ? 0x80000 : -0x80000;
+        wk->acc_x = 0;
+        pl_char_set(wk, 2, wk->unk_142 + 0x3E);
+        CpSnd_pl_vo_Req(wk, 0x29);
+        ef_smoke_dash_set(wk, (u8) wk->dir);
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_sp93);
 
@@ -1250,7 +1294,24 @@ void pl1c_jnage1(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_jnage2);
+void pl1c_jnage2(PLW *wk);
+void pl1c_jnage2(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->opp;
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        catch_out(wk, 0x4D);
+        temp_s0->dir ^= 1;
+        wk->unk_157 = 1;
+        wk->vel_x = (wk->dir != 0) ? 0x24924 : -0x24924;
+        wk->acc_x = (wk->dir != 0) ? -0xA72 : 0xA72;
+        wk->vel_y = 0x49249;
+        wk->acc_y = -0x29CB;
+        pl_char_set(wk, 2, 0x5A);
+    }
+}
 
 void pl1c_jnage3();
 void pl1c_jnage3(PLW *wk) {

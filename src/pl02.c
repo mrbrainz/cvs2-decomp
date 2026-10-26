@@ -59,7 +59,50 @@ void pl02_appear(PLW *wk) {
     pl02_appear_tbl__69[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl02", pl02_app_int);
+void pl02_app_int(PLW *wk);
+void pl02_app_int(PLW *wk) {
+    PLW *temp_a1;
+    s8 temp_v1;
+
+    temp_a1 = wk->opp;
+    wk->step += 1;
+    wk->unk_3C2[0] = 0;
+    temp_v1 = temp_a1->unk_001;
+    switch (temp_v1) {                              /* irregular */
+    case 20:
+        wk->unk_020 = 1;
+        break;
+    case 23:
+        wk->unk_020 = 2;
+        break;
+    case 44:
+        wk->unk_020 = 3;
+        break;
+    case 8:
+    case 10:
+    case 13:
+    case 17:
+    case 22:
+    case 24:
+    case 25:
+    case 26:
+    case 31:
+    case 32:
+    case 45:
+    case 46:
+    case 47:
+        wk->unk_020 = 4;
+        break;
+    default:
+        wk->unk_020 = 0;
+        break;
+    }
+    if ((wk->unk_548 == Sys->unk_03B[0xD6]) && (wk->unk_020 == 0)) {
+        pl_to_normal();
+        return;
+    }
+    pl02_app_mov();
+}
 
 void pl02_app_mov(PLW *wk) {
     app_move_tbl__100[wk->unk_020]();
