@@ -113,7 +113,18 @@ void pls1d_mv0_03(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls1d", pls1d_move1);
 
-INCLUDE_ASM("asm/nonmatchings/pls1d", pls1d_int1);
+void pls1d_int1(PLW *wk) {
+    PLW *temp_s1;
+
+    temp_s1 = wk->owner;
+    if (temp_s1->frm_02 != 0) {
+        pls1d_int(wk);
+        wk->vel_x = (temp_s1->dir != 0) ? -0x6C000 : 0x6C000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x3C000;
+        wk->acc_y = -0x3800;
+    }
+}
 
 M2C_UNK pl_rate_add();
 s32 screen_lr_ck(PLW *);

@@ -193,7 +193,10 @@ u16 calc_col_00(PLW *wk, s32 st) {
 
 INCLUDE_ASM("asm/nonmatchings/set_29A050", calc_col_01);
 
-INCLUDE_ASM("asm/nonmatchings/set_29A050", calc_col_02);
+u16 calc_col_02(void) {
+    u16 colors[2] = {0xB184, 0x8000};
+    return colors[(palette_timer / 8) % 2];
+}
 
 INCLUDE_ASM("asm/nonmatchings/set_29A050", calc_col_03);
 
