@@ -91,3 +91,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl2f_sp91 | 0x265A40 | matched | src/pl2f.c; s84: automatch assign_in_if sweep |
 | pshl0e_00_set | 0x2A0D80 | matched | src/pshl0e_2A0D80.c; s84: assign_in_if |
 | pshl0e_es_set | 0x2A0E30 | matched | src/pshl0e_2A0D80.c; s84: assign_in_if |
+| pshl0e_01_set | 0x2A17F0 | matched | src/pshl0e_2A17F0.c; s84: assign_in_if MATCH alone but failed in TU with void* params; sibling pshl0e_00_set body (PLW *) renamed |
+| pshl0e_esj_set | 0x2A18A0 | matched | src/pshl0e_2A17F0.c; s84: same, from pshl0e_es_set |
