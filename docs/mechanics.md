@@ -655,3 +655,14 @@ So during a freeze only players' lever/main are skipped inside player_move while
 **Milestone 2 (ee_interp, try/session66_hitck.py, log try/session66_hitck.log, python3 -I).** Same build and Q-hold pad stream as Session 60 (stubs: Rnd 0x19F780→22, memset 0x119148 substitute, pad word fed at a scratch buffer pointed to by +0x4F0), plus Hitck_move(0x80) after each player_move, 800 updates. Result: Hitck_chain_top[0] stayed 0 on all 800 updates, Hitck_move called no node; act23 still at **update 757**. So with no pshl spawned, Hitck_move has no effect on the act23 path. Hooks: Rnd 822, memset 800. check/oshi/plt not run (not part of this unit).
 
 **Real pad buffer for +0x4F0: not found.** No asm store with offset 0x4F0 and no matched src writes `lever_src`; readers are pl_lever_set 0x2673D8, cmd_buff_set 0x3448D0, TrainingControll 0x343868.. (writes the dummy's pad through the pointer), CS_PauseCheckSub 0x2DB0CC (bit 0x10). The pointer is likely set by a block copy/init (UNVERIFIED); the harness still uses a synthetic buffer.
+
+### Session 67: lever_src (PLW+0x4F0) writer found (2026-10-26)
+
+**Milestone 1, static (asm, no stubs).** Session 66 missed the writer because it is a store to the absolute symbol `player_work + 0x4F0`, not a base+0x4F0 store. Writers:
+- **sw_set 0x19F7D0** (called from **MainGame 0x2D6C40**): P+0x4EC = &Psw (0x19F7E4), Q+0x4EC = &Psw+0x14 (0x19F7F4, player_work+0xABC); sw_data_conv_sub 0x19F8A0 for slots 0 and 1 (0x19F7F8/0x19F800) converts Psw → Csw (sh Csw+0/+2/+4/+6 at 0x19F984..0x19F9E8); then **P+0x4F0 = &Csw 0x49D580 (0x19F818)**, **Q+0x4F0 = &Csw+0x14 (0x19F828, player_work+0xAC0)**. Then TrainingControll if Sys+0x46==3, else replay record/play by Sys+0x4D.
+- **match_IO_get 0x19C780..** (net): +0x4EC = &NetPsw / +0x14 (0x19C858/0x19C874), **+0x4F0 = &NetCsw 0x469EA0 / +0x14 (0x19C884/0x19C89C)**.
+So lever_src = per-slot converted switch word in Csw (stride 0x14), +0x4EC = raw Psw (name `maybe_psw_src`, UNVERIFIED). That sw_set runs once per frame before game_body is UNVERIFIED (only MainGame caller seen; order inside MainGame not traced). Ruled out for this field: pl_init, pl_local_work_init, Work_init_all, body_init (no 0x4F0 store found).
+
+**Harness switch (try/session67_csw.py, log try/session67_csw.log, python3 -I).** Session 66 setup with +0x4F0 pointed at the real targets (P → Csw, Q → Csw+0x14; Session 66 had P/Q at a scratch buffer, Q at offset 0). The Q hold-up word is written straight into Csw+0x14; sw_set/sw_data_conv_sub are not run (Psw→Csw conversion skipped). Stubs: Rnd 0x19F780 → 22 (822 calls), memset 0x119148 substitute (800 calls). Result identical to Session 66: **act23 at update 757**, Hitck_chain_top[0] = 0 on all 800 updates.
+
+**Milestone 2 (check 0x1460A0 + oshi_move under ee_interp): not run** (plan usage was 61–65% at start, above the 60% gate). P/Q collision, its effect on act23 timing, and P/Q+0x1A4 remain UNVERIFIED.
