@@ -878,10 +878,15 @@ Session 33 follow-up (2026-10-25; investigation only):
   returned AXError.notImplemented; focus/keyboard alternatives did not open
   New/Edit. User manually opened New, allowing exposed form controls to work.
   Further table interaction remained blocked. User asked to open padded Edit
-  for disabling it. No original watch settings changed; no Run/Step, guards,
+  for disabling it. Follow-up: user opened padded Edit; independently inspected
+  start 0x37F550/size 0x950 and Write/Log on, Read/Change off, empty condition.
+  Unchecked Enable (AX confirmed 0), saved OK; final screenshot showed the
+  padded first row unchecked. RETAINED DISABLED; coverage still UNVERIFIED.
+  Screenshot confirmed PC 0x1359EC, at/t0=0x460000/0x80, zero upper lanes
+  and six original NOPs unchanged. No original watch settings changed; no Run/Step, guards,
   code/register patch, savestate load, queue trace or host wiring. Existing
-  s70c/s71c timing/provenance caveats still apply. Next: disable unvalidated
-  padded row until controlled testing is possible; then isolate broad/original
+  s70c/s71c timing/provenance caveats still apply. Next: keep unvalidated
+  padded row disabled until controlled testing is possible; then isolate broad/original
   descriptor monitors, independently validate original-code successor 0x1359E4
   and exit guard 0x135A00, run exact bounded LDL/SDL offset-6 test, restore state.
   Session 71c individual descriptor-watch SDL boundary comparison (claim 5fd9b2c):
