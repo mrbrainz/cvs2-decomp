@@ -863,6 +863,27 @@ Session 33 follow-up (2026-10-25; investigation only):
   arms skip-at-current-PC on breakpoint pauses; SaveState.cpp PostLoadPrep resets
   skip state. This is relevant source evidence, NOT an explanation proven for
   the old 0x102590 bypass. SDK rewind harness remains retired. Docs-only checks.
+  Session 72c padded-monitor setup (claim 8b4c7ca): fresh live screenshot
+  confirmed PC 0x1359EC, at=0x460000/t0=0x80, upper lanes zero, original
+  six NOPs 0x1359D4..E8 and original five Write watches/three Execute probes.
+  Created separately labelled "ctx2 descriptors padded SDL validation":
+  Memory 0x37F550, size 0x950, range [0x37F550,0x37FEA0). Rationale:
+  pad descriptor range [0x37F560,0x37FE8C) by at least 16 bytes each side,
+  rounding outward to 16-byte alignment; nominal SDL 0x37FE8E lies inside.
+  Form confirmed Write/Log/Enable on, Read/Change off, empty condition;
+  saved table independently showed start 0x37F550, size 0x950 and checked row.
+  This is setup only: exact outside-nominal SDL and general padded coverage
+  remain UNVERIFIED. No reliance on the monitor or negative-write claim.
+  UI blocker: custom-table clicks, including user-suggested Control-click,
+  returned AXError.notImplemented; focus/keyboard alternatives did not open
+  New/Edit. User manually opened New, allowing exposed form controls to work.
+  Further table interaction remained blocked. User asked to open padded Edit
+  for disabling it. No original watch settings changed; no Run/Step, guards,
+  code/register patch, savestate load, queue trace or host wiring. Existing
+  s70c/s71c timing/provenance caveats still apply. Next: disable unvalidated
+  padded row until controlled testing is possible; then isolate broad/original
+  descriptor monitors, independently validate original-code successor 0x1359E4
+  and exit guard 0x135A00, run exact bounded LDL/SDL offset-6 test, restore state.
   Session 71c individual descriptor-watch SDL boundary comparison (claim 5fd9b2c):
   fresh screenshot inspected the existing live pause BEFORE changes: PC 0x1359EC,
   six original NOPs at 0x1359D4..E8, no temporary guards. No savestate was loaded
