@@ -863,6 +863,22 @@ Session 33 follow-up (2026-10-25; investigation only):
   arms skip-at-current-PC on breakpoint pauses; SaveState.cpp PostLoadPrep resets
   skip state. This is relevant source evidence, NOT an explanation proven for
   the old 0x102590 bypass. SDK rewind harness remains retired. Docs-only checks.
+  Session 77c screenshot recovery and descriptor reinspection (claim 30ab58d):
+  screenshots available again at 1512x890 (previous s76c capture 3024x1780).
+  Right-click on freshly observed descriptor cell (310,870) still returned
+  AXError.notImplemented. User opened context menu; subsequent AX/screenshot
+  exposed no menu. User-suggested Control-click at same cell also returned
+  AXError.notImplemented. User manually chose Edit: AX plus screenshot confirm
+  Memory 0x37F560, size 0x92C, Enable/Write/Log on, Read/Change off, empty
+  condition. Cancelled unchanged. Final screenshot confirms paused PC 0x1359EC,
+  at=0x460000/t0=0x80, upper lanes zero and six original NOPs D4..E8.
+  Original five Write watches/three Execute probes retained. Reliable pane
+  control remains blocked; manual Edit access is not evidence of recovery.
+  No original broad settings reinspection, monitor edits, execution, patches,
+  guards, boundary-RAM test or state load/save. Padded [0x37F550,0x37FEA0),
+  size 0x950, retained DISABLED per historical s74c, not directly rechecked.
+  Exact offset-6 SDL coverage and fresh successor/exit validation UNVERIFIED;
+  no queue-slot/owner/wiring or negative-write claim. Prior caveats preserved.
   Session 76c bounded accessible-menu survey (claim 0b37327): initial fresh
   screenshot shows paused PC 0x1359EC, at=0x460000/t0=0x80, zero upper
   lanes and six original NOPs 0x1359D4..0x1359E8. Original five Write
