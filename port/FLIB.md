@@ -622,6 +622,50 @@ Session 33 follow-up (2026-10-25; investigation only):
   fresh right-click and G shortcut also failed to expose navigation. Requested user
   open Breakpoints -> New for execute probe 0x12A130. No Run/Step performed,
   no descriptor/id correlation or executed orphan owner, no host wiring proposed.
+  Session 64c executed descriptor capture: user opened New; configured enabled
+  Execute probe at 0x12A130 (no condition), then Run from 0x102564 stopped there.
+  Settled screenshot gives v1=0x37FD70, s0=0x418440, a1=0x45ED70.
+  Single Step Into executes lw v0,0(v1); settled PC 0x12A134 has v0=0x3769C0.
+  User opened Memory Go To; automation entered 0x418470. Live RAM shows shader
+  id 0x2C (44) at 0x41847C = clay+0x3C and descriptor 0x37FD70 at
+  0x418480 = clay+0x40. Local symbol: param_002f_0002__218 (symbol_addrs.txt).
+  This is a real descriptor-selection/load event, not an orphan owner: loaded chain
+  0x3769C0 lies outside both orphan intervals. Hardware submission/traversal for
+  this selection and the id sequence remain uncaptured. No VIF1 MMIO stop was
+  observed between the prior pause and this execute hit; enable/coverage must be
+  checked directly before drawing any negative conclusion. User asked to open Edit
+  for the VIF1 0x10009000 size 0x34 watch. Paused at 0x12A134, before queue call.
+  2026-10-26 continuation: VIF1 Edit directly showed Enable=off, Write+Log=on,
+  Read+Change=off, size 0x34, no condition. Enabled it and accepted. This is a
+  verified configuration transition; it does not retroactively validate prior coverage.
+  Subsequent observed selection order at PC 0x12A130 (descriptor, clay s0):
+  (2) 0x37FBF0, 0x41B520; stepped lw gives chain 0x373C30 at PC 0x12A134;
+  (3) 0x37FD70, 0x418B30; (4) 0x37FD70, 0x4183B0;
+  (5) 0x37FB90, 0x345974; (6) 0x37F860, 0x338178;
+  (7) 0x37F860, 0x410730; (8) 0x37F8C0, 0x318AC0;
+  (9) 0x37F860, 0x410E60; (10) 0x37FB90, 0x3FD950.
+  Ids and loaded chain words for events 3..10 were not separately captured.
+  No observed VIF1 stop in this selection window; no negative MMIO/packet-write
+  claim follows because full coverage/counters remain unvalidated. Requested Edit
+  for the execute probe to disable it temporarily and reach a hardware submission;
+  subsequent unobserved selections must be recorded as a coverage gap.
+  User opened execute Edit; Enable=on confirmed, switched off and accepted.
+  Additional selections after that transition are an explicit capture gap. Run then
+  reached VIF1 write stops in order: 0x123D44 (sb, s2=0x10009000,
+  a0=0xC5, s1=0x00F71340); displayed 0x123D5C watching delay-slot sb
+  0x123D60; displayed 0x102564 watching TADR sw 0x102568, with
+  s0=0x10009000 and s3=0x00F71340; QWC sw-zero at 0x102574;
+  CHCR sw at 0x102588 with v0=0xF00001C5, s0=0x10009000.
+  Single Step Into advanced from 0x102588 to 0x10258C, establishing execution
+  past the start store (low CHCR includes STR=1, chain mode, TTE/TIE).
+  DMA completion and actual VIF/GIF consumption remain UNVERIFIED. This root is
+  0x00F71340, NOT session-63c root 0x00FF1340; no byte equality is inferred.
+  Requested Memory Go To dialog to inspect this root; its traversal is not yet captured.
+  The selected descriptor events precede this submission in observation order, but
+  this does not map the submitted root to any selected descriptor or orphan.
+  User reports Control-click does open a floating menu above windows; automation's
+  raised-window AX/screenshot still did not expose it. Treat this as an observation
+  limitation, not proof that no menu opened. No host path assigned or wiring changed.
   `flInitialize` 0x1352B8..0x1352E8 passes ztest=3 and zpsm from flPs2State+0x20 to
   sceGsSetDefDBuffDc. Its context-1/2 builders receive the same buffer arguments
   (0x101E98..0x101F04); sceGsSetDefDrawEnv2 0x101BE8..0x101C64 writes FRAME_2/ZBUF_2.
