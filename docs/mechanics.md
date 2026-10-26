@@ -693,3 +693,173 @@ So lever_src = per-slot converted switch word in Csw (stride 0x14), +0x4EC = raw
 **Milestone 2.** Below the 60% usage gate (29% after milestone 1), `try/session70_scheduler.py` adds **plt_move 0x29A0D0**, then **camera_move(1) 0x145DB0**, after check and before Hitck_move, matching jal sites **0x193E20 / 0x193E30**. ScrollMainMove at 0x193E28 and the other omitted Session 67b scheduler calls remain omitted; scroll state is inherited synthetic/ELF data, so camera behavior in a full frame remains **UNVERIFIED**. Then `try/session70_psw.py` adds **sw_set 0x19F7D0 before player_move**, feeding Psw 0x49D5D0=0 and Psw+0x14=1 each tick instead of writing Csw directly. sw_data_conv_sub reads Psw at **0x19F8CC**, preserves directional bits via **0x19F97C**, writes Csw at **0x19F9A4**, and writes edge words at **0x19F9C4 / 0x19F9E8**. sw_set installs +0x4EC at **0x19F7E4 / 0x19F7F4**, and +0x4F0 at **0x19F818 / 0x19F828**; training/replay branches **0x19F82C..0x19F890** take neither callback in this Sys setup. Dependencies for both runs: **Rnd 0x19F780 → 22 and memset 0x119148 byte fill**, no added stubs; synthetic setup as above.
 
 All three completed 860-tick runs give act23 at 757, zero Sys freeze, zero +0x1A4 at every gate, identical 714 changed stores in the watched +0x140..+0x1FF range after tick 789, and the same 35 +0x1A4 zero stores. This equivalence is scoped to those observations and the call/writer addresses above, not the whole memory image. Hook totals in each: Rnd 886, memset 860. `python3 -I` runs exit successfully; summary-only comparison of parsed logs confirms identical watched stores. Usage after milestone 2: 32%. The initial auto-discovery `session70_hitstop.py` run was superseded and stopped; completed evidence is in `session70_fast`, `session70_scheduler`, and `session70_psw` logs. Next: expand the omitted scheduler initialization/order before claiming full-frame behavior; investigate paths that actually set +0x1A4 nonzero (not observed here).
+
+### Session 71: collision-off flag writers (2026-10-26)
+
+**Milestone 1 — scope.** `python3 -I try/session71_scan.py` scans original ELF instructions inside configured function ranges, selecting sb/sh/sw/sq with immediate exactly 0x1A4. It finds **297 stores, 146 with a nonzero source-register number**; all 146 are **sb ...,0x1A4(s0)**. A nonzero register number alone does **not** prove a nonzero value or PLW provenance. This is a direct-offset inventory, not an exhaustive alias/overlapping-store analysis; completeness for all ELF writers is **UNVERIFIED**. No stubs or interpreter edits in this scan. Instruction offsets in data, function-size declarations such as pit02_mv05's 0x1A4, and loads at +0x1A4 are not writer evidence.
+
+**Verified executable prefixes.** `python3 -I try/session71_prefix.py` starts each candidate function with a0=synthetic W=0x1000000, zeroed work bytes (ELF-loaded RAM), one selected byte +0xB0/B1/B2/B3=1, and +7=0. It allows only that function and stops immediately after the candidate store. **79/146 prefixes reach the store, all writing value 1 at W+0x1A4**. This proves base-register provenance and a feasible setting path for these 79; it does not establish that a real match reaches their callers. No hooks/stubs, assets, Rnd or memset substitutions are used. Table below records successful synthetic gate input and all conditional branch PCs traversed before the store; those PCs identify local gate evidence, not a complete symbolic predicate. Remaining 67 are listed separately as **UNVERIFIED runtime prefixes**, rather than treating coincidental offset/source-register matches as equivalent proof.
+
+**Targeted caller/gate trace (no stubs).** `python3 -I try/session71_target.py` executes original ELF dispatch from **pl0b_special 0x1E74F0**, selecting halfword PLW+0x200=5 and byte PLW+7=1. ELF table **0x38D5B0[5] = 0x1E7DE0 (pl0b_sp5)**, then **0x38D630[1] = 0x1E7E40 (pl0b_sp51)**. The latter tests signed byte **+0xB0 at 0x1E7E4C**, branch **0x1E7E50**: nonzero increments +7 to 2 at **0x1E7E6C**, writes timer +0x1C=50 at **0x1E7E70**, then **0x1E7E7C writes +0x1A4=1**, in the delay slot of jal pl_spcom_ef **0x1E7E78**. The trace halts at that store before executing the effect callee. With +0xB0=0 it makes no flag store, leaves +7=1/timer=0, and reaches pl_char_move **0x1A3110**; the trace stops at that callee boundary. Both traces use synthetic work/state, no boot or pad-to-move setup. Full function completion, natural move selection and full-frame behavior remain **UNVERIFIED**. These results have **no Rnd/memset stub dependency**.
+
+Other verified local examples: **pl00_sp41 0x1C4870** gates on **+0xB1** (load **0x1C487C**, branch **0x1C4880**), then writes **1 at 0x1C48A4**; **pl26_sp61 0x2459A0** gates on **+0xB0** (load **0x2459AC**, branch **0x2459B0**), writes **1 at 0x2459C8**, then selects effect arguments using +0x157 at **0x2459CC..0x2459F4**. That effect-selection byte does not gate the preceding flag store. Stub dependencies: none for the executable prefixes/static instruction inspection. **pl_mv0F1 0x26C730** statically loads +0xB0 after calling pl_char_move (jal **0x26C73C**), branches at **0x26C748**, and loads constant 1 at **0x26C754** before sb **0x26C768**; reaching this store from function entry is **UNVERIFIED** in the prefix probe (callee boundary reached first).
+
+<details>
+<summary>Verified setting prefixes: function, store PC, synthetic input, branch PCs (no stubs)</summary>
+
+| Function | Store PC (value 1) | Input byte = 1 | Branch PCs before store |
+|---|---|---|---|
+| pl00_sp41 | 0x1c48a4 | +0xb1 | 0x1c4880 |
+| pl00_sp51 | 0x1c4a44 | +0xb0 | 0x1c4a20 |
+| pl01_sp51 | 0x1c74f4 | +0xb0 | 0x1c74d0 |
+| pl03_sp21 | 0x1cc774 | +0xb1 | 0x1cc750 |
+| pl03_sp31 | 0x1ccc44 | +0xb0 | 0x1ccc20 |
+| pl03_sp51 | 0x1cce94 | +0xb0 | 0x1cce70 |
+| pl04_sp51 | 0x1cf454 | +0xb1 | 0x1cf430 |
+| pl05_sp61 | 0x1d35b0 | +0xb0 | 0x1d358c |
+| pl05_sp81 | 0x1d3904 | +0xb0 | 0x1d38e0 |
+| pl05_sp91 | 0x1d3ad4 | +0xb0 | 0x1d3ab0 |
+| pl05_spa1 | 0x1d3c94 | +0xb0 | 0x1d3c70 |
+| pl06_sp41 | 0x1d5cb4 | +0xb0 | 0x1d5c90 |
+| pl08_spa1 | 0x1de374 | +0xb0 | 0x1de350 |
+| pl09_sp51 | 0x1e0bd4 | +0xb1 | 0x1e0bb0 |
+| pl09_sp61 | 0x1e10b4 | +0xb1 | 0x1e1090 |
+| pl09_sp71 | 0x1e136c | +0xb1 | 0x1e1350 |
+| pl0b_sp51 | 0x1e7e7c | +0xb0 | 0x1e7e50 |
+| pl0b_sp61 | 0x1e8024 | +0xb0 | 0x1e8000 |
+| pl0d_sp051 | 0x1f02dc | +0xb0 | 0x1f02b0 |
+| pl0d_sp071 | 0x1f04e4 | +0xb0 | 0x1f04c0 |
+| pl0d_sp0b1 | 0x1f0f34 | +0xb0 | 0x1f0f10 |
+| pl0e_sp001 | 0x1f3844 | +0xb1 | 0x1f3820 |
+| pl0e_sp091 | 0x1f3a14 | +0xb1 | 0x1f39f0 |
+| pl0e_sp061 | 0x1f4a04 | +0xb0 | 0x1f49e0 |
+| pl0f_sp041 | 0x1f8db4 | +0xb1 | 0x1f8d90 |
+| pl0f_sp051 | 0x1f8f54 | +0xb0 | 0x1f8f30 |
+| pl0f_sp071 | 0x1f9304 | +0xb0 | 0x1f92e0 |
+| pl0f_sp0b1 | 0x1f9ba4 | +0xb0 | 0x1f9b80 |
+| pl0f_sp0e1 | 0x1fa1c4 | +0xb1 | 0x1fa1a0 |
+| pl10_sp51 | 0x1fccb0 | +0xb1 | 0x1fcc90 |
+| pl10_sp61 | 0x1fcfc0 | +0xb1 | 0x1fcfa0 |
+| pl11_sp71 | 0x201980 | +0xb1 | 0x201960 |
+| pl18_spc1 | 0x218054 | +0xb0 | 0x218030 |
+| pl1b_sp31 | 0x221dd4 | +0xb1 | 0x221db0 |
+| pl1b_sp41 | 0x221fa4 | +0xb1 | 0x221f80 |
+| pl1c_sp71 | 0x225c24 | +0xb1 | 0x225c00 |
+| pl1c_sp81 | 0x225df4 | +0xb0 | 0x225dd0 |
+| pl1c_sp91 | 0x226168 | +0xb0 | 0x226140 |
+| pl1d_sp71 | 0x229248 | +0xb0 | 0x229220 |
+| pl1d_sp81 | 0x229568 | +0xb1 | 0x229540 |
+| pl1d_sp91 | 0x229b38 | +0xb0 | 0x229b10 |
+| pl1e_sp21 | 0x22bb04 | +0xb0 | 0x22bae0 |
+| pl1e_sp91 | 0x22cc4c | +0xb0 | 0x22cc38 |
+| pl1f_sp71 | 0x230494 | +0xb0 | 0x230470 |
+| pl21_sp41 | 0x234aa4 | +0xb1 | 0x234a80 |
+| pl21_sp51 | 0x234c54 | +0xb0 | 0x234c30 |
+| pl21_sp71 | 0x235084 | +0xb0 | 0x235060 |
+| pl21_spb1 | 0x2356e0 | +0xb0 | 0x2356c0 |
+| pl22_sp31 | 0x2378a4 | +0xb1 | 0x237880 |
+| pl22_sp81 | 0x238594 | +0xb1 | 0x238570 |
+| pl24_sp51 | 0x23e884 | +0xb0 | 0x23e860 |
+| pl24_sp61 | 0x23eb28 | +0xb0 | 0x23eb10 |
+| pl24_sp71 | 0x23f634 | +0xb1 | 0x23f610 |
+| pl25_sp51 | 0x242094 | +0xb1 | 0x242070 |
+| pl25_sp61 | 0x242318 | +0xb1 | 0x2422f0 |
+| pl25_sp71 | 0x2426c4 | +0xb1 | 0x2426a0 |
+| pl25_sp91 | 0x242e14 | +0xb1 | 0x242df0 |
+| pl25_spb1 | 0x2431a8 | +0xb1 | 0x243180 |
+| pl26_sp61 | 0x2459c8 | +0xb0 | 0x2459b0 |
+| pl26_sp81 | 0x246264 | +0xb0 | 0x246240 |
+| pl27_sp61 | 0x2489e4 | +0xb0 | 0x2489c0 |
+| pl27_sp71 | 0x2491e4 | +0xb0 | 0x2491c0 |
+| pl28_sp41 | 0x24ac54 | +0xb0 | 0x24ac30 |
+| pl28_sp51 | 0x24adf4 | +0xb0 | 0x24add0 |
+| pl29_sp71 | 0x24e704 | +0xb0 | 0x24e6e0 |
+| pl2a_sp51 | 0x252064 | +0xb0 | 0x252040 |
+| pl2a_sp61 | 0x252584 | +0xb0 | 0x252560 |
+| pl2a_sp71 | 0x252974 | +0xb0 | 0x252950 |
+| pl2b_sp41 | 0x254a84 | +0xb1 | 0x254a60 |
+| pl2b_sp51 | 0x254e74 | +0xb0 | 0x254e50 |
+| pl2c_sp51 | 0x257ff4 | +0xb0 | 0x257fd0 |
+| pl2c_sp61 | 0x2582b4 | +0xb0 | 0x258290 |
+| pl2c_sp81 | 0x2584d4 | +0xb0 | 0x2584b0 |
+| pl2c_sp91 | 0x258624 | +0xb0 | 0x258600 |
+| pl2d_sp051 | 0x25b38c | +0xb0 | 0x25b360 |
+| pl2d_sp071 | 0x25b6f4 | +0xb0 | 0x25b6d0 |
+| pl2d_sp0b1 | 0x25c0b4 | +0xb0 | 0x25c090 |
+| pl2e_spc1 | 0x260634 | +0xb0 | 0x260610 |
+| pl2e_spd1 | 0x260b64 | +0xb0 | 0x260b40 |
+
+</details>
+
+<details>
+<summary>Remaining direct-offset candidates (runtime setting prefix UNVERIFIED)</summary>
+
+- pl00_spa1 at **0x1c4f80**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl01_sp41 at **0x1c7138**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl01_sp91 at **0x1c7b4c**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl02_sp31 at **0x1ca640**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl02_sp51 at **0x1cacf0**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl04_sp81 at **0x1d07b4**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl06_sp61 at **0x1d6820**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl07_sp41 at **0x1d8b64**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl07_sp601 at **0x1d96a0**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl07_sp71 at **0x1d9a50**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl08_sp63 at **0x1dd0b8**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl08_sp7d at **0x1ddc90**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl08_sp81 at **0x1dddc0**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl08_sp91 at **0x1de0b0**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl0a_sp061 at **0x1e3cd0**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl0a_sp0b1 at **0x1e51c0**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl0a_sp0e1 at **0x1e5a90**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl0b_sp71 at **0x1e8390**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl0c_sp61 at **0x1ecb04**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl0c_sp71 at **0x1ed0b4**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl0d_sp091 at **0x1f0af8**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl0e_sp07005 at **0x1f4fb0**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl0e_sp0d1 at **0x1f5950**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl0f_sp0a1 at **0x1f9860**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl11_sp61 at **0x2011c0**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl12_sp51 at **0x203948**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl12_sp61 at **0x203ba8**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl13_sp01 at **0x205930**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl13_sp71 at **0x206840**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl13_sp81 at **0x207050**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl14_sp31 at **0x208e38**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl14_sp51 at **0x2092a4**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl14_sp91 at **0x209e28**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl15_sp71 at **0x20c910**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl15_sp81 at **0x20ceec**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl15_spa1 at **0x20d3c0**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl16_sp31 at **0x20f91c**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl16_sp71 at **0x210030**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl17_sp91 at **0x212f8c**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl17_spa1 at **0x2139d8**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl18_sp11 at **0x216328**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl18_spa1 at **0x217af8**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl19_sp71 at **0x21aa58**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl19_sp91 at **0x21b648**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl1a_sp31 at **0x21d6d8**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl1a_spa1 at **0x21f108**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl1b_sp71 at **0x2223c0**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl1b_spa1 at **0x222cb8**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl1e_spb1 at **0x22d108**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl1f_sp61 at **0x22fd10**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl20_sp71 at **0x2326b4**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl20_sp81 at **0x2328d4**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl22_sp41 at **0x237a80**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl23_sp51 at **0x23a8d0**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl23_sp61 at **0x23ac10**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl26_sp71 at **0x245e0c**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl26_sp74 at **0x24606c**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl29_sp61 at **0x24e34c**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl29_sp81 at **0x24ec40**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl2d_sp091 at **0x25bc88**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl2d_sp121 at **0x25c940**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl2e_sp71 at **0x25f468**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl2e_sp91 at **0x2600b8**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl2f_sp01 at **0x263194**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl2f_sp11 at **0x263a10**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl2f_sp21 at **0x263c04**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+- pl_mv0F1 at **0x26c768**: sb from nonzero-numbered register; prefix did not reach store; no nonzero runtime claim.
+
+</details>
