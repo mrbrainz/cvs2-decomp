@@ -745,6 +745,70 @@ Session 33 follow-up (2026-10-25; investigation only):
   claim, executed orphan owner, host wiring or raw game-byte artifact.
   Paused 0x10258C; next capture ordered selection -> queue slot store/value ->
   dequeue slot/load -> VIF1 start, and validate controlled watch coverage.
+  Session 69c controlled-store probes and bounded submissions (claim 092c6b9):
+  fresh initial PC 0x10258C/root 0x00F71370 confirmed. Tests temporarily assembled
+  instructions at 0x10258C (original DFB20020 = ld s2,0x20(sp)), edited at/t0,
+  and used an enabled Execute guard at 0x102590. These are DEBUGGER-INJECTED
+  stores, not game writers, shader owners, or normal descriptor-selection events.
+  A preliminary LUI and LQ were stepped; at=1 and t0=0x40 (other lanes zero)
+  were restored before the actual SW tests. No raw game-byte artifact was saved.
+  Controlled observations with the existing overlapping watches enabled:
+  - LQ from 0x36B080 established that word 0x36B084 was zero. Injected
+    sw zero,4(at), at=0x36B080: Run stopped at store PC 0x10258C;
+    Step Into advanced to 0x102590. Same-value SW produced a pre-store stop.
+  - Same SW with at=0x2036B080: Run again stopped at 0x10258C; Step Into
+    advanced to 0x102590. This tests the 0x2 alias for this word/width only.
+  - LQ t0,0(at), at=0x37FE80, then SQ t0,0(at) at the same injected PC:
+    Run stopped at 0x10258C; Step Into advanced to 0x102590. The same-value
+    16-byte interval [0x37FE80,0x37FE90) crosses watch end 0x37FE8C.
+  - LDL t0,6(at), at=0x37FE88, then SDL t0,6(at): nominal address
+    0x37FE8E is outside the watch; written bytes [0x37FE88,0x37FE8F)
+    overlap it. Live RAM and the settled LDL result were inspected before SDL.
+    Run did NOT yield an observed store stop or the 0x102590 guard; it reached
+    VIF1 store 0x123A68 instead. This replay did not establish unaligned coverage.
+    Cause and guard bypass are UNVERIFIED; do not label this a proven emulator
+    range-check bug or use it as a negative-write trace. PC rewinds/repeated test
+    PC and breakpoint skip/resume behavior require independent validation.
+  The positive stops validate the enabled watch SET for those exact operations,
+  not each overlapping row independently. Displayed Hits stayed zero at observed
+  stops and after steps; counters are not validated event counts. Other aliases,
+  independent orphan-B coverage, and general wide/unaligned coverage remain
+  UNVERIFIED. No negative packet/descriptor-write claim follows.
+  Cleanup: 0x10258C restored to DFB20020 and guard 0x102590 removed, both
+  visually checked. RAM [0x37FE80,0x37FE90) matched the pre-SDL view. Execution
+  escaped the test harness before cleanup; the original ld s2 was skipped in that
+  return, and scratch registers entered the caller. Later settled at/t0 were 1/0x40,
+  but this is a perturbed live run, not an independently restored pre-test state.
+  Subsequent observations were made only after restoring the SDK instruction:
+  - VIF1 stops 0x123A68, 0x123A88, SDK 0x102564 with settled
+    s0=0x10009000/s3=a1=0x00F713A0. Independently inspected live root:
+    END/QWC2/IRQ1/ADDR0, payload [0x00F713B0,0x00F713D0), no indirect edge.
+    Runs through TADR/QWC to 0x102588, settled v0=0xF00001C5; Step Into
+    reached 0x10258C. This is a separate root, not appended to 0x00F71370.
+  - Next 0x123A68/0x123A88 -> SDK 0x102564 supplied settled
+    s0=0x10009000/s3=a1=0x003769C0. Independent live root is
+    END/QWC0x35 (53)/IRQ1/ADDR0, payload [0x003769D0,0x00376D20).
+    No CALL/NEXT/REF/RET edge reaches either orphan. TADR/QWC stops followed;
+    settled CHCR source was 0xF00001C5 at 0x102588; Step Into reached
+    0x10258C. Root tag remained visible unchanged after start. Stop at END;
+    no adjacent apparent tag is added. Completion/exact DMA-read-time contents
+    remain UNVERIFIED for both roots.
+  Although 0x3769C0 equals the chain loaded in s64c, no live queue-slot
+  insertion/dequeue address/value connects those events. No selection/insertion/
+  dequeue probe hit was captured in this bounded continuation; no negative
+  inference follows. Neither orphan has an executed address-backed owner.
+  Exact blockers: unvalidated unaligned/independent watch coverage and guard
+  behavior, the historical selection gap, and missing executed queue slots.
+  Next: validate a fresh-site guarded harness with reliable stop/resume semantics
+  (prefer a clean saved baseline before ownership tracing), then capture a new
+  selection -> insertion slot/store -> dequeue slot/load -> VIF1 start sequence.
+  UI source explains the shifted menu: a patched instruction adds Restore before
+  Assemble; direct M/J/B/G keys select assemble/jump/breakpoint/navigation
+  ([PCSX2 v2.8.2 DisassemblyView.cpp](https://github.com/PCSX2/pcsx2/blob/v2.8.2/pcsx2-qt/Debugger/DisassemblyView.cpp#L632)).
+  Memory G works when its custom pane has focus. User's Change lo dialog was
+  cancelled unchanged; correct Change at was then independently inspected.
+  Paused 0x10258C, original SDK code restored, no temporary guard, no host wiring.
+  Docs-only verification; no shim tests rerun (previous s66c claytest/test passed).
   `flInitialize` 0x1352B8..0x1352E8 passes ztest=3 and zpsm from flPs2State+0x20 to
   sceGsSetDefDBuffDc. Its context-1/2 builders receive the same buffer arguments
   (0x101E98..0x101F04); sceGsSetDefDrawEnv2 0x101BE8..0x101C64 writes FRAME_2/ZBUF_2.
