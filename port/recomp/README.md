@@ -59,3 +59,8 @@ above first). `make -C port test` maintains the existing shim regression coverag
 Host FPU rounds to nearest; EE cvt.w.s truncates. The generated code uses nearbyintf (e.g. 0x2F4BF0). Proposal: emit
 `(int32_t)truncf(x)` with EE saturation (NaN/+big -> 0x7FFFFFFF, -big -> 0x80000000) for cvt.w.s in the recompiler's
 FPU emitter, or set the host round mode to toward-zero (fesetround(FE_TOWARDZERO)) around guest code. Apply only if needed.
+
+Session 71r adds guest FMS/TmpBuff bootstrap and flAllocMemory/flGetFrame.
+flInitialize is still partial: it throws at the IOP initialization continuation
+0x106648 (original call 0x1350EC), after initializing memory and default-mode
+scalar globals. See ABI.md for verified layouts and the probe arena policy.

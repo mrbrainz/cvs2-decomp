@@ -1,4 +1,5 @@
 #include "override_abi.h"
+#include "guest_bootstrap.h"
 #include <cstring>
 
 extern "C" {
@@ -33,9 +34,9 @@ void power(uint8_t *, R5900Context *c, PS2Runtime *) {
     c->f[0] = flPow(c->f[12], c->f[13]); c->pc = word(*c, 31);
 }
 // A boundary without a verified guest-layout adapter must fail before calling
-// a native shim. In particular flInitialize cannot export its malloc heap.
-void thunk_flAllocMemory(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x00124340, "flAllocMemory"); }
-void thunk_flGetFrame(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x00124360, "flGetFrame"); }
+// a native shim. flInitialize uses a guest arena and fails at its continuation.
+void thunk_flAllocMemory(uint8_t *ram, R5900Context *c, PS2Runtime *) { result(*c, guest_alloc(ram, word(*c,4))); }
+void thunk_flGetFrame(uint8_t *ram, R5900Context *c, PS2Runtime *) { guest_frame(ram, word(*c,4)); result(*c,1); }
 void thunk_flReleaseFrame(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x00124380, "flReleaseFrame"); }
 void thunk_flmatrMakeProjection(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x001246E0, "flmatrMakeProjection"); }
 void thunk_flCreateInitMotionSetHandle(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x00125D00, "flCreateInitMotionSetHandle"); }
@@ -49,7 +50,12 @@ void thunk_flReleaseClayHandle(uint8_t *, R5900Context *, PS2Runtime *) { throw 
 void thunk_flCompactClay(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x0012A2B0, "flCompactClay"); }
 void thunk_flReleaseTextureHandle(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x00131FA0, "flReleaseTextureHandle"); }
 void thunk_flReleasePaletteHandle(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x00132050, "flReleasePaletteHandle"); }
-void thunk_flInitialize(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x00134D00, "flInitialize"); }
+void thunk_flInitialize(uint8_t *ram, R5900Context *, PS2Runtime *) {
+    bootstrap_memory(ram);
+    // The remaining IOP/GS, framebuffer and render initialization is not implemented.
+    // Do not return success for a memory-only bootstrap.
+    throw Unimplemented(0x00106648, "flInitialize: sceSifInitRpc continuation (call 0x1350EC)");
+}
 void thunk_flCreateTextureFromMemory(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x001448D0, "flCreateTextureFromMemory"); }
 void thunk_flMeltTransTerminate(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x001452A0, "flMeltTransTerminate"); }
 void thunk_flPADACRConf(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x002D8F80, "flPADACRConf"); }

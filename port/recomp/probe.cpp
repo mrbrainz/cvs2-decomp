@@ -1,4 +1,5 @@
 #include "override_abi.h"
+#include "guest_bootstrap.h"
 // ELF32 program headers (System V ABI); no dependency on a platform elf.h.
 #include <cstdint>
 struct Elf32_Ehdr {
@@ -60,10 +61,38 @@ void abi_test(PS2Runtime &rt, uint8_t *ram) {
     check(c.f[0] == 8 && c.pc == ra);
     bool blocked = false;
     try { invoke(0x134d00); } catch (const Unimplemented &e) {
-        blocked = e.address == 0x134d00;
+        blocked = e.address == 0x106648;
     }
     check(blocked);
-    std::cout << "ABI checks OK: aliases, bounds, scalar return, callback isolation, memcpy, pow, fail-closed init\n";
+    auto load = [&](uint32_t a) { uint32_t v; std::memcpy(&v,span(ram,a,4),4); return v; };
+    const uint32_t fms_expected[]={guest_heap,guest_heap,0x1f00000,guest_heap,0x1200000,64};
+    for (unsigned i=0;i<6;++i) check(load(0x45f1f0+4*i)==fms_expected[i]);
+    const uint32_t mgr_expected[]={0x3000,0xcfa000,0x51a8e0,1,0x1306000,0x1206000,16,0x100000};
+    for (unsigned i=0;i<8;++i) check(load(0x54a8e0+4*i)==mgr_expected[i]);
+    for (unsigned i=0;i<2;++i) {
+        check(load(0x51a8e0+16*i+4)==0x80000);
+        check(load(0x51a8e0+16*i+8)==16 && load(0x51a8e0+16*i+12)==0);
+    }
+    check(load(0x51a900)==0 && load(0x45f1a8)==0);
+    bool bad_frame=false;
+    try { guest_frame(ram,ram_size-4); } catch (const std::out_of_range &) { bad_frame=true; }
+    check(bad_frame);
+    check(load(0x45f1b8)==1 && load(0x45f1bc)==2);
+    check(load(0x51a8e0)==0x1206000 && load(0x51a8f0)==0x1286000);
+    check(load(0x45f1ac)==0x1206000 && load(0x45f1b0)==0x1286000);
+    check(load(0x3f1f84)==0x124340 && load(0x3f1f80)==0x1183f8);
+    check(load(0x3f1f60)==224 && load(0x3f1f64)==640);
+    uint32_t frame=0x300;
+    std::memcpy(&c.r[4],&frame,4); invoke(0x124360);
+    check(word(c,2)==1 && load(frame)==guest_heap && load(frame+4)==0);
+    uint32_t bytes=65; std::memcpy(&c.r[4],&bytes,4); invoke(0x124340);
+    check(word(c,2)==guest_heap && load(0x45f1fc)==guest_heap+128);
+    bytes=0xffffffff; std::memcpy(&c.r[4],&bytes,4); invoke(0x124340);
+    check(word(c,2)==0 && load(0x45f1fc)==guest_heap+128);
+    bytes=0xa00000-128; std::memcpy(&c.r[4],&bytes,4); invoke(0x124340);
+    check(word(c,2)==guest_heap+128 && load(0x45f1fc)==0x1200000);
+    bytes=1; std::memcpy(&c.r[4],&bytes,4); invoke(0x124340); check(word(c,2)==0);
+    std::cout << "ABI checks OK: aliases, bounds, scalar return, callback isolation, memcpy, pow, guest FMS/TmpBuff/globals, allocation exhaustion, fail-closed init\n";
 }
 }
 int main(int argc, char **argv) {
@@ -90,6 +119,9 @@ int main(int argc, char **argv) {
             if (p.p_vaddr >= cvs2::recomp::ram_size ||
                 p.p_memsz > cvs2::recomp::ram_size-p.p_vaddr)
                 throw std::runtime_error("ELF segment outside RAM");
+            if (p.p_memsz && p.p_vaddr < cvs2::recomp::guest_heap+0x1700000 &&
+                uint64_t(p.p_vaddr)+p.p_memsz > cvs2::recomp::guest_heap)
+                throw std::runtime_error("ELF overlaps probe guest heap arena");
             auto dest = ram+p.p_vaddr;
             std::memset(dest, 0, p.p_memsz);
             std::memcpy(dest, elf.data()+p.p_offset, p.p_filesz);

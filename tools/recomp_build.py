@@ -30,7 +30,7 @@ def main():
     for directory in [upstream/'ps2xRuntime/include', upstream/'ps2xRuntime/src/lib/Kernel', upstream/'ps2xIOP/include',
                       build/'_deps/sse2neon-src', root/'port/recomp']:
         flags += ['-I', str(directory)]
-    sources = [root/'port/recomp'/n for n in ['override_abi.cpp', 'init_thunks.cpp', 'probe.cpp']]
+    sources = [root/'port/recomp'/n for n in ['override_abi.cpp', 'guest_bootstrap.cpp', 'init_thunks.cpp', 'probe.cpp']]
     entries = []
     forwarders = []
     if args.generated:
@@ -59,7 +59,7 @@ def main():
         cmd = ['c++', *flags, '-c', str(source), '-o', str(obj)]
         stamp = obj.with_suffix('.flags')
         signature = repr(flags)
-        dependencies = [source, root/'port/recomp/override_abi.h']
+        dependencies = [source, root/'port/recomp/override_abi.h', root/'port/recomp/guest_bootstrap.h']
         if (obj.exists() and stamp.exists() and stamp.read_text() == signature
                 and obj.stat().st_mtime >= max(p.stat().st_mtime for p in dependencies)):
             return str(obj)

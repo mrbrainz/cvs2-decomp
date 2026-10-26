@@ -774,3 +774,13 @@ and an 8-byte guest frame (fmsGetFrame 0x137120 stores pointer +0, index +4;
 fmsReleaseFrame 0x137140 reads them). Re-run the probe and log the next blocker,
 then expand the linked closure through the main loop toward 0x3583D0. Kernel,
 IRQ, asynchronous callbacks and FPU rounding remain unverified.
+
+Session 71r: partial flInitialize guest bootstrap now implements the FMS,
+sysmemmgr/descriptors and initial TmpBuff handles in guest RAM, plus verified
+640x224 default-mode scalar globals through original 0x1350F0. flAllocMemory
+and flGetFrame are implemented (8 implemented boundary adapters, 22 partial or
+unimplemented); no native malloc pointer crosses the ABI. Arena policy and
+assembly addresses are in recomp/ABI.md. flInitialize still fails explicitly
+at its sceSifInitRpc continuation 0x106648 (original call 0x1350EC); it does
+not return success. Remaining IOP/GS/framebuffer/render/audio/pad/IRQ work
+means milestone 1 is partial. TitleLogoDispInit 0x3583D0 remains unreached.

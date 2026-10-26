@@ -872,3 +872,93 @@ Other verified local examples: **pl00_sp41 0x1C4870** gates on **+0xB1** (load *
 Separately executing the unmodified **game_move_sub gate slice 0x193E40 onward** loads P/Q flags at **0x193E44/0x193E4C**, ORs them at **0x193E50**, and branches at **0x193E54**. Either nonzero byte reaches **0x193E88**, bypassing **stage_set_move (jal 0x193E5C)** and **Hitck_move(0x80) (jal 0x193E64, argument delay slot 0x193E68)**, plus the intervening Work_move calls. Both-zero reaches stage_set_move **0x2D53D0** and stops before that callee; the downstream Hitck_move call is verified statically, not executed by this slice. Neither this gate experiment nor the lifetime slices use Rnd/memset stubs. Full scheduler/frame behavior and natural entry into this move remain **UNVERIFIED**.
 
 **Verification/handoff.** Summary-only runs: `python3 -I try/session71_scan.py`, `python3 -I try/session71_prefix.py`, `python3 -I try/session71_target.py`, `python3 -I try/session71_lifetime.py`; assertions check all 51 lifetime snapshots and all four gate controls. Scratch logs/JSON stay under ignored try/. Milestone 1 commit **4df6a9e**; tools/check_commit.sh passes. No src/, PLW.txt or tools/ee_interp.py edits; no matching changes by this session (6,665 INCLUDE_ASM baseline unchanged by this work). Next: finish the 67 unresolved function-entry prefixes by executing real prerequisites with valid state, trace the natural input→move caller chain for a selected writer, then integrate full effect/animation calls before assigning frame durations. Direct-offset inventory does not exclude alias/overlapping writes.
+
+
+### Session 72: collision-off writer prerequisites (2026-10-26)
+
+**Milestone 1 — real prerequisites, synthetic state, no stubs.** `python3 -I try/session72_prereq.py` tests only Session 71's 67 unresolved candidates, allowing the candidate, **pl_char_move 0x1A3110**, and **char_set3 0x1A33C0**. No hooks, Rnd/memset substitutions, interpreter edits, src/ or PLW.txt edits. **41 additional distinct candidates reach their store and write 1 to synthetic W+0x1A4: 79 → 120 of 146; 26 remain UNVERIFIED setting prefixes.** The 297-store / 146-nonzero-register inventory remains static direct-offset evidence, not an alias/overlapping-write exclusion. Session 71's unresolved list above is historical; the tables below supersede its runtime status.
+
+State is explicit and structurally valid for these executed scalar paths, not a captured match: W=0x1000000, +0xB8 points to two mapped 20-byte synthetic records at W+0x1000; +0x174=W+0x2000 and +0x3A8=W+0x3000 provide mapped table bases. All other work bytes start zero except the selected +0xB0 or +0xB1=1 and +0xB2 countdown. Both records have duration 2, sound halfword +6=0xFFFF, otherwise zero apart from the next record's selected gate (+3 for B0, +2 for B1). This record construction is **not** evidence of natural character asset/move selection; gameplay validity beyond these accesses is UNVERIFIED.
+
+Two modes per gate: **hold** starts +0xB2=2; pl_char_move decrements it at **0x1A3134..0x1A3148**, takes the nonzero branch and returns via **0x1A31D4..0x1A31E8**, preserving B0/B1. **advance** starts +0xB2=1 and current record flags=0; it advances +0xB8 by 0x14 at **0x1A3150..0x1A3158**, then calls real char_set3 at **0x1A31BC**. char_set3 writes table pointers at **0x1A33E4/0x1A33FC**, copies next-record gates into B1/B0 at **0x1A3408/0x1A3414**, duration/flags at **0x1A3420/0x1A342C**, and takes the sound=-1 branch **0x1A3458 → 0x1A3468**, returning without calling pl_chr_tbl_sd. This is a real conditional path, no sound-call stub.
+
+**Execution scope.** 268 bounded runs (67 × two modes × two gates), limit 3000 scalar instructions each. **84 successful setting prefixes**, 42 per mode, cover 41 distinct candidates (one accepts both tested gates). In every successful run pl_char_move returns to its caller; in all 42 advance successes char_set3 also returns. Each successful writer trace stops immediately after its target store, so **setting function completion remains UNVERIFIED**. These are completed prerequisite callees inside bounded writer prefixes, not completed frames or natural dispatch. Every success asserts exact destination W+0x1A4 and value 1. Stub dependencies for every row: **none**.
+
+| Newly verified function (entry) | Store PC | Successful input byte(s)=1 (both modes) |
+|---|---|---|
+| pl00_spa1 (0x1c4f40) | 0x1c4f80 | 0xb0 |
+| pl01_sp41 (0x1c70f0) | 0x1c7138 | 0xb0 |
+| pl01_sp91 (0x1c7b10) | 0x1c7b4c | 0xb0 |
+| pl02_sp31 (0x1ca600) | 0x1ca640 | 0xb0 |
+| pl02_sp51 (0x1cacb0) | 0x1cacf0 | 0xb0 |
+| pl04_sp81 (0x1d0780) | 0x1d07b4 | 0xb1 |
+| pl06_sp61 (0x1d67e0) | 0x1d6820 | 0xb0 |
+| pl07_sp601 (0x1d9660) | 0x1d96a0 | 0xb1 |
+| pl07_sp71 (0x1d9a10) | 0x1d9a50 | 0xb0 |
+| pl08_sp63 (0x1dd050) | 0x1dd0b8 | 0xb0 |
+| pl08_sp81 (0x1ddd80) | 0x1dddc0 | 0xb0 |
+| pl08_sp91 (0x1de070) | 0x1de0b0 | 0xb0 |
+| pl0a_sp061 (0x1e3c90) | 0x1e3cd0 | 0xb0 |
+| pl0a_sp0b1 (0x1e5180) | 0x1e51c0 | 0xb0 |
+| pl0a_sp0e1 (0x1e5a50) | 0x1e5a90 | 0xb0 |
+| pl0b_sp71 (0x1e8350) | 0x1e8390 | 0xb0 |
+| pl0d_sp091 (0x1f0aa0) | 0x1f0af8 | 0xb0 |
+| pl0e_sp07005 (0x1f4f70) | 0x1f4fb0 | 0xb0 |
+| pl0e_sp0d1 (0x1f5910) | 0x1f5950 | 0xb0 |
+| pl0f_sp0a1 (0x1f9820) | 0x1f9860 | 0xb0 |
+| pl11_sp61 (0x201190) | 0x2011c0 | 0xb1 |
+| pl13_sp01 (0x2058f0) | 0x205930 | 0xb0 |
+| pl13_sp71 (0x206800) | 0x206840 | 0xb0 |
+| pl13_sp81 (0x207010) | 0x207050 | 0xb0 |
+| pl15_sp71 (0x20c8d0) | 0x20c910 | 0xb0 |
+| pl15_spa1 (0x20d380) | 0x20d3c0 | 0xb0 |
+| pl16_sp31 (0x20f8e0) | 0x20f91c | 0xb0 |
+| pl16_sp71 (0x20fff0) | 0x210030 | 0xb0 |
+| pl1b_sp71 (0x222380) | 0x2223c0 | 0xb1 |
+| pl1b_spa1 (0x222c80) | 0x222cb8 | 0xb0 |
+| pl1f_sp61 (0x22fce0) | 0x22fd10 | 0xb1 |
+| pl22_sp41 (0x237a40) | 0x237a80 | 0xb0 |
+| pl23_sp51 (0x23a890) | 0x23a8d0 | 0xb1 |
+| pl23_sp61 (0x23abd0) | 0x23ac10 | 0xb1 |
+| pl29_sp81 (0x24ec00) | 0x24ec40 | 0xb0 |
+| pl2d_sp091 (0x25bc30) | 0x25bc88 | 0xb0 |
+| pl2d_sp121 (0x25c900) | 0x25c940 | 0xb0 |
+| pl2f_sp01 (0x2630d0) | 0x263194 | 0xb0 |
+| pl2f_sp11 (0x263960) | 0x263a10 | 0xb0 |
+| pl2f_sp21 (0x263b90) | 0x263c04 | 0xb0, 0xb1 |
+| pl_mv0F1 (0x26c730) | 0x26c768 | 0xb0 |
+
+**Completed-function control.** `python3 -I try/session72_control.py` runs **pl_mv0F1 0x26C730** in hold/advance modes with gate 0/1 (four assertions pass). With B0=0 after the real prerequisite(s), branch **0x26C748 → 0x26C784** returns to the sentinel through **0x26C78C**: these two zero-gate executions complete the function and leave +0x1A4=0. With B0=1, store **0x26C768** writes 1, +7 increments at **0x26C764**, timer=0x1C is stored at **0x26C770**, then execution stops at actual **pl_oricom_ef 0x2C3770** (jal **0x26C774**); setting-path completion remains UNVERIFIED. Advance controls seed old B0=1 in both cases and next-record B0=0/1, proving the real char_set3 gate update can suppress/permit the setting path. No hooks/stubs in any control.
+
+**Concrete remaining blockers.** The following candidate stores are still only static evidence. “Returns without store” means these four tested inputs completed the function, not that no other input can set it. Boundary names/addresses are actual first unallowed PCs; no callees were substituted. Other state gates and natural prerequisites remain UNVERIFIED. Stub dependencies: none.
+
+| Candidate | Static store PC | Observed outcome across hold/advance B0/B1 controls |
+|---|---|---|
+| pl07_sp41 | 0x1d8b64 | returns without store |
+| pl08_sp7d | 0x1ddc90 | stops at land_pos_ck2 0x299e00 |
+| pl0c_sp61 | 0x1ecb04 | returns without store |
+| pl0c_sp71 | 0x1ed0b4 | returns without store |
+| pl12_sp51 | 0x203948 | returns without store |
+| pl12_sp61 | 0x203ba8 | returns without store |
+| pl14_sp31 | 0x208e38 | returns without store |
+| pl14_sp51 | 0x2092a4 | returns without store |
+| pl14_sp91 | 0x209e28 | returns without store |
+| pl15_sp81 | 0x20ceec | stops at pl_jump_sub 0x273dd0 |
+| pl17_sp91 | 0x212f8c | stops at combo_calc 0x298ac0; returns without store |
+| pl17_spa1 | 0x2139d8 | stops at combo_calc 0x298ac0; returns without store |
+| pl18_sp11 | 0x216328 | returns without store |
+| pl18_spa1 | 0x217af8 | returns without store |
+| pl19_sp71 | 0x21aa58 | returns without store |
+| pl19_sp91 | 0x21b648 | returns without store |
+| pl1a_sp31 | 0x21d6d8 | returns without store |
+| pl1a_spa1 | 0x21f108 | returns without store |
+| pl1e_spb1 | 0x22d108 | stops at pl_rate_add_y 0x299f60 |
+| pl20_sp71 | 0x2326b4 | returns without store |
+| pl20_sp81 | 0x2328d4 | returns without store |
+| pl26_sp71 | 0x245e0c | stops at pshl26_set 0x2b2080; returns without store |
+| pl26_sp74 | 0x24606c | stops at pshl26_set 0x2b2080; returns without store |
+| pl29_sp61 | 0x24e34c | stops at pl29_sp6_key_ck 0x24e640 |
+| pl2e_sp71 | 0x25f468 | returns without store |
+| pl2e_sp91 | 0x2600b8 | returns without store |
+
+**Verification / next.** Scratch scripts and JSON: try/session72_prereq.py/.json, try/session72_control.py/.json (run with python3 -I; summary output only). No unsupported-opcode or instruction-limit result is treated as success. No new full-frame/lifetime assertion; invocation counts remain distinct from frames. Usage 62% start, 66% after Milestone 1; Milestone 2 skipped because usage is not <60%. Next: inspect the returning-without-store candidates' additional gates, then execute a selected remaining prerequisite (e.g. land_pos_ck2 0x299E00 or pl_jump_sub 0x273DD0) with explicit mapped state; retain boundary stops until actual callees complete. Matching baseline remains 6,665 INCLUDE_ASM; this RE work changes none.

@@ -1,0 +1,9 @@
+#pragma once
+#include "override_abi.h"
+namespace cvs2::recomp {
+// Probe-owned arena: above ELF/BSS end 0x71A5A4, below stack 0x1FFF000.
+constexpr uint32_t guest_heap = 0x800000;
+void bootstrap_memory(uint8_t *ram);
+uint32_t guest_alloc(uint8_t *ram, uint32_t size);
+void guest_frame(uint8_t *ram, uint32_t frame);
+}

@@ -42,3 +42,33 @@ This is a direct-edge inventory, not a complete indirect-call closure.
 heap and mirror guest flPs2State/globals before it can safely call host semantics;
 the existing host flInitialize alone cannot do that. These are implementation
 blockers, not evidence that boot/title is working.
+
+## Guest memory bootstrap (session 71r, partial flInitialize)
+
+`guest_bootstrap.cpp` implements flInitialize's memory prefix and default-mode
+scalar globals through 0x1350F0, from the original assembly. The probe reserves
+0x800000..0x1F00000 for the 0x1700000-byte guest malloc replacement, above this
+ELF's BSS end 0x71A5A4 and below sp=0x1FFF000. ELF loads overlapping the arena
+are rejected. This is a probe arena policy, not the original malloc address.
+
+FMS at 0x45F1F0 has six 32-bit words: base, bottom0, top0, bottom, top,
+alignment (fmsInitialize 0x137040). The 0xD00000 system heap comes from the
+top, leaving 0xA00000 for bottom allocations. flAllocMemory and flGetFrame
+now operate on this guest state. Overflow-sized allocation requests fail with
+zero rather than wrapping; invalid/uninitialized FMS fails explicitly.
+
+mflInit 0x2D8B60 and plmemInit 0x137260 establish sysmemmgr 0x54A8E0,
+0x3000 descriptors at 0x51A8E0 and 16-byte alignment. The two initial
+0x80000-byte TmpBuff allocations use handles 1/2 with 16-byte descriptors
+(pointer,size,alignment,flags), as plmemRegisterAlign 0x137350 writes them.
+Flush 0x1244D0 selects handle 1. plmalloc/plfree are guest code addresses.
+Only scalar mode fields are mirrored to host flPs2State and flWidth/flHeight;
+TmpBuff pointers and handles remain solely in guest RAM. No host heap is created.
+Default original mode is 640x224 (not native shim's 640x448).
+
+**flInitialize remains incomplete and never returns success.** After this prefix
+it throws at the unimplemented sceSifInitRpc continuation 0x106648 (original
+JAL 0x1350EC). IOP, GS/framebuffer, later render globals, audio/pad and IRQ setup
+remain. This continuation is adapter progress, not execution of the original
+sceSifInitRpc body or evidence that main/title progressed. Generated direct
+tail-call forwarders remain required alongside runtime overrides.
