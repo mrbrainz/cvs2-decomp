@@ -40,7 +40,29 @@ void pls1a_set(s32 arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1a", free_set_0027FF30);
+#include "m2c.h"
+M2C_UNK pls1a_move(void *, s32);
+
+void free_set_0027FF30(s32 arg0, s32 arg1) {
+    s32 temp_a1;
+    void *temp_v0;
+
+    if ((temp_v0 = (void *) (Pull_work(0, 0, 0))) != 0) {
+        M2C_FIELD(temp_v0, M2C_UNK (**)(void *, s32), 0x10) = pls1a_move;
+        M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x24) = 2;
+    }
+    temp_a1 = arg1 & 0xFF;
+    if (temp_a1 == 5) {
+        pls1a_move(temp_v0, temp_a1);
+    }
+}
+
 
 INCLUDE_ASM("asm/nonmatchings/pls1a", pls1a_move);
 
