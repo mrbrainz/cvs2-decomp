@@ -94,3 +94,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pshl0e_01_set | 0x2A17F0 | matched | src/pshl0e_2A17F0.c; s84: assign_in_if MATCH alone but failed in TU with void* params; sibling pshl0e_00_set body (PLW *) renamed |
 | pshl0e_esj_set | 0x2A18A0 | matched | src/pshl0e_2A17F0.c; s84: same, from pshl0e_es_set |
 | pshl27_00_062 | 0x2B4F70 | matched | src/pshl27.c; s84: slt not sltu = `scroll_work[1] - 0xA00000` (0xFF600000 literal is unsigned); pshl27_char_set(wk, 0x1D) arg missing in draft |
+| pl0b_sp40 | 0x1E7C10 | matched | src/pl0b.c; s84: bltz needs `vel_y >= 0` (m2c wrote `> -1`, gives slti/bnez) |

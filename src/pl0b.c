@@ -610,7 +610,47 @@ void pl0b_sp4(PLW *wk) {
     pl0b_sp4_tbl__624[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_sp40);
+void pl0b_sp40(PLW *wk);
+void pl0b_sp40(PLW *wk) {
+    s32 saved_reg_s0;
+    s32 var_s0;
+    u8 temp_v1;
+
+    var_s0 = saved_reg_s0;
+    wk->step += 1;
+    super_add(wk, 4);
+    wk->unk_1B7 = 0;
+    if ((wk->vel_y >= 0) && ((wk->pos_y - wk->ground_y) > 0x28)) {
+        wk->acc_y = -0x2800;
+    }
+    temp_v1 = wk->unk_142;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        var_s0 = 0xC000;
+        break;
+    case 1:
+        var_s0 = 0x14000;
+        break;
+    case 2:
+        var_s0 = 0x1C000;
+        break;
+    }
+    if (wk->unk_022 < 0) {
+        wk->vel_x = wk->vel_x / 2;
+    }
+    if (wk->dir != 0) {
+        if (wk->vel_x < 0) {
+            var_s0 = -var_s0;
+            goto block_20;
+        }
+    } else if (wk->vel_x <= 0) {
+        var_s0 = -var_s0;
+block_20:;
+    }
+    wk->vel_x += var_s0;
+    wk->acc_x = 0;
+    pl_char_set(wk, 2, 0x2F);
+}
 
 void pl0b_sp41();
 void pl0b_sp41(PLW *wk) {
