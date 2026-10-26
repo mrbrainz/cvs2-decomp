@@ -80,7 +80,50 @@ s8 na_check(void);
 void CpSnd_na_vo_Req(s32 no, s32 kind);
 u32 Rnd(void);
 
-INCLUDE_ASM("asm/nonmatchings/dm", check);
+void dist_init(PLW *wk);
+void pshl_pshl_check(void);
+void pshl_pl_check(void);
+void player_check();
+void check(void) {
+    player_work[0].hit_atk = 0;
+    player_work[1].hit_atk = 0;
+    player_work[0].hit_from = 0;
+    player_work[1].hit_from = 0;
+    player_work[0].unk_15F = 0;
+    player_work[1].unk_15F = 0;
+    player_work[0].unk_17C[6] = 0;
+    player_work[1].unk_17C[6] = 0;
+    player_work[0].unk_250 = 0;
+    player_work[1].unk_250 = 0;
+    if (Sys->unk_12E[0] == 0) auto_grd_timer[0] = 0;
+    if (Sys->unk_12E[1] == 0) auto_grd_timer[1] = 0;
+    if ((u8)player_work[0].unk_1A3[1] == 0 && (u8)player_work[1].unk_1A3[1] == 0) {
+        if (Sys->unk_12E[0] == 2) auto_grd_timer[0] = 2;
+        if (Sys->unk_12E[1] == 2) auto_grd_timer[1] = 2;
+        if (auto_grd_timer[0]) auto_grd_timer[0]--;
+        if (auto_grd_timer[1]) auto_grd_timer[1]--;
+        dist_init(&player_work[0]);
+        dist_init(&player_work[1]);
+        pshl_pshl_check();
+        dist_init(&player_work[0]);
+        dist_init(&player_work[1]);
+        player_check();
+        dist_init(&player_work[0]);
+        dist_init(&player_work[1]);
+        pshl_pl_check();
+    }
+    if (Sys->unk_150) {
+        Sys->unk_150--;
+        return;
+    }
+    if (M2C_FIELD(Sys, s32 *, 0x120) == 300 && M2C_FIELD(Sys, s8 *, 0x115) == 0) {
+        Sys->unk_150 = 300;
+        if (Sys->unk_030 != 0x40 && player_work[0].unk_1F7 == 0 && player_work[1].unk_1F7 == 0 && na_check() == 1) {
+            CpSnd_na_vo_Req(0x8C, 8);
+        }
+    }
+}
+
 
 INCLUDE_ASM("asm/nonmatchings/dm", na_check);
 
