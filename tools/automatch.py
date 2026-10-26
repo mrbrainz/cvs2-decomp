@@ -1283,11 +1283,12 @@ def trim_call_args(code, fn, decl):
 
 
 def _switch_label_groups(lines):
+    label = re.compile(r'\s*(?:case -?\w+:|/\* fallthrough \*/)\s*$')
     i = 0
     while i < len(lines):
-        if re.match(r'\s*case -?\w+:\s*$', lines[i]) or re.match(r'\s*/\* fallthrough \*/', lines[i]):
+        if label.fullmatch(lines[i]):
             j = i
-            while j < len(lines) and (re.match(r'\s*case -?\w+:\s*$', lines[j]) or re.match(r'\s*/\* fallthrough \*/\s*$', lines[j])):
+            while j < len(lines) and label.fullmatch(lines[j]):
                 j += 1
             yield i, j
             i = j
@@ -1316,6 +1317,7 @@ def switch_sort_variants(code):
     b = re.sub(r'\n(\s*)break;\n(\s*)\}', lambda m: '\n' + m.group(2) + '}', a)
     yield b
     yield re.sub(r'\n(\s*)break;\n(\s*)\}', lambda m: '\n' + m.group(2) + '}', code)
+
 
 def ternary_flip_variants(code):
     """Session 66: invert zero tests while swapping ternary arms (best-of only)."""
