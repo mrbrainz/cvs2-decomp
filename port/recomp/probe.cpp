@@ -103,6 +103,11 @@ int main(int argc, char **argv) {
     try {
         PS2Runtime rt;
         if (!rt.memory().initialize()) throw std::runtime_error("RAM initialization failed");
+        // PS2Runtime::initialize() (window setup, not used here) binds GS/VU/IOP
+        // once. Unbound, the first GS stub binds lazily: sceGsResetGraph at
+        // 0x13527C ran syncCoreSubsystems() -> resetIop() after the IRX loads
+        // and dropped every IOP module, thread and RPC server (s77r, lldb).
+        if (!rt.syncCoreSubsystems()) throw std::runtime_error("core subsystem bind failed");
         auto ram = rt.memory().getRDRAM();
         abi_test(rt, ram);
         if (argc == 1) return 0;
@@ -160,6 +165,11 @@ int main(int argc, char **argv) {
         for (auto &t : snap.threads)
             std::cout << "  thread " << t.id << " pc 0x" << std::hex << t.pc << " ra 0x" << t.ra
                       << std::dec << " status " << int(t.status) << " wait " << int(t.waitReason) << '\n';
+        auto iop = rt.iopDebugSnapshot();
+        std::cout << "  iop cycles " << iop.emulatorCycles << " insns " << iop.emulatorInstructions
+                  << " modules " << iop.emulatorLoadedModules << " threads " << iop.emulatorThreads
+                  << " rpc servers " << iop.emulatorRpcServers << '\n';
+        for (auto &d : iop.diagnostics) std::cout << "  iop: " << d << '\n';
         std::cout << "title not reached\n";
         return watchdog ? 4 : 2;
     } catch (const cvs2::recomp::Unimplemented &e) {

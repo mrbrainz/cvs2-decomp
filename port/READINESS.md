@@ -843,3 +843,27 @@ it with a 20 s watchdog (exit 4, thread 1 pc 0x2F9300). CS_InitLoad and
 TitleLogoDispInit 0x3583D0 are not reached. No new indirect targets were needed.
 Next: find whether cri_adxi's RPC server thread runs in the IOP emulator
 (sceSifRegisterRpc 0x7D000000) or needs an HLE route; then rerun the probe.
+
+Session 77r (2026-10-26): the DTX_Init 0x2F92D8 bind loop was not a missing
+CRI server. The probe never called PS2Runtime::initialize() (it opens a
+window), so the runtime bound GS/VU/IOP lazily on the first GS stub:
+sceGsResetGraph (0x13527C, bootstrap_iop_gs) ran syncCoreSubsystems() ->
+resetIop() after all ten IRX loads and wiped every IOP module, thread and RPC
+server (lldb backtrace; snapshot before: 0 modules/threads/servers, 0 IOP
+instructions). The probe now calls rt.syncCoreSubsystems() right after RAM
+init. Result: 10 modules, 12 IOP threads, 5 RPC servers, ~700k IOP
+instructions; sceSifBindRpc(0x3AB280, 0x7D000000) succeeds on its first call
+and main passes DTX_Init/PS2RNA_Init. No HLE route and no PS2Recomp edits.
+The `[IOP/RPC trace:unhandled] sid=0x0 rpc=0x10` at 0x336A74 is
+SdrGetStateSend (from ps2TamsndInit 0x2EA134) calling sceSifCallRpc on
+GetStClientData 0x556490, which was never bound: SdrInit 0x336030 binds
+ClientData 0x5564C0 sid 0 first; sdr_initDev 0x335FA0 finds no server yet,
+SdrDelayThread (SetAlarm + SleepThread) cannot block inside the synchronous
+bootstrap_tail callback and returns < 0, so SdrInit returns -1 before the
+sid 1 bind (lldb: only two sceSifBindRpc calls, sid 0 and 0x7D000000).
+ps2TamsndInit ignores the result. Fix needs ps2TamsndInit on the thread's own
+context (another flInitialize split) or IOP time before it; charging one
+field of EE cycles before bootstrap_tail did not help (reverted).
+**New first blocker: missing indirect target SJUNI_PutChunk 0x2FEF48 from
+JALR 0x2FCE24 in ps2rna_init_psj 0x2FCC80** (watchdog exit 4, thread 1
+dormant at 0x2FEF48). Milestone 2 not started (usage gate).

@@ -93,3 +93,7 @@ does this at sceGsSyncV (`flinit_wait` / `flinit_resume` at 0x13575C).
 Synchronous `callback()` continues a child across checkpoint yields, but a
 callee that blocks is fatal. recomp_build registers every generated body at its
 `case 0x...u:` resume labels before entry points and install() overrides.
+The probe calls `rt.syncCoreSubsystems()` after RAM init (s77r): without it the
+first GS stub (sceGsResetGraph) binds lazily and resets the IOP after the IRX
+loads. Blocking SDK waits (SleepThread in SdrDelayThread) still fail inside
+synchronous callbacks such as bootstrap_tail.
