@@ -863,6 +863,59 @@ Session 33 follow-up (2026-10-25; investigation only):
   arms skip-at-current-PC on breakpoint pauses; SaveState.cpp PostLoadPrep resets
   skip state. This is relevant source evidence, NOT an explanation proven for
   the old 0x102590 bypass. SDK rewind harness remains retired. Docs-only checks.
+  Session 71c individual descriptor-watch SDL boundary comparison (claim 5fd9b2c):
+  fresh screenshot inspected the existing live pause BEFORE changes: PC 0x1359EC,
+  six original NOPs at 0x1359D4..E8, no temporary guards. No savestate was loaded
+  or created; this continues s70c's controlled-test run. Full provenance remains
+  UNVERIFIED. No PC rewind or SDK epilogue patch.
+  Inspected broad Write monitor via Edit: 0x36B080, size 0x14E0C,
+  Enable/Write/Log on, Read/Change off, empty condition. Disabled Enable only;
+  AX confirmed disabled row, and a final Edit independently confirmed Enable=off
+  before restoration. Other watches/probes were retained unchanged. Therefore
+  descriptor-address tests below have only the individual descriptor watch
+  overlapping their write intervals, not the historical overlapping watch SET.
+  Added fresh Execute guards 0x1359E4 and 0x135A00; Run from 0x1359EC stopped
+  at untouched NOP 0x1359E4 BEFORE any injected instruction was executed.
+  Harness used original NOPs only: 0x1359D4/D8 build at=0x37FE88;
+  0x1359DC LDL t0,offset(at); 0x1359E0 SDL t0,offset(at);
+  0x1359E4/E8 restore at=0x460000 and t0=0x80. Resume follows the existing
+  CSR wait-loop branch naturally. Live [0x37FE80,0x37FE90) inspected first.
+  Ordered tests, all DEBUGGER-INJECTED same-value operations, not game writers:
+  - Offset 2: nominal 0x37FE8A, written [0x37FE88,0x37FE8B), fully inside
+    descriptor watch [0x37F560,0x37FE8C). Run stopped PRE-STORE at 0x1359E0;
+    settled at=0x37FE88, t0 low64=0x80 (LDL preserved low bytes; loaded bytes
+    were zero), upper64=0. Resume stopped at successor guard 0x1359E4.
+  - Offset 6 at the same load/store PCs: nominal 0x37FE8E lies beyond end
+    0x37FE8C; written [0x37FE88,0x37FE8F) overlaps the watch. Run reached
+    validated successor 0x1359E4 without a captured store-PC stop. Settled
+    at=0x37FE88, t0 low64=0x0000004300000080, consistent with boundary RAM.
+  - Repeated offset 2 after offset 6: Run again stopped at 0x1359E0;
+    settled at=0x37FE88/t0 low64=0x80, upper64=0. Resume again reached
+    successor 0x1359E4. Thus pre-store stop and Resume/successor behavior were
+    reproduced for this individual watch and exact nominal-inside SDL.
+  Final descriptor Edit independently confirmed Memory 0x37F560 size 0x92C,
+  Enable/Write/Log on, Read/Change off, empty condition; cancelled unchanged.
+  This establishes individual descriptor-watch coverage ONLY for the two inside
+  trials. Outside-nominal overlap coverage remains UNVERIFIED; no negative-write
+  claim or proven emulator range-check bug. Orphan A/B individual coverage,
+  other aliases/widths, and general unaligned coverage remain UNVERIFIED.
+  Visible memory-row Hits stayed zero, including after positive stops; do not
+  use them as event counts. No padded monitor was introduced. The broad coverage
+  milestone did not pass, so the stretch queue provenance trace was not started.
+  Cleanup: from final 0x1359E4, two Step Into actions executed scratch restoration
+  and reached 0x1359EC. Screenshot confirmed at=0x460000/t0=0x80 (upper lanes
+  zero), all six original NOPs restored, E4/0x135A00 guards removed. Re-enabled
+  the broad monitor through its inspected Edit dialog; final screenshot shows
+  its checked row and all original five Write watches/three Execute probes.
+  Boundary RAM matched the pre-test view. Assembly history may remain; timing
+  includes tests. No new root/slot/owner, host wiring or raw-byte artifact.
+  One automatic approval rejection misread the handoff's Restore/Assemble menu
+  order as a patching prerequisite. Cancelled the dialog, independently inspected
+  0x1359D8 as original NOP, then the bounded edit was accepted; no test escaped.
+  Next: validate a separately labelled padded monitor for the exact outside SDL,
+  and individual orphan A/B controls before relying on their coverage. Ordered
+  selection/insertion/dequeue/start and executed orphan ownership remain absent.
+  Docs-only diff/check_commit verification; no shim tests; INCLUDE_ASM 6658 (+0).
   `flInitialize` 0x1352B8..0x1352E8 passes ztest=3 and zpsm from flPs2State+0x20 to
   sceGsSetDefDBuffDc. Its context-1/2 builders receive the same buffer arguments
   (0x101E98..0x101F04); sceGsSetDefDrawEnv2 0x101BE8..0x101C64 writes FRAME_2/ZBUF_2.
