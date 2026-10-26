@@ -37,6 +37,15 @@ void contract_oshi_move(void) { log_event(OSHI); if (middle_sys >= 0) Sys->unk_0
 void contract_check(void) { log_event(CHECK); check_pt = palette_timer; }
 void contract_plt_move(void) { log_event(PLT); }
 void contract_ScrollMainMove(void) { log_event(SCROLL); scroll_pt = palette_timer; }
+/* Session 70p: real ScrollMainMove 0x2C0CD0 tail-calls scr_main_jmp__38[scroll_work[0]](scroll_work);
+   0x3957D8 = {scr_init, scr_main, scr_exit}. Host doubles log SCROLL + entry index + argument. */
+extern u8 scroll_work[];
+static int scr_entry, scr_arg_ok;
+static void scr_double(int i, void *arg) { log_event(SCROLL); scroll_pt = palette_timer; scr_entry = i; scr_arg_ok = arg == scroll_work; }
+static void scr_init_double(void *a) { scr_double(0, a); }
+static void scr_main_double(void *a) { scr_double(1, a); }
+static void scr_exit_double(void *a) { scr_double(2, a); }
+void (*scr_main_jmp__38[3])(void *) = { scr_init_double, scr_main_double, scr_exit_double };
 void contract_camera_move(s32 mode) { log_event(CAMERA); camera_arg = mode; }
 void contract_fog_move(void) {
     log_event(FOG);
@@ -190,7 +199,8 @@ void port_test_serifu_real(int *checks, int *fails) {
         countdown_seen = c == 2;
         fixture.unk_030 = 0x60; fixture.unk_152[0] = 1; fixture.unk_03B[0xB] = a ? 5 : 4;
         player_work[0].unk_1A3[1] = b;
-        memset(ColorRam, 0, 0x300); memset(plt_ctr_work, 0, 8); palette_timer = 100; check_pt = scroll_pt = -1;
+        memset(ColorRam, 0, 0x300); memset(plt_ctr_work, 0, 8); palette_timer = 100; check_pt = scroll_pt = -1; scr_entry = -1; scr_arg_ok = 0;
+        scroll_work[0] = (u8)(a + b); /* entry 0..2 */
         plt_ctr_work[0] = 9; plt_ctr_work[4] = 7;
         for (chain = 0; chain < 2; ++chain) {
             PLW *w = &player_work[chain];
@@ -221,6 +231,7 @@ void port_test_serifu_real(int *checks, int *fails) {
             verify(plt_slot_clear(2) && plt_slot_clear(6), "Sys-gated tick: no ColorRam write", scenario, checks, fails);
         } else {
             verify(palette_timer == 101 && check_pt == 100 && scroll_pt == 101, "real plt_move between check and ScrollMainMove, palette_timer +1", scenario, checks, fails);
+            verify(scr_entry == a + b && scr_arg_ok, "real ScrollMainMove: scr_main_jmp__38[scroll_work[0]](scroll_work)", scenario, checks, fails);
             verify(plt_ctr_work[1] == 9 && plt_ctr_work[5] == 7 && plt_ctr_work[3] == 1 && plt_ctr_work[0] == 1, "P0 ungated: ctr copy, col 1", scenario, checks, fails);
             verify(plt_slot_ok(2, 0, 1), "P0 ungated: ColorRam[2] = set_col(pal0, col 1) | 0x8000", scenario, checks, fails);
             verify(b ? plt_ctr_work[7] == 0 && plt_ctr_work[4] == 7 && plt_slot_clear(6) : plt_ctr_work[7] == 2 && plt_ctr_work[4] == 2 && plt_slot_ok(6, 1, 2),
@@ -230,5 +241,5 @@ void port_test_serifu_real(int *checks, int *fails) {
     }
     port_work_reset();
     Sys = saved_sys; memcpy(player_work,saved_players,sizeof(saved_players));
-    printf("serifu real: %d scenarios, %d checks (SerifuMove/screen_fade_ck real; serifu_move_sub double)\n",scenario,*checks-before);
+    printf("serifu real: %d scenarios, %d checks (SerifuMove/screen_fade_ck/ScrollMainMove real; serifu_move_sub, scr_* doubles)\n",scenario,*checks-before);
 }
