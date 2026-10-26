@@ -36,6 +36,7 @@ static void fixture(void) {
     memset(ColorRam, 0, 0x300);
     memset(plt_ctr_work, 0, 8);
     palette_timer = 100;
+    calc_calls = set_calls = 0;
     for (i = 0; i < 2; i++) {
         PLW *wk = &player_work[i];
         for (j = 0; j < (int)sizeof(pal[i]); j += 2) *(u16 *)&pal[i][j] = (u16)(0x0100 * (i + 1) + j);

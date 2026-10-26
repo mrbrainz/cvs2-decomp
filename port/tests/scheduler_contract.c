@@ -5,6 +5,7 @@
 #include <string.h>
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 
 void game_move_sub(void);
 void game_move_sub_serifu_real(void), SerifuMove(void);
@@ -14,7 +15,8 @@ extern s16 port_work_chain_ctr[];
 extern PLW *port_work_chain_top[];
 
 enum { PLAYER=10, OSHI, CHECK, PLT, SCROLL, CAMERA, FOG, STAGE, HIT, TIMER, SERIFU, SUB0, SUB1 };
-static int events[64], n, bad, camera_arg, hit_arg, countdown_seen;
+static int events[64], n, bad, camera_arg, hit_arg, countdown_seen, check_pt, scroll_pt;
+extern s32 palette_timer;
 /* -1 means preserve; mutation sites use native struct members. */
 static int player_sys, middle_sys, fog_p0, fog_p1, stage_gate, hit_gate, work_gate;
 static void log_event(int e) {
@@ -32,9 +34,9 @@ void contract_player_move(void) {
     if (player_sys >= 0) Sys->unk_03B[0xE9] = player_sys;
 }
 void contract_oshi_move(void) { log_event(OSHI); if (middle_sys >= 0) Sys->unk_03B[0xE9] = middle_sys; }
-void contract_check(void) { log_event(CHECK); }
+void contract_check(void) { log_event(CHECK); check_pt = palette_timer; }
 void contract_plt_move(void) { log_event(PLT); }
-void contract_ScrollMainMove(void) { log_event(SCROLL); }
+void contract_ScrollMainMove(void) { log_event(SCROLL); scroll_pt = palette_timer; }
 void contract_camera_move(s32 mode) { log_event(CAMERA); camera_arg = mode; }
 void contract_fog_move(void) {
     log_event(FOG);
@@ -128,6 +130,26 @@ void port_test_scheduler_contract(int *checks, int *fails) {
 s8 CS_Pause_Work[16];
 s32 ScreenWork[8];
 void contract_serifu_move_sub(s32 side) { log_event(side == 0 ? SUB0 : side == 1 ? SUB1 : -1); }
+/* Session 66q: plt_move (0x29A0D0) real in the scheduler copy; set_29A050.o + plt_test.c tables.
+   0x29A0D0: palette_timer += 1; per player ctr[548*4+1] = ctr[548*4]; colour only when
+   wk->unk_002 != 0 and (u8)opp+0x1A4 == 0. Player 0 is never gated (opp = P1, +0x1A4 = 0);
+   player 1 is gated when P0's +0x1A4 (the scheduler's player gate b) is set. */
+typedef struct { u16 col; s8 set_type; s8 calc_type; } PT_STATUS_COL;
+extern PT_STATUS_COL status_col_tbl[14];
+extern s8 plt_ctr_work[8];
+extern u8 ColorRam[];
+static CHAR_DATA sched_cd[2];
+static u8 sched_pal[2][8 * 0xC0 + 0x40];
+static int plt_slot_ok(int prio, int i, int col) {
+    PT_STATUS_COL e = status_col_tbl[col];
+    u16 arg = e.calc_type == 0 ? e.col : (u16)(0x1100 + col);
+    u8 *d = ColorRam + prio * 0x30;
+    int k, ok = d[8] == 1 && *(u16 *)(d + 0x10) == 0;
+    for (k = 1; k < 16; k++)
+        ok = ok && *(u16 *)(d + 0x10 + k * 2) == (u16)(((*(u16 *)&sched_pal[i][k * 2] ^ arg) + e.set_type) | 0x8000);
+    return ok;
+}
+static int plt_slot_clear(int prio) { int k, ok = 1; for (k = 0; k < 0x30; k++) ok = ok && ColorRam[prio * 0x30 + k] == 0; return ok; }
 
 void port_test_serifu_real(int *checks, int *fails) {
     /* Gates (0x3426E0..): Sys+0x30==0x60, CS_Pause_Work[0]==0, ScreenWork[3]==0,
@@ -168,6 +190,16 @@ void port_test_serifu_real(int *checks, int *fails) {
         countdown_seen = c == 2;
         fixture.unk_030 = 0x60; fixture.unk_152[0] = 1; fixture.unk_03B[0xB] = a ? 5 : 4;
         player_work[0].unk_1A3[1] = b;
+        memset(ColorRam, 0, 0x300); memset(plt_ctr_work, 0, 8); palette_timer = 100; check_pt = scroll_pt = -1;
+        plt_ctr_work[0] = 9; plt_ctr_work[4] = 7;
+        for (chain = 0; chain < 2; ++chain) {
+            PLW *w = &player_work[chain];
+            int j;
+            for (j = 0; j < (int)sizeof(sched_pal[chain]); j += 2) *(u16 *)&sched_pal[chain][j] = (u16)(0x0100 * (chain + 1) + j);
+            sched_cd[chain].unk_00[2] = sched_pal[chain];
+            w->cd = &sched_cd[chain]; w->unk_548 = chain; w->disp_prio = 2 + chain * 4; w->unk_001 = 1; w->unk_002 = 1;
+            M2C_FIELD(w, u8 *, 0x18A) = chain + 1;
+        }
         player_sys = middle_sys = fog_p0 = fog_p1 = stage_gate = hit_gate = work_gate = -1;
         port_work_reset();
         for(chain=0;chain<10;++chain) {
@@ -180,9 +212,20 @@ void port_test_serifu_real(int *checks, int *fails) {
         expected_n = a ? 3 : 1;
         ok = !bad && n >= expected_n && !memcmp(events + n - expected_n, open_tail, expected_n*sizeof(int));
         if (c == 2) ok = ok && n == 5 + expected_n - 1 && !memcmp(events, sys_trace, sizeof(sys_trace));
-        else ok = ok && n == (b ? 12 : 17) + expected_n - 1;
-        for (chain = 0; chain < n; ++chain) ok = ok && events[chain] != FOG;
-        verify(ok && player_work[0].unk_1A3[1] == b && player_work[1].unk_1A3[1] == 0, "scheduler with real fog_move/SerifuMove: order, no fog writes", scenario, checks, fails);
+        else ok = ok && n == (b ? 11 : 16) + expected_n - 1;
+        for (chain = 0; chain < n; ++chain) ok = ok && events[chain] != FOG && events[chain] != PLT;
+        verify(ok && player_work[0].unk_1A3[1] == b && player_work[1].unk_1A3[1] == 0, "scheduler with real fog_move/plt_move/SerifuMove: order, no fog writes", scenario, checks, fails);
+        if (c == 2) {
+            verify(palette_timer == 100 && check_pt == -1 && scroll_pt == -1 && plt_ctr_work[1] == 0 && plt_ctr_work[5] == 0,
+                   "Sys-gated tick skips real plt_move", scenario, checks, fails);
+            verify(plt_slot_clear(2) && plt_slot_clear(6), "Sys-gated tick: no ColorRam write", scenario, checks, fails);
+        } else {
+            verify(palette_timer == 101 && check_pt == 100 && scroll_pt == 101, "real plt_move between check and ScrollMainMove, palette_timer +1", scenario, checks, fails);
+            verify(plt_ctr_work[1] == 9 && plt_ctr_work[5] == 7 && plt_ctr_work[3] == 1 && plt_ctr_work[0] == 1, "P0 ungated: ctr copy, col 1", scenario, checks, fails);
+            verify(plt_slot_ok(2, 0, 1), "P0 ungated: ColorRam[2] = set_col(pal0, col 1) | 0x8000", scenario, checks, fails);
+            verify(b ? plt_ctr_work[7] == 0 && plt_ctr_work[4] == 7 && plt_slot_clear(6) : plt_ctr_work[7] == 2 && plt_ctr_work[4] == 2 && plt_slot_ok(6, 1, 2),
+                   "P1 gated by P0 +0x1A4: no colour; ungated: col 2 in ColorRam[6]", scenario, checks, fails);
+        }
         ++scenario;
     }
     port_work_reset();

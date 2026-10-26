@@ -631,6 +631,20 @@ Smallest executable milestone proposed (not implemented):
   clear, dual-palette id 0x2A with pal > 7. slicetest 6,634 -> **6,668/6,668**. A scratch fault
   (|0x4000 instead of |0x8000) fails 4 checks. plt_move is not yet called from the scheduler copy.
 
+### Session 66q: plt_move real in the scheduler copy (2026-10-26)
+- `game_move_sub_serifu_real` now has three real direct callees: plt_move (linked from set_29A050.o,
+  no extraction, no duplicate symbol), fog_move and SerifuMove. Eight direct doubles remain.
+- The 12 scheduler scenarios now load a two-player palette fixture (unk_002 = 1, 0x18A = 1 / 2,
+  disp_prio 2 / 6, plt_ctr_work[0]/[4] = 9/7, palette_timer 100) and check, per 0x29A0D0: no PLT
+  event, ungated trace lengths one shorter; palette_timer is 100 at check() and 101 at
+  ScrollMainMove (runs at its game_move_sub slot, +1 per frame); Sys-gated ticks skip it (timer,
+  ctr, ColorRam untouched). P0 (never gated) gets the ctr copy, col 1 and ColorRam[2] =
+  set_col(pal0, col 1) | 0x8000; P1 is gated by P0's +0x1A4 (the scheduler's player gate):
+  no colour when set, else col 2 in ColorRam[6].
+- plt_test.c resets its set/calc call counters in its fixture (they now carry over from the
+  scheduler run). slicetest 6,668 -> **6,708/6,708**. Scratch fault (opp +0x1A4 gate dropped in the
+  native set_29A050.c copy) fails 5 checks (4 scheduler, 1 plt_test). Still orchestration only.
+
 ## 7. Static recomp survey (2026-10-25, session 67, read-only)
 
 Method: `mipsel-linux-gnu-objdump -d -m mips:5900 -M no-aliases build/SLUS_202.46.elf` (the byte-identical

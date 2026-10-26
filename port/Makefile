@@ -184,13 +184,13 @@ $(BUILD)/native/scheduler_matched.c: ../src/body.c tools/scheduler_source.py
 $(BUILD)/native/scheduler_matched.o: $(BUILD)/native/scheduler_matched.c $(NATIVE_INC)/plw_offmap.c
 	$(CC) $(NATIVE_CFLAGS) -c $< -o $@
 
-# Session 61p/q: same scheduler with SerifuMove and fog_move real (matched src/serifu.c +
+# Session 61p/q/66q: same scheduler with SerifuMove, fog_move and plt_move real (plt_move links set_29A050.o) (matched src/serifu.c +
 # screen_fade_ck); serifu_move_sub stays an explicit double (asm hole).
 # Keep generated sources/objects (make otherwise deletes them as intermediates).
 .SECONDARY: $(BUILD)/native/scheduler_serifu.c $(BUILD)/native/serifu_real.c $(BUILD)/native/scheduler_serifu.o $(BUILD)/native/serifu_real.o
 $(BUILD)/native/scheduler_serifu.c: ../src/body.c tools/scheduler_source.py Makefile
 	@mkdir -p $(dir $@)
-	$(PY) tools/scheduler_source.py $< $@ SerifuMove,fog_move game_move_sub_serifu_real
+	$(PY) tools/scheduler_source.py $< $@ SerifuMove,fog_move,plt_move game_move_sub_serifu_real
 
 $(BUILD)/native/serifu_real.c: ../src/serifu.c ../src/screen.c ../src/em_190AB0.c tools/fn_source.py Makefile
 	@mkdir -p $(dir $@)
