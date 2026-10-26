@@ -14,7 +14,10 @@ void draw_ambience_set(void) {
     flSetRenderState(0xE, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_bilinear_set);
+s32 draw_bilinear_set(s32 arg0);
+s32 draw_bilinear_set(s32 arg0) {
+    return flSetRenderState(0x61, (arg0 != 0) ? 0 : 0x10000);
+}
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cpSetTrnslMode);
 

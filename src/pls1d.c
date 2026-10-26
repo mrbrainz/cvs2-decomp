@@ -85,7 +85,17 @@ void pls1d_mov0(PLW *wk) {
     pls1d_mv0_jmp_tbl__75[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1d", pls1d_mv0_00);
+void pls1d_mv0_00(PLW *wk);
+void pls1d_mv0_00(PLW *wk) {
+    ef_char_move();
+    if (wk->frm_02 != 0) {
+        wk->unk_005 += 1;
+        wk->vel_x = (wk->dir != 0) ? 0x4400 : -0x4400;
+        wk->acc_x = 0;
+        wk->vel_y = -0x2C00;
+        wk->acc_y = -0x580;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls1d", pls1d_mv0_01);
 

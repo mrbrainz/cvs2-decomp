@@ -39,7 +39,24 @@ void pl01_win1(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl01", pl01_win2);
+void pl01_win2(PLW *wk);
+void pl01_win2(PLW *wk) {
+    u8 temp_v1;
+
+    wk->step += 1;
+    temp_v1 = wk->unk_1D9;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+    case 3:
+        pl_speech(wk, 4);
+        break;
+    case 2:
+    case 5:
+        pl_speech(wk, 5);
+        break;
+    }
+    pl_char_set(wk, 0, wk->unk_1D9 + 0x2C);
+}
 
 void pl01_win3(PLW *wk) {
     score_wait_wait(wk);

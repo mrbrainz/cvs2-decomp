@@ -1161,7 +1161,28 @@ block_11:;
 
 INCLUDE_ASM("asm/nonmatchings/pl17", em17_spa6);
 
-INCLUDE_ASM("asm/nonmatchings/pl17", em17_spa7);
+void em17_spa7(PLW *wk);
+void em17_spa7(PLW *wk) {
+    s16 temp_v1;
+    s8 temp_a0;
+
+    pl_char_move(wk);
+    temp_v1 = wk->timer2 - 1;
+    wk->timer2 = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        wk->step += 1;
+        pl_char_set(wk, 2, 0x3B);
+        temp_a0 = wk->unk_020;
+        switch (temp_a0) {                          /* irregular */
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+            wk->timer2 = 0x19;
+            break;
+        }
+    }
+}
 
 extern void (*pl17_spa_tbl__967[])();
 void pl17_spa();

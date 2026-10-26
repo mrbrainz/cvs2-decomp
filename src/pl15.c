@@ -52,7 +52,39 @@ void pl15_appear(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl15", pl15_appear0);
 
-INCLUDE_ASM("asm/nonmatchings/pl15", pl15_appear1);
+void pl15_appear1(PLW *wk);
+void pl15_appear1(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_a1;
+
+    temp_s0 = wk->opp;
+    if (Sys->unk_13F[3] == 0) {
+        if ((s8) wk->frm_flags < 0) {
+            wk->unk_004 = 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+            wk->unk_1B4[0] = 0;
+            pl_char_set(wk, 0, 0);
+            return;
+        }
+        pl_char_move(wk);
+        temp_a1 = wk->frm_03;
+        if (temp_a1 == 1) {
+            if (temp_s0->unk_001 == 0x15) {
+                pl_speech(wk, (wk->unk_548 == 0) ? 0 : 6);
+                goto block_10;
+            }
+            goto block_7;
+        }
+block_7:
+        if ((temp_a1 == 2) && (temp_s0->unk_001 == 0x27)) {
+            CpSnd_pl_vo_Req(wk, 0x10);
+block_10:
+            wk->frm_03 = 0;
+        }
+    }
+}
 
 extern void (*pl15_nk_tbl__117[])();
 extern void (*pl15_np_tbl__116[2])();

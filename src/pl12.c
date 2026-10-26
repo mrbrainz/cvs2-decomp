@@ -883,7 +883,15 @@ void pl12_sp8(PLW *wk) {
     pl12_sp8_tbl__670[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp80);
+void pl12_sp80(PLW *wk);
+void pl12_sp80(PLW *wk) {
+    s32 temp_s0;
+
+    wk->step += 1;
+    temp_s0 = (wk->unk_142 == 0) ? 2 : 3;
+    super_add(wk, 4);
+    pl_char_set(wk, 2, temp_s0);
+}
 
 void pl12_sp81();
 void pl12_sp81(PLW *wk) {
