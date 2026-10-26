@@ -988,3 +988,31 @@ watchdog thread starts; UNVERIFIED which build difference caused it).
 - Probe (40 s, pad 150:4000:4, disc ELF): make exit 2, probe exit 4, 155 flips
   (frames stop at 155: main is dormant on the missing target), blocker JR at
   0x2D62E8 (in demo_adx) -> 0x2D62F0 (demo_adx00). TitleLogoDispInit not reached.
+
+Session 84r (2026-10-26): **MainDemo runs demo_adx and the rank demo; no
+missing target in 40 s.** The JR at 0x2D62E8 is demo_adx's tail call through
+demo_adx_jmp__124 0x3F17F0 (`demo_adx_jmp__124[Sys+2]()`, src/demo.c), entries
+demo_adx00 0x2D62F0 / demo_adx01 0x2D6390, both added with that source.
+- INDIRECT (source in each comment): Pull_work_end/top/next (0x2D820C),
+  screen_fade_in/out (0x2C0934), draw_screen (0x2D7CF4), draw_dm00 (0x2D7C04),
+  demo_spr_work_move, sel_item00, dm08_mv (0x2D8130), demo_rank (0x2D5CD4),
+  rank_demo00/01 (0x2BEF44), the full dm08 tables (dm08_id_jmp__254 0x384AD0
+  via JR 0x16B1C8; dm08_id00..03 init/move via JR at idNN+0x14),
+  flPS2AddMatrix_0000..0019 (flExecuteClay JALR 0x12A0F8, pointer from clay
+  record +0x40 -> +0x10), ADX/SJ: SJUNI_UngetChunk, SJUNI_GetNumData,
+  adxsjd_get_wr, adxb_DefAddWr.
+- GUEST_FLIB (asm-checked: no hardware addresses; COP2 only in flmatMul33,
+  VU0 macro ops as in 42 already-generated sceVu0* bodies): flRelease
+  Palette/TextureHandle + flPS2DmaTerminate; flGetRenderState/GetClearColor;
+  flCreate/ReleaseClayHandle subtree; flReleaseFrame (-> fmsReleaseFrame on
+  flFMS, the layout host guest_frame writes); flCreate/ReleaseInitMotion
+  SetHandle; flGetHierarchy/Num/Data; flExecuteClay subtree + AddMatrix
+  callees; flmat* builders + flSinCos; flUpdateSSPalette. Their throwing
+  init_thunks.cpp overrides were removed (left: BMP/PIC texture loaders).
+  VU1 execution of the queued clay packets in PS2Recomp UNVERIFIED.
+- 1215 guest bodies, 12 boundary forwarders (was 1048 / 23).
+- Probe (40 s, pad 150:4000:4, disc ELF): make exit 2, probe exit 4
+  (watchdog), 609 flips (~12/s, still rising), Sys bytes 1 1 1 0 (MainDemo
+  state 1 = demo_rank, rank_demo01). No blocker; TitleLogoDispInit 0x3583D0
+  not reached in 40 s (UNVERIFIED whether the attract loop or a Start press
+  leads there).

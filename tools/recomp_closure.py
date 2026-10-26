@@ -27,6 +27,73 @@ FLINIT_CALLEES = [0x106648, 0x10AC30, 0x10CD88, 0x10D260, 0x10BE30, 0x10BDF8,
 # Indirect (JALR) targets observed by the s74r probe, source -> target. Evidence only
 # for this init path; not a complete indirect closure.
 INDIRECT = {
+    0x2FEDA0: 0x2FDA20,  # SJUNI_GetNumData (s84r loop)
+    0x2EBC88: 0x2EC6FC,  # adxb_DefAddWr (s84r loop)
+    0x2F1F18: 0x2EC694,  # adxsjd_get_wr (s84r loop)
+    0x2FF0B0: 0x2F88EC,  # SJUNI_UngetChunk (s84r loop)
+    0x2D8370: 0x2D820C,  # Pull_work_next (s84r loop)
+    0x2BF120: 0x2BEF44,  # rank_demo01 (s84r loop)
+    0x12AFE0: 0x12A0F8,  # flPS2AddMatrix_0000: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x12B400: 0x12A0F8,  # flPS2AddMatrix_0001: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x12B850: 0x12A0F8,  # flPS2AddMatrix_0002: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x12BDB0: 0x12A0F8,  # flPS2AddMatrix_0003: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x12C2B0: 0x12A0F8,  # flPS2AddMatrix_0005: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x12C4E0: 0x12A0F8,  # flPS2AddMatrix_0006: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x12C930: 0x12A0F8,  # flPS2AddMatrix_0007: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x12CB90: 0x12A0F8,  # flPS2AddMatrix_0008: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x12D020: 0x12A0F8,  # flPS2AddMatrix_0009: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x12D2D0: 0x12A0F8,  # flPS2AddMatrix_000A: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x12D790: 0x12A0F8,  # flPS2AddMatrix_000B: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x12DA70: 0x12A0F8,  # flPS2AddMatrix_000C: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x12DCB0: 0x12A0F8,  # flPS2AddMatrix_000D: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x12E000: 0x12A0F8,  # flPS2AddMatrix_000E: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x12E550: 0x12A0F8,  # flPS2AddMatrix_000F: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x12E8C0: 0x12A0F8,  # flPS2AddMatrix_0010: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x12EE40: 0x12A0F8,  # flPS2AddMatrix_0011: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x12F1E0: 0x12A0F8,  # flPS2AddMatrix_0012: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x12F7B0: 0x12A0F8,  # flPS2AddMatrix_0013: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x12FB90: 0x12A0F8,  # flPS2AddMatrix_0014: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x130190: 0x12A0F8,  # flPS2AddMatrix_0015: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x1305A0: 0x12A0F8,  # flPS2AddMatrix_0016: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x130950: 0x12A0F8,  # flPS2AddMatrix_0017: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x130D70: 0x12A0F8,  # flPS2AddMatrix_0018: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x1311A0: 0x12A0F8,  # flPS2AddMatrix_0019: flExecuteClay JALR via clay+0x40->+0x10 (s84r)
+    0x16B210: 0x16B1C8,  # dm08_id_jmp__254 0x384AD0 entry (dm08_mv JR, s84r)
+    0x16B720: 0x16B1C8,  # dm08_id_jmp__254 0x384AD0 entry (dm08_mv JR, s84r)
+    0x16B900: 0x16B1C8,  # dm08_id_jmp__254 0x384AD0 entry (dm08_mv JR, s84r)
+    0x16B9F0: 0x16B1C8,  # dm08_id_jmp__254 0x384AD0 entry (dm08_mv JR, s84r)
+    0x16BA90: 0x16B1C8,  # dm08_id_jmp__254 0x384AD0 entry (dm08_mv JR, s84r)
+    0x16BAD0: 0x16B1C8,  # dm08_id_jmp__254 0x384AD0 entry (dm08_mv JR, s84r)
+    0x16BBF0: 0x16B1C8,  # dm08_id_jmp__254 0x384AD0 entry (dm08_mv JR, s84r)
+    0x16BCA0: 0x16B1C8,  # dm08_id_jmp__254 0x384AD0 entry (dm08_mv JR, s84r)
+    0x16C000: 0x16B1C8,  # dm08_id_jmp__254 0x384AD0 entry (dm08_mv JR, s84r)
+    0x16C160: 0x16B1C8,  # dm08_id_jmp__254 0x384AD0 entry (dm08_mv JR, s84r)
+    0x16C2A0: 0x16B1C8,  # dm08_id_jmp__254 0x384AD0 entry (dm08_mv JR, s84r)
+    0x16B200: 0x16B1E4,  # dm08_id00_jmp[1] (dispatcher JR at +0x14, s84r)
+    0x16B230: 0x16B224,  # dm08_id01_jmp[0] (dispatcher JR at +0x14, s84r)
+    0x16B270: 0x16B224,  # dm08_id01_jmp[1] (dispatcher JR at +0x14, s84r)
+    0x16B2E0: 0x16B294,  # dm08_id02_jmp[1] (dispatcher JR at +0x14, s84r)
+    0x16B570: 0x16B494,  # dm08_id03_jmp[1] (dispatcher JR at +0x14, s84r)
+    0x16B1F0: 0x16B1E4,  # dm08_id00_init (s84r loop)
+    0x16B1D0: 0x16B1C8,  # dm08_id00 (s84r loop)
+    0x16B2A0: 0x16B294,  # dm08_id02_init (s84r loop)
+    0x16B280: 0x16B1C8,  # dm08_id02 (s84r loop)
+    0x16B510: 0x16B494,  # dm08_id03_init (s84r loop)
+    0x16B480: 0x16B1C8,  # dm08_id03 (s84r loop)
+    0x16C380: 0x16B1C8,  # dm08_id0e (s84r loop)
+    0x16B1B0: 0x2D8130,  # dm08_mv (s84r loop)
+    0x1B9CC0: 0x2D8130,  # sel_item00 (s84r loop)
+    0x2D8240: 0x2D820C,  # Pull_work_top (s84r loop)
+    0x2BEF70: 0x2BEF44,  # rank_demo00 (s84r loop)
+    0x2D6230: 0x2D5CD4,  # demo_rank (s84r loop)
+    0x2C0450: 0x2C0934,  # screen_fade_out (s84r loop)
+    0x1789B0: 0x2D7C04,  # draw_dm00 (s84r loop)
+    0x2D6790: 0x2D8130,  # demo_spr_work_move (s84r loop)
+    0x179710: 0x2D7CF4,  # draw_screen (s84r loop)
+    0x2C03A0: 0x2C0934,  # screen_fade_in (s84r loop)
+    0x2D82B0: 0x2D820C,  # Pull_work_end (s84r loop)
+    0x2D62F0: 0x2D62E8,  # demo_adx00 via demo_adx_jmp__124 0x3F17F0[0] (tail JR, s84r)
+    0x2D6390: 0x2D62E8,  # demo_adx01 via demo_adx_jmp__124 0x3F17F0[1]
     0x2D62D0: 0x2D5CD4,  # demo_adx (s80r2, MainDemo state 9)
     0x2D62B0: 0x2D5CD4,  # demo_acc
     0x2D6290: 0x2D5CD4,  # demo_flush
@@ -135,6 +202,44 @@ GUEST_FLIB = {0x124020, 0x123750, 0x134460, 0x1243B0, 0x135C00, 0x1269A0,
               0x126650, 0x127ED0, 0x127DD0,
               # s79r3: rest of the flps* draw family (flps0D00 JAL 0x13FA00): queue packets only.
               0x126180, 0x1264B0, 0x127D40, 0x127D60, 0x127DA0,
+              # s84r: flReleasePaletteHandle (Palette_Init via demo_adx00): flPalette table,
+              # flCTNum; flReleaseTextureHandle 0x131FA0 is the same over flTexture; flPS2DmaTerminate clears flPs2GIF/VIF1Control busy words, then
+              # flPS2DmaWait/TmpBuffFlush (already guest).
+              0x132050, 0x131FA0, 0x123F10,
+              # s84r: flGetRenderState 0x1271C0 (rank_demo path): getter, jump table anon_252 over
+              # flSystemRenderState/flMATRIX/flMATERIAL/flACRVIEWPORT; flPS2GetClearColor reads flPs2State.
+              0x1271C0, 0x127310,
+              # s84r: flCreateClayHandle 0x128130 (rank_demo path) subtree from asm: clay header
+              # copy/size (flPS2GetClaySize/CreateClay/ConvClayData), shader params, material and
+              # texture lists, VIF1 MSCNT/UNPACK + DMA tags into guest system buffers; no hardware
+              # addresses or COP2. flReleaseClayHandle 0x12A1E0 mirrors the texture release.
+              0x128130, 0x12A1E0, 0x1282E0, 0x1283D0, 0x128670, 0x12A2C0, 0x129BD0, 0x1293C0,
+              0x129460, 0x129A90, 0x129B00, 0x123060, 0x1230B0, 0x129D30, 0x129D90,
+              # s84r: flReleaseFrame 0x124380 tail-jumps to fmsReleaseFrame 0x137140 on flFMS
+              # 0x45F1F0 (fms+0xC = frame[0]), the layout host guest_frame writes for flGetFrame.
+              0x124380,
+              # s84r: flCreate/ReleaseInitMotionSetHandle 0x125D00/0x125D80: byte copy into a
+              # flPS2GetSystemMemoryHandle block / flPS2ReleaseSystemMemory (guest RAM only).
+              0x125D00, 0x125D80,
+              # s84r: flGetHierarchy/Num/Data 0x125DA0/0x126080/0x125F00: bone records in a guest
+              # system buffer + pl matrix/vector math (plmatInit, plInitPostureHierarchy).
+              0x125DA0, 0x126080, 0x125F00,
+              # s84r: flmatSetTrans 0x124FF0 (JAL draw_work_model_sub 0x13D7AC): leaf matrix store.
+              0x124FF0,
+              # s84r: flExecuteClay 0x129E80 (JAL draw_work_model_sub 0x13D9B0) + flPS2RetouchMaterialTexData
+              # 0x129930 / flPS2GetMLCLAY 0x128360: flPS2Clay/material tables and VIF1 packet queueing
+              # only; VU1 execution of those packets in PS2Recomp UNVERIFIED.
+              0x129E80, 0x129930, 0x128360,
+              # s84r: flPS2AddMatrix_0000..0019 (INDIRECT from flExecuteClay 0x12A0F8) and callees:
+              # VIF1 UNPACK/MSCALF codes, DMA NEXT tags, flmatTranspose, flmatMul33 (VU0 macro ops,
+              # as in 42 already-generated sceVu0* bodies); packets into guest buffers only.
+              0x12AFE0, 0x12B400, 0x12B850, 0x12BDB0, 0x12C2B0, 0x12C4E0, 0x12C930, 0x12CB90, 0x12D020, 0x12D2D0, 0x12D790, 0x12DA70, 0x12DCB0, 0x12E000, 0x12E550, 0x12E8C0, 0x12EE40, 0x12F1E0, 0x12F7B0, 0x12FB90, 0x130190, 0x1305A0, 0x130950, 0x130D70, 0x1311A0,
+              0x122F40, 0x123040, 0x123080, 0x125550, 0x1256C0,
+              # s84r: flmat* matrix builders reached from draw_work_model_sub 0x13D500 (flmatMakeScale/
+              # MakeTrans/RotX/Y/Z/XYZ33/SetXYZ33) + flSinCos 0x125C40 (sinf/cosf): guest stack/tables only.
+              # flUpdateSSPalette 0x122E00: flLock/UnlockPalette (guest) + plDrawPixel_3.
+              0x124EA0, 0x124F60, 0x125000, 0x1250C0, 0x125190, 0x125250, 0x125350, 0x125C40,
+              0x122E00,
               0x124300}  # s79r3: flMemcpy body for the host copy's non-RAM fallback (scratchpad)
 
 
