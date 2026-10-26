@@ -1527,7 +1527,22 @@ void pl2f_sp90(PLW *wk) {
     pl_char_set(wk, 2, 0x2E);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp91);
+void pl2f_sp91(PLW *wk);
+void pl2f_sp91(PLW *wk) {
+    s32 temp_v0;
+    void *temp_v0_2;
+
+    pl_char_move(wk);
+    if (wk->frm_03 == 1) {
+        wk->frm_03 = 0;
+        wk->step += 1;
+        if ((temp_v0 = pls2f_set(wk, 6, 0)) != 0) {
+            if ((temp_v0_2 = (void *) (pshl2f_set(wk, 2, 0))) != 0) {
+                M2C_FIELD(temp_v0_2, s32 *, 0x14) = temp_v0;
+            }
+        }
+    }
+}
 
 extern void (*pl2f_sp3_tbl__1404[2])();
 void pl2f_spa();
