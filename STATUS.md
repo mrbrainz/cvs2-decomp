@@ -97,3 +97,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl0b_sp40 | 0x1E7C10 | matched | src/pl0b.c; s84: bltz needs `vel_y >= 0` (m2c wrote `> -1`, gives slti/bnez) |
 | free_kouholists | 0x355450 | matched | src/kh.c; s84b: automatch plw_params variant (void * -> PLW *) |
 | pl0f_nml_p00 | 0x1F7060 | matched | src/pl0f.c; s84c: dropped draft rate_x_dir proto (TU clash); `var_a1 = 3; if (..) {..}` -> if/else |
+| pl2d_nml_p00 | 0x2592C0 | matched | src/pl2d.c; s84c: same as pl0f_nml_p00 |
