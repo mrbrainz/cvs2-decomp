@@ -93,7 +93,11 @@ GUEST_FLIB = {0x124020, 0x123750, 0x134460, 0x1243B0, 0x135C00, 0x1269A0,
               0x126970, 0x126980, 0x135DC0, 0x1260B0,
               # s79r: leaf vector/matrix math over guest stack/tables: flmatMakeLookAt (JAL
               # 0x143764) + flvecOuter/InnerProduct; flvecrRotTransPers, flvecApplyMat(Trans), flRoundOff.
-              0x1253B0, 0x125AF0, 0x125AC0, 0x125BB0, 0x1259B0, 0x125900, 0x125CA0}
+              0x1253B0, 0x125AF0, 0x125AC0, 0x125BB0, 0x1259B0, 0x125900, 0x125CA0,
+              # s79r2: flFlip 0x1358F0 (JAL main 0x14518C) and its DMA callees from asm:
+              # flPS2DmaSend 0x123C70 / flPS2GIFSetDma 0x123110 end in SDK sceDmaSend;
+              # flPS2DmaWait spins on flPs2GIF/VIF1Control+0x14; TmpBuffFlush; SetMaterialDmaData.
+              0x1358F0, 0x123C70, 0x123110, 0x123EA0, 0x1244D0, 0x1293A0}
 
 
 def inventory(directory):

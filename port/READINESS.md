@@ -918,3 +918,14 @@ TitleLogoDispInit 0x3583D0 not reached.
   (the unbound Tamsnd client). Run it in guest against PS2Recomp's DMA/GS
   stubs, or replace it with a host override that drains the guest queue to
   the host renderer. Needs the user's choice.
+
+Session 79r2 (2026-10-26): flFlip 0x1358F0 runs from asm with flPS2DmaSend,
+flPS2GIFSetDma, flPS2DmaWait, TmpBuffFlush and SetMaterialDmaData (899 guest
+bodies). ps2TamsndControll and flPS2DmaWait (0x135900) return. **Main now
+spins in flFlip's VSINT wait 0x135940..0x135968 (ld GS CSR 0x12001000, bit
+3), probe watchdog exit 4.** Two PS2Recomp gaps (tools/compilers, not fixed):
+EeScheduler.cpp:1869 VBlankStart toggles CSR FIELD 0x2000 but never sets
+VSINT 0x8; ps2_memory.cpp writeCsrHalf/Full treat only bits 0..1 as
+write-one-to-clear, so flFlip's `sd 8` at 0x135974 would set VSINT instead
+of clearing it. The DMA-leaf host recorder (flPS2DmaSend/flPS2GIFSetDma)
+is not written yet.
