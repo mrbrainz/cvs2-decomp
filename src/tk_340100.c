@@ -101,4 +101,30 @@ void tk_eff2_mv(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/tk_340100", tk_eff_cursor1_mv_003412B0);
 
-INCLUDE_ASM("asm/nonmatchings/tk_340100", tk_eff3_mv);
+void tk_eff3_mv(void *arg0);
+void tk_eff3_mv(void *arg0) {
+    u8 temp_v1;
+    void *temp_a2;
+
+    temp_a2 = M2C_FIELD(arg0, void **, 0x14);
+    temp_v1 = M2C_FIELD(temp_a2, u8 *, 0xD);
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        if (M2C_FIELD(temp_a2, u8 *, 6) == 0) {
+            M2C_FIELD(arg0, s8 *, 2) = 1;
+        } else {
+            M2C_FIELD(arg0, s8 *, 2) = 0;
+        }
+        M2C_FIELD(arg0, s32 *, 0x30) = 0x432A0000;
+        M2C_FIELD(arg0, s32 *, 0x34) = 0xC30B0000;
+        M2C_FIELD(arg0, s32 *, 0x38) = 0x3E19999A;
+block_8:;
+        break;
+    case 1:
+        M2C_FIELD(arg0, s8 *, 2) = 1;
+        M2C_FIELD(arg0, s32 *, 0x30) = 0x43340000;
+        M2C_FIELD(arg0, s32 *, 0x34) = 0xC33D0000;
+        M2C_FIELD(arg0, s32 *, 0x38) = 0x3E19999A;
+        goto block_8;
+    }
+}

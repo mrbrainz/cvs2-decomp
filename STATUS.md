@@ -101,3 +101,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl12_nml_p00 | 0x202620 | matched | src/pl12.c; s84d: drop_tu_protos + ternary_if + default_else_block |
 | pl2a_nml_p00 | 0x24FEE0 | matched | src/pl2a.c; s84d: same as pl12_nml_p00 |
 | tk_eff_mv_04 | 0x3304A0 | matched | src/tk_32FD80.c; s84e: automatch pair_variants |
+| tk_eff3_mv | 0x3414C0 | matched | src/tk_340100.c; s84e: pair_variants (pair 4 matched alone but failed in TU; pair 5 kept) |
