@@ -80,3 +80,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | calc_col_02 | 0x29A7B0 | matched | src/set_29A050.c; local u16 pair {0xB184, 0x8000}, signed (palette_timer / 8) % 2; compiler-emitted constant moved via config/c_data.txt |
 | fade_col_set | 0x29A900 | matched | src/set_29A050.c; s74: local src copy `s` declared before d, goto-rotated loop (permuter score-335 base) |
 | cam_shake_set | 0x145E70 | matched | src/camera_1459C0.c; s74: TU-local ScrollWorkCam struct view (symbol+offset addressing needs struct fields, not array casts) |
+| cam_shake_move | 0x145EB0 | matched | src/camera_1459C0.c; s74: switch {0,1,4,5} / {2,3}; table anon_109_003C6920 moved to config/c_data.txt |

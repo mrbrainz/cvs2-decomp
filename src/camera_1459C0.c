@@ -33,4 +33,41 @@ void cam_shake_set(u8 lv) {
     scroll_work.shake_time = t;
 }
 
-INCLUDE_ASM("asm/nonmatchings/camera_1459C0", cam_shake_move);
+extern s8 *shake_tbl_tbl[];
+
+void cam_shake_move(void) {
+    if (scroll_work.shake_lv == 0xFF) {
+        return;
+    }
+    if (--scroll_work.shake_timer <= 0) {
+        scroll_work.shake_timer = scroll_work.shake_time;
+        scroll_work.shake_idx++;
+        if (shake_tbl_tbl[scroll_work.shake_lv][scroll_work.shake_idx] == -1) {
+            scroll_work.shake_lv = 0xFF;
+            scroll_work.shake_idx = 0;
+            scroll_work.unk_52 = 0;
+            scroll_work.unk_54 = 0;
+            return;
+        }
+    }
+    switch (scroll_work.shake_lv) {
+    case 0:
+    case 1:
+    case 4:
+    case 5:
+        if (scroll_work.unk_0A < 16) {
+            scroll_work.unk_54 = shake_tbl_tbl[scroll_work.shake_lv][scroll_work.shake_idx] * 2;
+        } else {
+            scroll_work.unk_54 = -(shake_tbl_tbl[scroll_work.shake_lv][scroll_work.shake_idx] * 2);
+        }
+        break;
+    case 2:
+    case 3:
+        if (scroll_work.unk_06 < 0) {
+            scroll_work.unk_52 = shake_tbl_tbl[scroll_work.shake_lv][scroll_work.shake_idx];
+        } else {
+            scroll_work.unk_52 = -shake_tbl_tbl[scroll_work.shake_lv][scroll_work.shake_idx];
+        }
+        break;
+    }
+}
