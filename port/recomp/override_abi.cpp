@@ -26,10 +26,11 @@ void result(R5900Context &ctx, uint32_t value) {
     std::memcpy(&ctx.r[2], &extended, 8);
     ctx.pc = word(ctx, 31);
 }
-void callback(uint8_t *ram, R5900Context &ctx, PS2Runtime &rt,
+uint32_t callback(uint8_t *ram, R5900Context &ctx, PS2Runtime &rt,
               uint32_t address, const uint32_t *args, unsigned count) {
     if (count > 4) throw std::invalid_argument("callback supports a0..a3 only");
-    auto fn = rt.lookupFunction(address);
+    // lookupFunction returns a missing-target fallback; require a linked body.
+    auto fn = rt.hasFunction(address) ? rt.lookupFunction(address) : nullptr;
     if (!fn) throw Unimplemented(address, "guest callback");
     // A host callback borrows a copy of the paused CPU context. Memory effects
     // survive; registers, ra, delay-slot state and pc of the paused call do not.
@@ -43,5 +44,6 @@ void callback(uint8_t *ram, R5900Context &ctx, PS2Runtime &rt,
     fn(ram, &child, &rt);
     if (child.pc != word(ctx, 31))
         throw std::runtime_error("guest callback yielded: asynchronous resume required");
+    return word(child, 2);
 }
 }

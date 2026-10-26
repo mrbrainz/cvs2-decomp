@@ -50,11 +50,11 @@ void thunk_flReleaseClayHandle(uint8_t *, R5900Context *, PS2Runtime *) { throw 
 void thunk_flCompactClay(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x0012A2B0, "flCompactClay"); }
 void thunk_flReleaseTextureHandle(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x00131FA0, "flReleaseTextureHandle"); }
 void thunk_flReleasePaletteHandle(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x00132050, "flReleasePaletteHandle"); }
-void thunk_flInitialize(uint8_t *ram, R5900Context *, PS2Runtime *) {
+void thunk_flInitialize(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
     bootstrap_memory(ram);
-    // The remaining IOP/GS, framebuffer and render initialization is not implemented.
-    // Do not return success for a memory-only bootstrap.
-    throw Unimplemented(0x00106648, "flInitialize: sceSifInitRpc continuation (call 0x1350EC)");
+    bootstrap_iop_gs(ram, *c, *rt);
+    // Audio/pad/IRQ/render initialization is not implemented: never return success.
+    throw Unimplemented(0x002D96D0, "flInitialize: ps2McInit continuation (call 0x135700)");
 }
 void thunk_flCreateTextureFromMemory(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x001448D0, "flCreateTextureFromMemory"); }
 void thunk_flMeltTransTerminate(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x001452A0, "flMeltTransTerminate"); }

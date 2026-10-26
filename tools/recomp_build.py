@@ -75,7 +75,7 @@ def main():
                     '-o', str(executable)], cwd=build, capture_output=True, text=True)
     if linked.returncode:
         raise SystemExit(linked.stderr[-6000:])
-    print(f'Built {executable}: {len(entries)} guest bodies, 30 boundary thunks')
+    print(f'Built {executable}: {len(entries)} guest bodies, {len(forwarders)} boundary forwarders')
 
 
 if __name__ == '__main__':

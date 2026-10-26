@@ -8,4 +8,4 @@ runtime:
 test: all
 	../build/recomp/probe
 probe: all
-	../build/recomp/probe "$(abspath $(ROOT)/build/SLUS_202.46.elf)"
+	../build/recomp/probe "$(abspath $(ROOT)/build/SLUS_202.46.elf)" "$(abspath $(ROOT)/disc)"

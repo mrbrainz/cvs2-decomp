@@ -10,6 +10,14 @@ import pathlib
 import re
 
 ROOTS = [0x134D00, 0x126A10, 0x144F00, 0x13C410, 0x13C050, 0x2D7C80]
+# flInitialize's IOP/GS callees from its JALs 0x1350EC..0x1356F4 (the init thunk
+# calls them synchronously). fl* names here are guest bodies, not host shims.
+FLINIT_CALLEES = [0x106648, 0x10AC30, 0x10CD88, 0x10D260, 0x10BE30, 0x10BDF8,
+                  0x107E68, 0x124020, 0x2D9680, 0x2EA090, 0x2EA190, 0x100348,
+                  0x1021A0, 0x102178, 0x1038F0, 0x123750, 0x1001A8, 0x101DF8,
+                  0x134460]
+# flPS2GetSystemMemoryHandle 0x1243B0 (JAL 0x123788) allocates via guest mflRegister.
+GUEST_FLIB = {0x124020, 0x123750, 0x134460, 0x1243B0}
 
 
 def inventory(directory):
@@ -17,7 +25,7 @@ def inventory(directory):
     for f in pathlib.Path(directory).glob('*_0x*.cpp'):
         name, address = f.stem.rsplit('_0x', 1)
         files[int(address, 16)] = (name, f)
-    seen, boundary, pending = set(), {}, list(ROOTS)
+    seen, boundary, pending = set(), {}, ROOTS + FLINIT_CALLEES
     while pending:
         address = pending.pop()
         if address in seen:
@@ -26,7 +34,7 @@ def inventory(directory):
         if address not in files:
             continue
         name, path = files[address]
-        if name.startswith('fl'):
+        if name.startswith('fl') and address not in GUEST_FLIB:
             boundary[address] = name
             continue
         pending.extend(int(a, 16) for a in re.findall(

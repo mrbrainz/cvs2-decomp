@@ -12,7 +12,7 @@ struct Unimplemented : std::runtime_error {
 uint8_t *span(uint8_t *ram, uint32_t address, uint32_t size);
 uint32_t word(const R5900Context &ctx, unsigned reg);
 void result(R5900Context &ctx, uint32_t value);
-void callback(uint8_t *ram, R5900Context &ctx, PS2Runtime &runtime,
+uint32_t callback(uint8_t *ram, R5900Context &ctx, PS2Runtime &runtime,
               uint32_t address, const uint32_t *args, unsigned count);
 void install(PS2Runtime &runtime);
 }

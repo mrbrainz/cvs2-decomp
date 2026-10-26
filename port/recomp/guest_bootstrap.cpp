@@ -1,5 +1,7 @@
 #include "guest_bootstrap.h"
 #include <cstring>
+#include <initializer_list>
+#include <stdexcept>
 extern "C" { extern int flWidth, flHeight; extern unsigned char flPs2State[0x420]; }
 namespace cvs2::recomp {
 namespace {
@@ -63,5 +65,80 @@ void bootstrap_memory(uint8_t *ram) {
     std::memcpy(flPs2State,span(ram,state,0x38),0x38);
     std::memcpy(flPs2State+0x384,span(ram,state+0x384,16),16);
     flWidth=640; flHeight=224;
+}
+namespace {
+uint32_t call(uint8_t *ram, R5900Context &c, PS2Runtime &rt, uint32_t fn,
+              std::initializer_list<uint32_t> a = {}) {
+    return callback(ram, c, rt, fn, a.begin(), static_cast<unsigned>(a.size()));
+}
+void retry(uint8_t *ram, R5900Context &c, PS2Runtime &rt, uint32_t fn,
+           std::initializer_list<uint32_t> a, const char *what) {
+    // Original loops forever; the probe bounds it and fails explicitly.
+    for (int i = 0; i < 1000; ++i) if (call(ram,c,rt,fn,a)) return;
+    throw std::runtime_error(what);
+}
+void iop_reset(uint8_t *ram, R5900Context &c, PS2Runtime &rt) {
+    call(ram,c,rt,0x106648,{0});   // sceSifInitRpc(0)
+    call(ram,c,rt,0x10ac30);       // sceSifInitIopHeap
+    call(ram,c,rt,0x10cd88,{0});   // sceCdInit(0)
+    call(ram,c,rt,0x10d260,{2});   // sceCdMmode(2)
+}
+}
+void bootstrap_iop_gs(uint8_t *ram, R5900Context &c, PS2Runtime &rt) {
+    // 0x1350EC..0x135194: SIF/CD init, IOP reboot with image string 0x3C1F70
+    // until nonzero, sceSifSyncIop until nonzero, then SIF/CD init again.
+    iop_reset(ram,c,rt);
+    retry(ram,c,rt,0x10be30,{0x3c1f70},"sceSifRebootIop never succeeded");
+    retry(ram,c,rt,0x10bdf8,{},"sceSifSyncIop never completed");
+    iop_reset(ram,c,rt);
+    call(ram,c,rt,0x107e68);                      // sceFsReset 0x135198
+    call(ram,c,rt,0x124020,{0x3c1f90,0,0,0});     // flPS2IopModuleLoad 0x1351B0
+    call(ram,c,rt,0x124020,{0x3c1fb0,0,0,0});     // flPS2IopModuleLoad 0x1351C8
+    call(ram,c,rt,0x2d9680);                      // ps2McModuleInit 0x1351D0
+    call(ram,c,rt,0x2ea090);                      // ps2TamsndModuleInit 0x1351D8
+    call(ram,c,rt,0x2ea190);                      // ps2CriadxModuleInit 0x1351E0
+    call(ram,c,rt,0x100348);                      // sceGsResetPath 0x1351E8
+    call(ram,c,rt,0x1021a0,{1});                  // sceDmaReset(1) 0x1351F0
+    // 0x135200..0x135224: flPs2State+0x39C[i] = sceDmaGetChan(i), i<10.
+    // Guest channel addresses stay in guest RAM; nothing is mirrored.
+    for (uint32_t i = 0; i < 10; ++i) put(ram,state+0x39c+4*i,call(ram,c,rt,0x102178,{i}));
+    call(ram,c,rt,0x1038f0);                      // sceVpu0Reset 0x13522C
+    // flPs2GIFControl 0x45EDA0 = 2, flPs2VIF1Control 0x45ED70 = 1, each
+    // flPS2DmaInitControl(ctl, 0x400, flPS2DmaInterrupt 0x1238C0).
+    put(ram,0x45eda0,2); call(ram,c,rt,0x123750,{0x45eda0,0x400,0x1238c0});
+    put(ram,0x45ed70,1); call(ram,c,rt,0x123750,{0x45ed70,0x400,0x1238c0});
+    // 0x13527C: interlace flag flPs2State+0 selects sceGsResetGraph args.
+    const uint32_t inter=read(ram,state);
+    if (inter == 0) call(ram,c,rt,0x1001a8,{0,1,2,1});
+    else call(ram,c,rt,0x1001a8,{0,1,2,0});
+    // 0x1352E4: sceGsSetDefDBuffDc(state+0x50, psm=(s16)state+8, 640, 224,
+    // ztest t0=3, zpsm t1=(s16)state+0x20, clear t2=1).
+    auto s16=[&](uint32_t a){ int16_t v; std::memcpy(&v,span(ram,a,2),2); return static_cast<uint32_t>(int32_t(v)); };
+    R5900Context d=c;
+    for (unsigned r=8;r<11;++r) { int64_t v = r==8 ? 3 : r==9 ? int32_t(s16(state+0x20)) : 1; std::memcpy(&d.r[r],&v,8); }
+    const uint32_t dc[]={state+0x50,s16(state+8),640,224};
+    callback(ram,d,rt,0x101df8,dc,4);
+    if (inter == 2 || read(ram,state+4) == 2)
+        // 0x1352F8 field-mode DISPFB/XYOFFSET edits and 0x135428 PSM bit edits.
+        throw Unimplemented(0x001352f8, "flInitialize: non-default interlace/PSM branch");
+    // 0x135498..0x1354AC: clear 8 bytes at state+0x340 and state+0x1D0.
+    std::memset(span(ram,state+0x340,8),0,8); std::memset(span(ram,state+0x1d0,8),0,8);
+    // 0x1354B0..0x135514 flFrameBuf 0x45F210: +4 width, +8 height, +0x10 0,
+    // +0x14 psm word state+4, +0xC width*psm, +0 0.
+    constexpr uint32_t fb=0x45f210;
+    const uint32_t lo=read(ram,state+0x68), psm=read(ram,state+4);
+    put(ram,state+0x394,lo&0xfff); put(ram,state+0x398,(lo>>12)&0x7ff);
+    put(ram,fb+4,640); put(ram,fb+8,224); put(ram,fb+0x10,0);
+    put(ram,fb+0x14,psm); put(ram,fb+0xc,640*psm); put(ram,fb,0);
+    if (psm != 4) throw Unimplemented(0x00135520, "flInitialize: non-32-bit framebuffer format");
+    // 0x13565C..0x1356D8 (psm 4): RGBA bit layout 8/16/0xFF, alpha 0x18.
+    const uint32_t bits[]={8,0,0xff,8,8,0xff,8,16,0xff,8,0x18,0xff};
+    for (unsigned i=0;i<12;++i) put(ram,fb+0x18+4*i,bits[i]);
+    // 0x1356DC..0x1356F8, then flPS2VramInit 0x1356F4.
+    put(ram,state+0x3c,0); put(ram,state+0x38,1); put(ram,state+0x40,0);
+    call(ram,c,rt,0x134460);
+    // Mirror only scalar framebuffer/state fields native shims read.
+    std::memcpy(flPs2State+0x38,span(ram,state+0x38,12),12);
+    std::memcpy(flPs2State+0x394,span(ram,state+0x394,8),8);
 }
 }

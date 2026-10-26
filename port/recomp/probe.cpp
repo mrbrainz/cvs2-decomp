@@ -102,6 +102,11 @@ int main(int argc, char **argv) {
         auto ram = rt.memory().getRDRAM();
         abi_test(rt, ram);
         if (argc == 1) return 0;
+        if (argc > 2) {
+            // Local disc tree (gitignored disc/): cdrom0:\MODULES\*.IRX resolve here.
+            auto paths = PS2Runtime::getIoPaths(); paths.cdRoot = argv[2];
+            PS2Runtime::setIoPaths(paths);
+        }
         std::ifstream in(argv[1], std::ios::binary);
         std::vector<uint8_t> elf((std::istreambuf_iterator<char>(in)), {});
         if (elf.size() < sizeof(Elf32_Ehdr)) throw std::runtime_error("ELF missing/truncated");
