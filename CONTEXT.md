@@ -22,10 +22,10 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 - Mechanics/Data: s74b: all 146/146 +0x1A4 writers have demonstrated setting prefixes (B0 value gates + real callees incl. land_pos_ck2, pl_jump_sub, combo_calc, pshl26_set; synthetic char_set records); s75: PL_FRAME end flag is byte +1 (0x40 hold/0x80 jump, pl_char_move 0x1A3110), 20/20 B0 gates have shipped sources, gate = record index 1 in 19/20; s75d 60/60 stores fire via real spN0→spN1 for all strengths. Synthetic mapped records, no stubs; setting functions/full frames not completed. s71 countdown is 50 invocations, not verified frames; collision/scheduler gates unchanged (docs/mechanics.md). Frame data: tools/framedata.py export --json, 2,804 moves.
 - Port: s76r main runs under EeScheduler; flInitialize returns 1, flSetRenderState/Texture_Init run; blocks in DTX_Init 0x2F92D8 (CRI RPC 0x7D000000 unbound); static recomp guest FMS/TmpBuff + scalar globals implemented; partial flInitialize stops at IOP continuation 0x106648 (s71r, READINESS 7.6); all native flib shims done; slice tests **10,312/10,312** (s71p check + oshi_move real in scheduler copy as serifu_check/serifu_oshi_move; all three s69 candidates done; s70p ScrollMainMove real; s66r: check/oshi_move/ScrollMainMove all asm, next real callee blocked on Match; s66q plt_move real in the scheduler copy; s66p plt_move closure, fade_col_set/calc_col_00 host bodies) (s60p matched game_move_sub contract: 624 explicit-double scenarios; s61p/q real SerifuMove/screen_fade_ck/fog_move, nine direct doubles + serifu_move_sub left; orchestration only). Countdown-only helper and generic 0..9 port_work_step unchanged. s58p nine direct asm holes/native initialization blockers remain; full frame not integrated. `make -C port test` OK. No boot path yet.
 - Port 3D s68c: root 0x00F71370 independently captured END/QWC2/IRQ1/ADDR0, payload [0x00F71380,0x00F713A0); CHCR 0xF00001C5 start executed, paused 0x10258C. No indirect orphan edge in snapshot. Completion/read-time contents, queue provenance and controlled watch coverage unverified; probes enabled, no wiring (port/FLIB.md).
-- Last updated: 2026-10-26 (s74 Match: +4, 6663 -> 6659; usage 32% at handoff). Detail archived in docs/HISTORY.md.
+- Last updated: 2026-10-26 (s74b Match: +0, camera_init 28 TU diff; stop at 62% usage). Detail archived in docs/HISTORY.md.
 
 ## Next (top 5; one line each, detail in the named doc)
-1. Match: set_col_00 28 TU diff (try/s74/k1.c, regalloc only: masks want t2/t3, ours coalesce into a0/a1); calc_col_03 4 diff (a0 vs a2, 15 more shapes tried s74); camera_init (252 insns, m2c fails) is the last camera TU function. HISTORY s74.
+1. Match: camera_init 28 TU diff, loop scheduling only (try/s74/v1.c; score with try/s74/cit.sh, which subs in CamWork + `extern CamWork cam_w[4]`); set_col_00 28 (try/s74/k1.c); calc_col_03 4. HISTORY s74/s74b.
 2. Port recomp: s76r main is EeScheduler thread 1 and gets past flInitialize/flSetRenderState; DTX_Init 0x2F92D8 spins on sceSifBindRpc for CRI DTX id 0x7D000000 (cri_adxi.irx loaded, no IOP server). Next: IOP-side server or HLE route, then CS_InitLoad -> TitleLogoDispInit (READINESS 7.6 s76r).
 3. Port: context-2 ramp order + mixed-scene depth (ids 1/6 weighted/toon unreachable from disc data, FLIB "Shader-key trace"; VU-reference checks only); set02_ef_move + ef_ikari type00/01 bodies so port_work_step runs spawned effects (READINESS s53c).
 4. PLW cleanup after matching pauses: M2C_FIELD -> members, 0x3C0-0x3FF unions, byte-identical.
@@ -45,7 +45,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 ## Ownership (claim before editing; one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | Claude Opus 5.5/s74b 2026-10-26 | claimed |
+| Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
 | Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |

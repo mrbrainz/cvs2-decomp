@@ -38,4 +38,4 @@ while b and b[-1].strip() == "nop": b.pop()
 import difflib
 diff = list(difflib.unified_diff(a, b, "target", "tu", lineterm="", n=1))
 print(f"{tu}/{fn}: {'MATCH' if not diff else str(sum(1 for x in diff if x[:1] in '+-')-2)+' diff lines'}")
-if diff and v: print("\n".join(diff[:60]))
+if diff and v: print("\n".join(diff[:int(os.environ.get("TUN","60"))]))
