@@ -891,3 +891,30 @@ at 0x13C42C (ra 0x13C434), args a0 0x800680 (probe arena) / a1 4 / a2
   `unhandled import thmsgbx:4` at IOP pc 0x6087C; in the standard IOP export
   table that slot should be CreateMbx, so the sid 0 server likely never
   registers (UNVERIFIED). That gap is in PS2Recomp ps2xIOP, not in port code.
+
+Session 79r (2026-10-26): **CS_InitLoad completes and main runs its first
+frame through LoadTask; the probe now stops at flFlip 0x1358F0 (JAL main
+0x14518C, ra 0x145194), no linked body (probe watchdog exit 4, make exit 2).**
+TitleLogoDispInit 0x3583D0 not reached.
+- flCreateTextureFromTIM2_2 0x2DFFE0 runs from original asm, no adapter: a0 is
+  RAM_KEEP_WORK_START (TIM2 just loaded by LoadBin JAL 0x13C420), a1=4 is the
+  texture mode (CS_InitLoad 0x13C430 `addiu a1,0,4`), stored to flTexture[i]+0
+  by flPS2GetTextureInfoFromContext 0x131890; flPS2CreateTextureHandle returns
+  1 for mode 4/1 before flPS2GetVramFreeArea or any DMA (0x131A70 -> 0x131B78),
+  so only the system-memory copy is made. a2=0x39FC78 (adxf_obj) is a stale
+  register left from earlier ADX code; the function never reads a2. Result is
+  stored to SysFont (0x13C438). All fl callees touch guest RAM only (flTexture,
+  flPalette, flVramControl list, queued VIF1 packets); flLogOut (error path)
+  stays a boundary.
+- Pad helpers 0x2D95A0/0x2D95F0/0x2D8F80/0x2D9500 are guest bodies:
+  VBlankInIrq 0x13C050 -> CS_IORead JAL 0x13BCE0 -> mlPADGetALL JALs
+  0x2D8F08/0x2D8F14/0x2D8F54.
+- Main_Loop 0x2D7A30 and the main frame-loop callees (JALs 0x145140..0x145184)
+  are closure roots; flBeginRender/flEndRender (flPs2State+0x3D4 = 1/2),
+  flClear + flpsAddQueue (guest DMA queue) and leaf vec/mat math are guest
+  bodies. No new indirect targets were hit.
+- Open decision: flFlip sends the queued DMA chains (flPS2DmaSend /
+  flPS2GIFSetDma -> sceDmaSend) and calls ps2TamsndControll -> SdrSendReq
+  (the unbound Tamsnd client). Run it in guest against PS2Recomp's DMA/GS
+  stubs, or replace it with a host override that drains the guest queue to
+  the host renderer. Needs the user's choice.

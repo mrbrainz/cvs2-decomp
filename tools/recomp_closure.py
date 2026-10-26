@@ -9,7 +9,10 @@ import json
 import pathlib
 import re
 
-ROOTS = [0x134D00, 0x126A10, 0x144F00, 0x13C410, 0x13C050, 0x2D7C80]
+ROOTS = [0x134D00, 0x126A10, 0x144F00, 0x13C410, 0x13C050, 0x2D7C80,
+         0x2D7A30,  # s79r: Main_Loop, JAL main 0x145138
+         # s79r: main frame loop JALs 0x145140..0x145184 (flClear/flFlip stay boundaries)
+         0x304AE0, 0x1451A0, 0x2D7BE0, 0x2D7CD0, 0x142630, 0x1451E0, 0x13C820]
 # flInitialize's IOP/GS callees from its JALs 0x1350EC..0x1356F4 (the init thunk
 # calls them synchronously). fl* names here are guest bodies, not host shims.
 FLINIT_CALLEES = [0x106648, 0x10AC30, 0x10CD88, 0x10D260, 0x10BE30, 0x10BDF8,
@@ -84,7 +87,13 @@ GUEST_FLIB = {0x124020, 0x123750, 0x134460, 0x1243B0, 0x135C00, 0x1269A0,
               # s79r: mlPADGetALL pad helpers over flpad_adr/flpad_io_map/flpad_config (guest
               # RAM): VBlankInIrq 0x13C050 -> CS_IORead JAL 0x13BCE0 -> mlPADGetALL JAL
               # 0x2D8F08/0x2D8F14/0x2D8F54. flupdate_pad_stick_dir 0x2D9500 via flPADACRConf.
-              0x2D95A0, 0x2D95F0, 0x2D8F80, 0x2D9500}
+              0x2D95A0, 0x2D95F0, 0x2D8F80, 0x2D9500,
+              # s79r: frame loop: flBeginRender/flEndRender store flPs2State+0x3D4 (1/2);
+              # flClear 0x135DC0 queues flClear_prim via flpsAddQueue 0x1260B0 (guest DMA queue).
+              0x126970, 0x126980, 0x135DC0, 0x1260B0,
+              # s79r: leaf vector/matrix math over guest stack/tables: flmatMakeLookAt (JAL
+              # 0x143764) + flvecOuter/InnerProduct; flvecrRotTransPers, flvecApplyMat(Trans), flRoundOff.
+              0x1253B0, 0x125AF0, 0x125AC0, 0x125BB0, 0x1259B0, 0x125900, 0x125CA0}
 
 
 def inventory(directory):
