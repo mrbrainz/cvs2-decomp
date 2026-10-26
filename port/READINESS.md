@@ -738,3 +738,39 @@ Conclusion: the translator handles all EE ISA features of this ELF; remaining ri
 - Session 69: ps2xRuntime + ps2xIOP + ps2EntryRunner build on macOS arm64 with no patches. tools/recomp_cfg.py
   (skip >= 0x36B080, stubs from port/recomp/overrides.txt + [mmio] functions) brings recompile errors to 0.
   Not done: override ABI, linking main's init closure, stepping to TitleLogoDispInit 0x3583D0 (port/recomp/README.md).
+
+### 7.6 Override ABI + linked init probe (2026-10-26, session 70r)
+
+ABI contract and limitations: `port/recomp/ABI.md`. Runtime dispatch overrides
+and forwarding symbols for generated direct tail calls now share one boundary.
+The original direct-dispatch inventory missed tail calls; including them gives
+452 init addresses, with 30 flib boundaries. The build links **423 guest bodies**
+(including main 0x1450E0); indirect callback reach is not a complete closure.
+Six adapters implement checked flMemcpy, flCompact, flPS2SetDispalyXY,
+flTan/flArcTan/flPow. The remaining 24 throw named Unimplemented errors; this
+is **partial** milestone-1 coverage, not 30 implemented shim conversions.
+
+`make -C port/recomp probe GENERATED=...` loads the ELF into guest RAM, bypasses
+crt0, and executes main. Observed first unimplemented call: **flInitialize
+0x00134D00**, from main's JAL at **0x001450EC** (after its delay slot).
+**TitleLogoDispInit 0x003583D0 was not reached.** The native flInitialize shim
+allocates a host malloc heap and updates host globals; exporting those pointers
+into guest RAM would be invalid. Implement guest FMS/TmpBuff and synchronize
+flPs2State/render globals before allowing this adapter to return success.
+Other 23 failure adapters need signature/layout-specific marshalling as reached.
+No synthetic successful boot initialization was substituted.
+
+Verification: existing ps2_runtime target builds on arm64; fresh recomp_cfg.py +
+ps2_recomp reports **3,847 warnings, 0 errors**; ABI tests pass (RAM aliases/bounds,
+scalar return, callback context isolation, memcpy, pow, fail-closed init);
+`make -C port test` passes; check_commit.sh and diff --check pass. The probe's
+exit 2 denotes the logged unimplemented call. Linked input is session 69's local
+zero-error out2; fresh translation is in /tmp/cvs2-recomp-70r/generated.
+All generated bodies and objects remain ignored/local.
+
+Next: implement flInitialize's guest RAM bootstrap (do not reuse host heap
+pointers); implement flGetFrame/flAllocMemory using the guest FMS at 0x45F1F0
+and an 8-byte guest frame (fmsGetFrame 0x137120 stores pointer +0, index +4;
+fmsReleaseFrame 0x137140 reads them). Re-run the probe and log the next blocker,
+then expand the linked closure through the main loop toward 0x3583D0. Kernel,
+IRQ, asynchronous callbacks and FPU rounding remain unverified.
