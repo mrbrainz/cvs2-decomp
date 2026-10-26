@@ -25,7 +25,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 - Last updated: 2026-10-26 (s77r Port: recomp IOP reset fix, DTX_Init passed, +0; usage 64% at handoff). Detail archived in docs/HISTORY.md.
 
 ## Next (top 5; one line each, detail in the named doc)
-1. Match: camera_init 28 TU diff, loop scheduling only (try/s74/v1.c; score with try/s74/cit.sh, which subs in CamWork + `extern CamWork cam_w[4]`); set_col_00 28 (try/s74/k1.c); calc_col_03 4. HISTORY s74/s74b.
+1. Match: camera_init 28 (fov div register only, try/s74/v1.c + cit.sh); set_col_00 26 (try/s78/kt_s32_u32.c); stage_set_move 32 a0/a1 swap (try/s78/ss_012p.c); calc_col_03 4. HISTORY s78.
 2. Port recomp: s77r: add INDIRECT 0x2FCE24 -> SJUNI_PutChunk 0x2FEF48, continue to CS_InitLoad 0x13C410 -> TitleLogoDispInit 0x3583D0; run ps2TamsndInit/SdrInit on the thread's own context so Tamsnd sid 0/1 bind (READINESS 7.6 s77r).
 3. Port: context-2 ramp order + mixed-scene depth (ids 1/6 weighted/toon unreachable from disc data, FLIB "Shader-key trace"; VU-reference checks only); set02_ef_move + ef_ikari type00/01 bodies so port_work_step runs spawned effects (READINESS s53c).
 4. PLW cleanup after matching pauses: M2C_FIELD -> members, 0x3C0-0x3FF unions, byte-identical.
@@ -45,7 +45,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 ## Ownership (claim before editing; one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | Claude Opus 5.5/s78 2026-10-26 | claimed |
+| Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
 | Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |
