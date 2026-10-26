@@ -969,3 +969,22 @@ Two modes per gate: **hold** starts +0xB2=2; pl_char_move decrements it at **0x1
 Usage at entry was **76%** of the five-hour limit; the requested >=70% starting cutoff prevented a new milestone. No new execution, branch inspection, scripts, interpreter edits or stub dependencies were introduced. Session 72 remains the evidence baseline: **120/146** direct-offset nonzero-register candidates have demonstrated W+0x1A4=1 setting prefixes; **26 remain UNVERIFIED**. No alias/overlapping-write exclusion, completed setting functions, natural input dispatch, animation/effect lifetime or frames are established by this session.
 
 Next session, below the usage cutoff: inspect exact extra branches in Session 72's returns-without-store candidates before constructing controls, or execute real land_pos_ck2 **0x299E00** / pl_jump_sub **0x273DD0** with explicit valid mapped state. Existing real prerequisite evidence is pl_char_move **0x1A3110** and char_set3 **0x1A33C0**; see Session 72 for store addresses and controls. New scratch names should use the next session number (session73_* was not created). No stubs; retain concrete boundary stops and distinguish invocations from frames.
+
+### Session 74: returns-without-store gates + land_pos_ck2 (2026-10-26)
+
+**Milestone 1 — exact extra gates (static, from asm; `python3 -I try/session74_gates.py`).** Every Session 72 "returns without store" candidate gates its W+0x1A4 store on a **value of signed byte W+0xB0**, not merely B0≠0; Session 72 only tried B0/B1=1.
+
+| Gate | Branch PC (load PC) | Candidates |
+|---|---|---|
+| B0 < 0 (`lb 0xB0` → `bgez` skips) | pl07_sp41 0x1D8B40 (0x1D8B3C); pl0c_sp61 0x1ECAE0 (0x1ECADC); pl0c_sp71 0x1ED088 (0x1ED084, after pl_char_move 0x1ED07C); pl20_sp71 0x232690 (0x23268C); pl20_sp81 0x2328B0 (0x2328AC) | 5 |
+| B0 == 2 (`bne` vs 2 skips) | pl12_sp51 0x203924; pl12_sp61 0x203B84; pl14_sp31 0x208E14; pl14_sp51 0x20928C (after pl_char_move 0x20927C); pl14_sp91 0x209E04; pl18_sp11 0x216304; pl18_spa1 0x217AD4; pl19_sp71 0x21AA34; pl19_sp91 0x21B624; pl1a_sp31 0x21D6B4; pl1a_spa1 0x21F0E4; pl2e_sp71 0x25F444; pl2e_sp91 0x260094 | 13 |
+| B0 ≠ 0, then real combo_calc must return | pl17_sp91 beqz 0x212F60, jal 0x212F78 (store 0x212F8C after); pl17_spa1 beqz 0x2139A8 (after pl_char_move 0x21399C), jal 0x2139C4 | 2 |
+| B0 == 1, then real pshl26_set must return | pl26_sp71 bne 0x245DDC, jal 0x245DF0; pl26_sp74 bne 0x24603C, jal 0x246050 | 2 |
+
+In the first two groups the store is the delay slot of `jal pl_spcom_ef` (or precedes any callee for pl14_sp51 0x2092A4), so no callee needs to complete before the store. pl17/pl26 "returns without store" in Session 72 came from the B0=0 runs; their B0=1 runs stop at the callee.
+
+**Controls (`python3 -I try/session74_gatectl.py`, hold mode, Session 72 state, allow candidate + pl_char_move + char_set3, no stubs).** For the 18 B0<0 / B0==2 candidates: B0=0x80 (resp. 2) reaches the static store writing exactly 1 to W+0x1A4 in **18/18**; B0=1 and B0=0 complete without store (36/36). **Demonstrated setting prefixes: 120 → 138 of 146; 8 remain UNVERIFIED** (pl08_sp7d, pl15_sp81, pl17_sp91, pl17_spa1, pl1e_spb1, pl26_sp71, pl26_sp74, pl29_sp61). Which natural moves set B0 to 2 or a negative value is UNVERIFIED (record byte +3 via char_set3 0x1A3414 is the Session 72 path; actual asset values not checked). Setting-function completion remains UNVERIFIED (trace stops at store).
+
+**Milestone 2 — real land_pos_ck2 0x299E00 (`python3 -I try/session74_land.py [extra allowed]`).** Leaf, no callees. Semantics from asm and execution: off = a1 if rec(+0xB8)+4==1 && +5==0 && +6==5 (0x299E00..0x299E1C), else rec+0xB + a1 (0x299E34..0x299E3C); returns **1 iff (s16)(W+0x42 + off) < W+0x20E** (slt 0x299E5C, movz 0x299E68), else 0. pl08_sp7d calls it with a1=-0x18 at 0x1DDC24. Executed: W+0x42=100, +0x20E=0 → 0 (skips land_pos_set); +0x20E=1000 → 1, real land_pos_set completes (+0x20=1, +0x90=0xFFFFF000 at 0x1DDC40..). Both paths then stop at **pl_char_set 0x1A31F0** (unallowed). Allowing pl_char_set/char_set3/catch_hosei0 too, all three cases stop at **pl_chr_tbl_sd 0x2BEBD0**: the unmapped table at W+0x174 (zero) gives a sound id ≠ -1, so the setting store 0x1DDC90 (after catch_hosei0) is still not reached. pl08_sp7d stays UNVERIFIED. Stub dependencies: none. pl_jump_sub 0x273DD0 not run.
+
+Next: map a W+0x174 table record for pl_char_set(a1=2, a2=0x1B) with sound -1 to pass pl_chr_tbl_sd, then catch_hosei0; run real pl_jump_sub / combo_calc / pshl26_set for the remaining 8.
