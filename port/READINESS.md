@@ -1016,3 +1016,19 @@ demo_adx00 0x2D62F0 / demo_adx01 0x2D6390, both added with that source.
   state 1 = demo_rank, rank_demo01). No blocker; TitleLogoDispInit 0x3583D0
   not reached in 40 s (UNVERIFIED whether the attract loop or a Start press
   leads there).
+
+Session 84r2 (2026-10-26): **Start press reaches demo_wait00 ->
+TitleLogoDispInit 0x3583D0.** MainDemo 0x2D5CB0 sets Sys+1 = 5 when Psw+2
+bit 0x8000 is held (src/demo.c); main_demo_jmp__38 0x39A4B0[5] = demo_wait,
+whose JALR 0x2D6484 indexes demo_wait_jmp__145 0x39A4E0; demo_wait00 calls
+TitleLogoDispInit and advances Sys+2.
+- INDIRECT from the tables (sources in comments): demo_demo/play/wait/pal
+  (0x2D5CD4), demo_wait00..02 (0x2D6484), rank_demo02/03 (0x2BEF44); loop:
+  dm15_00_00 0x3587F0 (0x2D8130), draw_AdDemo 0x178AE0 (0x2D7C04).
+- 1245 guest bodies, 13 boundary forwarders.
+- Probe (90 s, CVS2_PROBE_PAD=150:4000:4,700:0008:6, disc ELF): make exit 2,
+  probe exit 4 (watchdog), 1206 flips, no missing target. Sys samples:
+  6 7 1 (auto_load07) at t+13, 9 1 0 at t+16, 1 1 0 (rank demo) at t+28,
+  5 1 0 from t+47 (flip ~701) to the end, i.e. demo_wait00 ran (TitleLogoDispInit
+  called) and demo_wait01 runs each frame. Raw pad 0x0008 = Start ->
+  Psw 0x8000 inferred from that state change. What is drawn is UNVERIFIED (no image output).

@@ -27,6 +27,17 @@ FLINIT_CALLEES = [0x106648, 0x10AC30, 0x10CD88, 0x10D260, 0x10BE30, 0x10BDF8,
 # Indirect (JALR) targets observed by the s74r probe, source -> target. Evidence only
 # for this init path; not a complete indirect closure.
 INDIRECT = {
+    0x178AE0: 0x2D7C04,  # draw_AdDemo (s84r loop)
+    0x3587F0: 0x2D8130,  # dm15_00_00 (s84r loop)
+    0x2D5EF0: 0x2D5CD4,  # demo_demo: main_demo_jmp__38 0x39A4B0[2] (s84r2, from the table)
+    0x2D5F00: 0x2D5CD4,  # demo_play: main_demo_jmp__38[4] (s84r2, from the table)
+    0x2D6460: 0x2D5CD4,  # demo_wait: main_demo_jmp__38[5] (Start forces state 5) (s84r2, from the table)
+    0x2D6440: 0x2D5CD4,  # demo_pal: main_demo_jmp__38[10] (s84r2, from the table)
+    0x2D64B0: 0x2D6484,  # demo_wait00: demo_wait_jmp__145 0x39A4E0[0], calls TitleLogoDispInit (s84r2, from the table)
+    0x2D6520: 0x2D6484,  # demo_wait01: demo_wait_jmp__145[1] (s84r2, from the table)
+    0x2D6640: 0x2D6484,  # demo_wait02: demo_wait_jmp__145[2] (s84r2, from the table)
+    0x2BF3A0: 0x2BEF44,  # rank_demo03: rank_demo_jmp__38 0x395690[3] (s84r2, from the table)
+    0x2BF340: 0x2BEF44,  # rank_demo02 (s84r loop)
     0x2FEDA0: 0x2FDA20,  # SJUNI_GetNumData (s84r loop)
     0x2EBC88: 0x2EC6FC,  # adxb_DefAddWr (s84r loop)
     0x2F1F18: 0x2EC694,  # adxsjd_get_wr (s84r loop)
