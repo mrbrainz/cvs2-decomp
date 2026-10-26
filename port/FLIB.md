@@ -728,6 +728,23 @@ Session 33 follow-up (2026-10-25; investigation only):
   its TADR/CHCR start, then continue ordered selection/insertion/dequeue capture.
   Validate watches with controlled executed stores before negative claims.
   Neither orphan has an executed owner; no host wiring or raw-byte artifact.
+  Session 68c independent root 0x00F71370: user exposed Memory Go To;
+  navigated there without running from paused 0x102564. Live root decodes
+  ID=7 END, QWC=2, IRQ=1, ADDR=0, payload [0x00F71380,0x00F713A0).
+  No CALL/NEXT/REF/RET edge reaches either orphan in this snapshot.
+  Apparent tag 0x00F713A0 lies outside this END chain; adjacency is not an edge.
+  Two Run actions advanced through TADR delay-slot sw 0x102568 and QWC
+  sw-zero 0x102574 to CHCR sw 0x102588; settled s0=0x10009000,
+  v0=0xF00001C5. Step Into advanced to 0x10258C, past the start store.
+  Root remained visibly END/QWC2 in the post-start Memory pane. This is a
+  distinct submitted-root observation, not extension/equality of 0x00F71340
+  or 0x00FF1340. DMA completion/consumption and exact DMA-read-time contents
+  remain UNVERIFIED. No selection/insertion/dequeue slot event was captured;
+  probes stay configured enabled from s67c. Controlled same-value/alias/wide/
+  unaligned watch coverage and counters remain UNVERIFIED. No negative-write
+  claim, executed orphan owner, host wiring or raw game-byte artifact.
+  Paused 0x10258C; next capture ordered selection -> queue slot store/value ->
+  dequeue slot/load -> VIF1 start, and validate controlled watch coverage.
   `flInitialize` 0x1352B8..0x1352E8 passes ztest=3 and zpsm from flPs2State+0x20 to
   sceGsSetDefDBuffDc. Its context-1/2 builders receive the same buffer arguments
   (0x101E98..0x101F04); sceGsSetDefDrawEnv2 0x101BE8..0x101C64 writes FRAME_2/ZBUF_2.
