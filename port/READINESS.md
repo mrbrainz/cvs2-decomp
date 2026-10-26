@@ -718,3 +718,20 @@ Keep the decomp + native slices for understanding and for gradually replacing re
 to clone/build a tool): recompile `main`'s init closure only, with guest RAM + thunks for flInitialize/CS_System_Init's
 shim calls, and get to `TitleLogoDispInit` without drawing. The i686 Docker route does not help here: it needs the same
 ~1,174 functions as C first.
+
+### 7.5 PS2Recomp spike results (2026-10-26, session 68)
+PS2Recomp e5636981a1c9 built on macOS arm64 (recompiler + analyzer only; runtime not built). Analyzer + recompile of
+build/SLUS_202.46.elf: 14,274 functions emitted in ~5 s (13,909 named + 365 `sub_*`). How port/recomp/README.md runs it.
+| Feature | Result |
+|---|---|
+| 128-bit GPRs, `paddub rd,rs,zero` | GPRs are `__m128i`; paddub -> `_mm_adds_epu8` (correct, identity with $zero). e.g. 0x143DB8. |
+| lq/sq | `READ128`/`WRITE128` on guest RAM (e.g. sq 0x2EE90C). OK. |
+| COP2 macro (sceVu0*, flmatMul33 0x1256C0, apply_mat 0x122850) | lqc2/vmulax/vmaddz translated to SSE (sse2neon on arm64) with ACC + dest masks. No errors in EE code. flmatMul 0x1255F0 itself is plain lw/FPU, no COP2. |
+| MMI / plmatMul 0x139D80 | plmatMul is EE FPU accumulator code (mula.s/madd.s/adda.s), not MMI: translated via f_acc. mult1/div1 (pipeline-1 HI1/LO1) translated (e.g. 0x2EC558). |
+| 7 jtbl_ functions | _dtoa_r, _sceFs_Rcv_Intr, _vfprintf_r, _vfiprintf_r: recompiled with a `switch`. _printf, sceGsSetDefLoadImage, sceGsExecStoreImage: auto-stubbed to runtime handlers (bodies not compiled). |
+| jalr | `runtime->dispatchGuestBranch(target)` (guest-address dispatch), with return-address re-entry labels; 1,092 sites need no config. Many "unresolved JR/JALR ... promoted N fallback entries" warnings (4,023 total): fallback entry labels, not errors. |
+| EE FPU | ps2_fadd etc. flush denormals and clamp inf/NaN to +-max (EE model). **Gaps (UNVERIFIED in practice):** normal results use host round-to-nearest, EE rounds toward zero; `cvt.w.s` uses `nearbyintf` (rounds to nearest), EE truncates (e.g. 0x2F4BF0). fesetround(FE_TOWARDZERO) is only used in the VU1 core. Frame-data-relevant: needs a patch or check against ee_interp. |
+| Errors | 13,784 unhandled-instruction errors in 189 functions, **all** `sub_*` in 0x36B330..0x3F1E90 (VU1 microcode + .data decoded as code, e.g. COP0 raw 0x43B10000 at 0x3B969C). Zero in real EE code (< 0x36B080). |
+| MMIO | analyzer found 11 MMIO sites (e.g. 0x135A10 -> 0x10000000 timer, 0x37CBDC -> 0x1000F000 INTC); recompiled as runtime MMIO reads. |
+Not done (usage budget): runtime build, link, guest->host thunk ABI, stepping main to TitleLogoDispInit (milestone 2).
+Conclusion: the translator handles all EE ISA features of this ELF; remaining risk is runtime/HLE (overrides, IOP, GS) and FPU rounding, not decoding. Recommendation 7.4 stands.

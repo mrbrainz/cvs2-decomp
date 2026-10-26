@@ -26,7 +26,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 
 ## Next (top 5; one line each, detail in the named doc)
 1. Match: s65 plt_move/plt_chg +6; fade_col_set 30-line regalloc, calc_col_*/set_col_* still asm (NOTES s65). Then regroup diff 3–8 classes (try/s59_groups.txt), check draft call arity/prototypes vs TU first. NOTES "Batch matching" session 61. Parked: em_read603/629, rate_add_sub, hit_back_sub.
-2. Port feasibility: read-only survey of static recompilation (PS2Recomp-style) + boot call graph to a first title frame.
+2. Port recomp: PS2Recomp translates the whole ELF (READINESS 7.5); next build ps2xRuntime, thunk ABI + overrides (port/recomp/README.md), step main to TitleLogoDispInit.
 3. Port: context-2 ramp order + mixed-scene depth (ids 1/6 weighted/toon unreachable from disc data, FLIB "Shader-key trace"; VU-reference checks only); set02_ef_move + ef_ikari type00/01 bodies so port_work_step runs spawned effects (READINESS s53c).
 4. PLW cleanup after matching pauses: M2C_FIELD -> members, 0x3C0-0x3FF unions, byte-identical.
 5. RE/Data: ee_interp keep_pw consumer + 0B00 emitters, 0223 runtime lifetime, Kyo input paths in viewer (docs/mechanics.md, docs/chardata.md).
@@ -40,7 +40,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 
 ## Open decisions (ask the user)
 - SDK/CRI ADX libraries stay as asm for matching (ee-gcc 2.9-ee-991111 -O2 -G0 matches them; GCC ninja rule possible, not planned). Parked branches: claude/amazing-fermat-4f2dc5 (newlib/libgcc), claude/pensive-bohr-a48fc4 (ADX probe).
-- Port route: finish decomp + 64-bit cleanup vs static recompilation vs i686 Docker build (needs an image pull: ask first). Recommendation (s67, READINESS 7.4): hybrid, EE static recomp with function-level HLE overrides (shim names via guest->host thunks) for boot/title; decomp swaps in recompiled bodies over time. Needs user OK to clone/build a recompiler.
+- Port route: finish decomp + 64-bit cleanup vs static recompilation vs i686 Docker build (needs an image pull: ask first). Recommendation (s67, READINESS 7.4): hybrid, EE static recomp with function-level HLE overrides (shim names via guest->host thunks) for boot/title; decomp swaps in recompiled bodies over time. s68: PS2Recomp built and translates all EE code (READINESS 7.5); recommendation unchanged, FPU rounding needs a patch.
 
 ## Ownership (claim before editing; one writer per row)
 | Category | Area | Files | Owner | Status |
@@ -53,7 +53,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 | Port | Port 3D | port/shims/host_clay.c, host_motion.c | Codex/session 64c 2026-10-25 | claimed |
 | Port | Port audio | port/shims/host_snd.c | – | free |
 | Port | Port game slice / build | port/game/, port/tools/, port/Makefile | – | free |
-| Port | Static recomp | port/recomp/ (new dir), tools/recomp_*.py | Claude Opus 5.5/session 68 2026-10-26 | claimed |
+| Port | Static recomp | port/recomp/ (new dir), tools/recomp_*.py | – | free |
 | Data | Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, em_dump.py, docs/assets.md | – | free |
 Set Owner to `model/session name + date`, Status to `claimed`; reset to `–`/`free` when committed. Read-only work needs no claim.
 Claim protocol (avoids clashes): one session per row, ever; `src/` and `ninja` runs on it belong only to the Match row. Commit the claim alone, path-limited: `git commit -m "CONTEXT: claim ..." -- CONTEXT.md`. On index.lock/commit failure wait 15 s and retry (never delete the lock). If the row is already claimed, stop and tell the user.
