@@ -1014,3 +1014,36 @@ Every success asserts exactly one write at the store PC: W+0x1A4 = 1 (`python3 -
 - No B0<0 / B0==2 record was found in the immediately set anims for the other 15. pl07_sp4x, pl0c_sp7x, pl12_sp5x/6x, pl14_sp3x/5x, pl18_sp1x have no immediate pl_char_set (anim number computed, e.g. + strength), so they were not checked. Absence is **not** evidence that the store is unreachable.
 
 Next: follow computed pl_char_set numbers (strength offsets) and confirm the record-end flag before treating any absence as meaningful.
+
+### Session 75: B0 gate sources in shipped records (2026-10-26)
+
+**Milestone 1 — PL_FRAME record-list end condition (asm).** Records are 0x14 bytes. char_set3 0x1A33C0 copies byte +3 → B0 (0x1A3410/0x1A3414), +2 → B1, +0 → B2 (duration), +1 → B3 (flags, 0x1A3428/0x1A342C). pl_char_move 0x1A3110: if current record byte +1 & 0x40 (0x1A3124..0x1A312C) the record is held and B3 = -1 (0x1A31CC); else B2 is decremented (0x1A3134..0x1A3148) and at 0 rec += 0x14 (0x1A3150..0x1A3158); if the **previous** B3 & 0x80 (0x1A315C..0x1A3164) the new slot is a jump: rec = base + u32(slot) with base = *(W+0xA0)+0x14 (0x1A316C..0x1A3180); otherwise if the new record's byte +1 & 0x40 B3 is forced to -1 (0x1A3198..0x1A31B8). So the end/jump flags are **byte +1** (0x40 terminal hold, 0x80 next slot is a jump), not byte +4 as the Session 74c script assumed (its walk stopped early). Same rule as tools/framedata.py _Anim. Fixed walk: `python3 -I try/session75_assets.py` (follows jumps, stops on revisit).
+
+**Milestone 2 — computed animation numbers (`python3 -I try/session75_m2.py`, uses tools/charset_calls.py dataflow: a2 = K + W+0x142 strength, ×2 for pl07/pl0c; strength 0..2 = L/M/H per charset_calls convention).** Every one of the 20 B0<0 / B0==2 candidates has a record carrying the gate value in the animation set by its own step-0 handler (plXX_spN0, the step before the store handler):
+
+| Candidate | Gate | Setter (jal PC) | Anim (kind,no) | B0 values in list |
+|---|---|---|---|---|
+| pl07_sp41 | <0 | pl07_sp40 0x1D8B14 | 2/0x33,0x35,0x37 (0x33+2·str) | -1,0,2,4,6 |
+| pl0c_sp61 | <0 | pl0c_sp60 0x1ECAB0 | 2/0x21..0x23 | -1,0,1 |
+| pl0c_sp71 | <0 | pl0c_sp70 0x1ED058 | 2/0x36,0x38,0x3A (0x36+2·str) | -1,0,1 |
+| pl20_sp71 | <0 | pl20_sp70 0x232660 | 2/0x31 | -1,0,1 |
+| pl20_sp81 | <0 | pl20_sp80 0x232880 | 2/0x25 | -1,0 |
+| pl12_sp51 | ==2 | pl12_sp50 0x2038F0 | 2/0x15..0x17 | 0,1,2 |
+| pl12_sp61 | ==2 | pl12_sp60 0x203B50 (also sp64 0x203CE4 → 2/0x1B..0x1D: 0,2) | 2/0x18..0x1A | 0,1,2 |
+| pl14_sp31 | ==2 | pl14_sp30 0x208DDC | 2/0x07..0x09 | 0..4 |
+| pl14_sp51 | ==2 | pl14_sp50 0x209258 (also sp54 0x209458 → 2/0x13..0x15: 0,2) | 2/0x10..0x12 | 0,1,2 |
+| pl14_sp91 | ==2 | pl14_sp90 0x209DD0 | 2/0x30 | 0,2 |
+| pl18_sp11 | ==2 | pl18_sp10 0x2162D4 | 2/0x03..0x05 | 0,1,2 |
+| pl18_spa1 | ==2 | pl18_spa0 0x217A9C (also spa5 0x217CE0 2/0x1D, spa8 0x217E80 2/0x2D) | 2/0x27 | 0,2 |
+| pl19_sp71 | ==2 | pl19_sp70 0x21A9FC | 2/0x22 | 0,2 |
+| pl19_sp91 | ==2 | pl19_sp90 0x21B5EC | 2/0x2D..0x2F | 0,2,3 |
+| pl1a_sp31 | ==2 | pl1a_sp30 0x21D680 | 2/0x10..0x12 | 0..5,7,8,10 |
+| pl1a_spa1 | ==2 | pl1a_spa0 0x21F0AC (also spa4 2/0x36..0x38, spaa 0x21F608 2/0x3D..0x3F) | 2/0x34 | 0,1,2 |
+| pl2e_sp71 | ==2 | pl2e_sp70 0x25F40C | 2/0x22 | 0,2 |
+| pl2e_sp91 | ==2 | pl2e_sp90 0x26005C | 2/0x2D..0x2F | 0,2,3 |
+| pl15_sp81 | ==2 | pl15_sp80 0x20CE88 | 2/0x35 | 0,1,2 |
+| pl1e_spb1 | ==2 | pl1e_spb1 0x22D098 | 2/0x30 | 0,1,2 |
+
+The Session 74c "no B0 found" list was an artefact of the wrong end flag (byte +4) and of skipping computed numbers; 20/20 now have a shipped source. **UNVERIFIED:** that the gate-value record is the current record on a frame where spN1 executes its gate (record order vs step transitions not traced); strength range 0..2 for every handler; natural input dispatch to spN0. pl19/pl2e and pl12/pl14 tables are near-identical per character pair (shared code, not checked further).
+
+Next: trace record index vs handler step for one candidate (e.g. pl20_sp71 2/0x31) with the real anim data mapped into the Session 74 harness, to show the store firing from shipped data.
