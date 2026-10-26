@@ -18,14 +18,14 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 
 ## Status (update at the end of every session)
 - Keep this section to ~5 short lines of current state. Per-session findings go in docs/HISTORY.md and the area docs, not here.
-- Matching: byte-identical build. **6,665 INCLUDE_ASM left** of 11,889 functions (~43.9%; s69 ScrollMainMove, check, oshi_move). Hand matches: STATUS.md; bulk: tools/automatch.py (NOTES "Batch matching").
+- Matching: byte-identical build. **6,663 INCLUDE_ASM left** of 11,889 functions (~44.0%; s70 pls1d_int1, calc_col_02). Hand matches: STATUS.md; bulk: tools/automatch.py (NOTES "Batch matching").
 - Mechanics/Data: s71 RE: 79 no-stub ELF prefixes set PLW+0x1A4=1; targeted pl0b dispatch sets at 0x1E7E7C, bounded countdown clears at 0x1E7ED4 after 50 invocations (not verified frames). Either flag skips collision calls in check and scheduler Hitck_move; 67 direct-offset candidates still runtime UNVERIFIED (docs/mechanics.md). s70 hit-stop +0x14D=10 remains distinct; full-frame behavior UNVERIFIED. Frame data: tools/framedata.py export --json, 2,804 moves (docs/chardata.md).
 - Port: static recomp ABI/probe stops at flInitialize 0x134D00 (s70r, READINESS 7.6); all native flib shims done; slice tests **8,264/8,264** (s71p check real in scheduler copy as serifu_check, oshi_move next; s70p ScrollMainMove real; s66r: check/oshi_move/ScrollMainMove all asm, next real callee blocked on Match; s66q plt_move real in the scheduler copy; s66p plt_move closure, fade_col_set/calc_col_00 host bodies) (s60p matched game_move_sub contract: 624 explicit-double scenarios; s61p/q real SerifuMove/screen_fade_ck/fog_move, nine direct doubles + serifu_move_sub left; orchestration only). Countdown-only helper and generic 0..9 port_work_step unchanged. s58p nine direct asm holes/native initialization blockers remain; full frame not integrated. `make -C port test` OK. No boot path yet.
 - Port 3D s66c: independent orphan A/B and descriptor-table write watches configured enabled (Write+Log, no Change); paused 0x10258C unchanged. Same-value/alias/width coverage, queue provenance and orphan ownership unverified; roots 0x00F71340 / 0x00FF1340 remain distinct END/QWC2 snapshots. No wiring (port/FLIB.md).
-- Last updated: 2026-10-26 (s66: +31 via switch-sort/ternary-flip variants, calc_col_00). Detail archived in docs/HISTORY.md "Status archive 2026-10-25".
+- Last updated: 2026-10-26 (s70 Match: +2; s66 variants integrated, permutation job running). Detail archived in docs/HISTORY.md "Status archive 2026-10-25".
 
 ## Next (top 5; one line each, detail in the named doc)
-1. Match: s66 +31; fade_col_set 30-line regalloc (permute with includes), calc_col_01..03/set_col_* still asm (HISTORY s66). Then regroup diff 3–8 classes (try/s59_groups.txt), check draft call arity/prototypes vs TU first. NOTES "Batch matching" session 61. Parked: em_read603/629, rate_add_sub, hit_back_sub.
+1. Match: s70 folded s66 variants; 583 saved-group drafts rescored (+1 pls1d_int1), calc_col_02 by hand. calc_col_03 close (4 diff), set_col_00 (63 diff); fade_col_set permuter running 3000 s, try/s70_perm.log (HISTORY s70). Check call arity/prototypes vs TU first. Parked: em_read603/629, rate_add_sub, hit_back_sub.
 2. Port recomp: ABI + 6/30 init thunks, 423 guest bodies linked (s70r); main stops at flInitialize 0x134D00 (guest heap/global bootstrap missing), title 0x3583D0 not reached. Next: guest FMS/TmpBuff + global sync (READINESS 7.6, port/recomp/ABI.md).
 3. Port: context-2 ramp order + mixed-scene depth (ids 1/6 weighted/toon unreachable from disc data, FLIB "Shader-key trace"; VU-reference checks only); set02_ef_move + ef_ikari type00/01 bodies so port_work_step runs spawned effects (READINESS s53c).
 4. PLW cleanup after matching pauses: M2C_FIELD -> members, 0x3C0-0x3FF unions, byte-identical.
@@ -45,7 +45,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 ## Ownership (claim before editing; one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | Codex/session 70 2026-10-26 | claimed |
+| Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | Codex/session 72 2026-10-26 | claimed |
 | Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |
