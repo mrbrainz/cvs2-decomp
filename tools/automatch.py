@@ -699,6 +699,28 @@ def default_else(code):
     return out if out != code else None
 
 
+def default_else_block(code):
+    """default_else for a multi-statement if body: `x = A; if (c) { x = B; ... }` ->
+    `if (c) { x = B; ... } else { x = A; }` (s84c pl0f_nml_p00, pl2d_nml_p00). None if n/a."""
+    out = code
+    for m in reversed(list(re.finditer(r"^( +)(\w+) = ([^;\n]+);\n\1if \([^\n]+\) \{\n\1    \2 = [^;\n]+;\n", code, re.M))):
+        end = _brace_end(code, code.rindex("{", m.start(), m.end()))
+        if end is None or code[end:end + 5] == " else" or code[end:].startswith("\n" + m.group(1) + "else"):
+            continue
+        ind, x, a = m.group(1), m.group(2), m.group(3)
+        out = out[:m.start()] + code[m.start() + len(f"{ind}{x} = {a};\n"):end] + f" else {{\n{ind}    {x} = {a};\n{ind}}}" + out[end:]
+    return out if out != code else None
+
+
+def drop_tu_protos(code, tu_src, fn=None):
+    """Drop draft prototype lines for functions the TU already declares or defines: m2c's
+    guess clashes with the TU's (`identifier redeclared`, s84c pl0f_nml_p00)."""
+    def keep(l):
+        m = re.match(r"^[\w *]+?\b(\w+)\([^)]*\);$", l)
+        return not (m and m.group(1) != fn and re.search(rf"^[^\n;]*\b{m.group(1)}\(", tu_src, re.M))
+    return "\n".join(l for l in code.split("\n") if keep(l))
+
+
 def _split_top(s, sep):
     """Index of the first top-level (paren depth 0) occurrence of sep in s, else -1."""
     d = 0
@@ -1392,7 +1414,7 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
                 if code:
                     code = ctx_decls(code, vdecl, fn)
-                for c in [code] + ([default_last(code), compound(code), field_alias(code), const_store_view(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), scalar_table(code), scalar_table(code, "s8"), scalar_table(code, "s16"), scalar_table(code, "u16"), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), u8_tbl_word(code), u8_tbl_word(code, "s16"), goto_return(code), default_else(code), ternary_if(code), if_ternary(code), hoist_ptr(code), wk_sole_arg(code), ge_gt(code), ge_gt(code, True), goto_tail(code), sink_after_else(code), drop_dup_ret(code), pair_table(code), rec_table(code), fp_protos(code), goto_store_sink(code), goto_dup_stmt(code), flip_cmp(code), assign_in_if(code), neg_const(code), gt_m1(code), plw_params(code), sdiv_pow2(code), u8_view(code), u8_inc(code), u8_dec(code), ne_chain_case(code), const_args(code, asm_text), trim_args(code, vdecl), *switch_sort_variants(code), *ternary_flip_variants(code)] if code else []):
+                for c in [code] + ([default_last(code), compound(code), field_alias(code), const_store_view(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), scalar_table(code), scalar_table(code, "s8"), scalar_table(code, "s16"), scalar_table(code, "u16"), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), u8_tbl_word(code), u8_tbl_word(code, "s16"), goto_return(code), default_else(code), default_else_block(code), ternary_if(code), if_ternary(code), hoist_ptr(code), wk_sole_arg(code), ge_gt(code), ge_gt(code, True), goto_tail(code), sink_after_else(code), drop_dup_ret(code), pair_table(code), rec_table(code), fp_protos(code), goto_store_sink(code), goto_dup_stmt(code), flip_cmp(code), assign_in_if(code), neg_const(code), gt_m1(code), plw_params(code), sdiv_pow2(code), u8_view(code), u8_inc(code), u8_dec(code), ne_chain_case(code), const_args(code, asm_text), trim_args(code, vdecl), *switch_sort_variants(code), *ternary_flip_variants(code)] if code else []):
                     if c is None and code is not None:
                         continue
                     if drafts is not None:
@@ -1557,6 +1579,7 @@ def _apply_one(s, tu, fn):
     if not m:
         return None
     body, head = c[m.start():], c[:m.start()]
+    head = drop_tu_protos(head, s, fn)
     # Anonymous structs have distinct types even when their fields are identical.
     # Move the shared declaration above every user instead of introducing another.
     for d in re.findall(r"^extern struct \{[^{}]*\} \w+\[[^\]]*\];$", head, re.M):
