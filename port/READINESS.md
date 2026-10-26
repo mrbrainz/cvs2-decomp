@@ -950,3 +950,23 @@ TitleLogoDispInit 0x3583D0 not reached. 1043 guest bodies, 23 boundaries.
   PS2Recomp's GS VRAM), flReloadTexture, flps0600/0D00/0F00 draw helpers.
 - The host flMemcpy override now hands non-RAM spans to the generated body
   (flps0F00 0x126674 copies to scratchpad 0x70000000).
+
+Session 80r (2026-10-26): **main is not stuck at flReloadTexture; it waits on
+the auto_load memory-card yes/no prompt.** The probe counts flFlip 0x1358F0
+entries (flip wrapper, init_thunks.cpp) and samples them each second with
+Sys 0x3F2570 bytes 0..3; `CVS2_PROBE_SECONDS` sets the watchdog (default 20).
+- 60 s run: flips rise steadily (946 at 60 s, vsync tick 1489, ~16 flips/s on
+  the host), so flReloadTexture 0x133230 is per-frame work. Exit 2 from make
+  (probe exit 4, watchdog).
+- 30 s run: Sys[0..3] = 1 6 20 0 at t+10 s, then 1 6 7 1 from t+13 s to the
+  end: auto_load 0x344B60 dispatches on Sys+2 (lb 0x2 at 0x344B6C via
+  auto_load_jmp__121), so state 7 = auto_load07 0x345790, which calls
+  yes_no_check 0x345200 (a0=0xA) every frame and only advances
+  (next_auto_load 0xA or 0x10) on result 1/2. Memcard GetInfo/Sync repeat on
+  ports 0/1 meanwhile (808 GetInfo lines in 60 s). Which dialog message 0xA is
+  is UNVERIFIED.
+- Next needs a user decision: inject pad input in the probe (e.g. a scripted
+  button press after N flips through the pad path mlPADGetALL), pre-seed a
+  memory card image in mc0/mc1 so auto_load takes another branch, or skip
+  auto_load by state. No new INDIRECT/GUEST_FLIB entries; 1043 guest bodies,
+  23 boundaries unchanged. TitleLogoDispInit 0x3583D0 not reached.

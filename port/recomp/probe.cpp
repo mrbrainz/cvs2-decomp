@@ -20,6 +20,8 @@ static_assert(sizeof(Elf32_Ehdr)==52 && sizeof(Elf32_Phdr)==32);
 #include <atomic>
 #include <chrono>
 #include <thread>
+#include <algorithm>
+#include <cstdlib>
 
 extern const uint32_t g_ps2RecompiledFunctionTableBase = 0x100000;
 extern const uint32_t g_ps2RecompiledFunctionTableEnd = 0x36b080;
@@ -162,15 +164,29 @@ int main(int argc, char **argv) {
         int old_prio = 0;
         if (ee.changePriority(EeScheduler::kMainThreadId, 1, false, old_prio) < 0)
             throw std::runtime_error("main priority 1 rejected");
+        // CVS2_PROBE_SECONDS sets the watchdog (default 20 s); flFlip entries
+        // are sampled once per second so a stalled frame loop shows as a
+        // flat count (s80r).
+        int seconds = 20;
+        if (const char *env = std::getenv("CVS2_PROBE_SECONDS")) seconds = std::max(1, std::atoi(env));
         std::atomic<bool> watchdog{false};
-        std::thread([&ee, &watchdog] {
-            std::this_thread::sleep_for(std::chrono::seconds(20));
+        // Sys 0x3F2570 (pointer, gp_rel): auto_load 0x344B60 dispatches on
+        // byte Sys+2 through auto_load_jmp__121; bytes 0..3 are printed with
+        // each sample (unsynchronized debug read).
+        std::thread([&ee, &watchdog, seconds, ram] {
+            for (int i = 1; i <= seconds; ++i) {
+                std::this_thread::sleep_for(std::chrono::seconds(1));
+                uint32_t sys = 0; std::memcpy(&sys, ram + 0x3f2570, 4);
+                std::cout << "  t+" << i << "s flips " << cvs2::recomp::flip_count() << " Sys[0..3]";
+                for (int b = 0; b < 4 && sys && sys < 0x2000000; ++b) std::cout << ' ' << int(ram[sys + b]);
+                std::cout << std::endl;
+            }
             watchdog = true; ee.requestStop();
         }).detach();
         ee.run();
         auto snap = ee.snapshot();
         std::cout << (watchdog ? "WATCHDOG STOP" : "SCHEDULER STOPPED") << ": vsync tick "
-                  << ee.currentVSyncTick() << ", running thread " << snap.runningThreadId << '\n';
+                  << ee.currentVSyncTick() << ", flips " << cvs2::recomp::flip_count() << ", running thread " << snap.runningThreadId << '\n';
         for (auto &t : snap.threads)
             std::cout << "  thread " << t.id << " pc 0x" << std::hex << t.pc << " ra 0x" << t.ra
                       << std::dec << " status " << int(t.status) << " wait " << int(t.waitReason) << '\n';

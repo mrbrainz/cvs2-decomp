@@ -15,4 +15,6 @@ void result(R5900Context &ctx, uint32_t value);
 uint32_t callback(uint8_t *ram, R5900Context &ctx, PS2Runtime &runtime,
               uint32_t address, const uint32_t *args, unsigned count);
 void install(PS2Runtime &runtime);
+// flFlip 0x1358F0 entries since install (s80r probe frame counter).
+uint64_t flip_count();
 }

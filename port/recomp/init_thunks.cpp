@@ -1,5 +1,6 @@
 #include "override_abi.h"
 #include "guest_bootstrap.h"
+#include <atomic>
 #include <cstring>
 
 extern "C" {
@@ -77,12 +78,14 @@ void thunk_flCreateTextureFromPIC_2(uint8_t *, R5900Context *, PS2Runtime *) { t
 // from the last clear instead (UNVERIFIED whether the game relies on that).
 constexpr uint64_t kCsrVsint = 0x8;
 Fn guest_interrupt = nullptr, guest_flFlip = nullptr;
+std::atomic<uint64_t> flips{0};
 void vblank_interrupt(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
     rt->memory().gs().csr.fetch_or(kCsrVsint);
     guest_interrupt(ram, c, rt);
 }
 void flip(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
     rt->memory().gs().csr.fetch_and(~kCsrVsint);
+    flips.fetch_add(1, std::memory_order_relaxed);
     guest_flFlip(ram, c, rt);
 }
 struct Binding { uint32_t address; Fn fn; };
@@ -130,4 +133,5 @@ void install(PS2Runtime &runtime) {
             throw std::runtime_error("override address outside function table");
     }
 }
+uint64_t flip_count() { return flips.load(std::memory_order_relaxed); }
 }

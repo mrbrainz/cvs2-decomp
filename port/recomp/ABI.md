@@ -87,7 +87,8 @@ wait at 0x135754 needs the EE scheduler: see READINESS 7.6, session 74r.
 ## EeScheduler main thread (session 76r)
 
 The probe runs main as EeScheduler thread 1 (`reset` + `run`) and stops it with
-a 20 s watchdog (exit 4, prints thread snapshots). A blocking HLE call must run
+a 20 s watchdog (exit 4, prints thread snapshots; s80r: `CVS2_PROBE_SECONDS`
+sets it, and flFlip entries plus Sys bytes 0..3 are printed once per second). A blocking HLE call must run
 on the thread's own context with pc set to a bound resume address; flInitialize
 does this for its tail (s77r): `flinit_tail` pushes the probe frame and each of
 ps2McInit, ps2TamsndInit, ps2CriadxInit, mlPADInitialize and flPS2VramFullClear
