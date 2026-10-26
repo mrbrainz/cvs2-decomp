@@ -791,3 +791,8 @@ handoff threshold; no implementation milestone or probe run began. Session
 marker, not executed sceSifInitRpc; original JAL is 0x1350EC. Resume remaining
 IOP/GS/framebuffer/render/audio/pad/IRQ initialization from original assembly
 when usage permits, preserving guest addresses and direct-tail forwarders.
+
+Session 73r (2026-10-26): starting five-hour usage 82% (weekly 44%);
+usage-only handoff under the >=70% rule. No implementation or execution
+evidence added; session 71r continuation and remaining initialization above
+are unchanged. Milestone 1 remains partial; title was not probed.
