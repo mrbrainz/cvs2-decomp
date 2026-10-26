@@ -1105,3 +1105,13 @@ Next: run spN0 for real and let it select spN1; repeat for M/H strengths.
 **UNVERIFIED:** how input reaches spN0 (W+0x200 special id dispatch not run); other PLW state is zero (no opponent, no hitstop/freeze), so call index ≠ verified game frame; completeness of the auto-allowed list.
 
 Next: drive one candidate from its cmd_*_ck input checker through plXX_sp_tbl dispatch, and from player_move_main so calls map to frames.
+
+### Session 75e: pl20 special 7 via real pl20_special dispatch (2026-10-26)
+
+**Dispatch chain (asm).** pl20 special id 7 is set only by **com_ex_turn_ck 0x231430**: chg_4646k_check(wk, W+0x2F8) == 1 (0x231440..0x23144C), super3_ck == 1 (0x231454), super_ok_ck == 1 (0x231468), pl_super_set (0x23147C), then W+0x200 = 7 (sh 0x231488), W+0xA4 = W+0x1B6, W+0x1AF = 1, **W+0x142 = 2** (0x2314A8, delay slot of pl_com_all_clr). It is the first checker called by pl20_special_ck 0x2312A0. So pl20_sp7x is a level-3 super (super3_ck), command 4646+K (name from the checker; UNVERIFIED as the in-game motion). Other pl20 ids: dshs_ck 0, dshu_ck 1, gdss_ck 2, gdsu_ck 3, head_ck 4, trnp_lmp 5, provoke_hk 6, crzyb_ck 8, trnp_lhp 9, trnp_mhp 0xA, trnp_lmk 0xB, gc20_ck 1/0xC, trnp_lhk/mhk 0xE (immediates before `sh 0x200`). Note pl20_sp_tbl__98 (sdata 0x3F0C70) is the crouching-punch table (pl20_sit_p00, pl_atck_move) used by pl20_atck, not the special table.
+
+**Executed (`python3 -I try/session75_disp.py pl20_sp71 20 2326b4 0 pl20_special 7`).** Every call goes through real **pl20_special 0x231CE0** (table by W+0x200) → **pl20_sp7 0x2325E0** → pl20_sp7_tbl__560[W+7] (0x3901C0), real anim file, W+0x200 = 7, auto-allowed real callees as in 75d (pl20_sp7 added). Result: pl20_sp70 then pl20_sp71 × 5; on call 5 the store 0x2326B4 writes W+0x1A4 = 1 (record B0 = -1, anim 2/0x31), same as the direct run.
+
+**Not done (UNVERIFIED):** running com_ex_turn_ck itself (needs a W+0x2F8 command-buffer state for chg_4646k_check and meter state for super3_ck/super_ok_ck); the caller of pl20_special inside player_move_main (routine W+0x6 / W+0x1F8 path) and so call → frame mapping.
+
+Next: build a W+0x2F8 buffer that makes the real chg_4646k_check return 1 (read its asm), meter for super3_ck; then find the player_move_main → pl20_special call path and run one full frame loop.

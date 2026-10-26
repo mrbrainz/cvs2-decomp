@@ -29,7 +29,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 2. Port recomp: s76r main is EeScheduler thread 1 and gets past flInitialize/flSetRenderState; DTX_Init 0x2F92D8 spins on sceSifBindRpc for CRI DTX id 0x7D000000 (cri_adxi.irx loaded, no IOP server). Next: IOP-side server or HLE route, then CS_InitLoad -> TitleLogoDispInit (READINESS 7.6 s76r).
 3. Port: context-2 ramp order + mixed-scene depth (ids 1/6 weighted/toon unreachable from disc data, FLIB "Shader-key trace"; VU-reference checks only); set02_ef_move + ef_ikari type00/01 bodies so port_work_step runs spawned effects (READINESS s53c).
 4. PLW cleanup after matching pauses: M2C_FIELD -> members, 0x3C0-0x3FF unions, byte-identical.
-5. RE/Data: s75: all 20 B0-gated +0x1A4 writers have shipped gate-value records in their spN0 anim; s75d: 60/60 (20 × L/M/H) B0-gated stores fire after real spN0→spN1 hand-over from shipped records (try/session75_chain.py); next input checker → sp_tbl dispatch and frames; natural input→move dispatch and full animation/effect lifetime (docs/mechanics.md). Then keep_pw consumers / 0B00 emitters and Kyo viewer inputs.
+5. RE/Data: s75: all 20 B0-gated +0x1A4 writers have shipped gate-value records in their spN0 anim; s75d: 60/60 (20 × L/M/H) B0-gated stores fire after real spN0→spN1 hand-over from shipped records (try/session75_chain.py); s75e: pl20 sp7 runs via real pl20_special→pl20_sp7 dispatch (set by com_ex_turn_ck, level-3 super); next W+0x2F8 buffer for chg_4646k_check + player_move_main caller; natural input→move dispatch and full animation/effect lifetime (docs/mechanics.md). Then keep_pw consumers / 0B00 emitters and Kyo viewer inputs.
 
 ## Token budget (all sessions; plan limits are shared across every session)
 - Check usage at the start and after each milestone (Claude: `get_usage`). At >=70% of the 5-hour limit or context: commit and write the HISTORY handoff now, then continue. At >=85%: finish the current step, hand off, stop. Don't start a new sub-task.
@@ -47,7 +47,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 |---|---|---|---|---|
 | Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | Claude Opus 5.5/s74b 2026-10-26 | claimed |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
-| RE | Mechanics docs | docs/mechanics.md | Claude Opus 5.5/s75e 2026-10-26 | claimed |
+| RE | Mechanics docs | docs/mechanics.md | – | free |
 | Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |
 | Port | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | – | free |
 | Port | Port 3D | port/shims/host_clay.c, host_motion.c | Codex/context-2 tracing 2026-10-26 | claimed |
