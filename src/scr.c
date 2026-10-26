@@ -3,7 +3,11 @@
 #include "m2c.h"
 void scr_exit();
 
-INCLUDE_ASM("asm/nonmatchings/scr", ScrollMainMove);
+extern u8 scroll_work[];
+extern void (*scr_main_jmp__38[])(void *);
+void ScrollMainMove(void) {
+    scr_main_jmp__38[scroll_work[0]](scroll_work);
+}
 
 INCLUDE_ASM("asm/nonmatchings/scr", ScrollInit);
 
