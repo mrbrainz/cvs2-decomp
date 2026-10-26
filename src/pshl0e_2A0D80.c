@@ -4,9 +4,51 @@
 s32 Push_hitck();
 void pshl0e_000_ers();
 
-INCLUDE_ASM("asm/nonmatchings/pshl0e_2A0D80", pshl0e_00_set);
+void pshl0e_000_move();
+s32 pshl0e_00_set(PLW *arg0);
+s32 pshl0e_00_set(PLW *arg0) {
+    PLW *temp_v0;
 
-INCLUDE_ASM("asm/nonmatchings/pshl0e_2A0D80", pshl0e_es_set);
+    if ((temp_v0 = (void *) (Pull_hitck(0, 0x80, 0))) != 0) {
+        temp_v0->move = pshl0e_000_move;
+        temp_v0->unk_142 = arg0->unk_142;
+        temp_v0->owner = arg0;
+        temp_v0->unk_0AF = arg0->unk_0AF;
+        temp_v0->unk_15A = arg0->unk_15A;
+        temp_v0->unk_15C = arg0->unk_15C;
+        temp_v0->unk_08C = arg0->unk_548;
+        temp_v0->unk_08E = 1;
+        temp_v0->unk_001 = arg0->unk_001;
+        temp_v0->unk_000 = 1;
+        temp_v0->unk_024 = 2;
+        efct0e_set(temp_v0, 1);
+    }
+    arg0->shell = temp_v0;
+    return (s32) temp_v0;
+}
+
+void pshl0e_es_move();
+s32 pshl0e_es_set(PLW *arg0);
+s32 pshl0e_es_set(PLW *arg0) {
+    PLW *temp_v0;
+
+    if ((temp_v0 = (void *) (Pull_hitck(0, 0x80, 0))) != 0) {
+        temp_v0->move = pshl0e_es_move;
+        temp_v0->unk_142 = arg0->unk_142;
+        temp_v0->owner = arg0;
+        temp_v0->unk_0AF = arg0->unk_0AF;
+        temp_v0->unk_15A = arg0->unk_15A;
+        temp_v0->unk_15C = arg0->unk_15C;
+        temp_v0->unk_08C = arg0->unk_548;
+        temp_v0->unk_08E = 1;
+        temp_v0->unk_001 = arg0->unk_001;
+        temp_v0->unk_000 = 1;
+        temp_v0->unk_024 = 2;
+        efct0e_set(temp_v0, 1);
+    }
+    arg0->shell = temp_v0;
+    return (s32) temp_v0;
+}
 
 extern void (*pshl0e_000_jmp_tbl__50[])();
 void pshl0e_000_move();
