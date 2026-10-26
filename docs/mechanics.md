@@ -1005,3 +1005,12 @@ Same session, after usage stayed at 8%. All runs use real callees only (no stubs
 Every success asserts exactly one write at the store PC: W+0x1A4 = 1 (`python3 -I try/session74_land2.py pl_char_set char_set3 catch_hosei0`; `python3 -I try/session74_rest.py pl_jump_sub combo_calc pshl26_set pl_rate_add_y pl29_sp6_key_ck pl_rate_add super_calc Pull_hitck pl_rate_add_x land_pos_ck`). pl08_sp7d then stops at the next callee, pl_spcom_ef 0x2C3540.
 
 **Result: 146/146 direct-offset nonzero-register W+0x1A4 candidates have demonstrated setting prefixes.** Still UNVERIFIED: alias/overlapping writes, setting-function completion (traces stop at the store), whether shipped assets ever supply these B0 values/records, natural input dispatch, frames.
+
+### Session 74c: shipped records vs B0 gates (survey, UNVERIFIED) (2026-10-26)
+
+`python3 -I try/session74_assets.py` (reads the user's disc-derived anim files via tools/framedata.py; prints summaries only). For each B0<0 / B0==2 candidate plXX_spNM it collects `pl_char_set` calls with immediate a1/a2 in the sibling handlers plXX_spN0..N5 and reads PL_FRAME byte +3 (B0 source per docs/chardata.md, char_set3 0x1A3414) of every record in that animation. The record-list end test (byte +4 & 0xC0, max 40 records) is an assumption: **UNVERIFIED**.
+
+- Shipped records carrying the gate value were found for **pl15_sp81** (anim 2/0x35, B0 values 0,1,2), **pl1e_spb1** (2/0x30, B0=2) and **pl19_sp71** (2/0x22, B0 values 0,2). For these the asset data can supply the tested gate; which handler runs on which record is still not traced.
+- No B0<0 / B0==2 record was found in the immediately set anims for the other 15. pl07_sp4x, pl0c_sp7x, pl12_sp5x/6x, pl14_sp3x/5x, pl18_sp1x have no immediate pl_char_set (anim number computed, e.g. + strength), so they were not checked. Absence is **not** evidence that the store is unreachable.
+
+Next: follow computed pl_char_set numbers (strength offsets) and confirm the record-end flag before treating any absence as meaningful.
