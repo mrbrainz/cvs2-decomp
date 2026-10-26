@@ -27,7 +27,7 @@ s32 Dm24_set(void) {
 
 INCLUDE_ASM("asm/nonmatchings/dm24", dm24_init);
 
-M2C_UNK dm24_work_set();
+void dm24_work_set(void);
 
 void dm24_wait();
 void dm24_wait(void) {
@@ -113,7 +113,29 @@ void dm24_mes_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm24", dm24_mes_move);
 
-INCLUDE_ASM("asm/nonmatchings/dm24", dm24_work_set);
+void dm24_work_move();
+extern s8 dm24_set_tbl[];
+
+void dm24_work_set(void) {
+    PLW *temp_v0;
+    s32 var_s0;
+    s8 *var_s1;
+
+    var_s1 = dm24_set_tbl;
+    var_s0 = 0;
+loop_1:
+    if (*var_s1 >= 0) {
+        if ((temp_v0 = (void *) (Pull_work(0, 5, 0))) != 0) {
+            temp_v0->move = dm24_work_move;
+            temp_v0->vel_y = var_s0;
+            dm24_work_ini(temp_v0);
+            var_s1 += 4;
+            var_s0 += 1;
+            goto loop_1;
+        }
+    }
+}
+
 
 INCLUDE_ASM("asm/nonmatchings/dm24", dm24_work_ini);
 

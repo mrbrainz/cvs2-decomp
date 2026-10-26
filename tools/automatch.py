@@ -952,6 +952,14 @@ def flip_cmp(code):
     return out if out != code else None
 
 
+def assign_in_if(code):
+    """`t = f(..);` then `if (t != 0)` / `if (t == 0)` -> `if ((t = f(..)) != 0)`: MWCC then tests
+    $v0 before the copy to $s (s83 efct_set_k, free_set_0027FF30). None if n/a."""
+    out = re.sub(r"^(\s*)(\w+) = ([^;\n]*\w+\([^;\n]*\));\n\s*if \(\2 (==|!=) (0|NULL)\)",
+                 lambda m: f"{m.group(1)}if (({m.group(2)} = {m.group(3)}) {m.group(4)} {m.group(5)})", code, flags=re.M)
+    return out if out != code else None
+
+
 def sdiv_pow2(code):
     """m2c's expanded signed division `t = E; X = t >> N; if (t < 0) { X = (s32) (t + M) >> N; }`
     -> `X = E / 2^N;` (pl0e_sp0d5: sra in the bgez delay slot). None if n/a."""
@@ -1364,7 +1372,7 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     code = code.replace(HDR, HDR + "".join(p + "\n" for p in protos), 1)
                 if code:
                     code = ctx_decls(code, vdecl, fn)
-                for c in [code] + ([default_last(code), compound(code), field_alias(code), const_store_view(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), scalar_table(code), scalar_table(code, "s8"), scalar_table(code, "s16"), scalar_table(code, "u16"), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), u8_tbl_word(code), u8_tbl_word(code, "s16"), goto_return(code), default_else(code), ternary_if(code), if_ternary(code), hoist_ptr(code), wk_sole_arg(code), ge_gt(code), ge_gt(code, True), goto_tail(code), sink_after_else(code), drop_dup_ret(code), pair_table(code), rec_table(code), fp_protos(code), goto_store_sink(code), goto_dup_stmt(code), flip_cmp(code), sdiv_pow2(code), u8_view(code), u8_inc(code), u8_dec(code), ne_chain_case(code), const_args(code, asm_text), trim_args(code, vdecl), *switch_sort_variants(code), *ternary_flip_variants(code)] if code else []):
+                for c in [code] + ([default_last(code), compound(code), field_alias(code), const_store_view(code), drop_self_casts(code), switch_break(code), dup_return(code), ne_chain_switch(code), scaled_loads(code), scalar_table(code), scalar_table(code, "s8"), scalar_table(code, "s16"), scalar_table(code, "u16"), chained_store(code), chained_store(code, True), add_wk_arg(code), tbl_wk_arg(code), sink_store(code), plw_byte_off(code), global_view(code), cast_deref(code), u8_tbl_word(code), u8_tbl_word(code, "s16"), goto_return(code), default_else(code), ternary_if(code), if_ternary(code), hoist_ptr(code), wk_sole_arg(code), ge_gt(code), ge_gt(code, True), goto_tail(code), sink_after_else(code), drop_dup_ret(code), pair_table(code), rec_table(code), fp_protos(code), goto_store_sink(code), goto_dup_stmt(code), flip_cmp(code), assign_in_if(code), sdiv_pow2(code), u8_view(code), u8_inc(code), u8_dec(code), ne_chain_case(code), const_args(code, asm_text), trim_args(code, vdecl), *switch_sort_variants(code), *ternary_flip_variants(code)] if code else []):
                     if c is None and code is not None:
                         continue
                     if drafts is not None:
