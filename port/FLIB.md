@@ -809,6 +809,60 @@ Session 33 follow-up (2026-10-25; investigation only):
   cancelled unchanged; correct Change at was then independently inspected.
   Paused 0x10258C, original SDK code restored, no temporary guard, no host wiring.
   Docs-only verification; no shim tests rerun (previous s66c claytest/test passed).
+  Session 70c clean-baseline inspection and guarded overlap replay (claim dc34150):
+  inspected the only local savestate, SLUS-20246 (15149318).01.p2s, BEFORE loading.
+  Archive identifies v2.8.2; entry timestamp 2026-10-25 19:04:16 and filesystem
+  mtime 19:04:17 UTC. SHA-256:
+  f3290cf4e0bb1c8c9e65e7a8cb088da7137dff50826b95319d05cecc5fc3e58f.
+  Decoded cpuRegs tag +32 with PC at struct offset 680: PC 0x1359D4,
+  IsDelaySlot=0, at=0x460000, t0=0x80, sp=0x1FFED40, ra=0x135908.
+  Format checked against v2.8.2 [SaveState.cpp](https://github.com/PCSX2/pcsx2/blob/v2.8.2/pcsx2/SaveState.cpp#L173)
+  and [R5900.h](https://github.com/PCSX2/pcsx2/blob/v2.8.2/pcsx2/R5900.h#L105).
+  All 2,531,328 executable bytes checked in [0x100000,0x36A000) match the local
+  ELF; saved SDK words 0x10258C/90 are original. ctx2_snapshot reports zero
+  changed bytes in either orphan and zero changed/orphan-pointing roots among
+  49 descriptors. This supports absence of the known injected code, not full
+  save-creation provenance or an executed no-write history. No raw bytes saved.
+  Loaded the inspected slot through System -> Load State -> Load Slot 1;
+  user reopened debugger. Fresh screenshot independently confirmed PC 0x1359D4,
+  at=0x460000/t0=0x80, matching the archive and s60c initial pause. Thus this
+  continuation starts from the inspected saved baseline, not s69c's perturbed run.
+  BEFORE injecting any store, Run across untouched NOPs stopped at fresh execute
+  guard 0x1359D8; Resume with a second guard stopped at 0x1359DC. Removed those
+  guards and Run stopped at 0x1359E4, independently validating the final successor.
+  Injected only into original NOPs 0x1359D4..0x1359E8: LUI/ADDIU builds
+  at=0x37FE88, LDL t0,6(at) at 0x1359DC, SDL t0,6(at) at 0x1359E0;
+  successor 0x1359E4 restores at=0x460000, then 0x1359E8 restores t0=0x80.
+  Added exit guard 0x135A00. No SDK epilogue patch or PC rewind was used:
+  resumed from 0x1359E4 and followed the game's existing CSR wait-loop branch.
+  Live boundary RAM [0x37FE80,0x37FE90) was inspected before/after. SDL nominal
+  address 0x37FE8E is beyond watch end 0x37FE8C; written interval is
+  [0x37FE88,0x37FE8F). Run reached successor 0x1359E4, with at=0x37FE88
+  and LDL result still live; no store-PC stop was captured. Guard did NOT escape.
+  This remains failed coverage validation, not a negative-write trace or proven
+  emulator range-check bug; exact watch implementation/cause remains UNVERIFIED.
+  Positive control on the next natural loop: replaced LDL/SDL by LW/SW at the
+  same sites. Run stopped pre-store 0x1359E0, settled at=0x37FE88 and
+  t0=0x43000000 matching the live word. Step Into reached 0x1359E4; two further
+  steps executed scratch restoration and reached 0x1359EC, at/t0=0x460000/0x80.
+  These are debugger-injected same-value tests, not game writers or shader owners.
+  Positive applies to the overlapping watch SET only; no individual row coverage
+  established. Retained five Write rows (broad, VIF1, orphan A/B, descriptors) and
+  three queue/selection probes; AX reports enabled, no Edit settings changed.
+  Final table still shows Hits=0 at all memory rows: counters remain unusable.
+  Cleanup screenshot confirms six original NOPs restored at 0x1359D4..E8 and
+  temporary guards D8/DC/E4/0x135A00 absent; final PC 0x1359EC. Debugger may
+  retain assembly history even though live words are original. Boundary RAM
+  matched. Execution timing includes controlled tests; this is not a pristine
+  untouched game trace. No new savestate, host change, wiring, queue-slot capture,
+  submitted root, or executed orphan owner. Primary coverage milestone did not
+  pass, so no stretch provenance trace was started. Next: isolate individual
+  watches and compare nominal-inside versus nominal-outside SDL with validated
+  guards; consider a separately labelled padded monitor only after testing it.
+  v2.8.2 [DebuggerWindow.cpp](https://github.com/PCSX2/pcsx2/blob/v2.8.2/pcsx2-qt/Debugger/DebuggerWindow.cpp#L341)
+  arms skip-at-current-PC on breakpoint pauses; SaveState.cpp PostLoadPrep resets
+  skip state. This is relevant source evidence, NOT an explanation proven for
+  the old 0x102590 bypass. SDK rewind harness remains retired. Docs-only checks.
   `flInitialize` 0x1352B8..0x1352E8 passes ztest=3 and zpsm from flPs2State+0x20 to
   sceGsSetDefDBuffDc. Its context-1/2 builders receive the same buffer arguments
   (0x101E98..0x101F04); sceGsSetDefDrawEnv2 0x101BE8..0x101C64 writes FRAME_2/ZBUF_2.
