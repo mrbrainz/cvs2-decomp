@@ -63,6 +63,40 @@ def deadline(duration, until):
     return min(ends) if ends else None
 
 
+def codex_percent(sessions):
+    """Latest Codex five-hour used_percent from its rollout logs; 0 once that window has reset."""
+    for f in sorted(sessions.glob('*/*/*/rollout-*.jsonl'), key=lambda f: f.stat().st_mtime, reverse=True)[:3]:
+        for line in reversed(f.read_text(errors='replace').splitlines()):
+            if '"rate_limits"' not in line:
+                continue
+            try:
+                e = json.loads(line)
+            except ValueError:
+                continue
+            stack = [e]
+            while stack:  # rate_limits nesting differs between event types
+                x = stack.pop()
+                if isinstance(x, dict):
+                    primary = (x.get('rate_limits') or {}).get('primary') if isinstance(x.get('rate_limits'), dict) else None
+                    if primary and 'used_percent' in primary:
+                        return 0.0 if primary.get('resets_at', 1e18) < time.time() else float(primary['used_percent'])
+                    stack.extend(x.values())
+                elif isinstance(x, list):
+                    stack.extend(x)
+    return None
+
+
+def worker_cost(path):
+    """total_cost_usd from a claude stream-json result event (0 when absent)."""
+    for line in reversed(path.read_text(errors='replace').splitlines()):
+        if '"total_cost_usd"' in line:
+            try:
+                return float(json.loads(line).get('total_cost_usd') or 0)
+            except ValueError:
+                return 0.0
+    return 0.0
+
+
 def limit_reason(text):
     """Why a worker log says to stop: claude stream-json events, else plain-text tail (codex)."""
     events = []
@@ -87,6 +121,8 @@ class Supervisor:
     def __init__(self, a):
         self.a = a
         self.models = a.models.split(',')
+        self.active = list(self.models)  # models still under --usage-stop this round
+        self.claude_cost = 0.0
         self.run_id = stamp()
         self.logdir = Path(a.log_root or self.queue_dir() / 'supervisor') / self.run_id
         self.stop_reason = None
@@ -137,6 +173,30 @@ class Supervisor:
             raise RuntimeError('usage command gave no percentage: ' + (r.stdout + r.stderr)[-200:])
         return float(m.group())
 
+    def model_percent(self, model):
+        """Five-hour usage percent for a model, or None when unknown."""
+        if model == 'codex':
+            return codex_percent(Path(self.a.codex_sessions).expanduser())
+        if model == 'claude' and self.a.claude_start_pct is not None and self.a.claude_pct_per_usd:
+            return self.a.claude_start_pct + self.claude_cost * self.a.claude_pct_per_usd
+        return None
+
+    def gate_models(self):
+        """Drop models at or over --usage-stop; return a stop reason when none remain."""
+        active = []
+        for model in self.models:
+            pct = self.model_percent(model.split(':')[0])
+            if pct is None:
+                active.append(model)
+                continue
+            self.log('%s five-hour usage %.0f%% (stop at %.0f%%)' % (model, pct, self.a.usage_stop))
+            if pct < self.a.usage_stop:
+                active.append(model)
+        self.active = active
+        if not active:
+            return 'every model at or over %.0f%% five-hour usage' % self.a.usage_stop
+        return None
+
     def preflight(self):
         if self.deadline and self.deadline - time.time() < self.a.min_round:
             return 'deadline reached (%s)' % datetime.fromtimestamp(self.deadline).strftime('%H:%M')
@@ -148,6 +208,8 @@ class Supervisor:
             self.log('five-hour usage %.0f%% (stop at %.0f%%)' % (pct, self.a.usage_stop))
             if pct >= self.a.usage_stop:
                 return 'five-hour usage %.0f%% >= %.0f%%' % (pct, self.a.usage_stop)
+        if why := self.gate_models():
+            return why
         if (self.logdir.parent / 'STOP').exists():
             return 'STOP file present at ' + str(self.logdir.parent / 'STOP')
         if self.legacy_claimed():
@@ -178,7 +240,7 @@ class Supervisor:
         raise ValueError('unknown model ' + model)
 
     def spawn(self, i, claim, rnd):
-        model = self.models[i % len(self.models)]
+        model = self.active[i % len(self.active)]
         scratch = self.logdir / f'r{rnd}-w{i}'
         scratch.mkdir(parents=True, exist_ok=True)
         fields = dict(target=claim['target'], owner=claim['owner'], token=claim['token'],
@@ -216,6 +278,8 @@ class Supervisor:
                 if rc is not None:
                     w['log'].close()
                     w['rc'] = rc
+                    if w['model'] == 'claude':
+                        self.claude_cost += worker_cost(w['path'])
                     text = w['path'].read_text(errors='replace')
                     if why := limit_reason(text):
                         self.stop_reason = self.stop_reason or f'{why} reported by {w["model"]} worker ({w["path"]})'
@@ -324,7 +388,7 @@ class Supervisor:
             self.mx('seed', '--limit', str(max(self.a.workers * 3, 10)))
         workers = []
         for i in range(self.a.workers):
-            owner = f'sup-{self.run_id}-r{rnd}-w{i}-{self.models[i % len(self.models)].split(":")[0]}'
+            owner = f'sup-{self.run_id}-r{rnd}-w{i}-{self.active[i % len(self.active)].split(":")[0]}'
             r = self.mx('claim', '--owner', owner)
             if r.returncode:
                 break
@@ -348,7 +412,8 @@ class Supervisor:
         until = datetime.fromtimestamp(self.deadline).strftime('%H:%M') if self.deadline else 'none'
         self.log(f'supervisor {self.run_id}: workers {self.a.workers} models {self.models} rounds '
                  f'{self.a.rounds or "unlimited"} deadline {until}')
-        if not (self.a.rounds or self.deadline or self.a.usage_cmd):
+        if not (self.a.rounds or self.deadline or self.a.usage_cmd or 'codex' in self.models
+                or self.a.claude_pct_per_usd):
             self.log('refusing --rounds 0 without --duration, --until or --usage-cmd')
             return 1
         rnd = 0
@@ -378,7 +443,12 @@ def main(argv=None):
     ap.add_argument('--until', help='HH:MM local; same as --duration, next occurrence')
     ap.add_argument('--min-round', type=float, default=600, help='seconds left needed to start a round')
     ap.add_argument('--usage-cmd', help='shell command printing five-hour usage percent, checked per round')
-    ap.add_argument('--usage-stop', type=float, default=85, help='stop when --usage-cmd reports >= this')
+    ap.add_argument('--usage-stop', type=float, default=85,
+                    help='per-model five-hour percent: a model at or over it gets no workers; also --usage-cmd')
+    ap.add_argument('--codex-sessions', default='~/.codex/sessions', help='Codex rollout logs (rate_limits)')
+    ap.add_argument('--claude-start-pct', type=float, help='Claude five-hour percent at start (app usage card)')
+    ap.add_argument('--claude-pct-per-usd', type=float,
+                    help='calibrated percent per USD of worker total_cost_usd; with --claude-start-pct')
     ap.add_argument('--attempts', type=int, default=6, help='scored runs per worker (prompt instruction)')
     ap.add_argument('--worker-timeout', type=float, default=1800)
     ap.add_argument('--poll', type=float, default=5)

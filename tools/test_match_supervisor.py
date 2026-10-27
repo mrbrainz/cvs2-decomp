@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 TOOLS = Path(__file__).resolve().parent
@@ -204,6 +205,43 @@ class Test(unittest.TestCase):
         self.queue(1)
         rc, s, q = self.sup(self.run_cmd(), '--usage-cmd', 'false')
         self.assertIn('usage check failed', s.stop_reason)
+
+    def gate(self, **kw):
+        s = self.m.Supervisor.__new__(self.m.Supervisor)
+        s.a = self.m.argparse.Namespace(**{'usage_stop': 70, 'codex_sessions': str(self.dir / 'codex'),
+                                           'claude_start_pct': None, 'claude_pct_per_usd': None, **kw})
+        s.models, s.claude_cost, s.log = ['claude', 'codex'], 0.0, lambda msg: None
+        return s
+
+    def rollout(self, pct, resets):
+        d = self.dir / 'codex/2026/10/27'; d.mkdir(parents=True, exist_ok=True)
+        e = {'type': 'event_msg', 'payload': {'type': 'token_count', 'rate_limits': {
+            'primary': {'used_percent': pct, 'window_minutes': 300, 'resets_at': resets}}}}
+        (d / 'rollout-x.jsonl').write_text('{"type":"other"}\n' + json.dumps(e) + '\n')
+
+    def test_codex_over_limit_gets_no_workers(self):
+        self.rollout(98.0, time.time() + 3600)
+        s = self.gate()
+        self.assertIsNone(s.gate_models())
+        self.assertEqual(s.active, ['claude'])
+
+    def test_codex_window_reset_counts_as_zero(self):
+        self.rollout(98.0, time.time() - 60)
+        s = self.gate()
+        s.gate_models()
+        self.assertEqual(s.active, ['claude', 'codex'])
+
+    def test_claude_estimate_and_all_models_over_stops(self):
+        self.rollout(98.0, time.time() + 3600)
+        s = self.gate(claude_start_pct=60, claude_pct_per_usd=2.0)
+        self.assertIsNone(s.gate_models())
+        s.claude_cost = 5.0  # 60 + 5 * 2 = 70
+        self.assertIn('every model', s.gate_models())
+
+    def test_worker_cost_reads_result_event(self):
+        log = self.dir / 'w.log'
+        log.write_text('{"type":"assistant"}\n{"type":"result","total_cost_usd":1.25}\n')
+        self.assertEqual(self.m.worker_cost(log), 1.25)
 
     def test_pending_queue_work_blocks_round(self):
         self.q.write_text(json.dumps({'tasks': {'tu/x': {'status': 'verified'}, 'tu/f0': {'status': 'available'}}}))

@@ -172,7 +172,22 @@ with neither). Claude workers log `stream-json`; any `rate_limit_event` whose
 status is not `allowed` stops the run after that round (fires near the limit, not at
 a chosen percent). For a stated 5-hour percentage, `--usage-cmd 'CMD'` must print
 the current percent; it is checked before each round, `--usage-stop` (85) stops,
-and a failing command stops too. No CLI on this machine prints the percent today.
+and a failing command stops too.
+
+Per-model five-hour stops (`--usage-stop PCT`, checked before each round): a model
+at or over PCT gets no workers that round; the run stops when every model is over.
+Codex: real `rate_limits.primary.used_percent` (window_minutes 300) from the newest
+`~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl` (`--codex-sessions`), 0 once its
+`resets_at` has passed; the file updates only on Codex calls. Claude: estimate =
+`--claude-start-pct` (app usage card) + worker `total_cost_usd` x
+`--claude-pct-per-usd`; calibrate the rate from the app's percent before and after
+one quiet round divided by that round's summed worker cost. Without both flags
+Claude is not gated (only stream-json status). Example, both models to 70%:
+
+```sh
+python3 tools/match_supervisor.py --workers 2 --models claude,codex --rounds 0 \
+  --duration 240 --usage-stop 70 --claude-start-pct 12 --claude-pct-per-usd 2.5
+```
 
 ```sh
 python3 tools/match_supervisor.py --dry-run
