@@ -228,7 +228,11 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov02_00);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov02_01);
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov03);
+extern void (*ce_work_mov03_jmp__665[2])();
+void ce_work_mov03(void *arg0);
+void ce_work_mov03(void *arg0) {
+    ce_work_mov03_jmp__665[M2C_FIELD(arg0, s8 *, 0x23) / 16]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov03_00);
 
