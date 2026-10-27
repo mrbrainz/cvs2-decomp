@@ -77,7 +77,11 @@ INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", TextSelect);
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_select_sub);
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_ck);
+extern u8 SelectWork[];
+void tex_sel_sub_ck(PLW *wk);
+void tex_sel_sub_ck(PLW *wk) {
+    (SelectWork + 4)[wk->unk_548] += 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_grb);
 
