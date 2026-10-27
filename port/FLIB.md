@@ -910,6 +910,44 @@ Session 33 follow-up (2026-10-25; investigation only):
   the next flFlip visit and this controlled trial. No further runs needed for
   this milestone. Next work is separate: original orphan controls and ordered
   queue/root provenance; ask before any port_ctx2_ad_chain event wiring.
+  Session 83c unfiltered dequeue validation (2026-10-27, claim 4919ed4):
+  fresh initial screenshot was NOT the handoff register state: paused pre-store
+  0x123874, v0=0x0107440C, s4=0x373C30, a1=0x45ED74,
+  s3=0x45ED70, s2=0x45ED88, s1=4, at=1, t0=0x00FF71E0.
+  No inference about intervening execution or the historical insertion follows.
+  Initial explicit AX confirmed all five original Write/three Execute rows enabled,
+  empty conditions, padded disabled. Broad Edit independently confirmed size
+  0x14E0C, Write/Log on, Read/Change off, empty condition; disabled Enable only.
+  Run reached insertion (slot,value)=(0x01074410,0x014410D0), then selection
+  0x12A130 (v1=0x37F860), then insertion (0x01074414,0x36FE70).
+  Disabled insertion and selection through inspected Execute dialogs (empty
+  conditions). A click on the insertion checkbox cell produced no AX state
+  change; subsequent Edit independently confirmed Enable still on before disable.
+  VIF1/dequeue/descriptor/A/B remained enabled throughout; no queue condition
+  was introduced. Explicit broad-write and later insertion/selection capture gaps.
+  Next natural Run stopped at UNFILTERED dequeue 0x123CEC, lw s1,0(a1).
+  Settled a1=0x01075188, v0=0x01074340, v1=0x45ED74, s0=0x45ED70, s1=4, s2=0x10009000, s3=0, s4=0x8FF08,
+  at=1, t0=0, t1=0x6C0, a2=0x700000D0, a3=0x027F0000.
+  Step Into -> 0x123CF0, settled s1=0x00FF1340, a1 unchanged.
+  This positively establishes this event's slot as the ordinary low32 EE
+  address 0x01075188 (upper three displayed 32-bit lanes zero), and its loaded
+  root 0x00FF1340. It does NOT validate conditional expression semantics,
+  other width/alias coverage, or match any historical descriptor insertion.
+  No VIF1 continuation/root traversal/stretch milestone was attempted.
+  Restored selection, insertion and broad Enable through independently inspected
+  dialogs; no other settings changed. Final fresh EE/IOP/EE explicit AX confirms
+  original five Write watches enabled: broad 0x36B080/0x14E0C, VIF1
+  0x10009000/0x34, descriptors 0x37F560/0x92C, A 0x36B080/0xA90,
+  B 0x375990/0xC80; all three Execute probes enabled: 0x12A130,
+  0x123874, 0x123CEC; all conditions empty; padded 0x37F550/0x950 disabled.
+  Final paused PC 0x123CF0 and registers above, except loaded s1=0x00FF1340.
+  Displayed upper64 lanes zero; a0 low64=0xFFFFFFFFF0000000.
+  No patches, guards, register edits, savestate load/save, PC rewind, raw-byte
+  artifacts, orphan/padded controls, host changes or wiring. Earlier s70c/s71c
+  provenance caveats remain; timing includes continued execution/debugger pauses.
+  Next: a fresh ordered insertion/dequeue trace using freshly observed addresses;
+  independently validate any proposed condition before negative inferences.
+  Historical s81c matching dequeue/start remains UNVERIFIED. Ask before wiring.
   Session 82c bounded matching-slot attempt (2026-10-27, claim aceec9e):
   fresh live screenshot confirmed the s81c pause at 0x123878, v0=0x0107440C,
   s4=0x3769C0, s3=0x45ED70, a1=0x45ED74, s1=4, at=1,
