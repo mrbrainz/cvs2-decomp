@@ -17,12 +17,13 @@ for fn in fns:
     ks=set(re.findall(r'^-addiu a0,zero,(-?\d+)',o,re.M))
     if not ks or n0==0: continue
     calls=[m for m in re.finditer(r'\b(\w+)\(\);',src) if not re.search(r'\b'+m.group(1)+r'\(\)\s*\{',src)]
-    best=(n0,None)
+    best=(n0,src)
     for m in calls:
         for k in ks:
             s=src[:m.start()]+f'{m.group(1)}({k});'+src[m.end():]
             p=f'try/s61/c/{fn}.c'; open(p,'w').write(s)
             n,_=score(fn,p)
             if n<best[0]: best=(n,s)
-    if best[1]:
-        open(f'try/s61/c/{fn}.c','w').write(best[1]); print(fn,n0,'->',best[0],flush=True)
+    open(f'try/s61/c/{fn}.c','w').write(best[1])
+    if best[0] < n0:
+        print(fn,n0,'->',best[0],flush=True)
