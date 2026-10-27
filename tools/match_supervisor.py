@@ -122,6 +122,8 @@ def limit_reason(text):
     if events:
         for e in events:
             info = e.get('rate_limit_info') or {}
+            # Deliberately conservative: every status but 'allowed' stops, including
+            # 'allowed_warning' (near the limit) as well as 'rejected'; the plan limit is shared.
             if e.get('type') == 'rate_limit_event' and info.get('status', 'allowed') != 'allowed':
                 return 'rate limit status %s (%s)' % (info.get('status'), info.get('rateLimitType'))
             if e.get('type') == 'result' and e.get('is_error') and USAGE.search(str(e.get('result', ''))):
