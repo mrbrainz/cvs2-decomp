@@ -478,7 +478,11 @@ void cmd_23623k_check(void *a0, void *a1) {
     command_check(a0, a1, (void *)cmd_23623k_tbl);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cmd", cmd_236236p_check);
+extern u8 cmd_236236p_tbl[];
+s32 cmd_236236p_check(PLW *wk, s8 *cmd);
+s32 cmd_236236p_check(PLW *wk, s8 *cmd) {
+    return command_check(wk, cmd, (void *)cmd_236236p_tbl);
+}
 
 void cmd_236236k_check(void *a0, void *a1) {
     command_check(a0, a1, (void *)cmd_236236k_tbl);
