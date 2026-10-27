@@ -127,7 +127,21 @@ void ty02_app00(PLW *wk) {
     M2C_FIELD(wk, s16 *, 0x1E) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl02", ty02_app01);
+void ty02_app01(PLW *wk);
+void ty02_app01(PLW *wk) {
+    s16 temp_a1;
+
+    if (Sys->unk_13F[3] == 0) {
+        temp_a1 = wk->timer;
+        wk->timer = temp_a1 - 1;
+        if (temp_a1 == 0) {
+            (*(u8 *)&wk->unk_3C2[0]) += 1;
+            pls02_set(wk, 0, 0);
+            CpSnd_pl_vo_Req(wk, 0x21);
+            wk->timer = 0x59;
+        }
+    }
+}
 
 void ty02_app02();
 void ty02_app02(PLW *wk) {
