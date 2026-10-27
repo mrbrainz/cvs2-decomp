@@ -156,7 +156,9 @@ seeds if needed, claims `--workers` distinct targets with unique `sup-RUN-rR-wI-
 owners, starts one model process per claim (`--models claude,codex` cycles; claude
 `-p` with Sonnet, shared-path writes denied; codex `exec -s workspace-write`), each in
 its own process group with `--worker-timeout`. After all exit it recovers only its own
-unsubmitted claims (reason + log path), refuses to integrate if matching inputs became
+unsubmitted claims, first re-scoring the owner's best scored draft from queue
+history if the last run was worse (so a lost MATCH still integrates; the release
+reason names the best diff and draft), refuses to integrate if matching inputs became
 dirty, then integrates `MATCH` submissions serially (lock-busy backoff), runs
 check_commit, commits `src/TU.c` path-limited with the model's co-author trailer and
 calls `finish`. It stops on usage/rate-limit text in a worker log, a legacy Match
@@ -174,7 +176,10 @@ group kill, usage stop, busy backoff, pending-work and STOP gates, dry run).
 Real round 2026-10-27 (try/matching/supervisor/20261027-102855): codex worker
 ran the runner, compiler and scratch drafts inside its sandbox (CS_PauseMove040
 diff=12, recovered); claude worker failed CLI auth (expired OAuth, now a stop
-condition). Real claude worker run and a real integration+commit: UNVERIFIED.
+condition). Real Claude-only round 20261027-103632: CS_PauseMove012 MATCH, verified by the
+runner (committed by hand in 97a6807: the old commit check stopped on unrelated
+tools/ edits; it now checks only src/include/config); CS_PauseMove040 diff=10.
+Automatic supervisor commit and the best-run re-score on a real worker: UNVERIFIED.
 
 ---
 

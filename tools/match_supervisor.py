@@ -168,8 +168,40 @@ class Supervisor:
             if pending:
                 time.sleep(self.a.poll)
 
+    def best_run(self, target, owner):
+        """Best (rank, result, draft) among this owner's scored runs; rank 0 = MATCH, None if none usable."""
+        r = self.mx('status', '--target', target)
+        if r.returncode:
+            return None
+        history = json.loads(r.stdout).get('history', [])
+        starts = [i for i, h in enumerate(history) if h.get('event') == 'claimed' and h.get('owner') == owner]
+        best = None
+        for h in history[starts[-1] + 1:] if starts else []:
+            try:
+                row = json.loads(Path(h['manifest']).read_text())['candidates'][0]
+            except (KeyError, IndexError, OSError, ValueError):
+                continue
+            result, draft = row.get('comparison_result', ''), Path(row.get('draft_path', ''))
+            m = re.fullmatch(r'MATCH|diff=(\d+)', result)
+            if m and draft.is_file():
+                rank = int(m.group(1)) if m.group(1) else 0
+                if best is None or rank < best[0]:
+                    best = (rank, result, draft)
+        return best
+
     def settle(self, workers):
         """Release claims our stopped workers left unsubmitted; return submitted MATCH targets."""
+        status = self.status()
+        for w in workers:
+            row = status.get(w['target'], {})
+            if row.get('owner') != w['owner'] or row.get('result') == 'MATCH':
+                continue
+            # The queue keeps the last scored run; re-score the owner's best one so it is not lost.
+            best = self.best_run(w['target'], w['owner'])
+            if best and best[1] != row.get('result'):
+                self.log(f'{w["target"]}: last run {row.get("result")}, re-scoring best {best[1]} {best[2]}')
+                self.mx('run', w['target'], '--owner', w['owner'], '--token', w['token'], '--draft', str(best[2]))
+            w['best'] = best
         status = self.status()
         ready = []
         for w in workers:
@@ -180,9 +212,11 @@ class Supervisor:
                 ready.append(w)
             elif row['status'] in ('claimed', 'blocked', 'running', 'submitted'):
                 why = 'timed out' if w.get('timeout') else f'exited rc {w["rc"]}'
+                best = w.get('best')
+                note = f'best {best[1]} draft {best[2]}' if best else f'last result {row.get("result")}, no scored draft'
                 self.mx('recover', w['target'], '--expected-owner', w['owner'], '--reason',
-                        f'supervisor {self.run_id}: worker process {w["proc"].pid} {why}; best result '
-                        f'{row.get("result")}; retained log {w["path"]}')
+                        f'supervisor {self.run_id}: worker process {w["proc"].pid} {why}; {note}; '
+                        f'retained log {w["path"]}')
         return ready
 
     # -- integration ---------------------------------------------------
@@ -203,8 +237,10 @@ class Supervisor:
 
     def commit(self, w, tu, fn):
         src = f'src/{tu}.c'
-        changed = subprocess.run(['git', 'diff', '--name-only'], cwd=ROOT, capture_output=True, text=True).stdout.split()
-        if changed != [src] and not (set(changed) - {src}) <= self.preexisting:
+        # The commit is path-limited; only other changed matching inputs need a human.
+        changed = subprocess.run(['git', 'diff', '--name-only', '--', 'src', 'include', 'config'], cwd=ROOT,
+                                 capture_output=True, text=True).stdout.split()
+        if changed != [src]:
             self.stop_reason = f'verified {w["target"]} but unexpected changes {changed}; left for manual review'
             return False
         after = include_asm_count()
@@ -253,8 +289,6 @@ class Supervisor:
 
     def main(self):
         self.accepted = []
-        self.preexisting = set(subprocess.run(['git', 'diff', '--name-only'], cwd=ROOT, capture_output=True,
-                                              text=True).stdout.split())
         self.log(f'supervisor {self.run_id}: workers {self.a.workers} models {self.models} rounds {self.a.rounds}')
         for rnd in range(1, self.a.rounds + 1):
             if why := self.preflight():

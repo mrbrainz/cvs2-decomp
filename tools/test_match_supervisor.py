@@ -14,23 +14,41 @@ import json, os, sys, uuid
 p = os.environ['FAKE_QUEUE']; s = json.load(open(p)); a = sys.argv[1:]
 def save(): json.dump(s, open(p, 'w'))
 t = s['tasks']
-if a[0] == 'status': print(json.dumps(t))
+if a[0] == 'status': print(json.dumps(t[a[2]] if '--target' in a else t))
 elif a[0] == 'seed': s['seeded'] = s.get('seeded', 0) + 1
 elif a[0] == 'claim':
     for k, v in t.items():
         if v['status'] == 'available':
-            v.update(status='claimed', owner=a[2], token=uuid.uuid4().hex); save()
+            v.update(status='claimed', owner=a[2], token=uuid.uuid4().hex)
+            v.setdefault('history', []).append({'event': 'claimed', 'owner': a[2]}); save()
             print(json.dumps({'target': k, **v})); sys.exit(0)
     sys.exit('STOP: no available tasks')
 elif a[0] == 'run':
     v = t[a[1]]; assert v['owner'] == a[3] and v['token'] == a[5]
-    v.update(status='submitted', result=os.environ.get('FAKE_RESULT_' + a[1].split('/')[1], 'MATCH'))
-elif a[0] == 'recover': t[a[1]].update(status='available', owner=None, token=None); s.setdefault('recovered', []).append(a[1])
+    if '--draft' in a:  # draft file holds its own score; record a manifest like the runner
+        draft = a[a.index('--draft') + 1]; result = open(draft).read().strip()
+        m = draft + '.manifest.json'
+        json.dump({'candidates': [{'draft_path': draft, 'comparison_result': result}]}, open(m, 'w'))
+        v.setdefault('history', []).append({'event': 'run', 'manifest': m}); s.setdefault('runs', []).append(result)
+    else:
+        result = os.environ.get('FAKE_RESULT_' + a[1].split('/')[1], 'MATCH')
+    v.update(status='submitted' if result != 'compile' else 'blocked', result=result)
+elif a[0] == 'recover':
+    t[a[1]].update(status='available', owner=None, token=None); s.setdefault('recovered', []).append(a[1])
+    s.setdefault('reasons', []).append(a[a.index('--reason') + 1])
 elif a[0] == 'integrate':
     if s.get('busy', 0): s['busy'] -= 1; save(); sys.exit('STOP: integration/context lock busy; retry later')
     t[a[1]]['status'] = 'verified'; s.setdefault('integrated', []).append(a[1])
 elif a[0] == 'finish': t[a[1]]['status'] = 'integrated'
 save()
+'''
+
+SCORED = r'''
+import subprocess, sys
+fake, target, owner, token, scratch, *results = sys.argv[1:]
+for i, r in enumerate(results):
+    d = f'{scratch}/d{i}.c'; open(d, 'w').write(r)
+    subprocess.run([sys.executable, fake, 'run', target, '--owner', owner, '--token', token, '--draft', d])
 '''
 
 
@@ -116,6 +134,25 @@ class Test(unittest.TestCase):
         self.queue(2)
         rc, s, q = self.sup(f'{sys.executable} -c "print(\'Failed to authenticate: OAuth session expired\')"', '--rounds', '2')
         self.assertIn('auth', s.stop_reason)
+
+    def scored(self, *results):
+        # Worker scoring drafts in order; each draft file's text is its fake score.
+        (self.dir / 'scored.py').write_text(SCORED)
+        return (f'{sys.executable} {self.dir / "scored.py"} {self.dir / "fake.py"} {{target}} {{owner}} {{token}} '
+                '{scratch} ' + ' '.join(results))
+
+    def test_best_diff_rescored_and_reported(self):
+        self.queue(1)
+        rc, s, q = self.sup(self.scored('diff=4', 'diff=9', 'compile'), '--workers', '1')
+        self.assertEqual(q['runs'], ['diff=4', 'diff=9', 'compile', 'diff=4'])
+        self.assertIn('best diff=4 draft', q['reasons'][0])
+        self.assertEqual(self.commits, [])
+
+    def test_lost_match_rescored_and_integrated(self):
+        self.queue(1)
+        rc, s, q = self.sup(self.scored('diff=2', 'MATCH', 'diff=5'), '--workers', '1')
+        self.assertEqual(q['runs'][-1], 'MATCH')
+        self.assertEqual([t for t, _ in self.commits], ['tu/f0'])
 
     def test_pending_queue_work_blocks_round(self):
         self.q.write_text(json.dumps({'tasks': {'tu/x': {'status': 'verified'}, 'tu/f0': {'status': 'available'}}}))
