@@ -163,6 +163,10 @@ INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_dko_etc_set);
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_dt_cube_set);
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dt_etc_set);
+void dt_etc_set_sub(s32, s32);
+void dt_etc_set(s32 a0, u8 a1);
+void dt_etc_set(s32 a0, u8 a1) {
+    dt_etc_set_sub(a0, a1 + 0x12);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dt_etc_set_sub);
