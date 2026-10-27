@@ -334,6 +334,13 @@ class Test(unittest.TestCase):
         cmd = s.command('claude', 'p', Path('/tmp/x'))
         self.assertIn('Edit(src/**)', cmd)
         self.assertNotIn('Bash(ninja:*)', cmd)
+        self.assertNotIn('Bash(MATCH_SCRATCH=*)', cmd)
+        self.assertNotIn('Bash(cp:*)', cmd)
+        self.assertNotIn('Write', cmd)
+        self.assertNotIn('Edit', cmd)
+        self.assertIn('Edit(/' + str(Path('/tmp/x').resolve()) + '/**)', cmd)
+        self.assertEqual(cmd[cmd.index('--permission-mode') + 1], 'dontAsk')
+        self.assertEqual(cmd[cmd.index('--setting-sources') + 1], '')
 
 
 if __name__ == '__main__':

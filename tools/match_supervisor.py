@@ -48,10 +48,9 @@ docs/parallel-matching.md "Commands" only). Your claim is fixed:
 Scratch directory (the only place you may write): {scratch}
 1. Run: python3 tools/matching.py run {target} --owner {owner} --token {token}
    It prints a JSON line with manifest/log; the manifest lists draft_path and comparison_result.
-2. If the result is not MATCH, copy the draft into your scratch directory, improve it (types, \
+2. If the result is not MATCH, use Read and Write to copy the draft into your scratch directory, improve it (types, \
 statement order, temporaries; see NOTES.md "Batch matching"), and re-score with
    python3 tools/matching.py run {target} --owner {owner} --token {token} --draft ABSOLUTE_SCRATCH_DRAFT.c
-   Optionally inspect with MATCH_SCRATCH={scratch} python3 tools/tucmp.py TU FUNCTION DRAFT.c -v
 3. Stop at MATCH, or after {attempts} scored attempts, leaving your best draft as the last run.
 Never edit src/, include/, config/, asm/ or tools/; never run ninja, integrate, recover, seed or claim; \
 never kill processes. Finish with one line: RESULT {target} <MATCH|diff=N|blocked> <short reason>."""
@@ -254,12 +253,15 @@ class Supervisor:
     def command(self, model, prompt, scratch):
         if model == 'claude':
             # stream-json carries rate_limit_event status (five_hour allowed/...) for the usage stop.
-            return ['claude', '-p', prompt, '--model', self.a.claude_model, '--permission-mode', 'acceptEdits',
+            return ['claude', '-p', prompt, '--model', self.a.claude_model, '--permission-mode', 'dontAsk',
+                    '--setting-sources', '', '--tools', 'Read,Grep,Glob,Write,Edit,Bash',
                     '--output-format', 'stream-json', '--verbose',
                     '--add-dir', str(scratch),
-                    '--allowedTools', 'Read', 'Grep', 'Glob', 'Write', 'Edit',
+                    '--allowedTools', 'Read', 'Grep', 'Glob',
+                    # Edit(path) governs Write too; // anchors at the filesystem root.
+                    'Edit(/' + str(scratch.resolve()) + '/**)',
                     'Bash(python3 tools/matching.py run:*)', 'Bash(python3 tools/matching.py status:*)',
-                    'Bash(python3 tools/matching.py heartbeat:*)', 'Bash(MATCH_SCRATCH=*)', 'Bash(cp:*)',
+                    'Bash(python3 tools/matching.py heartbeat:*)',
                     # Edit(path) deny rules cover every file-writing tool, Write included.
                     '--disallowedTools', 'Edit(src/**)', 'Edit(include/**)', 'Edit(config/**)', 'Edit(tools/**)']
         if model == 'codex':
