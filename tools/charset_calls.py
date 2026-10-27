@@ -32,8 +32,10 @@ UNK = None
 def _combine(x, y):
     if x is UNK or y is UNK:
         return UNK
-    out = {(a + b, sa + sb) for a, sa in x for b, sb in y if not (sa and sb)}
-    return frozenset(out) if len(out) == len(x) * len(y) else UNK
+    if any(sa and sb for _, sa in x for _, sb in y):
+        return UNK  # str + str: not representable
+    # equal sums collapsing in the set are still exact (e.g. {1, 2} + {2, 1})
+    return frozenset((a + b, sa + sb) for a, sa in x for b, sb in y)
 
 
 def _value(op, args, rest, fn_defs, depth):
