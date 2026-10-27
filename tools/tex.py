@@ -63,8 +63,10 @@ def tim2_pictures(d):
         pal = []
         if clut_n:
             cbpp = {1: 16, 2: 24, 3: 32}[clut_t & 0x3F]
-            pal = [color(d, clut + k * cbpp // 8, cbpp) for k in range(clut_n)]
-            if not clut_t & 0x80 and clut_n == 256:   # CSM1: swap index bits 3 and 4
+            n_ent = 16 if img_t == 4 else 256
+            pal = [color(d, clut + k * cbpp // 8, cbpp) for k in range(min(clut_n, n_ent))]
+            pal += [bytes(4)] * (n_ent - len(pal))  # short CLUT: transparent black, as tim2_thd pads
+            if not clut_t & 0x80 and n_ent == 256:   # CSM1: swap index bits 3 and 4
                 pal = [pal[(k & ~0x18) | (k & 8) << 1 | (k & 16) >> 1] for k in range(256)]
         out = bytearray()
         if img_t in (1, 2, 3):
