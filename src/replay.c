@@ -18,7 +18,13 @@ typedef s64 M2C_UNK64;
 M2C_UNK demo_cut_sub(M2C_UNK);
 void Game_demo_cut();
 
-INCLUDE_ASM("asm/nonmatchings/replay", RndInit);
+extern u8 Krnd0;
+extern u8 Krnd1;
+void RndInit(void);
+void RndInit(void) {
+    Krnd0 = 1;
+    Krnd1 = 0xC3;
+}
 
 INCLUDE_ASM("asm/nonmatchings/replay", Rnd);
 
