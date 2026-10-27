@@ -44,6 +44,17 @@ def command(args, **kw):
     return subprocess.run(args, cwd=ROOT, stdin=subprocess.DEVNULL, check=True, **kw)
 
 
+BUILD_GATES = [['ninja'], [sys.executable, 'tools/check.py', 'build/SLUS_202.46', 'disc/SLUS_202.46'],
+               [sys.executable, 'tools/coverage.py', '--check']]
+
+
+def build_gates(logpath):
+    """Full build, byte check and coverage check; raises on the first failure."""
+    with Path(logpath).open('w') as log:
+        for args in BUILD_GATES:
+            command(args, stdout=log, stderr=subprocess.STDOUT)
+
+
 def revision():
     return command(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
 
@@ -222,10 +233,7 @@ def integrate(q, a):
         if not (logdir / 'rescore.log').read_text().rstrip().endswith(tu + '/' + fn + ': MATCH'):
             raise ValueError('re-score is not MATCH against current source; see ' + str(logdir / 'rescore.log'))
         def gates(label):
-            with (logdir / (label + '.log')).open('w') as log:
-                for args in [['ninja'], [sys.executable, 'tools/check.py', 'build/SLUS_202.46', 'disc/SLUS_202.46'],
-                             [sys.executable, 'tools/coverage.py', '--check']]:
-                    command(args, stdout=log, stderr=subprocess.STDOUT)
+            build_gates(logdir / (label + '.log'))
         gates('baseline')
         am.OUT = str(draft.parent)
         new = am._apply_one(original, tu, fn)
@@ -356,10 +364,7 @@ def main():
                     raise ValueError('HEAD changed this source; inspect commits and use finish if already committed')
                 path.write_bytes(backup)
                 logpath = Path(task['log_directory']) / 'recovery.log'
-            with logpath.open('w') as log:
-                for args in [['ninja'], [sys.executable, 'tools/check.py', 'build/SLUS_202.46', 'disc/SLUS_202.46'],
-                             [sys.executable, 'tools/coverage.py', '--check']]:
-                    command(args, stdout=log, stderr=subprocess.STDOUT)
+            build_gates(logpath)
             with q.state() as s:
                 task = s['tasks'][a.target]
                 task.update(status='rejected', result='explicit rollback: ' + a.reason)
