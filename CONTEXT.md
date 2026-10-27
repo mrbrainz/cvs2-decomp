@@ -46,7 +46,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 ## Ownership (claim before editing; one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | CONTEXT.md tool-specific notes, docs/parallel-matching.md, docs/HISTORY.md handoff | – | free |
+| Docs | Operating manual | CONTEXT.md tool-specific notes, docs/parallel-matching.md, docs/HISTORY.md handoff, docs/TECH_DEBT.md | Codex/s87 2026-10-27 | claimed |
 | Match | Matching / automatch | tools/matching.py, tools/test_matching.py, tools/automatch.py, tools/match_worker.py, tools/cmpfn.py, tools/tucmp.py, tools/test_match_isolation.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
@@ -55,8 +55,8 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 | Port | Port 3D | port/shims/host_clay.c, host_motion.c | – | free |
 | Port | Port audio | port/shims/host_snd.c | – | free |
 | Port | Port game slice / build | port/game/, port/tools/, port/Makefile | – | free |
-| Port | Static recomp | port/recomp/ (new dir), tools/recomp_*.py | – | free |
-| Data | Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, em_dump.py, docs/assets.md | – | free |
+| Port | Static recomp | port/recomp/ (new dir), tools/recomp_*.py | Codex/s87 2026-10-27 | claimed |
+| Data | Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, em_dump.py, vudis.py, docs/assets.md | Codex/s87 2026-10-27 | claimed |
 Set Owner to `model/session name + date`, Status to `claimed`; reset to `–`/`free` when committed. Read-only work needs no claim.
 Claim protocol (avoids clashes): one session per row, ever; `src/` and `ninja` runs on it belong only to the Match row. Commit the claim alone, path-limited: `git commit -m "CONTEXT: claim ..." -- CONTEXT.md`. On index.lock/commit failure wait 15 s and retry (never delete the lock). If the row is already claimed, stop and tell the user.
 
