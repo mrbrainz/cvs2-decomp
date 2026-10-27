@@ -16,11 +16,13 @@ relocations. See NOTES.md "File boundaries" for the evidence.
 Usage: find_files.py <ELF> [-v] [--yaml]
   prints "start name nfuncs", or with --yaml rewrites the .text subsegments of
   config/cvs2.yaml in place."""
-import bisect, collections, os, re, struct, sys
+import argparse, bisect, collections, os, re, struct, sys
 sys.path.insert(0, __import__("os").path.dirname(__file__))
 from elf_syms import read_syms
 
 TEXT_START, TEXT_END = 0x100000, 0x36B080
+# File offset where ELF-backed data ends and zero-initialized sbss/bss begin.
+BSS_FILE_OFFSET = 0x2F1F80
 # output sections (vram), from NOTES.md memory map
 SECTIONS = [(0x100000, "text"), (0x36B080, "vutext"), (0x37C780, "data"),
             (0x3BF900, "rodata"), (0x3EFD00, "sdata"), (0x3F1F00, "sbss"),
@@ -50,7 +52,21 @@ def read_relocs(path):
 
 
 def main():
-    elf, verbose = sys.argv[1], "-v" in sys.argv
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("elf")
+    ap.add_argument("-v", action="store_true", dest="verbose")
+    ap.add_argument("--yaml", action="store_true")
+    def address_range(value):
+        try:
+            lo, hi = (int(x, 16) for x in value.split("-"))
+        except ValueError:
+            raise argparse.ArgumentTypeError("expected HEX_START-HEX_END")
+        if lo >= hi:
+            raise argparse.ArgumentTypeError("range start must precede end")
+        return lo, hi
+    ap.add_argument("--dump", type=address_range, metavar="START-END")
+    args = ap.parse_args()
+    elf, verbose = args.elf, args.verbose
     syms = list(read_syms(elf))
     nlocal = next(i for i, s in enumerate(syms) if i and s[4] != 0)
     funcs = sorted({v: n for n, v, sz, t, b, shn in syms
@@ -92,13 +108,14 @@ def main():
         n, v, sz, t, b, shn = syms[i]
         if t == 2 and v in fidx and i in obj_of_sym:
             owner[fidx[v]][obj_of_sym[i]] += 1000  # defined here: decisive
-    for off, si in read_relocs(elf):
+    relocs = list(read_relocs(elf))
+    for off, si in relocs:
         if TEXT_START <= off < TEXT_END and si in obj_of_sym:
             f = bisect.bisect_right(addrs, off) - 1
             if f >= 0:
                 owner[f][obj_of_sym[si]] += 1
-    if "--dump" in sys.argv:  # debug: raw (pre-merge) owners, --dump 1BA000-1C4000
-        lo_, hi_ = (int(x,16) for x in sys.argv[sys.argv.index('--dump')+1].split('-'))
+    if args.dump:  # debug: raw (pre-merge) owners
+        lo_, hi_ = args.dump
         for k,(a,n) in enumerate(funcs):
             if lo_<=a<hi_ and owner[k]: print(f'#D {a:08X} {n} {dict(owner[k])}', file=sys.stderr)
     # Merge step-1 objects that must be one TU (step 1 over-splits objects whose
@@ -134,7 +151,6 @@ def main():
     owner = [collections.Counter({parent[o]: n for o, n in c.items()}) for c in owner]
     conflicts = [(funcs[k][1], dict(c)) for k, c in enumerate(owner) if len(c) > 1]
     own = [c.most_common(1)[0][0] if c else None for c in owner]
-    bad = []
 
     # --- 3. cuts ---
     cuts = {0}
@@ -169,9 +185,9 @@ def main():
         if used[f[1]] > 1:
             f[1] = f"{f[1]}_{f[0]:06X}"
     data_segs = assign_data(syms, nlocal, obj_of_sym, parent, funcs, own, cuts, files,
-                            list(read_relocs(elf)), verbose)
+                            relocs, verbose)
 
-    if "--yaml" in sys.argv:
+    if args.yaml:
         off = lambda v: v - 0x100000 + 0x80
         out = ["      # .text: one c file per inferred TU (generated: tools/find_files.py --yaml)",
                "      - [0x80, c, crt0]  # crt0 (entry 0x100008), before the first ELF function symbol"]
@@ -189,14 +205,9 @@ def main():
         out.append("      # data sections: one asm file per TU and section (generated)")
         for sec, start, name, n in data_segs:
             if sec in ("sbss", "bss"):
-                out.append(f"      - {{ start: 0x2F1F80, type: {sec}, vram: 0x{start:X}, name: {name} }}  # {n} syms")
+                out.append(f"      - {{ start: 0x{BSS_FILE_OFFSET:X}, type: {sec}, vram: 0x{start:X}, name: {name} }}  # {n} syms")
             else:
                 out.append(f"      - [0x{off(start):X}, {sec}, {name}]  # {n} syms")
-        e = marker("elf_tail]")
-        while not y[e - 1].startswith("      - "):
-            e -= 1
-        while y[e - 1].startswith("      "):  # drop the old data subsegments
-            e -= 1
         k = marker("elf_tail]")
         tmp = path + ".tmp"  # atomic: a crash never leaves a truncated shared config
         with open(tmp, "w") as f:
@@ -207,11 +218,9 @@ def main():
             print(f"{a:08X} {name} {n}")
     if verbose:
         print(f"# objects={len(objects)} merged={nmerged} owned={len(known)}/{len(funcs)} "
-              f"multi-owner={len(conflicts)} backwards={len(bad)}", file=sys.stderr)
+              f"multi-owner={len(conflicts)}", file=sys.stderr)
         for n, c in conflicts[:20]:
             print(f"#  multi {n} {c}", file=sys.stderr)
-        for n in bad[:20]:
-            print(f"#  backwards {n}", file=sys.stderr)
 
 
 # Section starts used for the data subsegments (vram). .bss starts at 0x3F29B0, not
