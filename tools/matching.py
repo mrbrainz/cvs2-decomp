@@ -147,14 +147,15 @@ def run_task(q, a):
             if task['status'] not in ('claimed', 'submitted', 'blocked', 'rejected'):
                 raise ValueError('task is already running or in integration')
             task.update(status='running', heartbeat=now())
-        run = Path(tempfile.mkdtemp(prefix='attempt-', dir=q.path))
-        assignments = run / 'assignments.json'
-        assignments.write_text(json.dumps({a.owner: [a.target]}))
-        args = [str(ROOT / '.venv/bin/python'), str(ROOT / 'tools/match_worker.py'),
-                str(assignments), a.owner]
-        if a.draft:
-            args += ['--draft', str(Path(a.draft).resolve())]
+        run = q.path  # evidence directory if attempt setup itself fails
         try:
+            run = Path(tempfile.mkdtemp(prefix='attempt-', dir=q.path))
+            assignments = run / 'assignments.json'
+            assignments.write_text(json.dumps({a.owner: [a.target]}))
+            args = [str(ROOT / '.venv/bin/python'), str(ROOT / 'tools/match_worker.py'),
+                    str(assignments), a.owner]
+            if a.draft:
+                args += ['--draft', str(Path(a.draft).resolve())]
             with (run / 'worker.log').open('w') as log:
                 result = subprocess.run(args, cwd=ROOT, stdin=subprocess.DEVNULL,
                                         stdout=log, stderr=subprocess.STDOUT)
@@ -181,11 +182,17 @@ def run_task(q, a):
                               'manifest': str(manifest_path), 'log': str(run / 'worker.log')}))
             if not ready:
                 raise ValueError('worker failed; inspect retained log; no candidate accepted')
-        except (IndexError, OSError, json.JSONDecodeError) as exc:
+        except BaseException as exc:
             with q.state() as s:
-                task = q.owned(s, a.target, a.owner, a.token)
-                task.update(status='blocked', result=str(exc), log=str(run / 'worker.log'))
-            raise ValueError('worker failed; evidence retained at ' + str(run)) from exc
+                task = s['tasks'].get(a.target)
+                # A recovered/reclaimed task belongs to the new worker. Never clobber it.
+                if (task and task.get('owner') == a.owner and task.get('token') == a.token
+                        and task['status'] == 'running'):
+                    task.update(status='blocked', result=f'{type(exc).__name__}: {exc}',
+                                log=str(run / 'worker.log'), heartbeat=now())
+                    task['history'].append({'event': 'blocked', 'time': now(),
+                                            'reason': task['result'], 'log': task['log']})
+            raise
 
 
 def legacy_claim():

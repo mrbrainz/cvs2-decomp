@@ -165,6 +165,38 @@ class QueueTests(unittest.TestCase):
                 m.run_task(self.q, SimpleNamespace(target='tu/f', owner='claude-worker3', token=task['token'], draft=None))
         with self.q.state() as s: self.assertEqual(s['tasks']['tu/f']['status'], 'blocked')
 
+    def test_worker_exception_and_interrupt_release_running(self):
+        for exc in (KeyError('candidates'), KeyboardInterrupt(), OSError('setup failed')):
+            with self.subTest(exception=type(exc).__name__):
+                self.q.add(['tu/' + type(exc).__name__])
+                task = self.q.claim('worker')
+                a = SimpleNamespace(target=task['target'], owner='worker', token=task['token'], draft=None)
+                with patch.object(m, 'legacy_claim', return_value=False), patch.object(m, 'ensure_inputs'), patch.object(m.subprocess, 'run', side_effect=exc):
+                    with self.assertRaises(type(exc)):
+                        m.run_task(self.q, a)
+                with self.q.state() as s:
+                    row = s['tasks'][a.target]
+                    self.assertEqual(row['status'], 'blocked')
+                    self.assertIn(type(exc).__name__, row['result'])
+
+    def test_worker_setup_failure_and_reclaimed_token(self):
+        self.q.add(['tu/f'])
+        task = self.q.claim('worker')
+        a = SimpleNamespace(target='tu/f', owner='worker', token=task['token'], draft=None)
+        with patch.object(m, 'legacy_claim', return_value=False), patch.object(m, 'ensure_inputs'), patch.object(m.tempfile, 'mkdtemp', side_effect=OSError('setup')):
+            with self.assertRaises(OSError): m.run_task(self.q, a)
+        with self.q.state() as s:
+            self.assertEqual(s['tasks']['tu/f']['status'], 'blocked')
+        def reclaim(*args, **kw):
+            with self.q.state() as s:
+                s['tasks']['tu/f'].update(token='new-token', owner='new-worker', status='claimed')
+            raise KeyboardInterrupt()
+        with patch.object(m, 'legacy_claim', return_value=False), patch.object(m, 'ensure_inputs'), patch.object(m.subprocess, 'run', side_effect=reclaim):
+            with self.assertRaises(KeyboardInterrupt): m.run_task(self.q, a)
+        with self.q.state() as s:
+            self.assertEqual(s['tasks']['tu/f']['status'], 'claimed')
+            self.assertEqual(s['tasks']['tu/f']['token'], 'new-token')
+
     def test_warning_before_manifest_path(self):
         self.q.add(['tu/f'])
         task = self.q.claim('claude-worker5')
