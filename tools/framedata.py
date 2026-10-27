@@ -182,14 +182,18 @@ def elf_u32(addr):
     phoff, = struct.unpack_from("<I", d, 0x1C)
     off, va = struct.unpack_from("<II", d, phoff + 4)
     o = addr - va + off
-    return struct.unpack_from("<I", d, o)[0] if 0 <= o < len(d) - 4 else 0
+    return struct.unpack_from("<I", d, o)[0] if 0 <= o <= len(d) - 4 else 0
 
 
 def elf_u16(addr):
+    """Raises on an address outside the file: a wrong table address must not read garbage."""
     d = _elf()
     phoff, = struct.unpack_from("<I", d, 0x1C)
     off, va = struct.unpack_from("<II", d, phoff + 4)
-    return struct.unpack_from("<H", d, addr - va + off)[0]
+    o = addr - va + off
+    if not 0 <= o <= len(d) - 2:
+        raise ValueError(f"elf_u16: 0x{addr:X} outside the ELF")
+    return struct.unpack_from("<H", d, o)[0]
 
 
 def u32(d, o):
@@ -213,10 +217,14 @@ def stun_tables():
         r = []
         for g in (0, 1):
             k = struct.unpack("b", bytes([elf_u16(HIT_BACK_KIND + 2 * st) >> (8 * g) & 0xFF]))[0]
+            if k < 0:
+                raise ValueError(f"stun_tables: negative hit_back kind {k} for 0x{st:X}")
             a = elf_u32(HIT_BACK_TBL + 4 * k)
             n = 0
             while elf_u16(a + 2 * n) < 0x8000:
                 n += 1
+                if n > 1000:
+                    raise ValueError(f"stun_tables: no -1 end in list 0x{a:X}")
             r.append(n)
         out.append(tuple(r))
     return out
@@ -456,9 +464,11 @@ def dump(ch, only, rec=None):
                     freeze = (CODE_DRIVEN.get((ch, k, no)) or {}).get("freeze")
                     if freeze:
                         _freeze_numbers(n, freeze, ch)
-                    lvl = next((a for t, fl, ai, st, kd, a, g in summ if ai), None)
+                    # the frame list frame_numbers used: a code-driven timeline replaces summ
+                    used = (CODE_DRIVEN.get((ch, k, no)) or {}).get("timeline", summ)
+                    lvl = next((a for t, fl, ai, st, kd, a, g in used if ai), None)
                     rec.append({"kind": k, "no": no, "label": labels.get((k, no)),
-                                **n, "dmg_level": lvl, "atk_kind": next(kd for t, fl, ai, st, kd, a, g in summ if ai)})
+                                **n, "dmg_level": lvl, "atk_kind": next((kd for t, fl, ai, st, kd, a, g in used if ai), None)})
 
 
 def list_labels(ch):
