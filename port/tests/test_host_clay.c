@@ -608,6 +608,32 @@ static void test_ctx2_order(void) {
     CHECK(o[0] == 150 && o[1] == 70 && o[2] == 50);
 }
 
+static void test_primitive_bounds(void) {
+    FLClay c;
+    uint16_t strip[] = { 3, 32, 0, 1, 2 };
+    int size;
+    memset(&c, 0, sizeof c);
+    c.ml.type = 0x401000; c.ml.nprim = 2; c.ml.prims = strip;
+    for (size = 0; size < (int)sizeof strip; size++) {
+        c.ml.pbytes = size;
+        CHECK(clay_strip_end(&c, strip) == NULL);
+        clay_size(&c);
+        CHECK(c.nidx == 0 && c.nmat == 0);
+    }
+    c.ml.pbytes = sizeof strip;
+    CHECK(clay_strip_end(&c, strip) == strip + 5);
+    CHECK(clay_strip_end(&c, strip + 5) == NULL);
+    clay_size(&c); /* material 32 is reported and excluded; second primitive is truncated */
+    CHECK(c.nidx == 3 && c.nmat == 0 && c.ntri == 1);
+    c.ml.pbytes = -1;
+    CHECK(clay_strip_end(&c, strip) == NULL);
+    CHECK(flCreateClayHandle(NULL, 0) == 0);
+    c.ml.verts = strip;
+    CHECK(flCreateClayHandle(&c.ml, 0) == 0);
+    c.ml.pbytes = 0x7FFFFFFF;
+    CHECK(flCreateClayHandle(&c.ml, 0) == 0);
+}
+
 int main(void) {
     test_shader_select();
     test_vertex();
@@ -618,6 +644,7 @@ int main(void) {
     test_env_skin();
     test_weighted();
     test_ctx2_order();
+    test_primitive_bounds();
     if (fails) { fprintf(stderr, "test_host_clay: %d failures\n", fails); return 1; }
     printf("test_host_clay: OK\n");
     return 0;

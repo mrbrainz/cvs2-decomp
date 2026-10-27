@@ -11,6 +11,7 @@
  * Decoded: the four base families (render state 0x102/0x100/0x2/0x0, kinds 0x25/0x35) and the variant bits fade
  * 0x20000, texture matrix 0x4000, fog 0x8000, clipper 0x40, specular 0x4 (both passes).
  * Top byte 1 (param_0100 sphere map) and 6 (param_0500 skinned toon + outline); top-byte-0 k235 diffuse and specular skinning. */
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -34,6 +35,20 @@ static float st_off(int off) { int v; memcpy(&v, flPs2State + off, 4); return (f
 
 FLClay *port_clay(unsigned h) { return (h && h <= FL_CLAY_MAX && clay[h - 1].type) ? &clay[h - 1] : 0; }
 
+/* Return a complete strip's end only after all its words fit in pbytes. */
+static const uint16_t *clay_strip_end(const FLClay *c, const uint16_t *p) {
+    size_t left, words, used;
+    if (!c->ml.prims || c->ml.pbytes < 0) return NULL;
+    used = (size_t)(p - (const uint16_t *)c->ml.prims);
+    left = (size_t)c->ml.pbytes / 2;
+    if (used >= left) return NULL;
+    left -= used;
+    words = 1 + ((c->ml.type & 0x400000) ? 1 : 0) + ((c->ml.type & 0x100000) ? 2 : 0);
+    if (c->ml.type & 0x1000) words += p[0] & 0x3FFF;
+    if (words > left) return NULL;
+    return p + words;
+}
+
 /* flPS2GetClaySize: walks the strips; counts triangles (+0x30, sum n-2), strip vertices (+0x34) and material
    changes (+0x38); the distinct material ids (< 32) go to +0x50 in ascending order, their count to +0x28.
    Header u16: n = & 0x3FFF, 0x8000 culled / 0x4000 not; then u16 material if type & 0x400000, 4 bytes if
@@ -45,14 +60,17 @@ static void clay_size(FLClay *c) {
     memset(used, 0, sizeof used);
     c->ntri = c->nidx = c->nmatchg = 0;
     for (i = 0; i < c->ml.nprim; i++) {
-        int n = p[0] & 0x3FFF;
+        int n;
+        if (!clay_strip_end(c, p)) { fprintf(stderr, "clay: truncated primitive %d\n", i); break; }
+        n = p[0] & 0x3FFF;
         c->nidx += n;
         c->ntri += n - 2;
         p++;
         if (c->ml.type & 0x400000) mat = *p++;
         if (c->ml.type & 0x100000) p += 2;
         if (c->ml.type & 0x1000) p += n;
-        if (mat != last) { last = mat; c->nmatchg++; if (mat < 32) used[mat] = 1; }
+        if (mat != last) { last = mat; c->nmatchg++; if (mat < 32) used[mat] = 1;
+            else fprintf(stderr, "clay: unsupported material %d (maximum 31)\n", mat); }
     }
     c->nmat = 0;
     for (i = 0; i < 32; i++)
@@ -93,6 +111,8 @@ static void clay_materials(FLClay *c) {
 unsigned flCreateClayHandle(const FLMLClay *ml, unsigned flags) {
     FLClay *c;
     int i;
+    if (!ml || !ml->prims || !ml->verts || ml->pbytes < 0 || ml->vbytes < 0 ||
+        (uint64_t)ml->pbytes + ml->vbytes + 0x4E > INT_MAX) return 0;
     for (i = 0; i < FL_CLAY_MAX && clay[i].type; i++) {}
     if (i == FL_CLAY_MAX) return 0;   /* PS2: index 0x400 overruns the table */
     c = &clay[i];
@@ -659,7 +679,9 @@ static void clay_draw(FLClay *c) {
         ramp_ok = port_sampler_size() <= sizeof ramp && port_bind_texture(flTextureStage[1], ramp);
     }
     for (i = 0; i < c->ml.nprim; i++) {
-        int n = p[0] & 0x3FFF, m;
+        int n, m;
+        if (!clay_strip_end(c, p)) { fprintf(stderr, "clay: truncated draw primitive %d\n", i); break; }
+        n = p[0] & 0x3FFF;
         const uint16_t *idx;
         VUOut t[3];
         p++;
@@ -671,6 +693,7 @@ static void clay_draw(FLClay *c) {
         memcpy(u.bones, bones, sizeof bones);
         idx = (c->ml.type & 0x1000) ? p : 0;
         if (idx) p += n;
+        if (mat >= 32) { if (!idx) next += n; continue; }
         if (mat != last) {   /* material change: a material packet before the strip */
             const unsigned char *md;
             last = mat;
