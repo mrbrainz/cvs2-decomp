@@ -28,6 +28,8 @@ def lz_ext3(src, n):
         if flag & mask:
             b = src[i]; i += 1
             r = len(out) - ((b >> 4) + 1)
+            if r < 0:  # before the output start: bad data (a negative index would wrap)
+                raise IndexError(f"lz_ext3: back-reference {r} at input {i - 1}")
             for k in range((b & 15) + 2):
                 out.append(out[r + k])
         else:
