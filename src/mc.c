@@ -158,7 +158,12 @@ void netfile_save_sub_init(void) {
     vms_routine = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/mc", netfile_save_sub);
+void netfile_save_common(s32, s32);
+void netfile_save_sub(s32 unused, s8 arg1);
+void netfile_save_sub(s32 unused, s8 arg1) {
+    mc_w[2] = 0x41;
+    netfile_save_common((s32) arg1, 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", netfile_save_common);
 
