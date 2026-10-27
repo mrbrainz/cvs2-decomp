@@ -20,7 +20,11 @@ s32 fmsGetFrame(FMS_UNK *arg0, s32 arg1, s32 *arg2) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/set_136DB0", fmsReleaseFrame);
+typedef struct { s32 pad[3]; s32 frame[1]; } FMS_REL_UNK;
+void fmsReleaseFrame(FMS_REL_UNK *arg0, s32 *arg1);
+void fmsReleaseFrame(FMS_REL_UNK *arg0, s32 *arg1) {
+    arg0->frame[arg1[1]] = arg1[0];
+}
 
 INCLUDE_ASM("asm/nonmatchings/set_136DB0", plmemTemporaryUse);
 
