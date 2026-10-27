@@ -3,7 +3,9 @@
 
 Usage:
   automatch.py try   [--max N] [--tu GLOB] [--limit K] [--learn]   # drafts into try/am/, logs results
-  automatch.py apply [--tu GLOB]                                     # put MATCHes into src/, rebuild, verify
+  automatch.py apply [--tu GLOB] [--only FILE]                       # put MATCHes into src/, rebuild, verify
+  automatch.py retry-changed [--tu GLOB] [--max N] [--recompile|--compile-only] [--dry]
+                                                                     # re-score drafts the pipeline now writes differently
 
 `try` writes try/am/<fn>.c and appends "<fn> <tu> <status>" to try/am/results.txt
 (status: MATCH, diff=N, compile, m2c). --learn adds PLW fields that m2c could not name
@@ -12,7 +14,7 @@ regenerates include/plw.h (gen_struct asserts every offset) and retries once.
 `apply` replaces each matched INCLUDE_ASM with its C, adds missing prototypes/externs to the
 top of the TU, runs `ninja`, and reverts the TU if the build is not byte-identical.
 Everything under try/ is scratch (gitignored)."""
-import argparse, json, os, re, subprocess, sys, time
+import argparse, json, os, re, shlex, subprocess, sys, time
 
 PY = ".venv/bin/python"
 OUT = "try/am"
@@ -42,7 +44,7 @@ def prototypes():
         local |= set(re.findall(r"^typedef [^\n{]*\{[^\n}]*\}\s*(\w+)\s*;", s, re.M))
     hdrs = "".join(open(f"include/{h}").read() for h in os.listdir("include") if h.endswith(".h"))
     local = {t for t in local if not re.search(rf"\b{t}\s*;", hdrs)}
-    loc =re.compile(rf"\b(?:{'|'.join(sorted(local))})\b") if local else None
+    loc = re.compile(rf"\b(?:{'|'.join(sorted(local))})\b") if local else None
     for f in files:
         s = open(f).read()
         for m in list(re.finditer(r"^(?:extern )?[A-Za-z_][\w ]*?[\s*]+(\w+)\(([^;{}]*)\);", s, re.M)) + \
@@ -91,7 +93,7 @@ def returns_value(asm_text):
     ins = [l.split("*/", 1)[1].strip() for l in asm_text.splitlines() if "*/" in l and l.split("*/", 1)[1].strip()]
     for i, l in enumerate(ins):
         if re.match(r"jr\s+\$ra\b", l):
-            if any(re.match(r"[a-z.0-9]+\s+\$(v0|f0),", x) for x in ins[max(i - 1, 0):i + 2] if x is not l):
+            if any(re.match(r"[a-z.0-9]+\s+\$(v0|f0),", ins[k]) for k in range(max(i - 1, 0), min(i + 2, len(ins))) if k != i):
                 return True
     return False
 
@@ -366,8 +368,12 @@ def learn_fields(code, asm):
     if added:
         hdr = [l for l in lines if not re.match(r"0x", l)]
         flds = sorted((l for l in lines if re.match(r"0x", l)), key=lambda l: int(l.split()[0], 16))
+        orig, orig_h = open(path).read(), open("include/plw.h").read()
         open(path, "w").write("\n".join(hdr + flds) + "\n")
         if sh(f"{PY} tools/gen_struct.py include/plw.h").returncode:
+            # gen_struct rejected the new fields: put PLW.txt/plw.h back, learn nothing
+            open(path, "w").write(orig)
+            open("include/plw.h", "w").write(orig_h)
             return 0
     return added
 
@@ -401,11 +407,16 @@ def _score(fn, asm, code):
         return "compile", 2, code
     if "MATCH" in r.stdout:
         return "MATCH", 0, code
-    n = int(r.stdout.split(":")[-1].split()[0])
+    d = re.search(r":\s*(-?\d+) diff lines", r.stdout)
+    if not d:  # unexpected cmpfn output: keep the draft, rank it with compile errors
+        return "compile", 2, code
+    n = int(d.group(1))
     return f"diff={n}", 1 + n / 1e6, code
 
 
 _FUNCS = None
+_SIZES = None
+_PLW_BYTES = None
 
 
 def _funcs():
@@ -538,9 +549,12 @@ def scalar_table(code, element="u8"):
     """
     if "*(&" not in code or "extern M2C_UNK " not in code:
         return None
-    sizes = {m[1]: int(m[2], 0) for m in re.finditer(
-        r"^(\w+) = [^;\n]+;[^\n]*size:(0x[0-9A-Fa-f]+|\d+)",
-        open("config/symbol_addrs.txt").read(), re.M)}
+    global _SIZES
+    if _SIZES is None:
+        _SIZES = {m[1]: int(m[2], 0) for m in re.finditer(
+            r"^(\w+) = [^;\n]+;[^\n]*size:(0x[0-9A-Fa-f]+|\d+)",
+            open("config/symbol_addrs.txt").read(), re.M)}
+    sizes = _SIZES
     width = {"u8": 1, "s8": 1, "s16": 2, "u16": 2}[element]
     out = code
     for name in re.findall(r"^extern M2C_UNK (\w+);$", code, re.M):
@@ -844,7 +858,7 @@ def ge_gt(code, le=False):
     def num(t):
         return int(t, 16) if t.lower().lstrip("-").startswith("0x") else int(t)
     def fmt(v, t):
-        return (hex(v) if v >= 0 else "-" + hex(-v)).replace("0x", "0x").upper().replace("0X", "0x") if "x" in t.lower() else str(v)
+        return (hex(v) if v >= 0 else "-" + hex(-v)).upper().replace("0X", "0x") if "x" in t.lower() else str(v)
     if le:
         out = re.sub(r" <= (-?(?:0x[0-9A-Fa-f]+|\d+))\b", lambda m: f" < {fmt(num(m.group(1)) + 1, m.group(1))}", code)
     else:
@@ -1127,7 +1141,10 @@ def u8_inc(code):
     """Try unsigned byte increments of PLW fields (pl22_sp11/sp33).
     Keep as a scored variant: unsigned loads are not appropriate for every caller.
     """
-    fields = set(re.findall(r"/\* 0x[0-9A-Fa-f]+ \*/ [su]8 (\w+)", open("include/plw.h").read()))
+    global _PLW_BYTES
+    if _PLW_BYTES is None:  # per process: --learn (serial) may add fields, but only unk_ ones
+        _PLW_BYTES = set(re.findall(r"/\* 0x[0-9A-Fa-f]+ \*/ [su]8 (\w+)", open("include/plw.h").read()))
+    fields = _PLW_BYTES
     bases = set(re.findall(r"PLW \*(\w+)", code))
     # Named groups avoid duplicating the complete lvalue in the replacement.
     pat = r"^( +)(?P<lhs>(?P<base>\w+)->(?P<field>\w+)(?:\[[^\]\n]+\])?) = (?P=lhs) \+ 1;$"
@@ -1333,7 +1350,7 @@ def trim_call_args(code, fn, decl):
     global _PARAMS
     if _PARAMS is None:
         p = os.path.join(os.path.dirname(CLOB), "call_params.json")
-        _PARAMS = __import__("json").load(open(p)) if os.path.exists(p) else {}
+        _PARAMS = json.load(open(p)) if os.path.exists(p) else {}
 
     def count(f):
         d = decl.get(f)
@@ -1501,9 +1518,9 @@ def _try_job(job):
 
 def cmd_try(a):
     """Parallel over functions (--jobs); only the parent appends to results.txt."""
-    import multiprocessing, time
+    import multiprocessing
     os.makedirs(OUT, exist_ok=True)
-    cands = sh(f"{PY} tools/candidates.py --game --max {a.max} --tu '{a.tu}'").stdout.split("\n")
+    cands = sh(f"{PY} tools/candidates.py --game --max {a.max} --tu {shlex.quote(a.tu)}").stdout.split("\n")
     done = set()
     res = f"{OUT}/results.txt"
     if os.path.exists(res):
@@ -1542,9 +1559,9 @@ def _changed_job(job):
     try:
         if try_one(_W["decl"], fn, tu, asm, False, tu_fns, drafts) == "asm":
             return fn, False
-    except Exception as e:
+    except Exception as e:  # re-score: a transient error must not drop fn for good
         print(f"{fn}: {e}", file=sys.stderr, flush=True)
-        return fn, False
+        return fn, True
     p = f"{OUT}/{fn}.c"
     saved = open(p).read() if os.path.exists(p) else None
     return fn, saved not in drafts
@@ -1781,7 +1798,8 @@ def _apply_batch(path, orig, tu, fns):
     new, used, tables = orig, [], []
     for fn in fns:
         if not os.path.exists(f"{OUT}/{fn}.c"):
-            continue  # draft missing (e.g. tried in another checkout)
+            print(f"{fn}: no draft in {OUT}, skipped", flush=True)
+            continue  # draft missing (e.g. tried in another checkout): not logged as tried
         t = _fn_tables(orig, fn)
         n = _apply_one(new, tu, fn)
         if n:
@@ -1790,12 +1808,17 @@ def _apply_batch(path, orig, tu, fns):
         return orig, []
     m = re.search(r'INCLUDE_ASM\("asm/nonmatchings/([^"]+)"', orig)
     undo = _move_tables(m.group(1) if m else tu, tables)
-    open(path, "w").write(new)
-    if _build_ok():
+    ok = False
+    try:
+        open(path, "w").write(new)
+        ok = _build_ok()
+    finally:  # also on Ctrl-C / errors: never leave a half-applied TU or c_data.txt behind
+        if not ok:
+            open(path, "w").write(orig)
+            if undo:
+                undo()
+    if ok:
         return new, used
-    open(path, "w").write(orig)
-    if undo:
-        undo()
     if len(used) == 1:
         return orig, []
     h = len(used) // 2
@@ -1824,17 +1847,22 @@ def cmd_apply(a):
         open(path, "w").write(src)
         with open(f"{OUT}/applied.txt", "a") as f:
             for fn in fns:
-                f.write(f"{fn} {tu} {'ok' if fn in kept else 'fail'}\n")
+                if os.path.exists(f"{OUT}/{fn}.c"):
+                    f.write(f"{fn} {tu} {'ok' if fn in kept else 'fail'}\n")
         ok += len(kept)
         print(f"[{i + 1}/{len(by_tu)}] {tu:16s} {len(kept)}/{len(fns)} ok", flush=True)
-    print("final:", "OK: byte-identical" if _build_ok() else "NOT byte-identical")
+    final = _build_ok()
+    print("final:", "OK: byte-identical" if final else "NOT byte-identical")
     print(f"applied {ok}")
+    if not final:
+        sys.exit(1)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["try", "apply", "retry-changed"])
-    ap.add_argument("--max", type=int, default=20)
+    ap.add_argument("--max", type=int, default=20,
+                    help="largest function (insn count) to try; retry-changed also skips rows above it")
     ap.add_argument("--tu", default="*")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--learn", action="store_true")
@@ -1846,6 +1874,7 @@ def main():
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     a = ap.parse_args()
     a.only = set(open(a.only).read().split()) if a.only else None
+    os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # paths are repo-relative
     {"try": cmd_try, "apply": cmd_apply, "retry-changed": cmd_retry_changed}[a.cmd](a)
 
 
