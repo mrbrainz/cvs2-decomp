@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/ar", AR_camera_init);
 
@@ -17,7 +18,13 @@ INCLUDE_ASM("asm/nonmatchings/ar", AR_load_texture_from_memory);
 
 INCLUDE_ASM("asm/nonmatchings/ar", AR_material_work_start);
 
-INCLUDE_ASM("asm/nonmatchings/ar", AR_free_material_all);
+extern u8 MaterialWork[0xF700];
+extern s32 MaterialWorkPtr;
+void AR_free_material_all(void);
+void AR_free_material_all(void) {
+    MaterialWorkPtr = 0;
+    memset((s32) &MaterialWork, 0, 0xF700);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ar", AR_set_material);
 
