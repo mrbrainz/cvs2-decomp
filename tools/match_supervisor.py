@@ -293,7 +293,10 @@ class Supervisor:
                         os.killpg(w['proc'].pid, signal.SIGTERM)
                         w['proc'].wait(30)
                     except subprocess.TimeoutExpired:
-                        os.killpg(w['proc'].pid, signal.SIGKILL)
+                        try:
+                            os.killpg(w['proc'].pid, signal.SIGKILL)
+                        except ProcessLookupError:  # group exited between SIGTERM and SIGKILL
+                            pass
                         w['proc'].wait()
                     except ProcessLookupError:
                         pass
