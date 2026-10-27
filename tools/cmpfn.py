@@ -36,7 +36,16 @@ for l in open(tgt):
     m = re.match(r"\s+/\*.*?\*/\s+(\S+)\s*(.*)", l)
     if m: a.append(norm(m.group(1), re.sub(r"/\*.*?\*/", "", m.group(2))))
 o = f"{scratch}/{fn}.o"
-r = subprocess.run(f"MWCIncludes=. .venv/bin/python tools/mwccgap/mwccgap.py {shlex.quote(src)} {shlex.quote(o)} --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/wibo-macos --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc {flags} -Iinclude", shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, stdin=subprocess.DEVNULL)
+# Own process group + timeout: a hung wibo is killed with its children, not orphaned (CMPFN_TIMEOUT s).
+p = subprocess.Popen(f"MWCIncludes=. .venv/bin/python tools/mwccgap/mwccgap.py {shlex.quote(src)} {shlex.quote(o)} --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/wibo-macos --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc {flags} -Iinclude", shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, stdin=subprocess.DEVNULL, start_new_session=True)
+try:
+    out, _ = p.communicate(timeout=float(os.environ.get("CMPFN_TIMEOUT", "120")))
+except subprocess.TimeoutExpired:
+    os.killpg(p.pid, 9)
+    p.communicate()
+    print("compile timeout")
+    sys.exit(1)
+r = subprocess.CompletedProcess(p.args, p.returncode, out)
 if r.returncode:  # MWCC's diagnostics on stdout, for callers that repair drafts (automatch.cast_repair)
     print(r.stdout)
     sys.exit(1)
