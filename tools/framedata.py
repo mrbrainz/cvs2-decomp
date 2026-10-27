@@ -17,9 +17,10 @@ Usage: framedata.py <char 0..47 | code e.g. RYU> [kind|proj|eff]
              animation with a frame summary; same numbers as the "  = " lines of `all`)
 Move labels (charset_calls over asm/) are cached in build/framedata_labels.pkl, rebuilt when
 tools/framedata.py, tools/charset_calls.py, config/symbol_addrs.txt, the ELF or asm/ change."""
-import functools, os, pickle, struct, sys
+import contextlib, functools, glob, json, os, pickle, re, struct, sys
 sys.path.insert(0, "tools")
 from afs import entry
+from charset_calls import _callers, calls, command_conditions, elf_offset, table_calls, values
 
 ELF = "disc/SLUS_202.46"
 PL_TBL_TBL, PL_HIT_TBL = 0x3CC1B0, 0x3CC210
@@ -59,8 +60,6 @@ SYS_ANIM = {(0, 0): "stand", (0, 1): "crouch (pl_mv000)", (0, 2): "walk (em_mv20
 
 def shared_labels():
     """(kind, no) -> 'shared: fn1, fn2' from constant pl_char_set calls outside the plNN TUs."""
-    import re
-    from charset_calls import calls, values
     out = {}
     for tu, fn, kind, no in calls("*"):
         if re.match(r"pl[0-9a-f]{2}", tu):
@@ -82,8 +81,6 @@ DESCRIBE = {}  # ch -> fn name -> "special N name [fn]" (filled by char_labels)
 
 def char_labels(ch):
     """(kind, no) -> label from the character's own code (TU pl<NN>*): specials via plNN_spXY."""
-    import glob, re
-    from charset_calls import calls, values
     tu = f"pl{ch:02x}"
     sp_ids = {}  # special id (PLW+0x200) -> input checker name
     for path in glob.glob(f"asm/nonmatchings/{tu}*/cmd_*_ck*.s"):
@@ -133,7 +130,6 @@ def char_labels(ch):
             for n, st in values(no):
                 out.setdefault((kd, n), f"{what} {st}".rstrip())
     # command normals (kind 3, >= 30): button/strength/direction from the handler's structure
-    from charset_calls import command_conditions
     for path in glob.glob(f"asm/nonmatchings/{tu}*/*.s"):
         fn = path.split("/")[-1][:-2]
         if "pl_atck_nml" not in open(path).read():
@@ -164,7 +160,6 @@ def char_labels(ch):
 
 def table_calls_ok(pat):
     """charset_calls.table_calls without 0 (sequence terminator) and bit-flag tables."""
-    from charset_calls import table_calls
     for tu, fn, kind, vals, tbl in table_calls(pat):
         vals = {v for v in vals if v > 0}
         if vals and all(v & (v - 1) == 0 for v in vals):
@@ -179,18 +174,14 @@ def _elf():
 
 def elf_u32(addr):
     d = _elf()
-    phoff, = struct.unpack_from("<I", d, 0x1C)
-    off, va = struct.unpack_from("<II", d, phoff + 4)
-    o = addr - va + off
+    o = elf_offset(d, addr)
     return struct.unpack_from("<I", d, o)[0] if 0 <= o <= len(d) - 4 else 0
 
 
 def elf_u16(addr):
     """Raises on an address outside the file: a wrong table address must not read garbage."""
     d = _elf()
-    phoff, = struct.unpack_from("<I", d, 0x1C)
-    off, va = struct.unpack_from("<II", d, phoff + 4)
-    o = addr - va + off
+    o = elf_offset(d, addr)
     if not 0 <= o <= len(d) - 2:
         raise ValueError(f"elf_u16: 0x{addr:X} outside the ELF")
     return struct.unpack_from("<H", d, o)[0]
@@ -306,7 +297,6 @@ ATCK_LEVEL_TBL = 0x3C88C0  # u8[128][32]: base damage / 100 by (ATKBOX+0x08 & 0x
 
 def export_json(out):
     """All characters -> one JSON file (disc-derived: keep it under try/ or assets/)."""
-    import contextlib, json
     lv = {}
     chars = []
     for ch in range(len(NAMES)):
@@ -481,7 +471,7 @@ def list_labels(ch):
     describe = DESCRIBE.get(ch, lambda f: f)
     spawn = {}  # pshlNN_set / plsNN_set type -> spawning functions of the character
     for kind in ("pshl", "pls"):
-        for path, i in __import__("charset_calls")._callers(f"{kind}{ch:02x}_set"):
+        for path, i in _callers(f"{kind}{ch:02x}_set"):
             caller = path.split("/")[-1][:-2]
             from charset_calls import _seq, resolve_at
             seq = _seq(path)

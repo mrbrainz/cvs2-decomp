@@ -229,6 +229,14 @@ def _syms():
     return out
 
 
+def elf_offset(d, addr):
+    """File offset of vaddr addr in ELF bytes d (first program header: the one load segment)."""
+    import struct
+    phoff, = struct.unpack_from("<I", d, 0x1C)
+    off, va = struct.unpack_from("<II", d, phoff + 4)
+    return addr - va + off
+
+
 def table_calls(pat, elf="disc/SLUS_202.46", target="pl_char_set", reg0="$a2", kind_reg="a1"):
     """Fallback for pl_char_set calls whose `no` is unresolved: follow a2 back through register
     moves to its load (lb/lbu/lh/lhu/lw), and read every %lo() table the function references
@@ -236,8 +244,6 @@ def table_calls(pat, elf="disc/SLUS_202.46", target="pl_char_set", reg0="$a2", k
     import struct
     syms = _syms()
     d = _bin(elf)
-    phoff, = struct.unpack_from("<I", d, 0x1C)
-    off, va = struct.unpack_from("<II", d, phoff + 4)
     for path in sorted(glob.glob(f"asm/nonmatchings/{pat}/*.s")):
         tbls = [t for t in _lo_refs(path) if t in syms]
         if not tbls:
@@ -275,7 +281,7 @@ def table_calls(pat, elf="disc/SLUS_202.46", target="pl_char_set", reg0="$a2", k
             n = struct.calcsize(width)
             for t in tbls:
                 addr, size = syms[t]
-                vals = {struct.unpack_from("<" + width, d, addr - va + off + k)[0] for k in range(0, size - n + 1, n)}
+                vals = {struct.unpack_from("<" + width, d, elf_offset(d, addr) + k)[0] for k in range(0, size - n + 1, n)}
                 yield path.split("/")[-2], path.split("/")[-1][:-2], kind, vals, t
 
 
