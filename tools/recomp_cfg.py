@@ -18,7 +18,7 @@ SYM = os.path.join(os.path.dirname(__file__), "..", "config", "symbol_addrs.txt"
 def func_starts(d):
     out = {}
     for f in os.listdir(d):
-        m = re.match(r"(.+)_0x([0-9a-f]+)\.cpp$", f)
+        m = re.match(r"(.+)_0x([0-9A-Fa-f]+)\.cpp$", f)
         if m:
             out[int(m.group(2), 16)] = m.group(1)
     return out
@@ -57,7 +57,10 @@ def main():
     order = sorted(starts)
     syms = symbols()
 
-    old_stubs = re.findall(r'"([^"]+@0x[0-9A-Fa-f]+)"', re.search(r"^stubs = \[(.*?)\]", text, re.S | re.M).group(1))
+    stub_array = re.search(r"^stubs = \[(.*?)\]", text, re.S | re.M)
+    if stub_array is None:
+        raise SystemExit("no stubs array in analyzer toml")
+    old_stubs = re.findall(r'"([^"]+@0x[0-9A-Fa-f]+)"', stub_array.group(1))
     stubs = {int(s.split("@")[1], 16): s for s in old_stubs}
 
     for line in open(a.overrides):
@@ -68,7 +71,7 @@ def main():
             raise SystemExit("override %s not in symbol_addrs.txt" % name)
         stubs.setdefault(syms[name], "%s@0x%08X" % (name, syms[name]))
 
-    mmio = [int(k, 16) for k in re.findall(r'^"(0x[0-9a-f]+)" = "0x[0-9a-f]+"', text, re.M)]
+    mmio = [int(k, 16) for k in re.findall(r'^"(0x[0-9A-Fa-f]+)" = "0x[0-9A-Fa-f]+"', text, re.M)]
     for addr in mmio:
         i = bisect.bisect_right(order, addr) - 1
         if i >= 0 and order[i] < a.limit:

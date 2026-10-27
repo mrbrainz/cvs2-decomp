@@ -205,12 +205,16 @@ def disasm(code, base=0):
 
 
 def elf_read(path, vaddr, size):
+    if size < 0:
+        raise SystemExit("read size must be non-negative")
     d = open(path, "rb").read()
     phoff = struct.unpack_from("<I", d, 28)[0]
     for i in range(struct.unpack_from("<H", d, 44)[0]):
         p = struct.unpack_from("<8I", d, phoff + 32 * i)
         if p[0] == 1 and p[2] <= vaddr < p[2] + p[4]:
             o = p[1] + vaddr - p[2]
+            if size > p[2] + p[4] - vaddr or o + size > len(d):
+                raise SystemExit(f"read at 0x{vaddr:x} exceeds LOAD segment or ELF file")
             return d[o:o + size]
     raise SystemExit(f"0x{vaddr:x} not in a LOAD segment")
 
