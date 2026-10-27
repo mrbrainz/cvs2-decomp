@@ -148,7 +148,9 @@ def run_task(q, a):
                 result = subprocess.run(args, cwd=ROOT, stdin=subprocess.DEVNULL,
                                         stdout=log, stderr=subprocess.STDOUT)
             output = (run / 'worker.log').read_text()
-            manifest_path = Path(output.splitlines()[0])
+            # stderr shares the log: take the first line naming an existing .json, not line 1
+            manifest_path = next((Path(l) for l in output.splitlines()
+                                  if l.endswith('.json') and Path(l).is_file()), run / 'missing-manifest.json')
             manifest = json.loads(manifest_path.read_text())
             rows = manifest['candidates']
             row = rows[0] if rows else {}

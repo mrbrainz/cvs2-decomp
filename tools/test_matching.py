@@ -165,6 +165,20 @@ class QueueTests(unittest.TestCase):
                 m.run_task(self.q, SimpleNamespace(target='tu/f', owner='claude-worker3', token=task['token'], draft=None))
         with self.q.state() as s: self.assertEqual(s['tasks']['tu/f']['status'], 'blocked')
 
+    def test_warning_before_manifest_path(self):
+        self.q.add(['tu/f'])
+        task = self.q.claim('claude-worker5')
+        draft = Path(self.temp.name) / 'f5.c'; draft.write_text('void f(void) {}')
+        manifest = Path(self.temp.name) / 'm5.json'
+        manifest.write_text(json.dumps({'smoke': 'MATCH', 'candidates': [
+            {'draft_path': str(draft), 'comparison_result': 'diff=3'}]}))
+        def worker(args, **kw):
+            kw['stdout'].write('warning: something on stderr\n' + str(manifest) + '\n')
+            return subprocess.CompletedProcess(args, 0)
+        with patch.object(m, 'legacy_claim', return_value=False), patch.object(m, 'ensure_inputs'), patch.object(m.subprocess, 'run', side_effect=worker):
+            m.run_task(self.q, SimpleNamespace(target='tu/f', owner='claude-worker5', token=task['token'], draft=None))
+        with self.q.state() as s: self.assertEqual(s['tasks']['tu/f']['status'], 'submitted')
+
     def test_compile_error_is_not_a_submission(self):
         self.q.add(['tu/f'])
         task = self.q.claim('codex-worker4')
