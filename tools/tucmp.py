@@ -5,6 +5,7 @@ decls + function), compiles with the ninja flags, and diffs FN only (cmpfn norma
 Catches IPA effects (MWCC keeps regs live across calls to TU functions) that cmpfn alone cannot."""
 import shlex
 import re, subprocess, sys, os, tempfile
+WIBO = "wibo-macos" if sys.platform == "darwin" else "wibo-x86_64"  # as tools/mwcc.sh
 sys.argv, rest = sys.argv[:1], sys.argv[1:]
 v = "-v" in rest; rest = [x for x in rest if x != "-v"]
 base = "HEAD"
@@ -21,11 +22,14 @@ scratch = tempfile.mkdtemp(prefix="tucmp-", dir=os.environ.get("MATCH_SCRATCH"))
 os.makedirs(scratch, exist_ok=True)
 c = f"{scratch}/tu_{fn}.c"; o = f"{scratch}/tu_{fn}.o"
 open(c, "w").write(src)
-r = subprocess.run(f"MWCIncludes=. .venv/bin/python tools/mwccgap/mwccgap.py {shlex.quote(c)} {shlex.quote(o)} --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/wibo-macos --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc -O3,p -c -Iinclude", shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
+r = subprocess.run(f"MWCIncludes=. .venv/bin/python tools/mwccgap/mwccgap.py {shlex.quote(c)} {shlex.quote(o)} --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/{WIBO} --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc -O3,p -c -Iinclude", shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
 if r.returncode: print(r.stdout[-2000:] + r.stderr[-1000:]); print("compile"); sys.exit(1)
 cf = open("tools/cmpfn.py").read()
 g = {"re": re}; exec(cf[cf.index("def norm"):cf.index("a = []")], g); norm = g["norm"]
-tgt = subprocess.run(f"grep -rl 'glabel {fn}$' asm/nonmatchings/{tu}", shell=True, capture_output=True, text=True).stdout.split()[0]
+tgt = subprocess.run(f"grep -rl 'glabel {fn}$' asm/nonmatchings/{tu}", shell=True, capture_output=True, text=True).stdout.split()
+if not tgt:
+    sys.exit(f"tucmp: no asm for {fn} under asm/nonmatchings/{tu}")
+tgt = tgt[0]
 a = []
 for l in open(tgt):
     m = re.match(r"\s+/\*.*?\*/\s+(\S+)\s*(.*)", l)

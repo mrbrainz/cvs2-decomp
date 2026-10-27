@@ -10,6 +10,7 @@ import os, tempfile
 scratch = tempfile.mkdtemp(prefix="cmpfn-", dir=os.environ.get("MATCH_SCRATCH"))
 os.makedirs(scratch, exist_ok=True)  # objects only; sources can live anywhere (e.g. try/)
 fn = os.path.splitext(os.path.basename(src))[0]
+WIBO = "wibo-macos" if sys.platform == "darwin" else "wibo-x86_64"  # as tools/mwcc.sh
 def norm(m, ops):
     ops = ops.replace("$", "").replace(" ", "")
     # splat writes lui/ori immediates as (0xVALUE >> 16) / (0xVALUE & 0xFFFF)
@@ -37,7 +38,7 @@ for l in open(tgt):
     if m: a.append(norm(m.group(1), re.sub(r"/\*.*?\*/", "", m.group(2))))
 o = f"{scratch}/{fn}.o"
 # Own process group + timeout: a hung wibo is killed with its children, not orphaned (CMPFN_TIMEOUT s).
-p = subprocess.Popen(f"MWCIncludes=. .venv/bin/python tools/mwccgap/mwccgap.py {shlex.quote(src)} {shlex.quote(o)} --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/wibo-macos --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc {flags} -Iinclude", shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, stdin=subprocess.DEVNULL, start_new_session=True)
+p = subprocess.Popen(f"MWCIncludes=. .venv/bin/python tools/mwccgap/mwccgap.py {shlex.quote(src)} {shlex.quote(o)} --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/{WIBO} --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc {flags} -Iinclude", shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, stdin=subprocess.DEVNULL, start_new_session=True)
 try:
     out, _ = p.communicate(timeout=float(os.environ.get("CMPFN_TIMEOUT", "120")))
 except subprocess.TimeoutExpired:
