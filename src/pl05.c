@@ -65,7 +65,19 @@ void pl05_app_int(PLW *wk) {
     pl_char_set(wk, 0, 0x50);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl05", pl05_app_mov);
+void pl05_app_mov(PLW *wk);
+void pl05_app_mov(PLW *wk) {
+    s8 temp_v1;
+
+    if (Sys->unk_13F[3] == 0) {
+        temp_v1 = wk->frm_03;
+        if (temp_v1 & 1) {
+            wk->frm_03 = temp_v1 & ~1;
+            pls05_set(wk, 0, 0);
+        }
+        pl_suki_move(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl05", pl05_atck);
 
