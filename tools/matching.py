@@ -16,6 +16,10 @@ import uuid
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = re.compile(r'\w+/\w+\Z')
+# Library code candidates.py --game misses: CRI SVM/SRD/DTR/DTX, Sony SIF, newlib/libgcc.
+# Mixed TUs (svm.c holds game dc13_mv*, adns.c) are filtered by name only.
+SDK_TUS = {'srd', 'dtr', 'dtx', 'lf', 'request', 'supplement', 'init_11A580', 'pack', 'sprintf', 'kputchar'}
+SDK_FN = re.compile(r'(SVM_|svm_|SRD_|srd_|DTR_|dtr_|DTX_|dtx_|ADNS_|_?sce[A-Z_])')
 
 
 def unmatchable(target):
@@ -24,6 +28,8 @@ def unmatchable(target):
     asm = ROOT / 'asm/nonmatchings' / (target + '.s')
     if asm.is_file() and asm.read_text(errors='replace').startswith('/* Handwritten function */'):
         return 'handwritten asm'
+    if tu in SDK_TUS or SDK_FN.match(fn):
+        return 'SDK/library code (stays asm, CONTEXT open decision)'
     src = ROOT / 'src' / (tu + '.c')
     if src.is_file() and not re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', src.read_text()):
         return 'not INCLUDE_ASM in src/' + tu + '.c'

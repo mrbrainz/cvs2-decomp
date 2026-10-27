@@ -71,7 +71,9 @@ Recovery preserves the previous attempt and invalidates its token. No broad kill
 lock deletion or age-based takeover is permitted.
 
 `seed` (automatic and exact) refuses handwritten asm (`/* Handwritten function */`)
-and targets whose `src/TU.c` no longer has `INCLUDE_ASM` for them. `seed` and
+targets whose `src/TU.c` no longer has `INCLUDE_ASM` for them, and SDK/library
+code (`SDK_TUS`/`SDK_FN` in tools/matching.py: CRI SVM/SRD/DTR/DTX, Sony SIF,
+newlib/libgcc), which stays asm. `seed` and
 `claim` mark such queued `available` tasks `excluded` with the reason.
 
 A target matched outside the runner (legacy Match row, e.g. after a TU re-score
