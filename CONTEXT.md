@@ -47,7 +47,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
 | Docs | Operating manual | CONTEXT.md tool-specific notes, docs/parallel-matching.md, docs/HISTORY.md handoff | – | free |
-| Match | Matching / automatch | tools/matching.py, tools/test_matching.py, tools/automatch.py, tools/match_worker.py, tools/cmpfn.py, tools/tucmp.py, tools/test_match_isolation.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | Claude Opus 5.5 FMS_UNK ctx fix 2026-10-27 | claimed |
+| Match | Matching / automatch | tools/matching.py, tools/test_matching.py, tools/automatch.py, tools/match_worker.py, tools/cmpfn.py, tools/tucmp.py, tools/test_match_isolation.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
 | Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |
