@@ -1,7 +1,8 @@
 # AGENTS.md
 
 For a bounded matching worker with a supplied target, owner, token, scratch path
-and attempt limit: read **docs/matching-worker.md** and follow that workflow.
+and attempt limit (or a fixed batch supplying those values per target): read
+**docs/matching-worker.md** and follow that workflow.
 Do not load the full project context; the coordinator handles ownership,
 integration, commits and history.
 

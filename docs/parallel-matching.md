@@ -164,19 +164,75 @@ when changing queue/isolation behavior; queue unit tests need no compiler inputs
 
 ### Supervisor (unattended bounded rounds)
 
-`tools/match_supervisor.py` is a local coordinator over the same queue. Per round it
-seeds if needed, claims `--workers` distinct targets with unique `sup-RUN-rR-wI-MODEL`
-owners, starts one model process per claim (`--models claude,codex` cycles; claude
-`-p` with Sonnet, shared-path writes denied; codex `exec -s workspace-write`), each in
-its own process group with `--worker-timeout`. After all exit it recovers only its own
-unsubmitted claims, first re-scoring the owner's best scored draft from queue
-history if the last run was worse (so a lost MATCH still integrates; the release
-reason names the best diff and draft), refuses to integrate if matching inputs became
-dirty, then integrates `MATCH` submissions serially (lock-busy backoff), runs
-check_commit, commits `src/TU.c` path-limited with the model's co-author trailer and
-calls `finish`. It stops on usage/rate-limit text in a worker log, a legacy Match
-claim, pending queue work, `--max-errors`, `try/matching/supervisor/STOP`, or after
-`--rounds`. Logs: `try/matching/supervisor/RUN/`. No launchd/cron is installed.
+`tools/match_supervisor.py` is a local coordinator over the same queue. It runs
+bounded waves, with **two worker processes**, **three fixed assignments per
+process** and **up to four batches per round** by default. Batch claims prefer
+the same TU so one worker can reuse declarations and compiler observations.
+The bounded wave is prepared before model processes start, so slow compiler
+preflights cannot block worker polling or STOP handling. When a process finishes,
+an idle slot takes another prepared batch up to that wave's limit. All workers must exit before integration starts; shared matching inputs
+remain fixed throughout the wave. Integration is serial and retains the runner's
+current-TU re-score, byte-identical full-build, coverage and path-limited commit
+gates. No launchd/cron is installed.
+
+### Cost controls and evidence
+
+- Claude workers explicitly use **Sonnet** (`--claude-model sonnet`); Codex workers
+  explicitly use **GPT-6 Luna / high** (`--codex-model gpt-6-luna --codex-effort high`).
+  They do not inherit the coordinator's model. Overrides are local to the worker
+  command. Unsupported models stop the run; there is no automatic expensive fallback.
+  Codex CLI model selection: https://learn.chatgpt.com/docs/models.
+- Every supervisor claim is recorded atomically **before** launching a worker.
+  A target is assigned at most once per supervisor run. Failed/partial targets
+  remain available to manual workers, but later supervisors skip them while the
+  target TU/asm and shared include/config/tool inputs are unchanged. Unrelated
+  commits/source TUs do not reset this rule. Changes to any tracked tool Python
+  file currently count as changed tooling. Existing historical assignments get
+  one new attempt when first used with this version (old logs lack fingerprints).
+- `--retry-reason 'specific new hypothesis'` permits one assignment with that
+  hypothesis per input version. Reusing the same reason does not unlock repeated
+  attempts. Use repeatable `--target TU/FUNCTION` to focus a retry/escalation on
+  reviewed hard cases, rather than retrying every parked target.
+- Before spending model tokens, the coordinator runs the queue's deterministic
+  baseline, or re-scores the best retained draft. MATCH goes directly to serial
+  integration without a model call. A non-match goes to the worker with its
+  manifest, best draft and remaining attempt allowance (default six scored runs
+  total per target, including preflight). An m2c/compile failure with a valid
+  smoke test can still go to a model; infrastructure/smoke failures stop.
+  `--attempts 1` is a deterministic-only pass. `--no-preflight --batch-size 1`
+  retains the old worker-owned baseline for diagnostics.
+- Each assignment has a separate owner/token/scratch directory. The coordinator
+  refreshes unfinished batch claims every 30 seconds while waiting. Workers also
+  heartbeat all unfinished claims between runs/targets and during long edits.
+- Logs live in `try/matching/supervisor/RUN/`. Each target's `evidence.json` retains
+  the best score/draft, concise worker conclusion/hypotheses and log path. Its path
+  is stored in the queue and supplied on future assignments. Full scored history
+  remains in the queue; it is not pasted wholesale into prompts.
+- `summary.json` records accepted targets, elapsed time, per-process model and
+  usage, and matches/hour. Codex CLI aggregate tokens remain separate from Claude
+  input/cache/output counters and `total_cost_usd`. Batch usage belongs to the
+  process; it is not guessed per function. Missing usage is flagged, and mixed
+  provider runs do not publish a misleading combined tokens-per-match figure.
+  CLI cost figures are not subscription invoices.
+- A failed executable launch, nonzero worker exit, startup/auth/model failure or
+  deterministic infrastructure failure stops further launches. This prevents
+  the previous startup-failure loop. STOP, dirty inputs, pending foreign work,
+  integration errors and usage/time bounds also stop the run. Only this
+  supervisor's confirmed stopped workers are recovered; other claims are never
+  stolen. Timed-out candidates are parked rather than automatically retried.
+
+Suggested starting commands (no perpetual background service):
+
+```sh
+# One bounded mixed-provider wave; explicit cheap worker defaults.
+python3 tools/match_supervisor.py --models claude,codex --rounds 1
+# Smaller first comparison: up to four distinct targets, two per model process.
+python3 tools/match_supervisor.py --models claude,codex --batch-size 2 --batches-per-round 1
+# Explicitly revisit one hard case with a new hypothesis and a stronger worker.
+python3 tools/match_supervisor.py --models codex --codex-model gpt-6.1-sol \
+  --target em_184520/es_read7 --retry-reason 'test a concrete new register-allocation hypothesis' \
+  --workers 1 --batch-size 1 --batches-per-round 1
+```
 
 Time and usage bounds: `--duration MIN` and/or `--until HH:MM` set a deadline; no
 round starts with less than `--min-round` seconds (600) left and worker timeouts
@@ -184,10 +240,10 @@ are cut to fit. `--rounds 0` runs rounds until the deadline or usage stop (refus
 with neither). Claude workers log `stream-json`; any `rate_limit_event` whose
 status is not `allowed` stops the run after that round (fires near the limit, not at
 a chosen percent). For a stated 5-hour percentage, `--usage-cmd 'CMD'` must print
-the current percent; it is checked before each round, `--usage-stop` (85) stops,
+the current percent; it is checked before each round and worker launch, `--usage-stop` (85) stops,
 and a failing command stops too.
 
-Per-model five-hour stops (`--usage-stop PCT`, checked before each round): a model
+Per-model five-hour stops (`--usage-stop PCT`, checked before each round and worker launch): a model
 at or over PCT gets no workers that round; the run stops when every model is over.
 Codex: real `rate_limits.primary.used_percent` (window_minutes 300) from the newest
 `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl` (`--codex-sessions`), 0 once its

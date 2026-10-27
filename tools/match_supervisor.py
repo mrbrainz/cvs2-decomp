@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Bounded matching supervisor over tools/matching.py. See docs/parallel-matching.md.
 
-One process is the integration coordinator. Each round it claims distinct queue
-targets, starts one model worker process (claude -p / codex exec) per claim in
-its own process group, waits (with a timeout), recovers claims its own stopped
+One process is the integration coordinator. Each bounded wave claims distinct queue
+targets, runs deterministic preflights, starts related batches in model workers
+(claude -p / codex exec), refills idle slots, then recovers claims its own stopped
 workers left unsubmitted, then integrates MATCH submissions serially through the
 runner and commits each verified source path-limited. It never steals claims,
 never kills anything but its own worker groups, and stops on usage/rate-limit
@@ -21,6 +21,7 @@ import signal
 import subprocess
 import sys
 import time
+import uuid
 
 ROOT = Path(__file__).resolve().parent.parent
 MATCHING = os.environ.get('CVS2_MATCHING', str(ROOT / 'tools/matching.py'))
@@ -31,7 +32,6 @@ USAGE = re.compile(r'usage limit|rate.?limit (?:reached|exceeded)|quota exceeded
                    r'hit your limit|limit reached|too many requests|(?:http|status)\W{0,3}429\b|'
                    r'failed to authenticate|not logged in|session expired', re.I)
 BUSY = 'lock busy'
-TRAILER = {'codex': 'Codex GPT-6 <noreply@openai.com>'}
 
 
 def claude_trailer(model):
@@ -53,8 +53,42 @@ Follow the guide's attempt loop and boundaries. Finish with:
 RESULT {target} <MATCH|diff=N|blocked> <reason; best draft/manifest path>."""
 
 
+def worker_usage(path):
+    """Keep CLI counters separate: Codex's aggregate is not itemized billing."""
+    text = path.read_text(errors='replace')
+    for line in reversed(text.splitlines()):
+        if line.startswith('{'):
+            try:
+                e = json.loads(line)
+            except ValueError:
+                continue
+            if e.get('type') == 'result':
+                return dict(claude_usage=e.get('usage'), claude_cost_usd=e.get('total_cost_usd'))
+    m = re.search(r'tokens used\s*\n([\d,]+)', text)
+    return dict(codex_reported_tokens=int(m[1].replace(',', ''))) if m else {}
+
+
+def failure_reason(text, rc):
+    if why := limit_reason(text):
+        return why
+    # A process that cannot start must not be treated as a difficult C candidate.
+    patterns = ('failed to initialize in-process', 'model is not supported', 'model not found',
+                'does not exist or you do not have access', 'known-good compiler/decompiler smoke failed',
+                'worker failed; inspect retained log', 'owner/token mismatch')
+    if any(p in text.lower() for p in patterns):
+        return 'worker infrastructure failure'
+    return f'worker process failed rc {rc}' if rc else None
+
+
+def write_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + '.' + uuid.uuid4().hex + '.tmp')
+    tmp.write_text(json.dumps(value, indent=2) + '\n')
+    os.replace(tmp, path)
+
+
 def stamp():
-    return datetime.now().strftime('%Y%m%d-%H%M%S')
+    return datetime.now().strftime('%Y%m%d-%H%M%S-%f')
 
 
 def include_asm_count():
@@ -139,6 +173,9 @@ class Supervisor:
         self.stop_reason = None
         self.errors = 0
         self.deadline = deadline(a.duration, a.until)
+        self.started = time.monotonic()
+        self.completed, self.processes = [], []
+        self.accepted = []
 
     # -- runner access -------------------------------------------------
     def mx(self, *args):
@@ -265,33 +302,57 @@ class Supervisor:
                     # Edit(path) deny rules cover every file-writing tool, Write included.
                     '--disallowedTools', 'Edit(src/**)', 'Edit(include/**)', 'Edit(config/**)', 'Edit(tools/**)']
         if model == 'codex':
-            return [os.environ.get('CVS2_CODEX', CODEX), 'exec', '-C', str(ROOT), '-s', 'workspace-write', prompt]
+            return [os.environ.get('CVS2_CODEX', CODEX), 'exec', '-C', str(ROOT), '-s', 'workspace-write',
+                    '-m', self.a.codex_model, '-c', 'model_reasoning_effort=' + json.dumps(self.a.codex_effort), prompt]
         if model.startswith('cmd:'):  # tests / custom: shell template with {target} {owner} {token} {scratch}
             return None
         raise ValueError('unknown model ' + model)
 
-    def spawn(self, i, claim, rnd):
+    def spawn(self, i, claim, rnd, assignments=None):
         model = self.active[i % len(self.active)]
         scratch = self.logdir / f'r{rnd}-w{i}'
         scratch.mkdir(parents=True, exist_ok=True)
         fields = dict(target=claim['target'], owner=claim['owner'], token=claim['token'],
                       scratch=scratch, attempts=self.a.attempts)
-        cmd = self.command(model, PROMPT.format(**fields), scratch)
+        assignments = assignments or [claim]
+        fields['assignments'] = str(scratch / 'assignments.json')
+        assignment_rows = [{k: c.get(k) for k in ('target', 'owner', 'token', 'scratch',
+                           'remaining_attempts', 'manifest', 'best_draft', 'previous_evidence',
+                           'retry_reason')} for c in assignments]
+        write_json(Path(fields['assignments']), assignment_rows)
+        prompt = PROMPT.format(**fields)
+        if assignments[0].get('prepared') or len(assignments) > 1:
+            prompt = ('You are one bounded matching worker with the fixed assignments below. '
+                      'Read docs/matching-worker.md only. Process assignments sequentially, reusing relevant '
+                      'declarations and compiler observations. Never choose or claim more work. '
+                      'Each target has its own token, scratch directory and remaining scored-attempt limit. '
+                      'The coordinator has already run each baseline. Do not run it again; inspect the '
+                      'supplied manifest/best draft and use --draft for further runs. Stop each target at '
+                      'MATCH or its remaining limit; stop the whole batch on infrastructure failure. '
+                      'Heartbeat every unfinished claim between targets. Finish with one RESULT line '
+                      'per target, naming best draft, score and hypotheses tried.\n' +
+                      json.dumps(assignment_rows, indent=2))
+        cmd = self.command(model, prompt, scratch)
         if cmd is None:
             # split first: substituted paths (scratch under the repo root) may contain spaces
             cmd = [arg.format(**fields) for arg in shlex.split(model[4:])]
         log = (scratch / 'worker.log').open('w')
-        proc = subprocess.Popen(cmd, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
-                                start_new_session=True)
+        try:
+            proc = subprocess.Popen(cmd, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                                    start_new_session=True)
+        except OSError:
+            log.close()
+            raise
         self.log(f'spawned {model.split(":")[0]} pid {proc.pid} for {claim["target"]} as {claim["owner"]}')
         limit = self.a.worker_timeout
         if self.deadline:
             limit = max(min(limit, self.deadline - time.time()), 1)
-        return dict(proc=proc, log=log, path=scratch / 'worker.log', model=model.split(':')[0], **claim,
-                    start=time.monotonic(), limit=limit)
+        return {**claim, 'proc': proc, 'log': log, 'path': scratch / 'worker.log', 'model': model.split(':')[0],
+                'assignments': assignments, 'start': time.monotonic(), 'limit': limit}
 
-    def wait(self, workers):
+    def wait(self, workers, refill=None, queued=None):
         pending = list(workers)
+        last_heartbeat = time.monotonic()
         stop, stopped = self.logdir.parent / 'STOP', False
         while pending:
             if not stopped and stop.exists():
@@ -325,14 +386,36 @@ class Supervisor:
                         self.claude_cost += worker_cost(w['path'])
                         self.claude_workers += 1
                     text = w['path'].read_text(errors='replace')
-                    if why := limit_reason(text):
+                    if why := failure_reason(text, 0 if w.get('timeout') else rc):
                         self.stop_reason = self.stop_reason or f'{why} reported by {w["model"]} worker ({w["path"]})'
+                    w['usage'] = worker_usage(w['path'])
+                    self.processes.append(dict(targets=[c['target'] for c in w.get('assignments', [w])],
+                                               model=w['model'], worker_model=(self.a.codex_model if w['model'] == 'codex'
+                                                   else self.a.claude_model if w['model'] == 'claude' else 'custom'),
+                                               log=str(w['path']), rc=rc,
+                                               seconds=round(time.monotonic() - w['start'], 3), **w['usage']))
                     self.log(f'worker {w["target"]} exited rc {rc}')
                     pending.remove(w)
+            # Observe every completion/error before replenishing; never integrate while readers run.
+            if refill and not self.stop_reason:
+                while len(pending) < self.a.workers:
+                    w = refill()
+                    if w is None:
+                        break
+                    workers.append(w)
+                    pending.append(w)
+            if time.monotonic() - last_heartbeat >= 30:
+                claims = [c for w in pending for c in w.get('assignments', [w])]
+                claims += [c for _, batch in queued or [] for c in batch]
+                for c in claims:
+                    r = self.mx('heartbeat', c['target'], '--owner', c['owner'], '--token', c['token'])
+                    if r.returncode:
+                        self.stop_reason = self.stop_reason or 'batch heartbeat rejected; inspect queue ownership'
+                last_heartbeat = time.monotonic()
             if pending:
                 time.sleep(self.a.poll)
 
-    def best_run(self, target, owner):
+    def best_run(self, target, owner=None):
         """Best (rank, result, draft) among this owner's scored runs; rank 0 = MATCH, None if none usable."""
         r = self.mx('status', '--target', target)
         if r.returncode:
@@ -340,7 +423,7 @@ class Supervisor:
         history = json.loads(r.stdout).get('history', [])
         starts = [i for i, h in enumerate(history) if h.get('event') == 'claimed' and h.get('owner') == owner]
         best = None
-        for h in history[starts[-1] + 1:] if starts else []:
+        for h in (history[starts[-1] + 1:] if starts else ([] if owner else history)):
             try:
                 row = json.loads(Path(h['manifest']).read_text())['candidates'][0]
             except (KeyError, IndexError, OSError, ValueError):
@@ -379,9 +462,23 @@ class Supervisor:
                 best = w.get('best')
                 note = f'best {best[1]} draft {best[2]}' if best else f'last result {row.get("result")}, no scored draft'
                 self.mx('recover', w['target'], '--expected-owner', w['owner'],
-                        *(['--force'] if w['proc'].poll() is not None else []), '--reason',
-                        f'supervisor {self.run_id}: worker process {w["proc"].pid} {why}; {note}; '
+                        *(['--force'] if w.get('proc') is None or w['proc'].poll() is not None else []), '--reason',
+                        f'supervisor {self.run_id}: worker {why}; {note}; '
                         f'retained log {w["path"]}')
+        for w in workers:
+            best = w.get('best') or self.best_run(w['target'], w['owner'])
+            text = w['path'].read_text(errors='replace') if w['path'].exists() else ''
+            lines = [line for line in text.splitlines() if line.startswith('RESULT ' + w['target'] + ' ')]
+            # Claude stream JSON carries RESULT inside the result message.
+            if not lines:
+                lines = re.findall(r'RESULT ' + re.escape(w['target']) + r' [^\n\\"]+', text)
+            evidence = dict(target=w['target'], result=best[1] if best else status.get(w['target'], {}).get('result'),
+                            best_draft=str(best[2]) if best else None, worker_log=str(w['path']),
+                            summary=lines[-1][-1600:] if lines else f'worker exited rc {w["rc"]}',
+                            model=w['model'], preflight=w.get('preflight', False))
+            if w.get('evidence'):
+                write_json(Path(w['evidence']), evidence)
+            self.completed.append(evidence)
         return ready
 
     # -- integration ---------------------------------------------------
@@ -411,7 +508,7 @@ class Supervisor:
         after = include_asm_count()
         msg = (f'Match: {fn}, +1 matched ({after + 1} -> {after} INCLUDE_ASM)\n\n'
                f'Supervisor {self.run_id}, worker {w["owner"]}; full-byte/coverage verified by tools/matching.py.\n\n'
-               f'Co-Authored-By: {TRAILER.get(w["model"]) or claude_trailer(self.a.claude_model)}')
+               f'Co-Authored-By: {("Codex " + self.a.codex_model + " <noreply@openai.com>") if w["model"] == "codex" else claude_trailer(self.a.claude_model)}')
         for args in (['tools/check_commit.sh'], ['git', 'commit', '-q', '-m', msg, '--', src]):
             r = subprocess.run(args, cwd=ROOT, capture_output=True, text=True)
             if r.returncode:
@@ -427,25 +524,178 @@ class Supervisor:
         return True
 
     # -- rounds --------------------------------------------------------
+    def prepare(self, claim, model):
+        """Zero-model baseline and prior best; all writes still go through the queue runner."""
+        claim.update(proc=None, rc=0, model=model.split(':')[0], preflight=True,
+                     path=Path(claim['scratch']) / 'preflight.log')
+        if not self.a.preflight:
+            return True
+        best = self.best_run(claim['target'])
+        args = ['run', claim['target'], '--owner', claim['owner'], '--token', claim['token']]
+        if best:
+            args += ['--draft', str(best[2])]
+        r = self.mx(*args)
+        claim['path'].parent.mkdir(parents=True, exist_ok=True)
+        claim['path'].write_text(r.stdout + r.stderr)
+        claim['rc'] = r.returncode
+        row = self.status().get(claim['target'], {})
+        try:
+            manifest = json.loads(r.stdout).get('manifest')
+        except ValueError:
+            manifest = None
+        if r.returncode:
+            try:
+                smoke = json.loads(Path(manifest).read_text())['smoke']
+            except (TypeError, OSError, ValueError, KeyError):
+                smoke = None
+            if smoke != 'MATCH':
+                self.stop_reason = 'deterministic preflight failed; inspect ' + str(claim['path'])
+                return False
+        claim.update(prepared=True, manifest=manifest,
+                     remaining_attempts=self.a.attempts - 1)
+        best = self.best_run(claim['target'], claim['owner'])
+        claim['best_draft'] = str(best[2]) if best else None
+        return row.get('result') != 'MATCH' and self.a.attempts > 1
+
     def round(self, rnd):
-        avail = sum(r['status'] == 'available' for r in self.status().values())
-        if avail < self.a.workers:
-            self.mx('seed', '--limit', str(max(self.a.workers * 3, 10)))
-        workers = []
-        for i in range(self.a.workers):
-            owner = f'sup-{self.run_id}-r{rnd}-w{i}-{self.active[i % len(self.active)].split(":")[0]}'
-            r = self.mx('claim', '--owner', owner)
+        workers, completed = [], []
+        if self.a.target:
+            r = self.mx('seed', *self.a.target)
             if r.returncode:
+                self.stop_reason = 'explicit target seed failed: ' + r.stderr[-300:]
+                return
+        next_batch, exhausted = 0, False
+        def prepare_batch():
+            nonlocal next_batch, exhausted
+            if exhausted or self.stop_reason or next_batch >= self.a.workers * self.a.batches_per_round:
+                return None
+            if self.deadline and self.deadline - time.time() < self.a.min_round:
+                return None
+            if (self.logdir.parent / 'STOP').exists():
+                self.stop_reason = 'STOP file present'
+                return None
+            if d := self.inputs_dirty():
+                self.stop_reason = 'matching inputs dirty: ' + d.replace('\n', '; ')
+                return None
+            if self.a.usage_cmd:
+                try:
+                    if self.usage_percent() >= self.a.usage_stop:
+                        exhausted = True
+                        return None
+                except (RuntimeError, subprocess.TimeoutExpired) as exc:
+                    self.stop_reason = 'usage check failed, stopping to be safe: ' + str(exc)
+                    return None
+            if why := self.gate_models():
+                # Drain this wave before applying accepted candidates and ending at the next gate.
+                exhausted = True
+                return None
+            i = next_batch
+            next_batch += 1
+            model = self.active[i % len(self.active)]
+            batch, preferred = [], None
+            for j in range(self.a.batch_size):
+                if self.stop_reason or (self.deadline and self.deadline - time.time() < self.a.min_round):
+                    break
+                if (self.logdir.parent / 'STOP').exists():
+                    self.stop_reason = 'STOP file present'
+                    break
+                scratch = self.logdir / f'r{rnd}-w{i}' / f't{j}'
+                owner = f'sup-{self.run_id}-r{rnd}-w{i}-t{j}-{model.split(":")[0]}'
+                args = ['claim', '--owner', owner, '--supervisor', '--evidence', str(scratch / 'evidence.json'),
+                        '--retry-reason', self.a.retry_reason, '--supervisor-run', self.run_id]
+                if preferred:
+                    args += ['--prefer-tu', preferred]
+                for target in self.a.target or []:
+                    args += ['--target', target]
+                r = self.mx(*args)
+                if r.returncode and 'no available' in r.stderr and not self.a.target:
+                    seeded = self.mx('seed', '--limit', str(max(self.a.workers * self.a.batch_size * 3, 10)))
+                    if seeded.returncode:
+                        self.stop_reason = 'queue seed failed: ' + seeded.stderr[-300:]
+                        break
+                    r = self.mx(*args)
+                if r.returncode:
+                    if 'no available' not in r.stderr:
+                        self.stop_reason = 'queue claim failed: ' + r.stderr[-300:]
+                    exhausted = True
+                    break
+                claim = json.loads(r.stdout)
+                claim.update(scratch=str(scratch), evidence=str(scratch / 'evidence.json'),
+                             retry_reason=self.a.retry_reason)
+                preferred = claim['target'].split('/')[0]
+                scratch.mkdir(parents=True, exist_ok=True)
+                if self.prepare(claim, model):
+                    batch.append(claim)
+                else:
+                    completed.append(claim)
+            if not batch:
+                return None
+            if self.stop_reason:
+                # Prepared claims must be released even when a later preflight failed.
+                completed.extend(batch)
+                return None
+            return i, batch
+
+        # Prepare the bounded wave before starting model processes. Slow compiler/decompiler
+        # preflights must not block process polling, STOP handling or idle-slot replenishment.
+        prepared = []
+        while next_batch < self.a.workers * self.a.batches_per_round and not exhausted and not self.stop_reason:
+            batch = prepare_batch()
+            if batch:
+                prepared.append(batch)
+            elif self.deadline and self.deadline - time.time() < self.a.min_round:
                 break
-            workers.append(self.spawn(i, json.loads(r.stdout), rnd))
-        if not workers:
-            self.stop_reason = 'no claimable work'
+
+        def refill():
+            if not prepared or self.stop_reason:
+                return None
+            if self.deadline and self.deadline - time.time() < self.a.min_round:
+                return None
+            if (self.logdir.parent / 'STOP').exists():
+                self.stop_reason = 'STOP file present'
+                return None
+            if why := self.gate_models():
+                self.stop_reason = 'usage gate: ' + why
+                return None
+            if self.a.usage_cmd:
+                try:
+                    if self.usage_percent() >= self.a.usage_stop:
+                        self.stop_reason = 'usage threshold reached before worker launch'
+                        return None
+                except (RuntimeError, subprocess.TimeoutExpired) as exc:
+                    self.stop_reason = 'usage check failed: ' + str(exc)
+                    return None
+            i, batch = prepared.pop(0)
+            try:
+                return self.spawn(i, batch[0], rnd, batch)
+            except OSError as exc:
+                self.stop_reason = 'worker startup failed: ' + str(exc)
+                for claim in batch:
+                    claim['path'].write_text(self.stop_reason)
+                    claim['rc'] = 1
+                completed.extend(batch)
+                return None
+
+        while len(workers) < self.a.workers:
+            w = refill()
+            if w is None:
+                break
+            workers.append(w)
+        if workers:
+            self.wait(workers, refill, prepared)
+        for _, batch in prepared:
+            completed.extend(batch)
+        if not workers and not completed:
+            self.stop_reason = self.stop_reason or 'no claimable work'
             return
-        self.wait(workers)
+        for w in workers:
+            for claim in w['assignments']:
+                completed.append({**claim, **{k: w[k] for k in ('proc', 'path', 'rc', 'model')},
+                                  'preflight': False, 'timeout': w.get('timeout', False)})
         if d := self.inputs_dirty():
             self.stop_reason = 'a worker changed matching inputs; nothing integrated: ' + d.replace('\n', '; ')
             return
-        ready = self.settle(workers)
+        ready = self.settle(completed)
         for k, w in enumerate(ready):
             if self.stop_reason and 'usage' not in self.stop_reason:
                 # Leave no submitted MATCH orphaned: release it with its draft for a later run.
@@ -480,15 +730,33 @@ class Supervisor:
             self.round(rnd)
             if self.stop_reason:
                 break
+        elapsed = time.monotonic() - self.started
+        tokens = sum(p.get('codex_reported_tokens', 0) for p in self.processes)
+        usage_complete = all('codex_reported_tokens' in p for p in self.processes if p['model'] == 'codex')
+        write_json(self.logdir / 'summary.json', dict(
+            run=self.run_id, seconds=round(elapsed, 3), accepted=self.accepted,
+            targets=self.completed, processes=self.processes, stop=self.stop_reason,
+            codex_reported_tokens=tokens, codex_usage_complete=usage_complete,
+            codex_tokens_per_accepted_match=(tokens / len(self.accepted) if self.accepted and
+                self.processes and usage_complete and all(p['model'] == 'codex' for p in self.processes) else None),
+            accepted_per_hour=len(self.accepted) * 3600 / elapsed if elapsed else 0))
         self.log(f'done: accepted {self.accepted}; stop: {self.stop_reason or "rounds complete"}; logs {self.logdir}')
         return 0 if not self.stop_reason or self.stop_reason == 'no claimable work' or self.a.dry_run else 1
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--workers', type=int, default=3)
+    ap.add_argument('--workers', type=int, default=2)
     ap.add_argument('--models', default='claude', help='comma list cycled per worker: claude, codex, or cmd:TEMPLATE')
     ap.add_argument('--claude-model', default='sonnet')
+    ap.add_argument('--codex-model', default='gpt-6-luna', help='worker model; never inherits the coordinator model')
+    ap.add_argument('--codex-effort', default='high', choices=['low', 'medium', 'high', 'xhigh', 'max'])
+    ap.add_argument('--batch-size', type=int, default=3, help='fixed assignments per model process, preferring the same TU')
+    ap.add_argument('--batches-per-round', type=int, default=2, help='bounded waves; refill idle slots before serial integration')
+    ap.add_argument('--retry-reason', default='', help='new hypothesis for one retry per unchanged target; persisted in queue')
+    ap.add_argument('--target', action='append', help='work only on this exact TU/function (repeatable)')
+    ap.add_argument('--no-preflight', dest='preflight', action='store_false', help='skip deterministic baseline; requires --batch-size 1')
+    ap.add_argument('--preflight', dest='preflight', action='store_true', default=True, help=argparse.SUPPRESS)
     ap.add_argument('--rounds', type=int, default=1, help='0 = until --duration/--until/--usage-stop')
     ap.add_argument('--duration', type=float, help='minutes; no round starts after, workers cut to fit')
     ap.add_argument('--until', help='HH:MM local; same as --duration, next occurrence')
@@ -500,7 +768,7 @@ def main(argv=None):
     ap.add_argument('--claude-start-pct', type=float, help='Claude five-hour percent at start (app usage card)')
     ap.add_argument('--claude-pct-per-usd', type=float,
                     help='calibrated percent per USD of worker total_cost_usd; with --claude-start-pct')
-    ap.add_argument('--attempts', type=int, default=6, help='scored runs per worker (prompt instruction)')
+    ap.add_argument('--attempts', type=int, default=6, help='scored runs per target, including deterministic preflight')
     ap.add_argument('--worker-timeout', type=float, default=1800)
     ap.add_argument('--poll', type=float, default=5)
     ap.add_argument('--busy-retries', type=int, default=3)
@@ -508,7 +776,12 @@ def main(argv=None):
     ap.add_argument('--max-errors', type=int, default=3)
     ap.add_argument('--log-root', help='default: try/matching/supervisor (STOP file lives there)')
     ap.add_argument('--dry-run', action='store_true')
-    return Supervisor(ap.parse_args(argv)).main()
+    a = ap.parse_args(argv)
+    if min(a.workers, a.batch_size, a.batches_per_round, a.attempts) < 1:
+        ap.error('workers, batch-size, batches-per-round and attempts must be positive')
+    if not a.preflight and a.batch_size != 1:
+        ap.error('--no-preflight requires --batch-size 1')
+    return Supervisor(a).main()
 
 
 if __name__ == '__main__':

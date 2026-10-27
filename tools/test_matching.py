@@ -76,6 +76,50 @@ class QueueTests(unittest.TestCase):
                 raise RuntimeError()
         with self.q.state() as s: self.assertIn('tu/f', s['tasks'])
 
+    def test_supervisor_parks_unchanged_targets_across_restarts(self):
+        root = Path(self.temp.name) / 'repo'
+        (root / 'src').mkdir(parents=True)
+        (root / 'src/tu.c').write_text('INCLUDE_ASM("asm/nonmatchings/tu", f);\n')
+        (root / 'src/unrelated.c').write_text('original')
+        self.q.add(['tu/f'])
+        with patch.object(m, 'ROOT', root):
+            c = self.q.claim('first', supervisor=True, evidence='/tmp/first.json')
+            with self.q.state() as s: s['tasks']['tu/f'].update(status='available', owner=None)
+            restarted = m.Queue(self.q.path)
+            with self.assertRaisesRegex(ValueError, 'no available'):
+                restarted.claim('restart', supervisor=True)
+            (root / 'src/unrelated.c').write_text('unrelated change')
+            with self.assertRaises(ValueError): restarted.claim('still-parked', supervisor=True)
+            c = restarted.claim('hypothesis', supervisor=True, retry_reason='use unsigned load', evidence='/tmp/second.json')
+            self.assertEqual(c['previous_evidence'], '/tmp/first.json')
+            with self.q.state() as s: s['tasks']['tu/f'].update(status='available', owner=None)
+            with self.assertRaises(ValueError):
+                restarted.claim('same-hypothesis', supervisor=True, retry_reason='use unsigned load')
+            (root / 'src/tu.c').write_text('/* changed declarations */\nINCLUDE_ASM("asm/nonmatchings/tu", f);\n')
+            self.assertEqual(restarted.claim('new-inputs', supervisor=True)['target'], 'tu/f')
+
+    def test_supervisor_run_never_repeats_even_if_inputs_change(self):
+        self.q.add(['tu/f', 'other/g'])
+        with patch.object(m, 'matching_inputs', return_value='v1'):
+            self.q.claim('w1', supervisor=True, supervisor_run='run1', targets=['tu/f'])
+        with self.q.state() as s: s['tasks']['tu/f'].update(status='available', owner=None)
+        with patch.object(m, 'matching_inputs', return_value='v2'):
+            with self.assertRaises(ValueError):
+                self.q.claim('w2', supervisor=True, supervisor_run='run1', targets=['tu/f'])
+            self.assertEqual(self.q.claim('w3', supervisor=True, supervisor_run='run2', targets=['tu/f'])['target'], 'tu/f')
+
+    def test_supervisor_shared_inputs_and_related_claims(self):
+        root = Path(self.temp.name) / 'repo'
+        (root / 'include').mkdir(parents=True)
+        header = root / 'include/types.h'; header.write_text('original')
+        self.q.add(['other/a', 'related/a', 'related/b'])
+        with patch.object(m, 'ROOT', root):
+            self.assertEqual(self.q.claim('w1', supervisor=True, prefer_tu='related')['target'], 'related/a')
+            with self.q.state() as s: s['tasks']['related/a'].update(status='available', owner=None)
+            self.assertEqual(self.q.claim('w2', supervisor=True, prefer_tu='related')['target'], 'related/b')
+            header.write_text('changed')
+            self.assertEqual(self.q.claim('w3', supervisor=True, prefer_tu='related')['target'], 'related/a')
+
     def integration_fixture(self):
         root = Path(self.temp.name) / 'repo'
         (root / 'src').mkdir(parents=True)

@@ -20,8 +20,21 @@ t = s['tasks']
 if a[0] == 'status': print(json.dumps(t[a[2]] if '--target' in a else t))
 elif a[0] == 'seed': s['seeded'] = s.get('seeded', 0) + 1
 elif a[0] == 'claim':
-    for k, v in t.items():
+    rows = list(t.items())
+    if '--prefer-tu' in a:
+        preferred = a[a.index('--prefer-tu') + 1]
+        rows.sort(key=lambda row: row[0].split('/')[0] != preferred)
+    for k, v in rows:
+        only = [a[i+1] for i,x in enumerate(a) if x == '--target']
+        if only and k not in only: continue
         if v['status'] == 'available':
+            if '--supervisor' in a:
+                key = (os.environ.get('FAKE_INPUTS', 'inputs'), a[a.index('--retry-reason') + 1])
+                attempts = v.setdefault('supervisor_attempts', [])
+                if any(tuple(x['key']) == key for x in attempts): continue
+                v['previous_evidence'] = attempts[-1]['evidence'] if attempts else None
+                evidence = a[a.index('--evidence') + 1]
+                attempts.append({'key': key, 'evidence': evidence})
             v.update(status='claimed', owner=a[2], token=uuid.uuid4().hex)
             v.setdefault('history', []).append({'event': 'claimed', 'owner': a[2]}); save()
             print(json.dumps({'target': k, **v})); sys.exit(0)
@@ -35,7 +48,13 @@ elif a[0] == 'run':
         v.setdefault('history', []).append({'event': 'run', 'manifest': m}); s.setdefault('runs', []).append(result)
     else:
         result = os.environ.get('FAKE_RESULT_' + a[1].split('/')[1], 'MATCH')
-    v.update(status='submitted' if result != 'compile' else 'blocked', result=result)
+        s.setdefault('baselines', []).append(a[1])
+        draft = p + '.' + v['token'] + '.c'; open(draft, 'w').write(result)
+        m = draft + '.manifest.json'
+        json.dump({'smoke': os.environ.get('FAKE_SMOKE', 'MATCH'), 'candidates': [{'draft_path': draft, 'comparison_result': result}]}, open(m, 'w'))
+        v.setdefault('history', []).append({'event': 'run', 'manifest': m})
+    v.update(status='submitted' if result != 'compile' else 'blocked', result=result, manifest=m)
+    print(json.dumps({'manifest': m}))
 elif a[0] == 'recover':
     t[a[1]].update(status='available', owner=None, token=None); s.setdefault('recovered', []).append(a[1])
     s.setdefault('reasons', []).append(a[a.index('--reason') + 1])
@@ -44,6 +63,7 @@ elif a[0] == 'integrate':
     t[a[1]]['status'] = 'verified'; s.setdefault('integrated', []).append(a[1])
 elif a[0] == 'finish': t[a[1]]['status'] = 'integrated'
 save()
+if a[0] == 'run' and os.environ.get('FAKE_RUN_RC'): sys.exit(int(os.environ['FAKE_RUN_RC']))
 '''
 
 SCORED = r'''
@@ -71,7 +91,7 @@ class Test(unittest.TestCase):
 
     def sup(self, worker, *args, commit=True):
         a = ['--workers', '2', '--poll', '0.05', '--busy-wait', '0.01', '--log-root', str(self.dir / 'logs'),
-             '--models', 'cmd:' + worker, *args]
+             '--batch-size', '1', '--batches-per-round', '1', '--no-preflight', '--models', 'cmd:' + worker, *args]
         ap_args = self.m.argparse.ArgumentParser()
         s = self.m.Supervisor.__new__(self.m.Supervisor)
         parsed = None
@@ -368,6 +388,164 @@ class Test(unittest.TestCase):
         self.assertIn('Edit(/' + str(Path('/tmp/x').resolve()) + '/**)', cmd)
         self.assertEqual(cmd[cmd.index('--permission-mode') + 1], 'dontAsk')
         self.assertEqual(cmd[cmd.index('--setting-sources') + 1], '')
+
+    def test_codex_worker_model_and_effort_are_explicit(self):
+        s = self.m.Supervisor.__new__(self.m.Supervisor)
+        s.a = self.m.argparse.Namespace(codex_model='gpt-6-luna', codex_effort='high')
+        cmd = s.command('codex', 'p', Path('/tmp/x'))
+        self.assertEqual(cmd[cmd.index('-m') + 1], 'gpt-6-luna')
+        self.assertIn('model_reasoning_effort="high"', cmd)
+        self.assertEqual(cmd[cmd.index('-s') + 1], 'workspace-write')
+
+    def test_failed_startup_stops_after_first_wave(self):
+        self.queue(8)
+        rc, s, q = self.sup(f'{sys.executable} -c "print(\'failed to initialize in-process app-server client\')"',
+                            '--rounds', '5', '--batches-per-round', '4')
+        self.assertEqual(rc, 1)
+        self.assertIn('infrastructure', s.stop_reason)
+        self.assertEqual(len(s.processes), 2)
+        self.assertEqual(len(q['recovered']), 8)
+        self.assertEqual(sum(v['status'] == 'available' for v in q['tasks'].values()), 8)
+
+    def test_no_repeat_assignments_across_rounds_and_restarts(self):
+        self.queue(3)
+        worker = self.scored('diff=4')
+        rc, s, q = self.sup(worker, '--rounds', '5')
+        self.assertEqual(len(q['runs']), 3)
+        self.assertEqual(len(s.completed), 3)
+        for v in q['tasks'].values(): self.assertEqual(len(v['supervisor_attempts']), 1)
+        rc, s, q = self.sup(worker, '--rounds', '5')
+        self.assertEqual(len(q['runs']), 3)
+        rc, s, q = self.sup(worker, '--retry-reason', 'new expression order')
+        self.assertEqual(len(q['runs']), 5)
+        for row in s.completed: self.assertTrue(Path(row['best_draft']).is_file())
+        for v in q['tasks'].values():
+            for a in v['supervisor_attempts']:
+                self.assertTrue(Path(a['evidence']).is_file())
+
+    def test_preflight_match_needs_no_model(self):
+        self.queue(3)
+        rc, s, q = self.sup('does-not-exist', '--preflight', '--batch-size', '3')
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(self.commits), 3)
+        self.assertEqual(s.processes, [])
+        self.assertEqual(len(q['baselines']), 3)
+        report = json.loads((s.logdir / 'summary.json').read_text())
+        self.assertEqual(len(report['accepted']), 3)
+        self.assertEqual(report['codex_reported_tokens'], 0)
+
+    def test_preflight_infrastructure_failure_stops_without_launching_model(self):
+        self.queue(5)
+        os.environ['FAKE_SMOKE'], os.environ['FAKE_RUN_RC'] = 'error', '1'
+        try:
+            rc, s, q = self.sup('does-not-exist', '--preflight', '--batch-size', '3', '--rounds', '4')
+        finally:
+            del os.environ['FAKE_SMOKE'], os.environ['FAKE_RUN_RC']
+        self.assertEqual(rc, 1)
+        self.assertIn('preflight failed', s.stop_reason)
+        self.assertEqual(s.processes, [])
+        self.assertEqual(len(q['baselines']), 1)
+
+    def test_candidate_compile_failure_with_good_smoke_reaches_worker(self):
+        self.queue(1)
+        os.environ['FAKE_RESULT_f0'], os.environ['FAKE_RUN_RC'] = 'compile', '1'
+        try:
+            rc, s, q = self.sup(f'{sys.executable} -c "print(\'RESULT tu/f0 blocked candidate needs a hand draft\')"',
+                                '--preflight', '--workers', '1')
+        finally:
+            del os.environ['FAKE_RESULT_f0'], os.environ['FAKE_RUN_RC']
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(s.processes), 1)
+        self.assertEqual(q['recovered'], ['tu/f0'])
+
+    def test_missing_worker_executable_releases_claims_and_stops(self):
+        self.queue(3)
+        rc, s, q = self.sup('does-not-exist', '--rounds', '4')
+        self.assertEqual(rc, 1)
+        self.assertIn('startup failed', s.stop_reason)
+        self.assertEqual(len(q['recovered']), 2)
+        self.assertTrue(all(v['status'] == 'available' for v in q['tasks'].values()))
+
+    def test_related_batch_shares_one_model_process_and_keeps_claims_distinct(self):
+        self.queue(3)
+        # Deterministic passes fail to match; the fake batch worker supplies the successful drafts.
+        for i in range(3): os.environ[f'FAKE_RESULT_f{i}'] = 'diff=4'
+        script = self.dir / 'batch.py'
+        script.write_text('import json, pathlib, subprocess, sys\n'
+                          'for c in json.load(open(sys.argv[1])):\n'
+                          ' d=pathlib.Path(c["scratch"])/"match.c"; d.write_text("MATCH")\n'
+                          ' subprocess.run([sys.executable, sys.argv[2], "run", c["target"], "--owner", '
+                          'c["owner"], "--token", c["token"], "--draft", str(d)], check=True)\n')
+        try:
+            rc, s, q = self.sup(f'{sys.executable} {script} {{assignments}} {self.dir / "fake.py"}',
+                                '--preflight', '--batch-size', '3', '--workers', '1')
+        finally:
+            for i in range(3): del os.environ[f'FAKE_RESULT_f{i}']
+        self.assertEqual(len(s.processes), 1)
+        self.assertEqual(len(s.processes[0]['targets']), 3)
+        self.assertEqual(len(q['baselines']), 3)
+        self.assertEqual(q['runs'], ['MATCH'] * 3)
+        self.assertEqual(len(self.commits), 3)
+        assignments = json.loads(next(s.logdir.glob('r*-w*/assignments.json')).read_text())
+        self.assertTrue(all(c['remaining_attempts'] == 5 for c in assignments))
+        self.assertEqual(len({c['token'] for c in assignments}), 3)
+
+    def test_idle_slot_refills_before_slow_worker_exits(self):
+        self.queue(4)
+        events = self.dir / 'events'
+        script = self.dir / 'timed.py'
+        script.write_text('import json, subprocess, sys, time\n'
+                          'target=sys.argv[3]\n'
+                          f'events={str(events)!r}\n'
+                          'with open(events,"a") as f: f.write(target+" start\\n")\n'
+                          'time.sleep(1.2 if target=="tu/f1" else 0.1)\n'
+                          'subprocess.run([sys.executable, *sys.argv[1:]],check=True)\n'
+                          'with open(events,"a") as f: f.write(target+" end\\n")\n')
+        rc, s, q = self.sup(f'{sys.executable} {script} ' + self.run_cmd().split(' ', 1)[1],
+                            '--batches-per-round', '2')
+        lines = events.read_text().splitlines()
+        self.assertLess(lines.index('tu/f2 start'), lines.index('tu/f1 end'))
+        self.assertEqual(len(self.commits), 4)
+        self.assertEqual(len(s.processes), 4)
+
+    def test_integration_waits_for_all_readers(self):
+        self.queue(4)
+        marker = self.dir / 'running'
+        script = self.dir / 'reader.py'
+        script.write_text('import pathlib, subprocess, sys, time\n'
+                          f'marker=pathlib.Path({str(marker)!r})\n'
+                          'marker.mkdir(exist_ok=True)\n'
+                          'p=marker/sys.argv[3].replace("/","_"); p.write_text("reading")\n'
+                          'time.sleep(0.2)\n'
+                          'subprocess.run([sys.executable,*sys.argv[1:]],check=True)\n'
+                          'p.unlink()\n')
+        original = self.m.Supervisor.integrate
+        def integrate(self_, w):
+            self.assertEqual(list(marker.glob('*')), [], 'integration overlapped a reader')
+            return original(self_, w)
+        self.m.Supervisor.integrate = integrate
+        try:
+            rc, s, q = self.sup(f'{sys.executable} {script} ' + self.run_cmd().split(' ', 1)[1],
+                                '--batches-per-round', '2')
+        finally:
+            self.m.Supervisor.integrate = original
+        self.assertEqual(len(self.commits), 4)
+
+    def test_targeted_retry_does_not_retry_other_parked_work(self):
+        self.queue(3)
+        worker = self.scored('diff=4')
+        self.sup(worker, '--rounds', '3')
+        rc, s, q = self.sup(worker, '--target', 'tu/f1', '--retry-reason', 'unsigned return')
+        self.assertEqual([r['target'] for r in s.completed], ['tu/f1'])
+        self.assertEqual(len(q['tasks']['tu/f0']['supervisor_attempts']), 1)
+        self.assertEqual(len(q['tasks']['tu/f1']['supervisor_attempts']), 2)
+
+    def test_usage_counters_remain_separate(self):
+        log = self.dir / 'usage.log'
+        log.write_text('tokens used\n28,117\n')
+        self.assertEqual(self.m.worker_usage(log), {'codex_reported_tokens': 28117})
+        log.write_text(json.dumps({'type': 'result', 'usage': {'input_tokens': 42}, 'total_cost_usd': 1.2}))
+        self.assertEqual(self.m.worker_usage(log), {'claude_usage': {'input_tokens': 42}, 'claude_cost_usd': 1.2})
 
 
 if __name__ == '__main__':

@@ -60,6 +60,27 @@ def revision():
     return command(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
 
 
+def matching_inputs():
+    """Content hash of shared matching inputs; unrelated commits do not reset retries."""
+    paths = [*ROOT.glob('include/**/*'), *ROOT.glob('config/**/*'),
+             *ROOT.glob('tools/*.py'), ROOT / 'docs/matching-worker.md', ROOT / 'tools/mwcc.sh']
+    return hash_paths(paths)
+
+
+def hash_paths(paths):
+    h = hashlib.sha256()
+    for p in sorted(set(paths)):
+        if p.is_file():
+            h.update(str(p.relative_to(ROOT)).encode() + b'\0' + p.read_bytes() + b'\0')
+    return h.hexdigest()
+
+
+def target_inputs(target, shared):
+    tu = target.split('/')[0]
+    return shared + ':' + hash_paths([ROOT / 'src' / (tu + '.c'),
+                                      ROOT / 'asm/nonmatchings' / (target + '.s')])
+
+
 class Queue:
     def __init__(self, path):
         self.path = Path(path)
@@ -105,11 +126,31 @@ class Queue:
                 task.update(status='excluded', result=reason)
                 task['history'].append({'event': 'excluded', 'time': now(), 'reason': reason})
 
-    def claim(self, owner):
+    def claim(self, owner, supervisor=False, retry_reason='', evidence=None, prefer_tu=None, supervisor_run=None,
+              targets=None):
+        shared = matching_inputs() if supervisor else None
         with self.state() as s:
             self.exclude(s)
-            for target, task in s['tasks'].items():
+            rows = list(s['tasks'].items())
+            if prefer_tu:
+                rows.sort(key=lambda row: row[0].split('/')[0] != prefer_tu)
+            for target, task in rows:
+                if targets and target not in targets:
+                    continue
                 if task['status'] == 'available':
+                    if supervisor:
+                        fingerprint = target_inputs(target, shared)
+                        attempts = task.get('supervisor_attempts', [])
+                        if supervisor_run and any(a.get('run') == supervisor_run for a in attempts):
+                            continue
+                        # A supplied hypothesis is a one-use key, not a blanket retry switch.
+                        if any(a['inputs'] == fingerprint and a['hypothesis'] == retry_reason for a in attempts):
+                            continue
+                        previous = attempts[-1].get('evidence') if attempts else None
+                        task.setdefault('supervisor_attempts', []).append(dict(
+                            inputs=fingerprint, hypothesis=retry_reason, evidence=evidence,
+                            run=supervisor_run, time=now()))
+                        task['previous_evidence'] = previous
                     task.update(status='claimed', owner=owner, token=uuid.uuid4().hex,
                                 claimed=now(), heartbeat=now())
                     task['history'].append({'event': 'claimed', 'owner': owner, 'time': now()})
@@ -328,6 +369,12 @@ def main():
     p = sub.add_parser('seed'); p.add_argument('targets', nargs='*'); p.add_argument('--limit', type=int, default=30)
     p = sub.add_parser('status'); p.add_argument('--target')
     p = sub.add_parser('claim'); p.add_argument('--owner', required=True)
+    p.add_argument('--supervisor', action='store_true', help='skip targets already assigned with unchanged inputs/hypothesis')
+    p.add_argument('--retry-reason', default='', help='new, explicit hypothesis; permits one assignment per input version')
+    p.add_argument('--evidence', help='supervisor-owned compact evidence JSON path retained with the assignment')
+    p.add_argument('--prefer-tu', help='prefer related available targets, retaining atomic claims')
+    p.add_argument('--supervisor-run', help='also permit at most one assignment per target within this run')
+    p.add_argument('--target', action='append', help='restrict claims to these exact targets (repeatable)')
     for name in ['run', 'heartbeat']:
         p = sub.add_parser(name); p.add_argument('target'); p.add_argument('--owner', required=True); p.add_argument('--token', required=True)
         if name == 'run': p.add_argument('--draft')
@@ -367,7 +414,8 @@ def main():
             print(json.dumps(result, indent=2))
     elif a.cmd == 'claim':
         if not re.fullmatch(r'[A-Za-z0-9_-]+', a.owner): raise ValueError('use an alphanumeric/hyphen/underscore owner')
-        print(json.dumps(q.claim(a.owner), indent=2))
+        print(json.dumps(q.claim(a.owner, a.supervisor, a.retry_reason, a.evidence, a.prefer_tu,
+                                 a.supervisor_run, a.target), indent=2))
     elif a.cmd == 'heartbeat':
         with q.state() as s:
             q.owned(s, a.target, a.owner, a.token)['heartbeat'] = now()

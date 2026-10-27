@@ -8,6 +8,12 @@ This is the complete worker workflow. Do not load CONTEXT.md, HISTORY.md or the
 full matching manual. Read only the assigned function, its evidence and relevant
 declarations as needed. The coordinator owns shared-source changes and handoff.
 
+For a fixed batch, apply these boundaries separately to every supplied assignment.
+Process the targets sequentially, reuse relevant declarations/compiler observations,
+and heartbeat every unfinished claim between runs/targets and during long edits. Never select extra work.
+An infrastructure failure ends the batch; an unresolved candidate ends only that
+target. Each assignment has its own token, scratch directory and attempt limit.
+
 ## Boundaries
 
 - Work from the main repository root. Write candidate files only in SCRATCH.
@@ -27,7 +33,12 @@ declarations as needed. The coordinator owns shared-source changes and handoff.
 
 Substitute the supplied values below, quoting paths and values for the shell.
 
-1. Run the baseline through the queue:
+1. If the coordinator supplies a prepared manifest, best draft and **remaining**
+   attempt count, the deterministic baseline has already run and counts against
+   the total limit. Read that manifest and the compact `previous_evidence` JSON
+   if it exists. Start editing/scoring from the supplied best draft; do not rerun
+   the baseline. If m2c failed and no draft exists, use the retained evidence to
+   construct an evidence-based draft. Otherwise run the baseline through the queue:
    `python3 tools/matching.py run TARGET --owner OWNER --token TOKEN`
 2. Read the returned manifest/log. Candidate entries contain draft_path and
    comparison_result. MATCH is provisional until the coordinator integrates it.
@@ -50,5 +61,6 @@ rejected, stop. On missing compiler/input, permissions/auth errors or a runner
 failure, report blocked with the log path; do not repeatedly retry infrastructure
 failures or repair the environment. Do not bypass a failed comparison.
 
-Finish with one line:
+Finish with one line per assigned target (also name hypotheses tried so later
+workers can avoid repeating them):
 `RESULT TARGET <MATCH|diff=N|blocked> <reason; best draft/manifest path>`
