@@ -31,10 +31,22 @@ def prototypes():
     """name -> declaration, from every src/*.c (first one wins) and include/*.h."""
     decl = {}
     files = [f"src/{f}" for f in sorted(os.listdir("src")) if f.endswith(".c")]
+    # TU-local typedefs (camera_1459C0.c ScrollWorkCam) are not in the shared context:
+    # a decl using one makes m2c reject the whole context, so every draft fails as `m2c`
+    local = set()
     for f in files:
-        for m in re.finditer(r"^(?:extern )?[A-Za-z_][\w ]*?[\s*]+(\w+)\(([^;{}]*)\);", open(f).read(), re.M):
-            decl.setdefault(m.group(1), m.group(0))
-        for m in re.finditer(r"^extern (?:struct \{[^{}]*\} )?[^;({]*?(\w+)(\[[^\]]*\])*;", open(f).read(), re.M):
+        s = open(f).read()
+        local |= set(re.findall(r"^\}\s*(\w+)\s*;", s, re.M))
+        local |= set(re.findall(r"^typedef [^;{}]*?\b(\w+)\s*;", s, re.M))
+    hdrs = "".join(open(f"include/{h}").read() for h in os.listdir("include") if h.endswith(".h"))
+    local = {t for t in local if not re.search(rf"\b{t}\s*;", hdrs)}
+    loc =re.compile(rf"\b(?:{'|'.join(sorted(local))})\b") if local else None
+    for f in files:
+        s = open(f).read()
+        for m in list(re.finditer(r"^(?:extern )?[A-Za-z_][\w ]*?[\s*]+(\w+)\(([^;{}]*)\);", s, re.M)) + \
+                 list(re.finditer(r"^extern (?:struct \{[^{}]*\} )?[^;({]*?(\w+)(\[[^\]]*\])*;", s, re.M)):
+            if loc and loc.search(m.group(0)):
+                continue
             decl.setdefault(m.group(1), m.group(0))
     return decl
 
