@@ -275,6 +275,16 @@ class Test(unittest.TestCase):
         rc, s, q = self.sup(self.run_cmd())
         self.assertIn('STOP', s.stop_reason)
 
+    def test_stop_file_mid_round_ends_workers(self):
+        self.queue(1)
+        stop = self.dir / 'logs' / 'STOP'
+        t0 = time.time()
+        (self.dir / 'stopper.py').write_text(f'import pathlib, time\npathlib.Path({str(stop)!r}).write_text("")\ntime.sleep(60)\n')
+        rc, s, q = self.sup(f'{sys.executable} {self.dir / "stopper.py"}', '--workers', '1')
+        self.assertLess(time.time() - t0, 30)
+        self.assertIn('STOP', s.stop_reason)
+        self.assertEqual(q['recovered'], ['tu/f0'])
+
     def test_claude_command_blocks_shared_writes(self):
         s = self.m.Supervisor.__new__(self.m.Supervisor)
         s.a = self.m.argparse.Namespace(claude_model='sonnet')

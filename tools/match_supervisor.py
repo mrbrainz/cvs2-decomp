@@ -268,7 +268,15 @@ class Supervisor:
 
     def wait(self, workers):
         pending = list(workers)
+        stop, stopped = self.logdir.parent / 'STOP', False
         while pending:
+            if not stopped and stop.exists():
+                # Manual stop mid-round: end workers through the timeout path below.
+                stopped = True
+                self.stop_reason = self.stop_reason or 'STOP file present at ' + str(stop)
+                self.log('STOP file seen during round; stopping workers')
+                for w in pending:
+                    w['limit'] = 0
             for w in list(pending):
                 rc = w['proc'].poll()
                 if rc is None and time.monotonic() - w['start'] > w['limit']:
