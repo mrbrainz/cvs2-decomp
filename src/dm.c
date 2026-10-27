@@ -214,7 +214,18 @@ void pl_ck_sub(PLW *wk, PLW *em) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", dist_init);
+void dist_init(PLW *wk) {
+    u16 *d = (u16 *)wk->hit_dist;
+    d[0] = 0xFFFF;
+    d[1] = 0xFFFF;
+    d[2] = 0xFFFF;
+    wk->hit_pos[0].x_other = 0xFFFF;
+    wk->hit_pos[0].y_other = 0xFFFF;
+    wk->hit_pos[1].x_other = 0xFFFF;
+    wk->hit_pos[1].y_other = 0xFFFF;
+    wk->hit_pos[2].x_other = 0xFFFF;
+    wk->hit_pos[2].y_other = 0xFFFF;
+}
 
 s32 vs_no_hit_ck();
 s32 vs_no_hit_ck(PLW *wk) {
