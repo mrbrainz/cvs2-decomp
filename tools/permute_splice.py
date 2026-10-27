@@ -28,7 +28,7 @@ def defs(text):
 
 ok = []
 for l in open(sys.argv[1]):
-    p = l.split()
+    p = l.split(maxsplit=2)
     if len(p) < 3 or p[1] != "MATCH":
         continue
     fn, src = p[0], p[2]

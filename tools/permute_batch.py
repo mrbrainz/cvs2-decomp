@@ -5,25 +5,37 @@ with cmpfn. Usage (repo root):
 LIST: lines `fn` (asm/nonmatchings/*/fn.s, draft try/am/fn.c). One summary line per function
 in --out (`fn MATCH <source.c>` / `fn diff=N <source.c>` / `fn none`). source.c is clang -E'd:
 splice the function back into the draft with tools/permute_splice.py before `automatch apply`."""
-import argparse, glob, os, re, subprocess, sys
+import argparse, glob, os, re, subprocess, sys, tempfile
+from pathlib import Path
+from match_results import results_lock
+
+ROOT = Path(__file__).resolve().parent.parent
+MAIN = Path(subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "--path-format=absolute", "--git-common-dir"], text=True).strip()).parent
 from concurrent.futures import ThreadPoolExecutor
 ap = argparse.ArgumentParser()
 ap.add_argument("list"); ap.add_argument("--time", type=int, default=300)
 ap.add_argument("--par", type=int, default=4); ap.add_argument("-j", type=int, default=2)
-ap.add_argument("--out", default="try/perm/batch.txt")
+ap.add_argument("--out", help="summary path (default: main checkout try/perm/batch.txt)")
 a = ap.parse_args()
-PY = ".venv/bin/python"
-fns = [l.split()[0] for l in open(a.list) if l.strip()]
+PY = str(MAIN / ".venv/bin/python")
+list_path = Path(a.list).resolve()
+out_path = Path(a.out).resolve() if a.out else MAIN / "try/perm/batch.txt"
+fns = [l.split()[0] for l in list_path.read_text().splitlines() if l.strip()]
+os.chdir(MAIN)
 
 
 def one(fn):
     asm = glob.glob(f"asm/nonmatchings/*/{fn}.s")
     if not asm:
         return f"{fn} noasm"
-    subprocess.run([PY, "tools/permute.py", fn, "--time", str(a.time), "-j", str(a.j),
+    (MAIN / "try/perm").mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix=fn + "-batch-", dir=MAIN / "try/perm")) / "run"
+    launched = subprocess.run([PY, str(MAIN / "tools/permute.py"), fn, "--work-dir", str(work), "--time", str(a.time), "-j", str(a.j),
                     "--extra=--stop-on-zero"], stdin=subprocess.DEVNULL,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    outs = glob.glob(f"try/perm/{fn}/output-*/source.c")
+    if launched.returncode:
+        return f"{fn} error (permuter exit {launched.returncode})"
+    outs = glob.glob(str(work / "output-*/source.c"))
     best = None
     for src in outs:
         r = subprocess.run([PY, "tools/cmpfn.py", asm[0], src, "-c -O3,p"], capture_output=True,
@@ -37,8 +49,9 @@ def one(fn):
     return f"{fn} diff={best[0]} {best[1]}" if best else f"{fn} none"
 
 
-os.makedirs(os.path.dirname(a.out), exist_ok=True)
-with ThreadPoolExecutor(a.par) as ex, open(a.out, "a") as f:
+out_path.parent.mkdir(parents=True, exist_ok=True)
+with ThreadPoolExecutor(a.par) as ex:
     for r in ex.map(one, fns):
-        f.write(r + "\n"); f.flush()
-print("done", len(fns), "MATCH", sum(" MATCH " in l for l in open(a.out)))
+        with results_lock(out_path), out_path.open("a") as f:
+            f.write(r + "\n")
+print("done", len(fns), "MATCH", sum(" MATCH " in l for l in out_path.open()))
