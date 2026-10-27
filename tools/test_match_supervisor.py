@@ -106,6 +106,20 @@ class Test(unittest.TestCase):
         self.assertEqual(len(owners), 2)
         self.assertEqual(q['tasks']['tu/f2']['status'], 'available')
 
+    def test_stop_during_integration_recovers_rest(self):
+        self.queue(2)
+        orig = self.m.Supervisor.integrate
+        def first_then_stop(self_, w):
+            orig(self_, w); self_.stop_reason = 'integration errors'
+        self.m.Supervisor.integrate = first_then_stop
+        try:
+            rc, s, q = self.sup(self.run_cmd())
+        finally:
+            self.m.Supervisor.integrate = orig
+        self.assertEqual(len(self.commits), 1)
+        self.assertEqual(len(q.get('recovered', [])), 1)
+        self.assertNotIn('submitted', [t['status'] for t in q['tasks'].values()])
+
     def test_diff_is_recovered_not_integrated(self):
         self.queue(2)
         os.environ['FAKE_RESULT_f1'] = 'diff=3'

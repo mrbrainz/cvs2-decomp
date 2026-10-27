@@ -424,8 +424,14 @@ class Supervisor:
         if d := self.inputs_dirty():
             self.stop_reason = 'a worker changed matching inputs; nothing integrated: ' + d.replace('\n', '; ')
             return
-        for w in self.settle(workers):
+        ready = self.settle(workers)
+        for k, w in enumerate(ready):
             if self.stop_reason and 'usage' not in self.stop_reason:
+                # Leave no submitted MATCH orphaned: release it with its draft for a later run.
+                for rest in ready[k:]:
+                    self.mx('recover', rest['target'], '--expected-owner', rest['owner'], '--reason',
+                            f'supervisor {self.run_id}: stopped before integration ({self.stop_reason}); '
+                            f'MATCH draft in log {rest["path"]}')
                 break
             self.integrate(w)
         if self.errors >= self.a.max_errors:
