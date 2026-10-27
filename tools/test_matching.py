@@ -165,6 +165,33 @@ class QueueTests(unittest.TestCase):
                 m.run_task(self.q, SimpleNamespace(target='tu/f', owner='claude-worker3', token=task['token'], draft=None))
         with self.q.state() as s: self.assertEqual(s['tasks']['tu/f']['status'], 'blocked')
 
+    def test_recover_requires_stale_heartbeat_or_force(self):
+        self.q.add(['tu/f'])
+        self.q.claim('worker')
+        a = SimpleNamespace(target='tu/f', expected_owner='worker', reason='test', force=False, stale_after=120)
+        with self.assertRaisesRegex(ValueError, 'heartbeat is fresh'): m.recover(self.q, a)
+        with self.q.state() as s: s['tasks']['tu/f']['heartbeat'] = '2000-01-01T00:00:00+00:00'
+        m.recover(self.q, a)
+        self.q.claim('worker')
+        a.force = True
+        m.recover(self.q, a)
+        with self.q.state() as s: self.assertEqual(s['tasks']['tu/f']['status'], 'available')
+
+    def test_running_worker_refreshes_heartbeat(self):
+        import time
+        self.q.add(['tu/f'])
+        task = self.q.claim('worker')
+        a = SimpleNamespace(target='tu/f', owner='worker', token=task['token'])
+        with self.q.state() as s:
+            s['tasks']['tu/f'].update(status='running', heartbeat='2000-01-01T00:00:00+00:00')
+        with m.worker_heartbeat(self.q, a, interval=0.01):
+            deadline = time.monotonic() + 2
+            while time.monotonic() < deadline:
+                with self.q.state() as s:
+                    if not s['tasks']['tu/f']['heartbeat'].startswith('2000-'): break
+                time.sleep(0.01)
+            else: self.fail('heartbeat not refreshed')
+
     def test_worker_exception_and_interrupt_release_running(self):
         for exc in (KeyError('candidates'), KeyboardInterrupt(), OSError('setup failed')):
             with self.subTest(exception=type(exc).__name__):

@@ -12,6 +12,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import uuid
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -136,6 +137,49 @@ def ensure_inputs():
         raise ValueError('matching inputs have uncommitted changes; wait for their owner')
 
 
+@contextmanager
+def worker_heartbeat(q, a, interval=15):
+    stop = threading.Event()
+    errors = []
+    def refresh():
+        while not stop.wait(interval):
+            try:
+                with q.state() as s:
+                    task = q.owned(s, a.target, a.owner, a.token)
+                    if task['status'] != 'running': return
+                    task['heartbeat'] = now()
+            except Exception as exc:
+                errors.append(exc)
+                return
+    thread = threading.Thread(target=refresh, daemon=True)
+    thread.start()
+    try:
+        yield
+    finally:
+        stop.set()
+        thread.join()
+    if errors: raise errors[0]
+
+
+def recover(q, a):
+    with q.integration():
+        with q.state() as s:
+            task = s['tasks'][a.target]
+            if task.get('owner') != a.expected_owner: raise ValueError('owner changed')
+            if task['status'] in ('integrated', 'verified', 'integrating'):
+                raise ValueError('integration recovery needs manual source/build inspection; see manual')
+            if task['status'] in ('claimed', 'running') and not a.force:
+                try:
+                    age = (datetime.now(timezone.utc) - datetime.fromisoformat(task['heartbeat'])).total_seconds()
+                except (KeyError, ValueError, TypeError):
+                    raise ValueError('missing/invalid heartbeat; inspect worker and use --force if stopped')
+                if age < a.stale_after:
+                    raise ValueError('worker heartbeat is fresh; wait or inspect worker before --force')
+            task['history'].append({'event': 'explicit recovery', 'time': now(), 'reason': a.reason,
+                                    'previous': {k: v for k, v in task.items() if k != 'history'}})
+            task.update(status='available', owner=None, token=None, worker_pid=None)
+
+
 def run_task(q, a):
     # Readers may run concurrently; integration cannot change context beneath them.
     with q.integration(shared=True):
@@ -146,7 +190,7 @@ def run_task(q, a):
             task = q.owned(s, a.target, a.owner, a.token)
             if task['status'] not in ('claimed', 'submitted', 'blocked', 'rejected'):
                 raise ValueError('task is already running or in integration')
-            task.update(status='running', heartbeat=now())
+            task.update(status='running', heartbeat=now(), worker_pid=os.getpid())
         run = q.path  # evidence directory if attempt setup itself fails
         try:
             run = Path(tempfile.mkdtemp(prefix='attempt-', dir=q.path))
@@ -156,7 +200,7 @@ def run_task(q, a):
                     str(assignments), a.owner]
             if a.draft:
                 args += ['--draft', str(Path(a.draft).resolve())]
-            with (run / 'worker.log').open('w') as log:
+            with worker_heartbeat(q, a), (run / 'worker.log').open('w') as log:
                 result = subprocess.run(args, cwd=ROOT, stdin=subprocess.DEVNULL,
                                         stdout=log, stderr=subprocess.STDOUT)
             output = (run / 'worker.log').read_text()
@@ -288,6 +332,8 @@ def main():
         p = sub.add_parser(name); p.add_argument('target'); p.add_argument('--owner', required=True); p.add_argument('--token', required=True)
         if name == 'run': p.add_argument('--draft')
     p = sub.add_parser('recover'); p.add_argument('target'); p.add_argument('--expected-owner', required=True); p.add_argument('--reason', required=True)
+    p.add_argument('--stale-after', type=float, default=120, help='minimum heartbeat age in seconds')
+    p.add_argument('--force', action='store_true', help='recover a confirmed stopped worker despite a fresh heartbeat')
     p = sub.add_parser('integrate'); p.add_argument('target'); p.add_argument('--owner', required=True)
     p = sub.add_parser('rollback'); p.add_argument('target'); p.add_argument('--expected-owner', required=True); p.add_argument('--reason', required=True)
     p = sub.add_parser('finish'); p.add_argument('target'); p.add_argument('--commit', required=True)
@@ -376,16 +422,7 @@ def main():
                 task = s['tasks'][a.target]
                 task.update(status='rejected', result='explicit rollback: ' + a.reason)
                 task['history'].append({'event': 'rollback', 'time': now(), 'reason': a.reason})
-    elif a.cmd == 'recover':
-        with q.integration():
-            with q.state() as s:
-                task = s['tasks'][a.target]
-                if task.get('owner') != a.expected_owner: raise ValueError('owner changed')
-                if task['status'] in ('integrated', 'verified', 'integrating'):
-                    raise ValueError('integration recovery needs manual source/build inspection; see manual')
-                task['history'].append({'event': 'explicit recovery', 'time': now(), 'reason': a.reason,
-                                        'previous': {k: v for k, v in task.items() if k != 'history'}})
-                task.update(status='available', owner=None, token=None)
+    elif a.cmd == 'recover': recover(q, a)
 
 
 if __name__ == '__main__':

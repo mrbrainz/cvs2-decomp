@@ -381,7 +381,8 @@ class Supervisor:
                 why = 'timed out' if w.get('timeout') else f'exited rc {w["rc"]}'
                 best = w.get('best')
                 note = f'best {best[1]} draft {best[2]}' if best else f'last result {row.get("result")}, no scored draft'
-                self.mx('recover', w['target'], '--expected-owner', w['owner'], '--reason',
+                self.mx('recover', w['target'], '--expected-owner', w['owner'],
+                        *(['--force'] if w['proc'].poll() is not None else []), '--reason',
                         f'supervisor {self.run_id}: worker process {w["proc"].pid} {why}; {note}; '
                         f'retained log {w["path"]}')
         return ready

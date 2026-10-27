@@ -65,6 +65,9 @@ its process/session has stopped, then explicitly record why:
 
 ```sh
 python3 tools/matching.py recover TU/FUNCTION --expected-owner OWNER --reason 'Worker stopped; retry with revised type hypothesis'
+# claimed/running tasks need a heartbeat at least 120 s old (--stale-after changes this).
+# Use --force only after confirming the worker stopped; active runner locks still exclude recovery.
+# run records its worker_pid and refreshes heartbeat every 15 s.
 ```
 
 Recovery preserves the previous attempt and invalidates its token. No broad kill,
