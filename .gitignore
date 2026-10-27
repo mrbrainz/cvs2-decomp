@@ -43,3 +43,6 @@ tools/decomp-permuter/
 
 # never commit splat-derived asm from scratch dirs
 try/**/*.s
+
+# decomp-permuter debug mode writes ./debug_source.c (cwd = repo root, tools/permute.py)
+/debug_source.c
