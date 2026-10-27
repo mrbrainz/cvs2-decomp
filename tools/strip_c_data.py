@@ -17,7 +17,9 @@ for p in sorted(glob.glob(f"{sys.argv[2]}/*.s")):
     for l in lines:
         if split and l.strip().startswith(".align"):
             # a split-off section starts at an unaligned address; the original padding
-            # is already explicit (pad words), so .align would only add bytes
+            # is already explicit (pad words), so .align would only add bytes. Kept for
+            # the rest of the file on purpose: any later .align would raise the section's
+            # alignment and move its start.
             continue
         if skip is None and l.startswith("nonmatching ") and l.split()[1] in names:
             skip = l.split()[1]
@@ -31,5 +33,7 @@ for p in sorted(glob.glob(f"{sys.argv[2]}/*.s")):
                 skip, split = None, True
             continue
         out.append(l)
+    if skip is not None:
+        sys.exit(f"{p}: {skip}: no 'enddlabel {skip}'; file left unchanged")
     if len(out) != len(lines):
         open(p, "w").write("\n".join(out))
