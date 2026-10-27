@@ -41,7 +41,15 @@ def cast_line(line,callees_src):
             line=line[:a]+'('+ty+')('+line[a:b].strip()+')'+line[b:]
     return line
 def run(tu,fn):
-    p=f'src/{tu}.c'; orig=open(p).read(); orig0=orig
+    # Restore the shared TU on any exception/interrupt (MATCH and KEEP return normally, kept).
+    p=f'src/{tu}.c'; orig0=open(p).read()
+    try:
+        return _run(tu,fn,p,orig0)
+    except BaseException:
+        open(p,'w').write(orig0); build()
+        raise
+def _run(tu,fn,p,orig0):
+    orig=orig0
     dec,body=draft(fn); drop=set()
     key=f'INCLUDE_ASM("asm/nonmatchings/{tu}", {fn});\n'
     if key not in orig: return 'nokey'
