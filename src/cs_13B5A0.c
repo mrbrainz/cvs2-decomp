@@ -19,7 +19,15 @@ INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", plCalcAddress);
 
 INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", plDrawPixel);
 
-INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", plDrawPixel_3);
+extern void plDrawPixel(s32, void *);
+void plDrawPixel_3(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void plDrawPixel_3(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    struct { s16 x; s16 y; s32 color; } pixel;
+    pixel.x = arg1;
+    pixel.y = arg2;
+    pixel.color = arg3;
+    plDrawPixel(arg0, &pixel);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", plGetColor);
 
