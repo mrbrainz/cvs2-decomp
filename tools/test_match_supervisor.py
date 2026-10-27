@@ -10,8 +10,10 @@ import unittest
 
 TOOLS = Path(__file__).resolve().parent
 FAKE = r'''
-import json, os, sys, uuid
-p = os.environ['FAKE_QUEUE']; s = json.load(open(p)); a = sys.argv[1:]
+import fcntl, json, os, sys, uuid
+p = os.environ['FAKE_QUEUE']; a = sys.argv[1:]
+lock = open(p + '.lock', 'a'); fcntl.flock(lock, fcntl.LOCK_EX)  # like the real queue
+s = json.load(open(p))
 def save(): json.dump(s, open(p, 'w'))
 t = s['tasks']
 if a[0] == 'status': print(json.dumps(t[a[2]] if '--target' in a else t))
