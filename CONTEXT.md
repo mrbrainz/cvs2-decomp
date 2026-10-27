@@ -45,7 +45,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 ## Ownership (claim before editing; one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | CONTEXT.md tool-specific notes, docs/HISTORY.md handoff | – | free |
+| Docs | Operating manual | CONTEXT.md tool-specific notes, docs/HISTORY.md handoff | Codex GPT-6 s81c-handoff 2026-10-27 | claimed |
 | Match | Matching / automatch | tools/automatch.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | Claude Opus 5.5 s85 2026-10-27 | claimed |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | Claude Opus 5.5 s84c 2026-10-27 | claimed |
