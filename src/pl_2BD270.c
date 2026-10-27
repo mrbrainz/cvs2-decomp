@@ -398,7 +398,9 @@ void pl_trijump_sd(void *a0) {
     CpSnd_cm_vo_Req(a0, (void *)0x31);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_spin_sd);
+extern u8 Cos_Player_tbl[];
+void pl_spin_sd(PLW *wk);
+void pl_spin_sd(PLW *wk) { CpSnd_cm_vo_Req(wk, (Cos_Player_tbl[wk->unk_001] != 0 ? 0x38 : 0x39)&0xff); }
 
 void pl_sake_vc();
 void pl_sake_vc(void *arg0) {
