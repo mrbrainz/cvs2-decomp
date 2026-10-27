@@ -910,6 +910,69 @@ Session 33 follow-up (2026-10-25; investigation only):
   the next flFlip visit and this controlled trial. No further runs needed for
   this milestone. Next work is separate: original orphan controls and ordered
   queue/root provenance; ask before any port_ctx2_ad_chain event wiring.
+  Session 81c descriptor/queue evidence (2026-10-27, claim ba2c61a):
+  user explicitly deferred individual orphan controls and authorized queue/ownership
+  tracing. A/B individual same-value/alias/width coverage remains UNVERIFIED;
+  no s80c padded trial was repeated. Initial pause independently confirmed
+  0x1359EC, at=0x460000/t0=0x80, zero upper lanes, six original NOPs and no
+  TEMP guards. No state load/save, instruction patch, PC rewind or register edit.
+  User-opened insertion Edit confirmed enabled Execute 0x123874, empty condition;
+  accepted unchanged. Early Run pauses in RPC code were initially misinterpreted
+  as stepping: 0x106EF8 writes s1+0x20 with s1=0x37E310; a later settled stop
+  0x1069E4 writes zero to s0=0x37E310. Both are inside the broad monitor,
+  outside A/B and descriptor ranges. Broad attribution is supported by the
+  observed stores/range and the continuation after its disablement below;
+  no exact breakpoint-reason log was captured. Hits still zero, not event counts.
+  Pause On Focus Loss independently inspected OFF, unchanged; IOP breakpoint
+  table inspected empty at IOP PC 0x4C30. Neither explains an observed stop.
+  Switching EE -> IOP -> EE exposed full AX breakpoint rows. Element right-click
+  on the named description cell, Down twice, Return successfully opened Edit;
+  repeated for inspection/restoration. Coordinate Control-click still returned
+  AXError.notImplemented; direct toolbar coordinate click failed with
+  windowNotFoundAtPosition. General pane/Memory/Assemble control is UNVERIFIED.
+  Broad Edit independently confirmed 0x36B080/size 0x14E0C, Enable/Write/Log on,
+  Read/Change off, empty condition; disabled Enable only. Natural Run then hit
+  dequeue 0x123CEC (lw s1,0(a1)): settled a1=0x01074284,
+  v0=0x01073340, s0=v1=0x45ED70, s2=0x10009000. Step Into reached
+  0x123CF0 with s1=0x00F71340, establishing this exact queue-slot load.
+  Runs stopped at VIF1 control stores 0x123D44 and displayed 0x123D5C
+  (delay-slot store 0x123D60), then SDK 0x102564 before TADR sw 0x102568.
+  Settled SDK s0=0x10009000, s3=a1=0x00F71340. Continued through QWC
+  0x102574 and CHCR 0x102588; Step Into reached 0x10258C with
+  v0 low32=0xF00001C5, s0=0x10009000. Thus this observation links
+  queue slot 0x01074284 -> root 0x00F71340 -> VIF1 start. Its insertion/
+  descriptor origin was not captured; no fresh root RAM traversal, DMA completion
+  or consumption proof. Historical same-address snapshots are not this event.
+  At 0x10258C temporarily disabled VIF1 and dequeue through inspected Edit
+  dialogs (previously enabled, empty conditions; VIF1 Write/Log on, Read/Change
+  off, size 0x34). Explicit dequeue/submission capture gap follows, while
+  insertion and selection stayed enabled. Subsequent insertion stops 0x123874:
+  (slot,value)=(0x01074400,0x00FF1340), (0x01074404,0x00FF1370),
+  (0x01074408,0x00FF13A0); first stepped to 0x123878, others resumed.
+  Fresh selection 0x12A130: settled v1=0x37FD70, s0=0x418440,
+  a1=0x45ED70. Step Into -> 0x12A134 loaded v0=0x3769C0 from
+  descriptor+0. Run next stopped at insertion 0x123874 with settled
+  v0=0x0107440C, s4=0x3769C0, s3=0x45ED70, a1=0x45ED74.
+  Step Into -> 0x123878 executes that queue store. This establishes the
+  ordered descriptor 0x37FD70 -> chain 0x3769C0 -> slot 0x0107440C
+  insertion; NOT its matching dequeue/start, or either orphan's executed owner.
+  Final cleanup independently inspected/restored Enable=on through Edit for
+  dequeue, VIF1 and broad, with other flags/conditions unchanged. After acceptance,
+  a fresh AX table confirms all original five Write watches enabled: broad
+  0x36B080/0x14E0C, VIF1 0x10009000/0x34, descriptors 0x37F560/0x92C,
+  A 0x36B080/0xA90, B 0x375990/0xC80; all three Execute probes enabled:
+  selection 0x12A130, insertion 0x123874, dequeue 0x123CEC. Padded
+  0x37F550/0x950 disabled. These are explicit AX Value states, not blank cells.
+  Final paused PC 0x123878, at=1, v0=0x0107440C, s4=0x3769C0,
+  s3=0x45ED70, s1=4, a1=0x45ED74, t0=0x00FF13F0; upper64 zero
+  for these displayed registers. No artificial register restoration is needed:
+  all are natural guest values. No patches/guards added, no raw-byte artifact,
+  host change or wiring. Timing includes the continued game and debugger pauses.
+  Next: match dequeue of slot 0x0107440C with value 0x3769C0 before reuse,
+  then its VIF1 start/live DMA edges; keep the earlier 0x00F71340 link separate.
+  Temporarily filter broad RPC noise with an explicit coverage gap and restore it.
+  Ask before port_ctx2_ad_chain wiring. Docs-only diff/check_commit checks;
+  no shim tests. INCLUDE_ASM 6637 -> 6637, own +0.
   Session 79c bounded live reinspection: fresh 3024x1780 screenshot confirms
   paused PC 0x1359EC, at=0x460000/t0=0x80, zero upper lanes and six original
   NOPs 0x1359D4..0x1359E8. Padded first row 0x37F550/size 0x950 is visibly
