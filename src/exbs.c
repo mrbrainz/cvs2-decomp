@@ -274,7 +274,11 @@ INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set05);
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set06);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set07);
+extern s32 exbs_set07_tbl;
+void exbs_set07(void);
+void exbs_set07(void) {
+    ending_set_sub(&exbs_set07_tbl, 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", bs2_set00);
 
