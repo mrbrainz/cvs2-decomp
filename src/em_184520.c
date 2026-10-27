@@ -234,7 +234,15 @@ void next_read0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", next_read1);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", next_read2);
+extern u8 taiki_ritu_tbl[];
+void next_read2(PLW *wk);
+void next_read2(PLW *wk) {
+    if (kakuritu_sub(wk, (void *)taiki_ritu_tbl) != 0) {
+        next_read1(wk);
+        return;
+    }
+    next_read0(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read_sub);
 
@@ -966,7 +974,7 @@ void em_read62a(PLW *wk) {
     em_read61(wk);
 }
 
-s32 kakuritu_sub(PLW *, void *);
+s32 kakuritu_sub(PLW *arg0, void *arg1);
 extern u8 atck_ritu_tbl[];
 void em_read62b(PLW *arg0);
 void em_read62b(PLW *arg0) {
@@ -1719,7 +1727,9 @@ void em_yoke_set(PLW *wk) {
     enemy_read(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", kakuritu_sub);
+s32 kakuritu_sub(PLW *arg0, void *arg1) {
+    return !((((s32 *)arg1)[arg0->unk_1DD]) & (1 << (Rnd() & 0x1F))) ? 0 : 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", atck_dist_calc);
 
@@ -1803,7 +1813,15 @@ void em_reset1(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_reset2);
+extern u8 reset_ritu_tbl[];
+void em_reset2(PLW *wk);
+void em_reset2(PLW *wk) {
+    if (kakuritu_sub(wk, (void *)reset_ritu_tbl) != 0) {
+        em_reset0(wk);
+        return;
+    }
+    em_reset1(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_special_set);
 
