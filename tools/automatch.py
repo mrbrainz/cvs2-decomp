@@ -15,6 +15,7 @@ regenerates include/plw.h (gen_struct asserts every offset) and retries once.
 top of the TU, runs `ninja`, and reverts the TU if the build is not byte-identical.
 Everything under try/ is scratch (gitignored)."""
 import argparse, json, os, re, shlex, signal, subprocess, sys, time
+from match_results import record_result
 
 PY = ".venv/bin/python"
 OUT = "try/am"
@@ -1551,7 +1552,7 @@ def _try_job(job):
     return fn, tu, st, cnt
 
 
-def cmd_try(a):
+def cmd_try(a, retry=False):
     """Parallel over functions (--jobs); only the parent appends to results.txt."""
     import multiprocessing
     os.makedirs(OUT, exist_ok=True)
@@ -1559,13 +1560,13 @@ def cmd_try(a):
     done = set()
     res = f"{OUT}/results.txt"
     if os.path.exists(res):
-        done = {l.split()[0] for l in open(res)}
+        done = {l.split()[0] for l in open(res) if l.strip()}
     jobs, tu_fns = [], {}
     for row in cands:
         if not row.strip():
             continue
         cnt, tu, fn = row.split()
-        if fn in done or (getattr(a, "only", None) is not None and fn not in a.only):
+        if (fn in done and not retry) or (getattr(a, "only", None) is not None and fn not in a.only):
             continue
         asm = next((f"asm/nonmatchings/{d}/{fn}.s" for d in [tu] if os.path.exists(f"asm/nonmatchings/{d}/{fn}.s")), None)
         if not asm:
@@ -1580,8 +1581,7 @@ def cmd_try(a):
     t0, n, hit, per_tu = time.time(), 0, 0, {}
     with multiprocessing.Pool(n_jobs, _worker_init, (a.learn,)) as pool:
         for fn, tu, st, cnt in pool.imap_unordered(_try_job, jobs):
-            with open(res, "a") as f:
-                f.write(f"{fn} {tu} {st} {cnt}\n")
+            record_result(res, f"{fn} {tu} {st} {cnt}", replace=retry)
             n += 1
             hit += st == "MATCH"
             t = per_tu.setdefault(tu, [0, 0])
@@ -1666,9 +1666,8 @@ def cmd_retry_changed(a):
     if not changed or a.dry:
         print("\n".join(sorted(changed)) if a.dry else "", end="")
         return
-    open(res, "w").writelines(f"{' '.join(r)}\n" for r in rows if r[0] not in changed)
     a.only = changed
-    cmd_try(a)
+    cmd_try(a, retry=True)
 
 
 def _apply_one(s, tu, fn):
