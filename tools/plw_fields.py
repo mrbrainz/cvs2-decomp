@@ -33,8 +33,9 @@ def load(path):
     return by_off
 
 
-# access types that read/write a field identically (same width; pointer vs int vs void *)
-COMPAT = {"PLW*": ("void**", "s32*"), "u16": ("s16*",)}
+# Pointer/integer spellings accepted by the existing pointer rewrite.
+# Signed and unsigned halfwords are not interchangeable: reads extend differently.
+COMPAT = {"PLW*": ("void**", "s32*")}
 
 FIELD = re.compile(r"M2C_FIELD\((\w+), ([\w ]+\*+|[\w ]+\(\*\*\)\([\w *]*\)), (0x[0-9A-Fa-f]+|\d+)\)")
 FUNC = re.compile(r"^[A-Za-z_][\w \*]*\b(\w+)\(([^;]*)\)\s*\{\s*$")
@@ -79,7 +80,7 @@ def rewrite(text, plw):
                 return mm.group(0)
             ftyp, fname = cands[0]
             if "(*)" in ftyp:
-                fncast.append(ftyp)
+                fncast.append((f"{var}->{fname}", ftyp))
             n += 1
             return f"{var}->{fname}"
 
@@ -88,14 +89,10 @@ def rewrite(text, plw):
             out.append(line)
             continue
         line = FIELD.sub(sub, line)
-        if fncast:  # retype the stored value: void * / int -> function pointer
-            head, eq, tail = line.partition("->")
-            m2 = re.match(r"(\w+)(\s*=\s*)\((?:void \*|s32)\) ?(.*)$", tail)
-            cast = fncast[0].replace("PLW*", "PLW *").replace("void(", "void (")
-            if m2:
-                line = f"{head}->{m2.group(1)}{m2.group(2)}({cast}){m2.group(3)}"
-            else:  # bare function: mwcc rejects `void ()` -> `void (*)(PLW *)` implicitly
-                line = re.sub(r"->(\w+)(\s*=\s*)(\w+;)", lambda m3: f"->{m3.group(1)}{m3.group(2)}({cast}){m3.group(3)}", line, count=1)
+        for target, ftyp in fncast:  # cast only the rewritten assignment target
+            cast = ftyp.replace("PLW*", "PLW *").replace("void(", "void (")
+            pattern = re.escape(target) + r"(\s*=\s*)(?:\((?:void \*|s32)\) ?)?(\w+;)"
+            line = re.sub(pattern, lambda m: f"{target}{m.group(1)}({cast}){m.group(2)}", line, count=1)
         out.append(line)
     return "\n".join(out), n
 

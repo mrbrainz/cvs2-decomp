@@ -30,10 +30,12 @@ def split_line(line):
 
 def parse(path):
     rows = []
-    for line in open(path):
+    for lineno, line in enumerate(open(path), 1):
         line, _, cmt = line.partition("#")
         if not line.strip():
             continue
+        if "*/" in cmt:
+            raise ValueError(f"{path}:{lineno}: comment contains C comment terminator")
         off, typ, fld = split_line(line)
         inner = off.endswith("+")
         m = re.match(r"(\w+)(?:\[(\w+)\])?$", fld)
