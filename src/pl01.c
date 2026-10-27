@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+s32 pl01_sp42_1(PLW *wk);
 void pl01_sp3_e();
 void pl01_special();
 extern void (*pl01_sp0_tbl__454[])();
@@ -707,7 +708,10 @@ void pl01_sp42(PLW *wk) {
     pl01_sp42_1(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl01", pl01_sp42_1);
+extern s16 pl01_sp42_1_tbl__628[4];
+s32 pl01_sp42_1(PLW *wk) {
+    wk->pos_y = wk->ground_y - pl01_sp42_1_tbl__628[wk->frm_03];
+}
 
 void pl01_sp43();
 void pl01_sp43(PLW *wk) {
