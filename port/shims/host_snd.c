@@ -1,4 +1,5 @@
 /* Host audio: ADX/VAG decode, mixer, ADXT_* and the sd*N stream entry points (see FLIB.md "Audio"). */
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -86,23 +87,31 @@ int port_pack_vag(const uint8_t *pack, long len, int idx, PortPcm *out) {
     const uint8_t *hd, *bd, *v; long hs, bs, ho, bo, i, head = -1, start, stop, max;
     uint32_t vagi, n;
     memset(out, 0, sizeof *out);
-    if (len < 32) return -1;
+    if (!pack || len < 32) return -1;
     ho = le32(pack); hs = le32(pack + 4); bo = le32(pack + 8); bs = le32(pack + 12);
-    if (ho + hs > len || bo + bs > len) return -1;
+    if (ho > len || hs > len - ho || bo > len || bs > len - bo) return -1;
     hd = pack + ho; bd = pack + bo;
     for (i = 0; i + 8 <= hs; i += 4) if (!memcmp(hd + i, "IECSdaeH", 8)) { head = i; break; }
-    if (head < 0) return -1;
+    if (head < 0 || hs - head < 0x24) return -1;
     vagi = le32(hd + head + 0x20);
-    if (vagi + 16 > (uint32_t)hs || memcmp(hd + vagi, "IECSigaV", 8)) return -1;
+    if ((long)vagi > hs || hs - vagi < 16 || memcmp(hd + vagi, "IECSigaV", 8)) return -1;
     n = le32(hd + vagi + 12);
-    if (idx < 0 || (uint32_t)idx > n) return -1;
+    /* Vagi stores a maximum index, not a count (docs/assets.md): idx == n is valid. */
+    if ((uint64_t)n + 1 > (uint64_t)(hs - vagi - 16) / 4 || idx < 0 || (uint32_t)idx > n) return -1;
+    for (i = 0; i <= (long)n; i++) {
+        uint32_t rel = le32(hd + vagi + 16 + 4 * i);
+        if ((long)rel > hs - vagi || hs - vagi - rel < 7) return -1;
+        if ((long)le32(hd + vagi + rel) >= bs) return -1;
+    }
     v = hd + vagi + le32(hd + vagi + 16 + 4 * idx);
     start = le32(v); stop = bs;
     for (i = 0; i <= (long)n; i++) {
         long o = le32(hd + vagi + le32(hd + vagi + 16 + 4 * i));
         if (o > start && o < stop) stop = o;
     }
+    if (start < 0 || start >= stop || stop > bs || (stop - start) / 16 > LONG_MAX / 28) return -1;
     max = (stop - start) / 16 * 28;
+    if ((uint64_t)max > SIZE_MAX / sizeof(int16_t)) return -1;
     out->pcm = malloc((size_t)(max ? max : 1) * sizeof(int16_t));
     if (!out->pcm) return -1;
     out->frames = port_vag_decode(bd, start, stop, out->pcm, max);

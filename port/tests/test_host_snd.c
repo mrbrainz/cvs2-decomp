@@ -1,0 +1,44 @@
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "port_snd.h"
+
+static void put32(uint8_t *p, uint32_t v) {
+    int i;
+    for (i = 0; i < 4; i++) p[i] = (uint8_t)(v >> (8 * i));
+}
+
+static void fixture(uint8_t *p) {
+    memset(p, 0, 192);
+    put32(p, 32); put32(p + 4, 128);
+    put32(p + 8, 160); put32(p + 12, 32);
+    memcpy(p + 32, "IECSdaeH", 8); put32(p + 64, 48);
+    memcpy(p + 80, "IECSigaV", 8); put32(p + 92, 1);
+    put32(p + 96, 24); put32(p + 100, 32);
+    put32(p + 104, 0); put32(p + 112, 16);
+    p[108] = p[116] = 0x44; p[109] = p[117] = 0xAC; /* 44100 Hz */
+}
+
+int main(void) {
+    uint8_t p[192]; PortPcm pcm; int idx, i;
+    const unsigned positions[] = {4, 64, 92, 96, 100, 104, 112};
+    const uint32_t invalid[] = {8, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 127, 32, 33};
+    for (idx = 0; idx <= 1; idx++) {
+        fixture(p);
+        assert(port_pack_vag(p, sizeof p, idx, &pcm) == 0);
+        assert(pcm.rate == 44100 && pcm.frames == 28);
+        free(pcm.pcm);
+    }
+    fixture(p);
+    assert(port_pack_vag(p, sizeof p, 2, &pcm) == -1);
+    assert(port_pack_vag(p, sizeof p, -1, &pcm) == -1);
+    assert(port_pack_vag(NULL, 32, 0, &pcm) == -1);
+    for (i = 0; i < 192; i++) assert(port_pack_vag(p, i, 0, &pcm) == -1);
+    for (i = 0; i < (int)(sizeof positions / sizeof positions[0]); i++) {
+        fixture(p); put32(p + positions[i], invalid[i]);
+        assert(port_pack_vag(p, sizeof p, 0, &pcm) == -1);
+    }
+    puts("host_snd: malformed Vagi bounds and inclusive max index OK");
+    return 0;
+}
