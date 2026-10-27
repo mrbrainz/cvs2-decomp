@@ -175,7 +175,10 @@ class Supervisor:
         return out.strip()
 
     def legacy_claimed(self):
-        line = next(x for x in (ROOT / 'CONTEXT.md').read_text().splitlines() if '| Match | Matching / automatch |' in x)
+        line = next((x for x in (ROOT / 'CONTEXT.md').read_text().splitlines()
+                     if '| Match | Matching / automatch |' in x), None)
+        if line is None:
+            raise ValueError('CONTEXT.md has no "| Match | Matching / automatch |" ownership row')
         return line.split('|')[-2].strip() != 'free'
 
     def usage_percent(self):
