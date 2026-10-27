@@ -49,7 +49,14 @@ r = subprocess.CompletedProcess(p.args, p.returncode, out)
 if r.returncode:  # MWCC's diagnostics on stdout, for callers that repair drafts (automatch.cast_repair)
     print(r.stdout)
     sys.exit(1)
-d = subprocess.run(["mipsel-linux-gnu-objdump", "-d", "-z", "--no-show-raw-insn", "-M", "no-aliases", o], capture_output=True, text=True, check=True).stdout
+def objdump(*sel):
+    return subprocess.run(["mipsel-linux-gnu-objdump", "-d", "-z", "--no-show-raw-insn", "-M", "no-aliases", *sel, o],
+                          capture_output=True, text=True, check=True).stdout
+# Only fn: other functions in the object (statics, splice helpers) are not diffs. Whole object
+# when the symbol is not found under that name.
+d = objdump(f"--disassemble={fn}")
+if not re.search(r"^\s+[0-9a-f]+:", d, re.M):
+    d = objdump()
 b = []
 for l in d.splitlines():
     m = re.match(r"\s+[0-9a-f]+:\s+(\S+)\s*(.*)", l)
