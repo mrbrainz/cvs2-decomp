@@ -900,7 +900,36 @@ void pl2f_sp10(PLW *wk) {
     pl_char_set(wk, 2, 0x2F);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp11);
+void pl2f_bomb_pull();
+void pl2f_sp11(PLW *wk);
+void pl2f_sp11(PLW *wk) {
+    s8 temp_a0;
+    s8 temp_a1;
+
+    pl_char_move(wk);
+    temp_a0 = wk->frm_03;
+    if (temp_a0 == 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 0;
+        shl_super_time_set(wk);
+        temp_a1 = wk->dir;
+        wk->vel_x = (temp_a1 == 0) ? 0x50000 : -0x50000;
+        wk->acc_x = 0;
+        wk->vel_y = 0;
+        wk->acc_y = 0;
+        wk->timer = wk->unk_142 + 1;
+        wk->timer2 = 0;
+        pl2f_bomb_pull(wk, temp_a1);
+        pl_char_set(wk, 2, 0x30);
+        CpSnd_cm_vo_Req(wk, 0x3F);
+        return;
+    }
+    if (temp_a0 != 2) {
+        wk->frm_03 = 2;
+        wk->unk_1A3[1] = 1;
+        pl_spcom_ef(wk, -0x25, 0x3A);
+    }
+}
 
 void pl2f_bomb_pull();
 void pl2f_sp12();
