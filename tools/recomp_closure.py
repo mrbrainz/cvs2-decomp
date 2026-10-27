@@ -5,6 +5,7 @@ Stops at fl* boundaries and includes main's pre-loop callees only. Indirect
 edges are intentionally not guessed: execution must stop on a missing target.
 """
 import argparse
+import sys
 import json
 import pathlib
 import re
@@ -24,8 +25,8 @@ FLINIT_CALLEES = [0x106648, 0x10AC30, 0x10CD88, 0x10D260, 0x10BE30, 0x10BDF8,
                   0x2D96D0, 0x2EA120, 0x2EA1C0, 0x2D8CC0, 0x135C00, 0x100B80,
                   0x101A68, 0x1269A0]
 # flPS2GetSystemMemoryHandle 0x1243B0 (JAL 0x123788) allocates via guest mflRegister.
-# Indirect (JALR) targets observed by the s74r probe, source -> target. Evidence only
-# for this init path; not a complete indirect closure.
+# Indirect (JALR) targets observed by the s74r probe, target -> calling site (only keys
+# are followed). Evidence only for this init path; not a complete indirect closure.
 INDIRECT = {
     0x1B62C0: 0x1B52C0,  # rs_sel_end (s84r loop)
     0x2C08D0: 0x2C07C0,  # wipe_out02 (s84r loop)
@@ -365,7 +366,10 @@ def inventory(directory):
     files = {}
     for f in pathlib.Path(directory).glob('*_0x*.cpp'):
         name, address = f.stem.rsplit('_0x', 1)
-        files[int(address, 16)] = (name, f)
+        try:
+            files[int(address, 16)] = (name, f)
+        except ValueError:
+            continue  # not a generated function body
     seen, boundary, pending = set(), {}, ROOTS + FLINIT_CALLEES + list(INDIRECT)
     while pending:
         address = pending.pop()
@@ -378,10 +382,11 @@ def inventory(directory):
         if name.startswith('fl') and address not in GUEST_FLIB:
             boundary[address] = name
             continue
+        text = path.read_text()
         pending.extend(int(a, 16) for a in re.findall(
-            r'dispatchGuestBranch\(rdram, ctx, 0x([0-9a-fA-F]+)u', path.read_text()))
+            r'dispatchGuestBranch\(rdram, ctx, 0x([0-9a-fA-F]+)u', text))
         pending.extend(int(a, 16) for a in re.findall(
-            r'\b\w+_0x([0-9a-fA-F]+)\(rdram, ctx, runtime\)', path.read_text()))
+            r'\b\w+_0x([0-9a-fA-F]+)\(rdram, ctx, runtime\)', text))
     return files, seen, boundary
 
 
@@ -390,13 +395,19 @@ def main():
     ap.add_argument('generated')
     ap.add_argument('--json', action='store_true')
     args = ap.parse_args()
-    _, seen, boundary = inventory(args.generated)
+    files, seen, boundary = inventory(args.generated)
+    missing = sorted(seen - files.keys())  # reached but no generated .cpp: fails at runtime
     if args.json:
         print(json.dumps({f'0x{a:08X}': n for a, n in sorted(boundary.items())}, indent=2))
+        if missing:
+            print('missing bodies: ' + ' '.join(f'0x{a:08X}' for a in missing), file=sys.stderr)
     else:
-        print(f'direct init closure: {len(seen)} addresses; {len(boundary)} flib boundaries')
+        print(f'direct init closure: {len(seen) - len(missing)} addresses; {len(boundary)} flib boundaries; '
+              f'{len(missing)} missing bodies')
         for a, name in sorted(boundary.items()):
             print(f'{name} 0x{a:08X}')
+        for a in missing:
+            print(f'missing 0x{a:08X}')
 
 
 if __name__ == '__main__':
