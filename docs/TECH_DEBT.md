@@ -45,6 +45,21 @@ wrong) · `Correctness` (wrong output) · `Compute efficiency` (CPU / wall time 
 untrusted input) · `Maintainability` (structure, readability) · `Best practice` (idioms, hygiene) ·
 `Redundancy` (duplicated code or data).
 
+## Progress
+
+Update this block whenever a row's Status changes. The Status column holds each row's commit.
+
+| As of | Done | Partly done | Open | Total |
+|---|---|---|---|---|
+| 2026-10-27 (s86) | 48 | 5 | 35 | 88 |
+
+- **Done:** priorities 1-14 (all except TD-012) and most of the XS band (16-57). Each row's
+  Status says `done (<commit>)`, plus a note where only part of the original ask was right to do.
+- **Partly done** (`open (...)` says what is left): TD-012 (deferred: variants module vs
+  `__main__` globals), TD-033, TD-049, TD-058, TD-083.
+- **Next open by priority:** TD-066, TD-071, TD-073, TD-084, TD-037, then the S band from
+  TD-038 / TD-039 (security), TD-013, TD-003, TD-080.
+
 ## Register
 
 | ID | Priority | File / folder | Item | Origin | Orig. category | Value category | Value gain | Effort | Status |
