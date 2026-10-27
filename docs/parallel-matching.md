@@ -120,6 +120,13 @@ committed, use `finish`, not rollback. Never rewrite history to recover a task.
 
 ### Queue verification
 
+Verified 2026-10-27: 11 queue safety tests passed; two real queue jobs submitted
+with distinct manifests and passing smoke; isolation test left 38,210 protected
+files unchanged and rejected a broken context. A real ioctl integration passed
+the full build/byte/coverage gates, then explicit rollback passed those gates and
+restored the original source. No matching source changes were retained. The local
+queue contains 12 available targets plus retained verification evidence.
+
 `python3 tools/test_matching.py` tests cross-process atomic claims, reader/writer
 exclusion, owner/token checks, transaction rollback, integration rollback and
 verification gates. `python3 tools/test_match_isolation.py` remains the real
@@ -260,4 +267,3 @@ before and after. It also forces clang context preprocessing to fail and require
 an immediate nonzero exit with zero candidates. It retains its fixture and runs
 under /private/tmp for inspection. Verified 2026-10-27: 38,210 protected files
 unchanged; ADNS_Initialize diff=6, ioctl provisional MATCH; TU ioctl MATCH.
-
