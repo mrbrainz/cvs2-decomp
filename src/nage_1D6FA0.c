@@ -20,7 +20,11 @@ void nage_tawara(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/nage_1D6FA0", nage_saba);
+extern void (*nage_saba_tbl__891[2])(PLW *, void *);
+void nage_saba(PLW *wk);
+void nage_saba(PLW *wk) {
+    nage_saba_tbl__891[wk->unk_3C0[1]](wk, wk->unk_3C0);
+}
 
 M2C_UNK catch_dm_calc3(PLW *, M2C_UNK);
 M2C_UNK pl_furi_check(PLW *);
