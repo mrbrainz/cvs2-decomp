@@ -24,7 +24,7 @@ import time
 ROOT = Path(__file__).resolve().parent.parent
 MATCHING = os.environ.get('CVS2_MATCHING', str(ROOT / 'tools/matching.py'))
 CODEX = '/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex'
-USAGE = re.compile(r'usage limit|rate.?limit|quota|hit your limit|limit reached|too many requests|\b429\b', re.I)
+USAGE = re.compile(r'usage limit|rate.?limit|quota|hit your limit|limit reached|too many requests|\b429\b|failed to authenticate|not logged in|session expired', re.I)
 BUSY = 'lock busy'
 TRAILER = {'claude': 'Claude Sonnet 5.5 <noreply@anthropic.com>', 'codex': 'Codex GPT-6 <noreply@openai.com>'}
 
@@ -116,8 +116,8 @@ class Supervisor:
                     '--allowedTools', 'Read', 'Grep', 'Glob', 'Write', 'Edit',
                     'Bash(python3 tools/matching.py run:*)', 'Bash(python3 tools/matching.py status:*)',
                     'Bash(python3 tools/matching.py heartbeat:*)', 'Bash(MATCH_SCRATCH=*)', 'Bash(cp:*)',
-                    '--disallowedTools', 'Edit(src/**)', 'Write(src/**)', 'Edit(include/**)', 'Write(include/**)',
-                    'Edit(config/**)', 'Write(config/**)', 'Edit(tools/**)', 'Write(tools/**)']
+                    # Edit(path) deny rules cover every file-writing tool, Write included.
+                    '--disallowedTools', 'Edit(src/**)', 'Edit(include/**)', 'Edit(config/**)', 'Edit(tools/**)']
         if model == 'codex':
             return [os.environ.get('CVS2_CODEX', CODEX), 'exec', '-C', str(ROOT), '-s', 'workspace-write', prompt]
         if model.startswith('cmd:'):  # tests / custom: shell template with {target} {owner} {token} {scratch}
@@ -162,7 +162,7 @@ class Supervisor:
                     w['rc'] = rc
                     text = w['path'].read_text(errors='replace')
                     if USAGE.search(text[-4000:]):
-                        self.stop_reason = self.stop_reason or f'usage/rate limit reported by {w["model"]} worker ({w["path"]})'
+                        self.stop_reason = self.stop_reason or f'usage/rate limit or auth failure reported by {w["model"]} worker ({w["path"]})'
                     self.log(f'worker {w["target"]} exited rc {rc}')
                     pending.remove(w)
             if pending:

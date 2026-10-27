@@ -112,6 +112,11 @@ class Test(unittest.TestCase):
         rc, s, q = self.sup(self.run_cmd(), '--workers', '1')
         self.assertEqual(q['integrated'], ['tu/f0'])
 
+    def test_auth_failure_stops(self):
+        self.queue(2)
+        rc, s, q = self.sup(f'{sys.executable} -c "print(\'Failed to authenticate: OAuth session expired\')"', '--rounds', '2')
+        self.assertIn('auth', s.stop_reason)
+
     def test_pending_queue_work_blocks_round(self):
         self.q.write_text(json.dumps({'tasks': {'tu/x': {'status': 'verified'}, 'tu/f0': {'status': 'available'}}}))
         rc, s, q = self.sup(self.run_cmd())

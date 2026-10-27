@@ -171,8 +171,10 @@ python3 tools/test_match_supervisor.py   # fake-process tests, no compiler/model
 
 Verified 2026-10-27: 9 fake-process tests (distinct claims, diff recovery, timeout
 group kill, usage stop, busy backoff, pending-work and STOP gates, dry run).
-Real claude/codex worker runs: UNVERIFIED (codex sandbox access to /private/tmp
-and wibo in particular).
+Real round 2026-10-27 (try/matching/supervisor/20261027-102855): codex worker
+ran the runner, compiler and scratch drafts inside its sandbox (CS_PauseMove040
+diff=12, recovered); claude worker failed CLI auth (expired OAuth, now a stop
+condition). Real claude worker run and a real integration+commit: UNVERIFIED.
 
 ---
 
