@@ -19,11 +19,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('assignments', help='JSON: {"worker-a": ["tu/function"], "worker-b": [...]}')
     ap.add_argument('--draft', type=Path, help='compare this C draft; requires one assigned target')
-    ap.add_argument('worker', choices=['worker-a', 'worker-b'])
+    ap.add_argument('worker', help='unique worker/session identifier')
     a = ap.parse_args()
     os.chdir(ROOT)
     assignments = json.loads(Path(a.assignments).read_text())
-    assert set(assignments) == {'worker-a', 'worker-b'}, 'exactly two workers required'
+    assert a.worker in assignments, 'worker has no assignment'
+    assert re.fullmatch(r'[A-Za-z0-9_-]+', a.worker), 'invalid worker identifier'
     draft_text = a.draft.resolve().read_text() if a.draft else None
     if a.draft:
         assert len(assignments[a.worker]) == 1, '--draft requires one target'

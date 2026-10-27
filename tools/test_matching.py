@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Queue concurrency and integration safety tests; no real compiler or repo edits."""
+import concurrent.futures
+import hashlib
+import json
+import multiprocessing
+from pathlib import Path
+import subprocess
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+import matching as m
+
+
+def claim_one(args):
+    path, owner = args
+    try:
+        return m.Queue(path).claim(owner)['target']
+    except ValueError:
+        return None
+
+
+def lock_probe(path, shared):
+    try:
+        with m.Queue(path).integration(shared=shared):
+            return True
+    except ValueError:
+        return False
+
+
+class QueueTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.q = m.Queue(Path(self.temp.name) / 'queue')
+
+    def test_concurrent_claims_are_unique(self):
+        self.q.add(['tu/f' + str(i) for i in range(8)])
+        ctx = multiprocessing.get_context('spawn')
+        with concurrent.futures.ProcessPoolExecutor(4, mp_context=ctx) as pool:
+            result = list(pool.map(claim_one, [(str(self.q.path), 'worker' + str(i)) for i in range(16)]))
+        taken = [x for x in result if x]
+        self.assertEqual(len(taken), 8)
+        self.assertEqual(len(set(taken)), 8)
+
+    def test_reader_writer_exclusion(self):
+        ctx = multiprocessing.get_context('spawn')
+        with concurrent.futures.ProcessPoolExecutor(1, mp_context=ctx) as pool:
+            with self.q.integration(shared=True):
+                self.assertTrue(pool.submit(lock_probe, str(self.q.path), True).result())
+                self.assertFalse(pool.submit(lock_probe, str(self.q.path), False).result())
+            with self.q.integration():
+                self.assertFalse(pool.submit(lock_probe, str(self.q.path), True).result())
+            self.assertTrue(pool.submit(lock_probe, str(self.q.path), False).result())
+
+    def test_owner_and_token_required(self):
+        self.q.add(['tu/f'])
+        task = self.q.claim('claude')
+        with self.q.state() as s:
+            with self.assertRaises(ValueError): self.q.owned(s, 'tu/f', 'codex', task['token'])
+            with self.assertRaises(ValueError): self.q.owned(s, 'tu/f', 'claude', 'wrong')
+        with self.q.state() as s:
+            self.assertEqual(s['tasks']['tu/f']['owner'], 'claude')
+
+    def test_failed_transaction_preserves_state(self):
+        self.q.add(['tu/f'])
+        with self.assertRaises(RuntimeError):
+            with self.q.state() as s:
+                s['tasks'].clear()
+                raise RuntimeError()
+        with self.q.state() as s: self.assertIn('tu/f', s['tasks'])
+
+    def integration_fixture(self):
+        root = Path(self.temp.name) / 'repo'
+        (root / 'src').mkdir(parents=True)
+        source = root / 'src/tu.c'
+        original = 'INCLUDE_ASM("asm/nonmatchings/tu", f);\n'
+        source.write_text(original)
+        (root / 'CONTEXT.md').write_text('| Match | Matching / automatch | paths | – | free |\n')
+        draft = root / 'f.c'; draft.write_text('void f(void) {}\n')
+        manifest = root / 'manifest.json'
+        manifest.write_text(json.dumps({'candidates': [{'draft_path': str(draft)}]}))
+        self.q.add(['tu/f'])
+        with self.q.state() as s:
+            s['tasks']['tu/f'].update(status='submitted', manifest=str(manifest),
+                                     draft_sha256=hashlib.sha256(draft.read_bytes()).hexdigest())
+        return root, source, original, draft
+
+    def test_integration_restores_failed_candidate(self):
+        root, source, original, draft = self.integration_fixture()
+        ninjas = []
+        def cmd(args, **kw):
+            if args == ['ninja']:
+                ninjas.append(1)
+                if len(ninjas) == 2: raise subprocess.CalledProcessError(1, args)
+            return subprocess.CompletedProcess(args, 0)
+        fake = SimpleNamespace(_fn_tables=lambda *x: [], _apply_one=lambda *x: draft.read_text())
+        with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'), patch.object(m, 'revision', return_value='abc'), patch.object(m, 'command', side_effect=cmd), patch.dict('sys.modules', automatch=fake):
+            with self.assertRaises(subprocess.CalledProcessError):
+                m.integrate(self.q, SimpleNamespace(target='tu/f', owner='codex'))
+        self.assertEqual(source.read_text(), original)
+        self.assertEqual(len(ninjas), 3)  # baseline, candidate, restored
+        with self.q.state() as s: self.assertEqual(s['tasks']['tu/f']['status'], 'rejected')
+
+    def test_verified_requires_gates_and_blocks_next_integration(self):
+        root, source, original, draft = self.integration_fixture()
+        fake = SimpleNamespace(_fn_tables=lambda *x: [], _apply_one=lambda *x: draft.read_text())
+        with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'), patch.object(m, 'revision', return_value='abc'), patch.object(m, 'command') as cmd, patch.dict('sys.modules', automatch=fake):
+            m.integrate(self.q, SimpleNamespace(target='tu/f', owner='codex'))
+            checks = [c.args[0] for c in cmd.call_args_list]
+            self.assertEqual(checks.count(['ninja']), 2)
+            self.assertEqual(sum('tools/check.py' in c for c in checks), 2)
+            with self.assertRaisesRegex(ValueError, 'pending integration'):
+                m.integrate(self.q, SimpleNamespace(target='tu/f', owner='claude'))
+        with self.q.state() as s: self.assertEqual(s['tasks']['tu/f']['status'], 'verified')
+
+    def test_failed_restore_keeps_integration_pending(self):
+        root, source, original, draft = self.integration_fixture()
+        ninjas = []
+        def cmd(args, **kw):
+            if args == ['ninja']:
+                ninjas.append(1)
+                if len(ninjas) >= 2: raise subprocess.CalledProcessError(1, args)
+            return subprocess.CompletedProcess(args, 0)
+        fake = SimpleNamespace(_fn_tables=lambda *x: [], _apply_one=lambda *x: draft.read_text())
+        with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'), patch.object(m, 'revision', return_value='abc'), patch.object(m, 'command', side_effect=cmd), patch.dict('sys.modules', automatch=fake):
+            with self.assertRaises(subprocess.CalledProcessError):
+                m.integrate(self.q, SimpleNamespace(target='tu/f', owner='codex'))
+        self.assertEqual(source.read_text(), original)
+        with self.q.state() as s: self.assertEqual(s['tasks']['tu/f']['status'], 'integrating')
+
+    def test_failed_smoke_blocks_submission(self):
+        self.q.add(['tu/f'])
+        task = self.q.claim('claude-worker3')
+        manifest = Path(self.temp.name) / 'manifest.json'
+        manifest.write_text(json.dumps({'smoke': 'm2c', 'candidates': []}))
+        def worker(args, **kw):
+            kw['stdout'].write(str(manifest) + '\n')
+            return subprocess.CompletedProcess(args, 1)
+        with patch.object(m, 'legacy_claim', return_value=False), patch.object(m, 'ensure_inputs'), patch.object(m.subprocess, 'run', side_effect=worker):
+            with self.assertRaisesRegex(ValueError, 'worker failed'):
+                m.run_task(self.q, SimpleNamespace(target='tu/f', owner='claude-worker3', token=task['token'], draft=None))
+        with self.q.state() as s: self.assertEqual(s['tasks']['tu/f']['status'], 'blocked')
+
+    def test_interrupted_worker_blocks_integration(self):
+        self.q.add(['tu/f'])
+        with self.q.state() as s: s['tasks']['tu/f']['status'] = 'running'
+        with self.assertRaisesRegex(ValueError, 'worker still running'):
+            m.integrate(self.q, SimpleNamespace(target='tu/f', owner='codex'))
+
+    def test_modified_submission_refused(self):
+        root, source, original, draft = self.integration_fixture()
+        draft.write_text('changed')
+        with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'):
+            with self.assertRaisesRegex(ValueError, 'draft changed'):
+                m.integrate(self.q, SimpleNamespace(target='tu/f', owner='codex'))
+        self.assertEqual(source.read_text(), original)
+
+
+if __name__ == '__main__':
+    unittest.main()

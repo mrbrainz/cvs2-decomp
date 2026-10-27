@@ -1,0 +1,328 @@
+#!/usr/bin/env python3
+"""Shared local queue for Codex/Claude matching. See docs/parallel-matching.md."""
+import argparse
+from contextlib import contextmanager
+from datetime import datetime, timezone
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import uuid
+
+ROOT = Path(__file__).resolve().parent.parent
+TARGET = re.compile(r'\w+/\w+\Z')
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def command(args, **kw):
+    return subprocess.run(args, cwd=ROOT, stdin=subprocess.DEVNULL, check=True, **kw)
+
+
+def revision():
+    return command(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
+
+
+class Queue:
+    def __init__(self, path):
+        self.path = Path(path)
+        self.path.mkdir(parents=True, exist_ok=True)
+
+    @contextmanager
+    def state(self):
+        # Never unlink flock files: all processes must lock the same inode.
+        with (self.path / 'queue.lock').open('a+') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            path = self.path / 'queue.json'
+            data = json.loads(path.read_text()) if path.exists() else {'version': 1, 'tasks': {}}
+            yield data
+            temp = self.path / ('queue-' + uuid.uuid4().hex + '.tmp')
+            with temp.open('w') as output:
+                output.write(json.dumps(data, indent=2) + '\n')
+                output.flush()
+                os.fsync(output.fileno())
+            os.replace(temp, path)
+
+    @contextmanager
+    def integration(self, shared=False):
+        with (self.path / 'integration.lock').open('a+') as lock:
+            mode = fcntl.LOCK_SH if shared else fcntl.LOCK_EX
+            try:
+                fcntl.flock(lock, mode | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise ValueError('integration/context lock busy; continue other work and retry later')
+            yield
+
+    def add(self, targets):
+        with self.state() as s:
+            for target in targets:
+                if not TARGET.fullmatch(target):
+                    raise ValueError('invalid target: ' + target)
+                s['tasks'].setdefault(target, {'status': 'available', 'history': [], 'created': now()})
+
+    def claim(self, owner):
+        with self.state() as s:
+            for target, task in s['tasks'].items():
+                if task['status'] == 'available':
+                    task.update(status='claimed', owner=owner, token=uuid.uuid4().hex,
+                                claimed=now(), heartbeat=now())
+                    task['history'].append({'event': 'claimed', 'owner': owner, 'time': now()})
+                    return {'target': target, **task}
+        raise ValueError('no available tasks; seed more work or inspect blocked attempts')
+
+    def owned(self, s, target, owner, token):
+        task = s['tasks'][target]
+        if task.get('owner') != owner or task.get('token') != token:
+            raise ValueError('claim owner/token mismatch')
+        return task
+
+
+def default_queue():
+    # Worktrees use their common main repository, not independent queues.
+    common = command(['git', 'rev-parse', '--git-common-dir'], capture_output=True, text=True).stdout.strip()
+    return (ROOT / common).resolve().parent / 'try' / 'matching'
+
+
+def ensure_inputs():
+    dirty = command(['git', 'status', '--porcelain', '--', 'src', 'include', 'config',
+                     'tools/automatch.py', 'tools/match_worker.py', 'tools/cmpfn.py',
+                     'tools/tucmp.py'], capture_output=True, text=True).stdout
+    if dirty:
+        raise ValueError('matching inputs have uncommitted changes; wait for their owner')
+
+
+def run_task(q, a):
+    # Readers may run concurrently; integration cannot change context beneath them.
+    with q.integration(shared=True):
+        if legacy_claim():
+            raise ValueError('legacy Match ownership row is claimed; wait for its release')
+        ensure_inputs()
+        with q.state() as s:
+            task = q.owned(s, a.target, a.owner, a.token)
+            if task['status'] not in ('claimed', 'submitted', 'blocked', 'rejected'):
+                raise ValueError('task is already running or in integration')
+            task.update(status='running', heartbeat=now())
+        run = Path(tempfile.mkdtemp(prefix='attempt-', dir=q.path))
+        assignments = run / 'assignments.json'
+        assignments.write_text(json.dumps({a.owner: [a.target]}))
+        args = [str(ROOT / '.venv/bin/python'), str(ROOT / 'tools/match_worker.py'),
+                str(assignments), a.owner]
+        if a.draft:
+            args += ['--draft', str(Path(a.draft).resolve())]
+        try:
+            with (run / 'worker.log').open('w') as log:
+                result = subprocess.run(args, cwd=ROOT, stdin=subprocess.DEVNULL,
+                                        stdout=log, stderr=subprocess.STDOUT)
+            output = (run / 'worker.log').read_text()
+            manifest_path = Path(output.splitlines()[0])
+            manifest = json.loads(manifest_path.read_text())
+            rows = manifest['candidates']
+            row = rows[0] if rows else {}
+            draft = Path(row.get('draft_path', run / 'missing.c'))
+            ready = result.returncode == 0 and manifest['smoke'] == 'MATCH' and draft.is_file()
+            with q.state() as s:
+                task = q.owned(s, a.target, a.owner, a.token)
+                task.update(status='submitted' if ready else 'blocked', manifest=str(manifest_path),
+                            result=row.get('comparison_result', manifest['smoke']), heartbeat=now())
+                if ready:
+                    task['draft_sha256'] = hashlib.sha256(draft.read_bytes()).hexdigest()
+                task['history'].append({'event': task['status'], 'time': now(),
+                                        'manifest': str(manifest_path), 'log': str(run / 'worker.log')})
+            print(json.dumps({'target': a.target, 'status': 'submitted' if ready else 'blocked',
+                              'manifest': str(manifest_path), 'log': str(run / 'worker.log')}))
+            if not ready:
+                raise ValueError('worker failed; inspect retained log; no candidate accepted')
+        except (IndexError, OSError, json.JSONDecodeError) as exc:
+            with q.state() as s:
+                task = q.owned(s, a.target, a.owner, a.token)
+                task.update(status='blocked', result=str(exc), log=str(run / 'worker.log'))
+            raise ValueError('worker failed; evidence retained at ' + str(run)) from exc
+
+
+def legacy_claim():
+    line = next(x for x in (ROOT / 'CONTEXT.md').read_text().splitlines()
+                if '| Match | Matching / automatch |' in x)
+    return line.split('|')[-2].strip() != 'free'
+
+
+def integrate(q, a):
+    with q.integration():
+        with q.state() as s:
+            if any(t['status'] in ('verified', 'integrating') for t in s['tasks'].values()):
+                raise ValueError('finish or explicitly repair pending integration first')
+            if any(t['status'] == 'running' for t in s['tasks'].values()):
+                raise ValueError('worker still running or interrupted; finish or explicitly recover its claim first')
+        if legacy_claim():
+            raise ValueError('legacy Match ownership row is claimed; wait for its release')
+        ensure_inputs()
+        with q.state() as s:
+            task = s['tasks'][a.target]
+            if task['status'] != 'submitted':
+                raise ValueError('integration requires a submitted candidate')
+            manifest = json.loads(Path(task['manifest']).read_text())
+            row = manifest['candidates'][0]
+            draft = Path(row['draft_path'])
+            if hashlib.sha256(draft.read_bytes()).hexdigest() != task['draft_sha256']:
+                raise ValueError('submitted draft changed; re-run before integration')
+        import automatch as am
+        tu, fn = a.target.split('/')
+        path = ROOT / 'src' / (tu + '.c')
+        original = path.read_text()
+        if not re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', original):
+            raise ValueError('target is no longer unmatched')
+        if am._fn_tables(original, fn):
+            raise ValueError('switch-table migration requires a dedicated legacy coordinator; no changes made')
+        # Baseline rebuilt now, not inferred from an existing executable.
+        logdir = Path(tempfile.mkdtemp(prefix='integration-', dir=q.path))
+        def gates(label):
+            with (logdir / (label + '.log')).open('w') as log:
+                for args in [['ninja'], [sys.executable, 'tools/check.py', 'build/SLUS_202.46', 'disc/SLUS_202.46'],
+                             [sys.executable, 'tools/coverage.py', '--check']]:
+                    command(args, stdout=log, stderr=subprocess.STDOUT)
+        gates('baseline')
+        # Re-score against current TU/context, even when original revision is old.
+        with (logdir / 'rescore.log').open('w') as log:
+            command([sys.executable, 'tools/tucmp.py', tu, fn, str(draft), '--base', revision()],
+                    stdout=log, stderr=subprocess.STDOUT)
+        am.OUT = str(draft.parent)
+        new = am._apply_one(original, tu, fn)
+        if not new or new.count('INCLUDE_ASM(') != original.count('INCLUDE_ASM(') - 1:
+            raise ValueError('candidate did not replace exactly one assembly function')
+        backup = logdir / 'original.c'
+        backup.write_text(original)
+        with q.state() as s:
+            s['tasks'][a.target].update(status='integrating', integrator=a.owner,
+                                       backup=str(backup), source_path=str(path), log_directory=str(logdir),
+                                       candidate_sha256=hashlib.sha256(new.encode()).hexdigest())
+        try:
+            path.write_text(new)
+            gates('candidate')
+        except BaseException:
+            path.write_text(original)
+            try:
+                gates('restored')
+            except BaseException:
+                with q.state() as s:
+                    s['tasks'][a.target].update(result='source restored but build recovery failed; manual recovery required')
+                raise
+            with q.state() as s:
+                task = s['tasks'][a.target]
+                task.update(status='rejected', result='integration failed; source restored')
+                task['history'].append({'event': 'rejected', 'time': now(), 'logs': str(logdir)})
+            raise
+        # Leave verified source for review/commit. Pending state blocks further integration.
+        with q.state() as s:
+            task = s['tasks'][a.target]
+            task.update(status='verified', verified_revision=revision(),
+                        verified_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+            task['history'].append({'event': 'verified', 'time': now(), 'logs': str(logdir)})
+        print('Verified byte-identical replacement. Review and commit only ' + str(path))
+        print('Then: tools/matching.py finish ' + a.target + ' --commit COMMIT')
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    p = sub.add_parser('seed'); p.add_argument('targets', nargs='*'); p.add_argument('--limit', type=int, default=30)
+    p = sub.add_parser('status'); p.add_argument('--target')
+    p = sub.add_parser('claim'); p.add_argument('--owner', required=True)
+    for name in ['run', 'heartbeat']:
+        p = sub.add_parser(name); p.add_argument('target'); p.add_argument('--owner', required=True); p.add_argument('--token', required=True)
+        if name == 'run': p.add_argument('--draft')
+    p = sub.add_parser('recover'); p.add_argument('target'); p.add_argument('--expected-owner', required=True); p.add_argument('--reason', required=True)
+    p = sub.add_parser('integrate'); p.add_argument('target'); p.add_argument('--owner', required=True)
+    p = sub.add_parser('rollback'); p.add_argument('target'); p.add_argument('--expected-owner', required=True); p.add_argument('--reason', required=True)
+    p = sub.add_parser('finish'); p.add_argument('target'); p.add_argument('--commit', required=True)
+    a = ap.parse_args()
+    os.chdir(ROOT)
+    queue_path = default_queue()
+    if ROOT.resolve() != queue_path.parent.parent.resolve():
+        raise ValueError('run shared matching from the main checkout; worktree inputs may differ')
+    q = Queue(queue_path)
+    if a.cmd == 'seed':
+        targets = a.targets
+        if not targets:
+            rows = command([sys.executable, 'tools/candidates.py', '--game', '--max', '100'], capture_output=True, text=True).stdout.splitlines()
+            with q.state() as s: existing = set(s['tasks'])
+            targets = [f'{tu}/{fn}' for _, tu, fn in (r.split() for r in rows) if f'{tu}/{fn}' not in existing][:a.limit]
+        for t in targets:
+            if not TARGET.fullmatch(t) or not (ROOT / 'asm/nonmatchings' / (t + '.s')).is_file():
+                raise ValueError('unknown target: ' + t)
+        q.add(targets); print('Seeded', len(targets), 'targets')
+    elif a.cmd == 'status':
+        with q.state() as s:
+            if a.target:
+                result = s['tasks'][a.target]
+            else:
+                result = {t: {k: row[k] for k in ('status', 'owner', 'result') if k in row}
+                          for t, row in s['tasks'].items()}
+            print(json.dumps(result, indent=2))
+    elif a.cmd == 'claim':
+        if not re.fullmatch(r'[A-Za-z0-9_-]+', a.owner): raise ValueError('use an alphanumeric/hyphen/underscore owner')
+        print(json.dumps(q.claim(a.owner), indent=2))
+    elif a.cmd == 'heartbeat':
+        with q.state() as s:
+            q.owned(s, a.target, a.owner, a.token)['heartbeat'] = now()
+    elif a.cmd == 'run': run_task(q, a)
+    elif a.cmd == 'integrate': integrate(q, a)
+    elif a.cmd == 'finish':
+        with q.integration():
+            with q.state() as s:
+                task = s['tasks'][a.target]
+                if task['status'] != 'verified': raise ValueError('task is not verified')
+                tu = a.target.split('/')[0]
+                committed = command(['git', 'show', f'{a.commit}:src/{tu}.c'], capture_output=True).stdout
+                command(['git', 'merge-base', '--is-ancestor', a.commit, 'HEAD'])
+                if hashlib.sha256(committed).hexdigest() != task['verified_sha256']:
+                    raise ValueError('commit does not contain verified source')
+                task.update(status='integrated', commit=a.commit)
+                task['history'].append({'event': 'integrated', 'time': now(), 'commit': a.commit})
+    elif a.cmd == 'rollback':
+        with q.integration():
+            if legacy_claim(): raise ValueError('legacy Match row is claimed')
+            with q.state() as s:
+                task = s['tasks'][a.target]
+                if task['status'] not in ('integrating', 'verified') or task.get('integrator') != a.expected_owner:
+                    raise ValueError('integration state/owner mismatch')
+                path = Path(task['source_path'])
+                backup = Path(task['backup']).read_bytes()
+                hashes = {hashlib.sha256(backup).hexdigest(), task['candidate_sha256']}
+                if hashlib.sha256(path.read_bytes()).hexdigest() not in hashes:
+                    raise ValueError('source has additional edits; inspect manually before recovery')
+                committed = command(['git', 'show', 'HEAD:src/' + a.target.split('/')[0] + '.c'], capture_output=True).stdout
+                if committed != backup:
+                    raise ValueError('HEAD changed this source; inspect commits and use finish if already committed')
+                path.write_bytes(backup)
+                logpath = Path(task['log_directory']) / 'recovery.log'
+            with logpath.open('w') as log:
+                for args in [['ninja'], [sys.executable, 'tools/check.py', 'build/SLUS_202.46', 'disc/SLUS_202.46'],
+                             [sys.executable, 'tools/coverage.py', '--check']]:
+                    command(args, stdout=log, stderr=subprocess.STDOUT)
+            with q.state() as s:
+                task = s['tasks'][a.target]
+                task.update(status='rejected', result='explicit rollback: ' + a.reason)
+                task['history'].append({'event': 'rollback', 'time': now(), 'reason': a.reason})
+    elif a.cmd == 'recover':
+        with q.integration():
+            with q.state() as s:
+                task = s['tasks'][a.target]
+                if task.get('owner') != a.expected_owner: raise ValueError('owner changed')
+                if task['status'] in ('integrated', 'verified', 'integrating'):
+                    raise ValueError('integration recovery needs manual source/build inspection; see manual')
+                task['history'].append({'event': 'explicit recovery', 'time': now(), 'reason': a.reason,
+                                        'previous': {k: v for k, v in task.items() if k != 'history'}})
+                task.update(status='available', owner=None, token=None)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError, KeyError, subprocess.CalledProcessError) as exc:
+        sys.exit('STOP: ' + str(exc))
