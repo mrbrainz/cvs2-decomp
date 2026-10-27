@@ -226,9 +226,13 @@ int ADXT_StartAfs(HostAdxt *h, int patid, int fid) {
     if (!(f = ADXF_OpenAfs(patid, fid))) { fprintf(stderr, "ADXT_StartAfs: no AFS%02d #%d\n", patid, fid); return -1; }
     sz = (long)ADXF_GetFsizeSct(f) * 0x800;
     buf = malloc((size_t)sz);
-    ok = buf && ADXF_ReadNw(f, (int)(sz / 0x800), buf) >= 0 && port_adx_decode(buf, sz, &p) == 0;
+    ok = !buf ? -1 : ADXF_ReadNw(f, (int)(sz / 0x800), buf) < 0 ? -2 : port_adx_decode(buf, sz, &p) ? -3 : 0;
     ADXF_Close(f); free(buf);
-    if (!ok) { fprintf(stderr, "ADXT_StartAfs: AFS%02d #%d is not ADX type 3\n", patid, fid); return -1; }
+    if (ok) {
+        fprintf(stderr, "ADXT_StartAfs: AFS%02d #%d: %s\n", patid, fid,
+                ok == -1 ? "out of memory" : ok == -2 ? "read failed" : "not ADX type 3");
+        return -1;
+    }
     h->voice = port_snd_play(&p, h->vol);
     h->started = 1;
     return 0;

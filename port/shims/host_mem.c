@@ -3,7 +3,8 @@
  * Frame heap (flFMS): one block, bottom pointer grows up (flAllocMemory), top pointer grows down
  * (flAllocMemoryS); sizes round up to the heap alignment (0x40, as flInitialize passes). No room ->
  * NULL. flGetFrame saves the bottom pointer, flReleaseFrame restores it (fmsGetFrame/fmsReleaseFrame
- * with index 0; top allocations are never released by a frame).
+ * with index 0; flReleaseFrame restores the top pointer for an index-1 frame, but flGetFrame
+ * only makes index-0 frames, so top allocations are never released by one).
  *
  * System memory handles: shimmed at the fl* level, not plmem*: mfl* (src/mflinit.c) only forwards to
  * plmem*(sysmemmgr), whose compaction moves blocks on the PS2. On the host each handle is its own
@@ -39,6 +40,7 @@ static void fms_check(void) { if (!fms_block) port_mem_init(0x1700000); }
 static void *fms_alloc(int size, int from_top) {
     uintptr_t n;
     fms_check();
+    if (size < 0) return 0;  /* (uintptr_t)-1 would wrap the bounds check */
     n = FMS_ALIGN_UP((uintptr_t)size, flFMS.align);
     if (flFMS.bottom + n > flFMS.top) return 0;
     if (from_top) return (void *)(flFMS.top -= n);
@@ -87,8 +89,8 @@ void flPS2SystemTmpBuffInit(void) {
     flPS2SystemTmpBuffFlush();
 }
 void *flPS2GetSystemTmpBuff(int size, int align) {
-    uintptr_t p = FMS_ALIGN_UP(tmp.ptr, (uintptr_t)align);
-    if (p + size > tmp.end) {
+    uintptr_t p = FMS_ALIGN_UP(tmp.ptr, (uintptr_t)(align > 0 ? align : 1));  /* 0: no alignment */
+    if (size < 0 || p + size > tmp.end) {
         fprintf(stderr, "flPS2GetSystemTmpBuff: buffer %d overflow (%d bytes, %lu used)\n",
                 tmp.index, size, (unsigned long)(tmp.ptr - tmp.cur));
         abort();
