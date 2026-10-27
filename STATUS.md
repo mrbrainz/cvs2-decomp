@@ -127,3 +127,9 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pshl27_00_081 | 0x2B5380 | matched | src/pshl27.c; s85: automatch retry-changed after the m2c-context fix |
 | st06_01_pull_sub | 0x2D0530 | matched | src/st06.c; s85: automatch retry-changed after the m2c-context fix |
 | st07_0c_pull_sub | 0x2D2350 | matched | src/st07.c; s85: automatch retry-changed after the m2c-context fix |
+| taiki_reset | 0x184630 | matched | src/em_184520.c; s85b: caller error_to_taiki passes arg0 explicitly |
+| pl2f_sp32 | 0x263EF0 | matched | src/pl2f.c; s85b: pl2f_sp3_exit prototype hoisted above first use |
+| pl2f_sp33 | 0x263FE0 | matched | src/pl2f.c; s85b: pl2f_sp3_exit prototype hoisted above first use |
+| pl_mv08 | 0x26B8E0 | matched | src/pl_266FC0.c; s85b: proto void pl_mv08(void *), pl_mv07 passes wk |
+| sake_atck_set | 0x2711C0 | matched | src/pl_266FC0.c; s85b: prototype hoisted above first use |
+| pls10_set | 0x279660 | matched | src/pls10.c; s85b: free_set_002797D0 proto hoisted; pls10_set proto/caller void * |
