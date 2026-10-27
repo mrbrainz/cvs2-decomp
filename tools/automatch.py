@@ -14,7 +14,7 @@ regenerates include/plw.h (gen_struct asserts every offset) and retries once.
 `apply` replaces each matched INCLUDE_ASM with its C, adds missing prototypes/externs to the
 top of the TU, runs `ninja`, and reverts the TU if the build is not byte-identical.
 Everything under try/ is scratch (gitignored)."""
-import argparse, json, os, re, shlex, subprocess, sys, time
+import argparse, json, os, re, shlex, signal, subprocess, sys, time
 
 PY = ".venv/bin/python"
 OUT = "try/am"
@@ -25,8 +25,18 @@ WIDTH = {"lb": "s8", "lbu": "u8", "sb": "s8", "lh": "s16", "lhu": "u16", "sh": "
 PLW_TUS = re.compile(r"^(pl[0-9a-f]{2}|pl_|dm|nage|em_|pshl|pls|efct|pet|smoke|free14|move_|bat|win|check)")
 
 
-def sh(cmd, **kw):
-    return subprocess.run(cmd, shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, **kw)
+def sh(cmd, timeout=600):
+    """Run a shell command; on timeout kill its whole process group (wibo/MWCC children
+    included) and return a failed result, so a hang reads as a compile/build failure."""
+    p = subprocess.Popen(cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                         stdin=subprocess.DEVNULL, start_new_session=True)
+    try:
+        out, err = p.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        os.killpg(p.pid, signal.SIGKILL)
+        out, err = p.communicate()
+        return subprocess.CompletedProcess(cmd, -signal.SIGKILL, out, err + f"\ntimeout after {timeout}s")
+    return subprocess.CompletedProcess(cmd, p.returncode, out, err)
 
 
 def prototypes():
