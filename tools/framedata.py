@@ -226,6 +226,8 @@ CACHE = "build/framedata_labels.pkl"
 
 
 def _cache_key():
+    # Stats every asm file (~50 ms warm, measured 2026-10-27): cheap next to a cache miss, and
+    # dir mtimes alone would miss in-place .s edits.
     key = [os.stat(p).st_mtime_ns for p in
            ("tools/framedata.py", "tools/charset_calls.py", "config/symbol_addrs.txt", ELF)]
     newest, n, todo = 0, 0, ["asm/nonmatchings"]
