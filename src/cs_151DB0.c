@@ -133,9 +133,13 @@ s32 joy_ok_ck(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", joy_cancel_ck_each);
+extern u16 Psw[];
+s32 joy_cancel_ck_each(s8 arg0);
+s32 joy_cancel_ck_each(s8 arg0) {
+    return (Psw[arg0 * 10 + 2] & 0x20) != 0;
+}
 
-s32 joy_cancel_ck_each(M2C_UNK);
+s32 joy_cancel_ck_each(s8 arg0);
 s32 joy_cancel_ck();
 s32 joy_cancel_ck(void) {
     if (joy_cancel_ck_each(0) == 0) {
