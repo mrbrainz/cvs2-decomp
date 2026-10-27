@@ -56,7 +56,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 | Port | Port audio | port/shims/host_snd.c | – | free |
 | Port | Port game slice / build | port/game/, port/tools/, port/Makefile | – | free |
 | Port | Static recomp | port/recomp/ (new dir), tools/recomp_*.py | Codex/s87 2026-10-27 | claimed |
-| Data | Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, em_dump.py, vudis.py, docs/assets.md | Codex/s87 2026-10-27 | claimed |
+| Data | Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, em_dump.py, vudis.py, ee_interp.py, docs/assets.md | Codex/s87 2026-10-27 | claimed |
 Set Owner to `model/session name + date`, Status to `claimed`; reset to `–`/`free` when committed. Read-only work needs no claim.
 Claim protocol (avoids clashes): one session per row, ever; `src/` and `ninja` runs on it belong only to the Match row. Commit the claim alone, path-limited: `git commit -m "CONTEXT: claim ..." -- CONTEXT.md`. On index.lock/commit failure wait 15 s and retry (never delete the lock). If the row is already claimed, stop and tell the user.
 
