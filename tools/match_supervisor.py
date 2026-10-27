@@ -42,18 +42,15 @@ def claude_trailer(model):
     version = f'{m.group(2)}.{m.group(3)}' if m.group(2) else '5.5'  # alias: current family
     return f'Claude {m.group(1).capitalize()} {version} <noreply@anthropic.com>'
 
-PROMPT = """You are one bounded matching worker for the CvS2 decomp (read CONTEXT.md "Hard rules" and \
-docs/parallel-matching.md "Commands" only). Your claim is fixed:
+PROMPT = """You are one bounded matching worker for the CvS2 decomp.
+Read docs/matching-worker.md only for operating instructions; do not load CONTEXT.md,
+HISTORY.md or the full matching manual. Your fixed assignment is:
   target {target}  owner {owner}  token {token}
-Scratch directory (the only place you may write): {scratch}
-1. Run: python3 tools/matching.py run {target} --owner {owner} --token {token}
-   It prints a JSON line with manifest/log; the manifest lists draft_path and comparison_result.
-2. If the result is not MATCH, use Read and Write to copy the draft into your scratch directory, improve it (types, \
-statement order, temporaries; see NOTES.md "Batch matching"), and re-score with
-   python3 tools/matching.py run {target} --owner {owner} --token {token} --draft ABSOLUTE_SCRATCH_DRAFT.c
-3. Stop at MATCH, or after {attempts} scored attempts, leaving your best draft as the last run.
-Never edit src/, include/, config/, asm/ or tools/; never run ninja, integrate, recover, seed or claim; \
-never kill processes. Finish with one line: RESULT {target} <MATCH|diff=N|blocked> <short reason>."""
+Scratch directory (the only place you may write candidate files): {scratch}
+Scored-attempt limit (including baseline): {attempts}
+Start with: python3 tools/matching.py run {target} --owner {owner} --token {token}
+Follow the guide's attempt loop and boundaries. Finish with:
+RESULT {target} <MATCH|diff=N|blocked> <reason; best draft/manifest path>."""
 
 
 def stamp():

@@ -30,6 +30,16 @@ its own available tools; the runner coordinates **processes and files**, not mod
 accounts. More than two workers is supported. If subagents are unavailable, the
 session itself claims/runs one task while other sessions continue independently.
 
+### Worker instructions
+
+For each fixed-claim worker, pass TARGET, OWNER, TOKEN, an absolute SCRATCH path
+and a scored-attempt limit, then direct it to `docs/matching-worker.md`. AGENTS.md
+routes these workers to that compact guide; coordinators still read CONTEXT.md
+and this manual. The supervisor prompt uses the same guide for both models.
+Claude's supervisor launch uses `--setting-sources ''`; an ordinary Claude session
+may still import CONTEXT.md through CLAUDE.md. This change does not remove model
+system instructions or guarantee a particular token count; live savings are UNVERIFIED.
+
 ### Commands (from repository root)
 
 Use `python3 tools/matching.py --help` for the complete CLI. All commands use the
