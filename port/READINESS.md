@@ -1047,3 +1047,20 @@ with cs_menu_move (JR 0x153458 through cs_menu_move_jp__432 0x3819D0).
   3 3 0 0 (flip 960) to the end. Which menu screen Sys 3/3 is, and what is
   drawn, UNVERIFIED. The pad script counts flips, not seconds: a loaded host
   managed only 666 flips in 100 s and never pressed Start, so use >= 200 s.
+
+Session 84r4 (2026-10-27): **Cross on the menu runs character select through
+ratio select to the wipe-out.** Cross presses (pad 0x4000) take Sys 3 4 ->
+3 6 -> 2 1 1 1; select_main/sel_main (JALR 0x1B52C0) then runs pl_sel_init1/2,
+pl_sel_demo, pl_sel_main with pl_select_pl_sub (JR 0x1B6958: sub_ck, sub_pl,
+sub_end_ck, sub_end, sub_wait1), pl_sel_wait, rs_sel_init/main/end,
+ratio_sub_init/wait/sel/dec/end (JR 0x2BFDD8), sel_item10 00..08 (JR
+0x1BEA38, sel_item10_jmp__51 0x38BEF0), dm02_move (JR 0x163138) and
+screen_wipe_out/wipe_out00..02/wipe_screen_mv/draw_wipe.
+- INDIRECT +87 (each with source; whole tables read from the ELF where the
+  dispatcher's table is known). GUEST_FLIB unchanged.
+- 1522 guest bodies, 13 boundary forwarders.
+- Probe (300 s, CVS2_PROBE_PAD=150:4000:4,700:0008:6,900:0008:6, then
+  4000:6 every 200 flips from 1100 to 2700): 3910 flips, no missing target,
+  watchdog stop. Sys stays 2 1 1 1 from flip ~1700 to the end; which
+  characters/ratio were picked, what follows the wipe (order select /
+  versus screen), and what is drawn are UNVERIFIED.
