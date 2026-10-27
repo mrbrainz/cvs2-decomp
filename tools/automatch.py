@@ -38,6 +38,8 @@ def prototypes():
         s = open(f).read()
         local |= set(re.findall(r"^\}\s*(\w+)\s*;", s, re.M))
         local |= set(re.findall(r"^typedef [^;{}]*?\b(\w+)\s*;", s, re.M))
+        # one-line struct typedefs (set_136DB0.c `typedef struct { ... } FMS_UNK;`)
+        local |= set(re.findall(r"^typedef [^\n{]*\{[^\n}]*\}\s*(\w+)\s*;", s, re.M))
     hdrs = "".join(open(f"include/{h}").read() for h in os.listdir("include") if h.endswith(".h"))
     local = {t for t in local if not re.search(rf"\b{t}\s*;", hdrs)}
     loc =re.compile(rf"\b(?:{'|'.join(sorted(local))})\b") if local else None
