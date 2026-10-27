@@ -2791,7 +2791,11 @@ void Send_DownLoadPing(void) {
     Write_Socket((s32 *) send_work);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_PatchInfomation);
+extern s32 game_version_now;
+void Acc_PatchInfomation(void);
+void Acc_PatchInfomation(void) {
+    GetRecvDataString(&game_version_now, recv_work);
+}
 
 extern s16 download_split;
 #include "common.h"
