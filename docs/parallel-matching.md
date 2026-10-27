@@ -1,5 +1,135 @@
 # Parallel matching operating manual
 
+
+The shared queue replaces the fixed two-worker assignment procedure.
+Use the **main checkout** in both applications. `tools/matching.py` automatically
+locates `try/matching` in the main repository; worktree execution is refused.
+Queue state, attempts, manifests, drafts and logs are local/ignored. Do not commit
+them or delete lock files. This is a cooperative protocol, not a security sandbox.
+All matching sessions must follow it; a legacy session must finish/release its
+Match ownership claim before queue integration. Never run legacy apply/sweeps
+alongside queue workers. Shared compiler/decompiler/header changes also require
+workers to finish first. The runner refuses dirty matching source/context inputs.
+
+Paste this identical prompt into either application:
+
+> Run one bounded parallel matching round. Read CONTEXT.md, NOTES.md and
+> docs/parallel-matching.md. Use tools/matching.py as the shared queue. Give your
+> session and each subagent a unique owner name. Seed work if needed, atomically
+> claim distinct targets, and delegate candidate development up to your available
+> worker capacity (leave one slot for coordination). Use only isolated scratch
+> commands. Do not modify shared matching inputs while workers run. Collect
+> submissions, review the candidates and their history, and integrate promising
+> candidates serially through the runner. Respect legacy claims and lock-busy
+> results; never steal another worker's claim. Commit verified replacements,
+> finish their queue records, and report accepted matches, remaining differences,
+> blocked work and retained evidence. Stop after this round; do not run forever.
+
+No external service or model API is required. Each LLM launches subagents using
+its own available tools; the runner coordinates **processes and files**, not model
+accounts. More than two workers is supported. If subagents are unavailable, the
+session itself claims/runs one task while other sessions continue independently.
+
+### Commands (from repository root)
+
+Use `python3 tools/matching.py --help` for the complete CLI. All commands use the
+same automatically located queue; there is deliberately no alternate queue flag.
+
+```sh
+# Add 30 shortest unmatched game targets not previously queued.
+python3 tools/matching.py seed --limit 30
+# Or add an exact target selected after reviewing prior attempts.
+python3 tools/matching.py seed adns/ADNS_Initialize
+python3 tools/matching.py status
+# Full history/evidence for one target:
+python3 tools/matching.py status --target adns/ADNS_Initialize
+python3 tools/matching.py claim --owner codex-20261027-round1-worker1
+```
+
+`claim` returns target and a random token. Pass those exact values to the worker:
+
+```sh
+python3 tools/matching.py run TU/FUNCTION --owner OWNER --token TOKEN
+# Re-score an edited scratch draft under the same claim:
+python3 tools/matching.py run TU/FUNCTION --owner OWNER --token TOKEN --draft /absolute/scratch/FUNCTION.c
+python3 tools/matching.py heartbeat TU/FUNCTION --owner OWNER --token TOKEN
+```
+
+Each run repeats the compiler/decompiler smoke and retains all evidence. A
+successful run with a draft becomes `submitted`; even `diff=N` is provisional,
+not an accepted match. Failed smoke/errors become `blocked`. Inspect the queue's
+history and the linked manifest/log before retrying. Submitted drafts have a
+content hash; changing one requires another `run`. Claims never expire or get
+silently reassigned. To release an abandoned or exhausted attempt, first confirm
+its process/session has stopped, then explicitly record why:
+
+```sh
+python3 tools/matching.py recover TU/FUNCTION --expected-owner OWNER --reason 'Worker stopped; retry with revised type hypothesis'
+```
+
+Recovery preserves the previous attempt and invalidates its token. No broad kill,
+lock deletion or age-based takeover is permitted.
+
+### Integration by either model
+
+Do not claim the legacy Match row for queue integration: the live exclusive
+integration lock replaces it **only for this runner**. Legacy matching still
+requires the row and must not start while queue workers/integration are active.
+The free row is checked before integration. Header/config/asm migrations remain
+outside this workflow and need the existing ownership protocol and a quiet queue.
+
+```sh
+python3 tools/matching.py integrate TU/FUNCTION --owner codex-20261027-round1
+```
+
+The runner acquires the exclusive context/integration lock (workers hold shared
+locks), checks clean matching inputs, rebuilds/verifies the baseline, re-scores
+against the current TU, applies exactly one replacement, then requires ninja,
+full executable byte equality and coverage checks. It retains the original source
+and logs. Failure restores source and re-verifies the baseline. Switch-table
+migrations are explicitly refused for dedicated legacy integration; no shared
+asm/config rewrites are attempted. Revision drift triggers current-context
+re-scoring; it never bypasses full-build verification.
+
+Success leaves a `verified` replacement for review and a path-limited commit.
+Other integrations are blocked until it is finished. Review the diff, run
+`tools/check_commit.sh`, commit only the affected source with the normal match
+count and co-author trailer, then record the actual commit:
+
+```sh
+python3 tools/matching.py finish TU/FUNCTION --commit COMMIT
+```
+
+`finish` checks that the commit is an ancestor of HEAD and contains exactly the
+verified source. The queue is the integration-status authority; original worker
+manifests retain their original observations. Ordinary source/context changes
+between verification and commit must be reviewed; never include unrelated edits.
+
+If interrupted during integration, the OS releases the process lock, but the
+persistent `integrating`/`verified` record blocks further integration. After
+confirming the integrator stopped, inspect its backup/logs and explicitly restore:
+
+```sh
+python3 tools/matching.py rollback TU/FUNCTION --expected-owner INTEGRATOR --reason 'Interrupted integration; restore baseline'
+```
+
+Rollback refuses additional source edits, restores the retained original, and
+requires all build gates before marking the attempt rejected. A failed recovery
+stays pending for manual investigation. If a verified change was already
+committed, use `finish`, not rollback. Never rewrite history to recover a task.
+
+### Queue verification
+
+`python3 tools/test_matching.py` tests cross-process atomic claims, reader/writer
+exclusion, owner/token checks, transaction rollback, integration rollback and
+verification gates. `python3 tools/test_match_isolation.py` remains the real
+compiler/decompiler smoke and protected-file isolation test. Both are required
+when changing queue/isolation behavior; queue unit tests need no compiler inputs.
+
+---
+
+# Legacy manual assignment reference
+
 Use one integration coordinator and two candidate workers. Read CONTEXT.md and
 NOTES.md first. Existing claims and running jobs take precedence: never take over
 an occupied row, stop another job, re-split asm, or assume a worktree isolates
@@ -131,129 +261,3 @@ an immediate nonzero exit with zero candidates. It retains its fixture and runs
 under /private/tmp for inspection. Verified 2026-10-27: 38,210 protected files
 unchanged; ADNS_Initialize diff=6, ioctl provisional MATCH; TU ioctl MATCH.
 
-## Shared queue: same prompt in Codex and Claude
-
-The shared queue supersedes the fixed two-worker assignment procedure above.
-Use the **main checkout** in both applications. `tools/matching.py` automatically
-locates `try/matching` in the main repository; worktree execution is refused.
-Queue state, attempts, manifests, drafts and logs are local/ignored. Do not commit
-them or delete lock files. This is a cooperative protocol, not a security sandbox.
-All matching sessions must follow it; a legacy session must finish/release its
-Match ownership claim before queue integration. Never run legacy apply/sweeps
-alongside queue workers. Shared compiler/decompiler/header changes also require
-workers to finish first. The runner refuses dirty matching source/context inputs.
-
-Paste this identical prompt into either application:
-
-> Run one bounded parallel matching round. Read CONTEXT.md, NOTES.md and
-> docs/parallel-matching.md. Use tools/matching.py as the shared queue. Give your
-> session and each subagent a unique owner name. Seed work if needed, atomically
-> claim distinct targets, and delegate candidate development up to your available
-> worker capacity (leave one slot for coordination). Use only isolated scratch
-> commands. Do not modify shared matching inputs while workers run. Collect
-> submissions, review the candidates and their history, and integrate promising
-> candidates serially through the runner. Respect legacy claims and lock-busy
-> results; never steal another worker's claim. Commit verified replacements,
-> finish their queue records, and report accepted matches, remaining differences,
-> blocked work and retained evidence. Stop after this round; do not run forever.
-
-No external service or model API is required. Each LLM launches subagents using
-its own available tools; the runner coordinates **processes and files**, not model
-accounts. More than two workers is supported. If subagents are unavailable, the
-session itself claims/runs one task while other sessions continue independently.
-
-### Commands (from repository root)
-
-Use `python3 tools/matching.py --help` for the complete CLI. All commands use the
-same automatically located queue; there is deliberately no alternate queue flag.
-
-```sh
-# Add 30 shortest unmatched game targets not previously queued.
-python3 tools/matching.py seed --limit 30
-# Or add an exact target selected after reviewing prior attempts.
-python3 tools/matching.py seed adns/ADNS_Initialize
-python3 tools/matching.py status
-# Full history/evidence for one target:
-python3 tools/matching.py status --target adns/ADNS_Initialize
-python3 tools/matching.py claim --owner codex-20261027-round1-worker1
-```
-
-`claim` returns target and a random token. Pass those exact values to the worker:
-
-```sh
-python3 tools/matching.py run TU/FUNCTION --owner OWNER --token TOKEN
-# Re-score an edited scratch draft under the same claim:
-python3 tools/matching.py run TU/FUNCTION --owner OWNER --token TOKEN --draft /absolute/scratch/FUNCTION.c
-python3 tools/matching.py heartbeat TU/FUNCTION --owner OWNER --token TOKEN
-```
-
-Each run repeats the compiler/decompiler smoke and retains all evidence. A
-successful run with a draft becomes `submitted`; even `diff=N` is provisional,
-not an accepted match. Failed smoke/errors become `blocked`. Inspect the queue's
-history and the linked manifest/log before retrying. Submitted drafts have a
-content hash; changing one requires another `run`. Claims never expire or get
-silently reassigned. To release an abandoned or exhausted attempt, first confirm
-its process/session has stopped, then explicitly record why:
-
-```sh
-python3 tools/matching.py recover TU/FUNCTION --expected-owner OWNER --reason 'Worker stopped; retry with revised type hypothesis'
-```
-
-Recovery preserves the previous attempt and invalidates its token. No broad kill,
-lock deletion or age-based takeover is permitted.
-
-### Integration by either model
-
-Do not claim the legacy Match row for queue integration: the live exclusive
-integration lock replaces it **only for this runner**. Legacy matching still
-requires the row and must not start while queue workers/integration are active.
-The free row is checked before integration. Header/config/asm migrations remain
-outside this workflow and need the existing ownership protocol and a quiet queue.
-
-```sh
-python3 tools/matching.py integrate TU/FUNCTION --owner codex-20261027-round1
-```
-
-The runner acquires the exclusive context/integration lock (workers hold shared
-locks), checks clean matching inputs, rebuilds/verifies the baseline, re-scores
-against the current TU, applies exactly one replacement, then requires ninja,
-full executable byte equality and coverage checks. It retains the original source
-and logs. Failure restores source and re-verifies the baseline. Switch-table
-migrations are explicitly refused for dedicated legacy integration; no shared
-asm/config rewrites are attempted. Revision drift triggers current-context
-re-scoring; it never bypasses full-build verification.
-
-Success leaves a `verified` replacement for review and a path-limited commit.
-Other integrations are blocked until it is finished. Review the diff, run
-`tools/check_commit.sh`, commit only the affected source with the normal match
-count and co-author trailer, then record the actual commit:
-
-```sh
-python3 tools/matching.py finish TU/FUNCTION --commit COMMIT
-```
-
-`finish` checks that the commit is an ancestor of HEAD and contains exactly the
-verified source. The queue is the integration-status authority; original worker
-manifests retain their original observations. Ordinary source/context changes
-between verification and commit must be reviewed; never include unrelated edits.
-
-If interrupted during integration, the OS releases the process lock, but the
-persistent `integrating`/`verified` record blocks further integration. After
-confirming the integrator stopped, inspect its backup/logs and explicitly restore:
-
-```sh
-python3 tools/matching.py rollback TU/FUNCTION --expected-owner INTEGRATOR --reason 'Interrupted integration; restore baseline'
-```
-
-Rollback refuses additional source edits, restores the retained original, and
-requires all build gates before marking the attempt rejected. A failed recovery
-stays pending for manual investigation. If a verified change was already
-committed, use `finish`, not rollback. Never rewrite history to recover a task.
-
-### Queue verification
-
-`python3 tools/test_matching.py` tests cross-process atomic claims, reader/writer
-exclusion, owner/token checks, transaction rollback, integration rollback and
-verification gates. `python3 tools/test_match_isolation.py` remains the real
-compiler/decompiler smoke and protected-file isolation test. Both are required
-when changing queue/isolation behavior; queue unit tests need no compiler inputs.

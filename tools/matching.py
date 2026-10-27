@@ -126,7 +126,9 @@ def run_task(q, a):
             rows = manifest['candidates']
             row = rows[0] if rows else {}
             draft = Path(row.get('draft_path', run / 'missing.c'))
-            ready = result.returncode == 0 and manifest['smoke'] == 'MATCH' and draft.is_file()
+            comparison = row.get('comparison_result', '')
+            ready = (result.returncode == 0 and manifest['smoke'] == 'MATCH' and draft.is_file()
+                     and (comparison == 'MATCH' or re.fullmatch(r'diff=\d+', comparison) is not None))
             with q.state() as s:
                 task = q.owned(s, a.target, a.owner, a.token)
                 task.update(status='submitted' if ready else 'blocked', manifest=str(manifest_path),
@@ -224,7 +226,7 @@ def integrate(q, a):
                         verified_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
             task['history'].append({'event': 'verified', 'time': now(), 'logs': str(logdir)})
         print('Verified byte-identical replacement. Review and commit only ' + str(path))
-        print('Then: tools/matching.py finish ' + a.target + ' --commit COMMIT')
+        print('Then: python3 tools/matching.py finish ' + a.target + ' --commit COMMIT')
 
 
 def main():
