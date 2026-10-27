@@ -12,16 +12,6 @@ INS = re.compile(r"\s+/\*.*?\*/\s+(\S+)\s*(.*)")
 STOP = ("jal", "jalr", "jr", "j")
 
 
-def block(seq, i):
-    """Instructions that execute before the jal at i: delay slot, then backwards to a label/branch."""
-    out = [seq[i + 1]]
-    for op, a in reversed(seq[max(0, i - 24):i]):
-        if op == "LABEL" or op in STOP or (op.startswith("b") and op not in ("break",)):
-            break
-        out.append((op, a))
-    return out
-
-
 STORES = ("sb", "sh", "sw", "sd", "sq", "swc1", "sdc1")
 
 

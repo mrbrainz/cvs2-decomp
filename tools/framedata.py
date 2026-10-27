@@ -266,28 +266,31 @@ def all_labels():
 
 
 def main():
-    CODE_DRIVEN.update(_code_driven())
+    if len(sys.argv) < 2:
+        raise SystemExit(__doc__)
     a = sys.argv[1].upper()
     if a == "KYO-PATHS":
-        import json
         frames = [None if x == "-" else int(x) for x in sys.argv[2:]]
         if len(frames) != 2:
             raise SystemExit("usage: framedata.py kyo-paths FIRST|- SECOND|-")
         print(json.dumps(kyo_path(*frames), indent=2))
         return
+    CODE_DRIVEN.update(_code_driven())  # not needed for kyo-paths
     if a == "EXPORT":
         args = [x for x in sys.argv[2:] if x != "--json"]
         export_json(args[0] if args else "try/framedata.json")
         return
     if a == "ALL":
-        import contextlib
         out = sys.argv[2] if len(sys.argv) > 2 else "assets/fd"
         os.makedirs(out, exist_ok=True)
         for ch in range(len(NAMES)):
             with open(f"{out}/{ch}.txt", "w") as f, contextlib.redirect_stdout(f):
                 dump(ch, None)
         return
-    ch = int(a) if a.isdigit() else [c for c, _ in NAMES].index(a)
+    codes = [c for c, _ in NAMES]
+    if not (a.isdigit() and int(a) < len(NAMES)) and a not in codes:
+        raise SystemExit(f"unknown character {sys.argv[1]!r}: 0..{len(NAMES) - 1} or one of {' '.join(codes)}")
+    ch = int(a) if a.isdigit() else codes.index(a)
     only = sys.argv[2] if len(sys.argv) > 2 else None  # kind number, "proj" or "eff"
     dump(ch, int(only) if only and only.isdigit() else only)
 
