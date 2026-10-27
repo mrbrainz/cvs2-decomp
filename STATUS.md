@@ -104,3 +104,26 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | tk_eff3_mv | 0x3414C0 | matched | src/tk_340100.c; s84e: pair_variants (pair 4 matched alone but failed in TU; pair 5 kept) |
 | set04_type01 | 0x2C3BD0 | matched | src/set04.c; s84f: set04_time_tbl is s8 (lb), draft had u8 |
 | pl15_sp00_em | 0x20B970 | matched | src/pl15.c; s84g: single variant (if_ternary) from the diff 5-8 sweep |
+| next_read2 | 0x185340 | matched | src/em_184520.c; s85: automatch retry-changed after the m2c-context fix |
+| kakuritu_sub | 0x18B370 | matched | src/em_184520.c; s85: automatch retry-changed after the m2c-context fix |
+| em_reset2 | 0x18B7C0 | matched | src/em_184520.c; s85: automatch retry-changed after the m2c-context fix |
+| ty02_app01 | 0x1C8CF0 | matched | src/pl02.c; s85: automatch retry-changed after the m2c-context fix |
+| pl05_app_mov | 0x1D18C0 | matched | src/pl05.c; s85: automatch retry-changed after the m2c-context fix |
+| pl07_sp30 | 0x1D8800 | matched | src/pl07.c; s85: automatch retry-changed after the m2c-context fix |
+| pl0c_appear0 | 0x1E9EC0 | matched | src/pl0c_1E9D90.c; s85: automatch retry-changed after the m2c-context fix |
+| pl20_win3 | 0x230A70 | matched | src/pl20.c; s85: automatch retry-changed after the m2c-context fix |
+| pl20_sp73 | 0x232720 | matched | src/pl20.c; s85: automatch retry-changed after the m2c-context fix |
+| pl23_sp00 | 0x239E80 | matched | src/pl23.c; s85: automatch retry-changed after the m2c-context fix |
+| pl2f_sp11 | 0x263960 | matched | src/pl2f.c; s85: automatch retry-changed after the m2c-context fix |
+| com_load_set | 0x19DC50 | matched | src/pl_19DC50.c; s85: automatch retry-changed after the m2c-context fix |
+| pl_dm11 | 0x26DFF0 | matched | src/pl_266FC0.c; s85: automatch retry-changed after the m2c-context fix |
+| pl_dm21 | 0x26E3F0 | matched | src/pl_266FC0.c; s85: automatch retry-changed after the m2c-context fix |
+| pl_dm90 | 0x26F1B0 | matched | src/pl_266FC0.c; s85: automatch retry-changed after the m2c-context fix |
+| type01_int_00291E70 | 0x291E70 | matched | src/pls2f.c; s85: automatch retry-changed after the m2c-context fix |
+| type03_int_00292330 | 0x292330 | matched | src/pls2f.c; s85: automatch retry-changed after the m2c-context fix |
+| type04_int_002924A0 | 0x2924A0 | matched | src/pls2f.c; s85: automatch retry-changed after the m2c-context fix |
+| pshl27_00_045 | 0x2B48D0 | matched | src/pshl27.c; s85: automatch retry-changed after the m2c-context fix |
+| pshl27_00_053 | 0x2B4C90 | matched | src/pshl27.c; s85: automatch retry-changed after the m2c-context fix |
+| pshl27_00_081 | 0x2B5380 | matched | src/pshl27.c; s85: automatch retry-changed after the m2c-context fix |
+| st06_01_pull_sub | 0x2D0530 | matched | src/st06.c; s85: automatch retry-changed after the m2c-context fix |
+| st07_0c_pull_sub | 0x2D2350 | matched | src/st07.c; s85: automatch retry-changed after the m2c-context fix |
