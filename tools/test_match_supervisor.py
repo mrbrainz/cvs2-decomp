@@ -328,6 +328,33 @@ class Test(unittest.TestCase):
         self.assertIn('STOP', s.stop_reason)
         self.assertEqual(q['recovered'], ['tu/f0'])
 
+    def test_inputs_dirty_covers_whole_tree_and_git_failure(self):
+        from unittest.mock import patch
+        repo = self.dir / 'repo'
+        repo.mkdir()
+        subprocess.run(['git', 'init', '-q', str(repo)], check=True)
+        paths = ['tools/matching.py', 'tools/check_commit.sh', '.githooks/pre-commit',
+                 'CONTEXT.md', 'port/shims/example.c']
+        for name in paths:
+            p = repo / name
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text('original')
+        subprocess.run(['git', 'add', '--', *paths], cwd=repo, check=True)
+        subprocess.run(['git', '-c', 'user.name=Test', '-c', 'user.email=test@example.com',
+                        'commit', '-qm', 'fixture'], cwd=repo, check=True)
+        s = self.m.Supervisor.__new__(self.m.Supervisor)
+        with patch.object(self.m, 'ROOT', repo):
+            self.assertEqual(s.inputs_dirty(), '')
+            for name in paths:
+                p = repo / name
+                p.write_text('worker change')
+                self.assertIn(name, s.inputs_dirty())
+                p.write_text('original')
+            (repo / 'unexpected.txt').write_text('new')
+            self.assertIn('unexpected.txt', s.inputs_dirty())
+        with patch.object(self.m, 'ROOT', self.dir):
+            self.assertIn('git status failed', s.inputs_dirty())
+
     def test_claude_command_blocks_shared_writes(self):
         s = self.m.Supervisor.__new__(self.m.Supervisor)
         s.a = self.m.argparse.Namespace(claude_model='sonnet')

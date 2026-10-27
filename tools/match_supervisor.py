@@ -170,10 +170,13 @@ class Supervisor:
 
     # -- gates ---------------------------------------------------------
     def inputs_dirty(self):
-        out = subprocess.run(['git', 'status', '--porcelain', '--', 'src', 'include', 'config', 'tools/automatch.py',
-                              'tools/match_worker.py', 'tools/cmpfn.py', 'tools/tucmp.py'],
-                             cwd=ROOT, capture_output=True, text=True).stdout
-        return out.strip()
+        # Check every non-ignored path before any post-worker queue/tool execution.
+        # This includes runner code, hooks and the handoff rules, not just C inputs.
+        r = subprocess.run(['git', 'status', '--porcelain', '--untracked-files=normal'],
+                           cwd=ROOT, capture_output=True, text=True)
+        if r.returncode:
+            return 'git status failed: ' + (r.stderr.strip() or str(r.returncode))
+        return r.stdout.strip()
 
     def legacy_claimed(self):
         line = next((x for x in (ROOT / 'CONTEXT.md').read_text().splitlines()
