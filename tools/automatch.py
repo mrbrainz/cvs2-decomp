@@ -134,7 +134,7 @@ def context(decl, fn, plw_arg, tu_fns=(), extra="", ret=False):
         body += "".join(f"\nvoid {f}(PLW *wk);" for f in dict.fromkeys([fn, *tu_fns])
                     if f not in decl and not (f == fn and ret))
     open(f"{WORK}/ctx_in.c", "w").write(body + "\n")
-    r = sh(f"clang -E -P -Iinclude {WORK}/ctx_in.c -o {WORK}/ctx.h")
+    r = sh(f"clang -E -P -Iinclude {shlex.quote(WORK + '/ctx_in.c')} -o {shlex.quote(WORK + '/ctx.h')}")
     return r.returncode == 0
 
 
@@ -203,8 +203,8 @@ CLOB = f"{OUT}/call_clobbers.json"  # tools/call_clobbers.py; read by the local 
 
 
 def m2c(asm, clob=False):
-    env = f"M2C_CALL_CLOBBERS={CLOB} " if clob else ""
-    r = sh(f"{env}{PY} tools/m2c/m2c.py -t mipsel-gcc-c --valid-syntax --context {WORK}/ctx.h {m2c_asm(asm)}")
+    env = f"M2C_CALL_CLOBBERS={shlex.quote(CLOB)} " if clob else ""
+    r = sh(f"{env}{PY} tools/m2c/m2c.py -t mipsel-gcc-c --valid-syntax --context {shlex.quote(WORK + '/ctx.h')} {shlex.quote(m2c_asm(asm))}")
     return r.stdout
 
 
@@ -420,7 +420,7 @@ def _score(fn, asm, code):
     code = _need_m2c_h(code)
     for _ in range(10):
         open(src, "w").write(code)
-        r = sh(f"{PY} tools/cmpfn.py {asm} {src} '-c -O3,p'")
+        r = sh(f"{PY} tools/cmpfn.py {shlex.quote(asm)} {shlex.quote(src)} '-c -O3,p'")
         if not r.returncode:
             break
         code2 = cast_repair(code, r.stdout)
@@ -1630,7 +1630,7 @@ def _repairable_job(job):
     code = open(p).read()
     if _need_m2c_h(code) != code:
         return fn, True
-    r = sh(f"{PY} tools/cmpfn.py {asm} {p} '-c -O3,p'")
+    r = sh(f"{PY} tools/cmpfn.py {shlex.quote(asm)} {shlex.quote(p)} '-c -O3,p'")
     return fn, bool(r.returncode) and cast_repair(code, r.stdout) is not None
 
 
