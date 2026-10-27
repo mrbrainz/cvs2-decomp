@@ -149,7 +149,11 @@ def scan():
                 for i, o in enumerate(offs):
                     if o:
                         yield from parts(d[o:nz[nz.index(o) + 1]], f"{name}_{i}", depth + 1)
-    for e in range(518):
+    with open("disc/PS2/AFS02.AFS", "rb") as archive:
+        magic, entry_count = struct.unpack("<4sI", archive.read(8))
+    if magic != b"AFS\0":
+        raise ValueError("AFS02: bad archive magic")
+    for e in range(entry_count):
         try:
             d = afs.entry(e)
         except Exception:

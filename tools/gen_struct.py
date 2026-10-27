@@ -115,4 +115,5 @@ def main():
     s = re.sub(r"/\* @checks (\w+) \*/.*?/\* @endchecks \1 \*/", crepl, s, flags=re.S)
     open(hdr, "w").write(s)
 
-main()
+if __name__ == "__main__":
+    main()

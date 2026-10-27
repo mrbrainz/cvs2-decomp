@@ -10,6 +10,9 @@ import shlex
 import subprocess
 from recomp_closure import inventory
 
+# main in config/symbol_addrs.txt; guest entry included alongside the closure.
+MAIN_ENTRY = 0x1450E0
+
 
 def resume_labels(path, entry):
     """Mid-function `case 0x...u:` resume points, as upstream register_functions.cpp
@@ -44,7 +47,7 @@ def main():
         generated = args.generated.resolve()
         files, seen, boundaries = inventory(generated)
         # Runtime auto-stubs are excluded: unresolved dispatch is observable, never silently stubbed.
-        for a in sorted(seen | {0x1450e0}):
+        for a in sorted(seen | {MAIN_ENTRY}):
             if a in files and a not in boundaries:
                 name, path = files[a]
                 sources.append(path)

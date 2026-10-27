@@ -60,7 +60,6 @@ def upper(w):
     if op < 0x1C and op < 0x10 or 0x18 <= op < 0x1C:
         g = UPSBC[op >> 2]
         b = BC[op & 3]
-        acc = g.startswith("m") and g != "mula"
         return f"{g}{b}.{d} ACC, vf{fs(w)}, vf{ft(w)}{b}"
     if 0x10 <= op < 0x18:
         n = ("itof" if op < 0x14 else "ftoi") + ("0", "4", "12", "15")[op & 3]

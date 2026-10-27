@@ -12,19 +12,32 @@ python3 -I tools/ee_interp.py  -> session 43 attack-word / op 0223 experiment as
 """
 import struct,re,json
 from pathlib import Path
-syms={n:(int(a,16),int(z,16)) for n,a,z in re.findall(r'^(\w+) = 0x([0-9A-Fa-f]+); // type:func size:0x([0-9A-Fa-f]+)',Path('config/symbol_addrs.txt').read_text(),re.M)}
-data=Path('disc/SLUS_202.46').read_bytes()
-base=bytearray(32*1024*1024)
-phoff=struct.unpack_from('<I',data,28)[0]
-for i in range(struct.unpack_from('<H',data,44)[0]):
- t,o,v,p,fs,ms,fl,al=struct.unpack_from('<8I',data,phoff+i*32)
- if t==1: base[v:v+fs]=data[o:o+fs]
+def load_inputs():
+ """Load local RE inputs on first CPU use, rather than during import."""
+ if 'base' in globals(): return
+ syms={n:(int(a,16),int(z,16)) for n,a,z in re.findall(r'^(\w+) = 0x([0-9A-Fa-f]+); // type:func size:0x([0-9A-Fa-f]+)',Path('config/symbol_addrs.txt').read_text(),re.M)}
+ data=Path('disc/SLUS_202.46').read_bytes()
+ base=bytearray(32*1024*1024)
+ phoff=struct.unpack_from('<I',data,28)[0]
+ for i in range(struct.unpack_from('<H',data,44)[0]):
+  t,o,v,p,fs,ms,fl,al=struct.unpack_from('<8I',data,phoff+i*32)
+  if t==1: base[v:v+fs]=data[o:o+fs]
+ globals().update(syms=syms, base=base)
+
+def __getattr__(name):
+ # Preserve experimental scripts importing the historical input globals.
+ if name in ('syms', 'base'):
+  load_inputs()
+  return globals()[name]
+ raise AttributeError(name)
+
 W=0x1000000; SCRIPT=W+0x1000; CD=W+0x2000; RT=W+0x3000
 GP=0x3F7C70 # a0 0x3F2078 minus sign-extended immediate 0xA408
 SENT=0x1fffffc
 sx=lambda x,n:(x&((1<<n)-1))-(1<<n) if x&(1<<(n-1)) else x&((1<<n)-1)
 class CPU:
  def __init__(self):
+  load_inputs()
   self.m=bytearray(base); self.r=[0]*32; self.r[28]=GP; self.r[29]=0x1f00000
   self.writes=[]; self.calls=[]; self.pc=0; self.hooks={}; self.allowed=set(); self.steps=0
  def get(self,a,n):

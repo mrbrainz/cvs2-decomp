@@ -6,7 +6,7 @@ Formats as accepted by flib (see NOTES "Asset formats"):
         flPS2Conv4_8_32 (Conv4to32/Conv8to32 -> PageConv/BlockConv) only re-swizzles
         PSMT4/PSMT8 into PSMCT32 order for the GS upload; nothing on disc is swizzled.
   PIC   flCreateTextureFromPIC_2 (plPICSetContextFromImage): Softimage PIC, magic
-        0x5380F634, big-endian, w/h at 0x5C/0x5E, channel packets from 0x60.
+        0x5380F634, big-endian, w/h at 0x5C/0x5E, channel packets from 0x68.
   BMP   flCreateTextureFromBMP_2: "BM", 24 bpp only (else plReport error).
 Packed AFS02 entries: u32 offset table (first offset = 4 * count) whose parts are
 Meltw-compressed (tools/melt.py) or raw; containers nest.
