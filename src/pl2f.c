@@ -50,6 +50,7 @@ void pl2f_win1(PLW *wk) {
     pl_char_move(wk);
 }
 
+void pl2f_sp3_exit(PLW *arg0, s8 arg1);
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_win2);
 
 extern void (*pl2f_win3_jmp__77[])();
@@ -1023,9 +1024,53 @@ INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp30);
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp31);
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp32);
+void sp3_rate_set();
+void pl2f_sp32(PLW *wk);
+void pl2f_sp32(PLW *wk) {
+    s16 temp_v0;
+    s16 temp_v0_2;
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp33);
+    temp_v0 = wk->timer - 1;
+    wk->timer = temp_v0;
+    if ((s16) temp_v0 >= 0) {
+        if ((wk->frm_02 & 1) && (wk->unk_3D7[6] != 0)) {
+            wk->step += 1;
+            wk->timer = 0x28;
+            wk->unk_3D7[8] = 0;
+            sp3_rate_set();
+            pl_char_set(wk, 2, 0x15);
+            sp3_rate_sub(wk);
+            return;
+        }
+        temp_v0_2 = wk->timer2 - 1;
+        wk->timer2 = temp_v0_2;
+        if ((s16) temp_v0_2 >= 0) {
+            sp3_cmd_check(wk);
+        }
+        pl_char_move(wk);
+        sp3_rate_sub(wk);
+        goto block_8;
+    }
+    pl2f_sp3_exit(wk, 1);
+block_8:
+    sp3_se_set(wk);
+}
+
+void pl2f_sp33(PLW *wk);
+void pl2f_sp33(PLW *wk) {
+    s16 temp_v0;
+
+    temp_v0 = wk->timer - 1;
+    wk->timer = temp_v0;
+    if ((s16) temp_v0 < 0) {
+        wk->unk_240[5] = 0;
+        pl2f_sp3_exit(wk, 2);
+        return;
+    }
+    pl_char_move(wk);
+    sp3_rate_sub(wk);
+    sp3_se_set(wk);
+}
 
 void pl2f_sp34();
 void pl2f_sp34(PLW *wk) {
