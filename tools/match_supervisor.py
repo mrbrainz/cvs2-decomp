@@ -25,7 +25,11 @@ import time
 ROOT = Path(__file__).resolve().parent.parent
 MATCHING = os.environ.get('CVS2_MATCHING', str(ROOT / 'tools/matching.py'))
 CODEX = '/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex'
-USAGE = re.compile(r'usage limit|rate.?limit|quota|hit your limit|limit reached|too many requests|\b429\b|failed to authenticate|not logged in|session expired', re.I)
+# CLI limit/auth messages only: bare 'rate limit', 'quota' or a decimal 429 also occur in worker
+# text (code, comments), so 429 needs an HTTP/status context and quota an 'exceeded'.
+USAGE = re.compile(r'usage limit|rate.?limit (?:reached|exceeded)|quota exceeded|exceeded (?:your )?(?:current )?quota|'
+                   r'hit your limit|limit reached|too many requests|(?:http|status)\W{0,3}429\b|'
+                   r'failed to authenticate|not logged in|session expired', re.I)
 BUSY = 'lock busy'
 TRAILER = {'claude': 'Claude Sonnet 5.5 <noreply@anthropic.com>', 'codex': 'Codex GPT-6 <noreply@openai.com>'}
 

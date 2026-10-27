@@ -195,6 +195,13 @@ class Test(unittest.TestCase):
             '{"type":"rate_limit_event","rate_limit_info":{"status":"allowed"}}\n'
             '{"type":"assistant","message":"see line 429, rate limit helper"}\n'))
 
+    def test_plain_text_limit_lines(self):
+        for text in ['quota table at 0x429 (rate limit helper)', 'fixed 429 diff lines', 'rate limiting loop']:
+            self.assertIsNone(self.m.limit_reason(text), text)
+        for text in ['ERROR: You have hit your usage limit', 'stream error: status 429 Too Many Requests',
+                     'Rate limit reached for requests', 'You exceeded your current quota']:
+            self.assertTrue(self.m.limit_reason(text), text)
+
     def test_usage_cmd_threshold(self):
         self.queue(2)
         rc, s, q = self.sup(self.run_cmd(), '--usage-cmd', 'echo 91%', '--usage-stop', '85')
