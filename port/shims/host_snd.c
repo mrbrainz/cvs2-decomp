@@ -331,20 +331,23 @@ int tmsndPackFree(int slot) {
     if (slot >= 0 && slot < 8) { int t; for (t = 0; t < SE_TRACKS; t++) track_stop(slot, t); free(packs[slot].d); packs[slot].d = 0; packs[slot].len = 0; }
     return 0;
 }
-int tmsndPackLoad(const uint8_t *buf, int slot) {
+/* buflen < 0: caller's size unknown (game-side tmsndPackLoad), header length trusted. */
+static int pack_load(const uint8_t *buf, long buflen, int slot) {
     long len = 0; int i;
-    if (slot < 0 || slot >= 8 || !buf) return -1;
+    if (slot < 0 || slot >= 8 || !buf || (buflen >= 0 && buflen < 32)) return -1;
     for (i = 0; i < 4; i++) { long e = (long)le32(buf + 8 * i) + le32(buf + 8 * i + 4); if (e > len) len = e; }
+    if (len < 32 || (buflen >= 0 && len > buflen)) { fprintf(stderr, "tmsnd: bad pack length %ld (buffer %ld)\n", len, buflen); return -1; }
     tmsndPackFree(slot);
     if (!(packs[slot].d = malloc((size_t)len))) return -1;
     memcpy(packs[slot].d, buf, (size_t)len); packs[slot].len = len;
     return 0;
 }
+int tmsndPackLoad(const uint8_t *buf, int slot) { return pack_load(buf, -1, slot); }
 int port_snd_pack_load_afs(int slot, int e) {
     void *f = ADXF_OpenAfs(1, e); long sz; uint8_t *buf; int r = -1;
     if (!f) { fprintf(stderr, "tmsnd: no AFS01 #%d\n", e); return -1; }
     sz = (long)ADXF_GetFsizeSct(f) * 0x800;
-    if ((buf = malloc((size_t)sz)) && ADXF_ReadNw(f, (int)(sz / 0x800), buf) >= 0) r = tmsndPackLoad(buf, slot);
+    if ((buf = malloc((size_t)sz)) && ADXF_ReadNw(f, (int)(sz / 0x800), buf) >= 0) r = pack_load(buf, sz, slot);
     ADXF_Close(f); free(buf);
     return r;
 }
