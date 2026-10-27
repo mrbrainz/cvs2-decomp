@@ -910,6 +910,45 @@ Session 33 follow-up (2026-10-25; investigation only):
   the next flFlip visit and this controlled trial. No further runs needed for
   this milestone. Next work is separate: original orphan controls and ordered
   queue/root provenance; ask before any port_ctx2_ad_chain event wiring.
+  Session 82c bounded matching-slot attempt (2026-10-27, claim aceec9e):
+  fresh live screenshot confirmed the s81c pause at 0x123878, v0=0x0107440C,
+  s4=0x3769C0, s3=0x45ED70, a1=0x45ED74, s1=4, at=1,
+  t0=0x00FF13F0; displayed upper64 lanes zero. No state load/rewind.
+  Broad Edit confirmed Write/Log on, Read/Change off, size 0x14E0C,
+  empty condition; disabled Enable only. Run reached another insertion
+  0x123874, settled v0=0x01074410, s4=0x014410D0, a0=0x34,
+  a1=0x45ED74. Target-slot contents were not freshly read.
+  To bound queue traffic, inspected insertion/dequeue Edit dialogs and set
+  conditions `v0 == 0x0107440C` / `a1 == 0x0107440C`, both enabled.
+  AX table independently showed both exact expressions. Temporarily disabled
+  VIF1 (0x10009000/0x34, Write/Log on, Read/Change off, empty condition)
+  and selection Execute 0x12A130 (empty condition). This creates explicit
+  broad-write, selection, non-target queue and VIF1 capture gaps.
+  Next Run initially showed running/stale registers; settled screenshot showed
+  paused 0x123874, v0=0x0107440C, s4=0x3769C0, v1=0xCC,
+  a0=0x33, a1=0x45ED74, at=0, t0=0x00FF13F0, s0=0,
+  s1=4, s2=0x45ED88, s3=0x45ED70 (upper64 zero for these).
+  This is another pre-store visit to the same insertion slot/value; the new
+  store was NOT stepped. No matching dequeue was captured before this visit.
+  Conditional dequeue semantics/register-width/alias coverage were not
+  independently validated: this is NOT evidence that no dequeue occurred.
+  No absence-of-reuse/consumption claim follows from these filtered stops.
+  The s81c descriptor-linked entry's matching dequeue/start remains UNVERIFIED;
+  the separate earlier slot 0x01074284/root 0x00F71340 link stays separate.
+  Stopped the bounded attempt here; no stretch trace, root traversal, live DMA
+  edge capture, owner inference or host wiring. Restored broad, VIF1 and selection
+  Enable through independently inspected Edit dialogs; cleared both conditions
+  in their inspected queue dialogs. Final fresh EE/IOP/EE AX confirms all five
+  original Write watches enabled (broad 0x36B080/0x14E0C, VIF1
+  0x10009000/0x34, descriptor 0x37F560/0x92C, A 0x36B080/0xA90,
+  B 0x375990/0xC80), all three Execute probes enabled (0x12A130,
+  0x123874, 0x123CEC), all conditions empty, padded 0x37F550/0x950 disabled.
+  Final screenshot retains the pre-store PC/registers above. No new guards,
+  patches, register edits, save/load, raw-byte artifacts or orphan/padded trials.
+  Next: validate dequeue condition/address representation with an unfiltered
+  positive stop before attempting a fresh ordered insertion/dequeue/start trace;
+  do not join a later same-slot event to the s81c insertion. Ask before wiring.
+  Docs-only diff/check_commit checks; INCLUDE_ASM 6637 -> 6637 (+0).
   Session 81c descriptor/queue evidence (2026-10-27, claim ba2c61a):
   user explicitly deferred individual orphan controls and authorized queue/ownership
   tracing. A/B individual same-value/alias/width coverage remains UNVERIFIED;
