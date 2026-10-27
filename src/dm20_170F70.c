@@ -126,4 +126,7 @@ void dm20_01_work_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_calc_point3);
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_calc_point);
+f32 dm20_01_calc_point(s32 a, s32 b, f32 x, f32 y);
+f32 dm20_01_calc_point(s32 a, s32 b, f32 x, f32 y) {
+    return x + ((f32) b * ((y - x) / (f32) a));
+}
