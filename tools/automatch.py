@@ -39,6 +39,24 @@ def sh(cmd, timeout=600):
     return subprocess.CompletedProcess(cmd, p.returncode, out, err)
 
 
+def typedef_names(s):
+    """Names declared by every `typedef` in C source s: brace-aware (indented or same-line
+    `} Foo;`, nested structs), `typedef struct Tag Foo;`, and function pointers `(*Foo)(...)`."""
+    s = re.sub(r"/\*.*?\*/|//[^\n]*", " ", s, flags=re.S)
+    names = set()
+    for m in re.finditer(r"\btypedef\b", s):
+        i, depth = m.end(), 0
+        while i < len(s) and (depth or s[i] != ";"):
+            depth += {"{": 1, "}": -1}.get(s[i], 0)
+            i += 1
+        decl = re.sub(r"\{.*\}", " ", s[m.end():i], flags=re.S)  # drop the body
+        for part in decl.split(","):  # typedef struct {...} A, *PA;
+            n = re.search(r"\(\s*\*\s*(\w+)\s*\)", part) or re.search(r"(\w+)\s*(?:\[[^\]]*\]\s*)*$", part)
+            if n:
+                names.add(n.group(1))
+    return names
+
+
 def prototypes():
     """name -> declaration, from every src/*.c (first one wins) and include/*.h."""
     decl = {}
@@ -47,13 +65,9 @@ def prototypes():
     # a decl using one makes m2c reject the whole context, so every draft fails as `m2c`
     local = set()
     for f in files:
-        s = open(f).read()
-        local |= set(re.findall(r"^\}\s*(\w+)\s*;", s, re.M))
-        local |= set(re.findall(r"^typedef [^;{}]*?\b(\w+)\s*;", s, re.M))
-        # one-line struct typedefs (set_136DB0.c `typedef struct { ... } FMS_UNK;`)
-        local |= set(re.findall(r"^typedef [^\n{]*\{[^\n}]*\}\s*(\w+)\s*;", s, re.M))
+        local |= typedef_names(open(f).read())
     hdrs = "".join(open(f"include/{h}").read() for h in os.listdir("include") if h.endswith(".h"))
-    local = {t for t in local if not re.search(rf"\b{t}\s*;", hdrs)}
+    local -= typedef_names(hdrs)
     loc = re.compile(rf"\b(?:{'|'.join(sorted(local))})\b") if local else None
     for f in files:
         s = open(f).read()
@@ -1563,14 +1577,20 @@ def cmd_try(a):
     if a.limit:
         jobs = jobs[:a.limit]
     n_jobs = 1 if a.learn else a.jobs  # --learn rewrites PLW.txt: serial only
-    t0, n, hit = time.time(), 0, 0
+    t0, n, hit, per_tu = time.time(), 0, 0, {}
     with multiprocessing.Pool(n_jobs, _worker_init, (a.learn,)) as pool:
         for fn, tu, st, cnt in pool.imap_unordered(_try_job, jobs):
             with open(res, "a") as f:
                 f.write(f"{fn} {tu} {st} {cnt}\n")
             n += 1
             hit += st == "MATCH"
+            t = per_tu.setdefault(tu, [0, 0])
+            t[0], t[1] = t[0] + 1, t[1] + (st == "m2c")
             print(f"[{n}/{len(jobs)} {hit} MATCH {time.time() - t0:.0f}s] {fn:40s} {tu:16s} {cnt:>4s} {st}", flush=True)
+    # s74-s85: a broken shared context made every draft fail as m2c without any error
+    for tu, (total, bad) in sorted(per_tu.items()):
+        if total >= 5 and bad * 2 >= total:
+            print(f"WARNING: {tu}: {bad}/{total} m2c failures; check its context (TU-local types?)", flush=True)
 
 
 def _changed_job(job):
