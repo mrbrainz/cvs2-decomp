@@ -77,7 +77,9 @@ INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_manager_mv);
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", fight_appear);
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", herecome_open);
+extern u8 dcon_free_w[];
+u8 herecome_open(void);
+u8 herecome_open(void) { return ((u8 *)dcon_free_w)[9]; }
 
 void *tk_eff_set(M2C_UNK, M2C_UNK, M2C_UNK *);
 extern s8 FONT_MOVE_END;
