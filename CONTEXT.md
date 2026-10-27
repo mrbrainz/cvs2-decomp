@@ -47,7 +47,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
 | Docs | Operating manual | CONTEXT.md tool-specific notes, docs/parallel-matching.md, docs/HISTORY.md handoff, docs/TECH_DEBT.md | Codex/s87 2026-10-27 | claimed |
-| Match | Matching / automatch | tools/matching.py, tools/test_matching.py, tools/automatch.py, tools/match_worker.py, tools/cmpfn.py, tools/tucmp.py, tools/test_match_isolation.py, try/am_bulk.py, src/*.c applies, tools/failfix.py, tools/plw_fields.py, tools/gen_struct.py, tools/fix_call_args.py, tools/fix_uninit_args.py | Codex/s87 2026-10-27 | claimed |
+| Match | Matching / automatch | tools/matching.py, tools/test_matching.py, tools/automatch.py, tools/match_worker.py, tools/cmpfn.py, tools/tucmp.py, tools/test_match_isolation.py, try/am_bulk.py, src/*.c applies, tools/failfix.py, tools/plw_fields.py, tools/gen_struct.py, tools/fix_call_args.py, tools/fix_uninit_args.py, tools/match_supervisor.py, tools/test_match_supervisor.py | Codex/s87 2026-10-27 | claimed |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
 | Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |
