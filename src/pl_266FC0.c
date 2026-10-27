@@ -49,7 +49,7 @@ void yoke_checker();
 void plxx_lost3();
 void pl_type_changer();
 void pl_r_check();
-s32 pl_mv08();
+void pl_mv08(void *arg0);
 void pl_mv07();
 void pl_to_ochi();
 void pl_mv038();
@@ -62,6 +62,7 @@ void dm_ashi();
 extern u8 dm_bound_tbl[];
 extern s32 dm_vector_tbl[][4];
 
+void sake_atck_set(PLW *wk);
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", player_move);
 
 void pl_main();
@@ -419,10 +420,22 @@ block_6:
 }
 
 void pl_mv07(PLW *wk) {
-    pl_mv08();
+    pl_mv08(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv08);
+extern void (*em_mv8_jmp[])();
+extern void (*pl_mv08_jmp[])();
+void pl_mv08(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0x1DE) = 1;
+    M2C_FIELD(arg0, s8 *, 0x1B5) = 0;
+    M2C_FIELD(arg0, s8 *, 0x192) = 0;
+    if (M2C_FIELD(arg0, s8 *, 0x549) == 0) {
+        pl_mv08_jmp[M2C_FIELD(arg0, s8 *, 1)]();
+        oricom_atck_ck(arg0);
+        return;
+    }
+    em_mv8_jmp[M2C_FIELD(arg0, s8 *, 1)]();
+}
 
 void pl_mv09(PLW *wk) {
     wk->unk_1DE[0] = 1;
@@ -2333,7 +2346,53 @@ void pl_atck_set(PLW *arg0) {
     pl_mv05(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", sake_atck_set);
+void sake_atck_set(PLW *wk) {
+    s8 temp_a2;
+    u8 *temp_a1;
+
+    temp_a2 = wk->unk_548;
+    temp_a1 = &pl_action_flag[temp_a2];
+    *temp_a1 = 1;
+    wk->unk_004 = 1;
+    wk->unk_005 = 0;
+    wk->unk_006 = 0xE;
+    wk->step = 4;
+    if (wk->unk_001 == 7) {
+        pl_sd_stop();
+    }
+    wk->unk_1AA[1] = 0;
+    wk->unk_1DA[0] = 0;
+    wk->unk_1B9[0x14] = 0;
+    wk->unk_153 = 0;
+    wk->unk_194 = 0;
+    wk->unk_1AF = 1;
+    wk->unk_14F[0] = 0;
+    wk->dir = (s8) wk->opp_dir;
+    wk->unk_196[2] = 0;
+    wk->unk_1FB = 0;
+    wk->unk_190[0] = 0;
+    wk->unk_14C = 0;
+    wk->disp_flags = 0;
+    wk->alpha = 1.0f;
+    pl_atck_sub(wk);
+    wk->unk_1B7 = 0;
+    wk->unk_1F8[0] = 0;
+    wk->unk_142 = 2;
+    if (wk->unk_549 == 0) {
+        if (wk->lever_trg & 0x700) {
+            pl_char_set(wk, 0, 0x47);
+        } else {
+            pl_char_set(wk, 0, 0x48);
+        }
+    } else if (Rnd() & 1) {
+        pl_char_set(wk, 0, 0x47);
+    } else {
+        pl_char_set(wk, 0, 0x48);
+    }
+    wk->unk_1AA[1] = 0;
+    wk->unk_1DA[0] = 0;
+    wk->unk_1B9[0x14] = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_jatck_set);
 
