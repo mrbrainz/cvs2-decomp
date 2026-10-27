@@ -10,6 +10,11 @@ import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+
+
+def rescore_match(args, kw):
+    if 'tools/tucmp.py' in args: kw['stdout'].write('tu/f: MATCH\n')
+    return subprocess.CompletedProcess(args, 0)
 import matching as m
 
 
@@ -87,6 +92,21 @@ class QueueTests(unittest.TestCase):
                                      draft_sha256=hashlib.sha256(draft.read_bytes()).hexdigest())
         return root, source, original, draft
 
+    def test_non_match_rescore_skips_gates(self):
+        root, source, original, draft = self.integration_fixture()
+        calls = []
+        def cmd(args, **kw):
+            calls.append(args)
+            if 'tools/tucmp.py' in args: kw['stdout'].write('tu/f: 4 diff lines\n')
+            return subprocess.CompletedProcess(args, 0)
+        fake = SimpleNamespace(_fn_tables=lambda *x: [], _apply_one=lambda *x: draft.read_text())
+        with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'), patch.object(m, 'revision', return_value='abc'), patch.object(m, 'command', side_effect=cmd), patch.dict('sys.modules', automatch=fake):
+            with self.assertRaisesRegex(ValueError, 'not MATCH'):
+                m.integrate(self.q, SimpleNamespace(target='tu/f', owner='codex'))
+        self.assertNotIn(['ninja'], calls)
+        self.assertEqual(source.read_text(), original)
+        with self.q.state() as s: self.assertEqual(s['tasks']['tu/f']['status'], 'submitted')
+
     def test_integration_restores_failed_candidate(self):
         root, source, original, draft = self.integration_fixture()
         ninjas = []
@@ -94,6 +114,7 @@ class QueueTests(unittest.TestCase):
             if args == ['ninja']:
                 ninjas.append(1)
                 if len(ninjas) == 2: raise subprocess.CalledProcessError(1, args)
+            rescore_match(args, kw)
             return subprocess.CompletedProcess(args, 0)
         fake = SimpleNamespace(_fn_tables=lambda *x: [], _apply_one=lambda *x: draft.read_text())
         with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'), patch.object(m, 'revision', return_value='abc'), patch.object(m, 'command', side_effect=cmd), patch.dict('sys.modules', automatch=fake):
@@ -106,7 +127,7 @@ class QueueTests(unittest.TestCase):
     def test_verified_requires_gates_and_blocks_next_integration(self):
         root, source, original, draft = self.integration_fixture()
         fake = SimpleNamespace(_fn_tables=lambda *x: [], _apply_one=lambda *x: draft.read_text())
-        with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'), patch.object(m, 'revision', return_value='abc'), patch.object(m, 'command') as cmd, patch.dict('sys.modules', automatch=fake):
+        with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'), patch.object(m, 'revision', return_value='abc'), patch.object(m, 'command', side_effect=lambda a, **kw: rescore_match(a, kw)) as cmd, patch.dict('sys.modules', automatch=fake):
             m.integrate(self.q, SimpleNamespace(target='tu/f', owner='codex'))
             checks = [c.args[0] for c in cmd.call_args_list]
             self.assertEqual(checks.count(['ninja']), 2)
@@ -122,6 +143,7 @@ class QueueTests(unittest.TestCase):
             if args == ['ninja']:
                 ninjas.append(1)
                 if len(ninjas) >= 2: raise subprocess.CalledProcessError(1, args)
+            rescore_match(args, kw)
             return subprocess.CompletedProcess(args, 0)
         fake = SimpleNamespace(_fn_tables=lambda *x: [], _apply_one=lambda *x: draft.read_text())
         with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'), patch.object(m, 'revision', return_value='abc'), patch.object(m, 'command', side_effect=cmd), patch.dict('sys.modules', automatch=fake):

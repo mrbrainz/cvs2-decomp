@@ -210,16 +210,19 @@ def integrate(q, a):
             raise ValueError('switch-table migration requires a dedicated legacy coordinator; no changes made')
         # Baseline rebuilt now, not inferred from an existing executable.
         logdir = Path(tempfile.mkdtemp(prefix='integration-', dir=q.path))
+        # Re-score against current TU/context, even when original revision is old;
+        # before the gates so a stale candidate skips the baseline build.
+        with (logdir / 'rescore.log').open('w') as log:
+            command([sys.executable, 'tools/tucmp.py', tu, fn, str(draft), '--base', revision()],
+                    stdout=log, stderr=subprocess.STDOUT)
+        if not (logdir / 'rescore.log').read_text().rstrip().endswith(tu + '/' + fn + ': MATCH'):
+            raise ValueError('re-score is not MATCH against current source; see ' + str(logdir / 'rescore.log'))
         def gates(label):
             with (logdir / (label + '.log')).open('w') as log:
                 for args in [['ninja'], [sys.executable, 'tools/check.py', 'build/SLUS_202.46', 'disc/SLUS_202.46'],
                              [sys.executable, 'tools/coverage.py', '--check']]:
                     command(args, stdout=log, stderr=subprocess.STDOUT)
         gates('baseline')
-        # Re-score against current TU/context, even when original revision is old.
-        with (logdir / 'rescore.log').open('w') as log:
-            command([sys.executable, 'tools/tucmp.py', tu, fn, str(draft), '--base', revision()],
-                    stdout=log, stderr=subprocess.STDOUT)
         am.OUT = str(draft.parent)
         new = am._apply_one(original, tu, fn)
         if not new or new.count('INCLUDE_ASM(') != original.count('INCLUDE_ASM(') - 1:
