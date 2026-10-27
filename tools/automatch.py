@@ -1432,7 +1432,8 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
     asm_text = open(asm).read()
     if re.search(r"\bsyscall\b", asm_text):
         return "asm"  # SDK kernel stub: hand-written asm, not compiled C
-    best = None  # (rank, status, code)
+    best = None  # (rank, status, scored code, draft)
+    seen = set()  # drafts already scored: many variants return the input unchanged
     for attempt in range(2 if learn else 1):
         learned = False
         variants = [(True, ""), (False, "")] if PLW_TUS.match(tu) else [(False, "")]
@@ -1469,6 +1470,9 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     if drafts is not None:
                         drafts.append(c)
                         continue
+                    if c in seen:
+                        continue
+                    seen.add(c)
                     st, rank, scored = _score(fn, asm, c)
                     if best is None or rank < best[0]:
                         best = (rank, st, scored, c)
@@ -1478,6 +1482,9 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     drafts.extend(pair_variants(code))
                 if code and drafts is None and best and re.fullmatch(r"diff=[1-4]", best[1]):
                     for c in pair_variants(code):  # s84d: two rewrites together (pl12_nml_p00)
+                        if c in seen:
+                            continue
+                        seen.add(c)
                         st, rank, scored = _score(fn, asm, c)
                         if rank < best[0]:
                             best = (rank, st, scored, c)
