@@ -8,8 +8,9 @@ typedef s8  M2C_UNK8;
 typedef s16 M2C_UNK16;
 typedef s32 M2C_UNK32;
 typedef s64 M2C_UNK64;
-M2C_UNK LoadBinReq(M2C_UNK, s32);
-extern s32 RAM_FREE_WORK_START;
+M2C_UNK LoadBinReq(M2C_UNK, u8 *);
+extern u8 *RAM_FREE_WORK_START;
+s32 LoadBin(s32, u8 *, s32);
 void load_req_win_message();
 
 extern s8 stage_type;
@@ -92,23 +93,31 @@ INCLUDE_ASM("asm/nonmatchings/load_1990A0", load_req_player);
 #define M2C_STORE_VBR(a)
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
-M2C_UNK memcpy(s32, s32, M2C_UNK);
+M2C_UNK memcpy(s32, u8 *, M2C_UNK);
 void load_cpy_player();
 void load_cpy_player(void *arg0) {
     memcpy(M2C_FIELD(arg0, s32 *, 0x54C), RAM_FREE_WORK_START, 0x180000);
 }
 
-INCLUDE_ASM("asm/nonmatchings/load_1990A0", load_feplib);
+s32 load_feplib(void) {
+    return LoadBin(2, RAM_FREE_WORK_START + 0x470000, 1);
+}
 
-INCLUDE_ASM("asm/nonmatchings/load_1990A0", load_win_message);
+void load_win_message(void) {
+    LoadBin(7, RAM_FREE_WORK_START + 0x300000, 1);
+}
 
 void load_req_win_message(void) {
     LoadBinReq(7, RAM_FREE_WORK_START);
 }
 
-INCLUDE_ASM("asm/nonmatchings/load_1990A0", load_demo_message);
+s32 load_demo_message(void) {
+    return LoadBin(6, RAM_FREE_WORK_START + 0x4A9000, 1);
+}
 
-INCLUDE_ASM("asm/nonmatchings/load_1990A0", load_player_edit);
+void load_player_edit(void) {
+    LoadBin(M2C_FIELD(Sys, s8 *, 0x162) + 0x7D, RAM_FREE_WORK_START + 0x5A0000, 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/load_1990A0", demo_face_lr_check);
 

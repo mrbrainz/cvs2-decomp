@@ -1,7 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-s32 dialing_proc();
+s32 dialing_proc(void);
 void internet_connect_00();
 s32 AT_disp(s32);
 void avetcp_terminate();
@@ -75,7 +75,11 @@ void dialing_60(void) {
 
 INCLUDE_ASM("asm/nonmatchings/dialing", dialing_70);
 
-INCLUDE_ASM("asm/nonmatchings/dialing", dialing_proc);
+extern s32 (*dial_jmp_tbl__186[])(void);
+
+s32 dialing_proc(void) {
+    return dial_jmp_tbl__186[(u8)COM_R_No_1]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dialing", disconnect);
 

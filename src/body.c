@@ -39,7 +39,8 @@ M2C_UNK ScrollInit();
 M2C_UNK SerifuInit();
 M2C_UNK edit_player_set(PLW *);
 M2C_UNK fog_set_stage();
-M2C_UNK round_timer_type_set();
+void round_timer_type_set(void);
+void round_timer_set(void);
 void round_work_init();
 void body_init();
 void body_init(void) {
@@ -164,9 +165,17 @@ void round_work_init(void) {
 
 INCLUDE_ASM("asm/nonmatchings/body", body_score_sub);
 
-INCLUDE_ASM("asm/nonmatchings/body", round_timer_set);
+extern M2C_UNK round_timer_tbl;
 
-INCLUDE_ASM("asm/nonmatchings/body", round_timer_type_set);
+void round_timer_set(void) {
+    M2C_FIELD(Sys, s16 *, 0x10E) = *(s16 *)((u8 *)&round_timer_tbl + Sys->unk_033[5] * 2);
+}
+
+extern M2C_UNK round_timer_type_tbl;
+
+void round_timer_type_set(void) {
+    M2C_FIELD(Sys, s16 *, 0x10C) = *(s16 *)((u8 *)&round_timer_type_tbl + Sys->unk_033[6] * 2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/body", round_timer_calc);
 
@@ -234,7 +243,6 @@ s32 game_sort_sub(void) {
     return WorkStackSort();
 }
 
-M2C_UNK round_timer_set();
 void game_round_end_ck();
 void game_round_end_ck(void) {
     s16 temp_v1;
