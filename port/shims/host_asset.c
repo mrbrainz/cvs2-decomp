@@ -48,10 +48,14 @@ int port_load_ptx(const void *buf, size_t len, unsigned *out, int max) {
                    but copy so 32-bit alpha conversion never touches the caller's buffer */
                 unsigned char *tmp = malloc(npx + nclut ? npx + nclut : 1);
                 FLThd thd;
-                memcpy(tmp, b + p, npx + nclut);
-                thd.w = (int16_t)w; thd.h = (int16_t)h; thd.format = fmt; thd.pixels = tmp;
-                hnd = flCreateTextureFromMemory(&thd, 0);
-                free(tmp);
+                if (tmp) {
+                    memcpy(tmp, b + p, npx + nclut);
+                    thd.w = (int16_t)w; thd.h = (int16_t)h; thd.format = fmt; thd.pixels = tmp;
+                    hnd = flCreateTextureFromMemory(&thd, 0);
+                    free(tmp);
+                } else {
+                    fprintf(stderr, "port_load_ptx: picture %u: out of memory\n", i);
+                }
             } else {
                 fprintf(stderr, "port_load_ptx: picture %u: %dx%d not a 32..1024 power of two\n", i, w, h);
             }
@@ -123,10 +127,12 @@ int port_load_pmd(const void *buf, size_t len, PortPmd *m) {
         p += 12;
         if (!need(p, s->n_vtx, 32, len)) goto bad;
         s->vtx = malloc((s->n_vtx + 1) * sizeof *s->vtx);
+        if (!s->vtx) goto bad;
         memcpy(s->vtx, b + p, (size_t)s->n_vtx * 32);
         p += (size_t)s->n_vtx * 32;
         if (!need(p, s->n_tri, 16, len)) goto bad;
         s->tri = malloc((s->n_tri + 1) * sizeof *s->tri);
+        if (!s->tri) goto bad;
         for (j = 0; j < s->n_tri; j++, p += 16) {
             int k;
             for (k = 0; k < 3; k++) {

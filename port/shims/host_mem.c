@@ -29,6 +29,7 @@ static void *fms_block;
 void port_mem_init(unsigned size) {
     free(fms_block);
     fms_block = malloc(size + 0x40);
+    if (!fms_block) { fprintf(stderr, "port_mem_init: cannot allocate %u bytes\n", size + 0x40); abort(); }
     flFMS.mem = (uintptr_t)fms_block; flFMS.align = 0x40;
     flFMS.bottom0 = flFMS.bottom = FMS_ALIGN_UP(flFMS.mem, 0x40);
     flFMS.top0 = flFMS.top = (flFMS.bottom + size) & ~(uintptr_t)0x3F;
