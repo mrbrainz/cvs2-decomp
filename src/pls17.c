@@ -4,10 +4,43 @@
 void pls17_ers();
 void pls17_die();
 
-INCLUDE_ASM("asm/nonmatchings/pls17", pls17_set);
+void efct_set_0027DE20(void *arg0, s8 arg1);
+void efct_set2(void *arg0, s8 arg1);
+void free_set2_0027E340(void *arg0, s8 arg1);
+void free_set3(void *arg0, u8 arg1);
+void efct_set3(void *arg0, s8 arg1);
+void free_set4(void *arg0, s8 arg1);
+void pls17_set(PLW *arg0, s32 arg1);
+void pls17_set(PLW *arg0, s32 arg1) {
+    u32 temp_v1;
+
+    temp_v1 = arg1 & 0xFF;
+    switch (temp_v1) {
+    case 0:
+        free_set2_0027E340(arg0, 0x11);
+        efct_set3(arg0, 0x12);
+        return;
+    case 1:
+        efct_set_0027DE20(arg0, 0x12);
+        return;
+    case 2:
+        free_set2_0027E340(arg0, 0x13);
+        return;
+    case 3:
+        efct_set2(arg0, 0x1C);
+        return;
+    case 4:
+        free_set3(arg0, (arg0->unk_142 + 0x32) & 0xFF);
+        return;
+    case 5:
+        free_set4(arg0, 0x30);
+        /* fallthrough */
+    default:
+        return;
+    }
+}
 
 extern u8 pls17_move[];
-void efct_set_0027DE20(void *arg0, s8 arg1);
 void efct_set_0027DE20(void *arg0, s8 arg1) {
     void *temp_v0;
 
@@ -48,7 +81,6 @@ void pls17_mov(PLW *wk) {
 }
 
 extern u8 pls17_move2[];
-void efct_set2(void *arg0, s8 arg1);
 void efct_set2(void *arg0, s8 arg1) {
     void *temp_v0;
 
@@ -96,7 +128,6 @@ void pls17_mov2(PLW *wk) {
 }
 
 extern u8 pls17_move5[];
-void free_set2_0027E340(void *arg0, s8 arg1);
 void free_set2_0027E340(void *arg0, s8 arg1) {
     void *temp_v0;
 
@@ -124,8 +155,7 @@ void pls17_int3(PLW *wk) {
     wk->disp_flags = (s32) (wk->disp_flags | 0x20);
 }
 
-void free_set3(void *arg0, s8 arg1);
-void free_set3(void *arg0, s8 arg1) {
+void free_set3(void *arg0, u8 arg1) {
     void *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 0, 0));
@@ -142,7 +172,6 @@ void free_set3(void *arg0, s8 arg1) {
 }
 
 extern u8 pls17_move3[];
-void efct_set3(void *arg0, s8 arg1);
 void efct_set3(void *arg0, s8 arg1) {
     void *temp_v0;
 
@@ -160,7 +189,6 @@ void efct_set3(void *arg0, s8 arg1) {
 }
 
 extern u8 pls17_move4[];
-void free_set4(void *arg0, s8 arg1);
 void free_set4(void *arg0, s8 arg1) {
     void *temp_v0;
 
