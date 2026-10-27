@@ -20,6 +20,20 @@ def entry(fileno, disc="disc/PS2"):
         f.seek(off)
         return f.read(size)
 
+def archive_entry(n, idx, disc="disc/PS2"):
+    """Entry idx of AFS0n by archive number (entry() maps archive 0 to AFS02: game file numbers)."""
+    return entry((n << 16) | idx, disc) if n else _read(f"{disc}/AFS00.AFS", idx)
+
+def _read(path, idx):
+    with open(path, "rb") as f:
+        magic, n = struct.unpack("<4sI", f.read(8))
+        if magic != b"AFS\0" or idx >= n:
+            raise ValueError(f"{path}: bad magic or entry {idx} >= {n}")
+        f.seek(8 + idx * 8)
+        off, size = struct.unpack("<II", f.read(8))
+        f.seek(off)
+        return f.read(size)
+
 if __name__ == "__main__":
     if sys.argv[1] == "list":
         with open(f"disc/PS2/AFS{int(sys.argv[2]):02d}.AFS", "rb") as f:

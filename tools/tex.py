@@ -305,7 +305,7 @@ def main(a):
         ids = [int(x, 0) for x in a[3:]] or range(cnt)
         total = fail = 0
         for e in ids:
-            d = afs.entry((n << 16) | e if n != 2 else e)
+            d = afs.archive_entry(n, e)
             for name, img in walk(d, f"afs{n:02d}_{e:03d}"):
                 try:
                     total += export(name, img, a[2])
