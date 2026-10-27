@@ -4,7 +4,49 @@
 void pls10_ers();
 void pls10_die();
 
-INCLUDE_ASM("asm/nonmatchings/pls10", pls10_set);
+void free_set_002797D0(void *arg0, s8 arg1, s32 arg2);
+void efct_set_00279880(s32, s32, s32);
+void pls10_set(void *arg0, s32 arg1);
+void pls10_set(void *arg0, s32 arg1) {
+    u32 temp_v1;
+
+    temp_v1 = arg1 & 0xFF;
+    switch (temp_v1) {
+    case 0:
+        free_set_002797D0(arg0, 7, 0);
+        efct_set_00279880((s32) arg0, 8, 0);
+        return;
+    case 1:
+        free_set_002797D0(arg0, 0xC, 1);
+        return;
+    case 2:
+        free_set_002797D0(arg0, 0xF, 2);
+        return;
+    case 3:
+        efct_set_00279880((s32) arg0, 0x10, 1);
+        return;
+    case 4:
+        free_set_002797D0(arg0, 0x12, 3);
+        return;
+    case 5:
+        free_set_002797D0(arg0, 0x14, 4);
+        return;
+    case 6:
+        free_set_002797D0(arg0, 0xC, 5);
+        return;
+    case 7:
+        free_set_002797D0(arg0, 0xC, 6);
+        return;
+    case 8:
+        free_set_002797D0(arg0, 0xF, 7);
+        return;
+    case 9:
+        free_set_002797D0(arg0, 0xC, 8);
+        /* fallthrough */
+    default:
+        return;
+    }
+}
 
 void exp_fr_set(s32, s32, s32);
 void exp_bk_set(s32, s32, s32);
@@ -271,7 +313,7 @@ void pls10_fr_5_mov(PLW *wk) {
     }
 }
 
-void pls10_set(s32, s32);
+void pls10_set(void *arg0, s32 arg1);
 void pls10_fr_6_mov();
 void pls10_fr_6_mov(void *arg0) {
     s8 temp_a1;
@@ -287,7 +329,7 @@ void pls10_fr_6_mov(void *arg0) {
     if (M2C_FIELD(temp_a2, s8 *, 0xB0) == 0) {
         M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
         M2C_FIELD(arg0, s8 *, 2) = 0;
-        pls10_set((s32) temp_a2, 8);
+        pls10_set((void *) temp_a2, 8);
         return;
     }
     if (Sys->unk_13F[3] == 0) {
