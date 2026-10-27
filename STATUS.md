@@ -134,3 +134,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | sake_atck_set | 0x2711C0 | matched | src/pl_266FC0.c; s85b: prototype hoisted above first use |
 | pls10_set | 0x279660 | matched | src/pls10.c; s85b: free_set_002797D0 proto hoisted; pls10_set proto/caller void * |
 | cmd_236236p_check | 0x293FC0 | matched | src/cmd.c; shared queue round: restore wk/cmd pass-through to command_check; full ELF verified |
+
+| pls17_set | 0x27DD60 | matched | src/pls17.c; free_set3 unsigned byte argument; switch table anon_46_003D07A0 in C; full ELF byte equality |
