@@ -3,10 +3,12 @@
 targets, nop/b/bnez aliases). Usage:
   tools/cmpfn.py asm/nonmatchings/<tu>/<fn>.s <dir>/<fn>.c "-c -O3,p" [-v]
 Runs MWCC with stdin=/dev/null (wibo blocks on an inherited tty stdin)."""
+import shlex
 import re, subprocess, sys
 tgt, src, flags = sys.argv[1], sys.argv[2], sys.argv[3]
-import os
-os.makedirs("build/try", exist_ok=True)  # objects only; sources can live anywhere (e.g. try/)
+import os, tempfile
+scratch = tempfile.mkdtemp(prefix="cmpfn-", dir=os.environ.get("MATCH_SCRATCH"))
+os.makedirs(scratch, exist_ok=True)  # objects only; sources can live anywhere (e.g. try/)
 fn = os.path.splitext(os.path.basename(src))[0]
 def norm(m, ops):
     ops = ops.replace("$", "").replace(" ", "")
@@ -33,18 +35,20 @@ a = []
 for l in open(tgt):
     m = re.match(r"\s+/\*.*?\*/\s+(\S+)\s*(.*)", l)
     if m: a.append(norm(m.group(1), re.sub(r"/\*.*?\*/", "", m.group(2))))
-o = f"build/try/{fn}.o"
-r = subprocess.run(f"MWCIncludes=. .venv/bin/python tools/mwccgap/mwccgap.py {src} {o} --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/wibo-macos --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc {flags} -Iinclude", shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, stdin=subprocess.DEVNULL)
+o = f"{scratch}/{fn}.o"
+r = subprocess.run(f"MWCIncludes=. .venv/bin/python tools/mwccgap/mwccgap.py {shlex.quote(src)} {shlex.quote(o)} --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/wibo-macos --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc {flags} -Iinclude", shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, stdin=subprocess.DEVNULL)
 if r.returncode:  # MWCC's diagnostics on stdout, for callers that repair drafts (automatch.cast_repair)
     print(r.stdout)
     sys.exit(1)
-d = subprocess.run(["mipsel-linux-gnu-objdump", "-d", "-z", "--no-show-raw-insn", "-M", "no-aliases", o], capture_output=True, text=True).stdout
+d = subprocess.run(["mipsel-linux-gnu-objdump", "-d", "-z", "--no-show-raw-insn", "-M", "no-aliases", o], capture_output=True, text=True, check=True).stdout
 b = []
 for l in d.splitlines():
     m = re.match(r"\s+[0-9a-f]+:\s+(\S+)\s*(.*)", l)
     if m:
         ops = re.sub(r"\(([a-z0-9]+)\)", r"(\1)", m.group(2)).split("<")[0].strip()
         b.append(norm(m.group(1), ops))
+if not a or not b:
+    sys.exit("comparison failed: empty disassembly")
 while a and a[-1].strip() == "nop": a.pop()
 while b and b[-1].strip() == "nop": b.pop()
 import difflib
