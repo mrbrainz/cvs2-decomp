@@ -8,7 +8,12 @@ void ne_flash_reset();
 #include "m2c.h"
 void pl_move00();
 
-INCLUDE_ASM("asm/nonmatchings/pl_19DC50", com_load_set);
+extern s8 USER_PL_ID;
+extern u8 com_load_flag[2];
+void com_load_set(s32 arg0);
+void com_load_set(s32 arg0) {
+    com_load_flag[USER_PL_ID] = (s8) arg0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", ret_lobby_init);
 
