@@ -95,10 +95,10 @@ int ADXF_ReadNw(HostAdxf *f, int nsct, void *buf) {
     want = (long)nsct * ADXF_SCT;
     if (f->pos + want > f->size) want = f->size - f->pos;
     if (want < 0) want = 0;
-    fseek(f->fp, f->base + f->pos, SEEK_SET);
-    got = (long)fread(buf, 1, (size_t)want, f->fp);
+    got = fseek(f->fp, f->base + f->pos, SEEK_SET) ? 0 : (long)fread(buf, 1, (size_t)want, f->fp);
     if (got < (long)nsct * ADXF_SCT) memset((char *)buf + got, 0, (size_t)((long)nsct * ADXF_SCT - got));
-    f->pos += (long)nsct * ADXF_SCT;
+    /* stop at EOF; a short read at EOF still reports READEND (CRI behaviour UNVERIFIED) */
+    f->pos = f->pos + (long)nsct * ADXF_SCT > f->size ? f->size : f->pos + (long)nsct * ADXF_SCT;
     f->stat = got == want ? ADXF_STAT_READEND : ADXF_STAT_ERROR;
     return (int)((got + ADXF_SCT - 1) / ADXF_SCT);
 }
