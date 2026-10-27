@@ -165,9 +165,19 @@ calls `finish`. It stops on usage/rate-limit text in a worker log, a legacy Matc
 claim, pending queue work, `--max-errors`, `try/matching/supervisor/STOP`, or after
 `--rounds`. Logs: `try/matching/supervisor/RUN/`. No launchd/cron is installed.
 
+Time and usage bounds: `--duration MIN` and/or `--until HH:MM` set a deadline; no
+round starts with less than `--min-round` seconds (600) left and worker timeouts
+are cut to fit. `--rounds 0` runs rounds until the deadline or usage stop (refused
+with neither). Claude workers log `stream-json`; any `rate_limit_event` whose
+status is not `allowed` stops the run after that round (fires near the limit, not at
+a chosen percent). For a stated 5-hour percentage, `--usage-cmd 'CMD'` must print
+the current percent; it is checked before each round, `--usage-stop` (85) stops,
+and a failing command stops too. No CLI on this machine prints the percent today.
+
 ```sh
 python3 tools/match_supervisor.py --dry-run
 python3 tools/match_supervisor.py --workers 3 --models claude,codex --rounds 2
+python3 tools/match_supervisor.py --workers 2 --models claude --rounds 0 --duration 120
 python3 tools/test_match_supervisor.py   # fake-process tests, no compiler/model
 ```
 

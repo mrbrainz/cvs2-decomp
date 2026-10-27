@@ -82,7 +82,8 @@ class Test(unittest.TestCase):
         self.m.Supervisor.inputs_dirty = lambda self_: self.dirty
         self.commits = []
         def fake_commit(self_, w, tu, fn):
-            self.commits.append((w['target'], w['model'])); self_.accepted.append(w['target']); return True
+            self.commits.append((w['target'], w['model'])); self_.accepted.append(w['target'])
+            self_.mx('finish', w['target'], '--commit', 'fake'); return True
         if commit:
             self.m.Supervisor.commit = fake_commit
         self.dirty = ''
@@ -155,6 +156,54 @@ class Test(unittest.TestCase):
         rc, s, q = self.sup(self.scored('diff=2', 'MATCH', 'diff=5'), '--workers', '1')
         self.assertEqual(q['runs'][-1], 'MATCH')
         self.assertEqual([t for t, _ in self.commits], ['tu/f0'])
+
+    def test_deadline_stops_further_rounds(self):
+        self.queue(6)
+        (self.dir / 'slow.py').write_text('import subprocess, sys, time\ntime.sleep(0.5)\n'
+                                          'subprocess.run([sys.executable, *sys.argv[1:]])')
+        slow = f'{sys.executable} {self.dir / "slow.py"} ' + self.run_cmd().split(' ', 1)[1]
+        rc, s, q = self.sup(slow, '--rounds', '0', '--duration', '0.02', '--min-round', '0')
+        self.assertIn('deadline', s.stop_reason)
+        self.assertGreaterEqual(len(self.commits), 2)
+        self.assertLess(len(self.commits), 6)
+
+    def test_deadline_cuts_worker_timeout(self):
+        self.queue(1)
+        rc, s, q = self.sup(f'{sys.executable} -c "import time; time.sleep(60)"', '--workers', '1',
+                            '--duration', '0.01', '--min-round', '0')
+        self.assertEqual(q['recovered'], ['tu/f0'])
+
+    def test_unbounded_rounds_refused(self):
+        self.queue(1)
+        rc, s, q = self.sup(self.run_cmd(), '--rounds', '0')
+        self.assertEqual(rc, 1)
+        self.assertEqual(q['tasks']['tu/f0']['status'], 'available')
+
+    def test_stream_rate_limit_status_stops(self):
+        self.queue(4)
+        event = json.dumps({'type': 'rate_limit_event', 'rate_limit_info': {'status': 'allowed_warning',
+                                                                           'rateLimitType': 'five_hour'}})
+        (self.dir / 'ev.py').write_text(f'print({event!r})')
+        rc, s, q = self.sup(f'{sys.executable} {self.dir / "ev.py"}', '--rounds', '3')
+        self.assertIn('allowed_warning', s.stop_reason)
+
+    def test_stream_allowed_and_429_text_do_not_stop(self):
+        self.assertIsNone(self.m.limit_reason(
+            '{"type":"rate_limit_event","rate_limit_info":{"status":"allowed"}}\n'
+            '{"type":"assistant","message":"see line 429, rate limit helper"}\n'))
+
+    def test_usage_cmd_threshold(self):
+        self.queue(2)
+        rc, s, q = self.sup(self.run_cmd(), '--usage-cmd', 'echo 91%', '--usage-stop', '85')
+        self.assertIn('91%', s.stop_reason)
+        self.assertEqual(self.commits, [])
+        rc, s, q = self.sup(self.run_cmd(), '--usage-cmd', 'echo 40', '--usage-stop', '85')
+        self.assertEqual(len(self.commits), 2)
+
+    def test_usage_cmd_failure_stops(self):
+        self.queue(1)
+        rc, s, q = self.sup(self.run_cmd(), '--usage-cmd', 'false')
+        self.assertIn('usage check failed', s.stop_reason)
 
     def test_pending_queue_work_blocks_round(self):
         self.q.write_text(json.dumps({'tasks': {'tu/x': {'status': 'verified'}, 'tu/f0': {'status': 'available'}}}))

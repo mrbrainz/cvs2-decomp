@@ -7,10 +7,11 @@ its own process group, waits (with a timeout), recovers claims its own stopped
 workers left unsubmitted, then integrates MATCH submissions serially through the
 runner and commits each verified source path-limited. It never steals claims,
 never kills anything but its own worker groups, and stops on usage/rate-limit
-output, dirty matching inputs, repeated errors, a STOP file or --rounds.
+output, dirty matching inputs, repeated errors, a STOP file, --rounds, the
+--duration/--until deadline, or --usage-stop via --usage-cmd.
 """
 import argparse
-from datetime import datetime
+from datetime import datetime, timedelta
 import json
 import os
 from pathlib import Path
@@ -51,6 +52,37 @@ def include_asm_count():
     return sum(p.read_text(errors='replace').count('INCLUDE_ASM(') for p in (ROOT / 'src').glob('*.c'))
 
 
+def deadline(duration, until):
+    ends = []
+    if duration:
+        ends.append(time.time() + duration * 60)
+    if until:
+        h, m = map(int, until.split(':'))
+        t = datetime.now().replace(hour=h, minute=m, second=0, microsecond=0)
+        ends.append((t if t > datetime.now() else t + timedelta(days=1)).timestamp())
+    return min(ends) if ends else None
+
+
+def limit_reason(text):
+    """Why a worker log says to stop: claude stream-json events, else plain-text tail (codex)."""
+    events = []
+    for line in text.splitlines():
+        if line.startswith('{'):
+            try:
+                events.append(json.loads(line))
+            except ValueError:
+                pass
+    if events:
+        for e in events:
+            info = e.get('rate_limit_info') or {}
+            if e.get('type') == 'rate_limit_event' and info.get('status', 'allowed') != 'allowed':
+                return 'rate limit status %s (%s)' % (info.get('status'), info.get('rateLimitType'))
+            if e.get('type') == 'result' and e.get('is_error') and USAGE.search(str(e.get('result', ''))):
+                return 'usage/rate limit or auth failure'
+        return None
+    return 'usage/rate limit or auth failure' if USAGE.search(text[-4000:]) else None
+
+
 class Supervisor:
     def __init__(self, a):
         self.a = a
@@ -59,6 +91,7 @@ class Supervisor:
         self.logdir = Path(a.log_root or self.queue_dir() / 'supervisor') / self.run_id
         self.stop_reason = None
         self.errors = 0
+        self.deadline = deadline(a.duration, a.until)
 
     # -- runner access -------------------------------------------------
     def mx(self, *args):
@@ -96,7 +129,25 @@ class Supervisor:
         line = next(x for x in (ROOT / 'CONTEXT.md').read_text().splitlines() if '| Match | Matching / automatch |' in x)
         return line.split('|')[-2].strip() != 'free'
 
+    def usage_percent(self):
+        r = subprocess.run(self.a.usage_cmd, shell=True, cwd=ROOT, stdin=subprocess.DEVNULL,
+                           capture_output=True, text=True, timeout=60)
+        m = re.search(r'\d+(\.\d+)?', r.stdout)
+        if r.returncode or not m:
+            raise RuntimeError('usage command gave no percentage: ' + (r.stdout + r.stderr)[-200:])
+        return float(m.group())
+
     def preflight(self):
+        if self.deadline and self.deadline - time.time() < self.a.min_round:
+            return 'deadline reached (%s)' % datetime.fromtimestamp(self.deadline).strftime('%H:%M')
+        if self.a.usage_cmd:
+            try:
+                pct = self.usage_percent()
+            except (RuntimeError, subprocess.TimeoutExpired) as exc:
+                return 'usage check failed, stopping to be safe: %s' % exc
+            self.log('five-hour usage %.0f%% (stop at %.0f%%)' % (pct, self.a.usage_stop))
+            if pct >= self.a.usage_stop:
+                return 'five-hour usage %.0f%% >= %.0f%%' % (pct, self.a.usage_stop)
         if (self.logdir.parent / 'STOP').exists():
             return 'STOP file present at ' + str(self.logdir.parent / 'STOP')
         if self.legacy_claimed():
@@ -111,7 +162,9 @@ class Supervisor:
     # -- workers -------------------------------------------------------
     def command(self, model, prompt, scratch):
         if model == 'claude':
+            # stream-json carries rate_limit_event status (five_hour allowed/...) for the usage stop.
             return ['claude', '-p', prompt, '--model', self.a.claude_model, '--permission-mode', 'acceptEdits',
+                    '--output-format', 'stream-json', '--verbose',
                     '--add-dir', str(scratch),
                     '--allowedTools', 'Read', 'Grep', 'Glob', 'Write', 'Edit',
                     'Bash(python3 tools/matching.py run:*)', 'Bash(python3 tools/matching.py status:*)',
@@ -137,15 +190,18 @@ class Supervisor:
         proc = subprocess.Popen(cmd, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
                                 start_new_session=True)
         self.log(f'spawned {model.split(":")[0]} pid {proc.pid} for {claim["target"]} as {claim["owner"]}')
+        limit = self.a.worker_timeout
+        if self.deadline:
+            limit = max(min(limit, self.deadline - time.time()), 1)
         return dict(proc=proc, log=log, path=scratch / 'worker.log', model=model.split(':')[0], **claim,
-                    start=time.monotonic())
+                    start=time.monotonic(), limit=limit)
 
     def wait(self, workers):
         pending = list(workers)
         while pending:
             for w in list(pending):
                 rc = w['proc'].poll()
-                if rc is None and time.monotonic() - w['start'] > self.a.worker_timeout:
+                if rc is None and time.monotonic() - w['start'] > w['limit']:
                     self.log(f'timeout: stopping own process group {w["proc"].pid} ({w["target"]})')
                     try:
                         os.killpg(w['proc'].pid, signal.SIGTERM)
@@ -161,8 +217,8 @@ class Supervisor:
                     w['log'].close()
                     w['rc'] = rc
                     text = w['path'].read_text(errors='replace')
-                    if USAGE.search(text[-4000:]):
-                        self.stop_reason = self.stop_reason or f'usage/rate limit or auth failure reported by {w["model"]} worker ({w["path"]})'
+                    if why := limit_reason(text):
+                        self.stop_reason = self.stop_reason or f'{why} reported by {w["model"]} worker ({w["path"]})'
                     self.log(f'worker {w["target"]} exited rc {rc}')
                     pending.remove(w)
             if pending:
@@ -289,8 +345,15 @@ class Supervisor:
 
     def main(self):
         self.accepted = []
-        self.log(f'supervisor {self.run_id}: workers {self.a.workers} models {self.models} rounds {self.a.rounds}')
-        for rnd in range(1, self.a.rounds + 1):
+        until = datetime.fromtimestamp(self.deadline).strftime('%H:%M') if self.deadline else 'none'
+        self.log(f'supervisor {self.run_id}: workers {self.a.workers} models {self.models} rounds '
+                 f'{self.a.rounds or "unlimited"} deadline {until}')
+        if not (self.a.rounds or self.deadline or self.a.usage_cmd):
+            self.log('refusing --rounds 0 without --duration, --until or --usage-cmd')
+            return 1
+        rnd = 0
+        while not self.a.rounds or rnd < self.a.rounds:
+            rnd += 1
             if why := self.preflight():
                 self.stop_reason = why
                 break
@@ -310,7 +373,12 @@ def main(argv=None):
     ap.add_argument('--workers', type=int, default=3)
     ap.add_argument('--models', default='claude', help='comma list cycled per worker: claude, codex, or cmd:TEMPLATE')
     ap.add_argument('--claude-model', default='sonnet')
-    ap.add_argument('--rounds', type=int, default=1)
+    ap.add_argument('--rounds', type=int, default=1, help='0 = until --duration/--until/--usage-stop')
+    ap.add_argument('--duration', type=float, help='minutes; no round starts after, workers cut to fit')
+    ap.add_argument('--until', help='HH:MM local; same as --duration, next occurrence')
+    ap.add_argument('--min-round', type=float, default=600, help='seconds left needed to start a round')
+    ap.add_argument('--usage-cmd', help='shell command printing five-hour usage percent, checked per round')
+    ap.add_argument('--usage-stop', type=float, default=85, help='stop when --usage-cmd reports >= this')
     ap.add_argument('--attempts', type=int, default=6, help='scored runs per worker (prompt instruction)')
     ap.add_argument('--worker-timeout', type=float, default=1800)
     ap.add_argument('--poll', type=float, default=5)
