@@ -67,7 +67,12 @@ void type00_mv00(void *a0) {
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type01_move_00291DF0);
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", type01_int_00291E70);
+void pls2f_init_comn();
+void type01_int_00291E70(PLW *wk);
+void type01_int_00291E70(PLW *wk) {
+    pls2f_init_comn((s32) wk, (s32) wk->owner);
+    pls2f_char_set(wk, wk->unk_022);
+}
 
 s32 screen_lr_ck();
 void type01_mov_00291EB0();
@@ -181,7 +186,11 @@ void type02_mv02(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type03_move_002922B0);
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", type03_int_00292330);
+void type03_int_00292330(PLW *wk);
+void type03_int_00292330(PLW *wk) {
+    pls2f_init_comn((s32) wk, (s32) wk->owner);
+    pls2f_char_set(wk, wk->unk_022);
+}
 
 void type03_mov_00292370();
 void type03_mov_00292370(PLW *wk) {
@@ -208,7 +217,11 @@ void type03_mv01(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type04_move_00292420);
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", type04_int_002924A0);
+void type04_int_002924A0(PLW *wk);
+void type04_int_002924A0(PLW *wk) {
+    pls2f_init_comn((s32) wk, (s32) wk->owner);
+    pls2f_char_set(wk, wk->unk_022);
+}
 
 void type04_mov_002924E0(PLW *wk) {
     ef_char_move();
