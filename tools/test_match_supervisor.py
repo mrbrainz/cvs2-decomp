@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Fake-process tests for tools/match_supervisor.py (no compiler, model or real queue)."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+TOOLS = Path(__file__).resolve().parent
+FAKE = r'''
+import json, os, sys, uuid
+p = os.environ['FAKE_QUEUE']; s = json.load(open(p)); a = sys.argv[1:]
+def save(): json.dump(s, open(p, 'w'))
+t = s['tasks']
+if a[0] == 'status': print(json.dumps(t))
+elif a[0] == 'seed': s['seeded'] = s.get('seeded', 0) + 1
+elif a[0] == 'claim':
+    for k, v in t.items():
+        if v['status'] == 'available':
+            v.update(status='claimed', owner=a[2], token=uuid.uuid4().hex); save()
+            print(json.dumps({'target': k, **v})); sys.exit(0)
+    sys.exit('STOP: no available tasks')
+elif a[0] == 'run':
+    v = t[a[1]]; assert v['owner'] == a[3] and v['token'] == a[5]
+    v.update(status='submitted', result=os.environ.get('FAKE_RESULT_' + a[1].split('/')[1], 'MATCH'))
+elif a[0] == 'recover': t[a[1]].update(status='available', owner=None, token=None); s.setdefault('recovered', []).append(a[1])
+elif a[0] == 'integrate':
+    if s.get('busy', 0): s['busy'] -= 1; save(); sys.exit('STOP: integration/context lock busy; retry later')
+    t[a[1]]['status'] = 'verified'; s.setdefault('integrated', []).append(a[1])
+elif a[0] == 'finish': t[a[1]]['status'] = 'integrated'
+save()
+'''
+
+
+class Test(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp(prefix='suptest-'))
+        (self.dir / 'fake.py').write_text(FAKE)
+        self.q = self.dir / 'q.json'
+        os.environ['FAKE_QUEUE'] = str(self.q)
+        os.environ['CVS2_MATCHING'] = str(self.dir / 'fake.py')
+        sys.path.insert(0, str(TOOLS))
+        import importlib, match_supervisor
+        self.m = importlib.reload(match_supervisor)
+
+    def queue(self, n, **extra):
+        self.q.write_text(json.dumps({'tasks': {f'tu/f{i}': {'status': 'available'} for i in range(n)}, **extra}))
+
+    def sup(self, worker, *args, commit=True):
+        a = ['--workers', '2', '--poll', '0.05', '--busy-wait', '0.01', '--log-root', str(self.dir / 'logs'),
+             '--models', 'cmd:' + worker, *args]
+        ap_args = self.m.argparse.ArgumentParser()
+        s = self.m.Supervisor.__new__(self.m.Supervisor)
+        parsed = None
+        orig = self.m.Supervisor.__init__
+        def capture(self_, a_):
+            nonlocal parsed; parsed = self_; orig(self_, a_)
+        self.m.Supervisor.__init__ = capture
+        self.m.Supervisor.legacy_claimed = lambda self_: False
+        self.m.Supervisor.inputs_dirty = lambda self_: self.dirty
+        self.commits = []
+        def fake_commit(self_, w, tu, fn):
+            self.commits.append((w['target'], w['model'])); self_.accepted.append(w['target']); return True
+        if commit:
+            self.m.Supervisor.commit = fake_commit
+        self.dirty = ''
+        try:
+            rc = self.m.main(a)
+        finally:
+            self.m.Supervisor.__init__ = orig
+        return rc, parsed, json.loads(self.q.read_text())
+
+    def run_cmd(self):
+        return f'{sys.executable} {self.dir / "fake.py"} run {{target}} --owner {{owner}} --token {{token}}'
+
+    def test_round_claims_distinct_and_integrates_match(self):
+        self.queue(3)
+        rc, s, q = self.sup(self.run_cmd())
+        self.assertEqual(rc, 0)
+        self.assertEqual(sorted(t for t, _ in self.commits), ['tu/f0', 'tu/f1'])
+        owners = {q['tasks'][t]['owner'] for t in ('tu/f0', 'tu/f1')}
+        self.assertEqual(len(owners), 2)
+        self.assertEqual(q['tasks']['tu/f2']['status'], 'available')
+
+    def test_diff_is_recovered_not_integrated(self):
+        self.queue(2)
+        os.environ['FAKE_RESULT_f1'] = 'diff=3'
+        try:
+            rc, s, q = self.sup(self.run_cmd())
+        finally:
+            del os.environ['FAKE_RESULT_f1']
+        self.assertEqual([t for t, _ in self.commits], ['tu/f0'])
+        self.assertEqual(q['recovered'], ['tu/f1'])
+
+    def test_timeout_kills_own_group_and_recovers(self):
+        self.queue(2)
+        rc, s, q = self.sup(f'{sys.executable} -c "import time; time.sleep(60)"', '--worker-timeout', '0.5')
+        self.assertEqual(sorted(q['recovered']), ['tu/f0', 'tu/f1'])
+        self.assertEqual(self.commits, [])
+
+    def test_usage_limit_stops_after_round(self):
+        self.queue(4)
+        rc, s, q = self.sup(f'{sys.executable} -c "print(\'You have hit your usage limit\')"', '--rounds', '3')
+        self.assertEqual(rc, 1)
+        self.assertIn('usage', s.stop_reason)
+        self.assertEqual(sum(v['status'] == 'available' for v in q['tasks'].values()), 4)
+
+    def test_busy_lock_backs_off_then_integrates(self):
+        self.queue(1, busy=2)
+        rc, s, q = self.sup(self.run_cmd(), '--workers', '1')
+        self.assertEqual(q['integrated'], ['tu/f0'])
+
+    def test_pending_queue_work_blocks_round(self):
+        self.q.write_text(json.dumps({'tasks': {'tu/x': {'status': 'verified'}, 'tu/f0': {'status': 'available'}}}))
+        rc, s, q = self.sup(self.run_cmd())
+        self.assertIn('pending work', s.stop_reason)
+        self.assertEqual(q['tasks']['tu/f0']['status'], 'available')
+
+    def test_dry_run_spawns_nothing(self):
+        self.queue(2)
+        rc, s, q = self.sup(self.run_cmd(), '--dry-run')
+        self.assertEqual(rc, 0)
+        self.assertTrue(all(v['status'] == 'available' for v in q['tasks'].values()))
+
+    def test_stop_file(self):
+        self.queue(2)
+        (self.dir / 'logs').mkdir()
+        (self.dir / 'logs' / 'STOP').write_text('')
+        rc, s, q = self.sup(self.run_cmd())
+        self.assertIn('STOP', s.stop_reason)
+
+    def test_claude_command_blocks_shared_writes(self):
+        s = self.m.Supervisor.__new__(self.m.Supervisor)
+        s.a = self.m.argparse.Namespace(claude_model='sonnet')
+        cmd = s.command('claude', 'p', Path('/tmp/x'))
+        self.assertIn('Edit(src/**)', cmd)
+        self.assertNotIn('Bash(ninja:*)', cmd)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -149,6 +149,31 @@ verification gates. `python3 tools/test_match_isolation.py` remains the real
 compiler/decompiler smoke and protected-file isolation test. Both are required
 when changing queue/isolation behavior; queue unit tests need no compiler inputs.
 
+### Supervisor (unattended bounded rounds)
+
+`tools/match_supervisor.py` is a local coordinator over the same queue. Per round it
+seeds if needed, claims `--workers` distinct targets with unique `sup-RUN-rR-wI-MODEL`
+owners, starts one model process per claim (`--models claude,codex` cycles; claude
+`-p` with Sonnet, shared-path writes denied; codex `exec -s workspace-write`), each in
+its own process group with `--worker-timeout`. After all exit it recovers only its own
+unsubmitted claims (reason + log path), refuses to integrate if matching inputs became
+dirty, then integrates `MATCH` submissions serially (lock-busy backoff), runs
+check_commit, commits `src/TU.c` path-limited with the model's co-author trailer and
+calls `finish`. It stops on usage/rate-limit text in a worker log, a legacy Match
+claim, pending queue work, `--max-errors`, `try/matching/supervisor/STOP`, or after
+`--rounds`. Logs: `try/matching/supervisor/RUN/`. No launchd/cron is installed.
+
+```sh
+python3 tools/match_supervisor.py --dry-run
+python3 tools/match_supervisor.py --workers 3 --models claude,codex --rounds 2
+python3 tools/test_match_supervisor.py   # fake-process tests, no compiler/model
+```
+
+Verified 2026-10-27: 9 fake-process tests (distinct claims, diff recovery, timeout
+group kill, usage stop, busy backoff, pending-work and STOP gates, dry run).
+Real claude/codex worker runs: UNVERIFIED (codex sandbox access to /private/tmp
+and wibo in particular).
+
 ---
 
 # Legacy manual assignment reference
