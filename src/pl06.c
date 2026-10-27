@@ -994,4 +994,8 @@ void pl06_nage_int(PLW *wk) {
     wk->timer2 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_nage_mov);
+extern void (*pl06_nage_mov_tbl__876[2])(PLW *, void *);
+void pl06_nage_mov(PLW *wk);
+void pl06_nage_mov(PLW *wk) {
+    pl06_nage_mov_tbl__876[wk->unk_020](wk, wk->unk_3C0);
+}
