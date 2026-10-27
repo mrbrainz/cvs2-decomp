@@ -1101,6 +1101,7 @@ void dm_sleep(PLW *wk) {
 
 #include "common.h"
 #include "plw.h"
+void pl_dm11(PLW *wk);
 void dm_ranbu(PLW *wk) {
     PLW *temp_a1;
 
@@ -1274,7 +1275,54 @@ void pl_dm10(PLW *wk) {
     pl_dm13(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_dm11);
+void pl_dm12();
+void pl_dm11(PLW *wk) {
+    PLW *temp_s1;
+    u16 temp_v1;
+
+    temp_s1 = wk->opp;
+    if (hit_back_sub(wk, 1) == 1) {
+        wk->step += 1;
+        wk->dir = ((s8) wk->unk_185 ^ 1) & 1;
+        pl_dm12(wk, 1);
+        return;
+    }
+    if (wk->unk_144 < 0) {
+        pl_char_move(wk);
+        return;
+    }
+    if (wk->unk_1A2 != 0) {
+        pl_char_move(wk);
+        return;
+    }
+    if (wk->unk_549 != 0) {
+        if ((u8) temp_s1->unk_196[2] != 0) {
+            wk->unk_1B7 = 1;
+            pl_char_set(wk, 1, 0xF);
+            return;
+        }
+        if ((temp_s1->unk_157 != 0) || (temp_s1->unk_1B7 == 0)) {
+            wk->unk_1B7 = 0;
+            pl_char_set(wk, 1, 0xC);
+            return;
+        }
+        wk->unk_1B7 = 1;
+        pl_char_set(wk, 1, 0xF);
+        return;
+    }
+    temp_v1 = wk->lever2;
+    if (!(temp_v1 & 8)) {
+        pl_char_move(wk);
+        return;
+    }
+    if (!(temp_v1 & 2)) {
+        wk->unk_1B7 = 0;
+        pl_char_set(wk, 1, 0xC);
+        return;
+    }
+    wk->unk_1B7 = 1;
+    pl_char_set(wk, 1, 0xF);
+}
 
 void pl_dm12();
 void pl_dm12(PLW *wk) {
@@ -1315,7 +1363,17 @@ void damage2(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_dm20);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_dm21);
+void pl_dm22();
+void pl_dm21(PLW *wk);
+void pl_dm21(PLW *wk) {
+    wk->unk_1D3 = 0;
+    if ((u8) wk->unk_1DE[2] != 0) {
+        if (hit_back_sub(wk, 1) == 1) {
+            wk->step += 1;
+        }
+    }
+    pl_dm22(wk);
+}
 
 void pl_jump_sub();
 void pl_dm22();
@@ -1645,7 +1703,14 @@ void damage9(PLW *wk) {
     dm9_jmp_tbl__2921[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_dm90);
+void pl_dm90(PLW *wk);
+void pl_dm90(PLW *wk) {
+    if (hit_back_sub(wk, 0) == 1) {
+        wk->step += 1;
+        wk->timer = 0x3C;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_dm91);
 
