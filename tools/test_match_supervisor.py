@@ -219,8 +219,8 @@ class Test(unittest.TestCase):
         s = self.m.Supervisor.__new__(self.m.Supervisor)
         s.a = self.m.argparse.Namespace(**{'usage_stop': 70, 'codex_sessions': str(self.dir / 'codex'),
                                            'claude_start_pct': None, 'claude_pct_per_usd': None,
-                                           'rounds': 1, 'usage_cmd': None, **kw})
-        s.deadline = None
+                                           'rounds': 1, 'usage_cmd': None, 'workers': 2, **kw})
+        s.deadline, s.claude_workers = None, 0
         s.models, s.claude_cost, s.log = ['claude', 'codex'], 0.0, lambda msg: None
         return s
 
@@ -256,6 +256,14 @@ class Test(unittest.TestCase):
         s = self.gate(claude_start_pct=60, claude_pct_per_usd=2.0)
         self.assertIsNone(s.gate_models())
         s.claude_cost = 5.0  # 60 + 5 * 2 = 70
+        self.assertIn('every model', s.gate_models())
+
+    def test_claude_reserve_for_running_round(self):
+        self.rollout(98.0, time.time() + 3600)
+        s = self.gate(claude_start_pct=60, claude_pct_per_usd=2.0)
+        s.claude_cost, s.claude_workers = 2.0, 2  # 60 + (2 + 2 workers * 1.0) * 2 = 68
+        self.assertIsNone(s.gate_models())
+        s.claude_cost = 2.5  # 60 + (2.5 + 2 * 1.25) * 2 = 70
         self.assertIn('every model', s.gate_models())
 
     def test_worker_cost_reads_result_event(self):

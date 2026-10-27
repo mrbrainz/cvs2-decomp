@@ -126,7 +126,7 @@ class Supervisor:
         self.a = a
         self.models = a.models.split(',')
         self.active = list(self.models)  # models still under --usage-stop this round
-        self.claude_cost = 0.0
+        self.claude_cost, self.claude_workers = 0.0, 0  # finished claude workers, for the reserve
         self.run_id = stamp()
         self.logdir = Path(a.log_root or self.queue_dir() / 'supervisor') / self.run_id
         self.stop_reason = None
@@ -182,7 +182,10 @@ class Supervisor:
         if model == 'codex':
             return codex_percent(Path(self.a.codex_sessions).expanduser())
         if model == 'claude' and self.a.claude_start_pct is not None and self.a.claude_pct_per_usd:
-            return self.a.claude_start_pct + self.claude_cost * self.a.claude_pct_per_usd
+            # Cost lands only at worker exit: reserve this round's workers at the average so far.
+            n = self.claude_workers
+            reserve = self.a.workers * self.claude_cost / n if n else 0.0
+            return self.a.claude_start_pct + (self.claude_cost + reserve) * self.a.claude_pct_per_usd
         return None
 
     def unbounded(self):
@@ -300,6 +303,7 @@ class Supervisor:
                     w['rc'] = rc
                     if w['model'] == 'claude':
                         self.claude_cost += worker_cost(w['path'])
+                        self.claude_workers += 1
                     text = w['path'].read_text(errors='replace')
                     if why := limit_reason(text):
                         self.stop_reason = self.stop_reason or f'{why} reported by {w["model"]} worker ({w["path"]})'
