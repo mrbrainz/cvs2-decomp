@@ -18,6 +18,18 @@ ROOT = Path(__file__).resolve().parent.parent
 TARGET = re.compile(r'\w+/\w+\Z')
 
 
+def unmatchable(target):
+    """Reason a target can't be queued, or None. Missing files mean unknown, not excluded."""
+    tu, fn = target.split('/')
+    asm = ROOT / 'asm/nonmatchings' / (target + '.s')
+    if asm.is_file() and asm.read_text(errors='replace').startswith('/* Handwritten function */'):
+        return 'handwritten asm'
+    src = ROOT / 'src' / (tu + '.c')
+    if src.is_file() and not re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', src.read_text()):
+        return 'not INCLUDE_ASM in src/' + tu + '.c'
+    return None
+
+
 def now():
     return datetime.now(timezone.utc).isoformat()
 
@@ -66,9 +78,18 @@ class Queue:
                 if not TARGET.fullmatch(target):
                     raise ValueError('invalid target: ' + target)
                 s['tasks'].setdefault(target, {'status': 'available', 'history': [], 'created': now()})
+            self.exclude(s)
+
+    @staticmethod
+    def exclude(s):
+        for target, task in s['tasks'].items():
+            if task['status'] == 'available' and (reason := unmatchable(target)):
+                task.update(status='excluded', result=reason)
+                task['history'].append({'event': 'excluded', 'time': now(), 'reason': reason})
 
     def claim(self, owner):
         with self.state() as s:
+            self.exclude(s)
             for target, task in s['tasks'].items():
                 if task['status'] == 'available':
                     task.update(status='claimed', owner=owner, token=uuid.uuid4().hex,
@@ -242,6 +263,8 @@ def main():
     p = sub.add_parser('integrate'); p.add_argument('target'); p.add_argument('--owner', required=True)
     p = sub.add_parser('rollback'); p.add_argument('target'); p.add_argument('--expected-owner', required=True); p.add_argument('--reason', required=True)
     p = sub.add_parser('finish'); p.add_argument('target'); p.add_argument('--commit', required=True)
+    p = sub.add_parser('mark-integrated', help='record a target matched outside the runner (legacy Match row)')
+    p.add_argument('target'); p.add_argument('--commit', required=True); p.add_argument('--reason', required=True)
     a = ap.parse_args()
     os.chdir(ROOT)
     queue_path = default_queue()
@@ -251,12 +274,14 @@ def main():
     if a.cmd == 'seed':
         targets = a.targets
         if not targets:
-            rows = command([sys.executable, 'tools/candidates.py', '--game', '--max', '100'], capture_output=True, text=True).stdout.splitlines()
+            rows = command([sys.executable, 'tools/candidates.py', '--game', '--max', '400'], capture_output=True, text=True).stdout.splitlines()
             with q.state() as s: existing = set(s['tasks'])
-            targets = [f'{tu}/{fn}' for _, tu, fn in (r.split() for r in rows) if f'{tu}/{fn}' not in existing][:a.limit]
+            targets = [f'{tu}/{fn}' for _, tu, fn in (r.split() for r in rows) if f'{tu}/{fn}' not in existing and not unmatchable(f'{tu}/{fn}')][:a.limit]
         for t in targets:
             if not TARGET.fullmatch(t) or not (ROOT / 'asm/nonmatchings' / (t + '.s')).is_file():
                 raise ValueError('unknown target: ' + t)
+            if reason := unmatchable(t):
+                raise ValueError(t + ': ' + reason)
         q.add(targets); print('Seeded', len(targets), 'targets')
     elif a.cmd == 'status':
         with q.state() as s:
@@ -286,6 +311,21 @@ def main():
                     raise ValueError('commit does not contain verified source')
                 task.update(status='integrated', commit=a.commit)
                 task['history'].append({'event': 'integrated', 'time': now(), 'commit': a.commit})
+    elif a.cmd == 'mark-integrated':
+        with q.integration():
+            tu, fn = a.target.split('/')
+            command(['git', 'merge-base', '--is-ancestor', a.commit, 'HEAD'])
+            pattern = r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);'
+            def at(rev):
+                return command(['git', 'show', f'{rev}:src/{tu}.c'], capture_output=True, text=True).stdout
+            if re.search(pattern, at(a.commit)) or not re.search(pattern, at(a.commit + '^')):
+                raise ValueError('commit does not replace INCLUDE_ASM for ' + fn)
+            with q.state() as s:
+                task = s['tasks'][a.target]
+                if task['status'] in ('claimed', 'integrating', 'verified'):
+                    raise ValueError('task is ' + task['status'] + '; finish, rollback or recover it first')
+                task.update(status='integrated', commit=a.commit, owner=None, token=None, result='hand-integrated')
+                task['history'].append({'event': 'hand-integrated', 'time': now(), 'commit': a.commit, 'reason': a.reason})
     elif a.cmd == 'rollback':
         with q.integration():
             if legacy_claim(): raise ValueError('legacy Match row is claimed')

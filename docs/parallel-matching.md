@@ -70,6 +70,20 @@ python3 tools/matching.py recover TU/FUNCTION --expected-owner OWNER --reason 'W
 Recovery preserves the previous attempt and invalidates its token. No broad kill,
 lock deletion or age-based takeover is permitted.
 
+`seed` (automatic and exact) refuses handwritten asm (`/* Handwritten function */`)
+and targets whose `src/TU.c` no longer has `INCLUDE_ASM` for them. `seed` and
+`claim` mark such queued `available` tasks `excluded` with the reason.
+
+A target matched outside the runner (legacy Match row, e.g. after a TU re-score
+failure) is recorded with the commit that replaced its `INCLUDE_ASM`:
+
+```sh
+python3 tools/matching.py mark-integrated TU/FUNCTION --commit COMMIT --reason 'why'
+```
+
+It checks the commit is an ancestor of HEAD and removes the `INCLUDE_ASM` in that
+commit; claimed/integrating/verified tasks must be finished or recovered first.
+
 ### Integration by either model
 
 Do not claim the legacy Match row for queue integration: the live exclusive

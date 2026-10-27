@@ -172,6 +172,23 @@ class QueueTests(unittest.TestCase):
                 m.integrate(self.q, SimpleNamespace(target='tu/f', owner='codex'))
         self.assertEqual(source.read_text(), original)
 
+    def test_claim_excludes_handwritten_and_matched(self):
+        root = Path(self.temp.name) / 'repo'
+        (root / 'asm/nonmatchings/tu').mkdir(parents=True)
+        (root / 'src').mkdir()
+        (root / 'asm/nonmatchings/tu/stub.s').write_text('/* Handwritten function */\n')
+        (root / 'asm/nonmatchings/tu/done.s').write_text('glabel done\n')
+        (root / 'asm/nonmatchings/tu/open.s').write_text('glabel open\n')
+        (root / 'src/tu.c').write_text('void done(void) {}\nINCLUDE_ASM("asm/nonmatchings/tu", open);\n')
+        self.q.add(['tu/stub', 'tu/done', 'tu/open'])
+        with patch.object(m, 'ROOT', root):
+            self.assertEqual(self.q.claim('w')['target'], 'tu/open')
+            with self.assertRaisesRegex(ValueError, 'no available'):
+                self.q.claim('w')
+        with self.q.state() as s:
+            self.assertEqual(s['tasks']['tu/stub']['result'], 'handwritten asm')
+            self.assertEqual(s['tasks']['tu/done']['status'], 'excluded')
+
 
 if __name__ == '__main__':
     unittest.main()
