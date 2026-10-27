@@ -53,8 +53,8 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 | Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |
 | Port | Port render/draw | port/shims/host_draw.c, host_render.c, host_tex.c, host_ss.c | – | free |
 | Port | Port 3D | port/shims/host_clay.c, host_motion.c | – | free |
-| Port | Port audio | port/shims/host_snd.c | – | free |
-| Port | Port game slice / build | port/game/, port/tools/, port/Makefile | – | free |
+| Port | Port audio | port/shims/host_snd.c, port/tests/test_host_snd.c | Codex/s87 2026-10-27 | claimed |
+| Port | Port game slice / build | port/game/, port/tools/, port/Makefile | Codex/s87 2026-10-27 | claimed |
 | Port | Static recomp | port/recomp/ (new dir), tools/recomp_*.py, tools/find_files.py | Codex/s87 2026-10-27 | claimed |
 | Data | Assets tools | tools/melt.py, tex.py, snd.py, clay.py, ss.py, em_dump.py, vudis.py, ee_interp.py, docs/assets.md | Codex/s87 2026-10-27 | claimed |
 Set Owner to `model/session name + date`, Status to `claimed`; reset to `–`/`free` when committed. Read-only work needs no claim.
