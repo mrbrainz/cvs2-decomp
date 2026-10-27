@@ -445,7 +445,38 @@ void pl23_sp0(PLW *wk) {
     pl23_sp0_tbl__404[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sp00);
+void pl23_sp00(PLW *wk);
+void pl23_sp00(PLW *wk) {
+    s32 var_v0;
+    u8 temp_v1;
+    PLW *hp_opp = wk->opp;
+
+    wk->step += 1;
+    wk->timer = wk->unk_142 + 1;
+    temp_v1 = wk->unk_142;
+    if (temp_v1 != 2) {
+        var_v0 = 0x10000;
+        switch (temp_v1) {                          /* irregular */
+        case 0:
+            wk->vel_x = 0;
+            break;
+        case 1:
+            wk->vel_x = var_v0;
+            goto block_8;
+        }
+    } else {
+        var_v0 = 0x18000;
+        wk->vel_x = var_v0;
+block_8:;
+    }
+    wk->acc_x = 0;
+    if ((s32) hp_opp->unk_1DD >= 0x12) {
+        wk->unk_196[2] = 1;
+    }
+    super_add(wk, 4);
+    pl_char_set(wk, 2, (s32) wk->unk_142);
+    pl23_se_init(wk);
+}
 
 void pl23_sp01();
 void pl23_sp01(PLW *wk) {
