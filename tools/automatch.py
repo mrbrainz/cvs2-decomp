@@ -1469,16 +1469,18 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
                     if drafts is not None:
                         drafts.append(c)
                         continue
-                    st, rank, c = _score(fn, asm, c)
+                    st, rank, scored = _score(fn, asm, c)
                     if best is None or rank < best[0]:
-                        best = (rank, st, c)
+                        best = (rank, st, scored, c)
                     if st == "MATCH":
                         break
+                if code and drafts is not None:  # retry-changed: pair drafts are candidates too
+                    drafts.extend(pair_variants(code))
                 if code and drafts is None and best and re.fullmatch(r"diff=[1-4]", best[1]):
                     for c in pair_variants(code):  # s84d: two rewrites together (pl12_nml_p00)
-                        st, rank, c = _score(fn, asm, c)
+                        st, rank, scored = _score(fn, asm, c)
                         if rank < best[0]:
-                            best = (rank, st, c)
+                            best = (rank, st, scored, c)
                         if st == "MATCH":
                             break
                 if best and best[1] == "MATCH":
@@ -1493,6 +1495,8 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
         return "ctx"
     if best[2]:
         open(f"{OUT}/{fn}.c", "w").write(best[2])
+        if best[3]:  # pre-score draft (before m2c.h/cast_repair): what retry-changed compares
+            open(f"{OUT}/{fn}.draft", "w").write(best[3])
     return best[1]
 
 
@@ -1562,9 +1566,11 @@ def _changed_job(job):
     except Exception as e:  # re-score: a transient error must not drop fn for good
         print(f"{fn}: {e}", file=sys.stderr, flush=True)
         return fn, True
-    p = f"{OUT}/{fn}.c"
+    p = f"{OUT}/{fn}.draft"  # pre-score draft; older runs only saved the scored {fn}.c
+    if not os.path.exists(p):
+        p = f"{OUT}/{fn}.c"
     saved = open(p).read() if os.path.exists(p) else None
-    return fn, saved not in drafts
+    return fn, saved not in drafts and saved not in {_need_m2c_h(d) for d in drafts if d}
 
 
 def _progress(what, it, total, every=200):
