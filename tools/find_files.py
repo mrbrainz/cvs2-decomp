@@ -16,7 +16,7 @@ relocations. See NOTES.md "File boundaries" for the evidence.
 Usage: find_files.py <ELF> [-v] [--yaml]
   prints "start name nfuncs", or with --yaml rewrites the .text subsegments of
   config/cvs2.yaml in place."""
-import bisect, collections, re, struct, sys
+import bisect, collections, os, re, struct, sys
 sys.path.insert(0, __import__("os").path.dirname(__file__))
 from elf_syms import read_syms
 
@@ -178,8 +178,13 @@ def main():
         out += [f"      - [0x{off(a):X}, c, {name}]  # {n} funcs" for a, name, n in files]
         path = "config/cvs2.yaml"
         y = open(path).read().split("\n")
-        i = next(k for k, l in enumerate(y) if "# .text: one c file" in l)
-        j = next(k for k, l in enumerate(y) if ", bin, vutext]" in l)
+        def marker(text):
+            k = next((k for k, l in enumerate(y) if text in l), None)
+            if k is None:
+                sys.exit(f"find_files: marker {text!r} not found in {path}; nothing written")
+            return k
+        i = marker("# .text: one c file")
+        j = marker(", bin, vutext]")
         out.append(y[j])  # vutext
         out.append("      # data sections: one asm file per TU and section (generated)")
         for sec, start, name, n in data_segs:
@@ -187,13 +192,16 @@ def main():
                 out.append(f"      - {{ start: 0x2F1F80, type: {sec}, vram: 0x{start:X}, name: {name} }}  # {n} syms")
             else:
                 out.append(f"      - [0x{off(start):X}, {sec}, {name}]  # {n} syms")
-        e = next(k for k, l in enumerate(y) if "elf_tail]" in l)
+        e = marker("elf_tail]")
         while not y[e - 1].startswith("      - "):
             e -= 1
         while y[e - 1].startswith("      "):  # drop the old data subsegments
             e -= 1
-        k = next(k for k, l in enumerate(y) if "elf_tail]" in l)
-        open(path, "w").write("\n".join(y[:i] + out + y[k:]))
+        k = marker("elf_tail]")
+        tmp = path + ".tmp"  # atomic: a crash never leaves a truncated shared config
+        with open(tmp, "w") as f:
+            f.write("\n".join(y[:i] + out + y[k:]))
+        os.replace(tmp, path)
     else:
         for a, name, n in files:
             print(f"{a:08X} {name} {n}")
