@@ -52,7 +52,26 @@ void enemy_read(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_taiki);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", taiki_reset);
+extern s32 a0;
+s16 a0_read();
+void taiki_reset(void *arg0);
+void taiki_reset(void *arg0) {
+    s32 temp_v0;
+    s32 temp_v1;
+
+    M2C_FIELD(arg0, s8 *, 0x4AD) = 0;
+    M2C_FIELD(arg0, s8 *, 0x4B1) = 0;
+    temp_v1 = M2C_FIELD(M2C_FIELD(arg0, void **, 0xA0), s32 *, 0x20);
+    a0 = temp_v1 + *(s32 *)(temp_v1 + (M2C_FIELD(arg0, u8 *, 0x495) * 4));
+    a0_work_clear();
+    M2C_FIELD(arg0, s16 *, 0x496) = a0_read(2);
+    a0_work_calc(2);
+    temp_v0 = a0_adrs_ret();
+    M2C_FIELD(arg0, s32 *, 0x4B4) = temp_v0;
+    M2C_FIELD(arg0, s32 *, 0x4C8) = temp_v0;
+    M2C_FIELD(arg0, s8 *, 0x4A5) = 0;
+    M2C_FIELD(arg0, s8 *, 0x4B2) = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_atack);
 
@@ -1836,7 +1855,7 @@ void em_read(PLW *wk);
 void error_to_taiki(void *arg0, s8 arg1);
 void error_to_taiki(void *arg0, s8 arg1) {
     em_err_w[M2C_FIELD(arg0, s8 *, 0x548)] = arg1;
-    taiki_reset();
+    taiki_reset(arg0);
     M2C_FIELD(arg0, s32 *, 0x4C4) = (s32) M2C_FIELD(arg0, s32 *, 0x4B4);
     em_read(arg0);
     em_move(arg0);
