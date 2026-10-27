@@ -16,7 +16,13 @@ INCLUDE_ASM("asm/nonmatchings/ar", AR_load_texture_once_memory);
 
 INCLUDE_ASM("asm/nonmatchings/ar", AR_load_texture_from_memory);
 
-INCLUDE_ASM("asm/nonmatchings/ar", AR_material_work_start);
+extern u8 MaterialWork[];
+extern s32 MaterialWorkPtr;
+void AR_material_work_start(void);
+void AR_material_work_start(void) {
+    MaterialWorkPtr = 0;
+    memset(MaterialWork, 0, 0xF700);
+}
 
 extern u8 MaterialWork[0xF700];
 extern s32 MaterialWorkPtr;
