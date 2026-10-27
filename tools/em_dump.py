@@ -85,7 +85,7 @@ def special_gates(ch):
     n = int(count[1], 0) if count else max(SP, default=-1) + 1
 
     def trace(start, special_id):
-        answers = []
+        answers, total = [], [20000]  # global step cap: per-path budgets alone grow per branch
         def run(pc, regs, conditions, budget):
             def val(x):
                 return 0 if x == "$zero" else regs[x] if x.startswith("$") else int(x, 0)
@@ -113,6 +113,8 @@ def special_gates(ch):
                 else: raise ValueError(op)
             while budget:
                 budget -= 1
+                total[0] -= 1
+                if total[0] < 0: raise ValueError("trace path limit")
                 op, a = code[pc]
                 if op == "jr":
                     step(pc + 4)
