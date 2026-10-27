@@ -3,7 +3,7 @@
 Read this first. It is tool-neutral: Claude Code, other LLM agents and humans follow the same rules. Keep it short. Per-session detail goes in docs/HISTORY.md, not here.
 
 ## Start here
-1. Read this file, then NOTES.md for the area you work on (build, compiler, splat, automatch). Mechanics: docs/mechanics.md, character data: docs/chardata.md, assets: docs/assets.md, port: port/README.md + port/FLIB.md + port/READINESS.md.
+1. Read this file, then NOTES.md for the area you work on (build, compiler, splat, automatch). Mechanics: docs/mechanics.md, character data: docs/chardata.md, assets: docs/assets.md, port: port/README.md + port/FLIB.md + port/READINESS.md. Known tech debt: docs/TECH_DEBT.md (add what you find; instructions inside).
 2. Check the **Ownership** table. Claim a row before editing; don't edit files another row owns.
 3. Know what "done" means: see **Verify**.
 4. End with the **Handoff template** (append to docs/HISTORY.md, update **Status** here).
@@ -46,7 +46,7 @@ Personal study decompilation of **Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246)** fr
 ## Ownership (claim before editing; one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | CONTEXT.md tool-specific notes, docs/parallel-matching.md, docs/HISTORY.md handoff | Claude Opus 5.5 tech-debt file 2026-10-27 | claimed |
+| Docs | Operating manual | CONTEXT.md tool-specific notes, docs/parallel-matching.md, docs/HISTORY.md handoff | – | free |
 | Match | Matching / automatch | tools/matching.py, tools/test_matching.py, tools/automatch.py, tools/match_worker.py, tools/cmpfn.py, tools/tucmp.py, tools/test_match_isolation.py, try/am_bulk.py, src/*.c applies, tools/failfix.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (main/coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
