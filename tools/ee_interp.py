@@ -4,7 +4,7 @@ NOT a PS2 emulator: no COP0/COP1/VU/MMI beyond scalar moves, no DMA/IRQ.
 Loads disc/SLUS_202.46 PT_LOAD segments at runtime (never embeds ELF bytes),
 gp = 0x3F7C70, a synthetic PLW at W = 0x1000000 (CHAR_DATA at W+0x2000, script at
 W+0x1000). Only functions passed to CPU.allow() may execute; anything else must be
-a hook (stub) or the run asserts. Every result is conditional on those stubs.
+a hook (stub) or the run raises an error. Every result is conditional on those stubs.
 Writes inside the PLW are logged (pc, offset, size, old, new); hooked calls are logged.
 
 python3 -I tools/ee_interp.py  -> session 43 attack-word / op 0223 experiment as JSON
@@ -12,6 +12,12 @@ python3 -I tools/ee_interp.py  -> session 43 attack-word / op 0223 experiment as
 """
 import struct,re,json
 from pathlib import Path
+def _require(condition, message):
+    """Keep safety/format checks active under python -O."""
+    if not condition:
+        raise RuntimeError(message)
+
+
 def load_inputs():
  """Load local RE inputs on first CPU use, rather than during import."""
  if 'base' in globals(): return
@@ -41,10 +47,10 @@ class CPU:
   self.m=bytearray(base); self.r=[0]*32; self.r[28]=GP; self.r[29]=0x1f00000
   self.writes=[]; self.calls=[]; self.pc=0; self.hooks={}; self.allowed=set(); self.steps=0
  def get(self,a,n):
-  assert 0<=a<=len(self.m)-n,hex(a)
+  _require(0<=a<=len(self.m)-n, hex(a))
   return int.from_bytes(self.m[a:a+n],'little')
  def put(self,a,n,v):
-  assert 0<=a<=len(self.m)-n,hex(a)
+  _require(0<=a<=len(self.m)-n, hex(a))
   old=self.get(a,n); v&=(1<<(n*8))-1; self.m[a:a+n]=v.to_bytes(n,'little')
   if W<=a<W+0x600: self.writes.append((hex(self.pc),hex(a-W),n,old,v))
  def allow(self,*names):
@@ -54,13 +60,13 @@ class CPU:
   for i,v in enumerate(args): self.r[4+i]=v
   self.r[31]=SENT; self.pc=syms[name][0]; start=self.steps
   while self.pc!=SENT:
-   assert self.steps-start<30000,('limit',name,hex(self.pc))
+   _require(self.steps-start<30000, ('limit',name,hex(self.pc)))
    if self.pc in self.hooks:
     self.calls.append((hex(self.pc),self.r[4],self.r[5],self.r[6])); self.hooks[self.pc](self); self.pc=self.r[31]; continue
    self.step()
   return self.r[2]
  def step(self,delay=False):
-  p=self.pc; assert p in self.allowed,('unallowed',hex(p))
+  p=self.pc; _require(p in self.allowed, ('unallowed',hex(p)))
   w=self.get(p,4); self.steps+=1
   op=w>>26; rs=w>>21&31; rt=w>>16&31; rd=w>>11&31; sh=w>>6&31; f=w&63; im=w&65535; si=sx(im,16); r=self.r
   target=None; likely=False; take=False
@@ -81,7 +87,7 @@ class CPU:
     if (r[rt]==0)==(f==0xa):setr(rd,r[rs])
    else:raise AssertionError((hex(p),hex(w),'special'))
   elif op==0x1c:
-   assert f==0x28 and sh==0x18 and (rs==0 or rt==0),(hex(p),hex(w),'not scalar move')
+   _require(f==0x28 and sh==0x18 and (rs==0 or rt==0), (hex(p),hex(w),'not scalar move'))
    setr(rd,r[rs]|r[rt])
   elif op in (2,3):
    target=((p+4)&0xf0000000)|((w&0x3ffffff)<<2);take=True
@@ -89,7 +95,7 @@ class CPU:
   elif op in (1,4,5,6,7,0x14,0x15,0x16,0x17):
    target=p+4+(si<<2);likely=op in (0x14,0x15,0x16,0x17)
    if op==1:
-    assert rt in (0,1,2,3);likely=rt>=2;take=(sx(r[rs],64)>=0) if rt&1 else (sx(r[rs],64)<0)
+    _require(rt in (0,1,2,3), 'validation failed');likely=rt>=2;take=(sx(r[rs],64)>=0) if rt&1 else (sx(r[rs],64)<0)
    else:M=(1<<64)-1;take={4:lambda:r[rs]&M==r[rt]&M,5:lambda:r[rs]&M!=r[rt]&M,6:lambda:sx(r[rs],64)<=0,7:lambda:sx(r[rs],64)>0,0x14:lambda:r[rs]&M==r[rt]&M,0x15:lambda:r[rs]&M!=r[rt]&M,0x16:lambda:sx(r[rs],64)<=0,0x17:lambda:sx(r[rs],64)>0}[op]()  # GPRs are 128-bit: compare the low 64
   elif op in (8,9,0xa,0xb,0xc,0xd,0xe,0xf):
    setr(rt,{0xe:lambda:r[rs]^im,9:lambda:sx((r[rs]+si)&0xffffffff,32),8:lambda:sx((r[rs]+si)&0xffffffff,32),0xa:lambda:int(sx(r[rs],64)<si),0xb:lambda:int((r[rs]&((1<<64)-1))<(si&((1<<64)-1))),0xc:lambda:r[rs]&im,0xd:lambda:r[rs]|im,0xf:lambda:sx(im<<16,32)}[op]())
@@ -101,7 +107,7 @@ class CPU:
     v=self.get(a,n);setr(rt,sx(v,n*8) if op in (0x20,0x21,0x23) else v)
   else:raise AssertionError((hex(p),hex(w),'opcode'))
   if target is not None:
-   assert not delay,'branch in delay slot'
+   _require(not delay, 'branch in delay slot')
    if take or not likely:self.pc=p+4;self.step(True)
    self.pc=target if take else p+8
   else:self.pc=p+4

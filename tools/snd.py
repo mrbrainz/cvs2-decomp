@@ -23,6 +23,12 @@ import afs
 
 VAG_COEF = [(0, 0), (60, 0), (115, -52), (98, -55), (122, -60)]
 
+def _require(condition, message):
+    """Keep safety/format checks active under python -O."""
+    if not condition:
+        raise ValueError(message)
+
+
 def decode_vag(bd, off, end=None):
     """PS-ADPCM: 16-byte frames (shift|filter<<4, flags, 14 data bytes = 28 samples).
     Stops at the flag-1 (end) frame or at `end`."""
@@ -60,7 +66,7 @@ def hd_vags(hd):
     """[(bd_offset, rate, loop)] from the HD Vagi chunk."""
     head = hd.find(b"IECSdaeH")
     vagi_off, = struct.unpack_from("<I", hd, head + 0x20)
-    assert hd[vagi_off:vagi_off + 8] == b"IECSigaV", hd[vagi_off:vagi_off + 8]
+    _require(hd[vagi_off:vagi_off + 8] == b"IECSigaV", hd[vagi_off:vagi_off + 8])
     n, = struct.unpack_from("<I", hd, vagi_off + 12)
     offs = struct.unpack_from(f"<{n + 1}I", hd, vagi_off + 16)
     return [struct.unpack_from("<IHB", hd, vagi_off + o) for o in offs]
@@ -85,9 +91,9 @@ def raw_entry(n, e, disc="disc/PS2"):
 
 # ---------------------------------------------------------------- ADX (CRI, AFS00)
 def decode_adx(d):
-    assert d[0] == 0x80
+    _require(d[0] == 0x80, 'validation failed')
     off, enc, bsize, bits, ch, rate, total, hp = struct.unpack_from(">HBBBBIIH", d, 2)
-    assert enc == 3 and bsize == 18 and bits == 4, (enc, bsize, bits)
+    _require(enc == 3 and bsize == 18 and bits == 4, (enc, bsize, bits))
     a = math.sqrt(2) - math.cos(2 * math.pi * hp / rate)
     b = math.sqrt(2) - 1
     c = (a - math.sqrt((a + b) * (a - b))) / b

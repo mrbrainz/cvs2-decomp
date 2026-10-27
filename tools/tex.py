@@ -29,6 +29,12 @@ sys.path.insert(0, os.path.dirname(__file__))
 import melt as _melt
 
 # ---------------------------------------------------------------- PNG writer
+def _require(condition, message):
+    """Keep safety/format checks active under python -O."""
+    if not condition:
+        raise ValueError(message)
+
+
 def write_png(path, w, h, rgba):
     raw = b"".join(b"\0" + rgba[y * w * 4:(y + 1) * w * 4] for y in range(h))
     def chunk(t, d):
@@ -52,7 +58,7 @@ def color(d, o, bpp):
 # ---------------------------------------------------------------- TIM2
 def tim2_pictures(d):
     """Yield (width, height, rgba bytes, info str) for each picture."""
-    assert d[:4] == b"TIM2", d[:4]
+    _require(d[:4] == b"TIM2", d[:4])
     ver, fmt, n = struct.unpack_from("<BBH", d, 4)
     p = 0x80 if fmt else 0x10
     for i in range(n):
@@ -87,7 +93,7 @@ def tim2_pictures(d):
 
 def tim2_thd(d):
     """Yield (w, h, format, pixels, clut) per picture in thd form (see PTX above)."""
-    assert d[:4] == b"TIM2", d[:4]
+    _require(d[:4] == b"TIM2", d[:4])
     ver, fmt, n = struct.unpack_from("<BBH", d, 4)
     p = 0x80 if fmt else 0x10
     for i in range(n):
@@ -131,7 +137,7 @@ def thd_pictures(img):
 
 # ---------------------------------------------------------------- Softimage PIC
 def pic_image(d):
-    assert struct.unpack_from(">I", d)[0] == 0x5380F634
+    _require(struct.unpack_from(">I", d)[0] == 0x5380F634, 'validation failed')
     w, h = struct.unpack_from(">HH", d, 0x5C)
     p, packets = 0x68, []
     while True:
@@ -168,7 +174,7 @@ def pic_image(d):
 def bmp_image(d):
     off, = struct.unpack_from("<I", d, 10)
     w, h, _, bpp = struct.unpack_from("<iiHH", d, 0x12)
-    assert bpp == 24, bpp
+    _require(bpp == 24, bpp)
     stride = (w * 3 + 3) & ~3
     out = bytearray()
     for y in range(abs(h)):
@@ -322,7 +328,7 @@ def main(a):
     elif a[0] == "swizzle-test":
         import random
         buf = bytes(random.randrange(256) for _ in range(64 * 32))
-        assert unswizzle8(swizzle8(buf, 64, 32), 64, 32) == buf
+        _require(unswizzle8(swizzle8(buf, 64, 32), 64, 32) == buf, 'validation failed')
         print("ok")
 
 if __name__ == "__main__":

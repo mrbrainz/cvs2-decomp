@@ -9,12 +9,18 @@ Usage: afs.py list <n>              entries of AFS0n
        afs.py get <fileno> <out>    write one entry (fileno as in the ELF tables)"""
 import struct, sys
 
+def _require(condition, message):
+    """Keep safety/format checks active under python -O."""
+    if not condition:
+        raise ValueError(message)
+
+
 def entry(fileno, disc="disc/PS2"):
     afs, idx = fileno >> 16, fileno & 0xFFFF
     afs = afs or 2
     with open(f"{disc}/AFS{afs:02d}.AFS", "rb") as f:
         magic, n = struct.unpack("<4sI", f.read(8))
-        assert magic == b"AFS\0" and idx < n, (magic, idx, n)
+        _require(magic == b"AFS\0" and 0 <= idx < n, (magic, idx, n))
         f.seek(8 + idx * 8)
         off, size = struct.unpack("<II", f.read(8))
         f.seek(off)
