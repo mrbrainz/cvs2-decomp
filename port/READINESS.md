@@ -1032,3 +1032,18 @@ TitleLogoDispInit and advances Sys+2.
   5 1 0 from t+47 (flip ~701) to the end, i.e. demo_wait00 ran (TitleLogoDispInit
   called) and demo_wait01 runs each frame. Raw pad 0x0008 = Start ->
   Psw 0x8000 inferred from that state change. What is drawn is UNVERIFIED (no image output).
+
+Session 84r3 (2026-10-27): **second Start leaves the title for the main menu
+(Sys+0 = 3).** demo_wait01 0x2D65xx advances on a Start edge (Psw+2|Psw+12
+bit 0x8000; src/demo.c), fades and resets; main then switches Sys+0 1 -> 3
+and runs cs_main_menu (JALR 0x151DE4 through cs_main_menu_jmp__66 0x381950)
+with cs_menu_move (JR 0x153458 through cs_menu_move_jp__432 0x3819D0).
+- INDIRECT +20: both menu tables in full from the ELF, plus loop targets
+  draw_dm23 0x1789E0 (0x2D7C04) and cs_menu_move 0x153440 (0x2D8130).
+- 1367 guest bodies, 13 boundary forwarders.
+- Probe (200 s, CVS2_PROBE_PAD=150:4000:4,700:0008:6,900:0008:6, disc ELF):
+  make exit 2, probe exit 4, 1608 flips, no missing target. Sys samples:
+  1 5 1 0 (title, flip 702), 1 5 2 0 (flip 910), 3 2 0 0 (flip 922),
+  3 3 0 0 (flip 960) to the end. Which menu screen Sys 3/3 is, and what is
+  drawn, UNVERIFIED. The pad script counts flips, not seconds: a loaded host
+  managed only 666 flips in 100 s and never pressed Start, so use >= 200 s.
