@@ -18,6 +18,12 @@ def read_syms(path):
                 yield name, v, sz, info & 15, info >> 4, shn
 
 if __name__ == "__main__":
+    import os
+    # Bootstrap only: symbol_addrs.txt is hand-curated after this, so never append to or
+    # overwrite an existing file (appending per line duplicated every rerun).
+    if os.path.exists(sys.argv[2]):
+        sys.exit(f"elf_syms: {sys.argv[2]} exists; write to a new file and merge by hand")
+    out = open(sys.argv[2], "w")
     seen = {}
     for name, v, sz, t, bind, shn in read_syms(sys.argv[1]):
         if t not in (1, 2) or not name or shn == 0:
@@ -32,4 +38,5 @@ if __name__ == "__main__":
             name = f"{name}_{v:08X}"
         seen[name.lower()] = v
         size = f" size:0x{sz:X}" if sz else ""
-        print(f"{name} = 0x{v:08X}; //" + (f" type:{kind}" if kind else "") + f"{size}", file=open(sys.argv[2], "a"))
+        print(f"{name} = 0x{v:08X}; //" + (f" type:{kind}" if kind else "") + f"{size}", file=out)
+    out.close()
