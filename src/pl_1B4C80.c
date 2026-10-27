@@ -39,7 +39,12 @@ INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", rs_sel_end);
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_exit);
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_select_grv_sub);
+extern u8 SelectWork[];
+extern void (*pl_sel_grv_sub_jmp__471[])(PLW *);
+void pl_select_grv_sub(PLW *wk);
+void pl_select_grv_sub(PLW *wk) {
+    pl_sel_grv_sub_jmp__471[(SelectWork + 4)[wk->unk_548]](wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_grv_ck);
 
