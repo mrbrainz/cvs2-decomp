@@ -58,7 +58,16 @@ void pl0c_appear(PLW *wk) {
     pl0c_appear_tbl__66[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_appear0);
+void pl0c_appear0(PLW *wk);
+void pl0c_appear0(PLW *wk) {
+    if (wk->unk_548 == Sys->unk_03B[0xD6]) {
+        pl_to_normal();
+        return;
+    }
+    wk->step += 1;
+    pl0c_eff_set(wk, 0);
+    pl_char_set(wk, 0, 0x24);
+}
 
 void pl0c_appear1();
 void pl0c_appear1(PLW *wk) {
