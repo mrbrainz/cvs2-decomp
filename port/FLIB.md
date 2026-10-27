@@ -863,6 +863,53 @@ Session 33 follow-up (2026-10-25; investigation only):
   arms skip-at-current-PC on breakpoint pauses; SaveState.cpp PostLoadPrep resets
   skip state. This is relevant source evidence, NOT an explanation proven for
   the old 0x102590 bypass. SDK rewind harness remains retired. Docs-only checks.
+  Session 80c padded exact offset-6 SDL validation (2026-10-26..27,
+  claim 5ccd4d5): user-assisted dialogs bypassed the custom-pane input blocker;
+  reliable autonomous pane control was NOT recovered. Broad Edit 0x36B080/size
+  0x14E0C and descriptor Edit 0x37F560/size 0x92C independently confirmed
+  Enable/Write/Log on, Read/Change off, empty condition. Disabled Enable only
+  in each, AX=0 before OK. Padded Edit 0x37F550/size 0x950 confirmed initially
+  disabled with those same memory flags; enabled via AX=1 and OK. Its range
+  is [0x37F550,0x37FEA0). These were the only overlapping descriptor monitors
+  enabled/disabled for attribution; orphan A/B do not overlap the test interval.
+  Created enabled Execute guards, empty conditions, at 0x1359E4/0x135A00.
+  Run from 0x1359EC stopped on original NOP 0x1359E4. Temporarily disabled
+  E4 through inspected Edit; Resume stopped on original 0x135A00. Re-enabled
+  E4, then followed normal game execution back to E4 (no PC rewind). Existing
+  dequeue/selection/insertion and VIF1 monitors caused intervening pauses, not
+  a queue-provenance study. Inspected VIF1 0x10009000/size 0x34 (Write/Log on,
+  Read/Change off, empty condition), insertion 0x123874 and selection 0x12A130
+  (enabled Execute, empty conditions); temporarily disabled Enable on those
+  three only. Dequeue/orphan A/B untouched. Fresh E4 stop: at=0x460000,
+  t0=0x80, upper lanes zero. Boundary [0x37FE80,0x37FE90) inspected there.
+  User opened each Assemble dialog; patched only the six verified original NOPs:
+  D4 LUI at,0x38; D8 ADDIU at,at,-0x178; DC LDL t0,6(at);
+  E0 SDL t0,6(at); E4 LUI at,0x46; E8 ADDIU t0,zero,0x80.
+  Each exact address/encoding was confirmed in a settled screenshot before Run.
+  One controlled trial: Resume from E4 followed the existing wait-loop branch
+  and stopped PRE-STORE at 0x1359E0, at=0x37FE88. Resume then stopped at
+  validated successor 0x1359E4; settled t0 low64=0x0000004300000080,
+  upper64=0. Nominal 0x37FE8E is inside padded range but outside original
+  descriptor nominal range; SDL writes [0x37FE88,0x37FE8F). Thus exact padded
+  offset-6 stop/Resume coverage PASSED for this single debugger-injected,
+  same-value trial. This proves neither general width/alias coverage nor a
+  game writer, executed shader owner, queue slot or submission provenance.
+  Two Step Into actions restored scratch registers and reached 0x1359EC;
+  settled at=0x460000/t0=0x80, upper lanes zero. Boundary RAM matched before
+  and after. User restored all six original NOPs; independently verified all
+  six words as zero. User reported batch cleanup: removed both TEMP guards,
+  disabled padded, re-enabled broad/descriptor/VIF1/insertion/selection;
+  dequeue/orphan A/B unchanged. Final screenshot confirms no guard markers,
+  original five watch/three probe rows retained (orphan B below viewport),
+  selection first-row checkbox on, PC/registers/NOPs as above. Non-first blank
+  checkbox cells do NOT independently verify final Enable states; padded
+  RETAINED DISABLED and other restored states are USER-CONFIRMED, not rechecked
+  through final Edit dialogs. Hits remained zero, including after the positive.
+  No savestate created/loaded, SDK patch, host wiring or raw-byte artifact.
+  Prior provenance caveats remain; timing now includes natural execution into
+  the next flFlip visit and this controlled trial. No further runs needed for
+  this milestone. Next work is separate: original orphan controls and ordered
+  queue/root provenance; ask before any port_ctx2_ad_chain event wiring.
   Session 79c bounded live reinspection: fresh 3024x1780 screenshot confirms
   paused PC 0x1359EC, at=0x460000/t0=0x80, zero upper lanes and six original
   NOPs 0x1359D4..0x1359E8. Padded first row 0x37F550/size 0x950 is visibly
