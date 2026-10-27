@@ -242,7 +242,25 @@ void CS_PauseMove011(void *arg0) {
     SysTransSet((void *)CS_PauseDraw00);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove012);
+void CS_PauseMove012();
+M2C_UNK TrainingWorkSet();
+void CS_PauseMove012(void *arg0);
+void CS_PauseMove012(void *arg0) {
+    s8 temp_a1;
+    u32 temp_v0;
+    u16 temp_v1;
+
+    temp_a1 = M2C_FIELD(arg0, s8 *, 0);
+    if ((temp_a1 & 1) != 0) {
+        temp_v1 = 0;
+    } else {
+        temp_v1 = 1;
+    }
+    temp_v0 = temp_v1;
+    temp_v0 += (u32) arg0;
+    M2C_FIELD((u8 *) temp_v0, s8 *, 6) = 0;
+    TrainingWorkSet();
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove02);
 
