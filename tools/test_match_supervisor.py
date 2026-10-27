@@ -179,6 +179,8 @@ class Test(unittest.TestCase):
         rc, s, q = self.sup(self.run_cmd(), '--rounds', '0')
         self.assertEqual(rc, 1)
         self.assertEqual(q['tasks']['tu/f0']['status'], 'available')
+        rc, s, q = self.sup(self.run_cmd(), '--rounds', '0', '--claude-pct-per-usd', '1')
+        self.assertEqual(rc, 1)  # no --claude-start-pct: usage unknown
 
     def test_stream_rate_limit_status_stops(self):
         self.queue(4)
@@ -209,7 +211,9 @@ class Test(unittest.TestCase):
     def gate(self, **kw):
         s = self.m.Supervisor.__new__(self.m.Supervisor)
         s.a = self.m.argparse.Namespace(**{'usage_stop': 70, 'codex_sessions': str(self.dir / 'codex'),
-                                           'claude_start_pct': None, 'claude_pct_per_usd': None, **kw})
+                                           'claude_start_pct': None, 'claude_pct_per_usd': None,
+                                           'rounds': 1, 'usage_cmd': None, **kw})
+        s.deadline = None
         s.models, s.claude_cost, s.log = ['claude', 'codex'], 0.0, lambda msg: None
         return s
 
@@ -224,6 +228,15 @@ class Test(unittest.TestCase):
         s = self.gate()
         self.assertIsNone(s.gate_models())
         self.assertEqual(s.active, ['claude'])
+
+    def test_unknown_usage_drops_model_when_unbounded(self):
+        self.rollout(10.0, time.time() + 3600)
+        s = self.gate(rounds=0)
+        self.assertIsNone(s.gate_models())
+        self.assertEqual(s.active, ['codex'])
+        s = self.gate(rounds=1)
+        s.gate_models()
+        self.assertEqual(s.active, ['claude', 'codex'])
 
     def test_codex_window_reset_counts_as_zero(self):
         self.rollout(98.0, time.time() - 60)

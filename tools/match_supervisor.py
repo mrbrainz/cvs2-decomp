@@ -181,13 +181,21 @@ class Supervisor:
             return self.a.claude_start_pct + self.claude_cost * self.a.claude_pct_per_usd
         return None
 
+    def unbounded(self):
+        """True when nothing but per-model usage would end the run."""
+        return not (self.a.rounds or self.deadline or self.a.usage_cmd)
+
     def gate_models(self):
         """Drop models at or over --usage-stop; return a stop reason when none remain."""
         active = []
         for model in self.models:
             pct = self.model_percent(model.split(':')[0])
             if pct is None:
-                active.append(model)
+                if self.unbounded():
+                    # Usage is this run's only limit: unknown counts as over.
+                    self.log('%s five-hour usage unknown; dropped (no other limit)' % model)
+                else:
+                    active.append(model)
                 continue
             self.log('%s five-hour usage %.0f%% (stop at %.0f%%)' % (model, pct, self.a.usage_stop))
             if pct < self.a.usage_stop:
@@ -412,8 +420,8 @@ class Supervisor:
         until = datetime.fromtimestamp(self.deadline).strftime('%H:%M') if self.deadline else 'none'
         self.log(f'supervisor {self.run_id}: workers {self.a.workers} models {self.models} rounds '
                  f'{self.a.rounds or "unlimited"} deadline {until}')
-        if not (self.a.rounds or self.deadline or self.a.usage_cmd or 'codex' in self.models
-                or self.a.claude_pct_per_usd):
+        if self.unbounded() and not ('codex' in self.models
+                                     or (self.a.claude_pct_per_usd and self.a.claude_start_pct is not None)):
             self.log('refusing --rounds 0 without --duration, --until or --usage-cmd')
             return 1
         rnd = 0
