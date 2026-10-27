@@ -4,10 +4,19 @@
 s32 Push_work();
 void pls04_ers();
 
-INCLUDE_ASM("asm/nonmatchings/pls04", pls04_set);
+void free_set_00275F70(void *arg0, s8 arg1);
+void pls04_set(void *arg0, s32 arg1);
+void pls04_set(void *arg0, s32 arg1) {
+    switch (arg1 & 0xFF) {
+    case 0:
+        free_set_00275F70(arg0, 7);
+        break;
+    default:
+        break;
+    }
+}
 
 extern u8 pls04_move[];
-void free_set_00275F70(void *arg0, s8 arg1);
 void free_set_00275F70(void *arg0, s8 arg1) {
     void *temp_v0;
 

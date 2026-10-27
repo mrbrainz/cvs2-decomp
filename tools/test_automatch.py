@@ -55,5 +55,32 @@ class PrototypeHoisting(unittest.TestCase):
                          'void target(void) { callee(1); }'), source)
 
 
+class GuardSwitch(unittest.TestCase):
+    def test_bitmask_guard_preserves_signature_tail_and_following_function(self):
+        code = ('void set(void *wk, s32 type) {\n'
+                '    if (type & 0xFF) {\n        return;\n    }\n'
+                '    use(wk, 7);\n}\nvoid other(void) {\n    use(0, 1);\n}\n')
+        result = am.guard_switch(code)
+        self.assertIn('void set(void *wk, s32 type)', result)
+        self.assertIn('switch (type & 0xFF)', result)
+        self.assertIn('case 0:\n        use(wk, 7);\n        break;', result)
+        self.assertTrue(result.endswith('void other(void) {\n    use(0, 1);\n}\n'))
+        self.assertIsNone(am.guard_switch(result))
+
+    def test_other_guard_types_are_not_transformed(self):
+        for expr in ('wk', 'type == 0', 'check(type)', '(type & 255) != 0'):
+            code = ('void set(void *wk, s32 type) {\n    if (' + expr +
+                    ') {\n        return;\n    }\n    use(wk);\n}\n')
+            self.assertIsNone(am.guard_switch(code))
+
+    def test_nested_tail_is_retained(self):
+        code = ('void set(s32 type) {\n    if (type & 255) {\n'
+                '        return;\n    }\n    if (check()) {\n'
+                '        use();\n        return;\n    }\n}\n')
+        result = am.guard_switch(code)
+        self.assertIn('        if (check()) {\n            use();\n'
+                      '            return;\n        }', result)
+
+
 if __name__ == '__main__':
     unittest.main()

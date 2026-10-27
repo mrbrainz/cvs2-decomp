@@ -36,10 +36,19 @@ void oricom_jatck_ck(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls00", pls00_set);
+void free_set_00275410(void *arg0, s8 arg1);
+void pls00_set(void *arg0, s32 arg1);
+void pls00_set(void *arg0, s32 arg1) {
+    switch (arg1 & 0xFF) {
+    case 0:
+        free_set_00275410(arg0, 0);
+        break;
+    default:
+        break;
+    }
+}
 
 extern u8 pls00_move[];
-void free_set_00275410(void *arg0, s8 arg1);
 void free_set_00275410(void *arg0, s8 arg1) {
     void *temp_v0;
 

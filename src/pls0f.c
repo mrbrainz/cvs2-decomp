@@ -16,10 +16,19 @@ s32 aaCos(s32 arg0) {
     return (((s32 *)aaSin_tbl)[((s32) ((arg0 + 0x4000) & 0xFF00) >> 8)]);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls0f", pls0f_set);
+void free_set_00341BB0(void *arg0, s8 arg1);
+void pls0f_set(void *arg0, s32 arg1);
+void pls0f_set(void *arg0, s32 arg1) {
+    switch (arg1 & 0xFF) {
+    case 0:
+        free_set_00341BB0(arg0, 0);
+        break;
+    default:
+        break;
+    }
+}
 
 extern u8 pls0f_fr4_move[];
-void free_set_00341BB0(void *arg0, s8 arg1);
 void free_set_00341BB0(void *arg0, s8 arg1) {
     void *temp_v0;
 
