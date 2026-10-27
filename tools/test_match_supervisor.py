@@ -129,6 +129,11 @@ class Test(unittest.TestCase):
         self.assertEqual(w['proc'].args, ['echo', str(self.dir / 'with space' / 'r1-w0')])
         w['proc'].wait(); w['log'].close()
 
+    def test_claude_trailer_from_model(self):
+        self.assertEqual(self.m.claude_trailer('sonnet'), 'Claude Sonnet 5.5 <noreply@anthropic.com>')
+        self.assertEqual(self.m.claude_trailer('claude-opus-5-5'), 'Claude Opus 5.5 <noreply@anthropic.com>')
+        self.assertEqual(self.m.claude_trailer('claude-haiku-5-5'), 'Claude Haiku 5.5 <noreply@anthropic.com>')
+
     def test_diff_is_recovered_not_integrated(self):
         self.queue(2)
         os.environ['FAKE_RESULT_f1'] = 'diff=3'

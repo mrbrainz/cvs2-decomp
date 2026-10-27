@@ -31,7 +31,16 @@ USAGE = re.compile(r'usage limit|rate.?limit (?:reached|exceeded)|quota exceeded
                    r'hit your limit|limit reached|too many requests|(?:http|status)\W{0,3}429\b|'
                    r'failed to authenticate|not logged in|session expired', re.I)
 BUSY = 'lock busy'
-TRAILER = {'claude': 'Claude Sonnet 5.5 <noreply@anthropic.com>', 'codex': 'Codex GPT-6 <noreply@openai.com>'}
+TRAILER = {'codex': 'Codex GPT-6 <noreply@openai.com>'}
+
+
+def claude_trailer(model):
+    """Co-author for --claude-model: an alias (sonnet) or id (claude-opus-5-5) -> 'Claude Opus 5.5'."""
+    m = re.fullmatch(r'(?:claude-)?([a-z]+)(?:-(\d+)-(\d+))?(?:-\d{8})?', model)
+    if not m:
+        return f'Claude ({model}) <noreply@anthropic.com>'
+    version = f'{m.group(2)}.{m.group(3)}' if m.group(2) else '5.5'  # alias: current family
+    return f'Claude {m.group(1).capitalize()} {version} <noreply@anthropic.com>'
 
 PROMPT = """You are one bounded matching worker for the CvS2 decomp (read CONTEXT.md "Hard rules" and \
 docs/parallel-matching.md "Commands" only). Your claim is fixed:
@@ -394,7 +403,7 @@ class Supervisor:
         after = include_asm_count()
         msg = (f'Match: {fn}, +1 matched ({after + 1} -> {after} INCLUDE_ASM)\n\n'
                f'Supervisor {self.run_id}, worker {w["owner"]}; full-byte/coverage verified by tools/matching.py.\n\n'
-               f'Co-Authored-By: {TRAILER.get(w["model"], TRAILER["claude"])}')
+               f'Co-Authored-By: {TRAILER.get(w["model"]) or claude_trailer(self.a.claude_model)}')
         for args in (['tools/check_commit.sh'], ['git', 'commit', '-q', '-m', msg, '--', src]):
             r = subprocess.run(args, cwd=ROOT, capture_output=True, text=True)
             if r.returncode:
