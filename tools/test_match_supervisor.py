@@ -120,6 +120,15 @@ class Test(unittest.TestCase):
         self.assertEqual(len(q.get('recovered', [])), 1)
         self.assertNotIn('submitted', [t['status'] for t in q['tasks'].values()])
 
+    def test_cmd_template_scratch_with_spaces(self):
+        s = self.m.Supervisor.__new__(self.m.Supervisor)
+        s.a = self.m.argparse.Namespace(attempts=1, worker_timeout=60)
+        s.active, s.deadline, s.log = ['cmd:echo {scratch}'], None, lambda msg: None
+        s.logdir = self.dir / 'with space'
+        w = s.spawn(0, {'target': 'tu/f', 'owner': 'o', 'token': 't'}, 1)
+        self.assertEqual(w['proc'].args, ['echo', str(self.dir / 'with space' / 'r1-w0')])
+        w['proc'].wait(); w['log'].close()
+
     def test_diff_is_recovered_not_integrated(self):
         self.queue(2)
         os.environ['FAKE_RESULT_f1'] = 'diff=3'

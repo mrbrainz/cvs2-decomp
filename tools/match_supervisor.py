@@ -262,7 +262,8 @@ class Supervisor:
                       scratch=scratch, attempts=self.a.attempts)
         cmd = self.command(model, PROMPT.format(**fields), scratch)
         if cmd is None:
-            cmd = shlex.split(model[4:].format(**fields))
+            # split first: substituted paths (scratch under the repo root) may contain spaces
+            cmd = [arg.format(**fields) for arg in shlex.split(model[4:])]
         log = (scratch / 'worker.log').open('w')
         proc = subprocess.Popen(cmd, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
                                 start_new_session=True)
