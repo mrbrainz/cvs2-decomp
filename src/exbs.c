@@ -264,7 +264,11 @@ void exbs_set01(void) {
     ending_set_sub(&exbs_set01_tbl, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set03);
+extern s32 exbs_set03_tbl;
+void exbs_set03(void);
+void exbs_set03(void) {
+    ending_set_sub(&exbs_set03_tbl, 1);
+}
 
 void exbs_set04(void) {
     ending_set_sub((void *)exbs_set04_tbl, 2);
