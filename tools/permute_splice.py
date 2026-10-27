@@ -5,6 +5,7 @@ For each `fn MATCH <source.c>` line: the function definition (and any new `stati
 helper the permuter added) is taken from source.c and replaces the function in try/am/<fn>.c;
 the result is re-checked with cmpfn and, on MATCH, the try/am/results.txt row becomes MATCH."""
 import glob, re, subprocess, sys
+from match_results import rewrite_results
 PY = ".venv/bin/python"
 
 
@@ -48,8 +49,10 @@ for l in open(sys.argv[1]):
         open(draft, "w").write(out); ok.append(fn)
     else:
         print(fn, "splice:", r[-1] if r else "?")
-rows = open("try/am/results.txt").read().splitlines()
 okset = set(ok)
-rows = [re.sub(r"^(\S+ \S+) \S+", r"\1 MATCH", x) if x.split()[0] in okset else x for x in rows]
-open("try/am/results.txt", "w").write("\n".join(rows) + "\n")
+def mark_matches(rows):
+    return [re.sub(r"^(\S+ \S+) \S+", r"\1 MATCH", x)
+            if x.split() and x.split()[0] in okset else x for x in rows]
+if okset:
+    rewrite_results("try/am/results.txt", mark_matches)
 print("spliced MATCH", len(ok))
