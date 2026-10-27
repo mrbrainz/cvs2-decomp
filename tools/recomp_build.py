@@ -53,7 +53,7 @@ def main():
             forwarders.append((a, files[a][1].stem))
         flags += ['-I', str(generated)]
     registration = output/'register.cpp'
-    registration.write_text('#include "override_abi.h"\n' + ''.join(
+    text = ('#include "override_abi.h"\n' + ''.join(
         f'void {n}(uint8_t*, R5900Context*, PS2Runtime*);\n' for a, n in entries) +
         ''.join(f'void {n}(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {{\n'
                 f'auto fn=rt->lookupFunction(0x{a:x}); if (!fn) throw cvs2::recomp::Unimplemented(0x{a:x}, "{n}");\n'
@@ -61,7 +61,13 @@ def main():
         'void cvs2_register_closure(PS2Runtime &rt) {\n' + ''.join(
         f'rt.replaceFunction(0x{r:x}, {n});\n' for a, n in entries for r in resume_labels(files[a][1], a)) + ''.join(
         f'rt.replaceFunction(0x{a:x}, {n});\n' for a, n in entries) + '}\n')
+    if not registration.exists() or registration.read_text() != text:  # keep its mtime: no rebuild
+        registration.write_text(text)
     sources.append(registration)
+    # Runtime/generated headers count as dependencies of every object (newest mtime, once).
+    include_dirs = [pathlib.Path(flags[i + 1]) for i, f in enumerate(flags) if f == '-I']
+    headers = max((h.stat().st_mtime for d in include_dirs if d.is_dir()
+                   for h in d.rglob('*') if h.suffix in ('.h', '.hpp', '.inl')), default=0)
     def compile_one(source):
         obj = output/(source.stem+'.o')
         cmd = ['c++', *flags, '-c', str(source), '-o', str(obj)]
@@ -69,7 +75,7 @@ def main():
         signature = repr(flags)
         dependencies = [source, root/'port/recomp/override_abi.h', root/'port/recomp/guest_bootstrap.h']
         if (obj.exists() and stamp.exists() and stamp.read_text() == signature
-                and obj.stat().st_mtime >= max(p.stat().st_mtime for p in dependencies)):
+                and obj.stat().st_mtime >= max(headers, *(p.stat().st_mtime for p in dependencies))):
             return str(obj)
         r = subprocess.run(cmd, capture_output=True, text=True)
         if r.returncode:
