@@ -1670,6 +1670,39 @@ def cmd_retry_changed(a):
     cmd_try(a, retry=True)
 
 
+def hoist_callee_prototypes(source, fn, body):
+    """Move existing file-scope callee prototypes before an incoming draft.
+
+    Preserve the TU's exact types, including narrow arguments and static linkage.
+    Do not move declarations across conditional preprocessing boundaries or invent
+    signatures from call sites. Declarations stay near the slot so local typedefs
+    above it remain visible.
+    """
+    slot = re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', source)
+    if not slot:
+        return source
+    calls = set(re.findall(r"(?<![\w.>])(\w+)\s*\(", body[body.index("{"):])) - {fn}
+    # Blank comments and literals without changing offsets or line boundaries.
+    clean = re.sub(r'/\*[\s\S]*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'',
+                   lambda m: re.sub(r'[^\n]', ' ', m.group()), source)
+    declarations = []
+    pattern = r'^([A-Za-z_][\w \t*]*?[ \t*])(\w+)\s*\([^;{}\n]*\)[ \t]*;[ \t]*(?:\n|$)'
+    for decl in re.finditer(pattern, clean, re.M):
+        if decl.start() < slot.end() or decl[2] not in calls:
+            continue
+        before = clean[:decl.start()]
+        if before.count('{') != before.count('}'):
+            continue
+        if re.search(r'^\s*#\s*(?:if|ifdef|ifndef|elif|else|endif)\b',
+                     clean[slot.end():decl.start()], re.M):
+            continue
+        declarations.append(decl)
+    moved = ''.join(source[d.start():d.end()].rstrip() + '\n' for d in declarations)
+    for decl in reversed(declarations):
+        source = source[:decl.start()] + source[decl.end():]
+    return source[:slot.start()] + moved + source[slot.start():]
+
+
 def _apply_one(s, tu, fn):
     """Return new TU source with fn's draft in place of its INCLUDE_ASM (or None)."""
     c = open(f"{OUT}/{fn}.c").read().replace(HDR, "")
@@ -1677,6 +1710,7 @@ def _apply_one(s, tu, fn):
     if not m:
         return None
     body, head = c[m.start():], c[:m.start()]
+    s = hoist_callee_prototypes(s, fn, body)
     head = drop_tu_protos(head, s, fn)
     # Anonymous structs have distinct types even when their fields are identical.
     # Move the shared declaration above every user instead of introducing another.
