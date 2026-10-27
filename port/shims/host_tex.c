@@ -286,6 +286,11 @@ unsigned flCreateTextureFromMemory(const FLThd *thd, unsigned flags) {
     flPS2GetTextureInfoFromContext(&c, th, flags);
     if (!t) return th;
     t->mem = flPS2GetSystemMemoryHandle(t->size, 2);
+    if (!flPS2GetSystemBuffAdrs(t->mem) || (long)c.pitch * c.height > (long)t->size) {
+        fprintf(stderr, "flCreateTextureFromMemory: %ld pixel bytes for a %ld-byte buffer\n",
+                (long)c.pitch * c.height, (long)t->size);
+        return th;
+    }
     switch (thd->format & 0xF0) {
     case 0x00:
         memcpy(flPS2GetSystemBuffAdrs(t->mem), thd->pixels, (size_t)(c.pitch * c.height));
