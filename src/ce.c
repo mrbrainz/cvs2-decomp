@@ -202,7 +202,11 @@ void cs_c_edit_plt_backup(void) {
     memcpy(ColorRam + 0xD0, ColorRam + 0x10, 0x20);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_plt_undo);
+void cs_c_edit_plt_undo(void);
+void cs_c_edit_plt_undo(void) {
+    ColorRam[8] = 1;
+    memcpy(ColorRam + 0x10, ColorRam + 0xD0, 0x20);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_set);
 
