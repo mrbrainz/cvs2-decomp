@@ -4,7 +4,11 @@
 void auto_load0f();
 void auto_load0e();
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load);
+extern void (*auto_load_jmp__121[])();
+void auto_load(void);
+void auto_load(void) {
+    auto_load_jmp__121[Sys->unk_000[2]]();
+}
 
 void next_auto_load(s8 arg0);
 void next_auto_load(s8 arg0) {
