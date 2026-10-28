@@ -14,24 +14,136 @@ Match ownership claim before queue integration. Never run legacy apply/sweeps
 alongside queue workers. Shared compiler/decompiler/header changes also require
 workers to finish first. The runner refuses dirty matching source/context inputs.
 
-Paste this identical prompt into either application:
+## Start a bounded daemon run
 
-> Run one bounded parallel matching round. Read CONTEXT.md, NOTES.md and
-> docs/parallel-matching.md. Use tools/matching.py as the shared queue. Give your
-> session and each subagent a unique owner name. Seed work if needed, atomically
-> claim distinct targets, and delegate candidate development up to your available
-> worker capacity (leave one slot for coordination). Use only isolated scratch
-> commands. Do not modify shared matching inputs while workers run. Collect
-> submissions, review the candidates and their history, and integrate promising
-> candidates serially through the runner. Respect legacy claims and lock-busy
-> results; never steal another worker's claim. Commit verified replacements,
-> finish their queue records, and report accepted matches, remaining differences,
-> blocked work and retained evidence. Stop after this round; do not run forever.
+`tools/match_daemon.py run` is the primary automated path: the coordinator claims
+queue work, runs CPU tier 0, asks a backend for C only, scores it locally, submits
+results, and integrates provisional MATCHes through the runner's full-build and
+coverage gates. Model backends have no tools. Run from the main checkout with
+clean matching inputs, a free Match row (or your exact claimed owner passed as
+`--row-owner`), and no legacy sweep or foreign integration in progress. Claim
+ownership under CONTEXT.md before making tracked edits; do not edit shared inputs
+while a run is active. Queue claims and CONTEXT ownership rows serve different
+purposes; the daemon does not claim/release CONTEXT rows.
 
-No external service or model API is required. Each LLM launches subagents using
-its own available tools; the runner coordinates **processes and files**, not model
-accounts. More than two workers is supported. If subagents are unavailable, the
-session itself claims/runs one task while other sessions continue independently.
+The commands below document capabilities; execute paid work only within an
+approved target/payload, backend and spend scope. Prior R10 pilot and twin-sweep
+restrictions remain. The completed R21 three-call experiment authorizes no further
+model calls. No background service or client registration is installed by running
+help/status commands.
+
+### Check and prepare
+
+```sh
+python3 tools/match_daemon.py run --help
+python3 tools/matching.py status
+python3 tools/match_daemon.py parked
+python3 tools/match_daemon.py report
+```
+
+Review previous evidence before selecting targets. If an approved target is not
+queued, add it explicitly with `python3 tools/matching.py seed TU/FUNCTION`.
+The daemon does not seed automatically. An omitted `--target` selects available
+queue work; use an exact target or a reviewed target file to bound scope.
+
+R23 setup is optional for interactive workers; headless daemon backends do not
+need MCP registration. Preview `python3 tools/match_setup.py`; only when client
+configuration is authorized, `python3 tools/match_setup.py --apply` writes
+project-local Claude/Codex registrations and common worker routing. It starts no
+worker. See [worker/setup guide](matching-worker.md#coordinator-setup-not-a-worker-step).
+Neither client has been persistently configured by the recorded R22/R23 checks.
+
+### Launch (examples, not run authorization)
+
+A one-target CPU-only pass runs tier 0 without any model calls. It can still
+submit and integrate a CPU MATCH, so this is **not a dry run**:
+
+```sh
+python3 tools/match_daemon.py run --target TU/FUNCTION --owner daemon-cpu-SESSION \
+  --attempts 0 --perm-time 0 --max-targets 1 > try/daemon-cpu-SESSION.log 2>&1
+```
+
+For an approved cheap-tier target, use an explicit owner and bounded target/call
+allowance. Cheap routing uses Haiku regardless of `--backend`, requires tier 0,
+and never escalates unless `--strong-tier` is also explicitly enabled:
+
+```sh
+python3 tools/match_daemon.py run --target TU/FUNCTION --owner daemon-cheap-SESSION \
+  --cheap-tier --attempts 1 --max-targets 1 --max-usd 0.10 \
+  > try/daemon-cheap-SESSION.log 2>&1
+```
+
+For a reviewed list (`TU/FUNCTION` per line, `#` comments allowed), use
+`--targets FILE --max-targets N`; `--count` is ignored when a file is supplied.
+`--until HH:MM` uses the host's local clock and stops starting new targets at the
+deadline. Choose a future local time and confirm the host timezone. `--batch N`
+collects MATCHes for one serial integration build. `--workers N --backends LIST`
+is the separate bounded backend-pool mode described below; it cannot be combined
+with cheap/strong tier routing. Finish all readers before integration.
+
+Without `--commit`, a successfully integrated replacement remains `verified`
+for review; this can leave a changed source TU and block later integration until
+finished or rolled back. With `--commit`, the daemon makes
+a source-path-limited commit and finishes the queue record. Review all results;
+a function-level MATCH alone is provisional. The manual integration and rollback
+commands below remain the recovery path.
+
+### Budgets and stopping
+
+| Control | What it bounds |
+|---|---|
+| `--attempts N` | Model proposals per target in ordinary mode; cheap mode caps at min(N, 3). Tier-0/preflight/scoring work is separate. Strong/retry modes have additional explicit policy limits. |
+| `--max-targets N` / `--count N` | Number of targets; default count is one. A target file replaces count. |
+| `--until HH:MM` | Start no new target/wave after the local deadline; does not interrupt in-flight work. |
+| `--max-usd X` | Stop between targets/waves after summed reported cost reaches X; a target/wave may overshoot. Unknown costs do not become zero-cost evidence. |
+| Cheap/strong CLI budgets | Cheap $0.10/call; strong $0.50/call. CLI response overshoot is possible; these are not strict billing ceilings. Ordinary backend mode has no equivalent per-call CLI cap. |
+| `--max-openai-usd X` | OpenAI per-call dispatch threshold, shared across workers/stages. Plan-auth Codex lacks dollar cost and is blocked when this cap is set. Claude is outside this budget. |
+| `--usage-cmd CMD` | Trusted Claude five-hour percentage command; soft 85%, hard 95% by default. Checked between targets/waves; missing/bad readings stop. No command means no usage gate. |
+
+The Claude percentage source is user-selected and still UNVERIFIED; do not use
+an `echo` fixture as a live account reading. At the soft limit a pool drops Claude
+backends; serial Claude and Claude tier/retry routing stop. At the hard limit the
+run stops. No token-to-dollar conversion or combined bill is inferred. See R17
+and R18 details below for unknown-cost and in-flight limitations.
+
+Prefer the target/time/usage limits for a normal stop: in-flight work drains and
+pending MATCHes flush through integration gates. The daemon runs in the foreground;
+it has **no STOP-file command**, service manager or daemon PID file. The separate
+supervisor described below has its own STOP behavior. Ctrl-C is an interruption,
+not a transactional graceful-stop API: do not assume child processes or queue
+claims are settled merely because the terminal returned. Confirm the specific
+run's processes have stopped, inspect queue state and retained evidence, then use
+manual recovery/rollback as appropriate. Never broadly kill wibo, delete locks,
+steal claims, or restart over an `integrating`/`verified` record.
+
+### Inspect results and hand off
+
+The redirected log contains per-target JSON, stop reasons and a final R19
+`handoff` JSON record. Attempts/evidence live in ignored `try/matching/` and
+per-run scratch directories; retain them. Inspect bounded excerpts plus:
+
+```sh
+python3 tools/matching.py status --target TU/FUNCTION
+python3 tools/match_daemon.py report
+python3 tools/match_daemon.py parked
+```
+
+`report` measures candidate success, not integrated full-build acceptance.
+Automatic HISTORY append requires a separately claimed Docs row and
+`--docs-owner 'EXACT CLAIMED OWNER'`; otherwise the final handoff is emitted only
+(`history_written: false`). `--history PATH` selects a destination. Neither
+`--row-owner` nor `--docs-owner` claims ownership for you. The coordinator reviews
+source/commits, records actual tests and INCLUDE_ASM before/after, commits the
+handoff and releases rows. No pushing is implied.
+
+### Interactive work and process workers
+
+The daemon replaces the old pasted coordinator prompt. Manual queue commands
+remain useful for hard targets and recovery. `tools/match_supervisor.py` is a
+separate option that launches bounded tool-using Claude/Codex worker processes;
+its batch/family flags and STOP behavior are not daemon flags. Both approaches
+share `matching.py` queue claims and integration gates; do not run competing
+coordinators against pending shared-source integration.
 
 ### Worker instructions
 
@@ -222,7 +334,8 @@ build gates remain mandatory. Duplicate target claims are rejected by the queue.
 `--max-targets` bounds total targets; `--until` and `--max-usd` are checked
 between waves. In-flight workers drain, so spend can exceed --max-usd by a
 whole wave, and unknown Codex cost remains unknown. No hard per-wave dollar
-reservation is implemented here (R18 remains open). No paid pool trial is
+reservation is implemented; R18 adds the separate per-call dispatch threshold
+described below, not a reservation or hard ceiling. No paid pool trial is
 authorized; R13 was verified with barrier-synchronized fake workers only.
 
 R17 Claude five-hour gate: `run --usage-cmd CMD` runs CMD (shell, repo root)

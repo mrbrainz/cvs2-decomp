@@ -68,20 +68,6 @@
     "done_when": "Routing report from attempts.jsonl; router uses it."
    },
    {
-    "id": "R24",
-    "order": 25,
-    "phase": "P7",
-    "title": "Docs + CONTEXT update",
-    "size": "XS",
-    "status": "Backlog",
-    "depends": [
-     "R19",
-     "R23"
-    ],
-    "description": "Replace paste-prompt workflow in parallel-matching.md with daemon usage.",
-    "done_when": "Docs describe daemon start/stop and budgets."
-   },
-   {
     "id": "R26",
     "order": 27,
     "phase": "P8",
@@ -295,6 +281,7 @@
    "R21",
    "R22",
    "R23",
+   "R24",
    "R25"
   ]
  },

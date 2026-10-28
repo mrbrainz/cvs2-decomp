@@ -319,5 +319,20 @@
   "description": "tools/match_setup.py registers the MCP server and worker instructions for Claude and Codex identically.",
   "done_when": "Fresh checkout configured with one command.",
   "notes": "2026-10-28 s90i: tools/match_setup.py previews by default; --apply configures both project-local stdio registrations and routes Claude through the same AGENTS.md worker instructions as Codex. Preserves unrelated settings, rejects conflicts/custom instructions and escaping destination symlinks before writes; idempotent. Four isolated setup tests plus MCP 11/matching 26/daemon 53/automatch 9 pass. No live client registration, models or workers invoked; R22 real CLI acceptance remains the prior evidence. Client trust/approval still required."
+ },
+ {
+  "id": "R24",
+  "order": 25,
+  "phase": "P7",
+  "title": "Docs + CONTEXT update",
+  "size": "XS",
+  "status": "Done",
+  "depends": [
+   "R19",
+   "R23"
+  ],
+  "description": "Replace paste-prompt workflow in parallel-matching.md with daemon usage.",
+  "done_when": "Docs describe daemon start/stop and budgets.",
+  "notes": "2026-10-28 s90l: replaced pasted coordinator prompt with daemon-first check/setup/start/status/handoff guide. Documents CPU-only versus paid bounded launches, target/time/attempt/USD/Claude usage/OpenAI dispatch controls, no hard billing ceiling or invented unknown costs, normal drain/flush versus Ctrl-C recovery, no daemon STOP file/service, optional R23 interactive setup, R19 Docs-owner handoff and verified-without-commit state. Retained manual queue/integration and separate supervisor details; corrected stale R18-open claim. Commands checked against current parser/code without launching workers or models; CONTEXT updated."
  }
 ];
