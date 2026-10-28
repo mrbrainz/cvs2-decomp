@@ -734,6 +734,28 @@
   "note": "2026-10-28: Done. Contract 1.0 specified in docs/matching-dashboard.contract.md with executable public allowlist/semantic validator tools/match_dashboard_contract.py, wholly synthetic snapshot/detail and invalid mutation fixtures, seven contract tests (212 full offline matching tests pass). Independent source/workflow/evidence, function/byte metrics, raw score kind/unit/direction/meaning, availability/freshness/provenance and safe-field/HTTP compatibility policies covered; invalid panels isolated and unsupported versions rejected. Current CVS2 assumptions mapped to adapter or presentation configuration. Coverage, syntax, backlog sync/check and diff checks pass; INCLUDE_ASM 6546 unchanged. Offline boundary only: no endpoint/UI migration, adapter extraction, second-project integration, build or matching/model calls. R44-R46 remain separate work."
  },
  {
+  "id": "R44",
+  "order": 45,
+  "phase": "P10",
+  "title": "Dashboard portability: extract the CVS2 adapter",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R43"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.md",
+   "tools/match_dashboard.py",
+   "tools/match_progress.py",
+   "tools/match_runs.py",
+   "tools/test_match_dashboard.py"
+  ],
+  "description": "Move CVS2-specific INCLUDE_ASM scanning, ELF/splat mapping, library scope classification, queue/attempt/hand-match interpretation and committed-source pace into a CVS2 adapter implementing R43. Keep generic serving, validation and presentation independent of src layout, PS2 addresses, game/library naming and this queue format. Establish explicit read-only adapter entry points for snapshot and bounded target detail, using per-project caches and safe target IDs. Preserve existing launcher defaults, endpoints/compatibility policy, accounting semantics, bounded payloads, sanitization and loopback/Origin protections; no telemetry-producer rewrite.",
+  "done_when": "CVS2 parity fixtures compare current project/scope totals, map reconciliation, queue/attempt deduplication, cost unknowns, London-day pace, evidence and detail across the extraction. Existing HTTP/launcher/resilience tests and relevant offline matching suite pass; missing ELF or telemetry degrades explicitly. No source/assembly/paths/tokens leak, no queue writes/compiler/model dispatch, and current dashboard remains usable. Document adapter API and which modules remain CVS2-owned.",
+  "note": "2026-10-28: user requested dashboard reuse across decompilations. Scope is read-only local tooling; no game source changes, model calls, matching runs, installs or disc-derived fixtures. Work incrementally in this repository; defer a plugin framework or separate distribution until the second-project acceptance gate passes. 2026-10-28: Done. CVS2 logic moved to tools/match_dashboard_cvs2.py (Cvs2Adapter: page, status_query, snapshot, target_detail; owns ID/query validation); tools/match_dashboard.py is generic serving/lifecycle with handler(root, adapter) and imports no CVS2 parser. Legacy names re-exported. Parity: live checkout snapshot and synthetic fixture identical before/after apart from wall-clock fields. 216 offline matching tests pass (new test_match_dashboard_adapter.py: parity, validation, fake second adapter, import boundary); coverage --check, backlog check, diff check pass; INCLUDE_ASM 6546 unchanged. Adapter still emits the legacy payload, not R43 contract records: R45 covers contract output. No browser check (HTTP/page bytes unchanged)."
+ },
+ {
   "id": "R48",
   "order": 49,
   "phase": "P10",

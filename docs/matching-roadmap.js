@@ -77,28 +77,6 @@
     "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
    },
    {
-    "id": "R44",
-    "order": 45,
-    "phase": "P10",
-    "title": "Dashboard portability: extract the CVS2 adapter",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "R43"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.md",
-     "tools/match_dashboard.py",
-     "tools/match_progress.py",
-     "tools/match_runs.py",
-     "tools/test_match_dashboard.py"
-    ],
-    "description": "Move CVS2-specific INCLUDE_ASM scanning, ELF/splat mapping, library scope classification, queue/attempt/hand-match interpretation and committed-source pace into a CVS2 adapter implementing R43. Keep generic serving, validation and presentation independent of src layout, PS2 addresses, game/library naming and this queue format. Establish explicit read-only adapter entry points for snapshot and bounded target detail, using per-project caches and safe target IDs. Preserve existing launcher defaults, endpoints/compatibility policy, accounting semantics, bounded payloads, sanitization and loopback/Origin protections; no telemetry-producer rewrite.",
-    "done_when": "CVS2 parity fixtures compare current project/scope totals, map reconciliation, queue/attempt deduplication, cost unknowns, London-day pace, evidence and detail across the extraction. Existing HTTP/launcher/resilience tests and relevant offline matching suite pass; missing ELF or telemetry degrades explicitly. No source/assembly/paths/tokens leak, no queue writes/compiler/model dispatch, and current dashboard remains usable. Document adapter API and which modules remain CVS2-owned.",
-    "note": "2026-10-28: user requested dashboard reuse across decompilations. Scope is read-only local tooling; no game source changes, model calls, matching runs, installs or disc-derived fixtures. Work incrementally in this repository; defer a plugin framework or separate distribution until the second-project acceptance gate passes."
-   },
-   {
     "id": "R45",
     "order": 46,
     "phase": "P10",
@@ -264,6 +242,7 @@
    "R41",
    "R42",
    "R43",
+   "R44",
    "R48"
   ]
  },

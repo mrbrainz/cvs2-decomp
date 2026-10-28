@@ -123,7 +123,7 @@ class ResilienceTests(unittest.TestCase):
             self.assertEqual(request(Origin=f'http://127.0.0.1:{port}')[0], 200)
             for method in ('POST', 'PUT', 'DELETE'):
                 self.assertEqual(request(method)[0], 501)
-            with patch.object(d, 'snapshot', side_effect=RuntimeError('boom')):
+            with patch.object(d.Cvs2Adapter, 'snapshot', side_effect=RuntimeError('boom')):
                 status, body = request()
             self.assertEqual((status, json.loads(body)), (503, dict(error='RuntimeError')))
             self.assertEqual(request()[0], 200)  # still serving

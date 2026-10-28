@@ -264,6 +264,7 @@ const before=fills;pulse();assert.strictEqual(fills-before,1);reduced=true;pulse
             (root / 'tools').mkdir(parents=True)
             (root / 'docs').mkdir()
             shutil.copy2(source / 'tools/match_dashboard.py', root / 'tools')
+            shutil.copy2(source / 'tools/match_dashboard_cvs2.py', root / 'tools')
             shutil.copy2(source / 'tools/match_telemetry.py', root / 'tools')
             shutil.copy2(source / 'tools/hand_matches.py', root / 'tools')
             shutil.copy2(source / 'tools/match_progress.py', root / 'tools')

@@ -468,6 +468,38 @@ allowlist/semantic validator is `tools/match_dashboard_contract.py`; it rejects
 unsupported versions and isolates invalid panels. Current HTTP responses and UI
 are unchanged. No second-project or external-tool integration is claimed.
 
+## Adapter boundary (R44)
+
+`tools/match_dashboard.py` is the generic part: loopback HTTP with the Host/Origin
+checks, security headers, error isolation (503 keeps the server up), launcher
+lifecycle and browser readiness. It imports no project parser and knows no project
+paths. It calls one adapter object, by default `Cvs2Adapter` in
+`tools/match_dashboard_cvs2.py`; `handler(root, adapter)` accepts any object with:
+
+- `page`: path of the HTML page to serve at `/`.
+- `status_query(query)`: validated keyword arguments for `snapshot` from the parsed
+  `/api/status` query string, or `None` (HTTP 400).
+- `snapshot(**args)`: the JSON-serializable status payload.
+- `target_detail(target_id)`: bounded detail for a safe ID, or `None` (HTTP 404).
+  The adapter owns ID validation; the server passes the raw `name` value.
+
+All adapter calls are read-only. CVS2-owned modules are `match_dashboard_cvs2.py`
+(queue and attempt-log reading, sanitization, scores, Now, Recent matches, target
+detail), `match_progress.py` (INCLUDE_ASM/ELF/splat inventory, library scope,
+function map, London-day pace, git history), `match_runs.py`, `match_phase.py`,
+`match_telemetry.py` and `hand_matches.py`. Log and inventory caches are keyed by
+absolute path, so separate checkouts do not share state. The CVS2 adapter still
+returns the existing payload shape, not R43 contract records; the old names
+(`snapshot`, `target_detail`, `clean_task`, …) remain importable from
+`match_dashboard`.
+
+Parity (2026-10-28): the live checkout snapshot and a synthetic fixture (queue
+with a malformed task, duplicate summary, unknown cost) produced identical output
+before and after the extraction, apart from wall-clock fields. 216 offline
+matching tests pass, including adapter tests for ID/query validation, a fake
+second adapter served through the same handler, and a check that the server
+imports no CVS2 module.
+
 ## Assisted manual acceptance (R48, 2026-10-28)
 
 Safari native desktop smoke at 1512 × 886: Overview showed Live, 7,332/12,028
