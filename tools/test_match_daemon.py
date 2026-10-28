@@ -109,6 +109,15 @@ class Tier0Test(unittest.TestCase):
         loop.assert_called_once()
         self.assertEqual((logged[0][-1], out['tier'], out['score']), ('fail', 'stub', 3))
 
+    def test_paddub_only_diff_skips_permuter(self):
+        with patch.object(d, 'default_draft', return_value=Path('f.c')), \
+                patch('match_bundle.diff', return_value=('f: 1 diff lines', ['-paddub v0,a0,zero'], None)), \
+                patch.object(d, 'similarity', return_value=0.99), patch.object(d, 'cpu') as cpu:
+            score, _, notes = d.tier0('tu/f')
+        cpu.assert_not_called()
+        self.assertEqual(score, 1)
+        self.assertIn('permute skipped: target-only paddub', notes)
+
     def test_similarity(self):
         with patch('match_bundle.compact_asm', return_value='glabel f\n' + '  nop\n' * 100):
             self.assertAlmostEqual(d.similarity('tu/f', 10), 0.95)

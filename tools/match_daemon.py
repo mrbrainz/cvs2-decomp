@@ -208,10 +208,13 @@ def tier0(target, perm_time=300, scratch=None):
     draft = default_draft(target)
     if draft is None:
         return None, None, notes + ['no draft']
-    from match_bundle import diff, parse_score
-    score = parse_score(diff(target, draft, 0)[0])
+    from match_bundle import cause, diff, parse_score
+    head, body, _ = diff(target, draft, 40)
+    score = parse_score(head)
     sim = similarity(target, score)
-    if score and perm_time and sim is not None and sim >= PERM_SIMILARITY:
+    if score and cause(body) == 'target-only paddub':
+        notes.append('permute skipped: target-only paddub')  # s89: permuter cannot add it
+    elif score and perm_time and sim is not None and sim >= PERM_SIMILARITY:
         lst = Path(tempfile.mkstemp(prefix='t0-', suffix='.txt', dir=scratch or ROOT / 'try')[1])
         out = lst.with_suffix('.out')
         lst.write_text(fn + '\n')
