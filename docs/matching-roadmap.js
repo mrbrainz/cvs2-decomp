@@ -348,13 +348,13 @@
    "phase": "P7",
    "title": "Matching MCP server",
    "size": "M",
-   "status": "In Progress",
+   "status": "Done",
    "depends": [
     "R04"
    ],
    "description": "REA-style typed tools (get_target_bundle, run, status, heartbeat) with compact schemas, for interactive Claude/Codex sessions on hard targets.",
    "done_when": "Both CLIs call the same tools; worker guide shrinks.",
-   "notes": "2026-10-28 s90g: offline stdlib stdio server tools/match_mcp.py provides typed get_target_bundle/run/status/heartbeat for supplied claims, with compact results and existing queue/runner gates. Read-only bundle avoids hidden scored attempts; scratch paths confined after symlink resolution. Worker guide shortened; CLI fallback retained. Protocol/adapter tests use temporary queues and fake runners; actual stdio-process handshake/discovery tested with both client identities. Real Claude/Codex CLI tool-call acceptance remains UNVERIFIED and pending separate authorization; no registration/model calls/live workers. R23 setup stays separate."
+   "notes": "2026-10-28 s90g: offline stdlib stdio server tools/match_mcp.py provides typed get_target_bundle/run/status/heartbeat for supplied claims, with compact results and existing queue/runner gates. Read-only bundle avoids hidden scored attempts; scratch paths confined after symlink resolution. Worker guide shortened; CLI fallback retained. Protocol/adapter tests use temporary queues and fake runners; actual stdio-process handshake/discovery tested with both client identities. 2026-10-28 s90h: user-authorized isolated real CLI acceptance passed with Codex 0.165.0 and Claude Code 2.1.236. Each called status/heartbeat/get_target_bundle/run/status against its own synthetic queue with the production server/runner and a fake scorer; submitted diff=3 confirmed. Temporary invocation configs only, no persistent registration or production matching work. Claude reported $0.0368246; Codex dollar cost unknown. R23 setup stays separate."
   },
   {
    "id": "R23",

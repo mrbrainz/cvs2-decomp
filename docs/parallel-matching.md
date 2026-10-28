@@ -590,7 +590,7 @@ still owns final review, session handoff, ownership release and commits.
 R19 was tested offline with fake backends and temporary HISTORY files only.
 
 
-## R22 interactive matching tools (offline implementation)
+## R22 interactive matching tools
 
 `python3 /absolute/main/checkout/tools/match_mcp.py --scratch-root /absolute/scratch`
 is a local stdio MCP server, with the same command/tools for either client. The
@@ -621,8 +621,18 @@ not exposed. No source/build settings or client settings are written by the serv
 Offline tests: `python3 tools/test_match_mcp.py`. These cover real stdio-process
 handshakes and discovery for Claude/Codex client identities plus fake runner
 calls against temporary queues, shared-lock refusal, credentials, scratch escapes,
-compact evidence and error mapping. They do not establish real Claude/Codex CLI
-tool-call acceptance. That final R22 acceptance check remains pending a separately
-authorized client session; no external model calls/live matching workers were run.
+compact evidence and error mapping. The offline suite does not establish real CLI tool-call acceptance.
+A separate user-authorized s90h check passed with Codex CLI 0.165.0 and Claude
+Code 2.1.236: each called status, heartbeat, get_target_bundle, run, then status
+through the same production MCP implementation against an independent synthetic
+queue. The production matching runner used a fake scorer, returning submitted
+`diff=3`; no game data, compiler or production matching queue was used. A scratch
+launcher selected the fixture roots and recorded tool names/results; only the
+scorer was fake. Temporary invocation configuration avoided persistent MCP
+registration; fixture tracked inputs stayed unchanged. Claude reported
+$0.0368246; Codex plan-auth dollar cost remained unknown (reported tokens only).
+Evidence is retained locally in `try/s90h_acceptance/summary.json` and the client
+transcripts. This closes R22's client acceptance; real compiler/integration gates
+remain covered by their existing tests, and reusable registration stays R23.
 Protocol reference: [MCP stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports),
 [tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools).
