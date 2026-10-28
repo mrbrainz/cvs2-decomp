@@ -183,6 +183,16 @@ class QueueTests(unittest.TestCase):
         with self.q.state() as s:
             self.assertEqual([s['tasks'][t]['status'] for t in targets], ['verified'] * 3 + ['rejected'])
 
+    def test_uninitialized_local_static_skipped_before_gates(self):
+        root, source, original, draft = self.integration_fixture()
+        draft.write_text('s32 f(void) {\n    static s32 cnt;\n    return ++cnt;\n}\n')
+        with self.q.state() as s: s['tasks']['tu/f']['draft_sha256'] = hashlib.sha256(draft.read_bytes()).hexdigest()
+        fake = SimpleNamespace(_fn_tables=lambda *x: [], _apply_one=lambda *x: draft.read_text())
+        with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'), patch.object(m, 'revision', return_value='abc'), patch.object(m, 'command', side_effect=lambda a, **kw: rescore_match(a, kw)) as cmd, patch.dict('sys.modules', automatch=fake):
+            with self.assertRaisesRegex(ValueError, 'local static'):
+                m.integrate(self.q, SimpleNamespace(target='tu/f', owner='codex'))
+        self.assertEqual(cmd.call_count, 0)
+
     def test_reopen_only_rejected(self):
         self.q.add(['tu/f'])
         with self.assertRaisesRegex(ValueError, 'only rejected'):

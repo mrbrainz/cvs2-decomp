@@ -383,6 +383,10 @@ def integrate_batch(q, a):
                 original = originals.setdefault(tu, path.read_text())
                 if not re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', original):
                     raise ValueError('target is no longer unmatched')
+                if re.search(r'^[ \t]+static\s+(?!const\b)[^=;(]*;', draft.read_text(), re.M):
+                    # Uninitialized function-local static: lands in .sbss/.bss, which asm data
+                    # already owns (e.g. dtx cnt.15) -> "defined in discarded section" at link.
+                    raise ValueError('draft defines an uninitialized local static; use the asm data symbol via extern')
                 if am._fn_tables(original, fn):
                     raise ValueError('switch-table migration requires a dedicated legacy coordinator; no changes made')
                 # Re-score against current TU/context, even when original revision is old;
