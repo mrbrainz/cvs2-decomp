@@ -7,6 +7,7 @@ so the only tokens spent are the bundle and the reply.
 
   match_daemon.py try TU/FN --backend stub [--attempts 3] [--scratch DIR]
   match_daemon.py run [--target TU/FN] --backend claude-haiku --owner daemon [--row-owner NAME] [--commit]
+  match_daemon.py run --targets FILE [--max-targets N] [--until HH:MM] [--max-usd X] ...
 
 run (R08) is unattended: queue claim -> attempt_loop -> matching.py run --draft ->
 on MATCH matching.py integrate (rescore, ninja + check.py + coverage gates, source
@@ -213,6 +214,29 @@ def run_one(a, log):
     return out
 
 
+def read_targets(path):
+    lines = (l.split('#')[0].strip() for l in Path(path).read_text().splitlines())
+    return [l for l in lines if l]
+
+
+def until_ts(hhmm, now=None):
+    """Epoch time of the next HH:MM (today, or tomorrow if already past)."""
+    now = now or time.time()
+    h, m = map(int, hhmm.split(':'))
+    lt = time.localtime(now)
+    t = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, h, m, 0, 0, 0, -1))
+    return t + 86400 if t <= now else t
+
+
+def stop_reason(deadline, max_usd, spent, now=None):
+    """Checked between targets only, so in-flight work always drains (R16)."""
+    if deadline is not None and (now or time.time()) >= deadline:
+        return 'until'
+    if max_usd is not None and spent >= max_usd:
+        return 'max-usd'
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -223,14 +247,35 @@ def main():
     p.add_argument('--target', help='exact queue target (default: next available)')
     p.add_argument('--backend', choices=sorted(BACKENDS), default='stub')
     p.add_argument('--attempts', type=int, default=3); p.add_argument('--owner', default='daemon')
-    p.add_argument('--count', type=int, default=1, help='targets to process')
+    p.add_argument('--count', type=int, default=1, help='targets to process (ignored with --targets)')
+    p.add_argument('--targets', help='file of TU/FN lines (# comments ok); run each in order')
+    p.add_argument('--max-targets', type=int, help='stop after this many targets (R16)')
+    p.add_argument('--until', help='HH:MM local: start no new target at or after this time (R16)')
+    p.add_argument('--max-usd', type=float, help='stop once summed cost_usd reaches this (R16)')
     p.add_argument('--row-owner', help='CONTEXT Match row owner this run acts for (if the row is claimed)')
     p.add_argument('--commit', action='store_true', help='commit verified matches (else leave verified for review)')
     p.add_argument('--coauthor', default='match_daemon <noreply@anthropic.com>')
     a = ap.parse_args()
     if a.cmd == 'run':
-        for _ in range(a.count):
-            print(json.dumps(run_one(a, log=lambda r: print(json.dumps(r), file=sys.stderr))), flush=True)
+        targets = read_targets(a.targets) if a.targets else [a.target] * a.count
+        if a.max_targets is not None:
+            targets = targets[:a.max_targets]
+        deadline = until_ts(a.until) if a.until else None
+        spent, done = 0.0, 0
+        for t in targets:
+            why = stop_reason(deadline, a.max_usd, spent)
+            if why:
+                print(json.dumps({'stopped': why, 'done': done, 'cost_usd': round(spent, 4)}), flush=True)
+                return
+            a.target = t
+            try:
+                out = run_one(a, log=lambda r: print(json.dumps(r), file=sys.stderr))
+            except RuntimeError as e:  # e.g. target already claimed/done: skip, keep sweeping
+                out = {'target': t, 'status': 'skipped', 'error': str(e)[-300:]}
+            spent += out.get('cost_usd') or 0
+            done += 1
+            print(json.dumps(out), flush=True)
+        print(json.dumps({'stopped': 'exhausted', 'done': done, 'cost_usd': round(spent, 4)}), flush=True)
         return
     score, best, usage = attempt_loop(a.target, BACKENDS[a.backend], a.attempts, a.scratch, a.draft,
                                       log=lambda r: print(json.dumps(r), file=sys.stderr))

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Offline tests for match_daemon / match_bundle helpers (no compiler, no model)."""
 import os
+import time
 import sys
 import unittest
 from pathlib import Path
@@ -32,6 +33,19 @@ class Daemon(unittest.TestCase):
                 self.assertFalse(m.legacy_claim())
             with patch.dict(os.environ, {'MATCH_ROW_OWNER': 'other'}):
                 self.assertTrue(m.legacy_claim())
+
+
+class StopTest(unittest.TestCase):
+    def test_stop_reason(self):
+        self.assertIsNone(d.stop_reason(None, None, 5.0))
+        self.assertEqual(d.stop_reason(100, None, 0, now=100), 'until')
+        self.assertIsNone(d.stop_reason(100, 1.0, 0.5, now=99))
+        self.assertEqual(d.stop_reason(None, 1.0, 1.0), 'max-usd')
+
+    def test_until_rolls_to_tomorrow(self):
+        now = time.mktime((2026, 10, 28, 12, 0, 0, 0, 0, -1))
+        self.assertEqual(d.until_ts('13:00', now) - now, 3600)
+        self.assertEqual(d.until_ts('11:00', now) - now, 23 * 3600)
 
 
 if __name__ == '__main__':
