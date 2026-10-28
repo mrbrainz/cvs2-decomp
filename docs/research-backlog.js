@@ -124,12 +124,13 @@
     "order": 7,
     "phase": "T2",
     "size": "S",
-    "status": "Backlog",
+    "status": "In progress",
     "depends": [],
     "row": "RE / Mechanics docs",
     "read": "docs/HISTORY.md session 84d",
     "title": "What ends W+5=7 at round start",
     "description": "Natural round start: which writer clears W+5=7; replace the player_check stub with the real function.",
+    "note": "2026-10-28: Runtime writer/condition verified: Ryu arcade pl00_appear2 0x1C2BCC on signed W+0xB3<0; training pl_init calls pl_to_normal 0x2726D4 when Sys+0x13D!=0. docs/mechanics.md D07 has evidence. Real-player_check harness follow-up pending: legacy session77 runpy loader fails KeyError syms after ee_interp lazy-load change; scratch log try/d07_training.log. No synthetic W5Z clear used in runtime traces.",
     "done_when": "Writer address + condition recorded."
    },
    {
