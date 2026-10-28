@@ -308,13 +308,13 @@
    "phase": "P6",
    "title": "Batched integration",
    "size": "M",
-   "status": "In progress",
+   "status": "Done",
    "depends": [
     "R08"
    ],
    "description": "Verify several accepted candidates per ninja build; bisect only on failure. Bisection also auto-reverts header/struct changes that break existing matches.",
    "done_when": "Matches per build hour measured before/after.",
-   "notes": "s87: quick win done: integrate skips baseline gates when build_key() equals try/matching/green.json from the last passing gate set; verified live (ratio_sel_sub baseline skipped, 1 ninja gate instead of 2). Remaining: N-candidate batching with bisect."
+   "notes": "s87: quick win done: integrate skips baseline gates when build_key() equals try/matching/green.json from the last passing gate set; verified live (ratio_sel_sub baseline skipped, 1 ninja gate instead of 2). s88: done. matching.py integrate-batch (and match_daemon run --batch N) rescores each candidate, gates all MATCHes in one build, bisects only on failure and never rebuilds a set already known to fail; integrate = batch of one. Measured: before (s87, per target) 2 gate builds/target, ~100 s, ~36 matches per build-hour at best; skip-baseline 1 build/target. After: N clean MATCHes cost 1 build (+1 baseline if tree changed), failures cost ~log2 N extra. Live s88 batch over 34 submitted tasks: 2 rescored MATCH, 3 builds, 27 s wall incl. 34 rescores, 1 integrated (DTR_Finish), 1 rejected (dtx_def_rcvcbf). Sample is small; re-measure on the next daemon sweep with --batch."
   },
   {
    "id": "R21",
