@@ -1,0 +1,705 @@
+{
+  "synthetic_only": true,
+  "snapshot": {
+    "kind": "snapshot",
+    "contract_version": "1.0",
+    "generated_at": "2026-01-02T12:01:00+00:00",
+    "project": {
+      "id": "toy-orbit",
+      "name": "Toy Orbit",
+      "platform": "Imaginary CPU",
+      "revision": "demo-r1",
+      "timezone": "UTC",
+      "links": [
+        {
+          "label": "Public project",
+          "url": "https://example.invalid/toy-orbit"
+        }
+      ]
+    },
+    "capabilities": {
+      "progress": "available",
+      "targets": "available",
+      "attempts": "available",
+      "workers": "available",
+      "runs": "available",
+      "events": "unavailable",
+      "evidence": "unsupported"
+    },
+    "panels": {
+      "progress": {
+        "state": "available",
+        "items": [
+          {
+            "id": "engine",
+            "label": "Engine",
+            "meaning": "Arbitrary source scope",
+            "metrics": [
+              {
+                "id": "implemented-functions",
+                "label": "implemented-functions",
+                "unit": "functions",
+                "value": {
+                  "state": "available",
+                  "value": 1
+                },
+                "denominator": {
+                  "state": "available",
+                  "value": 3
+                },
+                "meaning": "Implemented source inventory; no build claim",
+                "provenance": {
+                  "source": "Synthetic inventory, invented for tests",
+                  "measured_at": "2026-01-02T12:00:00+00:00",
+                  "revision": "demo-r1",
+                  "freshness": "stale",
+                  "stale_after_s": 60,
+                  "limitations": [
+                    "Synthetic; no build performed"
+                  ]
+                }
+              },
+              {
+                "id": "implemented-bytes",
+                "label": "implemented-bytes",
+                "unit": "bytes",
+                "value": {
+                  "state": "available",
+                  "value": 0
+                },
+                "denominator": {
+                  "state": "unknown",
+                  "value": null,
+                  "reason": "Byte denominator not measured"
+                },
+                "meaning": "Implemented source inventory; no build claim",
+                "provenance": {
+                  "source": "Synthetic inventory, invented for tests",
+                  "measured_at": "2026-01-02T12:00:00+00:00",
+                  "revision": "demo-r1",
+                  "freshness": "stale",
+                  "stale_after_s": 60,
+                  "limitations": [
+                    "Synthetic; no build performed"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "optional-code",
+            "label": "Optional code",
+            "meaning": "Empty scope with known zero total",
+            "metrics": [
+              {
+                "id": "implemented-functions",
+                "label": "implemented-functions",
+                "unit": "functions",
+                "value": {
+                  "state": "available",
+                  "value": 0
+                },
+                "denominator": {
+                  "state": "available",
+                  "value": 0
+                },
+                "meaning": "Implemented source inventory; no build claim",
+                "provenance": {
+                  "source": "Synthetic inventory, invented for tests",
+                  "measured_at": "2026-01-02T12:00:00+00:00",
+                  "revision": "demo-r1",
+                  "freshness": "stale",
+                  "stale_after_s": 60,
+                  "limitations": [
+                    "Synthetic; no build performed"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "provenance": {
+          "source": "Synthetic inventory, invented for tests",
+          "measured_at": "2026-01-02T12:00:00+00:00",
+          "revision": "demo-r1",
+          "freshness": "stale",
+          "stale_after_s": 60,
+          "limitations": [
+            "Synthetic; no build performed"
+          ]
+        }
+      },
+      "targets": {
+        "state": "available",
+        "items": [
+          {
+            "id": "fn:alpha",
+            "name": "advance",
+            "source_unit": "unit:orbit",
+            "source": {
+              "state": "assembly",
+              "provenance": {
+                "source": "Synthetic inventory, invented for tests",
+                "measured_at": "2026-01-02T12:00:00+00:00",
+                "revision": "demo-r1",
+                "freshness": "stale",
+                "stale_after_s": 60,
+                "limitations": [
+                  "Synthetic; no build performed"
+                ]
+              }
+            },
+            "workflow": {
+              "state": "working",
+              "phase": "candidate awaiting integration"
+            },
+            "evidence": [
+              {
+                "id": "ev:1",
+                "level": "candidate",
+                "result": "passed",
+                "provenance": {
+                  "source": "Synthetic inventory, invented for tests",
+                  "measured_at": "2026-01-02T12:00:00+00:00",
+                  "revision": "demo-r1",
+                  "freshness": "stale",
+                  "stale_after_s": 60,
+                  "limitations": [
+                    "Synthetic; no build performed"
+                  ]
+                }
+              }
+            ],
+            "scores": [
+              {
+                "kind": "line_diff",
+                "unit": "lines",
+                "direction": "lower",
+                "value": {
+                  "state": "available",
+                  "value": 0
+                },
+                "meaning": "Zero differing disassembly lines in a scratch candidate; not integration",
+                "tool": "invented-line-comparator",
+                "provenance": {
+                  "source": "Synthetic inventory, invented for tests",
+                  "measured_at": "2026-01-02T12:00:00+00:00",
+                  "revision": "demo-r1",
+                  "freshness": "stale",
+                  "stale_after_s": 60,
+                  "limitations": [
+                    "Synthetic; no build performed"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "fn:beta",
+            "name": "draw",
+            "source_unit": null,
+            "address": {
+              "state": "unsupported",
+              "value": null,
+              "reason": "No address space exposed"
+            },
+            "size_bytes": {
+              "state": "unknown",
+              "value": null,
+              "reason": "Not measured"
+            },
+            "source": {
+              "state": "implemented",
+              "provenance": {
+                "source": "Synthetic inventory, invented for tests",
+                "measured_at": "2026-01-02T12:00:00+00:00",
+                "revision": "demo-r1",
+                "freshness": "stale",
+                "stale_after_s": 60,
+                "limitations": [
+                  "Synthetic; no build performed"
+                ]
+              }
+            },
+            "workflow": {
+              "state": "idle"
+            },
+            "evidence": []
+          }
+        ],
+        "provenance": {
+          "source": "Synthetic inventory, invented for tests",
+          "measured_at": "2026-01-02T12:00:00+00:00",
+          "revision": "demo-r1",
+          "freshness": "stale",
+          "stale_after_s": 60,
+          "limitations": [
+            "Synthetic; no build performed"
+          ]
+        }
+      },
+      "attempts": {
+        "state": "available",
+        "items": [
+          {
+            "id": "attempt:1",
+            "target_id": "fn:alpha",
+            "kind": "cpu",
+            "time": null,
+            "scores": [
+              {
+                "kind": "line_diff",
+                "unit": "lines",
+                "direction": "lower",
+                "value": {
+                  "state": "available",
+                  "value": 0
+                },
+                "meaning": "Zero differing disassembly lines in a scratch candidate; not integration",
+                "tool": "invented-line-comparator",
+                "provenance": {
+                  "source": "Synthetic inventory, invented for tests",
+                  "measured_at": "2026-01-02T12:00:00+00:00",
+                  "revision": "demo-r1",
+                  "freshness": "stale",
+                  "stale_after_s": 60,
+                  "limitations": [
+                    "Synthetic; no build performed"
+                  ]
+                }
+              }
+            ],
+            "cost": {
+              "currency": "USD",
+              "amount": {
+                "state": "available",
+                "value": 0
+              }
+            },
+            "run_id": "run:any-name",
+            "provenance": {
+              "source": "Synthetic inventory, invented for tests",
+              "measured_at": "2026-01-02T12:00:00+00:00",
+              "revision": "demo-r1",
+              "freshness": "stale",
+              "stale_after_s": 60,
+              "limitations": [
+                "Synthetic; no build performed"
+              ]
+            }
+          },
+          {
+            "id": "attempt:2",
+            "target_id": "fn:alpha",
+            "kind": "summary",
+            "time": null,
+            "scores": [],
+            "cost": {
+              "currency": "USD",
+              "amount": {
+                "state": "unknown",
+                "value": null,
+                "reason": "Not recorded"
+              }
+            },
+            "provenance": {
+              "source": "Synthetic inventory, invented for tests",
+              "measured_at": "2026-01-02T12:00:00+00:00",
+              "revision": "demo-r1",
+              "freshness": "stale",
+              "stale_after_s": 60,
+              "limitations": [
+                "Synthetic; no build performed"
+              ]
+            }
+          }
+        ],
+        "provenance": {
+          "source": "Synthetic inventory, invented for tests",
+          "measured_at": "2026-01-02T12:00:00+00:00",
+          "revision": "demo-r1",
+          "freshness": "stale",
+          "stale_after_s": 60,
+          "limitations": [
+            "Synthetic; no build performed"
+          ]
+        }
+      },
+      "workers": {
+        "state": "available",
+        "items": [],
+        "provenance": {
+          "source": "Synthetic inventory, invented for tests",
+          "measured_at": "2026-01-02T12:00:00+00:00",
+          "revision": "demo-r1",
+          "freshness": "stale",
+          "stale_after_s": 60,
+          "limitations": [
+            "Synthetic; no build performed"
+          ]
+        }
+      },
+      "runs": {
+        "state": "available",
+        "items": [
+          {
+            "id": "run:any-name",
+            "kind": "batch",
+            "state": "unknown",
+            "target_ids": [
+              "fn:alpha"
+            ],
+            "provenance": {
+              "source": "Synthetic inventory, invented for tests",
+              "measured_at": "2026-01-02T12:00:00+00:00",
+              "revision": "demo-r1",
+              "freshness": "stale",
+              "stale_after_s": 60,
+              "limitations": [
+                "Synthetic; no build performed"
+              ]
+            }
+          }
+        ],
+        "provenance": {
+          "source": "Synthetic inventory, invented for tests",
+          "measured_at": "2026-01-02T12:00:00+00:00",
+          "revision": "demo-r1",
+          "freshness": "stale",
+          "stale_after_s": 60,
+          "limitations": [
+            "Synthetic; no build performed"
+          ]
+        }
+      },
+      "events": {
+        "state": "unavailable",
+        "items": null,
+        "reason": "Synthetic source temporarily unreadable",
+        "provenance": {
+          "source": "Synthetic inventory, invented for tests",
+          "measured_at": "2026-01-02T12:00:00+00:00",
+          "revision": "demo-r1",
+          "freshness": "stale",
+          "stale_after_s": 60,
+          "limitations": [
+            "Synthetic; no build performed"
+          ]
+        }
+      },
+      "evidence": {
+        "state": "unsupported",
+        "items": null,
+        "reason": "No project build verification provider",
+        "provenance": {
+          "source": "Synthetic inventory, invented for tests",
+          "measured_at": "2026-01-02T12:00:00+00:00",
+          "revision": "demo-r1",
+          "freshness": "stale",
+          "stale_after_s": 60,
+          "limitations": [
+            "Synthetic; no build performed"
+          ]
+        }
+      }
+    }
+  },
+  "target_detail": {
+    "kind": "target_detail",
+    "contract_version": "1.0",
+    "generated_at": "2026-01-02T12:01:00+00:00",
+    "project": {
+      "id": "toy-orbit",
+      "name": "Toy Orbit",
+      "platform": "Imaginary CPU",
+      "revision": "demo-r1",
+      "timezone": "UTC",
+      "links": [
+        {
+          "label": "Public project",
+          "url": "https://example.invalid/toy-orbit"
+        }
+      ]
+    },
+    "capabilities": {
+      "targets": "available",
+      "attempts": "available",
+      "events": "unavailable"
+    },
+    "panels": {
+      "targets": {
+        "state": "available",
+        "items": [
+          {
+            "id": "fn:alpha",
+            "name": "advance",
+            "source_unit": "unit:orbit",
+            "source": {
+              "state": "assembly",
+              "provenance": {
+                "source": "Synthetic inventory, invented for tests",
+                "measured_at": "2026-01-02T12:00:00+00:00",
+                "revision": "demo-r1",
+                "freshness": "stale",
+                "stale_after_s": 60,
+                "limitations": [
+                  "Synthetic; no build performed"
+                ]
+              }
+            },
+            "workflow": {
+              "state": "working",
+              "phase": "candidate awaiting integration"
+            },
+            "evidence": [
+              {
+                "id": "ev:1",
+                "level": "candidate",
+                "result": "passed",
+                "provenance": {
+                  "source": "Synthetic inventory, invented for tests",
+                  "measured_at": "2026-01-02T12:00:00+00:00",
+                  "revision": "demo-r1",
+                  "freshness": "stale",
+                  "stale_after_s": 60,
+                  "limitations": [
+                    "Synthetic; no build performed"
+                  ]
+                }
+              }
+            ],
+            "scores": [
+              {
+                "kind": "line_diff",
+                "unit": "lines",
+                "direction": "lower",
+                "value": {
+                  "state": "available",
+                  "value": 0
+                },
+                "meaning": "Zero differing disassembly lines in a scratch candidate; not integration",
+                "tool": "invented-line-comparator",
+                "provenance": {
+                  "source": "Synthetic inventory, invented for tests",
+                  "measured_at": "2026-01-02T12:00:00+00:00",
+                  "revision": "demo-r1",
+                  "freshness": "stale",
+                  "stale_after_s": 60,
+                  "limitations": [
+                    "Synthetic; no build performed"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "provenance": {
+          "source": "Synthetic inventory, invented for tests",
+          "measured_at": "2026-01-02T12:00:00+00:00",
+          "revision": "demo-r1",
+          "freshness": "stale",
+          "stale_after_s": 60,
+          "limitations": [
+            "Synthetic; no build performed"
+          ]
+        }
+      },
+      "attempts": {
+        "state": "available",
+        "items": [
+          {
+            "id": "attempt:1",
+            "target_id": "fn:alpha",
+            "kind": "cpu",
+            "time": null,
+            "scores": [
+              {
+                "kind": "line_diff",
+                "unit": "lines",
+                "direction": "lower",
+                "value": {
+                  "state": "available",
+                  "value": 0
+                },
+                "meaning": "Zero differing disassembly lines in a scratch candidate; not integration",
+                "tool": "invented-line-comparator",
+                "provenance": {
+                  "source": "Synthetic inventory, invented for tests",
+                  "measured_at": "2026-01-02T12:00:00+00:00",
+                  "revision": "demo-r1",
+                  "freshness": "stale",
+                  "stale_after_s": 60,
+                  "limitations": [
+                    "Synthetic; no build performed"
+                  ]
+                }
+              }
+            ],
+            "cost": {
+              "currency": "USD",
+              "amount": {
+                "state": "available",
+                "value": 0
+              }
+            },
+            "run_id": "run:any-name",
+            "provenance": {
+              "source": "Synthetic inventory, invented for tests",
+              "measured_at": "2026-01-02T12:00:00+00:00",
+              "revision": "demo-r1",
+              "freshness": "stale",
+              "stale_after_s": 60,
+              "limitations": [
+                "Synthetic; no build performed"
+              ]
+            }
+          },
+          {
+            "id": "attempt:2",
+            "target_id": "fn:alpha",
+            "kind": "summary",
+            "time": null,
+            "scores": [],
+            "cost": {
+              "currency": "USD",
+              "amount": {
+                "state": "unknown",
+                "value": null,
+                "reason": "Not recorded"
+              }
+            },
+            "provenance": {
+              "source": "Synthetic inventory, invented for tests",
+              "measured_at": "2026-01-02T12:00:00+00:00",
+              "revision": "demo-r1",
+              "freshness": "stale",
+              "stale_after_s": 60,
+              "limitations": [
+                "Synthetic; no build performed"
+              ]
+            }
+          }
+        ],
+        "provenance": {
+          "source": "Synthetic inventory, invented for tests",
+          "measured_at": "2026-01-02T12:00:00+00:00",
+          "revision": "demo-r1",
+          "freshness": "stale",
+          "stale_after_s": 60,
+          "limitations": [
+            "Synthetic; no build performed"
+          ]
+        }
+      },
+      "events": {
+        "state": "unavailable",
+        "items": null,
+        "reason": "Synthetic source temporarily unreadable",
+        "provenance": {
+          "source": "Synthetic inventory, invented for tests",
+          "measured_at": "2026-01-02T12:00:00+00:00",
+          "revision": "demo-r1",
+          "freshness": "stale",
+          "stale_after_s": 60,
+          "limitations": [
+            "Synthetic; no build performed"
+          ]
+        }
+      }
+    },
+    "target_id": "fn:alpha"
+  },
+  "invalid_mutations": [
+    {
+      "name": "future-version",
+      "path": [
+        "contract_version"
+      ],
+      "value": "2.0",
+      "envelope_error": true
+    },
+    {
+      "name": "mixed-metric-units",
+      "path": [
+        "panels",
+        "progress",
+        "items",
+        0,
+        "metrics",
+        0,
+        "unit"
+      ],
+      "value": "percent",
+      "panel_error": "progress"
+    },
+    {
+      "name": "numerator-too-large",
+      "path": [
+        "panels",
+        "progress",
+        "items",
+        0,
+        "metrics",
+        0,
+        "value",
+        "value"
+      ],
+      "value": 4,
+      "panel_error": "progress"
+    },
+    {
+      "name": "diff-is-not-similarity",
+      "path": [
+        "panels",
+        "targets",
+        "items",
+        0,
+        "scores",
+        0,
+        "unit"
+      ],
+      "value": "percent",
+      "panel_error": "targets"
+    },
+    {
+      "name": "wrong-score-direction",
+      "path": [
+        "panels",
+        "targets",
+        "items",
+        0,
+        "scores",
+        0,
+        "direction"
+      ],
+      "value": "higher",
+      "panel_error": "targets"
+    },
+    {
+      "name": "unknown-is-not-zero",
+      "path": [
+        "panels",
+        "attempts",
+        "items",
+        1,
+        "cost",
+        "amount",
+        "value"
+      ],
+      "value": 0,
+      "panel_error": "attempts"
+    },
+    {
+      "name": "secret-field",
+      "path": [
+        "panels",
+        "targets",
+        "items",
+        0,
+        "claim_token"
+      ],
+      "value": "synthetic-secret",
+      "panel_error": "targets"
+    }
+  ]
+}

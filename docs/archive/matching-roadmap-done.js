@@ -710,5 +710,27 @@
   "description": "Consistent status colours everywhere (matched green, working blue, near miss amber, asm grey), larger headline type, relative times (\"3 min ago\") with exact time on hover, less monospace in prose, and a light theme following the system setting with a manual toggle. Keep contrast accessible.",
   "done_when": "Desktop, narrow, light and dark checked in the browser; text and status colours meet WCAG AA contrast; no information conveyed by colour alone.",
   "note": "2026-10-28: R42 Done. Unified green matched/blue working/amber near-miss/grey asm palette, 40px headlines, system-font prose, semantic relative timestamps with exact local/timezone hover, persisted System/Light/Dark choice and themed bounded canvas. Retained R41 states, dim libraries, keyboard inspection and TU alternative; today inset dot and labelled state alternatives. 205 offline matching tests and final 17 dashboard tests pass; palette text/status pairs >=4.5:1, coverage --check, backlog sync/check and diff check pass. Browser 1280x768/375x812 light/dark, system-light fallback, manual reload persistence, exact-time title, keyboard focus/map/TU inspection checked. Live OS theme change, VoiceOver and alternate browsers not exercised; media listener/override fixtures pass. INCLUDE_ASM 6546 -> 6546; no source/build inputs, paid calls or matching work."
+ },
+ {
+  "id": "R43",
+  "order": 44,
+  "phase": "P10",
+  "title": "Dashboard portability: versioned data contract",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R42"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.md",
+   "tools/match_dashboard.py",
+   "tools/match_progress.py",
+   "tools/match_runs.py",
+   "tools/test_match_dashboard.py"
+  ],
+  "description": "Specify a project-neutral dashboard snapshot and target-detail contract before extraction. Include project identity/platform/revision/timezone/links, named progress scopes and metrics with units/denominators, stable function IDs and source units, optional address/size, attempts, workers/runs/events, and capability availability. Separate source matching state from workflow activity and verification evidence: assembly can be working, candidate MATCH can await integration, and source implementation is not object/full-build verification. Preserve raw scores with kind/unit/direction and tool meaning rather than equating line diffs with similarity percentages. Measurements carry source, measured-at/freshness, verification level and limitations; unknown/missing differs from zero, empty and unsupported. Define version validation, safe public fields and compatibility policy for current HTTP consumers.",
+  "done_when": "Documented schema and small hand-authored valid/invalid fixtures cover function/byte metrics, arbitrary scopes, separate match/work states, optional addresses/costs, unknown totals, freshness and evidence. Validation rejects unsupported versions and invalid metric/score combinations without discarding other valid panels. Identify every CVS2-specific assumption in the current snapshot/detail/UI and map it to an adapter or presentation configuration; no implementation migration required in this ticket.",
+  "note": "2026-10-28: Done. Contract 1.0 specified in docs/matching-dashboard.contract.md with executable public allowlist/semantic validator tools/match_dashboard_contract.py, wholly synthetic snapshot/detail and invalid mutation fixtures, seven contract tests (212 full offline matching tests pass). Independent source/workflow/evidence, function/byte metrics, raw score kind/unit/direction/meaning, availability/freshness/provenance and safe-field/HTTP compatibility policies covered; invalid panels isolated and unsupported versions rejected. Current CVS2 assumptions mapped to adapter or presentation configuration. Coverage, syntax, backlog sync/check and diff checks pass; INCLUDE_ASM 6546 unchanged. Offline boundary only: no endpoint/UI migration, adapter extraction, second-project integration, build or matching/model calls. R44-R46 remain separate work."
  }
 ];

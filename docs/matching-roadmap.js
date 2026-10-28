@@ -77,28 +77,6 @@
     "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
    },
    {
-    "id": "R43",
-    "order": 44,
-    "phase": "P10",
-    "title": "Dashboard portability: versioned data contract",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "R42"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.md",
-     "tools/match_dashboard.py",
-     "tools/match_progress.py",
-     "tools/match_runs.py",
-     "tools/test_match_dashboard.py"
-    ],
-    "description": "Specify a project-neutral dashboard snapshot and target-detail contract before extraction. Include project identity/platform/revision/timezone/links, named progress scopes and metrics with units/denominators, stable function IDs and source units, optional address/size, attempts, workers/runs/events, and capability availability. Separate source matching state from workflow activity and verification evidence: assembly can be working, candidate MATCH can await integration, and source implementation is not object/full-build verification. Preserve raw scores with kind/unit/direction and tool meaning rather than equating line diffs with similarity percentages. Measurements carry source, measured-at/freshness, verification level and limitations; unknown/missing differs from zero, empty and unsupported. Define version validation, safe public fields and compatibility policy for current HTTP consumers.",
-    "done_when": "Documented schema and small hand-authored valid/invalid fixtures cover function/byte metrics, arbitrary scopes, separate match/work states, optional addresses/costs, unknown totals, freshness and evidence. Validation rejects unsupported versions and invalid metric/score combinations without discarding other valid panels. Identify every CVS2-specific assumption in the current snapshot/detail/UI and map it to an adapter or presentation configuration; no implementation migration required in this ticket.",
-    "note": "2026-10-28: user requested dashboard reuse across decompilations. Scope is read-only local tooling; no game source changes, model calls, matching runs, installs or disc-derived fixtures. Work incrementally in this repository; defer a plugin framework or separate distribution until the second-project acceptance gate passes."
-   },
-   {
     "id": "R44",
     "order": 45,
     "phase": "P10",
@@ -246,7 +224,8 @@
    "R39",
    "R40",
    "R41",
-   "R42"
+   "R42",
+   "R43"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

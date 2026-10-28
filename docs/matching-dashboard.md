@@ -462,3 +462,12 @@ Map chunk/poll/pulse bounds and read-only HTTP boundaries remain covered offline
 No live matching worker, VoiceOver or alternate-browser check. A live OS theme
 change was not exercised; its media listener/manual override logic is covered by
 fixtures. No source/build inputs changed; no compiler or build was needed.
+
+## Portable contract (R43)
+
+The proposed [portable v1 snapshot/detail contract](matching-dashboard.contract.md)
+is specified and validated offline with wholly synthetic fixtures. The executable
+allowlist/semantic validator is `tools/match_dashboard_contract.py`; it rejects
+unsupported versions and isolates invalid panels. Current HTTP responses and UI
+are unchanged. CVS2 adapter extraction and generic rendering remain R44–R46 work;
+no second-project or external-tool integration is claimed.
