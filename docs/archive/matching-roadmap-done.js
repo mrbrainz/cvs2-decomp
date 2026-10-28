@@ -507,6 +507,37 @@
   "done_when": "Offline cases cover wrong field types, partial append, malformed queue, replacement, log rotation and histories beyond a representative large fixture; handlers remain responsive with bounded payload/read costs; the UI retains the last good data with a clear stale indicator; HTTP routes remain read-only and expose no secrets."
  },
  {
+  "id": "R34",
+  "order": 35,
+  "phase": "P8",
+  "title": "Dashboard: user handoff and release checklist",
+  "size": "S",
+  "status": "Done",
+  "note": "2026-10-28 Claude Opus 5.5: quick guide (needs, open, reopen, read, inspect, stop, troubleshooting) atop docs/matching-dashboard.md; links from README, CONTEXT Start, parallel-matching.md and backlogs.html. Shell walkthrough: launch from /, reuse, Live/idle page, keyboard inspection, Host 403, stop/repeat stop, occupied 8765 fallback, missing-Python message. Finder GUI (user-approved computer use): File > Open on the launcher opened Terminal + one Chrome tab Live; --stop ended it and the tab showed Disconnected. Ctrl-C not typed (tool limit). 188 offline tests.",
+  "depends": [
+   "R26",
+   "R27",
+   "R28",
+   "R30",
+   "R31",
+   "R32",
+   "R33",
+   "R35"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.md",
+   "tools/match_dashboard.py",
+   "docs/matching-dashboard.html",
+   "tools/test_match_dashboard.py",
+   "CONTEXT.md",
+   "docs/backlogs.html",
+   "docs/parallel-matching.md"
+  ],
+  "description": "Finish the dashboard as a discoverable project tool: link launch instructions from the project entry point/backlog board and consolidate a short user guide for opening, stopping, troubleshooting and understanding metrics. Record macOS prerequisites, local-only behaviour, telemetry coverage and validation results. Perform an end-to-end walkthrough from Finder launch through viewing updates and stopping; do not require paid matching runs or cloud publication for acceptance.",
+  "done_when": "A user following the short guide can launch, reopen, interpret idle/live data, inspect a target, handle a missing-runtime/occupied-port error and stop the dashboard without developer assistance; launcher/server/UI checks pass; links are discoverable and ownership/HISTORY handoff is complete."
+ },
+ {
   "id": "R35",
   "order": 36,
   "phase": "P8",

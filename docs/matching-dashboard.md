@@ -264,9 +264,12 @@ second launch reused it (rc 0) → page Live, Queue idle, game 7,331 headline,
 Enter on a row showed best/latest/gates → foreign Host 403 → `--stop` stopped
 it; a repeated stop is harmless → with 8765 held by another listener the
 launcher chose 127.0.0.1:53296 and `--status`/`--stop` followed it → empty
-PATH printed the Python install message (rc 1). The Finder double-click into
-Terminal plus the default browser was not exercised by Claude (it opens real
-GUI windows); see the HISTORY entry for its status.
+PATH printed the Python install message (rc 1). Finder GUI check (user-approved,
+computer use): Finder → File › Open on the launcher (same as double-click)
+opened Terminal with the server on 8765 and one default-browser (Chrome) tab
+showing Live, Queue idle and the 7,331 game-code headline; `--stop` ended the
+Terminal process and the tab switched to "Disconnected … retrying every 3 s".
+Ctrl-C in that Terminal was not typed (computer use cannot type there).
 
 Offline tests simulate Finder executable invocation, paths with spaces, alternate
 working directories, missing/unsupported Python and delayed HTTP readiness.

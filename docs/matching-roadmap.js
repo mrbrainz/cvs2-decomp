@@ -67,36 +67,6 @@
     "description": "After a few hundred attempts, route each failure class to the cheapest model that matches it.",
     "done_when": "Routing report from attempts.jsonl; router uses it.",
     "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
-   },
-   {
-    "id": "R34",
-    "order": 35,
-    "phase": "P8",
-    "title": "Dashboard: user handoff and release checklist",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "R26",
-     "R27",
-     "R28",
-     "R30",
-     "R31",
-     "R32",
-     "R33",
-     "R35"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.md",
-     "tools/match_dashboard.py",
-     "docs/matching-dashboard.html",
-     "tools/test_match_dashboard.py",
-     "CONTEXT.md",
-     "docs/backlogs.html",
-     "docs/parallel-matching.md"
-    ],
-    "description": "Finish the dashboard as a discoverable project tool: link launch instructions from the project entry point/backlog board and consolidate a short user guide for opening, stopping, troubleshooting and understanding metrics. Record macOS prerequisites, local-only behaviour, telemetry coverage and validation results. Perform an end-to-end walkthrough from Finder launch through viewing updates and stopping; do not require paid matching runs or cloud publication for acceptance.",
-    "done_when": "A user following the short guide can launch, reopen, interpret idle/live data, inspect a target, handle a missing-runtime/occupied-port error and stop the dashboard without developer assistance; launcher/server/UI checks pass; links are discoverable and ownership/HISTORY handoff is complete."
    }
   ],
   "completed_ids": [
@@ -132,6 +102,7 @@
    "R31",
    "R32",
    "R33",
+   "R34",
    "R35"
   ]
  },
