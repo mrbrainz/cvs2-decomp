@@ -81,5 +81,39 @@ class StopTest(unittest.TestCase):
         self.assertEqual([c for c in calls if c[0] == 'finish'], [('finish', 'a/f', '--commit', 'rev'), ('finish', 'b/g', '--commit', 'rev')])
 
 
+class Tier0Test(unittest.TestCase):
+    def run_one(self, t0_score):
+        calls, logged = [], []
+        def matching(*args, env=None):
+            calls.append(args)
+            return '{"target": "tu/f", "token": "t"}' if args[0] == 'claim' else ''
+        a = type('A', (), dict(row_owner=None, owner='daemon', target=None, backend='stub', attempts=1,
+                               commit=False, batch=5, tier0=True, perm_time=0))()
+        with patch.object(d, 'matching', side_effect=matching), \
+                patch.object(d, 'tier0', return_value=(t0_score, Path('try/am/f.c'), ['automatch'])), \
+                patch.object(d, 'log_tier0', side_effect=lambda *x: logged.append(x)), \
+                patch.object(d, 'attempt_loop', return_value=(3, Path('x.c'), {'tokens_in': 9, 'tokens_out': 1, 'cost_usd': 0.1})) as loop:
+            out = d.run_one(a, log=None)
+        run = next(c for c in calls if c[0] == 'run')
+        return out, loop, logged, run
+
+    def test_tier0_match_skips_model(self):
+        out, loop, logged, run = self.run_one(0)
+        loop.assert_not_called()
+        self.assertEqual((out['status'], out['tier'], out['cost_usd']), ('submitted MATCH', 'tier0', 0.0))
+        self.assertEqual(logged[0][-1], 'match')
+        self.assertEqual(run[run.index('--tier') + 1], 'tier0')
+
+    def test_tier0_miss_reaches_model(self):
+        out, loop, logged, run = self.run_one(7)
+        loop.assert_called_once()
+        self.assertEqual((logged[0][-1], out['tier'], out['score']), ('fail', 'stub', 3))
+
+    def test_similarity(self):
+        with patch('match_bundle.compact_asm', return_value='glabel f\n' + '  nop\n' * 100):
+            self.assertAlmostEqual(d.similarity('tu/f', 10), 0.95)
+            self.assertIsNone(d.similarity('tu/f', None))
+
+
 if __name__ == '__main__':
     unittest.main()

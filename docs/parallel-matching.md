@@ -117,7 +117,11 @@ python3 tools/matching.py reopen TU/FUNCTION --reason "why it may pass now"
 build, and bisects only when that build fails (a set already known to fail is
 not rebuilt). Accepted targets end `verified` together: commit their TUs in one
 commit, then `finish` each with it. `match_daemon.py run --batch N` does this
-every N MATCHes. `integrate` is a batch of one. `reopen` returns a `rejected`
+every N MATCHes. `integrate` is a batch of one. Before any model call, `run` does a CPU-only tier 0
+(R09): automatch variants (reusing `try/am/<fn>.c`), then `permute_batch` on
+near misses (similarity >= 0.95, `--perm-time`, `--no-tier0` to skip). A tier-0
+MATCH is submitted with `--tier tier0` and never reaches a model; every tier-0
+result is logged to attempts.jsonl as `tier="tier0"`, cost 0. `reopen` returns a `rejected`
 task to `available` with a history note.
 
 The runner acquires the exclusive context/integration lock (workers hold shared

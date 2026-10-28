@@ -9,7 +9,9 @@ so the only tokens spent are the bundle and the reply.
   match_daemon.py run [--target TU/FN] --backend claude-haiku --owner daemon [--row-owner NAME] [--commit]
   match_daemon.py run --targets FILE [--max-targets N] [--until HH:MM] [--max-usd X] ...
 
-run (R08) is unattended: queue claim -> attempt_loop -> matching.py run --draft ->
+run (R08) is unattended: queue claim -> tier 0 (R09: automatch variants, then permute_batch on
+near misses >= 95% similar; CPU only, logged as tier="tier0", cost 0; a MATCH skips the model) ->
+attempt_loop -> matching.py run --draft ->
 on MATCH matching.py integrate (rescore, ninja + check.py + coverage gates, source
 restored on failure) -> git commit src/TU.c only -> matching.py finish. integrate
 only ever writes the target TU, so headers and other files cannot change.
@@ -174,6 +176,64 @@ def retry_note(target, path, score, best_score, rejected):
             f'transformation.{head}\n')
 
 
+PERM_SIMILARITY = 0.95  # R09: permuter only on near misses
+
+
+def similarity(target, score):
+    """1 - diff lines / (2 x target instructions): cmpfn counts both - and + lines. None = no compile."""
+    if score is None:
+        return None
+    from match_bundle import compact_asm
+    n = sum(1 for l in compact_asm(target).splitlines() if l.startswith('  '))
+    return max(0.0, 1 - score / max(2 * n, 1))
+
+
+def cpu(*cmd, timeout=None):
+    return subprocess.run([str(ROOT / '.venv/bin/python'), *cmd], cwd=ROOT, stdin=subprocess.DEVNULL,
+                          capture_output=True, text=True, timeout=timeout)
+
+
+def tier0(target, perm_time=300, scratch=None):
+    """R09 CPU-only tier: automatch variants (reusing try/am/<fn>.c when present), then
+    permute_batch if the best draft is a near miss. Returns (score, draft or None, notes);
+    try/am/<fn>.c is kept as the best attempt and seeds the model tier."""
+    tu, fn = target.split('/')
+    notes = []
+    if default_draft(target) is None:
+        only = Path(tempfile.mkstemp(prefix='t0-', suffix='.txt', dir=scratch or ROOT / 'try')[1])
+        only.write_text(fn + '\n')
+        cpu('tools/automatch.py', 'try', '--only', str(only), '--tu', tu, '--max', str(1 << 30), '--jobs', '1')
+        only.unlink()
+        notes.append('automatch')
+    draft = default_draft(target)
+    if draft is None:
+        return None, None, notes + ['no draft']
+    from match_bundle import diff, parse_score
+    score = parse_score(diff(target, draft, 0)[0])
+    sim = similarity(target, score)
+    if score and perm_time and sim is not None and sim >= PERM_SIMILARITY:
+        lst = Path(tempfile.mkstemp(prefix='t0-', suffix='.txt', dir=scratch or ROOT / 'try')[1])
+        out = lst.with_suffix('.out')
+        lst.write_text(fn + '\n')
+        cpu('tools/permute_batch.py', str(lst), '--time', str(perm_time), '--par', '1', '--out', str(out))
+        res = out.read_text().split() if out.is_file() else []
+        notes.append('permute ' + (' '.join(res[1:2]) or 'none'))
+        if res[1:2] == ['MATCH']:
+            cpu('tools/permute_splice.py', str(out))  # rewrites try/am/<fn>.c on MATCH
+            score = parse_score(diff(target, draft, 0)[0])
+        elif res[1:2] and res[1].startswith('diff=') and int(res[1][5:]) < score:
+            notes.append('permuter best not spliced: ' + res[2])
+        lst.unlink(); out.unlink(missing_ok=True)
+    return score, draft, notes + [f'similarity {sim:.3f}' if sim is not None else 'no compile']
+
+
+def log_tier0(target, owner, score, notes, wall_s, outcome):
+    import matching as m
+    m.log_attempt(m.Queue(m.default_queue()), target=target, owner=owner, tier='tier0', model='cpu',
+                  tokens_in=0, tokens_out=0, cost_usd=0, wall_s=wall_s, diff_after=score,
+                  outcome=outcome, limitations='; '.join(notes) or None)
+
+
 def matching(*args, env=None):
     r = subprocess.run([sys.executable, str(ROOT / 'tools/matching.py'), *args], cwd=ROOT, env=env,
                        stdin=subprocess.DEVNULL, capture_output=True, text=True)
@@ -192,10 +252,17 @@ def run_one(a, log):
     claim = json.loads(matching('claim', '--owner', a.owner, *(['--target', a.target] if a.target else []), env=env))
     target, token = claim['target'], claim['token']
     t0 = time.time()
-    score, best, usage = attempt_loop(target, BACKENDS[a.backend], a.attempts, log=log)
-    out = {'target': target, 'score': score, 'draft': str(best) if best else None, **usage}
-    meta = ['--tier', a.backend, '--model', a.backend, '--tokens-in', str(usage['tokens_in'] or 0),
-            '--tokens-out', str(usage['tokens_out'] or 0)]
+    tier = a.backend
+    score, best, notes = tier0(target, getattr(a, 'perm_time', 300)) if getattr(a, 'tier0', True) else (None, None, [])
+    if getattr(a, 'tier0', True):
+        log_tier0(target, a.owner, score, notes, round(time.time() - t0, 1), 'match' if score == 0 else 'fail')
+    if score == 0:  # full CPU match: straight to integration, no model call
+        tier, usage = 'tier0', {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
+    else:
+        score, best, usage = attempt_loop(target, BACKENDS[a.backend], a.attempts, log=log)
+    out = {'target': target, 'score': score, 'tier': tier, 'draft': str(best) if best else None, **usage}
+    meta = ['--tier', tier, '--model', 'cpu' if tier == 'tier0' else a.backend,
+            '--tokens-in', str(usage['tokens_in'] or 0), '--tokens-out', str(usage['tokens_out'] or 0)]
     if usage['cost_usd'] is not None:
         meta += ['--cost-usd', str(usage['cost_usd'])]
     if best is None:
@@ -222,7 +289,7 @@ def run_one(a, log):
     out.update(status='verified', include_asm=[before, after])
     if a.commit:
         tu, fn = target.split('/')
-        msg = (f'Match: {fn} via match_daemon ({a.backend}), +1 matched ({after} INCLUDE_ASM)\n\n'
+        msg = (f'Match: {fn} via match_daemon ({tier}), +1 matched ({after} INCLUDE_ASM)\n\n'
                f'{before} -> {after} INCLUDE_ASM; {round(time.time() - t0)} s, tokens in/out '
                f'{usage["tokens_in"]}/{usage["tokens_out"]}.\n\nCo-Authored-By: {a.coauthor}\n')
         subprocess.run(['git', 'commit', '-q', '-m', msg, '--', f'src/{tu}.c'], cwd=ROOT, check=True)
@@ -301,6 +368,8 @@ def main():
     p.add_argument('--commit', action='store_true', help='commit verified matches (else leave verified for review)')
     p.add_argument('--batch', type=int, default=1, help='R20: integrate this many MATCHes per gate build')
     p.add_argument('--coauthor', default='match_daemon <noreply@anthropic.com>')
+    p.add_argument('--no-tier0', dest='tier0', action='store_false', help='R09: skip the CPU tier (automatch + permuter)')
+    p.add_argument('--perm-time', type=int, default=300, help='R09: permuter seconds on a near miss (0 = off)')
     a = ap.parse_args()
     if a.cmd == 'run':
         targets = read_targets(a.targets) if a.targets else [a.target] * a.count
