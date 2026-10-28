@@ -1,4 +1,5 @@
 #include "common.h"
+#include "plw.h"
 
 INCLUDE_ASM("asm/nonmatchings/dtr", DTR_ExecHndl);
 
@@ -6,7 +7,11 @@ INCLUDE_ASM("asm/nonmatchings/dtr", DTR_ExecServer);
 
 INCLUDE_ASM("asm/nonmatchings/dtr", DTR_Init);
 
-INCLUDE_ASM("asm/nonmatchings/dtr", DTR_Finish);
+extern s32 dtr_init_cnt;
+s32 DTR_Finish(void);
+s32 DTR_Finish(void) {
+    return --dtr_init_cnt;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dtr", DTR_Create);
 
