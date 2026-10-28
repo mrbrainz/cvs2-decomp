@@ -291,13 +291,14 @@
    "phase": "P5",
    "title": "OpenAI dollar cap",
    "size": "XS",
-   "status": "Backlog",
+   "status": "Done",
    "depends": [
     "R16",
     "R07"
    ],
    "description": "Sum per-call cost; stop OpenAI dispatch at --max-openai-usd.",
-   "done_when": "Cap honoured in a test run."
+   "done_when": "Cap honoured in a test run.",
+   "notes": "2026-10-28 s90e: offline --max-openai-usd dispatch threshold for run/try, shared per-call OpenAI accounting across serial, cross-vendor and pool paths. Lock serializes OpenAI calls; Claude/CPU work continues. Costs must be explicitly supported by backend; current plan-auth Codex blocks before dispatch because dollar cost is unknown. Unknown/invalid cost or transport error prevents subsequent OpenAI calls. Last response may overshoot; no hard billing ceiling or reservation claimed. Fake-backend tests cover threshold, concurrency, cross-vendor retention, zero/invalid caps and unknown costs; no external model calls."
   },
   {
    "id": "R19",

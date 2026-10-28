@@ -341,6 +341,109 @@ class LessonsTest(unittest.TestCase):
                     d.system_prompt()
 
 
+class OpenAIBudgetTest(unittest.TestCase):
+    def backend(self, calls, cost=.06):
+        def call(prompt, system):
+            calls.append(prompt)
+            return 'invalid', dict(tokens_in=1, tokens_out=1, cost_usd=cost)
+        call.reports_cost_usd = True
+        return call
+
+    def test_per_call_threshold_in_attempt_loop(self):
+        calls, rows = [], []
+        budget = d.OpenAIBudget(.10)
+        with tempfile.TemporaryDirectory() as scratch, \
+                patch.dict(d.BACKENDS, codex=self.backend(calls)), \
+                patch.object(d, 'bundle', return_value=('prompt', 5)), \
+                patch.object(d, 'system_prompt', return_value='system'):
+            score, best, usage = d.attempt_loop('tu/f', budget.wrap('codex'), 5,
+                                               scratch=scratch, log=rows.append)
+        self.assertEqual(len(calls), 2)
+        self.assertAlmostEqual(usage['cost_usd'], .12)
+        self.assertEqual((score, best), (5, None))
+        self.assertEqual(rows[-1], {'stopped': 'max-openai-usd'})
+
+    def test_unknown_zero_and_invalid_reported_costs(self):
+        calls = []
+        with patch.dict(d.BACKENDS, codex=self.backend(calls)):
+            with self.assertRaises(d.OpenAICapBlocked):
+                d.OpenAIBudget(0).wrap('codex')('', '')
+        self.assertEqual(calls, [])
+        # Current plan-auth Codex cannot report dollars: block even the first call.
+        with patch.dict(d.BACKENDS, codex=lambda *args: self.fail('unexpected dispatch')):
+            with self.assertRaisesRegex(d.OpenAICapBlocked, 'unknown'):
+                d.OpenAIBudget(1).wrap('codex')('', '')
+        for cost in (None, -1, float('nan'), float('inf'), '0', True):
+            with self.subTest(cost=cost), patch.dict(d.BACKENDS, codex=self.backend([], cost)):
+                budget = d.OpenAIBudget(1)
+                call = budget.wrap('codex')
+                call('', '')
+                self.assertIsNone(budget.spent)
+                with self.assertRaisesRegex(d.OpenAICapBlocked, 'unknown'):
+                    call('', '')
+
+    def test_shared_pool_budget_and_vendor_separation(self):
+        from concurrent.futures import ThreadPoolExecutor
+        calls = []
+        budget = d.OpenAIBudget(.10)
+        with patch.dict(d.BACKENDS, codex=self.backend(calls),
+                        **{'claude-haiku': self.backend([])}):
+            def worker(i):
+                try:
+                    budget.wrap('codex')(str(i), '')
+                    return True
+                except d.OpenAICapBlocked:
+                    return False
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                results = list(pool.map(worker, range(4)))
+            self.assertEqual(sum(results), 2)
+            self.assertEqual(len(calls), 2)
+            before = budget.spent
+            budget.wrap('claude-haiku')('', '')
+            self.assertEqual(budget.spent, before)
+
+    def test_transport_exception_blocks_further_dispatch(self):
+        def fail(*args):
+            raise RuntimeError('transport')
+        fail.reports_cost_usd = True
+        with patch.dict(d.BACKENDS, codex=fail):
+            budget = d.OpenAIBudget(1)
+            with self.assertRaisesRegex(RuntimeError, 'transport'):
+                budget.wrap('codex')('', '')
+            with self.assertRaises(d.OpenAICapBlocked):
+                budget.wrap('codex')('', '')
+
+    def test_run_cli_shares_cap_across_targets(self):
+        import io
+        calls = []
+        output = io.StringIO()
+        def matching(*args, **kw):
+            return json.dumps(dict(target='tu/f', token='token')) if args[0] == 'claim' else ''
+        with patch.object(sys, 'argv', ['daemon', 'run', '--backend', 'codex',
+                                      '--count', '3', '--attempts', '5', '--no-tier0',
+                                      '--max-openai-usd', '.10']), \
+                patch.dict(d.BACKENDS, codex=self.backend(calls)), \
+                patch.object(d, 'matching', side_effect=matching), \
+                patch.object(d, 'default_draft', return_value=None), \
+                patch.object(d, 'bundle', return_value=('prompt', 5)), \
+                patch.object(d, 'system_prompt', return_value='system'), \
+                patch('sys.stdout', output), patch('sys.stderr'):
+            d.main()
+        rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(rows[-1]['done'], 3)
+        self.assertTrue(all(r['openai_stop'] == 'max-openai-usd' for r in rows[:-1]))
+        self.assertTrue(all(abs(r['openai_cost_usd'] - .12) < 1e-9 for r in rows[:-1]))
+
+    def test_cli_rejects_invalid_caps_before_queue(self):
+        for value in ('-1', 'nan', 'inf'):
+            with patch.object(sys, 'argv', ['daemon', 'run', '--max-openai-usd=' + value]), \
+                    patch.object(d, 'run_one') as run, patch('sys.stderr'):
+                with self.assertRaises(SystemExit):
+                    d.main()
+                run.assert_not_called()
+
+
 class BackendPoolTest(unittest.TestCase):
     def args(self, **kw):
         values = dict(backends='claude-haiku,codex', backend='stub', workers=2, until=None,
@@ -432,7 +535,7 @@ class BackendPoolTest(unittest.TestCase):
 
 
 class CrossVendorTest(unittest.TestCase):
-    def route(self, scores, attempts=2, retry_reply='```c\nvoid f(void) {}\n```', cost=None):
+    def route(self, scores, attempts=2, retry_reply='```c\nvoid f(void) {}\n```', cost=None, budget=None):
         with tempfile.TemporaryDirectory() as scratch:
             seed = Path(scratch) / 'seed.c'
             seed.write_text('seed')
@@ -445,6 +548,7 @@ class CrossVendorTest(unittest.TestCase):
                 def call(prompt, system):
                     calls.append(name)
                     return reply, dict(tokens_in=2, tokens_out=1, cost_usd=cost)
+                call.reports_cost_usd = True
                 return call
             with patch.object(d, 'bundle', side_effect=bundle), \
                     patch.object(d, 'retry_note', return_value='try again'), \
@@ -454,9 +558,18 @@ class CrossVendorTest(unittest.TestCase):
                                             'claude-sonnet': backend('retry', retry_reply)}), \
                     patch.object(m, 'log_attempt', side_effect=lambda *a, **kw: rows.append(kw)):
                 result = d.cross_vendor_attempts('tu/f', 'codex', 'claude-sonnet', attempts,
-                                                seed, 'owner')
+                                                seed, 'owner', budget=budget)
             # Read while temp scratch/seed is still available.
             return result, calls, rows, prompts, seed
+
+    def test_cross_vendor_cap_keeps_claude_retry_and_best(self):
+        budget = d.OpenAIBudget(.1)
+        result, calls, rows, _, _ = self.route([8, 4, 4, 0], cost=.1, budget=budget)
+        self.assertEqual(calls, ['primary', 'retry'])
+        self.assertEqual(result[0], 0)
+        self.assertEqual(len(rows), 2)  # blocked dispatch is not an attempt record
+        self.assertAlmostEqual(budget.spent, .1)
+        self.assertAlmostEqual(result[2]['cost_usd'], .2)
 
     def test_success_once_and_unknown_cost(self):
         result, calls, rows, prompts, seed = self.route([8, 4, 6, 4, 0])

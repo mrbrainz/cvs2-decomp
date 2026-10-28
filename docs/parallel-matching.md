@@ -543,3 +543,24 @@ before and after. It also forces clang context preprocessing to fail and require
 an immediate nonzero exit with zero candidates. It retains its fixture and runs
 under /private/tmp for inspection. Verified 2026-10-27: 38,210 protected files
 unchanged; ADNS_Initialize diff=6, ioctl provisional MATCH; TU ioctl MATCH.
+
+
+R18: `run` and queue-free `try` accept `--max-openai-usd N` (finite,
+nonnegative dollars). A fresh run-local budget sums OpenAI costs after every
+call and blocks subsequent OpenAI dispatch once the sum reaches N. Serial
+attempts, cross-vendor primary/retry stages and pool workers share the same
+budget; OpenAI calls serialize under its lock so concurrent workers cannot
+all pass a stale balance. Claude costs do not consume this budget. CPU work,
+Claude work, retained drafts and normal submission/integration gates continue.
+Blocked dispatches produce stop reasons, not paid-attempt records. `run` target
+summaries include `openai_cost_usd` and `openai_stop` when the option is set.
+
+This is a dispatch threshold, not a hard billing ceiling: the last call can
+overshoot by its response cost. There is no cost reservation or provider-side
+billing cap. Backends must explicitly advertise `reports_cost_usd=True` to
+permit capped OpenAI dispatch. Current plan-auth Codex has no dollar cost and
+therefore blocks before its first model call with `openai-cost-unknown`.
+Unknown/invalid reported costs or transport exceptions block later OpenAI
+calls as well. Zero blocks cost-reporting OpenAI backends immediately. Omitting
+the option preserves existing behavior; no token-to-dollar estimate is invented.
+R18 was verified using fake backends only; it authorizes no model spend.

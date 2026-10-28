@@ -133,13 +133,63 @@ BACKEND_VENDORS = {'stub': 'stub', 'codex': 'openai',
                    'claude-opus': 'anthropic'}
 
 
-def cross_vendor_attempts(target, primary, retry, attempts, draft, owner, log=None):
+class OpenAICapBlocked(Exception):
+    """No model call was made because the run's OpenAI cap blocks dispatch."""
+
+
+class OpenAIBudget:
+    """Per-run, per-call accounting. Serialize OpenAI calls, including pool workers.
+    This is a dispatch threshold, not a reservation or a hard billing ceiling.
+    A backend must explicitly promise reported dollar costs before dispatch.
+    """
+    def __init__(self, limit):
+        import threading
+        self.limit, self.spent, self.reason = limit, 0.0, None
+        self.lock = threading.Lock()
+
+    def wrap(self, name):
+        backend = BACKENDS[name]
+        if BACKEND_VENDORS[name] != 'openai':
+            return backend
+
+        def call(prompt, system):
+            import math
+            with self.lock:
+                if self.spent is None or not getattr(backend, 'reports_cost_usd', False):
+                    self.reason = 'openai-cost-unknown'
+                elif self.spent >= self.limit:
+                    self.reason = 'max-openai-usd'
+                if self.reason:
+                    raise OpenAICapBlocked(self.reason)
+                # If dispatch raises, billing is unknown; never retry under this cap.
+                self.spent, before = None, self.spent
+                reply, usage = backend(prompt, system)
+                cost = usage.get('cost_usd')
+                if (isinstance(cost, (int, float)) and not isinstance(cost, bool)
+                        and math.isfinite(cost) and cost >= 0):
+                    self.spent = before + cost
+                else:
+                    self.reason = 'openai-cost-unknown'
+                    usage = dict(usage, cost_usd=None)
+                return reply, usage
+        return call
+
+
+def configured_backend(name, budget=None):
+    return budget.wrap(name) if budget is not None else BACKENDS[name]
+
+
+def cross_vendor_attempts(target, primary, retry, attempts, draft, owner, log=None, budget=None):
     """Opt-in serial route: primary budget, then exactly one alternate call on miss.
     Separate scratch directories retain every primary candidate and its best draft.
     """
     import matching as m
     def recorder(tier, backend):
         def record(row):
+            if 'stopped' in row:
+                if log:
+                    log(dict(row, tier=tier, model=backend))
+                return
             m.log_attempt(m.Queue(m.default_queue()), target=target, owner=owner,
                           tier=tier, model=backend, tokens_in=row.get('tokens_in'),
                           tokens_out=row.get('tokens_out'), cost_usd=row.get('cost_usd'),
@@ -149,11 +199,11 @@ def cross_vendor_attempts(target, primary, retry, attempts, draft, owner, log=No
             if log:
                 log(dict(row, tier=tier, model=backend))
         return record
-    score, best, usage = attempt_loop(target, BACKENDS[primary], attempts, draft=draft,
+    score, best, usage = attempt_loop(target, configured_backend(primary, budget), attempts, draft=draft,
                                       log=recorder('cross-primary', primary))
     tier, model = 'cross-primary', primary
     if score != 0 and attempts > 0:
-        score, best, extra = attempt_loop(target, BACKENDS[retry], 1, draft=best,
+        score, best, extra = attempt_loop(target, configured_backend(retry, budget), 1, draft=best,
                                           log=recorder('cross-retry', retry))
         usage = {k: None if usage[k] is None or extra[k] is None else usage[k] + extra[k]
                  for k in usage}
@@ -310,7 +360,12 @@ def attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=None
         if best_score == 0 or (progress is not None and progress['streak'] >= progress['limit']):
             break
         t0 = time.time()
-        reply, u = backend(prompt, system_prompt())
+        try:
+            reply, u = backend(prompt, system_prompt())
+        except OpenAICapBlocked as e:
+            if log:
+                log(dict(stopped=str(e)))
+            break
         for k in usage:
             usage[k] = None if usage[k] is None or u.get(k) is None else usage[k] + u[k]
         u = {k: v for k, v in u.items() if k not in ('attempt', 'score', 'best', 'wall_s')}
@@ -453,10 +508,16 @@ def run_one(a, log):
         score, best, usage, tier = model_tier(target, score, best, a.owner, a.attempts, log)
     elif getattr(a, 'cross_vendor_retry', None):
         score, best, usage, tier, model = cross_vendor_attempts(
-            target, a.backend, a.cross_vendor_retry, a.attempts, best, a.owner, log)
+            target, a.backend, a.cross_vendor_retry, a.attempts, best, a.owner, log,
+            budget=getattr(a, 'openai_budget', None))
     else:
-        score, best, usage = attempt_loop(target, BACKENDS[a.backend], a.attempts, draft=best, log=log)
+        score, best, usage = attempt_loop(target, configured_backend(a.backend, getattr(a, 'openai_budget', None)),
+                                         a.attempts, draft=best, log=log)
     out = {'target': target, 'score': score, 'tier': tier, 'draft': str(best) if best else None, **usage}
+    budget = getattr(a, 'openai_budget', None)
+    if budget is not None:
+        with budget.lock:
+            out.update(openai_cost_usd=budget.spent, openai_stop=budget.reason)
     if park_reason:
         park_target(target, a.owner, score, best, park_reason)
         matching('recover', target, '--expected-owner', a.owner, '--force',
@@ -644,6 +705,7 @@ def main():
     p = sub.add_parser('try', help='run the attempt loop on one target without touching the queue')
     p.add_argument('target'); p.add_argument('--backend', choices=sorted(BACKENDS), default='stub')
     p.add_argument('--attempts', type=int, default=3); p.add_argument('--scratch'); p.add_argument('--draft')
+    p.add_argument('--max-openai-usd', type=float, help='OpenAI per-call dispatch threshold; unknown costs block dispatch')
     p = sub.add_parser('run', help='unattended: claim -> attempts -> integrate -> commit (R08)')
     p.add_argument('--target', help='exact queue target (default: next available)')
     p.add_argument('--backend', choices=sorted(BACKENDS), default='stub')
@@ -655,6 +717,7 @@ def main():
     p.add_argument('--max-targets', type=int, help='stop after this many targets (R16)')
     p.add_argument('--until', help='HH:MM local: start no new target at or after this time (R16)')
     p.add_argument('--max-usd', type=float, help='stop once summed cost_usd reaches this (R16)')
+    p.add_argument('--max-openai-usd', type=float, help='OpenAI per-call dispatch threshold; unknown costs block dispatch')
     p.add_argument('--row-owner', help='CONTEXT Match row owner this run acts for (if the row is claimed)')
     p.add_argument('--commit', action='store_true', help='commit verified matches (else leave verified for review)')
     p.add_argument('--batch', type=int, default=1, help='R20: integrate this many MATCHes per gate build')
@@ -673,6 +736,11 @@ def main():
     if a.cmd == 'report':
         print(json.dumps(tier_report(a.log), sort_keys=True))
         return
+    import math
+    limit = getattr(a, 'max_openai_usd', None)
+    if limit is not None and (not math.isfinite(limit) or limit < 0):
+        ap.error('--max-openai-usd must be finite and nonnegative')
+    a.openai_budget = OpenAIBudget(limit) if limit is not None else None
     if a.cmd == 'run':
         if a.cross_vendor_retry:
             if a.cheap_tier or a.strong_tier or a.workers > 1 or a.backends:
@@ -725,7 +793,7 @@ def main():
         flush(pending)
         print(json.dumps({'stopped': 'exhausted', 'done': done, 'cost_usd': round(spent, 4)}), flush=True)
         return
-    score, best, usage = attempt_loop(a.target, BACKENDS[a.backend], a.attempts, a.scratch, a.draft,
+    score, best, usage = attempt_loop(a.target, configured_backend(a.backend, a.openai_budget), a.attempts, a.scratch, a.draft,
                                       log=lambda r: print(json.dumps(r), file=sys.stderr))
     print(json.dumps({'target': a.target, 'score': score, 'draft': str(best) if best else None, **usage}))
 
