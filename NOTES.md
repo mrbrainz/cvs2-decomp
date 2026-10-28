@@ -65,6 +65,7 @@ Test cases in `tools/flagtests/` (compare with `tools/cmpfn.py <fn>.s <fn>.c "-c
 - Link: GNU ld with splat's script; `objcopy -O binary`; `tools/check.py` compares to `disc/SLUS_202.46`.
 - `tools/fix_vu0.py`: COP2 (VU0 macro) instrs → `.word` (spimdisasm syntax rejected by GNU as; 24 funcs). Byte-identical.
 - Symbol names: `$` → `__`, `@` → `anon_` (MWCC static locals/anonymous consts; invalid for GNU as/ld). Duplicate locals get `_ADDR` suffix.
+- Static locals named `name.N` in the ELF are renamed `name_N` in symbol_addrs.txt (s88, 16 symbols) so C can `extern` them; a draft must not redeclare them as `static` (asm .sbss/.bss owns the storage; ld "defined in discarded section").
 - Full build ~48 s (ninja -j); one changed file + link + check ~2.5 s.
 - `tools/fix_jtbl.py` (run after split): jump-table entries in asm/data → raw `.word 0x…`, and `include/gap_prelude.inc` redefines `jlabel` as a plain local label. Global jlabels made GNU as emit R_MIPS_PC16 relocs for branches, which overflow at link ("relocation truncated"). splat regenerates `include/macro.inc`, so overrides go in gap_prelude.inc.
 - splat re-split regenerates `asm/nonmatchings/*/<fn>.s` for matched functions too; harmless (unreferenced) but delete if it gets confusing.
