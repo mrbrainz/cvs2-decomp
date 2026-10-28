@@ -136,3 +136,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | cmd_236236p_check | 0x293FC0 | matched | src/cmd.c; shared queue round: restore wk/cmd pass-through to command_check; full ELF verified |
 
 | pls17_set | 0x27DD60 | matched | src/pls17.c; free_set3 unsigned byte argument; switch table anon_46_003D07A0 in C; full ELF byte equality |
+
+| omake_exit_set | 0x161810 | matched | src/ce.c; size-checked color_edit_work union byte/struct views; whole ELF byte-identical |
