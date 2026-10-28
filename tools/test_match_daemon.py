@@ -61,6 +61,25 @@ class StopTest(unittest.TestCase):
         self.assertEqual(d.until_ts('13:00', now) - now, 3600)
         self.assertEqual(d.until_ts('11:00', now) - now, 23 * 3600)
 
+    def test_flush_batch_commits_verified_once(self):
+        calls = []
+        def matching(*args, env=None):
+            calls.append(args)
+            if args[0] == 'integrate-batch':
+                return ('{"verified": ["a/f", "b/g"], "builds": 1, "rejected": {"a/h": "ninja"}, "skipped": {}}'
+                        '\nCommit the verified src/*.c together, then finish each target with that commit.')
+            return ''
+        a = type('A', (), dict(row_owner=None, owner='daemon', commit=True, backend='stub', coauthor='x'))()
+        outs = [{'target': t} for t in ('a/f', 'a/h', 'b/g')]
+        with patch.object(d, 'matching', side_effect=matching), patch.object(d, 'include_asm_count', return_value=1), \
+                patch.object(d.subprocess, 'run') as run:
+            run.return_value.stdout = 'rev\n'
+            self.assertEqual(d.flush_batch(a, outs), 1)
+        self.assertEqual([o['status'] for o in outs], ['integrated', 'rejected', 'integrated'])
+        commit = run.call_args_list[0].args[0]
+        self.assertEqual(commit[-2:], ['src/a.c', 'src/b.c'])
+        self.assertEqual([c for c in calls if c[0] == 'finish'], [('finish', 'a/f', '--commit', 'rev'), ('finish', 'b/g', '--commit', 'rev')])
+
 
 if __name__ == '__main__':
     unittest.main()

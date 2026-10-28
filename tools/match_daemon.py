@@ -209,6 +209,9 @@ def run_one(a, log):
     if score != 0:
         out['status'] = 'submitted (not MATCH)'
         return out
+    if getattr(a, 'batch', 1) > 1:
+        out['status'] = 'submitted MATCH'  # integrated later by flush_batch
+        return out
     before = include_asm_count()
     try:
         matching('integrate', target, '--owner', a.owner, env=env)
@@ -227,6 +230,33 @@ def run_one(a, log):
         matching('finish', target, '--commit', rev, env=env)
         out.update(status='integrated', commit=rev)
     return out
+
+
+def flush_batch(a, outs):
+    """R20: one integrate-batch (one gate build unless something fails) for the MATCHes in outs."""
+    env = dict(os.environ, **({'MATCH_ROW_OWNER': a.row_owner} if a.row_owner else {}))
+    targets = [o['target'] for o in outs]
+    before = include_asm_count()
+    r = json.loads(matching('integrate-batch', *targets, '--owner', a.owner, env=env).split('\nCommit')[0])
+    after = include_asm_count()
+    for o in outs:
+        t = o['target']
+        if t in r['verified']:
+            o['status'] = 'verified'
+        else:
+            o.update(status='rejected', error=(r['rejected'].get(t) or r['skipped'].get(t) or '')[-300:])
+    if r['verified'] and a.commit:
+        tus = sorted({f"src/{t.split('/')[0]}.c" for t in r['verified']})
+        msg = (f'Match: {len(r["verified"])} via match_daemon batch ({a.backend}), +{before - after} matched '
+               f'({after} INCLUDE_ASM)\n\n{before} -> {after} INCLUDE_ASM; {r["builds"]} gate build(s): '
+               + ', '.join(t.split('/')[1] for t in r['verified']) + f'.\n\nCo-Authored-By: {a.coauthor}\n')
+        subprocess.run(['git', 'commit', '-q', '-m', msg, '--', *tus], cwd=ROOT, check=True)
+        rev = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        for o in outs:
+            if o['status'] == 'verified':
+                matching('finish', o['target'], '--commit', rev, env=env)
+                o.update(status='integrated', commit=rev)
+    return r['builds']
 
 
 def read_targets(path):
@@ -269,6 +299,7 @@ def main():
     p.add_argument('--max-usd', type=float, help='stop once summed cost_usd reaches this (R16)')
     p.add_argument('--row-owner', help='CONTEXT Match row owner this run acts for (if the row is claimed)')
     p.add_argument('--commit', action='store_true', help='commit verified matches (else leave verified for review)')
+    p.add_argument('--batch', type=int, default=1, help='R20: integrate this many MATCHes per gate build')
     p.add_argument('--coauthor', default='match_daemon <noreply@anthropic.com>')
     a = ap.parse_args()
     if a.cmd == 'run':
@@ -276,10 +307,16 @@ def main():
         if a.max_targets is not None:
             targets = targets[:a.max_targets]
         deadline = until_ts(a.until) if a.until else None
-        spent, done = 0.0, 0
+        spent, done, pending = 0.0, 0, []
+        def flush(outs):
+            if outs:
+                flush_batch(a, outs)
+                for o in outs: print(json.dumps(o), flush=True)
+                outs.clear()
         for t in targets:
             why = stop_reason(deadline, a.max_usd, spent)
             if why:
+                flush(pending)
                 print(json.dumps({'stopped': why, 'done': done, 'cost_usd': round(spent, 4)}), flush=True)
                 return
             a.target = t
@@ -289,7 +326,13 @@ def main():
                 out = {'target': t, 'status': 'skipped', 'error': str(e)[-300:]}
             spent += out.get('cost_usd') or 0
             done += 1
+            if out.get('status') == 'submitted MATCH':
+                pending.append(out)
+                if len(pending) >= a.batch:
+                    flush(pending)
+                continue
             print(json.dumps(out), flush=True)
+        flush(pending)
         print(json.dumps({'stopped': 'exhausted', 'done': done, 'cost_usd': round(spent, 4)}), flush=True)
         return
     score, best, usage = attempt_loop(a.target, BACKENDS[a.backend], a.attempts, a.scratch, a.draft,

@@ -109,7 +109,16 @@ outside this workflow and need the existing ownership protocol and a quiet queue
 
 ```sh
 python3 tools/matching.py integrate TU/FUNCTION --owner codex-20261027-round1
+python3 tools/matching.py integrate-batch T1 T2 ... --owner OWNER   # or --all-submitted
+python3 tools/matching.py reopen TU/FUNCTION --reason "why it may pass now"
 ```
+
+`integrate-batch` (R20) rescores every candidate, gates all MATCHes in one
+build, and bisects only when that build fails (a set already known to fail is
+not rebuilt). Accepted targets end `verified` together: commit their TUs in one
+commit, then `finish` each with it. `match_daemon.py run --batch N` does this
+every N MATCHes. `integrate` is a batch of one. `reopen` returns a `rejected`
+task to `available` with a history note.
 
 The runner acquires the exclusive context/integration lock (workers hold shared
 locks), checks clean matching inputs, rebuilds/verifies the baseline, re-scores

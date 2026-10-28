@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+from types import SimpleNamespace
 import uuid
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -343,6 +344,19 @@ def legacy_claim():
 
 
 def integrate(q, a):
+    """Single-target integration: a batch of one; failures re-raise for callers (match_daemon)."""
+    result = integrate_batch(q, SimpleNamespace(targets=[a.target], owner=a.owner))
+    if a.target in result['skipped']:
+        raise result['skipped'][a.target]
+    if a.target in result['rejected']:
+        raise result['rejected'][a.target]
+    print('Verified byte-identical replacement. Review and commit only ' + str(ROOT / 'src' / (a.target.split('/')[0] + '.c')))
+    print('Then: python3 tools/matching.py finish ' + a.target + ' --commit COMMIT')
+
+
+def integrate_batch(q, a):
+    """R20: rescore each submitted candidate, gate all MATCHes in one build, bisect only on failure.
+    Accepted targets end verified (one pending set); failing singletons end rejected."""
     with q.integration():
         with q.state() as s:
             if any(t['status'] in ('verified', 'integrating') for t in s['tasks'].values()):
@@ -352,36 +366,60 @@ def integrate(q, a):
         if legacy_claim():
             raise ValueError('legacy Match ownership row is claimed; wait for its release')
         ensure_inputs()
-        with q.state() as s:
-            task = s['tasks'][a.target]
-            if task['status'] != 'submitted':
-                raise ValueError('integration requires a submitted candidate')
-            manifest = json.loads(Path(task['manifest']).read_text())
-            row = manifest['candidates'][0]
-            draft = Path(row['draft_path'])
-            if hashlib.sha256(draft.read_bytes()).hexdigest() != task['draft_sha256']:
-                raise ValueError('submitted draft changed; re-run before integration')
         import automatch as am
-        tu, fn = a.target.split('/')
-        path = ROOT / 'src' / (tu + '.c')
-        original = path.read_text()
-        if not re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', original):
-            raise ValueError('target is no longer unmatched')
-        if am._fn_tables(original, fn):
-            raise ValueError('switch-table migration requires a dedicated legacy coordinator; no changes made')
-        # Baseline rebuilt now, not inferred from an existing executable.
         logdir = Path(tempfile.mkdtemp(prefix='integration-', dir=q.path))
-        # Re-score against current TU/context, even when original revision is old;
-        # before the gates so a stale candidate skips the baseline build.
-        with (logdir / 'rescore.log').open('w') as log:
-            command([sys.executable, 'tools/tucmp.py', tu, fn, str(draft), '--base', revision()],
-                    stdout=log, stderr=subprocess.STDOUT)
-        if not (logdir / 'rescore.log').read_text().rstrip().endswith(tu + '/' + fn + ': MATCH'):
-            raise ValueError('re-score is not MATCH against current source; see ' + str(logdir / 'rescore.log'))
+        originals, drafts, skipped = {}, {}, {}
+        for target in dict.fromkeys(a.targets):
+            try:
+                with q.state() as s:
+                    task = s['tasks'][target]
+                    if task['status'] != 'submitted':
+                        raise ValueError('integration requires a submitted candidate')
+                    draft = Path(json.loads(Path(task['manifest']).read_text())['candidates'][0]['draft_path'])
+                    if hashlib.sha256(draft.read_bytes()).hexdigest() != task['draft_sha256']:
+                        raise ValueError('submitted draft changed; re-run before integration')
+                tu, fn = target.split('/')
+                path = ROOT / 'src' / (tu + '.c')
+                original = originals.setdefault(tu, path.read_text())
+                if not re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', original):
+                    raise ValueError('target is no longer unmatched')
+                if am._fn_tables(original, fn):
+                    raise ValueError('switch-table migration requires a dedicated legacy coordinator; no changes made')
+                # Re-score against current TU/context, even when original revision is old;
+                # before the gates so a stale candidate skips the build.
+                log = logdir / (tu + '.' + fn + '.rescore.log')
+                with log.open('w') as out:
+                    command([sys.executable, 'tools/tucmp.py', tu, fn, str(draft), '--base', revision()],
+                            stdout=out, stderr=subprocess.STDOUT)
+                if not log.read_text().rstrip().endswith(target + ': MATCH'):
+                    raise ValueError('re-score is not MATCH against current source; see ' + str(log))
+                drafts[target] = draft
+            except (ValueError, KeyError, subprocess.CalledProcessError) as exc:
+                skipped[target] = exc
+        result = {'verified': [], 'rejected': {}, 'skipped': skipped, 'builds': 0, 'logs': str(logdir)}
+        if not drafts:
+            return result
+
+        def sources(chosen):
+            """TU texts with the chosen candidates applied cumulatively on the originals."""
+            texts = dict(originals)
+            for target in chosen:
+                tu, fn = target.split('/')
+                am.OUT = str(drafts[target].parent)
+                new = am._apply_one(texts[tu], tu, fn)
+                if not new or new.count('INCLUDE_ASM(') != texts[tu].count('INCLUDE_ASM(') - 1:
+                    raise ValueError('candidate did not replace exactly one assembly function')
+                texts[tu] = new
+            return texts
+
         green = q.path / 'green.json'  # build_key of the last tree that passed every gate (R20)
         def gates(label):
+            result['builds'] += 1
             build_gates(logdir / (label + '.log'))
             green.write_text(json.dumps({'key': build_key(), 'time': now()}))
+        def write(texts):
+            for tu, text in texts.items():
+                (ROOT / 'src' / (tu + '.c')).write_text(text)
         try:
             last = json.loads(green.read_text())['key']
         except (OSError, ValueError, KeyError):
@@ -390,40 +428,67 @@ def integrate(q, a):
             (logdir / 'baseline.log').write_text('skipped: tree identical to last passing gates\n')
         else:
             gates('baseline')
-        am.OUT = str(draft.parent)
-        new = am._apply_one(original, tu, fn)
-        if not new or new.count('INCLUDE_ASM(') != original.count('INCLUDE_ASM(') - 1:
-            raise ValueError('candidate did not replace exactly one assembly function')
-        backup = logdir / 'original.c'
-        backup.write_text(original)
+        for tu, text in originals.items():
+            (logdir / (tu + '.original.c')).write_text(text)
         with q.state() as s:
-            s['tasks'][a.target].update(status='integrating', integrator=a.owner,
-                                       backup=str(backup), source_path=str(path), log_directory=str(logdir),
-                                       candidate_sha256=hashlib.sha256(new.encode()).hexdigest())
-        try:
-            path.write_text(new)
-            gates('candidate')
-        except BaseException:
-            path.write_text(original)
+            for target in drafts:
+                s['tasks'][target].update(status='integrating', integrator=a.owner, log_directory=str(logdir),
+                                          backup=str(logdir / (target.split('/')[0] + '.original.c')),
+                                          source_path=str(ROOT / 'src' / (target.split('/')[0] + '.c')))
+        state = {'gated': []}  # the candidate set currently on disk, and whether it passed
+
+        def trial(chosen, label):
             try:
-                gates('restored')
-            except BaseException:
-                with q.state() as s:
-                    s['tasks'][a.target].update(result='source restored but build recovery failed; manual recovery required')
-                raise
+                write(sources(chosen))
+                gates(label)
+                state['gated'] = list(chosen)
+                return None
+            except BaseException as exc:
+                if not isinstance(exc, (ValueError, subprocess.CalledProcessError)):
+                    raise
+                state['gated'] = None
+                return exc
+
+        def bisect(chosen, accepted, label, failed=None):
+            """Find the candidates that build together with `accepted`. `failed` is the known
+            failure of accepted + chosen, so that set is not rebuilt."""
+            exc = failed or trial(accepted + chosen, label)
+            if exc is None:
+                return accepted + chosen
+            if len(chosen) == 1:
+                result['rejected'][chosen[0]] = exc
+                return accepted
+            half = len(chosen) // 2
+            left = bisect(chosen[:half], accepted, label + 'a')
+            # Whole left half passed: accepted + right half is the set that just failed.
+            return bisect(chosen[half:], left, label + 'b', exc if left == accepted + chosen[:half] else None)
+
+        try:
+            accepted = bisect(list(drafts), [], 'candidate')
+            if state['gated'] != accepted:
+                write(sources(accepted))
+                gates('restored' if not accepted else 'accepted')
+        except BaseException:
+            write(originals)
             with q.state() as s:
-                task = s['tasks'][a.target]
-                task.update(status='rejected', result='integration failed; source restored')
-                task['history'].append({'event': 'rejected', 'time': now(), 'logs': str(logdir)})
+                for target in drafts:
+                    s['tasks'][target].update(result='source restored but build recovery failed; manual recovery required')
             raise
-        # Leave verified source for review/commit. Pending state blocks further integration.
+        result['verified'] = accepted
         with q.state() as s:
-            task = s['tasks'][a.target]
-            task.update(status='verified', verified_revision=revision(),
-                        verified_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
-            task['history'].append({'event': 'verified', 'time': now(), 'logs': str(logdir)})
-        print('Verified byte-identical replacement. Review and commit only ' + str(path))
-        print('Then: python3 tools/matching.py finish ' + a.target + ' --commit COMMIT')
+            for target in drafts:
+                task = s['tasks'][target]
+                tu = target.split('/')[0]
+                if target in accepted:
+                    text = (ROOT / 'src' / (tu + '.c')).read_bytes()
+                    task.update(status='verified', verified_revision=revision(),
+                                verified_sha256=hashlib.sha256(text).hexdigest(), candidate_sha256=hashlib.sha256(text).hexdigest())
+                    task['history'].append({'event': 'verified', 'time': now(), 'logs': str(logdir),
+                                            'batch': len(drafts), 'builds': result['builds']})
+                else:
+                    task.update(status='rejected', result='integration failed; source restored')
+                    task['history'].append({'event': 'rejected', 'time': now(), 'logs': str(logdir)})
+        return result
 
 
 def main():
@@ -453,6 +518,9 @@ def main():
     p.add_argument('--stale-after', type=float, default=120, help='minimum heartbeat age in seconds')
     p.add_argument('--force', action='store_true', help='recover a confirmed stopped worker despite a fresh heartbeat')
     p = sub.add_parser('reopen', help='return a rejected task to available'); p.add_argument('target'); p.add_argument('--reason', required=True)
+    p = sub.add_parser('integrate-batch', help='R20: gate several submitted MATCHes per build, bisect on failure')
+    p.add_argument('targets', nargs='*'); p.add_argument('--owner', required=True)
+    p.add_argument('--all-submitted', action='store_true', help='every submitted task')
     p = sub.add_parser('integrate'); p.add_argument('target'); p.add_argument('--owner', required=True)
     p = sub.add_parser('rollback'); p.add_argument('target'); p.add_argument('--expected-owner', required=True); p.add_argument('--reason', required=True)
     p = sub.add_parser('finish'); p.add_argument('target'); p.add_argument('--commit', required=True)
@@ -500,6 +568,15 @@ def main():
             q.owned(s, a.target, a.owner, a.token)['heartbeat'] = now()
     elif a.cmd == 'run': run_task(q, a)
     elif a.cmd == 'integrate': integrate(q, a)
+    elif a.cmd == 'integrate-batch':
+        if a.all_submitted:
+            with q.state() as s: a.targets += [t for t, row in s['tasks'].items() if row['status'] == 'submitted']
+        r = integrate_batch(q, a)
+        print(json.dumps({'verified': r['verified'], 'builds': r['builds'], 'logs': r['logs'],
+                          'rejected': {t: str(e)[-200:] for t, e in r['rejected'].items()},
+                          'skipped': {t: str(e)[-200:] for t, e in r['skipped'].items()}}, indent=2))
+        if r['verified']:
+            print('Commit the verified src/*.c together, then finish each target with that commit.')
     elif a.cmd == 'finish':
         with q.integration():
             with q.state() as s:

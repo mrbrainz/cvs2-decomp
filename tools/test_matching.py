@@ -151,6 +151,38 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(source.read_text(), original)
         with self.q.state() as s: self.assertEqual(s['tasks']['tu/f']['status'], 'submitted')
 
+    def test_batch_bisects_to_the_failing_candidate(self):
+        root = Path(self.temp.name) / 'repo'
+        (root / 'src').mkdir(parents=True)
+        (root / 'CONTEXT.md').write_text('| Match | Matching / automatch | paths | – | free |\n')
+        texts = {'a': 'INCLUDE_ASM("x", f);\nINCLUDE_ASM("x", g);\n', 'b': 'INCLUDE_ASM("x", h);\nINCLUDE_ASM("x", bad);\n'}
+        for tu, text in texts.items(): (root / 'src' / (tu + '.c')).write_text(text)
+        targets = ['a/f', 'a/g', 'b/h', 'b/bad']
+        self.q.add(targets)
+        for t in targets:
+            draft = root / (t.replace('/', '_') + '.c'); draft.write_text('x')
+            manifest = root / (t.replace('/', '_') + '.json')
+            manifest.write_text(json.dumps({'candidates': [{'draft_path': str(draft)}]}))
+            with self.q.state() as s:
+                s['tasks'][t].update(status='submitted', manifest=str(manifest),
+                                     draft_sha256=hashlib.sha256(b'x').hexdigest())
+        def cmd(args, **kw):
+            if 'tools/tucmp.py' in args: kw['stdout'].write(f'{args[2]}/{args[3]}: MATCH\n')
+            if args == ['ninja'] and 'void bad' in (root / 'src/b.c').read_text():
+                raise subprocess.CalledProcessError(1, args)
+            return subprocess.CompletedProcess(args, 0)
+        apply = lambda text, tu, fn: text.replace(f'INCLUDE_ASM("x", {fn});', f'void {fn}(void) {{}}')
+        fake = SimpleNamespace(_fn_tables=lambda *x: [], _apply_one=apply)
+        with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'), patch.object(m, 'revision', return_value='abc'), patch.object(m, 'command', side_effect=cmd), patch.dict('sys.modules', automatch=fake):
+            r = m.integrate_batch(self.q, SimpleNamespace(targets=targets, owner='codex'))
+        self.assertEqual(r['verified'], ['a/f', 'a/g', 'b/h'])
+        self.assertEqual(list(r['rejected']), ['b/bad'])
+        # baseline, all four (fail), [f,g] ok, [f,g,h] ok; bad inferred, nothing to rebuild
+        self.assertEqual(r['builds'], 4)
+        self.assertEqual((root / 'src/b.c').read_text(), 'void h(void) {}\nINCLUDE_ASM("x", bad);\n')
+        with self.q.state() as s:
+            self.assertEqual([s['tasks'][t]['status'] for t in targets], ['verified'] * 3 + ['rejected'])
+
     def test_reopen_only_rejected(self):
         self.q.add(['tu/f'])
         with self.assertRaisesRegex(ValueError, 'only rejected'):
