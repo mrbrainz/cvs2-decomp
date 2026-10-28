@@ -622,5 +622,27 @@
   "description": "Show a short Recent matches list (function, tier/model, recorded cost, commit, relative time) from queue integration events and commit history, distinguishing candidate MATCH from committed. When a new committed match appears while the page is open, show a brief, accessible notice (polite live region, no sound, no repeat on reload).",
   "done_when": "Fixtures cover new match, repeated polling, reload and candidate-vs-committed; the notice appears once per new commit; list reconciles with queue history and git log.",
   "note": "2026-10-28: Implemented bounded recent queue-match feed, candidate/committed labels, matching-attempt metadata, git date reconciliation and polite ten-second new-commit notice. Reload baselines and duplicate commits are covered. 193 offline tests pass; no live model calls or source changes."
+ },
+ {
+  "id": "R39",
+  "order": 40,
+  "phase": "P9",
+  "title": "Dashboard: tabs and decluttered overview",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R37",
+   "R38"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.md",
+   "tools/match_dashboard.py",
+   "docs/matching-dashboard.html",
+   "tools/test_match_dashboard.py"
+  ],
+  "description": "Split the single long page into tabs: Overview (Now, headline numbers, recent matches, map when built), Targets (radar table + inspector drawer), Runs (workers, runs, parked, attempt stream, tier stats) and Notes (hand matches, what the numbers mean). Move caveat paragraphs into short hints/info popovers and the Notes tab without losing any disclosure. Preserve R28 persistence, keyboard navigation and deep links (tab in URL hash).",
+  "done_when": "Overview fits one desktop screen with no explanatory paragraphs; every previous disclosure is reachable from a hint or Notes; tabs are keyboard and screen-reader navigable; selected tab persists; existing dashboard tests still pass.",
+  "note": "2026-10-28: Added Overview/Targets/Runs/Notes with accessible tab roles, keyboard navigation, guarded saved view and hash deep links; cross-tab inspection opens the Targets drawer and focuses it. Disclosures moved to Notes or expandable hints, prior filters/selection retained, hidden table scroll preserved. Overview fits 1280x768; 375 px checked without horizontal overflow. 199 offline tests and final 14 dashboard tests pass; no VoiceOver/Safari/Firefox check. INCLUDE_ASM unchanged at 6,546."
  }
 ];

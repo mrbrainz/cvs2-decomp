@@ -73,28 +73,6 @@
     "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
    },
    {
-    "id": "R39",
-    "order": 40,
-    "phase": "P9",
-    "title": "Dashboard: tabs and decluttered overview",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "R37",
-     "R38"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.md",
-     "tools/match_dashboard.py",
-     "docs/matching-dashboard.html",
-     "tools/test_match_dashboard.py"
-    ],
-    "description": "Split the single long page into tabs: Overview (Now, headline numbers, recent matches, map when built), Targets (radar table + inspector drawer), Runs (workers, runs, parked, attempt stream, tier stats) and Notes (hand matches, what the numbers mean). Move caveat paragraphs into short hints/info popovers and the Notes tab without losing any disclosure. Preserve R28 persistence, keyboard navigation and deep links (tab in URL hash).",
-    "done_when": "Overview fits one desktop screen with no explanatory paragraphs; every previous disclosure is reachable from a hint or Notes; tabs are keyboard and screen-reader navigable; selected tab persists; existing dashboard tests still pass.",
-    "note": "2026-10-28: from a user review of the decomp.wtf dashboard (overview with function map, live \"now\" cards with falling-score sparklines, recent matches, pace, tabs). User feedback: current dashboard is dull, overloaded with low-value information and does not show clearly what is happening right now. Dashboard stays read-only: no start/stop controls or editor."
-   },
-   {
     "id": "R40",
     "order": 41,
     "phase": "P9",
@@ -198,7 +176,8 @@
    "R35",
    "R36",
    "R37",
-   "R38"
+   "R38",
+   "R39"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

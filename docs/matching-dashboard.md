@@ -112,6 +112,31 @@ with its time). "Data from … (N s ago)" ticks every second. Heartbeat ages are
 human-readable (`2 min 5 s ago`); rows say active or idle, and an empty
 queue is distinguished from "no targets match" (with a Clear filters button).
 
+## Views and navigation (R39)
+
+- **Overview:** Now, recent matches and whole-project progress. At 1280 × 768 the
+  current idle overview fits one screen; the match feed and multiple active cards
+  scroll within their panels. Narrow screens stack the panels.
+- **Targets:** queue counts/landscape, radar and inspection drawer. Inspecting from
+  Now, a queue row, worker or attempt opens Targets and focuses the inspector.
+  Close inspection clears selection and returns focus to Search.
+- **Runs:** session filters, workers, recent runs, parking, attempts, tier statistics
+  and queue events. Expand “About these records” for scope and counting details.
+- **Notes:** hand matches, data sources, caveats, controls and server help.
+
+The four tabs use standard tab/tablist/tabpanel roles, selected state and roving
+focus; Left/Right/Home/End select and focus a view. The selected view persists
+with existing filters and selection. URL hashes `#overview`, `#targets`, `#runs`
+and `#notes` take precedence over saved view state; invalid values fall back to
+saved state or Overview. Polling keeps all data current without switching views,
+stealing focus or resetting hidden table scroll. The page remains read-only.
+
+Validation: 199 offline matching tests; final dashboard suite 14 tests. Browser
+checks: 1280 × 768 overview fits without document scroll, 375 px has no horizontal
+overflow, keyboard tab activation, cross-tab inspection/focus, close/search focus,
+reload persistence and Notes hash link. Accessible roles/labels and hidden panel
+states checked; no VoiceOver, Safari or Firefox session performed.
+
 ## What the numbers mean
 
 - The queue landscape covers `try/matching/queue.json`, not every game function.

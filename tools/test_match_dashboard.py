@@ -303,6 +303,31 @@ assert.deepStrictEqual(matchNotice(null,[...a,{commit:'def'}]).fresh,[]);
             unrelated.server_close()
             thread.join()
 
+    @unittest.skipUnless(shutil.which('node'), 'node required')
+    def test_view_hash_storage_and_accessible_panels(self):
+        page = (Path(__file__).resolve().parents[1] / 'docs/matching-dashboard.html').read_text()
+        for key in ('overview', 'targets', 'runs', 'notes'):
+            self.assertIn('aria-controls="view-' + key + '"', page)
+            self.assertIn('aria-labelledby="tab-' + key + '"', page)
+        script = page.split('<script>', 1)[1].split('</script>', 1)[0]
+        subprocess.run(['node', '-e', 'new Function(' + json.dumps(script) + ')'], check=True, capture_output=True)
+        resolve = script.split('function resolveView', 1)[1].split('let currentView', 1)[0]
+        show = script.split('function showView', 1)[1].split("$('views').onclick", 1)[0]
+        harness = """
+const assert=require('assert'),viewNames=['overview','targets','runs','notes'];
+const nodes={};for(const k of viewNames){nodes['tab-'+k]={setAttribute(n,v){this[n]=v;}};nodes['view-'+k]={};}
+const $=id=>nodes[id];let currentView='overview',state=true,persisted=0;
+const persist=()=>persisted++,location={hash:'#overview'},history={replaceState(a,b,h){location.hash=h;}};
+""" + 'function resolveView' + resolve + 'function showView' + show + """
+assert.equal(resolveView('#runs','notes'),'runs');assert.equal(resolveView('','targets'),'targets');
+assert.equal(resolveView('#bad','bad'),'overview');showView('runs');
+assert.equal(location.hash,'#runs');assert.equal(nodes['tab-runs']['aria-selected'],'true');
+assert.equal(nodes['tab-runs'].tabIndex,0);assert.equal(nodes['tab-notes'].tabIndex,-1);
+assert.equal(nodes['view-runs'].hidden,false);assert.equal(nodes['view-overview'].hidden,true);
+assert.equal(persisted,1);showView('notes',false);assert.equal(location.hash,'#runs');
+"""
+        subprocess.run(['node', '-e', harness], check=True, capture_output=True)
+
     def test_page_stable_refresh_contract(self):
         # Browser behaviour is checked manually (docs/matching-dashboard.md); this
         # guards the static contract that makes polling focus/scroll-stable.
