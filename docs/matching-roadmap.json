@@ -73,39 +73,39 @@
    "id": "R03",
    "order": 3,
    "phase": "P1",
-   "title": "Value-per-token ordering",
+   "title": "Value-per-token ordering (+follow-up)",
    "size": "S",
-   "status": "Done",
+   "status": "Ready",
    "depends": [
     "R02"
    ],
-   "description": "Score targets by size, best diff, TU completion and similarity to recent matches; group function families into batches. Weights are judgement (UNVERIFIED) until R15.",
+   "description": "Score targets by size, best diff, TU completion and similarity to recent matches; group function families into batches. Weights are judgement (UNVERIFIED) until R15. Follow-up (decomp.wtf): boost targets whose match covers several duplicates (needs R25) and TUs with few INCLUDE_ASM left so whole files finish.",
    "done_when": "seed --order value produces a ranked, family-grouped queue."
   },
   {
    "id": "R04",
    "order": 4,
    "phase": "P2",
-   "title": "Target bundle builder",
+   "title": "Target bundle builder (+follow-up)",
    "size": "M",
-   "status": "Done",
+   "status": "Ready",
    "depends": [
     "R01"
    ],
-   "description": "One call returns asm, m2c draft, relevant declarations, compiler-quirk notes and last best diff, capped at ~2k tokens. Measured 50-700 tokens on 20 ranked targets. Also excludes CRI ADX TUs (427 fns) per CONTEXT.",
+   "description": "One call returns asm, m2c draft, relevant declarations, compiler-quirk notes and last best diff, capped at ~2k tokens. Measured 50-700 tokens on 20 ranked targets. Also excludes CRI ADX TUs (427 fns) per CONTEXT. Follow-up (decomp.wtf): put diff first, led by a one-line cause summary (e.g. regalloc swap s0/s1, missing sll, branch order); include closest matched look-alike C (needs R25).",
    "done_when": "matching.py bundle TU/FN prints a bounded prompt bundle; size tested on 20 targets."
   },
   {
    "id": "R05",
    "order": 5,
    "phase": "P2",
-   "title": "C-only score loop",
+   "title": "C-only score loop (+follow-up)",
    "size": "M",
-   "status": "Done",
+   "status": "Ready",
    "depends": [
     "R04"
    ],
-   "description": "Daemon sends bundle to a model, receives C only, compiles in scratch, scores, returns first ~20 differing instructions; repeats to an attempt cap. tools/match_daemon.py try; stub verified on 5 targets, real backend verified under R06.",
+   "description": "Daemon sends bundle to a model, receives C only, compiles in scratch, scores, returns first ~20 differing instructions; repeats to an attempt cap. tools/match_daemon.py try; stub verified on 5 targets, real backend verified under R06. Follow-up (decomp.wtf): enforce C-only - reject inline asm in replies.",
    "done_when": "Loop runs with a stub model and with one real backend on 5 targets."
   },
   {
@@ -114,11 +114,11 @@
    "phase": "P2",
    "title": "Claude headless backend",
    "size": "S",
-   "status": "In progress",
+   "status": "Done",
    "depends": [
     "R05"
    ],
-   "description": "claude -p --setting-sources '' --output-format json; capture usage per call; stable system prefix for prompt caching.",
+   "description": "claude -p --setting-sources '' --output-format json; capture usage per call; stable system prefix for prompt caching. Verified: haiku --effort low ~0.7k in / 1-5k out, $0.006-0.025 per attempt (default effort used 13k out). Cache reads 0: system prefix below cache minimum, revisit with lessons (R12).",
    "done_when": "Backend returns C + token usage; cache hits visible in usage."
   },
   {
@@ -127,7 +127,7 @@
    "phase": "P2",
    "title": "Codex headless backend",
    "size": "S",
-   "status": "Backlog",
+   "status": "In progress",
    "depends": [
     "R05"
    ],
@@ -144,26 +144,27 @@
    "depends": [
     "R05"
    ],
-   "description": "Daemon takes the lock, applies the candidate, runs ninja + check.py + coverage --check, commits on success, rolls back on failure. No model involved.",
+   "description": "Daemon takes the lock, applies the candidate, runs ninja + check.py + coverage --check, commits on success, rolls back on failure. No model involved. (decomp.wtf) Reject any write outside src/*.c and allowed headers; auto-revert a header/struct change that breaks an already-matched function. Full-ELF byte check stays the gate.",
    "done_when": "One end-to-end accepted match committed by the daemon; failed candidate leaves tree clean."
   },
   {
    "id": "R09",
-   "order": 9,
+   "order": 10,
    "phase": "P3",
    "title": "Automatch/permuter pre-tier",
    "size": "M",
    "status": "Backlog",
    "depends": [
     "R03",
-    "R08"
+    "R08",
+    "R25"
    ],
-   "description": "Run automatch variants and permute_batch before any model call; CPU-only, in background.",
+   "description": "Run automatch variants and permute_batch before any model call; CPU-only, in background. (decomp.wtf) Permuter only on near-misses (~95%+ similarity), in background; keep best attempt per function; accept full match as-is.",
    "done_when": "Targets only reach a model after tier 0 fails; tier 0 matches counted in the log."
   },
   {
    "id": "R10",
-   "order": 10,
+   "order": 11,
    "phase": "P3",
    "title": "Cheap-model tier",
    "size": "S",
@@ -178,7 +179,7 @@
   },
   {
    "id": "R11",
-   "order": 11,
+   "order": 12,
    "phase": "P3",
    "title": "Strong-model tier + parking",
    "size": "S",
@@ -186,12 +187,12 @@
    "depends": [
     "R10"
    ],
-   "description": "Escalate only when diff ≤ N after tier 1; park failures with reason code.",
+   "description": "Escalate only when diff ≤ N after tier 1; park failures with reason code. (decomp.wtf) Park after 4 no-progress attempts; tune from R01 logs.",
    "done_when": "Escalation threshold configurable; parked list with reasons."
   },
   {
    "id": "R12",
-   "order": 12,
+   "order": 13,
    "phase": "P3",
    "title": "Lessons file",
    "size": "S",
@@ -204,7 +205,7 @@
   },
   {
    "id": "R13",
-   "order": 13,
+   "order": 14,
    "phase": "P4",
    "title": "Backend table + concurrency",
    "size": "S",
@@ -218,7 +219,7 @@
   },
   {
    "id": "R14",
-   "order": 14,
+   "order": 15,
    "phase": "P4",
    "title": "Cross-vendor retry",
    "size": "S",
@@ -232,7 +233,7 @@
   },
   {
    "id": "R15",
-   "order": 15,
+   "order": 16,
    "phase": "P4",
    "title": "Learned routing",
    "size": "M",
@@ -246,7 +247,7 @@
   },
   {
    "id": "R16",
-   "order": 16,
+   "order": 17,
    "phase": "P5",
    "title": "Stop conditions",
    "size": "S",
@@ -254,12 +255,12 @@
    "depends": [
     "R08"
    ],
-   "description": "--until TIME, --max-attempts, graceful drain of in-flight work.",
+   "description": "--until TIME, --max-attempts, graceful drain of in-flight work. Stop rule shares the 4-no-progress park threshold (R11).",
    "done_when": "Daemon stops cleanly on each condition."
   },
   {
    "id": "R17",
-   "order": 17,
+   "order": 18,
    "phase": "P5",
    "title": "Claude 5-hour % gate",
    "size": "M",
@@ -273,7 +274,7 @@
   },
   {
    "id": "R18",
-   "order": 18,
+   "order": 19,
    "phase": "P5",
    "title": "OpenAI dollar cap",
    "size": "XS",
@@ -287,7 +288,7 @@
   },
   {
    "id": "R19",
-   "order": 19,
+   "order": 20,
    "phase": "P5",
    "title": "Auto handoff",
    "size": "XS",
@@ -300,7 +301,7 @@
   },
   {
    "id": "R20",
-   "order": 20,
+   "order": 21,
    "phase": "P6",
    "title": "Batched integration",
    "size": "M",
@@ -308,12 +309,12 @@
    "depends": [
     "R08"
    ],
-   "description": "Verify several accepted candidates per ninja build; bisect only on failure.",
+   "description": "Verify several accepted candidates per ninja build; bisect only on failure. Bisection also auto-reverts header/struct changes that break existing matches.",
    "done_when": "Matches per build hour measured before/after."
   },
   {
    "id": "R21",
-   "order": 21,
+   "order": 22,
    "phase": "P6",
    "title": "Family batching in prompts",
    "size": "S",
@@ -327,7 +328,7 @@
   },
   {
    "id": "R22",
-   "order": 22,
+   "order": 23,
    "phase": "P7",
    "title": "Matching MCP server",
    "size": "M",
@@ -340,7 +341,7 @@
   },
   {
    "id": "R23",
-   "order": 23,
+   "order": 24,
    "phase": "P7",
    "title": "Setup command",
    "size": "S",
@@ -353,7 +354,7 @@
   },
   {
    "id": "R24",
-   "order": 24,
+   "order": 25,
    "phase": "P7",
    "title": "Docs + CONTEXT update",
    "size": "XS",
@@ -364,6 +365,19 @@
    ],
    "description": "Replace paste-prompt workflow in parallel-matching.md with daemon usage.",
    "done_when": "Docs describe daemon start/stop and budgets."
+  },
+  {
+   "id": "R25",
+   "order": 9,
+   "phase": "P3",
+   "title": "Twin and look-alike reuse",
+   "size": "M",
+   "status": "Backlog",
+   "depends": [
+    "R04"
+   ],
+   "description": "(decomp.wtf idea) Hash each function's normalized asm (registers, addresses, immediates masked). Exact twins of matched functions get the matched C with symbols swapped and go straight to verify (cmpfn + full ELF), no model call. Near twins seed the R04 bundle with the closest matched C. First deliverable: report twin/near-twin group counts among remaining INCLUDE_ASM before building further.",
+   "done_when": "Group-count report produced; exact twins verified without model calls; near-twin seed available to bundles."
   }
  ]
 }

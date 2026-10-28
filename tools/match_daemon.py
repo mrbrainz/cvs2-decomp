@@ -11,6 +11,7 @@ import argparse
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 import time
@@ -44,7 +45,25 @@ def stub_backend(prompt, system):
     return '```c\n' + (m.group(1) if m else 'void f(void) {}') + '\n```', {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
 
 
-BACKENDS = {'stub': stub_backend}
+def claude_backend(model, effort='low'):
+    """Headless Claude Code: no tools, no settings/MCP/CLAUDE.md, no saved session."""
+    def call(prompt, system):
+        r = subprocess.run(['claude', '-p', '--model', model, '--system-prompt', system, '--tools', '',
+                            '--setting-sources', '', '--strict-mcp-config', '--no-session-persistence',
+                            '--effort', effort, '--output-format', 'json'], input=prompt, capture_output=True, text=True,
+                           timeout=600, cwd=tempfile.gettempdir())  # cwd outside repo: no CLAUDE.md
+        out = json.loads(r.stdout)
+        u = out.get('usage', {})
+        return out.get('result', ''), {
+            'tokens_in': (u.get('input_tokens') or 0) + (u.get('cache_read_input_tokens') or 0)
+                         + (u.get('cache_creation_input_tokens') or 0),
+            'tokens_out': u.get('output_tokens'), 'cost_usd': out.get('total_cost_usd'),
+            'cache_read': u.get('cache_read_input_tokens'), 'model': model}
+    return call
+
+
+BACKENDS = {'stub': stub_backend, 'claude-haiku': claude_backend('haiku'),
+            'claude-sonnet': claude_backend('sonnet'), 'claude-opus': claude_backend('opus')}
 
 
 def attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=None):
@@ -63,6 +82,7 @@ def attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=None
         reply, u = backend(prompt, system_prompt())
         for k in usage:
             usage[k] = (usage[k] or 0) + (u.get(k) or 0)
+        u = {k: v for k, v in u.items() if k not in ('attempt', 'score', 'best', 'wall_s')}
         path = scratch / f'{i}' / f'{fn}.c'  # cmpfn names the function after the file
         path.parent.mkdir(exist_ok=True)
         path.write_text(extract_c(reply))
