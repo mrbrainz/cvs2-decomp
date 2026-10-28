@@ -92,27 +92,6 @@
     "done_when": "Fixtures and an approved observation of existing activity demonstrate active, idle, stale, stopped and integrating states; a user can trace a target from attempt through gates to commit and see stop/parking reasons; absence of metadata is labelled unknown; dashboard never dispatches or recovers work."
    },
    {
-    "id": "R32",
-    "order": 33,
-    "phase": "P8",
-    "title": "Dashboard: target investigation and evidence summary",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "R29",
-     "R35"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.md",
-     "tools/match_dashboard.py",
-     "docs/matching-dashboard.html",
-     "tools/test_match_dashboard.py"
-    ],
-    "description": "Expand target inspection with chronological attempt/diff history, best versus latest result, tier/model and usage when available, parking/block reasons and integration commit. Add near-miss sorting and useful target/TU/owner/tier filters. Show a sanitized evidence-availability summary; do not turn the server into an arbitrary file browser or serve source, assembly, claim tokens, raw manifests or nested recovery records.",
-    "done_when": "A near-miss target can be found, sorted and inspected from first attempt to latest result and commit where present; best and latest scores are distinct; missing evidence is explicit; keyboard interaction works and HTTP boundary tests prove repository/scratch files and secrets remain inaccessible."
-   },
-   {
     "id": "R33",
     "order": 34,
     "phase": "P8",
@@ -191,6 +170,7 @@
    "R28",
    "R29",
    "R31",
+   "R32",
    "R35"
   ]
  },
