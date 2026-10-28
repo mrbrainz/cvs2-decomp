@@ -223,6 +223,27 @@ via one read-only `git log`). Untimed records appear only in "all"; history
 before attempt logging or without counts in commit messages is missing, not zero.
 `/api/status?range=24h&run=<32 hex|legacy>` rejects other values with 400.
 
+## Now (R36/R37)
+
+The first panel shows one card per active target, with its owner, recorded phase,
+numbered model call and tier/model when available, elapsed time, heartbeat state,
+and recorded attempt cost. Unknown phase/heartbeat/cost stays explicit. The small
+chart shows the latest 40 scored call/cpu results since the latest claim;
+summary records do not duplicate scores or costs. A text equivalent describes
+all plotted scores. Activate a target button with Enter/Space to open inspection.
+
+When idle, it shows the last recorded daemon run's time, targets, candidate and
+committed matches and spend, plus the five nearest current misses. Records with
+`target-only paddub` skip evidence are excluded. This is based on the retained
+log window and queue history, not routing approval; no daemon run data means
+unknown history rather than an invented run. A last daemon run here is the R29
+per-target run ID, consistent with Workers and runs.
+
+Validation: 198 offline matching tests, desktop/375 px fixture layout, falling
+scores 45 → 23 → 8 → 2, keyboard inspection and real recorded idle history checked.
+Real active-run observation is pending explicit user approval; no models or
+matching workers were started for these checks.
+
 ## Recent matches (R38)
 
 The overview lists the newest 20 recorded queue matches, distinguishing candidate

@@ -564,6 +564,25 @@
   "done_when": "Offline fixtures and a reconciliation report account for all legacy rows and notes, duplicate names/addresses and scratch-only cases; migration/generation is deterministic and idempotent. One source and command for future updates are documented. Dashboard exposes sanitized records with provenance and explicit unknown evidence, without arbitrary file access, invented history or duplicate totals. STATUS.md stays discoverable with migration guidance. No build, model calls or installations required."
  },
  {
+  "id": "R36",
+  "order": 37,
+  "phase": "P9",
+  "title": "Daemon: record the current phase of each claimed target",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_daemon.py",
+   "tools/matching.py",
+   "tools/match_runs.py",
+   "docs/parallel-matching.md"
+  ],
+  "description": "Let the daemon record what it is doing for each claimed target alongside the heartbeat it already sends: tier 0 (automatch/permuter), model call n of m with tier and model, build gates, committing. Keep it a small whitelisted queue field, written only by the claim owner; no logs, prompts, paths or tokens. Expose it read-only through match_runs.",
+  "done_when": "Offline tests show the phase changing through tier 0, each model call, gates and commit, and cleared on submit/recover/error; the dashboard can read it; absent phase (older runs, manual workers) is labelled unknown; no paid calls needed for verification.",
+  "note": "2026-10-28: Owner/token protected whitelisted phases for CPU, numbered model calls, build gates and commit, with submit/recovery/error cleanup; safe read-only exposure through match_runs/dashboard. Serial and batch paths implemented. 198 offline matching tests pass; no paid calls."
+ },
+ {
   "id": "R38",
   "order": 39,
   "phase": "P9",

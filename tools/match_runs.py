@@ -12,6 +12,7 @@ Heartbeat age never establishes process death. Claim tokens, worker logs, draft
 paths and raw manifests are not returned; local paths in reasons are redacted.
 """
 from datetime import datetime, timezone
+import match_phase
 import json
 from pathlib import Path
 import re
@@ -53,7 +54,8 @@ def workers(tasks, now):
         out.append(dict(target=t['target'], owner=t.get('owner'), status=t['status'], state=state,
                         elapsed_s=round((now - started).total_seconds()) if started else None,
                         heartbeat_age_s=round(age) if age is not None else None,
-                        last_event=last.get('event') if last else None, result=t.get('result')))
+                        last_event=last.get('event') if last else None, result=t.get('result'),
+                        phase=match_phase.clean(t.get('phase'))))
     return out
 
 

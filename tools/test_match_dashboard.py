@@ -54,6 +54,23 @@ assert.deepStrictEqual(matchNotice(null,[...a,{commit:'def'}]).fresh,[]);
 """
         subprocess.run(['node', '-e', script], check=True, capture_output=True)
 
+    def test_now_claim_scope_cost_and_idle_candidates(self):
+        from match_dashboard import now_panel, clean_task
+        tasks = [clean_task('tu/f', dict(status='claimed', history=[dict(event='claimed', time='2026-10-28T12:00:00+00:00')])),
+                 dict(target='tu/skip', status='submitted', latest=1, result='diff=1'),
+                 dict(target='tu/next', status='submitted', latest=2, result='diff=2')]
+        rows = [dict(target='tu/f', kind='call', time='2026-10-28T11:00:00+00:00', diff_after=100, cost_usd=5),
+                dict(target='tu/f', kind='call', time='2026-10-28T12:01:00+00:00', diff_after=8, cost_usd=None),
+                dict(target='tu/f', kind='summary', time='2026-10-28T12:02:00+00:00', diff_after=8, cost_usd=5),
+                dict(target='tu/skip', limitations='target-only paddub')]
+        activity = dict(workers=[dict(target='tu/f', phase=dict(stage='tier0'))], daemon_runs=[])
+        n = now_panel(tasks, rows, activity)
+        self.assertEqual(n['workers'][0]['scores'], [8])
+        self.assertEqual(n['workers'][0]['unknown_cost'], 1)
+        self.assertEqual(n['workers'][0]['cost_usd'], 0)
+        self.assertEqual(n['candidates'], [dict(target='tu/next', diff=2)])
+        self.assertIsNone(n['last_run'])
+
     def test_empty_missing_state(self):
         s = snapshot(self.root)
         self.assertEqual(s['tasks'], [])
@@ -224,6 +241,7 @@ assert.deepStrictEqual(matchNotice(null,[...a,{commit:'def'}]).fresh,[]);
             shutil.copy2(source / 'tools/match_progress.py', root / 'tools')
             shutil.copy2(source / 'tools/candidates.py', root / 'tools')
             shutil.copy2(source / 'tools/match_runs.py', root / 'tools')
+            shutil.copy2(source / 'tools/match_phase.py', root / 'tools')
             shutil.copy2(source / 'docs/matching-dashboard.html', root / 'docs')
             shutil.copy2(source / 'Matching Dashboard.command', root)
         def run(root, *args):

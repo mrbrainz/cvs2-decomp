@@ -22,6 +22,7 @@ from match_telemetry import LogCache, aggregate, kind, known, read_rows
 import hand_matches
 import match_progress
 import match_runs
+import match_phase
 
 ROOT = Path(__file__).resolve().parents[1]
 ACTIVE = {'claimed', 'running', 'integrating', 'verified'}
@@ -64,7 +65,7 @@ def clean_task(target, task):
     history = [h for h in task.get('history') or [] if isinstance(h, dict)]
     return dict(target=target, status=text(task.get('status')) or 'unknown', owner=text(task.get('owner')),
                 result=plain(task.get('result')), heartbeat=text(task.get('heartbeat')),
-                commit=text(task.get('commit')), heartbeat_age=age(task.get('heartbeat')),
+                commit=text(task.get('commit')), phase=match_phase.clean(task.get('phase')), heartbeat_age=age(task.get('heartbeat')),
                 history_total=len(history),
                 history=[{k: redact(plain(h[k])) for k in ('event', 'time', 'owner', 'reason', 'commit') if k in h}
                          for h in history[-HISTORY_LIMIT:]])
@@ -77,6 +78,41 @@ def guarded(warnings, name, compute):
     except Exception as error:  # noqa: BLE001 - reported to the viewer, never raised
         warnings.append(f'{name} unavailable ({type(error).__name__}); other panels still current.')
         return None
+
+
+def now_panel(tasks, rows, activity):
+    def usage(records):
+        costs = [r.get('cost_usd') for r in records]
+        known = [c for c in costs if type(c) in (int, float) and c >= 0]
+        return dict(cost_usd=sum(known), known_cost=len(known), unknown_cost=len(costs)-len(known))
+    def scored(records):
+        return [r for r in records if kind(r) in ('call', 'cpu')]
+    cards = []
+    for worker in (activity or {}).get('workers', []):
+        task = next(t for t in tasks if t['target'] == worker['target'])
+        claimed = next((h.get('time') for h in reversed(task['history']) if h.get('event') == 'claimed'), None)
+        records = scored([r for r in rows if r.get('target') == worker['target']
+                          and (not claimed or (r.get('time') or '') >= claimed)])
+        diffs = [score(r.get('diff_after')) for r in records]
+        cards.append(dict(worker, scores=[d for d in diffs if d is not None][-40:], **usage(records)))
+    runs = (activity or {}).get('daemon_runs') or []
+    last = None
+    if runs:
+        latest = runs[0]
+        records = scored([r for r in rows if r.get('run_id') == latest['run']])
+        targets = set(latest['targets'])
+        committed = {t['target'] for t in tasks if t['target'] in targets and any(
+            h.get('event') in ('integrated', 'hand-integrated') and
+            (h.get('time') or '') >= (latest['first'] or '') for h in t['history'])}
+        last = dict(time=latest['last'], targets=latest['targets'],
+                    candidate_matches=len({r['target'] for r in records if score(r.get('diff_after')) == 0}),
+                    committed_matches=len(committed), **usage(records))
+    skipped = {r.get('target') for r in rows if 'target-only paddub' in str(r.get('limitations') or '')}
+    candidates = [dict(target=t['target'], diff=t.get('latest') or score(t.get('result')))
+                  for t in tasks if t['target'] not in skipped and t['status'] not in (*ACTIVE, 'integrated', 'excluded')
+                  and (t.get('latest') or score(t.get('result')) or 0) > 0]
+    candidates.sort(key=lambda t: (t['diff'], t['target']))
+    return dict(workers=cards, last_run=last, candidates=candidates[:5])
 
 
 def recent_matches(tasks, rows, series):
@@ -177,6 +213,7 @@ def snapshot(root=ROOT, range_='all', run=None):
     return dict(time=datetime.now(timezone.utc).isoformat(), tasks=tasks,
                 counts=dict(Counter(t['status'] for t in tasks)), tiers=tiers,
                 attempts=attempts[::-1], events=events[:100],
+                now=guarded(warnings, 'Now', lambda: now_panel(tasks, rows, activity)),
                 recent_matches=guarded(warnings, 'Recent matches', lambda: recent_matches(tasks, rows, match_progress.commit_series(root))) or [],
                 attempt_count=len(rows), coverage=coverage, hand_matches=hand, progress=progress, activity=activity, truncated=truncated, warnings=warnings)
 

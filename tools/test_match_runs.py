@@ -21,6 +21,15 @@ class RunActivityTests(unittest.TestCase):
         self.root = Path(tmp.name)
         r._cache.clear()
 
+    def test_phase_public_whitelist_and_unknown(self):
+        base = dict(target='tu/f', status='claimed', history=[])
+        self.assertIsNone(r.workers([base], NOW)[0]['phase'])
+        task = dict(base, phase=dict(stage='tier0', token='secret', path='/tmp/private'))
+        self.assertEqual(r.workers([task], NOW)[0]['phase'], dict(stage='tier0'))
+        clean = match_dashboard.clean_task('tu/f', task)
+        self.assertEqual(clean['phase'], dict(stage='tier0'))
+        self.assertNotIn('secret', json.dumps(clean))
+
     def test_worker_states_never_infer_death(self):
         tasks = [dict(target='a/fresh', status='running', owner='w1', heartbeat=ago(30), result=None,
                       history=[dict(event='claimed', time=ago(600))]),

@@ -85,6 +85,17 @@ While a target is in tier 0 or waiting on model calls, the daemon refreshes its
 queue heartbeat every 15 s, so a healthy run does not show as stale in the
 dashboard; beats stop before submission, recovery or on error.
 
+R36 adds a small queue `phase`: `tier0`, `model` (tier, model, one-based
+attempt/total), `build-gates`, or `committing`. Phase writes use `matching.py
+phase TARGET --owner OWNER --token TOKEN --value JSON` and require the claim's
+owner/token. JSON `null` clears it. Unknown fields are discarded and malformed
+model metadata is rejected; paths, prompts and logs are not phase fields. The
+daemon sets phases around work and clears them on submit, recovery and errors.
+Phase reporting failure never bypasses matching gates or fails a run. Older or
+manual workers have no phase and the dashboard labels it unknown. Batch gating
+and committing update only candidates still owned by that coordinator.
+
+
 Without `--commit`, a successfully integrated replacement remains `verified`
 for review; this can leave a changed source TU and block later integration until
 finished or rolled back. With `--commit`, the daemon makes

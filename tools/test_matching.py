@@ -40,6 +40,23 @@ class QueueTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.q = m.Queue(Path(self.temp.name) / 'queue')
 
+    def test_phase_whitelist_owner_and_recovery(self):
+        self.q.add(['tu/f'])
+        task = self.q.claim('daemon')
+        m.set_phase(self.q, 'tu/f', 'daemon', task['token'], dict(stage='tier0', secret='hidden'))
+        with self.q.state() as state:
+            self.assertEqual(state['tasks']['tu/f']['phase'], dict(stage='tier0'))
+        for owner, token in [('other', task['token']), ('daemon', 'wrong')]:
+            with self.assertRaises(ValueError):
+                m.set_phase(self.q, 'tu/f', owner, token, dict(stage='committing'))
+        with self.assertRaises(ValueError):
+            m.set_phase(self.q, 'tu/f', 'daemon', task['token'], dict(stage='model', tier='cheap',
+                        model='/private/prompt', attempt=1, total=3))
+        m.recover(self.q, SimpleNamespace(target='tu/f', expected_owner='daemon', force=True,
+                                        reason='fixture', stale_after=120))
+        with self.q.state() as state:
+            self.assertIsNone(state['tasks']['tu/f']['phase'])
+
     def test_concurrent_claims_are_unique(self):
         self.q.add(['tu/f' + str(i) for i in range(8)])
         ctx = multiprocessing.get_context('spawn')

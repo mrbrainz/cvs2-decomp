@@ -29,6 +29,8 @@ import sys
 import tempfile
 import time
 
+PHASE = ContextVar("match_phase", default=None)
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
 from match_bundle import bundle, default_draft  # noqa: E402
@@ -195,6 +197,7 @@ def call_recorder(target, owner, tier, model, log=None):
                           limitations=row.get('rejected'))
         if log:
             log(dict(row, tier=tier, model=model))
+    record.phase = dict(tier=tier, model=model)
     return record
 
 
@@ -326,6 +329,9 @@ def attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=None
     for i in range(attempts):
         if best_score == 0 or (progress is not None and progress['streak'] >= progress['limit']):
             break
+        if PHASE.get():
+            PHASE.get()(dict(stage='model', attempt=i + 1, total=attempts,
+                             **getattr(log, 'phase', dict(tier='unknown', model='unknown'))))
         t0 = time.time()
         system = system_prompt()
         try:
@@ -562,6 +568,28 @@ class Heartbeat:
         self.thread.join(self.interval + 5)
 
 
+def record_phase(target, owner, token, value, env=None):
+    # Telemetry must not fail an otherwise valid matching run.
+    try:
+        matching('phase', target, '--owner', owner, '--token', token,
+                 '--value', json.dumps(value), env=env)
+    except Exception:
+        pass
+
+
+def batch_phase(targets, owner, value, env):
+    import matching as m
+    # Batch candidates retain their original claims. Never serialize these tokens.
+    try:
+        data = json.loads((m.default_queue() / 'queue.json').read_text())
+        claims = [(t, data['tasks'][t].get('token')) for t in targets
+                  if data['tasks'].get(t, {}).get('owner') == owner]
+    except (OSError, ValueError, KeyError):
+        return
+    for target, token in claims:
+        record_phase(target, owner, token, value, env)
+
+
 def _run_one(a, log):
     """Claim one queue target, attempt it, integrate and commit on MATCH. Returns a summary dict."""
     env = dict(os.environ, **({'MATCH_ROW_OWNER': a.row_owner} if a.row_owner else {}))
@@ -570,6 +598,7 @@ def _run_one(a, log):
     # Keep the claim's heartbeat fresh through tier 0 and model calls; `matching.py run`
     # (submission) heartbeats itself, so stop before any further queue command.
     beat = Heartbeat(target, a.owner, token, env)
+    phase_token = PHASE.set(lambda value: record_phase(target, a.owner, token, value, env))
     try:
         import matching as m
         if m.RUN_ID.get():
@@ -578,6 +607,8 @@ def _run_one(a, log):
         tier = a.backend
         model = a.backend
         park_reason = None
+        if getattr(a, 'tier0', True):
+            PHASE.get()(dict(stage='tier0'))
         score, best, notes = tier0(target, getattr(a, 'perm_time', 300)) if getattr(a, 'tier0', True) else (None, None, [])
         if getattr(a, 'tier0', True):
             log_tier0(target, a.owner, score, notes, round(time.time() - t0, 1), 'match' if score == 0 else 'fail')
@@ -609,6 +640,8 @@ def _run_one(a, log):
                 tier = model = 'tier0' if getattr(a, 'tier0', True) else 'none'
     finally:
         beat.stop()
+        record_phase(target, a.owner, token, None, env)
+        PHASE.reset(phase_token)
     out = {'target': target, 'score': score, 'tier': tier, 'draft': str(best) if best else None, **usage}
     budget = getattr(a, 'openai_budget', None)
     if budget is not None:
@@ -640,19 +673,27 @@ def _run_one(a, log):
         out['status'] = 'submitted MATCH'  # integrated later by flush_batch
         return out
     before = include_asm_count()
+    record_phase(target, a.owner, token, dict(stage='build-gates'), env)
     try:
         matching('integrate', target, '--owner', a.owner, env=env)
     except RuntimeError as e:
         out.update(status='rejected', error=str(e))  # integrate restored the source
         return out
+    finally:
+        record_phase(target, a.owner, token, None, env)
     after = include_asm_count()
     out.update(status='verified', include_asm=[before, after])
+    record_phase(target, a.owner, token, None, env)
     if a.commit:
+        record_phase(target, a.owner, token, dict(stage='committing'), env)
         tu, fn = target.split('/')
         msg = (f'Match: {fn} via match_daemon ({tier}), +1 matched ({after} INCLUDE_ASM)\n\n'
                f'{before} -> {after} INCLUDE_ASM; {round(time.time() - t0)} s, tokens in/out '
                f'{usage["tokens_in"]}/{usage["tokens_out"]}.\n\nCo-Authored-By: {a.coauthor}\n')
-        subprocess.run(['git', 'commit', '-q', '-m', msg, '--', f'src/{tu}.c'], cwd=ROOT, check=True)
+        try:
+            subprocess.run(['git', 'commit', '-q', '-m', msg, '--', f'src/{tu}.c'], cwd=ROOT, check=True)
+        finally:
+            record_phase(target, a.owner, token, None, env)
         rev = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
         matching('finish', target, '--commit', rev, env=env)
         out.update(status='integrated', commit=rev)
@@ -664,7 +705,11 @@ def flush_batch(a, outs):
     env = dict(os.environ, **({'MATCH_ROW_OWNER': a.row_owner} if a.row_owner else {}))
     targets = [o['target'] for o in outs]
     before = include_asm_count()
-    r = json.loads(matching('integrate-batch', *targets, '--owner', a.owner, env=env).split('\nCommit')[0])
+    batch_phase(targets, a.owner, dict(stage='build-gates'), env)
+    try:
+        r = json.loads(matching('integrate-batch', *targets, '--owner', a.owner, env=env).split('\nCommit')[0])
+    finally:
+        batch_phase(targets, a.owner, None, env)
     after = include_asm_count()
     for o in outs:
         t = o['target']
@@ -677,7 +722,11 @@ def flush_batch(a, outs):
         msg = (f'Match: {len(r["verified"])} via match_daemon batch ({a.backend}), +{before - after} matched '
                f'({after} INCLUDE_ASM)\n\n{before} -> {after} INCLUDE_ASM; {r["builds"]} gate build(s): '
                + ', '.join(t.split('/')[1] for t in r['verified']) + f'.\n\nCo-Authored-By: {a.coauthor}\n')
-        subprocess.run(['git', 'commit', '-q', '-m', msg, '--', *tus], cwd=ROOT, check=True)
+        batch_phase(r['verified'], a.owner, dict(stage='committing'), env)
+        try:
+            subprocess.run(['git', 'commit', '-q', '-m', msg, '--', *tus], cwd=ROOT, check=True)
+        finally:
+            batch_phase(r['verified'], a.owner, None, env)
         rev = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
         for o in outs:
             if o['status'] == 'verified':

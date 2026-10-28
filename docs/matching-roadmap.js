@@ -73,31 +73,12 @@
     "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
    },
    {
-    "id": "R36",
-    "order": 37,
-    "phase": "P9",
-    "title": "Daemon: record the current phase of each claimed target",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_daemon.py",
-     "tools/matching.py",
-     "tools/match_runs.py",
-     "docs/parallel-matching.md"
-    ],
-    "description": "Let the daemon record what it is doing for each claimed target alongside the heartbeat it already sends: tier 0 (automatch/permuter), model call n of m with tier and model, build gates, committing. Keep it a small whitelisted queue field, written only by the claim owner; no logs, prompts, paths or tokens. Expose it read-only through match_runs.",
-    "done_when": "Offline tests show the phase changing through tier 0, each model call, gates and commit, and cleared on submit/recover/error; the dashboard can read it; absent phase (older runs, manual workers) is labelled unknown; no paid calls needed for verification.",
-    "note": "2026-10-28: from a user review of the decomp.wtf dashboard (overview with function map, live \"now\" cards with falling-score sparklines, recent matches, pace, tabs). User feedback: current dashboard is dull, overloaded with low-value information and does not show clearly what is happening right now. Dashboard stays read-only: no start/stop controls or editor."
-   },
-   {
     "id": "R37",
     "order": 38,
     "phase": "P9",
     "title": "Dashboard: \"Now\" area at the top of the overview",
     "size": "M",
-    "status": "Backlog",
+    "status": "In progress",
     "depends": [
      "R36"
     ],
@@ -111,7 +92,7 @@
     ],
     "description": "Put what is happening right now first. While running: one card per active target with function/TU, owner, tier/model, current phase (R36), a small sparkline of diff across its scored records, elapsed time and cost so far; stale/unknown heartbeats stay clearly labelled. When idle: one line summarising the last run (when, targets, matches, recorded spend) and the best next candidates (nearest misses, excluding skipped rules such as target-only paddub).",
     "done_when": "With a fixture run and an approved observation of a real run, the top of the page shows each active target, its phase and falling diff without scrolling; idle shows the last run summary; keyboard opens the inspector from a card; desktop and narrow layouts checked.",
-    "note": "2026-10-28: from a user review of the decomp.wtf dashboard (overview with function map, live \"now\" cards with falling-score sparklines, recent matches, pace, tabs). User feedback: current dashboard is dull, overloaded with low-value information and does not show clearly what is happening right now. Dashboard stays read-only: no start/stop controls or editor."
+    "note": "2026-10-28: Now panel implemented: active phase cards, claim-scoped scored sparklines/cost, idle daemon run summary and nearest eligible misses. 198 offline tests; browser checked fixture at desktop/375 px, keyboard inspector and real recorded idle history. Pending: approved real active-run observation; permission question sent, no workers started. R39 remains dependent until acceptance completes."
    },
    {
     "id": "R39",
@@ -237,6 +218,7 @@
    "R33",
    "R34",
    "R35",
+   "R36",
    "R38"
   ]
  },

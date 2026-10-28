@@ -112,6 +112,49 @@ class Tier0Test(unittest.TestCase):
         run = next(c for c in calls if c[0] == 'run')
         return out, loop, logged, run
 
+    def test_phase_lifecycle_cpu_gates_commit_and_error(self):
+        events = []
+        def matching(*args, env=None):
+            if args[0] == 'claim':
+                return '{"target":"tu/f","token":"t"}'
+            if args[0] == 'phase':
+                events.append(json.loads(args[-1]))
+            return ''
+        a = type('A', (), dict(row_owner=None, owner='daemon', target='tu/f', backend='stub',
+                               attempts=0, commit=True, coauthor='fixture', batch=1, tier0=True))()
+        with patch.object(d, 'matching', side_effect=matching), patch.object(d, 'Heartbeat'), \
+                patch.object(d, 'tier0', return_value=(0, Path('x.c'), [])), \
+                patch.object(d, 'log_tier0'), patch.object(d, 'include_asm_count', return_value=1), \
+                patch.object(d.subprocess, 'run'):
+            d.run_one(a, None)
+        self.assertEqual([p['stage'] for p in events if p], ['tier0', 'build-gates', 'committing'])
+        self.assertIsNone(events[-1])
+        events.clear()
+        with patch.object(d, 'matching', side_effect=matching), patch.object(d, 'Heartbeat'), \
+                patch.object(d, 'tier0', side_effect=RuntimeError('cpu failed')):
+            with self.assertRaises(RuntimeError):
+                d.run_one(a, None)
+        self.assertIsNone(events[-1])
+        self.assertIsNone(d.PHASE.get())
+
+    def test_numbered_model_phases(self):
+        phases = []
+        record = lambda row: None
+        record.phase = dict(tier='cheap', model='claude-haiku')
+        token = d.PHASE.set(phases.append)
+        try:
+            with tempfile.TemporaryDirectory() as tmp, \
+                    patch.object(d, 'default_draft', return_value=Path('fixture.c')), \
+                    patch.object(d, 'bundle', side_effect=[('prompt', 5), ('prompt', 3), ('prompt', 0)]), \
+                    patch.object(d, 'with_includes', side_effect=lambda c, tu: c), \
+                    patch.object(d, 'system_prompt', return_value='system'):
+                d.attempt_loop('tu/f', lambda p, s: ('```c\nvoid f(void) {}\n```', {}),
+                               attempts=3, scratch=tmp, log=record)
+        finally:
+            d.PHASE.reset(token)
+        self.assertEqual(phases, [dict(stage='model', tier='cheap', model='claude-haiku',
+                                      attempt=i, total=3) for i in (1, 2)])
+
     def test_heartbeat_thread_beats_until_stopped(self):
         calls = []
         def matching(*args, env=None):
@@ -146,14 +189,15 @@ class Tier0Test(unittest.TestCase):
                 patch.object(d, 'tier0', return_value=(4, Path('try/am/f.c'), [])), patch.object(d, 'log_tier0'), \
                 patch.object(d, 'attempt_loop', return_value=(3, Path('x.c'), {'tokens_in': 1, 'tokens_out': 1, 'cost_usd': 0.1})):
             d.run_one(a, log=None)
-        self.assertEqual(events[:3], ['claim', ('start', 'tu/f', 'daemon', 't'), ('stop',)])
-        self.assertEqual(events[3], 'run')
+        self.assertEqual(events[:2], ['claim', ('start', 'tu/f', 'daemon', 't')])
+        self.assertLess(events.index(('stop',)), events.index('run'))
+        self.assertIn('phase', events)
         events.clear()
         with patch.object(d, 'Heartbeat', Beat), patch.object(d, 'matching', side_effect=matching), \
                 patch.object(d, 'tier0', side_effect=RuntimeError('cpu failed')):
             with self.assertRaises(RuntimeError):
                 d.run_one(a, log=None)
-        self.assertEqual(events[-1], ('stop',))  # stopped on error too
+        self.assertEqual(events[-2:], [('stop',), 'phase'])  # stopped and cleared on error
 
     def test_cpu_only_summary_is_labelled_tier0(self):
         # --attempts 0: no model is asked, so the summary must not claim the default backend tier.

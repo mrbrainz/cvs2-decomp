@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Shared local queue for Codex/Claude matching. See docs/parallel-matching.md."""
+import match_phase
 import argparse
 from contextlib import contextmanager
 import contextvars
@@ -162,7 +163,7 @@ class Queue:
                             run=supervisor_run, time=now()))
                         task['previous_evidence'] = previous
                     task.update(status='claimed', owner=owner, token=uuid.uuid4().hex,
-                                claimed=now(), heartbeat=now())
+                                claimed=now(), heartbeat=now(), phase=None)
                     task['history'].append({'event': 'claimed', 'owner': owner, 'time': now()})
                     return {'target': target, **task}
         raise ValueError('no available tasks; seed more work or inspect blocked attempts')
@@ -212,6 +213,18 @@ def worker_heartbeat(q, a, interval=15):
     if errors: raise errors[0]
 
 
+def set_phase(q, target, owner, token, value):
+    phase = match_phase.clean(value) if value is not None else None
+    if value is not None and phase is None:
+        raise ValueError('invalid phase')
+    with q.state() as state:
+        task = q.owned(state, target, owner, token)
+        if phase and task['status'] not in ('claimed', 'running', 'submitted', 'integrating', 'verified'):
+            raise ValueError('phase requires an active claim')
+        task['phase'] = phase
+        task['heartbeat'] = now()
+
+
 def recover(q, a):
     with q.integration():
         with q.state() as s:
@@ -228,7 +241,7 @@ def recover(q, a):
                     raise ValueError('worker heartbeat is fresh; wait or inspect worker before --force')
             task['history'].append({'event': 'explicit recovery', 'time': now(), 'reason': a.reason,
                                     'previous': {k: v for k, v in task.items() if k != 'history'}})
-            task.update(status='available', owner=None, token=None, worker_pid=None)
+            task.update(status='available', owner=None, token=None, worker_pid=None, phase=None)
 
 
 def reopen(q, a):
@@ -307,7 +320,7 @@ def run_task(q, a):
             with q.state() as s:
                 task = q.owned(s, a.target, a.owner, a.token)
                 task.update(status='submitted' if ready else 'blocked', manifest=str(manifest_path),
-                            result=row.get('comparison_result', manifest['smoke']), heartbeat=now())
+                            result=row.get('comparison_result', manifest['smoke']), heartbeat=now(), phase=None)
                 if ready:
                     task['draft_sha256'] = hashlib.sha256(draft.read_bytes()).hexdigest()
                 task['history'].append({'event': task['status'], 'time': now(),
@@ -333,7 +346,7 @@ def run_task(q, a):
                 if (task and task.get('owner') == a.owner and task.get('token') == a.token
                         and task['status'] == 'running'):
                     task.update(status='blocked', result=f'{type(exc).__name__}: {exc}',
-                                log=str(run / 'worker.log'), heartbeat=now())
+                                log=str(run / 'worker.log'), heartbeat=now(), phase=None)
                     task['history'].append({'event': 'blocked', 'time': now(),
                                             'reason': task['result'], 'log': task['log']})
             raise
@@ -516,8 +529,10 @@ def main():
     p.add_argument('--prefer-tu', help='prefer related available targets, retaining atomic claims')
     p.add_argument('--supervisor-run', help='also permit at most one assignment per target within this run')
     p.add_argument('--target', action='append', help='restrict claims to these exact targets (repeatable)')
-    for name in ['run', 'heartbeat']:
+    for name in ['run', 'heartbeat', 'phase']:
         p = sub.add_parser(name); p.add_argument('target'); p.add_argument('--owner', required=True); p.add_argument('--token', required=True)
+        if name == 'phase':
+            p.add_argument('--value', required=True, help='whitelisted phase JSON, or null to clear')
         if name == 'run':
             p.add_argument('--draft')
             # Attempt-log metadata (docs/matching-attempts.md); callers that know cost supply it.
@@ -573,6 +588,8 @@ def main():
         if not re.fullmatch(r'[A-Za-z0-9_-]+', a.owner): raise ValueError('use an alphanumeric/hyphen/underscore owner')
         print(json.dumps(q.claim(a.owner, a.supervisor, a.retry_reason, a.evidence, a.prefer_tu,
                                  a.supervisor_run, a.target), indent=2))
+    elif a.cmd == 'phase':
+        set_phase(q, a.target, a.owner, a.token, json.loads(a.value))
     elif a.cmd == 'heartbeat':
         with q.state() as s:
             q.owned(s, a.target, a.owner, a.token)['heartbeat'] = now()
@@ -597,7 +614,7 @@ def main():
                 command(['git', 'merge-base', '--is-ancestor', a.commit, 'HEAD'])
                 if hashlib.sha256(committed).hexdigest() != task['verified_sha256']:
                     raise ValueError('commit does not contain verified source')
-                task.update(status='integrated', commit=a.commit)
+                task.update(status='integrated', commit=a.commit, phase=None)
                 task['history'].append({'event': 'integrated', 'time': now(), 'commit': a.commit})
     elif a.cmd == 'mark-integrated':
         with q.integration():
