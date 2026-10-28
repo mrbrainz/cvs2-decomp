@@ -114,25 +114,6 @@
     "note": "2026-10-28: from a user review of the decomp.wtf dashboard (overview with function map, live \"now\" cards with falling-score sparklines, recent matches, pace, tabs). User feedback: current dashboard is dull, overloaded with low-value information and does not show clearly what is happening right now. Dashboard stays read-only: no start/stop controls or editor."
    },
    {
-    "id": "R38",
-    "order": 39,
-    "phase": "P9",
-    "title": "Dashboard: recent matches feed and new-match notice",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.md",
-     "tools/match_dashboard.py",
-     "docs/matching-dashboard.html",
-     "tools/test_match_dashboard.py"
-    ],
-    "description": "Show a short Recent matches list (function, tier/model, recorded cost, commit, relative time) from queue integration events and commit history, distinguishing candidate MATCH from committed. When a new committed match appears while the page is open, show a brief, accessible notice (polite live region, no sound, no repeat on reload).",
-    "done_when": "Fixtures cover new match, repeated polling, reload and candidate-vs-committed; the notice appears once per new commit; list reconciles with queue history and git log.",
-    "note": "2026-10-28: from a user review of the decomp.wtf dashboard (overview with function map, live \"now\" cards with falling-score sparklines, recent matches, pace, tabs). User feedback: current dashboard is dull, overloaded with low-value information and does not show clearly what is happening right now. Dashboard stays read-only: no start/stop controls or editor."
-   },
-   {
     "id": "R39",
     "order": 40,
     "phase": "P9",
@@ -255,7 +236,8 @@
    "R32",
    "R33",
    "R34",
-   "R35"
+   "R35",
+   "R38"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

@@ -23,6 +23,37 @@ class DashboardTests(unittest.TestCase):
         self.queue = self.root / 'try/matching'
         self.queue.mkdir(parents=True)
 
+    def test_recent_matches_reconcile_and_candidates(self):
+        from match_dashboard import recent_matches
+        tasks = [dict(target='tu/f', status='integrated', result='MATCH', commit='abcdef123',
+                      history=[dict(event='integrated', commit='abcdef123', time=None)]),
+                 dict(target='tu/g', status='submitted', result='MATCH', history=[])]
+        rows = [dict(target='tu/f', tier='cheap', model='example', outcome='model-match',
+                     diff_after='MATCH', cost_usd=None, time='2026-10-28T01:00:00+00:00')]
+        series = [dict(commit='abcdef1', time='2026-10-28T02:00:00+00:00')]
+        result = recent_matches(tasks, rows, series)
+        self.assertEqual(len(result), 2)
+        self.assertTrue(result[0]['git_recorded'])
+        self.assertEqual(result[0]['model'], 'example')
+        self.assertIsNone(result[0]['cost_usd'])
+        self.assertEqual(result[1]['state'], 'candidate MATCH')
+        tasks[0]['history'] *= 2
+        self.assertEqual(recent_matches(tasks, rows, series), result)
+
+    @unittest.skipUnless(shutil.which('node'), 'node required')
+    def test_new_commit_notice_poll_and_reload(self):
+        page = (Path(__file__).resolve().parents[1] / 'docs/matching-dashboard.html').read_text()
+        code = page.split('function matchNotice(previous, entries){', 1)[1].split('let matchSeen=', 1)[0]
+        script = 'function matchNotice(previous, entries){' + code + """
+const assert=require('assert');
+const a=[{commit:'abc'},{commit:null}];
+let n=matchNotice(null,a);assert.deepStrictEqual(n.fresh,[]);
+n=matchNotice(n.seen,[...a,{commit:'def'},{commit:'def'}]);assert.deepStrictEqual(n.fresh,['def']);
+n=matchNotice(n.seen,[...a,{commit:'def'}]);assert.deepStrictEqual(n.fresh,[]);
+assert.deepStrictEqual(matchNotice(null,[...a,{commit:'def'}]).fresh,[]);
+"""
+        subprocess.run(['node', '-e', script], check=True, capture_output=True)
+
     def test_empty_missing_state(self):
         s = snapshot(self.root)
         self.assertEqual(s['tasks'], [])

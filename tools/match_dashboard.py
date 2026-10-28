@@ -79,6 +79,38 @@ def guarded(warnings, name, compute):
         return None
 
 
+def recent_matches(tasks, rows, series):
+    """Queue integration is the authority; git supplies commit dates when available."""
+    commits = {c['commit']: c for c in series}
+    out, seen = [], set()
+    for task in tasks:
+        target = task['target']
+        integrations = [h for h in task['history']
+                        if h.get('event') in ('integrated', 'hand-integrated') and h.get('commit')]
+        if not integrations and task.get('status') == 'integrated' and task.get('commit'):
+            integrations = [dict(commit=task['commit'], time=None)]
+        for event in integrations or ([dict(time=None)] if task.get('result') == 'MATCH'
+                                      and task.get('status') in ('submitted', 'verified', 'integrating') else []):
+            commit = event.get('commit')
+            key = (target, commit)
+            if key in seen:
+                continue
+            seen.add(key)
+            timestamp = event.get('time')
+            git = next((v for k, v in commits.items() if commit and
+                        (commit.startswith(k) or k.startswith(commit))), None)
+            timestamp = timestamp or (git or {}).get('time')
+            evidence = [r for r in rows if r.get('target') == target and kind(r) in ('call', 'cpu')
+                        and score(r.get('diff_after')) == 0
+                        and (not timestamp or not r.get('time') or r['time'] <= timestamp)]
+            attempt = evidence[-1] if evidence else {}
+            out.append(dict(target=target, state='committed' if commit else 'candidate MATCH',
+                            commit=commit, time=timestamp or attempt.get('time'),
+                            tier=attempt.get('tier'), model=attempt.get('model'),
+                            cost_usd=attempt.get('cost_usd'), git_recorded=git is not None))
+    return sorted(out, key=lambda r: r.get('time') or '', reverse=True)[:20]
+
+
 def snapshot(root=ROOT, range_='all', run=None):
     queue = root / 'try/matching/queue.json'
     log = root / 'try/matching/attempts.jsonl'
@@ -145,6 +177,7 @@ def snapshot(root=ROOT, range_='all', run=None):
     return dict(time=datetime.now(timezone.utc).isoformat(), tasks=tasks,
                 counts=dict(Counter(t['status'] for t in tasks)), tiers=tiers,
                 attempts=attempts[::-1], events=events[:100],
+                recent_matches=guarded(warnings, 'Recent matches', lambda: recent_matches(tasks, rows, match_progress.commit_series(root))) or [],
                 attempt_count=len(rows), coverage=coverage, hand_matches=hand, progress=progress, activity=activity, truncated=truncated, warnings=warnings)
 
 

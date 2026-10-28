@@ -223,6 +223,21 @@ via one read-only `git log`). Untimed records appear only in "all"; history
 before attempt logging or without counts in commit messages is missing, not zero.
 `/api/status?range=24h&run=<32 hex|legacy>` rejects other values with 400.
 
+## Recent matches (R38)
+
+The overview lists the newest 20 recorded queue matches, distinguishing candidate
+MATCH from committed integrations. Each row shows the function, matching attempt's
+tier/model and recorded cost (unknown stays unknown), commit and relative time.
+Integration events are deduplicated by target/commit; commits are reconciled with
+the cached git INCLUDE_ASM history used by Session activity. Missing git evidence
+is labelled explicitly; git dates fill missing queue dates. This is a queue feed,
+not an inferred list of functions from commit subjects. Legacy hand annotations
+remain in Hand matches. The log window can limit attempt metadata.
+
+A polite live region displays new commit IDs for ten seconds. The first successful
+snapshot establishes a baseline after every load; repeated polls and multiple
+functions in the same commit produce no repeated notice. There is no sound.
+
 ## Hand matches (R35)
 
 `docs/hand-matches.json` is the one editable source for hand-matched functions;

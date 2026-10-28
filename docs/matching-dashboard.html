@@ -8,6 +8,7 @@
 <header><div><div class="eyebrow">CAPCOM VS. SNK 2 / RESEARCH TELEMETRY</div><h1>Matching, in motion.</h1><p>Shared queue · scored attempts · verified integrations</p></div><div><div id="connection" class="state-live" role="status" aria-live="polite">Connecting…</div><div id="updated" class="caption"></div><div id="activity" class="caption"></div><button id="pause" aria-pressed="false">Pause refresh</button></div></header>
 <div id="notice" role="alert"></div><div id="announce" class="sr" aria-live="polite"></div>
 <section class="panel" aria-labelledby="ph"><h2 id="ph">Whole project</h2><div id="project" class="cards" style="margin:0"></div><p id="psource" class="caption"></p></section>
+<section class="panel" aria-labelledby="mh"><h2 id="mh">Recent matches</h2><p id="matchnotice" role="status" aria-live="polite" aria-atomic="true"></p><p class="caption">Queue integration events, reconciled with git history. Candidate MATCH awaits commit. Cost is the recorded matching attempt, not total spend.</p><div id="recentmatches"></div></section>
 <section class="panel" aria-labelledby="sh"><h2 id="sh">Session activity</h2><div class="controls"><select id="range" aria-label="Time range"><option value="all">All recorded history</option><option value="1h">Last hour</option><option value="24h">Last 24 hours</option><option value="7d">Last 7 days</option></select><select id="run" aria-label="Run"><option value="">All runs</option></select></div><div id="session" class="cards" style="margin:0"></div><p id="sscope" class="caption"></p><div id="series" class="legend"></div></section>
 <section class="panel" aria-labelledby="wh"><h2 id="wh">Workers and runs</h2><p id="wstate" class="caption" role="status"></p><div class="scroll" style="max-height:260px"><table aria-label="Active queue workers"><thead><tr><th>Target / owner</th><th>State</th><th>Elapsed / heartbeat</th><th>Last event</th></tr></thead><tbody id="workers"></tbody></table></div><h2 style="margin-top:18px">Recent runs</h2><div id="runlist" class="scroll" style="max-height:260px"></div><h2 style="margin-top:18px">Parked targets</h2><div id="parked" class="scroll" style="max-height:200px"></div></section>
 <h2 style="margin:4px 0 0">Matching queue only</h2><p class="caption">Counts below cover try/matching/queue.json targets, not the whole project.</p>
@@ -96,7 +97,18 @@ function rows(){if(!state)return;const query=$('search').value.toLowerCase(),fil
       {'data-target':t.target,'aria-label':`${t.target}, ${t.status}${stale?', stale heartbeat':''}. Enter to inspect`,'aria-current':String(t.target===selected)}];})
     :[['__empty',`<td colspan="4" class="empty">${empty}</td>`]]);
   inspect(selected);}
-function render(d){d.later=!!state;state=d;const c=d.counts,total=d.tasks.length,live=d.tasks.filter(active).length,near=d.tasks.filter(t=>!['integrated','excluded'].includes(t.status)&&/^diff=[1-8]$/.test(t.result)).length,candidates=d.tasks.filter(t=>t.status==='submitted'&&t.result==='MATCH').length;
+// First successful snapshot is a baseline, including after reload.
+function matchNotice(previous, entries){
+  const commits=[...new Set(entries.map(r=>r.commit).filter(Boolean))];
+  return {seen:new Set([...(previous||[]),...commits]),fresh:previous?commits.filter(c=>!previous.has(c)):[]};
+}
+let matchSeen=null,matchNoticeTimer=null;
+function recentMatches(entries){
+  const n=matchNotice(matchSeen,entries);matchSeen=n.seen;
+  if(n.fresh.length){$('matchnotice').textContent='New committed match'+(n.fresh.length>1?'es':'')+': '+n.fresh.map(c=>c.slice(0,7)).join(', ');clearTimeout(matchNoticeTimer);matchNoticeTimer=setTimeout(()=>{$('matchnotice').textContent='';},10000);}
+  setHtml($('recentmatches'),entries.map(r=>`<div class="event"><strong>${esc(r.target)}</strong> ${badge(r.state)}<small>${esc(r.tier||'tier unknown')} / ${esc(r.model||'model unknown')} · recorded cost ${money(r.cost_usd)} · commit ${esc(r.commit?r.commit.slice(0,7):'awaiting commit')}${r.commit?(r.git_recorded?' (in git history)':' (queue record; git unavailable)'):''} · ${r.time?esc(ago((Date.now()-new Date(r.time))/1000)):'time unknown'}</small></div>`).join('')||'<p class="empty">No recent matches recorded.</p>');
+}
+function render(d){recentMatches(d.recent_matches||[]);d.later=!!state;state=d;const c=d.counts,total=d.tasks.length,live=d.tasks.filter(active).length,near=d.tasks.filter(t=>!['integrated','excluded'].includes(t.status)&&/^diff=[1-8]$/.test(t.result)).length,candidates=d.tasks.filter(t=>t.status==='submitted'&&t.result==='MATCH').length;
   setHtml($('cards'),[['Active targets',live,live?'Claimed, running or in build gates':'Idle: nothing claimed or running'],['Integrated',c.integrated||0,'Committed matches in this queue'],['Candidate matches',candidates,'Submitted MATCH; awaiting build gates'],['Near misses',near,'1–8 differing lines in last queue result']].map(([label,n,note])=>`<div class="card"><div class="caption">${label}</div><div class="number">${n}</div><div class="caption">${note}</div></div>`).join(''));
   $('activity').textContent=live?`${live} active target${live>1?'s':''}`:'Queue idle';
   setHtml($('bar'),Object.entries(c).map(([s,n])=>`<div title="${esc(s)}: ${n}" style="width:${100*n/(total||1)}%;background:${colors[s]||'#888'}"></div>`).join(''));

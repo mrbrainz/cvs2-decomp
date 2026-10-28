@@ -562,5 +562,24 @@
   ],
   "description": "Migrate the manually maintained STATUS.md table to versioned structured hand-match records and a single documented update workflow consumed read-only by the dashboard. Preserve every function, address, status, note and evidence reference. Distinguish scratch-only, integrated, close, functional, unknown and unverified legacy claims. Use stable target identities and reconcile overlaps with queue/attempt records without double-counting. Keep hand-match annotations separate from authoritative whole-project coverage. Retain STATUS.md as a reproducibly generated view or migration pointer; document one editable source and update entry-point instructions. Unknown dates, commits and usage stay unknown. Claim additional ownership rows before touching shared producers, coverage tools or instructions outside Live dashboard.",
   "done_when": "Offline fixtures and a reconciliation report account for all legacy rows and notes, duplicate names/addresses and scratch-only cases; migration/generation is deterministic and idempotent. One source and command for future updates are documented. Dashboard exposes sanitized records with provenance and explicit unknown evidence, without arbitrary file access, invented history or duplicate totals. STATUS.md stays discoverable with migration guidance. No build, model calls or installations required."
+ },
+ {
+  "id": "R38",
+  "order": 39,
+  "phase": "P9",
+  "title": "Dashboard: recent matches feed and new-match notice",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.md",
+   "tools/match_dashboard.py",
+   "docs/matching-dashboard.html",
+   "tools/test_match_dashboard.py"
+  ],
+  "description": "Show a short Recent matches list (function, tier/model, recorded cost, commit, relative time) from queue integration events and commit history, distinguishing candidate MATCH from committed. When a new committed match appears while the page is open, show a brief, accessible notice (polite live region, no sound, no repeat on reload).",
+  "done_when": "Fixtures cover new match, repeated polling, reload and candidate-vs-committed; the notice appears once per new commit; list reconciles with queue history and git log.",
+  "note": "2026-10-28: Implemented bounded recent queue-match feed, candidate/committed labels, matching-attempt metadata, git date reconciliation and polite ten-second new-commit notice. Reload baselines and duplicate commits are covered. 193 offline tests pass; no live model calls or source changes."
  }
 ];
