@@ -588,3 +588,41 @@ The daemon does not claim/release rows, commit HISTORY, inspect unrelated dirty
 files, or claim tests passed: its handoff states those limits. The coordinator
 still owns final review, session handoff, ownership release and commits.
 R19 was tested offline with fake backends and temporary HISTORY files only.
+
+
+## R22 interactive matching tools (offline implementation)
+
+`python3 /absolute/main/checkout/tools/match_mcp.py --scratch-root /absolute/scratch`
+is a local stdio MCP server, with the same command/tools for either client. The
+scratch directory must exist; default is the repository's `try/`. No packages,
+network listener or model calls are needed. Registering client configuration is
+R23; no configuration was installed as part of R22. Follow matching-worker.md
+with the coordinator's target/owner/token/scratch and attempt limit.
+
+Only `get_target_bundle`, `run`, `status`, and `heartbeat` are exposed. Their
+compact schemas require target, owner and token. Optional draft paths must be
+absolute existing files resolving inside the configured scratch root (symlink
+escapes rejected). Bundle reads share the integration lock, never compile and
+return a bounded text plus truncation flag and queue evidence; missing token or
+foreign/inactive claim fails before tool work. `run` uses the existing matching.py
+CLI, retaining its claim recheck, main-checkout/input/ownership checks, reader
+lock, isolated worker directories, heartbeat, manifests and logs. It neither
+integrates nor accepts provisional MATCH as final. The caller still enforces its
+assigned attempt limit and edits only its supplied scratch directory.
+
+Results include text JSON and structuredContent, without claim tokens or bulk
+history. Runner failures return isError with compact retained evidence; protocol
+errors use JSON-RPC errors. stdout is protocol-only. Baseline/scored runs remain
+synchronous; the underlying runner maintains its heartbeat while scoring. EOF
+closes the server after the current request; cancellation/async tasks are not
+advertised. Coordinator-only seed/claim/recover/integrate/finish operations are
+not exposed. No source/build settings or client settings are written by the server.
+
+Offline tests: `python3 tools/test_match_mcp.py`. These cover real stdio-process
+handshakes and discovery for Claude/Codex client identities plus fake runner
+calls against temporary queues, shared-lock refusal, credentials, scratch escapes,
+compact evidence and error mapping. They do not establish real Claude/Codex CLI
+tool-call acceptance. That final R22 acceptance check remains pending a separately
+authorized client session; no external model calls/live matching workers were run.
+Protocol reference: [MCP stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports),
+[tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools).

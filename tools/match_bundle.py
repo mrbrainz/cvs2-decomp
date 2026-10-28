@@ -45,17 +45,21 @@ def diff(target, draft, max_lines=20):
     return head, body[:max_lines], len(body) > max_lines
 
 
-def bundle(target, draft=None, max_chars=8000, diff_lines=20, with_score=False):
-    """Prompt text; with_score also returns parse_score() of the draft (None without a draft)."""
+def bundle(target, draft=None, max_chars=8000, diff_lines=20, with_score=False, score_draft=True):
+    """Prompt text; with_score also returns the draft score.
+    score_draft=False is read-only evidence retrieval: no compile or hidden attempt.
+    """
     draft = Path(draft) if draft else default_draft(target)
     score = None
     asm = compact_asm(target)
     parts = [f'TARGET {target}  (MWCC 2.4.1 {FLAGS}, PS2 EE R5900)']
     if draft:
-        head, body, more = diff(target, draft, diff_lines)
-        score = parse_score(head)
-        parts += [f'## Diff vs target ({head}; - target, + draft)\nLikely cause: {cause(body)}',
-                  '\n'.join(body) + ('\n…' if more else ''), '## Current C draft', draft.read_text().strip()]
+        if score_draft:
+            head, body, more = diff(target, draft, diff_lines)
+            score = parse_score(head)
+            parts += [f'## Diff vs target ({head}; - target, + draft)\nLikely cause: {cause(body)}',
+                      '\n'.join(body) + ('\n…' if more else '')]
+        parts += ['## Current C draft', draft.read_text().strip()]
     else:
         parts += ['## Current C draft', '(none: write from the asm)']
     if twin := twin_c(target):

@@ -348,12 +348,13 @@
    "phase": "P7",
    "title": "Matching MCP server",
    "size": "M",
-   "status": "Backlog",
+   "status": "In Progress",
    "depends": [
     "R04"
    ],
    "description": "REA-style typed tools (get_target_bundle, run, status, heartbeat) with compact schemas, for interactive Claude/Codex sessions on hard targets.",
-   "done_when": "Both CLIs call the same tools; worker guide shrinks."
+   "done_when": "Both CLIs call the same tools; worker guide shrinks.",
+   "notes": "2026-10-28 s90g: offline stdlib stdio server tools/match_mcp.py provides typed get_target_bundle/run/status/heartbeat for supplied claims, with compact results and existing queue/runner gates. Read-only bundle avoids hidden scored attempts; scratch paths confined after symlink resolution. Worker guide shortened; CLI fallback retained. Protocol/adapter tests use temporary queues and fake runners; actual stdio-process handshake/discovery tested with both client identities. Real Claude/Codex CLI tool-call acceptance remains UNVERIFIED and pending separate authorization; no registration/model calls/live workers. R23 setup stays separate."
   },
   {
    "id": "R23",

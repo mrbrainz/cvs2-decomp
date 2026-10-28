@@ -29,37 +29,32 @@ target. Each assignment has its own token, scratch directory and attempt limit.
   Use existing declarations and assembly evidence; mark uncertain reasoning UNVERIFIED.
 - Keep output small: inspect the target's manifest and bounded log/diff excerpts.
 
-## Attempt loop
+## Attempt loop (MCP or CLI)
 
-Substitute the supplied values below, quoting paths and values for the shell.
+Use `cvs2-matching` tools in either client when configured; every call supplies
+TARGET/OWNER/TOKEN. `get_target_bundle` reads bounded asm/current C and queue
+evidence without scoring. `status` returns evidence paths; `heartbeat` refreshes
+the claim. `run` scores a baseline or absolute `draft` within the configured
+scratch root. One `run` counts as one scored attempt; caller enforces the limit.
 
-1. If the coordinator supplies a prepared manifest, best draft and **remaining**
-   attempt count, the deterministic baseline has already run and counts against
-   the total limit. Read that manifest and the compact `previous_evidence` JSON
-   if it exists. Start editing/scoring from the supplied best draft; do not rerun
-   the baseline. If m2c failed and no draft exists, use the retained evidence to
-   construct an evidence-based draft. Otherwise run the baseline through the queue:
-   `python3 tools/matching.py run TARGET --owner OWNER --token TOKEN`
-2. Read the returned manifest/log. Candidate entries contain draft_path and
-   comparison_result. MATCH is provisional until the coordinator integrates it.
-3. If not MATCH, copy a promising draft into SCRATCH and edit that copy. Inspect
-   only relevant source/assembly/declarations. Try one evidence-based change at a
-   time: signedness/width, expression or statement order, temporaries, or existing
-   argument/global declarations. MWCC target flags are -O3,p; the runner owns them.
-4. Score the copy:
-   `python3 tools/matching.py run TARGET --owner OWNER --token TOKEN --draft ABSOLUTE_SCRATCH_DRAFT.c`
-   Save each improving draft separately; never overwrite the only best version.
-5. Stop immediately at MATCH or at the scored-attempt limit (baseline counts).
-   If budget remains, re-score the best saved draft as the final run; reserve an
-   attempt for this when exploring a worse candidate. Otherwise report its exact
-   path and score so the supervisor can recover it from retained history.
+1. Prepared manifest/best draft/**remaining** count supplied: baseline already
+   counts; read it and `previous_evidence` if present. Otherwise `run` once with
+   no draft for baseline. Read returned manifest and bounded log/diff excerpts.
+2. Stop at provisional MATCH for coordinator integration. Otherwise copy the
+   best draft into SCRATCH, make one evidence-based change (types/order/temps/
+   declarations), retain improvements separately, and `run` that absolute draft.
+3. Stop at the limit. Reserve one attempt to re-score the best after a worse
+   experiment; otherwise report its exact path/score for supervisor recovery.
 
-Between runs, heartbeat if editing takes time:
-`python3 tools/matching.py heartbeat TARGET --owner OWNER --token TOKEN`
-The runner refreshes its own heartbeat during a run. If the token/owner is
-rejected, stop. On missing compiler/input, permissions/auth errors or a runner
-failure, report blocked with the log path; do not repeatedly retry infrastructure
-failures or repair the environment. Do not bypass a failed comparison.
+Heartbeat between runs/targets and long edits; runner heartbeats while scoring.
+Token rejection or infrastructure/tool failure: stop, report blocked with log
+paths; never retry infrastructure failure, repair the environment or bypass checks.
+CLI fallback (substitute/quote supplied values; optional draft shown in brackets):
+`python3 tools/matching.py run TARGET --owner OWNER --token TOKEN [--draft ABSOLUTE_SCRATCH_DRAFT.c]`;
+`python3 tools/matching.py status --target TARGET`;
+`python3 tools/matching.py heartbeat TARGET --owner OWNER --token TOKEN`.
+MCP also authenticates status, omits tokens/history and confines draft reads;
+CLI users must preserve the same assignment/scratch boundaries themselves.
 
 Finish with one line per assigned target (also name hypotheses tried so later
 workers can avoid repeating them):
