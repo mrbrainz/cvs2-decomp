@@ -69,29 +69,6 @@
     "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
    },
    {
-    "id": "R30",
-    "order": 31,
-    "phase": "P8",
-    "title": "Dashboard: worker and run activity view",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "R29"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.md",
-     "tools/match_dashboard.py",
-     "docs/matching-dashboard.html",
-     "tools/test_match_dashboard.py",
-     "docs/parallel-matching.md",
-     "tools/match_supervisor.py",
-     "tools/match_daemon.py"
-    ],
-    "description": "Show active runs/workers, owner/backend/model when recorded, current target, elapsed time, heartbeat freshness and last outcome. Surface supervisor/daemon stop reasons, parked targets and the candidate-to-integration gate stages using recorded events. Distinguish idle, stale/unknown and confirmed stopped; do not infer process death from heartbeat age. Keep the viewer read-only and avoid exposing claim tokens or raw logs.",
-    "done_when": "Fixtures and an approved observation of existing activity demonstrate active, idle, stale, stopped and integrating states; a user can trace a target from attempt through gates to commit and see stop/parking reasons; absence of metadata is labelled unknown; dashboard never dispatches or recovers work."
-   },
-   {
     "id": "R33",
     "order": 34,
     "phase": "P8",
@@ -169,6 +146,7 @@
    "R27",
    "R28",
    "R29",
+   "R30",
    "R31",
    "R32",
    "R35"

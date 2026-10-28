@@ -418,6 +418,30 @@
   "done_when": "Offline fixtures for every supported producer agree between CLI report and dashboard without double-counting summaries, retries or repeated target matches; incomplete legacy records stay visible as incomplete; no historical costs/tokens are fabricated; required producer changes are separately verified without paid calls."
  },
  {
+  "id": "R30",
+  "order": 31,
+  "phase": "P8",
+  "title": "Dashboard: worker and run activity view",
+  "size": "M",
+  "status": "Done",
+  "note": "2026-10-28 Claude Opus 5.5: tools/match_runs.py + Workers and runs panel. Workers = active queue tasks (active/integrating/stale/unknown; idle when none) with owner, elapsed, heartbeat, last event; supervisor runs stopped via summary.json or final done line (stop reason, duration, accepted, targets, models, tokens), active if log changed <2 min else unknown; daemon runs by R29 run_id (stop reason labelled not recorded); parked targets; gate trace claimed→submitted→verified→integrated with commit in inspection. No PID probing or death inference; tokens/logs/draft paths not served, paths redacted. 183 offline tests. Observation: real data idle, 8 supervisor runs all stopped with reasons; no live workers started (no paid runs), so live active/stale states are fixture-verified only.",
+  "depends": [
+   "R29"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.md",
+   "tools/match_dashboard.py",
+   "docs/matching-dashboard.html",
+   "tools/test_match_dashboard.py",
+   "docs/parallel-matching.md",
+   "tools/match_supervisor.py",
+   "tools/match_daemon.py"
+  ],
+  "description": "Show active runs/workers, owner/backend/model when recorded, current target, elapsed time, heartbeat freshness and last outcome. Surface supervisor/daemon stop reasons, parked targets and the candidate-to-integration gate stages using recorded events. Distinguish idle, stale/unknown and confirmed stopped; do not infer process death from heartbeat age. Keep the viewer read-only and avoid exposing claim tokens or raw logs.",
+  "done_when": "Fixtures and an approved observation of existing activity demonstrate active, idle, stale, stopped and integrating states; a user can trace a target from attempt through gates to commit and see stop/parking reasons; absence of metadata is labelled unknown; dashboard never dispatches or recovers work."
+ },
+ {
   "id": "R31",
   "order": 32,
   "phase": "P8",
