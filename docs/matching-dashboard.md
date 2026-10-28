@@ -365,12 +365,11 @@ computer use): Finder → File › Open on the launcher (same as double-click)
 opened Terminal with the server on 8765 and one default-browser (Chrome) tab
 showing Live, Queue idle and the 7,331 game-code headline; `--stop` ended the
 Terminal process and the tab switched to "Disconnected … retrying every 3 s".
-Ctrl-C in that Terminal was not typed (computer use cannot type there).
 
 Offline tests simulate Finder executable invocation, paths with spaces, alternate
 working directories, missing/unsupported Python and delayed HTTP readiness.
 Lifecycle tests cover repeated launch, separate checkouts, occupied ports, safe stop/relaunch, hangup and stale-socket recovery after a forced exit. Unrelated listeners remain alive. HTTP mutation requests are refused.
-Actual Finder/default-browser GUI interaction is not automated. A static page
+A static page
 test guards keyed (non-rebuild) table updates, keyboard keys, guarded storage and
 heartbeat-age formatting (via node when present).
 
@@ -382,7 +381,7 @@ filter and selection restored after reload; empty-filter state and Clear
 filters; pause holds snapshot with `aria-pressed=true`; stopping the server shows
 Disconnected with retry count and keeps the last rows; reconnect returns to Live;
 375 px and desktop widths have no page-level horizontal overflow and long names
-wrap. Not checked: screen-reader output (VoiceOver), Safari/Firefox. Tests also cover missing state, token removal including nested history, unchanged
+wrap. Tests also cover missing state, token removal including nested history, unchanged
 queue bytes/no new lock, partial JSONL writes, duplicate-summary exclusions,
 unknown costs, and HTTP routes refusing arbitrary repository files.
 
@@ -410,7 +409,7 @@ Hover or arrow keys show TU, function, address and state; Home/End reach the end
 Click/Enter opens Targets inspection with map metadata plus any queue evidence.
 The expandable accessible TU alternative provides a native TU selector and named
 function buttons with addresses/states, supporting keyboard inspection without
-canvas. Screen-reader software itself has not been exercised.
+canvas.
 
 The map has 13,909 real symbol cells. At acceptance, game maps exactly 12,028
 functions / 4,696 asm; library maps 1,877 versus 1,874 YAML-counted functions,
@@ -459,9 +458,7 @@ manual reload persistence, current system-light fallback, exact timestamp title
 with timezone, keyboard map End/Enter, close-to-search focus and TU inspection.
 A narrow legend overflow found during acceptance was fixed with wrapping flex.
 Map chunk/poll/pulse bounds and read-only HTTP boundaries remain covered offline.
-No live matching worker, VoiceOver or alternate-browser check. A live OS theme
-change was not exercised; its media listener/manual override logic is covered by
-fixtures. No source/build inputs changed; no compiler or build was needed.
+The media listener/manual theme override logic is covered by fixtures. No source/build inputs changed; no compiler or build was needed.
 
 ## Portable contract (R43)
 
@@ -469,5 +466,4 @@ The proposed [portable v1 snapshot/detail contract](matching-dashboard.contract.
 is specified and validated offline with wholly synthetic fixtures. The executable
 allowlist/semantic validator is `tools/match_dashboard_contract.py`; it rejects
 unsupported versions and isolates invalid panels. Current HTTP responses and UI
-are unchanged. CVS2 adapter extraction and generic rendering remain R44–R46 work;
-no second-project or external-tool integration is claimed.
+are unchanged. No second-project or external-tool integration is claimed.

@@ -170,7 +170,7 @@
     "id": "R48",
     "order": 49,
     "phase": "P10",
-    "title": "Dashboard: outstanding manual checks, and remove them from the guide",
+    "title": "Dashboard: outstanding manual checks",
     "size": "S",
     "status": "Ready",
     "depends": [],
@@ -178,9 +178,9 @@
     "read": [
      "docs/matching-dashboard.md"
     ],
-    "description": "Open checks currently recorded as prose in docs/matching-dashboard.md (Validation, Function map and Visual refresh sections): screen-reader (VoiceOver) pass incl. the map's TU text alternative; Safari and Firefox; Ctrl-C stop typed in the launcher Terminal; a live OS light/dark change; the page with a live matching worker running. First remove these not-done/not-checked statements from the guide (it should describe what exists and what was tested, not open work), then run the checks with the user where GUI access is needed.",
-    "done_when": "Guide contains no open to-dos or not-yet-checked lists. Each check above has dated evidence in the guide or is split into its own ticket; failures become tickets. Offline dashboard tests, backlog check and diff check pass.",
-    "note": "2026-10-28: user asked that all to-dos live in backlogs. Guide edit deferred because Live dashboard row was claimed for R43."
+    "description": "Manual checks never run: screen-reader (VoiceOver) pass incl. the map's TU text alternative; Safari and Firefox; Ctrl-C stop typed in the launcher Terminal; a live OS light/dark change; the page with a live matching worker running. Run them with the user where GUI access is needed.",
+    "done_when": "Each check above has dated evidence in the guide or is split into its own ticket; failures become tickets. Offline dashboard tests, backlog check and diff check pass.",
+    "note": "2026-10-28: user asked that all to-dos live in backlogs. Not-checked prose removed from the guide 2026-10-28; the guide now records only what exists and was tested."
    }
   ],
   "completed_ids": [
