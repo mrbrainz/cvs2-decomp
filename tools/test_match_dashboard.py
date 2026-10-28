@@ -83,6 +83,61 @@ class DashboardTests(unittest.TestCase):
             server.server_close()
             thread.join()
 
+    def test_target_detail_and_http_boundary(self):
+        manifest = self.queue / 'm.json'
+        manifest.write_text('{"candidates": [{"draft_path": "SECRET-DRAFT"}]}')
+        tasks = {'tu/f': dict(status='blocked', result='diff=5', token='claim-secret', manifest=str(manifest),
+                              draft_sha256='ab' * 32,
+                              history=[dict(event='claimed', time='2026-10-28T01:00:00+00:00', token='claim-secret'),
+                                       dict(event='blocked', time='2026-10-28T02:00:00+00:00', log='/x/worker.log',
+                                            reason='smoke failed; log /Users/me/Sites/x y/worker.log'),
+                                       dict(event='explicit recovery', time='2026-10-28T03:00:00+00:00',
+                                            reason='stale', previous={'token': 'nested-secret'})]),
+                 'tu/g': dict(status='integrated', result='MATCH', commit='c0ffee1',
+                              history=[dict(event='integrated', time='2026-10-28T05:00:00+00:00', commit='c0ffee1')])}
+        (self.queue / 'queue.json').write_text(json.dumps(dict(tasks=tasks)))
+        rows = [dict(kind='cpu', target='tu/f', tier='tier0', time='2026-10-28T01:01:00+00:00', diff_after=7, cost_usd=0),
+                dict(kind='call', target='tu/f', tier='cheap', model='claude-haiku', time='2026-10-28T01:02:00+00:00',
+                     diff_after=3, cost_usd=.01, evidence='/secret/path.json'),
+                dict(kind='call', target='tu/f', tier='cheap', model='claude-haiku', time='2026-10-28T01:03:00+00:00',
+                     diff_after=5, cost_usd=None),
+                dict(kind='park', target='tu/f', tier='parking', time='2026-10-28T01:04:00+00:00',
+                     outcome='parked', limitations='no-progress')]
+        (self.queue / 'attempts.jsonl').write_text(''.join(json.dumps(r) + '\n' for r in rows))
+        snap = snapshot(self.root)
+        f = next(t for t in snap['tasks'] if t['target'] == 'tu/f')
+        self.assertEqual((f['best'], f['latest'], f['score'], f['tiers'], f['attempts']), (3, 5, 5, ['cheap', 'tier0'], 3))
+        server = ThreadingHTTPServer(('127.0.0.1', 0), handler(self.root))
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        base = f'http://127.0.0.1:{server.server_port}'
+        try:
+            with urlopen(base + '/api/target?name=tu/f') as response:
+                raw = response.read().decode()
+            d = json.loads(raw)
+            self.assertEqual((d['best'], d['latest'], d['attempts'], d['known_cost'], d['unknown_cost']), (3, 5, 3, 2, 1))
+            self.assertEqual([t['score'] for t in d['timeline']], [7, 3, 5, None])  # first to latest
+            self.assertEqual([r['event'] for r in d['reasons']], ['blocked', 'explicit recovery', 'parked'])
+            self.assertEqual(d['evidence']['manifest'], 'recorded, file present')
+            self.assertEqual(d['reasons'][0]['reason'], 'smoke failed; log [path]')
+            self.assertNotIn('/Users/', json.dumps(snapshot(self.root)))
+            self.assertEqual((d['evidence']['worker_logs'], d['evidence']['attempt_evidence']), (1, 1))
+            for secret in ('claim-secret', 'nested-secret', 'SECRET-DRAFT', '/secret/path.json', str(manifest), 'worker.log'):
+                self.assertNotIn(secret, raw)
+            with urlopen(base + '/api/target?name=tu/g') as response:
+                g = json.load(response)
+            self.assertEqual((g['commits'][0]['commit'], g['best'], g['timeline'], g['evidence']['manifest']),
+                             ('c0ffee1', None, [], 'none recorded'))
+            for path in ('/api/target?name=../../etc/passwd', '/api/target?name=try/matching/queue.json',
+                         '/api/target?name=matching/queue.json', '/api/target?name=tu/none', '/api/target',
+                         '/try/matching/queue.json', '/try/matching/m.json', '/tools/match_dashboard.py'):
+                with self.assertRaises(HTTPError, msg=path) as caught:
+                    urlopen(base + path)
+                self.assertEqual(caught.exception.code, 404)
+                caught.exception.close()
+        finally:
+            server.shutdown()
+            server.server_close()
+
     def test_browser_readiness(self):
         server = ThreadingHTTPServer(('127.0.0.1', 0), handler(self.root))
         opened = []

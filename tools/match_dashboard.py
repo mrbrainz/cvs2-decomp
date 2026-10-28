@@ -18,7 +18,7 @@ from urllib.request import urlopen
 from urllib.parse import parse_qs, urlsplit
 import re
 
-from match_telemetry import aggregate, kind, read_rows
+from match_telemetry import aggregate, kind, known, read_rows
 import hand_matches
 import match_progress
 
@@ -42,8 +42,8 @@ def snapshot(root=ROOT, range_='all', run=None):
     warnings, tasks, attempts = [], [], []
     try:
         raw = json.loads(queue.read_text())['tasks']
-        for target, task in raw.items():
-            history = [{k: h[k] for k in ('event', 'time', 'owner', 'reason', 'commit') if k in h}
+        for target, task in raw.items():  # whitelisted fields only: never token/manifest paths
+            history = [{k: redact(h[k]) for k in ('event', 'time', 'owner', 'reason', 'commit') if k in h}
                        for h in task.get('history', [])]
             tasks.append(dict(target=target, **{k: task.get(k) for k in
                          ('status', 'owner', 'result', 'heartbeat', 'commit')},
@@ -59,9 +59,13 @@ def snapshot(root=ROOT, range_='all', run=None):
     except OSError:
         rows, truncated = [], False
         warnings.append('Attempt log unreadable; retrying on next refresh.')
+    index = target_index(rows)
+    for t in tasks:
+        t.update(index.get(t['target'], dict(best=None, latest=None, tiers=[], attempts=0)))
+        t['score'] = score(t['result'])
     # Same aggregation as match_daemon report (tools/match_telemetry.py).
     tiers, coverage = aggregate(rows)
-    attempts = [dict({k: row.get(k) for k in ATTEMPT_KEYS}, kind=kind(row) or 'incomplete') for row in rows]
+    attempts = [dict({k: redact(row.get(k)) for k in ATTEMPT_KEYS}, kind=kind(row) or 'incomplete') for row in rows]
     # R35: hand-match annotations, separate from queue totals; no file contents served.
     hand = None
     try:
@@ -84,6 +88,93 @@ def snapshot(root=ROOT, range_='all', run=None):
                 attempt_count=len(attempts), coverage=coverage, hand_matches=hand, progress=progress, truncated=truncated, warnings=warnings)
 
 
+PATH = re.compile(r'(?:~|/(?:Users|private|tmp|var|home|Volumes|opt))/.*?(?=;|, |\n|$)')
+
+
+def redact(text):
+    """Free-text reasons/limitations keep their words but never local paths."""
+    return PATH.sub('[path]', text) if isinstance(text, str) else text
+
+
+def score(value):
+    """Differing lines: MATCH/0 -> 0, 'diff=N'/N -> N, anything else -> None."""
+    if value in (0, 'MATCH'):
+        return 0
+    if isinstance(value, int) and not isinstance(value, bool):
+        return value
+    m = re.fullmatch(r'diff=(\d+)', str(value))
+    return int(m.group(1)) if m else None
+
+
+def target_index(rows):
+    """Per-target best/latest scored result and tiers from call/cpu/summary records."""
+    out = {}
+    for row in rows:
+        k, value = kind(row), score(row.get('diff_after'))
+        if k not in ('call', 'cpu', 'summary') or not row.get('target'):
+            continue
+        t = out.setdefault(row['target'], dict(best=None, latest=None, tiers=set(), attempts=0))
+        t['attempts'] += k != 'summary'
+        if row.get('tier'):
+            t['tiers'].add(str(row['tier']))
+        if value is not None:
+            t['latest'] = value
+            t['best'] = value if t['best'] is None else min(t['best'], value)
+    for t in out.values():
+        t['tiers'] = sorted(t['tiers'])
+    return out
+
+
+def exists(path):
+    try:
+        return bool(path) and Path(path).exists()
+    except (OSError, TypeError, ValueError):
+        return False
+
+
+def target_detail(target, root=ROOT):
+    """Chronological attempts and an evidence-availability summary for one target.
+    Paths, tokens, raw manifests and nested recovery records are never returned."""
+    rows, _, _ = read_rows(root / 'try/matching/attempts.jsonl', strict=False, max_bytes=16 * 1024 * 1024)
+    mine = [r for r in rows if r.get('target') == target]
+    try:
+        task = json.loads((root / 'try/matching/queue.json').read_text())['tasks'].get(target)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        task = None
+    if task is None and not mine:
+        return None
+    history = (task or {}).get('history', [])
+    timeline = [dict({k: redact(r.get(k)) for k in ATTEMPT_KEYS if k not in ('target', 'owner')},
+                     kind=kind(r) or 'incomplete', score=score(r.get('diff_after')),
+                     evidence_recorded=bool(r.get('evidence'))) for r in mine]
+    scored = [t for t in timeline if t['kind'] in ('call', 'cpu', 'summary') and t['score'] is not None]
+    counted = [t for t in timeline if t['kind'] in ('call', 'cpu')]
+    reasons = [dict(time=h.get('time'), event=h.get('event'), reason=redact(h.get('reason')))
+               for h in history if h.get('event') in ('blocked', 'excluded', 'rejected', 'explicit recovery', 'rollback')]
+    reasons += [dict(time=r.get('time'), event='parked', reason=redact(r.get('limitations'))) for r in mine if kind(r) == 'park']
+    commits = [dict(time=h.get('time'), event=h.get('event'), commit=h.get('commit'))
+               for h in history if h.get('commit')]
+    evidence = dict(
+        manifest='recorded, file present' if exists((task or {}).get('manifest')) else
+                 'recorded, file missing' if (task or {}).get('manifest') else 'none recorded',
+        draft_hash='recorded' if (task or {}).get('draft_sha256') else 'none recorded',
+        worker_logs=sum(1 for h in history if h.get('log')),
+        attempt_evidence=sum(1 for t in timeline if t['evidence_recorded']),
+        note='Availability only; manifests, drafts, logs, source and assembly are not served.')
+    known_cost = [t['cost_usd'] for t in counted if known(t.get('cost_usd'))]
+    return dict(target=target, status=(task or {}).get('status'), result=(task or {}).get('result'),
+                commit=(task or {}).get('commit'), in_queue=task is not None,
+                first=timeline[0]['time'] if timeline else None,
+                best=min((t['score'] for t in scored), default=None),
+                latest=scored[-1]['score'] if scored else None,
+                tiers=sorted({str(t['tier']) for t in counted if t.get('tier')}),
+                models=sorted({str(t['model']) for t in counted if t.get('model')}),
+                attempts=len(counted), known_cost=len(known_cost), cost_usd=round(sum(known_cost), 6),
+                unknown_cost=len(counted) - len(known_cost),
+                timeline=timeline[-300:], truncated=len(timeline) > 300,
+                reasons=reasons, commits=commits, evidence=evidence)
+
+
 def handler(root=ROOT):
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
@@ -97,6 +188,14 @@ def handler(root=ROOT):
                     self.send_error(400)
                     return
                 body = json.dumps(snapshot(root, range_, run), allow_nan=False).encode()
+                mime = 'application/json'
+            elif path == '/api/target':
+                name = parse_qs(urlsplit(self.path).query).get('name', [''])[0]
+                detail = target_detail(name, root) if re.fullmatch(r'[\w.-]+/[\w.-]+', name) else None
+                if detail is None:
+                    self.send_error(404)
+                    return
+                body = json.dumps(detail, allow_nan=False).encode()
                 mime = 'application/json'
             elif path in ('/', '/index.html'):
                 body = (ROOT / 'docs/matching-dashboard.html').read_bytes()

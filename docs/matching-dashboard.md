@@ -91,6 +91,21 @@ queue is distinguished from "no targets match" (with a Clear filters button).
   explicitly labels totals as windowed. Incomplete/malformed lines are skipped
   with a warning; missing queue/log files show an empty state with a warning.
 
+## Target investigation (R32)
+
+Target radar filters by search, state, TU and tier, and sorts by active-first,
+nearest miss (smallest nonzero current or best diff) or name; all persist. Each
+row shows the queue result plus best and latest scored log results. Inspecting
+a target (click, or Enter/Space on a focused row) loads `/api/target?name=TU/FN`
+(name must match `[\w.-]+/[\w.-]+` and exist in the queue or log, else 404):
+best versus latest score, call/cpu attempts, tiers/models, known/unknown cost,
+integration commits, block/exclude/recovery/park reasons and the full timeline
+from first to latest record (latest 300 shown). Evidence is an availability
+summary only (manifest recorded/present/missing, draft hash, worker log and
+attempt evidence counts); manifests, drafts, logs, source, assembly, claim
+tokens and nested recovery records are never returned. Local paths inside
+free-text reasons and limitations are redacted to `[path]` everywhere.
+
 ## Whole-project and session progress (R31)
 
 The **Whole project** panel is separate from the queue-only cards. Its headline
