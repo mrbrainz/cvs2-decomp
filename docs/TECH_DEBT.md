@@ -23,7 +23,7 @@ docs/backlogs.html#tech-debt (open the file directly; no server or build step). 
   commit, reason or what is left. `order` = Priority; `phase` = band B1 efficiency (1-15),
   B2 XS (16-57), B3 S/M (58+); `depends` = list of IDs.
 - Check for a duplicate first; merge into the existing entry instead of adding a second one.
-- Debt that is just "not matched yet" is not tech debt (that's INCLUDE_ASM / STATUS.md).
+- Debt that is just "not matched yet" is not tech debt (that's INCLUDE_ASM / docs/hand-matches.json).
 
 Run `node tools/backlog.mjs sync` after closing tickets, then `node tools/backlog.mjs check`. See docs/backlog-workflow.md for compact listing, single-ticket reads and archive maintenance.
 

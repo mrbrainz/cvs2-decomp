@@ -18,6 +18,7 @@ from urllib.request import urlopen
 from urllib.parse import urlsplit
 
 from match_telemetry import aggregate, kind, read_rows
+import hand_matches
 
 ROOT = Path(__file__).resolve().parents[1]
 ACTIVE = {'claimed', 'running', 'integrating', 'verified'}
@@ -59,13 +60,22 @@ def snapshot(root=ROOT):
     # Same aggregation as match_daemon report (tools/match_telemetry.py).
     tiers, coverage = aggregate(rows)
     attempts = [dict({k: row.get(k) for k in ATTEMPT_KEYS}, kind=kind(row) or 'incomplete') for row in rows]
+    # R35: hand-match annotations, separate from queue totals; no file contents served.
+    hand = None
+    try:
+        data = hand_matches.load(root)
+        hand = dict(summary=hand_matches.report(data, root), records=[
+            dict({k: r[k] for k in hand_matches.FIELDS}, src=hand_matches.src_evidence(r, root))
+            for r in data['records']])
+    except (OSError, ValueError, KeyError, TypeError):
+        warnings.append('No readable hand-match records (docs/hand-matches.json).')
     events = [dict(target=t['target'], **h) for t in tasks for h in t['history']]
     events.sort(key=lambda e: e.get('time') or '', reverse=True)
     tasks.sort(key=lambda t: (t['status'] not in ACTIVE, t['target']))
     return dict(time=datetime.now(timezone.utc).isoformat(), tasks=tasks,
                 counts=dict(Counter(t['status'] for t in tasks)), tiers=tiers,
                 attempts=attempts[-200:][::-1], events=events[:100],
-                attempt_count=len(attempts), coverage=coverage, truncated=truncated, warnings=warnings)
+                attempt_count=len(attempts), coverage=coverage, hand_matches=hand, truncated=truncated, warnings=warnings)
 
 
 def handler(root=ROOT):

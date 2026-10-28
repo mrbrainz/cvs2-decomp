@@ -182,32 +182,6 @@
     ],
     "description": "Finish the dashboard as a discoverable project tool: link launch instructions from the project entry point/backlog board and consolidate a short user guide for opening, stopping, troubleshooting and understanding metrics. Record macOS prerequisites, local-only behaviour, telemetry coverage and validation results. Perform an end-to-end walkthrough from Finder launch through viewing updates and stopping; do not require paid matching runs or cloud publication for acceptance.",
     "done_when": "A user following the short guide can launch, reopen, interpret idle/live data, inspect a target, handle a missing-runtime/occupied-port error and stop the dashboard without developer assistance; launcher/server/UI checks pass; links are discoverable and ownership/HISTORY handoff is complete."
-   },
-   {
-    "id": "R35",
-    "order": 36,
-    "phase": "P8",
-    "title": "Dashboard: migrate STATUS.md to structured hand-match records",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "R29"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "STATUS.md",
-     "CONTEXT.md",
-     "tools/coverage.py",
-     "tools/matching.py",
-     "docs/matching-attempts.md",
-     "docs/matching-dashboard.md",
-     "tools/match_dashboard.py",
-     "docs/matching-dashboard.html",
-     "tools/test_match_dashboard.py"
-    ],
-    "description": "Migrate the manually maintained STATUS.md table to versioned structured hand-match records and a single documented update workflow consumed read-only by the dashboard. Preserve every function, address, status, note and evidence reference. Distinguish scratch-only, integrated, close, functional, unknown and unverified legacy claims. Use stable target identities and reconcile overlaps with queue/attempt records without double-counting. Keep hand-match annotations separate from authoritative whole-project coverage. Retain STATUS.md as a reproducibly generated view or migration pointer; document one editable source and update entry-point instructions. Unknown dates, commits and usage stay unknown. Claim additional ownership rows before touching shared producers, coverage tools or instructions outside Live dashboard.",
-    "done_when": "Offline fixtures and a reconciliation report account for all legacy rows and notes, duplicate names/addresses and scratch-only cases; migration/generation is deterministic and idempotent. One source and command for future updates are documented. Dashboard exposes sanitized records with provenance and explicit unknown evidence, without arbitrary file access, invented history or duplicate totals. STATUS.md stays discoverable with migration guidance. No build, model calls or installations required.",
-    "note": "2026-10-28: User-requested separate ticket. Priority: R29 → R35 → R31/R32, enforced by dependencies while retaining existing IDs/order values. Independent usability, worker-view and resilience tickets remain eligible."
    }
   ],
   "completed_ids": [
@@ -238,7 +212,8 @@
    "R26",
    "R27",
    "R28",
-   "R29"
+   "R29",
+   "R35"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

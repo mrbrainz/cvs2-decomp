@@ -91,6 +91,29 @@ queue is distinguished from "no targets match" (with a Clear filters button).
   explicitly labels totals as windowed. Incomplete/malformed lines are skipped
   with a warning; missing queue/log files show an empty state with a warning.
 
+## Hand matches (R35)
+
+`docs/hand-matches.json` is the one editable source for hand-matched functions;
+`STATUS.md` is generated from it and must not be edited. Add or update a record:
+
+```sh
+python3 tools/hand_matches.py set FN --address 0x... --status matched --tu src/x.c --note "..." [--commit SHA] [--date YYYY-MM-DD] [--verification full-elf-verified]
+python3 tools/hand_matches.py check     # schema, unique ids, STATUS.md up to date
+python3 tools/hand_matches.py report    # scopes, src evidence, symbol/queue reconciliation
+```
+
+Records use the stable id `function@address`; status is matched, close,
+functional or unknown; scope is integrated (in `src/`), scratch (matched only
+outside `src/`) or unknown. The 131 rows migrated from STATUS.md on 2026-10-28 are
+`legacy-unverified` with null date, commit and usage (never inferred) and keep
+their original STATUS.md line as provenance. The report checks each integrated
+claim against its TU (defined, still INCLUDE_ASM or missing) and its address
+against `config/symbol_addrs.txt`; at migration all 127 integrated rows were
+defined in src and no addresses conflicted. Two records also appear in the
+queue; they are listed as overlap and never added to queue or INCLUDE_ASM totals.
+The dashboard's Hand matches panel shows these records and provenance; it serves
+no source, JSON file or STATUS.md over HTTP.
+
 The server binds only to 127.0.0.1 and serves exactly the page and sanitized JSON over HTTP.
 It does not import the queue's mutation helpers, acquire locks, execute commands,
 launch models, or serve source/assembly files, manifests, claim tokens, or raw

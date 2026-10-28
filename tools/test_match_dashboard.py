@@ -26,7 +26,8 @@ class DashboardTests(unittest.TestCase):
     def test_empty_missing_state(self):
         s = snapshot(self.root)
         self.assertEqual(s['tasks'], [])
-        self.assertEqual(len(s['warnings']), 2)
+        self.assertEqual(len(s['warnings']), 3)
+        self.assertIsNone(s['hand_matches'])
         self.assertFalse((self.queue / 'queue.lock').exists())
 
     def test_sanitized_readonly_and_lifecycle(self):
@@ -133,6 +134,7 @@ class DashboardTests(unittest.TestCase):
             (root / 'docs').mkdir()
             shutil.copy2(source / 'tools/match_dashboard.py', root / 'tools')
             shutil.copy2(source / 'tools/match_telemetry.py', root / 'tools')
+            shutil.copy2(source / 'tools/hand_matches.py', root / 'tools')
             shutil.copy2(source / 'docs/matching-dashboard.html', root / 'docs')
             shutil.copy2(source / 'Matching Dashboard.command', root)
         def run(root, *args):

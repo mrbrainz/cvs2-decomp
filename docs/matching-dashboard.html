@@ -12,6 +12,7 @@
 <div class="grid"><div>
 <section class="panel"><h2>Target radar</h2><p class="caption">Active targets first. Click a target, or use ↑/↓/Home/End then Enter/Space, to inspect its history. Search, state filter and selection persist across reload.</p><div class="controls"><input id="search" aria-label="Search targets or owners" placeholder="Search function, TU or owner…"><select id="filter" aria-label="Filter status"><option value="">All states</option></select></div><div class="scroll"><table aria-label="Queue targets"><thead><tr><th>Target / owner</th><th>State</th><th>Last result</th><th>Heartbeat age</th></tr></thead><tbody id="targets"></tbody></table></div></section>
 <section class="panel"><h2>Attempt stream</h2><p id="scope" class="caption"></p><div class="scroll"><table aria-label="Recent attempts; Enter inspects the target"><thead><tr><th>Target / time</th><th>Tier / model</th><th>Result</th><th>Recorded cost</th></tr></thead><tbody id="attempts"></tbody></table></div></section>
+<section class="panel"><h2>Hand matches</h2><p id="hscope" class="caption"></p><div class="controls"><input id="hsearch" aria-label="Search hand matches" placeholder="Search function, address, TU or note…"><select id="hfilter" aria-label="Filter hand-match scope"><option value="">All scopes</option><option value="integrated">integrated</option><option value="scratch">scratch only</option><option value="unknown">unknown</option></select></div><div class="scroll"><table aria-label="Hand-match records"><thead><tr><th>Function / address</th><th>Status / scope</th><th>Evidence</th><th>Note / provenance</th></tr></thead><tbody id="hand"></tbody></table></div></section>
 </div><aside>
 <section class="panel"><h2>Target inspection</h2><div id="detail" class="empty" role="region" aria-label="Target inspection" tabindex="-1">Select a target to see its queue history.</div></section>
 <section class="panel"><h2>Tier performance</h2><p class="caption">Candidate results from call/cpu records (same as match_daemon report). Not integrations.</p><div id="tiers"></div></section>
@@ -32,7 +33,7 @@ const when=t=>t?new Date(t).toLocaleString():'—';
 const money=n=>typeof n==='number'?'$'+n.toFixed(4):'unknown';
 const active=t=>['claimed','running','integrating','verified'].includes(t.status);
 const ago=s=>{if(s==null)return '—';s=Math.floor(s);if(s<60)return s+' s ago';if(s<3600)return Math.floor(s/60)+' min '+s%60+' s ago';if(s<86400)return Math.floor(s/3600)+' h '+Math.floor(s%3600/60)+' min ago';return Math.floor(s/86400)+' d ago';};
-function persist(){try{localStorage.setItem(KEY,JSON.stringify({search:$('search').value,filter:$('filter').value,selected}));}catch(e){}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({search:$('search').value,filter:$('filter').value,selected,hsearch:$('hsearch').value,hfilter:$('hfilter').value}));}catch(e){}}
 function setHtml(el,html){if(el._h!==html){el._h=html;el.innerHTML=html;}}
 // Reconcile rows by key: unchanged rows are untouched, changed rows keep their <tr>,
 // so the focused row and the scroll container never get replaced.
@@ -88,7 +89,13 @@ function render(d){d.later=!!state;state=d;const c=d.counts,total=d.tasks.length
     :[['__empty','<td colspan="4" class="empty">No scored attempts recorded yet.</td>']]);
   setHtml($('tiers'),Object.entries(d.tiers).map(([tier,s])=>`<div class="event">${esc(tier)} <strong>${s.matches}/${s.attempts}</strong> candidate matches (${s.matched_targets}/${s.targets} targets)<small>${money(s.cost_usd)} known · ${s.unknown_cost} unknown-cost · ${s.unknown_tokens} unknown-token · ${s.summaries} run summaries (not counted)${s.incomplete?' · '+s.incomplete+' incomplete':''}</small></div>`).join('')||'<div class="empty">No tier telemetry yet.</div>');
   setHtml($('events'),d.events.slice(0,35).map(e=>`<div class="event">${esc(e.target)}<small>${esc(e.event)} · ${esc(when(e.time))}</small></div>`).join('')||'<div class="empty">No queue events yet.</div>');
-  $('notice').textContent=d.warnings.join(' ');rows();}
+  $('notice').textContent=d.warnings.join(' ');rows();hand();}
+function hand(){const h=state&&state.hand_matches;if(!h){$('hscope').textContent='No hand-match records (docs/hand-matches.json missing or unreadable).';sync($('hand'),[['__empty','<td colspan="4" class="empty">No hand-match records.</td>']]);return;}
+  const s=h.summary,q=$('hsearch').value.toLowerCase(),f=$('hfilter').value;
+  $('hscope').textContent=`${s.records} annotations from docs/hand-matches.json (STATUS.md is generated). Not added to queue or INCLUDE_ASM totals; ${s.queue_overlap.length} also in the queue. ${s.unverified} legacy-unverified · ${s.unknown_dates} unknown dates/commits · ${s.src_conflicts.length} integrated claims not confirmed by src.`;
+  const rs=h.records.filter(r=>(!f||r.scope===f)&&[r.function,r.address,r.tu||'',r.note].join(' ').toLowerCase().includes(q));
+  const src={defined:'defined in TU',include_asm:'still INCLUDE_ASM',missing:'not found in TU'};
+  sync($('hand'),rs.length?rs.map(r=>[r.id,`<td>${esc(r.function)}<div class="caption">${esc(r.address)}</div></td><td>${badge(r.status)}<div class="caption">${esc(r.scope==='scratch'?'scratch only':r.scope)}</div></td><td>${esc(r.tu?src[r.src]||r.src:'no src TU')}<div class="caption">${esc(r.verification)} · date ${esc(r.date??'unknown')} · commit ${esc(r.commit??'unknown')}</div></td><td>${esc(r.note)}<div class="caption">${esc(r.provenance.source)}${r.provenance.line?' line '+r.provenance.line:''}</div></td>`]):[['__empty','<td colspan="4" class="empty">No hand matches in this view.</td>']]);}
 function status(){const c=$('connection');let text,cls;
   if(paused){text='Paused · not fetching; showing snapshot from '+(lastOk?lastOk.toLocaleTimeString():'—');cls='state-paused';}
   else if(failures){text=`Disconnected since ${downSince.toLocaleTimeString()} · ${failures} failed ${failures>1?'retries':'retry'} · retrying every 3 s`;cls='state-down';}
@@ -98,7 +105,7 @@ function status(){const c=$('connection');let text,cls;
 async function refresh(){if(paused)return;try{const r=await fetch('/api/status',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(paused)return;render(d);lastOk=new Date();failures=0;downSince=null;}
   catch(e){if(!failures)downSince=new Date();failures++;$('notice').textContent='Latest refresh failed ('+e.message+'). Data shown is from the last successful refresh'+(lastOk?' at '+lastOk.toLocaleTimeString():'')+' and may be stale. Is the launcher Terminal still open?';}
   status();}
-$('search').value=saved.search||'';
+$('search').value=saved.search||'';$('hsearch').value=saved.hsearch||'';$('hfilter').value=saved.hfilter||'';$('hsearch').oninput=$('hfilter').onchange=()=>{persist();hand();};
 $('search').oninput=()=>{persist();rows();};$('filter').onchange=()=>{persist();rows();};
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume refresh':'Pause refresh';$('pause').setAttribute('aria-pressed',String(paused));status();if(!paused)refresh();};
 for(const id of ['targets','attempts']){const body=$(id);

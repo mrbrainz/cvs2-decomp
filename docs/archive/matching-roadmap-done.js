@@ -416,5 +416,31 @@
   ],
   "description": "Audit daemon, supervisor, manual queue runs and CPU tiers for telemetry gaps before adding headline statistics. Define stable run/attempt identifiers, timestamps and call-versus-summary semantics shared by reports and dashboard. Reuse a common read-only aggregation layer instead of duplicating match_daemon.report exclusions. Preserve existing logs and disclose missing historical coverage; distinguish unknown usage/cost from zero and candidate matches from verified/committed results. Any changes to shared producers require the Matching / automatch ownership row and coordination with active work.",
   "done_when": "Offline fixtures for every supported producer agree between CLI report and dashboard without double-counting summaries, retries or repeated target matches; incomplete legacy records stay visible as incomplete; no historical costs/tokens are fabricated; required producer changes are separately verified without paid calls."
+ },
+ {
+  "id": "R35",
+  "order": 36,
+  "phase": "P8",
+  "title": "Dashboard: migrate STATUS.md to structured hand-match records",
+  "size": "M",
+  "status": "Done",
+  "note": "2026-10-28: User-requested separate ticket. Priority: R29 → R35 → R31/R32, enforced by dependencies while retaining existing IDs/order values. Independent usability, worker-view and resilience tickets remain eligible. 2026-10-28 Claude Opus 5.5 Done: STATUS.md (131 rows: 127 matched/integrated, 3 matched scratch, 1 close scratch; no duplicate names/addresses) migrated losslessly to docs/hand-matches.json (schema 1, id function@address, status+scope, tu, verbatim note, evidence refs, null date/commit/usage, legacy-unverified, STATUS.md line provenance). tools/hand_matches.py set/render/check/report/migrate; STATUS.md regenerated with all 131 rows verbatim; migrate idempotent. Report: 127/127 integrated claims defined in src, 0 symbol_addrs conflicts, 2 queue overlaps listed not counted. Dashboard Hand matches panel read-only, sanitized, no file serving. 175 offline tests.",
+  "depends": [
+   "R29"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "STATUS.md",
+   "CONTEXT.md",
+   "tools/coverage.py",
+   "tools/matching.py",
+   "docs/matching-attempts.md",
+   "docs/matching-dashboard.md",
+   "tools/match_dashboard.py",
+   "docs/matching-dashboard.html",
+   "tools/test_match_dashboard.py"
+  ],
+  "description": "Migrate the manually maintained STATUS.md table to versioned structured hand-match records and a single documented update workflow consumed read-only by the dashboard. Preserve every function, address, status, note and evidence reference. Distinguish scratch-only, integrated, close, functional, unknown and unverified legacy claims. Use stable target identities and reconcile overlaps with queue/attempt records without double-counting. Keep hand-match annotations separate from authoritative whole-project coverage. Retain STATUS.md as a reproducibly generated view or migration pointer; document one editable source and update entry-point instructions. Unknown dates, commits and usage stay unknown. Claim additional ownership rows before touching shared producers, coverage tools or instructions outside Live dashboard.",
+  "done_when": "Offline fixtures and a reconciliation report account for all legacy rows and notes, duplicate names/addresses and scratch-only cases; migration/generation is deterministic and idempotent. One source and command for future updates are documented. Dashboard exposes sanitized records with provenance and explicit unknown evidence, without arbitrary file access, invented history or duplicate totals. STATUS.md stays discoverable with migration guidance. No build, model calls or installations required."
  }
 ];
