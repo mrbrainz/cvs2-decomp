@@ -82,21 +82,6 @@
     "done_when": "Gate tested with a low threshold."
    },
    {
-    "id": "R21",
-    "order": 22,
-    "phase": "P6",
-    "title": "Family batching in prompts",
-    "size": "S",
-    "status": "In Progress",
-    "depends": [
-     "R03",
-     "R05"
-    ],
-    "description": "Send similar functions together sharing declarations in one prompt.",
-    "done_when": "Tokens per match compared vs single-target prompts.",
-    "notes": "2026-10-28 s90j: implemented opt-in supervisor --family-prompts: read-only complete same-TU asm/drafts, exact shared C prefix once, independent per-target suffixes and claim/scratch/attempt boundaries. Missing/oversized/mixed evidence falls back explicitly. Per-process prompt metrics and offline tools/match_family.py comparison keep provider/model/mode and CLI counter types separate, exclude preflight-only matches, preserve unknown costs and null missing/zero-match ratios. Offline tests pass. Live tokens-per-match comparison remains UNVERIFIED and requires separate model-call authorization; no live workers or calls run."
-   },
-   {
     "id": "R24",
     "order": 25,
     "phase": "P7",
@@ -320,6 +305,7 @@
    "R18",
    "R19",
    "R20",
+   "R21",
    "R22",
    "R23",
    "R25"

@@ -347,9 +347,36 @@ null. Duplicate summary paths are counted once. Historical/unlabelled and
 assignment-only fallback processes are skipped, not guessed into either group.
 Use comparable target families, model settings and attempt limits for an actual
 experiment; these observed ratios alone do not prove a causal efficiency gain.
-Offline synthetic tests verify prompt factoring/accounting. Actual tokens per
-accepted match versus single-target prompts remains **UNVERIFIED**; no R21 live
-model comparison has been authorized or run.
+Offline synthetic tests verify prompt factoring/accounting. R21 live acceptance
+on 2026-10-28 (s90k) compared two single-target sessions against one family session
+using the same two seeded tasks, production `match_family.context`, and
+`claude-haiku-4-5-20251001` at low effort. Both references were pre-verified with
+real MWCC; each baseline deliberately changed `wk->step += 1` to `+= 2` and
+scored two differing instructions. The targets were `pl1d/pl1d_sp94` and
+`pl1d/pl1d_sp52`. Order: single-A, family-A+B, single-B; one proposal per target,
+no tools, settings, MCP, saved sessions or retries. Private C/asm transmission to
+Claude was explicitly approved; each call was capped at $0.10.
+
+| Observed counter | Two single sessions | One family session |
+|---|---:|---:|
+| Function-level normalized MATCHes | 2 | 2 |
+| Input tokens total / per match | 1,686 / 843 | 1,235 / 617.5 |
+| Output tokens total / per match (includes thinking) | 17,284 / 8,642 | 6,165 / 3,082.5 |
+| Cache creation / read tokens | 0 / 0 | 0 / 0 |
+| Input + output tokens per match | 9,485 | 3,700 |
+| Reported dollars total | $0.091190 | $0.033979 |
+
+All four proposed function corrections scored real `cmpfn.py` MATCH. The observed
+family input reduction was 26.75%; input+output per match was 60.99% lower. Much
+of that larger difference is variable thinking output, not declaration factoring
+alone. Total reported spend was $0.125169, below the approved $0.30 maximum.
+These are normalized function-level benchmark matches on pre-verified perturbed
+drafts, **not integrated game matches or full-ELF candidate acceptance**. No
+production queue, game sources or registrations changed. R21's comparison
+criterion is met, but savings on previously unsolved targets, general matching
+productivity and other models remain **UNVERIFIED**. The feature remains opt-in.
+Raw prompts, responses, scores, per-call summaries and the comparison report are
+retained locally under `try/s90k_acceptance/`; no source/asm payload is committed.
 
 ### Cost controls and evidence
 

@@ -263,6 +263,21 @@
   "notes": "s87: quick win done: integrate skips baseline gates when build_key() equals try/matching/green.json from the last passing gate set; verified live (ratio_sel_sub baseline skipped, 1 ninja gate instead of 2). s88: done. matching.py integrate-batch (and match_daemon run --batch N) rescores each candidate, gates all MATCHes in one build, bisects only on failure and never rebuilds a set already known to fail; integrate = batch of one. Measured: before (s87, per target) 2 gate builds/target, ~100 s, ~36 matches per build-hour at best; skip-baseline 1 build/target. After: N clean MATCHes cost 1 build (+1 baseline if tree changed), failures cost ~log2 N extra. Live s88 batch over 34 submitted tasks: 2 rescored MATCH, 3 builds, 27 s wall incl. 34 rescores, 1 integrated (DTR_Finish), 1 rejected (dtx_def_rcvcbf). Sample is small; re-measure on the next daemon sweep with --batch."
  },
  {
+  "id": "R21",
+  "order": 22,
+  "phase": "P6",
+  "title": "Family batching in prompts",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R03",
+   "R05"
+  ],
+  "description": "Send similar functions together sharing declarations in one prompt.",
+  "done_when": "Tokens per match compared vs single-target prompts.",
+  "notes": "2026-10-28 s90j: implemented opt-in supervisor --family-prompts: read-only complete same-TU asm/drafts, exact shared C prefix once, independent per-target suffixes and claim/scratch/attempt boundaries. Missing/oversized/mixed evidence falls back explicitly. Per-process prompt metrics and offline tools/match_family.py comparison keep provider/model/mode and CLI counter types separate, exclude preflight-only matches, preserve unknown costs and null missing/zero-match ratios. Offline tests pass. 2026-10-28 s90k: explicit payload/destination authorization obtained; three isolated claude-haiku-4-5-20251001 low calls compared two seeded function corrections as singles versus one family. Real MWCC cmpfn MATCH 2/2 in each mode; input tokens/match 843 vs 617.5, output (including thinking) 8642 vs 3082.5; combined 9485 vs 3700 (60.99% lower observed, not causal/general evidence). Reported total cost $0.125169; each call capped $0.10. No queue/integration/game source edits; benchmark denominator is normalized function-level matches on pre-verified perturbed drafts. General productivity savings remain UNVERIFIED. Evidence try/s90k_acceptance and parallel-matching.md."
+ },
+ {
   "id": "R22",
   "order": 23,
   "phase": "P7",
