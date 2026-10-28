@@ -164,6 +164,32 @@ are not directly comparable to the new per-call cheap rate. These are compile
 candidate rates, not full-build integration rates. Malformed JSON fails with
 a line number. An empty/missing log yields `{}`; absent tiers have no data.
 
+R11 adds **separately opt-in** `--cheap-tier --strong-tier` routing. It runs
+cheap first, and escalates only if its retained best diff is at most 4 lines.
+The strong policy in `TIER_POLICY` is Sonnet, at most 4 calls, with a CLI budget
+of $0.50 per call. The 4-line threshold is a provisional conservative choice
+(half the cheap cutoff); no paid trial has calibrated it. `--attempts` limits
+the cheap stage; strong has its separate policy cap. Zero cheap attempts
+also disables escalation. Cheap-only mode never escalates.
+
+Four consecutive calls without a strict best-score improvement, across both
+stages together, stop the loop and park the target. Rejected/noncompiling
+replies count; improvement resets the streak. Any remaining miss is parked
+with `no-progress`, `strong-diff-threshold`, `attempt-limit`, `no-draft`, or
+`cheap-ineligible` (includes parked target-only paddub). Parking appends a
+`parking` record with reason and best draft path to attempts.jsonl, then
+releases the owned queue claim. It does not change game source or bypass gates.
+`python3 tools/match_daemon.py parked [--log PATH]` lists current parked targets.
+Strong routing skips their model stages until `--retry-parked`; tier 0 still
+runs, and a later logged MATCH clears parking. CPU-only and legacy modes
+remain available. Per-call strong records use `tier=strong`; report excludes
+parking records and duplicate strong submission summaries.
+
+These flags expose capabilities, not permission to spend. R10 pilot was declined;
+all R11 validation is offline. A future strong-enabled target has at most
+3 cheap + 4 strong calls and $2.30 configured CLI budgets in total (CLI response
+overshoot caveat still applies); four-call stagnation often stops sooner.
+
 The runner acquires the exclusive context/integration lock (workers hold shared
 locks), checks clean matching inputs, rebuilds/verifies the baseline, re-scores
 against the current TU, applies exactly one replacement, then requires ninja,

@@ -127,7 +127,9 @@ BACKENDS = {'stub': stub_backend, 'codex': codex_backend(), 'claude-haiku': clau
 # R09 sample: scores 1,1,2,2,3,6,8,13,17,None. Eight lines keeps the
 # seven small misses; target-only paddub is parked separately (five remain).
 TIER_POLICY = {'cheap': {'backend': 'claude-haiku', 'max_diff': 8,
-                         'attempts': 3, 'max_usd_per_call': 0.10}}
+                         'attempts': 3, 'max_usd_per_call': 0.10},
+               'strong': {'backend': 'claude-sonnet', 'max_diff': 4, 'attempts': 4,
+                          'max_usd_per_call': 0.50, 'no_progress': 4}}
 
 
 def cheap_eligible(target, score, draft):
@@ -137,25 +139,77 @@ def cheap_eligible(target, score, draft):
     return cause(diff(target, draft, 40)[1]) != 'target-only paddub'
 
 
-def model_tier(target, score, draft, owner, attempts, log=None):
-    """Cheap tier only. Ineligible targets retain the CPU result; no paid fallback."""
+def model_tier(target, score, draft, owner, attempts, log=None, tier='cheap', progress=None):
+    """Run one configured model tier; cheap eligibility is checked before calls."""
     zero = {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
-    if not cheap_eligible(target, score, draft):
+    if tier == 'cheap' and not cheap_eligible(target, score, draft):
         return score, draft, zero, 'cheap-skipped'
     import matching as m
-    policy = TIER_POLICY['cheap']
+    policy = TIER_POLICY[tier]
     def record(row):
-        m.log_attempt(m.Queue(m.default_queue()), target=target, owner=owner, tier='cheap',
+        m.log_attempt(m.Queue(m.default_queue()), target=target, owner=owner, tier=tier,
                       model=policy['backend'], tokens_in=row.get('tokens_in'),
                       tokens_out=row.get('tokens_out'), cost_usd=row.get('cost_usd'),
                       wall_s=row['wall_s'], diff_before=row['best'], diff_after=row['score'],
                       outcome='model-match' if row['score'] == 0 else 'model-fail',
                       limitations=row.get('rejected'))
         if log:
-            log(dict(row, tier='cheap'))
-    result = attempt_loop(target, claude_backend('haiku', max_usd=policy['max_usd_per_call']),
-                          min(max(0, attempts), policy['attempts']), draft=draft, log=record)
-    return (*result, 'cheap')
+            log(dict(row, tier=tier))
+    result = attempt_loop(target, claude_backend(policy['backend'].removeprefix('claude-'),
+                                                max_usd=policy['max_usd_per_call']),
+                          min(max(0, attempts), policy['attempts']), draft=draft, log=record,
+                          progress=progress)
+    return (*result, tier)
+
+
+def parked_targets(path):
+    """Latest parking state per target, derived from the existing append-only log."""
+    parked = {}
+    if Path(path).exists():
+        for line in Path(path).read_text().splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            target = row.get('target')
+            if row.get('outcome') == 'parked':
+                parked[target] = row
+            elif row.get('diff_after') in (0, 'MATCH'):
+                parked.pop(target, None)
+    return parked
+
+
+def strong_route(target, score, draft, owner, attempts, log=None):
+    """R11: cheap first, then bounded strong escalation. Returns result + park reason.
+    No-progress is consecutive and shared across both tiers; improvement resets it."""
+    zero = {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
+    if not cheap_eligible(target, score, draft):
+        reason = 'no-draft' if score is None or draft is None else 'cheap-ineligible'
+        return score, draft, zero, 'cheap-skipped', reason
+    progress = {'streak': 0, 'limit': TIER_POLICY['strong']['no_progress']}
+    score, draft, usage, tier = model_tier(target, score, draft, owner, attempts, log, progress=progress)
+    if score == 0:
+        return score, draft, usage, tier, None
+    policy = TIER_POLICY['strong']
+    if progress['streak'] >= progress['limit']:
+        reason = 'no-progress'
+    elif score is None or score > policy['max_diff']:
+        reason = 'strong-diff-threshold'
+    elif attempts <= 0:
+        reason = 'attempt-limit'
+    else:
+        score, draft, extra, tier = model_tier(target, score, draft, owner, policy['attempts'], log,
+                                              tier='strong', progress=progress)
+        for k in usage:
+            usage[k] = None if usage[k] is None or extra[k] is None else usage[k] + extra[k]
+        reason = None if score == 0 else ('no-progress' if progress['streak'] >= progress['limit'] else 'attempt-limit')
+    return score, draft, usage, tier, reason
+
+
+def park_target(target, owner, score, draft, reason):
+    import matching as m
+    m.log_attempt(m.Queue(m.default_queue()), target=target, owner=owner, tier='parking',
+                  outcome='parked', diff_after=score, evidence=str(draft) if draft else None,
+                  limitations=reason, cost_usd=0)
 
 
 def tier_report(path):
@@ -172,9 +226,9 @@ def tier_report(path):
         except ValueError as e:
             raise ValueError(f'{path}:{number}: invalid attempt JSON') from e
         tier = row.get('tier') or 'unknown'
-        if (tier == 'cheap-skipped'
+        if (tier in ('cheap-skipped', 'parking')
                 or (tier == 'tier0' and row.get('outcome') == 'submitted')
-                or (tier == 'cheap' and row.get('outcome') not in ('model-match', 'model-fail'))):
+                or (tier in ('cheap', 'strong') and row.get('outcome') not in ('model-match', 'model-fail'))):
             continue
         stat = tiers.setdefault(tier, dict(attempts=0, matches=0, cost_usd=0.0,
                                            unknown_cost=0, targets=set(), matched_targets=set()))
@@ -196,7 +250,7 @@ def tier_report(path):
     return tiers
 
 
-def attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=None):
+def attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=None, progress=None):
     """Best (score, draft path, usage) after up to `attempts` model calls. score 0 = MATCH."""
     scratch = Path(scratch or tempfile.mkdtemp(prefix='daemon-', dir=ROOT / 'try'))
     scratch.mkdir(parents=True, exist_ok=True)
@@ -206,7 +260,7 @@ def attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=None
     best = current
     usage = {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
     for i in range(attempts):
-        if best_score == 0:
+        if best_score == 0 or (progress is not None and progress['streak'] >= progress['limit']):
             break
         t0 = time.time()
         reply, u = backend(prompt, system_prompt())
@@ -226,7 +280,10 @@ def attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=None
         if log:
             log(dict(attempt=i, score=score, best=best_score, rejected=rejected,
                      wall_s=round(time.time() - t0, 1), **u))
-        if score is not None and (best_score is None or score < best_score):
+        improved = score is not None and (best_score is None or score < best_score)
+        if progress is not None:
+            progress['streak'] = 0 if improved else progress['streak'] + 1
+        if improved:
             best, best_score = path, score
         elif best is not None:
             # Feed back the best draft, plus what the last try did, so the retry differs.
@@ -330,17 +387,32 @@ def run_one(a, log):
     target, token = claim['target'], claim['token']
     t0 = time.time()
     tier = a.backend
+    park_reason = None
     score, best, notes = tier0(target, getattr(a, 'perm_time', 300)) if getattr(a, 'tier0', True) else (None, None, [])
     if getattr(a, 'tier0', True):
         log_tier0(target, a.owner, score, notes, round(time.time() - t0, 1), 'match' if score == 0 else 'fail')
     if score == 0:  # full CPU match: straight to integration, no model call
         tier, usage = 'tier0', {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
+    elif getattr(a, 'strong_tier', False):
+        import matching as m
+        previous = parked_targets(m.default_queue() / 'attempts.jsonl').get(target)
+        if previous and not getattr(a, 'retry_parked', False):
+            usage = {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
+            tier, park_reason = 'parking', previous.get('limitations') or 'already-parked'
+        else:
+            score, best, usage, tier, park_reason = strong_route(target, score, best, a.owner, a.attempts, log)
     elif getattr(a, 'cheap_tier', False):
         score, best, usage, tier = model_tier(target, score, best, a.owner, a.attempts, log)
     else:
         score, best, usage = attempt_loop(target, BACKENDS[a.backend], a.attempts, draft=best, log=log)
     out = {'target': target, 'score': score, 'tier': tier, 'draft': str(best) if best else None, **usage}
-    meta = ['--tier', tier, '--model', 'cpu' if tier == 'tier0' else TIER_POLICY['cheap']['backend'] if tier == 'cheap' else a.backend,
+    if park_reason:
+        park_target(target, a.owner, score, best, park_reason)
+        matching('recover', target, '--expected-owner', a.owner, '--force',
+                 '--reason', 'daemon parked: ' + park_reason, env=env)
+        out.update(status='parked', reason=park_reason)
+        return out
+    meta = ['--tier', tier, '--model', 'cpu' if tier == 'tier0' else TIER_POLICY[tier]['backend'] if tier in TIER_POLICY else a.backend,
             '--tokens-in', str(usage['tokens_in'] or 0), '--tokens-out', str(usage['tokens_out'] or 0)]
     if usage['cost_usd'] is not None:
         meta += ['--cost-usd', str(usage['cost_usd'])]
@@ -432,6 +504,8 @@ def stop_reason(deadline, max_usd, spent, now=None):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
+    p = sub.add_parser('parked', help='latest parked targets and reason codes from attempts log')
+    p.add_argument('--log', default=str(ROOT / 'try/matching/attempts.jsonl'))
     p = sub.add_parser('report', help='candidate match rates per tier (not integration rates)')
     p.add_argument('--log', default=str(ROOT / 'try/matching/attempts.jsonl'))
     p = sub.add_parser('try', help='run the attempt loop on one target without touching the queue')
@@ -450,14 +524,21 @@ def main():
     p.add_argument('--commit', action='store_true', help='commit verified matches (else leave verified for review)')
     p.add_argument('--batch', type=int, default=1, help='R20: integrate this many MATCHes per gate build')
     p.add_argument('--coauthor', default='match_daemon <noreply@anthropic.com>')
+    p.add_argument('--strong-tier', action='store_true', help='R11: explicitly enable strong escalation after cheap tier')
+    p.add_argument('--retry-parked', action='store_true', help='R11: retry parked targets with fresh tier-0 result')
     p.add_argument('--cheap-tier', action='store_true', help='R10: Haiku only for <=8 diff lines, max 3 calls, no escalation')
     p.add_argument('--no-tier0', dest='tier0', action='store_false', help='R09: skip the CPU tier (automatch + permuter)')
     p.add_argument('--perm-time', type=int, default=300, help='R09: permuter seconds on a near miss (0 = off)')
     a = ap.parse_args()
+    if a.cmd == 'parked':
+        print(json.dumps(parked_targets(a.log), sort_keys=True))
+        return
     if a.cmd == 'report':
         print(json.dumps(tier_report(a.log), sort_keys=True))
         return
     if a.cmd == 'run':
+        if a.strong_tier and not a.cheap_tier:
+            ap.error('--strong-tier requires explicit --cheap-tier')
         if a.cheap_tier and not a.tier0:
             ap.error('--cheap-tier requires tier 0')
         targets = read_targets(a.targets) if a.targets else [a.target] * a.count

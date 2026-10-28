@@ -187,12 +187,13 @@
    "phase": "P3",
    "title": "Strong-model tier + parking",
    "size": "S",
-   "status": "Backlog",
+   "status": "Done",
    "depends": [
     "R10"
    ],
    "description": "Escalate only when diff ≤ N after tier 1; park failures with reason code. (decomp.wtf) Park after 4 no-progress attempts; tune from R01 logs.",
-   "done_when": "Escalation threshold configurable; parked list with reasons."
+   "done_when": "Escalation threshold configurable; parked list with reasons.",
+   "notes": "s90b: offline implementation only; --strong-tier requires --cheap-tier. TIER_POLICY strong config: Sonnet, <=4 diff lines after cheap, at most 4 calls, CLI budget $0.50/call. Four consecutive non-improvements across both tiers park the target (improvement resets counter). Threshold is conservative half the cheap cutoff, provisional pending approved measurements. attempts.jsonl stores parking reason/draft; parked subcommand lists latest state. Repeated strong routing skips parked models unless --retry-parked; MATCH clears parking. No model calls or twin sweep. Mock tests cover escalation, stop/reset, parking and claim release; all existing gates retained."
   },
   {
    "id": "R12",

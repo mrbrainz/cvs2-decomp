@@ -224,5 +224,96 @@ class CheapTierTest(unittest.TestCase):
                 d.tier_report(path)
 
 
+class StrongTierTest(unittest.TestCase):
+    def test_small_diff_escalates_with_best_cheap_draft_and_totals_usage(self):
+        cheap = (3, Path('cheap.c'), {'cost_usd': .03, 'tokens_in': 3, 'tokens_out': 6}, 'cheap')
+        strong = (0, Path('strong.c'), {'cost_usd': .1, 'tokens_in': 4, 'tokens_out': 8}, 'strong')
+        with patch.object(d, 'cheap_eligible', return_value=True), \
+                patch.object(d, 'model_tier', side_effect=[cheap, strong]) as tier:
+            score, draft, usage, name, reason = d.strong_route('tu/f', 8, Path('seed.c'), 'me', 3)
+        self.assertEqual((score, draft, name, reason), (0, Path('strong.c'), 'strong', None))
+        self.assertAlmostEqual(usage['cost_usd'], .13)
+        self.assertEqual(usage['tokens_in'], 7)
+        second = tier.call_args_list[1]
+        self.assertEqual(second.args[1:3], (3, Path('cheap.c')))
+        self.assertEqual(second.kwargs['tier'], 'strong')
+
+    def test_cheap_match_and_large_diff_never_escalate(self):
+        for score, reason in ((0, None), (5, 'strong-diff-threshold')):
+            with patch.object(d, 'cheap_eligible', return_value=True), \
+                    patch.object(d, 'model_tier', return_value=(score, Path('cheap.c'),
+                        {'cost_usd': .01}, 'cheap')) as tier:
+                result = d.strong_route('tu/f', 8, Path('seed.c'), 'me', 3)
+            tier.assert_called_once()
+            self.assertEqual(result[-1], reason)
+
+    def test_ineligible_is_parked_without_calls(self):
+        with patch.object(d, 'cheap_eligible', return_value=False), patch.object(d, 'model_tier') as tier:
+            self.assertEqual(d.strong_route('tu/f', None, None, 'me', 3)[-1], 'no-draft')
+            self.assertEqual(d.strong_route('tu/f', 13, Path('seed.c'), 'me', 3)[-1], 'cheap-ineligible')
+        tier.assert_not_called()
+
+    def test_four_no_progress_calls_shared_across_tiers(self):
+        with tempfile.TemporaryDirectory() as scratch, \
+                patch.object(d, 'cheap_eligible', return_value=True), \
+                patch.object(d, 'claude_backend') as factory, \
+                patch.object(d, 'bundle', side_effect=lambda *a, **kw: ('prompt', 2) if kw else 'prompt'), \
+                patch.object(d, 'retry_note', return_value='retry'), \
+                patch.object(d, 'with_includes', side_effect=lambda c, tu: c), \
+                patch.object(m, 'log_attempt') as logged:
+            # Separate scratch directories for cheap and strong loops.
+            with patch.object(d.tempfile, 'mkdtemp', side_effect=[str(Path(scratch)/'cheap'), str(Path(scratch)/'strong')]):
+                factory.return_value.return_value = ('```c\nvoid f(void) {}\n```', {'cost_usd': .01})
+                result = d.strong_route('tu/f', 2, Path('seed.c'), 'me', 3)
+        self.assertEqual(result[-1], 'no-progress')
+        self.assertEqual(factory.return_value.call_count, 4)
+        self.assertEqual([c.kwargs['tier'] for c in logged.call_args_list], ['cheap'] * 3 + ['strong'])
+
+    def test_progress_resets_streak_and_rejections_count(self):
+        progress = {'streak': 2, 'limit': 4}
+        with tempfile.TemporaryDirectory() as scratch, \
+                patch.object(d, 'bundle', side_effect=[('p', 4), ('p', 2)]), \
+                patch.object(d, 'with_includes', side_effect=lambda c, tu: c):
+            backend = lambda *a: ('```c\nvoid f(void) {}\n```', {})
+            d.attempt_loop('tu/f', backend, 1, scratch, 'seed.c', progress=progress)
+        self.assertEqual(progress['streak'], 0)
+        progress['streak'] = 3
+        with tempfile.TemporaryDirectory() as scratch, \
+                patch.object(d, 'bundle', side_effect=lambda *a, **kw: ('p', 2) if kw else 'p'):
+            calls = []
+            def reject(*args):
+                calls.append(args)
+                return 'no C block', {}
+            d.attempt_loop('tu/f', reject, 10, scratch, 'seed.c', progress=progress)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(progress['streak'], 4)
+
+    def test_parked_list_latest_state_and_match_clears(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'attempts.jsonl'
+            self.assertEqual(d.parked_targets(path), {})
+            rows = [dict(target='a/f', outcome='parked', limitations='no-progress'),
+                    dict(target='b/g', outcome='parked', limitations='cheap-ineligible'),
+                    dict(target='a/f', outcome='submitted', diff_after='MATCH')]
+            path.write_text('\n'.join(map(json.dumps, rows)))
+            self.assertEqual(list(d.parked_targets(path)), ['b/g'])
+            self.assertEqual(d.parked_targets(path)['b/g']['limitations'], 'cheap-ineligible')
+            self.assertEqual(d.tier_report(path).get('parking'), None)
+
+    def test_run_honors_park_without_model_and_releases_claim(self):
+        a = type('A', (), dict(row_owner=None, owner='me', target='tu/f', backend='stub',
+                              attempts=3, tier0=True, cheap_tier=True, strong_tier=True))()
+        with patch.object(d, 'matching', return_value='{"target":"tu/f", "token":"t"}') as queue, \
+                patch.object(d, 'tier0', return_value=(2, Path('seed.c'), [])), \
+                patch.object(d, 'log_tier0'), patch.object(d, 'park_target') as park, \
+                patch.object(d, 'parked_targets', return_value={'tu/f': {'limitations':'no-progress'}}), \
+                patch.object(d, 'strong_route') as route:
+            result = d.run_one(a, None)
+        route.assert_not_called()
+        self.assertEqual((result['status'], result['reason'], result['cost_usd']), ('parked', 'no-progress', 0))
+        self.assertEqual(queue.call_args.args[0], 'recover')
+        park.assert_called_once()
+
+
 if __name__ == '__main__':
     unittest.main()
