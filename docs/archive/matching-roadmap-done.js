@@ -756,6 +756,28 @@
   "note": "2026-10-28: user requested dashboard reuse across decompilations. Scope is read-only local tooling; no game source changes, model calls, matching runs, installs or disc-derived fixtures. Work incrementally in this repository; defer a plugin framework or separate distribution until the second-project acceptance gate passes. 2026-10-28: Done. CVS2 logic moved to tools/match_dashboard_cvs2.py (Cvs2Adapter: page, status_query, snapshot, target_detail; owns ID/query validation); tools/match_dashboard.py is generic serving/lifecycle with handler(root, adapter) and imports no CVS2 parser. Legacy names re-exported. Parity: live checkout snapshot and synthetic fixture identical before/after apart from wall-clock fields. 216 offline matching tests pass (new test_match_dashboard_adapter.py: parity, validation, fake second adapter, import boundary); coverage --check, backlog check, diff check pass; INCLUDE_ASM 6546 unchanged. Adapter still emits the legacy payload, not R43 contract records: R45 covers contract output. No browser check (HTTP/page bytes unchanged)."
  },
  {
+  "id": "R45",
+  "order": 46,
+  "phase": "P10",
+  "title": "Dashboard portability: second-project JSON adapter and fixtures",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R44"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.md",
+   "tools/match_dashboard.py",
+   "tools/match_progress.py",
+   "tools/match_runs.py",
+   "tools/test_match_dashboard.py"
+  ],
+  "description": "Prove the adapter boundary with a minimal read-only normalized-JSON adapter and an invented second decompilation fixture, without importing another repository or supporting a particular external tool by assertion. The fixture must differ meaningfully from CVS2: byte progress, differently named scopes/source units, no ROM addresses, no workers or model costs, unknown measurements, and a score kind other than differing lines. Document how a project-side exporter can translate objdiff/decomp-toolkit or its own reports into the contract; actual integrations require separate evidence/tickets. Keep project selection/configuration local and explicit rather than accepting arbitrary filesystem paths over HTTP.",
+  "done_when": "Both adapters produce validated R43 snapshot/detail records through the same interface. Hand-authored fixtures exercise missing capabilities, zero versus unknown, stable IDs, non-line scores, missing addresses and arbitrary scopes; conflicting/malformed data yields useful bounded errors. Generic modules do not import CVS2 parsers to load the second fixture; cross-project cache/ID isolation is tested. Fixture data is wholly synthetic, documented and reproducible.",
+  "note": "2026-10-28: user requested dashboard reuse across decompilations. Scope is read-only local tooling; no game source changes, model calls, matching runs, installs or disc-derived fixtures. Work incrementally in this repository; defer a plugin framework or separate distribution until the second-project acceptance gate passes. 2026-10-28: Done. Cvs2Adapter and new JsonAdapter (tools/match_dashboard_json.py) both expose contract_snapshot/contract_detail returning validate() output; CVS2 mapping in tools/match_dashboard_cvs2_contract.py validates on live data with no panel errors. Read-only GET /api/v1/snapshot and /api/v1/targets?id= added (503 ContractError with bounded message); legacy routes/page unchanged. CLI --snapshot --contract / --project-json FILE (serving a JSON project waits for R46 page). Hand-written invented fixture docs/matching-dashboard.second-project.json (bytes, arbitrary scopes, no addresses, non-line scores, zero vs unknown, unsupported/unknown/undeclared capabilities). Exporter guidance in the guide; no objdiff/decomp-toolkit export written or tested. 222 offline matching tests pass (new test_match_dashboard_portable.py); coverage --check, backlog check, diff check pass; INCLUDE_ASM 6546 unchanged."
+ },
+ {
   "id": "R48",
   "order": 49,
   "phase": "P10",

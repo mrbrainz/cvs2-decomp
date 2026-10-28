@@ -488,8 +488,8 @@ All adapter calls are read-only. CVS2-owned modules are `match_dashboard_cvs2.py
 detail), `match_progress.py` (INCLUDE_ASM/ELF/splat inventory, library scope,
 function map, London-day pace, git history), `match_runs.py`, `match_phase.py`,
 `match_telemetry.py` and `hand_matches.py`. Log and inventory caches are keyed by
-absolute path, so separate checkouts do not share state. The CVS2 adapter still
-returns the existing payload shape, not R43 contract records; the old names
+absolute path, so separate checkouts do not share state. Its legacy methods
+return the existing payload shape (contract records: R45 below); the old names
 (`snapshot`, `target_detail`, `clean_task`, …) remain importable from
 `match_dashboard`.
 
@@ -499,6 +499,75 @@ before and after the extraction, apart from wall-clock fields. 216 offline
 matching tests pass, including adapter tests for ID/query validation, a fake
 second adapter served through the same handler, and a check that the server
 imports no CVS2 module.
+
+## Contract output and a second project (R45)
+
+Both adapters now return contract 1.0 records through the same two methods,
+`contract_snapshot()` and `contract_detail(target_id)`, each giving the
+`validate()` result `{document, errors}`. The server exposes them read-only:
+
+- `GET /api/v1/snapshot`: 200 with `{document, errors}`; a rejected panel is
+  listed under `errors` and left out, other panels stay.
+- `GET /api/v1/targets?id=<URL-encoded opaque ID>`: 200, or 404 for an unknown
+  or over-long ID. CVS2 IDs are `cvs2:TU/function`.
+- An envelope-level failure (bad JSON, unsupported version) is 503 with
+  `{error: "ContractError", message}`; the message is validator text, at most
+  300 characters, never a path.
+
+The legacy `/api/status` and `/api/target` routes and the page are unchanged; the
+page does not read v1 yet (R46). An adapter without a legacy method or page gets
+404 on that route.
+
+**CVS2 mapping** (`tools/match_dashboard_cvs2_contract.py`, a pure function of the
+legacy payload): progress has `game` and `library` scopes with one function-count
+metric each (no INCLUDE_ASM = in C; not a byte-equality claim). Targets are the
+queued targets only, with queue status mapped to workflow, source state
+`unknown`, the latest line diff as a `line_diff` score, a `candidate` evidence
+record for a recorded zero diff and an `integration` record for an integrated
+commit. Attempts are the newest 200 rows (incomplete records dropped, parking as
+`other`, costs in USD with unknown kept unknown); workers, runs and events come
+from the same activity data. The evidence panel is `unsupported` because CVS2
+attaches evidence to targets.
+
+**Normalized-JSON adapter** (`tools/match_dashboard_json.py`) reads one local
+export file chosen on the command line, never over HTTP:
+`{"snapshot": <snapshot>, "details": {"<target id>": <detail>}}`. It parses
+strictly (no duplicate keys or NaN, 16 MiB cap), rereads only when size or mtime
+changes, looks IDs up without parsing them, and rejects a detail whose target or
+project differs from the request. It imports no CVS2 module.
+
+```sh
+python3 tools/match_dashboard.py --snapshot --contract            # CVS2, contract form
+python3 tools/match_dashboard.py --snapshot --project-json FILE   # validate an export
+```
+
+Serving a JSON project in the browser waits for the R46 page; `--contract` and
+`--project-json` work only with `--snapshot`.
+
+**Second-project fixture** (`docs/matching-dashboard.second-project.json`) is
+hand-written and wholly invented ("Lantern Shrine", an imaginary handheld). It
+differs from CVS2 on purpose: byte metrics, arbitrary scopes (kernel, menu
+overlay, an empty zero-of-zero scope), no addresses, a null source unit, two
+targets with the same name and distinct IDs, similarity/byte-diff/custom scores,
+known zeros next to unknown and unavailable values, workers `unsupported`,
+events `unknown` and runs undeclared. Edit it by hand and rerun the tests to
+reproduce.
+
+**Writing an exporter for another project.** Keep the translation in that
+project: read its own reports (for example objdiff's report output or a
+decomp-toolkit progress file), and write the export file with public labels only.
+Report bytes or functions exactly as measured, give every target a stable
+opaque ID that survives renames, state each missing measurement as `unknown`,
+`unavailable` or `unsupported` with a reason, and describe what each score
+measures. Run `--snapshot --project-json` on the result. No objdiff or
+decomp-toolkit export has been written or tested here; those need their own
+tickets and evidence.
+
+Tests (2026-10-28): `tools/test_match_dashboard_portable.py` covers both adapters
+through one interface, fixture properties, malformed exports (bounded errors,
+isolated panels, wrong version, mismatched detail), cross-project ID/cache
+isolation and reload, the import boundary and the v1 HTTP routes. 222 offline
+matching tests pass. The live CVS2 snapshot validates with no panel errors.
 
 ## Assisted manual acceptance (R48, 2026-10-28)
 

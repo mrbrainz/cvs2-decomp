@@ -1,7 +1,8 @@
 # Portable dashboard data contract 1.0 (R43)
 
-This is a proposed portable boundary, validated offline. It is **not emitted by
-current HTTP routes**. R44–R46 own adapter extraction and presentation migration.
+This is a portable boundary, validated offline. Since R45 both adapters emit it
+on `GET /api/v1/snapshot` and `GET /api/v1/targets?id=` (see the dashboard guide);
+the page still reads the legacy routes, which are unchanged.
 No external tool integration, distribution or plugin support is claimed.
 
 The executable field schema is `tools/match_dashboard_contract.py`: its `obj`

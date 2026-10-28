@@ -1,0 +1,96 @@
+{
+  "snapshot": {
+    "contract_version": "1.0",
+    "kind": "snapshot",
+    "generated_at": "2026-03-04T09:30:00+09:00",
+    "project": {"id": "lantern-shrine", "name": "Lantern Shrine (invented)", "platform": "Imaginary handheld",
+                "revision": null, "timezone": "Asia/Tokyo", "links": []},
+    "capabilities": {"progress": "available", "targets": "available", "attempts": "available",
+                     "workers": "unsupported", "events": "unknown", "evidence": "available"},
+    "panels": {
+      "progress": {"state": "available", "provenance": {"source": "Invented objdiff-style byte report", "measured_at": "2026-03-04T09:00:00+09:00", "revision": null, "freshness": "stale", "stale_after_s": 3600, "limitations": ["Wholly synthetic fixture"]},
+        "items": [
+          {"id": "kernel", "label": "Kernel", "meaning": "Invented scope: boot and scheduler objects",
+           "metrics": [
+             {"id": "matched-bytes", "label": "Matched code bytes", "unit": "bytes",
+              "value": {"state": "available", "value": 3072}, "denominator": {"state": "available", "value": 8192},
+              "meaning": "Bytes in objects whose code section equals the original", "provenance": {"source": "Invented objdiff-style byte report", "measured_at": "2026-03-04T09:00:00+09:00", "revision": null, "freshness": "stale", "stale_after_s": 3600, "limitations": ["Wholly synthetic fixture"]}},
+             {"id": "matched-functions", "label": "Matched functions", "unit": "functions",
+              "value": {"state": "unknown", "value": null, "reason": "Exporter reports bytes only"},
+              "denominator": {"state": "available", "value": 41},
+              "meaning": "Function count is known, matched count is not measured", "provenance": {"source": "Invented symbol list", "measured_at": null, "revision": null, "freshness": "unknown", "limitations": []}}
+           ]},
+          {"id": "overlay-menu", "label": "Menu overlay", "meaning": "Invented scope with nothing matched yet",
+           "metrics": [
+             {"id": "matched-bytes", "label": "Matched code bytes", "unit": "bytes",
+              "value": {"state": "available", "value": 0}, "denominator": {"state": "unavailable", "value": null, "reason": "Overlay size table missing from this export"},
+              "meaning": "A real zero numerator with an unavailable denominator", "provenance": {"source": "Invented objdiff-style byte report", "measured_at": "2026-03-04T09:00:00+09:00", "revision": null, "freshness": "stale", "limitations": ["Wholly synthetic fixture"]}}
+           ]},
+          {"id": "unused-sound", "label": "Unused sound driver", "meaning": "Invented empty scope: zero of zero",
+           "metrics": [
+             {"id": "matched-bytes", "label": "Matched code bytes", "unit": "bytes",
+              "value": {"state": "available", "value": 0}, "denominator": {"state": "available", "value": 0},
+              "meaning": "Known empty scope; no percentage", "provenance": {"source": "Invented objdiff-style byte report", "measured_at": "2026-03-04T09:00:00+09:00", "revision": null, "freshness": "stale", "limitations": []}}
+           ]}
+        ]},
+      "targets": {"state": "available", "total": {"state": "available", "value": 3}, "truncated": false,
+        "provenance": {"source": "Invented unit report", "measured_at": "2026-03-04T09:00:00+09:00", "revision": null, "freshness": "stale", "limitations": ["Wholly synthetic fixture"]},
+        "items": [
+          {"id": "ls:obj/kernel/sched.o#tick", "name": "tick", "source_unit": "kernel/sched.o",
+           "source": {"state": "implemented", "provenance": {"source": "Invented unit report", "measured_at": null, "revision": null, "freshness": "unknown", "limitations": []}},
+           "workflow": {"state": "integrated", "since": null}, "size_bytes": {"state": "available", "value": 96},
+           "scores": [{"kind": "similarity", "unit": "percent", "direction": "higher", "value": {"state": "available", "value": 100},
+                       "meaning": "Invented fuzzy similarity; 100 is not byte equality by itself", "tool": "invented-diff 0.0",
+                       "provenance": {"source": "Invented unit report", "measured_at": "2026-03-04T09:00:00+09:00", "revision": null, "freshness": "stale", "limitations": []}}],
+           "evidence": [{"id": "ev-tick-object", "level": "object", "result": "passed", "target_id": "ls:obj/kernel/sched.o#tick",
+                         "provenance": {"source": "Invented object comparison", "measured_at": "2026-03-04T09:00:00+09:00", "revision": null, "freshness": "stale", "limitations": ["Wholly synthetic fixture"]}}]},
+          {"id": "ls:obj/kernel/sched.o#tick-2", "name": "tick", "source_unit": "kernel/sched.o",
+           "source": {"state": "assembly", "provenance": {"source": "Invented unit report", "measured_at": null, "revision": null, "freshness": "unknown", "limitations": []}},
+           "workflow": {"state": "idle"},
+           "scores": [{"kind": "byte_diff", "unit": "bytes", "direction": "lower", "value": {"state": "available", "value": 12},
+                       "meaning": "Invented count of differing code bytes", "tool": "invented-diff 0.0",
+                       "provenance": {"source": "Invented unit report", "measured_at": "2026-03-04T09:00:00+09:00", "revision": null, "freshness": "stale", "limitations": []}}],
+           "evidence": []},
+          {"id": "ls:obj/menu/title.o#draw", "name": "draw", "source_unit": null,
+           "source": {"state": "unknown", "provenance": {"source": "Invented unit report", "measured_at": null, "revision": null, "freshness": "unknown", "limitations": ["Unit mapping not exported"]}},
+           "workflow": {"state": "unknown"},
+           "scores": [{"kind": "custom", "unit": "instructions", "direction": "lower", "value": {"state": "unknown", "value": null, "reason": "Comparator crashed"},
+                       "meaning": "Invented differing-instruction count; 0 means identical instruction stream", "tool": "invented-diff 0.0",
+                       "provenance": {"source": "Invented unit report", "measured_at": null, "revision": null, "freshness": "unknown", "limitations": []}}],
+           "evidence": []}
+        ]},
+      "attempts": {"state": "available", "items": [], "total": {"state": "available", "value": 0},
+        "provenance": {"source": "Invented attempt list", "measured_at": "2026-03-04T09:00:00+09:00", "revision": null, "freshness": "stale", "limitations": ["Project matches by hand; no automated attempts"]}},
+      "workers": {"state": "unsupported", "items": null, "reason": "No automated workers in this project",
+        "provenance": {"source": "Exporter declaration", "measured_at": null, "revision": null, "freshness": "unknown", "limitations": []}},
+      "events": {"state": "unknown", "items": null, "reason": "Exporter has no event history yet",
+        "provenance": {"source": "Exporter declaration", "measured_at": null, "revision": null, "freshness": "unknown", "limitations": []}},
+      "evidence": {"state": "available", "items": [{"id": "ev-tick-object", "level": "object", "result": "passed", "target_id": "ls:obj/kernel/sched.o#tick",
+                     "provenance": {"source": "Invented object comparison", "measured_at": "2026-03-04T09:00:00+09:00", "revision": null, "freshness": "stale", "limitations": ["Wholly synthetic fixture"]}}],
+        "provenance": {"source": "Invented object comparison", "measured_at": "2026-03-04T09:00:00+09:00", "revision": null, "freshness": "stale", "limitations": []}}
+    }
+  },
+  "details": {
+    "ls:obj/kernel/sched.o#tick-2": {
+      "contract_version": "1.0",
+      "kind": "target_detail",
+      "target_id": "ls:obj/kernel/sched.o#tick-2",
+      "generated_at": "2026-03-04T09:30:00+09:00",
+      "project": {"id": "lantern-shrine", "name": "Lantern Shrine (invented)", "platform": "Imaginary handheld",
+                  "revision": null, "timezone": "Asia/Tokyo", "links": []},
+      "capabilities": {"targets": "available", "attempts": "available"},
+      "panels": {
+        "targets": {"state": "available", "provenance": {"source": "Invented unit report", "measured_at": "2026-03-04T09:00:00+09:00", "revision": null, "freshness": "stale", "limitations": []},
+          "items": [{"id": "ls:obj/kernel/sched.o#tick-2", "name": "tick", "source_unit": "kernel/sched.o",
+                     "source": {"state": "assembly", "provenance": {"source": "Invented unit report", "measured_at": null, "revision": null, "freshness": "unknown", "limitations": []}},
+                     "workflow": {"state": "idle"}, "evidence": []}]},
+        "attempts": {"state": "available", "provenance": {"source": "Invented attempt list", "measured_at": "2026-03-04T09:00:00+09:00", "revision": null, "freshness": "stale", "limitations": []},
+          "items": [{"id": "hand-1", "target_id": "ls:obj/kernel/sched.o#tick-2", "kind": "other", "time": "2026-03-03T21:00:00+09:00", "outcome": "hand edit",
+                     "scores": [{"kind": "byte_diff", "unit": "bytes", "direction": "lower", "value": {"state": "available", "value": 12},
+                                 "meaning": "Invented count of differing code bytes", "tool": "invented-diff 0.0",
+                                 "provenance": {"source": "Invented attempt list", "measured_at": "2026-03-03T21:00:00+09:00", "revision": null, "freshness": "stale", "limitations": []}}],
+                     "provenance": {"source": "Invented attempt list", "measured_at": "2026-03-03T21:00:00+09:00", "revision": null, "freshness": "stale", "limitations": []}}]}
+      }
+    }
+  }
+}

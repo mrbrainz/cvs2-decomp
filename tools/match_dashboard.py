@@ -16,7 +16,9 @@ import webbrowser
 from urllib.request import urlopen
 from urllib.parse import parse_qs, urlsplit
 
+from match_dashboard_contract import ContractError
 from match_dashboard_cvs2 import Cvs2Adapter
+from match_dashboard_json import JsonAdapter
 # Compatibility re-exports: these were defined here before the R44 adapter extraction.
 from match_dashboard_cvs2 import (  # noqa: F401
     ATTEMPT_KEYS, HISTORY_LIMIT, LOGS, LogCache, clean_task, now_panel, recent_matches,
@@ -42,7 +44,10 @@ def handler(root=ROOT, adapter=None):
             except (BrokenPipeError, ConnectionResetError):
                 pass
             except Exception as error:  # noqa: BLE001 - keep the server up; the page keeps its last data
-                body = json.dumps(dict(error=type(error).__name__)).encode()
+                payload = dict(error=type(error).__name__)
+                if isinstance(error, ContractError):  # validator text only: no paths or data
+                    payload['message'] = str(error)[:300]
+                body = json.dumps(payload).encode()
                 self.send_response(503)
                 self.send_header('Content-Type', 'application/json')
                 self.send_header('Cache-Control', 'no-store')
@@ -52,14 +57,25 @@ def handler(root=ROOT, adapter=None):
 
         def respond(self):
             path = urlsplit(self.path).path
-            if path == '/api/status':
+            if path == '/api/v1/snapshot' and hasattr(adapter, 'contract_snapshot'):
+                body = json.dumps(adapter.contract_snapshot(), allow_nan=False).encode()
+                mime = 'application/json'
+            elif path == '/api/v1/targets' and hasattr(adapter, 'contract_detail'):
+                ident = parse_qs(urlsplit(self.path).query).get('id', [''])[0]
+                detail = adapter.contract_detail(ident) if 0 < len(ident) <= 1000 else None
+                if detail is None:
+                    self.send_error(404)
+                    return
+                body = json.dumps(detail, allow_nan=False).encode()
+                mime = 'application/json'
+            elif path == '/api/status' and hasattr(adapter, 'status_query'):
                 args = adapter.status_query(parse_qs(urlsplit(self.path).query))
                 if args is None:
                     self.send_error(400)
                     return
                 body = json.dumps(adapter.snapshot(**args), allow_nan=False).encode()
                 mime = 'application/json'
-            elif path == '/api/target':
+            elif path == '/api/target' and hasattr(adapter, 'target_detail'):
                 name = parse_qs(urlsplit(self.path).query).get('name', [''])[0]
                 detail = adapter.target_detail(name)
                 if detail is None:
@@ -67,7 +83,7 @@ def handler(root=ROOT, adapter=None):
                     return
                 body = json.dumps(detail, allow_nan=False).encode()
                 mime = 'application/json'
-            elif path in ('/', '/index.html'):
+            elif path in ('/', '/index.html') and adapter.page:
                 body = adapter.page.read_bytes()
                 mime = 'text/html; charset=utf-8'
             else:
@@ -229,11 +245,22 @@ def main():
     actions.add_argument('--stop', action='store_true', help='stop only this checkout dashboard')
     actions.add_argument('--status', action='store_true', help='show this checkout dashboard URL or stopped state')
     actions.add_argument('--snapshot', action='store_true', help='print sanitized JSON and exit')
+    parser.add_argument('--contract', action='store_true',
+                        help='with --snapshot: print the validated contract 1.0 snapshot')
+    parser.add_argument('--project-json', metavar='PATH',
+                        help='with --snapshot: validate a normalized-JSON project export (implies --contract)')
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:
         parser.error('port must be between 0 and 65535')
+    if (args.contract or args.project_json) and not args.snapshot:
+        parser.error('--contract and --project-json need --snapshot (serving them is R46)')
     if args.snapshot:
-        print(json.dumps(Cvs2Adapter().snapshot(), indent=2))
+        adapter = JsonAdapter(args.project_json) if args.project_json else Cvs2Adapter()
+        try:
+            data = adapter.contract_snapshot() if args.contract or args.project_json else adapter.snapshot()
+        except ContractError as error:
+            parser.exit(1, f'Invalid project data: {error}\n')
+        print(json.dumps(data, indent=2))
         return
     try:
         lifecycle(args)

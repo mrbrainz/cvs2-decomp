@@ -14,6 +14,8 @@ import hand_matches
 import match_progress
 import match_runs
 import match_phase
+import match_dashboard_cvs2_contract as contract
+from match_dashboard_contract import validate
 
 ROOT = Path(__file__).resolve().parents[1]
 ACTIVE = {'claimed', 'running', 'integrating', 'verified'}
@@ -324,3 +326,23 @@ class Cvs2Adapter:
         if not isinstance(target, str) or not TARGET_ID.fullmatch(target):
             return None
         return target_detail(target, self.root)
+
+    def contract_snapshot(self):
+        """Contract 1.0 snapshot as validate() output: {document, errors}."""
+        return validate(contract.snapshot(self.snapshot()))
+
+    def contract_detail(self, target_id):
+        prefix = contract.PROJECT_ID + ':'
+        if not isinstance(target_id, str) or not target_id.startswith(prefix):
+            return None
+        target = target_id[len(prefix):]
+        legacy = self.target_detail(target)
+        if legacy is None:
+            return None
+        try:
+            raw = json.loads((self.root / 'try/matching/queue.json').read_text())['tasks'].get(target)
+            task = clean_task(target, raw) if raw is not None else None
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            task = None
+        progress = guarded([], 'Progress', lambda: dict(project=match_progress.inventory(self.root)))
+        return validate(contract.detail(legacy, task, progress))
