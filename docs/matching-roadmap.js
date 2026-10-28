@@ -167,20 +167,58 @@
     "note": "2026-10-28: user requested dashboard reuse across decompilations. Scope is read-only local tooling; no game source changes, model calls, matching runs, installs or disc-derived fixtures. Work incrementally in this repository; defer a plugin framework or separate distribution until the second-project acceptance gate passes."
    },
    {
-    "id": "R48",
-    "order": 49,
+    "id": "R49",
+    "order": 50,
     "phase": "P10",
-    "title": "Dashboard: outstanding manual checks",
+    "title": "Dashboard: Firefox manual compatibility pass",
     "size": "S",
     "status": "Ready",
-    "depends": [],
+    "depends": [
+     "R48"
+    ],
     "row": "Live dashboard",
     "read": [
      "docs/matching-dashboard.md"
     ],
-    "description": "Manual checks never run: screen-reader (VoiceOver) pass incl. the map's TU text alternative; Safari and Firefox; Ctrl-C stop typed in the launcher Terminal; a live OS light/dark change; the page with a live matching worker running. Run them with the user where GUI access is needed.",
-    "done_when": "Each check above has dated evidence in the guide or is split into its own ticket; failures become tickets. Offline dashboard tests, backlog check and diff check pass.",
-    "note": "2026-10-28: user asked that all to-dos live in backlogs. Not-checked prose removed from the guide 2026-10-28; the guide now records only what exists and was tested."
+    "description": "Run the current read-only dashboard in Firefox with the user. Check polling and disconnected/reconnect behavior, themes, keyboard tab navigation, target inspection/close focus, source-unit text alternative, and desktop/narrow layout. Obtain installation approval if Firefox is not already available.",
+    "done_when": "Dated Firefox/version and tested viewport evidence in the guide; failures become specific tickets; offline dashboard tests, backlog and diff checks pass.",
+    "note": "2026-10-28: Split from R48. Native app lookup org.mozilla.firefox returned Invalid app. No install performed and no Firefox compatibility claim made."
+   },
+   {
+    "id": "R50",
+    "order": 51,
+    "phase": "P10",
+    "title": "Dashboard: investigate VoiceOver silence and complete spoken pass",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "R48"
+    ],
+    "row": "Live dashboard",
+    "read": [
+     "docs/matching-dashboard.md"
+    ],
+    "description": "Investigate the user-assisted R48 result: VoiceOver switch was on, the user heard setup audio but no subsequent dashboard speech. Establish whether onboarding, focus, audio or dashboard behavior caused it before assigning a cause. With the user, verify spoken tab/control labels, TU selector and function name/address/state, inspection/close focus, and polling without repetitive interruptions. Restore original accessibility settings; get permission before changes.",
+    "done_when": "User confirms actual spoken navigation with dated evidence, or a reproducible cause/failure is documented and separately ticketed. Do not substitute AX trees for speech verification; offline dashboard tests, backlog and diff checks pass.",
+    "note": "2026-10-28: Split from R48 after actual attempt. Enabled VoiceOver, expanded TU list, used VO Right navigation, opened crt0/func_00100000 and closed to Search; AX labels/focus present. User reported setup audio only. VoiceOver restored off, appearance restored Light. Cause UNVERIFIED; no dashboard screen-reader pass claimed."
+   },
+   {
+    "id": "R51",
+    "order": 52,
+    "phase": "P10",
+    "title": "Dashboard: capture a sustained real active CPU worker",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "R48"
+    ],
+    "row": "Live dashboard",
+    "read": [
+     "docs/matching-dashboard.md"
+    ],
+    "description": "Observe the read-only page while a real CPU-only matching worker is running long enough to cross multiple polls: fresh heartbeat, phase/owner, source/work overlay and text alternative, then idle with final result. Choose an eligible target from existing evidence before requesting a bounded run allowance. Never add artificial sleep or fake queue events and call them a real worker. No model calls or integration without explicit approval.",
+    "done_when": "Dated live active and idle browser observations linked to a bounded CPU run, with final queue/process cleanup and source unchanged; tests/backlog/diff checks pass.",
+    "note": "2026-10-28: Split from R48. User authorized one CPU-only pass <=60s, now consumed: hr/hr_scr_ok_check scored diff=8 in 1.57s; similarity .667 skipped permuting, shorter than 3s polling so active UI not captured. Existing tier0/heartbeat/phase/run helpers used; integration never invoked, zero models/tokens/$0; submitted phase null, zero active claims. Local log try/r48_cpu_check.log. Further matching work needs fresh authorization."
    }
   ],
   "completed_ids": [
@@ -225,7 +263,8 @@
    "R40",
    "R41",
    "R42",
-   "R43"
+   "R43",
+   "R48"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

@@ -732,5 +732,21 @@
   "description": "Specify a project-neutral dashboard snapshot and target-detail contract before extraction. Include project identity/platform/revision/timezone/links, named progress scopes and metrics with units/denominators, stable function IDs and source units, optional address/size, attempts, workers/runs/events, and capability availability. Separate source matching state from workflow activity and verification evidence: assembly can be working, candidate MATCH can await integration, and source implementation is not object/full-build verification. Preserve raw scores with kind/unit/direction and tool meaning rather than equating line diffs with similarity percentages. Measurements carry source, measured-at/freshness, verification level and limitations; unknown/missing differs from zero, empty and unsupported. Define version validation, safe public fields and compatibility policy for current HTTP consumers.",
   "done_when": "Documented schema and small hand-authored valid/invalid fixtures cover function/byte metrics, arbitrary scopes, separate match/work states, optional addresses/costs, unknown totals, freshness and evidence. Validation rejects unsupported versions and invalid metric/score combinations without discarding other valid panels. Identify every CVS2-specific assumption in the current snapshot/detail/UI and map it to an adapter or presentation configuration; no implementation migration required in this ticket.",
   "note": "2026-10-28: Done. Contract 1.0 specified in docs/matching-dashboard.contract.md with executable public allowlist/semantic validator tools/match_dashboard_contract.py, wholly synthetic snapshot/detail and invalid mutation fixtures, seven contract tests (212 full offline matching tests pass). Independent source/workflow/evidence, function/byte metrics, raw score kind/unit/direction/meaning, availability/freshness/provenance and safe-field/HTTP compatibility policies covered; invalid panels isolated and unsupported versions rejected. Current CVS2 assumptions mapped to adapter or presentation configuration. Coverage, syntax, backlog sync/check and diff checks pass; INCLUDE_ASM 6546 unchanged. Offline boundary only: no endpoint/UI migration, adapter extraction, second-project integration, build or matching/model calls. R44-R46 remain separate work."
+ },
+ {
+  "id": "R48",
+  "order": 49,
+  "phase": "P10",
+  "title": "Dashboard: outstanding manual checks",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.md"
+  ],
+  "description": "Manual checks never run: screen-reader (VoiceOver) pass incl. the map's TU text alternative; Safari and Firefox; Ctrl-C stop typed in the launcher Terminal; a live OS light/dark change; the page with a live matching worker running. Run them with the user where GUI access is needed.",
+  "done_when": "Each check above has dated evidence in the guide or is split into its own ticket; failures become tickets. Offline dashboard tests, backlog check and diff check pass.",
+  "note": "2026-10-28: Completed acceptance/split gate. Safari desktop smoke: live polling, map/TU inspection, close-to-search focus, keyboard tabs, live macOS Light -> Dark -> Light without reload, user-operated Finder launcher Ctrl-C stop and reconnect passed; dated evidence in dashboard guide. VoiceOver enabled/off restored; user heard setup only, no dashboard speech, so investigate in R50 rather than claim success. Firefox app unavailable: R49. Authorized one CPU-only hr/hr_scr_ok_check pass completed diff=8 in 1.57s, zero models/$0, no integration; too short to capture active UI, R51. 24 dashboard tests, coverage --check, backlog sync/check and diff check pass. INCLUDE_ASM 6546 unchanged."
  }
 ];

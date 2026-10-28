@@ -467,3 +467,46 @@ is specified and validated offline with wholly synthetic fixtures. The executabl
 allowlist/semantic validator is `tools/match_dashboard_contract.py`; it rejects
 unsupported versions and isolates invalid panels. Current HTTP responses and UI
 are unchanged. No second-project or external-tool integration is claimed.
+
+## Assisted manual acceptance (R48, 2026-10-28)
+
+Safari native desktop smoke at 1512 × 886: Overview showed Live, 7,332/12,028
+(60.96%) and the 13,909-symbol map while polling. The accessible TU disclosure
+exposed the crt0 selector and named function/address/asm buttons. Activating
+`crt0/func_00100000` opened map metadata in Targets; Close inspection returned
+focus to Search. Right Arrow on the Overview tab selected Targets and changed
+the URL hash. These are Safari interaction/AX observations, not spoken-output
+verification or a complete cross-browser accessibility certification.
+
+With user permission, the macOS Appearance pane changed from its original Light
+to Dark and back to Light. With dashboard theme System, Safari's page, status
+colours and map changed live in both directions without reloading. Appearance
+was restored to Light, and the dashboard's prior Dark preference was restored.
+
+Finder opened `Matching Dashboard.command` with the checkout server stopped.
+After serving port 8765, the user pressed Ctrl-C in that launcher Terminal.
+The checkout status command reported stopped and HTTP stopped accepting requests;
+Safari showed Disconnected with retry backoff and retained the previous data.
+Finder reopened the launcher; Safari returned to Live. Terminal GUI automation
+was blocked by the computer-use tool, so the keypress was performed by the user.
+
+VoiceOver's original off setting was temporarily enabled with permission. TU
+list expansion, VoiceOver navigation keys, function activation and inspector close
+were exercised; AX exposed names/states and close returned focus to Search. The
+user reported hearing setup audio but no subsequent VoiceOver speech. This run
+did not establish a spoken dashboard pass or a cause for the silence. VoiceOver
+was restored off. Native Firefox lookup returned `Invalid app`; no installation
+or Firefox browser session occurred.
+
+The user authorized one CPU-only target pass, at most 60 seconds, with no models
+or integration. Existing queue/phase/heartbeat/tier0/scoring helpers ran
+`hr/hr_scr_ok_check`, capped by a separate process-group watchdog. It completed
+in 1.57 seconds at diff 8; similarity 0.667 skipped permuting. Integration was
+never invoked. The run was shorter than the three-second polling interval and
+no active-worker browser state was captured. The final browser showed the new
+idle run, one target, no matches and $0. Queue state was submitted with phase
+null and zero active claims. Zero model calls/tokens, $0 recorded CPU cost;
+local log `try/r48_cpu_check.log`. Source and INCLUDE_ASM remained unchanged.
+
+Validation: 24 offline dashboard tests, coverage --check, backlog sync/check and
+diff check pass. No runtime code or build inputs changed in this acceptance work.
