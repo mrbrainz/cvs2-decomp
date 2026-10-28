@@ -62,11 +62,11 @@
    "phase": "P1",
    "title": "Failure classifier",
    "size": "M",
-   "status": "Ready",
+   "status": "Done",
    "depends": [
     "R01"
    ],
-   "description": "Classify every remaining INCLUDE_ASM from existing automatch/queue evidence: regalloc, ordering, struct/type, m2c fail, compile error, SDK/asm-only, parked-hard.",
+   "description": "Classify every remaining INCLUDE_ASM from existing automatch/queue evidence: regalloc, ordering, struct/type, m2c fail, compile error, SDK/asm-only, parked-hard. Result 2026-10-28: untried 2509, diff≤5 305, diff 6-30 1912, diff>30 972, compile 254, m2c 29, excluded 568, queue 12. Finer causes not derivable from register (UNVERIFIED).",
    "done_when": "Each unmatched function has a class + reason code; summary counts per class."
   },
   {
@@ -75,7 +75,7 @@
    "phase": "P1",
    "title": "Value-per-token ordering",
    "size": "S",
-   "status": "Backlog",
+   "status": "In progress",
    "depends": [
     "R02"
    ],
