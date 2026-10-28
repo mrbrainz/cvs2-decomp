@@ -163,7 +163,7 @@
    ],
    "description": "Run automatch variants and permute_batch before any model call; CPU-only, in background. (decomp.wtf) Permuter only on near-misses (~95%+ similarity), in background; keep best attempt per function; accept full match as-is.",
    "done_when": "Targets only reach a model after tier 0 fails; tier 0 matches counted in the log.",
-   "notes": "s89 (938314d): tier0() in match_daemon run_one; --perm-time/--no-tier0; logs tier=tier0 cost 0. Dry run on 10 available targets (no queue writes, no model): tier-0 hit rate 0/10. 9 already had try/am drafts (diff 1-17); tcpinitialize/DnsDispose gets no draft (not a --game candidate). 2 near misses >=0.95 (em_184520 if_read7/sw_read7, diff 1): permuter 120 s each -> no output (UNVERIFIED whether permuter ran correctly). Logs try/s89_tier0*.log."
+   "notes": "s89 (938314d): tier0() in match_daemon run_one; --perm-time/--no-tier0; logs tier=tier0 cost 0. Dry run on 10 available targets (no queue writes, no model): tier-0 hit rate 0/10. 9 already had try/am drafts (diff 1-17); tcpinitialize/DnsDispose gets no draft (not a --game candidate). 2 near misses >=0.95 (em_184520 if_read7/sw_read7, diff 1): permuter 120 s each -> no improvement over base; diagnosed: the only diff is a target-only paddub v0,a0,zero, so tier0 now skips the permuter on that cause. Logs try/s89_tier0*.log."
   },
   {
    "id": "R10",
