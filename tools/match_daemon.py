@@ -76,12 +76,13 @@ def stub_backend(prompt, system):
     return '```c\n' + (m.group(1) if m else 'void f(void) {}') + '\n```', {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
 
 
-def claude_backend(model, effort='low'):
+def claude_backend(model, effort='low', max_usd=None):
     """Headless Claude Code: no tools, no settings/MCP/CLAUDE.md, no saved session."""
     def call(prompt, system):
         r = subprocess.run(['claude', '-p', '--model', model, '--system-prompt', system, '--tools', '',
                             '--setting-sources', '', '--strict-mcp-config', '--no-session-persistence',
-                            '--effort', effort, '--output-format', 'json'], input=prompt, capture_output=True, text=True,
+                            '--effort', effort, '--output-format', 'json']
+                           + (['--max-budget-usd', str(max_usd)] if max_usd is not None else []), input=prompt, capture_output=True, text=True,
                            timeout=600, cwd=tempfile.gettempdir())  # cwd outside repo: no CLAUDE.md
         out = json.loads(r.stdout)
         u = out.get('usage', {})
@@ -120,6 +121,79 @@ def codex_backend(model=None, effort='low'):
 
 BACKENDS = {'stub': stub_backend, 'codex': codex_backend(), 'claude-haiku': claude_backend('haiku'),
             'claude-sonnet': claude_backend('sonnet'), 'claude-opus': claude_backend('opus')}
+
+
+# R10 policy: opt-in, bounded, no automatic escalation to a stronger backend.
+# R09 sample: scores 1,1,2,2,3,6,8,13,17,None. Eight lines keeps the
+# seven small misses; target-only paddub is parked separately (five remain).
+TIER_POLICY = {'cheap': {'backend': 'claude-haiku', 'max_diff': 8,
+                         'attempts': 3, 'max_usd_per_call': 0.10}}
+
+
+def cheap_eligible(target, score, draft):
+    if draft is None or score is None or not 0 < score <= TIER_POLICY['cheap']['max_diff']:
+        return False
+    from match_bundle import cause, diff
+    return cause(diff(target, draft, 40)[1]) != 'target-only paddub'
+
+
+def model_tier(target, score, draft, owner, attempts, log=None):
+    """Cheap tier only. Ineligible targets retain the CPU result; no paid fallback."""
+    zero = {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
+    if not cheap_eligible(target, score, draft):
+        return score, draft, zero, 'cheap-skipped'
+    import matching as m
+    policy = TIER_POLICY['cheap']
+    def record(row):
+        m.log_attempt(m.Queue(m.default_queue()), target=target, owner=owner, tier='cheap',
+                      model=policy['backend'], tokens_in=row.get('tokens_in'),
+                      tokens_out=row.get('tokens_out'), cost_usd=row.get('cost_usd'),
+                      wall_s=row['wall_s'], diff_before=row['best'], diff_after=row['score'],
+                      outcome='model-match' if row['score'] == 0 else 'model-fail',
+                      limitations=row.get('rejected'))
+        if log:
+            log(dict(row, tier='cheap'))
+    result = attempt_loop(target, claude_backend('haiku', max_usd=policy['max_usd_per_call']),
+                          min(max(0, attempts), policy['attempts']), draft=draft, log=record)
+    return (*result, 'cheap')
+
+
+def tier_report(path):
+    """Candidate match rates, not integration rates. Submission summaries of cheap
+    calls are excluded: their per-call records already contain the cost and score."""
+    tiers = {}
+    if not Path(path).exists():
+        return tiers
+    for number, line in enumerate(Path(path).read_text().splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError as e:
+            raise ValueError(f'{path}:{number}: invalid attempt JSON') from e
+        tier = row.get('tier') or 'unknown'
+        if (tier == 'cheap-skipped'
+                or (tier == 'tier0' and row.get('outcome') == 'submitted')
+                or (tier == 'cheap' and row.get('outcome') not in ('model-match', 'model-fail'))):
+            continue
+        stat = tiers.setdefault(tier, dict(attempts=0, matches=0, cost_usd=0.0,
+                                           unknown_cost=0, targets=set(), matched_targets=set()))
+        stat['attempts'] += 1
+        matched = row.get('diff_after') in (0, 'MATCH')
+        stat['matches'] += int(matched)
+        stat['targets'].add(row.get('target'))
+        if matched:
+            stat['matched_targets'].add(row.get('target'))
+        cost = row.get('cost_usd')
+        stat['unknown_cost'] += int(cost is None)
+        stat['cost_usd'] += cost or 0
+    for stat in tiers.values():
+        stat['targets'] = len(stat['targets'])
+        stat['matched_targets'] = len(stat['matched_targets'])
+        stat['match_rate'] = stat['matches'] / stat['attempts']
+        stat['target_match_rate'] = stat['matched_targets'] / stat['targets']
+        stat['cost_usd'] = round(stat['cost_usd'], 6)
+    return tiers
 
 
 def attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=None):
@@ -261,14 +335,17 @@ def run_one(a, log):
         log_tier0(target, a.owner, score, notes, round(time.time() - t0, 1), 'match' if score == 0 else 'fail')
     if score == 0:  # full CPU match: straight to integration, no model call
         tier, usage = 'tier0', {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
+    elif getattr(a, 'cheap_tier', False):
+        score, best, usage, tier = model_tier(target, score, best, a.owner, a.attempts, log)
     else:
-        score, best, usage = attempt_loop(target, BACKENDS[a.backend], a.attempts, log=log)
+        score, best, usage = attempt_loop(target, BACKENDS[a.backend], a.attempts, draft=best, log=log)
     out = {'target': target, 'score': score, 'tier': tier, 'draft': str(best) if best else None, **usage}
-    meta = ['--tier', tier, '--model', 'cpu' if tier == 'tier0' else a.backend,
+    meta = ['--tier', tier, '--model', 'cpu' if tier == 'tier0' else TIER_POLICY['cheap']['backend'] if tier == 'cheap' else a.backend,
             '--tokens-in', str(usage['tokens_in'] or 0), '--tokens-out', str(usage['tokens_out'] or 0)]
     if usage['cost_usd'] is not None:
         meta += ['--cost-usd', str(usage['cost_usd'])]
     if best is None:
+        matching('recover', target, '--expected-owner', a.owner, '--reason', 'daemon: no draft; no worker launched', '--force', env=env)
         out['status'] = 'no draft'
         return out
     try:
@@ -355,6 +432,8 @@ def stop_reason(deadline, max_usd, spent, now=None):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
+    p = sub.add_parser('report', help='candidate match rates per tier (not integration rates)')
+    p.add_argument('--log', default=str(ROOT / 'try/matching/attempts.jsonl'))
     p = sub.add_parser('try', help='run the attempt loop on one target without touching the queue')
     p.add_argument('target'); p.add_argument('--backend', choices=sorted(BACKENDS), default='stub')
     p.add_argument('--attempts', type=int, default=3); p.add_argument('--scratch'); p.add_argument('--draft')
@@ -371,10 +450,16 @@ def main():
     p.add_argument('--commit', action='store_true', help='commit verified matches (else leave verified for review)')
     p.add_argument('--batch', type=int, default=1, help='R20: integrate this many MATCHes per gate build')
     p.add_argument('--coauthor', default='match_daemon <noreply@anthropic.com>')
+    p.add_argument('--cheap-tier', action='store_true', help='R10: Haiku only for <=8 diff lines, max 3 calls, no escalation')
     p.add_argument('--no-tier0', dest='tier0', action='store_false', help='R09: skip the CPU tier (automatch + permuter)')
     p.add_argument('--perm-time', type=int, default=300, help='R09: permuter seconds on a near miss (0 = off)')
     a = ap.parse_args()
+    if a.cmd == 'report':
+        print(json.dumps(tier_report(a.log), sort_keys=True))
+        return
     if a.cmd == 'run':
+        if a.cheap_tier and not a.tier0:
+            ap.error('--cheap-tier requires tier 0')
         targets = read_targets(a.targets) if a.targets else [a.target] * a.count
         if a.max_targets is not None:
             targets = targets[:a.max_targets]

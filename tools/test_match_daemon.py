@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Offline tests for match_daemon / match_bundle helpers (no compiler, no model)."""
 import os
+import json
 import tempfile
 import time
 import sys
@@ -122,6 +123,105 @@ class Tier0Test(unittest.TestCase):
         with patch('match_bundle.compact_asm', return_value='glabel f\n' + '  nop\n' * 100):
             self.assertAlmostEqual(d.similarity('tu/f', 10), 0.95)
             self.assertIsNone(d.similarity('tu/f', None))
+
+
+class CheapTierTest(unittest.TestCase):
+    def test_eligibility_boundaries_and_parked(self):
+        with patch('match_bundle.diff', return_value=('', ['-nop', '+addu v0,a0,a1'], None)):
+            for score in (1, 8):
+                self.assertTrue(d.cheap_eligible('tu/f', score, Path('f.c')))
+            for score in (None, 0, 9, 13, 17):
+                self.assertFalse(d.cheap_eligible('tu/f', score, Path('f.c')))
+            self.assertFalse(d.cheap_eligible('tu/f', 1, None))
+        with patch('match_bundle.diff', return_value=('', ['-paddub v0,a0,zero'], None)):
+            self.assertFalse(d.cheap_eligible('tu/f', 1, Path('f.c')))
+
+    def test_three_calls_retry_best_and_log_each_call(self):
+        draft = Path('seed.c')
+        # Equal/worse candidates retain the seed; fourth response must never be consumed.
+        replies = [('```c\nvoid f(void) {}\n```', {'cost_usd': .01, 'tokens_in': 2, 'tokens_out': 3})] * 4
+        with tempfile.TemporaryDirectory() as scratch, \
+                patch.object(d, 'cheap_eligible', return_value=True), \
+                patch.object(d, 'claude_backend') as factory, \
+                patch.object(d, 'bundle', side_effect=lambda *a, **kw: ('prompt', 2) if kw else 'prompt'), \
+                patch.object(d, 'retry_note', return_value='retry'), \
+                patch.object(d, 'with_includes', side_effect=lambda c, tu: c), \
+                patch.object(d.tempfile, 'mkdtemp', return_value=scratch), \
+                patch.object(m, 'log_attempt') as logged:
+            factory.return_value.side_effect = replies
+            score, best, usage, tier = d.model_tier('tu/f', 2, draft, 'owner', 99)
+        self.assertEqual((score, best, tier), (2, draft, 'cheap'))
+        self.assertEqual(factory.return_value.call_count, 3)
+        factory.assert_called_once_with('haiku', max_usd=.10)
+        self.assertAlmostEqual(usage['cost_usd'], .03)
+        self.assertEqual(logged.call_count, 3)
+        self.assertTrue(all(c.kwargs['outcome'] == 'model-fail' for c in logged.call_args_list))
+
+    def test_early_match_stops_and_records_success(self):
+        with tempfile.TemporaryDirectory() as scratch, \
+                patch.object(d, 'cheap_eligible', return_value=True), \
+                patch.object(d, 'claude_backend') as factory, \
+                patch.object(d, 'bundle', side_effect=[('prompt', 2), ('prompt', 0)]), \
+                patch.object(d, 'with_includes', side_effect=lambda c, tu: c), \
+                patch.object(d.tempfile, 'mkdtemp', return_value=scratch), \
+                patch.object(m, 'log_attempt') as logged:
+            factory.return_value.return_value = ('```c\nvoid f(void) {}\n```', {'cost_usd': .01})
+            score, best, _, _ = d.model_tier('tu/f', 2, Path('seed.c'), 'owner', 3)
+            self.assertTrue(best.is_file())
+        self.assertEqual(score, 0)
+        factory.return_value.assert_called_once()
+        self.assertEqual(logged.call_args.kwargs['outcome'], 'model-match')
+
+    def test_ineligible_never_constructs_backend(self):
+        with patch.object(d, 'cheap_eligible', return_value=False), patch.object(d, 'claude_backend') as factory:
+            result = d.model_tier('tu/f', 17, Path('seed.c'), 'owner', 3)
+        factory.assert_not_called()
+        self.assertEqual(result[3], 'cheap-skipped')
+        self.assertEqual(result[2]['cost_usd'], 0)
+
+    def test_run_routes_cheap_and_submits_with_tier_metadata(self):
+        a = type('A', (), dict(row_owner=None, owner='owner', target='tu/f', backend='claude-opus',
+                              attempts=99, commit=False, batch=5, tier0=True, cheap_tier=True))()
+        def matching(*args, **kw):
+            return '{"target":"tu/f", "token":"token"}' if args[0] == 'claim' else ''
+        with patch.object(d, 'matching', side_effect=matching) as queue, \
+                patch.object(d, 'tier0', return_value=(2, Path('seed.c'), [])), \
+                patch.object(d, 'log_tier0'), \
+                patch.object(d, 'model_tier', return_value=(0, Path('best.c'),
+                    {'cost_usd': .02, 'tokens_in': 1, 'tokens_out': 2}, 'cheap')) as cheap, \
+                patch.object(d, 'attempt_loop') as strong:
+            out = d.run_one(a, None)
+        strong.assert_not_called()
+        cheap.assert_called_once_with('tu/f', 2, Path('seed.c'), 'owner', 99, None)
+        self.assertEqual((out['tier'], out['status']), ('cheap', 'submitted MATCH'))
+        args = queue.call_args.args
+        self.assertEqual(args[args.index('--tier') + 1], 'cheap')
+
+    def test_backend_budget_argument(self):
+        with patch.object(d.subprocess, 'run') as run:
+            run.return_value.stdout = '{"result":"", "total_cost_usd":0.01}'
+            d.claude_backend('haiku', max_usd=.10)('prompt', 'system')
+        args = run.call_args.args[0]
+        self.assertEqual(args[args.index('--max-budget-usd') + 1], '0.1')
+
+    def test_report_counts_calls_not_submission_summaries(self):
+        rows = [dict(tier='cheap', target='a/f', diff_after=v, cost_usd=.01, outcome=o)
+                for v, o in ((3, 'model-fail'), (0, 'model-match'), ('MATCH', 'submitted'))]
+        rows += [dict(tier='tier0', target='a/f', diff_after=3, cost_usd=0),
+                 dict(tier='codex', target='b/g', diff_after='MATCH', cost_usd=None)]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'attempts.jsonl'
+            self.assertEqual(d.tier_report(path), {})
+            path.write_text('\n'.join(json.dumps(r) for r in rows))
+            report = d.tier_report(path)
+            self.assertEqual(report['cheap']['attempts'], 2)
+            self.assertEqual(report['cheap']['match_rate'], .5)
+            self.assertEqual(report['cheap']['target_match_rate'], 1)
+            self.assertEqual(report['cheap']['cost_usd'], .02)
+            self.assertEqual(report['codex']['unknown_cost'], 1)
+            path.write_text('bad json')
+            with self.assertRaisesRegex(ValueError, ':1:'):
+                d.tier_report(path)
 
 
 if __name__ == '__main__':
