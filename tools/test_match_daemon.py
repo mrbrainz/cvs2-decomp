@@ -431,5 +431,104 @@ class BackendPoolTest(unittest.TestCase):
                 run.assert_not_called()
 
 
+class CrossVendorTest(unittest.TestCase):
+    def route(self, scores, attempts=2, retry_reply='```c\nvoid f(void) {}\n```', cost=None):
+        with tempfile.TemporaryDirectory() as scratch:
+            seed = Path(scratch) / 'seed.c'
+            seed.write_text('seed')
+            rows, calls, prompts = [], [], []
+            values = iter(scores)
+            def bundle(target, draft, with_score=False):
+                prompts.append(Path(draft))
+                return ('best diff and draft', next(values)) if with_score else 'best diff and draft'
+            def backend(name, reply):
+                def call(prompt, system):
+                    calls.append(name)
+                    return reply, dict(tokens_in=2, tokens_out=1, cost_usd=cost)
+                return call
+            with patch.object(d, 'bundle', side_effect=bundle), \
+                    patch.object(d, 'retry_note', return_value='try again'), \
+                    patch.object(d, 'system_prompt', return_value='system'), \
+                    patch.object(d, 'with_includes', side_effect=lambda code, tu: code), \
+                    patch.dict(d.BACKENDS, {'codex': backend('primary', '```c\nvoid f(void) {}\n```'),
+                                            'claude-sonnet': backend('retry', retry_reply)}), \
+                    patch.object(m, 'log_attempt', side_effect=lambda *a, **kw: rows.append(kw)):
+                result = d.cross_vendor_attempts('tu/f', 'codex', 'claude-sonnet', attempts,
+                                                seed, 'owner')
+            # Read while temp scratch/seed is still available.
+            return result, calls, rows, prompts, seed
+
+    def test_success_once_and_unknown_cost(self):
+        result, calls, rows, prompts, seed = self.route([8, 4, 6, 4, 0])
+        self.assertEqual(calls, ['primary', 'primary', 'retry'])
+        self.assertEqual(result[0], 0)
+        self.assertIsNone(result[2]['cost_usd'])
+        self.assertEqual(rows[-1]['tier'], 'cross-retry')
+        self.assertEqual(rows[-1]['outcome'], 'model-match')
+        self.assertEqual(prompts[-2], prompts[1])  # retry seeded from primary best
+        self.assertTrue(prompts[-1] != prompts[1])  # independent retry scratch
+
+    def test_worse_and_rejected_retain_best(self):
+        for scores, reply in [([8, 4, 6, 4, None], '```c\nvoid f(void) {}\n```'),
+                               ([8, 4, 6, 4, 9], '```c\nvoid f(void) {}\n```'),
+                               ([8, 4, 6, 4], 'invalid')]:
+            with self.subTest(reply=reply):
+                result, calls, rows, prompts, seed = self.route(scores, retry_reply=reply, cost=.1)
+                self.assertEqual(result[0], 4)
+                self.assertEqual(result[1], prompts[1])
+                self.assertEqual(calls.count('retry'), 1)
+                self.assertAlmostEqual(result[2]['cost_usd'], .3)
+                self.assertEqual(rows[-1]['outcome'], 'model-fail')
+
+    def test_early_match_and_zero_attempts(self):
+        for scores, attempts, expected in [([0], 2, []), ([8, 0], 2, ['primary']), ([8], 0, [])]:
+            result, calls, rows, prompts, seed = self.route(scores, attempts)
+            self.assertEqual(calls, expected)
+
+    def test_report_excludes_submission_summaries(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            path = Path(scratch) / 'attempts.jsonl'
+            rows = [dict(target='tu/f', tier='cross-retry', outcome=outcome,
+                         diff_after=0, cost_usd=None) for outcome in ('model-match', 'submitted')]
+            path.write_text(''.join(json.dumps(row) + '\n' for row in rows))
+            stat = d.tier_report(path)['cross-retry']
+            self.assertEqual((stat['attempts'], stat['matches'], stat['unknown_cost']), (1, 1, 1))
+
+    def test_run_one_opt_in_and_cpu_match(self):
+        for enabled, cpu_score in [(False, 5), (True, 0), (True, 5)]:
+            a = type('A', (), dict(row_owner=None, owner='owner', target='tu/f', backend='codex',
+                                  attempts=2, batch=2, commit=False, tier0=True, perm_time=0,
+                                  cross_vendor_retry='claude-sonnet' if enabled else None))()
+            usage = dict(tokens_in=2, tokens_out=1, cost_usd=None)
+            def matching(*args, **kw):
+                return '{"target":"tu/f","token":"t"}' if args[0] == 'claim' else ''
+            with patch.object(d, 'matching', side_effect=matching) as submit, \
+                    patch.object(d, 'tier0', return_value=(cpu_score, Path('seed.c'), [])), \
+                    patch.object(d, 'log_tier0'), \
+                    patch.object(d, 'attempt_loop', return_value=(5, Path('best.c'), usage)) as normal, \
+                    patch.object(d, 'cross_vendor_attempts', return_value=(0, Path('retry.c'), usage,
+                                                                          'cross-retry', 'claude-sonnet')) as retry:
+                out = d.run_one(a, None)
+            self.assertEqual(retry.call_count, int(enabled and cpu_score != 0))
+            self.assertEqual(normal.call_count, int(not enabled and cpu_score != 0))
+            if enabled and cpu_score != 0:
+                self.assertEqual(out['status'], 'submitted MATCH')
+                run = next(c.args for c in submit.call_args_list if c.args[0] == 'run')
+                self.assertEqual(run[run.index('--model') + 1], 'claude-sonnet')
+                self.assertNotIn('--cost-usd', run)
+                self.assertFalse(any(c.args[0] == 'integrate' for c in submit.call_args_list))
+
+    def test_invalid_routes_before_claim(self):
+        for flags in [ ['--backend', 'stub', '--cross-vendor-retry', 'codex'],
+                       ['--backend', 'claude-haiku', '--cross-vendor-retry', 'claude-sonnet'],
+                       ['--backend', 'codex', '--cross-vendor-retry', 'claude-sonnet', '--workers', '2'],
+                       ['--backend', 'codex', '--cross-vendor-retry', 'claude-sonnet', '--cheap-tier'] ]:
+            with patch.object(sys, 'argv', ['daemon', 'run', *flags]), \
+                    patch.object(d, 'matching') as matching, patch('sys.stderr'):
+                with self.assertRaises(SystemExit):
+                    d.main()
+                matching.assert_not_called()
+
+
 if __name__ == '__main__':
     unittest.main()

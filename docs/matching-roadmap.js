@@ -230,13 +230,14 @@
    "phase": "P4",
    "title": "Cross-vendor retry",
    "size": "S",
-   "status": "Backlog",
+   "status": "Done",
    "depends": [
     "R13",
     "R11"
    ],
    "description": "On failure, retry once on the other vendor with the previous best diff.",
-   "done_when": "Cross-retry rate and success logged."
+   "done_when": "Cross-retry rate and success logged.",
+   "notes": "2026-10-28 s90c: offline only. Explicit --cross-vendor-retry BACKEND in serial backend mode; requires a different vendor and rejects stub, tier routing and pool combinations. One alternate call after a miss (none on MATCH or zero attempts), seeded with retained best draft/diff in separate scratch. Per-call cross-primary/cross-retry logs and candidate reports exclude duplicate submissions; unknown cost remains unknown. Mock tests and full build gates pass; no model calls or learned-routing claims."
   },
   {
    "id": "R15",

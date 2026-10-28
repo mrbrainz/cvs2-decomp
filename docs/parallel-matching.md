@@ -222,6 +222,26 @@ whole wave, and unknown Codex cost remains unknown. No hard per-wave dollar
 reservation is implemented here (R18 remains open). No paid pool trial is
 authorized; R13 was verified with barrier-synchronized fake workers only.
 
+R14 adds separately opt-in `--backend codex --cross-vendor-retry claude-sonnet`
+(or an explicit Claude primary and Codex retry). `BACKEND_VENDORS` defines
+vendor identities. This option requires serial backend mode: pool and cheap/strong
+routing combinations, same-vendor choices and stub are rejected before claiming.
+Existing tier thresholds, parking and backend pool limits retain their behavior.
+After the primary attempt budget misses, exactly one alternate call receives the
+retained best draft and its diff. Independent scratch directories preserve the
+primary best if the alternate reply is worse, rejected or fails to compile.
+CPU/primary MATCH and zero primary attempts make no alternate call. Backend
+transport exceptions retain the existing error path; they do not trigger spend.
+
+Per-call `cross-primary` and `cross-retry` attempt records include backend,
+usage, before/after diff and candidate success. `report` excludes submission
+summaries for both stages; compare cross-retry targets with cross-primary targets
+for retry usage rate, and cross-retry match_rate for candidate success rate.
+Unknown costs remain unknown in combined usage and are counted by report.
+Integration remains serial through the existing integrate/integrate-batch full
+build gates. This capability does not authorize spend; all R14 tests use mocks.
+R15 remains pending an approved larger attempt dataset.
+
 The runner acquires the exclusive context/integration lock (workers hold shared
 locks), checks clean matching inputs, rebuilds/verifies the baseline, re-scores
 against the current TU, applies exactly one replacement, then requires ninja,

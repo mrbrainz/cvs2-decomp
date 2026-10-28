@@ -127,6 +127,40 @@ BACKENDS = {'stub': stub_backend, 'codex': codex_backend(), 'claude-haiku': clau
             'claude-sonnet': claude_backend('sonnet'), 'claude-opus': claude_backend('opus')}
 
 
+# Explicit vendor identities; stub cannot authorize a paid fallback.
+BACKEND_VENDORS = {'stub': 'stub', 'codex': 'openai',
+                   'claude-haiku': 'anthropic', 'claude-sonnet': 'anthropic',
+                   'claude-opus': 'anthropic'}
+
+
+def cross_vendor_attempts(target, primary, retry, attempts, draft, owner, log=None):
+    """Opt-in serial route: primary budget, then exactly one alternate call on miss.
+    Separate scratch directories retain every primary candidate and its best draft.
+    """
+    import matching as m
+    def recorder(tier, backend):
+        def record(row):
+            m.log_attempt(m.Queue(m.default_queue()), target=target, owner=owner,
+                          tier=tier, model=backend, tokens_in=row.get('tokens_in'),
+                          tokens_out=row.get('tokens_out'), cost_usd=row.get('cost_usd'),
+                          wall_s=row['wall_s'], diff_before=row['best'], diff_after=row['score'],
+                          outcome='model-match' if row['score'] == 0 else 'model-fail',
+                          limitations=row.get('rejected'))
+            if log:
+                log(dict(row, tier=tier, model=backend))
+        return record
+    score, best, usage = attempt_loop(target, BACKENDS[primary], attempts, draft=draft,
+                                      log=recorder('cross-primary', primary))
+    tier, model = 'cross-primary', primary
+    if score != 0 and attempts > 0:
+        score, best, extra = attempt_loop(target, BACKENDS[retry], 1, draft=best,
+                                          log=recorder('cross-retry', retry))
+        usage = {k: None if usage[k] is None or extra[k] is None else usage[k] + extra[k]
+                 for k in usage}
+        tier, model = 'cross-retry', retry
+    return score, best, usage, tier, model
+
+
 # R13: relative scheduling weights, not dollar estimates. Each wave is drained
 # before integration so shared source never changes under a model/scoring worker.
 BACKEND_POLICY = {'stub': {'concurrency': 4, 'cost_weight': 0},
@@ -241,7 +275,7 @@ def tier_report(path):
         tier = row.get('tier') or 'unknown'
         if (tier in ('cheap-skipped', 'parking')
                 or (tier == 'tier0' and row.get('outcome') == 'submitted')
-                or (tier in ('cheap', 'strong') and row.get('outcome') not in ('model-match', 'model-fail'))):
+                or (tier in ('cheap', 'strong', 'cross-primary', 'cross-retry') and row.get('outcome') not in ('model-match', 'model-fail'))):
             continue
         stat = tiers.setdefault(tier, dict(attempts=0, matches=0, cost_usd=0.0,
                                            unknown_cost=0, targets=set(), matched_targets=set()))
@@ -278,7 +312,7 @@ def attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=None
         t0 = time.time()
         reply, u = backend(prompt, system_prompt())
         for k in usage:
-            usage[k] = (usage[k] or 0) + (u.get(k) or 0)
+            usage[k] = None if usage[k] is None or u.get(k) is None else usage[k] + u[k]
         u = {k: v for k, v in u.items() if k not in ('attempt', 'score', 'best', 'wall_s')}
         path = scratch / f'{i}' / f'{fn}.c'  # cmpfn names the function after the file
         path.parent.mkdir(exist_ok=True)
@@ -400,6 +434,7 @@ def run_one(a, log):
     target, token = claim['target'], claim['token']
     t0 = time.time()
     tier = a.backend
+    model = a.backend
     park_reason = None
     score, best, notes = tier0(target, getattr(a, 'perm_time', 300)) if getattr(a, 'tier0', True) else (None, None, [])
     if getattr(a, 'tier0', True):
@@ -416,6 +451,9 @@ def run_one(a, log):
             score, best, usage, tier, park_reason = strong_route(target, score, best, a.owner, a.attempts, log)
     elif getattr(a, 'cheap_tier', False):
         score, best, usage, tier = model_tier(target, score, best, a.owner, a.attempts, log)
+    elif getattr(a, 'cross_vendor_retry', None):
+        score, best, usage, tier, model = cross_vendor_attempts(
+            target, a.backend, a.cross_vendor_retry, a.attempts, best, a.owner, log)
     else:
         score, best, usage = attempt_loop(target, BACKENDS[a.backend], a.attempts, draft=best, log=log)
     out = {'target': target, 'score': score, 'tier': tier, 'draft': str(best) if best else None, **usage}
@@ -425,7 +463,7 @@ def run_one(a, log):
                  '--reason', 'daemon parked: ' + park_reason, env=env)
         out.update(status='parked', reason=park_reason)
         return out
-    meta = ['--tier', tier, '--model', 'cpu' if tier == 'tier0' else TIER_POLICY[tier]['backend'] if tier in TIER_POLICY else a.backend,
+    meta = ['--tier', tier, '--model', 'cpu' if tier == 'tier0' else TIER_POLICY[tier]['backend'] if tier in TIER_POLICY else model,
             '--tokens-in', str(usage['tokens_in'] or 0), '--tokens-out', str(usage['tokens_out'] or 0)]
     if usage['cost_usd'] is not None:
         meta += ['--cost-usd', str(usage['cost_usd'])]
@@ -621,6 +659,8 @@ def main():
     p.add_argument('--commit', action='store_true', help='commit verified matches (else leave verified for review)')
     p.add_argument('--batch', type=int, default=1, help='R20: integrate this many MATCHes per gate build')
     p.add_argument('--coauthor', default='match_daemon <noreply@anthropic.com>')
+    p.add_argument('--cross-vendor-retry', choices=sorted(BACKENDS),
+                   help='R14: opt in to ONE call on this alternate vendor after a miss; serial mode only')
     p.add_argument('--strong-tier', action='store_true', help='R11: explicitly enable strong escalation after cheap tier')
     p.add_argument('--retry-parked', action='store_true', help='R11: retry parked targets with fresh tier-0 result')
     p.add_argument('--cheap-tier', action='store_true', help='R10: Haiku only for <=8 diff lines, max 3 calls, no escalation')
@@ -634,6 +674,12 @@ def main():
         print(json.dumps(tier_report(a.log), sort_keys=True))
         return
     if a.cmd == 'run':
+        if a.cross_vendor_retry:
+            if a.cheap_tier or a.strong_tier or a.workers > 1 or a.backends:
+                ap.error('--cross-vendor-retry requires serial backend mode (no pool or tier routing)')
+            if ('stub' in (a.backend, a.cross_vendor_retry)
+                    or BACKEND_VENDORS[a.backend] == BACKEND_VENDORS[a.cross_vendor_retry]):
+                ap.error('--cross-vendor-retry requires two explicit, different model vendors')
         if a.workers < 1 or a.batch < 1:
             ap.error('--workers and --batch must be positive')
         if a.backends and any(name not in BACKENDS for name in a.backends.split(',')):
