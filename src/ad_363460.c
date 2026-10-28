@@ -1,10 +1,15 @@
 #include "common.h"
+#include "plw.h"
 
 INCLUDE_ASM("asm/nonmatchings/ad_363460", ad_demo_set40);
 
 INCLUDE_ASM("asm/nonmatchings/ad_363460", ad_demo_set41);
 
-INCLUDE_ASM("asm/nonmatchings/ad_363460", ad_item40);
+extern void (*ad_item40_jmp__64[])(void);
+void ad_item40(void *item);
+void ad_item40(void *item) {
+    ad_item40_jmp__64[*(signed char *)((char *)item + 0x20)]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ad_363460", ad_item40_00);
 
