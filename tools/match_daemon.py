@@ -538,47 +538,77 @@ def run_one(a, log):
         RUN_ACCOUNTING.reset(token)
 
 
+class Heartbeat:
+    """Background `matching.py heartbeat` every `interval` seconds until stopped.
+    Failures are ignored (the claim may have been recovered); the dashboard then
+    shows the true age instead of a fabricated fresh heartbeat."""
+    def __init__(self, target, owner, token, env=None, interval=15):
+        self.args = ('heartbeat', target, '--owner', owner, '--token', token)
+        self.env, self.interval, self.beats = env, interval, 0
+        self.done = threading.Event()
+        self.thread = threading.Thread(target=self.loop, daemon=True)
+        self.thread.start()
+
+    def loop(self):
+        while not self.done.wait(self.interval):
+            try:
+                matching(*self.args, env=self.env)
+                self.beats += 1
+            except Exception:  # noqa: BLE001 - a missed beat must not stop the run
+                pass
+
+    def stop(self):
+        self.done.set()
+        self.thread.join(self.interval + 5)
+
+
 def _run_one(a, log):
     """Claim one queue target, attempt it, integrate and commit on MATCH. Returns a summary dict."""
     env = dict(os.environ, **({'MATCH_ROW_OWNER': a.row_owner} if a.row_owner else {}))
     claim = json.loads(matching('claim', '--owner', a.owner, *(['--target', a.target] if a.target else []), env=env))
     target, token = claim['target'], claim['token']
-    import matching as m
-    if m.RUN_ID.get():
-        env['MATCH_RUN_ID'] = m.RUN_ID.get()
-    t0 = time.time()
-    tier = a.backend
-    model = a.backend
-    park_reason = None
-    score, best, notes = tier0(target, getattr(a, 'perm_time', 300)) if getattr(a, 'tier0', True) else (None, None, [])
-    if getattr(a, 'tier0', True):
-        log_tier0(target, a.owner, score, notes, round(time.time() - t0, 1), 'match' if score == 0 else 'fail')
-    if score == 0:  # full CPU match: straight to integration, no model call
-        tier, usage = 'tier0', {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
-    elif getattr(a, 'strong_tier', False):
+    # Keep the claim's heartbeat fresh through tier 0 and model calls; `matching.py run`
+    # (submission) heartbeats itself, so stop before any further queue command.
+    beat = Heartbeat(target, a.owner, token, env)
+    try:
         import matching as m
-        previous = parked_targets(m.default_queue() / 'attempts.jsonl').get(target)
-        if previous and not getattr(a, 'retry_parked', False):
-            usage = {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
-            tier, park_reason = 'parking', previous.get('limitations') or 'already-parked'
+        if m.RUN_ID.get():
+            env['MATCH_RUN_ID'] = m.RUN_ID.get()
+        t0 = time.time()
+        tier = a.backend
+        model = a.backend
+        park_reason = None
+        score, best, notes = tier0(target, getattr(a, 'perm_time', 300)) if getattr(a, 'tier0', True) else (None, None, [])
+        if getattr(a, 'tier0', True):
+            log_tier0(target, a.owner, score, notes, round(time.time() - t0, 1), 'match' if score == 0 else 'fail')
+        if score == 0:  # full CPU match: straight to integration, no model call
+            tier, usage = 'tier0', {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
+        elif getattr(a, 'strong_tier', False):
+            import matching as m
+            previous = parked_targets(m.default_queue() / 'attempts.jsonl').get(target)
+            if previous and not getattr(a, 'retry_parked', False):
+                usage = {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
+                tier, park_reason = 'parking', previous.get('limitations') or 'already-parked'
+            else:
+                score, best, usage, tier, park_reason = strong_route(target, score, best, a.owner, a.attempts, log)
+        elif getattr(a, 'cheap_tier', False):
+            score, best, usage, tier = model_tier(target, score, best, a.owner, a.attempts, log)
+        elif getattr(a, 'cross_vendor_retry', None):
+            score, best, usage, tier, model = cross_vendor_attempts(
+                target, a.backend, a.cross_vendor_retry, a.attempts, best, a.owner, log,
+                budget=getattr(a, 'openai_budget', None))
         else:
-            score, best, usage, tier, park_reason = strong_route(target, score, best, a.owner, a.attempts, log)
-    elif getattr(a, 'cheap_tier', False):
-        score, best, usage, tier = model_tier(target, score, best, a.owner, a.attempts, log)
-    elif getattr(a, 'cross_vendor_retry', None):
-        score, best, usage, tier, model = cross_vendor_attempts(
-            target, a.backend, a.cross_vendor_retry, a.attempts, best, a.owner, log,
-            budget=getattr(a, 'openai_budget', None))
-    else:
-        routes = getattr(a, 'routes', None) or {}
-        if routes:  # R15: learned cheapest backend for this failure class, else --backend
-            from match_route import diff_class
-            tier = model = routes.get(diff_class(score), a.backend)
-        # R29: serial/pool/learned-route calls get per-call records like the other tiers.
-        score, best, usage = attempt_loop(target, configured_backend(model, getattr(a, 'openai_budget', None)),
-                                         a.attempts, draft=best, log=call_recorder(target, a.owner, tier, model, log))
-        if a.attempts <= 0:  # no model was asked: label the summary by what actually ran
-            tier = model = 'tier0' if getattr(a, 'tier0', True) else 'none'
+            routes = getattr(a, 'routes', None) or {}
+            if routes:  # R15: learned cheapest backend for this failure class, else --backend
+                from match_route import diff_class
+                tier = model = routes.get(diff_class(score), a.backend)
+            # R29: serial/pool/learned-route calls get per-call records like the other tiers.
+            score, best, usage = attempt_loop(target, configured_backend(model, getattr(a, 'openai_budget', None)),
+                                             a.attempts, draft=best, log=call_recorder(target, a.owner, tier, model, log))
+            if a.attempts <= 0:  # no model was asked: label the summary by what actually ran
+                tier = model = 'tier0' if getattr(a, 'tier0', True) else 'none'
+    finally:
+        beat.stop()
     out = {'target': target, 'score': score, 'tier': tier, 'draft': str(best) if best else None, **usage}
     budget = getattr(a, 'openai_budget', None)
     if budget is not None:

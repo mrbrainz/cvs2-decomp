@@ -112,6 +112,49 @@ class Tier0Test(unittest.TestCase):
         run = next(c for c in calls if c[0] == 'run')
         return out, loop, logged, run
 
+    def test_heartbeat_thread_beats_until_stopped(self):
+        calls = []
+        def matching(*args, env=None):
+            calls.append(args)
+            if len(calls) == 2:
+                raise RuntimeError('claim recovered')  # a failed beat must not stop the loop
+            return ''
+        with patch.object(d, 'matching', side_effect=matching):
+            beat = d.Heartbeat('tu/f', 'daemon', 'tok', interval=0.02)
+            time.sleep(0.2)
+            beat.stop()
+            stopped = len(calls)
+            time.sleep(0.1)
+        self.assertGreaterEqual(stopped, 3)
+        self.assertEqual(len(calls), stopped)  # no beats after stop
+        self.assertEqual(calls[0], ('heartbeat', 'tu/f', '--owner', 'daemon', '--token', 'tok'))
+        self.assertEqual(beat.beats, stopped - 1)
+
+    def test_run_one_beats_only_during_attempts(self):
+        events = []
+        class Beat:
+            def __init__(self, *args, **kw):
+                events.append(('start',) + args[:3])
+            def stop(self):
+                events.append(('stop',))
+        def matching(*args, env=None):
+            events.append(args[0])
+            return '{"target": "tu/f", "token": "t"}' if args[0] == 'claim' else ''
+        a = type('A', (), dict(row_owner=None, owner='daemon', target=None, backend='stub', attempts=1,
+                               commit=False, batch=5, tier0=True, perm_time=0))()
+        with patch.object(d, 'Heartbeat', Beat), patch.object(d, 'matching', side_effect=matching), \
+                patch.object(d, 'tier0', return_value=(4, Path('try/am/f.c'), [])), patch.object(d, 'log_tier0'), \
+                patch.object(d, 'attempt_loop', return_value=(3, Path('x.c'), {'tokens_in': 1, 'tokens_out': 1, 'cost_usd': 0.1})):
+            d.run_one(a, log=None)
+        self.assertEqual(events[:3], ['claim', ('start', 'tu/f', 'daemon', 't'), ('stop',)])
+        self.assertEqual(events[3], 'run')
+        events.clear()
+        with patch.object(d, 'Heartbeat', Beat), patch.object(d, 'matching', side_effect=matching), \
+                patch.object(d, 'tier0', side_effect=RuntimeError('cpu failed')):
+            with self.assertRaises(RuntimeError):
+                d.run_one(a, log=None)
+        self.assertEqual(events[-1], ('stop',))  # stopped on error too
+
     def test_cpu_only_summary_is_labelled_tier0(self):
         # --attempts 0: no model is asked, so the summary must not claim the default backend tier.
         calls = []
