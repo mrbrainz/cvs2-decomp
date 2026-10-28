@@ -73,28 +73,6 @@
     "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
    },
    {
-    "id": "R37",
-    "order": 38,
-    "phase": "P9",
-    "title": "Dashboard: \"Now\" area at the top of the overview",
-    "size": "M",
-    "status": "In progress",
-    "depends": [
-     "R36"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.md",
-     "tools/match_dashboard.py",
-     "docs/matching-dashboard.html",
-     "tools/test_match_dashboard.py",
-     "tools/match_runs.py"
-    ],
-    "description": "Put what is happening right now first. While running: one card per active target with function/TU, owner, tier/model, current phase (R36), a small sparkline of diff across its scored records, elapsed time and cost so far; stale/unknown heartbeats stay clearly labelled. When idle: one line summarising the last run (when, targets, matches, recorded spend) and the best next candidates (nearest misses, excluding skipped rules such as target-only paddub).",
-    "done_when": "With a fixture run and an approved observation of a real run, the top of the page shows each active target, its phase and falling diff without scrolling; idle shows the last run summary; keyboard opens the inspector from a card; desktop and narrow layouts checked.",
-    "note": "2026-10-28: Now panel implemented: active phase cards, claim-scoped scored sparklines/cost, idle daemon run summary and nearest eligible misses. 198 offline tests; browser checked fixture at desktop/375 px, keyboard inspector and real recorded idle history. Pending: approved real active-run observation; permission question sent, no workers started. R39 remains dependent until acceptance completes."
-   },
-   {
     "id": "R39",
     "order": 40,
     "phase": "P9",
@@ -219,6 +197,7 @@
    "R34",
    "R35",
    "R36",
+   "R37",
    "R38"
   ]
  },

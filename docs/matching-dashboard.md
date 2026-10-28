@@ -241,8 +241,10 @@ per-target run ID, consistent with Workers and runs.
 
 Validation: 198 offline matching tests, desktop/375 px fixture layout, falling
 scores 45 → 23 → 8 → 2, keyboard inspection and real recorded idle history checked.
-Real active-run observation is pending explicit user approval; no models or
-matching workers were started for these checks.
+User-approved real observation: hr/hr_scr_ok_check showed Tier 0 with a fresh
+heartbeat and diff 8, then returned to idle with one target and $0 recorded spend.
+The phase cleared on submission; zero model calls/tokens, no match or source commit.
+The real score stayed at 8; falling scores were verified with the fixture.
 
 ## Recent matches (R38)
 

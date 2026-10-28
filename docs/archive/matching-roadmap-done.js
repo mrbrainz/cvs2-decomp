@@ -583,6 +583,28 @@
   "note": "2026-10-28: Owner/token protected whitelisted phases for CPU, numbered model calls, build gates and commit, with submit/recovery/error cleanup; safe read-only exposure through match_runs/dashboard. Serial and batch paths implemented. 198 offline matching tests pass; no paid calls."
  },
  {
+  "id": "R37",
+  "order": 38,
+  "phase": "P9",
+  "title": "Dashboard: \"Now\" area at the top of the overview",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R36"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.md",
+   "tools/match_dashboard.py",
+   "docs/matching-dashboard.html",
+   "tools/test_match_dashboard.py",
+   "tools/match_runs.py"
+  ],
+  "description": "Put what is happening right now first. While running: one card per active target with function/TU, owner, tier/model, current phase (R36), a small sparkline of diff across its scored records, elapsed time and cost so far; stale/unknown heartbeats stay clearly labelled. When idle: one line summarising the last run (when, targets, matches, recorded spend) and the best next candidates (nearest misses, excluding skipped rules such as target-only paddub).",
+  "done_when": "With a fixture run and an approved observation of a real run, the top of the page shows each active target, its phase and falling diff without scrolling; idle shows the last run summary; keyboard opens the inspector from a card; desktop and narrow layouts checked.",
+  "note": "2026-10-28: Implemented Now active phase cards, claim-scoped scores/cost, idle run summary and eligible nearest misses (bdd8c8d). 198 offline tests, desktop/375 px falling-score fixture and keyboard inspection passed. User-approved real CPU-only hr/hr_scr_ok_check run observed at Tier 0 with fresh heartbeat, then idle summary; diff 8, one target, zero model calls/tokens, $0, no source commit, phase cleared. Coverage --check passed; INCLUDE_ASM unchanged at 6,546. R37 acceptance complete."
+ },
+ {
   "id": "R38",
   "order": 39,
   "phase": "P9",
