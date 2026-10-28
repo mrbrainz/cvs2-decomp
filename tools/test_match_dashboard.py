@@ -1,5 +1,9 @@
 """Offline telemetry and HTTP boundary checks; never open the real queue for writing."""
 import json
+import os
+import shutil
+import subprocess
+import time
 from pathlib import Path
 import tempfile
 import threading
@@ -8,7 +12,7 @@ from urllib.error import HTTPError
 from urllib.request import urlopen
 from http.server import ThreadingHTTPServer
 
-from match_dashboard import snapshot, handler
+from match_dashboard import snapshot, handler, open_when_ready
 
 
 class DashboardTests(unittest.TestCase):
@@ -69,6 +73,74 @@ class DashboardTests(unittest.TestCase):
             server.shutdown()
             server.server_close()
             thread.join()
+
+    def test_browser_readiness(self):
+        server = ThreadingHTTPServer(('127.0.0.1', 0), handler(self.root))
+        opened = []
+        browser = threading.Thread(target=open_when_ready,
+                                   args=(server, lambda url: opened.append(url) or True))
+        browser.start()
+        time.sleep(0.1)
+        self.assertEqual(opened, [])
+        serving = threading.Thread(target=server.serve_forever)
+        serving.start()
+        try:
+            browser.join(3)
+            self.assertFalse(browser.is_alive())
+            self.assertEqual(opened, [f'http://127.0.0.1:{server.server_port}'])
+        finally:
+            server.shutdown()
+            serving.join()
+            server.server_close()
+
+    def test_browser_timeout_and_open_failure(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from unittest.mock import Mock, patch
+        server = Mock(server_port=12345)
+        opener = Mock()
+        output = StringIO()
+        with redirect_stdout(output):
+            open_when_ready(server, opener, timeout=0)
+        opener.assert_not_called()
+        self.assertIn('timed out', output.getvalue())
+        response = Mock()
+        response.__enter__ = Mock(return_value=Mock(status=200))
+        response.__exit__ = Mock(return_value=False)
+        for failure in (Mock(return_value=False), Mock(side_effect=OSError('no browser'))):
+            with patch('match_dashboard.urlopen', return_value=response), redirect_stdout(output):
+                open_when_ready(server, failure)
+            failure.assert_called_once_with('http://127.0.0.1:12345')
+        self.assertIn('Open http://127.0.0.1:12345 manually', output.getvalue())
+
+    def test_launcher(self):
+        root = self.root / 'Checkout with spaces'
+        root.mkdir()
+        launcher = root / 'Matching Dashboard.command'
+        shutil.copy2(Path(__file__).resolve().parents[1] / launcher.name, launcher)
+        self.assertTrue(os.access(launcher, os.X_OK))
+        binaries = self.root / 'bin'
+        binaries.mkdir()
+        (binaries / 'dirname').symlink_to('/usr/bin/dirname')
+        env = dict(os.environ, PATH=str(binaries))
+        def run(cwd='/'):
+            return subprocess.run([str(launcher), '--port', '0'], cwd=cwd, env=env,
+                                  text=True, capture_output=True, timeout=5)
+        missing = run()
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn('Python 3 was not found', missing.stderr)
+        self.assertIn('python.org', missing.stderr)
+        python = binaries / 'python3'
+        python.write_text('#!/bin/sh\nexit 1\n')
+        python.chmod(0o755)
+        self.assertIn('Python 3.9 or newer is required', run().stderr)
+        python.write_text('#!/bin/sh\nif [ "$1" = "-c" ]; then exit 0; fi\nprintf "%s\\n" "$@"\n')
+        for cwd in ('/', str(self.root)):
+            result = run(cwd)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.splitlines(),
+                             [str(root / 'tools/match_dashboard.py'),
+                              '--open-browser', '--port', '0'])
 
 
 if __name__ == '__main__':

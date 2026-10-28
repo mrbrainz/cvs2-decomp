@@ -7,6 +7,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import time
+import threading
+import webbrowser
+from urllib.request import urlopen
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -114,16 +117,43 @@ def handler(root=ROOT):
     return Handler
 
 
+def open_when_ready(server, opener=webbrowser.open, timeout=10):
+    """Probe our bound listener before asking the OS to open its page."""
+    url = f'http://127.0.0.1:{server.server_port}'
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            with urlopen(url + '/api/status', timeout=0.5) as response:
+                if response.status == 200:
+                    break
+        except OSError:
+            time.sleep(0.05)
+    else:
+        print(f'Browser readiness timed out. Open {url} manually.', flush=True)
+        return
+    try:
+        if not opener(url):
+            print(f'Browser could not open. Open {url} manually.', flush=True)
+    except Exception as error:
+        print(f'Browser could not open ({error}). Open {url} manually.', flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8765)
+    parser.add_argument('--open-browser', action='store_true', help='open the page after HTTP readiness')
     parser.add_argument('--snapshot', action='store_true', help='print sanitized JSON and exit')
     args = parser.parse_args()
     if args.snapshot:
         print(json.dumps(snapshot(), indent=2))
         return
-    server = ThreadingHTTPServer(('127.0.0.1', args.port), handler())
+    try:
+        server = ThreadingHTTPServer(('127.0.0.1', args.port), handler())
+    except OSError as error:
+        parser.exit(1, f'Cannot start dashboard: {error}. Close the existing dashboard terminal or retry with --port 8766.\n')
     print(f'Matching dashboard: http://127.0.0.1:{server.server_port} (Ctrl-C to stop)', flush=True)
+    if args.open_browser:
+        threading.Thread(target=open_when_ready, args=(server,), daemon=True).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:

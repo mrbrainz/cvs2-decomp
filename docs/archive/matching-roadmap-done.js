@@ -334,5 +334,24 @@
   "description": "Replace paste-prompt workflow in parallel-matching.md with daemon usage.",
   "done_when": "Docs describe daemon start/stop and budgets.",
   "notes": "2026-10-28 s90l: replaced pasted coordinator prompt with daemon-first check/setup/start/status/handoff guide. Documents CPU-only versus paid bounded launches, target/time/attempt/USD/Claude usage/OpenAI dispatch controls, no hard billing ceiling or invented unknown costs, normal drain/flush versus Ctrl-C recovery, no daemon STOP file/service, optional R23 interactive setup, R19 Docs-owner handoff and verified-without-commit state. Retained manual queue/integration and separate supervisor details; corrected stale R18-open claim. Commands checked against current parser/code without launching workers or models; CONTEXT updated."
+ },
+ {
+  "id": "R26",
+  "order": 27,
+  "phase": "P8",
+  "title": "Dashboard: double-click launcher",
+  "size": "S",
+  "status": "Done",
+  "note": "2026-10-28: Added executable Finder/terminal launcher with Python 3.9 checks and HTTP-ready browser opening. Seven offline tests pass (Finder invocation simulated; actual GUI unverified), covering spaces, alternate cwd, missing/old runtime, readiness, timeout and browser failure. R27 lifecycle remains separate.",
+  "depends": [],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.md",
+   "tools/match_dashboard.py",
+   "docs/matching-dashboard.html",
+   "tools/test_match_dashboard.py"
+  ],
+  "description": "Provide a checked-in macOS Finder launcher for the local dashboard, plus an equivalent single terminal command. Resolve the checkout relative to the launcher so paths with spaces and any working directory work. Check the supported Python runtime and show actionable missing-runtime errors; open the browser automatically after readiness. No compiler, game build or model account should be needed to view existing telemetry. Keep the local server as an implementation detail for ordinary users.",
+  "done_when": "From Finder in a checkout with spaces in its path, double-click starts the dashboard and opens the correct URL without typing commands; terminal launch also works from another directory; missing Python produces readable instructions without silently installing anything."
  }
 ];

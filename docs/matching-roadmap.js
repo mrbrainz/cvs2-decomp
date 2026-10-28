@@ -69,24 +69,6 @@
     "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
    },
    {
-    "id": "R26",
-    "order": 27,
-    "phase": "P8",
-    "title": "Dashboard: double-click launcher",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.md",
-     "tools/match_dashboard.py",
-     "docs/matching-dashboard.html",
-     "tools/test_match_dashboard.py"
-    ],
-    "description": "Provide a checked-in macOS Finder launcher for the local dashboard, plus an equivalent single terminal command. Resolve the checkout relative to the launcher so paths with spaces and any working directory work. Check the supported Python runtime and show actionable missing-runtime errors; open the browser automatically after readiness. No compiler, game build or model account should be needed to view existing telemetry. Keep the local server as an implementation detail for ordinary users.",
-    "done_when": "From Finder in a checkout with spaces in its path, double-click starts the dashboard and opens the correct URL without typing commands; terminal launch also works from another directory; missing Python produces readable instructions without silently installing anything."
-   },
-   {
     "id": "R27",
     "order": 28,
     "phase": "P8",
@@ -283,7 +265,8 @@
    "R22",
    "R23",
    "R24",
-   "R25"
+   "R25",
+   "R26"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"
