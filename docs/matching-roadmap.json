@@ -306,13 +306,13 @@
       "phase": "P6",
       "title": "Batched integration",
       "size": "M",
-      "status": "Backlog",
+      "status": "In progress",
       "depends": [
         "R08"
       ],
       "description": "Verify several accepted candidates per ninja build; bisect only on failure. Bisection also auto-reverts header/struct changes that break existing matches.",
       "done_when": "Matches per build hour measured before/after.",
-      "notes": "s87 analysis: integrate runs baseline + candidate ninja gates (~2x48 s) per target. Quick win: skip baseline when HEAD/tree unchanged since last passing gate (~halves cost); then true N-candidate batching with bisect."
+      "notes": "s87: quick win done: integrate skips baseline gates when build_key() equals try/matching/green.json from the last passing gate set; verified live (ratio_sel_sub baseline skipped, 1 ninja gate instead of 2). Remaining: N-candidate batching with bisect."
     },
     {
       "id": "R21",
