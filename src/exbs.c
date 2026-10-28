@@ -23,7 +23,11 @@ void exbs_set01();
 s32 StaffrollMain();
 void ending_stuf();
 
-INCLUDE_ASM("asm/nonmatchings/exbs", EndingMainMove);
+extern void (*ending_main_jmp__38[])();
+void EndingMainMove(void);
+void EndingMainMove(void) {
+    ending_main_jmp__38[Sys->unk_000[3]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", ending_init);
 
