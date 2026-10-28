@@ -91,6 +91,29 @@ queue is distinguished from "no targets match" (with a Clear filters button).
   explicitly labels totals as windowed. Incomplete/malformed lines are skipped
   with a warning; missing queue/log files show an empty state with a warning.
 
+## Resilience and limits (R33)
+
+- **Bad data degrades per record:** malformed queue tasks and wrong-typed or
+  non-object attempt records are skipped with a warning; list/dict/NaN values
+  become strings or null; a failing panel computation shows a warning while the
+  other panels stay current. A torn queue write shows "Queue unavailable".
+- **Log reads are cached and incremental:** appends are parsed from the last
+  offset; an unfinished final line is held (warning "Partial final attempt
+  record") until its newline arrives; rotation, truncation or replacement (new
+  inode, smaller size or changed first bytes) forces a full reread. Only the
+  newest 4 MiB of records are kept (sliding window, labelled "windowed");
+  `/api/target` uses the same window.
+- **Bounded payloads:** 50 history events per task in `/api/status`
+  (`history_total` gives the full count), 100 queue events, 200 attempts, 300
+  timeline rows per target. A 3,000-task × 400-event queue and a 10 MB log
+  stay bounded in tests.
+- **HTTP:** GET only; requests whose Host is not `127.0.0.1:<port>` or
+  `localhost:<port>`, or whose Origin differs, get 403 (DNS-rebinding guard).
+  An unexpected handler error returns 503 JSON and the server keeps serving.
+- **Polling:** one request at a time; after failures the page backs off
+  3 → 6 → 12 → 24 → 30 s and keeps the last good data with the Disconnected
+  label; hidden tabs and Pause stop polling, and showing the tab refreshes.
+
 ## Workers and runs (R30)
 
 Read-only, from recorded events only (tools/match_runs.py). **Workers** are

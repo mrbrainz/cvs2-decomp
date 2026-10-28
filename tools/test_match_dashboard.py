@@ -55,7 +55,7 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual((cheap['attempts'], cheap['matches'], cheap['cost_usd'], cheap['unknown_cost'],
                           cheap['summaries']), (1, 1, 0, 1, 1))
         self.assertEqual(s['tiers']['tier0']['attempts'], 1)
-        self.assertTrue(any('invalid' in w for w in s['warnings']))
+        self.assertTrue(any('Partial final attempt record' in w for w in s['warnings']))  # R33: pending, not invalid
 
     def test_http_routes_never_serve_project_files(self):
         server = ThreadingHTTPServer(('127.0.0.1', 0), handler(self.root))

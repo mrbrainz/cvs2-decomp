@@ -124,3 +124,54 @@ def aggregate(rows):
         stat['target_match_rate'] = stat['matched_targets'] / stat['targets'] if stat['targets'] else None
         stat['cost_usd'] = round(stat['cost_usd'], 6)
     return tiers, coverage
+
+
+class LogCache:
+    """Incremental reader for the append-only attempt log (R33). Appends are parsed
+    from the last offset; a smaller file, new inode or rewritten prefix (rotation,
+    truncation, replacement) forces a full windowed reread. A partial last line is
+    held back until its newline arrives. At most `max_bytes` of rows are kept."""
+    def __init__(self, max_bytes=4 * 1024 * 1024):
+        self.max_bytes, self.key, self.offset, self.rows, self.invalid = max_bytes, None, 0, [], 0
+        self.truncated, self.kept, self.pending = False, 0, 0
+
+    def read(self, path):
+        path = Path(path)
+        try:
+            st = path.stat()
+        except FileNotFoundError:
+            self.__init__(self.max_bytes)
+            return [], 0, False
+        with path.open('rb') as f:
+            head = f.read(64)
+            if self.key and (self.key[0], self.key[2]) == (st.st_ino, head) and st.st_size >= self.offset:
+                f.seek(self.offset)
+                data = f.read(st.st_size - self.offset)
+            else:
+                self.__init__(self.max_bytes)
+                self.truncated = st.st_size > self.max_bytes
+                f.seek(st.st_size - self.max_bytes if self.truncated else 0)
+                data = f.read(st.st_size - (st.st_size - self.max_bytes if self.truncated else 0))
+                if self.truncated:
+                    data = data.split(b'\n', 1)[1] if b'\n' in data else b''
+                self.offset = st.st_size - len(data)
+        complete = data[:data.rfind(b'\n') + 1]  # hold back a partial final line
+        self.offset += len(complete)
+        self.key = (st.st_ino, st.st_size, head)
+        self.pending = st.st_size - self.offset  # bytes of an unfinished final line
+        for line in complete.splitlines():
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+                if not isinstance(row, dict):
+                    raise ValueError('not a record')
+            except (ValueError, UnicodeError):
+                self.invalid += 1
+                continue
+            self.rows.append((len(line) + 1, row))
+            self.kept += len(line) + 1
+        while self.kept > self.max_bytes and self.rows:  # sliding window over long-lived growth
+            self.kept -= self.rows.pop(0)[0]
+            self.truncated = True
+        return [r for _, r in self.rows], self.invalid, self.truncated

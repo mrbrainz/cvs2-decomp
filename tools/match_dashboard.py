@@ -18,7 +18,7 @@ from urllib.request import urlopen
 from urllib.parse import parse_qs, urlsplit
 import re
 
-from match_telemetry import aggregate, kind, known, read_rows
+from match_telemetry import LogCache, aggregate, kind, known, read_rows
 import hand_matches
 import match_progress
 import match_runs
@@ -37,22 +37,72 @@ def age(value):
         return None
 
 
+HISTORY_LIMIT = 50  # per task in /api/status; /api/target has the full (bounded) record
+LOGS = {}
+
+
+def log_cache(path):
+    if str(path) not in LOGS:
+        LOGS[str(path)] = LogCache()
+    return LOGS[str(path)]
+
+
+def plain(value):
+    """JSON scalars pass through; anything else (lists, dicts) becomes a short string."""
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value if not isinstance(value, float) or value == value and abs(value) != float('inf') else None
+    return str(value)[:200]
+
+
+def text(value):
+    return value if isinstance(value, str) else None
+
+
+def clean_task(target, task):
+    if not isinstance(task, dict) or not isinstance(target, str):
+        raise TypeError('task is not an object')
+    history = [h for h in task.get('history') or [] if isinstance(h, dict)]
+    return dict(target=target, status=text(task.get('status')) or 'unknown', owner=text(task.get('owner')),
+                result=plain(task.get('result')), heartbeat=text(task.get('heartbeat')),
+                commit=text(task.get('commit')), heartbeat_age=age(task.get('heartbeat')),
+                history_total=len(history),
+                history=[{k: redact(plain(h[k])) for k in ('event', 'time', 'owner', 'reason', 'commit') if k in h}
+                         for h in history[-HISTORY_LIMIT:]])
+
+
+def guarded(warnings, name, compute):
+    """One malformed section must not blank the page: warn and return None instead."""
+    try:
+        return compute()
+    except Exception as error:  # noqa: BLE001 - reported to the viewer, never raised
+        warnings.append(f'{name} unavailable ({type(error).__name__}); other panels still current.')
+        return None
+
+
 def snapshot(root=ROOT, range_='all', run=None):
     queue = root / 'try/matching/queue.json'
     log = root / 'try/matching/attempts.jsonl'
     warnings, tasks, attempts = [], [], []
     try:
         raw = json.loads(queue.read_text())['tasks']
+        if not isinstance(raw, dict):
+            raise TypeError('tasks is not an object')
+        bad = 0
         for target, task in raw.items():  # whitelisted fields only: never token/manifest paths
-            history = [{k: redact(h[k]) for k in ('event', 'time', 'owner', 'reason', 'commit') if k in h}
-                       for h in task.get('history', [])]
-            tasks.append(dict(target=target, **{k: task.get(k) for k in
-                         ('status', 'owner', 'result', 'heartbeat', 'commit')},
-                         heartbeat_age=age(task.get('heartbeat')), history=history))
+            try:
+                tasks.append(clean_task(target, task))
+            except (TypeError, ValueError, AttributeError):
+                bad += 1
+        if bad:
+            warnings.append(f'{bad} malformed queue tasks skipped.')
     except (OSError, ValueError, KeyError, TypeError):
         warnings.append('Queue unavailable or unreadable; retrying on next refresh.')
     try:
-        rows, invalid, truncated = read_rows(log, strict=False, max_bytes=4 * 1024 * 1024)
+        # R33: incremental cached read; rotation/truncation/replacement trigger a full reread.
+        cache = log_cache(log)
+        rows, invalid, truncated = cache.read(log)
+        if cache.pending:
+            warnings.append(f'Partial final attempt record ({cache.pending} bytes) held until its write completes.')
         if not log.exists():
             warnings.append('No attempt log available yet.')
         if invalid:
@@ -60,13 +110,19 @@ def snapshot(root=ROOT, range_='all', run=None):
     except OSError:
         rows, truncated = [], False
         warnings.append('Attempt log unreadable; retrying on next refresh.')
-    index = target_index(rows)
+    typed = [r for r in rows if isinstance(r.get('target'), (str, type(None)))
+             and isinstance(r.get('run_id'), (str, type(None))) and isinstance(r.get('time'), (str, type(None)))]
+    if len(typed) < len(rows):
+        warnings.append(f'{len(rows) - len(typed)} attempt records with wrong field types skipped.')
+    rows = [{k: plain(v) for k, v in r.items()} for r in typed]  # lists/dicts/NaN -> str/None per field
+    index = guarded(warnings, 'Target scores', lambda: target_index(rows)) or {}
     for t in tasks:
         t.update(index.get(t['target'], dict(best=None, latest=None, tiers=[], attempts=0)))
         t['score'] = score(t['result'])
     # Same aggregation as match_daemon report (tools/match_telemetry.py).
-    tiers, coverage = aggregate(rows)
-    attempts = [dict({k: redact(row.get(k)) for k in ATTEMPT_KEYS}, kind=kind(row) or 'incomplete') for row in rows]
+    tiers, coverage = guarded(warnings, 'Tier statistics', lambda: aggregate(rows)) or ({}, None)
+    attempts = [dict({k: plain(redact(row.get(k))) for k in ATTEMPT_KEYS}, kind=kind(row) or 'incomplete')
+                for row in rows[-200:]]
     # R35: hand-match annotations, separate from queue totals; no file contents served.
     hand = None
     try:
@@ -74,21 +130,22 @@ def snapshot(root=ROOT, range_='all', run=None):
         hand = dict(summary=hand_matches.report(data, root), records=[
             dict({k: r[k] for k in hand_matches.FIELDS}, src=hand_matches.src_evidence(r, root))
             for r in data['records']])
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
         warnings.append('No readable hand-match records (docs/hand-matches.json).')
     # R31: project-wide inventory (cached scans) kept apart from queue-only counts.
-    progress = dict(project=match_progress.inventory(root),
-                    session=match_progress.session(rows, tasks, match_progress.commit_series(root), range_, run),
-                    runs=match_progress.runs(rows))
+    progress = guarded(warnings, 'Progress', lambda: dict(
+        project=match_progress.inventory(root),
+        session=match_progress.session(rows, tasks, match_progress.commit_series(root), range_, run),
+        runs=match_progress.runs(rows)))
     # R30: recorded activity only; heartbeat age never proves a worker stopped.
-    activity = match_runs.activity(root, tasks, rows)
+    activity = guarded(warnings, 'Run activity', lambda: match_runs.activity(root, tasks, rows))
     events = [dict(target=t['target'], **h) for t in tasks for h in t['history']]
     events.sort(key=lambda e: e.get('time') or '', reverse=True)
     tasks.sort(key=lambda t: (t['status'] not in ACTIVE, t['target']))
     return dict(time=datetime.now(timezone.utc).isoformat(), tasks=tasks,
                 counts=dict(Counter(t['status'] for t in tasks)), tiers=tiers,
-                attempts=attempts[-200:][::-1], events=events[:100],
-                attempt_count=len(attempts), coverage=coverage, hand_matches=hand, progress=progress, activity=activity, truncated=truncated, warnings=warnings)
+                attempts=attempts[::-1], events=events[:100],
+                attempt_count=len(rows), coverage=coverage, hand_matches=hand, progress=progress, activity=activity, truncated=truncated, warnings=warnings)
 
 
 redact = match_runs.redact
@@ -133,7 +190,8 @@ def exists(path):
 def target_detail(target, root=ROOT):
     """Chronological attempts and an evidence-availability summary for one target.
     Paths, tokens, raw manifests and nested recovery records are never returned."""
-    rows, _, _ = read_rows(root / 'try/matching/attempts.jsonl', strict=False, max_bytes=16 * 1024 * 1024)
+    log = root / 'try/matching/attempts.jsonl'
+    rows, _, windowed = log_cache(log).read(log)  # same window as /api/status
     mine = [r for r in rows if r.get('target') == target]
     try:
         task = json.loads((root / 'try/matching/queue.json').read_text())['tasks'].get(target)
@@ -169,13 +227,34 @@ def target_detail(target, root=ROOT):
                 models=sorted({str(t['model']) for t in counted if t.get('model')}),
                 attempts=len(counted), known_cost=len(known_cost), cost_usd=round(sum(known_cost), 6),
                 unknown_cost=len(counted) - len(known_cost),
-                timeline=timeline[-300:], truncated=len(timeline) > 300,
+                timeline=timeline[-300:], truncated=len(timeline) > 300, log_windowed=windowed,
                 reasons=reasons, commits=commits, evidence=evidence)
 
 
 def handler(root=ROOT):
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
+            # R33: loopback viewer only; refuse other Host names (DNS rebinding) and cross-site Origins.
+            port = self.server.server_address[1]
+            allowed = {f'127.0.0.1:{port}', f'localhost:{port}'}
+            origin = self.headers.get('Origin')
+            if self.headers.get('Host') not in allowed or (origin and origin.split('//', 1)[-1] not in allowed):
+                self.send_error(403)
+                return
+            try:
+                self.respond()
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+            except Exception as error:  # noqa: BLE001 - keep the server up; the page keeps its last data
+                body = json.dumps(dict(error=type(error).__name__)).encode()
+                self.send_response(503)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Cache-Control', 'no-store')
+                self.send_header('Content-Length', str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+        def respond(self):
             path = urlsplit(self.path).path
             if path == '/api/status':
                 query = parse_qs(urlsplit(self.path).query)

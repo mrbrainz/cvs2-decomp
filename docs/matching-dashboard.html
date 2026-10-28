@@ -140,13 +140,17 @@ function activity(){const a=state.activity;if(!a)return;
   setHtml($('parked'),a.parked.map(p=>`<div class="event">${esc(p.target)}<small>${esc(when(p.time))} · ${esc(p.reason||'reason not recorded')}</small></div>`).join('')||'<div class="empty">No parked targets.</div>');}
 function status(){const c=$('connection');let text,cls;
   if(paused){text='Paused · not fetching; showing snapshot from '+(lastOk?lastOk.toLocaleTimeString():'—');cls='state-paused';}
-  else if(failures){text=`Disconnected since ${downSince.toLocaleTimeString()} · ${failures} failed ${failures>1?'retries':'retry'} · retrying every 3 s`;cls='state-down';}
+  else if(failures){text=`Disconnected since ${downSince.toLocaleTimeString()} · ${failures} failed ${failures>1?'retries':'retry'} · retrying every ${Math.min(30,3*2**Math.min(failures-1,4))} s`;cls='state-down';}
   else if(lastOk){text='● Live · local telemetry';cls='state-live';}else{text='Connecting…';cls='state-live';}
   if(c.textContent!==text)c.textContent=text;c.className=cls;
   $('updated').textContent=lastOk?'Data from '+lastOk.toLocaleTimeString()+' ('+ago((Date.now()-lastOk)/1000)+')':'No data yet';}
-async function refresh(){if(paused)return;try{const r=await fetch('/api/status?'+new URLSearchParams({range:$('range').value,run:$('run').value||saved.run||''}),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(paused)return;render(d);lastOk=new Date();failures=0;downSince=null;}
+let inflight=false,timer=null;
+// R33: one request at a time; back off 3→6→12→30 s on failure; no polling while hidden or paused.
+function schedule(){clearTimeout(timer);if(paused||document.hidden)return;timer=setTimeout(refresh,failures?Math.min(30000,3000*2**Math.min(failures-1,4)):3000);}
+async function refresh(){if(paused||inflight)return;inflight=true;try{const r=await fetch('/api/status?'+new URLSearchParams({range:$('range').value,run:$('run').value||saved.run||''}),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(paused)return;render(d);lastOk=new Date();failures=0;downSince=null;}
   catch(e){if(!failures)downSince=new Date();failures++;$('notice').textContent='Latest refresh failed ('+e.message+'). Data shown is from the last successful refresh'+(lastOk?' at '+lastOk.toLocaleTimeString():'')+' and may be stale. Is the launcher Terminal still open?';}
-  status();}
+  finally{inflight=false;}
+  status();schedule();}
 $('search').value=saved.search||'';$('hsearch').value=saved.hsearch||'';$('range').value=saved.range||'all';$('range').onchange=$('run').onchange=()=>{saved.run=$('run').value;persist();refresh();};$('hfilter').value=saved.hfilter||'';$('hsearch').oninput=$('hfilter').onchange=()=>{persist();hand();};
 $('sort').value=saved.sort||'active';$('search').oninput=$('tu').onchange=$('tier').onchange=$('sort').onchange=()=>{persist();rows();};$('filter').onchange=()=>{persist();rows();};
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume refresh':'Pause refresh';$('pause').setAttribute('aria-pressed',String(paused));status();if(!paused)refresh();};
@@ -157,5 +161,6 @@ for(const id of ['targets','attempts','workers']){const body=$(id);
     if(next){e.preventDefault();roving(body,next);next.focus();}
     else if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect(row.dataset.target,true);}};}
 function roving(body,row){for(const r of body.querySelectorAll('tr[data-target]'))r.tabIndex=r===row?0:-1;}
-refresh();setInterval(refresh,3000);setInterval(status,1000);
+refresh();setInterval(status,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!paused)refresh();else clearTimeout(timer);});
 </script></html>
