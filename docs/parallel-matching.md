@@ -1,5 +1,8 @@
 # Parallel matching operating manual
 
+For a read-only live view, run `python3 tools/match_dashboard.py` and open
+http://127.0.0.1:8765. See [dashboard details](matching-dashboard.md).
+
 
 The shared queue replaces the fixed two-worker assignment procedure.
 Use the **main checkout** in both applications. `tools/matching.py` automatically
