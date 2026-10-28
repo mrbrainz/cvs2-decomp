@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Matching Roadmap</title>
+<title>Backlogs</title>
 <style>
 :root { --bg:#f4f5f7; --col:#ebecf0; --card:#fff; --fg:#172b4d; --muted:#5e6c84; --line:#dfe1e6; }
 @media (prefers-color-scheme: dark) { :root { --bg:#1d2125; --col:#22272b; --card:#2c333a; --fg:#dee4ea; --muted:#9fadbc; --line:#38414a; } }
@@ -23,27 +23,32 @@ h1 { font-size:18px; margin:0; }
 .details { display:none; font-size:12px; color:var(--muted); margin-top:6px; }
 .card.open .details { display:block; }
 .details b { color:var(--fg); }
-#err { padding:16px; }
+.tabs { display:flex; gap:4px; }
+.tabs button { font:inherit; font-size:12px; border:1px solid var(--line); background:var(--card); color:var(--fg); border-radius:4px; padding:3px 10px; cursor:pointer; }
+.tabs button[aria-pressed=true] { background:var(--fg); color:var(--bg); }
 </style>
 </head>
 <body>
 <header>
+  <div class="tabs" id="tabs"></div>
   <h1 id="title">Matching roadmap</h1>
   <span class="meta" id="meta"></span>
   <div class="legend" id="legend"></div>
 </header>
 <div class="board" id="board"></div>
-<div id="err"></div>
+<!-- One script per backlog; each adds itself to window.BACKLOGS (tab order = script order). -->
+<script src="matching-roadmap.js"></script>
+<script src="tech-debt.js"></script>
 <script>
 const COLORS = ["#4c9aff","#57d9a3","#ffab00","#ff7452","#998dd9","#00b8d9","#f99cdb"];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 function render(d) {
   document.getElementById("title").textContent = d.title;
-  const pts = { XS:0.5, S:1, M:3 };
+  const pts = { XS:0.5, S:1, M:3, L:5, XL:10 };
   const total = d.activities.reduce((n,a) => n + (pts[a.size]||0), 0);
   document.getElementById("meta").textContent =
-    `Updated ${d.updated} · baseline ${d.baseline} · ${d.activities.length} activities · ~${total} days`;
+    `Updated ${d.updated} · baseline ${d.baseline} · ${d.activities.length} items · ~${total} days`;
   const phaseColor = {}, phaseName = {};
   d.phases.forEach((p,i) => { phaseColor[p.id] = COLORS[i % COLORS.length]; phaseName[p.id] = p.name; });
   document.getElementById("legend").innerHTML =
@@ -56,18 +61,29 @@ function render(d) {
       items.map(a => `<div class="card" style="--phase:${phaseColor[a.phase]}">
         <div class="top"><span>#${a.order} · ${esc(a.id)} · ${esc(phaseName[a.phase])}</span><span class="size">${esc(a.size)}</span></div>
         <div class="title">${esc(a.title)}</div>
-        <div class="details"><p>${esc(a.description)}</p><p><b>Done when:</b> ${esc(a.done_when)}</p>
-        <p><b>Depends on:</b> ${a.depends.length ? a.depends.map(esc).join(", ") : "none"}</p></div></div>`).join("") +
+        <div class="details"><p>${esc(a.description)}</p>
+        ${a.done_when ? `<p><b>Done when:</b> ${esc(a.done_when)}</p>` : ""}
+        ${extra(a)}
+        ${a.depends && a.depends.length ? `<p><b>Depends on:</b> ${a.depends.map(esc).join(", ")}</p>` : ""}</div></div>`).join("") +
       `</div>`;
   }).join("");
   board.onclick = e => { const c = e.target.closest(".card"); if (c) c.classList.toggle("open"); };
 }
 
-fetch("matching-roadmap.json").then(r => r.json()).then(render).catch(() => {
-  document.getElementById("err").innerHTML =
-    'Could not load matching-roadmap.json. Serve the folder (<code>python3 -m http.server -d docs</code>) or pick the file: <input type="file" accept=".json" id="f">';
-  document.getElementById("f").onchange = e => e.target.files[0].text().then(t => { document.getElementById("err").innerHTML = ""; render(JSON.parse(t)); });
-});
+const EXTRA = [["category","Category"],["value_gain","Value gain"],["severity","Raised as"],["origin","Origin"],["note","Status note"]];
+const extra = a => EXTRA.filter(([k]) => a[k]).map(([k,l]) => `<p><b>${l}:</b> ${esc(a[k])}</p>`).join("");
+
+const BACKLOGS = window.BACKLOGS || {};
+function show(key) {
+  const keys = Object.keys(BACKLOGS);
+  if (!BACKLOGS[key]) key = keys[0];
+  document.getElementById("tabs").innerHTML = keys.map(k =>
+    `<button data-k="${k}" aria-pressed="${k === key}">${esc(BACKLOGS[k].name)}</button>`).join("");
+  if (key) render(BACKLOGS[key].data);
+}
+document.getElementById("tabs").onclick = e => { const b = e.target.closest("button"); if (b) location.hash = b.dataset.k; };
+addEventListener("hashchange", () => show(location.hash.slice(1)));
+show(location.hash.slice(1));
 </script>
 </body>
 </html>
