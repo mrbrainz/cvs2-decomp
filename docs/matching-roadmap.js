@@ -69,24 +69,6 @@
     "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
    },
    {
-    "id": "R33",
-    "order": 34,
-    "phase": "P8",
-    "title": "Dashboard: resilient polling and bounded data access",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.md",
-     "tools/match_dashboard.py",
-     "docs/matching-dashboard.html",
-     "tools/test_match_dashboard.py"
-    ],
-    "description": "Make malformed/unexpected queue and attempt data fail gracefully without blanking the page or crashing a handler. Bound history payloads and support pagination/incremental or cached log reads with explicit retention/window semantics. Handle log growth, truncation/rotation and queue replacement; prevent overlapping requests, back off on failure and reduce work for hidden/paused tabs. Keep loopback binding and restrict accepted host/origin behaviour as appropriate for a local viewer.",
-    "done_when": "Offline cases cover wrong field types, partial append, malformed queue, replacement, log rotation and histories beyond a representative large fixture; handlers remain responsive with bounded payload/read costs; the UI retains the last good data with a clear stale indicator; HTTP routes remain read-only and expose no secrets."
-   },
-   {
     "id": "R34",
     "order": 35,
     "phase": "P8",
@@ -149,6 +131,7 @@
    "R30",
    "R31",
    "R32",
+   "R33",
    "R35"
   ]
  },

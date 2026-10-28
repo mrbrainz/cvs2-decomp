@@ -488,6 +488,25 @@
   "done_when": "A near-miss target can be found, sorted and inspected from first attempt to latest result and commit where present; best and latest scores are distinct; missing evidence is explicit; keyboard interaction works and HTTP boundary tests prove repository/scratch files and secrets remain inaccessible."
  },
  {
+  "id": "R33",
+  "order": 34,
+  "phase": "P8",
+  "title": "Dashboard: resilient polling and bounded data access",
+  "size": "M",
+  "status": "Done",
+  "note": "2026-10-28 Claude Opus 5.5: per-record degradation (malformed tasks/rows skipped with warnings, list/dict/NaN coerced, guarded panels); match_telemetry.LogCache incremental reads with held partial line and full reread on rotation/truncation/replacement, 4 MiB sliding window shared with /api/target; bounded payloads (50 history/task + history_total, 100 events, 200 attempts, 300 timeline); Host/Origin 403 guard, 503 JSON on handler errors, GET only; page single-flight polling, backoff 3→30 s keeping last good data, hidden-tab/pause stop. 188 offline tests incl. 3,000×400 queue and 10 MB log; browser-checked backoff with server stopped.",
+  "depends": [],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.md",
+   "tools/match_dashboard.py",
+   "docs/matching-dashboard.html",
+   "tools/test_match_dashboard.py"
+  ],
+  "description": "Make malformed/unexpected queue and attempt data fail gracefully without blanking the page or crashing a handler. Bound history payloads and support pagination/incremental or cached log reads with explicit retention/window semantics. Handle log growth, truncation/rotation and queue replacement; prevent overlapping requests, back off on failure and reduce work for hidden/paused tabs. Keep loopback binding and restrict accepted host/origin behaviour as appropriate for a local viewer.",
+  "done_when": "Offline cases cover wrong field types, partial append, malformed queue, replacement, log rotation and histories beyond a representative large fixture; handlers remain responsive with bounded payload/read costs; the UI retains the last good data with a clear stale indicator; HTTP routes remain read-only and expose no secrets."
+ },
+ {
   "id": "R35",
   "order": 36,
   "phase": "P8",
