@@ -124,6 +124,46 @@ MATCH is submitted with `--tier tier0` and never reaches a model; every tier-0
 result is logged to attempts.jsonl as `tier="tier0"`, cost 0. `reopen` returns a `rejected`
 task to `available` with a history note.
 
+R10 is opt-in: `match_daemon.py run --cheap-tier` selects Haiku after tier 0,
+with no automatic stronger-model fallback (the `--backend` option is ignored
+in this mode). `TIER_POLICY` in `tools/match_daemon.py` configures a maximum
+of 8 diff lines, 3 calls per target (or fewer via `--attempts`), and a Claude
+CLI `--max-budget-usd` of $0.10 per call. Tier 0 is required. Targets without
+a compiling draft, with larger diffs, or classified as target-only paddub
+skip the model; retained CPU drafts may still be submitted as non-MATCH.
+A missing draft releases the claim. The tier-0 draft seeds the cheap loop,
+which keeps its best result. Integration and batching use the same gates above.
+
+Threshold evidence: the R09 ten-target sample (`try/s89_tier0.log`) scored
+1, 1, 2, 2, 3, 6, 8, 13, 17, and no draft. Eight lines includes seven small
+misses while excluding the two larger misses and missing draft. Parking the
+two paddub cases leaves this proposed pilot, all available at s90:
+
+| Target | Recorded diff lines |
+|---|---:|
+| em_190AB0/fog_set_stage | 6 |
+| exbs/exbs_set00 | 3 |
+| hr/hr_scr_ok_check | 8 |
+| lobby/Acc_PubGraphHeader | 2 |
+| pl_2960A0/pl_suki_move | 2 |
+
+Pilot approval is pending; no R10 model calls have run. Maximum 15 calls,
+$0.30 configured budget per target, $1.50 across the pilot. The call count
+is enforced locally. The dollar limit is delegated to Claude CLI and can
+overshoot within a response; it is not a strict billing ceiling. `--max-usd`
+still stops only between targets. Re-score eligibility after tier 0 at run time.
+Do not start paid calls without approval, and do not resume the twin sweep.
+
+`python3 tools/match_daemon.py report [--log PATH]` reads attempts.jsonl and
+prints candidate match rates per attempt and per distinct target, known cost,
+and count of records with unknown cost. Cheap calls are logged individually
+as `tier=cheap`, `outcome=model-match|model-fail`; subsequent submission
+summaries are excluded, as are duplicate tier-0 submission summaries. Older
+backend-named tiers contain submission-level records, so their attempt rates
+are not directly comparable to the new per-call cheap rate. These are compile
+candidate rates, not full-build integration rates. Malformed JSON fails with
+a line number. An empty/missing log yields `{}`; absent tiers have no data.
+
 The runner acquires the exclusive context/integration lock (workers hold shared
 locks), checks clean matching inputs, rebuilds/verifies the baseline, re-scores
 against the current TU, applies exactly one replacement, then requires ninja,

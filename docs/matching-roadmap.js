@@ -171,14 +171,15 @@
    "phase": "P3",
    "title": "Cheap-model tier",
    "size": "S",
-   "status": "Backlog",
+   "status": "Done",
    "depends": [
     "R06",
     "R07",
     "R09"
    ],
    "description": "Haiku / mini GPT with 3-attempt cap for small diffs.",
-   "done_when": "Tier policy in config; per-tier match rate reported."
+   "done_when": "Tier policy in config; per-tier match rate reported.",
+   "notes": "s90 (84f760e): opt-in --cheap-tier, TIER_POLICY dict: Haiku, 1-8 diff lines, max 3 calls, CLI budget $0.10/call, parked target-only paddub excluded, no escalation. R09 scores 1,1,2,2,3,6,8,13,17,None justify 8-line cutoff; excluding paddub leaves five proposed pilot targets. report reads attempts.jsonl: per-call and distinct-target candidate match rates, known cost/unknown-cost count; duplicate summaries excluded. Offline tests matching 26, daemon 18, automatch 9 pass; ninja byte-identical, coverage OK; 6547 -> 6547 INCLUDE_ASM. No R10 model spend, pilot pending approval (15 calls, $1.50 configured CLI budget; response-level overshoot possible). See docs/parallel-matching.md for targets and limitations."
   },
   {
    "id": "R11",
