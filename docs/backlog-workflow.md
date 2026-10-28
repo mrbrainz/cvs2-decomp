@@ -1,0 +1,23 @@
+# Backlog and history reading
+
+Start with CONTEXT.md, then only the relevant active backlog. Do not load completed-ticket or history archives by default.
+
+## Select and inspect work
+
+- `node tools/backlog.mjs list` lists all active tickets concisely; add `matching`, `tech-debt`, `port` or `research` to narrow it.
+- `node tools/backlog.mjs show R15` prints one full ticket, including archived tickets.
+- Select the lowest-order Ready item whose dependencies are Done, then check its ownership row in CONTEXT.md. The list command reports dependencies, not ownership availability.
+- Active backlog `completed_ids` arrays resolve Done dependencies without reading archives. Closed Won't fix tickets are archived but do not count as Done.
+- Read only the selected ticket's references. Historical context is optional, retrieved by ID or date.
+
+## Complete work
+
+Set the active ticket's status to Done and add a dated completion note, including validation, commit references and limitations. Run `node tools/backlog.mjs sync` to move closed tickets into `docs/archive/*-done.js` and regenerate completed IDs. Run `node tools/backlog.mjs check` before committing; it checks duplicate IDs and missing dependencies across active and archived tickets. IDs and order values remain unchanged. To reopen a ticket, move its full record back into its active file, change its status, and sync.
+
+The board opens with active work. Show completed loads the selected backlog's archive on demand, including when opened directly from Finder. Hide completed restores the active view. The same control includes Won't fix tickets.
+
+## History
+
+`docs/HISTORY.md` is an index plus current handoffs. Its old contents are preserved verbatim across the linked dated `docs/archive/history-*.md` files. Some legacy snapshots contain old Next lists; these are historical evidence, not the current work queue. Numeric filename suffixes preserve original ordering for recurring dates.
+
+Continue appending new handoffs to HISTORY.md; existing daemon handoff output needs no change. Periodically move older entries into dated archives and link them from the index. Keep original text and chronological order; do not convert sessions into tickets or duplicate their full text into ticket records. Search narrowly with `rg -n 'session or ticket' docs/archive/history-*.md` and read only the relevant section.

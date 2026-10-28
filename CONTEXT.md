@@ -1,6 +1,6 @@
 # CONTEXT.md — rules + current state (all tools/agents)
 
-Keep this file short: rules and current state only. Session detail goes in docs/HISTORY.md, findings in NOTES.md / docs/.
+Keep this file short: rules and current state only. Recent handoffs and history index: docs/HISTORY.md; older detail: dated docs/archive/history-*.md (read only when relevant). Findings: NOTES.md / docs/.
 
 ## Start
 1. Read the area doc you need: NOTES.md (build/compiler/splat/automatch), docs/mechanics.md, docs/chardata.md, docs/assets.md, port/README.md + FLIB.md + READINESS.md, docs/TECH_DEBT.md.
@@ -17,13 +17,14 @@ Study decomp of **Capcom vs. SNK 2 (PS2, SLUS-20246)** from the user's disc. Aim
 - Port: static recomp boots to groove/char/ratio select (s84r4, READINESS 7.6); render unchecked; slice tests 10,312/10,312; no full frame.
 - Port 3D: dequeue 0x123CEC→0x123CF0 verified (s83c); insertion semantics UNVERIFIED (FLIB).
 - Roadmap: docs/matching-roadmap.js (board: docs/backlogs.html); R01–R06 done (attempt log, classifier, value seed, bundle, C-only loop, Claude backend); R07 Codex, R08 daemon `run` (first auto match d5d5691), R25 twins, R16 stop conditions done; R20 batching done; R09 tier 0 done (hit 0/10 on dry run); twin sweep 11/85 (resume line 6 of try/s87_twins_resume.txt, use --batch); R10 opt-in cheap tier + report done (s90; pilot declined); R11 strong/parking, R12 lessons, R13 backend pool done offline (s90b); R14 opt-in serial cross-vendor retry done offline (s90c); R15 awaits approved attempt data; R18 OpenAI per-call dispatch cap done offline (s90e; unknown Codex costs block capped calls); R19 automatic run handoff done offline (s90f; HISTORY append requires claimed Docs owner); R22 MCP server done (s90g implementation; s90h isolated real Claude/Codex CLI acceptance passed with fake scorer; R23 setup separate).
-- Last updated 2026-10-28 (Docs: separate Backlog ownership; board ticket ID chips and hidden priority numbers; HISTORY).
+- Last updated 2026-10-28 (Docs: active-only backlogs, lazy completed archives, compact ticket CLI and dated history archives; HISTORY).
 
 ## Next (to-dos live in backlogs, not here)
-Open docs/backlogs.html (tabs) or read the data files directly. Pick the lowest-order `Ready` item whose depends are Done and whose `row` is free; read only its `read` refs; on finish set status Done + dated `note`.
+Open docs/backlogs.html (tabs) or read the data files directly. Pick the lowest-order `Ready` item whose depends are Done and whose `row` is free; read only its `read` refs; on finish set status Done + dated `note`, then run `node tools/backlog.mjs sync`.
 - docs/port-backlog.js (P*): recomp to a fight, picture, sound/input, accuracy, native slice, Port 3D.
 - docs/research-backlog.js (D*): hand-match targets, runtime RE (pcsx2 MCP), mechanics follow-ups, PLW cleanup.
 - docs/matching-roadmap.js (R*): matching tooling. docs/tech-debt.js (TD-*): tech debt.
+Active files contain only unfinished work plus compact `completed_ids` for dependency checks. Use `node tools/backlog.mjs list [matching|tech-debt|port|research]` for a compact list, or `node tools/backlog.mjs show ID` for one active/archived ticket. Listing does not check ownership: check the table before claiming work. Do not read completed archives by default. Full closed tickets: docs/archive/*-done.js; board loads them only via Show completed. `sync` moves Done/Won't fix tickets to archives, regenerates completed IDs and validates IDs/dependencies; `check` verifies without writing. Won't fix does not satisfy Done dependencies. See docs/backlog-workflow.md.
 New to-dos go into the right file as an item (id, order, phase, size, status, depends, row, read, title, description, done_when), not into Next or HISTORY "Next:" lines alone.
 
 ## Token budget (limits are shared by all sessions)
@@ -38,8 +39,8 @@ New to-dos go into the right file as an item (id, order, phase, size, status, de
 ## Ownership (one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | CONTEXT.md, docs/parallel-matching.md, docs/HISTORY.md, docs/TECH_DEBT.md | Codex/archive 2026-10-28 | claimed |
-| Backlog | Board and ticket data | docs/backlogs.html, docs/port-backlog.js, docs/research-backlog.js, docs/matching-roadmap.js, docs/tech-debt.js | Codex/archive 2026-10-28 | claimed |
+| Docs | Operating manual | CONTEXT.md, docs/parallel-matching.md, docs/HISTORY.md, docs/archive/history-*.md, docs/TECH_DEBT.md | – | free |
+| Backlog | Board and ticket data | docs/backlogs.html, docs/port-backlog.js, docs/research-backlog.js, docs/matching-roadmap.js, docs/tech-debt.js, docs/archive/*-done.js, docs/backlog-workflow.md, tools/backlog.mjs | – | free |
 | Match | Live dashboard | tools/match_dashboard.py, tools/test_match_dashboard.py, docs/matching-dashboard.* | – | free |
 | Match | Matching / automatch | src/*.c, tools/{matching,test_matching,automatch,match_worker,cmpfn,tucmp,test_match_isolation,failfix,plw_fields,gen_struct,fix_call_args,fix_uninit_args,match_supervisor,test_match_supervisor,match_results,test_match_results,permute_splice,permute,permute_batch}.py, try/am_bulk.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (coordinator only) |

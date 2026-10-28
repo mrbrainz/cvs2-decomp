@@ -2,14 +2,14 @@
 
 One list of known tech debt for the whole codebase (tools/, src/, include/, port/, docs/).
 Items come from code reviews, sessions and handoffs. The register itself is
-**docs/tech-debt.js** (a JS file: one entry per item in `data.activities`); view it in
+**docs/tech-debt.js** (active entries in `data.activities`, compact Done IDs in `data.completed_ids`). Full closed entries live in **docs/archive/tech-debt-done.js** and are loaded only via Show completed; view it in
 docs/backlogs.html#tech-debt (open the file directly; no server or build step). We prioritise by **Value gain** against
 **Effort**, then do the work in small committed milestones.
 
 ## How to work with this file
 
 **Adding items**
-- Add an entry to `activities` in docs/tech-debt.js, field names below. Never reuse or renumber IDs: take the next free `TD-NNN`.
+- Add an entry to `activities` in docs/tech-debt.js, field names below. Never reuse or renumber IDs: check active and archived IDs (including Won't fix) before taking the next free `TD-NNN`.
 - `title` (**File / folder**): repo-relative path(s), with `:line` when it pins one spot (line numbers drift;
   the item text must still identify the code without them).
 - `description` (**Item**): what is wrong and what "done" looks like, in one or two sentences.
@@ -24,6 +24,8 @@ docs/backlogs.html#tech-debt (open the file directly; no server or build step). 
   B2 XS (16-57), B3 S/M (58+); `depends` = list of IDs.
 - Check for a duplicate first; merge into the existing entry instead of adding a second one.
 - Debt that is just "not matched yet" is not tech debt (that's INCLUDE_ASM / STATUS.md).
+
+Run `node tools/backlog.mjs sync` after closing tickets, then `node tools/backlog.mjs check`. See docs/backlog-workflow.md for compact listing, single-ticket reads and archive maintenance.
 
 **Doing items**
 - Claim the matching **Ownership** row in CONTEXT.md before editing the files (same rules as

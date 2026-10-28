@@ -36,6 +36,8 @@ h1 { font-size:18px; margin:0; }
   <h1 id="title">Matching roadmap</h1>
   <span class="meta" id="meta"></span>
   <div class="legend" id="legend"></div>
+  <button id="archive-toggle" type="button" aria-pressed="false">Show completed</button>
+  <span class="meta" id="archive-status" role="status"></span>
 </header>
 <div class="board" id="board"></div>
 <!-- One script per backlog; each adds itself to window.BACKLOGS (tab order = script order). -->
@@ -47,6 +49,20 @@ h1 { font-size:18px; margin:0; }
 const COLORS = ["#4c9aff","#57d9a3","#ffab00","#ff7452","#998dd9","#00b8d9","#f99cdb"];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
+let showCompleted = false;
+const archiveLoads = new Map();
+function loadArchive(key) {
+  if (!archiveLoads.has(key)) {
+    archiveLoads.set(key, new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = BACKLOGS[key].archive;
+      script.onload = resolve;
+      script.onerror = () => { script.remove(); archiveLoads.delete(key); reject(new Error("Could not load completed tickets. Try again.")); };
+      document.head.appendChild(script);
+    }));
+  }
+  return archiveLoads.get(key);
+}
 function render(d) {
   document.getElementById("title").textContent = d.title;
   const pts = { XS:0.5, S:1, M:3, L:5, XL:10 };
@@ -59,7 +75,7 @@ function render(d) {
     d.phases.map(p => `<span style="color:${phaseColor[p.id]}">■</span><span>${esc(p.id)} ${esc(p.name)}</span>`).join("") +
     " · " + Object.entries(d.sizes).map(([k,v]) => `${k} ${esc(v)}`).join(" · ");
   const board = document.getElementById("board");
-  board.innerHTML = d.columns.map(c => {
+  board.innerHTML = d.columns.filter(c => showCompleted || !["Done", "Won't fix"].includes(c)).map(c => {
     const items = d.activities.filter(a => a.status === c).sort((a,b) => a.order - b.order);
     return `<div class="col"><h2><span>${esc(c)}</span><span>${items.length}</span></h2>` +
       items.map(a => `<div class="card" style="--phase:${phaseColor[a.phase]}">
@@ -74,7 +90,7 @@ function render(d) {
   board.onclick = e => { const c = e.target.closest(".card"); if (c) c.classList.toggle("open"); };
 }
 
-const EXTRA = [["row","Ownership row"],["read","Read first"],["category","Category"],["value_gain","Value gain"],["severity","Raised as"],["origin","Origin"],["note","Status note"]];
+const EXTRA = [["row","Ownership row"],["read","Read first"],["category","Category"],["value_gain","Value gain"],["severity","Raised as"],["origin","Origin"],["note","Status note"],["notes","Completion notes"]];
 const extra = a => EXTRA.filter(([k]) => a[k]).map(([k,l]) => `<p><b>${l}:</b> ${esc(a[k])}</p>`).join("");
 
 const BACKLOGS = window.BACKLOGS || {};
@@ -83,10 +99,32 @@ function show(key) {
   if (!BACKLOGS[key]) key = keys[0];
   document.getElementById("tabs").innerHTML = keys.map(k =>
     `<button data-k="${k}" aria-pressed="${k === key}">${esc(BACKLOGS[k].name)}</button>`).join("");
-  if (key) render(BACKLOGS[key].data);
+  if (key) {
+    const original = BACKLOGS[key].data;
+    const archived = showCompleted ? (window.BACKLOG_ARCHIVES?.[key] || []) : [];
+    render({...original, activities: [...original.activities, ...archived]});
+    document.getElementById("archive-toggle").textContent = showCompleted ? "Hide completed" : "Show completed";
+    document.getElementById("archive-toggle").setAttribute("aria-pressed", String(showCompleted));
+  }
 }
 document.getElementById("tabs").onclick = e => { const b = e.target.closest("button"); if (b) location.hash = b.dataset.k; };
-addEventListener("hashchange", () => show(location.hash.slice(1)));
+async function refresh() {
+  const key = BACKLOGS[location.hash.slice(1)] ? location.hash.slice(1) : Object.keys(BACKLOGS)[0];
+  const status = document.getElementById("archive-status");
+  status.textContent = showCompleted ? "Loading completed tickets…" : "";
+  show(key);
+  if (showCompleted) {
+    try {
+      await loadArchive(key);
+      if (key === (BACKLOGS[location.hash.slice(1)] ? location.hash.slice(1) : Object.keys(BACKLOGS)[0]) && showCompleted) {
+        status.textContent = "";
+        show(key);
+      }
+    } catch (error) { if (showCompleted) status.textContent = error.message; }
+  }
+}
+document.getElementById("archive-toggle").onclick = () => { showCompleted = !showCompleted; refresh(); };
+addEventListener("hashchange", refresh);
 show(location.hash.slice(1));
 </script>
 </body>
