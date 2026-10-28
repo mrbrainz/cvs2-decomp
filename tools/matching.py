@@ -17,7 +17,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = re.compile(r'\w+/\w+\Z')
-# Library code candidates.py --game misses: CRI SVM/SRD/DTR/DTX, Sony SIF, newlib/libgcc.
+# Library code candidates.py --game misses: CRI ADX/SVM/SRD/DTR/DTX, Sony SIF, newlib/libgcc.
 # Mixed TUs (svm.c holds game dc13_mv*, adns.c) are filtered by name only.
 SDK_TUS = {'srd', 'dtr', 'dtx', 'lf', 'request', 'supplement', 'init_11A580', 'pack', 'sprintf', 'kputchar'}
 SDK_FN = re.compile(r'(SVM_|svm_|SRD_|srd_|DTR_|dtr_|DTX_|dtx_|ADNS_|_?sce[A-Z_])')
@@ -29,7 +29,7 @@ def unmatchable(target):
     asm = ROOT / 'asm/nonmatchings' / (target + '.s')
     if asm.is_file() and asm.read_text(errors='replace').startswith('/* Handwritten function */'):
         return 'handwritten asm'
-    if tu in SDK_TUS or SDK_FN.match(fn):
+    if tu in SDK_TUS or tu.startswith('adx') or SDK_FN.match(fn):
         return 'SDK/library code (stays asm, CONTEXT open decision)'
     src = ROOT / 'src' / (tu + '.c')
     if src.is_file() and not re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', src.read_text()):
@@ -402,6 +402,8 @@ def main():
     p = sub.add_parser('seed'); p.add_argument('targets', nargs='*'); p.add_argument('--limit', type=int, default=30)
     p.add_argument('--order', choices=('size', 'value'), default='size', help='size: shortest first (candidates.py); value: tools/match_classify.py rank')
     p = sub.add_parser('status'); p.add_argument('--target')
+    p = sub.add_parser('bundle', help='bounded prompt bundle for one target (tools/match_bundle.py)')
+    p.add_argument('target'); p.add_argument('--draft'); p.add_argument('--max-chars', type=int, default=8000)
     p = sub.add_parser('claim'); p.add_argument('--owner', required=True)
     p.add_argument('--supervisor', action='store_true', help='skip targets already assigned with unchanged inputs/hypothesis')
     p.add_argument('--retry-reason', default='', help='new, explicit hypothesis; permits one assignment per input version')
@@ -447,6 +449,9 @@ def main():
             if reason := unmatchable(t):
                 raise ValueError(t + ': ' + reason)
         q.add(targets); print('Seeded', len(targets), 'targets')
+    elif a.cmd == 'bundle':
+        from match_bundle import bundle
+        sys.stdout.write(bundle(a.target, a.draft, a.max_chars))
     elif a.cmd == 'status':
         with q.state() as s:
             if a.target:

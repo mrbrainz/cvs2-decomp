@@ -88,11 +88,11 @@
    "phase": "P2",
    "title": "Target bundle builder",
    "size": "M",
-   "status": "In progress",
+   "status": "Done",
    "depends": [
     "R01"
    ],
-   "description": "One call returns asm, m2c draft, relevant declarations, compiler-quirk notes and last best diff, capped at ~2k tokens.",
+   "description": "One call returns asm, m2c draft, relevant declarations, compiler-quirk notes and last best diff, capped at ~2k tokens. Measured 50-700 tokens on 20 ranked targets. Also excludes CRI ADX TUs (427 fns) per CONTEXT.",
    "done_when": "matching.py bundle TU/FN prints a bounded prompt bundle; size tested on 20 targets."
   },
   {
@@ -101,7 +101,7 @@
    "phase": "P2",
    "title": "C-only score loop",
    "size": "M",
-   "status": "Backlog",
+   "status": "In progress",
    "depends": [
     "R04"
    ],
