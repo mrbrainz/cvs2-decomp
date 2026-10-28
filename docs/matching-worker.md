@@ -59,3 +59,22 @@ CLI users must preserve the same assignment/scratch boundaries themselves.
 Finish with one line per assigned target (also name hypotheses tried so later
 workers can avoid repeating them):
 `RESULT TARGET <MATCH|diff=N|blocked> <reason; best draft/manifest path>`
+
+## Coordinator setup (not a worker step)
+
+From a fresh checkout, preview `python3 tools/match_setup.py`, then configure both
+clients with `python3 tools/match_setup.py --apply` when installation is authorized.
+Requires Python 3.11+; `--python /absolute/python3` selects the shared interpreter.
+Setup writes project-local `.mcp.json` and `.codex/config.toml`, pointing at the
+same absolute `tools/match_mcp.py`, and makes `CLAUDE.md` import `AGENTS.md` so both
+clients use the same bounded-worker routing above. No global config, packages,
+permission bypass, model calls or worker launches. Existing unrelated settings
+are preserved; conflicting registrations or custom Claude instructions stop the
+whole preflight before writes. Re-running unchanged setup writes nothing. Review
+the three files before applying; normal client project trust/MCP approval is still
+required. Run clients from the main checkout; a supplied assignment is still
+required. Moving the checkout/interpreter requires manually reconciling the old
+registration before rerunning setup. Local config paths should not be committed.
+
+Configuration references: [Codex MCP](https://developers.openai.com/codex/mcp/)
+and [Claude MCP project scope](https://code.claude.com/docs/en/mcp).

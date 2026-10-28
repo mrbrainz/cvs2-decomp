@@ -96,19 +96,6 @@
     "done_when": "Tokens per match compared vs single-target prompts."
    },
    {
-    "id": "R23",
-    "order": 24,
-    "phase": "P7",
-    "title": "Setup command",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "R22"
-    ],
-    "description": "tools/match_setup.py registers the MCP server and worker instructions for Claude and Codex identically.",
-    "done_when": "Fresh checkout configured with one command."
-   },
-   {
     "id": "R24",
     "order": 25,
     "phase": "P7",
@@ -333,6 +320,7 @@
    "R19",
    "R20",
    "R22",
+   "R23",
    "R25"
   ]
  },

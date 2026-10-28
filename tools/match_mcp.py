@@ -2,7 +2,7 @@
 """Local stdio MCP tools for already-assigned matching targets (R22).
 
 No models, network, integration or claim selection. Register this same command in
-either client; setup automation is R23. stdout contains JSON-RPC messages only.
+either client; preview registration with tools/match_setup.py. stdout contains JSON-RPC messages only.
 """
 import argparse
 import json
