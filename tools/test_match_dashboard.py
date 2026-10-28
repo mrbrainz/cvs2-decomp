@@ -45,12 +45,14 @@ class DashboardTests(unittest.TestCase):
     def test_partial_log_and_duplicate_summaries(self):
         rows = [dict(tier='cheap', outcome='model-match', diff_after='MATCH', cost_usd=None),
                 dict(tier='cheap', outcome='submitted', diff_after='MATCH', cost_usd=5),
-                dict(tier='tier0', outcome='tier0-match', diff_after=0, cost_usd=0),
+                dict(tier='tier0', outcome='match', diff_after=0, cost_usd=0),
                 dict(tier='tier0', outcome='submitted', diff_after='MATCH', cost_usd=0)]
         (self.queue / 'attempts.jsonl').write_text('\n'.join(map(json.dumps, rows))+'\n{"partial":')
         s = snapshot(self.root)
         self.assertEqual(s['attempt_count'], 4)
-        self.assertEqual(s['tiers']['cheap'], dict(attempts=1, matches=1, cost=0, unknown_cost=1))
+        cheap = s['tiers']['cheap']
+        self.assertEqual((cheap['attempts'], cheap['matches'], cheap['cost_usd'], cheap['unknown_cost'],
+                          cheap['summaries']), (1, 1, 0, 1, 1))
         self.assertEqual(s['tiers']['tier0']['attempts'], 1)
         self.assertTrue(any('invalid' in w for w in s['warnings']))
 
@@ -130,6 +132,7 @@ class DashboardTests(unittest.TestCase):
             (root / 'tools').mkdir(parents=True)
             (root / 'docs').mkdir()
             shutil.copy2(source / 'tools/match_dashboard.py', root / 'tools')
+            shutil.copy2(source / 'tools/match_telemetry.py', root / 'tools')
             shutil.copy2(source / 'docs/matching-dashboard.html', root / 'docs')
             shutil.copy2(source / 'Matching Dashboard.command', root)
         def run(root, *args):
@@ -137,7 +140,7 @@ class DashboardTests(unittest.TestCase):
                                   cwd='/', capture_output=True, text=True, timeout=10)
         def start(root, port):
             process = subprocess.Popen([str(root / 'Matching Dashboard.command'), '--port', str(port)],
-                                       cwd='/', env=dict(os.environ, BROWSER='/usr/bin/false'),
+                                       cwd='/', env=dict(os.environ, BROWSER='/usr/bin/true'),  # not false: a failure falls through to the default browser
                                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             processes.append(process)
             deadline = time.monotonic() + 5

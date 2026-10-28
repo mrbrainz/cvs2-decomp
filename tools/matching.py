@@ -2,6 +2,7 @@
 """Shared local queue for Codex/Claude matching. See docs/parallel-matching.md."""
 import argparse
 from contextlib import contextmanager
+import contextvars
 from datetime import datetime, timezone
 import fcntl
 import hashlib
@@ -242,13 +243,18 @@ def reopen(q, a):
 
 
 ATTEMPT_FIELDS = ('time', 'target', 'owner', 'tier', 'model', 'tokens_in', 'tokens_out', 'cost_usd',
-                  'wall_s', 'diff_before', 'diff_after', 'outcome', 'evidence', 'limitations')
+                  'wall_s', 'diff_before', 'diff_after', 'outcome', 'evidence', 'limitations',
+                  'kind', 'run_id', 'attempt_id')
+# R29: one id per target run, shared by its call/cpu records and its matching.py run summary.
+RUN_ID = contextvars.ContextVar('match_run_id', default=None)
 
 
 def log_attempt(q, **rec):
     """Append one scored attempt to attempts.jsonl (schema: docs/matching-attempts.md)."""
     row = {k: rec.get(k) for k in ATTEMPT_FIELDS}
     row['time'] = row['time'] or now()
+    row['attempt_id'] = row['attempt_id'] or uuid.uuid4().hex
+    row['run_id'] = row['run_id'] or RUN_ID.get() or os.environ.get('MATCH_RUN_ID') or row['attempt_id']
     # One O_APPEND write per line keeps concurrent workers from interleaving records.
     fd = os.open(q.path / 'attempts.jsonl', os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
     try:
@@ -306,7 +312,7 @@ def run_task(q, a):
                     task['draft_sha256'] = hashlib.sha256(draft.read_bytes()).hexdigest()
                 task['history'].append({'event': task['status'], 'time': now(),
                                         'manifest': str(manifest_path), 'log': str(run / 'worker.log')})
-            log_attempt(q, target=a.target, owner=a.owner, diff_before=diff_before,
+            log_attempt(q, kind='summary', target=a.target, owner=a.owner, diff_before=diff_before,
                         diff_after=row.get('comparison_result', manifest['smoke']),
                         outcome='submitted' if ready else 'blocked', evidence=str(manifest_path),
                         wall_s=round((datetime.now(timezone.utc) - started).total_seconds(), 1),
@@ -317,7 +323,7 @@ def run_task(q, a):
                 raise ValueError('worker failed; inspect retained log; no candidate accepted')
         except BaseException as exc:
             if 'manifest' not in locals():  # setup/worker crash: no record written above
-                log_attempt(q, target=a.target, owner=a.owner, diff_before=diff_before, outcome='error',
+                log_attempt(q, kind='summary', target=a.target, owner=a.owner, diff_before=diff_before, outcome='error',
                             evidence=str(run / 'worker.log'), limitations=f'{type(exc).__name__}: {exc}',
                             wall_s=round((datetime.now(timezone.utc) - started).total_seconds(), 1),
                             **{k: v for k, v in attempt_meta(a).items() if k != 'limitations'})

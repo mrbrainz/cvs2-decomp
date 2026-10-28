@@ -16,6 +16,19 @@ import match_daemon as d  # noqa: E402
 import matching as m  # noqa: E402
 
 
+def setUpModule():
+    # R29: recorders write via m.default_queue(); never let a test touch the real log.
+    global _queue_dir, _queue_patch
+    _queue_dir = tempfile.TemporaryDirectory()
+    _queue_patch = patch.object(m, 'default_queue', return_value=Path(_queue_dir.name))
+    _queue_patch.start()
+
+
+def tearDownModule():
+    _queue_patch.stop()
+    _queue_dir.cleanup()
+
+
 class Daemon(unittest.TestCase):
     def test_extract_c_rejects_non_c_and_inline_asm(self):
         self.assertEqual(d.extract_c('```c\nint f(void) { return 1; }\n```'), ('int f(void) { return 1; }\n', None))
@@ -219,7 +232,9 @@ class CheapTierTest(unittest.TestCase):
             self.assertEqual(report['cheap']['match_rate'], .5)
             self.assertEqual(report['cheap']['target_match_rate'], 1)
             self.assertEqual(report['cheap']['cost_usd'], .02)
-            self.assertEqual(report['codex']['unknown_cost'], 1)
+            # R29: an outcome-less legacy row is incomplete, visible but not an attempt.
+            self.assertEqual((report['codex']['attempts'], report['codex']['incomplete']), (0, 1))
+            self.assertEqual(report['_coverage']['incomplete'], 2)
             path.write_text('bad json')
             with self.assertRaisesRegex(ValueError, ':1:'):
                 d.tier_report(path)
@@ -810,6 +825,73 @@ class HandoffTest(unittest.TestCase):
                 self.assertEqual(accounting.usage['cost_usd'], None if transport else .1)
             finally:
                 d.RUN_ACCOUNTING.reset(token)
+
+
+class TelemetryConsistencyTest(unittest.TestCase):
+    """R29: every producer's records give the same totals in CLI report and dashboard."""
+    def test_all_producers_agree_between_report_and_dashboard(self):
+        import match_dashboard
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            queue = root / 'try/matching'
+            queue.mkdir(parents=True)
+            q = m.Queue(queue)
+            # Pre-R29 history: serial summary without call records, and an outcome-less row.
+            legacy = [dict(target='old/f', tier='claude-haiku', outcome='submitted', diff_after='MATCH', cost_usd=.08),
+                      dict(target='old/g', tier='codex', diff_after='MATCH', cost_usd=None)]
+            (queue / 'attempts.jsonl').write_text(''.join(json.dumps(r) + '\n' for r in legacy))
+
+            def run(run_id, fn):
+                token = m.RUN_ID.set(run_id)
+                try:
+                    fn()
+                finally:
+                    m.RUN_ID.reset(token)
+
+            def calls(target, tier, model, results, cost=.01):
+                record = d.call_recorder(target, 'daemon', tier, model)
+                for i, score in enumerate(results):
+                    record(dict(wall_s=1, best=5, score=score, tokens_in=None if cost is None else 3,
+                                tokens_out=1, cost_usd=cost))
+                record(dict(stopped='max-openai-usd'))  # cap stop: progress log only
+
+            def summary(target, tier, result):
+                m.log_attempt(q, kind='summary', target=target, owner='daemon', tier=tier,
+                              diff_after=result, outcome='submitted', cost_usd=.02)
+            with patch.object(m, 'default_queue', return_value=queue):
+                run('r1', lambda: (d.log_tier0('a/f', 'daemon', 0, [], 1, 'match'), summary('a/f', 'tier0', 'MATCH')))
+                run('r2', lambda: (d.log_tier0('b/f', 'daemon', 4, [], 1, 'fail'),
+                                   calls('b/f', 'cheap', 'claude-haiku', [3, 0]), summary('b/f', 'cheap', 'MATCH')))
+                run('r3', lambda: (calls('b/f', 'cheap', 'claude-haiku', [0]), summary('b/f', 'cheap', 'MATCH')))
+                run('r4', lambda: (calls('c/f', 'cheap', 'claude-haiku', [4]), calls('c/f', 'strong', 'claude-sonnet', [2]),
+                                   d.park_target('c/f', 'daemon', 2, None, 'no-progress')))
+                run('r5', lambda: (calls('d/f', 'cross-primary', 'codex', [6], cost=None),
+                                   calls('d/f', 'cross-retry', 'claude-sonnet', [0]), summary('d/f', 'cross-retry', 'MATCH')))
+                run('r6', lambda: (calls('e/f', 'codex', 'codex', [1], cost=None), summary('e/f', 'codex', 'diff=1')))
+                run('r7', lambda: summary('f/f', 'cheap-skipped', 'diff=12'))
+                # Manual and supervisor workers: matching.py run summary only (no tier, own run id).
+                m.log_attempt(q, kind='summary', target='g/f', owner='claude-s90', diff_after='diff=3', outcome='blocked')
+            report = d.tier_report(queue / 'attempts.jsonl')
+            snap = match_dashboard.snapshot(root)
+        coverage = report.pop('_coverage')
+        self.assertEqual(report, snap['tiers'])
+        self.assertEqual(coverage, snap['coverage'])
+        self.assertEqual(coverage, dict(records=20, legacy=2, incomplete=1, unlinked_summaries=3))
+        self.assertEqual((report['tier0']['attempts'], report['tier0']['matches'], report['tier0']['summaries']), (2, 1, 1))
+        cheap = report['cheap']
+        self.assertEqual((cheap['attempts'], cheap['matches'], cheap['matched_targets'], cheap['targets'],
+                          cheap['summaries']), (4, 2, 1, 2, 2))
+        self.assertEqual(cheap['cost_usd'], .04)  # summaries' .02 never added
+        self.assertEqual(report['cross-primary']['unknown_cost'], 1)
+        self.assertEqual(report['cross-primary']['unknown_tokens'], 1)
+        self.assertEqual(report['cross-primary']['cost_usd'], 0)
+        self.assertEqual((report['codex']['attempts'], report['codex']['incomplete']), (1, 1))
+        self.assertEqual((report['claude-haiku']['attempts'], report['claude-haiku']['summaries']), (0, 1))
+        self.assertNotIn('parking', report)
+        self.assertEqual(report['unknown']['summaries'], 1)
+        kinds = [a['kind'] for a in snap['attempts']]
+        self.assertEqual(kinds.count('incomplete'), 1)
+        self.assertEqual(kinds.count('park'), 1)
 
 
 if __name__ == '__main__':

@@ -82,10 +82,11 @@ queue is distinguished from "no targets match" (with a Clear filters button).
   integrated nor excluded. This is a display band, not model routing approval.
 - Attempt stream shows the newest 200 records in append order, including call
   and summary records. Older work predating logging may have no attempt rows.
-- Tier performance uses the same call/summary exclusions as
-  `match_daemon.report`. MATCH counts are candidate scores, not integrations.
-  Known recorded costs are summed; null remains unknown. These figures are
-  telemetry, not a provider billing statement. No tokens or costs are inferred.
+- Tier performance and `match_daemon.py report` share tools/match_telemetry.py
+  (docs/matching-attempts.md "Counting"): call/cpu records are attempts, run
+  summaries are listed but not counted, legacy/incomplete/unlinked records are
+  disclosed. MATCH counts are candidate scores, not integrations. Known recorded
+  costs are summed; null remains unknown. Telemetry, not a billing statement.
 - At most the latest 4 MiB of attempts are read per refresh. When capped, the UI
   explicitly labels totals as windowed. Incomplete/malformed lines are skipped
   with a warning; missing queue/log files show an empty state with a warning.

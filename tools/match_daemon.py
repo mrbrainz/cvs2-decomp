@@ -182,26 +182,29 @@ def configured_backend(name, budget=None):
     return budget.wrap(name) if budget is not None else BACKENDS[name]
 
 
+def call_recorder(target, owner, tier, model, log=None):
+    """Log one `call` record per scored model call; cap-stop rows go to `log` only."""
+    import matching as m
+    def record(row):
+        if 'stopped' not in row:
+            m.log_attempt(m.Queue(m.default_queue()), kind='call', target=target, owner=owner,
+                          tier=tier, model=model, tokens_in=row.get('tokens_in'),
+                          tokens_out=row.get('tokens_out'), cost_usd=row.get('cost_usd'),
+                          wall_s=row['wall_s'], diff_before=row['best'], diff_after=row['score'],
+                          outcome='model-match' if row['score'] == 0 else 'model-fail',
+                          limitations=row.get('rejected'))
+        if log:
+            log(dict(row, tier=tier, model=model))
+    return record
+
+
 def cross_vendor_attempts(target, primary, retry, attempts, draft, owner, log=None, budget=None):
     """Opt-in serial route: primary budget, then exactly one alternate call on miss.
     Separate scratch directories retain every primary candidate and its best draft.
     """
     import matching as m
     def recorder(tier, backend):
-        def record(row):
-            if 'stopped' in row:
-                if log:
-                    log(dict(row, tier=tier, model=backend))
-                return
-            m.log_attempt(m.Queue(m.default_queue()), target=target, owner=owner,
-                          tier=tier, model=backend, tokens_in=row.get('tokens_in'),
-                          tokens_out=row.get('tokens_out'), cost_usd=row.get('cost_usd'),
-                          wall_s=row['wall_s'], diff_before=row['best'], diff_after=row['score'],
-                          outcome='model-match' if row['score'] == 0 else 'model-fail',
-                          limitations=row.get('rejected'))
-            if log:
-                log(dict(row, tier=tier, model=backend))
-        return record
+        return call_recorder(target, owner, tier, backend, log)
     score, best, usage = attempt_loop(target, configured_backend(primary, budget), attempts, draft=draft,
                                       log=recorder('cross-primary', primary))
     tier, model = 'cross-primary', primary
@@ -244,17 +247,8 @@ def model_tier(target, score, draft, owner, attempts, log=None, tier='cheap', pr
     zero = {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
     if tier == 'cheap' and not cheap_eligible(target, score, draft):
         return score, draft, zero, 'cheap-skipped'
-    import matching as m
     policy = TIER_POLICY[tier]
-    def record(row):
-        m.log_attempt(m.Queue(m.default_queue()), target=target, owner=owner, tier=tier,
-                      model=policy['backend'], tokens_in=row.get('tokens_in'),
-                      tokens_out=row.get('tokens_out'), cost_usd=row.get('cost_usd'),
-                      wall_s=row['wall_s'], diff_before=row['best'], diff_after=row['score'],
-                      outcome='model-match' if row['score'] == 0 else 'model-fail',
-                      limitations=row.get('rejected'))
-        if log:
-            log(dict(row, tier=tier))
+    record = call_recorder(target, owner, tier, policy['backend'], log)
     result = attempt_loop(target, claude_backend(policy['backend'].removeprefix('claude-'),
                                                 max_usd=policy['max_usd_per_call']),
                           min(max(0, attempts), policy['attempts']), draft=draft, log=record,
@@ -307,47 +301,17 @@ def strong_route(target, score, draft, owner, attempts, log=None):
 
 def park_target(target, owner, score, draft, reason):
     import matching as m
-    m.log_attempt(m.Queue(m.default_queue()), target=target, owner=owner, tier='parking',
+    m.log_attempt(m.Queue(m.default_queue()), kind='park', target=target, owner=owner, tier='parking',
                   outcome='parked', diff_after=score, evidence=str(draft) if draft else None,
                   limitations=reason, cost_usd=0)
 
 
 def tier_report(path):
-    """Candidate match rates, not integration rates. Submission summaries of cheap
-    calls are excluded: their per-call records already contain the cost and score."""
-    tiers = {}
-    if not Path(path).exists():
-        return tiers
-    for number, line in enumerate(Path(path).read_text().splitlines(), 1):
-        if not line.strip():
-            continue
-        try:
-            row = json.loads(line)
-        except ValueError as e:
-            raise ValueError(f'{path}:{number}: invalid attempt JSON') from e
-        tier = row.get('tier') or 'unknown'
-        if (tier in ('cheap-skipped', 'parking')
-                or (tier == 'tier0' and row.get('outcome') == 'submitted')
-                or (tier in ('cheap', 'strong', 'cross-primary', 'cross-retry') and row.get('outcome') not in ('model-match', 'model-fail'))):
-            continue
-        stat = tiers.setdefault(tier, dict(attempts=0, matches=0, cost_usd=0.0,
-                                           unknown_cost=0, targets=set(), matched_targets=set()))
-        stat['attempts'] += 1
-        matched = row.get('diff_after') in (0, 'MATCH')
-        stat['matches'] += int(matched)
-        stat['targets'].add(row.get('target'))
-        if matched:
-            stat['matched_targets'].add(row.get('target'))
-        cost = row.get('cost_usd')
-        stat['unknown_cost'] += int(cost is None)
-        stat['cost_usd'] += cost or 0
-    for stat in tiers.values():
-        stat['targets'] = len(stat['targets'])
-        stat['matched_targets'] = len(stat['matched_targets'])
-        stat['match_rate'] = stat['matches'] / stat['attempts']
-        stat['target_match_rate'] = stat['matched_targets'] / stat['targets']
-        stat['cost_usd'] = round(stat['cost_usd'], 6)
-    return tiers
+    """Candidate match rates, not integration rates (shared with the dashboard).
+    Only call/cpu records are attempts; submission summaries repeat their scores."""
+    from match_telemetry import aggregate, read_rows
+    tiers, coverage = aggregate(read_rows(path)[0])
+    return dict(tiers, _coverage=coverage) if tiers else {}
 
 
 def attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=None, progress=None):
@@ -475,7 +439,7 @@ def tier0(target, perm_time=300, scratch=None):
 
 def log_tier0(target, owner, score, notes, wall_s, outcome):
     import matching as m
-    m.log_attempt(m.Queue(m.default_queue()), target=target, owner=owner, tier='tier0', model='cpu',
+    m.log_attempt(m.Queue(m.default_queue()), kind='cpu', target=target, owner=owner, tier='tier0', model='cpu',
                   tokens_in=0, tokens_out=0, cost_usd=0, wall_s=wall_s, diff_after=score,
                   outcome=outcome, limitations='; '.join(notes) or None)
 
@@ -557,6 +521,8 @@ def docs_owned(owner):
 def run_one(a, log):
     accounting = getattr(a, 'accounting', None)
     token = RUN_ACCOUNTING.set(accounting)
+    import matching as m, uuid
+    run_token = m.RUN_ID.set(uuid.uuid4().hex)  # R29: links call/cpu records to the run summary
     try:
         try:
             out = _run_one(a, log)
@@ -568,6 +534,7 @@ def run_one(a, log):
             accounting.result(out)
         return out
     finally:
+        m.RUN_ID.reset(run_token)
         RUN_ACCOUNTING.reset(token)
 
 
@@ -576,6 +543,9 @@ def _run_one(a, log):
     env = dict(os.environ, **({'MATCH_ROW_OWNER': a.row_owner} if a.row_owner else {}))
     claim = json.loads(matching('claim', '--owner', a.owner, *(['--target', a.target] if a.target else []), env=env))
     target, token = claim['target'], claim['token']
+    import matching as m
+    if m.RUN_ID.get():
+        env['MATCH_RUN_ID'] = m.RUN_ID.get()
     t0 = time.time()
     tier = a.backend
     model = a.backend
@@ -604,8 +574,9 @@ def _run_one(a, log):
         if routes:  # R15: learned cheapest backend for this failure class, else --backend
             from match_route import diff_class
             tier = model = routes.get(diff_class(score), a.backend)
+        # R29: serial/pool/learned-route calls get per-call records like the other tiers.
         score, best, usage = attempt_loop(target, configured_backend(model, getattr(a, 'openai_budget', None)),
-                                         a.attempts, draft=best, log=log)
+                                         a.attempts, draft=best, log=call_recorder(target, a.owner, tier, model, log))
     out = {'target': target, 'score': score, 'tier': tier, 'draft': str(best) if best else None, **usage}
     budget = getattr(a, 'openai_budget', None)
     if budget is not None:

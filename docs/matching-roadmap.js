@@ -69,28 +69,6 @@
     "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
    },
    {
-    "id": "R29",
-    "order": 30,
-    "phase": "P8",
-    "title": "Dashboard: complete, consistent attempt telemetry",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/matching-dashboard.md",
-     "tools/match_dashboard.py",
-     "docs/matching-dashboard.html",
-     "tools/test_match_dashboard.py",
-     "docs/matching-attempts.md",
-     "tools/matching.py",
-     "tools/match_daemon.py",
-     "tools/match_supervisor.py"
-    ],
-    "description": "Audit daemon, supervisor, manual queue runs and CPU tiers for telemetry gaps before adding headline statistics. Define stable run/attempt identifiers, timestamps and call-versus-summary semantics shared by reports and dashboard. Reuse a common read-only aggregation layer instead of duplicating match_daemon.report exclusions. Preserve existing logs and disclose missing historical coverage; distinguish unknown usage/cost from zero and candidate matches from verified/committed results. Any changes to shared producers require the Matching / automatch ownership row and coordination with active work.",
-    "done_when": "Offline fixtures for every supported producer agree between CLI report and dashboard without double-counting summaries, retries or repeated target matches; incomplete legacy records stay visible as incomplete; no historical costs/tokens are fabricated; required producer changes are separately verified without paid calls."
-   },
-   {
     "id": "R30",
     "order": 31,
     "phase": "P8",
@@ -259,7 +237,8 @@
    "R25",
    "R26",
    "R27",
-   "R28"
+   "R28",
+   "R29"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

@@ -17,10 +17,13 @@ import webbrowser
 from urllib.request import urlopen
 from urllib.parse import urlsplit
 
+from match_telemetry import aggregate, kind, read_rows
+
 ROOT = Path(__file__).resolve().parents[1]
 ACTIVE = {'claimed', 'running', 'integrating', 'verified'}
 ATTEMPT_KEYS = ('time', 'target', 'owner', 'tier', 'model', 'tokens_in', 'tokens_out',
-                'cost_usd', 'wall_s', 'diff_before', 'diff_after', 'outcome', 'limitations')
+                'cost_usd', 'wall_s', 'diff_before', 'diff_after', 'outcome', 'limitations',
+                'run_id', 'attempt_id')
 
 
 def age(value):
@@ -28,15 +31,6 @@ def age(value):
         return max(0, time.time() - datetime.fromisoformat(value).timestamp())
     except (TypeError, ValueError):
         return None
-
-
-def counted(row):
-    # Same call/summary exclusions as match_daemon.report; no billing inference.
-    tier, outcome = row.get('tier'), row.get('outcome')
-    return not (tier in ('cheap-skipped', 'parking') or
-                (tier == 'tier0' and outcome == 'submitted') or
-                (tier in ('cheap', 'strong', 'cross-primary', 'cross-retry') and
-                 outcome not in ('model-match', 'model-fail')))
 
 
 def snapshot(root=ROOT):
@@ -53,46 +47,25 @@ def snapshot(root=ROOT):
                          heartbeat_age=age(task.get('heartbeat')), history=history))
     except (OSError, ValueError, KeyError, TypeError):
         warnings.append('Queue unavailable or unreadable; retrying on next refresh.')
-    truncated = False
     try:
-        with log.open('rb') as f:
-            size = f.seek(0, 2)
-            truncated = size > 4 * 1024 * 1024
-            f.seek(max(0, size - 4 * 1024 * 1024))
-            if truncated:
-                f.readline()
-            lines = f.read().splitlines()
-        invalid = 0
-        for line in lines:
-            try:
-                row = json.loads(line)
-                if not isinstance(row, dict):
-                    raise ValueError('not a record')
-                attempts.append({k: row.get(k) for k in ATTEMPT_KEYS})
-            except (ValueError, UnicodeError):
-                invalid += 1
+        rows, invalid, truncated = read_rows(log, strict=False, max_bytes=4 * 1024 * 1024)
+        if not log.exists():
+            warnings.append('No attempt log available yet.')
         if invalid:
             warnings.append(f'{invalid} incomplete/invalid attempt records skipped.')
     except OSError:
-        warnings.append('No attempt log available yet.')
-    tiers = {}
-    for row in filter(counted, attempts):
-        tier = str(row.get('tier') or 'unknown')
-        s = tiers.setdefault(tier, dict(attempts=0, matches=0, cost=0, unknown_cost=0))
-        s['attempts'] += 1
-        s['matches'] += row.get('diff_after') in (0, 'MATCH')
-        cost = row.get('cost_usd')
-        if isinstance(cost, (float, int)) and not isinstance(cost, bool):
-            s['cost'] += cost
-        else:
-            s['unknown_cost'] += 1
+        rows, truncated = [], False
+        warnings.append('Attempt log unreadable; retrying on next refresh.')
+    # Same aggregation as match_daemon report (tools/match_telemetry.py).
+    tiers, coverage = aggregate(rows)
+    attempts = [dict({k: row.get(k) for k in ATTEMPT_KEYS}, kind=kind(row) or 'incomplete') for row in rows]
     events = [dict(target=t['target'], **h) for t in tasks for h in t['history']]
     events.sort(key=lambda e: e.get('time') or '', reverse=True)
     tasks.sort(key=lambda t: (t['status'] not in ACTIVE, t['target']))
     return dict(time=datetime.now(timezone.utc).isoformat(), tasks=tasks,
                 counts=dict(Counter(t['status'] for t in tasks)), tiers=tiers,
                 attempts=attempts[-200:][::-1], events=events[:100],
-                attempt_count=len(attempts), truncated=truncated, warnings=warnings)
+                attempt_count=len(attempts), coverage=coverage, truncated=truncated, warnings=warnings)
 
 
 def handler(root=ROOT):

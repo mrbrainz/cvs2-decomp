@@ -393,5 +393,28 @@
   ],
   "description": "Replace full table/filter rebuilds on each poll with updates that preserve keyboard focus, selection, scroll position and inspection. Persist useful search, status and selected-target state across refresh/reload. Improve active versus idle wording, human-readable heartbeat ages and empty/error states; provide keyboard access to attempt inspection and accessible status indicators. Check narrow-window layout and long function/owner names.",
   "done_when": "While polling, a keyboard user can filter, move between rows and inspect targets without focus or scroll jumps; filters and selection survive refresh/reload; pause/resume and disconnection are unambiguous; desktop and narrow layouts pass documented browser and accessibility checks."
+ },
+ {
+  "id": "R29",
+  "order": 30,
+  "phase": "P8",
+  "title": "Dashboard: complete, consistent attempt telemetry",
+  "size": "M",
+  "status": "Done",
+  "note": "2026-10-28 Claude Opus 5.5: audit found serial/pool/learned-route daemon runs logged no per-call records (summary counted as an attempt), no run/attempt ids, duplicated exclusions. Added tools/match_telemetry.py (shared read/aggregate; kinds call/cpu/summary/park; legacy inference; incomplete + unlinked-summary coverage; unknown cost/tokens kept unknown); match_daemon report and dashboard both use it; log_attempt writes kind/run_id/attempt_id; daemon links runs via RUN_ID/MATCH_RUN_ID and logs serial calls. Cross-producer fixture (tier0, cheap, strong, parking, cross-*, serial, cheap-skipped, manual/supervisor, legacy) agrees between report and dashboard; 162 offline tests, no paid calls. Real log: 14 legacy claude-haiku summaries now 0 attempts/14 unlinked (historical calls missing, not fabricated). Also fixed R27 test opening real browser tabs (BROWSER=/usr/bin/false falls through).",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/matching-dashboard.md",
+   "tools/match_dashboard.py",
+   "docs/matching-dashboard.html",
+   "tools/test_match_dashboard.py",
+   "docs/matching-attempts.md",
+   "tools/matching.py",
+   "tools/match_daemon.py",
+   "tools/match_supervisor.py"
+  ],
+  "description": "Audit daemon, supervisor, manual queue runs and CPU tiers for telemetry gaps before adding headline statistics. Define stable run/attempt identifiers, timestamps and call-versus-summary semantics shared by reports and dashboard. Reuse a common read-only aggregation layer instead of duplicating match_daemon.report exclusions. Preserve existing logs and disclose missing historical coverage; distinguish unknown usage/cost from zero and candidate matches from verified/committed results. Any changes to shared producers require the Matching / automatch ownership row and coordination with active work.",
+  "done_when": "Offline fixtures for every supported producer agree between CLI report and dashboard without double-counting summaries, retries or repeated target matches; incomplete legacy records stay visible as incomplete; no historical costs/tokens are fabricated; required producer changes are separately verified without paid calls."
  }
 ];
