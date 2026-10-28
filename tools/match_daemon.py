@@ -6,9 +6,16 @@ cmpfn score. Repeat up to --attempts, keeping the best draft. Models never run t
 so the only tokens spent are the bundle and the reply.
 
   match_daemon.py try TU/FN --backend stub [--attempts 3] [--scratch DIR]
+  match_daemon.py run [--target TU/FN] --backend claude-haiku --owner daemon [--row-owner NAME] [--commit]
+
+run (R08) is unattended: queue claim -> attempt_loop -> matching.py run --draft ->
+on MATCH matching.py integrate (rescore, ninja + check.py + coverage gates, source
+restored on failure) -> git commit src/TU.c only -> matching.py finish. integrate
+only ever writes the target TU, so headers and other files cannot change.
 """
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -34,14 +41,22 @@ def system_prompt():
     return SYSTEM + ('\n\n' + LESSONS.read_text().strip() if LESSONS.is_file() else '')
 
 
+INLINE_ASM = re.compile(r'\b(?:__asm__|__asm|asm)\b\s*(?:volatile\s*)?[({]|INCLUDE_ASM|INCLUDE_RODATA|\.set\s+noreorder')
+
+
 def extract_c(reply):
-    m = C_BLOCK.search(reply)
-    return (m.group(1) if m else reply).strip() + '\n'
+    """(C text, None) or (None, reason): replies must be one C block with no inline asm."""
+    m = C_BLOCK.search(reply or '')
+    if not m:
+        return None, 'no ```c block'
+    if INLINE_ASM.search(m.group(1)):
+        return None, 'inline asm'
+    return m.group(1).strip() + '\n', None
 
 
 def stub_backend(prompt, system):
     """Echo the current draft back: exercises plumbing without spending tokens."""
-    m = re.search(r'## Current C draft\n\n(.*?)\n\n## ', prompt, re.S)
+    m = re.search(r'## Current C draft\n\n(.*?)\n*(?:\n\n## |\Z)', prompt, re.S)
     return '```c\n' + (m.group(1) if m else 'void f(void) {}') + '\n```', {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
 
 
@@ -110,15 +125,92 @@ def attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=None
         u = {k: v for k, v in u.items() if k not in ('attempt', 'score', 'best', 'wall_s')}
         path = scratch / f'{i}' / f'{fn}.c'  # cmpfn names the function after the file
         path.parent.mkdir(exist_ok=True)
-        path.write_text(extract_c(reply))
-        prompt, score = bundle(target, path, with_score=True)
+        code, rejected = extract_c(reply)
+        path.write_text(code if code else reply or '')
+        if code:
+            prompt, score = bundle(target, path, with_score=True)
+        else:
+            score = None
         if log:
-            log(dict(attempt=i, score=score, best=best_score, wall_s=round(time.time() - t0, 1), **u))
+            log(dict(attempt=i, score=score, best=best_score, rejected=rejected,
+                     wall_s=round(time.time() - t0, 1), **u))
         if score is not None and (best_score is None or score < best_score):
             best, best_score = path, score
         elif best is not None:
-            prompt = bundle(target, best)  # feed back the best draft, not a regression
+            # Feed back the best draft, plus what the last try did, so the retry differs.
+            prompt = bundle(target, best) + retry_note(target, path, score, best_score, rejected)
     return best_score, best, usage
+
+
+def retry_note(target, path, score, best_score, rejected):
+    if rejected:
+        why = f'was rejected ({rejected}); reply with one ```c block, plain C only'
+    elif score is None:
+        why = 'did not compile'
+    else:
+        why = f'scored {score} diff lines (best so far {best_score})'
+    head = ''
+    if not rejected:
+        from match_bundle import diff
+        h, body, _ = diff(target, path, 8)
+        head = '\n' + h + '\n' + '\n'.join(body)
+    return (f'\n## Previous attempt\n\nYour previous reply {why}. Do not repeat it; try a different '
+            f'transformation.{head}\n')
+
+
+def matching(*args, env=None):
+    r = subprocess.run([sys.executable, str(ROOT / 'tools/matching.py'), *args], cwd=ROOT, env=env,
+                       stdin=subprocess.DEVNULL, capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError(f'matching.py {args[0]}: ' + (r.stderr or r.stdout).strip()[-400:])
+    return r.stdout
+
+
+def include_asm_count():
+    return sum(p.read_text().count('INCLUDE_ASM(') for p in (ROOT / 'src').glob('*.c'))
+
+
+def run_one(a, log):
+    """Claim one queue target, attempt it, integrate and commit on MATCH. Returns a summary dict."""
+    env = dict(os.environ, **({'MATCH_ROW_OWNER': a.row_owner} if a.row_owner else {}))
+    claim = json.loads(matching('claim', '--owner', a.owner, *(['--target', a.target] if a.target else []), env=env))
+    target, token = claim['target'], claim['token']
+    t0 = time.time()
+    score, best, usage = attempt_loop(target, BACKENDS[a.backend], a.attempts, log=log)
+    out = {'target': target, 'score': score, 'draft': str(best) if best else None, **usage}
+    meta = ['--tier', a.backend, '--model', a.backend, '--tokens-in', str(usage['tokens_in'] or 0),
+            '--tokens-out', str(usage['tokens_out'] or 0)]
+    if usage['cost_usd'] is not None:
+        meta += ['--cost-usd', str(usage['cost_usd'])]
+    if best is None:
+        out['status'] = 'no draft'
+        return out
+    try:
+        matching('run', target, '--owner', a.owner, '--token', token, '--draft', str(best), *meta, env=env)
+    except RuntimeError as e:
+        out.update(status='blocked', error=str(e))
+        return out
+    if score != 0:
+        out['status'] = 'submitted (not MATCH)'
+        return out
+    before = include_asm_count()
+    try:
+        matching('integrate', target, '--owner', a.owner, env=env)
+    except RuntimeError as e:
+        out.update(status='rejected', error=str(e))  # integrate restored the source
+        return out
+    after = include_asm_count()
+    out.update(status='verified', include_asm=[before, after])
+    if a.commit:
+        tu, fn = target.split('/')
+        msg = (f'Match: {fn} via match_daemon ({a.backend}), +1 matched ({after} INCLUDE_ASM)\n\n'
+               f'{before} -> {after} INCLUDE_ASM; {round(time.time() - t0)} s, tokens in/out '
+               f'{usage["tokens_in"]}/{usage["tokens_out"]}.\n\nCo-Authored-By: {a.coauthor}\n')
+        subprocess.run(['git', 'commit', '-q', '-m', msg, '--', f'src/{tu}.c'], cwd=ROOT, check=True)
+        rev = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        matching('finish', target, '--commit', rev, env=env)
+        out.update(status='integrated', commit=rev)
+    return out
 
 
 def main():
@@ -127,7 +219,19 @@ def main():
     p = sub.add_parser('try', help='run the attempt loop on one target without touching the queue')
     p.add_argument('target'); p.add_argument('--backend', choices=sorted(BACKENDS), default='stub')
     p.add_argument('--attempts', type=int, default=3); p.add_argument('--scratch'); p.add_argument('--draft')
+    p = sub.add_parser('run', help='unattended: claim -> attempts -> integrate -> commit (R08)')
+    p.add_argument('--target', help='exact queue target (default: next available)')
+    p.add_argument('--backend', choices=sorted(BACKENDS), default='stub')
+    p.add_argument('--attempts', type=int, default=3); p.add_argument('--owner', default='daemon')
+    p.add_argument('--count', type=int, default=1, help='targets to process')
+    p.add_argument('--row-owner', help='CONTEXT Match row owner this run acts for (if the row is claimed)')
+    p.add_argument('--commit', action='store_true', help='commit verified matches (else leave verified for review)')
+    p.add_argument('--coauthor', default='match_daemon <noreply@anthropic.com>')
     a = ap.parse_args()
+    if a.cmd == 'run':
+        for _ in range(a.count):
+            print(json.dumps(run_one(a, log=lambda r: print(json.dumps(r), file=sys.stderr))), flush=True)
+        return
     score, best, usage = attempt_loop(a.target, BACKENDS[a.backend], a.attempts, a.scratch, a.draft,
                                       log=lambda r: print(json.dumps(r), file=sys.stderr))
     print(json.dumps({'target': a.target, 'score': score, 'draft': str(best) if best else None, **usage}))

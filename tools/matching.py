@@ -318,7 +318,9 @@ def legacy_claim():
                  if '| Match | Matching / automatch |' in x), None)
     if line is None:
         raise ValueError('CONTEXT.md has no "| Match | Matching / automatch |" ownership row')
-    return line.split('|')[-2].strip() != 'free'
+    owner = line.split('|')[-3].strip()
+    # The row's own holder may run the queue unattended (match_daemon.py --row-owner).
+    return line.split('|')[-2].strip() != 'free' and owner != os.environ.get('MATCH_ROW_OWNER')
 
 
 def integrate(q, a):

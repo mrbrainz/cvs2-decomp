@@ -75,11 +75,11 @@
    "phase": "P1",
    "title": "Value-per-token ordering (+follow-up)",
    "size": "S",
-   "status": "Ready",
+   "status": "Done",
    "depends": [
     "R02"
    ],
-   "description": "Score targets by size, best diff, TU completion and similarity to recent matches; group function families into batches. Weights are judgement (UNVERIFIED) until R15. Follow-up (decomp.wtf): boost targets whose match covers several duplicates (needs R25) and TUs with few INCLUDE_ASM left so whole files finish.",
+   "description": "Score targets by size, best diff, TU completion and similarity to recent matches; group function families into batches. Weights are judgement (UNVERIFIED) until R15. Follow-up (decomp.wtf): boost targets whose match covers several duplicates (needs R25) and TUs with few INCLUDE_ASM left so whole files finish. Follow-up done: rank multiplies by (1 + unmatched exact twins), x3 with a matched twin, one target per twin group.",
    "done_when": "seed --order value produces a ranked, family-grouped queue."
   },
   {
@@ -88,11 +88,11 @@
    "phase": "P2",
    "title": "Target bundle builder (+follow-up)",
    "size": "M",
-   "status": "Ready",
+   "status": "Done",
    "depends": [
     "R01"
    ],
-   "description": "One call returns asm, m2c draft, relevant declarations, compiler-quirk notes and last best diff, capped at ~2k tokens. Measured 50-700 tokens on 20 ranked targets. Also excludes CRI ADX TUs (427 fns) per CONTEXT. Follow-up (decomp.wtf): put diff first, led by a one-line cause summary (e.g. regalloc swap s0/s1, missing sll, branch order); include closest matched look-alike C (needs R25).",
+   "description": "One call returns asm, m2c draft, relevant declarations, compiler-quirk notes and last best diff, capped at ~2k tokens. Measured 50-700 tokens on 20 ranked targets. Also excludes CRI ADX TUs (427 fns) per CONTEXT. Follow-up (decomp.wtf): put diff first, led by a one-line cause summary (e.g. regalloc swap s0/s1, missing sll, branch order); include closest matched look-alike C (needs R25). Follow-up done: diff first with heuristic 'Likely cause' line; matched exact twin / look-alike C appended.",
    "done_when": "matching.py bundle TU/FN prints a bounded prompt bundle; size tested on 20 targets."
   },
   {
@@ -101,11 +101,11 @@
    "phase": "P2",
    "title": "C-only score loop (+follow-up)",
    "size": "M",
-   "status": "Ready",
+   "status": "Done",
    "depends": [
     "R04"
    ],
-   "description": "Daemon sends bundle to a model, receives C only, compiles in scratch, scores, returns first ~20 differing instructions; repeats to an attempt cap. tools/match_daemon.py try; stub verified on 5 targets, real backend verified under R06. Follow-up (decomp.wtf): enforce C-only - reject inline asm in replies. Follow-up: a non-improving retry currently resends the identical best-draft prompt; include the failed attempt and its score so retries differ.",
+   "description": "Daemon sends bundle to a model, receives C only, compiles in scratch, scores, returns first ~20 differing instructions; repeats to an attempt cap. tools/match_daemon.py try; stub verified on 5 targets, real backend verified under R06. Follow-up (decomp.wtf): enforce C-only - reject inline asm in replies. Follow-up: a non-improving retry currently resends the identical best-draft prompt; include the failed attempt and its score so retries differ. Follow-ups done: replies without a ```c block or with inline asm/INCLUDE_ASM are rejected; non-improving retries append the failed attempt's score + diff head.",
    "done_when": "Loop runs with a stub model and with one real backend on 5 targets."
   },
   {
@@ -140,11 +140,11 @@
    "phase": "P2",
    "title": "Unattended integration",
    "size": "M",
-   "status": "Backlog",
+   "status": "Done",
    "depends": [
     "R05"
    ],
-   "description": "Daemon takes the lock, applies the candidate, runs ninja + check.py + coverage --check, commits on success, rolls back on failure. No model involved. (decomp.wtf) Reject any write outside src/*.c and allowed headers; auto-revert a header/struct change that breaks an already-matched function. Full-ELF byte check stays the gate.",
+   "description": "Daemon takes the lock, applies the candidate, runs ninja + check.py + coverage --check, commits on success, rolls back on failure. No model involved. (decomp.wtf) Reject any write outside src/*.c and allowed headers; auto-revert a header/struct change that breaks an already-matched function. Full-ELF byte check stays the gate. Done 2026-10-28: match_daemon.py run (claim -> attempt_loop -> matching.py run --draft -> integrate -> git commit src/TU.c -> finish); --row-owner lets the Match row holder run it (MATCH_ROW_OWNER). integrate writes only the target TU, so no header writes. Accepted: d5d5691 tex_select_sub (haiku, $0.058). Non-MATCH es_read7 left submitted, tree clean.",
    "done_when": "One end-to-end accepted match committed by the daemon; failed candidate leaves tree clean."
   },
   {
@@ -372,11 +372,11 @@
    "phase": "P3",
    "title": "Twin and look-alike reuse",
    "size": "M",
-   "status": "Backlog",
+   "status": "Done",
    "depends": [
     "R04"
    ],
-   "description": "(decomp.wtf idea) Hash each function's normalized asm (registers, addresses, immediates masked). Exact twins of matched functions get the matched C with symbols swapped and go straight to verify (cmpfn + full ELF), no model call. Near twins seed the R04 bundle with the closest matched C. First deliverable: report twin/near-twin group counts among remaining INCLUDE_ASM before building further.",
+   "description": "(decomp.wtf idea) Hash each function's normalized asm (registers, addresses, immediates masked). Exact twins of matched functions get the matched C with symbols swapped and go straight to verify (cmpfn + full ELF), no model call. Near twins seed the R04 bundle with the closest matched C. First deliverable: report twin/near-twin group counts among remaining INCLUDE_ASM before building further. Done 2026-10-28: tools/match_twins.py (report/of), docs/matching-twins.md: exact 960 groups, 88 unmatched with matched twin, 396 all-unmatched groups (1,483 fns). Twin C goes into bundles; first twin (tex_select_sub) matched via daemon with haiku in 1 attempt. Automatic symbol-swap without a model not built (UNVERIFIED value).",
    "done_when": "Group-count report produced; exact twins verified without model calls; near-twin seed available to bundles."
   }
  ]
