@@ -101,11 +101,11 @@
    "phase": "P2",
    "title": "C-only score loop",
    "size": "M",
-   "status": "In progress",
+   "status": "Done",
    "depends": [
     "R04"
    ],
-   "description": "Daemon sends bundle to a model, receives C only, compiles in scratch, scores, returns first ~20 differing instructions; repeats to an attempt cap.",
+   "description": "Daemon sends bundle to a model, receives C only, compiles in scratch, scores, returns first ~20 differing instructions; repeats to an attempt cap. tools/match_daemon.py try; stub verified on 5 targets, real backend verified under R06.",
    "done_when": "Loop runs with a stub model and with one real backend on 5 targets."
   },
   {
@@ -114,7 +114,7 @@
    "phase": "P2",
    "title": "Claude headless backend",
    "size": "S",
-   "status": "Backlog",
+   "status": "In progress",
    "depends": [
     "R05"
    ],

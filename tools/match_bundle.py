@@ -44,12 +44,15 @@ def diff(target, draft, max_lines=20):
     return head, body[:max_lines], len(body) > max_lines
 
 
-def bundle(target, draft=None, max_chars=8000, diff_lines=20):
+def bundle(target, draft=None, max_chars=8000, diff_lines=20, with_score=False):
+    """Prompt text; with_score also returns parse_score() of the draft (None without a draft)."""
     draft = Path(draft) if draft else default_draft(target)
+    score = None
     asm = compact_asm(target)
     parts = [f'TARGET {target}  (MWCC 2.4.1 {FLAGS}, PS2 EE R5900)']
     if draft:
         head, body, more = diff(target, draft, diff_lines)
+        score = parse_score(head)
         parts += ['## Current C draft', draft.read_text().strip(),
                   f'## Diff vs target ({head}; - target, + draft)', '\n'.join(body) + ('\n…' if more else '')]
     else:
@@ -58,7 +61,16 @@ def bundle(target, draft=None, max_chars=8000, diff_lines=20):
     if len(asm) > max_chars - fixed:
         asm = asm[:max(max_chars - fixed, 500)] + '\n… (asm truncated)'
     parts[1:1] = ['## Target asm', asm]
-    return '\n\n'.join(parts) + '\n'
+    text = '\n\n'.join(parts) + '\n'
+    return (text, score) if with_score else text
+
+
+def parse_score(head):
+    """0 for MATCH, N for 'N diff lines', None for compile errors/other output."""
+    if head.endswith(': MATCH'):
+        return 0
+    m = re.search(r': (\d+) diff lines$', head)
+    return int(m.group(1)) if m else None
 
 
 def main():

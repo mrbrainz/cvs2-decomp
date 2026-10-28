@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Headless matching loop: models return C only; this script compiles and scores (roadmap R05+).
+
+One attempt = bundle (asm + current draft + diff) -> backend -> C file in scratch ->
+cmpfn score. Repeat up to --attempts, keeping the best draft. Models never run tools,
+so the only tokens spent are the bundle and the reply.
+
+  match_daemon.py try TU/FN --backend stub [--attempts 3] [--scratch DIR]
+"""
+import argparse
+import json
+from pathlib import Path
+import re
+import sys
+import tempfile
+import time
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'tools'))
+from match_bundle import bundle, default_draft  # noqa: E402
+
+# Stable across calls so backends can cache it. Lessons (R12) are appended here.
+SYSTEM = """You match C to PS2 EE assembly compiled by Metrowerks MWCC 2.4.1 with -O3,p.
+Reply with ONE complete C file in a ```c block and nothing else. Keep the #includes and
+extern declarations; change only what is needed for byte-identical output. Preserve behaviour.
+Do not invent struct fields: use existing types or raw offsets with casts."""
+LESSONS = ROOT / 'docs/matching-lessons.md'
+
+C_BLOCK = re.compile(r'```(?:c|C)?\n(.*?)```', re.S)
+
+
+def system_prompt():
+    return SYSTEM + ('\n\n' + LESSONS.read_text().strip() if LESSONS.is_file() else '')
+
+
+def extract_c(reply):
+    m = C_BLOCK.search(reply)
+    return (m.group(1) if m else reply).strip() + '\n'
+
+
+def stub_backend(prompt, system):
+    """Echo the current draft back: exercises plumbing without spending tokens."""
+    m = re.search(r'## Current C draft\n\n(.*?)\n\n## ', prompt, re.S)
+    return '```c\n' + (m.group(1) if m else 'void f(void) {}') + '\n```', {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
+
+
+BACKENDS = {'stub': stub_backend}
+
+
+def attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=None):
+    """Best (score, draft path, usage) after up to `attempts` model calls. score 0 = MATCH."""
+    scratch = Path(scratch or tempfile.mkdtemp(prefix='daemon-', dir=ROOT / 'try'))
+    scratch.mkdir(parents=True, exist_ok=True)
+    fn = target.split('/')[1]
+    current = Path(draft) if draft else default_draft(target)
+    prompt, best_score = bundle(target, current, with_score=True)
+    best = current
+    usage = {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
+    for i in range(attempts):
+        if best_score == 0:
+            break
+        t0 = time.time()
+        reply, u = backend(prompt, system_prompt())
+        for k in usage:
+            usage[k] = (usage[k] or 0) + (u.get(k) or 0)
+        path = scratch / f'{i}' / f'{fn}.c'  # cmpfn names the function after the file
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(extract_c(reply))
+        prompt, score = bundle(target, path, with_score=True)
+        if log:
+            log(dict(attempt=i, score=score, best=best_score, wall_s=round(time.time() - t0, 1), **u))
+        if score is not None and (best_score is None or score < best_score):
+            best, best_score = path, score
+        elif best is not None:
+            prompt = bundle(target, best)  # feed back the best draft, not a regression
+    return best_score, best, usage
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    p = sub.add_parser('try', help='run the attempt loop on one target without touching the queue')
+    p.add_argument('target'); p.add_argument('--backend', choices=sorted(BACKENDS), default='stub')
+    p.add_argument('--attempts', type=int, default=3); p.add_argument('--scratch'); p.add_argument('--draft')
+    a = ap.parse_args()
+    score, best, usage = attempt_loop(a.target, BACKENDS[a.backend], a.attempts, a.scratch, a.draft,
+                                      log=lambda r: print(json.dumps(r), file=sys.stderr))
+    print(json.dumps({'target': a.target, 'score': score, 'draft': str(best) if best else None, **usage}))
+
+
+if __name__ == '__main__':
+    main()
