@@ -92,16 +92,36 @@ def classify_all():
 def rank(rows, exclude=(), limit=30):
     """Top targets by expected value per token, then grouped by TU so families run together.
 
-    value = class weight / (size + 20) * (1 + fraction of the TU already matched).
+    value = class weight / (size + 20) * (1 + fraction of the TU already matched)
+            * (1 + other unmatched exact twins) * (3 if a matched exact twin exists).
+    One target per exact-twin group (R25, tools/match_twins.py): its match unlocks the rest.
+    Twin weights are judgement (UNVERIFIED) until R15.
     """
+    from match_twins import scan, unmatched
+    todo, group, members = unmatched(), {}, Counter()
+    for t, _, exact, _ in scan():
+        group[t] = exact
+        members[exact, t in todo] += 1
     left = Counter(t.split('/')[0] for t in rows)
     total = {tu: len(list((ROOT / 'asm/nonmatchings' / tu).glob('*.s'))) or left[tu] for tu in left}
     def value(t):
         r = rows[t]
         done = 1 - left[t.split('/')[0]] / max(total[t.split('/')[0]], 1)
-        return WEIGHT.get(r['class'], 0) / ((r['size'] or 100) + 20) * (1 + done)
+        g = group.get(t)
+        twins = (members[g, True] - 1, members[g, False]) if g else (0, 0)
+        return (WEIGHT.get(r['class'], 0) / ((r['size'] or 100) + 20) * (1 + done)
+                * (1 + twins[0]) * (3 if twins[1] else 1))
     pool = [t for t in rows if t not in exclude and WEIGHT.get(rows[t]['class'], 0) > 0]
-    top = sorted(pool, key=value, reverse=True)[:limit]
+    top, seen = [], set()
+    for t in sorted(pool, key=value, reverse=True):
+        g = group.get(t)
+        if g in seen:
+            continue
+        if g:
+            seen.add(g)
+        top.append(t)
+        if len(top) == limit:
+            break
     best = {}
     for t in top:
         best.setdefault(t.split('/')[0], value(t))

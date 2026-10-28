@@ -2,8 +2,9 @@
 """Bounded prompt bundle for one matching target (roadmap R04).
 
 Holds everything a model needs for one attempt so it never reads files itself:
-target asm (address/encoding columns stripped), current C draft (self-contained
-externs from automatch), and the first differing instructions from tools/cmpfn.py.
+target asm (address/encoding columns stripped), the first differing instructions from
+tools/cmpfn.py led by a one-line cause guess, the current C draft (self-contained
+externs from automatch) and the C of a matched exact twin/look-alike if one exists (R25).
 Compiler notes and lessons belong in the backend's cached system prefix, not here.
 
   match_bundle.py TU/FN [--draft F] [--max-chars N]
@@ -53,16 +54,66 @@ def bundle(target, draft=None, max_chars=8000, diff_lines=20, with_score=False):
     if draft:
         head, body, more = diff(target, draft, diff_lines)
         score = parse_score(head)
-        parts += ['## Current C draft', draft.read_text().strip(),
-                  f'## Diff vs target ({head}; - target, + draft)', '\n'.join(body) + ('\n…' if more else '')]
+        parts += [f'## Diff vs target ({head}; - target, + draft)\nLikely cause: {cause(body)}',
+                  '\n'.join(body) + ('\n…' if more else ''), '## Current C draft', draft.read_text().strip()]
     else:
         parts += ['## Current C draft', '(none: write from the asm)']
+    if twin := twin_c(target):
+        parts += [f'## Matched {twin[0]} ({twin[1]}): same asm modulo symbols/constants'
+                  + (' and registers' if twin[0] == 'look-alike' else ''), twin[2]]
     fixed = sum(len(p) + 2 for p in parts) + 20
     if len(asm) > max_chars - fixed:
         asm = asm[:max(max_chars - fixed, 500)] + '\n… (asm truncated)'
     parts[1:1] = ['## Target asm', asm]
     text = '\n\n'.join(parts) + '\n'
     return (text, score) if with_score else text
+
+
+def cause(body):
+    """One-line guess at the diff's cause from -/+ lines (heuristic, UNVERIFIED)."""
+    minus = [l[1:].strip() for l in body if l.startswith('-')]
+    plus = [l[1:].strip() for l in body if l.startswith('+')]
+    ops = lambda xs: [x.split()[0] for x in xs if x]
+    if not minus and not plus:
+        return 'none visible in shown lines'
+    if len(minus) == len(plus) and ops(minus) == ops(plus):
+        regs = sorted({w for m, p in zip(minus, plus) for w, v in zip(re.split(r'[ ,()]+', m), re.split(r'[ ,()]+', p))
+                       if w != v})
+        return 'register allocation (same ops, different registers: ' + ' '.join(regs[:6]) + ')'
+    if sorted(minus) == sorted(plus):
+        return 'instruction order'
+    missing = sorted(set(ops(minus)) - set(ops(plus)))
+    extra = sorted(set(ops(plus)) - set(ops(minus)))
+    parts = (['target-only ' + ' '.join(missing)] if missing else []) + (['draft-only ' + ' '.join(extra)] if extra else [])
+    return ', '.join(parts) or f'{len(minus)} target vs {len(plus)} draft lines differ'
+
+
+def twin_c(target, max_chars=1500):
+    """(kind, matched target, C text) of a matched exact twin or look-alike, else None."""
+    try:
+        from match_twins import scan, unmatched
+    except ImportError:
+        return None
+    rows = scan()
+    me = next((r for r in rows if r[0] == target), None)
+    if not me:
+        return None
+    todo = unmatched()
+    for kind, key in (('exact twin', 2), ('look-alike', 3)):
+        for r in rows:
+            if r[key] == me[key] and r[0] not in todo and r[0] != target:
+                tu, fn = r[0].split('/')
+                src = (ROOT / 'src' / (tu + '.c')).read_text(errors='replace')
+                m = re.search(r'^[^\n;#]*\b' + re.escape(fn) + r'\s*\([^;{]*\)\s*\{', src, re.M)
+                if not m:
+                    continue
+                depth, i = 0, m.end() - 1
+                for i in range(m.end() - 1, len(src)):
+                    depth += {'{': 1, '}': -1}.get(src[i], 0)
+                    if depth == 0:
+                        break
+                return kind, r[0], src[m.start():i + 1][:max_chars]
+    return None
 
 
 def parse_score(head):
