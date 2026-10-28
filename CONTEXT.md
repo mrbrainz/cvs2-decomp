@@ -17,7 +17,7 @@ Study decomp of **Capcom vs. SNK 2 (PS2, SLUS-20246)** from the user's disc. Aim
 - Port: static recomp boots to groove/char/ratio select (s84r4, READINESS 7.6); render unchecked; slice tests 10,312/10,312; no full frame.
 - Port 3D: dequeue 0x123CEC→0x123CF0 verified (s83c); insertion semantics UNVERIFIED (FLIB).
 - Roadmap: docs/matching-roadmap.js (board: docs/backlogs.html); R01–R06 done (attempt log, classifier, value seed, bundle, C-only loop, Claude backend); R07 Codex, R08 daemon `run` (first auto match d5d5691), R25 twins, R16 stop conditions done; R20 batching done; R09 tier 0 done (hit 0/10 on dry run); twin sweep 11/85 (resume line 6 of try/s87_twins_resume.txt, use --batch); R10 opt-in cheap tier + report done (s90; pilot declined); R11 strong/parking, R12 lessons, R13 backend pool done offline (s90b); R14 opt-in serial cross-vendor retry done offline (s90c); R15 router built offline (s92; tools/match_route.py, run --learned-routes), awaits approved multi-model attempt data; R18 OpenAI per-call dispatch cap done offline (s90e; unknown Codex costs block capped calls); R19 automatic run handoff done offline (s90f; HISTORY append requires claimed Docs owner); R22 MCP server done (s90g implementation; s90h isolated real Claude/Codex CLI acceptance passed with fake scorer; R23 setup done offline (s90i; preview/default, explicit --apply; no persistent registration installed)); R17 Claude 5-hour gate done offline (s91; run --usage-cmd, usage source UNVERIFIED). R21 opt-in family prompt context + comparison report done (s90j/s90k); approved seeded real-model/compiler benchmark compared tokens/match, no production integration.
-- Last updated 2026-10-28 (R35 done: hand matches in docs/hand-matches.json via tools/hand_matches.py, STATUS.md generated; R29 shared telemetry; 175 offline tests; next R31/R32, R34 gate; HISTORY).
+- Last updated 2026-10-28 (Docs/Backlog claims limited to active edits; R35 done: hand matches in docs/hand-matches.json via tools/hand_matches.py, STATUS.md generated; R29 shared telemetry; 175 offline tests; next R31/R32, R34 gate; HISTORY).
 
 ## Next (to-dos live in backlogs, not here)
 Open docs/backlogs.html (tabs) or read the data files directly. Pick the lowest-order `Ready` item whose depends are Done and whose `row` is free; read only its `read` refs; on finish set status Done + dated `note`, then run `node tools/backlog.mjs sync`.
@@ -39,8 +39,8 @@ New to-dos go into the right file as an item (id, order, phase, size, status, de
 ## Ownership (one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | CONTEXT.md, docs/parallel-matching.md, docs/HISTORY.md, docs/archive/history-*.md, docs/TECH_DEBT.md | – | free |
-| Backlog | Board and ticket data | docs/backlogs.html, docs/port-backlog.js, docs/research-backlog.js, docs/matching-roadmap.js, docs/tech-debt.js, docs/archive/*-done.js, docs/backlog-workflow.md, tools/backlog.mjs | – | free |
+| Docs | Operating manual | CONTEXT.md, docs/parallel-matching.md, docs/HISTORY.md, docs/archive/history-*.md, docs/TECH_DEBT.md | Codex/docs-claims 2026-10-28 | claimed |
+| Backlog | Board and ticket data | docs/backlogs.html, docs/port-backlog.js, docs/research-backlog.js, docs/matching-roadmap.js, docs/tech-debt.js, docs/archive/*-done.js, docs/backlog-workflow.md, tools/backlog.mjs | Codex/docs-claims 2026-10-28 | claimed |
 | Match | Live dashboard | tools/match_dashboard.py, tools/test_match_dashboard.py, docs/matching-dashboard.*, tools/hand_matches.py, tools/test_hand_matches.py, docs/hand-matches.json, STATUS.md | – | free |
 | Match | Matching / automatch | src/*.c, tools/{matching,test_matching,automatch,match_worker,cmpfn,tucmp,test_match_isolation,failfix,plw_fields,gen_struct,fix_call_args,fix_uninit_args,match_supervisor,test_match_supervisor,match_results,test_match_results,permute_splice,permute,permute_batch}.py, try/am_bulk.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (coordinator only) |
@@ -53,7 +53,13 @@ New to-dos go into the right file as an item (id, order, phase, size, status, de
 | Port | Static recomp | port/recomp/, tools/recomp_*.py, tools/find_files.py | – | free |
 | Data | Asset tools | tools/{melt,tex,snd,clay,ss,em_dump,vudis,ee_interp,afs,pine,pcsx2dbg}.py, tools/pcsx2-debugserver/, docs/assets.md | – | free |
 
-Claim: set Owner `model/session + date`, Status `claimed`; commit alone: `git commit -m "CONTEXT: claim ..." -- CONTEXT.md`. Release on commit. Row taken → stop, tell the user. index.lock → wait 15 s, retry, never delete. `src/` + `ninja` = Match row only. Read-only work needs no claim.
+Claim: set Owner `model/session + date`, Status `claimed`; commit alone: `git commit -m "CONTEXT: claim ..." -- CONTEXT.md`. Release on commit. Row taken → stop only work that needs that row; continue independent work. For Docs and Backlog, apply the short-claim rules below. index.lock → wait 15 s, retry, never delete. `src/` + `ninja` = Match row only. Read-only work needs no claim.
+
+### Docs and Backlog: claim only while editing
+- Claim these rows immediately before modifying their files, including Status, HISTORY and ticket updates. Do not reserve them during research, implementation, runtime experiments or while waiting.
+- Hold the claim only through the edit, verification and commit; release in that commit. If pausing without WIP, release immediately.
+- A claim without WIP does not block another agent. Before editing, re-read the ownership table and check the row's files for staged or unstaged changes. With no WIP, replace the idle claim and commit the new claim before editing. Never overwrite another agent's changes; if WIP exists, defer that row's edits and continue independent work.
+- Keep Docs/Backlog updates small and re-read the affected files before applying them. Other rows retain their existing claim rules.
 
 ## Hard rules
 - **Never commit** ISO/ELF, extracted assets, splat asm/bin, `.s`, Ghidra DBs, or anything byte-derived from the disc. Pre-commit hook: `tools/check_commit.sh` (`git config core.hooksPath .githooks`). Add files by name; never `git add -A`/`.`.
