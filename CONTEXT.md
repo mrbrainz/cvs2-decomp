@@ -17,7 +17,7 @@ Study decomp of **Capcom vs. SNK 2 (PS2, SLUS-20246)** from the user's disc. Aim
 - Port: static recomp boots to groove/char/ratio select (s84r4, READINESS 7.6); render unchecked; slice tests 10,312/10,312; no full frame.
 - Port 3D: dequeue 0x123CEC→0x123CF0 verified (s83c); insertion semantics UNVERIFIED (FLIB).
 - Roadmap: docs/matching-roadmap.js (board: docs/backlogs.html); R01–R06 done (attempt log, classifier, value seed, bundle, C-only loop, Claude backend); R07 Codex, R08 daemon `run` (first auto match d5d5691), R25 twins, R16 stop conditions done; R20 batching done; R09 tier 0 done (hit 0/10 on dry run); twin sweep 11/85 (resume line 6 of try/s87_twins_resume.txt, use --batch); R10 opt-in cheap tier + report done (s90; pilot declined); R11 strong/parking, R12 lessons, R13 backend pool done offline (s90b); R14 opt-in serial cross-vendor retry done offline (s90c); R15 awaits approved attempt data.
-- Last updated 2026-10-28 (Match: R14 offline cross-vendor retry s90c; local read-only dashboard `tools/match_dashboard.py`, docs/matching-dashboard.md; HISTORY).
+- Last updated 2026-10-28 (Match: R14 offline cross-vendor retry s90c; local read-only dashboard `tools/match_dashboard.py`; dashboard improvements R26–R34 in backlog; HISTORY).
 
 ## Next (to-dos live in backlogs, not here)
 Open docs/backlogs.html (tabs) or read the data files directly. Pick the lowest-order `Ready` item whose depends are Done and whose `row` is free; read only its `read` refs; on finish set status Done + dated `note`.
@@ -38,7 +38,7 @@ New to-dos go into the right file as an item (id, order, phase, size, status, de
 ## Ownership (one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | CONTEXT.md, docs/parallel-matching.md, docs/HISTORY.md, docs/TECH_DEBT.md, docs/tech-debt.js, docs/matching-roadmap.js | Codex/dashboard-backlog 2026-10-28 | claimed |
+| Docs | Operating manual | CONTEXT.md, docs/parallel-matching.md, docs/HISTORY.md, docs/TECH_DEBT.md, docs/tech-debt.js, docs/matching-roadmap.js | – | free |
 | Match | Live dashboard | tools/match_dashboard.py, tools/test_match_dashboard.py, docs/matching-dashboard.* | – | free |
 | Match | Matching / automatch | src/*.c, tools/{matching,test_matching,automatch,match_worker,cmpfn,tucmp,test_match_isolation,failfix,plw_fields,gen_struct,fix_call_args,fix_uninit_args,match_supervisor,test_match_supervisor,match_results,test_match_results,permute_splice,permute,permute_batch}.py, try/am_bulk.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (coordinator only) |
