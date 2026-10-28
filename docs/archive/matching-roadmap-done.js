@@ -374,5 +374,24 @@
   "description": "Define ownership and lifecycle for the local server. Reopening the launcher should reuse a healthy dashboard for this checkout rather than create duplicates. Distinguish another checkout and unrelated services on the port; choose a free port and communicate the actual URL when needed. Provide an obvious safe stop action/status, document whether closing a tab stops the server, and clean up only processes this launcher owns. Do not make a persistent login service by default.",
   "done_when": "Repeated launches reuse one server; occupied-port and other-checkout scenarios open the right dashboard; a user can stop and relaunch without finding PIDs or killing unrelated Python processes; closing-tab and terminal behaviour are explicitly documented and tested.",
   "note": "2026-10-28 Codex R27: checkout-specific OS lock/private Unix socket reuse and safe --status/--stop; occupied preferred ports fall back to an actual bound free port, with ready browser opening. Eight offline dashboard tests pass (reopen, other checkout, unrelated port, spaces/alternate cwd, stop/relaunch, hangup/crash recovery, runtime/readiness and read-only HTTP). coverage --check and backlog sync/check pass; INCLUDE_ASM 6,547 unchanged. Terminal/tab lifetime documented; no persistent service. Actual Finder/default-browser GUI remains UNVERIFIED. ninja not run: no Matching/build claim or source/build changes."
+ },
+ {
+  "id": "R28",
+  "order": 29,
+  "phase": "P8",
+  "title": "Dashboard: stable refresh and accessible navigation",
+  "size": "S",
+  "status": "Done",
+  "note": "2026-10-28 Claude Opus 5.5: keyed in-place row updates keep focus/caret/scroll/inspection across polls; search/filter/selection persisted in localStorage; roving-tabindex keyboard rows (arrows/Home/End, Enter/Space inspect, attempts too); Live/Paused(aria-pressed)/Disconnected(since, retries, last-data time); human heartbeat ages, active/idle, empty vs filtered states. 9 offline tests; browser checks on 60-task churn fixture at desktop and 375 px incl. long names. Not checked: VoiceOver, Safari/Firefox, Finder GUI.",
+  "depends": [],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.md",
+   "tools/match_dashboard.py",
+   "docs/matching-dashboard.html",
+   "tools/test_match_dashboard.py"
+  ],
+  "description": "Replace full table/filter rebuilds on each poll with updates that preserve keyboard focus, selection, scroll position and inspection. Persist useful search, status and selected-target state across refresh/reload. Improve active versus idle wording, human-readable heartbeat ages and empty/error states; provide keyboard access to attempt inspection and accessible status indicators. Check narrow-window layout and long function/owner names.",
+  "done_when": "While polling, a keyboard user can filter, move between rows and inspect targets without focus or scroll jumps; filters and selection survive refresh/reload; pause/resume and disconnection are unambiguous; desktop and narrow layouts pass documented browser and accessibility checks."
  }
 ];

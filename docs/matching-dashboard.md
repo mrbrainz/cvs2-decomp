@@ -52,10 +52,22 @@ For diagnostics, `python3 tools/match_dashboard.py` serves without opening a
 browser. `--snapshot` prints sanitized JSON without starting a server. The HTML
 must be served by this command, not opened as a file or generic static server.
 
-The dashboard polls every three seconds. Search filters target/owner names;
-the state selector filters queue status. Click a target (or press Enter/Space
-on its row) to inspect its recorded history. Pause holds the current snapshot.
-A failed refresh leaves the previous display with a disconnected warning.
+The dashboard polls every three seconds. Rows are updated in place by target
+key, so polling never moves keyboard focus, the search caret, table scroll or
+the inspected target. Search filters target/owner names; the state selector
+filters queue status. Search, state filter and the selected target are kept in
+this browser's localStorage and restored on reload (unavailable storage just
+disables persistence). Click a row, or Tab into a table and use Up/Down/Home/End
+then Enter/Space to inspect; attempt rows inspect their target. The selected row
+is marked (`aria-current`); a selected target that leaves the queue stays
+inspected with a "not in the current snapshot" note.
+
+Header states: **Live** (last fetch succeeded), **Paused** (no fetches; shows
+the time of the held snapshot; button has `aria-pressed`), **Disconnected**
+(time of first failure and retry count; data shown is from the last success,
+with its time). "Data from … (N s ago)" ticks every second. Heartbeat ages are
+human-readable (`2 min 5 s ago`); rows say active or idle, and an empty
+queue is distinguished from "no targets match" (with a Clear filters button).
 
 ## What the numbers mean
 
@@ -93,7 +105,19 @@ python3 -m unittest discover -s tools -p test_match_dashboard.py
 Offline tests simulate Finder executable invocation, paths with spaces, alternate
 working directories, missing/unsupported Python and delayed HTTP readiness.
 Lifecycle tests cover repeated launch, separate checkouts, occupied ports, safe stop/relaunch, hangup and stale-socket recovery after a forced exit. Unrelated listeners remain alive. HTTP mutation requests are refused.
-Actual Finder/default-browser GUI interaction is not automated. Tests also cover missing state, token removal including nested history, unchanged
+Actual Finder/default-browser GUI interaction is not automated. A static page
+test guards keyed (non-rebuild) table updates, keyboard keys, guarded storage and
+heartbeat-age formatting (via node when present).
+
+Browser checks for R28 (2026-10-28, built-in Chromium pane, fixture of 60 tasks
+rewritten every 2 s, including a very long function and owner name), served with
+`handler(fixture_root)` on loopback: focused row, inspection and table scroll
+unchanged across three polls; search caret and focus kept while polling; search,
+filter and selection restored after reload; empty-filter state and Clear
+filters; pause holds snapshot with `aria-pressed=true`; stopping the server shows
+Disconnected with retry count and keeps the last rows; reconnect returns to Live;
+375 px and desktop widths have no page-level horizontal overflow and long names
+wrap. Not checked: screen-reader output (VoiceOver), Safari/Firefox. Tests also cover missing state, token removal including nested history, unchanged
 queue bytes/no new lock, partial JSONL writes, duplicate-summary exclusions,
 unknown costs, and HTTP routes refusing arbitrary repository files.
 

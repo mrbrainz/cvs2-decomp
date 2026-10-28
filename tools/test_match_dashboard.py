@@ -191,6 +191,30 @@ class DashboardTests(unittest.TestCase):
             unrelated.server_close()
             thread.join()
 
+    def test_page_stable_refresh_contract(self):
+        # Browser behaviour is checked manually (docs/matching-dashboard.md); this
+        # guards the static contract that makes polling focus/scroll-stable.
+        page = (Path(__file__).resolve().parents[1] / 'docs/matching-dashboard.html').read_text()
+        script = page.split('<script>', 1)[1]
+        self.assertNotIn("$('targets').innerHTML", script)
+        self.assertNotIn("$('attempts').innerHTML", script)
+        self.assertIn("sync($('targets')", script)
+        self.assertIn("sync($('attempts')", script)
+        self.assertIn('scroller.scrollTop=top', script)
+        for key in ('ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter'):
+            self.assertIn(key, script)
+        self.assertIn('try{localStorage.setItem', script)
+        self.assertIn('try{return JSON.parse(localStorage.getItem', script)
+        self.assertIn('aria-pressed', page)
+        self.assertIn('Disconnected since', script)
+        self.assertIn('Clear filters', script)
+        if shutil.which('node'):
+            ago = subprocess.run(['node', '-e', script.split('const ago=', 1)[0].split('const KEY')[0] +
+                                  'const ago=' + script.split('const ago=', 1)[1].split(';\n', 1)[0] +
+                                  ';console.log([5,125,7300,90000,null].map(ago).join("|"))'],
+                                 capture_output=True, text=True, check=True).stdout.strip()
+            self.assertEqual(ago, '5 s ago|2 min 5 s ago|2 h 1 min ago|1 d ago|—')
+
     def test_launcher(self):
         root = self.root / 'Checkout with spaces'
         root.mkdir()

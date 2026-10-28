@@ -2,48 +2,111 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CVS2 · Matching live</title>
 <style>
-:root{color-scheme:dark;--bg:#10141a;--panel:#181f28;--line:#2b3543;--text:#e8edf5;--muted:#9caabe;--lime:#b9ef67;--blue:#77baff;--amber:#ffc471}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}main{max-width:1550px;margin:auto;padding:32px}header{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:26px}.eyebrow{color:var(--lime);font:11px ui-monospace,monospace;letter-spacing:2px}h1{font-size:30px;margin:6px 0}h2{font-size:16px;margin:0 0 16px}p{margin:4px 0;color:var(--muted)}.signal{color:var(--lime)}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}.number{font-size:34px;font-weight:650;margin:5px 0}.caption{font-size:12px;color:var(--muted)}.grid{display:grid;grid-template-columns:2fr 1fr;gap:18px}.panel{margin-bottom:18px}.controls{display:flex;gap:10px;margin:16px 0}input,select,button{font:inherit;color:var(--text);background:#10161e;border:1px solid var(--line);border-radius:6px;padding:8px 12px}input{flex:1;min-width:80px}button{cursor:pointer}table{width:100%;border-collapse:collapse;text-align:left;font-size:12px}th{color:var(--muted);font-weight:500}td,th{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{word-break:break-word}tbody tr{cursor:pointer}tbody tr:hover{background:#243040}.scroll{overflow:auto;max-height:500px}.badge{display:inline-block;font:11px ui-monospace,monospace;padding:3px 7px;border-radius:5px;background:#273648;color:var(--blue)}.integrated{background:#2b3f28;color:var(--lime)}.blocked,.rejected,.stale{color:var(--amber)}.running,.claimed,.integrating{color:var(--blue)}.bar{display:flex;height:14px;gap:2px;margin:18px 0 10px;border-radius:4px;overflow:hidden}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.event{padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}.event small{display:block;color:var(--muted)}#detail{white-space:pre-wrap;word-break:break-word;font:12px/1.7 ui-monospace,monospace}#notice{color:var(--amber)}footer{color:var(--muted);font-size:12px;padding:12px 0}.empty{padding:20px 0;color:var(--muted)}@media(max-width:900px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}main{padding:18px}header{align-items:flex-start;flex-direction:column}.controls{flex-wrap:wrap}}
+:root{color-scheme:dark;--bg:#10141a;--panel:#181f28;--line:#2b3543;--text:#e8edf5;--muted:#9caabe;--lime:#b9ef67;--blue:#77baff;--amber:#ffc471}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}main{max-width:1550px;margin:auto;padding:32px}header{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:26px}.eyebrow{color:var(--lime);font:11px ui-monospace,monospace;letter-spacing:2px}h1{font-size:30px;margin:6px 0}h2{font-size:16px;margin:0 0 16px}p{margin:4px 0;color:var(--muted)}.signal{color:var(--lime)}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}.number{font-size:34px;font-weight:650;margin:5px 0}.caption{font-size:12px;color:var(--muted)}.grid{display:grid;grid-template-columns:2fr 1fr;gap:18px}.panel{margin-bottom:18px}.controls{display:flex;gap:10px;margin:16px 0}input,select,button{font:inherit;color:var(--text);background:#10161e;border:1px solid var(--line);border-radius:6px;padding:8px 12px}input{flex:1;min-width:80px}button{cursor:pointer}table{width:100%;border-collapse:collapse;text-align:left;font-size:12px}th{color:var(--muted);font-weight:500}td,th{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{word-break:break-word}tbody tr{cursor:pointer}tbody tr:hover{background:#243040}.scroll{overflow:auto;max-height:500px}.badge{display:inline-block;font:11px ui-monospace,monospace;padding:3px 7px;border-radius:5px;background:#273648;color:var(--blue)}.integrated{background:#2b3f28;color:var(--lime)}.blocked,.rejected,.stale{color:var(--amber)}.running,.claimed,.integrating{color:var(--blue)}.bar{display:flex;height:14px;gap:2px;margin:18px 0 10px;border-radius:4px;overflow:hidden}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.event{overflow-wrap:anywhere;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}.event small{display:block;color:var(--muted)}#detail{white-space:pre-wrap;word-break:break-word;font:12px/1.7 ui-monospace,monospace}#notice{color:var(--amber)}footer{color:var(--muted);font-size:12px;padding:12px 0}.empty{padding:20px 0;color:var(--muted)}.grid>*,.panel{min-width:0}td:first-child{overflow-wrap:anywhere}.badge{white-space:nowrap}tbody tr[aria-current=true]{background:#1f2c3b;box-shadow:inset 3px 0 var(--lime)}:focus-visible{outline:2px solid var(--lime);outline-offset:2px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.state-paused{color:var(--blue)}.state-down{color:var(--amber)}.state-live{color:var(--lime)}.empty button{margin-left:8px}@media(max-width:560px){.panel{padding:14px}td,th{padding:9px 5px}.cards{grid-template-columns:1fr}.controls{flex-direction:column}th:nth-child(4),td:nth-child(4){display:none}h1{font-size:24px}}@media(max-width:900px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}main{padding:18px}header{align-items:flex-start;flex-direction:column}.controls{flex-wrap:wrap}}
 </style>
 <main>
-<header><div><div class="eyebrow">CAPCOM VS. SNK 2 / RESEARCH TELEMETRY</div><h1>Matching, in motion.</h1><p>Shared queue · scored attempts · verified integrations</p></div><div><div id="connection" class="signal" role="status">Connecting…</div><div id="updated" class="caption"></div><button id="pause">Pause refresh</button></div></header>
-<div id="notice" role="status"></div>
+<header><div><div class="eyebrow">CAPCOM VS. SNK 2 / RESEARCH TELEMETRY</div><h1>Matching, in motion.</h1><p>Shared queue · scored attempts · verified integrations</p></div><div><div id="connection" class="state-live" role="status" aria-live="polite">Connecting…</div><div id="updated" class="caption"></div><div id="activity" class="caption"></div><button id="pause" aria-pressed="false">Pause refresh</button></div></header>
+<div id="notice" role="alert"></div><div id="announce" class="sr" aria-live="polite"></div>
 <section class="cards" id="cards"></section>
 <div class="panel"><h2>Queue landscape</h2><div id="bar" class="bar"></div><div id="legend" class="legend"></div><p class="caption">Queue targets only. Candidate MATCH → build gates → verified → committed/integrated.</p></div>
 <div class="grid"><div>
-<section class="panel"><h2>Target radar</h2><p class="caption">Active targets first. Click a target to inspect its recorded history.</p><div class="controls"><input id="search" aria-label="Search targets or owners" placeholder="Search function, TU or owner…"><select id="filter" aria-label="Filter status"><option value="">All states</option></select></div><div class="scroll"><table><thead><tr><th>Target / owner</th><th>State</th><th>Last result</th><th>Heartbeat age</th></tr></thead><tbody id="targets"></tbody></table></div></section>
-<section class="panel"><h2>Attempt stream</h2><p id="scope" class="caption"></p><div class="scroll"><table><thead><tr><th>Target / time</th><th>Tier / model</th><th>Result</th><th>Recorded cost</th></tr></thead><tbody id="attempts"></tbody></table></div></section>
+<section class="panel"><h2>Target radar</h2><p class="caption">Active targets first. Click a target, or use ↑/↓/Home/End then Enter/Space, to inspect its history. Search, state filter and selection persist across reload.</p><div class="controls"><input id="search" aria-label="Search targets or owners" placeholder="Search function, TU or owner…"><select id="filter" aria-label="Filter status"><option value="">All states</option></select></div><div class="scroll"><table aria-label="Queue targets"><thead><tr><th>Target / owner</th><th>State</th><th>Last result</th><th>Heartbeat age</th></tr></thead><tbody id="targets"></tbody></table></div></section>
+<section class="panel"><h2>Attempt stream</h2><p id="scope" class="caption"></p><div class="scroll"><table aria-label="Recent attempts; Enter inspects the target"><thead><tr><th>Target / time</th><th>Tier / model</th><th>Result</th><th>Recorded cost</th></tr></thead><tbody id="attempts"></tbody></table></div></section>
 </div><aside>
-<section class="panel"><h2>Target inspection</h2><div id="detail" class="empty">Select a target to see its queue history.</div></section>
+<section class="panel"><h2>Target inspection</h2><div id="detail" class="empty" role="region" aria-label="Target inspection" tabindex="-1">Select a target to see its queue history.</div></section>
 <section class="panel"><h2>Tier performance</h2><p class="caption">Candidate results. Duplicate summary records excluded.</p><div id="tiers"></div></section>
 <section class="panel"><h2>Queue activity</h2><div id="events" class="scroll"></div></section>
 </aside></div>
-<footer>Server lifetime: keep the first launcher Terminal open; Ctrl-C or Matching Dashboard.command --stop ends it. Closing this tab leaves it running. Reopen the launcher to reconnect. Read-only · refreshes every 3 seconds · stale heartbeat = over 120 seconds (does not prove a worker stopped). Costs are recorded telemetry; unknown costs stay unknown. No source, assembly or claim tokens are served.</footer>
+<footer>Server lifetime: keep the first launcher Terminal open; Ctrl-C or Matching Dashboard.command --stop ends it. Closing this tab leaves it running. Reopen the launcher to reconnect. Read-only · refreshes every 3 seconds · pause holds the snapshot without fetching · disconnected means the last fetch failed and data shown is from the last success · stale heartbeat = over 2 minutes (does not prove a worker stopped). Costs are recorded telemetry; unknown costs stay unknown. No source, assembly or claim tokens are served.</footer>
 </main>
 <script>
-let state=null,paused=false,selected=null;
+// R28: keyed in-place updates keep focus, scroll and inspection stable while polling.
+const KEY='cvs2-matching-dashboard';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};}};
+const saved=load();
+let state=null,paused=false,selected=saved.selected||null,lastOk=null,failures=0,downSince=null;
 const $=id=>document.getElementById(id), esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const colors={integrated:'#b9ef67',verified:'#75d8b1',running:'#77baff',claimed:'#9b98ff',integrating:'#67dae8',submitted:'#4587bb',available:'#455163',blocked:'#ffc471',rejected:'#df8d75',excluded:'#333d49'};
 const badge=s=>`<span class="badge ${esc(s)}">${esc(s)}</span>`;
 const when=t=>t?new Date(t).toLocaleString():'—';
 const money=n=>typeof n==='number'?'$'+n.toFixed(4):'unknown';
 const active=t=>['claimed','running','integrating','verified'].includes(t.status);
-function inspect(target){selected=target;const t=state.tasks.find(t=>t.target===target);if(!t)return;$('detail').textContent=[t.target,'State: '+t.status,'Owner: '+(t.owner||'—'),'Result: '+(t.result??'—'),'Commit: '+(t.commit||'—'),'',...t.history.slice(-20).reverse().map(h=>when(h.time)+' · '+h.event+(h.reason?'\n'+h.reason:''))].join('\n');}
+const ago=s=>{if(s==null)return '—';s=Math.floor(s);if(s<60)return s+' s ago';if(s<3600)return Math.floor(s/60)+' min '+s%60+' s ago';if(s<86400)return Math.floor(s/3600)+' h '+Math.floor(s%3600/60)+' min ago';return Math.floor(s/86400)+' d ago';};
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({search:$('search').value,filter:$('filter').value,selected}));}catch(e){}}
+function setHtml(el,html){if(el._h!==html){el._h=html;el.innerHTML=html;}}
+// Reconcile rows by key: unchanged rows are untouched, changed rows keep their <tr>,
+// so the focused row and the scroll container never get replaced.
+function sync(body,items){
+  const scroller=body.closest('.scroll'),top=scroller.scrollTop,focused=document.activeElement,hadFocus=body.contains(focused);
+  const map=body._rows||(body._rows=new Map()),keep=new Set();
+  items.forEach(([key,html,attrs],i)=>{
+    let tr=map.get(key);
+    if(!tr){tr=document.createElement('tr');tr.tabIndex=-1;map.set(key,tr);}
+    keep.add(key);setHtml(tr,html);
+    for(const [a,v] of Object.entries(attrs||{}))if(tr.getAttribute(a)!==v)v==null?tr.removeAttribute(a):tr.setAttribute(a,v);
+    if(body.children[i]!==tr)body.insertBefore(tr,body.children[i]||null);
+  });
+  for(const [key,tr] of map)if(!keep.has(key)){map.delete(key);tr.remove();}
+  const rows=[...body.querySelectorAll('tr[data-target]')];
+  let tab=rows.find(r=>r.tabIndex===0)||rows.find(r=>r.getAttribute('aria-current')==='true')||rows[0];
+  rows.forEach(r=>{const v=r===tab?0:-1;if(r.tabIndex!==v)r.tabIndex=v;});
+  if(hadFocus&&!body.contains(document.activeElement))(body.contains(focused)?focused:tab||$('search')).focus({preventScroll:true});
+  else if(hadFocus&&document.activeElement!==focused&&body.contains(focused))focused.focus({preventScroll:true});
+  scroller.scrollTop=top;
+}
+function inspect(target,announce){
+  if(target!==selected){selected=target;persist();}
+  const t=state&&state.tasks.find(t=>t.target===target),d=$('detail');
+  if(!target){d.className='empty';setHtml(d,'Select a target to see its queue history.');return;}
+  d.className='';
+  const text=t?[t.target,'State: '+t.status+(active(t)?' (active)':' (idle)'),'Owner: '+(t.owner||'—'),'Result: '+(t.result??'—'),'Heartbeat: '+ago(t.heartbeat_age),'Commit: '+(t.commit||'—'),'',...(t.history.length?t.history.slice(-20).reverse().map(h=>when(h.time)+' · '+h.event+(h.reason?'\n'+h.reason:'')):['No recorded queue history.'])].join('\n')
+    :target+'\nNot in the current queue snapshot (no queue task, or removed). Selection kept; it returns if the target reappears.';
+  if(d.textContent!==text)d.textContent=text;
+  for(const r of document.querySelectorAll('tbody tr[data-target]'))r.setAttribute('aria-current',String(r.dataset.target===target));
+  if(announce)$('announce').textContent='Inspecting '+target;
+}
 function rows(){if(!state)return;const query=$('search').value.toLowerCase(),filter=$('filter').value;
-const tasks=state.tasks.filter(t=>(!filter||t.status===filter)&&[t.target,t.owner||''].join(' ').toLowerCase().includes(query));
-$('targets').innerHTML=tasks.map(t=>`<tr tabindex="0" data-target="${esc(t.target)}" aria-label="Inspect ${esc(t.target)}"><td>${esc(t.target)}<div class="caption">${esc(t.owner)}</div></td><td>${badge(t.status)}</td><td>${esc(t.result)}</td><td class="${active(t)&&t.heartbeat_age>120?'stale':''}">${t.heartbeat_age===null?'—':Math.floor(t.heartbeat_age)+'s'}${active(t)&&t.heartbeat_age>120?' · stale':''}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">No targets in this view.</td></tr>';
-if(selected)inspect(selected);}
-function render(d){state=d;const c=d.counts,total=d.tasks.length,live=d.tasks.filter(active).length,near=d.tasks.filter(t=>!['integrated','excluded'].includes(t.status)&&/^diff=[1-8]$/.test(t.result)).length,candidates=d.tasks.filter(t=>t.status==='submitted'&&t.result==='MATCH').length;
-$('cards').innerHTML=[['Active targets',live,'Claimed, running or in build gates'],['Integrated',c.integrated||0,'Committed matches in this queue'],['Candidate matches',candidates,'Submitted MATCH; awaiting build gates'],['Near misses',near,'1–8 differing lines in last queue result']].map(([label,n,note])=>`<div class="card"><div class="caption">${label}</div><div class="number">${n}</div><div class="caption">${note}</div></div>`).join('');
-$('bar').innerHTML=Object.entries(c).map(([s,n])=>`<div title="${esc(s)}: ${n}" style="width:${100*n/(total||1)}%;background:${colors[s]||'#888'}"></div>`).join('');
-$('legend').innerHTML=Object.entries(c).map(([s,n])=>`<span><span style="color:${colors[s]||'#aaa'}">●</span> ${esc(s)} ${n}</span>`).join('')||'Queue is empty';
-const old=$('filter').value;$('filter').innerHTML='<option value="">All states</option>'+Object.keys(c).sort().map(s=>`<option>${esc(s)}</option>`).join('');$('filter').value=old;
-$('scope').textContent=`${d.attempt_count} log records${d.truncated?' in latest 4 MiB (windowed totals)':' across retained history'} · newest 200 shown. Stream includes call and summary records.`;
-$('attempts').innerHTML=d.attempts.map(a=>`<tr data-target="${esc(a.target)}"><td>${esc(a.target)}<div class="caption">${esc(when(a.time))}</div></td><td>${esc(a.tier)}<div class="caption">${esc(a.model)}</div></td><td>${esc(a.diff_after)}<div class="caption">${esc(a.outcome)}</div></td><td>${money(a.cost_usd)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">No scored attempts recorded.</td></tr>';
-$('tiers').innerHTML=Object.entries(d.tiers).map(([tier,s])=>`<div class="event">${esc(tier)} <strong>${s.matches}/${s.attempts}</strong> candidate matches<small>${money(s.cost)} known · ${s.unknown_cost} unknown-cost records</small></div>`).join('')||'<div class="empty">No tier telemetry yet.</div>';
-$('events').innerHTML=d.events.slice(0,35).map(e=>`<div class="event">${esc(e.target)}<small>${esc(e.event)} · ${esc(when(e.time))}</small></div>`).join('')||'<div class="empty">No queue events yet.</div>';
-$('notice').textContent=d.warnings.join(' ');rows();}
-async function refresh(){if(paused)return;try{const r=await fetch('/api/status',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);render(await r.json());$('connection').textContent='● Live · local telemetry';$('connection').style.color='var(--lime)';$('updated').textContent='Last refreshed '+new Date().toLocaleTimeString();}catch(e){$('connection').textContent='Disconnected · retrying';$('connection').style.color='var(--amber)';$('notice').textContent='Latest refresh failed. Displayed data may be stale. '+e.message;}}
-$('search').oninput=rows;$('filter').onchange=rows;$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume refresh':'Pause refresh';if(paused)$('connection').textContent='Paused · snapshot held';else refresh();};
-for(const id of ['targets','attempts']){$(id).onclick=e=>{const row=e.target.closest('[data-target]');if(row)inspect(row.dataset.target);};$('targets').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const row=e.target.closest('[data-target]');if(row)inspect(row.dataset.target);}};}
-refresh();setInterval(refresh,3000);
+  const tasks=state.tasks.filter(t=>(!filter||t.status===filter)&&[t.target,t.owner||''].join(' ').toLowerCase().includes(query));
+  const empty=!state.tasks.length?'Queue is empty: no targets in try/matching/queue.json yet.':`No targets match${query?' “'+esc(query)+'”':''}${filter?' in state '+esc(filter):''}. <button type="button" data-clear>Clear filters</button>`;
+  sync($('targets'),tasks.length?tasks.map(t=>{const stale=active(t)&&t.heartbeat_age>120;
+    return [t.target,`<td>${esc(t.target)}<div class="caption">${esc(t.owner)}</div></td><td>${badge(t.status)}<div class="caption">${active(t)?'active':'idle'}</div></td><td>${esc(t.result)}</td><td class="${stale?'stale':''}" title="${t.heartbeat_age==null?'no heartbeat':Math.floor(t.heartbeat_age)+' seconds'}">${t.heartbeat?ago(t.heartbeat_age):'no heartbeat'}${stale?' · stale':''}</td>`,
+      {'data-target':t.target,'aria-label':`${t.target}, ${t.status}${stale?', stale heartbeat':''}. Enter to inspect`,'aria-current':String(t.target===selected)}];})
+    :[['__empty',`<td colspan="4" class="empty">${empty}</td>`]]);
+  inspect(selected);}
+function render(d){d.later=!!state;state=d;const c=d.counts,total=d.tasks.length,live=d.tasks.filter(active).length,near=d.tasks.filter(t=>!['integrated','excluded'].includes(t.status)&&/^diff=[1-8]$/.test(t.result)).length,candidates=d.tasks.filter(t=>t.status==='submitted'&&t.result==='MATCH').length;
+  setHtml($('cards'),[['Active targets',live,live?'Claimed, running or in build gates':'Idle: nothing claimed or running'],['Integrated',c.integrated||0,'Committed matches in this queue'],['Candidate matches',candidates,'Submitted MATCH; awaiting build gates'],['Near misses',near,'1–8 differing lines in last queue result']].map(([label,n,note])=>`<div class="card"><div class="caption">${label}</div><div class="number">${n}</div><div class="caption">${note}</div></div>`).join(''));
+  $('activity').textContent=live?`${live} active target${live>1?'s':''}`:'Queue idle';
+  setHtml($('bar'),Object.entries(c).map(([s,n])=>`<div title="${esc(s)}: ${n}" style="width:${100*n/(total||1)}%;background:${colors[s]||'#888'}"></div>`).join(''));
+  setHtml($('legend'),Object.entries(c).map(([s,n])=>`<span><span style="color:${colors[s]||'#aaa'}" aria-hidden="true">●</span> ${esc(s)} ${n}</span>`).join('')||'Queue is empty');
+  const f=$('filter'),want=state.later?f.value:(saved.filter||''),states=[...new Set([...Object.keys(c),...(want?[want]:[])])].sort();
+  setHtml(f,'<option value="">All states</option>'+states.map(s=>`<option>${esc(s)}</option>`).join(''));if(f.value!==want)f.value=want;
+  $('scope').textContent=`${d.attempt_count} log records${d.truncated?' in latest 4 MiB (windowed totals)':' across retained history'} · newest 200 shown. Stream includes call and summary records.`;
+  const seen={};
+  sync($('attempts'),d.attempts.length?d.attempts.map(a=>{const k=[a.time,a.target,a.tier,a.outcome].join('|');seen[k]=(seen[k]||0)+1;
+    return [k+'#'+seen[k],`<td>${esc(a.target)}<div class="caption">${esc(when(a.time))}</div></td><td>${esc(a.tier)}<div class="caption">${esc(a.model)}</div></td><td>${esc(a.diff_after)}<div class="caption">${esc(a.outcome)}</div></td><td>${money(a.cost_usd)}</td>`,
+      {'data-target':a.target==null?null:String(a.target),'aria-label':`Attempt on ${a.target??'unknown target'}, ${a.outcome??'no outcome'}. Enter to inspect target`,'aria-current':String(a.target===selected)}];})
+    :[['__empty','<td colspan="4" class="empty">No scored attempts recorded yet.</td>']]);
+  setHtml($('tiers'),Object.entries(d.tiers).map(([tier,s])=>`<div class="event">${esc(tier)} <strong>${s.matches}/${s.attempts}</strong> candidate matches<small>${money(s.cost)} known · ${s.unknown_cost} unknown-cost records</small></div>`).join('')||'<div class="empty">No tier telemetry yet.</div>');
+  setHtml($('events'),d.events.slice(0,35).map(e=>`<div class="event">${esc(e.target)}<small>${esc(e.event)} · ${esc(when(e.time))}</small></div>`).join('')||'<div class="empty">No queue events yet.</div>');
+  $('notice').textContent=d.warnings.join(' ');rows();}
+function status(){const c=$('connection');let text,cls;
+  if(paused){text='Paused · not fetching; showing snapshot from '+(lastOk?lastOk.toLocaleTimeString():'—');cls='state-paused';}
+  else if(failures){text=`Disconnected since ${downSince.toLocaleTimeString()} · ${failures} failed ${failures>1?'retries':'retry'} · retrying every 3 s`;cls='state-down';}
+  else if(lastOk){text='● Live · local telemetry';cls='state-live';}else{text='Connecting…';cls='state-live';}
+  if(c.textContent!==text)c.textContent=text;c.className=cls;
+  $('updated').textContent=lastOk?'Data from '+lastOk.toLocaleTimeString()+' ('+ago((Date.now()-lastOk)/1000)+')':'No data yet';}
+async function refresh(){if(paused)return;try{const r=await fetch('/api/status',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(paused)return;render(d);lastOk=new Date();failures=0;downSince=null;}
+  catch(e){if(!failures)downSince=new Date();failures++;$('notice').textContent='Latest refresh failed ('+e.message+'). Data shown is from the last successful refresh'+(lastOk?' at '+lastOk.toLocaleTimeString():'')+' and may be stale. Is the launcher Terminal still open?';}
+  status();}
+$('search').value=saved.search||'';
+$('search').oninput=()=>{persist();rows();};$('filter').onchange=()=>{persist();rows();};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume refresh':'Pause refresh';$('pause').setAttribute('aria-pressed',String(paused));status();if(!paused)refresh();};
+for(const id of ['targets','attempts']){const body=$(id);
+  body.onclick=e=>{if(e.target.closest('[data-clear]')){$('search').value='';$('filter').value='';persist();rows();$('search').focus();return;}const row=e.target.closest('tr[data-target]');if(row){row.focus({preventScroll:true});roving(body,row);inspect(row.dataset.target,true);}};
+  body.onkeydown=e=>{const row=e.target.closest('tr[data-target]');if(!row)return;const all=[...body.querySelectorAll('tr[data-target]')],i=all.indexOf(row);
+    const next={ArrowDown:all[i+1],ArrowUp:all[i-1],Home:all[0],End:all[all.length-1]}[e.key];
+    if(next){e.preventDefault();roving(body,next);next.focus();}
+    else if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect(row.dataset.target,true);}};}
+function roving(body,row){for(const r of body.querySelectorAll('tr[data-target]'))r.tabIndex=r===row?0:-1;}
+refresh();setInterval(refresh,3000);setInterval(status,1000);
 </script></html>
