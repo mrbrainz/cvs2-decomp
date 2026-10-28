@@ -24,7 +24,7 @@ Study decomp of **Capcom vs. SNK 2 (PS2, SLUS-20246)** from the user's disc. Aim
 2. Port recomp: post-wipe state toward first match (READINESS 7.6 s84r4).
 3. Port: context-2 ramp + mixed-scene depth (FLIB); set02_ef_move / ef_ikari bodies (READINESS s53c).
 4. PLW cleanup when matching pauses: M2C_FIELD → members, 0x3C0–0x3FF unions.
-5. RE: natural input→move dispatch, full anim/effect lifetime; then keep_pw / 0B00 / Kyo inputs (docs/mechanics.md).
+5. RE (use the `pcsx2` MCP for traces): natural input→move dispatch, full anim/effect lifetime; then keep_pw / 0B00 / Kyo inputs (docs/mechanics.md).
 
 ## Token budget (limits are shared by all sessions)
 - Check usage at start and per milestone. Context or weekly ≥70%: commit + handoff, continue; ≥85%: finish step, hand off, stop. 5-hour ≥85%: commit + handoff; ≥95%: stop. No new sub-task past a stop mark.
@@ -38,17 +38,17 @@ Study decomp of **Capcom vs. SNK 2 (PS2, SLUS-20246)** from the user's disc. Aim
 ## Ownership (one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | CONTEXT.md, docs/parallel-matching.md, docs/HISTORY.md, docs/TECH_DEBT.md, docs/tech-debt.js | opus-5.5/pcsx2-mcp 2026-10-28 | claimed |
+| Docs | Operating manual | CONTEXT.md, docs/parallel-matching.md, docs/HISTORY.md, docs/TECH_DEBT.md, docs/tech-debt.js | – | free |
 | Match | Matching / automatch | src/*.c, tools/{matching,test_matching,automatch,match_worker,cmpfn,tucmp,test_match_isolation,failfix,plw_fields,gen_struct,fix_call_args,fix_uninit_args,match_supervisor,test_match_supervisor,match_results,test_match_results,permute_splice,permute,permute_batch}.py, try/am_bulk.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (coordinator only) |
-| RE | Mechanics docs | docs/mechanics.md | opus-5.5/pcsx2-mcp 2026-10-28 | claimed |
+| RE | Mechanics docs | docs/mechanics.md | – | free |
 | Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |
 | Port | Render/draw | port/shims/host_{draw,render,tex,ss}.c | – | free |
 | Port | 3D | port/shims/host_{clay,motion}.c, port/tests/test_host_clay.c | – | free |
 | Port | Audio | port/shims/host_snd.c, port/tests/test_host_snd.c | – | free |
 | Port | Game slice / build | port/game/, port/tools/, port/Makefile | – | free |
 | Port | Static recomp | port/recomp/, tools/recomp_*.py, tools/find_files.py | – | free |
-| Data | Asset tools | tools/{melt,tex,snd,clay,ss,em_dump,vudis,ee_interp,afs,pine,pcsx2dbg}.py, tools/pcsx2-debugserver/, docs/assets.md | opus-5.5/pcsx2-mcp 2026-10-28 | claimed |
+| Data | Asset tools | tools/{melt,tex,snd,clay,ss,em_dump,vudis,ee_interp,afs,pine,pcsx2dbg}.py, tools/pcsx2-debugserver/, docs/assets.md | – | free |
 
 Claim: set Owner `model/session + date`, Status `claimed`; commit alone: `git commit -m "CONTEXT: claim ..." -- CONTEXT.md`. Release on commit. Row taken → stop, tell the user. index.lock → wait 15 s, retry, never delete. `src/` + `ninja` = Match row only. Read-only work needs no claim.
 
@@ -86,7 +86,7 @@ PLW player/object work struct (wk = `PLW *`; shells/effects too). lever/lever2 =
 `- YYYY-MM-DD (Category: topic; model): done (commits). Before → after (INCLUDE_ASM, tests). Uncommitted: … Running: … Next: 1–3 steps. Released: rows.`
 
 ## Tool notes
-- PCSX2 live RAM: `tools/pine.py` (PINE on, restart PCSX2). Breakpoints/step: patched PCSX2 + `tools/pcsx2dbg.py` (tools/pcsx2-debugserver/README.md).
+- PCSX2 runtime RE: `pcsx2` MCP server (breakpoints, watchpoints, step, regs, memory) against patched PCSX2 from mrbrainz/PCSX2-MCP-macOS (`~/Sites/PCSX2-MCP-macOS`); how-to and rules at the top of docs/mechanics.md. CLI fallbacks: `tools/pcsx2dbg.py`, `tools/pine.py` (memory only, PINE on).
 - PCSX2 AX workaround (s81c, not guaranteed): toggle EE→IOP→EE, re-snapshot; right-click cell, Down×2, Return opens Edit (port/FLIB.md).
 - macOS: Control+Click = right-click; Fn+Control+F2 = menu bar.
 - Claude: CLAUDE.md includes this file; worktrees under .claude/worktrees/. Others: AGENTS.md points here.

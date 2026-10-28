@@ -1,5 +1,10 @@
 # PCSX2 DebugServer (scripted breakpoints)
 
+**Maintained in [mrbrainz/PCSX2-MCP-macOS](https://github.com/mrbrainz/PCSX2-MCP-macOS)**
+(local checkout `~/Sites/PCSX2-MCP-macOS`): same patches plus `build-macos.sh`,
+`setup-macos.sh` and the `pcsx2` MCP server. Use that for new builds; the copies
+here are a snapshot (2026-10-28). RE usage notes: top of docs/mechanics.md.
+
 Patched PCSX2 v2.8.2 exposing its debugger as JSON over TCP 127.0.0.1:21512.
 Client: `tools/pcsx2dbg.py`. Live RAM without the patch: `tools/pine.py`.
 

@@ -2,6 +2,8 @@
 
 Moved from NOTES.md; same evidence rules apply (address + xref per claim).
 
+**Runtime verification (2026-10-28).** In-game traces can be scripted instead of driving the PCSX2 GUI. Patched PCSX2 v2.8.2 from [mrbrainz/PCSX2-MCP-macOS](https://github.com/mrbrainz/PCSX2-MCP-macOS) (`~/Sites/PCSX2-MCP-macOS`, `./build-macos.sh`) exposes its debugger on 127.0.0.1:21512; Claude Code sessions get it as the `pcsx2` MCP server (`pcsx2_set_breakpoint` incl. conditions, `pcsx2_set_watchpoint`, `pcsx2_step`/`step_over`, `pcsx2_read_registers`, `pcsx2_read_memory`, `pcsx2_get_backtrace`, `pcsx2_save_state`). Without MCP: `tools/pcsx2dbg.py` (debugger), `tools/pine.py` (memory only). Launch: `open -n ~/Sites/PCSX2-MCP-macOS/pcsx2-build/src/build/pcsx2-qt/PCSX2.app --args -- "<repo>/Capcom vs SNK 2 PS2.iso"`. Smoke test: a breakpoint at 0x001359D4 (in `flFlip`) hits every frame. Rules: read memory while paused (PCSX2/pcsx2#14589); keep PCSX2's opt-in CvS2 game patches (full frame, widescreen) off, since they change RAM vs the ELF; label runtime results "traced (PCSX2, date)" and still cite addresses. Statically derived claims marked UNVERIFIED here are candidates for a runtime check.
+
 ## Hit detection model (Phase 2, evidence: TU `dm`)
 Call chain: `player_check` → `pl_ck_sub(atk, def)` (0x1463A0) → `hit_range_ck` ×3; `hit_checker` → `dm_data_set`/`gp_at_checker`; `hit_mark_set` → `hit_mark_head/body/foot` → `hit_mark_sub` (hit spark).
 - **Box** (`HITBOX`, 8 bytes): s16 x, y (centre offset from PLW +0x3E/+0x42), s16 w, h (half-extents). x is negated when PLW +0xA4 (`dir`) ≠ 0. Overlap iff |dx| ≤ w1+w2 and |dy| ≤ h1+h2, compared as u16 (`hit_range_ck` 0x14D510, matched).
