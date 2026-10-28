@@ -564,3 +564,27 @@ Unknown/invalid reported costs or transport exceptions block later OpenAI
 calls as well. Zero blocks cost-reporting OpenAI backends immediately. Omitting
 the option preserves existing behavior; no token-to-dollar estimate is invented.
 R18 was verified using fake backends only; it authorizes no model spend.
+
+
+R19: every `run` emits a final JSON record containing a CONTEXT-format `handoff`,
+including run-start/end INCLUDE_ASM counts, target statuses, integration commits,
+model-call counts, tokens in/out and dollar cost. This includes serial/pool
+completion, deadline/dollar stops, empty runs, skips and exceptions. Pool workers
+still drain before the handoff; no integration or build gate is bypassed.
+Usage is collected once per backend call, immediately on return, across retries,
+cross-vendor stages and tier routing. Submission summaries are not added again.
+Missing/invalid usage stays unknown; a transport exception makes all usage for
+that call unknown. Blocked OpenAI dispatch is not a call. No dollar estimates are
+inferred from tokens. Error paths retain usage already returned before scoring.
+
+To append automatically, first claim the Docs row under the ownership rules,
+then pass `--docs-owner 'EXACT CLAIMED OWNER'`; `--history PATH` overrides the
+default `docs/HISTORY.md` destination (tests use temporary files). The daemon
+rechecks the Docs claim immediately before appending. Missing, free or foreign
+claims produce `history_written: false` and leave HISTORY untouched; the emitted
+handoff remains available for the coordinator. Append failures emit the handoff
+with `history_error` and fail the run without replacing an existing exception.
+The daemon does not claim/release rows, commit HISTORY, inspect unrelated dirty
+files, or claim tests passed: its handoff states those limits. The coordinator
+still owns final review, session handoff, ownership release and commits.
+R19 was tested offline with fake backends and temporary HISTORY files only.

@@ -430,6 +430,7 @@ class OpenAIBudgetTest(unittest.TestCase):
                 patch('sys.stdout', output), patch('sys.stderr'):
             d.main()
         rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertIn('handoff', rows.pop())
         self.assertEqual(len(calls), 2)
         self.assertEqual(rows[-1]['done'], 3)
         self.assertTrue(all(r['openai_stop'] == 'max-openai-usd' for r in rows[:-1]))
@@ -641,6 +642,145 @@ class CrossVendorTest(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     d.main()
                 matching.assert_not_called()
+
+
+class HandoffTest(unittest.TestCase):
+    def session(self, worker, *, pool=False, flags=None, flush=None, owner='owner', error=None):
+        import io
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            history = root / 'HISTORY.md'
+            history.write_text('existing\n')
+            (root / 'CONTEXT.md').write_text(
+                '| Docs | Operating manual | docs | owner | claimed |\n')
+            output = io.StringIO()
+            argv = ['daemon', 'run', '--count', '3', '--history', str(history),
+                    '--docs-owner', owner, *(flags or [])]
+            if pool:
+                argv += ['--workers', '2']
+            with patch.object(sys, 'argv', argv), patch.object(d, 'ROOT', root), \
+                    patch.object(d, 'include_asm_count', side_effect=[6547, 6546]), \
+                    patch.object(d, '_run_one', side_effect=worker), \
+                    patch.object(d, 'flush_batch', side_effect=flush), \
+                    patch('sys.stdout', output):
+                if error:
+                    with self.assertRaises(error):
+                        d.main()
+                else:
+                    d.main()
+            rows = [json.loads(line) for line in output.getvalue().splitlines()]
+            return history.read_text(), rows[-1]
+
+    def test_serial_and_pool_completion_use_calls_not_submission_totals(self):
+        def worker(a, log):
+            accounting = d.RUN_ACCOUNTING.get()
+            accounting.call(dict(tokens_in=2, tokens_out=3, cost_usd=.25))
+            accounting.call(dict(tokens_in=4, tokens_out=5, cost_usd=.25))
+            return dict(status='submitted MATCH', target='tu/f', cost_usd=1)
+        def flush(a, outs):
+            for out in outs:
+                out.update(status='integrated', commit='abc123')
+        for pool in (False, True):
+            with self.subTest(pool=pool):
+                history, row = self.session(worker, pool=pool, flush=flush)
+                self.assertTrue(row['history_written'])
+                for text in ('3 targets, 6 model calls', '6547 -> 6546 INCLUDE_ASM',
+                             'tokens in/out 18/24', 'cost USD 1.5', 'abc123',
+                             '"integrated": 3', 'stopped=exhausted', 'Released: none'):
+                    self.assertIn(text, history)
+                self.assertEqual(history.count('automatic daemon handoff'), 1)
+
+    def test_stop_and_empty_run_are_zero_not_unknown(self):
+        for pool in (False, True):
+            for flags in (['--max-usd', '0'], ['--max-targets', '0'], ['--until', '12:00']):
+                with self.subTest(pool=pool, flags=flags), \
+                        patch.object(d, 'until_ts', return_value=1):
+                    history, _ = self.session(lambda *x: self.fail('dispatched'), pool=pool, flags=flags)
+                    self.assertIn('0 targets, 0 model calls', history)
+                    self.assertIn('tokens in/out 0/0; cost USD 0.0', history)
+
+    def test_errors_preserve_usage_and_pool_drains_siblings(self):
+        def worker(a, log):
+            d.RUN_ACCOUNTING.get().call(dict(tokens_in=2, cost_usd=None))
+            if a.target == 'bad':
+                raise ValueError('worker failed')
+            return dict(status='submitted MATCH', target=a.target)
+        def flush(a, outs):
+            for out in outs:
+                out.update(status='verified')
+        def named_worker(a, log):
+            a.target = 'bad' if a.backend == 'codex' else 'good'
+            return worker(a, log)
+        history, _ = self.session(named_worker, pool=True,
+                                 flags=['--backends', 'stub,codex'], flush=flush, error=RuntimeError)
+        self.assertIn('2 targets, 2 model calls', history)
+        self.assertIn('tokens in/out 4/unknown; cost USD unknown', history)
+        self.assertIn('"verified": 1', history)
+        self.assertIn('stopped=error', history)
+        history, _ = self.session(lambda *args: (_ for _ in ()).throw(KeyboardInterrupt()),
+                                 error=KeyboardInterrupt)
+        self.assertIn('"error": 1', history)
+
+    def test_foreign_missing_and_released_docs_claims_emit_only(self):
+        for owner in ('foreign', ''):
+            history, row = self.session(lambda *args: dict(status='no draft'), owner=owner)
+            self.assertEqual(history, 'existing\n')
+            self.assertFalse(row['history_written'])
+        def worker(a, log):
+            (d.ROOT / 'CONTEXT.md').write_text('| Docs | Operating manual | docs | – | free |\n')
+            return dict(status='no draft')
+        history, row = self.session(worker)
+        self.assertFalse(row['history_written'])
+        self.assertEqual(history, 'existing\n')
+
+    def test_history_append_failure_emits_and_preserves_original_error(self):
+        import io
+        for original in (False, True):
+            with tempfile.TemporaryDirectory() as tmp:
+                history = Path(tmp) / 'history'
+                history.mkdir()
+                a = d.argparse.Namespace(owner='test', docs_owner='owner', history=history)
+                output = io.StringIO()
+                with patch.object(d, 'include_asm_count', return_value=6547), \
+                        patch.object(d, 'docs_owned', return_value=True), \
+                        patch.object(d, 'execute_run', side_effect=ValueError('original') if original else None), \
+                        patch('sys.stdout', output):
+                    with self.assertRaises(ValueError if original else OSError):
+                        d.run_session(a, [])
+                row = json.loads(output.getvalue())
+                self.assertFalse(row['history_written'])
+                self.assertTrue(row['history_error'])
+                self.assertIn('handoff', row)
+
+    def test_serial_skip_and_integration_failure_handoff(self):
+        history, _ = self.session(lambda *args: (_ for _ in ()).throw(RuntimeError('claimed')))
+        self.assertIn('"skipped": 3', history)
+        for pool in (False, True):
+            with self.subTest(pool=pool):
+                history, _ = self.session(lambda a, log: dict(status='submitted MATCH', target='tu/f'),
+                    pool=pool, flush=lambda *args: (_ for _ in ()).throw(ValueError('gate')), error=ValueError)
+                self.assertIn('stopped=error', history)
+                self.assertIn('submitted MATCH', history)
+
+    def test_attempt_usage_survives_scoring_failure_and_transport_unknown(self):
+        for transport in (False, True):
+            accounting = d.RunAccounting()
+            token = d.RUN_ACCOUNTING.set(accounting)
+            try:
+                with tempfile.TemporaryDirectory() as tmp, \
+                        patch.object(d, 'bundle', side_effect=[('prompt', 5), ValueError('score')]), \
+                        patch.object(d, 'with_includes', side_effect=lambda c, tu: c):
+                    def backend(*args):
+                        if transport:
+                            raise ValueError('transport')
+                        return '```c\nvoid f(void) {}\n```', dict(tokens_in=7, tokens_out=2, cost_usd=.1)
+                    with self.assertRaises(ValueError):
+                        d.attempt_loop('tu/f', backend, draft='draft', scratch=tmp)
+                self.assertEqual(accounting.calls, 1)
+                self.assertEqual(accounting.usage['tokens_in'], None if transport else 7)
+                self.assertEqual(accounting.usage['cost_usd'], None if transport else .1)
+            finally:
+                d.RUN_ACCOUNTING.reset(token)
 
 
 if __name__ == '__main__':

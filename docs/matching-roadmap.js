@@ -306,12 +306,13 @@
    "phase": "P5",
    "title": "Auto handoff",
    "size": "XS",
-   "status": "Backlog",
+   "status": "Done",
    "depends": [
     "R16"
    ],
    "description": "Daemon writes HISTORY handoff line from its counters (before/after INCLUDE_ASM, tokens, cost).",
-   "done_when": "Handoff line appended at end of run."
+   "done_when": "Handoff line appended at end of run.",
+   "notes": "2026-10-28 s90f: automatic CONTEXT-format handoff for serial/pool completion, stops and exceptions; actual per-call tokens/cost preserve unknowns and avoid submission double counting. Appends only for an exact claimed Docs owner checked at write time, otherwise emits for coordinator. Offline tests use fake backends and temporary HISTORY files; no live calls authorized."
   },
   {
    "id": "R20",

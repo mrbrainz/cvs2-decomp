@@ -17,6 +17,9 @@ restored on failure) -> git commit src/TU.c only -> matching.py finish. integrat
 only ever writes the target TU, so headers and other files cannot change.
 """
 import argparse
+from contextvars import ContextVar
+import threading
+from datetime import datetime
 import json
 import os
 from pathlib import Path
@@ -360,12 +363,19 @@ def attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=None
         if best_score == 0 or (progress is not None and progress['streak'] >= progress['limit']):
             break
         t0 = time.time()
+        system = system_prompt()
         try:
-            reply, u = backend(prompt, system_prompt())
+            reply, u = backend(prompt, system)
         except OpenAICapBlocked as e:
             if log:
                 log(dict(stopped=str(e)))
             break
+        except BaseException:
+            if RUN_ACCOUNTING.get() is not None:
+                RUN_ACCOUNTING.get().call({})
+            raise
+        if RUN_ACCOUNTING.get() is not None:
+            RUN_ACCOUNTING.get().call(u)
         for k in usage:
             usage[k] = None if usage[k] is None or u.get(k) is None else usage[k] + u[k]
         u = {k: v for k, v in u.items() if k not in ('attempt', 'score', 'best', 'wall_s')}
@@ -482,7 +492,86 @@ def include_asm_count():
     return sum(p.read_text().count('INCLUDE_ASM(') for p in (ROOT / 'src').glob('*.c'))
 
 
+# Context is installed separately in each pool worker; totals belong to one run.
+RUN_ACCOUNTING = ContextVar('run_accounting', default=None)
+
+
+class RunAccounting:
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.before = include_asm_count()
+        self.usage = dict(tokens_in=0, tokens_out=0, cost_usd=0.0)
+        self.calls = self.done = 0
+        self.outs = []
+        self.reason = 'error'
+
+    def call(self, usage):
+        import math
+        with self.lock:
+            self.calls += 1
+            for key, total in self.usage.items():
+                value = usage.get(key)
+                valid = (isinstance(value, (int, float)) and not isinstance(value, bool)
+                         and math.isfinite(value) and value >= 0)
+                self.usage[key] = total + value if total is not None and valid else None
+
+    def result(self, out):
+        with self.lock:
+            self.done += 1
+            self.outs.append(out)  # batch integration updates these dictionaries
+
+    def handoff(self, a):
+        after = include_asm_count()
+        shown = lambda value: 'unknown' if value is None else str(value)
+        statuses = {}
+        for out in self.outs:
+            status = out.get('status', 'unknown')
+            statuses[status] = statuses.get(status, 0) + 1
+        commits = ', '.join(sorted({o['commit'] for o in self.outs if o.get('commit')})) or 'none'
+        blocked = sorted({o['openai_stop'] for o in self.outs if o.get('openai_stop')})
+        uncommitted = 'verified sources for review' if statuses.get('verified') else 'not inspected'
+        return (f'- {datetime.now().date()} (Match: automatic daemon handoff; {a.owner}): '
+                f'{self.done} targets, {self.calls} model calls; stopped={self.reason}; '
+                f'statuses={json.dumps(statuses, sort_keys=True)}; dispatch blocks={blocked} (commits: {commits}). '
+                f'Before → after {self.before} -> {after} INCLUDE_ASM; '
+                f'tokens in/out {shown(self.usage["tokens_in"])}/{shown(self.usage["tokens_out"])}; '
+                f'cost USD {shown(self.usage["cost_usd"])}; tests: not run by handoff. '
+                f'Uncommitted: {uncommitted}. Running: no daemon workers. '
+                f'Next: review queue/results and ownership before resuming. Released: none (ownership unchanged).')
+
+
+def docs_owned(owner):
+    if not owner:
+        return False
+    try:
+        lines = (ROOT / 'CONTEXT.md').read_text().splitlines()
+    except OSError:
+        return False
+    for line in lines:
+        cells = [cell.strip() for cell in line.split('|')]
+        if len(cells) == 7 and cells[1:3] == ['Docs', 'Operating manual']:
+            return cells[4:6] == [owner, 'claimed']
+    return False
+
+
 def run_one(a, log):
+    accounting = getattr(a, 'accounting', None)
+    token = RUN_ACCOUNTING.set(accounting)
+    try:
+        try:
+            out = _run_one(a, log)
+        except BaseException as error:
+            if accounting is not None:
+                accounting.result(dict(target=a.target, status='skipped' if isinstance(error, RuntimeError) else 'error'))
+            raise
+        if accounting is not None:
+            accounting.result(out)
+        return out
+    finally:
+        RUN_ACCOUNTING.reset(token)
+
+
+def _run_one(a, log):
     """Claim one queue target, attempt it, integrate and commit on MATCH. Returns a summary dict."""
     env = dict(os.environ, **({'MATCH_ROW_OWNER': a.row_owner} if a.row_owner else {}))
     claim = json.loads(matching('claim', '--owner', a.owner, *(['--target', a.target] if a.target else []), env=env))
@@ -646,6 +735,9 @@ def run_parallel(a, targets, log=None):
     coordinator.backend = ','.join(sorted(set(names)))
 
     def emit(out):
+        accounting = getattr(a, 'accounting', None)
+        if accounting is not None and 'stopped' in out:
+            accounting.reason = out['stopped']
         print(json.dumps(out), flush=True)
 
     def flush():
@@ -695,6 +787,68 @@ def run_parallel(a, targets, log=None):
     emit({'stopped': 'exhausted', 'done': done, 'cost_usd': round(spent, 4)})
 
 
+def execute_run(a, targets):
+    def emit(out):
+        if 'stopped' in out:
+            a.accounting.reason = out['stopped']
+        print(json.dumps(out), flush=True)
+
+    if a.workers > 1 or a.backends:
+        run_parallel(a, targets, log=lambda r: print(json.dumps(r), file=sys.stderr))
+        return
+    deadline = until_ts(a.until) if a.until else None
+    spent, done, pending = 0.0, 0, []
+    def flush(outs):
+        if outs:
+            flush_batch(a, outs)
+            for o in outs: emit(o)
+            outs.clear()
+    for t in targets:
+        why = stop_reason(deadline, a.max_usd, spent)
+        if why:
+            flush(pending)
+            emit({'stopped': why, 'done': done, 'cost_usd': round(spent, 4)})
+            return
+        a.target = t
+        try:
+            out = run_one(a, log=lambda r: print(json.dumps(r), file=sys.stderr))
+        except RuntimeError as e:  # e.g. target already claimed/done: skip, keep sweeping
+            out = {'target': t, 'status': 'skipped', 'error': str(e)[-300:]}
+        spent += out.get('cost_usd') or 0
+        done += 1
+        if out.get('status') == 'submitted MATCH':
+            pending.append(out)
+            if len(pending) >= a.batch:
+                flush(pending)
+            continue
+        emit(out)
+    flush(pending)
+    emit({'stopped': 'exhausted', 'done': done, 'cost_usd': round(spent, 4)})
+    return
+
+
+def run_session(a, targets):
+    a.accounting = RunAccounting()
+    try:
+        execute_run(a, targets)
+    finally:
+        line = a.accounting.handoff(a)
+        # Check at write time: a foreign claim must never be overridden.
+        written, write_error = False, None
+        original_error = sys.exc_info()[0] is not None
+        try:
+            if docs_owned(a.docs_owner):
+                with Path(a.history).open('a') as history:
+                    history.write('\n' + line + '\n')
+                written = True
+        except OSError as error:
+            write_error = error
+        print(json.dumps(dict(handoff=line, history_written=written,
+                              history_error=str(write_error) if write_error else None)), flush=True)
+        if write_error and not original_error:
+            raise write_error
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -718,6 +872,8 @@ def main():
     p.add_argument('--until', help='HH:MM local: start no new target at or after this time (R16)')
     p.add_argument('--max-usd', type=float, help='stop once summed cost_usd reaches this (R16)')
     p.add_argument('--max-openai-usd', type=float, help='OpenAI per-call dispatch threshold; unknown costs block dispatch')
+    p.add_argument('--history', default=str(ROOT / 'docs/HISTORY.md'), help='R19: handoff destination')
+    p.add_argument('--docs-owner', help='R19: exact claimed Docs owner; otherwise handoff is emitted only')
     p.add_argument('--row-owner', help='CONTEXT Match row owner this run acts for (if the row is claimed)')
     p.add_argument('--commit', action='store_true', help='commit verified matches (else leave verified for review)')
     p.add_argument('--batch', type=int, default=1, help='R20: integrate this many MATCHes per gate build')
@@ -761,37 +917,7 @@ def main():
         targets = read_targets(a.targets) if a.targets else [a.target] * a.count
         if a.max_targets is not None:
             targets = targets[:a.max_targets]
-        if a.workers > 1 or a.backends:
-            run_parallel(a, targets, log=lambda r: print(json.dumps(r), file=sys.stderr))
-            return
-        deadline = until_ts(a.until) if a.until else None
-        spent, done, pending = 0.0, 0, []
-        def flush(outs):
-            if outs:
-                flush_batch(a, outs)
-                for o in outs: print(json.dumps(o), flush=True)
-                outs.clear()
-        for t in targets:
-            why = stop_reason(deadline, a.max_usd, spent)
-            if why:
-                flush(pending)
-                print(json.dumps({'stopped': why, 'done': done, 'cost_usd': round(spent, 4)}), flush=True)
-                return
-            a.target = t
-            try:
-                out = run_one(a, log=lambda r: print(json.dumps(r), file=sys.stderr))
-            except RuntimeError as e:  # e.g. target already claimed/done: skip, keep sweeping
-                out = {'target': t, 'status': 'skipped', 'error': str(e)[-300:]}
-            spent += out.get('cost_usd') or 0
-            done += 1
-            if out.get('status') == 'submitted MATCH':
-                pending.append(out)
-                if len(pending) >= a.batch:
-                    flush(pending)
-                continue
-            print(json.dumps(out), flush=True)
-        flush(pending)
-        print(json.dumps({'stopped': 'exhausted', 'done': done, 'cost_usd': round(spent, 4)}), flush=True)
+        run_session(a, targets)
         return
     score, best, usage = attempt_loop(a.target, configured_backend(a.backend, a.openai_budget), a.attempts, a.scratch, a.draft,
                                       log=lambda r: print(json.dumps(r), file=sys.stderr))
