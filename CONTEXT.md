@@ -12,11 +12,11 @@ Local-only (gitignored): `disc/`, `asm/`, `build/`, `assets/`, `tools/compilers/
 Study decomp of **Capcom vs. SNK 2 (PS2, SLUS-20246)** from the user's disc. Aims: game-logic RE; 1:1 matching decomp; native port (port/). Host macOS arm64; MWCC via wibo (`tools/mwcc.sh`); x86 extras via Docker amd64 (colima).
 
 ## Status (≤5 lines; update each session)
-- Match: byte-identical build, **6,560 INCLUDE_ASM** of 11,889 (~44.8%). Hand matches STATUS.md; bulk tools/automatch.py; queue/supervisor docs/parallel-matching.md, workers docs/matching-worker.md.
+- Match: byte-identical build, **6,555 INCLUDE_ASM** of 11,889 (~44.8%). Hand matches STATUS.md; bulk tools/automatch.py; queue/supervisor docs/parallel-matching.md, workers docs/matching-worker.md.
 - RE: super freeze = W+0x1A4 (50 calls), W+0x141 throw/shell invuln, opp+0x14D P1 hitstop; executed traces s74–s84 (docs/mechanics.md, HISTORY). Frame data: `tools/framedata.py export --json` (2,804 moves).
 - Port: static recomp boots to groove/char/ratio select (s84r4, READINESS 7.6); render unchecked; slice tests 10,312/10,312; no full frame.
 - Port 3D: dequeue 0x123CEC→0x123CF0 verified (s83c); insertion semantics UNVERIFIED (FLIB).
-- Roadmap: docs/matching-roadmap.json (+.html board); R01–R06 done (attempt log, classifier, value seed, bundle, C-only loop, Claude backend); R07 Codex, R08 daemon `run` (first auto match d5d5691), R25 twins (docs/matching-twins.md) done; next twin sweep, R09.
+- Roadmap: docs/matching-roadmap.json (+.html board); R01–R06 done (attempt log, classifier, value seed, bundle, C-only loop, Claude backend); R07 Codex, R08 daemon `run` (first auto match d5d5691), R25 twins (docs/matching-twins.md) done; twin sweep 5/85 (resume list try/s86_twins_run.txt), then R09.
 - Last updated 2026-10-28 (Match: roadmap R08/R25; HISTORY).
 
 ## Next
@@ -39,7 +39,7 @@ Study decomp of **Capcom vs. SNK 2 (PS2, SLUS-20246)** from the user's disc. Aim
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
 | Docs | Operating manual | CONTEXT.md, docs/parallel-matching.md, docs/HISTORY.md, docs/TECH_DEBT.md | – | free |
-| Match | Matching / automatch | src/*.c, tools/{matching,test_matching,automatch,match_worker,cmpfn,tucmp,test_match_isolation,failfix,plw_fields,gen_struct,fix_call_args,fix_uninit_args,match_supervisor,test_match_supervisor,match_results,test_match_results,permute_splice,permute,permute_batch}.py, try/am_bulk.py | claude-opus-5-5 2026-10-28 | claimed |
+| Match | Matching / automatch | src/*.c, tools/{matching,test_matching,automatch,match_worker,cmpfn,tucmp,test_match_isolation,failfix,plw_fields,gen_struct,fix_call_args,fix_uninit_args,match_supervisor,test_match_supervisor,match_results,test_match_results,permute_splice,permute,permute_batch}.py, try/am_bulk.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
 | Data | Frame data | tools/framedata.py, docs/chardata.md | – | free |
