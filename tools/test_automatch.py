@@ -36,6 +36,23 @@ class PrototypeHoisting(unittest.TestCase):
         self.assertLess(result.index('void callee('), result.index('void target('))
         self.assertNotIn('void callee();', result)
 
+    def test_apply_keeps_whole_struct_blocks(self):
+        source = ('#include "common.h"\n#include "plw.h"\n'
+                  'struct Old { int a; };\n'
+                  'INCLUDE_ASM("asm/nonmatchings/tu", target);\n')
+        draft = ('struct S {\n    char unk_000[256];\n};\n'
+                 'struct Old {\n    int a;\n};\n'
+                 'extern struct S *gS;\n'
+                 'void target(void) { gS->unk_000[6] = 1; }\n')
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, 'target.c').write_text(draft)
+            with patch.object(am, 'OUT', d):
+                result = am._apply_one(source, 'tu', 'target')
+        self.assertIn('struct S {\n    char unk_000[256];\n};', result)
+        self.assertEqual(result.count('struct Old {'), 1)  # TU's own; the draft's copy is dropped
+        self.assertEqual(result.count('struct Old { int a; };'), 1)
+        self.assertLess(result.index('struct S {'), result.index('extern struct S *gS;'))
+
     def test_comments_callbacks_multiple_declarations_and_idempotence(self):
         source = ('/* unmatched brace { */\n'
                   'INCLUDE_ASM("asm/nonmatchings/tu", target);\n'

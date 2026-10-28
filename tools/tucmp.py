@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Score a draft inside its TU without touching src/: tools/tucmp.py TU FN DRAFT.c [-v] [--base REV] [--sub "OLD=>NEW" ...]
-Takes src/<TU>.c from git (HEAD, or --base), replaces INCLUDE_ASM(..., FN) with DRAFT.c (whole text:
-decls + function), compiles with the ninja flags, and diffs FN only (cmpfn normalization).
+Takes src/<TU>.c from git (HEAD, or --base), replaces INCLUDE_ASM(..., FN) with DRAFT.c via automatch._apply_one
+(the integration splice), compiles with the ninja flags, and diffs FN only (cmpfn normalization).
 Catches IPA effects (MWCC keeps regs live across calls to TU functions) that cmpfn alone cannot."""
 import shlex
 import re, subprocess, sys, os, tempfile
@@ -17,9 +17,15 @@ src = subprocess.run(["git", "show", f"{base}:src/{tu}.c"], capture_output=True,
 for x, y in subs: assert x in src, x; src = src.replace(x, y)
 pat = re.compile(r'INCLUDE_ASM\("asm/nonmatchings/[^"]+",\s*%s\);' % re.escape(fn))
 assert pat.search(src), "no INCLUDE_ASM for " + fn
-src = pat.sub(lambda m: open(draft).read().replace('#include "common.h"', "").replace('#include "plw.h"', ""), src, count=1)
 scratch = tempfile.mkdtemp(prefix="tucmp-", dir=os.environ.get("MATCH_SCRATCH"))
 os.makedirs(scratch, exist_ok=True)
+# Splice exactly as integration does (automatch._apply_one), so a rescore MATCH means the TU builds.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import automatch as am
+os.makedirs(f"{scratch}/draft"); open(f"{scratch}/draft/{fn}.c", "w").write(open(draft).read())
+am.OUT = f"{scratch}/draft"
+src = am._apply_one(src, tu, fn)
+if src is None: print("draft has no definition of " + fn); print("compile"); sys.exit(1)
 c = f"{scratch}/tu_{fn}.c"; o = f"{scratch}/tu_{fn}.o"
 open(c, "w").write(src)
 r = subprocess.run(f"MWCIncludes=. .venv/bin/python tools/mwccgap/mwccgap.py {shlex.quote(c)} {shlex.quote(o)} --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/{WIBO} --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc -O3,p -c -Iinclude", shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)

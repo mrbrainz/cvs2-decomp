@@ -1792,6 +1792,12 @@ def _apply_one(s, tu, fn):
         new = new.replace(HDR, HDR + M2C_INC, 1)
     pre = new[:new.index(body.rstrip())]
     keep, top = [], []
+    # Whole struct/union/enum blocks: the line filter below would keep only the member lines.
+    for blk in re.findall(r"^(?:typedef\s+)?(?:struct|union|enum)\b[^;{}]*\{[^{}]*\}[^;{}]*;[ \t]*$", head, re.M):
+        head = head.replace(blk, "", 1)
+        tag = re.match(r"(?:typedef\s+)?(?:struct|union|enum)\s+(\w+)", blk)
+        if not (tag and re.search(rf"\b(?:struct|union|enum)\s+{tag.group(1)}\s*\{{", pre)):
+            keep.append(blk)
     for l in head.splitlines():
         d = re.match(r"#define\s+(\w+)", l)
         if d and M2C_INC not in pre and not re.search(rf"#define\s+{d.group(1)}\b", pre):
