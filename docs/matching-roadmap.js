@@ -68,20 +68,6 @@
     "done_when": "Routing report from attempts.jsonl; router uses it."
    },
    {
-    "id": "R17",
-    "order": 18,
-    "phase": "P5",
-    "title": "Claude 5-hour % gate",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "R16",
-     "R06"
-    ],
-    "description": "Read 5-hour usage between dispatches; 85% stop dispatching to Claude, 95% hard stop. Method of reading usage UNVERIFIED.",
-    "done_when": "Gate tested with a low threshold."
-   },
-   {
     "id": "R24",
     "order": 25,
     "phase": "P7",
@@ -302,6 +288,7 @@
    "R13",
    "R14",
    "R16",
+   "R17",
    "R18",
    "R19",
    "R20",

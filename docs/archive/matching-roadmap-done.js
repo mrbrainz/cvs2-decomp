@@ -220,6 +220,21 @@
   "notes": "s87: --targets/--max-targets/--until/--max-usd, checked between targets (6ec7292). --max-attempts per target is the existing --attempts; R11 no-progress park not wired."
  },
  {
+  "id": "R17",
+  "order": 18,
+  "phase": "P5",
+  "title": "Claude 5-hour % gate",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R16",
+   "R06"
+  ],
+  "description": "Read 5-hour usage between dispatches; 85% stop dispatching to Claude, 95% hard stop. Method of reading usage UNVERIFIED.",
+  "done_when": "Gate tested with a low threshold.",
+  "note": "2026-10-28 s91: run --usage-cmd/--claude-soft-stop/--claude-hard-stop, checked between targets/waves; soft drops claude-* from pools, hard stops; fail closed. Tested offline with echo commands at 10/50%. Real usage source still UNVERIFIED (rate_limit_event has no percent)."
+ },
+ {
   "id": "R18",
   "order": 19,
   "phase": "P5",

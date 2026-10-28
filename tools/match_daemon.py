@@ -702,6 +702,49 @@ def stop_reason(deadline, max_usd, spent, now=None):
     return None
 
 
+def claude_usage(a):
+    """R17: Claude five-hour usage percent from --usage-cmd, or None when no gate is set.
+    Claude CLI rate_limit_event carries only status, not a percentage, so the
+    reading comes from a user-supplied command (method UNVERIFIED beyond that)."""
+    cmd = getattr(a, 'usage_cmd', None)
+    if not cmd:
+        return None
+    r = subprocess.run(cmd, shell=True, cwd=ROOT, stdin=subprocess.DEVNULL,
+                       capture_output=True, text=True, timeout=60)
+    m = re.search(r'\d+(?:\.\d+)?', r.stdout)
+    if r.returncode or not m:
+        raise RuntimeError('usage command gave no percentage: ' + (r.stdout + r.stderr)[-200:])
+    return float(m.group())
+
+
+def uses_claude(a, names):
+    """True when this run can dispatch to Claude (backend, pool, tiers or retry)."""
+    return (any(BACKEND_VENDORS.get(n) == 'anthropic' for n in names)
+            or getattr(a, 'cheap_tier', False) or getattr(a, 'strong_tier', False)
+            or BACKEND_VENDORS.get(getattr(a, 'cross_vendor_retry', None)) == 'anthropic')
+
+
+def usage_gate(a, names):
+    """Checked between dispatches. Returns (stop reason or None, names still allowed).
+    >= --claude-hard-stop: stop everything; >= --claude-soft-stop: no new Claude work."""
+    try:
+        pct = claude_usage(a)
+    except Exception as e:  # unknown usage: fail closed
+        return 'usage-check-failed: %s' % e, names
+    if pct is None:
+        return None, names
+    if pct >= a.claude_hard_stop:
+        return 'claude-5h-hard (%.0f%% >= %.0f%%)' % (pct, a.claude_hard_stop), names
+    if pct >= a.claude_soft_stop and uses_claude(a, names):
+        kept = [n for n in names if BACKEND_VENDORS.get(n) not in ('anthropic',)]
+        tiered = getattr(a, 'cheap_tier', False) or getattr(a, 'strong_tier', False) \
+            or BACKEND_VENDORS.get(getattr(a, 'cross_vendor_retry', None)) == 'anthropic'
+        if not kept or tiered:
+            return 'claude-5h-soft (%.0f%% >= %.0f%%)' % (pct, a.claude_soft_stop), names
+        return None, kept
+    return None, names
+
+
 def backend_wave(names, workers):
     """Weighted round-robin wave: cheapest first, one per backend per pass.
     Respect both the global worker cap and every backend's configured cap."""
@@ -749,6 +792,12 @@ def run_parallel(a, targets, log=None):
 
     while index < len(targets):
         why = stop_reason(deadline, a.max_usd, spent)
+        if not why:
+            why, allowed = usage_gate(a, names)
+            if allowed != names:
+                names = allowed
+                slots = backend_wave(names, a.workers)
+                emit({'usage_gate': 'claude dropped from pool', 'backends': names})
         if why:
             flush()
             emit({'stopped': why, 'done': done, 'cost_usd': round(spent, 4)})
@@ -805,6 +854,9 @@ def execute_run(a, targets):
             outs.clear()
     for t in targets:
         why = stop_reason(deadline, a.max_usd, spent)
+        if not why:
+            why, allowed = usage_gate(a, [a.backend])
+            why = why or (None if allowed else 'claude-5h-soft')
         if why:
             flush(pending)
             emit({'stopped': why, 'done': done, 'cost_usd': round(spent, 4)})
@@ -872,6 +924,9 @@ def main():
     p.add_argument('--until', help='HH:MM local: start no new target at or after this time (R16)')
     p.add_argument('--max-usd', type=float, help='stop once summed cost_usd reaches this (R16)')
     p.add_argument('--max-openai-usd', type=float, help='OpenAI per-call dispatch threshold; unknown costs block dispatch')
+    p.add_argument('--usage-cmd', help='R17: shell command printing Claude five-hour usage percent; checked between dispatches')
+    p.add_argument('--claude-soft-stop', type=float, default=85, help='R17: at/over this %%, dispatch no new Claude work')
+    p.add_argument('--claude-hard-stop', type=float, default=95, help='R17: at/over this %%, stop the run')
     p.add_argument('--history', default=str(ROOT / 'docs/HISTORY.md'), help='R19: handoff destination')
     p.add_argument('--docs-owner', help='R19: exact claimed Docs owner; otherwise handoff is emitted only')
     p.add_argument('--row-owner', help='CONTEXT Match row owner this run acts for (if the row is claimed)')

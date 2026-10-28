@@ -523,6 +523,35 @@ class BackendPoolTest(unittest.TestCase):
             d.run_parallel(self.args(), [])
             run.assert_not_called()
 
+    def test_claude_usage_gate_low_threshold(self):
+        # R17: soft drops Claude from the pool; hard and failed reads stop before dispatch.
+        seen = []
+        def worker(args, log):
+            seen.append(args.backend)
+            return dict(target=args.target, status='no draft', cost_usd=0)
+        gate = dict(usage_cmd='echo 12.5%', claude_soft_stop=10, claude_hard_stop=50)
+        with patch.object(d, 'run_one', side_effect=worker), patch('builtins.print') as emit:
+            d.run_parallel(self.args(**gate), ['a/f', 'b/g', 'c/h'])
+        self.assertEqual(set(seen), {'codex'})
+        self.assertIn('exhausted', emit.call_args.args[0])
+        for cmd, why in (('echo 60', 'claude-5h-hard'), ('false', 'usage-check-failed')):
+            with patch.object(d, 'run_one') as run, patch('builtins.print') as emit:
+                d.run_parallel(self.args(**dict(gate, usage_cmd=cmd, backends='codex')), ['a/f'])
+            run.assert_not_called()
+            self.assertIn(why, emit.call_args.args[0])
+        with patch.object(d, 'run_one') as run, patch('builtins.print') as emit:
+            d.run_parallel(self.args(**dict(gate, backends='claude-haiku')), ['a/f'])
+        run.assert_not_called()
+        self.assertIn('claude-5h-soft', emit.call_args.args[0])
+        serial = dict(gate, backends=None, workers=1, accounting=d.argparse.Namespace(reason=None))
+        with patch.object(d, 'run_one') as run, patch('builtins.print') as emit:
+            d.execute_run(self.args(**dict(serial, backend='claude-haiku')), ['a/f'])
+        run.assert_not_called()
+        self.assertIn('claude-5h-soft', emit.call_args.args[0])
+        with patch.object(d, 'run_one', return_value=dict(status='no draft', cost_usd=0)) as run, patch('builtins.print'):
+            d.execute_run(self.args(**dict(serial, backend='codex')), ['a/f'])
+        run.assert_called_once()
+
     def test_cli_rejects_invalid_pool_before_claiming(self):
         cases = (['--workers', '0'], ['--batch', '0'], ['--backends', 'stub,bogus'],
                  ['--workers', '2', '--cheap-tier'])

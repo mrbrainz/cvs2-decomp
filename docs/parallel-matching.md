@@ -225,6 +225,19 @@ whole wave, and unknown Codex cost remains unknown. No hard per-wave dollar
 reservation is implemented here (R18 remains open). No paid pool trial is
 authorized; R13 was verified with barrier-synchronized fake workers only.
 
+R17 Claude five-hour gate: `run --usage-cmd CMD` runs CMD (shell, repo root)
+before each target (serial) or wave (pool) and reads the first number it
+prints as the Claude five-hour usage percent. At or over `--claude-soft-stop`
+(default 85) no new Claude work is dispatched: a pool drops its claude-*
+backends and continues with the rest; serial Claude, `--cheap-tier`,
+`--strong-tier` or a Claude `--cross-vendor-retry` stop. At or over
+`--claude-hard-stop` (default 95) the run stops. A failing command or no number
+stops the run (fail closed). In-flight work drains. No `--usage-cmd` = no gate.
+The reading method is UNVERIFIED: Claude CLI `rate_limit_event` carries only a
+status (allowed/...) with `rateLimitType: five_hour`, no percentage, so CMD must
+come from a trusted source the user picks. Tested offline with `echo` commands
+and low thresholds only (tools/test_match_daemon.py).
+
 R14 adds separately opt-in `--backend codex --cross-vendor-retry claude-sonnet`
 (or an explicit Claude primary and Codex retry). `BACKEND_VENDORS` defines
 vendor identities. This option requires serial backend mode: pool and cheap/strong
