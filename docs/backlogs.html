@@ -39,6 +39,8 @@ h1 { font-size:18px; margin:0; }
 <!-- One script per backlog; each adds itself to window.BACKLOGS (tab order = script order). -->
 <script src="matching-roadmap.js"></script>
 <script src="tech-debt.js"></script>
+<script src="port-backlog.js"></script>
+<script src="research-backlog.js"></script>
 <script>
 const COLORS = ["#4c9aff","#57d9a3","#ffab00","#ff7452","#998dd9","#00b8d9","#f99cdb"];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -70,7 +72,7 @@ function render(d) {
   board.onclick = e => { const c = e.target.closest(".card"); if (c) c.classList.toggle("open"); };
 }
 
-const EXTRA = [["category","Category"],["value_gain","Value gain"],["severity","Raised as"],["origin","Origin"],["note","Status note"]];
+const EXTRA = [["row","Ownership row"],["read","Read first"],["category","Category"],["value_gain","Value gain"],["severity","Raised as"],["origin","Origin"],["note","Status note"]];
 const extra = a => EXTRA.filter(([k]) => a[k]).map(([k,l]) => `<p><b>${l}:</b> ${esc(a[k])}</p>`).join("");
 
 const BACKLOGS = window.BACKLOGS || {};

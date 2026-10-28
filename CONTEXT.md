@@ -19,12 +19,12 @@ Study decomp of **Capcom vs. SNK 2 (PS2, SLUS-20246)** from the user's disc. Aim
 - Roadmap: docs/matching-roadmap.js (board: docs/backlogs.html); R01–R06 done (attempt log, classifier, value seed, bundle, C-only loop, Claude backend); R07 Codex, R08 daemon `run` (first auto match d5d5691), R25 twins, R16 stop conditions done; R20 batching done; R09 tier 0 done (hit 0/10 on dry run); twin sweep 11/85 (resume line 6 of try/s87_twins_resume.txt, use --batch); R10 opt-in cheap tier + report done (s90; pilot declined); R11 strong/parking, R12 lessons, R13 backend pool done offline (s90b); next R14 cross-vendor retry.
 - Last updated 2026-10-28 (Match: R11–R13 offline backlog s90b; HISTORY).
 
-## Next
-1. Match: classify remaining failures before spending tokens; Acc_UserRegistResult has a separate USER_ID scalar/array conflict; dotted static locals now `name_N` (extern them). omake_exit_set accepted; guard_switch pool exhausted. Keep known hard cases parked (HISTORY).
-2. Port recomp: post-wipe state toward first match (READINESS 7.6 s84r4).
-3. Port: context-2 ramp + mixed-scene depth (FLIB); set02_ef_move / ef_ikari bodies (READINESS s53c).
-4. PLW cleanup when matching pauses: M2C_FIELD → members, 0x3C0–0x3FF unions.
-5. RE (use the `pcsx2` MCP for traces): natural input→move dispatch, full anim/effect lifetime; then keep_pw / 0B00 / Kyo inputs (docs/mechanics.md).
+## Next (to-dos live in backlogs, not here)
+Open docs/backlogs.html (tabs) or read the data files directly. Pick the lowest-order `Ready` item whose depends are Done and whose `row` is free; read only its `read` refs; on finish set status Done + dated `note`.
+- docs/port-backlog.js (P*): recomp to a fight, picture, sound/input, accuracy, native slice, Port 3D.
+- docs/research-backlog.js (D*): hand-match targets, runtime RE (pcsx2 MCP), mechanics follow-ups, PLW cleanup.
+- docs/matching-roadmap.js (R*): matching tooling. docs/tech-debt.js (TD-*): tech debt.
+New to-dos go into the right file as an item (id, order, phase, size, status, depends, row, read, title, description, done_when), not into Next or HISTORY "Next:" lines alone.
 
 ## Token budget (limits are shared by all sessions)
 - Check usage at start and per milestone. Context or weekly ≥70%: commit + handoff, continue; ≥85%: finish step, hand off, stop. 5-hour ≥85%: commit + handoff; ≥95%: stop. No new sub-task past a stop mark.
@@ -38,7 +38,7 @@ Study decomp of **Capcom vs. SNK 2 (PS2, SLUS-20246)** from the user's disc. Aim
 ## Ownership (one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | CONTEXT.md, docs/parallel-matching.md, docs/HISTORY.md, docs/TECH_DEBT.md, docs/tech-debt.js | Claude Opus 5.5 Coord 2026-10-28 (backlogs) | claimed |
+| Docs | Operating manual | CONTEXT.md, docs/parallel-matching.md, docs/HISTORY.md, docs/TECH_DEBT.md, docs/tech-debt.js | – | free |
 | Match | Matching / automatch | src/*.c, tools/{matching,test_matching,automatch,match_worker,cmpfn,tucmp,test_match_isolation,failfix,plw_fields,gen_struct,fix_call_args,fix_uninit_args,match_supervisor,test_match_supervisor,match_results,test_match_results,permute_splice,permute,permute_batch}.py, try/am_bulk.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
