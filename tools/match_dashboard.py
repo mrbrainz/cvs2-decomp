@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Loopback-only, read-only matching telemetry. No queue imports or writes."""
 import argparse
+import fcntl
+import hashlib
+import os
+import signal
+import socket
 from collections import Counter
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -138,28 +143,137 @@ def open_when_ready(server, opener=webbrowser.open, timeout=10):
         print(f'Browser could not open ({error}). Open {url} manually.', flush=True)
 
 
+def control_path(root=ROOT):
+    # Canonical checkout identity; short enough for macOS Unix socket paths.
+    identity = hashlib.sha256(str(root.resolve()).encode()).hexdigest()[:24]
+    directory = Path('/tmp') / f'cvs2-dashboard-{os.getuid()}'
+    directory.mkdir(mode=0o700, exist_ok=True)
+    if directory.is_symlink() or directory.stat().st_uid != os.getuid() or directory.stat().st_mode & 0o077:
+        raise OSError('Dashboard control directory must be private and owned by this user')
+    return directory / identity
+
+
+def control_request(path, command):
+    with socket.socket(socket.AF_UNIX) as client:
+        client.settimeout(2)
+        client.connect(str(path) + '.sock')
+        client.sendall(command.encode() + b'\n')
+        data = client.recv(4096)
+        return json.loads(data)
+
+
+def lifecycle(args):
+    path = control_path()
+    with open(str(path) + '.lock', 'a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            # The first launcher may still be binding its listeners.
+            for _ in range(50):
+                try:
+                    status = control_request(path, 'stop' if args.stop else 'status')
+                    break
+                except (OSError, ValueError):
+                    time.sleep(0.1)
+            else:
+                raise OSError('Owned dashboard is not responding; check its original Terminal')
+            print(('Stopping' if args.stop else 'Reusing') + ' matching dashboard: ' + status['url'], flush=True)
+            if args.stop:
+                # Do not return success until this instance has released ownership.
+                for _ in range(50):
+                    try:
+                        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        return
+                    except BlockingIOError:
+                        time.sleep(0.1)
+                raise OSError('Dashboard stop timed out; check its original Terminal')
+            if args.open_browser and not args.status:
+                open_when_ready(type('Listener', (), {'server_port': status['port']})())
+            return
+        if args.stop or args.status:
+            print('Matching dashboard is stopped for this checkout.', flush=True)
+            return
+        try:
+            server = ThreadingHTTPServer(('127.0.0.1', args.port), handler())
+        except OSError:
+            if args.port == 0:
+                raise
+            server = ThreadingHTTPServer(('127.0.0.1', 0), handler())
+        server.daemon_threads = True
+        url = f'http://127.0.0.1:{server.server_port}'
+        address = str(path) + '.sock'
+        # Exclusive lock proves no live dashboard owns this stale socket.
+        Path(address).unlink(missing_ok=True)
+        control = socket.socket(socket.AF_UNIX)
+        control.bind(address)
+        control.listen()
+        control.settimeout(0.2)
+        finished = threading.Event()
+
+        def commands():
+            while not finished.is_set():
+                try:
+                    client, _ = control.accept()
+                except socket.timeout:
+                    continue
+                except OSError:
+                    return
+                with client:
+                    client.settimeout(1)
+                    try:
+                        command = client.recv(32).strip()
+                        if command not in (b'status', b'stop'):
+                            continue
+                        client.sendall(json.dumps(dict(url=url, port=server.server_port)).encode())
+                        if command == b'stop':
+                            server.shutdown()
+                            return
+                    except OSError:
+                        continue
+
+        worker = threading.Thread(target=commands, daemon=True)
+        worker.start()
+        print(f'Matching dashboard: {url} (Ctrl-C or launcher --stop to stop)', flush=True)
+        print('Keep this Terminal open. Closing browser tabs does not stop the server.', flush=True)
+        def interrupted(*_):
+            raise KeyboardInterrupt
+
+        previous = {sig: signal.signal(sig, interrupted)
+                    for sig in (signal.SIGTERM, signal.SIGHUP)}
+        if args.open_browser:
+            threading.Thread(target=open_when_ready, args=(server,), daemon=True).start()
+        try:
+            server.serve_forever(poll_interval=0.1)
+        except KeyboardInterrupt:
+            pass
+        finally:
+            finished.set()
+            control.close()
+            worker.join(2)
+            server.server_close()
+            Path(address).unlink(missing_ok=True)
+            for sig, callback in previous.items():
+                signal.signal(sig, callback)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8765)
     parser.add_argument('--open-browser', action='store_true', help='open the page after HTTP readiness')
-    parser.add_argument('--snapshot', action='store_true', help='print sanitized JSON and exit')
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument('--stop', action='store_true', help='stop only this checkout dashboard')
+    actions.add_argument('--status', action='store_true', help='show this checkout dashboard URL or stopped state')
+    actions.add_argument('--snapshot', action='store_true', help='print sanitized JSON and exit')
     args = parser.parse_args()
+    if not 0 <= args.port <= 65535:
+        parser.error('port must be between 0 and 65535')
     if args.snapshot:
         print(json.dumps(snapshot(), indent=2))
         return
     try:
-        server = ThreadingHTTPServer(('127.0.0.1', args.port), handler())
+        lifecycle(args)
     except OSError as error:
-        parser.exit(1, f'Cannot start dashboard: {error}. Close the existing dashboard terminal or retry with --port 8766.\n')
-    print(f'Matching dashboard: http://127.0.0.1:{server.server_port} (Ctrl-C to stop)', flush=True)
-    if args.open_browser:
-        threading.Thread(target=open_when_ready, args=(server,), daemon=True).start()
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        pass
-    finally:
-        server.server_close()
+        parser.exit(1, f'Cannot manage dashboard: {error}.\n')
 
 
 if __name__ == '__main__':

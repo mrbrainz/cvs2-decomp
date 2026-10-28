@@ -1,4 +1,5 @@
 #!/bin/sh
+# Reopen reuses this checkout; --status reports its URL; --stop stops it safely.
 # Finder starts .command files in Terminal with an arbitrary working directory.
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
 fail() {

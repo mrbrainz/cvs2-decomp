@@ -9,7 +9,7 @@ import tempfile
 import threading
 import unittest
 from urllib.error import HTTPError
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 from http.server import ThreadingHTTPServer
 
 from match_dashboard import snapshot, handler, open_when_ready
@@ -65,10 +65,16 @@ class DashboardTests(unittest.TestCase):
                 self.assertEqual(response.headers['Cache-Control'], 'no-store')
             with urlopen(base+'/') as response:
                 self.assertIn(b'Target radar', response.read())
+            for method in ('POST', 'PUT', 'DELETE'):
+                with self.assertRaises(HTTPError) as caught:
+                    urlopen(Request(base + '/stop', method=method))
+                self.assertEqual(caught.exception.code, 501)
+                caught.exception.close()
             for route in ('/try/matching/queue.json', '/src/adns.c', '/../CONTEXT.md'):
                 with self.assertRaises(HTTPError) as caught:
                     urlopen(base+route)
                 self.assertEqual(caught.exception.code, 404)
+                caught.exception.close()
         finally:
             server.shutdown()
             server.server_close()
@@ -112,6 +118,78 @@ class DashboardTests(unittest.TestCase):
                 open_when_ready(server, failure)
             failure.assert_called_once_with('http://127.0.0.1:12345')
         self.assertIn('Open http://127.0.0.1:12345 manually', output.getvalue())
+
+    def test_checkout_lifecycle(self):
+        import sys
+        import signal
+        from match_dashboard import control_path, control_request
+        source = Path(__file__).resolve().parents[1]
+        roots = [self.root / name for name in ('First checkout with spaces', 'Other checkout')]
+        processes = []
+        for root in roots:
+            (root / 'tools').mkdir(parents=True)
+            (root / 'docs').mkdir()
+            shutil.copy2(source / 'tools/match_dashboard.py', root / 'tools')
+            shutil.copy2(source / 'docs/matching-dashboard.html', root / 'docs')
+            shutil.copy2(source / 'Matching Dashboard.command', root)
+        def run(root, *args):
+            return subprocess.run([sys.executable, str(root / 'tools/match_dashboard.py'), *args],
+                                  cwd='/', capture_output=True, text=True, timeout=10)
+        def start(root, port):
+            process = subprocess.Popen([str(root / 'Matching Dashboard.command'), '--port', str(port)],
+                                       cwd='/', env=dict(os.environ, BROWSER='/usr/bin/false'),
+                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            processes.append(process)
+            deadline = time.monotonic() + 5
+            while time.monotonic() < deadline:
+                try:
+                    status = control_request(control_path(root), 'status')
+                    with urlopen(status['url'] + '/api/status', timeout=1):
+                        return status
+                except (OSError, ValueError):
+                    time.sleep(0.05)
+            self.fail('Server did not become ready')
+        unrelated = ThreadingHTTPServer(('127.0.0.1', 0), handler(self.root))
+        thread = threading.Thread(target=unrelated.serve_forever)
+        thread.start()
+        try:
+            first = start(roots[0], unrelated.server_port)
+            self.assertNotEqual(first['port'], unrelated.server_port)
+            for _ in range(2):
+                reopened = run(roots[0], '--port', str(unrelated.server_port))
+                self.assertEqual(reopened.returncode, 0, reopened.stderr)
+                self.assertIn(first['url'], reopened.stdout)
+            second = start(roots[1], first['port'])
+            self.assertNotEqual(first['port'], second['port'])
+            self.assertIn(first['url'], run(roots[0], '--status').stdout)
+            stopped = run(roots[0], '--stop')
+            self.assertEqual(stopped.returncode, 0, stopped.stderr)
+            processes[0].wait(5)
+            self.assertIn('stopped', run(roots[0], '--status').stdout)
+            self.assertEqual(run(roots[0], '--stop').returncode, 0)
+            with urlopen(second['url'] + '/api/status'):
+                pass
+            with urlopen(f'http://127.0.0.1:{unrelated.server_port}/api/status'):
+                pass
+            relaunched = start(roots[0], first['port'])
+            self.assertEqual(relaunched['port'], first['port'])
+            processes[-1].send_signal(signal.SIGHUP)  # Terminal closing its foreground server.
+            processes[-1].wait(5)
+            self.assertIn('stopped', run(roots[0], '--status').stdout)
+            start(roots[0], first['port'])
+            processes[-1].kill()  # Stale socket after an ungraceful exit must be recoverable.
+            processes[-1].wait(5)
+            start(roots[0], first['port'])
+        finally:
+            for root in roots:
+                run(root, '--stop')
+            for process in processes:
+                if process.poll() is None:
+                    process.terminate()
+                process.communicate(timeout=5)
+            unrelated.shutdown()
+            unrelated.server_close()
+            thread.join()
 
     def test_launcher(self):
         root = self.root / 'Checkout with spaces'

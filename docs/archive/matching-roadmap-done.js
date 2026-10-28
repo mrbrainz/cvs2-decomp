@@ -353,5 +353,26 @@
   ],
   "description": "Provide a checked-in macOS Finder launcher for the local dashboard, plus an equivalent single terminal command. Resolve the checkout relative to the launcher so paths with spaces and any working directory work. Check the supported Python runtime and show actionable missing-runtime errors; open the browser automatically after readiness. No compiler, game build or model account should be needed to view existing telemetry. Keep the local server as an implementation detail for ordinary users.",
   "done_when": "From Finder in a checkout with spaces in its path, double-click starts the dashboard and opens the correct URL without typing commands; terminal launch also works from another directory; missing Python produces readable instructions without silently installing anything."
+ },
+ {
+  "id": "R27",
+  "order": 28,
+  "phase": "P8",
+  "title": "Dashboard: predictable start, reopen and stop",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R26"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.md",
+   "tools/match_dashboard.py",
+   "docs/matching-dashboard.html",
+   "tools/test_match_dashboard.py"
+  ],
+  "description": "Define ownership and lifecycle for the local server. Reopening the launcher should reuse a healthy dashboard for this checkout rather than create duplicates. Distinguish another checkout and unrelated services on the port; choose a free port and communicate the actual URL when needed. Provide an obvious safe stop action/status, document whether closing a tab stops the server, and clean up only processes this launcher owns. Do not make a persistent login service by default.",
+  "done_when": "Repeated launches reuse one server; occupied-port and other-checkout scenarios open the right dashboard; a user can stop and relaunch without finding PIDs or killing unrelated Python processes; closing-tab and terminal behaviour are explicitly documented and tested.",
+  "note": "2026-10-28 Codex R27: checkout-specific OS lock/private Unix socket reuse and safe --status/--stop; occupied preferred ports fall back to an actual bound free port, with ready browser opening. Eight offline dashboard tests pass (reopen, other checkout, unrelated port, spaces/alternate cwd, stop/relaunch, hangup/crash recovery, runtime/readiness and read-only HTTP). coverage --check and backlog sync/check pass; INCLUDE_ASM 6,547 unchanged. Terminal/tab lifetime documented; no persistent service. Actual Finder/default-browser GUI remains UNVERIFIED. ninja not run: no Matching/build claim or source/build changes."
  }
 ];

@@ -13,12 +13,40 @@ unsupported Python prints installation instructions and waits for Return in
 an interactive terminal. Nothing is installed automatically. Viewing existing
 telemetry needs no compiler, game build, model account or paid calls.
 
-Keep the launcher Terminal open; Ctrl-C stops the dashboard. Closing the browser
-tab does not stop it. Repeated launches currently report an occupied port;
-server reuse and stop controls belong to R27. Append `--port 8766` to choose a
-different port. Browser failure prints the actual URL for manual opening.
-The listener binds before checking readiness, so occupied ports cannot cause
-this launcher to open an unrelated service.
+Keep the first launcher Terminal open; Ctrl-C stops its server. Closing that
+Terminal sends a hangup and stops it too (confirm Terminal's close prompt).
+Closing a browser tab leaves the server running. Reopening the launcher reuses
+this checkout's server, opens its actual URL and exits; that second Terminal can
+be closed without affecting the first. Browser failure prints the URL for manual
+opening. No login service or detached background daemon is installed.
+
+From any directory, use these commands to inspect or stop this checkout safely:
+
+```sh
+"/absolute/path/to/Capcom vs SNK 2/Matching Dashboard.command" --status
+"/absolute/path/to/Capcom vs SNK 2/Matching Dashboard.command" --stop
+```
+
+Stop waits for ownership to be released; launch again normally to restart.
+Stopping an already stopped checkout is harmless. The server also prints these
+stop instructions in its Terminal. The page remains read-only: there is no HTTP
+stop endpoint, so a browser cannot stop the process.
+
+The default port is 8765. Append `--port 8766` to prefer another port, or
+`--port 0` to request an automatically selected port. If the preferred port is
+occupied by another checkout or an unrelated service, a free port is selected.
+The actual bound URL is always printed and opened after HTTP readiness. Reopen
+uses the existing checkout server even when a different preferred port is given.
+
+Ownership uses the canonical checkout path, an exclusive OS file lock and a
+private Unix socket under `/tmp/cvs2-dashboard-<uid>/`. Different checkouts have
+different sockets; symlink paths to the same checkout share ownership. Control
+commands use that socket, never PID files or process-name kills. Stale sockets
+after a crash are replaced only while holding the checkout lock; lock files are
+retained to avoid lock replacement races. An unresponsive owned server reports
+an error and requires attention in its original Terminal; it is never forcibly
+killed. These controls apply to servers started with this lifecycle version;
+stop an older server with Ctrl-C in its original Terminal.
 
 For diagnostics, `python3 tools/match_dashboard.py` serves without opening a
 browser. `--snapshot` prints sanitized JSON without starting a server. The HTML
@@ -50,7 +78,7 @@ A failed refresh leaves the previous display with a disconnected warning.
   explicitly labels totals as windowed. Incomplete/malformed lines are skipped
   with a warning; missing queue/log files show an empty state with a warning.
 
-The server binds only to 127.0.0.1 and serves exactly the page and sanitized JSON.
+The server binds only to 127.0.0.1 and serves exactly the page and sanitized JSON over HTTP.
 It does not import the queue's mutation helpers, acquire locks, execute commands,
 launch models, or serve source/assembly files, manifests, claim tokens, or raw
 nested recovery history. State is read independently from the queue and attempt
@@ -64,6 +92,7 @@ python3 -m unittest discover -s tools -p test_match_dashboard.py
 
 Offline tests simulate Finder executable invocation, paths with spaces, alternate
 working directories, missing/unsupported Python and delayed HTTP readiness.
+Lifecycle tests cover repeated launch, separate checkouts, occupied ports, safe stop/relaunch, hangup and stale-socket recovery after a forced exit. Unrelated listeners remain alive. HTTP mutation requests are refused.
 Actual Finder/default-browser GUI interaction is not automated. Tests also cover missing state, token removal including nested history, unchanged
 queue bytes/no new lock, partial JSONL writes, duplicate-summary exclusions,
 unknown costs, and HTTP routes refusing arbitrary repository files.
