@@ -221,6 +221,27 @@ def recover(q, a):
             task.update(status='available', owner=None, token=None, worker_pid=None)
 
 
+ATTEMPT_FIELDS = ('time', 'target', 'owner', 'tier', 'model', 'tokens_in', 'tokens_out', 'cost_usd',
+                  'wall_s', 'diff_before', 'diff_after', 'outcome', 'evidence', 'limitations')
+
+
+def log_attempt(q, **rec):
+    """Append one scored attempt to attempts.jsonl (schema: docs/matching-attempts.md)."""
+    row = {k: rec.get(k) for k in ATTEMPT_FIELDS}
+    row['time'] = row['time'] or now()
+    # One O_APPEND write per line keeps concurrent workers from interleaving records.
+    fd = os.open(q.path / 'attempts.jsonl', os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+    try:
+        os.write(fd, (json.dumps(row, sort_keys=True) + '\n').encode())
+    finally:
+        os.close(fd)
+    return row
+
+
+def attempt_meta(a):
+    return {k: getattr(a, k, None) for k in ('tier', 'model', 'tokens_in', 'tokens_out', 'cost_usd', 'limitations')}
+
+
 def run_task(q, a):
     # Readers may run concurrently; integration cannot change context beneath them.
     with q.integration(shared=True):
@@ -231,7 +252,9 @@ def run_task(q, a):
             task = q.owned(s, a.target, a.owner, a.token)
             if task['status'] not in ('claimed', 'submitted', 'blocked', 'rejected'):
                 raise ValueError('task is already running or in integration')
+            diff_before = task.get('result')
             task.update(status='running', heartbeat=now(), worker_pid=os.getpid())
+        started = datetime.now(timezone.utc)
         run = q.path  # evidence directory if attempt setup itself fails
         try:
             run = Path(tempfile.mkdtemp(prefix='attempt-', dir=q.path))
@@ -263,11 +286,21 @@ def run_task(q, a):
                     task['draft_sha256'] = hashlib.sha256(draft.read_bytes()).hexdigest()
                 task['history'].append({'event': task['status'], 'time': now(),
                                         'manifest': str(manifest_path), 'log': str(run / 'worker.log')})
+            log_attempt(q, target=a.target, owner=a.owner, diff_before=diff_before,
+                        diff_after=row.get('comparison_result', manifest['smoke']),
+                        outcome='submitted' if ready else 'blocked', evidence=str(manifest_path),
+                        wall_s=round((datetime.now(timezone.utc) - started).total_seconds(), 1),
+                        **attempt_meta(a))
             print(json.dumps({'target': a.target, 'status': 'submitted' if ready else 'blocked',
                               'manifest': str(manifest_path), 'log': str(run / 'worker.log')}))
             if not ready:
                 raise ValueError('worker failed; inspect retained log; no candidate accepted')
         except BaseException as exc:
+            if 'manifest' not in locals():  # setup/worker crash: no record written above
+                log_attempt(q, target=a.target, owner=a.owner, diff_before=diff_before, outcome='error',
+                            evidence=str(run / 'worker.log'), limitations=f'{type(exc).__name__}: {exc}',
+                            wall_s=round((datetime.now(timezone.utc) - started).total_seconds(), 1),
+                            **{k: v for k, v in attempt_meta(a).items() if k != 'limitations'})
             with q.state() as s:
                 task = s['tasks'].get(a.target)
                 # A recovered/reclaimed task belongs to the new worker. Never clobber it.
@@ -377,7 +410,12 @@ def main():
     p.add_argument('--target', action='append', help='restrict claims to these exact targets (repeatable)')
     for name in ['run', 'heartbeat']:
         p = sub.add_parser(name); p.add_argument('target'); p.add_argument('--owner', required=True); p.add_argument('--token', required=True)
-        if name == 'run': p.add_argument('--draft')
+        if name == 'run':
+            p.add_argument('--draft')
+            # Attempt-log metadata (docs/matching-attempts.md); callers that know cost supply it.
+            p.add_argument('--tier'); p.add_argument('--model'); p.add_argument('--limitations')
+            p.add_argument('--tokens-in', type=int); p.add_argument('--tokens-out', type=int)
+            p.add_argument('--cost-usd', type=float)
     p = sub.add_parser('recover'); p.add_argument('target'); p.add_argument('--expected-owner', required=True); p.add_argument('--reason', required=True)
     p.add_argument('--stale-after', type=float, default=120, help='minimum heartbeat age in seconds')
     p.add_argument('--force', action='store_true', help='recover a confirmed stopped worker despite a fresh heartbeat')

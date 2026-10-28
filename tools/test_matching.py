@@ -282,6 +282,28 @@ class QueueTests(unittest.TestCase):
             m.run_task(self.q, SimpleNamespace(target='tu/f', owner='claude-worker5', token=task['token'], draft=None))
         with self.q.state() as s: self.assertEqual(s['tasks']['tu/f']['status'], 'submitted')
 
+    def test_attempts_logged_for_submit_and_error(self):
+        self.q.add(['tu/f'])
+        task = self.q.claim('claude-worker6')
+        draft = Path(self.temp.name) / 'f6.c'; draft.write_text('void f(void) {}')
+        manifest = Path(self.temp.name) / 'm6.json'
+        manifest.write_text(json.dumps({'smoke': 'MATCH', 'candidates': [
+            {'draft_path': str(draft), 'comparison_result': 'diff=2'}]}))
+        def worker(args, **kw):
+            kw['stdout'].write(str(manifest) + '\n')
+            return subprocess.CompletedProcess(args, 0)
+        a = SimpleNamespace(target='tu/f', owner='claude-worker6', token=task['token'], draft=None,
+                            tier='1', model='haiku', tokens_in=900, tokens_out=200, cost_usd=None, limitations=None)
+        with patch.object(m, 'legacy_claim', return_value=False), patch.object(m, 'ensure_inputs'), patch.object(m.subprocess, 'run', side_effect=worker):
+            m.run_task(self.q, a)
+        with patch.object(m, 'legacy_claim', return_value=False), patch.object(m, 'ensure_inputs'), patch.object(m.subprocess, 'run', side_effect=OSError('boom')):
+            with self.assertRaises(OSError): m.run_task(self.q, a)
+        rows = [json.loads(l) for l in (Path(self.q.path) / 'attempts.jsonl').read_text().splitlines()]
+        self.assertEqual([r['outcome'] for r in rows], ['submitted', 'error'])
+        self.assertEqual(rows[0]['diff_after'], 'diff=2'); self.assertEqual(rows[0]['model'], 'haiku')
+        self.assertEqual(rows[1]['diff_before'], 'diff=2'); self.assertIn('boom', rows[1]['limitations'])
+        self.assertEqual(set(rows[0]), set(m.ATTEMPT_FIELDS))
+
     def test_compile_error_is_not_a_submission(self):
         self.q.add(['tu/f'])
         task = self.q.claim('codex-worker4')
