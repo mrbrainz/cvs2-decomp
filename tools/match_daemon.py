@@ -36,12 +36,16 @@ Reply with ONE complete C file in a ```c block and nothing else. Keep the #inclu
 extern declarations; change only what is needed for byte-identical output. Preserve behaviour.
 Do not invent struct fields: use existing types or raw offsets with casts."""
 LESSONS = ROOT / 'docs/matching-lessons.md'
+LESSONS_MAX_BYTES = 1000  # conservative bound below the R12 1k-token budget
 
 C_BLOCK = re.compile(r'```(?:c|C)?\n(.*?)```', re.S)
 
 
 def system_prompt():
-    return SYSTEM + ('\n\n' + LESSONS.read_text().strip() if LESSONS.is_file() else '')
+    lessons = LESSONS.read_text().strip() if LESSONS.is_file() else ''
+    if len(lessons.encode('utf-8')) > LESSONS_MAX_BYTES:
+        raise ValueError('matching lessons exceed the 1000-byte prompt budget; curate before dispatch')
+    return SYSTEM + ('\n\n' + lessons if lessons else '')
 
 
 INLINE_ASM = re.compile(r'\b(?:__asm__|__asm|asm)\b\s*(?:volatile\s*)?[({]|INCLUDE_ASM|INCLUDE_RODATA|\.set\s+noreorder')

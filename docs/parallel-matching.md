@@ -147,7 +147,7 @@ two paddub cases leaves this proposed pilot, all available at s90:
 | lobby/Acc_PubGraphHeader | 2 |
 | pl_2960A0/pl_suki_move | 2 |
 
-Pilot approval is pending; no R10 model calls have run. Maximum 15 calls,
+The user declined this pilot; no R10 model calls have run. Maximum 15 calls,
 $0.30 configured budget per target, $1.50 across the pilot. The call count
 is enforced locally. The dollar limit is delegated to Claude CLI and can
 overshoot within a response; it is not a strict billing ceiling. `--max-usd`
@@ -189,6 +189,15 @@ These flags expose capabilities, not permission to spend. R10 pilot was declined
 all R11 validation is offline. A future strong-enabled target has at most
 3 cheap + 4 strong calls and $2.30 configured CLI budgets in total (CLI response
 overshoot caveat still applies); four-call stagnation often stops sooner.
+
+R12: `docs/matching-lessons.md` is a curated prompt prefix sourced from
+accepted commits, covering byte casts, operand order, existing dispatch tables,
+union views, external static data and declaration compatibility. `system_prompt`
+adds it to the stable system text; missing/empty files add nothing. A conservative
+1000-UTF-8-byte limit keeps it below the roadmap's 1k-token budget. Oversized
+lessons fail before dispatch; curate rather than automatically appending logs.
+Keep commit references and re-score every hypothesis; a lesson does not authorize
+TU/header migrations or bypass integration gates.
 
 The runner acquires the exclusive context/integration lock (workers hold shared
 locks), checks clean matching inputs, rebuilds/verifies the baseline, re-scores

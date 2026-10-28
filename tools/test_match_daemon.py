@@ -315,5 +315,30 @@ class StrongTierTest(unittest.TestCase):
         park.assert_called_once()
 
 
+class LessonsTest(unittest.TestCase):
+    def test_curated_lessons_fit_budget_and_are_in_stable_prefix(self):
+        lessons = d.LESSONS.read_text().strip()
+        self.assertLessEqual(len(lessons.encode('utf-8')), d.LESSONS_MAX_BYTES)
+        self.assertTrue(d.system_prompt().endswith(lessons))
+        self.assertEqual(d.system_prompt(), d.system_prompt())
+        for commit in ('4a76c1c', '97a6807', 'd5d5691', '910beb6', 'fd898fb', 'fb94d71'):
+            self.assertIn(commit, lessons)
+
+    def test_missing_empty_and_oversized_lessons(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'lessons.md'
+            with patch.object(d, 'LESSONS', path):
+                self.assertEqual(d.system_prompt(), d.SYSTEM)
+                path.write_text('  ')
+                self.assertEqual(d.system_prompt(), d.SYSTEM)
+                path.write_text('a' * (d.LESSONS_MAX_BYTES + 1))
+                with self.assertRaisesRegex(ValueError, 'curate before dispatch'):
+                    d.system_prompt()
+                # Budget counts UTF-8 bytes, not characters.
+                path.write_text('é' * 501)
+                with self.assertRaises(ValueError):
+                    d.system_prompt()
+
+
 if __name__ == '__main__':
     unittest.main()
