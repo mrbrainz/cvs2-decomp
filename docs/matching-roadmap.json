@@ -75,11 +75,11 @@
    "phase": "P1",
    "title": "Value-per-token ordering",
    "size": "S",
-   "status": "In progress",
+   "status": "Done",
    "depends": [
     "R02"
    ],
-   "description": "Score targets by size, best diff, TU completion and similarity to recent matches; group function families into batches.",
+   "description": "Score targets by size, best diff, TU completion and similarity to recent matches; group function families into batches. Weights are judgement (UNVERIFIED) until R15.",
    "done_when": "seed --order value produces a ranked, family-grouped queue."
   },
   {
@@ -88,7 +88,7 @@
    "phase": "P2",
    "title": "Target bundle builder",
    "size": "M",
-   "status": "Ready",
+   "status": "In progress",
    "depends": [
     "R01"
    ],

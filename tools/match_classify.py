@@ -8,6 +8,7 @@ finer causes (regalloc vs ordering vs types) are not derivable here and stay UNV
 
   match_classify.py            # summary counts per class
   match_classify.py --json F   # write {target: {class, reason, size, result}} to F
+  match_classify.py --rank N   # top N by expected value per token, TU-grouped (R03)
 """
 import argparse
 from collections import Counter
@@ -72,10 +73,12 @@ def classify(target, am, queue):
     return 'other', r
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--json', help='write per-target classification here')
-    a = ap.parse_args()
+# Expected match chance per class (judgement, UNVERIFIED until R15 learns it from attempts.jsonl).
+WEIGHT = {'diff_small': 1.0, 'diff_medium': 0.5, 'untried': 0.4, 'compile_error': 0.3,
+          'diff_large': 0.2, 'm2c_fail': 0.1, 'other': 0.1}
+
+
+def classify_all():
     am = latest_automatch(ROOT / 'try/am/results.txt')
     qpath = ROOT / 'try/matching/queue.json'
     queue = json.loads(qpath.read_text())['tasks'] if qpath.is_file() else {}
@@ -83,12 +86,43 @@ def main():
     for t in remaining():
         cls, reason = classify(t, am, queue)
         rows[t] = {'class': cls, 'reason': reason, 'size': asm_size(t), 'result': am.get(t)}
+    return rows
+
+
+def rank(rows, exclude=(), limit=30):
+    """Top targets by expected value per token, then grouped by TU so families run together.
+
+    value = class weight / (size + 20) * (1 + fraction of the TU already matched).
+    """
+    left = Counter(t.split('/')[0] for t in rows)
+    total = {tu: len(list((ROOT / 'asm/nonmatchings' / tu).glob('*.s'))) or left[tu] for tu in left}
+    def value(t):
+        r = rows[t]
+        done = 1 - left[t.split('/')[0]] / max(total[t.split('/')[0]], 1)
+        return WEIGHT.get(r['class'], 0) / ((r['size'] or 100) + 20) * (1 + done)
+    pool = [t for t in rows if t not in exclude and WEIGHT.get(rows[t]['class'], 0) > 0]
+    top = sorted(pool, key=value, reverse=True)[:limit]
+    best = {}
+    for t in top:
+        best.setdefault(t.split('/')[0], value(t))
+    return sorted(top, key=lambda t: (-best[t.split('/')[0]], -value(t)))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--json', help='write per-target classification here')
+    ap.add_argument('--rank', type=int, metavar='N', help='print the top N targets by value per token')
+    a = ap.parse_args()
+    rows = classify_all()
     counts = Counter(r['class'] for r in rows.values())
     for cls, n in counts.most_common():
         sizes = [r['size'] for r in rows.values() if r['class'] == cls and r['size']]
         med = sorted(sizes)[len(sizes) // 2] if sizes else '-'
         print(f'{cls:16} {n:5}  median insns {med}')
     print(f'{"total":16} {len(rows):5}')
+    if a.rank:
+        for t in rank(rows, limit=a.rank):
+            print(t, rows[t]['class'], rows[t]['size'])
     if a.json:
         Path(a.json).write_text(json.dumps(rows, indent=1, sort_keys=True))
 

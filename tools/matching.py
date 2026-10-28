@@ -400,6 +400,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest='cmd', required=True)
     p = sub.add_parser('seed'); p.add_argument('targets', nargs='*'); p.add_argument('--limit', type=int, default=30)
+    p.add_argument('--order', choices=('size', 'value'), default='size', help='size: shortest first (candidates.py); value: tools/match_classify.py rank')
     p = sub.add_parser('status'); p.add_argument('--target')
     p = sub.add_parser('claim'); p.add_argument('--owner', required=True)
     p.add_argument('--supervisor', action='store_true', help='skip targets already assigned with unchanged inputs/hypothesis')
@@ -432,7 +433,11 @@ def main():
     q = Queue(queue_path)
     if a.cmd == 'seed':
         targets = a.targets
-        if not targets:
+        if not targets and a.order == 'value':
+            from match_classify import classify_all, rank
+            with q.state() as s: existing = set(s['tasks'])
+            targets = rank(classify_all(), exclude=existing, limit=a.limit)
+        elif not targets:
             rows = command([sys.executable, 'tools/candidates.py', '--game', '--max', '400'], capture_output=True, text=True).stdout.splitlines()
             with q.state() as s: existing = set(s['tasks'])
             targets = [f'{tu}/{fn}' for _, tu, fn in (r.split() for r in rows) if f'{tu}/{fn}' not in existing and not unmatchable(f'{tu}/{fn}')][:a.limit]
