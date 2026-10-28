@@ -56,6 +56,14 @@ def build_gates(logpath):
             command(args, stdout=log, stderr=subprocess.STDOUT)
 
 
+def build_key():
+    """Content hash of everything the gates build from (asm/ excluded: it only changes on a
+    re-split, which is a coordinator step that must not overlap integration)."""
+    paths = [*ROOT.glob('src/*.c'), *ROOT.glob('include/**/*'), *ROOT.glob('config/**/*'),
+             *ROOT.glob('tools/*.py'), *ROOT.glob('tools/*.sh'), ROOT / 'build.ninja', ROOT / 'configure.py']
+    return hash_paths(paths)
+
+
 def revision():
     return command(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
 
@@ -359,9 +367,18 @@ def integrate(q, a):
                     stdout=log, stderr=subprocess.STDOUT)
         if not (logdir / 'rescore.log').read_text().rstrip().endswith(tu + '/' + fn + ': MATCH'):
             raise ValueError('re-score is not MATCH against current source; see ' + str(logdir / 'rescore.log'))
+        green = q.path / 'green.json'  # build_key of the last tree that passed every gate (R20)
         def gates(label):
             build_gates(logdir / (label + '.log'))
-        gates('baseline')
+            green.write_text(json.dumps({'key': build_key(), 'time': now()}))
+        try:
+            last = json.loads(green.read_text())['key']
+        except (OSError, ValueError, KeyError):
+            last = None
+        if last and last == build_key():
+            (logdir / 'baseline.log').write_text('skipped: tree identical to last passing gates\n')
+        else:
+            gates('baseline')
         am.OUT = str(draft.parent)
         new = am._apply_one(original, tu, fn)
         if not new or new.count('INCLUDE_ASM(') != original.count('INCLUDE_ASM(') - 1:

@@ -180,6 +180,16 @@ class QueueTests(unittest.TestCase):
                 m.integrate(self.q, SimpleNamespace(target='tu/f', owner='claude'))
         with self.q.state() as s: self.assertEqual(s['tasks']['tu/f']['status'], 'verified')
 
+    def test_baseline_skipped_when_tree_unchanged_since_green(self):
+        root, source, original, draft = self.integration_fixture()
+        fake = SimpleNamespace(_fn_tables=lambda *x: [], _apply_one=lambda *x: draft.read_text())
+        with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'), patch.object(m, 'revision', return_value='abc'), patch.object(m, 'command', side_effect=lambda a, **kw: rescore_match(a, kw)) as cmd, patch.dict('sys.modules', automatch=fake):
+            (self.q.path / 'green.json').write_text(json.dumps({'key': m.build_key()}))
+            m.integrate(self.q, SimpleNamespace(target='tu/f', owner='codex'))
+            self.assertEqual([c.args[0] for c in cmd.call_args_list].count(['ninja']), 1)  # candidate only
+            self.assertEqual(json.loads((self.q.path / 'green.json').read_text())['key'], m.build_key())
+        with self.q.state() as s: self.assertEqual(s['tasks']['tu/f']['status'], 'verified')
+
     def test_failed_restore_keeps_integration_pending(self):
         root, source, original, draft = self.integration_fixture()
         ninjas = []
