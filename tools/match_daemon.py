@@ -577,6 +577,8 @@ def _run_one(a, log):
         # R29: serial/pool/learned-route calls get per-call records like the other tiers.
         score, best, usage = attempt_loop(target, configured_backend(model, getattr(a, 'openai_budget', None)),
                                          a.attempts, draft=best, log=call_recorder(target, a.owner, tier, model, log))
+        if a.attempts <= 0:  # no model was asked: label the summary by what actually ran
+            tier = model = 'tier0' if getattr(a, 'tier0', True) else 'none'
     out = {'target': target, 'score': score, 'tier': tier, 'draft': str(best) if best else None, **usage}
     budget = getattr(a, 'openai_budget', None)
     if budget is not None:

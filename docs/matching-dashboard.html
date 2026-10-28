@@ -75,7 +75,7 @@ function inspect(target,announce){
     'Best: '+fmt(x.best)+' · Latest: '+fmt(x.latest)+' (scored records, not integration)',
     'Attempts (call/cpu): '+x.attempts+(x.tiers.length?' · tiers '+x.tiers.join(', '):'')+(x.models.length?' · models '+x.models.join(', '):''),
     'Usage: '+x.known_cost+' known-cost attempts ($'+x.cost_usd.toFixed(4)+')'+(x.unknown_cost?' · '+x.unknown_cost+' unknown':''),
-    'Gates: '+x.gates.map(g=>g.stage+' '+(g.time?when(g.time)+(g.commit?' '+g.commit.slice(0,7):''):'not recorded')).join(' → '),
+    'Gates'+(x.claim_cycles>1?' (latest of '+x.claim_cycles+' claim cycles)':'')+': '+x.gates.map(g=>g.stage+' '+(g.time?when(g.time)+(g.commit?' '+g.commit.slice(0,7):''):'not recorded')).join(' → '),
     'Commit: '+(x.commits.length?x.commits.map(c=>c.event+' '+c.commit.slice(0,7)+' '+when(c.time)).join('; '):x.commit||'none recorded'),
     'Evidence: manifest '+x.evidence.manifest+' · draft hash '+x.evidence.draft_hash+' · '+x.evidence.worker_logs+' worker logs · '+x.evidence.attempt_evidence+' attempt evidence refs. '+x.evidence.note,
     ...(x.reasons.length?['','Park/block/recovery reasons:',...x.reasons.map(r=>when(r.time)+' · '+r.event+(r.reason?': '+r.reason:''))]:['','No park/block reasons recorded.']),

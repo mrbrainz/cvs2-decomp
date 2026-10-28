@@ -218,7 +218,7 @@ def target_detail(target, root=ROOT):
         attempt_evidence=sum(1 for t in timeline if t['evidence_recorded']),
         note='Availability only; manifests, drafts, logs, source and assembly are not served.')
     known_cost = [t['cost_usd'] for t in counted if known(t.get('cost_usd'))]
-    return dict(target=target, gates=match_runs.gates(history), status=(task or {}).get('status'), result=(task or {}).get('result'),
+    return dict(target=target, gates=match_runs.gates(history), claim_cycles=match_runs.cycles(history), status=(task or {}).get('status'), result=(task or {}).get('result'),
                 commit=(task or {}).get('commit'), in_queue=task is not None,
                 first=timeline[0]['time'] if timeline else None,
                 best=min((t['score'] for t in scored), default=None),

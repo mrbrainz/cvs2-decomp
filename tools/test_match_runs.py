@@ -90,12 +90,15 @@ class RunActivityTests(unittest.TestCase):
                          (['parking', 'strong', 'tier0'], ['claude-sonnet', 'cpu'], 'parked', 'no-progress [path]',
                           'unknown', None))
         self.assertEqual([p['target'] for p in r.parked(rows)], ['t/f'])  # t/g cleared by a later MATCH
-        history = [dict(event='claimed', time='1'), dict(event='submitted', time='2'), dict(event='claimed', time='3'),
-                   dict(event='hand-integrated', time='4', commit='abc')]
-        self.assertEqual(r.gates(history), [dict(stage='claimed', time='1', commit=None),
-                                            dict(stage='submitted', time='2', commit=None),
+        history = [dict(event='claimed', time='1'), dict(event='submitted', time='2'), dict(event='explicit recovery', time='2b'),
+                   dict(event='claimed', time='3'), dict(event='hand-integrated', time='4', commit='abc')]
+        # Latest claim cycle only: the earlier submission is not shown as this cycle's.
+        self.assertEqual(r.gates(history), [dict(stage='claimed', time='3', commit=None),
+                                            dict(stage='submitted', time=None, commit=None),
                                             dict(stage='verified', time=None, commit=None),
                                             dict(stage='integrated', time='4', commit='abc')])
+        self.assertEqual(r.cycles(history), 2)
+        self.assertEqual(r.gates([dict(event='hand-integrated', time='9', commit='c')])[-1]['time'], '9')  # no claim
 
     def test_dashboard_snapshot_is_read_only(self):
         queue = self.root / 'try/matching'

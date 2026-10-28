@@ -172,7 +172,7 @@ grouped by R29 `run_id` (owner, targets, tiers, models, last outcome, parking).
 Daemon stop reasons print to its terminal and are labelled not recorded.
 **Parked targets** use the daemon rule (latest park, cleared by a later MATCH).
 Inspection shows the gate trace claimed → submitted → verified → integrated with
-times and commit. Heartbeat age never proves a process stopped; no PIDs are
+times and commit for the latest claim cycle (earlier cycles are counted). Heartbeat age never proves a process stopped; no PIDs are
 probed; worker logs, draft paths, claim tokens and manifests are not served,
 and paths in stop reasons are redacted. The dashboard never dispatches or
 recovers work. Validation 2026-10-28: fixtures cover every state; on real data

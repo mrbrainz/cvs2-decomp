@@ -112,6 +112,25 @@ class Tier0Test(unittest.TestCase):
         run = next(c for c in calls if c[0] == 'run')
         return out, loop, logged, run
 
+    def test_cpu_only_summary_is_labelled_tier0(self):
+        # --attempts 0: no model is asked, so the summary must not claim the default backend tier.
+        calls = []
+        def matching(*args, env=None):
+            calls.append(args)
+            return '{"target": "tu/f", "token": "t"}' if args[0] == 'claim' else ''
+        for tier0, expected in ((True, ('tier0', 'cpu')), (False, ('none', 'none'))):
+            calls.clear()
+            a = type('A', (), dict(row_owner=None, owner='daemon', target=None, backend='stub', attempts=0,
+                                   commit=False, batch=5, tier0=tier0, perm_time=0))()
+            with patch.object(d, 'matching', side_effect=matching), \
+                    patch.object(d, 'tier0', return_value=(4, Path('try/am/f.c'), [])), \
+                    patch.object(d, 'log_tier0'), patch.object(d, 'default_draft', return_value=Path('try/am/f.c')), \
+                    patch.object(d, 'attempt_loop', return_value=(4, Path('try/am/f.c'), {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0})):
+                out = d.run_one(a, log=None)
+            run = next(c for c in calls if c[0] == 'run')
+            self.assertEqual((out['tier'], run[run.index('--tier') + 1], run[run.index('--model') + 1]),
+                             (expected[0],) + expected)
+
     def test_tier0_match_skips_model(self):
         out, loop, logged, run = self.run_one(0)
         loop.assert_not_called()

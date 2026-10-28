@@ -138,13 +138,19 @@ def parked(rows):
 
 
 def gates(history):
-    """First time each candidate-to-integration stage was recorded, with the commit."""
+    """Candidate-to-integration stages of the latest claim cycle (from the last
+    `claimed` event), with the commit; earlier cycles are counted, not shown."""
+    claims = [i for i, h in enumerate(history) if h.get('event') == 'claimed']
     seen = {}
-    for h in history:
+    for h in history[claims[-1] if claims else 0:]:
         e = 'integrated' if h.get('event') == 'hand-integrated' else h.get('event')
         if e in GATES and e not in seen:
             seen[e] = dict(stage=e, time=h.get('time'), commit=h.get('commit'))
     return [seen.get(g, dict(stage=g, time=None, commit=None)) for g in GATES]
+
+
+def cycles(history):
+    return sum(1 for h in history if h.get('event') == 'claimed')
 
 
 def activity(root, tasks, rows, now=None):
