@@ -73,29 +73,6 @@
     "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
    },
    {
-    "id": "R41",
-    "order": 42,
-    "phase": "P9",
-    "title": "Dashboard: function map",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "R39"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.md",
-     "tools/match_dashboard.py",
-     "docs/matching-dashboard.html",
-     "tools/test_match_dashboard.py",
-     "tools/match_progress.py",
-     "config/cvs2.yaml"
-    ],
-    "description": "Draw every game-code function in ROM order as a small square coloured by state: matched, still INCLUDE_ASM, in the queue, being worked on (pulsing), matched today (highlighted), with library TUs dimmed. Build per-function state from the build ELF symbols / splat TU ranges and src INCLUDE_ASM lines, cached by mtime. Hover/focus shows name and state; click or Enter opens the inspector. Canvas drawn incrementally so polling stays cheap.",
-    "done_when": "Map counts reconcile with the R31 game/library inventory; per-function states verified on fixtures and spot-checked against src; keyboard and screen-reader alternative (TU list) provided; redraw cost bounded for ~14k cells.",
-    "note": "2026-10-28: from a user review of the decomp.wtf dashboard (overview with function map, live \"now\" cards with falling-score sparklines, recent matches, pace, tabs). User feedback: current dashboard is dull, overloaded with low-value information and does not show clearly what is happening right now. Dashboard stays read-only: no start/stop controls or editor."
-   },
-   {
     "id": "R42",
     "order": 43,
     "phase": "P9",
@@ -156,7 +133,8 @@
    "R37",
    "R38",
    "R39",
-   "R40"
+   "R40",
+   "R41"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

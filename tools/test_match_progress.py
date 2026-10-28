@@ -68,6 +68,29 @@ class ProgressTests(unittest.TestCase):
         os.utime(self.root / 'src/a.c', ns=(1, 1))
         self.assertEqual(p.inventory(self.root)['include_asm'], 2)
 
+    def test_function_map_states_cache_and_unavailable(self):
+        (self.root / 'config/cvs2.yaml').write_text('  - [0x80, c, a]  # 2 funcs\n  - [0x180, c, sceb]  # 1 funcs\n')
+        (self.root / 'src/sceb.c').write_text('INCLUDE_ASM("asm/nonmatchings/sceb", lib);\n')
+        symbols = [dict(address=0x100000, name='f1'), dict(address=0x100080, name='f2'),
+                   dict(address=0x100100, name='lib')]
+        tasks = [dict(target='a/f1', status='available', history=[]),
+                 dict(target='a/f2', status='integrated', history=[dict(event='integrated', time=NOW.isoformat())])]
+        with patch.object(p, 'function_symbols', return_value=symbols) as scan:
+            result = p.function_map(tasks, self.root, NOW)
+            self.assertEqual([f['state'] for f in result['functions']], ['queued', 'matched-today', 'asm'])
+            self.assertTrue(result['functions'][2]['library'])
+            self.assertEqual(result['reconciliation']['game'], dict(mapped=2, expected=2, asm=1, expected_asm=1))
+            tasks[0]['status'] = 'running'
+            self.assertEqual(p.function_map(tasks, self.root, NOW)['functions'][0]['state'], 'active')
+            self.assertEqual(scan.call_count, 1)
+            (self.root / 'src/a.c').write_text('void f1(void) {}\nvoid f2(void) {}\n')
+            self.assertEqual(p.function_map(tasks, self.root, NOW)['functions'][0]['state'], 'matched')
+            self.assertEqual(scan.call_count, 2)
+        p._cache.clear()
+        missing = p.function_map([], self.root, NOW)
+        self.assertEqual(missing['functions'], [])
+        self.assertIn('unavailable', missing['error'])
+
     def test_session_ranges_runs_and_dedupe(self):
         t = lambda **kw: (NOW - timedelta(**kw)).isoformat()
         rows = [dict(kind='cpu', run_id='a' * 32, target='x/f', time=t(minutes=30), wall_s=4, cost_usd=0, tokens_in=0, tokens_out=0),

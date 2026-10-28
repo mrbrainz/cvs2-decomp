@@ -54,6 +54,34 @@ assert.deepStrictEqual(matchNotice(null,[...a,{commit:'def'}]).fresh,[]);
 """
         subprocess.run(['node', '-e', script], check=True, capture_output=True)
 
+    @unittest.skipUnless(shutil.which('node'), 'node required')
+    def test_function_map_bounded_draw_and_keyboard(self):
+        page = (Path(__file__).resolve().parents[1] / 'docs/matching-dashboard.html').read_text()
+        code = page.split('const mapColors=', 1)[1].split('function render(d)', 1)[0]
+        harness = """
+const assert=require('assert');let frames=[],fills=0,inspection=null;
+const ctx={fillRect(){fills++},clearRect(){},strokeRect(){}};
+const elements={};const $=id=>elements[id]??=(id==='functionmap'?{width:0,parentElement:{scrollTop:0,clientHeight:420},getBoundingClientRect:()=>({width:1200}),getContext:()=>ctx}: {value:'a',options:[],hidden:false,textContent:'',querySelector:()=>null,focus(){}});
+const document={activeElement:null};const esc=x=>x;const setHtml=(el,s)=>el.html=s;
+const requestAnimationFrame=fn=>(frames.push(fn),frames.length);const cancelAnimationFrame=()=>{};
+const ResizeObserver=class{observe(){}};let pulse=null,reduced=false;const setInterval=fn=>pulse=fn;const matchMedia=()=>({matches:reduced});
+const inspect=t=>inspection=t;
+"""
+        checks = """
+const m={functions:Array.from({length:13909},(_,i)=>({address:0x100000+i*4,name:'f'+i,tu:'a',target:'a/f'+i,state:i===0?'active':'asm',library:false})),reconciliation:{},note:'fixture'};
+renderMap(m);let prev=fills;assert(prev<=1026);let count=1;
+while(frames.length){frames.shift()();assert(fills-prev<=1026);prev=fills;count++;}
+assert(count<=14);assert.strictEqual(mapData.length,13909);
+const draws=mapDraws;renderMap(m);assert.strictEqual(mapDraws,draws);assert.strictEqual(frames.length,0);
+$('functionmap').onkeydown({key:'End',preventDefault(){}});assert.strictEqual(mapIndex,13908);
+$('functionmap').onkeydown({key:'ArrowRight',preventDefault(){}});assert.strictEqual(mapIndex,13908);
+$('functionmap').onkeydown({key:'Home',preventDefault(){}});assert.strictEqual(mapIndex,0);
+$('functionmap').onkeydown({key:'Enter',preventDefault(){}});assert.strictEqual(inspection,'a/f0');
+assert($('maplist').html.includes('data-map-index="13908"'));
+const before=fills;pulse();assert.strictEqual(fills-before,1);reduced=true;pulse();assert.strictEqual(fills-before,1);
+"""
+        subprocess.run(['node', '-e', harness+'const mapColors='+code+checks], check=True, capture_output=True)
+
     def test_now_claim_scope_cost_and_idle_candidates(self):
         from match_dashboard import now_panel, clean_task
         tasks = [clean_task('tu/f', dict(status='claimed', history=[dict(event='claimed', time='2026-10-28T12:00:00+00:00')])),

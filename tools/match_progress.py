@@ -43,6 +43,82 @@ def elf_functions(path):
     raise ValueError('no symtab')
 
 
+def function_symbols(path):
+    """Only ELF symbol metadata; never expose bytes or infer missing names."""
+    d = path.read_bytes()
+    if d[:6] != b'\x7fELF\x01\x01':
+        raise ValueError('expected ELF32 little endian')
+    shoff, = struct.unpack_from('<I', d, 0x20)
+    size, count = struct.unpack_from('<HH', d, 0x2e)
+    sections = [struct.unpack_from('<IIIIIIIIII', d, shoff+i*size) for i in range(count)]
+    for sh in sections:
+        if sh[1] != 2:
+            continue
+        strings = sections[sh[6]]
+        names = d[strings[4]:strings[4]+strings[5]]
+        out = []
+        for j in range(sh[5] // 16):
+            name, address, _, info, _, _ = struct.unpack_from('<IIIBBH', d, sh[4]+j*16)
+            if info & 15 == 2 and TEXT[0] <= address < TEXT[1]:
+                label = names[name:].split(b'\0', 1)[0].decode('utf-8', 'replace') if name else ''
+                out.append(dict(address=address, name=label or None))
+        return sorted(out, key=lambda f: f['address'])
+    raise ValueError('no symtab')
+
+
+def function_map(tasks, root=None, now=None):
+    """Mtime-cached ROM-order inventory; cheap queue overlays remain live."""
+    from bisect import bisect_right
+    from candidates import LIB
+    root = root or ROOT
+    now = now or datetime.now(timezone.utc)
+    paths = [root / ELF, root / YAML, *sorted((root / 'src').glob('*.c'))]
+    stamp = tuple((str(p), p.stat().st_mtime_ns, p.stat().st_size) if p.exists() else (str(p), None) for p in paths)
+    def scan():
+        try:
+            symbols = function_symbols(root / ELF)
+            ranges = [(int(m[1], 16)+0x100000-0x80, m[2]) for m in re.finditer(
+                r'\[0x([0-9A-Fa-f]+), c, (\w+)\]', (root / YAML).read_text())]
+            starts = [a for a, _ in ranges]
+            asm = {p.stem: set(re.findall(r'^INCLUDE_ASM\([^\n]*,\s*(\w+)\s*\);', p.read_text(), re.M))
+                   for p in paths[2:]}
+            functions = []
+            for f in symbols:
+                index = bisect_right(starts, f['address'])-1
+                tu = ranges[index][1] if index >= 0 else None
+                name = f['name']
+                state = ('asm' if name in asm[tu] else 'matched') if tu in asm and name else 'unknown'
+                functions.append(dict(**f, tu=tu, target=f'{tu}/{name}' if tu and name else None,
+                                      library=bool(tu and LIB.match(tu)), state=state))
+            return dict(functions=functions, error=None)
+        except (OSError, ValueError, IndexError, struct.error) as e:
+            return dict(functions=[], error='Function mapping unavailable: local ELF symbols or TU ranges unreadable.')
+    base = cached(('function_map', root), stamp, scan)
+    queue = {t['target']: t for t in tasks}
+    today = now.astimezone(ZoneInfo('Europe/London')).date()
+    functions = []
+    for f in base['functions']:
+        state = f['state']
+        task = queue.get(f['target'])
+        if task and state == 'asm':
+            state = 'active' if task.get('status') in ('claimed', 'running', 'integrating', 'verified') else 'queued' if task.get('status') == 'available' else state
+        if task and state == 'matched' and any(h.get('event') in ('integrated', 'hand-integrated') and
+                (t := parse_time(h.get('time'))) and t <= now and t.astimezone(ZoneInfo('Europe/London')).date() == today
+                for h in task.get('history', [])):
+            state = 'matched-today'
+        functions.append(dict(f, state=state))
+    inv = inventory(root)
+    reconciliation = {}
+    for label, library in (('game', False), ('library', True), ('whole', None)):
+        selected = functions if label == 'whole' else [f for f in functions if f['library'] == library and f['tu'] not in inv['uncounted_tus']]
+        expected = inv if label == 'whole' else inv.get(label)
+        reconciliation[label] = dict(mapped=len(selected), expected=expected['functions'] if expected else None,
+            asm=sum(f['state'] in ('asm', 'queued', 'active') for f in selected),
+            expected_asm=expected['include_asm'] if expected else None)
+    return dict(functions=functions, reconciliation=reconciliation, error=base['error'],
+        note='ELF symbols ordered by address; splat file offsets + 0xFFF80 define TU ranges. Source state is not a fresh build verification. Matched today uses timed queue integration evidence only; unlogged matches cannot be dated. Unknown mappings are labelled; no synthetic cells fill count gaps.')
+
+
 def cached(key, stamp, compute):
     if key not in _cache or _cache[key][0] != stamp:
         _cache[key] = (stamp, compute())
@@ -63,7 +139,7 @@ def inventory(root=None):
     from candidates import LIB
     root = root or ROOT
     sources = sorted((root / 'src').glob('*.c'))
-    stamp = tuple(p.stat().st_mtime_ns for p in sources)
+    stamp = tuple((p.name, p.stat().st_mtime_ns, p.stat().st_size) for p in sources)
     asm = cached(('asm', root), stamp, lambda: {p.stem: len(re.findall(
         r'^INCLUDE_ASM\(', p.read_text(errors='replace'), re.M)) for p in sources})
     remaining = sum(asm.values())

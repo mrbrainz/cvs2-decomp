@@ -389,3 +389,41 @@ unknown costs, and HTTP routes refusing arbitrary repository files.
 Inspired by the local live-view approach in
 [decomp.wtf](https://github.com/i12bp8/decomp.wtf); implemented independently
 against this project's existing queue and attempt schema.
+
+## Function map (R41)
+
+Overview draws local ELF STT_FUNC symbols in address/ROM order, assigned to TUs
+using splat code ranges (file offsets + 0xFFF80). No ELF bytes or source text are
+served. Missing ELF/ranges disables the map with an explanation; missing names
+or source mappings are unknown, never fabricated. Inventory scans cache by path,
+mtime and size; queue state overlays refresh with polling.
+
+Green is matched (no source INCLUDE_ASM), grey asm, blue available in the queue,
+amber active (claimed/running/integrating/verified), bright green matched today.
+Libraries use the R31 LIB rule and are dimmed. Active cells pulse twice per second;
+reduced-motion keeps them solid. Today uses dated queue integration events in
+Europe/London, only for functions currently matched. Unlogged integrations cannot
+be dated; candidate MATCH does not turn an asm cell green. Source state and last
+built ELF metadata do not constitute a fresh byte-equality check.
+
+Hover or arrow keys show TU, function, address and state; Home/End reach the ends.
+Click/Enter opens Targets inspection with map metadata plus any queue evidence.
+The expandable accessible TU alternative provides a native TU selector and named
+function buttons with addresses/states, supporting keyboard inspection without
+canvas. Screen-reader software itself has not been exercised.
+
+The map has 13,909 real symbol cells. At acceptance, game maps exactly 12,028
+functions / 4,696 asm; library maps 1,877 versus 1,874 YAML-counted functions,
+with both reporting 1,846 asm. The three-symbol difference is in
+scevu0applymatrix (ELF 45, YAML comment 42); it remains visible rather than
+altering R31 counts. Four crt0 functions are outside the YAML-counted TU totals.
+Whole-tree map asm is 6,546, matching source inventory.
+
+A full paint draws at most 1,024 cells per animation frame (14 chunks for 13,909),
+unchanged map payloads skip redraw, and resize cancels/restarts pending paint.
+Pulse touches active cells only, twice per second, and stops in hidden views.
+A 420px scroll viewport bounds map height; keyboard movement scrolls its selected
+cell into view. The TU alternative renders only the selected TU. Desktop 1280px and narrow 375px,
+keyboard Enter, TU-list inspection and source spot checks were exercised.
+Offline fixtures cover live overlays, cache invalidation, missing evidence,
+bounded drawing, unchanged polls, keyboard endpoints and reduced-motion pulse.

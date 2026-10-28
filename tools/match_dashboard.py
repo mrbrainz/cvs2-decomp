@@ -203,6 +203,7 @@ def snapshot(root=ROOT, range_='all', run=None):
     # R31: project-wide inventory (cached scans) kept apart from queue-only counts.
     progress = guarded(warnings, 'Progress', lambda: dict(
         project=match_progress.inventory(root),
+        function_map=match_progress.function_map(tasks, root),
         session=match_progress.session(rows, tasks, match_progress.commit_series(root), range_, run),
         runs=match_progress.runs(rows),
         headlines=match_progress.headlines(rows, tasks, match_progress.match_changes(root))))
