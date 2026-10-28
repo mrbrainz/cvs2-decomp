@@ -418,6 +418,30 @@
   "done_when": "Offline fixtures for every supported producer agree between CLI report and dashboard without double-counting summaries, retries or repeated target matches; incomplete legacy records stay visible as incomplete; no historical costs/tokens are fabricated; required producer changes are separately verified without paid calls."
  },
  {
+  "id": "R31",
+  "order": 32,
+  "phase": "P8",
+  "title": "Dashboard: trustworthy project and session progress",
+  "size": "M",
+  "status": "Done",
+  "note": "2026-10-28 Claude Opus 5.5: tools/match_progress.py (mtime-cached scans, read-only git log by HEAD). Headline = game code via candidates.py LIB split of cvs2.yaml per-TU counts: 7,331/12,028 matched (60.95%, 4,697 INCLUDE_ASM) at 4047da8; libraries 28/1,874 (1,846 INCLUDE_ASM); whole ELF 7,362/13,909 STT_FUNC (52.93%); crt0 uncounted (4 INCLUDE_ASM). CONTEXT 11,889 denominator unrecorded (UNVERIFIED, replaced). Session panel: range 1h/24h/7d/all + run filter (legacy group), attempts/targets/durations/cost+token coverage, queue commits deduped by target, INCLUDE_ASM delta from commit messages; untimed/missing history disclosed. /api/status range/run validated (400). 178 offline tests; no build/model calls.",
+  "depends": [
+   "R29",
+   "R35"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.md",
+   "tools/match_dashboard.py",
+   "docs/matching-dashboard.html",
+   "tools/test_match_dashboard.py",
+   "tools/matching.py",
+   "docs/matching-attempts.md"
+  ],
+  "description": "Add clearly labelled whole-project progress alongside the existing queue-only counts, using an established function inventory/INCLUDE_ASM count rather than the stale CONTEXT headline or queue size as denominator. Add time-range/run filters and committed matches over time; show attempt count, distinct targets, durations and known/unknown usage coverage separately. Historical rates require recorded timestamps; do not invent past coverage. Cache project scans so polling does not repeatedly traverse source or invoke builds.",
+  "done_when": "Project totals reconcile with the chosen inventory at a documented revision/time; queue-only and project-wide measures cannot be confused; duplicate attempts do not inflate committed-match counts; range/run filters reconcile with fixture events; missing history and cost coverage are visible; no build or model invocation is needed."
+ },
+ {
   "id": "R35",
   "order": 36,
   "phase": "P8",

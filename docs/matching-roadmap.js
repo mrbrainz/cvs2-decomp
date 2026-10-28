@@ -92,29 +92,6 @@
     "done_when": "Fixtures and an approved observation of existing activity demonstrate active, idle, stale, stopped and integrating states; a user can trace a target from attempt through gates to commit and see stop/parking reasons; absence of metadata is labelled unknown; dashboard never dispatches or recovers work."
    },
    {
-    "id": "R31",
-    "order": 32,
-    "phase": "P8",
-    "title": "Dashboard: trustworthy project and session progress",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "R29",
-     "R35"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.md",
-     "tools/match_dashboard.py",
-     "docs/matching-dashboard.html",
-     "tools/test_match_dashboard.py",
-     "tools/matching.py",
-     "docs/matching-attempts.md"
-    ],
-    "description": "Add clearly labelled whole-project progress alongside the existing queue-only counts, using an established function inventory/INCLUDE_ASM count rather than the stale CONTEXT headline or queue size as denominator. Add time-range/run filters and committed matches over time; show attempt count, distinct targets, durations and known/unknown usage coverage separately. Historical rates require recorded timestamps; do not invent past coverage. Cache project scans so polling does not repeatedly traverse source or invoke builds.",
-    "done_when": "Project totals reconcile with the chosen inventory at a documented revision/time; queue-only and project-wide measures cannot be confused; duplicate attempts do not inflate committed-match counts; range/run filters reconcile with fixture events; missing history and cost coverage are visible; no build or model invocation is needed."
-   },
-   {
     "id": "R32",
     "order": 33,
     "phase": "P8",
@@ -213,6 +190,7 @@
    "R27",
    "R28",
    "R29",
+   "R31",
    "R35"
   ]
  },
