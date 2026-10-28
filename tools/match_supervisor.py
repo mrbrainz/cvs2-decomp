@@ -332,6 +332,18 @@ class Supervisor:
                       'Heartbeat every unfinished claim between targets. Finish with one RESULT line '
                       'per target, naming best draft, score and hypotheses tried.\n' +
                       json.dumps(assignment_rows, indent=2))
+        metrics = dict(prompt_mode='assignments', assignment_count=len(assignments))
+        if getattr(self.a, 'family_prompts', False):
+            from match_family import context
+            try:
+                evidence, metrics = context(assignments)
+            except (OSError, ValueError, TypeError, KeyError) as exc:
+                metrics['context_unavailable'] = str(exc)
+                self.log('family context unavailable; retaining assignment prompt: ' + str(exc))
+            else:
+                prompt += '\n\n' + evidence
+        metrics['prompt_chars'] = len(prompt)
+        write_json(scratch / 'prompt-metrics.json', metrics)
         cmd = self.command(model, prompt, scratch)
         if cmd is None:
             # split first: substituted paths (scratch under the repo root) may contain spaces
@@ -348,7 +360,7 @@ class Supervisor:
         if self.deadline:
             limit = max(min(limit, self.deadline - time.time()), 1)
         return {**claim, 'proc': proc, 'log': log, 'path': scratch / 'worker.log', 'model': model.split(':')[0],
-                'assignments': assignments, 'start': time.monotonic(), 'limit': limit}
+                'prompt_metrics': metrics, 'assignments': assignments, 'start': time.monotonic(), 'limit': limit}
 
     def wait(self, workers, refill=None, queued=None):
         pending = list(workers)
@@ -392,7 +404,7 @@ class Supervisor:
                     self.processes.append(dict(targets=[c['target'] for c in w.get('assignments', [w])],
                                                model=w['model'], worker_model=(self.a.codex_model if w['model'] == 'codex'
                                                    else self.a.claude_model if w['model'] == 'claude' else 'custom'),
-                                               log=str(w['path']), rc=rc,
+                                               log=str(w['path']), rc=rc, prompt_metrics=w.get('prompt_metrics', {}),
                                                seconds=round(time.monotonic() - w['start'], 3), **w['usage']))
                     self.log(f'worker {w["target"]} exited rc {rc}')
                     pending.remove(w)
@@ -751,6 +763,8 @@ def main(argv=None):
     ap.add_argument('--claude-model', default='sonnet')
     ap.add_argument('--codex-model', default='gpt-6-luna', help='worker model; never inherits the coordinator model')
     ap.add_argument('--codex-effort', default='high', choices=['low', 'medium', 'high', 'xhigh', 'max'])
+    ap.add_argument('--family-prompts', action='store_true',
+                    help='opt-in prepared same-TU asm/C context with exact shared declaration prefix; no extra scoring')
     ap.add_argument('--batch-size', type=int, default=3, help='fixed assignments per model process, preferring the same TU')
     ap.add_argument('--batches-per-round', type=int, default=2, help='bounded waves; refill idle slots before serial integration')
     ap.add_argument('--retry-reason', default='', help='new hypothesis for one retry per unchanged target; persisted in queue')

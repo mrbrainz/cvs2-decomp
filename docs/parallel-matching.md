@@ -309,6 +309,48 @@ remain fixed throughout the wave. Integration is serial and retains the runner's
 current-TU re-score, byte-identical full-build, coverage and path-limited commit
 gates. No launchd/cron is installed.
 
+### Opt-in family prompt context (R21)
+
+`--family-prompts` adds complete prepared asm and draft C to each supervisor
+worker prompt. Use the existing `--batch-size N` to group assignments; claims
+already prefer one TU. Within a same-TU batch, an exactly identical C prefix
+before the target definitions appears once, followed by separate per-target
+suffixes. Each independent draft is reconstructed by concatenating that prefix
+and its suffix. This is literal factoring, not a declaration/type merge; differing
+declarations stay with their target. The worker still reads its guide, manifest
+and bounded score evidence, writes only its own scratch, and scores each target
+separately under its own remaining allowance. No extra baseline or compilation
+is performed to construct the prompt.
+
+The feature is off by default. Context is limited to 24,000 characters; missing
+or ambiguous drafts, mixed-TU batches, or oversized context retain the original
+assignment-only prompt with a recorded reason. Evidence is never truncated to
+make a family fit. `--family-prompts --batch-size 1` supplies the equivalent
+single-target evidence for a later comparison. These are launch options, not
+permission to spend model tokens; obtain run authorization separately.
+
+Each process records `prompt_metrics` in `summary.json` and a local
+`prompt-metrics.json`: prompt mode, character counts, exact shared-prefix savings
+and any fallback reason. Character counts are not token estimates. Compare
+previously authorized run summaries offline with:
+
+```sh
+python3 tools/match_family.py PATH_TO_SINGLE/summary.json PATH_TO_FAMILY/summary.json
+```
+
+The report groups by provider, worker model and prompt mode. Codex aggregate
+reported tokens remain separate from Claude input/cache-creation/cache-read/output
+counters. Usage belongs to the whole worker process; the denominator is accepted
+matches assigned to that process, excluding preflight-only matches. Missing
+usage or zero accepted matches yields a null ratio; unknown dollar cost remains
+null. Duplicate summary paths are counted once. Historical/unlabelled and
+assignment-only fallback processes are skipped, not guessed into either group.
+Use comparable target families, model settings and attempt limits for an actual
+experiment; these observed ratios alone do not prove a causal efficiency gain.
+Offline synthetic tests verify prompt factoring/accounting. Actual tokens per
+accepted match versus single-target prompts remains **UNVERIFIED**; no R21 live
+model comparison has been authorized or run.
+
 ### Cost controls and evidence
 
 - Claude workers explicitly use **Sonnet** (`--claude-model sonnet`); Codex workers
