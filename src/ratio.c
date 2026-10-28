@@ -1,10 +1,19 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void ratio_sub_end();
 
 INCLUDE_ASM("asm/nonmatchings/ratio", ratio_select);
 
-INCLUDE_ASM("asm/nonmatchings/ratio", ratio_sel_sub);
+extern u8 SelectWork[];
+extern void (*ratio_sel_sub_jp__69[])();
+void ratio_sel_sub(void *arg0);
+void ratio_sel_sub(void *arg0) {
+    s8 temp_a1;
+
+    temp_a1 = M2C_FIELD(arg0, s8 *, 0x548);
+    ratio_sel_sub_jp__69[(SelectWork + 4)[temp_a1]](arg0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ratio", ratio_sub_init);
 
