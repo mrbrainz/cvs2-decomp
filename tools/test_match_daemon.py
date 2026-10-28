@@ -2,6 +2,7 @@
 """Offline tests for match_daemon / match_bundle helpers (no compiler, no model)."""
 import os
 import json
+import threading
 import tempfile
 import time
 import sys
@@ -338,6 +339,96 @@ class LessonsTest(unittest.TestCase):
                 path.write_text('é' * 501)
                 with self.assertRaises(ValueError):
                     d.system_prompt()
+
+
+class BackendPoolTest(unittest.TestCase):
+    def args(self, **kw):
+        values = dict(backends='claude-haiku,codex', backend='stub', workers=2, until=None,
+                      max_usd=None, batch=1, target='original', owner='me', commit=False)
+        values.update(kw)
+        return d.argparse.Namespace(**values)
+
+    def test_policy_caps_and_cost_order(self):
+        self.assertEqual(set(d.BACKENDS), set(d.BACKEND_POLICY))
+        self.assertEqual(d.backend_wave(['codex', 'claude-haiku'], 2), ['claude-haiku', 'codex'])
+        self.assertEqual(d.backend_wave(['claude-haiku', 'codex', 'claude-haiku'], 9),
+                         ['claude-haiku', 'codex', 'claude-haiku'])
+        self.assertEqual(d.backend_wave(['stub'], 2), ['stub', 'stub'])
+        with patch.dict(d.BACKEND_POLICY, {'stub': {'concurrency': 0, 'cost_weight': 0}}):
+            with self.assertRaises(ValueError):
+                d.backend_wave(['stub'], 2)
+
+    def test_vendors_overlap_but_integrate_only_after_wave_drains(self):
+        a = self.args()
+        lock, barrier = threading.Lock(), threading.Barrier(2)
+        active, peak, calls, batches = {}, {}, [], []
+        def worker(args, log):
+            self.assertGreaterEqual(args.batch, 2)
+            with lock:
+                active[args.backend] = active.get(args.backend, 0) + 1
+                peak[args.backend] = max(peak.get(args.backend, 0), active[args.backend])
+                calls.append((args.target, args.backend))
+            barrier.wait(timeout=3)  # would time out with sequential dispatch
+            with lock:
+                active[args.backend] -= 1
+            return dict(target=args.target, tier=args.backend, status='submitted MATCH', cost_usd=.01)
+        def flush(args, outs):
+            self.assertFalse(any(active.values()))
+            batches.append([o['target'] for o in outs])
+            for out in outs:
+                out['status'] = 'verified'
+        with patch.object(d, 'run_one', side_effect=worker), patch.object(d, 'flush_batch', side_effect=flush), \
+                patch('builtins.print'):
+            d.run_parallel(a, ['a/f', 'b/g', 'c/h', 'd/i'])
+        self.assertEqual(a.target, 'original')
+        self.assertEqual(peak, {'claude-haiku': 1, 'codex': 1})
+        self.assertEqual(batches, [['a/f', 'b/g'], ['c/h', 'd/i']])
+        self.assertEqual(len({t for t, _ in calls}), 4)
+
+    def test_limits_stop_before_new_wave_and_pending_flushes(self):
+        def worker(args, log):
+            return dict(target=args.target, status='submitted MATCH', cost_usd=.1)
+        with patch.object(d, 'run_one', side_effect=worker) as run, \
+                patch.object(d, 'flush_batch') as flush, patch('builtins.print') as emit:
+            d.run_parallel(self.args(max_usd=.1, batch=5), ['a/f', 'b/g', 'c/h'])
+        self.assertEqual(run.call_count, 2)
+        flush.assert_called_once()
+        self.assertIn('max-usd', emit.call_args.args[0])
+        with patch.object(d, 'run_one') as run, patch('builtins.print'):
+            d.run_parallel(self.args(max_usd=0), ['a/f'])
+        run.assert_not_called()
+
+    def test_worker_error_drains_and_flushes_successful_sibling(self):
+        def worker(args, log):
+            if args.target == 'bad':
+                raise ValueError('broken worker')
+            return dict(target=args.target, status='submitted MATCH', cost_usd=0)
+        batches = []
+        with patch.object(d, 'run_one', side_effect=worker), \
+                patch.object(d, 'flush_batch', side_effect=lambda args, outs: batches.append([o['target'] for o in outs])), \
+                patch('builtins.print'):
+            with self.assertRaisesRegex(RuntimeError, 'after draining wave'):
+                d.run_parallel(self.args(batch=5), ['good', 'bad', 'never'])
+        self.assertEqual(batches, [['good']])
+
+    def test_single_target_and_empty_list(self):
+        with patch.object(d, 'run_one', return_value={'status': 'no draft'}) as run, patch('builtins.print'):
+            d.run_parallel(self.args(), ['a/f'])
+            self.assertEqual(run.call_args.args[0].target, 'a/f')
+            run.reset_mock()
+            d.run_parallel(self.args(), [])
+            run.assert_not_called()
+
+    def test_cli_rejects_invalid_pool_before_claiming(self):
+        cases = (['--workers', '0'], ['--batch', '0'], ['--backends', 'stub,bogus'],
+                 ['--workers', '2', '--cheap-tier'])
+        for flags in cases:
+            with patch.object(sys, 'argv', ['match_daemon.py', 'run', *flags]), \
+                    patch.object(d, 'run_one') as run, patch('sys.stderr'):
+                with self.assertRaises(SystemExit) as exc:
+                    d.main()
+                self.assertEqual(exc.exception.code, 2)
+                run.assert_not_called()
 
 
 if __name__ == '__main__':

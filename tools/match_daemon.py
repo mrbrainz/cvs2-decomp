@@ -127,6 +127,15 @@ BACKENDS = {'stub': stub_backend, 'codex': codex_backend(), 'claude-haiku': clau
             'claude-sonnet': claude_backend('sonnet'), 'claude-opus': claude_backend('opus')}
 
 
+# R13: relative scheduling weights, not dollar estimates. Each wave is drained
+# before integration so shared source never changes under a model/scoring worker.
+BACKEND_POLICY = {'stub': {'concurrency': 4, 'cost_weight': 0},
+                  'claude-haiku': {'concurrency': 2, 'cost_weight': 1},
+                  'codex': {'concurrency': 1, 'cost_weight': 2},
+                  'claude-sonnet': {'concurrency': 1, 'cost_weight': 5},
+                  'claude-opus': {'concurrency': 1, 'cost_weight': 10}}
+
+
 # R10 policy: opt-in, bounded, no automatic escalation to a stronger backend.
 # R09 sample: scores 1,1,2,2,3,6,8,13,17,None. Eight lines keeps the
 # seven small misses; target-only paddub is parked separately (five remain).
@@ -505,6 +514,88 @@ def stop_reason(deadline, max_usd, spent, now=None):
     return None
 
 
+def backend_wave(names, workers):
+    """Weighted round-robin wave: cheapest first, one per backend per pass.
+    Respect both the global worker cap and every backend's configured cap."""
+    order = sorted(set(names), key=lambda name: (BACKEND_POLICY[name]['cost_weight'], name))
+    wave = []
+    while len(wave) < workers:
+        added = False
+        for name in order:
+            if len(wave) >= workers:
+                break
+            if wave.count(name) < BACKEND_POLICY[name]['concurrency']:
+                wave.append(name)
+                added = True
+        if not added:
+            break
+    if not wave:
+        raise ValueError('backend policy provides no worker slots')
+    return wave
+
+
+def run_parallel(a, targets, log=None):
+    """Bounded waves of queue workers; the calling thread alone integrates.
+    A worker is run_one with batching forced, so it can submit but cannot apply
+    source. Always drain the wave before any flush, including on worker errors."""
+    from concurrent.futures import ThreadPoolExecutor
+    names = a.backends.split(',') if a.backends else [a.backend]
+    slots = backend_wave(names, a.workers)
+    deadline = until_ts(a.until) if a.until else None
+    spent, done, index, pending = 0.0, 0, 0, []
+    coordinator = argparse.Namespace(**vars(a))
+    coordinator.backend = ','.join(sorted(set(names)))
+
+    def emit(out):
+        print(json.dumps(out), flush=True)
+
+    def flush():
+        if pending:
+            flush_batch(coordinator, pending)
+            for out in pending:
+                emit(out)
+            pending.clear()
+
+    while index < len(targets):
+        why = stop_reason(deadline, a.max_usd, spent)
+        if why:
+            flush()
+            emit({'stopped': why, 'done': done, 'cost_usd': round(spent, 4)})
+            return
+        jobs = []
+        for backend, target in zip(slots, targets[index:]):
+            worker = argparse.Namespace(**vars(a))
+            worker.target, worker.backend = target, backend
+            worker.batch = max(2, a.batch)  # workers never integrate, even --batch 1
+            jobs.append(worker)
+        index += len(jobs)
+        errors = []
+        with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
+            futures = [pool.submit(run_one, worker, log) for worker in jobs]
+            # Deterministic output ordering; all workers still execute concurrently.
+            for worker, future in zip(jobs, futures):
+                try:
+                    out = future.result()
+                except RuntimeError as e:
+                    out = {'target': worker.target, 'status': 'skipped', 'error': str(e)[-300:]}
+                except Exception as e:
+                    errors.append(e)
+                    out = {'target': worker.target, 'status': 'error', 'error': str(e)[-300:]}
+                spent += out.get('cost_usd') or 0
+                done += 1
+                if out.get('status') == 'submitted MATCH':
+                    pending.append(out)
+                else:
+                    emit(out)
+        # Executor has joined every worker: integration cannot overlap scoring.
+        if len(pending) >= a.batch or errors:
+            flush()
+        if errors:
+            raise RuntimeError('parallel worker failed after draining wave: ' + str(errors[0])) from errors[0]
+    flush()
+    emit({'stopped': 'exhausted', 'done': done, 'cost_usd': round(spent, 4)})
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -519,6 +610,8 @@ def main():
     p.add_argument('--target', help='exact queue target (default: next available)')
     p.add_argument('--backend', choices=sorted(BACKENDS), default='stub')
     p.add_argument('--attempts', type=int, default=3); p.add_argument('--owner', default='daemon')
+    p.add_argument('--workers', type=int, default=1, help='R13: concurrent submit workers; integration stays serial')
+    p.add_argument('--backends', help='R13: comma-separated backend pool (overrides --backend)')
     p.add_argument('--count', type=int, default=1, help='targets to process (ignored with --targets)')
     p.add_argument('--targets', help='file of TU/FN lines (# comments ok); run each in order')
     p.add_argument('--max-targets', type=int, help='stop after this many targets (R16)')
@@ -541,6 +634,12 @@ def main():
         print(json.dumps(tier_report(a.log), sort_keys=True))
         return
     if a.cmd == 'run':
+        if a.workers < 1 or a.batch < 1:
+            ap.error('--workers and --batch must be positive')
+        if a.backends and any(name not in BACKENDS for name in a.backends.split(',')):
+            ap.error('--backends must contain known backend names separated by commas')
+        if (a.workers > 1 or a.backends) and a.cheap_tier:
+            ap.error('backend-pool concurrency and tier routing are separate modes')
         if a.strong_tier and not a.cheap_tier:
             ap.error('--strong-tier requires explicit --cheap-tier')
         if a.cheap_tier and not a.tier0:
@@ -548,6 +647,9 @@ def main():
         targets = read_targets(a.targets) if a.targets else [a.target] * a.count
         if a.max_targets is not None:
             targets = targets[:a.max_targets]
+        if a.workers > 1 or a.backends:
+            run_parallel(a, targets, log=lambda r: print(json.dumps(r), file=sys.stderr))
+            return
         deadline = until_ts(a.until) if a.until else None
         spent, done, pending = 0.0, 0, []
         def flush(outs):

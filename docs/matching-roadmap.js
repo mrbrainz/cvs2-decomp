@@ -215,13 +215,14 @@
    "phase": "P4",
    "title": "Backend table + concurrency",
    "size": "S",
-   "status": "Backlog",
+   "status": "Done",
    "depends": [
     "R06",
     "R07"
    ],
    "description": "Config of backends with concurrency limit and cost weight.",
-   "done_when": "Daemon runs N workers across both vendors concurrently."
+   "done_when": "Daemon runs N workers across both vendors concurrently.",
+   "notes": "s90b: --workers N / --backends comma-list; BACKEND_POLICY has concurrency limits and relative cost weights. Cheap-first round-robin waves respect global/per-backend slots. Workers get independent arguments and submit only; coordinator drains each wave before serial batch integration. Time/cost stops between waves; pending matches flush on stop or worker error. Pool mode is separate from cheap/strong tier routing. Offline barrier test proves both vendors overlap while integration waits; fake errors/caps/empty work/CLI validation covered. No model/backend calls, no paid throughput measurement."
   },
   {
    "id": "R14",

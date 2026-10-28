@@ -199,6 +199,29 @@ lessons fail before dispatch; curate rather than automatically appending logs.
 Keep commit references and re-score every hypothesis; a lesson does not authorize
 TU/header migrations or bypass integration gates.
 
+R13 backend-pool mode uses `--workers N --backends claude-haiku,codex`.
+`BACKEND_POLICY` in match_daemon.py configures per-backend concurrency and
+relative cost weights (scheduling hints, not dollar estimates). Each bounded
+wave gives every backend one slot per pass in ascending cost-weight order,
+then repeats until the global worker count or backend limits are reached.
+One-worker defaults keep the original serial behavior; pool mode is separate
+from `--cheap-tier`/`--strong-tier` routing and the CLI rejects mixing them.
+
+Each worker gets independent target/backend arguments and atomically claims
+through matching.py. Workers submit only, regardless of --batch 1; they never
+integrate or commit. The coordinator waits for the entire wave to finish,
+then integrates pending MATCHes serially at --batch N (or at stop/exhaustion).
+On a worker exception it drains the wave, flushes successful siblings and
+stops before another wave. Queue RuntimeErrors retain the existing skip behavior.
+The coordinator's commit names the backend pool. Existing queue locks and full
+build gates remain mandatory. Duplicate target claims are rejected by the queue.
+
+`--max-targets` bounds total targets; `--until` and `--max-usd` are checked
+between waves. In-flight workers drain, so spend can exceed --max-usd by a
+whole wave, and unknown Codex cost remains unknown. No hard per-wave dollar
+reservation is implemented here (R18 remains open). No paid pool trial is
+authorized; R13 was verified with barrier-synchronized fake workers only.
+
 The runner acquires the exclusive context/integration lock (workers hold shared
 locks), checks clean matching inputs, rebuilds/verifies the baseline, re-scores
 against the current TU, applies exactly one replacement, then requires ninja,
