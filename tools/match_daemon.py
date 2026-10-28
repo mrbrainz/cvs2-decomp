@@ -62,7 +62,32 @@ def claude_backend(model, effort='low'):
     return call
 
 
-BACKENDS = {'stub': stub_backend, 'claude-haiku': claude_backend('haiku'),
+def codex_backend(model=None, effort='low'):
+    """Headless Codex: read-only sandbox, ephemeral, run outside the repo. System text is
+    prefixed to the prompt (codex has its own ~16k-token base prompt, mostly cached).
+    ChatGPT-plan auth reports no dollar cost, so cost_usd is None."""
+    def call(prompt, system):
+        args = ['codex', 'exec', '--json', '--ephemeral', '--skip-git-repo-check', '-s', 'read-only',
+                '-c', f'model_reasoning_effort={effort}'] + (['-m', model] if model else []) + ['-']
+        r = subprocess.run(args, input=system + '\n\n' + prompt, capture_output=True, text=True,
+                           timeout=600, cwd=tempfile.gettempdir())
+        text, u = '', {}
+        for line in r.stdout.splitlines():
+            try:
+                ev = json.loads(line)
+            except ValueError:
+                continue
+            if ev.get('type') == 'item.completed' and ev['item'].get('type') == 'agent_message':
+                text = ev['item']['text']
+            elif ev.get('type') == 'turn.completed':
+                u = ev.get('usage', {})
+        return text, {'tokens_in': u.get('input_tokens'), 'cache_read': u.get('cached_input_tokens'),
+                      'tokens_out': (u.get('output_tokens') or 0) + (u.get('reasoning_output_tokens') or 0),
+                      'cost_usd': None, 'model': model or 'codex-default'}
+    return call
+
+
+BACKENDS = {'stub': stub_backend, 'codex': codex_backend(), 'claude-haiku': claude_backend('haiku'),
             'claude-sonnet': claude_backend('sonnet'), 'claude-opus': claude_backend('opus')}
 
 

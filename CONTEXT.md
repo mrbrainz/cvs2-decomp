@@ -16,8 +16,8 @@ Study decomp of **Capcom vs. SNK 2 (PS2, SLUS-20246)** from the user's disc. Aim
 - RE: super freeze = W+0x1A4 (50 calls), W+0x141 throw/shell invuln, opp+0x14D P1 hitstop; executed traces s74–s84 (docs/mechanics.md, HISTORY). Frame data: `tools/framedata.py export --json` (2,804 moves).
 - Port: static recomp boots to groove/char/ratio select (s84r4, READINESS 7.6); render unchecked; slice tests 10,312/10,312; no full frame.
 - Port 3D: dequeue 0x123CEC→0x123CF0 verified (s83c); insertion semantics UNVERIFIED (FLIB).
-- Roadmap: docs/matching-roadmap.json (+.html board); R01–R06 done (attempt log, classifier, value seed, bundle, C-only loop, Claude backend); R07 blocked (no codex CLI).
-- Last updated 2026-10-28 (Match: roadmap R01–R06; HISTORY).
+- Roadmap: docs/matching-roadmap.json (+.html board); R01–R06 done (attempt log, classifier, value seed, bundle, C-only loop, Claude backend); R07 Codex backend done; next R08.
+- Last updated 2026-10-28 (Match: roadmap R01–R07; HISTORY).
 
 ## Next
 1. Match: classify remaining failures before spending tokens; Acc_UserRegistResult has a separate USER_ID scalar/array conflict. omake_exit_set accepted; guard_switch pool exhausted. Keep known hard cases parked (HISTORY).
