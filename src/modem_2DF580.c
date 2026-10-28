@@ -1,10 +1,15 @@
 #include "common.h"
+#include "plw.h"
 
 INCLUDE_ASM("asm/nonmatchings/modem_2DF580", searchSifCallRpc);
 
 INCLUDE_ASM("asm/nonmatchings/modem_2DF580", setModemDeviceNo);
 
-INCLUDE_ASM("asm/nonmatchings/modem_2DF580", modem_module_initialize);
+extern void (*modem_module_initialize_jmp[])(void);
+void modem_module_initialize(void);
+void modem_module_initialize(void) {
+    modem_module_initialize_jmp[Sys->unk_000[0x6]]();
+}
 
 INCLUDE_ASM("asm/nonmatchings/modem_2DF580", modem_module_initialize_00);
 
