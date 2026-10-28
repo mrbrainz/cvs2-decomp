@@ -10,6 +10,8 @@ Start with CONTEXT.md, then only the relevant active backlog. Do not load comple
 - Active backlog `completed_ids` arrays resolve Done dependencies without reading archives. Closed Won't fix tickets are archived but do not count as Done.
 - Read only the selected ticket's references. Historical context is optional, retrieved by ID or date.
 
+Claim the Backlog row only immediately before editing tickets, board files or running `sync`; release after verification and commit. Research and implementation do not reserve it. An idle claim with no staged or unstaged WIP in that row does not block another agent; re-read files and follow CONTEXT.md before taking it over. Defer conflicting documentation edits while continuing independent work. The same short-claim rule applies to the Docs row for handoffs and Status updates.
+
 ## Complete work
 
 Set the active ticket's status to Done and add a dated completion note, including validation, commit references and limitations. Run `node tools/backlog.mjs sync` to move closed tickets into `docs/archive/*-done.js` and regenerate completed IDs. Run `node tools/backlog.mjs check` before committing; it checks duplicate IDs and missing dependencies across active and archived tickets. IDs and order values remain unchanged. To reopen a ticket, move its full record back into its active file, change its status, and sync.
