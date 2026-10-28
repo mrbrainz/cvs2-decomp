@@ -91,6 +91,28 @@ queue is distinguished from "no targets match" (with a Clear filters button).
   explicitly labels totals as windowed. Incomplete/malformed lines are skipped
   with a warning; missing queue/log files show an empty state with a warning.
 
+## Workers and runs (R30)
+
+Read-only, from recorded events only (tools/match_runs.py). **Workers** are
+active queue tasks: *active* (heartbeat under 2 min), *integrating* (verified or
+integrating: build gates or awaiting commit), *stale* (older heartbeat; the
+process may still be alive) or *unknown* (no heartbeat), with owner, elapsed
+time since claim and last event. No active tasks = *idle*. **Recent runs**:
+the newest 20 supervisor runs under `try/matching/supervisor/<run>/` are
+*stopped* when `summary.json` or a final `done:` log line exists (stop reason,
+duration, accepted count, per-target results, worker models, reported tokens),
+*active* when the log changed within 2 min, else *unknown*; daemon runs are
+grouped by R29 `run_id` (owner, targets, tiers, models, last outcome, parking).
+Daemon stop reasons print to its terminal and are labelled not recorded.
+**Parked targets** use the daemon rule (latest park, cleared by a later MATCH).
+Inspection shows the gate trace claimed → submitted → verified → integrated with
+times and commit. Heartbeat age never proves a process stopped; no PIDs are
+probed; worker logs, draft paths, claim tokens and manifests are not served,
+and paths in stop reasons are redacted. The dashboard never dispatches or
+recovers work. Validation 2026-10-28: fixtures cover every state; on real data
+all 8 supervisor runs showed stopped with reasons and the queue was idle (no
+live workers were started to observe active states).
+
 ## Target investigation (R32)
 
 Target radar filters by search, state, TU and tier, and sorts by active-first,

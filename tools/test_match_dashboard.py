@@ -192,6 +192,7 @@ class DashboardTests(unittest.TestCase):
             shutil.copy2(source / 'tools/hand_matches.py', root / 'tools')
             shutil.copy2(source / 'tools/match_progress.py', root / 'tools')
             shutil.copy2(source / 'tools/candidates.py', root / 'tools')
+            shutil.copy2(source / 'tools/match_runs.py', root / 'tools')
             shutil.copy2(source / 'docs/matching-dashboard.html', root / 'docs')
             shutil.copy2(source / 'Matching Dashboard.command', root)
         def run(root, *args):

@@ -21,6 +21,7 @@ import re
 from match_telemetry import aggregate, kind, known, read_rows
 import hand_matches
 import match_progress
+import match_runs
 
 ROOT = Path(__file__).resolve().parents[1]
 ACTIVE = {'claimed', 'running', 'integrating', 'verified'}
@@ -79,21 +80,18 @@ def snapshot(root=ROOT, range_='all', run=None):
     progress = dict(project=match_progress.inventory(root),
                     session=match_progress.session(rows, tasks, match_progress.commit_series(root), range_, run),
                     runs=match_progress.runs(rows))
+    # R30: recorded activity only; heartbeat age never proves a worker stopped.
+    activity = match_runs.activity(root, tasks, rows)
     events = [dict(target=t['target'], **h) for t in tasks for h in t['history']]
     events.sort(key=lambda e: e.get('time') or '', reverse=True)
     tasks.sort(key=lambda t: (t['status'] not in ACTIVE, t['target']))
     return dict(time=datetime.now(timezone.utc).isoformat(), tasks=tasks,
                 counts=dict(Counter(t['status'] for t in tasks)), tiers=tiers,
                 attempts=attempts[-200:][::-1], events=events[:100],
-                attempt_count=len(attempts), coverage=coverage, hand_matches=hand, progress=progress, truncated=truncated, warnings=warnings)
+                attempt_count=len(attempts), coverage=coverage, hand_matches=hand, progress=progress, activity=activity, truncated=truncated, warnings=warnings)
 
 
-PATH = re.compile(r'(?:~|/(?:Users|private|tmp|var|home|Volumes|opt))/.*?(?=;|, |\n|$)')
-
-
-def redact(text):
-    """Free-text reasons/limitations keep their words but never local paths."""
-    return PATH.sub('[path]', text) if isinstance(text, str) else text
+redact = match_runs.redact
 
 
 def score(value):
@@ -162,7 +160,7 @@ def target_detail(target, root=ROOT):
         attempt_evidence=sum(1 for t in timeline if t['evidence_recorded']),
         note='Availability only; manifests, drafts, logs, source and assembly are not served.')
     known_cost = [t['cost_usd'] for t in counted if known(t.get('cost_usd'))]
-    return dict(target=target, status=(task or {}).get('status'), result=(task or {}).get('result'),
+    return dict(target=target, gates=match_runs.gates(history), status=(task or {}).get('status'), result=(task or {}).get('result'),
                 commit=(task or {}).get('commit'), in_queue=task is not None,
                 first=timeline[0]['time'] if timeline else None,
                 best=min((t['score'] for t in scored), default=None),
