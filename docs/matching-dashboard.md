@@ -1,5 +1,48 @@
 # Local matching dashboard
 
+A read-only, local web page showing matching progress, the queue, workers and
+runs, attempts and hand matches. It never starts, stops or recovers matching
+work, makes no model calls and needs no build, compiler or account.
+
+## Quick guide
+
+**Needs:** macOS with Python 3.9 or newer (`python3 --version`). Nothing else is
+installed. Everything stays on this Mac: the server listens on 127.0.0.1 only.
+
+1. **Open:** double-click **Matching Dashboard.command** in the checkout folder in
+   Finder. Terminal opens and your browser shows the dashboard. Keep that
+   Terminal window open while you use it.
+2. **Reopen:** double-click it again (or reload the tab). The running dashboard
+   is reused; the second Terminal window can be closed.
+3. **Read it:**
+   - *Whole project*: game-code functions matched (headline), libraries kept as
+     asm, and the whole ELF; *Session activity*: what happened in a time range.
+   - *Workers and runs*: **Idle** means nothing is claimed; *stale* heartbeat
+     means "no recent heartbeat", not "stopped"; *unknown* means not recorded.
+   - Header: **Live** (updating), **Paused** (your choice), **Disconnected**
+     (the server stopped; the last data stays on screen and it keeps retrying).
+4. **Inspect a target:** search or sort *Nearest miss first* in Target radar,
+   then click a row (or Tab to the table, use ↑/↓ and press Enter) to see
+   best vs latest score, gates, reasons and the commit.
+5. **Stop:** press Ctrl-C in the first Terminal window, close that window, or run
+   `"…/Matching Dashboard.command" --stop`. `--status` shows whether it runs.
+
+**If something goes wrong:**
+- *"Python 3 was not found" / "3.9 or newer is required"*: install Python from
+  python.org/downloads/macos, then double-click again.
+- *Port 8765 busy*: nothing to do; another free port is chosen and opened
+  automatically (the Terminal and `--status` show the real address).
+- *Browser did not open*: copy the `http://127.0.0.1:…` address from Terminal.
+- *"Owned dashboard is not responding"*: look at the first Terminal window; press
+  Ctrl-C there and double-click again.
+- *Disconnected in the browser*: the Terminal was closed or stopped; double-click
+  the launcher again.
+- *Numbers look old*: the whole-ELF figure reflects the last `ninja` build; queue
+  and attempt data appear as soon as matching tools write them. History before
+  logging began is shown as missing, not zero.
+
+## Reference
+
 Double-click **Matching Dashboard.command** in the checkout root in Finder.
 It opens Terminal and opens your default browser once the dashboard responds.
 Paths with spaces are supported. Equivalent command from any directory:
@@ -212,8 +255,18 @@ log, so a refresh during a transition can briefly show different stages.
 ## Validation
 
 ```sh
-python3 -m unittest discover -s tools -p test_match_dashboard.py
+python3 -m unittest discover -s tools -p 'test_*match*.py'   # 188 offline tests (2026-10-28)
 ```
+
+Release walkthrough (R34, 2026-10-28, from `/` with `BROWSER=/usr/bin/true` so
+no real tabs opened): `--status` stopped → launch served 127.0.0.1:8765 →
+second launch reused it (rc 0) → page Live, Queue idle, game 7,331 headline,
+Enter on a row showed best/latest/gates → foreign Host 403 → `--stop` stopped
+it; a repeated stop is harmless → with 8765 held by another listener the
+launcher chose 127.0.0.1:53296 and `--status`/`--stop` followed it → empty
+PATH printed the Python install message (rc 1). The Finder double-click into
+Terminal plus the default browser was not exercised by Claude (it opens real
+GUI windows); see the HISTORY entry for its status.
 
 Offline tests simulate Finder executable invocation, paths with spaces, alternate
 working directories, missing/unsupported Python and delayed HTTP readiness.

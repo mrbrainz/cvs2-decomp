@@ -7,4 +7,6 @@ Personal study decompilation of Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246 v1.01).
 3. `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
 4. `.venv/bin/splat split config/cvs2.yaml`
 
+Progress dashboard: double-click **Matching Dashboard.command** (read-only, local; guide: docs/matching-dashboard.md).
+
 See CONTEXT.md and NOTES.md.
