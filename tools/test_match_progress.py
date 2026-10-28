@@ -1,0 +1,110 @@
+"""Offline fixtures for project/session progress (R31); no build, git write or model call."""
+import json
+import os
+from pathlib import Path
+import struct
+import tempfile
+import threading
+import unittest
+from datetime import datetime, timedelta, timezone
+from http.server import ThreadingHTTPServer
+from unittest.mock import patch
+from urllib.error import HTTPError
+from urllib.request import urlopen
+
+import match_dashboard
+import match_progress as p
+
+NOW = datetime(2026, 10, 28, 12, tzinfo=timezone.utc)
+
+
+def tiny_elf(path, values):
+    """ELF32 LE with one SHT_SYMTAB: STT_FUNC at each value plus one STT_OBJECT."""
+    syms = b'\0' * 16 + b''.join(struct.pack('<IIIBBH', 0, v, 4, 0x12, 0, 1) for v in values)
+    syms += struct.pack('<IIIBBH', 0, 0x100010, 4, 0x11, 0, 1)  # object, not counted
+    shoff = 0x34 + len(syms)
+    header = bytearray(0x34)
+    header[:4] = b'\x7fELF'
+    struct.pack_into('<I', header, 0x20, shoff)
+    struct.pack_into('<HH', header, 0x2e, 40, 2)
+    sections = b'\0' * 40 + struct.pack('<IIIIIIIIII', 0, 2, 0, 0, 0x34, len(syms), 0, 0, 4, 16)
+    path.write_bytes(bytes(header) + syms + sections)
+
+
+class ProgressTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        for d in ('src', 'build', 'config', 'try/matching'):
+            (self.root / d).mkdir(parents=True)
+        (self.root / 'src/a.c').write_text('INCLUDE_ASM("asm/nonmatchings/a", f1);\nvoid f2(void) {}\n')
+        (self.root / 'src/b.c').write_text('INCLUDE_ASM("asm/nonmatchings/b", g1);\nINCLUDE_ASM("asm/nonmatchings/b", g2);\n'
+                                          '// INCLUDE_ASM in a comment is not counted\n')
+        p._cache.clear()
+
+    def test_inventory_elf_fallback_and_cache(self):
+        self.assertEqual(p.inventory(self.root)['functions'], None)
+        (self.root / 'config/cvs2.yaml').write_text('      - [0x80, c, a]  # 2 funcs\n      - [0x90, c, b]  # 3 funcs\n')
+        inv = p.inventory(self.root)
+        self.assertEqual((inv['functions'], inv['include_asm'], inv['matched']), (5, 3, 2))
+        self.assertIn('cvs2.yaml', inv['source'])
+        tiny_elf(self.root / p.ELF, [0x100000, 0x100100, 0x36B07C, 0x36B080, 0xFFFFF])
+        with patch.object(p, 'elf_functions', wraps=p.elf_functions) as scan:
+            inv = p.inventory(self.root)
+            p.inventory(self.root)  # unchanged mtime: cached, no rescan
+        self.assertEqual(scan.call_count, 1)
+        self.assertEqual((inv['functions'], inv['matched'], inv['percent']), (3, 0, 0.0))
+        self.assertIn('STT_FUNC', inv['source'])
+        (self.root / 'src/a.c').write_text('void f1(void) {}\nvoid f2(void) {}\n')
+        os.utime(self.root / 'src/a.c', ns=(1, 1))
+        self.assertEqual(p.inventory(self.root)['include_asm'], 2)
+
+    def test_session_ranges_runs_and_dedupe(self):
+        t = lambda **kw: (NOW - timedelta(**kw)).isoformat()
+        rows = [dict(kind='cpu', run_id='a' * 32, target='x/f', time=t(minutes=30), wall_s=4, cost_usd=0, tokens_in=0, tokens_out=0),
+                dict(kind='call', run_id='a' * 32, target='x/f', time=t(minutes=20), wall_s=10, cost_usd=None, tokens_in=None, tokens_out=None),
+                dict(kind='summary', run_id='a' * 32, target='x/f', time=t(minutes=19), diff_after='MATCH', cost_usd=.5),
+                dict(kind='call', run_id='b' * 32, target='y/f', time=t(days=2), wall_s=6, cost_usd=.1, tokens_in=1, tokens_out=1),
+                dict(target='z/f', tier='claude', outcome='model-fail', wall_s=None)]  # legacy, untimed
+        tasks = [dict(target='x/f', history=[dict(event='integrated', time=t(minutes=10)),
+                                             dict(event='integrated', time=t(minutes=5))]),
+                 dict(target='y/f', history=[dict(event='hand-integrated', time=t(days=3))])]
+        series = [dict(time=t(minutes=1), commit='c3', include_asm=97), dict(time=t(hours=2), commit='c2', include_asm=99),
+                  dict(time=t(days=9), commit='c1', include_asm=110)]
+        everything = p.session(rows, tasks, series, now=NOW)
+        self.assertEqual((everything['attempts'], everything['targets'], everything['untimed']), (4, 3, 1))
+        self.assertEqual((everything['queue_committed'], everything['include_asm_delta']), (2, 13))
+        self.assertEqual((everything['known_cost'], everything['cost_usd'], everything['unknown_wall']), (2, .1, 1))
+        hour = p.session(rows, tasks, series, '1h', now=NOW)
+        self.assertEqual((hour['attempts'], hour['queue_committed'], hour['include_asm_delta'], hour['commits']), (2, 1, 2, 1))
+        self.assertEqual((hour['wall_s'], hour['median_wall_s'], hour['known_tokens']), (14, 7.0, 1))
+        week = p.session(rows, tasks, series, '7d', now=NOW)
+        self.assertEqual((week['attempts'], week['queue_committed'], week['include_asm_delta']), (3, 2, 13))
+        by_run = [p.session(rows, tasks, series, run=r, now=NOW)['attempts'] for r in p.runs(rows)]
+        self.assertEqual(sum(by_run), everything['attempts'])  # run filters partition the totals
+        self.assertEqual(p.runs(rows), ['a' * 32, 'b' * 32, 'legacy'])
+        self.assertIsNone(p.session(rows, tasks, [], '24h', now=NOW)['include_asm_delta'])
+
+    def test_dashboard_query_validation(self):
+        (self.root / 'try/matching/attempts.jsonl').write_text(json.dumps(dict(kind='call', run_id='c' * 32)) + '\n')
+        server = ThreadingHTTPServer(('127.0.0.1', 0), match_dashboard.handler(self.root))
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        base = f'http://127.0.0.1:{server.server_port}/api/status'
+        try:
+            with urlopen(base + '?range=24h&run=' + 'c' * 32) as response:
+                data = json.load(response)
+            self.assertEqual((data['progress']['session']['range'], data['progress']['session']['run']), ('24h', 'c' * 32))
+            self.assertEqual(data['progress']['project']['include_asm'], 3)
+            for query in ('?range=forever', '?run=../../etc', '?run=' + 'C' * 32):
+                with self.assertRaises(HTTPError) as caught:
+                    urlopen(base + query)
+                self.assertEqual(caught.exception.code, 400)
+                caught.exception.close()
+        finally:
+            server.shutdown()
+            server.server_close()
+
+
+if __name__ == '__main__':
+    unittest.main()

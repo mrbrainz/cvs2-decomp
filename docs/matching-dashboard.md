@@ -91,6 +91,29 @@ queue is distinguished from "no targets match" (with a Clear filters button).
   explicitly labels totals as windowed. Incomplete/malformed lines are skipped
   with a warning; missing queue/log files show an empty state with a warning.
 
+## Whole-project and session progress (R31)
+
+The **Whole project** panel is separate from the queue-only cards. Inventory
+(denominator) = STT_FUNC symbols in the code segment (vram 0x100000–0x36B080) of
+the local `build/SLUS_202.46.elf`; if that ELF is missing, the per-TU `# N funcs`
+comments in `config/cvs2.yaml` are used and labelled. Remaining = `INCLUDE_ASM(`
+lines in `src/*.c`; matched = inventory − remaining. At 2026-10-28 (8ad93eb):
+13,909 functions, 6,547 INCLUDE_ASM, 7,362 matched (52.93%); the splat comments
+sum to 13,902. CONTEXT's long-standing "of 11,889" headline has no recorded
+derivation and is not used (UNVERIFIED). Scans are cached by file mtime; the
+dashboard never runs ninja, a compiler or a model, and the figure is only as
+fresh as the last build ELF.
+
+**Session activity** filters by time range (all, 1 h, 24 h, 7 d; persisted) and
+run id (R29 `run_id`; pre-R29 rows group as `legacy`). It shows scored attempts
+(call/cpu only), distinct targets, recorded durations, cost/token coverage
+(known of total; unknown never zero), queue commits (distinct targets with an
+`integrated`/`hand-integrated` event, so repeated events never add) and the
+INCLUDE_ASM change from `(N INCLUDE_ASM)` commit-message counts (cached by HEAD
+via one read-only `git log`). Untimed records appear only in "all"; history
+before attempt logging or without counts in commit messages is missing, not zero.
+`/api/status?range=24h&run=<32 hex|legacy>` rejects other values with 400.
+
 ## Hand matches (R35)
 
 `docs/hand-matches.json` is the one editable source for hand-matched functions;

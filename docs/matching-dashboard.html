@@ -7,6 +7,9 @@
 <main>
 <header><div><div class="eyebrow">CAPCOM VS. SNK 2 / RESEARCH TELEMETRY</div><h1>Matching, in motion.</h1><p>Shared queue · scored attempts · verified integrations</p></div><div><div id="connection" class="state-live" role="status" aria-live="polite">Connecting…</div><div id="updated" class="caption"></div><div id="activity" class="caption"></div><button id="pause" aria-pressed="false">Pause refresh</button></div></header>
 <div id="notice" role="alert"></div><div id="announce" class="sr" aria-live="polite"></div>
+<section class="panel" aria-labelledby="ph"><h2 id="ph">Whole project</h2><div id="project" class="cards" style="margin:0"></div><p id="psource" class="caption"></p></section>
+<section class="panel" aria-labelledby="sh"><h2 id="sh">Session activity</h2><div class="controls"><select id="range" aria-label="Time range"><option value="all">All recorded history</option><option value="1h">Last hour</option><option value="24h">Last 24 hours</option><option value="7d">Last 7 days</option></select><select id="run" aria-label="Run"><option value="">All runs</option></select></div><div id="session" class="cards" style="margin:0"></div><p id="sscope" class="caption"></p><div id="series" class="legend"></div></section>
+<h2 style="margin:4px 0 0">Matching queue only</h2><p class="caption">Counts below cover try/matching/queue.json targets, not the whole project.</p>
 <section class="cards" id="cards"></section>
 <div class="panel"><h2>Queue landscape</h2><div id="bar" class="bar"></div><div id="legend" class="legend"></div><p class="caption">Queue targets only. Candidate MATCH → build gates → verified → committed/integrated.</p></div>
 <div class="grid"><div>
@@ -33,7 +36,7 @@ const when=t=>t?new Date(t).toLocaleString():'—';
 const money=n=>typeof n==='number'?'$'+n.toFixed(4):'unknown';
 const active=t=>['claimed','running','integrating','verified'].includes(t.status);
 const ago=s=>{if(s==null)return '—';s=Math.floor(s);if(s<60)return s+' s ago';if(s<3600)return Math.floor(s/60)+' min '+s%60+' s ago';if(s<86400)return Math.floor(s/3600)+' h '+Math.floor(s%3600/60)+' min ago';return Math.floor(s/86400)+' d ago';};
-function persist(){try{localStorage.setItem(KEY,JSON.stringify({search:$('search').value,filter:$('filter').value,selected,hsearch:$('hsearch').value,hfilter:$('hfilter').value}));}catch(e){}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({search:$('search').value,filter:$('filter').value,selected,hsearch:$('hsearch').value,hfilter:$('hfilter').value,range:$('range').value,run:$('run').value}));}catch(e){}}
 function setHtml(el,html){if(el._h!==html){el._h=html;el.innerHTML=html;}}
 // Reconcile rows by key: unchanged rows are untouched, changed rows keep their <tr>,
 // so the focused row and the scroll container never get replaced.
@@ -89,23 +92,31 @@ function render(d){d.later=!!state;state=d;const c=d.counts,total=d.tasks.length
     :[['__empty','<td colspan="4" class="empty">No scored attempts recorded yet.</td>']]);
   setHtml($('tiers'),Object.entries(d.tiers).map(([tier,s])=>`<div class="event">${esc(tier)} <strong>${s.matches}/${s.attempts}</strong> candidate matches (${s.matched_targets}/${s.targets} targets)<small>${money(s.cost_usd)} known · ${s.unknown_cost} unknown-cost · ${s.unknown_tokens} unknown-token · ${s.summaries} run summaries (not counted)${s.incomplete?' · '+s.incomplete+' incomplete':''}</small></div>`).join('')||'<div class="empty">No tier telemetry yet.</div>');
   setHtml($('events'),d.events.slice(0,35).map(e=>`<div class="event">${esc(e.target)}<small>${esc(e.event)} · ${esc(when(e.time))}</small></div>`).join('')||'<div class="empty">No queue events yet.</div>');
-  $('notice').textContent=d.warnings.join(' ');rows();hand();}
+  $('notice').textContent=d.warnings.join(' ');rows();hand();progress();}
 function hand(){const h=state&&state.hand_matches;if(!h){$('hscope').textContent='No hand-match records (docs/hand-matches.json missing or unreadable).';sync($('hand'),[['__empty','<td colspan="4" class="empty">No hand-match records.</td>']]);return;}
   const s=h.summary,q=$('hsearch').value.toLowerCase(),f=$('hfilter').value;
   $('hscope').textContent=`${s.records} annotations from docs/hand-matches.json (STATUS.md is generated). Not added to queue or INCLUDE_ASM totals; ${s.queue_overlap.length} also in the queue. ${s.unverified} legacy-unverified · ${s.unknown_dates} unknown dates/commits · ${s.src_conflicts.length} integrated claims not confirmed by src.`;
   const rs=h.records.filter(r=>(!f||r.scope===f)&&[r.function,r.address,r.tu||'',r.note].join(' ').toLowerCase().includes(q));
   const src={defined:'defined in TU',include_asm:'still INCLUDE_ASM',missing:'not found in TU'};
   sync($('hand'),rs.length?rs.map(r=>[r.id,`<td>${esc(r.function)}<div class="caption">${esc(r.address)}</div></td><td>${badge(r.status)}<div class="caption">${esc(r.scope==='scratch'?'scratch only':r.scope)}</div></td><td>${esc(r.tu?src[r.src]||r.src:'no src TU')}<div class="caption">${esc(r.verification)} · date ${esc(r.date??'unknown')} · commit ${esc(r.commit??'unknown')}</div></td><td>${esc(r.note)}<div class="caption">${esc(r.provenance.source)}${r.provenance.line?' line '+r.provenance.line:''}</div></td>`]):[['__empty','<td colspan="4" class="empty">No hand matches in this view.</td>']]);}
+const card=([label,n,note])=>`<div class="card"><div class="caption">${label}</div><div class="number">${n}</div><div class="caption">${note}</div></div>`;
+function progress(){const g=state.progress;if(!g)return;const p=g.project,s=g.session,num=n=>n==null?'unknown':n.toLocaleString();
+  setHtml($('project'),[['Functions matched',num(p.matched),p.percent==null?'inventory unavailable':p.percent+'% of '+num(p.functions)],['INCLUDE_ASM remaining',num(p.include_asm),'across '+p.tus+' src/*.c TUs'],['Function inventory',num(p.functions),'denominator; see source below'],['Revision',esc(p.revision||'unknown'),'scanned files, not a fresh build']].map(card).join(''));
+  $('psource').textContent=`Inventory: ${p.source||'unavailable (no build ELF or splat config)'}${p.scanned?', file time '+when(p.scanned):''}. Remaining = INCLUDE_ASM lines in src/*.c at ${p.revision||'unknown revision'}; rescanned only when files change. Not verified by ninja here.`;
+  setHtml($('session'),[['Scored attempts',s.attempts,`${s.targets} distinct targets · call/cpu records only`],['Committed (queue)',s.queue_committed,'distinct targets with an integrated event'],['INCLUDE_ASM change',s.include_asm_delta==null?'unknown':(s.include_asm_delta>=0?'−':'+')+Math.abs(s.include_asm_delta),`${s.commits} commits with counts in range`],['Attempt time',s.wall_s+' s',s.median_wall_s==null?'no recorded durations':'median '+s.median_wall_s+' s'+(s.unknown_wall?' · '+s.unknown_wall+' unknown':'')]].map(card).join(''));
+  $('sscope').textContent=`${s.records} log records in ${s.range==='all'?'all recorded history':'the last '+s.range}${s.run?' for run '+s.run:''}. Usage: cost known for ${s.known_cost}/${s.attempts} attempts ($${s.cost_usd.toFixed(4)} recorded), tokens known for ${s.known_tokens}/${s.attempts}. ${s.coverage.legacy} legacy · ${s.coverage.unlinked_summaries} summaries without call records · ${s.untimed} untimed records (only in all history). Committed counts come from queue events and commit messages; history before logging is missing, not zero.`;
+  setHtml($('series'),s.series.slice(0,12).map(c=>`<span title="${esc(c.time)}">${esc(c.commit)} ${c.include_asm.toLocaleString()}</span>`).join('')||'No commits with INCLUDE_ASM counts in this range.');
+  const r=$('run'),want=r.value||saved.run||'';setHtml(r,'<option value="">All runs</option>'+[...new Set([...g.runs,...(want?[want]:[])])].map(x=>`<option value="${esc(x)}">${x==='legacy'?'legacy (no run id)':esc(x.slice(0,8))}</option>`).join(''));if(r.value!==want)r.value=want;}
 function status(){const c=$('connection');let text,cls;
   if(paused){text='Paused · not fetching; showing snapshot from '+(lastOk?lastOk.toLocaleTimeString():'—');cls='state-paused';}
   else if(failures){text=`Disconnected since ${downSince.toLocaleTimeString()} · ${failures} failed ${failures>1?'retries':'retry'} · retrying every 3 s`;cls='state-down';}
   else if(lastOk){text='● Live · local telemetry';cls='state-live';}else{text='Connecting…';cls='state-live';}
   if(c.textContent!==text)c.textContent=text;c.className=cls;
   $('updated').textContent=lastOk?'Data from '+lastOk.toLocaleTimeString()+' ('+ago((Date.now()-lastOk)/1000)+')':'No data yet';}
-async function refresh(){if(paused)return;try{const r=await fetch('/api/status',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(paused)return;render(d);lastOk=new Date();failures=0;downSince=null;}
+async function refresh(){if(paused)return;try{const r=await fetch('/api/status?'+new URLSearchParams({range:$('range').value,run:$('run').value||saved.run||''}),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(paused)return;render(d);lastOk=new Date();failures=0;downSince=null;}
   catch(e){if(!failures)downSince=new Date();failures++;$('notice').textContent='Latest refresh failed ('+e.message+'). Data shown is from the last successful refresh'+(lastOk?' at '+lastOk.toLocaleTimeString():'')+' and may be stale. Is the launcher Terminal still open?';}
   status();}
-$('search').value=saved.search||'';$('hsearch').value=saved.hsearch||'';$('hfilter').value=saved.hfilter||'';$('hsearch').oninput=$('hfilter').onchange=()=>{persist();hand();};
+$('search').value=saved.search||'';$('hsearch').value=saved.hsearch||'';$('range').value=saved.range||'all';$('range').onchange=$('run').onchange=()=>{saved.run=$('run').value;persist();refresh();};$('hfilter').value=saved.hfilter||'';$('hsearch').oninput=$('hfilter').onchange=()=>{persist();hand();};
 $('search').oninput=()=>{persist();rows();};$('filter').onchange=()=>{persist();rows();};
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume refresh':'Pause refresh';$('pause').setAttribute('aria-pressed',String(paused));status();if(!paused)refresh();};
 for(const id of ['targets','attempts']){const body=$(id);

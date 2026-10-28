@@ -15,10 +15,12 @@ import time
 import threading
 import webbrowser
 from urllib.request import urlopen
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
+import re
 
 from match_telemetry import aggregate, kind, read_rows
 import hand_matches
+import match_progress
 
 ROOT = Path(__file__).resolve().parents[1]
 ACTIVE = {'claimed', 'running', 'integrating', 'verified'}
@@ -34,7 +36,7 @@ def age(value):
         return None
 
 
-def snapshot(root=ROOT):
+def snapshot(root=ROOT, range_='all', run=None):
     queue = root / 'try/matching/queue.json'
     log = root / 'try/matching/attempts.jsonl'
     warnings, tasks, attempts = [], [], []
@@ -69,13 +71,17 @@ def snapshot(root=ROOT):
             for r in data['records']])
     except (OSError, ValueError, KeyError, TypeError):
         warnings.append('No readable hand-match records (docs/hand-matches.json).')
+    # R31: project-wide inventory (cached scans) kept apart from queue-only counts.
+    progress = dict(project=match_progress.inventory(root),
+                    session=match_progress.session(rows, tasks, match_progress.commit_series(root), range_, run),
+                    runs=match_progress.runs(rows))
     events = [dict(target=t['target'], **h) for t in tasks for h in t['history']]
     events.sort(key=lambda e: e.get('time') or '', reverse=True)
     tasks.sort(key=lambda t: (t['status'] not in ACTIVE, t['target']))
     return dict(time=datetime.now(timezone.utc).isoformat(), tasks=tasks,
                 counts=dict(Counter(t['status'] for t in tasks)), tiers=tiers,
                 attempts=attempts[-200:][::-1], events=events[:100],
-                attempt_count=len(attempts), coverage=coverage, hand_matches=hand, truncated=truncated, warnings=warnings)
+                attempt_count=len(attempts), coverage=coverage, hand_matches=hand, progress=progress, truncated=truncated, warnings=warnings)
 
 
 def handler(root=ROOT):
@@ -83,7 +89,14 @@ def handler(root=ROOT):
         def do_GET(self):
             path = urlsplit(self.path).path
             if path == '/api/status':
-                body = json.dumps(snapshot(root), allow_nan=False).encode()
+                query = parse_qs(urlsplit(self.path).query)
+                range_ = query.get('range', ['all'])[0]
+                run = query.get('run', [''])[0] or None
+                if range_ not in ('all', *match_progress.RANGES) or (
+                        run and not re.fullmatch(r'[0-9a-f]{32}|legacy', run)):
+                    self.send_error(400)
+                    return
+                body = json.dumps(snapshot(root, range_, run), allow_nan=False).encode()
                 mime = 'application/json'
             elif path in ('/', '/index.html'):
                 body = (ROOT / 'docs/matching-dashboard.html').read_bytes()
