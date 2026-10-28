@@ -351,6 +351,17 @@ status (allowed/...) with `rateLimitType: five_hour`, no percentage, so CMD must
 come from a trusted source the user picks. Tested offline with `echo` commands
 and low thresholds only (tools/test_match_daemon.py).
 
+R15 learned routing: `python3 tools/match_route.py report --out FILE` buckets
+model attempts in attempts.jsonl by starting diff (R02 classes) and, per class,
+routes to the backend with the lowest known USD per solved target among those
+tried on at least `--min-targets` (default 20) distinct targets with a MATCH.
+Unknown-cost models (Codex) are reported, never routed; tier0 rows are skipped.
+`match_daemon.py run --learned-routes FILE` (serial default mode only) picks
+that backend per target from the tier-0 score, else `--backend`. The R17 soft
+stop treats any Claude route as Claude use. On 2026-10-28 the log held 14
+claude-haiku rows (max 11 targets per class), so the report has no routes;
+tested on synthetic logs only (tools/test_match_route.py).
+
 R14 adds separately opt-in `--backend codex --cross-vendor-retry claude-sonnet`
 (or an explicit Claude primary and Codex retry). `BACKEND_VENDORS` defines
 vendor identities. This option requires serial backend mode: pool and cheap/strong

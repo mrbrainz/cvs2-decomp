@@ -600,7 +600,11 @@ def _run_one(a, log):
             target, a.backend, a.cross_vendor_retry, a.attempts, best, a.owner, log,
             budget=getattr(a, 'openai_budget', None))
     else:
-        score, best, usage = attempt_loop(target, configured_backend(a.backend, getattr(a, 'openai_budget', None)),
+        routes = getattr(a, 'routes', None) or {}
+        if routes:  # R15: learned cheapest backend for this failure class, else --backend
+            from match_route import diff_class
+            tier = model = routes.get(diff_class(score), a.backend)
+        score, best, usage = attempt_loop(target, configured_backend(model, getattr(a, 'openai_budget', None)),
                                          a.attempts, draft=best, log=log)
     out = {'target': target, 'score': score, 'tier': tier, 'draft': str(best) if best else None, **usage}
     budget = getattr(a, 'openai_budget', None)
@@ -721,7 +725,8 @@ def uses_claude(a, names):
     """True when this run can dispatch to Claude (backend, pool, tiers or retry)."""
     return (any(BACKEND_VENDORS.get(n) == 'anthropic' for n in names)
             or getattr(a, 'cheap_tier', False) or getattr(a, 'strong_tier', False)
-            or BACKEND_VENDORS.get(getattr(a, 'cross_vendor_retry', None)) == 'anthropic')
+            or BACKEND_VENDORS.get(getattr(a, 'cross_vendor_retry', None)) == 'anthropic'
+            or any(BACKEND_VENDORS.get(b) == 'anthropic' for b in (getattr(a, 'routes', None) or {}).values()))
 
 
 def usage_gate(a, names):
@@ -737,7 +742,7 @@ def usage_gate(a, names):
         return 'claude-5h-hard (%.0f%% >= %.0f%%)' % (pct, a.claude_hard_stop), names
     if pct >= a.claude_soft_stop and uses_claude(a, names):
         kept = [n for n in names if BACKEND_VENDORS.get(n) not in ('anthropic',)]
-        tiered = getattr(a, 'cheap_tier', False) or getattr(a, 'strong_tier', False) \
+        tiered = getattr(a, 'cheap_tier', False) or getattr(a, 'strong_tier', False) or getattr(a, 'routes', None) \
             or BACKEND_VENDORS.get(getattr(a, 'cross_vendor_retry', None)) == 'anthropic'
         if not kept or tiered:
             return 'claude-5h-soft (%.0f%% >= %.0f%%)' % (pct, a.claude_soft_stop), names
@@ -924,6 +929,7 @@ def main():
     p.add_argument('--until', help='HH:MM local: start no new target at or after this time (R16)')
     p.add_argument('--max-usd', type=float, help='stop once summed cost_usd reaches this (R16)')
     p.add_argument('--max-openai-usd', type=float, help='OpenAI per-call dispatch threshold; unknown costs block dispatch')
+    p.add_argument('--learned-routes', help='R15: match_route.py report JSON; per-class backend, serial mode only')
     p.add_argument('--usage-cmd', help='R17: shell command printing Claude five-hour usage percent; checked between dispatches')
     p.add_argument('--claude-soft-stop', type=float, default=85, help='R17: at/over this %%, dispatch no new Claude work')
     p.add_argument('--claude-hard-stop', type=float, default=95, help='R17: at/over this %%, stop the run')
@@ -961,6 +967,14 @@ def main():
                 ap.error('--cross-vendor-retry requires two explicit, different model vendors')
         if a.workers < 1 or a.batch < 1:
             ap.error('--workers and --batch must be positive')
+        a.routes = None
+        if a.learned_routes:
+            if a.cheap_tier or a.strong_tier or a.workers > 1 or a.backends or a.cross_vendor_retry:
+                ap.error('--learned-routes is serial default routing only (no pool, tiers or retry)')
+            from match_route import load_routes
+            a.routes = load_routes(a.learned_routes)
+            if any(b not in BACKENDS or b == 'stub' for b in a.routes.values()):
+                ap.error('--learned-routes names an unknown backend')
         if a.backends and any(name not in BACKENDS for name in a.backends.split(',')):
             ap.error('--backends must contain known backend names separated by commas')
         if (a.workers > 1 or a.backends) and a.cheap_tier:

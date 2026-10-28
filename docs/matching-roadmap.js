@@ -65,7 +65,8 @@
      "R02"
     ],
     "description": "After a few hundred attempts, route each failure class to the cheapest model that matches it.",
-    "done_when": "Routing report from attempts.jsonl; router uses it."
+    "done_when": "Routing report from attempts.jsonl; router uses it.",
+    "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists."
    },
    {
     "id": "R26",
