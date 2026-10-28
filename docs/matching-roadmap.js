@@ -71,27 +71,6 @@
     "description": "After a few hundred attempts, route each failure class to the cheapest model that matches it.",
     "done_when": "Routing report from attempts.jsonl; router uses it.",
     "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
-   },
-   {
-    "id": "R42",
-    "order": 43,
-    "phase": "P9",
-    "title": "Dashboard: visual refresh",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "R39"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.md",
-     "tools/match_dashboard.py",
-     "docs/matching-dashboard.html",
-     "tools/test_match_dashboard.py"
-    ],
-    "description": "Consistent status colours everywhere (matched green, working blue, near miss amber, asm grey), larger headline type, relative times (\"3 min ago\") with exact time on hover, less monospace in prose, and a light theme following the system setting with a manual toggle. Keep contrast accessible.",
-    "done_when": "Desktop, narrow, light and dark checked in the browser; text and status colours meet WCAG AA contrast; no information conveyed by colour alone.",
-    "note": "2026-10-28: from a user review of the decomp.wtf dashboard (overview with function map, live \"now\" cards with falling-score sparklines, recent matches, pace, tabs). User feedback: current dashboard is dull, overloaded with low-value information and does not show clearly what is happening right now. Dashboard stays read-only: no start/stop controls or editor."
    }
   ],
   "completed_ids": [
@@ -134,7 +113,8 @@
    "R38",
    "R39",
    "R40",
-   "R41"
+   "R41",
+   "R42"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

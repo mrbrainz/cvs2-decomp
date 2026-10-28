@@ -380,6 +380,49 @@ assert.equal(persisted,1);showView('notes',false);assert.equal(location.hash,'#r
                                  capture_output=True, text=True, check=True).stdout.strip()
             self.assertEqual(ago, '5 s ago|2 min 5 s ago|2 h 1 min ago|1 d ago|—')
 
+    @unittest.skipUnless(shutil.which('node'), 'node required')
+    def test_theme_follow_override_and_relative_time(self):
+        page = (Path(__file__).resolve().parents[1] / 'docs/matching-dashboard.html').read_text()
+        script = page.split('<script>', 1)[1].split('</script>', 1)[0]
+        theme = 'function applyTheme()' + script.split('function applyTheme()', 1)[1].split("$('theme').value", 1)[0]
+        times = 'const timeHTML=' + script.split('const timeHTML=', 1)[1].split('const systemTheme=', 1)[0]
+        harness = """
+const assert=require('assert');let theme='system',draws=0,renders=0,state=null;
+const document={documentElement:{dataset:{}},querySelectorAll:()=>[]};
+const getComputedStyle=()=>({getPropertyValue:n=>n});const mapColors={},mapData=[1];let mapMarkerColor;
+const drawMap=()=>draws++,render=()=>renders++, $=()=>({});
+const esc=s=>String(s).replaceAll('"','&quot;'),when=t=>new Date(t).toISOString(),ago=s=>s<60?'just now':'older';
+""" + theme + times + """
+applyTheme();assert(!document.documentElement.dataset.theme);assert.equal(draws,1);
+assert.equal(mapColors.active,mapColors.queued);assert.equal(mapColors.active,'--blue');
+theme='dark';applyTheme();assert.equal(document.documentElement.dataset.theme,'dark');
+theme='light';applyTheme();assert.equal(document.documentElement.dataset.theme,'light');
+theme='system';applyTheme();assert(!document.documentElement.dataset.theme);
+assert.equal(timeHTML(null),'—');assert.equal(timeHTML('bad'),'—');
+const stamp=new Date().toISOString(),html=timeHTML(stamp);
+assert(html.includes('datetime="'+stamp+'"'));assert(html.includes('title="'+stamp+'"'));assert(html.includes('just now'));
+"""
+        subprocess.run(['node', '-e', harness], check=True, capture_output=True)
+        self.assertIn("if(theme==='system')applyTheme()", script)
+        self.assertIn('JSON.stringify({theme,view:', script)
+        self.assertIn('@media(prefers-color-scheme:light)', page)
+
+    def test_theme_text_contrast(self):
+        import re
+        page = (Path(__file__).resolve().parents[1] / 'docs/matching-dashboard.html').read_text()
+        def luminance(hex_):
+            rgb = [int(hex_[i:i+2], 16)/255 for i in (1, 3, 5)]
+            rgb = [v/12.92 if v <= .04045 else ((v+.055)/1.055)**2.4 for v in rgb]
+            return sum(v*w for v, w in zip(rgb, (.2126, .7152, .0722)))
+        for selector in (':root{', ':root[data-theme=light]{'):
+            values = dict(re.findall(r'(--[\w-]+):(#\w{6})', page.split(selector, 1)[1].split('}', 1)[0]))
+            for foreground in ('--text', '--muted', '--lime', '--blue', '--amber', '--grey', '--unknown'):
+                for background in ('--bg', '--panel', '--control', '--hover', '--selected'):
+                    levels = sorted((luminance(values[foreground]), luminance(values[background])))
+                    self.assertGreaterEqual((levels[1]+.05)/(levels[0]+.05), 4.5, (selector, foreground, background))
+            levels = sorted((luminance(values['--blue']), luminance(values['--on-accent'])))
+            self.assertGreaterEqual((levels[1]+.05)/(levels[0]+.05), 4.5)
+
     def test_launcher(self):
         root = self.root / 'Checkout with spaces'
         root.mkdir()

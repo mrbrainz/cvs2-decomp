@@ -689,5 +689,26 @@
   "description": "Draw every game-code function in ROM order as a small square coloured by state: matched, still INCLUDE_ASM, in the queue, being worked on (pulsing), matched today (highlighted), with library TUs dimmed. Build per-function state from the build ELF symbols / splat TU ranges and src INCLUDE_ASM lines, cached by mtime. Hover/focus shows name and state; click or Enter opens the inspector. Canvas drawn incrementally so polling stays cheap.",
   "done_when": "Map counts reconcile with the R31 game/library inventory; per-function states verified on fixtures and spot-checked against src; keyboard and screen-reader alternative (TU list) provided; redraw cost bounded for ~14k cells.",
   "note": "2026-10-28: Done. ELF ROM-order map with mtime inventory cache, live source/queue states, dim libraries, bounded canvas redraw, keyboard inspector and accessible TU alternative. Game 12028/4696 and whole asm 6546 reconcile; library +3 symbols disclosed (scevu0applymatrix). Full offline suite 202 passing before final UI fixture; final dashboard 15 and progress 6 passing; coverage/backlog/diff checks. No source/build changes or paid calls. 2026-10-28: from a user review of the decomp.wtf dashboard (overview with function map, live \"now\" cards with falling-score sparklines, recent matches, pace, tabs). User feedback: current dashboard is dull, overloaded with low-value information and does not show clearly what is happening right now. Dashboard stays read-only: no start/stop controls or editor."
+ },
+ {
+  "id": "R42",
+  "order": 43,
+  "phase": "P9",
+  "title": "Dashboard: visual refresh",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R39"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.md",
+   "tools/match_dashboard.py",
+   "docs/matching-dashboard.html",
+   "tools/test_match_dashboard.py"
+  ],
+  "description": "Consistent status colours everywhere (matched green, working blue, near miss amber, asm grey), larger headline type, relative times (\"3 min ago\") with exact time on hover, less monospace in prose, and a light theme following the system setting with a manual toggle. Keep contrast accessible.",
+  "done_when": "Desktop, narrow, light and dark checked in the browser; text and status colours meet WCAG AA contrast; no information conveyed by colour alone.",
+  "note": "2026-10-28: R42 Done. Unified green matched/blue working/amber near-miss/grey asm palette, 40px headlines, system-font prose, semantic relative timestamps with exact local/timezone hover, persisted System/Light/Dark choice and themed bounded canvas. Retained R41 states, dim libraries, keyboard inspection and TU alternative; today inset dot and labelled state alternatives. 205 offline matching tests and final 17 dashboard tests pass; palette text/status pairs >=4.5:1, coverage --check, backlog sync/check and diff check pass. Browser 1280x768/375x812 light/dark, system-light fallback, manual reload persistence, exact-time title, keyboard focus/map/TU inspection checked. Live OS theme change, VoiceOver and alternate browsers not exercised; media listener/override fixtures pass. INCLUDE_ASM 6546 -> 6546; no source/build inputs, paid calls or matching work."
  }
 ];

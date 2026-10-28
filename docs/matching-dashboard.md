@@ -351,7 +351,7 @@ log, so a refresh during a transition can briefly show different stages.
 ## Validation
 
 ```sh
-python3 -m unittest discover -s tools -p 'test_*match*.py'   # 188 offline tests (2026-10-28)
+python3 -m unittest discover -s tools -p 'test_*match*.py'   # 205 offline tests at R42 (2026-10-28)
 ```
 
 Release walkthrough (R34, 2026-10-28, from `/` with `BROWSER=/usr/bin/true` so
@@ -398,8 +398,8 @@ served. Missing ELF/ranges disables the map with an explanation; missing names
 or source mappings are unknown, never fabricated. Inventory scans cache by path,
 mtime and size; queue state overlays refresh with polling.
 
-Green is matched (no source INCLUDE_ASM), grey asm, blue available in the queue,
-amber active (claimed/running/integrating/verified), bright green matched today.
+Matched is green (no source INCLUDE_ASM), asm grey, and queued/active blue
+(claimed/running/integrating/verified). Matched today adds an inset dot.
 Libraries use the R31 LIB rule and are dimmed. Active cells pulse twice per second;
 reduced-motion keeps them solid. Today uses dated queue integration events in
 Europe/London, only for functions currently matched. Unlogged integrations cannot
@@ -427,3 +427,38 @@ cell into view. The TU alternative renders only the selected TU. Desktop 1280px 
 keyboard Enter, TU-list inspection and source spot checks were exercised.
 Offline fixtures cover live overlays, cache invalidation, missing evidence,
 bounded drawing, unchanged polls, keyboard endpoints and reduced-motion pulse.
+
+## Visual refresh (R42)
+
+Theme defaults to **System** (`prefers-color-scheme`), with **Light** and **Dark**
+overrides in the header. The choice persists with the other local preferences;
+unavailable storage leaves the current page usable. System changes update the
+page and canvas; manual choices ignore them. A theme change repaints the map
+using its existing 1,024-cell frame bound; unchanged polls still skip repaint.
+
+Matched/committed is green; all working stages and candidate MATCH are blue;
+near misses and warnings amber; assembly/unworked states grey. Queue stages keep
+their explicit labels. The map preserves its source/queue states, dim libraries,
+keyboard marker and TU text alternative; today has an inset dot and active cells
+retain their reduced-motion-aware pulse. State text, labelled legends, numeric
+diffs and TU buttons provide alternatives to colour. Headline type is 40px;
+prose, badges and inspection use the system font.
+
+Activity timestamps display relative ages and expose exact local date/time plus
+timezone in native hover titles. Semantic `time` elements retain ISO timestamps;
+ages tick without fetching or replacing rows. Missing/invalid times stay unknown.
+Heartbeat ages keep exact recorded times where available; elapsed durations,
+calendar dates and historical source disclosures retain their original meaning.
+
+Validation (2026-10-28): 205 full offline matching tests passed after a display
+clock name was changed to avoid the existing network-polling assertion; final
+17 dashboard tests pass. Palette fixtures check every text/status token against
+panel, page, control, hover and selected backgrounds at >=4.5:1, including tab
+text against its blue fill. Browser checked 1280x768 and 375x812, both themes,
+manual reload persistence, current system-light fallback, exact timestamp title
+with timezone, keyboard map End/Enter, close-to-search focus and TU inspection.
+A narrow legend overflow found during acceptance was fixed with wrapping flex.
+Map chunk/poll/pulse bounds and read-only HTTP boundaries remain covered offline.
+No live matching worker, VoiceOver or alternate-browser check. A live OS theme
+change was not exercised; its media listener/manual override logic is covered by
+fixtures. No source/build inputs changed; no compiler or build was needed.
