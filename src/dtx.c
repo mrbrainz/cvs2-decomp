@@ -9,7 +9,11 @@ INCLUDE_ASM("asm/nonmatchings/dtx", dtx_create_rmt);
 
 INCLUDE_ASM("asm/nonmatchings/dtx", dtx_destroy_rmt);
 
-INCLUDE_ASM("asm/nonmatchings/dtx", dtx_def_rcvcbf);
+extern s32 cnt_15;  /* 0x3F1A88 .sbss, static local `cnt` in the original */
+
+s32 dtx_def_rcvcbf(void) {
+    return ++cnt_15;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dtx", dtx_def_sndcbf);
 
