@@ -262,7 +262,14 @@ INCLUDE_ASM("asm/nonmatchings/exbs", ending_set_sub2);
 
 INCLUDE_ASM("asm/nonmatchings/exbs", ending_set_sub3);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set00);
+M2C_UNK ending_set_sub3(M2C_UNK *, M2C_UNK);
+extern s32 exbs_set00_tbl[];
+extern M2C_UNK exbs_set00_tbl1;
+void exbs_set00(void);
+void exbs_set00(void) {
+    ending_set_sub(exbs_set00_tbl, 3);
+    ending_set_sub3(&exbs_set00_tbl1, 1);
+}
 
 void exbs_set01(void) {
     ending_set_sub(&exbs_set01_tbl, 1);
