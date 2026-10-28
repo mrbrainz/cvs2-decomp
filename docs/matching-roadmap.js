@@ -187,6 +187,22 @@
     "description": "Complete an end-to-end portability gate and document adding a project: adapter/exporter interface, normalized JSON example, project identity/root/config selection, metric/scoping conventions, evidence/freshness, capabilities, score semantics and troubleshooting. Explain how existing project tools generate input; the dashboard itself remains a consumer. Keep setup dependency-light and local. Record parity evidence and limitations before considering packaging, remote hosting, adapter discovery or a plugin framework; those are outside this milestone.",
     "done_when": "A fresh local scratch project using only synthetic R45 data launches by documented steps without CVS2 game/build inputs, compiler, model account or new installs; snapshot and target inspection work through the same frontend. CVS2 launcher/reopen/stop remains compatible and live dashboard usable. Relevant/full offline matching suite, coverage --check, backlog check and diff check pass; desktop/narrow light/dark, keyboard, capability fallback, read-only boundaries and redraw bounds have dated evidence. Guide names what was actually tested and avoids claiming support for unimplemented external tools.",
     "note": "2026-10-28: user requested dashboard reuse across decompilations. Scope is read-only local tooling; no game source changes, model calls, matching runs, installs or disc-derived fixtures. Work incrementally in this repository; defer a plugin framework or separate distribution until the second-project acceptance gate passes."
+   },
+   {
+    "id": "R48",
+    "order": 49,
+    "phase": "P10",
+    "title": "Dashboard: outstanding manual checks, and remove them from the guide",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Live dashboard",
+    "read": [
+     "docs/matching-dashboard.md"
+    ],
+    "description": "Open checks currently recorded as prose in docs/matching-dashboard.md (Validation, Function map and Visual refresh sections): screen-reader (VoiceOver) pass incl. the map's TU text alternative; Safari and Firefox; Ctrl-C stop typed in the launcher Terminal; a live OS light/dark change; the page with a live matching worker running. First remove these not-done/not-checked statements from the guide (it should describe what exists and what was tested, not open work), then run the checks with the user where GUI access is needed.",
+    "done_when": "Guide contains no open to-dos or not-yet-checked lists. Each check above has dated evidence in the guide or is split into its own ticket; failures become tickets. Offline dashboard tests, backlog check and diff check pass.",
+    "note": "2026-10-28: user asked that all to-dos live in backlogs. Guide edit deferred because Live dashboard row was claimed for R43."
    }
   ],
   "completed_ids": [

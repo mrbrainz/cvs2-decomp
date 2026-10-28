@@ -26,7 +26,7 @@ Open docs/backlogs.html (tabs) or read the data files directly. Pick the lowest-
 - docs/research-backlog.js (D*): hand-match targets, runtime RE (pcsx2 MCP), mechanics follow-ups, PLW cleanup.
 - docs/matching-roadmap.js (R*): matching tooling. docs/tech-debt.js (TD-*): tech debt.
 Active files contain only unfinished work plus compact `completed_ids` for dependency checks. Use `node tools/backlog.mjs list [matching|tech-debt|port|research]` for a compact list, or `node tools/backlog.mjs show ID` for one active/archived ticket. Listing does not check ownership: check the table before claiming work. Do not read completed archives by default. Full closed tickets: docs/archive/*-done.js; board loads them only via Show completed. `sync` moves Done/Won't fix tickets to archives, regenerates completed IDs and validates IDs/dependencies; `check` verifies without writing. Won't fix does not satisfy Done dependencies. See docs/backlog-workflow.md.
-New to-dos go into the right file as an item (id, order, phase, size, status, depends, row, read, title, description, done_when), not into Next or HISTORY "Next:" lines alone.
+**Rule: every to-do lives in a backlog file (shown on docs/backlogs.html), nowhere else** — not in guides, area docs, NOTES, HISTORY "Next:" lines or code comments. Docs record what exists and what was tested; open work is a ticket. If it is unclear which backlog a to-do belongs in, ask the user. New to-dos go into the right file as an item (id, order, phase, size, status, depends, row, read, title, description, done_when), not into Next or HISTORY "Next:" lines alone.
 
 ## Token budget (limits are shared by all sessions)
 - Check usage at start and per milestone. Context or weekly ≥70%: commit + handoff, continue; ≥85%: finish step, hand off, stop. 5-hour ≥85%: commit + handoff; ≥95%: stop. No new sub-task past a stop mark.
@@ -40,8 +40,8 @@ New to-dos go into the right file as an item (id, order, phase, size, status, de
 ## Ownership (one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | CONTEXT.md, docs/parallel-matching.md, docs/HISTORY.md, docs/archive/history-*.md, docs/TECH_DEBT.md | opus-5.5/todo-rule 2026-10-28 | claimed |
-| Backlog | Board and ticket data | docs/backlogs.html, docs/port-backlog.js, docs/research-backlog.js, docs/matching-roadmap.js, docs/tech-debt.js, docs/archive/*-done.js, docs/backlog-workflow.md, tools/backlog.mjs | opus-5.5/todo-rule 2026-10-28 | claimed |
+| Docs | Operating manual | CONTEXT.md, docs/parallel-matching.md, docs/HISTORY.md, docs/archive/history-*.md, docs/TECH_DEBT.md | – | free |
+| Backlog | Board and ticket data | docs/backlogs.html, docs/port-backlog.js, docs/research-backlog.js, docs/matching-roadmap.js, docs/tech-debt.js, docs/archive/*-done.js, docs/backlog-workflow.md, tools/backlog.mjs | – | free |
 | Match | Live dashboard | tools/match_dashboard.py, tools/match_dashboard_contract.py, tools/test_match_dashboard_contract.py, tools/test_match_dashboard.py, docs/matching-dashboard.*, tools/hand_matches.py, tools/test_hand_matches.py, docs/hand-matches.json, STATUS.md, tools/match_progress.py, tools/test_match_progress.py, tools/match_runs.py, tools/test_match_runs.py, tools/test_match_resilience.py | Codex/GPT-6 R43 2026-10-28 | claimed |
 | Match | Matching / automatch | src/*.c, tools/{matching,test_matching,automatch,match_worker,cmpfn,tucmp,test_match_isolation,failfix,plw_fields,gen_struct,fix_call_args,fix_uninit_args,match_supervisor,test_match_supervisor,match_results,test_match_results,permute_splice,permute,permute_batch}.py, try/am_bulk.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (coordinator only) |
