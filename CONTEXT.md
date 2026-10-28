@@ -48,7 +48,7 @@ Study decomp of **Capcom vs. SNK 2 (PS2, SLUS-20246)** from the user's disc. Aim
 | Port | Audio | port/shims/host_snd.c, port/tests/test_host_snd.c | – | free |
 | Port | Game slice / build | port/game/, port/tools/, port/Makefile | – | free |
 | Port | Static recomp | port/recomp/, tools/recomp_*.py, tools/find_files.py | – | free |
-| Data | Asset tools | tools/{melt,tex,snd,clay,ss,em_dump,vudis,ee_interp,afs}.py, docs/assets.md | – | free |
+| Data | Asset tools | tools/{melt,tex,snd,clay,ss,em_dump,vudis,ee_interp,afs,pine}.py, docs/assets.md | – | free |
 
 Claim: set Owner `model/session + date`, Status `claimed`; commit alone: `git commit -m "CONTEXT: claim ..." -- CONTEXT.md`. Release on commit. Row taken → stop, tell the user. index.lock → wait 15 s, retry, never delete. `src/` + `ninja` = Match row only. Read-only work needs no claim.
 
@@ -86,6 +86,7 @@ PLW player/object work struct (wk = `PLW *`; shells/effects too). lever/lever2 =
 `- YYYY-MM-DD (Category: topic; model): done (commits). Before → after (INCLUDE_ASM, tests). Uncommitted: … Running: … Next: 1–3 steps. Released: rows.`
 
 ## Tool notes
+- PCSX2 live RAM: `tools/pine.py info|r32|dump` (PINE on, restart PCSX2; read-only, no breakpoints).
 - PCSX2 AX workaround (s81c, not guaranteed): toggle EE→IOP→EE, re-snapshot; right-click cell, Down×2, Return opens Edit (port/FLIB.md).
 - macOS: Control+Click = right-click; Fn+Control+F2 = menu bar.
 - Claude: CLAUDE.md includes this file; worktrees under .claude/worktrees/. Others: AGENTS.md points here.
