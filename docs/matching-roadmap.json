@@ -127,11 +127,11 @@
    "phase": "P2",
    "title": "Codex headless backend",
    "size": "S",
-   "status": "In progress",
+   "status": "Blocked",
    "depends": [
     "R05"
    ],
-   "description": "codex exec (or OpenAI API) backend with the same interface and usage/cost capture.",
+   "description": "codex exec (or OpenAI API) backend with the same interface and usage/cost capture. Blocked 2026-10-28: codex CLI not installed (install needs user OK); OpenAI API key alternative also needs user.",
    "done_when": "Same 5 targets run through Codex backend with cost recorded."
   },
   {
