@@ -81,6 +81,10 @@ collects MATCHes for one serial integration build. `--workers N --backends LIST`
 is the separate bounded backend-pool mode described below; it cannot be combined
 with cheap/strong tier routing. Finish all readers before integration.
 
+While a target is in tier 0 or waiting on model calls, the daemon refreshes its
+queue heartbeat every 15 s, so a healthy run does not show as stale in the
+dashboard; beats stop before submission, recovery or on error.
+
 Without `--commit`, a successfully integrated replacement remains `verified`
 for review; this can leave a changed source TU and block later integration until
 finished or rolled back. With `--commit`, the daemon makes
