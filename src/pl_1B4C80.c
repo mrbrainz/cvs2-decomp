@@ -84,7 +84,14 @@ INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_color_ck_001B7FF0);
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", TextSelect);
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_select_sub);
+extern void (*tex_sel_sub_jmp__960[])();
+void tex_select_sub(PLW *wk);
+void tex_select_sub(PLW *wk) {
+    s8 temp_a1;
+
+    temp_a1 = wk->unk_548;
+    tex_sel_sub_jmp__960[(SelectWork + 4)[temp_a1]](wk);
+}
 
 extern u8 SelectWork[];
 void tex_sel_sub_ck(PLW *wk);
