@@ -73,28 +73,6 @@
     "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
    },
    {
-    "id": "R40",
-    "order": 41,
-    "phase": "P9",
-    "title": "Dashboard: four headline numbers with pace",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "R39"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.md",
-     "tools/match_dashboard.py",
-     "docs/matching-dashboard.html",
-     "tools/test_match_dashboard.py",
-     "tools/match_progress.py"
-    ],
-    "description": "Replace the twelve project/session/queue cards on the overview with four: game code matched (% and change today), pace (committed matches in the last 24 h with hourly bars from commit history), working now (count and owners) and spend today (recorded, with unknown-cost count). Keep the detailed figures on the Runs tab. No time-to-finish estimate until a steady logged pace exists.",
-    "done_when": "Numbers reconcile with match_progress/telemetry fixtures; hourly bars match commit-series fixtures; unknown spend stays unknown; detailed figures remain available on Runs.",
-    "note": "2026-10-28: from a user review of the decomp.wtf dashboard (overview with function map, live \"now\" cards with falling-score sparklines, recent matches, pace, tabs). User feedback: current dashboard is dull, overloaded with low-value information and does not show clearly what is happening right now. Dashboard stays read-only: no start/stop controls or editor."
-   },
-   {
     "id": "R41",
     "order": 42,
     "phase": "P9",
@@ -177,7 +155,8 @@
    "R36",
    "R37",
    "R38",
-   "R39"
+   "R39",
+   "R40"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

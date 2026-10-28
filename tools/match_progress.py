@@ -16,6 +16,7 @@ import statistics
 import struct
 import subprocess
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from match_telemetry import COUNTED, aggregate, kind, known
 
@@ -172,6 +173,71 @@ def session(rows, tasks, series, range_='all', run=None, now=None):
                 queue_committed=len(committed),  # distinct targets; repeat events not recounted
                 commits=len(in_range), include_asm_delta=delta,
                 series=in_range[:60])
+
+
+def match_changes(root=None, now=None):
+    """Recent first-parent committed INCLUDE_ASM reductions; no patch text is served."""
+    from candidates import LIB
+    root = root or ROOT
+    now = now or datetime.now(timezone.utc)
+    def compute():
+        try:
+            result = subprocess.run(['git', '-C', str(root), 'log', '--first-parent',
+                '--diff-merges=first-parent', '--since=' + (now - timedelta(days=3)).isoformat(),
+                '--format=CHANGE:%H%x09%cI', '--no-ext-diff', '--no-renames', '--unified=0',
+                '-G', '^INCLUDE_ASM\\(', '-p', '--', 'src/*.c'],
+                capture_output=True, text=True, timeout=10, stdin=subprocess.DEVNULL)
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        if result.returncode:
+            return None
+        changes, current, game = [], None, False
+        for line in result.stdout.splitlines():
+            if line.startswith('CHANGE:'):
+                commit, when = line[7:].split('\t', 1)
+                current = dict(commit=commit, time=when, game_delta=0, total_delta=0)
+                changes.append(current)
+                game = False
+            elif line.startswith('diff --git '):
+                path = line.rsplit(' b/', 1)[-1]
+                game = path.startswith('src/') and not LIB.match(Path(path).stem)
+            elif current is not None and line.startswith(('-INCLUDE_ASM(', '+INCLUDE_ASM(')):
+                delta = 1 if line[0] == '-' else -1
+                current['total_delta'] += delta
+                if game:
+                    current['game_delta'] += delta
+        return changes
+    return cached(('changes', root), (head(root), now.date()), compute)
+
+
+def headlines(rows, tasks, changes, now=None, zone='Europe/London'):
+    """Unfiltered overview: local day spend/change, rolling 24-hour committed pace."""
+    now = now or datetime.now(timezone.utc)
+    since = now - timedelta(hours=24)
+    today = now.astimezone(ZoneInfo(zone)).replace(hour=0, minute=0, second=0, microsecond=0)
+    timed = [(r, parse_time(r.get('time'))) for r in (changes or [])]
+    bins = [dict(time=(since + timedelta(hours=i)).isoformat(), matches=0) for i in range(24)]
+    daily = pace = 0
+    for record, when in timed:
+        if when is None or when > now:
+            continue
+        if when >= today:
+            daily += record['game_delta']
+        if when >= since:
+            i = min(23, int((when - since).total_seconds() // 3600))
+            bins[i]['matches'] += max(0, record['game_delta'])
+            pace += max(0, record['game_delta'])
+    attempts = [r for r in rows if kind(r) in COUNTED and
+                (t := parse_time(r.get('time'))) is not None and today <= t <= now]
+    costs = [r['cost_usd'] for r in attempts if known(r.get('cost_usd')) and r['cost_usd'] >= 0]
+    active = [t for t in tasks if t.get('status') in ('claimed', 'running', 'integrating', 'verified')]
+    return dict(game_today=daily if changes is not None else None,
+                pace=pace if changes is not None else None, hours=bins if changes is not None else [],
+                active=len(active), owners=sorted({t.get('owner') or 'unknown owner' for t in active}),
+                cost_usd=round(sum(costs), 6) if costs else None,
+                known_cost=len(costs), unknown_cost=len(attempts)-len(costs), attempts=len(attempts),
+                untimed=sum(1 for r in rows if kind(r) in COUNTED and parse_time(r.get('time')) is None),
+                timezone=zone, today=today.isoformat(), since=since.isoformat())
 
 
 def runs(rows):

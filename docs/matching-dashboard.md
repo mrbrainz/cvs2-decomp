@@ -137,6 +137,39 @@ overflow, keyboard tab activation, cross-tab inspection/focus, close/search focu
 reload persistence and Notes hash link. Accessible roles/labels and hidden panel
 states checked; no VoiceOver, Safari or Firefox session performed.
 
+## Headline numbers and pace (R40)
+
+Overview has four cards: game-code percentage and net change today; committed game
+matches over the last 24 hours with 24 hourly bars; working targets and owners;
+and recorded spend today with known/unknown attempt counts. Whole-project,
+session and queue cards remain available on Runs; queue landscape stays in Targets.
+Headlines always cover all runs, independently of the Runs filters.
+
+Game counts/percentage use the existing R31 inventory. Change and pace count
+actual `INCLUDE_ASM(` lines removed minus lines added in committed `src/*.c`
+patches on first-parent history, excluding library TUs using `candidates.LIB`.
+This avoids guessing from commit titles or candidate scores. Daily change is
+signed; pace sums positive net reductions per commit (regressions cannot produce
+negative bars). Commit times place each reduction into a one-hour interval in
+[24 hours ago, now], oldest first; the chart has a full text equivalent. This
+measures committed source reductions, not a new build verification. The bounded
+three-day history read is cached by HEAD/day and never serves patch text.
+Unavailable git history yields unknown; available history with no reductions is 0.
+
+“Today” is the Europe/London calendar day, including daylight saving. Only timed
+call/cpu records count towards spend; run summaries do not duplicate it. A known
+CPU cost of zero stays zero; no known cost is unknown, and partial known spend is
+shown alongside unknown-cost counts. Untimed attempts and a capped log window
+are disclosed in Notes. No completion-time estimate is shown.
+
+Validation: 201 offline matching tests, final 14 dashboard tests, coverage check;
+fixtures cover library scope, cache/failure, hourly boundaries, regressions,
+future timestamps, daylight saving, summary exclusion and unknown cost/history.
+Browser checked live headline values, 24 bars, retained Runs details, 1280 × 768
+and 375 px without horizontal overflow. At acceptance: 60.96%, +7 today, 11 in
+24 h, 0 active, $0.2747 recorded today (14 known-cost attempts). No matching work
+or paid calls were started.
+
 ## What the numbers mean
 
 - The queue landscape covers `try/matching/queue.json`, not every game function.

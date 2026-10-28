@@ -644,5 +644,27 @@
   "description": "Split the single long page into tabs: Overview (Now, headline numbers, recent matches, map when built), Targets (radar table + inspector drawer), Runs (workers, runs, parked, attempt stream, tier stats) and Notes (hand matches, what the numbers mean). Move caveat paragraphs into short hints/info popovers and the Notes tab without losing any disclosure. Preserve R28 persistence, keyboard navigation and deep links (tab in URL hash).",
   "done_when": "Overview fits one desktop screen with no explanatory paragraphs; every previous disclosure is reachable from a hint or Notes; tabs are keyboard and screen-reader navigable; selected tab persists; existing dashboard tests still pass.",
   "note": "2026-10-28: Added Overview/Targets/Runs/Notes with accessible tab roles, keyboard navigation, guarded saved view and hash deep links; cross-tab inspection opens the Targets drawer and focuses it. Disclosures moved to Notes or expandable hints, prior filters/selection retained, hidden table scroll preserved. Overview fits 1280x768; 375 px checked without horizontal overflow. 199 offline tests and final 14 dashboard tests pass; no VoiceOver/Safari/Firefox check. INCLUDE_ASM unchanged at 6,546."
+ },
+ {
+  "id": "R40",
+  "order": 41,
+  "phase": "P9",
+  "title": "Dashboard: four headline numbers with pace",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R39"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.md",
+   "tools/match_dashboard.py",
+   "docs/matching-dashboard.html",
+   "tools/test_match_dashboard.py",
+   "tools/match_progress.py"
+  ],
+  "description": "Replace the twelve project/session/queue cards on the overview with four: game code matched (% and change today), pace (committed matches in the last 24 h with hourly bars from commit history), working now (count and owners) and spend today (recorded, with unknown-cost count). Keep the detailed figures on the Runs tab. No time-to-finish estimate until a steady logged pace exists.",
+  "done_when": "Numbers reconcile with match_progress/telemetry fixtures; hourly bars match commit-series fixtures; unknown spend stays unknown; detailed figures remain available on Runs.",
+  "note": "2026-10-28: Four Overview cards: game %/net today, committed game pace with 24 hourly bars, active owners, recorded spend/unknown count. Details moved to Runs; scope in Notes. Pace uses cached first-parent source INCLUDE_ASM reductions rather than candidate scores or title counts; library exclusion, London-day/DST, unknown history/cost covered. 201 offline matching tests and final 14 dashboard tests pass; coverage --check; desktop/375px checked. Live acceptance 60.96%, +7 today, 11/24h, 0 active, $0.2747 today. No paid calls or game source changes."
  }
 ];

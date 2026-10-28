@@ -94,6 +94,46 @@ class ProgressTests(unittest.TestCase):
         self.assertEqual(p.runs(rows), ['a' * 32, 'b' * 32, 'legacy'])
         self.assertIsNone(p.session(rows, tasks, [], '24h', now=NOW)['include_asm_delta'])
 
+    def test_committed_patch_counts_game_separately_and_caches(self):
+        from types import SimpleNamespace
+        output = ('CHANGE:abc\t2026-10-28T11:00:00+00:00\n'
+                  'diff --git a/src/a.c b/src/a.c\n-INCLUDE_ASM("a", f);\n'
+                  'diff --git a/src/scefoo.c b/src/scefoo.c\n-INCLUDE_ASM("s", g);\n'
+                  'CHANGE:def\t2026-10-28T10:00:00+00:00\n'
+                  'diff --git a/src/b.c b/src/b.c\n+INCLUDE_ASM("b", h);\n')
+        with patch.object(p.subprocess, 'run', return_value=SimpleNamespace(returncode=0, stdout=output)) as run:
+            changes = p.match_changes(self.root, now=NOW)
+            self.assertEqual([(r['game_delta'], r['total_delta']) for r in changes], [(1, 2), (-1, -1)])
+            p.match_changes(self.root, now=NOW)
+            self.assertEqual(run.call_count, 1)
+        p._cache.clear()
+        with patch.object(p.subprocess, 'run', return_value=SimpleNamespace(returncode=1)):
+            self.assertIsNone(p.match_changes(self.root, now=NOW))
+
+    def test_headline_hours_boundaries_unknown_spend_and_regression(self):
+        changes = [dict(time=(NOW-timedelta(hours=h)).isoformat(), game_delta=n)
+                   for h,n in [(0,1),(1,2),(12,4),(24,3),(25,99),(2,-1),(-1,20)]]
+        rows = [dict(kind='call', time=NOW.isoformat(), cost_usd=None),
+                dict(kind='cpu', time=NOW.isoformat(), cost_usd=0),
+                dict(kind='summary', time=NOW.isoformat(), cost_usd=99),
+                dict(kind='call', time=(NOW-timedelta(days=1)).isoformat(), cost_usd=8),
+                dict(kind='call', time=None, cost_usd=4)]
+        result = p.headlines(rows, [dict(status='running', owner='worker')], changes, now=NOW)
+        self.assertEqual(result['pace'], 10)
+        self.assertEqual(sum(h['matches'] for h in result['hours']), 10)
+        self.assertEqual(result['hours'][0]['matches'], 3)
+        self.assertEqual(result['hours'][-1]['matches'], 3)
+        self.assertEqual(result['game_today'], 6)
+        self.assertEqual((result['cost_usd'], result['known_cost'], result['unknown_cost']), (0,1,1))
+        self.assertEqual((result['active'], result['owners']), (1,['worker']))
+        missing = p.headlines([], [], None, now=NOW)
+        self.assertIsNone(missing['cost_usd'])
+        self.assertIsNone(missing['pace'])
+        self.assertIsNone(missing['game_today'])
+        self.assertEqual(p.headlines([], [], [], now=NOW)['pace'], 0)
+        summer = p.headlines([], [], [], now=datetime(2026,7,1,12,tzinfo=timezone.utc))
+        self.assertTrue(summer['today'].endswith('+01:00'))
+
     def test_dashboard_query_validation(self):
         (self.root / 'try/matching/attempts.jsonl').write_text(json.dumps(dict(kind='call', run_id='c' * 32)) + '\n')
         server = ThreadingHTTPServer(('127.0.0.1', 0), match_dashboard.handler(self.root))

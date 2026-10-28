@@ -204,7 +204,8 @@ def snapshot(root=ROOT, range_='all', run=None):
     progress = guarded(warnings, 'Progress', lambda: dict(
         project=match_progress.inventory(root),
         session=match_progress.session(rows, tasks, match_progress.commit_series(root), range_, run),
-        runs=match_progress.runs(rows)))
+        runs=match_progress.runs(rows),
+        headlines=match_progress.headlines(rows, tasks, match_progress.match_changes(root))))
     # R30: recorded activity only; heartbeat age never proves a worker stopped.
     activity = guarded(warnings, 'Run activity', lambda: match_runs.activity(root, tasks, rows))
     events = [dict(target=t['target'], **h) for t in tasks for h in t['history']]
