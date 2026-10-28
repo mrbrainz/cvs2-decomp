@@ -49,6 +49,14 @@ class ProgressTests(unittest.TestCase):
         inv = p.inventory(self.root)
         self.assertEqual((inv['functions'], inv['include_asm'], inv['matched']), (5, 3, 2))
         self.assertIn('cvs2.yaml', inv['source'])
+        (self.root / 'config/cvs2.yaml').write_text('      - [0x80, c, a]  # 2 funcs\n      - [0x90, c, sceb]  # 3 funcs\n')
+        (self.root / 'src/sceb.c').write_text('INCLUDE_ASM("asm/nonmatchings/sceb", s1);\n')
+        inv = p.inventory(self.root)
+        self.assertEqual(inv['game'], dict(tus=1, functions=2, include_asm=1, matched=1, percent=50.0))
+        self.assertEqual((inv['library']['functions'], inv['library']['include_asm']), (3, 1))
+        self.assertEqual(inv['uncounted_tus'], ['b'])  # b.c has no per-TU count: disclosed
+        (self.root / 'src/sceb.c').unlink()
+        (self.root / 'config/cvs2.yaml').write_text('      - [0x80, c, a]  # 2 funcs\n      - [0x90, c, b]  # 3 funcs\n')
         tiny_elf(self.root / p.ELF, [0x100000, 0x100100, 0x36B07C, 0x36B080, 0xFFFFF])
         with patch.object(p, 'elf_functions', wraps=p.elf_functions) as scan:
             inv = p.inventory(self.root)

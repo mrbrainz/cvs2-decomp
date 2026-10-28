@@ -48,30 +48,49 @@ def cached(key, stamp, compute):
     return _cache[key][1]
 
 
+def scope(per_tu, asm):
+    """Functions, INCLUDE_ASM and matched for a set of TUs; percent only when counts exist."""
+    functions = sum(per_tu.values())
+    remaining = sum(asm.get(tu, 0) for tu in per_tu)
+    return dict(tus=len(per_tu), functions=functions, include_asm=remaining, matched=functions - remaining,
+                percent=round(100 * (functions - remaining) / functions, 2) if functions else None)
+
+
 def inventory(root=None):
+    """Game-code progress is the headline; libraries and the whole ELF are context.
+    Game vs library uses candidates.LIB (the `candidates.py --game` rule)."""
+    from candidates import LIB
     root = root or ROOT
     sources = sorted((root / 'src').glob('*.c'))
     stamp = tuple(p.stat().st_mtime_ns for p in sources)
-    remaining = cached(('asm', root), stamp, lambda: sum(
-        len(re.findall(r'^INCLUDE_ASM\(', p.read_text(errors='replace'), re.M)) for p in sources))
+    asm = cached(('asm', root), stamp, lambda: {p.stem: len(re.findall(
+        r'^INCLUDE_ASM\(', p.read_text(errors='replace'), re.M)) for p in sources})
+    remaining = sum(asm.values())
     elf, yaml = root / ELF, root / YAML
+    try:
+        per_tu = cached(('yaml', root), yaml.stat().st_mtime_ns, lambda: {
+            m.group(1): int(m.group(2)) for m in re.finditer(r', c, (\w+)\]\s+# (\d+) funcs', yaml.read_text())})
+    except OSError:
+        per_tu = {}
     total, source, stamp_of = None, None, None
     try:
         total = cached(('elf', root), elf.stat().st_mtime_ns, lambda: elf_functions(elf))
         source, stamp_of = f'{ELF} STT_FUNC symbols in .text', elf
     except (OSError, ValueError, struct.error):
-        try:
-            total = cached(('yaml', root), yaml.stat().st_mtime_ns, lambda: sum(
-                int(n) for n in re.findall(r', c, [^\]]+\]\s+# (\d+) funcs', yaml.read_text())))
+        if per_tu:
+            total = sum(per_tu.values())
             source, stamp_of = f'{YAML} per-TU "# N funcs" comments (find_files.py)', yaml
-        except OSError:
-            pass
     out = dict(include_asm=remaining, tus=len(sources), functions=total, source=source,
-               revision=head(root), scanned=None, matched=None, percent=None)
+               revision=head(root), scanned=None, matched=None, percent=None, game=None, library=None,
+               uncounted_tus=sorted(set(asm) - set(per_tu)),
+               split_source=f'{YAML} per-TU counts; library = tools/candidates.py LIB' if per_tu else None)
     if stamp_of is not None:
         out['scanned'] = datetime.fromtimestamp(stamp_of.stat().st_mtime, timezone.utc).isoformat()
     if total:
         out.update(matched=total - remaining, percent=round(100 * (total - remaining) / total, 2))
+    if per_tu:
+        out['game'] = scope({t: n for t, n in per_tu.items() if not LIB.match(t)}, asm)
+        out['library'] = scope({t: n for t, n in per_tu.items() if LIB.match(t)}, asm)
     return out
 
 

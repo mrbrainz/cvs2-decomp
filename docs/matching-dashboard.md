@@ -93,16 +93,22 @@ queue is distinguished from "no targets match" (with a Clear filters button).
 
 ## Whole-project and session progress (R31)
 
-The **Whole project** panel is separate from the queue-only cards. Inventory
-(denominator) = STT_FUNC symbols in the code segment (vram 0x100000–0x36B080) of
-the local `build/SLUS_202.46.elf`; if that ELF is missing, the per-TU `# N funcs`
-comments in `config/cvs2.yaml` are used and labelled. Remaining = `INCLUDE_ASM(`
-lines in `src/*.c`; matched = inventory − remaining. At 2026-10-28 (8ad93eb):
-13,909 functions, 6,547 INCLUDE_ASM, 7,362 matched (52.93%); the splat comments
-sum to 13,902. CONTEXT's long-standing "of 11,889" headline has no recorded
-derivation and is not used (UNVERIFIED). Scans are cached by file mtime; the
-dashboard never runs ninja, a compiler or a model, and the figure is only as
-fresh as the last build ELF.
+The **Whole project** panel is separate from the queue-only cards. Its headline
+is **game code**: per-TU function counts (`# N funcs` comments written by
+tools/find_files.py into `config/cvs2.yaml`) for TUs not matching
+`tools/candidates.py` `LIB` (the `--game` rule), minus their `INCLUDE_ASM(`
+lines in `src/*.c`. Libraries (SDK, CRI ADX, libc, network; kept as asm by
+decision) are shown separately, and the whole-ELF figure (STT_FUNC symbols in
+vram 0x100000–0x36B080 of the local `build/SLUS_202.46.elf`) is context only.
+TUs without a per-TU count (currently `crt0`, 4 INCLUDE_ASM) are listed.
+
+At 2026-10-28 (4047da8): game 7,331 of 12,028 matched (60.95%, 4,697
+INCLUDE_ASM); libraries 28 of 1,874 (1,846 INCLUDE_ASM); whole ELF 7,362 of
+13,909 (52.93%; splat comments sum to 13,902). CONTEXT's older "6,547 of
+11,889" mixed whole-ELF INCLUDE_ASM with a denominator of unrecorded origin
+(close to, but not, the game count) and is not used (UNVERIFIED). Scans are
+cached by file mtime; the dashboard never runs ninja, a compiler or a model,
+and the ELF figure is only as fresh as the last build.
 
 **Session activity** filters by time range (all, 1 h, 24 h, 7 d; persisted) and
 run id (R29 `run_id`; pre-R29 rows group as `legacy`). It shows scored attempts
