@@ -151,6 +151,17 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(source.read_text(), original)
         with self.q.state() as s: self.assertEqual(s['tasks']['tu/f']['status'], 'submitted')
 
+    def test_reopen_only_rejected(self):
+        self.q.add(['tu/f'])
+        with self.assertRaisesRegex(ValueError, 'only rejected'):
+            m.reopen(self.q, SimpleNamespace(target='tu/f', reason='x'))
+        with self.q.state() as s: s['tasks']['tu/f'].update(status='rejected', result='integration failed', owner='a')
+        m.reopen(self.q, SimpleNamespace(target='tu/f', reason='tucmp fixed'))
+        with self.q.state() as s:
+            task = s['tasks']['tu/f']
+            self.assertEqual((task['status'], task['owner'], task['result']), ('available', None, None))
+            self.assertEqual(task['history'][-1]['previous']['status'], 'rejected')
+
     def test_integration_restores_failed_candidate(self):
         root, source, original, draft = self.integration_fixture()
         ninjas = []

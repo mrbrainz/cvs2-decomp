@@ -229,6 +229,17 @@ def recover(q, a):
             task.update(status='available', owner=None, token=None, worker_pid=None)
 
 
+def reopen(q, a):
+    """Return a rejected task to the queue (e.g. after fixing the tool that rejected it)."""
+    with q.state() as s:
+        task = s['tasks'][a.target]
+        if task['status'] != 'rejected':
+            raise ValueError('only rejected tasks can be reopened; task is ' + task['status'])
+        task['history'].append({'event': 'reopened', 'time': now(), 'reason': a.reason,
+                                'previous': {k: v for k, v in task.items() if k != 'history'}})
+        task.update(status='available', owner=None, token=None, worker_pid=None, result=None)
+
+
 ATTEMPT_FIELDS = ('time', 'target', 'owner', 'tier', 'model', 'tokens_in', 'tokens_out', 'cost_usd',
                   'wall_s', 'diff_before', 'diff_after', 'outcome', 'evidence', 'limitations')
 
@@ -441,6 +452,7 @@ def main():
     p = sub.add_parser('recover'); p.add_argument('target'); p.add_argument('--expected-owner', required=True); p.add_argument('--reason', required=True)
     p.add_argument('--stale-after', type=float, default=120, help='minimum heartbeat age in seconds')
     p.add_argument('--force', action='store_true', help='recover a confirmed stopped worker despite a fresh heartbeat')
+    p = sub.add_parser('reopen', help='return a rejected task to available'); p.add_argument('target'); p.add_argument('--reason', required=True)
     p = sub.add_parser('integrate'); p.add_argument('target'); p.add_argument('--owner', required=True)
     p = sub.add_parser('rollback'); p.add_argument('target'); p.add_argument('--expected-owner', required=True); p.add_argument('--reason', required=True)
     p = sub.add_parser('finish'); p.add_argument('target'); p.add_argument('--commit', required=True)
@@ -538,6 +550,7 @@ def main():
                 task.update(status='rejected', result='explicit rollback: ' + a.reason)
                 task['history'].append({'event': 'rollback', 'time': now(), 'reason': a.reason})
     elif a.cmd == 'recover': recover(q, a)
+    elif a.cmd == 'reopen': reopen(q, a)
 
 
 if __name__ == '__main__':
