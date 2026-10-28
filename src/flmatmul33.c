@@ -1,10 +1,19 @@
 #include "common.h"
+#include "plw.h"
 
 INCLUDE_ASM("asm/nonmatchings/flmatmul33", flPS2ReleaseSystemMemory);
 
 INCLUDE_ASM("asm/nonmatchings/flmatmul33", flPS2GetSystemBuffAdrs);
 
-INCLUDE_ASM("asm/nonmatchings/flmatmul33", flCompact);
+extern void flPS2DmaTerminate(void);
+extern void mflCompact(void);
+extern void flPS2ClayRetouchMaterialTag(void);
+void flCompact(void);
+void flCompact(void) {
+    flPS2DmaTerminate();
+    mflCompact();
+    flPS2ClayRetouchMaterialTag();
+}
 
 INCLUDE_ASM("asm/nonmatchings/flmatmul33", flPS2SystemTmpBuffInit);
 
