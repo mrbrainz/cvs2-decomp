@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Offline tests for match_daemon / match_bundle helpers (no compiler, no model)."""
 import os
+import tempfile
 import time
 import sys
 import unittest
@@ -33,6 +34,19 @@ class Daemon(unittest.TestCase):
                 self.assertFalse(m.legacy_claim())
             with patch.dict(os.environ, {'MATCH_ROW_OWNER': 'other'}):
                 self.assertTrue(m.legacy_claim())
+
+
+class IncludeTest(unittest.TestCase):
+    def test_bare_reply_gets_tu_includes_plus_plw(self):
+        with tempfile.TemporaryDirectory() as root:
+            (Path(root) / 'src').mkdir()
+            (Path(root) / 'src/tu.c').write_text('#include "common.h"\n#include "x.h"\nINCLUDE_ASM("a", f);\n')
+            with patch.object(d, 'ROOT', Path(root)):
+                out = d.with_includes('void f(void) {}\n', 'tu')
+                self.assertTrue(out.startswith('#include "common.h"\n#include "x.h"\n#include "plw.h"\n'))
+                self.assertTrue(out.endswith('void f(void) {}\n'))
+                own = '#include "common.h"\nvoid f(void) {}\n'
+                self.assertEqual(d.with_includes(own, 'tu'), own)  # reply's own includes win
 
 
 class StopTest(unittest.TestCase):

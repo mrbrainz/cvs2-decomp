@@ -55,6 +55,19 @@ def extract_c(reply):
     return m.group(1).strip() + '\n', None
 
 
+def with_includes(code, tu):
+    """Replies often drop the #includes; cmpfn compiles the draft standalone, so restore the
+    TU's includes plus common.h + plw.h (what integration's _apply_one adds) first."""
+    if re.search(r'^\s*#\s*include\b', code, re.M):
+        return code
+    src = ROOT / 'src' / f'{tu}.c'
+    incs = re.findall(r'^#include .*$', src.read_text(), re.M) if src.is_file() else []
+    for h in ('#include "common.h"', '#include "plw.h"'):
+        if h not in incs:
+            incs.append(h)
+    return '\n'.join(incs) + '\n\n' + code
+
+
 def stub_backend(prompt, system):
     """Echo the current draft back: exercises plumbing without spending tokens."""
     m = re.search(r'## Current C draft\n\n(.*?)\n*(?:\n\n## |\Z)', prompt, re.S)
@@ -127,6 +140,8 @@ def attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=None
         path = scratch / f'{i}' / f'{fn}.c'  # cmpfn names the function after the file
         path.parent.mkdir(exist_ok=True)
         code, rejected = extract_c(reply)
+        if code:
+            code = with_includes(code, target.split('/')[0])
         path.write_text(code if code else reply or '')
         if code:
             prompt, score = bundle(target, path, with_score=True)
