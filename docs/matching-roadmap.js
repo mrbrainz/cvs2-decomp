@@ -209,24 +209,6 @@
     "note": "2026-10-29: Follow-up from approved R58 pilot; no additional inference or integration authorized. 2026-10-29: Offline preparation ready, reusing R59 single-target feedback/scoring and R58 profile tooling. Corrected image-tool switch to locally verified features.view_image=false; JSON-consistent short solver. Production defaults unchanged; no API backend. ChatGPT CLI login verified; run rejects API-key environment variables and non-ChatGPT login. Frozen try/r61_profile_feedback: abise/sippu seeds 19/21, same gpt-6.1-sol/low and initial diff, up to 2 attempts/target/profile; proposed <=8 CLI launches with 180s timeout, scratch scoring only. Local renders baseline/minimal 78971/42380 JSON bytes, not tokens. 95 relevant tests pass; no inference calls. Awaiting separate bounded launch approval, live quality evidence and adoption decision."
    },
    {
-    "id": "R64",
-    "order": 63,
-    "phase": "P2",
-    "title": "Near-miss failure clustering: group diff-N drafts by root cause",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_results.py",
-     "tools/failfix.py",
-     "docs/parallel-matching.md"
-    ],
-    "description": "Read-only pass over recorded attempt results: for every non-MATCH draft with small diff, classify the dominant mismatch (regalloc, cast/prototype, struct field/M2C_FIELD, inlining, branch order, stack layout, other). Produce a ranked cause table with counts and example functions, R63-style.",
-    "done_when": "Report in docs/ (or try/ log summarised in HISTORY) lists causes ranked by recoverable drafts with examples; top 2-3 causes have follow-up R tickets.",
-    "note": "2026-10-29 s97: added from decomp next-steps options review."
-   },
-   {
     "id": "R65",
     "order": 64,
     "phase": "P2",
@@ -321,6 +303,61 @@
     "description": "Small approved multi-model attempt run to train --learned-routes; only worthwhile if R66 runs at scale.",
     "done_when": "Route table produced from real data; recommendation documented.",
     "note": "2026-10-29 s97: added from decomp next-steps options review."
+   },
+   {
+    "id": "R70",
+    "order": 69,
+    "phase": "P2",
+    "title": "Near-miss family: efct03/04/07 _mov/_int/_char_set twins",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "R64"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/matching-near-miss.md",
+     "try/s97_r64/diffs.json"
+    ],
+    "description": "Eight queued drafts across three efct TUs share diffs (load order/regalloc). Hand-fix one per shape and carry the change to the twins.",
+    "done_when": "efct twin drafts matched and integrated, or each remaining diff documented; INCLUDE_ASM before/after recorded.",
+    "note": "2026-10-29 s97: follow-up from R64 (docs/matching-near-miss.md)."
+   },
+   {
+    "id": "R71",
+    "order": 70,
+    "phase": "P2",
+    "title": "Near-miss family: em_184520 *_read7 dead arg move",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "R64"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/matching-near-miss.md"
+    ],
+    "description": "es/if/sw_read7 differ by one dead `paddub v0,a0,zero` at entry. Tried `PLW *w = wk;`, `return arg0` and an unused local (no). Find the source form (e.g. prototype of es_read_sub/a0_work_calc, inline helper) that keeps the dead copy.",
+    "done_when": "Three functions matched, or the form is documented as unknown and the twins parked.",
+    "note": "2026-10-29 s97: follow-up from R64 (docs/matching-near-miss.md)."
+   },
+   {
+    "id": "R72",
+    "order": 71,
+    "phase": "P2",
+    "title": "Near-miss family: cmd_*_ck extra return-0 path",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "R64"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/matching-near-miss.md"
+    ],
+    "description": "pl00 cmd_fire_hadou_ck, cmd_syoryu_ck and pl0a cmd_warp_CL_ck drafts emit an extra `return 0` branch the target folds; fix the shared shape, then check other cmd_*_ck in INCLUDE_ASM.",
+    "done_when": "Three drafts matched; any reusable rule added to automatch transforms with a test.",
+    "note": "2026-10-29 s97: follow-up from R64 (docs/matching-near-miss.md)."
    }
   ],
   "completed_ids": [
@@ -378,7 +415,8 @@
    "R58",
    "R59",
    "R62",
-   "R63"
+   "R63",
+   "R64"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

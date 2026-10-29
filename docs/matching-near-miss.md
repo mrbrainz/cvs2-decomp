@@ -1,0 +1,35 @@
+# Near-miss drafts by cause (R64, s97, 2026-10-29)
+
+Input: try/matching/queue.json, every non-integrated task with `result: diff=N`
+(53 tasks). Each draft (manifest `draft_path`) was recompiled with tools/cmpfn.py
+`-v` against the current asm. Scripts and raw diffs: try/s97_r64/{collect,classify}.py,
+diffs.json (gitignored scratch). Tags are heuristic (one draft can carry several); the
+groups below were checked by reading the diffs.
+
+## Scope
+
+- 15 of 53 are SDK/CRI library TUs (svm, srd, lf, request, adns, dtr, d, lobby): out
+  of scope under the "libraries stay asm" decision (CONTEXT Open decisions). They should
+  not be queued.
+- 38 are game code. None match on recompile (drafts still have their recorded diffs).
+
+## Groups (game code)
+
+| Group | Members | Diff shape | Note |
+|---|---|---|---|
+| Twin families | efct03/04/07 `_mov`, `_int`, `_char_set` (8) | regalloc / load-order swaps (e.g. efct04_mov loads 0x44 before 0x3C) | fix one, port to its twins |
+| Dead arg move | em_184520 es/if/sw `_read7` (3, diff=1) | target has an extra `paddub v0,a0,zero` (dead copy of arg0) at entry | `PLW *w = wk;`, `return arg0`, unused local: all fail (try/s97_r64/v) |
+| Extra `return 0` path | pl00 cmd_fire_hadou_ck, cmd_syoryu_ck, pl0a cmd_warp_CL_ck (3) | draft adds `b / lq ra / paddub v0,zero,zero`; target has a `nop` | draft has an explicit `return 0` the target folds; same family |
+| Unneeded saved reg | cs_2DACE0 CS_PauseMove072/082 (2) | draft keeps wk in s0 (32-byte frame); target uses t5 (16-byte) | draft has a call or a live range across a call that target lacks |
+| Bool/compare idiom | ratio_sel_team_check, ratio_sel_pl_check, hr_scr_ok_check, pl01_sp30, sw_read0 | `sltiu/xori` vs `sltu`, `movz` vs `movn` | `!= 0` vs `== 0`-negation form |
+| Single-reg swap | ge/restore_groove_work2, others | v1↔v0 only | permuter candidates (R68) |
+
+Bucket counts from the heuristic classifier (overlapping): control-flow/epilogue 18,
+extra/missing instrs 17, width/sign-extension 14, move idiom 13, stack frame/spill 12,
+bool/compare 4.
+
+## Result
+
+No single R63-sized systemic fix stands out. The best returns are the three
+same-shape families (efct twins 8, `_read7` 3, `cmd_*_ck` 3), where one fix carries over
+to the others. Follow-ups: R70–R72; small swaps go to R68 (permuter).

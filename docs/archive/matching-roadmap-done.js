@@ -973,6 +973,24 @@
   "note": "2026-10-29 s95: logs try/s94_pool.log, try/s95_pool.log; timings from try/matching/attempts.jsonl and queue history. Workaround until done: pass --perm-time 0. 2026-10-29 s96 Done: tier0 runs with perm_time 0 when model attempts follow, permuter after model failure (--permute-first restores); run_parallel is a rolling pool that drains before each flush. Real 5-min pool on 24 near-miss retries: 267 s, claim-to-submit max 55 s, claim gap max 21 s, 16 deferred permuter rows, +2 (cbec7d8); build byte-identical, 68 daemon tests OK."
  },
  {
+  "id": "R64",
+  "order": 63,
+  "phase": "P2",
+  "title": "Near-miss failure clustering: group diff-N drafts by root cause",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_results.py",
+   "tools/failfix.py",
+   "docs/parallel-matching.md"
+  ],
+  "description": "Read-only pass over recorded attempt results: for every non-MATCH draft with small diff, classify the dominant mismatch (regalloc, cast/prototype, struct field/M2C_FIELD, inlining, branch order, stack layout, other). Produce a ranked cause table with counts and example functions, R63-style.",
+  "done_when": "Report in docs/ (or try/ log summarised in HISTORY) lists causes ranked by recoverable drafts with examples; top 2-3 causes have follow-up R tickets.",
+  "note": "2026-10-29 s97: added from decomp next-steps options review. 2026-10-29 s97: Done. 53 queued diff-N drafts recompiled and grouped in docs/matching-near-miss.md; 15 are out-of-scope library TUs; no single systemic fix; three twin families -> R70-R72; small swaps -> R68."
+ },
+ {
   "id": "R63",
   "order": 64,
   "phase": "P6",
