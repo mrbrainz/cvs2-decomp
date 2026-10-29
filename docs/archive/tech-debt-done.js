@@ -991,6 +991,36 @@
   "note": "08d1224"
  },
  {
+  "id": "TD-087",
+  "order": 72,
+  "phase": "B3",
+  "title": "tools/test_cmpfn.py (new), tools/test_match_isolation.py",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "description": "No tests for cmpfn.norm / strip_c_data / fix_align; isolation test hides stderr and leaks /private/tmp dirs.",
+  "category": "Test coverage",
+  "value_gain": "Med: protects the MATCH decision",
+  "origin": "Review 2026-10-27 tools/* helpers",
+  "severity": "Suggestion",
+  "note": "2026-10-29 s106: Done in 8cc1448. Added 11 offline normalization/empty-disassembly/data-strip/ELF-alignment tests using synthetic fixtures, plus 6 isolation contract tests. Isolation runner now import-safe, reports both subprocess streams, routes every worker under its owned TemporaryDirectory and cleans success/failure by default; --keep-scratch opts into evidence retention. Real concurrent smoke + forced-preprocessor-failure run passed with 32869 protected hashes unchanged; fixture absence confirmed. Total 132 offline tests passed (17 new, 17 automatch, 30 matching, 68 daemon). Five real scorer baselines unchanged; ninja, byte equality and coverage passed. INCLUDE_ASM 6418 unchanged."
+ },
+ {
+  "id": "TD-081",
+  "order": 79,
+  "phase": "B3",
+  "title": "tools/tucmp.py:26, tools/cmpfn.py",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "description": "tucmp exec's a text slice of cmpfn.py for `norm`. Move norm/REGS to an importable module.",
+  "category": "Maintainability",
+  "value_gain": "Med: one scoring rule, no fragile coupling",
+  "origin": "Review 2026-10-27 tools/* helpers",
+  "severity": "Suggestion",
+  "note": "2026-10-29 s106: Done in 8cc1448. Extracted unchanged norm/REGS and shared diff/empty-input handling into tools/match_normalize.py; both scorers import it, tucmp no longer executes a source slice. Five real cmpfn/tucmp MATCH and near-miss outputs/exit codes identical before/after. No game-source changes or model calls."
+ },
+ {
   "id": "TD-089",
   "order": 89,
   "phase": "B3",

@@ -111,21 +111,6 @@
     "note": ""
    },
    {
-    "id": "TD-087",
-    "order": 72,
-    "phase": "B3",
-    "title": "tools/test_cmpfn.py (new), tools/test_match_isolation.py",
-    "size": "S",
-    "status": "Open",
-    "depends": [],
-    "description": "No tests for cmpfn.norm / strip_c_data / fix_align; isolation test hides stderr and leaks /private/tmp dirs.",
-    "category": "Test coverage",
-    "value_gain": "Med: protects the MATCH decision",
-    "origin": "Review 2026-10-27 tools/* helpers",
-    "severity": "Suggestion",
-    "note": ""
-   },
-   {
     "id": "TD-027",
     "order": 73,
     "phase": "B3",
@@ -213,21 +198,6 @@
     "value_gain": "Med: fewer wrong m2c liveness assumptions",
     "origin": "Review 2026-10-27 asset/RE tools",
     "severity": "Warning",
-    "note": ""
-   },
-   {
-    "id": "TD-081",
-    "order": 79,
-    "phase": "B3",
-    "title": "tools/tucmp.py:26, tools/cmpfn.py",
-    "size": "S",
-    "status": "Open",
-    "depends": [],
-    "description": "tucmp exec's a text slice of cmpfn.py for `norm`. Move norm/REGS to an importable module.",
-    "category": "Maintainability",
-    "value_gain": "Med: one scoring rule, no fragile coupling",
-    "origin": "Review 2026-10-27 tools/* helpers",
-    "severity": "Suggestion",
     "note": ""
    },
    {
@@ -455,11 +425,13 @@
    "TD-078",
    "TD-079",
    "TD-080",
+   "TD-081",
    "TD-082",
    "TD-083",
    "TD-084",
    "TD-085",
    "TD-086",
+   "TD-087",
    "TD-089",
    "TD-090",
    "TD-091",

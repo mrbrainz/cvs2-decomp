@@ -802,9 +802,21 @@ python3 tools/test_match_isolation.py
 The test runs two real concurrent jobs, checks separate run directories and both
 smoke results, and hashes every file under src/include/config/asm/expected/build
 before and after. It also forces clang context preprocessing to fail and requires
-an immediate nonzero exit with zero candidates. It retains its fixture and runs
-under /private/tmp for inspection. Verified 2026-10-27: 38,210 protected files
-unchanged; ADNS_Initialize diff=6, ioctl provisional MATCH; TU ioctl MATCH.
+an immediate nonzero exit with zero candidates. Worker stdout and stderr are
+included in failure diagnostics. The fixture and all workers live under one owned
+/private/tmp directory, cleaned on success or failure by default. Pass
+`--keep-scratch` to retain evidence for inspection; the retained path is printed.
+Verified 2026-10-29: 32,869 protected files unchanged, separate worker runs,
+mandatory smoke MATCH and broken-context stop; owned fixture cleanup confirmed.
+
+`cmpfn.py` and `tucmp.py` import normalization and diff handling from
+`tools/match_normalize.py`; no source-text execution is used. The rules still
+normalize relocations, branch destinations and instruction aliases, and reject
+empty input disassembly. These remain provisional comparisons; full-ELF byte
+equality is the integration gate. Offline fixtures run with
+`python3 tools/test_cmpfn.py` (normalization, data-section stripping and ELF
+alignment) and `python3 tools/test_match_isolation_contract.py` (diagnostics,
+ownership boundary and fixture cleanup). Fixtures contain synthetic data only.
 
 
 R18: `run` and queue-free `try` accept `--max-openai-usd N` (finite,
