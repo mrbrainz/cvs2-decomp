@@ -402,7 +402,7 @@ s32 cmd_kaiten_ck_00247CE0(s32);
 s32 cmd_kuretu_ck(s32);
 s32 cmd_provoke_ck_00248090(s32);
 s32 cmd_sippu_ck_00247E90(s32);
-s32 cmd_sp_bousou_ck(s32);
+s32 cmd_sp_bousou_ck(s32 arg0);
 s32 cmd_sp_sinku_ck();
 void pl27_special_ck();
 void pl27_special_ck(s32 arg0) {
@@ -413,7 +413,22 @@ void pl27_special_ck(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl27", cmd_sp_sinku_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl27", cmd_sp_bousou_ck);
+s32 cmd_sp_bousou_ck(s32 arg0) {
+    s8 *temp_s0;
+
+    temp_s0 = (void *) (arg0 + 0x2F0);
+    if (cmd_2363214p_check((PLW *) arg0, temp_s0) == 1) {
+        if ((super_ck((PLW *) arg0) == 1) && (super_ok_ck((PLW *) arg0) == 1)) {
+            pl_super_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 6;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            combo_punch((PLW *) arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl27", cmd_kaiten_ck_00247CE0);
 

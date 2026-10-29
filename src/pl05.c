@@ -261,7 +261,7 @@ s32 com_terepo(s32);
 s32 com_terepo0(s32);
 s32 com_terepo0_f(s32);
 s32 com_terepo_f(s32);
-s32 com_volkeino(s32);
+s32 com_volkeino(s32 arg0);
 void pl05_special_ck();
 void pl05_special_ck(s32 arg0) {
     if ((com_tenpest() == 0) && (com_ground(arg0) == 0) && (com_volkeino(arg0) == 0) && (com_terepo(arg0) == 0) && (com_terepo_f(arg0) == 0) && (com_terepo0(arg0) == 0) && (com_terepo0_f(arg0) == 0) && (com_flame(arg0) == 0) && (com_blast(arg0) == 0) && (com_fire(arg0) == 0) && (com_provoke_001D2B40(arg0) == 0)) {
@@ -307,7 +307,23 @@ s32 com_ground(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl05", com_tenpest);
 
-INCLUDE_ASM("asm/nonmatchings/pl05", com_volkeino);
+M2C_UNK combo_kick(s32, s32);
+s32 com_volkeino(s32 arg0) {
+    s32 temp_s1;
+
+    temp_s1 = arg0 + 0x310;
+    if (cmd_236236k_check(arg0, temp_s1) == 1) {
+        if ((super_ck((PLW *) arg0) == 1) && (M2C_FIELD((PLW *) arg0, u8 *, 0x1D6) == 0) && (super_ok_ck((PLW *) arg0) == 1)) {
+            pl_super_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 0xA;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            combo_kick(arg0, temp_s1);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl05", com_terepo);
 
