@@ -1025,5 +1025,23 @@
   "description": "s95 compared Codex (unpinned; config default gpt-6.1-sol/low, logged as codex-default) with Claude Sonnet: Codex 9/12 MATCH at ~7x input tokens. Run two paired arms on the same frozen, value-ranked game-code target set (no LIB TUs), same attempts and prompts: (A) gpt-6.1-sol effort low vs claude-opus-5-5 --effort low; (B) GPT Terra (exact CLI model id UNVERIFIED, confirm before run) vs claude-sonnet (default effort, recorded). Prerequisite: add pinned backends (codex -m MODEL, claude --model/--effort) and log the effective model/effort per attempt. Fresh targets per arm or reset drafts so no arm inherits another's work. Needs explicit user approval of target count and Claude $ cap; Codex cost is ChatGPT-plan usage (unknown $).",
   "done_when": "Both arms run on identical targets; report per backend: MATCH rate, integrated matches, calls, input/cache/output tokens, $ (or plan usage), wall time, matches/hour; effective model ids verified from CLI output; results in HISTORY and docs/parallel-matching.md routing notes.",
   "note": "2026-10-29 s97: requested by user after confirming Codex default model is gpt-6.1-sol/low. Run after the R65 sweep releases the Match row. 2026-10-29 s97: Done. Same 12 targets/arm, 2 attempts, scratch-only try. A: gpt-6.1-sol 6/12 (371k in) vs claude-opus-5-5 low 3/12 ($0.57, 56k in). B: gpt-6.1-terra 9/12 (420k in) vs claude-sonnet-5-5 low 9/12 ($0.29, 40k in). Opus 5.5 needs Claude CLI >=2.1.280. Details HISTORY s97."
+ },
+ {
+  "id": "R75",
+  "order": 74,
+  "phase": "P2",
+  "title": "Integration: auto-fix m2c-dropped first-call argument in && chains",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/automatch.py",
+   "tools/matching.py",
+   "docs/matching-near-miss.md"
+  ],
+  "description": "Seven s97 MATCHes (pl00 cmd_sp_senpu_ck, pl02 com_houyoku, pl04 com_f_atmic, pl06 com_o_musou, pl0c_1E9D90 cmd_rsb_ck, pl13 com_sp_ryuko_ck, pl0a cmd_psyco) were rejected with 'draft signature clashes'. Matched callers declare `s32 X();` and call `X() == 0` first in a chain where siblings pass arg0. Fix applied by hand: pass arg0, cast to the draft's parameter type ((PLW *) or plain). Build stayed byte-identical each time. Teach _apply_one to rewrite such zero-arg calls to the draft's parameter type, gated by the build.",
+  "done_when": "Integration applies the rewrite automatically for zero-arg caller clashes; test covers PLW* and int parameters; INCLUDE_ASM unchanged by the rule alone.",
+  "note": "2026-10-29 s97: found while integrating s97 twin and R74 MATCHes. 2026-10-29 s97: Done. automatch.restore_chain_arg (tests for PLW * and int params, lone calls untouched); replay of pre-fix pl02 with the s97 draft reproduces the hand fix."
  }
 ];

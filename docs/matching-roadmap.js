@@ -379,24 +379,6 @@
     "note": "2026-10-29 s97: requested by user while the s97 permuter ran alongside the twin sweep."
    },
    {
-    "id": "R75",
-    "order": 74,
-    "phase": "P2",
-    "title": "Integration: auto-fix m2c-dropped first-call argument in && chains",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/automatch.py",
-     "tools/matching.py",
-     "docs/matching-near-miss.md"
-    ],
-    "description": "Seven s97 MATCHes (pl00 cmd_sp_senpu_ck, pl02 com_houyoku, pl04 com_f_atmic, pl06 com_o_musou, pl0c_1E9D90 cmd_rsb_ck, pl13 com_sp_ryuko_ck, pl0a cmd_psyco) were rejected with 'draft signature clashes'. Matched callers declare `s32 X();` and call `X() == 0` first in a chain where siblings pass arg0. Fix applied by hand: pass arg0, cast to the draft's parameter type ((PLW *) or plain). Build stayed byte-identical each time. Teach _apply_one to rewrite such zero-arg calls to the draft's parameter type, gated by the build.",
-    "done_when": "Integration applies the rewrite automatically for zero-arg caller clashes; test covers PLW* and int parameters; INCLUDE_ASM unchanged by the rule alone.",
-    "note": "2026-10-29 s97: found while integrating s97 twin and R74 MATCHes."
-   },
-   {
     "id": "R76",
     "order": 75,
     "phase": "P2",
@@ -471,7 +453,8 @@
    "R62",
    "R63",
    "R64",
-   "R74"
+   "R74",
+   "R75"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"
