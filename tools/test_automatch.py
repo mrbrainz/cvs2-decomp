@@ -36,6 +36,37 @@ class PrototypeHoisting(unittest.TestCase):
         self.assertLess(result.index('void callee('), result.index('void target('))
         self.assertNotIn('void callee();', result)
 
+    def apply(self, source, draft):
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, 'target.c').write_text(draft)
+            with patch.object(am, 'OUT', d):
+                return am._apply_one(source, 'tu', 'target')
+
+    def test_apply_casts_word_callers_to_draft_pointer_parameter(self):
+        # R63 (s96 pl02/com_spin_k): TU said s32 target(s32); the matched draft takes PLW *.
+        source = ('#include "common.h"\n#include "plw.h"\ns32 target(s32);\n'
+                  's32 caller(s32 arg0) {\n    if ((other(arg0) == 0) && (target(arg0) == 0)) {\n'
+                  '        target(arg0 + 4);\n    }\n    return target(arg0);\n}\n'
+                  'INCLUDE_ASM("asm/nonmatchings/tu", target);\n')
+        result = self.apply(source, 's32 target(PLW *arg0) {\n    return arg0 != 0;\n}\n')
+        self.assertIn('s32 target(PLW *arg0);\n', result)
+        self.assertIn('(other(arg0) == 0) && (target((PLW *) arg0) == 0)', result)
+        self.assertIn('target((PLW *)(arg0 + 4));', result)
+        self.assertIn('return target((PLW *) arg0);', result)
+        self.assertIn('s32 target(PLW *arg0) {\n    return arg0 != 0;', result)  # draft untouched
+
+    def test_apply_casts_only_word_pointer_pairs(self):
+        source = ('#include "common.h"\n#include "plw.h"\nvoid target(s32, s32, s16);\n'
+                  'void caller(s32 a, PLW *b) {\n    target(a, a, a);\n}\n'
+                  'INCLUDE_ASM("asm/nonmatchings/tu", target);\n')
+        result = self.apply(source, 'void target(s32 a, void *b, s8 c) {\n}\n')
+        self.assertIn('    target(a, (void *) a, a);\n', result)  # s16 -> s8 is narrow: no cast
+
+    def test_split_args_and_param_type(self):
+        self.assertEqual(am.split_args('f(a, b), c[1, 2], d'), ['f(a, b)', ' c[1, 2]', ' d'])
+        self.assertEqual([am.param_type(p) for p in ('PLW *arg0', 's32', 'unsigned int x', 'void *')],
+                         ['PLW *', 's32', 'unsigned int', 'void *'])
+
     def test_apply_keeps_whole_struct_blocks(self):
         source = ('#include "common.h"\n#include "plw.h"\n'
                   'struct Old { int a; };\n'

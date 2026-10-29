@@ -1721,6 +1721,70 @@ def hoist_callee_prototypes(source, fn, body):
     return source[:slot.start()] + moved + source[slot.start():]
 
 
+WORD_TYPES = {"s32", "u32", "int", "unsigned int", "long", "unsigned long"}
+
+
+def split_args(text):
+    """Top-level comma split of a call/parameter list."""
+    out, depth, cur = [], 0, ""
+    for ch in text:
+        depth += ch in "([{"
+        depth -= ch in ")]}"
+        if ch == "," and depth == 0:
+            out.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    return out + [cur] if cur.strip() else out
+
+
+def param_type(p):
+    """Parameter type without its name: "PLW *arg0" -> "PLW *", "s32" -> "s32"."""
+    p = " ".join(p.split())
+    if p in WORD_TYPES or not re.search(r"[\w*]\s+\w+$|\*\s*\w+$", p):
+        return p
+    t = re.sub(r"\s*\b\w+$", "", p).strip()
+    return t if t not in ("unsigned", "signed") else p  # "unsigned x": the name was the type
+
+
+def cast_call_args(src, fn, old_params, signature, body):
+    """R63 (s96): the TU prototype now takes the draft's parameter types. Existing
+    callers outside the draft passed the old ones; cast word<->pointer arguments
+    so MWCC accepts them. Both are one 32-bit register, so caller codegen is
+    unchanged; narrower types are left alone (the build still checks)."""
+    new_params = re.search(r"\((.*)\)", signature, re.S).group(1)
+    olds, news = [param_type(p) for p in split_args(old_params)], [param_type(p) for p in split_args(new_params)]
+    if len(olds) != len(news):
+        return src
+    casts = {}
+    for i, (o, n) in enumerate(zip(olds, news)):
+        if o != n and ("*" in n) != ("*" in o) and ("*" in o or o in WORD_TYPES) and ("*" in n or n in WORD_TYPES):
+            casts[i] = n
+    if not casts:
+        return src
+    at = src.index(body)
+    out, pos = [], 0
+    for call in re.finditer(rf"(?<![\w.>]){fn}\s*\(", src):
+        start = call.end()
+        line = src[src.rfind("\n", 0, call.start()) + 1:call.start()]
+        if at <= call.start() < at + len(body) or re.match(r"^[A-Za-z_][\w \t*]*$", line) and not re.search(r"\b(return|if|while|else)\b", line):
+            continue  # the draft itself, or a declaration/definition
+        depth, end = 1, start
+        while depth and end < len(src):
+            depth += {"(": 1, ")": -1}.get(src[end], 0)
+            end += 1
+        args = split_args(src[start:end - 1])
+        if len(args) != len(news):
+            continue
+        for i, t in casts.items():
+            a = args[i].strip()
+            cast = f"({t}) {a}" if re.fullmatch(r"[\w.>\-\[\]]+", a) else f"({t})({a})"
+            args[i] = (" " if i else "") + cast
+        out.append(src[pos:start] + ",".join(args) + ")")
+        pos = end
+    return "".join(out) + src[pos:]
+
+
 def _apply_one(s, tu, fn):
     """Return new TU source with fn's draft in place of its INCLUDE_ASM (or None)."""
     c = open(f"{OUT}/{fn}.c").read().replace(HDR, "")
@@ -1832,7 +1896,10 @@ def _apply_one(s, tu, fn):
     new = re.sub(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\(\s*\)\s*;$", lambda _: proto, new, flags=re.M)
     # Use the definition signature: an unprototyped declaration conflicts with
     # narrow parameters under MWCC default argument promotions.
+    old = re.search(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\(([^\n;{{}}()]+)\)\s*;$", new, re.M)
     new = re.sub(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\([^\n;{{}}()]+\)\s*;$", lambda _: proto, new, flags=re.M)
+    if old:
+        new = cast_call_args(new, fn, old.group(1), m.group(0), body.rstrip())
     decl = re.search(rf"^[A-Za-z_][^\n;{{}}=]*\b{fn}\s*\([^\n;{{}}]*\)\s*;", new, re.M)
     if decl and decl.start() > new.index(body.rstrip()):
         decl = None
