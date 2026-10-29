@@ -16,6 +16,10 @@ class MigrateTests(unittest.TestCase):
             self.assertTrue(path.is_symlink()); self.assertEqual(path.read_text(),'OK')
             self.assertEqual(result['bytes_reclaimed'],0)
             self.assertTrue((Path(result['run'])/'path-map.json').exists())
+            summary=(Path(result['run'])/'summary.md').read_text()
+            self.assertIn('try/s1_done.log',summary)
+            self.assertIn('zero bytes reclaimed',summary)
+            self.assertIn('UNVERIFIED',summary)
 
     def test_changed_or_unknown_rejected(self):
         with tempfile.TemporaryDirectory() as d, patch.object(inv,'processes',return_value={'known':True,'matching_pids':[]}):

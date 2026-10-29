@@ -59,6 +59,12 @@ def apply(p):
         runs.atomic_json(run/'path-map.json',mapping)
         if inv.digest(src)!=row['sha256']: raise ValueError('compatibility reference failed')
     runs.finish(run,outcome={'imported':len(mapping),'bytes_reclaimed':0})
+    (run/'summary.md').write_text(
+        f'# {p["topic"]}\n\nStatus: completed legacy import.\n\n'
+        'Reviewed historical validation logs; original source revision UNVERIFIED.\n'
+        'Organization only: zero bytes reclaimed. Original paths remain compatibility symlinks.\n'
+        'See path-map.json for SHA-256 hashes.\n\n'
+        + '\n'.join(f'- `try/{r["old"]}` → `try/{r["new"]}`' for r in mapping) + '\n')
     return dict(run=str(run),path_map=mapping,bytes_reclaimed=0)
 
 
