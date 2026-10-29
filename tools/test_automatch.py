@@ -158,5 +158,28 @@ class GuardSwitch(unittest.TestCase):
                       '            return;\n        }', result)
 
 
+
+class CommandSharedReturn(unittest.TestCase):
+    def test_command_success_and_failure_share_outer_return(self):
+        # R72: pl00 fire_hadou/syoryu and pl0a warp_CL match this existing rule.
+        for guard in ('', '        if (buttons() != 1) {\n            return 0;\n        }\n'):
+            with self.subTest(early_button_guard=bool(guard)):
+                code = ('s32 command(s32 wk) {\n    if (input(wk) == 1) {\n' + guard +
+                        '        if (allowed(wk) == 1) {\n            set(wk);\n'
+                        '            return 1;\n        }\n        return 0;\n'
+                        '    }\n    return 0;\n}\n')
+                expected = code.replace('        return 0;\n    }\n    return 0;',
+                                        '    }\n    return 0;')
+                result = am.drop_dup_ret(code)
+                self.assertEqual(result, expected)
+                self.assertIsNone(am.drop_dup_ret(result))
+
+    def test_different_failure_value_and_intervening_statement_stay(self):
+        for tail in ('    return -1;', '    cleanup();\n    return 0;'):
+            code = ('s32 command(s32 wk) {\n    if (input(wk)) {\n'
+                    '        return 0;\n    }\n' + tail + '\n}\n')
+            self.assertIsNone(am.drop_dup_ret(code))
+
+
 if __name__ == '__main__':
     unittest.main()
