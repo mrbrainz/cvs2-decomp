@@ -5,7 +5,7 @@
  "data": {
   "title": "Tech debt register",
   "updated": "2026-10-29",
-  "baseline": "71 done of 94",
+  "baseline": "72 done of 94",
   "sizes": {
    "XS": "under 1 hour",
    "S": "half a day",
@@ -64,21 +64,6 @@
     "origin": "Review 2026-10-27 automatch",
     "severity": "Nitpick",
     "note": ""
-   },
-   {
-    "id": "TD-006",
-    "order": 69,
-    "phase": "B3",
-    "title": "tools/test_automatch.py",
-    "size": "S",
-    "status": "In progress",
-    "depends": [],
-    "description": "Extend the existing prototype/splice and transformation regression suite with isolated prototypes fixtures, fixup, cast_repair, default_else_block, ne_chain_switch, trim_call_args, and mocked compiler-score parsing/retry coverage.",
-    "category": "Test coverage",
-    "value_gain": "High: catches silent pipeline regressions early",
-    "origin": "Review 2026-10-27 automatch",
-    "severity": "Suggestion",
-    "note": "2026-10-29 s108 Codex: 17 existing tests reconciled; implementing missing offline coverage without production behavior changes."
    },
    {
     "id": "TD-019",
@@ -268,7 +253,7 @@
     "size": "S",
     "status": "Open",
     "depends": [],
-    "description": "Type\u2192size map repeated in ~5 places with slight differences. One constant, keeping each site's accepted types.",
+    "description": "Type→size map repeated in ~5 places with slight differences. One constant, keeping each site's accepted types.",
     "category": "Redundancy",
     "value_gain": "Low: one place to change",
     "origin": "Review 2026-10-27 automatch",
@@ -283,7 +268,7 @@
     "size": "S",
     "status": "Open",
     "depends": [],
-    "description": "Dense one-line command branches \u2192 `cmd_*` functions; unlink the temp file on failed write.",
+    "description": "Dense one-line command branches → `cmd_*` functions; unlink the temp file on failed write.",
     "category": "Maintainability",
     "value_gain": "Low: readability, testability",
     "origin": "Review 2026-10-27 tools/matching.py",
@@ -368,6 +353,7 @@
    "TD-002",
    "TD-003",
    "TD-005",
+   "TD-006",
    "TD-007",
    "TD-009",
    "TD-013",

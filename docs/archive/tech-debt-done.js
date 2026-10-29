@@ -991,6 +991,21 @@
   "note": "08d1224"
  },
  {
+  "id": "TD-006",
+  "order": 69,
+  "phase": "B3",
+  "title": "tools/test_automatch.py",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "description": "Extend the existing prototype/splice and transformation regression suite with isolated prototypes fixtures, fixup, cast_repair, default_else_block, ne_chain_switch, trim_call_args, and mocked compiler-score parsing/retry coverage.",
+  "category": "Test coverage",
+  "value_gain": "High: catches silent pipeline regressions early",
+  "origin": "Review 2026-10-27 automatch",
+  "severity": "Suggestion",
+  "note": "2026-10-29 s108 Codex: completed in df8cf4b. Added 26 offline tests (43 total automatch): isolated prototype discovery/typedef precedence, fixup widths/globals/macros and rejected decompilation, compiler-diagnostic cast repair, nested if/default and sorted switch transforms with rejection cases, prototype/map-driven argument trimming, and score parsing/repair bounds. Existing 17 integration/transform tests retained. All 158 automatch/scorer/isolation-contract/queue/daemon regressions passed; real ge/restore_groove_work2 full-TU comparison unchanged (diff=4), ninja up-to-date, explicit executable byte equality and coverage --check passed. INCLUDE_ASM 6415 -> 6415; production behavior unchanged; no model/API calls. Evidence try/s108_td006/."
+ },
+ {
   "id": "TD-087",
   "order": 72,
   "phase": "B3",
