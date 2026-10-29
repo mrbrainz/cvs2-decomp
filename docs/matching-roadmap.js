@@ -234,6 +234,24 @@
     "description": "s97: Claude CLI 2.1.236 rejected claude-opus-5-5 (is_error true, terminal_reason api_error); daemon logged 24 attempts as rejected 'no ```c block' with zero tokens. Treat is_error / empty modelUsage as a backend error that stops the run (or skips the backend) and logs the message.",
     "done_when": "Test with a fake CLI returning is_error: run stops with the API error text; attempts.jsonl marks it as an error, not a rejected draft.",
     "note": "2026-10-29 s97: found while integrating s97 twin and R74 MATCHes."
+   },
+   {
+    "id": "R78",
+    "order": 78,
+    "phase": "P6",
+    "size": "S",
+    "status": "In progress",
+    "depends": [
+     "R64"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/matching-near-miss.md",
+     "docs/parallel-matching.md"
+    ],
+    "title": "Six retained game-code near misses",
+    "description": "Compiler-only investigation of fog_set_stage, ratio_sel_team_check, CS_PauseMove040, read012, restore_groove_work2 and pl01_sp30. No model calls, library work, shared inputs or broad permutation.",
+    "done_when": "Recompile all six retained drafts, test specific source/prototype hypotheses, integrate verified matches and document unresolved differences; full-TU scoring, byte equality and coverage pass."
    }
   ],
   "completed_ids": [
