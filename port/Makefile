@@ -36,7 +36,7 @@ report: $(BUILD)/libport_shims.a
 
 # Host unit tests for the real shims (flib math in test_host_math; AFS reads, memory-card round-trip, pad, fileio).
 # PORT_REAL_DISC=../disc/PS2 also checks an entry of the real AFS01.AFS.
-test: $(BUILD)/test_host_io $(BUILD)/test_host_math $(BUILD)/test_host_pad $(BUILD)/test_host_gfx $(BUILD)/test_host_asset $(BUILD)/test_host_ss $(BUILD)/test_host_motion $(BUILD)/test_host_clay $(BUILD)/test_host_snd
+test: $(BUILD)/test_host_io $(BUILD)/test_host_math $(BUILD)/test_host_pad $(BUILD)/test_host_gfx $(BUILD)/test_host_asset $(BUILD)/test_host_ss $(BUILD)/test_host_motion $(BUILD)/test_host_clay $(BUILD)/test_host_snd $(BUILD)/test_host_parse
 	./$(BUILD)/test_host_io
 	./$(BUILD)/test_host_math
 	./$(BUILD)/test_host_pad
@@ -45,6 +45,7 @@ test: $(BUILD)/test_host_io $(BUILD)/test_host_math $(BUILD)/test_host_pad $(BUI
 	./$(BUILD)/test_host_motion
 	./$(BUILD)/test_host_clay
 	./$(BUILD)/test_host_snd
+	./$(BUILD)/test_host_parse
 	$(PY) tools/gen_asset_fixtures.py $(BUILD)/fixtures
 	./$(BUILD)/test_host_asset $(BUILD)/fixtures
 
@@ -52,6 +53,13 @@ $(BUILD)/test_host_io: tests/test_host_io.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
 
 $(BUILD)/test_host_snd: tests/test_host_snd.c $(BUILD)/libport_shims.a
+	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
+
+# Malformed AFS/PTX/pack input and memory-card ".." paths (TD-027).
+parsetest: $(BUILD)/test_host_parse
+	./$(BUILD)/test_host_parse
+
+$(BUILD)/test_host_parse: tests/test_host_parse.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
 
 $(BUILD)/test_host_pad: tests/test_host_pad.c $(BUILD)/libport_shims.a
@@ -117,7 +125,7 @@ clean:
 	rm -rf $(BUILD)
 
 .SECONDARY:
-.PHONY: nativeall all report stubs test claytest smoke spritetest motiontest sndtest setest clean
+.PHONY: nativeall all report stubs test parsetest claytest smoke spritetest motiontest sndtest setest clean
 
 # Native game slice (64-bit host, real data): src/dm.c damage/reaction/guard path and pl_266FC0's dm_rate_set
 # on the ELF's atck_level_tbl, dm_bound_tbl and dm_vector_tbl.

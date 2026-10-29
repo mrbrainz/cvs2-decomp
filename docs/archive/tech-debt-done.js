@@ -1153,6 +1153,22 @@
   "origin": "Review 2026-10-27 tools/* helpers (raised as Suggestion; value Med: protects the MATCH decision)"
  },
  {
+  "id": "TD-027",
+  "order": 73,
+  "phase": "B4",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "",
+  "read": [],
+  "title": "port/Makefile, port/shims/",
+  "description": "Add a parser test target with truncated or malformed AFS/PTX/pack buffers and `mc_path` `..` cases.",
+  "done_when": "",
+  "note": "2026-10-29: new port/tests/test_host_parse.c and make -C port parsetest (also in make test): AFS shorter than header, bad magic, count beyond table, fid -1/1000, entry past EOF (opens, reads zero-filled, stat not READEND); PTX huge count, pixel size past buffer, CLUT size wrap, 7-byte buffer; port_pack_vag short buffer, header/body offsets outside, wrapping header length, null pack; memory card ../ from a subdirectory, /../../DIR/../../, and chdir ../../.. all stay under save/mc0. No parser bug found: existing bounds checks held. make -C port test passes all 10 suites.",
+  "category": "Test coverage",
+  "origin": "Review 2026-10-27 port/shims/ (raised as Suggestion; value Med: locks in the fixes above)"
+ },
+ {
   "id": "TD-063",
   "order": 78,
   "phase": "B4",

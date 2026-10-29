@@ -45,22 +45,6 @@
   ],
   "activities": [
    {
-    "id": "TD-027",
-    "order": 73,
-    "phase": "B4",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "",
-    "read": [],
-    "title": "port/Makefile, port/shims/",
-    "description": "Add a parser test target with truncated or malformed AFS/PTX/pack buffers and `mc_path` `..` cases.",
-    "done_when": "",
-    "note": "",
-    "category": "Test coverage",
-    "origin": "Review 2026-10-27 port/shims/ (raised as Suggestion; value Med: locks in the fixes above)"
-   },
-   {
     "id": "TD-055",
     "order": 74,
     "phase": "B5",
@@ -289,6 +273,7 @@
    "TD-024",
    "TD-025",
    "TD-026",
+   "TD-027",
    "TD-028",
    "TD-029",
    "TD-030",
