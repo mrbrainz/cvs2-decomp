@@ -138,7 +138,7 @@ class Queue:
                 task['history'].append({'event': 'excluded', 'time': now(), 'reason': reason})
 
     def claim(self, owner, supervisor=False, retry_reason='', evidence=None, prefer_tu=None, supervisor_run=None,
-              targets=None):
+              targets=None, retry_submitted=False):
         shared = matching_inputs() if supervisor else None
         with self.state() as s:
             self.exclude(s)
@@ -148,6 +148,8 @@ class Queue:
             for target, task in rows:
                 if targets and target not in targets:
                     continue
+                if retry_submitted and not supervisor and task['status'] == 'submitted' and task.get('result') != 'MATCH':
+                    retry_seed(task)
                 if task['status'] == 'available':
                     if supervisor:
                         fingerprint = target_inputs(target, shared)
@@ -166,6 +168,10 @@ class Queue:
                                 claimed=now(), heartbeat=now(), phase=None)
                     task['history'].append({'event': 'claimed', 'owner': owner, 'time': now()})
                     return {'target': target, **task}
+        if targets:
+            # R53: an exact target that exists is not an empty queue; say why it was skipped.
+            raise ValueError('target not available: ' + '; '.join(
+                f"{t}: {skip_reason(s['tasks'][t])}" if t in s['tasks'] else f'{t}: not seeded' for t in targets))
         raise ValueError('no available tasks; seed more work or inspect blocked attempts')
 
     def owned(self, s, target, owner, token):
@@ -173,6 +179,37 @@ class Queue:
         if task.get('owner') != owner or task.get('token') != token:
             raise ValueError('claim owner/token mismatch')
         return task
+
+
+def diff_score(result):
+    """'MATCH' -> 0, 'diff=N' -> N, anything else None."""
+    if result == 'MATCH':
+        return 0
+    m = re.fullmatch(r'diff=(\d+)', str(result or ''))
+    return int(m.group(1)) if m else None
+
+
+def skip_reason(task):
+    status = task['status']
+    if status == 'submitted' and task.get('result') != 'MATCH':
+        return f"already submitted ({task.get('result')}); use --retry-submitted"
+    if status in ('claimed', 'running'):
+        return f"{status} by {task.get('owner')}"
+    return status + (f" ({task['result']})" if task.get('result') else '')
+
+
+def retry_seed(task):
+    """R52: return a submitted non-MATCH task to available, keeping the best draft so far as seed."""
+    try:
+        draft = json.loads(Path(task['manifest']).read_text())['candidates'][0]['draft_path']
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        draft = None
+    score, seed = diff_score(task.get('result')), task.get('seed') or {}
+    if draft and Path(draft).is_file() and score is not None and (seed.get('score') is None or score <= seed['score']):
+        seed = {'draft': draft, 'score': score}
+    task['history'].append({'event': 'retry submitted', 'time': now(), 'seed': seed or None,
+                            'previous': {k: v for k, v in task.items() if k != 'history'}})
+    task.update(status='available', owner=None, token=None, worker_pid=None, phase=None, seed=seed or None)
 
 
 def default_queue():
@@ -412,9 +449,17 @@ def integrate_batch(q, a):
                 # before the gates so a stale candidate skips the build.
                 log = logdir / (tu + '.' + fn + '.rescore.log')
                 with log.open('w') as out:
-                    command([sys.executable, 'tools/tucmp.py', tu, fn, str(draft), '--base', revision()],
-                            stdout=out, stderr=subprocess.STDOUT)
-                if not log.read_text().rstrip().endswith(target + ': MATCH'):
+                    try:  # tucmp exits 1 on compile errors; the log says why
+                        command([sys.executable, 'tools/tucmp.py', tu, fn, str(draft), '--base', revision()],
+                                stdout=out, stderr=subprocess.STDOUT)
+                    except subprocess.CalledProcessError:
+                        pass
+                text = log.read_text()
+                if not text.rstrip().endswith(target + ': MATCH'):
+                    if 'does not match' in text:
+                        # R56 (s94 cmd_sippu_ck): a TU prototype/call with other parameters, not the batch.
+                        raise ValueError('re-score compile: draft signature clashes with an existing '
+                                         'declaration or call in the TU; fix the caller first; see ' + str(log))
                     raise ValueError('re-score is not MATCH against current source; see ' + str(log))
                 drafts[target] = draft
             except (ValueError, KeyError, subprocess.CalledProcessError) as exc:
@@ -529,6 +574,8 @@ def main():
     p.add_argument('--prefer-tu', help='prefer related available targets, retaining atomic claims')
     p.add_argument('--supervisor-run', help='also permit at most one assignment per target within this run')
     p.add_argument('--target', action='append', help='restrict claims to these exact targets (repeatable)')
+    p.add_argument('--retry-submitted', action='store_true',
+                   help='R52: also claim submitted non-MATCH targets; best draft kept as seed')
     for name in ['run', 'heartbeat', 'phase']:
         p = sub.add_parser(name); p.add_argument('target'); p.add_argument('--owner', required=True); p.add_argument('--token', required=True)
         if name == 'phase':
@@ -587,7 +634,7 @@ def main():
     elif a.cmd == 'claim':
         if not re.fullmatch(r'[A-Za-z0-9_-]+', a.owner): raise ValueError('use an alphanumeric/hyphen/underscore owner')
         print(json.dumps(q.claim(a.owner, a.supervisor, a.retry_reason, a.evidence, a.prefer_tu,
-                                 a.supervisor_run, a.target), indent=2))
+                                 a.supervisor_run, a.target, a.retry_submitted), indent=2))
     elif a.cmd == 'phase':
         set_phase(q, a.target, a.owner, a.token, json.loads(a.value))
     elif a.cmd == 'heartbeat':

@@ -200,6 +200,80 @@ class QueueTests(unittest.TestCase):
         with self.q.state() as s:
             self.assertEqual([s['tasks'][t]['status'] for t in targets], ['verified'] * 3 + ['rejected'])
 
+    def batch_fixture(self, text, targets):
+        root = Path(self.temp.name) / 'repo'
+        (root / 'src').mkdir(parents=True)
+        (root / 'CONTEXT.md').write_text('| Match | Matching / automatch | paths | – | free |\n')
+        (root / 'src/a.c').write_text(text)
+        self.q.add(targets)
+        for t in targets:
+            draft = root / (t.replace('/', '_') + '.c'); draft.write_text('x')
+            manifest = root / (t.replace('/', '_') + '.json')
+            manifest.write_text(json.dumps({'candidates': [{'draft_path': str(draft)}]}))
+            with self.q.state() as s:
+                s['tasks'][t].update(status='submitted', result='MATCH', manifest=str(manifest),
+                                     draft_sha256=hashlib.sha256(b'x').hexdigest())
+        apply = lambda text, tu, fn: text.replace(f'INCLUDE_ASM("x", {fn});', f's32 {fn}(s32 a) {{}}')
+        return root, SimpleNamespace(_fn_tables=lambda *x: [], _apply_one=apply)
+
+    def test_batch_integrates_two_same_tu_matches(self):
+        # R56: both pl01-style siblings rescore against one base and land in one build.
+        targets = ['a/f', 'a/g']
+        root, fake = self.batch_fixture('INCLUDE_ASM("x", f);\nINCLUDE_ASM("x", g);\n', targets)
+        def cmd(args, **kw):
+            if 'tools/tucmp.py' in args: kw['stdout'].write(f'{args[2]}/{args[3]}: MATCH\n')
+            return subprocess.CompletedProcess(args, 0)
+        with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'), patch.object(m, 'revision', return_value='abc'), patch.object(m, 'command', side_effect=cmd), patch.dict('sys.modules', automatch=fake):
+            r = m.integrate_batch(self.q, SimpleNamespace(targets=targets, owner='codex'))
+        self.assertEqual((r['verified'], r['skipped'], r['builds']), (targets, {}, 2))
+        self.assertEqual((root / 'src/a.c').read_text(), 's32 f(s32 a) {}\ns32 g(s32 a) {}\n')
+
+    def test_batch_names_signature_clash_and_keeps_sibling(self):
+        # R56: tucmp exit 1 on a prototype clash is a named skip, not a bare CalledProcessError.
+        targets = ['a/f', 'a/g']
+        root, fake = self.batch_fixture('s32 g();\nINCLUDE_ASM("x", f);\nINCLUDE_ASM("x", g);\n', targets)
+        def cmd(args, **kw):
+            if 'tools/tucmp.py' in args:
+                if args[3] == 'g':
+                    kw['stdout'].write("#   function call 'g()' does not match\ncompile\n")
+                    raise subprocess.CalledProcessError(1, args)
+                kw['stdout'].write(f'{args[2]}/{args[3]}: MATCH\n')
+            return subprocess.CompletedProcess(args, 0)
+        with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'), patch.object(m, 'revision', return_value='abc'), patch.object(m, 'command', side_effect=cmd), patch.dict('sys.modules', automatch=fake):
+            r = m.integrate_batch(self.q, SimpleNamespace(targets=targets, owner='codex'))
+        self.assertEqual(r['verified'], ['a/f'])
+        self.assertRegex(str(r['skipped']['a/g']), 'signature clashes')
+        with self.q.state() as s: self.assertEqual(s['tasks']['a/g']['status'], 'submitted')
+
+    def test_retry_submitted_keeps_best_seed_and_history(self):
+        # R52: CPU-only run leaves diff=N submitted; a model-tier run re-claims without recover.
+        root = Path(self.temp.name)
+        self.q.add(['tu/f', 'tu/m'])
+        def submit(target, result, name):
+            draft = root / name; draft.write_text(name)
+            manifest = root / (name + '.json')
+            manifest.write_text(json.dumps({'candidates': [{'draft_path': str(draft)}]}))
+            with self.q.state() as s:
+                s['tasks'][target].update(status='submitted', result=result, manifest=str(manifest), owner='cpu')
+            return str(draft)
+        best = submit('tu/f', 'diff=3', 'a.c')
+        submit('tu/m', 'MATCH', 'm.c')
+        with self.assertRaisesRegex(ValueError, r'tu/f: already submitted \(diff=3\); use --retry-submitted'):
+            self.q.claim('model', targets=['tu/f'])
+        with self.assertRaisesRegex(ValueError, 'tu/m: submitted'):
+            self.q.claim('model', targets=['tu/m'], retry_submitted=True)  # MATCHes go to integration
+        task = self.q.claim('model', targets=['tu/f'], retry_submitted=True)
+        self.assertEqual((task['status'], task['seed']), ('claimed', {'draft': best, 'score': 3}))
+        submit('tu/f', 'diff=7', 'b.c')  # worse retry: earlier draft stays the seed
+        task = self.q.claim('model', targets=['tu/f'], retry_submitted=True)
+        self.assertEqual(task['seed'], {'draft': best, 'score': 3})
+        events = [h['event'] for h in task['history']]
+        self.assertEqual(events.count('retry submitted'), 2)
+        with self.q.state() as s:
+            s['tasks']['tu/f']['status'] = 'integrating'
+        with self.assertRaisesRegex(ValueError, 'tu/f: integrating'):
+            self.q.claim('model', targets=['tu/f'], retry_submitted=True)
+
     def test_uninitialized_local_static_skipped_before_gates(self):
         root, source, original, draft = self.integration_fixture()
         draft.write_text('s32 f(void) {\n    static s32 cnt;\n    return ++cnt;\n}\n')

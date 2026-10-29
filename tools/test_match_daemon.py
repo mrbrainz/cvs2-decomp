@@ -320,6 +320,47 @@ class CheapTierTest(unittest.TestCase):
         args = queue.call_args.args
         self.assertEqual(args[args.index('--tier') + 1], 'cheap')
 
+    def test_skip_reasons_named_per_target(self):
+        # R53: over-limit and no-draft cheap skips, and an already-submitted claim, each say why.
+        self.assertEqual(d.cheap_skip_reason('tu/f', 12, Path('d.c')), 'diff 12 > limit 8')
+        self.assertEqual(d.cheap_skip_reason('tu/f', None, None), 'no draft')
+        a = type('A', (), dict(row_owner=None, owner='owner', target='tu/f', backend='claude-opus',
+                              attempts=3, commit=False, batch=5, tier0=True, cheap_tier=True))()
+        claim = lambda *args, **kw: '{"target":"tu/f", "token":"t"}' if args[0] == 'claim' else ''
+        with patch.object(d, 'matching', side_effect=claim), \
+                patch.object(d, 'tier0', return_value=(12, Path('seed.c'), [])), patch.object(d, 'log_tier0'):
+            out = d.run_one(a, None)
+        self.assertEqual((out['tier'], out['reason']), ('cheap-skipped', 'diff 12 > limit 8'))
+        err = RuntimeError('matching.py claim: STOP: target not available: tu/f: already submitted '
+                           '(diff=3); use --retry-submitted')
+        a.accounting = d.RunAccounting()
+        with patch.object(d, 'matching', side_effect=err), patch.object(d, 'record_result') as rec:
+            with self.assertRaises(RuntimeError):
+                d.run_one(a, None)
+        reason = 'tu/f: already submitted (diff=3); use --retry-submitted'
+        self.assertEqual(rec.call_args.args[0]['reason'], reason)
+        self.assertIn('skip reasons={"tu/f": "' + reason, a.accounting.handoff(a))
+        with patch.object(d, 'run_one', side_effect=err), patch('builtins.print') as shown:
+            a.until = a.max_usd = a.usage_cmd = None; a.workers = 1; a.backends = None
+            d.execute_run(a, ['tu/f'])
+        self.assertEqual(json.loads(shown.call_args_list[0].args[0])['reason'], reason)
+
+    def test_retry_submitted_uses_better_seed(self):
+        # R52: the claim's seed (best earlier draft) beats a worse fresh tier-0 result.
+        calls = []
+        def matching(*args, **kw):
+            calls.append(args)
+            return json.dumps({'target': 'tu/f', 'token': 't', 'seed': {'draft': __file__, 'score': 2}}) \
+                if args[0] == 'claim' else ''
+        a = type('A', (), dict(row_owner=None, owner='o', target='tu/f', backend='stub', attempts=0,
+                              commit=False, batch=5, tier0=True, perm_time=0, retry_submitted=True))()
+        with patch.object(d, 'matching', side_effect=matching), patch.object(d, 'log_tier0'), \
+                patch.object(d, 'tier0', return_value=(9, Path('fresh.c'), [])), \
+                patch.object(d, 'attempt_loop', side_effect=lambda t, b, n, draft=None, log=None: (2, draft, {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0})):
+            out = d.run_one(a, None)
+        self.assertIn('--retry-submitted', calls[0])
+        self.assertEqual((out['score'], out['draft']), (2, __file__))
+
     def test_backend_budget_argument(self):
         with patch.object(d.subprocess, 'run') as run:
             run.return_value.stdout = '{"result":"", "total_cost_usd":0.01}'

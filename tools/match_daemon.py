@@ -244,6 +244,18 @@ TIER_POLICY = {'cheap': {'backend': 'claude-haiku', 'max_diff': 8,
                           'max_usd_per_call': 0.50, 'no_progress': 4}}
 
 
+def cheap_skip_reason(target, score, draft):
+    """R53: why the cheap tier did not call a model, for logs, handoff and attempt record."""
+    limit = TIER_POLICY['cheap']['max_diff']
+    if draft is None or score is None:
+        return 'no draft'
+    if score == 0:
+        return 'already MATCH'
+    if score > limit:
+        return f'diff {score} > limit {limit}'
+    return 'target-only paddub'
+
+
 def cheap_eligible(target, score, draft):
     if draft is None or score is None or not 0 < score <= TIER_POLICY['cheap']['max_diff']:
         return False
@@ -507,9 +519,11 @@ class RunAccounting:
         commits = ', '.join(sorted({o['commit'] for o in self.outs if o.get('commit')})) or 'none'
         blocked = sorted({o['openai_stop'] for o in self.outs if o.get('openai_stop')})
         uncommitted = 'verified sources for review' if statuses.get('verified') else 'not inspected'
+        reasons = {o['target']: o['reason'] for o in self.outs if o.get('reason') and o.get('target')}
+        skips = f'skip reasons={json.dumps(reasons, sort_keys=True)}; ' if reasons else ''
         return (f'- {datetime.now().date()} (Match: automatic daemon handoff; {a.owner}): '
                 f'{self.done} targets, {self.calls} model calls; stopped={self.reason}; '
-                f'statuses={json.dumps(statuses, sort_keys=True)}; dispatch blocks={blocked} (commits: {commits}). '
+                f'statuses={json.dumps(statuses, sort_keys=True)}; {skips}dispatch blocks={blocked} (commits: {commits}). '
                 f'Before → after {self.before} -> {after} INCLUDE_ASM; '
                 f'tokens in/out {shown(self.usage["tokens_in"])}/{shown(self.usage["tokens_out"])}; '
                 f'cost USD {shown(self.usage["cost_usd"])}; tests: not run by handoff. '
@@ -543,8 +557,12 @@ def run_one(a, log):
             if out.get('status') != 'submitted MATCH':
                 record_result(out, a.owner)
         except BaseException as error:
+            out = dict(target=a.target, status='skipped' if isinstance(error, RuntimeError) else 'error',
+                       reason=skip_reason(error))
+            if isinstance(error, RuntimeError):
+                record_result(out, a.owner)
             if accounting is not None:
-                accounting.result(dict(target=a.target, status='skipped' if isinstance(error, RuntimeError) else 'error'))
+                accounting.result(out)
             raise
         if accounting is not None:
             accounting.result(out)
@@ -603,7 +621,8 @@ def batch_phase(targets, owner, value, env):
 def _run_one(a, log):
     """Claim one queue target, attempt it, integrate and commit on MATCH. Returns a summary dict."""
     env = dict(os.environ, **({'MATCH_ROW_OWNER': a.row_owner} if a.row_owner else {}))
-    claim = json.loads(matching('claim', '--owner', a.owner, *(['--target', a.target] if a.target else []), env=env))
+    claim = json.loads(matching('claim', '--owner', a.owner, *(['--target', a.target] if a.target else []),
+                                *(['--retry-submitted'] if getattr(a, 'retry_submitted', False) else []), env=env))
     target, token = claim['target'], claim['token']
     # Keep the claim's heartbeat fresh through tier 0 and model calls; `matching.py run`
     # (submission) heartbeats itself, so stop before any further queue command.
@@ -622,6 +641,9 @@ def _run_one(a, log):
         score, best, notes = tier0(target, getattr(a, 'perm_time', 300)) if getattr(a, 'tier0', True) else (None, None, [])
         if getattr(a, 'tier0', True):
             log_tier0(target, a.owner, score, notes, round(time.time() - t0, 1), 'match' if score == 0 else 'fail')
+        seed = claim.get('seed') or {}
+        if seed.get('draft') and Path(seed['draft']).is_file() and (score is None or seed['score'] < score):
+            score, best = seed['score'], Path(seed['draft'])  # R52: retry keeps the best earlier draft
         if score == 0:  # full CPU match: straight to integration, no model call
             tier, usage = 'tier0', {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
         elif getattr(a, 'strong_tier', False):
@@ -653,6 +675,8 @@ def _run_one(a, log):
         record_phase(target, a.owner, token, None, env)
         PHASE.reset(phase_token)
     out = {'target': target, 'score': score, 'tier': tier, 'draft': str(best) if best else None, **usage}
+    if tier == 'cheap-skipped':
+        out['reason'] = park_reason or cheap_skip_reason(target, score, best)
     budget = getattr(a, 'openai_budget', None)
     if budget is not None:
         with budget.lock:
@@ -710,12 +734,22 @@ def _run_one(a, log):
     return out
 
 
+def skip_reason(error):
+    """R53: the queue's per-target reason (matching.py claim), not the generic empty-queue text."""
+    text = str(error)
+    for marker in ('target not available: ', 'STOP: '):
+        if marker in text:
+            text = text.split(marker, 1)[1]
+    return text.strip()[-300:]
+
+
 def record_result(out, owner):
     """Terminal outcome, not another billable attempt; batch submission is provisional."""
     import matching as m
     m.log_attempt(m.Queue(m.default_queue()), kind='result', target=out.get('target'),
                   owner=owner, run_id=out.get('run_id'), tier=out.get('tier'),
-                  outcome=out.get('status'), evidence=out.get('commit'))
+                  outcome=out.get('status'), evidence=out.get('commit'),
+                  limitations=out.get('reason') or out.get('error'))
 
 
 def flush_batch(a, outs):
@@ -894,7 +928,7 @@ def run_parallel(a, targets, log=None):
                 try:
                     out = future.result()
                 except RuntimeError as e:
-                    out = {'target': worker.target, 'status': 'skipped', 'error': str(e)[-300:]}
+                    out = {'target': worker.target, 'status': 'skipped', 'reason': skip_reason(e), 'error': str(e)[-300:]}
                 except Exception as e:
                     errors.append(e)
                     out = {'target': worker.target, 'status': 'error', 'error': str(e)[-300:]}
@@ -942,7 +976,7 @@ def execute_run(a, targets):
         try:
             out = run_one(a, log=lambda r: print(json.dumps(r), file=sys.stderr))
         except RuntimeError as e:  # e.g. target already claimed/done: skip, keep sweeping
-            out = {'target': t, 'status': 'skipped', 'error': str(e)[-300:]}
+            out = {'target': t, 'status': 'skipped', 'reason': skip_reason(e), 'error': str(e)[-300:]}
         spent += out.get('cost_usd') or 0
         done += 1
         if out.get('status') == 'submitted MATCH':
@@ -1015,6 +1049,8 @@ def main():
                    help='R14: opt in to ONE call on this alternate vendor after a miss; serial mode only')
     p.add_argument('--strong-tier', action='store_true', help='R11: explicitly enable strong escalation after cheap tier')
     p.add_argument('--retry-parked', action='store_true', help='R11: retry parked targets with fresh tier-0 result')
+    p.add_argument('--retry-submitted', action='store_true',
+                   help='R52: re-claim submitted non-MATCH targets (best draft kept as seed)')
     p.add_argument('--cheap-tier', action='store_true', help='R10: Haiku only for <=8 diff lines, max 3 calls, no escalation')
     p.add_argument('--no-tier0', dest='tier0', action='store_false', help='R09: skip the CPU tier (automatch + permuter)')
     p.add_argument('--perm-time', type=int, default=300, help='R09: permuter seconds on a near miss (0 = off)')
