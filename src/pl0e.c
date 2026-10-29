@@ -302,7 +302,7 @@ INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_jatck_set);
 
 s32 cmd_blade_ck(s32);
 s32 cmd_dark_ck();
-s32 cmd_esblade_ck(s32);
+s32 cmd_esblade_ck(s32 arg0);
 s32 cmd_esfist_ck(s32);
 s32 cmd_fist_ck(s32);
 s32 cmd_gc0e_ck();
@@ -337,7 +337,25 @@ s32 cmd_gc0e_ck(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl0e", cmd_esfist_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", cmd_esblade_ck);
+M2C_UNK combo_kick(s32, s32);
+s32 cmd_esblade_ck(s32 arg0) {
+    s32 temp_s0;
+    s32 temp_v0;
+
+    temp_s0 = arg0 + 0x328;
+    temp_v0 = cmd_23623k_check(arg0, temp_s0);
+    if (temp_v0 == 1) {
+        if ((super_ck((PLW *)arg0) == 1) && (super_ok_ck((PLW *)arg0) == 1)) {
+            pl_super_set((PLW *)arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 0xD;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8)M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            combo_kick(arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0e", cmd_vector_ck);
 

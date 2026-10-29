@@ -241,7 +241,7 @@ s32 cmd_gc0d_ck();
 s32 cmd_hadou_ck_001EF2C0(s32);
 s32 cmd_hyakki_ck(s32);
 s32 cmd_provoke_ck_001EF520(s32);
-s32 cmd_reppa_ck_001EED60(s32);
+s32 cmd_reppa_ck_001EED60(s32 arg0);
 s32 cmd_senpu_ck_001EF3B0(s32);
 s32 cmd_sp_hadou_ck_001EECB0(s32);
 s32 cmd_sp_zanku_ck(s32);
@@ -294,7 +294,22 @@ s32 cmd_sp_zanku_ck(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl0d", cmd_sp_hadou_ck_001EECB0);
 
-INCLUDE_ASM("asm/nonmatchings/pl0d", cmd_reppa_ck_001EED60);
+s32 cmd_reppa_ck_001EED60(s32 arg0) {
+    s32 plw = arg0;
+    s32 ptr = arg0 + 0x2F8;
+    
+    if (cmd_23623p_check((PLW *)plw, (void *)ptr) == 1) {
+        if ((super_ck((PLW *)plw) == 1) && (super_ok_ck((PLW *)plw) == 1)) {
+            pl_super_set((PLW *)plw);
+            *(s16 *)(plw + 0x200) = 7;
+            *(u8 *)(plw + 0xA4) = *(u8 *)(plw + 0x1B6);
+            *(s8 *)(plw + 0x1AF) = 1;
+            combo_punch((PLW *)plw, (void *)ptr);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0d", cmd_ashura_f_ck);
 
