@@ -236,22 +236,23 @@
     "note": "2026-10-29 s97: found while integrating s97 twin and R74 MATCHes."
    },
    {
-    "id": "R78",
-    "order": 78,
+    "id": "R79",
+    "order": 79,
     "phase": "P6",
     "size": "S",
-    "status": "In progress",
+    "status": "Backlog",
     "depends": [
-     "R64"
+     "R78"
     ],
     "row": "Matching / automatch",
     "read": [
      "docs/matching-near-miss.md",
      "docs/parallel-matching.md"
     ],
-    "title": "Six retained game-code near misses",
-    "description": "Compiler-only investigation of fog_set_stage, ratio_sel_team_check, CS_PauseMove040, read012, restore_groove_work2 and pl01_sp30. No model calls, library work, shared inputs or broad permutation.",
-    "done_when": "Recompile all six retained drafts, test specific source/prototype hypotheses, integrate verified matches and document unresolved differences; full-TU scoring, byte equality and coverage pass."
+    "title": "Three unresolved retained source and ABI near misses",
+    "description": "Remaining R78 targets: cs_2DACE0/CS_PauseMove040, em_184520/read012, ge/restore_groove_work2. Use retained queue manifests and s107 hypothesis logs; reconstruct caller ABI before integration. read012 and restore_groove_work2 retain v0/v1 constant differences; CS_PauseMove040 retains mask register/order differences plus a no-argument TU caller. No new inference/API spending, library work or broad permutation authorized.",
+    "done_when": "Focused compiler/source evidence resolves or explains remaining differences; any integrations pass full-TU rescoring, executable byte equality and coverage.",
+    "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started."
    }
   ],
   "completed_ids": [
@@ -320,7 +321,8 @@
    "R72",
    "R74",
    "R75",
-   "R77"
+   "R77",
+   "R78"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

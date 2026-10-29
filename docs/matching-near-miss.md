@@ -136,3 +136,58 @@ coverage checks, with no rejected/skipped candidates. INCLUDE_ASM 6431 -> 6418.
 Evidence: try/s105_r77/{baseline.json,fixed_scores.json,integrate.log} and drafts.
 The original 85-target twin list now has 80 integrated targets and five library
 exclusions; no parked game targets remain from that list.
+
+
+## R78 retained six (s107, 2026-10-29)
+
+All six queue manifests supplied their retained `draft_path`; all six reproduced
+recorded standalone scores (2, 3, 4, 4, 4, 4). Compiler feedback only: no CLI model
+calls, API requests, library work, tool changes or broad permutation sweep.
+Scratch sources, individual hypothesis logs, baseline and full-TU comparisons,
+submission logs and original manifest paths: `try/s107_r78/` (`records.json`).
+
+Three verified replacements:
+
+| Target | Address | Matching source form |
+|---|---|---|
+| em_190AB0/fog_set_stage | 0x191140 | Change the stage local conditionally, then calculate `stage + 8` once in the common fog_init call. Removes the extra addiu in the inner blez delay slot while retaining the outer branch delay-slot calculation. |
+| ratio/ratio_sel_team_check | 0x2C02F0 | `(field == 1) ^ 1` emits xori/sltiu/xori; direct `!= 1` emits sltu. |
+| pl01/pl01_sp30 | 0x1C6D00 | Signed height difference `> 0x28`, equivalent to `>= 0x29`, emits slti/bnez using at. Narrowing the difference changes code; existing automatch ge_gt already models this source idiom. |
+
+The three replacements passed full-TU rescoring and executable byte equality.
+Integration evidence: `try/matching/integration-8v_j73qc/` (batch) and
+`try/s107_r78/fog_integrate.log` (final fog integration). Fog was explicitly
+rolled back through the queue to clean an unused scratch local and brace
+indentation, then resubmitted and verified before committing. Commits 413bb10
+(+2) and 8136a58 (+1); INCLUDE_ASM 6418 -> 6415. Ninja ended byte-identical;
+explicit `python3 tools/check.py build/SLUS_202.46 disc/SLUS_202.46`, coverage
+`--check`, diff and commit checks passed. Game 7463/12028 (62.05%). Shared
+headers, compiler flags, asm and config were unchanged.
+
+Unresolved, retained as submitted non-MATCHes:
+
+- **CS_PauseMove040 (0x2DCF80), diff=4:** target keeps the bitmask in a2 and
+  performs andi/movz before the counter store. Draft recycles v1 for the mask
+  after storing the incremented counter. Narrow/unsigned/register locals,
+  explicit compound masking, counter lifetime/store order, and conditional
+  initializations did not match. Its existing TU caller CS_PauseMove04 calls
+  `CS_PauseMove040()` with no argument; full-TU compilation rejects the retained
+  one-pointer definition. The target helper reads incoming a0, so that caller
+  ABI also requires reconstruction before integration. No shared source changed.
+- **read012 (0x185C80), diff=4:** target loads constant 5 into v1; draft uses v0.
+  Correcting the retained `em_read0_sub()` call to `em_read0_sub(wk)` fixes the
+  full-TU compile error but leaves the same register difference. Return-type,
+  raw/local struct views, narrow constant locals and constant-propagation/store
+  forms did not match. The corrected call is retained in the submitted draft;
+  the existing helper definition confirms its PLW-pointer argument.
+- **restore_groove_work2 (0x157650), diff=4:** target loads constant 1 into v1;
+  draft uses v0. Returning/non-returning declarations, argument-width forms,
+  volatile and scalar/array/union global views did not match. A wider global
+  with a byte-pointer store selects v1 but adds an address calculation (diff=3),
+  so it was rejected as a representation hypothesis. The unchanged scalar draft
+  remains the submitted candidate. restore_gr_sub reads both a0 and a1 (0x1572F0);
+  the retained one-argument prototype does not establish a complete caller ABI.
+
+These compiler spellings establish matching behavior, not original source text
+or wider field semantics. Unresolved work is recorded in R79; this milestone authorizes no permuter run
+or inference calls.

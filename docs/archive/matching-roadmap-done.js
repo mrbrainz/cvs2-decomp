@@ -1222,5 +1222,24 @@
   "description": "Recompile the 13 retained non-library twin drafts, group failures and near-misses, and pursue specific shared source/prototype hypotheses. Libraries remain asm. No new CLI sweep allowance is implied by this ticket.",
   "done_when": "Each game target is integrated with full executable equality or parked with current compiler evidence and a specific unresolved cause.",
   "note": "2026-10-29 s104: carries the 13 game non-matches out of closed R65; no new attempts started. 2026-10-29 s105: all 13 integrated 8a91bca, 6431 -> 6418 INCLUDE_ASM; game 7460/12028 (62.02%). Twelve command drafts needed correct two-argument helper calls/returned values (two also had scaled PLW offsets); pshl16_die needed unsigned decrements and typed constant stores. Full-TU batch, byte equality and coverage passed; no CLI calls. Findings/addresses docs/matching-near-miss.md, evidence try/s105_r77/. Original twin list now 80 integrated +5 library exclusions."
+ },
+ {
+  "id": "R78",
+  "order": 78,
+  "phase": "P6",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R64"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/matching-near-miss.md",
+   "docs/parallel-matching.md"
+  ],
+  "title": "Six retained game-code near misses",
+  "description": "Compiler-only investigation of fog_set_stage, ratio_sel_team_check, CS_PauseMove040, read012, restore_groove_work2 and pl01_sp30. No model calls, library work, shared inputs or broad permutation.",
+  "done_when": "Recompile all six retained drafts, test specific source/prototype hypotheses, integrate verified matches and document unresolved differences; full-TU scoring, byte equality and coverage pass.",
+  "note": "2026-10-29 s107: All six retained manifests/drafts retrieved and recorded scores reproduced. Targeted compiler-only hypotheses yielded fog_set_stage, ratio_sel_team_check and pl01_sp30; commits 413bb10 (+2), 8136a58 (+1). Full-TU rescoring, ninja byte equality, explicit check.py and coverage passed. INCLUDE_ASM 6418 -> 6415; game 7463/12028 (62.05%). No tools/shared inputs or library edits, inference/API calls or broad sweep. Three unresolved differences and caller/prototype limitations documented in docs/matching-near-miss.md; retained submitted drafts in queue, R79 records follow-up. Evidence try/s107_r78/. No active claims or running jobs."
  }
 ];
