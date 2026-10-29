@@ -238,7 +238,7 @@ INCLUDE_ASM("asm/nonmatchings/pl20", pl20_jatck_set);
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_jatck00);
 
-s32 cmd_crzyb_ck(s32);
+s32 cmd_crzyb_ck(s32 arg0);
 s32 cmd_dshs_ck(s32);
 s32 cmd_dshu_ck(s32);
 s32 cmd_gc20_ck();
@@ -281,7 +281,23 @@ s32 cmd_gc20_ck(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl20", com_ex_turn_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl20", cmd_crzyb_ck);
+s32 chg_4646p_check(s32, s32);
+s32 cmd_crzyb_ck(s32 arg0) {
+    s8 *temp_s0;
+
+    temp_s0 = (void *) (arg0 + 0x300);
+    if (chg_4646p_check(arg0, (s32) temp_s0) == 1) {
+        if ((super_ck((PLW *) arg0) == 1) && (super_ok_ck((PLW *) arg0) == 1)) {
+            pl_super_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 8;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            combo_punch((PLW *) arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl20", cmd_dshs_ck);
 
