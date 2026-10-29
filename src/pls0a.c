@@ -5,7 +5,7 @@ void pls0a_die();
 s32 Push_work();
 void pls0a_ers();
 
-void pls0a_move();
+void pls0a_move(void *arg0);
 s32 pls0a_set();
 s32 pls0a_set(PLW *arg0, s32 arg1, s32 arg2) {
     PLW *temp_v0;
@@ -24,7 +24,23 @@ s32 pls0a_set(PLW *arg0, s32 arg1, s32 arg2) {
     return (s32) temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls0a", pls0a_move);
+extern void (*pls0a_jmp_tbl__44[])();
+void pls0a_move(void *arg0) {
+    s8 temp_a1;
+    void *temp_a2;
+    void *temp_v1;
+
+    temp_v1 = M2C_FIELD(arg0, void **, 0x18);
+    temp_a1 = M2C_FIELD(arg0, s8 *, 1);
+    temp_a2 = M2C_FIELD(temp_v1, void **, 0x3B0);
+    if (temp_a1 != M2C_FIELD(temp_v1, s8 *, 1)) {
+        Push_work(arg0, temp_a1, temp_a2);
+        return;
+    }
+    if (M2C_FIELD(temp_a2, u8 *, 0x1A4) == 0) {
+        pls0a_jmp_tbl__44[M2C_FIELD(arg0, s8 *, 0x20)](arg0, temp_a1, temp_a2);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls0a", type00_move_00277450);
 
