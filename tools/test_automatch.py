@@ -55,6 +55,25 @@ class PrototypeHoisting(unittest.TestCase):
         self.assertIn('return target((PLW *) arg0);', result)
         self.assertIn('s32 target(PLW *arg0) {\n    return arg0 != 0;', result)  # draft untouched
 
+    def test_apply_restores_dropped_chain_arg(self):
+        # R75 (s97 pl02/com_houyoku, pl0a/cmd_psyco): m2c called target() with no args.
+        chain = ('#include "common.h"\n#include "plw.h"\ns32 target();\n'
+                 's32 caller(s32 arg0) {\n    if ((target() == 0) && (other(arg0) == 0)) {\n'
+                 '        return 1;\n    }\n    return 0;\n}\n'
+                 'INCLUDE_ASM("asm/nonmatchings/tu", target);\n')
+        result = self.apply(chain, 's32 target(PLW *arg0) {\n    return arg0 != 0;\n}\n')
+        self.assertIn('if ((target((PLW *) arg0) == 0) && (other(arg0) == 0))', result)
+        result = self.apply(chain, 's32 target(s32 arg0) {\n    return arg0;\n}\n')
+        self.assertIn('if ((target(arg0) == 0) && (other(arg0) == 0))', result)
+
+    def test_apply_leaves_lone_zero_arg_call(self):
+        # No sibling passes arg0 on the line: not the m2c chain shape, leave it.
+        source = ('#include "common.h"\n#include "plw.h"\ns32 target();\n'
+                  'void caller(s32 arg0) {\n    if (target() == 0) {\n        other();\n    }\n}\n'
+                  'INCLUDE_ASM("asm/nonmatchings/tu", target);\n')
+        result = self.apply(source, 's32 target(PLW *arg0) {\n    return 0;\n}\n')
+        self.assertIn('if (target() == 0)', result)
+
     def test_apply_casts_only_word_pointer_pairs(self):
         source = ('#include "common.h"\n#include "plw.h"\nvoid target(s32, s32, s16);\n'
                   'void caller(s32 a, PLW *b) {\n    target(a, a, a);\n}\n'

@@ -1785,6 +1785,34 @@ def cast_call_args(src, fn, old_params, signature, body):
     return "".join(out) + src[pos:]
 
 
+def restore_chain_arg(src, fn, signature, body):
+    """R75 (s97, seven pl* com/cmd chains): m2c dropped arg0 from the first call of
+    `if ((f() == 0) && (g(arg0) == 0) ...)`. Once the draft gives f one parameter,
+    pass arg0 where a sibling call on the same line already does, cast word<->pointer
+    to the draft's type via cast_call_args. Same register a0; the build checks codegen."""
+    params = split_args(re.search(r"\((.*)\)", signature, re.S).group(1))
+    if len(params) != 1 or param_type(params[0]) == "void":
+        return src
+    at = src.index(body)
+    out, pos = [], 0
+    for call in re.finditer(rf"(?<![\w.>]){fn}\(\s*\)", src):
+        if at <= call.start() < at + len(body):
+            continue
+        ls, le = src.rfind("\n", 0, call.start()) + 1, src.find("\n", call.end())
+        line = src[ls:le if le >= 0 else len(src)]
+        if not re.search(r"\b(if|while|return)\b", line) or not re.search(
+                r"(?<![\w.>])(?!" + fn + r"\b)\w+\(\s*(?:\(\s*[\w ]+\*?\s*\)\s*)?arg0\s*\)", line):
+            continue
+        defs = list(re.finditer(r"^[A-Za-z_][^\n;=]*?\b\w+\(([^;{}()]*)\)\s*\{", src[:call.start()], re.M))
+        arg0 = [p for p in split_args(defs[-1].group(1)) if re.search(r"\barg0$", p.strip())] if defs else []
+        if not arg0:
+            continue
+        fixed = cast_call_args(f"{fn}(arg0)", fn, arg0[0], signature, "")
+        out.append(src[pos:call.start()] + fixed)
+        pos = call.end()
+    return "".join(out) + src[pos:]
+
+
 def _apply_one(s, tu, fn):
     """Return new TU source with fn's draft in place of its INCLUDE_ASM (or None)."""
     c = open(f"{OUT}/{fn}.c").read().replace(HDR, "")
@@ -1906,6 +1934,7 @@ def _apply_one(s, tu, fn):
     new = re.sub(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\([^\n;{{}}()]+\)\s*;$", lambda _: proto, new, flags=re.M)
     if old:
         new = cast_call_args(new, fn, old.group(1), m.group(0), body.rstrip())
+    new = restore_chain_arg(new, fn, m.group(0), body.rstrip())
     decl = re.search(rf"^[A-Za-z_][^\n;{{}}=]*\b{fn}\s*\([^\n;{{}}]*\)\s*;", new, re.M)
     if decl and decl.start() > new.index(body.rstrip()):
         decl = None
