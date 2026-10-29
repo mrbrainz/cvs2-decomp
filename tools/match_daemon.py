@@ -82,7 +82,7 @@ def with_includes(code, tu):
 def stub_backend(prompt, system):
     """Echo the current draft back: exercises plumbing without spending tokens."""
     m = re.search(r'## Current C draft\n\n(.*?)\n*(?:\n\n## |\Z)', prompt, re.S)
-    return '```c\n' + (m.group(1) if m else 'void f(void) {}') + '\n```', {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
+    return '```c\n' + (m.group(1) if m else 'void f(void) {}') + '\n```', {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0, 'cache_read': 0}
 
 
 def claude_backend(model, effort='low', max_usd=None):
@@ -97,7 +97,7 @@ def claude_backend(model, effort='low', max_usd=None):
         u = out.get('usage', {})
         return out.get('result', ''), {
             'tokens_in': (u.get('input_tokens') or 0) + (u.get('cache_read_input_tokens') or 0)
-                         + (u.get('cache_creation_input_tokens') or 0),
+                         + (u.get('cache_creation_input_tokens') or 0) if u.get('input_tokens') is not None else None,
             'tokens_out': u.get('output_tokens'), 'cost_usd': out.get('total_cost_usd'),
             'cache_read': u.get('cache_read_input_tokens'), 'model': model}
     return call
@@ -123,7 +123,8 @@ def codex_backend(model=None, effort='low'):
             elif ev.get('type') == 'turn.completed':
                 u = ev.get('usage', {})
         return text, {'tokens_in': u.get('input_tokens'), 'cache_read': u.get('cached_input_tokens'),
-                      'tokens_out': (u.get('output_tokens') or 0) + (u.get('reasoning_output_tokens') or 0),
+                      'tokens_out': ((u.get('output_tokens') or 0) + (u.get('reasoning_output_tokens') or 0)
+                                     if u.get('output_tokens') is not None else None),
                       'cost_usd': None, 'model': model or 'codex-default'}
     return call
 
@@ -191,7 +192,7 @@ def call_recorder(target, owner, tier, model, log=None):
         if 'stopped' not in row:
             m.log_attempt(m.Queue(m.default_queue()), kind='call', target=target, owner=owner,
                           tier=tier, model=model, tokens_in=row.get('tokens_in'),
-                          tokens_out=row.get('tokens_out'), cost_usd=row.get('cost_usd'),
+                          cache_read=row.get('cache_read'), tokens_out=row.get('tokens_out'), cost_usd=row.get('cost_usd'),
                           wall_s=row['wall_s'], diff_before=row['best'], diff_after=row['score'],
                           outcome='model-match' if row['score'] == 0 else 'model-fail',
                           limitations=row.get('rejected'))
@@ -312,9 +313,10 @@ def park_target(target, owner, score, draft, reason):
 def tier_report(path):
     """Candidate match rates, not integration rates (shared with the dashboard).
     Only call/cpu records are attempts; submission summaries repeat their scores."""
-    from match_telemetry import aggregate, read_rows
-    tiers, coverage = aggregate(read_rows(path)[0])
-    return dict(tiers, _coverage=coverage) if tiers else {}
+    from match_telemetry import aggregate, efficiency_report, read_rows
+    rows = read_rows(path)[0]
+    tiers, coverage = aggregate(rows)
+    return dict(tiers, _coverage=coverage, _efficiency=efficiency_report(rows)) if tiers else {}
 
 
 def attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=None, progress=None):
@@ -532,6 +534,9 @@ def run_one(a, log):
     try:
         try:
             out = _run_one(a, log)
+            out['run_id'] = m.RUN_ID.get()
+            if out.get('status') != 'submitted MATCH':
+                record_result(out, a.owner)
         except BaseException as error:
             if accounting is not None:
                 accounting.result(dict(target=a.target, status='skipped' if isinstance(error, RuntimeError) else 'error'))
@@ -700,6 +705,14 @@ def _run_one(a, log):
     return out
 
 
+def record_result(out, owner):
+    """Terminal outcome, not another billable attempt; batch submission is provisional."""
+    import matching as m
+    m.log_attempt(m.Queue(m.default_queue()), kind='result', target=out.get('target'),
+                  owner=owner, run_id=out.get('run_id'), tier=out.get('tier'),
+                  outcome=out.get('status'), evidence=out.get('commit'))
+
+
 def flush_batch(a, outs):
     """R20: one integrate-batch (one gate build unless something fails) for the MATCHes in outs."""
     env = dict(os.environ, **({'MATCH_ROW_OWNER': a.row_owner} if a.row_owner else {}))
@@ -732,6 +745,8 @@ def flush_batch(a, outs):
             if o['status'] == 'verified':
                 matching('finish', o['target'], '--commit', rev, env=env)
                 o.update(status='integrated', commit=rev)
+    for out in outs:
+        record_result(out, a.owner)
     return r['builds']
 
 

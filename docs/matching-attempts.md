@@ -40,3 +40,33 @@ row counts as `legacy`. A row that matches none is `incomplete`: visible, not an
 same tier+target). Before R29, serial `run --backend` (incl. pool and learned routes)
 logged only the summary, so those historical model calls are missing, not fabricated;
 manual and supervisor worker runs remain summary-only by design (no usage reported).
+
+## Token efficiency (R57)
+
+Call records preserve `cache_read` (input tokens served by cache). `tokens_in`
+is total input including those cache reads. Missing cache usage stays null.
+A `result` record links the terminal daemon outcome and optional commit (`evidence`)
+to the same target `run_id`; it is neither a scored attempt nor billable usage.
+Batch MATCHes receive a result only after integration resolves. A provisional
+function MATCH or a verified but uncommitted source is not an integrated match.
+
+`python3 tools/match_daemon.py report --log try/matching/attempts.jsonl`
+adds `_efficiency.by_backend` and `_efficiency.by_target_run` to the JSON report.
+A target run is the existing per-target `run_id`, not an entire daemon invocation.
+Each group reports calls, function matches, integrated matches, total input,
+cache reads, input excluding cache reads, output, and `per_integrated_match`
+ratios (including calls). Submission summaries and result records never add usage.
+Mixed-backend target runs contribute a successful denominator to each participating
+backend; those denominators can overlap and must not be added across backends.
+Missing terminal evidence yields null integrated totals and ratios, with an
+`unknown_integration_runs` count; zero integrated matches also yields null ratios.
+Missing token fields yield null totals and ratios for that field. Invalid cache
+counts cannot produce a cache-excluded input estimate.
+
+These are token counters, not dollar charges or ChatGPT plan allowance estimates.
+Input excluding cache reads still includes cache writes. Historical shared logs
+without cache/result records cannot reconstruct these fields. The s94 raw call
+log recorded Codex 318434 input / 237312 cache reads / 81122 excluding cache reads,
+and Sonnet 41855 / 3721 / 38134; the offline regression uses equivalent totals.
+Dashboard presentation remains coordinated separately with R55; its existing
+candidate statistics retain their shape and ignore terminal result records.

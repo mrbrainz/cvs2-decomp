@@ -257,7 +257,7 @@ def reopen(q, a):
 
 ATTEMPT_FIELDS = ('time', 'target', 'owner', 'tier', 'model', 'tokens_in', 'tokens_out', 'cost_usd',
                   'wall_s', 'diff_before', 'diff_after', 'outcome', 'evidence', 'limitations',
-                  'kind', 'run_id', 'attempt_id')
+                  'kind', 'run_id', 'attempt_id', 'cache_read')
 # R29: one id per target run, shared by its call/cpu records and its matching.py run summary.
 RUN_ID = contextvars.ContextVar('match_run_id', default=None)
 

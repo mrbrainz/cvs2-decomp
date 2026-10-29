@@ -838,5 +838,23 @@
   "description": "Manual checks never run: screen-reader (VoiceOver) pass incl. the map's TU text alternative; Safari and Firefox; Ctrl-C stop typed in the launcher Terminal; a live OS light/dark change; the page with a live matching worker running. Run them with the user where GUI access is needed.",
   "done_when": "Each check above has dated evidence in the guide or is split into its own ticket; failures become tickets. Offline dashboard tests, backlog check and diff check pass.",
   "note": "2026-10-28: Completed acceptance/split gate. Safari desktop smoke: live polling, map/TU inspection, close-to-search focus, keyboard tabs, live macOS Light -> Dark -> Light without reload, user-operated Finder launcher Ctrl-C stop and reconnect passed; dated evidence in dashboard guide. VoiceOver enabled/off restored; user heard setup only, no dashboard speech, so investigate in R50 rather than claim success. Firefox app unavailable: R49. Authorized one CPU-only hr/hr_scr_ok_check pass completed diff=8 in 1.57s, zero models/$0, no integration; too short to capture active UI, R51. 24 dashboard tests, coverage --check, backlog sync/check and diff check pass. INCLUDE_ASM 6546 unchanged."
+ },
+ {
+  "id": "R57",
+  "order": 58,
+  "phase": "P1",
+  "title": "Token reporting: separate cached input and measure integrated-match efficiency",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_daemon.py",
+   "tools/match_telemetry.py",
+   "docs/parallel-matching.md"
+  ],
+  "description": "s94 Codex used 318434 total input tokens including 237312 cache reads (81122 excluding cache reads), versus Sonnet 41855 including 3721 cache reads (38134 excluding cache reads). Surface total input, cache reads, input excluding cache reads, output, calls and per-integrated-match metrics by backend/run. Keep function MATCH and integrated MATCH distinct; unknown cache fields must remain unknown. Coordinate dashboard presentation with R55. Do not equate cache-excluded tokens with billed cost or ChatGPT plan allowance.",
+  "done_when": "Offline regression using s94 or equivalent fixtures reproduces these totals without double-counting submission summaries; zero integrated matches and missing usage handled; report labels explain accounting limits; relevant tests and backlog checks pass.",
+  "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs. 2026-10-29: Implemented shared cache_read persistence, terminal daemon result evidence and report _efficiency by backend/target run, with null unknown/zero-denominator handling and integrated-match ratios. Equivalent s94 fixture reproduces 81122/38134 input excluding cache reads. Four offline telemetry tests plus 60 daemon, 27 matching and 36 dashboard tests pass (dashboard required loopback permission). Dashboard display stays with R55; no model calls or matching runs."
  }
 ];

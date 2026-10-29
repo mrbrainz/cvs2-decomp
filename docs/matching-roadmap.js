@@ -215,24 +215,6 @@
     "note": "2026-10-29 s94: log try/s94_pool.log; draft retained under try/daemon-0xdcmdog/0/."
    },
    {
-    "id": "R57",
-    "order": 58,
-    "phase": "P1",
-    "title": "Token reporting: separate cached input and measure integrated-match efficiency",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_daemon.py",
-     "tools/match_telemetry.py",
-     "docs/parallel-matching.md"
-    ],
-    "description": "s94 Codex used 318434 total input tokens including 237312 cache reads (81122 excluding cache reads), versus Sonnet 41855 including 3721 cache reads (38134 excluding cache reads). Surface total input, cache reads, input excluding cache reads, output, calls and per-integrated-match metrics by backend/run. Keep function MATCH and integrated MATCH distinct; unknown cache fields must remain unknown. Coordinate dashboard presentation with R55. Do not equate cache-excluded tokens with billed cost or ChatGPT plan allowance.",
-    "done_when": "Offline regression using s94 or equivalent fixtures reproduces these totals without double-counting submission summaries; zero integrated matches and missing usage handled; report labels explain accounting limits; relevant tests and backlog checks pass.",
-    "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs."
-   },
-   {
     "id": "R58",
     "order": 59,
     "phase": "P2",
@@ -342,7 +324,8 @@
    "R45",
    "R46",
    "R47",
-   "R48"
+   "R48",
+   "R57"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

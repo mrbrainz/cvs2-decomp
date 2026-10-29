@@ -18,13 +18,16 @@ import matching as m  # noqa: E402
 
 def setUpModule():
     # R29: recorders write via m.default_queue(); never let a test touch the real log.
-    global _queue_dir, _queue_patch
+    global _queue_dir, _queue_patch, _result_patch
     _queue_dir = tempfile.TemporaryDirectory()
     _queue_patch = patch.object(m, 'default_queue', return_value=Path(_queue_dir.name))
     _queue_patch.start()
+    _result_patch = patch.object(d, 'record_result')
+    _result_patch.start()
 
 
 def tearDownModule():
+    _result_patch.stop()
     _queue_patch.stop()
     _queue_dir.cleanup()
 
@@ -980,6 +983,7 @@ class TelemetryConsistencyTest(unittest.TestCase):
             report = d.tier_report(queue / 'attempts.jsonl')
             snap = match_dashboard.snapshot(root)
         coverage = report.pop('_coverage')
+        self.assertIn('by_backend', report.pop('_efficiency'))
         self.assertEqual(report, snap['tiers'])
         self.assertEqual(coverage, snap['coverage'])
         self.assertEqual(coverage, dict(records=20, legacy=2, incomplete=1, unlinked_summaries=3))

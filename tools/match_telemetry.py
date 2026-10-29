@@ -11,9 +11,10 @@ Rows whose kind cannot be inferred are `incomplete`: shown, never counted as att
 Unknown costs/tokens stay unknown; summary rows never add cost (no double counting).
 """
 import json
+import math
 from pathlib import Path
 
-KINDS = ('call', 'cpu', 'summary', 'park')
+KINDS = ('call', 'cpu', 'summary', 'park', 'result')
 COUNTED = ('call', 'cpu')
 
 
@@ -38,7 +39,8 @@ def matched(row):
 
 
 def known(value):
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
+    return (isinstance(value, (int, float)) and not isinstance(value, bool)
+            and math.isfinite(value) and value >= 0)
 
 
 def read_rows(path, strict=True, max_bytes=None):
@@ -83,7 +85,7 @@ def aggregate(rows):
         coverage['legacy'] += 'kind' not in row
         if k is None:
             coverage['incomplete'] += 1
-        if k == 'park':
+        if k in ('park', 'result'):
             continue
         tier = str(row.get('tier') or 'unknown')
         stat = tiers.setdefault(tier, dict(attempts=0, matches=0, cost_usd=0.0, unknown_cost=0,
@@ -175,3 +177,44 @@ class LogCache:
             self.kept -= self.rows.pop(0)[0]
             self.truncated = True
         return [r for _, r in self.rows], self.invalid, self.truncated
+
+
+def efficiency_report(rows):
+    """Usage by backend and target-run. No dollars or plan allowance inferred.
+
+    A run is the existing per-target run_id, not a whole daemon invocation.
+    Result records are required to establish integration coverage. Mixed-backend
+    runs share a successful denominator; their token attribution stays separate.
+    """
+    results = {(r.get('run_id'), r.get('target')): r.get('outcome')
+               for r in rows if kind(r) == 'result'}
+    calls = [r for r in rows if kind(r) == 'call']
+    def summarize(group):
+        keys = {(r.get('run_id'), r.get('target')) for r in group}
+        complete = all(run and (run, target) in results for run, target in keys)
+        integrated = sum(results.get(key) == 'integrated' for key in keys) if complete else None
+        def total(field):
+            values = [r.get(field) for r in group]
+            return sum(values) if all(known(v) and v >= 0 for v in values) else None
+        inputs, cached, outputs = (total(f) for f in ('tokens_in', 'cache_read', 'tokens_out'))
+        valid_cache = all(known(r.get('tokens_in')) and known(r.get('cache_read'))
+                          and 0 <= r['cache_read'] <= r['tokens_in'] for r in group)
+        excluded = inputs - cached if inputs is not None and cached is not None and valid_cache else None
+        usage = dict(tokens_in=inputs, cache_read=cached, input_excluding_cache_reads=excluded,
+                     tokens_out=outputs)
+        return dict(calls=len(group), target_runs=len(keys),
+                    function_matches=sum(matched(r) for r in group), integrated_matches=integrated,
+                    unknown_integration_runs=sum(not run or (run, target) not in results for run, target in keys),
+                    **usage, per_integrated_match={k: v / integrated if integrated and v is not None else None
+                                                 for k, v in dict(usage, calls=len(group)).items()})
+    backends, runs = {}, {}
+    for r in calls:
+        backend = str(r.get('model') or r.get('tier') or 'unknown')
+        backends.setdefault(backend, []).append(r)
+        if r.get('run_id'):
+            runs.setdefault(r['run_id'], []).append(r)
+    return dict(by_backend={k: summarize(v) for k, v in backends.items()},
+                by_target_run={k: summarize(v) for k, v in runs.items()},
+                accounting='Input includes cache reads; input excluding cache reads is not billed cost or ChatGPT plan allowance. '
+                           'Unknown integration evidence yields null; zero integrated matches yields null ratios. '
+                           'Backend integration denominators may overlap for mixed-backend target runs.')
