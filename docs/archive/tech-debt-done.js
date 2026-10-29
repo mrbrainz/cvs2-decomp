@@ -1321,5 +1321,28 @@
   "note": "2026-10-29: all four backlogs and archives migrated to one schema: columns Backlog/Ready/In progress/Blocked/Done/Won't fix, sizes XS-XL, fields in one order with read and depends as lists; optional note/category/origin only. Tech debt Open became Ready (deps done) or Backlog, Partly done became Ready with 'Partly done.' prefixed to note; matching notes merged into note; tech-debt severity/value_gain appended to origin. Tech-debt phases now areas: B1 token efficiency, B2 matching tools, B3 dashboard and backlog, B4 port and recomp, B5 data and asset tools (keyword-classified; TD-094/TD-065 corrected by hand). backlog.mjs check/sync/save enforce the schema and write fields in schema order; test_backlog.mjs 8/8. Board shows/edits the same fields (note, category, origin added to editor), browser-checked on a temp copy. Older tickets may have empty done_when/row; doc says to fill them on pickup.",
   "category": "Backlog / Consistency",
   "origin": "User request 2026-10-29: uniform categorisation, fields and columns across boards"
+ },
+ {
+  "id": "TD-099",
+  "order": 99,
+  "phase": "B3",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "TD-098"
+  ],
+  "row": "Match: Live dashboard; Backlog: Board and ticket data",
+  "read": [
+   "tools/match_dashboard.py",
+   "tools/match_dashboard_cvs2.py",
+   "docs/backlogs.html",
+   "docs/backlog-workflow.md"
+  ],
+  "title": "Board buttons: sync, and commit + push backlog edits",
+  "description": "Add dashboard routes and board buttons so the user can run backlog.mjs sync and commit their backlog edits and push, without a terminal. Commit only backlog files by name (never other working-tree changes), refuse while another agent holds the Backlog row, serialize git operations, and show before confirming which files will be committed and how many commits the push will send (the branch may already be ahead of origin).",
+  "done_when": "Sync button archives Done/Won't fix cards; Commit & push commits only changed backlog files and pushes the current branch to its upstream after a confirmation listing files and commit count; refuses on a claimed Backlog row, nothing to commit, or no upstream; tested against a temp git repo with a local bare remote.",
+  "note": "2026-10-29: GET /api/backlog/status, POST /api/backlog/sync and /api/backlog/publish on the dashboard server (Cvs2Adapter backlog_status/backlog_sync/backlog_publish, one git lock). Publish refuses on a claimed Backlog row (409), nothing to do or no upstream (400); commits changed backlog files by name only, pushes with plain git push; push failure returns 502 and keeps the local commit. Board Sync and Commit & push buttons; confirm lists files and total commits pushed, including commits already ahead. test_backlog_sync_commit_and_push uses a temp repo and local bare remote (unrelated edit stays uncommitted, remote updated, claimed row refused). All dashboard suites and test_backlog.mjs pass. Buttons not clicked in a browser; real repo only checked with the read-only status route.",
+  "category": "Backlog / Editable board",
+  "origin": "User request 2026-10-29: sync and push from a board button"
  }
 ];

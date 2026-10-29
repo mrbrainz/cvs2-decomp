@@ -247,6 +247,52 @@ const before=fills;pulse();assert.strictEqual(fills-before,1);reduced=true;pulse
             server.server_close()
             thread.join()
 
+    def test_backlog_sync_commit_and_push(self):
+        # TD-099: temp git repo pushing to a local bare remote; only backlog files are committed.
+        repo = Path(__file__).resolve().parents[1]
+        (self.root / 'docs/archive').mkdir(parents=True)
+        (self.root / 'tools').mkdir()
+        shutil.copy(repo / 'tools/backlog.mjs', self.root / 'tools')
+        names = [f + '.js' for f in ('matching-roadmap', 'tech-debt', 'port-backlog', 'research-backlog')]
+        for name in names + ['archive/' + n.replace('.js', '-done.js') for n in names]:
+            shutil.copy(repo / 'docs' / name, self.root / 'docs' / name)
+        row = '| Backlog | Board and ticket data | docs/x.js | {} | {} |\n'
+        (self.root / 'CONTEXT.md').write_text(row.format('–', 'free'))
+        (self.root / 'other.txt').write_text('base\n')
+        env = {**os.environ, 'GIT_AUTHOR_NAME': 't', 'GIT_AUTHOR_EMAIL': 't@t', 'GIT_COMMITTER_NAME': 't', 'GIT_COMMITTER_EMAIL': 't@t'}
+        git = lambda *a, cwd=self.root: subprocess.run(['git', *a], cwd=cwd, env=env, check=True, capture_output=True, text=True).stdout.strip()
+        remote = Path(self.tmp.name + '-remote.git')
+        self.addCleanup(shutil.rmtree, remote, True)
+        git('init', '-q', '--bare', str(remote), cwd=self.tmp.name)
+        git('init', '-q', '-b', 'main')
+        git('-c', 'core.hooksPath=/dev/null', 'add', '.')
+        git('commit', '-qm', 'base')
+        git('remote', 'add', 'origin', str(remote))
+        git('push', '-qu', 'origin', 'main')
+        os.environ.update({k: v for k, v in env.items() if k.startswith('GIT_')})
+        self.addCleanup(lambda: [os.environ.pop(k, None) for k in env if k.startswith('GIT_')])
+        from match_dashboard_cvs2 import Cvs2Adapter
+        adapter = Cvs2Adapter(self.root)
+
+        self.assertEqual(adapter.backlog_publish()[0], 400)  # nothing to commit or push
+        port = self.root / 'docs/port-backlog.js'
+        port.write_text(port.read_text().replace('"status": "Ready"', '"status": "Done"', 1))
+        (self.root / 'other.txt').write_text('unrelated edit\n')
+        status = adapter.backlog_status()
+        self.assertEqual((status['changed'], status['ahead'], status['owner']), (['docs/port-backlog.js'], 0, None))
+        (self.root / 'CONTEXT.md').write_text(row.format('agent/s1 2026-10-29', 'claimed'))
+        self.assertEqual(adapter.backlog_publish()[0], 409)
+        (self.root / 'CONTEXT.md').write_text(row.format('–', 'free'))
+        code, result = adapter.backlog_publish()
+        self.assertEqual(code, 200, result)
+        self.assertEqual(result['pushed'], 1)
+        self.assertEqual(sorted(result['files']), ['docs/archive/port-backlog-done.js', 'docs/port-backlog.js'])
+        self.assertEqual(git('rev-parse', 'HEAD'), git('--git-dir', str(remote), 'rev-parse', 'refs/heads/main'))
+        self.assertEqual(git('status', '--porcelain'), 'M other.txt')  # unrelated edit left uncommitted
+        self.assertEqual(adapter.backlog_sync()[0], 200)
+        git('branch', '--unset-upstream')
+        self.assertEqual(adapter.backlog_publish()[0], 400)
+
     def test_target_detail_and_http_boundary(self):
         manifest = self.queue / 'm.json'
         manifest.write_text('{"candidates": [{"draft_path": "SECRET-DRAFT"}]}')

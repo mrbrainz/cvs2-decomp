@@ -2,7 +2,8 @@
 """CVS2 dashboard adapter (R44): read-only access to this checkout's queue, attempt log,
 hand matches, git history and ELF/splat inventory. Every CVS2 path, layout, score and
 workflow rule lives here; tools/match_dashboard.py only serves what an adapter returns.
-The one write is the backlog board (TD-096): edits go through tools/backlog.mjs save."""
+The only writes are the backlog board (TD-096/TD-099): edits go through tools/backlog.mjs save; sync,
+commit and push touch backlog files only."""
 from collections import Counter
 from datetime import datetime, timezone
 import hashlib
@@ -10,6 +11,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import threading
 import time
 
 from match_telemetry import LogCache, aggregate, kind, known
@@ -315,6 +317,13 @@ RUN_ID = re.compile(r'[0-9a-f]{32}|legacy')
 BACKLOG_FILES = ('matching-roadmap', 'tech-debt', 'port-backlog', 'research-backlog')
 BACKLOG_KEY = re.compile(r'\(window\.BACKLOGS \|\|= \{\}\)\["([^"]+)"\]')
 BACKLOG_EXIT = {0: 200, 2: 400, 3: 409}
+BACKLOG_ROW = re.compile(r'^\| Backlog \| [^|]+\|[^|]+\| ([^|]+?) \| ([^|]+?) \|$', re.M)
+GIT_LOCK = threading.Lock()  # one sync/commit/push at a time per server
+
+
+def run(root, *args, timeout=60):
+    done = subprocess.run(args, cwd=root, capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL)
+    return done.returncode, (done.stdout + done.stderr).strip()
 
 
 class Cvs2Adapter:
@@ -392,3 +401,53 @@ class Cvs2Adapter:
             return status, json.loads(out.decode().strip().splitlines()[-1])
         except (ValueError, IndexError):
             return 500, dict(code='error', error='backlog save failed')
+
+    def backlog_paths(self):
+        return [f'docs/{f}.js' for f in BACKLOG_FILES] + [f'docs/archive/{f}-done.js' for f in BACKLOG_FILES]
+
+    def backlog_status(self):
+        """What Commit & push would do: changed backlog files, commits ahead of upstream, Backlog row owner."""
+        _, changed = run(self.root, 'git', 'ls-files', '--modified', '--others', '--exclude-standard', '--', *self.backlog_paths())
+        code, upstream = run(self.root, 'git', 'rev-parse', '--abbrev-ref', '@{u}')
+        ahead = None
+        if code == 0:
+            _, count = run(self.root, 'git', 'rev-list', '--count', '@{u}..HEAD')
+            ahead = int(count) if count.isdigit() else None
+        _, branch = run(self.root, 'git', 'rev-parse', '--abbrev-ref', 'HEAD')
+        row = BACKLOG_ROW.search((self.root / 'CONTEXT.md').read_text()) if (self.root / 'CONTEXT.md').exists() else None
+        owner = row.group(1) if row and row.group(2) != 'free' else None
+        return dict(changed=sorted(set(changed.splitlines())), branch=branch,
+                    upstream=upstream if code == 0 else None, ahead=ahead, owner=owner)
+
+    def backlog_sync(self, body=b''):
+        with GIT_LOCK:
+            code, out = run(self.root, 'node', str(self.root / 'tools/backlog.mjs'), 'sync')
+        return (200, dict(ok=True, output=out)) if code == 0 else (400, dict(code='invalid', error=out[-300:]))
+
+    def backlog_publish(self, body=b''):
+        """Sync, commit only changed backlog files (by name), push the branch to its upstream."""
+        with GIT_LOCK:
+            status = self.backlog_status()
+            if status['owner']:
+                return 409, dict(code='claimed', error=f"Backlog row is claimed by {status['owner']}; try again after it is released.")
+            if not status['upstream']:
+                return 400, dict(code='invalid', error=f"Branch {status['branch']} has no upstream to push to.")
+            code, out = run(self.root, 'node', str(self.root / 'tools/backlog.mjs'), 'sync')
+            if code:
+                return 400, dict(code='invalid', error=out[-300:])
+            changed = self.backlog_status()['changed']
+            commit = None
+            if changed:
+                code, out = run(self.root, 'git', 'add', '--', *changed)
+                if not code:
+                    code, out = run(self.root, 'git', 'commit', '-q', '-m', 'Docs: backlog board edits, +0 matched (INCLUDE_ASM unchanged)', '--', *changed)
+                if code:
+                    return 500, dict(code='error', error='Commit failed: ' + out[-300:])
+                commit = run(self.root, 'git', 'rev-parse', '--short', 'HEAD')[1]
+            elif not status['ahead']:
+                return 400, dict(code='invalid', error='Nothing to commit or push.')
+            _, ahead = run(self.root, 'git', 'rev-list', '--count', '@{u}..HEAD')
+            code, out = run(self.root, 'git', 'push', timeout=120)
+            if code:
+                return 502, dict(code='push', commit=commit, error='Committed locally but push failed: ' + out[-300:])
+            return 200, dict(ok=True, commit=commit, files=changed, pushed=int(ahead) if ahead.isdigit() else None)

@@ -358,28 +358,6 @@
     "note": "Partly done. 2026-10-29 s98: tested explicit log migration preview/apply with identity/hash/liveness checks, path map and compatibility symlinks. Reviewed completed s90c_ninja.log and s90f_matching.log migrated to try/legacy/20261029-172111_legacy-s90-validation_u_9u0bwm; old paths and hashes verified. Promoted reusable survey to tools/matching_survey.py and updated NOTES; real survey succeeds. Unknown historical files retained. Broader historical classification/migration and review of other scratch scripts remain; migration alone reclaims no bytes.",
     "category": "Scratch lifecycle / Disk usage",
     "origin": "User request 2026-10-29: structure try/ and assess garbage collection"
-   },
-   {
-    "id": "TD-099",
-    "order": 99,
-    "phase": "B3",
-    "size": "S",
-    "status": "In progress",
-    "depends": [
-     "TD-098"
-    ],
-    "row": "Match: Live dashboard; Backlog: Board and ticket data",
-    "read": [
-     "tools/match_dashboard.py",
-     "tools/match_dashboard_cvs2.py",
-     "docs/backlogs.html",
-     "docs/backlog-workflow.md"
-    ],
-    "title": "Board buttons: sync, and commit + push backlog edits",
-    "description": "Add dashboard routes and board buttons so the user can run backlog.mjs sync and commit their backlog edits and push, without a terminal. Commit only backlog files by name (never other working-tree changes), refuse while another agent holds the Backlog row, serialize git operations, and show before confirming which files will be committed and how many commits the push will send (the branch may already be ahead of origin).",
-    "done_when": "Sync button archives Done/Won't fix cards; Commit & push commits only changed backlog files and pushes the current branch to its upstream after a confirmation listing files and commit count; refuses on a claimed Backlog row, nothing to commit, or no upstream; tested against a temp git repo with a local bare remote.",
-    "category": "Backlog / Editable board",
-    "origin": "User request 2026-10-29: sync and push from a board button"
    }
   ],
   "completed_ids": [
@@ -461,7 +439,8 @@
    "TD-095",
    "TD-096",
    "TD-097",
-   "TD-098"
+   "TD-098",
+   "TD-099"
   ]
  },
  "archive": "archive/tech-debt-done.js"

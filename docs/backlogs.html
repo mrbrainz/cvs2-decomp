@@ -56,6 +56,8 @@ dialog .actions { grid-column:span 4; display:flex; justify-content:flex-end; ga
   <button id="archive-toggle" type="button" aria-pressed="false">Show completed</button>
   <span class="meta" id="archive-status" role="status"></span>
   <button id="add" type="button" class="edit-only">+ Add ticket</button>
+  <button id="sync" type="button" class="edit-only" title="Archive Done and Won't fix cards (backlog.mjs sync)">Sync</button>
+  <button id="publish" type="button" class="edit-only" title="Sync, commit changed backlog files and push">Commit &amp; push</button>
   <span id="save-status" role="status"></span>
 </header>
 <dialog id="editor"><form method="dialog" id="edit-form">
@@ -254,6 +256,42 @@ document.getElementById("edit-form").addEventListener("submit", async e => {
   else document.getElementById("edit-error").textContent = document.getElementById("save-status").textContent;
 });
 document.getElementById("add").onclick = () => openEditor(null);
+
+// Sync and Commit & push (TD-099): the server commits only changed backlog files, by name.
+async function action(path) {
+  const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"});
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.error || `HTTP ${r.status}`);
+  return body;
+}
+async function reloadAll() {
+  const h = await (await fetch("/api/backlog")).json();
+  Object.assign(hashes, h);
+  for (const key of Object.keys(BACKLOGS)) await reloadData(key);
+  archiveLoads.clear();
+  refresh();
+}
+document.getElementById("sync").onclick = async () => {
+  setStatus("Syncing…");
+  try { await action("/api/backlog/sync"); await reloadAll(); setStatus("Synced"); }
+  catch (error) { setStatus("Sync failed: " + error.message, true); }
+};
+document.getElementById("publish").onclick = async () => {
+  try {
+    const s = await (await fetch("/api/backlog/status")).json();
+    if (s.owner) { setStatus(`Backlog row is claimed by ${s.owner}; try again later.`, true); return; }
+    if (!s.upstream) { setStatus(`Branch ${s.branch} has no upstream to push to.`, true); return; }
+    const commits = (s.ahead || 0) + (s.changed.length ? 1 : 0);
+    if (!commits) { setStatus("Nothing to commit or push."); return; }
+    const files = s.changed.length ? "Commit (after sync):\n  " + s.changed.join("\n  ") : "No backlog changes to commit.";
+    const extra = s.ahead ? `\n\n${s.branch} is already ${s.ahead} commit(s) ahead of ${s.upstream}; those are pushed too.` : "";
+    if (!confirm(`${files}${extra}\n\nPush ${commits} commit(s) to ${s.upstream}?`)) return;
+    setStatus("Committing and pushing…");
+    const r = await action("/api/backlog/publish");
+    await reloadAll();
+    setStatus(`Pushed ${r.pushed ?? ""} commit(s)${r.commit ? " incl. " + r.commit : ""}`);
+  } catch (error) { setStatus(error.message, true); }
+};
 
 // Drag a card to another column (status) and/or position (order). Positions within a column map to
 // a reorder of that column's tickets, which reuses their own order values (backlog.mjs save).

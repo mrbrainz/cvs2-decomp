@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Loopback-only matching telemetry server. Project data comes from an adapter
 (default: CVS2, tools/match_dashboard_cvs2.py); no queue imports or writes. The only write
-is POST /api/backlog, offered when the adapter has backlog_save (TD-096)."""
+is the backlog board: POST /api/backlog (edit), /api/backlog/sync and /api/backlog/publish
+(commit + push backlog files), each offered only when the adapter has the method (TD-096/TD-099)."""
 import argparse
 import fcntl
 import hashlib
@@ -69,7 +70,9 @@ def handler(root=ROOT, adapter=None):
             self.wfile.write(body)
 
         def do_POST(self):
-            if urlsplit(self.path).path != '/api/backlog' or not hasattr(adapter, 'backlog_save'):
+            action = dict(zip(('/api/backlog', '/api/backlog/sync', '/api/backlog/publish'),
+                              ('backlog_save', 'backlog_sync', 'backlog_publish'))).get(urlsplit(self.path).path)
+            if not action or not hasattr(adapter, action):
                 self.send_error(501)
                 return
             # Writes also need a same-origin Origin header and a JSON body (no simple cross-site form posts).
@@ -80,7 +83,7 @@ def handler(root=ROOT, adapter=None):
                 self.send_error(400)
                 return
             try:
-                self.send_json(*adapter.backlog_save(self.rfile.read(length)))
+                self.send_json(*getattr(adapter, action)(self.rfile.read(length)))
             except (BrokenPipeError, ConnectionResetError):
                 pass
 
@@ -129,6 +132,9 @@ def handler(root=ROOT, adapter=None):
             elif path in ('/', '/index.html') and adapter.page:
                 body = adapter.page.read_bytes()
                 mime = 'text/html; charset=utf-8'
+            elif path == '/api/backlog/status' and hasattr(adapter, 'backlog_status'):
+                body = json.dumps(adapter.backlog_status()).encode()
+                mime = 'application/json'
             elif path == '/api/backlog' and hasattr(adapter, 'backlog_hashes'):
                 body = json.dumps(adapter.backlog_hashes()).encode()
                 mime = 'application/json'

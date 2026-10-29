@@ -513,7 +513,13 @@ never the matching queue. It needs the loopback Host, a same-origin `Origin`
 header (absent or foreign: 403) and a JSON body of at most 1 MB (else 400). The
 body is passed unchanged to `node tools/backlog.mjs save`, which remains the only
 backlog writer (format in docs/backlog-workflow.md): 200 `{ok, hash}`, 409 stale
-base, 400 invalid edit, 500 if save could not run. Other POSTs remain 501, and an
+base, 400 invalid edit, 500 if save could not run. `GET /api/backlog/status` reports changed backlog files, branch, upstream,
+commits ahead and the Backlog row owner (from CONTEXT.md). `POST /api/backlog/sync`
+runs `backlog.mjs sync`; `POST /api/backlog/publish` syncs, commits only changed
+backlog files by name and runs `git push` (TD-099): 409 while the Backlog row is
+claimed, 400 with nothing to do or no upstream, 502 if the push fails after a local
+commit. Both use the same Host/Origin/JSON guards and one git lock per server.
+Other POSTs remain 501, and an
 adapter without `backlog_save` (e.g. `--project-json`) offers none of these routes.
 
 ## Contract output and a second project (R45)
