@@ -1185,6 +1185,22 @@
   "origin": "Review 2026-10-27 tools/framedata.py tools/charset_calls.py (raised as Suggestion; value Med: guards the 2,804-move export)"
  },
  {
+  "id": "TD-067",
+  "order": 75,
+  "phase": "B5",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "",
+  "read": [],
+  "title": "tools/test_assets.py (new)",
+  "description": "No tests for melt, lz_ext3, VAG/ADX, TIM2/PIC, offset_table, vudis, gen_struct.gen; add synthetic fixtures (no disc bytes); give swizzle-test known GS vectors.",
+  "done_when": "",
+  "note": "2026-10-29: done. Added PIC tests (mixed RLE RGB + pure RLE alpha with chained packets, raw RGBA, 16-bit run count, default alpha, bad magic) and GS reference vectors: tex.swizzle8 cross-checked against port/shims/host_tex.c flPS2Conv4_8_32 type 1 (table-driven from the game's swizzle tables) on a 128x64 image: byte-identical, and unswizzle8 inverts the C output; 20 sample values from the C output pinned in test_reference_vectors_from_flib_conv8to32. Earlier: 15 decoder tests (1b496d5). test_assets 19 OK. No decoder bugs found.",
+  "category": "Test coverage",
+  "origin": "Review 2026-10-27 asset/RE tools (raised as Suggestion; value Med: port reference assets depend on these)"
+ },
+ {
   "id": "TD-034",
   "order": 76,
   "phase": "B4",

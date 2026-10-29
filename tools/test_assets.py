@@ -61,6 +61,17 @@ class Swizzle8(unittest.TestCase):
 
 
 
+    def test_reference_vectors_from_flib_conv8to32(self):
+        # Values at fixed offsets of port/shims/host_tex.c flPS2Conv4_8_32(128, 64, src, dst, 1), the
+        # table-driven conversion from the game's own swizzle tables (independent of swizzle8's formula),
+        # for src[i] = i * 7 + (i >> 8) * 13. Full 128x64 outputs were byte-identical on 2026-10-29.
+        src = bytes((i * 7 + (i >> 8) * 13) & 0xFF for i in range(128 * 64))
+        ref = {0: 0, 1: 41, 2: 56, 3: 97, 4: 7, 5: 48, 16: 28, 17: 13, 100: 87, 127: 170, 128: 192, 255: 106,
+               256: 128, 511: 234, 1000: 212, 2048: 104, 4095: 188, 4096: 208, 6000: 238, 8191: 140}
+        out = tex.swizzle8(src, 128, 64)
+        self.assertEqual({o: out[o] for o in ref}, ref)
+
+
 class OffsetTable(unittest.TestCase):
     def test_valid_and_rejected_tables(self):
         d = struct.pack("<3I", 12, 12, 16) + bytes(8)
@@ -99,6 +110,37 @@ class Tim2(unittest.TestCase):
         self.assertFalse(tex.tim2_ok(tim2(9, 2, 1, bytes(8)) + bytes(0x40)))  # unknown image type
         with self.assertRaises(ValueError):
             list(tex.tim2_pictures(b"XXXX" + bytes(0x40)))
+
+
+
+def pic(w, h, packets, rows):
+    """Softimage PIC: magic, width/height at 0x5C, packet list at 0x68 (chained, size, type, channels)."""
+    head = bytearray(0x68)
+    struct.pack_into(">I", head, 0, 0x5380F634)
+    struct.pack_into(">HH", head, 0x5C, w, h)
+    for k, (ptype, chans) in enumerate(packets):
+        head += bytes((1 if k < len(packets) - 1 else 0, 8, ptype, chans))
+    return bytes(head) + b"".join(rows)
+
+
+class Pic(unittest.TestCase):
+    def test_mixed_rle_rgb_then_pure_rle_alpha(self):
+        # row: RGB packet type 2 (c=0: one literal pixel; c=129: run of 2), then alpha packet type 1 (run of 3)
+        row = bytes((0, 1, 2, 3, 129, 9, 8, 7)) + bytes((3, 0x40))
+        w, h, rgba = tex.pic_image(pic(3, 1, [(2, 0xE0), (1, 0x10)], [row]))
+        self.assertEqual((w, h), (3, 1))
+        self.assertEqual(rgba, bytes((1, 2, 3, 0x40, 9, 8, 7, 0x40, 9, 8, 7, 0x40)))
+
+    def test_uncompressed_and_long_run(self):
+        # type 0 RGBA raw for 2 pixels; second row: type 2 with c=128 (16-bit run count)
+        raw = pic(2, 1, [(0, 0xF0)], [bytes((1, 2, 3, 4, 5, 6, 7, 8))])
+        self.assertEqual(tex.pic_image(raw)[2], bytes(range(1, 9)))
+        long_run = pic(2, 1, [(2, 0xE0)], [bytes((128, 0, 2, 4, 5, 6))])
+        self.assertEqual(tex.pic_image(long_run)[2], bytes((4, 5, 6, 255, 4, 5, 6, 255)))  # alpha default 0xFF
+
+    def test_bad_magic(self):
+        with self.assertRaises(ValueError):
+            tex.pic_image(bytes(0x70))
 
 
 class Vag(unittest.TestCase):
