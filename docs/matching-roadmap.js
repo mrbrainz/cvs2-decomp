@@ -110,7 +110,7 @@
     "order": 62,
     "phase": "P2",
     "size": "S",
-    "status": "In progress",
+    "status": "Ready",
     "depends": [
      "R58"
     ],
