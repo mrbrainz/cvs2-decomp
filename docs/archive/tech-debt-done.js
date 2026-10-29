@@ -989,5 +989,49 @@
   "origin": "Review 2026-10-27 tools/* helpers",
   "severity": "Warning",
   "note": "08d1224"
+ },
+ {
+  "id": "TD-089",
+  "order": 89,
+  "phase": "B3",
+  "title": "Inventory scratch artifacts and classify retention",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Match: Matching / automatch; Docs/Backlog only while editing their files",
+  "read": [
+   "CONTEXT.md",
+   "docs/parallel-matching.md",
+   "docs/matching-attempts.md",
+   "tools/match_daemon.py",
+   "tools/automatch.py"
+  ],
+  "description": "Build a read-only inventory of try/: logical and allocated bytes, file counts, content duplicates, age, producer, live owners and references from queue/attempt/supervisor records and docs. Classify live state, retained drafts/evidence, reproducible cache and unknown legacy files. Include managed /private/tmp worker roots as a separate opt-in scope; do not scan or clean unrelated temp files.",
+  "done_when": "Machine-readable and human reports distinguish reclaimable estimates from verified safe candidates; no mutations. Snapshot baseline: 2026-10-29 try/ ~1282 MiB; ctx.h* 819 files/~1111 MiB with ~593 MiB exact duplicate contents; 368 empty daemon dirs. Account for hard links and symlinks when estimating physical savings.",
+  "category": "Scratch lifecycle / Disk usage",
+  "origin": "User request 2026-10-29: structure try/ and assess garbage collection",
+  "note": "2026-10-29 s98: implemented tools/scratch_inventory.py and tools/scratch_runs.py; tests cover hardlink accounting, duplicate contents, references, process-check failure, temp scope, concurrent creation, lifecycle, pins and credential filtering. Real inventory retained locally; see docs/scratch-lifecycle.md. No deletion or game-code change."
+ },
+ {
+  "id": "TD-091",
+  "order": 91,
+  "phase": "B3",
+  "title": "Define run directories and add a scratch run lifecycle helper",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Match: Matching / automatch; Docs/Backlog only while editing their files",
+  "read": [
+   "CONTEXT.md",
+   "docs/parallel-matching.md",
+   "docs/matching-attempts.md",
+   "tools/match_daemon.py",
+   "tools/automatch.py"
+  ],
+  "description": "Define try/runs/<date_session_topic>/ and try/experiments/<topic>/<run>/ with run.json, summary, logs and TU/function target subdirectories. Add create/list/show/finish/pin operations. Record revision, input fingerprints, command/settings, owner, timestamps, status, target assignments and artifact retention classes; keep credentials/tokens out of reports. Leave existing matching state paths stable.",
+  "done_when": "Documented schema and helper create collision-safe runs, record completion/failure/interruption and list resumable work. Synthetic tests validate lifecycle and concurrent creation. Persistent tooling lives in tools/; guidance is tracked while runtime artifacts stay ignored.",
+  "category": "Scratch lifecycle / Disk usage",
+  "origin": "User request 2026-10-29: structure try/ and assess garbage collection",
+  "note": "2026-10-29 s98: implemented tools/scratch_inventory.py and tools/scratch_runs.py; tests cover hardlink accounting, duplicate contents, references, process-check failure, temp scope, concurrent creation, lifecycle, pins and credential filtering. Real inventory retained locally; see docs/scratch-lifecycle.md. No deletion or game-code change."
  }
 ];

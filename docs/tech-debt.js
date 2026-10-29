@@ -366,34 +366,12 @@
     "note": ""
    },
    {
-    "id": "TD-089",
-    "order": 89,
-    "phase": "B3",
-    "title": "Inventory scratch artifacts and classify retention",
-    "size": "S",
-    "status": "Open",
-    "depends": [],
-    "row": "Match: Matching / automatch; Docs/Backlog only while editing their files",
-    "read": [
-     "CONTEXT.md",
-     "docs/parallel-matching.md",
-     "docs/matching-attempts.md",
-     "tools/match_daemon.py",
-     "tools/automatch.py"
-    ],
-    "description": "Build a read-only inventory of try/: logical and allocated bytes, file counts, content duplicates, age, producer, live owners and references from queue/attempt/supervisor records and docs. Classify live state, retained drafts/evidence, reproducible cache and unknown legacy files. Include managed /private/tmp worker roots as a separate opt-in scope; do not scan or clean unrelated temp files.",
-    "done_when": "Machine-readable and human reports distinguish reclaimable estimates from verified safe candidates; no mutations. Snapshot baseline: 2026-10-29 try/ ~1282 MiB; ctx.h* 819 files/~1111 MiB with ~593 MiB exact duplicate contents; 368 empty daemon dirs. Account for hard links and symlinks when estimating physical savings.",
-    "category": "Scratch lifecycle / Disk usage",
-    "origin": "User request 2026-10-29: structure try/ and assess garbage collection",
-    "note": ""
-   },
-   {
     "id": "TD-090",
     "order": 90,
     "phase": "B3",
     "title": "Add safe scratch garbage collection and perform an approved first cleanup",
     "size": "M",
-    "status": "Open",
+    "status": "Partly done",
     "depends": [
      "TD-089"
     ],
@@ -409,29 +387,7 @@
     "done_when": "Tests cover active/referenced/pinned preservation, races, symlink escapes and idempotence. Present an exact cleanup plan, obtain deletion approval, apply only approved candidates, then report measured before/after allocated bytes and verify queue/draft references remain valid. No broad rm or automatic expiry of evidence.",
     "category": "Scratch lifecycle / Disk usage",
     "origin": "User request 2026-10-29: structure try/ and assess garbage collection",
-    "note": ""
-   },
-   {
-    "id": "TD-091",
-    "order": 91,
-    "phase": "B3",
-    "title": "Define run directories and add a scratch run lifecycle helper",
-    "size": "M",
-    "status": "Open",
-    "depends": [],
-    "row": "Match: Matching / automatch; Docs/Backlog only while editing their files",
-    "read": [
-     "CONTEXT.md",
-     "docs/parallel-matching.md",
-     "docs/matching-attempts.md",
-     "tools/match_daemon.py",
-     "tools/automatch.py"
-    ],
-    "description": "Define try/runs/<date_session_topic>/ and try/experiments/<topic>/<run>/ with run.json, summary, logs and TU/function target subdirectories. Add create/list/show/finish/pin operations. Record revision, input fingerprints, command/settings, owner, timestamps, status, target assignments and artifact retention classes; keep credentials/tokens out of reports. Leave existing matching state paths stable.",
-    "done_when": "Documented schema and helper create collision-safe runs, record completion/failure/interruption and list resumable work. Synthetic tests validate lifecycle and concurrent creation. Persistent tooling lives in tools/; guidance is tracked while runtime artifacts stay ignored.",
-    "category": "Scratch lifecycle / Disk usage",
-    "origin": "User request 2026-10-29: structure try/ and assess garbage collection",
-    "note": ""
+    "note": "2026-10-29 s98: preview/apply helper and synthetic protection/race/idempotence tests pass. Real preview: 73 old empty daemon directories, zero allocated bytes. No deletion applied; exact-plan approval and first real cleanup remain."
    },
    {
     "id": "TD-092",
@@ -449,7 +405,8 @@
      "docs/parallel-matching.md",
      "docs/matching-attempts.md",
      "tools/match_daemon.py",
-     "tools/automatch.py"
+     "tools/automatch.py",
+     "docs/scratch-lifecycle.md"
     ],
     "description": "Adapt daemon, supervisor, automatch, permuter and bounded worker entry points to accept/propagate one run root through subprocesses and record artifact paths. Stop creating anonymous daemon-* and session logs at the try/ root. Preserve system-temp isolation and Docker-visible path requirements. Retain compatibility for try/matching and try/am until consumers and references have been explicitly migrated; coordinate with current file owners.",
     "done_when": "Representative CPU-only/fake-backend runs keep logs, candidates and evidence under assigned roots; existing queue, dashboard, scoring and worker-isolation checks pass. Interrupted runs remain identifiable/resumable and concurrent runs do not overwrite each other. No paid model calls required for validation.",
@@ -473,7 +430,8 @@
      "docs/parallel-matching.md",
      "docs/matching-attempts.md",
      "tools/match_daemon.py",
-     "tools/automatch.py"
+     "tools/automatch.py",
+     "docs/scratch-lifecycle.md"
     ],
     "description": "Use inventory results to remove redundant generated contexts through an immutable content-addressed cache, keyed by all context-producing inputs and tool versions. Record content hashes in run manifests; never hard-link mutable outputs. Integrate with GC reachability and preserve any exact context required for retained evidence, including otherwise-unregenerable legacy contexts.",
     "done_when": "Synthetic invalidation and concurrency tests cover changed headers, prototypes, flags and tool versions. Representative local scoring is unchanged; report measured physical disk savings. Reclaim old copies only through the approved GC plan, preserving resolvable evidence references.",
@@ -499,7 +457,8 @@
      "docs/parallel-matching.md",
      "docs/matching-attempts.md",
      "tools/match_daemon.py",
-     "tools/automatch.py"
+     "tools/automatch.py",
+     "docs/scratch-lifecycle.md"
     ],
     "description": "Inventory old session files and experiment trees; group known completed work into legacy run directories with summaries and an old-to-new path map. Preserve uncertain files and live canonical paths. Update active consumers/docs or provide compatibility for moved references. Review useful scratch scripts for promotion into tools/ and verified findings into docs; proposed follow-ups belong in the appropriate backlog.",
     "done_when": "Migration previews exact moves, avoids active runs, and verifies references after execution. Useful scripts/findings are tracked without disc-derived payloads. Historical evidence remains discoverable by original path; unknown artifacts are retained. Archiving is reported as organization, not disk reclamation; deletion remains a separately approved GC action.",
@@ -574,7 +533,9 @@
    "TD-083",
    "TD-084",
    "TD-085",
-   "TD-086"
+   "TD-086",
+   "TD-089",
+   "TD-091"
   ]
  },
  "archive": "archive/tech-debt-done.js"
