@@ -73,6 +73,7 @@ from automatch_variants import (
     ternary_flip_variants,
 )
 from pathlib import Path
+from atomic_write import write_atomic
 
 PY = ".venv/bin/python"
 OUT = "try/am"
@@ -191,7 +192,7 @@ def context(decl, fn, plw_arg, tu_fns=(), extra="", ret=False):
         # passes wk explicitly (cmpfn rejects the guess if it changes codegen)
         body += "".join(f"\nvoid {f}(PLW *wk);" for f in dict.fromkeys([fn, *tu_fns])
                     if f not in decl and not (f == fn and ret))
-    open(f"{WORK}/ctx_in.c", "w").write(body + "\n")
+    write_atomic(f"{WORK}/ctx_in.c", body + "\n")
     r = sh(f"clang -E -P -Iinclude {shlex.quote(WORK + '/ctx_in.c')} -o {shlex.quote(WORK + '/ctx.h')}")
     return r.returncode == 0
 
@@ -253,7 +254,7 @@ def m2c_asm(asm):
         out = [re.sub(rf"\b{sym}\b", f"jtbl_{sym}", l) for l in out]
         out += [f".section .{sec}", f"glabel jtbl_{sym}"] + [f".word {w}" for w in words]
     p = f"{WORK}/m2c_in.s"
-    open(p, "w").write("\n".join(out) + "\n")
+    write_atomic(p, "\n".join(out) + "\n")
     return p
 
 
@@ -450,11 +451,11 @@ def learn_fields(code, asm):
         hdr = [l for l in lines if not re.match(r"0x", l)]
         flds = sorted((l for l in lines if re.match(r"0x", l)), key=lambda l: int(l.split()[0], 16))
         orig, orig_h = open(path).read(), open("include/plw.h").read()
-        open(path, "w").write("\n".join(hdr + flds) + "\n")
+        write_atomic(path, "\n".join(hdr + flds) + "\n")
         if sh(f"{PY} tools/gen_struct.py include/plw.h").returncode:
             # gen_struct rejected the new fields: put PLW.txt/plw.h back, learn nothing
-            open(path, "w").write(orig)
-            open("include/plw.h", "w").write(orig_h)
+            write_atomic(path, orig)
+            write_atomic("include/plw.h", orig_h)
             return 0
     return added
 
@@ -481,7 +482,7 @@ def _score(fn, asm, code):
     code = _need_m2c_h(code)
     try:
         for _ in range(10):
-            open(src, "w").write(code)
+            write_atomic(src, code)
             r = sh(f"{PY} tools/cmpfn.py {shlex.quote(asm)} {shlex.quote(src)} '-c -O3,p'")
             if not r.returncode:
                 break
@@ -814,9 +815,9 @@ def try_one(decl, fn, tu, asm, learn, tu_fns=(), drafts=None):
     if best is None:
         return "ctx"
     if best[2]:
-        open(f"{OUT}/{fn}.c", "w").write(best[2])
+        write_atomic(f"{OUT}/{fn}.c", best[2])
         if best[3]:  # pre-score draft (before m2c.h/cast_repair): what retry-changed compares
-            open(f"{OUT}/{fn}.draft", "w").write(best[3])
+            write_atomic(f"{OUT}/{fn}.draft", best[3])
     return best[1]
 
 
@@ -1259,7 +1260,7 @@ def _move_tables(tu_dir, tables):
 
     def undo():
         for f, t in saved.items():
-            open(f, "w").write(t)
+            write_atomic(f, t)
         sh(f"{PY} configure.py")
         _DATA.clear()
     return undo
@@ -1282,11 +1283,11 @@ def _apply_batch(path, orig, tu, fns):
     undo = _move_tables(m.group(1) if m else tu, tables)
     ok = False
     try:
-        open(path, "w").write(new)
+        write_atomic(path, new)
         ok = _build_ok()
     finally:  # also on Ctrl-C / errors: never leave a half-applied TU or c_data.txt behind
         if not ok:
-            open(path, "w").write(orig)
+            write_atomic(path, orig)
             if undo:
                 undo()
     if ok:
@@ -1316,7 +1317,7 @@ def cmd_apply(a):
         fns = list(dict.fromkeys(fns))
         path = f"src/{tu}.c"
         src, kept = _apply_batch(path, open(path).read(), tu, fns)
-        open(path, "w").write(src)
+        write_atomic(path, src)
         with open(f"{OUT}/applied.txt", "a") as f:
             for fn in fns:
                 if os.path.exists(f"{OUT}/{fn}.c"):

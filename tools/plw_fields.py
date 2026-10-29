@@ -7,6 +7,7 @@ Usage: plw_fields.py [--dry] src/a.c ...   (prints per-file counts)
 Pure renaming; verify with ninja (byte-identical). Lines with a
 `/* keep M2C_FIELD */` comment are left alone (member form changed codegen there)."""
 import re, sys
+from atomic_write import write_atomic
 
 SIZES = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4, "f32": 4, "HITBOX": 8, "HITPOS": 8}
 
@@ -110,7 +111,7 @@ def main():
             total += n
             print(f"{p}: {n}")
             if not dry:
-                open(p, "w").write(new)
+                write_atomic(p, new)
     print(f"total {total}")
 
 

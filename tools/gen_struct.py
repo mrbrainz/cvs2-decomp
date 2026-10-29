@@ -16,6 +16,7 @@ word vs its s16 halves):
 Gaps are filled with `s8 unk_XXX[n]`; overlaps and unknown type sizes are errors.
 A PLW_CHECK is emitted for each field so the compiler verifies the offsets."""
 import re, sys
+from atomic_write import write_atomic
 
 SIZES = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4, "f32": 4, "HITBOX": 8, "HITPOS": 8}
 
@@ -113,7 +114,7 @@ def main():
         _, checks = gen(name, f"include/fields/{name}.txt", None)
         return f"/* @checks {name} */\n" + "\n".join(checks) + f"\n/* @endchecks {name} */"
     s = re.sub(r"/\* @checks (\w+) \*/.*?/\* @endchecks \1 \*/", crepl, s, flags=re.S)
-    open(hdr, "w").write(s)
+    write_atomic(hdr, s)
 
 if __name__ == "__main__":
     main()

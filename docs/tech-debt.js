@@ -45,22 +45,6 @@
   ],
   "activities": [
    {
-    "id": "TD-011",
-    "order": 68,
-    "phase": "B2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "",
-    "read": [],
-    "title": "tools/automatch.py (also gen_struct.py, plw_fields.py, plw_type.py)",
-    "description": "`open()` without `with`; shared files (PLW.txt, src/*.c, c_data.txt) written non-atomically. Add a temp + `os.replace` write helper.",
-    "done_when": "",
-    "note": "",
-    "category": "Best practice",
-    "origin": "Review 2026-10-27 automatch (raised as Nitpick; value Low-Med: no truncated shared files on a crash)"
-   },
-   {
     "id": "TD-019",
     "order": 70,
     "phase": "B2",
@@ -322,6 +306,7 @@
    "TD-007",
    "TD-008",
    "TD-009",
+   "TD-011",
    "TD-012",
    "TD-013",
    "TD-014",

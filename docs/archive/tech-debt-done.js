@@ -1073,6 +1073,22 @@
   "origin": "Review 2026-10-27 tools/* helpers (raised as Warning; value Med: no silent empty permute results)"
  },
  {
+  "id": "TD-011",
+  "order": 68,
+  "phase": "B2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "",
+  "read": [],
+  "title": "tools/automatch.py (also gen_struct.py, plw_fields.py, plw_type.py)",
+  "description": "`open()` without `with`; shared files (PLW.txt, src/*.c, c_data.txt) written non-atomically. Add a temp + `os.replace` write helper.",
+  "done_when": "",
+  "note": "2026-10-29: new tools/atomic_write.py write_atomic (temp in same dir + os.replace, keeps file mode, removes temp on failure); all 15 open(..., 'w').write writes in automatch.py (PLW.txt, plw.h, src/*.c, drafts), gen_struct.py, plw_fields.py and plw_type.py use it. tools/test_atomic_write.py 3 tests; 93 related tests OK. gen_struct.py old vs new produce byte-identical plw.h. Finding: committed include/plw.h lags PLW.txt by comment-only text (13 lines, e.g. unk_006); left for the shared-header coordinator. Reads without 'with' not changed.",
+  "category": "Best practice",
+  "origin": "Review 2026-10-27 automatch (raised as Nitpick; value Low-Med: no truncated shared files on a crash)"
+ },
+ {
   "id": "TD-006",
   "order": 69,
   "phase": "B2",

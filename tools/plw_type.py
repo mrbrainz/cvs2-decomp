@@ -8,6 +8,7 @@ A callee name resolves to the caller's own file when defined there (statics), el
 definition elsewhere; names defined in several other files give no evidence (TD-063).
 Usage: plw_type.py [--dry] src/*.c   (prints file: n). Verify with ninja."""
 import re, sys, glob
+from atomic_write import write_atomic
 
 FUNC = re.compile(r"^[A-Za-z_][\w \*]*?\b(\w+)\(([^;]*)\)\s*\{\s*$")
 ALLOC = ("Pull_work", "Pull_hitck")
@@ -144,7 +145,7 @@ def main():
             total += n
             print(f"{p}: {n}")
             if not dry:
-                open(p, "w").write("\n".join(lines))
+                write_atomic(p, "\n".join(lines))
     print("total", total)
 
 
