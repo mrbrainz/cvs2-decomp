@@ -118,6 +118,24 @@
     "note": "Partly done. 2026-10-29 s98: tested explicit log migration preview/apply with identity/hash/liveness checks, path map and compatibility symlinks. Reviewed completed s90c_ninja.log and s90f_matching.log migrated to try/legacy/20261029-172111_legacy-s90-validation_u_9u0bwm; old paths and hashes verified. Promoted reusable survey to tools/matching_survey.py and updated NOTES; real survey succeeds. Unknown historical files retained. Broader historical classification/migration and review of other scratch scripts remain; migration alone reclaims no bytes.",
     "category": "Scratch lifecycle / Disk usage",
     "origin": "User request 2026-10-29: structure try/ and assess garbage collection"
+   },
+   {
+    "id": "TD-100",
+    "order": 100,
+    "phase": "B3",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Match: Live dashboard",
+    "read": [
+     "tools/test_match_dashboard_portable.py",
+     "tools/match_dashboard.py"
+    ],
+    "title": "Flaky test_scratch_project_with_only_generic_files (dashboard not responding at start)",
+    "description": "test_match_dashboard_portable.PortableTests.test_scratch_project_with_only_generic_files intermittently fails with 'Cannot manage dashboard: Owned dashboard is not responding'. Measured 2026-10-29: 1/10 on the code before TD-096, 0/10 and 1/5 on current code, once in a full 237-test run. Likely a startup race between the ownership socket and the readiness probe.",
+    "done_when": "Root cause identified with evidence; the test passes 50/50 consecutive runs; no change to dashboard ownership semantics.",
+    "category": "Test reliability",
+    "origin": "Tech-debt sweep 2026-10-29: seen during final regression run"
    }
   ],
   "completed_ids": [
