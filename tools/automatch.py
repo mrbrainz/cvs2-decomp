@@ -1793,6 +1793,12 @@ def _apply_one(s, tu, fn):
         return None
     body, head = c[m.start():], c[:m.start()]
     s = hoist_callee_prototypes(s, fn, body)
+    # R63 (s96 pl01/cmd_zenten_ck): the TU prototype of a callee wins over the
+    # draft's; cast the draft's word/pointer arguments to the TU's parameter types.
+    for callee, params in re.findall(r"^(?:extern\s+)?[\w *]+?\b(\w+)\(([^;{}()]*)\);$", head, re.M):
+        tu_decl = re.search(rf"^[^\n;{{}}=]*?\b{callee}\(([^;{{}}()]*)\)\s*;", s, re.M)
+        if callee != fn and tu_decl and tu_decl.group(1).strip():
+            body = cast_call_args(body, callee, params, tu_decl.group(0), "")
     head = drop_tu_protos(head, s, fn)
     # Anonymous structs have distinct types even when their fields are identical.
     # Move the shared declaration above every user instead of introducing another.

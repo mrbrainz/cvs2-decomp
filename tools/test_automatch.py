@@ -62,6 +62,15 @@ class PrototypeHoisting(unittest.TestCase):
         result = self.apply(source, 'void target(s32 a, void *b, s8 c) {\n}\n')
         self.assertIn('    target(a, (void *) a, a);\n', result)  # s16 -> s8 is narrow: no cast
 
+    def test_apply_casts_draft_callee_args_to_tu_prototype(self):
+        # R63 (s96 pl01/cmd_zenten_ck): the TU's callee prototype wins over the draft's.
+        source = ('#include "common.h"\n#include "plw.h"\nextern s32 punch(PLW *, s32 *);\n'
+                  'INCLUDE_ASM("asm/nonmatchings/tu", target);\n')
+        result = self.apply(source, 'extern void punch(PLW *pl, s32 arg1);\n'
+                            'void target(PLW *pl, s32 v) {\n    punch(pl, v);\n}\n')
+        self.assertIn('    punch(pl, (s32 *) v);\n', result)
+        self.assertNotIn('void punch(PLW *pl, s32 arg1);', result)
+
     def test_split_args_and_param_type(self):
         self.assertEqual(am.split_args('f(a, b), c[1, 2], d'), ['f(a, b)', ' c[1, 2]', ' d'])
         self.assertEqual([am.param_type(p) for p in ('PLW *arg0', 's32', 'unsigned int x', 'void *')],
