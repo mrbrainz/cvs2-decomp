@@ -4,7 +4,7 @@
  "name": "Matching roadmap",
  "data": {
   "title": "Matching roadmap",
-  "updated": "2026-10-28",
+  "updated": "2026-10-29",
   "baseline": "6,561 INCLUDE_ASM of 11,889",
   "sizes": {
    "XS": "under 1 hour",
@@ -129,6 +129,72 @@
     "description": "Observe the read-only page while a real CPU-only matching worker is running long enough to cross multiple polls: fresh heartbeat, phase/owner, source/work overlay and text alternative, then idle with final result. Choose an eligible target from existing evidence before requesting a bounded run allowance. Never add artificial sleep or fake queue events and call them a real worker. No model calls or integration without explicit approval.",
     "done_when": "Dated live active and idle browser observations linked to a bounded CPU run, with final queue/process cleanup and source unchanged; tests/backlog/diff checks pass.",
     "note": "2026-10-28: Split from R48. User authorized one CPU-only pass <=60s, now consumed: hr/hr_scr_ok_check scored diff=8 in 1.57s; similarity .667 skipped permuting, shorter than 3s polling so active UI not captured. Existing tier0/heartbeat/phase/run helpers used; integration never invoked, zero models/tokens/$0; submitted phase null, zero active claims. Local log try/r48_cpu_check.log. Further matching work needs fresh authorization."
+   },
+   {
+    "id": "R52",
+    "order": 53,
+    "phase": "P2",
+    "title": "Queue: one-step retry of submitted non-MATCH targets",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/parallel-matching.md",
+     "tools/matching.py"
+    ],
+    "description": "A submitted non-MATCH draft can only return to the queue via `matching.py recover` (rollback handles integrating/verified only; reopen handles rejected only), and the daemon never re-claims submitted targets. Add a documented retry path (e.g. `run --retry-submitted` or a `retry` subcommand) that records history, keeps the best draft as seed, and refuses active/integrating tasks.",
+    "done_when": "A CPU-only run followed by a model-tier run on the same target list works without manual recover; history shows the retry; queue tests and manual updated; backlog and diff checks pass.",
+    "note": "2026-10-29 s93: found during the daemon efficiency experiment (HISTORY s93; logs try/s93_{cpu,cheap,sonnet}.log)."
+   },
+   {
+    "id": "R53",
+    "order": 54,
+    "phase": "P2",
+    "title": "Daemon: explicit per-target skip reasons",
+    "size": "XS",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_daemon.py",
+     "docs/parallel-matching.md"
+    ],
+    "description": "Targets that exist but are already submitted are logged as \"STOP: no available tasks; seed more work\", which reads as an empty queue. Cheap tier skipping a target because the tier-0 diff exceeds the 8-line limit (or no draft) appears only as cheap-skipped with zero tokens. Log a specific reason per target (already submitted/owned, diff N > limit, no draft) in the run log, handoff and attempt record.",
+    "done_when": "Each skipped target in a run log and handoff names its reason; daemon tests cover submitted and over-limit cases; backlog and diff checks pass.",
+    "note": "2026-10-29 s93: found during the daemon efficiency experiment (HISTORY s93; logs try/s93_{cpu,cheap,sonnet}.log)."
+   },
+   {
+    "id": "R54",
+    "order": 55,
+    "phase": "P9",
+    "title": "Dashboard: stale data while header says Live",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Live dashboard",
+    "read": [
+     "docs/matching-dashboard.md"
+    ],
+    "description": "After a 127 s Sonnet daemon run the page showed \"Live\" with \"Data from 10:47:10 (3 min 51 s ago)\", missing the run, its spend and the new match, until a manual reload. The browser pane may have been hidden and its timers throttled (UNVERIFIED). Reproduce, find the cause, and make the header state honest (e.g. switch to stale/paused when the data age exceeds a threshold, refresh on visibility change).",
+    "done_when": "Cause documented with evidence; header never claims Live for data older than the stated threshold; refresh on tab return verified; dashboard tests, backlog and diff checks pass.",
+    "note": "2026-10-29 s93: found during the daemon efficiency experiment (HISTORY s93; logs try/s93_{cpu,cheap,sonnet}.log)."
+   },
+   {
+    "id": "R55",
+    "order": 56,
+    "phase": "P8",
+    "title": "Dashboard: run and match totals, not last target/attempt",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Live dashboard",
+    "read": [
+     "docs/matching-dashboard.md"
+    ],
+    "description": "\"Last recorded daemon run\" showed 1 target, 0 candidate matches, $0.0359 for a 6-target run that made 1 match for $0.235 (last target only). Recent matches showed the match cost as $0.0234 (final attempt) while the target cost $0.058 over two attempts. Aggregate by run and by target so spend is not understated.",
+    "done_when": "For the s93 run the page shows 6 targets, 1 match, $0.235, and $0.058 for pl00/cmd_sp_syoryu_ck; adapter/contract tests cover multi-target runs; backlog and diff checks pass.",
+    "note": "2026-10-29 s93: found during the daemon efficiency experiment (HISTORY s93; logs try/s93_{cpu,cheap,sonnet}.log)."
    }
   ],
   "completed_ids": [
