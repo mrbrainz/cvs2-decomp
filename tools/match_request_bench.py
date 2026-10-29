@@ -103,20 +103,25 @@ def summarize(results):
         'Small fixed pilot; no cache reset or statistically strong quality claim.'])
 
 
-def run(path, allowance):
+def run(path, allowance, *, modes=('single', 'batch'), override=None):
     manifest = load(path)
-    if allowance < manifest['max_cli_launches']:
+    dispatch_limit = manifest.get('max_dispatches', manifest['max_cli_launches'])
+    if allowance < dispatch_limit:
         raise ValueError('allowance below frozen worst-case launch count')
     output = path / 'live'; output.mkdir()  # No automatic retries or overwrites.
     launches = 0
     def backend(prompt, system):
         nonlocal launches
-        if launches >= manifest['max_cli_launches']:
+        if launches >= dispatch_limit:
             raise ValueError('global dispatch allowance exhausted')
         launches += 1
         stem = output / f'dispatch-{launches}'
         (output / f'dispatch-{launches}.prompt').write_text(system + '\n\n' + prompt)
-        dump(output / 'dispatch-ledger.json', dict(launches=launches, limit=manifest['max_cli_launches']))
+        dump(output / 'dispatch-ledger.json', dict(launches=launches, limit=dispatch_limit))
+        if override is not None:
+            selected = override(mode, prompt, system, stem)
+            if selected is not None:
+                return selected
         effective_model, warnings = None, []
         def capture(result, args):
             nonlocal effective_model
@@ -151,7 +156,7 @@ def run(path, allowance):
     owner = 'r59-frozen-comparison'
     # One arm uses independent requests; the other groups the exact same initial evidence.
     # Never infer speed/cache benefit from this fixed ordering alone.
-    for mode in ('single', 'batch'):
+    for mode in modes:
         assignments = []
         for frozen in manifest['targets']:
             scratch = output / mode / frozen['target'].replace('/', '__'); scratch.mkdir(parents=True)
@@ -168,7 +173,7 @@ def run(path, allowance):
             head, body, more = diff(row['target'], candidate)
             dump(candidate.with_suffix('.score.json'), dict(head=head, body=body, more=more))
             return parse_score(head), head + '\n' + '\n'.join(body) + ('\n(diff excerpt truncated)' if more else '')
-        groups = [[a] for a in assignments] if mode == 'single' else [assignments]
+        groups = [assignments] if mode == 'batch' else [[a] for a in assignments]
         combined = dict(calls=[], targets={})
         def log(record):
             with (output / 'calls.jsonl').open('a') as file:
