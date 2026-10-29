@@ -24,9 +24,42 @@ s32 efct04_set(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/efct04", efct04_move);
 
-INCLUDE_ASM("asm/nonmatchings/efct04", efct04_int);
+void efct04_int(PLW *wk);
+void efct04_int(PLW *wk) {
+    typedef struct { float x, y, z; } EffectPosition;
+    PLW *temp_s0;
 
-INCLUDE_ASM("asm/nonmatchings/efct04", efct04_mov);
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    efct04_char_set(wk);
+    *(EffectPosition *)((char *)wk + 0x3C) = *(EffectPosition *)((char *)temp_s0 + 0x3C);
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_025[1] = 4;
+    wk->unk_025[2] = 1;
+}
+
+void efct04_mov(PLW *wk);
+void efct04_mov(PLW *wk) {
+    typedef struct { float x, y, z; } EffectPosition;
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if (wk->unk_001 != temp_s0->unk_001) {
+        Push_work();
+        return;
+    }
+    efct04_char_set(wk);
+    wk->dir = temp_s0->dir;
+    *(EffectPosition *)((char *)wk + 0x3C) = *(EffectPosition *)((char *)temp_s0 + 0x3C);
+}
 
 void efct04_die(PLW *wk) {
     wk->unk_004 += 1;
