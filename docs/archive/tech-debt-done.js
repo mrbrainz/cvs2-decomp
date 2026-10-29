@@ -1345,6 +1345,22 @@
   "origin": "Review 2026-10-27 tools/match_supervisor.py (raised as Nitpick; value Low: clearer failures)"
  },
  {
+  "id": "TD-088",
+  "order": 88,
+  "phase": "B2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "",
+  "read": [],
+  "title": "tools/failfix.py, m2c_byteidx.py, check.py, candidates.py, fix_align.py, match_worker.py",
+  "description": "Nitpicks: dead `/dev/null` read, no docstrings, hard-coded rewrites, size-only mismatch message, prefix-based --game list, exact type:func spelling, macOS-only /private/tmp, mid-function imports.",
+  "done_when": "",
+  "note": "2026-10-29: fixed: failfix dead open('/dev/null') read removed and mid-function import os moved to the top; check.py names the common length and where extra bytes start on a size mismatch (byte-identical path unchanged, real build OK); fix_align accepts any spacing/extra attributes around type:func (same 13902 matches on config/symbol_addrs.txt). /private/tmp no longer appears in these tools. Left as is, judged not worth churn: docstrings, failfix's hard-coded rewrites, candidates --game prefix list (documented in its usage).",
+  "category": "Maintainability",
+  "origin": "Review 2026-10-27 tools/* helpers (raised as Nitpick; value Low)"
+ },
+ {
   "id": "TD-089",
   "order": 89,
   "phase": "B3",

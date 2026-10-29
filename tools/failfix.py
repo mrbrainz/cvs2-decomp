@@ -1,4 +1,4 @@
-import sys,re,subprocess,shutil,json
+import os,sys,re,subprocess,shutil,json
 def build():
     r=subprocess.run('ninja',shell=True,capture_output=True,text=True,stdin=subprocess.DEVNULL); return r.stdout+r.stderr
 def draft(fn):
@@ -55,7 +55,6 @@ def _run(tu,fn,p,orig0):
     if key not in orig: return 'nokey'
     mode={}
     hm=re.search(r'^([^\n;{]*\b%s\s*\([^;{]*\))\s*\{'%re.escape(fn),body,re.M)
-    if '%s(...)\' redeclared'%fn in open('/dev/null').read(): pass
     for it in range(8):
         dl=[l for l in dec if not any(re.search(r'\b%s\b'%re.escape(x),l) for x in drop)]
         bl=body.split('\n'); tl=set(toplevel_decl_lines(body))
@@ -101,7 +100,6 @@ def _run(tu,fn,p,orig0):
         for x in pro: mode[x]='proto'
         if not (new-drop) and not pro: break
         drop|=new
-    import os
     if os.environ.get('KEEP'): return 'KEPT'
     open(p,'w').write(orig0); build()
     errs=re.findall(r"# *\d+: .*\n#\s*Error: [\^ ]*\n#\s+(.*)",out)

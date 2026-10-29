@@ -10,7 +10,7 @@ import re, struct, sys
 obj, syms = sys.argv[1], sys.argv[2]
 orig = {}
 for line in open(syms):
-    m = re.match(r"(\S+) = 0x([0-9A-Fa-f]+); // type:func", line)
+    m = re.match(r"(\S+)\s*=\s*0x([0-9A-Fa-f]+);\s*//.*\btype:func\b", line)  # any spacing / extra attributes
     if m:
         orig[m[1]] = int(m[2], 16)
 

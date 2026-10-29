@@ -93,22 +93,6 @@
     "origin": "Review 2026-10-27 tools/matching.py (raised as Nitpick; value Low: readability, testability)"
    },
    {
-    "id": "TD-088",
-    "order": 88,
-    "phase": "B2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "",
-    "read": [],
-    "title": "tools/failfix.py, m2c_byteidx.py, check.py, candidates.py, fix_align.py, match_worker.py",
-    "description": "Nitpicks: dead `/dev/null` read, no docstrings, hard-coded rewrites, size-only mismatch message, prefix-based --game list, exact type:func spelling, macOS-only /private/tmp, mid-function imports.",
-    "done_when": "",
-    "note": "",
-    "category": "Maintainability",
-    "origin": "Review 2026-10-27 tools/* helpers (raised as Nitpick; value Low)"
-   },
-   {
     "id": "TD-094",
     "order": 94,
     "phase": "B2",
@@ -221,6 +205,7 @@
    "TD-085",
    "TD-086",
    "TD-087",
+   "TD-088",
    "TD-089",
    "TD-090",
    "TD-091",
