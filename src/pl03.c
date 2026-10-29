@@ -299,7 +299,7 @@ void pl03_sit_k00(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/pl03", pl03_jatck_set);
 
 s32 cmd_gc03_ck();
-s32 com_cfb_ck(s32);
+s32 com_cfb_ck(s32 arg0);
 s32 com_prv_ck(s32);
 s32 com_snc_ck(s32);
 s32 com_sp_sonic_ck(s32);
@@ -335,7 +335,28 @@ s32 cmd_gc03_ck(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl03", com_sss_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl03", com_cfb_ck);
+M2C_UNK chg_4646k_check(s32, s32);
+M2C_UNK combo_kick(s32, s32);
+s32 com_cfb_ck(s32 arg0) {
+    s32 offset;
+    u8 temp;
+
+    offset = arg0 + 0x2D8;
+    if (chg_4646k_check(arg0, offset) == 1) {
+        if (super_ck((PLW *)arg0) == 1) {
+            if (super_ok_ck((PLW *)arg0) == 1) {
+                pl_super_set((PLW *)arg0);
+                M2C_FIELD(arg0, s16 *, 0x200) = 3;
+                temp = M2C_FIELD(arg0, u8 *, 0x1B6);
+                M2C_FIELD(arg0, s8 *, 0xA4) = (s8)temp;
+                M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+                combo_kick(arg0, offset);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl03", com_sp_sonic_ck);
 
