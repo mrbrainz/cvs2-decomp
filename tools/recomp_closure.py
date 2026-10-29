@@ -383,10 +383,13 @@ def inventory(directory):
             boundary[address] = name
             continue
         text = path.read_text()
-        pending.extend(int(a, 16) for a in re.findall(
-            r'dispatchGuestBranch\(rdram, ctx, 0x([0-9a-fA-F]+)u', text))
-        pending.extend(int(a, 16) for a in re.findall(
-            r'\b\w+_0x([0-9a-fA-F]+)\(rdram, ctx, runtime\)', text))
+        edges = [int(a, 16) for a in re.findall(r'dispatchGuestBranch\(rdram, ctx, 0x([0-9a-fA-F]+)u', text)]
+        edges += [int(a, 16) for a in re.findall(r'\b\w+_0x([0-9a-fA-F]+)\(rdram, ctx, runtime\)', text)]
+        if not edges and address in ROOTS:
+            # Roots are call-heavy (init, main loop): none found means the PS2Recomp output format
+            # no longer matches the edge regexes and the closure would shrink silently (TD-034).
+            raise ValueError(f'root {name} 0x{address:08X} yields no edges: check the generated call format')
+        pending.extend(edges)
     return files, seen, boundary
 
 

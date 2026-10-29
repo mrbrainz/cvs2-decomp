@@ -31,5 +31,20 @@ class InventoryTests(unittest.TestCase):
             self.assertEqual(boundaries, {0x200: 'flClear', 0x400: 'fl2D'})
 
 
+    def test_root_without_edges_fails(self):
+        # TD-034: a call format the regexes miss must stop the inventory, not shrink the closure.
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = pathlib.Path(tmp)
+            (directory / 'root_0x100.cpp').write_text('call(next_0x200, rdram, ctx);')  # unrecognised format
+            (directory / 'next_0x200.cpp').write_text('')
+            with patch.object(closure, 'ROOTS', [0x100]), patch.object(closure, 'FLINIT_CALLEES', []), \
+                 patch.object(closure, 'INDIRECT', {}), patch.object(closure, 'GUEST_FLIB', set()):
+                with self.assertRaisesRegex(ValueError, 'root root 0x00000100 yields no edges'):
+                    closure.inventory(directory)
+                (directory / 'next_0x200.cpp').write_text('')
+                (directory / 'root_0x100.cpp').write_text('next_0x200(rdram, ctx, runtime);')
+                self.assertEqual(closure.inventory(directory)[1], {0x100, 0x200})
+
+
 if __name__ == '__main__':
     unittest.main()

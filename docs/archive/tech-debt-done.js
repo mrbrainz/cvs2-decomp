@@ -1185,6 +1185,38 @@
   "origin": "Review 2026-10-27 tools/framedata.py tools/charset_calls.py (raised as Suggestion; value Med: guards the 2,804-move export)"
  },
  {
+  "id": "TD-034",
+  "order": 76,
+  "phase": "B4",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "",
+  "read": [],
+  "title": "tools/recomp_closure.py (edge regexes)",
+  "description": "Edge regexes are coupled to PS2Recomp formatting; a format change silently shrinks the closure. Fail when a root yields zero edges, or add a fixture test.",
+  "done_when": "",
+  "note": "2026-10-29: recomp_closure.inventory raises ValueError when a ROOTS body yields no edges (call format no longer matches the regexes), so recomp_closure and recomp_build stop instead of shrinking the closure. Fixture test test_root_without_edges_fails. Not run on real PS2Recomp output: none is present on this machine.",
+  "category": "Test coverage",
+  "origin": "Review 2026-10-27 tools/recomp_closure.py tools/find_files.py (raised as Suggestion; value Med: catches silent breakage after PS2Recomp updates)"
+ },
+ {
+  "id": "TD-035",
+  "order": 77,
+  "phase": "B4",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "",
+  "read": [],
+  "title": "tools/find_files.py, tools/recomp_closure.py",
+  "description": "No tests: local golden-output check of find_files on the disc ELF; small fixture dir for recomp_closure.",
+  "done_when": "",
+  "note": "2026-10-29: fixture dir for recomp_closure already existed (test_boundaries_and_bad_stems, TD-033) plus the new zero-edge test; new tools/test_find_files.py with a local golden-output check of find_files on disc/SLUS_202.46 against gitignored try/find_files_snapshot.txt (seeded from the pre-TD-031 output; skipped without the disc ELF).",
+  "category": "Test coverage",
+  "origin": "Review 2026-10-27 tools/recomp_closure.py tools/find_files.py (raised as Suggestion; value Med: guards the TU split)"
+ },
+ {
   "id": "TD-063",
   "order": 78,
   "phase": "B4",
@@ -1215,6 +1247,22 @@
   "note": "2026-10-29 s106: Done in 8cc1448. Extracted unchanged norm/REGS and shared diff/empty-input handling into tools/match_normalize.py; both scorers import it, tucmp no longer executes a source slice. Five real cmpfn/tucmp MATCH and near-miss outputs/exit codes identical before/after. No game-source changes or model calls.",
   "category": "Maintainability",
   "origin": "Review 2026-10-27 tools/* helpers (raised as Suggestion; value Med: one scoring rule, no fragile coupling)"
+ },
+ {
+  "id": "TD-031",
+  "order": 80,
+  "phase": "B4",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "",
+  "read": [],
+  "title": "tools/find_files.py (`read_relocs`)",
+  "description": "Uses every SHT_REL regardless of `sh_info`; non-alloc (debug) relocs can add false votes; no ELF header check; RELA ignored. Filter to SHF_ALLOC targets; verify output unchanged.",
+  "done_when": "",
+  "note": "2026-10-29: read_relocs checks the ELF header (32-bit LE), keeps only REL/RELA sections whose sh_info target is SHF_ALLOC, reads RELA (12-byte entries, addend unused) and ignores out-of-range sh_info. Disc ELF has one REL (.relmain -> main, alloc), no RELA: find_files output identical before/after (plain and -v, 569 lines). Synthetic-ELF tests in tools/test_find_files.py.",
+  "category": "Correctness",
+  "origin": "Review 2026-10-27 tools/recomp_closure.py tools/find_files.py (raised as Warning; value Med: removes a latent TU-vote error source)"
  },
  {
   "id": "TD-004",

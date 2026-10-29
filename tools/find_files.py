@@ -40,15 +40,21 @@ def tok(name):
 
 
 def read_relocs(path):
+    """(offset, symbol index) of every REL/RELA entry that patches an allocated section (TD-031):
+    relocations for non-alloc (debug) sections would add false ownership votes."""
     d = open(path, "rb").read()
+    if d[:4] != b"\x7fELF" or d[4] != 1 or d[5] != 1:
+        raise ValueError(f"{path}: not a 32-bit little-endian ELF")
     shoff, = struct.unpack_from("<I", d, 0x20)
     shnum, = struct.unpack_from("<H", d, 0x30)
-    for i in range(shnum):
-        s = struct.unpack_from("<10I", d, shoff + i * 40)
-        if s[1] == 9:  # SHT_REL
-            for k in range(s[5] // 8):
-                off, info = struct.unpack_from("<II", d, s[4] + k * 8)
-                yield off, info >> 8
+    sh = [struct.unpack_from("<10I", d, shoff + i * 40) for i in range(shnum)]
+    for s in sh:
+        size = {9: 8, 4: 12}.get(s[1])  # SHT_REL, SHT_RELA (addend unused)
+        if not size or s[7] >= shnum or not sh[s[7]][2] & 2:  # sh_info target must be SHF_ALLOC
+            continue
+        for k in range(s[5] // size):
+            off, info = struct.unpack_from("<II", d, s[4] + k * size)
+            yield off, info >> 8
 
 
 def main():
