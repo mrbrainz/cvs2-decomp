@@ -368,10 +368,10 @@ fetch('/api/backlog').then(r=>{if(r.ok)document.getElementById('backloglink').hi
 
 <script>
 (()=>{
-let state;
+let state,actionError='';
 const el=id=>document.getElementById(id);
-async function poll(){try{const r=await fetch('/api/local-run/status');if(!r.ok)return;state=await r.json();document.querySelector('footer').firstChild.textContent=state.enabled?'Local telemetry · local Qwen controls enabled · ':'Read-only matching telemetry · ';el('localrun').hidden=false;el('localstart').disabled=!!state.reason||state.active;el('localstop').disabled=!state.active||state.stopping;el('localreason').textContent=state.stopping?'Stopping after current target…':state.active?'Local Qwen running. See Now and Runs for progress.':state.reason||'Ready: local Qwen 14B.';}catch(e){el('localstart').disabled=true;el('localreason').textContent='Local-run status unavailable.';}}
-async function action(path,data){try{const r=await fetch('/api/local-run/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,token:state?.token})});const result=await r.json();if(!r.ok){el('localreason').textContent=result.error;return;}await poll();}catch(e){el('localreason').textContent='Local-run request failed.';}}
+async function poll(){try{const r=await fetch('/api/local-run/status');if(!r.ok)return;state=await r.json();document.querySelector('footer').firstChild.textContent=state.enabled?'Local telemetry · local Qwen controls enabled · ':'Read-only matching telemetry · ';el('localrun').hidden=false;el('localstart').disabled=!!state.reason||state.active;el('localstop').disabled=!state.active||state.stopping;el('localreason').textContent=state.stopping?'Stopping after current target…':state.active?'Local Qwen running. See Now and Runs for progress.':[state.reason,actionError,state.result].filter(Boolean).join(' ')||'Ready: local Qwen 14B.';}catch(e){el('localstart').disabled=true;el('localreason').textContent='Local-run status unavailable.';}}
+async function action(path,data){actionError='';try{const r=await fetch('/api/local-run/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,token:state?.token})});const result=await r.json();if(!r.ok){actionError=result.error;el('localreason').textContent=actionError;return;}await poll();}catch(e){el('localreason').textContent='Local-run request failed.';}}
 el('localform').onsubmit=e=>{e.preventDefault();el('localstart').disabled=true;action('start',{set:el('localset').value,tu:el('localtu').value,count:Number(el('localcount').value),attempts:Number(el('localattempts').value),until:el('localuntil').value,commit:el('localcommit').checked});};
 el('localstop').onclick=()=>action('stop',{});
 poll();setInterval(poll,3000);

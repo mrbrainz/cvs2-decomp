@@ -346,6 +346,7 @@ class Cvs2Adapter:
         self.local_row_authority = None
         self.local_stopping = False
         self.local_cleaning = False
+        self.local_log = None
 
     def local_row_owner(self):
         line = next(l for l in (self.root / 'CONTEXT.md').read_text().splitlines()
@@ -390,11 +391,49 @@ class Cvs2Adapter:
                 reason = 'Matching / automatch is claimed by ' + row
             return dict(enabled=self.local_enabled, token=self.local_token if self.local_enabled else None,
                         active=active or self.local_cleaning, stopping=active and self.local_stopping, reason=reason,
-                        exit_code=self.local_child.poll() if self.local_child else None)
+                        exit_code=self.local_child.poll() if self.local_child else None,
+                        result=self.local_run_result() if not active else None)
+
+    def local_run_result(self):
+        """Bounded, sanitized completion feedback, including runs too short for telemetry polling."""
+        if not self.local_log or not self.local_child:
+            return None
+        code = self.local_child.poll()
+        if code is None:
+            return None
+        records, lines = [], []
+        try:
+            with self.local_log.open('rb') as log:
+                log.seek(max(0, self.local_log.stat().st_size - 65536))
+                lines = log.read().decode(errors='replace').splitlines()
+            for line in lines:
+                try:
+                    record = json.loads(line)
+                    if isinstance(record, dict):
+                        records.append(record)
+                except ValueError:
+                    pass
+        except OSError:
+            pass
+        calls = sum('attempt' in r for r in records)
+        outcomes = [r for r in records if 'target' in r and 'status' in r]
+        stop = next((r['stopped'] for r in reversed(records) if 'stopped' in r), 'unknown')
+        message = f'Last run: {len(outcomes)} target(s), {calls} model call(s); stopped: {stop}.'
+        if outcomes:
+            last = outcomes[-1]
+            message += ' ' + str(last['target']) + ': ' + str(last['status']) + '.'
+            if last.get('reason') or last.get('error'):
+                message += ' ' + str(last.get('reason') or last.get('error'))
+        if code:
+            message += f' Daemon exited with code {code}.'
+            if lines:
+                message += ' ' + lines[-1]
+        return redact(message)[:1000]
 
     def local_targets(self, data):
         from candidates import LIB
         mode, limit = data.get('set'), data.get('count', 1)
+        tasks = json.loads((self.root / 'try/matching/queue.json').read_text())['tasks']
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError('Target count must be 1–100.')
         if mode == 'rank':
@@ -403,9 +442,8 @@ class Cvs2Adapter:
                 raise ValueError('Value ranking failed.')
             targets = [line.split()[0] for line in output.splitlines() if re.match(r'^\w+/\w+ ', line)]
         elif mode == 'near':
-            tasks = json.loads((self.root / 'try/matching/queue.json').read_text())['tasks']
             targets = [t for t, v in tasks.items() if 0 < (score(v.get('result')) or 999) <= 8
-                       and v.get('status') not in ACTIVE | {'integrated', 'excluded'}]
+                       ]
         elif mode == 'tu':
             tu = data.get('tu', '')
             if not re.fullmatch(r'[A-Za-z0-9_]+', tu):
@@ -414,9 +452,14 @@ class Cvs2Adapter:
             targets = [tu + '/' + fn for fn in re.findall(r'INCLUDE_ASM\([^;]*?\b(\w+)\s*\);', source.read_text())]
         else:
             raise ValueError('Choose near, rank or tu.')
-        targets = [t for t in targets if re.fullmatch(r'\w+/\w+', t) and not LIB.match(t.split('/')[0])][:limit]
+        # Match Queue.claim eligibility before applying the requested count. Blocked,
+        # unseeded and candidate-MATCH records require separate review, never auto-recovery.
+        targets = [t for t in targets if re.fullmatch(r'\w+/\w+', t)
+                   and not LIB.match(t.split('/')[0]) and t in tasks
+                   and (tasks[t].get('status') == 'available'
+                        or (tasks[t].get('status') == 'submitted' and tasks[t].get('result') != 'MATCH'))][:limit]
         if not targets:
-            raise ValueError('No eligible game targets in this set.')
+            raise ValueError('No claimable game targets in this set. Blocked, unseeded and active targets are excluded.')
         return targets
 
     def local_run_start(self, body):
@@ -454,7 +497,8 @@ class Cvs2Adapter:
                         '--retry-submitted', '--owner', self.local_owner, '--row-owner', self.local_row_authority or self.local_owner]
                 if data.get('commit'):
                     args.append('--commit')
-                with (folder / 'daemon.log').open('w') as log:
+                self.local_log = folder / 'daemon.log'
+                with self.local_log.open('w') as log:
                     self.local_child = subprocess.Popen(args, cwd=self.root, stdin=subprocess.DEVNULL,
                                                         stdout=log, stderr=log, start_new_session=True,
                                                         pass_fds=(file_lock.fileno(),))

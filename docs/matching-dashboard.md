@@ -821,3 +821,16 @@ Acceptance 2026-10-29: page launched one near-miss target, one Qwen 14B call
 no integration or commit, 6,414 INCLUDE_ASM unchanged. Runs showed the local tier
 and blocked target. Offline tests cover fake Ollama HTTP, fake daemon start/stop,
 origin/token guards, selection, restart locking and scoped stopped-claim recovery.
+
+
+2026-10-29 R84 correction: launcher target sets now filter queue eligibility before
+applying Target count: only available targets or submitted non-MATCH retries are
+selected. Blocked, excluded, active, integrated, unseeded and submitted MATCH
+records are not launched. An empty set explains that no claimable targets remain.
+The control retains the last completed run's target outcome, model-call count,
+stop reason and sanitized error instead of immediately reverting to Ready;
+launch errors remain visible across polling. Regression reproduced a blocked
+first near miss starving a one-target test. Fixed page acceptance selected
+srd/srd_wait_dvd, made one Qwen call (6.3 s, 518/64 tokens, $0), reported diff 2
+and worker validation blocked; no source changes or commits. 48 dashboard and
+contract tests pass, including blocked-first selection and short-run feedback.

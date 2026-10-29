@@ -179,11 +179,14 @@ class LocalRunTest(unittest.TestCase):
             (root / 'src/hr.c').write_text('INCLUDE_ASM("asm/nonmatchings/hr", hr_scr);')
             (root / 'try/matching').mkdir(parents=True)
             (root / 'try/matching/queue.json').write_text(json.dumps(dict(tasks={
+                'hr/blocked': dict(result='diff=1', status='blocked'),
                 'hr/near': dict(result='diff=2', status='submitted'),
+                'hr/hr_scr': dict(status='available'),
+                'hr/ranked': dict(status='available'),
                 'hr/match': dict(result='MATCH', status='submitted'),
                 'hr/busy': dict(result='diff=1', status='running')})))
             adapter = cvs2.Cvs2Adapter(root)
-            self.assertEqual(adapter.local_targets(dict(set='near', count=5)), ['hr/near'])
+            self.assertEqual(adapter.local_targets(dict(set='near', count=1)), ['hr/near'])
             self.assertEqual(adapter.local_targets(dict(set='tu', tu='hr')), ['hr/hr_scr'])
             with self.assertRaises(ValueError):
                 adapter.local_targets(dict(set='tu', tu='../hr'))
@@ -272,3 +275,25 @@ class LocalRunTest(unittest.TestCase):
             finally:
                 lock.close()
             second.local_file_lock().close()
+
+    def test_short_run_completion_and_error_are_visible(self):
+        from unittest.mock import Mock
+        with tempfile.TemporaryDirectory() as folder:
+            adapter = cvs2.Cvs2Adapter(folder)
+            adapter.local_child = Mock()
+            adapter.local_child.poll.return_value = 0
+            adapter.local_log = Path(folder) / 'daemon.log'
+            adapter.local_log.write_text(json.dumps(dict(target='hr/blocked', status='skipped', reason='blocked (diff=4)')) + '\n' +
+                                         json.dumps(dict(stopped='exhausted')) + '\n')
+            result = adapter.local_run_result()
+            self.assertIn('0 model call(s)', result)
+            self.assertIn('skipped', result)
+            self.assertIn('blocked (diff=4)', result)
+            adapter.local_log.write_text(json.dumps(dict(attempt=0, score=4)) + '\n' +
+                                         json.dumps(dict(target='hr/near', status='blocked', error='worker validation failed')) + '\n')
+            self.assertIn('1 model call(s)', adapter.local_run_result())
+            adapter.local_child.poll.return_value = 1
+            adapter.local_log.write_text('Traceback\nLocalModelError: Ollama failed\n')
+            self.assertIn('Ollama failed', adapter.local_run_result())
+            adapter.local_child.poll.return_value = None
+            self.assertIsNone(adapter.local_run_result())
