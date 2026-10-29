@@ -312,6 +312,28 @@
     "description": "If R82 finds matches, pull qwen2.5-coder:32b (~20 GB, ask first) and repeat on the same targets; decide whether a local first tier before cloud models is worthwhile (match rate, time, memory with builds).",
     "done_when": "Documented decision with measured numbers; if adopted, opt-in daemon flag documented in docs/parallel-matching.md; no default routing change without user approval.",
     "note": "2026-10-29 s97: user installed Ollama (Homebrew) and approved the local Qwen2.5-Coder pilot."
+   },
+   {
+    "id": "R84",
+    "order": 84,
+    "phase": "P2",
+    "title": "Dashboard: start a local Qwen matching run (no Claude/Codex)",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "R81"
+    ],
+    "row": "Live dashboard",
+    "read": [
+     "tools/match_dashboard.py",
+     "docs/matching-dashboard.md",
+     "docs/matching-dashboard.contract.md",
+     "tools/match_daemon.py",
+     "docs/parallel-matching.md"
+    ],
+    "description": "When Ollama answers on 127.0.0.1:11434 with a Qwen model, show a 'Run local Qwen' control: choose target set (near misses, value-ranked list or a TU), attempts per target and time limit; the dashboard server launches `match_daemon.py run --backend local-qwen14b` (R81) as one bounded child process; no cloud backend selectable. Progress uses existing worker/run/attempt panels; Stop ends cleanly between targets. First write action on a read-only dashboard: opt-in via explicit launcher flag, localhost only with a per-session token, one run at a time, refuses while the Matching row is claimed. Matches pass the full-build gate; commit only if the user ticks commit; run logged like any daemon run. Also touches Matching / automatch row (daemon side). Ideally after R82 shows a useful hit rate.",
+    "done_when": "Start/stop from the page tested against a fake Ollama; one real bounded run observed from the page; control disabled with a clear reason when Ollama is down; dashboard and read-only contract tests pass; new action documented in docs/matching-dashboard.md.",
+    "note": "2026-10-29 s97: requested by user (trigger Qwen matching from the dashboard without Claude/Codex)."
    }
   ],
   "completed_ids": [
