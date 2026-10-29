@@ -207,24 +207,6 @@
     "description": "R58 reduced total input 61.71% and input excluding cache reads 34.65%, but both arms missed all three single-attempt targets without initial diff feedback. Prepare a frozen paired comparison with initial compiler diff and up to two feedback attempts per target, using the same explicitly pinned model/effort and seed inputs. Remove the ignored tools.view_image setting or replace it with a locally verified supported control; preserve read-only sandbox and rules. Record CLI-only latency separately from scoring. Propose a concrete target/call allowance before live calls; the six-launch R58 allowance is consumed. Keep production baseline until match-yield evidence supports adoption.",
     "done_when": "Offline isolation/budget/retry tests pass; a separately approved bounded comparison reports actual cache/input/output, compiler scores, function match rates and timing, with effective model and integration limitations explicit. Document adopt/retain decision and keep any rollout opt-in unless separately authorized.",
     "note": "2026-10-29: Follow-up from approved R58 pilot; no additional inference or integration authorized. 2026-10-29: Offline preparation ready, reusing R59 single-target feedback/scoring and R58 profile tooling. Corrected image-tool switch to locally verified features.view_image=false; JSON-consistent short solver. Production defaults unchanged; no API backend. ChatGPT CLI login verified; run rejects API-key environment variables and non-ChatGPT login. Frozen try/r61_profile_feedback: abise/sippu seeds 19/21, same gpt-6.1-sol/low and initial diff, up to 2 attempts/target/profile; proposed <=8 CLI launches with 180s timeout, scratch scoring only. Local renders baseline/minimal 78971/42380 JSON bytes, not tokens. 95 relevant tests pass; no inference calls. Awaiting separate bounded launch approval, live quality evidence and adoption decision."
-   },
-   {
-    "id": "R63",
-    "order": 64,
-    "phase": "P6",
-    "title": "Integration: reconcile model draft signatures with TU prototypes",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/matching.py",
-     "tools/fix_call_args.py",
-     "docs/parallel-matching.md"
-    ],
-    "description": "s96: 6 Codex function MATCHes were rejected at batch integration with \"re-score is not MATCH against current source\": the drafts typed parameters as PLW * (e.g. s32 com_spin_k(PLW *arg0)) while the TU declares s32 com_spin_k(s32) and callers pass s32, so MWCC fails with illegal implicit conversion int -> struct PLW * (try/matching/integration-viv1tmsa/*.rescore.log). Targets: pl01/cmd_hadou_ck_001C6490, pl1d/com_sp_strike_ck, pl02/com_spin_k, pl01/cmd_zenten_ck, pl01/cmd_syoryu_ck_001C62E0, pl06/com_s_hyaku; queue still `submitted`. Either adapt the draft to the TU prototype (cast at entry) or update the TU prototype and callers before rescoring, and tell the model the TU prototype in the prompt.",
-    "done_when": "The six s96 drafts integrate or each has a documented non-tool reason; regression test for a PLW * vs s32 prototype clash; full build byte-identical; backlog and diff checks pass.",
-    "note": "2026-10-29 s96: log try/s96_pool.log. Not caused by R62 (integration ran only after drain; drafts themselves clash)."
    }
   ],
   "completed_ids": [
@@ -281,7 +263,8 @@
    "R57",
    "R58",
    "R59",
-   "R62"
+   "R62",
+   "R63"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

@@ -954,5 +954,40 @@
   "description": "Assess and extend existing R20 batching rather than creating a duplicate batching path. Prototype several related functions per model request, with per-target output parsing, attempt budgets, compiler scoring, ownership and independent integration gates. Include same-TU handling and R56 findings. Compare with single-target requests on a frozen set under an explicitly approved bounded live allowance; no production rollout until measured.",
   "done_when": "Offline tests cover malformed/partial batch replies, target isolation and per-target budgets; bounded comparison reports total/cache-excluded tokens per integrated match, latency and match yield. Full byte-equality gate remains required for integration; document adoption decision.",
   "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs. 2026-10-29: Offline prototype complete: reuses R21 prefix factoring and production Codex adapter; per-target JSON validation/authority/scratch/feedback/attempt limits, request-level accounting, existing R20 integration untouched. R56 remains open/unverified; no bypass. 170 relevant offline tests pass. Frozen try/r59_related_benchmark_v2: pl01/cmd_abise_ck and cmd_sippu_ck, seed diffs 19/21, gpt-6.1-sol low, initial feedback plus up to 2 attempts per target/arm. Proposed <=6 CLI launches (4 singles +2 batches), 180s each; scratch scoring only. No inference calls performed; awaiting explicit bounded allowance. Integrated efficiency will remain unmeasured under the proposed no-integration scope. 2026-10-29 approved live pilot complete: exactly 6 launches, no tools/retries/integration or queue/source edits. Singles: 4 requests, 70900 input/52736 cache/18164 excluding reads, 2182 output, 57.300s CLI, 1/2 function MATCH (abise). Batch: 2 requests, 37039/26368/10671, 1849 output, 42.972s, 0/2 MATCH. Input fell 47.76%, excluding reads 41.25%, but tokens per batch match undefined. Final scores singles 0/4 versus batch 19/4; batch abise replies failed compilation due missing declarations after function-pointer casts. Each target consumed 2 attempts per arm. Effective model not emitted; pinned requested model recorded. Integrated efficiency unmeasured under approved scratch-only scope. Decision: retain separate production requests; no batching rollout. Evidence try/r59_related_benchmark_v2/live/report.json and guide; 170 preparation tests pass, backlog/diff checks pass. Allowance consumed."
+ },
+ {
+  "id": "R62",
+  "order": 63,
+  "phase": "P6",
+  "title": "Pool: defer tier-0 permuter and remove wave idle time",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_daemon.py",
+   "docs/parallel-matching.md"
+  ],
+  "description": "s95 slowdown analysis: tier0() runs permute_batch for --perm-time (default 300 s, tools/match_daemon.py:1056) on near misses (similarity >= PERM_SIMILARITY) before any model call. In s95, pl1d_sp52, pl1d_sp53 and dm03/get_tbl_num each waited ~315 s, then a model matched them in one ~12 s call; the permuter found nothing (HISTORY: 0 MATCH in 120+ permuter attempts). Pool waves wait for the slowest worker, so the other worker idled: ~630 of 1,044 s in s95, ~315 of 587 s in s94. Median claim-to-submit was 21 s (s95) vs 26 s (s94); R52/R53/R56/R61 changes did not affect timing. Make model runs skip the permuter or run it only after model attempts fail, and let pool workers claim the next target without a whole-wave barrier (integration stays serial).",
+  "done_when": "In model/pool modes the permuter no longer precedes model calls by default (documented flag to restore); pool workers do not idle on a slow sibling; tests cover both; a bounded pool run shows no ~300 s pre-model stalls; full build byte-identical; backlog and diff checks pass.",
+  "note": "2026-10-29 s95: logs try/s94_pool.log, try/s95_pool.log; timings from try/matching/attempts.jsonl and queue history. Workaround until done: pass --perm-time 0. 2026-10-29 s96 Done: tier0 runs with perm_time 0 when model attempts follow, permuter after model failure (--permute-first restores); run_parallel is a rolling pool that drains before each flush. Real 5-min pool on 24 near-miss retries: 267 s, claim-to-submit max 55 s, claim gap max 21 s, 16 deferred permuter rows, +2 (cbec7d8); build byte-identical, 68 daemon tests OK."
+ },
+ {
+  "id": "R63",
+  "order": 64,
+  "phase": "P6",
+  "title": "Integration: reconcile model draft signatures with TU prototypes",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/matching.py",
+   "tools/fix_call_args.py",
+   "docs/parallel-matching.md"
+  ],
+  "description": "s96: 6 Codex function MATCHes were rejected at batch integration with \"re-score is not MATCH against current source\": the drafts typed parameters as PLW * (e.g. s32 com_spin_k(PLW *arg0)) while the TU declares s32 com_spin_k(s32) and callers pass s32, so MWCC fails with illegal implicit conversion int -> struct PLW * (try/matching/integration-viv1tmsa/*.rescore.log). Targets: pl01/cmd_hadou_ck_001C6490, pl1d/com_sp_strike_ck, pl02/com_spin_k, pl01/cmd_zenten_ck, pl01/cmd_syoryu_ck_001C62E0, pl06/com_s_hyaku; queue still `submitted`. Either adapt the draft to the TU prototype (cast at entry) or update the TU prototype and callers before rescoring, and tell the model the TU prototype in the prompt.",
+  "done_when": "The six s96 drafts integrate or each has a documented non-tool reason; regression test for a PLW * vs s32 prototype clash; full build byte-identical; backlog and diff checks pass.",
+  "note": "2026-10-29 s96: log try/s96_pool.log. Not caused by R62 (integration ran only after drain; drafts themselves clash). 2026-10-29 s97 Done: automatch.cast_call_args casts word<->pointer args (TU callers of the target: 13b4add; draft calls to TU callee prototypes: 8a5a5c0). All six s96 drafts rescore MATCH; 5 integrated in fd85a7c, cmd_zenten_ck rejected in batch bisection by a sibling callee clash, then integrated alone (6518 INCLUDE_ASM). automatch 13 tests (4 new), matching, daemon OK; build byte-identical."
  }
 ];

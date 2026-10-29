@@ -280,6 +280,15 @@ whose signature disagrees with an existing prototype or call in the TU (s94
 `draft signature clashes ...` and stays `submitted`. Fix the TU caller, then
 integrate. Two same-TU MATCHes in one batch integrate together.
 
+R63: when the splice (`automatch._apply_one`, shared by tucmp and integration)
+changes a prototype, word<->pointer arguments are cast so MWCC accepts them:
+existing TU callers of the target get casts to the draft's parameter types
+(s96 `s32 com_spin_k(s32)` vs draft `PLW *`), and the draft's own calls get casts
+to an existing TU callee prototype (s96 `pl_sp_punch(PLW *, s32 *)`). Only 32-bit
+word and pointer pairs are cast (no codegen change); other clashes stay
+build-checked failures. Batch bisection can still reject a same-TU sibling whose
+callee declaration clashes with another candidate; rescore it alone afterwards.
+
 R10 is opt-in: `match_daemon.py run --cheap-tier` selects Haiku after tier 0,
 with no automatic stronger-model fallback (the `--backend` option is ignored
 in this mode). `TIER_POLICY` in `tools/match_daemon.py` configures a maximum
