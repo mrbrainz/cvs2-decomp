@@ -5,7 +5,7 @@
  "data": {
   "title": "Tech debt register",
   "updated": "2026-10-29",
-  "baseline": "72 done of 94",
+  "baseline": "73 done of 94",
   "sizes": {
    "XS": "under 1 hour",
    "S": "half a day",
@@ -35,21 +35,6 @@
    }
   ],
   "activities": [
-   {
-    "id": "TD-012",
-    "order": 15,
-    "phase": "B1",
-    "title": "tools/automatch.py",
-    "size": "M",
-    "status": "In progress",
-    "depends": [],
-    "description": "1,850-line module: move ~50 variants to `tools/automatch_variants.py` with a registry list, replacing the long line in `try_one`. Output-identical check.",
-    "category": "Maintainability / Token efficiency",
-    "value_gain": "Med: smaller reads for agents, easier to add variants",
-    "origin": "Review 2026-10-27 automatch (backlog)",
-    "severity": "New",
-    "note": "2026-10-29 s109 Codex: extracting pure variants with an ordered registry that receives the active caller function map. Mutable runtime state stays in automatch; no reverse import or second __main__ state. Preserve compatibility exports and verify ordered candidates/output equality."
-   },
    {
     "id": "TD-011",
     "order": 68,
@@ -253,7 +238,7 @@
     "size": "S",
     "status": "Open",
     "depends": [],
-    "description": "Type\u2192size map repeated in ~5 places with slight differences. One constant, keeping each site's accepted types.",
+    "description": "Type→size map repeated in ~5 places with slight differences. One constant, keeping each site's accepted types.",
     "category": "Redundancy",
     "value_gain": "Low: one place to change",
     "origin": "Review 2026-10-27 automatch",
@@ -268,7 +253,7 @@
     "size": "S",
     "status": "Open",
     "depends": [],
-    "description": "Dense one-line command branches \u2192 `cmd_*` functions; unlink the temp file on failed write.",
+    "description": "Dense one-line command branches → `cmd_*` functions; unlink the temp file on failed write.",
     "category": "Maintainability",
     "value_gain": "Low: readability, testability",
     "origin": "Review 2026-10-27 tools/matching.py",
@@ -356,6 +341,7 @@
    "TD-006",
    "TD-007",
    "TD-009",
+   "TD-012",
    "TD-013",
    "TD-014",
    "TD-015",

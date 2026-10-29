@@ -211,6 +211,21 @@
   "note": "5435330"
  },
  {
+  "id": "TD-012",
+  "order": 15,
+  "phase": "B1",
+  "title": "tools/automatch.py",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "description": "1,850-line module: move ~50 variants to `tools/automatch_variants.py` with a registry list, replacing the long line in `try_one`. Output-identical check.",
+  "category": "Maintainability / Token efficiency",
+  "value_gain": "Med: smaller reads for agents, easier to add variants",
+  "origin": "Review 2026-10-27 automatch (backlog)",
+  "severity": "New",
+  "note": "2026-10-29 s109 Codex: completed 938553d; validation/handoff ed120e1. Extracted 52 unchanged pure helpers into automatch_variants.py and an ordered eager registry receiving the active caller function map. Existing exports remain compatible; mutable paths/caches stay in automatch, avoiding duplicate __main__ state. New module included in matching clean-input guard. All 166 tests pass; 68 fixtures preserve 3962 ordered candidates, 6 paired candidates and 1054 pipeline drafts; three real decompiler/compiler samples preserve 51 drafts and outcomes. Real isolation preserved 32869 hashes; broken-context gate, byte equality, coverage, py_compile and diff checks passed. INCLUDE_ASM 6415 -> 6415. No inference calls. User approved preserving the two existing Unicode formatting edits in this closeout. Evidence try/s109_td012/."
+ },
+ {
   "id": "TD-074",
   "order": 16,
   "phase": "B2",
