@@ -255,32 +255,12 @@
     "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started."
    },
    {
-    "id": "R81",
-    "order": 81,
-    "phase": "P2",
-    "title": "Local model: daemon backend for Ollama (OpenAI-compatible)",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "R80"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_daemon.py",
-     "tools/match_openai_api.py",
-     "tools/test_match_daemon.py"
-    ],
-    "description": "Add a local backend (e.g. local-qwen14b, local-qwen32b) calling http://127.0.0.1:11434/v1 with pinned model, temperature, max tokens and timeout; cost 0, vendor 'local'; record tokens and effective model; fail clearly if the server is down (cf. R76). Offline tests with a fake server.",
-    "done_when": "Backend selectable in run/try; offline tests for success, server down, malformed reply; daemon tests pass.",
-    "note": "2026-10-29 s97: user installed Ollama (Homebrew) and approved the local Qwen2.5-Coder pilot."
-   },
-   {
     "id": "R82",
     "order": 82,
     "phase": "P2",
     "title": "Local model: 14B pilot on R74 frozen targets",
     "size": "S",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [
      "R81"
     ],
@@ -404,7 +384,8 @@
    "R75",
    "R77",
    "R78",
-   "R80"
+   "R80",
+   "R81"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

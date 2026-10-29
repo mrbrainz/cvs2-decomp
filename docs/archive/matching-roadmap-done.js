@@ -1257,5 +1257,25 @@
   "description": "Pull qwen2.5-coder:14b (~9 GB) into Ollama. Measure load time, prompt and generation tokens/s, peak memory, and one real matching prompt (match_bundle for an R74 target) through the local OpenAI-compatible endpoint. No queue or src changes.",
   "done_when": "Model listed by `ollama list`; measured speeds and memory recorded in HISTORY; one real prompt returns a ```c block; no source/queue changes.",
   "note": "2026-10-29 s97: user installed Ollama (Homebrew) and approved the local Qwen2.5-Coder pilot. 2026-10-29 s97: Done. Ollama 0.40.12 (Homebrew, user-installed), qwen2.5-coder:14b pulled (9.0 GB on disk; 12 GB resident at num_ctx 16384, 100% GPU). Real daemon prompt for pl10/cmd_oni_ck (seed diff 19): load 3.0 s, 1,427 prompt tokens at 168.8 tok/s, 283 output tokens at 14.6 tok/s, 30.9 s wall; valid ```c block, cmpfn 18 diff lines (no match). Scratch only (try/s97_r80/). Note: scripts run from try/ need python3 -P because try/grp.py shadows stdlib grp."
+ },
+ {
+  "id": "R81",
+  "order": 81,
+  "phase": "P2",
+  "title": "Local model: daemon backend for Ollama (OpenAI-compatible)",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R80"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_daemon.py",
+   "tools/match_openai_api.py",
+   "tools/test_match_daemon.py"
+  ],
+  "description": "Add a local backend (e.g. local-qwen14b, local-qwen32b) calling http://127.0.0.1:11434/v1 with pinned model, temperature, max tokens and timeout; cost 0, vendor 'local'; record tokens and effective model; fail clearly if the server is down (cf. R76). Offline tests with a fake server.",
+  "done_when": "Backend selectable in run/try; offline tests for success, server down, malformed reply; daemon tests pass.",
+  "note": "2026-10-29 s97: user installed Ollama (Homebrew) and approved the local Qwen2.5-Coder pilot. 2026-10-29 s97: Done (6647276). Backends local-qwen14b / local-qwen32b (vendor local, cost 0, concurrency 1) via loopback Ollama /api/chat; LocalModelError stops the run when the server is down or errors; non-loopback OLLAMA_HOST refused. 4 fake-server tests. Live try pl10/cmd_oni_ck: 2 attempts, 46 s total (26.8 s + 15.3 s), 1,427/1,545 prompt and 293/222 output tokens, effective model qwen2.5-coder:14b, diff 19 unchanged."
  }
 ];
