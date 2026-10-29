@@ -207,6 +207,120 @@
     "description": "R58 reduced total input 61.71% and input excluding cache reads 34.65%, but both arms missed all three single-attempt targets without initial diff feedback. Prepare a frozen paired comparison with initial compiler diff and up to two feedback attempts per target, using the same explicitly pinned model/effort and seed inputs. Remove the ignored tools.view_image setting or replace it with a locally verified supported control; preserve read-only sandbox and rules. Record CLI-only latency separately from scoring. Propose a concrete target/call allowance before live calls; the six-launch R58 allowance is consumed. Keep production baseline until match-yield evidence supports adoption.",
     "done_when": "Offline isolation/budget/retry tests pass; a separately approved bounded comparison reports actual cache/input/output, compiler scores, function match rates and timing, with effective model and integration limitations explicit. Document adopt/retain decision and keep any rollout opt-in unless separately authorized.",
     "note": "2026-10-29: Follow-up from approved R58 pilot; no additional inference or integration authorized. 2026-10-29: Offline preparation ready, reusing R59 single-target feedback/scoring and R58 profile tooling. Corrected image-tool switch to locally verified features.view_image=false; JSON-consistent short solver. Production defaults unchanged; no API backend. ChatGPT CLI login verified; run rejects API-key environment variables and non-ChatGPT login. Frozen try/r61_profile_feedback: abise/sippu seeds 19/21, same gpt-6.1-sol/low and initial diff, up to 2 attempts/target/profile; proposed <=8 CLI launches with 180s timeout, scratch scoring only. Local renders baseline/minimal 78971/42380 JSON bytes, not tokens. 95 relevant tests pass; no inference calls. Awaiting separate bounded launch approval, live quality evidence and adoption decision."
+   },
+   {
+    "id": "R64",
+    "order": 63,
+    "phase": "P2",
+    "title": "Near-miss failure clustering: group diff-N drafts by root cause",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_results.py",
+     "tools/failfix.py",
+     "docs/parallel-matching.md"
+    ],
+    "description": "Read-only pass over recorded attempt results: for every non-MATCH draft with small diff, classify the dominant mismatch (regalloc, cast/prototype, struct field/M2C_FIELD, inlining, branch order, stack layout, other). Produce a ranked cause table with counts and example functions, R63-style.",
+    "done_when": "Report in docs/ (or try/ log summarised in HISTORY) lists causes ranked by recoverable drafts with examples; top 2-3 causes have follow-up R tickets.",
+    "note": "2026-10-29 s97: added from decomp next-steps options review."
+   },
+   {
+    "id": "R65",
+    "order": 64,
+    "phase": "P2",
+    "title": "Finish twin sweep (resume s87 list with --batch)",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "R25"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "try/s87_twins_resume.txt",
+     "docs/parallel-matching.md"
+    ],
+    "description": "Continue the twin sweep from line 6 of try/s87_twins_resume.txt using --batch; integrate matches under the lock with full-ELF byte equality.",
+    "done_when": "All 85 twin pairs attempted; matches committed with INCLUDE_ASM before/after; remaining failures logged.",
+    "note": "2026-10-29 s97: added from decomp next-steps options review."
+   },
+   {
+    "id": "R66",
+    "order": 65,
+    "phase": "P2",
+    "title": "Family-ordered daemon campaign (cheap tier -> strong tier)",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "R64"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/parallel-matching.md",
+     "tools/matching.py"
+    ],
+    "description": "After systemic fixes from R64, run bounded daemon campaigns ordered by function family and size with R21 family context, R16 stop conditions and R17 gate. Needs explicit user spend/call budget.",
+    "done_when": "Approved bounded run completes; matches/$ and matches/token reported per tier; INCLUDE_ASM drops.",
+    "note": "2026-10-29 s97: added from decomp next-steps options review."
+   },
+   {
+    "id": "R67",
+    "order": 66,
+    "phase": "P2",
+    "title": "PLW/struct field completion to cut M2C_FIELD diffs",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "R64"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "include/fields/PLW.txt",
+     "tools/plw_fields.py",
+     "tools/gen_struct.py"
+    ],
+    "description": "Name/type fields that R64 shows cause most field-related diffs; each field needs address+xref evidence. Re-run affected drafts.",
+    "done_when": "Field count with evidence increases; re-run of affected drafts reports recovered matches; ninja OK.",
+    "note": "2026-10-29 s97: added from decomp next-steps options review."
+   },
+   {
+    "id": "R68",
+    "order": 67,
+    "phase": "P2",
+    "title": "Overnight permuter on 1-10 instruction near-misses",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "R64"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/permute_batch.py",
+     "tools/permute.py"
+    ],
+    "description": "Feed the smallest-diff drafts from R64 to permute_batch in background with time caps; splice hits.",
+    "done_when": "Run log summarised; hits integrated with byte-identical build.",
+    "note": "2026-10-29 s97: added from decomp next-steps options review."
+   },
+   {
+    "id": "R69",
+    "order": 68,
+    "phase": "P2",
+    "title": "Approved data run for R15 learned routing",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "R15",
+     "R66"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_route.py"
+    ],
+    "description": "Small approved multi-model attempt run to train --learned-routes; only worthwhile if R66 runs at scale.",
+    "done_when": "Route table produced from real data; recommendation documented.",
+    "note": "2026-10-29 s97: added from decomp next-steps options review."
    }
   ],
   "completed_ids": [
