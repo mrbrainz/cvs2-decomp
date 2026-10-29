@@ -178,7 +178,7 @@
     ],
     "description": "After a 127 s Sonnet daemon run the page showed \"Live\" with \"Data from 10:47:10 (3 min 51 s ago)\", missing the run, its spend and the new match, until a manual reload. The browser pane may have been hidden and its timers throttled (UNVERIFIED). Reproduce, find the cause, and make the header state honest (e.g. switch to stale/paused when the data age exceeds a threshold, refresh on visibility change).",
     "done_when": "Cause documented with evidence; header never claims Live for data older than the stated threshold; refresh on tab return verified; dashboard tests, backlog and diff checks pass.",
-    "note": "2026-10-29 s93: found during the daemon efficiency experiment (HISTORY s93; logs try/s93_{cpu,cheap,sonnet}.log)."
+    "note": "2026-10-29 s93: found during the daemon efficiency experiment (HISTORY s93; logs try/s93_{cpu,cheap,sonnet}.log). 2026-10-29 s94: a fresh navigation (not a hidden pane) first painted a snapshot 21 min old marked Live, then refreshed within ~8 s; points at an initial cached snapshot, cause still UNVERIFIED."
    },
    {
     "id": "R55",
@@ -195,6 +195,24 @@
     "description": "\"Last recorded daemon run\" showed 1 target, 0 candidate matches, $0.0359 for a 6-target run that made 1 match for $0.235 (last target only). Recent matches showed the match cost as $0.0234 (final attempt) while the target cost $0.058 over two attempts. Aggregate by run and by target so spend is not understated.",
     "done_when": "For the s93 run the page shows 6 targets, 1 match, $0.235, and $0.058 for pl00/cmd_sp_syoryu_ck; adapter/contract tests cover multi-target runs; backlog and diff checks pass.",
     "note": "2026-10-29 s93: found during the daemon efficiency experiment (HISTORY s93; logs try/s93_{cpu,cheap,sonnet}.log)."
+   },
+   {
+    "id": "R56",
+    "order": 57,
+    "phase": "P6",
+    "title": "Batch: same-TU MATCH rejected by tucmp gate after sibling integration",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_daemon.py",
+     "tools/tucmp.py",
+     "docs/parallel-matching.md"
+    ],
+    "description": "s94 pool: pl01/cmd_sippu_ck scored function MATCH (codex) but tools/tucmp.py pl01 cmd_sippu_ck --base 9f5277e exited 1 during batch integration, while pl01/cmd_abise_ck from the same batch integrated (4f55316). Queue left it `submitted MATCH`. Establish whether checking against the run base instead of the updated TU (or a declaration clash between the two drafts) causes this, and fix so same-TU MATCHes in one batch integrate.",
+    "done_when": "cmd_sippu_ck either integrates or has a documented non-tool reason; regression test with two same-TU MATCHes in one batch; full build byte-identical; backlog and diff checks pass.",
+    "note": "2026-10-29 s94: log try/s94_pool.log; draft retained under try/daemon-0xdcmdog/0/."
    }
   ],
   "completed_ids": [
