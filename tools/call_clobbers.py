@@ -6,6 +6,8 @@ MWCC's IPA keeps caller-saved registers live across a `jal` to a function it has
 and knows does not touch them. m2c assumes every call clobbers all temps and then reports
 "Read from unset register $aN/$tN". Functions already matched in C are read from the linked ELF; ones that
 call through a pointer, are left out of the map: m2c then clobbers everything (safe).
+The map is keyed by bare name, so a name defined more than once (same-named statics in
+different TUs) is ambiguous and left out too, with every function that calls it (TD-063).
 
 Usage: call_clobbers.py [out.json]   (default try/am/call_clobbers.json)
 """
@@ -23,9 +25,10 @@ def scan(path):
     return scan_lines(open(path))
 
 
-def elf_funcs(elf="build/SLUS_202.46.elf"):
+def elf_funcs(elf="build/SLUS_202.46.elf", dups=None):
     """name -> asm-like lines for every function symbol of the linked ELF (covers functions
-    already matched in C, which have no .s file); jal targets resolved to symbol names."""
+    already matched in C, which have no .s file); jal targets resolved to symbol names.
+    Names with more than one function symbol are added to `dups` (a set) when given."""
     import struct, rabbitizer as rz
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from elf_syms import read_syms
@@ -48,6 +51,8 @@ def elf_funcs(elf="build/SLUS_202.46.elf"):
                 tgt = ins.getInstrIndexAsVram()
                 txt = txt.split()[0] + " " + at.get(tgt, f".L{tgt:08X}" if v <= tgt < v + sz else f"func_{tgt:08X}")
             lines.append(f"/* {v + i * 4:X} */ {txt}")
+        if n in out and dups is not None:
+            dups.add(n)
         out.setdefault(n, lines)
     return out
 
@@ -108,18 +113,24 @@ def nparams(lines):
 
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "try/am/call_clobbers.json"
-    info, params = {}, {}
+    info, params, dups = {}, {}, set()
     for p in glob.glob("asm/nonmatchings/**/*.s", recursive=True):
         fn = os.path.basename(p)[:-2]
-        if fn not in info:
-            lines = open(p).readlines()
-            info[fn], params[fn] = scan_lines(lines), nparams(lines)
+        if fn in info:
+            dups.add(fn)
+            continue
+        lines = open(p).readlines()
+        info[fn], params[fn] = scan_lines(lines), nparams(lines)
     n_asm = len(info)
     if os.path.exists("build/SLUS_202.46.elf"):  # functions already in C: linked binary
-        for fn, lines in elf_funcs().items():
+        for fn, lines in elf_funcs(dups=dups).items():
             if fn not in info:
                 info[fn], params[fn] = scan_lines(lines), nparams(lines)
     print(f"{n_asm} asm + {len(info) - n_asm} from the ELF")
+    for fn in dups:  # ambiguous by name: unknown, so callers stay unknown as well
+        info.pop(fn, None), params.pop(fn, None)
+    if dups:
+        print(f"{len(dups)} ambiguous names left out: {', '.join(sorted(dups)[:10])}")
     # fixpoint: a function is known when all its callees are known
     known = {}
     changed = True

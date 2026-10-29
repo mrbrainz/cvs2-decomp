@@ -4,6 +4,8 @@
   (b) X = Pull_work(...) / Pull_hitck(...) (game-object allocators; shells are PLW),
   (c) param X at position i of f, and somewhere f(..) is called with a PLW * var at i.
 s32 vars only when every use is M2C_FIELD(X, ...), a bare call arg, `X = ...` or `X != 0`/`X == 0`.
+A callee name resolves to the caller's own file when defined there (statics), else to its one
+definition elsewhere; names defined in several other files give no evidence (TD-063).
 Usage: plw_type.py [--dry] src/*.c   (prints file: n). Verify with ninja."""
 import re, sys, glob
 
@@ -52,28 +54,45 @@ def calls(body):
         yield m.group(1), args
 
 
+def resolver(texts):
+    """resolve(path, name) -> (path, name) of the definition a call in `path` reaches, or None."""
+    where = {}
+    for p, t in texts.items():
+        for _, _, name, _ in funcs(t):
+            where.setdefault(name, set()).add(p)
+
+    def resolve(path, name):
+        files = where.get(name, ())
+        if path in files:
+            return path, name
+        return (next(iter(files)), name) if len(files) == 1 else None
+    return resolve
+
+
 def main():
     a = sys.argv[1:]
     dry = "--dry" in a
     files = [f for f in a if f != "--dry"]
     texts = {p: open(p).read() for p in glob.glob("src/**/*.c", recursive=True)}
-    plwpos = {}  # func -> set(pos) taking PLW *
-    for t in texts.values():
+    resolve = resolver(texts)
+    plwpos = {}  # (file, func) -> set(pos) taking PLW *
+    for path, t in texts.items():
         for i, j, name, ps in funcs(t):
             for k, p in enumerate(ps):
                 if re.match(r"(struct )?PLW \*\w+$", p):
-                    plwpos.setdefault(name, set()).add(k)
+                    plwpos.setdefault((path, name), set()).add(k)
     # (c) callers passing PLW* vars
     called = {}
-    for t in texts.values():
+    for path, t in texts.items():
         lines = t.split("\n")
         for i, j, name, ps in funcs(t):
             body = "\n".join(lines[i:j])
             pv = set(re.findall(r"\bPLW \*(\w+)", body))
             for f, args in calls(body):
+                key = resolve(path, f)
                 for k, x in enumerate(args):
-                    if x in pv:
-                        called.setdefault(f, set()).add(k)
+                    if x in pv and key:
+                        called.setdefault(key, set()).add(k)
     total = 0
     for p in files:
         t = texts[p]
@@ -94,9 +113,9 @@ def main():
             for x, (kind, k, ty) in cands.items():
                 if f"M2C_FIELD({x}," not in body:
                     continue
-                ev = kind == "param" and k in called.get(name, ())
+                ev = kind == "param" and k in called.get((p, name), ())
                 for f, args in calls(body):
-                    if any(arg == x and pos in plwpos.get(f, ()) for pos, arg in enumerate(args)):
+                    if any(arg == x and pos in plwpos.get(resolve(p, f), ()) for pos, arg in enumerate(args)):
                         ev = True
                 if re.search(rf"\b{x} = (\(void \*\) )?\(?({'|'.join(ALLOC)})\(", body):
                     ev = True

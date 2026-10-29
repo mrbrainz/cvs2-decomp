@@ -1105,6 +1105,22 @@
   "origin": "Review 2026-10-27 tools/* helpers (raised as Suggestion; value Med: protects the MATCH decision)"
  },
  {
+  "id": "TD-063",
+  "order": 78,
+  "phase": "B4",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Match: Matching / automatch",
+  "read": [],
+  "title": "tools/call_clobbers.py, tools/plw_type.py",
+  "description": "Functions keyed by bare name; same-named statics in different TUs share clobber sets / PLW evidence. Key by TU+name or drop collisions.",
+  "done_when": "",
+  "note": "2026-10-29: measured first: no same-name collisions exist today (0 duplicate asm basenames, 0 duplicate ELF function symbols incl. statics, 0 C definitions in >1 file), so no past clobber map or PLW retype was affected. Guard added: call_clobbers.py leaves names defined more than once out of call_clobbers.json/call_params.json (m2c then clobbers all, the safe default), which also leaves their callers unknown, and prints them; plw_type.py keys PLW evidence by (file, function) and resolves a call to the caller's own file first, else a unique definition, else no evidence. Outputs byte-identical before/after on the real tree (clobber 6857/13906, params, plw_type --dry total 128). New tools/test_call_clobbers_plw_type.py (4 tests; 3 fail on the old code); test_automatch + test_matching pass (84 total). No src/include changes, 6415 INCLUDE_ASM.",
+  "category": "Correctness",
+  "origin": "Review 2026-10-27 asset/RE tools (raised as Warning; value Med: fewer wrong m2c liveness assumptions)"
+ },
+ {
   "id": "TD-081",
   "order": 79,
   "phase": "B2",

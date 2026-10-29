@@ -173,22 +173,6 @@
     "origin": "Review 2026-10-27 tools/recomp_closure.py tools/find_files.py (raised as Suggestion; value Med: guards the TU split)"
    },
    {
-    "id": "TD-063",
-    "order": 78,
-    "phase": "B4",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "",
-    "read": [],
-    "title": "tools/call_clobbers.py, tools/plw_type.py",
-    "description": "Functions keyed by bare name; same-named statics in different TUs share clobber sets / PLW evidence. Key by TU+name or drop collisions.",
-    "done_when": "",
-    "note": "",
-    "category": "Correctness",
-    "origin": "Review 2026-10-27 asset/RE tools (raised as Warning; value Med: fewer wrong m2c liveness assumptions)"
-   },
-   {
     "id": "TD-031",
     "order": 80,
     "phase": "B4",
@@ -380,6 +364,7 @@
    "TD-060",
    "TD-061",
    "TD-062",
+   "TD-063",
    "TD-064",
    "TD-066",
    "TD-068",
