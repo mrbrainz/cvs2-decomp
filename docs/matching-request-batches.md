@@ -96,7 +96,7 @@ hypothesis is amortizing the CLI's fixed model context over multiple functions.
 The initial scratch preparation before previews were added is retained under
 `try/r59_related_benchmark`; neither preparation made inference calls.
 
-## Proposed live allowance: not yet approved
+## Live allowance: approved and consumed
 
 At most **six CLI launches**: four single-target requests (two targets × up to two
 attempts), then up to two batched requests. The global bound is `(targets + 1) ×
@@ -109,7 +109,7 @@ Unexpected tool use, failed CLI turns or transport errors stop the comparison.
 A CLI launch is not a guaranteed single inference request; internal tools are
 observed from its event output and stop later launches. No tool use is requested.
 
-After explicit approval of that scope, the prepared command is:
+The user approved this scope on 2026-10-29. The command executed was:
 
 ```sh
 python3 tools/match_request_bench.py run try/r59_related_benchmark_v2 --allow-calls 6
@@ -129,5 +129,60 @@ input is not dollar cost or a ChatGPT plan-allowance estimate. The fixed single-
 then batch-arm order can influence cache/timing; a tiny pilot cannot establish
 statistical quality equivalence or cold-cache savings.
 
-R59 remains In progress pending the approved live comparison and an explicit
-adoption decision. No production request batching or source integration is enabled.
+R59's approved pilot is complete; the results and adoption decision follow.
+No production request batching or source integration is enabled.
+
+
+## Live comparison results, 2026-10-29
+
+Exactly six distinct CLI launches completed, with no tool use, infrastructure
+retry, source edits, queue mutation or integration. Requested model was pinned
+to `gpt-6.1-sol` at low effort in both arms; effective model identity was absent
+from all six CLI event streams and remains unknown. Raw evidence, independent
+candidates, score excerpts and dispatch ledger are retained under
+`try/r59_related_benchmark_v2/live/`. `calls.jsonl`, `single.json`, `batch.json`
+and `report.json` are the canonical accounting artifacts.
+
+| Observed metric | Separate requests | Batched requests |
+|---|---:|---:|
+| CLI launches | 4 | 2 |
+| Per-target attempts | 4 | 4 |
+| Total input tokens | 70,900 | 37,039 |
+| Cache reads | 52,736 | 26,368 |
+| Input excluding cache reads | 18,164 | 10,671 |
+| Output tokens | 2,182 | 1,849 |
+| Function candidates matched | 1/2 | 0/2 |
+| CLI/transport wall time, seconds | 57.300 | 42.972 |
+| Total input per candidate match | 70,900 | undefined (zero matches) |
+| Input excluding cache reads per candidate match | 18,164 | undefined (zero matches) |
+| Tokens per integrated match | unmeasured | unmeasured |
+
+Batching reduced total input **47.76%**, input excluding cache reads **41.25%**,
+and CLI/transport wall time **25.01%** in this small fixed-order run. Timing excludes
+compiler scoring. Cache conditions/order were not randomized, so these are pilot
+observations rather than general throughput or dollar-cost claims.
+
+Per-target candidate scores (compile means the generated C did not compile):
+
+| Target | Seed | Single attempt 1 → 2 | Batch attempt 1 → 2 | Retained single / batch |
+|---|---:|---|---|---|
+| pl01/cmd_abise_ck | 19 | 5 → MATCH | compile → compile | MATCH / 19 |
+| pl01/cmd_sippu_ck | 21 | compile → 4 | compile → 4 | 4 / 4 |
+
+Both arms occasionally cast function names without adding declarations required
+by those expression uses. The compiler reported undefined `cmd_421k_check` or
+`cmd_214214k_check`; the second batch abise attempt instead reported undefined
+`pl_sp_ok_ck`. These were model-generated candidate failures, not malformed JSON,
+reply-target isolation failures or infrastructure errors. The original seed and
+best scores remained intact. No extra attempt or automatic declaration repair was
+performed after the per-target budgets were consumed.
+
+**Decision:** retain separate requests as the production default. Batching reduced
+request overhead but produced zero matches versus one with separate requests under
+the same per-target allowance. This pilot does not demonstrate improved tokens per
+match, and cannot establish general match-yield equivalence. The opt-in prototype
+and reproducer remain available; no rollout is enabled. The successful single-arm
+abise candidate is a historical repeat of an already integrated function and was
+not integrated again. R56's existing sippu gate investigation is untouched.
+The six-launch allowance is consumed; no further inference or integration is
+approved by this experiment.

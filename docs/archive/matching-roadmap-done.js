@@ -878,5 +878,29 @@
   "description": "Inspect effective matching CLI configuration and remove unnecessary MCP servers, optional features and injected instructions in an isolated matching profile while preserving sandbox protections. Both current backends already run outside the repo; do not attribute overhead to project-history reads without evidence. Compare baseline and minimal profiles on the same frozen targets, drafts, model, low reasoning effort and attempt limits; preserve raw usage and effective model identity. Prepare offline first; obtain an explicit bounded run allowance before live calls.",
   "done_when": "Documented reproducible baseline/minimal commands and effective configuration; bounded comparison reports cache metrics, latency and function/integrated match rates with limitations. Adopt only demonstrated improvements, or record a measured no-benefit result; configuration and tests pass.",
   "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs. 2026-10-29: Offline preparation complete: per-invocation minimal profile and frozen paired benchmark harness, 8 tests. Local prompt renders: 78971 to 43016 JSON bytes (-45.5%), 40454 to 14152 text chars (-65.0%); not measured tokens. Existing baseline unchanged. Prepared try/r58_cli_benchmark_v2: cmd_abise_ck, com_screw, efct04_mov; same gpt-6.1-sol/low, one attempt each/profile (6 CLI launches), 180s CLI timeout each, standalone scoring only. Awaiting explicit allowance; no live model calls. See docs/matching-codex-benchmark.md for commands, effective overrides and limitations. Remains open for live comparison/adoption decision. 2026-10-29 approved live pilot completed: exactly 6 CLI launches, no tools/integration. Baseline/minimal total input 52006/19915 (-61.71%); cache reads 39552/11776; input excluding reads 12454/8139 (-34.65%); output 1057/1164. Both scored 5,5,40 diff lines (0/3 MATCH). Effective model identity absent from events; pinned requested model recorded. Initial warning misclassification fixed; recovered two saved replies and launched only remaining four; canonical live/calls-resumed.jsonl and live/report.json. Recorded elapsed 45.244/43.349s is not strictly comparable due recovered pre-score timing. Retain production baseline; R61 tracks feedback-enabled yield validation and unsupported tools.view_image cleanup. 10 benchmark +60 daemon +4 telemetry tests pass."
+ },
+ {
+  "id": "R59",
+  "order": 60,
+  "phase": "P6",
+  "title": "Matching: prototype small related-target batches to amortize prompt overhead",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R57",
+   "R58"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_daemon.py",
+   "tools/match_telemetry.py",
+   "docs/parallel-matching.md",
+   "docs/matching-request-batches.md",
+   "tools/match_request_batch.py",
+   "tools/match_request_bench.py"
+  ],
+  "description": "Assess and extend existing R20 batching rather than creating a duplicate batching path. Prototype several related functions per model request, with per-target output parsing, attempt budgets, compiler scoring, ownership and independent integration gates. Include same-TU handling and R56 findings. Compare with single-target requests on a frozen set under an explicitly approved bounded live allowance; no production rollout until measured.",
+  "done_when": "Offline tests cover malformed/partial batch replies, target isolation and per-target budgets; bounded comparison reports total/cache-excluded tokens per integrated match, latency and match yield. Full byte-equality gate remains required for integration; document adoption decision.",
+  "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs. 2026-10-29: Offline prototype complete: reuses R21 prefix factoring and production Codex adapter; per-target JSON validation/authority/scratch/feedback/attempt limits, request-level accounting, existing R20 integration untouched. R56 remains open/unverified; no bypass. 170 relevant offline tests pass. Frozen try/r59_related_benchmark_v2: pl01/cmd_abise_ck and cmd_sippu_ck, seed diffs 19/21, gpt-6.1-sol low, initial feedback plus up to 2 attempts per target/arm. Proposed <=6 CLI launches (4 singles +2 batches), 180s each; scratch scoring only. No inference calls performed; awaiting explicit bounded allowance. Integrated efficiency will remain unmeasured under the proposed no-integration scope. 2026-10-29 approved live pilot complete: exactly 6 launches, no tools/retries/integration or queue/source edits. Singles: 4 requests, 70900 input/52736 cache/18164 excluding reads, 2182 output, 57.300s CLI, 1/2 function MATCH (abise). Batch: 2 requests, 37039/26368/10671, 1849 output, 42.972s, 0/2 MATCH. Input fell 47.76%, excluding reads 41.25%, but tokens per batch match undefined. Final scores singles 0/4 versus batch 19/4; batch abise replies failed compilation due missing declarations after function-pointer casts. Each target consumed 2 attempts per arm. Effective model not emitted; pinned requested model recorded. Integrated efficiency unmeasured under approved scratch-only scope. Decision: retain separate production requests; no batching rollout. Evidence try/r59_related_benchmark_v2/live/report.json and guide; 170 preparation tests pass, backlog/diff checks pass. Allowance consumed."
  }
 ];
