@@ -170,7 +170,7 @@ s32 com_cyouhatu(s32);
 s32 com_f_icyou(s32 arg0);
 s32 com_f_zutuki(s32);
 s32 com_o_icyou(s32);
-s32 com_o_musou();
+s32 com_o_musou(PLW *arg0);
 s32 com_s_harite(s32);
 s32 com_s_hyaku(PLW *arg0);
 void pl06_special_ck();
@@ -220,7 +220,19 @@ s32 com_f_icyou(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl06", com_o_musou);
+s32 com_o_musou(PLW *arg0) {
+    if (chg_4646p_check(arg0, (s8 *)arg0 + 0x2E0) == 1 && 
+        super_ck(arg0) == 1 && 
+        super_ok_ck(arg0) == 1) {
+        pl_super_set(arg0);
+        arg0->unk_200 = 4;
+        arg0->dir = (s8) arg0->opp_dir;
+        arg0->unk_1AF = 1;
+        combo_punch(arg0, (s8 *)arg0 + 0x2E0);
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl06", com_o_icyou);
 

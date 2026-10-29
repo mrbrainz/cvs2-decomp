@@ -304,7 +304,7 @@ INCLUDE_ASM("asm/nonmatchings/pl04", pl04_jatck_set);
 s32 cmd_gc04_ck();
 s32 com_aerial(s32 arg0);
 s32 com_atmic(s32);
-s32 com_f_atmic();
+s32 com_f_atmic(PLW *arg0);
 s32 com_flat(s32);
 s32 com_provoke_001CE870(s32);
 s32 com_qrally(s32);
@@ -336,7 +336,24 @@ s32 cmd_gc04_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl04", com_f_atmic);
+s32 com_f_atmic(PLW *arg0) {
+    s8 *temp_s0;
+    s32 v0;
+
+    temp_s0 = (s8 *)arg0 + 0x2E8;
+    v0 = round2_p_check(arg0, temp_s0);
+    if (v0 == 1) {
+        if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
+            pl_super_set(arg0);
+            arg0->unk_200 = 5;
+            arg0->dir = (s8) arg0->opp_dir;
+            arg0->unk_1AF = 1;
+            combo_punch(arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl04", com_atmic);
 

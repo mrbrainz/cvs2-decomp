@@ -445,7 +445,7 @@ s32 cmd_hadou_ck(s32 arg0);
 s32 cmd_provoke_ck(s32);
 s32 cmd_senpu_ck(s32);
 s32 cmd_sp_hadou_ck(s32);
-s32 cmd_sp_senpu_ck();
+s32 cmd_sp_senpu_ck(PLW *arg0);
 s32 cmd_sp_syoryu_ck(s32 arg0);
 s32 cmd_syoryu_ck(s32);
 void pl00_special_ck();
@@ -474,7 +474,24 @@ s32 cmd_gc00_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl00", cmd_sp_senpu_ck);
+M2C_UNK combo_kick(PLW *, s32);
+s32 cmd_sp_senpu_ck(PLW *arg0) {
+    u32 offset = (u32)arg0 + 0x2E8;
+    
+    if (cmd_214214k_check(arg0, offset) == 1) {
+        if (super_ck(arg0) == 1) {
+            if (super_ok_ck(arg0) == 1) {
+                pl_super_set(arg0);
+                arg0->unk_200 = 5;
+                arg0->dir = (s8)arg0->opp_dir;
+                arg0->unk_1AF = 1;
+                combo_kick(arg0, offset);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 s32 cmd_23623k_check(s32, s32);
 s32 super3_ck(s32);

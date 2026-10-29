@@ -267,7 +267,7 @@ s32 cmd_csp_ck(s32);
 s32 cmd_fgc_ck(s32);
 s32 cmd_gc0c_ck();
 s32 cmd_prv_ck(s32);
-s32 cmd_rsb_ck();
+s32 cmd_rsb_ck(PLW *arg0);
 s32 cmd_sds_ck(s32 arg0);
 void pl0c_special_ck();
 void pl0c_special_ck(s32 arg0) {
@@ -295,13 +295,28 @@ s32 cmd_gc0c_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", cmd_rsb_ck);
+M2C_UNK combo_kick(s32, s32);
+s32 cmd_rsb_ck(PLW *arg0) {
+    s32 temp_s0;
+
+    temp_s0 = (s32)arg0 + 0x2F8;
+    if (cmd_214214k_check(arg0, temp_s0) == 1) {
+        if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
+            pl_super_set(arg0);
+            arg0->unk_200 = 7;
+            arg0->dir = (s8) arg0->opp_dir;
+            arg0->unk_1AF = 1;
+            combo_kick((s32) arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", cmd_cns_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", cmd_cns2_ck);
 
-M2C_UNK combo_kick(s32, s32);
 s32 cmd_sds_ck(s32 arg0) {
     s32 temp_v0;
     s32 temp_s0;
