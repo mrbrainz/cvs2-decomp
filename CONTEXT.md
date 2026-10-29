@@ -52,7 +52,7 @@ Active files contain only unfinished work plus compact `completed_ids` for depen
 | Port | Audio | port/shims/host_snd.c, port/tests/test_host_snd.c | – | free |
 | Port | Game slice / build | port/game/, port/tools/, port/Makefile | – | free |
 | Port | Static recomp | port/recomp/, tools/recomp_*.py, tools/find_files.py | – | free |
-| Data | Asset tools | tools/{melt,tex,snd,clay,ss,em_dump,vudis,ee_interp,afs,pine,pcsx2dbg}.py, tools/pcsx2-debugserver/, docs/assets.md | – | free |
+| Data | Asset tools | tools/{melt,tex,snd,clay,ss,em_dump,vudis,ee_interp,afs,pine,pcsx2dbg}.py, tools/pcsx2-debugserver/, docs/assets.md | claude-opus-5.5/TD-067 2026-10-29 | claimed |
 
 Claim: set Owner `model/session + date`, Status `claimed`; commit alone: `git commit -m "CONTEXT: claim ..." -- CONTEXT.md`. Release on commit. Row taken → stop only work that needs that row; continue independent work. For Docs and Backlog, apply the short-claim rules below. index.lock → wait 15 s, retry, never delete. `src/` + `ninja` = Match row only. Read-only work needs no claim.
 
