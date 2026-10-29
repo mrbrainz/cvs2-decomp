@@ -93,22 +93,6 @@
     "origin": "Review 2026-10-27 tools/matching.py (raised as Nitpick; value Low: readability, testability)"
    },
    {
-    "id": "TD-072",
-    "order": 86,
-    "phase": "B5",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "",
-    "read": [],
-    "title": "tools/snd.py, clay.py, gen_struct.py, plw_fields.py",
-    "description": "Duplicates: raw_entry vs afs.entry, strip triangulation twice, SIZES twice, AFS count reads.",
-    "done_when": "",
-    "note": "",
-    "category": "Redundancy",
-    "origin": "Review 2026-10-27 asset/RE tools (raised as Nitpick; value Low)"
-   },
-   {
     "id": "TD-049",
     "order": 87,
     "phase": "B2",
@@ -236,6 +220,7 @@
    "TD-069",
    "TD-070",
    "TD-071",
+   "TD-072",
    "TD-073",
    "TD-074",
    "TD-075",

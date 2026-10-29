@@ -26,6 +26,14 @@ def entry(fileno, disc="disc/PS2"):
         f.seek(off)
         return f.read(size)
 
+def count(n, disc="disc/PS2"):
+    """Number of entries in AFS0n (TD-072: one header read for every tool)."""
+    with open(f"{disc}/AFS{n:02d}.AFS", "rb") as f:
+        magic, cnt = struct.unpack("<4sI", f.read(8))
+    _require(magic == b"AFS\0", magic)
+    return cnt
+
+
 def archive_entry(n, idx, disc="disc/PS2"):
     """Entry idx of AFS0n by archive number (entry() maps archive 0 to AFS02: game file numbers)."""
     return entry((n << 16) | idx, disc) if n else _read(f"{disc}/AFS00.AFS", idx)
@@ -42,8 +50,9 @@ def _read(path, idx):
 
 if __name__ == "__main__":
     if sys.argv[1] == "list":
+        n = count(int(sys.argv[2]))
         with open(f"disc/PS2/AFS{int(sys.argv[2]):02d}.AFS", "rb") as f:
-            _, n = struct.unpack("<4sI", f.read(8))
+            f.seek(8)
             for i in range(n):
                 print(i, *map(hex, struct.unpack("<II", f.read(8))))
     elif sys.argv[1] == "get":

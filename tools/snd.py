@@ -81,13 +81,7 @@ def pack_samples(e):
         end = starts[starts.index(off) + 1]
         yield i, rate, loop, decode_vag(bd, off, end)
 
-def raw_entry(n, e, disc="disc/PS2"):
-    """Entry e of AFS0n by archive number (afs.entry maps archive 0 to AFS02)."""
-    with open(f"{disc}/AFS{n:02d}.AFS", "rb") as f:
-        f.seek(8 + 8 * e)
-        off, size = struct.unpack("<II", f.read(8))
-        f.seek(off)
-        return f.read(size)
+raw_entry = afs.archive_entry  # entry e of AFS0n by archive number (TD-072: one AFS reader)
 
 # ---------------------------------------------------------------- ADX (CRI, AFS00)
 def decode_adx(d):
@@ -120,9 +114,7 @@ def decode_adx(d):
 
 def main(a):
     if a[0] == "list":
-        with open("disc/PS2/AFS01.AFS", "rb") as f:
-            _, cnt = struct.unpack("<4sI", f.read(8))
-        for e in range(cnt):
+        for e in range(afs.count(1)):
             d = afs.entry(0x10000 | e)
             (ho, hs), (bo, bs), (to, ts), (ro, rs) = pack_parts(d)
             print(e, f"hd {hs:#x} bd {bs:#x} tseq {ts:#x} req {rs:#x}", len(hd_vags(d[ho:ho + hs])), "vags")
@@ -131,8 +123,7 @@ def main(a):
         if a[0] == "pack":
             ids = [int(a[1], 0)]
         else:
-            with open("disc/PS2/AFS01.AFS", "rb") as f:
-                ids = range(struct.unpack("<4sI", f.read(8))[1])
+            ids = range(afs.count(1))
         for e in ids:
             for i, rate, loop, s in pack_samples(e):
                 write_wav(f"{out}/pack{e:02d}_{i:03d}{'_loop' if loop else ''}.wav", rate, s)
@@ -142,8 +133,7 @@ def main(a):
         if a[0] == "adx":
             ids = [int(a[1], 0)]
         else:
-            with open("disc/PS2/AFS00.AFS", "rb") as f:
-                ids = range(struct.unpack("<4sI", f.read(8))[1])
+            ids = range(afs.count(0))
         for e in ids:
             ch, rate, s = decode_adx(raw_entry(0, e))
             write_wav(f"{out}/adx{e:02d}.wav", rate, s, ch)

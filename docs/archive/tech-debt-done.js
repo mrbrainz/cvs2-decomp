@@ -1313,6 +1313,22 @@
   "origin": "Review 2026-10-27 automatch (raised as Nitpick; value Low: one place to change)"
  },
  {
+  "id": "TD-072",
+  "order": 86,
+  "phase": "B5",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "",
+  "read": [],
+  "title": "tools/snd.py, clay.py, gen_struct.py, plw_fields.py",
+  "description": "Duplicates: raw_entry vs afs.entry, strip triangulation twice, SIZES twice, AFS count reads.",
+  "done_when": "",
+  "note": "2026-10-29: snd.raw_entry is now afs.archive_entry (adds the magic/range check; AFS00 entry 0 bytes identical, sha256 514f5d29...); new afs.count(n) replaces the four inline AFS header reads (snd list/packs/adxs, afs list); clay.strip_tris shared by triangles() and the OBJ writer (500 random strips identical to the old triangles()); plw_fields imports SIZES from gen_struct. test_assets + test_automatch OK.",
+  "category": "Redundancy",
+  "origin": "Review 2026-10-27 asset/RE tools (raised as Nitpick; value Low)"
+ },
+ {
   "id": "TD-089",
   "order": 89,
   "phase": "B3",

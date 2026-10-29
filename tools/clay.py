@@ -93,13 +93,19 @@ def mesh(d, m):
     return (arr(0x800, "<3f", 12), arr(0x1000, "<3f", 12), arr(0x4000, "<2f", 8),
             prims, matlist, primmat)
 
+def strip_tris(idx):
+    """Triangle strip -> triangles with alternating winding, degenerates dropped."""
+    for k in range(len(idx) - 2):
+        tri = (idx[k], idx[k + 1], idx[k + 2]) if k % 2 == 0 else (idx[k + 1], idx[k], idx[k + 2])
+        if len(set(tri)) == 3:
+            yield tri
+
+
 def triangles(prims, ml, pm):
     for j, (cull, idx) in enumerate(prims):
         mat = ml[pm[j]] if j < len(pm) and pm[j] < len(ml) else 0xFFFFFFFF
-        for k in range(len(idx) - 2):
-            tri = (idx[k], idx[k + 1], idx[k + 2]) if k % 2 == 0 else (idx[k + 1], idx[k], idx[k + 2])
-            if len(set(tri)) == 3:
-                yield tri + (mat,)
+        for tri in strip_tris(idx):
+            yield tri + (mat,)
 
 def pmd_pack(info, meshes):
     """meshes: [(verts, normals, st, prims, matlist, primmat)] as from mesh()."""
@@ -171,10 +177,8 @@ def main(a):
                     mat = ml[pm[j]] if j < len(pm) and pm[j] < len(ml) else None
                     if mat is not None and mat != cur:
                         f.write(f"usemtl mat{mat}\n"); cur = mat
-                    for k in range(len(idx) - 2):   # triangle strip
-                        tri = (idx[k], idx[k + 1], idx[k + 2]) if k % 2 == 0 else (idx[k + 1], idx[k], idx[k + 2])
-                        if len(set(tri)) == 3:
-                            f.write("f " + " ".join(ref(t) for t in tri) + "\n")
+                    for tri in strip_tris(idx):
+                        f.write("f " + " ".join(ref(t) for t in tri) + "\n")
                 base += len(v); tbase += len(st); nbase += len(n)
         print(f"{out}/{name}.obj")
 

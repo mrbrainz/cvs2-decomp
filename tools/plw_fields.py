@@ -9,7 +9,7 @@ Pure renaming; verify with ninja (byte-identical). Lines with a
 import re, sys
 from atomic_write import write_atomic
 
-SIZES = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4, "f32": 4, "HITBOX": 8, "HITPOS": 8}
+from gen_struct import SIZES  # TD-072: one field-size table
 
 
 def load(path):
