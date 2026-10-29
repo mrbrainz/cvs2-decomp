@@ -56,7 +56,7 @@
     "phase": "B2",
     "title": "tools/recomp_closure.py (`inventory`)",
     "size": "XS",
-    "status": "Partly done",
+    "status": "In progress",
     "depends": [],
     "description": "`int(..., 16)` crashes on a non-hex stem; `startswith('fl')` boundary check by name catches game names. Skip bad stems; match `^fl[A-Z0-9]` or an explicit list.",
     "category": "Correctness",
