@@ -735,7 +735,12 @@ INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp02);
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp02_miss);
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp03);
+extern void (*pl2f_sp0_lv0_jmp__699[])();
+void pl2f_sp03(PLW *wk);
+void pl2f_sp03(PLW *wk) {
+    pl2f_sp0_lv0_jmp__699[wk->unk_3D7[1]](wk);
+    catch_hosei4(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp000);
 

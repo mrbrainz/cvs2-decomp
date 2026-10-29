@@ -235,13 +235,13 @@ s32 cmd_gc07_ck();
 s32 cmd_grdshape_ck(s32);
 s32 cmd_proboke_ck(s32);
 s32 cmd_roll_ck(s32);
-s32 cmd_rollsdr_ck();
-s32 cmd_sh_of_a_ck(s32);
+s32 cmd_rollsdr_ck(PLW *arg0);
+s32 cmd_sh_of_a_ck(s32 arg0);
 s32 cmd_spr_fb_ck(s32);
 s32 cmd_vroll_ck(s32);
 void pl07_special_ck();
 void pl07_special_ck(s32 arg0) {
-    if ((cmd_rollsdr_ck() == 0) && (cmd_grdshape_ck(arg0) == 0) && (cmd_sh_of_a_ck(arg0) == 0) && (cmd_spr_fb_ck(arg0) == 0) && (cmd_vroll_ck(arg0) == 0) && (cmd_roll_ck(arg0) == 0) && (cmd_bsroll_ck(arg0) == 0) && (cmd_elcsnd_ck(arg0) == 0) && (cmd_proboke_ck(arg0) == 0)) {
+    if ((cmd_rollsdr_ck((PLW *) arg0) == 0) && (cmd_grdshape_ck(arg0) == 0) && (cmd_sh_of_a_ck(arg0) == 0) && (cmd_spr_fb_ck(arg0) == 0) && (cmd_vroll_ck(arg0) == 0) && (cmd_roll_ck(arg0) == 0) && (cmd_bsroll_ck(arg0) == 0) && (cmd_elcsnd_ck(arg0) == 0) && (cmd_proboke_ck(arg0) == 0)) {
         cmd_gc07_ck(arg0);
     }
 }
@@ -267,11 +267,43 @@ s32 cmd_gc07_ck(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl07", cmd_spr_fb_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl07", cmd_sh_of_a_ck);
+s32 cmd_sh_of_a_ck(s32 arg0) {
+    s8 *temp_s0;
+
+    temp_s0 = (void *)(arg0 + 0x2F8);
+
+    if (chg_1318p_check((PLW *)arg0, temp_s0) == 1) {
+        if ((super_ck((PLW *)arg0) == 1) && (super_ok_ck((PLW *)arg0) == 1)) {
+            pl_super_set((PLW *)arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 7;
+            M2C_FIELD(arg0, s8 *, 0xA4) = (s8)M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            combo_punch((PLW *)arg0, temp_s0);
+            return 1;
+        }
+    }
+
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl07", cmd_grdshape_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl07", cmd_rollsdr_ck);
+s32 cmd_rollsdr_ck(PLW *arg0) {
+    s8 *temp_s0;
+
+    temp_s0 = (s8 *)arg0 + 0x2F0;
+    if (chg_4646p_check(arg0, temp_s0) == 1) {
+        if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
+            pl_super_set(arg0);
+            arg0->unk_200 = 6;
+            arg0->dir = (s8) arg0->opp_dir;
+            arg0->unk_1AF = 1;
+            combo_punch(arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl07", cmd_vroll_ck);
 

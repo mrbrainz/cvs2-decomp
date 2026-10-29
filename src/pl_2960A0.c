@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl_rate_dir_x(PLW *arg0);
 void pl_rate_add_y();
 void pl_rate_add_x();
 extern void (*rate_run_tbl__1309[])();
@@ -582,6 +583,13 @@ void pl_rate_dir(PLW *wk) {
     pl_rate_add_y(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_rate_dir_x);
+void pl_rate_dir_x(PLW *arg0) {
+    if (arg0->dir != 0) {
+        arg0->pos_fx_x = arg0->pos_fx_x + arg0->vel_x;
+    } else {
+        arg0->pos_fx_x -= arg0->vel_x;
+    }
+    arg0->vel_x += arg0->acc_x;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_suki_move);
