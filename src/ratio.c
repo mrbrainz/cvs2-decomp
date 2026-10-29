@@ -31,4 +31,7 @@ INCLUDE_ASM("asm/nonmatchings/ratio", ratio_ratio_adjust);
 
 INCLUDE_ASM("asm/nonmatchings/ratio", ratio_sel_pl_check);
 
-INCLUDE_ASM("asm/nonmatchings/ratio", ratio_sel_team_check);
+s32 ratio_sel_team_check(void *arg0);
+s32 ratio_sel_team_check(void *arg0) {
+    return (M2C_FIELD(arg0, s8 *, 0x52D) == 1) ^ 1;
+}
