@@ -1121,6 +1121,22 @@
   "origin": "Review 2026-10-27 tools/matching.py (raised as Suggestion; value Med: protects the shared queue)"
  },
  {
+  "id": "TD-050",
+  "order": 71,
+  "phase": "B2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "",
+  "read": [],
+  "title": "tools/test_match_supervisor.py",
+  "description": "Add tests: cmd template with spaces, `--rounds 0` with unknown usage, leftover submitted MATCH, limit_reason false positives, STOP mid-round.",
+  "done_when": "",
+  "note": "2026-10-29: already covered by later tests, verified by reading them; no change. cmd template with spaces: test_cmd_template_scratch_with_spaces. --rounds 0 with unknown usage: test_unbounded_rounds_refused (no --claude-start-pct) and test_unknown_usage_drops_model_when_unbounded. Leftover submitted MATCH: test_lost_match_rescored_and_integrated. limit_reason false positives: test_stream_allowed_and_429_text_do_not_stop, test_plain_text_limit_lines. STOP mid-round: test_stop_file_mid_round_ends_workers. test_match_supervisor 43 OK.",
+  "category": "Test coverage",
+  "origin": "Review 2026-10-27 tools/match_supervisor.py (raised as Suggestion; value Med: guards the stop logic)"
+ },
+ {
   "id": "TD-087",
   "order": 72,
   "phase": "B2",

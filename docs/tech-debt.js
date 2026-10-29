@@ -45,22 +45,6 @@
   ],
   "activities": [
    {
-    "id": "TD-050",
-    "order": 71,
-    "phase": "B2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "",
-    "read": [],
-    "title": "tools/test_match_supervisor.py",
-    "description": "Add tests: cmd template with spaces, `--rounds 0` with unknown usage, leftover submitted MATCH, limit_reason false positives, STOP mid-round.",
-    "done_when": "",
-    "note": "",
-    "category": "Test coverage",
-    "origin": "Review 2026-10-27 tools/match_supervisor.py (raised as Suggestion; value Med: guards the stop logic)"
-   },
-   {
     "id": "TD-027",
     "order": 73,
     "phase": "B4",
@@ -323,6 +307,7 @@
    "TD-046",
    "TD-047",
    "TD-048",
+   "TD-050",
    "TD-051",
    "TD-052",
    "TD-053",
