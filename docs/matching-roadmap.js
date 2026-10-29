@@ -255,32 +255,12 @@
     "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started."
    },
    {
-    "id": "R82",
-    "order": 82,
-    "phase": "P2",
-    "title": "Local model: 14B pilot on R74 frozen targets",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "R81"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "try/s97_r74_A.txt",
-     "try/s97_r74_B.txt",
-     "docs/parallel-matching.md"
-    ],
-    "description": "Run match_daemon try with local-qwen14b, 2 attempts, on the same 24 R74 targets and seed drafts (scratch only). Record MATCH rate vs Sonnet/Terra/Sol baselines, wall time per attempt, and the effect on concurrent build/compile time.",
-    "done_when": "Results table in HISTORY with matches, calls, tokens, time; integrate any MATCH drafts through the normal gate.",
-    "note": "2026-10-29 s97: user installed Ollama (Homebrew) and approved the local Qwen2.5-Coder pilot."
-   },
-   {
     "id": "R83",
     "order": 83,
     "phase": "P2",
     "title": "Local model: 32B comparison and first-tier decision",
     "size": "S",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [
      "R82"
     ],
@@ -385,7 +365,8 @@
    "R77",
    "R78",
    "R80",
-   "R81"
+   "R81",
+   "R82"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

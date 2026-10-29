@@ -1277,5 +1277,25 @@
   "description": "Add a local backend (e.g. local-qwen14b, local-qwen32b) calling http://127.0.0.1:11434/v1 with pinned model, temperature, max tokens and timeout; cost 0, vendor 'local'; record tokens and effective model; fail clearly if the server is down (cf. R76). Offline tests with a fake server.",
   "done_when": "Backend selectable in run/try; offline tests for success, server down, malformed reply; daemon tests pass.",
   "note": "2026-10-29 s97: user installed Ollama (Homebrew) and approved the local Qwen2.5-Coder pilot. 2026-10-29 s97: Done (6647276). Backends local-qwen14b / local-qwen32b (vendor local, cost 0, concurrency 1) via loopback Ollama /api/chat; LocalModelError stops the run when the server is down or errors; non-loopback OLLAMA_HOST refused. 4 fake-server tests. Live try pl10/cmd_oni_ck: 2 attempts, 46 s total (26.8 s + 15.3 s), 1,427/1,545 prompt and 293/222 output tokens, effective model qwen2.5-coder:14b, diff 19 unchanged."
+ },
+ {
+  "id": "R82",
+  "order": 82,
+  "phase": "P2",
+  "title": "Local model: 14B pilot on R74 frozen targets",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R81"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "try/s97_r74_A.txt",
+   "try/s97_r74_B.txt",
+   "docs/parallel-matching.md"
+  ],
+  "description": "Run match_daemon try with local-qwen14b, 2 attempts, on the same 24 R74 targets and seed drafts (scratch only). Record MATCH rate vs Sonnet/Terra/Sol baselines, wall time per attempt, and the effect on concurrent build/compile time.",
+  "done_when": "Results table in HISTORY with matches, calls, tokens, time; integrate any MATCH drafts through the normal gate.",
+  "note": "2026-10-29 s97: user installed Ollama (Homebrew) and approved the local Qwen2.5-Coder pilot. 2026-10-29 s97: Done. local-qwen14b, 2 attempts, same 24 R74 targets and seed drafts (scratch try). A: 1/12 MATCH (Sol 6, Opus 5.5 3), 23 calls, 33,887 in / 6,046 out, 520 s. B: 3/12 (Terra 9, Sonnet 9), 21 calls, 33,575 in / 5,991 out, 546 s. ~24 s per call, ~44 s per target, $0. One match no cloud model found: efct0b/efct0b_char_set, integrated (6415 -> 6414). Other three already integrated from R74. Evidence try/s97_r82_results.jsonl."
  }
 ];
