@@ -1095,6 +1095,25 @@
   "note": "2026-10-29 s96: log try/s96_pool.log. Not caused by R62 (integration ran only after drain; drafts themselves clash). 2026-10-29 s97 Done: automatch.cast_call_args casts word<->pointer args (TU callers of the target: 13b4add; draft calls to TU callee prototypes: 8a5a5c0). All six s96 drafts rescore MATCH; 5 integrated in fd85a7c, cmd_zenten_ck rejected in batch bisection by a sibling callee clash, then integrated alone (6518 INCLUDE_ASM). automatch 13 tests (4 new), matching, daemon OK; build byte-identical."
  },
  {
+  "id": "R70",
+  "order": 69,
+  "phase": "P2",
+  "title": "Near-miss family: efct03/04/07 _mov/_int/_char_set twins",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R64"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/matching-near-miss.md",
+   "try/s97_r64/diffs.json"
+  ],
+  "description": "Eight queued drafts across three efct TUs share diffs (load order/regalloc). Hand-fix one per shape and carry the change to the twins.",
+  "done_when": "efct twin drafts matched and integrated, or each remaining diff documented; INCLUDE_ASM before/after recorded.",
+  "note": "2026-10-29 s97: follow-up from R64 (docs/matching-near-miss.md). 2026-10-29 s101: all 8 integrated, a329f21 (+5 three-float aggregate copies) and 5a0c34c (+3 comparison assignment lifetimes). Full byte equality and coverage passed; 6446 -> 6438 INCLUDE_ASM. Findings with entry addresses in docs/matching-near-miss.md; no additional CLI model calls."
+ },
+ {
   "id": "R74",
   "order": 73,
   "phase": "P2",

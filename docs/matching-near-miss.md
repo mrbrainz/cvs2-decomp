@@ -33,3 +33,22 @@ bool/compare 4.
 No single R63-sized systemic fix stands out. The best returns are the three
 same-shape families (efct twins 8, `_read7` 3, `cmd_*_ck` 3), where one fix carries over
 to the others. Follow-ups: R70–R72; small swaps go to R68 (permuter).
+
+## R70 resolution (s101, 2026-10-29)
+
+All eight effect-family drafts integrated with full executable byte equality.
+Five position-copy routines matched after replacing separate scalar copies with
+an assignment between function-local structs containing three floats. This gives
+MWCC the required `lwc1 f2/f1/f0` and `swc1 f2/f1/f0` ordering at offsets
+0x3C/0x40/0x44; declaration and statement permutations alone did not suffice.
+Verified entries: efct03_mov 0x17AEF0, efct04_int 0x17B130,
+efct04_mov 0x17B1D0, efct07_int 0x17B440, efct07_mov 0x17B4E0.
+This is a matching source form, not evidence that all PLW position fields have
+float semantics; shared headers were unchanged.
+
+The character-set routines match with
+`wk->unk_022 == (temp_v1 = temp_a3->frame->eff_no)` instead of two
+separate temporary assignments. The expression yields the required effect-number
+lifetime in v1 and current-byte load in a2. Verified entries: efct03_char_set
+0x17AF80, efct04_char_set 0x17B260, efct07_char_set 0x17B570.
+Commits a329f21 (+5) and 5a0c34c (+3); evidence try/s101_r70/.

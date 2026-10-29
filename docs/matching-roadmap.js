@@ -139,7 +139,7 @@
     ],
     "description": "Continue the twin sweep from line 6 of try/s87_twins_resume.txt using --batch; integrate matches under the lock with full-ELF byte equality.",
     "done_when": "All 85 twin pairs attempted; matches committed with INCLUDE_ASM before/after; remaining failures logged.",
-    "note": "2026-10-29 s97: added from decomp next-steps options review. 2026-10-29 s97: 30 targets run ($2.86), 15 integrated, 6 MATCHes rejected at batch gate (HISTORY s97), 41 remain in try/s97_twins2.txt. 2026-10-29 s99: user-approved Codex-only 20-target batch (Terra/low, <=40 calls) completed in 22 calls; +18 integrated (d6d0767/e06e477/e395164/1757d96), 6481 -> 6463 INCLUDE_ASM; full byte equality and coverage passed. Two misses: type01/pshl16_die diff=8, pl1f/cmd_reppa_ck_0022E890 diff=38. Current source-filtered remainder: try/s99_twins_remaining.txt (30 entries; earlier list/count stale). No further calls authorized by this batch. 2026-10-29 s100: second approved 20 fresh targets, Terra/low <=40 calls; completed 28 calls, +12 integrated (4fa6bee/0a5ba10/26a4095), 6463 -> 6451 INCLUDE_ASM; full byte equality/coverage passed. Eight misses retained; source-filtered remainder try/s100_twins_remaining.txt has 18 entries (10 s99/s100 misses, 1 earlier provisional MATCH, 7 available). Scope exhausted; no extra calls launched."
+    "note": "2026-10-29 s97: added from decomp next-steps options review. 2026-10-29 s97: 30 targets run ($2.86), 15 integrated, 6 MATCHes rejected at batch gate (HISTORY s97), 41 remain in try/s97_twins2.txt. 2026-10-29 s99: user-approved Codex-only 20-target batch (Terra/low, <=40 calls) completed in 22 calls; +18 integrated (d6d0767/e06e477/e395164/1757d96), 6481 -> 6463 INCLUDE_ASM; full byte equality and coverage passed. Two misses: type01/pshl16_die diff=8, pl1f/cmd_reppa_ck_0022E890 diff=38. Current source-filtered remainder: try/s99_twins_remaining.txt (30 entries; earlier list/count stale). No further calls authorized by this batch. 2026-10-29 s100: second approved 20 fresh targets, Terra/low <=40 calls; completed 28 calls, +12 integrated (4fa6bee/0a5ba10/26a4095), 6463 -> 6451 INCLUDE_ASM; full byte equality/coverage passed. Eight misses retained; source-filtered remainder try/s100_twins_remaining.txt has 18 entries (10 s99/s100 misses, 1 earlier provisional MATCH, 7 available). Scope exhausted; no extra calls launched. 2026-10-29 s101: final 7 available game twins attempted with Terra/low, 10 of 14 allowed calls, +4 integrated (7dd30a8); retained pl_suki_move MATCH integrated without calls (d9dcfb6). 6451 -> 6446 INCLUDE_ASM. Three new misses diff=20; 13 non-MATCH twins retained in try/s101_twins_remaining.txt. Current resume list has 79 entries and no available game targets (only excluded-scope TcpInitialize/TcpTerminate remain available); historical 85-pair accounting still needs reconciliation before R65 closure."
    },
    {
     "id": "R66",
@@ -217,25 +217,6 @@
     "description": "Small approved multi-model attempt run to train --learned-routes; only worthwhile if R66 runs at scale.",
     "done_when": "Route table produced from real data; recommendation documented.",
     "note": "2026-10-29 s97: added from decomp next-steps options review."
-   },
-   {
-    "id": "R70",
-    "order": 69,
-    "phase": "P2",
-    "title": "Near-miss family: efct03/04/07 _mov/_int/_char_set twins",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "R64"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/matching-near-miss.md",
-     "try/s97_r64/diffs.json"
-    ],
-    "description": "Eight queued drafts across three efct TUs share diffs (load order/regalloc). Hand-fix one per shape and carry the change to the twins.",
-    "done_when": "efct twin drafts matched and integrated, or each remaining diff documented; INCLUDE_ASM before/after recorded.",
-    "note": "2026-10-29 s97: follow-up from R64 (docs/matching-near-miss.md)."
    },
    {
     "id": "R71",
@@ -370,6 +351,7 @@
    "R62",
    "R63",
    "R64",
+   "R70",
    "R74",
    "R75"
   ]
