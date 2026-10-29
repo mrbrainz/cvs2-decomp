@@ -77,40 +77,6 @@
     "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
    },
    {
-    "id": "R51",
-    "order": 52,
-    "phase": "P10",
-    "title": "Dashboard: capture a sustained real active CPU worker",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "R48"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.md"
-    ],
-    "description": "Observe the read-only page while a real CPU-only matching worker is running long enough to cross multiple polls: fresh heartbeat, phase/owner, source/work overlay and text alternative, then idle with final result. Choose an eligible target from existing evidence before requesting a bounded run allowance. Never add artificial sleep or fake queue events and call them a real worker. No model calls or integration without explicit approval.",
-    "done_when": "Dated live active and idle browser observations linked to a bounded CPU run, with final queue/process cleanup and source unchanged; tests/backlog/diff checks pass.",
-    "note": "2026-10-28: Split from R48. User authorized one CPU-only pass <=60s, now consumed: hr/hr_scr_ok_check scored diff=8 in 1.57s; similarity .667 skipped permuting, shorter than 3s polling so active UI not captured. Existing tier0/heartbeat/phase/run helpers used; integration never invoked, zero models/tokens/$0; submitted phase null, zero active claims. Local log try/r48_cpu_check.log. Further matching work needs fresh authorization."
-   },
-   {
-    "id": "R54",
-    "order": 55,
-    "phase": "P9",
-    "title": "Dashboard: stale data while header says Live",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.md"
-    ],
-    "description": "After a 127 s Sonnet daemon run the page showed \"Live\" with \"Data from 10:47:10 (3 min 51 s ago)\", missing the run, its spend and the new match, until a manual reload. The browser pane may have been hidden and its timers throttled (UNVERIFIED). Reproduce, find the cause, and make the header state honest (e.g. switch to stale/paused when the data age exceeds a threshold, refresh on visibility change).",
-    "done_when": "Cause documented with evidence; header never claims Live for data older than the stated threshold; refresh on tab return verified; dashboard tests, backlog and diff checks pass.",
-    "note": "2026-10-29 s93: found during the daemon efficiency experiment (HISTORY s93; logs try/s93_{cpu,cheap,sonnet}.log). 2026-10-29 s94: a fresh navigation (not a hidden pane) first painted a snapshot 21 min old marked Live, then refreshed within ~8 s; points at an initial cached snapshot, cause still UNVERIFIED."
-   },
-   {
     "id": "R55",
     "order": 56,
     "phase": "P8",
@@ -408,8 +374,10 @@
    "R46",
    "R47",
    "R48",
+   "R51",
    "R52",
    "R53",
+   "R54",
    "R56",
    "R57",
    "R58",

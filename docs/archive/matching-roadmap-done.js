@@ -876,6 +876,24 @@
   "note": "2026-10-28: Split from R48 after actual attempt. Enabled VoiceOver, expanded TU list, used VO Right navigation, opened crt0/func_00100000 and closed to Search; AX labels/focus present. User reported setup audio only. VoiceOver restored off, appearance restored Light. Cause UNVERIFIED; no dashboard screen-reader pass claimed. 2026-10-29 s97: Won't fix for now (user decision); reopen as a new ticket if needed."
  },
  {
+  "id": "R51",
+  "order": 52,
+  "phase": "P10",
+  "title": "Dashboard: capture a sustained real active CPU worker",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R48"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.md"
+  ],
+  "description": "Observe the read-only page while a real CPU-only matching worker is running long enough to cross multiple polls: fresh heartbeat, phase/owner, source/work overlay and text alternative, then idle with final result. Choose an eligible target from existing evidence before requesting a bounded run allowance. Never add artificial sleep or fake queue events and call them a real worker. No model calls or integration without explicit approval.",
+  "done_when": "Dated live active and idle browser observations linked to a bounded CPU run, with final queue/process cleanup and source unchanged; tests/backlog/diff checks pass.",
+  "note": "2026-10-28: Split from R48. User authorized one CPU-only pass <=60s, now consumed: hr/hr_scr_ok_check scored diff=8 in 1.57s; similarity .667 skipped permuting, shorter than 3s polling so active UI not captured. Existing tier0/heartbeat/phase/run helpers used; integration never invoked, zero models/tokens/$0; submitted phase null, zero active claims. Local log try/r48_cpu_check.log. Further matching work needs fresh authorization. 2026-10-29 s97: Done. User-authorized CPU-only run: match_daemon run --backend stub --permute-first --perm-time 60 on freshly seeded pl1d/pl1d_jatck_set (no draft, so tier0 ran automatch). Browser 16:51:05-16:51:15: Now card 'Tier 0 · automatch / permuter', active fresh heartbeat, owner daemon, elapsed 3/9/12 s, phase then unknown while running; Workers table claimed->running; 16:51:20+ Idle with last daemon run summary. Score diff=64 (permute skipped, low similarity), $0, zero models. Source unchanged, no processes, zero active claims; target left submitted. Function-map pulse/TU list not separately captured. Earlier attempt on ge/restore_groove_work2 with --retry-submitted skipped tier0 (one active poll only). Logs try/s97_r51*.log."
+ },
+ {
   "id": "R52",
   "order": 53,
   "phase": "P2",
@@ -908,6 +926,22 @@
   "description": "Targets that exist but are already submitted are logged as \"STOP: no available tasks; seed more work\", which reads as an empty queue. Cheap tier skipping a target because the tier-0 diff exceeds the 8-line limit (or no draft) appears only as cheap-skipped with zero tokens. Log a specific reason per target (already submitted/owned, diff N > limit, no draft) in the run log, handoff and attempt record.",
   "done_when": "Each skipped target in a run log and handoff names its reason; daemon tests cover submitted and over-limit cases; backlog and diff checks pass.",
   "note": "2026-10-29 s95: done. Claim skips name queue status; cheap skips name no draft / diff N > limit / paddub; `reason` in run output, handoff `skip reasons=`, attempt result `limitations`; test_skip_reasons_named_per_target."
+ },
+ {
+  "id": "R54",
+  "order": 55,
+  "phase": "P9",
+  "title": "Dashboard: stale data while header says Live",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.md"
+  ],
+  "description": "After a 127 s Sonnet daemon run the page showed \"Live\" with \"Data from 10:47:10 (3 min 51 s ago)\", missing the run, its spend and the new match, until a manual reload. The browser pane may have been hidden and its timers throttled (UNVERIFIED). Reproduce, find the cause, and make the header state honest (e.g. switch to stale/paused when the data age exceeds a threshold, refresh on visibility change).",
+  "done_when": "Cause documented with evidence; header never claims Live for data older than the stated threshold; refresh on tab return verified; dashboard tests, backlog and diff checks pass.",
+  "note": "2026-10-29 s93: found during the daemon efficiency experiment (HISTORY s93; logs try/s93_{cpu,cheap,sonnet}.log). 2026-10-29 s94: a fresh navigation (not a hidden pane) first painted a snapshot 21 min old marked Live, then refreshed within ~8 s; points at an initial cached snapshot, cause still UNVERIFIED. 2026-10-29 s97: Done (30c6fed). Cause: status() said Live regardless of data age; polling stops while hidden, bfcache restore keeps old lastOk, and a hung fetch held inflight forever. Now Stale after 15 s without a successful refresh, 10 s fetch timeout counts as failure, refresh on pageshow(persisted) and focus. Browser pane: Stale at 17 s with polling stopped, Live on focus; hung fetch -> Disconnected -> recovered."
  },
  {
   "id": "R56",
