@@ -421,9 +421,16 @@ class Cvs2Adapter:
         message = f'Last run: {len(outcomes)} target(s), {calls} model call(s); stopped: {stop}.'
         if outcomes:
             last = outcomes[-1]
-            message += ' ' + str(last['target']) + ': ' + str(last['status']) + '.'
-            if last.get('reason') or last.get('error'):
-                message += ' ' + str(last.get('reason') or last.get('error'))
+            mismatch = (last.get('status') == 'blocked'
+                        and last.get('error') == 'matching.py run: STOP: worker failed; inspect retained log; no candidate accepted'
+                        and type(last.get('score')) is int and last['score'] > 0)
+            if mismatch:
+                message += (f" {last['target']}: No exact match (best candidate diff={last['score']})."
+                            ' Candidate not accepted by worker validation; nothing integrated.')
+            else:
+                message += ' ' + str(last['target']) + ': ' + str(last['status']) + '.'
+                if last.get('reason') or last.get('error'):
+                    message += ' ' + str(last.get('reason') or last.get('error'))
         if code:
             message += f' Daemon exited with code {code}.'
             if lines:

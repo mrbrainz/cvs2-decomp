@@ -297,3 +297,22 @@ class LocalRunTest(unittest.TestCase):
             self.assertIn('Ollama failed', adapter.local_run_result())
             adapter.local_child.poll.return_value = None
             self.assertIsNone(adapter.local_run_result())
+
+
+    def test_nonmatch_wording_preserves_real_errors(self):
+        from unittest.mock import Mock
+        with tempfile.TemporaryDirectory() as folder:
+            adapter = cvs2.Cvs2Adapter(folder)
+            adapter.local_child = Mock()
+            adapter.local_child.poll.return_value = 0
+            adapter.local_log = Path(folder) / 'daemon.log'
+            row = dict(target='d/_d_utod', status='blocked', score=2,
+                       error='matching.py run: STOP: worker failed; inspect retained log; no candidate accepted')
+            adapter.local_log.write_text(json.dumps(row))
+            result = adapter.local_run_result()
+            self.assertIn('No exact match (best candidate diff=2)', result)
+            self.assertNotIn('worker failed', result)
+            row['error'] = 'Compiler unavailable'
+            adapter.local_log.write_text(json.dumps(row))
+            self.assertIn('Compiler unavailable', adapter.local_run_result())
+            self.assertNotIn('No exact match', adapter.local_run_result())
