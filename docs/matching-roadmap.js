@@ -255,28 +255,12 @@
     "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started."
    },
    {
-    "id": "R80",
-    "order": 80,
-    "phase": "P2",
-    "title": "Local model: pull qwen2.5-coder:14b and smoke-test",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/parallel-matching.md"
-    ],
-    "description": "Pull qwen2.5-coder:14b (~9 GB) into Ollama. Measure load time, prompt and generation tokens/s, peak memory, and one real matching prompt (match_bundle for an R74 target) through the local OpenAI-compatible endpoint. No queue or src changes.",
-    "done_when": "Model listed by `ollama list`; measured speeds and memory recorded in HISTORY; one real prompt returns a ```c block; no source/queue changes.",
-    "note": "2026-10-29 s97: user installed Ollama (Homebrew) and approved the local Qwen2.5-Coder pilot."
-   },
-   {
     "id": "R81",
     "order": 81,
     "phase": "P2",
     "title": "Local model: daemon backend for Ollama (OpenAI-compatible)",
     "size": "S",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [
      "R80"
     ],
@@ -397,7 +381,8 @@
    "R74",
    "R75",
    "R77",
-   "R78"
+   "R78",
+   "R80"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

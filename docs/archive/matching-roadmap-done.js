@@ -1241,5 +1241,21 @@
   "description": "Compiler-only investigation of fog_set_stage, ratio_sel_team_check, CS_PauseMove040, read012, restore_groove_work2 and pl01_sp30. No model calls, library work, shared inputs or broad permutation.",
   "done_when": "Recompile all six retained drafts, test specific source/prototype hypotheses, integrate verified matches and document unresolved differences; full-TU scoring, byte equality and coverage pass.",
   "note": "2026-10-29 s107: All six retained manifests/drafts retrieved and recorded scores reproduced. Targeted compiler-only hypotheses yielded fog_set_stage, ratio_sel_team_check and pl01_sp30; commits 413bb10 (+2), 8136a58 (+1). Full-TU rescoring, ninja byte equality, explicit check.py and coverage passed. INCLUDE_ASM 6418 -> 6415; game 7463/12028 (62.05%). No tools/shared inputs or library edits, inference/API calls or broad sweep. Three unresolved differences and caller/prototype limitations documented in docs/matching-near-miss.md; retained submitted drafts in queue, R79 records follow-up. Evidence try/s107_r78/. No active claims or running jobs."
+ },
+ {
+  "id": "R80",
+  "order": 80,
+  "phase": "P2",
+  "title": "Local model: pull qwen2.5-coder:14b and smoke-test",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/parallel-matching.md"
+  ],
+  "description": "Pull qwen2.5-coder:14b (~9 GB) into Ollama. Measure load time, prompt and generation tokens/s, peak memory, and one real matching prompt (match_bundle for an R74 target) through the local OpenAI-compatible endpoint. No queue or src changes.",
+  "done_when": "Model listed by `ollama list`; measured speeds and memory recorded in HISTORY; one real prompt returns a ```c block; no source/queue changes.",
+  "note": "2026-10-29 s97: user installed Ollama (Homebrew) and approved the local Qwen2.5-Coder pilot. 2026-10-29 s97: Done. Ollama 0.40.12 (Homebrew, user-installed), qwen2.5-coder:14b pulled (9.0 GB on disk; 12 GB resident at num_ctx 16384, 100% GPU). Real daemon prompt for pl10/cmd_oni_ck (seed diff 19): load 3.0 s, 1,427 prompt tokens at 168.8 tok/s, 283 output tokens at 14.6 tok/s, 30.9 s wall; valid ```c block, cmpfn 18 diff lines (no match). Scratch only (try/s97_r80/). Note: scripts run from try/ need python3 -P because try/grp.py shadows stdlib grp."
  }
 ];
