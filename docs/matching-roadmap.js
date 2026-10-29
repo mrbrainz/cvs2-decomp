@@ -358,6 +358,25 @@
     "description": "pl00 cmd_fire_hadou_ck, cmd_syoryu_ck and pl0a cmd_warp_CL_ck drafts emit an extra `return 0` branch the target folds; fix the shared shape, then check other cmd_*_ck in INCLUDE_ASM.",
     "done_when": "Three drafts matched; any reusable rule added to automatch transforms with a test.",
     "note": "2026-10-29 s97: follow-up from R64 (docs/matching-near-miss.md)."
+   },
+   {
+    "id": "R73",
+    "order": 72,
+    "phase": "P2",
+    "title": "Dashboard: show permuter (permute_batch) runs",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/permute_batch.py",
+     "tools/match_dashboard_cvs2.py",
+     "docs/matching-dashboard.md",
+     "try/matching/attempts.jsonl"
+    ],
+    "description": "permute_batch.py writes only try/perm/*.txt, so CPU permuter runs are invisible on the dashboard. Append one attempts.jsonl row per function (tier=permuter, model=none, cost 0, diff before/after, wall_s, run_id) under the existing log lock, and show active/finished permuter runs in Workers and runs. Touches Live dashboard files too: claim both rows.",
+    "done_when": "A permute_batch run appears live on the dashboard with per-function results; adapter/contract tests cover permuter rows; spend totals unchanged.",
+    "note": "2026-10-29 s97: requested by user while the s97 permuter ran alongside the twin sweep."
    }
   ],
   "completed_ids": [
