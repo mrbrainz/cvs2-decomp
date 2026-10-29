@@ -387,6 +387,22 @@ const before=fills;pulse();assert.strictEqual(fills-before,1);reduced=true;pulse
             failure.assert_called_once_with('http://127.0.0.1:12345')
         self.assertIn('Open http://127.0.0.1:12345 manually', output.getvalue())
 
+    def test_brief_lock_holder_is_not_taken_for_a_dead_dashboard(self):
+        # TD-100: another launcher's --status check holds the ownership lock for a moment; a launcher
+        # arriving then must wait for the lock, not conclude an owner exists and fail "not responding".
+        import contextlib, fcntl, io, types
+        from unittest.mock import patch
+        import match_dashboard as md
+        base = self.root / 'ctl'
+        holder = open(str(base) + '.lock', 'a')
+        fcntl.flock(holder, fcntl.LOCK_EX)
+        threading.Timer(0.3, lambda: (fcntl.flock(holder, fcntl.LOCK_UN), holder.close())).start()
+        args = types.SimpleNamespace(project_json=None, stop=False, status=True, open_browser=False, port=0)
+        out = io.StringIO()
+        with patch.object(md, 'control_path', return_value=base), contextlib.redirect_stdout(out):
+            md.lifecycle(args)
+        self.assertIn('stopped for this checkout', out.getvalue())
+
     def test_checkout_lifecycle(self):
         import sys
         import signal

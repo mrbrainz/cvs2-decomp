@@ -1600,5 +1600,24 @@
   "note": "2026-10-29: GET /api/backlog/status, POST /api/backlog/sync and /api/backlog/publish on the dashboard server (Cvs2Adapter backlog_status/backlog_sync/backlog_publish, one git lock). Publish refuses on a claimed Backlog row (409), nothing to do or no upstream (400); commits changed backlog files by name only, pushes with plain git push; push failure returns 502 and keeps the local commit. Board Sync and Commit & push buttons; confirm lists files and total commits pushed, including commits already ahead. test_backlog_sync_commit_and_push uses a temp repo and local bare remote (unrelated edit stays uncommitted, remote updated, claimed row refused). All dashboard suites and test_backlog.mjs pass. Buttons not clicked in a browser; real repo only checked with the read-only status route.",
   "category": "Backlog / Editable board",
   "origin": "User request 2026-10-29: sync and push from a board button"
+ },
+ {
+  "id": "TD-100",
+  "order": 100,
+  "phase": "B3",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Match: Live dashboard",
+  "read": [
+   "tools/test_match_dashboard_portable.py",
+   "tools/match_dashboard.py"
+  ],
+  "title": "Flaky test_scratch_project_with_only_generic_files (dashboard not responding at start)",
+  "description": "test_match_dashboard_portable.PortableTests.test_scratch_project_with_only_generic_files intermittently fails with 'Cannot manage dashboard: Owned dashboard is not responding'. Measured 2026-10-29: 1/10 on the code before TD-096, 0/10 and 1/5 on current code, once in a full 237-test run. Likely a startup race between the ownership socket and the readiness probe.",
+  "done_when": "Root cause identified with evidence; the test passes 50/50 consecutive runs; no change to dashboard ownership semantics.",
+  "note": "2026-10-29: root cause: lifecycle() treated any holder of the ownership lock as a dashboard. The test polls --status, which takes the lock for a moment; a dashboard starting in that window asked the (non-serving) probe over the control socket for 5 s and exited 'Owned dashboard is not responding' (the message came from the server process). Fix: the wait loop retries the lock and the socket together, so a brief holder is outlasted and a real owner still answers; ownership semantics unchanged. test_brief_lock_holder_is_not_taken_for_a_dead_dashboard reproduces the old error and passes now; flaky test 50/50 consecutive passes; all four dashboard suites OK.",
+  "category": "Test reliability",
+  "origin": "Tech-debt sweep 2026-10-29: seen during final regression run"
  }
 ];

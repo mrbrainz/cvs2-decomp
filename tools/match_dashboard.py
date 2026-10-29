@@ -215,18 +215,25 @@ def lifecycle(args):
     project = getattr(args, 'project_json', None)
     path = control_path(ROOT, project)
     with open(str(path) + '.lock', 'a') as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            # The first launcher may still be binding its listeners.
-            for _ in range(50):
-                try:
-                    status = control_request(path, 'stop' if args.stop else 'status')
-                    break
-                except (OSError, ValueError):
-                    time.sleep(0.1)
-            else:
-                raise OSError('Owned dashboard is not responding; check its original Terminal')
+        owned, status = False, None
+        # The lock holder is either a dashboard (answers on its socket, perhaps once it has bound its
+        # listeners) or another launcher's brief --status/--stop check. Retry both, so a transient
+        # check never makes a starting dashboard give up (TD-100).
+        for _ in range(50):
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                owned = True
+                break
+            except BlockingIOError:
+                pass
+            try:
+                status = control_request(path, 'stop' if args.stop else 'status')
+                break
+            except (OSError, ValueError):
+                time.sleep(0.1)
+        else:
+            raise OSError('Owned dashboard is not responding; check its original Terminal')
+        if not owned:
             print(('Stopping' if args.stop else 'Reusing') + ' matching dashboard: ' + status['url'], flush=True)
             if args.stop:
                 # Do not return success until this instance has released ownership.
