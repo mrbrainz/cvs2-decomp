@@ -45,22 +45,6 @@
   ],
   "activities": [
    {
-    "id": "TD-055",
-    "order": 74,
-    "phase": "B5",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "",
-    "read": [],
-    "title": "tools/charset_calls.py, tools/framedata.py",
-    "description": "No tests for `resolve_at` or the frame sims. Done: synthetic-asm resolver tests + gitignored export snapshot check (move count, key totals).",
-    "done_when": "",
-    "note": "",
-    "category": "Test coverage",
-    "origin": "Review 2026-10-27 tools/framedata.py tools/charset_calls.py (raised as Suggestion; value Med: guards the 2,804-move export)"
-   },
-   {
     "id": "TD-067",
     "order": 75,
     "phase": "B5",
@@ -297,6 +281,7 @@
    "TD-052",
    "TD-053",
    "TD-054",
+   "TD-055",
    "TD-056",
    "TD-057",
    "TD-058",

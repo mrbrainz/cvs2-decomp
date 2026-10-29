@@ -1169,6 +1169,22 @@
   "origin": "Review 2026-10-27 port/shims/ (raised as Suggestion; value Med: locks in the fixes above)"
  },
  {
+  "id": "TD-055",
+  "order": 74,
+  "phase": "B5",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "",
+  "read": [],
+  "title": "tools/charset_calls.py, tools/framedata.py",
+  "description": "No tests for `resolve_at` or the frame sims. Done: synthetic-asm resolver tests + gitignored export snapshot check (move count, key totals).",
+  "done_when": "",
+  "note": "2026-10-29: tools/test_charset_calls.py (7 synthetic-asm resolve_at tests: constant, jal delay slot, branch join, str byte, unknown/clobbered, callee-saved copy, branch-likely) and tools/test_framedata.py (export deterministic, 48 chars / 2804 moves, totals vs gitignored try/framedata_snapshot.json written on first run; skipped without disc ELF). Bug found and fixed: resolve_at counted a branch-likely's annulled delay slot on the fall-through path and refused to continue past likely branches. Hand-checked pl24_sp30 0x23DFC4: a1 is 2 (both beql fall through), old output 4. charset_calls output: 7 of 1125 calls change (pl10_sp66 x2 ?->2, pl24_sp30 4->2 and ?->2, pl27_sp66 78->2, pl2f_jatck_set 22->2 and 28->2). framedata export: 2804 moves unchanged, one move gains a label (ROL kind 2 no 57 -> pl2f_jatck_set). test_symbol_addrs passes.",
+  "category": "Test coverage",
+  "origin": "Review 2026-10-27 tools/framedata.py tools/charset_calls.py (raised as Suggestion; value Med: guards the 2,804-move export)"
+ },
+ {
   "id": "TD-063",
   "order": 78,
   "phase": "B4",

@@ -126,6 +126,9 @@ def resolve_at(seq, i, reg, defs, depth=0, seen=None):
             j = -2
             break
         if op.startswith("b") and op not in ("break",):
+            # branch-likely: its delay slot is annulled on this (fall-through) path
+            if op.endswith("l") and op not in ("bal", "bgezal", "bltzal") and pre and j + 1 < i and pre[-1] == seq[j + 1]:
+                pre.pop()
             break
         pre.append((op, a))
         j -= 1
@@ -143,8 +146,9 @@ def resolve_at(seq, i, reg, defs, depth=0, seen=None):
             break
     if any(x[1].split(",")[0].strip() == "$" + reg and x[0] not in STORES for x in pre):
         return UNK  # defined in-block but not resolvable
-    if j >= 0 and seq[j][0] != "LABEL" and seq[j][0] not in ("b", "j") and not seq[j][0].endswith("l") and not seq[j][1].startswith("$zero, $zero"):
-        # block entered by falling through a conditional branch (its delay slot is in pre)
+    if j >= 0 and seq[j][0] != "LABEL" and seq[j][0] not in ("b", "j", "bal") and not seq[j][1].startswith("$zero, $zero"):
+        # block entered by falling through a conditional branch (its delay slot is in pre, or
+        # dropped above for branch-likely)
         return resolve_at(seq, j, reg, defs, depth + 1, seen)
     if j < 0 or seq[j][0] != "LABEL":
         return resolve(pre, reg, defs) if reg.startswith("s") else UNK
