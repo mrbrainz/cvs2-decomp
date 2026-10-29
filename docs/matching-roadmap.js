@@ -207,6 +207,23 @@
     "description": "R58 reduced total input 61.71% and input excluding cache reads 34.65%, but both arms missed all three single-attempt targets without initial diff feedback. Prepare a frozen paired comparison with initial compiler diff and up to two feedback attempts per target, using the same explicitly pinned model/effort and seed inputs. Remove the ignored tools.view_image setting or replace it with a locally verified supported control; preserve read-only sandbox and rules. Record CLI-only latency separately from scoring. Propose a concrete target/call allowance before live calls; the six-launch R58 allowance is consumed. Keep production baseline until match-yield evidence supports adoption.",
     "done_when": "Offline isolation/budget/retry tests pass; a separately approved bounded comparison reports actual cache/input/output, compiler scores, function match rates and timing, with effective model and integration limitations explicit. Document adopt/retain decision and keep any rollout opt-in unless separately authorized.",
     "note": "2026-10-29: Follow-up from approved R58 pilot; no additional inference or integration authorized. 2026-10-29: Offline preparation ready, reusing R59 single-target feedback/scoring and R58 profile tooling. Corrected image-tool switch to locally verified features.view_image=false; JSON-consistent short solver. Production defaults unchanged; no API backend. ChatGPT CLI login verified; run rejects API-key environment variables and non-ChatGPT login. Frozen try/r61_profile_feedback: abise/sippu seeds 19/21, same gpt-6.1-sol/low and initial diff, up to 2 attempts/target/profile; proposed <=8 CLI launches with 180s timeout, scratch scoring only. Local renders baseline/minimal 78971/42380 JSON bytes, not tokens. 95 relevant tests pass; no inference calls. Awaiting separate bounded launch approval, live quality evidence and adoption decision."
+   },
+   {
+    "id": "R62",
+    "order": 63,
+    "phase": "P6",
+    "title": "Pool: defer tier-0 permuter and remove wave idle time",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_daemon.py",
+     "docs/parallel-matching.md"
+    ],
+    "description": "s95 slowdown analysis: tier0() runs permute_batch for --perm-time (default 300 s, tools/match_daemon.py:1056) on near misses (similarity >= PERM_SIMILARITY) before any model call. In s95, pl1d_sp52, pl1d_sp53 and dm03/get_tbl_num each waited ~315 s, then a model matched them in one ~12 s call; the permuter found nothing (HISTORY: 0 MATCH in 120+ permuter attempts). Pool waves wait for the slowest worker, so the other worker idled: ~630 of 1,044 s in s95, ~315 of 587 s in s94. Median claim-to-submit was 21 s (s95) vs 26 s (s94); R52/R53/R56/R61 changes did not affect timing. Make model runs skip the permuter or run it only after model attempts fail, and let pool workers claim the next target without a whole-wave barrier (integration stays serial).",
+    "done_when": "In model/pool modes the permuter no longer precedes model calls by default (documented flag to restore); pool workers do not idle on a slow sibling; tests cover both; a bounded pool run shows no ~300 s pre-model stalls; full build byte-identical; backlog and diff checks pass.",
+    "note": "2026-10-29 s95: logs try/s94_pool.log, try/s95_pool.log; timings from try/matching/attempts.jsonl and queue history. Workaround until done: pass --perm-time 0."
    }
   ],
   "completed_ids": [
