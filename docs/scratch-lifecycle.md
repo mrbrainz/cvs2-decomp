@@ -48,10 +48,17 @@ manifest-backed parent for child operations.
 ## Collection
 
 `python3 tools/scratch_gc.py plan --output try/reports/gc-plan.json` only previews.
-The current conservative policy selects empty, unreferenced top-level daemon
-directories older than one day, plus individually declared cache files under a
-completed, unpinned run's `cache/`. It never infers cache eligibility from a file
-extension alone. Active/unknown matching liveness disables collection.
+The conservative policy selects empty, unreferenced top-level daemon directories
+older than one day; individually declared cache files under a finished, unpinned
+run's `cache/`; unreferenced content-addressed cache payloads; and old
+`am/w<digits>/ctx.h.m2c` parsed sidecars whose nonempty source `ctx.h` is retained.
+The latter producer/format is verified in `tools/automatch.py` and m2c's
+`README.md` / `m2c/c_types.py`: parsed sidecars regenerate from context headers.
+No pickle is loaded by the inventory/collector. Other legacy contexts are not
+classified by extension alone. Active/unknown matching liveness disables collection.
+Generic namespace mentions in docs (such as `try/am`) do not pin the entire
+namespace; references to actual files or specific evidence directories protect
+those artifacts.
 
 The exact plan includes identities, reasons, allocated-byte estimates and an
 approval ID. After the user approves that concrete plan, `apply PLAN
@@ -61,7 +68,59 @@ candidate requires a new preview. Directories use atomic empty-only removal;
 there is no recursive removal. Repeating a completed cleanup is harmless via a
 new empty plan; replaying its old plan is rejected.
 
-The first preview selected 73 old empty daemon directories, reclaiming **zero
-allocated file bytes**. Removing these reduces clutter only. No real cleanup has
-been applied. Evidence, drafts, unknown legacy outputs and old context copies are
-retained pending their explicit classification.
+The expanded preview `try/reports/scratch-gc-20261029-v3.json` selects 351 old
+parsed-cache files (1,063,170,048 allocated bytes, about 1,014 MiB) and 85 empty
+daemon directories. No real deletion has been applied; the exact plan is awaiting
+user approval. Source headers, drafts, logs, matching state and unknown artifacts
+remain protected. The initial empty-directory-only preview reclaimed no bytes.
+Apply journals each removal to the requested audit file, including partial work
+if a later candidate changes. It records before/after allocation measurements.
+
+## Producers and shared contexts
+
+Daemon sessions/targets/model loops, automatch invocations and permuter operations
+create lifecycle-backed runs. Per-call subprocess environments carry the parent
+run and compiler scratch root; daemon thread workers inherit a copied context.
+Automatch keeps canonical best drafts/results in `try/am` for compatibility while
+moving generated worker contexts into its run. Explicit caller-supplied scratch
+paths retain their existing behavior. Supervisor run paths remain under
+`try/matching/supervisor` for dashboard compatibility, with added `run.json`
+lifecycle metadata. Bounded workers retain physical `/private/tmp` isolation by
+default; `--run-parent` selects another explicit parent. Their candidates are
+organized by TU/function, and their existing `manifest.json` contract is retained.
+Generated `.o` and parsed `.m2c` files under a run's cache are declared as cache
+at completion; evidence/draft declarations take precedence.
+
+Automatch CLI uses `try/cache/contexts` as an immutable content-addressed header
+store. `MATCH_CONTEXT_CACHE_ROOT` overrides the store. Keys include preprocessed
+header bytes (including declarations/includes), m2c/parser source contents,
+interpreter version and parsing flags. m2c keeps its own validity checks and
+writes its mutable parsed sidecar under a per-entry flock held across the entire
+subprocess. No mutable file is hard-linked. Each worker retains per-context hash
+references, so evidence does not lose earlier contexts when a later variant runs.
+Bounded workers use a private store inside their run; they do not write to the
+shared cache. Referenced shared contexts are excluded from GC.
+
+Validation on 2026-10-29: two identical isolated ioctl runs both scored MATCH and
+shared one 466,944-byte allocated parsed cache, avoiding another copy of that
+allocation. The two-worker isolation check preserved all 32,869 protected file
+hashes and stopped before candidate work with a deliberately broken context.
+Permuter setup compiled the known ioctl draft successfully; no paid calls or
+permuter sweep were needed. Full `ninja` check remained byte-identical and
+coverage checks passed.
+
+## Legacy migration
+
+`tools/scratch_migrate.py plan --topic TOPIC --output PLAN PATH...` accepts only
+explicitly reviewed old top-level logs. `apply PLAN` checks identity, content
+hashes and matching liveness, then moves them into a legacy run. Every original
+path remains a relative compatibility symlink, and `path-map.json` records the
+mapping/hashes. Original revisions are marked UNVERIFIED rather than attributed
+to the import-time checkout. Migration saves no bytes.
+
+The first migration grouped `s90c_ninja.log` and `s90f_matching.log`, both reviewed
+as completed validation output, under
+`try/legacy/20261029-172111_legacy-s90-validation_u_9u0bwm/`. Both original paths
+resolve to identical contents. Other unknown historical material is retained.
+The reusable heuristic survey was promoted to `tools/matching_survey.py`; its
+original scratch copy remains intact. NOTES now refers to the tracked tool.

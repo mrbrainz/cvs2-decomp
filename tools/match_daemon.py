@@ -17,7 +17,7 @@ restored on failure) -> git commit src/TU.c only -> matching.py finish. integrat
 only ever writes the target TU, so headers and other files cannot change.
 """
 import argparse
-from contextvars import ContextVar
+from contextvars import ContextVar, copy_context
 import threading
 import uuid
 from datetime import datetime
@@ -28,6 +28,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import scratch_runs
 import time
 
 PHASE = ContextVar("match_phase", default=None)
@@ -351,8 +352,22 @@ def tier_report(path):
 
 
 def attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=None, progress=None):
+    if scratch is not None:
+        return _attempt_loop(target, backend, attempts, scratch, draft, log, progress)
+    with scratch_runs.scope('model-attempts', target, ROOT) as run:
+        folder = run / 'targets' / target / 'attempts'
+        folder.mkdir(parents=True)
+        result = _attempt_loop(target, backend, attempts, folder, draft, log, progress)
+        for path in folder.rglob('*.c'):
+            scratch_runs.artifact(run, path, 'draft')
+        with scratch_runs.locked(run) as data:
+            data['result'] = dict(score=result[0], best_draft=str(result[1]) if result[1] else None, usage=result[2])
+        return result
+
+
+def _attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=None, progress=None):
     """Best (score, draft path, usage) after up to `attempts` model calls. score 0 = MATCH."""
-    scratch = Path(scratch or tempfile.mkdtemp(prefix='daemon-', dir=ROOT / 'try'))
+    scratch = Path(scratch)
     scratch.mkdir(parents=True, exist_ok=True)
     fn = target.split('/')[1]
     current = Path(draft) if draft else default_draft(target)
@@ -436,10 +451,15 @@ def similarity(target, score):
 
 def cpu(*cmd, timeout=None):
     return subprocess.run([str(ROOT / '.venv/bin/python'), *cmd], cwd=ROOT, stdin=subprocess.DEVNULL,
-                          capture_output=True, text=True, timeout=timeout)
+                          capture_output=True, text=True, timeout=timeout, env=scratch_runs.environment())
 
 
 def tier0(target, perm_time=300, scratch=None):
+    with scratch_runs.scope('cpu-tier', target, ROOT) as run:
+        return _tier0(target, perm_time, scratch or run / 'cache')
+
+
+def _tier0(target, perm_time=300, scratch=None):
     """R09 CPU-only tier: automatch variants (reusing try/am/<fn>.c when present), then
     permute_batch if the best draft is a near miss. Returns (score, draft or None, notes);
     try/am/<fn>.c is kept as the best attempt and seeds the model tier."""
@@ -633,8 +653,13 @@ def batch_phase(targets, owner, value, env):
 
 
 def _run_one(a, log):
+    with scratch_runs.scope('daemon-target', getattr(a, 'target', None), ROOT):
+        return _run_one_scoped(a, log)
+
+
+def _run_one_scoped(a, log):
     """Claim one queue target, attempt it, integrate and commit on MATCH. Returns a summary dict."""
-    env = dict(os.environ, **({'MATCH_ROW_OWNER': a.row_owner} if a.row_owner else {}))
+    env = dict(scratch_runs.environment(), **({'MATCH_ROW_OWNER': a.row_owner} if a.row_owner else {}))
     claim = json.loads(matching('claim', '--owner', a.owner, *(['--target', a.target] if a.target else []),
                                 *(['--retry-submitted'] if getattr(a, 'retry_submitted', False) else []), env=env))
     target, token = claim['target'], claim['token']
@@ -780,7 +805,7 @@ def record_result(out, owner):
 
 def flush_batch(a, outs):
     """R20: one integrate-batch (one gate build unless something fails) for the MATCHes in outs."""
-    env = dict(os.environ, **({'MATCH_ROW_OWNER': a.row_owner} if a.row_owner else {}))
+    env = dict(scratch_runs.environment(), **({'MATCH_ROW_OWNER': a.row_owner} if a.row_owner else {}))
     targets = [o['target'] for o in outs]
     before = include_asm_count()
     batch_phase(targets, a.owner, dict(stage='build-gates'), env)
@@ -983,7 +1008,7 @@ def run_parallel(a, targets, log=None):
                 worker = argparse.Namespace(**vars(a))
                 worker.target, worker.backend, worker.order = targets[index], backend, index
                 worker.batch = max(2, a.batch)  # workers never integrate, even --batch 1
-                running[pool.submit(run_one, worker, log)] = (index, worker)
+                running[pool.submit(copy_context().run, run_one, worker, log)] = (index, worker)
                 index += 1
                 continue
             if not running:
@@ -1039,6 +1064,11 @@ def execute_run(a, targets):
 
 
 def run_session(a, targets):
+    with scratch_runs.scope('daemon-session', repo=ROOT):
+        return _run_session(a, targets)
+
+
+def _run_session(a, targets):
     a.accounting = RunAccounting()
     try:
         execute_run(a, targets)

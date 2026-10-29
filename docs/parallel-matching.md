@@ -1,5 +1,8 @@
 # Parallel matching operating manual
 
+Scratch paths, lifecycle manifests, shared context caching and preview-first GC:
+[Scratch lifecycle](scratch-lifecycle.md). Canonical queue/draft paths remain stable.
+
 For a read-only live view, double-click **Matching Dashboard.command** in the
 checkout root (or run it from a shell). See the [dashboard guide](matching-dashboard.md).
 
@@ -782,8 +785,8 @@ INCLUDE_ASM count must not increase. A function comparison never replaces this g
   and legacy retry sweeps are coordinator-only; they can mutate headers/src or
   shared drafts. Internal multiprocessing work directories alone are insufficient.
 - failfix and try/am_diag3 splice shared src and build: coordinator-only.
-- permute.py/batch/splice use try/perm/FUNCTION and try/am/results.txt:
-  not worker-safe; excluded from this minimal workflow.
+- permute.py/batch/splice create unique lifecycle runs (or honor explicit work paths);
+  splice still updates try/am/results.txt and shared drafts: coordinator-only.
 - mwccgap compiler uses unique TemporaryDirectory objects; preprocessing temporaries
   are beside the scratch C source, assembler temporaries use TMPDIR. No worktree
   or shared build path is used by the runner.

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Local scratch run lifecycle. Runtime manifests and payloads remain ignored."""
 import argparse
+import contextvars
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import fcntl
@@ -14,6 +15,7 @@ import tempfile
 import uuid
 
 ROOT = Path(__file__).resolve().parent.parent
+CURRENT = contextvars.ContextVar('scratch_run', default=None)
 TERMINAL = {'completed', 'failed', 'interrupted'}
 SECRET = re.compile(r'token|password|secret|api.?key|credential|authorization', re.I)
 
@@ -51,6 +53,8 @@ def fingerprint(repo):
     repo = Path(repo)
     try:
         rev = subprocess.check_output(['git', '-C', str(repo), 'rev-parse', 'HEAD'], stderr=subprocess.DEVNULL, text=True).strip()
+        if not isinstance(rev, str):
+            raise OSError('revision unavailable')
         paths = subprocess.check_output(['git', '-C', str(repo), 'ls-files', '-z', '--', 'src', 'include', 'config', 'tools'], stderr=subprocess.DEVNULL).decode().split('\0')
         h = hashlib.sha256()
         for rel in sorted(p for p in paths if p):
@@ -103,10 +107,29 @@ def create(topic, owner='manual', targets=(), settings=None, repo=ROOT, parent=N
     return run
 
 
+def initialize(run, topic, owner='manual', repo=ROOT):
+    """Add lifecycle metadata to an existing canonical supervisor run directory."""
+    run=Path(run)
+    run.mkdir(parents=True, exist_ok=True)
+    if (run/'run.json').exists():
+        read(run)
+        raise ValueError('run already initialized')
+    for sub in ('logs','targets','cache'): (run/sub).mkdir(exist_ok=True)
+    atomic_json(run/'run.json',dict(schema='cvs2-scratch-run-v1',id=run.name,purpose=topic,
+        owner=owner,pid=os.getpid(),created=now(),updated=now(),status='running',pinned=False,
+        targets=[],settings={},artifacts=[],**fingerprint(repo)))
+    return run
+
+
 def finish(run, status='completed', outcome=None):
     if status not in TERMINAL:
         raise ValueError('invalid terminal status')
+    run=Path(run)
+    generated=[str(p.relative_to(run)) for p in (run/'cache').rglob('*')
+               if p.is_file() and not p.is_symlink() and p.suffix in {'.o','.m2c'}]
     with locked(run) as data:
+        declared={r['path'] for r in data['artifacts']}
+        data['artifacts'].extend({'path':path,'retention':'cache'} for path in generated if path not in declared)
         data.update(status=status, finished=now(), outcome=clean(outcome))
     (Path(run) / 'summary.md').write_text(f'# {data["purpose"]}\n\nStatus: {status}.\n\nSee run.json for recorded outcome and artifacts.\n')
 
@@ -134,7 +157,7 @@ def operation(topic, **kwargs):
     try:
         yield run
     except BaseException as exc:
-        finish(run, 'interrupted' if isinstance(exc, KeyboardInterrupt) else 'failed', {'error_type': type(exc).__name__})
+        finish(run, 'completed' if isinstance(exc, SystemExit) and exc.code in (None, 0) else 'interrupted' if isinstance(exc, KeyboardInterrupt) else 'failed', {'error_type': type(exc).__name__})
         raise
     else:
         finish(run)
@@ -142,11 +165,35 @@ def operation(topic, **kwargs):
 
 def child(topic, target=None, repo=ROOT):
     """A unique child operation, optionally nested in a caller-supplied run root."""
-    parent = os.environ.get('MATCH_RUN_ROOT')
+    parent = CURRENT.get() or os.environ.get('MATCH_RUN_ROOT')
     if parent:
         read(parent)
         parent = Path(parent) / 'operations'
     return create(topic, targets=[target] if target else [], repo=repo, parent=parent)
+
+
+@contextmanager
+def scope(topic, target=None, repo=ROOT):
+    run = child(topic, target, repo)
+    token = CURRENT.set(run)
+    try:
+        yield run
+    except BaseException as exc:
+        finish(run, 'completed' if isinstance(exc, SystemExit) and exc.code in (None, 0) else 'interrupted' if isinstance(exc, KeyboardInterrupt) else 'failed', {'error_type': type(exc).__name__})
+        raise
+    else:
+        finish(run)
+    finally:
+        CURRENT.reset(token)
+
+
+def environment():
+    """Per-call subprocess environment; do not mutate process-global env in threads."""
+    env = dict(os.environ)
+    run = CURRENT.get()
+    if run:
+        env.update(MATCH_RUN_ROOT=str(run), MATCH_SCRATCH=str(run / 'cache'), TMPDIR=str(run / 'cache'))
+    return env
 
 
 def main():

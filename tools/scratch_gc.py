@@ -2,8 +2,10 @@
 """Preview-first scratch collection. Apply only a plan explicitly approved by the user."""
 import argparse
 import hashlib
+import fcntl
 import json
 import os
+import re
 from pathlib import Path
 import time
 
@@ -64,10 +66,29 @@ def eligible(report, min_age_days=1):
                     if not any(s!=own_manifest for s in sources):
                         reason='declared cache in finished, unpinned run'; owner=str(runrel)
                 break
+        # m2c documents these exact sidecars as disposable parsed-context caches.
+        # Keep the source context and all evidence/drafts; never unpickle during GC.
+        if row['kind']=='file' and row['nlink']==1 and not row['referenced'] and re.fullmatch(r'am/w[0-9]+/ctx\.h\.m2c', str(rel)):
+            try:
+                header=safe_path(root,str(rel.with_name('ctx.h')))
+                if header.is_file() and not header.is_symlink() and header.stat().st_size>0:
+                    reason='legacy automatch m2c parsed cache; source ctx.h retained'
+            except (OSError,ValueError): pass
+        cache_entry = None
+        if row['kind']=='file' and row['nlink']==1 and len(rel.parts)==4 and rel.parts[:2]==('cache','contexts') and rel.name in {'ctx.h','ctx.h.m2c','cache.json'}:
+            entry=rel.parent
+            try:
+                meta_path=safe_path(root,str(entry/'cache.json'))
+                meta=json.loads(meta_path.read_text())
+                has_ref=any(Path(ref).is_relative_to(entry) or entry.is_relative_to(Path(ref)) for ref in report['references'])
+                if meta.get('schema')=='cvs2-context-cache-v1' and meta.get('key')==entry.name and not has_ref and (time.time()-meta_path.stat().st_mtime)/86400>=min_age_days:
+                    if inv.digest(safe_path(root,str(entry/'ctx.h')))==meta['context_sha256']:
+                        reason='unreferenced content-addressed context cache'; cache_entry=str(entry)
+            except (OSError,ValueError,KeyError): pass
         if reason:
             try: safe_path(root,str(rel))
             except ValueError: continue
-            candidates.append(dict(**identity(row), reason=reason, run=owner, allocated_bytes=row['allocated_bytes']))
+            candidates.append(dict(**identity(row), reason=reason, run=owner, cache_entry=cache_entry, allocated_bytes=row['allocated_bytes']))
     return candidates, []
 
 
@@ -87,7 +108,7 @@ def plan(repo=inv.ROOT,min_age_days=1):
     return result
 
 
-def apply(plan,approved_id):
+def apply(plan,approved_id,audit_path=None):
     if plan.get('schema')!='cvs2-scratch-gc-v1' or approved_id!=plan_id(plan) or approved_id!=plan['approval_id']:
         raise ValueError('approval does not match exact plan')
     if plan['blockers']: raise ValueError('blocked plan')
@@ -103,6 +124,8 @@ def apply(plan,approved_id):
             raise ValueError('candidate changed or protected: '+row['path'])
         safe_path(root,row['path'])
     audit=[]
+    before=sum(g['allocated_bytes'] for g in fresh['groups'].values())
+    if audit_path: runs.atomic_json(audit_path,dict(approval_id=approved_id,removed=audit,status='applying',before_allocated_bytes=before))
     for row in plan['candidates']:
         live=inv.processes()
         if not live['known'] or live['matching_pids']: raise ValueError('matching activity changed; stop and re-plan')
@@ -118,9 +141,17 @@ def apply(plan,approved_id):
                 if data['status'] not in runs.TERMINAL or data.get('pinned'): raise ValueError('run became active/pinned')
                 remove()
                 data.setdefault('collected',[]).append(dict(path=str(path.relative_to(root/row['run'])),time=runs.now(),approval_id=approved_id))
+        elif row.get('cache_entry'):
+            entry=safe_path(root,row['cache_entry'])
+            lockpath=safe_path(root,str(Path(row['cache_entry'])/'cache.lock'))
+            with lockpath.open('a+') as lock:
+                fcntl.flock(lock,fcntl.LOCK_EX | fcntl.LOCK_NB)
+                remove()
         else: remove()
         audit.append(dict(path=row['path'],allocated_bytes=row['allocated_bytes']))
-    return dict(approval_id=approved_id,removed=audit,removed_allocated_bytes=sum(r['allocated_bytes'] for r in audit),
+        if audit_path: runs.atomic_json(audit_path,dict(approval_id=approved_id,removed=audit,status='applying',before_allocated_bytes=before))
+    after=sum(g['allocated_bytes'] for g in inv.inventory(repo,hash_files=False)['groups'].values())
+    return dict(approval_id=approved_id,removed=audit,before_allocated_bytes=before,after_allocated_bytes=after,status='completed',removed_allocated_bytes=sum(r['allocated_bytes'] for r in audit),
                 note='st_blocks estimate; APFS physical free-space change may differ')
 
 
@@ -133,7 +164,7 @@ def main():
         result=plan(a.root,a.min_age_days); a.output.parent.mkdir(parents=True,exist_ok=True); runs.atomic_json(a.output,result)
         print(json.dumps({k:v for k,v in result.items() if k!='candidates'},indent=2)); print('candidates:',len(result['candidates']))
     else:
-        result=apply(json.loads(a.plan.read_text()),a.approved_plan); a.audit.parent.mkdir(parents=True,exist_ok=True); runs.atomic_json(a.audit,result); print(json.dumps(result,indent=2))
+        a.audit.parent.mkdir(parents=True,exist_ok=True); result=apply(json.loads(a.plan.read_text()),a.approved_plan,a.audit); runs.atomic_json(a.audit,result); print(json.dumps(result,indent=2))
 
 
 if __name__=='__main__': main()

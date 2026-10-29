@@ -1033,5 +1033,55 @@
   "category": "Scratch lifecycle / Disk usage",
   "origin": "User request 2026-10-29: structure try/ and assess garbage collection",
   "note": "2026-10-29 s98: implemented tools/scratch_inventory.py and tools/scratch_runs.py; tests cover hardlink accounting, duplicate contents, references, process-check failure, temp scope, concurrent creation, lifecycle, pins and credential filtering. Real inventory retained locally; see docs/scratch-lifecycle.md. No deletion or game-code change."
+ },
+ {
+  "id": "TD-092",
+  "order": 92,
+  "phase": "B3",
+  "title": "Route scratch producers through run directories",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "TD-091"
+  ],
+  "row": "Match: Matching / automatch; Docs/Backlog only while editing their files",
+  "read": [
+   "CONTEXT.md",
+   "docs/parallel-matching.md",
+   "docs/matching-attempts.md",
+   "tools/match_daemon.py",
+   "tools/automatch.py",
+   "docs/scratch-lifecycle.md"
+  ],
+  "description": "Adapt daemon, supervisor, automatch, permuter and bounded worker entry points to accept/propagate one run root through subprocesses and record artifact paths. Stop creating anonymous daemon-* and session logs at the try/ root. Preserve system-temp isolation and Docker-visible path requirements. Retain compatibility for try/matching and try/am until consumers and references have been explicitly migrated; coordinate with current file owners.",
+  "done_when": "Representative CPU-only/fake-backend runs keep logs, candidates and evidence under assigned roots; existing queue, dashboard, scoring and worker-isolation checks pass. Interrupted runs remain identifiable/resumable and concurrent runs do not overwrite each other. No paid model calls required for validation.",
+  "category": "Scratch lifecycle / Disk usage",
+  "origin": "User request 2026-10-29: structure try/ and assess garbage collection",
+  "note": "2026-10-29 s98: daemon session/target/model/CPU scopes, copied thread contexts, automatch worker roots, supervisor lifecycle (canonical path retained), isolated worker TU/function layout, permuter/batch/splice run roots and subprocess environments. 68 daemon, 43 supervisor, 30 queue and 15 automatch tests pass. Real two-worker isolation preserves 32869 protected hashes; broken smoke stops before candidate work. Real permuter setup succeeds; ninja byte-identical and coverage checks pass. Explicit scratch overrides remain compatible; no paid calls."
+ },
+ {
+  "id": "TD-093",
+  "order": 93,
+  "phase": "B3",
+  "title": "Share reproducible compiler contexts without losing evidence",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "TD-089"
+  ],
+  "row": "Match: Matching / automatch; Docs/Backlog only while editing their files",
+  "read": [
+   "CONTEXT.md",
+   "docs/parallel-matching.md",
+   "docs/matching-attempts.md",
+   "tools/match_daemon.py",
+   "tools/automatch.py",
+   "docs/scratch-lifecycle.md"
+  ],
+  "description": "Use inventory results to remove redundant generated contexts through an immutable content-addressed cache, keyed by all context-producing inputs and tool versions. Record content hashes in run manifests; never hard-link mutable outputs. Integrate with GC reachability and preserve any exact context required for retained evidence, including otherwise-unregenerable legacy contexts.",
+  "done_when": "Synthetic invalidation and concurrency tests cover changed headers, prototypes, flags and tool versions. Representative local scoring is unchanged; report measured physical disk savings. Reclaim old copies only through the approved GC plan, preserving resolvable evidence references.",
+  "category": "Scratch lifecycle / Disk usage",
+  "origin": "User request 2026-10-29: structure try/ and assess garbage collection",
+  "note": "2026-10-29 s98: content-addressed immutable header store keyed by preprocessed contents/parser sources/interpreter/flags; serialized mutable m2c sidecars, per-context retained references, no hardlinks, private store for bounded workers. Invalidation/concurrency/reachability tests pass. Two real isolated ioctl runs both MATCH using one parsed cache (466944 allocated bytes), avoiding one duplicate allocation. Old copies can only be reclaimed through approved GC; v3 plan pending approval."
  }
 ];

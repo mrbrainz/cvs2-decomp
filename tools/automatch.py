@@ -16,6 +16,8 @@ top of the TU, runs `ninja`, and reverts the TU if the build is not byte-identic
 Everything under try/ is scratch (gitignored)."""
 import argparse, json, os, re, shlex, signal, subprocess, sys, time
 from match_results import record_result
+import scratch_runs
+from pathlib import Path
 
 PY = ".venv/bin/python"
 OUT = "try/am"
@@ -205,7 +207,15 @@ CLOB = f"{OUT}/call_clobbers.json"  # tools/call_clobbers.py; read by the local 
 
 def m2c(asm, clob=False):
     env = f"M2C_CALL_CLOBBERS={shlex.quote(CLOB)} " if clob else ""
-    r = sh(f"{env}{PY} tools/m2c/m2c.py -t mipsel-gcc-c --valid-syntax --context {shlex.quote(WORK + '/ctx.h')} {shlex.quote(m2c_asm(asm))}")
+    flags = ['-t', 'mipsel-gcc-c', '--valid-syntax']
+    cache_root = os.environ.get('MATCH_CONTEXT_CACHE_ROOT')
+    if cache_root:
+        import scratch_context_cache as cache
+        with cache.context(cache_root, Path(WORK) / 'ctx.h', cache.tool_key(Path(__file__).resolve().parent.parent), flags,
+                           Path(WORK) / 'context-ref.json') as context_path:
+            r = sh(f"{env}{PY} tools/m2c/m2c.py -t mipsel-gcc-c --valid-syntax --context {shlex.quote(str(context_path))} {shlex.quote(m2c_asm(asm))}")
+    else:
+        r = sh(f"{env}{PY} tools/m2c/m2c.py -t mipsel-gcc-c --valid-syntax --context {shlex.quote(WORK + '/ctx.h')} {shlex.quote(m2c_asm(asm))}")
     return r.stdout
 
 
@@ -1555,7 +1565,7 @@ _W = {}
 
 def _worker_init(learn):
     global WORK
-    WORK = f"{OUT}/w{os.getpid()}"
+    WORK = os.path.join(os.environ.get("MATCH_SCRATCH", OUT), f"w{os.getpid()}")
     os.makedirs(WORK, exist_ok=True)
     _W["decl"], _W["learn"] = prototypes(), learn
 
@@ -2077,7 +2087,16 @@ def main():
     a = ap.parse_args()
     a.only = set(open(a.only).read().split()) if a.only else None
     os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # paths are repo-relative
-    {"try": cmd_try, "apply": cmd_apply, "retry-changed": cmd_retry_changed}[a.cmd](a)
+    with scratch_runs.scope('automatch-' + a.cmd) as run:
+        previous = {k:os.environ.get(k) for k in ('MATCH_RUN_ROOT','MATCH_SCRATCH','TMPDIR','MATCH_CONTEXT_CACHE_ROOT')}
+        os.environ.update(MATCH_RUN_ROOT=str(run), MATCH_SCRATCH=str(run/'cache'), TMPDIR=str(run/'cache'))
+        os.environ.setdefault('MATCH_CONTEXT_CACHE_ROOT', str(Path(__file__).resolve().parent.parent/'try/cache/contexts'))
+        try:
+            {"try": cmd_try, "apply": cmd_apply, "retry-changed": cmd_retry_changed}[a.cmd](a)
+        finally:
+            for key,value in previous.items():
+                if value is None: os.environ.pop(key,None)
+                else: os.environ[key]=value
 
 
 if __name__ == "__main__":

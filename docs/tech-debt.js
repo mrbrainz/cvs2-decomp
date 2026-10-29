@@ -387,57 +387,7 @@
     "done_when": "Tests cover active/referenced/pinned preservation, races, symlink escapes and idempotence. Present an exact cleanup plan, obtain deletion approval, apply only approved candidates, then report measured before/after allocated bytes and verify queue/draft references remain valid. No broad rm or automatic expiry of evidence.",
     "category": "Scratch lifecycle / Disk usage",
     "origin": "User request 2026-10-29: structure try/ and assess garbage collection",
-    "note": "2026-10-29 s98: preview/apply helper and synthetic protection/race/idempotence tests pass. Real preview: 73 old empty daemon directories, zero allocated bytes. No deletion applied; exact-plan approval and first real cleanup remain."
-   },
-   {
-    "id": "TD-092",
-    "order": 92,
-    "phase": "B3",
-    "title": "Route scratch producers through run directories",
-    "size": "M",
-    "status": "Open",
-    "depends": [
-     "TD-091"
-    ],
-    "row": "Match: Matching / automatch; Docs/Backlog only while editing their files",
-    "read": [
-     "CONTEXT.md",
-     "docs/parallel-matching.md",
-     "docs/matching-attempts.md",
-     "tools/match_daemon.py",
-     "tools/automatch.py",
-     "docs/scratch-lifecycle.md"
-    ],
-    "description": "Adapt daemon, supervisor, automatch, permuter and bounded worker entry points to accept/propagate one run root through subprocesses and record artifact paths. Stop creating anonymous daemon-* and session logs at the try/ root. Preserve system-temp isolation and Docker-visible path requirements. Retain compatibility for try/matching and try/am until consumers and references have been explicitly migrated; coordinate with current file owners.",
-    "done_when": "Representative CPU-only/fake-backend runs keep logs, candidates and evidence under assigned roots; existing queue, dashboard, scoring and worker-isolation checks pass. Interrupted runs remain identifiable/resumable and concurrent runs do not overwrite each other. No paid model calls required for validation.",
-    "category": "Scratch lifecycle / Disk usage",
-    "origin": "User request 2026-10-29: structure try/ and assess garbage collection",
-    "note": ""
-   },
-   {
-    "id": "TD-093",
-    "order": 93,
-    "phase": "B3",
-    "title": "Share reproducible compiler contexts without losing evidence",
-    "size": "M",
-    "status": "Open",
-    "depends": [
-     "TD-089"
-    ],
-    "row": "Match: Matching / automatch; Docs/Backlog only while editing their files",
-    "read": [
-     "CONTEXT.md",
-     "docs/parallel-matching.md",
-     "docs/matching-attempts.md",
-     "tools/match_daemon.py",
-     "tools/automatch.py",
-     "docs/scratch-lifecycle.md"
-    ],
-    "description": "Use inventory results to remove redundant generated contexts through an immutable content-addressed cache, keyed by all context-producing inputs and tool versions. Record content hashes in run manifests; never hard-link mutable outputs. Integrate with GC reachability and preserve any exact context required for retained evidence, including otherwise-unregenerable legacy contexts.",
-    "done_when": "Synthetic invalidation and concurrency tests cover changed headers, prototypes, flags and tool versions. Representative local scoring is unchanged; report measured physical disk savings. Reclaim old copies only through the approved GC plan, preserving resolvable evidence references.",
-    "category": "Scratch lifecycle / Disk usage",
-    "origin": "User request 2026-10-29: structure try/ and assess garbage collection",
-    "note": ""
+    "note": "2026-10-29 s98: tested preview/apply GC, durable per-removal audit, liveness/reference/pin/race/path protections and exact-plan approval. Expanded local plan try/reports/scratch-gc-20261029-v3.json selects 351 regenerable old m2c sidecars (~1014 MiB allocated) plus 85 empty dirs. Source contexts retained. User approval requested; no real deletion applied. First approved cleanup and measured before/after remain."
    },
    {
     "id": "TD-094",
@@ -445,7 +395,7 @@
     "phase": "B3",
     "title": "Migrate legacy scratch material and promote durable work",
     "size": "M",
-    "status": "Open",
+    "status": "Partly done",
     "depends": [
      "TD-089",
      "TD-091",
@@ -464,7 +414,7 @@
     "done_when": "Migration previews exact moves, avoids active runs, and verifies references after execution. Useful scripts/findings are tracked without disc-derived payloads. Historical evidence remains discoverable by original path; unknown artifacts are retained. Archiving is reported as organization, not disk reclamation; deletion remains a separately approved GC action.",
     "category": "Scratch lifecycle / Disk usage",
     "origin": "User request 2026-10-29: structure try/ and assess garbage collection",
-    "note": ""
+    "note": "2026-10-29 s98: tested explicit log migration preview/apply with identity/hash/liveness checks, path map and compatibility symlinks. Reviewed completed s90c_ninja.log and s90f_matching.log migrated to try/legacy/20261029-172111_legacy-s90-validation_u_9u0bwm; old paths and hashes verified. Promoted reusable survey to tools/matching_survey.py and updated NOTES; real survey succeeds. Unknown historical files retained. Broader historical classification/migration and review of other scratch scripts remain; migration alone reclaims no bytes."
    }
   ],
   "completed_ids": [
@@ -535,7 +485,9 @@
    "TD-085",
    "TD-086",
    "TD-089",
-   "TD-091"
+   "TD-091",
+   "TD-092",
+   "TD-093"
   ]
  },
  "archive": "archive/tech-debt-done.js"

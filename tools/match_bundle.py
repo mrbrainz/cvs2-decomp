@@ -13,6 +13,7 @@ import argparse
 from pathlib import Path
 import re
 import subprocess
+import scratch_runs
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,7 +39,7 @@ def diff(target, draft, max_lines=20):
     """(summary line, first max_lines diff lines) from cmpfn -v; compiles in its own scratch dir."""
     r = subprocess.run([sys.executable, str(ROOT / 'tools/cmpfn.py'), str(ROOT / 'asm/nonmatchings' / (target + '.s')),
                         str(draft), FLAGS, '-v'], cwd=ROOT, stdin=subprocess.DEVNULL,
-                       capture_output=True, text=True, timeout=120)
+                       capture_output=True, text=True, timeout=120, env=scratch_runs.environment())
     out = (r.stdout + r.stderr).splitlines()
     head = out[0] if out else 'no output'
     body = [l for l in out[1:] if not l.startswith(('---', '+++'))]

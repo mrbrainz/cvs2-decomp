@@ -107,6 +107,9 @@ def references(repo, scratch):
                 # Lexical path: do not resolve symlinks into arbitrary locations.
                 candidate = Path(os.path.abspath(candidate))
                 if candidate.is_relative_to(scratch) and candidate.exists():
+                    # Namespace mentions in operating guides are not artifact references.
+                    if str(candidate.relative_to(scratch)) in {'.','am','matching','cache','cache/contexts','runs','experiments','legacy','reports','perm'}:
+                        continue
                     refs[str(candidate.relative_to(scratch))].add(str(source.relative_to(repo)))
         except (OSError, ValueError, TypeError, AttributeError) as e:
             errors.append(f'{source}: {type(e).__name__}')

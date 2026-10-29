@@ -22,6 +22,7 @@ import subprocess
 import sys
 import time
 import uuid
+import scratch_runs
 
 ROOT = Path(__file__).resolve().parent.parent
 MATCHING = os.environ.get('CVS2_MATCHING', str(ROOT / 'tools/matching.py'))
@@ -180,7 +181,7 @@ class Supervisor:
     # -- runner access -------------------------------------------------
     def mx(self, *args):
         r = subprocess.run([sys.executable, MATCHING, *args], cwd=ROOT, stdin=subprocess.DEVNULL,
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, env=dict(os.environ, MATCH_RUN_ROOT=str(self.logdir), MATCH_SCRATCH=str(self.logdir / 'cache')))
         self.log('matching ' + ' '.join(args[:2]) + ' -> rc %d %s' % (r.returncode, (r.stderr or '').strip()[-200:]))
         return r
 
@@ -721,6 +722,16 @@ class Supervisor:
             self.stop_reason = self.stop_reason or f'{self.errors} integration errors'
 
     def main(self):
+        scratch_runs.initialize(self.logdir, 'matching-supervisor', repo=ROOT)
+        try:
+            result = self._main()
+        except BaseException as exc:
+            scratch_runs.finish(self.logdir, 'interrupted' if isinstance(exc, KeyboardInterrupt) else 'failed', {'error_type': type(exc).__name__})
+            raise
+        scratch_runs.finish(self.logdir, 'failed' if result else 'completed', {'exit_code': result})
+        return result
+
+    def _main(self):
         self.accepted = []
         until = datetime.fromtimestamp(self.deadline).strftime('%H:%M') if self.deadline else 'none'
         self.log(f'supervisor {self.run_id}: workers {self.a.workers} models {self.models} rounds '

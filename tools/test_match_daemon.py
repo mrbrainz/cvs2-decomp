@@ -309,7 +309,7 @@ class CheapTierTest(unittest.TestCase):
                 patch.object(d, 'bundle', side_effect=lambda *a, **kw: ('prompt', 2) if kw else 'prompt'), \
                 patch.object(d, 'retry_note', return_value='retry'), \
                 patch.object(d, 'with_includes', side_effect=lambda c, tu: c), \
-                patch.object(d.tempfile, 'mkdtemp', return_value=scratch), \
+                patch.object(d.scratch_runs, 'child', side_effect=lambda *args: d.scratch_runs.create('test', parent=scratch)), \
                 patch.object(m, 'log_attempt') as logged:
             factory.return_value.side_effect = replies
             score, best, usage, tier = d.model_tier('tu/f', 2, draft, 'owner', 99)
@@ -326,7 +326,7 @@ class CheapTierTest(unittest.TestCase):
                 patch.object(d, 'claude_backend') as factory, \
                 patch.object(d, 'bundle', side_effect=[('prompt', 2), ('prompt', 0)]), \
                 patch.object(d, 'with_includes', side_effect=lambda c, tu: c), \
-                patch.object(d.tempfile, 'mkdtemp', return_value=scratch), \
+                patch.object(d.scratch_runs, 'child', side_effect=lambda *args: d.scratch_runs.create('test', parent=scratch)), \
                 patch.object(m, 'log_attempt') as logged:
             factory.return_value.return_value = ('```c\nvoid f(void) {}\n```', {'cost_usd': .01})
             score, best, _, _ = d.model_tier('tu/f', 2, Path('seed.c'), 'owner', 3)
@@ -468,7 +468,7 @@ class StrongTierTest(unittest.TestCase):
                 patch.object(d, 'with_includes', side_effect=lambda c, tu: c), \
                 patch.object(m, 'log_attempt') as logged:
             # Separate scratch directories for cheap and strong loops.
-            with patch.object(d.tempfile, 'mkdtemp', side_effect=[str(Path(scratch)/'cheap'), str(Path(scratch)/'strong')]):
+            with patch.object(d.scratch_runs, 'child', side_effect=lambda *args: d.scratch_runs.create('test', parent=scratch)):
                 factory.return_value.return_value = ('```c\nvoid f(void) {}\n```', {'cost_usd': .01})
                 result = d.strong_route('tu/f', 2, Path('seed.c'), 'me', 3)
         self.assertEqual(result[-1], 'no-progress')

@@ -47,5 +47,32 @@ class GCTests(unittest.TestCase):
         (self.root/'try/escape').symlink_to(self.root/'docs',target_is_directory=True)
         with self.assertRaises(ValueError): gc.safe_path(self.root/'try','escape/evidence.md')
 
+    def test_legacy_m2c_cache_requires_header_and_unreferenced_path(self):
+        folder=self.root/'try/am/w123'; folder.mkdir(parents=True)
+        sidecar=folder/'ctx.h.m2c'; sidecar.write_bytes(b'cached parsed types')
+        self.assertFalse(gc.plan(self.root,0)['candidates'])
+        header=folder/'ctx.h'; header.write_text('types')
+        p=gc.plan(self.root,0); self.assertEqual(len(p['candidates']),1)
+        self.assertEqual(p['candidates'][0]['path'],'am/w123/ctx.h.m2c')
+        (self.root/'docs').mkdir(); ref=self.root/'docs/evidence.md'
+        ref.write_text('`try/am/w123/ctx.h.m2c`')
+        self.assertFalse(gc.plan(self.root,0)['candidates'])
+        with self.assertRaises(ValueError): gc.apply(p,p['approval_id'])
+        self.assertTrue(sidecar.exists()); self.assertTrue(header.exists())
+
+    def test_shared_context_cache_reachability(self):
+        import scratch_context_cache as cache
+        src=self.root/'header.h'; src.write_text('header')
+        store=self.root/'try/cache/contexts'
+        with cache.context(store,src,'tool',[]) as header:
+            header.with_suffix('.h.m2c').write_text('parsed')
+        p=gc.plan(self.root,0)
+        self.assertEqual(len(p['candidates']),3)
+        self.assertFalse(any(r['path'].endswith('cache.lock') for r in p['candidates']))
+        (self.root/'docs').mkdir(); ref=self.root/'docs/context.md'
+        ref.write_text('`try/'+str(header.relative_to(self.root/'try'))+'`')
+        self.assertFalse(gc.plan(self.root,0)['candidates'])
+        with self.assertRaises(ValueError): gc.apply(p,p['approval_id'])
+
 
 if __name__=='__main__': unittest.main()
