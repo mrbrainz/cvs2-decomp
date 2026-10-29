@@ -1,5 +1,9 @@
 """Offline regression coverage for automatch source transforms and compiler feedback."""
+import argparse
 import io
+import os
+import runpy
+import sys
 from types import SimpleNamespace
 from pathlib import Path
 import tempfile
@@ -445,6 +449,112 @@ class CompilerScore(unittest.TestCase):
                              ('compile', 2, self.code + '\n' * 10))
             self.assertEqual(compiler.call_count, 10)
             self.assertEqual(repair.call_count, 10)
+
+
+class VariantRegistry(unittest.TestCase):
+    # Legacy try_one order: ties keep the first candidate, so duplicates matter.
+    names = ('default_last compound field_alias const_store_view drop_self_casts '
+             'switch_break guard_switch dup_return ne_chain_switch scaled_loads '
+             'scalar_table scalar_table scalar_table scalar_table chained_store '
+             'chained_store add_wk_arg tbl_wk_arg sink_store plw_byte_off global_view '
+             'cast_deref u8_tbl_word u8_tbl_word goto_return default_else '
+             'default_else_block ternary_if if_ternary hoist_ptr wk_sole_arg ge_gt '
+             'ge_gt goto_tail sink_after_else drop_dup_ret pair_table rec_table '
+             'fp_protos goto_store_sink goto_dup_stmt flip_cmp assign_in_if neg_const '
+             'gt_m1 plw_params sdiv_pow2 u8_view u8_inc u8_dec ne_chain_case '
+             'const_args trim_args').split()
+
+    def test_eager_order_context_arguments_and_expanding_variants(self):
+        import automatch_variants as variants
+        calls = []
+        def record(name):
+            def call(*args):
+                calls.append((name, args))
+                return None if name == 'default_last' else name
+            return call
+        functions = {name: record(name) for name in self.names}
+        def expand(name):
+            calls.append((name, ('source',)))
+            yield name + ':a'
+            yield name + ':b'
+        for name in ('switch_sort_variants', 'ternary_flip_variants'):
+            functions[name] = lambda code, name=name: expand(name)
+        decl = {'callee': 'void callee(void);'}
+        result = variants.candidates('source', 'asm', decl, functions)
+        self.assertIsInstance(result, list)
+        self.assertEqual([name for name, _ in calls], self.names +
+                         ['switch_sort_variants', 'ternary_flip_variants'])
+        self.assertEqual(result[:3], ['source', None, 'compound'])
+        self.assertEqual(result[-4:], ['switch_sort_variants:a', 'switch_sort_variants:b',
+                                      'ternary_flip_variants:a', 'ternary_flip_variants:b'])
+        self.assertEqual([args for name, args in calls if name == 'scalar_table'],
+                         [('source',), ('source', 's8'), ('source', 's16'), ('source', 'u16')])
+        self.assertEqual([args for name, args in calls if name == 'ge_gt'],
+                         [('source',), ('source', True)])
+        self.assertEqual(calls[-4:-2], [('const_args', ('source', 'asm')),
+                                       ('trim_args', ('source', decl))])
+
+    def test_empty_or_failed_draft_does_not_invoke_callbacks(self):
+        import automatch_variants as variants
+        for code in (None, ''):
+            self.assertEqual(variants.candidates(code, '', {}, {}), [code])
+
+    def test_compatibility_exports_share_the_pure_implementations(self):
+        import automatch_variants as variants
+        for name in set(self.names) - {'scalar_table', 'wk_sole_arg', 'u8_inc', 'trim_args'}:
+            with self.subTest(name=name):
+                self.assertIs(getattr(am, name), getattr(variants, name))
+        self.assertIs(am.pair_variants, variants.pair_variants)
+        self.assertIs(am._balanced, variants._balanced)
+
+    def test_main_execution_uses_its_own_out_work_and_caches(self):
+        # Stop at CLI argument parsing, after definitions but before any real work.
+        active = {}
+        class Loaded(Exception):
+            pass
+        def parsed(parser, *args, **kwargs):
+            active['globals'] = sys._getframe(1).f_globals
+            raise Loaded
+        with patch.dict(sys.modules):
+            sys.modules.pop('automatch', None)
+            with patch.object(argparse.ArgumentParser, 'parse_args', parsed):
+                with self.assertRaises(Loaded):
+                    runpy.run_path(am.__file__, run_name='__main__')
+            self.assertNotIn('automatch', sys.modules)  # no reverse import
+        runtime = active['globals']
+        self.assertEqual(runtime['__name__'], '__main__')
+        with tempfile.TemporaryDirectory() as d, patch.object(am, '_CALL_PARAMS', {'foreign': 2}), \
+                patch.object(am, 'WORK', 'foreign-work'), \
+                patch.dict(os.environ, MATCH_SCRATCH=str(Path(d, 'cache'))):
+            Path(d, 'call_params.json').write_text('{"helper": 1}')
+            runtime.update(OUT=d, _CALL_PARAMS=None, _SIZES={}, _PLW_BYTES=set(),
+                           _PARAMS={}, prototypes=lambda: {})
+            runtime['_worker_init'](False)
+            self.assertEqual(Path(runtime['WORK']).parent, Path(d, 'cache'))
+            self.assertEqual(am.WORK, 'foreign-work')
+            code = 'void target(PLW *wk) {\n    helper(temp_a1);\n}\n'
+            result = runtime['variant_candidates'](code, '', {}, runtime)
+            self.assertIn(code.replace('helper(temp_a1)', 'helper(wk)'), result)
+            self.assertEqual(runtime['_CALL_PARAMS'], {'helper': 1})
+            self.assertEqual(am._CALL_PARAMS, {'foreign': 2})
+
+    def test_try_one_preserves_first_best_and_deduplicates_scoring(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(am, 'OUT', d), \
+                patch.object(am, 'context', return_value=True), \
+                patch.object(am, 'm2c', return_value='void target(void) {}\n'), \
+                patch.object(am, 'passthrough_protos', return_value=''), \
+                patch.object(am, 'ctx_decls', side_effect=lambda code, *args: code), \
+                patch.object(am, 'variant_candidates', return_value=['base', None, 'first', 'second', 'first']), \
+                patch.object(am, 'pair_variants', return_value=iter(())):
+            asm = Path(d, 'target.s')
+            asm.write_text('glabel target\n')
+            ranks = {'base': 1.000010, 'first': 1.000002, 'second': 1.000002}
+            with patch.object(am, '_score', side_effect=lambda fn, asm, code:
+                              ('diff=2' if code != 'base' else 'diff=10', ranks[code], code)) as score:
+                self.assertEqual(am.try_one({}, 'target', 'ge', str(asm), False), 'diff=2')
+            self.assertEqual([c.args[2] for c in score.call_args_list], ['base', 'first', 'second'])
+            self.assertEqual(Path(d, 'target.c').read_text(), 'first')
+            self.assertEqual(Path(d, 'target.draft').read_text(), 'first')
 
 
 if __name__ == '__main__':

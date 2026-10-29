@@ -34,6 +34,16 @@ def lock_probe(path, shared):
         return False
 
 
+class MatchingInputGuard(unittest.TestCase):
+    def test_dirty_variant_module_blocks_work(self):
+        def status(args, **kwargs):
+            self.assertIn('tools/automatch_variants.py', args)
+            return subprocess.CompletedProcess(args, 0, ' M tools/automatch_variants.py\n')
+        with patch.object(m, 'command', side_effect=status):
+            with self.assertRaisesRegex(ValueError, 'uncommitted changes'):
+                m.ensure_inputs()
+
+
 class QueueTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
