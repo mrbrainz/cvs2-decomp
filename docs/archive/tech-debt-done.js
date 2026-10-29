@@ -586,6 +586,21 @@
   "note": "8cef91e"
  },
  {
+  "id": "TD-033",
+  "order": 41,
+  "phase": "B2",
+  "title": "tools/recomp_closure.py (`inventory`)",
+  "size": "XS",
+  "status": "Done",
+  "depends": [],
+  "description": "`int(..., 16)` crashes on a non-hex stem; `startswith('fl')` boundary check by name catches game names. Skip bad stems; match `^fl[A-Z0-9]` or an explicit list.",
+  "category": "Correctness",
+  "value_gain": "Low: fewer silent misclassifications",
+  "origin": "Review 2026-10-27 tools/recomp_closure.py tools/find_files.py",
+  "severity": "Suggestion",
+  "note": "2026-10-29 Codex: use ^fl[A-Z0-9] boundaries; synthetic fixture checks lowercase game names, uppercase/digit flib names, guest exceptions and bad stems. Existing generated inventory output byte-identical before/after. Non-hex stems previously fixed 2d68ae7."
+ },
+ {
   "id": "TD-053",
   "order": 42,
   "phase": "B2",

@@ -5,7 +5,7 @@
  "data": {
   "title": "Tech debt register",
   "updated": "2026-10-29",
-  "baseline": "64 done of 88",
+  "baseline": "65 done of 88",
   "sizes": {
    "XS": "under 1 hour",
    "S": "half a day",
@@ -49,21 +49,6 @@
     "origin": "Review 2026-10-27 automatch (backlog)",
     "severity": "New",
     "note": "deferred s86: run as __main__, a variants module importing automatch gets a second module with separate OUT/WORK; needs a design choice"
-   },
-   {
-    "id": "TD-033",
-    "order": 41,
-    "phase": "B2",
-    "title": "tools/recomp_closure.py (`inventory`)",
-    "size": "XS",
-    "status": "In progress",
-    "depends": [],
-    "description": "`int(..., 16)` crashes on a non-hex stem; `startswith('fl')` boundary check by name catches game names. Skip bad stems; match `^fl[A-Z0-9]` or an explicit list.",
-    "category": "Correctness",
-    "value_gain": "Low: fewer silent misclassifications",
-    "origin": "Review 2026-10-27 tools/recomp_closure.py tools/find_files.py",
-    "severity": "Suggestion",
-    "note": "non-hex stems done 2d68ae7; fl* boundary rule needs generated output to verify"
    },
    {
     "id": "TD-058",
@@ -419,6 +404,7 @@
    "TD-029",
    "TD-030",
    "TD-032",
+   "TD-033",
    "TD-036",
    "TD-037",
    "TD-038",

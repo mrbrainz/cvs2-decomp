@@ -379,7 +379,7 @@ def inventory(directory):
         if address not in files:
             continue
         name, path = files[address]
-        if name.startswith('fl') and address not in GUEST_FLIB:
+        if re.match(r'^fl[A-Z0-9]', name) and address not in GUEST_FLIB:
             boundary[address] = name
             continue
         text = path.read_text()
