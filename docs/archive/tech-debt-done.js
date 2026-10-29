@@ -1297,6 +1297,22 @@
   "origin": "Review 2026-10-27 automatch (raised as Suggestion; value Low: only matters for interrupted or concurrent runs)"
  },
  {
+  "id": "TD-010",
+  "order": 84,
+  "phase": "B2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "",
+  "read": [],
+  "title": "tools/automatch.py",
+  "description": "Type→size map repeated in ~5 places with slight differences. One constant, keeping each site's accepted types.",
+  "done_when": "",
+  "note": "2026-10-29: automatch.py TYPE_SIZE (s8..u64) plus type_sizes(*types); the six inline maps now take their own subset, so accepted types, KeyError sites and the .get(..., 4) fallback are unchanged. test_automatch + test_matching 84 OK.",
+  "category": "Redundancy",
+  "origin": "Review 2026-10-27 automatch (raised as Nitpick; value Low: one place to change)"
+ },
+ {
   "id": "TD-089",
   "order": 89,
   "phase": "B3",

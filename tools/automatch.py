@@ -80,6 +80,14 @@ OUT = "try/am"
 WORK = OUT  # per-process scratch (ctx/m2c inputs); try workers get their own
 HDR = '#include "common.h"\n#include "plw.h"\n'
 M2C_INC = '#include "m2c.h"\n'
+# Byte size of each scalar type; each caller takes the subset it accepts (TD-010).
+TYPE_SIZE = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4, "f32": 4, "s64": 8, "u64": 8}
+
+
+def type_sizes(*types):
+    return {t: TYPE_SIZE[t] for t in types}
+
+
 WIDTH = {"lb": "s8", "lbu": "u8", "sb": "s8", "lh": "s16", "lhu": "u16", "sh": "s16", "lw": "s32", "sw": "s32"}
 PLW_TUS = re.compile(r"^(pl[0-9a-f]{2}|pl_|dm|nage|em_|pshl|pls|efct|pet|smoke|free14|move_|bat|win|check)")
 
@@ -332,7 +340,7 @@ def fixup(code, asm_text=""):
         uses = re.findall(rf"[&\w]*\b{x}\b", code.replace(m.group(0), ""))
         if uses and all(u == "&" + x for u in uses) and f"%gp_rel({x}" not in asm_text:
             acc = re.findall(rf"M2C_FIELD\(&{x}, (\w+) \*, (0x[0-9A-Fa-f]+|\d+)\)", code)
-            size = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4, "f32": 4}
+            size = type_sizes("s8", "u8", "s16", "u16", "s32", "u32", "f32")
             types = {t for t, _ in acc}
             if len(types) == 1 and next(iter(types)) in size and len(acc) == len(uses) \
                     and all(int(o, 0) % size[t] == 0 for t, o in acc):
@@ -344,7 +352,7 @@ def fixup(code, asm_text=""):
             else:
                 code = code.replace(m.group(0), f"extern u8 {x}[];")
                 code = re.sub(rf"&{x}\b", f"(void *){x}", code)
-    size = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4, "f32": 4}
+    size = type_sizes("s8", "u8", "s16", "u16", "s32", "u32", "f32")
     # gp-relative unknown globals read via M2C_FIELD: M2C_UNK has no size, so MWCC builds the
     # address with addiu $gp first; a sized <= 8-byte array stays in .sdata -> X[i] off $gp
     for m in re.finditer(r"^extern M2C_UNK\w* (\w+);$", code, re.M):
@@ -433,7 +441,7 @@ def learn_fields(code, asm):
     for l in lines:
         m = re.match(r"(0x[0-9A-Fa-f]+)\s+(\w+\*?)\s+(\w+)(\[(\d+)\])?", l)
         if m:
-            size = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4}.get(m.group(2), 4)
+            size = type_sizes("s8", "u8", "s16", "u16", "s32", "u32").get(m.group(2), 4)
             known[int(m.group(1), 16)] = size * int(m.group(5) or 1)
     added = 0
     for o in offs:
@@ -441,7 +449,7 @@ def learn_fields(code, asm):
         if not m or m.group(1) not in WIDTH:
             continue
         t = WIDTH[m.group(1)]
-        sz = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4}[t]
+        sz = type_sizes("s8", "u8", "s16", "u16", "s32")[t]
         if o % sz or any(k < o + sz and o < k + n for k, n in known.items()):
             continue  # misaligned or overlaps a known field
         lines.append(f"0x{o:03X} {t} unk_{o:03X}            # automatch: {m.group(1)} in {os.path.basename(asm)[:-2]}")
@@ -603,7 +611,7 @@ def scalar_table(code, element="u8"):
             r"^(\w+) = [^;\n]+;[^\n]*size:(0x[0-9A-Fa-f]+|\d+)",
             open("config/symbol_addrs.txt").read(), re.M)}
     sizes = _SIZES
-    width = {"u8": 1, "s8": 1, "s16": 2, "u16": 2}[element]
+    width = type_sizes("u8", "s8", "s16", "u16")[element]
     out = code
     for name in re.findall(r"^extern M2C_UNK (\w+);$", code, re.M):
         size = sizes.get(name)
@@ -1117,8 +1125,7 @@ def _apply_one(s, tu, fn):
     # Typed union members preserve MWCC's %lo(symbol + constant) folding;
     # pointer casts introduce a separate address calculation. Use symbol sizes,
     # never inferred array bounds, and rewrite both existing and incoming users.
-    widths = {"s8": 1, "u8": 1, "s16": 2, "u16": 2,
-              "s32": 4, "u32": 4, "f32": 4, "s64": 8, "u64": 8}
+    widths = dict(TYPE_SIZE)
     symbols = open("config/symbol_addrs.txt").read()
     for t, n in re.findall(r"^extern ([\w ]+?) (\w+)\[\];$", head, re.M):
         union = re.search(rf"^extern union \{{([^{{}}]*)\}} {n};$", s, re.M)

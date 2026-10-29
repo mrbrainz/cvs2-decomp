@@ -77,22 +77,6 @@
     "origin": "Review 2026-10-27 asset/RE tools (raised as Warning; value Low: one-off session scripts)"
    },
    {
-    "id": "TD-010",
-    "order": 84,
-    "phase": "B2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "",
-    "read": [],
-    "title": "tools/automatch.py",
-    "description": "Type→size map repeated in ~5 places with slight differences. One constant, keeping each site's accepted types.",
-    "done_when": "",
-    "note": "",
-    "category": "Redundancy",
-    "origin": "Review 2026-10-27 automatch (raised as Nitpick; value Low: one place to change)"
-   },
-   {
     "id": "TD-020",
     "order": 85,
     "phase": "B2",
@@ -194,6 +178,7 @@
    "TD-007",
    "TD-008",
    "TD-009",
+   "TD-010",
    "TD-011",
    "TD-012",
    "TD-013",
