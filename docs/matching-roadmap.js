@@ -377,6 +377,41 @@
     "description": "permute_batch.py writes only try/perm/*.txt, so CPU permuter runs are invisible on the dashboard. Append one attempts.jsonl row per function (tier=permuter, model=none, cost 0, diff before/after, wall_s, run_id) under the existing log lock, and show active/finished permuter runs in Workers and runs. Touches Live dashboard files too: claim both rows.",
     "done_when": "A permute_batch run appears live on the dashboard with per-function results; adapter/contract tests cover permuter rows; spend totals unchanged.",
     "note": "2026-10-29 s97: requested by user while the s97 permuter ran alongside the twin sweep."
+   },
+   {
+    "id": "R75",
+    "order": 74,
+    "phase": "P2",
+    "title": "Integration: auto-fix m2c-dropped first-call argument in && chains",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/automatch.py",
+     "tools/matching.py",
+     "docs/matching-near-miss.md"
+    ],
+    "description": "Seven s97 MATCHes (pl00 cmd_sp_senpu_ck, pl02 com_houyoku, pl04 com_f_atmic, pl06 com_o_musou, pl0c_1E9D90 cmd_rsb_ck, pl13 com_sp_ryuko_ck, pl0a cmd_psyco) were rejected with 'draft signature clashes'. Matched callers declare `s32 X();` and call `X() == 0` first in a chain where siblings pass arg0. Fix applied by hand: pass arg0, cast to the draft's parameter type ((PLW *) or plain). Build stayed byte-identical each time. Teach _apply_one to rewrite such zero-arg calls to the draft's parameter type, gated by the build.",
+    "done_when": "Integration applies the rewrite automatically for zero-arg caller clashes; test covers PLW* and int parameters; INCLUDE_ASM unchanged by the rule alone.",
+    "note": "2026-10-29 s97: found while integrating s97 twin and R74 MATCHes."
+   },
+   {
+    "id": "R76",
+    "order": 75,
+    "phase": "P2",
+    "title": "Daemon: surface CLI API errors instead of 'no c block'",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_daemon.py",
+     "tools/test_match_daemon.py"
+    ],
+    "description": "s97: Claude CLI 2.1.236 rejected claude-opus-5-5 (is_error true, terminal_reason api_error); daemon logged 24 attempts as rejected 'no ```c block' with zero tokens. Treat is_error / empty modelUsage as a backend error that stops the run (or skips the backend) and logs the message.",
+    "done_when": "Test with a fake CLI returning is_error: run stops with the API error text; attempts.jsonl marks it as an error, not a rejected draft.",
+    "note": "2026-10-29 s97: found while integrating s97 twin and R74 MATCHes."
    }
   ],
   "completed_ids": [
