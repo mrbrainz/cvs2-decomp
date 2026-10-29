@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Fake-process tests for tools/match_supervisor.py (no compiler, model or real queue)."""
+import shlex
 import json
 import os
 from pathlib import Path
@@ -74,6 +75,9 @@ for i, r in enumerate(results):
     subprocess.run([sys.executable, fake, 'run', target, '--owner', owner, '--token', token, '--draft', d])
 '''
 
+# cmd: model strings are shlex-split; the repo venv path contains spaces.
+PY = shlex.quote(sys.executable)
+
 
 class Test(unittest.TestCase):
     def setUp(self):
@@ -115,7 +119,7 @@ class Test(unittest.TestCase):
         return rc, parsed, json.loads(self.q.read_text())
 
     def run_cmd(self):
-        return f'{sys.executable} {self.dir / "fake.py"} run {{target}} --owner {{owner}} --token {{token}}'
+        return f'{PY} {self.dir / "fake.py"} run {{target}} --owner {{owner}} --token {{token}}'
 
     def test_round_claims_distinct_and_integrates_match(self):
         self.queue(3)
@@ -166,13 +170,13 @@ class Test(unittest.TestCase):
 
     def test_timeout_kills_own_group_and_recovers(self):
         self.queue(2)
-        rc, s, q = self.sup(f'{sys.executable} -c "import time; time.sleep(60)"', '--worker-timeout', '0.5')
+        rc, s, q = self.sup(f'{PY} -c "import time; time.sleep(60)"', '--worker-timeout', '0.5')
         self.assertEqual(sorted(q['recovered']), ['tu/f0', 'tu/f1'])
         self.assertEqual(self.commits, [])
 
     def test_usage_limit_stops_after_round(self):
         self.queue(4)
-        rc, s, q = self.sup(f'{sys.executable} -c "print(\'You have hit your usage limit\')"', '--rounds', '3')
+        rc, s, q = self.sup(f'{PY} -c "print(\'You have hit your usage limit\')"', '--rounds', '3')
         self.assertEqual(rc, 1)
         self.assertIn('usage', s.stop_reason)
         self.assertEqual(sum(v['status'] == 'available' for v in q['tasks'].values()), 4)
@@ -184,13 +188,13 @@ class Test(unittest.TestCase):
 
     def test_auth_failure_stops(self):
         self.queue(2)
-        rc, s, q = self.sup(f'{sys.executable} -c "print(\'Failed to authenticate: OAuth session expired\')"', '--rounds', '2')
+        rc, s, q = self.sup(f'{PY} -c "print(\'Failed to authenticate: OAuth session expired\')"', '--rounds', '2')
         self.assertIn('auth', s.stop_reason)
 
     def scored(self, *results):
         # Worker scoring drafts in order; each draft file's text is its fake score.
         (self.dir / 'scored.py').write_text(SCORED)
-        return (f'{sys.executable} {self.dir / "scored.py"} {self.dir / "fake.py"} {{target}} {{owner}} {{token}} '
+        return (f'{PY} {self.dir / "scored.py"} {self.dir / "fake.py"} {{target}} {{owner}} {{token}} '
                 '{scratch} ' + ' '.join(results))
 
     def test_best_diff_rescored_and_reported(self):
@@ -210,7 +214,7 @@ class Test(unittest.TestCase):
         self.queue(6)
         (self.dir / 'slow.py').write_text('import subprocess, sys, time\ntime.sleep(0.5)\n'
                                           'subprocess.run([sys.executable, *sys.argv[1:]])')
-        slow = f'{sys.executable} {self.dir / "slow.py"} ' + self.run_cmd().split(' ', 1)[1]
+        slow = self.run_cmd().replace(PY, f'{PY} {self.dir / "slow.py"}', 1)
         rc, s, q = self.sup(slow, '--rounds', '0', '--duration', '0.02', '--min-round', '0')
         self.assertIn('deadline', s.stop_reason)
         self.assertGreaterEqual(len(self.commits), 2)
@@ -218,7 +222,7 @@ class Test(unittest.TestCase):
 
     def test_deadline_cuts_worker_timeout(self):
         self.queue(1)
-        rc, s, q = self.sup(f'{sys.executable} -c "import time; time.sleep(60)"', '--workers', '1',
+        rc, s, q = self.sup(f'{PY} -c "import time; time.sleep(60)"', '--workers', '1',
                             '--duration', '0.01', '--min-round', '0')
         self.assertEqual(q['recovered'], ['tu/f0'])
 
@@ -235,7 +239,7 @@ class Test(unittest.TestCase):
         event = json.dumps({'type': 'rate_limit_event', 'rate_limit_info': {'status': 'allowed_warning',
                                                                            'rateLimitType': 'five_hour'}})
         (self.dir / 'ev.py').write_text(f'print({event!r})')
-        rc, s, q = self.sup(f'{sys.executable} {self.dir / "ev.py"}', '--rounds', '3')
+        rc, s, q = self.sup(f'{PY} {self.dir / "ev.py"}', '--rounds', '3')
         self.assertIn('allowed_warning', s.stop_reason)
 
     def test_stream_allowed_and_429_text_do_not_stop(self):
@@ -343,7 +347,7 @@ class Test(unittest.TestCase):
         stop = self.dir / 'logs' / 'STOP'
         t0 = time.time()
         (self.dir / 'stopper.py').write_text(f'import pathlib, time\npathlib.Path({str(stop)!r}).write_text("")\ntime.sleep(60)\n')
-        rc, s, q = self.sup(f'{sys.executable} {self.dir / "stopper.py"}', '--workers', '1')
+        rc, s, q = self.sup(f'{PY} {self.dir / "stopper.py"}', '--workers', '1')
         self.assertLess(time.time() - t0, 30)
         self.assertIn('STOP', s.stop_reason)
         self.assertEqual(q['recovered'], ['tu/f0'])
@@ -399,7 +403,7 @@ class Test(unittest.TestCase):
 
     def test_failed_startup_stops_after_first_wave(self):
         self.queue(8)
-        rc, s, q = self.sup(f'{sys.executable} -c "print(\'failed to initialize in-process app-server client\')"',
+        rc, s, q = self.sup(f'{PY} -c "print(\'failed to initialize in-process app-server client\')"',
                             '--rounds', '5', '--batches-per-round', '4')
         self.assertEqual(rc, 1)
         self.assertIn('infrastructure', s.stop_reason)
@@ -450,7 +454,7 @@ class Test(unittest.TestCase):
         self.queue(1)
         os.environ['FAKE_RESULT_f0'], os.environ['FAKE_RUN_RC'] = 'compile', '1'
         try:
-            rc, s, q = self.sup(f'{sys.executable} -c "print(\'RESULT tu/f0 blocked candidate needs a hand draft\')"',
+            rc, s, q = self.sup(f'{PY} -c "print(\'RESULT tu/f0 blocked candidate needs a hand draft\')"',
                                 '--preflight', '--workers', '1')
         finally:
             del os.environ['FAKE_RESULT_f0'], os.environ['FAKE_RUN_RC']
@@ -477,7 +481,7 @@ class Test(unittest.TestCase):
                           ' subprocess.run([sys.executable, sys.argv[2], "run", c["target"], "--owner", '
                           'c["owner"], "--token", c["token"], "--draft", str(d)], check=True)\n')
         try:
-            rc, s, q = self.sup(f'{sys.executable} {script} {{assignments}} {self.dir / "fake.py"}',
+            rc, s, q = self.sup(f'{PY} {script} {{assignments}} {self.dir / "fake.py"}',
                                 '--preflight', '--batch-size', '3', '--workers', '1')
         finally:
             for i in range(3): del os.environ[f'FAKE_RESULT_f{i}']
@@ -501,7 +505,7 @@ class Test(unittest.TestCase):
                           'time.sleep(1.2 if target=="tu/f1" else 0.1)\n'
                           'subprocess.run([sys.executable, *sys.argv[1:]],check=True)\n'
                           'with open(events,"a") as f: f.write(target+" end\\n")\n')
-        rc, s, q = self.sup(f'{sys.executable} {script} ' + self.run_cmd().split(' ', 1)[1],
+        rc, s, q = self.sup(self.run_cmd().replace(PY, f'{PY} {script}', 1),
                             '--batches-per-round', '2')
         lines = events.read_text().splitlines()
         self.assertLess(lines.index('tu/f2 start'), lines.index('tu/f1 end'))
@@ -525,7 +529,7 @@ class Test(unittest.TestCase):
             return original(self_, w)
         self.m.Supervisor.integrate = integrate
         try:
-            rc, s, q = self.sup(f'{sys.executable} {script} ' + self.run_cmd().split(' ', 1)[1],
+            rc, s, q = self.sup(self.run_cmd().replace(PY, f'{PY} {script}', 1),
                                 '--batches-per-round', '2')
         finally:
             self.m.Supervisor.integrate = original
