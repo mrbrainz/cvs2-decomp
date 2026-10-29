@@ -123,25 +123,6 @@
     "note": "2026-10-29: Follow-up from approved R58 pilot; no additional inference or integration authorized. 2026-10-29: Offline preparation ready, reusing R59 single-target feedback/scoring and R58 profile tooling. Corrected image-tool switch to locally verified features.view_image=false; JSON-consistent short solver. Production defaults unchanged; no API backend. ChatGPT CLI login verified; run rejects API-key environment variables and non-ChatGPT login. Frozen try/r61_profile_feedback: abise/sippu seeds 19/21, same gpt-6.1-sol/low and initial diff, up to 2 attempts/target/profile; proposed <=8 CLI launches with 180s timeout, scratch scoring only. Local renders baseline/minimal 78971/42380 JSON bytes, not tokens. 95 relevant tests pass; no inference calls. Awaiting separate bounded launch approval, live quality evidence and adoption decision."
    },
    {
-    "id": "R77",
-    "order": 77,
-    "phase": "P2",
-    "title": "Investigate 13 parked game twin misses by shared compiler cause",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "R65"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "try/s101_twins_remaining.txt",
-     "docs/matching-near-miss.md"
-    ],
-    "description": "Recompile the 13 retained non-library twin drafts, group failures and near-misses, and pursue specific shared source/prototype hypotheses. Libraries remain asm. No new CLI sweep allowance is implied by this ticket.",
-    "done_when": "Each game target is integrated with full executable equality or parked with current compiler evidence and a specific unresolved cause.",
-    "note": "2026-10-29 s104: carries the 13 game non-matches out of closed R65; no new attempts started."
-   },
-   {
     "id": "R66",
     "order": 65,
     "phase": "P2",
@@ -320,7 +301,8 @@
    "R71",
    "R72",
    "R74",
-   "R75"
+   "R75",
+   "R77"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

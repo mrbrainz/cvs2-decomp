@@ -1203,5 +1203,24 @@
   "description": "Seven s97 MATCHes (pl00 cmd_sp_senpu_ck, pl02 com_houyoku, pl04 com_f_atmic, pl06 com_o_musou, pl0c_1E9D90 cmd_rsb_ck, pl13 com_sp_ryuko_ck, pl0a cmd_psyco) were rejected with 'draft signature clashes'. Matched callers declare `s32 X();` and call `X() == 0` first in a chain where siblings pass arg0. Fix applied by hand: pass arg0, cast to the draft's parameter type ((PLW *) or plain). Build stayed byte-identical each time. Teach _apply_one to rewrite such zero-arg calls to the draft's parameter type, gated by the build.",
   "done_when": "Integration applies the rewrite automatically for zero-arg caller clashes; test covers PLW* and int parameters; INCLUDE_ASM unchanged by the rule alone.",
   "note": "2026-10-29 s97: found while integrating s97 twin and R74 MATCHes. 2026-10-29 s97: Done. automatch.restore_chain_arg (tests for PLW * and int params, lone calls untouched); replay of pre-fix pl02 with the s97 draft reproduces the hand fix."
+ },
+ {
+  "id": "R77",
+  "order": 77,
+  "phase": "P2",
+  "title": "Investigate 13 parked game twin misses by shared compiler cause",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R65"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "try/s101_twins_remaining.txt",
+   "docs/matching-near-miss.md"
+  ],
+  "description": "Recompile the 13 retained non-library twin drafts, group failures and near-misses, and pursue specific shared source/prototype hypotheses. Libraries remain asm. No new CLI sweep allowance is implied by this ticket.",
+  "done_when": "Each game target is integrated with full executable equality or parked with current compiler evidence and a specific unresolved cause.",
+  "note": "2026-10-29 s104: carries the 13 game non-matches out of closed R65; no new attempts started. 2026-10-29 s105: all 13 integrated 8a91bca, 6431 -> 6418 INCLUDE_ASM; game 7460/12028 (62.02%). Twelve command drafts needed correct two-argument helper calls/returned values (two also had scaled PLW offsets); pshl16_die needed unsigned decrements and typed constant stores. Full-TU batch, byte equality and coverage passed; no CLI calls. Findings/addresses docs/matching-near-miss.md, evidence try/s105_r77/. Original twin list now 80 integrated +5 library exclusions."
  }
 ];

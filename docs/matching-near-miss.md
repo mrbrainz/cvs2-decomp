@@ -104,3 +104,35 @@ The retained Acc_PubGraphHeader candidate and four tcpinitialize targets were
 explicitly excluded in the queue, with earlier results and evidence preserved.
 Final disposition of the 85 original targets: 67 integrated, 13 parked game
 non-matches, five library exclusions. No source changes or matching calls.
+
+## R77 resolution (s105, 2026-10-29)
+
+All 13 retained game-code twin drafts recompiled with their recorded scores,
+then matched and integrated in 8a91bca. No CLI model calls were used.
+
+Twelve command-check drafts called their input helper with only the command
+buffer, discarded its result, and compared an uninitialized local. Restoring
+`input_result = helper((PLW *)arg0, buffer)` with a returning two-argument
+prototype removed the artificial saved register and extra stack frame. Two
+PLW-pointer drafts also needed byte-offset arithmetic instead of scaled pointer
+addition. These were source/prototype reconstruction errors, not hard register
+allocation misses. Local declarations establish the matching caller ABI; shared
+headers and the already-compiled helper definitions were not changed.
+
+Verified command entries: pl1f cmd_reppa_ck 0x22E890 and cmd_yaotome_ck 0x22E7F0;
+pl21 cmd_sp_syoryu_ck 0x233CA0; pl23 cmd_sp_ranbu_ck 0x2398C0;
+pl2b cmd_sp_hadou_ck 0x253F60; pl2d cmd_reppa_ck 0x259DE0 and
+cmd_sp_hadou_ck 0x259D30; pl2e cmd_gigpress_ck 0x25DE60 and
+cmd_jheaven_ck 0x25DDC0; pl0d cmd_sp_hadou_ck 0x1EECB0;
+pl1c com_sp_haou_ck 0x224890; pl25 cmd_sp_upper_ck 0x240E80.
+
+pshl16_die 0x2A78D0 needed unsigned compound byte decrements at 0x1D6
+(to retain lbu) and a function-local typed pointer view for constant zero stores
+at 0x3AC (to avoid an extra address calculation). The comparison keeps the raw
+field view. This local view does not establish wider struct semantics.
+
+All 13 passed full-TU rescoring together, full executable byte equality and
+coverage checks, with no rejected/skipped candidates. INCLUDE_ASM 6431 -> 6418.
+Evidence: try/s105_r77/{baseline.json,fixed_scores.json,integrate.log} and drafts.
+The original 85-target twin list now has 80 integrated targets and five library
+exclusions; no parked game targets remain from that list.
