@@ -473,19 +473,27 @@ def _score(fn, asm, code):
     """(status, rank) of a draft: MATCH 0 < diff=N < compile 2 < m2c 3."""
     if code is None:
         return "m2c", 3, None
-    src = f"{OUT}/{fn}.c"
+    # Score in per-process scratch (TD-008); only try_one writes the best draft to OUT/<fn>.c,
+    # so an interrupted run never leaves a worse variant there.
+    # cmpfn.py takes the function name from the file name, so keep <fn>.c in a score/ subdirectory.
+    os.makedirs(f"{WORK}/score", exist_ok=True)
+    src = f"{WORK}/score/{fn}.c"
     code = _need_m2c_h(code)
-    for _ in range(10):
-        open(src, "w").write(code)
-        r = sh(f"{PY} tools/cmpfn.py {shlex.quote(asm)} {shlex.quote(src)} '-c -O3,p'")
-        if not r.returncode:
-            break
-        code2 = cast_repair(code, r.stdout)
-        if code2 is None:
+    try:
+        for _ in range(10):
+            open(src, "w").write(code)
+            r = sh(f"{PY} tools/cmpfn.py {shlex.quote(asm)} {shlex.quote(src)} '-c -O3,p'")
+            if not r.returncode:
+                break
+            code2 = cast_repair(code, r.stdout)
+            if code2 is None:
+                return "compile", 2, code
+            code = code2
+        else:
             return "compile", 2, code
-        code = code2
-    else:
-        return "compile", 2, code
+    finally:
+        if os.path.exists(src):
+            os.remove(src)
     if "MATCH" in r.stdout:
         return "MATCH", 0, code
     d = re.search(r":\s*(-?\d+) diff lines", r.stdout)

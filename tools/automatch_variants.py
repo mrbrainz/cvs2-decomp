@@ -208,13 +208,19 @@ def default_else(code):
 def default_else_block(code):
     """default_else for a multi-statement if body: `x = A; if (c) { x = B; ... }` ->
     `if (c) { x = B; ... } else { x = A; }` (s84c pl0f_nml_p00, pl2d_nml_p00). None if n/a."""
+    # One rewrite at a time on the current text, then rescan (TD-004): nested matches change
+    # offsets, so slices of the original text must never be spliced into the edited one.
     out = code
-    for m in reversed(list(re.finditer(r"^( +)(\w+) = ([^;\n]+);\n\1if \([^\n]+\) \{\n\1    \2 = [^;\n]+;\n", code, re.M))):
-        end = _brace_end(code, code.rindex("{", m.start(), m.end()))
-        if end is None or code[end:end + 5] == " else" or code[end:].startswith("\n" + m.group(1) + "else"):
-            continue
-        ind, x, a = m.group(1), m.group(2), m.group(3)
-        out = out[:m.start()] + code[m.start() + len(f"{ind}{x} = {a};\n"):end] + f" else {{\n{ind}    {x} = {a};\n{ind}}}" + out[end:]
+    for _ in range(64):
+        for m in reversed(list(re.finditer(r"^( +)(\w+) = ([^;\n]+);\n\1if \([^\n]+\) \{\n\1    \2 = [^;\n]+;\n", out, re.M))):
+            end = _brace_end(out, out.rindex("{", m.start(), m.end()))
+            if end is None or out[end:end + 5] == " else" or out[end:].startswith("\n" + m.group(1) + "else"):
+                continue
+            ind, x, a = m.group(1), m.group(2), m.group(3)
+            out = out[:m.start()] + out[m.start() + len(f"{ind}{x} = {a};\n"):end] + f" else {{\n{ind}    {x} = {a};\n{ind}}}" + out[end:]
+            break
+        else:
+            break
     return out if out != code else None
 
 

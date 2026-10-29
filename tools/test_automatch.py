@@ -393,10 +393,13 @@ class CompilerScore(unittest.TestCase):
     code = am.HDR + 'void target(void) {}\n'
 
     def score(self, output, returncode=0):
-        with tempfile.TemporaryDirectory() as d, patch.object(am, 'OUT', d), \
-                patch.object(am, 'sh', return_value=SimpleNamespace(stdout=output, returncode=returncode)):
+        written = []
+        with tempfile.TemporaryDirectory() as d, patch.object(am, 'OUT', d), patch.object(am, 'WORK', d), \
+                patch.object(am, 'sh', side_effect=lambda cmd: written.append(Path(d, 'score', 'target.c').read_text())
+                             or SimpleNamespace(stdout=output, returncode=returncode)):
             result = am._score('target', 'synthetic.s', self.code)
-            self.assertEqual(Path(d, 'target.c').read_text(), self.code)
+            self.assertEqual(written[0], self.code)
+            self.assertEqual(os.listdir(d), ['score'])  # scratch file removed; OUT/<fn>.c untouched (TD-008)
             return result
 
     def test_match_and_diff_ranking_and_unrecognized_output(self):
@@ -422,9 +425,9 @@ class CompilerScore(unittest.TestCase):
     def test_successful_repair_recompiles_and_retains_repaired_source(self):
         repaired = self.code.replace('{}', '{ return; }')
         seen = []
-        with tempfile.TemporaryDirectory() as d, patch.object(am, 'OUT', d):
+        with tempfile.TemporaryDirectory() as d, patch.object(am, 'OUT', d), patch.object(am, 'WORK', d):
             def compiler(command):
-                seen.append(Path(d, 'target.c').read_text())
+                seen.append(Path(d, 'score', 'target.c').read_text())
                 return SimpleNamespace(returncode=1 if len(seen) == 1 else 0,
                                        stdout='diagnostic' if len(seen) == 1 else ': MATCH')
             with patch.object(am, 'sh', side_effect=compiler), \
@@ -436,19 +439,49 @@ class CompilerScore(unittest.TestCase):
     def test_scoring_adds_required_m2c_header_before_compile(self):
         code = am.HDR + 's64 target(void) { return 0; }\n'
         expected = am.HDR + am.M2C_INC + 's64 target(void) { return 0; }\n'
-        with tempfile.TemporaryDirectory() as d, patch.object(am, 'OUT', d), \
-                patch.object(am, 'sh', return_value=SimpleNamespace(returncode=0, stdout=': MATCH')):
+        with tempfile.TemporaryDirectory() as d, patch.object(am, 'WORK', d), \
+                patch.object(am, 'sh', side_effect=lambda cmd: SimpleNamespace(
+                    returncode=0, stdout=': MATCH' if Path(d, 'score', 'target.c').read_text() == expected else '')):
             self.assertEqual(am._score('target', 'synthetic.s', code), ('MATCH', 0, expected))
-            self.assertEqual(Path(d, 'target.c').read_text(), expected)
 
     def test_repair_loop_is_bounded(self):
-        with tempfile.TemporaryDirectory() as d, patch.object(am, 'OUT', d), \
+        with tempfile.TemporaryDirectory() as d, patch.object(am, 'WORK', d), \
                 patch.object(am, 'sh', return_value=SimpleNamespace(returncode=1, stdout='diagnostic')) as compiler, \
                 patch.object(am, 'cast_repair', side_effect=lambda code, _: code + '\n') as repair:
             self.assertEqual(am._score('target', 'synthetic.s', self.code),
                              ('compile', 2, self.code + '\n' * 10))
             self.assertEqual(compiler.call_count, 10)
             self.assertEqual(repair.call_count, 10)
+
+
+    def test_interrupted_scoring_leaves_previous_draft(self):
+        # TD-008: a crash or Ctrl-C mid-score must not replace OUT/<fn>.c with the variant being scored.
+        with tempfile.TemporaryDirectory() as d, patch.object(am, 'OUT', d), patch.object(am, 'WORK', d), \
+                patch.object(am, 'sh', side_effect=KeyboardInterrupt):
+            Path(d, 'target.c').write_text('best so far')
+            with self.assertRaises(KeyboardInterrupt):
+                am._score('target', 'synthetic.s', self.code)
+            self.assertEqual(Path(d, 'target.c').read_text(), 'best so far')
+            self.assertFalse(Path(d, 'score', 'target.c').exists())
+
+
+class DefaultElseBlock(unittest.TestCase):
+    def test_nested_ifs_rewrite_both_levels_without_garbling(self):
+        # TD-004: the old splice mixed original and edited offsets (`} = 3;` debris).
+        code = ('void f(int c, int e) {\n    x = 1;\n    if (c) {\n        x = 2;\n        y = 3;\n'
+                '        if (e) {\n            y = 4;\n            z = 5;\n        }\n    }\n    w = 6;\n}\n')
+        self.assertEqual(am.default_else_block(code),
+                         'void f(int c, int e) {\n    if (c) {\n        x = 2;\n        if (e) {\n'
+                         '            y = 4;\n            z = 5;\n        } else {\n            y = 3;\n        }\n'
+                         '    } else {\n        x = 1;\n    }\n    w = 6;\n}\n')
+
+    def test_sibling_ifs_both_rewritten(self):
+        code = ('void f(int c, int e) {\n    x = 1;\n    if (c) {\n        x = 2;\n        a();\n    }\n'
+                '    y = 3;\n    if (e) {\n        y = 4;\n        b();\n    }\n}\n')
+        out = am.default_else_block(code)
+        self.assertEqual(out.count('} else {'), 2)
+        self.assertEqual(out.count('{'), out.count('}'))
+        self.assertIsNone(am.default_else_block(out))
 
 
 class VariantRegistry(unittest.TestCase):

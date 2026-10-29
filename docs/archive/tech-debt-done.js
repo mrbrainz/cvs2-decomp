@@ -1121,6 +1121,38 @@
   "origin": "Review 2026-10-27 tools/* helpers (raised as Suggestion; value Med: one scoring rule, no fragile coupling)"
  },
  {
+  "id": "TD-004",
+  "order": 81,
+  "phase": "B2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "",
+  "read": [],
+  "title": "tools/automatch.py (`default_else_block`)",
+  "description": "Nested matches mix offsets of the original and edited text, producing garbled drafts. Splice into the edited text; add a nested-if test.",
+  "done_when": "",
+  "note": "2026-10-29: default_else_block (tools/automatch_variants.py) now applies one rewrite at a time to the current text and rescans (bounded 64), instead of splicing slices of the original into the edited text. Old code turned a nested if into broken C ('} = 3;' debris); new code rewrites both levels. Tests: nested and sibling cases in test_automatch DefaultElseBlock. Verified together: test_automatch 51 + related matching/isolation/scratch suites 156 OK; check.py byte-identical; coverage --check OK; 6415 INCLUDE_ASM unchanged (no src/ edits).",
+  "category": "Correctness",
+  "origin": "Review 2026-10-27 automatch (raised as Warning; value Med: variant works on nested code (more matches possible))"
+ },
+ {
+  "id": "TD-008",
+  "order": 82,
+  "phase": "B2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "",
+  "read": [],
+  "title": "tools/automatch.py (`_score`)",
+  "description": "Every variant overwrites `try/am/<fn>.c`; an interrupted run leaves the last variant, not the best. Score in `WORK/`, copy only the best.",
+  "done_when": "",
+  "note": "2026-10-29: _score writes each variant to {WORK}/score/<fn>.c (cmpfn.py takes the function name from the file name, so the name is kept) and deletes it afterwards; only try_one's final step writes the best draft to try/am/<fn>.c. Test: an interrupted score leaves the previous try/am/<fn>.c untouched. Real-compiler re-score of pl13_sp74/pl19_sp12 drafts reproduced recorded diff=30/diff=18 with try/am untouched. Verified together: test_automatch 51 + related matching/isolation/scratch suites 156 OK; check.py byte-identical; coverage --check OK; 6415 INCLUDE_ASM unchanged (no src/ edits).",
+  "category": "Data integrity",
+  "origin": "Review 2026-10-27 automatch (raised as Suggestion; value Low: only matters for interrupted or concurrent runs)"
+ },
+ {
   "id": "TD-089",
   "order": 89,
   "phase": "B3",
