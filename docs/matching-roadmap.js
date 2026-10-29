@@ -225,7 +225,7 @@
     ],
     "description": "Continue the twin sweep from line 6 of try/s87_twins_resume.txt using --batch; integrate matches under the lock with full-ELF byte equality.",
     "done_when": "All 85 twin pairs attempted; matches committed with INCLUDE_ASM before/after; remaining failures logged.",
-    "note": "2026-10-29 s97: added from decomp next-steps options review."
+    "note": "2026-10-29 s97: added from decomp next-steps options review. 2026-10-29 s97: 30 targets run ($2.86), 15 integrated, 6 MATCHes rejected at batch gate (HISTORY s97), 41 remain in try/s97_twins2.txt."
    },
    {
     "id": "R66",
@@ -283,7 +283,7 @@
     ],
     "description": "Feed the smallest-diff drafts from R64 to permute_batch in background with time caps; splice hits.",
     "done_when": "Run log summarised; hits integrated with byte-identical build.",
-    "note": "2026-10-29 s97: added from decomp next-steps options review."
+    "note": "2026-10-29 s97: added from decomp next-steps options review. 2026-10-29 s97: pilot on 24 game near-misses at 600 s each: 0 hits."
    },
    {
     "id": "R69",
@@ -377,24 +377,6 @@
     "description": "permute_batch.py writes only try/perm/*.txt, so CPU permuter runs are invisible on the dashboard. Append one attempts.jsonl row per function (tier=permuter, model=none, cost 0, diff before/after, wall_s, run_id) under the existing log lock, and show active/finished permuter runs in Workers and runs. Touches Live dashboard files too: claim both rows.",
     "done_when": "A permute_batch run appears live on the dashboard with per-function results; adapter/contract tests cover permuter rows; spend totals unchanged.",
     "note": "2026-10-29 s97: requested by user while the s97 permuter ran alongside the twin sweep."
-   },
-   {
-    "id": "R74",
-    "order": 73,
-    "phase": "P2",
-    "title": "Paired vendor benchmark: Sol-low vs Opus-low, Terra vs Sonnet",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_daemon.py",
-     "docs/parallel-matching.md",
-     "docs/HISTORY.md (s94/s95 pool entries)"
-    ],
-    "description": "s95 compared Codex (unpinned; config default gpt-6.1-sol/low, logged as codex-default) with Claude Sonnet: Codex 9/12 MATCH at ~7x input tokens. Run two paired arms on the same frozen, value-ranked game-code target set (no LIB TUs), same attempts and prompts: (A) gpt-6.1-sol effort low vs claude-opus-5-5 --effort low; (B) GPT Terra (exact CLI model id UNVERIFIED, confirm before run) vs claude-sonnet (default effort, recorded). Prerequisite: add pinned backends (codex -m MODEL, claude --model/--effort) and log the effective model/effort per attempt. Fresh targets per arm or reset drafts so no arm inherits another's work. Needs explicit user approval of target count and Claude $ cap; Codex cost is ChatGPT-plan usage (unknown $).",
-    "done_when": "Both arms run on identical targets; report per backend: MATCH rate, integrated matches, calls, input/cache/output tokens, $ (or plan usage), wall time, matches/hour; effective model ids verified from CLI output; results in HISTORY and docs/parallel-matching.md routing notes.",
-    "note": "2026-10-29 s97: requested by user after confirming Codex default model is gpt-6.1-sol/low. Run after the R65 sweep releases the Match row."
    }
   ],
   "completed_ids": [
@@ -453,7 +435,8 @@
    "R59",
    "R62",
    "R63",
-   "R64"
+   "R64",
+   "R74"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

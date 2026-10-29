@@ -1007,5 +1007,23 @@
   "description": "s96: 6 Codex function MATCHes were rejected at batch integration with \"re-score is not MATCH against current source\": the drafts typed parameters as PLW * (e.g. s32 com_spin_k(PLW *arg0)) while the TU declares s32 com_spin_k(s32) and callers pass s32, so MWCC fails with illegal implicit conversion int -> struct PLW * (try/matching/integration-viv1tmsa/*.rescore.log). Targets: pl01/cmd_hadou_ck_001C6490, pl1d/com_sp_strike_ck, pl02/com_spin_k, pl01/cmd_zenten_ck, pl01/cmd_syoryu_ck_001C62E0, pl06/com_s_hyaku; queue still `submitted`. Either adapt the draft to the TU prototype (cast at entry) or update the TU prototype and callers before rescoring, and tell the model the TU prototype in the prompt.",
   "done_when": "The six s96 drafts integrate or each has a documented non-tool reason; regression test for a PLW * vs s32 prototype clash; full build byte-identical; backlog and diff checks pass.",
   "note": "2026-10-29 s96: log try/s96_pool.log. Not caused by R62 (integration ran only after drain; drafts themselves clash). 2026-10-29 s97 Done: automatch.cast_call_args casts word<->pointer args (TU callers of the target: 13b4add; draft calls to TU callee prototypes: 8a5a5c0). All six s96 drafts rescore MATCH; 5 integrated in fd85a7c, cmd_zenten_ck rejected in batch bisection by a sibling callee clash, then integrated alone (6518 INCLUDE_ASM). automatch 13 tests (4 new), matching, daemon OK; build byte-identical."
+ },
+ {
+  "id": "R74",
+  "order": 73,
+  "phase": "P2",
+  "title": "Paired vendor benchmark: Sol-low vs Opus-low, Terra vs Sonnet",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_daemon.py",
+   "docs/parallel-matching.md",
+   "docs/HISTORY.md (s94/s95 pool entries)"
+  ],
+  "description": "s95 compared Codex (unpinned; config default gpt-6.1-sol/low, logged as codex-default) with Claude Sonnet: Codex 9/12 MATCH at ~7x input tokens. Run two paired arms on the same frozen, value-ranked game-code target set (no LIB TUs), same attempts and prompts: (A) gpt-6.1-sol effort low vs claude-opus-5-5 --effort low; (B) GPT Terra (exact CLI model id UNVERIFIED, confirm before run) vs claude-sonnet (default effort, recorded). Prerequisite: add pinned backends (codex -m MODEL, claude --model/--effort) and log the effective model/effort per attempt. Fresh targets per arm or reset drafts so no arm inherits another's work. Needs explicit user approval of target count and Claude $ cap; Codex cost is ChatGPT-plan usage (unknown $).",
+  "done_when": "Both arms run on identical targets; report per backend: MATCH rate, integrated matches, calls, input/cache/output tokens, $ (or plan usage), wall time, matches/hour; effective model ids verified from CLI output; results in HISTORY and docs/parallel-matching.md routing notes.",
+  "note": "2026-10-29 s97: requested by user after confirming Codex default model is gpt-6.1-sol/low. Run after the R65 sweep releases the Match row. 2026-10-29 s97: Done. Same 12 targets/arm, 2 attempts, scratch-only try. A: gpt-6.1-sol 6/12 (371k in) vs claude-opus-5-5 low 3/12 ($0.57, 56k in). B: gpt-6.1-terra 9/12 (420k in) vs claude-sonnet-5-5 low 9/12 ($0.29, 40k in). Opus 5.5 needs Claude CLI >=2.1.280. Details HISTORY s97."
  }
 ];
