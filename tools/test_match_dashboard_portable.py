@@ -2,6 +2,7 @@
 """R45: both adapters emit validated contract 1.0 records through one interface."""
 import ast
 import json
+import subprocess
 from pathlib import Path
 import tempfile
 import threading
@@ -156,7 +157,9 @@ class PortableTests(unittest.TestCase):
                         self.assertEqual(json.load(response)['document']['project']['id'], 'lantern-shrine')
                     with urlopen(base + '/api/v1/targets?id=' + quote(TICK2, safe='')) as response:
                         self.assertEqual(json.load(response)['document']['target_id'], TICK2)
-                    for route in ('/api/status', '/api/target?name=tu/f', '/', '/api/v1/targets?id=',
+                    with urlopen(base + '/') as response:  # same page, contract mode (R46)
+                        self.assertIn(b'id="contractview"', response.read())
+                    for route in ('/api/status', '/api/target?name=tu/f', '/api/v1/targets?id=',
                                   '/api/v1/targets?id=' + 'x' * 1001):
                         with self.assertRaises(HTTPError) as caught:
                             urlopen(base + route)
@@ -175,6 +178,40 @@ class PortableTests(unittest.TestCase):
                 server.server_close()
                 thread.join()
 
+
+    def test_page_contract_mode_offline(self):
+        page = (TOOLS.parent / 'docs/matching-dashboard.html').read_text()
+        script = page.split('<script>', 1)[1].split('</script>', 1)[0]
+        # Regression: contract state must exist before the first showView() call reads it.
+        self.assertLess(script.index('let contractMode='), script.index('showView(currentView);'))
+        header = page.split('<header>', 1)[1].split('</header>', 1)[0]
+        for term in ('CVS2', 'CAPCOM', 'SNK', 'queue', 'INCLUDE_ASM'):
+            self.assertNotIn(term, header)  # CVS2 branding is set by the legacy renderer only
+        self.assertNotIn('CVS2', page.split('<title>', 1)[1].split('</title>', 1)[0])
+        helpers = script.split('const PANELS=', 1)[1].split('function enterContract', 1)[0]
+        harness = """
+const assert=require('assert'),KEY='k',esc=v=>String(v??'—'),timeHTML=t=>t;let cproject=null,cdoc,cerrors={},cgood={};
+const PANELS=""" + helpers + """
+const panel=(state,items)=>({state,items,reason:state==='available'?undefined:'why',provenance:{}});
+cdoc={panels:{progress:panel('available',[]),workers:panel('unsupported',null),runs:panel('unavailable',null),events:panel('unknown',null)}};
+cerrors={targets:'bad score',attempts:'bad id'};cgood={targets:panel('available',[{id:'x'}])};
+assert.equal(cpanel('progress').note,null);
+assert.match(cpanel('workers').note,/^Not provided by this project: why/);
+assert.match(cpanel('runs').note,/^Supported, but currently unavailable/);
+assert.match(cpanel('events').note,/^Not established/);
+assert.equal(cpanel('evidence').note,'Not declared by this project.');
+assert.match(cpanel('targets').note,/last good copy \\(stale\\)/);assert.equal(cpanel('targets').p.items[0].id,'x');
+assert.match(cpanel('attempts').note,/No earlier copy/);assert.equal(cpanel('attempts').p,null);
+assert.equal(qty({state:'available',value:0},'bytes'),'0 bytes');
+assert.equal(qty({state:'unknown',value:null,reason:'r'},'bytes'),'unknown (r)');
+const s=(kind,unit,direction,value)=>scoreText({kind,unit,direction,value:{state:'available',value}});
+assert.equal(s('similarity','percent','higher',97.5),'Similarity: 97.5% · higher is better');
+assert.equal(s('line_diff','lines','lower',0),'Line diff: 0 lines · lower is better');
+assert.equal(s('custom','instructions','none',3),'Custom score: 3 instructions · no preferred direction');
+assert.equal(srcClass('implemented'),'matched');assert.equal(flowClass('integrated'),'matched');assert.equal(flowClass('working'),'working');
+assert.equal(flowClass('parked'),'near');assert.equal(srcClass('assembly'),'asm');
+"""
+        subprocess.run(['node', '-e', harness], check=True, capture_output=True, text=True)
 
 if __name__ == '__main__':
     unittest.main()

@@ -348,7 +348,7 @@ const before=fills;pulse();assert.strictEqual(fills-before,1);reduced=true;pulse
         harness = """
 const assert=require('assert'),viewNames=['overview','targets','runs','notes'];
 const nodes={};for(const k of viewNames){nodes['tab-'+k]={setAttribute(n,v){this[n]=v;}};nodes['view-'+k]={};}
-const $=id=>nodes[id];let currentView='overview',state=true,persisted=0;
+const $=id=>nodes[id];let currentView='overview',state=true,persisted=0,contractMode=false;
 const persist=()=>persisted++,location={hash:'#overview'},history={replaceState(a,b,h){location.hash=h;}};
 """ + 'function resolveView' + resolve + 'function showView' + show + """
 assert.equal(resolveView('#runs','notes'),'runs');assert.equal(resolveView('','targets'),'targets');

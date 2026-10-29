@@ -77,30 +77,6 @@
     "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
    },
    {
-    "id": "R46",
-    "order": 47,
-    "phase": "P10",
-    "title": "Dashboard portability: render metrics and capabilities generically",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "R44",
-     "R45"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.md",
-     "tools/match_dashboard.py",
-     "tools/match_progress.py",
-     "tools/match_runs.py",
-     "tools/test_match_dashboard.py",
-     "docs/matching-dashboard.html"
-    ],
-    "description": "Render the common contract through the existing dashboard: project branding and scope labels come from data/configuration; progress and pace state their units and matching evidence; scores use supplied kind/direction/format. Hide unsupported panels with concise explanations where useful, distinguish unavailable from supported-but-empty, and retain unknowns. Use address ordering only where supported; provide source-unit grouping/list inspection when addresses are absent. Separate match colour/state from work overlays, retaining candidate/integrated distinctions. Preserve R39-R42 themes, AA contrast, non-colour alternatives, keyboard/TU inspection, stable polling/focus, bounded redraw, read-only behavior and CVS2 default launcher usability. Follow R43 endpoint compatibility policy.",
-    "done_when": "Browser acceptance on both CVS2 and the R45 fixture at desktop/narrow widths in light/dark covers project/scopes, function versus byte units, unknown values, distinct score meanings, hidden/empty capabilities, address-free navigation, target inspection, focus persistence and theme persistence. No CVS2 title/count/queue terminology leaks into the second project. Offline fixtures guard capability combinations and existing map/network/payload bounds; no information relies only on colour.",
-    "note": "2026-10-28: user requested dashboard reuse across decompilations. Scope is read-only local tooling; no game source changes, model calls, matching runs, installs or disc-derived fixtures. Work incrementally in this repository; defer a plugin framework or separate distribution until the second-project acceptance gate passes."
-   },
-   {
     "id": "R47",
     "order": 48,
     "phase": "P10",
@@ -222,6 +198,7 @@
    "R43",
    "R44",
    "R45",
+   "R46",
    "R48"
   ]
  },

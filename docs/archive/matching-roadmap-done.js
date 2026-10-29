@@ -778,6 +778,30 @@
   "note": "2026-10-28: user requested dashboard reuse across decompilations. Scope is read-only local tooling; no game source changes, model calls, matching runs, installs or disc-derived fixtures. Work incrementally in this repository; defer a plugin framework or separate distribution until the second-project acceptance gate passes. 2026-10-28: Done. Cvs2Adapter and new JsonAdapter (tools/match_dashboard_json.py) both expose contract_snapshot/contract_detail returning validate() output; CVS2 mapping in tools/match_dashboard_cvs2_contract.py validates on live data with no panel errors. Read-only GET /api/v1/snapshot and /api/v1/targets?id= added (503 ContractError with bounded message); legacy routes/page unchanged. CLI --snapshot --contract / --project-json FILE (serving a JSON project waits for R46 page). Hand-written invented fixture docs/matching-dashboard.second-project.json (bytes, arbitrary scopes, no addresses, non-line scores, zero vs unknown, unsupported/unknown/undeclared capabilities). Exporter guidance in the guide; no objdiff/decomp-toolkit export written or tested. 222 offline matching tests pass (new test_match_dashboard_portable.py); coverage --check, backlog check, diff check pass; INCLUDE_ASM 6546 unchanged."
  },
  {
+  "id": "R46",
+  "order": 47,
+  "phase": "P10",
+  "title": "Dashboard portability: render metrics and capabilities generically",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R44",
+   "R45"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.md",
+   "tools/match_dashboard.py",
+   "tools/match_progress.py",
+   "tools/match_runs.py",
+   "tools/test_match_dashboard.py",
+   "docs/matching-dashboard.html"
+  ],
+  "description": "Render the common contract through the existing dashboard: project branding and scope labels come from data/configuration; progress and pace state their units and matching evidence; scores use supplied kind/direction/format. Hide unsupported panels with concise explanations where useful, distinguish unavailable from supported-but-empty, and retain unknowns. Use address ordering only where supported; provide source-unit grouping/list inspection when addresses are absent. Separate match colour/state from work overlays, retaining candidate/integrated distinctions. Preserve R39-R42 themes, AA contrast, non-colour alternatives, keyboard/TU inspection, stable polling/focus, bounded redraw, read-only behavior and CVS2 default launcher usability. Follow R43 endpoint compatibility policy.",
+  "done_when": "Browser acceptance on both CVS2 and the R45 fixture at desktop/narrow widths in light/dark covers project/scopes, function versus byte units, unknown values, distinct score meanings, hidden/empty capabilities, address-free navigation, target inspection, focus persistence and theme persistence. No CVS2 title/count/queue terminology leaks into the second project. Offline fixtures guard capability combinations and existing map/network/payload bounds; no information relies only on colour.",
+  "note": "2026-10-28: user requested dashboard reuse across decompilations. Scope is read-only local tooling; no game source changes, model calls, matching runs, installs or disc-derived fixtures. Work incrementally in this repository; defer a plugin framework or separate distribution until the second-project acceptance gate passes. 2026-10-29: Done. Page has CVS2 mode (legacy routes, unchanged) and contract mode (any adapter without /api/status, or ?view=contract) rendering project header, scopes/metrics with units and percentage rules, targets grouped by source unit or address order, separate source/workflow badges, score kind/unit/direction/meaning, capability states incl. undeclared and rejected-with-last-good, activity and detail inspection; per-project stored search/selection. Static header neutral; CVS2 branding set by CVS2 renderer. --project-json FILE now serves (own control identity); readiness probes /. Browser acceptance on fixture and CVS2 contract view at desktop/375 px, light/dark; startup TDZ bug found and fixed with regression test. 223 offline matching tests pass; coverage --check, backlog check, diff check pass; INCLUDE_ASM 6546 unchanged. Not exercised in browser: live panel rejection (offline only), live OS theme switch, screen readers."
+ },
+ {
   "id": "R48",
   "order": 49,
   "phase": "P10",

@@ -34,7 +34,7 @@ class JsonAdapter:
     """Read-only; the export file is reread only when its size or mtime changes.
     The cache lives on the instance, so two projects never share parsed state."""
     name = 'json'
-    page = None  # generic rendering is R46
+    page = Path(__file__).resolve().parents[1] / 'docs/matching-dashboard.html'  # contract mode (R46)
 
     def __init__(self, path):
         self.path = Path(path).resolve()

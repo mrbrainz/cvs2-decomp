@@ -514,9 +514,9 @@ Both adapters now return contract 1.0 records through the same two methods,
   `{error: "ContractError", message}`; the message is validator text, at most
   300 characters, never a path.
 
-The legacy `/api/status` and `/api/target` routes and the page are unchanged; the
-page does not read v1 yet (R46). An adapter without a legacy method or page gets
-404 on that route.
+The legacy `/api/status` and `/api/target` routes are unchanged. An adapter
+without a legacy method gets 404 on that route (the page then uses contract mode,
+R46 below).
 
 **CVS2 mapping** (`tools/match_dashboard_cvs2_contract.py`, a pure function of the
 legacy payload): progress has `game` and `library` scopes with one function-count
@@ -541,8 +541,8 @@ python3 tools/match_dashboard.py --snapshot --contract            # CVS2, contra
 python3 tools/match_dashboard.py --snapshot --project-json FILE   # validate an export
 ```
 
-Serving a JSON project in the browser waits for the R46 page; `--contract` and
-`--project-json` work only with `--snapshot`.
+`--contract` works only with `--snapshot`; `--project-json FILE` without
+`--snapshot` serves that project (R46 below).
 
 **Second-project fixture** (`docs/matching-dashboard.second-project.json`) is
 hand-written and wholly invented ("Lantern Shrine", an imaginary handheld). It
@@ -568,6 +568,60 @@ through one interface, fixture properties, malformed exports (bounded errors,
 isolated panels, wrong version, mismatched detail), cross-project ID/cache
 isolation and reload, the import boundary and the v1 HTTP routes. 222 offline
 matching tests pass. The live CVS2 snapshot validates with no panel errors.
+
+## Contract mode in the page (R46)
+
+The page has two modes. **CVS2 mode** (default for this checkout) is the existing
+page on the legacy routes. **Contract mode** renders any contract 1.0 project from
+`/api/v1/snapshot` and `/api/v1/targets`. It starts when `/api/status` answers 404
+(an adapter with no legacy routes, such as a JSON export), or for CVS2 with
+`http://127.0.0.1:8765/?view=contract`. Serve a JSON export with:
+
+```sh
+python3 tools/match_dashboard.py --project-json FILE --open-browser
+```
+
+That instance has its own control identity (checkout plus export path), so it runs
+beside the CVS2 dashboard; add `--port 0` if 8765 is taken. The launcher readiness
+probe now requests `/`, which every adapter serves.
+
+Static page text is neutral ("Matching dashboard"); CVS2 branding is applied only
+by the CVS2 renderer, and contract mode takes name, platform, time zone and
+revision from the project record. Contract mode shows:
+
+- **Progress:** one card per scope with each metric's label, unit (functions or
+  bytes), value, total, meaning and source. A percentage appears only when both
+  numbers are known and the total is above zero; otherwise the card says why.
+- **Targets:** search and source-unit filter, address order when every target has
+  an address, otherwise grouped by source unit. Source state and workflow are
+  separate badges with text; scores state kind, value with unit and direction.
+  At most 500 rows are drawn, with a count of the rest.
+- **Inspection:** click or ↑/↓/Home/End then Enter; shows source unit, address and
+  size when given, source state, workflow, scores with meaning and tool, evidence,
+  attempts and events from the detail record.
+- **What this project provides:** every panel as available, available but empty,
+  not provided (unsupported), unavailable, not established (unknown) or not
+  declared. A panel rejected by the validator is named in the alert and shows its
+  last good copy marked stale, or says there is none.
+- **Activity:** newest 50 attempts, workers, runs, events and evidence records.
+
+Search, source-unit filter and selection are stored per project ID; theme,
+polling, pause and backoff are shared with CVS2 mode. No map or pace chart is drawn
+in contract mode: the contract has no address map or signed pace metric.
+
+Browser acceptance (2026-10-29, built-in Chromium pane, throwaway servers on
+loopback for the R45 fixture and for CVS2): fixture at desktop in light and dark
+and at 375 px light, CVS2 contract view at desktop and 375 px dark, CVS2 mode at
+desktop. Checked: project header and scopes, byte and function units, unknown
+and unavailable values, zero-of-zero scope, three score kinds with their meanings,
+unsupported/unknown/undeclared panels, grouping by source unit with a null unit,
+keyboard End/Enter inspection with focus moved to the detail, search focus kept
+across polls, search/selection/theme restored after reload, no horizontal page
+overflow at 375 px, no console errors in CVS2 mode. No CVS2 text appeared in the
+fixture's rendered page. Acceptance found and fixed a startup ordering error
+(contract state read before declaration), now guarded by a test. Not exercised in
+the browser: a panel rejected live by the validator (covered offline), a live OS
+theme switch, screen readers.
 
 ## Assisted manual acceptance (R48, 2026-10-28)
 

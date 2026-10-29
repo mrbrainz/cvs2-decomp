@@ -109,7 +109,7 @@ def open_when_ready(server, opener=webbrowser.open, timeout=10):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         try:
-            with urlopen(url + '/api/status', timeout=0.5) as response:
+            with urlopen(url + '/', timeout=0.5) as response:  # every adapter serves the page
                 if response.status == 200:
                     break
         except OSError:
@@ -124,9 +124,10 @@ def open_when_ready(server, opener=webbrowser.open, timeout=10):
         print(f'Browser could not open ({error}). Open {url} manually.', flush=True)
 
 
-def control_path(root=ROOT):
-    # Canonical checkout identity; short enough for macOS Unix socket paths.
-    identity = hashlib.sha256(str(root.resolve()).encode()).hexdigest()[:24]
+def control_path(root=ROOT, project=None):
+    # Canonical checkout (plus optional JSON export) identity; short enough for macOS Unix socket paths.
+    key = str(root.resolve()) + ('' if project is None else '\0' + str(Path(project).resolve()))
+    identity = hashlib.sha256(key.encode()).hexdigest()[:24]
     directory = Path('/tmp') / f'cvs2-dashboard-{os.getuid()}'
     directory.mkdir(mode=0o700, exist_ok=True)
     if directory.is_symlink() or directory.stat().st_uid != os.getuid() or directory.stat().st_mode & 0o077:
@@ -144,7 +145,9 @@ def control_request(path, command):
 
 
 def lifecycle(args):
-    path = control_path()
+    project = getattr(args, 'project_json', None)
+    path = control_path(ROOT, project)
+    adapter = JsonAdapter(project) if project else Cvs2Adapter()
     with open(str(path) + '.lock', 'a') as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -175,11 +178,11 @@ def lifecycle(args):
             print('Matching dashboard is stopped for this checkout.', flush=True)
             return
         try:
-            server = ThreadingHTTPServer(('127.0.0.1', args.port), handler())
+            server = ThreadingHTTPServer(('127.0.0.1', args.port), handler(ROOT, adapter))
         except OSError:
             if args.port == 0:
                 raise
-            server = ThreadingHTTPServer(('127.0.0.1', 0), handler())
+            server = ThreadingHTTPServer(('127.0.0.1', 0), handler(ROOT, adapter))
         server.daemon_threads = True
         url = f'http://127.0.0.1:{server.server_port}'
         address = str(path) + '.sock'
@@ -248,12 +251,12 @@ def main():
     parser.add_argument('--contract', action='store_true',
                         help='with --snapshot: print the validated contract 1.0 snapshot')
     parser.add_argument('--project-json', metavar='PATH',
-                        help='with --snapshot: validate a normalized-JSON project export (implies --contract)')
+                        help='serve (or with --snapshot, validate) a local normalized-JSON project export')
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:
         parser.error('port must be between 0 and 65535')
-    if (args.contract or args.project_json) and not args.snapshot:
-        parser.error('--contract and --project-json need --snapshot (serving them is R46)')
+    if args.contract and not args.snapshot:
+        parser.error('--contract needs --snapshot')
     if args.snapshot:
         adapter = JsonAdapter(args.project_json) if args.project_json else Cvs2Adapter()
         try:
