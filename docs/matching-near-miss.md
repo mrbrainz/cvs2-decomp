@@ -52,3 +52,17 @@ separate temporary assignments. The expression yields the required effect-number
 lifetime in v1 and current-byte load in a2. Verified entries: efct03_char_set
 0x17AF80, efct04_char_set 0x17B260, efct07_char_set 0x17B570.
 Commits a329f21 (+5) and 5a0c34c (+3); evidence try/s101_r70/.
+
+## R72 resolution (s102, 2026-10-29)
+
+All three command-check drafts matched and integrated: cmd_syoryu_ck
+0x1C3AD0, cmd_fire_hadou_ck 0x1C3B60, cmd_warp_CL_ck 0x1E2C30.
+Removing the inner failure `return 0;` immediately before `} return 0;`
+lets MWCC share the failure epilogue and removes the five-line normalized diff.
+The early button-check failure in cmd_warp_CL_ck stays intact.
+Existing automatch `drop_dup_ret` already supplies this rewrite; no new transform
+was needed. Command-shape regression tests cover success returns, the separate
+early guard, idempotence, and non-equivalent tails. All 17 automatch tests pass.
+A survey of submitted non-MATCH `cmd_*` drafts found only these three with this
+shape. Full-TU rescoring, executable byte equality and coverage passed; integrated
+in 2326830 (+3). Scratch evidence: try/s102_r72/. No CLI model calls were used.

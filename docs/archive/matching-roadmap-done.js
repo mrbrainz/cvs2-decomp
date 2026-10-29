@@ -1114,6 +1114,24 @@
   "note": "2026-10-29 s97: follow-up from R64 (docs/matching-near-miss.md). 2026-10-29 s101: all 8 integrated, a329f21 (+5 three-float aggregate copies) and 5a0c34c (+3 comparison assignment lifetimes). Full byte equality and coverage passed; 6446 -> 6438 INCLUDE_ASM. Findings with entry addresses in docs/matching-near-miss.md; no additional CLI model calls."
  },
  {
+  "id": "R72",
+  "order": 71,
+  "phase": "P2",
+  "title": "Near-miss family: cmd_*_ck extra return-0 path",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R64"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/matching-near-miss.md"
+  ],
+  "description": "pl00 cmd_fire_hadou_ck, cmd_syoryu_ck and pl0a cmd_warp_CL_ck drafts emit an extra `return 0` branch the target folds; fix the shared shape, then check other cmd_*_ck in INCLUDE_ASM.",
+  "done_when": "Three drafts matched; any reusable rule added to automatch transforms with a test.",
+  "note": "2026-10-29 s97: follow-up from R64 (docs/matching-near-miss.md). 2026-10-29 s102: all three integrated in 2326830, 6438 -> 6435 INCLUDE_ASM. Existing drop_dup_ret matched the shared failure-exit shape; added regression tests (17 automatch tests pass). Submitted cmd draft survey found no further applicable drafts. Full byte equality and coverage passed; no CLI model calls. Findings with addresses: docs/matching-near-miss.md."
+ },
+ {
   "id": "R74",
   "order": 73,
   "phase": "P2",
