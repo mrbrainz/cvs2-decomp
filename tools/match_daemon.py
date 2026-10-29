@@ -138,13 +138,53 @@ def codex_backend(model=None, effort='low', capture=None, timeout=600, config=No
     return call
 
 
+class LocalModelError(RuntimeError):
+    """The local model server is unreachable or replied with an error; the run stops."""
+
+
+def ollama_backend(model, temperature=0.2, num_ctx=16384, max_tokens=2048, timeout=900):
+    """R81: local Ollama (native /api/chat). Loopback only, cost 0, no cloud fallback.
+    OLLAMA_HOST may override the port; any non-loopback host is refused."""
+    import urllib.error
+    import urllib.parse
+    import urllib.request
+
+    def call(prompt, system):
+        host = os.environ.get('OLLAMA_HOST', '127.0.0.1:11434')
+        url = urllib.parse.urlsplit(host if '://' in host else 'http://' + host)
+        if url.hostname not in ('127.0.0.1', 'localhost', '::1'):
+            raise LocalModelError(f'OLLAMA_HOST {host!r} is not loopback; refusing a non-local model server')
+        body = json.dumps(dict(model=model, stream=False,
+                               options=dict(temperature=temperature, num_ctx=num_ctx, num_predict=max_tokens),
+                               messages=[dict(role='system', content=system), dict(role='user', content=prompt)]))
+        req = urllib.request.Request(f'http://{url.hostname}:{url.port or 11434}/api/chat', body.encode(),
+                                     {'Content-Type': 'application/json'})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                out = json.load(r)
+        except urllib.error.HTTPError as e:
+            raise LocalModelError(f'Ollama HTTP {e.code}: {e.read()[:200].decode(errors="replace")}') from e
+        except (urllib.error.URLError, OSError, ValueError) as e:
+            raise LocalModelError(f'Ollama unreachable at {url.hostname}:{url.port or 11434} ({e}); '
+                                  'start it with `ollama serve`') from e
+        if out.get('error') or not isinstance(out.get('message'), dict):
+            raise LocalModelError(f'Ollama error: {out.get("error") or "no message in reply"}')
+        return out['message'].get('content') or '', {
+            'tokens_in': out.get('prompt_eval_count'), 'tokens_out': out.get('eval_count'),
+            'cost_usd': 0.0, 'cache_read': None, 'model': out.get('model') or model}
+    return call
+
+
 BACKENDS = {'stub': stub_backend, 'codex': codex_backend(), 'claude-haiku': claude_backend('haiku'),
             'claude-sonnet': claude_backend('sonnet'), 'claude-opus': claude_backend('opus'),
             # R74 pinned backends: model and effort fixed, not taken from CLI config
             'codex-sol-low': codex_backend('gpt-6.1-sol', 'low'),
             'codex-terra-low': codex_backend('gpt-6.1-terra', 'low'),
             'claude-opus-5-5-low': claude_backend('claude-opus-5-5', 'low'),
-            'claude-sonnet-5-5-low': claude_backend('claude-sonnet-5-5', 'low')}
+            'claude-sonnet-5-5-low': claude_backend('claude-sonnet-5-5', 'low'),
+            # R81 local models (Ollama); pull them first, e.g. `ollama pull qwen2.5-coder:14b`
+            'local-qwen14b': ollama_backend('qwen2.5-coder:14b'),
+            'local-qwen32b': ollama_backend('qwen2.5-coder:32b')}
 
 
 # Explicit vendor identities; stub cannot authorize a paid fallback.
@@ -152,7 +192,8 @@ BACKEND_VENDORS = {'stub': 'stub', 'codex': 'openai',
                    'claude-haiku': 'anthropic', 'claude-sonnet': 'anthropic',
                    'claude-opus': 'anthropic',
                    'codex-sol-low': 'openai', 'codex-terra-low': 'openai',
-                   'claude-opus-5-5-low': 'anthropic', 'claude-sonnet-5-5-low': 'anthropic'}
+                   'claude-opus-5-5-low': 'anthropic', 'claude-sonnet-5-5-low': 'anthropic',
+                   'local-qwen14b': 'local', 'local-qwen32b': 'local'}
 
 
 class OpenAICapBlocked(Exception):
@@ -247,7 +288,9 @@ BACKEND_POLICY = {'stub': {'concurrency': 4, 'cost_weight': 0},
                   'codex-sol-low': {'concurrency': 1, 'cost_weight': 2},
                   'codex-terra-low': {'concurrency': 1, 'cost_weight': 2},
                   'claude-sonnet-5-5-low': {'concurrency': 1, 'cost_weight': 5},
-                  'claude-opus-5-5-low': {'concurrency': 1, 'cost_weight': 10}}
+                  'claude-opus-5-5-low': {'concurrency': 1, 'cost_weight': 10},
+                  'local-qwen14b': {'concurrency': 1, 'cost_weight': 0},  # one GPU model at a time
+                  'local-qwen32b': {'concurrency': 1, 'cost_weight': 0}}
 
 
 # R10 policy: opt-in, bounded, no automatic escalation to a stronger backend.

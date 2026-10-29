@@ -1119,5 +1119,69 @@ class TelemetryConsistencyTest(unittest.TestCase):
         self.assertEqual(kinds.count('park'), 1)
 
 
+class OllamaBackendTest(unittest.TestCase):
+    """R81: local Ollama backend against a fake loopback server; no real model."""
+
+    def serve(self, status=200, body=None):
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        seen = []
+
+        class H(BaseHTTPRequestHandler):
+            def do_POST(self):
+                seen.append((self.path, json.loads(self.rfile.read(int(self.headers['Content-Length'])))))
+                data = json.dumps(body if body is not None else {}).encode()
+                self.send_response(status)
+                self.send_header('Content-Length', str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def log_message(self, *a):
+                pass
+        srv = ThreadingHTTPServer(('127.0.0.1', 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.shutdown)
+        return f'127.0.0.1:{srv.server_address[1]}', seen
+
+    def test_reply_usage_and_request(self):
+        host, seen = self.serve(body=dict(model='qwen2.5-coder:14b', message=dict(content='```c\nint f(void) {}\n```'),
+                                          prompt_eval_count=1427, eval_count=283))
+        with patch.dict(os.environ, {'OLLAMA_HOST': host}):
+            reply, u = d.ollama_backend('qwen2.5-coder:14b')('PROMPT', 'SYSTEM')
+        self.assertIn('int f(void)', reply)
+        self.assertEqual((u['tokens_in'], u['tokens_out'], u['cost_usd'], u['model']), (1427, 283, 0.0, 'qwen2.5-coder:14b'))
+        path, req = seen[0]
+        self.assertEqual(path, '/api/chat')
+        self.assertEqual([m_['role'] for m_ in req['messages']], ['system', 'user'])
+        self.assertFalse(req['stream'])
+
+    def test_server_down_and_errors_raise(self):
+        import socket
+        sock = socket.socket()
+        sock.bind(('127.0.0.1', 0))
+        port = sock.getsockname()[1]
+        sock.close()  # nothing listens here now
+        with patch.dict(os.environ, {'OLLAMA_HOST': f'127.0.0.1:{port}'}):
+            with self.assertRaisesRegex(d.LocalModelError, 'ollama serve'):
+                d.ollama_backend('m', timeout=5)('p', 's')
+        host, _ = self.serve(status=404, body=dict(error='model not found'))
+        with patch.dict(os.environ, {'OLLAMA_HOST': host}):
+            with self.assertRaisesRegex(d.LocalModelError, 'HTTP 404'):
+                d.ollama_backend('m')('p', 's')
+        host, _ = self.serve(body=dict(error='out of memory'))
+        with patch.dict(os.environ, {'OLLAMA_HOST': host}):
+            with self.assertRaisesRegex(d.LocalModelError, 'out of memory'):
+                d.ollama_backend('m')('p', 's')
+
+    def test_refuses_non_loopback_host(self):
+        with patch.dict(os.environ, {'OLLAMA_HOST': 'http://10.0.0.5:11434'}):
+            with self.assertRaisesRegex(d.LocalModelError, 'not loopback'):
+                d.ollama_backend('m')('p', 's')
+
+    def test_registered_as_free_local_vendor(self):
+        for name in ('local-qwen14b', 'local-qwen32b'):
+            self.assertEqual(d.BACKEND_VENDORS[name], 'local')
+            self.assertEqual(d.BACKEND_POLICY[name], {'concurrency': 1, 'cost_weight': 0})
+
+
 if __name__ == '__main__':
     unittest.main()
