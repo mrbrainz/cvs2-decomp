@@ -43,35 +43,7 @@
     "name": "Data and asset tools"
    }
   ],
-  "activities": [
-   {
-    "id": "TD-094",
-    "order": 94,
-    "phase": "B2",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "TD-089",
-     "TD-091",
-     "TD-092"
-    ],
-    "row": "Match: Matching / automatch; Docs/Backlog only while editing their files",
-    "read": [
-     "CONTEXT.md",
-     "docs/parallel-matching.md",
-     "docs/matching-attempts.md",
-     "tools/match_daemon.py",
-     "tools/automatch.py",
-     "docs/scratch-lifecycle.md"
-    ],
-    "title": "Migrate legacy scratch material and promote durable work",
-    "description": "Inventory old session files and experiment trees; group known completed work into legacy run directories with summaries and an old-to-new path map. Preserve uncertain files and live canonical paths. Update active consumers/docs or provide compatibility for moved references. Review useful scratch scripts for promotion into tools/ and verified findings into docs; proposed follow-ups belong in the appropriate backlog.",
-    "done_when": "Migration previews exact moves, avoids active runs, and verifies references after execution. Useful scripts/findings are tracked without disc-derived payloads. Historical evidence remains discoverable by original path; unknown artifacts are retained. Archiving is reported as organization, not disk reclamation; deletion remains a separately approved GC action.",
-    "note": "Partly done. 2026-10-29 s98: tested explicit log migration preview/apply with identity/hash/liveness checks, path map and compatibility symlinks. Reviewed completed s90c_ninja.log and s90f_matching.log migrated to try/legacy/20261029-172111_legacy-s90-validation_u_9u0bwm; old paths and hashes verified. Promoted reusable survey to tools/matching_survey.py and updated NOTES; real survey succeeds. Unknown historical files retained. Broader historical classification/migration and review of other scratch scripts remain; migration alone reclaims no bytes.",
-    "category": "Scratch lifecycle / Disk usage",
-    "origin": "User request 2026-10-29: structure try/ and assess garbage collection"
-   }
-  ],
+  "activities": [],
   "completed_ids": [
    "TD-001",
    "TD-002",
@@ -166,6 +138,7 @@
    "TD-091",
    "TD-092",
    "TD-093",
+   "TD-094",
    "TD-095",
    "TD-096",
    "TD-097",

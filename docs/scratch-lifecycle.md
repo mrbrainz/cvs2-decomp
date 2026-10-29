@@ -132,3 +132,45 @@ as completed validation output, under
 resolve to identical contents. Other unknown historical material is retained.
 The reusable heuristic survey was promoted to `tools/matching_survey.py`; its
 original scratch copy remains intact. NOTES now refers to the tracked tool.
+
+### TD-094 legacy review (2026-10-29)
+
+The broader review inventoried every existing scratch entry (36,814) and
+classified top-level material before moving anything. Local evidence lives in
+`try/reports/td094/`: `before.json`, `classification.json`, `script-review.json`,
+three `*-plan.json` previews, three `*-applied.json` results and `preservation.json`.
+The structural inventory covers all 157 top-level Python scripts; selected
+reusable helpers and experiment harnesses received source review. Unknown files
+and experiment trees were retained, not inferred complete from their age.
+
+68 reviewed logs ending in completed build/apply or unittest output were grouped
+into these legacy runs (in addition to the earlier two-log pilot):
+
+| Group | Logs | Directory under `try/legacy/` |
+|---|---:|---|
+| General validation | 12 | `20261029-232541_legacy-other-validation_8wpkw7k8` |
+| s58–s60 validation | 13 | `20261029-232641_legacy-s58-s60-validation_obeb15uq` |
+| s90 validation | 43 | `20261029-232741_legacy-s90-validation_ea2zzw3a` |
+
+Each run has a human-readable summary, manifest, hash-bearing path map and
+relative symlinks at every original path. Preview and apply both checked matching
+liveness; an active local Qwen attempt initially delayed this work. The final
+preservation comparison passed for all 36,814 original entries: 26,458 unmoved
+regular-file hashes, 68 migrated hashes and original-path resolutions, four
+pre-existing symlinks and 10,284 retained directories. Canonical queue/draft
+paths and uncertain artifacts remain unchanged. This is organization only:
+zero bytes reclaimed, no garbage collection or deletion performed.
+
+| Reviewed helper/material | Disposition |
+|---|---|
+| `try/survey.py` | Original retained; already promoted to `tools/matching_survey.py`. Heuristic assembly counts, not semantic evidence. |
+| `try/fd_diff.py` | Original retained; promoted to `tools/framedata_diff.py` with importable comparison and CLI, tests for added/removed/changed moves and export-order independence. |
+| `try/am_bulk.py` | Already Git-tracked; retained as the existing legacy bulk-transform utility. No new supported entry point created. |
+| `try/port_agg.py`, `try/scan_clay_nested.py`, `try/ctx2_audit.py` | Environment-specific pickle/asset/ELF experiments retained; their output is not promoted as verified findings. |
+| `try/s90h_prepare.py`, `try/s90k_prepare.py` | Fixed acceptance/benchmark harnesses retained with historical evidence; existing documented results remain the durable record. |
+
+Compare frame-data exports with
+`python3 tools/framedata_diff.py BEFORE.json AFTER.json`. It reports move counts,
+changed move keys, timing summaries and changed field names, including non-timing
+fields. It needs JSON exports only, writes nothing, and matched the old CLI on
+a timing-change fixture. No disc-derived payload was added to Git.

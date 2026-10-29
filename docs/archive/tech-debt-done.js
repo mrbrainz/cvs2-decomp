@@ -1527,6 +1527,33 @@
   "origin": "User request 2026-10-29: structure try/ and assess garbage collection"
  },
  {
+  "id": "TD-094",
+  "order": 94,
+  "phase": "B2",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "TD-089",
+   "TD-091",
+   "TD-092"
+  ],
+  "row": "Match: Matching / automatch; Docs/Backlog only while editing their files",
+  "read": [
+   "CONTEXT.md",
+   "docs/parallel-matching.md",
+   "docs/matching-attempts.md",
+   "tools/match_daemon.py",
+   "tools/automatch.py",
+   "docs/scratch-lifecycle.md"
+  ],
+  "title": "Migrate legacy scratch material and promote durable work",
+  "description": "Inventory old session files and experiment trees; group known completed work into legacy run directories with summaries and an old-to-new path map. Preserve uncertain files and live canonical paths. Update active consumers/docs or provide compatibility for moved references. Review useful scratch scripts for promotion into tools/ and verified findings into docs; proposed follow-ups belong in the appropriate backlog.",
+  "done_when": "Migration previews exact moves, avoids active runs, and verifies references after execution. Useful scripts/findings are tracked without disc-derived payloads. Historical evidence remains discoverable by original path; unknown artifacts are retained. Archiving is reported as organization, not disk reclamation; deletion remains a separately approved GC action.",
+  "note": "Done 2026-10-29 (c8e9332). Inventoried 36,814 scratch entries and structurally reviewed 157 top-level scripts; unknown files/experiment trees retained. Previewed then migrated 68 completed validation logs in three legacy runs with summaries, hash-bearing path maps and compatibility symlinks; all original entries passed preservation checks (26,458 unmoved regular files, 68 migrated, 4 original symlinks, 10,284 directories). Original revisions UNVERIFIED. Promoted try/fd_diff.py to tools/framedata_diff.py; original retained, survey promotion and already tracked am_bulk reviewed. 14 scratch and 3 frame-data tests pass, legacy/new CLI parity, ELF byte equality and coverage pass. No disc-derived payloads tracked, no deletion, zero bytes reclaimed. Local evidence try/reports/td094; durable review docs/scratch-lifecycle.md. Actual checkout INCLUDE_ASM 6414 unchanged (supplied 6415 handoff stale).",
+  "category": "Scratch lifecycle / Disk usage",
+  "origin": "User request 2026-10-29: structure try/ and assess garbage collection"
+ },
+ {
   "id": "TD-095",
   "order": 95,
   "phase": "B3",
