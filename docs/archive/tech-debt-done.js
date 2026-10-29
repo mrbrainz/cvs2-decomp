@@ -1167,5 +1167,24 @@
   "category": "Scratch lifecycle / Disk usage",
   "origin": "User request 2026-10-29: structure try/ and assess garbage collection",
   "note": "2026-10-29 s98: content-addressed immutable header store keyed by preprocessed contents/parser sources/interpreter/flags; serialized mutable m2c sidecars, per-context retained references, no hardlinks, private store for bounded workers. Invalidation/concurrency/reachability tests pass. Two real isolated ioctl runs both MATCH using one parsed cache (466944 allocated bytes), avoiding one duplicate allocation. Old copies can only be reclaimed through approved GC; v3 plan pending approval."
+ },
+ {
+  "id": "TD-095",
+  "order": 95,
+  "phase": "B3",
+  "title": "Backlog save command in tools/backlog.mjs",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Backlog: Board and ticket data",
+  "read": [
+   "tools/backlog.mjs",
+   "docs/backlog-workflow.md"
+  ],
+  "description": "Add `node tools/backlog.mjs save` that reads one edit from stdin (backlog key, base file hash, and a ticket create/update or a column/order change) and writes it with the same serializer sync uses, so backlog.mjs stays the only backlog writer. Apply the existing duplicate-ID and missing-dependency checks before writing. Refuse with a distinct error when the file hash differs from the base hash (changed on disk since the board loaded it). Moving a ticket to Done or Won't fix leaves archiving to sync.",
+  "done_when": "save creates, edits, moves and reorders tickets; output matches the sync serializer format; invalid IDs/dependencies and stale base hashes are rejected without writing; `node tools/backlog.mjs check` passes after a save followed by sync; tests cover each case.",
+  "category": "Backlog / Editable board",
+  "origin": "User request 2026-10-29: edit, move and reprioritise backlog cards from the board, served by the existing dashboard server (no second server)",
+  "note": "2026-10-29: added `save` (upsert/reorder) to tools/backlog.mjs, sharing the sync serializer and duplicate-ID/missing-dependency validation; stale base exits 3, invalid edit exits 2, neither writes. tools/test_backlog.mjs: 6/6 pass on temp copies (edit, create, reorder, stale, 9 invalid cases, Done+sync+check). sync on the checkout produced no diff. Closed using save itself. Board/server use is TD-096/TD-097."
  }
 ];

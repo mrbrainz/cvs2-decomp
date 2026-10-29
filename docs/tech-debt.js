@@ -333,24 +333,6 @@
     "note": "2026-10-29 s98: tested explicit log migration preview/apply with identity/hash/liveness checks, path map and compatibility symlinks. Reviewed completed s90c_ninja.log and s90f_matching.log migrated to try/legacy/20261029-172111_legacy-s90-validation_u_9u0bwm; old paths and hashes verified. Promoted reusable survey to tools/matching_survey.py and updated NOTES; real survey succeeds. Unknown historical files retained. Broader historical classification/migration and review of other scratch scripts remain; migration alone reclaims no bytes."
    },
    {
-    "id": "TD-095",
-    "order": 95,
-    "phase": "B3",
-    "title": "Backlog save command in tools/backlog.mjs",
-    "size": "S",
-    "status": "Open",
-    "depends": [],
-    "row": "Backlog: Board and ticket data",
-    "read": [
-     "tools/backlog.mjs",
-     "docs/backlog-workflow.md"
-    ],
-    "description": "Add `node tools/backlog.mjs save` that reads one edit from stdin (backlog key, base file hash, and a ticket create/update or a column/order change) and writes it with the same serializer sync uses, so backlog.mjs stays the only backlog writer. Apply the existing duplicate-ID and missing-dependency checks before writing. Refuse with a distinct error when the file hash differs from the base hash (changed on disk since the board loaded it). Moving a ticket to Done or Won't fix leaves archiving to sync.",
-    "done_when": "save creates, edits, moves and reorders tickets; output matches the sync serializer format; invalid IDs/dependencies and stale base hashes are rejected without writing; `node tools/backlog.mjs check` passes after a save followed by sync; tests cover each case.",
-    "category": "Backlog / Editable board",
-    "origin": "User request 2026-10-29: edit, move and reprioritise backlog cards from the board, served by the existing dashboard server (no second server)"
-   },
-   {
     "id": "TD-096",
     "order": 96,
     "phase": "B3",
@@ -467,7 +449,8 @@
    "TD-090",
    "TD-091",
    "TD-092",
-   "TD-093"
+   "TD-093",
+   "TD-095"
   ]
  },
  "archive": "archive/tech-debt-done.js"

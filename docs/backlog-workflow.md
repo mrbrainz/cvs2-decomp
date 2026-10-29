@@ -6,6 +6,7 @@ Start with CONTEXT.md, then only the relevant active backlog. Do not load comple
 
 - `node tools/backlog.mjs list` lists all active tickets concisely; add `matching`, `tech-debt`, `port` or `research` to narrow it.
 - `node tools/backlog.mjs show R15` prints one full ticket, including archived tickets.
+- `node tools/backlog.mjs save < edit.json` applies one board edit: `{"backlog","base","op":"upsert","item":{"id",...}}` merges fields into a ticket or creates it (needs a title; defaults to the first column and the next order), and `{"backlog","base","op":"reorder","ids":[...]}` gives the listed tickets their own order values in list order. `base` is the sha256 of the active file as loaded. It prints `{"ok":true,"hash"}`; a stale base exits 3 and an invalid edit (unknown status/phase, duplicate ID, missing dependency) exits 2, both without writing. Archiving still needs `sync`. Tests: `node --test tools/test_backlog.mjs`.
 - Select the lowest-order Ready item whose dependencies are Done, then check its ownership row in CONTEXT.md. The list command reports dependencies, not ownership availability.
 - Active backlog `completed_ids` arrays resolve Done dependencies without reading archives. Closed Won't fix tickets are archived but do not count as Done.
 - Read only the selected ticket's references. Historical context is optional, retrieved by ID or date.
