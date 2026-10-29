@@ -175,7 +175,7 @@ s32 com_s_harite(s32);
 s32 com_s_hyaku(PLW *arg0);
 void pl06_special_ck();
 void pl06_special_ck(s32 arg0) {
-    if ((com_o_musou(arg0) == 0) && (com_f_icyou(arg0) == 0) && (com_o_icyou(arg0) == 0) && (com_f_zutuki(arg0) == 0) && (com_s_hyaku((PLW *) arg0) == 0) && (com_s_harite(arg0) == 0) && (com_cyouhatu(arg0) == 0)) {
+    if ((com_o_musou((PLW *) arg0) == 0) && (com_f_icyou(arg0) == 0) && (com_o_icyou(arg0) == 0) && (com_f_zutuki(arg0) == 0) && (com_s_hyaku((PLW *) arg0) == 0) && (com_s_harite(arg0) == 0) && (com_cyouhatu(arg0) == 0)) {
         cmd_gc06_ck(arg0);
     }
 }

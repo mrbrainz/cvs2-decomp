@@ -470,7 +470,7 @@ s32 com_provoke(s32);
 s32 com_spin_k(PLW *arg0);
 void pl02_special_ck();
 void pl02_special_ck(s32 arg0) {
-    if ((com_houyoku(arg0) == 0) && (com_kikous(arg0) == 0) && (com_kikou(arg0) == 0) && (com_spin_k((PLW *) arg0) == 0) && (com_hyaku(arg0) == 0) && (com_provoke(arg0) == 0)) {
+    if ((com_houyoku((PLW *) arg0) == 0) && (com_kikous(arg0) == 0) && (com_kikou(arg0) == 0) && (com_spin_k((PLW *) arg0) == 0) && (com_hyaku(arg0) == 0) && (com_provoke(arg0) == 0)) {
         cmd_gc02_ck(arg0);
     }
 }

@@ -450,7 +450,7 @@ s32 cmd_sp_syoryu_ck(s32 arg0);
 s32 cmd_syoryu_ck(s32);
 void pl00_special_ck();
 void pl00_special_ck(s32 arg0) {
-    if ((cmd_sp_senpu_ck(arg0) == 0) && (cmd_sp_syoryu_ck(arg0) == 0) && (cmd_sp_hadou_ck(arg0) == 0) && (cmd_syoryu_ck(arg0) == 0) && (cmd_fire_hadou_ck(arg0) == 0) && (cmd_hadou_ck(arg0) == 0) && (cmd_senpu_ck(arg0) == 0) && (cmd_provoke_ck(arg0) == 0)) {
+    if ((cmd_sp_senpu_ck((PLW *) arg0) == 0) && (cmd_sp_syoryu_ck(arg0) == 0) && (cmd_sp_hadou_ck(arg0) == 0) && (cmd_syoryu_ck(arg0) == 0) && (cmd_fire_hadou_ck(arg0) == 0) && (cmd_hadou_ck(arg0) == 0) && (cmd_senpu_ck(arg0) == 0) && (cmd_provoke_ck(arg0) == 0)) {
         cmd_gc00_ck(arg0);
     }
 }
