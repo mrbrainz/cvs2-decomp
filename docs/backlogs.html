@@ -69,6 +69,9 @@ dialog .actions { grid-column:span 4; display:flex; justify-content:flex-end; ga
   <label>Depends on (comma-separated IDs)<input name="depends"></label>
   <label>Ownership row<input name="row"></label>
   <label>Read first (one per line)<textarea name="read"></textarea></label>
+  <label>Category<input name="category"></label>
+  <label>Origin<input name="origin"></label>
+  <label>Note<textarea name="note"></textarea></label>
   <div class="actions"><span id="edit-error" class="meta" role="alert"></span><button value="cancel" formnovalidate>Cancel</button><button value="save" id="edit-save">Save</button></div>
 </form></dialog>
 <div class="board" id="board"></div>
@@ -128,8 +131,9 @@ function render(d) {
   };
 }
 
-const EXTRA = [["row","Ownership row"],["read","Read first"],["category","Category"],["value_gain","Value gain"],["severity","Raised as"],["origin","Origin"],["note","Status note"],["notes","Completion notes"]];
-const extra = a => EXTRA.filter(([k]) => a[k]).map(([k,l]) => `<p><b>${l}:</b> ${esc(a[k])}</p>`).join("");
+// Same fields on every board (TD-098 schema; see docs/backlog-workflow.md).
+const EXTRA = [["row","Ownership row"],["read","Read first"],["category","Category"],["origin","Origin"],["note","Note"]];
+const extra = a => EXTRA.filter(([k]) => a[k] && a[k].length).map(([k,l]) => `<p><b>${l}:</b> ${esc(Array.isArray(a[k]) ? a[k].join(", ") : a[k])}</p>`).join("");
 
 const BACKLOGS = window.BACKLOGS || {};
 function show(key) {
@@ -205,6 +209,7 @@ async function apply(key, edits) {
   } catch (error) { setStatus(error.message, true); return false; }
 }
 
+const TEXT_FIELDS = ["id", "status", "phase", "size", "title", "description", "done_when", "row", "note", "category", "origin"];
 function openEditor(id) {
   const key = currentKey(), d = BACKLOGS[key].data, form = document.getElementById("edit-form");
   const item = id ? d.activities.find(a => a.id === id) : null;
@@ -214,9 +219,9 @@ function openEditor(id) {
   options("phase", d.phases.map(p => p.id), d.phases.map(p => `${p.id} ${p.name}`));
   options("size", Object.keys(d.sizes));
   const a = item || {id: nextId(key), status: d.columns[0], phase: d.phases[0].id, size: Object.keys(d.sizes)[0]};
-  for (const name of ["id", "status", "phase", "size", "title", "description", "done_when", "row"]) form[name].value = a[name] ?? "";
+  for (const name of TEXT_FIELDS) form[name].value = a[name] ?? "";
   form.depends.value = (a.depends || []).join(", ");
-  form.read.value = Array.isArray(a.read) ? a.read.join("\n") : (a.read ?? "");
+  form.read.value = (a.read || []).join("\n");
   form.id.readOnly = !!item;
   document.getElementById("edit-error").textContent = "";
   document.getElementById("editor").showModal();
@@ -233,12 +238,13 @@ document.getElementById("edit-form").addEventListener("submit", async e => {
   if (e.submitter?.value !== "save") return;
   e.preventDefault();
   const form = e.target, {key, item} = editing, fields = {};
-  for (const name of ["id", "status", "phase", "size", "title", "description", "done_when", "row"]) fields[name] = form[name].value.trim();
+  for (const name of TEXT_FIELDS) fields[name] = form[name].value.trim();
   fields.depends = form.depends.value.split(/[\s,]+/).filter(Boolean);
-  const read = form.read.value.split("\n").map(s => s.trim()).filter(Boolean);
-  fields.read = Array.isArray(item?.read) || (!item && read.length > 1) ? read : read.join(" ");
+  fields.read = form.read.value.split("\n").map(s => s.trim()).filter(Boolean);
+  // Optional fields are left out rather than saved empty.
+  for (const name of ["note", "category", "origin"]) if (!fields[name] && !item?.[name]) delete fields[name];
   // Send only changed fields so untouched keys keep their exact on-disk form.
-  const edit = item ? Object.fromEntries(Object.entries(fields).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(item[k] ?? (k === "depends" ? [] : "")))) : fields;
+  const edit = item ? Object.fromEntries(Object.entries(fields).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(item[k] ?? ""))) : fields;
   if (item && Object.keys(edit).length === 0) { document.getElementById("editor").close(); return; }
   edit.id = fields.id;
   document.getElementById("edit-save").disabled = true;

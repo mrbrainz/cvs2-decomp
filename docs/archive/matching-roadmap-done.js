@@ -4,10 +4,12 @@
   "id": "R01",
   "order": 1,
   "phase": "P1",
-  "title": "Attempt log schema",
   "size": "S",
   "status": "Done",
   "depends": [],
+  "row": "",
+  "read": [],
+  "title": "Attempt log schema",
   "description": "Define try/matching/attempts.jsonl: target, tier, model, tokens in/out, wall time, diff before/after, outcome, evidence, limitations (UNVERIFIED notes).",
   "done_when": "Schema documented; matching.py run appends one record per scored attempt."
  },
@@ -15,12 +17,14 @@
   "id": "R02",
   "order": 2,
   "phase": "P1",
-  "title": "Failure classifier",
   "size": "M",
   "status": "Done",
   "depends": [
    "R01"
   ],
+  "row": "",
+  "read": [],
+  "title": "Failure classifier",
   "description": "Classify every remaining INCLUDE_ASM from existing automatch/queue evidence: regalloc, ordering, struct/type, m2c fail, compile error, SDK/asm-only, parked-hard. Result 2026-10-28: untried 2509, diff≤5 305, diff 6-30 1912, diff>30 972, compile 254, m2c 29, excluded 568, queue 12. Finer causes not derivable from register (UNVERIFIED).",
   "done_when": "Each unmatched function has a class + reason code; summary counts per class."
  },
@@ -28,12 +32,14 @@
   "id": "R03",
   "order": 3,
   "phase": "P1",
-  "title": "Value-per-token ordering (+follow-up)",
   "size": "S",
   "status": "Done",
   "depends": [
    "R02"
   ],
+  "row": "",
+  "read": [],
+  "title": "Value-per-token ordering (+follow-up)",
   "description": "Score targets by size, best diff, TU completion and similarity to recent matches; group function families into batches. Weights are judgement (UNVERIFIED) until R15. Follow-up (decomp.wtf): boost targets whose match covers several duplicates (needs R25) and TUs with few INCLUDE_ASM left so whole files finish. Follow-up done: rank multiplies by (1 + unmatched exact twins), x3 with a matched twin, one target per twin group.",
   "done_when": "seed --order value produces a ranked, family-grouped queue."
  },
@@ -41,12 +47,14 @@
   "id": "R04",
   "order": 4,
   "phase": "P2",
-  "title": "Target bundle builder (+follow-up)",
   "size": "M",
   "status": "Done",
   "depends": [
    "R01"
   ],
+  "row": "",
+  "read": [],
+  "title": "Target bundle builder (+follow-up)",
   "description": "One call returns asm, m2c draft, relevant declarations, compiler-quirk notes and last best diff, capped at ~2k tokens. Measured 50-700 tokens on 20 ranked targets. Also excludes CRI ADX TUs (427 fns) per CONTEXT. Follow-up (decomp.wtf): put diff first, led by a one-line cause summary (e.g. regalloc swap s0/s1, missing sll, branch order); include closest matched look-alike C (needs R25). Follow-up done: diff first with heuristic 'Likely cause' line; matched exact twin / look-alike C appended.",
   "done_when": "matching.py bundle TU/FN prints a bounded prompt bundle; size tested on 20 targets."
  },
@@ -54,12 +62,14 @@
   "id": "R05",
   "order": 5,
   "phase": "P2",
-  "title": "C-only score loop (+follow-up)",
   "size": "M",
   "status": "Done",
   "depends": [
    "R04"
   ],
+  "row": "",
+  "read": [],
+  "title": "C-only score loop (+follow-up)",
   "description": "Daemon sends bundle to a model, receives C only, compiles in scratch, scores, returns first ~20 differing instructions; repeats to an attempt cap. tools/match_daemon.py try; stub verified on 5 targets, real backend verified under R06. Follow-up (decomp.wtf): enforce C-only - reject inline asm in replies. Follow-up: a non-improving retry currently resends the identical best-draft prompt; include the failed attempt and its score so retries differ. Follow-ups done: replies without a ```c block or with inline asm/INCLUDE_ASM are rejected; non-improving retries append the failed attempt's score + diff head.",
   "done_when": "Loop runs with a stub model and with one real backend on 5 targets."
  },
@@ -67,12 +77,14 @@
   "id": "R06",
   "order": 6,
   "phase": "P2",
-  "title": "Claude headless backend",
   "size": "S",
   "status": "Done",
   "depends": [
    "R05"
   ],
+  "row": "",
+  "read": [],
+  "title": "Claude headless backend",
   "description": "claude -p --setting-sources '' --output-format json; capture usage per call; stable system prefix for prompt caching. Verified: haiku --effort low ~0.7k in / 1-5k out, $0.006-0.025 per attempt (default effort used 13k out). Cache reads 0: system prefix below cache minimum, revisit with lessons (R12).",
   "done_when": "Backend returns C + token usage; cache hits visible in usage."
  },
@@ -80,12 +92,14 @@
   "id": "R07",
   "order": 7,
   "phase": "P2",
-  "title": "Codex headless backend",
   "size": "S",
   "status": "Done",
   "depends": [
    "R05"
   ],
+  "row": "",
+  "read": [],
+  "title": "Codex headless backend",
   "description": "codex exec (or OpenAI API) backend with the same interface and usage/cost capture. Done 2026-10-28: codex-cli 0.165.0, ChatGPT auth (no $ cost; cost_usd null). ~16.7k in (13k cached base prompt), 0.1-0.8k out, 9-25 s/attempt at effort low.",
   "done_when": "Same 5 targets run through Codex backend with cost recorded."
  },
@@ -93,12 +107,14 @@
   "id": "R08",
   "order": 8,
   "phase": "P2",
-  "title": "Unattended integration",
   "size": "M",
   "status": "Done",
   "depends": [
    "R05"
   ],
+  "row": "",
+  "read": [],
+  "title": "Unattended integration",
   "description": "Daemon takes the lock, applies the candidate, runs ninja + check.py + coverage --check, commits on success, rolls back on failure. No model involved. (decomp.wtf) Reject any write outside src/*.c and allowed headers; auto-revert a header/struct change that breaks an already-matched function. Full-ELF byte check stays the gate. Done 2026-10-28: match_daemon.py run (claim -> attempt_loop -> matching.py run --draft -> integrate -> git commit src/TU.c -> finish); --row-owner lets the Match row holder run it (MATCH_ROW_OWNER). integrate writes only the target TU, so no header writes. Accepted: d5d5691 tex_select_sub (haiku, $0.058). Non-MATCH es_read7 left submitted, tree clean.",
   "done_when": "One end-to-end accepted match committed by the daemon; failed candidate leaves tree clean."
  },
@@ -106,12 +122,14 @@
   "id": "R25",
   "order": 9,
   "phase": "P3",
-  "title": "Twin and look-alike reuse",
   "size": "M",
   "status": "Done",
   "depends": [
    "R04"
   ],
+  "row": "",
+  "read": [],
+  "title": "Twin and look-alike reuse",
   "description": "(decomp.wtf idea) Hash each function's normalized asm (registers, addresses, immediates masked). Exact twins of matched functions get the matched C with symbols swapped and go straight to verify (cmpfn + full ELF), no model call. Near twins seed the R04 bundle with the closest matched C. First deliverable: report twin/near-twin group counts among remaining INCLUDE_ASM before building further. Done 2026-10-28: tools/match_twins.py (report/of), docs/matching-twins.md: exact 960 groups, 88 unmatched with matched twin, 396 all-unmatched groups (1,483 fns). Twin C goes into bundles; first twin (tex_select_sub) matched via daemon with haiku in 1 attempt. Automatic symbol-swap without a model not built (UNVERIFIED value).",
   "done_when": "Group-count report produced; exact twins verified without model calls; near-twin seed available to bundles."
  },
@@ -119,7 +137,6 @@
   "id": "R09",
   "order": 10,
   "phase": "P3",
-  "title": "Automatch/permuter pre-tier",
   "size": "M",
   "status": "Done",
   "depends": [
@@ -127,15 +144,17 @@
    "R08",
    "R25"
   ],
+  "row": "",
+  "read": [],
+  "title": "Automatch/permuter pre-tier",
   "description": "Run automatch variants and permute_batch before any model call; CPU-only, in background. (decomp.wtf) Permuter only on near-misses (~95%+ similarity), in background; keep best attempt per function; accept full match as-is.",
   "done_when": "Targets only reach a model after tier 0 fails; tier 0 matches counted in the log.",
-  "notes": "s89 (938314d): tier0() in match_daemon run_one; --perm-time/--no-tier0; logs tier=tier0 cost 0. Dry run on 10 available targets (no queue writes, no model): tier-0 hit rate 0/10. 9 already had try/am drafts (diff 1-17); tcpinitialize/DnsDispose gets no draft (not a --game candidate). 2 near misses >=0.95 (em_184520 if_read7/sw_read7, diff 1): permuter 120 s each -> no improvement over base; diagnosed: the only diff is a target-only paddub v0,a0,zero, so tier0 now skips the permuter on that cause. Logs try/s89_tier0*.log."
+  "note": "s89 (938314d): tier0() in match_daemon run_one; --perm-time/--no-tier0; logs tier=tier0 cost 0. Dry run on 10 available targets (no queue writes, no model): tier-0 hit rate 0/10. 9 already had try/am drafts (diff 1-17); tcpinitialize/DnsDispose gets no draft (not a --game candidate). 2 near misses >=0.95 (em_184520 if_read7/sw_read7, diff 1): permuter 120 s each -> no improvement over base; diagnosed: the only diff is a target-only paddub v0,a0,zero, so tier0 now skips the permuter on that cause. Logs try/s89_tier0*.log."
  },
  {
   "id": "R10",
   "order": 11,
   "phase": "P3",
-  "title": "Cheap-model tier",
   "size": "S",
   "status": "Done",
   "depends": [
@@ -143,93 +162,108 @@
    "R07",
    "R09"
   ],
+  "row": "",
+  "read": [],
+  "title": "Cheap-model tier",
   "description": "Haiku / mini GPT with 3-attempt cap for small diffs.",
   "done_when": "Tier policy in config; per-tier match rate reported.",
-  "notes": "s90 (84f760e): opt-in --cheap-tier, TIER_POLICY dict: Haiku, 1-8 diff lines, max 3 calls, CLI budget $0.10/call, parked target-only paddub excluded, no escalation. R09 scores 1,1,2,2,3,6,8,13,17,None justify 8-line cutoff; excluding paddub leaves five proposed pilot targets. report reads attempts.jsonl: per-call and distinct-target candidate match rates, known cost/unknown-cost count; duplicate summaries excluded. Offline tests matching 26, daemon 18, automatch 9 pass; ninja byte-identical, coverage OK; 6547 -> 6547 INCLUDE_ASM. No R10 model spend, pilot declined by user (15 calls, $1.50 configured CLI budget; response-level overshoot possible). See docs/parallel-matching.md for targets and limitations."
+  "note": "s90 (84f760e): opt-in --cheap-tier, TIER_POLICY dict: Haiku, 1-8 diff lines, max 3 calls, CLI budget $0.10/call, parked target-only paddub excluded, no escalation. R09 scores 1,1,2,2,3,6,8,13,17,None justify 8-line cutoff; excluding paddub leaves five proposed pilot targets. report reads attempts.jsonl: per-call and distinct-target candidate match rates, known cost/unknown-cost count; duplicate summaries excluded. Offline tests matching 26, daemon 18, automatch 9 pass; ninja byte-identical, coverage OK; 6547 -> 6547 INCLUDE_ASM. No R10 model spend, pilot declined by user (15 calls, $1.50 configured CLI budget; response-level overshoot possible). See docs/parallel-matching.md for targets and limitations."
  },
  {
   "id": "R11",
   "order": 12,
   "phase": "P3",
-  "title": "Strong-model tier + parking",
   "size": "S",
   "status": "Done",
   "depends": [
    "R10"
   ],
+  "row": "",
+  "read": [],
+  "title": "Strong-model tier + parking",
   "description": "Escalate only when diff ≤ N after tier 1; park failures with reason code. (decomp.wtf) Park after 4 no-progress attempts; tune from R01 logs.",
   "done_when": "Escalation threshold configurable; parked list with reasons.",
-  "notes": "s90b: offline implementation only; --strong-tier requires --cheap-tier. TIER_POLICY strong config: Sonnet, <=4 diff lines after cheap, at most 4 calls, CLI budget $0.50/call. Four consecutive non-improvements across both tiers park the target (improvement resets counter). Threshold is conservative half the cheap cutoff, provisional pending approved measurements. attempts.jsonl stores parking reason/draft; parked subcommand lists latest state. Repeated strong routing skips parked models unless --retry-parked; MATCH clears parking. No model calls or twin sweep. Mock tests cover escalation, stop/reset, parking and claim release; all existing gates retained."
+  "note": "s90b: offline implementation only; --strong-tier requires --cheap-tier. TIER_POLICY strong config: Sonnet, <=4 diff lines after cheap, at most 4 calls, CLI budget $0.50/call. Four consecutive non-improvements across both tiers park the target (improvement resets counter). Threshold is conservative half the cheap cutoff, provisional pending approved measurements. attempts.jsonl stores parking reason/draft; parked subcommand lists latest state. Repeated strong routing skips parked models unless --retry-parked; MATCH clears parking. No model calls or twin sweep. Mock tests cover escalation, stop/reset, parking and claim release; all existing gates retained."
  },
  {
   "id": "R12",
   "order": 13,
   "phase": "P3",
-  "title": "Lessons file",
   "size": "S",
   "status": "Done",
   "depends": [
    "R08"
   ],
+  "row": "",
+  "read": [],
+  "title": "Lessons file",
   "description": "Short curated list of transforms that worked (byte cast, union views…), injected into the cached prompt prefix.",
   "done_when": "Lessons file ≤ 1k tokens; added to prefix; updated from accepted matches.",
-  "notes": "s90b: docs/matching-lessons.md curated from six accepted commits: byte-index signedness, compound addition operand order, existing indirect-call tables, size-checked union views, extern renamed static data, compatible includes/declarations. 877 UTF-8 bytes; system_prompt injects into stable prefix and rejects lessons beyond a conservative 1000-byte budget before any model call. Offline tests cover injection, missing/empty file, UTF-8 size and oversize rejection; no backend calls."
+  "note": "s90b: docs/matching-lessons.md curated from six accepted commits: byte-index signedness, compound addition operand order, existing indirect-call tables, size-checked union views, extern renamed static data, compatible includes/declarations. 877 UTF-8 bytes; system_prompt injects into stable prefix and rejects lessons beyond a conservative 1000-byte budget before any model call. Offline tests cover injection, missing/empty file, UTF-8 size and oversize rejection; no backend calls."
  },
  {
   "id": "R13",
   "order": 14,
   "phase": "P4",
-  "title": "Backend table + concurrency",
   "size": "S",
   "status": "Done",
   "depends": [
    "R06",
    "R07"
   ],
+  "row": "",
+  "read": [],
+  "title": "Backend table + concurrency",
   "description": "Config of backends with concurrency limit and cost weight.",
   "done_when": "Daemon runs N workers across both vendors concurrently.",
-  "notes": "s90b: --workers N / --backends comma-list; BACKEND_POLICY has concurrency limits and relative cost weights. Cheap-first round-robin waves respect global/per-backend slots. Workers get independent arguments and submit only; coordinator drains each wave before serial batch integration. Time/cost stops between waves; pending matches flush on stop or worker error. Pool mode is separate from cheap/strong tier routing. Offline barrier test proves both vendors overlap while integration waits; fake errors/caps/empty work/CLI validation covered. No model/backend calls, no paid throughput measurement."
+  "note": "s90b: --workers N / --backends comma-list; BACKEND_POLICY has concurrency limits and relative cost weights. Cheap-first round-robin waves respect global/per-backend slots. Workers get independent arguments and submit only; coordinator drains each wave before serial batch integration. Time/cost stops between waves; pending matches flush on stop or worker error. Pool mode is separate from cheap/strong tier routing. Offline barrier test proves both vendors overlap while integration waits; fake errors/caps/empty work/CLI validation covered. No model/backend calls, no paid throughput measurement."
  },
  {
   "id": "R14",
   "order": 15,
   "phase": "P4",
-  "title": "Cross-vendor retry",
   "size": "S",
   "status": "Done",
   "depends": [
    "R13",
    "R11"
   ],
+  "row": "",
+  "read": [],
+  "title": "Cross-vendor retry",
   "description": "On failure, retry once on the other vendor with the previous best diff.",
   "done_when": "Cross-retry rate and success logged.",
-  "notes": "2026-10-28 s90c: offline only. Explicit --cross-vendor-retry BACKEND in serial backend mode; requires a different vendor and rejects stub, tier routing and pool combinations. One alternate call after a miss (none on MATCH or zero attempts), seeded with retained best draft/diff in separate scratch. Per-call cross-primary/cross-retry logs and candidate reports exclude duplicate submissions; unknown cost remains unknown. Mock tests and full build gates pass; no model calls or learned-routing claims."
+  "note": "2026-10-28 s90c: offline only. Explicit --cross-vendor-retry BACKEND in serial backend mode; requires a different vendor and rejects stub, tier routing and pool combinations. One alternate call after a miss (none on MATCH or zero attempts), seeded with retained best draft/diff in separate scratch. Per-call cross-primary/cross-retry logs and candidate reports exclude duplicate submissions; unknown cost remains unknown. Mock tests and full build gates pass; no model calls or learned-routing claims."
  },
  {
   "id": "R16",
   "order": 17,
   "phase": "P5",
-  "title": "Stop conditions",
   "size": "S",
   "status": "Done",
   "depends": [
    "R08"
   ],
+  "row": "",
+  "read": [],
+  "title": "Stop conditions",
   "description": "--until TIME, --max-attempts, graceful drain of in-flight work. Stop rule shares the 4-no-progress park threshold (R11).",
   "done_when": "Daemon stops cleanly on each condition.",
-  "notes": "s87: --targets/--max-targets/--until/--max-usd, checked between targets (6ec7292). --max-attempts per target is the existing --attempts; R11 no-progress park not wired."
+  "note": "s87: --targets/--max-targets/--until/--max-usd, checked between targets (6ec7292). --max-attempts per target is the existing --attempts; R11 no-progress park not wired."
  },
  {
   "id": "R17",
   "order": 18,
   "phase": "P5",
-  "title": "Claude 5-hour % gate",
   "size": "M",
   "status": "Done",
   "depends": [
    "R16",
    "R06"
   ],
+  "row": "",
+  "read": [],
+  "title": "Claude 5-hour % gate",
   "description": "Read 5-hour usage between dispatches; 85% stop dispatching to Claude, 95% hard stop. Method of reading usage UNVERIFIED.",
   "done_when": "Gate tested with a low threshold.",
   "note": "2026-10-28 s91: run --usage-cmd/--claude-soft-stop/--claude-hard-stop, checked between targets/waves; soft drops claude-* from pools, hard stops; fail closed. Tested offline with echo commands at 10/50%. Real usage source still UNVERIFIED (rate_limit_event has no percent)."
@@ -238,111 +272,123 @@
   "id": "R18",
   "order": 19,
   "phase": "P5",
-  "title": "OpenAI dollar cap",
   "size": "XS",
   "status": "Done",
   "depends": [
    "R16",
    "R07"
   ],
+  "row": "",
+  "read": [],
+  "title": "OpenAI dollar cap",
   "description": "Sum per-call cost; stop OpenAI dispatch at --max-openai-usd.",
   "done_when": "Cap honoured in a test run.",
-  "notes": "2026-10-28 s90e: offline --max-openai-usd dispatch threshold for run/try, shared per-call OpenAI accounting across serial, cross-vendor and pool paths. Lock serializes OpenAI calls; Claude/CPU work continues. Costs must be explicitly supported by backend; current plan-auth Codex blocks before dispatch because dollar cost is unknown. Unknown/invalid cost or transport error prevents subsequent OpenAI calls. Last response may overshoot; no hard billing ceiling or reservation claimed. Fake-backend tests cover threshold, concurrency, cross-vendor retention, zero/invalid caps and unknown costs; no external model calls."
+  "note": "2026-10-28 s90e: offline --max-openai-usd dispatch threshold for run/try, shared per-call OpenAI accounting across serial, cross-vendor and pool paths. Lock serializes OpenAI calls; Claude/CPU work continues. Costs must be explicitly supported by backend; current plan-auth Codex blocks before dispatch because dollar cost is unknown. Unknown/invalid cost or transport error prevents subsequent OpenAI calls. Last response may overshoot; no hard billing ceiling or reservation claimed. Fake-backend tests cover threshold, concurrency, cross-vendor retention, zero/invalid caps and unknown costs; no external model calls."
  },
  {
   "id": "R19",
   "order": 20,
   "phase": "P5",
-  "title": "Auto handoff",
   "size": "XS",
   "status": "Done",
   "depends": [
    "R16"
   ],
+  "row": "",
+  "read": [],
+  "title": "Auto handoff",
   "description": "Daemon writes HISTORY handoff line from its counters (before/after INCLUDE_ASM, tokens, cost).",
   "done_when": "Handoff line appended at end of run.",
-  "notes": "2026-10-28 s90f: automatic CONTEXT-format handoff for serial/pool completion, stops and exceptions; actual per-call tokens/cost preserve unknowns and avoid submission double counting. Appends only for an exact claimed Docs owner checked at write time, otherwise emits for coordinator. Offline tests use fake backends and temporary HISTORY files; no live calls authorized."
+  "note": "2026-10-28 s90f: automatic CONTEXT-format handoff for serial/pool completion, stops and exceptions; actual per-call tokens/cost preserve unknowns and avoid submission double counting. Appends only for an exact claimed Docs owner checked at write time, otherwise emits for coordinator. Offline tests use fake backends and temporary HISTORY files; no live calls authorized."
  },
  {
   "id": "R20",
   "order": 21,
   "phase": "P6",
-  "title": "Batched integration",
   "size": "M",
   "status": "Done",
   "depends": [
    "R08"
   ],
+  "row": "",
+  "read": [],
+  "title": "Batched integration",
   "description": "Verify several accepted candidates per ninja build; bisect only on failure. Bisection also auto-reverts header/struct changes that break existing matches.",
   "done_when": "Matches per build hour measured before/after.",
-  "notes": "s87: quick win done: integrate skips baseline gates when build_key() equals try/matching/green.json from the last passing gate set; verified live (ratio_sel_sub baseline skipped, 1 ninja gate instead of 2). s88: done. matching.py integrate-batch (and match_daemon run --batch N) rescores each candidate, gates all MATCHes in one build, bisects only on failure and never rebuilds a set already known to fail; integrate = batch of one. Measured: before (s87, per target) 2 gate builds/target, ~100 s, ~36 matches per build-hour at best; skip-baseline 1 build/target. After: N clean MATCHes cost 1 build (+1 baseline if tree changed), failures cost ~log2 N extra. Live s88 batch over 34 submitted tasks: 2 rescored MATCH, 3 builds, 27 s wall incl. 34 rescores, 1 integrated (DTR_Finish), 1 rejected (dtx_def_rcvcbf). Sample is small; re-measure on the next daemon sweep with --batch."
+  "note": "s87: quick win done: integrate skips baseline gates when build_key() equals try/matching/green.json from the last passing gate set; verified live (ratio_sel_sub baseline skipped, 1 ninja gate instead of 2). s88: done. matching.py integrate-batch (and match_daemon run --batch N) rescores each candidate, gates all MATCHes in one build, bisects only on failure and never rebuilds a set already known to fail; integrate = batch of one. Measured: before (s87, per target) 2 gate builds/target, ~100 s, ~36 matches per build-hour at best; skip-baseline 1 build/target. After: N clean MATCHes cost 1 build (+1 baseline if tree changed), failures cost ~log2 N extra. Live s88 batch over 34 submitted tasks: 2 rescored MATCH, 3 builds, 27 s wall incl. 34 rescores, 1 integrated (DTR_Finish), 1 rejected (dtx_def_rcvcbf). Sample is small; re-measure on the next daemon sweep with --batch."
  },
  {
   "id": "R21",
   "order": 22,
   "phase": "P6",
-  "title": "Family batching in prompts",
   "size": "S",
   "status": "Done",
   "depends": [
    "R03",
    "R05"
   ],
+  "row": "",
+  "read": [],
+  "title": "Family batching in prompts",
   "description": "Send similar functions together sharing declarations in one prompt.",
   "done_when": "Tokens per match compared vs single-target prompts.",
-  "notes": "2026-10-28 s90j: implemented opt-in supervisor --family-prompts: read-only complete same-TU asm/drafts, exact shared C prefix once, independent per-target suffixes and claim/scratch/attempt boundaries. Missing/oversized/mixed evidence falls back explicitly. Per-process prompt metrics and offline tools/match_family.py comparison keep provider/model/mode and CLI counter types separate, exclude preflight-only matches, preserve unknown costs and null missing/zero-match ratios. Offline tests pass. 2026-10-28 s90k: explicit payload/destination authorization obtained; three isolated claude-haiku-4-5-20251001 low calls compared two seeded function corrections as singles versus one family. Real MWCC cmpfn MATCH 2/2 in each mode; input tokens/match 843 vs 617.5, output (including thinking) 8642 vs 3082.5; combined 9485 vs 3700 (60.99% lower observed, not causal/general evidence). Reported total cost $0.125169; each call capped $0.10. No queue/integration/game source edits; benchmark denominator is normalized function-level matches on pre-verified perturbed drafts. General productivity savings remain UNVERIFIED. Evidence try/s90k_acceptance and parallel-matching.md."
+  "note": "2026-10-28 s90j: implemented opt-in supervisor --family-prompts: read-only complete same-TU asm/drafts, exact shared C prefix once, independent per-target suffixes and claim/scratch/attempt boundaries. Missing/oversized/mixed evidence falls back explicitly. Per-process prompt metrics and offline tools/match_family.py comparison keep provider/model/mode and CLI counter types separate, exclude preflight-only matches, preserve unknown costs and null missing/zero-match ratios. Offline tests pass. 2026-10-28 s90k: explicit payload/destination authorization obtained; three isolated claude-haiku-4-5-20251001 low calls compared two seeded function corrections as singles versus one family. Real MWCC cmpfn MATCH 2/2 in each mode; input tokens/match 843 vs 617.5, output (including thinking) 8642 vs 3082.5; combined 9485 vs 3700 (60.99% lower observed, not causal/general evidence). Reported total cost $0.125169; each call capped $0.10. No queue/integration/game source edits; benchmark denominator is normalized function-level matches on pre-verified perturbed drafts. General productivity savings remain UNVERIFIED. Evidence try/s90k_acceptance and parallel-matching.md."
  },
  {
   "id": "R22",
   "order": 23,
   "phase": "P7",
-  "title": "Matching MCP server",
   "size": "M",
   "status": "Done",
   "depends": [
    "R04"
   ],
+  "row": "",
+  "read": [],
+  "title": "Matching MCP server",
   "description": "REA-style typed tools (get_target_bundle, run, status, heartbeat) with compact schemas, for interactive Claude/Codex sessions on hard targets.",
   "done_when": "Both CLIs call the same tools; worker guide shrinks.",
-  "notes": "2026-10-28 s90g: offline stdlib stdio server tools/match_mcp.py provides typed get_target_bundle/run/status/heartbeat for supplied claims, with compact results and existing queue/runner gates. Read-only bundle avoids hidden scored attempts; scratch paths confined after symlink resolution. Worker guide shortened; CLI fallback retained. Protocol/adapter tests use temporary queues and fake runners; actual stdio-process handshake/discovery tested with both client identities. 2026-10-28 s90h: user-authorized isolated real CLI acceptance passed with Codex 0.165.0 and Claude Code 2.1.236. Each called status/heartbeat/get_target_bundle/run/status against its own synthetic queue with the production server/runner and a fake scorer; submitted diff=3 confirmed. Temporary invocation configs only, no persistent registration or production matching work. Claude reported $0.0368246; Codex dollar cost unknown. R23 setup stays separate."
+  "note": "2026-10-28 s90g: offline stdlib stdio server tools/match_mcp.py provides typed get_target_bundle/run/status/heartbeat for supplied claims, with compact results and existing queue/runner gates. Read-only bundle avoids hidden scored attempts; scratch paths confined after symlink resolution. Worker guide shortened; CLI fallback retained. Protocol/adapter tests use temporary queues and fake runners; actual stdio-process handshake/discovery tested with both client identities. 2026-10-28 s90h: user-authorized isolated real CLI acceptance passed with Codex 0.165.0 and Claude Code 2.1.236. Each called status/heartbeat/get_target_bundle/run/status against its own synthetic queue with the production server/runner and a fake scorer; submitted diff=3 confirmed. Temporary invocation configs only, no persistent registration or production matching work. Claude reported $0.0368246; Codex dollar cost unknown. R23 setup stays separate."
  },
  {
   "id": "R23",
   "order": 24,
   "phase": "P7",
-  "title": "Setup command",
   "size": "S",
   "status": "Done",
   "depends": [
    "R22"
   ],
+  "row": "",
+  "read": [],
+  "title": "Setup command",
   "description": "tools/match_setup.py registers the MCP server and worker instructions for Claude and Codex identically.",
   "done_when": "Fresh checkout configured with one command.",
-  "notes": "2026-10-28 s90i: tools/match_setup.py previews by default; --apply configures both project-local stdio registrations and routes Claude through the same AGENTS.md worker instructions as Codex. Preserves unrelated settings, rejects conflicts/custom instructions and escaping destination symlinks before writes; idempotent. Four isolated setup tests plus MCP 11/matching 26/daemon 53/automatch 9 pass. No live client registration, models or workers invoked; R22 real CLI acceptance remains the prior evidence. Client trust/approval still required."
+  "note": "2026-10-28 s90i: tools/match_setup.py previews by default; --apply configures both project-local stdio registrations and routes Claude through the same AGENTS.md worker instructions as Codex. Preserves unrelated settings, rejects conflicts/custom instructions and escaping destination symlinks before writes; idempotent. Four isolated setup tests plus MCP 11/matching 26/daemon 53/automatch 9 pass. No live client registration, models or workers invoked; R22 real CLI acceptance remains the prior evidence. Client trust/approval still required."
  },
  {
   "id": "R24",
   "order": 25,
   "phase": "P7",
-  "title": "Docs + CONTEXT update",
   "size": "XS",
   "status": "Done",
   "depends": [
    "R19",
    "R23"
   ],
+  "row": "",
+  "read": [],
+  "title": "Docs + CONTEXT update",
   "description": "Replace paste-prompt workflow in parallel-matching.md with daemon usage.",
   "done_when": "Docs describe daemon start/stop and budgets.",
-  "notes": "2026-10-28 s90l: replaced pasted coordinator prompt with daemon-first check/setup/start/status/handoff guide. Documents CPU-only versus paid bounded launches, target/time/attempt/USD/Claude usage/OpenAI dispatch controls, no hard billing ceiling or invented unknown costs, normal drain/flush versus Ctrl-C recovery, no daemon STOP file/service, optional R23 interactive setup, R19 Docs-owner handoff and verified-without-commit state. Retained manual queue/integration and separate supervisor details; corrected stale R18-open claim. Commands checked against current parser/code without launching workers or models; CONTEXT updated."
+  "note": "2026-10-28 s90l: replaced pasted coordinator prompt with daemon-first check/setup/start/status/handoff guide. Documents CPU-only versus paid bounded launches, target/time/attempt/USD/Claude usage/OpenAI dispatch controls, no hard billing ceiling or invented unknown costs, normal drain/flush versus Ctrl-C recovery, no daemon STOP file/service, optional R23 interactive setup, R19 Docs-owner handoff and verified-without-commit state. Retained manual queue/integration and separate supervisor details; corrected stale R18-open claim. Commands checked against current parser/code without launching workers or models; CONTEXT updated."
  },
  {
   "id": "R26",
   "order": 27,
   "phase": "P8",
-  "title": "Dashboard: double-click launcher",
   "size": "S",
   "status": "Done",
-  "note": "2026-10-28: Added executable Finder/terminal launcher with Python 3.9 checks and HTTP-ready browser opening. Seven offline tests pass (Finder invocation simulated; actual GUI unverified), covering spaces, alternate cwd, missing/old runtime, readiness, timeout and browser failure. R27 lifecycle remains separate.",
   "depends": [],
   "row": "Live dashboard",
   "read": [
@@ -351,14 +397,15 @@
    "docs/matching-dashboard.html",
    "tools/test_match_dashboard.py"
   ],
+  "title": "Dashboard: double-click launcher",
   "description": "Provide a checked-in macOS Finder launcher for the local dashboard, plus an equivalent single terminal command. Resolve the checkout relative to the launcher so paths with spaces and any working directory work. Check the supported Python runtime and show actionable missing-runtime errors; open the browser automatically after readiness. No compiler, game build or model account should be needed to view existing telemetry. Keep the local server as an implementation detail for ordinary users.",
-  "done_when": "From Finder in a checkout with spaces in its path, double-click starts the dashboard and opens the correct URL without typing commands; terminal launch also works from another directory; missing Python produces readable instructions without silently installing anything."
+  "done_when": "From Finder in a checkout with spaces in its path, double-click starts the dashboard and opens the correct URL without typing commands; terminal launch also works from another directory; missing Python produces readable instructions without silently installing anything.",
+  "note": "2026-10-28: Added executable Finder/terminal launcher with Python 3.9 checks and HTTP-ready browser opening. Seven offline tests pass (Finder invocation simulated; actual GUI unverified), covering spaces, alternate cwd, missing/old runtime, readiness, timeout and browser failure. R27 lifecycle remains separate."
  },
  {
   "id": "R27",
   "order": 28,
   "phase": "P8",
-  "title": "Dashboard: predictable start, reopen and stop",
   "size": "S",
   "status": "Done",
   "depends": [
@@ -371,6 +418,7 @@
    "docs/matching-dashboard.html",
    "tools/test_match_dashboard.py"
   ],
+  "title": "Dashboard: predictable start, reopen and stop",
   "description": "Define ownership and lifecycle for the local server. Reopening the launcher should reuse a healthy dashboard for this checkout rather than create duplicates. Distinguish another checkout and unrelated services on the port; choose a free port and communicate the actual URL when needed. Provide an obvious safe stop action/status, document whether closing a tab stops the server, and clean up only processes this launcher owns. Do not make a persistent login service by default.",
   "done_when": "Repeated launches reuse one server; occupied-port and other-checkout scenarios open the right dashboard; a user can stop and relaunch without finding PIDs or killing unrelated Python processes; closing-tab and terminal behaviour are explicitly documented and tested.",
   "note": "2026-10-28 Codex R27: checkout-specific OS lock/private Unix socket reuse and safe --status/--stop; occupied preferred ports fall back to an actual bound free port, with ready browser opening. Eight offline dashboard tests pass (reopen, other checkout, unrelated port, spaces/alternate cwd, stop/relaunch, hangup/crash recovery, runtime/readiness and read-only HTTP). coverage --check and backlog sync/check pass; INCLUDE_ASM 6,547 unchanged. Terminal/tab lifetime documented; no persistent service. Actual Finder/default-browser GUI remains UNVERIFIED. ninja not run: no Matching/build claim or source/build changes."
@@ -379,10 +427,8 @@
   "id": "R28",
   "order": 29,
   "phase": "P8",
-  "title": "Dashboard: stable refresh and accessible navigation",
   "size": "S",
   "status": "Done",
-  "note": "2026-10-28 Claude Opus 5.5: keyed in-place row updates keep focus/caret/scroll/inspection across polls; search/filter/selection persisted in localStorage; roving-tabindex keyboard rows (arrows/Home/End, Enter/Space inspect, attempts too); Live/Paused(aria-pressed)/Disconnected(since, retries, last-data time); human heartbeat ages, active/idle, empty vs filtered states. 9 offline tests; browser checks on 60-task churn fixture at desktop and 375 px incl. long names. Not checked: VoiceOver, Safari/Firefox, Finder GUI.",
   "depends": [],
   "row": "Live dashboard",
   "read": [
@@ -391,17 +437,17 @@
    "docs/matching-dashboard.html",
    "tools/test_match_dashboard.py"
   ],
+  "title": "Dashboard: stable refresh and accessible navigation",
   "description": "Replace full table/filter rebuilds on each poll with updates that preserve keyboard focus, selection, scroll position and inspection. Persist useful search, status and selected-target state across refresh/reload. Improve active versus idle wording, human-readable heartbeat ages and empty/error states; provide keyboard access to attempt inspection and accessible status indicators. Check narrow-window layout and long function/owner names.",
-  "done_when": "While polling, a keyboard user can filter, move between rows and inspect targets without focus or scroll jumps; filters and selection survive refresh/reload; pause/resume and disconnection are unambiguous; desktop and narrow layouts pass documented browser and accessibility checks."
+  "done_when": "While polling, a keyboard user can filter, move between rows and inspect targets without focus or scroll jumps; filters and selection survive refresh/reload; pause/resume and disconnection are unambiguous; desktop and narrow layouts pass documented browser and accessibility checks.",
+  "note": "2026-10-28 Claude Opus 5.5: keyed in-place row updates keep focus/caret/scroll/inspection across polls; search/filter/selection persisted in localStorage; roving-tabindex keyboard rows (arrows/Home/End, Enter/Space inspect, attempts too); Live/Paused(aria-pressed)/Disconnected(since, retries, last-data time); human heartbeat ages, active/idle, empty vs filtered states. 9 offline tests; browser checks on 60-task churn fixture at desktop and 375 px incl. long names. Not checked: VoiceOver, Safari/Firefox, Finder GUI."
  },
  {
   "id": "R29",
   "order": 30,
   "phase": "P8",
-  "title": "Dashboard: complete, consistent attempt telemetry",
   "size": "M",
   "status": "Done",
-  "note": "2026-10-28 Claude Opus 5.5: audit found serial/pool/learned-route daemon runs logged no per-call records (summary counted as an attempt), no run/attempt ids, duplicated exclusions. Added tools/match_telemetry.py (shared read/aggregate; kinds call/cpu/summary/park; legacy inference; incomplete + unlinked-summary coverage; unknown cost/tokens kept unknown); match_daemon report and dashboard both use it; log_attempt writes kind/run_id/attempt_id; daemon links runs via RUN_ID/MATCH_RUN_ID and logs serial calls. Cross-producer fixture (tier0, cheap, strong, parking, cross-*, serial, cheap-skipped, manual/supervisor, legacy) agrees between report and dashboard; 162 offline tests, no paid calls. Real log: 14 legacy claude-haiku summaries now 0 attempts/14 unlinked (historical calls missing, not fabricated). Also fixed R27 test opening real browser tabs (BROWSER=/usr/bin/false falls through).",
   "depends": [],
   "row": "Matching / automatch",
   "read": [
@@ -414,17 +460,17 @@
    "tools/match_daemon.py",
    "tools/match_supervisor.py"
   ],
+  "title": "Dashboard: complete, consistent attempt telemetry",
   "description": "Audit daemon, supervisor, manual queue runs and CPU tiers for telemetry gaps before adding headline statistics. Define stable run/attempt identifiers, timestamps and call-versus-summary semantics shared by reports and dashboard. Reuse a common read-only aggregation layer instead of duplicating match_daemon.report exclusions. Preserve existing logs and disclose missing historical coverage; distinguish unknown usage/cost from zero and candidate matches from verified/committed results. Any changes to shared producers require the Matching / automatch ownership row and coordination with active work.",
-  "done_when": "Offline fixtures for every supported producer agree between CLI report and dashboard without double-counting summaries, retries or repeated target matches; incomplete legacy records stay visible as incomplete; no historical costs/tokens are fabricated; required producer changes are separately verified without paid calls."
+  "done_when": "Offline fixtures for every supported producer agree between CLI report and dashboard without double-counting summaries, retries or repeated target matches; incomplete legacy records stay visible as incomplete; no historical costs/tokens are fabricated; required producer changes are separately verified without paid calls.",
+  "note": "2026-10-28 Claude Opus 5.5: audit found serial/pool/learned-route daemon runs logged no per-call records (summary counted as an attempt), no run/attempt ids, duplicated exclusions. Added tools/match_telemetry.py (shared read/aggregate; kinds call/cpu/summary/park; legacy inference; incomplete + unlinked-summary coverage; unknown cost/tokens kept unknown); match_daemon report and dashboard both use it; log_attempt writes kind/run_id/attempt_id; daemon links runs via RUN_ID/MATCH_RUN_ID and logs serial calls. Cross-producer fixture (tier0, cheap, strong, parking, cross-*, serial, cheap-skipped, manual/supervisor, legacy) agrees between report and dashboard; 162 offline tests, no paid calls. Real log: 14 legacy claude-haiku summaries now 0 attempts/14 unlinked (historical calls missing, not fabricated). Also fixed R27 test opening real browser tabs (BROWSER=/usr/bin/false falls through)."
  },
  {
   "id": "R30",
   "order": 31,
   "phase": "P8",
-  "title": "Dashboard: worker and run activity view",
   "size": "M",
   "status": "Done",
-  "note": "2026-10-28 Claude Opus 5.5: tools/match_runs.py + Workers and runs panel. Workers = active queue tasks (active/integrating/stale/unknown; idle when none) with owner, elapsed, heartbeat, last event; supervisor runs stopped via summary.json or final done line (stop reason, duration, accepted, targets, models, tokens), active if log changed <2 min else unknown; daemon runs by R29 run_id (stop reason labelled not recorded); parked targets; gate trace claimed→submitted→verified→integrated with commit in inspection. No PID probing or death inference; tokens/logs/draft paths not served, paths redacted. 183 offline tests. Observation: real data idle, 8 supervisor runs all stopped with reasons; no live workers started (no paid runs), so live active/stale states are fixture-verified only.",
   "depends": [
    "R29"
   ],
@@ -438,17 +484,17 @@
    "tools/match_supervisor.py",
    "tools/match_daemon.py"
   ],
+  "title": "Dashboard: worker and run activity view",
   "description": "Show active runs/workers, owner/backend/model when recorded, current target, elapsed time, heartbeat freshness and last outcome. Surface supervisor/daemon stop reasons, parked targets and the candidate-to-integration gate stages using recorded events. Distinguish idle, stale/unknown and confirmed stopped; do not infer process death from heartbeat age. Keep the viewer read-only and avoid exposing claim tokens or raw logs.",
-  "done_when": "Fixtures and an approved observation of existing activity demonstrate active, idle, stale, stopped and integrating states; a user can trace a target from attempt through gates to commit and see stop/parking reasons; absence of metadata is labelled unknown; dashboard never dispatches or recovers work."
+  "done_when": "Fixtures and an approved observation of existing activity demonstrate active, idle, stale, stopped and integrating states; a user can trace a target from attempt through gates to commit and see stop/parking reasons; absence of metadata is labelled unknown; dashboard never dispatches or recovers work.",
+  "note": "2026-10-28 Claude Opus 5.5: tools/match_runs.py + Workers and runs panel. Workers = active queue tasks (active/integrating/stale/unknown; idle when none) with owner, elapsed, heartbeat, last event; supervisor runs stopped via summary.json or final done line (stop reason, duration, accepted, targets, models, tokens), active if log changed <2 min else unknown; daemon runs by R29 run_id (stop reason labelled not recorded); parked targets; gate trace claimed→submitted→verified→integrated with commit in inspection. No PID probing or death inference; tokens/logs/draft paths not served, paths redacted. 183 offline tests. Observation: real data idle, 8 supervisor runs all stopped with reasons; no live workers started (no paid runs), so live active/stale states are fixture-verified only."
  },
  {
   "id": "R31",
   "order": 32,
   "phase": "P8",
-  "title": "Dashboard: trustworthy project and session progress",
   "size": "M",
   "status": "Done",
-  "note": "2026-10-28 Claude Opus 5.5: tools/match_progress.py (mtime-cached scans, read-only git log by HEAD). Headline = game code via candidates.py LIB split of cvs2.yaml per-TU counts: 7,331/12,028 matched (60.95%, 4,697 INCLUDE_ASM) at 4047da8; libraries 28/1,874 (1,846 INCLUDE_ASM); whole ELF 7,362/13,909 STT_FUNC (52.93%); crt0 uncounted (4 INCLUDE_ASM). CONTEXT 11,889 denominator unrecorded (UNVERIFIED, replaced). Session panel: range 1h/24h/7d/all + run filter (legacy group), attempts/targets/durations/cost+token coverage, queue commits deduped by target, INCLUDE_ASM delta from commit messages; untimed/missing history disclosed. /api/status range/run validated (400). 178 offline tests; no build/model calls.",
   "depends": [
    "R29",
    "R35"
@@ -462,17 +508,17 @@
    "tools/matching.py",
    "docs/matching-attempts.md"
   ],
+  "title": "Dashboard: trustworthy project and session progress",
   "description": "Add clearly labelled whole-project progress alongside the existing queue-only counts, using an established function inventory/INCLUDE_ASM count rather than the stale CONTEXT headline or queue size as denominator. Add time-range/run filters and committed matches over time; show attempt count, distinct targets, durations and known/unknown usage coverage separately. Historical rates require recorded timestamps; do not invent past coverage. Cache project scans so polling does not repeatedly traverse source or invoke builds.",
-  "done_when": "Project totals reconcile with the chosen inventory at a documented revision/time; queue-only and project-wide measures cannot be confused; duplicate attempts do not inflate committed-match counts; range/run filters reconcile with fixture events; missing history and cost coverage are visible; no build or model invocation is needed."
+  "done_when": "Project totals reconcile with the chosen inventory at a documented revision/time; queue-only and project-wide measures cannot be confused; duplicate attempts do not inflate committed-match counts; range/run filters reconcile with fixture events; missing history and cost coverage are visible; no build or model invocation is needed.",
+  "note": "2026-10-28 Claude Opus 5.5: tools/match_progress.py (mtime-cached scans, read-only git log by HEAD). Headline = game code via candidates.py LIB split of cvs2.yaml per-TU counts: 7,331/12,028 matched (60.95%, 4,697 INCLUDE_ASM) at 4047da8; libraries 28/1,874 (1,846 INCLUDE_ASM); whole ELF 7,362/13,909 STT_FUNC (52.93%); crt0 uncounted (4 INCLUDE_ASM). CONTEXT 11,889 denominator unrecorded (UNVERIFIED, replaced). Session panel: range 1h/24h/7d/all + run filter (legacy group), attempts/targets/durations/cost+token coverage, queue commits deduped by target, INCLUDE_ASM delta from commit messages; untimed/missing history disclosed. /api/status range/run validated (400). 178 offline tests; no build/model calls."
  },
  {
   "id": "R32",
   "order": 33,
   "phase": "P8",
-  "title": "Dashboard: target investigation and evidence summary",
   "size": "S",
   "status": "Done",
-  "note": "2026-10-28 Claude Opus 5.5: /api/target (validated name, 404 otherwise) returns chronological timeline, best vs latest score, tiers/models, known/unknown cost, integration commits, block/exclude/recovery/park reasons and evidence availability only (no manifests, drafts, logs, source, asm, tokens or nested recovery). Target radar: TU/tier filters, near-miss sort, best/latest per row, persisted; keyboard inspection unchanged. Local paths in served reasons/limitations redacted to [path] (pre-existing snapshot leak found on real queue data). 179 offline tests incl. HTTP boundary/secret checks; browser-checked on real data.",
   "depends": [
    "R29",
    "R35"
@@ -484,17 +530,17 @@
    "docs/matching-dashboard.html",
    "tools/test_match_dashboard.py"
   ],
+  "title": "Dashboard: target investigation and evidence summary",
   "description": "Expand target inspection with chronological attempt/diff history, best versus latest result, tier/model and usage when available, parking/block reasons and integration commit. Add near-miss sorting and useful target/TU/owner/tier filters. Show a sanitized evidence-availability summary; do not turn the server into an arbitrary file browser or serve source, assembly, claim tokens, raw manifests or nested recovery records.",
-  "done_when": "A near-miss target can be found, sorted and inspected from first attempt to latest result and commit where present; best and latest scores are distinct; missing evidence is explicit; keyboard interaction works and HTTP boundary tests prove repository/scratch files and secrets remain inaccessible."
+  "done_when": "A near-miss target can be found, sorted and inspected from first attempt to latest result and commit where present; best and latest scores are distinct; missing evidence is explicit; keyboard interaction works and HTTP boundary tests prove repository/scratch files and secrets remain inaccessible.",
+  "note": "2026-10-28 Claude Opus 5.5: /api/target (validated name, 404 otherwise) returns chronological timeline, best vs latest score, tiers/models, known/unknown cost, integration commits, block/exclude/recovery/park reasons and evidence availability only (no manifests, drafts, logs, source, asm, tokens or nested recovery). Target radar: TU/tier filters, near-miss sort, best/latest per row, persisted; keyboard inspection unchanged. Local paths in served reasons/limitations redacted to [path] (pre-existing snapshot leak found on real queue data). 179 offline tests incl. HTTP boundary/secret checks; browser-checked on real data."
  },
  {
   "id": "R33",
   "order": 34,
   "phase": "P8",
-  "title": "Dashboard: resilient polling and bounded data access",
   "size": "M",
   "status": "Done",
-  "note": "2026-10-28 Claude Opus 5.5: per-record degradation (malformed tasks/rows skipped with warnings, list/dict/NaN coerced, guarded panels); match_telemetry.LogCache incremental reads with held partial line and full reread on rotation/truncation/replacement, 4 MiB sliding window shared with /api/target; bounded payloads (50 history/task + history_total, 100 events, 200 attempts, 300 timeline); Host/Origin 403 guard, 503 JSON on handler errors, GET only; page single-flight polling, backoff 3→30 s keeping last good data, hidden-tab/pause stop. 188 offline tests incl. 3,000×400 queue and 10 MB log; browser-checked backoff with server stopped.",
   "depends": [],
   "row": "Live dashboard",
   "read": [
@@ -503,17 +549,17 @@
    "docs/matching-dashboard.html",
    "tools/test_match_dashboard.py"
   ],
+  "title": "Dashboard: resilient polling and bounded data access",
   "description": "Make malformed/unexpected queue and attempt data fail gracefully without blanking the page or crashing a handler. Bound history payloads and support pagination/incremental or cached log reads with explicit retention/window semantics. Handle log growth, truncation/rotation and queue replacement; prevent overlapping requests, back off on failure and reduce work for hidden/paused tabs. Keep loopback binding and restrict accepted host/origin behaviour as appropriate for a local viewer.",
-  "done_when": "Offline cases cover wrong field types, partial append, malformed queue, replacement, log rotation and histories beyond a representative large fixture; handlers remain responsive with bounded payload/read costs; the UI retains the last good data with a clear stale indicator; HTTP routes remain read-only and expose no secrets."
+  "done_when": "Offline cases cover wrong field types, partial append, malformed queue, replacement, log rotation and histories beyond a representative large fixture; handlers remain responsive with bounded payload/read costs; the UI retains the last good data with a clear stale indicator; HTTP routes remain read-only and expose no secrets.",
+  "note": "2026-10-28 Claude Opus 5.5: per-record degradation (malformed tasks/rows skipped with warnings, list/dict/NaN coerced, guarded panels); match_telemetry.LogCache incremental reads with held partial line and full reread on rotation/truncation/replacement, 4 MiB sliding window shared with /api/target; bounded payloads (50 history/task + history_total, 100 events, 200 attempts, 300 timeline); Host/Origin 403 guard, 503 JSON on handler errors, GET only; page single-flight polling, backoff 3→30 s keeping last good data, hidden-tab/pause stop. 188 offline tests incl. 3,000×400 queue and 10 MB log; browser-checked backoff with server stopped."
  },
  {
   "id": "R34",
   "order": 35,
   "phase": "P8",
-  "title": "Dashboard: user handoff and release checklist",
   "size": "S",
   "status": "Done",
-  "note": "2026-10-28 Claude Opus 5.5: quick guide (needs, open, reopen, read, inspect, stop, troubleshooting) atop docs/matching-dashboard.md; links from README, CONTEXT Start, parallel-matching.md and backlogs.html. Shell walkthrough: launch from /, reuse, Live/idle page, keyboard inspection, Host 403, stop/repeat stop, occupied 8765 fallback, missing-Python message. Finder GUI (user-approved computer use): File > Open on the launcher opened Terminal + one Chrome tab Live; --stop ended it and the tab showed Disconnected. Ctrl-C not typed (tool limit). 188 offline tests.",
   "depends": [
    "R26",
    "R27",
@@ -534,17 +580,17 @@
    "docs/backlogs.html",
    "docs/parallel-matching.md"
   ],
+  "title": "Dashboard: user handoff and release checklist",
   "description": "Finish the dashboard as a discoverable project tool: link launch instructions from the project entry point/backlog board and consolidate a short user guide for opening, stopping, troubleshooting and understanding metrics. Record macOS prerequisites, local-only behaviour, telemetry coverage and validation results. Perform an end-to-end walkthrough from Finder launch through viewing updates and stopping; do not require paid matching runs or cloud publication for acceptance.",
-  "done_when": "A user following the short guide can launch, reopen, interpret idle/live data, inspect a target, handle a missing-runtime/occupied-port error and stop the dashboard without developer assistance; launcher/server/UI checks pass; links are discoverable and ownership/HISTORY handoff is complete."
+  "done_when": "A user following the short guide can launch, reopen, interpret idle/live data, inspect a target, handle a missing-runtime/occupied-port error and stop the dashboard without developer assistance; launcher/server/UI checks pass; links are discoverable and ownership/HISTORY handoff is complete.",
+  "note": "2026-10-28 Claude Opus 5.5: quick guide (needs, open, reopen, read, inspect, stop, troubleshooting) atop docs/matching-dashboard.md; links from README, CONTEXT Start, parallel-matching.md and backlogs.html. Shell walkthrough: launch from /, reuse, Live/idle page, keyboard inspection, Host 403, stop/repeat stop, occupied 8765 fallback, missing-Python message. Finder GUI (user-approved computer use): File > Open on the launcher opened Terminal + one Chrome tab Live; --stop ended it and the tab showed Disconnected. Ctrl-C not typed (tool limit). 188 offline tests."
  },
  {
   "id": "R35",
   "order": 36,
   "phase": "P8",
-  "title": "Dashboard: migrate STATUS.md to structured hand-match records",
   "size": "M",
   "status": "Done",
-  "note": "2026-10-28: User-requested separate ticket. Priority: R29 → R35 → R31/R32, enforced by dependencies while retaining existing IDs/order values. Independent usability, worker-view and resilience tickets remain eligible. 2026-10-28 Claude Opus 5.5 Done: STATUS.md (131 rows: 127 matched/integrated, 3 matched scratch, 1 close scratch; no duplicate names/addresses) migrated losslessly to docs/hand-matches.json (schema 1, id function@address, status+scope, tu, verbatim note, evidence refs, null date/commit/usage, legacy-unverified, STATUS.md line provenance). tools/hand_matches.py set/render/check/report/migrate; STATUS.md regenerated with all 131 rows verbatim; migrate idempotent. Report: 127/127 integrated claims defined in src, 0 symbol_addrs conflicts, 2 queue overlaps listed not counted. Dashboard Hand matches panel read-only, sanitized, no file serving. 175 offline tests.",
   "depends": [
    "R29"
   ],
@@ -560,14 +606,15 @@
    "docs/matching-dashboard.html",
    "tools/test_match_dashboard.py"
   ],
+  "title": "Dashboard: migrate STATUS.md to structured hand-match records",
   "description": "Migrate the manually maintained STATUS.md table to versioned structured hand-match records and a single documented update workflow consumed read-only by the dashboard. Preserve every function, address, status, note and evidence reference. Distinguish scratch-only, integrated, close, functional, unknown and unverified legacy claims. Use stable target identities and reconcile overlaps with queue/attempt records without double-counting. Keep hand-match annotations separate from authoritative whole-project coverage. Retain STATUS.md as a reproducibly generated view or migration pointer; document one editable source and update entry-point instructions. Unknown dates, commits and usage stay unknown. Claim additional ownership rows before touching shared producers, coverage tools or instructions outside Live dashboard.",
-  "done_when": "Offline fixtures and a reconciliation report account for all legacy rows and notes, duplicate names/addresses and scratch-only cases; migration/generation is deterministic and idempotent. One source and command for future updates are documented. Dashboard exposes sanitized records with provenance and explicit unknown evidence, without arbitrary file access, invented history or duplicate totals. STATUS.md stays discoverable with migration guidance. No build, model calls or installations required."
+  "done_when": "Offline fixtures and a reconciliation report account for all legacy rows and notes, duplicate names/addresses and scratch-only cases; migration/generation is deterministic and idempotent. One source and command for future updates are documented. Dashboard exposes sanitized records with provenance and explicit unknown evidence, without arbitrary file access, invented history or duplicate totals. STATUS.md stays discoverable with migration guidance. No build, model calls or installations required.",
+  "note": "2026-10-28: User-requested separate ticket. Priority: R29 → R35 → R31/R32, enforced by dependencies while retaining existing IDs/order values. Independent usability, worker-view and resilience tickets remain eligible. 2026-10-28 Claude Opus 5.5 Done: STATUS.md (131 rows: 127 matched/integrated, 3 matched scratch, 1 close scratch; no duplicate names/addresses) migrated losslessly to docs/hand-matches.json (schema 1, id function@address, status+scope, tu, verbatim note, evidence refs, null date/commit/usage, legacy-unverified, STATUS.md line provenance). tools/hand_matches.py set/render/check/report/migrate; STATUS.md regenerated with all 131 rows verbatim; migrate idempotent. Report: 127/127 integrated claims defined in src, 0 symbol_addrs conflicts, 2 queue overlaps listed not counted. Dashboard Hand matches panel read-only, sanitized, no file serving. 175 offline tests."
  },
  {
   "id": "R36",
   "order": 37,
   "phase": "P9",
-  "title": "Daemon: record the current phase of each claimed target",
   "size": "S",
   "status": "Done",
   "depends": [],
@@ -578,6 +625,7 @@
    "tools/match_runs.py",
    "docs/parallel-matching.md"
   ],
+  "title": "Daemon: record the current phase of each claimed target",
   "description": "Let the daemon record what it is doing for each claimed target alongside the heartbeat it already sends: tier 0 (automatch/permuter), model call n of m with tier and model, build gates, committing. Keep it a small whitelisted queue field, written only by the claim owner; no logs, prompts, paths or tokens. Expose it read-only through match_runs.",
   "done_when": "Offline tests show the phase changing through tier 0, each model call, gates and commit, and cleared on submit/recover/error; the dashboard can read it; absent phase (older runs, manual workers) is labelled unknown; no paid calls needed for verification.",
   "note": "2026-10-28: Owner/token protected whitelisted phases for CPU, numbered model calls, build gates and commit, with submit/recovery/error cleanup; safe read-only exposure through match_runs/dashboard. Serial and batch paths implemented. 198 offline matching tests pass; no paid calls."
@@ -586,7 +634,6 @@
   "id": "R37",
   "order": 38,
   "phase": "P9",
-  "title": "Dashboard: \"Now\" area at the top of the overview",
   "size": "M",
   "status": "Done",
   "depends": [
@@ -600,6 +647,7 @@
    "tools/test_match_dashboard.py",
    "tools/match_runs.py"
   ],
+  "title": "Dashboard: \"Now\" area at the top of the overview",
   "description": "Put what is happening right now first. While running: one card per active target with function/TU, owner, tier/model, current phase (R36), a small sparkline of diff across its scored records, elapsed time and cost so far; stale/unknown heartbeats stay clearly labelled. When idle: one line summarising the last run (when, targets, matches, recorded spend) and the best next candidates (nearest misses, excluding skipped rules such as target-only paddub).",
   "done_when": "With a fixture run and an approved observation of a real run, the top of the page shows each active target, its phase and falling diff without scrolling; idle shows the last run summary; keyboard opens the inspector from a card; desktop and narrow layouts checked.",
   "note": "2026-10-28: Implemented Now active phase cards, claim-scoped scores/cost, idle run summary and eligible nearest misses (bdd8c8d). 198 offline tests, desktop/375 px falling-score fixture and keyboard inspection passed. User-approved real CPU-only hr/hr_scr_ok_check run observed at Tier 0 with fresh heartbeat, then idle summary; diff 8, one target, zero model calls/tokens, $0, no source commit, phase cleared. Coverage --check passed; INCLUDE_ASM unchanged at 6,546. R37 acceptance complete."
@@ -608,7 +656,6 @@
   "id": "R38",
   "order": 39,
   "phase": "P9",
-  "title": "Dashboard: recent matches feed and new-match notice",
   "size": "S",
   "status": "Done",
   "depends": [],
@@ -619,6 +666,7 @@
    "docs/matching-dashboard.html",
    "tools/test_match_dashboard.py"
   ],
+  "title": "Dashboard: recent matches feed and new-match notice",
   "description": "Show a short Recent matches list (function, tier/model, recorded cost, commit, relative time) from queue integration events and commit history, distinguishing candidate MATCH from committed. When a new committed match appears while the page is open, show a brief, accessible notice (polite live region, no sound, no repeat on reload).",
   "done_when": "Fixtures cover new match, repeated polling, reload and candidate-vs-committed; the notice appears once per new commit; list reconciles with queue history and git log.",
   "note": "2026-10-28: Implemented bounded recent queue-match feed, candidate/committed labels, matching-attempt metadata, git date reconciliation and polite ten-second new-commit notice. Reload baselines and duplicate commits are covered. 193 offline tests pass; no live model calls or source changes."
@@ -627,7 +675,6 @@
   "id": "R39",
   "order": 40,
   "phase": "P9",
-  "title": "Dashboard: tabs and decluttered overview",
   "size": "M",
   "status": "Done",
   "depends": [
@@ -641,6 +688,7 @@
    "docs/matching-dashboard.html",
    "tools/test_match_dashboard.py"
   ],
+  "title": "Dashboard: tabs and decluttered overview",
   "description": "Split the single long page into tabs: Overview (Now, headline numbers, recent matches, map when built), Targets (radar table + inspector drawer), Runs (workers, runs, parked, attempt stream, tier stats) and Notes (hand matches, what the numbers mean). Move caveat paragraphs into short hints/info popovers and the Notes tab without losing any disclosure. Preserve R28 persistence, keyboard navigation and deep links (tab in URL hash).",
   "done_when": "Overview fits one desktop screen with no explanatory paragraphs; every previous disclosure is reachable from a hint or Notes; tabs are keyboard and screen-reader navigable; selected tab persists; existing dashboard tests still pass.",
   "note": "2026-10-28: Added Overview/Targets/Runs/Notes with accessible tab roles, keyboard navigation, guarded saved view and hash deep links; cross-tab inspection opens the Targets drawer and focuses it. Disclosures moved to Notes or expandable hints, prior filters/selection retained, hidden table scroll preserved. Overview fits 1280x768; 375 px checked without horizontal overflow. 199 offline tests and final 14 dashboard tests pass; no VoiceOver/Safari/Firefox check. INCLUDE_ASM unchanged at 6,546."
@@ -649,7 +697,6 @@
   "id": "R40",
   "order": 41,
   "phase": "P9",
-  "title": "Dashboard: four headline numbers with pace",
   "size": "S",
   "status": "Done",
   "depends": [
@@ -663,6 +710,7 @@
    "tools/test_match_dashboard.py",
    "tools/match_progress.py"
   ],
+  "title": "Dashboard: four headline numbers with pace",
   "description": "Replace the twelve project/session/queue cards on the overview with four: game code matched (% and change today), pace (committed matches in the last 24 h with hourly bars from commit history), working now (count and owners) and spend today (recorded, with unknown-cost count). Keep the detailed figures on the Runs tab. No time-to-finish estimate until a steady logged pace exists.",
   "done_when": "Numbers reconcile with match_progress/telemetry fixtures; hourly bars match commit-series fixtures; unknown spend stays unknown; detailed figures remain available on Runs.",
   "note": "2026-10-28: Four Overview cards: game %/net today, committed game pace with 24 hourly bars, active owners, recorded spend/unknown count. Details moved to Runs; scope in Notes. Pace uses cached first-parent source INCLUDE_ASM reductions rather than candidate scores or title counts; library exclusion, London-day/DST, unknown history/cost covered. 201 offline matching tests and final 14 dashboard tests pass; coverage --check; desktop/375px checked. Live acceptance 60.96%, +7 today, 11/24h, 0 active, $0.2747 today. No paid calls or game source changes."
@@ -671,7 +719,6 @@
   "id": "R41",
   "order": 42,
   "phase": "P9",
-  "title": "Dashboard: function map",
   "size": "M",
   "status": "Done",
   "depends": [
@@ -686,6 +733,7 @@
    "tools/match_progress.py",
    "config/cvs2.yaml"
   ],
+  "title": "Dashboard: function map",
   "description": "Draw every game-code function in ROM order as a small square coloured by state: matched, still INCLUDE_ASM, in the queue, being worked on (pulsing), matched today (highlighted), with library TUs dimmed. Build per-function state from the build ELF symbols / splat TU ranges and src INCLUDE_ASM lines, cached by mtime. Hover/focus shows name and state; click or Enter opens the inspector. Canvas drawn incrementally so polling stays cheap.",
   "done_when": "Map counts reconcile with the R31 game/library inventory; per-function states verified on fixtures and spot-checked against src; keyboard and screen-reader alternative (TU list) provided; redraw cost bounded for ~14k cells.",
   "note": "2026-10-28: Done. ELF ROM-order map with mtime inventory cache, live source/queue states, dim libraries, bounded canvas redraw, keyboard inspector and accessible TU alternative. Game 12028/4696 and whole asm 6546 reconcile; library +3 symbols disclosed (scevu0applymatrix). Full offline suite 202 passing before final UI fixture; final dashboard 15 and progress 6 passing; coverage/backlog/diff checks. No source/build changes or paid calls. 2026-10-28: from a user review of the decomp.wtf dashboard (overview with function map, live \"now\" cards with falling-score sparklines, recent matches, pace, tabs). User feedback: current dashboard is dull, overloaded with low-value information and does not show clearly what is happening right now. Dashboard stays read-only: no start/stop controls or editor."
@@ -694,7 +742,6 @@
   "id": "R42",
   "order": 43,
   "phase": "P9",
-  "title": "Dashboard: visual refresh",
   "size": "S",
   "status": "Done",
   "depends": [
@@ -707,6 +754,7 @@
    "docs/matching-dashboard.html",
    "tools/test_match_dashboard.py"
   ],
+  "title": "Dashboard: visual refresh",
   "description": "Consistent status colours everywhere (matched green, working blue, near miss amber, asm grey), larger headline type, relative times (\"3 min ago\") with exact time on hover, less monospace in prose, and a light theme following the system setting with a manual toggle. Keep contrast accessible.",
   "done_when": "Desktop, narrow, light and dark checked in the browser; text and status colours meet WCAG AA contrast; no information conveyed by colour alone.",
   "note": "2026-10-28: R42 Done. Unified green matched/blue working/amber near-miss/grey asm palette, 40px headlines, system-font prose, semantic relative timestamps with exact local/timezone hover, persisted System/Light/Dark choice and themed bounded canvas. Retained R41 states, dim libraries, keyboard inspection and TU alternative; today inset dot and labelled state alternatives. 205 offline matching tests and final 17 dashboard tests pass; palette text/status pairs >=4.5:1, coverage --check, backlog sync/check and diff check pass. Browser 1280x768/375x812 light/dark, system-light fallback, manual reload persistence, exact-time title, keyboard focus/map/TU inspection checked. Live OS theme change, VoiceOver and alternate browsers not exercised; media listener/override fixtures pass. INCLUDE_ASM 6546 -> 6546; no source/build inputs, paid calls or matching work."
@@ -715,7 +763,6 @@
   "id": "R43",
   "order": 44,
   "phase": "P10",
-  "title": "Dashboard portability: versioned data contract",
   "size": "S",
   "status": "Done",
   "depends": [
@@ -729,6 +776,7 @@
    "tools/match_runs.py",
    "tools/test_match_dashboard.py"
   ],
+  "title": "Dashboard portability: versioned data contract",
   "description": "Specify a project-neutral dashboard snapshot and target-detail contract before extraction. Include project identity/platform/revision/timezone/links, named progress scopes and metrics with units/denominators, stable function IDs and source units, optional address/size, attempts, workers/runs/events, and capability availability. Separate source matching state from workflow activity and verification evidence: assembly can be working, candidate MATCH can await integration, and source implementation is not object/full-build verification. Preserve raw scores with kind/unit/direction and tool meaning rather than equating line diffs with similarity percentages. Measurements carry source, measured-at/freshness, verification level and limitations; unknown/missing differs from zero, empty and unsupported. Define version validation, safe public fields and compatibility policy for current HTTP consumers.",
   "done_when": "Documented schema and small hand-authored valid/invalid fixtures cover function/byte metrics, arbitrary scopes, separate match/work states, optional addresses/costs, unknown totals, freshness and evidence. Validation rejects unsupported versions and invalid metric/score combinations without discarding other valid panels. Identify every CVS2-specific assumption in the current snapshot/detail/UI and map it to an adapter or presentation configuration; no implementation migration required in this ticket.",
   "note": "2026-10-28: Done. Contract 1.0 specified in docs/matching-dashboard.contract.md with executable public allowlist/semantic validator tools/match_dashboard_contract.py, wholly synthetic snapshot/detail and invalid mutation fixtures, seven contract tests (212 full offline matching tests pass). Independent source/workflow/evidence, function/byte metrics, raw score kind/unit/direction/meaning, availability/freshness/provenance and safe-field/HTTP compatibility policies covered; invalid panels isolated and unsupported versions rejected. Current CVS2 assumptions mapped to adapter or presentation configuration. Coverage, syntax, backlog sync/check and diff checks pass; INCLUDE_ASM 6546 unchanged. Offline boundary only: no endpoint/UI migration, adapter extraction, second-project integration, build or matching/model calls. R44-R46 remain separate work."
@@ -737,7 +785,6 @@
   "id": "R44",
   "order": 45,
   "phase": "P10",
-  "title": "Dashboard portability: extract the CVS2 adapter",
   "size": "M",
   "status": "Done",
   "depends": [
@@ -751,6 +798,7 @@
    "tools/match_runs.py",
    "tools/test_match_dashboard.py"
   ],
+  "title": "Dashboard portability: extract the CVS2 adapter",
   "description": "Move CVS2-specific INCLUDE_ASM scanning, ELF/splat mapping, library scope classification, queue/attempt/hand-match interpretation and committed-source pace into a CVS2 adapter implementing R43. Keep generic serving, validation and presentation independent of src layout, PS2 addresses, game/library naming and this queue format. Establish explicit read-only adapter entry points for snapshot and bounded target detail, using per-project caches and safe target IDs. Preserve existing launcher defaults, endpoints/compatibility policy, accounting semantics, bounded payloads, sanitization and loopback/Origin protections; no telemetry-producer rewrite.",
   "done_when": "CVS2 parity fixtures compare current project/scope totals, map reconciliation, queue/attempt deduplication, cost unknowns, London-day pace, evidence and detail across the extraction. Existing HTTP/launcher/resilience tests and relevant offline matching suite pass; missing ELF or telemetry degrades explicitly. No source/assembly/paths/tokens leak, no queue writes/compiler/model dispatch, and current dashboard remains usable. Document adapter API and which modules remain CVS2-owned.",
   "note": "2026-10-28: user requested dashboard reuse across decompilations. Scope is read-only local tooling; no game source changes, model calls, matching runs, installs or disc-derived fixtures. Work incrementally in this repository; defer a plugin framework or separate distribution until the second-project acceptance gate passes. 2026-10-28: Done. CVS2 logic moved to tools/match_dashboard_cvs2.py (Cvs2Adapter: page, status_query, snapshot, target_detail; owns ID/query validation); tools/match_dashboard.py is generic serving/lifecycle with handler(root, adapter) and imports no CVS2 parser. Legacy names re-exported. Parity: live checkout snapshot and synthetic fixture identical before/after apart from wall-clock fields. 216 offline matching tests pass (new test_match_dashboard_adapter.py: parity, validation, fake second adapter, import boundary); coverage --check, backlog check, diff check pass; INCLUDE_ASM 6546 unchanged. Adapter still emits the legacy payload, not R43 contract records: R45 covers contract output. No browser check (HTTP/page bytes unchanged)."
@@ -759,7 +807,6 @@
   "id": "R45",
   "order": 46,
   "phase": "P10",
-  "title": "Dashboard portability: second-project JSON adapter and fixtures",
   "size": "S",
   "status": "Done",
   "depends": [
@@ -773,6 +820,7 @@
    "tools/match_runs.py",
    "tools/test_match_dashboard.py"
   ],
+  "title": "Dashboard portability: second-project JSON adapter and fixtures",
   "description": "Prove the adapter boundary with a minimal read-only normalized-JSON adapter and an invented second decompilation fixture, without importing another repository or supporting a particular external tool by assertion. The fixture must differ meaningfully from CVS2: byte progress, differently named scopes/source units, no ROM addresses, no workers or model costs, unknown measurements, and a score kind other than differing lines. Document how a project-side exporter can translate objdiff/decomp-toolkit or its own reports into the contract; actual integrations require separate evidence/tickets. Keep project selection/configuration local and explicit rather than accepting arbitrary filesystem paths over HTTP.",
   "done_when": "Both adapters produce validated R43 snapshot/detail records through the same interface. Hand-authored fixtures exercise missing capabilities, zero versus unknown, stable IDs, non-line scores, missing addresses and arbitrary scopes; conflicting/malformed data yields useful bounded errors. Generic modules do not import CVS2 parsers to load the second fixture; cross-project cache/ID isolation is tested. Fixture data is wholly synthetic, documented and reproducible.",
   "note": "2026-10-28: user requested dashboard reuse across decompilations. Scope is read-only local tooling; no game source changes, model calls, matching runs, installs or disc-derived fixtures. Work incrementally in this repository; defer a plugin framework or separate distribution until the second-project acceptance gate passes. 2026-10-28: Done. Cvs2Adapter and new JsonAdapter (tools/match_dashboard_json.py) both expose contract_snapshot/contract_detail returning validate() output; CVS2 mapping in tools/match_dashboard_cvs2_contract.py validates on live data with no panel errors. Read-only GET /api/v1/snapshot and /api/v1/targets?id= added (503 ContractError with bounded message); legacy routes/page unchanged. CLI --snapshot --contract / --project-json FILE (serving a JSON project waits for R46 page). Hand-written invented fixture docs/matching-dashboard.second-project.json (bytes, arbitrary scopes, no addresses, non-line scores, zero vs unknown, unsupported/unknown/undeclared capabilities). Exporter guidance in the guide; no objdiff/decomp-toolkit export written or tested. 222 offline matching tests pass (new test_match_dashboard_portable.py); coverage --check, backlog check, diff check pass; INCLUDE_ASM 6546 unchanged."
@@ -781,7 +829,6 @@
   "id": "R46",
   "order": 47,
   "phase": "P10",
-  "title": "Dashboard portability: render metrics and capabilities generically",
   "size": "M",
   "status": "Done",
   "depends": [
@@ -797,6 +844,7 @@
    "tools/test_match_dashboard.py",
    "docs/matching-dashboard.html"
   ],
+  "title": "Dashboard portability: render metrics and capabilities generically",
   "description": "Render the common contract through the existing dashboard: project branding and scope labels come from data/configuration; progress and pace state their units and matching evidence; scores use supplied kind/direction/format. Hide unsupported panels with concise explanations where useful, distinguish unavailable from supported-but-empty, and retain unknowns. Use address ordering only where supported; provide source-unit grouping/list inspection when addresses are absent. Separate match colour/state from work overlays, retaining candidate/integrated distinctions. Preserve R39-R42 themes, AA contrast, non-colour alternatives, keyboard/TU inspection, stable polling/focus, bounded redraw, read-only behavior and CVS2 default launcher usability. Follow R43 endpoint compatibility policy.",
   "done_when": "Browser acceptance on both CVS2 and the R45 fixture at desktop/narrow widths in light/dark covers project/scopes, function versus byte units, unknown values, distinct score meanings, hidden/empty capabilities, address-free navigation, target inspection, focus persistence and theme persistence. No CVS2 title/count/queue terminology leaks into the second project. Offline fixtures guard capability combinations and existing map/network/payload bounds; no information relies only on colour.",
   "note": "2026-10-28: user requested dashboard reuse across decompilations. Scope is read-only local tooling; no game source changes, model calls, matching runs, installs or disc-derived fixtures. Work incrementally in this repository; defer a plugin framework or separate distribution until the second-project acceptance gate passes. 2026-10-29: Done. Page has CVS2 mode (legacy routes, unchanged) and contract mode (any adapter without /api/status, or ?view=contract) rendering project header, scopes/metrics with units and percentage rules, targets grouped by source unit or address order, separate source/workflow badges, score kind/unit/direction/meaning, capability states incl. undeclared and rejected-with-last-good, activity and detail inspection; per-project stored search/selection. Static header neutral; CVS2 branding set by CVS2 renderer. --project-json FILE now serves (own control identity); readiness probes /. Browser acceptance on fixture and CVS2 contract view at desktop/375 px, light/dark; startup TDZ bug found and fixed with regression test. 223 offline matching tests pass; coverage --check, backlog check, diff check pass; INCLUDE_ASM 6546 unchanged. Not exercised in browser: live panel rejection (offline only), live OS theme switch, screen readers."
@@ -805,7 +853,6 @@
   "id": "R47",
   "order": 48,
   "phase": "P10",
-  "title": "Dashboard portability: acceptance and project onboarding guide",
   "size": "S",
   "status": "Done",
   "depends": [
@@ -819,6 +866,7 @@
    "tools/match_runs.py",
    "tools/test_match_dashboard.py"
   ],
+  "title": "Dashboard portability: acceptance and project onboarding guide",
   "description": "Complete an end-to-end portability gate and document adding a project: adapter/exporter interface, normalized JSON example, project identity/root/config selection, metric/scoping conventions, evidence/freshness, capabilities, score semantics and troubleshooting. Explain how existing project tools generate input; the dashboard itself remains a consumer. Keep setup dependency-light and local. Record parity evidence and limitations before considering packaging, remote hosting, adapter discovery or a plugin framework; those are outside this milestone.",
   "done_when": "A fresh local scratch project using only synthetic R45 data launches by documented steps without CVS2 game/build inputs, compiler, model account or new installs; snapshot and target inspection work through the same frontend. CVS2 launcher/reopen/stop remains compatible and live dashboard usable. Relevant/full offline matching suite, coverage --check, backlog check and diff check pass; desktop/narrow light/dark, keyboard, capability fallback, read-only boundaries and redraw bounds have dated evidence. Guide names what was actually tested and avoids claiming support for unimplemented external tools.",
   "note": "2026-10-28: user requested dashboard reuse across decompilations. Scope is read-only local tooling; no game source changes, model calls, matching runs, installs or disc-derived fixtures. Work incrementally in this repository; defer a plugin framework or separate distribution until the second-project acceptance gate passes. 2026-10-29: Done. Server now loads CVS2 code lazily (legacy names via module __getattr__), so a project needs only match_dashboard.py, match_dashboard_contract.py, match_dashboard_json.py and the page; no export gives a clear message; --status/--stop no longer construct an adapter. Fresh scratch folder with only those files and the R45 fixture: validate, launcher-path launch, reopen, status, stop; HTTP 200/404/501/403 boundaries; browser keyboard inspection, 375 px light/dark, theme persistence, no CVS2 text. New offline gate test_scratch_project_with_only_generic_files. Onboarding section in docs/matching-dashboard.md (copy, export rules, validate/serve, troubleshooting, tested vs not). 224 offline matching tests pass (twice); coverage --check, backlog check, diff check pass; INCLUDE_ASM 6546 unchanged. No real-tool exporter, packaging or plugin system (out of scope)."
@@ -827,7 +875,6 @@
   "id": "R48",
   "order": 49,
   "phase": "P10",
-  "title": "Dashboard: outstanding manual checks",
   "size": "S",
   "status": "Done",
   "depends": [],
@@ -835,6 +882,7 @@
   "read": [
    "docs/matching-dashboard.md"
   ],
+  "title": "Dashboard: outstanding manual checks",
   "description": "Manual checks never run: screen-reader (VoiceOver) pass incl. the map's TU text alternative; Safari and Firefox; Ctrl-C stop typed in the launcher Terminal; a live OS light/dark change; the page with a live matching worker running. Run them with the user where GUI access is needed.",
   "done_when": "Each check above has dated evidence in the guide or is split into its own ticket; failures become tickets. Offline dashboard tests, backlog check and diff check pass.",
   "note": "2026-10-28: Completed acceptance/split gate. Safari desktop smoke: live polling, map/TU inspection, close-to-search focus, keyboard tabs, live macOS Light -> Dark -> Light without reload, user-operated Finder launcher Ctrl-C stop and reconnect passed; dated evidence in dashboard guide. VoiceOver enabled/off restored; user heard setup only, no dashboard speech, so investigate in R50 rather than claim success. Firefox app unavailable: R49. Authorized one CPU-only hr/hr_scr_ok_check pass completed diff=8 in 1.57s, zero models/$0, no integration; too short to capture active UI, R51. 24 dashboard tests, coverage --check, backlog sync/check and diff check pass. INCLUDE_ASM 6546 unchanged."
@@ -843,7 +891,6 @@
   "id": "R49",
   "order": 50,
   "phase": "P10",
-  "title": "Dashboard: Firefox manual compatibility pass",
   "size": "S",
   "status": "Won't fix",
   "depends": [
@@ -853,6 +900,7 @@
   "read": [
    "docs/matching-dashboard.md"
   ],
+  "title": "Dashboard: Firefox manual compatibility pass",
   "description": "Run the current read-only dashboard in Firefox with the user. Check polling and disconnected/reconnect behavior, themes, keyboard tab navigation, target inspection/close focus, source-unit text alternative, and desktop/narrow layout. Obtain installation approval if Firefox is not already available.",
   "done_when": "Dated Firefox/version and tested viewport evidence in the guide; failures become specific tickets; offline dashboard tests, backlog and diff checks pass.",
   "note": "2026-10-28: Split from R48. Native app lookup org.mozilla.firefox returned Invalid app. No install performed and no Firefox compatibility claim made. 2026-10-29 s97: Won't fix for now (user decision); reopen as a new ticket if needed."
@@ -861,7 +909,6 @@
   "id": "R50",
   "order": 51,
   "phase": "P10",
-  "title": "Dashboard: investigate VoiceOver silence and complete spoken pass",
   "size": "S",
   "status": "Won't fix",
   "depends": [
@@ -871,6 +918,7 @@
   "read": [
    "docs/matching-dashboard.md"
   ],
+  "title": "Dashboard: investigate VoiceOver silence and complete spoken pass",
   "description": "Investigate the user-assisted R48 result: VoiceOver switch was on, the user heard setup audio but no subsequent dashboard speech. Establish whether onboarding, focus, audio or dashboard behavior caused it before assigning a cause. With the user, verify spoken tab/control labels, TU selector and function name/address/state, inspection/close focus, and polling without repetitive interruptions. Restore original accessibility settings; get permission before changes.",
   "done_when": "User confirms actual spoken navigation with dated evidence, or a reproducible cause/failure is documented and separately ticketed. Do not substitute AX trees for speech verification; offline dashboard tests, backlog and diff checks pass.",
   "note": "2026-10-28: Split from R48 after actual attempt. Enabled VoiceOver, expanded TU list, used VO Right navigation, opened crt0/func_00100000 and closed to Search; AX labels/focus present. User reported setup audio only. VoiceOver restored off, appearance restored Light. Cause UNVERIFIED; no dashboard screen-reader pass claimed. 2026-10-29 s97: Won't fix for now (user decision); reopen as a new ticket if needed."
@@ -879,7 +927,6 @@
   "id": "R51",
   "order": 52,
   "phase": "P10",
-  "title": "Dashboard: capture a sustained real active CPU worker",
   "size": "S",
   "status": "Done",
   "depends": [
@@ -889,6 +936,7 @@
   "read": [
    "docs/matching-dashboard.md"
   ],
+  "title": "Dashboard: capture a sustained real active CPU worker",
   "description": "Observe the read-only page while a real CPU-only matching worker is running long enough to cross multiple polls: fresh heartbeat, phase/owner, source/work overlay and text alternative, then idle with final result. Choose an eligible target from existing evidence before requesting a bounded run allowance. Never add artificial sleep or fake queue events and call them a real worker. No model calls or integration without explicit approval.",
   "done_when": "Dated live active and idle browser observations linked to a bounded CPU run, with final queue/process cleanup and source unchanged; tests/backlog/diff checks pass.",
   "note": "2026-10-28: Split from R48. User authorized one CPU-only pass <=60s, now consumed: hr/hr_scr_ok_check scored diff=8 in 1.57s; similarity .667 skipped permuting, shorter than 3s polling so active UI not captured. Existing tier0/heartbeat/phase/run helpers used; integration never invoked, zero models/tokens/$0; submitted phase null, zero active claims. Local log try/r48_cpu_check.log. Further matching work needs fresh authorization. 2026-10-29 s97: Done. User-authorized CPU-only run: match_daemon run --backend stub --permute-first --perm-time 60 on freshly seeded pl1d/pl1d_jatck_set (no draft, so tier0 ran automatch). Browser 16:51:05-16:51:15: Now card 'Tier 0 · automatch / permuter', active fresh heartbeat, owner daemon, elapsed 3/9/12 s, phase then unknown while running; Workers table claimed->running; 16:51:20+ Idle with last daemon run summary. Score diff=64 (permute skipped, low similarity), $0, zero models. Source unchanged, no processes, zero active claims; target left submitted. Function-map pulse/TU list not separately captured. Earlier attempt on ge/restore_groove_work2 with --retry-submitted skipped tier0 (one active poll only). Logs try/s97_r51*.log."
@@ -897,7 +945,6 @@
   "id": "R52",
   "order": 53,
   "phase": "P2",
-  "title": "Queue: one-step retry of submitted non-MATCH targets",
   "size": "S",
   "status": "Done",
   "depends": [],
@@ -906,6 +953,7 @@
    "docs/parallel-matching.md",
    "tools/matching.py"
   ],
+  "title": "Queue: one-step retry of submitted non-MATCH targets",
   "description": "A submitted non-MATCH draft can only return to the queue via `matching.py recover` (rollback handles integrating/verified only; reopen handles rejected only), and the daemon never re-claims submitted targets. Add a documented retry path (e.g. `run --retry-submitted` or a `retry` subcommand) that records history, keeps the best draft as seed, and refuses active/integrating tasks.",
   "done_when": "A CPU-only run followed by a model-tier run on the same target list works without manual recover; history shows the retry; queue tests and manual updated; backlog and diff checks pass.",
   "note": "2026-10-29 s95: done. `matching.py claim --retry-submitted` / `match_daemon.py run --retry-submitted`; history `retry submitted`, best draft kept as `seed`; tests test_retry_submitted_keeps_best_seed_and_history, test_retry_submitted_uses_better_seed; manual updated. Real CPU->model run not exercised (offline tests only)."
@@ -914,7 +962,6 @@
   "id": "R53",
   "order": 54,
   "phase": "P2",
-  "title": "Daemon: explicit per-target skip reasons",
   "size": "XS",
   "status": "Done",
   "depends": [],
@@ -923,6 +970,7 @@
    "tools/match_daemon.py",
    "docs/parallel-matching.md"
   ],
+  "title": "Daemon: explicit per-target skip reasons",
   "description": "Targets that exist but are already submitted are logged as \"STOP: no available tasks; seed more work\", which reads as an empty queue. Cheap tier skipping a target because the tier-0 diff exceeds the 8-line limit (or no draft) appears only as cheap-skipped with zero tokens. Log a specific reason per target (already submitted/owned, diff N > limit, no draft) in the run log, handoff and attempt record.",
   "done_when": "Each skipped target in a run log and handoff names its reason; daemon tests cover submitted and over-limit cases; backlog and diff checks pass.",
   "note": "2026-10-29 s95: done. Claim skips name queue status; cheap skips name no draft / diff N > limit / paddub; `reason` in run output, handoff `skip reasons=`, attempt result `limitations`; test_skip_reasons_named_per_target."
@@ -931,7 +979,6 @@
   "id": "R54",
   "order": 55,
   "phase": "P9",
-  "title": "Dashboard: stale data while header says Live",
   "size": "S",
   "status": "Done",
   "depends": [],
@@ -939,6 +986,7 @@
   "read": [
    "docs/matching-dashboard.md"
   ],
+  "title": "Dashboard: stale data while header says Live",
   "description": "After a 127 s Sonnet daemon run the page showed \"Live\" with \"Data from 10:47:10 (3 min 51 s ago)\", missing the run, its spend and the new match, until a manual reload. The browser pane may have been hidden and its timers throttled (UNVERIFIED). Reproduce, find the cause, and make the header state honest (e.g. switch to stale/paused when the data age exceeds a threshold, refresh on visibility change).",
   "done_when": "Cause documented with evidence; header never claims Live for data older than the stated threshold; refresh on tab return verified; dashboard tests, backlog and diff checks pass.",
   "note": "2026-10-29 s93: found during the daemon efficiency experiment (HISTORY s93; logs try/s93_{cpu,cheap,sonnet}.log). 2026-10-29 s94: a fresh navigation (not a hidden pane) first painted a snapshot 21 min old marked Live, then refreshed within ~8 s; points at an initial cached snapshot, cause still UNVERIFIED. 2026-10-29 s97: Done (30c6fed). Cause: status() said Live regardless of data age; polling stops while hidden, bfcache restore keeps old lastOk, and a hung fetch held inflight forever. Now Stale after 15 s without a successful refresh, 10 s fetch timeout counts as failure, refresh on pageshow(persisted) and focus. Browser pane: Stale at 17 s with polling stopped, Live on focus; hung fetch -> Disconnected -> recovered."
@@ -947,7 +995,6 @@
   "id": "R55",
   "order": 56,
   "phase": "P8",
-  "title": "Dashboard: run and match totals, not last target/attempt",
   "size": "S",
   "status": "Done",
   "depends": [],
@@ -955,6 +1002,7 @@
   "read": [
    "docs/matching-dashboard.md"
   ],
+  "title": "Dashboard: run and match totals, not last target/attempt",
   "description": "\"Last recorded daemon run\" showed 1 target, 0 candidate matches, $0.0359 for a 6-target run that made 1 match for $0.235 (last target only). Recent matches showed the match cost as $0.0234 (final attempt) while the target cost $0.058 over two attempts. Aggregate by run and by target so spend is not understated.",
   "done_when": "For the s93 run the page shows 6 targets, 1 match, $0.235, and $0.058 for pl00/cmd_sp_syoryu_ck; adapter/contract tests cover multi-target runs; backlog and diff checks pass.",
   "note": "2026-10-29 s93: found during the daemon efficiency experiment (HISTORY s93; logs try/s93_{cpu,cheap,sonnet}.log). 2026-10-29 s97: Done (f0cc6dd). Daemon run sets MATCH_SESSION_ID, logged as attempts 'session'; daemon_runs groups by session, else one owner within 10 min (legacy fallback can merge back-to-back runs); runs report targets, candidate matches, spend; recent matches sum the matching target run. Snapshot: s93 run 6 targets, 1 match, $0.2353; pl00/cmd_sp_syoryu_ck $0.058. Tests cover multi-target legacy and session runs. Live page not reloaded: the running launcher server holds old Python until restarted."
@@ -963,7 +1011,6 @@
   "id": "R56",
   "order": 57,
   "phase": "P6",
-  "title": "Batch: same-TU MATCH rejected by tucmp gate after sibling integration",
   "size": "S",
   "status": "Done",
   "depends": [],
@@ -973,6 +1020,7 @@
    "tools/tucmp.py",
    "docs/parallel-matching.md"
   ],
+  "title": "Batch: same-TU MATCH rejected by tucmp gate after sibling integration",
   "description": "s94 pool: pl01/cmd_sippu_ck scored function MATCH (codex) but tools/tucmp.py pl01 cmd_sippu_ck --base 9f5277e exited 1 during batch integration, while pl01/cmd_abise_ck from the same batch integrated (4f55316). Queue left it `submitted MATCH`. Establish whether checking against the run base instead of the updated TU (or a declaration clash between the two drafts) causes this, and fix so same-TU MATCHes in one batch integrate.",
   "done_when": "cmd_sippu_ck either integrates or has a documented non-tool reason; regression test with two same-TU MATCHes in one batch; full build byte-identical; backlog and diff checks pass.",
   "note": "2026-10-29 s95: done. Cause was not the batch: pl01 had `s32 cmd_sippu_ck();` and a matched caller calling it with no args, so the (s32) draft failed to compile even at base 9f5277e. Fixed caller decl/call (byte-identical) and integrated cmd_sippu_ck; rescore now names signature clashes instead of a bare CalledProcessError; tests for two same-TU MATCHes and the clash."
@@ -981,7 +1029,6 @@
   "id": "R57",
   "order": 58,
   "phase": "P1",
-  "title": "Token reporting: separate cached input and measure integrated-match efficiency",
   "size": "S",
   "status": "Done",
   "depends": [],
@@ -991,6 +1038,7 @@
    "tools/match_telemetry.py",
    "docs/parallel-matching.md"
   ],
+  "title": "Token reporting: separate cached input and measure integrated-match efficiency",
   "description": "s94 Codex used 318434 total input tokens including 237312 cache reads (81122 excluding cache reads), versus Sonnet 41855 including 3721 cache reads (38134 excluding cache reads). Surface total input, cache reads, input excluding cache reads, output, calls and per-integrated-match metrics by backend/run. Keep function MATCH and integrated MATCH distinct; unknown cache fields must remain unknown. Coordinate dashboard presentation with R55. Do not equate cache-excluded tokens with billed cost or ChatGPT plan allowance.",
   "done_when": "Offline regression using s94 or equivalent fixtures reproduces these totals without double-counting submission summaries; zero integrated matches and missing usage handled; report labels explain accounting limits; relevant tests and backlog checks pass.",
   "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs. 2026-10-29: Implemented shared cache_read persistence, terminal daemon result evidence and report _efficiency by backend/target run, with null unknown/zero-denominator handling and integrated-match ratios. Equivalent s94 fixture reproduces 81122/38134 input excluding cache reads. Four offline telemetry tests plus 60 daemon, 27 matching and 36 dashboard tests pass (dashboard required loopback permission). Dashboard display stays with R55; no model calls or matching runs."
@@ -999,7 +1047,6 @@
   "id": "R58",
   "order": 59,
   "phase": "P2",
-  "title": "Codex: benchmark minimal CLI configuration on frozen targets",
   "size": "S",
   "status": "Done",
   "depends": [
@@ -1013,6 +1060,7 @@
    "docs/matching-codex-benchmark.md",
    "tools/match_codex_bench.py"
   ],
+  "title": "Codex: benchmark minimal CLI configuration on frozen targets",
   "description": "Inspect effective matching CLI configuration and remove unnecessary MCP servers, optional features and injected instructions in an isolated matching profile while preserving sandbox protections. Both current backends already run outside the repo; do not attribute overhead to project-history reads without evidence. Compare baseline and minimal profiles on the same frozen targets, drafts, model, low reasoning effort and attempt limits; preserve raw usage and effective model identity. Prepare offline first; obtain an explicit bounded run allowance before live calls.",
   "done_when": "Documented reproducible baseline/minimal commands and effective configuration; bounded comparison reports cache metrics, latency and function/integrated match rates with limitations. Adopt only demonstrated improvements, or record a measured no-benefit result; configuration and tests pass.",
   "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs. 2026-10-29: Offline preparation complete: per-invocation minimal profile and frozen paired benchmark harness, 8 tests. Local prompt renders: 78971 to 43016 JSON bytes (-45.5%), 40454 to 14152 text chars (-65.0%); not measured tokens. Existing baseline unchanged. Prepared try/r58_cli_benchmark_v2: cmd_abise_ck, com_screw, efct04_mov; same gpt-6.1-sol/low, one attempt each/profile (6 CLI launches), 180s CLI timeout each, standalone scoring only. Awaiting explicit allowance; no live model calls. See docs/matching-codex-benchmark.md for commands, effective overrides and limitations. Remains open for live comparison/adoption decision. 2026-10-29 approved live pilot completed: exactly 6 CLI launches, no tools/integration. Baseline/minimal total input 52006/19915 (-61.71%); cache reads 39552/11776; input excluding reads 12454/8139 (-34.65%); output 1057/1164. Both scored 5,5,40 diff lines (0/3 MATCH). Effective model identity absent from events; pinned requested model recorded. Initial warning misclassification fixed; recovered two saved replies and launched only remaining four; canonical live/calls-resumed.jsonl and live/report.json. Recorded elapsed 45.244/43.349s is not strictly comparable due recovered pre-score timing. Retain production baseline; R61 tracks feedback-enabled yield validation and unsupported tools.view_image cleanup. 10 benchmark +60 daemon +4 telemetry tests pass."
@@ -1021,7 +1069,6 @@
   "id": "R59",
   "order": 60,
   "phase": "P6",
-  "title": "Matching: prototype small related-target batches to amortize prompt overhead",
   "size": "M",
   "status": "Done",
   "depends": [
@@ -1037,6 +1084,7 @@
    "tools/match_request_batch.py",
    "tools/match_request_bench.py"
   ],
+  "title": "Matching: prototype small related-target batches to amortize prompt overhead",
   "description": "Assess and extend existing R20 batching rather than creating a duplicate batching path. Prototype several related functions per model request, with per-target output parsing, attempt budgets, compiler scoring, ownership and independent integration gates. Include same-TU handling and R56 findings. Compare with single-target requests on a frozen set under an explicitly approved bounded live allowance; no production rollout until measured.",
   "done_when": "Offline tests cover malformed/partial batch replies, target isolation and per-target budgets; bounded comparison reports total/cache-excluded tokens per integrated match, latency and match yield. Full byte-equality gate remains required for integration; document adoption decision.",
   "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs. 2026-10-29: Offline prototype complete: reuses R21 prefix factoring and production Codex adapter; per-target JSON validation/authority/scratch/feedback/attempt limits, request-level accounting, existing R20 integration untouched. R56 remains open/unverified; no bypass. 170 relevant offline tests pass. Frozen try/r59_related_benchmark_v2: pl01/cmd_abise_ck and cmd_sippu_ck, seed diffs 19/21, gpt-6.1-sol low, initial feedback plus up to 2 attempts per target/arm. Proposed <=6 CLI launches (4 singles +2 batches), 180s each; scratch scoring only. No inference calls performed; awaiting explicit bounded allowance. Integrated efficiency will remain unmeasured under the proposed no-integration scope. 2026-10-29 approved live pilot complete: exactly 6 launches, no tools/retries/integration or queue/source edits. Singles: 4 requests, 70900 input/52736 cache/18164 excluding reads, 2182 output, 57.300s CLI, 1/2 function MATCH (abise). Batch: 2 requests, 37039/26368/10671, 1849 output, 42.972s, 0/2 MATCH. Input fell 47.76%, excluding reads 41.25%, but tokens per batch match undefined. Final scores singles 0/4 versus batch 19/4; batch abise replies failed compilation due missing declarations after function-pointer casts. Each target consumed 2 attempts per arm. Effective model not emitted; pinned requested model recorded. Integrated efficiency unmeasured under approved scratch-only scope. Decision: retain separate production requests; no batching rollout. Evidence try/r59_related_benchmark_v2/live/report.json and guide; 170 preparation tests pass, backlog/diff checks pass. Allowance consumed."
@@ -1045,7 +1093,6 @@
   "id": "R62",
   "order": 63,
   "phase": "P6",
-  "title": "Pool: defer tier-0 permuter and remove wave idle time",
   "size": "S",
   "status": "Done",
   "depends": [],
@@ -1054,6 +1101,7 @@
    "tools/match_daemon.py",
    "docs/parallel-matching.md"
   ],
+  "title": "Pool: defer tier-0 permuter and remove wave idle time",
   "description": "s95 slowdown analysis: tier0() runs permute_batch for --perm-time (default 300 s, tools/match_daemon.py:1056) on near misses (similarity >= PERM_SIMILARITY) before any model call. In s95, pl1d_sp52, pl1d_sp53 and dm03/get_tbl_num each waited ~315 s, then a model matched them in one ~12 s call; the permuter found nothing (HISTORY: 0 MATCH in 120+ permuter attempts). Pool waves wait for the slowest worker, so the other worker idled: ~630 of 1,044 s in s95, ~315 of 587 s in s94. Median claim-to-submit was 21 s (s95) vs 26 s (s94); R52/R53/R56/R61 changes did not affect timing. Make model runs skip the permuter or run it only after model attempts fail, and let pool workers claim the next target without a whole-wave barrier (integration stays serial).",
   "done_when": "In model/pool modes the permuter no longer precedes model calls by default (documented flag to restore); pool workers do not idle on a slow sibling; tests cover both; a bounded pool run shows no ~300 s pre-model stalls; full build byte-identical; backlog and diff checks pass.",
   "note": "2026-10-29 s95: logs try/s94_pool.log, try/s95_pool.log; timings from try/matching/attempts.jsonl and queue history. Workaround until done: pass --perm-time 0. 2026-10-29 s96 Done: tier0 runs with perm_time 0 when model attempts follow, permuter after model failure (--permute-first restores); run_parallel is a rolling pool that drains before each flush. Real 5-min pool on 24 near-miss retries: 267 s, claim-to-submit max 55 s, claim gap max 21 s, 16 deferred permuter rows, +2 (cbec7d8); build byte-identical, 68 daemon tests OK."
@@ -1062,7 +1110,6 @@
   "id": "R64",
   "order": 63,
   "phase": "P2",
-  "title": "Near-miss failure clustering: group diff-N drafts by root cause",
   "size": "S",
   "status": "Done",
   "depends": [],
@@ -1072,6 +1119,7 @@
    "tools/failfix.py",
    "docs/parallel-matching.md"
   ],
+  "title": "Near-miss failure clustering: group diff-N drafts by root cause",
   "description": "Read-only pass over recorded attempt results: for every non-MATCH draft with small diff, classify the dominant mismatch (regalloc, cast/prototype, struct field/M2C_FIELD, inlining, branch order, stack layout, other). Produce a ranked cause table with counts and example functions, R63-style.",
   "done_when": "Report in docs/ (or try/ log summarised in HISTORY) lists causes ranked by recoverable drafts with examples; top 2-3 causes have follow-up R tickets.",
   "note": "2026-10-29 s97: added from decomp next-steps options review. 2026-10-29 s97: Done. 53 queued diff-N drafts recompiled and grouped in docs/matching-near-miss.md; 15 are out-of-scope library TUs; no single systemic fix; three twin families -> R70-R72; small swaps -> R68."
@@ -1080,7 +1128,6 @@
   "id": "R63",
   "order": 64,
   "phase": "P6",
-  "title": "Integration: reconcile model draft signatures with TU prototypes",
   "size": "S",
   "status": "Done",
   "depends": [],
@@ -1090,6 +1137,7 @@
    "tools/fix_call_args.py",
    "docs/parallel-matching.md"
   ],
+  "title": "Integration: reconcile model draft signatures with TU prototypes",
   "description": "s96: 6 Codex function MATCHes were rejected at batch integration with \"re-score is not MATCH against current source\": the drafts typed parameters as PLW * (e.g. s32 com_spin_k(PLW *arg0)) while the TU declares s32 com_spin_k(s32) and callers pass s32, so MWCC fails with illegal implicit conversion int -> struct PLW * (try/matching/integration-viv1tmsa/*.rescore.log). Targets: pl01/cmd_hadou_ck_001C6490, pl1d/com_sp_strike_ck, pl02/com_spin_k, pl01/cmd_zenten_ck, pl01/cmd_syoryu_ck_001C62E0, pl06/com_s_hyaku; queue still `submitted`. Either adapt the draft to the TU prototype (cast at entry) or update the TU prototype and callers before rescoring, and tell the model the TU prototype in the prompt.",
   "done_when": "The six s96 drafts integrate or each has a documented non-tool reason; regression test for a PLW * vs s32 prototype clash; full build byte-identical; backlog and diff checks pass.",
   "note": "2026-10-29 s96: log try/s96_pool.log. Not caused by R62 (integration ran only after drain; drafts themselves clash). 2026-10-29 s97 Done: automatch.cast_call_args casts word<->pointer args (TU callers of the target: 13b4add; draft calls to TU callee prototypes: 8a5a5c0). All six s96 drafts rescore MATCH; 5 integrated in fd85a7c, cmd_zenten_ck rejected in batch bisection by a sibling callee clash, then integrated alone (6518 INCLUDE_ASM). automatch 13 tests (4 new), matching, daemon OK; build byte-identical."
@@ -1098,7 +1146,6 @@
   "id": "R65",
   "order": 64,
   "phase": "P2",
-  "title": "Finish twin sweep (resume s87 list with --batch)",
   "size": "S",
   "status": "Done",
   "depends": [
@@ -1109,6 +1156,7 @@
    "try/s87_twins_resume.txt",
    "docs/parallel-matching.md"
   ],
+  "title": "Finish twin sweep (resume s87 list with --batch)",
   "description": "Continue the twin sweep from line 6 of try/s87_twins_resume.txt using --batch; integrate matches under the lock with full-ELF byte equality.",
   "done_when": "All 85 targets accounted for: in-scope targets attempted, libraries explicitly excluded under the user decision; matches committed with INCLUDE_ASM before/after and remaining failures recorded.",
   "note": "2026-10-29 s97: added from decomp next-steps options review. 2026-10-29 s97: 30 targets run ($2.86), 15 integrated, 6 MATCHes rejected at batch gate (HISTORY s97), 41 remain in try/s97_twins2.txt. 2026-10-29 s99: user-approved Codex-only 20-target batch (Terra/low, <=40 calls) completed in 22 calls; +18 integrated (d6d0767/e06e477/e395164/1757d96), 6481 -> 6463 INCLUDE_ASM; full byte equality and coverage passed. Two misses: type01/pshl16_die diff=8, pl1f/cmd_reppa_ck_0022E890 diff=38. Current source-filtered remainder: try/s99_twins_remaining.txt (30 entries; earlier list/count stale). No further calls authorized by this batch. 2026-10-29 s100: second approved 20 fresh targets, Terra/low <=40 calls; completed 28 calls, +12 integrated (4fa6bee/0a5ba10/26a4095), 6463 -> 6451 INCLUDE_ASM; full byte equality/coverage passed. Eight misses retained; source-filtered remainder try/s100_twins_remaining.txt has 18 entries (10 s99/s100 misses, 1 earlier provisional MATCH, 7 available). Scope exhausted; no extra calls launched. 2026-10-29 s101: final 7 available game twins attempted with Terra/low, 10 of 14 allowed calls, +4 integrated (7dd30a8); retained pl_suki_move MATCH integrated without calls (d9dcfb6). 6451 -> 6446 INCLUDE_ASM. Three new misses diff=20; 13 non-MATCH twins retained in try/s101_twins_remaining.txt. Current resume list has 79 entries and no available game targets (only excluded-scope TcpInitialize/TcpTerminate remain available); historical 85-pair accounting still needs reconciliation before R65 closure. 2026-10-29 s103: accounting reconciled: original s86 list has 85 unique targets; 79-entry s87 resume omits six integrated ad_item functions. All source/queue states agree: 67 integrated, 15 submitted non-MATCH, 1 submitted MATCH (lobby/Acc_PubGraphHeader), 2 unattempted out-of-scope network-library targets (TcpInitialize/TcpTerminate). Audit try/s103_r71/r65_audit.json; docs/matching-near-miss.md. R65 remains open for the retained lobby candidate disposition and explicit scope-exclusion closeout; no new attempts during audit. 2026-10-29 s104: user reaffirmed libraries stay asm. Excluded lobby/Acc_PubGraphHeader, DnsDispose, DnsInitialize, TcpInitialize and TcpTerminate from queue, preserving prior evidence/history. Final 85-target disposition: 67 integrated, 13 parked game non-matches, 5 library exclusions. R65 Done; unresolved game targets tracked by R77. INCLUDE_ASM unchanged at 6431; no compilation or model calls."
@@ -1117,7 +1165,6 @@
   "id": "R70",
   "order": 69,
   "phase": "P2",
-  "title": "Near-miss family: efct03/04/07 _mov/_int/_char_set twins",
   "size": "S",
   "status": "Done",
   "depends": [
@@ -1128,6 +1175,7 @@
    "docs/matching-near-miss.md",
    "try/s97_r64/diffs.json"
   ],
+  "title": "Near-miss family: efct03/04/07 _mov/_int/_char_set twins",
   "description": "Eight queued drafts across three efct TUs share diffs (load order/regalloc). Hand-fix one per shape and carry the change to the twins.",
   "done_when": "efct twin drafts matched and integrated, or each remaining diff documented; INCLUDE_ASM before/after recorded.",
   "note": "2026-10-29 s97: follow-up from R64 (docs/matching-near-miss.md). 2026-10-29 s101: all 8 integrated, a329f21 (+5 three-float aggregate copies) and 5a0c34c (+3 comparison assignment lifetimes). Full byte equality and coverage passed; 6446 -> 6438 INCLUDE_ASM. Findings with entry addresses in docs/matching-near-miss.md; no additional CLI model calls."
@@ -1136,7 +1184,6 @@
   "id": "R71",
   "order": 70,
   "phase": "P2",
-  "title": "Near-miss family: em_184520 *_read7 dead arg move",
   "size": "S",
   "status": "Done",
   "depends": [
@@ -1146,6 +1193,7 @@
   "read": [
    "docs/matching-near-miss.md"
   ],
+  "title": "Near-miss family: em_184520 *_read7 dead arg move",
   "description": "es/if/sw_read7 differ by one dead `paddub v0,a0,zero` at entry. Tried `PLW *w = wk;`, `return arg0` and an unused local (no). Find the source form (e.g. prototype of es_read_sub/a0_work_calc, inline helper) that keeps the dead copy.",
   "done_when": "Three functions matched, or the form is documented as unknown and the twins parked.",
   "note": "2026-10-29 s97: follow-up from R64 (docs/matching-near-miss.md). 2026-10-29 s103: all three wrappers plus static a0_work_calc integrated 52d8178 (+4), 6435 -> 6431 INCLUDE_ASM. Visible static helper preserves original pointer in v0; unsigned a0_cnt helper matches too. Full-TU ninja byte-identical, coverage and hand-match checks pass. Findings/addresses docs/matching-near-miss.md. No CLI calls."
@@ -1154,7 +1202,6 @@
   "id": "R72",
   "order": 71,
   "phase": "P2",
-  "title": "Near-miss family: cmd_*_ck extra return-0 path",
   "size": "S",
   "status": "Done",
   "depends": [
@@ -1164,6 +1211,7 @@
   "read": [
    "docs/matching-near-miss.md"
   ],
+  "title": "Near-miss family: cmd_*_ck extra return-0 path",
   "description": "pl00 cmd_fire_hadou_ck, cmd_syoryu_ck and pl0a cmd_warp_CL_ck drafts emit an extra `return 0` branch the target folds; fix the shared shape, then check other cmd_*_ck in INCLUDE_ASM.",
   "done_when": "Three drafts matched; any reusable rule added to automatch transforms with a test.",
   "note": "2026-10-29 s97: follow-up from R64 (docs/matching-near-miss.md). 2026-10-29 s102: all three integrated in 2326830, 6438 -> 6435 INCLUDE_ASM. Existing drop_dup_ret matched the shared failure-exit shape; added regression tests (17 automatch tests pass). Submitted cmd draft survey found no further applicable drafts. Full byte equality and coverage passed; no CLI model calls. Findings with addresses: docs/matching-near-miss.md."
@@ -1172,7 +1220,6 @@
   "id": "R74",
   "order": 73,
   "phase": "P2",
-  "title": "Paired vendor benchmark: Sol-low vs Opus-low, Terra vs Sonnet",
   "size": "M",
   "status": "Done",
   "depends": [],
@@ -1182,6 +1229,7 @@
    "docs/parallel-matching.md",
    "docs/HISTORY.md (s94/s95 pool entries)"
   ],
+  "title": "Paired vendor benchmark: Sol-low vs Opus-low, Terra vs Sonnet",
   "description": "s95 compared Codex (unpinned; config default gpt-6.1-sol/low, logged as codex-default) with Claude Sonnet: Codex 9/12 MATCH at ~7x input tokens. Run two paired arms on the same frozen, value-ranked game-code target set (no LIB TUs), same attempts and prompts: (A) gpt-6.1-sol effort low vs claude-opus-5-5 --effort low; (B) GPT Terra (exact CLI model id UNVERIFIED, confirm before run) vs claude-sonnet (default effort, recorded). Prerequisite: add pinned backends (codex -m MODEL, claude --model/--effort) and log the effective model/effort per attempt. Fresh targets per arm or reset drafts so no arm inherits another's work. Needs explicit user approval of target count and Claude $ cap; Codex cost is ChatGPT-plan usage (unknown $).",
   "done_when": "Both arms run on identical targets; report per backend: MATCH rate, integrated matches, calls, input/cache/output tokens, $ (or plan usage), wall time, matches/hour; effective model ids verified from CLI output; results in HISTORY and docs/parallel-matching.md routing notes.",
   "note": "2026-10-29 s97: requested by user after confirming Codex default model is gpt-6.1-sol/low. Run after the R65 sweep releases the Match row. 2026-10-29 s97: Done. Same 12 targets/arm, 2 attempts, scratch-only try. A: gpt-6.1-sol 6/12 (371k in) vs claude-opus-5-5 low 3/12 ($0.57, 56k in). B: gpt-6.1-terra 9/12 (420k in) vs claude-sonnet-5-5 low 9/12 ($0.29, 40k in). Opus 5.5 needs Claude CLI >=2.1.280. Details HISTORY s97."
@@ -1190,7 +1238,6 @@
   "id": "R75",
   "order": 74,
   "phase": "P2",
-  "title": "Integration: auto-fix m2c-dropped first-call argument in && chains",
   "size": "S",
   "status": "Done",
   "depends": [],
@@ -1200,6 +1247,7 @@
    "tools/matching.py",
    "docs/matching-near-miss.md"
   ],
+  "title": "Integration: auto-fix m2c-dropped first-call argument in && chains",
   "description": "Seven s97 MATCHes (pl00 cmd_sp_senpu_ck, pl02 com_houyoku, pl04 com_f_atmic, pl06 com_o_musou, pl0c_1E9D90 cmd_rsb_ck, pl13 com_sp_ryuko_ck, pl0a cmd_psyco) were rejected with 'draft signature clashes'. Matched callers declare `s32 X();` and call `X() == 0` first in a chain where siblings pass arg0. Fix applied by hand: pass arg0, cast to the draft's parameter type ((PLW *) or plain). Build stayed byte-identical each time. Teach _apply_one to rewrite such zero-arg calls to the draft's parameter type, gated by the build.",
   "done_when": "Integration applies the rewrite automatically for zero-arg caller clashes; test covers PLW* and int parameters; INCLUDE_ASM unchanged by the rule alone.",
   "note": "2026-10-29 s97: found while integrating s97 twin and R74 MATCHes. 2026-10-29 s97: Done. automatch.restore_chain_arg (tests for PLW * and int params, lone calls untouched); replay of pre-fix pl02 with the s97 draft reproduces the hand fix."
@@ -1208,7 +1256,6 @@
   "id": "R77",
   "order": 77,
   "phase": "P2",
-  "title": "Investigate 13 parked game twin misses by shared compiler cause",
   "size": "M",
   "status": "Done",
   "depends": [
@@ -1219,6 +1266,7 @@
    "try/s101_twins_remaining.txt",
    "docs/matching-near-miss.md"
   ],
+  "title": "Investigate 13 parked game twin misses by shared compiler cause",
   "description": "Recompile the 13 retained non-library twin drafts, group failures and near-misses, and pursue specific shared source/prototype hypotheses. Libraries remain asm. No new CLI sweep allowance is implied by this ticket.",
   "done_when": "Each game target is integrated with full executable equality or parked with current compiler evidence and a specific unresolved cause.",
   "note": "2026-10-29 s104: carries the 13 game non-matches out of closed R65; no new attempts started. 2026-10-29 s105: all 13 integrated 8a91bca, 6431 -> 6418 INCLUDE_ASM; game 7460/12028 (62.02%). Twelve command drafts needed correct two-argument helper calls/returned values (two also had scaled PLW offsets); pshl16_die needed unsigned decrements and typed constant stores. Full-TU batch, byte equality and coverage passed; no CLI calls. Findings/addresses docs/matching-near-miss.md, evidence try/s105_r77/. Original twin list now 80 integrated +5 library exclusions."
@@ -1246,7 +1294,6 @@
   "id": "R80",
   "order": 80,
   "phase": "P2",
-  "title": "Local model: pull qwen2.5-coder:14b and smoke-test",
   "size": "S",
   "status": "Done",
   "depends": [],
@@ -1254,6 +1301,7 @@
   "read": [
    "docs/parallel-matching.md"
   ],
+  "title": "Local model: pull qwen2.5-coder:14b and smoke-test",
   "description": "Pull qwen2.5-coder:14b (~9 GB) into Ollama. Measure load time, prompt and generation tokens/s, peak memory, and one real matching prompt (match_bundle for an R74 target) through the local OpenAI-compatible endpoint. No queue or src changes.",
   "done_when": "Model listed by `ollama list`; measured speeds and memory recorded in HISTORY; one real prompt returns a ```c block; no source/queue changes.",
   "note": "2026-10-29 s97: user installed Ollama (Homebrew) and approved the local Qwen2.5-Coder pilot. 2026-10-29 s97: Done. Ollama 0.40.12 (Homebrew, user-installed), qwen2.5-coder:14b pulled (9.0 GB on disk; 12 GB resident at num_ctx 16384, 100% GPU). Real daemon prompt for pl10/cmd_oni_ck (seed diff 19): load 3.0 s, 1,427 prompt tokens at 168.8 tok/s, 283 output tokens at 14.6 tok/s, 30.9 s wall; valid ```c block, cmpfn 18 diff lines (no match). Scratch only (try/s97_r80/). Note: scripts run from try/ need python3 -P because try/grp.py shadows stdlib grp."
@@ -1262,7 +1310,6 @@
   "id": "R81",
   "order": 81,
   "phase": "P2",
-  "title": "Local model: daemon backend for Ollama (OpenAI-compatible)",
   "size": "S",
   "status": "Done",
   "depends": [
@@ -1274,6 +1321,7 @@
    "tools/match_openai_api.py",
    "tools/test_match_daemon.py"
   ],
+  "title": "Local model: daemon backend for Ollama (OpenAI-compatible)",
   "description": "Add a local backend (e.g. local-qwen14b, local-qwen32b) calling http://127.0.0.1:11434/v1 with pinned model, temperature, max tokens and timeout; cost 0, vendor 'local'; record tokens and effective model; fail clearly if the server is down (cf. R76). Offline tests with a fake server.",
   "done_when": "Backend selectable in run/try; offline tests for success, server down, malformed reply; daemon tests pass.",
   "note": "2026-10-29 s97: user installed Ollama (Homebrew) and approved the local Qwen2.5-Coder pilot. 2026-10-29 s97: Done (6647276). Backends local-qwen14b / local-qwen32b (vendor local, cost 0, concurrency 1) via loopback Ollama /api/chat; LocalModelError stops the run when the server is down or errors; non-loopback OLLAMA_HOST refused. 4 fake-server tests. Live try pl10/cmd_oni_ck: 2 attempts, 46 s total (26.8 s + 15.3 s), 1,427/1,545 prompt and 293/222 output tokens, effective model qwen2.5-coder:14b, diff 19 unchanged."
@@ -1282,7 +1330,6 @@
   "id": "R82",
   "order": 82,
   "phase": "P2",
-  "title": "Local model: 14B pilot on R74 frozen targets",
   "size": "S",
   "status": "Done",
   "depends": [
@@ -1294,6 +1341,7 @@
    "try/s97_r74_B.txt",
    "docs/parallel-matching.md"
   ],
+  "title": "Local model: 14B pilot on R74 frozen targets",
   "description": "Run match_daemon try with local-qwen14b, 2 attempts, on the same 24 R74 targets and seed drafts (scratch only). Record MATCH rate vs Sonnet/Terra/Sol baselines, wall time per attempt, and the effect on concurrent build/compile time.",
   "done_when": "Results table in HISTORY with matches, calls, tokens, time; integrate any MATCH drafts through the normal gate.",
   "note": "2026-10-29 s97: user installed Ollama (Homebrew) and approved the local Qwen2.5-Coder pilot. 2026-10-29 s97: Done. local-qwen14b, 2 attempts, same 24 R74 targets and seed drafts (scratch try). A: 1/12 MATCH (Sol 6, Opus 5.5 3), 23 calls, 33,887 in / 6,046 out, 520 s. B: 3/12 (Terra 9, Sonnet 9), 21 calls, 33,575 in / 5,991 out, 546 s. ~24 s per call, ~44 s per target, $0. One match no cloud model found: efct0b/efct0b_char_set, integrated (6415 -> 6414). Other three already integrated from R74. Evidence try/s97_r82_results.jsonl."

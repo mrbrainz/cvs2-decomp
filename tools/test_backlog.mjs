@@ -103,3 +103,20 @@ test('moving to Done then sync archives the ticket and check passes', () => {
   assert.equal(run(root, ['check']).status, 0);
   assert.ok(load(root).completed_ids.includes('P01'));
 });
+
+test('schema: unknown fields are rejected and new tickets get every required field', () => {
+  const root = fixture();
+  assert.equal(save(root, {op: 'upsert', item: {id: 'P01', severity: 'Warning'}}).status, 2);
+  assert.equal(save(root, {op: 'upsert', item: {id: 'P01', read: 'not a list'}}).status, 2);
+  assert.equal(save(root, {op: 'upsert', item: {id: 'P97', title: 'Fresh'}}).status, 0);
+  const item = load(root).activities.find(i => i.id === 'P97');
+  assert.deepEqual(Object.keys(item), ['id', 'order', 'phase', 'size', 'status', 'depends', 'row', 'read', 'title', 'description', 'done_when']);
+});
+
+test('schema: check rejects drifted columns, sizes or fields', () => {
+  for (const [from, to] of [['"Blocked"', '"Parked"'], ['"XL": "split it first"', '"XXL": "split it first"'], ['"done_when":', '"done_by":']]) {
+    const root = fixture();
+    fs.writeFileSync(portPath(root), fs.readFileSync(portPath(root), 'utf8').replace(from, to));
+    assert.notEqual(run(root, ['check']).status, 0, from);
+  }
+});

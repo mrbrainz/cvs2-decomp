@@ -18,7 +18,8 @@
    "Ready",
    "In progress",
    "Blocked",
-   "Done"
+   "Done",
+   "Won't fix"
   ],
   "phases": [
    {
@@ -47,7 +48,9 @@
     "status": "Ready",
     "depends": [],
     "row": "Match / Matching / automatch",
-    "read": "docs/HISTORY.md last Match entry naming USER_ID",
+    "read": [
+     "docs/HISTORY.md last Match entry naming USER_ID"
+    ],
     "title": "Acc_UserRegistResult USER_ID conflict",
     "description": "Separate USER_ID scalar/array declaration conflict in the lobby TU blocks Acc_UserRegistResult. Classify, then fix the declaration.",
     "done_when": "Matched, or parked with the exact conflict recorded."
@@ -60,7 +63,9 @@
     "status": "Ready",
     "depends": [],
     "row": "Match / Matching / automatch",
-    "read": "docs/HISTORY.md Match: R09 permuter none diagnosis",
+    "read": [
+     "docs/HISTORY.md Match: R09 permuter none diagnosis"
+    ],
     "title": "Which C makes MWCC emit paddub",
     "description": "Permuter returns none on if_read7-style targets; MWCC paddub probably from a 64-bit/u128 arg (UNVERIFIED).",
     "done_when": "Minimal C that emits paddub recorded in NOTES.md, or disproved."
@@ -73,7 +78,9 @@
     "status": "Backlog",
     "depends": [],
     "row": "Match / Matching / automatch",
-    "read": "docs/HISTORY.md Match entries mentioning pls*_set",
+    "read": [
+     "docs/HISTORY.md Match entries mentioning pls*_set"
+    ],
     "title": "Repeated four-line pls*_set difference",
     "description": "Same four-line diff across the pls*_set family; one fix may match several.",
     "done_when": "Cause found; family matched or parked with reason."
@@ -86,7 +93,9 @@
     "status": "Backlog",
     "depends": [],
     "row": "Match / Matching / automatch",
-    "read": "docs/HISTORY.md s74-s79 Match entries",
+    "read": [
+     "docs/HISTORY.md s74-s79 Match entries"
+    ],
     "title": "Close calls: camera_init, set_col_00, calc_col_03",
     "description": "camera_init 28 lines (fov div register, try/s74/v1.c), set_col_00 26 (try/s78/kt_s32_u32.c), calc_col_03 4 (a0 vs a2). Unblocks port P09 via camera_move.",
     "done_when": "Each matched or parked with the remaining diff."
@@ -99,7 +108,9 @@
     "status": "Ready",
     "depends": [],
     "row": "RE / Mechanics docs",
-    "read": "docs/mechanics.md top (pcsx2 MCP how-to) + latest session section",
+    "read": [
+     "docs/mechanics.md top (pcsx2 MCP how-to) + latest session section"
+    ],
     "title": "Natural input -> move dispatch trace",
     "description": "Use pcsx2 MCP breakpoints on pl_lever_set -> player_move -> special check to trace a real input to a move start in a live match.",
     "done_when": "Ordered call/field trace with addresses for one special and one normal."
@@ -114,7 +125,9 @@
      "D05"
     ],
     "row": "RE / Mechanics docs",
-    "read": "docs/mechanics.md latest session section",
+    "read": [
+     "docs/mechanics.md latest session section"
+    ],
     "title": "Full animation/effect lifetime",
     "description": "From move start to recovery: anim records, effect spawns, hitstop, W+0x1A4 freeze, until the neutral state.",
     "done_when": "Timeline per frame with field writes and addresses."
@@ -127,11 +140,13 @@
     "status": "In progress",
     "depends": [],
     "row": "RE / Mechanics docs",
-    "read": "docs/HISTORY.md session 84d",
+    "read": [
+     "docs/HISTORY.md session 84d"
+    ],
     "title": "What ends W+5=7 at round start",
     "description": "Natural round start: which writer clears W+5=7; replace the player_check stub with the real function.",
-    "note": "2026-10-28: Runtime writer/condition verified: Ryu arcade pl00_appear2 0x1C2BCC on signed W+0xB3<0; training pl_init calls pl_to_normal 0x2726D4 when Sys+0x13D!=0. docs/mechanics.md D07 has evidence. Real-player_check harness follow-up pending: legacy session77 runpy loader fails KeyError syms after ee_interp lazy-load change; scratch log try/d07_training.log. No synthetic W5Z clear used in runtime traces.",
-    "done_when": "Writer address + condition recorded."
+    "done_when": "Writer address + condition recorded.",
+    "note": "2026-10-28: Runtime writer/condition verified: Ryu arcade pl00_appear2 0x1C2BCC on signed W+0xB3<0; training pl_init calls pl_to_normal 0x2726D4 when Sys+0x13D!=0. docs/mechanics.md D07 has evidence. Real-player_check harness follow-up pending: legacy session77 runpy loader fails KeyError syms after ee_interp lazy-load change; scratch log try/d07_training.log. No synthetic W5Z clear used in runtime traces."
    },
    {
     "id": "D08",
@@ -141,7 +156,9 @@
     "status": "Backlog",
     "depends": [],
     "row": "RE / Mechanics docs",
-    "read": "docs/mechanics.md sessions 49-53",
+    "read": [
+     "docs/mechanics.md sessions 49-53"
+    ],
     "title": "keep_pw consumers and 0B00 emitters",
     "description": "Who reads keep_pw 0x3F24F0 after ok_catch 0x296808; which CPU scripts emit 0B00 after a lever attack word.",
     "done_when": "Consumers listed with addresses; effect of stale 0x142 stated."
@@ -154,7 +171,9 @@
     "status": "Backlog",
     "depends": [],
     "row": "Data / Frame data",
-    "read": "docs/chardata.md Kyo input_paths",
+    "read": [
+     "docs/chardata.md Kyo input_paths"
+    ],
     "title": "Kyo input paths in the viewer",
     "description": "Show Kyo follow-up input paths in the frame-data viewer artifact.",
     "done_when": "Viewer republished with input paths."
@@ -167,7 +186,9 @@
     "status": "Backlog",
     "depends": [],
     "row": "Match / Shared headers (coordinator)",
-    "read": "CONTEXT.md Conventions (PLW.txt)",
+    "read": [
+     "CONTEXT.md Conventions (PLW.txt)"
+    ],
     "title": "PLW cleanup",
     "description": "M2C_FIELD -> named PLW members, 0x3C0-0x3FF per-character scratch unions. Only when matching pauses (touches src/).",
     "done_when": "Byte-identical build, M2C_FIELD count reduced, numbers in the commit."

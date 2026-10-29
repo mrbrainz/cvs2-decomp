@@ -27,6 +27,26 @@ const loadArchive = ({file, key}) => {
   return context.window.BACKLOG_ARCHIVES?.[key] || [];
 };
 const activeText = (key, entry) => '// Active backlog. Models: read this file; completed_ids resolves Done dependencies without archive reads.\n// Complete a ticket here, then run: node tools/backlog.mjs sync\n(window.BACKLOGS ||= {})['+JSON.stringify(key)+'] = '+JSON.stringify(entry,null,1)+';\n';
+// Shared schema (TD-098): every backlog has these columns and sizes; tickets use only FIELDS,
+// with REQUIRED always present, depends/read as lists and status/phase/size from the backlog's own data.
+const COLUMNS = ['Backlog', 'Ready', 'In progress', 'Blocked', 'Done', "Won't fix"];
+const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
+const FIELDS = ['id', 'order', 'phase', 'size', 'status', 'depends', 'row', 'read', 'title', 'description', 'done_when', 'note', 'category', 'origin'];
+const REQUIRED = FIELDS.slice(0, 11);
+const schema = (key, data, items) => {
+  if (JSON.stringify(data.columns)!==JSON.stringify(COLUMNS)) throw Error(key+': columns must be '+COLUMNS.join(', '));
+  if (JSON.stringify(Object.keys(data.sizes))!==JSON.stringify(SIZES)) throw Error(key+': sizes must be '+SIZES.join(', '));
+  const phases = new Set(data.phases.map(p=>p.id));
+  for (const item of items) {
+    const extra = Object.keys(item).filter(f=>!FIELDS.includes(f)), missing = REQUIRED.filter(f=>!(f in item));
+    if (extra.length || missing.length) throw Error(item.id+': '+[extra.length&&'unknown field '+extra, missing.length&&'missing '+missing].filter(Boolean).join('; '));
+    if (!Array.isArray(item.depends) || !Array.isArray(item.read)) throw Error(item.id+': depends and read must be lists');
+    if (!COLUMNS.includes(item.status) || !phases.has(item.phase) || !SIZES.includes(item.size)) throw Error(item.id+': bad status, phase or size');
+    if (typeof item.order!=='number' || typeof item.title!=='string' || !item.title) throw Error(item.id+': needs a numeric order and a title');
+  }
+};
+// Fields in schema order, so files stay uniform whichever way a ticket was written.
+const ordered = item => Object.fromEntries([...FIELDS.filter(f=>f in item).map(f=>[f,item[f]]), ...Object.entries(item).filter(([f])=>!FIELDS.includes(f))]);
 const validate = all => {
   const byId = new Map();
   for (const item of all) { if(byId.has(item.id)) throw Error('Duplicate ID '+item.id); byId.set(item.id,item); }
@@ -42,6 +62,7 @@ if (['sync', 'check'].includes(command)) {
     const archive = [...archived, ...moved].sort((a,b)=>a.order-b.order);
     const active = entry.data.activities.filter(item=>!terminal(item));
     const ids = archive.filter(item=>item.status==='Done').map(item=>item.id).sort();
+    schema(key, entry.data, [...active, ...archive]);
     if (command==='check' && (moved.length || JSON.stringify(ids)!==JSON.stringify(entry.data.completed_ids))) throw Error(file+': run sync');
     entry.data.activities = active;
     entry.data.completed_ids = ids;
@@ -69,15 +90,12 @@ if (['sync', 'check'].includes(command)) {
     if (edit.op==='upsert') {
       const fields = edit.item || {};
       if (typeof fields.id!=='string' || !fields.id) throw Error('item.id required');
-      if ('status' in fields && !data.columns.includes(fields.status)) throw Error('Unknown status '+fields.status);
-      if ('phase' in fields && !data.phases.some(p=>p.id===fields.phase)) throw Error('Unknown phase '+fields.phase);
-      if ('depends' in fields && !Array.isArray(fields.depends)) throw Error('depends must be a list');
-      const existing = data.activities.find(item=>item.id===fields.id);
-      if (existing) Object.assign(existing, fields);
+      const index = data.activities.findIndex(item=>item.id===fields.id);
+      if (index>=0) data.activities[index] = ordered({...data.activities[index], ...fields});
       else {
-        if (!fields.title) throw Error('New ticket needs a title');
         const orders = [...data.activities, ...archives.find(([r])=>r===record)[1]].map(item=>item.order);
-        data.activities.push({order: Math.max(0, ...orders)+1, status: data.columns[0], depends: [], ...fields});
+        data.activities.push(ordered({order: Math.max(0, ...orders)+1, phase: data.phases[0].id, size: 'S', status: data.columns[0],
+          depends: [], row: '', read: [], title: '', description: '', done_when: '', ...fields}));
       }
     } else if (edit.op==='reorder') {
       const ids = edit.ids || [];
@@ -87,6 +105,7 @@ if (['sync', 'check'].includes(command)) {
       items.forEach((item,i)=>{ item.order = orders[i]; });
       data.activities.sort((a,b)=>a.order-b.order);
     } else throw Error('Unknown op '+edit.op);
+    schema(record.key, data, data.activities);
     validate([...records.flatMap(r=>r.entry.data.activities), ...archives.flatMap(([,a])=>a)]);
   } catch (error) { fail('invalid', error.message); }
   const text = activeText(record.key, record.entry);

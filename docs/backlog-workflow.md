@@ -14,6 +14,15 @@ Start with CONTEXT.md, then only the relevant active backlog. Do not load comple
 
 Claim the Backlog row only immediately before editing tickets, board files or running `sync`; release after verification and commit. Research and implementation do not reserve it. An idle claim with no staged or unstaged WIP in that row does not block another agent; re-read files and follow CONTEXT.md before taking it over. Defer conflicting documentation edits while continuing independent work. The same short-claim rule applies to the Docs row for handoffs and Status updates.
 
+## Ticket schema (all four backlogs)
+
+Every backlog shares one schema, enforced by `check`, `sync` and `save`:
+- Columns: Backlog, Ready, In progress, Blocked, Done, Won't fix. Ready means it can be picked up; Blocked needs something outside the backlog; Won't fix is archived but does not satisfy dependencies.
+- Sizes: XS under 1 hour, S half a day, M 1-2 days, L several days, XL split it first.
+- Required fields, in this order: `id`, `order`, `phase`, `size`, `status`, `depends` (list), `row`, `read` (list), `title`, `description`, `done_when`. Optional: `note` (status/completion notes), `category`, `origin` (who raised it and why). No other fields.
+- Phases are each backlog's areas or milestones (matching P*, tech debt B* by area, port Q*, research T*); `phase` must name one of its own backlog's phases.
+- Some older tickets have an empty `done_when` or `row`; fill them in when picking the ticket up.
+
 ## Complete work
 
 Set the active ticket's status to Done and add a dated completion note, including validation, commit references and limitations. Run `node tools/backlog.mjs sync` to move closed tickets into `docs/archive/*-done.js` and regenerate completed IDs. Run `node tools/backlog.mjs check` before committing; it checks duplicate IDs and missing dependencies across active and archived tickets. IDs and order values remain unchanged. To reopen a ticket, move its full record back into its active file, change its status, and sync.
