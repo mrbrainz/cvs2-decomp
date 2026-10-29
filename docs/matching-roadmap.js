@@ -213,6 +213,86 @@
     "description": "s94 pool: pl01/cmd_sippu_ck scored function MATCH (codex) but tools/tucmp.py pl01 cmd_sippu_ck --base 9f5277e exited 1 during batch integration, while pl01/cmd_abise_ck from the same batch integrated (4f55316). Queue left it `submitted MATCH`. Establish whether checking against the run base instead of the updated TU (or a declaration clash between the two drafts) causes this, and fix so same-TU MATCHes in one batch integrate.",
     "done_when": "cmd_sippu_ck either integrates or has a documented non-tool reason; regression test with two same-TU MATCHes in one batch; full build byte-identical; backlog and diff checks pass.",
     "note": "2026-10-29 s94: log try/s94_pool.log; draft retained under try/daemon-0xdcmdog/0/."
+   },
+   {
+    "id": "R57",
+    "order": 58,
+    "phase": "P1",
+    "title": "Token reporting: separate cached input and measure integrated-match efficiency",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_daemon.py",
+     "tools/match_telemetry.py",
+     "docs/parallel-matching.md"
+    ],
+    "description": "s94 Codex used 318434 total input tokens including 237312 cache reads (81122 excluding cache reads), versus Sonnet 41855 including 3721 cache reads (38134 excluding cache reads). Surface total input, cache reads, input excluding cache reads, output, calls and per-integrated-match metrics by backend/run. Keep function MATCH and integrated MATCH distinct; unknown cache fields must remain unknown. Coordinate dashboard presentation with R55. Do not equate cache-excluded tokens with billed cost or ChatGPT plan allowance.",
+    "done_when": "Offline regression using s94 or equivalent fixtures reproduces these totals without double-counting submission summaries; zero integrated matches and missing usage handled; report labels explain accounting limits; relevant tests and backlog checks pass.",
+    "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs."
+   },
+   {
+    "id": "R58",
+    "order": 59,
+    "phase": "P2",
+    "title": "Codex: benchmark minimal CLI configuration on frozen targets",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "R57"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_daemon.py",
+     "tools/match_telemetry.py",
+     "docs/parallel-matching.md"
+    ],
+    "description": "Inspect effective matching CLI configuration and remove unnecessary MCP servers, optional features and injected instructions in an isolated matching profile while preserving sandbox protections. Both current backends already run outside the repo; do not attribute overhead to project-history reads without evidence. Compare baseline and minimal profiles on the same frozen targets, drafts, model, low reasoning effort and attempt limits; preserve raw usage and effective model identity. Prepare offline first; obtain an explicit bounded run allowance before live calls.",
+    "done_when": "Documented reproducible baseline/minimal commands and effective configuration; bounded comparison reports cache metrics, latency and function/integrated match rates with limitations. Adopt only demonstrated improvements, or record a measured no-benefit result; configuration and tests pass.",
+    "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs."
+   },
+   {
+    "id": "R59",
+    "order": 60,
+    "phase": "P6",
+    "title": "Matching: prototype small related-target batches to amortize prompt overhead",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "R57",
+     "R58"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_daemon.py",
+     "tools/match_telemetry.py",
+     "docs/parallel-matching.md"
+    ],
+    "description": "Assess and extend existing R20 batching rather than creating a duplicate batching path. Prototype several related functions per model request, with per-target output parsing, attempt budgets, compiler scoring, ownership and independent integration gates. Include same-TU handling and R56 findings. Compare with single-target requests on a frozen set under an explicitly approved bounded live allowance; no production rollout until measured.",
+    "done_when": "Offline tests cover malformed/partial batch replies, target isolation and per-target budgets; bounded comparison reports total/cache-excluded tokens per integrated match, latency and match yield. Full byte-equality gate remains required for integration; document adoption decision.",
+    "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs."
+   },
+   {
+    "id": "R60",
+    "order": 61,
+    "phase": "P2",
+    "title": "Matching: evaluate a minimal direct OpenAI API backend",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "R57",
+     "R58"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_daemon.py",
+     "tools/match_telemetry.py",
+     "docs/parallel-matching.md"
+    ],
+    "description": "Prototype an opt-in direct API backend with only matching instructions and necessary task context, avoiding general CLI agent overhead. Preserve compiler feedback, low reasoning where supported, stop conditions and usage accounting; support explicit model, credential handling and enforceable dispatch/spend controls consistent with R18. API billing is separate from ChatGPT-plan CLI usage. Prepare offline with mocked responses; live calls require configured credentials and an explicit bounded dollar allowance. Compare the same frozen targets and drafts with the CLI before proposing adoption.",
+    "done_when": "Offline adapter, usage/error/budget tests pass; secrets never logged; approved comparison reports actual API cost, caching, latency and integrated-match yield, with exact model identity and any model mismatch disclosed. Document measured recommendation without automatic backend migration.",
+    "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs."
    }
   ],
   "completed_ids": [
