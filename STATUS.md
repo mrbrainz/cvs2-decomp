@@ -139,3 +139,7 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | cmd_236236p_check | 0x293FC0 | matched | src/cmd.c; shared queue round: restore wk/cmd pass-through to command_check; full ELF verified |
 | pls17_set | 0x27DD60 | matched | src/pls17.c; free_set3 unsigned byte argument; switch table anon_46_003D07A0 in C; full ELF byte equality |
 | omake_exit_set | 0x161810 | matched | src/ce.c; size-checked color_edit_work union byte/struct views; whole ELF byte-identical |
+| a0_work_calc | 0x185000 | matched | R71: static a0_work_calc enables exact caller register preservation; complete TU byte-identical |
+| es_read7 | 0x189E30 | matched | R71: static a0_work_calc enables exact caller register preservation; complete TU byte-identical |
+| if_read7 | 0x187FD0 | matched | R71: static a0_work_calc enables exact caller register preservation; complete TU byte-identical |
+| sw_read7 | 0x189790 | matched | R71: static a0_work_calc enables exact caller register preservation; complete TU byte-identical |

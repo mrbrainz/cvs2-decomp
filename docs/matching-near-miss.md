@@ -66,3 +66,35 @@ early guard, idempotence, and non-equivalent tails. All 17 automatch tests pass.
 A survey of submitted non-MATCH `cmd_*` drafts found only these three with this
 shape. Full-TU rescoring, executable byte equality and coverage passed; integrated
 in 2326830 (+3). Scratch evidence: try/s102_r72/. No CLI model calls were used.
+
+## R71 resolution (s103, 2026-10-29)
+
+All three wrappers matched after reconstructing their static callee, rather than
+trying to emit a dead argument copy in isolation. a0_work_calc at 0x185000
+never writes v0. A static definition visible in the TU lets MWCC preserve the
+wrapper's incoming PLW pointer in v0 across this call. es_read7 (0x189E30),
+if_read7 (0x187FD0), and sw_read7 (0x189790) therefore pass their original pointer
+to the read-sub helper; the earlier drafts incorrectly modeled a0_work_calc as
+returning that pointer.
+
+The helper also matches: a0_cnt has an unsigned-16-bit view (target lhu loads),
+adds n, then derives a0_cnt2 and a0_rem with division/remainder by two. Its only
+other C use in this TU clears it to zero. Correcting the static prototype to
+`void a0_work_calc(s32)` removes prior pointer casts on integer constants.
+All four replacements together passed full executable byte equality, including
+previously matched callers. External helper definition in scratch spills the
+pointer to s0; static definition yields the exact v0 copy. Commit 52d8178 (+4);
+evidence try/s103_r71/. This compiler linkage form is verified by matching, not
+proof of the original source spelling.
+
+## R65 target accounting (s103, 2026-10-29)
+
+The original try/s86_twins_run.txt contains 85 unique targets. The 79-entry
+try/s87_twins_resume.txt omits the six already-integrated ad_item00/10/20/30/40/50
+functions. Queue state and current INCLUDE_ASM presence agree for every target.
+Disposition: 67 integrated; 15 submitted non-matches; one submitted provisional
+MATCH (lobby/Acc_PubGraphHeader); two unattempted network-library targets
+(tcpinitialize/TcpInitialize and TcpTerminate), outside current library scope.
+The 15 non-matches include DnsDispose/DnsInitialize and the 13 retained game
+misses listed in try/s101_twins_remaining.txt. Audit evidence:
+try/s103_r71/r65_audit.json. No missing or duplicate original-list entries.

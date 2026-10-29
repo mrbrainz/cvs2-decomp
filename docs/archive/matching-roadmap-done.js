@@ -1114,6 +1114,24 @@
   "note": "2026-10-29 s97: follow-up from R64 (docs/matching-near-miss.md). 2026-10-29 s101: all 8 integrated, a329f21 (+5 three-float aggregate copies) and 5a0c34c (+3 comparison assignment lifetimes). Full byte equality and coverage passed; 6446 -> 6438 INCLUDE_ASM. Findings with entry addresses in docs/matching-near-miss.md; no additional CLI model calls."
  },
  {
+  "id": "R71",
+  "order": 70,
+  "phase": "P2",
+  "title": "Near-miss family: em_184520 *_read7 dead arg move",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R64"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/matching-near-miss.md"
+  ],
+  "description": "es/if/sw_read7 differ by one dead `paddub v0,a0,zero` at entry. Tried `PLW *w = wk;`, `return arg0` and an unused local (no). Find the source form (e.g. prototype of es_read_sub/a0_work_calc, inline helper) that keeps the dead copy.",
+  "done_when": "Three functions matched, or the form is documented as unknown and the twins parked.",
+  "note": "2026-10-29 s97: follow-up from R64 (docs/matching-near-miss.md). 2026-10-29 s103: all three wrappers plus static a0_work_calc integrated 52d8178 (+4), 6435 -> 6431 INCLUDE_ASM. Visible static helper preserves original pointer in v0; unsigned a0_cnt helper matches too. Full-TU ninja byte-identical, coverage and hand-match checks pass. Findings/addresses docs/matching-near-miss.md. No CLI calls."
+ },
+ {
   "id": "R72",
   "order": 71,
   "phase": "P2",

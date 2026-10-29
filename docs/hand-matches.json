@@ -2621,6 +2621,86 @@
     "source": "STATUS.md",
     "line": 140
    }
+  },
+  {
+   "id": "a0_work_calc@0x185000",
+   "function": "a0_work_calc",
+   "address": "0x185000",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "em_184520",
+   "note": "R71: static a0_work_calc enables exact caller register preservation; complete TU byte-identical",
+   "evidence": [
+    "em_184520"
+   ],
+   "date": "2026-10-29",
+   "commit": "52d8178",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "es_read7@0x189E30",
+   "function": "es_read7",
+   "address": "0x189E30",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "em_184520",
+   "note": "R71: static a0_work_calc enables exact caller register preservation; complete TU byte-identical",
+   "evidence": [
+    "em_184520"
+   ],
+   "date": "2026-10-29",
+   "commit": "52d8178",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "if_read7@0x187FD0",
+   "function": "if_read7",
+   "address": "0x187FD0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "em_184520",
+   "note": "R71: static a0_work_calc enables exact caller register preservation; complete TU byte-identical",
+   "evidence": [
+    "em_184520"
+   ],
+   "date": "2026-10-29",
+   "commit": "52d8178",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "sw_read7@0x189790",
+   "function": "sw_read7",
+   "address": "0x189790",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "em_184520",
+   "note": "R71: static a0_work_calc enables exact caller register preservation; complete TU byte-identical",
+   "evidence": [
+    "em_184520"
+   ],
+   "date": "2026-10-29",
+   "commit": "52d8178",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
