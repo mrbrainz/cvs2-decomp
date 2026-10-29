@@ -98,3 +98,9 @@ MATCH (lobby/Acc_PubGraphHeader); two unattempted network-library targets
 The 15 non-matches include DnsDispose/DnsInitialize and the 13 retained game
 misses listed in try/s101_twins_remaining.txt. Audit evidence:
 try/s103_r71/r65_audit.json. No missing or duplicate original-list entries.
+
+R65 closeout (s104, 2026-10-29): the user reaffirmed that libraries stay asm.
+The retained Acc_PubGraphHeader candidate and four tcpinitialize targets were
+explicitly excluded in the queue, with earlier results and evidence preserved.
+Final disposition of the 85 original targets: 67 integrated, 13 parked game
+non-matches, five library exclusions. No source changes or matching calls.

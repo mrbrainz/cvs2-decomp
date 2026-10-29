@@ -1095,6 +1095,25 @@
   "note": "2026-10-29 s96: log try/s96_pool.log. Not caused by R62 (integration ran only after drain; drafts themselves clash). 2026-10-29 s97 Done: automatch.cast_call_args casts word<->pointer args (TU callers of the target: 13b4add; draft calls to TU callee prototypes: 8a5a5c0). All six s96 drafts rescore MATCH; 5 integrated in fd85a7c, cmd_zenten_ck rejected in batch bisection by a sibling callee clash, then integrated alone (6518 INCLUDE_ASM). automatch 13 tests (4 new), matching, daemon OK; build byte-identical."
  },
  {
+  "id": "R65",
+  "order": 64,
+  "phase": "P2",
+  "title": "Finish twin sweep (resume s87 list with --batch)",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R25"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "try/s87_twins_resume.txt",
+   "docs/parallel-matching.md"
+  ],
+  "description": "Continue the twin sweep from line 6 of try/s87_twins_resume.txt using --batch; integrate matches under the lock with full-ELF byte equality.",
+  "done_when": "All 85 targets accounted for: in-scope targets attempted, libraries explicitly excluded under the user decision; matches committed with INCLUDE_ASM before/after and remaining failures recorded.",
+  "note": "2026-10-29 s97: added from decomp next-steps options review. 2026-10-29 s97: 30 targets run ($2.86), 15 integrated, 6 MATCHes rejected at batch gate (HISTORY s97), 41 remain in try/s97_twins2.txt. 2026-10-29 s99: user-approved Codex-only 20-target batch (Terra/low, <=40 calls) completed in 22 calls; +18 integrated (d6d0767/e06e477/e395164/1757d96), 6481 -> 6463 INCLUDE_ASM; full byte equality and coverage passed. Two misses: type01/pshl16_die diff=8, pl1f/cmd_reppa_ck_0022E890 diff=38. Current source-filtered remainder: try/s99_twins_remaining.txt (30 entries; earlier list/count stale). No further calls authorized by this batch. 2026-10-29 s100: second approved 20 fresh targets, Terra/low <=40 calls; completed 28 calls, +12 integrated (4fa6bee/0a5ba10/26a4095), 6463 -> 6451 INCLUDE_ASM; full byte equality/coverage passed. Eight misses retained; source-filtered remainder try/s100_twins_remaining.txt has 18 entries (10 s99/s100 misses, 1 earlier provisional MATCH, 7 available). Scope exhausted; no extra calls launched. 2026-10-29 s101: final 7 available game twins attempted with Terra/low, 10 of 14 allowed calls, +4 integrated (7dd30a8); retained pl_suki_move MATCH integrated without calls (d9dcfb6). 6451 -> 6446 INCLUDE_ASM. Three new misses diff=20; 13 non-MATCH twins retained in try/s101_twins_remaining.txt. Current resume list has 79 entries and no available game targets (only excluded-scope TcpInitialize/TcpTerminate remain available); historical 85-pair accounting still needs reconciliation before R65 closure. 2026-10-29 s103: accounting reconciled: original s86 list has 85 unique targets; 79-entry s87 resume omits six integrated ad_item functions. All source/queue states agree: 67 integrated, 15 submitted non-MATCH, 1 submitted MATCH (lobby/Acc_PubGraphHeader), 2 unattempted out-of-scope network-library targets (TcpInitialize/TcpTerminate). Audit try/s103_r71/r65_audit.json; docs/matching-near-miss.md. R65 remains open for the retained lobby candidate disposition and explicit scope-exclusion closeout; no new attempts during audit. 2026-10-29 s104: user reaffirmed libraries stay asm. Excluded lobby/Acc_PubGraphHeader, DnsDispose, DnsInitialize, TcpInitialize and TcpTerminate from queue, preserving prior evidence/history. Final 85-target disposition: 67 integrated, 13 parked game non-matches, 5 library exclusions. R65 Done; unresolved game targets tracked by R77. INCLUDE_ASM unchanged at 6431; no compilation or model calls."
+ },
+ {
   "id": "R70",
   "order": 69,
   "phase": "P2",
