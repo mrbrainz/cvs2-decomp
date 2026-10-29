@@ -331,6 +331,65 @@
     "category": "Scratch lifecycle / Disk usage",
     "origin": "User request 2026-10-29: structure try/ and assess garbage collection",
     "note": "2026-10-29 s98: tested explicit log migration preview/apply with identity/hash/liveness checks, path map and compatibility symlinks. Reviewed completed s90c_ninja.log and s90f_matching.log migrated to try/legacy/20261029-172111_legacy-s90-validation_u_9u0bwm; old paths and hashes verified. Promoted reusable survey to tools/matching_survey.py and updated NOTES; real survey succeeds. Unknown historical files retained. Broader historical classification/migration and review of other scratch scripts remain; migration alone reclaims no bytes."
+   },
+   {
+    "id": "TD-095",
+    "order": 95,
+    "phase": "B3",
+    "title": "Backlog save command in tools/backlog.mjs",
+    "size": "S",
+    "status": "Open",
+    "depends": [],
+    "row": "Backlog: Board and ticket data",
+    "read": [
+     "tools/backlog.mjs",
+     "docs/backlog-workflow.md"
+    ],
+    "description": "Add `node tools/backlog.mjs save` that reads one edit from stdin (backlog key, base file hash, and a ticket create/update or a column/order change) and writes it with the same serializer sync uses, so backlog.mjs stays the only backlog writer. Apply the existing duplicate-ID and missing-dependency checks before writing. Refuse with a distinct error when the file hash differs from the base hash (changed on disk since the board loaded it). Moving a ticket to Done or Won't fix leaves archiving to sync.",
+    "done_when": "save creates, edits, moves and reorders tickets; output matches the sync serializer format; invalid IDs/dependencies and stale base hashes are rejected without writing; `node tools/backlog.mjs check` passes after a save followed by sync; tests cover each case.",
+    "category": "Backlog / Editable board",
+    "origin": "User request 2026-10-29: edit, move and reprioritise backlog cards from the board, served by the existing dashboard server (no second server)"
+   },
+   {
+    "id": "TD-096",
+    "order": 96,
+    "phase": "B3",
+    "title": "Serve the backlog board and a backlog write route from the dashboard server",
+    "size": "S",
+    "status": "Open",
+    "depends": [
+     "TD-095"
+    ],
+    "row": "Match: Live dashboard",
+    "read": [
+     "tools/match_dashboard.py",
+     "docs/matching-dashboard.md",
+     "tools/test_match_dashboard.py"
+    ],
+    "description": "Extend tools/match_dashboard.py (no new server) to serve docs/backlogs.html and the backlog/archive .js files, and add POST /api/backlog behind the existing localhost Host check. The route passes the request body to `node tools/backlog.mjs save` and returns its result; it never writes files itself and never touches the matching queue. Link the board from the dashboard. Update the module docstring (currently 'no queue imports or writes') and docs/matching-dashboard.md to state the backlog-only write.",
+    "done_when": "Board loads from the dashboard URL; POST /api/backlog saves through backlog.mjs and returns stale/validation errors as 4xx; non-localhost Host is rejected; existing dashboard tests pass plus new route tests.",
+    "category": "Backlog / Editable board",
+    "origin": "User request 2026-10-29: edit, move and reprioritise backlog cards from the board, served by the existing dashboard server (no second server)"
+   },
+   {
+    "id": "TD-097",
+    "order": 97,
+    "phase": "B3",
+    "title": "Board editing UI: drag between columns, reorder, edit and add cards",
+    "size": "M",
+    "status": "Open",
+    "depends": [
+     "TD-096"
+    ],
+    "row": "Backlog: Board and ticket data",
+    "read": [
+     "docs/backlogs.html",
+     "docs/backlog-workflow.md"
+    ],
+    "description": "In docs/backlogs.html: drag a card between columns to change status; drag within a column to change order (renumber the affected backlog); click a card for an edit form (title, description, done_when, size, phase, depends, row, read); per-backlog add button using the next free ID. Save via POST /api/backlog with the loaded file hash; on a stale error, tell the user to reload. Opened as file:// the board stays read-only with editing controls hidden. Document in docs/backlog-workflow.md that user board saves need no Backlog row claim and are committed by the user or an agent on request.",
+    "done_when": "Each edit type round-trips to the .js file and survives reload; a concurrent on-disk change produces the stale message, not an overwrite; file:// view unchanged; backlog check passes after edits.",
+    "category": "Backlog / Editable board",
+    "origin": "User request 2026-10-29: edit, move and reprioritise backlog cards from the board, served by the existing dashboard server (no second server)"
    }
   ],
   "completed_ids": [
