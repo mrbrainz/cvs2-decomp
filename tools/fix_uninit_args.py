@@ -23,8 +23,12 @@ def score(target, path):
     return 0 if 'MATCH' in r else int(re.search(r'(\d+) diff',r).group(1)) if 'diff' in r else 999
 
 for fn in sys.argv[1:]:
+    targets=glob.glob(f'asm/nonmatchings/*/{fn}.s')
+    if not targets:
+        print(fn, 'skip (no assembly target)')
+        continue
+    tg=targets[0]
     src=open(f'try/am/{fn}.c').read()
-    tg=glob.glob(f'asm/nonmatchings/*/{fn}.s')[0]
     best=(score(tg,f'try/am/{fn}.c'),"original",src)
     attempted=False
     for typ in ('s32','s16','s8','u8','u16','void *'):

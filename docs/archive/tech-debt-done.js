@@ -751,6 +751,21 @@
   "note": "2fe27bd"
  },
  {
+  "id": "TD-083",
+  "order": 54,
+  "phase": "B2",
+  "title": "tools/tucmp.py:28, fix_uninit_args.py:28, permute_splice.py:44",
+  "size": "XS",
+  "status": "Done",
+  "depends": [],
+  "description": "`[0]` on missing asm → bare IndexError. Clear message + skip.",
+  "category": "Reliability",
+  "value_gain": "Low: clearer failures",
+  "origin": "Review 2026-10-27 tools/* helpers",
+  "severity": "Suggestion",
+  "note": "2026-10-29 Codex: both remaining helpers skip missing targets before reading drafts or writing scratch. Two-target subprocess checks pass; ADNS_Initialize compiler score unchanged (4); coverage check passes. tucmp previously fixed 2fe27bd."
+ },
+ {
   "id": "TD-084",
   "order": 55,
   "phase": "B2",

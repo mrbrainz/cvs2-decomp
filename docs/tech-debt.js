@@ -4,8 +4,8 @@
  "name": "Tech debt",
  "data": {
   "title": "Tech debt register",
-  "updated": "2026-10-28",
-  "baseline": "63 done of 88",
+  "updated": "2026-10-29",
+  "baseline": "64 done of 88",
   "sizes": {
    "XS": "under 1 hour",
    "S": "half a day",
@@ -79,21 +79,6 @@
     "origin": "Review 2026-10-27 tools/framedata.py tools/charset_calls.py",
     "severity": "Nitpick",
     "note": "imports/__import__ done 63c1086; symbol parser kept: _syms keeps sized entries only"
-   },
-   {
-    "id": "TD-083",
-    "order": 54,
-    "phase": "B2",
-    "title": "tools/tucmp.py:28, fix_uninit_args.py:28, permute_splice.py:44",
-    "size": "XS",
-    "status": "In progress",
-    "depends": [],
-    "description": "`[0]` on missing asm → bare IndexError. Clear message + skip.",
-    "category": "Reliability",
-    "value_gain": "Low: clearer failures",
-    "origin": "Review 2026-10-27 tools/* helpers",
-    "severity": "Suggestion",
-    "note": "tucmp done 2fe27bd; fix_uninit_args/permute_splice open"
    },
    {
     "id": "TD-011",
@@ -472,6 +457,7 @@
    "TD-079",
    "TD-080",
    "TD-082",
+   "TD-083",
    "TD-084",
    "TD-085",
    "TD-086"

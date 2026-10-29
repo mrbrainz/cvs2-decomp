@@ -32,6 +32,11 @@ for l in open(sys.argv[1]):
     if len(p) < 3 or p[1] != "MATCH":
         continue
     fn, src = p[0], p[2]
+    targets = glob.glob(f"asm/nonmatchings/*/{fn}.s")
+    if not targets:
+        print(fn, "skip (no assembly target)")
+        continue
+    asm = targets[0]
     draft = f"try/am/{fn}.c"
     new, old = defs(open(src).read()), open(draft).read()
     od = defs(old)
@@ -42,7 +47,6 @@ for l in open(sys.argv[1]):
     tmp = f"try/perm/{fn}/splice/{fn}.c"
     subprocess.run(["mkdir", "-p", f"try/perm/{fn}/splice"])
     open(tmp, "w").write(out)
-    asm = glob.glob(f"asm/nonmatchings/*/{fn}.s")[0]
     r = subprocess.run([PY, "tools/cmpfn.py", asm, tmp, "-c -O3,p"], capture_output=True, text=True,
                        stdin=subprocess.DEVNULL, timeout=120).stdout.strip().splitlines()
     if r and "MATCH" in r[-1]:
