@@ -220,7 +220,7 @@
     "phase": "P2",
     "title": "Codex: benchmark minimal CLI configuration on frozen targets",
     "size": "S",
-    "status": "Backlog",
+    "status": "In progress",
     "depends": [
      "R57"
     ],
@@ -228,11 +228,13 @@
     "read": [
      "tools/match_daemon.py",
      "tools/match_telemetry.py",
-     "docs/parallel-matching.md"
+     "docs/parallel-matching.md",
+     "docs/matching-codex-benchmark.md",
+     "tools/match_codex_bench.py"
     ],
     "description": "Inspect effective matching CLI configuration and remove unnecessary MCP servers, optional features and injected instructions in an isolated matching profile while preserving sandbox protections. Both current backends already run outside the repo; do not attribute overhead to project-history reads without evidence. Compare baseline and minimal profiles on the same frozen targets, drafts, model, low reasoning effort and attempt limits; preserve raw usage and effective model identity. Prepare offline first; obtain an explicit bounded run allowance before live calls.",
     "done_when": "Documented reproducible baseline/minimal commands and effective configuration; bounded comparison reports cache metrics, latency and function/integrated match rates with limitations. Adopt only demonstrated improvements, or record a measured no-benefit result; configuration and tests pass.",
-    "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs."
+    "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs. 2026-10-29: Offline preparation complete: per-invocation minimal profile and frozen paired benchmark harness, 8 tests. Local prompt renders: 78971 to 43016 JSON bytes (-45.5%), 40454 to 14152 text chars (-65.0%); not measured tokens. Existing baseline unchanged. Prepared try/r58_cli_benchmark_v2: cmd_abise_ck, com_screw, efct04_mov; same gpt-6.1-sol/low, one attempt each/profile (6 CLI launches), 180s CLI timeout each, standalone scoring only. Awaiting explicit allowance; no live model calls. See docs/matching-codex-benchmark.md for commands, effective overrides and limitations. Remains open for live comparison/adoption decision."
    },
    {
     "id": "R59",
