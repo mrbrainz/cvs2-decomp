@@ -56,7 +56,7 @@
     "phase": "B2",
     "title": "tools/framedata.py:62,86,472",
     "size": "XS",
-    "status": "Partly done",
+    "status": "In progress",
     "depends": [],
     "description": "Function-local imports, `__import__`, third copy of the symbol_addrs parser. Done: module imports, reuse `charset_calls._syms`.",
     "category": "Redundancy",
