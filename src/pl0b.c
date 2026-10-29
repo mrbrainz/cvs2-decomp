@@ -379,8 +379,8 @@ s32 com_provoke_001E7480(s32);
 s32 com_senpu_ck(s32);
 s32 com_senpu_ck2(s32);
 s32 com_sp_hadou_ck();
-s32 com_sp_midare_ck(s32);
-s32 com_sp_senpu_ck(s32);
+s32 com_sp_midare_ck(s32 arg0);
+s32 com_sp_senpu_ck(s32 arg0);
 s32 com_syouryu_ck(s32);
 void pl0b_special_ck();
 void pl0b_special_ck(s32 arg0) {
@@ -425,9 +425,40 @@ s32 com_sp_hadou_ck(PLW *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", com_sp_midare_ck);
+M2C_UNK combo_kick(s32, s32);
+s32 com_sp_midare_ck(s32 arg0) {
+    s32 temp_s0;
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", com_sp_senpu_ck);
+    temp_s0 = arg0 + 0x2F0;
+    if (cmd_236236k_check(arg0, temp_s0) == 1) {
+        if ((super_ck((PLW *) arg0) == 1) && (super_ok_ck((PLW *) arg0) == 1)) {
+            pl_super_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 6;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            combo_kick(arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+s32 com_sp_senpu_ck(s32 arg0) {
+    s32 temp_s0;
+
+    temp_s0 = arg0 + 0x2F8;
+    if (cmd_214214k_check(arg0, temp_s0) == 1) {
+        if ((super_ck((PLW *) arg0) == 1) && (super_ok_ck((PLW *) arg0) == 1)) {
+            pl_super_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 7;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            combo_kick(arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0b", com_syouryu_ck);
 
