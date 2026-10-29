@@ -331,26 +331,6 @@
     "category": "Scratch lifecycle / Disk usage",
     "origin": "User request 2026-10-29: structure try/ and assess garbage collection",
     "note": "2026-10-29 s98: tested explicit log migration preview/apply with identity/hash/liveness checks, path map and compatibility symlinks. Reviewed completed s90c_ninja.log and s90f_matching.log migrated to try/legacy/20261029-172111_legacy-s90-validation_u_9u0bwm; old paths and hashes verified. Promoted reusable survey to tools/matching_survey.py and updated NOTES; real survey succeeds. Unknown historical files retained. Broader historical classification/migration and review of other scratch scripts remain; migration alone reclaims no bytes."
-   },
-   {
-    "id": "TD-097",
-    "order": 97,
-    "phase": "B3",
-    "title": "Board editing UI: drag between columns, reorder, edit and add cards",
-    "size": "M",
-    "status": "Open",
-    "depends": [
-     "TD-096"
-    ],
-    "row": "Backlog: Board and ticket data",
-    "read": [
-     "docs/backlogs.html",
-     "docs/backlog-workflow.md"
-    ],
-    "description": "In docs/backlogs.html: drag a card between columns to change status; drag within a column to change order (renumber the affected backlog); click a card for an edit form (title, description, done_when, size, phase, depends, row, read); per-backlog add button using the next free ID. Save via POST /api/backlog with the loaded file hash; on a stale error, tell the user to reload. Opened as file:// the board stays read-only with editing controls hidden. Document in docs/backlog-workflow.md that user board saves need no Backlog row claim and are committed by the user or an agent on request.",
-    "done_when": "Each edit type round-trips to the .js file and survives reload; a concurrent on-disk change produces the stale message, not an overwrite; file:// view unchanged; backlog check passes after edits.",
-    "category": "Backlog / Editable board",
-    "origin": "User request 2026-10-29: edit, move and reprioritise backlog cards from the board, served by the existing dashboard server (no second server)"
    }
   ],
   "completed_ids": [
@@ -430,7 +410,8 @@
    "TD-092",
    "TD-093",
    "TD-095",
-   "TD-096"
+   "TD-096",
+   "TD-097"
   ]
  },
  "archive": "archive/tech-debt-done.js"

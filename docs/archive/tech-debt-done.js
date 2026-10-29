@@ -1208,5 +1208,26 @@
   "category": "Backlog / Editable board",
   "origin": "User request 2026-10-29: edit, move and reprioritise backlog cards from the board, served by the existing dashboard server (no second server)",
   "note": "2026-10-29: dashboard server (no second server) serves the board at /backlog/ (allowlisted docs/backlogs.html, 4 active files, their archives; else 404), GET /api/backlog base hashes, and POST /api/backlog as its only write: loopback Host + same-origin Origin required (403), JSON body <=1 MB (400), body passed to backlog.mjs save (200/409 stale/400 invalid/500). Logic in Cvs2Adapter backlog_file/backlog_hashes/backlog_save; --project-json adapters get none of it; other POSTs stay 501. Header link shown when /api/backlog answers; script-src self only on board routes. Docstrings + docs/matching-dashboard.md updated. New test_backlog_board_routes_and_save on a temp copy; all 4 dashboard suites and test_backlog.mjs pass. One unreproduced test_match_dashboard_portable failure in 1 of 7 runs (6 reruns OK)."
+ },
+ {
+  "id": "TD-097",
+  "order": 97,
+  "phase": "B3",
+  "title": "Board editing UI: drag between columns, reorder, edit and add cards",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "TD-096"
+  ],
+  "row": "Backlog: Board and ticket data",
+  "read": [
+   "docs/backlogs.html",
+   "docs/backlog-workflow.md"
+  ],
+  "description": "In docs/backlogs.html: drag a card between columns to change status; drag within a column to change order (renumber the affected backlog); click a card for an edit form (title, description, done_when, size, phase, depends, row, read); per-backlog add button using the next free ID. Save via POST /api/backlog with the loaded file hash; on a stale error, tell the user to reload. Opened as file:// the board stays read-only with editing controls hidden. Document in docs/backlog-workflow.md that user board saves need no Backlog row claim and are committed by the user or an agent on request.",
+  "done_when": "Each edit type round-trips to the .js file and survives reload; a concurrent on-disk change produces the stale message, not an overwrite; file:// view unchanged; backlog check passes after edits.",
+  "category": "Backlog / Editable board",
+  "origin": "User request 2026-10-29: edit, move and reprioritise backlog cards from the board, served by the existing dashboard server (no second server)",
+  "note": "2026-10-29: board edits when served by the dashboard (enabled only if GET /api/backlog answers): drag between columns (status), drag within a column (reorder of that column via save reorder), Edit dialog (id/status/phase/size/title/description/done_when/depends/row/read; only changed fields sent), + Add ticket with next free ID. After each save the file is reloaded from disk. Tested in the browser pane against a temp copy served by match_dashboard handler: move, reorder, edit, add (P13 with depends) all wrote the file and backlog check passed; a simulated on-disk change produced the reload message with nothing written. Read-only fallback (no /api/backlog) checked by code only: the pane could not open file:// or a plain static server. Reorder rewrites the file in order, so its diff moves whole ticket blocks. Workflow doc updated."
  }
 ];

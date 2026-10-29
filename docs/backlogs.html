@@ -28,6 +28,23 @@ h1 { font-size:18px; margin:0; }
 .tabs { display:flex; gap:4px; }
 .tabs button { font:inherit; font-size:12px; border:1px solid var(--line); background:var(--card); color:var(--fg); border-radius:4px; padding:3px 10px; cursor:pointer; }
 .tabs button[aria-pressed=true] { background:var(--fg); color:var(--bg); }
+/* Editing (TD-097): only when served by the dashboard server; file:// stays read-only. */
+.edit-only { display:none; }
+body.editable .edit-only { display:inline-block; }
+body.editable .card[draggable=true] { cursor:grab; }
+.card.dragging { opacity:.4; }
+.col.drop { outline:2px dashed var(--muted); outline-offset:-2px; }
+.drop-mark { height:3px; background:var(--fg); border-radius:2px; margin:-5px 0 5px; }
+header button, dialog button { font:inherit; font-size:12px; border:1px solid var(--line); background:var(--card); color:var(--fg); border-radius:4px; padding:3px 10px; cursor:pointer; }
+dialog { background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:8px; width:min(640px, calc(100vw - 32px)); }
+dialog form { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
+dialog label { display:flex; flex-direction:column; gap:2px; font-size:12px; color:var(--muted); grid-column:span 4; }
+dialog label.q { grid-column:span 1; }
+dialog input, dialog select, dialog textarea { font:inherit; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:4px; padding:4px 6px; }
+dialog textarea { min-height:4.5em; resize:vertical; }
+dialog .actions { grid-column:span 4; display:flex; justify-content:flex-end; gap:8px; }
+#save-status { color:var(--muted); font-size:12px; }
+#save-status.error { color:#de350b; }
 </style>
 </head>
 <body>
@@ -38,7 +55,22 @@ h1 { font-size:18px; margin:0; }
   <div class="legend" id="legend"></div>
   <button id="archive-toggle" type="button" aria-pressed="false">Show completed</button>
   <span class="meta" id="archive-status" role="status"></span>
+  <button id="add" type="button" class="edit-only">+ Add ticket</button>
+  <span id="save-status" role="status"></span>
 </header>
+<dialog id="editor"><form method="dialog" id="edit-form">
+  <label class="q">ID<input name="id" required></label>
+  <label class="q">Status<select name="status"></select></label>
+  <label class="q">Phase<select name="phase"></select></label>
+  <label class="q">Size<select name="size"></select></label>
+  <label>Title<input name="title" required></label>
+  <label>Description<textarea name="description"></textarea></label>
+  <label>Done when<textarea name="done_when"></textarea></label>
+  <label>Depends on (comma-separated IDs)<input name="depends"></label>
+  <label>Ownership row<input name="row"></label>
+  <label>Read first (one per line)<textarea name="read"></textarea></label>
+  <div class="actions"><span id="edit-error" class="meta" role="alert"></span><button value="cancel" formnovalidate>Cancel</button><button value="save" id="edit-save">Save</button></div>
+</form></dialog>
 <div class="board" id="board"></div>
 <!-- One script per backlog; each adds itself to window.BACKLOGS (tab order = script order). -->
 <script src="matching-roadmap.js"></script>
@@ -50,6 +82,7 @@ const COLORS = ["#4c9aff","#57d9a3","#ffab00","#ff7452","#998dd9","#00b8d9","#f9
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 let showCompleted = false;
+let editable = false, archivedIds = new Set();
 const archiveLoads = new Map();
 function loadArchive(key) {
   if (!archiveLoads.has(key)) {
@@ -77,17 +110,22 @@ function render(d) {
   const board = document.getElementById("board");
   board.innerHTML = d.columns.filter(c => showCompleted || !["Done", "Won't fix"].includes(c)).map(c => {
     const items = d.activities.filter(a => a.status === c).sort((a,b) => a.order - b.order);
-    return `<div class="col"><h2><span>${esc(c)}</span><span>${items.length}</span></h2>` +
-      items.map(a => `<div class="card" style="--phase:${phaseColor[a.phase]}">
+    return `<div class="col" data-status="${esc(c)}"><h2><span>${esc(c)}</span><span>${items.length}</span></h2>` +
+      items.map(a => `<div class="card" data-id="${esc(a.id)}" draggable="${editable && !archivedIds.has(a.id)}" style="--phase:${phaseColor[a.phase]}">
         <div class="top"><span class="ticket-meta"><span class="ticket-id">${esc(a.id)}</span><span>${esc(phaseName[a.phase])}</span></span><span class="size">${esc(a.size)}</span></div>
         <div class="title">${esc(a.title)}</div>
         <div class="details"><p>${esc(a.description)}</p>
         ${a.done_when ? `<p><b>Done when:</b> ${esc(a.done_when)}</p>` : ""}
         ${extra(a)}
-        ${a.depends && a.depends.length ? `<p><b>Depends on:</b> ${a.depends.map(esc).join(", ")}</p>` : ""}</div></div>`).join("") +
+        ${a.depends && a.depends.length ? `<p><b>Depends on:</b> ${a.depends.map(esc).join(", ")}</p>` : ""}
+        ${archivedIds.has(a.id) ? "" : `<button type="button" class="edit-only" data-edit="${esc(a.id)}">Edit</button>`}</div></div>`).join("") +
       `</div>`;
   }).join("");
-  board.onclick = e => { const c = e.target.closest(".card"); if (c) c.classList.toggle("open"); };
+  board.onclick = e => {
+    const edit = e.target.closest("[data-edit]");
+    if (edit) { openEditor(edit.dataset.edit); return; }
+    const c = e.target.closest(".card"); if (c) c.classList.toggle("open");
+  };
 }
 
 const EXTRA = [["row","Ownership row"],["read","Read first"],["category","Category"],["value_gain","Value gain"],["severity","Raised as"],["origin","Origin"],["note","Status note"],["notes","Completion notes"]];
@@ -102,6 +140,7 @@ function show(key) {
   if (key) {
     const original = BACKLOGS[key].data;
     const archived = showCompleted ? (window.BACKLOG_ARCHIVES?.[key] || []) : [];
+    archivedIds = new Set(archived.map(a => a.id));
     render({...original, activities: [...original.activities, ...archived]});
     document.getElementById("archive-toggle").textContent = showCompleted ? "Hide completed" : "Show completed";
     document.getElementById("archive-toggle").setAttribute("aria-pressed", String(showCompleted));
@@ -126,6 +165,145 @@ async function refresh() {
 document.getElementById("archive-toggle").onclick = () => { showCompleted = !showCompleted; refresh(); };
 addEventListener("hashchange", refresh);
 show(location.hash.slice(1));
+
+// Editing (TD-097). Every save goes through POST /api/backlog -> tools/backlog.mjs save, quoting the
+// sha256 of the file as loaded; a 409 means the file changed on disk (an agent edit) and the page must reload.
+let editing = null;
+const hashes = {};
+const currentKey = () => BACKLOGS[location.hash.slice(1)] ? location.hash.slice(1) : Object.keys(BACKLOGS)[0];
+const fileOf = key => BACKLOGS[key].archive.replace(/^archive\/|-done\.js$/g, "") + ".js";
+function setStatus(text, error = false) {
+  const el = document.getElementById("save-status");
+  el.textContent = text; el.classList.toggle("error", error);
+}
+async function post(key, edit) {
+  const r = await fetch("/api/backlog", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({backlog: key, base: hashes[key], ...edit})});
+  const body = await r.json().catch(() => ({}));
+  if (r.status === 409) throw new Error("This backlog changed on disk since the page loaded. Reload the page and redo the edit.");
+  if (!r.ok) throw new Error(body.error || `Save failed (HTTP ${r.status})`);
+  hashes[key] = body.hash;
+}
+// Reload the saved file so the board always shows what is on disk.
+function reloadData(key) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = fileOf(key) + "?t=" + Date.now();
+    script.onload = () => { script.remove(); resolve(); };
+    script.onerror = () => { script.remove(); reject(new Error("Saved, but the board could not reload. Reload the page.")); };
+    document.head.appendChild(script);
+  });
+}
+async function apply(key, edits) {
+  setStatus("Saving…");
+  try {
+    for (const edit of edits) await post(key, edit);
+    await reloadData(key);
+    setStatus("Saved");
+    show(key);
+    return true;
+  } catch (error) { setStatus(error.message, true); return false; }
+}
+
+function openEditor(id) {
+  const key = currentKey(), d = BACKLOGS[key].data, form = document.getElementById("edit-form");
+  const item = id ? d.activities.find(a => a.id === id) : null;
+  editing = {key, item};
+  const options = (name, values, labels = values) => { form[name].innerHTML = values.map((v, i) => `<option value="${esc(v)}">${esc(labels[i])}</option>`).join(""); };
+  options("status", d.columns);
+  options("phase", d.phases.map(p => p.id), d.phases.map(p => `${p.id} ${p.name}`));
+  options("size", Object.keys(d.sizes));
+  const a = item || {id: nextId(key), status: d.columns[0], phase: d.phases[0].id, size: Object.keys(d.sizes)[0]};
+  for (const name of ["id", "status", "phase", "size", "title", "description", "done_when", "row"]) form[name].value = a[name] ?? "";
+  form.depends.value = (a.depends || []).join(", ");
+  form.read.value = Array.isArray(a.read) ? a.read.join("\n") : (a.read ?? "");
+  form.id.readOnly = !!item;
+  document.getElementById("edit-error").textContent = "";
+  document.getElementById("editor").showModal();
+}
+function nextId(key) {
+  const d = BACKLOGS[key].data, ids = [...d.activities.map(a => a.id), ...(d.completed_ids || [])];
+  const parsed = ids.map(id => id.match(/^(.*?)(\d+)$/)).filter(Boolean);
+  if (!parsed.length) return "";
+  const prefix = parsed[0][1], width = Math.max(...parsed.map(m => m[2].length));
+  const n = Math.max(...parsed.filter(m => m[1] === prefix).map(m => +m[2])) + 1;
+  return prefix + String(n).padStart(width, "0");
+}
+document.getElementById("edit-form").addEventListener("submit", async e => {
+  if (e.submitter?.value !== "save") return;
+  e.preventDefault();
+  const form = e.target, {key, item} = editing, fields = {};
+  for (const name of ["id", "status", "phase", "size", "title", "description", "done_when", "row"]) fields[name] = form[name].value.trim();
+  fields.depends = form.depends.value.split(/[\s,]+/).filter(Boolean);
+  const read = form.read.value.split("\n").map(s => s.trim()).filter(Boolean);
+  fields.read = Array.isArray(item?.read) || (!item && read.length > 1) ? read : read.join(" ");
+  // Send only changed fields so untouched keys keep their exact on-disk form.
+  const edit = item ? Object.fromEntries(Object.entries(fields).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(item[k] ?? (k === "depends" ? [] : "")))) : fields;
+  if (item && Object.keys(edit).length === 0) { document.getElementById("editor").close(); return; }
+  edit.id = fields.id;
+  document.getElementById("edit-save").disabled = true;
+  const ok = await apply(key, [{op: "upsert", item: edit}]);
+  document.getElementById("edit-save").disabled = false;
+  if (ok) document.getElementById("editor").close();
+  else document.getElementById("edit-error").textContent = document.getElementById("save-status").textContent;
+});
+document.getElementById("add").onclick = () => openEditor(null);
+
+// Drag a card to another column (status) and/or position (order). Positions within a column map to
+// a reorder of that column's tickets, which reuses their own order values (backlog.mjs save).
+let dragId = null;
+const board = document.getElementById("board");
+function dropTarget(col, y) {
+  const cards = [...col.querySelectorAll(".card[draggable=true]")].filter(c => c.dataset.id !== dragId);
+  return cards.find(c => { const r = c.getBoundingClientRect(); return y < r.top + r.height / 2; }) || null;
+}
+function clearMarks() {
+  document.querySelectorAll(".drop-mark").forEach(m => m.remove());
+  document.querySelectorAll(".col.drop").forEach(c => c.classList.remove("drop"));
+}
+board.addEventListener("dragstart", e => {
+  const card = e.target.closest?.(".card[draggable=true]");
+  if (!card) return;
+  dragId = card.dataset.id;
+  card.classList.add("dragging");
+  e.dataTransfer.effectAllowed = "move";
+  e.dataTransfer.setData("text/plain", dragId);
+});
+board.addEventListener("dragend", () => { document.querySelector(".card.dragging")?.classList.remove("dragging"); clearMarks(); dragId = null; });
+board.addEventListener("dragover", e => {
+  const col = e.target.closest(".col");
+  if (!col || !dragId) return;
+  e.preventDefault();
+  clearMarks();
+  col.classList.add("drop");
+  const before = dropTarget(col, e.clientY), mark = document.createElement("div");
+  mark.className = "drop-mark";
+  before ? col.insertBefore(mark, before) : col.appendChild(mark);
+});
+board.addEventListener("drop", async e => {
+  const col = e.target.closest(".col");
+  if (!col || !dragId) return;
+  e.preventDefault();
+  const key = currentKey(), id = dragId, status = col.dataset.status;
+  const before = dropTarget(col, e.clientY);
+  clearMarks();
+  const item = BACKLOGS[key].data.activities.find(a => a.id === id);
+  const ids = [...col.querySelectorAll(".card[draggable=true]")].map(c => c.dataset.id).filter(x => x !== id);
+  ids.splice(before ? ids.indexOf(before.dataset.id) : ids.length, 0, id);
+  const edits = [];
+  if (item.status !== status) edits.push({op: "upsert", item: {id, status}});
+  edits.push({op: "reorder", ids});
+  await apply(key, edits);
+});
+
+// Enable editing only when the dashboard server answers (it also gives each file's base hash).
+if (location.protocol.startsWith("http")) fetch("/api/backlog").then(r => r.ok ? r.json() : null).then(h => {
+  if (!h) return;
+  Object.assign(hashes, h);
+  editable = true;
+  document.body.classList.add("editable");
+  show(currentKey());
+}).catch(() => {});
 </script>
 </body>
 </html>
