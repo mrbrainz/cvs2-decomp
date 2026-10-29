@@ -144,7 +144,10 @@ def run(path, allowance, *, modes=('single', 'batch'), override=None):
                 if event.get('type') == 'item.completed' and event.get('item', {}).get('type') not in ('agent_message','reasoning','error'):
                     raise RuntimeError('unexpected tools; stopping entire comparison')
         try:
-            reply, usage = codex_backend(manifest['model'], 'low', capture=capture, timeout=180)(prompt, system)
+            kwargs = dict(capture=capture, timeout=180)
+            if mode in manifest.get('profiles', {}):
+                kwargs['config'] = manifest['profiles'][mode]
+            reply, usage = codex_backend(manifest['model'], 'low', **kwargs)(prompt, system)
             return reply, dict(usage, requested_model=manifest['model'], effective_model=effective_model, cli_warnings=warnings)
         except subprocess.TimeoutExpired as error:
             for suffix, content in (('.jsonl', error.stdout), ('.stderr', error.stderr)):
@@ -153,7 +156,7 @@ def run(path, allowance, *, modes=('single', 'batch'), override=None):
             raise RuntimeError('CLI timeout; partial evidence saved; no retry') from error
     results = {}
     assembly = {r['target']:r['assembly'] for r in manifest['targets']}
-    owner = 'r59-frozen-comparison'
+    owner = manifest.get('owner', 'r59-frozen-comparison')
     # One arm uses independent requests; the other groups the exact same initial evidence.
     # Never infer speed/cache benefit from this fixed ordering alone.
     for mode in modes:

@@ -157,3 +157,77 @@ reduces input overhead and attained the same three diff scores, but zero matches
 in each arm cannot establish equal match yield or tokens per integrated match.
 R58's bounded configuration pilot is complete. A more realistic initial-diff and
 retry-feedback comparison is R61; it requires its own explicit bounded allowance.
+
+## R61: feedback-enabled CLI-only comparison (prepared 2026-10-29)
+
+R58 measured overhead but had zero matches in either arm without initial diff
+feedback. R61 reuses the R59 independent-target feedback/scoring harness instead
+of introducing another runner. Both profiles receive identical original seeds,
+assembly and initial compiler diff excerpts, the same JSON reply contract and up
+to two per-target attempts with compiler feedback. Each arm retains its own best
+candidate and stops a target on MATCH. It does not batch requests or integrate.
+
+The corrected minimal profile uses `features.view_image=false` rather than the
+ignored `tools.view_image` key. Installed CLI `features list` reported view_image
+false, and final local context renders completed with empty diagnostic streams.
+The short solver instruction file consistently requests JSON, matching the shared
+protocol. R58's original instructions/config and saved evidence remain unchanged.
+The existing adapter accepts optional per-invocation config overrides; its normal
+production defaults, user config, read-only sandbox and execpolicy rules remain
+unchanged. CLI/transport timing is measured before scoring, unlike R58's mixed
+elapsed-time records.
+
+The prepared experiment is `try/r61_profile_feedback` (ignored):
+
+| Target | Original seed diff | Attempts per profile |
+|---|---:|---:|
+| pl01/cmd_abise_ck | 19 | up to 2 |
+| pl01/cmd_sippu_ck | 21 | up to 2 |
+
+abise matched under the baseline with feedback in R59, providing a positive
+control; sippu reached diff 4. These are historical scratch benchmarks, with no
+change to existing game source/queue state or R56's pending integration issue.
+Requested model is pinned to `gpt-6.1-sol`, effort low, for both profiles. Actual
+returned model identity is preserved if the CLI emits it; prior events did not.
+The initial local probe rendered 78,971 baseline / 42,380 minimal JSON bytes
+(40,454 / 14,197 text characters). These are not live token measurements.
+
+Reproduce offline preparation and local rendering with a new scratch directory:
+
+```sh
+python3 tools/match_codex_bench.py prepare-feedback try/r61_profile_feedback_new \
+  --model gpt-6.1-sol --attempts 2 \
+  --target pl01/cmd_abise_ck --target pl01/cmd_sippu_ck
+python3 tools/match_codex_bench.py render-feedback try/r61_profile_feedback_new
+```
+
+Preparation locally compiles seeds; rendering does not request inference. The
+manifest freezes starting evidence, profile overrides and solver-file hash; drift
+checks run before live dispatch. Six new offline tests cover profile/protocol
+consistency, solver drift, insufficient budget, dispatch wiring/early stopping,
+sandbox/immutability and subscription-only auth. Existing feedback isolation and
+per-target budget tests are reused; 95 relevant tests pass in total.
+
+**Proposed live scope, not yet approved:** at most eight Codex CLI launches,
+sequentially, each with a 180-second CLI timeout, standalone compiler scoring,
+no integration and no automatic infrastructure retry. This uses the current
+ChatGPT-plan CLI login; no separate API spend or API backend is involved. The
+runner checks `codex login status` for ChatGPT and refuses OPENAI_API_KEY or
+CODEX_API_KEY environment variables before inference. R60 remains parked.
+The allowance flag counts CLI invocations, not guaranteed internal inference
+requests; unexpected tool use stops subsequent launches. Existing live output
+refuses reruns. No earlier ticket's launch approval applies to R61.
+
+After approval of this scope, the prepared command is:
+
+```sh
+python3 tools/match_codex_bench.py run-feedback try/r61_profile_feedback --allow-calls 8
+```
+
+The report gives per-profile input/cache/output, function scores/matches, null
+ratios for zero matches, and CLI/transport wall time excluding compilation. Raw
+commands, prompts, JSONL/stderr, candidate C and compiler feedback stay in scratch.
+Integrated-match efficiency remains unmeasured under the no-integration scope.
+Baseline runs first; fixed order and a two-target sample limit cache/timing and
+quality conclusions. R61 remains In progress pending separately approved live
+evidence and an adopt/retain decision. No production profile rollout is enabled.

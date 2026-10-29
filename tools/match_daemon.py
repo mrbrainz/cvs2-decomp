@@ -103,13 +103,16 @@ def claude_backend(model, effort='low', max_usd=None):
     return call
 
 
-def codex_backend(model=None, effort='low', capture=None, timeout=600):
+def codex_backend(model=None, effort='low', capture=None, timeout=600, config=None):
     """Headless Codex: read-only sandbox, ephemeral, run outside the repo. System text is
     prefixed to the prompt (codex has its own ~16k-token base prompt, mostly cached).
     ChatGPT-plan auth reports no dollar cost, so cost_usd is None."""
     def call(prompt, system):
         args = ['codex', 'exec', '--json', '--ephemeral', '--skip-git-repo-check', '-s', 'read-only',
-                '-c', f'model_reasoning_effort={effort}'] + (['-m', model] if model else []) + ['-']
+                '-c', f'model_reasoning_effort={effort}'] + (['-m', model] if model else [])
+        for key, value in (config or {}).items():
+            args += ['-c', key + '=' + json.dumps(value)]
+        args += ['-']
         r = subprocess.run(args, input=system + '\n\n' + prompt, capture_output=True, text=True,
                            timeout=timeout, cwd=tempfile.gettempdir())
         if capture is not None:
