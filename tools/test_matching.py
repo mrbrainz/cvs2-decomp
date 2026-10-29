@@ -597,5 +597,47 @@ class RecoverAndLegacyRow(unittest.TestCase):
             self.legacy('| Docs | Operating manual | x | – | free |\n')
 
 
+
+class CommandLine(unittest.TestCase):
+    """TD-020: drive main() through the simple commands on a temp checkout (characterises the CLI)."""
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        for t in ('tu/f', 'tu/g'):
+            (self.root / 'asm/nonmatchings' / (t + '.s')).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / 'asm/nonmatchings' / (t + '.s')).write_text('glabel ' + t.split('/')[1] + '\n')
+
+    def main(self, *argv):
+        import contextlib, io, os, sys
+        out = io.StringIO()
+        self.addCleanup(os.chdir, os.getcwd())  # main() chdirs into ROOT (the temp checkout)
+        with patch.object(m, 'ROOT', self.root), \
+                patch.object(m, 'default_queue', return_value=self.root / 'try' / 'matching'), \
+                patch.object(m, 'unmatchable', return_value=None), \
+                patch.object(sys, 'argv', ['matching.py', *argv]), contextlib.redirect_stdout(out):
+            m.main()
+        return out.getvalue()
+
+    def test_seed_status_claim_heartbeat_phase_recover_reopen(self):
+        self.assertIn('Seeded 2 targets', self.main('seed', 'tu/f', 'tu/g'))
+        status = json.loads(self.main('status'))
+        self.assertEqual({t: row['status'] for t, row in status.items()}, {'tu/f': 'available', 'tu/g': 'available'})
+        claim = json.loads(self.main('claim', '--owner', 'w1', '--target', 'tu/f'))
+        self.assertEqual(claim['target'], 'tu/f')
+        self.main('heartbeat', 'tu/f', '--owner', 'w1', '--token', claim['token'])
+        self.main('phase', 'tu/f', '--owner', 'w1', '--token', claim['token'], '--value', '{"stage": "tier0"}')
+        task = json.loads(self.main('status', '--target', 'tu/f'))
+        self.assertEqual((task['status'], task['owner'], task['phase']), ('claimed', 'w1', {'stage': 'tier0'}))
+        self.main('recover', 'tu/f', '--expected-owner', 'w1', '--reason', 'cli test', '--force')
+        self.assertEqual(json.loads(self.main('status', '--target', 'tu/f'))['status'], 'available')
+        with self.assertRaisesRegex(ValueError, 'only rejected tasks can be reopened'):
+            self.main('reopen', 'tu/f', '--reason', 'x')
+        with self.assertRaisesRegex(ValueError, 'unknown target'):
+            self.main('seed', 'tu/missing')
+        with self.assertRaisesRegex(ValueError, 'alphanumeric'):
+            self.main('claim', '--owner', 'bad owner')
+
+
 if __name__ == '__main__':
     unittest.main()

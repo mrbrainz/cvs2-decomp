@@ -61,22 +61,6 @@
     "origin": "Review 2026-10-27 asset/RE tools (raised as Suggestion; value Med: port reference assets depend on these)"
    },
    {
-    "id": "TD-020",
-    "order": 85,
-    "phase": "B2",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "",
-    "read": [],
-    "title": "tools/matching.py (`main`, `state`)",
-    "description": "Dense one-line command branches → `cmd_*` functions; unlink the temp file on failed write.",
-    "done_when": "",
-    "note": "2026-10-29 partly done: Queue.state() now unlinks queue-*.tmp in a finally when the write fails (test_failed_state_write_leaves_no_temp_and_keeps_queue fails on the old code; test_matching 36 OK). Remaining, deliberately not done in the tech-debt sweep: splitting main()'s command branches into cmd_* functions is restyling of the shared queue CLI with little main() test coverage; pick up only together with CLI tests.",
-    "category": "Maintainability",
-    "origin": "Review 2026-10-27 tools/matching.py (raised as Nitpick; value Low: readability, testability)"
-   },
-   {
     "id": "TD-094",
     "order": 94,
     "phase": "B2",
@@ -124,6 +108,7 @@
    "TD-017",
    "TD-018",
    "TD-019",
+   "TD-020",
    "TD-021",
    "TD-022",
    "TD-023",

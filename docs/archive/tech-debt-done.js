@@ -1329,6 +1329,22 @@
   "origin": "Review 2026-10-27 automatch (raised as Nitpick; value Low: one place to change)"
  },
  {
+  "id": "TD-020",
+  "order": 85,
+  "phase": "B2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "",
+  "read": [],
+  "title": "tools/matching.py (`main`, `state`)",
+  "description": "Dense one-line command branches → `cmd_*` functions; unlink the temp file on failed write.",
+  "done_when": "",
+  "note": "2026-10-29: done. First added test_matching.CommandLine driving main() through seed/status/claim/heartbeat/phase/recover/reopen and error paths on a temp checkout, passing on the old code; then split main()'s 14 if/elif branches mechanically into cmd_* functions with a COMMANDS table (every subparser has a handler; branch bodies moved unchanged). Temp unlink on failed write done earlier (007ad10). test_matching + supervisor + isolation + automatch 136 OK; real 'matching.py status' works.",
+  "category": "Maintainability",
+  "origin": "Review 2026-10-27 tools/matching.py (raised as Nitpick; value Low: readability, testability)"
+ },
+ {
   "id": "TD-072",
   "order": 86,
   "phase": "B5",

@@ -565,6 +565,155 @@ def integrate_batch(q, a):
         return result
 
 
+def cmd_seed(q, a):
+    targets = a.targets
+    if not targets and a.order == 'value':
+        from match_classify import classify_all, rank
+        with q.state() as s: existing = set(s['tasks'])
+        targets = rank(classify_all(), exclude=existing, limit=a.limit)
+    elif not targets:
+        rows = command([sys.executable, 'tools/candidates.py', '--game', '--max', '400'], capture_output=True, text=True).stdout.splitlines()
+        with q.state() as s: existing = set(s['tasks'])
+        targets = [f'{tu}/{fn}' for _, tu, fn in (r.split() for r in rows) if f'{tu}/{fn}' not in existing and not unmatchable(f'{tu}/{fn}')][:a.limit]
+    for t in targets:
+        if not TARGET.fullmatch(t) or not (ROOT / 'asm/nonmatchings' / (t + '.s')).is_file():
+            raise ValueError('unknown target: ' + t)
+        if reason := unmatchable(t):
+            raise ValueError(t + ': ' + reason)
+    q.add(targets); print('Seeded', len(targets), 'targets')
+
+
+def cmd_bundle(q, a):
+    from match_bundle import bundle
+    sys.stdout.write(bundle(a.target, a.draft, a.max_chars))
+
+
+def cmd_status(q, a):
+    with q.state() as s:
+        if a.target:
+            result = s['tasks'][a.target]
+        else:
+            result = {t: {k: row[k] for k in ('status', 'owner', 'result') if k in row}
+                      for t, row in s['tasks'].items()}
+        print(json.dumps(result, indent=2))
+
+
+def cmd_claim(q, a):
+    if not re.fullmatch(r'[A-Za-z0-9_-]+', a.owner): raise ValueError('use an alphanumeric/hyphen/underscore owner')
+    print(json.dumps(q.claim(a.owner, a.supervisor, a.retry_reason, a.evidence, a.prefer_tu,
+                             a.supervisor_run, a.target, a.retry_submitted), indent=2))
+
+
+def cmd_phase(q, a):
+    set_phase(q, a.target, a.owner, a.token, json.loads(a.value))
+
+
+def cmd_heartbeat(q, a):
+    with q.state() as s:
+        q.owned(s, a.target, a.owner, a.token)['heartbeat'] = now()
+
+
+def cmd_run(q, a):
+    run_task(q, a)
+
+
+def cmd_integrate(q, a):
+    integrate(q, a)
+
+
+def cmd_integrate_batch(q, a):
+    if a.all_submitted:
+        with q.state() as s: a.targets += [t for t, row in s['tasks'].items() if row['status'] == 'submitted']
+    r = integrate_batch(q, a)
+    print(json.dumps({'verified': r['verified'], 'builds': r['builds'], 'logs': r['logs'],
+                      'rejected': {t: str(e)[-200:] for t, e in r['rejected'].items()},
+                      'skipped': {t: str(e)[-200:] for t, e in r['skipped'].items()}}, indent=2))
+    if r['verified']:
+        print('Commit the verified src/*.c together, then finish each target with that commit.')
+
+
+def cmd_finish(q, a):
+    with q.integration():
+        with q.state() as s:
+            task = s['tasks'][a.target]
+            if task['status'] != 'verified': raise ValueError('task is not verified')
+            tu = a.target.split('/')[0]
+            committed = command(['git', 'show', f'{a.commit}:src/{tu}.c'], capture_output=True).stdout
+            command(['git', 'merge-base', '--is-ancestor', a.commit, 'HEAD'])
+            if hashlib.sha256(committed).hexdigest() != task['verified_sha256']:
+                raise ValueError('commit does not contain verified source')
+            task.update(status='integrated', commit=a.commit, phase=None)
+            task['history'].append({'event': 'integrated', 'time': now(), 'commit': a.commit})
+
+
+def cmd_mark_integrated(q, a):
+    with q.integration():
+        tu, fn = a.target.split('/')
+        command(['git', 'merge-base', '--is-ancestor', a.commit, 'HEAD'])
+        pattern = r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);'
+        def at(rev):
+            return command(['git', 'show', f'{rev}:src/{tu}.c'], capture_output=True, text=True).stdout
+        if re.search(pattern, at(a.commit)) or not re.search(pattern, at(a.commit + '^')):
+            raise ValueError('commit does not replace INCLUDE_ASM for ' + fn)
+        with q.state() as s:
+            task = s['tasks'][a.target]
+            if task['status'] in ('claimed', 'integrating', 'verified'):
+                raise ValueError('task is ' + task['status'] + '; finish, rollback or recover it first')
+            task.update(status='integrated', commit=a.commit, owner=None, token=None, result='hand-integrated')
+            task['history'].append({'event': 'hand-integrated', 'time': now(), 'commit': a.commit, 'reason': a.reason})
+
+
+def cmd_rollback(q, a):
+    with q.integration():
+        if legacy_claim(): raise ValueError('legacy Match row is claimed')
+        with q.state() as s:
+            task = s['tasks'][a.target]
+            if task['status'] not in ('integrating', 'verified') or task.get('integrator') != a.expected_owner:
+                raise ValueError('integration state/owner mismatch')
+            path = Path(task['source_path'])
+            backup = Path(task['backup']).read_bytes()
+            hashes = {hashlib.sha256(backup).hexdigest(), task['candidate_sha256']}
+            if hashlib.sha256(path.read_bytes()).hexdigest() not in hashes:
+                raise ValueError('source has additional edits; inspect manually before recovery')
+            committed = command(['git', 'show', 'HEAD:src/' + a.target.split('/')[0] + '.c'], capture_output=True).stdout
+            if committed != backup:
+                raise ValueError('HEAD changed this source; inspect commits and use finish if already committed')
+            path.write_bytes(backup)
+            logpath = Path(task['log_directory']) / 'recovery.log'
+        build_gates(logpath)
+        with q.state() as s:
+            task = s['tasks'][a.target]
+            task.update(status='rejected', result='explicit rollback: ' + a.reason)
+            task['history'].append({'event': 'rollback', 'time': now(), 'reason': a.reason})
+
+
+def cmd_recover(q, a):
+    recover(q, a)
+
+
+def cmd_reopen(q, a):
+    reopen(q, a)
+
+
+# Subcommand -> handler (TD-020: one function per command instead of one long if/elif).
+COMMANDS = {
+    'seed': cmd_seed,
+    'bundle': cmd_bundle,
+    'status': cmd_status,
+    'claim': cmd_claim,
+    'phase': cmd_phase,
+    'heartbeat': cmd_heartbeat,
+    'run': cmd_run,
+    'integrate': cmd_integrate,
+    'integrate-batch': cmd_integrate_batch,
+    'finish': cmd_finish,
+    'mark-integrated': cmd_mark_integrated,
+    'rollback': cmd_rollback,
+    'recover': cmd_recover,
+    'reopen': cmd_reopen,
+}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -610,104 +759,7 @@ def main():
     if ROOT.resolve() != queue_path.parent.parent.resolve():
         raise ValueError('run shared matching from the main checkout; worktree inputs may differ')
     q = Queue(queue_path)
-    if a.cmd == 'seed':
-        targets = a.targets
-        if not targets and a.order == 'value':
-            from match_classify import classify_all, rank
-            with q.state() as s: existing = set(s['tasks'])
-            targets = rank(classify_all(), exclude=existing, limit=a.limit)
-        elif not targets:
-            rows = command([sys.executable, 'tools/candidates.py', '--game', '--max', '400'], capture_output=True, text=True).stdout.splitlines()
-            with q.state() as s: existing = set(s['tasks'])
-            targets = [f'{tu}/{fn}' for _, tu, fn in (r.split() for r in rows) if f'{tu}/{fn}' not in existing and not unmatchable(f'{tu}/{fn}')][:a.limit]
-        for t in targets:
-            if not TARGET.fullmatch(t) or not (ROOT / 'asm/nonmatchings' / (t + '.s')).is_file():
-                raise ValueError('unknown target: ' + t)
-            if reason := unmatchable(t):
-                raise ValueError(t + ': ' + reason)
-        q.add(targets); print('Seeded', len(targets), 'targets')
-    elif a.cmd == 'bundle':
-        from match_bundle import bundle
-        sys.stdout.write(bundle(a.target, a.draft, a.max_chars))
-    elif a.cmd == 'status':
-        with q.state() as s:
-            if a.target:
-                result = s['tasks'][a.target]
-            else:
-                result = {t: {k: row[k] for k in ('status', 'owner', 'result') if k in row}
-                          for t, row in s['tasks'].items()}
-            print(json.dumps(result, indent=2))
-    elif a.cmd == 'claim':
-        if not re.fullmatch(r'[A-Za-z0-9_-]+', a.owner): raise ValueError('use an alphanumeric/hyphen/underscore owner')
-        print(json.dumps(q.claim(a.owner, a.supervisor, a.retry_reason, a.evidence, a.prefer_tu,
-                                 a.supervisor_run, a.target, a.retry_submitted), indent=2))
-    elif a.cmd == 'phase':
-        set_phase(q, a.target, a.owner, a.token, json.loads(a.value))
-    elif a.cmd == 'heartbeat':
-        with q.state() as s:
-            q.owned(s, a.target, a.owner, a.token)['heartbeat'] = now()
-    elif a.cmd == 'run': run_task(q, a)
-    elif a.cmd == 'integrate': integrate(q, a)
-    elif a.cmd == 'integrate-batch':
-        if a.all_submitted:
-            with q.state() as s: a.targets += [t for t, row in s['tasks'].items() if row['status'] == 'submitted']
-        r = integrate_batch(q, a)
-        print(json.dumps({'verified': r['verified'], 'builds': r['builds'], 'logs': r['logs'],
-                          'rejected': {t: str(e)[-200:] for t, e in r['rejected'].items()},
-                          'skipped': {t: str(e)[-200:] for t, e in r['skipped'].items()}}, indent=2))
-        if r['verified']:
-            print('Commit the verified src/*.c together, then finish each target with that commit.')
-    elif a.cmd == 'finish':
-        with q.integration():
-            with q.state() as s:
-                task = s['tasks'][a.target]
-                if task['status'] != 'verified': raise ValueError('task is not verified')
-                tu = a.target.split('/')[0]
-                committed = command(['git', 'show', f'{a.commit}:src/{tu}.c'], capture_output=True).stdout
-                command(['git', 'merge-base', '--is-ancestor', a.commit, 'HEAD'])
-                if hashlib.sha256(committed).hexdigest() != task['verified_sha256']:
-                    raise ValueError('commit does not contain verified source')
-                task.update(status='integrated', commit=a.commit, phase=None)
-                task['history'].append({'event': 'integrated', 'time': now(), 'commit': a.commit})
-    elif a.cmd == 'mark-integrated':
-        with q.integration():
-            tu, fn = a.target.split('/')
-            command(['git', 'merge-base', '--is-ancestor', a.commit, 'HEAD'])
-            pattern = r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);'
-            def at(rev):
-                return command(['git', 'show', f'{rev}:src/{tu}.c'], capture_output=True, text=True).stdout
-            if re.search(pattern, at(a.commit)) or not re.search(pattern, at(a.commit + '^')):
-                raise ValueError('commit does not replace INCLUDE_ASM for ' + fn)
-            with q.state() as s:
-                task = s['tasks'][a.target]
-                if task['status'] in ('claimed', 'integrating', 'verified'):
-                    raise ValueError('task is ' + task['status'] + '; finish, rollback or recover it first')
-                task.update(status='integrated', commit=a.commit, owner=None, token=None, result='hand-integrated')
-                task['history'].append({'event': 'hand-integrated', 'time': now(), 'commit': a.commit, 'reason': a.reason})
-    elif a.cmd == 'rollback':
-        with q.integration():
-            if legacy_claim(): raise ValueError('legacy Match row is claimed')
-            with q.state() as s:
-                task = s['tasks'][a.target]
-                if task['status'] not in ('integrating', 'verified') or task.get('integrator') != a.expected_owner:
-                    raise ValueError('integration state/owner mismatch')
-                path = Path(task['source_path'])
-                backup = Path(task['backup']).read_bytes()
-                hashes = {hashlib.sha256(backup).hexdigest(), task['candidate_sha256']}
-                if hashlib.sha256(path.read_bytes()).hexdigest() not in hashes:
-                    raise ValueError('source has additional edits; inspect manually before recovery')
-                committed = command(['git', 'show', 'HEAD:src/' + a.target.split('/')[0] + '.c'], capture_output=True).stdout
-                if committed != backup:
-                    raise ValueError('HEAD changed this source; inspect commits and use finish if already committed')
-                path.write_bytes(backup)
-                logpath = Path(task['log_directory']) / 'recovery.log'
-            build_gates(logpath)
-            with q.state() as s:
-                task = s['tasks'][a.target]
-                task.update(status='rejected', result='explicit rollback: ' + a.reason)
-                task['history'].append({'event': 'rollback', 'time': now(), 'reason': a.reason})
-    elif a.cmd == 'recover': recover(q, a)
-    elif a.cmd == 'reopen': reopen(q, a)
+    COMMANDS[a.cmd](q, a)
 
 
 if __name__ == '__main__':
