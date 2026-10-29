@@ -50,4 +50,16 @@ void fog_move(PLW *wk) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_190AB0", fog_set_stage);
+extern s8 stage_type;
+s32 fog_set_stage(void);
+s32 fog_set_stage(void) {
+    s32 var_v1;
+
+    var_v1 = stage_type;
+    if (var_v1 == 4) {
+        if (Sys->unk_03B[0xC6] > 0) {
+            var_v1 = 0xB;
+        }
+    }
+    return fog_init(var_v1 + 8);
+}
