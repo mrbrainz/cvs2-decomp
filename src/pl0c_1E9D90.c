@@ -271,7 +271,7 @@ s32 cmd_rsb_ck();
 s32 cmd_sds_ck(s32 arg0);
 void pl0c_special_ck();
 void pl0c_special_ck(s32 arg0) {
-    if ((cmd_rsb_ck() == 0) && (cmd_sds_ck(arg0) == 0) && (cmd_fgc_ck(arg0) == 0) && (cmd_csp_ck(arg0) == 0) && (cmd_asn_ck(arg0) == 0) && (cmd_cns_ck(arg0) == 0) && (cmd_cns2_ck(arg0) == 0) && (cmd_alw_ck(arg0) == 0) && (cmd_prv_ck(arg0) == 0)) {
+    if ((cmd_rsb_ck(arg0) == 0) && (cmd_sds_ck(arg0) == 0) && (cmd_fgc_ck(arg0) == 0) && (cmd_csp_ck(arg0) == 0) && (cmd_asn_ck(arg0) == 0) && (cmd_cns_ck(arg0) == 0) && (cmd_cns2_ck(arg0) == 0) && (cmd_alw_ck(arg0) == 0) && (cmd_prv_ck(arg0) == 0)) {
         cmd_gc0c_ck(arg0);
     }
 }

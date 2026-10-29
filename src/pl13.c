@@ -295,7 +295,7 @@ s32 com_sp_tenchi_ck(s32);
 s32 com_zanretu_ck(s32);
 void pl13_special_ck();
 void pl13_special_ck(s32 arg0) {
-    if ((com_sp_ryuko_ck() == 0) && (com_sp_tenchi_ck(arg0) == 0) && (com_sp_haou_ck(arg0) == 0) && (com_kohou_ck(arg0) == 0) && (com_zanretu_ck(arg0) == 0) && (com_kyoku_ck(arg0) == 0) && (com_hien_ck(arg0) == 0) && (com_raijin_ck(arg0) == 0) && (com_koou_ck2(arg0) == 0) && (com_provoke_ck(arg0) == 0)) {
+    if ((com_sp_ryuko_ck(arg0) == 0) && (com_sp_tenchi_ck(arg0) == 0) && (com_sp_haou_ck(arg0) == 0) && (com_kohou_ck(arg0) == 0) && (com_zanretu_ck(arg0) == 0) && (com_kyoku_ck(arg0) == 0) && (com_hien_ck(arg0) == 0) && (com_raijin_ck(arg0) == 0) && (com_koou_ck2(arg0) == 0) && (com_provoke_ck(arg0) == 0)) {
         cmd_gc13_ck(arg0);
     }
 }

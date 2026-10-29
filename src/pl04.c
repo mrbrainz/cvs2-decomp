@@ -312,7 +312,7 @@ s32 com_rally(s32);
 s32 com_screw(s32 arg0);
 void pl04_special_ck();
 void pl04_special_ck(s32 arg0) {
-    if ((com_f_atmic() == 0) && (com_aerial(arg0) == 0) && (com_atmic(arg0) == 0) && (com_screw(arg0) == 0) && (com_flat(arg0) == 0) && (com_rally(arg0) == 0) && (com_qrally(arg0) == 0) && (com_provoke_001CE870(arg0) == 0)) {
+    if ((com_f_atmic(arg0) == 0) && (com_aerial(arg0) == 0) && (com_atmic(arg0) == 0) && (com_screw(arg0) == 0) && (com_flat(arg0) == 0) && (com_rally(arg0) == 0) && (com_qrally(arg0) == 0) && (com_provoke_001CE870(arg0) == 0)) {
         cmd_gc04_ck(arg0);
     }
 }
