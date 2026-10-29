@@ -592,4 +592,11 @@ void pl_rate_dir_x(PLW *arg0) {
     arg0->vel_x += arg0->acc_x;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_suki_move);
+void pl_suki_move(PLW *arg0);
+void pl_suki_move(PLW *arg0) {
+    if ((s8)arg0->frm_flags < 0) {
+        pl_to_normal();
+        return;
+    }
+    pl_char_move(arg0);
+}
