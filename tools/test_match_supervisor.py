@@ -226,6 +226,14 @@ class Test(unittest.TestCase):
                             '--duration', '0.01', '--min-round', '0')
         self.assertEqual(q['recovered'], ['tu/f0'])
 
+    def test_until_must_be_hh_mm(self):
+        # TD-049: a bad --until is an argument error, not a crash inside deadline()
+        for bad in ('25:00', '7pm', '12:60', '1230'):
+            with self.assertRaises(self.m.argparse.ArgumentTypeError):
+                self.m.hhmm(bad)
+        self.assertEqual(self.m.hhmm('07:30'), '07:30')
+        self.assertIsNotNone(self.m.deadline(None, self.m.hhmm('23:59')))
+
     def test_unbounded_rounds_refused(self):
         self.queue(1)
         rc, s, q = self.sup(self.run_cmd(), '--rounds', '0')

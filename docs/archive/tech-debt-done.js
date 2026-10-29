@@ -1329,6 +1329,22 @@
   "origin": "Review 2026-10-27 asset/RE tools (raised as Nitpick; value Low)"
  },
  {
+  "id": "TD-049",
+  "order": 87,
+  "phase": "B2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "",
+  "read": [],
+  "title": "tools/match_supervisor.py (misc)",
+  "description": "Bare StopIteration in `legacy_claimed`; unvalidated `--until`; log handle leak on Popen failure; `seed` errors ignored; codex `primary`/`resets_at` assumptions UNVERIFIED.",
+  "done_when": "",
+  "note": "2026-10-29: --until now uses an argparse type hhmm (HH:MM 00:00-23:59) so bad values are argument errors, not a crash in deadline(); test_until_must_be_hh_mm; test_match_supervisor 44 OK. Checked the other items are already fixed: legacy_claimed StopIteration (7d79225), worker.log closed when Popen raises (spawn try/except), seed failures set stop_reason (explicit and refill seeds). Codex rollout primary/resets_at field names stay UNVERIFIED in code: confirming them needs a live Codex rollout file, none recorded here.",
+  "category": "Best practice",
+  "origin": "Review 2026-10-27 tools/match_supervisor.py (raised as Nitpick; value Low: clearer failures)"
+ },
+ {
   "id": "TD-089",
   "order": 89,
   "phase": "B3",

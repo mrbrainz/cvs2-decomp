@@ -96,6 +96,14 @@ def include_asm_count():
     return sum(p.read_text(errors='replace').count('INCLUDE_ASM(') for p in (ROOT / 'src').glob('*.c'))
 
 
+def hhmm(text):
+    """argparse type for --until: 24-hour HH:MM (TD-049)."""
+    m = re.fullmatch(r'(\d{1,2}):(\d{2})', text)
+    if not m or int(m.group(1)) > 23 or int(m.group(2)) > 59:
+        raise argparse.ArgumentTypeError(f'expected HH:MM (00:00-23:59), got {text!r}')
+    return text
+
+
 def deadline(duration, until):
     ends = []
     if duration:
@@ -784,7 +792,7 @@ def main(argv=None):
     ap.add_argument('--preflight', dest='preflight', action='store_true', default=True, help=argparse.SUPPRESS)
     ap.add_argument('--rounds', type=int, default=1, help='0 = until --duration/--until/--usage-stop')
     ap.add_argument('--duration', type=float, help='minutes; no round starts after, workers cut to fit')
-    ap.add_argument('--until', help='HH:MM local; same as --duration, next occurrence')
+    ap.add_argument('--until', type=hhmm, help='HH:MM local; same as --duration, next occurrence')
     ap.add_argument('--min-round', type=float, default=600, help='seconds left needed to start a round')
     ap.add_argument('--usage-cmd', help='shell command printing five-hour usage percent, checked per round')
     ap.add_argument('--usage-stop', type=float, default=85,

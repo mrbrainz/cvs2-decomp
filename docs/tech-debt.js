@@ -93,22 +93,6 @@
     "origin": "Review 2026-10-27 tools/matching.py (raised as Nitpick; value Low: readability, testability)"
    },
    {
-    "id": "TD-049",
-    "order": 87,
-    "phase": "B2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "",
-    "read": [],
-    "title": "tools/match_supervisor.py (misc)",
-    "description": "Bare StopIteration in `legacy_claimed`; unvalidated `--until`; log handle leak on Popen failure; `seed` errors ignored; codex `primary`/`resets_at` assumptions UNVERIFIED.",
-    "done_when": "",
-    "note": "Partly done. legacy_claimed StopIteration done 7d79225; rest open",
-    "category": "Best practice",
-    "origin": "Review 2026-10-27 tools/match_supervisor.py (raised as Nitpick; value Low: clearer failures)"
-   },
-   {
     "id": "TD-088",
     "order": 88,
     "phase": "B2",
@@ -200,6 +184,7 @@
    "TD-046",
    "TD-047",
    "TD-048",
+   "TD-049",
    "TD-050",
    "TD-051",
    "TD-052",
