@@ -102,18 +102,53 @@ def read_run(d, summary, log):
     return run
 
 
+LEGACY_RUN_GAP_S = 600  # R55: pre-session rows of one owner, split at gaps longer than this
+
+
+def invocation_keys(rows):
+    """R55: R29 run_ids are per target. Group them into daemon invocations by the
+    R55 session id, else (older rows) by owner and time, split at LEGACY_RUN_GAP_S."""
+    keys, last = {}, {}  # last: owner -> (group key, latest row time in that group)
+    for r in sorted((r for r in rows if r.get('run_id')), key=lambda r: r.get('time') or ''):
+        rid, owner, t = r['run_id'], r.get('owner'), r.get('time') or ''
+        if rid not in keys:
+            prev = last.get(owner)
+            try:
+                gap = (datetime.fromisoformat(t) - datetime.fromisoformat(prev[1])).total_seconds() if prev else None
+            except ValueError:
+                gap = None
+            keys[rid] = r.get('session') or (prev[0] if gap is not None and gap <= LEGACY_RUN_GAP_S else rid)
+        if not r.get('session'):
+            last[owner] = (keys[rid], t)
+    return keys
+
+
 def daemon_runs(rows, limit=20):
-    """Daemon runs grouped by R29 run_id; their stop reasons go to stdout, so are unknown here."""
-    runs = {}
+    """Daemon invocations (R55 session, else owner/time groups of R29 run_ids); their stop
+    reasons go to stdout, so are unknown here."""
+    runs, keys = {}, invocation_keys(rows)
     for r in rows:
         rid = r.get('run_id')
         if not rid or kind(r) not in ('call', 'cpu', 'summary', 'park'):
             continue
-        x = runs.setdefault(rid, dict(run=rid, kind='daemon', owner=r.get('owner'), first=r.get('time'),
-                                      last=r.get('time'), targets=set(), tiers=set(), models=set(),
-                                      last_outcome=None, parked=None, state='unknown', stop=None))
+        key = keys.get(rid, rid)
+        x = runs.setdefault(key, dict(run=key, kind='daemon', owner=r.get('owner'), first=r.get('time'),
+                                      last=r.get('time'), targets=set(), tiers=set(), models=set(), run_ids=set(),
+                                      last_outcome=None, parked=None, state='unknown', stop=None,
+                                      cost_usd=0.0, known_cost=0, unknown_cost=0, matched=set()))
+        x['first'] = min(x['first'] or r.get('time') or '', r.get('time') or x['first'] or '')
         x['last'] = max(x['last'] or '', r.get('time') or '')
+        x['run_ids'].add(rid)
         x['targets'].add(r.get('target'))
+        if kind(r) in ('call', 'cpu'):  # R55: invocation totals from scored records only
+            c = r.get('cost_usd')
+            if type(c) in (int, float) and c >= 0:
+                x['cost_usd'] += c
+                x['known_cost'] += 1
+            else:
+                x['unknown_cost'] += 1
+            if r.get('diff_after') in (0, 'MATCH'):
+                x['matched'].add(r.get('target'))
         if r.get('tier'):
             x['tiers'].add(str(r['tier']))
         if r.get('model'):
@@ -123,7 +158,8 @@ def daemon_runs(rows, limit=20):
             x['parked'] = redact(r.get('limitations'))
     out = sorted(runs.values(), key=lambda x: x['last'] or '', reverse=True)[:limit]
     for x in out:
-        x.update(targets=sorted(t for t in x['targets'] if t), tiers=sorted(x['tiers']), models=sorted(x['models']))
+        x.update(targets=sorted(t for t in x['targets'] if t), tiers=sorted(x['tiers']), models=sorted(x['models']), run_ids=sorted(x['run_ids']),
+                 candidate_matches=len(x.pop('matched')), cost_usd=round(x['cost_usd'], 6))
     return out
 
 

@@ -81,19 +81,22 @@ class RunActivityTests(unittest.TestCase):
             self.assertNotIn(secret, raw)
 
     def test_daemon_runs_parking_and_gates(self):
-        rows = [dict(kind='cpu', run_id='a' * 32, owner='daemon', target='t/f', tier='tier0', model='cpu',
+        rows = [dict(kind='cpu', run_id='a' * 32, session='a' * 32, owner='daemon', target='t/f', tier='tier0', model='cpu',
                      time=ago(300), outcome='fail', diff_after=4),
-                dict(kind='call', run_id='a' * 32, owner='daemon', target='t/f', tier='strong', model='claude-sonnet',
+                dict(kind='call', run_id='a' * 32, session='a' * 32, owner='daemon', target='t/f', tier='strong', model='claude-sonnet',
                      time=ago(200), outcome='model-fail', diff_after=2),
-                dict(kind='park', run_id='a' * 32, owner='daemon', target='t/f', tier='parking', time=ago(100),
+                dict(kind='park', run_id='a' * 32, session='a' * 32, owner='daemon', target='t/f', tier='parking', time=ago(100),
                      outcome='parked', limitations='no-progress /Users/me/draft.c'),
-                dict(kind='park', run_id='b' * 32, owner='daemon', target='t/g', tier='parking', time=ago(90),
+                dict(kind='park', run_id='b' * 32, session='b' * 32, owner='daemon', target='t/g', tier='parking', time=ago(90),
                      outcome='parked', limitations='attempt-limit'),
-                dict(kind='summary', run_id='c' * 32, owner='daemon', target='t/g', tier='cheap', time=ago(10),
+                dict(kind='summary', run_id='c' * 32, session='c' * 32, owner='daemon', target='t/g', tier='cheap', time=ago(10),
                      outcome='submitted', diff_after='MATCH'),
                 dict(target='legacy/f', tier='cheap', outcome='submitted', time=ago(5))]
         runs = r.daemon_runs(rows)
         self.assertEqual([x['run'] for x in runs], ['c' * 32, 'b' * 32, 'a' * 32])
+        # R55: without session ids, one owner's target runs within 10 min are one invocation.
+        merged = r.daemon_runs([{k: v for k, v in x.items() if k != 'session'} for x in rows])
+        self.assertEqual([(len(x['run_ids']), x['targets']) for x in merged], [(3, ['t/f', 't/g'])])
         a = runs[-1]
         self.assertEqual((a['tiers'], a['models'], a['last_outcome'], a['parked'], a['state'], a['stop']),
                          (['parking', 'strong', 'tier0'], ['claude-sonnet', 'cpu'], 'parked', 'no-progress [path]',

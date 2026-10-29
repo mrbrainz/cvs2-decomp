@@ -19,6 +19,7 @@ only ever writes the target TU, so headers and other files cannot change.
 import argparse
 from contextvars import ContextVar
 import threading
+import uuid
 from datetime import datetime
 import json
 import os
@@ -1116,6 +1117,7 @@ def main():
         ap.error('--max-openai-usd must be finite and nonnegative')
     a.openai_budget = OpenAIBudget(limit) if limit is not None else None
     if a.cmd == 'run':
+        os.environ.setdefault('MATCH_SESSION_ID', uuid.uuid4().hex)  # R55: groups this invocation's rows
         if a.cross_vendor_retry:
             if a.cheap_tier or a.strong_tier or a.workers > 1 or a.backends:
                 ap.error('--cross-vendor-retry requires serial backend mode (no pool or tier routing)')

@@ -99,6 +99,37 @@ const before=fills;pulse();assert.strictEqual(fills-before,1);reduced=true;pulse
         self.assertEqual(n['candidates'], [dict(target='tu/next', diff=2)])
         self.assertIsNone(n['last_run'])
 
+    def test_multi_target_run_totals(self):
+        # R55 (s93): one invocation, per-target run_ids; totals cover every target, and a
+        # match's cost covers its whole target run, not only the final attempt.
+        from match_dashboard import now_panel, recent_matches
+        from match_runs import daemon_runs
+        def row(t, target, rid, cost, diff, owner='daemon-s93', session=None, k='call'):
+            return dict(time=f'2026-10-29T10:{t}+00:00', target=target, run_id=rid, owner=owner,
+                        cost_usd=cost, diff_after=diff, kind=k, session=session)
+        rows = [row('45:00', 'tu/a', 'a' * 32, 0.10, 9), row('47:00', 'tu/b', 'b' * 32, 0.034572, 2),
+                row('48:00', 'tu/b', 'b' * 32, 0.023439, 0), row('48:01', 'tu/b', 'b' * 32, 0.058011, 'MATCH', k='summary'),
+                row('50:00', 'tu/c', 'c' * 32, 0.077289, 7),
+                row('59:59', 'tu/d', 'd' * 32, 1.0, 5, owner='daemon-other'),         # other owner: own run
+                row('01:00', 'tu/e', 'e' * 32, 2.0, 5, owner='daemon', session='s1'),
+                row('02:00', 'tu/f', 'f' * 32, None, 4, owner='daemon', session='s1')]
+        rows[-2]['time'] = rows[-1]['time'] = '2026-10-29T12:00:00+00:00'
+        legacy = next(r for r in daemon_runs(rows) if r['owner'] == 'daemon-s93')
+        self.assertEqual(legacy['targets'], ['tu/a', 'tu/b', 'tu/c'])
+        self.assertEqual(legacy['candidate_matches'], 1)
+        self.assertAlmostEqual(legacy['cost_usd'], 0.2353, places=4)  # summary row not double counted
+        session = next(r for r in daemon_runs(rows) if r['run'] == 's1')
+        self.assertEqual((session['targets'], session['known_cost'], session['unknown_cost']), (['tu/e', 'tu/f'], 1, 1))
+        gap = [row('00:00', 'tu/x', 'x' * 32, 1, 5), row('20:00', 'tu/y', 'y' * 32, 1, 5)]  # 20 min apart
+        self.assertEqual(len(daemon_runs(gap)), 2)
+        n = now_panel([], rows, dict(workers=[], daemon_runs=[legacy]))
+        self.assertEqual((len(n['last_run']['targets']), n['last_run']['candidate_matches']), (3, 1))
+        self.assertAlmostEqual(n['last_run']['cost_usd'], 0.2353, places=4)
+        tasks = [dict(target='tu/b', status='integrated', commit='abc1234',
+                      history=[dict(event='integrated', commit='abc1234', time='2026-10-29T11:00:00+00:00')])]
+        m = recent_matches(tasks, rows, [])
+        self.assertAlmostEqual(m[0]['cost_usd'], 0.058011, places=6)
+
     def test_empty_missing_state(self):
         s = snapshot(self.root)
         self.assertEqual(s['tasks'], [])

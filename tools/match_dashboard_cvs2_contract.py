@@ -177,7 +177,7 @@ def runs_panel(activity):
         items.append(dict(id=r['run'], kind='daemon', state=r.get('state') if r.get('state') in ('active', 'stopped') else 'unknown',
                           started_at=r.get('first'), ended_at=None,
                           target_ids=[target_id(t) for t in r.get('targets') or []],
-                          provenance=meta(QUEUE_SOURCE, r.get('last'), limitations=['Daemon runs grouped by run_id from attempts'])))
+                          provenance=meta(QUEUE_SOURCE, r.get('last'), limitations=['Daemon runs grouped by invocation (R55 session, else owner within 10 min) from attempts'])))
     for r in activity.get('supervisor_runs') or []:
         record = dict(id=str(r['run']), kind='supervisor', state=r.get('state') if r.get('state') in ('active', 'stopped') else 'unknown',
                       target_ids=[target_id(t['target']) for t in r.get('targets') or [] if t.get('target')],

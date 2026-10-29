@@ -294,7 +294,7 @@ def reopen(q, a):
 
 ATTEMPT_FIELDS = ('time', 'target', 'owner', 'tier', 'model', 'tokens_in', 'tokens_out', 'cost_usd',
                   'wall_s', 'diff_before', 'diff_after', 'outcome', 'evidence', 'limitations',
-                  'kind', 'run_id', 'attempt_id', 'cache_read')
+                  'kind', 'run_id', 'attempt_id', 'cache_read', 'session')
 # R29: one id per target run, shared by its call/cpu records and its matching.py run summary.
 RUN_ID = contextvars.ContextVar('match_run_id', default=None)
 
@@ -305,6 +305,8 @@ def log_attempt(q, **rec):
     row['time'] = row['time'] or now()
     row['attempt_id'] = row['attempt_id'] or uuid.uuid4().hex
     row['run_id'] = row['run_id'] or RUN_ID.get() or os.environ.get('MATCH_RUN_ID') or row['attempt_id']
+    # R55: one id per daemon invocation, so a run's targets and spend can be totalled.
+    row['session'] = row['session'] or os.environ.get('MATCH_SESSION_ID')
     # One O_APPEND write per line keeps concurrent workers from interleaving records.
     fd = os.open(q.path / 'attempts.jsonl', os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
     try:

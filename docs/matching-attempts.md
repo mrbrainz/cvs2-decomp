@@ -20,6 +20,7 @@ writes, safe for concurrent workers. Every record has all fields; unknown = `nul
 | limitations | what is unproven / why it failed (UNVERIFIED notes) |
 | kind | `call` (one model call), `cpu` (one tier-0 pass), `summary` (matching.py run submission), `park` (marker). R29+ |
 | run_id | one id per target run (daemon `RUN_ID`/`MATCH_RUN_ID`); links calls/cpu to their summary. Manual runs get their own. R29+ |
+| session | one id per `match_daemon.py run` invocation (`MATCH_SESSION_ID`); groups a run's targets for totals. Absent before R55 |
 | attempt_id | unique per record. R29+ |
 
 Callers pass metadata with `run --tier --model --tokens-in --tokens-out --cost-usd --limitations`.

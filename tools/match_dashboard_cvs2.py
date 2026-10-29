@@ -92,7 +92,9 @@ def now_panel(tasks, rows, activity):
     last = None
     if runs:
         latest = runs[0]
-        records = scored([r for r in rows if r.get('run_id') == latest['run']])
+        # R55: the whole invocation (every target run), not only its last target run.
+        ids = set(latest.get('run_ids') or [latest['run']])
+        records = scored([r for r in rows if r.get('run_id') in ids])
         targets = set(latest['targets'])
         committed = {t['target'] for t in tasks if t['target'] in targets and any(
             h.get('event') in ('integrated', 'hand-integrated') and
@@ -133,10 +135,17 @@ def recent_matches(tasks, rows, series):
                         and score(r.get('diff_after')) == 0
                         and (not timestamp or not r.get('time') or r['time'] <= timestamp)]
             attempt = evidence[-1] if evidence else {}
+            # R55: cost of the target run that produced the match (all its attempts), not
+            # only the final attempt; unknown if any attempt's cost is unknown.
+            cost = attempt.get('cost_usd')
+            if attempt.get('run_id'):
+                costs = [r.get('cost_usd') for r in rows if r.get('run_id') == attempt['run_id']
+                         and r.get('target') == target and kind(r) in ('call', 'cpu')]
+                cost = sum(costs) if all(type(c) in (int, float) and c >= 0 for c in costs) else None
             out.append(dict(target=target, state='committed' if commit else 'candidate MATCH',
                             commit=commit, time=timestamp or attempt.get('time'),
                             tier=attempt.get('tier'), model=attempt.get('model'),
-                            cost_usd=attempt.get('cost_usd'), git_recorded=git is not None))
+                            cost_usd=cost, git_recorded=git is not None))
     return sorted(out, key=lambda r: r.get('time') or '', reverse=True)[:20]
 
 
