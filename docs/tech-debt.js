@@ -331,6 +331,27 @@
     "category": "Scratch lifecycle / Disk usage",
     "origin": "User request 2026-10-29: structure try/ and assess garbage collection",
     "note": "2026-10-29 s98: tested explicit log migration preview/apply with identity/hash/liveness checks, path map and compatibility symlinks. Reviewed completed s90c_ninja.log and s90f_matching.log migrated to try/legacy/20261029-172111_legacy-s90-validation_u_9u0bwm; old paths and hashes verified. Promoted reusable survey to tools/matching_survey.py and updated NOTES; real survey succeeds. Unknown historical files retained. Broader historical classification/migration and review of other scratch scripts remain; migration alone reclaims no bytes."
+   },
+   {
+    "order": 98,
+    "status": "In progress",
+    "depends": [
+     "TD-097"
+    ],
+    "id": "TD-098",
+    "title": "One schema for all four backlogs: columns, sizes, fields, categories",
+    "phase": "B3",
+    "size": "M",
+    "row": "Backlog: Board and ticket data",
+    "read": [
+     "docs/backlog-workflow.md",
+     "tools/backlog.mjs",
+     "docs/backlogs.html"
+    ],
+    "description": "The boards differ: tech-debt uses Open/Partly done columns and size-based phases (XS items, S/M items); matching lacks L/XL sizes and a Won't fix column although two tickets use it; read is a list on some boards and a string on others; notes, severity and value_gain exist on one board only. Adopt one schema: columns Backlog, Ready, In progress, Blocked, Done, Won't fix; sizes XS-XL; fields id, order, phase, size, status, depends, row, read (list), title, description, done_when, plus optional note, category, origin. Migrate every ticket (active and archived) without losing information, re-phase tech-debt by area, enforce the schema in backlog.mjs check/save, and align the board editor.",
+    "done_when": "All four files and archives share columns, sizes and field set; tech-debt phases are areas, not sizes; backlog.mjs check rejects schema drift and its tests cover it; the board shows and edits the same fields everywhere; the workflow doc describes the schema.",
+    "category": "Backlog / Consistency",
+    "origin": "User request 2026-10-29: uniform categorisation, fields and columns across boards"
    }
   ],
   "completed_ids": [
