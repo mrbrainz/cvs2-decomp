@@ -1105,6 +1105,22 @@
   "origin": "Review 2026-10-27 automatch (raised as Suggestion; value High: catches silent pipeline regressions early)"
  },
  {
+  "id": "TD-019",
+  "order": 70,
+  "phase": "B2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "",
+  "read": [],
+  "title": "tools/test_matching.py",
+  "description": "Add tests: stuck-running paths, recover on a live task, missing legacy row.",
+  "done_when": "",
+  "note": "2026-10-29: test_matching.RecoverAndLegacyRow (4 tests): stuck running task with worker_pid recovers once stale and records previous state; missing/invalid heartbeat refused without --force; owner change and integrating/integrated/verified refused; legacy_claim free/claimed/own MATCH_ROW_OWNER/missing row. test_matching 35 OK. Tests only, no tool change.",
+  "category": "Test coverage",
+  "origin": "Review 2026-10-27 tools/matching.py (raised as Suggestion; value Med: protects the shared queue)"
+ },
+ {
   "id": "TD-087",
   "order": 72,
   "phase": "B2",

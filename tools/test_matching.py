@@ -515,5 +515,77 @@ class QueueTests(unittest.TestCase):
             self.assertEqual(s['tasks']['tu/done']['status'], 'excluded')
 
 
+class RecoverAndLegacyRow(unittest.TestCase):
+    """TD-019: stuck-running paths, recovery refusals and the legacy Match ownership row."""
+    setUp = QueueTests.setUp
+
+    def args(self, **kw):
+        return SimpleNamespace(**{**dict(target='tu/f', expected_owner='worker', reason='test', force=False,
+                                         stale_after=120), **kw})
+
+    def test_stuck_running_task_recovers_once_stale_and_keeps_history(self):
+        self.q.add(['tu/f'])
+        self.q.claim('worker')
+        with self.q.state() as s:
+            s['tasks']['tu/f'].update(status='running', worker_pid=4242, heartbeat='2000-01-01T00:00:00+00:00')
+        m.recover(self.q, self.args())
+        with self.q.state() as s:
+            task = s['tasks']['tu/f']
+            self.assertEqual((task['status'], task['owner'], task['token'], task['worker_pid']),
+                             ('available', None, None, None))
+            event = task['history'][-1]
+            self.assertEqual((event['event'], event['previous']['status'], event['previous']['worker_pid']),
+                             ('explicit recovery', 'running', 4242))
+
+    def test_missing_or_invalid_heartbeat_needs_force(self):
+        for heartbeat in (None, 'not a time'):
+            with self.subTest(heartbeat=heartbeat):
+                self.setUp()
+                self.q.add(['tu/f'])
+                self.q.claim('worker')
+                with self.q.state() as s:
+                    if heartbeat is None:
+                        s['tasks']['tu/f'].pop('heartbeat', None)
+                    else:
+                        s['tasks']['tu/f']['heartbeat'] = heartbeat
+                with self.assertRaisesRegex(ValueError, 'missing/invalid heartbeat'):
+                    m.recover(self.q, self.args())
+                m.recover(self.q, self.args(force=True))
+                with self.q.state() as s:
+                    self.assertEqual(s['tasks']['tu/f']['status'], 'available')
+
+    def test_recover_refuses_changed_owner_and_live_integration(self):
+        self.q.add(['tu/f'])
+        self.q.claim('worker')
+        with self.assertRaisesRegex(ValueError, 'owner changed'):
+            m.recover(self.q, self.args(expected_owner='someone else', force=True))
+        for status in ('integrating', 'integrated', 'verified'):
+            with self.subTest(status=status):
+                with self.q.state() as s:
+                    s['tasks']['tu/f']['status'] = status
+                with self.assertRaisesRegex(ValueError, 'manual source/build inspection'):
+                    m.recover(self.q, self.args(force=True))
+        with self.q.state() as s:
+            self.assertEqual(s['tasks']['tu/f']['owner'], 'worker')
+
+    def legacy(self, text, owner=None):
+        root = Path(self.temp.name)
+        (root / 'CONTEXT.md').write_text(text)
+        env = {'MATCH_ROW_OWNER': owner} if owner else {}
+        with patch.object(m, 'ROOT', root), patch.dict(m.os.environ, env, clear=False):
+            if not owner:
+                m.os.environ.pop('MATCH_ROW_OWNER', None)
+            return m.legacy_claim()
+
+    def test_legacy_row_free_claimed_own_and_missing(self):
+        row = '| Match | Matching / automatch | src/*.c | {} | {} |\n'
+        self.assertFalse(self.legacy(row.format('–', 'free')))
+        self.assertTrue(self.legacy(row.format('agent/s1', 'claimed')))
+        self.assertFalse(self.legacy(row.format('daemon/s2', 'claimed'), owner='daemon/s2'))
+        self.assertTrue(self.legacy(row.format('agent/s1', 'claimed'), owner='daemon/s2'))
+        with self.assertRaisesRegex(ValueError, 'no "\\| Match \\| Matching / automatch \\|" ownership row'):
+            self.legacy('| Docs | Operating manual | x | – | free |\n')
+
+
 if __name__ == '__main__':
     unittest.main()

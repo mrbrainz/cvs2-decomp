@@ -45,22 +45,6 @@
   ],
   "activities": [
    {
-    "id": "TD-019",
-    "order": 70,
-    "phase": "B2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "",
-    "read": [],
-    "title": "tools/test_matching.py",
-    "description": "Add tests: stuck-running paths, recover on a live task, missing legacy row.",
-    "done_when": "",
-    "note": "",
-    "category": "Test coverage",
-    "origin": "Review 2026-10-27 tools/matching.py (raised as Suggestion; value Med: protects the shared queue)"
-   },
-   {
     "id": "TD-050",
     "order": 71,
     "phase": "B2",
@@ -314,6 +298,7 @@
    "TD-016",
    "TD-017",
    "TD-018",
+   "TD-019",
    "TD-021",
    "TD-022",
    "TD-023",
