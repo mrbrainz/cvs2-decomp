@@ -439,7 +439,7 @@ s32 cmd_warp_RR_ck(s32);
 s32 cmd_wnee(s32);
 void pl0a_special_ck();
 void pl0a_special_ck(s32 arg0) {
-    if ((cmd_psyco((PLW *) arg0) == 0) && (cmd_night(arg0) == 0) && (cmd_warp_LL_ck(arg0) == 0) && (cmd_warp_CL_ck(arg0) == 0) && (cmd_warp_CR_ck(arg0) == 0) && (cmd_warp_RR_ck(arg0) == 0) && (cmd_psy_hand(arg0) == 0) && (cmd_devil(arg0) == 0) && (cmd_press(arg0) == 0) && (cmd_crush(arg0) == 0) && (cmd_wnee(arg0) == 0) && (cmd_provoke(arg0) == 0)) {
+    if ((cmd_psyco(arg0) == 0) && (cmd_night(arg0) == 0) && (cmd_warp_LL_ck(arg0) == 0) && (cmd_warp_CL_ck(arg0) == 0) && (cmd_warp_CR_ck(arg0) == 0) && (cmd_warp_RR_ck(arg0) == 0) && (cmd_psy_hand(arg0) == 0) && (cmd_devil(arg0) == 0) && (cmd_press(arg0) == 0) && (cmd_crush(arg0) == 0) && (cmd_wnee(arg0) == 0) && (cmd_provoke(arg0) == 0)) {
         cmd_gc0a_ck(arg0);
     }
 }
