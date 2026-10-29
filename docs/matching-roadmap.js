@@ -77,28 +77,6 @@
     "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
    },
    {
-    "id": "R47",
-    "order": 48,
-    "phase": "P10",
-    "title": "Dashboard portability: acceptance and project onboarding guide",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "R46"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.md",
-     "tools/match_dashboard.py",
-     "tools/match_progress.py",
-     "tools/match_runs.py",
-     "tools/test_match_dashboard.py"
-    ],
-    "description": "Complete an end-to-end portability gate and document adding a project: adapter/exporter interface, normalized JSON example, project identity/root/config selection, metric/scoping conventions, evidence/freshness, capabilities, score semantics and troubleshooting. Explain how existing project tools generate input; the dashboard itself remains a consumer. Keep setup dependency-light and local. Record parity evidence and limitations before considering packaging, remote hosting, adapter discovery or a plugin framework; those are outside this milestone.",
-    "done_when": "A fresh local scratch project using only synthetic R45 data launches by documented steps without CVS2 game/build inputs, compiler, model account or new installs; snapshot and target inspection work through the same frontend. CVS2 launcher/reopen/stop remains compatible and live dashboard usable. Relevant/full offline matching suite, coverage --check, backlog check and diff check pass; desktop/narrow light/dark, keyboard, capability fallback, read-only boundaries and redraw bounds have dated evidence. Guide names what was actually tested and avoids claiming support for unimplemented external tools.",
-    "note": "2026-10-28: user requested dashboard reuse across decompilations. Scope is read-only local tooling; no game source changes, model calls, matching runs, installs or disc-derived fixtures. Work incrementally in this repository; defer a plugin framework or separate distribution until the second-project acceptance gate passes."
-   },
-   {
     "id": "R49",
     "order": 50,
     "phase": "P10",
@@ -199,6 +177,7 @@
    "R44",
    "R45",
    "R46",
+   "R47",
    "R48"
   ]
  },

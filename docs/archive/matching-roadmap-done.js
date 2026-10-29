@@ -802,6 +802,28 @@
   "note": "2026-10-28: user requested dashboard reuse across decompilations. Scope is read-only local tooling; no game source changes, model calls, matching runs, installs or disc-derived fixtures. Work incrementally in this repository; defer a plugin framework or separate distribution until the second-project acceptance gate passes. 2026-10-29: Done. Page has CVS2 mode (legacy routes, unchanged) and contract mode (any adapter without /api/status, or ?view=contract) rendering project header, scopes/metrics with units and percentage rules, targets grouped by source unit or address order, separate source/workflow badges, score kind/unit/direction/meaning, capability states incl. undeclared and rejected-with-last-good, activity and detail inspection; per-project stored search/selection. Static header neutral; CVS2 branding set by CVS2 renderer. --project-json FILE now serves (own control identity); readiness probes /. Browser acceptance on fixture and CVS2 contract view at desktop/375 px, light/dark; startup TDZ bug found and fixed with regression test. 223 offline matching tests pass; coverage --check, backlog check, diff check pass; INCLUDE_ASM 6546 unchanged. Not exercised in browser: live panel rejection (offline only), live OS theme switch, screen readers."
  },
  {
+  "id": "R47",
+  "order": 48,
+  "phase": "P10",
+  "title": "Dashboard portability: acceptance and project onboarding guide",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R46"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.md",
+   "tools/match_dashboard.py",
+   "tools/match_progress.py",
+   "tools/match_runs.py",
+   "tools/test_match_dashboard.py"
+  ],
+  "description": "Complete an end-to-end portability gate and document adding a project: adapter/exporter interface, normalized JSON example, project identity/root/config selection, metric/scoping conventions, evidence/freshness, capabilities, score semantics and troubleshooting. Explain how existing project tools generate input; the dashboard itself remains a consumer. Keep setup dependency-light and local. Record parity evidence and limitations before considering packaging, remote hosting, adapter discovery or a plugin framework; those are outside this milestone.",
+  "done_when": "A fresh local scratch project using only synthetic R45 data launches by documented steps without CVS2 game/build inputs, compiler, model account or new installs; snapshot and target inspection work through the same frontend. CVS2 launcher/reopen/stop remains compatible and live dashboard usable. Relevant/full offline matching suite, coverage --check, backlog check and diff check pass; desktop/narrow light/dark, keyboard, capability fallback, read-only boundaries and redraw bounds have dated evidence. Guide names what was actually tested and avoids claiming support for unimplemented external tools.",
+  "note": "2026-10-28: user requested dashboard reuse across decompilations. Scope is read-only local tooling; no game source changes, model calls, matching runs, installs or disc-derived fixtures. Work incrementally in this repository; defer a plugin framework or separate distribution until the second-project acceptance gate passes. 2026-10-29: Done. Server now loads CVS2 code lazily (legacy names via module __getattr__), so a project needs only match_dashboard.py, match_dashboard_contract.py, match_dashboard_json.py and the page; no export gives a clear message; --status/--stop no longer construct an adapter. Fresh scratch folder with only those files and the R45 fixture: validate, launcher-path launch, reopen, status, stop; HTTP 200/404/501/403 boundaries; browser keyboard inspection, 375 px light/dark, theme persistence, no CVS2 text. New offline gate test_scratch_project_with_only_generic_files. Onboarding section in docs/matching-dashboard.md (copy, export rules, validate/serve, troubleshooting, tested vs not). 224 offline matching tests pass (twice); coverage --check, backlog check, diff check pass; INCLUDE_ASM 6546 unchanged. No real-tool exporter, packaging or plugin system (out of scope)."
+ },
+ {
   "id": "R48",
   "order": 49,
   "phase": "P10",

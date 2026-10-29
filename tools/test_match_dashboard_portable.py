@@ -213,5 +213,52 @@ assert.equal(flowClass('parked'),'near');assert.equal(srcClass('assembly'),'asm'
 """
         subprocess.run(['node', '-e', harness], check=True, capture_output=True, text=True)
 
+    def test_scratch_project_with_only_generic_files(self):
+        """R47 gate: a fresh project launches with three tools and the page; no CVS2 code or data."""
+        import os, shutil, sys, time
+        root = self.root / 'fresh project'
+        (root / 'tools').mkdir(parents=True)
+        (root / 'docs').mkdir()
+        (root / 'data').mkdir()
+        for name in ('match_dashboard.py', 'match_dashboard_contract.py', 'match_dashboard_json.py'):
+            shutil.copy2(TOOLS / name, root / 'tools')
+        shutil.copy2(TOOLS.parent / 'docs/matching-dashboard.html', root / 'docs')
+        shutil.copy2(FIXTURE, root / 'data/export.json')
+        tool = [sys.executable, str(root / 'tools/match_dashboard.py')]
+        run = lambda *a: subprocess.run([*tool, *a], cwd=root, capture_output=True, text=True, timeout=10)
+        self.assertEqual(json.loads(run('--snapshot', '--project-json', 'data/export.json').stdout)['errors'], {})
+        missing = run('--snapshot')
+        self.assertEqual(missing.returncode, 1)
+        self.assertIn('pass --project-json FILE', missing.stderr)
+        self.assertNotIn('Traceback', missing.stderr)
+        server = subprocess.Popen([*tool, '--project-json', 'data/export.json', '--port', '0'], cwd=root,
+                                  env=dict(os.environ, BROWSER='/usr/bin/true'), stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE, text=True)
+        try:
+            url, deadline = None, time.monotonic() + 30  # generous: the full suite runs servers in parallel
+            while time.monotonic() < deadline and server.poll() is None:
+                out = run('--project-json', 'data/export.json', '--status').stdout
+                if 'http://' in out:
+                    url = out.strip().rsplit(' ', 1)[-1]
+                    break
+                time.sleep(0.05)
+            self.assertTrue(url, 'scratch dashboard did not start: ' + ('' if server.poll() is None else server.communicate()[1][-300:]))
+            with urlopen(url + '/api/v1/snapshot') as response:
+                self.assertEqual(json.load(response)['document']['project']['id'], 'lantern-shrine')
+            with urlopen(url + '/') as response:
+                self.assertIn(b'id="contractview"', response.read())
+            for route in ('/api/status', '/data/export.json', '/tools/match_dashboard.py'):
+                with self.assertRaises(HTTPError) as caught:
+                    urlopen(url + route)
+                self.assertEqual(caught.exception.code, 404)
+                caught.exception.close()
+            self.assertIn('stopped', run('--status').stdout)  # the CVS2-default identity is separate
+            self.assertEqual(run('--project-json', 'data/export.json', '--stop').returncode, 0)
+            server.wait(timeout=10)
+        finally:
+            if server.poll() is None:
+                server.kill()
+            server.communicate()
+
 if __name__ == '__main__':
     unittest.main()

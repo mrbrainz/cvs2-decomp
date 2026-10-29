@@ -559,7 +559,8 @@ decomp-toolkit progress file), and write the export file with public labels only
 Report bytes or functions exactly as measured, give every target a stable
 opaque ID that survives renames, state each missing measurement as `unknown`,
 `unavailable` or `unsupported` with a reason, and describe what each score
-measures. Run `--snapshot --project-json` on the result. No objdiff or
+measures. Run `--snapshot --project-json` on the result (step-by-step: Adding another
+project below). No objdiff or
 decomp-toolkit export has been written or tested here; those need their own
 tickets and evidence.
 
@@ -622,6 +623,91 @@ fixture's rendered page. Acceptance found and fixed a startup ordering error
 (contract state read before declaration), now guarded by a test. Not exercised in
 the browser: a panel rejected live by the validator (covered offline), a live OS
 theme switch, screen readers.
+
+## Adding another project (R47)
+
+The dashboard is a consumer: it never reads another project's source, build or
+tools. The project writes one JSON export, and the dashboard serves it.
+
+**1. Copy four files** into any folder, keeping this layout:
+
+```text
+tools/match_dashboard.py
+tools/match_dashboard_contract.py
+tools/match_dashboard_json.py
+docs/matching-dashboard.html
+```
+
+Python 3.9 or newer, standard library only. No CVS2 code, data, build, compiler,
+model account or install is needed; without an export the tool says
+`pass --project-json FILE` instead of failing.
+
+**2. Write the export** with a script in that project (the "exporter"):
+`{"snapshot": <snapshot>, "details": {"<target id>": <target detail>}}`, both
+documents in contract 1.0 ([contract](matching-dashboard.contract.md)). Start from
+the invented example `docs/matching-dashboard.second-project.json`. Rules that
+matter most:
+
+- **Identity:** `project.id` is stable and unique; target IDs are opaque, stable
+  across renames and moves, and never parsed. Prefix them with the project
+  (`ls:…`) so two projects cannot collide.
+- **Scopes and metrics:** scopes are whatever the project uses (overlays,
+  engine, libraries). Report `functions` or `bytes` exactly as measured; never
+  derive bytes from function counts. Do not add overlapping scopes together.
+- **Unknown is not zero:** a value you did not measure is `unknown`, a measurement
+  that failed is `unavailable`, a feature the project lacks is `unsupported`, each
+  with a reason. A real zero is `available` with value 0.
+- **Capabilities:** declare each panel you provide; leave out the ones you have no
+  view on (the page says "not declared").
+- **Scores:** pick `line_diff`, `byte_diff`, `similarity` or `custom`, and say in
+  `meaning` what the number measures and what 0 or 100 means. Similarity 100 is not
+  byte equality unless your comparator guarantees it.
+- **Evidence and freshness:** each panel, metric, score and evidence record names
+  its `source`, `measured_at` (or null) and `limitations`. Use `fresh` only for a
+  recent measurement; it never means "correct".
+- **Public text only:** no local paths, tokens, source, assembly or logs.
+
+**3. Validate, then serve:**
+
+```sh
+python3 tools/match_dashboard.py --snapshot --project-json data/export.json
+python3 tools/match_dashboard.py --project-json data/export.json --open-browser
+python3 tools/match_dashboard.py --project-json data/export.json --status   # or --stop
+```
+
+Each folder plus export path is its own instance; port 8765 is used if free,
+otherwise another port is chosen and printed. Rerun the exporter whenever you
+like: the page rereads the file when its size or modification time changes.
+Selection of the project is local and explicit (the command line); nothing over
+HTTP can choose a file.
+
+**Troubleshooting**
+
+| Symptom | Meaning |
+|---|---|
+| `Invalid project data: …` on `--snapshot` | The export is malformed (bad JSON, NaN, duplicate key, wrong version, missing `snapshot`). Fix and rerun. |
+| `errors` lists a panel; the page alert names it | That panel failed validation and is hidden (or shown stale); other panels are fine. |
+| Page says "Disconnected" | Server stopped or the export became unreadable/invalid (HTTP 503 with a short message). |
+| A card shows "—" and "no percentage" | One of the two numbers is not known, or the total is zero. Intended. |
+| `pass --project-json FILE` | You ran without an export in a folder that has no CVS2 adapter. |
+
+**What has been tested** (2026-10-29): a fresh scratch folder holding only the four
+files and the invented export, with no CVS2 code or data, validated the export,
+launched through the launcher path (`--open-browser` with the OS browser
+suppressed), reused the instance on reopen, reported status and stopped. Over
+HTTP: page and v1 snapshot 200, legacy route, export file and tool source 404,
+POST 501, foreign Host 403. In the built-in Chromium pane: keyboard inspection,
+375 px light and dark with no horizontal overflow, theme kept across reload, no
+CVS2 text in the page. CVS2's own launcher, reopen and stop are unchanged
+(existing lifecycle tests pass). `test_scratch_project_with_only_generic_files`
+repeats the folder, launch, HTTP and stop checks offline. 224 offline matching
+tests pass.
+
+**Not tested or not provided:** no exporter exists for objdiff, decomp-toolkit or
+any other real tool; such an exporter needs its own ticket and evidence. No
+packaging, remote hosting, adapter discovery or plugin system. Contract mode has
+no function map or pace chart. Screen readers, Safari/Firefox for contract mode
+and a live OS theme switch were not exercised.
 
 ## Assisted manual acceptance (R48, 2026-10-28)
 

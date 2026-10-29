@@ -17,18 +17,34 @@ from urllib.request import urlopen
 from urllib.parse import parse_qs, urlsplit
 
 from match_dashboard_contract import ContractError
-from match_dashboard_cvs2 import Cvs2Adapter
 from match_dashboard_json import JsonAdapter
-# Compatibility re-exports: these were defined here before the R44 adapter extraction.
-from match_dashboard_cvs2 import (  # noqa: F401
-    ATTEMPT_KEYS, HISTORY_LIMIT, LOGS, LogCache, clean_task, now_panel, recent_matches,
-    score, snapshot, target_detail, target_index)
+
+# CVS2 code loads only when the CVS2 adapter is used, so another project needs just
+# this file, match_dashboard_contract.py, match_dashboard_json.py and the page (R47).
+# The names below were defined here before the R44 extraction and stay importable.
+LEGACY = {'Cvs2Adapter', 'ATTEMPT_KEYS', 'HISTORY_LIMIT', 'LOGS', 'LogCache', 'clean_task', 'now_panel',
+          'recent_matches', 'score', 'snapshot', 'target_detail', 'target_index'}
+
+
+def __getattr__(name):
+    if name in LEGACY:
+        import match_dashboard_cvs2
+        return getattr(match_dashboard_cvs2, name)
+    raise AttributeError(name)
+
+
+def cvs2_adapter(root=None):
+    try:
+        from match_dashboard_cvs2 import Cvs2Adapter
+    except ImportError:
+        raise SystemExit('No CVS2 adapter in this checkout: pass --project-json FILE.') from None
+    return Cvs2Adapter(root or ROOT)
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def handler(root=ROOT, adapter=None):
-    adapter = adapter or Cvs2Adapter(root)
+    adapter = adapter or cvs2_adapter(root)
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
@@ -147,7 +163,6 @@ def control_request(path, command):
 def lifecycle(args):
     project = getattr(args, 'project_json', None)
     path = control_path(ROOT, project)
-    adapter = JsonAdapter(project) if project else Cvs2Adapter()
     with open(str(path) + '.lock', 'a') as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -177,6 +192,7 @@ def lifecycle(args):
         if args.stop or args.status:
             print('Matching dashboard is stopped for this checkout.', flush=True)
             return
+        adapter = JsonAdapter(project) if project else cvs2_adapter()  # only needed to serve
         try:
             server = ThreadingHTTPServer(('127.0.0.1', args.port), handler(ROOT, adapter))
         except OSError:
@@ -258,7 +274,7 @@ def main():
     if args.contract and not args.snapshot:
         parser.error('--contract needs --snapshot')
     if args.snapshot:
-        adapter = JsonAdapter(args.project_json) if args.project_json else Cvs2Adapter()
+        adapter = JsonAdapter(args.project_json) if args.project_json else cvs2_adapter()
         try:
             data = adapter.contract_snapshot() if args.contract or args.project_json else adapter.snapshot()
         except ContractError as error:
