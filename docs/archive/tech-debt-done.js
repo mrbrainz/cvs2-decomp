@@ -1297,6 +1297,22 @@
   "origin": "Review 2026-10-27 automatch (raised as Suggestion; value Low: only matters for interrupted or concurrent runs)"
  },
  {
+  "id": "TD-065",
+  "order": 83,
+  "phase": "B2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "",
+  "read": [],
+  "title": "tools/s66_swsort.py, tools/s66_tflip.py",
+  "description": "Uncaught TimeoutExpired/regex-None kill sweeps; no makedirs for try/s66; exec of sliced source. Fold into automatch variants (TD-012) or add main + error handling.",
+  "done_when": "",
+  "note": "2026-10-29: user approved deleting tools/s66_swsort.py and tools/s66_tflip.py. Their switch-sort and ternary-flip variants already live in automatch_variants.py (switch_sort_variants, ternary_flip_variants, s66); nothing referenced the scripts except history. Recoverable from git (8d12b88).",
+  "category": "Reliability / Maintainability",
+  "origin": "Review 2026-10-27 asset/RE tools (raised as Warning; value Low: one-off session scripts)"
+ },
+ {
   "id": "TD-010",
   "order": 84,
   "phase": "B2",

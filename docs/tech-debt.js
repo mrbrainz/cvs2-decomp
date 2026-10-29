@@ -61,22 +61,6 @@
     "origin": "Review 2026-10-27 asset/RE tools (raised as Suggestion; value Med: port reference assets depend on these)"
    },
    {
-    "id": "TD-065",
-    "order": 83,
-    "phase": "B2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "",
-    "read": [],
-    "title": "tools/s66_swsort.py, tools/s66_tflip.py",
-    "description": "Uncaught TimeoutExpired/regex-None kill sweeps; no makedirs for try/s66; exec of sliced source. Fold into automatch variants (TD-012) or add main + error handling.",
-    "done_when": "",
-    "note": "",
-    "category": "Reliability / Maintainability",
-    "origin": "Review 2026-10-27 asset/RE tools (raised as Warning; value Low: one-off session scripts)"
-   },
-   {
     "id": "TD-020",
     "order": 85,
     "phase": "B2",
@@ -202,6 +186,7 @@
    "TD-062",
    "TD-063",
    "TD-064",
+   "TD-065",
    "TD-066",
    "TD-068",
    "TD-069",
