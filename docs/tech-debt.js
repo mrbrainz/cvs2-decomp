@@ -333,27 +333,6 @@
     "note": "2026-10-29 s98: tested explicit log migration preview/apply with identity/hash/liveness checks, path map and compatibility symlinks. Reviewed completed s90c_ninja.log and s90f_matching.log migrated to try/legacy/20261029-172111_legacy-s90-validation_u_9u0bwm; old paths and hashes verified. Promoted reusable survey to tools/matching_survey.py and updated NOTES; real survey succeeds. Unknown historical files retained. Broader historical classification/migration and review of other scratch scripts remain; migration alone reclaims no bytes."
    },
    {
-    "id": "TD-096",
-    "order": 96,
-    "phase": "B3",
-    "title": "Serve the backlog board and a backlog write route from the dashboard server",
-    "size": "S",
-    "status": "Open",
-    "depends": [
-     "TD-095"
-    ],
-    "row": "Match: Live dashboard",
-    "read": [
-     "tools/match_dashboard.py",
-     "docs/matching-dashboard.md",
-     "tools/test_match_dashboard.py"
-    ],
-    "description": "Extend tools/match_dashboard.py (no new server) to serve docs/backlogs.html and the backlog/archive .js files, and add POST /api/backlog behind the existing localhost Host check. The route passes the request body to `node tools/backlog.mjs save` and returns its result; it never writes files itself and never touches the matching queue. Link the board from the dashboard. Update the module docstring (currently 'no queue imports or writes') and docs/matching-dashboard.md to state the backlog-only write.",
-    "done_when": "Board loads from the dashboard URL; POST /api/backlog saves through backlog.mjs and returns stale/validation errors as 4xx; non-localhost Host is rejected; existing dashboard tests pass plus new route tests.",
-    "category": "Backlog / Editable board",
-    "origin": "User request 2026-10-29: edit, move and reprioritise backlog cards from the board, served by the existing dashboard server (no second server)"
-   },
-   {
     "id": "TD-097",
     "order": 97,
     "phase": "B3",
@@ -450,7 +429,8 @@
    "TD-091",
    "TD-092",
    "TD-093",
-   "TD-095"
+   "TD-095",
+   "TD-096"
   ]
  },
  "archive": "archive/tech-debt-done.js"

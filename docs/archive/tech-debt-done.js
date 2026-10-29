@@ -1186,5 +1186,27 @@
   "category": "Backlog / Editable board",
   "origin": "User request 2026-10-29: edit, move and reprioritise backlog cards from the board, served by the existing dashboard server (no second server)",
   "note": "2026-10-29: added `save` (upsert/reorder) to tools/backlog.mjs, sharing the sync serializer and duplicate-ID/missing-dependency validation; stale base exits 3, invalid edit exits 2, neither writes. tools/test_backlog.mjs: 6/6 pass on temp copies (edit, create, reorder, stale, 9 invalid cases, Done+sync+check). sync on the checkout produced no diff. Closed using save itself. Board/server use is TD-096/TD-097."
+ },
+ {
+  "id": "TD-096",
+  "order": 96,
+  "phase": "B3",
+  "title": "Serve the backlog board and a backlog write route from the dashboard server",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "TD-095"
+  ],
+  "row": "Match: Live dashboard",
+  "read": [
+   "tools/match_dashboard.py",
+   "docs/matching-dashboard.md",
+   "tools/test_match_dashboard.py"
+  ],
+  "description": "Extend tools/match_dashboard.py (no new server) to serve docs/backlogs.html and the backlog/archive .js files, and add POST /api/backlog behind the existing localhost Host check. The route passes the request body to `node tools/backlog.mjs save` and returns its result; it never writes files itself and never touches the matching queue. Link the board from the dashboard. Update the module docstring (currently 'no queue imports or writes') and docs/matching-dashboard.md to state the backlog-only write.",
+  "done_when": "Board loads from the dashboard URL; POST /api/backlog saves through backlog.mjs and returns stale/validation errors as 4xx; non-localhost Host is rejected; existing dashboard tests pass plus new route tests.",
+  "category": "Backlog / Editable board",
+  "origin": "User request 2026-10-29: edit, move and reprioritise backlog cards from the board, served by the existing dashboard server (no second server)",
+  "note": "2026-10-29: dashboard server (no second server) serves the board at /backlog/ (allowlisted docs/backlogs.html, 4 active files, their archives; else 404), GET /api/backlog base hashes, and POST /api/backlog as its only write: loopback Host + same-origin Origin required (403), JSON body <=1 MB (400), body passed to backlog.mjs save (200/409 stale/400 invalid/500). Logic in Cvs2Adapter backlog_file/backlog_hashes/backlog_save; --project-json adapters get none of it; other POSTs stay 501. Header link shown when /api/backlog answers; script-src self only on board routes. Docstrings + docs/matching-dashboard.md updated. New test_backlog_board_routes_and_save on a temp copy; all 4 dashboard suites and test_backlog.mjs pass. One unreproduced test_match_dashboard_portable failure in 1 of 7 runs (6 reruns OK)."
  }
 ];

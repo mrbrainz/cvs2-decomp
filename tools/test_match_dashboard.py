@@ -190,6 +190,63 @@ const before=fills;pulse();assert.strictEqual(fills-before,1);reduced=true;pulse
             server.server_close()
             thread.join()
 
+    def test_backlog_board_routes_and_save(self):
+        # TD-096: board files, base hashes and the only write route, on a temp copy of the backlogs.
+        repo = Path(__file__).resolve().parents[1]
+        (self.root / 'docs/archive').mkdir(parents=True)
+        (self.root / 'tools').mkdir()
+        shutil.copy(repo / 'tools/backlog.mjs', self.root / 'tools')
+        names = ['backlogs.html'] + [f + '.js' for f in ('matching-roadmap', 'tech-debt', 'port-backlog', 'research-backlog')]
+        for name in names + ['archive/' + n.replace('.js', '-done.js') for n in names[1:]]:
+            shutil.copy(repo / 'docs' / name, self.root / 'docs' / name)
+        port_file = self.root / 'docs/port-backlog.js'
+        server = ThreadingHTTPServer(('127.0.0.1', 0), handler(self.root))
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        base = f'http://127.0.0.1:{server.server_port}'
+
+        def post(body, origin=base, mime='application/json'):
+            headers = {'Content-Type': mime, **({'Origin': origin} if origin else {})}
+            try:
+                with urlopen(Request(base + '/api/backlog', data=body, headers=headers, method='POST')) as response:
+                    return response.status, json.load(response)
+            except HTTPError as error:
+                with error:
+                    return error.code, None if error.headers.get_content_type() != 'application/json' else json.load(error)
+        try:
+            with urlopen(base + '/backlog/') as response:
+                self.assertIn(b'<title>Backlogs</title>', response.read())
+                self.assertIn("script-src 'self' 'unsafe-inline'", response.headers['Content-Security-Policy'])
+            with urlopen(base + '/backlog/archive/tech-debt-done.js') as response:
+                self.assertEqual(response.headers.get_content_type(), 'text/javascript')
+            for route in ('/backlog/../CONTEXT.md', '/backlog/backlog-workflow.md', '/backlog/archive/x.js'):
+                with self.assertRaises(HTTPError) as caught:
+                    urlopen(base + route)
+                self.assertEqual(caught.exception.code, 404)
+                caught.exception.close()
+            with urlopen(base + '/api/backlog') as response:
+                hashes = json.load(response)
+            self.assertEqual(set(hashes), {'matching', 'tech-debt', 'port', 'research'})
+
+            edit = lambda b, **item: json.dumps(dict(backlog='port', base=b, op='upsert', item=dict(id='P01', **item))).encode()
+            before = port_file.read_bytes()
+            self.assertEqual(post(edit('stale', title='x')), (409, dict(code='stale', error='port-backlog.js changed on disk; reload')))
+            self.assertEqual(post(edit(hashes['port'], status='Nonsense'))[0], 400)
+            self.assertEqual(post(edit(hashes['port'], title='x'), origin=None)[0], 403)
+            self.assertEqual(post(edit(hashes['port'], title='x'), origin='http://evil.example')[0], 403)
+            self.assertEqual(post(edit(hashes['port'], title='x'), mime='text/plain')[0], 400)
+            self.assertEqual(port_file.read_bytes(), before)
+            status, saved = post(edit(hashes['port'], title='Edited from the board'))
+            self.assertEqual(status, 200)
+            self.assertIn(b'Edited from the board', port_file.read_bytes())
+            with urlopen(base + '/api/backlog') as response:
+                self.assertEqual(json.load(response)['port'], saved['hash'])
+            self.assertEqual(list((self.root / 'try/matching').iterdir()), [])
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join()
+
     def test_target_detail_and_http_boundary(self):
         manifest = self.queue / 'm.json'
         manifest.write_text('{"candidates": [{"draft_path": "SECRET-DRAFT"}]}')

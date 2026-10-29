@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Loopback-only, read-only matching telemetry server. Project data comes from an adapter
-(default: CVS2, tools/match_dashboard_cvs2.py); no queue imports or writes."""
+"""Loopback-only matching telemetry server. Project data comes from an adapter
+(default: CVS2, tools/match_dashboard_cvs2.py); no queue imports or writes. The only write
+is POST /api/backlog, offered when the adapter has backlog_save (TD-096)."""
 import argparse
 import fcntl
 import hashlib
@@ -47,13 +48,44 @@ def handler(root=ROOT, adapter=None):
     adapter = adapter or cvs2_adapter(root)
 
     class Handler(BaseHTTPRequestHandler):
-        def do_GET(self):
+        def refuse(self, require_origin=False):
             # R33: loopback viewer only; refuse other Host names (DNS rebinding) and cross-site Origins.
             port = self.server.server_address[1]
             allowed = {f'127.0.0.1:{port}', f'localhost:{port}'}
             origin = self.headers.get('Origin')
-            if self.headers.get('Host') not in allowed or (origin and origin.split('//', 1)[-1] not in allowed):
+            if (self.headers.get('Host') not in allowed or (origin and origin.split('//', 1)[-1] not in allowed)
+                    or (require_origin and not origin)):
                 self.send_error(403)
+                return True
+            return False
+
+        def send_json(self, status, payload):
+            body = json.dumps(payload).encode()
+            self.send_response(status)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_POST(self):
+            if urlsplit(self.path).path != '/api/backlog' or not hasattr(adapter, 'backlog_save'):
+                self.send_error(501)
+                return
+            # Writes also need a same-origin Origin header and a JSON body (no simple cross-site form posts).
+            if self.refuse(require_origin=True):
+                return
+            length = int(self.headers.get('Content-Length') or 0)
+            if self.headers.get('Content-Type', '').split(';')[0] != 'application/json' or not 0 < length <= 1_000_000:
+                self.send_error(400)
+                return
+            try:
+                self.send_json(*adapter.backlog_save(self.rfile.read(length)))
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
+        def do_GET(self):
+            if self.refuse():
                 return
             try:
                 self.respond()
@@ -63,16 +95,11 @@ def handler(root=ROOT, adapter=None):
                 payload = dict(error=type(error).__name__)
                 if isinstance(error, ContractError):  # validator text only: no paths or data
                     payload['message'] = str(error)[:300]
-                body = json.dumps(payload).encode()
-                self.send_response(503)
-                self.send_header('Content-Type', 'application/json')
-                self.send_header('Cache-Control', 'no-store')
-                self.send_header('Content-Length', str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
+                self.send_json(503, payload)
 
         def respond(self):
             path = urlsplit(self.path).path
+            script = "'unsafe-inline'"
             if path == '/api/v1/snapshot' and hasattr(adapter, 'contract_snapshot'):
                 body = json.dumps(adapter.contract_snapshot(), allow_nan=False).encode()
                 mime = 'application/json'
@@ -102,6 +129,24 @@ def handler(root=ROOT, adapter=None):
             elif path in ('/', '/index.html') and adapter.page:
                 body = adapter.page.read_bytes()
                 mime = 'text/html; charset=utf-8'
+            elif path == '/api/backlog' and hasattr(adapter, 'backlog_hashes'):
+                body = json.dumps(adapter.backlog_hashes()).encode()
+                mime = 'application/json'
+            elif path.startswith('/backlog/') and hasattr(adapter, 'backlog_file'):
+                # The board loads its data as same-origin scripts; only allowlisted docs/ files.
+                file = adapter.backlog_file(path[len('/backlog/'):] or 'backlogs.html')
+                if file is None or not file.is_file():
+                    self.send_error(404)
+                    return
+                body = file.read_bytes()
+                mime = 'text/html; charset=utf-8' if file.suffix == '.html' else 'text/javascript; charset=utf-8'
+                script = "'self' 'unsafe-inline'"
+            elif path == '/backlog' and hasattr(adapter, 'backlog_file'):
+                self.send_response(308)
+                self.send_header('Location', '/backlog/')
+                self.send_header('Content-Length', '0')
+                self.end_headers()
+                return
             else:
                 self.send_error(404)
                 return
@@ -109,7 +154,7 @@ def handler(root=ROOT, adapter=None):
             self.send_header('Content-Type', mime)
             self.send_header('Cache-Control', 'no-store')
             self.send_header('X-Content-Type-Options', 'nosniff')
-            self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'")
+            self.send_header('Content-Security-Policy', f"default-src 'self'; script-src {script}; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'")
             self.send_header('Content-Length', str(len(body)))
             self.end_headers()
             self.wfile.write(body)

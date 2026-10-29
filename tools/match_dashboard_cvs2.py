@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """CVS2 dashboard adapter (R44): read-only access to this checkout's queue, attempt log,
 hand matches, git history and ELF/splat inventory. Every CVS2 path, layout, score and
-workflow rule lives here; tools/match_dashboard.py only serves what an adapter returns."""
+workflow rule lives here; tools/match_dashboard.py only serves what an adapter returns.
+The one write is the backlog board (TD-096): edits go through tools/backlog.mjs save."""
 from collections import Counter
 from datetime import datetime, timezone
+import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
 import time
 
 from match_telemetry import LogCache, aggregate, kind, known
@@ -309,9 +312,14 @@ TARGET_ID = re.compile(r'[\w.-]+/[\w.-]+')  # TU/function; anything else is neve
 RUN_ID = re.compile(r'[0-9a-f]{32}|legacy')
 
 
+BACKLOG_FILES = ('matching-roadmap', 'tech-debt', 'port-backlog', 'research-backlog')
+BACKLOG_KEY = re.compile(r'\(window\.BACKLOGS \|\|= \{\}\)\["([^"]+)"\]')
+BACKLOG_EXIT = {0: 200, 2: 400, 3: 409}
+
+
 class Cvs2Adapter:
-    """Adapter entry points used by the generic server. Read-only: no queue writes,
-    compiler, build or model calls. Caches (log windows, inventory scans) are keyed by
+    """Adapter entry points used by the generic server. Read-only apart from backlog_save:
+    no queue writes, compiler, build or model calls. Caches (log windows, inventory scans) are keyed by
     absolute path, so separate checkouts never share state."""
     name = 'cvs2'
     page = ROOT / 'docs/matching-dashboard.html'  # ships with the tools, not the project
@@ -355,3 +363,32 @@ class Cvs2Adapter:
             task = None
         progress = guarded([], 'Progress', lambda: dict(project=match_progress.inventory(self.root)))
         return validate(contract.detail(legacy, task, progress))
+
+    def backlog_file(self, name):
+        """docs/ path for the board page, an active backlog or its archive, or None (HTTP 404)."""
+        allowed = {'backlogs.html', *(f + '.js' for f in BACKLOG_FILES), *(f'archive/{f}-done.js' for f in BACKLOG_FILES)}
+        return self.root / 'docs' / name if name in allowed else None
+
+    def backlog_hashes(self):
+        """{backlog key: sha256 of its active file}: the base a board edit must quote."""
+        hashes = {}
+        for f in BACKLOG_FILES:
+            text = (self.root / 'docs' / (f + '.js')).read_bytes()
+            key = BACKLOG_KEY.search(text.decode())
+            if key:
+                hashes[key.group(1)] = hashlib.sha256(text).hexdigest()
+        return hashes
+
+    def backlog_save(self, body):
+        """Pass one edit to backlog.mjs save; (HTTP status, JSON payload). 409 = stale, 400 = invalid."""
+        try:
+            done = subprocess.run(['node', str(self.root / 'tools/backlog.mjs'), 'save'], input=body,
+                                  capture_output=True, timeout=30, cwd=self.root)
+        except (OSError, subprocess.TimeoutExpired):
+            return 500, dict(code='error', error='backlog save did not run')
+        status = BACKLOG_EXIT.get(done.returncode, 500)
+        out = done.stdout if status == 200 else done.stderr
+        try:
+            return status, json.loads(out.decode().strip().splitlines()[-1])
+        except (ValueError, IndexError):
+            return 500, dict(code='error', error='backlog save failed')

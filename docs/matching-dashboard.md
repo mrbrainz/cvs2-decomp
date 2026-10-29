@@ -483,7 +483,7 @@ paths. It calls one adapter object, by default `Cvs2Adapter` in
 - `target_detail(target_id)`: bounded detail for a safe ID, or `None` (HTTP 404).
   The adapter owns ID validation; the server passes the raw `name` value.
 
-All adapter calls are read-only. CVS2-owned modules are `match_dashboard_cvs2.py`
+All adapter calls are read-only except the backlog board write below. CVS2-owned modules are `match_dashboard_cvs2.py`
 (queue and attempt-log reading, sanitization, scores, Now, Recent matches, target
 detail), `match_progress.py` (INCLUDE_ASM/ELF/splat inventory, library scope,
 function map, London-day pace, git history), `match_runs.py`, `match_phase.py`,
@@ -499,6 +499,22 @@ before and after the extraction, apart from wall-clock fields. 216 offline
 matching tests pass, including adapter tests for ID/query validation, a fake
 second adapter served through the same handler, and a check that the server
 imports no CVS2 module.
+
+## Backlog board (TD-096)
+
+The CVS2 adapter also serves the backlog board at `/backlog/` (linked from the
+header as "Backlog board" when available). It serves only `docs/backlogs.html`,
+the four active backlog files and their `docs/archive/*-done.js`; anything else
+under `/backlog/` is 404. `GET /api/backlog` returns `{backlog key: sha256}` of each
+active file, the `base` an edit must quote.
+
+`POST /api/backlog` is the dashboard's only write and touches only backlog files,
+never the matching queue. It needs the loopback Host, a same-origin `Origin`
+header (absent or foreign: 403) and a JSON body of at most 1 MB (else 400). The
+body is passed unchanged to `node tools/backlog.mjs save`, which remains the only
+backlog writer (format in docs/backlog-workflow.md): 200 `{ok, hash}`, 409 stale
+base, 400 invalid edit, 500 if save could not run. Other POSTs remain 501, and an
+adapter without `backlog_save` (e.g. `--project-json`) offers none of these routes.
 
 ## Contract output and a second project (R45)
 
