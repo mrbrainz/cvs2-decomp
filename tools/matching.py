@@ -106,11 +106,14 @@ class Queue:
             data = json.loads(path.read_text()) if path.exists() else {'version': 1, 'tasks': {}}
             yield data
             temp = self.path / ('queue-' + uuid.uuid4().hex + '.tmp')
-            with temp.open('w') as output:
-                output.write(json.dumps(data, indent=2) + '\n')
-                output.flush()
-                os.fsync(output.fileno())
-            os.replace(temp, path)
+            try:
+                with temp.open('w') as output:
+                    output.write(json.dumps(data, indent=2) + '\n')
+                    output.flush()
+                    os.fsync(output.fileno())
+                os.replace(temp, path)
+            finally:  # a failed write (disk full, unserialisable state) must not leave queue-*.tmp behind
+                temp.unlink(missing_ok=True)
 
     @contextmanager
     def integration(self, shared=False):

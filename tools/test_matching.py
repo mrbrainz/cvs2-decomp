@@ -577,6 +577,16 @@ class RecoverAndLegacyRow(unittest.TestCase):
                 m.os.environ.pop('MATCH_ROW_OWNER', None)
             return m.legacy_claim()
 
+    def test_failed_state_write_leaves_no_temp_and_keeps_queue(self):
+        # TD-020: an unserialisable state aborts the write; queue.json stays, no queue-*.tmp is left.
+        self.q.add(['tu/f'])
+        before = (self.q.path / 'queue.json').read_text()
+        with self.assertRaises(TypeError):
+            with self.q.state() as s:
+                s['tasks']['tu/f']['bad'] = object()
+        self.assertEqual((self.q.path / 'queue.json').read_text(), before)
+        self.assertEqual(list(self.q.path.glob('queue-*.tmp')), [])
+
     def test_legacy_row_free_claimed_own_and_missing(self):
         row = '| Match | Matching / automatch | src/*.c | {} | {} |\n'
         self.assertFalse(self.legacy(row.format('–', 'free')))
