@@ -253,6 +253,81 @@
     "description": "Remaining R78 targets: cs_2DACE0/CS_PauseMove040, em_184520/read012, ge/restore_groove_work2. Use retained queue manifests and s107 hypothesis logs; reconstruct caller ABI before integration. read012 and restore_groove_work2 retain v0/v1 constant differences; CS_PauseMove040 retains mask register/order differences plus a no-argument TU caller. No new inference/API spending, library work or broad permutation authorized.",
     "done_when": "Focused compiler/source evidence resolves or explains remaining differences; any integrations pass full-TU rescoring, executable byte equality and coverage.",
     "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started."
+   },
+   {
+    "id": "R80",
+    "order": 80,
+    "phase": "P2",
+    "title": "Local model: pull qwen2.5-coder:14b and smoke-test",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/parallel-matching.md"
+    ],
+    "description": "Pull qwen2.5-coder:14b (~9 GB) into Ollama. Measure load time, prompt and generation tokens/s, peak memory, and one real matching prompt (match_bundle for an R74 target) through the local OpenAI-compatible endpoint. No queue or src changes.",
+    "done_when": "Model listed by `ollama list`; measured speeds and memory recorded in HISTORY; one real prompt returns a ```c block; no source/queue changes.",
+    "note": "2026-10-29 s97: user installed Ollama (Homebrew) and approved the local Qwen2.5-Coder pilot."
+   },
+   {
+    "id": "R81",
+    "order": 81,
+    "phase": "P2",
+    "title": "Local model: daemon backend for Ollama (OpenAI-compatible)",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "R80"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_daemon.py",
+     "tools/match_openai_api.py",
+     "tools/test_match_daemon.py"
+    ],
+    "description": "Add a local backend (e.g. local-qwen14b, local-qwen32b) calling http://127.0.0.1:11434/v1 with pinned model, temperature, max tokens and timeout; cost 0, vendor 'local'; record tokens and effective model; fail clearly if the server is down (cf. R76). Offline tests with a fake server.",
+    "done_when": "Backend selectable in run/try; offline tests for success, server down, malformed reply; daemon tests pass.",
+    "note": "2026-10-29 s97: user installed Ollama (Homebrew) and approved the local Qwen2.5-Coder pilot."
+   },
+   {
+    "id": "R82",
+    "order": 82,
+    "phase": "P2",
+    "title": "Local model: 14B pilot on R74 frozen targets",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "R81"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "try/s97_r74_A.txt",
+     "try/s97_r74_B.txt",
+     "docs/parallel-matching.md"
+    ],
+    "description": "Run match_daemon try with local-qwen14b, 2 attempts, on the same 24 R74 targets and seed drafts (scratch only). Record MATCH rate vs Sonnet/Terra/Sol baselines, wall time per attempt, and the effect on concurrent build/compile time.",
+    "done_when": "Results table in HISTORY with matches, calls, tokens, time; integrate any MATCH drafts through the normal gate.",
+    "note": "2026-10-29 s97: user installed Ollama (Homebrew) and approved the local Qwen2.5-Coder pilot."
+   },
+   {
+    "id": "R83",
+    "order": 83,
+    "phase": "P2",
+    "title": "Local model: 32B comparison and first-tier decision",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "R82"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/parallel-matching.md",
+     "tools/match_daemon.py"
+    ],
+    "description": "If R82 finds matches, pull qwen2.5-coder:32b (~20 GB, ask first) and repeat on the same targets; decide whether a local first tier before cloud models is worthwhile (match rate, time, memory with builds).",
+    "done_when": "Documented decision with measured numbers; if adopted, opt-in daemon flag documented in docs/parallel-matching.md; no default routing change without user approval.",
+    "note": "2026-10-29 s97: user installed Ollama (Homebrew) and approved the local Qwen2.5-Coder pilot."
    }
   ],
   "completed_ids": [
