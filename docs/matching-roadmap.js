@@ -264,7 +264,7 @@
     "order": 84,
     "phase": "P2",
     "size": "M",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [
      "R81"
     ],
