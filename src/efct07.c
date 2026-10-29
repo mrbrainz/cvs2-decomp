@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void efct07_char_set(PLW *wk);
 void efct07_ers();
 void efct07_die();
 
@@ -71,4 +72,27 @@ void efct07_ers(PLW *wk) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct07", efct07_char_set);
+void efct07_char_set(PLW *wk) {
+    PLW *temp_a3;
+    u8 *temp_a1;
+    u8 *temp_a2;
+    u8 temp_v1;
+
+    temp_a3 = wk->owner;
+    temp_a2 = temp_a3->cd->anim;
+    temp_a1 = &temp_a2[M2C_FIELD(temp_a2, s32 *, 0xC)];
+    if (temp_a3->frame->eff_no != 0) {
+        wk->unk_002 = 1;
+        if (wk->unk_022 == (temp_v1 = temp_a3->frame->eff_no)) {
+            if (temp_a3->unk_14E == 0) {
+                ef_char_move();
+            }
+        } else {
+            wk->unk_022 = (s8) temp_v1;
+            ef_char_set(wk, temp_a1, (s32) temp_a3->frame->eff_no);
+        }
+    } else {
+        wk->unk_002 = 0;
+        wk->unk_022 = 0;
+    }
+}
