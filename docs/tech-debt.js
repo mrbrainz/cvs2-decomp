@@ -5,7 +5,7 @@
  "data": {
   "title": "Tech debt register",
   "updated": "2026-10-29",
-  "baseline": "65 done of 88",
+  "baseline": "66 done of 88",
   "sizes": {
    "XS": "under 1 hour",
    "S": "half a day",
@@ -49,21 +49,6 @@
     "origin": "Review 2026-10-27 automatch (backlog)",
     "severity": "New",
     "note": "deferred s86: run as __main__, a variants module importing automatch gets a second module with separate OUT/WORK; needs a design choice"
-   },
-   {
-    "id": "TD-058",
-    "order": 46,
-    "phase": "B2",
-    "title": "tools/framedata.py:62,86,472",
-    "size": "XS",
-    "status": "In progress",
-    "depends": [],
-    "description": "Function-local imports, `__import__`, third copy of the symbol_addrs parser. Done: module imports, reuse `charset_calls._syms`.",
-    "category": "Redundancy",
-    "value_gain": "Low: tidier",
-    "origin": "Review 2026-10-27 tools/framedata.py tools/charset_calls.py",
-    "severity": "Nitpick",
-    "note": "imports/__import__ done 63c1086; symbol parser kept: _syms keeps sized entries only"
    },
    {
     "id": "TD-011",
@@ -424,6 +409,7 @@
    "TD-054",
    "TD-056",
    "TD-057",
+   "TD-058",
    "TD-059",
    "TD-060",
    "TD-061",

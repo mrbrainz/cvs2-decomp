@@ -7,6 +7,7 @@ back through the basic block before the jal (delay slot first): constants, `padd
 `addu r, s, t`. Anything else prints '?'.
 Usage: charset_calls.py [tu-glob]   e.g. 'pl00'  (default: all)"""
 import functools, glob, re, sys
+from symbol_addrs import iter_symbols
 
 INS = re.compile(r"\s+/\*.*?\*/\s+(\S+)\s*(.*)")
 STOP = ("jal", "jalr", "jr", "j")
@@ -211,12 +212,8 @@ def _lo_refs(path):
 
 @functools.lru_cache(None)
 def _syms():
-    out = {}
-    for l in open("config/symbol_addrs.txt"):
-        m = re.match(r"(\w+) = (0x[0-9A-Fa-f]+);.*?size:(0x[0-9A-Fa-f]+)", l)
-        if m:
-            out[m.group(1)] = (int(m.group(2), 16), int(m.group(3), 16))
-    return out
+    return {name: (address, size) for name, address, size in iter_symbols()
+            if size is not None}
 
 
 def elf_offset(d, addr):

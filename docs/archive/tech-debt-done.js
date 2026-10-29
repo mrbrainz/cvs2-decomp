@@ -661,6 +661,21 @@
   "note": "dbb13a6"
  },
  {
+  "id": "TD-058",
+  "order": 46,
+  "phase": "B2",
+  "title": "tools/framedata.py:62,86,472",
+  "size": "XS",
+  "status": "Done",
+  "depends": [],
+  "description": "Function-local imports, `__import__`, third copy of the symbol_addrs parser. Done: module imports, reuse `charset_calls._syms`.",
+  "category": "Redundancy",
+  "value_gain": "Low: tidier",
+  "origin": "Review 2026-10-27 tools/framedata.py tools/charset_calls.py",
+  "severity": "Nitpick",
+  "note": "2026-10-29 Codex: shared iter_symbols parser preserves unsized entries for framedata and sized-only _syms behavior. Synthetic regression and all 24,072 address / 24,071 sized symbol-map comparisons pass. Full 2,804-move, 48-character export byte-identical; cache tracks parser changes. Imports previously fixed 63c1086."
+ },
+ {
   "id": "TD-059",
   "order": 47,
   "phase": "B2",

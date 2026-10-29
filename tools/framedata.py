@@ -20,6 +20,7 @@ tools/framedata.py, tools/charset_calls.py, config/symbol_addrs.txt, the ELF or 
 import contextlib, functools, glob, json, os, pickle, re, struct, sys
 sys.path.insert(0, "tools")
 from afs import entry
+from symbol_addrs import iter_symbols
 from charset_calls import _callers, calls, command_conditions, elf_offset, table_calls, values
 
 ELF = "disc/SLUS_202.46"
@@ -99,11 +100,7 @@ def char_labels(ch):
                 sp_ids.setdefault(v, re.sub(r"_[0-9A-F]{8}$", "", path.split("/")[-1][4:-5]))
     # special id -> handler, from the jump table plNN_special indexes with PLW+0x200
     handler_ids = {}
-    syms = {}
-    for l in open("config/symbol_addrs.txt"):
-        m = re.match(r"(\w+) = (0x[0-9A-Fa-f]+);", l)
-        if m:
-            syms[m.group(1)] = int(m.group(2), 16)
+    syms = {name: address for name, address, _ in iter_symbols()}
     by_addr = {v: k for k, v in syms.items()}
     for path in glob.glob(f"asm/nonmatchings/{tu}*/{tu}_special.s"):
         m = re.search(r"%lo\((\w+)\)", open(path).read())
@@ -228,7 +225,7 @@ def _cache_key():
     # Stats every asm file (~50 ms warm, measured 2026-10-27): cheap next to a cache miss, and
     # dir mtimes alone would miss in-place .s edits.
     key = [os.stat(p).st_mtime_ns for p in
-           ("tools/framedata.py", "tools/charset_calls.py", "config/symbol_addrs.txt", ELF)]
+           ("tools/framedata.py", "tools/charset_calls.py", "tools/symbol_addrs.py", "config/symbol_addrs.txt", ELF)]
     newest, n, todo = 0, 0, ["asm/nonmatchings"]
     while todo:  # newest mtime and file count over the asm tree (edits, additions, removals)
         d = todo.pop()
