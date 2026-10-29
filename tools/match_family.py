@@ -13,7 +13,7 @@ import re
 from match_bundle import compact_asm
 
 
-def context(assignments, max_chars=24000):
+def context(assignments, max_chars=24000, assembly_by_target=None):
     """Include complete asm/drafts; factor an exact common prefix within one TU.
 
     No compiler or queue access. On missing/oversized evidence the supervisor
@@ -38,7 +38,8 @@ def context(assignments, max_chars=24000):
             raise ValueError('cannot locate unique target definition')
         drafts.append(text)
         prefixes.append(text[:matches[0].start()].splitlines(keepends=True))
-        assembly.append(compact_asm(a['target']))
+        assembly.append(compact_asm(a['target']) if assembly_by_target is None
+                        else assembly_by_target[a['target']])
     shared_lines = os.path.commonprefix(prefixes) if len(prefixes) > 1 else []
     shared = ''.join(shared_lines)
     for text in drafts:

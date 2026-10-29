@@ -220,7 +220,7 @@
     "phase": "P6",
     "title": "Matching: prototype small related-target batches to amortize prompt overhead",
     "size": "M",
-    "status": "Backlog",
+    "status": "In progress",
     "depends": [
      "R57",
      "R58"
@@ -229,11 +229,14 @@
     "read": [
      "tools/match_daemon.py",
      "tools/match_telemetry.py",
-     "docs/parallel-matching.md"
+     "docs/parallel-matching.md",
+     "docs/matching-request-batches.md",
+     "tools/match_request_batch.py",
+     "tools/match_request_bench.py"
     ],
     "description": "Assess and extend existing R20 batching rather than creating a duplicate batching path. Prototype several related functions per model request, with per-target output parsing, attempt budgets, compiler scoring, ownership and independent integration gates. Include same-TU handling and R56 findings. Compare with single-target requests on a frozen set under an explicitly approved bounded live allowance; no production rollout until measured.",
     "done_when": "Offline tests cover malformed/partial batch replies, target isolation and per-target budgets; bounded comparison reports total/cache-excluded tokens per integrated match, latency and match yield. Full byte-equality gate remains required for integration; document adoption decision.",
-    "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs."
+    "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs. 2026-10-29: Offline prototype complete: reuses R21 prefix factoring and production Codex adapter; per-target JSON validation/authority/scratch/feedback/attempt limits, request-level accounting, existing R20 integration untouched. R56 remains open/unverified; no bypass. 170 relevant offline tests pass. Frozen try/r59_related_benchmark_v2: pl01/cmd_abise_ck and cmd_sippu_ck, seed diffs 19/21, gpt-6.1-sol low, initial feedback plus up to 2 attempts per target/arm. Proposed <=6 CLI launches (4 singles +2 batches), 180s each; scratch scoring only. No inference calls performed; awaiting explicit bounded allowance. Integrated efficiency will remain unmeasured under the proposed no-integration scope."
    },
    {
     "id": "R60",
