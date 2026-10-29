@@ -86,7 +86,7 @@
     "phase": "B2",
     "title": "tools/tucmp.py:28, fix_uninit_args.py:28, permute_splice.py:44",
     "size": "XS",
-    "status": "Partly done",
+    "status": "In progress",
     "depends": [],
     "description": "`[0]` on missing asm → bare IndexError. Clear message + skip.",
     "category": "Reliability",
