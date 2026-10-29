@@ -673,6 +673,25 @@ Automatic supervisor commit and the best-run re-score on a real worker: UNVERIFI
 
 ---
 
+## Local model backends (R81-R83)
+
+Opt-in, free, no cloud fallback. Start Ollama (`ollama serve`) and pull the model
+first (`ollama pull qwen2.5-coder:14b`), then use `--backend local-qwen14b` with
+`try` or `run`. The backend talks only to a loopback server; if Ollama is down or
+errors, the run stops with `LocalModelError`. Defaults are unchanged.
+
+Measured on M1 Max 32 GB, same 24 R74 targets and seed drafts, 2 attempts:
+
+| Backend | MATCH | Time per call | Resident memory |
+|---|---|---|---|
+| local-qwen14b | 4/24 (one, efct0b_char_set, no cloud model found) | ~24 s | 12 GB |
+| local-qwen32b | 1/24 | ~30-100 s | 23 GB (swap grew to 12.7 GB) |
+| cloud pairs (R74) | Sol/Terra 15/24; Opus/Sonnet 12/24 | | |
+
+Use 14B as an optional free first pass (overnight, before cloud models). Do not use
+32B on this machine: slower, worse, and memory pressure slows builds. Stop the
+model afterwards (`ollama stop qwen2.5-coder:14b`) to free memory.
+
 # Legacy manual assignment reference
 
 Use one integration coordinator and two candidate workers. Read CONTEXT.md and

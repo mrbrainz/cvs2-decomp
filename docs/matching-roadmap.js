@@ -260,25 +260,6 @@
     "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started."
    },
    {
-    "id": "R83",
-    "order": 83,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "R82"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/parallel-matching.md",
-     "tools/match_daemon.py"
-    ],
-    "title": "Local model: 32B comparison and first-tier decision",
-    "description": "If R82 finds matches, pull qwen2.5-coder:32b (~20 GB, ask first) and repeat on the same targets; decide whether a local first tier before cloud models is worthwhile (match rate, time, memory with builds).",
-    "done_when": "Documented decision with measured numbers; if adopted, opt-in daemon flag documented in docs/parallel-matching.md; no default routing change without user approval.",
-    "note": "2026-10-29 s97: user installed Ollama (Homebrew) and approved the local Qwen2.5-Coder pilot."
-   },
-   {
     "id": "R84",
     "order": 84,
     "phase": "P2",
@@ -371,7 +352,8 @@
    "R78",
    "R80",
    "R81",
-   "R82"
+   "R82",
+   "R83"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

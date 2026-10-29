@@ -1345,5 +1345,24 @@
   "description": "Run match_daemon try with local-qwen14b, 2 attempts, on the same 24 R74 targets and seed drafts (scratch only). Record MATCH rate vs Sonnet/Terra/Sol baselines, wall time per attempt, and the effect on concurrent build/compile time.",
   "done_when": "Results table in HISTORY with matches, calls, tokens, time; integrate any MATCH drafts through the normal gate.",
   "note": "2026-10-29 s97: user installed Ollama (Homebrew) and approved the local Qwen2.5-Coder pilot. 2026-10-29 s97: Done. local-qwen14b, 2 attempts, same 24 R74 targets and seed drafts (scratch try). A: 1/12 MATCH (Sol 6, Opus 5.5 3), 23 calls, 33,887 in / 6,046 out, 520 s. B: 3/12 (Terra 9, Sonnet 9), 21 calls, 33,575 in / 5,991 out, 546 s. ~24 s per call, ~44 s per target, $0. One match no cloud model found: efct0b/efct0b_char_set, integrated (6415 -> 6414). Other three already integrated from R74. Evidence try/s97_r82_results.jsonl."
+ },
+ {
+  "id": "R83",
+  "order": 83,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R82"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/parallel-matching.md",
+   "tools/match_daemon.py"
+  ],
+  "title": "Local model: 32B comparison and first-tier decision",
+  "description": "If R82 finds matches, pull qwen2.5-coder:32b (~20 GB, ask first) and repeat on the same targets; decide whether a local first tier before cloud models is worthwhile (match rate, time, memory with builds).",
+  "done_when": "Documented decision with measured numbers; if adopted, opt-in daemon flag documented in docs/parallel-matching.md; no default routing change without user approval.",
+  "note": "2026-10-29 s97: user installed Ollama (Homebrew) and approved the local Qwen2.5-Coder pilot. 2026-10-29 s97: Done. qwen2.5-coder:32b (19 GB, 23 GB resident) on the same 24 targets: 1/24 MATCH (pshl11_00_die0, already integrated), 47 calls, 72,340 in / 15,439 out, 3,118 s (~30-100 s/call); vs 14B better on 3 targets, worse on 6. Swap grew 4.5 -> 12.7 GB. Decision: 14B is an opt-in free first pass; 32B not used on this machine; no default routing change. Documented in docs/parallel-matching.md (Local model backends)."
  }
 ];
