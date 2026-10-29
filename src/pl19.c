@@ -345,7 +345,7 @@ s32 cmd_gigpress_ck(s32 arg0);
 s32 cmd_gpress_ck(s32);
 s32 cmd_jcut_ck(s32);
 s32 cmd_jdsmash_ck(s32);
-s32 cmd_jheaven_ck(s32);
+s32 cmd_jheaven_ck(s32 arg0);
 s32 cmd_kwave_ck();
 s32 cmd_provoke_ck_00219970(s32);
 s32 cmd_reppu_ck(s32);
@@ -377,7 +377,23 @@ s32 cmd_gc19_ck(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl19", cmd_kwave_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl19", cmd_jheaven_ck);
+M2C_UNK combo_kick(s32, s32);
+s32 cmd_jheaven_ck(s32 arg0) {
+    s32 temp_s0;
+
+    temp_s0 = arg0 + 0x308;
+    if (cmd_236236k_check(arg0, temp_s0) == 1) {
+        if ((super_ck((PLW *) arg0) == 1) && (super_ok_ck((PLW *) arg0) == 1)) {
+            pl_super_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 9;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            combo_kick(arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 cmd_gigpress_ck(s32 arg0) {
     s8 *temp_s0;
