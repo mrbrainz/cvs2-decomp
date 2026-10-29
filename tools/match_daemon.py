@@ -99,7 +99,9 @@ def claude_backend(model, effort='low', max_usd=None):
             'tokens_in': (u.get('input_tokens') or 0) + (u.get('cache_read_input_tokens') or 0)
                          + (u.get('cache_creation_input_tokens') or 0) if u.get('input_tokens') is not None else None,
             'tokens_out': u.get('output_tokens'), 'cost_usd': out.get('total_cost_usd'),
-            'cache_read': u.get('cache_read_input_tokens'), 'model': model}
+            'cache_read': u.get('cache_read_input_tokens'),
+            # R74: the CLI's modelUsage keys name the model that actually ran
+            'model': ','.join(sorted(out.get('modelUsage') or {})) or model}
     return call
 
 
@@ -135,13 +137,20 @@ def codex_backend(model=None, effort='low', capture=None, timeout=600, config=No
 
 
 BACKENDS = {'stub': stub_backend, 'codex': codex_backend(), 'claude-haiku': claude_backend('haiku'),
-            'claude-sonnet': claude_backend('sonnet'), 'claude-opus': claude_backend('opus')}
+            'claude-sonnet': claude_backend('sonnet'), 'claude-opus': claude_backend('opus'),
+            # R74 pinned backends: model and effort fixed, not taken from CLI config
+            'codex-sol-low': codex_backend('gpt-6.1-sol', 'low'),
+            'codex-terra-low': codex_backend('gpt-6.1-terra', 'low'),
+            'claude-opus-5-5-low': claude_backend('claude-opus-5-5', 'low'),
+            'claude-sonnet-5-5-low': claude_backend('claude-sonnet-5-5', 'low')}
 
 
 # Explicit vendor identities; stub cannot authorize a paid fallback.
 BACKEND_VENDORS = {'stub': 'stub', 'codex': 'openai',
                    'claude-haiku': 'anthropic', 'claude-sonnet': 'anthropic',
-                   'claude-opus': 'anthropic'}
+                   'claude-opus': 'anthropic',
+                   'codex-sol-low': 'openai', 'codex-terra-low': 'openai',
+                   'claude-opus-5-5-low': 'anthropic', 'claude-sonnet-5-5-low': 'anthropic'}
 
 
 class OpenAICapBlocked(Exception):
@@ -232,7 +241,11 @@ BACKEND_POLICY = {'stub': {'concurrency': 4, 'cost_weight': 0},
                   'claude-haiku': {'concurrency': 2, 'cost_weight': 1},
                   'codex': {'concurrency': 1, 'cost_weight': 2},
                   'claude-sonnet': {'concurrency': 1, 'cost_weight': 5},
-                  'claude-opus': {'concurrency': 1, 'cost_weight': 10}}
+                  'claude-opus': {'concurrency': 1, 'cost_weight': 10},
+                  'codex-sol-low': {'concurrency': 1, 'cost_weight': 2},
+                  'codex-terra-low': {'concurrency': 1, 'cost_weight': 2},
+                  'claude-sonnet-5-5-low': {'concurrency': 1, 'cost_weight': 5},
+                  'claude-opus-5-5-low': {'concurrency': 1, 'cost_weight': 10}}
 
 
 # R10 policy: opt-in, bounded, no automatic escalation to a stronger backend.
