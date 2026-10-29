@@ -373,13 +373,13 @@ s32 cmd_kai_ck(s32);
 s32 cmd_kototuki_ck(s32 arg0);
 s32 cmd_musiki_ck(s32);
 s32 cmd_oboro_ck(s32);
-s32 cmd_oni_ck(s32);
+s32 cmd_oni_ck(PLW *pl);
 s32 cmd_orochi_ck();
 s32 cmd_provoke_ck_001FBAF0(s32);
 s32 cmd_red_ck(s32);
 void pl10_special_ck();
 void pl10_special_ck(s32 arg0) {
-    if ((cmd_orochi_ck() == 0) && (cmd_musiki_ck(arg0) == 0) && (cmd_kototuki_ck(arg0) == 0) && (cmd_oni_ck(arg0) == 0) && (cmd_oboro_ck(arg0) == 0) && (cmd_red_ck(arg0) == 0) && (cmd_kai_ck(arg0) == 0) && (cmd_dokutuika_ck(arg0) == 0) && (cmd_aratuika_ck(arg0) == 0) && (cmd_aragemi_ck(arg0) == 0) && (cmd_provoke_ck_001FBAF0(arg0) == 0)) {
+    if ((cmd_orochi_ck() == 0) && (cmd_musiki_ck(arg0) == 0) && (cmd_kototuki_ck(arg0) == 0) && (cmd_oni_ck((PLW *) arg0) == 0) && (cmd_oboro_ck(arg0) == 0) && (cmd_red_ck(arg0) == 0) && (cmd_kai_ck(arg0) == 0) && (cmd_dokutuika_ck(arg0) == 0) && (cmd_aratuika_ck(arg0) == 0) && (cmd_aragemi_ck(arg0) == 0) && (cmd_provoke_ck_001FBAF0(arg0) == 0)) {
         cmd_gc10_ck(arg0);
     }
 }
@@ -472,7 +472,21 @@ s32 cmd_kototuki_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl10", cmd_oni_ck);
+s32 cmd_oni_ck(PLW *pl) {
+    s32 *wk = (s32 *)((u8 *)pl + 0x2C8);
+
+    if (cmd_623p_check(pl, wk) == 1) {
+        if (pl_sp_ok_ck(pl) == 1) {
+            pl_special_set(pl);
+            M2C_FIELD(pl, s16 *, 0x200) = 1;
+            M2C_FIELD(pl, u8 *, 0xA4) = M2C_FIELD(pl, u8 *, 0x1B6);
+            M2C_FIELD(pl, s8 *, 0x1AF) = 1;
+            pl_sp_punch(pl, wk);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl10", cmd_red_ck);
 

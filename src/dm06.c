@@ -12,7 +12,27 @@ void dm06_id01_move();
 
 INCLUDE_ASM("asm/nonmatchings/dm06", Dm06_set);
 
-INCLUDE_ASM("asm/nonmatchings/dm06", get_tbl_num_00168B70);
+void get_tbl_num_00168B70(void *arg0, s16 *arg1);
+void get_tbl_num_00168B70(void *arg0, s16 *arg1) {
+    s16 *var_a1;
+    s16 temp_a2;
+    s32 var_a3;
+
+    var_a1 = arg1;
+    var_a3 = 0;
+loop_1:
+    temp_a2 = *var_a1;
+    if ((temp_a2 != 0) && (temp_a2 != -1)) {
+        var_a1 += 1;
+        var_a3 += 1;
+        goto loop_1;
+    }
+    if (var_a3 == 0) {
+loop_5:
+        goto loop_5;
+    }
+    M2C_FIELD(arg0, s16 *, 0xA4) = (s16) (var_a3 - 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm06", get_seq_idx_00168BC0);
 

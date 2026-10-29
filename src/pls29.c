@@ -8,7 +8,7 @@ void pls29_die();
 s32 Push_work();
 void pls29_ers();
 
-void pls29_move();
+void pls29_move(void *arg0);
 s32 pls29_set();
 s32 pls29_set(PLW *arg0, s32 arg1, s32 arg2) {
     PLW *temp_v0;
@@ -33,7 +33,23 @@ s32 pls29_set(PLW *arg0, s32 arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/pls29", ef_delshl29_set);
 
-INCLUDE_ASM("asm/nonmatchings/pls29", pls29_move);
+extern void (*pls29_jmp_tbl__50[])();
+void pls29_move(void *arg0) {
+    s8 temp_a1;
+    void *temp_a2;
+    void *temp_v1;
+
+    temp_v1 = M2C_FIELD(arg0, void **, 0x18);
+    temp_a1 = M2C_FIELD(arg0, s8 *, 1);
+    temp_a2 = M2C_FIELD(temp_v1, void **, 0x3B0);
+    if (temp_a1 != M2C_FIELD(temp_v1, s8 *, 1)) {
+        Push_work(arg0, temp_a1, temp_a2);
+        return;
+    }
+    if (M2C_FIELD(temp_a2, u8 *, 0x1A4) == 0) {
+        pls29_jmp_tbl__50[M2C_FIELD(arg0, s8 *, 0x20)](arg0, temp_a1, temp_a2);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls29", type00_move_0028B280);
 

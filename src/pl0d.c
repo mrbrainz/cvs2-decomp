@@ -544,7 +544,48 @@ void pl0d_sp03(PLW *wk) {
     pl0d_sp03_tbl__580[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0d", pl0d_sp030);
+void pl0d_sp030(PLW *wk);
+void pl0d_sp030(PLW *wk) {
+    s32 temp_v0;
+    s32 var_a2;
+    u8 temp_v1;
+
+    wk->step += 1;
+    wk->unk_196[2] = 1;
+    var_a2 = 0;
+    if ((wk->vel_y >= 0) && ((wk->pos_y - wk->ground_y) > 0x28)) {
+        wk->acc_y = -0x2000;
+    }
+    if (wk->vel_y >= 0) {
+        temp_v1 = wk->unk_142;
+        switch (temp_v1) {
+        case 0:
+            var_a2 = 0x10000;
+            break;
+        case 1:
+            var_a2 = 0x18000;
+            break;
+        case 2:
+            var_a2 = 0x20000;
+            break;
+        }
+    }
+    temp_v0 = wk->vel_x;
+    if (temp_v0 == 0) {
+        if (wk->dir == 0) {
+            var_a2 = -var_a2;
+            goto block_16;
+        }
+    } else if (temp_v0 < 0) {
+        var_a2 = -var_a2;
+block_16:;
+    }
+    wk->vel_x += var_a2;
+    wk->acc_x = 0;
+    super_add(wk, 4);
+    wk->timer = 2;
+    pl_char_set(wk, 2, wk->unk_142 + 0xE);
+}
 
 void pl0d_sp03_e();
 void pl0d_sp031();
