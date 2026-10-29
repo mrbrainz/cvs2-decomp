@@ -272,7 +272,7 @@ s32 cmd_combi_ck(s32);
 s32 cmd_combi_ck1(s32);
 s32 cmd_combi_ck2(s32);
 s32 cmd_crazy_ck(s32);
-s32 cmd_death_dp_ck();
+s32 cmd_death_dp_ck(PLW *arg0);
 s32 cmd_dr_bomb_ck(s32);
 s32 cmd_f_breath_ck(s32);
 s32 cmd_g_bomb_ck(s32);
@@ -283,7 +283,7 @@ s32 cmd_rally_ck(s32);
 s32 cmd_sdrop_k_ck(s32);
 void pl18_special_ck();
 void pl18_special_ck(s32 arg0) {
-    if ((cmd_death_dp_ck() == 0) && (cmd_f_breath_ck(arg0) == 0) && (cmd_crazy_ck(arg0) == 0) && (cmd_dr_bomb_ck(arg0) == 0) && (cmd_poison_ck(arg0) == 0) && (cmd_rally_ck(arg0) == 0) && (cmd_combi_ck(arg0) == 0) && (cmd_combi_ck1(arg0) == 0) && (cmd_combi_ck2(arg0) == 0) && (cmd_g_bomb_ck(arg0) == 0) && (cmd_sdrop_k_ck(arg0) == 0) && (cmd_provoke_ck_002160C0(arg0) == 0)) {
+    if ((cmd_death_dp_ck((PLW *) arg0) == 0) && (cmd_f_breath_ck(arg0) == 0) && (cmd_crazy_ck(arg0) == 0) && (cmd_dr_bomb_ck(arg0) == 0) && (cmd_poison_ck(arg0) == 0) && (cmd_rally_ck(arg0) == 0) && (cmd_combi_ck(arg0) == 0) && (cmd_combi_ck1(arg0) == 0) && (cmd_combi_ck2(arg0) == 0) && (cmd_g_bomb_ck(arg0) == 0) && (cmd_sdrop_k_ck(arg0) == 0) && (cmd_provoke_ck_002160C0(arg0) == 0)) {
         cmd_gc18_ck(arg0);
     }
 }
@@ -363,7 +363,23 @@ s32 cmd_crazy_ck(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl18", cmd_f_breath_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl18", cmd_death_dp_ck);
+M2C_UNK combo_kick(PLW *, s32);
+s32 cmd_death_dp_ck(PLW *arg0) {
+    s32 temp_s0;
+
+    temp_s0 = (s32) ((u8 *) arg0 + 0x310);
+    if (round2_k_check(arg0, temp_s0) == 1) {
+        if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
+            pl_super_set(arg0);
+            arg0->unk_200 = 0xA;
+            arg0->dir = (s8) arg0->opp_dir;
+            arg0->unk_1AF = 1;
+            combo_kick(arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl18", cmd_dr_bomb_ck);
 

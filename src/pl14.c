@@ -278,7 +278,7 @@ s32 cmd_musasa_ck(s32);
 s32 cmd_provoke_ck_002089E0(s32);
 s32 cmd_ryuuen_ck(s32);
 s32 cmd_shinobi_ck(s32);
-s32 cmd_spshinobi_ck(s32);
+s32 cmd_spshinobi_ck(s32 arg0);
 void pl14_special_ck();
 void pl14_special_ck(s32 arg0) {
     if ((cmd_benisuzaku_ck() == 0) && (cmd_spshinobi_ck(arg0) == 0) && (cmd_mizudori_ck(arg0) == 0) && (cmd_kacyou_ck(arg0) == 0) && (cmd_ryuuen_ck(arg0) == 0) && (cmd_jmusasa_ck(arg0) == 0) && (cmd_musasa_ck(arg0) == 0) && (cmd_kagerou_ck(arg0) == 0) && (cmd_shinobi_ck(arg0) == 0) && (cmd_provoke_ck_002089E0(arg0) == 0)) {
@@ -334,7 +334,23 @@ s32 cmd_mizudori_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl14", cmd_spshinobi_ck);
+M2C_UNK combo_kick(s32, s32);
+s32 cmd_spshinobi_ck(s32 arg0) {
+    s32 temp_s0;
+
+    temp_s0 = arg0 + 0x2E8;
+    if (cmd_2141236k_check(arg0, temp_s0) == 1) {
+        if ((super_ck((PLW *) arg0) == 1) && (super_ok_ck((PLW *) arg0) == 1)) {
+            pl_super_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 5;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            combo_kick(arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl14", cmd_benisuzaku_ck);
 
