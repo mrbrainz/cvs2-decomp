@@ -226,7 +226,7 @@ def cross_vendor_attempts(target, primary, retry, attempts, draft, owner, log=No
     return score, best, usage, tier, model
 
 
-# R13: relative scheduling weights, not dollar estimates. Each wave is drained
+# R13: relative scheduling weights, not dollar estimates. The pool is drained
 # before integration so shared source never changes under a model/scoring worker.
 BACKEND_POLICY = {'stub': {'concurrency': 4, 'cost_weight': 0},
                   'claude-haiku': {'concurrency': 2, 'cost_weight': 1},
@@ -636,9 +636,13 @@ def _run_one(a, log):
         tier = a.backend
         model = a.backend
         park_reason = None
+        perm_time = getattr(a, 'perm_time', 300)
+        # R62: with model calls ahead, the permuter waits until they fail (s95: ~300 s stalls
+        # before one-call model MATCHes). --permute-first restores the R09 order.
+        defer = bool(perm_time) and a.attempts > 0 and not getattr(a, 'permute_first', False)
         if getattr(a, 'tier0', True):
             PHASE.get()(dict(stage='tier0'))
-        score, best, notes = tier0(target, getattr(a, 'perm_time', 300)) if getattr(a, 'tier0', True) else (None, None, [])
+        score, best, notes = tier0(target, 0 if defer else perm_time) if getattr(a, 'tier0', True) else (None, None, [])
         if getattr(a, 'tier0', True):
             log_tier0(target, a.owner, score, notes, round(time.time() - t0, 1), 'match' if score == 0 else 'fail')
         seed = claim.get('seed') or {}
@@ -670,6 +674,14 @@ def _run_one(a, log):
                                              a.attempts, draft=best, log=call_recorder(target, a.owner, tier, model, log))
             if a.attempts <= 0:  # no model was asked: label the summary by what actually ran
                 tier = model = 'tier0' if getattr(a, 'tier0', True) else 'none'
+        if defer and getattr(a, 'tier0', True) and score != 0 and tier not in ('parking', 'tier0'):
+            PHASE.get()(dict(stage='tier0'))
+            t1 = time.time()
+            p_score, p_draft, p_notes = tier0(target, perm_time)  # permutes the CPU draft, as before
+            p_notes = ['deferred after model'] + p_notes
+            log_tier0(target, a.owner, p_score, p_notes, round(time.time() - t1, 1), 'match' if p_score == 0 else 'fail')
+            if p_score == 0:  # model tokens stay in usage; the match is credited to the permuter
+                score, best, tier, park_reason = 0, p_draft, 'tier0', None
     finally:
         beat.stop()
         record_phase(target, a.owner, token, None, env)
@@ -877,14 +889,18 @@ def backend_wave(names, workers):
 
 
 def run_parallel(a, targets, log=None):
-    """Bounded waves of queue workers; the calling thread alone integrates.
+    """Rolling pool of queue workers; the calling thread alone integrates.
     A worker is run_one with batching forced, so it can submit but cannot apply
-    source. Always drain the wave before any flush, including on worker errors."""
-    from concurrent.futures import ThreadPoolExecutor
+    source. R62: a free backend slot takes the next target at once (no wave barrier,
+    s95 idled ~630 s on one slow sibling). Limits are checked before each dispatch.
+    Every flush first pauses dispatch and drains all in-flight workers, so integration
+    never overlaps scoring, including on worker errors."""
+    from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
     names = a.backends.split(',') if a.backends else [a.backend]
     slots = backend_wave(names, a.workers)
     deadline = until_ts(a.until) if a.until else None
-    spent, done, index, pending = 0.0, 0, 0, []
+    spent, done, index, pending, errors = 0.0, 0, 0, [], []
+    running = {}  # future -> (dispatch order, worker)
     coordinator = argparse.Namespace(**vars(a))
     coordinator.backend = ','.join(sorted(set(names)))
 
@@ -894,57 +910,75 @@ def run_parallel(a, targets, log=None):
             accounting.reason = out['stopped']
         print(json.dumps(out), flush=True)
 
+    def collect(futures):
+        nonlocal spent, done
+        for future in sorted(futures, key=lambda f: running[f][0]):
+            worker = running.pop(future)[1]
+            try:
+                out = future.result()
+            except RuntimeError as e:
+                out = {'target': worker.target, 'status': 'skipped', 'reason': skip_reason(e), 'error': str(e)[-300:]}
+            except Exception as e:
+                errors.append(e)
+                out = {'target': worker.target, 'status': 'error', 'error': str(e)[-300:]}
+            spent += out.get('cost_usd') or 0
+            done += 1
+            if out.get('status') == 'submitted MATCH':
+                pending.append((worker.order, out))
+            else:
+                emit(out)
+
+    def drain():
+        if running:
+            collect(wait(running)[0])
+
     def flush():
+        drain()  # integration cannot overlap scoring
         if pending:
-            flush_batch(coordinator, pending)
-            for out in pending:
+            outs = [out for _, out in sorted(pending, key=lambda p: p[0])]
+            flush_batch(coordinator, outs)
+            for out in outs:
                 emit(out)
             pending.clear()
 
-    while index < len(targets):
-        why = stop_reason(deadline, a.max_usd, spent)
-        if not why:
-            why, allowed = usage_gate(a, names)
-            if allowed != names:
-                names = allowed
-                slots = backend_wave(names, a.workers)
-                emit({'usage_gate': 'claude dropped from pool', 'backends': names})
-        if why:
-            flush()
-            emit({'stopped': why, 'done': done, 'cost_usd': round(spent, 4)})
-            return
-        jobs = []
-        for backend, target in zip(slots, targets[index:]):
-            worker = argparse.Namespace(**vars(a))
-            worker.target, worker.backend = target, backend
-            worker.batch = max(2, a.batch)  # workers never integrate, even --batch 1
-            jobs.append(worker)
-        index += len(jobs)
-        errors = []
-        with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
-            futures = [pool.submit(run_one, worker, log) for worker in jobs]
-            # Deterministic output ordering; all workers still execute concurrently.
-            for worker, future in zip(jobs, futures):
-                try:
-                    out = future.result()
-                except RuntimeError as e:
-                    out = {'target': worker.target, 'status': 'skipped', 'reason': skip_reason(e), 'error': str(e)[-300:]}
-                except Exception as e:
-                    errors.append(e)
-                    out = {'target': worker.target, 'status': 'error', 'error': str(e)[-300:]}
-                spent += out.get('cost_usd') or 0
-                done += 1
-                if out.get('status') == 'submitted MATCH':
-                    pending.append(out)
-                else:
-                    emit(out)
-        # Executor has joined every worker: integration cannot overlap scoring.
-        if len(pending) >= a.batch or errors:
-            flush()
-        if errors:
-            raise RuntimeError('parallel worker failed after draining wave: ' + str(errors[0])) from errors[0]
-    flush()
-    emit({'stopped': 'exhausted', 'done': done, 'cost_usd': round(spent, 4)})
+    def free_slot():
+        busy = [w.backend for _, w in running.values()]
+        for name in dict.fromkeys(slots):
+            if slots.count(name) > busy.count(name):
+                return name
+        return None
+
+    why = None
+    with ThreadPoolExecutor(max_workers=len(slots)) as pool:
+        while not errors:
+            if len(pending) >= a.batch:
+                flush()
+                continue
+            backend = free_slot() if index < len(targets) else None
+            if backend:
+                why = stop_reason(deadline, a.max_usd, spent)
+                if not why:
+                    why, allowed = usage_gate(a, names)
+                    if allowed != names:
+                        names = allowed
+                        slots = backend_wave(names, a.workers)
+                        emit({'usage_gate': 'claude dropped from pool', 'backends': names})
+                        continue
+                if why:
+                    break
+                worker = argparse.Namespace(**vars(a))
+                worker.target, worker.backend, worker.order = targets[index], backend, index
+                worker.batch = max(2, a.batch)  # workers never integrate, even --batch 1
+                running[pool.submit(run_one, worker, log)] = (index, worker)
+                index += 1
+                continue
+            if not running:
+                break
+            collect(wait(running, return_when=FIRST_COMPLETED)[0])
+        flush()
+    if errors:
+        raise RuntimeError('parallel worker failed after draining pool: ' + str(errors[0])) from errors[0]
+    emit({'stopped': why or 'exhausted', 'done': done, 'cost_usd': round(spent, 4)})
 
 
 def execute_run(a, targets):
@@ -1054,6 +1088,8 @@ def main():
     p.add_argument('--cheap-tier', action='store_true', help='R10: Haiku only for <=8 diff lines, max 3 calls, no escalation')
     p.add_argument('--no-tier0', dest='tier0', action='store_false', help='R09: skip the CPU tier (automatch + permuter)')
     p.add_argument('--perm-time', type=int, default=300, help='R09: permuter seconds on a near miss (0 = off)')
+    p.add_argument('--permute-first', action='store_true',
+                   help='R62: permute before model calls (default: only after they fail)')
     a = ap.parse_args()
     if a.cmd == 'parked':
         print(json.dumps(parked_targets(a.log), sort_keys=True))

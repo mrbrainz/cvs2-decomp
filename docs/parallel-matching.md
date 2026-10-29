@@ -109,11 +109,11 @@ commands below remain the recovery path.
 |---|---|
 | `--attempts N` | Model proposals per target in ordinary mode; cheap mode caps at min(N, 3). Tier-0/preflight/scoring work is separate. Strong/retry modes have additional explicit policy limits. |
 | `--max-targets N` / `--count N` | Number of targets; default count is one. A target file replaces count. |
-| `--until HH:MM` | Start no new target/wave after the local deadline; does not interrupt in-flight work. |
-| `--max-usd X` | Stop between targets/waves after summed reported cost reaches X; a target/wave may overshoot. Unknown costs do not become zero-cost evidence. |
+| `--until HH:MM` | Start no new target after the local deadline; does not interrupt in-flight work. |
+| `--max-usd X` | Start no new target after summed reported cost reaches X; in-flight targets may overshoot. Unknown costs do not become zero-cost evidence. |
 | Cheap/strong CLI budgets | Cheap $0.10/call; strong $0.50/call. CLI response overshoot is possible; these are not strict billing ceilings. Ordinary backend mode has no equivalent per-call CLI cap. |
 | `--max-openai-usd X` | OpenAI per-call dispatch threshold, shared across workers/stages. Plan-auth Codex lacks dollar cost and is blocked when this cap is set. Claude is outside this budget. |
-| `--usage-cmd CMD` | Trusted Claude five-hour percentage command; soft 85%, hard 95% by default. Checked between targets/waves; missing/bad readings stop. No command means no usage gate. |
+| `--usage-cmd CMD` | Trusted Claude five-hour percentage command; soft 85%, hard 95% by default. Checked before each target; missing/bad readings stop. No command means no usage gate. |
 
 The Claude percentage source is user-selected and still UNVERIFIED; do not use
 an `echo` fixture as a live account reading. At the soft limit a pool drops Claude
@@ -249,7 +249,13 @@ not rebuilt). Accepted targets end `verified` together: commit their TUs in one
 commit, then `finish` each with it. `match_daemon.py run --batch N` does this
 every N MATCHes. `integrate` is a batch of one. Before any model call, `run` does a CPU-only tier 0
 (R09): automatch variants (reusing `try/am/<fn>.c`), then `permute_batch` on
-near misses (similarity >= 0.95, `--perm-time`, `--no-tier0` to skip). A tier-0
+near misses (similarity >= 0.95, `--perm-time`, `--no-tier0` to skip). R62: when
+model attempts follow (`--attempts` > 0), the permuter is deferred and runs on the
+same CPU draft only after the model attempts fail; a model MATCH skips it.
+`--permute-first` restores the R09 order. s95 lost ~300 s per near miss to the
+permuter before one-call model MATCHes. A deferred permuter MATCH is submitted as
+`tier0` with the model tokens already spent; its attempts.jsonl row notes
+`deferred after model`. A tier-0
 MATCH is submitted with `--tier tier0` and never reaches a model; every tier-0
 result is logged to attempts.jsonl as `tier="tier0"`, cost 0. `reopen` returns a `rejected`
 task to `available` with a history note.
@@ -351,30 +357,33 @@ TU/header migrations or bypass integration gates.
 
 R13 backend-pool mode uses `--workers N --backends claude-haiku,codex`.
 `BACKEND_POLICY` in match_daemon.py configures per-backend concurrency and
-relative cost weights (scheduling hints, not dollar estimates). Each bounded
-wave gives every backend one slot per pass in ascending cost-weight order,
-then repeats until the global worker count or backend limits are reached.
+relative cost weights (scheduling hints, not dollar estimates). The slot list
+gives every backend one slot per pass in ascending cost-weight order, then
+repeats until the global worker count or backend limits are reached.
 One-worker defaults keep the original serial behavior; pool mode is separate
 from `--cheap-tier`/`--strong-tier` routing and the CLI rejects mixing them.
 
 Each worker gets independent target/backend arguments and atomically claims
 through matching.py. Workers submit only, regardless of --batch 1; they never
-integrate or commit. The coordinator waits for the entire wave to finish,
-then integrates pending MATCHes serially at --batch N (or at stop/exhaustion).
-On a worker exception it drains the wave, flushes successful siblings and
-stops before another wave. Queue RuntimeErrors retain the existing skip behavior.
+integrate or commit. R62: the pool is rolling, so a free backend slot takes the
+next target as soon as its previous one finishes (the R13 whole-wave barrier idled
+~630 of 1,044 s in s95). When --batch N MATCHes are pending (or at stop/exhaustion)
+the coordinator stops dispatching, drains every in-flight worker, then integrates
+serially in target-list order; scoring never overlaps integration. On a worker
+exception it stops dispatching, drains in-flight siblings, flushes their MATCHes
+and stops. Queue RuntimeErrors retain the existing skip behavior.
 The coordinator's commit names the backend pool. Existing queue locks and full
 build gates remain mandatory. Duplicate target claims are rejected by the queue.
 
 `--max-targets` bounds total targets; `--until` and `--max-usd` are checked
-between waves. In-flight workers drain, so spend can exceed --max-usd by a
-whole wave, and unknown Codex cost remains unknown. No hard per-wave dollar
+before each dispatch against finished workers. In-flight workers drain, so spend
+can exceed --max-usd by the in-flight targets, and unknown Codex cost remains unknown. No hard per-wave dollar
 reservation is implemented; R18 adds the separate per-call dispatch threshold
 described below, not a reservation or hard ceiling. No paid pool trial is
 authorized; R13 was verified with barrier-synchronized fake workers only.
 
 R17 Claude five-hour gate: `run --usage-cmd CMD` runs CMD (shell, repo root)
-before each target (serial) or wave (pool) and reads the first number it
+before each target (serial) or dispatch (pool) and reads the first number it
 prints as the Claude five-hour usage percent. At or over `--claude-soft-stop`
 (default 85) no new Claude work is dispatched: a pool drops its claude-*
 backends and continues with the rest; serial Claude, `--cheap-tier`,

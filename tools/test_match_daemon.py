@@ -242,6 +242,46 @@ class Tier0Test(unittest.TestCase):
         self.assertEqual(score, 1)
         self.assertIn('permute skipped: target-only paddub', notes)
 
+    def permute_order(self, model_score, t1_score=0, **kw):
+        # R62: record the order of tier0 permuter budgets and model calls.
+        events = []
+        def matching(*args, env=None):
+            return '{"target": "tu/f", "token": "t"}' if args[0] == 'claim' else ''
+        def tier0(target, perm_time=300, scratch=None):
+            events.append(('tier0', perm_time))
+            return (7 if len(events) == 1 else t1_score), Path('try/am/f.c'), []
+        def loop(*args, **kwargs):
+            events.append('model')
+            return model_score, Path('x.c'), {'tokens_in': 9, 'tokens_out': 1, 'cost_usd': 0.1}
+        values = dict(row_owner=None, owner='daemon', target=None, backend='stub', attempts=1,
+                      commit=False, batch=5, tier0=True, perm_time=300)
+        values.update(kw)
+        with patch.object(d, 'matching', side_effect=matching), patch.object(d, 'tier0', side_effect=tier0), \
+                patch.object(d, 'log_tier0'), patch.object(d, 'attempt_loop', side_effect=loop):
+            out = d.run_one(type('A', (), values)(), log=None)
+        return events, out
+
+    def test_permuter_waits_for_failed_model(self):
+        events, out = self.permute_order(model_score=3)
+        self.assertEqual(events, [('tier0', 0), 'model', ('tier0', 300)])
+        self.assertEqual((out['score'], out['tier'], out['tokens_in']), (0, 'tier0', 9))
+
+    def test_model_match_skips_permuter(self):
+        events, out = self.permute_order(model_score=0)
+        self.assertEqual(events, [('tier0', 0), 'model'])
+        self.assertEqual(out['tier'], 'stub')
+
+    def test_permute_first_and_cpu_only_keep_old_order(self):
+        events, _ = self.permute_order(model_score=3, permute_first=True)
+        self.assertEqual(events, [('tier0', 300), 'model'])
+        events, _ = self.permute_order(model_score=3, attempts=0)  # loop runs with no calls
+        self.assertEqual([e for e in events if e != 'model'], [('tier0', 300)])
+
+    def test_failed_deferred_permuter_keeps_model_result(self):
+        events, out = self.permute_order(model_score=3, t1_score=5)
+        self.assertEqual(events[-1], ('tier0', 300))
+        self.assertEqual((out['score'], out['tier'], str(out['draft'])), (3, 'stub', 'x.c'))
+
     def test_similarity(self):
         with patch('match_bundle.compact_asm', return_value='glabel f\n' + '  nop\n' * 100):
             self.assertAlmostEqual(d.similarity('tu/f', 10), 0.95)
@@ -668,17 +708,51 @@ class BackendPoolTest(unittest.TestCase):
         run.assert_not_called()
 
     def test_worker_error_drains_and_flushes_successful_sibling(self):
+        failed = threading.Event()
         def worker(args, log):
             if args.target == 'bad':
+                failed.set()
                 raise ValueError('broken worker')
+            failed.wait(timeout=3)
+            time.sleep(0.05)  # the error is collected first: no new dispatch after it
             return dict(target=args.target, status='submitted MATCH', cost_usd=0)
         batches = []
-        with patch.object(d, 'run_one', side_effect=worker), \
+        with patch.object(d, 'run_one', side_effect=worker) as run, \
                 patch.object(d, 'flush_batch', side_effect=lambda args, outs: batches.append([o['target'] for o in outs])), \
                 patch('builtins.print'):
-            with self.assertRaisesRegex(RuntimeError, 'after draining wave'):
+            with self.assertRaisesRegex(RuntimeError, 'after draining pool'):
                 d.run_parallel(self.args(batch=5), ['good', 'bad', 'never'])
         self.assertEqual(batches, [['good']])
+        self.assertEqual(run.call_count, 2)
+
+    def test_free_slot_takes_next_target_without_wave_barrier(self):
+        # R62: a slow codex target must not idle the other slot (s95: ~630 s lost).
+        slow_done, order = threading.Event(), []
+        def worker(args, log):
+            order.append(args.target)
+            if args.target == 'slow':
+                self.assertTrue(slow_done.wait(timeout=3))
+            elif len(order) == 4:  # three fast targets ran while 'slow' held its slot
+                slow_done.set()
+            return dict(target=args.target, status='no draft', cost_usd=0)
+        with patch.object(d, 'run_one', side_effect=worker), patch('builtins.print'):
+            d.run_parallel(self.args(), ['slow', 'a', 'b', 'c'])
+        self.assertEqual(order, ['slow', 'a', 'b', 'c'])
+
+    def test_flush_waits_for_in_flight_worker_and_keeps_dispatch_order(self):
+        active, batches = set(), []
+        def worker(args, log):
+            active.add(args.target)
+            time.sleep(0.15 if args.target == 'a/f' else 0.01)
+            active.discard(args.target)
+            return dict(target=args.target, status='submitted MATCH', cost_usd=0)
+        def flush(args, outs):
+            self.assertFalse(active)
+            batches.append([o['target'] for o in outs])
+        with patch.object(d, 'run_one', side_effect=worker), patch.object(d, 'flush_batch', side_effect=flush), \
+                patch('builtins.print'):
+            d.run_parallel(self.args(batch=1), ['a/f', 'b/g'])
+        self.assertEqual(batches, [['a/f', 'b/g']])
 
     def test_single_target_and_empty_list(self):
         with patch.object(d, 'run_one', return_value={'status': 'no draft'}) as run, patch('builtins.print'):
