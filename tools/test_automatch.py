@@ -1,4 +1,6 @@
-"""Regression coverage for preserving TU prototypes during draft integration."""
+"""Offline regression coverage for automatch source transforms and compiler feedback."""
+import io
+from types import SimpleNamespace
 from pathlib import Path
 import tempfile
 import unittest
@@ -179,6 +181,270 @@ class CommandSharedReturn(unittest.TestCase):
             code = ('s32 command(s32 wk) {\n    if (input(wk)) {\n'
                     '        return 0;\n    }\n' + tail + '\n}\n')
             self.assertIsNone(am.drop_dup_ret(code))
+
+
+class PrototypeCollection(unittest.TestCase):
+    def test_source_precedence_local_typedef_filter_and_shared_types(self):
+        files = {
+            'src/a.c': ('typedef struct { int x; } Local;\n'
+                        'void local_only(Local *x);\nvoid shared(Shared x);\n'
+                        's32 duplicate(s8 x);\nextern s32 values[2];\n'),
+            'src/z.c': 'void duplicate(void *x);\nextern s8 flag;\n',
+            'include/common.h': 'typedef unsigned char Shared;\n',
+        }
+        def listing(path):
+            return {'src': ['z.c', 'ignored.txt', 'a.c'],
+                    'include': ['common.h', 'ignored.inc']}[path]
+        with patch.object(am.os, 'listdir', side_effect=listing), \
+                patch.object(am, 'open', side_effect=lambda p: io.StringIO(files[p]), create=True):
+            self.assertEqual(am.prototypes(), {
+                'shared': 'void shared(Shared x);',
+                'duplicate': 's32 duplicate(s8 x);',
+                'values': 'extern s32 values[2];', 'flag': 'extern s8 flag;',
+            })
+
+
+class DraftFixup(unittest.TestCase):
+    def test_unknown_types_null_and_byte_pointer_arithmetic(self):
+        code = ('? target(void *arg0) {\n'
+                '    void *temp_v0;\n    temp_v0 = (void *)arg0 + 4;\n'
+                '    return (?) NULL;\n}\n')
+        self.assertEqual(am.fixup(code), am.HDR +
+                         's32 target(void *arg0) {\n    void *temp_v0;\n'
+                         '    temp_v0 = (u8 *)arg0 + 4;\n    return (s32) 0;\n}\n')
+
+    def test_unset_registers_get_typed_deduplicated_locals(self):
+        code = ('s32 target(void) {\n'
+                '    use(M2C_ERROR(/* Read from unset register $f2 */));\n'
+                '    use(M2C_ERROR(/* Read from unset register $v0 */));\n'
+                '    return M2C_ERROR(/* Read from unset register $v0 */);\n}\n')
+        self.assertEqual(am.fixup(code), am.HDR +
+                         's32 target(void) {\n    f32 uninit_f2;\n    s32 uninit_v0;\n'
+                         '    use(uninit_f2);\n    use(uninit_v0);\n'
+                         '    return uninit_v0;\n}\n')
+
+    def test_unsupported_decompilation_is_rejected(self):
+        for code in ('Decompilation failure', 'M2C_ERROR("unsupported")',
+                     'void target(void) { M2C_UNHANDLED(); }',
+                     'void target(void) { return jtbl_unresolved; }'):
+            with self.subTest(code=code):
+                self.assertIsNone(am.fixup(code))
+
+    def test_global_field_view_respects_gp_addressing(self):
+        code = ('extern M2C_UNK table;\ns32 target(void) {\n'
+                '    return M2C_FIELD(&table, s16 *, 2);\n}\n')
+        for asm, size in (('', ''), ('lw $v0, %gp_rel(table)($gp)', '4')):
+            with self.subTest(gp=bool(asm)):
+                self.assertEqual(am.fixup(code, asm), am.HDR +
+                                 f'extern s16 table[{size}];\ns32 target(void) {{\n'
+                                 '    return table[1];\n}\n')
+
+    def test_spilled_jump_table_argument_is_removed_but_field_macro_is_kept(self):
+        code = ('void helper(void *table);\nvoid target(void) {\n'
+                '    helper(&jtbl_switch);\n}\n')
+        self.assertEqual(am.fixup(code), am.HDR +
+                         'void helper();\nvoid target(void) {\n    helper();\n}\n')
+        code = 's32 target(void *p) {\n    return M2C_FIELD(p, s32 *, 4);\n}\n'
+        self.assertEqual(am.fixup(code), am.HDR + am.M2C_INC + code)
+
+    def test_signed_extension_casts_keep_width(self):
+        for shift, typ in (('30', 's16'), ('38', 's8'), ('20', 's32')):
+            with self.subTest(typ=typ):
+                code = ('s32 target(s32 x) {\n    return '
+                        f'((s64) ((s64) x << 0x{shift}) >> 0x{shift});\n}}\n')
+                self.assertEqual(am.fixup(code), am.HDR +
+                                 f's32 target(s32 x) {{\n    return ({typ}) x;\n}}\n')
+
+
+class CompilerCastRepair(unittest.TestCase):
+    @staticmethod
+    def diagnostic(line, message):
+        return f'### mwccps2.exe Compiler:\n# {line:5d}: source\n#   Error: ^\n#   {message}\n'
+
+    def test_assignment_and_return_cast_only_reported_line(self):
+        code = ('void *target(void) {\n    void *p;\n    p = fetch();\n'
+                '    return fetch();\n}\n')
+        for line, old, new in ((3, 'p = fetch();', 'p = (void *) (fetch());'),
+                               (4, 'return fetch();', 'return (void *) (fetch());')):
+            with self.subTest(line=line):
+                diag = self.diagnostic(line, "illegal implicit conversion from 'int' to 'void *'")
+                self.assertEqual(am.cast_repair(code, diag), code.replace(old, new))
+
+    def test_unrelated_void_out_of_range_and_already_cast_are_rejected(self):
+        code = 's32 target(void) {\n    return (s32) (value);\n}\n'
+        for line, message in ((2, 'syntax error'),
+                              (2, "illegal implicit conversion from 'void' to 'int'"),
+                              (99, "illegal implicit conversion from 'void *' to 'int'"),
+                              (2, "illegal implicit conversion from 'void *' to 'int'")):
+            with self.subTest(line=line, message=message):
+                self.assertIsNone(am.cast_repair(code, self.diagnostic(line, message)))
+        self.assertIsNone(am.cast_repair(code, ''))
+
+    def test_first_error_controls_repair(self):
+        code = 'void *target(void) {\n    return fetch();\n}\n'
+        diag = (self.diagnostic(2, 'syntax error') +
+                self.diagnostic(2, "illegal implicit conversion from 'int' to 'void *'"))
+        self.assertIsNone(am.cast_repair(code, diag))
+
+    def test_callback_forward_declaration_and_saved_register_local(self):
+        code = am.HDR + 'void target(void) {\n    use(callback);\n}\n'
+        with patch.object(am, '_funcs', return_value={'callback'}):
+            self.assertEqual(am.cast_repair(code, self.diagnostic(4, "undefined identifier 'callback'")),
+                             am.HDR + 'void callback();\nvoid target(void) {\n    use(callback);\n}\n')
+        code = am.HDR + 's32 target(void) {\n    return saved_reg_s0;\n}\n'
+        with patch.object(am, '_funcs', return_value=set()):
+            self.assertEqual(am.cast_repair(code, self.diagnostic(4, "undefined identifier 'saved_reg_s0'")),
+                             am.HDR + 's32 target(void) {\n    s32 saved_reg_s0;\n'
+                             '    return saved_reg_s0;\n}\n')
+
+
+class DefaultElseBlock(unittest.TestCase):
+    def test_multistatement_nested_body_and_following_code_are_preserved(self):
+        code = ('void target(void) {\n    x = 7;\n    if (ready) {\n'
+                '        x = 9;\n        if (nested) {\n            use(x);\n'
+                '        }\n    }\n    finish(x);\n}\n')
+        expected = ('void target(void) {\n    if (ready) {\n'
+                    '        x = 9;\n        if (nested) {\n            use(x);\n'
+                    '        }\n    } else {\n        x = 7;\n    }\n    finish(x);\n}\n')
+        result = am.default_else_block(code)
+        self.assertEqual(result, expected)
+        self.assertIsNone(am.default_else_block(result))
+
+    def test_existing_else_different_variable_and_unclosed_body_stay(self):
+        for code in ('void f(void) {\n    x = 1;\n    if (c) {\n        x = 2;\n'
+                     '    } else {\n        x = 3;\n    }\n}\n',
+                     'void f(void) {\n    x = 1;\n    if (c) {\n        y = 2;\n    }\n}\n',
+                     'void f(void) {\n    x = 1;\n    if (c) {\n        x = 2;\n'):
+            with self.subTest(code=code):
+                self.assertIsNone(am.default_else_block(code))
+
+
+class NotEqualChainSwitch(unittest.TestCase):
+    code = ('void target(s32 v) {\n    if (v != 2) {\n        if (v != 1) {\n'
+            '            fallback();\n        } else {\n            one();\n'
+            '        }\n    } else {\n        two();\n    }\n    finish();\n}\n')
+
+    def test_sorted_cases_default_zero_and_tail(self):
+        expected = ('void target(s32 v) {\n    switch (v) {\n'
+                    '    case 0:\n    default:\n        fallback();\n        break;\n'
+                    '    case 1:\n        one();\n        break;\n'
+                    '    case 2:\n        two();\n        break;\n'
+                    '    }\n    finish();\n}\n')
+        self.assertEqual(am.ne_chain_switch(self.code), expected)
+        self.assertEqual(am.ne_chain_switch(self.code, zero=False),
+                         expected.replace('    case 0:\n', ''))
+        self.assertIsNone(am.ne_chain_switch(expected))
+
+    def test_existing_zero_and_return_do_not_duplicate_labels_or_breaks(self):
+        result = am.ne_chain_switch(self.code.replace('v != 1', 'v != 0')
+                                    .replace('one();', 'return;'))
+        self.assertEqual(result.count('case 0:'), 1)
+        self.assertIn('    case 0:\n        return;\n    default:', result)
+
+    def test_duplicates_loop_control_or_different_selector_are_rejected(self):
+        for code in (self.code.replace('v != 1', 'v != 2'),
+                     self.code.replace('one();', 'break;'),
+                     self.code.replace('fallback();', 'continue;'),
+                     self.code.replace('v != 1', 'other != 1')):
+            with self.subTest(code=code):
+                self.assertIsNone(am.ne_chain_switch(code))
+
+
+class TrimCallArguments(unittest.TestCase):
+    def trim(self, code, declarations, params=None):
+        with patch.object(am, '_PARAMS', params or {}):
+            return am.trim_call_args(code, 'target', declarations)
+
+    def test_nested_arguments_prototype_and_call_are_trimmed_consistently(self):
+        code = ('void callee(s32 x, s32 extra);\nvoid target(s32 x) {\n'
+                '    callee(nested(x, 2), stale);\n}\n')
+        expected = ('void callee(s32 x);\nvoid target(s32 x) {\n'
+                    '    callee(nested(x, 2));\n}\n')
+        declarations = {'callee': 'void callee(s32 x);'}
+        self.assertEqual(self.trim(code, declarations), expected)
+        self.assertEqual(self.trim(expected, declarations), expected)
+
+    def test_declaration_wins_over_fallback_map_and_void_drops_all(self):
+        code = 'void target(void) {\n    callee(a, b);\n    reset(a);\n}\n'
+        self.assertEqual(self.trim(code, {'callee': 'void callee(s32);',
+                                         'reset': 'void reset(void);'},
+                                   {'callee': 2, 'reset': 1}),
+                         'void target(void) {\n    callee(a);\n    reset();\n}\n')
+
+    def test_unknown_variadic_target_and_member_calls_are_untouched(self):
+        code = ('void target(s32 a, s32 b) {\n    target(a, b);\n'
+                '    unknown(a, b);\n    print(a, b);\n'
+                '    obj.callee(a, b);\n    obj->callee(a, b);\n}\n')
+        self.assertEqual(self.trim(code, {'target': 'void target(void);',
+                                         'print': 'void print(s32, ...);',
+                                         'callee': 'void callee(void);'}, {'print': 1}), code)
+
+    def test_weak_prototype_uses_fallback_and_incomplete_call_stays(self):
+        code = 'void target(void) {\n    weak(a, b);\n    weak(a, nested(;\n}\n'
+        self.assertEqual(self.trim(code, {'weak': 'M2C_UNK weak(M2C_UNK);'}, {'weak': 1}),
+                         'void target(void) {\n    weak(a);\n    weak(a, nested(;\n}\n')
+
+
+class CompilerScore(unittest.TestCase):
+    code = am.HDR + 'void target(void) {}\n'
+
+    def score(self, output, returncode=0):
+        with tempfile.TemporaryDirectory() as d, patch.object(am, 'OUT', d), \
+                patch.object(am, 'sh', return_value=SimpleNamespace(stdout=output, returncode=returncode)):
+            result = am._score('target', 'synthetic.s', self.code)
+            self.assertEqual(Path(d, 'target.c').read_text(), self.code)
+            return result
+
+    def test_match_and_diff_ranking_and_unrecognized_output(self):
+        self.assertEqual(self.score('-c -O3,p: MATCH\n'), ('MATCH', 0, self.code))
+        for n in (2, 19):
+            with self.subTest(diff=n):
+                self.assertEqual(self.score(f'-c -O3,p: {n} diff lines\n'),
+                                 (f'diff={n}', 1 + n / 1e6, self.code))
+        self.assertEqual(self.score('unexpected output\n'), ('compile', 2, self.code))
+        self.assertLess(self.score(': 2 diff lines')[1], self.score(': 19 diff lines')[1])
+
+    def test_no_decompilation_does_not_write_or_launch_compiler(self):
+        with patch.object(am, 'open', create=True) as writer, patch.object(am, 'sh') as compiler:
+            self.assertEqual(am._score('target', 'synthetic.s', None), ('m2c', 3, None))
+        writer.assert_not_called()
+        compiler.assert_not_called()
+
+    def test_compile_failure_is_not_parsed_as_match(self):
+        with patch.object(am, 'cast_repair', return_value=None):
+            self.assertEqual(self.score('MATCH mentioned in compiler error', returncode=1),
+                             ('compile', 2, self.code))
+
+    def test_successful_repair_recompiles_and_retains_repaired_source(self):
+        repaired = self.code.replace('{}', '{ return; }')
+        seen = []
+        with tempfile.TemporaryDirectory() as d, patch.object(am, 'OUT', d):
+            def compiler(command):
+                seen.append(Path(d, 'target.c').read_text())
+                return SimpleNamespace(returncode=1 if len(seen) == 1 else 0,
+                                       stdout='diagnostic' if len(seen) == 1 else ': MATCH')
+            with patch.object(am, 'sh', side_effect=compiler), \
+                    patch.object(am, 'cast_repair', return_value=repaired) as repair:
+                self.assertEqual(am._score('target', 'synthetic.s', self.code), ('MATCH', 0, repaired))
+            self.assertEqual(seen, [self.code, repaired])
+            repair.assert_called_once_with(self.code, 'diagnostic')
+
+    def test_scoring_adds_required_m2c_header_before_compile(self):
+        code = am.HDR + 's64 target(void) { return 0; }\n'
+        expected = am.HDR + am.M2C_INC + 's64 target(void) { return 0; }\n'
+        with tempfile.TemporaryDirectory() as d, patch.object(am, 'OUT', d), \
+                patch.object(am, 'sh', return_value=SimpleNamespace(returncode=0, stdout=': MATCH')):
+            self.assertEqual(am._score('target', 'synthetic.s', code), ('MATCH', 0, expected))
+            self.assertEqual(Path(d, 'target.c').read_text(), expected)
+
+    def test_repair_loop_is_bounded(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(am, 'OUT', d), \
+                patch.object(am, 'sh', return_value=SimpleNamespace(returncode=1, stdout='diagnostic')) as compiler, \
+                patch.object(am, 'cast_repair', side_effect=lambda code, _: code + '\n') as repair:
+            self.assertEqual(am._score('target', 'synthetic.s', self.code),
+                             ('compile', 2, self.code + '\n' * 10))
+            self.assertEqual(compiler.call_count, 10)
+            self.assertEqual(repair.call_count, 10)
 
 
 if __name__ == '__main__':
