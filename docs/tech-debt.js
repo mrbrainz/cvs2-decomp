@@ -56,7 +56,7 @@
     "title": "tools/test_assets.py (new)",
     "description": "No tests for melt, lz_ext3, VAG/ADX, TIM2/PIC, offset_table, vudis, gen_struct.gen; add synthetic fixtures (no disc bytes); give swizzle-test known GS vectors.",
     "done_when": "",
-    "note": "",
+    "note": "2026-10-29 partly done: tools/test_assets.py (15 synthetic tests): melt (literal, overlapping copy, zero run, end; bad back-reference and limit), ss.lz_ext3 (literal + back-reference, stop at n, reference before start), swizzle8/unswizzle8 round trip and distinct positions, offset_table valid/zero/rejected, TIM2 32-bit direct and 4-bit with 16-bit CLUT plus bad headers, decode_vag constant/shift/end/padding frames, decode_adx header + first sample + rejected encodings, vudis NOP pair and LOI, gen_struct gaps/union overlay/tail/comment terminator. No decoder bugs found. Remaining: pic_image (PIC) fixture, and swizzle checks against independent GS PSMT8 reference vectors (none available offline; a guessed vector would only restate the formula).",
     "category": "Test coverage",
     "origin": "Review 2026-10-27 asset/RE tools (raised as Suggestion; value Med: port reference assets depend on these)"
    },
