@@ -172,10 +172,10 @@ s32 com_f_zutuki(s32);
 s32 com_o_icyou(s32);
 s32 com_o_musou();
 s32 com_s_harite(s32);
-s32 com_s_hyaku(s32);
+s32 com_s_hyaku(PLW *arg0);
 void pl06_special_ck();
 void pl06_special_ck(s32 arg0) {
-    if ((com_o_musou() == 0) && (com_f_icyou(arg0) == 0) && (com_o_icyou(arg0) == 0) && (com_f_zutuki(arg0) == 0) && (com_s_hyaku(arg0) == 0) && (com_s_harite(arg0) == 0) && (com_cyouhatu(arg0) == 0)) {
+    if ((com_o_musou() == 0) && (com_f_icyou(arg0) == 0) && (com_o_icyou(arg0) == 0) && (com_f_zutuki(arg0) == 0) && (com_s_hyaku((PLW *) arg0) == 0) && (com_s_harite(arg0) == 0) && (com_cyouhatu(arg0) == 0)) {
         cmd_gc06_ck(arg0);
     }
 }
@@ -226,7 +226,22 @@ INCLUDE_ASM("asm/nonmatchings/pl06", com_o_icyou);
 
 INCLUDE_ASM("asm/nonmatchings/pl06", com_f_zutuki);
 
-INCLUDE_ASM("asm/nonmatchings/pl06", com_s_hyaku);
+s32 com_s_hyaku(PLW *arg0) {
+    s32 temp_s0;
+
+    temp_s0 = (s32) arg0 + 0x2C8;
+    if (chg_28k_check(arg0, (PLW *) temp_s0) == 1) {
+        if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set(arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 1;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            pl_sp_kick(arg0, (PLW *) temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl06", com_s_harite);
 

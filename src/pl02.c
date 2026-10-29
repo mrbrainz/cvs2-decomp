@@ -467,10 +467,10 @@ s32 com_hyaku(s32);
 s32 com_kikou(s32);
 s32 com_kikous(s32);
 s32 com_provoke(s32);
-s32 com_spin_k(s32);
+s32 com_spin_k(PLW *arg0);
 void pl02_special_ck();
 void pl02_special_ck(s32 arg0) {
-    if ((com_houyoku() == 0) && (com_kikous(arg0) == 0) && (com_kikou(arg0) == 0) && (com_spin_k(arg0) == 0) && (com_hyaku(arg0) == 0) && (com_provoke(arg0) == 0)) {
+    if ((com_houyoku() == 0) && (com_kikous(arg0) == 0) && (com_kikou(arg0) == 0) && (com_spin_k((PLW *) arg0) == 0) && (com_hyaku(arg0) == 0) && (com_provoke(arg0) == 0)) {
         cmd_gc02_ck(arg0);
     }
 }
@@ -513,7 +513,24 @@ s32 com_kikous(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl02", com_spin_k);
+extern s32 chg_28k_check(PLW *s1, void *s0);
+extern void pl_sp_kick(PLW *s1, void *s0);
+s32 com_spin_k(PLW *arg0) {
+    PLW *s1 = arg0;
+    void *s0 = (char *) s1 + 0x2C0;
+
+    if (chg_28k_check(s1, s0) == 1) {
+        if (pl_sp_ok_ck(s1) == 1) {
+            pl_special_set(s1);
+            M2C_FIELD(s1, s16 *, 0x200) = 0;
+            M2C_FIELD(s1, u8 *, 0xA4) = (u8) M2C_FIELD(s1, u8 *, 0x1B6);
+            M2C_FIELD(s1, s8 *, 0x1AF) = 1;
+            pl_sp_kick(s1, s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl02", com_kikou);
 
