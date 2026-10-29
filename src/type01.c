@@ -192,7 +192,25 @@ block_9:;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/type01", pshl16_die);
+void pshl16_die(void *arg0);
+void pshl16_die(void *arg0) {
+    typedef struct { u8 pad[0x3AC]; void *shell; } ShellLink;
+    void *temp_a1;
+    void *temp_a2;
+
+    temp_a1 = M2C_FIELD(arg0, void **, 0x18);
+    temp_a2 = M2C_FIELD(temp_a1, void **, 0x3B0);
+    M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+    if (M2C_FIELD(arg0, s8 *, 0x151) != 0) {
+        M2C_FIELD(temp_a2, u8 *, 0x1D6) -= 1;
+        if (M2C_FIELD(temp_a2, void **, 0x3AC) == arg0) {
+            ((ShellLink *)temp_a2)->shell = 0;
+        }
+    } else {
+        M2C_FIELD(temp_a1, u8 *, 0x1D6) -= 1;
+        ((ShellLink *)temp_a1)->shell = 0;
+    }
+}
 
 void pshl16_ers(void) {
     Push_hitck();

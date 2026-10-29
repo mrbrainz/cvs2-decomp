@@ -284,7 +284,7 @@ s32 cmd_provoke_ck_002414D0(s32);
 s32 cmd_sp_cross_ck(s32);
 s32 cmd_sp_kick_ck_00240D90(s32);
 s32 cmd_sp_three_ck();
-s32 cmd_sp_upper_ck_00240E80(s32);
+s32 cmd_sp_upper_ck_00240E80(s32 arg0);
 s32 cmd_upper_ck_00240FE0(s32);
 void pl25_special_ck();
 void pl25_special_ck(s32 arg0) {
@@ -297,7 +297,25 @@ INCLUDE_ASM("asm/nonmatchings/pl25", cmd_sp_three_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl25", cmd_sp_kick_ck_00240D90);
 
-INCLUDE_ASM("asm/nonmatchings/pl25", cmd_sp_upper_ck_00240E80);
+s32 cmd_214214p_check(PLW *, s8 *);
+s32 cmd_sp_upper_ck_00240E80(s32 arg0) {
+    s32 input_result;
+    s8 *temp_s1;
+
+    temp_s1 = (void *) ((s32)arg0 + 0x308);
+    input_result = cmd_214214p_check((PLW *)arg0, temp_s1);
+    if (input_result == 1) {
+        if ((super_ck((PLW *) arg0) == 1) && (M2C_FIELD((PLW *) arg0, u8 *, 0x1D6) == 0) && (super_ok_ck((PLW *) arg0) == 1)) {
+            pl_super_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 9;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            combo_punch((PLW *) arg0, temp_s1);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 cmd_sp_cross_ck(s32 arg0) {
     s8 *temp_s1;
