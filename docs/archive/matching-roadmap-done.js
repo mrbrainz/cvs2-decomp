@@ -944,6 +944,22 @@
   "note": "2026-10-29 s93: found during the daemon efficiency experiment (HISTORY s93; logs try/s93_{cpu,cheap,sonnet}.log). 2026-10-29 s94: a fresh navigation (not a hidden pane) first painted a snapshot 21 min old marked Live, then refreshed within ~8 s; points at an initial cached snapshot, cause still UNVERIFIED. 2026-10-29 s97: Done (30c6fed). Cause: status() said Live regardless of data age; polling stops while hidden, bfcache restore keeps old lastOk, and a hung fetch held inflight forever. Now Stale after 15 s without a successful refresh, 10 s fetch timeout counts as failure, refresh on pageshow(persisted) and focus. Browser pane: Stale at 17 s with polling stopped, Live on focus; hung fetch -> Disconnected -> recovered."
  },
  {
+  "id": "R55",
+  "order": 56,
+  "phase": "P8",
+  "title": "Dashboard: run and match totals, not last target/attempt",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.md"
+  ],
+  "description": "\"Last recorded daemon run\" showed 1 target, 0 candidate matches, $0.0359 for a 6-target run that made 1 match for $0.235 (last target only). Recent matches showed the match cost as $0.0234 (final attempt) while the target cost $0.058 over two attempts. Aggregate by run and by target so spend is not understated.",
+  "done_when": "For the s93 run the page shows 6 targets, 1 match, $0.235, and $0.058 for pl00/cmd_sp_syoryu_ck; adapter/contract tests cover multi-target runs; backlog and diff checks pass.",
+  "note": "2026-10-29 s93: found during the daemon efficiency experiment (HISTORY s93; logs try/s93_{cpu,cheap,sonnet}.log). 2026-10-29 s97: Done (f0cc6dd). Daemon run sets MATCH_SESSION_ID, logged as attempts 'session'; daemon_runs groups by session, else one owner within 10 min (legacy fallback can merge back-to-back runs); runs report targets, candidate matches, spend; recent matches sum the matching target run. Snapshot: s93 run 6 targets, 1 match, $0.2353; pl00/cmd_sp_syoryu_ck $0.058. Tests cover multi-target legacy and session runs. Live page not reloaded: the running launcher server holds old Python until restarted."
+ },
+ {
   "id": "R56",
   "order": 57,
   "phase": "P6",
