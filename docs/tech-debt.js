@@ -5,7 +5,7 @@
  "data": {
   "title": "Tech debt register",
   "updated": "2026-10-29",
-  "baseline": "66 done of 94",
+  "baseline": "71 done of 94",
   "sizes": {
    "XS": "under 1 hour",
    "S": "half a day",
@@ -366,30 +366,6 @@
     "note": ""
    },
    {
-    "id": "TD-090",
-    "order": 90,
-    "phase": "B3",
-    "title": "Add safe scratch garbage collection and perform an approved first cleanup",
-    "size": "M",
-    "status": "Partly done",
-    "depends": [
-     "TD-089"
-    ],
-    "row": "Match: Matching / automatch; Docs/Backlog only while editing their files",
-    "read": [
-     "CONTEXT.md",
-     "docs/parallel-matching.md",
-     "docs/matching-attempts.md",
-     "tools/match_daemon.py",
-     "tools/automatch.py"
-    ],
-    "description": "Implement preview-first GC using explicit artifact classifications. Protect live runs, queue/locks/ledgers, referenced drafts/evidence, pinned files and unknown legacy artifacts. Completed-run caches and stale empty daemon directories are initial candidates; age alone is insufficient. Recheck liveness and file identity at application time; constrain paths and reject symlink escapes. Keep an audit of candidates, reasons and bytes; deletion requires user approval under CONTEXT.md.",
-    "done_when": "Tests cover active/referenced/pinned preservation, races, symlink escapes and idempotence. Present an exact cleanup plan, obtain deletion approval, apply only approved candidates, then report measured before/after allocated bytes and verify queue/draft references remain valid. No broad rm or automatic expiry of evidence.",
-    "category": "Scratch lifecycle / Disk usage",
-    "origin": "User request 2026-10-29: structure try/ and assess garbage collection",
-    "note": "2026-10-29 s98: tested preview/apply GC, durable per-removal audit, liveness/reference/pin/race/path protections and exact-plan approval. Expanded local plan try/reports/scratch-gc-20261029-v3.json selects 351 regenerable old m2c sidecars (~1014 MiB allocated) plus 85 empty dirs. Source contexts retained. User approval requested; no real deletion applied. First approved cleanup and measured before/after remain."
-   },
-   {
     "id": "TD-094",
     "order": 94,
     "phase": "B3",
@@ -485,6 +461,7 @@
    "TD-085",
    "TD-086",
    "TD-089",
+   "TD-090",
    "TD-091",
    "TD-092",
    "TD-093"

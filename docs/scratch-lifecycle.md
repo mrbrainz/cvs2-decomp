@@ -70,9 +70,17 @@ new empty plan; replaying its old plan is rejected.
 
 The expanded preview `try/reports/scratch-gc-20261029-v3.json` selects 351 old
 parsed-cache files (1,063,170,048 allocated bytes, about 1,014 MiB) and 85 empty
-daemon directories. No real deletion has been applied; the exact plan is awaiting
-user approval. Source headers, drafts, logs, matching state and unknown artifacts
-remain protected. The initial empty-directory-only preview reclaimed no bytes.
+daemon directories. The user approved that exact plan and it was applied on
+2026-10-29. All 436 candidates were removed, with a durable audit in
+`try/reports/scratch-gc-20261029-audit.json`. Total file allocation measured
+1,440,100,352 before and 376,967,168 bytes afterward (about 360 MiB remaining),
+including report overhead. All 23,504 retained files passed SHA-256 verification,
+and all four existing symlinks remained unchanged; the preservation check is in
+`try/reports/scratch-gc-preservation-check.json`. Source headers, drafts, logs,
+matching state and unknown artifacts remain protected. The initial
+empty-directory-only preview reclaimed no bytes. Filesystem free space increased
+by 819,200,000 bytes over the measurement interval; APFS and other system activity
+mean this is not an exact attribution of physical savings.
 Apply journals each removal to the requested audit file, including partial work
 if a later candidate changes. It records before/after allocation measurements.
 
