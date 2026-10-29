@@ -215,28 +215,6 @@
     "note": "2026-10-29 s94: log try/s94_pool.log; draft retained under try/daemon-0xdcmdog/0/."
    },
    {
-    "id": "R58",
-    "order": 59,
-    "phase": "P2",
-    "title": "Codex: benchmark minimal CLI configuration on frozen targets",
-    "size": "S",
-    "status": "In progress",
-    "depends": [
-     "R57"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_daemon.py",
-     "tools/match_telemetry.py",
-     "docs/parallel-matching.md",
-     "docs/matching-codex-benchmark.md",
-     "tools/match_codex_bench.py"
-    ],
-    "description": "Inspect effective matching CLI configuration and remove unnecessary MCP servers, optional features and injected instructions in an isolated matching profile while preserving sandbox protections. Both current backends already run outside the repo; do not attribute overhead to project-history reads without evidence. Compare baseline and minimal profiles on the same frozen targets, drafts, model, low reasoning effort and attempt limits; preserve raw usage and effective model identity. Prepare offline first; obtain an explicit bounded run allowance before live calls.",
-    "done_when": "Documented reproducible baseline/minimal commands and effective configuration; bounded comparison reports cache metrics, latency and function/integrated match rates with limitations. Adopt only demonstrated improvements, or record a measured no-benefit result; configuration and tests pass.",
-    "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs. 2026-10-29: Offline preparation complete: per-invocation minimal profile and frozen paired benchmark harness, 8 tests. Local prompt renders: 78971 to 43016 JSON bytes (-45.5%), 40454 to 14152 text chars (-65.0%); not measured tokens. Existing baseline unchanged. Prepared try/r58_cli_benchmark_v2: cmd_abise_ck, com_screw, efct04_mov; same gpt-6.1-sol/low, one attempt each/profile (6 CLI launches), 180s CLI timeout each, standalone scoring only. Awaiting explicit allowance; no live model calls. See docs/matching-codex-benchmark.md for commands, effective overrides and limitations. Remains open for live comparison/adoption decision."
-   },
-   {
     "id": "R59",
     "order": 60,
     "phase": "P6",
@@ -277,6 +255,26 @@
     "description": "Prototype an opt-in direct API backend with only matching instructions and necessary task context, avoiding general CLI agent overhead. Preserve compiler feedback, low reasoning where supported, stop conditions and usage accounting; support explicit model, credential handling and enforceable dispatch/spend controls consistent with R18. API billing is separate from ChatGPT-plan CLI usage. Prepare offline with mocked responses; live calls require configured credentials and an explicit bounded dollar allowance. Compare the same frozen targets and drafts with the CLI before proposing adoption.",
     "done_when": "Offline adapter, usage/error/budget tests pass; secrets never logged; approved comparison reports actual API cost, caching, latency and integrated-match yield, with exact model identity and any model mismatch disclosed. Document measured recommendation without automatic backend migration.",
     "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs."
+   },
+   {
+    "id": "R61",
+    "order": 62,
+    "phase": "P2",
+    "title": "Minimal Codex profile: validate match yield with compiler feedback",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "R58"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/matching-codex-benchmark.md",
+     "tools/match_codex_bench.py",
+     "tools/match_daemon.py"
+    ],
+    "description": "R58 reduced total input 61.71% and input excluding cache reads 34.65%, but both arms missed all three single-attempt targets without initial diff feedback. Prepare a frozen paired comparison with initial compiler diff and up to two feedback attempts per target, using the same explicitly pinned model/effort and seed inputs. Remove the ignored tools.view_image setting or replace it with a locally verified supported control; preserve read-only sandbox and rules. Record CLI-only latency separately from scoring. Propose a concrete target/call allowance before live calls; the six-launch R58 allowance is consumed. Keep production baseline until match-yield evidence supports adoption.",
+    "done_when": "Offline isolation/budget/retry tests pass; a separately approved bounded comparison reports actual cache/input/output, compiler scores, function match rates and timing, with effective model and integration limitations explicit. Document adopt/retain decision and keep any rollout opt-in unless separately authorized.",
+    "note": "2026-10-29: Follow-up from approved R58 pilot; no additional inference or integration authorized."
    }
   ],
   "completed_ids": [
@@ -327,7 +325,8 @@
    "R46",
    "R47",
    "R48",
-   "R57"
+   "R57",
+   "R58"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

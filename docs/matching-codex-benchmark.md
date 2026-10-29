@@ -20,8 +20,9 @@ Both configurations run outside the repository in Python's temporary directory,
 matching the existing daemon. The baseline inherits normal CLI configuration.
 Both pin the same model, low reasoning effort and read-only sandbox. The minimal
 arm applies per-invocation overrides: disable configured MCP servers, apps,
-plugins, multi-agent tools, shell tools, browser/computer/image tools and web
-search; limit the skill catalog to one token; replace general coding instructions
+plugins, multi-agent tools, shell tools, browser/computer/image-generation tools and web
+search; request local image-tool disabling (ignored by this CLI, see live results);
+limit the skill catalog to one token; replace general coding instructions
 with the short bounded C solver brief stored in scratch. It does not disable
 sandbox enforcement or execpolicy rules, replace auth, or alter user settings.
 This is an experimental instruction replacement; preserving match quality must be
@@ -72,7 +73,7 @@ count. Debug rendering may omit parts of the full inference request and does not
 establish cache behavior, latency or matching quality. No production default was
 changed on this evidence.
 
-## Prepared live comparison: approval required
+## Live comparison scope (approved and consumed)
 
 The v2 manifest fixes three targets and two configurations: **six CLI launches**,
 one candidate per target/configuration, sequentially, each with a 180-second CLI
@@ -83,7 +84,7 @@ CLI error stops remaining launches. A CLI launch is not guaranteed to equal one
 inference request: unexpected internal tool loops are only detected from CLI output.
 ChatGPT-plan authentication has unknown dollar cost. This is not a dollar cap.
 
-After explicit approval of this scope, the prepared command is:
+The user approved this scope on 2026-10-29. The command used was:
 
 ```sh
 python3 tools/match_codex_bench.py run try/r58_cli_benchmark_v2 --allow-calls 6
@@ -101,6 +102,58 @@ strong match-quality comparison.
 The report uses R57 accounting: total input, cache reads, input excluding cache
 reads, output, function matches, per-profile latency and unknown integrated-match
 metrics. Integration is not run, so integrated match rates and tokens per integrated
-match remain unknown, not zero. Do not adopt the minimal configuration until the
-bounded live evidence supports a quality/usage tradeoff. R58 remains open pending
-that comparison and its documented adoption decision.
+match remain unknown, not zero. The bounded pilot results and adoption decision follow. Production adoption and
+a feedback-enabled quality comparison are tracked separately by R61.
+
+
+## Approved live results, 2026-10-29
+
+Exactly six CLI launches completed, with no tool use or integration. The requested
+model was pinned to `gpt-6.1-sol` in both arms at low effort. Effective model identity
+was not emitted in the JSONL and remains unknown; no stronger claim is made.
+
+| Three calls per configuration | Baseline | Minimal |
+|---|---:|---:|
+| Total input tokens | 52,006 | 19,915 |
+| Cache reads | 39,552 | 11,776 |
+| Input excluding cache reads | 12,454 | 8,139 |
+| Output tokens | 1,057 | 1,164 |
+| Function matches | 0/3 | 0/3 |
+| Recorded elapsed seconds | 45.244 | 43.349 |
+| Integrated-match rate | unmeasured | unmeasured |
+
+Total input fell **61.71%**; input excluding cache reads fell **34.65%**.
+Output grew 10.12%. Neither token count is a dollar or plan-allowance estimate.
+Recorded elapsed includes scoring for normal attempts; the recovered first minimal
+record retained its original pre-scoring duration, so the timing totals are not
+strictly comparable. There is no reliable speedup conclusion from this pilot.
+
+| Target | Baseline diff lines | Minimal diff lines |
+|---|---:|---:|
+| pl01/cmd_abise_ck | 5 | 5 |
+| pl04/com_screw | 5 | 5 |
+| efct04/efct04_mov | 40 | 40 |
+
+The initial process stopped after two launches: it incorrectly classified CLI
+`item.completed` records of type `error` (configuration/skill-budget warnings) as
+tool calls. Raw output showed no tools were used. Fixed warning classification and
+added a one-time `--resume-existing` path which reparses/scores saved replies and
+launches only missing pairs. No completed launch was repeated; two saved replies
+plus four new launches consumed the six-launch allowance. The original
+`live/calls.jsonl` retains the initial misclassification for audit. The canonical
+corrected six-record ledger is `live/calls-resumed.jsonl`; `live/report.json` and
+`resumed-summary.json` aggregate that ledger. Raw per-pair JSONL/stderr remain in
+`try/r58_cli_benchmark_v2/live/`. Resume refuses unaccounted raw launches or another
+recovery ledger, preventing accidental extra spend.
+
+Live CLI warnings establish that `tools.view_image` was ignored; the profile cannot
+claim that specific switch disabled the image tool. The one-token skill budget
+intentionally excluded all skill descriptions and emitted a budget warning. The
+same frozen profile was retained throughout the pilot. R61 includes cleaning up
+unsupported settings before a further comparison; no additional calls are approved.
+
+**Decision:** retain the production baseline. The minimal profile demonstrably
+reduces input overhead and attained the same three diff scores, but zero matches
+in each arm cannot establish equal match yield or tokens per integrated match.
+R58's bounded configuration pilot is complete. A more realistic initial-diff and
+retry-feedback comparison is R61; it requires its own explicit bounded allowance.

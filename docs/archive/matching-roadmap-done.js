@@ -856,5 +856,27 @@
   "description": "s94 Codex used 318434 total input tokens including 237312 cache reads (81122 excluding cache reads), versus Sonnet 41855 including 3721 cache reads (38134 excluding cache reads). Surface total input, cache reads, input excluding cache reads, output, calls and per-integrated-match metrics by backend/run. Keep function MATCH and integrated MATCH distinct; unknown cache fields must remain unknown. Coordinate dashboard presentation with R55. Do not equate cache-excluded tokens with billed cost or ChatGPT plan allowance.",
   "done_when": "Offline regression using s94 or equivalent fixtures reproduces these totals without double-counting submission summaries; zero integrated matches and missing usage handled; report labels explain accounting limits; relevant tests and backlog checks pass.",
   "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs. 2026-10-29: Implemented shared cache_read persistence, terminal daemon result evidence and report _efficiency by backend/target run, with null unknown/zero-denominator handling and integrated-match ratios. Equivalent s94 fixture reproduces 81122/38134 input excluding cache reads. Four offline telemetry tests plus 60 daemon, 27 matching and 36 dashboard tests pass (dashboard required loopback permission). Dashboard display stays with R55; no model calls or matching runs."
+ },
+ {
+  "id": "R58",
+  "order": 59,
+  "phase": "P2",
+  "title": "Codex: benchmark minimal CLI configuration on frozen targets",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R57"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_daemon.py",
+   "tools/match_telemetry.py",
+   "docs/parallel-matching.md",
+   "docs/matching-codex-benchmark.md",
+   "tools/match_codex_bench.py"
+  ],
+  "description": "Inspect effective matching CLI configuration and remove unnecessary MCP servers, optional features and injected instructions in an isolated matching profile while preserving sandbox protections. Both current backends already run outside the repo; do not attribute overhead to project-history reads without evidence. Compare baseline and minimal profiles on the same frozen targets, drafts, model, low reasoning effort and attempt limits; preserve raw usage and effective model identity. Prepare offline first; obtain an explicit bounded run allowance before live calls.",
+  "done_when": "Documented reproducible baseline/minimal commands and effective configuration; bounded comparison reports cache metrics, latency and function/integrated match rates with limitations. Adopt only demonstrated improvements, or record a measured no-benefit result; configuration and tests pass.",
+  "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs. 2026-10-29: Offline preparation complete: per-invocation minimal profile and frozen paired benchmark harness, 8 tests. Local prompt renders: 78971 to 43016 JSON bytes (-45.5%), 40454 to 14152 text chars (-65.0%); not measured tokens. Existing baseline unchanged. Prepared try/r58_cli_benchmark_v2: cmd_abise_ck, com_screw, efct04_mov; same gpt-6.1-sol/low, one attempt each/profile (6 CLI launches), 180s CLI timeout each, standalone scoring only. Awaiting explicit allowance; no live model calls. See docs/matching-codex-benchmark.md for commands, effective overrides and limitations. Remains open for live comparison/adoption decision. 2026-10-29 approved live pilot completed: exactly 6 CLI launches, no tools/integration. Baseline/minimal total input 52006/19915 (-61.71%); cache reads 39552/11776; input excluding reads 12454/8139 (-34.65%); output 1057/1164. Both scored 5,5,40 diff lines (0/3 MATCH). Effective model identity absent from events; pinned requested model recorded. Initial warning misclassification fixed; recovered two saved replies and launched only remaining four; canonical live/calls-resumed.jsonl and live/report.json. Recorded elapsed 45.244/43.349s is not strictly comparable due recovered pre-score timing. Retain production baseline; R61 tracks feedback-enabled yield validation and unsupported tools.view_image cleanup. 10 benchmark +60 daemon +4 telemetry tests pass."
  }
 ];

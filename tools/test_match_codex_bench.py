@@ -101,3 +101,35 @@ class BenchmarkTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'partial evidence saved'):
                 b.run(self.path, 2)
         self.assertEqual((self.path / 'live/tu__f.baseline.jsonl').read_bytes(), b'partial event')
+
+    def test_warning_items_are_not_tool_calls(self):
+        events = [dict(type='item.completed', item=dict(type='error', message='configuration warning')),
+                  dict(type='item.completed', item=dict(type='agent_message', text='```c\nvoid f(void) {}\n```')),
+                  dict(type='turn.completed', usage=dict(input_tokens=10, cached_input_tokens=0, output_tokens=1))]
+        fake = SimpleNamespace(stdout='\n'.join(json.dumps(e) for e in events), stderr='', returncode=0)
+        with patch.object(b.subprocess, 'run', return_value=fake), \
+                patch.object(b, 'diff', return_value=('f: MATCH', [], False)):
+            report = b.run(self.path, 2)
+        self.assertEqual(report['by_backend']['minimal']['function_matches'], 1)
+        record = json.loads((self.path / 'live/calls.jsonl').read_text().splitlines()[0])
+        self.assertEqual(record['tool_calls'], 0)
+        self.assertEqual(record['warnings'], ['configuration warning'])
+
+    def test_recovery_reuses_completed_launch_and_bounds_remaining_dispatch(self):
+        events = [dict(type='item.completed', item=dict(type='agent_message', text='```c\nvoid f(void) {}\n```')),
+                  dict(type='turn.completed', usage=dict(input_tokens=10, cached_input_tokens=0, output_tokens=1))]
+        raw = '\n'.join(json.dumps(e) for e in events)
+        output = self.path / 'live'; output.mkdir()
+        (output / 'tu__f.baseline.jsonl').write_text(raw)
+        (output / 'tu__f.baseline.stderr').write_text('')
+        (output / 'calls.jsonl').write_text(json.dumps(dict(target='tu/f', model='baseline', returncode=0, wall_s=9))+'\n')
+        fake = SimpleNamespace(stdout=raw, stderr='', returncode=0)
+        with patch.object(b.subprocess, 'run', return_value=fake) as dispatch, \
+                patch.object(b, 'diff', return_value=('f: MATCH', [], False)):
+            report = b.run(self.path, 2, resume=True)
+        self.assertEqual(dispatch.call_count, 1)
+        self.assertEqual(report['by_backend']['baseline']['calls'], 1)
+        self.assertEqual(report['latency_s']['baseline'], 9)
+        self.assertEqual(len((output / 'calls-resumed.jsonl').read_text().splitlines()), 2)
+        with self.assertRaises(ValueError):
+            b.run(self.path, 2, resume=True)  # extra raw launch is not in original ledger

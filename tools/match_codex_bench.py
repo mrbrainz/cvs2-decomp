@@ -13,6 +13,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import time
+from types import SimpleNamespace
 import tomllib
 
 from match_bundle import ROOT, bundle, diff, parse_score
@@ -140,12 +141,29 @@ def render(path):
     return summary
 
 
-def run(path, allowance):
+def run(path, allowance, resume=False):
     manifest = load(path)
     if allowance < manifest['calls']:
         raise ValueError('allowance below frozen comparison call count')
     output = path / 'live'
-    output.mkdir()  # Refuse reruns/overwriting evidence or accidental duplicate spend.
+    previous = {}
+    if resume:
+        previous = {(r['target'], r['model']): r for r in
+                    map(json.loads, (output / 'calls.jsonl').read_text().splitlines())}
+        expected = {(r['target'], name) for r in manifest['targets'] for name in manifest['profiles']}
+        if not set(previous) <= expected:
+            raise ValueError('unexpected previous target/profile')
+        for raw in output.glob('*.jsonl'):
+            if raw.name == 'calls.jsonl':
+                continue
+            if not any(raw.name == target.replace('/', '__') + '.' + name + '.jsonl'
+                       for target, name in previous):
+                raise ValueError('unaccounted prior launch; refuse resume')
+        record_path = output / 'calls-resumed.jsonl'
+        record_path.touch(exist_ok=False)  # One recovery only; never repeat completed launches.
+    else:
+        output.mkdir()  # Refuse reruns/overwriting evidence or accidental duplicate spend.
+        record_path = output / 'calls.jsonl'
     records = []
     for index, row in enumerate(manifest['targets']):
         # Alternate order to reduce systematic warm-cache/order bias; no cache reset claimed.
@@ -156,9 +174,17 @@ def run(path, allowance):
             cmd = ['codex', 'exec', '--json', '--ephemeral', '--skip-git-repo-check',
                    '-s', 'read-only', *config_args(config), '-']
             started = time.monotonic()
+            reused = (row['target'], name) in previous
             try:
-                result = subprocess.run(cmd, input=(path / row['prompt']).read_text(),
-                                        cwd=tempfile.gettempdir(), capture_output=True, text=True, timeout=180)
+                if reused:
+                    prior = previous[(row['target'], name)]
+                    result = SimpleNamespace(
+                        stdout=stem.with_suffix(stem.suffix + '.jsonl').read_text(),
+                        stderr=stem.with_suffix(stem.suffix + '.stderr').read_text(),
+                        returncode=prior['returncode'])
+                else:
+                    result = subprocess.run(cmd, input=(path / row['prompt']).read_text(),
+                                            cwd=tempfile.gettempdir(), capture_output=True, text=True, timeout=180)
             except subprocess.TimeoutExpired as error:
                 for suffix, content in (('.jsonl', error.stdout), ('.stderr', error.stderr)):
                     content = content or b''
@@ -168,7 +194,7 @@ def run(path, allowance):
             stem.with_suffix(stem.suffix + '.jsonl').write_text(result.stdout)
             stem.with_suffix(stem.suffix + '.stderr').write_text(result.stderr)
             reply, usage, effective_model = '', {}, None
-            tool_calls = 0
+            tool_calls, warnings = 0, []
             for line in result.stdout.splitlines():
                 try:
                     event = json.loads(line)
@@ -182,12 +208,14 @@ def run(path, allowance):
                     item = event.get('item', {})
                     if item.get('type') == 'agent_message':
                         reply = item.get('text', '')
+                    elif item.get('type') == 'error':
+                        warnings.append(item.get('message', ''))
                     elif item.get('type') != 'reasoning':
                         tool_calls += 1
             code, rejected = extract_c(reply)
             score = None
             if code and not tool_calls and result.returncode == 0:
-                stem.mkdir()
+                stem.mkdir(exist_ok=reused)
                 candidate = stem / (row['target'].split('/')[1] + '.c')
                 candidate.write_text(code if '#include' in code else row['includes'] + code)
                 head, body, more = diff(row['target'], candidate)
@@ -197,10 +225,11 @@ def run(path, allowance):
                           effective_model=effective_model, run_id=stem.name, target=row['target'],
                           tokens_in=usage.get('input_tokens'), cache_read=usage.get('cached_input_tokens'),
                           tokens_out=usage.get('output_tokens'), diff_after=score,
-                          wall_s=round(time.monotonic() - started, 3), tool_calls=tool_calls,
+                          wall_s=prior['wall_s'] if reused else round(time.monotonic() - started, 3),
+                          tool_calls=tool_calls, warnings=warnings, reused=reused,
                           rejected=rejected, returncode=result.returncode)
             records.append(record)
-            with (output / 'calls.jsonl').open('a') as file:
+            with record_path.open('a') as file:
                 file.write(json.dumps(record) + '\n')
             if tool_calls or result.returncode:
                 raise RuntimeError('unexpected tools or CLI error; stopping remaining calls')
@@ -220,6 +249,8 @@ def main():
     p = sub.add_parser('render'); p.add_argument('path', type=Path)
     p = sub.add_parser('run'); p.add_argument('path', type=Path)
     p.add_argument('--allow-calls', type=int, required=True)
+    p.add_argument('--resume-existing', action='store_true',
+                   help='one recovery: reuse recorded launches, consume only the remainder of the same allowance')
     args = parser.parse_args()
     if args.command == 'prepare':
         # Validate before creating a scratch directory or reading target paths.
@@ -231,7 +262,7 @@ def main():
     elif args.command == 'render':
         result = render(args.path.resolve())
     else:
-        result = run(args.path.resolve(), args.allow_calls)
+        result = run(args.path.resolve(), args.allow_calls, args.resume_existing)
     print(json.dumps(result, indent=2))
 
 
