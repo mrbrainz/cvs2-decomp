@@ -13,7 +13,7 @@ Local-only (gitignored): `disc/`, `asm/`, `build/`, `assets/`, `tools/compilers/
 Study decomp of **Capcom vs. SNK 2 (PS2, SLUS-20246)** from the user's disc. Aims: game-logic RE; 1:1 matching decomp; native port (port/). Host macOS arm64; MWCC via wibo (`tools/mwcc.sh`); x86 extras via Docker amd64 (colima).
 
 ## Status (≤5 lines; update each session)
-- Match: byte-identical build; game code **7,340 of 12,028 matched (61.02%, 4,688 INCLUDE_ASM)**, libraries 1,846 INCLUDE_ASM kept asm, whole tree 6,538 INCLUDE_ASM (`python3 tools/match_progress.py`; old "of 11,889" denominator UNVERIFIED, dropped). Hand matches docs/hand-matches.json (`tools/hand_matches.py set`; STATUS.md generated); bulk tools/automatch.py; bounded daemon start/stop/budgets docs/parallel-matching.md; interactive workers/setup docs/matching-worker.md.
+- Match: byte-identical build; game code **7,341 of 12,028 matched (61.03%, 4,687 INCLUDE_ASM)**, libraries 1,846 INCLUDE_ASM kept asm, whole tree 6,537 INCLUDE_ASM (`python3 tools/match_progress.py`; old "of 11,889" denominator UNVERIFIED, dropped). Hand matches docs/hand-matches.json (`tools/hand_matches.py set`; STATUS.md generated); bulk tools/automatch.py; bounded daemon start/stop/budgets docs/parallel-matching.md; interactive workers/setup docs/matching-worker.md.
 - RE: D07 natural intro exit traced (Ryu 0x1C2BCC, training 0x2726D4; harness follow-up pending); super freeze = W+0x1A4 (50 calls), W+0x141 throw/shell invuln, opp+0x14D P1 hitstop; executed traces s74–s84 (docs/mechanics.md, HISTORY). Frame data: `tools/framedata.py export --json` (2,804 moves).
 - Port: static recomp boots to groove/char/ratio select (s84r4, READINESS 7.6); render unchecked; slice tests 10,312/10,312; no full frame.
 - Port 3D: dequeue 0x123CEC→0x123CF0 verified (s83c); insertion semantics UNVERIFIED (FLIB).
@@ -40,10 +40,10 @@ Active files contain only unfinished work plus compact `completed_ids` for depen
 ## Ownership (one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | CONTEXT.md, docs/parallel-matching.md, docs/HISTORY.md, docs/archive/history-*.md, docs/TECH_DEBT.md | opus-5.5 R52/R53/R56 2026-10-29 | claimed |
-| Backlog | Board and ticket data | docs/backlogs.html, docs/port-backlog.js, docs/research-backlog.js, docs/matching-roadmap.js, docs/tech-debt.js, docs/archive/*-done.js, docs/backlog-workflow.md, tools/backlog.mjs | opus-5.5 R52/R53/R56 2026-10-29 | claimed |
+| Docs | Operating manual | CONTEXT.md, docs/parallel-matching.md, docs/HISTORY.md, docs/archive/history-*.md, docs/TECH_DEBT.md | – | free |
+| Backlog | Board and ticket data | docs/backlogs.html, docs/port-backlog.js, docs/research-backlog.js, docs/matching-roadmap.js, docs/tech-debt.js, docs/archive/*-done.js, docs/backlog-workflow.md, tools/backlog.mjs | – | free |
 | Match | Live dashboard | tools/match_dashboard.py, tools/match_dashboard_contract.py, tools/test_match_dashboard_contract.py, tools/match_dashboard_cvs2.py, tools/test_match_dashboard_adapter.py, tools/match_dashboard_cvs2_contract.py, tools/match_dashboard_json.py, tools/test_match_dashboard_portable.py, tools/test_match_dashboard.py, docs/matching-dashboard.*, tools/hand_matches.py, tools/test_hand_matches.py, docs/hand-matches.json, STATUS.md, tools/match_progress.py, tools/test_match_progress.py, tools/match_runs.py, tools/test_match_runs.py, tools/test_match_resilience.py | – | free |
-| Match | Matching / automatch | src/*.c, tools/{matching,test_matching,automatch,match_worker,cmpfn,tucmp,test_match_isolation,failfix,plw_fields,gen_struct,fix_call_args,fix_uninit_args,match_supervisor,test_match_supervisor,match_results,test_match_results,permute_splice,permute,permute_batch}.py, try/am_bulk.py | opus-5.5 R52/R53/R56 2026-10-29 | claimed |
+| Match | Matching / automatch | src/*.c, tools/{matching,test_matching,automatch,match_worker,cmpfn,tucmp,test_match_isolation,failfix,plw_fields,gen_struct,fix_call_args,fix_uninit_args,match_supervisor,test_match_supervisor,match_results,test_match_results,permute_splice,permute,permute_batch}.py, try/am_bulk.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
 | Data | Frame data | tools/framedata.py, tools/charset_calls.py, tools/symbol_addrs.py, tools/test_symbol_addrs.py, docs/chardata.md | – | free |

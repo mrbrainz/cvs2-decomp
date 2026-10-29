@@ -254,6 +254,26 @@ MATCH is submitted with `--tier tier0` and never reaches a model; every tier-0
 result is logged to attempts.jsonl as `tier="tier0"`, cost 0. `reopen` returns a `rejected`
 task to `available` with a history note.
 
+A submitted non-MATCH (`diff=N`) is not re-claimed by default. R52:
+`matching.py claim --retry-submitted` (daemon: `run --retry-submitted`) re-claims
+it in one step, appends a `retry submitted` history event and keeps the best
+earlier draft as `seed` (the daemon starts from it when it beats the fresh
+tier-0 score). Submitted MATCHes, active and integrating tasks are never retried.
+So a CPU-only run followed by a model-tier run on the same target list needs
+no `recover`.
+
+R53: a skipped target names its reason in the run output (`reason`), the
+handoff (`skip reasons=`) and the attempt `result` record (`limitations`):
+claim skips give the queue status (e.g. `already submitted (diff=3); use
+--retry-submitted`, `claimed by OWNER`); cheap skips give `no draft`,
+`diff N > limit 8` or `target-only paddub`.
+
+R56: integration rescores with `tools/tucmp.py` against the run base; a draft
+whose signature disagrees with an existing prototype or call in the TU (s94
+`cmd_sippu_ck` vs `s32 cmd_sippu_ck();` called with no args) is skipped as
+`draft signature clashes ...` and stays `submitted`. Fix the TU caller, then
+integrate. Two same-TU MATCHes in one batch integrate together.
+
 R10 is opt-in: `match_daemon.py run --cheap-tier` selects Haiku after tier 0,
 with no automatic stronger-model fallback (the `--backend` option is ignored
 in this mode). `TIER_POLICY` in `tools/match_daemon.py` configures a maximum

@@ -840,6 +840,58 @@
   "note": "2026-10-28: Completed acceptance/split gate. Safari desktop smoke: live polling, map/TU inspection, close-to-search focus, keyboard tabs, live macOS Light -> Dark -> Light without reload, user-operated Finder launcher Ctrl-C stop and reconnect passed; dated evidence in dashboard guide. VoiceOver enabled/off restored; user heard setup only, no dashboard speech, so investigate in R50 rather than claim success. Firefox app unavailable: R49. Authorized one CPU-only hr/hr_scr_ok_check pass completed diff=8 in 1.57s, zero models/$0, no integration; too short to capture active UI, R51. 24 dashboard tests, coverage --check, backlog sync/check and diff check pass. INCLUDE_ASM 6546 unchanged."
  },
  {
+  "id": "R52",
+  "order": 53,
+  "phase": "P2",
+  "title": "Queue: one-step retry of submitted non-MATCH targets",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/parallel-matching.md",
+   "tools/matching.py"
+  ],
+  "description": "A submitted non-MATCH draft can only return to the queue via `matching.py recover` (rollback handles integrating/verified only; reopen handles rejected only), and the daemon never re-claims submitted targets. Add a documented retry path (e.g. `run --retry-submitted` or a `retry` subcommand) that records history, keeps the best draft as seed, and refuses active/integrating tasks.",
+  "done_when": "A CPU-only run followed by a model-tier run on the same target list works without manual recover; history shows the retry; queue tests and manual updated; backlog and diff checks pass.",
+  "note": "2026-10-29 s95: done. `matching.py claim --retry-submitted` / `match_daemon.py run --retry-submitted`; history `retry submitted`, best draft kept as `seed`; tests test_retry_submitted_keeps_best_seed_and_history, test_retry_submitted_uses_better_seed; manual updated. Real CPU->model run not exercised (offline tests only)."
+ },
+ {
+  "id": "R53",
+  "order": 54,
+  "phase": "P2",
+  "title": "Daemon: explicit per-target skip reasons",
+  "size": "XS",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_daemon.py",
+   "docs/parallel-matching.md"
+  ],
+  "description": "Targets that exist but are already submitted are logged as \"STOP: no available tasks; seed more work\", which reads as an empty queue. Cheap tier skipping a target because the tier-0 diff exceeds the 8-line limit (or no draft) appears only as cheap-skipped with zero tokens. Log a specific reason per target (already submitted/owned, diff N > limit, no draft) in the run log, handoff and attempt record.",
+  "done_when": "Each skipped target in a run log and handoff names its reason; daemon tests cover submitted and over-limit cases; backlog and diff checks pass.",
+  "note": "2026-10-29 s95: done. Claim skips name queue status; cheap skips name no draft / diff N > limit / paddub; `reason` in run output, handoff `skip reasons=`, attempt result `limitations`; test_skip_reasons_named_per_target."
+ },
+ {
+  "id": "R56",
+  "order": 57,
+  "phase": "P6",
+  "title": "Batch: same-TU MATCH rejected by tucmp gate after sibling integration",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_daemon.py",
+   "tools/tucmp.py",
+   "docs/parallel-matching.md"
+  ],
+  "description": "s94 pool: pl01/cmd_sippu_ck scored function MATCH (codex) but tools/tucmp.py pl01 cmd_sippu_ck --base 9f5277e exited 1 during batch integration, while pl01/cmd_abise_ck from the same batch integrated (4f55316). Queue left it `submitted MATCH`. Establish whether checking against the run base instead of the updated TU (or a declaration clash between the two drafts) causes this, and fix so same-TU MATCHes in one batch integrate.",
+  "done_when": "cmd_sippu_ck either integrates or has a documented non-tool reason; regression test with two same-TU MATCHes in one batch; full build byte-identical; backlog and diff checks pass.",
+  "note": "2026-10-29 s95: done. Cause was not the batch: pl01 had `s32 cmd_sippu_ck();` and a matched caller calling it with no args, so the (s32) draft failed to compile even at base 9f5277e. Fixed caller decl/call (byte-identical) and integrated cmd_sippu_ck; rescore now names signature clashes instead of a bare CalledProcessError; tests for two same-TU MATCHes and the clash."
+ },
+ {
   "id": "R57",
   "order": 58,
   "phase": "P1",

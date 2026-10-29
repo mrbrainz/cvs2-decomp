@@ -131,40 +131,6 @@
     "note": "2026-10-28: Split from R48. User authorized one CPU-only pass <=60s, now consumed: hr/hr_scr_ok_check scored diff=8 in 1.57s; similarity .667 skipped permuting, shorter than 3s polling so active UI not captured. Existing tier0/heartbeat/phase/run helpers used; integration never invoked, zero models/tokens/$0; submitted phase null, zero active claims. Local log try/r48_cpu_check.log. Further matching work needs fresh authorization."
    },
    {
-    "id": "R52",
-    "order": 53,
-    "phase": "P2",
-    "title": "Queue: one-step retry of submitted non-MATCH targets",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/parallel-matching.md",
-     "tools/matching.py"
-    ],
-    "description": "A submitted non-MATCH draft can only return to the queue via `matching.py recover` (rollback handles integrating/verified only; reopen handles rejected only), and the daemon never re-claims submitted targets. Add a documented retry path (e.g. `run --retry-submitted` or a `retry` subcommand) that records history, keeps the best draft as seed, and refuses active/integrating tasks.",
-    "done_when": "A CPU-only run followed by a model-tier run on the same target list works without manual recover; history shows the retry; queue tests and manual updated; backlog and diff checks pass.",
-    "note": "2026-10-29 s93: found during the daemon efficiency experiment (HISTORY s93; logs try/s93_{cpu,cheap,sonnet}.log)."
-   },
-   {
-    "id": "R53",
-    "order": 54,
-    "phase": "P2",
-    "title": "Daemon: explicit per-target skip reasons",
-    "size": "XS",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_daemon.py",
-     "docs/parallel-matching.md"
-    ],
-    "description": "Targets that exist but are already submitted are logged as \"STOP: no available tasks; seed more work\", which reads as an empty queue. Cheap tier skipping a target because the tier-0 diff exceeds the 8-line limit (or no draft) appears only as cheap-skipped with zero tokens. Log a specific reason per target (already submitted/owned, diff N > limit, no draft) in the run log, handoff and attempt record.",
-    "done_when": "Each skipped target in a run log and handoff names its reason; daemon tests cover submitted and over-limit cases; backlog and diff checks pass.",
-    "note": "2026-10-29 s93: found during the daemon efficiency experiment (HISTORY s93; logs try/s93_{cpu,cheap,sonnet}.log)."
-   },
-   {
     "id": "R54",
     "order": 55,
     "phase": "P9",
@@ -195,24 +161,6 @@
     "description": "\"Last recorded daemon run\" showed 1 target, 0 candidate matches, $0.0359 for a 6-target run that made 1 match for $0.235 (last target only). Recent matches showed the match cost as $0.0234 (final attempt) while the target cost $0.058 over two attempts. Aggregate by run and by target so spend is not understated.",
     "done_when": "For the s93 run the page shows 6 targets, 1 match, $0.235, and $0.058 for pl00/cmd_sp_syoryu_ck; adapter/contract tests cover multi-target runs; backlog and diff checks pass.",
     "note": "2026-10-29 s93: found during the daemon efficiency experiment (HISTORY s93; logs try/s93_{cpu,cheap,sonnet}.log)."
-   },
-   {
-    "id": "R56",
-    "order": 57,
-    "phase": "P6",
-    "title": "Batch: same-TU MATCH rejected by tucmp gate after sibling integration",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_daemon.py",
-     "tools/tucmp.py",
-     "docs/parallel-matching.md"
-    ],
-    "description": "s94 pool: pl01/cmd_sippu_ck scored function MATCH (codex) but tools/tucmp.py pl01 cmd_sippu_ck --base 9f5277e exited 1 during batch integration, while pl01/cmd_abise_ck from the same batch integrated (4f55316). Queue left it `submitted MATCH`. Establish whether checking against the run base instead of the updated TU (or a declaration clash between the two drafts) causes this, and fix so same-TU MATCHes in one batch integrate.",
-    "done_when": "cmd_sippu_ck either integrates or has a documented non-tool reason; regression test with two same-TU MATCHes in one batch; full build byte-identical; backlog and diff checks pass.",
-    "note": "2026-10-29 s94: log try/s94_pool.log; draft retained under try/daemon-0xdcmdog/0/."
    },
    {
     "id": "R60",
@@ -309,6 +257,9 @@
    "R46",
    "R47",
    "R48",
+   "R52",
+   "R53",
+   "R56",
    "R57",
    "R58",
    "R59"
