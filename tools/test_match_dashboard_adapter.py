@@ -120,3 +120,155 @@ class AdapterTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class LocalRunTest(unittest.TestCase):
+    def test_local_run_guards_and_child(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch, Mock
+        from match_dashboard_cvs2 import Cvs2Adapter
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'CONTEXT.md').write_text('| Match | Matching / automatch | files | – | free |\n')
+            adapter = Cvs2Adapter(root)
+            self.assertEqual(adapter.local_run_start(b'{}')[0], 403)
+            adapter.local_enabled = True
+            request = dict(token=adapter.local_token, set='near', count=1, attempts=1, until='23:59')
+            child = Mock()
+            child.poll.return_value = None
+            with patch.object(adapter, 'local_run_status', return_value=dict(active=False, reason=None)), \
+                 patch.object(adapter, 'local_targets', return_value=['hr/test']), \
+                 patch('match_dashboard_cvs2.subprocess.Popen', return_value=child) as launch, \
+                 patch('match_dashboard_cvs2.threading.Thread') as monitor:
+                self.assertEqual(adapter.local_run_start(json.dumps(request).encode())[0], 200)
+                args = launch.call_args.args[0]
+                self.assertIn('local-qwen14b', args)
+                self.assertNotIn('--commit', args)
+                self.assertEqual(adapter.local_run_stop(json.dumps(request).encode())[0], 200)
+                child.send_signal.assert_called_once()
+                adapter.local_run_stop(json.dumps(request).encode())
+                child.send_signal.assert_called_once()
+                monitor.call_args.kwargs['args'][2].close()
+
+    def test_ollama_and_ownership(self):
+        import tempfile
+        import io
+        from pathlib import Path
+        from unittest.mock import patch
+        from match_dashboard_cvs2 import Cvs2Adapter
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            context = root / 'CONTEXT.md'
+            context.write_text('| Match | Matching / automatch | files | – | free |\n')
+            adapter = Cvs2Adapter(root, local_run=True)
+            with patch('match_dashboard_cvs2.urlopen', side_effect=OSError()):
+                self.assertIn('unavailable', adapter.local_run_status()['reason'])
+            with patch('match_dashboard_cvs2.urlopen', side_effect=[io.BytesIO(b'{}'), io.BytesIO(b'{"models":[]}')]):
+                self.assertIn('missing', adapter.local_run_status()['reason'])
+            with patch('match_dashboard_cvs2.urlopen', side_effect=[io.BytesIO(b'{}'), io.BytesIO(b'{"models":[{"name":"qwen2.5-coder:14b"}]}')]):
+                self.assertIsNone(adapter.local_run_status()['reason'])
+            context.write_text('| Match | Matching / automatch | files | somebody | claimed |\n')
+            with patch('match_dashboard_cvs2.urlopen', side_effect=OSError()):
+                self.assertIn('somebody', adapter.local_run_status()['reason'])
+
+    def test_selection_and_validation(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'src').mkdir()
+            (root / 'src/hr.c').write_text('INCLUDE_ASM("asm/nonmatchings/hr", hr_scr);')
+            (root / 'try/matching').mkdir(parents=True)
+            (root / 'try/matching/queue.json').write_text(json.dumps(dict(tasks={
+                'hr/near': dict(result='diff=2', status='submitted'),
+                'hr/match': dict(result='MATCH', status='submitted'),
+                'hr/busy': dict(result='diff=1', status='running')})))
+            adapter = cvs2.Cvs2Adapter(root)
+            self.assertEqual(adapter.local_targets(dict(set='near', count=5)), ['hr/near'])
+            self.assertEqual(adapter.local_targets(dict(set='tu', tu='hr')), ['hr/hr_scr'])
+            with self.assertRaises(ValueError):
+                adapter.local_targets(dict(set='tu', tu='../hr'))
+            with patch('match_dashboard_cvs2.run', return_value=(0, 'tiny 12\nhr/ranked leaf 2')):
+                self.assertEqual(adapter.local_targets(dict(set='rank')), ['hr/ranked'])
+
+    def test_recover_only_stopped_run_claim(self):
+        from unittest.mock import Mock, patch
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'try/matching').mkdir(parents=True)
+            tasks = {'hr/own': dict(owner='this-run', status='claimed'),
+                     'hr/foreign': dict(owner='other-run', status='running'),
+                     'hr/verified': dict(owner='this-run', status='verified'),
+                     'hr/live': dict(owner='this-run', status='running', worker_pid=123)}
+            (root / 'try/matching/queue.json').write_text(json.dumps(dict(tasks=tasks)))
+            adapter = cvs2.Cvs2Adapter(root)
+            with patch('match_dashboard_cvs2.run') as recover, patch('os.kill'):
+                child = Mock()
+                adapter.local_wait(child, 'this-run')
+                child.wait.assert_called_once()
+                self.assertEqual(recover.call_count, 1)
+                self.assertIn('hr/own', recover.call_args.args)
+                self.assertIn('--force', recover.call_args.args)
+
+    def test_local_http_origin_and_token(self):
+        from urllib.request import Request
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'CONTEXT.md').write_text('| Match | Matching / automatch | files | – | free |\n')
+            adapter = cvs2.Cvs2Adapter(root, local_run=True)
+            server = ThreadingHTTPServer(('127.0.0.1', 0), match_dashboard.handler(root, adapter))
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            base = 'http://127.0.0.1:' + str(server.server_port)
+            try:
+                for headers in ({'Content-Type': 'application/json'},
+                                {'Content-Type': 'application/json', 'Origin': 'https://foreign.invalid'},
+                                {'Content-Type': 'application/json', 'Origin': base}):
+                    with self.assertRaises(HTTPError) as error:
+                        urlopen(Request(base + '/api/local-run/start', data=b'{}', headers=headers))
+                    self.assertEqual(error.exception.code, 403)
+                    error.exception.close()
+                with urlopen(base + '/api/local-run/status') as response:
+                    self.assertTrue(json.load(response)['enabled'])
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join()
+
+    def test_fake_ollama_http(self):
+        from http.server import BaseHTTPRequestHandler
+        from unittest.mock import patch
+        class Ollama(BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b'{"models":[{"name":"qwen2.5-coder:14b"}]}' if self.path == '/api/tags' else b'{"version":"fake"}')
+            def log_message(self, *_):
+                pass
+        server = ThreadingHTTPServer(('127.0.0.1', 0), Ollama)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            with tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                (root / 'CONTEXT.md').write_text('| Match | Matching / automatch | files | – | free |\n')
+                adapter = cvs2.Cvs2Adapter(root, local_run=True)
+                def fake_url(url, **kw):
+                    self.assertTrue(url.startswith('http://127.0.0.1:11434/'))
+                    return urlopen(url.replace(':11434/', ':' + str(server.server_port) + '/'), **kw)
+                with patch('match_dashboard_cvs2.urlopen', side_effect=fake_url):
+                    self.assertIsNone(adapter.local_run_status()['reason'])
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join()
+
+    def test_run_lock_survives_adapter_restart(self):
+        with tempfile.TemporaryDirectory() as folder:
+            first, second = cvs2.Cvs2Adapter(folder), cvs2.Cvs2Adapter(folder)
+            lock = first.local_file_lock()
+            try:
+                with self.assertRaises(ValueError):
+                    second.local_file_lock()
+            finally:
+                lock.close()
+            second.local_file_lock().close()

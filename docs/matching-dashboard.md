@@ -1,8 +1,9 @@
 # Local matching dashboard
 
-A read-only, local web page showing matching progress, the queue, workers and
-runs, attempts and hand matches. It never starts, stops or recovers matching
-work, makes no model calls and needs no build, compiler or account.
+A local web page showing matching progress, the queue, workers and runs,
+attempts and hand matches. Matching controls are off by default; viewing needs
+no build, compiler or account. The opt-in local Qwen launcher below requires the
+matching toolchain and Ollama.
 
 ## Quick guide
 
@@ -773,3 +774,50 @@ local log `try/r48_cpu_check.log`. Source and INCLUDE_ASM remained unchanged.
 
 Validation: 24 offline dashboard tests, coverage --check, backlog sync/check and
 diff check pass. No runtime code or build inputs changed in this acceptance work.
+
+
+## Local Qwen launcher (R84)
+
+Stop an existing dashboard first (the launcher reuses its server), then enable:
+
+```sh
+python3 tools/match_dashboard.py --stop
+"./Matching Dashboard.command" --allow-local-run
+```
+
+The **Run local Qwen** panel selects near misses (queue diff 1–8), a value-ranked
+list (`match_classify.py --rank`, then library exclusion), or one TU's remaining
+INCLUDE_ASM functions. Target count is 1–100; attempts per target are 1–10.
+Set **Until** in the server's local clock (HH:MM; daemon semantics apply). Time
+limits and **Stop after target** prevent starting another target; the in-flight
+target and its build gates drain first, so neither is a wall-clock kill deadline.
+The only model is `local-qwen14b` / `qwen2.5-coder:14b`, with no cloud fallback.
+Submitted misses may be retried, preserving the queue's best seed. Verified matches
+use the existing full-build gate; **Commit verified matches** defaults unchecked.
+Unchecked matches may leave verified source changes for review.
+
+Ollama must answer `/api/version` and list `qwen2.5-coder:14b` at
+`http://127.0.0.1:11434`. The panel explains when the server is down, the model is
+missing, or another owner holds Matching / automatch. A coordinator already
+holding that row can explicitly supply `--local-row-owner 'exact row owner'`;
+the page cannot choose or override an owner. A free row needs no owner flag.
+
+Start/stop require same-origin JSON requests and a random server-session token.
+Only one run can launch at a time, including across dashboard restarts (an
+exclusive file lock is inherited by the daemon). Stop sends SIGINT only to the
+tracked child PID and only once. After that child exits, the adapter inspects
+queue claims owned by its unique run owner; it force-recovers only claimed/running
+tasks with no surviving recorded worker PID. Verified/integrating tasks and
+foreign claims are retained for manual inspection. Dashboard shutdown leaves a
+running child to drain; a restarted dashboard refuses another launch until its
+lock releases. Logs and target lists stay in `try/dashboard-local/`.
+
+Progress appears in the existing Now and Runs panels through daemon session IDs.
+These controls use CVS2-only `/api/local-run/status`, `/start` and `/stop` routes;
+contract 1.0 and other-project adapters remain read-only for matching.
+
+Acceptance 2026-10-29: page launched one near-miss target, one Qwen 14B call
+(9.9 s, 605/59 tokens, $0), diff 4; worker validation blocked the candidate,
+no integration or commit, 6,414 INCLUDE_ASM unchanged. Runs showed the local tier
+and blocked target. Offline tests cover fake Ollama HTTP, fake daemon start/stop,
+origin/token guards, selection, restart locking and scoped stopped-claim recovery.

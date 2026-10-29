@@ -2,7 +2,8 @@
 """Loopback-only matching telemetry server. Project data comes from an adapter
 (default: CVS2, tools/match_dashboard_cvs2.py); no queue imports or writes. The only write
 is the backlog board: POST /api/backlog (edit), /api/backlog/sync and /api/backlog/publish
-(commit + push backlog files), each offered only when the adapter has the method (TD-096/TD-099)."""
+(commit + push backlog files), plus opt-in local matching controls (R84),
+each offered only when the adapter has the method."""
 import argparse
 import fcntl
 import hashlib
@@ -64,6 +65,7 @@ def handler(root=ROOT, adapter=None):
             body = json.dumps(payload).encode()
             self.send_response(status)
             self.send_header('Content-Type', 'application/json')
+            self.send_header('X-Content-Type-Options', 'nosniff')
             self.send_header('Cache-Control', 'no-store')
             self.send_header('Content-Length', str(len(body)))
             self.end_headers()
@@ -72,6 +74,7 @@ def handler(root=ROOT, adapter=None):
         def do_POST(self):
             action = dict(zip(('/api/backlog', '/api/backlog/sync', '/api/backlog/publish'),
                               ('backlog_save', 'backlog_sync', 'backlog_publish'))).get(urlsplit(self.path).path)
+            action = action or {'/api/local-run/start': 'local_run_start', '/api/local-run/stop': 'local_run_stop'}.get(urlsplit(self.path).path)
             if not action or not hasattr(adapter, action):
                 self.send_error(501)
                 return
@@ -132,6 +135,9 @@ def handler(root=ROOT, adapter=None):
             elif path in ('/', '/index.html') and adapter.page:
                 body = adapter.page.read_bytes()
                 mime = 'text/html; charset=utf-8'
+            elif path == '/api/local-run/status' and hasattr(adapter, 'local_run_status'):
+                body = json.dumps(adapter.local_run_status()).encode()
+                mime = 'application/json'
             elif path == '/api/backlog/status' and hasattr(adapter, 'backlog_status'):
                 body = json.dumps(adapter.backlog_status()).encode()
                 mime = 'application/json'
@@ -251,6 +257,9 @@ def lifecycle(args):
             print('Matching dashboard is stopped for this checkout.', flush=True)
             return
         adapter = JsonAdapter(project) if project else cvs2_adapter()  # only needed to serve
+        if not project:
+            adapter.local_enabled = args.allow_local_run
+            adapter.local_row_authority = args.local_row_owner
         try:
             server = ThreadingHTTPServer(('127.0.0.1', args.port), handler(ROOT, adapter))
         except OSError:
@@ -316,6 +325,8 @@ def lifecycle(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--local-row-owner', help='explicit existing Matching row owner this launcher acts for')
+    parser.add_argument('--allow-local-run', action='store_true', help='enable local Qwen run controls')
     parser.add_argument('--port', type=int, default=8765)
     parser.add_argument('--open-browser', action='store_true', help='open the page after HTTP readiness')
     actions = parser.add_mutually_exclusive_group()

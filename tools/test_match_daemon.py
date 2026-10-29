@@ -1185,3 +1185,22 @@ class OllamaBackendTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class BetweenTargetStopTest(unittest.TestCase):
+    def test_sigint_drains_current_target(self):
+        import signal
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import match_daemon as daemon
+        args = SimpleNamespace(workers=1, backends=None, until=None, max_usd=None,
+                               backend='local-qwen14b', batch=1, accounting=SimpleNamespace(reason=None))
+        handled = []
+        def target(a, log):
+            handled.append(a.target)
+            signal.raise_signal(signal.SIGINT)
+            return dict(status='miss', cost_usd=0)
+        with patch.object(daemon, 'run_one', side_effect=target), \
+             patch.object(daemon, 'usage_gate', return_value=(None, True)), patch('builtins.print'):
+            daemon.execute_run(args, ['hr/first', 'hr/second'])
+        self.assertEqual(handled, ['hr/first'])
+        self.assertEqual(args.accounting.reason, 'user-stop')

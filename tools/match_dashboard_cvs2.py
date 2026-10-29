@@ -2,11 +2,14 @@
 """CVS2 dashboard adapter (R44): read-only access to this checkout's queue, attempt log,
 hand matches, git history and ELF/splat inventory. Every CVS2 path, layout, score and
 workflow rule lives here; tools/match_dashboard.py only serves what an adapter returns.
-The only writes are the backlog board (TD-096/TD-099): edits go through tools/backlog.mjs save; sync,
-commit and push touch backlog files only."""
+Writes are the backlog board (TD-096/TD-099) and the opt-in local Qwen launcher (R84)."""
 from collections import Counter
 from datetime import datetime, timezone
+import fcntl
 import hashlib
+import secrets
+import signal
+from urllib.request import urlopen
 import json
 from pathlib import Path
 import re
@@ -327,14 +330,182 @@ def run(root, *args, timeout=60):
 
 
 class Cvs2Adapter:
-    """Adapter entry points used by the generic server. Read-only apart from backlog_save:
-    no queue writes, compiler, build or model calls. Caches (log windows, inventory scans) are keyed by
-    absolute path, so separate checkouts never share state."""
+    """CVS2 telemetry, backlog actions and opt-in local matching controls.
+    Caches are keyed by absolute path; local-run lifecycle is private to this adapter.
+    """
     name = 'cvs2'
     page = ROOT / 'docs/matching-dashboard.html'  # ships with the tools, not the project
 
-    def __init__(self, root=ROOT):
+    def __init__(self, root=ROOT, local_run=False):
         self.root = Path(root)
+        self.local_enabled = local_run
+        self.local_token = secrets.token_urlsafe(32)
+        self.local_lock = threading.RLock()
+        self.local_child = None
+        self.local_owner = None
+        self.local_row_authority = None
+        self.local_stopping = False
+        self.local_cleaning = False
+
+    def local_row_owner(self):
+        line = next(l for l in (self.root / 'CONTEXT.md').read_text().splitlines()
+                    if '| Match | Matching / automatch |' in l)
+        return line.split('|')[-3].strip() if line.split('|')[-2].strip() != 'free' else None
+
+    def local_file_lock(self):
+        folder = self.root / 'try/dashboard-local'
+        folder.mkdir(parents=True, exist_ok=True)
+        lock = (folder / 'run.lock').open('a')
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            lock.close()
+            raise ValueError('A local Qwen run from another dashboard is still active.') from None
+        return lock
+
+    def local_run_status(self):
+        with self.local_lock:
+            active = self.local_child is not None and self.local_child.poll() is None
+            reason = None
+            if not self.local_enabled:
+                reason = 'Restart dashboard with --allow-local-run to enable local Qwen.'
+            else:
+                try:
+                    with urlopen('http://127.0.0.1:11434/api/version', timeout=1) as r:
+                        json.load(r)
+                    with urlopen('http://127.0.0.1:11434/api/tags', timeout=1) as r:
+                        models = json.load(r)['models']
+                    if not any(m.get('name') == 'qwen2.5-coder:14b' for m in models):
+                        reason = 'Ollama is missing qwen2.5-coder:14b.'
+                except (OSError, ValueError, KeyError, TypeError):
+                    reason = 'Ollama is unavailable on 127.0.0.1:11434.'
+            if self.local_enabled and not active and not self.local_cleaning:
+                try:
+                    lock = self.local_file_lock()
+                    lock.close()
+                except ValueError as error:
+                    reason = str(error)
+            row = self.local_row_owner()
+            if row and row != self.local_row_authority:
+                reason = 'Matching / automatch is claimed by ' + row
+            return dict(enabled=self.local_enabled, token=self.local_token if self.local_enabled else None,
+                        active=active or self.local_cleaning, stopping=active and self.local_stopping, reason=reason,
+                        exit_code=self.local_child.poll() if self.local_child else None)
+
+    def local_targets(self, data):
+        from candidates import LIB
+        mode, limit = data.get('set'), data.get('count', 1)
+        if type(limit) is not int or not 1 <= limit <= 100:
+            raise ValueError('Target count must be 1–100.')
+        if mode == 'rank':
+            code, output = run(self.root, 'python3', 'tools/match_classify.py', '--rank', '10000', timeout=120)
+            if code:
+                raise ValueError('Value ranking failed.')
+            targets = [line.split()[0] for line in output.splitlines() if re.match(r'^\w+/\w+ ', line)]
+        elif mode == 'near':
+            tasks = json.loads((self.root / 'try/matching/queue.json').read_text())['tasks']
+            targets = [t for t, v in tasks.items() if 0 < (score(v.get('result')) or 999) <= 8
+                       and v.get('status') not in ACTIVE | {'integrated', 'excluded'}]
+        elif mode == 'tu':
+            tu = data.get('tu', '')
+            if not re.fullmatch(r'[A-Za-z0-9_]+', tu):
+                raise ValueError('Choose a valid TU name.')
+            source = self.root / 'src' / (tu + '.c')
+            targets = [tu + '/' + fn for fn in re.findall(r'INCLUDE_ASM\([^;]*?\b(\w+)\s*\);', source.read_text())]
+        else:
+            raise ValueError('Choose near, rank or tu.')
+        targets = [t for t in targets if re.fullmatch(r'\w+/\w+', t) and not LIB.match(t.split('/')[0])][:limit]
+        if not targets:
+            raise ValueError('No eligible game targets in this set.')
+        return targets
+
+    def local_run_start(self, body):
+        file_lock = None
+        with self.local_lock:
+            try:
+                data = json.loads(body)
+                if not isinstance(data, dict):
+                    raise ValueError('Expected a JSON object.')
+                if not self.local_enabled or not secrets.compare_digest(str(data.get('token', '')), self.local_token):
+                    return 403, dict(error='Local-run token required.')
+                state = self.local_run_status()
+                if state['active'] or state['reason']:
+                    return 409, dict(error=state['reason'] or 'A local run is already active.')
+                attempts = data.get('attempts')
+                if type(attempts) is not int or not 1 <= attempts <= 10:
+                    raise ValueError('Attempts must be 1–10.')
+                until = data.get('until', '')
+                if not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', until):
+                    raise ValueError('Set a time limit HH:MM.')
+                if type(data.get('commit', False)) is not bool:
+                    raise ValueError('Commit must be a checkbox value.')
+                file_lock = self.local_file_lock()
+                targets = self.local_targets(data)
+                row = self.local_row_owner()
+                if row and row != self.local_row_authority:
+                    raise ValueError('Matching row ownership changed.')
+                folder = self.root / 'try/dashboard-local' / secrets.token_hex(8)
+                folder.mkdir(parents=True)
+                path = folder / 'targets.txt'
+                path.write_text('\n'.join(targets) + '\n')
+                self.local_owner = 'dashboard-local-' + folder.name
+                args = ['python3', 'tools/match_daemon.py', 'run', '--backend', 'local-qwen14b',
+                        '--targets', str(path), '--attempts', str(attempts), '--until', until,
+                        '--retry-submitted', '--owner', self.local_owner, '--row-owner', self.local_row_authority or self.local_owner]
+                if data.get('commit'):
+                    args.append('--commit')
+                with (folder / 'daemon.log').open('w') as log:
+                    self.local_child = subprocess.Popen(args, cwd=self.root, stdin=subprocess.DEVNULL,
+                                                        stdout=log, stderr=log, start_new_session=True,
+                                                        pass_fds=(file_lock.fileno(),))
+                self.local_stopping = False
+                self.local_cleaning = True
+                threading.Thread(target=self.local_wait, args=(self.local_child, self.local_owner, file_lock), daemon=True).start()
+                return 200, dict(started=True)
+            except (ValueError, OSError, TypeError, subprocess.TimeoutExpired) as error:
+                if file_lock:
+                    file_lock.close()
+                return 400, dict(error=str(error))
+
+    def local_wait(self, child, owner, file_lock=None):
+        child.wait()  # only this exact child; never recover based on heartbeat age
+        try:
+            tasks = json.loads((self.root / 'try/matching/queue.json').read_text())['tasks']
+            for target, task in tasks.items():
+                if task.get('owner') != owner or task.get('status') not in {'claimed', 'running'}:
+                    continue
+                pid = task.get('worker_pid')
+                if pid:
+                    try:
+                        import os
+                        os.kill(pid, 0)
+                        continue  # a surviving worker must drain before recovery
+                    except ProcessLookupError:
+                        pass
+                run(self.root, 'python3', 'tools/matching.py', 'recover', target,
+                    '--expected-owner', owner, '--force', '--reason', 'dashboard child confirmed stopped')
+        except (OSError, ValueError, KeyError):
+            pass  # retain claims on uncertain state; manual inspection remains safe
+        finally:
+            with self.local_lock:
+                self.local_cleaning = False
+                if file_lock:
+                    file_lock.close()
+
+    def local_run_stop(self, body):
+        with self.local_lock:
+            try:
+                data = json.loads(body)
+                if not isinstance(data, dict):
+                    raise ValueError('Expected a JSON object.')
+                if not self.local_enabled or not secrets.compare_digest(str(data.get('token', '')), self.local_token):
+                    return 403, dict(error='Local-run token required.')
+                if self.local_child and self.local_child.poll() is None and not self.local_stopping:
+                    self.local_child.send_signal(signal.SIGINT)
+                    self.local_stopping = True
+                return 200, dict(stopping=self.local_stopping)
+            except (ValueError, OSError) as error:
+                return 400, dict(error=str(error))
 
     def status_query(self, query):
         """Validated snapshot arguments from a parsed query string, or None (HTTP 400)."""

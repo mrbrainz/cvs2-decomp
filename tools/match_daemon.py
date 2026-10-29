@@ -1064,6 +1064,18 @@ def run_parallel(a, targets, log=None):
 
 
 def execute_run(a, targets):
+    import signal
+    if a.workers > 1 or a.backends:
+        return _execute_run(a, targets, [])
+    stopped = []
+    previous = signal.signal(signal.SIGINT, lambda *_: stopped.append(True))
+    try:
+        return _execute_run(a, targets, stopped)
+    finally:
+        signal.signal(signal.SIGINT, previous)
+
+
+def _execute_run(a, targets, stopped):
     def emit(out):
         if 'stopped' in out:
             a.accounting.reason = out['stopped']
@@ -1080,7 +1092,7 @@ def execute_run(a, targets):
             for o in outs: emit(o)
             outs.clear()
     for t in targets:
-        why = stop_reason(deadline, a.max_usd, spent)
+        why = 'user-stop' if stopped else stop_reason(deadline, a.max_usd, spent)
         if not why:
             why, allowed = usage_gate(a, [a.backend])
             why = why or (None if allowed else 'claude-5h-soft')

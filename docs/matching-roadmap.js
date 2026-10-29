@@ -258,28 +258,6 @@
     "description": "Remaining R78 targets: cs_2DACE0/CS_PauseMove040, em_184520/read012, ge/restore_groove_work2. Use retained queue manifests and s107 hypothesis logs; reconstruct caller ABI before integration. read012 and restore_groove_work2 retain v0/v1 constant differences; CS_PauseMove040 retains mask register/order differences plus a no-argument TU caller. No new inference/API spending, library work or broad permutation authorized.",
     "done_when": "Focused compiler/source evidence resolves or explains remaining differences; any integrations pass full-TU rescoring, executable byte equality and coverage.",
     "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started."
-   },
-   {
-    "id": "R84",
-    "order": 84,
-    "phase": "P2",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "R81"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "tools/match_dashboard.py",
-     "docs/matching-dashboard.md",
-     "docs/matching-dashboard.contract.md",
-     "tools/match_daemon.py",
-     "docs/parallel-matching.md"
-    ],
-    "title": "Dashboard: start a local Qwen matching run (no Claude/Codex)",
-    "description": "When Ollama answers on 127.0.0.1:11434 with a Qwen model, show a 'Run local Qwen' control: choose target set (near misses, value-ranked list or a TU), attempts per target and time limit; the dashboard server launches `match_daemon.py run --backend local-qwen14b` (R81) as one bounded child process; no cloud backend selectable. Progress uses existing worker/run/attempt panels; Stop ends cleanly between targets. First write action on a read-only dashboard: opt-in via explicit launcher flag, localhost only with a per-session token, one run at a time, refuses while the Matching row is claimed. Matches pass the full-build gate; commit only if the user ticks commit; run logged like any daemon run. Also touches Matching / automatch row (daemon side). Ideally after R82 shows a useful hit rate.",
-    "done_when": "Start/stop from the page tested against a fake Ollama; one real bounded run observed from the page; control disabled with a clear reason when Ollama is down; dashboard and read-only contract tests pass; new action documented in docs/matching-dashboard.md.",
-    "note": "2026-10-29 s97: requested by user (trigger Qwen matching from the dashboard without Claude/Codex)."
    }
   ],
   "completed_ids": [
@@ -353,7 +331,8 @@
    "R80",
    "R81",
    "R82",
-   "R83"
+   "R83",
+   "R84"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

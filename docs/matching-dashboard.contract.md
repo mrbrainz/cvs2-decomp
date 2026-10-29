@@ -214,3 +214,9 @@ renderer/filter in `matching-dashboard.html`; legacy lifecycle stays local.
 R44 must reconcile current source state and evidence without manufacturing byte
 counts, addresses, build verification or IDs from display names. R45 will test a
 second wholly synthetic producer; this fixture is contract acceptance only.
+
+
+R84 local matching controls are an opt-in CVS2 adapter extension outside this
+portable contract. They do not add lifecycle fields or operations to contract 1.0.
+The generic JSON adapter exposes no local-run routes. Default matching behavior
+remains read-only; see the dashboard guide for the loopback/session-token controls.
