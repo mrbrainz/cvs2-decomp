@@ -327,7 +327,7 @@ void pl06_sp03(PLW *wk) {
         wk->step = 4;
         return;
     }
-    if (((u8) wk->unk_1DE[2] - wk->dir) == 1) {
+    if (((u8) wk->unk_1E0 - wk->dir) == 1) {
         wk->step = 5;
         wk->vel_x = 0;
         goto block_8;
@@ -556,7 +556,7 @@ void pl06_sp41();
 void pl06_sp41(PLW *wk) {
     if (wk->frm_03 != 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         pl_spcom_ef(wk, 0xD, 0x5A);
     }
     pl_char_move(wk);
@@ -567,7 +567,7 @@ void pl06_sp42(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 == 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 0;
+        wk->unk_1A4 = 0;
         super_time_set(wk);
         CpSnd_pl_vo_Req(wk, 0x1D);
     }
@@ -579,7 +579,7 @@ void pl06_sp44();
 void pl06_sp44(PLW *wk) {
     pl_rate_add_x();
     if (wk->unk_153 == 0) {
-        if (((u8) wk->unk_1DE[2] - wk->dir) == 1) {
+        if (((u8) wk->unk_1E0 - wk->dir) == 1) {
             wk->step += 1;
             return;
         }
@@ -646,7 +646,7 @@ void pl06_sp47(PLW *wk) {
         wk->step = wk->step + 1;
         goto block_8;
     }
-    if (((u8) wk->unk_1DE[2] - wk->dir) == 1) {
+    if (((u8) wk->unk_1E0 - wk->dir) == 1) {
         wk->step = wk->step + 1;
         goto block_8;
     }
@@ -733,7 +733,7 @@ void pl06_sp4b(PLW *wk) {
         wk->step = wk->step + 1;
         goto block_8;
     }
-    if (((u8) wk->unk_1DE[2] - wk->dir) == 1) {
+    if (((u8) wk->unk_1E0 - wk->dir) == 1) {
         wk->step = wk->step + 1;
         goto block_8;
     }
@@ -879,7 +879,7 @@ void pl06_sp61(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 != 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         pl_spcom_ef(wk, -0x47, 0x42);
     }
 }
@@ -889,7 +889,7 @@ void pl06_sp62(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 == 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 0;
+        wk->unk_1A4 = 0;
         super_time_set(wk);
         pl_char_set(wk, 2, 3);
     }

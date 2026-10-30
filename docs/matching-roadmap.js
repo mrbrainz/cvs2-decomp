@@ -147,26 +147,6 @@
     "note": "2026-10-29 s97: added from decomp next-steps options review."
    },
    {
-    "id": "R67",
-    "order": 66,
-    "phase": "P2",
-    "size": "M",
-    "status": "In progress",
-    "depends": [
-     "R64"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "include/fields/PLW.txt",
-     "tools/plw_fields.py",
-     "tools/gen_struct.py"
-    ],
-    "title": "PLW/struct field completion to cut M2C_FIELD diffs",
-    "description": "Name/type fields that R64 shows cause most field-related diffs; each field needs address+xref evidence. Re-run affected drafts.",
-    "done_when": "Field count with evidence increases; re-run of affected drafts reports recovered matches; ninja OK.",
-    "note": "2026-10-29 s97: added from decomp next-steps options review. 2026-10-30 Claude Opus 5.5 batch 1 (em_184520 CPU AI script state): +16 PLW fields with address/xref evidence from matched em_184520 functions: s8 0x490-0x494, 0x4AC/0x4AD/0x4AE/0x4B1; u16 0x4A8; s16 0x4AA; s32 0x4B4/0x4B8/0x4BC/0x4C0/0x4C4 (all unk_XXX, UNVERIFIED semantics). Split unk_3D7[0xc3] and unk_4A6[0xc]; 59 element references in src/em_184520.c renamed (unk_3D7[0xC1] -> unk_495[3], the low byte of the s16 at 0x498), plw_fields.py rewrote 6 M2C_FIELD sites in em_184520.c only (whole-tree dry run would touch 216 unrelated sites; not applied). ninja byte-identical, coverage --check OK, 6411 INCLUDE_ASM unchanged. automatch retry-changed --tu em_184520: 11 drafts re-scored, 0 MATCH (read0b still 4). Not Done: no recovered matches yet; next batches would target the offsets most used by unmatched drafts (e.g. 0x146 s16, 0x1F1/0x1F9 s8, 0x11C s16) after proving the base is PLW."
-   },
-   {
     "id": "R68",
     "order": 67,
     "phase": "P2",
@@ -341,6 +321,7 @@
    "R63",
    "R64",
    "R65",
+   "R67",
    "R70",
    "R71",
    "R72",

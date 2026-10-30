@@ -159,7 +159,7 @@ void pl1c_atck();
 void pl1c_atck(PLW *wk) {
     if ((u8) wk->unk_1F8[0] == 0) {
         wk->unk_1B7 = 0;
-        if ((u8) wk->unk_1F8[1] == 0) {
+        if ((u8) wk->unk_1F9 == 0) {
             pl1c_np_tbl__138[wk->step]();
             return;
         }
@@ -167,7 +167,7 @@ void pl1c_atck(PLW *wk) {
         return;
     }
     wk->unk_1B7 = 1;
-    if ((u8) wk->unk_1F8[1] == 0) {
+    if ((u8) wk->unk_1F9 == 0) {
         pl1c_sp_tbl__140[wk->step]();
         return;
     }
@@ -627,13 +627,13 @@ void pl1c_sp32(PLW *wk) {
 
     temp_a0 = wk->dir;
     if (temp_a0 == 0) {
-        if ((u8) wk->unk_1DE[2] != 1) {
+        if ((u8) wk->unk_1E0 != 1) {
             goto block_3;
         }
         goto block_6;
     }
 block_3:
-    if ((temp_a0 == 1) && ((u8) wk->unk_1DE[2] == 2)) {
+    if ((temp_a0 == 1) && ((u8) wk->unk_1E0 == 2)) {
 block_6:
         wk->step = 5;
         pl_char_set(wk, 2, 0x60);
@@ -894,7 +894,7 @@ void pl1c_sp71();
 void pl1c_sp71(PLW *wk) {
     if (wk->frm_02 != 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         pl_spcom_ef(wk, -0xD, 0x35);
     }
     pl_char_move(wk);
@@ -905,7 +905,7 @@ void pl1c_sp72();
 void pl1c_sp72(PLW *wk) {
     if (wk->frm_02 == 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 0;
+        wk->unk_1A4 = 0;
         shl_super_time_set();
     }
     pl_char_move(wk);
@@ -956,7 +956,7 @@ void pl1c_sp81();
 void pl1c_sp81(PLW *wk) {
     if (wk->frm_03 != 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         pl_spcom_ef(wk, 0x10, 0x3D);
     }
     pl_char_move(wk);
@@ -1031,7 +1031,7 @@ void pl1c_sp91(PLW *wk) {
     if (wk->frm_03 != 0) {
         wk->frm_03 = 0;
         wk->step += 1;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         pl_spcom_ef(wk, 0x10, 0x3D);
     }
     pl_char_move(wk);
@@ -1042,7 +1042,7 @@ void pl1c_sp92(PLW *wk) {
     if (wk->frm_03 != 0) {
         wk->frm_03 = 0;
         wk->step += 1;
-        wk->unk_1A3[1] = 0;
+        wk->unk_1A4 = 0;
         super_time_set(wk);
         wk->timer = 0x1E;
         wk->vel_x = (wk->dir != 0) ? 0x80000 : -0x80000;

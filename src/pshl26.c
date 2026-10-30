@@ -236,7 +236,7 @@ void pshl26_04_int(PLW *arg0) {
     arg0->unk_155 = 0;
     arg0->unk_156 = 0;
     arg0->unk_144 = arg0->unk_142 + 1;
-    M2C_FIELD(arg0, s16 *, 0x146) = (s16) arg0->unk_144;
+    arg0->unk_146 = (s16) arg0->unk_144;
     arg0->unk_14A[0] = 1;
     if (arg0->unk_15A == 0) {
         pshl_tbl_set((s32) arg0, 3);

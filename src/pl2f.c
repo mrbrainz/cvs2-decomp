@@ -438,7 +438,7 @@ void pl2f_atck();
 void pl2f_atck(PLW *wk) {
     if ((u8) wk->unk_1F8[0] == 0) {
         wk->unk_1B7 = 0;
-        if ((u8) wk->unk_1F8[1] == 0) {
+        if ((u8) wk->unk_1F9 == 0) {
             pl2f_np_tbl__302[wk->step]();
             return;
         }
@@ -446,7 +446,7 @@ void pl2f_atck(PLW *wk) {
         return;
     }
     wk->unk_1B7 = 1;
-    if ((u8) wk->unk_1F8[1] == 0) {
+    if ((u8) wk->unk_1F9 == 0) {
         pl2f_sp_tbl__304[wk->step]();
         return;
     }
@@ -713,7 +713,7 @@ void pl2f_sp01(PLW *wk) {
     temp_a0 = wk->frm_03;
     if (temp_a0 == 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 0;
+        wk->unk_1A4 = 0;
         super_time_set(wk);
         wk->unk_141 = sp6_muteki_tbl__652[wk->unk_142];
         wk->vel_x = (((s32 *)sp01_rate_tbl__651)[wk->unk_142]);
@@ -726,7 +726,7 @@ void pl2f_sp01(PLW *wk) {
     }
     if (temp_a0 != 2) {
         wk->frm_03 = 2;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         pl_spcom_ef(wk, -0x1D, 5);
     }
 }
@@ -916,7 +916,7 @@ void pl2f_sp11(PLW *wk) {
     temp_a0 = wk->frm_03;
     if (temp_a0 == 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 0;
+        wk->unk_1A4 = 0;
         shl_super_time_set(wk);
         temp_a1 = wk->dir;
         wk->vel_x = (temp_a1 == 0) ? 0x50000 : -0x50000;
@@ -932,7 +932,7 @@ void pl2f_sp11(PLW *wk) {
     }
     if (temp_a0 != 2) {
         wk->frm_03 = 2;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         pl_spcom_ef(wk, -0x25, 0x3A);
     }
 }
@@ -989,14 +989,14 @@ void pl2f_sp21(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
         wk->step += 1;
         wk->frm_03 = 0;
-        wk->unk_1A3[1] = 0;
+        wk->unk_1A4 = 0;
         shl_super_time_set(wk);
         pl_char_set(wk, 2, 0x3F);
         return;
     }
     if (wk->frm_03 != 2) {
         wk->frm_03 = 2;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         pl_spcom_ef(wk, -0x57, 0x31);
     }
 }
@@ -1430,7 +1430,7 @@ INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_lever_sub);
 
 void sp6_jatck_sub();
 void sp6_jatck_sub(PLW *wk) {
-    if ((u8) wk->unk_1F8[1] == 0) {
+    if ((u8) wk->unk_1F9 == 0) {
         pl_char_set(wk, 3, wk->unk_142 + 0x18);
     } else {
         pl_char_set(wk, 3, wk->unk_142 + 0x1B);

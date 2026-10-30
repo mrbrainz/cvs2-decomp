@@ -170,7 +170,7 @@ void pl04_atck();
 void pl04_atck(PLW *wk) {
     if ((u8) wk->unk_1F8[0] == 0) {
         wk->unk_1B7 = 0;
-        if ((u8) wk->unk_1F8[1] == 0) {
+        if ((u8) wk->unk_1F9 == 0) {
             pl04_np_tbl__188[wk->step]();
             return;
         }
@@ -178,7 +178,7 @@ void pl04_atck(PLW *wk) {
         return;
     }
     wk->unk_1B7 = 1;
-    if ((u8) wk->unk_1F8[1] == 0) {
+    if ((u8) wk->unk_1F9 == 0) {
         pl04_sp_tbl__190[wk->step]();
         return;
     }
@@ -794,7 +794,7 @@ void pl04_sp51();
 void pl04_sp51(PLW *wk) {
     if (wk->frm_02 != 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         pl_spcom_ef(wk, -0x13, 0x5A);
         if (wk->unk_142 == 0) {
             CpSnd_pl_vo_Req(wk, 0x1E);
@@ -810,7 +810,7 @@ void pl04_sp52();
 void pl04_sp52(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_02 == 0) {
-        wk->unk_1A3[1] = 0;
+        wk->unk_1A4 = 0;
         super_time_set(wk);
         if (catch_check(wk, 0x44) == 1) {
             ok_catch(wk);
@@ -1269,7 +1269,7 @@ void pl04_sp81(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_02 == 1) {
         wk->step = 0xF;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         pl_spcom_ef(wk, -0x47, 0x3B);
     }
 }
@@ -1281,8 +1281,8 @@ void pl04_sp8f(PLW *wk) {
     s32 temp_a2;
 
     pl_char_move(wk);
-    if (((u8) wk->unk_1A3[1] == 1) && (wk->frm_02 == 0)) {
-        wk->unk_1A3[1] = 0;
+    if (((u8) wk->unk_1A4 == 1) && (wk->frm_02 == 0)) {
+        wk->unk_1A4 = 0;
         super_time_set(wk);
     }
     if (wk->frm_03 == 1) {

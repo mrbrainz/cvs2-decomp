@@ -1162,6 +1162,26 @@
   "note": "2026-10-29 s97: added from decomp next-steps options review. 2026-10-29 s97: 30 targets run ($2.86), 15 integrated, 6 MATCHes rejected at batch gate (HISTORY s97), 41 remain in try/s97_twins2.txt. 2026-10-29 s99: user-approved Codex-only 20-target batch (Terra/low, <=40 calls) completed in 22 calls; +18 integrated (d6d0767/e06e477/e395164/1757d96), 6481 -> 6463 INCLUDE_ASM; full byte equality and coverage passed. Two misses: type01/pshl16_die diff=8, pl1f/cmd_reppa_ck_0022E890 diff=38. Current source-filtered remainder: try/s99_twins_remaining.txt (30 entries; earlier list/count stale). No further calls authorized by this batch. 2026-10-29 s100: second approved 20 fresh targets, Terra/low <=40 calls; completed 28 calls, +12 integrated (4fa6bee/0a5ba10/26a4095), 6463 -> 6451 INCLUDE_ASM; full byte equality/coverage passed. Eight misses retained; source-filtered remainder try/s100_twins_remaining.txt has 18 entries (10 s99/s100 misses, 1 earlier provisional MATCH, 7 available). Scope exhausted; no extra calls launched. 2026-10-29 s101: final 7 available game twins attempted with Terra/low, 10 of 14 allowed calls, +4 integrated (7dd30a8); retained pl_suki_move MATCH integrated without calls (d9dcfb6). 6451 -> 6446 INCLUDE_ASM. Three new misses diff=20; 13 non-MATCH twins retained in try/s101_twins_remaining.txt. Current resume list has 79 entries and no available game targets (only excluded-scope TcpInitialize/TcpTerminate remain available); historical 85-pair accounting still needs reconciliation before R65 closure. 2026-10-29 s103: accounting reconciled: original s86 list has 85 unique targets; 79-entry s87 resume omits six integrated ad_item functions. All source/queue states agree: 67 integrated, 15 submitted non-MATCH, 1 submitted MATCH (lobby/Acc_PubGraphHeader), 2 unattempted out-of-scope network-library targets (TcpInitialize/TcpTerminate). Audit try/s103_r71/r65_audit.json; docs/matching-near-miss.md. R65 remains open for the retained lobby candidate disposition and explicit scope-exclusion closeout; no new attempts during audit. 2026-10-29 s104: user reaffirmed libraries stay asm. Excluded lobby/Acc_PubGraphHeader, DnsDispose, DnsInitialize, TcpInitialize and TcpTerminate from queue, preserving prior evidence/history. Final 85-target disposition: 67 integrated, 13 parked game non-matches, 5 library exclusions. R65 Done; unresolved game targets tracked by R77. INCLUDE_ASM unchanged at 6431; no compilation or model calls."
  },
  {
+  "id": "R67",
+  "order": 66,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R64"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "include/fields/PLW.txt",
+   "tools/plw_fields.py",
+   "tools/gen_struct.py"
+  ],
+  "title": "PLW/struct field completion to cut M2C_FIELD diffs",
+  "description": "Name/type fields that R64 shows cause most field-related diffs; each field needs address+xref evidence. Re-run affected drafts.",
+  "done_when": "Field count with evidence increases; re-run of affected drafts reports recovered matches; ninja OK.",
+  "note": "2026-10-29 s97: added from decomp next-steps options review. 2026-10-30 Claude Opus 5.5 batch 1 (em_184520 CPU AI script state): +16 PLW fields with address/xref evidence from matched em_184520 functions: s8 0x490-0x494, 0x4AC/0x4AD/0x4AE/0x4B1; u16 0x4A8; s16 0x4AA; s32 0x4B4/0x4B8/0x4BC/0x4C0/0x4C4 (all unk_XXX, UNVERIFIED semantics). Split unk_3D7[0xc3] and unk_4A6[0xc]; 59 element references in src/em_184520.c renamed (unk_3D7[0xC1] -> unk_495[3], the low byte of the s16 at 0x498), plw_fields.py rewrote 6 M2C_FIELD sites in em_184520.c only (whole-tree dry run would touch 216 unrelated sites; not applied). ninja byte-identical, coverage --check OK, 6411 INCLUDE_ASM unchanged. automatch retry-changed --tu em_184520: 11 drafts re-scored, 0 MATCH (read0b still 4). Not Done: no recovered matches yet; next batches would target the offsets most used by unmatched drafts (e.g. 0x146 s16, 0x1F1/0x1F9 s8, 0x11C s16) after proving the base is PLW. 2026-10-30 batch 2: +5 PLW fields with matched-source evidence: s16 0x146 (calc_die_set 0x14BCE0, pshl1d_02_int 0x2ABD60), s8 0x1A4 (super freeze flag, docs/mechanics.md; 273 refs), 0x1E0 (pl02_jatck00 0x1C9A50), 0x1F1 (cmd_gc00_ck 0x1C3860; base PLW via pl00_special_ck 0x1C37B0), 0x1F9 (pl00_atck 0x1C3020). Skipped 0x177 (inside hurt_sets pointer: those drafts are not PLW) and 0x100/0x104/0x11C (no PLW evidence). ~420 element references remapped across 57 src files, 4 M2C_FIELD rewritten for these offsets only; ninja byte-identical, coverage OK. retry-changed re-scored 58 drafts: 11 MATCH; 6 lobby library (left asm by policy); game: pl1d_sp01/sp93/sp95 (diff 2 -> MATCH), select/first_makedisp (diff 3 -> MATCH), ce/ColorEditModeMain (standalone MATCH, rejected in TU). automatch apply integrated 4, full ELF byte-identical: 6411 -> 6407 INCLUDE_ASM. Done: field count increased with evidence and the re-run recovered matches."
+ },
+ {
   "id": "R70",
   "order": 69,
   "phase": "P2",

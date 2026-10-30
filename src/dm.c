@@ -97,7 +97,7 @@ void check(void) {
     player_work[1].unk_250 = 0;
     if (Sys->unk_12E[0] == 0) auto_grd_timer[0] = 0;
     if (Sys->unk_12E[1] == 0) auto_grd_timer[1] = 0;
-    if ((u8)player_work[0].unk_1A3[1] == 0 && (u8)player_work[1].unk_1A3[1] == 0) {
+    if ((u8)player_work[0].unk_1A4 == 0 && (u8)player_work[1].unk_1A4 == 0) {
         if (Sys->unk_12E[0] == 2) auto_grd_timer[0] = 2;
         if (Sys->unk_12E[1] == 2) auto_grd_timer[1] = 2;
         if (auto_grd_timer[0]) auto_grd_timer[0]--;
@@ -1376,7 +1376,7 @@ void total_calc(PLW *wk, ATKBOX *ab) {
 
 void calc_die_set(PLW *atk, PLW *def) {
     def->unk_144 = -1;
-    M2C_FIELD(def, s16 *, 0x146) = -1;
+    def->unk_146 = -1;
     def->unk_1A1 = 0;
     def->unk_004 = 1;
     def->unk_005 = 1;
@@ -1458,7 +1458,7 @@ void oshi_move(void) {
         player_work[1].unk_19B[1] = 0;
         return;
     }
-    if ((t = (u8)player_work[0].unk_1DE[2]) != 0) {
+    if ((t = (u8)player_work[0].unk_1E0) != 0) {
         if (t == 1) {
             if (player_work[0].dir == 1) {
                 oshi_check(&player_work[1], &player_work[0]);
@@ -1474,7 +1474,7 @@ void oshi_move(void) {
         oshi_check(&player_work[0], &player_work[1]);
         return;
     }
-    if ((t = (u8)player_work[1].unk_1DE[2]) != 0) {
+    if ((t = (u8)player_work[1].unk_1E0) != 0) {
         if (t == 1) {
             if (player_work[1].dir == 1) {
                 oshi_check(&player_work[1], &player_work[0]);

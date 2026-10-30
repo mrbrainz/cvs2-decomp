@@ -1,12 +1,12 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+extern struct { s32 f0; s32 f1; s32 f2; s32 f3; s32 f4; s32 f5; s32 f6; } hchar[];
 
 INCLUDE_ASM("asm/nonmatchings/select", disp_select);
 
 extern s32 top_kh;
 extern s32 gun_nkh;
-extern struct { s32 f0; s32 f1; s32 f2; s32 f3; s32 f4; s32 f5; s32 f6; } hchar[];
 M2C_UNK kouho_makedisp(s32, M2C_UNK, s32, M2C_UNK);
 extern s32 func_mode;
 extern s32 sel_job;
@@ -22,7 +22,10 @@ void current_makedisp(s32 arg0, M2C_UNK arg1, M2C_UNK arg2) {
     kouho_makedisp(arg0, arg1, var_v0, arg2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/select", first_makedisp);
+void first_makedisp(s32 arg0, s32 arg1, s32 arg2);
+void first_makedisp(s32 arg0, s32 arg1, s32 arg2) {
+    kouho_makedisp(arg0, arg1, hchar[arg0].f3, arg2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/select", unify_khmem);
 

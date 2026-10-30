@@ -70,7 +70,7 @@ void ty00_m02_00283500(PLW *wk) {
 extern void (*type01_jmp_tbl__98[])();
 void type01_move_00283560();
 void type01_move_00283560(PLW *wk) {
-    if ((u8) wk->owner->opp->unk_1A3[1] == 0) {
+    if ((u8) wk->owner->opp->unk_1A4 == 0) {
         type01_jmp_tbl__98[wk->unk_004]();
     }
 }

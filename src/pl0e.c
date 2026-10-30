@@ -419,7 +419,7 @@ void pl0e_sp001();
 void pl0e_sp001(PLW *wk) {
     if (wk->frm_02 != 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         pl_spcom_ef(wk, 0x2A, 0x4E);
     }
     pl_char_move(wk);
@@ -431,7 +431,7 @@ void pl0e_sp002(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_02 == 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 0;
+        wk->unk_1A4 = 0;
         shl_super_time_set(wk);
     }
 }
@@ -470,7 +470,7 @@ void pl0e_sp091();
 void pl0e_sp091(PLW *wk) {
     if (wk->frm_02 != 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         pl_spcom_ef(wk, 9, 0x69);
     }
     pl_char_move(wk);
@@ -481,7 +481,7 @@ void pl0e_sp092(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_02 == 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 0;
+        wk->unk_1A4 = 0;
         shl_super_time_set(wk);
     }
 }
@@ -937,7 +937,7 @@ void pl0e_sp06105(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 == 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 0;
+        wk->unk_1A4 = 0;
         super_time_set(wk);
     }
 }
@@ -982,7 +982,7 @@ void pl0e_sp07005(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 != 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         pl_spcom_ef(wk, -0x10, 0x3A);
     }
 }
@@ -992,7 +992,7 @@ void pl0e_sp07006(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 == 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 0;
+        wk->unk_1A4 = 0;
         super_time_set(wk);
     }
 }
@@ -1191,7 +1191,7 @@ void pl0e_sp0d1(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 != 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         pl_spcom_ef(wk, -0x18, 0x48);
     }
 }
@@ -1201,7 +1201,7 @@ void pl0e_sp0d2(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 == 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 0;
+        wk->unk_1A4 = 0;
         super_time_set(wk);
     }
 }
@@ -1512,7 +1512,7 @@ void pl0e_nage12(PLW *wk) {
     pl_char_move(wk);
     pl_jump_sub(temp_s1);
     if (wk->dir == 0) {
-        if ((u8) temp_s1->unk_1DE[2] == 1) {
+        if ((u8) temp_s1->unk_1E0 == 1) {
             wk->step += 1;
             wk->unk_1B1[1] = 1;
             wk->timer2 = 0xA;
@@ -1520,7 +1520,7 @@ void pl0e_nage12(PLW *wk) {
             CpSnd_cm_vo_Req(wk->opp, 5);
             catch_out(wk, 0x16);
         }
-    } else if ((u8) temp_s1->unk_1DE[2] == 2) {
+    } else if ((u8) temp_s1->unk_1E0 == 2) {
         wk->step += 1;
         wk->unk_1B1[1] = 1;
         wk->timer2 = 0xA;

@@ -81,7 +81,7 @@ void pl27_appear0(PLW *wk) {
         pl_to_normal();
         return;
     }
-    if ((u8) temp_a1->unk_1DE[3] != 1) {
+    if ((u8) temp_a1->unk_1E1[0] != 1) {
         wk->step = 4;
         wk->timer = 0x48;
         pl_char_set(wk, 0, 0x51);
@@ -259,7 +259,7 @@ void pl27_atck();
 void pl27_atck(PLW *wk) {
     if ((u8) wk->unk_1F8[0] == 0) {
         wk->unk_1B7 = 0;
-        if ((u8) wk->unk_1F8[1] == 0) {
+        if ((u8) wk->unk_1F9 == 0) {
             pl27_np_tbl__171[wk->step]();
             return;
         }
@@ -267,7 +267,7 @@ void pl27_atck(PLW *wk) {
         return;
     }
     wk->unk_1B7 = 1;
-    if ((u8) wk->unk_1F8[1] == 0) {
+    if ((u8) wk->unk_1F9 == 0) {
         pl27_sp_tbl__173[wk->step]();
         return;
     }
@@ -689,7 +689,7 @@ void pl27_sp61();
 void pl27_sp61(PLW *wk) {
     if (wk->frm_03 != 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         pl_spcom_ef(wk, 0, 0x92);
     }
     pl_char_move(wk);
@@ -702,7 +702,7 @@ void pl27_sp62(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 == 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 0;
+        wk->unk_1A4 = 0;
         super_time_set(wk);
         switch (wk->unk_142) {
         case 0:
@@ -876,7 +876,7 @@ void pl27_sp71();
 void pl27_sp71(PLW *wk) {
     if (wk->frm_03 != 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         pl_spcom_ef(wk, 0, 0x40);
     }
     pl_char_move(wk);
@@ -888,7 +888,7 @@ void pl27_sp72(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 == 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 0;
+        wk->unk_1A4 = 0;
         super_time_set(wk);
         wk->timer = 0x78;
     }
@@ -979,7 +979,7 @@ void pl27_nage1(PLW *wk) {
             ef_phit_set(wk, -0x50, 0x4C);
             return;
         }
-        wk->unk_1EE[7] = -1;
+        wk->unk_1F2[3] = -1;
         catch_out(wk, 0x21);
         temp_s0->unk_240[9] = 0;
         return;

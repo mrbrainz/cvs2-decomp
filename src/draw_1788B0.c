@@ -146,14 +146,14 @@ void draw_stage(void) {
     if (M2C_FIELD(Sys, s16 *, 0x11C) == 0) {
         var_s0 = 0;
         if (Sys->unk_03B[0xE0] == 0) {
-            if ((u8) player_work->unk_1A3[1] != 0) {
+            if ((u8) player_work->unk_1A4 != 0) {
                 if (player_work->unk_518[0x25] == 0) {
                     var_s0 = 1;
                     goto block_5;
                 }
             } else {
 block_5:
-                if ((u8) player_work[1].unk_1A3[1] != 0) {
+                if ((u8) player_work[1].unk_1A4 != 0) {
                     if (player_work[1].unk_518[0x25] == 0) {
                         var_s0 = 1;
                         goto block_8;

@@ -37,7 +37,7 @@ void plt_move(void) {
     for (i = 0; i < 2; i++) {
         wk = &player_work[i];
         plt_ctr_work[wk->unk_548 * 4 + 1] = plt_ctr_work[wk->unk_548 * 4];
-        if ((wk->unk_002 != 0) && ((u8)wk->opp->unk_1A3[1] == 0)) {
+        if ((wk->unk_002 != 0) && ((u8)wk->opp->unk_1A4 == 0)) {
             st = plt_chg_check(wk);
             if (st == 0) {
                 plt_reset(wk);

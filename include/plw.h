@@ -160,7 +160,7 @@ typedef struct PLW {
     /* 0x142 */ u8 unk_142; /* hit_check_sub: snapshotted into keep_p[3] */
     /* 0x143 */ u8 hit_parts; /* pl_ck_sub (attacker): +1 head, +2 body, +4 foot hurtbox touched */
     /* 0x144 */ s16 unk_144; /* pl_ck_sub: cleared on defender in the _isdip(0,6) debug hit; calc_main: < 0 => KO (vital? UNVERIFIED) */
-    /* 0x146 */ s8 unk_146[0x2];
+    /* 0x146 */ s16 unk_146; /* calc_die_set (0x14BCE0), pshl1d_02_int (0x2ABD60), pshl26_04_int: s16 M2C_FIELD on PLW wk; UNVERIFIED */
     /* 0x148 */ s16 unk_148; /* def_calc: max of unk_144 (vital max? guts thresholds 15%/30%) */
     /* 0x14A */ s8 unk_14A[0x1];
     /* 0x14B */ s8 unk_14B; /* dm_set_poison: set to 1 */
@@ -207,7 +207,9 @@ typedef struct PLW {
     /* 0x19E */ s8 unk_19E[0x3];
     /* 0x1A1 */ u8 unk_1A1; /* hs_timer_set: defender non-zero => hitstop at least 16 */
     /* 0x1A2 */ s8 unk_1A2; /* damage_set: non-zero => cannot guard ; dm_grd_piyo: 60 after guard crush (UNVERIFIED crush stun) */
-    /* 0x1A3 */ s8 unk_1A3[0x3];
+    /* 0x1A3 */ s8 unk_1A3[0x1];
+    /* 0x1A4 */ s8 unk_1A4; /* super freeze flag per docs/mechanics.md (sp_gauge_sub 0x271D60 skips on own/opp 0x1A4; player_move 0x193DF8 clears it for both players); 267 src uses e.g. game_move_sub (0x193D90), pl00_sp41 (0x1C4870); read as u8 in drafts; UNVERIFIED name */
+    /* 0x1A5 */ s8 unk_1A5[0x1];
     /* 0x1A6 */ s8 unk_1A6; /* damage_set: cleared at start */
     /* 0x1A7 */ s8 unk_1A7; /* damage_set: set to 120 on hit ; timer_dec_sub: guard bar regen delay (0x1A9 regen only at 0) */
     /* 0x1A8 */ s8 unk_1A8[0x1];
@@ -235,15 +237,20 @@ typedef struct PLW {
     /* 0x1D9 */ u8 unk_1D9; /* pl22_win2: index into win_chr_tbl */
     /* 0x1DA */ s8 unk_1DA[0x3];
     /* 0x1DD */ u8 unk_1DD; /* calc_main: column of atck_level_tbl (0..31) */
-    /* 0x1DE */ s8 unk_1DE[0x4];
+    /* 0x1DE */ s8 unk_1DE[0x2];
+    /* 0x1E0 */ s8 unk_1E0; /* pl02_jatck00 (0x1C9A50), pl06_sp03 (0x1D52B0) and 22 other pl* uses; drafts read it as u8; UNVERIFIED */
+    /* 0x1E1 */ s8 unk_1E1[0x1];
     /* 0x1E2 */ s16 unk_1E2; /* calc_main: gauge-like (56/112/168 thresholds) in group 0 ; = super meter (super_calc caps C168/A144/P192/S100/N216/K72, docs/mechanics.md Groove system) */
     /* 0x1E4 */ s8 unk_1E4[0x5];
     /* 0x1E9 */ s8 unk_1E9; /* calc_main: switch -1..5 (groove? UNVERIFIED) ; groove id 0 C 1 A 2 P 3 S 4 N 5 K (super_calc table index 0x1E9+1) ; super_ck/super3_ck/combo_calc super costs (docs/mechanics.md) */
     /* 0x1EA */ s8 unk_1EA[0x3];
     /* 0x1ED */ s8 unk_1ED; /* grd_enable_ck: 0 => cannot guard (auto-guard / frame attr 3) ; pl_ism_set: groove ability flag, C only (air guard, UNVERIFIED) */
-    /* 0x1EE */ s8 unk_1EE[0x9];
+    /* 0x1EE */ s8 unk_1EE[0x3];
+    /* 0x1F1 */ s8 unk_1F1; /* cmd_gc00_ck (0x1C3860): == 1 enables guard-cancel check (arg0 is PLW: pl00_special_ck 0x1C37B0 passes it as PLW*; uses dir/opp_dir); UNVERIFIED */
+    /* 0x1F2 */ s8 unk_1F2[0x5];
     /* 0x1F7 */ u8 unk_1F7; /* total_calc: both players 0 => low-vital announcer voice allowed */
-    /* 0x1F8 */ s8 unk_1F8[0x2];
+    /* 0x1F8 */ s8 unk_1F8[0x1];
+    /* 0x1F9 */ s8 unk_1F9; /* pl00_atck (0x1C3020), pl00_jatck_set (0x1C35D0) and 48 other pl* atck uses; UNVERIFIED */
     /* 0x1FA */ u8 unk_1FA; /* hit_back_sub: frames to skip moving x */
     /* 0x1FB */ u8 unk_1FB; /* damage_set: src non-zero skips the counter switch */
     /* 0x1FC */ s16 wait_timer; /* countdown (= 0xB4 = 180, 8, or pl_speech(wk, frm_03)); pl11/pl1f set it from unk_49A & 0xF; UNVERIFIED */
@@ -415,6 +422,7 @@ PLW_CHECK(PLW, unk_141, 0x141);
 PLW_CHECK(PLW, unk_142, 0x142);
 PLW_CHECK(PLW, hit_parts, 0x143);
 PLW_CHECK(PLW, unk_144, 0x144);
+PLW_CHECK(PLW, unk_146, 0x146);
 PLW_CHECK(PLW, unk_148, 0x148);
 PLW_CHECK(PLW, unk_14B, 0x14b);
 PLW_CHECK(PLW, unk_14C, 0x14c);
@@ -449,6 +457,7 @@ PLW_CHECK(PLW, unk_19A, 0x19a);
 PLW_CHECK(PLW, unk_19D, 0x19d);
 PLW_CHECK(PLW, unk_1A1, 0x1a1);
 PLW_CHECK(PLW, unk_1A2, 0x1a2);
+PLW_CHECK(PLW, unk_1A4, 0x1a4);
 PLW_CHECK(PLW, unk_1A6, 0x1a6);
 PLW_CHECK(PLW, unk_1A7, 0x1a7);
 PLW_CHECK(PLW, unk_1A9, 0x1a9);
@@ -468,10 +477,13 @@ PLW_CHECK(PLW, unk_1D3, 0x1d3);
 PLW_CHECK(PLW, unk_1D6, 0x1d6);
 PLW_CHECK(PLW, unk_1D9, 0x1d9);
 PLW_CHECK(PLW, unk_1DD, 0x1dd);
+PLW_CHECK(PLW, unk_1E0, 0x1e0);
 PLW_CHECK(PLW, unk_1E2, 0x1e2);
 PLW_CHECK(PLW, unk_1E9, 0x1e9);
 PLW_CHECK(PLW, unk_1ED, 0x1ed);
+PLW_CHECK(PLW, unk_1F1, 0x1f1);
 PLW_CHECK(PLW, unk_1F7, 0x1f7);
+PLW_CHECK(PLW, unk_1F9, 0x1f9);
 PLW_CHECK(PLW, unk_1FA, 0x1fa);
 PLW_CHECK(PLW, unk_1FB, 0x1fb);
 PLW_CHECK(PLW, wait_timer, 0x1fc);

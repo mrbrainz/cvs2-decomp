@@ -763,7 +763,7 @@ void pl2d_sp051(PLW *wk) {
     if (wk->frm_03 != 0) {
         wk->step += 1;
         wk->wait_timer = 0x32;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         pl_spcom_ef(wk, 0x1E, 0x30);
     }
     pl_char_move(wk);
@@ -777,7 +777,7 @@ void pl2d_sp052(PLW *wk) {
     wk->wait_timer = temp_v0;
     if ((s16) temp_v0 <= 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 0;
+        wk->unk_1A4 = 0;
         shl_super_time_set(wk);
         pl_char_set(wk, 2, wk->unk_142 + 0x19);
         return;
@@ -877,7 +877,7 @@ void pl2d_sp071();
 void pl2d_sp071(PLW *wk) {
     if (wk->frm_03 != 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         pl_spcom_ef(wk, -0xF, 0x36);
     }
     pl_char_move(wk);
@@ -942,7 +942,7 @@ void pl2d_sp080(PLW *wk) {
     wk->unk_240[5] = 1;
     wk->unk_3C0[0] = 1;
     wk->unk_1AF = 0;
-    if ((u8) wk->unk_1F8[1] == 0) {
+    if ((u8) wk->unk_1F9 == 0) {
         wk->vel_x = 0xB8000;
     } else {
         wk->vel_x = 0x80000;
@@ -1100,7 +1100,7 @@ void pl2d_sp0b1();
 void pl2d_sp0b1(PLW *wk) {
     if (wk->frm_03 != 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         pl_spcom_ef(wk, -0xD, 0x65);
         wk->vel_x = 0x80000;
         wk->acc_x = 0;
@@ -1113,7 +1113,7 @@ void pl2d_sp0b2();
 void pl2d_sp0b2(PLW *wk) {
     if (wk->frm_03 == 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 0;
+        wk->unk_1A4 = 0;
         super_time_set(wk);
         wk->timer2 = 0x30;
         wk->wait_timer = 4;
@@ -1141,14 +1141,14 @@ void pl2d_sp0b3(PLW *wk) {
         pl_rate_add_x();
         temp_a0 = wk->unk_022;
         if (temp_a0 == 0) {
-            if ((u8) wk->unk_1DE[2] != 1) {
+            if ((u8) wk->unk_1E0 != 1) {
                 goto block_6;
             }
             goto block_8;
         }
 block_6:
         if (temp_a0 == 1) {
-            if ((u8) wk->unk_1DE[2] == 2) {
+            if ((u8) wk->unk_1E0 == 2) {
 block_8:
                 pl2d_sp0b3_ng(wk);
                 return;
@@ -1293,7 +1293,7 @@ void pl2d_sp121(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_02 == 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         pl_spcom_ef(wk, 5, 0x3B);
         wk->timer = 0x32;
     }

@@ -210,7 +210,7 @@ void game_move_sub(void) {
         ScrollMainMove();
         camera_move(1);
         fog_move();
-        if (((u8) player_work->unk_1A3[1] | (u8) player_work[1].unk_1A3[1]) == 0) {
+        if (((u8) player_work->unk_1A4 | (u8) player_work[1].unk_1A4) == 0) {
             stage_set_move();
             Hitck_move(0x80);
             Work_move(1);
@@ -248,7 +248,7 @@ void game_round_end_ck(void) {
     s16 temp_v1;
     s16 temp_v1_2;
 
-    if ((Sys->unk_033[6] != 3) && (M2C_FIELD(Sys, s16 *, 0x11C) == 0) && (((u8) player_work->unk_1A3[1] | (u8) player_work[1].unk_1A3[1]) == 0)) {
+    if ((Sys->unk_033[6] != 3) && (M2C_FIELD(Sys, s16 *, 0x11C) == 0) && (((u8) player_work->unk_1A4 | (u8) player_work[1].unk_1A4) == 0)) {
         temp_v1 = M2C_FIELD(Sys, s16 *, 0x10E) - 1;
         M2C_FIELD(Sys, s16 *, 0x10E) = temp_v1;
         if ((s16) temp_v1 < 0) {

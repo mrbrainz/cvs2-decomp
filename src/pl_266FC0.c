@@ -683,7 +683,7 @@ void pl_mv0F1(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 != 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         wk->timer = 0x1C;
         pl_oricom_ef(wk, 0, 0x40);
         pl_sd_stop(wk);
@@ -1380,7 +1380,7 @@ void pl_dm22();
 void pl_dm21(PLW *wk);
 void pl_dm21(PLW *wk) {
     wk->unk_1D3 = 0;
-    if ((u8) wk->unk_1DE[2] != 0) {
+    if ((u8) wk->unk_1E0 != 0) {
         if (hit_back_sub(wk, 1) == 1) {
             wk->step += 1;
         }
@@ -2295,7 +2295,7 @@ s32 pl_atck_ck(PLW *arg0) {
             fa_arg0_204->v = temp_a2;
             return 1;
         }
-        if ((arg0->unk_1EE[5] == 1) && (arg0->unk_004 == 1) && (arg0->unk_005 == 0) && (arg0->unk_006 == 3) && (fa_arg0_204->v & 0x770)) {
+        if ((arg0->unk_1F2[1] == 1) && (arg0->unk_004 == 1) && (arg0->unk_005 == 0) && (arg0->unk_006 == 3) && (fa_arg0_204->v & 0x770)) {
             fa_arg0_204->v = temp_a2;
             return 1;
         }
@@ -2519,7 +2519,7 @@ void pl_delta_set(PLW *wk) {
     wk->unk_006 = 3;
     wk->step = 5;
     wk->unk_022 = 1;
-    if ((u8) wk->unk_1DE[2] == 1) {
+    if ((u8) wk->unk_1E0 == 1) {
         wk->dir = 0;
     } else {
         wk->dir = 1;
@@ -2695,7 +2695,7 @@ void pl_to_ochi(PLW *arg0) {
     arg0->unk_1AA[3] = 0;
     arg0->unk_159 = 0;
     arg0->unk_1D2 = 0;
-    arg0->unk_1A3[1] = 0;
+    arg0->unk_1A4 = 0;
     arg0->unk_196[3] = 0;
     arg0->unk_194 = 0;
     arg0->unk_153 = 0;
@@ -2756,7 +2756,7 @@ void pl_to_clr(PLW *arg0) {
     arg0->unk_159 = 0;
     arg0->unk_157 = 0;
     arg0->unk_1D2 = 0;
-    arg0->unk_1A3[1] = 0;
+    arg0->unk_1A4 = 0;
     arg0->unk_196[3] = 0;
     arg0->unk_153 = 0;
     arg0->unk_194 = 0;
@@ -2794,12 +2794,12 @@ void pl_to_clr(PLW *arg0) {
     arg0->unk_1B9[0x13] = 0;
     arg0->unk_195 = 0;
     arg0->unk_14B = 0;
-    arg0->unk_1EE[8] = 0;
+    arg0->unk_1F2[4] = 0;
     arg0->unk_1A6 = 0;
-    arg0->unk_1EE[7] = 0;
+    arg0->unk_1F2[3] = 0;
     arg0->unk_18C[1] = 0;
     M2C_FIELD(arg0, s16 *, 0x204) = 0;
-    arg0->unk_1EE[6] = 0;
+    arg0->unk_1F2[2] = 0;
     arg0->unk_1FB = 0;
     arg0->unk_240[4] = 0;
     arg0->unk_240[5] = 0;

@@ -58,7 +58,7 @@ void pl1b_win2(PLW *wk) {
 
     temp_a1 = wk->opp;
     wk->step += 1;
-    if ((u8) temp_a1->unk_1DE[3] == 1) {
+    if ((u8) temp_a1->unk_1E1[0] == 1) {
         wk->unk_1D9 = 3;
     } else if (wk->unk_1D9 == 3) {
         wk->unk_1D9 = 0;
@@ -112,7 +112,7 @@ void pl1b_appear0(PLW *wk) {
         wk->timer = 0x3E;
         return;
     }
-    if ((u8) temp_a1->unk_1DE[3] == 1) {
+    if ((u8) temp_a1->unk_1E1[0] == 1) {
         pl_char_set(wk, 0, 0x51);
         return;
     }
@@ -645,7 +645,7 @@ void pl1b_sp31();
 void pl1b_sp31(PLW *wk) {
     if (wk->frm_02 != 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         pl_spcom_ef(wk, 0x25, 0x58);
     }
     pl_char_move(wk);
@@ -656,7 +656,7 @@ void pl1b_sp32(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_02 == 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 0;
+        wk->unk_1A4 = 0;
         super_time_set(wk);
         wk->wait_timer = (s16) ((wk->unk_142 + 1) * 4);
     }
@@ -700,7 +700,7 @@ void pl1b_sp41();
 void pl1b_sp41(PLW *wk) {
     if (wk->frm_02 != 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         pl_spcom_ef(wk, 0x2D, 0x4E);
     }
     pl_char_move(wk);
@@ -711,7 +711,7 @@ void pl1b_sp42(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_02 == 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 0;
+        wk->unk_1A4 = 0;
         super_time_set(wk);
         wk->wait_timer = (s16) ((wk->unk_142 + 1) * 4);
     }
@@ -751,7 +751,7 @@ void pl1b_sp50(PLW *wk) {
     wk->unk_1AF = 0;
     wk->unk_1B7 = 0;
     provoke_gauge_up();
-    if ((u8) temp_s0->unk_1DE[3] == 0) {
+    if ((u8) temp_s0->unk_1E1[0] == 0) {
         pl_char_set(wk, 2, 0x13);
         return;
     }
@@ -819,7 +819,7 @@ void pl1b_sp72(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_02 == 0) {
         wk->step += 1;
-        wk->unk_1A3[1] = 0;
+        wk->unk_1A4 = 0;
         M2C_FIELD(wk, s16 *, 0x1E) = (s16) (wk->unk_142 + 2);
         M2C_FIELD(wk, s16 *, 0x1FC) = (s16) (((s16 *)pl1b_sp72_tbl__692)[wk->unk_142]);
         super_time_set(wk);
@@ -1020,7 +1020,7 @@ void pl1b_spa1(PLW *wk) {
     if (wk->frm_03 != 0) {
         wk->frm_03 = 0;
         wk->step += 1;
-        wk->unk_1A3[1] = 1;
+        wk->unk_1A4 = 1;
         if (wk->unk_142 == 2) {
             pl_spcom_ef(wk, 0, 0x41);
             return;

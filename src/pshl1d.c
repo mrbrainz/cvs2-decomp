@@ -119,7 +119,7 @@ void pshl1d_02_int(PLW *wk) {
         wk->vel_x = -wk->vel_x;
     }
     wk->unk_144 = (((s32 *)pshl1d_damage_tbl)[wk->unk_142]);
-    M2C_FIELD(wk, s16 *, 0x146) = (s16) wk->unk_144;
+    wk->unk_146 = (s16) wk->unk_144;
     pshl_tbl_set((s32) wk, (s32) wk->unk_142);
     wk->unk_154[0] = 0;
     wk->unk_155 = 0;
@@ -186,7 +186,7 @@ void pshl1d_04_int(PLW *wk) {
         wk->vel_x = -wk->vel_x;
     }
     wk->unk_144 = (((s32 *)pshl1d_damage_tbl)[wk->unk_142]);
-    M2C_FIELD(wk, s16 *, 0x146) = (s16) wk->unk_144;
+    wk->unk_146 = (s16) wk->unk_144;
     pshl_tbl_set((s32) wk, (wk->unk_142 + 9) & 0xFF);
     wk->unk_154[0] = 0;
     wk->unk_155 = 0;
