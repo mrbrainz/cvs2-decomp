@@ -238,6 +238,26 @@
     "description": "After a few hundred attempts, route each failure class to the cheapest model that matches it.",
     "done_when": "Routing report from attempts.jsonl; router uses it.",
     "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
+   },
+   {
+    "id": "R98",
+    "order": 85,
+    "phase": "P2",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "include/fields/PLW.txt",
+     "tools/gen_struct.py",
+     "tools/plw_fields.py",
+     "try/r67/rank3.py",
+     "try/r67/remap.py"
+    ],
+    "title": "PLW union overlays for type-conflicting offsets (0x30-0x50, 0x3C8)",
+    "description": "R97 left the most-used evidenced PLW padding offsets whose accesses disagree on type: 0x30/0x34/0x38/0x50 (f32 in many drafts and some src, s32 in other src such as dm09_akebono_set2 and continue_fade) and 0x3C8 (s32 M2C_FIELD in pl05_sp30/sp70, s16 and byte-element uses). Use the gen_struct `0xNNN+` overlay syntax (as pos_fx_x/pos_x) to declare each access type at the same offset, cite address/xref evidence per member, keep existing element/scalar uses on their current type so codegen is unchanged, and only rewrite M2C_FIELD where the member type equals the access type. Check whether f32/s32 pairs are one float field copied as raw words before naming.",
+    "done_when": "Overlay fields cite address + xref per member; ninja byte-identical and coverage OK; automatch retry-changed reported and any game MATCHes integrated with INCLUDE_ASM before/after.",
+    "note": "2026-10-30: follow-up to R97 (batch 3 +8 fields, 0 matched); ranking/remap helpers in try/r67/ are scratch and may need moving to tools/ if reused."
    }
   ],
   "completed_ids": [
