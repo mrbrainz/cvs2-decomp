@@ -86,7 +86,31 @@ void efct1f_ers(PLW *wk) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct1f", free1f_char_set);
+void free1f_char_set(PLW *wk);
+void free1f_char_set(PLW *wk) {
+    PLW *temp_a3;
+    u8 *temp_a1;
+    u8 *temp_a2;
+    u8 temp_v1;
+
+    temp_a3 = wk->owner;
+    temp_a2 = temp_a3->cd->anim;
+    temp_a1 = &temp_a2[M2C_FIELD(temp_a2, s32 *, 0xC)];
+    if (temp_a3->frame->eff_no != 0) {
+        wk->unk_002 = 1;
+        if (wk->unk_022 == (temp_v1 = temp_a3->frame->eff_no)) {
+            if (temp_a3->unk_14E == 0) {
+                ef_char_move();
+            }
+        } else {
+            wk->unk_022 = (s8) temp_v1;
+            ef_char_set(wk, temp_a1, (s32) temp_a3->frame->eff_no);
+        }
+    } else {
+        wk->unk_002 = 0;
+        wk->unk_022 = 0;
+    }
+}
 
 void efct1f_char_set(PLW *wk) {
     PLW *temp_a3;
