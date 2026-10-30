@@ -44,6 +44,8 @@ LOCAL_BACKENDS = ('local-qwen14b', 'local-qwen32b')
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
 from match_bundle import bundle, default_draft, PROMPT_CONTEXT, BundleTooLarge  # noqa: E402
+# Rich-context prompt budget in characters; CVS2_PROMPT_BUDGET overrides for experiments.
+RICH_BUDGET = int(os.environ.get('CVS2_PROMPT_BUDGET') or 8000)
 
 # Stable across calls so backends can cache it. Lessons (R12) are appended here.
 SYSTEM = """You match C to PS2 EE assembly compiled by Metrowerks MWCC 2.4.1 with -O3,p.
@@ -429,7 +431,7 @@ def _attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=Non
         if PROMPT_CONTEXT.get() == 'baseline':
             return bundle(target, path, with_score=True) if with_score else bundle(target, path)
         try:
-            return bundle(target, path, with_score=with_score, max_chars=8000-reserve, evidence=prompt_evidence)
+            return bundle(target, path, with_score=with_score, max_chars=RICH_BUDGET-reserve, evidence=prompt_evidence)
         finally:
             (scratch / 'bundle-evidence.json').write_text(json.dumps(prompt_evidence, indent=2) + '\n')
     prompt, best_score = make_bundle(current, with_score=True)
@@ -460,8 +462,8 @@ def _attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=Non
         if PHASE.get():
             PHASE.get()(dict(stage='model', attempt=i + 1, total=attempts,
                              **getattr(log, 'phase', dict(tier='unknown', model='unknown'))))
-        if PROMPT_CONTEXT.get() == 'rich' and len(prompt) > 8000:
-            raise BundleTooLarge(f'{target}: complete retry feedback exceeds 8000-character context budget')
+        if PROMPT_CONTEXT.get() == 'rich' and len(prompt) > RICH_BUDGET:
+            raise BundleTooLarge(f'{target}: complete retry feedback exceeds {RICH_BUDGET}-character context budget')
         sent_evidence = dict(prompt_evidence)
         evidence_path = None
         if sent_evidence:
