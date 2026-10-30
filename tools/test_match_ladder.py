@@ -118,5 +118,19 @@ class LadderTest(unittest.TestCase):
         self.assertEqual(rep['codex_calls'], 0)
 
 
+class CallBudgetTest(unittest.TestCase):
+    def test_counts_and_blocks(self):
+        import match_daemon as d
+        from unittest.mock import patch
+        sent = []
+        with patch.dict(d.BACKENDS, {'codex-terra-low': lambda p, s: sent.append(p) or ('x', {})}):
+            b = L.CallBudget(2)
+            call = b.wrap('codex-terra-low')
+            call('a', ''); call('b', '')
+            with self.assertRaises(d.OpenAICapBlocked):
+                call('c', '')
+        self.assertEqual((sent, b.used, b.reason), (['a', 'b'], 2, 'max-codex-calls'))
+
+
 if __name__ == '__main__':
     unittest.main()

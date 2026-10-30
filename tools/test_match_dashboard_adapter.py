@@ -194,7 +194,7 @@ class LocalRunTest(unittest.TestCase):
             child.pid = 999999
             with patch.object(adapter, 'local_targets', return_value=['hr/test']), \
                  patch('match_dashboard_cvs2.subprocess.Popen', return_value=child) as launch:
-                code, body = adapter.ladder_start(json.dumps(dict(request, codex=True, codex_usd=2)).encode())
+                code, body = adapter.ladder_start(json.dumps(dict(request, codex=True, codex_calls=20)).encode())
                 self.assertEqual((code, launch.called), (400, False))
                 self.assertEqual(adapter.ladder_start(json.dumps(request).encode())[0], 200)
                 args = launch.call_args.args[0]
@@ -202,11 +202,11 @@ class LocalRunTest(unittest.TestCase):
                 self.assertEqual(args[args.index('--tiers') + 1], '0-3')
                 self.assertEqual(adapter.ladder_start(json.dumps(request).encode())[0], 409)  # already active
                 child.poll.return_value = 0
-                self.assertEqual(adapter.ladder_start(json.dumps(dict(request, codex=True, codex_usd=2, confirm='spend')).encode())[0], 200)
+                self.assertEqual(adapter.ladder_start(json.dumps(dict(request, codex=True, codex_calls=20, confirm='spend')).encode())[0], 200)
                 args = launch.call_args.args[0]
-                self.assertEqual(args[args.index('--codex-usd') + 1], '2')
+                self.assertEqual(args[args.index('--codex-calls') + 1], '20')
                 self.assertEqual(args[args.index('--tiers') + 1], '0-5')
-                self.assertEqual(adapter.ladder_start(json.dumps(dict(request, codex=True, codex_usd=50, confirm='spend')).encode())[0], 400)
+                self.assertEqual(adapter.ladder_start(json.dumps(dict(request, codex=True, codex_calls=500, confirm='spend')).encode())[0], 400)
             context.write_text('| Match | Matching / automatch | files | somebody | claimed |\n')
             self.assertIn('somebody', adapter.ladder_status()['reason'])
 

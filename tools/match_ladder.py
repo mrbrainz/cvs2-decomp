@@ -7,7 +7,7 @@ Each target walks a fixed ladder and stops at the first MATCH:
   t2  deterministic CPU repair of the best draft (tools/match_repair.py)
   t3  time-capped permuter on the best draft (near misses only)
   gate  0 < diff <= --max-diff, not parked, best-C fingerprint not already sent
-  t4  Codex Terra/low refinement (only with --codex; per-run OpenAI dispatch cap)
+  t4  Codex Terra/low refinement (only with --codex; per-run call cap: plan-auth Codex reports no dollars)
   t5  t2 + t3 again on an improved Codex draft
 
 Thin wrapper: every tier calls the existing tool. Produces candidates only; integration stays
@@ -15,7 +15,7 @@ the locked step in docs/parallel-matching.md. Per-target state is kept in --stat
 rerun resumes after the last finished tier and never resends unchanged C to Codex. The live
 grid (targets x tiers) is written to the scratch-run manifest for the dashboard.
 
-  match_ladder.py run TARGETS.txt [--tiers 0-5] [--codex --codex-usd 2 --codex-attempts 2]
+  match_ladder.py run TARGETS.txt [--tiers 0-5] [--codex --codex-calls 20 --codex-attempts 2]
                       [--max-diff 8] [--perm-time 120] [--repair-seconds 30] [--state PATH]
   match_ladder.py report [--state PATH]
 TARGETS.txt: one TU/FN per line.
@@ -118,6 +118,25 @@ def tier_t4(target, score, draft, cfg):
 
 
 TIER_FNS = {'t0': tier_t0, 't1': tier_t1, 't2': tier_t2, 't3': tier_t3, 't4': tier_t4}
+
+
+class CallBudget:
+    """Per-run dispatch cap counted in calls. ChatGPT-plan Codex reports no dollar cost, so
+    match_daemon.OpenAIBudget would block every call; this counts dispatches instead."""
+    def __init__(self, limit):
+        self.limit, self.used, self.reason = limit, 0, None
+
+    def wrap(self, name):
+        import match_daemon as d
+        backend = d.BACKENDS[name]
+
+        def call(prompt, system):
+            if self.used >= self.limit:
+                self.reason = 'max-codex-calls'
+                raise d.OpenAICapBlocked(self.reason)
+            self.used += 1  # counted before dispatch: a failed call still counts
+            return backend(prompt, system)
+        return call
 
 
 # ---- ladder ------------------------------------------------------------------------------
@@ -265,7 +284,7 @@ def main():
     r.add_argument('targets')
     r.add_argument('--tiers', default='0-5')
     r.add_argument('--codex', action='store_true', help='allow t4 Codex Terra/low calls (spends money)')
-    r.add_argument('--codex-usd', type=float, default=2.0, help='per-run OpenAI dispatch cap')
+    r.add_argument('--codex-calls', type=int, default=20, help='per-run Codex call cap (dispatches, not dollars)')
     r.add_argument('--codex-attempts', type=int, default=2)
     r.add_argument('--max-diff', type=int, default=8)
     r.add_argument('--perm-time', type=int, default=120)
@@ -284,7 +303,7 @@ def main():
     state_path = Path(a.state)
     cfg = dict(tiers=parse_tiers(a.tiers), codex=a.codex, codex_attempts=a.codex_attempts, max_diff=a.max_diff,
                perm_time=a.perm_time, repair_seconds=a.repair_seconds, state=state_path,
-               out=state_path.parent, budget=d.OpenAIBudget(a.codex_usd) if a.codex else None)
+               out=state_path.parent, budget=CallBudget(a.codex_calls) if a.codex else None)
     parked = d.parked_targets(m.default_queue() / 'attempts.jsonl')
     with scratch_runs.scope('ladder', repo=ROOT) as run_dir:
         def manifest(rows):

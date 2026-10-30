@@ -761,11 +761,11 @@ class Cvs2Adapter:
                 if state['active'] or state['reason']:
                     return 409, dict(error=state['reason'] or 'A ladder run is already active.')
                 codex = data.get('codex') is True
-                usd = data.get('codex_usd', 2)
+                calls = data.get('codex_calls', 20)
                 if codex and data.get('confirm') != 'spend':
                     return 400, dict(error='Codex tier needs the spend confirmation.')
-                if codex and (type(usd) not in (int, float) or not 0 < usd <= 20):
-                    raise ValueError('Codex cap must be $0-20.')
+                if codex and (type(calls) is not int or not 1 <= calls <= 100):
+                    raise ValueError('Codex call cap must be 1-100.')
                 perm, max_diff = data.get('perm_time', 120), data.get('max_diff', 8)
                 if type(perm) is not int or not 0 <= perm <= 900 or type(max_diff) is not int or not 1 <= max_diff <= 40:
                     raise ValueError('Permuter 0-900 s, gate diff 1-40.')
@@ -773,13 +773,13 @@ class Cvs2Adapter:
                 folder = self.root / 'try/ladder/dashboard' / secrets.token_hex(8)
                 folder.mkdir(parents=True)
                 (folder / 'targets.txt').write_text('\n'.join(targets) + '\n')
-                settings = dict(codex=codex, codex_usd=usd if codex else None, perm_time=perm, max_diff=max_diff,
+                settings = dict(codex=codex, codex_calls=calls if codex else None, perm_time=perm, max_diff=max_diff,
                                 targets=len(targets), started=match_local.now())
                 match_local.save(folder / 'settings.json', settings)
                 args = ['python3', 'tools/match_ladder.py', 'run', str(folder / 'targets.txt'), '--state', str(folder / 'state.json'),
                         '--perm-time', str(perm), '--max-diff', str(max_diff), '--tiers', '0-5' if codex else '0-3']
                 if codex:
-                    args += ['--codex', '--codex-usd', str(usd)]
+                    args += ['--codex', '--codex-calls', str(calls)]
                 with (folder / 'ladder.log').open('w') as log:
                     self.ladder_child = subprocess.Popen(args, cwd=self.root, stdin=subprocess.DEVNULL, stdout=log,
                                                          stderr=log, start_new_session=True)
