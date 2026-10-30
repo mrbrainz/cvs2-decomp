@@ -1090,6 +1090,25 @@
   "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs. 2026-10-29: Offline prototype complete: reuses R21 prefix factoring and production Codex adapter; per-target JSON validation/authority/scratch/feedback/attempt limits, request-level accounting, existing R20 integration untouched. R56 remains open/unverified; no bypass. 170 relevant offline tests pass. Frozen try/r59_related_benchmark_v2: pl01/cmd_abise_ck and cmd_sippu_ck, seed diffs 19/21, gpt-6.1-sol low, initial feedback plus up to 2 attempts per target/arm. Proposed <=6 CLI launches (4 singles +2 batches), 180s each; scratch scoring only. No inference calls performed; awaiting explicit bounded allowance. Integrated efficiency will remain unmeasured under the proposed no-integration scope. 2026-10-29 approved live pilot complete: exactly 6 launches, no tools/retries/integration or queue/source edits. Singles: 4 requests, 70900 input/52736 cache/18164 excluding reads, 2182 output, 57.300s CLI, 1/2 function MATCH (abise). Batch: 2 requests, 37039/26368/10671, 1849 output, 42.972s, 0/2 MATCH. Input fell 47.76%, excluding reads 41.25%, but tokens per batch match undefined. Final scores singles 0/4 versus batch 19/4; batch abise replies failed compilation due missing declarations after function-pointer casts. Each target consumed 2 attempts per arm. Effective model not emitted; pinned requested model recorded. Integrated efficiency unmeasured under approved scratch-only scope. Decision: retain separate production requests; no batching rollout. Evidence try/r59_related_benchmark_v2/live/report.json and guide; 170 preparation tests pass, backlog/diff checks pass. Allowance consumed."
  },
  {
+  "id": "R66",
+  "order": 61,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R64"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/parallel-matching.md",
+   "tools/matching.py"
+  ],
+  "title": "Family-ordered daemon campaign (cheap tier -> strong tier)",
+  "description": "After systemic fixes from R64, run bounded daemon campaigns ordered by function family and size with R21 family context, R16 stop conditions and R17 gate. Needs explicit user spend/call budget.",
+  "done_when": "Approved bounded run completes; matches/$ and matches/token reported per tier; INCLUDE_ASM drops.",
+  "note": "2026-10-30 Claude Opus 5.5: user-approved budget 40 cheap + 20 strong calls. Targets: 25 fresh game functions with a matched exact twin (match_twins scan, <=100 insns, library/blocked/R68 near misses excluded), at most 3 per twin family (9 families: com_screw cmd_*_ck, pls*_move, cmd_senpu_ck, cmd_warp/ashura, pshl*_die0, efct*_char_set, ...), rich prompt context, permuter off. Cheap tier codex-terra-low (2 attempts/target): 39 calls, 721,787 input / 12,258 output tokens, plan-auth cost unknown; 20 integrated, 4 submitted non-MATCH, pls2f/pls2f_move standalone MATCH rejected in TU. Strong tier claude-opus-5-5-low on the 5 leftovers (4 attempts): 16 calls, 74,984/11,201 tokens, $0.74; +1 (pl0a/cmd_warp_CR_ck); com_senpu 5, cmd_kototuki_ck_0022E930 19, cmd_senpu_ck_001EF3B0 27 unchanged. Total +21 (6407 -> 6386 INCLUDE_ASM), 0.38 matches/call overall (cheap 0.51, strong 0.06); daemon commits gated, final ninja/check.py byte-identical and coverage OK. ~209 more exact-twin targets remain in try/r66/cands.json."
+ },
+ {
   "id": "R62",
   "order": 63,
   "phase": "P6",

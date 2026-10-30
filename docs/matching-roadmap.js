@@ -89,25 +89,6 @@
     "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs. 2026-10-29: Offline API adapter and paired harness ready. Explicit gpt-6.1-sol/low; no tools/history/CLI instructions; token-count-before-generation, Decimal reservations, output/call caps, cache-write-aware usage pricing, no retries, fail closed on unknown billing/model/tier. R18-compatible factory; production registry unchanged. Frozen try/r60_api_benchmark uses abise/sippu seeds at diff 19/21, up to 2 attempts/target/arm: <=4 API generations +4 count requests +4 CLI launches. Proposed $0.30 API allowance (worst-case generation reservation $0.26384), input<=10000/output<=4096. 110 relevant offline tests pass. No OPENAI_API_KEY configured; no network/model calls performed. Awaiting credentials and explicit bounded dollar/call approval; API invoice, integrated efficiency and live adoption remain unverified. 2026-10-29: PARKED by user: no separate API spend wanted. No API requests or charges occurred. Retain unused offline prototype; do not request credentials, launch the API comparison or resume API work unless user explicitly revisits this decision."
    },
    {
-    "id": "R66",
-    "order": 61,
-    "phase": "P2",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "R64"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/parallel-matching.md",
-     "tools/matching.py"
-    ],
-    "title": "Family-ordered daemon campaign (cheap tier -> strong tier)",
-    "description": "After systemic fixes from R64, run bounded daemon campaigns ordered by function family and size with R21 family context, R16 stop conditions and R17 gate. Needs explicit user spend/call budget.",
-    "done_when": "Approved bounded run completes; matches/$ and matches/token reported per tier; INCLUDE_ASM drops.",
-    "note": "2026-10-29 s97: added from decomp next-steps options review."
-   },
-   {
     "id": "R61",
     "order": 62,
     "phase": "P2",
@@ -321,6 +302,7 @@
    "R63",
    "R64",
    "R65",
+   "R66",
    "R67",
    "R70",
    "R71",
