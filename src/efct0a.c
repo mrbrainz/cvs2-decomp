@@ -24,7 +24,27 @@ s32 efct0a_set(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/efct0a", efct0a_move);
 
-INCLUDE_ASM("asm/nonmatchings/efct0a", efct0a_int);
+void efct0a_int(PLW *wk);
+void efct0a_int(PLW *wk) {
+    typedef struct { float x, y, z; } EffectPosition;
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    efct0a_char_set(wk);
+    *(EffectPosition *)((char *)wk + 0x3C) = *(EffectPosition *)((char *)temp_s0 + 0x3C);
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
 void efct0a_mov(PLW *wk);
 void efct0a_mov(PLW *wk) {
