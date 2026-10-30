@@ -436,7 +436,7 @@ s32 cmd_warp_CL_ck(s32 arg0);
 s32 cmd_warp_CR_ck(s32);
 s32 cmd_warp_LL_ck(s32 arg0);
 s32 cmd_warp_RR_ck(s32 arg0);
-s32 cmd_wnee(s32);
+s32 cmd_wnee(s32 arg0);
 void pl0a_special_ck();
 void pl0a_special_ck(s32 arg0) {
     if ((cmd_psyco(arg0) == 0) && (cmd_night(arg0) == 0) && (cmd_warp_LL_ck(arg0) == 0) && (cmd_warp_CL_ck(arg0) == 0) && (cmd_warp_CR_ck(arg0) == 0) && (cmd_warp_RR_ck(arg0) == 0) && (cmd_psy_hand(arg0) == 0) && (cmd_devil(arg0) == 0) && (cmd_press(arg0) == 0) && (cmd_crush(arg0) == 0) && (cmd_wnee(arg0) == 0) && (cmd_provoke(arg0) == 0)) {
@@ -588,7 +588,23 @@ INCLUDE_ASM("asm/nonmatchings/pl0a", cmd_devil);
 
 INCLUDE_ASM("asm/nonmatchings/pl0a", cmd_press);
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", cmd_wnee);
+extern s32 chg_46k_check();
+s32 cmd_wnee(s32 arg0) {
+    s32 temp_s0;
+
+    temp_s0 = arg0 + 0x2C0;
+    if (chg_46k_check(arg0, temp_s0) == 1) {
+        if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 0;
+            M2C_FIELD(arg0, u8 *, 0xA4) = M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, u8 *, 0x1AF) = 1;
+            pl_sp_kick(arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 cmd_start_check();
 s32 cmd_provoke(s32 arg0) {
