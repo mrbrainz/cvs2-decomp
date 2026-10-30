@@ -200,6 +200,26 @@
     "description": "0x3C8-0x3CD is used differently per character: pl05_sp30/sp70 and pl20_sp80 s32 at 0x3C8, pl0b appear/spe bytes at 0x3C8/0x3CA, pl0c_sp30/appear s16 at 0x3C8/0x3CA, pl2f_catch_rate/sp004 s32 at 0x3CC, pl1e nage_* bytes at 0x3CD, overlapping existing u8 unk_3C4/3C7/3C9 table indexes. Decide a representation (gen_struct support for a per-character union, or named overlay members per character family) that keeps every existing access type so codegen is unchanged, then add evidence per member.",
     "done_when": "Representation chosen and documented; ninja byte-identical and coverage OK; retry-changed reported; any game MATCHes integrated.",
     "note": "2026-10-30: split from R98."
+   },
+   {
+    "id": "R100",
+    "order": 87,
+    "phase": "P2",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "try/r66/cheap2.log",
+     "try/r66/cheap3.log",
+     "try/r66/cheap4.log",
+     "tools/tucmp.py",
+     "tools/match_twins.py"
+    ],
+    "title": "Command-check twins stuck at 5 or 19 diffs: find the shared cause",
+    "description": "Twin batches 2-4 (Codex Terra/low) left command-check functions at exactly 5 diffs (pl2f/cmd_delta_air_ck, pl2f/cmd_patriot_ck, pl11/cmd_oniyaki_ck, pl27/cmd_funsai_ck, pl0f/com_hadou, pl11/cmd_yamibarai_ck, pl07/cmd_vroll_ck, pl08/com_scarlet, pl23/cmd_kaiten_ck) or exactly 19 (pl02/com_hyaku, pl0d/cmd_syoryu_ck_001EF100, pl1f/cmd_oniyaki_ck_0022E9C0, pl21/cmd_syoryu_ck_00233E60, pl1f/cmd_yamibarai_ck_0022EA50). Identical counts across families suggest one systematic difference per group (e.g. caller argument/ABI, a TU-local static or prototype, a table symbol type). Diff one retained draft per group against its matched twin, fix by hand or extend the twin transfer, then apply to the rest.",
+    "done_when": "Cause identified with evidence for each group; fixed drafts pass tucmp and full-ELF byte equality; matches integrated with INCLUDE_ASM before/after.",
+    "note": "2026-10-30: found across approved twin batches 2-4."
    }
   ],
   "completed_ids": [
