@@ -4,7 +4,7 @@
  "name": "Matching roadmap",
  "data": {
   "title": "Matching roadmap",
-  "updated": "2026-10-29",
+  "updated": "2026-10-30",
   "baseline": "6,561 INCLUDE_ASM of 11,889",
   "sizes": {
    "XS": "under 1 hour",
@@ -258,6 +258,148 @@
     "description": "Remaining R78 targets: cs_2DACE0/CS_PauseMove040, em_184520/read012, ge/restore_groove_work2. Use retained queue manifests and s107 hypothesis logs; reconstruct caller ABI before integration. read012 and restore_groove_work2 retain v0/v1 constant differences; CS_PauseMove040 retains mask register/order differences plus a no-argument TU caller. No new inference/API spending, library work or broad permutation authorized.",
     "done_when": "Focused compiler/source evidence resolves or explains remaining differences; any integrations pass full-TU rescoring, executable byte equality and coverage.",
     "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started."
+   },
+   {
+    "id": "R86",
+    "order": 86,
+    "phase": "P1",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_daemon.py",
+     "tools/match_results.py",
+     "tools/match_runs.py",
+     "try/matching/attempts.jsonl"
+    ],
+    "title": "Local Qwen: freeze a baseline and measure useful progress",
+    "description": "Create a reproducible comparison harness from the 2026-10-30 session 246aa9f1ab324701a5db719ecb0e4568 (100 targets, 199 calls, one integrated match). Freeze source revision, input hashes and exact seed drafts before any replay; report missing evidence instead of substituting current drafts. Include successes, near misses and difficult targets, with selection disclosed. Distinguish per-proposal score from retained best score; unchanged scores do not prove duplicate C. Attribute CPU-only and model-assisted matches separately. Prepare offline; a live comparison needs an explicit bounded local target/call/time allowance.",
+    "done_when": "Offline fixtures reproduce session target/call/integrated totals; report separates exact function matches, integrated matches, strict improvements, unchanged/worse scores, compile failures, rejected replies, errors and skipped targets. Paired arms use identical frozen inputs and disclose model/options/context changes, calls, tokens, compiler time and wall time; no live calls merely to complete preparation.",
+    "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
+    "note": "Proposal only; no implementation, model calls, model downloads or matching campaign started."
+   },
+   {
+    "id": "R87",
+    "order": 87,
+    "phase": "P3",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "R04",
+     "R25"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_bundle.py",
+     "tools/automatch.py",
+     "tools/match_twins.py",
+     "tools/test_automatch.py",
+     "docs/matching-lessons.md"
+    ],
+    "title": "Local Qwen: supply verified ABI and complete family context",
+    "description": "Extend the existing bundle, which already includes self-contained externs and matched exact twins/look-alikes, with relevant authoritative callee declarations, narrow argument types, relevant struct definitions and a bounded matched family example when available. Reuse existing declaration/twin discovery. Cite source paths/symbols; expose conflicts or unknown signatures rather than inventing prototypes. Prioritize complete target asm, draft and compiler diff; optional evidence must fit an explicit context budget. Replace silent partial asm/example slicing with an explicit eligibility/fallback reason. Keep the richer bundle opt-in until measured.",
+    "done_when": "Fixtures cover ef_gr_set three-argument evidence, narrow signed/unsigned types, conflicting declarations, absent examples and oversized functions. No partial function example or silent required-evidence truncation; bundle records evidence provenance and omission reasons. Existing bundle consumers remain compatible; paired harness can select baseline/richer context without editing source or headers.",
+    "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
+    "note": "Proposal only; no implementation, model calls, model downloads or matching campaign started."
+   },
+   {
+    "id": "R88",
+    "order": 88,
+    "phase": "P3",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "R16"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_daemon.py",
+     "tools/test_match_daemon.py",
+     "tools/match_bundle.py",
+     "docs/parallel-matching.md"
+    ],
+    "title": "Local Qwen: retry on progress and avoid repeated proposals",
+    "description": "Add an opt-in per-target policy: one initial proposal, additional calls only after strict retained-best improvement or one concrete new evidence-backed repair hypothesis, within hard attempts/call/time caps. Preserve current best-draft feedback; detect repeated normalized candidate C separately from unchanged scores. Log retry/stop reasons and park without re-asking unchanged inputs on a later click unless source, seed, context/policy version or explicit retry reason changes. Reuse existing stop/parking facilities; apply this policy only to the local preset initially.",
+    "done_when": "Fake-backend tests cover improved/unchanged/worse/compile-failed/duplicate replies, retry hypothesis allowance, global and per-target cap precedence, and interruption. No non-improving loop or silent re-dispatch of a parked fingerprint; best candidate retained; explicit retry is bounded and auditable. Baseline policy stays available for paired comparison.",
+    "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
+    "note": "Proposal only; no implementation, model calls, model downloads or matching campaign started."
+   },
+   {
+    "id": "R89",
+    "order": 89,
+    "phase": "P3",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "R09",
+     "R62"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_daemon.py",
+     "tools/automatch_variants.py",
+     "tools/permute_batch.py",
+     "tools/match_worker.py",
+     "tools/tucmp.py",
+     "docs/matching-near-miss.md"
+    ],
+    "title": "Local Qwen: repair the retained best near miss with bounded CPU variants",
+    "description": "Fix the gap where the deferred CPU pass restarts from the CPU draft instead of the best model/queue draft. Accept an explicit retained-best input and preserve every strict improvement, including nonzero results. Classify near misses using instruction-count-normalized similarity plus diff evidence, not raw diff alone; run only applicable existing ABI, signedness, branch-shape or allocation variants. Reuse existing variant/permuter tools with per-target and whole-run CPU limits; no blind broad sweep (R68 pilot yielded zero hits). ABI repairs need authoritative declarations/caller evidence; shared-header changes remain coordinator work. R68 remains the separate manual campaign.",
+    "done_when": "Tests prove the deferred stage receives the actual best draft and cannot regress it; nonzero improvements survive submission; zero-score candidates still pass normal worker/TU/integration gates. Missing or ambiguous ABI evidence parks with a reason. Caps/stop work during CPU work; report variant attempts, before/after scores, timing and attribution. Scratch fixtures cover retained Qwen near misses without new inference.",
+    "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
+    "note": "Proposal only; no implementation, model calls, model downloads or matching campaign started."
+   },
+   {
+    "id": "R90",
+    "order": 90,
+    "phase": "P8",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "R85",
+     "R87",
+     "R88",
+     "R89"
+    ],
+    "row": "Live dashboard + Matching / automatch",
+    "read": [
+     "tools/match_dashboard_cvs2.py",
+     "tools/match_dashboard.py",
+     "docs/matching-dashboard.html",
+     "docs/matching-dashboard.md",
+     "tools/match_daemon.py",
+     "tools/matching.py"
+    ],
+    "title": "Dashboard: one-click local match pipeline",
+    "description": "Add an opt-in Local smart pass preset: select eligible game targets, prepare missing fresh seeds, run existing cheap preflight, dispatch local Qwen with richer context/progress retries, repair retained near misses, and submit/integrate through current gates. One Run starts all stages within displayed target/model-call/elapsed/CPU limits. Prefer fresh or changed inputs and exclude unchanged parked fingerprints; preserve Near/Value/TU choices. Show the resolved plan and limits beside Run; advanced controls retain the baseline mode. Model remains installed local 14B, concurrency one, no cloud fallback. Reuse owner/token/lock/eligibility/stop behavior and explicit commit checkbox; seeding or launch failures must not reset to misleading Ready.",
+    "done_when": "Page acceptance with fake backend covers unseeded-to-finished in one click, CPU-only hit, progress retry, retained-best repair, no-match parking, budget stop, launch error and restart/stop cleanup. No foreign/blocked/library claims or unrequested commits; normal TU/full executable byte equality/coverage gates remain mandatory for integration. Document preset defaults and full plan/skip reasons; no live campaign needed for implementation acceptance.",
+    "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
+    "note": "Proposal only; no implementation, model calls, model downloads or matching campaign started."
+   },
+   {
+    "id": "R91",
+    "order": 91,
+    "phase": "P8",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "R86",
+     "R90"
+    ],
+    "row": "Live dashboard + Matching / automatch",
+    "read": [
+     "tools/match_dashboard_cvs2.py",
+     "tools/match_runs.py",
+     "tools/match_results.py",
+     "docs/matching-dashboard.html",
+     "docs/matching-dashboard.md"
+    ],
+    "title": "Dashboard: explain local yield and validate the smart preset",
+    "description": "Show a durable per-run funnel: selected/seeded/skipped, CPU matches, model calls and strict improvements, repair matches, exact candidates, integrations, parked targets and failures. Persist the run summary across dashboard restarts and do not infer totals from the last 64 KiB of daemon output. Show closest retained candidates with provenance and specific stop reasons. Use R86 for a frozen baseline-versus-smart paired comparison under an explicitly approved local target/call/time cap; compare integrated matches/hour and calls/match as well as hit rate, without counting easier selection as solver improvement.",
+    "done_when": "Fixtures reconcile dashboard totals with authoritative run-scoped records for >64 KiB logs, interrupted and resumed runs, CPU-only results and integration failures. Report identifies each arm's model/policy/options, identical inputs, actual budgets and limitations. Smart remains opt-in if comparison is unrun or inconclusive; a recommendation to promote defaults requires measured evidence. No cloud spending or model installation implied.",
+    "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
+    "note": "Proposal only; no implementation, model calls, model downloads or matching campaign started."
    }
   ],
   "completed_ids": [
