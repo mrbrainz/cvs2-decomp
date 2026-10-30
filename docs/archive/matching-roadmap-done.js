@@ -1730,6 +1730,30 @@
   "note": "2026-10-30 Codex: deferred CPU pass now takes explicit retained model/queue best, accepts every strict improvement, and retains nonzero results through worker submission. New match_repair uses >=0.95 normalized similarity + diff classes to select existing transforms, with evidence-gated missing-zero ABI repair and review parking. Hard per-target/shared-run subprocess wall caps, variant cap, SIGINT/until process-group cleanup, atomic progress reports and cpu-repair attribution. Legacy CPU-only/permute-first path unchanged; no broad sweep. 16 repair +86 daemon +15 bundle +7 isolation-contract tests pass (124); two retained Qwen misses safely unchanged/reviewed; scratch replay of known pl1d_sp02 missing-zero case diff 1 -> MATCH (already integrated, no new match). ninja up-to-date, byte equality, coverage and backlog/diff checks pass. No inference, queue/game-source/header changes; 6411 unchanged."
  },
  {
+  "id": "R102",
+  "order": 89,
+  "phase": "P2",
+  "size": "L",
+  "status": "Done",
+  "depends": [
+   "R101"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/automatch.py",
+   "tools/match_twin_repair.py",
+   "tools/match_repair.py",
+   "tools/permute_batch.py",
+   "tools/match_daemon.py",
+   "tools/match_results.py",
+   "docs/parallel-matching.md"
+  ],
+  "title": "CPU-first matching ladder with gated Codex Terra refinement",
+  "description": "One orchestrator (e.g. tools/match_ladder.py run --queue Q --tiers 0-5 --codex-budget N) that drives each target down a fixed ladder of existing tools and stops at the first MATCH: T0 m2c draft + automatch variants; T1 twin-shape repair (R101); T2 deterministic fixes (fix_call_args, fix_uninit_args, plw_type, match_repair); T3 time-capped permuter on the retained best draft; gate (diff <= N, compiles, not parked, C fingerprint changed); T4 Codex Terra/low refinement from best draft + diff + family context (R21/R87) under R18 dispatch cap and R17 5-hour gate; T5 re-run T2/T3 on Codex output. Per-target state in the attempt log (tier reached, best diff, best-C fingerprint, park reason, cost) so reruns resume and never resend unchanged C to Codex (R88 parking). Thin wrapper only: no reimplementation of tier tools. Produces candidates; integration stays the existing locked step (full-ELF byte equality, coverage, INCLUDE_ASM must not rise). CPU tiers run without approval; T4 needs explicit opt-in per run (CLI flag / separate dashboard approval).",
+  "done_when": "Orchestrator + tests (fake tier tools, resume, gate, budget stop, no-Codex-without-opt-in); CPU-only dry run over a seeded queue reports per-tier yield with 0 model calls; per-run report (matches and calls per tier); dashboard CPU-only button and separate Codex approval; one approved small T4 run compared against plain twin batches for calls/match.",
+  "note": "2026-10-30: designed in chat after Qwen experiments (R86-R95) gave ~0 model matches; local model replaced by CPU-only tiers, Codex Terra kept for gated refinement. 2026-10-30 (Opus 5.5): orchestrator + 9 tests (59942c9); CPU-only dry run 5 targets t0-t3 0 matches 0 calls. Dashboard grid, CPU-only button and Codex spend approval done (115c586). Codex cap is calls, not dollars (6725e01). Done 2026-10-30: approved 20-call run, 10 near misses, 15 calls, +3 integrated (9f53de8, 6138 -> 6135); 5 calls/match vs ~2.2 for twin batches; CPU tiers t1-t3/t5 0/10 on these leftovers."
+ },
+ {
   "id": "R90",
   "order": 90,
   "phase": "P8",
