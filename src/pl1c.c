@@ -310,18 +310,81 @@ void pl1c_sit_k00(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_jatck_set);
+void pl1c_jatck_set(PLW *wk);
+void pl1c_jatck_set(PLW *wk) {
+    u8 temp_a1;
+    u8 temp_a1_2;
+    u8 temp_a1_3;
+    u8 temp_a1_4;
+
+    wk->step = 3;
+    if (wk->unk_022 == 0) {
+        if ((u8) wk->unk_1F9 == 0) {
+            temp_a1 = wk->unk_142;
+            switch (temp_a1) {
+            case 0:
+                pl_atck_nml(wk, 0x12);
+                break;
+            case 1:
+                pl_atck_nml(wk, 0x13);
+                break;
+            case 2:
+                pl_atck_nml(wk, 0x14);
+                break;
+            }
+        } else {
+            temp_a1_2 = wk->unk_142;
+            switch (temp_a1_2) {
+            case 0:
+                pl_atck_nml(wk, 0x15);
+                break;
+            case 1:
+                pl_atck_nml(wk, 0x16);
+                break;
+            case 2:
+                pl_atck_nml(wk, 0x17);
+                break;
+            }
+        }
+    } else if ((u8) wk->unk_1F9 == 0) {
+        temp_a1_3 = wk->unk_142;
+        switch (temp_a1_3) {
+        case 0:
+            pl_atck_nml(wk, 0x18);
+            break;
+        case 1:
+            pl_atck_nml(wk, 0x19);
+            break;
+        case 2:
+            pl_atck_nml(wk, 0x1A);
+            break;
+        }
+    } else {
+        temp_a1_4 = wk->unk_142;
+        switch (temp_a1_4) {
+        case 0:
+            pl_atck_nml(wk, 0x1B);
+            break;
+        case 1:
+            pl_atck_nml(wk, 0x1C);
+            break;
+        case 2:
+            pl_atck_nml(wk, 0x1D);
+            break;
+        }
+    }
+}
 
 s32 cmd_gc1c_ck();
 s32 com_sp_haou_ck_00224890(s32 arg0);
 s32 com_sp_hien_k_ck(PLW *arg0);
 s32 com_sp_hien_p_ck(s32 arg0);
-s32 com_sp_hyaku_ck(s32);
+s32 com_sp_hyaku_ck(s32 arg0);
 s32 com_sp_koou_ck(s32 arg0);
 s32 com_sp_kuuga_ck(s32);
 s32 com_sp_provoke_ck_00224820(s32);
-s32 com_sp_raiou_ck(s32);
-s32 com_sp_saiha_ck(s32);
+s32 com_sp_raiou_ck(s32 arg0);
+s32 com_sp_saiha_ck(s32 arg0);
 s32 com_sp_ukuuga_ck(s32);
 void pl1c_special_ck();
 void pl1c_special_ck(s32 arg0) {
@@ -349,7 +412,21 @@ s32 cmd_gc1c_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1c", com_sp_hyaku_ck);
+s32 com_sp_hyaku_ck(s32 arg0) {
+    void *temp_s0;
+
+    temp_s0 = (void *)(arg0 + 0x2D8);
+    if (cmd_63214k_check((PLW *)arg0, temp_s0) == 1 &&
+        pl_sp_ok_ck((PLW *)arg0) == 1) {
+        pl_special_set((PLW *)arg0);
+        M2C_FIELD(arg0, s16 *, 0x200) = 0x3;
+        M2C_FIELD(arg0, u8 *, 0xA4) = M2C_FIELD(arg0, u8 *, 0x1B6);
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+        pl_sp_kick((PLW *)arg0, temp_s0);
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1c", com_sp_ukuuga_ck);
 
@@ -372,9 +449,39 @@ s32 com_sp_koou_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1c", com_sp_raiou_ck);
+s32 com_sp_raiou_ck(s32 arg0) {
+    void *temp_s0;
 
-INCLUDE_ASM("asm/nonmatchings/pl1c", com_sp_saiha_ck);
+    temp_s0 = (void *)(arg0 + 0x2C0);
+    if (cmd_236k_check((PLW *)arg0, temp_s0) == 1) {
+        if ((M2C_FIELD(arg0, u8 *, 0x1D6) == 0) &&
+            (pl_sp_ok_ck((PLW *)arg0) == 1)) {
+            pl_special_set((PLW *)arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 0;
+            M2C_FIELD(arg0, u8 *, 0xA4) = M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            pl_sp_kick((PLW *)arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+s32 com_sp_saiha_ck(s32 arg0) {
+    void *temp_s0;
+
+    temp_s0 = (void *)(arg0 + 0x2D0);
+    if (cmd_214p_check((PLW *)arg0, temp_s0) == 1 &&
+        pl_sp_ok_ck((PLW *)arg0) == 1) {
+        pl_special_set((PLW *)arg0);
+        M2C_FIELD(arg0, s16 *, 0x200) = 0x2;
+        M2C_FIELD(arg0, u8 *, 0xA4) = M2C_FIELD(arg0, u8 *, 0x1B6);
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+        pl_sp_punch((PLW *)arg0, temp_s0);
+        return 1;
+    }
+    return 0;
+}
 
 s32 cmd_start_check();
 s32 com_sp_provoke_ck_00224820(s32 arg0) {

@@ -288,17 +288,17 @@ void pl0f_jatck01(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_jatck_set);
 
 s32 cmd_gc0f_ck();
-s32 com_ashura0(s32);
+s32 com_ashura0(s32 arg0);
 s32 com_ashura0_n(s32);
 s32 com_ashura1(s32);
 s32 com_ashura1_n(s32);
 s32 com_ex_hadou(s32);
-s32 com_fire_hadou(s32);
+s32 com_fire_hadou(s32 arg0);
 s32 com_hadou(s32 arg0);
 s32 com_jp_senpu(s32);
 s32 com_pleasure(s32 arg0);
 s32 com_provoke_001F82A0(s32);
-s32 com_senpu(s32);
+s32 com_senpu(s32 arg0);
 s32 com_sp_hadou(s32 arg0);
 s32 com_sp_syoryu(s32 arg0);
 s32 com_syoryu(s32 arg0);
@@ -407,7 +407,28 @@ s32 com_syoryu(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", com_ashura0);
+s32 com_ashura0(s32 arg0) {
+    void *temp_s0;
+
+    temp_s0 = (void *)(arg0 + 0x320);
+    if (cmd_623p_check((PLW *)arg0, temp_s0) == 1) {
+        if (cmd_PP_check((PLW *)arg0) != 1) {
+            return 0;
+        }
+        if (pl_sp_ok_ck((PLW *)arg0) == 1) {
+            pl_special_set((PLW *)arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 12;
+            M2C_FIELD(arg0, u8 *, 0xA4) = M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x22) = M2C_FIELD(arg0, s8 *, 0xA4);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+            pl_sp_punch((PLW *)arg0, temp_s0);
+            M2C_FIELD(arg0, s8 *, 0x1F9) = 0;
+            M2C_FIELD(arg0, s8 *, 0x142) = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0f", com_ashura0_n);
 
@@ -415,7 +436,24 @@ INCLUDE_ASM("asm/nonmatchings/pl0f", com_ashura1);
 
 INCLUDE_ASM("asm/nonmatchings/pl0f", com_ashura1_n);
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", com_fire_hadou);
+s32 com_fire_hadou(s32 arg0) {
+    s32 uninit_v0;
+    s32 temp_s0;
+
+    temp_s0 = arg0 + 0x308;
+    uninit_v0 = cmd_41236p_check(arg0, temp_s0);
+    if (uninit_v0 == 1) {
+        if ((M2C_FIELD(arg0, u8 *, 0x1D6) == 0) && (pl_sp_ok_ck(arg0) == 1)) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 9;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            pl_sp_punch(arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 com_hadou(s32 arg0) {
     s32 *temp_s0;
@@ -437,7 +475,30 @@ s32 com_hadou(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl0f", com_jp_senpu);
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", com_senpu);
+s32 com_senpu(s32 arg0) {
+    s32 temp_s1;
+
+    temp_s1 = arg0 + 0x2D0;
+    if (cmd_214k_check(arg0, temp_s1) == 1) {
+        if (M2C_FIELD(arg0, s8 *, 0x157) == 0) {
+            if (pl_sp_ok_ck(arg0) == 1) {
+                pl_special_set((PLW *) arg0);
+                M2C_FIELD(arg0, s16 *, 0x200) = 2;
+                M2C_FIELD(arg0, u8 *, 0xA4) = M2C_FIELD(arg0, u8 *, 0x1B6);
+                M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+                pl_sp_kick(arg0, temp_s1);
+                return 1;
+            }
+        } else if (pl_sp_ok_ck2(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 3;
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            pl_sp_kick(arg0, temp_s1);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 cmd_start_check();
 s32 com_provoke_001F82A0(s32 arg0) {
@@ -658,7 +719,48 @@ void pl0f_sp03(PLW *wk) {
     pl0f_sp03_tbl__598[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp030);
+void pl0f_sp030(PLW *wk);
+void pl0f_sp030(PLW *wk) {
+    s32 temp_v0;
+    s32 var_a2;
+    u8 temp_v1;
+
+    wk->step += 1;
+    wk->unk_196[2] = 1;
+    var_a2 = 0;
+    if ((wk->vel_y >= 0) && ((wk->pos_y - wk->ground_y) > 0x28)) {
+        wk->acc_y = -0x2000;
+    }
+    if (wk->vel_y >= 0) {
+        temp_v1 = wk->unk_142;
+        switch (temp_v1) {
+        case 0:
+            var_a2 = 0x10000;
+            break;
+        case 1:
+            var_a2 = 0x18000;
+            break;
+        case 2:
+            var_a2 = 0x20000;
+            break;
+        }
+    }
+    temp_v0 = wk->vel_x;
+    if (temp_v0 == 0) {
+        if (wk->dir == 0) {
+            var_a2 = -var_a2;
+            goto block_16;
+        }
+    } else if (temp_v0 < 0) {
+        var_a2 = -var_a2;
+block_16:;
+    }
+    wk->vel_x += var_a2;
+    wk->acc_x = 0;
+    super_add(wk, 4);
+    wk->timer = 2;
+    pl_char_set(wk, 2, wk->unk_142 + 0x11);
+}
 
 void pl0f_sp031();
 void pl0f_sp031(PLW *wk) {

@@ -96,13 +96,81 @@ INCLUDE_ASM("asm/nonmatchings/efct_17A270", free_move);
 
 INCLUDE_ASM("asm/nonmatchings/efct_17A270", efct_move);
 
-INCLUDE_ASM("asm/nonmatchings/efct_17A270", free_int);
+void free_char_set(PLW *wk);
+void free_int(PLW *wk);
+void free_int(PLW *wk) {
+    typedef struct { float x, y, z; } EffectPosition;
+    PLW *temp_s0;
 
-INCLUDE_ASM("asm/nonmatchings/efct_17A270", efct_int);
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    free_char_set(wk);
+    *(EffectPosition *)((char *)wk + 0x3C) = *(EffectPosition *)((char *)temp_s0 + 0x3C);
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/efct_17A270", free_mov);
+void efct_char_set(PLW *wk);
+void efct_int(PLW *wk);
+void efct_int(PLW *wk) {
+    typedef struct { float x, y, z; } EffectPosition;
+    PLW *temp_s0;
 
-INCLUDE_ASM("asm/nonmatchings/efct_17A270", efct_mov);
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    efct_char_set(wk);
+    *(EffectPosition *)((char *)wk + 0x3C) = *(EffectPosition *)((char *)temp_s0 + 0x3C);
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
+
+void free_mov(PLW *wk);
+void free_mov(PLW *wk) {
+    typedef struct { float x, y, z; } EffectPosition;
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if (wk->unk_001 != temp_s0->unk_001) {
+        Push_work();
+        return;
+    }
+    free_char_set(wk);
+    wk->dir = temp_s0->dir;
+    *(EffectPosition *)((char *)wk + 0x3C) = *(EffectPosition *)((char *)temp_s0 + 0x3C);
+}
+
+void efct_mov(PLW *wk);
+void efct_mov(PLW *wk) {
+    typedef struct { float x, y, z; } EffectPosition;
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if (wk->unk_001 != temp_s0->unk_001) {
+        Push_work();
+        return;
+    }
+    efct_char_set(wk);
+    wk->dir = temp_s0->dir;
+    *(EffectPosition *)((char *)wk + 0x3C) = *(EffectPosition *)((char *)temp_s0 + 0x3C);
+}
 
 void efct_die(PLW *wk) {
     wk->unk_004 += 1;
@@ -113,9 +181,31 @@ void efct_ers(PLW *wk) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct_17A270", free_char_set);
+void free_char_set(PLW *wk) {
+    PLW *temp_a3;
+    u8 *temp_a1;
+    u8 *temp_a2;
+    u8 temp_v1;
 
-void efct_char_set(PLW *wk);
+    temp_a3 = wk->owner;
+    temp_a2 = temp_a3->cd->anim;
+    temp_a1 = &temp_a2[M2C_FIELD(temp_a2, s32 *, 0xC)];
+    if (temp_a3->frame->eff_no != 0) {
+        wk->unk_002 = 1;
+        if (wk->unk_022 == (temp_v1 = temp_a3->frame->eff_no)) {
+            if (temp_a3->unk_14E == 0) {
+                ef_char_move();
+            }
+        } else {
+            wk->unk_022 = (s8) temp_v1;
+            ef_char_set(wk, temp_a1, (s32) temp_a3->frame->eff_no);
+        }
+    } else {
+        wk->unk_002 = 0;
+        wk->unk_022 = 0;
+    }
+}
+
 void efct_char_set(PLW *wk) {
     PLW *temp_a3;
     u8 *temp_a1;

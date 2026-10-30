@@ -48,13 +48,81 @@ INCLUDE_ASM("asm/nonmatchings/efct_180AB0", free_move_00180BC0);
 
 INCLUDE_ASM("asm/nonmatchings/efct_180AB0", efct_move_00180C90);
 
-INCLUDE_ASM("asm/nonmatchings/efct_180AB0", free_int_00180D60);
+void free_char_set_00180FA0(PLW *wk);
+void free_int_00180D60(PLW *wk);
+void free_int_00180D60(PLW *wk) {
+    typedef struct { float x, y, z; } EffectPosition;
+    PLW *temp_s0;
 
-INCLUDE_ASM("asm/nonmatchings/efct_180AB0", efct_int_00180E00);
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    free_char_set_00180FA0(wk);
+    *(EffectPosition *)((char *)wk + 0x3C) = *(EffectPosition *)((char *)temp_s0 + 0x3C);
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/efct_180AB0", free_mov_00180EA0);
+void efct_char_set_00181030(PLW *wk);
+void efct_int_00180E00(PLW *wk);
+void efct_int_00180E00(PLW *wk) {
+    typedef struct { float x, y, z; } EffectPosition;
+    PLW *temp_s0;
 
-INCLUDE_ASM("asm/nonmatchings/efct_180AB0", efct_mov_00180F10);
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    efct_char_set_00181030(wk);
+    *(EffectPosition *)((char *)wk + 0x3C) = *(EffectPosition *)((char *)temp_s0 + 0x3C);
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
+
+void free_mov_00180EA0(PLW *wk);
+void free_mov_00180EA0(PLW *wk) {
+    typedef struct { float x, y, z; } EffectPosition;
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if (wk->unk_001 != temp_s0->unk_001) {
+        Push_work();
+        return;
+    }
+    free_char_set_00180FA0(wk);
+    wk->dir = temp_s0->dir;
+    *(EffectPosition *)((char *)wk + 0x3C) = *(EffectPosition *)((char *)temp_s0 + 0x3C);
+}
+
+void efct_mov_00180F10(PLW *wk);
+void efct_mov_00180F10(PLW *wk) {
+    typedef struct { float x, y, z; } EffectPosition;
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if (wk->unk_001 != temp_s0->unk_001) {
+        Push_work();
+        return;
+    }
+    efct_char_set_00181030(wk);
+    wk->dir = temp_s0->dir;
+    *(EffectPosition *)((char *)wk + 0x3C) = *(EffectPosition *)((char *)temp_s0 + 0x3C);
+}
 
 void efct_die_00180F80(PLW *wk) {
     wk->unk_004 += 1;
@@ -65,6 +133,52 @@ void efct_ers_00180F90(PLW *wk) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct_180AB0", free_char_set_00180FA0);
+void free_char_set_00180FA0(PLW *wk) {
+    PLW *temp_a3;
+    u8 *temp_a1;
+    u8 *temp_a2;
+    u8 temp_v1;
 
-INCLUDE_ASM("asm/nonmatchings/efct_180AB0", efct_char_set_00181030);
+    temp_a3 = wk->owner;
+    temp_a2 = temp_a3->cd->anim;
+    temp_a1 = &temp_a2[M2C_FIELD(temp_a2, s32 *, 0xC)];
+    if (temp_a3->frame->eff_no != 0) {
+        wk->unk_002 = 1;
+        if (wk->unk_022 == (temp_v1 = temp_a3->frame->eff_no)) {
+            if (temp_a3->unk_14E == 0) {
+                ef_char_move();
+            }
+        } else {
+            wk->unk_022 = (s8) temp_v1;
+            ef_char_set(wk, temp_a1, (s32) temp_a3->frame->eff_no);
+        }
+    } else {
+        wk->unk_002 = 0;
+        wk->unk_022 = 0;
+    }
+}
+
+void efct_char_set_00181030(PLW *wk) {
+    PLW *temp_a3;
+    u8 *temp_a1;
+    u8 *temp_a2;
+    u8 temp_v1;
+
+    temp_a3 = wk->owner;
+    temp_a2 = temp_a3->cd->anim;
+    temp_a1 = &temp_a2[M2C_FIELD(temp_a2, s32 *, 0xC)];
+    if (temp_a3->frame->unk_13 != 0) {
+        wk->unk_002 = 1;
+        if (wk->unk_022 == (temp_v1 = temp_a3->frame->unk_13)) {
+            if (temp_a3->unk_14E == 0) {
+                ef_char_move();
+            }
+        } else {
+            wk->unk_022 = (s8) temp_v1;
+            ef_char_set(wk, temp_a1, (s32) temp_a3->frame->unk_13);
+        }
+    } else {
+        wk->unk_002 = 0;
+        wk->unk_022 = 0;
+    }
+}

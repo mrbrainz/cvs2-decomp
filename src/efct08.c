@@ -23,7 +23,27 @@ void efct08_set(PLW *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/efct08", efct08_move);
 
-INCLUDE_ASM("asm/nonmatchings/efct08", efct08_int);
+void efct08_int(PLW *wk);
+void efct08_int(PLW *wk) {
+    typedef struct { float x, y, z; } EffectPosition;
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    efct08_char_set(wk);
+    *(EffectPosition *)((char *)wk + 0x3C) = *(EffectPosition *)((char *)temp_s0 + 0x3C);
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
 void efct08_mov(PLW *wk);
 void efct08_mov(PLW *wk) {
