@@ -236,15 +236,34 @@ def save_state(path, state):
     write_atomic(str(path), json.dumps(state, indent=1) + '\n')
 
 
+def why(r):
+    """Plain-language reason a step gave no usable result (dashboard tooltip), else None."""
+    if r is None or (r.get('score') is not None and 'skipped' not in r and 'blocked' not in r):
+        return None
+    skipped, blocked = r.get('skipped') or '', r.get('blocked') or ''
+    if blocked:
+        return 'Codex call limit reached'
+    for key, text in (('no twin', 'No matched twin to copy'), ('perm-time 0', 'Shuffle turned off'),
+                      ('target-only paddub', "Needs padding the compiler won't add"), ('no draft', 'No draft to work on'),
+                      ('no compile', "Draft doesn't compile"), ('library', 'Library code, kept as assembly'),
+                      ('diff', 'Too far off to shuffle'), ('similarity', 'Too far off to shuffle')):
+        if skipped.startswith(key):
+            return text
+    if r.get('needs_splice') is False or 'similarity' in r:
+        return 'Shuffled, nothing better found'
+    return skipped or 'No better version found'
+
+
 def grid_row(rec, current=None):
-    """One dashboard row: best diff per tier, cell = score | 'skip' | None (not run)."""
-    cells = {}
+    """One dashboard row: cells[t] = diff | 'skip' | None (not reached); notes[t] = plain reason."""
+    cells, notes = {}, {}
     for t in TIERS:
         r = rec['tiers'].get(t)
-        cells[t] = (None if r is None else 'no twin' if r.get('skipped') == 'no twin'
-                    else 'skip' if 'skipped' in r or 'blocked' in r or r.get('score') is None else r['score'])
+        cells[t] = None if r is None else 'skip' if why(r) else r['score']
+        if why(r):
+            notes[t] = why(r)
     return dict(target=rec['target'], best=rec['best_score'], gate=rec.get('gate'),
-                current=current if current is not None else rec.get('current'), cells=cells)
+                current=current if current is not None else rec.get('current'), cells=cells, notes=notes)
 
 
 def report(state):

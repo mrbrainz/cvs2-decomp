@@ -619,6 +619,29 @@ class PlainLanguageTest(unittest.TestCase):
         page = re.sub(r'(?<![:\'"\\])//[^\n]*', '', page)
         self.assertEqual(re.findall(r'\b(?:R|TD-)\d{2,3}\b', page), [])
 
+    def test_ladder_cell_states(self):
+        """The page's own cell() renders each state: running, not reached, already matched,
+        did not apply (focusable reason), match, improved and unchanged."""
+        page = (Path(__file__).resolve().parent.parent / 'docs/matching-dashboard.html').read_text()
+        cell = page[page.index('function cell(r,t,prev){'):page.index('\nconst STEP=')]
+        js = """const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+""" + cell + """
+const row=(v,extra={})=>({cells:{t2:v},notes:{},current:null,...extra});
+console.log(JSON.stringify([
+ cell(row(4,{current:'t2'}),'t2',6), cell(row(null),'t2',6), cell(row(4),'t2',0),
+ cell(row('skip',{notes:{t2:'No matched twin to copy'}}),'t2',6), cell(row(0),'t2',6),
+ cell(row(2),'t2',4), cell(row(4),'t2',4)]));"""
+        out = json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True).stdout)
+        running, empty, after, skip, match, better, same = out
+        self.assertIn('Running', running)
+        self.assertEqual(empty, '<td></td>')
+        self.assertIn('Already matched', after)
+        self.assertIn('tabindex="0"', skip)
+        self.assertIn('data-tip="No matched twin to copy"', skip)
+        self.assertIn('✓ Match', match)
+        self.assertIn('4 → 2', better)
+        self.assertIn('pill same', same)
+
     def test_ladder_labels(self):
         page = (Path(__file__).resolve().parent.parent / 'docs/matching-dashboard.html').read_text()
         for label in ('Auto-match', 'Twin copy', 'Auto-fix', 'Shuffle', 'Re-fix', 'Next step', 'Ready for Codex'):

@@ -138,8 +138,15 @@ class R103Test(unittest.TestCase):
     def test_no_twin_cell(self):
         rec = L.new_record('a/f')
         rec['tiers'] = {'t1': {'skipped': 'no twin', 'score': None}, 't3': {'skipped': 'diff 9', 'score': None}}
-        cells = L.grid_row(rec)['cells']
-        self.assertEqual((cells['t1'], cells['t3']), ('no twin', 'skip'))
+        row = L.grid_row(rec)
+        self.assertEqual((row['cells']['t1'], row['cells']['t3']), ('skip', 'skip'))
+        self.assertEqual(row['notes'], {'t1': 'No matched twin to copy', 't3': 'Too far off to shuffle'})
+
+    def test_reasons(self):
+        self.assertIsNone(L.why({'score': 3}))
+        self.assertEqual(L.why({'blocked': 'max-codex-calls', 'score': None}), 'Codex call limit reached')
+        self.assertEqual(L.why({'needs_splice': False, 'similarity': 0.98, 'score': None}), 'Shuffled, nothing better found')
+        self.assertEqual(L.why({'name': None, 'twin': None, 'score': None}), 'No better version found')
 
 
 class CallBudgetTest(unittest.TestCase):
