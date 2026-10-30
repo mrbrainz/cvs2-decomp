@@ -1881,5 +1881,25 @@
   "done_when": "Fixtures distinguish model-only, CPU-only and combined nonzero progress without double counting; final per-target scores include retained CPU improvements. New arm/report metadata contains actual per-arm/global caps and dispatch deadline, with legacy unknowns labeled. Approved raw R91 artifacts stay intact, and derived report reproduces 8/4 calls, zero exact/model improvements and one CPU improvement per arm. No inference or integration required.",
   "origin": "2026-10-30 approved four-target Qwen pair; verified from raw arm manifests.",
   "note": "2026-10-30 Codex: reports now include initial/model-stage/CPU/final retained scores, model/CPU/combined attribution, union/overlap counts and final-score near-miss/progress classification; missing starting evidence stays unknown. New arm dispatch metadata records actual global/per-arm/allocated caps and shared UTC start/deadline; prepared settings discard page cap/time defaults, legacy unrecorded limits labeled UNVERIFIED/null. Offline match_local_bench report verifies frozen historical identity and refuses output overwrite. Derived try/r92/comparison-derived.json reproduces 8/4 calls, 0 exact/model gains, one CPU-only pl00_sp53 2 -> 1 per arm; all 31 original artifacts SHA-identical. 9 baseline +17 local/paired tests pass (26), ninja up-to-date, executable byte equality/coverage/backlog/diff checks pass. No inference, integration or game/queue changes; 6411 unchanged."
+ },
+ {
+  "id": "R105",
+  "order": 92,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R104"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.html",
+   "tools/match_dashboard_cvs2.py",
+   "docs/matching-dashboard.md"
+  ],
+  "title": "Dashboard: readable ladder grid cells",
+  "description": "Replace mixed cell states (-, 'no twin', triangle, blank) with pills: Match (green), 'before -> after' when improved (blue), plain number when unchanged (grey), em dash when the step did not apply, spinner while running, empty when not reached. Skip/fail reasons ('no twin', 'too far off', 'no compile') move to a hover/focus tooltip so the grid needs no legend; tooltips keyboard-reachable.",
+  "done_when": "Grid renders pills and tooltips from ladder status rows; legend removed; adapter/page tests cover each cell state; checked in browser in light and dark.",
+  "note": "2026-10-30: from user review of dashboard usability after R102/R103. Done 2026-10-30 (Opus 5.5): pills, reason tooltips (hover and keyboard focus), spinner, legend removed; node cell-state test; checked in browser light and dark."
  }
 ];

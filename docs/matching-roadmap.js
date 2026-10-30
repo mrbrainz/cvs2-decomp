@@ -183,26 +183,6 @@
     "note": "2026-10-30: split from R98."
    },
    {
-    "id": "R105",
-    "order": 92,
-    "phase": "P2",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "R104"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.html",
-     "tools/match_dashboard_cvs2.py",
-     "docs/matching-dashboard.md"
-    ],
-    "title": "Dashboard: readable ladder grid cells",
-    "description": "Replace mixed cell states (-, 'no twin', triangle, blank) with pills: Match (green), 'before -> after' when improved (blue), plain number when unchanged (grey), em dash when the step did not apply, spinner while running, empty when not reached. Skip/fail reasons ('no twin', 'too far off', 'no compile') move to a hover/focus tooltip so the grid needs no legend; tooltips keyboard-reachable.",
-    "done_when": "Grid renders pills and tooltips from ladder status rows; legend removed; adapter/page tests cover each cell state; checked in browser in light and dark.",
-    "note": "2026-10-30: from user review of dashboard usability after R102/R103."
-   },
-   {
     "id": "R106",
     "order": 93,
     "phase": "P2",
@@ -281,6 +261,7 @@
    "R102",
    "R103",
    "R104",
+   "R105",
    "R11",
    "R12",
    "R13",
