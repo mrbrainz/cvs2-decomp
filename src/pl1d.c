@@ -512,7 +512,17 @@ void pl1d_sp00(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_sp01);
 
-INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_sp02);
+void pl1d_sp02(PLW *wk);
+void pl1d_sp02(PLW *wk) {
+    if (wk->frm_02 != 0) {
+        wk->frm_02 = 0;
+        ef_gr_set(wk, 0, 0);
+    }
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+    }
+    pl_char_move(wk);
+}
 
 extern void (*pl1d_sp1_tbl__420[])();
 void pl1d_sp1();
@@ -720,7 +730,19 @@ block_7:
 
 INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_sp41);
 
-INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_sp42);
+void pl1d_sp42(PLW *wk);
+void pl1d_sp42(PLW *wk) {
+    if (wk->frm_02 != 0) {
+        wk->frm_02 = 0;
+        ef_gr_set(wk, 0, 0);
+    }
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        catch_out(wk, 0x58);
+        pl_char_set(wk, 2, wk->unk_142 + 0x12);
+    }
+    pl_char_move(wk);
+}
 
 extern void (*pl1d_sp5_tbl__591[])();
 void pl1d_sp5();
