@@ -120,7 +120,27 @@ void pshl12_08_die(PLW *wk) {
     pshl12_08_die_tbl__118[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl12", pshl12_08_die0);
+void pshl12_08_die0(PLW *wk);
+void pshl12_08_die0(PLW *wk) {
+    PLW *temp_v1;
+    PLW *temp_a1;
+    u8 *temp_v1_2;
+
+    temp_v1 = wk->owner;
+    temp_a1 = temp_v1->opp;
+    wk->unk_005 += 1;
+    if (wk->unk_14F[2] != 0) {
+        temp_a1->unk_1D6 -= 1;
+        if (temp_a1->shell == wk) {
+            temp_a1->shell = 0;
+        }
+    } else {
+        temp_v1->unk_1D6 -= 1;
+        temp_v1->shell = 0;
+    }
+    temp_v1_2 = temp_v1->cd->anim;
+    shell_char_set(wk, &temp_v1_2[M2C_FIELD(temp_v1_2, s32 *, 8)], 0xC);
+}
 
 M2C_UNK shell_char_move();
 void pshl12_08_die1();
