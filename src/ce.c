@@ -11,7 +11,16 @@ s32 nfInit(s32);
 void mes_window_ini();
 void ce_work_mov00();
 
-INCLUDE_ASM("asm/nonmatchings/ce", ColorEditModeMain);
+M2C_UNK color_edit_mode_main(s8 *);
+void ColorEditModeMain(void);
+void ColorEditModeMain(void) {
+    if (M2C_FIELD(Sys, s16 *, 0xC) == 0) {
+        M2C_FIELD(Sys, s16 *, 0xC) += 1;
+        color_edit_work.bytes[10] = 0;
+        return;
+    }
+    color_edit_mode_main(&Sys->unk_000[0xC]);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", color_edit_mode_main);
 

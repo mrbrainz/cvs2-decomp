@@ -16,7 +16,7 @@ void ef2f_fire_die();
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", pl2f_wire_efct);
 
-void pls2f_move();
+void pls2f_move(PLW *arg0);
 void * Pull_work();
 s32 pls2f_set();
 s32 pls2f_set(PLW *arg0, s32 arg1, s32 arg2) {
@@ -38,7 +38,23 @@ s32 pls2f_set(PLW *arg0, s32 arg1, s32 arg2) {
     return (s32) temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", pls2f_move);
+extern void (*pls2f_jmp_tbl__58[])();
+void pls2f_move(PLW *arg0) {
+    s8 temp_a1;
+    void *temp_a2;
+    void *temp_v1;
+
+    temp_v1 = M2C_FIELD(arg0, void **, 0x18);
+    temp_a1 = M2C_FIELD(arg0, s8 *, 1);
+    temp_a2 = M2C_FIELD(temp_v1, void **, 0x3B0);
+    if (temp_a1 != M2C_FIELD(temp_v1, s8 *, 1)) {
+        Push_work(arg0, temp_a1, temp_a2);
+        return;
+    }
+    if (M2C_FIELD(temp_a2, u8 *, 0x1A4) == 0) {
+        pls2f_jmp_tbl__58[M2C_FIELD(arg0, s8 *, 0x20)](arg0, temp_a1, temp_a2);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type00_move_00291BE0);
 
