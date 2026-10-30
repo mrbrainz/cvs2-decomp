@@ -229,7 +229,7 @@ void pl07_sit_k00(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl07", pl07_jatck_set);
 
-s32 cmd_bsroll_ck(s32);
+s32 cmd_bsroll_ck(s32 arg0);
 s32 cmd_elcsnd_ck(s32);
 s32 cmd_gc07_ck();
 s32 cmd_grdshape_ck(s32);
@@ -309,7 +309,22 @@ INCLUDE_ASM("asm/nonmatchings/pl07", cmd_vroll_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl07", cmd_roll_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl07", cmd_bsroll_ck);
+extern s32 chg_46k_check();
+extern void pl_sp_kick();
+s32 cmd_bsroll_ck(s32 arg0) {
+    void *command = (void *)(arg0 + 0x2C8);
+
+    if ((chg_46k_check((void *)arg0, command) == 1) &&
+        (pl_sp_ok_ck((void *)arg0) == 1)) {
+        pl_special_set((PLW *)arg0);
+        M2C_FIELD(arg0, s16 *, 0x200) = 1;
+        M2C_FIELD(arg0, u8 *, 0xA4) = M2C_FIELD(arg0, u8 *, 0x1B6);
+        M2C_FIELD(arg0, u8 *, 0x1AF) = 1;
+        pl_sp_kick((void *)arg0, command);
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl07", cmd_elcsnd_ck);
 
