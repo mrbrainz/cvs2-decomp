@@ -692,6 +692,43 @@ Use 14B as an optional free first pass (overnight, before cloud models). Do not 
 32B on this machine: slower, worse, and memory pressure slows builds. Stop the
 model afterwards (`ollama stop qwen2.5-coder:14b`) to free memory.
 
+
+### Opt-in source context (R87)
+
+`match_daemon.py try` and `run` accept `--prompt-context rich`; the default is
+`baseline`. This is an offline-tested option, not a measured hit-rate improvement.
+The dashboard does not enable it yet (R90). No model selection or installation
+changes are implied.
+
+Rich bundles add relevant source callee declarations/definitions, preserving narrow
+signed/unsigned types and file/line provenance. Discovery reuses the automatch
+file-scope declaration approach and typedef-name parser, plus the existing twin
+scan. Foreign static functions are excluded. Multiple concrete signatures are
+reported as conflicts, never resolved by first occurrence; empty `()` is explicitly
+unspecified. Unsupported complex declarations are unknown. These are source
+records, possibly conditional, not proof of the target ABI; ordinary TU/full-byte
+gates still apply. Relevant complete struct typedefs and matched twin/look-alike
+functions are optional evidence. Headers and source files are never rewritten.
+
+The 8,000-character bundle budget prioritizes complete target asm, current draft
+and the existing bounded compiler diff. Required evidence that exceeds the budget
+raises `BundleTooLarge` before dispatch; assembly and example functions are no
+longer sliced in either mode. Optional records fit whole or are omitted with a
+reason. Rich retries reserve room for the complete retry note. Per-attempt
+`prompt-evidence.json` records mode, budget, included source locations, conflicts
+and omissions, referenced by the call's `evidence` field; `bundle-evidence.json`
+also preserves preparation failures. The standalone builder supports
+`--context baseline|rich --evidence-json PATH`; Python callers can pass
+`context=` and an `evidence={}` sink, allowing frozen paired inputs without edits
+to game source or headers. CLI budget is `match_bundle.py --max-chars N`.
+
+Example (compiler evidence only, zero model calls):
+
+```sh
+python3 tools/match_daemon.py try pl1d/pl1d_sp02 --backend stub --attempts 0 --draft try/pl1d-near-fix/pl1d_sp02.c --prompt-context rich --scratch try/r87-cli
+```
+
+
 # Legacy manual assignment reference
 
 Use one integration coordinator and two candidate workers. Read CONTEXT.md and

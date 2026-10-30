@@ -260,30 +260,6 @@
     "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started."
    },
    {
-    "id": "R87",
-    "order": 87,
-    "phase": "P3",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "R04",
-     "R25"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_bundle.py",
-     "tools/automatch.py",
-     "tools/match_twins.py",
-     "tools/test_automatch.py",
-     "docs/matching-lessons.md"
-    ],
-    "title": "Local Qwen: supply verified ABI and complete family context",
-    "description": "Extend the existing bundle, which already includes self-contained externs and matched exact twins/look-alikes, with relevant authoritative callee declarations, narrow argument types, relevant struct definitions and a bounded matched family example when available. Reuse existing declaration/twin discovery. Cite source paths/symbols; expose conflicts or unknown signatures rather than inventing prototypes. Prioritize complete target asm, draft and compiler diff; optional evidence must fit an explicit context budget. Replace silent partial asm/example slicing with an explicit eligibility/fallback reason. Keep the richer bundle opt-in until measured.",
-    "done_when": "Fixtures cover ef_gr_set three-argument evidence, narrow signed/unsigned types, conflicting declarations, absent examples and oversized functions. No partial function example or silent required-evidence truncation; bundle records evidence provenance and omission reasons. Existing bundle consumers remain compatible; paired harness can select baseline/richer context without editing source or headers.",
-    "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
-    "note": "Proposal only; no implementation, model calls, model downloads or matching campaign started."
-   },
-   {
     "id": "R88",
     "order": 88,
     "phase": "P3",
@@ -456,7 +432,8 @@
    "R83",
    "R84",
    "R85",
-   "R86"
+   "R86",
+   "R87"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

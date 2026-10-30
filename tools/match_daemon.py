@@ -35,7 +35,7 @@ PHASE = ContextVar("match_phase", default=None)
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
-from match_bundle import bundle, default_draft  # noqa: E402
+from match_bundle import bundle, default_draft, PROMPT_CONTEXT, BundleTooLarge  # noqa: E402
 
 # Stable across calls so backends can cache it. Lessons (R12) are appended here.
 SYSTEM = """You match C to PS2 EE assembly compiled by Metrowerks MWCC 2.4.1 with -O3,p.
@@ -252,7 +252,7 @@ def call_recorder(target, owner, tier, model, log=None):
                           cache_read=row.get('cache_read'), tokens_out=row.get('tokens_out'), cost_usd=row.get('cost_usd'),
                           wall_s=row['wall_s'], diff_before=row['best'], diff_after=row['score'],
                           outcome='model-match' if row['score'] == 0 else 'model-fail',
-                          limitations=row.get('rejected'))
+                          limitations=row.get('rejected'), evidence=row.get('prompt_evidence_path'))
         if log:
             log(dict(row, tier=tier, model=model))
     record.phase = dict(tier=tier, model=model)
@@ -414,15 +414,35 @@ def _attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=Non
     scratch.mkdir(parents=True, exist_ok=True)
     fn = target.split('/')[1]
     current = Path(draft) if draft else default_draft(target)
-    prompt, best_score = bundle(target, current, with_score=True)
+    prompt_evidence = {}
+    def make_bundle(path, with_score=False, reserve=0):
+        if PROMPT_CONTEXT.get() == 'baseline':
+            return bundle(target, path, with_score=True) if with_score else bundle(target, path)
+        try:
+            return bundle(target, path, with_score=with_score, max_chars=8000-reserve, evidence=prompt_evidence)
+        finally:
+            (scratch / 'bundle-evidence.json').write_text(json.dumps(prompt_evidence, indent=2) + '\n')
+    prompt, best_score = make_bundle(current, with_score=True)
     best = current
     usage = {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
+    pending_error = None
     for i in range(attempts):
         if best_score == 0 or (progress is not None and progress['streak'] >= progress['limit']):
             break
+        if pending_error is not None:
+            raise pending_error
         if PHASE.get():
             PHASE.get()(dict(stage='model', attempt=i + 1, total=attempts,
                              **getattr(log, 'phase', dict(tier='unknown', model='unknown'))))
+        if PROMPT_CONTEXT.get() == 'rich' and len(prompt) > 8000:
+            raise BundleTooLarge(f'{target}: complete retry feedback exceeds 8000-character context budget')
+        sent_evidence = dict(prompt_evidence)
+        evidence_path = None
+        if sent_evidence:
+            folder = scratch / str(i)
+            folder.mkdir(exist_ok=True)
+            evidence_path = folder / 'prompt-evidence.json'
+            evidence_path.write_text(json.dumps(sent_evidence, indent=2) + '\n')
         t0 = time.time()
         system = system_prompt()
         try:
@@ -447,20 +467,28 @@ def _attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=Non
             code = with_includes(code, target.split('/')[0])
         path.write_text(code if code else reply or '')
         if code:
-            prompt, score = bundle(target, path, with_score=True)
+            try:
+                prompt, score = make_bundle(path, with_score=True)
+            except BundleTooLarge as error:
+                # Scoring completed: retain/log the candidate even if it cannot be
+                # used as the next prompt. Never lose a final-attempt MATCH to a prompt cap.
+                score, pending_error = error.score, error
         else:
             score = None
         if log:
             log(dict(attempt=i, score=score, best=best_score, rejected=rejected,
-                     wall_s=round(time.time() - t0, 1), **u))
+                     wall_s=round(time.time() - t0, 1),
+                     **({"prompt_evidence": sent_evidence, "prompt_evidence_path": str(evidence_path)} if sent_evidence else {}), **u))
         improved = score is not None and (best_score is None or score < best_score)
         if progress is not None:
             progress['streak'] = 0 if improved else progress['streak'] + 1
         if improved:
             best, best_score = path, score
-        elif best is not None:
+        elif best is not None and i + 1 < attempts:
+            pending_error = None
             # Feed back the best draft, plus what the last try did, so the retry differs.
-            prompt = bundle(target, best) + retry_note(target, path, score, best_score, rejected)
+            note = retry_note(target, path, score, best_score, rejected)
+            prompt = make_bundle(best, reserve=len(note)) + note
     return best_score, best, usage
 
 
@@ -1189,7 +1217,11 @@ def main():
     p.add_argument('--perm-time', type=int, default=300, help='R09: permuter seconds on a near miss (0 = off)')
     p.add_argument('--permute-first', action='store_true',
                    help='R62: permute before model calls (default: only after they fail)')
+    for name in ('try', 'run'):
+        sub.choices[name].add_argument('--prompt-context', choices=('baseline', 'rich'), default='baseline',
+                                      help='opt-in R87 source evidence; baseline remains default')
     a = ap.parse_args()
+    PROMPT_CONTEXT.set(getattr(a, 'prompt_context', 'baseline'))
     if a.cmd == 'parked':
         print(json.dumps(parked_targets(a.log), sort_keys=True))
         return

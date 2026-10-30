@@ -1426,5 +1426,29 @@
   "done_when": "Offline fixtures reproduce session target/call/integrated totals; report separates exact function matches, integrated matches, strict improvements, unchanged/worse scores, compile failures, rejected replies, errors and skipped targets. Paired arms use identical frozen inputs and disclose model/options/context changes, calls, tokens, compiler time and wall time; no live calls merely to complete preparation.",
   "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
   "note": "2026-10-30 done offline: tools/match_baseline.py freeze/report/compare + 4 fixture tests; frozen try/baselines/246aa9f1... reproduces 100 targets/199 calls/1 integrated (model 1, CPU 0); 79 unchanged/worse, 17 no scored proposal, 3 strict improvements; calls: 60 same-score identical C, 61 same-score different C, 34 worse, 39 compile failures, 1 rejected; seeds UNVERIFIED (mtime only, not hashed at run time); options UNVERIFIED. No live calls."
+ },
+ {
+  "id": "R87",
+  "order": 87,
+  "phase": "P3",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R04",
+   "R25"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_bundle.py",
+   "tools/automatch.py",
+   "tools/match_twins.py",
+   "tools/test_automatch.py",
+   "docs/matching-lessons.md"
+  ],
+  "title": "Local Qwen: supply verified ABI and complete family context",
+  "description": "Extend the existing bundle, which already includes self-contained externs and matched exact twins/look-alikes, with relevant authoritative callee declarations, narrow argument types, relevant struct definitions and a bounded matched family example when available. Reuse existing declaration/twin discovery. Cite source paths/symbols; expose conflicts or unknown signatures rather than inventing prototypes. Prioritize complete target asm, draft and compiler diff; optional evidence must fit an explicit context budget. Replace silent partial asm/example slicing with an explicit eligibility/fallback reason. Keep the richer bundle opt-in until measured.",
+  "done_when": "Fixtures cover ef_gr_set three-argument evidence, narrow signed/unsigned types, conflicting declarations, absent examples and oversized functions. No partial function example or silent required-evidence truncation; bundle records evidence provenance and omission reasons. Existing bundle consumers remain compatible; paired harness can select baseline/richer context without editing source or headers.",
+  "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
+  "note": "2026-10-30 Codex: opt-in match_bundle context=rich and daemon --prompt-context rich; source locations, concrete-signature conflicts/unspecified declarations, narrow types, complete relevant typedefs and matched examples, explicit budgets/omissions and per-call evidence files. Baseline remains default; no partial asm/examples in either mode. 15 focused +73 daemon +49 automatch +4 baseline tests, real pl1d_sp02 compiler-only bundle and zero-attempt CLI MATCH, ninja up-to-date, executable byte equality and coverage pass. No model calls, source/header edits or hit-rate claim. R90 retains dashboard wiring."
  }
 ];

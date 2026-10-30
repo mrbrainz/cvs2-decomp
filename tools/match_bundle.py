@@ -10,6 +10,8 @@ Compiler notes and lessons belong in the backend's cached system prefix, not her
   match_bundle.py TU/FN [--draft F] [--max-chars N]
 """
 import argparse
+from contextvars import ContextVar
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -18,6 +20,16 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 FLAGS = '-c -O3,p -Iinclude'
+PROMPT_CONTEXT = ContextVar('prompt_context', default='baseline')
+
+
+class BundleTooLarge(ValueError):
+    """Required evidence cannot fit; caller must skip, never dispatch partial asm."""
+
+    def __init__(self, message, score=None):
+        super().__init__(message)
+        self.score = score
+
 ENCODING = re.compile(r'/\*[^*]*\*/\s*')  # "/* 226750 003266D0 F0FFBD27 */"
 
 
@@ -46,7 +58,7 @@ def diff(target, draft, max_lines=20):
     return head, body[:max_lines], len(body) > max_lines
 
 
-def bundle(target, draft=None, max_chars=8000, diff_lines=20, with_score=False, score_draft=True):
+def bundle(target, draft=None, max_chars=8000, diff_lines=20, with_score=False, score_draft=True, context=None, evidence=None):
     """Prompt text; with_score also returns the draft score.
     score_draft=False is read-only evidence retrieval: no compile or hidden attempt.
     """
@@ -63,14 +75,41 @@ def bundle(target, draft=None, max_chars=8000, diff_lines=20, with_score=False, 
         parts += ['## Current C draft', draft.read_text().strip()]
     else:
         parts += ['## Current C draft', '(none: write from the asm)']
-    if twin := twin_c(target):
-        parts += [f'## Matched {twin[0]} ({twin[1]}): same asm modulo symbols/constants'
-                  + (' and registers' if twin[0] == 'look-alike' else ''), twin[2]]
-    fixed = sum(len(p) + 2 for p in parts) + 20
-    if len(asm) > max_chars - fixed:
-        asm = asm[:max(max_chars - fixed, 500)] + '\n… (asm truncated)'
     parts[1:1] = ['## Target asm', asm]
     text = '\n\n'.join(parts) + '\n'
+    mode = context or PROMPT_CONTEXT.get()
+    if mode not in ('baseline', 'rich'):
+        raise ValueError('Unknown prompt context: ' + mode)
+    report = evidence if evidence is not None else {}
+    report.update(mode=mode, budget_chars=max_chars, included=[], omitted=[])
+    if len(text) > max_chars:
+        report['ineligible'] = 'complete required asm/draft/diff exceeds budget'
+        raise BundleTooLarge(f'{target}: {report["ineligible"]} ({len(text)} > {max_chars} chars)', score)
+    # Required asm, draft and bounded compiler feedback are never displaced by extras.
+    extras = rich_evidence(target, draft.read_text() if draft else '', asm) if mode == 'rich' else []
+    twin_report = []
+    twin = twin_c(target, max_chars=None, omissions=twin_report)
+    if twin:
+        kind, name, code = twin
+        extras.append(dict(symbol=name, source='src/' + name.split('/')[0] + '.c',
+                           text=f'## Matched {kind} ({name}): same asm modulo symbols/constants'
+                           + (' and registers' if kind == 'look-alike' else '') + '\n' + code))
+    elif mode == 'rich':
+        report['omitted'].append(dict(symbol='family example', reason='; '.join(twin_report) or 'no matched twin/look-alike'))
+    for entry in extras:
+        block = '\n' + entry['text'] + '\n'
+        info = {k: v for k, v in entry.items() if k != 'text'}
+        if len(text) + len(block) <= max_chars:
+            text += block
+            report['included'].append(info)
+        else:
+            report['omitted'].append(dict(info, reason='complete evidence exceeds remaining context budget'))
+    # Metadata always survives in the caller's report; in-prompt status is all-or-none.
+    if mode == 'rich':
+        status = '\n## Context omissions\n' + json.dumps(report['omitted'], sort_keys=True) + '\n'
+        if len(text) + len(status) <= max_chars:
+            text += status
+    report['chars'] = len(text)
     return (text, score) if with_score else text
 
 
@@ -93,7 +132,7 @@ def cause(body):
     return ', '.join(parts) or f'{len(minus)} target vs {len(plus)} draft lines differ'
 
 
-def twin_c(target, max_chars=1500):
+def twin_c(target, max_chars=1500, omissions=None):
     """(kind, matched target, C text) of a matched exact twin or look-alike, else None."""
     try:
         from match_twins import scan, unmatched
@@ -109,16 +148,133 @@ def twin_c(target, max_chars=1500):
             if r[key] == me[key] and r[0] not in todo and r[0] != target:
                 tu, fn = r[0].split('/')
                 src = (ROOT / 'src' / (tu + '.c')).read_text(errors='replace')
-                m = re.search(r'^[^\n;#]*\b' + re.escape(fn) + r'\s*\([^;{]*\)\s*\{', src, re.M)
+                clean = mask_c(src)
+                m = re.search(r'^[^\n;#]*\b' + re.escape(fn) + r'\s*\([^;{]*\)\s*\{', clean, re.M)
                 if not m:
                     continue
                 depth, i = 0, m.end() - 1
                 for i in range(m.end() - 1, len(src)):
-                    depth += {'{': 1, '}': -1}.get(src[i], 0)
+                    depth += {'{': 1, '}': -1}.get(clean[i], 0)
                     if depth == 0:
                         break
-                return kind, r[0], src[m.start():i + 1][:max_chars]
+                if depth != 0:
+                    continue
+                code = src[m.start():i + 1]
+                if max_chars is not None and len(code) > max_chars:
+                    if omissions is not None:
+                        omissions.append(r[0] + ': complete example exceeds budget')
+                    continue
+                return kind, r[0], code
     return None
+
+
+def mask_c(source):
+    """Blank comments/literals without moving source offsets (hoist_callee_prototypes)."""
+    return re.sub(r'/\*[\s\S]*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'',
+                  lambda m: re.sub(r'[^\n]', ' ', m.group()), source)
+
+
+def source_records(path):
+    """Conservative file-scope declarations/definitions; preserve exact source and location.
+
+    Complex declarators are deliberately unknown. No first-wins resolution, preprocessing,
+    generated prototypes or assertions that a source signature proves the target ABI.
+    """
+    source = path.read_text(errors='replace')
+    clean = mask_c(source)
+    pattern = r'^([A-Za-z_][\w \t*]*?[ \t*])(\w+)\s*\(([^;{}]*)\)\s*([;{])'
+    for m in re.finditer(pattern, clean, re.M):
+        before = clean[:m.start()]
+        if before.count('{') != before.count('}'):
+            continue
+        # Ignore nested function pointer declarators rather than guessing their ABI.
+        if '(' in m[3] or ')' in m[3]:
+            continue
+        signature = source[m.start():m.end()-1].strip() + ';'
+        yield dict(symbol=m[2], signature=signature, params=m[3], result=m[1],
+                   static=bool(re.search(r'\bstatic\b', m[1])),
+                   source=str(path.relative_to(ROOT)), line=source.count('\n', 0, m.start()) + 1)
+
+
+def signature_key(record):
+    """Ignore parameter identifiers; retain widths, signedness and unknown () vs (void)."""
+    types = {'void', 'char', 'short', 'int', 'long', 'float', 'double', 'signed', 'unsigned',
+             'const', 'volatile', 'struct', 'union', 'enum'}
+    def param(p):
+        p = re.sub(r'\s+', ' ', p.strip())
+        # Strip a final name only when another type token/pointer precedes it.
+        m = re.search(r'\b([A-Za-z_]\w*)$', p)
+        if m and m[1] not in types and p[:m.start()].strip() and not re.fullmatch(r'(struct|union|enum)\s*', p[:m.start()]):
+            p = p[:m.start()].strip()
+        return re.sub(r'\s+', '', p)
+    result = re.sub(r'\b(?:extern|static|inline)\b', '', record['result'])
+    return re.sub(r'\s+', '', result), tuple(param(p) for p in record['params'].split(','))
+
+
+def rich_evidence(target, draft, asm):
+    """Read-only relevant source evidence; conflicts remain visible and unresolved."""
+    from automatch import typedef_names
+    tu, fn = target.split('/')
+    calls = set(re.findall(r'\bjal\s+([A-Za-z_]\w*)', asm))
+    body = mask_c(draft)
+    if '{' in body:
+        calls |= set(re.findall(r'(?<![\w.>])(\w+)\s*\(', body[body.index('{'):]))
+    calls -= {fn, 'if', 'while', 'for', 'switch', 'sizeof', 'return'}
+    records = {name: [] for name in calls}
+    paths = sorted((ROOT / 'src').glob('*.c')) + sorted((ROOT / 'include').rglob('*.h'))
+    for path in paths:
+        for record in source_records(path):
+            if record['symbol'] in calls and (not record['static'] or path == ROOT / 'src' / (tu + '.c')):
+                records[record['symbol']].append(record)
+    extras = []
+    relevant = draft
+    for name in sorted(calls):
+        rows = records[name]
+        if not rows:
+            extras.append(dict(symbol=name, text=f'## Callee {name}\nUNKNOWN: no supported source signature found. Do not invent one.'))
+            continue
+        conflict = len({signature_key(r) for r in rows if r['params'].strip()}) > 1
+        lines = []
+        seen = set()
+        # Prefer the target TU, then headers; never hide a conflicting signature.
+        rows.sort(key=lambda r: (r['source'] != f'src/{tu}.c', not r['source'].startswith('include/'), r['source']))
+        for r in rows:
+            key = signature_key(r)
+            if key not in seen:
+                lines.append(f'{r["source"]}:{r["line"]}: {r["signature"]}')
+                seen.add(key)
+        relevant += '\n' + '\n'.join(r['signature'] for r in rows)
+        extras.append(dict(symbol=name, sources=[{k: r[k] for k in ('source', 'line')} for r in rows],
+                           conflict=conflict,
+                           text=f'## Callee {name}: ' + ('CONFLICT — do not choose an ABI automatically' if conflict else 'source signature evidence')
+                           + '\nEmpty () is unprototyped/unspecified, not a zero-argument signature. '
+                           + 'Source may be conditional; check TU/header compatibility; full-byte verification remains required.\n'
+                           + '\n'.join(lines)))
+    # Complete typedef records only, selected by referenced names. Large PLW definitions
+    # are omitted by the outer budget rather than sliced or rewritten into invented fields.
+    for path in paths:
+        if path.suffix != '.h' and path != ROOT / 'src' / (tu + '.c'):
+            continue
+        source = path.read_text(errors='replace')
+        clean = mask_c(source)
+        for m in re.finditer(r'\btypedef\b', clean):
+            before = clean[:m.start()]
+            if before.count('{') != before.count('}'):
+                continue
+            i, depth = m.end(), 0
+            while i < len(clean) and (depth or clean[i] != ';'):
+                depth += {'{': 1, '}': -1}.get(clean[i], 0)
+                i += 1
+            if i == len(clean):
+                continue
+            code = source[m.start():i+1]
+            names = typedef_names(code)
+            if '{' not in clean[m.start():i] or not any(re.search(r'\b' + re.escape(n) + r'\b', relevant) for n in names):
+                continue
+            loc = str(path.relative_to(ROOT)) + ':' + str(source.count('\n', 0, m.start()) + 1)
+            extras.append(dict(symbol=','.join(sorted(names)), source=loc,
+                               text=f'## Referenced type ({loc}; source evidence, may be conditional)\n{code}'))
+    return extras
 
 
 def parse_score(head):
@@ -132,8 +288,15 @@ def parse_score(head):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('target'); ap.add_argument('--draft'); ap.add_argument('--max-chars', type=int, default=8000)
+    ap.add_argument('--context', choices=('baseline', 'rich'), default='baseline')
+    ap.add_argument('--evidence-json', help='write provenance/omission report')
     a = ap.parse_args()
-    sys.stdout.write(bundle(a.target, a.draft, a.max_chars))
+    evidence = {}
+    try:
+        sys.stdout.write(bundle(a.target, a.draft, a.max_chars, context=a.context, evidence=evidence))
+    finally:
+        if a.evidence_json:
+            Path(a.evidence_json).write_text(json.dumps(evidence, indent=2) + '\n')
 
 
 if __name__ == '__main__':
