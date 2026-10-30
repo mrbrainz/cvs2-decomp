@@ -1781,6 +1781,25 @@
   "note": "2026-10-30 Codex: opt-in Local smart pass selects and previews actual game targets/skip reasons, seeds missing selected entries in the same tracked daemon run, wires rich context/progress retries + retained-best repair and normal gates, exposes call/repair/time limits and preserves commit checkbox. Same-origin token/row/lock guards retained, errors durable, PID+manifest identity reattachment and scoped recovery. Isolated real-browser fake-backend acceptance: four unseeded targets -> preflight/progress/repair/parking outcomes via one click, no production calls/queue/source changes. 188 focused tests total across this closeout; byte equality/coverage/backlog checks pass. Baseline remains default."
  },
  {
+  "id": "R103",
+  "order": 90,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R102"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_ladder.py",
+   "try/ladder/codex1/state.json"
+  ],
+  "title": "Ladder t1/t3 eligibility tweaks after the first Codex run",
+  "description": "R102 Codex run (10 near misses): t1 found no matched twin on any target (shown as '-', same as a failed tier); t3 skipped 4 small functions on the fixed 0.95 similarity limit (pl16_sp34 diff 4 = 0.9375, jp_catch_check2 diff 6 = 0.81, later matched by Codex) and ran the other 6 for only 60 s. Changes: (1) t3 eligible when diff <= --perm-max-diff (default 6) or similarity >= 0.95; (2) t1 records 'no twin' and the grid shows it; (3) diff <= 3 gets at least --perm-time-close seconds (default 300).",
+  "done_when": "Three changes with ladder tests; dashboard grid renders 'no twin'; dashboard/ladder suites pass.",
+  "note": "2026-10-30: from user review of the R102 run. Done 2026-10-30 (Opus 5.5): perm_plan diff/similarity rule + close-miss time, t1 no-twin cell; 4 tests, dashboard/ladder suites pass; not yet exercised on a live run."
+ },
+ {
   "id": "R91",
   "order": 91,
   "phase": "P8",

@@ -200,20 +200,6 @@
     "description": "0x3C8-0x3CD is used differently per character: pl05_sp30/sp70 and pl20_sp80 s32 at 0x3C8, pl0b appear/spe bytes at 0x3C8/0x3CA, pl0c_sp30/appear s16 at 0x3C8/0x3CA, pl2f_catch_rate/sp004 s32 at 0x3CC, pl1e nage_* bytes at 0x3CD, overlapping existing u8 unk_3C4/3C7/3C9 table indexes. Decide a representation (gen_struct support for a per-character union, or named overlay members per character family) that keeps every existing access type so codegen is unchanged, then add evidence per member.",
     "done_when": "Representation chosen and documented; ninja byte-identical and coverage OK; retry-changed reported; any game MATCHes integrated.",
     "note": "2026-10-30: split from R98."
-   },
-   {
-    "id": "R103",
-    "order": 90,
-    "phase": "P2",
-    "size": "S",
-    "status": "In progress",
-    "depends": ["R102"],
-    "row": "Matching / automatch",
-    "read": ["tools/match_ladder.py", "try/ladder/codex1/state.json"],
-    "title": "Ladder t1/t3 eligibility tweaks after the first Codex run",
-    "description": "R102 Codex run (10 near misses): t1 found no matched twin on any target (shown as '-', same as a failed tier); t3 skipped 4 small functions on the fixed 0.95 similarity limit (pl16_sp34 diff 4 = 0.9375, jp_catch_check2 diff 6 = 0.81, later matched by Codex) and ran the other 6 for only 60 s. Changes: (1) t3 eligible when diff <= --perm-max-diff (default 6) or similarity >= 0.95; (2) t1 records 'no twin' and the grid shows it; (3) diff <= 3 gets at least --perm-time-close seconds (default 300).",
-    "done_when": "Three changes with ladder tests; dashboard grid renders 'no twin'; dashboard/ladder suites pass.",
-    "note": "2026-10-30: from user review of the R102 run."
    }
   ],
   "completed_ids": [
@@ -230,6 +216,7 @@
    "R100",
    "R101",
    "R102",
+   "R103",
    "R11",
    "R12",
    "R13",
