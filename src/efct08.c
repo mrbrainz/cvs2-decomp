@@ -25,7 +25,20 @@ INCLUDE_ASM("asm/nonmatchings/efct08", efct08_move);
 
 INCLUDE_ASM("asm/nonmatchings/efct08", efct08_int);
 
-INCLUDE_ASM("asm/nonmatchings/efct08", efct08_mov);
+void efct08_mov(PLW *wk);
+void efct08_mov(PLW *wk) {
+    typedef struct { float x, y, z; } EffectPosition;
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if (wk->unk_001 != temp_s0->unk_001) {
+        Push_work();
+        return;
+    }
+    efct08_char_set(wk);
+    wk->dir = temp_s0->dir;
+    *(EffectPosition *)((char *)wk + 0x3C) = *(EffectPosition *)((char *)temp_s0 + 0x3C);
+}
 
 void efct08_die(PLW *wk) {
     wk->unk_004 += 1;
