@@ -1824,6 +1824,24 @@
   "note": "2026-10-30 Codex: durable per-session/owner/target funnel from full attempt records, deduplicated IDs, exact-vs-integrated counts, closest provenance/reasons, elapsed/efficiency and last-ten run history across restart. >64 KiB, interrupted/resumed and integration-failure fixtures pass. Frozen local paired harness reuses R86 reports/identity; verified seeds/context, explicit bounded execute, no queue/integration writes. Prepared try/r91-local-pair-ready (4 targets, <=16 proposed local calls, 900 seconds); live comparison UNRUN, no allowance consumed, integrated-yield benefit UNVERIFIED. Done offline under done_when unrun/inconclusive opt-in clause; smart remains opt-in, no default promotion. 188 focused tests + browser fake pipeline acceptance, executable byte equality/coverage and backlog checks pass; 6411 unchanged. 2026-10-30 approved live pair completed: baseline 8 calls/115.224 s vs smart 4/58.253 s; both 0 exact and 0 model improvements, both CPU-only pl00_sp53 2 -> 1. Inputs stayed identical, no integration. Findings docs/matching-qwen-local-pair.md; reporting corrections tracked in R92. Smart remains opt-in."
  },
  {
+  "id": "R104",
+  "order": 91,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.html",
+   "tools/match_dashboard_cvs2.py",
+   "docs/matching-dashboard.md"
+  ],
+  "title": "Dashboard: plain-language labels for the ladder panel and page text",
+  "description": "User review 2026-10-30: the ladder panel reads like a changelog. Rename 'Matching ladder (R102)' to 'Auto-match' with a one-line subtitle (tries free CPU fixes first, then optionally asks Codex to finish the closest ones); move the tier list into a 'How it works' disclosure. Column headers t0-t5/Gate become Draft, Twin copy, Auto-fix, Shuffle, Codex, Re-fix, Best, Next step. Next step values in plain words (Ready for Codex, Too far off for Codex, Parked, Matched). Remove ticket numbers from all user-facing text (e.g. '(R55 session id ...)' -> '(grouped by session)', 'from R29 onwards' -> 'Older runs have no run id') and rewrite the long help paragraph as 3-4 short bullets. Ticket references stay in docs/matching-dashboard.md and commits only.",
+  "done_when": "No R-number in rendered page text (test); new labels shown; dashboard suites pass; checked in browser.",
+  "note": "2026-10-30: from user review of dashboard usability after R102/R103. Done 2026-10-30 (Opus 5.5): labels, Next step, plain summary/controls/disabled reasons, ticket ids removed, PlainLanguageTest; checked in browser."
+ },
+ {
   "id": "R92",
   "order": 92,
   "phase": "P1",

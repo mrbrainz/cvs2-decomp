@@ -202,24 +202,6 @@
     "note": "2026-10-30: split from R98."
    },
    {
-    "id": "R104",
-    "order": 91,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.html",
-     "tools/match_dashboard_cvs2.py",
-     "docs/matching-dashboard.md"
-    ],
-    "title": "Dashboard: plain-language labels for the ladder panel and page text",
-    "description": "User review 2026-10-30: the ladder panel reads like a changelog. Rename 'Matching ladder (R102)' to 'Auto-match' with a one-line subtitle (tries free CPU fixes first, then optionally asks Codex to finish the closest ones); move the tier list into a 'How it works' disclosure. Column headers t0-t5/Gate become Draft, Twin copy, Auto-fix, Shuffle, Codex, Re-fix, Best, Next step. Next step values in plain words (Ready for Codex, Too far off for Codex, Parked, Matched). Remove ticket numbers from all user-facing text (e.g. '(R55 session id ...)' -> '(grouped by session)', 'from R29 onwards' -> 'Older runs have no run id') and rewrite the long help paragraph as 3-4 short bullets. Ticket references stay in docs/matching-dashboard.md and commits only.",
-    "done_when": "No R-number in rendered page text (test); new labels shown; dashboard suites pass; checked in browser.",
-    "note": "2026-10-30: from user review of dashboard usability after R102/R103."
-   },
-   {
     "id": "R105",
     "order": 92,
     "phase": "P2",
@@ -317,6 +299,7 @@
    "R101",
    "R102",
    "R103",
+   "R104",
    "R11",
    "R12",
    "R13",
