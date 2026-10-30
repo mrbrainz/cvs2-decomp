@@ -788,9 +788,11 @@ python3 tools/match_dashboard.py --stop
 The **Run local Qwen** panel selects near misses (queue diff 1–8), a value-ranked
 list (`match_classify.py --rank`, then library exclusion), or one TU's remaining
 INCLUDE_ASM functions. Target count is 1–100; attempts per target are 1–10.
-Set **Until** in the server's local clock (HH:MM; daemon semantics apply). Time
-limits and **Stop after target** prevent starting another target; the in-flight
-target and its build gates drain first, so neither is a wall-clock kill deadline.
+Set **Start work until** in the server's local clock (HH:MM; defaults to 15 minutes
+ahead in the browser). The cutoff prevents new targets and model calls; in-flight
+model calls and validation drain. **Stop after target** drains the current target,
+while an in-flight deferred CPU repair stops promptly. This is a dispatch cutoff,
+not a wall-clock kill deadline for the entire pipeline.
 The only model is `local-qwen14b` / `qwen2.5-coder:14b`, with no cloud fallback.
 Submitted misses may be retried, preserving the queue's best seed. Verified matches
 use the existing full-build gate; **Commit verified matches** defaults unchecked.
@@ -809,11 +811,12 @@ tracked child PID and only once. After that child exits, the adapter inspects
 queue claims owned by its unique run owner; it force-recovers only claimed/running
 tasks with no surviving recorded worker PID. Verified/integrating tasks and
 foreign claims are retained for manual inspection. Dashboard shutdown leaves a
-running child to drain; a restarted dashboard refuses another launch until its
-lock releases. Logs and target lists stay in `try/dashboard-local/`.
+running child to drain; a restarted dashboard reattaches using the persisted PID and exact manifest
+command identity, refuses another launch until its lock releases, and preserves
+claims if process death is uncertain. Logs and target lists stay in `try/dashboard-local/`.
 
 Progress appears in the existing Now and Runs panels through daemon session IDs.
-These controls use CVS2-only `/api/local-run/status`, `/start` and `/stop` routes;
+These controls use CVS2-only `/api/local-run/status`, `/plan`, `/start`, `/seed` and `/stop` routes;
 contract 1.0 and other-project adapters remain read-only for matching.
 
 Acceptance 2026-10-29: page launched one near-miss target, one Qwen 14B call
@@ -841,7 +844,9 @@ With `--allow-local-run` enabled, **Seed game targets** prepares more work for
 Qwen without making a model call. Set **Fresh game targets** (1–100, default 10)
 and click the button. The confirmation shows the actual number added and
 selects **Value ranked** for the next run. Set Target count, Attempts and Until,
-then click **Run local Qwen** separately.
+then click **Run local Qwen** separately. This standalone button now lives under
+**Advanced: seed targets separately**. Local smart pass does the selected seeding
+automatically as part of Run.
 
 **Retries** defaults to **Only on progress** (R88 `--retry-policy progress`): Attempts
 is the upper limit, but a target gets another call only after a better score or one
@@ -878,3 +883,78 @@ work cards; remaining claims are counted separately with an explicit concurrency
 limitation. Overview and Runs label claim counts as Queue claims. A recent
 heartbeat alone does not prove execution. Local Qwen processes one target at a
 time; earlier failed submissions may retain claims until terminal cleanup.
+
+
+## One-click Local smart pass (R90)
+
+Select **Workflow → Local smart pass (opt-in)**, choose Near misses, Value ranked
+or One TU, review **Run plan**, and click **Run local Qwen** once. Baseline pass
+remains the default. Smart selects eligible remaining game targets (fresh inputs
+before submitted retries), seeds only missing selected queue entries, runs the
+existing CPU preflight, then uses local Qwen with rich source context and progress
+retries, repairs the best retained draft, and follows normal worker/TU/full-byte/
+coverage gates. **Commit verified matches** remains unchecked by default; source
+may be left verified for review. No cloud backend, model download or parallel
+model dispatch is introduced.
+
+The read-only plan preview shows the actual target list, missing seeds, stage
+sequence, all skip reasons and limits. Foreign/blocked/active/excluded/library/
+handwritten/already-matched targets are excluded before applying count. Unchanged
+parked fingerprints are excluded in rich/progress mode; an unavailable fingerprint
+keeps parked targets out rather than treating them as fresh. Launch re-resolves
+and revalidates the plan under the existing one-run lock and row-authority checks.
+Seeding errors stop before model dispatch and remain visible across polls/restart.
+
+The page exposes target count (default 1), proposal cap per target (default 1),
+global model-call cap (default 10), repair subprocess seconds per target (default
+30), total repair seconds per run (default 120), and the dispatch cutoff. Repair
+is at most 12 directed variants per target. These CPU limits cover deferred repair;
+initial preflight and integration have their existing separate limits. The daemon
+also checks the dispatch cutoff before another model call. Advanced baseline
+retains the earlier context/retry controls and does not automatically seed.
+
+`try/dashboard-local/<id>/run.json` records the resolved plan, explicit session,
+owner, source fingerprint, seeded targets and lifecycle; `process.json` stores the
+PID separately so a short-lived child cannot overwrite its terminal state.
+`summary.json` is reconstructed from all matching attempt records scoped by
+session, owner and selected targets, with duplicate attempt IDs ignored. Raw
+claim tokens and model/source payloads are not served.
+
+## Local run yield and comparison (R91)
+
+**Local run results → Recorded run** shows the latest or one of the ten most
+recent durable summaries. Counts distinguish selected/seeded/skipped/finished
+and without-result targets, preflight matches, model calls/strict improvements,
+repair improvements/MATCHes, exact candidates, integrations, parked targets and
+failures. Verified source without a commit is not counted as integrated. Nearest
+retained misses include stage, attempt provenance and stop/review reason. Elapsed
+time, integrations/hour and calls/integration are reported; a missing denominator
+stays unknown. Interrupted, resumed and integration-rejected records retain their
+meaning. Counts do not come from the last 64 KiB of daemon output. Legacy runs
+without a launcher manifest retain compatibility feedback from their complete log.
+
+`tools/match_local_bench.py` prepares verified frozen retained seeds and a source/
+compiler/context fingerprint, then reuses R86 report/identical-input comparison.
+Inference requires the explicit `run --execute --max-calls N --seconds S` command.
+It verifies seed hashes and context before/between arms and refuses incomplete
+pairs or changed inputs. Both arms use the same targets, seeds, model options and
+retained-best CPU repair; context/retry policy differs. The report records actual
+calls, tokens, timing, candidate matches/hour and all options. It never writes the
+queue or integrates: integrated yield is explicitly unknown, not inferred from a
+standalone MATCH. Interrupted/blocked preparations preserve their reason.
+
+Prepared (not run): `try/r91-local-pair-ready/` contains four current game seeds,
+at most two calls/target/arm: proposed total <=16 local calls and 900 seconds of
+dispatch allowance. These are deliberately selected retained near misses, not a
+representative hit-rate sample. No allowance has been consumed. A live comparison
+still needs an explicit bounded launch; smart remains opt-in and no default
+promotion or integrated-yield improvement is claimed.
+
+2026-10-30 acceptance: isolated browser fixture launched four unseeded targets in
+one click with a fake backend: one preflight match, two model calls producing a
+progress MATCH, a retained-best repair MATCH, and one parked near miss. The funnel
+showed four calls, three exact candidates, zero integrations and one parked target,
+then survived a fresh page. Unit/HTTP tests cover caps, launch/seeding errors,
+restart/PID identity, scoped recovery, foreign/library/blocked exclusions, >64 KiB
+logs, resumed/deduplicated records, frozen input refusal and integration failure.
+No real model calls, production queue changes or game-source edits were made.

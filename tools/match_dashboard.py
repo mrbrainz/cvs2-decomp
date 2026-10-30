@@ -74,7 +74,7 @@ def handler(root=ROOT, adapter=None):
         def do_POST(self):
             action = dict(zip(('/api/backlog', '/api/backlog/sync', '/api/backlog/publish'),
                               ('backlog_save', 'backlog_sync', 'backlog_publish'))).get(urlsplit(self.path).path)
-            action = action or {'/api/local-run/start': 'local_run_start', '/api/local-run/stop': 'local_run_stop', '/api/local-run/seed': 'local_run_seed'}.get(urlsplit(self.path).path)
+            action = action or {'/api/local-run/start': 'local_run_start', '/api/local-run/stop': 'local_run_stop', '/api/local-run/seed': 'local_run_seed', '/api/local-run/plan': 'local_run_plan'}.get(urlsplit(self.path).path)
             if not action or not hasattr(adapter, action):
                 self.send_error(501)
                 return

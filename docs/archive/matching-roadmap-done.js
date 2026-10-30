@@ -1497,5 +1497,56 @@
   "done_when": "Tests prove the deferred stage receives the actual best draft and cannot regress it; nonzero improvements survive submission; zero-score candidates still pass normal worker/TU/integration gates. Missing or ambiguous ABI evidence parks with a reason. Caps/stop work during CPU work; report variant attempts, before/after scores, timing and attribution. Scratch fixtures cover retained Qwen near misses without new inference.",
   "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
   "note": "2026-10-30 Codex: deferred CPU pass now takes explicit retained model/queue best, accepts every strict improvement, and retains nonzero results through worker submission. New match_repair uses >=0.95 normalized similarity + diff classes to select existing transforms, with evidence-gated missing-zero ABI repair and review parking. Hard per-target/shared-run subprocess wall caps, variant cap, SIGINT/until process-group cleanup, atomic progress reports and cpu-repair attribution. Legacy CPU-only/permute-first path unchanged; no broad sweep. 16 repair +86 daemon +15 bundle +7 isolation-contract tests pass (124); two retained Qwen misses safely unchanged/reviewed; scratch replay of known pl1d_sp02 missing-zero case diff 1 -> MATCH (already integrated, no new match). ninja up-to-date, byte equality, coverage and backlog/diff checks pass. No inference, queue/game-source/header changes; 6411 unchanged."
+ },
+ {
+  "id": "R90",
+  "order": 90,
+  "phase": "P8",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R85",
+   "R87",
+   "R88",
+   "R89"
+  ],
+  "row": "Live dashboard + Matching / automatch",
+  "read": [
+   "tools/match_dashboard_cvs2.py",
+   "tools/match_dashboard.py",
+   "docs/matching-dashboard.html",
+   "docs/matching-dashboard.md",
+   "tools/match_daemon.py",
+   "tools/matching.py"
+  ],
+  "title": "Dashboard: one-click local match pipeline",
+  "description": "Add an opt-in Local smart pass preset: select eligible game targets, prepare missing fresh seeds, run existing cheap preflight, dispatch local Qwen with richer context/progress retries, repair retained near misses, and submit/integrate through current gates. One Run starts all stages within displayed target/model-call/elapsed/CPU limits. Prefer fresh or changed inputs and exclude unchanged parked fingerprints; preserve Near/Value/TU choices. Show the resolved plan and limits beside Run; advanced controls retain the baseline mode. Model remains installed local 14B, concurrency one, no cloud fallback. Reuse owner/token/lock/eligibility/stop behavior and explicit commit checkbox; seeding or launch failures must not reset to misleading Ready.",
+  "done_when": "Page acceptance with fake backend covers unseeded-to-finished in one click, CPU-only hit, progress retry, retained-best repair, no-match parking, budget stop, launch error and restart/stop cleanup. No foreign/blocked/library claims or unrequested commits; normal TU/full executable byte equality/coverage gates remain mandatory for integration. Document preset defaults and full plan/skip reasons; no live campaign needed for implementation acceptance.",
+  "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
+  "note": "2026-10-30 Codex: opt-in Local smart pass selects and previews actual game targets/skip reasons, seeds missing selected entries in the same tracked daemon run, wires rich context/progress retries + retained-best repair and normal gates, exposes call/repair/time limits and preserves commit checkbox. Same-origin token/row/lock guards retained, errors durable, PID+manifest identity reattachment and scoped recovery. Isolated real-browser fake-backend acceptance: four unseeded targets -> preflight/progress/repair/parking outcomes via one click, no production calls/queue/source changes. 188 focused tests total across this closeout; byte equality/coverage/backlog checks pass. Baseline remains default."
+ },
+ {
+  "id": "R91",
+  "order": 91,
+  "phase": "P8",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R86",
+   "R90"
+  ],
+  "row": "Live dashboard + Matching / automatch",
+  "read": [
+   "tools/match_dashboard_cvs2.py",
+   "tools/match_runs.py",
+   "tools/match_results.py",
+   "docs/matching-dashboard.html",
+   "docs/matching-dashboard.md"
+  ],
+  "title": "Dashboard: explain local yield and validate the smart preset",
+  "description": "Show a durable per-run funnel: selected/seeded/skipped, CPU matches, model calls and strict improvements, repair matches, exact candidates, integrations, parked targets and failures. Persist the run summary across dashboard restarts and do not infer totals from the last 64 KiB of daemon output. Show closest retained candidates with provenance and specific stop reasons. Use R86 for a frozen baseline-versus-smart paired comparison under an explicitly approved local target/call/time cap; compare integrated matches/hour and calls/match as well as hit rate, without counting easier selection as solver improvement.",
+  "done_when": "Fixtures reconcile dashboard totals with authoritative run-scoped records for >64 KiB logs, interrupted and resumed runs, CPU-only results and integration failures. Report identifies each arm's model/policy/options, identical inputs, actual budgets and limitations. Smart remains opt-in if comparison is unrun or inconclusive; a recommendation to promote defaults requires measured evidence. No cloud spending or model installation implied.",
+  "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
+  "note": "2026-10-30 Codex: durable per-session/owner/target funnel from full attempt records, deduplicated IDs, exact-vs-integrated counts, closest provenance/reasons, elapsed/efficiency and last-ten run history across restart. >64 KiB, interrupted/resumed and integration-failure fixtures pass. Frozen local paired harness reuses R86 reports/identity; verified seeds/context, explicit bounded execute, no queue/integration writes. Prepared try/r91-local-pair-ready (4 targets, <=16 proposed local calls, 900 seconds); live comparison UNRUN, no allowance consumed, integrated-yield benefit UNVERIFIED. Done offline under done_when unrun/inconclusive opt-in clause; smart remains opt-in, no default promotion. 188 focused tests + browser fake pipeline acceptance, executable byte equality/coverage and backlog checks pass; 6411 unchanged."
  }
 ];

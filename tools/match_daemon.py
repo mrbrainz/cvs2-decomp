@@ -33,6 +33,7 @@ import scratch_runs
 import time
 
 PHASE = ContextVar("match_phase", default=None)
+RUN_DEADLINE = ContextVar('run_deadline', default=None)
 # R88: opt-in progress retry policy (local backends only); baseline stays the default.
 RETRY_POLICY = ContextVar('retry_policy', default='baseline')
 CALL_BUDGET = ContextVar('call_budget', default=None)  # {'left': n} shared by the whole run
@@ -447,6 +448,10 @@ def _attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=Non
         if budget is not None and budget['left'] <= 0:  # the global cap outranks per-target caps
             stop = 'global-call-cap'
             break
+        run_deadline = RUN_DEADLINE.get()
+        if run_deadline is not None and time.time() >= run_deadline:
+            stop = 'global-time-cap'
+            break
         if deadline is not None and time.time() >= deadline:
             stop = 'target-time-cap'
             break
@@ -549,10 +554,10 @@ def retry_decision(score, best_before, rejected, duplicate, hypothesis_used):
     return False, 'unchanged' if score == best_before else 'worse'
 
 
-def target_fingerprint(target, drafts):
+def target_fingerprint(target, drafts, context=None, inputs=None):
     """Inputs that make a parked target worth asking again: source, seeds, context, policy."""
     h = hashlib.sha256()
-    h.update(json.dumps([scratch_runs.fingerprint(ROOT).get('inputs_sha256'), PROMPT_CONTEXT.get(),
+    h.update(json.dumps([inputs if inputs is not None else scratch_runs.fingerprint(ROOT).get('inputs_sha256'), context or PROMPT_CONTEXT.get(),
                          POLICY_VERSION, REPAIR_VERSION, target]).encode())
     for draft in drafts:
         h.update(Path(draft).read_bytes() if draft and Path(draft).is_file() else b'none')
@@ -1310,16 +1315,19 @@ def run_parallel(a, targets, log=None):
 def execute_run(a, targets):
     import signal
     stopped = []
+    deadline_token = RUN_DEADLINE.set(None)
     previous = signal.signal(signal.SIGINT, lambda *_: stopped.append(True))
     try:
         return _execute_run(a, targets, stopped)
     finally:
         signal.signal(signal.SIGINT, previous)
+        RUN_DEADLINE.reset(deadline_token)
 
 
 def _execute_run(a, targets, stopped):
     a.repair_stopped = stopped
-    a.repair_deadline = until_ts(a.until) if a.until else None
+    a.repair_deadline = getattr(a, 'local_deadline', None) or (until_ts(a.until) if a.until else None)
+    RUN_DEADLINE.set(a.repair_deadline)
     a.repair_budget = RepairBudget(getattr(a, 'repair_cpu_seconds', 600))
     def emit(out):
         if 'stopped' in out:
@@ -1329,7 +1337,7 @@ def _execute_run(a, targets, stopped):
     if a.workers > 1 or a.backends:
         run_parallel(a, targets, log=lambda r: print(json.dumps(r), file=sys.stderr))
         return
-    deadline = until_ts(a.until) if a.until else None
+    deadline = a.repair_deadline
     spent, done, pending = 0.0, 0, []
     def flush(outs):
         if outs:
@@ -1337,7 +1345,8 @@ def _execute_run(a, targets, stopped):
             for o in outs: emit(o)
             outs.clear()
     for t in targets:
-        why = 'user-stop' if stopped else stop_reason(deadline, a.max_usd, spent)
+        budget = CALL_BUDGET.get()
+        why = 'user-stop' if stopped else 'global-call-cap' if budget is not None and budget['left'] <= 0 else stop_reason(deadline, a.max_usd, spent)
         if not why:
             why, allowed = usage_gate(a, [a.backend])
             why = why or (None if allowed else 'claude-5h-soft')
@@ -1409,6 +1418,7 @@ def main():
     p.add_argument('--backends', help='R13: comma-separated backend pool (overrides --backend)')
     p.add_argument('--count', type=int, default=1, help='targets to process (ignored with --targets)')
     p.add_argument('--targets', help='file of TU/FN lines (# comments ok); run each in order')
+    p.add_argument('--local-run-manifest', help='R90 dashboard-owned durable plan')
     p.add_argument('--max-targets', type=int, help='stop after this many targets (R16)')
     p.add_argument('--until', help='HH:MM local: start no new target at or after this time (R16)')
     p.add_argument('--max-usd', type=float, help='stop once summed cost_usd reaches this (R16)')
@@ -1500,7 +1510,11 @@ def main():
         targets = read_targets(a.targets) if a.targets else [a.target] * a.count
         if a.max_targets is not None:
             targets = targets[:a.max_targets]
-        run_session(a, targets)
+        if a.local_run_manifest:
+            import match_local
+            match_local.execute(sys.modules[__name__], a, targets)
+        else:
+            run_session(a, targets)
         return
     score, best, usage = attempt_loop(a.target, configured_backend(a.backend, a.openai_budget), a.attempts, a.scratch, a.draft,
                                       log=lambda r: print(json.dumps(r), file=sys.stderr))

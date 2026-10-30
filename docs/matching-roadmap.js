@@ -258,57 +258,6 @@
     "description": "Remaining R78 targets: cs_2DACE0/CS_PauseMove040, em_184520/read012, ge/restore_groove_work2. Use retained queue manifests and s107 hypothesis logs; reconstruct caller ABI before integration. read012 and restore_groove_work2 retain v0/v1 constant differences; CS_PauseMove040 retains mask register/order differences plus a no-argument TU caller. No new inference/API spending, library work or broad permutation authorized.",
     "done_when": "Focused compiler/source evidence resolves or explains remaining differences; any integrations pass full-TU rescoring, executable byte equality and coverage.",
     "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started."
-   },
-   {
-    "id": "R90",
-    "order": 90,
-    "phase": "P8",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "R85",
-     "R87",
-     "R88",
-     "R89"
-    ],
-    "row": "Live dashboard + Matching / automatch",
-    "read": [
-     "tools/match_dashboard_cvs2.py",
-     "tools/match_dashboard.py",
-     "docs/matching-dashboard.html",
-     "docs/matching-dashboard.md",
-     "tools/match_daemon.py",
-     "tools/matching.py"
-    ],
-    "title": "Dashboard: one-click local match pipeline",
-    "description": "Add an opt-in Local smart pass preset: select eligible game targets, prepare missing fresh seeds, run existing cheap preflight, dispatch local Qwen with richer context/progress retries, repair retained near misses, and submit/integrate through current gates. One Run starts all stages within displayed target/model-call/elapsed/CPU limits. Prefer fresh or changed inputs and exclude unchanged parked fingerprints; preserve Near/Value/TU choices. Show the resolved plan and limits beside Run; advanced controls retain the baseline mode. Model remains installed local 14B, concurrency one, no cloud fallback. Reuse owner/token/lock/eligibility/stop behavior and explicit commit checkbox; seeding or launch failures must not reset to misleading Ready.",
-    "done_when": "Page acceptance with fake backend covers unseeded-to-finished in one click, CPU-only hit, progress retry, retained-best repair, no-match parking, budget stop, launch error and restart/stop cleanup. No foreign/blocked/library claims or unrequested commits; normal TU/full executable byte equality/coverage gates remain mandatory for integration. Document preset defaults and full plan/skip reasons; no live campaign needed for implementation acceptance.",
-    "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
-    "note": "Proposal only; no implementation, model calls, model downloads or matching campaign started."
-   },
-   {
-    "id": "R91",
-    "order": 91,
-    "phase": "P8",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "R86",
-     "R90"
-    ],
-    "row": "Live dashboard + Matching / automatch",
-    "read": [
-     "tools/match_dashboard_cvs2.py",
-     "tools/match_runs.py",
-     "tools/match_results.py",
-     "docs/matching-dashboard.html",
-     "docs/matching-dashboard.md"
-    ],
-    "title": "Dashboard: explain local yield and validate the smart preset",
-    "description": "Show a durable per-run funnel: selected/seeded/skipped, CPU matches, model calls and strict improvements, repair matches, exact candidates, integrations, parked targets and failures. Persist the run summary across dashboard restarts and do not infer totals from the last 64 KiB of daemon output. Show closest retained candidates with provenance and specific stop reasons. Use R86 for a frozen baseline-versus-smart paired comparison under an explicitly approved local target/call/time cap; compare integrated matches/hour and calls/match as well as hit rate, without counting easier selection as solver improvement.",
-    "done_when": "Fixtures reconcile dashboard totals with authoritative run-scoped records for >64 KiB logs, interrupted and resumed runs, CPU-only results and integration failures. Report identifies each arm's model/policy/options, identical inputs, actual budgets and limitations. Smart remains opt-in if comparison is unrun or inconclusive; a recommendation to promote defaults requires measured evidence. No cloud spending or model installation implied.",
-    "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
-    "note": "Proposal only; no implementation, model calls, model downloads or matching campaign started."
    }
   ],
   "completed_ids": [
@@ -388,7 +337,9 @@
    "R86",
    "R87",
    "R88",
-   "R89"
+   "R89",
+   "R90",
+   "R91"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

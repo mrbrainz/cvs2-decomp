@@ -23,6 +23,7 @@ import hand_matches
 import match_progress
 import match_runs
 import match_phase
+import match_local
 import match_dashboard_cvs2_contract as contract
 from match_dashboard_contract import validate
 
@@ -330,6 +331,38 @@ def run(root, *args, timeout=60, env=None):
     return done.returncode, (done.stdout + done.stderr).strip()
 
 
+class RestoredLocalChild:
+    """Only signal a PID whose current command still identifies this exact manifest."""
+    def __init__(self, pid, manifest):
+        self.pid, self.manifest = pid, Path(manifest)
+
+    def identity(self):
+        try:
+            result = subprocess.run(['ps', '-p', str(self.pid), '-o', 'command='], capture_output=True,
+                                    text=True, timeout=2, stdin=subprocess.DEVNULL)
+            if result.returncode == 0:
+                return 'matched' if 'match_daemon.py' in result.stdout and str(self.manifest) in result.stdout else 'different'
+            os.kill(self.pid, 0)
+        except ProcessLookupError:
+            return 'dead'
+        except (OSError, subprocess.TimeoutExpired):
+            return 'unknown'
+        return 'unknown'
+
+    def poll(self):
+        return 0 if self.identity() in ('dead', 'different') else None
+
+    def wait(self):
+        while self.poll() is None:
+            time.sleep(0.25)
+        return 0
+
+    def send_signal(self, sig):
+        if self.identity() != 'matched':
+            raise OSError('Cannot verify this local daemon PID; no signal sent.')
+        os.kill(self.pid, sig)
+
+
 class Cvs2Adapter:
     """CVS2 telemetry, backlog actions and opt-in local matching controls.
     Caches are keyed by absolute path; local-run lifecycle is private to this adapter.
@@ -348,6 +381,18 @@ class Cvs2Adapter:
         self.local_stopping = False
         self.local_cleaning = False
         self.local_log = None
+        self.local_manifest = None
+        manifests = sorted((self.root / 'try/dashboard-local').glob('*/run.json'), key=lambda p: p.stat().st_mtime_ns, reverse=True)
+        if manifests:
+            self.local_manifest = manifests[0]
+            data = match_local.read(self.local_manifest, {})
+            self.local_owner = data.get('owner')
+            self.local_log = self.local_manifest.with_name('daemon.log')
+            process = match_local.read(self.local_manifest.with_name('process.json'), {})
+            if type(process.get('pid')) is int:
+                self.local_child = RestoredLocalChild(process['pid'], self.local_manifest)
+                self.local_cleaning = True
+                threading.Thread(target=self.local_wait, args=(self.local_child, self.local_owner), daemon=True).start()
 
     def local_row_owner(self):
         line = next(l for l in (self.root / 'CONTEXT.md').read_text().splitlines()
@@ -397,10 +442,19 @@ class Cvs2Adapter:
             return dict(seed_reason=seed_reason, enabled=self.local_enabled, token=self.local_token if self.local_enabled else None,
                         active=active or self.local_cleaning, stopping=active and self.local_stopping, reason=reason,
                         exit_code=self.local_child.poll() if self.local_child else None,
-                        result=self.local_run_result() if not active else None)
+                        result=self.local_run_result() if not active else None,
+                        summary=self.local_summary(), history=self.local_history(),
+                        launch_error=match_local.read(self.root / 'try/dashboard-local/last-error.json', {}).get('error'))
 
     def local_run_result(self):
         """Bounded, sanitized completion feedback, including runs too short for telemetry polling."""
+        if self.local_manifest:
+            summary = self.local_summary()
+            if summary:
+                t = summary['totals']
+                return (f"Last run: {t['finished']} target(s), {t['model_calls']} model call(s); "
+                        f"{t['exact_candidates']} exact, {t['integrations']} integrated, {t['parked']} parked; "
+                        f"stopped: {summary.get('stop') or summary['state']}. " + (summary.get('error') or ''))
         if not self.local_log or not self.local_child:
             return None
         code = self.local_child.poll()
@@ -409,7 +463,6 @@ class Cvs2Adapter:
         records, lines = [], []
         try:
             with self.local_log.open('rb') as log:
-                log.seek(max(0, self.local_log.stat().st_size - 65536))
                 lines = log.read().decode(errors='replace').splitlines()
             for line in lines:
                 try:
@@ -441,6 +494,57 @@ class Cvs2Adapter:
             if lines:
                 message += ' ' + lines[-1]
         return redact(message)[:1000]
+
+    def local_history(self):
+        summaries = []
+        paths = sorted((self.root / 'try/dashboard-local').glob('*/run.json'), key=lambda p: p.stat().st_mtime_ns, reverse=True)[:10]
+        for path in paths:
+            summary = match_local.read(path.with_name('summary.json'))
+            if summary:
+                summaries.append(summary)
+        return summaries
+
+    def local_summary(self):
+        if not self.local_manifest:
+            return None
+        manifest = match_local.read(self.local_manifest)
+        if not manifest:
+            return None
+        if manifest.get('state') in ('launching', 'running') and self.local_child and self.local_child.poll() is not None:
+            manifest.update(state='interrupted', finished=match_local.now(), stop='process ended without final record')
+            match_local.save(self.local_manifest, manifest)
+        return match_local.refresh(self.root, self.local_manifest)
+
+    def local_plan(self, data):
+        options = match_local.settings(data)
+        if options['preset'] == 'baseline':
+            return dict(schema='cvs2-local-plan-v1', options=options, targets=self.local_targets(data),
+                        to_seed=[], skipped=[], stages=['CPU preflight', 'Qwen', 'retained-best repair', 'normal integration gates'],
+                        limitations=['Until stops new stages/calls; current work drains.', 'No live paired quality comparison has run.'])
+        mode = data.get('set')
+        tasks = match_local.read(self.root / 'try/matching/queue.json', {'tasks': {}})['tasks']
+        if mode == 'rank':
+            code, output = run(self.root, 'python3', 'tools/match_classify.py', '--rank', '10000', timeout=120)
+            if code:
+                raise ValueError('Value ranking failed.')
+            candidates = [line.split()[0] for line in output.splitlines() if re.match(r'^\w+/\w+ ', line)]
+        elif mode == 'near':
+            candidates = [t for t, task in tasks.items() if 0 < (score(task.get('result')) or 999) <= 8]
+        elif mode == 'tu' and re.fullmatch(r'[A-Za-z0-9_]+', data.get('tu', '')):
+            tu = data['tu']
+            candidates = [tu + '/' + fn for fn in re.findall(r'INCLUDE_ASM\([^;]*?\b(\w+)\s*\);', (self.root / 'src' / (tu + '.c')).read_text())]
+        else:
+            raise ValueError('Choose near, rank or a valid TU.')
+        return match_local.smart_plan(self.root, data, candidates)
+
+    def local_run_plan(self, body):
+        try:
+            data = json.loads(body)
+            if not isinstance(data, dict) or not self.local_enabled or not secrets.compare_digest(str(data.get('token', '')), self.local_token):
+                return 403, dict(error='Local-run token required.')
+            return 200, dict(plan=self.local_plan(data))
+        except (ValueError, OSError, TypeError, KeyError, subprocess.TimeoutExpired) as error:
+            return 400, dict(error=redact(str(error))[:500])
 
     def local_targets(self, data):
         from candidates import LIB
@@ -507,6 +611,7 @@ class Cvs2Adapter:
 
     def local_run_start(self, body):
         file_lock = None
+        created_manifest = None
         with self.local_lock:
             try:
                 data = json.loads(body)
@@ -514,22 +619,15 @@ class Cvs2Adapter:
                     raise ValueError('Expected a JSON object.')
                 if not self.local_enabled or not secrets.compare_digest(str(data.get('token', '')), self.local_token):
                     return 403, dict(error='Local-run token required.')
+                options = match_local.settings(data)
                 state = self.local_run_status()
                 if state['active'] or state['reason']:
                     return 409, dict(error=state['reason'] or 'A local run is already active.')
-                attempts = data.get('attempts')
-                if type(attempts) is not int or not 1 <= attempts <= 10:
-                    raise ValueError('Attempts must be 1–10.')
-                until = data.get('until', '')
-                if not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', until):
-                    raise ValueError('Set a time limit HH:MM.')
-                policy = data.get('policy', 'progress')
-                if policy not in ('progress', 'baseline'):
-                    raise ValueError('Retries must be progress or baseline.')
-                if type(data.get('commit', False)) is not bool:
-                    raise ValueError('Commit must be a checkbox value.')
                 file_lock = self.local_file_lock()
-                targets = self.local_targets(data)
+                plan = self.local_plan(data)
+                targets = plan['targets']
+                if not targets:
+                    raise ValueError('No eligible targets. ' + '; '.join(r['reason'] for r in plan['skipped'][:5]))
                 row = self.local_row_owner()
                 if row and row != self.local_row_authority:
                     raise ValueError('Matching row ownership changed.')
@@ -538,22 +636,45 @@ class Cvs2Adapter:
                 path = folder / 'targets.txt'
                 path.write_text('\n'.join(targets) + '\n')
                 self.local_owner = 'dashboard-local-' + folder.name
+                import match_daemon
+                session = secrets.token_hex(16)
+                self.local_manifest = folder / 'run.json'
+                created_manifest = self.local_manifest
+                manifest = dict(schema='cvs2-local-run-v1', session=session, owner=self.local_owner,
+                                state='launching', started=match_local.now(), plan=plan, seeded=[],
+                                deadline=match_daemon.until_ts(options['until']),
+                                source=match_local.scratch_runs.fingerprint(self.root) if (self.root / '.git').exists() else {})
+                match_local.save(self.local_manifest, manifest)
                 args = ['python3', 'tools/match_daemon.py', 'run', '--backend', 'local-qwen14b',
-                        '--targets', str(path), '--attempts', str(attempts), '--until', until,
+                        '--targets', str(path), '--attempts', str(options['attempts']), '--until', options['until'],
                         '--retry-submitted', '--owner', self.local_owner, '--row-owner', self.local_row_authority or self.local_owner,
-                        '--retry-policy', policy]  # R88: progress unless the user picks the baseline loop
-                if data.get('commit'):
+                        '--retry-policy', options['policy'], '--prompt-context', options['context'],
+                        '--max-calls', str(options['max_calls']), '--repair-seconds', str(options['repair_seconds']),
+                        '--repair-cpu-seconds', str(options['repair_cpu_seconds']), '--repair-variants', '12',
+                        '--local-run-manifest', str(self.local_manifest)]
+                if options['commit']:
                     args.append('--commit')
                 self.local_log = folder / 'daemon.log'
+                child_env = dict(os.environ, MATCH_SESSION_ID=session)
                 with self.local_log.open('w') as log:
                     self.local_child = subprocess.Popen(args, cwd=self.root, stdin=subprocess.DEVNULL,
-                                                        stdout=log, stderr=log, start_new_session=True,
+                                                        stdout=log, stderr=log, start_new_session=True, env=child_env,
                                                         pass_fds=(file_lock.fileno(),))
+                # The child owns lifecycle state after launch; PID identity is a separate
+                # sidecar so a very short child cannot lose its terminal record in a race.
+                if type(self.local_child.pid) is int:
+                    match_local.save(folder / 'process.json', dict(pid=self.local_child.pid))
+                match_local.save(self.root / 'try/dashboard-local/last-error.json', {})
                 self.local_stopping = False
                 self.local_cleaning = True
                 threading.Thread(target=self.local_wait, args=(self.local_child, self.local_owner, file_lock), daemon=True).start()
-                return 200, dict(started=True)
+                return 200, dict(started=True, plan=plan)
             except (ValueError, OSError, TypeError, subprocess.TimeoutExpired) as error:
+                match_local.save(self.root / 'try/dashboard-local/last-error.json', dict(error=redact(str(error))[:500]))
+                if created_manifest and (self.local_child is None or self.local_child.poll() is not None):
+                    manifest = match_local.read(created_manifest, {})
+                    manifest.update(state='failed', finished=match_local.now(), stop='launch failed', error=redact(str(error))[:500])
+                    match_local.save(created_manifest, manifest)
                 if file_lock:
                     file_lock.close()
                 return 400, dict(error=str(error))

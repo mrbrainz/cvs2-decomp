@@ -228,7 +228,7 @@ class LocalRunTest(unittest.TestCase):
                 for headers in ({'Content-Type': 'application/json'},
                                 {'Content-Type': 'application/json', 'Origin': 'https://foreign.invalid'},
                                 {'Content-Type': 'application/json', 'Origin': base}):
-                    for route in ('start', 'seed'):
+                    for route in ('start', 'seed', 'plan'):
                         with self.assertRaises(HTTPError) as error:
                             urlopen(Request(base + '/api/local-run/' + route, data=b'{}', headers=headers))
                         self.assertEqual(error.exception.code, 403)

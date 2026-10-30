@@ -734,7 +734,7 @@ model afterwards (`ollama stop qwen2.5-coder:14b`) to free memory.
 
 `match_daemon.py try` and `run` accept `--prompt-context rich`; the default is
 `baseline`. This is an offline-tested option, not a measured hit-rate improvement.
-The dashboard does not enable it yet (R90). No model selection or installation
+The dashboard Local smart pass enables it explicitly (R90); baseline stays available. No model selection or installation
 changes are implied.
 
 Rich bundles add relevant source callee declarations/definitions, preserving narrow
