@@ -1406,5 +1406,25 @@
   "description": "Provide a bounded seed control separate from model execution; value rank fresh game code, exclude existing queue attempts and libraries, retain local-write guards and ownership checks.",
   "done_when": "Page seeds fresh targets without model calls; count and Value ranked confirmation visible; tests cover exclusions, queue preservation, limits and guards.",
   "note": "2026-10-30 Codex: Seed game targets button (1–100, default 10), opt-in/token/Origin/active-run and ownership guards; CLI seed --fresh-game. 51 dashboard/contract + 38 matching tests pass; real page seeded 1 target and selected Value ranked, no model calls/source edits; byte equality and coverage pass, 6414 unchanged."
+ },
+ {
+  "id": "R86",
+  "order": 86,
+  "phase": "P1",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_daemon.py",
+   "tools/match_results.py",
+   "tools/match_runs.py",
+   "try/matching/attempts.jsonl"
+  ],
+  "title": "Local Qwen: freeze a baseline and measure useful progress",
+  "description": "Create a reproducible comparison harness from the 2026-10-30 session 246aa9f1ab324701a5db719ecb0e4568 (100 targets, 199 calls, one integrated match). Freeze source revision, input hashes and exact seed drafts before any replay; report missing evidence instead of substituting current drafts. Include successes, near misses and difficult targets, with selection disclosed. Distinguish per-proposal score from retained best score; unchanged scores do not prove duplicate C. Attribute CPU-only and model-assisted matches separately. Prepare offline; a live comparison needs an explicit bounded local target/call/time allowance.",
+  "done_when": "Offline fixtures reproduce session target/call/integrated totals; report separates exact function matches, integrated matches, strict improvements, unchanged/worse scores, compile failures, rejected replies, errors and skipped targets. Paired arms use identical frozen inputs and disclose model/options/context changes, calls, tokens, compiler time and wall time; no live calls merely to complete preparation.",
+  "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
+  "note": "2026-10-30 done offline: tools/match_baseline.py freeze/report/compare + 4 fixture tests; frozen try/baselines/246aa9f1... reproduces 100 targets/199 calls/1 integrated (model 1, CPU 0); 79 unchanged/worse, 17 no scored proposal, 3 strict improvements; calls: 60 same-score identical C, 61 same-score different C, 34 worse, 39 compile failures, 1 rejected; seeds UNVERIFIED (mtime only, not hashed at run time); options UNVERIFIED. No live calls."
  }
 ];

@@ -260,26 +260,6 @@
     "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started."
    },
    {
-    "id": "R86",
-    "order": 86,
-    "phase": "P1",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_daemon.py",
-     "tools/match_results.py",
-     "tools/match_runs.py",
-     "try/matching/attempts.jsonl"
-    ],
-    "title": "Local Qwen: freeze a baseline and measure useful progress",
-    "description": "Create a reproducible comparison harness from the 2026-10-30 session 246aa9f1ab324701a5db719ecb0e4568 (100 targets, 199 calls, one integrated match). Freeze source revision, input hashes and exact seed drafts before any replay; report missing evidence instead of substituting current drafts. Include successes, near misses and difficult targets, with selection disclosed. Distinguish per-proposal score from retained best score; unchanged scores do not prove duplicate C. Attribute CPU-only and model-assisted matches separately. Prepare offline; a live comparison needs an explicit bounded local target/call/time allowance.",
-    "done_when": "Offline fixtures reproduce session target/call/integrated totals; report separates exact function matches, integrated matches, strict improvements, unchanged/worse scores, compile failures, rejected replies, errors and skipped targets. Paired arms use identical frozen inputs and disclose model/options/context changes, calls, tokens, compiler time and wall time; no live calls merely to complete preparation.",
-    "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
-    "note": "Proposal only; no implementation, model calls, model downloads or matching campaign started."
-   },
-   {
     "id": "R87",
     "order": 87,
     "phase": "P3",
@@ -475,7 +455,8 @@
    "R82",
    "R83",
    "R84",
-   "R85"
+   "R85",
+   "R86"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"
