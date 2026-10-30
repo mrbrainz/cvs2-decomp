@@ -13,11 +13,20 @@ void em_super3_ck();
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", jp_catch_check);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", jp_catch_check2);
+s32 jp_catch_ck0(s32, s32, s32);
+s32 jp_catch_check2(PLW *arg0, s32 arg1);
+s32 jp_catch_check2(PLW *arg0, s32 arg1) {
+    PLW *temp_a1;
+
+    temp_a1 = arg0->opp;
+    if (temp_a1->unk_1B7 != 0) {
+        return 0;
+    }
+    return jp_catch_ck0((s32) arg0, (s32) temp_a1, arg1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", jp_catch_check3);
 
-void jp_catch_ck0(s32, s32, s32);
 void jp_catch_check4(s32 a0, s32 arg1);
 void jp_catch_check4(s32 a0, s32 arg1) {
     jp_catch_ck0(a0, M2C_FIELD(a0, s32 *, 0x3B0), arg1);

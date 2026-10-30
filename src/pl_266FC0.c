@@ -360,7 +360,45 @@ void pl_mv038(PLW *wk) {
     pl_to_ochi();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv039);
+void pl_mv039(PLW *wk);
+void pl_mv039(PLW *wk) {
+    s16 temp_v0;
+    s32 temp_a0;
+    s32 temp_v1;
+    s32 temp_v1_2;
+    s8 temp_v1_3;
+
+    temp_v0 = wk->wait_timer - 1;
+    wk->wait_timer = temp_v0;
+    if ((s16) temp_v0 <= 0) {
+        wk->step = 1;
+        wk->unk_1B7 = 0;
+        wk->unk_190[0] = 0;
+        wk->unk_157 = 1;
+        wk->unk_1A3[0] = 0;
+        temp_v1 = wk->vel_x;
+        wk->vel_x = (temp_v1 * 0xF) / 10;
+        temp_v1_2 = wk->acc_x;
+        wk->acc_x = (temp_v1_2 * 0xF) / 10;
+        if (wk->unk_022 == 0) {
+            temp_a0 = wk->vel_y;
+            wk->vel_y = (temp_a0 * 0x73) / 100;
+        }
+        temp_v1_3 = wk->unk_022;
+        if (temp_v1_3 == 1) {
+            pl_char_set(wk, 0, 0x13);
+        } else if (temp_v1_3 == -1) {
+            pl_char_set(wk, 0, 0x14);
+        } else {
+            pl_char_set(wk, 0, 0x12);
+        }
+        ef_zanzo_set((s32) wk, 1);
+        pl_jump_sd(wk);
+        ef_jmp_set(wk);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv03a);
 

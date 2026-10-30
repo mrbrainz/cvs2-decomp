@@ -108,13 +108,14 @@ def tier_t3(target, score, draft, cfg):
 def tier_t4(target, score, draft, cfg):
     import match_daemon as d
     budget = cfg['budget']
+    used = getattr(budget, 'used', 0)
     try:
         s, dr, usage = d.attempt_loop(target, d.configured_backend('codex-terra-low', budget),
                                       cfg['codex_attempts'], draft=draft,
                                       log=d.call_recorder(target, OWNER, 'ladder-codex', 'codex-terra-low'))
     except d.OpenAICapBlocked as e:
         return None, None, {'blocked': str(e)}
-    return s, dr, {'usage': usage, 'cap': budget.reason}
+    return s, dr, {'usage': usage, 'cap': budget.reason, 'calls': getattr(budget, 'used', 0) - used}
 
 
 TIER_FNS = {'t0': tier_t0, 't1': tier_t1, 't2': tier_t2, 't3': tier_t3, 't4': tier_t4}
@@ -241,8 +242,9 @@ def report(state):
                 first = t
         if first:
             out[first]['match'] += 1
-        u = (rec['tiers'].get('t4') or {}).get('usage') or {}
-        calls += u.get('calls') or (1 if 't4' in rec['tiers'] and 'blocked' not in rec['tiers']['t4'] else 0)
+        t4 = rec['tiers'].get('t4') or {}
+        u = t4.get('usage') or {}
+        calls += t4.get('calls', 1 if t4 and 'blocked' not in t4 else 0)
         usd += u.get('cost_usd') or 0
         if rec.get('gate'):
             g = rec['gate'].split(' ')[0]
