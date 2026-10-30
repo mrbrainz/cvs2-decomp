@@ -283,17 +283,38 @@ s32 cmd_kick_ck(s32);
 s32 cmd_provoke_ck_002414D0(s32);
 s32 cmd_sp_cross_ck(s32);
 s32 cmd_sp_kick_ck_00240D90(s32);
-s32 cmd_sp_three_ck();
+s32 cmd_sp_three_ck(s32 arg0);
 s32 cmd_sp_upper_ck_00240E80(s32 arg0);
 s32 cmd_upper_ck_00240FE0(s32);
 void pl25_special_ck();
 void pl25_special_ck(s32 arg0) {
-    if ((cmd_sp_three_ck() == 0) && (cmd_sp_upper_ck_00240E80(arg0) == 0) && (cmd_sp_kick_ck_00240D90(arg0) == 0) && (cmd_sp_cross_ck(arg0) == 0) && (cmd_upper_ck_00240FE0(arg0) == 0) && (cmd_cross_ck(arg0) == 0) && (cmd_break_ck(arg0) == 0) && (cmd_kick_ck(arg0) == 0) && (cmd_provoke_ck_002414D0(arg0) == 0)) {
+    if ((cmd_sp_three_ck(arg0) == 0) && (cmd_sp_upper_ck_00240E80(arg0) == 0) && (cmd_sp_kick_ck_00240D90(arg0) == 0) && (cmd_sp_cross_ck(arg0) == 0) && (cmd_upper_ck_00240FE0(arg0) == 0) && (cmd_cross_ck(arg0) == 0) && (cmd_break_ck(arg0) == 0) && (cmd_kick_ck(arg0) == 0) && (cmd_provoke_ck_002414D0(arg0) == 0)) {
         cmd_gc25_ck(arg0);
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl25", cmd_sp_three_ck);
+s32 cmd_6321463214k_check(s32, s32);
+s32 super3_ck(s32);
+void pl_com_all_clr(s32, s32);
+s32 cmd_sp_three_ck(s32 arg0) {
+    u8 temp_a1;
+
+    if (cmd_6321463214k_check(arg0, arg0 + 0x2F8) == 1) {
+        if (super3_ck(arg0) == 1) {
+            if (super_ok_ck((PLW *) arg0) == 1) {
+                pl_super_set((PLW *) arg0);
+                M2C_FIELD(arg0, s16 *, 0x200) = 7;
+                temp_a1 = M2C_FIELD(arg0, u8 *, 0x1B6);
+                M2C_FIELD(arg0, u8 *, 0xA4) = temp_a1;
+                M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+                M2C_FIELD(arg0, s8 *, 0x142) = 2;
+                pl_com_all_clr(arg0, (s32) temp_a1);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl25", cmd_sp_kick_ck_00240D90);
 
