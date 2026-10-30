@@ -152,9 +152,25 @@
 0x3C9 u8 unk_3C9            # pl0a type0x_app/nage_dead table index (lbu)
 0x3D4 s16 unk_3D4           # pl2f: s16 countdown (-1, x1.5); pl1e stores s32 0 over 0x3D4..0x3D7 (per-char scratch, left as M2C_FIELD)
 0x3D6 s8 unk_3D6            # pl2f: s8 countdown next to unk_3D4
+0x490 s8 unk_490            # em_yoke_set/em_eye_set (0x184F40) clear it; em_184520 CPU AI script state; UNVERIFIED
+0x491 s8 unk_491            # em_eye_set (0x184F40), em_move_exit (0x18B2B0) clear it; em_184520 CPU AI script state; UNVERIFIED
+0x492 s8 unk_492            # em_move/read06 (0x185790)/read1b (0x186320) store 0/1/3 (16 em_184520 fns); em_184520 CPU AI script state; UNVERIFIED
+0x493 s8 unk_493            # em routine index: em_move_exit (0x18B2B0) etc. call a fn table with (u8) of it, stores 0/8; em_184520 CPU AI script state; UNVERIFIED
+0x494 s8 unk_494            # em_read (0x185060): == 0 => first read, then set 1; em_reset1 (0x18B730) clears; em_184520 CPU AI script state; UNVERIFIED
 0x49A s16 unk_49A           # pl11/pl1f: wait_timer = unk_49A & 0xF when unk_549 != 0; UNVERIFIED
 0x4A5 u8 unk_4A5            # em_read62 decrements (lbu); em_184520 compares as u8
+0x4A8 u16 unk_4A8           # em_read70 (0x188270), em_reset1 (0x18B730): u16 store; em_184520 CPU AI script state; UNVERIFIED
+0x4AA s16 unk_4AA           # read06 (0x185790), read1b (0x186320): = a0_read(2) (script operand); em_184520 CPU AI script state; UNVERIFIED
+0x4AC s8 unk_4AC            # eye_reset (0x184A90): copied into unk_4AD; em_184520 CPU AI script state; UNVERIFIED
+0x4AD s8 unk_4AD            # eye_reset (0x184A90): = unk_4AC, used as index (x4); em_184520 CPU AI script state; UNVERIFIED
+0x4AE s8 unk_4AE            # em_move06 (0x18A300), read06 (0x185790): cleared; em_184520 CPU AI script state; UNVERIFIED
+0x4B1 s8 unk_4B1            # eye_reset (0x184A90), em_read92 (0x1884C0): store 0/1; em_184520 CPU AI script state; UNVERIFIED
 0x4B2 u8 unk_4B2            # em_reada0/a4 read with lbu
+0x4B4 s32 unk_4B4           # em_read (0x185060) saves the script pointer here (fa_wk_4B4); em_reset1/taiki_reset set it; em_184520 CPU AI script state; UNVERIFIED
+0x4B8 s32 unk_4B8           # em_read (0x185060) saves a script pointer; next_read0 (0x1851F0) restores unk_4C4 from it; UNVERIFIED
+0x4BC s32 unk_4BC           # em_read (0x185060) saves a script pointer (fa_wk_4BC); UNVERIFIED
+0x4C0 s32 unk_4C0           # em_read (0x185060) saves a script pointer; eye_reset (0x184A90) = a0_adrs_ret(); UNVERIFIED
+0x4C4 s32 unk_4C4           # em script read pointer: em_read (0x185060) a0 = it, then stores the advanced pointer; next_read0 (0x1851F0) = unk_4B8; UNVERIFIED
 0x4F0 u16* lever_src      # pl_lever_set: pointer to the u16 source input word read each frame; UNVERIFIED
 0x4F4 u16 lever          # pl_lever_set: held input relative to own facing (L/R 0xC swapped when dir != 0); bits 1 U 2 D 4 fwd 8 back, 0x70 kicks, 0x700 punches (cmd_*_tbl, docs/mechanics.md Input words); cmd_ck_init/move use it instead of lever2 for flagged checks when unk_004 != 1 or unk_006 is 7/8 (special/super running); raw pad: bit 4 = left, bit 8 = right (inferred: pl_type_set opp_dir = unk_548 ^ 1, 1P slot 0 starts left with dir 1); UNVERIFIED
 0x4F6 u16 lever_old       # pl_lever_set: previous lever; UNVERIFIED
