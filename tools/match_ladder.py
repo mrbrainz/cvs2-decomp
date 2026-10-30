@@ -1,0 +1,300 @@
+#!/usr/bin/env python3
+"""CPU-first matching ladder with gated Codex Terra refinement (roadmap R102).
+
+Each target walks a fixed ladder and stops at the first MATCH:
+  t0  m2c draft + automatch variants (try/am/<fn>.c)
+  t1  twin-shape repair (R101, tools/match_twin_repair.py)
+  t2  deterministic CPU repair of the best draft (tools/match_repair.py)
+  t3  time-capped permuter on the best draft (near misses only)
+  gate  0 < diff <= --max-diff, not parked, best-C fingerprint not already sent
+  t4  Codex Terra/low refinement (only with --codex; per-run OpenAI dispatch cap)
+  t5  t2 + t3 again on an improved Codex draft
+
+Thin wrapper: every tier calls the existing tool. Produces candidates only; integration stays
+the locked step in docs/parallel-matching.md. Per-target state is kept in --state (JSON) so a
+rerun resumes after the last finished tier and never resends unchanged C to Codex. The live
+grid (targets x tiers) is written to the scratch-run manifest for the dashboard.
+
+  match_ladder.py run TARGETS.txt [--tiers 0-5] [--codex --codex-usd 2 --codex-attempts 2]
+                      [--max-diff 8] [--perm-time 120] [--repair-seconds 30] [--state PATH]
+  match_ladder.py report [--state PATH]
+TARGETS.txt: one TU/FN per line.
+"""
+import argparse
+import hashlib
+import json
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'tools'))
+
+TIERS = ['t0', 't1', 't2', 't3', 't4', 't5']
+DEFAULT_STATE = ROOT / 'try/ladder/state.json'
+OWNER = 'match_ladder'
+
+
+def fingerprint(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()[:16] if path and Path(path).is_file() else None
+
+
+def better(new, old):
+    return new is not None and (old is None or new < old)
+
+
+# ---- tiers: (target, score, draft, cfg) -> (score, draft, info) -------------------------
+
+def tier_t0(target, score, draft, cfg):
+    import match_daemon as d
+    t = time.time()
+    s, dr, notes = d.tier0(target, perm_time=0)  # permuter is t3
+    d.log_tier0(target, OWNER, s, notes, round(time.time() - t, 1), 'match' if s == 0 else 'draft' if dr else 'fail')
+    return s, dr, {'notes': notes}
+
+
+def tier_t1(target, score, draft, cfg):
+    import match_daemon as d
+    s, dr, info = d.twin_repair(target, draft, out=cfg['out'] / 'twin')
+    d.log_twin_repair(target, OWNER, score, s, info)
+    return s, dr, info
+
+
+def tier_t2(target, score, draft, cfg):
+    import match_daemon as d
+    s, dr, info = d.repair_best(target, draft, score, seconds=cfg['repair_seconds'])
+    d.log_repair(target, OWNER, info)
+    return s, dr, {k: info.get(k) for k in ('stopped', 'improved', 'evidence')}
+
+
+def tier_t3(target, score, draft, cfg):
+    """Permuter on the best draft (any path, not only try/am); returns the clang -E'd source.c,
+    which needs tools/permute_splice.py before integration."""
+    import glob, re, subprocess, tempfile, uuid
+    import match_daemon as d
+    import matching as m
+    import scratch_runs
+    from match_bundle import cause, diff
+    if not cfg['perm_time']:
+        return None, None, {'skipped': 'perm-time 0'}
+    if cause(diff(target, draft, 40)[1]) == 'target-only paddub':
+        return None, None, {'skipped': 'target-only paddub'}
+    sim = d.similarity(target, score)
+    if sim is None or sim < d.PERM_SIMILARITY:
+        return None, None, {'skipped': f'similarity {sim}'}
+    fn = target.split('/')[1]
+    asm = str(ROOT / 'asm/nonmatchings' / (target + '.s'))
+    t = time.time()
+    best = None
+    with scratch_runs.scope('ladder-permute', target, ROOT) as run:
+        work = Path(tempfile.mkdtemp(dir=run)) / 'run'
+        d.cpu('tools/permute.py', fn, '--draft', str(Path(draft).resolve()), '--work-dir', str(work),
+              '--time', str(cfg['perm_time']), '-j', '2', '--extra=--stop-on-zero')
+        for src in glob.glob(str(work / 'output-*/source.c')):
+            out = d.cpu('tools/cmpfn.py', asm, src, '-c -O3,p', timeout=120).stdout.strip().splitlines()
+            last = out[-1] if out else ''
+            n = 0 if 'MATCH' in last else int(mm.group(1)) if (mm := re.search(r'(\d+) diff lines', last)) else None
+            if better(n, best and best[0]):
+                best = (n, src)
+            if n == 0:
+                break
+    s, dr = best if best else (None, None)
+    m.log_attempt(m.Queue(m.default_queue()), kind='cpu', target=target, owner=OWNER, tier='permuter',
+                  model='none', tokens_in=0, tokens_out=0, cost_usd=0.0, wall_s=round(time.time() - t, 1),
+                  diff_before=score, diff_after=s, outcome='match' if s == 0 else 'fail', run_id=uuid.uuid4().hex)
+    return s, dr, {'needs_splice': bool(dr), 'similarity': round(sim, 3)}
+
+
+def tier_t4(target, score, draft, cfg):
+    import match_daemon as d
+    budget = cfg['budget']
+    try:
+        s, dr, usage = d.attempt_loop(target, d.configured_backend('codex-terra-low', budget),
+                                      cfg['codex_attempts'], draft=draft,
+                                      log=d.call_recorder(target, OWNER, 'ladder-codex', 'codex-terra-low'))
+    except d.OpenAICapBlocked as e:
+        return None, None, {'blocked': str(e)}
+    return s, dr, {'usage': usage, 'cap': budget.reason}
+
+
+TIER_FNS = {'t0': tier_t0, 't1': tier_t1, 't2': tier_t2, 't3': tier_t3, 't4': tier_t4}
+
+
+# ---- ladder ------------------------------------------------------------------------------
+
+def gate(rec, cfg, parked):
+    """Why a target may not go to Codex (None = eligible)."""
+    s = rec['best_score']
+    if s is None:
+        return 'no-compile'
+    if s == 0:
+        return 'match'
+    if s > cfg['max_diff']:
+        return f'diff {s} > {cfg["max_diff"]}'
+    if rec['target'] in parked:
+        return 'parked'
+    if fingerprint(rec['best']) in rec['sent']:
+        return 'unchanged-since-codex'
+    return None
+
+
+def run_target(rec, cfg, fns, parked, on_change):
+    def step(name, tier_fn):
+        if name in rec['tiers'] or rec['best_score'] == 0:
+            return
+        if name not in cfg['tiers']:
+            return
+        if name != 't0' and rec['best'] is None:
+            rec['tiers'][name] = {'skipped': 'no draft'}
+            return
+        on_change(rec, name)
+        t = time.time()
+        s, dr, info = tier_fn(rec['target'], rec['best_score'], rec['best'], cfg)
+        improved = dr is not None and (rec['best'] is None or better(s, rec['best_score']))
+        rec['tiers'][name] = dict(info or {}, score=s, draft=str(dr) if dr else None,
+                                  improved=improved, wall_s=round(time.time() - t, 1))
+        if improved:
+            rec['best'], rec['best_score'] = str(dr), s
+
+    for name in ('t0', 't1', 't2', 't3'):
+        step(name, fns[name])
+    if rec['best_score'] != 0 and 't4' in cfg['tiers'] and 't4' not in rec['tiers']:
+        reason = gate(rec, cfg, parked) if cfg['codex'] else 'codex not enabled'
+        rec['gate'] = reason or 'pass'
+        if reason is None:
+            rec['sent'].append(fingerprint(rec['best']))
+            before = rec['best_score']
+            step('t4', fns['t4'])
+            if better(rec['best_score'], before):
+                rec['tiers'].pop('t5', None)  # new Codex draft: re-run CPU repair on it
+    if 't5' in cfg['tiers'] and rec['tiers'].get('t4', {}).get('improved') and 't5' not in rec['tiers']:
+        sub = {}
+        for name in ('t2', 't3'):
+            if rec['best_score'] == 0:
+                break
+            s, dr, info = fns[name](rec['target'], rec['best_score'], rec['best'], cfg)
+            sub[name] = dict(info or {}, score=s)
+            if better(s, rec['best_score']) and dr:
+                rec['best'], rec['best_score'] = str(dr), s
+        rec['tiers']['t5'] = dict(sub, score=rec['best_score'])
+    rec['done'] = rec['best_score'] == 0 or all(t in rec['tiers'] for t in cfg['tiers'] if t != 't4' or rec.get('gate') == 'pass')
+    on_change(rec, None)
+    return rec
+
+
+def new_record(target):
+    return {'target': target, 'best': None, 'best_score': None, 'tiers': {}, 'sent': [], 'gate': None, 'done': False}
+
+
+def load_state(path):
+    return json.loads(Path(path).read_text()) if Path(path).is_file() else {}
+
+
+def save_state(path, state):
+    from atomic_write import write_atomic
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    write_atomic(str(path), json.dumps(state, indent=1) + '\n')
+
+
+def grid_row(rec, current=None):
+    """One dashboard row: best diff per tier, cell = score | 'skip' | None (not run)."""
+    cells = {}
+    for t in TIERS:
+        r = rec['tiers'].get(t)
+        cells[t] = None if r is None else ('skip' if 'skipped' in r or 'blocked' in r else r.get('score'))
+    return dict(target=rec['target'], best=rec['best_score'], gate=rec.get('gate'), current=current, cells=cells)
+
+
+def report(state):
+    """Per-tier yield: entered, improved, matches (first MATCH tier), Codex calls/cost."""
+    out = {t: dict(ran=0, improved=0, match=0) for t in TIERS}
+    calls, usd, gated = 0, 0.0, {}
+    for rec in state.values():
+        first = None
+        for t in TIERS:
+            r = rec['tiers'].get(t)
+            if r is None or 'skipped' in r:
+                continue
+            out[t]['ran'] += 1
+            out[t]['improved'] += bool(r.get('improved'))
+            if r.get('score') == 0 and first is None:
+                first = t
+        if first:
+            out[first]['match'] += 1
+        u = (rec['tiers'].get('t4') or {}).get('usage') or {}
+        calls += u.get('calls') or (1 if 't4' in rec['tiers'] and 'blocked' not in rec['tiers']['t4'] else 0)
+        usd += u.get('cost_usd') or 0
+        if rec.get('gate'):
+            g = rec['gate'].split(' ')[0]
+            gated[g] = gated.get(g, 0) + 1
+    return dict(tiers=out, targets=len(state), matched=sum(r['best_score'] == 0 for r in state.values()),
+                codex_calls=calls, codex_usd=round(usd, 4), gate=gated)
+
+
+def parse_tiers(spec):
+    lo, _, hi = spec.partition('-')
+    return [f't{i}' for i in range(int(lo), int(hi or lo) + 1)]
+
+
+def run(targets, cfg, fns=None, parked=None, manifest=None):
+    """Walk every target; state saved after each tier. manifest(rows) mirrors the grid."""
+    fns = fns or TIER_FNS
+    state = load_state(cfg['state'])
+    for t in targets:
+        state.setdefault(t, new_record(t))
+
+    def on_change(rec, current):
+        save_state(cfg['state'], state)
+        if manifest:
+            manifest([grid_row(r, current if r is rec else None) for r in state.values() if r['target'] in targets])
+
+    for t in targets:
+        if state[t]['best_score'] != 0:  # finished tiers are skipped inside
+            run_target(state[t], cfg, fns, parked or {}, on_change)
+        if cfg.get('budget') is not None and cfg['budget'].reason:
+            break
+    return state
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    r = sub.add_parser('run')
+    r.add_argument('targets')
+    r.add_argument('--tiers', default='0-5')
+    r.add_argument('--codex', action='store_true', help='allow t4 Codex Terra/low calls (spends money)')
+    r.add_argument('--codex-usd', type=float, default=2.0, help='per-run OpenAI dispatch cap')
+    r.add_argument('--codex-attempts', type=int, default=2)
+    r.add_argument('--max-diff', type=int, default=8)
+    r.add_argument('--perm-time', type=int, default=120)
+    r.add_argument('--repair-seconds', type=int, default=30)
+    r.add_argument('--state', default=str(DEFAULT_STATE))
+    p = sub.add_parser('report')
+    p.add_argument('--state', default=str(DEFAULT_STATE))
+    a = ap.parse_args()
+    if a.cmd == 'report':
+        print(json.dumps(report(load_state(a.state)), indent=1))
+        return
+    import match_daemon as d
+    import matching as m
+    import scratch_runs
+    targets = [l.split()[0] for l in Path(a.targets).read_text().splitlines() if l.strip()]
+    state_path = Path(a.state)
+    cfg = dict(tiers=parse_tiers(a.tiers), codex=a.codex, codex_attempts=a.codex_attempts, max_diff=a.max_diff,
+               perm_time=a.perm_time, repair_seconds=a.repair_seconds, state=state_path,
+               out=state_path.parent, budget=d.OpenAIBudget(a.codex_usd) if a.codex else None)
+    parked = d.parked_targets(m.default_queue() / 'attempts.jsonl')
+    with scratch_runs.scope('ladder', repo=ROOT) as run_dir:
+        def manifest(rows):
+            with scratch_runs.locked(run_dir) as data:
+                data['settings'] = dict(total=len(targets), tiers=cfg['tiers'], codex=a.codex, max_diff=a.max_diff)
+                data['ladder'] = rows
+        state = run(targets, cfg, parked=parked, manifest=manifest)
+        rep = report({t: state[t] for t in targets})
+        (run_dir / 'logs').mkdir(exist_ok=True)
+        (run_dir / 'logs/report.json').write_text(json.dumps(rep, indent=1) + '\n')
+    print(json.dumps(rep, indent=1))
+
+
+if __name__ == '__main__':
+    main()
