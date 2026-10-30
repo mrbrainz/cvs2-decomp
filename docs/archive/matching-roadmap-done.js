@@ -1548,5 +1548,27 @@
   "done_when": "Fixtures reconcile dashboard totals with authoritative run-scoped records for >64 KiB logs, interrupted and resumed runs, CPU-only results and integration failures. Report identifies each arm's model/policy/options, identical inputs, actual budgets and limitations. Smart remains opt-in if comparison is unrun or inconclusive; a recommendation to promote defaults requires measured evidence. No cloud spending or model installation implied.",
   "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
   "note": "2026-10-30 Codex: durable per-session/owner/target funnel from full attempt records, deduplicated IDs, exact-vs-integrated counts, closest provenance/reasons, elapsed/efficiency and last-ten run history across restart. >64 KiB, interrupted/resumed and integration-failure fixtures pass. Frozen local paired harness reuses R86 reports/identity; verified seeds/context, explicit bounded execute, no queue/integration writes. Prepared try/r91-local-pair-ready (4 targets, <=16 proposed local calls, 900 seconds); live comparison UNRUN, no allowance consumed, integrated-yield benefit UNVERIFIED. Done offline under done_when unrun/inconclusive opt-in clause; smart remains opt-in, no default promotion. 188 focused tests + browser fake pipeline acceptance, executable byte equality/coverage and backlog checks pass; 6411 unchanged. 2026-10-30 approved live pair completed: baseline 8 calls/115.224 s vs smart 4/58.253 s; both 0 exact and 0 model improvements, both CPU-only pl00_sp53 2 -> 1. Inputs stayed identical, no integration. Findings docs/matching-qwen-local-pair.md; reporting corrections tracked in R92. Smart remains opt-in."
+ },
+ {
+  "id": "R92",
+  "order": 92,
+  "phase": "P1",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R91"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_local_bench.py",
+   "tools/match_baseline.py",
+   "tools/test_match_local.py",
+   "docs/matching-qwen-local-pair.md"
+  ],
+  "title": "Paired benchmark: report CPU progress and effective dispatch limits",
+  "description": "The approved R91 live pair exposed reporting gaps: R86 best/targets_by_progress ignores nonzero CPU repair gains (pl00_sp53 2 -> 1 in both arms), and copied page options show max_calls=10/until=23:59 although the runner enforced 8 calls/arm and a shared 900-second dispatch window. Preserve historical raw reports; derive final model/CPU scores separately and record effective benchmark caps rather than page defaults.",
+  "done_when": "Fixtures distinguish model-only, CPU-only and combined nonzero progress without double counting; final per-target scores include retained CPU improvements. New arm/report metadata contains actual per-arm/global caps and dispatch deadline, with legacy unknowns labeled. Approved raw R91 artifacts stay intact, and derived report reproduces 8/4 calls, zero exact/model improvements and one CPU improvement per arm. No inference or integration required.",
+  "origin": "2026-10-30 approved four-target Qwen pair; verified from raw arm manifests.",
+  "note": "2026-10-30 Codex: reports now include initial/model-stage/CPU/final retained scores, model/CPU/combined attribution, union/overlap counts and final-score near-miss/progress classification; missing starting evidence stays unknown. New arm dispatch metadata records actual global/per-arm/allocated caps and shared UTC start/deadline; prepared settings discard page cap/time defaults, legacy unrecorded limits labeled UNVERIFIED/null. Offline match_local_bench report verifies frozen historical identity and refuses output overwrite. Derived try/r92/comparison-derived.json reproduces 8/4 calls, 0 exact/model gains, one CPU-only pl00_sp53 2 -> 1 per arm; all 31 original artifacts SHA-identical. 9 baseline +17 local/paired tests pass (26), ninja up-to-date, executable byte equality/coverage/backlog/diff checks pass. No inference, integration or game/queue changes; 6411 unchanged."
  }
 ];

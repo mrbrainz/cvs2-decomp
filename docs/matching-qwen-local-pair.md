@@ -52,17 +52,56 @@ coverage, with 6,411 INCLUDE_ASM unchanged. No production queue, source, headers
 compiler flags or model installation changed. The pre-existing dashboard and
 Ollama server were left running, with no matching jobs from this experiment.
 
-## Evidence and report limits
+## Evidence and corrected reports
 
 Raw immutable inputs and arm manifests: `try/r91-local-pair-ready/frozen.json`,
 `baseline/manifest.json`, `smart/manifest.json`; aggregate `comparison.json`,
 retained replies/evidence under each arm, and `run.log`. `analysis.json` derives
 final per-target scores including CPU-only nonzero progress from those manifests.
 
-Two reporting limitations are recorded in R92: R86's targets_by_progress/best
+Two original reporting limitations, now fixed by R92 in derived/new reports: R86's targets_by_progress/best
 fields exclude nonzero CPU repair gains, and inherited options.max_calls=10 /
 until=23:59 are page defaults, not effective benchmark dispatch controls. The
 runner actually enforced eight calls per arm (16 total) and the 900-second shared
 dispatch window; actual counts were eight and four. Use comparison.limits and the
 raw arm records for those controls, and analysis.json for final CPU-adjusted
 scores. These limitations did not alter dispatch or compiler scoring.
+
+
+## R92 reporting correction (2026-10-30)
+
+`tools/match_baseline.py` now reports `initial`, retained `model_best`, `cpu_best`
+and final `best` for each target. `progress_source` distinguishes model, CPU and
+combined (`model+cpu`) contributions. `improved_targets` counts each target once;
+stage counts may overlap and `both_improved_targets` records that overlap. Exact
+attribution stays separate. A missing legacy starting score remains unknown and
+does not establish an improvement. Worse or non-compiling proposals never replace
+a lower retained score. Near-miss lists and progress classes use the final score,
+including nonzero CPU gains.
+
+New paired manifests store initial/model/final scores and CPU before/after
+scores. Their `dispatch` block records the actual global cap, per-arm cap,
+allocated total (including odd-cap rounding), shared dispatch allowance, UTC
+start and absolute UTC deadline. These are dispatch cutoffs; in-flight work drains.
+`options.max_calls` is the enforced per-arm cap. Page-only `until` and default
+call-cap fields are no longer copied into prepared benchmark settings. Missing
+legacy dispatch fields are explicitly `UNVERIFIED`/null; the original aggregate's
+recorded global limits remain available without inventing an unrecorded deadline.
+
+Offline regeneration, without inference or modifying historical inputs:
+
+```sh
+python3 tools/match_local_bench.py report try/r91-local-pair-ready --out try/r92/comparison-derived.json
+```
+
+Omit `--out` to print JSON. An existing output path is refused. The command checks
+both arms' recorded target/source/context/seed identity against the frozen input,
+not today's changed tool sources. It does not dispatch, compile, integrate or
+rewrite any raw report.
+
+The generated `try/r92/comparison-derived.json` reproduces baseline eight calls
+versus smart four calls, zero exact/model improvements, and one CPU improvement
+per arm. Both now classify pl00_sp53 as a CPU strict improvement, with initial 2,
+model-stage best 2 and final best 1. All 31 original artifact files matched their
+pre-change SHA-256 hashes. Validation: 26 offline tests, executable byte equality,
+coverage and backlog checks; no new model calls or game-source changes.

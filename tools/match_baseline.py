@@ -132,27 +132,76 @@ def frozen_inputs(manifest):
     return h.hexdigest()
 
 
+def valid_score(value):
+    return type(value) is int and value >= 0
+
+
+def best_score(values):
+    return min((v for v in values if valid_score(v)), default=None)
+
+
 def classify(tgt, entry):
+    """Retained scores by stage; CPU and model contributions may share one target.
+
+    A model-stage best includes the seed: a worse proposal never replaces it.
+    Unknown legacy starting scores cannot establish a strict improvement.
+    """
     calls, other = entry['calls'], entry['other']
-    scores = [c['diff_after'] for c in calls if isinstance(c['diff_after'], int)]
-    initial = next((c['diff_before'] for c in calls if isinstance(c['diff_before'], int)), None)
-    cpu_match = any(o['kind'] == 'cpu' and o['outcome'] in ('MATCH', 'match') for o in other)
-    model_match = any(c['outcome'] == 'model-match' for c in calls)
-    integrated = any(o['kind'] == 'result' and o['outcome'] == 'integrated' for o in other)
-    if model_match or cpu_match:
+    cpu = [o for o in other if o.get('kind') == 'cpu']
+    initial = entry.get('initial_score')
+    if not valid_score(initial):
+        initial = next((c['diff_before'] for c in calls if valid_score(c.get('diff_before'))), None)
+    if initial is None and not calls:
+        initial = next((o['diff_before'] for o in cpu if valid_score(o.get('diff_before'))), None)
+    scores = [c.get('diff_after') for c in calls]
+    model_match = any(c.get('outcome') == 'model-match' or (valid_score(c.get('diff_after')) and c['diff_after'] == 0) for c in calls)
+    cpu_match = any(o.get('outcome') in ('MATCH', 'match') or (valid_score(o.get('diff_after')) and o['diff_after'] == 0) for o in cpu)
+    model_best = best_score([initial, entry.get('model_score'), *scores, *([0] if model_match else [])])
+    cpu_best = best_score([o.get('diff_after') for o in cpu] + ([0] if cpu_match else []))
+    best = best_score([model_best, cpu_best, entry.get('final_score')])
+    model_improved = bool(calls) and model_best < initial if model_best is not None and initial is not None else None
+    cpu_improved = cpu_best < model_best if cpu_best is not None and model_best is not None else None
+    sources = [name for name, improved in (('model', model_improved), ('cpu', cpu_improved)) if improved]
+    improved = best < initial if best is not None and initial is not None else bool(sources) or None
+    progress_source = '+'.join(sources) or ('UNVERIFIED' if improved else None)
+    integrated = any(o.get('kind') == 'result' and o.get('outcome') == 'integrated' for o in other)
+    if model_match or cpu_match or best == 0:
         progress = 'exact'
-    elif not calls:
-        progress = 'skipped'
-    elif not scores:
-        progress = 'no scored proposal'
-    elif initial is not None and min(scores) < initial:
+    elif improved:
         progress = 'strict improvement'
+    elif best is not None and initial is None:
+        progress = 'scored (initial unknown)'
+    elif not calls and best is None:
+        progress = 'skipped'
+    elif not any(valid_score(v) for v in scores) and cpu_best is None:
+        progress = 'no scored proposal'
     else:
         progress = 'unchanged/worse'
-    best = min([s for s in scores + [initial] if s is not None], default=None)
-    return dict(target=tgt, progress=progress, integrated=integrated, initial=initial, best=best,
+    return dict(target=tgt, progress=progress, integrated=integrated, initial=initial,
+                model_best=model_best, cpu_best=cpu_best, best=best,
+                improved=improved, model_improved=model_improved, cpu_improved=cpu_improved,
+                progress_source=progress_source,
                 attribution='model' if model_match else 'cpu' if cpu_match else None,
                 seed=entry['seed']['status'])
+
+
+def dispatch_info(manifest):
+    """Missing legacy metadata is unknown, never inferred from page options."""
+    fields = ('global_call_cap', 'arm_call_cap', 'allocated_global_call_cap', 'seconds', 'started_utc', 'deadline_utc')
+    recorded = manifest.get('dispatch')
+    if not isinstance(recorded, dict):
+        return dict.fromkeys(fields) | dict(status='UNVERIFIED: effective dispatch limits not recorded in this manifest')
+    return {key: recorded.get(key) for key in fields} | dict(
+        status=recorded.get('status') or 'UNVERIFIED: incomplete recorded dispatch metadata')
+
+
+def report_options(manifest):
+    options = manifest['options']
+    if isinstance(options, dict) and manifest.get('session', '').startswith('paired-'):
+        options = dict(options)
+        options.pop('until', None)  # a benchmark deadline is an epoch, not the page's HH:MM
+        options['max_calls'] = dispatch_info(manifest)['arm_call_cap']
+    return options
 
 
 def call_kind(call, prior):
@@ -194,9 +243,15 @@ def report(manifest):
     totals = dict(targets=len(per_target), calls=sum(len(e['calls']) for e in manifest['targets'].values()),
                   integrated=sum(t['integrated'] for t in per_target),
                   exact_model=sum(t['attribution'] == 'model' for t in per_target),
-                  exact_cpu=sum(t['attribution'] == 'cpu' for t in per_target))
+                  exact_cpu=sum(t['attribution'] == 'cpu' for t in per_target),
+                  improved_targets=sum(t['improved'] is True for t in per_target),
+                  model_improved_targets=sum(t['model_improved'] is True for t in per_target),
+                  cpu_improved_targets=sum(t['cpu_improved'] is True for t in per_target),
+                  both_improved_targets=sum(t['progress_source'] == 'model+cpu' for t in per_target))
     return dict(session=manifest['session'], frozen_inputs_sha256=manifest['frozen_inputs_sha256'],
-                models=manifest['models'], options=manifest['options'], selection=manifest['selection'],
+                models=manifest['models'], options=report_options(manifest), selection=manifest['selection'],
+                dispatch=dispatch_info(manifest), elapsed_s=manifest.get('elapsed_s'),
+                targets_by_progress_source=dict(Counter(t['progress_source'] for t in per_target if t['progress_source'])),
                 totals=totals, targets_by_progress=dict(Counter(t['progress'] for t in per_target)),
                 calls_by_kind=dict(calls), tokens=dict(tokens), wall_s={k: round(v, 1) for k, v in wall.items()},
                 seeds=dict(Counter(t['seed'] for t in per_target)),
@@ -211,7 +266,8 @@ def report(manifest):
 def compare(a, b):
     if a['frozen_inputs_sha256'] != b['frozen_inputs_sha256']:
         raise SystemExit('arms did not start from identical frozen inputs; refusing to pair them')
-    keys = ('models', 'options', 'totals', 'targets_by_progress', 'calls_by_kind', 'tokens', 'wall_s')
+    keys = ('models', 'options', 'dispatch', 'elapsed_s', 'totals', 'targets_by_progress',
+            'targets_by_progress_source', 'per_target', 'calls_by_kind', 'tokens', 'wall_s')
     return {k: dict(a=a[k], b=b[k]) for k in keys}
 
 
@@ -219,7 +275,7 @@ def show(rep):
     print(f"session {rep['session']}  models {', '.join(rep['models'])}")
     print(f"selection: {rep['selection']}")
     print(f"options: {rep['options']}")
-    for k in ('totals', 'targets_by_progress', 'calls_by_kind', 'tokens', 'wall_s', 'seeds'):
+    for k in ('dispatch', 'totals', 'targets_by_progress', 'targets_by_progress_source', 'calls_by_kind', 'tokens', 'wall_s', 'seeds'):
         print(f"{k}: " + ', '.join(f'{x}={y}' for x, y in rep[k].items()))
     print('exact: ' + ', '.join(rep['exact']))
     print(f'near misses (best <= {NEAR}): {len(rep["near_misses"])}; hardest: ' +
