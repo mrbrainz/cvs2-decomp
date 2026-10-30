@@ -30,6 +30,7 @@
 <label>TU <input id="localtu" placeholder="hr" size="12"></label>
 <label>Target count <input id="localcount" type="number" min="1" max="100" value="1"></label>
 <label>Attempts <input id="localattempts" type="number" min="1" max="10" value="1"></label>
+<label>Retries <select id="localpolicy"><option value="progress">Only on progress</option><option value="baseline">Every attempt</option></select></label>
 <label>Until <input id="localuntil" type="time" required></label>
 <label><input id="localcommit" type="checkbox"> Commit verified matches</label>
 <button id="localstart">Run local Qwen</button><button id="localstop" type="button" disabled>Stop after target</button>
@@ -376,7 +377,7 @@ let state,actionError='',seeding=false;
 const el=id=>document.getElementById(id);
 async function poll(){try{const r=await fetch('/api/local-run/status');if(!r.ok)return;state=await r.json();document.querySelector('footer').firstChild.textContent=state.enabled?'Local telemetry · local Qwen controls enabled · ':'Read-only matching telemetry · ';el('localrun').hidden=false;el('localstart').disabled=!!state.reason||state.active;el('localstop').disabled=!state.active||state.stopping;el('localseed').disabled=!!state.seed_reason||state.active||seeding;el('localseed').title=state.seed_reason||'';el('localreason').textContent=state.stopping?'Stopping after current target…':state.active?'Local Qwen running. See Now and Runs for progress.':actionError||state.reason||state.result||'Ready: local Qwen 14B.';}catch(e){el('localstart').disabled=true;el('localreason').textContent='Local-run status unavailable.';}}
 async function action(path,data){actionError='';try{const r=await fetch('/api/local-run/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,token:state?.token})});const result=await r.json();if(!r.ok){actionError=result.error;el('localreason').textContent=actionError;return;}await poll();}catch(e){actionError='Local-run request failed.';el('localreason').textContent=actionError;}}
-el('localform').onsubmit=e=>{e.preventDefault();el('localstart').disabled=true;action('start',{set:el('localset').value,tu:el('localtu').value,count:Number(el('localcount').value),attempts:Number(el('localattempts').value),until:el('localuntil').value,commit:el('localcommit').checked});};
+el('localform').onsubmit=e=>{e.preventDefault();el('localstart').disabled=true;action('start',{set:el('localset').value,tu:el('localtu').value,count:Number(el('localcount').value),attempts:Number(el('localattempts').value),policy:el('localpolicy').value,until:el('localuntil').value,commit:el('localcommit').checked});};
 el('localstop').onclick=()=>action('stop',{});
 el('localseed').onclick=async()=>{seeding=true;el('localseed').disabled=true;el('localseedresult').textContent='Preparing fresh game targets…';try{const r=await fetch('/api/local-run/seed',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:state?.token,count:Number(el('localseedcount').value)})});const result=await r.json();el('localseedresult').textContent=r.ok?result.message:result.error;if(r.ok&&result.seeded){el('localset').value='rank';actionError='';}}catch(e){el('localseedresult').textContent='Seeding request failed.';}finally{seeding=false;await poll();}};
 poll();setInterval(poll,3000);

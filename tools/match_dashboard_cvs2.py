@@ -523,6 +523,9 @@ class Cvs2Adapter:
                 until = data.get('until', '')
                 if not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', until):
                     raise ValueError('Set a time limit HH:MM.')
+                policy = data.get('policy', 'progress')
+                if policy not in ('progress', 'baseline'):
+                    raise ValueError('Retries must be progress or baseline.')
                 if type(data.get('commit', False)) is not bool:
                     raise ValueError('Commit must be a checkbox value.')
                 file_lock = self.local_file_lock()
@@ -537,7 +540,8 @@ class Cvs2Adapter:
                 self.local_owner = 'dashboard-local-' + folder.name
                 args = ['python3', 'tools/match_daemon.py', 'run', '--backend', 'local-qwen14b',
                         '--targets', str(path), '--attempts', str(attempts), '--until', until,
-                        '--retry-submitted', '--owner', self.local_owner, '--row-owner', self.local_row_authority or self.local_owner]
+                        '--retry-submitted', '--owner', self.local_owner, '--row-owner', self.local_row_authority or self.local_owner,
+                        '--retry-policy', policy]  # R88: progress unless the user picks the baseline loop
                 if data.get('commit'):
                     args.append('--commit')
                 self.local_log = folder / 'daemon.log'

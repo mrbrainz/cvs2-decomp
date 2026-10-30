@@ -144,6 +144,8 @@ class LocalRunTest(unittest.TestCase):
                 args = launch.call_args.args[0]
                 self.assertIn('local-qwen14b', args)
                 self.assertNotIn('--commit', args)
+                self.assertEqual(args[args.index('--retry-policy') + 1], 'progress')
+                self.assertEqual(adapter.local_run_start(json.dumps(dict(request, policy='loop')).encode())[0], 400)
                 self.assertEqual(adapter.local_run_stop(json.dumps(request).encode())[0], 200)
                 child.send_signal.assert_called_once()
                 adapter.local_run_stop(json.dumps(request).encode())

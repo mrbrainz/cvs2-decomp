@@ -843,6 +843,13 @@ and click the button. The confirmation shows the actual number added and
 selects **Value ranked** for the next run. Set Target count, Attempts and Until,
 then click **Run local Qwen** separately.
 
+**Retries** defaults to **Only on progress** (R88 `--retry-policy progress`): Attempts
+is the upper limit, but a target gets another call only after a better score or one
+repair of a non-compiling/rejected reply; repeated C stops it. A target that stops
+without a match is parked and skipped on later clicks until its source, seed drafts,
+prompt context or policy version changes. **Every attempt** runs the earlier baseline
+loop (all Attempts are used) for paired comparison.
+
 Seeding uses the classifier's value ranking and the shared queue lock. It excludes
 all existing queue targets (including blocked or previously attempted records),
 known libraries/SDK functions, lobby, handwritten assembly and functions already
