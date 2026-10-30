@@ -719,6 +719,86 @@ class Cvs2Adapter:
             except (ValueError, OSError) as error:
                 return 400, dict(error=str(error))
 
+    # ---- R102 ladder: CPU tiers by default, Codex only with an explicit spend confirmation ----
+    ladder_child = None
+
+    def ladder_states(self):
+        return sorted((self.root / 'try/ladder').rglob('state.json'), key=lambda p: p.stat().st_mtime_ns, reverse=True)
+
+    def ladder_status(self):
+        import match_ladder
+        with self.local_lock:
+            active = self.ladder_child is not None and self.ladder_child.poll() is None
+            row = self.local_row_owner()
+            reason = ('Restart dashboard with --allow-local-run to enable ladder runs.' if not self.local_enabled
+                      else 'Matching / automatch is claimed by ' + row if row and row != self.local_row_authority
+                      else 'A local Qwen run is active.' if self.local_run_active() else None)
+            paths = self.ladder_states()
+            state = match_local.read(paths[0], {}) if paths else {}
+            settings = match_local.read(paths[0].with_name('settings.json'), {}) if paths else {}
+            rows = [match_ladder.grid_row(r) for r in state.values() if isinstance(r, dict) and 'tiers' in r]
+            if not active:
+                for r in rows:
+                    r['current'] = None
+            return dict(enabled=self.local_enabled, token=self.local_token if self.local_enabled else None,
+                        active=active, reason=reason, tiers=match_ladder.TIERS, rows=rows[:200],
+                        report=match_ladder.report(state) if state else None, settings=settings,
+                        source=str(paths[0].relative_to(self.root)) if paths else None,
+                        exit_code=self.ladder_child.poll() if self.ladder_child else None)
+
+    def local_run_active(self):
+        return (self.local_child is not None and self.local_child.poll() is None) or self.local_cleaning
+
+    def ladder_start(self, body):
+        with self.local_lock:
+            try:
+                data = json.loads(body)
+                if not isinstance(data, dict):
+                    raise ValueError('Expected a JSON object.')
+                if not self.local_enabled or not secrets.compare_digest(str(data.get('token', '')), self.local_token):
+                    return 403, dict(error='Local-run token required.')
+                state = self.ladder_status()
+                if state['active'] or state['reason']:
+                    return 409, dict(error=state['reason'] or 'A ladder run is already active.')
+                codex = data.get('codex') is True
+                usd = data.get('codex_usd', 2)
+                if codex and data.get('confirm') != 'spend':
+                    return 400, dict(error='Codex tier needs the spend confirmation.')
+                if codex and (type(usd) not in (int, float) or not 0 < usd <= 20):
+                    raise ValueError('Codex cap must be $0-20.')
+                perm, max_diff = data.get('perm_time', 120), data.get('max_diff', 8)
+                if type(perm) is not int or not 0 <= perm <= 900 or type(max_diff) is not int or not 1 <= max_diff <= 40:
+                    raise ValueError('Permuter 0-900 s, gate diff 1-40.')
+                targets = self.local_targets(data)
+                folder = self.root / 'try/ladder/dashboard' / secrets.token_hex(8)
+                folder.mkdir(parents=True)
+                (folder / 'targets.txt').write_text('\n'.join(targets) + '\n')
+                settings = dict(codex=codex, codex_usd=usd if codex else None, perm_time=perm, max_diff=max_diff,
+                                targets=len(targets), started=match_local.now())
+                match_local.save(folder / 'settings.json', settings)
+                args = ['python3', 'tools/match_ladder.py', 'run', str(folder / 'targets.txt'), '--state', str(folder / 'state.json'),
+                        '--perm-time', str(perm), '--max-diff', str(max_diff), '--tiers', '0-5' if codex else '0-3']
+                if codex:
+                    args += ['--codex', '--codex-usd', str(usd)]
+                with (folder / 'ladder.log').open('w') as log:
+                    self.ladder_child = subprocess.Popen(args, cwd=self.root, stdin=subprocess.DEVNULL, stdout=log,
+                                                         stderr=log, start_new_session=True)
+                return 200, dict(started=True, targets=targets, codex=codex)
+            except (ValueError, OSError, TypeError, KeyError, subprocess.TimeoutExpired) as error:
+                return 400, dict(error=redact(str(error))[:500])
+
+    def ladder_stop(self, body):
+        with self.local_lock:
+            try:
+                data = json.loads(body)
+                if not isinstance(data, dict) or not self.local_enabled or not secrets.compare_digest(str(data.get('token', '')), self.local_token):
+                    return 403, dict(error='Local-run token required.')
+                if self.ladder_child and self.ladder_child.poll() is None:
+                    os.killpg(self.ladder_child.pid, signal.SIGINT)  # state is saved after every tier
+                return 200, dict(stopping=True)
+            except (ValueError, OSError) as error:
+                return 400, dict(error=str(error))
+
     def status_query(self, query):
         """Validated snapshot arguments from a parsed query string, or None (HTTP 400)."""
         range_ = query.get('range', ['all'])[0]

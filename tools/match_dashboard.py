@@ -74,7 +74,7 @@ def handler(root=ROOT, adapter=None):
         def do_POST(self):
             action = dict(zip(('/api/backlog', '/api/backlog/sync', '/api/backlog/publish'),
                               ('backlog_save', 'backlog_sync', 'backlog_publish'))).get(urlsplit(self.path).path)
-            action = action or {'/api/local-run/start': 'local_run_start', '/api/local-run/stop': 'local_run_stop', '/api/local-run/seed': 'local_run_seed', '/api/local-run/plan': 'local_run_plan'}.get(urlsplit(self.path).path)
+            action = action or {'/api/local-run/start': 'local_run_start', '/api/local-run/stop': 'local_run_stop', '/api/local-run/seed': 'local_run_seed', '/api/local-run/plan': 'local_run_plan', '/api/ladder/start': 'ladder_start', '/api/ladder/stop': 'ladder_stop'}.get(urlsplit(self.path).path)
             if not action or not hasattr(adapter, action):
                 self.send_error(501)
                 return
@@ -137,6 +137,9 @@ def handler(root=ROOT, adapter=None):
                 mime = 'text/html; charset=utf-8'
             elif path == '/api/local-run/status' and hasattr(adapter, 'local_run_status'):
                 body = json.dumps(adapter.local_run_status()).encode()
+                mime = 'application/json'
+            elif path == '/api/ladder/status' and hasattr(adapter, 'ladder_status'):
+                body = json.dumps(adapter.ladder_status(), allow_nan=False).encode()
                 mime = 'application/json'
             elif path == '/api/backlog/status' and hasattr(adapter, 'backlog_status'):
                 body = json.dumps(adapter.backlog_status()).encode()

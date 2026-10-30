@@ -14,6 +14,7 @@
 .mapviewport{max-height:420px;overflow:auto}#functionmap{width:100%;display:block;outline-offset:3px}#mapreadout{overflow-wrap:anywhere;min-height:3em}#maplist{max-height:260px;overflow:auto}#maplist button{margin:3px;max-width:100%;overflow-wrap:anywhere;white-space:normal}#maptu{max-width:100%}#maplegend{font-size:12px;color:var(--muted)}
 .badge{color:var(--grey);border:1px solid currentColor;font-weight:600}.matched,.integrated,.committed{color:var(--lime)}.working,.running,.claimed,.integrating,.verified,.queued,.candidate{color:var(--blue)}.near,.blocked,.rejected,.stale{color:var(--amber)}.asm{color:var(--grey)}.nowcard button{color:var(--blue)}.nowcard .caption button{color:var(--amber)}time{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}.themecontrol{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-size:12px}.themecontrol select{padding:6px}.statuskey{font-weight:600;display:flex;flex-wrap:wrap;gap:4px 12px}.statuskey span{white-space:nowrap}#maplegend{margin-bottom:10px}
 .cmetric{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.cmetric .number{font-size:28px}th.group{text-align:left;color:var(--muted);font-size:12px;padding-top:12px}#cdetail{overflow-wrap:anywhere}#cdetail h4{margin:14px 0 4px}#ccaps ul{margin:0;padding-left:20px}
+#laddergrid th,#laddergrid td{display:table-cell!important;padding:6px 6px;text-align:center}#laddergrid th:first-child,#laddergrid td:first-child{text-align:left}#laddergrid tbody tr{cursor:default}
 </style>
 <main>
 <header><div><div class="eyebrow">LOCAL MATCHING DASHBOARD</div><h1>Matching dashboard</h1><p>Loading project data…</p></div><div><div id="connection" class="state-live" role="status" aria-live="polite">Connecting…</div><div id="updated" class="caption"></div><div id="activity" class="caption"></div><label class="themecontrol">Theme <select id="theme" aria-label="Colour theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label> <button id="pause" aria-pressed="false">Pause refresh</button> <a id="backloglink" href="/backlog/" hidden>Backlog board</a></div></header>
@@ -45,6 +46,23 @@
 <details><summary>Targets and skip reasons</summary><pre id="localtargets" style="white-space:pre-wrap"></pre></details>
 <h3>Local run results</h3><label>Recorded run <select id="localhistory"><option value="">Latest local run</option></select></label><pre id="localsummary" style="white-space:pre-wrap" aria-live="polite">No recorded local run.</pre>
 <p>Smart quality comparison: unrun. Exact candidates and integrations are counted separately; smart remains opt-in.</p></section>
+<section class="panel" id="ladder" hidden><h2>Matching ladder (R102)</h2>
+<p class="hint">Tiers t0 automatch · t1 twin repair · t2 CPU repair · t3 permuter · gate · t4 Codex Terra · t5 CPU repair of Codex draft. Stops at the first MATCH. Candidates only: integration stays the locked step.</p>
+<form id="ladderform"><div class="controls">
+<label>Targets <select id="ladderset"><option value="near">Near misses</option><option value="rank">Value ranked</option><option value="tu">One TU</option></select></label>
+<label>TU <input id="laddertu" placeholder="hr" size="12"></label>
+<label>Target count <input id="laddercount" type="number" min="1" max="100" value="10"></label>
+<label>Permuter s / target <input id="ladderperm" type="number" min="0" max="900" value="120"></label>
+<label>Codex gate diff ≤ <input id="laddergate" type="number" min="1" max="40" value="8"></label>
+<button id="ladderstart">Run CPU only</button><button id="ladderstop" type="button" disabled>Stop</button></div>
+<details><summary>Codex refinement (spends money)</summary><div class="controls">
+<label>Run cap $ <input id="ladderusd" type="number" min="0.5" max="20" step="0.5" value="2"></label>
+<label><input id="ladderconfirm" type="checkbox"> I approve Codex Terra/low calls up to this cap</label>
+<button id="laddercodex" type="button" disabled>Run with Codex</button></div></details></form>
+<p id="ladderreason" role="status"></p>
+<div class="scroll"><table id="laddergrid"><thead></thead><tbody></tbody></table></div>
+<pre id="ladderreport" style="white-space:pre-wrap"></pre>
+<div class="legend"><span><b style="color:var(--lime)">0</b> MATCH</span><span><b style="color:var(--blue)">n</b> improved</span><span>n unchanged</span><span>– skipped</span><span>▶ running</span><span>blank: not run</span></div></section>
 </main>
 
 <script>
@@ -385,6 +403,19 @@ addEventListener('focus',()=>{if(!paused&&lastOk&&Date.now()-lastOk>STALE_MS)ref
 fetch('/api/backlog').then(r=>{if(r.ok)document.getElementById('backloglink').hidden=false;}).catch(()=>{});
 </script></html>
 
+<script>
+// R102 ladder grid: targets x tiers, polled from /api/ladder/status.
+(()=>{let ls=null;const $=id=>document.getElementById(id);const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function cell(r,t,prev){if(r.current===t)return '<td style="color:var(--blue)">▶</td>';const v=r.cells[t];if(v==null)return '<td></td>';if(v==='skip')return '<td style="color:var(--muted)">–</td>';const col=v===0?'var(--lime)':prev!=null&&v<prev?'var(--blue)':'inherit';return `<td style="color:${col};font-weight:${v===0?650:400}">${v===0?'MATCH':v}</td>`;}
+function render(){const tiers=ls.tiers||[];$('laddergrid').tHead.innerHTML='<tr><th>Target</th>'+tiers.map(t=>`<th>${t}</th>`).join('')+'<th>Best</th><th>Gate</th></tr>';
+$('laddergrid').tBodies[0].innerHTML=ls.rows.length?ls.rows.map(r=>{let prev=null;const cs=tiers.map(t=>{const h=cell(r,t,prev);if(typeof r.cells[t]==='number')prev=prev==null?r.cells[t]:Math.min(prev,r.cells[t]);return h;}).join('');return `<tr><td>${esc(r.target)}</td>${cs}<td>${r.best===0?'<b style="color:var(--lime)">MATCH</b>':esc(r.best??'none')}</td><td>${esc(r.gate||'')}</td></tr>`;}).join(''):'<tr><td class="empty" colspan="9">No ladder run recorded.</td></tr>';
+const rep=ls.report;$('ladderreport').textContent=rep?`${ls.source} · ${rep.matched}/${rep.targets} matched · Codex ${rep.codex_calls} call(s), $${rep.codex_usd}\n`+tiers.map(t=>`${t}: ran ${rep.tiers[t].ran}, improved ${rep.tiers[t].improved}, first MATCH ${rep.tiers[t].match}`).join('\n')+(Object.keys(rep.gate||{}).length?'\ngate: '+Object.entries(rep.gate).map(([k,v])=>k+' '+v).join(', '):''):'';}
+async function poll(){try{const r=await fetch('/api/ladder/status');if(!r.ok)return;ls=await r.json();$('ladder').hidden=false;$('ladderstart').disabled=!!ls.reason||ls.active;$('ladderstop').disabled=!ls.active;$('laddercodex').disabled=!!ls.reason||ls.active||!$('ladderconfirm').checked;$('ladderreason').textContent=ls.active?(ls.settings?.codex?'Ladder running with Codex (cap $'+ls.settings.codex_usd+').':'Ladder running, CPU only.'):ls.reason||(ls.exit_code?'Last ladder exited with code '+ls.exit_code+'.':'Ready.');render();}catch(e){$('ladderreason').textContent='Ladder status unavailable.';}}
+async function start(codex){const body={token:ls?.token,set:$('ladderset').value,tu:$('laddertu').value,count:Number($('laddercount').value),perm_time:Number($('ladderperm').value),max_diff:Number($('laddergate').value)};if(codex)Object.assign(body,{codex:true,codex_usd:Number($('ladderusd').value),confirm:$('ladderconfirm').checked?'spend':''});const r=await fetch('/api/ladder/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const res=await r.json();$('ladderreason').textContent=r.ok?'Started '+res.targets.length+' target(s)'+(res.codex?' with Codex.':', CPU only.'):res.error;if(codex){$('ladderconfirm').checked=false;}await poll();}
+$('ladderform').onsubmit=e=>{e.preventDefault();start(false);};$('laddercodex').onclick=()=>start(true);$('ladderconfirm').onchange=()=>{$('laddercodex').disabled=!!ls?.reason||ls?.active||!$('ladderconfirm').checked;};
+$('ladderstop').onclick=async()=>{await fetch('/api/ladder/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:ls?.token})});await poll();};
+poll();setInterval(poll,3000);})();
+</script>
 <script>
 (()=>{
 let state,actionError='',seeding=false,planning=0;

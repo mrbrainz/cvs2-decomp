@@ -201,8 +201,9 @@ def grid_row(rec, current=None):
     cells = {}
     for t in TIERS:
         r = rec['tiers'].get(t)
-        cells[t] = None if r is None else ('skip' if 'skipped' in r or 'blocked' in r else r.get('score'))
-    return dict(target=rec['target'], best=rec['best_score'], gate=rec.get('gate'), current=current, cells=cells)
+        cells[t] = None if r is None else ('skip' if 'skipped' in r or 'blocked' in r or r.get('score') is None else r['score'])
+    return dict(target=rec['target'], best=rec['best_score'], gate=rec.get('gate'),
+                current=current if current is not None else rec.get('current'), cells=cells)
 
 
 def report(state):
@@ -244,6 +245,7 @@ def run(targets, cfg, fns=None, parked=None, manifest=None):
         state.setdefault(t, new_record(t))
 
     def on_change(rec, current):
+        rec['current'] = current
         save_state(cfg['state'], state)
         if manifest:
             manifest([grid_row(r, current if r is rec else None) for r in state.values() if r['target'] in targets])

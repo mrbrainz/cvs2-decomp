@@ -168,6 +168,48 @@ class LocalRunTest(unittest.TestCase):
                 child.send_signal.assert_called_once()
                 monitor.call_args.kwargs['args'][2].close()
 
+    def test_ladder_guards_grid_and_codex_confirmation(self):
+        """R102: token required, CPU-only by default, Codex only with confirm=spend, row claim blocks."""
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch, Mock
+        from match_dashboard_cvs2 import Cvs2Adapter
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            context = root / 'CONTEXT.md'
+            context.write_text('| Match | Matching / automatch | files | – | free |\n')
+            state = root / 'try/ladder/x/state.json'
+            state.parent.mkdir(parents=True)
+            state.write_text(json.dumps({'hr/f': {'target': 'hr/f', 'best': 'a.c', 'best_score': 0, 'sent': [], 'gate': None,
+                                                  'done': True, 'tiers': {'t0': {'score': 5}, 't1': {'score': 0, 'improved': True}}}}))
+            adapter = Cvs2Adapter(root)
+            self.assertEqual(adapter.ladder_start(b'{}')[0], 403)
+            status = adapter.ladder_status()
+            self.assertEqual(status['rows'][0]['cells']['t1'], 0)
+            self.assertEqual(status['report']['tiers']['t1']['match'], 1)
+            adapter.local_enabled = True
+            request = dict(token=adapter.local_token, set='near', count=1)
+            child = Mock()
+            child.poll.return_value = None
+            child.pid = 999999
+            with patch.object(adapter, 'local_targets', return_value=['hr/test']), \
+                 patch('match_dashboard_cvs2.subprocess.Popen', return_value=child) as launch:
+                code, body = adapter.ladder_start(json.dumps(dict(request, codex=True, codex_usd=2)).encode())
+                self.assertEqual((code, launch.called), (400, False))
+                self.assertEqual(adapter.ladder_start(json.dumps(request).encode())[0], 200)
+                args = launch.call_args.args[0]
+                self.assertNotIn('--codex', args)
+                self.assertEqual(args[args.index('--tiers') + 1], '0-3')
+                self.assertEqual(adapter.ladder_start(json.dumps(request).encode())[0], 409)  # already active
+                child.poll.return_value = 0
+                self.assertEqual(adapter.ladder_start(json.dumps(dict(request, codex=True, codex_usd=2, confirm='spend')).encode())[0], 200)
+                args = launch.call_args.args[0]
+                self.assertEqual(args[args.index('--codex-usd') + 1], '2')
+                self.assertEqual(args[args.index('--tiers') + 1], '0-5')
+                self.assertEqual(adapter.ladder_start(json.dumps(dict(request, codex=True, codex_usd=50, confirm='spend')).encode())[0], 400)
+            context.write_text('| Match | Matching / automatch | files | somebody | claimed |\n')
+            self.assertIn('somebody', adapter.ladder_status()['reason'])
+
     def test_ollama_and_ownership(self):
         import tempfile
         import io
