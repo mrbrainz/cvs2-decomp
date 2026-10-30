@@ -258,6 +258,83 @@
     "description": "Remaining R78 targets: cs_2DACE0/CS_PauseMove040, em_184520/read012, ge/restore_groove_work2. Use retained queue manifests and s107 hypothesis logs; reconstruct caller ABI before integration. read012 and restore_groove_work2 retain v0/v1 constant differences; CS_PauseMove040 retains mask register/order differences plus a no-argument TU caller. No new inference/API spending, library work or broad permutation authorized.",
     "done_when": "Focused compiler/source evidence resolves or explains remaining differences; any integrations pass full-TU rescoring, executable byte equality and coverage.",
     "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started."
+   },
+   {
+    "id": "R93",
+    "order": 80,
+    "phase": "P6",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_daemon.py",
+     "tools/match_bundle.py",
+     "tools/test_match_daemon.py"
+    ],
+    "title": "Local Qwen edit mode: localized patches on the retained best draft",
+    "description": "Qwen rewrites whole functions: in 12/20 smart-pass targets drafts fell below the 0.95 CPU-repair similarity cutoff, so near misses moved further away. Add an opt-in prompt/acceptance mode that sends the retained best draft plus the differing instructions, asks for a small localized change, and rejects outputs that change more than a few source lines from the best draft before compiling.",
+    "done_when": "Opt-in flag with offline tests (fake backend: small edit accepted, large rewrite rejected without compile). A bounded local run on the 8 em_184520 targets plus 2-diff near misses reports calls, improvements, CPU-repair eligibility and duplicates against the 2026-10-30 runs; default unchanged.",
+    "note": "2026-10-30: from Qwen smart pass (22 calls) and PLW budget test (10 calls); docs/HISTORY.md."
+   },
+   {
+    "id": "R94",
+    "order": 81,
+    "phase": "P6",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "R93"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_daemon.py",
+     "tools/match_bundle.py",
+     "tools/test_match_daemon.py"
+    ],
+    "title": "Local Qwen: diversify retries (tried-draft feedback, temperature)",
+    "description": "About half of smart-pass proposals were duplicate candidates (temperature 0.2, same prompt). On retry, include the previously tried drafts and scores and/or raise temperature, or target a different diff region, so retries explore.",
+    "done_when": "Opt-in; offline tests show retry prompts differ; bounded local run reports the duplicate-candidate rate versus the 2026-10-30 baseline (~45%).",
+    "note": "2026-10-30: from Qwen smart pass (22 calls) and PLW budget test (10 calls); docs/HISTORY.md."
+   },
+   {
+    "id": "R95",
+    "order": 82,
+    "phase": "P6",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_daemon.py",
+     "tools/match_bundle.py",
+     "tools/test_match_daemon.py",
+     "include/plw.h"
+    ],
+    "title": "Prompt evidence: include only PLW fields the function uses",
+    "description": "Full PLW at CVS2_PROMPT_BUDGET=40000 produced the first local model gain (if_readc 3 -> 2) but raised call time ~18 s -> ~72 s. Send only the fields referenced by the target (offsets from M2C_FIELD/asm) plus the struct header.",
+    "done_when": "Rich bundles contain referenced PLW fields within the default budget; tests cover field extraction; em_184520 prompts include them without the 40000 override.",
+    "note": "2026-10-30: from Qwen smart pass (22 calls) and PLW budget test (10 calls); docs/HISTORY.md."
+   },
+   {
+    "id": "R96",
+    "order": 83,
+    "phase": "P6",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "R93",
+     "R94",
+     "R95"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/matching-qwen-local-pair.md"
+    ],
+    "title": "Evaluate a larger local model (qwen2.5-coder:32b) after prompt fixes",
+    "description": "Only after R93-R95 settle the prompt shape: check RAM/speed on this Mac and compare a 32B local model against 14B on the same frozen targets. Model download needs user approval.",
+    "done_when": "User-approved download; paired frozen comparison reports calls, time, improvements and exact candidates for 14B vs 32B.",
+    "note": "2026-10-30: from Qwen smart pass (22 calls) and PLW budget test (10 calls); docs/HISTORY.md."
    }
   ],
   "completed_ids": [
