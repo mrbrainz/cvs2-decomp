@@ -609,5 +609,21 @@ assert(html.includes('datetime="'+stamp+'"'));assert(html.includes('title="'+sta
                               '--open-browser', '--allow-local-run', '--port', '0'])
 
 
+class PlainLanguageTest(unittest.TestCase):
+    def test_no_ticket_numbers_in_page_text(self):
+        """Ticket ids belong in docs and commits; page text and UI strings never show them.
+        Code comments are stripped first; anything left can reach the user."""
+        import re
+        page = (Path(__file__).resolve().parent.parent / 'docs/matching-dashboard.html').read_text()
+        page = re.sub(r'<!--.*?-->|/\*.*?\*/', '', page, flags=re.S)
+        page = re.sub(r'(?<![:\'"\\])//[^\n]*', '', page)
+        self.assertEqual(re.findall(r'\b(?:R|TD-)\d{2,3}\b', page), [])
+
+    def test_ladder_labels(self):
+        page = (Path(__file__).resolve().parent.parent / 'docs/matching-dashboard.html').read_text()
+        for label in ('Auto-match', 'Twin copy', 'Auto-fix', 'Shuffle', 'Re-fix', 'Next step', 'Ready for Codex'):
+            self.assertIn(label, page)
+
+
 if __name__ == '__main__':
     unittest.main()

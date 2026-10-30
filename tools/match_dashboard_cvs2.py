@@ -730,9 +730,9 @@ class Cvs2Adapter:
         with self.local_lock:
             active = self.ladder_child is not None and self.ladder_child.poll() is None
             row = self.local_row_owner()
-            reason = ('Restart dashboard with --allow-local-run to enable ladder runs.' if not self.local_enabled
-                      else 'Matching / automatch is claimed by ' + row if row and row != self.local_row_authority
-                      else 'A local Qwen run is active.' if self.local_run_active() else None)
+            reason = ('Start the dashboard with Matching Dashboard.command to enable runs.' if not self.local_enabled
+                      else 'Someone else is matching right now (' + row + ').' if row and row != self.local_row_authority
+                      else 'A local Qwen run is in progress.' if self.local_run_active() else None)
             paths = self.ladder_states()
             state = match_local.read(paths[0], {}) if paths else {}
             settings = match_local.read(paths[0].with_name('settings.json'), {}) if paths else {}
