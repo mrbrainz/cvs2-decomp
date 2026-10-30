@@ -118,6 +118,30 @@ class LadderTest(unittest.TestCase):
         self.assertEqual(rep['codex_calls'], 0)
 
 
+class R103Test(unittest.TestCase):
+    cfg = dict(perm_time=60, perm_max_diff=6, perm_time_close=300)
+
+    def test_small_function_permuted_by_diff(self):
+        self.assertEqual(L.perm_plan(4, 0.9375, self.cfg), (60, None))   # pl16_sp34
+        self.assertEqual(L.perm_plan(6, 0.8125, self.cfg), (60, None))   # jp_catch_check2
+
+    def test_large_diff_needs_similarity(self):
+        self.assertEqual(L.perm_plan(12, 0.97, self.cfg), (60, None))
+        self.assertIsNone(L.perm_plan(12, 0.80, self.cfg)[0])
+        self.assertIsNone(L.perm_plan(None, None, self.cfg)[0])
+        self.assertIsNone(L.perm_plan(4, 0.9, dict(self.cfg, perm_time=0))[0])
+
+    def test_close_misses_run_longer(self):
+        self.assertEqual(L.perm_plan(3, 0.98, self.cfg), (300, None))
+        self.assertEqual(L.perm_plan(2, 0.98, dict(self.cfg, perm_time=600)), (600, None))
+
+    def test_no_twin_cell(self):
+        rec = L.new_record('a/f')
+        rec['tiers'] = {'t1': {'skipped': 'no twin', 'score': None}, 't3': {'skipped': 'diff 9', 'score': None}}
+        cells = L.grid_row(rec)['cells']
+        self.assertEqual((cells['t1'], cells['t3']), ('no twin', 'skip'))
+
+
 class CallBudgetTest(unittest.TestCase):
     def test_counts_and_blocks(self):
         import match_daemon as d

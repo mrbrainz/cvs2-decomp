@@ -57,7 +57,26 @@ def tier_t1(target, score, draft, cfg):
     import match_daemon as d
     s, dr, info = d.twin_repair(target, draft, out=cfg['out'] / 'twin')
     d.log_twin_repair(target, OWNER, score, s, info)
+    if s is None and not info.get('twin'):
+        info = dict(info, skipped='no twin')  # R103: no matched exact twin, nothing to transplant
     return s, dr, info
+
+
+def perm_plan(score, sim, cfg):
+    """R103: (seconds, None) to run the permuter, or (None, skip reason). Small functions reach
+    a low similarity at a few diff lines, so a diff limit admits them alongside the 0.95 rule;
+    the closest misses get a longer run."""
+    import match_daemon as d
+    if not cfg['perm_time']:
+        return None, 'perm-time 0'
+    if score is None:
+        return None, 'no compile'
+    if score > cfg.get('perm_max_diff', 6) and (sim is None or sim < d.PERM_SIMILARITY):
+        return None, f'diff {score}, similarity {sim:.3f}' if sim is not None else f'diff {score}'
+    seconds = cfg['perm_time']
+    if score <= 3:
+        seconds = max(seconds, cfg.get('perm_time_close', 300))
+    return seconds, None
 
 
 def tier_t2(target, score, draft, cfg):
@@ -80,8 +99,9 @@ def tier_t3(target, score, draft, cfg):
     if cause(diff(target, draft, 40)[1]) == 'target-only paddub':
         return None, None, {'skipped': 'target-only paddub'}
     sim = d.similarity(target, score)
-    if sim is None or sim < d.PERM_SIMILARITY:
-        return None, None, {'skipped': f'similarity {sim}'}
+    seconds, reason = perm_plan(score, sim, cfg)
+    if reason:
+        return None, None, {'skipped': reason}
     fn = target.split('/')[1]
     asm = str(ROOT / 'asm/nonmatchings' / (target + '.s'))
     t = time.time()
@@ -89,7 +109,7 @@ def tier_t3(target, score, draft, cfg):
     with scratch_runs.scope('ladder-permute', target, ROOT) as run:
         work = Path(tempfile.mkdtemp(dir=run)) / 'run'
         d.cpu('tools/permute.py', fn, '--draft', str(Path(draft).resolve()), '--work-dir', str(work),
-              '--time', str(cfg['perm_time']), '-j', '2', '--extra=--stop-on-zero')
+              '--time', str(seconds), '-j', '2', '--extra=--stop-on-zero')
         for src in glob.glob(str(work / 'output-*/source.c')):
             out = d.cpu('tools/cmpfn.py', asm, src, '-c -O3,p', timeout=120).stdout.strip().splitlines()
             last = out[-1] if out else ''
@@ -102,7 +122,7 @@ def tier_t3(target, score, draft, cfg):
     m.log_attempt(m.Queue(m.default_queue()), kind='cpu', target=target, owner=OWNER, tier='permuter',
                   model='none', tokens_in=0, tokens_out=0, cost_usd=0.0, wall_s=round(time.time() - t, 1),
                   diff_before=score, diff_after=s, outcome='match' if s == 0 else 'fail', run_id=uuid.uuid4().hex)
-    return s, dr, {'needs_splice': bool(dr), 'similarity': round(sim, 3)}
+    return s, dr, {'needs_splice': bool(dr), 'similarity': round(sim, 3) if sim is not None else None, 'seconds': seconds}
 
 
 def tier_t4(target, score, draft, cfg):
@@ -221,7 +241,8 @@ def grid_row(rec, current=None):
     cells = {}
     for t in TIERS:
         r = rec['tiers'].get(t)
-        cells[t] = None if r is None else ('skip' if 'skipped' in r or 'blocked' in r or r.get('score') is None else r['score'])
+        cells[t] = (None if r is None else 'no twin' if r.get('skipped') == 'no twin'
+                    else 'skip' if 'skipped' in r or 'blocked' in r or r.get('score') is None else r['score'])
     return dict(target=rec['target'], best=rec['best_score'], gate=rec.get('gate'),
                 current=current if current is not None else rec.get('current'), cells=cells)
 
@@ -290,6 +311,8 @@ def main():
     r.add_argument('--codex-attempts', type=int, default=2)
     r.add_argument('--max-diff', type=int, default=8)
     r.add_argument('--perm-time', type=int, default=120)
+    r.add_argument('--perm-max-diff', type=int, default=6, help='permute when diff <= this even below 0.95 similarity')
+    r.add_argument('--perm-time-close', type=int, default=300, help='minimum permuter seconds when diff <= 3')
     r.add_argument('--repair-seconds', type=int, default=30)
     r.add_argument('--state', default=str(DEFAULT_STATE))
     p = sub.add_parser('report')
@@ -304,7 +327,7 @@ def main():
     targets = [l.split()[0] for l in Path(a.targets).read_text().splitlines() if l.strip()]
     state_path = Path(a.state)
     cfg = dict(tiers=parse_tiers(a.tiers), codex=a.codex, codex_attempts=a.codex_attempts, max_diff=a.max_diff,
-               perm_time=a.perm_time, repair_seconds=a.repair_seconds, state=state_path,
+               perm_time=a.perm_time, perm_max_diff=a.perm_max_diff, perm_time_close=a.perm_time_close, repair_seconds=a.repair_seconds, state=state_path,
                out=state_path.parent, budget=CallBudget(a.codex_calls) if a.codex else None)
     parked = d.parked_targets(m.default_queue() / 'attempts.jsonl')
     with scratch_runs.scope('ladder', repo=ROOT) as run_dir:
