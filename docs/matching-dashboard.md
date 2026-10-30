@@ -320,6 +320,15 @@ A polite live region displays new commit IDs for ten seconds. The first successf
 snapshot establishes a baseline after every load; repeated polls and multiple
 functions in the same commit produce no repeated notice. There is no sound.
 
+## Matching ladder (R102)
+The **Matching ladder** panel (below Run local Qwen; needs `--allow-local-run`, which `Matching Dashboard.command` passes) runs `tools/match_ladder.py` and shows its latest state file (`try/ladder/**/state.json`, CLI and dashboard runs alike) as a grid: one row per target, one column per tier t0–t5, then the best diff and the Codex gate result.
+- Cells: **MATCH** (green) where a tier matched, a blue number where it improved on the earlier tiers, a plain number when unchanged, `–` when the tier ran without a usable result or was skipped, ▶ for the tier running now, blank when not run.
+- Below the grid: matched/targets, Codex calls and dollars, and per tier how many targets it ran on, improved and matched first; gate reasons are counted when t4 was enabled.
+- **Run CPU only** starts tiers 0–3 (no model calls) on the chosen set (near misses, value ranked or one TU) with the permuter time per target and gate diff.
+- **Run with Codex** (under "Codex refinement") also runs t4 Codex Terra/low and t5. It stays disabled until you tick the approval box; the server rejects a Codex start without that confirmation or with a cap above $20, and the box unticks after each start.
+- Start is refused while the Matching / automatch row is claimed or a local Qwen run is active. **Stop** sends an interrupt; state is saved after every tier, so the next run resumes.
+- The ladder produces candidates only; integrate MATCHes with the normal locked step.
+
 ## Hand matches (R35)
 
 `docs/hand-matches.json` is the one editable source for hand-matched functions;
