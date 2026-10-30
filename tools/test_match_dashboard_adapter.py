@@ -316,3 +316,31 @@ class LocalRunTest(unittest.TestCase):
             adapter.local_log.write_text(json.dumps(row))
             self.assertIn('Compiler unavailable', adapter.local_run_result())
             self.assertNotIn('No exact match', adapter.local_run_result())
+
+
+    def test_launch_error_hides_previous_run_across_polls(self):
+        import subprocess
+        page = (TOOLS.parent / 'docs/matching-dashboard.html').read_text()
+        script = page.rsplit('<script>', 1)[1].split('</script>', 1)[0]
+        harness = r"""
+const assert=require('node:assert/strict');
+const nodes={};const node=id=>nodes[id]??=( {value:'1',checked:false} );
+node('localset').value='rank';node('localuntil').value='23:59';
+global.document={getElementById:node,querySelector:()=>({firstChild:{}})};
+let tick,fail=false,current={active:false,result:'Last run: OLD TARGET'};
+global.setInterval=fn=>{tick=fn;};
+global.fetch=async(url,options)=>options?{ok:!fail,json:async()=>({error:'No claimable targets'})}:{ok:true,json:async()=>current};
+""" + script + r"""
+(async()=>{
+const drain=()=>new Promise(resolve=>setImmediate(resolve));
+await drain();assert.match(node('localreason').textContent,/OLD TARGET/);
+fail=true;node('localform').onsubmit({preventDefault(){}});await drain();
+assert.equal(node('localreason').textContent,'No claimable targets');
+await tick();assert.equal(node('localreason').textContent,'No claimable targets');
+fail=false;current={active:true};node('localform').onsubmit({preventDefault(){}});await drain();
+assert.match(node('localreason').textContent,/running/);
+current={active:false,result:'Last run: NEW TARGET'};await tick();
+assert.equal(node('localreason').textContent,'Last run: NEW TARGET');
+})().catch(e=>{console.error(e);process.exitCode=1;});
+"""
+        subprocess.run(['node', '-e', harness], check=True, capture_output=True, text=True)
