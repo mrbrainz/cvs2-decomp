@@ -806,6 +806,48 @@ def log_repair(target, owner, info):
                   limitations=info.get('stopped'))
 
 
+TWIN_REPAIR_OUT = ROOT / 'try/r101/daemon'
+
+
+def twin_repair(target, draft=None, out=None):
+    """R101 opt-in CPU step: matched exact twin's C transplanted/dupret-fixed onto target,
+    scored with tucmp (src/ untouched). Returns (score, draft path or None, info)."""
+    import match_twin_repair as tr
+    if not tr.is_game(target.split('/')[0]):
+        return None, None, {'skipped': 'library'}
+    t0 = time.time()
+    res = tr.repair(target, draft=str(draft) if draft else None)
+    info = {k: res.get(k) for k in ('name', 'twin', 'tried')}
+    info['wall_s'] = round(time.time() - t0, 1)
+    if res.get('score') is None:
+        return None, None, info
+    path = Path(out or TWIN_REPAIR_OUT) / (target.replace('/', '__') + '.c')
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(res['code'])
+    return res['score'], path, info
+
+
+def log_twin_repair(target, owner, before, after, info):
+    import matching as m
+    m.log_attempt(m.Queue(m.default_queue()), kind='cpu', target=target, owner=owner, tier='twin-repair',
+                  model='cpu', tokens_in=0, tokens_out=0, cost_usd=0, diff_before=before, diff_after=after,
+                  wall_s=info.get('wall_s', 0), outcome='match' if after == 0 else
+                  'improved' if after is not None and (before is None or after < before) else 'fail',
+                  limitations='; '.join(f'{k}={v}' for k, v in info.items() if v is not None) or None)
+
+
+def apply_twin_repair(a, target, score, best):
+    """Run twin_repair when enabled and the target is not yet a MATCH; keep the better draft."""
+    if not getattr(a, 'twin_repair', False) or score == 0:
+        return score, best, False
+    PHASE.get()(dict(stage='twin-repair'))
+    t_score, t_draft, info = twin_repair(target, best)
+    log_twin_repair(target, a.owner, score, t_score, info)
+    if t_score is not None and (score is None or t_score < score):
+        return t_score, t_draft, True
+    return score, best, False
+
+
 def log_tier0(target, owner, score, notes, wall_s, outcome):
     import matching as m
     m.log_attempt(m.Queue(m.default_queue()), kind='cpu', target=target, owner=owner, tier='tier0', model='cpu',
@@ -1011,6 +1053,8 @@ def _run_one_scoped(a, log):
         seed = claim.get('seed') or {}
         if seed.get('draft') and Path(seed['draft']).is_file() and (score is None or seed['score'] < score):
             score, best = seed['score'], Path(seed['draft'])  # R52: retry keeps the best earlier draft
+        if not unchanged:  # R101: exact-twin repair before any model call (opt-in)
+            score, best, _ = apply_twin_repair(a, target, score, best)
         if unchanged:
             score, best, tier = unchanged.get('diff_after'), None, 'parking'
             usage = {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
@@ -1069,6 +1113,13 @@ def _run_one_scoped(a, log):
                 park_reason = '; '.join(repair_info['reasons'])
                 if fingerprint:
                     park_reason += '; fp=' + fingerprint
+
+        if tier not in ('parking', 'tier0') and score != 0:  # R101: repair retained non-MATCH draft
+            score, best, fixed = apply_twin_repair(a, target, score, best)
+            if fixed:
+                park_reason = None
+                if score == 0:
+                    tier = 'tier0'  # CPU attribution; model usage remains charged.
 
     except BackendError as error:
         beat.stop()
@@ -1523,6 +1574,7 @@ def main():
                    help='R52: re-claim submitted non-MATCH targets (best draft kept as seed)')
     p.add_argument('--cheap-tier', action='store_true', help='R10: Haiku only for <=8 diff lines, max 3 calls, no escalation')
     p.add_argument('--no-tier0', dest='tier0', action='store_false', help='R09: skip the CPU tier (automatch + permuter)')
+    p.add_argument('--twin-repair', action='store_true', help='R101: opt-in exact-twin transplant/dupret before model calls and on retained non-MATCH drafts')
     p.add_argument('--perm-time', type=int, default=300, help='R09: permuter seconds on a near miss (0 = off)')
     p.add_argument('--repair-seconds', type=float, default=30, help='R89: hard deferred CPU seconds per target')
     p.add_argument('--repair-cpu-seconds', type=float, default=600, help='R89: cumulative deferred CPU wall seconds per run')

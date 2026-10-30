@@ -234,6 +234,55 @@ class Tier0Test(unittest.TestCase):
         loop.assert_called_once()
         self.assertEqual((logged[0][-1], out['tier'], out['score']), ('fail', 'stub', 3))
 
+    def run_twin(self, twin, t0_score=7, loop_score=3, enabled=True):
+        calls, twin_calls = [], []
+        def matching(*args, env=None):
+            calls.append(args)
+            return '{"target": "tu/f", "token": "t"}' if args[0] == 'claim' else ''
+        def repair(target, draft):
+            twin_calls.append(draft)
+            return twin.pop(0)
+        a = type('A', (), dict(row_owner=None, owner='daemon', target=None, backend='stub', attempts=1,
+                               commit=False, batch=5, tier0=True, perm_time=0, twin_repair=enabled))()
+        with patch.object(d, 'matching', side_effect=matching), \
+                patch.object(d, 'tier0', return_value=(t0_score, Path('try/am/f.c'), [])), \
+                patch.object(d, 'log_tier0'), patch.object(d, 'log_twin_repair'), \
+                patch.object(d, 'twin_repair', side_effect=repair), \
+                patch.object(d, 'attempt_loop', return_value=(loop_score, Path('x.c'), {'tokens_in': 9, 'tokens_out': 1, 'cost_usd': 0.1})) as loop:
+            out = d.run_one(a, log=None)
+        return out, loop, twin_calls
+
+    def test_twin_repair_match_skips_model(self):
+        out, loop, tw = self.run_twin([(0, Path('try/r101/daemon/tu__f.c'), {})])
+        loop.assert_not_called()
+        self.assertEqual((out['status'], out['tier'], out['cost_usd']), ('submitted MATCH', 'tier0', 0.0))
+        self.assertEqual(tw, [Path('try/am/f.c')])
+
+    def test_twin_repair_repairs_retained_model_draft(self):
+        out, loop, tw = self.run_twin([(None, None, {}), (0, Path('try/r101/daemon/tu__f.c'), {})])
+        loop.assert_called_once()
+        self.assertEqual(tw, [Path('try/am/f.c'), Path('x.c')])
+        self.assertEqual((out['status'], out['tier']), ('submitted MATCH', 'tier0'))
+
+    def test_twin_repair_worse_result_keeps_draft_and_default_off(self):
+        out, loop, tw = self.run_twin([(9, Path('t.c'), {}), (5, Path('t.c'), {})])
+        self.assertEqual((out['score'], len(tw)), (3, 2))
+        out, loop, tw = self.run_twin([], enabled=False)
+        self.assertEqual((tw, out['score']), ([], 3))
+
+    def test_twin_repair_skips_library(self):
+        import match_twin_repair as tr
+        with patch.object(tr, 'is_game', return_value=False), patch.object(tr, 'repair') as rep:
+            self.assertEqual(d.twin_repair('lib/f'), (None, None, {'skipped': 'library'}))
+        rep.assert_not_called()
+
+    def test_twin_repair_writes_draft(self):
+        import match_twin_repair as tr
+        with tempfile.TemporaryDirectory() as tmp, patch.object(tr, 'is_game', return_value=True), \
+                patch.object(tr, 'repair', return_value={'score': 0, 'code': 'int f(){}', 'name': 'transplant', 'twin': 'tu/g', 'tried': 1}):
+            score, path, info = d.twin_repair('tu/f', out=tmp)
+            self.assertEqual((score, path.read_text(), info['twin']), (0, 'int f(){}', 'tu/g'))
+
     def test_paddub_only_diff_skips_permuter(self):
         with patch.object(d, 'default_draft', return_value=Path('f.c')), \
                 patch('match_bundle.diff', return_value=('f: 1 diff lines', ['-paddub v0,a0,zero'], None)), \
