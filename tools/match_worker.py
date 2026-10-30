@@ -16,6 +16,14 @@ import automatch as am
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def score_supplied_draft(fn, asm, code, path):
+    """Retain the scored (possibly repaired) source at the manifest's draft path."""
+    result, _, scored_code = am._score(fn, asm, code)
+    if scored_code is not None:
+        am.write_atomic(str(path), scored_code)
+    return result
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('assignments', help='JSON: {"worker-a": ["tu/function"], "worker-b": [...]}')
@@ -100,7 +108,8 @@ def main():
             save()
             try:
                 if draft_text is not None:
-                    row['comparison_result'] = am._score(fn, f'asm/nonmatchings/{target}.s', draft_text)[0]
+                    row['comparison_result'] = score_supplied_draft(
+                        fn, f'asm/nonmatchings/{target}.s', draft_text, row['draft_path'])
                 else:
                     row['comparison_result'] = am.try_one(decl, fn, tu,
                                                           f'asm/nonmatchings/{target}.s', False)

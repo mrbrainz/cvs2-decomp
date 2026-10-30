@@ -69,3 +69,16 @@ class IsolationContract(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class SuppliedDraftRetention(unittest.TestCase):
+    def test_manifest_draft_retains_exact_scored_source(self):
+        import match_worker as worker
+        with tempfile.TemporaryDirectory() as folder:
+            draft = Path(folder) / 'function.c'
+            with patch.object(worker.am, '_score', return_value=('MATCH', 0, 'repaired source\n')):
+                self.assertEqual(worker.score_supplied_draft('function', 'original.s', 'input source', draft), 'MATCH')
+            self.assertEqual(draft.read_text(), 'repaired source\n')
+            with patch.object(worker.am, '_score', return_value=('diff=1', 1, 'near miss\n')):
+                self.assertEqual(worker.score_supplied_draft('function', 'original.s', 'input source', draft), 'diff=1')
+            self.assertEqual(draft.read_text(), 'near miss\n')
