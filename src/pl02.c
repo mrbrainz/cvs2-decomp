@@ -463,7 +463,7 @@ void pl02_jatck02(PLW *wk) {
 
 s32 cmd_gc02_ck();
 s32 com_houyoku(PLW *arg0);
-s32 com_hyaku(s32);
+s32 com_hyaku(s32 arg0);
 s32 com_kikou(s32 arg0);
 s32 com_kikous(s32);
 s32 com_provoke(s32);
@@ -566,7 +566,21 @@ s32 com_kikou(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl02", com_hyaku);
+s32 com_hyaku(s32 arg0) {
+    s32 temp_s0 = arg0 + 0x2E0;
+
+    if (rapid_k_check((PLW *) arg0, temp_s0) == 1) {
+        if (pl_sp_ok_ck((PLW *) arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 4;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            pl_sp_kick((PLW *) arg0, (void *) temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 cmd_start_check();
 s32 com_provoke(s32 arg0) {

@@ -340,7 +340,7 @@ s32 com_provoke_001DB8D0(s32);
 s32 com_r_izuna(s32 arg0);
 s32 com_rolling(s32 arg0);
 s32 com_s_scarlet(s32 arg0);
-s32 com_scarlet(s32);
+s32 com_scarlet(s32 arg0);
 s32 com_skyhi(s32);
 void pl08_special_ck();
 void pl08_special_ck(s32 arg0) {
@@ -445,7 +445,23 @@ s32 com_rolling(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", com_scarlet);
+extern s32 chg_16k_check();
+s32 com_scarlet(s32 arg0) {
+    void *temp_s0;
+
+    temp_s0 = (void *)(arg0 + 0x2E8);
+    if (chg_16k_check((void *)arg0, temp_s0) == 1) {
+        if (pl_sp_ok_ck((void *)arg0) == 1) {
+            pl_special_set((PLW *)arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 5;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            pl_sp_kick((PLW *)arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 cmd_start_check();
 s32 com_provoke_001DB8D0(s32 arg0) {

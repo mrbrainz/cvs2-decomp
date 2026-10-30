@@ -348,7 +348,7 @@ INCLUDE_ASM("asm/nonmatchings/pl23", pl23_jatck_set);
 s32 cmd_gc23_ck();
 s32 cmd_golf_ck(s32);
 s32 cmd_guard_ck(s32);
-s32 cmd_kaiten_ck(s32);
+s32 cmd_kaiten_ck(s32 arg0);
 s32 cmd_kisyu_ck(s32);
 s32 cmd_provoke_ck_00239CE0(s32);
 s32 cmd_sp_kaiten_ck(s32 arg0);
@@ -398,7 +398,22 @@ s32 cmd_sp_kaiten_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl23", cmd_kaiten_ck);
+s32 cmd_kaiten_ck(s32 arg0) {
+    s32 temp_s0;
+
+    temp_s0 = arg0 + 0x2C0;
+    if (cmd_214p_check((PLW *) arg0, temp_s0) == 1) {
+        if (pl_sp_ok_ck((PLW *) arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 0;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            pl_sp_punch((PLW *) arg0, (s32 *) temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl23", cmd_golf_ck);
 

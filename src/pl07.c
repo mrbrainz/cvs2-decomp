@@ -238,7 +238,7 @@ s32 cmd_roll_ck(s32 arg0);
 s32 cmd_rollsdr_ck(PLW *arg0);
 s32 cmd_sh_of_a_ck(s32 arg0);
 s32 cmd_spr_fb_ck(s32);
-s32 cmd_vroll_ck(s32);
+s32 cmd_vroll_ck(s32 arg0);
 void pl07_special_ck();
 void pl07_special_ck(s32 arg0) {
     if ((cmd_rollsdr_ck((PLW *) arg0) == 0) && (cmd_grdshape_ck(arg0) == 0) && (cmd_sh_of_a_ck(arg0) == 0) && (cmd_spr_fb_ck(arg0) == 0) && (cmd_vroll_ck(arg0) == 0) && (cmd_roll_ck(arg0) == 0) && (cmd_bsroll_ck(arg0) == 0) && (cmd_elcsnd_ck(arg0) == 0) && (cmd_proboke_ck(arg0) == 0)) {
@@ -305,7 +305,23 @@ s32 cmd_rollsdr_ck(PLW *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl07", cmd_vroll_ck);
+extern void pl_sp_kick();
+s32 cmd_vroll_ck(s32 arg0) {
+    s32 temp_s0;
+
+    temp_s0 = arg0 + 0x2D8;
+    if (chg_28k_check((PLW *) arg0, (void *) temp_s0) == 1) {
+        if (pl_sp_ok_ck((PLW *) arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 3;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            pl_sp_kick((PLW *) arg0, (void *) temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 cmd_roll_ck(s32 arg0) {
     s32 temp_s0;
@@ -323,7 +339,6 @@ s32 cmd_roll_ck(s32 arg0) {
 }
 
 extern s32 chg_46k_check();
-extern void pl_sp_kick();
 s32 cmd_bsroll_ck(s32 arg0) {
     void *command = (void *)(arg0 + 0x2C8);
 
