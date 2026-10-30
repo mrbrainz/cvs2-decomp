@@ -183,26 +183,6 @@
     "note": "2026-10-30: split from R98."
    },
    {
-    "id": "R106",
-    "order": 93,
-    "phase": "P2",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "R104"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.html",
-     "tools/match_dashboard_cvs2.py",
-     "docs/matching-dashboard.md"
-    ],
-    "title": "Dashboard: ladder summary tiles instead of the text report",
-    "description": "Replace the monospace per-tier dump with three stat tiles above the grid (Matched N / M, Codex calls used / cap, Closest miss diff N) and a thin per-step bar showing where matches came from (hidden when all steps are zero).",
-    "done_when": "Tiles and bar render from ladder_status report; text dump removed; tests cover empty and populated runs.",
-    "note": "2026-10-30: from user review of dashboard usability after R102/R103."
-   },
-   {
     "id": "R107",
     "order": 94,
     "phase": "P2",
@@ -262,6 +242,7 @@
    "R103",
    "R104",
    "R105",
+   "R106",
    "R11",
    "R12",
    "R13",

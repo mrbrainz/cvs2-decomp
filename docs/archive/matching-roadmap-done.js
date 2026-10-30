@@ -1901,5 +1901,25 @@
   "description": "Replace mixed cell states (-, 'no twin', triangle, blank) with pills: Match (green), 'before -> after' when improved (blue), plain number when unchanged (grey), em dash when the step did not apply, spinner while running, empty when not reached. Skip/fail reasons ('no twin', 'too far off', 'no compile') move to a hover/focus tooltip so the grid needs no legend; tooltips keyboard-reachable.",
   "done_when": "Grid renders pills and tooltips from ladder status rows; legend removed; adapter/page tests cover each cell state; checked in browser in light and dark.",
   "note": "2026-10-30: from user review of dashboard usability after R102/R103. Done 2026-10-30 (Opus 5.5): pills, reason tooltips (hover and keyboard focus), spinner, legend removed; node cell-state test; checked in browser light and dark."
+ },
+ {
+  "id": "R106",
+  "order": 93,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R104"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.html",
+   "tools/match_dashboard_cvs2.py",
+   "docs/matching-dashboard.md"
+  ],
+  "title": "Dashboard: ladder summary tiles instead of the text report",
+  "description": "Replace the monospace per-tier dump with three stat tiles above the grid (Matched N / M, Codex calls used / cap, Closest miss diff N) and a thin per-step bar showing where matches came from (hidden when all steps are zero).",
+  "done_when": "Tiles and bar render from ladder_status report; text dump removed; tests cover empty and populated runs.",
+  "note": "2026-10-30: from user review of dashboard usability after R102/R103. Done 2026-10-30 (Opus 5.5): three tiles + matches-by-step bar, text report removed; node test for empty/CPU-only/Codex runs; checked in browser."
  }
 ];
