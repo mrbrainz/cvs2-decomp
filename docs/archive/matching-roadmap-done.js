@@ -1485,6 +1485,25 @@
   "note": "2026-10-29 Codex: opt-in Qwen 14B page launcher, session token/origin guards, one-run inherited lock, target sets, graceful PID-only stop and scoped stopped-claim recovery. 47 dashboard/contract tests and 73 daemon tests pass; fake Ollama HTTP and fake child tested. Real page run: one call, diff 4, blocked validation, $0, no integration/commit; byte equality and coverage passed; 6414 unchanged."
  },
  {
+  "id": "R97",
+  "order": 84,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "include/fields/PLW.txt",
+   "tools/plw_fields.py",
+   "tools/gen_struct.py",
+   "tools/automatch.py"
+  ],
+  "title": "PLW field batch 3: next most-used unnamed offsets, then re-score",
+  "description": "Repeat the R67 method: rank unnamed PLW offsets by use in unmatched drafts (try/am/*.c M2C_FIELD), prove each base is PLW from matched source or a typed caller, add fields as unk_XXX with address/xref evidence and the existing access type, remap split-array element references, rewrite M2C_FIELD for the new offsets only, then automatch retry-changed and apply game MATCHes. R67 left candidates such as 0x100/0x104 f32 and 0x11C s16 (no PLW evidence yet), 0x1D4 (likely not PLW), plus offsets not yet ranked. Skip offsets that fall inside existing fields (e.g. 0x177 in hurt_sets) and library TUs.",
+  "done_when": "New fields each cite address + xref; ninja byte-identical and coverage OK; retry-changed run reported; any game MATCHes integrated with INCLUDE_ASM before/after in the commit.",
+  "note": "2026-10-30: follow-up to R67 (two batches: +21 fields, +4 matched). 2026-10-30 Claude Opus 5.5 batch 3: ranking restricted to PLW padding (earlier scan mixed in other structs' pads) and to offsets with matched-source PLW evidence; type-conflicting offsets (0x30/0x34/0x38/0x50 f32 vs s32, 0x3C8 s32/s16/bytes) left for union-overlay work. +8 fields: s8 0x025 (plt_chg 0x29A390), 0x026/0x027 (efct04_int 0x17B130 and 25 *_int), 0x08F (pl24_sp60 0x23EA80); f32 0x070/0x074/0x078 (dm09_01_0002 0x16EF40, dm02_move_016 0x165700); s16 0x0AC (pls1b_int1 0x2810C0). 95 element refs remapped (try/r67/remap.py), 3 M2C_FIELD rewritten for these offsets only; ninja byte-identical, coverage OK. retry-changed: 2 drafts changed, 0 MATCH. 6407 -> 6407 INCLUDE_ASM. Done per done_when; diminishing returns: remaining evidenced candidates need union overlays."
+ },
+ {
   "id": "R85",
   "order": 85,
   "phase": "P2",

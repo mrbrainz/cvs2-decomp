@@ -187,8 +187,8 @@ void pls2d_fr5_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->unk_025[1] = 4;
-    wk->unk_025[2] = 5;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
     pls2d_fr5_mov(wk);
 }
 

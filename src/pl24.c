@@ -1388,11 +1388,11 @@ void pl24_sp60(PLW *wk) {
     wk->unk_021 = 0;
     combo_calc();
     if (wk->unk_157 == 0) {
-        wk->unk_08F[0] = 0;
+        wk->unk_08F = 0;
         pl_char_set(wk, 2, 3);
         return;
     }
-    wk->unk_08F[0] = 1;
+    wk->unk_08F = 1;
     pl_char_set(wk, 2, 0x26);
 }
 
@@ -1524,7 +1524,7 @@ void pl24_sp6a(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 != 0) {
         wk->frm_03 = 0;
-        if ((u8) wk->unk_08F[0] == 0) {
+        if ((u8) wk->unk_08F == 0) {
             catch_out(wk, wk->unk_142 + 0x4A);
         } else {
             catch_out(wk, wk->unk_142 + 0x30);

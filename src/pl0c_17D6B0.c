@@ -39,8 +39,8 @@ void pl0c_eff_init(PLW *wk) {
     temp_a1 = temp_a3->disp_prio;
     wk->disp_prio = temp_a1;
     wk->unk_002 = 0;
-    wk->unk_025[1] = 4;
-    wk->unk_025[2] = 5;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
     pl0c_eff_move();
 }
 

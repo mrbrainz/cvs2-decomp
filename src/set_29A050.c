@@ -137,7 +137,7 @@ void plt_chg(PLW *wk, s32 st) {
 
     type = status_col_tbl[st].set_type;
     col = calc_col_tbl[status_col_tbl[st].calc_type](wk, st);
-    pal = wk->unk_025[0];
+    pal = wk->unk_025;
     if (pal > 7) {
         src = (u8 *)Sys + (wk->unk_548 << 5) + 0x184;
     } else {
@@ -146,7 +146,7 @@ void plt_chg(PLW *wk, s32 st) {
     fade_col_set((u16 *)src, wk->disp_prio, type, col);
     id = wk->unk_001;
     if ((id == 0x2A) || (id == 0x27) || (id == 8) || (id == 0x2B) || (id == 0x11) || (id == 0x1F)) {
-        pal = wk->unk_025[0];
+        pal = wk->unk_025;
         if (pal > 7) {
             src = wk->cd->unk_00[2] + 0x20;
         } else {
@@ -168,7 +168,7 @@ void plt_sub_reset(PLW *wk) {
     s8 id;
     u8 *src;
 
-    pal = wk->unk_025[0];
+    pal = wk->unk_025;
     if (pal > 7) {
         src = (u8 *)Sys + (wk->unk_548 << 5) + 0x184;
     } else {
@@ -177,7 +177,7 @@ void plt_sub_reset(PLW *wk) {
     nml_col_set((u16 *)src, wk->disp_prio);
     id = wk->unk_001;
     if ((id == 0x2A) || (id == 0x27) || (id == 8) || (id == 0x2B) || (id == 0x11) || (id == 0x1F)) {
-        pal = wk->unk_025[0];
+        pal = wk->unk_025;
         if (pal > 7) {
             src = wk->cd->unk_00[2] + 0x20;
         } else {

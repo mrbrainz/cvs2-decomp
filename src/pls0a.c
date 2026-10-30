@@ -59,8 +59,8 @@ void type00_int_002774D0(PLW *wk) {
     M2C_FIELD(wk, s16 *, 0xA6) = (s16) M2C_FIELD(temp_s0, s16 *, 0xA6);
     wk->dir = temp_s0->dir;
     wk->unk_002 = 1;
-    M2C_FIELD(wk, s8 *, 0x26) = 4;
-    M2C_FIELD(wk, s8 *, 0x27) = 1;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
     type00_mov_00277560(wk, 1);
 }
 

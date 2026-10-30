@@ -40,8 +40,8 @@ void pl0e_eff_init(PLW *wk) {
     wk->disp_prio = temp_a2->disp_prio;
     wk->dir = 0;
     wk->unk_002 = 1;
-    wk->unk_025[1] = 4;
-    wk->unk_025[2] = 1;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
     pl0e_eff_move();
 }
 

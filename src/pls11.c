@@ -144,8 +144,8 @@ void pls11_fr_1_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->unk_025[1] = 4;
-    wk->unk_025[2] = 1;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
 }
 
 INCLUDE_ASM("asm/nonmatchings/pls11", pls11_fr_2_int);
@@ -170,8 +170,8 @@ void pls11_fr_3_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->unk_025[1] = 4;
-    wk->unk_025[2] = 1;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
 }
 
 INCLUDE_ASM("asm/nonmatchings/pls11", exp11_int);
@@ -197,8 +197,8 @@ void yami_kasu11_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->unk_025[1] = 4;
-    wk->unk_025[2] = 1;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
 }
 
 void pls11_mov();

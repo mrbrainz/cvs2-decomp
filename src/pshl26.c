@@ -265,8 +265,8 @@ void pshl26_04_int(PLW *arg0) {
     arg0->unk_0A8[0] = 0x10;
     arg0->unk_0A8[3] = 0x20;
     arg0->unk_0A8[2] = 0x20;
-    arg0->unk_025[1] = 4;
-    arg0->unk_025[2] = 1;
+    arg0->unk_026 = 4;
+    arg0->unk_027 = 1;
     pshl26_04_pos((s32) arg0, 0x10, (s32) temp_a2, 1);
 }
 

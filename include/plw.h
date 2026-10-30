@@ -99,7 +99,9 @@ typedef struct PLW {
     /* 0x022 */ s8 unk_022; /* pls10/11: anim arg of ef_char_set (byte) */
     /* 0x023 */ s8 unk_023; /* byte; m2c s8 accesses */
     /* 0x024 */ s8 unk_024; /* byte; m2c s8 accesses */
-    /* 0x025 */ s8 unk_025[0x3];
+    /* 0x025 */ s8 unk_025; /* plt_chg (0x29A390), plt_sub_reset (0x29A540): byte on PLW wk; UNVERIFIED */
+    /* 0x026 */ s8 unk_026; /* efct04_int (0x17B130), efct07_int (0x17B440), exp10_int (0x27AB00) and 23 more *_int: byte init; UNVERIFIED */
+    /* 0x027 */ s8 unk_027; /* same *_int initialisers as unk_026 (efct04_int 0x17B130, efct07_int 0x17B440); UNVERIFIED */
     /* 0x028 */ s32 disp_flags; /* display flag word: continue.c sets 0x40421 on the fade_screen work; dm03/06/08 clear 0xE, set 0x4000; pls05/08 set 0x20; UNVERIFIED */
     /* 0x02C */ void *unk_02C; /* m2c void** accesses on PLW vars (4) */
     /* 0x030 */ s8 unk_030[0xc];
@@ -128,14 +130,17 @@ typedef struct PLW {
     /* 0x064 */ s32 scale_x; /* = 0x3F800000 (1.0f bits) with 0x068/0x06C, 0 on spawn; UNVERIFIED */
     /* 0x068 */ s32 scale_y; /* see scale_x; UNVERIFIED */
     /* 0x06C */ s32 scale_z; /* see scale_x; UNVERIFIED */
-    /* 0x070 */ s8 unk_070[0x18];
+    /* 0x070 */ f32 unk_070; /* dm09_01_0002 (0x16EF40): f32 on PLW wk; UNVERIFIED */
+    /* 0x074 */ f32 unk_074; /* dm02_move_016 (0x165700), dm09_01_0002 (0x16EF40): f32; UNVERIFIED */
+    /* 0x078 */ f32 unk_078; /* dm09_01_0000 (0x16EC40), dm09_01_0002 (0x16EF40): f32; UNVERIFIED */
+    /* 0x07C */ s8 unk_07C[0xc];
     /* 0x088 */ s16 unk_088; /* m2c s16 accesses (4) */
     /* 0x08A */ s8 unk_08A[0x1];
     /* 0x08B */ s8 unk_08B; /* byte */
     /* 0x08C */ s8 unk_08C; /* efct_180450: = parent unk_548 (owner player slot?) */
     /* 0x08D */ s8 unk_08D[0x1];
     /* 0x08E */ s8 unk_08E; /* efct_180450: cleared on spawn */
-    /* 0x08F */ s8 unk_08F[0x1];
+    /* 0x08F */ s8 unk_08F; /* pl24_sp60 (0x23EA80), pl24_sp6a (0x23F440): byte; UNVERIFIED */
     /* 0x090 */ s32 vel_x; /* x velocity, 16.16 (pos_fx_x += vel_x); dm_rate_set: dm_vector_tbl[.][0], negated when unk_185 == 0; UNVERIFIED */
     /* 0x094 */ s32 vel_y; /* y velocity, 16.16 (pos_fx_y += vel_y; launches 0x40000-0x70000); dm_rate_set: dm_vector_tbl[.][2]; UNVERIFIED */
     /* 0x098 */ s32 acc_x; /* x acceleration, 16.16 (vel_x += acc_x); dm_rate_set: dm_vector_tbl[.][1], negated with vel_x; UNVERIFIED */
@@ -144,7 +149,9 @@ typedef struct PLW {
     /* 0x0A4 */ s8 dir; /* non-zero mirrors box x offset (hit_range_ck); set from opp_dir (pl22_win0) */
     /* 0x0A5 */ s8 unk_0A5[0x1];
     /* 0x0A6 */ s16 disp_prio; /* pls0f/10/11 shells copy it from the parent PLW next to dir (draw priority/layer?); UNVERIFIED */
-    /* 0x0A8 */ s8 unk_0A8[0x7];
+    /* 0x0A8 */ s8 unk_0A8[0x4];
+    /* 0x0AC */ s16 unk_0AC; /* pls1b_int1 (0x2810C0): s16 M2C_FIELD on PLW wk; UNVERIFIED */
+    /* 0x0AE */ s8 unk_0AE[0x1];
     /* 0x0AF */ s8 unk_0AF; /* damage_set: index into hit_keeper[] */
     /* 0x0B0 */ s8 frm_03; /* char_set3: frame->unk_03 */
     /* 0x0B1 */ s8 frm_02; /* char_set3: frame->unk_02 */
@@ -382,6 +389,9 @@ PLW_CHECK(PLW, unk_021, 0x21);
 PLW_CHECK(PLW, unk_022, 0x22);
 PLW_CHECK(PLW, unk_023, 0x23);
 PLW_CHECK(PLW, unk_024, 0x24);
+PLW_CHECK(PLW, unk_025, 0x25);
+PLW_CHECK(PLW, unk_026, 0x26);
+PLW_CHECK(PLW, unk_027, 0x27);
 PLW_CHECK(PLW, disp_flags, 0x28);
 PLW_CHECK(PLW, unk_02C, 0x2c);
 PLW_CHECK(PLW, pos_fx_x, 0x3c);
@@ -398,10 +408,14 @@ PLW_CHECK(PLW, alpha, 0x60);
 PLW_CHECK(PLW, scale_x, 0x64);
 PLW_CHECK(PLW, scale_y, 0x68);
 PLW_CHECK(PLW, scale_z, 0x6c);
+PLW_CHECK(PLW, unk_070, 0x70);
+PLW_CHECK(PLW, unk_074, 0x74);
+PLW_CHECK(PLW, unk_078, 0x78);
 PLW_CHECK(PLW, unk_088, 0x88);
 PLW_CHECK(PLW, unk_08B, 0x8b);
 PLW_CHECK(PLW, unk_08C, 0x8c);
 PLW_CHECK(PLW, unk_08E, 0x8e);
+PLW_CHECK(PLW, unk_08F, 0x8f);
 PLW_CHECK(PLW, vel_x, 0x90);
 PLW_CHECK(PLW, vel_y, 0x94);
 PLW_CHECK(PLW, acc_x, 0x98);
@@ -409,6 +423,7 @@ PLW_CHECK(PLW, acc_y, 0x9c);
 PLW_CHECK(PLW, cd, 0xa0);
 PLW_CHECK(PLW, dir, 0xa4);
 PLW_CHECK(PLW, disp_prio, 0xa6);
+PLW_CHECK(PLW, unk_0AC, 0xac);
 PLW_CHECK(PLW, unk_0AF, 0xaf);
 PLW_CHECK(PLW, frm_03, 0xb0);
 PLW_CHECK(PLW, frm_02, 0xb1);

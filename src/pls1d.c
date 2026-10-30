@@ -67,8 +67,8 @@ void pls1d_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->unk_025[1] = 4;
-    wk->unk_025[2] = 5;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
     wk->timer = (s16) M2C_FIELD(temp_s0, s16 *, 0x23C);
 }
 
@@ -143,8 +143,8 @@ void pls1d_int2();
 void pls1d_int2(PLW *wk) {
     if (wk->owner->frm_02 == 2) {
         pls1d_int(wk);
-        wk->unk_025[1] = 4;
-        wk->unk_025[2] = 1;
+        wk->unk_026 = 4;
+        wk->unk_027 = 1;
     }
 }
 

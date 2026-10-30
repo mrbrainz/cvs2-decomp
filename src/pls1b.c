@@ -105,8 +105,8 @@ void pls1b_int(PLW *wk) {
     wk->unk_0A8[0] = 0x10;
     wk->unk_0A8[3] = 0x20;
     wk->unk_0A8[2] = 0x20;
-    wk->unk_025[1] = 4;
-    wk->unk_025[2] = 1;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
     wk->timer = (s16) M2C_FIELD(temp_s0, s16 *, 0x23C);
 }
 
@@ -141,7 +141,7 @@ INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_move1);
 void pls1b_int1();
 void pls1b_int1(PLW *wk) {
     pls1b_int(wk);
-    M2C_FIELD(wk, s16 *, 0xAC) = 0xB4;
+    wk->unk_0AC = 0xB4;
     wk->dir ^= 1;
 }
 
@@ -269,8 +269,8 @@ void pls1b_int6(PLW *wk) {
     temp_s1 = wk->owner;
     pls1b_int(wk);
     wk->dir = 0;
-    wk->unk_025[1] = 4;
-    wk->unk_025[2] = 5;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
     wk->scale_x = 0;
     wk->scale_y = 0;
     wk->scale_z = 0;
@@ -290,8 +290,8 @@ void pls1b_int7();
 void pls1b_int7(PLW *wk) {
     pls1b_int(wk);
     wk->dir = 0;
-    wk->unk_025[1] = 4;
-    wk->unk_025[2] = 5;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
     wk->unk_005 = 1;
     wk->unk_021 = 0;
     wk->unk_020 = 0;
@@ -393,8 +393,8 @@ INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_move8);
 void pls1b_int8();
 void pls1b_int8(PLW *wk) {
     pls1b_int(wk);
-    wk->unk_025[1] = 4;
-    wk->unk_025[2] = 5;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
     wk->unk_08B = -0x14;
 }
 

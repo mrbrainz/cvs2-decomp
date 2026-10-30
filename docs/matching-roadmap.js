@@ -65,25 +65,8 @@
   ],
   "activities": [
    {
-    "id": "R15",
-    "order": 16,
-    "phase": "P4",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "R14",
-     "R02"
-    ],
-    "row": "",
-    "read": [],
-    "title": "Learned routing",
-    "description": "After a few hundred attempts, route each failure class to the cheapest model that matches it.",
-    "done_when": "Routing report from attempts.jsonl; router uses it.",
-    "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
-   },
-   {
     "id": "R60",
-    "order": 61,
+    "order": 16,
     "phase": "P2",
     "size": "M",
     "status": "Backlog",
@@ -104,6 +87,25 @@
     "description": "Prototype an opt-in direct API backend with only matching instructions and necessary task context, avoiding general CLI agent overhead. Preserve compiler feedback, low reasoning where supported, stop conditions and usage accounting; support explicit model, credential handling and enforceable dispatch/spend controls consistent with R18. API billing is separate from ChatGPT-plan CLI usage. Prepare offline with mocked responses; live calls require configured credentials and an explicit bounded dollar allowance. Compare the same frozen targets and drafts with the CLI before proposing adoption.",
     "done_when": "Offline adapter, usage/error/budget tests pass; secrets never logged; approved comparison reports actual API cost, caching, latency and integrated-match yield, with exact model identity and any model mismatch disclosed. Document measured recommendation without automatic backend migration.",
     "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs. 2026-10-29: Offline API adapter and paired harness ready. Explicit gpt-6.1-sol/low; no tools/history/CLI instructions; token-count-before-generation, Decimal reservations, output/call caps, cache-write-aware usage pricing, no retries, fail closed on unknown billing/model/tier. R18-compatible factory; production registry unchanged. Frozen try/r60_api_benchmark uses abise/sippu seeds at diff 19/21, up to 2 attempts/target/arm: <=4 API generations +4 count requests +4 CLI launches. Proposed $0.30 API allowance (worst-case generation reservation $0.26384), input<=10000/output<=4096. 110 relevant offline tests pass. No OPENAI_API_KEY configured; no network/model calls performed. Awaiting credentials and explicit bounded dollar/call approval; API invoice, integrated efficiency and live adoption remain unverified. 2026-10-29: PARKED by user: no separate API spend wanted. No API requests or charges occurred. Retain unused offline prototype; do not request credentials, launch the API comparison or resume API work unless user explicitly revisits this decision."
+   },
+   {
+    "id": "R66",
+    "order": 61,
+    "phase": "P2",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "R64"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/parallel-matching.md",
+     "tools/matching.py"
+    ],
+    "title": "Family-ordered daemon campaign (cheap tier -> strong tier)",
+    "description": "After systemic fixes from R64, run bounded daemon campaigns ordered by function family and size with R21 family context, R16 stop conditions and R17 gate. Needs explicit user spend/call budget.",
+    "done_when": "Approved bounded run completes; matches/$ and matches/token reported per tier; INCLUDE_ASM drops.",
+    "note": "2026-10-29 s97: added from decomp next-steps options review."
    },
    {
     "id": "R61",
@@ -128,27 +130,8 @@
     "note": "2026-10-29: Follow-up from approved R58 pilot; no additional inference or integration authorized. 2026-10-29: Offline preparation ready, reusing R59 single-target feedback/scoring and R58 profile tooling. Corrected image-tool switch to locally verified features.view_image=false; JSON-consistent short solver. Production defaults unchanged; no API backend. ChatGPT CLI login verified; run rejects API-key environment variables and non-ChatGPT login. Frozen try/r61_profile_feedback: abise/sippu seeds 19/21, same gpt-6.1-sol/low and initial diff, up to 2 attempts/target/profile; proposed <=8 CLI launches with 180s timeout, scratch scoring only. Local renders baseline/minimal 78971/42380 JSON bytes, not tokens. 95 relevant tests pass; no inference calls. Awaiting separate bounded launch approval, live quality evidence and adoption decision."
    },
    {
-    "id": "R66",
-    "order": 65,
-    "phase": "P2",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "R64"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/parallel-matching.md",
-     "tools/matching.py"
-    ],
-    "title": "Family-ordered daemon campaign (cheap tier -> strong tier)",
-    "description": "After systemic fixes from R64, run bounded daemon campaigns ordered by function family and size with R21 family context, R16 stop conditions and R17 gate. Needs explicit user spend/call budget.",
-    "done_when": "Approved bounded run completes; matches/$ and matches/token reported per tier; INCLUDE_ASM drops.",
-    "note": "2026-10-29 s97: added from decomp next-steps options review."
-   },
-   {
     "id": "R68",
-    "order": 67,
+    "order": 65,
     "phase": "P2",
     "size": "S",
     "status": "Backlog",
@@ -167,7 +150,7 @@
    },
    {
     "id": "R69",
-    "order": 68,
+    "order": 67,
     "phase": "P2",
     "size": "S",
     "status": "Backlog",
@@ -183,6 +166,25 @@
     "description": "Small approved multi-model attempt run to train --learned-routes; only worthwhile if R66 runs at scale.",
     "done_when": "Route table produced from real data; recommendation documented.",
     "note": "2026-10-29 s97: added from decomp next-steps options review."
+   },
+   {
+    "id": "R79",
+    "order": 68,
+    "phase": "P6",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "R78"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/matching-near-miss.md",
+     "docs/parallel-matching.md"
+    ],
+    "title": "Three unresolved retained source and ABI near misses",
+    "description": "Remaining R78 targets: cs_2DACE0/CS_PauseMove040, em_184520/read012, ge/restore_groove_work2. Use retained queue manifests and s107 hypothesis logs; reconstruct caller ABI before integration. read012 and restore_groove_work2 retain v0/v1 constant differences; CS_PauseMove040 retains mask register/order differences plus a no-argument TU caller. No new inference/API spending, library work or broad permutation authorized.",
+    "done_when": "Focused compiler/source evidence resolves or explains remaining differences; any integrations pass full-TU rescoring, executable byte equality and coverage.",
+    "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started."
    },
    {
     "id": "R73",
@@ -221,42 +223,21 @@
     "note": "2026-10-29 s97: found while integrating s97 twin and R74 MATCHes."
    },
    {
-    "id": "R79",
+    "id": "R15",
     "order": 79,
-    "phase": "P6",
-    "size": "S",
+    "phase": "P4",
+    "size": "M",
     "status": "Backlog",
     "depends": [
-     "R78"
+     "R14",
+     "R02"
     ],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/matching-near-miss.md",
-     "docs/parallel-matching.md"
-    ],
-    "title": "Three unresolved retained source and ABI near misses",
-    "description": "Remaining R78 targets: cs_2DACE0/CS_PauseMove040, em_184520/read012, ge/restore_groove_work2. Use retained queue manifests and s107 hypothesis logs; reconstruct caller ABI before integration. read012 and restore_groove_work2 retain v0/v1 constant differences; CS_PauseMove040 retains mask register/order differences plus a no-argument TU caller. No new inference/API spending, library work or broad permutation authorized.",
-    "done_when": "Focused compiler/source evidence resolves or explains remaining differences; any integrations pass full-TU rescoring, executable byte equality and coverage.",
-    "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started."
-   },
-   {
-    "id": "R97",
-    "order": 84,
-    "phase": "P2",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "include/fields/PLW.txt",
-     "tools/plw_fields.py",
-     "tools/gen_struct.py",
-     "tools/automatch.py"
-    ],
-    "title": "PLW field batch 3: next most-used unnamed offsets, then re-score",
-    "description": "Repeat the R67 method: rank unnamed PLW offsets by use in unmatched drafts (try/am/*.c M2C_FIELD), prove each base is PLW from matched source or a typed caller, add fields as unk_XXX with address/xref evidence and the existing access type, remap split-array element references, rewrite M2C_FIELD for the new offsets only, then automatch retry-changed and apply game MATCHes. R67 left candidates such as 0x100/0x104 f32 and 0x11C s16 (no PLW evidence yet), 0x1D4 (likely not PLW), plus offsets not yet ranked. Skip offsets that fall inside existing fields (e.g. 0x177 in hurt_sets) and library TUs.",
-    "done_when": "New fields each cite address + xref; ninja byte-identical and coverage OK; retry-changed run reported; any game MATCHes integrated with INCLUDE_ASM before/after in the commit.",
-    "note": "2026-10-30: follow-up to R67 (two batches: +21 fields, +4 matched)."
+    "row": "",
+    "read": [],
+    "title": "Learned routing",
+    "description": "After a few hundred attempts, route each failure class to the cheapest model that matches it.",
+    "done_when": "Routing report from attempts.jsonl; router uses it.",
+    "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
    }
   ],
   "completed_ids": [
@@ -343,7 +324,8 @@
    "R92",
    "R93",
    "R94",
-   "R95"
+   "R95",
+   "R97"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"
