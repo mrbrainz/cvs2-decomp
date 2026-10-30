@@ -834,3 +834,33 @@ first near miss starving a one-target test. Fixed page acceptance selected
 srd/srd_wait_dvd, made one Qwen call (6.3 s, 518/64 tokens, $0), reported diff 2
 and worker validation blocked; no source changes or commits. 48 dashboard and
 contract tests pass, including blocked-first selection and short-run feedback.
+
+## Seed fresh game targets
+
+With `--allow-local-run` enabled, **Seed game targets** prepares more work for
+Qwen without making a model call. Set **Fresh game targets** (1–100, default 10)
+and click the button. The confirmation shows the actual number added and
+selects **Value ranked** for the next run. Set Target count, Attempts and Until,
+then click **Run local Qwen** separately.
+
+Seeding uses the classifier's value ranking and the shared queue lock. It excludes
+all existing queue targets (including blocked or previously attempted records),
+known libraries/SDK functions, lobby, handwritten assembly and functions already
+implemented in source. It never reopens an existing attempt. It needs no running
+Ollama/model; the launcher opt-in, same-origin JSON, session token and ownership
+checks still apply. Seeding is refused while a local run is active, another
+dashboard holds its run lock, or another owner holds Matching / automatch. A
+second row-ownership check runs after ranking before adding targets. There is no
+integration, Git commit or source change. CLI equivalent:
+
+```sh
+python3 tools/matching.py seed --fresh-game --limit 10
+```
+
+The CLI emits JSON containing the actual new target count and IDs. Existing seed
+modes are unchanged. Seed confirmations have their own status text, separate from
+launch errors and previous-run results.
+
+2026-10-30 page acceptance: seeded one fresh pl1d game target; confirmation showed
+1 added, Value ranked selected, no daemon/model call started. 51 dashboard and
+38 matching tests passed; source and 6,414 INCLUDE_ASM unchanged.

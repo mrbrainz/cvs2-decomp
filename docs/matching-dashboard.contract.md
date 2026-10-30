@@ -220,3 +220,7 @@ R84 local matching controls are an opt-in CVS2 adapter extension outside this
 portable contract. They do not add lifecycle fields or operations to contract 1.0.
 The generic JSON adapter exposes no local-run routes. Default matching behavior
 remains read-only; see the dashboard guide for the loopback/session-token controls.
+
+The CVS2-only seed action `/api/local-run/seed` shares the opt-in matching-control
+guards. It adds fresh game targets to the local queue without model calls; it
+is not a portable contract operation.

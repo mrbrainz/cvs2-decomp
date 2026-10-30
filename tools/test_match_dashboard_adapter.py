@@ -226,10 +226,11 @@ class LocalRunTest(unittest.TestCase):
                 for headers in ({'Content-Type': 'application/json'},
                                 {'Content-Type': 'application/json', 'Origin': 'https://foreign.invalid'},
                                 {'Content-Type': 'application/json', 'Origin': base}):
-                    with self.assertRaises(HTTPError) as error:
-                        urlopen(Request(base + '/api/local-run/start', data=b'{}', headers=headers))
-                    self.assertEqual(error.exception.code, 403)
-                    error.exception.close()
+                    for route in ('start', 'seed'):
+                        with self.assertRaises(HTTPError) as error:
+                            urlopen(Request(base + '/api/local-run/' + route, data=b'{}', headers=headers))
+                        self.assertEqual(error.exception.code, 403)
+                        error.exception.close()
                 with urlopen(base + '/api/local-run/status') as response:
                     self.assertTrue(json.load(response)['enabled'])
             finally:
@@ -329,7 +330,7 @@ node('localset').value='rank';node('localuntil').value='23:59';
 global.document={getElementById:node,querySelector:()=>({firstChild:{}})};
 let tick,fail=false,current={active:false,result:'Last run: OLD TARGET'};
 global.setInterval=fn=>{tick=fn;};
-global.fetch=async(url,options)=>options?{ok:!fail,json:async()=>({error:'No claimable targets'})}:{ok:true,json:async()=>current};
+global.fetch=async(url,options)=>url.endsWith('/seed')?{ok:true,json:async()=>({seeded:3,message:'Seeded 3 fresh game targets.'})}:options?{ok:!fail,json:async()=>({error:'No claimable targets'})}:{ok:true,json:async()=>current};
 """ + script + r"""
 (async()=>{
 const drain=()=>new Promise(resolve=>setImmediate(resolve));
@@ -341,6 +342,34 @@ fail=false;current={active:true};node('localform').onsubmit({preventDefault(){}}
 assert.match(node('localreason').textContent,/running/);
 current={active:false,result:'Last run: NEW TARGET'};await tick();
 assert.equal(node('localreason').textContent,'Last run: NEW TARGET');
+await node('localseed').onclick();
+assert.equal(node('localseedresult').textContent,'Seeded 3 fresh game targets.');
+assert.equal(node('localset').value,'rank');
+await tick();assert.equal(node('localseedresult').textContent,'Seeded 3 fresh game targets.');
 })().catch(e=>{console.error(e);process.exitCode=1;});
 """
         subprocess.run(['node', '-e', harness], check=True, capture_output=True, text=True)
+
+    def test_seed_action_guards_and_result(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'CONTEXT.md').write_text('| Match | Matching / automatch | files | – | free |\n')
+            adapter = cvs2.Cvs2Adapter(root)
+            self.assertEqual(adapter.local_run_seed(b'{}')[0], 403)
+            adapter.local_enabled = True
+            request = dict(token=adapter.local_token, count=10)
+            with patch.object(adapter, 'local_run_status', return_value=dict(active=False, seed_reason=None)), \
+                 patch('match_dashboard_cvs2.run', return_value=(0, '{"seeded":10}')) as seed:
+                code, result = adapter.local_run_seed(json.dumps(request).encode())
+                self.assertEqual(code, 200)
+                self.assertEqual(result['seeded'], 10)
+                self.assertIn('--fresh-game', seed.call_args.args)
+                self.assertNotIn('match_daemon.py', seed.call_args.args)
+            with patch.object(adapter, 'local_run_status', return_value=dict(active=True, seed_reason='Wait for run')), \
+                 patch('match_dashboard_cvs2.run') as seed:
+                self.assertEqual(adapter.local_run_seed(json.dumps(request).encode())[0], 409)
+                seed.assert_not_called()
+            for count in (0, 101, True):
+                request['count'] = count
+                self.assertEqual(adapter.local_run_seed(json.dumps(request).encode())[0], 400)

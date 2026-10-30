@@ -1386,5 +1386,25 @@
   "description": "When Ollama answers on 127.0.0.1:11434 with a Qwen model, show a 'Run local Qwen' control: choose target set (near misses, value-ranked list or a TU), attempts per target and time limit; the dashboard server launches `match_daemon.py run --backend local-qwen14b` (R81) as one bounded child process; no cloud backend selectable. Progress uses existing worker/run/attempt panels; Stop ends cleanly between targets. First write action on a read-only dashboard: opt-in via explicit launcher flag, localhost only with a per-session token, one run at a time, refuses while the Matching row is claimed. Matches pass the full-build gate; commit only if the user ticks commit; run logged like any daemon run. Also touches Matching / automatch row (daemon side). Ideally after R82 shows a useful hit rate.",
   "done_when": "Start/stop from the page tested against a fake Ollama; one real bounded run observed from the page; control disabled with a clear reason when Ollama is down; dashboard and read-only contract tests pass; new action documented in docs/matching-dashboard.md.",
   "note": "2026-10-29 Codex: opt-in Qwen 14B page launcher, session token/origin guards, one-run inherited lock, target sets, graceful PID-only stop and scoped stopped-claim recovery. 47 dashboard/contract tests and 73 daemon tests pass; fake Ollama HTTP and fake child tested. Real page run: one call, diff 4, blocked validation, $0, no integration/commit; byte equality and coverage passed; 6414 unchanged."
+ },
+ {
+  "id": "R85",
+  "order": 85,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R84"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.md",
+   "tools/match_dashboard_cvs2.py",
+   "tools/matching.py"
+  ],
+  "title": "Dashboard: seed fresh game targets for local Qwen",
+  "description": "Provide a bounded seed control separate from model execution; value rank fresh game code, exclude existing queue attempts and libraries, retain local-write guards and ownership checks.",
+  "done_when": "Page seeds fresh targets without model calls; count and Value ranked confirmation visible; tests cover exclusions, queue preservation, limits and guards.",
+  "note": "2026-10-30 Codex: Seed game targets button (1–100, default 10), opt-in/token/Origin/active-run and ownership guards; CLI seed --fresh-game. 51 dashboard/contract + 38 matching tests pass; real page seeded 1 target and selected Value ranked, no model calls/source edits; byte equality and coverage pass, 6414 unchanged."
  }
 ];

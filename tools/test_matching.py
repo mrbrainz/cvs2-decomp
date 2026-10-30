@@ -641,3 +641,37 @@ class CommandLine(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class FreshGameSeedTest(unittest.TestCase):
+    def test_fresh_game_filters_and_preserves_attempts(self):
+        import match_classify
+        with tempfile.TemporaryDirectory() as folder:
+            q = m.Queue(Path(folder) / 'queue')
+            with patch.object(m, 'unmatchable', return_value=None):
+                q.add(['pl1d/old', 'pl1d/active'])
+            with q.state() as state:
+                state['tasks']['pl1d/old']['status'] = 'blocked'
+                state['tasks']['pl1d/active']['status'] = 'running'
+            rows = {t: dict() for t in ('pl1d/old', 'pl1d/active', 'pl1d/new', 'lobby/example', 'srd/SDK', 'libc/printf')}
+            def ranked(filtered, **kw):
+                self.assertEqual(set(filtered), {'pl1d/new'})
+                return list(filtered)[:kw['limit']]
+            def excluded(target):
+                return 'library' if target in ('srd/SDK', 'libc/printf') else None
+            with patch.object(m, 'legacy_claim', return_value=False), \
+                 patch.object(m, 'unmatchable', side_effect=excluded), \
+                 patch.object(match_classify, 'classify_all', return_value=rows), \
+                 patch.object(match_classify, 'rank', side_effect=ranked):
+                self.assertEqual(m.seed_fresh_game(q, 1), ['pl1d/new'])
+                with q.state() as state:
+                    self.assertEqual(state['tasks']['pl1d/old']['status'], 'blocked')
+                    self.assertEqual(state['tasks']['pl1d/active']['status'], 'running')
+                    self.assertEqual(state['tasks']['pl1d/new']['status'], 'available')
+                with patch.object(match_classify, 'rank', return_value=[]):
+                    self.assertEqual(m.seed_fresh_game(q, 1), [])
+            for count in (0, 101, True):
+                with self.assertRaises(ValueError):
+                    m.seed_fresh_game(q, count)
+            with patch.object(m, 'legacy_claim', return_value=True):
+                with self.assertRaisesRegex(ValueError, 'claimed'):
+                    m.seed_fresh_game(q, 1)

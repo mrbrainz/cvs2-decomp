@@ -11,6 +11,7 @@ import secrets
 import signal
 from urllib.request import urlopen
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -324,8 +325,8 @@ BACKLOG_ROW = re.compile(r'^\| Backlog \| [^|]+\|[^|]+\| ([^|]+?) \| ([^|]+?) \|
 GIT_LOCK = threading.Lock()  # one sync/commit/push at a time per server
 
 
-def run(root, *args, timeout=60):
-    done = subprocess.run(args, cwd=root, capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL)
+def run(root, *args, timeout=60, env=None):
+    done = subprocess.run(args, cwd=root, capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL, env=env)
     return done.returncode, (done.stdout + done.stderr).strip()
 
 
@@ -389,7 +390,11 @@ class Cvs2Adapter:
             row = self.local_row_owner()
             if row and row != self.local_row_authority:
                 reason = 'Matching / automatch is claimed by ' + row
-            return dict(enabled=self.local_enabled, token=self.local_token if self.local_enabled else None,
+            seed_reason = ('Restart dashboard with --allow-local-run to enable seeding.' if not self.local_enabled
+                           else 'Wait for the local run to finish before seeding.' if active or self.local_cleaning
+                           else 'Matching / automatch is claimed by ' + row if row and row != self.local_row_authority
+                           else None)
+            return dict(seed_reason=seed_reason, enabled=self.local_enabled, token=self.local_token if self.local_enabled else None,
                         active=active or self.local_cleaning, stopping=active and self.local_stopping, reason=reason,
                         exit_code=self.local_child.poll() if self.local_child else None,
                         result=self.local_run_result() if not active else None)
@@ -468,6 +473,37 @@ class Cvs2Adapter:
         if not targets:
             raise ValueError('No claimable game targets in this set. Blocked, unseeded and active targets are excluded.')
         return targets
+
+    def local_run_seed(self, body):
+        with self.local_lock:
+            lock = None
+            try:
+                data = json.loads(body)
+                if not isinstance(data, dict):
+                    raise ValueError('Expected a JSON object.')
+                if not self.local_enabled or not secrets.compare_digest(str(data.get('token', '')), self.local_token):
+                    return 403, dict(error='Local-run token required.')
+                count = data.get('count')
+                if type(count) is not int or not 1 <= count <= 100:
+                    raise ValueError('Seed count must be 1–100.')
+                state = self.local_run_status()
+                if state.get('seed_reason') or state['active']:
+                    return 409, dict(error=state.get('seed_reason') or 'A local run is active.')
+                lock = self.local_file_lock()
+                code, output = run(self.root, 'python3', 'tools/matching.py', 'seed',
+                                   '--fresh-game', '--limit', str(count), timeout=120,
+                                   env=dict(os.environ, MATCH_ROW_OWNER=self.local_row_authority or ''))
+                if code:
+                    return 400, dict(error='Could not seed game targets: ' + redact(output)[-500:])
+                result = json.loads(output)
+                return 200, dict(seeded=result['seeded'], message=(
+                    f"Seeded {result['seeded']} fresh game-code target(s). Select Value ranked and click Run local Qwen when ready."
+                    if result['seeded'] else 'No fresh game-code targets remain in the ranked set.'))
+            except (ValueError, OSError, TypeError, KeyError, subprocess.TimeoutExpired) as error:
+                return 400, dict(error=redact(str(error))[:500])
+            finally:
+                if lock:
+                    lock.close()
 
     def local_run_start(self, body):
         file_lock = None
