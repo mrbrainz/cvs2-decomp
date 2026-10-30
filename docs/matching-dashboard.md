@@ -864,3 +864,10 @@ launch errors and previous-run results.
 2026-10-30 page acceptance: seeded one fresh pl1d game target; confirmation showed
 1 added, Value ranked selected, no daemon/model call started. 51 dashboard and
 38 matching tests passed; source and 6,414 INCLUDE_ASM unchanged.
+
+Now distinguishes recent reported work phases from queue claims without a fresh
+phase report. Only recent active/integrating records with a phase get individual
+work cards; remaining claims are counted separately with an explicit concurrency
+limitation. Overview and Runs label claim counts as Queue claims. A recent
+heartbeat alone does not prove execution. Local Qwen processes one target at a
+time; earlier failed submissions may retain claims until terminal cleanup.

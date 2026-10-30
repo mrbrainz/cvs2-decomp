@@ -373,3 +373,28 @@ await tick();assert.equal(node('localseedresult').textContent,'Seeded 3 fresh ga
             for count in (0, 101, True):
                 request['count'] = count
                 self.assertEqual(adapter.local_run_seed(json.dumps(request).encode())[0], 400)
+
+    def test_now_six_claims_do_not_imply_six_running(self):
+        import subprocess
+        page = (TOOLS.parent / 'docs/matching-dashboard.html').read_text()
+        code = 'function nowGroups' + page.split('function nowGroups', 1)[1].split("$('nowcards').onclick", 1)[0]
+        harness = r"""
+const assert=require('node:assert/strict');
+const box={html:'',insertAdjacentHTML(position,html){this.html+=html;}};
+const $=()=>box,document={activeElement:null},state={truncated:false};
+const setHtml=(node,html)=>node.html=html,esc=String,phaseText=()=> 'Model attempt',dur=String;
+const timeHTML=String,spark=()=>'',recordedSpend=()=>'$0',stateText={active:'recent heartbeat'};
+""" + code + r"""
+const claims=Array.from({length:6},(_,i)=>({target:'game/f'+i,state:'active',status:'claimed',phase:null,scores:[]}));
+claims[5].phase={stage:'model'};
+let n={workers:claims,last_run:null,candidates:[]};
+assert.equal(nowGroups(n).reported.length,1);assert.equal(nowGroups(n).pending,5);
+renderNow(n);assert.equal((box.html.match(/<article /g)||[]).length,1);
+assert(box.html.includes('5 queue claim(s) without a fresh work-phase report'));
+assert(box.html.includes('Local Qwen runs one target at a time'));
+claims[5].state='stale';renderNow(n);
+assert(box.html.includes('No fresh work phase reported'));
+assert(!box.html.includes('<article '));
+assert(box.html.includes('6 queue claim(s)'));
+"""
+        subprocess.run(['node', '-e', harness], check=True, capture_output=True, text=True)
