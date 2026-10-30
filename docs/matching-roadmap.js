@@ -258,6 +258,28 @@
     "description": "Remaining R78 targets: cs_2DACE0/CS_PauseMove040, em_184520/read012, ge/restore_groove_work2. Use retained queue manifests and s107 hypothesis logs; reconstruct caller ABI before integration. read012 and restore_groove_work2 retain v0/v1 constant differences; CS_PauseMove040 retains mask register/order differences plus a no-argument TU caller. No new inference/API spending, library work or broad permutation authorized.",
     "done_when": "Focused compiler/source evidence resolves or explains remaining differences; any integrations pass full-TU rescoring, executable byte equality and coverage.",
     "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started."
+   },
+   {
+    "id": "R92",
+    "order": 92,
+    "phase": "P1",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "R91"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_local_bench.py",
+     "tools/match_baseline.py",
+     "tools/test_match_local.py",
+     "docs/matching-qwen-local-pair.md"
+    ],
+    "title": "Paired benchmark: report CPU progress and effective dispatch limits",
+    "description": "The approved R91 live pair exposed reporting gaps: R86 best/targets_by_progress ignores nonzero CPU repair gains (pl00_sp53 2 -> 1 in both arms), and copied page options show max_calls=10/until=23:59 although the runner enforced 8 calls/arm and a shared 900-second dispatch window. Preserve historical raw reports; derive final model/CPU scores separately and record effective benchmark caps rather than page defaults.",
+    "done_when": "Fixtures distinguish model-only, CPU-only and combined nonzero progress without double counting; final per-target scores include retained CPU improvements. New arm/report metadata contains actual per-arm/global caps and dispatch deadline, with legacy unknowns labeled. Approved raw R91 artifacts stay intact, and derived report reproduces 8/4 calls, zero exact/model improvements and one CPU improvement per arm. No inference or integration required.",
+    "origin": "2026-10-30 approved four-target Qwen pair; verified from raw arm manifests.",
+    "note": "No new calls authorized by this ticket; approved pair is complete (12/16 calls, remaining four unused)."
    }
   ],
   "completed_ids": [

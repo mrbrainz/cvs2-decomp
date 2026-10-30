@@ -943,12 +943,13 @@ calls, tokens, timing, candidate matches/hour and all options. It never writes t
 queue or integrates: integrated yield is explicitly unknown, not inferred from a
 standalone MATCH. Interrupted/blocked preparations preserve their reason.
 
-Prepared (not run): `try/r91-local-pair-ready/` contains four current game seeds,
-at most two calls/target/arm: proposed total <=16 local calls and 900 seconds of
-dispatch allowance. These are deliberately selected retained near misses, not a
-representative hit-rate sample. No allowance has been consumed. A live comparison
-still needs an explicit bounded launch; smart remains opt-in and no default
-promotion or integrated-yield improvement is claimed.
+2026-10-30 approved live comparison completed in `try/r91-local-pair-ready/`:
+baseline eight calls/115.224 s, smart four calls/58.253 s. Neither found an exact
+match or a model improvement; both got the same CPU-only pl00_sp53 diff 2 -> 1.
+Actual 12 of the approved <=16 calls, within the 900-second dispatch allowance;
+no integration or production queue/source changes. These selected near misses
+are not a representative hit-rate sample. Smart remains opt-in. Full findings
+and report limitations: [local paired experiment](matching-qwen-local-pair.md).
 
 2026-10-30 acceptance: isolated browser fixture launched four unseeded targets in
 one click with a fake backend: one preflight match, two model calls producing a
