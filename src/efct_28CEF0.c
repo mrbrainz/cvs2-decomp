@@ -172,4 +172,25 @@ void free_char_set_0028DC00(PLW *wk) {
     wk->unk_022 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct_28CEF0", efct_char_set_0028DC80);
+void efct_char_set_0028DC80(PLW *wk);
+void efct_char_set_0028DC80(PLW *wk) {
+    PLW *temp_a2;
+    u8 *temp_a1;
+    u8 *temp_a3;
+
+    temp_a2 = wk->owner;
+    temp_a3 = temp_a2->cd->anim;
+    temp_a1 = &temp_a3[M2C_FIELD(temp_a3, s32 *, 0xC)];
+    if (temp_a2->frame->unk_13 != 0) {
+        wk->unk_002 = 1;
+        if (wk->unk_022 == temp_a2->frame->unk_13) {
+            ef_char_move();
+            return;
+        }
+        wk->unk_022 = (s8) temp_a2->frame->unk_13;
+        ef_char_set(wk, temp_a1, (s32) temp_a2->frame->unk_13);
+        return;
+    }
+    wk->unk_002 = 0;
+    wk->unk_022 = 0;
+}

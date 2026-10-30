@@ -79,6 +79,30 @@ def prototype(src, fn):
     return ret, m.group(2)
 
 
+def callee_prototype(src, fn):
+    """Like prototype(), but the last declaration with parameters wins (`f();` then `f(s32, s32);`)."""
+    found = [m for m in re.finditer(rf'^(?:extern\s+|static\s+)?[A-Za-z_][\w \t*]*?[\s*]*?\b{re.escape(fn)}\s*\(([^;{{}}()]*)\)\s*[;{{]',
+                                    src, re.M) if m.group(1).strip() not in ('', 'void')]
+    return (None, found[-1].group(1)) if found else prototype(src, fn)
+
+
+def add_externs(code, syms, twin_src, tu_src):
+    """Declare mapped data symbols the target TU lacks, copying the twin's extern line."""
+    decls = []
+    for old, new in syms.items():
+        if old == new or not re.fullmatch(r'\w+', new) or not re.search(rf'\b{new}\b', code):
+            continue
+        if re.search(rf'\b{new}\b', tu_src):
+            continue
+        m = re.search(rf'^extern\b[^;(]*\b{re.escape(old)}\b[^;(]*;', twin_src, re.M)
+        if m:
+            decls.append(re.sub(rf'\b{re.escape(old)}\b', new, m.group(0)))
+    if not decls:
+        return code
+    i = code.index(HDR) + len(HDR) if code.startswith(HDR) else 0
+    return code[:i] + '\n'.join(decls) + '\n' + code[i:]
+
+
 def sub_words(text, mapping):
     """Simultaneous whole-word replacement."""
     if not mapping:
@@ -253,7 +277,7 @@ def candidates(target, twin, draft, base):
         callees = set(re.findall(r'(?<![\w.>])(\w+)\s*\(', twin_body or '')) - KEYWORDS
         protos = {}
         for c in {maps[0].get(x, x) for x in callees}:
-            p = prototype(tu_src, c)
+            p = callee_prototype(tu_src, c)
             if p and c != fn:
                 protos[c] = p[1]
         for name, s, ca in (('transplant', sig, None), ('transplant_cast', sig, protos),
@@ -262,6 +286,7 @@ def candidates(target, twin, draft, base):
                 continue
             code = transplant(twin_src, tfn, fn, maps, s, ca)
             if code:
+                code = add_externs(code, maps[0], twin_src, tu_src)
                 out.append((name, code))
     if draft:
         twin_c = (out[0][1] if out else fn_source(twin_src, tfn)) or ''

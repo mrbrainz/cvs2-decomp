@@ -87,5 +87,15 @@ class Transplant(unittest.TestCase):
                          ("void", "PLW *s1, void *s0"))
 
 
+    def test_callee_prototype_prefers_declaration_with_params(self):
+        src = 'void pl_atck_nml();\nint x;\nvoid pl_atck_nml(s32, s32);\n'
+        self.assertEqual(tr.callee_prototype(src, 'pl_atck_nml')[1], 's32, s32')
+
+    def test_add_externs_copies_twin_declaration(self):
+        code = tr.HDR + 'void f(PLW *wk) {\n    wk->timer = *(s16 *) tbl_b;\n}\n'
+        out = tr.add_externs(code, {'tbl_a': 'tbl_b'}, 'extern u8 tbl_a[];\n', 'INCLUDE_ASM("x", f);\n')
+        self.assertIn('extern u8 tbl_b[];\nvoid f', out)
+        self.assertEqual(tr.add_externs(code, {'tbl_a': 'tbl_b'}, 'extern u8 tbl_a[];\n', 'extern u8 tbl_b[];\n'), code)
+
 if __name__ == "__main__":
     unittest.main()

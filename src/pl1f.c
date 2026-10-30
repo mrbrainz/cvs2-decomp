@@ -677,7 +677,20 @@ void pl1f_sp5(PLW *wk) {
     catch_hosei0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp50);
+extern u8 sp5_time_tbl__571[];
+void pl1f_sp50(PLW *wk);
+void pl1f_sp50(PLW *wk) {
+    s32 temp_a1;
+
+    wk->step += 1;
+    temp_a1 = wk->unk_142 * 2;
+    wk->timer = *((s16 *)((u8 *)sp5_time_tbl__571 + temp_a1));
+    wk->vel_x = 0x60000;
+    wk->acc_x = 0;
+    rate_x_dir(wk);
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 0x18);
+}
 
 void pl1f_sp51(PLW *wk) {
     if (wk->frm_03 == 0) {
