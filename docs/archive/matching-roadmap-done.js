@@ -1256,6 +1256,25 @@
   "note": "2026-10-29 s97: follow-up from R64 (docs/matching-near-miss.md). 2026-10-29 s102: all three integrated in 2326830, 6438 -> 6435 INCLUDE_ASM. Existing drop_dup_ret matched the shared failure-exit shape; added regression tests (17 automatch tests pass). Submitted cmd draft survey found no further applicable drafts. Full byte equality and coverage passed; no CLI model calls. Findings with addresses: docs/matching-near-miss.md."
  },
  {
+  "id": "R73",
+  "order": 72,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/permute_batch.py",
+   "tools/match_dashboard_cvs2.py",
+   "docs/matching-dashboard.md",
+   "try/matching/attempts.jsonl"
+  ],
+  "title": "Dashboard: show permuter (permute_batch) runs",
+  "description": "permute_batch.py writes only try/perm/*.txt, so CPU permuter runs are invisible on the dashboard. Append one attempts.jsonl row per function (tier=permuter, model=none, cost 0, diff before/after, wall_s, run_id) under the existing log lock, and show active/finished permuter runs in Workers and runs. Touches Live dashboard files too: claim both rows.",
+  "done_when": "A permute_batch run appears live on the dashboard with per-function results; adapter/contract tests cover permuter rows; spend totals unchanged.",
+  "note": "2026-10-29 s97: requested by user while the s97 permuter ran alongside the twin sweep. 2026-10-30 Claude Opus 5.5: permute_batch records settings (total, out, time, par) in its scratch manifest and appends one cpu attempts.jsonl row per function (tier permuter, model none, cost 0, diff before from try/am/results.txt, diff after, wall_s, batch session) via matching.log_attempt; telemetry errors never stop the batch. match_runs.permuter_runs reads try/runs/*_permuter-batch_* (status, pid liveness, started/finished/total, MATCH count, latest results; missing summary = unknown) into activity; daemon_runs skips tier-permuter rows; Workers and runs renders permuter batches; contract runs_panel maps them (kind permuter, no invented TU ids). Tests: permuter_runs states/progress, daemon skip, contract validation; launcher test updated for the committed --allow-local-run. Live acceptance: running R68 batch shown 33/226 done, 0 MATCH, after dashboard restart (its manifest settings patched once since it predates the change). Spend totals unchanged (cost 0 rows)."
+ },
+ {
   "id": "R74",
   "order": 73,
   "phase": "P2",
@@ -1290,6 +1309,23 @@
   "description": "Seven s97 MATCHes (pl00 cmd_sp_senpu_ck, pl02 com_houyoku, pl04 com_f_atmic, pl06 com_o_musou, pl0c_1E9D90 cmd_rsb_ck, pl13 com_sp_ryuko_ck, pl0a cmd_psyco) were rejected with 'draft signature clashes'. Matched callers declare `s32 X();` and call `X() == 0` first in a chain where siblings pass arg0. Fix applied by hand: pass arg0, cast to the draft's parameter type ((PLW *) or plain). Build stayed byte-identical each time. Teach _apply_one to rewrite such zero-arg calls to the draft's parameter type, gated by the build.",
   "done_when": "Integration applies the rewrite automatically for zero-arg caller clashes; test covers PLW* and int parameters; INCLUDE_ASM unchanged by the rule alone.",
   "note": "2026-10-29 s97: found while integrating s97 twin and R74 MATCHes. 2026-10-29 s97: Done. automatch.restore_chain_arg (tests for PLW * and int params, lone calls untouched); replay of pre-fix pl02 with the s97 draft reproduces the hand fix."
+ },
+ {
+  "id": "R76",
+  "order": 75,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_daemon.py",
+   "tools/test_match_daemon.py"
+  ],
+  "title": "Daemon: surface CLI API errors instead of 'no c block'",
+  "description": "s97: Claude CLI 2.1.236 rejected claude-opus-5-5 (is_error true, terminal_reason api_error); daemon logged 24 attempts as rejected 'no ```c block' with zero tokens. Treat is_error / empty modelUsage as a backend error that stops the run (or skips the backend) and logs the message.",
+  "done_when": "Test with a fake CLI returning is_error: run stops with the API error text; attempts.jsonl marks it as an error, not a rejected draft.",
+  "note": "2026-10-29 s97: found while integrating s97 twin and R74 MATCHes. 2026-10-30 Claude Opus 5.5: new BackendError (not a RuntimeError, so the sweep does not treat it as a per-target skip). claude_backend raises on non-JSON output or is_error / nonzero exit without a result, with terminal_reason/subtype and the CLI text; codex_backend raises on error/turn.failed events or nonzero exit without an agent message. attempt_loop logs the failed call as {attempt, score None, backend_error} (not a rejected draft) and re-raises; _run_one_scoped recovers the claim; the serial run emits the target error and stops with {stopped: backend-error, error}; the pool run reports the same stop instead of a generic RuntimeError. 5 new tests (fake CLI is_error/non-JSON/codex error event, attempt record, class hierarchy); one existing mock given returncode 0. 114 daemon/local/bundle tests pass."
  },
  {
   "id": "R77",

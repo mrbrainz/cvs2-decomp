@@ -129,8 +129,8 @@ def daemon_runs(rows, limit=20):
     runs, keys = {}, invocation_keys(rows)
     for r in rows:
         rid = r.get('run_id')
-        if not rid or kind(r) not in ('call', 'cpu', 'summary', 'park'):
-            continue
+        if not rid or kind(r) not in ('call', 'cpu', 'summary', 'park') or r.get('tier') == 'permuter':
+            continue  # R73: permute_batch rows are shown by permuter_runs
         key = keys.get(rid, rid)
         x = runs.setdefault(key, dict(run=key, kind='daemon', owner=r.get('owner'), first=r.get('time'),
                                       last=r.get('time'), targets=set(), tiers=set(), models=set(), run_ids=set(),
@@ -191,9 +191,51 @@ def cycles(history):
     return sum(1 for h in history if h.get('event') == 'claimed')
 
 
+def permuter_runs(root, limit=10):
+    """R73: permute_batch scratch runs (try/runs/*_permuter-batch_*): manifest status, process
+    liveness and the batch summary lines. Per-function scores also reach attempts.jsonl."""
+    import os
+    out = []
+    for d in sorted((Path(root) / 'try/runs').glob('*_permuter-batch_*'), reverse=True)[:limit]:
+        try:
+            m = json.loads((d / 'run.json').read_text())
+        except (OSError, ValueError):
+            continue
+        settings = m.get('settings') or {}
+        alive = None
+        if type(m.get('pid')) is int:
+            try:
+                os.kill(m['pid'], 0)
+                alive = True
+            except ProcessLookupError:
+                alive = False
+            except OSError:
+                alive = None
+        state = ('active' if alive else 'unknown' if alive is None else 'stopped') if m.get('status') == 'running' else \
+                'stopped' if m.get('status') in ('completed', 'failed', 'interrupted') else 'unknown'
+        summary = Path(settings['out']) if settings.get('out') else d / 'logs/batch.txt'
+        if not summary.is_absolute():
+            summary = Path(root) / summary
+        try:
+            lines = [l.split() for l in summary.read_text().splitlines() if l.strip()]
+        except OSError:
+            lines = None
+        results = None if lines is None else [dict(target=l[0], result=l[1] if len(l) > 1 else 'unknown') for l in lines]
+        try:
+            started = sum(1 for x in (d / 'targets').iterdir() if x.is_dir())
+        except OSError:
+            started = None
+        out.append(dict(run=d.name, kind='permuter', state=state, status=m.get('status'), first=m.get('created'),
+                        last=m.get('updated'), total=settings.get('total'), started=started,
+                        finished=None if results is None else len(results),
+                        matches=None if results is None else sum(r['result'] == 'MATCH' for r in results),
+                        time_s=settings.get('time'), results=(results or [])[-12:]))
+    return out
+
+
 def activity(root, tasks, rows, now=None):
     now = now or datetime.now(timezone.utc)
     w = workers(tasks, now)
     sup = supervisor_runs(root)
     return dict(state='active' if w else 'idle', workers=w, supervisor_runs=sup,
-                daemon_runs=daemon_runs(rows), parked=parked(rows), stale_after_s=STALE)
+                daemon_runs=daemon_runs(rows), permuter_runs=permuter_runs(root), parked=parked(rows), stale_after_s=STALE)

@@ -127,7 +127,13 @@ def claude_backend(model, effort='low', max_usd=None):
                             '--effort', effort, '--output-format', 'json']
                            + (['--max-budget-usd', str(max_usd)] if max_usd is not None else []), input=prompt, capture_output=True, text=True,
                            timeout=600, cwd=tempfile.gettempdir())  # cwd outside repo: no CLAUDE.md
-        out = json.loads(r.stdout)
+        try:
+            out = json.loads(r.stdout)
+        except ValueError:
+            raise BackendError(f'claude CLI exit {r.returncode}: {(r.stderr or r.stdout).strip()[-300:] or "no output"}') from None
+        if out.get('is_error') or (r.returncode and not out.get('result')):
+            raise BackendError(f'claude CLI error ({out.get("terminal_reason") or out.get("subtype") or "is_error"}): '
+                               f'{str(out.get("result") or r.stderr).strip()[-300:]}')
         u = out.get('usage', {})
         return out.get('result', ''), {
             'tokens_in': (u.get('input_tokens') or 0) + (u.get('cache_read_input_tokens') or 0)
@@ -153,7 +159,7 @@ def codex_backend(model=None, effort='low', capture=None, timeout=600, config=No
                            timeout=timeout, cwd=tempfile.gettempdir())
         if capture is not None:
             capture(r, args)  # Optional scratch evidence sink; production defaults unchanged.
-        text, u = '', {}
+        text, u, failure = '', {}, None
         for line in r.stdout.splitlines():
             try:
                 ev = json.loads(line)
@@ -163,11 +169,22 @@ def codex_backend(model=None, effort='low', capture=None, timeout=600, config=No
                 text = ev['item']['text']
             elif ev.get('type') == 'turn.completed':
                 u = ev.get('usage', {})
+            elif ev.get('type') in ('error', 'turn.failed'):
+                err = ev.get('error')
+                failure = (err.get('message') if isinstance(err, dict) else err) or ev.get('message') or ev['type']
+        if not text and (failure or r.returncode):
+            raise BackendError(f'codex CLI {"error" if failure else "exit " + str(r.returncode)}: '
+                               f'{str(failure or r.stderr or r.stdout).strip()[-300:] or "no output"}')
         return text, {'tokens_in': u.get('input_tokens'), 'cache_read': u.get('cached_input_tokens'),
                       'tokens_out': ((u.get('output_tokens') or 0) + (u.get('reasoning_output_tokens') or 0)
                                      if u.get('output_tokens') is not None else None),
                       'cost_usd': None, 'model': model or 'codex-default'}
     return call
+
+
+class BackendError(Exception):
+    """R76: the model CLI/API failed (auth, unknown model, quota). Not a draft: stop the run.
+    Deliberately not a RuntimeError, which the sweep treats as a per-target skip."""
 
 
 class LocalModelError(RuntimeError):
@@ -507,9 +524,11 @@ def _attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=Non
             if log:
                 log(dict(stopped=str(e)))
             break
-        except BaseException:
+        except BaseException as error:
             if RUN_ACCOUNTING.get() is not None:
                 RUN_ACCOUNTING.get().call({})
+            if isinstance(error, BackendError) and log:
+                log(dict(attempt=i, score=None, best=best_score, backend_error=str(error)[-300:], wall_s=round(time.time() - t0, 1)))
             raise
         finally:
             CALL_TEMPERATURE.reset(temp)
@@ -1051,6 +1070,12 @@ def _run_one_scoped(a, log):
                 if fingerprint:
                     park_reason += '; fp=' + fingerprint
 
+    except BackendError as error:
+        beat.stop()
+        # R76: release the claim so the target stays available; the run stops upstream.
+        matching('recover', target, '--expected-owner', a.owner, '--force',
+                 '--reason', 'daemon: backend error: ' + str(error)[-200:], env=env)
+        raise
     finally:
         beat.stop()
         record_phase(target, a.owner, token, None, env)
@@ -1356,6 +1381,9 @@ def run_parallel(a, targets, log=None):
                 break
             collect(wait(running, return_when=FIRST_COMPLETED)[0])
         flush()
+    if errors and isinstance(errors[0], BackendError):  # R76: report the API text, not a crash
+        emit({'stopped': 'backend-error', 'error': str(errors[0])[-300:], 'done': done, 'cost_usd': round(spent, 4)})
+        return
     if errors:
         raise RuntimeError('parallel worker failed after draining pool: ' + str(errors[0])) from errors[0]
     emit({'stopped': why or 'exhausted', 'done': done, 'cost_usd': round(spent, 4)})
@@ -1406,6 +1434,11 @@ def _execute_run(a, targets, stopped):
         a.target = t
         try:
             out = run_one(a, log=lambda r: print(json.dumps(r), file=sys.stderr))
+        except BackendError as e:  # R76: auth/model/quota failure: no further target can succeed
+            flush(pending)
+            emit({'target': t, 'status': 'error', 'error': str(e)[-300:]})
+            emit({'stopped': 'backend-error', 'error': str(e)[-300:], 'done': done, 'cost_usd': round(spent, 4)})
+            return
         except RuntimeError as e:  # e.g. target already claimed/done: skip, keep sweeping
             out = {'target': t, 'status': 'skipped', 'reason': skip_reason(e), 'error': str(e)[-300:]}
         spent += out.get('cost_usd') or 0

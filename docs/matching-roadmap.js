@@ -168,42 +168,6 @@
     "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started."
    },
    {
-    "id": "R73",
-    "order": 72,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/permute_batch.py",
-     "tools/match_dashboard_cvs2.py",
-     "docs/matching-dashboard.md",
-     "try/matching/attempts.jsonl"
-    ],
-    "title": "Dashboard: show permuter (permute_batch) runs",
-    "description": "permute_batch.py writes only try/perm/*.txt, so CPU permuter runs are invisible on the dashboard. Append one attempts.jsonl row per function (tier=permuter, model=none, cost 0, diff before/after, wall_s, run_id) under the existing log lock, and show active/finished permuter runs in Workers and runs. Touches Live dashboard files too: claim both rows.",
-    "done_when": "A permute_batch run appears live on the dashboard with per-function results; adapter/contract tests cover permuter rows; spend totals unchanged.",
-    "note": "2026-10-29 s97: requested by user while the s97 permuter ran alongside the twin sweep."
-   },
-   {
-    "id": "R76",
-    "order": 75,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_daemon.py",
-     "tools/test_match_daemon.py"
-    ],
-    "title": "Daemon: surface CLI API errors instead of 'no c block'",
-    "description": "s97: Claude CLI 2.1.236 rejected claude-opus-5-5 (is_error true, terminal_reason api_error); daemon logged 24 attempts as rejected 'no ```c block' with zero tokens. Treat is_error / empty modelUsage as a backend error that stops the run (or skips the backend) and logs the message.",
-    "done_when": "Test with a fake CLI returning is_error: run stops with the API error text; attempts.jsonl marks it as an error, not a rejected draft.",
-    "note": "2026-10-29 s97: found while integrating s97 twin and R74 MATCHes."
-   },
-   {
     "id": "R15",
     "order": 79,
     "phase": "P4",
@@ -307,8 +271,10 @@
    "R70",
    "R71",
    "R72",
+   "R73",
    "R74",
    "R75",
+   "R76",
    "R77",
    "R78",
    "R80",

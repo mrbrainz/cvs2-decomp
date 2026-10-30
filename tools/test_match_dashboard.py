@@ -606,7 +606,7 @@ assert(html.includes('datetime="'+stamp+'"'));assert(html.includes('title="'+sta
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout.splitlines(),
                              [str(root / 'tools/match_dashboard.py'),
-                              '--open-browser', '--port', '0'])
+                              '--open-browser', '--allow-local-run', '--port', '0'])
 
 
 if __name__ == '__main__':

@@ -21,6 +21,36 @@ class RunActivityTests(unittest.TestCase):
         self.root = Path(tmp.name)
         r._cache.clear()
 
+    def permuter_run(self, name, status, pid, settings=None, results=None):
+        d = self.root / 'try/runs' / name
+        (d / 'targets/f1').mkdir(parents=True)
+        (d / 'targets/f2').mkdir()
+        (d / 'run.json').write_text(json.dumps(dict(status=status, pid=pid, created='2026-10-30T10:00:00+00:00',
+                                                    updated='2026-10-30T10:05:00+00:00', settings=settings or {})))
+        if results is not None:
+            out = self.root / 'try/out.txt'
+            out.write_text(''.join(l + '\n' for l in results))
+        return d
+
+    def test_permuter_runs_state_progress_and_results(self):  # R73
+        self.permuter_run('20261030-100000_permuter-batch_aaaa', 'running', os.getpid(),
+                          dict(total=5, out='try/out.txt', time=300), ['f1 none', 'f2 MATCH /x/source.c', 'f3 diff=2 /y.c'])
+        self.permuter_run('20261030-090000_permuter-batch_bbbb', 'completed', 999999999)
+        self.permuter_run('20261030-080000_permuter-batch_cccc', 'running', 999999999)
+        runs = {x['run'][:15]: x for x in r.permuter_runs(self.root)}
+        live = runs['20261030-100000']
+        self.assertEqual((live['state'], live['total'], live['started'], live['finished'], live['matches']), ('active', 5, 2, 3, 1))
+        self.assertEqual(live['results'][1], dict(target='f2', result='MATCH'))
+        self.assertEqual(runs['20261030-090000']['state'], 'stopped')
+        self.assertIsNone(runs['20261030-090000']['finished'])  # no summary file: unknown, not zero
+        self.assertEqual((runs['20261030-080000']['state'], runs['20261030-080000']['status']), ('stopped', 'running'))  # process gone, no final record
+        self.assertIn('permuter_runs', r.activity(self.root, [], [], NOW))
+
+    def test_daemon_runs_skip_permuter_rows(self):  # R73: shown by permuter_runs instead
+        rows = [dict(kind='cpu', tier='permuter', run_id='p1', session='s', target='a/f', time='2026-10-30T10:00:00+00:00', diff_after=2),
+                dict(kind='cpu', tier='tier0', run_id='d1', session='t', target='a/g', time='2026-10-30T10:00:00+00:00', diff_after=3)]
+        self.assertEqual([x['run'] for x in r.daemon_runs(rows)], ['t'])
+
     def test_phase_public_whitelist_and_unknown(self):
         base = dict(target='tu/f', status='claimed', history=[])
         self.assertIsNone(r.workers([base], NOW)[0]['phase'])

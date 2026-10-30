@@ -437,6 +437,7 @@ class CheapTierTest(unittest.TestCase):
     def test_backend_budget_argument(self):
         with patch.object(d.subprocess, 'run') as run:
             run.return_value.stdout = '{"result":"", "total_cost_usd":0.01}'
+            run.return_value.returncode = 0
             d.claude_backend('haiku', max_usd=.10)('prompt', 'system')
         args = run.call_args.args[0]
         self.assertEqual(args[args.index('--max-budget-usd') + 1], '0.1')
@@ -1237,6 +1238,53 @@ class BetweenTargetStopTest(unittest.TestCase):
             daemon.execute_run(args, ['hr/first', 'hr/second'])
         self.assertEqual(handled, ['hr/first'])
         self.assertEqual(args.accounting.reason, 'user-stop')
+
+
+class BackendErrorTest(unittest.TestCase):
+    """R76: CLI/API failures stop the run with their text instead of looking like rejected drafts."""
+
+    def cli(self, stdout, returncode=0, stderr=''):
+        return patch.object(d.subprocess, 'run', return_value=SimpleNamespace(stdout=stdout, stderr=stderr, returncode=returncode))
+
+    def test_claude_is_error_raises_with_text(self):
+        out = '{"is_error": true, "terminal_reason": "api_error", "result": "model claude-opus-5-5 not found", "modelUsage": {}}'
+        with self.cli(out, 1):
+            with self.assertRaisesRegex(d.BackendError, 'api_error.*not found'):
+                d.claude_backend('claude-opus-5-5')('p', 's')
+
+    def test_claude_non_json_exit_raises(self):
+        with self.cli('', 1, 'Not logged in'):
+            with self.assertRaisesRegex(d.BackendError, 'exit 1: Not logged in'):
+                d.claude_backend('opus')('p', 's')
+
+    def test_codex_error_event_raises_and_success_passes(self):
+        bad = '{"type":"error","message":"stream disconnected: 401 Unauthorized"}\n'
+        with self.cli(bad, 1):
+            with self.assertRaisesRegex(d.BackendError, '401 Unauthorized'):
+                d.codex_backend()('p', 's')
+        good = ('{"type":"item.completed","item":{"type":"agent_message","text":"```c\\nx\\n```"}}\n'
+                '{"type":"turn.completed","usage":{"input_tokens":5,"output_tokens":1}}\n')
+        with self.cli(good):
+            text, usage = d.codex_backend()('p', 's')
+        self.assertIn('```c', text)
+
+    def test_attempt_loop_logs_backend_error_not_rejection(self):
+        rows = []
+        def backend(prompt, system):
+            raise d.BackendError('claude CLI error (api_error): bad model')
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(d, 'bundle', side_effect=lambda *a, **kw: ('p', 5) if kw else 'p'), \
+                patch.object(d, 'system_prompt', return_value='s'):
+            seed = Path(tmp) / 'seed.c'
+            seed.write_text('void f(void) { seed(); }\n')
+            with self.assertRaises(d.BackendError):
+                d.attempt_loop('tu/f', backend, 3, scratch=tmp, draft=seed, log=rows.append)
+        self.assertEqual(len(rows), 1)
+        self.assertIn('bad model', rows[0]['backend_error'])
+        self.assertNotIn('rejected', rows[0])
+
+    def test_backend_error_is_not_a_skip(self):
+        self.assertFalse(issubclass(d.BackendError, RuntimeError))
 
 
 class EditModeTest(unittest.TestCase):

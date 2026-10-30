@@ -959,3 +959,19 @@ then survived a fresh page. Unit/HTTP tests cover caps, launch/seeding errors,
 restart/PID identity, scoped recovery, foreign/library/blocked exclusions, >64 KiB
 logs, resumed/deduplicated records, frozen input refusal and integration failure.
 No real model calls, production queue changes or game-source edits were made.
+
+## Permuter batches (R73)
+
+**Workers and runs** lists CPU permuter batches (`tools/permute_batch.py`) from their scratch
+manifests (`try/runs/*_permuter-batch_*/run.json`): running (process alive), finished, or
+ended without a final record; functions done out of the total, MATCH count, time cap and the
+latest per-function results from the batch summary file. A missing summary is shown as
+unknown, not zero. permute_batch also appends one `cpu` attempt row per function to
+`try/matching/attempts.jsonl` (tier `permuter`, model `none`, cost 0, diff before/after,
+wall time, batch session), so target scores and session totals include permuter results;
+these rows are not duplicated as daemon runs. Batches started before this change appear
+once their manifest records `settings.total`/`out`.
+
+2026-10-30 acceptance: the running R68 batch (226 near misses) showed live as 33/226 done,
+0 MATCH, with its latest results, after a dashboard restart; 60 runs/dashboard/contract/
+adapter tests pass, including permuter-row contract validation.

@@ -25,6 +25,22 @@ def stable(value):
     return value
 
 
+class PermuterRunsContractTest(unittest.TestCase):
+    """R73: permute_batch runs map into the contract runs panel and validate."""
+
+    def test_permuter_run_item_validates(self):
+        import match_dashboard_contract as contract
+        import match_dashboard_cvs2_contract as adapter
+        activity = dict(daemon_runs=[], supervisor_runs=[], permuter_runs=[dict(
+            run='20261030-183601_permuter-batch_x', kind='permuter', state='active', status='running',
+            first='2026-10-30T18:36:01+00:00', last='2026-10-30T19:10:31+00:00', total=226, started=32,
+            finished=29, matches=0, time_s=300, results=[dict(target='BossModeCk', result='none')])])
+        p = adapter.runs_panel(activity)
+        contract.panel(p, contract.RUN)
+        self.assertEqual([(i['kind'], i['state']) for i in p['items']], [('permuter', 'active')])
+        self.assertEqual(p['items'][0]['target_ids'], [])  # bare function names carry no TU: no invented ids
+
+
 class AdapterTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

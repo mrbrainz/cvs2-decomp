@@ -5,7 +5,7 @@ with cmpfn. Usage (repo root):
 LIST: lines `fn` (asm/nonmatchings/*/fn.s, draft try/am/fn.c). One summary line per function
 in --out (`fn MATCH <source.c>` / `fn diff=N <source.c>` / `fn none`). source.c is clang -E'd:
 splice the function back into the draft with tools/permute_splice.py before `automatch apply`."""
-import argparse, glob, os, re, subprocess, sys, tempfile
+import argparse, glob, json, os, re, subprocess, sys, tempfile, time, uuid
 from pathlib import Path
 from match_results import results_lock
 import scratch_runs
@@ -25,10 +25,46 @@ fns = [l.split()[0] for l in list_path.read_text().splitlines() if l.strip()]
 os.chdir(MAIN)
 
 
+def diff_before(fn):
+    """Latest automatch score of the seed draft (try/am/results.txt), else None."""
+    last = None
+    try:
+        for line in open("try/am/results.txt"):
+            p = line.split()
+            if len(p) >= 3 and p[0] == fn:
+                last = p[2]
+    except OSError:
+        return None
+    return 0 if last == "MATCH" else int(last[5:]) if last and re.fullmatch(r"diff=\d+", last) else None
+
+
+def log_result(fn, asm, line, t0):
+    """R73: one cpu attempt row per function (tier permuter, cost 0) for the dashboard."""
+    import matching as m
+    p = line.split()
+    after = 0 if p[1] == "MATCH" else int(p[1][5:]) if re.fullmatch(r"diff=\d+", p[1]) else None
+    tu = Path(asm).parent.name if asm else None
+    try:
+        m.log_attempt(m.Queue(m.default_queue()), kind="cpu", target=f"{tu}/{fn}" if tu else fn, owner="permute_batch",
+                      tier="permuter", model="none", tokens_in=0, tokens_out=0, cost_usd=0.0,
+                      wall_s=round(time.time() - t0, 1), diff_before=diff_before(fn), diff_after=after,
+                      outcome="match" if after == 0 else "fail", evidence=str(run.name), run_id=uuid.uuid4().hex,
+                      session=batch_session, limitations=None if after is not None else p[1])
+    except (OSError, ValueError) as error:  # telemetry must never stop the batch
+        print(f"attempt log failed for {fn}: {error}", file=sys.stderr)
+
+
 def one(fn):
+    t0 = time.time()
     asm = glob.glob(f"asm/nonmatchings/*/{fn}.s")
     if not asm:
         return f"{fn} noasm"
+    line = scored(fn, asm, t0)
+    log_result(fn, asm[0], line, t0)
+    return line
+
+
+def scored(fn, asm, t0):
     parent = run / "targets" / fn
     parent.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="attempt-", dir=parent)) / "run"
@@ -51,10 +87,13 @@ def one(fn):
     return f"{fn} diff={best[0]} {best[1]}" if best else f"{fn} none"
 
 
+batch_session = uuid.uuid4().hex
 with scratch_runs.scope('permuter-batch', repo=MAIN) as run:
     run_env = scratch_runs.environment()
     out_path = out_path or run / 'logs/batch.txt'
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    with scratch_runs.locked(run) as manifest:  # R73: lets the dashboard show progress
+        manifest['settings'] = dict(total=len(fns), out=str(out_path), time=a.time, par=a.par)
     with ThreadPoolExecutor(a.par) as ex:
         for r in ex.map(one, fns):
             with results_lock(out_path), out_path.open("a") as f:
