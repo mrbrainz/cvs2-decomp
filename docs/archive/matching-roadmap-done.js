@@ -1643,6 +1643,26 @@
   "note": "2026-10-30 Codex: opt-in match_bundle context=rich and daemon --prompt-context rich; source locations, concrete-signature conflicts/unspecified declarations, narrow types, complete relevant typedefs and matched examples, explicit budgets/omissions and per-call evidence files. Baseline remains default; no partial asm/examples in either mode. 15 focused +73 daemon +49 automatch +4 baseline tests, real pl1d_sp02 compiler-only bundle and zero-attempt CLI MATCH, ninja up-to-date, executable byte equality and coverage pass. No model calls, source/header edits or hit-rate claim. R90 retains dashboard wiring."
  },
  {
+  "id": "R100",
+  "order": 87,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "try/r66/cheap2.log",
+   "try/r66/cheap3.log",
+   "try/r66/cheap4.log",
+   "tools/tucmp.py",
+   "tools/match_twins.py"
+  ],
+  "title": "Command-check twins stuck at 5 or 19 diffs: find the shared cause",
+  "description": "Twin batches 2-4 (Codex Terra/low) left command-check functions at exactly 5 diffs (pl2f/cmd_delta_air_ck, pl2f/cmd_patriot_ck, pl11/cmd_oniyaki_ck, pl27/cmd_funsai_ck, pl0f/com_hadou, pl11/cmd_yamibarai_ck, pl07/cmd_vroll_ck, pl08/com_scarlet, pl23/cmd_kaiten_ck) or exactly 19 (pl02/com_hyaku, pl0d/cmd_syoryu_ck_001EF100, pl1f/cmd_oniyaki_ck_0022E9C0, pl21/cmd_syoryu_ck_00233E60, pl1f/cmd_yamibarai_ck_0022EA50). Identical counts across families suggest one systematic difference per group (e.g. caller argument/ABI, a TU-local static or prototype, a table symbol type). Diff one retained draft per group against its matched twin, fix by hand or extend the twin transfer, then apply to the rest.",
+  "done_when": "Cause identified with evidence for each group; fixed drafts pass tucmp and full-ELF byte equality; matches integrated with INCLUDE_ASM before/after.",
+  "note": "2026-10-30: found across approved twin batches 2-4. 2026-10-30 Claude Opus 5.5: Done, +14. 5-diff group (9 drafts): all had m2c's redundant inner 'return 0;' (Duplicate return node) inside the outer if; MWCC emits a second return path. Removing it and using the twin's field types ((u8) on the 0xA4 <- 0x1B6 copy, s8 store at 0x1AF) matches in every TU (pl00/cmd_syoryu_ck shape). 19-diff group (5): m2c dropped call arguments (cmd_623p_check(); if (uninit_v0 == 1)); rebuilt from the twin shape with each draft's callees and offset; cmd_yamibarai_ck_0022EA50 keeps its 0x1D6 guard and 0x200 = 1; com_hyaku needs (void *) for pl_sp_kick and 0x200 = 4. All 14 tucmp MATCH, automatch apply byte-identical, coverage OK; 6330 -> 6316 INCLUDE_ASM. Lesson: for command-check twins, prefer the matched twin's control flow over m2c's duplicated-return output; a twin-transfer step could apply this automatically."
+ },
+ {
   "id": "R88",
   "order": 88,
   "phase": "P3",
