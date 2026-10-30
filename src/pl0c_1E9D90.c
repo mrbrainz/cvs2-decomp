@@ -260,7 +260,7 @@ void pl0c_sit_k00(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_jatck_set);
 
 s32 cmd_alw_ck(s32);
-s32 cmd_asn_ck(s32);
+s32 cmd_asn_ck(s32 arg0);
 s32 cmd_cns2_ck(s32);
 s32 cmd_cns_ck(s32);
 s32 cmd_csp_ck(s32 arg0);
@@ -357,7 +357,20 @@ s32 cmd_csp_ck(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", cmd_fgc_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", cmd_asn_ck);
+s32 cmd_asn_ck(s32 arg0) {
+    s32 temp_s0;
+
+    temp_s0 = arg0 + 0x2C8;
+    if ((cmd_63214p_check(arg0, temp_s0) == 1) && (pl_sp_ok_ck(arg0) == 1)) {
+        pl_special_set((PLW *) arg0);
+        M2C_FIELD(arg0, s16 *, 0x200) = 1;
+        M2C_FIELD(arg0, u8 *, 0xA4) = M2C_FIELD(arg0, u8 *, 0x1B6);
+        M2C_FIELD(arg0, u8 *, 0x1AF) = 1;
+        pl_sp_punch((PLW *) arg0, (s32 *) temp_s0);
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", cmd_alw_ck);
 
