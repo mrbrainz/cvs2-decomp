@@ -260,28 +260,6 @@
     "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started."
    },
    {
-    "id": "R88",
-    "order": 88,
-    "phase": "P3",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "R16"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_daemon.py",
-     "tools/test_match_daemon.py",
-     "tools/match_bundle.py",
-     "docs/parallel-matching.md"
-    ],
-    "title": "Local Qwen: retry on progress and avoid repeated proposals",
-    "description": "Add an opt-in per-target policy: one initial proposal, additional calls only after strict retained-best improvement or one concrete new evidence-backed repair hypothesis, within hard attempts/call/time caps. Preserve current best-draft feedback; detect repeated normalized candidate C separately from unchanged scores. Log retry/stop reasons and park without re-asking unchanged inputs on a later click unless source, seed, context/policy version or explicit retry reason changes. Reuse existing stop/parking facilities; apply this policy only to the local preset initially.",
-    "done_when": "Fake-backend tests cover improved/unchanged/worse/compile-failed/duplicate replies, retry hypothesis allowance, global and per-target cap precedence, and interruption. No non-improving loop or silent re-dispatch of a parked fingerprint; best candidate retained; explicit retry is bounded and auditable. Baseline policy stays available for paired comparison.",
-    "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
-    "note": "Proposal only; no implementation, model calls, model downloads or matching campaign started."
-   },
-   {
     "id": "R89",
     "order": 89,
     "phase": "P3",
@@ -433,7 +411,8 @@
    "R84",
    "R85",
    "R86",
-   "R87"
+   "R87",
+   "R88"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

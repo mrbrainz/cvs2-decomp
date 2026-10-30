@@ -4,6 +4,7 @@ import os
 import json
 import threading
 import tempfile
+from types import SimpleNamespace
 import time
 import sys
 import unittest
@@ -1204,3 +1205,125 @@ class BetweenTargetStopTest(unittest.TestCase):
             daemon.execute_run(args, ['hr/first', 'hr/second'])
         self.assertEqual(handled, ['hr/first'])
         self.assertEqual(args.accounting.reason, 'user-stop')
+
+
+class ProgressRetryPolicyTest(unittest.TestCase):
+    """R88: fake backends only; scores come from a scripted bundle."""
+
+    def loop(self, replies, scores, attempts=5, budget=None, progress=None, policy='progress'):
+        calls, rows = [], []
+        def backend(prompt, system):
+            calls.append(prompt)
+            reply = replies[len(calls) - 1]
+            if isinstance(reply, BaseException):
+                raise reply
+            return reply, {'tokens_in': 1, 'tokens_out': 1, 'cost_usd': 0.0}
+        script = list(scores)
+        with tempfile.TemporaryDirectory() as tmp:
+            seed = Path(tmp) / 'seed.c'
+            seed.write_text('void f(void) { seed(); }\n')
+            pt, bt = d.RETRY_POLICY.set(policy), d.CALL_BUDGET.set(budget)
+            try:
+                with patch.object(d, 'bundle', side_effect=lambda *a, **kw: ('p', script.pop(0)) if kw else 'p'), \
+                        patch.object(d, 'retry_note', return_value='retry'), \
+                        patch.object(d, 'with_includes', side_effect=lambda c, tu: c), \
+                        patch.object(d, 'system_prompt', return_value='s'):
+                    progress = {} if progress is None else progress
+                    score, best, _ = d.attempt_loop('tu/f', backend, attempts, scratch=tmp, draft=seed,
+                                                    log=rows.append, progress=progress)
+                    best_text = best.read_text() if best else None
+            finally:
+                d.RETRY_POLICY.reset(pt)
+                d.CALL_BUDGET.reset(bt)
+        return dict(score=score, best=best_text, calls=len(calls), rows=rows, stop=progress.get('stop'))
+
+    C = staticmethod(lambda body: f'```c\nvoid f(void) {{ {body}; }}\n```')
+
+    def test_improved_retries_then_unchanged_stops(self):
+        r = self.loop([self.C('a'), self.C('b'), self.C('c')], [9, 5, 5])
+        self.assertEqual((r['calls'], r['score'], r['stop']), (2, 5, 'unchanged'))
+        self.assertIn('a;', r['best'])  # best candidate retained
+        self.assertEqual([x['reason'] for x in r['rows']], ['improved', 'unchanged'])
+
+    def test_worse_stops_and_keeps_seed(self):
+        r = self.loop([self.C('a'), self.C('b')], [5, 8])
+        self.assertEqual((r['calls'], r['score'], r['stop']), (1, 5, 'worse'))
+        self.assertIn('seed()', r['best'])
+
+    def test_compile_failure_gets_one_repair_hypothesis(self):
+        r = self.loop([self.C('a'), self.C('b'), self.C('c')], [5, None, None])
+        self.assertEqual((r['calls'], r['stop']), (2, 'repair-already-tried'))
+        self.assertEqual(r['rows'][0]['reason'], 'repair-hypothesis: compile error')
+        r = self.loop(['no code', self.C('b'), self.C('c')], [5, 3, 3])
+        self.assertTrue(r['rows'][0]['reason'].startswith('repair-hypothesis: rejected'))
+        self.assertEqual((r['calls'], r['score'], r['stop']), (3, 3, 'unchanged'))
+
+    def test_duplicate_detected_separately_from_unchanged_score(self):
+        # Same C as the seed modulo whitespace/comments: duplicate, even though the score also equals.
+        r = self.loop(['```c\n/* x */ void f(void) {\n  seed();\n}\n```', self.C('b')], [5, 5])
+        self.assertEqual((r['calls'], r['stop']), (1, 'duplicate-candidate'))
+        r = self.loop([self.C('a'), self.C('a'), self.C('z')], [5, None, 4])
+        self.assertEqual(r['stop'], 'duplicate-candidate')  # repeat after a repair allowance
+
+    def test_match_stops(self):
+        r = self.loop([self.C('a'), self.C('b')], [5, 0])
+        self.assertEqual((r['calls'], r['score'], r['stop']), (1, 0, 'match'))
+
+    def test_global_cap_outranks_per_target_caps(self):
+        budget = {'left': 1}
+        r = self.loop([self.C('a'), self.C('b')], [9, 5, 3], attempts=3, budget=budget)
+        self.assertEqual((r['calls'], r['stop'], budget['left']), (1, 'global-call-cap', 0))
+        r = self.loop([self.C('a')], [9, 5], attempts=1, budget={'left': 5})
+        self.assertEqual((r['calls'], r['stop']), (1, 'attempt-cap'))
+        r = self.loop([self.C('a')], [9, 5], budget={'left': 0}, progress={'deadline': 0})
+        self.assertEqual((r['calls'], r['stop']), (0, 'global-call-cap'))
+        r = self.loop([self.C('a')], [9, 5], progress={'deadline': 0})
+        self.assertEqual((r['calls'], r['stop']), (0, 'target-time-cap'))
+
+    def test_interruption_propagates_without_further_calls(self):
+        with self.assertRaises(KeyboardInterrupt):
+            self.loop([self.C('a'), KeyboardInterrupt(), self.C('c')], [9, 5])
+
+    def test_baseline_policy_unchanged(self):
+        r = self.loop([self.C('a'), self.C('a'), self.C('a')], [5, 5, 5, 5], attempts=3, policy='baseline')
+        self.assertEqual(r['calls'], 3)
+        self.assertNotIn('decision', r['rows'][0])
+
+    def test_policy_rows_logged_per_decision(self):
+        with patch.object(m, 'log_attempt') as logged:
+            record = d.call_recorder('tu/f', 'o', 'local-qwen14b', 'local-qwen14b')
+            record(dict(attempt=0, score=5, best=9, wall_s=1, decision='retry', reason='improved', candidate='ab'))
+        kinds = [c.kwargs['kind'] for c in logged.call_args_list]
+        self.assertEqual(kinds, ['call', 'policy'])
+        self.assertEqual(logged.call_args.kwargs['limitations'], 'improved')
+
+    def test_parked_fingerprint_not_redispatched_until_explained(self):
+        a = SimpleNamespace(owner='o', target='tu/f', row_owner=None, backend='local-qwen14b', attempts=3,
+                            tier0=True, perm_time=0, commit=False, retry_reason=None)
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / 'attempts.jsonl'
+            log.write_text(json.dumps(dict(target='tu/f', outcome='parked', diff_after=5,
+                                           limitations='unchanged; fp=FP')) + '\n')
+            def run(reason=None):
+                a.retry_reason = reason
+                t = d.RETRY_POLICY.set('progress')
+                try:
+                    with patch.object(d, 'matching', side_effect=lambda *x, **k: json.dumps(dict(target='tu/f', token='t'))
+                                      if x[0] == 'claim' else ''), \
+                            patch.object(d, 'Heartbeat'), patch.object(d, 'record_phase'), \
+                            patch.object(m, 'default_queue', return_value=Path(tmp)), \
+                            patch.object(d, 'target_fingerprint', return_value='FP'), \
+                            patch.object(d, 'tier0', return_value=(5, Path('s.c'), [])) as cpu, \
+                            patch.object(d, 'log_tier0'), patch.object(d, 'park_target') as park, \
+                            patch.object(d, 'log_policy') as policy, \
+                            patch.object(d, 'attempt_loop', return_value=(5, Path('s.c'), dict(tokens_in=0, tokens_out=0, cost_usd=0))) as loop:
+                        return d._run_one_scoped(a, None), cpu, loop, park, policy
+                finally:
+                    d.RETRY_POLICY.reset(t)
+            out, cpu, loop, park, policy = run()
+            self.assertEqual((out['status'], out['reason']), ('parked', 'parked-unchanged; fp=FP'))
+            cpu.assert_not_called()
+            loop.assert_not_called()
+            out, cpu, loop, park, policy = run('new lesson in prompt')
+            loop.assert_called_once()
+            policy.assert_called_once_with('tu/f', 'o', 'explicit-retry', 'new lesson in prompt', 'fp=FP')

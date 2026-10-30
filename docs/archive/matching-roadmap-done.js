@@ -1450,5 +1450,27 @@
   "done_when": "Fixtures cover ef_gr_set three-argument evidence, narrow signed/unsigned types, conflicting declarations, absent examples and oversized functions. No partial function example or silent required-evidence truncation; bundle records evidence provenance and omission reasons. Existing bundle consumers remain compatible; paired harness can select baseline/richer context without editing source or headers.",
   "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
   "note": "2026-10-30 Codex: opt-in match_bundle context=rich and daemon --prompt-context rich; source locations, concrete-signature conflicts/unspecified declarations, narrow types, complete relevant typedefs and matched examples, explicit budgets/omissions and per-call evidence files. Baseline remains default; no partial asm/examples in either mode. 15 focused +73 daemon +49 automatch +4 baseline tests, real pl1d_sp02 compiler-only bundle and zero-attempt CLI MATCH, ninja up-to-date, executable byte equality and coverage pass. No model calls, source/header edits or hit-rate claim. R90 retains dashboard wiring."
+ },
+ {
+  "id": "R88",
+  "order": 88,
+  "phase": "P3",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R16"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_daemon.py",
+   "tools/test_match_daemon.py",
+   "tools/match_bundle.py",
+   "docs/parallel-matching.md"
+  ],
+  "title": "Local Qwen: retry on progress and avoid repeated proposals",
+  "description": "Add an opt-in per-target policy: one initial proposal, additional calls only after strict retained-best improvement or one concrete new evidence-backed repair hypothesis, within hard attempts/call/time caps. Preserve current best-draft feedback; detect repeated normalized candidate C separately from unchanged scores. Log retry/stop reasons and park without re-asking unchanged inputs on a later click unless source, seed, context/policy version or explicit retry reason changes. Reuse existing stop/parking facilities; apply this policy only to the local preset initially.",
+  "done_when": "Fake-backend tests cover improved/unchanged/worse/compile-failed/duplicate replies, retry hypothesis allowance, global and per-target cap precedence, and interruption. No non-improving loop or silent re-dispatch of a parked fingerprint; best candidate retained; explicit retry is bounded and auditable. Baseline policy stays available for paired comparison.",
+  "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
+  "note": "2026-10-30 done offline: match_daemon run --retry-policy progress (local only) + --target-seconds/--max-calls/--retry-reason; normalized-C duplicate detection, one repair hypothesis, policy rows, fingerprint parking; 10 fake-backend tests (83 daemon tests pass). Dashboard still launches baseline policy; no model calls."
  }
 ];

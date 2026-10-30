@@ -21,6 +21,7 @@ from contextvars import ContextVar, copy_context
 import threading
 import uuid
 from datetime import datetime
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -32,6 +33,11 @@ import scratch_runs
 import time
 
 PHASE = ContextVar("match_phase", default=None)
+# R88: opt-in progress retry policy (local backends only); baseline stays the default.
+RETRY_POLICY = ContextVar('retry_policy', default='baseline')
+CALL_BUDGET = ContextVar('call_budget', default=None)  # {'left': n} shared by the whole run
+POLICY_VERSION = 'progress-v1'
+LOCAL_BACKENDS = ('local-qwen14b', 'local-qwen32b')
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -253,6 +259,8 @@ def call_recorder(target, owner, tier, model, log=None):
                           wall_s=row['wall_s'], diff_before=row['best'], diff_after=row['score'],
                           outcome='model-match' if row['score'] == 0 else 'model-fail',
                           limitations=row.get('rejected'), evidence=row.get('prompt_evidence_path'))
+            if row.get('decision'):
+                log_policy(target, owner, row['decision'], row['reason'], 'candidate=' + row['candidate'])
         if log:
             log(dict(row, tier=tier, model=model))
     record.phase = dict(tier=tier, model=model)
@@ -426,8 +434,20 @@ def _attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=Non
     best = current
     usage = {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
     pending_error = None
+    policy = RETRY_POLICY.get()
+    seen = {candidate_key(current.read_text())} if current is not None and current.is_file() else set()
+    hypothesis_used, stop = False, 'attempt-cap'
+    deadline = progress.get('deadline') if progress is not None else None
     for i in range(attempts):
-        if best_score == 0 or (progress is not None and progress['streak'] >= progress['limit']):
+        if best_score == 0 or (progress is not None and progress.get('streak', 0) >= progress.get('limit', 1 << 30)):
+            stop = 'match' if best_score == 0 else 'no-progress'
+            break
+        budget = CALL_BUDGET.get()
+        if budget is not None and budget['left'] <= 0:  # the global cap outranks per-target caps
+            stop = 'global-call-cap'
+            break
+        if deadline is not None and time.time() >= deadline:
+            stop = 'target-time-cap'
             break
         if pending_error is not None:
             raise pending_error
@@ -445,6 +465,8 @@ def _attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=Non
             evidence_path.write_text(json.dumps(sent_evidence, indent=2) + '\n')
         t0 = time.time()
         system = system_prompt()
+        if budget is not None:
+            budget['left'] -= 1
         try:
             reply, u = backend(prompt, system)
         except OpenAICapBlocked as e:
@@ -475,21 +497,71 @@ def _attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=Non
                 score, pending_error = error.score, error
         else:
             score = None
+        decision = {}
+        if policy == 'progress':
+            key = candidate_key(code or reply or '')
+            retry, why = retry_decision(score, best_score, rejected, key in seen, hypothesis_used)
+            seen.add(key)
+            hypothesis_used = hypothesis_used or why.startswith('repair-hypothesis')
+            decision = dict(decision='retry' if retry else 'stop', reason=why, candidate=key[:16])
         if log:
-            log(dict(attempt=i, score=score, best=best_score, rejected=rejected,
+            log(dict(attempt=i, score=score, best=best_score, rejected=rejected, **decision,
                      wall_s=round(time.time() - t0, 1),
                      **({"prompt_evidence": sent_evidence, "prompt_evidence_path": str(evidence_path)} if sent_evidence else {}), **u))
         improved = score is not None and (best_score is None or score < best_score)
         if progress is not None:
-            progress['streak'] = 0 if improved else progress['streak'] + 1
+            progress['streak'] = 0 if improved else progress.get('streak', 0) + 1
         if improved:
             best, best_score = path, score
-        elif best is not None and i + 1 < attempts:
+        if decision.get('decision') == 'stop':
+            stop = decision['reason']
+            break
+        if not improved and best is not None and i + 1 < attempts:
             pending_error = None
             # Feed back the best draft, plus what the last try did, so the retry differs.
             note = retry_note(target, path, score, best_score, rejected)
             prompt = make_bundle(best, reserve=len(note)) + note
+    if progress is not None:
+        progress['stop'] = stop
     return best_score, best, usage
+
+
+def candidate_key(text):
+    """Comment/whitespace-insensitive identity of a candidate; equal scores are not equal C."""
+    text = re.sub(r'/\*.*?\*/|//[^\n]*', ' ', text, flags=re.S)
+    return hashlib.sha256(' '.join(text.split()).encode()).hexdigest()
+
+
+def retry_decision(score, best_before, rejected, duplicate, hypothesis_used):
+    """R88 (retry?, reason). Retry only on strict retained-best improvement, or once on a
+    concrete repair hypothesis backed by evidence (rejection reason or compiler output)."""
+    if score == 0:
+        return False, 'match'
+    if duplicate:
+        return False, 'duplicate-candidate'
+    if score is not None and (best_before is None or score < best_before):
+        return True, 'improved'
+    if rejected or score is None:
+        if hypothesis_used:
+            return False, 'repair-already-tried'
+        return True, 'repair-hypothesis: ' + (f'rejected ({rejected})' if rejected else 'compile error')
+    return False, 'unchanged' if score == best_before else 'worse'
+
+
+def target_fingerprint(target, drafts):
+    """Inputs that make a parked target worth asking again: source, seeds, context, policy."""
+    h = hashlib.sha256()
+    h.update(json.dumps([scratch_runs.fingerprint(ROOT).get('inputs_sha256'), PROMPT_CONTEXT.get(),
+                         POLICY_VERSION, target]).encode())
+    for draft in drafts:
+        h.update(Path(draft).read_bytes() if draft and Path(draft).is_file() else b'none')
+    return h.hexdigest()[:16]
+
+
+def log_policy(target, owner, decision, reason, evidence=None):
+    import matching as m
+    m.log_attempt(m.Queue(m.default_queue()), kind='policy', target=target, owner=owner, tier='retry-policy',
+                  model=POLICY_VERSION, outcome=decision, limitations=reason, evidence=evidence)
 
 
 def retry_note(target, path, score, best_score, rejected):
@@ -750,15 +822,32 @@ def _run_one_scoped(a, log):
         # R62: with model calls ahead, the permuter waits until they fail (s95: ~300 s stalls
         # before one-call model MATCHes). --permute-first restores the R09 order.
         defer = bool(perm_time) and a.attempts > 0 and not getattr(a, 'permute_first', False)
-        if getattr(a, 'tier0', True):
+        fingerprint = unchanged = None
+        if RETRY_POLICY.get() == 'progress':
+            # R88: a parked target is not re-asked until its inputs change or a retry is explained.
+            import matching as m
+            seed_draft = (claim.get('seed') or {}).get('draft')
+            fingerprint = target_fingerprint(target, [default_draft(target), seed_draft])
+            previous = parked_targets(m.default_queue() / 'attempts.jsonl').get(target)
+            reason = getattr(a, 'retry_reason', None)
+            if previous and f'fp={fingerprint}' in (previous.get('limitations') or '') and not reason:
+                unchanged = previous  # no tier 0 and no model call; re-parked below with the same fp
+            elif previous and reason:
+                log_policy(target, a.owner, 'explicit-retry', reason, 'fp=' + fingerprint)
+        run_tier0 = getattr(a, 'tier0', True) and not unchanged
+        if run_tier0:
             PHASE.get()(dict(stage='tier0'))
-        score, best, notes = tier0(target, 0 if defer else perm_time) if getattr(a, 'tier0', True) else (None, None, [])
-        if getattr(a, 'tier0', True):
+        score, best, notes = tier0(target, 0 if defer else perm_time) if run_tier0 else (None, None, [])
+        if run_tier0:
             log_tier0(target, a.owner, score, notes, round(time.time() - t0, 1), 'match' if score == 0 else 'fail')
         seed = claim.get('seed') or {}
         if seed.get('draft') and Path(seed['draft']).is_file() and (score is None or seed['score'] < score):
             score, best = seed['score'], Path(seed['draft'])  # R52: retry keeps the best earlier draft
-        if score == 0:  # full CPU match: straight to integration, no model call
+        if unchanged:
+            score, best, tier = unchanged.get('diff_after'), None, 'parking'
+            usage = {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
+            park_reason = 'parked-unchanged; fp=' + fingerprint
+        elif score == 0:  # full CPU match: straight to integration, no model call
             tier, usage = 'tier0', {'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
         elif getattr(a, 'strong_tier', False):
             import matching as m
@@ -780,8 +869,15 @@ def _run_one_scoped(a, log):
                 from match_route import diff_class
                 tier = model = routes.get(diff_class(score), a.backend)
             # R29: serial/pool/learned-route calls get per-call records like the other tiers.
+            progress = None
+            if fingerprint is not None:
+                seconds = getattr(a, 'target_seconds', None)
+                progress = {'deadline': time.time() + seconds} if seconds else {}
             score, best, usage = attempt_loop(target, configured_backend(model, getattr(a, 'openai_budget', None)),
-                                             a.attempts, draft=best, log=call_recorder(target, a.owner, tier, model, log))
+                                             a.attempts, draft=best, log=call_recorder(target, a.owner, tier, model, log),
+                                             **({'progress': progress} if progress is not None else {}))
+            if progress is not None and score != 0 and progress.get('stop') not in (None, 'global-call-cap'):
+                park_reason = f"{progress['stop']}; fp={fingerprint}"
             if a.attempts <= 0:  # no model was asked: label the summary by what actually ran
                 tier = model = 'tier0' if getattr(a, 'tier0', True) else 'none'
         if defer and getattr(a, 'tier0', True) and score != 0 and tier not in ('parking', 'tier0'):
@@ -1217,6 +1313,11 @@ def main():
     p.add_argument('--perm-time', type=int, default=300, help='R09: permuter seconds on a near miss (0 = off)')
     p.add_argument('--permute-first', action='store_true',
                    help='R62: permute before model calls (default: only after they fail)')
+    p.add_argument('--retry-policy', choices=('baseline', 'progress'), default='baseline',
+                   help='R88: progress = retry only on improvement or one repair hypothesis; local backends')
+    p.add_argument('--target-seconds', type=float, help='R88: per-target model wall-clock cap (progress policy)')
+    p.add_argument('--max-calls', type=int, help='R88: global model-call cap for this run; outranks per-target caps')
+    p.add_argument('--retry-reason', help='R88: explicit, logged reason to re-ask parked targets with unchanged inputs')
     for name in ('try', 'run'):
         sub.choices[name].add_argument('--prompt-context', choices=('baseline', 'rich'), default='baseline',
                                       help='opt-in R87 source evidence; baseline remains default')
@@ -1241,6 +1342,17 @@ def main():
             if ('stub' in (a.backend, a.cross_vendor_retry)
                     or BACKEND_VENDORS[a.backend] == BACKEND_VENDORS[a.cross_vendor_retry]):
                 ap.error('--cross-vendor-retry requires two explicit, different model vendors')
+        if a.retry_policy == 'progress':
+            if a.backend not in LOCAL_BACKENDS or a.backends or a.workers > 1 or a.cheap_tier \
+                    or a.cross_vendor_retry or a.learned_routes:
+                ap.error('--retry-policy progress is serial and local-backend only (local-qwen14b/32b)')
+            RETRY_POLICY.set('progress')
+        elif a.target_seconds or a.retry_reason:
+            ap.error('--target-seconds and --retry-reason require --retry-policy progress')
+        if a.max_calls is not None:
+            if a.max_calls < 0:
+                ap.error('--max-calls must be nonnegative')
+            CALL_BUDGET.set({'left': a.max_calls})
         if a.workers < 1 or a.batch < 1:
             ap.error('--workers and --batch must be positive')
         a.routes = None

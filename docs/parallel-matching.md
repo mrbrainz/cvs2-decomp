@@ -111,6 +111,9 @@ commands below remain the recovery path.
 | Control | What it bounds |
 |---|---|
 | `--attempts N` | Model proposals per target in ordinary mode; cheap mode caps at min(N, 3). Tier-0/preflight/scoring work is separate. Strong/retry modes have additional explicit policy limits. |
+| `--retry-policy progress` | R88, opt-in, serial local backends only (`local-qwen14b/32b`). One initial proposal per target; further calls only after a strict retained-best improvement or one repair attempt after a compile failure/rejected reply. Unchanged, worse or repeated candidate C (comment/whitespace-normalised hash) stops. Each decision is a `kind=policy` row in attempts.jsonl. A non-matching stop parks the target with `fp=` (source inputs, seed drafts, prompt context, policy version); later runs skip tier 0 and model calls while `fp` is unchanged. `baseline` (default) keeps the old loop for paired comparison. |
+| `--target-seconds S` / `--retry-reason TEXT` | Progress policy only: per-target model wall-clock cap; explicit logged reason (`kind=policy`, `explicit-retry`) to re-ask a parked target with unchanged inputs, still under all caps. |
+| `--max-calls N` | Global model-call cap for the run; checked before every call and takes precedence over per-target caps (`global-call-cap`, not parked). |
 | `--max-targets N` / `--count N` | Number of targets; default count is one. A target file replaces count. |
 | `--until HH:MM` | Start no new target after the local deadline; does not interrupt in-flight work. |
 | `--max-usd X` | Start no new target after summed reported cost reaches X; in-flight targets may overshoot. Unknown costs do not become zero-cost evidence. |
