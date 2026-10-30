@@ -1181,6 +1181,25 @@
   "note": "2026-10-29 s97: added from decomp next-steps options review. 2026-10-29 s97: 30 targets run ($2.86), 15 integrated, 6 MATCHes rejected at batch gate (HISTORY s97), 41 remain in try/s97_twins2.txt. 2026-10-29 s99: user-approved Codex-only 20-target batch (Terra/low, <=40 calls) completed in 22 calls; +18 integrated (d6d0767/e06e477/e395164/1757d96), 6481 -> 6463 INCLUDE_ASM; full byte equality and coverage passed. Two misses: type01/pshl16_die diff=8, pl1f/cmd_reppa_ck_0022E890 diff=38. Current source-filtered remainder: try/s99_twins_remaining.txt (30 entries; earlier list/count stale). No further calls authorized by this batch. 2026-10-29 s100: second approved 20 fresh targets, Terra/low <=40 calls; completed 28 calls, +12 integrated (4fa6bee/0a5ba10/26a4095), 6463 -> 6451 INCLUDE_ASM; full byte equality/coverage passed. Eight misses retained; source-filtered remainder try/s100_twins_remaining.txt has 18 entries (10 s99/s100 misses, 1 earlier provisional MATCH, 7 available). Scope exhausted; no extra calls launched. 2026-10-29 s101: final 7 available game twins attempted with Terra/low, 10 of 14 allowed calls, +4 integrated (7dd30a8); retained pl_suki_move MATCH integrated without calls (d9dcfb6). 6451 -> 6446 INCLUDE_ASM. Three new misses diff=20; 13 non-MATCH twins retained in try/s101_twins_remaining.txt. Current resume list has 79 entries and no available game targets (only excluded-scope TcpInitialize/TcpTerminate remain available); historical 85-pair accounting still needs reconciliation before R65 closure. 2026-10-29 s103: accounting reconciled: original s86 list has 85 unique targets; 79-entry s87 resume omits six integrated ad_item functions. All source/queue states agree: 67 integrated, 15 submitted non-MATCH, 1 submitted MATCH (lobby/Acc_PubGraphHeader), 2 unattempted out-of-scope network-library targets (TcpInitialize/TcpTerminate). Audit try/s103_r71/r65_audit.json; docs/matching-near-miss.md. R65 remains open for the retained lobby candidate disposition and explicit scope-exclusion closeout; no new attempts during audit. 2026-10-29 s104: user reaffirmed libraries stay asm. Excluded lobby/Acc_PubGraphHeader, DnsDispose, DnsInitialize, TcpInitialize and TcpTerminate from queue, preserving prior evidence/history. Final 85-target disposition: 67 integrated, 13 parked game non-matches, 5 library exclusions. R65 Done; unresolved game targets tracked by R77. INCLUDE_ASM unchanged at 6431; no compilation or model calls."
  },
  {
+  "id": "R68",
+  "order": 65,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R64"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/permute_batch.py",
+   "tools/permute.py"
+  ],
+  "title": "Overnight permuter on 1-10 instruction near-misses",
+  "description": "Feed the smallest-diff drafts from R64 to permute_batch in background with time caps; splice hits.",
+  "done_when": "Run log summarised; hits integrated with byte-identical build.",
+  "note": "2026-10-30 Claude Opus 5.5: ran permute_batch on 226 game near misses (latest automatch diff 1-4: 16 at 1, 96 at 2, 22 at 3, 92 at 4; libraries/lobby/SDK excluded; try/r68/list.txt), --time 300 per function, 3 parallel x 2 jobs, ~6.5 h CPU-only. Result: 0 MATCH and 0 improvements; 224 'none' (no permuter output better than the base draft) and 2 permuter errors (pshl2b_00_die0 and one other, exit 1). Summary try/r68/batch.txt; shown live on the dashboard via R73. Negative result: random permutation at 5 min/function does not close this near-miss pool; the remaining diffs are structural (R100 showed m2c control-flow/argument shapes) rather than ordering/regalloc noise. No src changes; 6316 INCLUDE_ASM."
+ },
+ {
   "id": "R67",
   "order": 66,
   "phase": "P2",

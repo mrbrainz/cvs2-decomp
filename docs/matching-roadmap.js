@@ -111,25 +111,6 @@
     "note": "2026-10-29: Follow-up from approved R58 pilot; no additional inference or integration authorized. 2026-10-29: Offline preparation ready, reusing R59 single-target feedback/scoring and R58 profile tooling. Corrected image-tool switch to locally verified features.view_image=false; JSON-consistent short solver. Production defaults unchanged; no API backend. ChatGPT CLI login verified; run rejects API-key environment variables and non-ChatGPT login. Frozen try/r61_profile_feedback: abise/sippu seeds 19/21, same gpt-6.1-sol/low and initial diff, up to 2 attempts/target/profile; proposed <=8 CLI launches with 180s timeout, scratch scoring only. Local renders baseline/minimal 78971/42380 JSON bytes, not tokens. 95 relevant tests pass; no inference calls. Awaiting separate bounded launch approval, live quality evidence and adoption decision."
    },
    {
-    "id": "R68",
-    "order": 65,
-    "phase": "P2",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "R64"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/permute_batch.py",
-     "tools/permute.py"
-    ],
-    "title": "Overnight permuter on 1-10 instruction near-misses",
-    "description": "Feed the smallest-diff drafts from R64 to permute_batch in background with time caps; splice hits.",
-    "done_when": "Run log summarised; hits integrated with byte-identical build.",
-    "note": "2026-10-29 s97: added from decomp next-steps options review. 2026-10-29 s97: pilot on 24 game near-misses at 600 s each: 0 hits."
-   },
-   {
     "id": "R69",
     "order": 67,
     "phase": "P2",
@@ -352,6 +333,7 @@
    "R65",
    "R66",
    "R67",
+   "R68",
    "R70",
    "R71",
    "R72",
