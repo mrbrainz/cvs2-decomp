@@ -36,6 +36,7 @@ PHASE = ContextVar("match_phase", default=None)
 RUN_DEADLINE = ContextVar('run_deadline', default=None)
 # R88: opt-in progress retry policy (local backends only); baseline stays the default.
 RETRY_POLICY = ContextVar('retry_policy', default='baseline')
+EDIT_LINES = ContextVar('edit_lines', default=None)  # R93: max changed lines vs the best draft; None = off
 CALL_BUDGET = ContextVar('call_budget', default=None)  # {'left': n} shared by the whole run
 POLICY_VERSION = 'progress-v1'
 REPAIR_VERSION = 'directed-v1'
@@ -66,6 +67,25 @@ def system_prompt():
 
 
 INLINE_ASM = re.compile(r'\b(?:__asm__|__asm|asm)\b\s*(?:volatile\s*)?[({]|INCLUDE_ASM|INCLUDE_RODATA|\.set\s+noreorder')
+
+
+EDIT_NOTE = """
+## Edit mode
+
+Return the current draft above with a minimal, localized change aimed at the differing
+instructions: a type, cast, temporary, statement order or expression form. Change at most
+{n} lines and keep every other line identical. Replies changing more lines are discarded."""
+
+
+def changed_lines(old, new):
+    """R93: lines added or removed between two drafts, ignoring blanks, comments, #includes and indentation."""
+    import difflib
+    def norm(text):
+        text = re.sub(r'/\*.*?\*/|//[^\n]*', ' ', text, flags=re.S)
+        return [l.strip() for l in text.splitlines() if l.strip() and not l.strip().startswith('#include')]
+    a, b = norm(old), norm(new)
+    return sum(max(i2 - i1, j2 - j1) for op, i1, i2, j1, j2 in
+               difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if op != 'equal')
 
 
 def extract_c(reply):
@@ -462,7 +482,10 @@ def _attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=Non
         if PHASE.get():
             PHASE.get()(dict(stage='model', attempt=i + 1, total=attempts,
                              **getattr(log, 'phase', dict(tier='unknown', model='unknown'))))
-        if PROMPT_CONTEXT.get() == 'rich' and len(prompt) > RICH_BUDGET:
+        edit_lines = EDIT_LINES.get()
+        if edit_lines is not None and EDIT_NOTE.format(n=edit_lines) not in prompt:
+            prompt += EDIT_NOTE.format(n=edit_lines)
+        if PROMPT_CONTEXT.get() == 'rich' and len(prompt) > RICH_BUDGET + (len(EDIT_NOTE) + 8 if edit_lines is not None else 0):
             raise BundleTooLarge(f'{target}: complete retry feedback exceeds {RICH_BUDGET}-character context budget')
         sent_evidence = dict(prompt_evidence)
         evidence_path = None
@@ -493,6 +516,11 @@ def _attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=Non
         path = scratch / f'{i}' / f'{fn}.c'  # cmpfn names the function after the file
         path.parent.mkdir(exist_ok=True)
         code, rejected = extract_c(reply)
+        edit_size = None
+        if code and edit_lines is not None and best is not None and Path(best).is_file():
+            edit_size = changed_lines(Path(best).read_text(), code)
+            if edit_size > edit_lines:  # R93: discard rewrites before spending a compile
+                code, rejected = None, f'edit too large ({edit_size} lines > {edit_lines})'
         if code:
             code = with_includes(code, target.split('/')[0])
         path.write_text(code if code else reply or '')
@@ -514,6 +542,7 @@ def _attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=Non
             decision = dict(decision='retry' if retry else 'stop', reason=why, candidate=key[:16])
         if log:
             log(dict(attempt=i, score=score, best=best_score, rejected=rejected, **decision,
+                     **({'edit_lines': edit_size} if edit_size is not None else {}),
                      wall_s=round(time.time() - t0, 1),
                      **({"prompt_evidence": sent_evidence, "prompt_evidence_path": str(evidence_path)} if sent_evidence else {}), **u))
         improved = score is not None and (best_score is None or score < best_score)
@@ -560,7 +589,8 @@ def target_fingerprint(target, drafts, context=None, inputs=None):
     """Inputs that make a parked target worth asking again: source, seeds, context, policy."""
     h = hashlib.sha256()
     h.update(json.dumps([inputs if inputs is not None else scratch_runs.fingerprint(ROOT).get('inputs_sha256'), context or PROMPT_CONTEXT.get(),
-                         POLICY_VERSION, REPAIR_VERSION, target]).encode())
+                         POLICY_VERSION, REPAIR_VERSION, target]
+                        + ([f'edit-lines={EDIT_LINES.get()}'] if EDIT_LINES.get() is not None else [])).encode())
     for draft in drafts:
         h.update(Path(draft).read_bytes() if draft and Path(draft).is_file() else b'none')
     return h.hexdigest()[:16]
@@ -573,7 +603,9 @@ def log_policy(target, owner, decision, reason, evidence=None):
 
 
 def retry_note(target, path, score, best_score, rejected):
-    if rejected:
+    if rejected and rejected.startswith('edit too large'):
+        why = f'was discarded: {rejected}; change only the few lines behind the differing instructions'
+    elif rejected:
         why = f'was rejected ({rejected}); reply with one ```c block, plain C only'
     elif score is None:
         why = 'did not compile'
@@ -1453,6 +1485,7 @@ def main():
                    help='R88: progress = retry only on improvement or one repair hypothesis; local backends')
     p.add_argument('--target-seconds', type=float, help='R88: per-target model wall-clock cap (progress policy)')
     p.add_argument('--max-calls', type=int, help='R88: global model-call cap for this run; outranks per-target caps')
+    p.add_argument('--edit-lines', type=int, help='R93: opt-in edit mode; reject replies changing more than N lines of the best draft (progress policy)')
     p.add_argument('--retry-reason', help='R88: explicit, logged reason to re-ask parked targets with unchanged inputs')
     for name in ('try', 'run'):
         sub.choices[name].add_argument('--prompt-context', choices=('baseline', 'rich'), default='baseline',
@@ -1485,8 +1518,12 @@ def main():
                     or a.cross_vendor_retry or a.learned_routes:
                 ap.error('--retry-policy progress is serial and local-backend only (local-qwen14b/32b)')
             RETRY_POLICY.set('progress')
-        elif a.target_seconds or a.retry_reason:
-            ap.error('--target-seconds and --retry-reason require --retry-policy progress')
+            if a.edit_lines is not None:
+                if a.edit_lines < 1:
+                    ap.error('--edit-lines must be positive')
+                EDIT_LINES.set(a.edit_lines)
+        elif a.target_seconds or a.retry_reason or a.edit_lines is not None:
+            ap.error('--target-seconds, --retry-reason and --edit-lines require --retry-policy progress')
         if a.max_calls is not None:
             if a.max_calls < 0:
                 ap.error('--max-calls must be nonnegative')

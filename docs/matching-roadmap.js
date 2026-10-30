@@ -260,29 +260,11 @@
     "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started."
    },
    {
-    "id": "R93",
-    "order": 80,
-    "phase": "P6",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_daemon.py",
-     "tools/match_bundle.py",
-     "tools/test_match_daemon.py"
-    ],
-    "title": "Local Qwen edit mode: localized patches on the retained best draft",
-    "description": "Qwen rewrites whole functions: in 12/20 smart-pass targets drafts fell below the 0.95 CPU-repair similarity cutoff, so near misses moved further away. Add an opt-in prompt/acceptance mode that sends the retained best draft plus the differing instructions, asks for a small localized change, and rejects outputs that change more than a few source lines from the best draft before compiling.",
-    "done_when": "Opt-in flag with offline tests (fake backend: small edit accepted, large rewrite rejected without compile). A bounded local run on the 8 em_184520 targets plus 2-diff near misses reports calls, improvements, CPU-repair eligibility and duplicates against the 2026-10-30 runs; default unchanged.",
-    "note": "2026-10-30: from Qwen smart pass (22 calls) and PLW budget test (10 calls); docs/HISTORY.md."
-   },
-   {
     "id": "R94",
     "order": 81,
     "phase": "P6",
     "size": "S",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [
      "R93"
     ],
@@ -293,7 +275,7 @@
      "tools/test_match_daemon.py"
     ],
     "title": "Local Qwen: diversify retries (tried-draft feedback, temperature)",
-    "description": "About half of smart-pass proposals were duplicate candidates (temperature 0.2, same prompt). On retry, include the previously tried drafts and scores and/or raise temperature, or target a different diff region, so retries explore.",
+    "description": "In R93 edit mode Qwen returned the draft unchanged in 8 of 16 calls (smart pass: ~45% duplicate candidates at temperature 0.2). Reject zero-line edits before compile, include previously tried drafts/scores in retries, raise temperature and/or point at one specific differing instruction so each call makes a real change.",
     "done_when": "Opt-in; offline tests show retry prompts differ; bounded local run reports the duplicate-candidate rate versus the 2026-10-30 baseline (~45%).",
     "note": "2026-10-30: from Qwen smart pass (22 calls) and PLW budget test (10 calls); docs/HISTORY.md."
    },
@@ -417,7 +399,8 @@
    "R89",
    "R90",
    "R91",
-   "R92"
+   "R92",
+   "R93"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

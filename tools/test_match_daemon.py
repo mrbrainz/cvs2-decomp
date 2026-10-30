@@ -1239,6 +1239,54 @@ class BetweenTargetStopTest(unittest.TestCase):
         self.assertEqual(args.accounting.reason, 'user-stop')
 
 
+class EditModeTest(unittest.TestCase):
+    """R93: opt-in edit mode asks for small edits and discards rewrites before compiling."""
+
+    def test_changed_lines_ignores_comments_includes_and_indent(self):
+        old = '#include "a.h"\nvoid f(void) {\n    a();\n    b();\n}\n'
+        self.assertEqual(d.changed_lines(old, 'void f(void) {\n a(); /* x */\n b();\n}\n'), 0)
+        self.assertEqual(d.changed_lines(old, old.replace('b();', 'c();')), 1)
+        self.assertEqual(d.changed_lines(old, 'int g(int x) {\n return x;\n}\n'), 3)
+
+    def run_loop(self, replies, scores, edit_lines=1):
+        t = ProgressRetryPolicyTest()
+        token = d.EDIT_LINES.set(edit_lines)
+        try:
+            r = t.loop(replies, scores)
+        finally:
+            d.EDIT_LINES.reset(token)
+        return r
+
+    def test_rewrite_rejected_without_compile_small_edit_scored(self):
+        big = '```c\nint f(void) {\n x();\n y();\n z();\n return 0;\n}\n```'
+        small = '```c\nvoid f(void) { seed2(); }\n```'
+        r = self.run_loop([big, small, small], [5, 3, 3])
+        self.assertTrue(r['rows'][0]['rejected'].startswith('edit too large'))
+        self.assertEqual(r['rows'][0]['reason'], 'repair-hypothesis: rejected (' + r['rows'][0]['rejected'] + ')')
+        self.assertEqual((r['calls'], r['score'], r['stop']), (3, 3, 'duplicate-candidate'))  # rewrite never compiled
+        self.assertEqual(r['rows'][1]['edit_lines'], 1)
+
+    def test_prompt_carries_edit_note_only_when_enabled(self):
+        seen = []
+        def backend(prompt, system):
+            seen.append(prompt)
+            return '```c\nvoid f(void) { seed(); }\n```', {}
+        for n in (None, 2):
+            seen.clear()
+            token = d.EDIT_LINES.set(n)
+            try:
+                with tempfile.TemporaryDirectory() as tmp, \
+                        patch.object(d, 'bundle', side_effect=lambda *a, **kw: ('p', 5) if kw else 'p'), \
+                        patch.object(d, 'with_includes', side_effect=lambda c, tu: c), \
+                        patch.object(d, 'system_prompt', return_value='s'):
+                    seed = Path(tmp) / 'seed.c'
+                    seed.write_text('void f(void) { seed(); }\n')
+                    d.attempt_loop('tu/f', backend, 1, scratch=tmp, draft=seed)
+            finally:
+                d.EDIT_LINES.reset(token)
+            self.assertEqual('## Edit mode' in seen[0], n is not None)
+
+
 class ProgressRetryPolicyTest(unittest.TestCase):
     """R88: fake backends only; scores come from a scripted bundle."""
 

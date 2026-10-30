@@ -1307,6 +1307,24 @@
   "note": "2026-10-29 s97: user installed Ollama (Homebrew) and approved the local Qwen2.5-Coder pilot. 2026-10-29 s97: Done. Ollama 0.40.12 (Homebrew, user-installed), qwen2.5-coder:14b pulled (9.0 GB on disk; 12 GB resident at num_ctx 16384, 100% GPU). Real daemon prompt for pl10/cmd_oni_ck (seed diff 19): load 3.0 s, 1,427 prompt tokens at 168.8 tok/s, 283 output tokens at 14.6 tok/s, 30.9 s wall; valid ```c block, cmpfn 18 diff lines (no match). Scratch only (try/s97_r80/). Note: scripts run from try/ need python3 -P because try/grp.py shadows stdlib grp."
  },
  {
+  "id": "R93",
+  "order": 80,
+  "phase": "P6",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_daemon.py",
+   "tools/match_bundle.py",
+   "tools/test_match_daemon.py"
+  ],
+  "title": "Local Qwen edit mode: localized patches on the retained best draft",
+  "description": "Qwen rewrote or repeated drafts (~45% duplicates, worse proposals). Add an opt-in prompt/acceptance mode that sends the retained best draft plus the differing instructions, asks for a small localized change, and rejects outputs that change more than a few source lines from the best draft before compiling. (Note: CPU-repair not-near is diff count vs function size, not text drift.)",
+  "done_when": "Opt-in flag with offline tests (fake backend: small edit accepted, large rewrite rejected without compile). A bounded local run on the 8 em_184520 targets plus 2-diff near misses reports calls, improvements, CPU-repair eligibility and duplicates against the 2026-10-30 runs; default unchanged.",
+  "note": "2026-10-30 Claude Opus 5.5: --edit-lines N (progress policy only) adds an Edit mode prompt note, rejects replies changing >N normalized lines before compile, logs edit_lines, adds edit mode to parked fingerprint only when set; 106 daemon/local tests. Bounded run try/r93-edit (12 targets: 8 em_184520 + 4 near misses at 1-3 diffs, --edit-lines 4, CVS2_PROMPT_BUDGET=40000, 16 calls, 922 s, $0): 0 rejected as too large; 8 duplicates (Qwen returned the draft unchanged in 8 of 16), 5 compile errors, 2 unchanged, 1 improved (if_readc 3 -> 2, same as PLW test), 0 worse (vs 3-4 worse previously), 0 exact. Edit mode removes worse drafts but no-op edits dominate: feeds R94. Default unchanged."
+ },
+ {
   "id": "R81",
   "order": 81,
   "phase": "P2",
