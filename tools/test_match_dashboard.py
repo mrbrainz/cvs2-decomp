@@ -642,6 +642,30 @@ console.log(JSON.stringify([
         self.assertIn('4 → 2', better)
         self.assertIn('pill same', same)
 
+    def test_ladder_summary_tiles(self):
+        """Tiles and the per-step bar render from the status report; nothing for no run,
+        no bar when no step matched, cap shown only when the run set one."""
+        page = (Path(__file__).resolve().parent.parent / 'docs/matching-dashboard.html').read_text()
+        fn = page[page.index('function ladderSummary(ls){'):page.index('\nfunction render(){')]
+        step = page[page.index('const STEP='):page.index(';', page.index('const STEP='))]
+        js = """const esc=v=>String(v??'');""" + step + ";" + fn + """
+const tiers=['t0','t1','t2','t3','t4','t5'],z=()=>Object.fromEntries(tiers.map(t=>[t,{ran:0,improved:0,match:0}]));
+const cpu={tiers,rows:[{best:4},{best:6}],settings:{},report:{matched:0,targets:2,codex_calls:0,gate:{},tiers:z()}};
+const codexT=z();codexT.t4.match=3;codexT.t1.match=1;
+const codex={tiers,rows:[{best:0},{best:2},{best:null}],settings:{codex_calls:20},report:{matched:4,targets:10,codex_calls:15,gate:{pass:9},tiers:codexT}};
+console.log(JSON.stringify([ladderSummary({tiers,rows:[],report:null}),ladderSummary(cpu),ladderSummary(codex)]));"""
+        empty, cpu, codex = json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(empty, '')
+        self.assertIn('0 / 2', cpu)
+        self.assertIn('Not used', cpu)
+        self.assertIn('diff 4', cpu)
+        self.assertNotIn('lbar', cpu)
+        self.assertIn('15 / 20', codex)
+        self.assertIn('9 function(s) sent', codex)
+        self.assertIn('diff 2', codex)
+        self.assertIn('Matches by step: Twin copy 1, Codex 3', codex)
+        self.assertNotIn('ladderreport', page)
+
     def test_ladder_labels(self):
         page = (Path(__file__).resolve().parent.parent / 'docs/matching-dashboard.html').read_text()
         for label in ('Auto-match', 'Twin copy', 'Auto-fix', 'Shuffle', 'Re-fix', 'Next step', 'Ready for Codex'):
