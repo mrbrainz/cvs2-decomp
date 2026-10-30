@@ -37,6 +37,8 @@ RUN_DEADLINE = ContextVar('run_deadline', default=None)
 # R88: opt-in progress retry policy (local backends only); baseline stays the default.
 RETRY_POLICY = ContextVar('retry_policy', default='baseline')
 EDIT_LINES = ContextVar('edit_lines', default=None)  # R93: max changed lines vs the best draft; None = off
+RETRY_TEMPERATURE = ContextVar('retry_temperature', default=None)  # R94: local sampling temperature after attempt 0
+CALL_TEMPERATURE = ContextVar('call_temperature', default=None)  # per-call override read by ollama_backend
 CALL_BUDGET = ContextVar('call_budget', default=None)  # {'left': n} shared by the whole run
 POLICY_VERSION = 'progress-v1'
 REPAIR_VERSION = 'directed-v1'
@@ -185,7 +187,7 @@ def ollama_backend(model, temperature=0.2, num_ctx=16384, max_tokens=2048, timeo
         if url.hostname not in ('127.0.0.1', 'localhost', '::1'):
             raise LocalModelError(f'OLLAMA_HOST {host!r} is not loopback; refusing a non-local model server')
         body = json.dumps(dict(model=model, stream=False,
-                               options=dict(temperature=temperature, num_ctx=num_ctx, num_predict=max_tokens),
+                               options=dict(temperature=CALL_TEMPERATURE.get() if CALL_TEMPERATURE.get() is not None else temperature, num_ctx=num_ctx, num_predict=max_tokens),
                                messages=[dict(role='system', content=system), dict(role='user', content=prompt)]))
         req = urllib.request.Request(f'http://{url.hostname}:{url.port or 11434}/api/chat', body.encode(),
                                      {'Content-Type': 'application/json'})
@@ -498,6 +500,7 @@ def _attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=Non
         system = system_prompt()
         if budget is not None:
             budget['left'] -= 1
+        temp = CALL_TEMPERATURE.set(RETRY_TEMPERATURE.get() if i > 0 else None)
         try:
             reply, u = backend(prompt, system)
         except OpenAICapBlocked as e:
@@ -508,6 +511,8 @@ def _attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=Non
             if RUN_ACCOUNTING.get() is not None:
                 RUN_ACCOUNTING.get().call({})
             raise
+        finally:
+            CALL_TEMPERATURE.reset(temp)
         if RUN_ACCOUNTING.get() is not None:
             RUN_ACCOUNTING.get().call(u)
         for k in usage:
@@ -521,6 +526,8 @@ def _attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=Non
             edit_size = changed_lines(Path(best).read_text(), code)
             if edit_size > edit_lines:  # R93: discard rewrites before spending a compile
                 code, rejected = None, f'edit too large ({edit_size} lines > {edit_lines})'
+            elif edit_size == 0:  # R94: the draft came back unchanged; no compile needed
+                code, rejected = None, 'no change (draft returned unchanged)'
         if code:
             code = with_includes(code, target.split('/')[0])
         path.write_text(code if code else reply or '')
@@ -556,7 +563,7 @@ def _attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=Non
         if not improved and best is not None and i + 1 < attempts:
             pending_error = None
             # Feed back the best draft, plus what the last try did, so the retry differs.
-            note = retry_note(target, path, score, best_score, rejected)
+            note = retry_note(target, path, score, best_score, rejected, focus=i + 1 if edit_lines is not None else None, best=best)
             prompt = make_bundle(best, reserve=len(note)) + note
     if progress is not None:
         progress['stop'] = stop
@@ -602,8 +609,10 @@ def log_policy(target, owner, decision, reason, evidence=None):
                   model=POLICY_VERSION, outcome=decision, limitations=reason, evidence=evidence)
 
 
-def retry_note(target, path, score, best_score, rejected):
-    if rejected and rejected.startswith('edit too large'):
+def retry_note(target, path, score, best_score, rejected, focus=None, best=None):
+    if rejected and rejected.startswith('no change'):
+        why = 'returned the draft unchanged; you must change at least one line'
+    elif rejected and rejected.startswith('edit too large'):
         why = f'was discarded: {rejected}; change only the few lines behind the differing instructions'
     elif rejected:
         why = f'was rejected ({rejected}); reply with one ```c block, plain C only'
@@ -616,6 +625,12 @@ def retry_note(target, path, score, best_score, rejected):
         from match_bundle import diff
         h, body, _ = diff(target, path, 8)
         head = '\n' + h + '\n' + '\n'.join(body)
+    if focus is not None:  # R94: steer each retry at a different differing target instruction
+        from match_bundle import diff
+        _, lines, _ = diff(target, best if rejected and best else path, 40)
+        wanted = [l for l in lines if l.startswith('-')]
+        if wanted:
+            head += f'\n\nFocus on this target instruction this time: `{wanted[(focus - 1) % len(wanted)].strip()}`'
     return (f'\n## Previous attempt\n\nYour previous reply {why}. Do not repeat it; try a different '
             f'transformation.{head}\n')
 
@@ -1486,6 +1501,7 @@ def main():
     p.add_argument('--target-seconds', type=float, help='R88: per-target model wall-clock cap (progress policy)')
     p.add_argument('--max-calls', type=int, help='R88: global model-call cap for this run; outranks per-target caps')
     p.add_argument('--edit-lines', type=int, help='R93: opt-in edit mode; reject replies changing more than N lines of the best draft (progress policy)')
+    p.add_argument('--retry-temperature', type=float, help='R94: local sampling temperature for retries (attempt 2+)')
     p.add_argument('--retry-reason', help='R88: explicit, logged reason to re-ask parked targets with unchanged inputs')
     for name in ('try', 'run'):
         sub.choices[name].add_argument('--prompt-context', choices=('baseline', 'rich'), default='baseline',
@@ -1522,7 +1538,11 @@ def main():
                 if a.edit_lines < 1:
                     ap.error('--edit-lines must be positive')
                 EDIT_LINES.set(a.edit_lines)
-        elif a.target_seconds or a.retry_reason or a.edit_lines is not None:
+            if a.retry_temperature is not None:
+                if not 0 <= a.retry_temperature <= 2:
+                    ap.error('--retry-temperature must be within 0..2')
+                RETRY_TEMPERATURE.set(a.retry_temperature)
+        elif a.target_seconds or a.retry_reason or a.edit_lines is not None or a.retry_temperature is not None:
             ap.error('--target-seconds, --retry-reason and --edit-lines require --retry-policy progress')
         if a.max_calls is not None:
             if a.max_calls < 0:

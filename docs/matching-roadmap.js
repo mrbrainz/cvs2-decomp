@@ -260,26 +260,6 @@
     "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started."
    },
    {
-    "id": "R94",
-    "order": 81,
-    "phase": "P6",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "R93"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_daemon.py",
-     "tools/match_bundle.py",
-     "tools/test_match_daemon.py"
-    ],
-    "title": "Local Qwen: diversify retries (tried-draft feedback, temperature)",
-    "description": "In R93 edit mode Qwen returned the draft unchanged in 8 of 16 calls (smart pass: ~45% duplicate candidates at temperature 0.2). Reject zero-line edits before compile, include previously tried drafts/scores in retries, raise temperature and/or point at one specific differing instruction so each call makes a real change.",
-    "done_when": "Opt-in; offline tests show retry prompts differ; bounded local run reports the duplicate-candidate rate versus the 2026-10-30 baseline (~45%).",
-    "note": "2026-10-30: from Qwen smart pass (22 calls) and PLW budget test (10 calls); docs/HISTORY.md."
-   },
-   {
     "id": "R95",
     "order": 82,
     "phase": "P6",
@@ -400,7 +380,8 @@
    "R90",
    "R91",
    "R92",
-   "R93"
+   "R93",
+   "R94"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

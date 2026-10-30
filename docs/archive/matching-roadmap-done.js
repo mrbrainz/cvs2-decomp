@@ -1345,6 +1345,26 @@
   "note": "2026-10-29 s97: user installed Ollama (Homebrew) and approved the local Qwen2.5-Coder pilot. 2026-10-29 s97: Done (6647276). Backends local-qwen14b / local-qwen32b (vendor local, cost 0, concurrency 1) via loopback Ollama /api/chat; LocalModelError stops the run when the server is down or errors; non-loopback OLLAMA_HOST refused. 4 fake-server tests. Live try pl10/cmd_oni_ck: 2 attempts, 46 s total (26.8 s + 15.3 s), 1,427/1,545 prompt and 293/222 output tokens, effective model qwen2.5-coder:14b, diff 19 unchanged."
  },
  {
+  "id": "R94",
+  "order": 81,
+  "phase": "P6",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R93"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_daemon.py",
+   "tools/match_bundle.py",
+   "tools/test_match_daemon.py"
+  ],
+  "title": "Local Qwen: diversify retries (tried-draft feedback, temperature)",
+  "description": "In R93 edit mode Qwen returned the draft unchanged in 8 of 16 calls (smart pass: ~45% duplicate candidates at temperature 0.2). Reject zero-line edits before compile, include previously tried drafts/scores in retries, raise temperature and/or point at one specific differing instruction so each call makes a real change.",
+  "done_when": "Opt-in; offline tests show retry prompts differ; bounded local run reports the duplicate-candidate rate versus the 2026-10-30 baseline (~45%).",
+  "note": "2026-10-30 Claude Opus 5.5: edit mode now rejects zero-line edits before compile (\"no change\"), retry notes name one differing target instruction (rotating per attempt, diffed against the retained best), opt-in --retry-temperature T (0..2) applies to local calls after attempt 0 only; 109 daemon/local tests. Run try/r94 (same 12 targets as R93, --edit-lines 4, --retry-temperature 0.8, CVS2_PROMPT_BUDGET=40000): 23 calls, 986 s, $0. 7/12 first replies were no-ops; after the no-op retry at 0.8, 5 of 7 were again identical, 2 changed (unchanged score). 11 no-change + 1 too-large rejections, 5 duplicates, 4 compile failures; 0 improvements (R93 had 1), 1 worse, 0 exact. Diversification did not help Qwen 14B: no-op/duplicate share rose to ~70%. Kept opt-in; R96 (larger model) or R67/R95 (better evidence) are the remaining levers."
+ },
+ {
   "id": "R82",
   "order": 82,
   "phase": "P2",

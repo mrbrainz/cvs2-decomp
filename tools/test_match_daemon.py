@@ -1263,8 +1263,47 @@ class EditModeTest(unittest.TestCase):
         r = self.run_loop([big, small, small], [5, 3, 3])
         self.assertTrue(r['rows'][0]['rejected'].startswith('edit too large'))
         self.assertEqual(r['rows'][0]['reason'], 'repair-hypothesis: rejected (' + r['rows'][0]['rejected'] + ')')
-        self.assertEqual((r['calls'], r['score'], r['stop']), (3, 3, 'duplicate-candidate'))  # rewrite never compiled
+        self.assertEqual((r['calls'], r['score'], r['stop']), (3, 3, 'repair-already-tried'))  # rewrite never compiled
+        self.assertTrue(r['rows'][2]['rejected'].startswith('no change'))  # R94: repeat of best is a no-op
         self.assertEqual(r['rows'][1]['edit_lines'], 1)
+
+    def test_no_op_edit_rejected_before_compile(self):
+        r = self.run_loop(['```c\nvoid f(void) { seed(); } /* same */\n```', self.C('b'), self.C('c')], [5, 4, 4])
+        self.assertTrue(r['rows'][0]['rejected'].startswith('no change'))
+        self.assertEqual(r['rows'][0]['score'], None)
+        self.assertEqual((r['calls'], r['score']), (3, 4))
+
+    C = staticmethod(lambda body: f'```c\nvoid f(void) {{ {body}; }}\n```')
+
+    def test_retry_temperature_only_after_first_call(self):
+        temps = []
+        def backend(prompt, system):
+            temps.append(d.CALL_TEMPERATURE.get())
+            return self.C(f'x{len(temps)}'), {}
+        tok = d.RETRY_TEMPERATURE.set(0.8)
+        try:
+            with tempfile.TemporaryDirectory() as tmp, \
+                    patch.object(d, 'bundle', side_effect=lambda *a, **kw: ('p', 5) if kw else 'p'), \
+                    patch.object(d, 'retry_note', return_value='retry'), \
+                    patch.object(d, 'with_includes', side_effect=lambda c, tu: c), \
+                    patch.object(d, 'system_prompt', return_value='s'):
+                seed = Path(tmp) / 'seed.c'
+                seed.write_text('void f(void) { seed(); }\n')
+                d.attempt_loop('tu/f', backend, 3, scratch=tmp, draft=seed)
+        finally:
+            d.RETRY_TEMPERATURE.reset(tok)
+        self.assertEqual(temps, [None, 0.8, 0.8])
+        self.assertIsNone(d.CALL_TEMPERATURE.get())
+
+    def test_retry_note_focus_rotates_target_lines(self):
+        body = ['- addiu a0,a0,1', '+ addiu a0,a0,2', '- jr ra']
+        with patch('match_bundle.diff', return_value=('h', body, None)):
+            first = d.retry_note('tu/f', Path('x.c'), 5, 4, None, focus=1)
+            second = d.retry_note('tu/f', Path('x.c'), 5, 4, None, focus=2)
+            plain = d.retry_note('tu/f', Path('x.c'), 5, 4, None)
+        self.assertIn('`- addiu a0,a0,1`', first)
+        self.assertIn('`- jr ra`', second)
+        self.assertNotIn('Focus on', plain)
 
     def test_prompt_carries_edit_note_only_when_enabled(self):
         seen = []
