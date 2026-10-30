@@ -14,4 +14,4 @@ fail() {
 command -v python3 >/dev/null 2>&1 || fail "Python 3 was not found."
 python3 -c 'import sys; sys.exit(sys.version_info < (3, 9))' 2>/dev/null ||
     fail "Python 3.9 or newer is required; python3 could not run a supported runtime."
-exec python3 "$ROOT/tools/match_dashboard.py" --open-browser "$@"
+exec python3 "$ROOT/tools/match_dashboard.py" --open-browser --allow-local-run "$@"
