@@ -54,7 +54,21 @@ INCLUDE_ASM("asm/nonmatchings/efct17", efct17_int);
 
 INCLUDE_ASM("asm/nonmatchings/efct17", free17_mov);
 
-INCLUDE_ASM("asm/nonmatchings/efct17", efct17_mov);
+void efct17_char_set(PLW *wk);
+void efct17_mov(PLW *wk);
+void efct17_mov(PLW *wk) {
+    typedef struct { float x, y, z; } EffectPosition;
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if (wk->unk_001 != temp_s0->unk_001) {
+        Push_work();
+        return;
+    }
+    efct17_char_set(wk);
+    wk->dir = temp_s0->dir;
+    *(EffectPosition *)((char *)wk + 0x3C) = *(EffectPosition *)((char *)temp_s0 + 0x3C);
+}
 
 void efct17_die(PLW *wk) {
     wk->unk_004 += 1;
@@ -91,7 +105,6 @@ void free17_char_set(PLW *wk) {
     }
 }
 
-void efct17_char_set(PLW *wk);
 void efct17_char_set(PLW *wk) {
     PLW *temp_a3;
     u8 *temp_a1;
