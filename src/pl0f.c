@@ -296,7 +296,7 @@ s32 com_ex_hadou(s32);
 s32 com_fire_hadou(s32);
 s32 com_hadou(s32);
 s32 com_jp_senpu(s32);
-s32 com_pleasure();
+s32 com_pleasure(s32 arg0);
 s32 com_provoke_001F82A0(s32);
 s32 com_senpu(s32);
 s32 com_sp_hadou(s32 arg0);
@@ -304,7 +304,7 @@ s32 com_sp_syoryu(s32 arg0);
 s32 com_syoryu(s32);
 void pl0f_special_ck();
 void pl0f_special_ck(s32 arg0) {
-    if ((com_pleasure() == 0) && (com_ex_hadou(arg0) == 0) && (com_sp_syoryu(arg0) == 0) && (com_sp_hadou(arg0) == 0) && (com_ashura0(arg0) == 0) && (com_ashura0_n(arg0) == 0) && (com_ashura1(arg0) == 0) && (com_ashura1_n(arg0) == 0) && (com_syoryu(arg0) == 0) && (com_fire_hadou(arg0) == 0) && (com_hadou(arg0) == 0) && (com_jp_senpu(arg0) == 0) && (com_senpu(arg0) == 0) && (com_provoke_001F82A0(arg0) == 0)) {
+    if ((com_pleasure(arg0) == 0) && (com_ex_hadou(arg0) == 0) && (com_sp_syoryu(arg0) == 0) && (com_sp_hadou(arg0) == 0) && (com_ashura0(arg0) == 0) && (com_ashura0_n(arg0) == 0) && (com_ashura1(arg0) == 0) && (com_ashura1_n(arg0) == 0) && (com_syoryu(arg0) == 0) && (com_fire_hadou(arg0) == 0) && (com_hadou(arg0) == 0) && (com_jp_senpu(arg0) == 0) && (com_senpu(arg0) == 0) && (com_provoke_001F82A0(arg0) == 0)) {
         cmd_gc0f_ck(arg0);
     }
 }
@@ -328,7 +328,27 @@ s32 cmd_gc0f_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", com_pleasure);
+s32 super3_ck(s32);
+void pl_com_all_clr(s32, s32);
+s32 pl_btn_ck(s32);
+s32 btn_aa6cd_check();
+s32 com_pleasure(s32 arg0) {
+    u8 temp_a1;
+
+    if (btn_aa6cd_check(arg0, arg0 + 0x2F8) == 1) {
+        if ((super3_ck(arg0) == 1) && (pl_btn_ck(arg0) == 1)) {
+            pl_super_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 7;
+            temp_a1 = M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, u8 *, 0xA4) = temp_a1;
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            M2C_FIELD(arg0, s8 *, 0x142) = 2;
+            pl_com_all_clr(arg0, (s32) temp_a1);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 com_sp_syoryu(s32 arg0) {
     s32 base;
