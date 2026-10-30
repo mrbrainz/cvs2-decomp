@@ -1443,6 +1443,26 @@
   "note": "2026-10-29 s97: user installed Ollama (Homebrew) and approved the local Qwen2.5-Coder pilot. 2026-10-29 s97: Done. qwen2.5-coder:32b (19 GB, 23 GB resident) on the same 24 targets: 1/24 MATCH (pshl11_00_die0, already integrated), 47 calls, 72,340 in / 15,439 out, 3,118 s (~30-100 s/call); vs 14B better on 3 targets, worse on 6. Swap grew 4.5 -> 12.7 GB. Decision: 14B is an opt-in free first pass; 32B not used on this machine; no default routing change. Documented in docs/parallel-matching.md (Local model backends)."
  },
  {
+  "id": "R96",
+  "order": 83,
+  "phase": "P6",
+  "size": "S",
+  "status": "Won't fix",
+  "depends": [
+   "R93",
+   "R94",
+   "R95"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/matching-qwen-local-pair.md"
+  ],
+  "title": "Evaluate a larger local model (qwen2.5-coder:32b) after prompt fixes",
+  "description": "Only after R93-R95 settle the prompt shape: check RAM/speed on this Mac and compare a 32B local model against 14B on the same frozen targets. Model download needs user approval.",
+  "done_when": "User-approved download; paired frozen comparison reports calls, time, improvements and exact candidates for 14B vs 32B.",
+  "note": "2026-10-30 Claude Opus 5.5: Won't fix (user decision). ~96 local Qwen 14B calls across R91 pair, dashboard smart pass, PLW budget test and R93-R95 produced 0 exact matches and one reproduced improvement; ~70% no-op/duplicate replies. A 32B model is unlikely to close that gap and needs a ~20 GB download; effort moves to CPU-side field work (R67 +4) and cloud models on near misses. Opt-in Qwen flags remain."
+ },
+ {
   "id": "R84",
   "order": 84,
   "phase": "P2",

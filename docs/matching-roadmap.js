@@ -240,24 +240,23 @@
     "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started."
    },
    {
-    "id": "R96",
-    "order": 83,
-    "phase": "P6",
-    "size": "S",
+    "id": "R97",
+    "order": 84,
+    "phase": "P2",
+    "size": "M",
     "status": "Ready",
-    "depends": [
-     "R93",
-     "R94",
-     "R95"
-    ],
+    "depends": [],
     "row": "Matching / automatch",
     "read": [
-     "docs/matching-qwen-local-pair.md"
+     "include/fields/PLW.txt",
+     "tools/plw_fields.py",
+     "tools/gen_struct.py",
+     "tools/automatch.py"
     ],
-    "title": "Evaluate a larger local model (qwen2.5-coder:32b) after prompt fixes",
-    "description": "Only after R93-R95 settle the prompt shape: check RAM/speed on this Mac and compare a 32B local model against 14B on the same frozen targets. Model download needs user approval.",
-    "done_when": "User-approved download; paired frozen comparison reports calls, time, improvements and exact candidates for 14B vs 32B.",
-    "note": "2026-10-30: from Qwen smart pass (22 calls) and PLW budget test (10 calls); docs/HISTORY.md."
+    "title": "PLW field batch 3: next most-used unnamed offsets, then re-score",
+    "description": "Repeat the R67 method: rank unnamed PLW offsets by use in unmatched drafts (try/am/*.c M2C_FIELD), prove each base is PLW from matched source or a typed caller, add fields as unk_XXX with address/xref evidence and the existing access type, remap split-array element references, rewrite M2C_FIELD for the new offsets only, then automatch retry-changed and apply game MATCHes. R67 left candidates such as 0x100/0x104 f32 and 0x11C s16 (no PLW evidence yet), 0x1D4 (likely not PLW), plus offsets not yet ranked. Skip offsets that fall inside existing fields (e.g. 0x177 in hurt_sets) and library TUs.",
+    "done_when": "New fields each cite address + xref; ninja byte-identical and coverage OK; retry-changed run reported; any game MATCHes integrated with INCLUDE_ASM before/after in the commit.",
+    "note": "2026-10-30: follow-up to R67 (two batches: +21 fields, +4 matched)."
    }
   ],
   "completed_ids": [
