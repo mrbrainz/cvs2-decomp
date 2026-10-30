@@ -8,7 +8,24 @@ void pls2c_die();
 
 INCLUDE_ASM("asm/nonmatchings/pls2c", pls2c_set);
 
-INCLUDE_ASM("asm/nonmatchings/pls2c", pls2c_move);
+extern void (*pls2c_jmp_tbl__44[])();
+void pls2c_move(PLW *wk);
+void pls2c_move(PLW *wk) {
+    s8 temp_a1;
+    PLW *temp_a2;
+    PLW *temp_v1;
+
+    temp_v1 = wk->owner;
+    temp_a1 = wk->unk_001;
+    temp_a2 = temp_v1->opp;
+    if (temp_a1 != temp_v1->unk_001) {
+        Push_work(wk, temp_a1, temp_a2);
+        return;
+    }
+    if ((u8)temp_a2->unk_1A4 == 0) {
+        pls2c_jmp_tbl__44[wk->unk_020](wk, temp_a1, temp_a2);
+    }
+}
 
 void type00_move_0028E5D0(PLW *wk) {
     pls2c_ty00_tbl__54[wk->unk_004]();
