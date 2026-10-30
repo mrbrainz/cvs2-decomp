@@ -1472,5 +1472,30 @@
   "done_when": "Fake-backend tests cover improved/unchanged/worse/compile-failed/duplicate replies, retry hypothesis allowance, global and per-target cap precedence, and interruption. No non-improving loop or silent re-dispatch of a parked fingerprint; best candidate retained; explicit retry is bounded and auditable. Baseline policy stays available for paired comparison.",
   "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
   "note": "2026-10-30 done offline: match_daemon run --retry-policy progress (local only) + --target-seconds/--max-calls/--retry-reason; normalized-C duplicate detection, one repair hypothesis, policy rows, fingerprint parking; 10 fake-backend tests (83 daemon tests pass). Dashboard still launches baseline policy; no model calls."
+ },
+ {
+  "id": "R89",
+  "order": 89,
+  "phase": "P3",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R09",
+   "R62"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_daemon.py",
+   "tools/automatch_variants.py",
+   "tools/permute_batch.py",
+   "tools/match_worker.py",
+   "tools/tucmp.py",
+   "docs/matching-near-miss.md"
+  ],
+  "title": "Local Qwen: repair the retained best near miss with bounded CPU variants",
+  "description": "Fix the gap where the deferred CPU pass restarts from the CPU draft instead of the best model/queue draft. Accept an explicit retained-best input and preserve every strict improvement, including nonzero results. Classify near misses using instruction-count-normalized similarity plus diff evidence, not raw diff alone; run only applicable existing ABI, signedness, branch-shape or allocation variants. Reuse existing variant/permuter tools with per-target and whole-run CPU limits; no blind broad sweep (R68 pilot yielded zero hits). ABI repairs need authoritative declarations/caller evidence; shared-header changes remain coordinator work. R68 remains the separate manual campaign.",
+  "done_when": "Tests prove the deferred stage receives the actual best draft and cannot regress it; nonzero improvements survive submission; zero-score candidates still pass normal worker/TU/integration gates. Missing or ambiguous ABI evidence parks with a reason. Caps/stop work during CPU work; report variant attempts, before/after scores, timing and attribution. Scratch fixtures cover retained Qwen near misses without new inference.",
+  "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
+  "note": "2026-10-30 Codex: deferred CPU pass now takes explicit retained model/queue best, accepts every strict improvement, and retains nonzero results through worker submission. New match_repair uses >=0.95 normalized similarity + diff classes to select existing transforms, with evidence-gated missing-zero ABI repair and review parking. Hard per-target/shared-run subprocess wall caps, variant cap, SIGINT/until process-group cleanup, atomic progress reports and cpu-repair attribution. Legacy CPU-only/permute-first path unchanged; no broad sweep. 16 repair +86 daemon +15 bundle +7 isolation-contract tests pass (124); two retained Qwen misses safely unchanged/reviewed; scratch replay of known pl1d_sp02 missing-zero case diff 1 -> MATCH (already integrated, no new match). ninja up-to-date, byte equality, coverage and backlog/diff checks pass. No inference, queue/game-source/header changes; 6411 unchanged."
  }
 ];

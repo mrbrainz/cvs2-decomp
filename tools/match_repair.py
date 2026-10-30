@@ -1,0 +1,239 @@
+#!/usr/bin/env python3
+"""Bounded, diff-directed CPU repair of one explicit retained draft; no shared writes.
+
+The coordinator supplies a hard process-group deadline/stop. This child persists its
+best scored source and report after every completed score, so interrupted work can
+retain progress. No random permutation, model dispatch, headers or integration.
+"""
+import argparse
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+
+import automatch_variants as variants
+from atomic_write import write_atomic
+import match_bundle as bundle
+import scratch_runs
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def classify(asm, score, body):
+    count = sum(line.startswith('  ') and not line.strip().startswith('.') for line in asm.splitlines())
+    similarity = max(0, 1 - score / max(2 * count, 1)) if score is not None else None
+    changed = [line[1:].strip() for line in body if line.startswith(('-', '+'))]
+    ops = {line.split()[0] for line in changed if line}
+    classes = []
+    if ops & {'lb', 'lbu', 'lh', 'lhu', 'sb', 'sh', 'sll', 'sra', 'srl'}:
+        classes.append('signedness')
+    if any(op.startswith(('b', 'slt', 'mov')) for op in ops):
+        classes.append('branch')
+    if bundle.cause(body).startswith(('register allocation', 'instruction order')):
+        classes.append('allocation')
+    if 'jal' in ops or any(re.search(r'\ba[0-3]\b', line) for line in changed):
+        classes.append('abi')
+    if similarity is None or similarity < 0.95:
+        return similarity, [], 'not-near: similarity below 0.95'
+    if not changed:
+        return similarity, [], 'no usable instruction diff'
+    return similarity, classes, None if classes else 'unsupported diff class'
+
+
+def call_sites(code, name):
+    """Direct body calls only, balanced argument parsing; no macro/declaration rewriting."""
+    clean = bundle.mask_c(code)
+    start = clean.find('{')
+    if start < 0:
+        return
+    for m in re.finditer(r'(?<![\w.>])\b' + re.escape(name) + r'\s*\(', clean[start:]):
+        left = start + m.end()
+        i, depth = left, 1
+        while i < len(clean) and depth:
+            depth += (clean[i] == '(') - (clean[i] == ')')
+            i += 1
+        if depth:
+            continue
+        rest = code[left:i-1].strip()
+        args = []
+        while rest:
+            split = variants._split_top(bundle.mask_c(rest), ',')
+            args.append(rest if split < 0 else rest[:split].strip())
+            rest = '' if split < 0 else rest[split+1:].strip()
+        yield left, i-1, args
+
+
+def abi_candidates(target, code, asm):
+    """Only add missing zero args supported by a concrete source signature AND call asm.
+
+    Multiple call sites, indirect calls, >4 arguments and ambiguous signatures park;
+    ABI variants never guess values, change shared declarations or discard arguments.
+    """
+    tu, _ = target.split('/')
+    lines = [line.strip().replace('$', '') for line in asm.splitlines()]
+    callees = sorted(set(re.findall(r'\bjal\s+(\w+)', asm)))
+    records = {name: [] for name in callees}
+    for path in sorted((ROOT / 'src').glob('*.c')) + sorted((ROOT / 'include').rglob('*.h')):
+        for record in bundle.source_records(path):
+            if record['symbol'] in records and record['params'].strip() and (not record['static'] or record['source'] == f'src/{tu}.c'):
+                records[record['symbol']].append(record)
+    candidates, reasons = [], []
+    for name in callees:
+        rows = records[name]
+        sites = list(call_sites(code, name))
+        if not sites:
+            continue
+        keys = {bundle.signature_key(row) for row in rows}
+        if len(keys) != 1:
+            reasons.append(f'abi-unverified {name}: missing/ambiguous concrete source signature')
+            continue
+        authoritative = []
+        for record in rows:
+            prefix = (ROOT / record['source']).read_text().splitlines()[:record['line']-1]
+            depth = 0
+            for line in prefix:
+                if re.match(r'^\s*#\s*(?:if|ifdef|ifndef)\b', line):
+                    depth += 1
+                elif re.match(r'^\s*#\s*endif\b', line):
+                    depth = max(0, depth-1)
+            if depth == 0:
+                authoritative.append(record)
+        if not authoritative:
+            reasons.append(f'abi-unverified {name}: source signature is conditional')
+            continue
+        row = authoritative[0]
+        params = row['params'].strip()
+        arity = 0 if params == 'void' else len(params.split(','))
+        if any(len(args) != arity for _, _, args in sites):
+            hits = [i for i, line in enumerate(lines) if re.fullmatch(r'jal\s+' + re.escape(name), line)]
+            if len(sites) != 1 or len(hits) != 1 or not 0 < arity <= 4 or len(sites[0][2]) >= arity or '...' in params:
+                reasons.append(f'abi-unverified {name}: unsupported argument/call-site shape')
+                continue
+            index = hits[0]
+            window = lines[max(0, index-8):index] + lines[index+1:index+2]  # include delay slot
+            # Use only evidence after the most recent control boundary. A prior
+            # call's delay slot executes before that callee, so discard it too.
+            cut = 0
+            for i, line in enumerate(window[:-1]):
+                if re.match(r'(?:j\w*|b\w*)\s|.*:', line):
+                    cut = i + (2 if re.match(r'jalr?\s', line) else 1)
+            window = window[cut:]
+            zero = set()
+            for line in window:
+                dest = re.match(r'\w+\s+(a[0-3])\s*,', line)
+                if not dest:
+                    continue
+                reg = dest[1]
+                zero.discard(reg)
+                if re.fullmatch(r'(?:move\s+' + reg + r',\s*zero|(?:paddub|addu|daddu|or)\s+' + reg + r',\s*zero,\s*zero|(?:addiu|daddiu|ori)\s+' + reg + r',\s*zero,\s*(?:0|0x0))', line):
+                    zero.add(reg)
+            left, right, args = sites[0]
+            if not all(f'a{i}' in zero for i in range(len(args), arity)):
+                reasons.append(f'abi-unverified {name}: missing literal-zero caller evidence')
+                continue
+            repaired = code[:left] + ', '.join(args + ['0'] * (arity-len(args))) + code[right:]
+            # Correct only a simple draft-made file-scope prototype; use exact source types.
+            head, tail = repaired.split('{', 1)
+            head = re.sub(r'^[\w \t*]+\b' + re.escape(name) + r'\s*\([^;{}]*\)\s*;', row['signature'], head, flags=re.M)
+            candidates.append((f'abi-zero-args:{name} ({row["source"]}:{row["line"]})', head + '{' + tail))
+    return candidates, reasons
+
+
+def directed_candidates(target, code, asm, classes):
+    """Small existing transforms only; transformation returning None means inapplicable."""
+    names = []
+    if 'signedness' in classes:
+        names += ['u8_view', 'u8_dec', 'compound']
+    if 'branch' in classes:
+        names += ['ge_gt', 'drop_dup_ret', 'flip_cmp', 'if_ternary', 'ternary_if']
+    if 'allocation' in classes:
+        names += ['compound', 'drop_self_casts', 'hoist_ptr', 'sink_store']
+    out, reasons = [], []
+    if 'abi' in classes:
+        repairs, reasons = abi_candidates(target, code, asm)
+        out.extend(repairs)
+    for name in dict.fromkeys(names):
+        candidate = getattr(variants, name)(code)
+        if candidate and candidate != code:
+            out.append((name, candidate))
+    seen, unique = {code}, []
+    for name, candidate in out:
+        if candidate not in seen:
+            unique.append((name, candidate))
+            seen.add(candidate)
+    return unique, reasons
+
+
+def score_draft(target, path):
+    result = subprocess.run([sys.executable, str(ROOT / 'tools/cmpfn.py'),
+                             str(ROOT / 'asm/nonmatchings' / (target + '.s')), str(path), bundle.FLAGS, '-v'],
+                            cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                            env=scratch_runs.environment())
+    lines = (result.stdout + result.stderr).splitlines()
+    head = lines[0] if lines else ''
+    return bundle.parse_score(head), [line for line in lines[1:] if not line.startswith(('---', '+++'))]
+
+
+def repair(target, draft, out, seconds=30, max_variants=12, scorer=score_draft):
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    report = dict(target=target, input=str(Path(draft).resolve()), before=None, after=None,
+                  best=None, attempts=[], reasons=[], stopped=None)
+    started = time.monotonic()
+    def save():
+        report['wall_s'] = round(time.monotonic()-started, 3)
+        write_atomic(str(out / 'repair.json'), json.dumps(report, indent=2) + '\n')
+    code = Path(draft).read_text()
+    base = out / target.split('/')[1]
+    base = base.with_suffix('.c')
+    write_atomic(str(base), code)
+    before, body = scorer(target, base)
+    report.update(before=before, after=before, best=str(base.resolve()))
+    asm = bundle.compact_asm(target)
+    sim, classes, reason = classify(asm, before, body)
+    report.update(similarity=sim, classes=classes)
+    if reason or before == 0:
+        report['stopped'] = reason or 'already-match'
+        save()
+        return report
+    candidates, reasons = directed_candidates(target, code, asm, classes)
+    report['reasons'] = reasons
+    save()
+    for index, (name, candidate) in enumerate(candidates):
+        if index >= max_variants or time.monotonic()-started >= seconds:
+            report['stopped'] = 'variant-cap' if index >= max_variants else 'target-cpu-cap'
+            break
+        folder = out / str(index)
+        folder.mkdir(exist_ok=True)
+        path = folder / base.name
+        write_atomic(str(path), candidate)
+        score, _ = scorer(target, path)
+        report['attempts'].append(dict(variant=name, score=score, path=str(path.resolve())))
+        if score is not None and (report['after'] is None or score < report['after']):
+            report.update(after=score, best=str(path.resolve()))
+        save()
+        if score == 0:
+            report['stopped'] = 'match'
+            break
+    report['stopped'] = report['stopped'] or ('abi-review' if reasons else 'variants-exhausted')
+    save()
+    return report
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('target')
+    p.add_argument('--draft', required=True, type=Path)
+    p.add_argument('--out', required=True, type=Path)
+    p.add_argument('--seconds', type=float, default=30)
+    p.add_argument('--max-variants', type=int, default=12)
+    a = p.parse_args()
+    if not re.fullmatch(r'\w+/\w+', a.target) or a.seconds <= 0 or a.max_variants < 0:
+        p.error('invalid target or CPU limits')
+    print(json.dumps(repair(a.target, a.draft, a.out, a.seconds, a.max_variants)))
+
+
+if __name__ == '__main__':
+    main()

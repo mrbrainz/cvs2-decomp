@@ -243,28 +243,60 @@ class Tier0Test(unittest.TestCase):
         self.assertEqual(score, 1)
         self.assertIn('permute skipped: target-only paddub', notes)
 
-    def permute_order(self, model_score, t1_score=0, **kw):
+    def permute_order(self, model_score, t1_score=0, seed=None, model_draft="x.c", repair_reasons=None, **kw):
         # R62: record the order of tier0 permuter budgets and model calls.
-        events = []
+        events, commands = [], []
         def matching(*args, env=None):
-            return '{"target": "tu/f", "token": "t"}' if args[0] == 'claim' else ''
+            commands.append(args)
+            return json.dumps(dict(target='tu/f', token='t', seed=seed)) if args[0] == 'claim' else ''
         def tier0(target, perm_time=300, scratch=None):
             events.append(('tier0', perm_time))
             return (7 if len(events) == 1 else t1_score), Path('try/am/f.c'), []
         def loop(*args, **kwargs):
             events.append('model')
-            return model_score, Path('x.c'), {'tokens_in': 9, 'tokens_out': 1, 'cost_usd': 0.1}
+            if seed:
+                self.assertEqual(str(kwargs['draft']), seed['draft'])
+            return model_score, Path(model_draft), {'tokens_in': 9, 'tokens_out': 1, 'cost_usd': 0.1}
+        def repair(target, draft, score, **kwargs):
+            events.append(('repair', str(draft), score))
+            return t1_score, Path('repaired.c'), dict(before=score, after=t1_score, improved=t1_score < score, reasons=repair_reasons or [])
         values = dict(row_owner=None, owner='daemon', target=None, backend='stub', attempts=1,
                       commit=False, batch=5, tier0=True, perm_time=300)
         values.update(kw)
         with patch.object(d, 'matching', side_effect=matching), patch.object(d, 'tier0', side_effect=tier0), \
-                patch.object(d, 'log_tier0'), patch.object(d, 'attempt_loop', side_effect=loop):
+                patch.object(d, 'log_tier0'), patch.object(d, 'attempt_loop', side_effect=loop), \
+                patch.object(d, 'repair_best', side_effect=repair), patch.object(d, 'log_repair'), patch.object(d, 'park_target'):
             out = d.run_one(type('A', (), values)(), log=None)
+        out['_commands'] = commands
         return events, out
+
+    def test_retained_queue_seed_reaches_deferred_repair(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            draft = Path(tmp) / 'retained.c'
+            draft.write_text('void f(void) {}')
+            events, out = self.permute_order(model_score=2, t1_score=1, seed=dict(score=2, draft=str(draft)), model_draft=str(draft))
+        self.assertEqual(events[-1], ('repair', str(draft), 2))
+        self.assertEqual(out['score'], 1)
+
+    def test_nonzero_repair_is_submitted(self):
+        _, out = self.permute_order(model_score=3, t1_score=2)
+        self.assertEqual((out['score'], out['draft'], out['status']), (2, 'repaired.c', 'submitted (not MATCH)'))
+        submission = next(c for c in out['_commands'] if c[0] == 'run')
+        self.assertEqual(submission[submission.index('--draft')+1], 'repaired.c')
+        self.assertFalse(any(c[0] == 'integrate' for c in out['_commands']))
+
+    def test_improved_abi_review_is_submitted_before_parking(self):
+        _, out = self.permute_order(model_score=3, t1_score=2, repair_reasons=['abi-unverified helper'])
+        self.assertEqual(out['status'], 'parked')
+        self.assertEqual(out['score'], 2)
+        commands = [c[0] for c in out['_commands']]
+        self.assertIn('run', commands)
+        self.assertNotIn('recover', commands)
+        self.assertNotIn('integrate', commands)
 
     def test_permuter_waits_for_failed_model(self):
         events, out = self.permute_order(model_score=3)
-        self.assertEqual(events, [('tier0', 0), 'model', ('tier0', 300)])
+        self.assertEqual(events, [('tier0', 0), 'model', ('repair', 'x.c', 3)])
         self.assertEqual((out['score'], out['tier'], out['tokens_in']), (0, 'tier0', 9))
 
     def test_model_match_skips_permuter(self):
@@ -280,7 +312,7 @@ class Tier0Test(unittest.TestCase):
 
     def test_failed_deferred_permuter_keeps_model_result(self):
         events, out = self.permute_order(model_score=3, t1_score=5)
-        self.assertEqual(events[-1], ('tier0', 300))
+        self.assertEqual(events[-1], ('repair', 'x.c', 3))
         self.assertEqual((out['score'], out['tier'], str(out['draft'])), (3, 'stub', 'x.c'))
 
     def test_similarity(self):

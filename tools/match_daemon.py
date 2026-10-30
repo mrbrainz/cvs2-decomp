@@ -37,6 +37,7 @@ PHASE = ContextVar("match_phase", default=None)
 RETRY_POLICY = ContextVar('retry_policy', default='baseline')
 CALL_BUDGET = ContextVar('call_budget', default=None)  # {'left': n} shared by the whole run
 POLICY_VERSION = 'progress-v1'
+REPAIR_VERSION = 'directed-v1'
 LOCAL_BACKENDS = ('local-qwen14b', 'local-qwen32b')
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -552,7 +553,7 @@ def target_fingerprint(target, drafts):
     """Inputs that make a parked target worth asking again: source, seeds, context, policy."""
     h = hashlib.sha256()
     h.update(json.dumps([scratch_runs.fingerprint(ROOT).get('inputs_sha256'), PROMPT_CONTEXT.get(),
-                         POLICY_VERSION, target]).encode())
+                         POLICY_VERSION, REPAIR_VERSION, target]).encode())
     for draft in drafts:
         h.update(Path(draft).read_bytes() if draft and Path(draft).is_file() else b'none')
     return h.hexdigest()[:16]
@@ -637,6 +638,99 @@ def _tier0(target, perm_time=300, scratch=None):
             notes.append('permuter best not spliced: ' + res[2])
         lst.unlink(); out.unlink(missing_ok=True)
     return score, draft, notes + [f'similarity {sim:.3f}' if sim is not None else 'no compile']
+
+
+class RepairBudget:
+    """Shared across a run/pool; serialize CPU repair and charge actual elapsed time."""
+    def __init__(self, seconds=600):
+        self.remaining = seconds
+        self.lock = threading.Lock()
+
+
+def repair_best(target, draft, score, seconds=30, max_variants=12, budget=None, stop=None):
+    """Hard-bound only this child's process group; retain each fully scored improvement."""
+    import signal
+    budget = budget or RepairBudget(seconds)
+    stop = stop or (lambda: False)
+    info = dict(before=score, after=score, best=str(draft) if draft else None,
+                attempts=[], stopped=None, reasons=[])
+    if draft is None or not Path(draft).is_file() or seconds <= 0 or max_variants <= 0:
+        info['stopped'] = 'repair-disabled-or-no-draft'
+        return score, draft, info
+    while not budget.lock.acquire(timeout=0.1):
+        if stop():
+            info['stopped'] = 'user-stop-or-until'
+            return score, draft, info
+    try:
+        allowed = min(seconds, budget.remaining)
+        if allowed <= 0 or stop():
+            info['stopped'] = 'run-cpu-cap' if allowed <= 0 else 'user-stop-or-until'
+            return score, draft, info
+        with scratch_runs.scope('cpu-repair', target, ROOT) as run:
+            out = run / 'targets' / target
+            out.mkdir(parents=True, exist_ok=True)
+            report = out / 'repair.json'
+            cmd = [sys.executable, str(ROOT / 'tools/match_repair.py'), target,
+                   '--draft', str(Path(draft).resolve()), '--out', str(out),
+                   '--seconds', str(allowed), '--max-variants', str(max_variants)]
+            started = time.monotonic()
+            stopped = None
+            try:
+                with (run / 'logs' / 'repair.log').open('w') as log:
+                    proc = subprocess.Popen(cmd, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
+                                            start_new_session=True, env=scratch_runs.environment())
+                    try:
+                        while proc.poll() is None:
+                            remaining = allowed - (time.monotonic()-started)
+                            if stop() or remaining <= 0:
+                                stopped = 'user-stop-or-until' if stop() else 'target-or-run-cpu-cap'
+                                break
+                            try:
+                                proc.wait(timeout=min(0.1, remaining))
+                            except subprocess.TimeoutExpired:
+                                pass
+                    finally:
+                        # Kill the child's group even if its parent exited unexpectedly;
+                        # compiler grandchildren must not survive a timeout/error.
+                        try:
+                            os.killpg(proc.pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                        proc.wait()
+                if report.is_file():
+                    data = json.loads(report.read_text())
+                    path = Path(data.get('best') or '')
+                    if (data.get('target') == target and type(data.get('after')) is int
+                            and path.is_relative_to(out.resolve()) and path.is_file()):
+                        info = data
+                if stopped:
+                    info['stopped'] = stopped
+                elif proc.returncode and not report.is_file():
+                    info['stopped'] = 'repair-error'
+                info['evidence'] = str(report)
+                info['wall_s'] = round(time.monotonic()-started, 3)
+            finally:
+                budget.remaining = max(0, budget.remaining-(time.monotonic()-started))
+            info['input_score'] = score
+            improved = type(info.get('after')) is int and (score is None or info['after'] < score)
+            if not improved:
+                info.update(after=score, best=str(draft))
+            info['improved'] = improved
+            from atomic_write import write_atomic
+            write_atomic(str(report), json.dumps(info, indent=2) + '\n')
+            return info['after'], Path(info['best']), info
+    finally:
+        budget.lock.release()
+
+
+def log_repair(target, owner, info):
+    import matching as m
+    m.log_attempt(m.Queue(m.default_queue()), kind='cpu', target=target, owner=owner,
+                  tier='cpu-repair', model='cpu', tokens_in=0, tokens_out=0, cost_usd=0,
+                  diff_before=info.get('input_score', info.get('before')), diff_after=info.get('after'),
+                  wall_s=info.get('wall_s', 0), evidence=info.get('evidence'),
+                  outcome='match' if info.get('after') == 0 else 'improved' if info.get('improved') else 'fail',
+                  limitations=info.get('stopped'))
 
 
 def log_tier0(target, owner, score, notes, wall_s, outcome):
@@ -810,6 +904,7 @@ def _run_one_scoped(a, log):
     # (submission) heartbeats itself, so stop before any further queue command.
     beat = Heartbeat(target, a.owner, token, env)
     phase_token = PHASE.set(lambda value: record_phase(target, a.owner, token, value, env))
+    repair_info = None
     try:
         import matching as m
         if m.RUN_ID.get():
@@ -882,33 +977,58 @@ def _run_one_scoped(a, log):
                 tier = model = 'tier0' if getattr(a, 'tier0', True) else 'none'
         if defer and getattr(a, 'tier0', True) and score != 0 and tier not in ('parking', 'tier0'):
             PHASE.get()(dict(stage='tier0'))
-            t1 = time.time()
-            p_score, p_draft, p_notes = tier0(target, perm_time)  # permutes the CPU draft, as before
-            p_notes = ['deferred after model'] + p_notes
-            log_tier0(target, a.owner, p_score, p_notes, round(time.time() - t1, 1), 'match' if p_score == 0 else 'fail')
-            if p_score == 0:  # model tokens stay in usage; the match is credited to the permuter
-                score, best, tier, park_reason = 0, p_draft, 'tier0', None
+            if not hasattr(a, 'repair_budget'):
+                a.repair_budget = RepairBudget(getattr(a, 'repair_cpu_seconds', 600))
+            deadline = getattr(a, 'repair_deadline', None)
+            stopped = getattr(a, 'repair_stopped', [])
+            p_score, p_draft, repair_info = repair_best(
+                target, best, score, seconds=min(perm_time, getattr(a, 'repair_seconds', 30)),
+                max_variants=getattr(a, 'repair_variants', 12), budget=a.repair_budget,
+                stop=lambda: bool(stopped) or (deadline is not None and time.time() >= deadline))
+            log_repair(target, a.owner, repair_info)
+            if p_score is not None and (score is None or p_score < score):
+                score, best = p_score, p_draft
+                # Keep nonzero progress through the normal worker submission too.
+                park_reason = None
+                if score == 0:
+                    tier = 'tier0'  # CPU attribution; model usage remains charged.
+            if score != 0 and repair_info.get('reasons'):
+                park_reason = '; '.join(repair_info['reasons'])
+                if fingerprint:
+                    park_reason += '; fp=' + fingerprint
+
     finally:
         beat.stop()
         record_phase(target, a.owner, token, None, env)
         PHASE.reset(phase_token)
     out = {'target': target, 'score': score, 'tier': tier, 'draft': str(best) if best else None, **usage}
+    if repair_info is not None:
+        out['cpu_repair'] = repair_info
     if tier == 'cheap-skipped':
         out['reason'] = park_reason or cheap_skip_reason(target, score, best)
     budget = getattr(a, 'openai_budget', None)
     if budget is not None:
         with budget.lock:
             out.update(openai_cost_usd=budget.spent, openai_stop=budget.reason)
-    if park_reason:
-        park_target(target, a.owner, score, best, park_reason)
-        matching('recover', target, '--expected-owner', a.owner, '--force',
-                 '--reason', 'daemon parked: ' + park_reason, env=env)
-        out.update(status='parked', reason=park_reason)
-        return out
     meta = ['--tier', tier, '--model', 'cpu' if tier == 'tier0' else TIER_POLICY[tier]['backend'] if tier in TIER_POLICY else model,
             '--tokens-in', str(usage['tokens_in'] or 0), '--tokens-out', str(usage['tokens_out'] or 0)]
     if usage['cost_usd'] is not None:
         meta += ['--cost-usd', str(usage['cost_usd'])]
+    if park_reason:
+        submitted = False
+        if repair_info and repair_info.get('improved') and best is not None:
+            try:
+                matching('run', target, '--owner', a.owner, '--token', token, '--draft', str(best), *meta, env=env)
+                submitted = True
+            except RuntimeError as error:
+                out.update(status='blocked', error=str(error))
+                return out
+        park_target(target, a.owner, score, best, park_reason)
+        if not submitted:
+            matching('recover', target, '--expected-owner', a.owner, '--force',
+                     '--reason', 'daemon parked: ' + park_reason, env=env)
+        out.update(status='parked', reason=park_reason)
+        return out
     if best is None:
         matching('recover', target, '--expected-owner', a.owner, '--reason', 'daemon: no draft; no worker launched', '--force', env=env)
         out['status'] = 'no draft'
@@ -1162,7 +1282,7 @@ def run_parallel(a, targets, log=None):
                 continue
             backend = free_slot() if index < len(targets) else None
             if backend:
-                why = stop_reason(deadline, a.max_usd, spent)
+                why = 'user-stop' if getattr(a, 'repair_stopped', []) else stop_reason(deadline, a.max_usd, spent)
                 if not why:
                     why, allowed = usage_gate(a, names)
                     if allowed != names:
@@ -1189,8 +1309,6 @@ def run_parallel(a, targets, log=None):
 
 def execute_run(a, targets):
     import signal
-    if a.workers > 1 or a.backends:
-        return _execute_run(a, targets, [])
     stopped = []
     previous = signal.signal(signal.SIGINT, lambda *_: stopped.append(True))
     try:
@@ -1200,6 +1318,9 @@ def execute_run(a, targets):
 
 
 def _execute_run(a, targets, stopped):
+    a.repair_stopped = stopped
+    a.repair_deadline = until_ts(a.until) if a.until else None
+    a.repair_budget = RepairBudget(getattr(a, 'repair_cpu_seconds', 600))
     def emit(out):
         if 'stopped' in out:
             a.accounting.reason = out['stopped']
@@ -1311,6 +1432,9 @@ def main():
     p.add_argument('--cheap-tier', action='store_true', help='R10: Haiku only for <=8 diff lines, max 3 calls, no escalation')
     p.add_argument('--no-tier0', dest='tier0', action='store_false', help='R09: skip the CPU tier (automatch + permuter)')
     p.add_argument('--perm-time', type=int, default=300, help='R09: permuter seconds on a near miss (0 = off)')
+    p.add_argument('--repair-seconds', type=float, default=30, help='R89: hard deferred CPU seconds per target')
+    p.add_argument('--repair-cpu-seconds', type=float, default=600, help='R89: cumulative deferred CPU wall seconds per run')
+    p.add_argument('--repair-variants', type=int, default=12, help='R89: maximum directed variants per target')
     p.add_argument('--permute-first', action='store_true',
                    help='R62: permute before model calls (default: only after they fail)')
     p.add_argument('--retry-policy', choices=('baseline', 'progress'), default='baseline',
@@ -1330,6 +1454,8 @@ def main():
         print(json.dumps(tier_report(a.log), sort_keys=True))
         return
     import math
+    if a.cmd == 'run' and (any(not math.isfinite(v) or v < 0 for v in (a.repair_seconds, a.repair_cpu_seconds)) or a.repair_variants < 0):
+        ap.error('repair limits must be finite and nonnegative')
     limit = getattr(a, 'max_openai_usd', None)
     if limit is not None and (not math.isfinite(limit) or limit < 0):
         ap.error('--max-openai-usd must be finite and nonnegative')

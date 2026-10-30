@@ -260,31 +260,6 @@
     "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started."
    },
    {
-    "id": "R89",
-    "order": 89,
-    "phase": "P3",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "R09",
-     "R62"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_daemon.py",
-     "tools/automatch_variants.py",
-     "tools/permute_batch.py",
-     "tools/match_worker.py",
-     "tools/tucmp.py",
-     "docs/matching-near-miss.md"
-    ],
-    "title": "Local Qwen: repair the retained best near miss with bounded CPU variants",
-    "description": "Fix the gap where the deferred CPU pass restarts from the CPU draft instead of the best model/queue draft. Accept an explicit retained-best input and preserve every strict improvement, including nonzero results. Classify near misses using instruction-count-normalized similarity plus diff evidence, not raw diff alone; run only applicable existing ABI, signedness, branch-shape or allocation variants. Reuse existing variant/permuter tools with per-target and whole-run CPU limits; no blind broad sweep (R68 pilot yielded zero hits). ABI repairs need authoritative declarations/caller evidence; shared-header changes remain coordinator work. R68 remains the separate manual campaign.",
-    "done_when": "Tests prove the deferred stage receives the actual best draft and cannot regress it; nonzero improvements survive submission; zero-score candidates still pass normal worker/TU/integration gates. Missing or ambiguous ABI evidence parks with a reason. Caps/stop work during CPU work; report variant attempts, before/after scores, timing and attribution. Scratch fixtures cover retained Qwen near misses without new inference.",
-    "origin": "2026-10-30 user: improve the local Qwen hit rate through the one-click matching workflow.",
-    "note": "Proposal only; no implementation, model calls, model downloads or matching campaign started."
-   },
-   {
     "id": "R90",
     "order": 90,
     "phase": "P8",
@@ -412,7 +387,8 @@
    "R85",
    "R86",
    "R87",
-   "R88"
+   "R88",
+   "R89"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

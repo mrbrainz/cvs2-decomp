@@ -255,16 +255,50 @@ not rebuilt). Accepted targets end `verified` together: commit their TUs in one
 commit, then `finish` each with it. `match_daemon.py run --batch N` does this
 every N MATCHes. `integrate` is a batch of one. Before any model call, `run` does a CPU-only tier 0
 (R09): automatch variants (reusing `try/am/<fn>.c`), then `permute_batch` on
-near misses (similarity >= 0.95, `--perm-time`, `--no-tier0` to skip). R62: when
-model attempts follow (`--attempts` > 0), the permuter is deferred and runs on the
-same CPU draft only after the model attempts fail; a model MATCH skips it.
-`--permute-first` restores the R09 order. s95 lost ~300 s per near miss to the
-permuter before one-call model MATCHes. A deferred permuter MATCH is submitted as
-`tier0` with the model tokens already spent; its attempts.jsonl row notes
-`deferred after model`. A tier-0
-MATCH is submitted with `--tier tier0` and never reaches a model; every tier-0
-result is logged to attempts.jsonl as `tier="tier0"`, cost 0. `reopen` returns a `rejected`
-task to `available` with a history note.
+near misses (similarity >= 0.95, `--perm-time`, `--no-tier0` to skip).
+R62 defers expensive CPU work until model attempts fail; a model MATCH skips it.
+R89 replaces that deferred rerun of the original CPU draft with directed repair
+of the actual retained best model/queue draft. `--permute-first` and CPU-only
+runs retain the legacy R09 permuter path. A CPU MATCH uses `tier0` attribution;
+model tokens already spent remain charged. Preflight rows remain `tier0`.
+`reopen` returns a `rejected` task to `available` with a history note.
+
+### Retained-best CPU repair (R89)
+
+The deferred pass takes an explicit draft and score, never rewrites `try/am`, and
+keeps every strict improvement, including nonzero scores. The repair-policy version
+is part of the R88 parking fingerprint, so changing the repair engine makes old
+parked inputs eligible for the next user-controlled run. It requires similarity
+>= 0.95 plus usable instruction diff evidence; supported classes select small,
+applicable existing signedness, branch-shape and allocation transforms. It does
+not run the broad random permuter. R68 remains the separate manual campaign.
+
+ABI repair currently supports only missing literal-zero arguments (at most four
+register arguments, one direct call site). It requires one concrete source
+signature, at least one unconditional declaration/definition, and target assembly
+that explicitly zeros each missing argument register without an intervening
+clobber/control boundary. Conditional/conflicting/missing signatures and other
+unsupported ABI shapes record `abi-unverified` reasons and park for review; no
+argument values, shared prototypes or struct fields are guessed. A parked strict
+improvement still passes through the normal worker submission before parking.
+
+`run --repair-seconds 30 --repair-cpu-seconds 600 --repair-variants 12` sets the
+default per-target subprocess wall limit, cumulative per-run repair wall limit,
+and maximum variants. Repairs serialize across pool workers and share the run
+budget. These limits cover deferred repair, including its baseline scoring and
+startup; they do not change legacy preflight or `--permute-first` budgets.
+`--perm-time 0`, `--repair-seconds 0` or `--repair-variants 0` disables the deferred
+pass. SIGINT and `--until` stop an in-flight repair by killing only its child
+process group; each completed score is atomically retained before the next try.
+
+Each repair logs a `cpu`/`cpu-repair` row with before/after scores, timing,
+attribution and a `repair.json` evidence path; the report lists selected classes,
+variant attempts, best draft and stop/review reasons. A timeout retains completed
+improvements. Nonzero improvements follow ordinary worker validation/submission;
+MATCHes still require worker, TU, full executable byte equality and coverage gates.
+The standalone `tools/match_repair.py` is the coordinator's child entry point;
+its in-progress compiler process is hard-bounded by the daemon, not its own soft
+between-variant deadline. No model dispatch or integration occurs in that child.
 
 A submitted non-MATCH (`diff=N`) is not re-claimed by default. R52:
 `matching.py claim --retry-submitted` (daemon: `run --retry-submitted`) re-claims
