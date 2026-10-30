@@ -305,7 +305,7 @@ s32 cmd_gc04_ck();
 s32 com_aerial(s32 arg0);
 s32 com_atmic(s32 arg0);
 s32 com_f_atmic(PLW *arg0);
-s32 com_flat(s32);
+s32 com_flat(s32 arg0);
 s32 com_provoke_001CE870(s32);
 s32 com_qrally(s32);
 s32 com_rally(s32);
@@ -388,7 +388,21 @@ s32 com_screw(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl04", com_flat);
+s32 com_flat(s32 arg0) {
+    s32 temp_s0;
+
+    temp_s0 = arg0 + 0x2D0;
+    if (cmd_623p_check((PLW *) arg0, temp_s0) == 1 &&
+        pl_sp_ok_ck((PLW *) arg0) == 1) {
+        pl_special_set((PLW *) arg0);
+        M2C_FIELD(arg0, s16 *, 0x200) = 2;
+        M2C_FIELD(arg0, u8 *, 0xA4) = M2C_FIELD(arg0, u8 *, 0x1B6);
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+        pl_sp_punch((PLW *) arg0, (s32 *) temp_s0);
+        return 1;
+    }
+    return 0;
+}
 
 s32 com_rally(s32 arg0) {
     if (cmd_PPP_check() == 1) {
