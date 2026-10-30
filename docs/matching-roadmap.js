@@ -260,30 +260,11 @@
     "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started."
    },
    {
-    "id": "R95",
-    "order": 82,
-    "phase": "P6",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_daemon.py",
-     "tools/match_bundle.py",
-     "tools/test_match_daemon.py",
-     "include/plw.h"
-    ],
-    "title": "Prompt evidence: include only PLW fields the function uses",
-    "description": "Full PLW at CVS2_PROMPT_BUDGET=40000 produced the first local model gain (if_readc 3 -> 2) but raised call time ~18 s -> ~72 s. Send only the fields referenced by the target (offsets from M2C_FIELD/asm) plus the struct header.",
-    "done_when": "Rich bundles contain referenced PLW fields within the default budget; tests cover field extraction; em_184520 prompts include them without the 40000 override.",
-    "note": "2026-10-30: from Qwen smart pass (22 calls) and PLW budget test (10 calls); docs/HISTORY.md."
-   },
-   {
     "id": "R96",
     "order": 83,
     "phase": "P6",
     "size": "S",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [
      "R93",
      "R94",
@@ -381,7 +362,8 @@
    "R91",
    "R92",
    "R93",
-   "R94"
+   "R94",
+   "R95"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

@@ -211,6 +211,58 @@ def signature_key(record):
     return re.sub(r'\s+', '', result), tuple(param(p) for p in record['params'].split(','))
 
 
+TRIM_TYPEDEF_CHARS = 3000  # R95: larger typedefs (PLW) are sent as referenced-member excerpts
+
+
+def referenced_offsets(draft, asm):
+    """R95: struct offsets the function touches: M2C_FIELD offsets in the draft, base+offset in asm (not $sp)."""
+    found = {int(m, 16) for m in re.findall(r'M2C_FIELD\([^;]*?,\s*(0x[0-9A-Fa-f]+)\s*\)', draft)}
+    found |= {int(m, 16) for m in re.findall(r'\b(0x[0-9A-Fa-f]+)\(\$(?!sp\b)\w+\)', asm)}
+    return found
+
+
+def trim_typedef(code, relevant, offsets):
+    """R95: (excerpt, kept, total) keeping top-level members named in `relevant` or whose
+    [offset, next offset) covers a referenced offset. Omitted members are marked, never invented."""
+    lines = code.splitlines()
+    chunks, depth, current = [], 0, None
+    head, tail = [], []
+    for line in lines:
+        bare = mask_c(line)
+        m = re.match(r'\s*/\*\s*(0x[0-9A-Fa-f]+)\s*\*/', line)
+        if depth == 1 and m and current is None:
+            current = dict(off=int(m[1], 16), lines=[])
+        if current is not None:
+            current['lines'].append(line)
+        elif depth == 0 or not chunks:
+            head.append(line)
+        else:
+            tail.append(line)
+        depth += bare.count('{') - bare.count('}')
+        if current is not None and depth == 1 and ';' in bare:
+            chunks.append(current)
+            current = None
+    if not chunks:
+        return code, 0, 0
+    size = re.search(r'size=(0x[0-9A-Fa-f]+)', code)
+    ends = [c['off'] for c in chunks[1:]] + [int(size[1], 16) if size else chunks[-1]['off'] + 0x10]
+    out, kept, gap = list(head), 0, 0
+    for c, end in zip(chunks, ends):
+        names = set(re.findall(r'(\w+)\s*(?:\[[^\]]*\])?\s*;', mask_c('\n'.join(c['lines']))))
+        named = any(re.search(r'(?:->|\.)\s*' + re.escape(n) + r'\b', relevant) for n in names)
+        if named or any(c['off'] <= o < max(end, c['off'] + 1) for o in offsets):
+            if gap:
+                out.append(f'    /* ... {gap} unreferenced member(s) omitted (they exist; layout unchanged) ... */')
+                gap = 0
+            out.extend(c['lines'])
+            kept += 1
+        else:
+            gap += 1
+    if gap:
+        out.append(f'    /* ... {gap} unreferenced member(s) omitted (they exist; layout unchanged) ... */')
+    return '\n'.join(out + tail), kept, len(chunks)
+
+
 def rich_evidence(target, draft, asm):
     """Read-only relevant source evidence; conflicts remain visible and unresolved."""
     from automatch import typedef_names
@@ -272,8 +324,13 @@ def rich_evidence(target, draft, asm):
             if '{' not in clean[m.start():i] or not any(re.search(r'\b' + re.escape(n) + r'\b', relevant) for n in names):
                 continue
             loc = str(path.relative_to(ROOT)) + ':' + str(source.count('\n', 0, m.start()) + 1)
-            extras.append(dict(symbol=','.join(sorted(names)), source=loc,
-                               text=f'## Referenced type ({loc}; source evidence, may be conditional)\n{code}'))
+            label = 'source evidence, may be conditional'
+            record = dict(symbol=','.join(sorted(names)), source=loc)
+            if len(code) > TRIM_TYPEDEF_CHARS:  # R95: referenced members only
+                code, kept, total = trim_typedef(code, draft, referenced_offsets(draft, asm))
+                label += f'; excerpt: {kept} of {total} members referenced by name or offset'
+                record.update(trimmed=True, members_kept=kept, members_total=total)
+            extras.append(dict(record, text=f'## Referenced type ({loc}; {label})\n{code}'))
     return extras
 
 

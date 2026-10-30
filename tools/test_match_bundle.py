@@ -164,5 +164,44 @@ class EvidenceTests(unittest.TestCase):
         self.assertIn('ef_gr_set', json.dumps(logs[0]['prompt_evidence']['included']))
 
 
+
+class TrimTypedefTests(unittest.TestCase):
+    """R95: large typedefs become referenced-member excerpts; nothing is invented."""
+    CODE = """typedef struct PLW {
+    /* @fields PLW size=0x20 */
+    /* 0x000 */ s8 unk_000;
+    /* 0x001 */ s8 step;
+    /* 0x002 */ s8 unk_002[0x6];
+    /* 0x008 */ union {
+        s32 pos_fx_x;
+        struct {
+            /* 0x008 */ s16 pos_x_frac;
+            /* 0x00A */ s16 pos_x;
+        };
+    };
+    /* 0x00C */ s16 timer;
+    /* 0x00E */ s8 unk_00E[0x12];
+} PLW;"""
+
+    def test_offsets_from_draft_and_asm_skip_stack(self):
+        asm = 'lh $v1, 0x4AA($s0)\nsq $ra, 0x10($sp)\n'
+        self.assertEqual(b.referenced_offsets('M2C_FIELD(wk, s8 *, 0x495)', asm), {0x495, 0x4AA})
+
+    def test_keeps_named_and_offset_covered_members(self):
+        text, kept, total = b.trim_typedef(self.CODE, 'wk->step = 1;', {0x004, 0x00A})
+        self.assertEqual((kept, total), (3, 6))
+        self.assertIn('s8 step;', text)                 # by name
+        self.assertIn('unk_002[0x6]', text)             # 0x004 inside [0x002, 0x008)
+        self.assertIn('s16 pos_x;', text)               # whole union kept for 0x00A
+        self.assertNotIn('timer', text)
+        self.assertIn('2 unreferenced member(s) omitted', text)  # unk_00E and timer at the end
+        self.assertTrue(text.rstrip().endswith('} PLW;'))
+
+    def test_no_references_keeps_frame_only(self):
+        text, kept, total = b.trim_typedef(self.CODE, '', set())
+        self.assertEqual((kept, total), (0, 6))
+        self.assertIn('6 unreferenced member(s) omitted', text)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -1385,6 +1385,25 @@
   "note": "2026-10-29 s97: user installed Ollama (Homebrew) and approved the local Qwen2.5-Coder pilot. 2026-10-29 s97: Done. local-qwen14b, 2 attempts, same 24 R74 targets and seed drafts (scratch try). A: 1/12 MATCH (Sol 6, Opus 5.5 3), 23 calls, 33,887 in / 6,046 out, 520 s. B: 3/12 (Terra 9, Sonnet 9), 21 calls, 33,575 in / 5,991 out, 546 s. ~24 s per call, ~44 s per target, $0. One match no cloud model found: efct0b/efct0b_char_set, integrated (6415 -> 6414). Other three already integrated from R74. Evidence try/s97_r82_results.jsonl."
  },
  {
+  "id": "R95",
+  "order": 82,
+  "phase": "P6",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_daemon.py",
+   "tools/match_bundle.py",
+   "tools/test_match_daemon.py",
+   "include/plw.h"
+  ],
+  "title": "Prompt evidence: include only PLW fields the function uses",
+  "description": "Full PLW at CVS2_PROMPT_BUDGET=40000 produced the first local model gain (if_readc 3 -> 2) but raised call time ~18 s -> ~72 s. Send only the fields referenced by the target (offsets from M2C_FIELD/asm) plus the struct header.",
+  "done_when": "Rich bundles contain referenced PLW fields within the default budget; tests cover field extraction; em_184520 prompts include them without the 40000 override.",
+  "note": "2026-10-30 Claude Opus 5.5: rich bundles send typedefs over 3000 chars as excerpts of top-level members named in the draft or whose [offset, next offset) covers a draft M2C_FIELD or asm base+offset (not $sp); omitted runs are marked, nothing invented; evidence records members_kept/total. 3 new tests, bundle/daemon/local suites pass. em_184520 prompts include PLW at the default 8000 budget (1.7-4.9 KB). Run try/r95 (8 em_184520 targets, progress, rich, no override): 9 calls, 139 s (~15 s/call vs ~72 s with full PLW), 12,655 vs 96,059 input tokens; 0 improvements (full-PLW run: 1, if_readc, which hit compile errors here), 4 duplicates, 2 unchanged, 1 worse, 0 exact. Finding: the referenced offsets (e.g. read0b 0x492/0x493/0x4AA) fall inside unnamed PLW padding (unk_3D7[0xc3], unk_4A6[0xc]), so PLW carries no field names for these targets; R67 field completion is what would add information."
+ },
+ {
   "id": "R83",
   "order": 83,
   "phase": "P2",
