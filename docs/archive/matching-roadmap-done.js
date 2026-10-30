@@ -1685,6 +1685,26 @@
   "note": "2026-10-30 done offline: match_daemon run --retry-policy progress (local only) + --target-seconds/--max-calls/--retry-reason; normalized-C duplicate detection, one repair hypothesis, policy rows, fingerprint parking; 10 fake-backend tests (83 daemon tests pass). Dashboard still launches baseline policy; no model calls."
  },
  {
+  "id": "R101",
+  "order": 88,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_twins.py",
+   "tools/automatch_variants.py",
+   "tools/fix_call_args.py",
+   "tools/match_daemon.py",
+   "try/r100/"
+  ],
+  "title": "Twin-shape repair step for exact-twin drafts (before/after model calls)",
+  "description": "R100 fixed 14 Codex non-MATCH twin drafts by hand with two mechanical rules: (1) drop m2c's redundant inner 'return 0;' (Duplicate return node) when the matched twin has a single shared return, and copy the twin's access types at the same offsets ((u8) casts, s8 vs u8 stores); (2) when m2c lost call arguments (callee(); if (uninit_v0 == 1)), rebuild the body from the matched twin's C, substituting the draft's callee names and constants, and keep extra guards/stores present in the draft. Implement this as a CPU repair variant for targets with a matched exact twin, run in tier 0 (before any model call) and on retained non-MATCH drafts, scored with tucmp in the TU.",
+  "done_when": "Variant implemented with tests on the R100 fixtures (5-diff and 19-diff shapes); a replay over the R100 drafts reproduces 14/14 tucmp MATCH; a dry run over remaining exact-twin targets reports how many it matches without model calls; default pipeline change reviewed with the user.",
+  "note": "2026-10-30: follow-up to R100 (14 matches by hand, 0 model calls). Fixed drafts and logs in try/r100/. 2026-10-30 (Opus 5.5): tools/match_twin_repair.py + tests (a9d4ffe). Replay 14/14 tucmp MATCH (transplant; dupret-only 9/14). Dry run: 173/179 remaining exact-twin game targets MATCH in-TU, 0 model calls (try/r101/dry, not integrated). Done 2026-10-30: user chose opt-in daemon --twin-repair (71be11d, default unchanged); integrated 173 (63f0b8c) + 5 misses (d7d851a: 3 efct unk_13 frame-slot variants by hand, add_externs/callee_prototype), 6316 -> 6138 INCLUDE_ASM; svm/SVM_Finish reclassified library (user: CRI SVM stays asm)."
+ },
+ {
   "id": "R89",
   "order": 89,
   "phase": "P3",

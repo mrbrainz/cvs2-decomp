@@ -200,26 +200,6 @@
     "description": "0x3C8-0x3CD is used differently per character: pl05_sp30/sp70 and pl20_sp80 s32 at 0x3C8, pl0b appear/spe bytes at 0x3C8/0x3CA, pl0c_sp30/appear s16 at 0x3C8/0x3CA, pl2f_catch_rate/sp004 s32 at 0x3CC, pl1e nage_* bytes at 0x3CD, overlapping existing u8 unk_3C4/3C7/3C9 table indexes. Decide a representation (gen_struct support for a per-character union, or named overlay members per character family) that keeps every existing access type so codegen is unchanged, then add evidence per member.",
     "done_when": "Representation chosen and documented; ninja byte-identical and coverage OK; retry-changed reported; any game MATCHes integrated.",
     "note": "2026-10-30: split from R98."
-   },
-   {
-    "id": "R101",
-    "order": 88,
-    "phase": "P2",
-    "size": "M",
-    "status": "In progress",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_twins.py",
-     "tools/automatch_variants.py",
-     "tools/fix_call_args.py",
-     "tools/match_daemon.py",
-     "try/r100/"
-    ],
-    "title": "Twin-shape repair step for exact-twin drafts (before/after model calls)",
-    "description": "R100 fixed 14 Codex non-MATCH twin drafts by hand with two mechanical rules: (1) drop m2c's redundant inner 'return 0;' (Duplicate return node) when the matched twin has a single shared return, and copy the twin's access types at the same offsets ((u8) casts, s8 vs u8 stores); (2) when m2c lost call arguments (callee(); if (uninit_v0 == 1)), rebuild the body from the matched twin's C, substituting the draft's callee names and constants, and keep extra guards/stores present in the draft. Implement this as a CPU repair variant for targets with a matched exact twin, run in tier 0 (before any model call) and on retained non-MATCH drafts, scored with tucmp in the TU.",
-    "done_when": "Variant implemented with tests on the R100 fixtures (5-diff and 19-diff shapes); a replay over the R100 drafts reproduces 14/14 tucmp MATCH; a dry run over remaining exact-twin targets reports how many it matches without model calls; default pipeline change reviewed with the user.",
-    "note": "2026-10-30: follow-up to R100 (14 matches by hand, 0 model calls). Fixed drafts and logs in try/r100/. 2026-10-30 (Opus 5.5): tools/match_twin_repair.py + tests (a9d4ffe). Replay 14/14 tucmp MATCH (transplant; dupret-only 9/14). Dry run: 173/179 remaining exact-twin game targets MATCH in-TU, 0 model calls (try/r101/dry, not integrated). Pending: user review of integration and daemon tier-0 wiring."
    }
   ],
   "completed_ids": [
@@ -234,6 +214,7 @@
    "R09",
    "R10",
    "R100",
+   "R101",
    "R11",
    "R12",
    "R13",
