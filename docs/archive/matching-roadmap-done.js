@@ -1579,6 +1579,26 @@
   "note": "2026-10-30 Codex: Seed game targets button (1–100, default 10), opt-in/token/Origin/active-run and ownership guards; CLI seed --fresh-game. 51 dashboard/contract + 38 matching tests pass; real page seeded 1 target and selected Value ranked, no model calls/source edits; byte equality and coverage pass, 6414 unchanged."
  },
  {
+  "id": "R98",
+  "order": 85,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "include/fields/PLW.txt",
+   "tools/gen_struct.py",
+   "tools/plw_fields.py",
+   "try/r67/rank3.py",
+   "try/r67/remap.py"
+  ],
+  "title": "PLW union overlays for type-conflicting offsets (0x30-0x50, 0x3C8)",
+  "description": "R97 left the most-used evidenced PLW padding offsets whose accesses disagree on type: 0x30/0x34/0x38/0x50 (f32 in many drafts and some src, s32 in other src such as dm09_akebono_set2 and continue_fade) and 0x3C8 (s32 M2C_FIELD in pl05_sp30/sp70, s16 and byte-element uses). Use the gen_struct `0xNNN+` overlay syntax (as pos_fx_x/pos_x) to declare each access type at the same offset, cite address/xref evidence per member, keep existing element/scalar uses on their current type so codegen is unchanged, and only rewrite M2C_FIELD where the member type equals the access type. Check whether f32/s32 pairs are one float field copied as raw words before naming.",
+  "done_when": "Overlay fields cite address + xref per member; ninja byte-identical and coverage OK; automatch retry-changed reported and any game MATCHes integrated with INCLUDE_ASM before/after.",
+  "note": "2026-10-30: follow-up to R97 (batch 3 +8 fields, 0 matched); ranking/remap helpers in try/r67/ are scratch and may need moving to tools/ if reused. 2026-10-30 Claude Opus 5.5: 0x30/0x34/0x38/0x50 need no overlay: every s32 access stores float bit patterns as raw words (0, 0x42DC0000 = 110.0f, 0xC1400000 = -12.0f, 0x3F800000 = 1.0f; dm09_akebono_set2 0x170120, continue_fade 0x151D40, pshl26_04_int 0x2B3300), the f32 accesses are arithmetic (dm06_id0f_move 0x16A3C0, pls1b_move6 0x281880). Added f32 unk_030/034/038/050; raw-word stores stay M2C_FIELD. Member form in dm06_id0f_move swapped operand order (4-byte ELF mismatch at 0x6a440), so that line keeps M2C_FIELD with a comment; pls1b_move6 rewritten. ninja byte-identical, coverage OK; retry-changed: 2 drafts, 0 MATCH; 6386 -> 6386 INCLUDE_ASM. 0x3C8-0x3CD is per-character scratch (pl05 s32, pl0b bytes, pl0c s16, pl2f s32 at 0x3CC, overlapping unk_3C9) and needs a per-character union design: split to R99."
+ },
+ {
   "id": "R86",
   "order": 86,
   "phase": "P1",

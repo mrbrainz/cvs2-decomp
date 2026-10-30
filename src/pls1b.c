@@ -253,7 +253,7 @@ void pls1b_move6(PLW *wk) {
     wk->disp_flags = temp_a2;
     M2C_FIELD(wk, s32 *, 0x48) = 0x3F3D70A4;
     M2C_FIELD(wk, s32 *, 0x4C) = 0xBD75C28F;
-    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_a3, f32 *, 0x50);
+    wk->unk_050 = (f32) temp_a3->unk_050;
     wk->unk_024 = 7;
     wk->unk_08B = 1;
     if (special_req_ck(0xBD75C28F, 0x3F3D70A4, temp_a2, temp_a3) == 0) {

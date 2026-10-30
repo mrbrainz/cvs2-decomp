@@ -185,24 +185,21 @@
     "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
    },
    {
-    "id": "R98",
-    "order": 85,
+    "id": "R99",
+    "order": 86,
     "phase": "P2",
     "size": "M",
-    "status": "Ready",
+    "status": "Backlog",
     "depends": [],
     "row": "Matching / automatch",
     "read": [
      "include/fields/PLW.txt",
-     "tools/gen_struct.py",
-     "tools/plw_fields.py",
-     "try/r67/rank3.py",
-     "try/r67/remap.py"
+     "tools/gen_struct.py"
     ],
-    "title": "PLW union overlays for type-conflicting offsets (0x30-0x50, 0x3C8)",
-    "description": "R97 left the most-used evidenced PLW padding offsets whose accesses disagree on type: 0x30/0x34/0x38/0x50 (f32 in many drafts and some src, s32 in other src such as dm09_akebono_set2 and continue_fade) and 0x3C8 (s32 M2C_FIELD in pl05_sp30/sp70, s16 and byte-element uses). Use the gen_struct `0xNNN+` overlay syntax (as pos_fx_x/pos_x) to declare each access type at the same offset, cite address/xref evidence per member, keep existing element/scalar uses on their current type so codegen is unchanged, and only rewrite M2C_FIELD where the member type equals the access type. Check whether f32/s32 pairs are one float field copied as raw words before naming.",
-    "done_when": "Overlay fields cite address + xref per member; ninja byte-identical and coverage OK; automatch retry-changed reported and any game MATCHes integrated with INCLUDE_ASM before/after.",
-    "note": "2026-10-30: follow-up to R97 (batch 3 +8 fields, 0 matched); ranking/remap helpers in try/r67/ are scratch and may need moving to tools/ if reused."
+    "title": "PLW 0x3C0-0x3D7 per-character scratch as a documented union",
+    "description": "0x3C8-0x3CD is used differently per character: pl05_sp30/sp70 and pl20_sp80 s32 at 0x3C8, pl0b appear/spe bytes at 0x3C8/0x3CA, pl0c_sp30/appear s16 at 0x3C8/0x3CA, pl2f_catch_rate/sp004 s32 at 0x3CC, pl1e nage_* bytes at 0x3CD, overlapping existing u8 unk_3C4/3C7/3C9 table indexes. Decide a representation (gen_struct support for a per-character union, or named overlay members per character family) that keeps every existing access type so codegen is unchanged, then add evidence per member.",
+    "done_when": "Representation chosen and documented; ninja byte-identical and coverage OK; retry-changed reported; any game MATCHes integrated.",
+    "note": "2026-10-30: split from R98."
    }
   ],
   "completed_ids": [
@@ -293,7 +290,8 @@
    "R93",
    "R94",
    "R95",
-   "R97"
+   "R97",
+   "R98"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

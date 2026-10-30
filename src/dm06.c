@@ -344,7 +344,7 @@ typedef s64 M2C_UNK64;
 #define M2C_TAS_B(a) (0)
 void dm06_id0f_move();
 void dm06_id0f_move(PLW *wk) {
-    M2C_FIELD(wk, f32 *, 0x30) = (f32) (M2C_FIELD(wk, f32 *, 0x30) + M2C_FIELD(wk, f32 *, 0x54));
+    M2C_FIELD(wk, f32 *, 0x30) = (f32) (M2C_FIELD(wk, f32 *, 0x30) + M2C_FIELD(wk, f32 *, 0x54));  /* keep M2C_FIELD: member form swaps operand order */
 }
 
 extern void (*dm06_id10_jmp__570[2])();
