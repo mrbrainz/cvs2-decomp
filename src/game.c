@@ -33,7 +33,68 @@ void game_root_main(void) {
     gm_root_m_jmp__76[Sys->unk_000[2]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/game", initialize);
+extern s8 stage_type;
+M2C_UNK Replay_play_set();
+M2C_UNK load_player_face();
+void initialize(void);
+void initialize(void) {
+    Sys->unk_000[2] = 1;
+    Sys->unk_000[3] = 0;
+    Sys->unk_000[4] = 0;
+    Sys->unk_000[5] = 0;
+    Sys->unk_000[6] = 0;
+    Sys->unk_000[7] = 0;
+    Sys->unk_000[0x2E] = 1;
+    Sys->unk_03B[0xD7] = 0;
+    Sys->unk_03B[0xE9] = 0;
+    M2C_FIELD(Sys, s16 *, 0x11C) = 0;
+    Sys->unk_032 = 0;
+    Sys->unk_033[0] = 0;
+    M2C_FIELD(Sys, s32 *, 0x15C) = 0;
+    Sys->unk_03B[0xE3] = 0;
+    M2C_FIELD(Sys, s8 *, 0x17F) = 0;
+    player_work->unk_518[0xC] = 0;
+    player_work->unk_518[0xD] = 1;
+    player_work->unk_518[0xE] = 2;
+    player_work->unk_518[0xF] = -1;
+    player_work[1].unk_518[0xC] = 0;
+    player_work[1].unk_518[0xD] = 1;
+    player_work[1].unk_518[0xE] = 2;
+    player_work[1].unk_518[0xF] = -1;
+    stage_type = 0;
+    Work_init_all();
+    Palette_Init();
+    Texture_Init();
+    Sys->unk_134[1] = 0;
+    if (Sys->unk_03B[0xB] == 5) {
+        Sys->unk_134[1] = 1;
+    }
+    CS_PauseInit();
+    if (Sys->unk_03B[0xB] == 3) {
+        stage_type = 0xA;
+    }
+    if (Sys->unk_03B[0xB] == 7) {
+        Sys->unk_000[2] = 2;
+        Replay_play_set();
+        Sys->unk_000[0x2E] = 1;
+        player_work->unk_548 = 0;
+        player_work->unk_4C8[0x10] = 1;
+        player_work[1].unk_548 = 1;
+        player_work[1].unk_4C8[0x10] = 2;
+        Sys->unk_03B[0xC9] = 0;
+        load_sub(0);
+        load_sub(2);
+        load_sub(1);
+        load_sub(0xB);
+        load_sub(6);
+        load_player_face(3);
+    }
+    if (Sys->unk_03B[0xB] == 0) {
+        Sys->unk_03B[0x19] = Sys->unk_033[4];
+    }
+    nando_init();
+    bg_set(0);
+}
 
 M2C_UNK EasySelectMainMove();
 M2C_UNK SelectMainMove();

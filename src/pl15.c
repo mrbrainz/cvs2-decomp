@@ -477,7 +477,103 @@ void pl15_sp00(PLW *wk) {
     pl_at_mv_x(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl15", pl15_sp01);
+M2C_UNK pl_mv05(PLW *);
+void pl15_sp01(PLW *wk);
+void pl15_sp01(PLW *wk) {
+    u16 temp_a0;
+    u16 temp_a1;
+    u8 temp_v1;
+
+    temp_v1 = wk->unk_3C0[1];
+    if (temp_v1 != (temp_v1 & wk->lever_act)) {
+        wk->step = 2;
+        pl_char_set(wk, 2, 1);
+        return;
+    }
+    temp_a1 = wk->lever_trg;
+    if ((temp_a1 & 0x200) == 0x200) {
+        wk->step = 2;
+        wk->unk_1AF = 1;
+        pl_char_set(wk, 2, 2);
+        wk->acc_x = 0;
+        wk->vel_x = 0;
+        temp_a0 = wk->lever_act;
+        if (temp_a0 & 4) {
+            wk->vel_x = 0x30000;
+            wk->acc_x = -0x1800;
+            goto block_8;
+        }
+        if (temp_a0 & 8) {
+            wk->vel_x = -0x28000;
+            wk->acc_x = 0x1800;
+block_8:;
+        }
+        wk->acc_y = 0;
+        wk->vel_y = 0;
+        return;
+    }
+    if ((temp_a1 & 0x100) == 0x100) {
+        wk->unk_004 = 1;
+        wk->unk_005 = 0;
+        wk->unk_006 = 5;
+        wk->step = 1;
+        wk->unk_153 = 0;
+        wk->unk_194 = 0;
+        wk->unk_1AF = 1;
+        wk->unk_1DE[0] = 0;
+        wk->dir = (s8) wk->opp_dir;
+        wk->unk_196[2] = 0;
+        wk->unk_1FB = 0;
+        wk->unk_190[0] = 0;
+        wk->acc_x = 0;
+        wk->vel_x = 0;
+        wk->acc_y = 0;
+        wk->vel_y = 0;
+        wk->unk_1AF = 1;
+        wk->disp_flags = 0;
+        wk->alpha = 1.0f;
+        wk->unk_1AA[1] = 0xB;
+        wk->unk_1DA[0] = 0xB;
+        pl_char_set(wk, 2, 3);
+        pl_mv05(wk);
+        return;
+    }
+    if ((temp_a1 & 0x20) == 0x20) {
+        wk->step = 2;
+        wk->unk_1AF = 1;
+        pl_char_set(wk, 2, 4);
+        wk->acc_x = 0;
+        wk->vel_x = 0;
+        wk->acc_y = 0;
+        wk->vel_y = 0;
+        return;
+    }
+    if ((temp_a1 & 0x400) == 0x400) {
+        wk->step = 2;
+        wk->unk_1AF = 1;
+        pl_char_set(wk, 2, 5);
+        wk->acc_x = 0;
+        wk->vel_x = 0;
+        wk->acc_y = 0;
+        wk->vel_y = 0;
+        return;
+    }
+    if ((temp_a1 & 0x10) == 0x10) {
+        wk->step = 2;
+        wk->unk_1AF = 1;
+        pl_char_set(wk, 2, 6);
+        wk->acc_x = 0;
+        wk->vel_x = 0;
+        wk->acc_y = 0;
+        wk->vel_y = 0;
+        return;
+    }
+    if (wk->dir != wk->opp_dir) {
+        wk->dir = (s8) wk->opp_dir;
+        pl_char_set(wk, 2, 7);
+    }
+    pl_char_move(wk);
+}
 
 void pl15_sp02();
 void pl15_sp02(PLW *wk) {

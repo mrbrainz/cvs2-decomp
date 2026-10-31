@@ -67,9 +67,34 @@ void pls12_mov(PLW *wk) {
     pls12_mjmp_tbl0__78[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls12", pls12_mov00);
-
 s32 screen_lr_ck();
+void pls12_mov00(PLW *wk);
+void pls12_mov00(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    if (wk->dir == 0) {
+        wk->vel_x += wk->acc_x;
+        wk->pos_fx_x -= wk->vel_x;
+    } else {
+        wk->vel_x += wk->acc_x;
+        wk->pos_fx_x = wk->pos_fx_x + wk->vel_x;
+    }
+    wk->vel_y += wk->acc_y;
+    wk->pos_fx_y += wk->vel_y;
+    if (screen_lr_ck(wk) == 0) {
+        wk->unk_005 += 1;
+    } else if (((temp_s0->unk_004 != 1) && (temp_s0->unk_005 != 1)) || (wk->pos_y < temp_s0->ground_y)) {
+        wk->unk_005 += 1;
+        wk->pos_y = temp_s0->ground_y;
+        wk->pos_y_frac = 0;
+        temp_v1 = temp_s0->cd->anim;
+        ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x11);
+    }
+    ef_char_move(wk);
+}
+
 void pls12_mov01();
 void pls12_mov01(PLW *wk) {
     if (screen_lr_ck() == 0) {
@@ -93,7 +118,39 @@ void pls12_mov1(PLW *wk) {
     pls12_mjmp_tbl1__119[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls12", pls12_mov10);
+void pls12_mov10(PLW *wk);
+void pls12_mov10(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if (wk->dir == 0) {
+        wk->vel_x += wk->acc_x;
+        wk->pos_fx_x -= wk->vel_x;
+    } else {
+        wk->vel_x += wk->acc_x;
+        wk->pos_fx_x += wk->vel_x;
+    }
+    wk->vel_y += wk->acc_y;
+    wk->pos_fx_y += wk->vel_y;
+    if (screen_lr_ck(wk) == 0) {
+        wk->unk_005 += 1;
+    } else {
+        if ((temp_s0->unk_004 != 1) && (temp_s0->unk_005 != 1)) {
+            wk->unk_004 = wk->unk_004 + 1;
+            goto block_13;
+        }
+        if (wk->dir != 0) {
+            if (!(((f32) temp_s0->pos_x + (72.0f * temp_s0->unk_048)) < (f32) wk->pos_x)) {
+                wk->unk_004 = wk->unk_004 + 1;
+                goto block_13;
+            }
+        } else if (((f32) temp_s0->pos_x - (72.0f * temp_s0->unk_048)) <= (f32) wk->pos_x) {
+            wk->unk_004 = wk->unk_004 + 1;
+block_13:;
+        }
+    }
+    ef_char_move(wk);
+}
 
 void pls12_mov11();
 void pls12_mov11(PLW *wk) {

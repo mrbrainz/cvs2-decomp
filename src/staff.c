@@ -16,13 +16,69 @@ s32 StaffrollMain(void) {
     return GameTransSet((s32 *) draw_dm29);
 }
 
-INCLUDE_ASM("asm/nonmatchings/staff", staff_roll00);
+M2C_UNK Work_init_all();
+M2C_UNK screen_fade_set(M2C_UNK, M2C_UNK, M2C_UNK);
+void staff_model_set(void);
+extern s8 col_no;
+extern s8 fn_size;
+extern M2C_UNK *staff_ptr;
+extern u8 staff_tbl[];
+void staff_roll00(void);
+void staff_roll00(void) {
+    s8 temp_v1;
+
+    Sys->unk_000[4] += 1;
+    sdAllSoundOffN();
+    Palette_Init();
+    Texture_Init();
+    nfInit(0);
+    Work_init_all();
+    player_work->unk_518[0xC] = 0;
+    player_work->unk_518[0xD] = 1;
+    player_work->unk_518[0xE] = 2;
+    player_work[1].unk_518[0xC] = 0;
+    player_work[1].unk_518[0xD] = 1;
+    player_work[1].unk_518[0xE] = 2;
+    screen_init();
+    camera_init(2);
+    bg_set(0);
+    fog_init(0);
+    light_set(0);
+    load(0x20);
+    temp_v1 = Sys->unk_03B[0xCE];
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+    case 3:
+    case 4:
+        screen_fade_set(-1, 0x1E, 0);
+        break;
+    case 1:
+    case 2:
+        screen_fade_set(-0x10000, 0x1E, 0);
+        break;
+    }
+    M2C_FIELD(Sys, s16 *, 8) = 0;
+    M2C_FIELD(Sys, s16 *, 0xC) = 0x50;
+    M2C_FIELD(Sys, s16 *, 0xE) = 0xB4;
+    M2C_FIELD(Sys, s16 *, 0xA) = 0;
+    M2C_FIELD(Sys, s16 *, 0x14) = 0;
+    M2C_FIELD(Sys, s16 *, 0x16) = 0;
+    staff_model_set();
+    staff_ptr = (void *)staff_tbl;
+    col_no = 0;
+    fn_size = 0;
+    CpSnd_stream_play(0x24);
+    LoadReqKill();
+    if (Sys->unk_03B[0x1E] != 0) {
+        load_req(8);
+        load_req(0x16);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/staff", staff_roll01);
 
 INCLUDE_ASM("asm/nonmatchings/staff", staff_roll02);
 
-M2C_UNK Work_init_all();
 void staff_roll03();
 void staff_roll03(void) {
     if (screen_fade_ck() == 0) {
@@ -32,7 +88,6 @@ void staff_roll03(void) {
     }
 }
 
-M2C_UNK screen_fade_set(M2C_UNK, M2C_UNK, M2C_UNK);
 void staff_end();
 void staff_end(void) {
     Sys->unk_000[4] = 3;
@@ -42,7 +97,6 @@ void staff_end(void) {
 }
 
 void staff_model_sub4(s8 arg0, s8 arg1, s8 arg2, s16 arg3);
-void staff_model_set(void);
 void staff_model_set(void) {
     void *temp_v0;
     void *temp_v0_2;

@@ -200,7 +200,72 @@ void pl03_nml_p00(void *arg0, s32 arg1) {
     pl_atck_nml((s32) arg0, var_a1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl03", pl03_nml_k00);
+void pl03_nml_k00(PLW *wk);
+void pl03_nml_k00(PLW *wk) {
+    s32 saved_reg_s0;
+    M2C_UNK var_s0;
+    u8 temp_a1;
+
+    var_s0 = saved_reg_s0;
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {
+    case 0:
+        if ((wk->lever_act & 0xC) && ((u8) wk->unk_1B4[1] == 0)) {
+            var_s0 = 0x21;
+            wk->step = 5;
+        } else {
+            if (wk->unk_202 < 0x30) {
+                var_s0 = 6;
+            } else {
+                var_s0 = 7;
+            }
+        }
+        break;
+    case 1:
+        if (wk->lever_act & 0xC) {
+            wk->step = 2;
+            var_s0 = 0x1F;
+            ef_jmp_set(wk);
+            if (wk->lever_act & 4) {
+                wk->vel_x = 0x30000;
+                wk->acc_x = -0x1800;
+            } else {
+                wk->vel_x = -0x30000;
+                wk->acc_x = 0x1800;
+            }
+            rate_x_dir(wk);
+            pl_rate_add_x(wk);
+        } else {
+            if (wk->unk_202 < 0x2E) {
+                var_s0 = 8;
+            } else {
+                var_s0 = 9;
+            }
+        }
+        break;
+    case 2:
+        if ((wk->lever_act & 0xC) && (wk->unk_202 < 0x48)) {
+            var_s0 = 0x20;
+            ef_jmp_set(wk);
+        } else if (wk->unk_202 < 0x36) {
+            var_s0 = 0xA;
+        } else {
+            wk->step = 3;
+            wk->unk_157 = 1;
+            ef_jmp_set(wk);
+            wk->vel_x = 0x60000;
+            wk->acc_x = -0x1000;
+            wk->vel_y = 0x20000;
+            wk->acc_y = -0x9C00;
+            rate_x_dir(wk);
+            pl_rate_add_x(wk);
+            var_s0 = 0xB;
+        }
+        break;
+    }
+    pl_atck_nml(wk, var_s0);
+}
 
 void pl03_nml_k02();
 void pl03_nml_k02(PLW *wk) {

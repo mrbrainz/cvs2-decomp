@@ -6,12 +6,16 @@ INCLUDE_ASM("asm/nonmatchings/ef_2C2D60", ef_guard_set);
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C2D60", ef_pguard_sp_set);
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C2D60", ef_gcrush_set);
+void ef_mark_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4);
+void ef_gcrush_set(PLW *wk);
+void ef_gcrush_set(PLW *wk) {
+    ef_mark_comn(wk, wk->hit_mark_x, wk->hit_mark_y, 4, 0);
+    pl_crash_sd(wk);
+}
 
 extern u8 model_work[];
 extern u8 ef_guard_move[];
 extern u8 set03_mdl_tbl[6];
-void ef_mark_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4);
 void ef_mark_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4) {
     void *temp_v0;
 

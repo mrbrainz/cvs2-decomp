@@ -55,7 +55,29 @@ void pshl2f0_die(PLW *wk) {
     wk->unk_002 ^= 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f0_die0);
+void pshl2f_routine(void *arg0, s8 arg1, s8 arg2, s8 arg3, s32 arg4);
+void pshl2f_char_set();
+void pshl2f_char_set();
+void pshl2f0_die0(s32 a0);
+void pshl2f0_die0(s32 a0) {
+    s8 temp_v1;
+    void *temp_v0 = M2C_FIELD(a0, void **, 0x18);
+
+    M2C_FIELD(a0, s8 *, 5) = (s8)(M2C_FIELD(a0, s8 *, 5) + 1);
+    M2C_FIELD(temp_v0, s32 *, 0x3AC) = 0;
+    temp_v1 = M2C_FIELD(a0, s8 *, 0x153);
+    if (temp_v1 != 0) {
+        if (temp_v1 != -2) {
+            pshl2f_routine((void *) a0, 3, 0, 0, 0);
+            return;
+        }
+        goto block_4;
+    }
+block_4:
+    M2C_FIELD(a0, s32 *, 0x94) = 0xA0000;
+    M2C_FIELD(a0, s32 *, 0x9C) = 0xFFFF0000;
+    pshl2f_char_set(a0, 3);
+}
 
 void pshl2f0_die1();
 void pshl2f0_die1(PLW *wk) {
@@ -74,7 +96,20 @@ void pshl2f0_die1(PLW *wk) {
     shell_char_move();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f0_die2);
+void pshl2f0_die2(PLW *wk);
+void pshl2f0_die2(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    wk->pos_fx_y += wk->vel_y;
+    wk->vel_y += wk->acc_y;
+    if (wk->pos_y < temp_s0->ground_y) {
+        pshl2f_routine(wk, 3, 0, 0, 0);
+        wk->pos_y = temp_s0->ground_y;
+        wk->pos_y_frac = 0;
+    }
+    shell_char_move(wk);
+}
 
 void pshl2f0_ers();
 void pshl2f0_ers(PLW *wk) {
@@ -107,7 +142,6 @@ void pshl2f1_mov(PLW *wk) {
     }
 }
 
-void pshl2f_char_set();
 void pshl2f_rate_sub();
 void pshl2f1_free00();
 void pshl2f1_free00(PLW *wk) {
@@ -143,9 +177,29 @@ void pshl2f1_free01(void *arg0) {
     shell_char_move(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f1_free02);
+void pshl2f1_free02(s32 a0, s32 a1);
+void pshl2f1_free02(s32 a0, s32 a1) {
+    s32 uninit_a2;
+    s32 uninit_a3;
 
-INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f1_die);
+    if (M2C_FIELD(a0, s8 *, 0xB3) < 0) {
+        M2C_FIELD(a0, s8 *, 0) = 2;
+        pshl2f_routine((void *) a0, 2, 0, 0, 0);
+        return;
+    }
+    shell_char_move(a0, a1, uninit_a2, uninit_a3);
+}
+
+void pshl2f1_die(s32 a0);
+void pshl2f1_die(s32 a0) {
+    void *temp_s0;
+
+    temp_s0 = M2C_FIELD(a0, void **, 0x18);
+    pshl2f_routine((void *) a0, 3, 0, 0, 0);
+    M2C_FIELD(a0, s8 *, 0) = 2;
+    M2C_FIELD(temp_s0, s32 *, 0x3AC) = 0;
+    M2C_FIELD(temp_s0, u8 *, 0x1D6) -= 1;
+}
 
 void pshl2f1_ers();
 void pshl2f1_ers(PLW *wk) {
@@ -228,7 +282,6 @@ void pshl2f_init_comn(void *arg0, void *arg1, s32 arg2) {
     M2C_FIELD(arg0, s8 *, 0x27) = 5;
 }
 
-void pshl2f_char_set();
 void pshl2f_char_set(PLW *arg0, s32 arg1) {
     u8 *temp_v1;
 
@@ -261,7 +314,6 @@ s32 pshl2f_pl_atck_ck(PLW *arg0) {
     return 0;
 }
 
-void pshl2f_routine(void *arg0, s8 arg1, s8 arg2, s8 arg3, s32 arg4);
 void pshl2f_routine(void *arg0, s8 arg1, s8 arg2, s8 arg3, s32 arg4) {
     M2C_FIELD(arg0, s8 *, 4) = arg1;
     M2C_FIELD(arg0, s8 *, 5) = arg2;
