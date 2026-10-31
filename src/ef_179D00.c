@@ -22,7 +22,26 @@ void ef_piyo_move(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/ef_179D00", ef_piyo_int);
 
-INCLUDE_ASM("asm/nonmatchings/ef_179D00", ef_piyo_mov);
+void pos_set(s32);
+void ef_piyo_mov(s32 a0);
+void ef_piyo_mov(s32 a0) {
+    s8 var_a1;
+    void *temp_a2;
+
+    temp_a2 = M2C_FIELD(a0, void **, 0x18);
+    var_a1 = M2C_FIELD(a0, s8 *, 1);
+    if (var_a1 != M2C_FIELD(temp_a2, s8 *, 1)) {
+        M2C_FIELD(a0, s8 *, 2) = 0;
+        M2C_FIELD(a0, s8 *, 4) = (s8) (M2C_FIELD(a0, s8 *, 4) + 1);
+        return;
+    }
+    if ((M2C_FIELD(temp_a2, u8 *, 0x19A) == 0) && ((M2C_FIELD(temp_a2, s8 *, 4) != 1) || (M2C_FIELD(temp_a2, s8 *, 5) != 1) || (M2C_FIELD(temp_a2, s8 *, 6) != 1) || (M2C_FIELD(temp_a2, u8 *, 0x186) != 6))) {
+        M2C_FIELD(a0, s8 *, 2) = 0;
+        M2C_FIELD(a0, s8 *, 4) = (s8) (M2C_FIELD(a0, s8 *, 4) + 1);
+        return;
+    }
+    pos_set(a0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ef_179D00", pos_set);
 

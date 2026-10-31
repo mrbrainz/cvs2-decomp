@@ -341,7 +341,21 @@ void ending_exit(void) {
     Sys->unk_03B[0xC8] = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", ending_mes_sub);
+M2C_UNK dm_mes_put00(s32, s64, M2C_UNK);
+extern s32 ending_mes_no;
+extern s8 ending_window;
+void ending_mes_sub(s32 arg0, M2C_UNK arg1, s64 arg2);
+void ending_mes_sub(s32 arg0, M2C_UNK arg1, s64 arg2) {
+    ending_mes_no = arg0;
+    if (arg0 >= 0) {
+        if (arg2 != 0) {
+            ending_window = 0;
+        } else {
+            ending_window = 1;
+        }
+        dm_mes_put00(arg0, (s8) arg2, arg1);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", ending_mes_sub2);
 

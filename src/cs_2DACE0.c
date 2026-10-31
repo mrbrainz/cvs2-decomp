@@ -218,7 +218,20 @@ void CS_PauseMove002(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", pause_menu_type);
+s32 pause_menu_type(void *arg0);
+s32 pause_menu_type(void *arg0) {
+    s8 temp_v1;
+
+    temp_v1 = Sys->unk_03B[0xB];
+    switch (temp_v1) {
+    case 3:
+        return 1;
+    case 7:
+        return (M2C_FIELD(arg0, u8 *, 2) == 0) ? 2 : 3;
+    default:
+        return 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", draw_cursor);
 

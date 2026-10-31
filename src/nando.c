@@ -7,7 +7,19 @@ void nando_cut();
 extern s16 nando_point;
 void nando_calc();
 
-INCLUDE_ASM("asm/nonmatchings/nando", nando_init);
+extern s16 nando_timer;
+extern s8 nando_cont_cnt;
+extern M2C_UNK nando_min_tbl;
+void nando_init(void);
+void nando_init(void) {
+    s32 point;
+
+    Sys->unk_03B[0xC7] = ((s8 *)&nando_min_tbl)[Sys->unk_03B[0x19]];
+    point = Sys->unk_03B[0xC7];
+    nando_timer = 0x780;
+    nando_point = point * 8;
+    nando_cont_cnt = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/nando", training_nando_check);
 

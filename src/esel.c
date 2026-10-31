@@ -29,7 +29,32 @@ void esel_sub_main(void) {
     easy_sel_main_jmp__66[SelectWork[0]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_init);
+M2C_UNK esel_init_sub();
+M2C_UNK sdSelVoiceLoadN();
+void esel_init(void);
+void esel_init(void) {
+    u32 temp_a0;
+
+    temp_a0 = SelectWork[0x0] + 1;
+    SelectWork[0x0] = temp_a0;
+    Sys->unk_000[0x2E] = 1;
+    Work_init_all(temp_a0);
+    Palette_Init();
+    Texture_Init();
+    LoadReqKill();
+    camera_init(0);
+    bg_set(0);
+    fog_init(0);
+    light_set(0);
+    load(0x30);
+    load_set(7);
+    if (SelectWork[0x1f] != 4) {
+        sdStreamStopN();
+        sdSelVoiceLoadN();
+        CpSnd_na_vo_Req(0x7B, 8);
+    }
+    esel_init_sub();
+}
 
 extern u8 draw_dm00[];
 M2C_UNK com_load_set(M2C_UNK);

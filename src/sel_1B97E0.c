@@ -2,7 +2,28 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/sel_1B97E0", sel_item00_set);
+extern u8 sel_item00[];
+extern u8 model_work[];
+s32 sel_item00_set(void);
+s32 sel_item00_set(void) {
+    s32 var_s0;
+    void *temp_v0;
+
+    var_s0 = 2;
+loop_1:
+    temp_v0 = (void *) (Pull_work(0, 5, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, u8 **, 0x10) = sel_item00;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = var_s0;
+        M2C_FIELD(temp_v0, s16 *, 0x88) = var_s0;
+        var_s0 -= 1;
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x60);
+        if (var_s0 >= 0) {
+            goto loop_1;
+        }
+    }
+    return (s32) temp_v0;
+}
 
 extern u8 model_work[];
 extern u8 sel_item00[];

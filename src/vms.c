@@ -171,7 +171,18 @@ INCLUDE_ASM("asm/nonmatchings/vms", anal_vms_image);
 
 INCLUDE_ASM("asm/nonmatchings/vms", make_savedata);
 
-INCLUDE_ASM("asm/nonmatchings/vms", check_sum);
+u32 check_sum(u8 *arg0, u32 arg1);
+u32 check_sum(u8 *arg0, u32 arg1) {
+    u32 sum = 0;
+
+    do {
+        sum += *arg0;
+        arg0++;
+        sum &= 0xFF;
+    } while ((u32)arg0 < arg1);
+
+    return sum;
+}
 
 INCLUDE_ASM("asm/nonmatchings/vms", check_sum2);
 

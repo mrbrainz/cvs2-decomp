@@ -290,7 +290,37 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", super_time_set);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", shl_super_time_set);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_atck_nml);
+extern u8 cancel_cnt_tbl[];
+void pl_atck_nml(PLW *arg0, s32 arg1);
+void pl_atck_nml(PLW *arg0, s32 arg1) {
+    PLW *temp_s0;
+
+    temp_s0 = arg0->opp;
+    pl_char_set(arg0, 3, arg1);
+    arg0->atck_btn = 0;
+    if (arg0->unk_001 == 7) {
+        pl_sd_stop(arg0);
+    }
+    arg0->unk_153 = 0;
+    arg0->unk_194 = 0;
+    arg0->unk_1AF = 1;
+    arg0->unk_1DE[0] = 0;
+    arg0->unk_196[2] = 0;
+    arg0->unk_1FB = 0;
+    arg0->unk_190[0] = 0;
+    arg0->disp_flags = 0;
+    arg0->alpha = 1.0f;
+    if ((arg0->unk_1AE == 0) || (arg0->unk_17C[1] != 0)) {
+        arg0->unk_1AA[1] = *((s8 *)cancel_cnt_tbl + (((s8)arg0->frm_flags & 0xF) * 2));
+        arg0->unk_1DA[0] = *((s8 *)(cancel_cnt_tbl + 1) + (((s8)arg0->frm_flags & 0xF) * 2));
+    }
+    if (arg0->unk_001 == 0x25) {
+        if (arg0->unk_17C[1] == 0) {
+            temp_s0->unk_1CE = 0;
+        }
+    }
+    pl_at_mv_x(arg0);
+}
 
 s32 pl_atck_move(PLW *arg0);
 s32 pl_atck_move(PLW *arg0) {

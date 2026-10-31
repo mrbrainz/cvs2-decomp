@@ -439,7 +439,58 @@ void pl20_sp0(PLW *wk) {
     pl20_sp0_tbl__412[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp00);
+void pl20_sp00(PLW *wk);
+void pl20_sp00(PLW *wk) {
+    s32 var_v0;
+    u16 temp_v1_2;
+    u8 temp_v1;
+
+    wk->step += 1;
+    wk->unk_196[2] = 1;
+    temp_v1 = wk->unk_142;
+    switch (temp_v1) {
+    case 0:
+        var_v0 = 0x400000;
+        wk->vel_y = var_v0;
+        break;
+    case 1:
+        var_v0 = 0x800000;
+        wk->vel_y = var_v0;
+        break;
+    case 2:
+        var_v0 = 0xC00000;
+        wk->vel_y = var_v0;
+        break;
+    }
+    super_add(wk, 4);
+    wk->acc_y = 0x40;
+    wk->vel_x = 0x80000;
+    wk->acc_x = 0;
+    wk->timer = 0xFF;
+    if ((s32)(u16)wk->unk_200 >= 2) {
+        wk->unk_1B7 = 1;
+    } else {
+        wk->unk_1B7 = 0;
+    }
+    wk->vel_x = 0x80000;
+    temp_v1_2 = (u16)wk->unk_200;
+    switch (temp_v1_2) {
+    case 0:
+        pl_char_set(wk, 2, wk->unk_142 + 0xB);
+        break;
+    case 1:
+        pl_char_set(wk, 2, wk->unk_142 + 0xE);
+        break;
+    case 2:
+        pl_char_set(wk, 2, wk->unk_142 + 0x11);
+        break;
+    case 3:
+        pl_char_set(wk, 2, wk->unk_142 + 0x14);
+        break;
+    }
+    CpSnd_cm_vo_Req(wk, 0x3D);
+    ef_smoke_attack_set(wk, 0x10);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_sp01);
 

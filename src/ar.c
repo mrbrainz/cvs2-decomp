@@ -14,7 +14,28 @@ INCLUDE_ASM("asm/nonmatchings/ar", AR_load_texture_memory);
 
 INCLUDE_ASM("asm/nonmatchings/ar", AR_load_texture_once_memory);
 
-INCLUDE_ASM("asm/nonmatchings/ar", AR_load_texture_from_memory);
+s32 flCreateTextureFromBMP_2(s32, M2C_UNK);
+s32 flCreateTextureFromMemory(void *, M2C_UNK);
+s32 flCreateTextureFromPIC_2(s32, M2C_UNK);
+s32 flCreateTextureFromTIM2_2(s32, M2C_UNK);
+s32 AR_load_texture_from_memory(void *arg0);
+s32 AR_load_texture_from_memory(void *arg0) {
+    s32 temp_v1;
+
+    temp_v1 = M2C_FIELD(arg0, s32 *, 4) & 0xFFFF0000;
+    switch (temp_v1) {
+    case 0x0:
+        return flCreateTextureFromMemory(arg0, 4);
+    case 0x10000:
+        return flCreateTextureFromTIM2_2(M2C_FIELD(arg0, s32 *, 8), 4);
+    case 0x20000:
+        return flCreateTextureFromPIC_2(M2C_FIELD(arg0, s32 *, 8), 4);
+    case 0x30000:
+        return flCreateTextureFromBMP_2(M2C_FIELD(arg0, s32 *, 8), 4);
+    default:
+        return 0;
+    }
+}
 
 extern u8 MaterialWork[];
 extern s32 MaterialWorkPtr;

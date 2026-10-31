@@ -233,7 +233,37 @@ void pl08_nml_k00(void *arg0, s32 arg1) {
     pl_atck_nml((s32) arg0, var_a1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_nml_k02);
+void pl08_nml_k02(void *arg0);
+void pl08_nml_k02(void *arg0) {
+    struct { s8 p[0x157]; s8 v; } *fa_arg0_157;
+    struct { s8 p[0x90]; s32 v; } *fa_arg0_90;
+    struct { s8 p[0x94]; s32 v; } *fa_arg0_94;
+    struct { s8 p[0x98]; s32 v; } *fa_arg0_98;
+    struct { s8 p[0x9c]; s32 v; } *fa_arg0_9C;
+    struct { s8 p[0xb0]; s8 v; } *fa_arg0_B0;
+    struct { s8 p[0x7]; s8 v; } *fa_arg0_7;
+    s32 temp_a3;
+
+    fa_arg0_7 = (void *)arg0;
+    fa_arg0_B0 = (void *)arg0;
+    fa_arg0_9C = (void *)arg0;
+    fa_arg0_98 = (void *)arg0;
+    fa_arg0_94 = (void *)arg0;
+    fa_arg0_90 = (void *)arg0;
+    fa_arg0_157 = (void *)arg0;
+    if (fa_arg0_B0->v != 0) {
+        temp_a3 = fa_arg0_7->v + 1;
+        fa_arg0_7->v = temp_a3;
+        fa_arg0_B0->v = 0;
+        fa_arg0_157->v = 1;
+        fa_arg0_90->v = 0x20000;
+        fa_arg0_98->v = 0;
+        fa_arg0_94->v = 0x60000;
+        fa_arg0_9C->v = 0xFFFF5800;
+        rate_x_dir((s32) arg0, 0x20000, 1, temp_a3);
+    }
+    pl_atck_move(arg0);
+}
 
 void pl08_nml_k03();
 void pl08_nml_k03(PLW *wk) {

@@ -506,7 +506,20 @@ void pl0c_sp00(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_sp01);
 
-INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", spike_bound_set);
+void spike_bound_set(PLW *wk);
+void spike_bound_set(PLW *wk) {
+    wk->unk_19E[2] = 1;
+    if ((u16)wk->unk_200 == 0) {
+        wk->step = 4;
+    } else {
+        wk->step = 8;
+    }
+    wk->vel_x = -0x18000;
+    wk->acc_x = 0;
+    wk->vel_y = 0xA0000;
+    wk->acc_y = -0x8000;
+    pl_char_set(wk, 2, 9);
+}
 
 M2C_UNK pl_rate_dir_x();
 void pl0c_sp02();

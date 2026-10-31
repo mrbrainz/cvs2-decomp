@@ -760,7 +760,19 @@ void pl17_sp1(PLW *wk) {
     pl17_sp1_tbl__537[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_sp10);
+void pl17_sp10(PLW *wk);
+void pl17_sp10(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1AF = 0;
+    wk->unk_1B7 = 0;
+    provoke_gauge_up();
+    if ((wk->lever_act & 4) || wk->unk_549 != 0) {
+        wk->step = 3;
+        pl_char_set(wk, 2, 7);
+    } else {
+        pl_char_set(wk, 2, 8);
+    }
+}
 
 void pl17_sp11();
 void pl17_sp11(PLW *wk) {
@@ -1547,7 +1559,39 @@ void pl17_spa_L1(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_spa_L10);
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_spa_L11);
+void pl17_spaa();
+extern u8 dancing_tbl[];
+void pl17_spa_L11(PLW *wk);
+void pl17_spa_L11(PLW *wk) {
+    s32 temp_s1;
+
+    temp_s1 = *(s32 *)((wk->timer * 4) + ((wk->unk_020 * 0x34) + (dancing_tbl + (wk->unk_142 * 0xD0))));
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        CpSnd_cm_vo_Req(wk, 6);
+        ef_phit_sup_set(wk, -0x3B, 0x50);
+        cam_shake_set(1U);
+        catch_dm_calc(wk, 0x44);
+    }
+    if ((s8) wk->frm_flags < 0) {
+        if (temp_s1 == 0) {
+            wk->step += 1;
+            pl17_spaa(wk);
+            return;
+        }
+        wk->timer += 1;
+        pl_char_set(wk, 2, temp_s1);
+        if (temp_s1 != 0x44) {
+            wk->unk_021 = 0;
+            catch_out(wk, 0x61);
+            return;
+        }
+        goto block_8;
+    }
+block_8:
+    catch_hosei0(wk);
+}
 
 extern void (*pl17_spa_L2_tbl__1079[])();
 void pl17_spa_L2();
@@ -1557,9 +1601,69 @@ void pl17_spa_L2(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_spa_L20);
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_spa_L21);
+void pl17_spa_L21(PLW *wk);
+void pl17_spa_L21(PLW *wk) {
+    s32 temp_s1;
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_spa_L22);
+    temp_s1 = *(s32 *)((wk->timer * 4) + ((wk->unk_020 * 0x34) + (dancing_tbl + (wk->unk_142 * 0xD0))));
+    pl_char_move(wk);
+    pl_rate_add(wk);
+    if (land_pos_ck((s32) wk) == 1) {
+        wk->unk_157 = 0;
+        land_pos_set(wk);
+        ef_gr_set(wk, 0, 0);
+        CpSnd_cm_vo_Req(wk, 0x40);
+    }
+    if ((s8) wk->frm_flags < 0) {
+        if (temp_s1 == 0) {
+            wk->step += 1;
+            pl17_spaa(wk);
+            return;
+        }
+        wk->unk_157 = 0;
+        land_pos_set(wk);
+        wk->unk_021 = 0;
+        wk->timer += 1;
+        pl_char_set(wk, 2, temp_s1);
+    }
+}
+
+extern u8 dancing_tbl[];
+void pl17_spa_L22(PLW *wk);
+void pl17_spa_L22(PLW *wk) {
+    PLW *temp_s1_2;
+    s32 temp_s1;
+
+    temp_s1 = *(s32 *)((wk->timer * 4) + ((wk->unk_020 * 0x34) + (dancing_tbl + (wk->unk_142 * 0xD0))));
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        CpSnd_cm_vo_Req(wk, 0x51);
+        ef_bomb_set(wk, -0x3B, 0);
+        cam_shake_set(1U);
+        catch_dm_calc(wk, 0x7E);
+    }
+    if ((s8) wk->frm_flags < 0) {
+        if (temp_s1 == 0) {
+            wk->step += 1;
+            pl17_spaa(wk);
+            return;
+        }
+        wk->timer += 1;
+        pl_char_set(wk, 2, temp_s1);
+        if (temp_s1 != 0x52) {
+            temp_s1_2 = wk->opp;
+            wk->unk_021 = 0;
+            catch_out(wk, 0x80);
+            land_pos_set(temp_s1_2);
+            temp_s1_2->dir = wk->dir ^ 1;
+            return;
+        }
+        goto block_8;
+    }
+block_8:
+    catch_hosei0(wk);
+}
 
 extern void (*pl17_spa_L3_tbl__1121[])();
 void pl17_spa_L3();
@@ -1569,11 +1673,66 @@ void pl17_spa_L3(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_spa_L30);
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_spa_L31);
+void pl17_spa_L31(PLW *wk);
+void pl17_spa_L31(PLW *wk) {
+    s32 temp_s1;
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_spa_L32);
+    temp_s1 = *(s32 *)((wk->timer * 4) + ((wk->unk_020 * 0x34) + (dancing_tbl + (wk->unk_142 * 0xD0))));
+    pl_char_move(wk);
+    pl_rate_add(wk);
+    if (land_pos_ck((s32) wk) == 1) {
+        wk->unk_157 = 0;
+        land_pos_set(wk);
+    }
+    if ((s8) wk->frm_flags < 0) {
+        if (temp_s1 == 0) {
+            wk->step += 1;
+            pl17_spaa(wk);
+            return;
+        }
+        wk->unk_157 = 0;
+        land_pos_set(wk);
+        ef_gr_set(wk, 0, 0);
+        CpSnd_cm_vo_Req(wk, 0x40);
+        wk->unk_021 = 0;
+        wk->timer += 1;
+        pl_char_set(wk, 2, temp_s1);
+    }
+}
 
-void pl17_spaa();
+void pl17_spa_L32(PLW *wk);
+void pl17_spa_L32(PLW *wk) {
+    s32 temp_s1;
+
+    temp_s1 = *(s32 *)((wk->timer * 4) + ((wk->unk_020 * 0x34) + (dancing_tbl + (wk->unk_142 * 0xD0))));
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        CpSnd_cm_vo_Req(wk, 6);
+        CpSnd_cm_vo_Req(wk, 0x51);
+        ef_bomb_set(wk, -0x3B, 0x4D);
+        cam_shake_set(1U);
+        catch_dm_calc(wk, 0x7D);
+    }
+    if ((s8) wk->frm_flags < 0) {
+        if (temp_s1 == 0) {
+            wk->step += 1;
+            pl17_spaa(wk);
+            return;
+        }
+        wk->timer += 1;
+        pl_char_set(wk, 2, temp_s1);
+        if (temp_s1 != 0x5B) {
+            wk->unk_021 = 0;
+            catch_out(wk, 0x61);
+            return;
+        }
+        goto block_8;
+    }
+block_8:
+    catch_hosei0(wk);
+}
+
 void pl17_spaa(PLW *wk) {
     pl_char_move(wk);
     if ((s8) wk->frm_flags < 0) {

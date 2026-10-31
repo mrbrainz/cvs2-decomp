@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 typedef long long s64;
 typedef unsigned long long u64;
 typedef s32 M2C_UNK;
@@ -54,7 +55,37 @@ block_9:;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl23", pshl23_die);
+void pshl23_die(PLW *arg0, s32 arg1, s32 arg2);
+void pshl23_die(PLW *arg0, s32 arg1, s32 arg2) {
+    PLW *temp_a1;
+    PLW *temp_v1;
+    s8 temp_v0;
+    u8 *temp_v1_2;
+
+    temp_v1 = arg0->owner;
+    temp_v0 = arg0->unk_005;
+    temp_a1 = temp_v1->opp;
+    if (temp_v0 == 0) {
+        arg0->unk_005 = temp_v0 + 1;
+        if (arg0->unk_14F[2] != 0) {
+            temp_a1->unk_1D6 -= 1;
+            if (temp_a1->shell == arg0) {
+                temp_a1->shell = 0;
+            }
+        } else {
+            temp_v1->unk_1D6 -= 1;
+            temp_v1->shell = 0;
+        }
+        temp_v1_2 = temp_v1->cd->anim;
+        shell_char_set(arg0, temp_v1_2 + M2C_FIELD(temp_v1_2, s32 *, 8), 1);
+        return;
+    }
+    shell_char_move((s32) arg0, (s32) temp_a1, arg2);
+    if ((s8) arg0->frm_flags < 0) {
+        arg0->unk_004 += 1;
+        arg0->unk_005 = 0;
+    }
+}
 
 void pshl23_ers(PLW *wk) {
     Push_hitck();

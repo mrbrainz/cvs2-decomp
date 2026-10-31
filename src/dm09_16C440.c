@@ -16,7 +16,34 @@ void dm09_00_0001(PLW *wk) {
     dm09_00_0001_jp__64[(u8) wk->unk_021]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_100);
+extern M2C_UNK dm09_timer_tbl;
+void dm09_00_100(PLW *wk);
+void dm09_00_100(PLW *wk) {
+    s8 temp_a2;
+
+    temp_a2 = wk->unk_004;
+    switch (temp_a2) {
+    case 0:
+        wk->unk_004 = temp_a2 + 1;
+        wk->unk_002 = 1;
+        wk->timer = ((s16 *)&dm09_timer_tbl)[wk->unk_023];
+        wk->disp_flags |= 1;
+        break;
+    case 1:
+        wk->timer -= 1;
+        if (wk->timer <= 0) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+        }
+        M2C_FIELD(wk, f32 *, 0x30) = (f32) M2C_FIELD(wk, f32 *, 0x70);
+        M2C_FIELD(wk, f32 *, 0x34) = (f32) M2C_FIELD(wk, f32 *, 0x74);
+        M2C_FIELD(wk, f32 *, 0x38) = (f32) M2C_FIELD(wk, f32 *, 0x78);
+        break;
+    case 2:
+        Push_work();
+        break;
+    }
+}
 
 void dm09_00_0002();
 void dm09_00_0002(PLW *wk) {

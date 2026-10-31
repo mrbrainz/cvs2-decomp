@@ -107,7 +107,18 @@ s32 kh_count(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/kh", kh_length);
 
-INCLUDE_ASM("asm/nonmatchings/kh", take_kouho);
+s32 take_kouho(s32 arg0, s32 arg1);
+s32 take_kouho(s32 arg0, s32 arg1) {
+    s32 var_a0;
+    s32 var_s0;
+
+    var_a0 = arg0;
+    var_s0 = arg1;
+    while (var_s0-- != 0) {
+        var_a0 = kh_followed(var_a0);
+    }
+    return var_a0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/kh", disp_kouho);
 

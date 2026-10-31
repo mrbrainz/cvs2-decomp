@@ -1011,7 +1011,17 @@ void pl29_sp61(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp62);
+M2C_UNK super_time_set(PLW *);
+void pl29_sp62(PLW *wk);
+void pl29_sp62(PLW *wk) {
+    pl_char_move(wk);
+    pl29_sp6_key_ck(wk);
+    if (wk->frm_03 != 1) {
+        wk->step = (wk->unk_142 == 2) ? 3 : 4;
+        wk->unk_1A3[1] = 0;
+        super_time_set(wk);
+    }
+}
 
 M2C_UNK pls29_set(PLW *, M2C_UNK, M2C_UNK);
 void pl29_sp63(PLW *arg0);
@@ -1077,7 +1087,6 @@ void pl29_sp71(PLW *wk) {
     pl_char_move(wk);
 }
 
-M2C_UNK super_time_set(PLW *);
 void pl29_sp72();
 void pl29_sp72(PLW *wk) {
     pl_char_move(wk);

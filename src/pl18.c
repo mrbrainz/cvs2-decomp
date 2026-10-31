@@ -1077,7 +1077,19 @@ void pl18_sp8(PLW *wk) {
     pl18_sp8_tbl__757[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl18", pl18_sp80);
+void pl18_sp80(PLW *wk);
+void pl18_sp80(PLW *wk) {
+    wk->step += 1;
+    wk->unk_3C0[0] = 0;
+    pl_char_set(wk, 2, wk->unk_142 + 0x22);
+    if (wk->dir != 0) {
+        wk->vel_x = 0x480000;
+    } else {
+        wk->vel_x = -0x480000;
+    }
+    wk->acc_x = 0;
+    wk->vel_x = wk->vel_x / 6;
+}
 
 void pl18_sp81();
 void pl18_sp81(PLW *wk) {

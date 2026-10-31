@@ -19,7 +19,49 @@ s32 draw_bilinear_set(s32 arg0) {
     return flSetRenderState(0x61, (arg0 != 0) ? 0 : 0x10000);
 }
 
-INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cpSetTrnslMode);
+s32 cpSetTrnslMode(s32 arg0, s32 arg1);
+s32 cpSetTrnslMode(s32 arg0, s32 arg1) {
+    s32 var_a2;
+    s32 var_s0;
+
+    var_s0 = 1;
+    var_a2 = 0;
+    switch (arg0) {
+    case 1:
+        switch (arg1) {
+        case 0:
+            var_s0 = 0x32;
+            break;
+        case 1:
+            var_s0 = 0x11;
+            break;
+        case 4:
+            var_s0 = 0x21;
+            break;
+        }
+        break;
+    case 3:
+        switch (arg1) {
+        case 0:
+            var_a2 = 0x400;
+            var_s0 = 0x11;
+            break;
+        }
+        break;
+    case 4:
+        switch (arg1) {
+        case 1:
+            var_s0 = 0x12;
+            break;
+        case 5:
+            var_s0 = 0x32;
+            break;
+        }
+        break;
+    }
+    flSetRenderState(0xD, var_a2);
+    return flSetRenderState(0x5D, var_s0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_model_sub);
 

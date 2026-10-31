@@ -1045,7 +1045,37 @@ void pl07_sp6(PLW *wk) {
     pl07_sp6_tbl__676[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl07", pl07_sp60);
+M2C_UNK rate_x_dir();
+M2C_UNK rate_x_dir();
+void pl07_sp60(PLW *wk);
+void pl07_sp60(PLW *wk) {
+    s8 temp_a2;
+    u8 temp_v1;
+
+    temp_a2 = wk->step + 1;
+    wk->step = temp_a2;
+    wk->unk_157 = 1;
+    wk->timer = 0x1E;
+    temp_v1 = wk->unk_142;
+
+    switch (temp_v1) {
+    case 0:
+        wk->vel_x = 0x80000;
+        break;
+    case 1:
+        wk->vel_x = 0xA0000;
+        break;
+    case 2:
+        wk->vel_x = 0xC0000;
+        break;
+    }
+
+    wk->acc_x = 0;
+    rate_x_dir(wk);
+    pl_rate_add_x(wk);
+    combo_calc(wk);
+    pl_char_set(wk, 2, wk->unk_142 + 0x45);
+}
 
 void pl07_sp601();
 void pl07_sp601(PLW *wk) {
@@ -1334,7 +1364,6 @@ void pl07_sp93(PLW *wk) {
     }
 }
 
-M2C_UNK rate_x_dir();
 void pl07_bound_rate();
 void pl07_bound_rate(PLW *wk) {
     wk->unk_19E[2] = 1;
@@ -1345,7 +1374,6 @@ void pl07_bound_rate(PLW *wk) {
     rate_x_dir();
 }
 
-M2C_UNK rate_x_dir();
 void pl07_bound2_rate();
 void pl07_bound2_rate(PLW *wk) {
     wk->unk_19E[2] = 1;

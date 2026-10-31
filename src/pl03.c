@@ -762,7 +762,25 @@ void pl03_sp31(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl03", pl03_sp32);
+M2C_UNK ef_smoke_attack_set(PLW *, M2C_UNK);
+void pl03_sp32(PLW *wk);
+void pl03_sp32(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 0;
+        super_time_set(wk);
+        if (wk->dir != 0) {
+            wk->vel_x = 0x30000;
+        } else {
+            wk->vel_x = -0x30000;
+        }
+        wk->vel_y = 0;
+        wk->acc_x = 0;
+        wk->acc_y = 0;
+        ef_smoke_attack_set(wk, 0x10);
+    }
+}
 
 M2C_UNK pl_jump_sub(PLW *);
 void pl03_sp33();
@@ -827,7 +845,6 @@ void pl03_sp51(PLW *wk) {
     pl_char_move(wk);
 }
 
-M2C_UNK ef_smoke_attack_set(PLW *, M2C_UNK);
 void pl03_sp52();
 void pl03_sp52(PLW *wk) {
     pl_char_move(wk);

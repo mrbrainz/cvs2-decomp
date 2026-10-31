@@ -26,7 +26,17 @@ void RndInit(void) {
     Krnd1 = 0xC3;
 }
 
-INCLUDE_ASM("asm/nonmatchings/replay", Rnd);
+u32 Rnd(void);
+u32 Rnd(void) {
+    s32 var_v0;
+    u16 temp_v1_2;
+
+    var_v0 = ((Krnd1 + (Krnd0 << 8)) & 0xFFFF) * 3 / 256;
+    temp_v1_2 = var_v0 & 0xFFFF;
+    Krnd1 += temp_v1_2;
+    Krnd0 = temp_v1_2;
+    return (u32) Krnd1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/replay", sw_set);
 
@@ -44,7 +54,21 @@ INCLUDE_ASM("asm/nonmatchings/replay", Clear_demo_cut);
 
 INCLUDE_ASM("asm/nonmatchings/replay", demo_cut_sub);
 
-INCLUDE_ASM("asm/nonmatchings/replay", Replay_demo_cut);
+s32 Replay_demo_cut(void);
+s32 Replay_demo_cut(void) {
+    s32 var_v0;
+    s8 temp_a0;
+
+    temp_a0 = Sys->unk_000[0x2D];
+    var_v0 = 0;
+    if ((temp_a0 & 1) && (M2C_FIELD(player_work->lever_src, u16 *, 4) & 0x8770)) {
+        var_v0 = 1;
+    }
+    if ((temp_a0 & 2) && (M2C_FIELD(player_work[1].lever_src, u16 *, 4) & 0x8770)) {
+        var_v0 = 1;
+    }
+    return var_v0;
+}
 
 void pl_screen_ck(void) {
 

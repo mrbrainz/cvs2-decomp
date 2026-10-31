@@ -97,7 +97,44 @@ void yn_disp(void) {
 
 INCLUDE_ASM("asm/nonmatchings/gr", replay_save_move);
 
-INCLUDE_ASM("asm/nonmatchings/gr", replay_copy_move);
+extern s8 gr_dec_timer;
+extern s8 mc_w[8];
+s32 replay_save_move(s32);
+extern s8 gr_jump_f;
+s64 replay_copy_move(void);
+s64 replay_copy_move(void) {
+    s64 var_s0;
+    s8 *temp_a0;
+    s8 temp_v1;
+
+    temp_a0 = &Sys->unk_000[5];
+    temp_v1 = Sys->unk_000[5];
+    var_s0 = 0;
+    switch (temp_v1) {
+    case 0:
+        Sys->unk_000[5] += 1;
+        gr_dec_timer = 0;
+        memory_card_move_init(temp_a0);
+        /* fallthrough */
+    case 1:
+        if (memory_card_move(0x12) != 0) {
+            if (mc_w[3] < 0) {
+                Sys->unk_000[5] = 0xE;
+                gr_jump_f = 2;
+            } else {
+                Sys->unk_000[5] += 1;
+            }
+        }
+        Work_move(5);
+        Work_move(3);
+        GameTransSet((s32 *) draw_dm23);
+        break;
+    default:
+        var_s0 = (s8) replay_save_move((s32) temp_a0);
+        break;
+    }
+    return var_s0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_save_func);
 

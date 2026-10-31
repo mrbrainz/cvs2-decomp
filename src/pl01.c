@@ -1598,7 +1598,25 @@ void pl01_jnage1(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl01", pl01_jnage2);
+void pl01_jnage2(PLW *wk);
+void pl01_jnage2(PLW *wk) {
+    pl_rate_add();
+    if (land_pos_ck((s32)wk) == 1) {
+        wk->step += 1;
+        land_pos_set(wk);
+        wk->unk_157 = 0;
+        wk->unk_1B1[1] = 0;
+        pl_down1_sd(wk);
+        if (wk->dir != 0) {
+            wk->vel_x = -0x60000;
+        } else {
+            wk->vel_x = 0x60000;
+        }
+        wk->acc_y = 0;
+        wk->vel_y = 0;
+    }
+    pl_char_move(wk);
+}
 
 void pl01_jnage3();
 void pl01_jnage3(PLW *wk) {

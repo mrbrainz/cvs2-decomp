@@ -189,7 +189,22 @@ void pl2b_appear10(PLW *wk) {
     pl_char_set(wk, 0, 0x50);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_appear11);
+void pl2b_appear11(PLW *wk);
+void pl2b_appear11(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_v1;
+
+    temp_s0 = wk->opp;
+    if ((Sys->unk_13F[3] == 0) && (pl_char_move(wk), (wk->frm_03 != 0))) {
+        wk->step += 1;
+        temp_v1 = temp_s0->unk_001;
+        if ((temp_v1 == 0xD) || (temp_v1 == 0x2D)) {
+            pl_speech(wk, 3);
+        } else {
+            pl_speech(wk, 2);
+        }
+    }
+}
 
 void pl2b_appear12();
 void pl2b_appear12(PLW *wk) {

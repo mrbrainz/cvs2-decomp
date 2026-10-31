@@ -958,7 +958,20 @@ void pl26_sp52(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl26", pl26_sp6);
+extern void (*pl26_sp6_tbl__691[])();
+void pl26_sp6(PLW *wk);
+void pl26_sp6(PLW *wk) {
+    void **p = (void **)((u8 *)wk + 0x3C0);
+    void *temp_v1;
+    void *temp_v1_2;
+
+    temp_v1 = p[0];
+    if (((temp_v1 == 0) || (M2C_FIELD(temp_v1, s8 *, 0x14E) == 0)) &&
+        ((temp_v1_2 = p[1], temp_v1_2 == 0) ||
+         (M2C_FIELD(temp_v1_2, s8 *, 0x14E) == 0))) {
+        pl26_sp6_tbl__691[wk->step](wk);
+    }
+}
 
 void pl26_sp60();
 void pl26_sp60(PLW *wk) {

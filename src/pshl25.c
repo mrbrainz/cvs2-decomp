@@ -84,7 +84,41 @@ void pshl25_00_die(PLW *wk) {
     pshl25_00_die_tbl__142[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_00_die0);
+M2C_UNK shell_char_set(PLW *, u8 *, M2C_UNK);
+void pshl25_00_die0(PLW *wk);
+void pshl25_00_die0(PLW *wk) {
+    PLW *temp_a1;
+    PLW *temp_a2;
+    u8 *temp_a3;
+    u8 *temp_v1;
+
+    temp_a1 = wk->owner;
+    temp_a2 = temp_a1->opp;
+    wk->unk_005 += 1;
+    temp_a3 = temp_a1->unk_3C0;
+    if ((u8) wk->unk_021 == 0) {
+        *temp_a3 = 0;
+    }
+    if (wk->unk_14F[2] != 0) {
+        temp_a2->unk_1D6 -= 1;
+        if (temp_a2->shell == wk) {
+            temp_a2->shell = 0;
+        }
+    } else {
+        temp_a1->unk_1D6 -= 1;
+        temp_a1->shell = 0;
+    }
+    if (wk->unk_153 != 0) {
+        wk->unk_005 = 2;
+        wk->unk_002 = 1;
+        temp_v1 = temp_a1->cd->anim;
+        shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 0x16);
+        return;
+    }
+    wk->timer = 4;
+    wk->unk_002 = 1;
+    wk->pos_fx_x += wk->vel_x;
+}
 
 void pshl25_00_die1();
 void pshl25_00_die1(PLW *wk) {
@@ -286,7 +320,6 @@ INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_03_00);
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_03_01);
 
-M2C_UNK shell_char_set(PLW *, u8 *, M2C_UNK);
 void pshl25_03_02();
 void pshl25_03_02(PLW *wk) {
     PLW *temp_s0;

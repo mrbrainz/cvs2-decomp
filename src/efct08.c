@@ -213,7 +213,28 @@ INCLUDE_ASM("asm/nonmatchings/efct08", efct08_nail_mov);
 
 INCLUDE_ASM("asm/nonmatchings/efct08", nail_char_set);
 
-INCLUDE_ASM("asm/nonmatchings/efct08", nail_remove_ck);
+void nail_remove_ck(PLW *wk);
+void nail_remove_ck(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_a0;
+    u8 *temp_a1;
+
+    temp_s0 = wk->owner;
+    if (!(Rnd() & 3)) {
+        wk->unk_022 = 8;
+        CpSnd_pl_vo_Req(temp_s0, 2);
+        CpSnd_pl_vo_Req(temp_s0, 0x2D);
+        temp_s0->unk_196[0] = 0;
+        nail_set(temp_s0);
+        temp_a0 = temp_s0->cd->hit;
+        temp_a1 = &temp_a0[M2C_FIELD(&temp_a0[M2C_FIELD(temp_a0, s32 *, 0x20)], s32 *, 0)];
+        temp_s0->hurt_tbl[0] = (HITBOX *) &temp_a0[M2C_FIELD(temp_a1, s32 *, 0)];
+        temp_s0->hurt_tbl[1] = (HITBOX *) &temp_s0->cd->hit[M2C_FIELD(temp_a1, s32 *, 4)];
+        temp_s0->hurt_tbl[2] = (HITBOX *) &temp_s0->cd->hit[M2C_FIELD(temp_a1, s32 *, 8)];
+        temp_s0->box_tbl3 = (HITBOX *) &temp_s0->cd->hit[M2C_FIELD(temp_a1, s32 *, 0xC)];
+        temp_s0->atk_tbl = (ATKBOX *) &temp_s0->cd->hit[M2C_FIELD(temp_a1, s32 *, 0x10)];
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct08", nail_move);
 

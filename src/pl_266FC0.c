@@ -110,7 +110,24 @@ void pl_main(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_init);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", gc_init);
+void gc_init(PLW *wk);
+void gc_init(PLW *wk) {
+    s8 temp_a2;
+    s8 temp_a2_2;
+
+    wk->unk_1A7 = 0;
+    wk->unk_1A8[0] = 0x30;
+    if (wk->unk_1EA[1] == 1) {
+        temp_a2 = wk->unk_1A8[0];
+        wk->unk_1A8[0] = (temp_a2 * 0x50) / 100;
+    }
+    if (wk->unk_1EA[2] == 1) {
+        temp_a2_2 = wk->unk_1A8[0];
+        wk->unk_1A8[0] = (temp_a2_2 * 0x5A) / 100;
+    }
+    wk->unk_1A9 = wk->unk_1A8[0];
+    wk->unk_1AA[0] = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", gc_ctr_set);
 
@@ -2556,7 +2573,48 @@ s32 pl_escape_ck(PLW *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_escape_set);
+s32 pl_escape_set(PLW *arg0);
+s32 pl_escape_set(PLW *arg0) {
+    if ((u8)arg0->unk_1A6 != 0) {
+        arg0->unk_1A3[2] = 1;
+        arg0->unk_1A6 = 0;
+    }
+    arg0->unk_190[0] = 0;
+    arg0->unk_141 = 0;
+    arg0->unk_140 = 0;
+    arg0->unk_14F[0] = 0;
+    arg0->unk_1B7 = 0;
+    if (arg0->unk_1E4[4] == 1) {
+        arg0->unk_004 = 1;
+        arg0->unk_005 = 0;
+        arg0->unk_006 = 0xA;
+        arg0->step = 0;
+        arg0->unk_1B7 = 0;
+        arg0->unk_19B[1] = 1;
+        arg0->unk_1B9[0x14] = 0;
+        arg0->unk_1AA[1] = 3;
+        arg0->unk_1DA[0] = 3;
+        arg0->unk_14F[0] = 0x1B;
+        arg0->unk_022 = 1;
+        pl_escape_vc(arg0);
+        pl_char_set(arg0, 0, 0x1E);
+        return ef_zanzo_set((s32) arg0, 2);
+    }
+    arg0->unk_004 = 1;
+    arg0->unk_005 = 0;
+    arg0->unk_006 = 0xE;
+    arg0->step = 0;
+    arg0->unk_1B7 = 0;
+    arg0->unk_19B[1] = 1;
+    arg0->unk_1B9[0x14] = 0;
+    arg0->unk_1AA[1] = 0;
+    arg0->unk_1DA[0] = 0;
+    arg0->timer = 3;
+    arg0->unk_022 = 1;
+    pl_sake_vc(arg0);
+    pl_char_set(arg0, 0, 0x3D);
+    return ef_zanzo_set((s32) arg0, 7);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", down_esc_ck);
 
@@ -2740,7 +2798,19 @@ void pl_win_set(PLW *wk) {
     wk->dir = (s8) wk->opp_dir;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_here_ck);
+s32 pl_here_ck(PLW *arg0);
+s32 pl_here_ck(PLW *arg0) {
+    if (Sys->unk_032 != 0) {
+        arg0->unk_004 = 1;
+        arg0->unk_005 = 0;
+        arg0->unk_006 = 0;
+        arg0->step = 3;
+        arg0->unk_140 = 1;
+        pl_char_set(arg0, 0, 0x2A);
+        return 1;
+    }
+    return 0;
+}
 
 void pl_time_over();
 void pl_time_over(PLW *wk) {

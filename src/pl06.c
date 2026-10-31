@@ -826,7 +826,37 @@ void pl06_sp51(PLW *wk) {
     pl_char_set(wk, 2, 4);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp53);
+void pl06_sp53(PLW *wk);
+void pl06_sp53(PLW *wk) {
+    PLW *temp_s0;
+    int temp_a2;
+
+    temp_s0 = wk->opp;
+    pl_char_move(wk);
+    catch_hosei0(wk);
+    if (wk->frm_03 < 0) {
+        wk->frm_03 = 0;
+        catch_dm_calc(wk, wk->unk_142 + 0x61);
+        CpSnd_cm_vo_Req(wk, 0x32);
+        pl_down3_sd(wk);
+        ef_sp_gr_hit_set(wk, -0x50, 0);
+        temp_s0->vel_x = 0x40000;
+        temp_s0->acc_x = -0x6000;
+        temp_s0->vel_y = 0x20000;
+        temp_s0->acc_y = -0xC000;
+        rate_x_dir(temp_s0);
+    }
+    if (wk->frm_03 == 1) {
+        wk->frm_03 = 0;
+        temp_a2 = wk->step + 1;
+        wk->step = temp_a2;
+        wk->vel_x = 0x20000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x80000;
+        wk->acc_y = -0x8000;
+        rate_x_dir(wk, 0x20000, temp_a2);
+    }
+}
 
 void pl06_sp54();
 void pl06_sp54(PLW *wk) {
@@ -943,7 +973,43 @@ void pl06_sp63(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp65);
+void pl06_sp65(PLW *wk);
+void pl06_sp65(PLW *wk) {
+    s16 temp_v1;
+    s32 temp_a2;
+
+    pl_char_move(wk);
+    catch_hosei0(wk);
+    if (wk->frm_03 == 1) {
+        wk->frm_03 = 0;
+        catch_dm_calc(wk, 0x47);
+        temp_v1 = wk->timer2;
+        switch (temp_v1) {
+        case 0:
+            CpSnd_pl_vo_Req(wk, 0x1E);
+            break;
+        case 1:
+            CpSnd_pl_vo_Req(wk, 0x1F);
+            break;
+        default:
+            CpSnd_pl_vo_Req(wk, 0x21);
+            break;
+        }
+        pl_down3_sd(wk);
+        ef_sp_gr_hit_set(wk, -0x50, 0);
+    }
+    if (wk->frm_03 == 2) {
+        wk->frm_03 = 0;
+        temp_a2 = wk->step + 1;
+        wk->step = temp_a2;
+        wk->unk_157 = 1;
+        wk->vel_x = 0x10000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x40000;
+        wk->acc_y = -0x4000;
+        rate_x_dir(wk, 1, temp_a2);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp66);
 

@@ -78,7 +78,21 @@ INCLUDE_ASM("asm/nonmatchings/init_3522D0", srch_page);
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", page_fix);
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", calc_pulen);
+s32 prefix(void *, M2C_UNK, M2C_UNK);
+extern u8 mainindex[];
+s32 calc_pulen(s32 arg0, s32 arg1);
+s32 calc_pulen(s32 arg0, s32 arg1) {
+    s32 temp_v0;
+
+    temp_v0 = prefix(mainindex + (arg0 * 4), arg1, 4);
+    if (temp_v0 >= 4) {
+        return temp_v0;
+    }
+    if (*(u8 *)(arg1 + temp_v0) == 0) {
+        return temp_v0;
+    }
+    return temp_v0 + 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", prefix);
 
@@ -159,11 +173,50 @@ INCLUDE_ASM("asm/nonmatchings/init_3522D0", init_entid_tab);
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", set_entid_tab);
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", get_entid_tab);
+extern u8 entid_tab[];
+s32 get_entid_tab(u64 arg0, s32 *arg1, s32 *arg2, s32 *arg3);
+s32 get_entid_tab(u64 arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
+    void *temp_v1;
+
+    if (arg0 >= 0x80U) {
+        return -1;
+    }
+    temp_v1 = (u8 *)entid_tab + ((s32)arg0 * 8);
+    if (M2C_FIELD(temp_v1, u8 *, 0) == 0) {
+        return -1;
+    }
+    *arg1 = (s32)M2C_FIELD(temp_v1, s16 *, 4);
+    *arg2 = (s32)M2C_FIELD(temp_v1, s16 *, 6);
+    *arg3 = (s32)M2C_FIELD(temp_v1, u8 *, 1);
+    return M2C_FIELD(temp_v1, u16 *, 2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", get_maxtime);
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", update_entid_rtime);
+s32 update_entid_rtime(s32 *arg0, s32 arg1, s8 arg2);
+s32 update_entid_rtime(s32 *arg0, s32 arg1, s8 arg2) {
+    s32 *var_a0;
+    s32 temp_v0;
+    s32 var_a3;
+    void *temp_t0;
+
+    var_a0 = arg0;
+    var_a3 = 0;
+    if (var_a3 < arg1) {
+        do {
+            temp_v0 = *var_a0;
+            if ((temp_v0 >= 0) && (temp_v0 < 0x80)) {
+                temp_t0 = (u8 *)entid_tab + (temp_v0 * 8);
+                if ((s32) M2C_FIELD(temp_t0, u8 *, 0) > 0) {
+                    M2C_FIELD(temp_t0, s8 *, 1) = arg2;
+                }
+            }
+            var_a3 += 1;
+            var_a0 += 2;
+        } while (var_a3 < arg1);
+    }
+    return 0;
+}
 
 extern u8 entid_tab[];
 s32 free_entid_tab(u64 arg0);
@@ -230,7 +283,19 @@ s32 hashfunc(u8 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", alloc_node);
+extern void *freelist;
+M2C_UNK page_gc();
+void *alloc_node(void);
+void *alloc_node(void) {
+    void *node;
+
+    if (freelist == 0) {
+        page_gc();
+    }
+    node = freelist;
+    freelist = M2C_FIELD(node, void **, 4);
+    return node;
+}
 
 #define M2C_MACROS_H
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))

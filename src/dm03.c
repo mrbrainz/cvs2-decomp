@@ -64,7 +64,36 @@ void dm03_id01(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id01_init);
 
-INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id01_move);
+void dm03_id01_move(PLW *wk);
+void dm03_id01_move(PLW *wk) {
+    s16 temp_a3;
+    s8 temp_a2;
+
+    temp_a3 = M2C_FIELD(Sys, s16 *, 0xE);
+    if (temp_a3 > 0x36) {
+        Push_work();
+        return;
+    }
+    temp_a2 = wk->unk_005;
+    switch (temp_a2) {
+    case 0:
+        if (temp_a3 >= 0x27) {
+            wk->unk_005 = temp_a2 + 1;
+            M2C_FIELD(wk, f32 *, 0x104) = 0.5f;
+            break;
+        }
+        wk->timer = temp_a3 - 0x1C;
+        M2C_FIELD(wk, f32 *, 0x104) = (f32) (0.5f * ((f32) wk->timer / (f32) wk->timer2));
+        break;
+    case 1:
+        if (temp_a3 & 4) {
+            wk->unk_002 = 0;
+            break;
+        }
+        wk->unk_002 = 1;
+        break;
+    }
+}
 
 extern void (*dm03_id02_jmp__245[2])();
 void dm03_id02();

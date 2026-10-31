@@ -705,7 +705,31 @@ void chg_ck_init(void *arg0, void *arg1, u8 *arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/cmd", chg_ck_move);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", chg_ck_wait);
+void cmd_check_next();
+M2C_UNK chg_ck_levr(void *, s8 *, void *);
+void chg_ck_wait(void *arg0, s8 *arg1, void *arg2);
+void chg_ck_wait(void *arg0, s8 *arg1, void *arg2) {
+    u16 temp_a0;
+    u16 temp_v1;
+
+    temp_v1 = M2C_FIELD(arg2, u16 *, 2);
+    temp_a0 = M2C_FIELD(arg0, s16 *, 0x500) & 0xF;
+    if (!(temp_v1 & 0x1000)) {
+        if ((temp_v1 & 0xF) == (temp_a0 & 0xF)) {
+            check_until(arg1);
+            return;
+        }
+        goto block_5;
+    }
+    if (temp_v1 & temp_a0) {
+        check_until(arg1);
+        return;
+    }
+block_5:
+    *arg1 += 1;
+    cmd_check_next(arg1);
+    chg_ck_levr(arg0, arg1, arg2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cmd", chg_ck_levr);
 
@@ -1034,7 +1058,6 @@ void dash_check_next(void *arg0) {
 #define M2C_STORE_VBR(a)
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
-void cmd_check_next();
 void cmd_check_next(void *arg0) {
     M2C_FIELD(arg0, s8 *, 1) = (s8) (M2C_FIELD(arg0, s8 *, 1) + 1);
     M2C_FIELD(arg0, s8 *, 3) = 0xC;

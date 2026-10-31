@@ -196,7 +196,62 @@ void pl1b_nml_p00(void *arg0, s32 arg1) {
     pl_atck_nml((s32) arg0, var_a1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_nml_k00);
+void pl1b_nml_k00(PLW *wk);
+void pl1b_nml_k00(PLW *wk) {
+    s32 saved_reg_s0;
+    M2C_UNK var_s0;
+    u16 temp_v1;
+    u8 temp_a1;
+
+    var_s0 = saved_reg_s0;
+    wk->step += 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {
+    case 0:
+        if (wk->unk_202 < 0x30) {
+            var_s0 = 6;
+        } else {
+            var_s0 = 7;
+        }
+        break;
+    case 1:
+        if (wk->lever_act & 4) {
+            wk->step = 3;
+            wk->vel_x = 0x30000;
+            wk->acc_x = -0x1800;
+            rate_x_dir(wk);
+            var_s0 = 0x20;
+        } else {
+            if (wk->unk_202 < 0x32) {
+                var_s0 = 8;
+            } else {
+                var_s0 = 9;
+            }
+        }
+        break;
+    case 2:
+        if (wk->unk_202 < 0x34) {
+            var_s0 = 0xA;
+        } else {
+            wk->step = 2;
+            temp_v1 = wk->lever_act;
+            var_s0 = 0xB;
+            if (temp_v1 & 8) {
+                wk->vel_x = -0x30000;
+                wk->acc_x = 0x1800;
+            } else if (temp_v1 & 4) {
+                wk->vel_x = 0x30000;
+                wk->acc_x = -0x1800;
+            } else {
+                wk->vel_x = 0;
+                wk->acc_x = 0;
+            }
+            rate_x_dir(wk);
+        }
+        break;
+    }
+    pl_atck_nml(wk, var_s0);
+}
 
 void pl1b_nml_k02();
 void pl1b_nml_k02(PLW *wk) {
@@ -897,7 +952,22 @@ void pl1b_sp70(PLW *wk) {
     pl_char_set(wk, 2, 0x1B);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_sp71);
+void pl1b_sp71(PLW *wk);
+void pl1b_sp71(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_02 != 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 1;
+        pl_spcom_ef(wk, 7, 0x23);
+        if (wk->dir == 0) {
+            wk->vel_x = -0x80000;
+        } else {
+            wk->vel_x = 0x80000;
+        }
+        wk->acc_x = 0;
+        CpSnd_pl_vo_Req(wk, 0x2B);
+    }
+}
 
 extern u8 pl1b_sp72_tbl__692[];
 void pl1b_sp72();
@@ -1084,7 +1154,48 @@ void pl1b_sp90(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_sp91);
 
-INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_sp92);
+M2C_UNK catch_dm_calc2(PLW *, s32);
+void pl1b_sp92(PLW *arg0);
+void pl1b_sp92(PLW *arg0) {
+    struct { s8 p[0x2]; u8 v; } *fa_temp_s2_2;
+    PLW *temp_s0;
+    s16 temp_v1;
+    s16 temp_v1_2;
+    u8 temp_v0;
+    void *temp_s2;
+
+    temp_s0 = arg0->opp;
+    temp_s2 = (u8 *)arg0 + 0x3C0;
+    fa_temp_s2_2 = (void *)temp_s2;
+    pl_char_move(arg0);
+    catch_hosei0(arg0);
+    temp_s0->unk_189[1] = 3;
+    if (arg0->frm_03 != 0) {
+        arg0->frm_03 = 0;
+        temp_v0 = fa_temp_s2_2->v;
+        if (temp_v0 == 0) {
+            fa_temp_s2_2->v = (u8) (temp_v0 + 1);
+            catch_dm_calc(arg0, arg0->unk_142 + 0x51);
+        } else {
+            catch_dm_calc2(arg0, arg0->unk_142 + 0x51);
+        }
+    }
+    temp_v1 = arg0->timer - 1;
+    arg0->timer = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        arg0->step = 3;
+        catch_out(arg0, arg0->unk_142 + 0x27);
+        pl_char_set(arg0, 2, arg0->unk_142 + 0x27);
+        temp_s0->unk_189[1] = 0;
+        return;
+    }
+    temp_v1_2 = arg0->timer2 - 1;
+    arg0->timer2 = temp_v1_2;
+    if ((s16) temp_v1_2 <= 0) {
+        arg0->timer2 = 0x40;
+        CpSnd_pl_vo_Req(arg0, 0x2A);
+    }
+}
 
 extern void (*pl1b_spa_tbl__798[])();
 void pl1b_spa();
@@ -1215,7 +1326,27 @@ void pl1b_nage2(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_nage3);
+void pl1b_nage3(PLW *wk);
+void pl1b_nage3(PLW *wk) {
+    s32 var_v1;
+    s8 temp_a0;
+
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        wk->step += 1;
+    }
+    temp_a0 = wk->frm_02;
+    if (temp_a0 != 0) {
+        if (wk->dir != 0) {
+            var_v1 = -(s8) temp_a0;
+        } else {
+            var_v1 = (s8) temp_a0;
+        }
+        wk->pos_x += (s16) var_v1;
+        wk->frm_02 = 0;
+    }
+}
 
 void pl1b_nage4();
 void pl1b_nage4(PLW *wk) {
