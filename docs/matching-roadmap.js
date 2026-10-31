@@ -181,25 +181,6 @@
     "description": "0x3C8-0x3CD is used differently per character: pl05_sp30/sp70 and pl20_sp80 s32 at 0x3C8, pl0b appear/spe bytes at 0x3C8/0x3CA, pl0c_sp30/appear s16 at 0x3C8/0x3CA, pl2f_catch_rate/sp004 s32 at 0x3CC, pl1e nage_* bytes at 0x3CD, overlapping existing u8 unk_3C4/3C7/3C9 table indexes. Decide a representation (gen_struct support for a per-character union, or named overlay members per character family) that keeps every existing access type so codegen is unchanged, then add evidence per member.",
     "done_when": "Representation chosen and documented; ninja byte-identical and coverage OK; retry-changed reported; any game MATCHes integrated.",
     "note": "2026-10-30: split from R98."
-   },
-   {
-    "id": "R109",
-    "order": 96,
-    "phase": "P2",
-    "size": "S",
-    "status": "In progress",
-    "depends": [
-     "R108"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "tools/match_dashboard_cvs2.py",
-     "try/ladder/dashboard/"
-    ],
-    "title": "Dashboard: Auto-match picks only functions that can match",
-    "description": "User ran two 10-function Auto-match runs (2026-10-31) with 0 matches. Run 1 spent 12 Codex calls, mostly on library code (lf/sceSifLoad*, request/_sceRpcFreePacket, lobby/To_TournamentExit) that the picker let through: candidates.LIB misses lobby, send, request and lf. Run 2 picked 5 parked functions and 5 at diff 12-28, so nothing reached Codex. Picker changes: skip library files (LIB plus lobby/send/request/lf) and sce-named functions for both run panels; for Auto-match skip parked functions and ones a previous ladder run already tried, take near misses smallest diff first within the Codex cut-off; record the chosen set in run settings. Whether to add these files to candidates.LIB (changes headline game/library counts) is a separate user decision.",
-    "done_when": "Picker tests (library, parked, already-tried, ordering); a dry selection on the real queue shows no library/parked picks; dashboard suites pass.",
-    "note": "2026-10-31: from user report of two empty runs."
    }
   ],
   "completed_ids": [
@@ -222,6 +203,7 @@
    "R106",
    "R107",
    "R108",
+   "R109",
    "R11",
    "R12",
    "R13",

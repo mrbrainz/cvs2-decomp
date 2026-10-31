@@ -1963,5 +1963,24 @@
   "description": "Place Auto-match above Run local Qwen and collapse the Qwen panel by default under 'Experimental' (Qwen gave ~0 matches, R86-R95). Share one Targets / How many / TU picker between the two run panels instead of two copies. Agree the layout with the user before building.",
   "done_when": "Layout agreed with user; one shared picker drives both panels; existing local-run tests pass; checked in browser at desktop and phone widths.",
   "note": "2026-10-30: from user review of dashboard usability after R102/R103. Done 2026-10-31 (Opus 5.5): layout approved by user; run panels moved to top of Runs tab (were below every tab), shared picker, Qwen under Experimental; layout test; checked at desktop and phone widths."
+ },
+ {
+  "id": "R109",
+  "order": 96,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R108"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "tools/match_dashboard_cvs2.py",
+   "try/ladder/dashboard/"
+  ],
+  "title": "Dashboard: Auto-match picks only functions that can match",
+  "description": "User ran two 10-function Auto-match runs (2026-10-31) with 0 matches. Run 1 spent 12 Codex calls, mostly on library code (lf/sceSifLoad*, request/_sceRpcFreePacket, lobby/To_TournamentExit) that the picker let through: candidates.LIB misses lobby, send, request and lf. Run 2 picked 5 parked functions and 5 at diff 12-28, so nothing reached Codex. Picker changes: skip library files (LIB plus lobby/send/request/lf) and sce-named functions for both run panels; for Auto-match skip parked functions and ones a previous ladder run already tried, take near misses smallest diff first within the Codex cut-off; record the chosen set in run settings. Whether to add these files to candidates.LIB (changes headline game/library counts) is a separate user decision.",
+  "done_when": "Picker tests (library, parked, already-tried, ordering); a dry selection on the real queue shows no library/parked picks; dashboard suites pass.",
+  "note": "2026-10-31: from user report of two empty runs. Done 2026-10-31 (Opus 5.5): library_target, ladder_targets, set recorded; adapter test; real-queue dry selection 44 eligible near misses (smallest diff 1), 0 library. candidates.LIB unchanged pending user decision (lobby 188, send 30, request 22, lf 18 INCLUDE_ASM counted as game)."
  }
 ];
