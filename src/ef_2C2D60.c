@@ -14,14 +14,14 @@ void ef_gcrush_set(PLW *wk) {
 }
 
 extern u8 model_work[];
-extern u8 ef_guard_move[];
+void ef_guard_move(void *arg0);
 extern u8 set03_mdl_tbl[6];
 void ef_mark_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4) {
     void *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 3, 0));
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)ef_guard_move;
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = ef_guard_move;
         M2C_FIELD(temp_v0, void **, 0x18) = arg0;
         M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
         M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
@@ -50,7 +50,27 @@ void ef_mark_comn(void *arg0, s16 arg1, s16 arg2, s8 arg3, s8 arg4) {
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C2D60", motion_move);
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C2D60", ef_guard_move);
+M2C_UNK ef_guard_move0();
+M2C_UNK ef_guard_move3();
+void ef_guard_move(void *arg0) {
+    s8 temp_v1;
+
+    temp_v1 = M2C_FIELD(arg0, s8 *, 0x20);
+    switch (temp_v1) {
+    case 0:
+    case 1:
+    case 2:
+        ef_guard_move0(arg0);
+        return;
+    case 3:
+    case 4:
+    case 5:
+        ef_guard_move3(arg0);
+        /* fallthrough */
+    default:
+        return;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C2D60", ef_guard_move0);
 

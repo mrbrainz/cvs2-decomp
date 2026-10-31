@@ -12,9 +12,16 @@ typedef s64 M2C_UNK64;
 M2C_UNK flUpdateSSSystem();
 void flMeltTransUpdate();
 
-INCLUDE_ASM("asm/nonmatchings/st09", flMeltTransInitialize);
-
 s32 flCreateSSHandle(s32, M2C_UNK);
+void flMeltTransInitialize(void *arg0);
+void flMeltTransInitialize(void *arg0) {
+    struct { s8 p[0x10]; s32 v; } *fa_arg0_10;
+    fa_arg0_10 = (void *)arg0;
+    if (fa_arg0_10->v == 0) {
+        fa_arg0_10->v = flCreateSSHandle(*(s32 *)fa_arg0_10, 1);
+    }
+}
+
 void flMeltTransChangeData();
 void flMeltTransChangeData(void *arg0) {
     struct { s8 p[0x10]; s32 v; } *fa_arg0_10;

@@ -117,7 +117,13 @@ void pet1e_mv04(void *arg0, void *arg1) {
     pet1e_mv04_jmp__217[M2C_FIELD(arg0, s8 *, 6)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv04_00);
+void mv04_00(PLW *wk, PLW *other);
+void mv04_00(PLW *wk, PLW *other) {
+    wk->unk_006 += 1;
+    prio_sub(wk, (s32) other, 0);
+    wk->dir = M2C_FIELD(other, s8 *, 0xA4);
+    mv04_01(wk, other);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv04_01);
 

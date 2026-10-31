@@ -17,20 +17,21 @@ void free_kouholists(PLW *arg0) {
 }
 
 void *alloc_mem();
-void null_kouho(s8 arg0);
-void null_kouho(s8 arg0) {
+void *null_kouho(s32 arg0);
+void *null_kouho(s32 arg0) {
     void *temp_v0;
 
     temp_v0 = alloc_mem();
     if (temp_v0 != 0) {
         M2C_FIELD(temp_v0, u8 *, 0) = 0x80;
         M2C_FIELD(temp_v0, s8 *, 1) = 0;
-        M2C_FIELD(temp_v0, s8 *, 6) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 6) = (s8)arg0;
         M2C_FIELD(temp_v0, s8 *, 7) = 0;
         M2C_FIELD(temp_v0, s32 *, 8) = 0;
         M2C_FIELD(temp_v0, u16 *, 0xC) = 0xFFFF;
         M2C_FIELD(temp_v0, s32 *, 0x10) = 0;
     }
+    return temp_v0;
 }
 
 INCLUDE_ASM("asm/nonmatchings/kh", create_kouho);
@@ -56,7 +57,37 @@ void khmem_raw(s32 arg0) {
     fa_temp_s0_C->v = raw_kouho(cur_pos, cur_len, arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/kh", kh_mergesort);
+void *kh_endof();
+M2C_UNK kh_append(s32, s32 *, void **, s32);
+M2C_UNK kh_append_init(s32, s32);
+s32 kh_merge_getone(M2C_UNK);
+void kh_mergesort(s32 arg0, M2C_UNK arg1);
+void kh_mergesort(s32 arg0, M2C_UNK arg1) {
+    struct { s8 p[0xc]; s32 v; } *fa_temp_s2_C;
+    s32 sp48;
+    void *sp4C;
+    void *temp_v0;
+    s32 var_v0;
+    void *temp_s2;
+
+    temp_s2 = hchar + (arg0 * 0x1C);
+
+    fa_temp_s2_C = (void *)temp_s2;
+    sp48 = fa_temp_s2_C->v;
+    sp4C = (void *) (kh_endof(sp48));
+    kh_append_init(arg0, sp48);
+    var_v0 = kh_merge_getone(arg1);
+    if (var_v0 != 0) {
+        do {
+            kh_append(arg0, &sp48, &sp4C, var_v0);
+            var_v0 = kh_merge_getone(arg1);
+        } while (var_v0 != 0);
+    }
+    if ((temp_v0 = null_kouho(cur_len)) != 0) {
+        kh_append(arg0, &sp48, &sp4C, (s32)temp_v0);
+    }
+    fa_temp_s2_C->v = sp48;
+}
 
 INCLUDE_ASM("asm/nonmatchings/kh", kh_merge_getone);
 
@@ -70,7 +101,6 @@ INCLUDE_ASM("asm/nonmatchings/kh", kh_skip);
 
 INCLUDE_ASM("asm/nonmatchings/kh", kh_followed);
 
-void *kh_endof();
 void *kh_endof(void *arg0) {
     void *temp_v0;
     void *var_a0;

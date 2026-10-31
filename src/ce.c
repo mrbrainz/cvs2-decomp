@@ -82,9 +82,44 @@ void cs_c_edit_03(void) {
     cedit_main_jmp__84[Sys->unk_000[5]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_04);
-
 M2C_UNK mes_window(M2C_UNK, M2C_UNK);
+M2C_UNK screen_fade_set(M2C_UNK, s16, M2C_UNK);
+void cs_c_edit_04(void);
+void cs_c_edit_04(void) {
+    s16 temp_v1;
+    s8 temp_a0;
+
+    if (color_edit_work.bytes[0xa] != 0) {
+        mes_window(3, 0);
+        temp_a0 = Sys->unk_000[6];
+        switch (temp_a0) {
+        case 0:
+            Sys->unk_000[6] += 1;
+            M2C_FIELD(Sys, s16 *, 8) = 0x78;
+            return;
+        case 1:
+            if ((joy_ok_ck_each((s32) color_edit_work.bytes[0xc]) != 0) ||
+                (joy_cancel_ck_each((s32) color_edit_work.bytes[0xc]) != 0)) {
+                M2C_FIELD(Sys, s16 *, 8) = 1;
+            }
+            temp_v1 = M2C_FIELD(Sys, s16 *, 8) - 1;
+            M2C_FIELD(Sys, s16 *, 8) = temp_v1;
+            if ((s16) temp_v1 <= 0) {
+                Sys->unk_000[6] = 0;
+                goto block_10;
+            }
+            break;
+        default:
+            goto block_10;
+        }
+    } else {
+block_10:
+        Sys->unk_000[4] += 1;
+        M2C_FIELD(Sys, s16 *, 8) = 0x20;
+        screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 8), 1);
+    }
+}
+
 void cs_c_edit_05();
 void cs_c_edit_05(void) {
     if (color_edit_work.bytes[0xa] != 0) {
@@ -103,7 +138,6 @@ void cs_c_edit_05(void) {
     }
 }
 
-M2C_UNK screen_fade_set(M2C_UNK, s16, M2C_UNK);
 void cs_c_edit_06();
 void cs_c_edit_06(void) {
     Sys->unk_000[4] += 1;
@@ -166,7 +200,7 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_pcng_01);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_dcol);
 
-M2C_UNK ce_work_set();
+s32 ce_work_set(void);
 M2C_UNK cs_c_edit_loadinit_name();
 M2C_UNK cs_c_edit_plt_editinit();
 M2C_UNK cs_c_edit_plt_kage();
@@ -185,9 +219,103 @@ void ce_reset_work(void) {
     cs_c_edit_plt_makage();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_save);
+extern s8 mc_w[8];
+void ce_save(void);
+void ce_save(void) {
+    s8 *temp_a0;
+    s8 temp_v1;
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_load);
+    temp_a0 = &Sys->unk_000[6];
+    temp_v1 = Sys->unk_000[6];
+    switch (temp_v1) {
+    case 0:
+        Sys->unk_000[6] += 1;
+        cs_c_edit_save_name();
+        cs_c_edit_plt_save();
+        memory_card_move_init();
+        M2C_FIELD(Sys, s16 *, 8) = 0x20;
+        screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 8), 1);
+        return;
+    case 1:
+        if (screen_fade_ck(temp_a0) == 0) {
+            Sys->unk_000[6] += 1;
+            color_edit_work.bytes[0xe] = 1;
+            set_col_flag();
+            return;
+        }
+        break;
+    case 2:
+        if (memory_card_move(0x21) != 0) {
+            Sys->unk_000[6] += 1;
+            M2C_FIELD(Sys, s16 *, 8) = 0x20;
+            ce_reset_work();
+            color_edit_work.bytes[0xe] = 0;
+            if (mc_w[3] > 0) {
+                color_edit_work.bytes[0xb] = 0;
+                color_edit_work.bytes[0x9] = 0;
+                color_edit_work.bytes[0xa] = 1;
+            } else {
+                ck_col_flag();
+            }
+            screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 8), 0);
+            return;
+        }
+        break;
+    default:
+        if (screen_fade_ck(temp_a0) == 0) {
+            Sys->unk_000[6] = 0;
+            Sys->unk_000[5] = 0;
+            mes_window_ini();
+        }
+        break;
+    }
+}
+
+extern s8 mc_w[8];
+void ce_load(void);
+void ce_load(void) {
+    s8 *temp_a0;
+    s8 temp_v1;
+
+    temp_a0 = &Sys->unk_000[6];
+    temp_v1 = Sys->unk_000[6];
+    switch (temp_v1) {
+    case 0:
+        Sys->unk_000[6] += 1;
+        memory_card_move_init(temp_a0);
+        cs_c_edit_save_name();
+        cs_c_edit_plt_save();
+        M2C_FIELD(Sys, s16 *, 8) = 0x20;
+        screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 8), 1);
+        return;
+    case 1:
+        if (screen_fade_ck(temp_a0) == 0) {
+            Sys->unk_000[6] += 1;
+            color_edit_work.bytes[0xe] = 1;
+        }
+        break;
+    case 2:
+        if (memory_card_move(0x20) != 0) {
+            Sys->unk_000[6] += 1;
+            color_edit_work.bytes[0xe] = 0;
+            if (mc_w[3] > 0) {
+                color_edit_work.bytes[0x9] = 0;
+            }
+            M2C_FIELD(Sys, s16 *, 8) = 0x20;
+            ce_reset_work();
+            screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 8), 0);
+            return;
+        }
+        break;
+    default:
+        if (screen_fade_ck(temp_a0) == 0) {
+            Sys->unk_000[6] = 0;
+            Sys->unk_000[5] = 0;
+            mes_window_ini();
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_ccng);
 
@@ -217,10 +345,51 @@ void cs_c_edit_plt_undo(void) {
     memcpy(ColorRam + 0x10, ColorRam + 0xD0, 0x20);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_set);
-
 extern void (*cedit_work_jmp__611[])();
 void ce_work_move();
+extern void (*ce_work_mov02_jmp__633[2])();
+extern void (*ce_work_mov03_jmp__665[2])();
+extern void (*ce_work_mov04_jmp__712[2])();
+extern void (*ce_work_mov05_jmp__733[2])();
+extern void (*ce_work_mov06_jmp__755[2])();
+extern void (*ce_work_mov08_jmp__796[2])();
+extern void (*ce_work_mov09_jmp__839[2])();
+extern void (*omakeini_jmp_tbl__1177[])();
+extern void (*omake_jmp_tbl__1194[])();
+extern void (*omake_sub_mess_jmp_tbl__1545[])();
+extern u8 model_work[];
+extern u8 dc09_tbl_00[];
+extern u8 edit_player[];
+s32 ce_work_set(void) {
+    void ce_work_move();
+    u8 *var_s0;
+    void *var_v0;
+
+    var_s0 = dc09_tbl_00;
+loop_1:
+    if (M2C_FIELD(var_s0, s16 *, 0) >= 0) {
+        var_v0 = (void *) (Pull_work(0, 5, 0));
+        if (var_v0 != 0) {
+            M2C_FIELD(var_v0, void (**)(), 0x10) = ce_work_move;
+            M2C_FIELD(var_v0, s8 *, 0x23) = (s8) M2C_FIELD(var_s0, s8 *, 2);
+            M2C_FIELD(var_v0, s8 *, 0x20) = (s8) M2C_FIELD(var_s0, s8 *, 3);
+            M2C_FIELD(var_v0, s32 *, 0x90) = (s32) M2C_FIELD(var_s0, s16 *, 0);
+            M2C_FIELD(var_v0, s16 *, 0x88) = (s16) M2C_FIELD(var_s0, s16 *, 0);
+            M2C_FIELD(var_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+            var_s0 += 4;
+            M2C_FIELD(var_v0, s8 *, 2) = 1;
+            goto loop_1;
+        }
+    } else {
+        var_v0 = (void *) (Pull_work(0, 5, 1));
+        if (var_v0 != 0) {
+            M2C_FIELD(var_v0, M2C_UNK **, 0x10) = (void *)edit_player;
+            M2C_FIELD(var_v0, s8 *, 0x20) = (s8) *(&player_work->unk_001 + (color_edit_work.bytes[0xc] * 0x5D0));
+        }
+    }
+    return (s32) var_v0;
+}
+
 void ce_work_move(void *arg0) {
     cedit_work_jmp__611[M2C_FIELD(arg0, s8 *, 0x20)]();
 }
@@ -231,7 +400,6 @@ void ce_work_mov00(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov01);
 
-extern void (*ce_work_mov02_jmp__633[2])();
 void ce_work_mov02();
 void ce_work_mov02(void *arg0) {
     ce_work_mov02_jmp__633[M2C_FIELD(arg0, s8 *, 4)]();
@@ -241,7 +409,6 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov02_00);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov02_01);
 
-extern void (*ce_work_mov03_jmp__665[2])();
 void ce_work_mov03(void *arg0);
 void ce_work_mov03(void *arg0) {
     ce_work_mov03_jmp__665[M2C_FIELD(arg0, s8 *, 0x23) / 16]();
@@ -251,7 +418,6 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov03_00);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov03_01);
 
-extern void (*ce_work_mov04_jmp__712[2])();
 void ce_work_mov04();
 void ce_work_mov04(void *arg0) {
     ce_work_mov04_jmp__712[M2C_FIELD(arg0, s8 *, 4)]();
@@ -261,7 +427,6 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov04_00);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov04_01);
 
-extern void (*ce_work_mov05_jmp__733[2])();
 void ce_work_mov05();
 void ce_work_mov05(void *arg0) {
     ce_work_mov05_jmp__733[M2C_FIELD(arg0, s8 *, 4)]();
@@ -278,7 +443,6 @@ void ce_work_mov05_00(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov05_01);
 
-extern void (*ce_work_mov06_jmp__755[2])();
 void ce_work_mov06();
 void ce_work_mov06(void *arg0) {
     ce_work_mov06_jmp__755[M2C_FIELD(arg0, s8 *, 4)]();
@@ -290,7 +454,6 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov06_01);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov07);
 
-extern void (*ce_work_mov08_jmp__796[2])();
 void ce_work_mov08();
 void ce_work_mov08(void *arg0) {
     ce_work_mov08_jmp__796[M2C_FIELD(arg0, s8 *, 4)]();
@@ -323,7 +486,6 @@ void ce_work_mov08_01_02(void *arg0) {
     }
 }
 
-extern void (*ce_work_mov09_jmp__839[2])();
 void ce_work_mov09(void *arg0);
 void ce_work_mov09(void *arg0) {
     ce_work_mov09_jmp__839[*(volatile s8 *)((u8 *)arg0 + 0x23)](arg0);
@@ -374,9 +536,63 @@ void mes_window_ini(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ce", omake_init);
 
-INCLUDE_ASM("asm/nonmatchings/ce", omake_select);
-
 void omake_exit_set(void);
+void omake_set();
+void omake_menu_ini(void);
+void omake_select(void);
+void omake_select(void) {
+    s32 temp_a0;
+    s32 temp_s0;
+
+    omake_window();
+    temp_a0 = (u16) op_swdata();
+    if (temp_a0 != 0) {
+        if (M2C_FIELD(Sys, s16 *, 0xA) == 0) {
+            temp_s0 = temp_a0 & 0xFFFF;
+            if ((temp_s0 & 1) == 1) {
+                cs_snd_cur(0);
+                color_edit_work.bytes[24] = (s8) ((s32) (color_edit_work.bytes[24] + 8) % 9);
+                omake_menu_ini();
+            } else if ((temp_s0 & 2) == 2) {
+                cs_snd_cur(0);
+                color_edit_work.bytes[24] = (s8) ((s32) (color_edit_work.bytes[24] + 1) % 9);
+                omake_menu_ini();
+            }
+            if (joy_cancel_ck_each(color_edit_work.bytes[12]) != 0) {
+                if (color_edit_work.bytes[24] != 8) {
+                    cs_snd_can(0);
+                    color_edit_work.bytes[24] = 8;
+                    omake_menu_ini();
+                }
+                goto block_16;
+            }
+            if (joy_ok_ck_each((s32) color_edit_work.bytes[12]) != 0) {
+                if (color_edit_work.bytes[24] == 8) {
+                    cs_snd_ok(0);
+                    cs_c_edit_plt_backup();
+                    omake_exit_set();
+                    Sys->unk_000[6] = 0;
+                    return;
+                }
+                goto block_14;
+            }
+block_14:
+            if ((0x8000 & temp_s0) == 0x8000) {
+                cs_snd_ok(0);
+                cs_c_edit_plt_backup();
+                omake_exit_set();
+                Sys->unk_000[6] = 0;
+                return;
+            }
+            goto block_16;
+        }
+block_16:
+        if (color_edit_work.bytes[24] != 8) {
+            omake_set(color_edit_work.bytes[24]);
+        }
+    }
+}
+
 void omake_exit_set(void) {
     color_edit_work.fields.unk0[8] = 0;
     color_edit_work.fields.unk0[6] = 0;
@@ -386,7 +602,6 @@ void omake_exit_set(void) {
 }
 
 void omakeram_set();
-extern void (*omakeini_jmp_tbl__1177[])();
 
 void omake_menu_ini(void) {
     omakeini_jmp_tbl__1177[color_edit_work.bytes[0x18]]();
@@ -410,8 +625,6 @@ void omake_setxxini(void) {
     color_edit_work.bytes[15] = 0;
 }
 
-extern void (*omake_jmp_tbl__1194[])();
-void omake_set();
 void omake_set(void) {
     omake_jmp_tbl__1194[color_edit_work.bytes[0x18]]();
 }
@@ -441,7 +654,6 @@ void omakeram_set(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ce", omake_window);
 
-extern void (*omake_sub_mess_jmp_tbl__1545[])();
 void omake_sub_mess(s8 arg0);
 void omake_sub_mess(s8 arg0) {
     if (color_edit_work.bytes[0x18] == arg0) {

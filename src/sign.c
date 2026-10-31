@@ -88,7 +88,37 @@ void sign_mv(void *arg0) {
     sign_jmp_tbl__685[M2C_FIELD(arg0, s8 *, 0x20)](arg0, M2C_FIELD(arg0, s32 *, 0x18));
 }
 
-INCLUDE_ASM("asm/nonmatchings/sign", sign_pit_mv);
+M2C_UNK sign_pit00_mv();
+M2C_UNK sign_pit04_mv();
+M2C_UNK sign_pit05_mv();
+void sign_pit_mv(void *arg0);
+void sign_pit_mv(void *arg0) {
+    s8 temp_v1;
+
+    temp_v1 = M2C_FIELD(arg0, s8 *, 0x23);
+    switch (temp_v1) {
+    case 0:
+        sign_pit00_mv(arg0);
+        return;
+    case 1:
+        sign_pit01_mv(arg0);
+        return;
+    case 2:
+        sign_pit02_mv(arg0);
+        return;
+    case 3:
+        sign_pit03_mv(arg0);
+        return;
+    case 4:
+        sign_pit04_mv(arg0);
+        return;
+    case 5:
+        sign_pit05_mv(arg0);
+        /* fallthrough */
+    default:
+        return;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_pit00_mv);
 

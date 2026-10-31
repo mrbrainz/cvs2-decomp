@@ -76,7 +76,7 @@ void cam_shake_set(u8 lv);
 void ef_guard_set(PLW *wk);
 void ef_gcrush_set(PLW *wk);
 void ef_hit_set(PLW *wk);
-s8 na_check(void);
+s32 na_check(void);
 void CpSnd_na_vo_Req(s32 no, s32 kind);
 u32 Rnd(void);
 
@@ -118,14 +118,20 @@ void check(void) {
     }
     if (M2C_FIELD(Sys, s32 *, 0x120) == 300 && M2C_FIELD(Sys, s8 *, 0x115) == 0) {
         Sys->unk_150 = 300;
-        if (Sys->unk_030 != 0x40 && player_work[0].unk_1F7 == 0 && player_work[1].unk_1F7 == 0 && na_check() == 1) {
+        if (Sys->unk_030 != 0x40 && player_work[0].unk_1F7 == 0 && player_work[1].unk_1F7 == 0 && (s8)na_check() == 1) {
             CpSnd_na_vo_Req(0x8C, 8);
         }
     }
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/dm", na_check);
+s64 pl_na_check(PLW *);
+s32 na_check(void) {
+    if (((s64) (pl_na_check(player_work) << 0x38) >> 0x38) == 0) {
+        return 0;
+    }
+    return !(((s64) (pl_na_check(&player_work[1]) << 0x38) >> 0x38) == 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", pl_na_check);
 
@@ -1398,7 +1404,7 @@ void total_calc(PLW *wk, ATKBOX *ab) {
     if (vital_total[wk->unk_548] >= 0x7FFF || vital_total[wk->unk_548] < 0) vital_total[wk->unk_548] = 0x7FFF;
     if (vital_total[wk->unk_548] > wk->unk_148 / 4 && !Sys->unk_150) {
         Sys->unk_150 = 300; /* low-vital announcer voice, once */
-        if (Sys->unk_030 != 0x40 && !player_work[0].unk_1F7 && !player_work[1].unk_1F7 && na_check() == 1) {
+        if (Sys->unk_030 != 0x40 && !player_work[0].unk_1F7 && !player_work[1].unk_1F7 && (s8)na_check() == 1) {
             CpSnd_na_vo_Req(0x8E, 8);
         }
     }

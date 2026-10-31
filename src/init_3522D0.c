@@ -30,7 +30,7 @@ void d_open(void) {
     FAskRom_Open();
 }
 
-void d_read(void) {
+void d_read() {
     FAskRom_Read();
 }
 
@@ -100,7 +100,16 @@ INCLUDE_ASM("asm/nonmatchings/init_3522D0", init_page_tab);
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", write_page);
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", read_page);
+s32 seek_dic(s64);
+extern s32 dic_fd;
+s32 read_page(s32 *arg0);
+s32 read_page(s32 *arg0) {
+    if (seek_dic(((s64)*arg0 << 0xA) + 0x3400) == -1) {
+        return -1;
+    }
+    d_read(dic_fd, (char *)arg0 + 0xC, 0x400);
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", load_page);
 

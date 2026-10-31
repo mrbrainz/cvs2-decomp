@@ -888,7 +888,29 @@ INCLUDE_ASM("asm/nonmatchings/cmd", rapid_ck_sub);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", button0_check);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", button0_ck_init);
+void btn_ck_ok_ck(void *arg0, u16 arg1);
+void button0_ck_init(void *arg0, void *arg1, u16 *arg2);
+void button0_ck_init(void *arg0, void *arg1, u16 *arg2) {
+    u16 temp_a2;
+
+    M2C_FIELD(arg1, s8 *, 1) = 0;
+    temp_a2 = *arg2;
+    if (!(M2C_FIELD(arg0, u16 *, 0x504) & 0x77F & temp_a2)) {
+        check_reset(arg1);
+        return;
+    }
+    if (temp_a2 & 0x1000) {
+        M2C_FIELD(arg1, s8 *, 0) = (s8) (M2C_FIELD(arg1, s8 *, 0) + 1);
+        btn_ck_ok_ck(arg1, temp_a2);
+        return;
+    }
+    if ((M2C_FIELD(arg0, u16 *, 0x500) & 0x77F) != (temp_a2 & 0x77F)) {
+        check_reset(arg1);
+        return;
+    }
+    M2C_FIELD(arg1, s8 *, 0) = (s8) (M2C_FIELD(arg1, s8 *, 0) + 1);
+    btn_ck_ok_ck(arg1, temp_a2);
+}
 
 void btn_check_next();
 s32 btn_check_ok();

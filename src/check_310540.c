@@ -28,7 +28,27 @@ void entry_exit(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/check_310540", netEnter_UserInfomarion);
+s32 netEnter_UserInfomarion(PLW *arg0);
+s32 netEnter_UserInfomarion(PLW *arg0) {
+    u8 temp_v1;
+
+    temp_v1 = M2C_FIELD(arg0, u8 *, 2);
+    switch (temp_v1) {
+    case 0:
+        entry_init();
+block_9:
+        break;
+    case 1:
+        entry_move();
+        goto block_9;
+    case 2:
+        entry_exit(arg0);
+        goto block_9;
+    case 3:
+        return M2C_FIELD(arg0, u8 *, 5);
+    }
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/check_310540", CpPow);
 

@@ -50,7 +50,38 @@ void pl28_win2(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_win3);
+void pl28_win3(PLW *wk);
+void pl28_win3(PLW *wk) {
+    s32 temp_a0;
+    u8 temp_v1;
+
+    pl_char_move(wk);
+    temp_v1 = wk->unk_1D9;
+    switch (temp_v1) {
+    case 2:
+        if (wk->frm_03 != 0) {
+            wk->step += 1;
+            temp_a0 = Rnd() & 1;
+            switch (temp_a0) {
+            case 0:
+                wk->timer = pl_speech(wk, 7);
+                break;
+            case 1:
+                wk->timer = pl_speech(wk, 8);
+                break;
+            }
+        }
+        break;
+    case 0:
+    case 1:
+    case 3:
+    case 4:
+    case 5:
+        wk->step += 1;
+        wk->timer = 0;
+        break;
+    }
+}
 
 void pl28_win4();
 void pl28_win4(PLW *wk) {
@@ -512,7 +543,36 @@ s32 cmd_gc28_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl28", em28_special_ck);
+s32 em28_special_ck(void *arg0);
+s32 em28_special_ck(void *arg0) {
+    u16 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u16 *, 0x200);
+    switch (temp_v0) {
+    case 6:
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+        /* fallthrough */
+    case 3:
+        return 1;
+    case 2:
+        if (M2C_FIELD(arg0, s8 *, 0x157) == 0) {
+            return 0;
+        }
+    case 0:
+    case 1:
+        if (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) {
+            return 1;
+        }
+        break;
+    case 5:
+        if (M2C_FIELD(arg0, u8 *, 0x1D6) != 0) {
+            return 0;
+        }
+    case 4:
+        return em_super_ck();
+    }
+    return 0;
+}
 
 void em28_special(PLW *wk) {
     pl28_special(wk);

@@ -1200,9 +1200,9 @@ def _apply_one(s, tu, fn):
     for n in sorted(set(re.findall(r"(?<![\w.>])(\w+)\s*\(", body[body.index("{"):]))):
         if n == fn or re.search(rf"\b{n}\b\s*(\(|\[|;)", pre) or any(re.search(rf"\b{n}\s*\(", k) for k in keep):
             continue
-        d = re.search(rf"^((?:static\s+)?[A-Za-z_][\w \t*]*?[\s*]){n}\s*\([^;{{}}]*\)\s*[;{{]", later_part, re.M)
+        d = re.search(rf"^((?:static\s+)?[A-Za-z_][\w \t*]*?[\s*]){n}\s*\(([^;{{}}]*)\)\s*[;{{]", later_part, re.M)
         if d and not re.match(r"\s*(if|while|for|switch|return|sizeof)\b", d.group(1)) and not re.match(r"(static\s+)?(int|s32)\s*$", d.group(1).strip() + " "):
-            keep.append(d.group(1).strip() + " " + n + "();")
+            keep.append(d.group(1).strip() + " " + n + "(" + d.group(2).strip() + ");")
     proto = m.group(0).rstrip("{ \n") + ";"
     # an earlier draft's placeholder "s32 fn();" with the wrong return type: replace it
     new = re.sub(rf"^[A-Za-z_][^\n;{{}}=(]*\b{fn}\s*\(\s*\)\s*;$", lambda _: proto, new, flags=re.M)

@@ -551,7 +551,58 @@ s32 cmd_gc24_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", em24_special_ck);
+s32 em24_special_ck(void *arg0);
+s32 em24_special_ck(void *arg0) {
+    u16 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u16 *, 0x200);
+    switch (temp_v0) {
+    case 1:
+        M2C_FIELD(arg0, s8 *, 0x22) = 0;
+        /* fallthrough */
+    case 8:
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+        /* fallthrough */
+    case 0:
+        return 1;
+    case 4:
+        if (M2C_FIELD(arg0, s16 *, 0x144) > 0) {
+            return 1;
+        }
+        break;
+    case 3:
+        if (M2C_FIELD(arg0, s8 *, 0x157) == 0) {
+            return 0;
+        }
+        if (M2C_FIELD(arg0, u8 *, 0x1E0) != 0) {
+            M2C_FIELD(arg0, s8 *, 0x1F9) = 1;
+            return 1;
+        }
+        break;
+    case 11:
+        if (M2C_FIELD(arg0, s8 *, 0x157) == 0) {
+            return 0;
+        }
+        if (M2C_FIELD(arg0, u8 *, 0x1E0) != 0) {
+            M2C_FIELD(arg0, s8 *, 0x1F9) = 0;
+            return 1;
+        }
+        break;
+    case 2:
+        if (M2C_FIELD(arg0, s8 *, 0x157) != 0) {
+            return 1;
+        }
+        break;
+    case 6:
+        if (M2C_FIELD(arg0, s8 *, 0x157) != 0) {
+            return em_super_ck();
+        }
+        break;
+    case 5:
+        return em_super_ck();
+    }
+    return 0;
+}
 
 void em24_special(PLW *wk) {
     pl24_special(wk);

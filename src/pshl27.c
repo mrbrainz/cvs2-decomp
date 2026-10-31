@@ -781,7 +781,34 @@ INCLUDE_ASM("asm/nonmatchings/pshl27", pet_run_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pet_turn_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pet_damage_ck);
+s32 pet_damage_ck(PLW *arg0) {
+    PLW *temp_s0;
+
+    temp_s0 = arg0->owner;
+    if (pshl27_hit_ck() != 0) {
+        arg0->unk_022 = 8;
+        arg0->step = 0;
+        arg0->unk_153 = 0;
+        ef_phit_set(arg0, 0, 0x10);
+        return 1;
+    }
+    if (arg0->unk_153 == -3) {
+        arg0->unk_022 = 8;
+        arg0->unk_005 = 0;
+        arg0->step = 0;
+        arg0->unk_153 = 0;
+        ef_phit_set(arg0, 0, 0x10);
+        CpSnd_cm_vo_Req(arg0, 0x16);
+        return 1;
+    }
+    if ((u8)temp_s0->unk_190[2] != 0) {
+        arg0->unk_022 = 8;
+        arg0->step = 0;
+        return 1;
+    }
+    return 0;
+}
+
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pet_iroiro_ck);
 

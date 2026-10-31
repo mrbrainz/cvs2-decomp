@@ -453,13 +453,61 @@ void rate_run0(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_run1);
-
 M2C_UNK pl_atck_set(PLW *);
 s32 pl_escape_ck(PLW *);
 s32 pl_jump_ck(PLW *);
 s32 sp_gauge_up_ck(PLW *);
 M2C_UNK sp_gauge_up_set(PLW *);
+void rate_run1(PLW *wk);
+void rate_run1(PLW *wk) {
+    s16 temp_v0;
+    s16 temp_v0_2;
+
+    pl_rate_add_x();
+    if (wk->unk_549 != 0) {
+        temp_v0 = wk->timer;
+        if (temp_v0 == 0) {
+            wk->step += 1;
+            wk->acc_x = -(wk->vel_x / 12);
+            pl_rune_sd(wk);
+            pl_char_set(wk, 0, 0x26);
+            return;
+        }
+        wk->timer = temp_v0 - 1;
+        pl_char_move(wk);
+        return;
+    }
+    temp_v0_2 = wk->timer;
+    if (temp_v0_2 == 0) {
+        if ((wk->lever2 & 4) != 4) {
+            wk->step += 1;
+            wk->acc_x = -(wk->vel_x / 12);
+            pl_rune_sd(wk);
+            pl_char_set(wk, 0, 0x26);
+        }
+    } else {
+        wk->timer = temp_v0_2 - 1;
+    }
+    if (pl_escape_ck(wk) == 1) {
+        pl_escape_set(wk);
+        return;
+    }
+    if (sp_gauge_up_ck(wk) == 1) {
+        sp_gauge_up_set(wk);
+        return;
+    }
+    if (pl_atck_ck(wk) == 1) {
+        pl_atck_set(wk);
+        return;
+    }
+    if (pl_jump_ck(wk) == 1) {
+        wk->unk_159 = 1;
+        pl_jump_set(wk);
+        return;
+    }
+    pl_char_move(wk);
+}
+
 void rate_run2();
 void rate_run2(PLW *wk) {
     pl_char_move(wk);
