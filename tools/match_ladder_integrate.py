@@ -122,7 +122,6 @@ def compiler_message(text):
 
 def readable(root, reason):
     """Say what failed and where its log is, with repo-relative paths."""
-    root = str(Path(root).resolve())
     m = re.fullmatch(r'\S+ failed \(\d+\); see (.+\.rescore\.log)', reason)
     if m:
         log = Path(m.group(1))
@@ -137,7 +136,9 @@ def readable(root, reason):
         if m:
             reason = 'Not a match in its source file' + (f' ({diff.group(1)} diff lines)' if diff else '') + f'; see {m.group(1)}'
         reason = re.sub(r'; see (\S.*)$', r' (log: \1)', reason)
-    return reason.replace(root + '/', '')
+    for prefix in {str(Path(root).resolve()), str(Path(root).absolute())}:
+        reason = reason.replace(prefix + '/', '')
+    return reason
 
 
 def mark_rejected(root, paths, failed, tried):

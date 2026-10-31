@@ -1266,8 +1266,6 @@ class OllamaBackendTest(unittest.TestCase):
             self.assertEqual(d.BACKEND_POLICY[name], {'concurrency': 1, 'cost_weight': 0})
 
 
-if __name__ == '__main__':
-    unittest.main()
 
 class BetweenTargetStopTest(unittest.TestCase):
     def test_sigint_drains_current_target(self):
@@ -1543,3 +1541,6 @@ class ProgressRetryPolicyTest(unittest.TestCase):
             out, cpu, loop, park, policy = run('new lesson in prompt')
             loop.assert_called_once()
             policy.assert_called_once_with('tu/f', 'o', 'explicit-retry', 'new lesson in prompt', 'fp=FP')
+
+if __name__ == '__main__':
+    unittest.main()

@@ -67,8 +67,6 @@ class IsolationContract(unittest.TestCase):
                 isolation.run_worker(Path('a'), 'worker-a', Path('/owned'))
 
 
-if __name__ == '__main__':
-    unittest.main()
 
 
 class SuppliedDraftRetention(unittest.TestCase):
@@ -82,3 +80,6 @@ class SuppliedDraftRetention(unittest.TestCase):
             with patch.object(worker.am, '_score', return_value=('diff=1', 1, 'near miss\n')):
                 self.assertEqual(worker.score_supplied_draft('function', 'original.s', 'input source', draft), 'diff=1')
             self.assertEqual(draft.read_text(), 'near miss\n')
+
+if __name__ == '__main__':
+    unittest.main()

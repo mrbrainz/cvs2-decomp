@@ -639,8 +639,6 @@ class CommandLine(unittest.TestCase):
             self.main('claim', '--owner', 'bad owner')
 
 
-if __name__ == '__main__':
-    unittest.main()
 
 class FreshGameSeedTest(unittest.TestCase):
     def test_fresh_game_filters_and_preserves_attempts(self):
@@ -675,3 +673,6 @@ class FreshGameSeedTest(unittest.TestCase):
             with patch.object(m, 'legacy_claim', return_value=True):
                 with self.assertRaisesRegex(ValueError, 'claimed'):
                     m.seed_fresh_game(q, 1)
+
+if __name__ == '__main__':
+    unittest.main()

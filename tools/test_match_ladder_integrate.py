@@ -168,8 +168,6 @@ class IntegrationTests(IntegrationFixture):
         self.assert_released()
 
 
-if __name__ == '__main__':
-    unittest.main()
 
 
 class AcrossRunsTests(IntegrationFixture):
@@ -265,3 +263,6 @@ class LegacyRunTests(IntegrationFixture):
         p.write_text(json.dumps(dict(purpose='ladder', status='running', pid=2147483647)))
         self.assertEqual(I.active_runs(self.root), [])
         self.assertEqual(len(self.integrate()['integrated']), 2)
+
+if __name__ == '__main__':
+    unittest.main()
