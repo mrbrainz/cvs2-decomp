@@ -421,8 +421,37 @@ def asm_targets(root, targets):
             yield target
 
 
+def ladder_retry_pool(root, max_diff):
+    """Functions the ladder already took through the free steps that are still asm, got within
+    max_diff, and never had a Codex attempt; closest first."""
+    import match_ladder_integrate as integration
+    best, codex = {}, set()
+    for path in Path(root).glob('try/ladder/**/state.json'):
+        try:
+            state = json.loads(path.read_text())
+        except (OSError, ValueError):
+            continue
+        for target, rec in state.items():
+            if not isinstance(rec, dict) or not isinstance(rec.get('tiers'), dict):
+                continue
+            t4 = rec['tiers'].get('t4')
+            if isinstance(t4, dict) and 'skipped' not in t4 and 'blocked' not in t4:
+                codex.add(target)
+            score_ = rec.get('best_score')
+            if type(score_) is int and (target not in best or score_ < best[target]):
+                best[target] = score_
+    pool = sorted((s_, t) for t, s_ in best.items() if 0 < s_ <= max_diff and t not in codex
+                  and re.fullmatch(r'\w+/\w+', t) and not library_target(t) and integration.unmatched(root, t))
+    return [t for _, t in pool]
+
+
 RANK_EXHAUSTED = ('Every seeded Value ranked function has been tried or parked. '
                   'Click Seed game targets to add fresh ones.')
+
+
+def parked_targets(root):
+    import match_daemon
+    return set(match_daemon.parked_targets(Path(root) / 'try/matching/attempts.jsonl'))
 
 
 def ladder_tried(root):
@@ -621,6 +650,8 @@ class Cvs2Adapter:
 
     def local_targets(self, data, skip=()):
         mode, limit = data.get('set'), data.get('count', 1)
+        if mode == 'retry':
+            raise ValueError('Retry with Codex is for Auto-match only.')
         tasks = json.loads((self.root / 'try/matching/queue.json').read_text())['tasks']
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError('Target count must be 1–100.')
@@ -845,7 +876,13 @@ class Cvs2Adapter:
         limit = data.get('count', 1)
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError('How many must be 1–100.')
-        skip = set(match_daemon.parked_targets(self.root / 'try/matching/attempts.jsonl')) | ladder_tried(self.root)
+        skip = set(parked_targets(self.root)) | ladder_tried(self.root)
+        if data.get('set') == 'retry':
+            pool = [t for t in ladder_retry_pool(self.root, max_diff) if t not in parked_targets(self.root)][:limit]
+            if not pool:
+                raise ValueError(f'No tried function within diff {max_diff} is waiting for Codex. '
+                                 'Raise "Send to Codex if diff ≤" to retry further misses.')
+            return pool
         if data.get('set') == 'near':
             tasks = json.loads((self.root / 'try/matching/queue.json').read_text())['tasks']
             pool = sorted((score(v.get('result')), t) for t, v in tasks.items()
@@ -881,6 +918,8 @@ class Cvs2Adapter:
                     return 409, dict(error=state['reason'] or 'A ladder run is already active.')
                 codex = data.get('codex') is True
                 calls = data.get('codex_calls', 20)
+                if data.get('set') == 'retry' and not codex:
+                    raise ValueError('Retry with Codex already had the free pass; use Ask Codex to finish or Loop with Codex.')
                 if codex and data.get('confirm') != 'spend':
                     return 400, dict(error='Codex tier needs the spend confirmation.')
                 if codex and (type(calls) is not int or not 1 <= calls <= 100):

@@ -244,6 +244,34 @@ class LocalRunTest(unittest.TestCase):
                 self.assertEqual(adapter.ladder_round(round_, 8)[0], 400)
                 seed.assert_not_called()
 
+    def test_ladder_retry_set_picks_tried_misses_without_codex(self):
+        """Retry with Codex: closest first, within the gate, still asm, never sent to Codex;
+        never a free pass and never offered to local Qwen."""
+        from match_dashboard_cvs2 import Cvs2Adapter
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'src').mkdir()
+            (root / 'src/pl00.c').write_text(''.join(f'INCLUDE_ASM("asm/nonmatchings/pl00", {f});\n' for f in 'abcde'))
+            (root / 'src/lobby.c').write_text('INCLUDE_ASM("asm/nonmatchings/lobby", f);\n')
+            state = root / 'try/ladder/dashboard/x/state.json'
+            state.parent.mkdir(parents=True)
+            rec = lambda score, **t4: dict(best_score=score, tiers=dict(t0=dict(score=score), **({'t4': t4} if t4 else {})))
+            records = {'pl00/a': rec(15), 'pl00/b': rec(9), 'pl00/c': rec(4, calls=1), 'pl00/d': rec(25),
+                       'pl00/e': rec(3, skipped='gate'), 'lobby/f': rec(2), 'pl00/gone': rec(5)}
+            state.write_text(json.dumps({t: dict(r, target=t, best='x.c', sent=[], gate=None, done=True) for t, r in records.items()}))
+            adapter = Cvs2Adapter(root)
+            self.assertEqual(adapter.ladder_targets(dict(set='retry', count=10), 20), ['pl00/e', 'pl00/b', 'pl00/a'])
+            self.assertEqual(adapter.ladder_targets(dict(set='retry', count=1), 20), ['pl00/e'])
+            with self.assertRaisesRegex(ValueError, 'within diff 2'):
+                adapter.ladder_targets(dict(set='retry', count=10), 2)
+            (root / 'CONTEXT.md').write_text('| Match | Matching / automatch | files | – | free |\n')
+            adapter.local_enabled = True
+            code, body = adapter.ladder_start(json.dumps(dict(token=adapter.local_token, set='retry', count=1)).encode())
+            self.assertEqual(code, 400)
+            self.assertIn('free pass', body['error'])
+            with self.assertRaisesRegex(ValueError, 'Auto-match only'):
+                adapter.local_targets(dict(set='retry', count=1))
+
     def test_ladder_picker_skips_library_parked_and_tried(self):
         """Near misses: smallest diff first, within the Codex cut-off, never library code,
         parked functions or ones an earlier ladder run tried; the set is recorded."""
