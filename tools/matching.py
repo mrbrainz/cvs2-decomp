@@ -346,7 +346,9 @@ def run_task(q, a):
             run = Path(tempfile.mkdtemp(prefix='attempt-', dir=q.path))
             assignments = run / 'assignments.json'
             assignments.write_text(json.dumps({a.owner: [a.target]}))
-            args = [str(ROOT / '.venv/bin/python'), str(ROOT / 'tools/match_worker.py'),
+            py = ROOT / '.venv/bin/python'
+            py_bin = str(py) if (py.is_file() and os.access(py, os.X_OK)) else sys.executable
+            args = [py_bin, str(ROOT / 'tools/match_worker.py'),
                     str(assignments), a.owner]
             if a.draft:
                 args += ['--draft', str(Path(a.draft).resolve())]

@@ -18,7 +18,9 @@ for l in open(tgt):
     if m: a.append(norm(m.group(1), re.sub(r"/\*.*?\*/", "", m.group(2))))
 o = f"{scratch}/{fn}.o"
 # Own process group + timeout: a hung wibo is killed with its children, not orphaned (CMPFN_TIMEOUT s).
-p = subprocess.Popen(f"MWCIncludes=. .venv/bin/python tools/mwccgap/mwccgap.py {shlex.quote(src)} {shlex.quote(o)} --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/{WIBO} --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc {flags} -Iinclude", shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, stdin=subprocess.DEVNULL, start_new_session=True)
+py = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".venv/bin/python")
+py_bin = py if (os.path.isfile(py) and os.access(py, os.X_OK)) else sys.executable
+p = subprocess.Popen(f"MWCIncludes=. {shlex.quote(py_bin)} tools/mwccgap/mwccgap.py {shlex.quote(src)} {shlex.quote(o)} --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/{WIBO} --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc {flags} -Iinclude", shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, stdin=subprocess.DEVNULL, start_new_session=True)
 try:
     out, _ = p.communicate(timeout=float(os.environ.get("CMPFN_TIMEOUT", "120")))
 except subprocess.TimeoutExpired:

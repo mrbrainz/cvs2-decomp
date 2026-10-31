@@ -733,7 +733,9 @@ def similarity(target, score):
 
 
 def cpu(*cmd, timeout=None):
-    return subprocess.run([str(ROOT / '.venv/bin/python'), *cmd], cwd=ROOT, stdin=subprocess.DEVNULL,
+    py = ROOT / '.venv/bin/python'
+    py_bin = str(py) if (py.is_file() and os.access(py, os.X_OK)) else sys.executable
+    return subprocess.run([py_bin, *cmd], cwd=ROOT, stdin=subprocess.DEVNULL,
                           capture_output=True, text=True, timeout=timeout, env=scratch_runs.environment())
 
 

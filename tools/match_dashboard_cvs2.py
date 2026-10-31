@@ -653,7 +653,7 @@ class Cvs2Adapter:
     def local_targets(self, data, skip=()):
         mode, limit = data.get('set'), data.get('count', 1)
         if mode == 'retry':
-            raise ValueError('Retry with Codex is for Auto-match only.')
+            raise ValueError('Retry is for Auto-match only.')
         tasks = json.loads((self.root / 'try/matching/queue.json').read_text())['tasks']
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError('Target count must be 1–100.')
@@ -895,8 +895,9 @@ class Cvs2Adapter:
         if data.get('set') == 'retry':
             pool = [t for t in ladder_retry_pool(self.root, max_diff) if t not in parked_targets(self.root)][:limit]
             if not pool:
-                raise ValueError(f'No tried function within diff {max_diff} is waiting for Codex. '
-                                 'Raise "Send to Codex if diff ≤" to retry further misses.')
+                pn = {'codex': 'Codex', 'claude': 'Claude', 'gemini': 'Gemini'}.get(data.get('llm_provider'), 'Codex')
+                raise ValueError(f'No tried function within diff {max_diff} is waiting for {pn}. '
+                                 f'Raise "Send to {pn} if diff ≤" to retry further misses.')
             return pool
         if data.get('set') == 'near':
             tasks = json.loads((self.root / 'try/matching/queue.json').read_text())['tasks']
@@ -937,12 +938,13 @@ class Cvs2Adapter:
                 model = (data.get('llm_model') or '').strip() or None if isinstance(data.get('llm_model'), (str, type(None))) else ''
                 if provider not in LADDER_PROVIDERS or (model is not None and not MODEL_ID.fullmatch(model)):
                     raise ValueError('Choose a valid LLM provider (codex, claude, gemini) and model.')
+                pn = {'codex': 'Codex', 'claude': 'Claude', 'gemini': 'Gemini'}.get(provider, 'Codex')
                 if data.get('set') == 'retry' and not codex:
-                    raise ValueError('Retry with Codex already had the free pass; use Ask Codex to finish or Loop with Codex.')
+                    raise ValueError(f'Retry with {pn} already had the free pass; use Ask {pn} to finish or Loop with {pn}.')
                 if codex and data.get('confirm') != 'spend':
-                    return 400, dict(error='Codex tier needs the spend confirmation.')
+                    return 400, dict(error=f'{pn} tier needs the spend confirmation.')
                 if codex and (type(calls) is not int or not 1 <= calls <= 100):
-                    raise ValueError('Codex call cap must be 1-100.')
+                    raise ValueError(f'{pn} call cap must be 1-100.')
                 perm, max_diff = data.get('perm_time', 0), data.get('max_diff', 8)
                 if type(perm) is not int or not 0 <= perm <= 900 or type(max_diff) is not int or not 1 <= max_diff <= 40:
                     raise ValueError('Permuter 0-900 s, gate diff 1-40.')
@@ -981,8 +983,10 @@ class Cvs2Adapter:
                 raise ValueError('Expected a JSON object.')
             if not self.local_enabled or not secrets.compare_digest(str(data.get('token', '')), self.local_token):
                 return 403, dict(error='Local-run token required.')
+            provider = (data.get('llm_provider') or 'codex').strip().lower() if isinstance(data.get('llm_provider'), (str, type(None))) else 'codex'
+            pn = {'codex': 'Codex', 'claude': 'Claude', 'gemini': 'Gemini'}.get(provider, 'Codex')
             if data.get('confirm') != 'spend':
-                return 400, dict(error='The Codex loop needs the spend confirmation.')
+                return 400, dict(error=f'The {pn} loop needs the spend confirmation.')
             minutes, total = data.get('minutes'), data.get('total_calls')
             if type(minutes) is not int or not 1 <= minutes <= 720 or type(total) is not int or not 1 <= total <= 1000:
                 raise ValueError('Loop 1-720 minutes, total Codex calls 1-1000.')

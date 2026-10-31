@@ -18,7 +18,9 @@ def fix(s,fn,typ):
     if re.search(r'\buninit_',s): return None
     return s[:m.start(2)]+', '.join(params)+s[m.end(2):]
 def score(target, path):
-    o=subprocess.run(['.venv/bin/python','tools/cmpfn.py',target,path,'-c -O3,p'],stdin=subprocess.DEVNULL,capture_output=True,text=True).stdout.strip().splitlines()
+    py = Path('.venv/bin/python')
+    py_bin = str(py) if (py.is_file() and os.access(py, os.X_OK)) else sys.executable
+    o=subprocess.run([py_bin,'tools/cmpfn.py',target,path,'-c -O3,p'],stdin=subprocess.DEVNULL,capture_output=True,text=True).stdout.strip().splitlines()
     r=o[-1] if o else 'err'
     return 0 if 'MATCH' in r else int(re.search(r'(\d+) diff',r).group(1)) if 'diff' in r else 999
 

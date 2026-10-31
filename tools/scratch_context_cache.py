@@ -18,7 +18,8 @@ def tool_key(repo):
     for directory in ('m2c','m2c_pycparser'):
         for p in sorted((repo/'tools/m2c'/directory).rglob('*.py')):
             h.update(str(p.relative_to(repo)).encode()+b'\0'+p.read_bytes())
-    python=repo/'.venv/bin/python'
+    py = repo / '.venv/bin/python'
+    python = py if (py.is_file() and os.access(py, os.X_OK)) else Path(sys.executable)
     try:
         version=subprocess.check_output([str(python),'--version'],stderr=subprocess.STDOUT,timeout=10)
     except (OSError,subprocess.SubprocessError):

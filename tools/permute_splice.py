@@ -8,7 +8,8 @@ import glob, re, subprocess, sys
 from pathlib import Path
 import scratch_runs
 from match_results import rewrite_results
-PY = ".venv/bin/python"
+py = Path(__file__).resolve().parent.parent / '.venv/bin/python'
+PY = str(py) if (py.is_file() and os.access(py, os.X_OK)) else sys.executable
 
 
 def defs(text):

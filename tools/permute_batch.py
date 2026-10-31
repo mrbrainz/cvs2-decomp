@@ -18,7 +18,8 @@ ap.add_argument("list"); ap.add_argument("--time", type=int, default=300)
 ap.add_argument("--par", type=int, default=4); ap.add_argument("-j", type=int, default=2)
 ap.add_argument("--out", help="summary path (default: logs/batch.txt inside a new scratch run)")
 a = ap.parse_args()
-PY = str(MAIN / ".venv/bin/python")
+py = MAIN / ".venv/bin/python"
+PY = str(py) if (py.is_file() and os.access(py, os.X_OK)) else sys.executable
 list_path = Path(a.list).resolve()
 out_path = Path(a.out).resolve() if a.out else None
 fns = [l.split()[0] for l in list_path.read_text().splitlines() if l.strip()]
