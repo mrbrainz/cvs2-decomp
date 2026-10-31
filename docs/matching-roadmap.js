@@ -181,28 +181,6 @@
     "description": "0x3C8-0x3CD is used differently per character: pl05_sp30/sp70 and pl20_sp80 s32 at 0x3C8, pl0b appear/spe bytes at 0x3C8/0x3CA, pl0c_sp30/appear s16 at 0x3C8/0x3CA, pl2f_catch_rate/sp004 s32 at 0x3CC, pl1e nage_* bytes at 0x3CD, overlapping existing u8 unk_3C4/3C7/3C9 table indexes. Decide a representation (gen_struct support for a per-character union, or named overlay members per character family) that keeps every existing access type so codegen is unchanged, then add evidence per member.",
     "done_when": "Representation chosen and documented; ninja byte-identical and coverage OK; retry-changed reported; any game MATCHes integrated.",
     "note": "2026-10-30: split from R98."
-   },
-   {
-    "id": "R108",
-    "order": 95,
-    "phase": "P2",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "R105",
-     "R106",
-     "R107"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.html",
-     "tools/match_dashboard_cvs2.py",
-     "docs/matching-dashboard.md"
-    ],
-    "title": "Dashboard: run panel layout and shared target picker",
-    "description": "Place Auto-match above Run local Qwen and collapse the Qwen panel by default under 'Experimental' (Qwen gave ~0 matches, R86-R95). Share one Targets / How many / TU picker between the two run panels instead of two copies. Agree the layout with the user before building.",
-    "done_when": "Layout agreed with user; one shared picker drives both panels; existing local-run tests pass; checked in browser at desktop and phone widths.",
-    "note": "2026-10-30: from user review of dashboard usability after R102/R103."
    }
   ],
   "completed_ids": [
@@ -224,6 +202,7 @@
    "R105",
    "R106",
    "R107",
+   "R108",
    "R11",
    "R12",
    "R13",

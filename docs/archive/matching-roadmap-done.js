@@ -1941,5 +1941,27 @@
   "description": "One primary button 'Run free pass' (CPU only). Secondary 'Ask Codex to finish (N calls)' opens a confirm dialog ('Use up to N Codex calls on K targets? This uses your ChatGPT plan.') replacing the always-visible tick box and '(spends money)' disclosure; the server-side confirm=spend check stays. Permuter time and Codex cut-off move into an 'Advanced' disclosure; Targets and How many stay visible. Disabled-state messages in plain words (someone else is matching right now; a local Qwen run is in progress).",
   "done_when": "Controls and dialog work by keyboard; Codex start still refused server-side without confirmation (test); checked in browser.",
   "note": "2026-10-30: from user review of dashboard usability after R102/R103. Done 2026-10-31 (Opus 5.5): primary free-pass button, Codex modal confirm (Cancel default, Escape cancels), Advanced section, TU field on demand; page test; keyboard path checked in browser with start stubbed; server confirm check unchanged."
+ },
+ {
+  "id": "R108",
+  "order": 95,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R105",
+   "R106",
+   "R107"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.html",
+   "tools/match_dashboard_cvs2.py",
+   "docs/matching-dashboard.md"
+  ],
+  "title": "Dashboard: run panel layout and shared target picker",
+  "description": "Place Auto-match above Run local Qwen and collapse the Qwen panel by default under 'Experimental' (Qwen gave ~0 matches, R86-R95). Share one Targets / How many / TU picker between the two run panels instead of two copies. Agree the layout with the user before building.",
+  "done_when": "Layout agreed with user; one shared picker drives both panels; existing local-run tests pass; checked in browser at desktop and phone widths.",
+  "note": "2026-10-30: from user review of dashboard usability after R102/R103. Done 2026-10-31 (Opus 5.5): layout approved by user; run panels moved to top of Runs tab (were below every tab), shared picker, Qwen under Experimental; layout test; checked at desktop and phone widths."
  }
 ];
