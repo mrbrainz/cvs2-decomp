@@ -641,7 +641,7 @@ class Cvs2Adapter:
                     return 400, dict(error='Could not seed game targets: ' + redact(output)[-500:])
                 result = json.loads(output)
                 return 200, dict(seeded=result['seeded'], message=(
-                    f"Seeded {result['seeded']} fresh game-code target(s). Select Value ranked and click Run local Qwen when ready."
+                    f"Seeded {result['seeded']} fresh game-code target(s). Value ranked is selected; click Run free pass for Auto-match or Run local Qwen when ready."
                     if result['seeded'] else 'No fresh game-code targets remain in the ranked set.'))
             except (ValueError, OSError, TypeError, KeyError, subprocess.TimeoutExpired) as error:
                 return 400, dict(error=redact(str(error))[:500])

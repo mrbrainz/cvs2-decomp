@@ -321,7 +321,7 @@ snapshot establishes a baseline after every load; repeated polls and multiple
 functions in the same commit produce no repeated notice. There is no sound.
 
 ## Auto-match panel (R102, R104)
-The Runs tab opens with **Choose functions** (Targets, How many, and TU only for One TU), shared by Auto-match and local Qwen; then the **Auto-match** panel; then local Qwen collapsed under **Experimental**. The **Auto-match** panel (needs `--allow-local-run`, which `Matching Dashboard.command` passes) runs `tools/match_ladder.py` and shows its latest state file (`try/ladder/**/state.json`, command-line and dashboard runs alike). Page labels map to ladder tiers: Draft t0, Twin copy t1, Auto-fix t2, Shuffle t3 (permuter), Codex t4, Re-fix t5.
+The Runs tab opens with **Choose functions** (Targets, How many, and TU only for One TU), shared by Auto-match and local Qwen, with **Fresh game targets** and **Seed game targets** directly visible; then the **Auto-match** panel; then local Qwen collapsed under **Experimental**. The **Auto-match** panel (needs `--allow-local-run`, which `Matching Dashboard.command` passes) runs `tools/match_ladder.py` and shows its latest state file (`try/ladder/**/state.json`, command-line and dashboard runs alike). Page labels map to ladder tiers: Draft t0, Twin copy t1, Auto-fix t2, Shuffle t3 (permuter), Codex t4, Re-fix t5.
 - Grid: one row per function, one column per step, then Best and **Next step** (Matched, Ready for / Tried with Codex, Too far off for Codex, Parked, Already tried with Codex, Free pass done). Cells: a green **✓ Match** pill where the step matched, a blue **before → after** pill where it improved, a grey number when unchanged, **—** when the step gave no usable result (hover or Tab to it for the reason, e.g. "No matched twin to copy", "Too far off to shuffle"; reasons come from `match_ladder.why`), **·** after the function already matched, a spinner for the running step, blank when not reached. No legend.
 - Summary above the grid: three tiles (Matched N / M; Codex calls used, "/ cap" for dashboard runs, or "Not used"; Closest miss as the smallest remaining diff) and a "Matches by step" bar, hidden when no step matched.
 - **Run free pass** (primary button) runs Draft to Shuffle (no model calls) on the functions chosen above.
@@ -852,13 +852,12 @@ contract tests pass, including blocked-first selection and short-run feedback.
 
 ## Seed fresh game targets
 
-With `--allow-local-run` enabled, **Seed game targets** prepares more work for
-Qwen without making a model call. Set **Fresh game targets** (1–100, default 10)
+With `--allow-local-run` enabled, **Seed game targets** in **Choose functions** prepares more work for
+Auto-match or local Qwen without making a model call. Set **Fresh game targets** (1–100, default 10)
 and click the button. The confirmation shows the actual number added and
-selects **Value ranked** for the next run. Set Target count, Attempts and Until,
-then click **Run local Qwen** separately. This standalone button now lives under
-**Advanced: seed targets separately**. Local smart pass does the selected seeding
-automatically as part of Run.
+selects **Value ranked** for the next run. Click **Run free pass** to use the ladder,
+or set Attempts and Until and click **Run local Qwen** separately. Local smart pass
+does the selected seeding automatically as part of Run.
 
 **Retries** defaults to **Only on progress** (R88 `--retry-policy progress`): Attempts
 is the upper limit, but a target gets another call only after a better score or one

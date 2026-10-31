@@ -481,6 +481,34 @@ await tick();assert.equal(node('localseedresult').textContent,'Seeded 3 fresh ga
 """
         subprocess.run(['node', '-e', harness], check=True, capture_output=True, text=True)
 
+    def test_seed_controls_visible_in_shared_function_picker(self):
+        from html.parser import HTMLParser
+
+        class Locations(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.stack, self.locations = [], {}
+
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                if 'id' in attrs:
+                    self.locations[attrs['id']] = tuple(self.stack)
+                if tag not in ('input', 'br', 'hr', 'meta', 'link'):
+                    self.stack.append((tag, attrs.get('id')))
+
+            def handle_endtag(self, tag):
+                if self.stack and self.stack[-1][0] == tag:
+                    self.stack.pop()
+
+        page = Locations()
+        page.feed((TOOLS.parent / 'docs/matching-dashboard.html').read_text())
+        for control in ('localseed', 'localseedcount', 'localseedresult'):
+            with self.subTest(control=control):
+                ancestors = page.locations[control]
+                self.assertIn(('section', 'runpicker'), ancestors)
+                self.assertFalse(any(tag == 'details' for tag, _ in ancestors))
+                self.assertNotIn(('section', 'localrun'), ancestors)
+
     def test_seed_action_guards_and_result(self):
         from unittest.mock import patch
         with tempfile.TemporaryDirectory() as folder:
@@ -495,6 +523,7 @@ await tick();assert.equal(node('localseedresult').textContent,'Seeded 3 fresh ga
                 code, result = adapter.local_run_seed(json.dumps(request).encode())
                 self.assertEqual(code, 200)
                 self.assertEqual(result['seeded'], 10)
+                self.assertIn('Run free pass', result['message'])
                 self.assertIn('--fresh-game', seed.call_args.args)
                 self.assertNotIn('match_daemon.py', seed.call_args.args)
             with patch.object(adapter, 'local_run_status', return_value=dict(active=True, seed_reason='Wait for run')), \
