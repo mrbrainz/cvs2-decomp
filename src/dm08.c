@@ -90,7 +90,19 @@ void dm08_id03(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm08", pl_face_uv);
 
-INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id03_init);
+M2C_UNK dm08_id03_move();
+M2C_UNK pl_face_uv(M2C_UNK, s8);
+void dm08_id03_init(void *arg0);
+void dm08_id03_init(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 4)++;
+    M2C_FIELD(arg0, s8 *, 2) = 1;
+    M2C_FIELD(arg0, s16 *, 0x1C) = 0;
+    M2C_FIELD(arg0, s16 *, 0x1E) = 3;
+    M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) & ~0xE);
+    M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 0x4000);
+    pl_face_uv((M2C_UNK) arg0, 0);
+    dm08_id03_move();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id03_move);
 

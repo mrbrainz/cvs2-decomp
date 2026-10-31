@@ -1069,7 +1069,24 @@ void pl18_sp72(PLW *wk) {
     pl_rate_add_x(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl18", pl18_sp73);
+void pl18_sp73(PLW *wk);
+void pl18_sp73(PLW *wk) {
+    if ((s8)wk->frm_flags < 0) {
+        wk->step += 1;
+        pl_char_set(wk, 2, 0x21);
+        return;
+    }
+    if ((wk->frm_03 == 2) && (wk->unk_3C0[0] != 0)) {
+        pl_special_set(wk);
+        if (wk->unk_3C0[0] == 1) {
+            wk->unk_200 = 8;
+        } else {
+            wk->unk_200 = 9;
+        }
+        wk->unk_3C0[0] = 0;
+    }
+    pl_char_move(wk);
+}
 
 extern void (*pl18_sp8_tbl__757[])();
 void pl18_sp8();

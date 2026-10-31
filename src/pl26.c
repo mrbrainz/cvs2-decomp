@@ -694,7 +694,33 @@ void pl26_sp20(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0x12);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl26", pl26_sp21);
+void pl26_sp21(PLW *wk);
+void pl26_sp21(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 == 1) {
+        wk->frm_03 = 0;
+        pls26_set(wk, 1, 0);
+    }
+    if (wk->unk_142 == 0) {
+        wk->step = 3;
+        return;
+    }
+    if (wk->frm_02 == 3) {
+        wk->step += 1;
+        wk->vel_y = 0x40000;
+        wk->acc_y = -0x8000;
+        wk->acc_x = 0;
+        wk->unk_157 = 1;
+        if (wk->unk_142 == 1) {
+            wk->vel_x = 0x18000;
+        } else {
+            wk->vel_x = 0x30000;
+        }
+        if (wk->dir == 0) {
+            wk->vel_x = -wk->vel_x;
+        }
+    }
+}
 
 void pl26_sp22();
 void pl26_sp22(PLW *wk) {

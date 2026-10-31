@@ -97,7 +97,26 @@ INCLUDE_ASM("asm/nonmatchings/set_136DB0", plmemRegisterAlign);
 
 INCLUDE_ASM("asm/nonmatchings/set_136DB0", plmemRetrieve);
 
-INCLUDE_ASM("asm/nonmatchings/set_136DB0", plmemRelease);
+s32 plmemRelease(s32 *arg0, s32 arg1);
+s32 plmemRelease(s32 *arg0, s32 arg1) {
+    s32 temp_a1;
+    s32 temp_a2;
+    s32 temp_v1;
+
+    temp_v1 = arg1 - 1;
+    if (temp_v1 >= M2C_FIELD(arg0, s32 *, 0)) {
+        return 0;
+    }
+    temp_a2 = temp_v1 * 0x10;
+    temp_a1 = M2C_FIELD((temp_a2 + arg0[2]), s32 *, 4);
+    if (temp_a1 == 0) {
+        return 0;
+    }
+    M2C_FIELD(arg0, s32 *, 0x1C) = (s32) (M2C_FIELD(arg0, s32 *, 0x1C) - temp_a1);
+    M2C_FIELD((temp_a2 + arg0[2]), s32 *, 4) = 0;
+    *(s32 *)(arg0[2] + temp_a2) = 0;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/set_136DB0", plmemCompact);
 

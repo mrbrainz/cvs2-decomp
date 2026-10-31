@@ -645,7 +645,29 @@ void pl22_sp21(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl22", pl22_sp22);
+void pl22_sp22(PLW *wk);
+void pl22_sp22(PLW *wk) {
+    PLW *temp_s1;
+    s32 var_v1;
+
+    temp_s1 = wk->opp;
+    pl_rate_add();
+    if (land_pos_ck((s32) wk) == 1) {
+        wk->step = 4;
+        land_pos_set(wk);
+        wk->unk_157 = 0;
+        pl_land_sd(wk);
+        ef_gr_set(wk, 0, 0);
+        pl_char_set(wk, 2, wk->unk_142 + 0xF);
+        return;
+    }
+    var_v1 = wk->pos_x - temp_s1->pos_x;
+    var_v1 = (var_v1 < 0) ? -var_v1 : var_v1;
+    if ((s16) var_v1 < 0x70) {
+        wk->step += 1;
+        pl_char_move(wk);
+    }
+}
 
 void pl22_sp23();
 void pl22_sp23(PLW *wk) {

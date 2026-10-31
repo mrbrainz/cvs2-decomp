@@ -1090,7 +1090,55 @@ void pl24_sp3(PLW *wk) {
     pl24_sp3_tbl__838[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_sp30);
+void pl24_sp30(PLW *wk);
+void pl24_sp30(PLW *wk) {
+    u8 temp_a0;
+    u8 temp_a0_2;
+
+    if ((u8)wk->unk_1DE[2] != 1) {
+        wk->dir = 0;
+    } else {
+        wk->dir = 1;
+    }
+
+    if ((u8)wk->unk_1F8[1] != 0) {
+        temp_a0 = wk->unk_142;
+        switch (temp_a0) {
+        case 0:
+            wk->step += 1;
+            pl_char_set(wk, 2, 0x1D);
+            break;
+        case 1:
+            wk->step = 4;
+            super_add(wk, 4);
+            pl_char_set(wk, 2, 0x19);
+            break;
+        case 2:
+            wk->step = 4;
+            super_add(wk, 4);
+            pl_char_set(wk, 2, 0x19);
+            break;
+        }
+    } else {
+        temp_a0_2 = wk->unk_142;
+        switch (temp_a0_2) {
+        case 0:
+            wk->step += 1;
+            pl_char_set(wk, 2, 0x1D);
+            break;
+        case 1:
+            wk->step = 6;
+            super_add(wk, 4);
+            pl_char_set(wk, 2, 0x1B);
+            break;
+        case 2:
+            wk->step = 6;
+            super_add(wk, 4);
+            pl_char_set(wk, 2, 0x1B);
+            break;
+        }
+    }
+}
 
 void pl24_sp31();
 void pl24_sp31(PLW *wk) {
@@ -1529,7 +1577,46 @@ block_7:
     catch_hosei0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_sp67);
+void pl24_sp67(PLW *wk);
+void pl24_sp67(PLW *wk) {
+    PLW *temp_s0;
+    u8 temp_v1_2;
+
+    temp_s0 = wk->opp;
+    pl_char_move(wk);
+    pl_jump_sub(wk);
+    if (((u8) wk->unk_1DE[2] == wk->unk_022) ||
+        ((u8) temp_s0->unk_1DE[2] == wk->unk_022)) {
+        wk->dir ^= 1;
+        ef_sp_wall_hit_set(wk, -0x20, 0x3E);
+        wk->dir ^= 1;
+        catch_dm_calc(wk, wk->unk_142 + 0x50);
+        CpSnd_cm_vo_Req(wk, 0x34);
+        pl_kick2_sd(temp_s0);
+        temp_v1_2 = wk->unk_142;
+        switch (temp_v1_2) {
+        case 0:
+            wk->step += 1;
+            pl_char_set(wk, 2, 0x21);
+            break;
+        case 1:
+            wk->step += 1;
+            pl_char_set(wk, 2, 0x24);
+            break;
+        case 2:
+            if (wk->timer2 != 0) {
+                wk->step = 4;
+                wk->timer2 -= 1;
+                pl_char_set(wk, 2, 0x25);
+            } else {
+                wk->step += 1;
+                pl_char_set(wk, 2, 0x24);
+            }
+            break;
+        }
+    }
+    catch_hosei0(wk);
+}
 
 void pl24_sp68();
 void pl24_sp68(PLW *wk) {

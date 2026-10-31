@@ -1030,7 +1030,33 @@ void pl0b_sp8(PLW *wk) {
     pl0b_sp8_tbl__799[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_sp80);
+void pl0b_sp80(PLW *wk);
+void pl0b_sp80(PLW *wk) {
+    u8 temp_v1;
+
+    wk->step += 1;
+    super_add(wk, 4);
+    temp_v1 = wk->unk_142;
+
+    switch (temp_v1) {
+    case 0:
+        wk->vel_x = 0x48000;
+        break;
+    case 1:
+        wk->vel_x = 0x60000;
+        break;
+    case 2:
+        wk->vel_x = 0x78000;
+        break;
+    }
+
+    wk->acc_x = 0;
+    wk->vel_y = -0x50000;
+    wk->acc_y = 0;
+    rate_x_dir(wk);
+    pl_rate_add(wk);
+    pl_char_set(wk, 2, wk->unk_142 + 0x52);
+}
 
 void pl0b_sp81();
 void pl0b_sp81(PLW *wk) {

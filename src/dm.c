@@ -272,7 +272,32 @@ void hit_checker(PLW *p1, PLW *p2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", gp_at_checker);
+M2C_UNK fko_mark_add(PLW *, ATKBOX *, s32);
+s32 gp_at_sub(PLW *, ATKBOX *);
+s32 gp_dm_sub(PLW *, ATKBOX *, PLW *);
+s32 gp_fko_sub(PLW *, ATKBOX *);
+void gp_at_checker(PLW *atk, PLW *def, s8 *keep) {
+    s8 temp_a0;
+
+    if (def->unk_250 == 0) {
+        if (def->unk_144 >= 0) {
+            judge_mark_add(atk, gp_at_sub(atk, def->hit_atk));
+        } else if (def->unk_1F7 == 1) {
+            def->unk_1F7 = 2;
+            fko_mark_add(atk, def->hit_atk, gp_fko_sub(atk, def->hit_atk));
+        }
+        temp_a0 = def->unk_005;
+        if ((temp_a0 == 1) || (temp_a0 == 3)) {
+            if (atk->unk_005 == 2) {
+                if (((u8) def->unk_190[2] != 0) && (def->unk_184 == 1)) {
+                    judge_mark_add(def, gp_dm_sub(atk, def->hit_atk, def));
+                }
+            } else {
+                judge_mark_add(def, gp_dm_sub(atk, def->hit_atk, def));
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", gp_at_sub);
 
@@ -375,7 +400,23 @@ void hit_mark_sub(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm", shl_slow_ck);
 
-INCLUDE_ASM("asm/nonmatchings/dm", hit_flag_set);
+void hit_flag_set(PLW *atk, PLW *def) {
+    ATKBOX *temp_s1;
+    PLW *temp_s0;
+
+    temp_s1 = def->hit_atk;
+    temp_s0 = atk->owner;
+    if (def->unk_187 == -1) {
+        atk->unk_153 = -1;
+        if (at_shl_ck(atk) == 1) {
+            if (temp_s1->kind == 2) {
+                temp_s0->unk_194 = -2;
+            } else {
+                temp_s0->unk_194 = -1;
+            }
+        }
+    }
+}
 
 /* Unguardable hit (frame attr out of 0..3, or defender +0x1A2/+0x1A1). */
 void no_guard_sub(PLW *atk, PLW *def) {

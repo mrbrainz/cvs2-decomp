@@ -1250,7 +1250,30 @@ block_12:
     wk->acc_x = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp81);
+void pl10_sp81(PLW *wk);
+void pl10_sp81(PLW *wk) {
+    s8 temp_a0;
+
+    pl_char_move(wk);
+    temp_a0 = wk->frm_02;
+    if (temp_a0 != 0) {
+        if (wk->dir != 0) {
+            wk->pos_x += (s8) temp_a0;
+        } else {
+            wk->pos_x = wk->pos_x - (s8) temp_a0;
+        }
+        wk->frm_02 = 0;
+    }
+    if (wk->frm_03 == 2) {
+        wk->frm_03 = 1;
+        wk->unk_157 = 1;
+        ef_jmp_set(wk);
+        pl_jump_sd(wk);
+    }
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+    }
+}
 
 void pl10_sp82();
 void pl10_sp82(PLW *wk) {

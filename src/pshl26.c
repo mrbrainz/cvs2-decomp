@@ -197,7 +197,36 @@ void pshl26_02_die(PLW *wk) {
     pshl26_02_die_tbl__261[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_02_die0);
+void pshl26_02_die0(PLW *wk);
+void pshl26_02_die0(PLW *wk) {
+    PLW *temp_a2;
+    PLW *temp_a3;
+    s32 *temp_t0;
+
+    temp_a2 = wk->owner;
+    temp_a3 = temp_a2->opp;
+    wk->unk_002 = 0;
+    wk->unk_005 += 1;
+    wk->timer = 1;
+    temp_t0 = (s32 *)((u8 *)temp_a2 + 0x3C0);
+    if (wk->unk_14F[2] != 0) {
+        temp_a3->unk_1D6 -= 1;
+        if (temp_a3->shell == wk) {
+            temp_a3->shell = 0;
+        }
+    } else {
+        temp_a2->unk_1D6 -= 1;
+        temp_a2->shell = 0;
+    }
+    if (wk == temp_a2->link) {
+        temp_a2->link = 0;
+    }
+    if (wk->unk_020 == 2) {
+        temp_t0[0] = 0;
+        return;
+    }
+    temp_t0[1] = 0;
+}
 
 void pshl26_02_die1();
 void pshl26_02_die1(PLW *wk) {

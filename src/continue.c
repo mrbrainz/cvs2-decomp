@@ -16,7 +16,24 @@ s32 ContinueMainMove(void) {
     return GameTransSet((void *)draw_dm00);
 }
 
-INCLUDE_ASM("asm/nonmatchings/continue", continue_init);
+M2C_UNK continue_set00(s8);
+void continue_init(void);
+void continue_init(void) {
+    s8 temp_a0;
+
+    if (LoadBusyCheck() == 0) {
+        if (Sys->unk_03B[0xD5] == 0) {
+            Sys->unk_000[3] = Sys->unk_000[3] + 1;
+        } else {
+            Sys->unk_000[3] = 2;
+        }
+        Sys->unk_000[0x2E] = 0;
+        temp_a0 = Sys->unk_000[3];
+        if (temp_a0 != 2) {
+            continue_set00(temp_a0);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/continue", continue_load);
 

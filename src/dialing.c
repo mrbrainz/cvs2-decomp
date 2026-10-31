@@ -73,7 +73,51 @@ void dialing_60(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dialing", dialing_70);
+s32 disconnect(u8);
+extern s8 COM_R_No_Disconnect;
+extern s16 Vs_Cnt_0;
+extern s8 PPP_ErrorStatus;
+extern s32 Connect_cansel_ctr;
+void dialing_70(void);
+void dialing_70(void) {
+    switch (COM_R_No_2) {
+    case 0:
+        COM_R_No_2 += 1;
+        COM_R_No_Disconnect = 0;
+        break;
+    case 1:
+        if (disconnect(COM_R_No_2) != 0) {
+            u32 temp = COM_R_No_2;
+            Vs_Cnt_0 = 0x12C;
+            temp += 1;
+            COM_R_No_2 = temp;
+block_15:;
+        }
+        break;
+    case 2:
+        if (tk_sw_new_ck(0x8000) != 0) {
+            Connect_cansel_ctr += 1;
+        } else {
+            Connect_cansel_ctr = 0;
+        }
+        if (Connect_cansel_ctr > 0x3C) {
+            COM_R_No_0 = 5;
+            COM_R_No_1 = 0;
+            Vs_Cnt_0 = 0;
+            sdStreamStopN();
+            PPP_ErrorStatus = -0x13;
+            break;
+        }
+        Vs_Cnt_0 -= 1;
+        if (Vs_Cnt_0 < 0) {
+            COM_R_No_1 = 1;
+            COM_R_No_2 = 2;
+            Vs_Cnt_0 = 0;
+            goto block_15;
+        }
+        break;
+    }
+}
 
 extern s32 (*dial_jmp_tbl__186[])(void);
 
@@ -98,7 +142,6 @@ extern s8 COM_R_No_3;
 extern s8 COM_R_No_Disconnect;
 extern s16 Vs_Cnt_0;
 extern u8 COM_R_No_0;
-s32 disconnect(u8);
 M2C_UNK sock_close(s32);
 extern s8 COM_RET;
 extern s8 PPP_ErrorStatus;

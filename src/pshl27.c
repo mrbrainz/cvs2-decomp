@@ -104,7 +104,29 @@ void pshl27_00_03(PLW *wk) {
     pshl27_00_03_tbl__146[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_030);
+void pshl27_00_030(PLW *wk);
+void pshl27_00_030(PLW *wk) {
+    wk->step += 1;
+    wk->unk_000 = 1;
+    wk->unk_14C = 0;
+    wk->unk_153 = 0;
+    switch (wk->unk_142) {
+    case 0:
+        wk->timer = 0x10;
+        break;
+    case 1:
+        wk->timer = 0x20;
+        break;
+    case 2:
+        wk->timer = 0x30;
+        break;
+    }
+    wk->vel_x = 0x60000;
+    if (wk->dir == 0) {
+        wk->vel_x = -wk->vel_x;
+    }
+    pshl27_char_set(wk, 0xA);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_031);
 
@@ -385,7 +407,36 @@ void pshl27_00_06(PLW *wk) {
     pshl27_00_06_tbl__338[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_060);
+void pshl27_00_060(PLW *wk);
+void pshl27_00_060(PLW *wk) {
+    u8 temp_v1;
+    PLW *owner = wk->owner;
+
+    wk->step += 1;
+    wk->unk_000 = 2;
+    wk->unk_14C = 0;
+    wk->unk_153 = 0;
+    temp_v1 = wk->unk_142;
+    switch (temp_v1) {
+    case 0:
+        wk->timer = 0x20;
+        wk->timer2 = 3;
+        break;
+    case 1:
+        wk->timer = 0x20;
+        wk->timer2 = 5;
+        break;
+    case 2:
+        wk->timer = 0x20;
+        wk->timer2 = 7;
+        break;
+    }
+    wk->vel_x = 0x40000;
+    if (owner->dir == 0) {
+        wk->vel_x = -wk->vel_x;
+    }
+    pshl27_char_set(wk, wk->unk_142 + 0x1A);
+}
 
 void pshl27_00_061();
 void pshl27_00_061(PLW *wk) {

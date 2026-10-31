@@ -126,7 +126,30 @@ INCLUDE_ASM("asm/nonmatchings/tk_306FE0", font_disp_type1);
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", cm_1line_icon);
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", icon_disp_type1);
+s32 icon_disp_type1(void *arg0);
+s32 icon_disp_type1(void *arg0) {
+    s16 temp_v0;
+    s8 temp_v1;
+
+    temp_v1 = M2C_FIELD(arg0, s8 *, 5);
+    switch (temp_v1) {
+    case 0:
+        ((struct { s8 p[0x1e]; s16 v; } *)arg0)->v = 0x3C;
+        ((struct { s8 p[5]; s8 v; } *)arg0)->v =
+            (s8) (((struct { s8 p[5]; s8 v; } *)arg0)->v + 1);
+        ((struct { s8 p[0x20]; s8 v; } *)arg0)->v = 0;
+        /* fallthrough */
+    case 1:
+        temp_v0 = M2C_FIELD(arg0, s16 *, 0x1E) - 1;
+        M2C_FIELD(arg0, s16 *, 0x1E) = temp_v0;
+        if ((s16) temp_v0 <= 0) {
+            M2C_FIELD(arg0, s8 *, 0x20) = (s8) (M2C_FIELD(arg0, s8 *, 0x20) ^ 1);
+            ((struct { s8 p[0x1e]; s16 v; } *)arg0)->v = 0x3C;
+        }
+        break;
+    }
+    return M2C_FIELD(arg0, s8 *, 0x20) * 2;
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", cm_1line_kabe);
 

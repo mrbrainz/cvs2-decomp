@@ -744,7 +744,62 @@ void pl17_sp00(PLW *wk) {
     pl_char_set(wk, 2, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_sp01);
+void pl17_sp01(PLW *wk);
+void pl17_sp01(PLW *wk) {
+    s16 temp_v1_2;
+    u16 temp_s0;
+    u8 temp_v1;
+
+    temp_s0 = wk->lever_act;
+    pl_char_move(wk);
+    if (wk->frm_03 == 0) {
+        if (wk->lever_trg & 0x70) {
+            if (wk->unk_549 == 0) {
+                wk->step = 3;
+                pl_char_set(wk, 2, wk->unk_142 + 4);
+                return;
+            }
+        }
+        wk->unk_1B4[1] = 0;
+        wk->unk_1AF = 1;
+        temp_v1 = wk->unk_142;
+        switch (temp_v1) {
+        case 0:
+            if (!(temp_s0 & 0xFFFF & 0x100)) {
+                wk->step = 2;
+block_15:;
+            }
+            break;
+        case 1:
+            if (!(temp_s0 & 0xFFFF & 0x200)) {
+                wk->step = 2;
+                goto block_15;
+            }
+            break;
+        case 2:
+            if (!(temp_s0 & 0xFFFF & 0x400)) {
+                wk->step = 2;
+                goto block_15;
+            }
+            break;
+        }
+        temp_v1_2 = wk->timer - 1;
+        wk->timer = temp_v1_2;
+        if ((s16) temp_v1_2 <= 0) {
+            wk->step = 2;
+        }
+        wk->timer2 += 1;
+        if (wk->timer2 == 0xC) {
+            CpSnd_pl_vo_Req(wk, 0x19);
+        }
+        if (wk->timer2 == 0x78) {
+            CpSnd_pl_vo_Req(wk, 0x1A);
+        }
+        if (wk->timer2 == 0xF0) {
+            CpSnd_pl_vo_Req(wk, 0x1B);
+        }
+    }
+}
 
 void pl17_sp02();
 void pl17_sp02(PLW *wk) {

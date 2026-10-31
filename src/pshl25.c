@@ -316,7 +316,29 @@ void pshl25_03_mov(PLW *wk) {
     pshl25_03_mov_tbl__289[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_03_00);
+extern s32 scroll_work[];
+void pshl25_03_00(PLW *wk);
+void pshl25_03_00(PLW *wk) {
+    PLW *temp_a1;
+    s16 temp_v1;
+
+    temp_a1 = wk->owner;
+    temp_v1 = wk->timer - 1;
+    wk->timer = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        wk->step += 1;
+        wk->timer = 0;
+        wk->unk_153 = 0;
+        shell_char_move(wk);
+        return;
+    }
+    wk->pos_fx_x = scroll_work[0x1];
+    if (temp_a1->dir == 0) {
+        wk->pos_fx_x -= (wk->timer << 0x14) + 0x900000;
+    } else {
+        wk->pos_fx_x += (wk->timer << 0x14) + 0x900000;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_03_01);
 

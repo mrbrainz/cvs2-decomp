@@ -1703,9 +1703,59 @@ void em_move13(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_move15);
+void em_move15(PLW *wk);
+void em_move15(PLW *wk) {
+    struct { s8 p[0x4aa]; s16 v; } *fa_wk_4AA;
+    fa_wk_4AA = (void *)wk;
+    if (em_yoke_ck() != 0) {
+        em_yoke_set(wk);
+        return;
+    }
+    if (wk->unk_006 == 0) {
+        em_move_exit(wk);
+        return;
+    }
+    fa_wk_4AA->v = (s16) (fa_wk_4AA->v - 1);
+    if (fa_wk_4AA->v <= 0) {
+        fa_wk_4AA->v = 0;
+        em_move_exit(wk);
+        return;
+    }
+    if (wk->unk_202 <= (s32) (u16) wk->unk_49A) {
+        em_move_exit(wk);
+        return;
+    }
+    if (walk_stop_check(wk) != 0) {
+        em_move_exit();
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_move16);
+void em_move16(PLW *wk);
+void em_move16(PLW *wk) {
+    struct { s8 p[0x4aa]; s16 v; } *fa_wk_4AA;
+    fa_wk_4AA = (void *)wk;
+    if (em_yoke_ck() != 0) {
+        em_yoke_set(wk);
+        return;
+    }
+    if (wk->unk_006 == 0) {
+        em_move_exit(wk);
+        return;
+    }
+    fa_wk_4AA->v = (s16) (fa_wk_4AA->v - 1);
+    if (fa_wk_4AA->v <= 0) {
+        fa_wk_4AA->v = 0;
+        em_move_exit(wk);
+        return;
+    }
+    if (wk->unk_202 > (s32) (u16) wk->unk_49A) {
+        em_move_exit(wk);
+        return;
+    }
+    if (walk_stop_check(wk) != 0) {
+        em_move_exit();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_move17);
 
@@ -1718,7 +1768,40 @@ void em_move18(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_move19);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_move1a);
+void em_move1a(PLW *wk);
+void em_move1a(PLW *wk) {
+    s8 temp_a1;
+
+    if (em_yoke_ck() != 0) {
+        em_yoke_set(wk);
+        wk->lever_act = 0;
+        goto block_13;
+    }
+    if (wk->unk_006 == 0) {
+        em_move_exit(wk);
+        wk->lever_act = 0;
+        goto block_13;
+    }
+    if (wk->unk_202 <= (s32)(u16)wk->unk_49A) {
+        em_move_exit(wk);
+        wk->lever_act = 0;
+        goto block_13;
+    }
+    temp_a1 = wk->unk_022;
+    if (temp_a1 == 0) {
+        if ((u8)wk->unk_1DE[2] != 2) {
+            goto block_9;
+        }
+        goto block_12;
+    }
+block_9:
+    if ((temp_a1 == 1) && ((u8)wk->unk_1DE[2] == 1)) {
+block_12:
+        em_move_exit(wk, temp_a1);
+        wk->lever_act = 0;
+block_13:;
+    }
+}
 
 void em_move2();
 void em_move2(PLW *wk) {

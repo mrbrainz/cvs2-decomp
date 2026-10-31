@@ -183,7 +183,28 @@ INCLUDE_ASM("asm/nonmatchings/key", roma_ck);
 
 INCLUDE_ASM("asm/nonmatchings/key", han2zen2);
 
-INCLUDE_ASM("asm/nonmatchings/key", kata_kouho_set);
+s32 apiask_21_NextKouho(u8 *, u8 *);
+M2C_UNK apiask_37_FirstHenkanToKata(u8 *, u8 *);
+extern u8 kouho[];
+extern u8 kouzoku[];
+s32 strcmp(u8 *, s32 *);
+s32 kata_kouho_set(void);
+s32 kata_kouho_set(void) {
+    s32 sp10[32];
+    s32 temp_v0;
+
+    strcpy(sp10, (s32) kouho);
+    apiask_37_FirstHenkanToKata(kouho, kouzoku);
+loop_1:
+    M2C_FIELD(kb, s32 *, 0x58) = apiask_21_NextKouho(kouho, kouzoku);
+    temp_v0 = strcmp(kouho, sp10);
+    if (temp_v0 != 0) {
+        if (M2C_FIELD(kb, s32 *, 0x58) != 0) {
+            goto loop_1;
+        }
+    }
+    return temp_v0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", cmd_mode_chg);
 
@@ -306,7 +327,7 @@ INCLUDE_ASM("asm/nonmatchings/key", cmd_henkan);
 extern u8 kouho[];
 extern u8 kouzoku[];
 M2C_UNK apiask_38_FirstHenkanToHira(u8 *, u8 *);
-M2C_UNK kata_kouho_set();
+s32 kata_kouho_set(void);
 void cmd_muhenkan();
 void cmd_muhenkan(void) {
     if (M2C_FIELD(kb, s32 *, 0x5C) > 1) {
@@ -427,7 +448,6 @@ INCLUDE_ASM("asm/nonmatchings/key", key_backspace);
 
 extern u8 kouho[];
 extern u8 kouzoku[];
-s32 apiask_21_NextKouho(u8 *, u8 *);
 void key_space();
 void key_space(s32 arg0) {
     if (M2C_FIELD(kb, u8 *, 0x4C) == 0) {
@@ -544,8 +564,7 @@ void key_f6(void) {
     }
 }
 
-M2C_UNK apiask_37_FirstHenkanToKata(u8 *, u8 *);
-M2C_UNK kata_kouho_set();
+s32 kata_kouho_set(void);
 void key_f7();
 void key_f7(void) {
     s32 var_v0;

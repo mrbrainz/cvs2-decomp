@@ -78,7 +78,33 @@ void dm20_wait(void) {
     CpSnd_stream_play(0x1E);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_move);
+extern u8 dm20_cam_tbl[];
+void dm20_move(PLW *wk);
+void dm20_move(PLW *wk) {
+    s32 uninit_a0;
+    SYS *var_a0;
+    s16 temp_v1;
+
+    var_a0 = Sys;
+    temp_v1 = M2C_FIELD(var_a0, s16 *, 0x10) - 1;
+    M2C_FIELD(var_a0, s16 *, 0x10) = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        M2C_FIELD(Sys, s16 *, 0x12) = (s16) (M2C_FIELD(Sys, s16 *, 0x12) + 1);
+        M2C_FIELD(Sys, s16 *, 0x10) = *((s16 *) (dm20_cam_tbl + (M2C_FIELD(Sys, s16 *, 0x12) * 8)));
+        if (((s8 (*)[8]) &dm20_cam_tbl[6])[M2C_FIELD(Sys, s16 *, 0x12)][0] == 1) {
+            screen_fade_set(-1, 0x28, 6);
+        }
+        var_a0 = (SYS *) M2C_FIELD(Sys, s16 *, 0x10);
+        if (var_a0 == (SYS *)-1) {
+            Sys->unk_000[7] += 1;
+            return;
+        }
+        goto block_5;
+    }
+block_5:
+    dm20_cam_move();
+    dm20_mes_move();
+}
 
 void dm20_fwait();
 void dm20_fwait(PLW *wk) {

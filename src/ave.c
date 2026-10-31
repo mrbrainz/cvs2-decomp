@@ -116,7 +116,30 @@ s64 Ave_PppFinish(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ave", Ave_PppStatus);
 
-INCLUDE_ASM("asm/nonmatchings/ave", Ave_DnsInit);
+M2C_UNK Ave_SifCallRpc(M2C_UNK, M2C_UNK, M2C_UNK);
+s16 Ave_DnsInit(s32 arg0, s32 arg1, s32 arg2);
+s16 Ave_DnsInit(s32 arg0, s32 arg1, s32 arg2) {
+    struct { s8 p[0x100]; s32 v; } *fa_temp_s0_100;
+    struct { s8 p[0x104]; s32 v; } *fa_temp_s0_104;
+    u8 *temp_s0;
+    u32 buffer;
+
+    buffer = (u32)SifRPCBuffer;
+    buffer += 0x1C;
+    temp_s0 = (u8 *)buffer;
+
+    fa_temp_s0_104 = (void *)temp_s0;
+    fa_temp_s0_100 = (void *)temp_s0;
+    if (arg0 != 0) {
+        strcpy((s32 *)temp_s0, arg0);
+    } else {
+        *temp_s0 = 0;
+    }
+    fa_temp_s0_100->v = arg1;
+    fa_temp_s0_104->v = arg2;
+    Ave_SifCallRpc(0x38, 0x128, 0x20);
+    return M2C_FIELD(SifRPCBuffer, s16 *, 0x18);
+}
 
 extern u8 SifRPCBuffer[];
 s16 Ave_DnsDisp();
@@ -125,7 +148,6 @@ s16 Ave_DnsDisp(void) {
     return M2C_FIELD(SifRPCBuffer, s16 *, 0x18);
 }
 
-M2C_UNK Ave_SifCallRpc(M2C_UNK, M2C_UNK, M2C_UNK);
 M2C_UNK strncpy(void *, s32, M2C_UNK);
 extern u8 SifRPCBuffer[];
 s16 Ave_DnsGetTicket();

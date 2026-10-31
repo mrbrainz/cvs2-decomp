@@ -844,7 +844,34 @@ void pl15_sp72(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl15", pl15_sp73);
+extern M2C_UNK pl15_sp73_tbl;
+void pl15_sp73(PLW *wk);
+void pl15_sp73(PLW *wk) {
+    u8 temp_v1;
+
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        temp_v1 = wk->unk_142;
+        switch (temp_v1) {
+        case 0:
+            wk->vel_x = 0x80000;
+            break;
+        case 1:
+            wk->vel_x = 0x9C000;
+            break;
+        case 2:
+            wk->vel_x = 0xB8000;
+            break;
+        }
+        wk->acc_x = -0x3000;
+        rate_x_dir(wk);
+        wk->timer = ((s16 *)&pl15_sp73_tbl)[wk->unk_142];
+        wk->vel_y = 0;
+        wk->acc_y = -0x1800;
+        ef_smoke_attack_set(wk, 0x10);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl15", pl15_sp74);
 

@@ -973,7 +973,29 @@ void nage_koshu(PLW *wk) {
     nage_koshu_tbl__816[(u8) wk->unk_3C2[0]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl02", koshu_mv00);
+void koshu_mv00(PLW *wk);
+void koshu_mv00(PLW *wk) {
+    s8 temp_a0;
+
+    pl_char_move(wk);
+    temp_a0 = wk->frm_02;
+    if (temp_a0 != 0) {
+        if (wk->dir == 0) {
+            wk->pos_x += (s8) temp_a0;
+        } else {
+            wk->pos_x = wk->pos_x - (s8) temp_a0;
+        }
+        wk->frm_02 = 0;
+    }
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        wk->unk_1EE[7] = 1;
+        catch_out(wk, 0x51);
+    }
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+    }
+}
 
 extern void (*nage_ryusei_tbl__835[2])();
 void nage_ryusei();
@@ -999,7 +1021,27 @@ void ryusei_mv00(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl02", ryusei_mv01);
+void ryusei_mv01(PLW *wk);
+void ryusei_mv01(PLW *wk) {
+    s8 temp_a0;
+
+    pl_char_move(wk);
+    if (wk->unk_15E != 0) {
+        catch_out(wk, 0x53);
+    }
+    temp_a0 = wk->frm_02;
+    if (temp_a0 != 0) {
+        if (wk->dir == 0) {
+            wk->pos_x += (s8) temp_a0;
+        } else {
+            wk->pos_x = wk->pos_x - (s8) temp_a0;
+        }
+        wk->frm_02 = 0;
+    }
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+    }
+}
 
 extern void (*nage_gyaku_tbl__864[2])();
 void nage_gyaku(PLW *wk);

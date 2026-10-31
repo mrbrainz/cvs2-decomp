@@ -2,7 +2,22 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/rank", get_2d_pan);
+s32 fptosi(f32);
+extern f32 cam_w[];
+s32 get_2d_pan(void *arg0);
+s32 get_2d_pan(void *arg0) {
+    s32 var_v1;
+
+    var_v1 = (s16) fptosi((f32) M2C_FIELD(arg0, s16 *, 0x3E) -
+                          (((384.0f * cam_w[0]) / 640.0f) - 192.0f));
+    if (var_v1 < 0) {
+        var_v1 = 0;
+    }
+    if ((s16) var_v1 > 0x17F) {
+        var_v1 = 0x17F;
+    }
+    return var_v1 & 0xFFFF;
+}
 
 INCLUDE_ASM("asm/nonmatchings/rank", get_2d_pan2);
 

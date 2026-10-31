@@ -712,7 +712,50 @@ void pl2c_sp10(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 3);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_sp11);
+void pl2c_sp11(PLW *wk);
+void pl2c_sp11(PLW *wk) {
+    s8 temp_v1;
+    u8 temp_a0;
+
+    pl_char_move(wk);
+    temp_v1 = wk->frm_02;
+    if (temp_v1 != 0) {
+        if ((s8) temp_v1 == 1) {
+            wk->vel_x = 0x60000;
+        } else {
+            wk->vel_x = 0x1A0000;
+        }
+        wk->frm_02 = 0;
+        pl_rate_dir_x(wk);
+    }
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        wk->acc_x = 0;
+        temp_a0 = wk->unk_142;
+        switch (temp_a0) {
+        case 0:
+            wk->vel_x = 0x50000;
+            wk->vel_y = 0x20000;
+            wk->acc_y = -0x3000;
+block_16:
+            break;
+        case 1:
+            wk->vel_x = 0x70000;
+            wk->vel_y = 0x20000;
+            wk->acc_y = -0x2800;
+            goto block_16;
+        case 2:
+            wk->vel_x = 0x90000;
+            wk->vel_y = 0x20000;
+            wk->acc_y = -0x2400;
+            goto block_16;
+        }
+        if (wk->dir == 0) {
+            wk->vel_x = -wk->vel_x;
+        }
+    }
+}
 
 void pl2c_sp12();
 void pl2c_sp12(PLW *wk) {

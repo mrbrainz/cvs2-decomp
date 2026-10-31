@@ -124,4 +124,19 @@ INCLUDE_ASM("asm/nonmatchings/kh", disp_kouho);
 
 INCLUDE_ASM("asm/nonmatchings/kh", kouho_set_num);
 
-INCLUDE_ASM("asm/nonmatchings/kh", kouho_makedisp);
+s32 jiritu_makedisp(void *, s32);
+s32 roman_makedisp(s32, s32, s32, M2C_UNK);
+s32 kouho_makedisp(s32 arg0, s32 arg1, void *arg2, s32 arg3);
+s32 kouho_makedisp(s32 arg0, s32 arg1, void *arg2, s32 arg3) {
+    s32 temp_v0;
+    u8 temp_v1;
+
+    if ((arg2 == 0) || (M2C_FIELD(arg2, u8 *, 0) & 0x80)) {
+        return roman_makedisp(arg0, arg1, arg3, 0);
+    }
+    temp_v0 = jiritu_makedisp(arg2, arg3);
+    temp_v1 = M2C_FIELD(arg2, u8 *, 6);
+    arg3 += temp_v0 * 2;
+    temp_v0 += roman_makedisp(arg0 + temp_v1, arg1 - temp_v1, arg3, 0);
+    return temp_v0;
+}

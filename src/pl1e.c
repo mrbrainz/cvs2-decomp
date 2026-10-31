@@ -1246,7 +1246,44 @@ void nage_chiten(PLW *wk) {
     nage_chiten_tbl__1047[wk->unk_3CA[3]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", chiten_mv00);
+void chiten_mv00(PLW *wk);
+void chiten_mv00(PLW *wk) {
+    s64 temp_v1;
+    s8 temp_v0;
+    s8 temp_v1_2;
+
+    temp_v0 = wk->frm_02;
+    if (temp_v0 != 0) {
+        temp_v1 = temp_v0;
+        switch (temp_v1) {
+        case 42:
+            ef_phit_set(wk, -0x47, 0x37);
+            break;
+        case 43:
+            ef_phit_set(wk, -0x66, 0x38);
+            break;
+        case 44:
+            ef_phit_set(wk, -0x12, 2);
+            break;
+        }
+        catch_dm_calc(wk, (s32) wk->frm_02);
+        wk->frm_02 = 0;
+    }
+    temp_v1_2 = wk->frm_03;
+    if (temp_v1_2 & 1) {
+        wk->frm_03 = temp_v1_2 & ~1;
+        wk->unk_3CA[3] += 1;
+        catch_out(wk, 0x2D);
+        wk->vel_x = 0x18000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x60000;
+        wk->acc_y = -0x5000;
+        if (wk->dir != 0) {
+            wk->vel_x = -wk->vel_x;
+        }
+    }
+    pl_char_move(wk);
+}
 
 void chiten_mv01();
 void chiten_mv01(PLW *wk) {

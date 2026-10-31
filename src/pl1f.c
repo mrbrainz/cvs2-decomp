@@ -904,9 +904,33 @@ void pl1f_sp71(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp72);
 
-INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp73);
-
 M2C_UNK pl_rate_add_y();
+void pl1f_sp73(PLW *wk);
+void pl1f_sp73(PLW *wk) {
+    if (wk->vel_x < 0) {
+        wk->step += 1;
+    } else {
+        if (wk->frm_03 == 0) {
+            if (wk->unk_157 == 0) {
+                wk->unk_157 = 1;
+                ef_jmp_set(wk);
+            }
+            pl_rate_add_y(wk);
+        }
+        if (wk->dir == 0) {
+            wk->pos_fx_x -= wk->vel_x;
+        } else {
+            wk->pos_fx_x += wk->vel_x;
+        }
+        wk->vel_x += wk->acc_x;
+    }
+    pl_char_move(wk);
+    if (wk->frm_02 == 2) {
+        wk->frm_02 = 0;
+        pls1f_set(wk, 4);
+    }
+}
+
 void pl1f_sp74();
 void pl1f_sp74(PLW *wk) {
     pl_rate_add_y();

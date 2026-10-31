@@ -27,7 +27,46 @@ s32 Dm20_01_set(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_init);
+void dm20_01_mes_init();
+M2C_UNK dm20_01_cam_init();
+void dm20_01_init(void);
+void dm20_01_init(void) {
+    if (M2C_FIELD(Sys, s8 *, 0x177) != 0) {
+        Sys->unk_000[7] = 0;
+        return;
+    }
+    Sys->unk_000[7] += 1;
+    M2C_FIELD(Sys, s16 *, 0x14) = 0;
+    M2C_FIELD(Sys, s16 *, 0x12) = 0;
+    M2C_FIELD(Sys, s16 *, 0x10) = 0;
+    M2C_FIELD(Sys, s16 *, 0xE) = 0;
+    M2C_FIELD(Sys, s16 *, 0xA) = 0;
+    M2C_FIELD(Sys, s16 *, 0xC) = 0;
+    if (Sys->unk_03B[0xCD] != 0) {
+        M2C_FIELD(Sys, s16 *, 0xE) = 0;
+    } else {
+        M2C_FIELD(Sys, s16 *, 0xE) = 1;
+    }
+    Palette_Init();
+    Texture_Init();
+    Work_init_all();
+    LoadReqKill();
+    camera_init(0);
+    bg_set(0);
+    fog_init(3);
+    light_set(0);
+    dm20_01_cam_init();
+    dm20_01_mes_init();
+    ending_sl_vo_work_init();
+    load(0x17);
+    load_demo_message();
+    sdDemoVoiceLoadN(0);
+    if (Sys->unk_03B[0x1E] != 0) {
+        load_req(6);
+        load_req(0);
+        load_req_player_face(1 << (1 - Sys->unk_03B[0xD6]));
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_wait);
 
@@ -61,7 +100,6 @@ INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_cam_init);
 INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_cam_move);
 
 extern u8 dm20_01_mes_tbl[];
-void dm20_01_mes_init();
 void dm20_01_mes_init(PLW *wk) {
     s32 var_v0;
 

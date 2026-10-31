@@ -36,7 +36,40 @@ INCLUDE_ASM("asm/nonmatchings/pit02", pit02_mv04);
 
 INCLUDE_ASM("asm/nonmatchings/pit02", pit02_mv05);
 
-INCLUDE_ASM("asm/nonmatchings/pit02", pit02_mv06);
+void pit02_mv06(void *arg0);
+void pit02_mv06(void *arg0) {
+    s16 temp_v1_2;
+    s8 temp_v1;
+
+    temp_v1 = M2C_FIELD(arg0, s8 *, 4);
+    switch (temp_v1) {
+    case 0:
+        if (efct_req_flag != 0) {
+            M2C_FIELD(arg0, s8 *, 0x20) = (s8) efct_req_type;
+            ((struct { s8 p[0x4]; s8 v; } *)arg0)->v =
+                (s8) (((struct { s8 p[0x4]; s8 v; } *)arg0)->v + 1);
+            ((struct { s8 p[0x2]; s8 v; } *)arg0)->v = 1;
+            M2C_FIELD(arg0, s16 *, 0x88) = (s16) ((M2C_FIELD(arg0, s8 *, 0x20) * 2) + 0x22);
+            M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+            ((struct { s8 p[0x1c]; s16 v; } *)arg0)->v = 8;
+            ((struct { s8 p[0x54]; s32 v; } *)arg0)->v = 0x3D4CCCCD;
+            return;
+        }
+        return;
+    case 1:
+        if (efct_req_type != M2C_FIELD(arg0, s8 *, 0x20)) {
+            ((struct { s8 p[0x4]; s8 v; } *)arg0)->v = 0;
+            ((struct { s8 p[0x2]; s8 v; } *)arg0)->v = 0;
+        }
+        temp_v1_2 = M2C_FIELD(arg0, s16 *, 0x1C) - 1;
+        M2C_FIELD(arg0, s16 *, 0x1C) = temp_v1_2;
+        if ((s16) temp_v1_2 < 0) {
+            ((struct { s8 p[0x4]; s8 v; } *)arg0)->v = 0;
+            ((struct { s8 p[0x2]; s8 v; } *)arg0)->v = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pit02", pit02_mv07);
 

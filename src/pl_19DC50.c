@@ -15,7 +15,43 @@ void com_load_set(s32 arg0) {
     com_load_flag[USER_PL_ID] = (s8) arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_19DC50", ret_lobby_init);
+extern s8 dcon_tk_w[];
+extern s8 kbd_act_flag;
+M2C_UNK Set_DirectModemError(M2C_UNK);
+M2C_UNK modem_connect_init();
+extern u8 shutdown_flag;
+void ret_lobby_init(PLW *wk);
+void ret_lobby_init(PLW *wk) {
+    sdStreamStopN();
+    sdAllSoundOffN();
+    Dcon_Work_Init();
+    modem_connect_init();
+    Sys->unk_030 = -0x80;
+    Sys->unk_000[0] = 3;
+    Sys->unk_000[1] = 7;
+    Sys->unk_000[3] = 2;
+    Sys->unk_000[4] = 2;
+    Sys->unk_000[5] = 0;
+    Sys->unk_000[6] = 0;
+    Sys->unk_000[7] = 0;
+    M2C_FIELD(Sys, s16 *, 8) = 0;
+    M2C_FIELD(Sys, s16 *, 0xA) = 0;
+    M2C_FIELD(Sys, s16 *, 0xC) = 0;
+    M2C_FIELD(Sys, s16 *, 0xE) = 0;
+    dcon_tk_w[0x0] = 0;
+    dcon_tk_w[0x1] = 5;
+    dcon_tk_w[0x2] = 3;
+    dcon_tk_w[0x3] = 1;
+    dcon_tk_w[0x4] = 0;
+    dcon_tk_w[0x5] = 0;
+    kbd_act_flag = 0;
+    if (shutdown_flag != 0) {
+        Replay_record_stop();
+        net_char_load(0);
+        dcon_tk_w[0x4] = 3;
+        Set_DirectModemError(0x2B);
+    }
+}
 
 void pl_over_main();
 void PlOverMove();

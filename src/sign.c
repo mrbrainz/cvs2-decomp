@@ -53,7 +53,18 @@ INCLUDE_ASM("asm/nonmatchings/sign", SignBoardErase);
 
 INCLUDE_ASM("asm/nonmatchings/sign", push_q);
 
-INCLUDE_ASM("asm/nonmatchings/sign", pull_q);
+void pull_q(void *arg0, void *arg1);
+void pull_q(void *arg0, void *arg1) {
+    u8 temp_a2;
+    u8 *temp_a3;
+
+    temp_a3 = (u8 *)arg0 + 0xA0;
+    M2C_FIELD(arg1, s8 *, 0x24) = (s8) M2C_FIELD((temp_a3 + M2C_FIELD(arg0, u8 *, 0xFC)), s8 *, 0xC);
+    temp_a2 = M2C_FIELD(arg0, u8 *, 0xFC);
+    M2C_FIELD(arg0, u8 *, 0xFC) = (u8) (temp_a2 + 1);
+    M2C_FIELD(arg1, s32 *, 0x90) = (s32) M2C_FIELD((temp_a3 + (temp_a2 * 4)), s32 *, 0x1C);
+    M2C_FIELD(arg0, u8 *, 0xFC) &= 0xF;
+}
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_control);
 
