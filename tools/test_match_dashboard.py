@@ -666,6 +666,18 @@ console.log(JSON.stringify([ladderSummary({tiers,rows:[],report:null}),ladderSum
         self.assertIn('Matches by step: Twin copy 1, Codex 3', codex)
         self.assertNotIn('ladderreport', page)
 
+    def test_ladder_codex_needs_dialog(self):
+        """Codex starts only from the confirm dialog's OK; Cancel is the default focus;
+        no always-visible approval checkbox. The server still requires confirm=spend."""
+        page = (Path(__file__).resolve().parent.parent / 'docs/matching-dashboard.html').read_text()
+        self.assertNotIn('ladderconfirm', page)
+        self.assertIn('<button value="cancel" autofocus>Cancel</button>', page)
+        self.assertIn("if($('ladderdialog').returnValue==='ok')start(true)", page)
+        self.assertEqual(page.count('start(true)'), 1)
+        advanced = page[page.index('<summary>Advanced</summary>'):page.index('</details></form>')]
+        for field in ('ladderperm', 'laddergate', 'laddercalls'):
+            self.assertIn(field, advanced)
+
     def test_ladder_labels(self):
         page = (Path(__file__).resolve().parent.parent / 'docs/matching-dashboard.html').read_text()
         for label in ('Auto-match', 'Twin copy', 'Auto-fix', 'Shuffle', 'Re-fix', 'Next step', 'Ready for Codex'):
