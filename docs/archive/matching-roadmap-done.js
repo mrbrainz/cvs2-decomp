@@ -2081,5 +2081,23 @@
   "description": "A Loop with Codex button repeatedly seeds the chosen target set and runs ladder rounds with Codex until a time limit, a total Codex call budget, Stop, an empty seed or a failed round. Matches are not committed automatically.",
   "done_when": "Loop needs the spend confirmation; time and total-call limits enforced; status shows rounds, calls and time left; tests cover budget stop; dialog checked in browser.",
   "note": "2026-10-31: done (369300c); user requested. Adapter test covers budget stop; dialog checked in browser; no real Codex loop run yet."
+ },
+ {
+  "id": "R117",
+  "order": 103,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_ladder_integrate.py",
+   "tools/match_dashboard_cvs2.py",
+   "docs/matching-dashboard.html"
+  ],
+  "title": "Auto-match: rejected integrations leave the outstanding count",
+  "description": "Integration records each rejected draft (reason + draft/TU fingerprint) on its ladder record. The dashboard excludes them from Commit outstanding matches and lists them under Needs hand-fix; a new draft or TU source change makes them eligible again.",
+  "done_when": "Rejections recorded and excluded; Needs hand-fix lists reasons; tests cover re-eligibility and marking only the tried draft.",
+  "note": "2026-10-31: done (b8264b1); user requested. 8 earlier rejections backfilled. Not yet checked in browser."
  }
 ];

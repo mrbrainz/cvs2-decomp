@@ -41,8 +41,25 @@
   ],
   "activities": [
    {
-    "id": "D01",
+    "id": "D11",
     "order": 1,
+    "phase": "T1",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Match / Matching / automatch",
+    "read": [
+     "src/dm.c lines 79, 121, 128",
+     "try/runs/20261031-102044_ladder_09q_af3b/operations/20261031-102212_model-attempts_ig3041g0/targets/dm/na_check/attempts/1/na_check.c"
+    ],
+    "title": "Hand-match dm/na_check: return type conflicts with caller check()",
+    "description": "Ladder draft MATCHes on its own but cannot integrate. As s32 na_check(void), the body matches but check() (src/dm.c:121, na_check() == 1) loses its s8 sign-extension (build 0x10 bytes short). As s8, check() matches but the body gains dsll32/dsra32 at the return (18 bytes differ at 0x1462C4). Find a declaration/definition pair that gives both, e.g. a different prototype seen by check() or a body whose result needs no extension.",
+    "done_when": "na_check integrated with ninja byte-identical and coverage --check OK, or parked with the remaining diff and the variants tried.",
+    "note": "2026-10-31: diagnosed in dashboard session; outstanding-matches integration failed with Apply did not pass."
+   },
+   {
+    "id": "D01",
+    "order": 2,
     "phase": "T1",
     "size": "S",
     "status": "Ready",
@@ -54,21 +71,6 @@
     "title": "Acc_UserRegistResult USER_ID conflict",
     "description": "Separate USER_ID scalar/array declaration conflict in the lobby TU blocks Acc_UserRegistResult. Classify, then fix the declaration.",
     "done_when": "Matched, or parked with the exact conflict recorded."
-   },
-   {
-    "id": "D02",
-    "order": 2,
-    "phase": "T1",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Match / Matching / automatch",
-    "read": [
-     "docs/HISTORY.md Match: R09 permuter none diagnosis"
-    ],
-    "title": "Which C makes MWCC emit paddub",
-    "description": "Permuter returns none on if_read7-style targets; MWCC paddub probably from a 64-bit/u128 arg (UNVERIFIED).",
-    "done_when": "Minimal C that emits paddub recorded in NOTES.md, or disproved."
    },
    {
     "id": "D03",
@@ -101,19 +103,19 @@
     "done_when": "Each matched or parked with the remaining diff."
    },
    {
-    "id": "D05",
+    "id": "D02",
     "order": 5,
-    "phase": "T2",
-    "size": "M",
+    "phase": "T1",
+    "size": "S",
     "status": "Ready",
     "depends": [],
-    "row": "RE / Mechanics docs",
+    "row": "Match / Matching / automatch",
     "read": [
-     "docs/mechanics.md top (pcsx2 MCP how-to) + latest session section"
+     "docs/HISTORY.md Match: R09 permuter none diagnosis"
     ],
-    "title": "Natural input -> move dispatch trace",
-    "description": "Use pcsx2 MCP breakpoints on pl_lever_set -> player_move -> special check to trace a real input to a move start in a live match.",
-    "done_when": "Ordered call/field trace with addresses for one special and one normal."
+    "title": "Which C makes MWCC emit paddub",
+    "description": "Permuter returns none on if_read7-style targets; MWCC paddub probably from a 64-bit/u128 arg (UNVERIFIED).",
+    "done_when": "Minimal C that emits paddub recorded in NOTES.md, or disproved."
    },
    {
     "id": "D06",
@@ -194,21 +196,19 @@
     "done_when": "Byte-identical build, M2C_FIELD count reduced, numbers in the commit."
    },
    {
-    "id": "D11",
+    "id": "D05",
     "order": 11,
-    "phase": "T1",
-    "size": "S",
+    "phase": "T2",
+    "size": "M",
     "status": "Ready",
     "depends": [],
-    "row": "Match / Matching / automatch",
+    "row": "RE / Mechanics docs",
     "read": [
-     "src/dm.c lines 79, 121, 128",
-     "try/runs/20261031-102044_ladder_09q_af3b/operations/20261031-102212_model-attempts_ig3041g0/targets/dm/na_check/attempts/1/na_check.c"
+     "docs/mechanics.md top (pcsx2 MCP how-to) + latest session section"
     ],
-    "title": "Hand-match dm/na_check: return type conflicts with caller check()",
-    "description": "Ladder draft MATCHes on its own but cannot integrate. As s32 na_check(void), the body matches but check() (src/dm.c:121, na_check() == 1) loses its s8 sign-extension (build 0x10 bytes short). As s8, check() matches but the body gains dsll32/dsra32 at the return (18 bytes differ at 0x1462C4). Find a declaration/definition pair that gives both, e.g. a different prototype seen by check() or a body whose result needs no extension.",
-    "done_when": "na_check integrated with ninja byte-identical and coverage --check OK, or parked with the remaining diff and the variants tried.",
-    "note": "2026-10-31: diagnosed in dashboard session; outstanding-matches integration failed with Apply did not pass."
+    "title": "Natural input -> move dispatch trace",
+    "description": "Use pcsx2 MCP breakpoints on pl_lever_set -> player_move -> special check to trace a real input to a move start in a live match.",
+    "done_when": "Ordered call/field trace with addresses for one special and one normal."
    }
   ],
   "completed_ids": []

@@ -89,26 +89,21 @@
     "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs. 2026-10-29: Offline API adapter and paired harness ready. Explicit gpt-6.1-sol/low; no tools/history/CLI instructions; token-count-before-generation, Decimal reservations, output/call caps, cache-write-aware usage pricing, no retries, fail closed on unknown billing/model/tier. R18-compatible factory; production registry unchanged. Frozen try/r60_api_benchmark uses abise/sippu seeds at diff 19/21, up to 2 attempts/target/arm: <=4 API generations +4 count requests +4 CLI launches. Proposed $0.30 API allowance (worst-case generation reservation $0.26384), input<=10000/output<=4096. 110 relevant offline tests pass. No OPENAI_API_KEY configured; no network/model calls performed. Awaiting credentials and explicit bounded dollar/call approval; API invoice, integrated efficiency and live adoption remain unverified. 2026-10-29: PARKED by user: no separate API spend wanted. No API requests or charges occurred. Retain unused offline prototype; do not request credentials, launch the API comparison or resume API work unless user explicitly revisits this decision."
    },
    {
-    "id": "R61",
+    "id": "R116",
     "order": 62,
     "phase": "P2",
     "size": "S",
     "status": "Ready",
-    "depends": [
-     "R58"
-    ],
+    "depends": [],
     "row": "Matching / automatch",
     "read": [
-     "docs/matching-codex-benchmark.md",
-     "tools/match_codex_bench.py",
-     "tools/match_daemon.py",
-     "tools/match_request_bench.py",
-     "tools/test_match_codex_feedback.py"
+     "tools/automatch.py _apply_batch/cmd_apply",
+     "tools/match_ladder_integrate.py apply step"
     ],
-    "title": "Minimal Codex profile: validate match yield with compiler feedback",
-    "description": "R58 reduced total input 61.71% and input excluding cache reads 34.65%, but both arms missed all three single-attempt targets without initial diff feedback. Prepare a frozen paired comparison with initial compiler diff and up to two feedback attempts per target, using the same explicitly pinned model/effort and seed inputs. Remove the ignored tools.view_image setting or replace it with a locally verified supported control; preserve read-only sandbox and rules. Record CLI-only latency separately from scoring. Propose a concrete target/call allowance before live calls; the six-launch R58 allowance is consumed. Keep production baseline until match-yield evidence supports adoption.",
-    "done_when": "Offline isolation/budget/retry tests pass; a separately approved bounded comparison reports actual cache/input/output, compiler scores, function match rates and timing, with effective model and integration limitations explicit. Document adopt/retain decision and keep any rollout opt-in unless separately authorized.",
-    "note": "2026-10-29: Follow-up from approved R58 pilot; no additional inference or integration authorized. 2026-10-29: Offline preparation ready, reusing R59 single-target feedback/scoring and R58 profile tooling. Corrected image-tool switch to locally verified features.view_image=false; JSON-consistent short solver. Production defaults unchanged; no API backend. ChatGPT CLI login verified; run rejects API-key environment variables and non-ChatGPT login. Frozen try/r61_profile_feedback: abise/sippu seeds 19/21, same gpt-6.1-sol/low and initial diff, up to 2 attempts/target/profile; proposed <=8 CLI launches with 180s timeout, scratch scoring only. Local renders baseline/minimal 78971/42380 JSON bytes, not tokens. 95 relevant tests pass; no inference calls. Awaiting separate bounded launch approval, live quality evidence and adoption decision."
+    "title": "Integration: say why automatch apply rejected a draft",
+    "description": "When automatch apply keeps 0 of N, apply.log only prints '0/1 ok' and the dashboard shows 'Apply did not pass'. Report the reason per function: draft could not be spliced (_apply_one None), compile error (with the first compiler message), or full build not byte-identical (differing byte count and first function). Seen with dm/na_check (see D11).",
+    "done_when": "apply.log and the dashboard failure text name the reason for each rejected function; tests cover splice failure, compile failure and byte mismatch.",
+    "note": "2026-10-31: user requested ticket."
    },
    {
     "id": "R69",
@@ -183,8 +178,30 @@
     "note": "2026-10-30: split from R98."
    },
    {
-    "id": "R113",
+    "id": "R61",
     "order": 100,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "R58"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/matching-codex-benchmark.md",
+     "tools/match_codex_bench.py",
+     "tools/match_daemon.py",
+     "tools/match_request_bench.py",
+     "tools/test_match_codex_feedback.py"
+    ],
+    "title": "Minimal Codex profile: validate match yield with compiler feedback",
+    "description": "R58 reduced total input 61.71% and input excluding cache reads 34.65%, but both arms missed all three single-attempt targets without initial diff feedback. Prepare a frozen paired comparison with initial compiler diff and up to two feedback attempts per target, using the same explicitly pinned model/effort and seed inputs. Remove the ignored tools.view_image setting or replace it with a locally verified supported control; preserve read-only sandbox and rules. Record CLI-only latency separately from scoring. Propose a concrete target/call allowance before live calls; the six-launch R58 allowance is consumed. Keep production baseline until match-yield evidence supports adoption.",
+    "done_when": "Offline isolation/budget/retry tests pass; a separately approved bounded comparison reports actual cache/input/output, compiler scores, function match rates and timing, with effective model and integration limitations explicit. Document adopt/retain decision and keep any rollout opt-in unless separately authorized.",
+    "note": "2026-10-29: Follow-up from approved R58 pilot; no additional inference or integration authorized. 2026-10-29: Offline preparation ready, reusing R59 single-target feedback/scoring and R58 profile tooling. Corrected image-tool switch to locally verified features.view_image=false; JSON-consistent short solver. Production defaults unchanged; no API backend. ChatGPT CLI login verified; run rejects API-key environment variables and non-ChatGPT login. Frozen try/r61_profile_feedback: abise/sippu seeds 19/21, same gpt-6.1-sol/low and initial diff, up to 2 attempts/target/profile; proposed <=8 CLI launches with 180s timeout, scratch scoring only. Local renders baseline/minimal 78971/42380 JSON bytes, not tokens. 95 relevant tests pass; no inference calls. Awaiting separate bounded launch approval, live quality evidence and adoption decision."
+   },
+   {
+    "id": "R113",
+    "order": 102,
     "phase": "P2",
     "size": "S",
     "status": "Ready",
@@ -204,23 +221,6 @@
     "description": "The grid shows Committed only when the scratch record has an integrated marker. Older/manual commits appear merely Matched although already implemented in C and correctly excluded from integration counts. Reproduction: select/first_makedisp in try/ladder/dashboard/a4e16a5068014309/state.json has best_score 0 and no integrated field, but its C definition was committed in 0fbaf61 on 2026-10-30. Reconcile the display using current tracked source and commit evidence. Distinguish committed C from uncommitted source replacements; never fabricate an integration commit or edit game source to fix the label.",
     "done_when": "Tests cover historical committed C without an integrated marker, normal ladder integration, a genuine unmatched candidate and an uncommitted C replacement. Historical commits display Committed or equally clear wording, remain excluded from reintegration, and counts stay correct. Verify in browser.",
     "note": "2026-10-31: user requested bug ticket; implementation not started."
-   },
-   {
-    "id": "R116",
-    "order": 102,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/automatch.py _apply_batch/cmd_apply",
-     "tools/match_ladder_integrate.py apply step"
-    ],
-    "title": "Integration: say why automatch apply rejected a draft",
-    "description": "When automatch apply keeps 0 of N, apply.log only prints '0/1 ok' and the dashboard shows 'Apply did not pass'. Report the reason per function: draft could not be spliced (_apply_one None), compile error (with the first compiler message), or full build not byte-identical (differing byte count and first function). Seen with dm/na_check (see D11).",
-    "done_when": "apply.log and the dashboard failure text name the reason for each rejected function; tests cover splice failure, compile failure and byte mismatch.",
-    "note": "2026-10-31: user requested ticket."
    }
   ],
   "completed_ids": [
@@ -250,6 +250,7 @@
    "R112",
    "R114",
    "R115",
+   "R117",
    "R12",
    "R13",
    "R14",
