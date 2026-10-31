@@ -678,6 +678,20 @@ console.log(JSON.stringify([ladderSummary({tiers,rows:[],report:null}),ladderSum
         for field in ('ladderperm', 'laddergate', 'laddercalls'):
             self.assertIn(field, advanced)
 
+    def test_run_area_layout(self):
+        """Runs tab opens with one shared picker, then Auto-match, then local Qwen collapsed
+        under Experimental; neither panel keeps its own target fields."""
+        page = (Path(__file__).resolve().parent.parent / 'docs/matching-dashboard.html').read_text()
+        runs = page[page.index('id="view-runs"'):page.index('id="view-notes"')]
+        order = [runs.index(x) for x in ('id="runpicker"', 'id="ladder"', '<details id="experimental"', 'id="localrun"')]
+        self.assertEqual(order, sorted(order))
+        self.assertNotIn('<details id="experimental" class="panel" open', runs)
+        for field in ('id="localset"', 'id="localtu"', 'id="localcount"'):
+            self.assertEqual(page.count(field), 1)
+            self.assertIn(field, runs[:runs.index('id="ladder"')])
+        for gone in ('ladderset', 'laddertu', 'laddercount'):
+            self.assertNotIn(gone, page)
+
     def test_ladder_labels(self):
         page = (Path(__file__).resolve().parent.parent / 'docs/matching-dashboard.html').read_text()
         for label in ('Auto-match', 'Twin copy', 'Auto-fix', 'Shuffle', 'Re-fix', 'Next step', 'Ready for Codex'):
