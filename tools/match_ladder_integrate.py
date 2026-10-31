@@ -106,6 +106,40 @@ def candidates(root, paths, needs_fix=None):
     return found
 
 
+def compiler_message(text):
+    """MWCC's message after the last '#   Error:' caret line, on one line."""
+    lines = text.split('Errors caused tool to abort.')[0].splitlines()
+    starts = [i for i, line in enumerate(lines) if re.match(r'#\s+Error:', line)]
+    if not starts:
+        return ''
+    message = []
+    for line in lines[starts[-1] + 1:]:
+        if not line.startswith('#') or line.startswith('# ---'):
+            break
+        message.append(line.lstrip('#').strip())
+    return ' '.join(x for x in message if x)
+
+
+def readable(root, reason):
+    """Say what failed and where its log is, with repo-relative paths."""
+    root = str(Path(root).resolve())
+    m = re.fullmatch(r'\S+ failed \(\d+\); see (.+\.rescore\.log)', reason)
+    if m:
+        log = Path(m.group(1))
+        text = log.read_text(errors='replace') if log.is_file() else ''
+        message = compiler_message(text) if 'Errors caused tool to abort.' in text else ''
+        reason = ('Does not compile in its source file' + (': ' + message if message else '')
+                  if 'Errors caused tool to abort.' in text else 'Re-scoring in its source file failed')
+        reason += f' (log: {m.group(1)})'
+    else:
+        m = re.fullmatch(r'Not MATCH in current TU; see (.+)', reason)
+        diff = re.search(r': (\d+) diff lines?\s*$', Path(m.group(1)).read_text(errors='replace')) if m and Path(m.group(1)).is_file() else None
+        if m:
+            reason = 'Not a match in its source file' + (f' ({diff.group(1)} diff lines)' if diff else '') + f'; see {m.group(1)}'
+        reason = re.sub(r'; see (\S.*)$', r' (log: \1)', reason)
+    return reason.replace(root + '/', '')
+
+
 def mark_rejected(root, paths, failed, tried):
     """Record each rejection on its run record so it leaves the outstanding count."""
     time = datetime.now().astimezone().isoformat(timespec='seconds')
@@ -192,6 +226,7 @@ def commit(root, message, paths):
 def integrate(root, paths):
     tried = {t: item['draft'] for t, item in candidates(root, paths).items()}
     result = integrate_once(root, paths)
+    result['failed'] = {t: readable(root, r) for t, r in result['failed'].items()}
     if result['failed']:
         mark_rejected(Path(root).resolve(), paths, result['failed'], tried)
     return result

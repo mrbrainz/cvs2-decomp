@@ -30,7 +30,10 @@ if src is None: print("draft has no definition of " + fn); print("compile"); sys
 c = f"{scratch}/tu_{fn}.c"; o = f"{scratch}/tu_{fn}.o"
 open(c, "w").write(src)
 r = subprocess.run(f"MWCIncludes=. .venv/bin/python tools/mwccgap/mwccgap.py {shlex.quote(c)} {shlex.quote(o)} --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/{WIBO} --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc -O3,p -c -Iinclude", shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
-if r.returncode: print(r.stdout[-2000:] + r.stderr[-1000:]); print("compile"); sys.exit(1)
+if r.returncode:
+    out = r.stdout + r.stderr
+    end = out.find("Errors caused tool to abort.")  # MWCC's message, not the traceback after it
+    print(out[max(0, end - 2000):end + 28] if end >= 0 else r.stdout[-2000:] + r.stderr[-1000:]); print("compile"); sys.exit(1)
 tgt = subprocess.run(f"grep -rl 'glabel {fn}$' asm/nonmatchings/{tu}", shell=True, capture_output=True, text=True).stdout.split()
 if not tgt:
     sys.exit(f"tucmp: no asm for {fn} under asm/nonmatchings/{tu}")

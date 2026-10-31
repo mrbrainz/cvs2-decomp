@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -207,6 +208,21 @@ class AcrossRunsTests(IntegrationFixture):
         p = self.root / 'src/pl00.c'
         p.write_text('/* edited */\n' + p.read_text())
         self.assertIn('pl00/f', I.candidates(self.root, [self.path]))
+
+    def test_rejection_reasons_are_readable(self):
+        log = self.root / 'try/x.rescore.log'
+        log.parent.mkdir(parents=True, exist_ok=True)
+        log.write_text("### mwcceppc Compiler:\n#      In: tu.c\n#    From: tu.c\n# ---------\n#     12:     f(arg1);\n"
+                       "#   Error:       ^^^^\n#   illegal implicit conversion from 'struct PLW *' to\n#   'int'\n\n"
+                       "Errors caused tool to abort.\ncompile\n")
+        self.assertEqual(I.readable(self.root, f'{sys.executable} failed (1); see {log}'),
+                         "Does not compile in its source file: illegal implicit conversion from 'struct PLW *' to 'int'"
+                         ' (log: try/x.rescore.log)')
+        log.write_text('pl00/f: 2 diff lines\n')
+        self.assertEqual(I.readable(self.root, f'Not MATCH in current TU; see {log}'),
+                         'Not a match in its source file (2 diff lines) (log: try/x.rescore.log)')
+        self.assertEqual(I.readable(self.root, 'Switch-table migration needs manual integration.'),
+                         'Switch-table migration needs manual integration.')
 
     def test_rejection_marks_only_the_tried_draft(self):
         older = self.path.with_name('older.json')
