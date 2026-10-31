@@ -2045,5 +2045,23 @@
   "description": "Second button 'Commit outstanding matches' that gathers every ladder MATCH from all try/ladder/**/state.json runs (CLI and dashboard) whose function is still INCLUDE_ASM in src/, shows the count first, and integrates them in one batch through the R111 path. Skips functions already integrated, library code and functions whose source TU changed since the match without re-scoring them first.",
   "done_when": "Button shows outstanding count and integrates through R111; tests for dedupe across runs, already-integrated skip and re-score of stale drafts; checked in browser.",
   "note": "2026-10-31: implemented in 0bcbe19. All-run dedupe/count/button and integrate --all use the R111 transaction; every candidate is re-scored, including stale TUs and old records without a source hash. 456 matching tests pass. Real browser button displayed 2, committed pl00_sp53 and pl0f_jatck00 as 1c16444 (+2, 6132 -> 6130), then displayed 0 and disabled. Full ELF byte-identical and coverage passed; guide updated."
+ },
+ {
+  "id": "R114",
+  "order": 101,
+  "phase": "P8",
+  "size": "XS",
+  "status": "Done",
+  "depends": [],
+  "row": "Match / Live dashboard",
+  "read": [
+   "tools/match_dashboard_cvs2.py",
+   "tools/test_match_dashboard_adapter.py",
+   "tools/matching.py"
+  ],
+  "title": "Ladder picker skips functions already matched in src",
+  "description": "The 2026-10-31 near ladder selected ten stale diff=5 queue entries already matched by b89d0f3 (R100). Check live source eligibility for every ladder and local target set.",
+  "done_when": "Near and value/TU pools exclude targets with no INCLUDE_ASM in src; regression test passes; stale queue entries reconciled.",
+  "note": "2026-10-31: Fixed in 5fec010. Both ladder and local pickers check live per-TU INCLUDE_ASM before count limits for near, rank and TU sets; regression covers stale diff=5, missing sources and source changes between picks. All ten reported stale records reconciled via locked mark-integrated (nine b89d0f3, com_senpu 63f0b8c); no matching.py or src changes. Dashboard 63, matching 38, ladder 31 tests pass (the fix commit message mistakenly says 28 ladder tests). Ninja no work; explicit full ELF byte check and coverage --check pass. INCLUDE_ASM 6119 -> 6119."
  }
 ];
