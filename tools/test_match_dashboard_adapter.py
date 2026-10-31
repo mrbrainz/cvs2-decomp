@@ -220,6 +220,8 @@ class LocalRunTest(unittest.TestCase):
         self.assertTrue(library_target('lf/sceSifLoadElfPart'))
         self.assertTrue(library_target('lobby/To_TournamentExit'))
         self.assertTrue(library_target('pl00/_sceRpcX'))
+        self.assertTrue(library_target('srd/srd_reset_obj'))
+        self.assertTrue(library_target('send/anything'))
         self.assertFalse(library_target('pl16/pl16_sp34'))
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

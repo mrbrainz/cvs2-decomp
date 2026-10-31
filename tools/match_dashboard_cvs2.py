@@ -363,15 +363,13 @@ class RestoredLocalChild:
         os.kill(self.pid, sig)
 
 
-# Game-counted files that hold Sony SDK / network library code (kept as assembly) but are
-# missing from candidates.LIB; the run pickers skip them and sce-named functions.
-PICKER_LIBRARY_TUS = {'lobby', 'send', 'request', 'lf'}
-
-
 def library_target(target):
+    """Library code stays assembly: candidates.LIB files, plus the queue's own SDK files and
+    function names (matching.SDK_TUS / SDK_FN, e.g. srd, dtr, sce*)."""
     from candidates import LIB
+    from matching import SDK_FN, SDK_TUS
     tu, _, fn = target.partition('/')
-    return bool(LIB.match(tu)) or tu in PICKER_LIBRARY_TUS or tu.startswith('lobby') or bool(re.match(r'_?sce', fn))
+    return bool(LIB.match(tu)) or tu in SDK_TUS or bool(SDK_FN.match(fn)) or bool(re.match(r'_?sce', fn))
 
 
 def ladder_tried(root):
