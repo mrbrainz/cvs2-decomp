@@ -1474,7 +1474,24 @@ void pl17_spa7(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_spa8);
+extern u8 udara_tbl[];
+void pl17_spa8(PLW *wk);
+void pl17_spa8(PLW *wk) {
+    s16 temp_v1;
+
+    pl_char_move(wk);
+    temp_v1 = wk->timer2 - 1;
+    wk->timer2 = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        wk->step = 9;
+        wk->timer = 0;
+        wk->unk_021 = 0;
+        wk->unk_15D = 1;
+        if (*(u32 *)((wk->unk_020 * 4) + (udara_tbl + (wk->unk_142 * 0x10))) != 0) {
+            CpSnd_pl_vo_Req(wk, 0x12);
+        }
+    }
+}
 
 extern void (*pl17_spa9_tbl__1047[])();
 void pl17_spa9();

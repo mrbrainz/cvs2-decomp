@@ -1225,7 +1225,16 @@ void pl29_sp90(PLW *wk) {
     pl_rate_clr(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp91);
+void pl29_sp91(PLW *wk);
+void pl29_sp91(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 == 2) {
+        if (M2C_FIELD(Sys, s16 *, 0x11C) <= -1) {
+            M2C_FIELD(Sys, s16 *, 0x11C) = 0;
+        }
+        wk->step += 1;
+    }
+}
 
 extern void (*pl29_spa_tbl__1163[2])();
 void pl29_spa();

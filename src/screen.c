@@ -46,7 +46,30 @@ void screen_wipe_in(void) {
     SysTransSet((s32 *) draw_wipe);
 }
 
-INCLUDE_ASM("asm/nonmatchings/screen", wipe_in00);
+extern u8 wipe_screen_mv[];
+void wipe_in00(void);
+void wipe_in00(void) {
+    s32 var_s0;
+    void *temp_v0;
+
+    Work_chain_init(9);
+    var_s0 = 0;
+loop_1:
+    temp_v0 = (void *) (Pull_work(0, 9, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)wipe_screen_mv;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = var_s0;
+        var_s0 += 1;
+        M2C_FIELD(temp_v0, s8 *, 0x23) = 0;
+        if (var_s0 >= 9) {
+            ScreenWork[0x3] = 0x20;
+            ScreenWork[0x5] = (s32) (ScreenWork[0x5] + 1);
+            Work_move(9);
+        } else {
+            goto loop_1;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/screen", wipe_in01);
 

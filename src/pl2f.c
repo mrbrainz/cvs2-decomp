@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void em2f_rnd_atck(PLW *wk);
 void pl2f_sp53_e1(PLW *wk);
 void pl2f_spb1();
 void pl2f_sp81();
@@ -2151,7 +2152,11 @@ void em2f_sp_set05(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", em2f_rnd_time);
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", em2f_rnd_atck);
+extern M2C_UNK rnd_atck_tbl__1672;
+void em2f_rnd_atck(PLW *wk) {
+    wk->unk_3D6 = *((s8 *)&rnd_atck_tbl__1672 + (Rnd() % 3U));
+    wk->unk_3D7[0] = Rnd() & 1;
+}
 
 void pl2f_atck_sub_ck();
 void pl2f_atck_sub_ck(void *arg0, void *arg1) {

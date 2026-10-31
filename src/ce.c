@@ -323,7 +323,12 @@ void ce_work_mov08_01_02(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov09);
+extern void (*ce_work_mov09_jmp__839[2])();
+void ce_work_mov09(void *arg0);
+void ce_work_mov09(void *arg0) {
+    ce_work_mov09_jmp__839[*(volatile s8 *)((u8 *)arg0 + 0x23)](arg0);
+    M2C_FIELD(arg0, s32 *, 0x28) = 0x400;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov09_00);
 

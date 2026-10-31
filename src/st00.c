@@ -19,7 +19,26 @@ void st00_00_move(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/st00", st00_01_move);
+f32 stg_tblmove_calc(M2C_UNK *, M2C_UNK, s16, M2C_UNK);
+extern u8 st00_s001_pos[];
+void st00_01_move(void *arg0);
+void st00_01_move(void *arg0) {
+    struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
+    struct { s8 p[0x34]; f32 v; } *fa_arg0_34;
+    s16 temp_v0;
+    f32 result;
+
+    fa_arg0_34 = (void *)arg0;
+    fa_arg0_1C = (void *)arg0;
+    temp_v0 = fa_arg0_1C->v + 1;
+    fa_arg0_1C->v = temp_v0;
+    if ((s16) temp_v0 >= 0x40) {
+        fa_arg0_1C->v = 0;
+    }
+    result = stg_tblmove_calc((void *)st00_s001_pos, 0x40, fa_arg0_1C->v, 8);
+    result += M2C_FIELD(arg0, f32 *, 0x58);
+    fa_arg0_34->v = result;
+}
 
 void st00_02_move();
 void st00_02_move(void *arg0) {

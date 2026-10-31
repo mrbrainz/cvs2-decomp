@@ -283,7 +283,20 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", shl_super_time_set);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_atck_nml);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_atck_move);
+s32 pl_atck_move(PLW *arg0);
+s32 pl_atck_move(PLW *arg0) {
+    if ((s8)arg0->frm_flags < 0) {
+        if ((u8)arg0->unk_1F8[0] == 0) {
+            pl_to_normal();
+        } else {
+            pl_to_sit();
+        }
+    } else if ((arg0->frm_03 < 0) && (pl_rensya() == 1)) {
+        arg0->step = 0;
+    }
+    pl_char_move(arg0);
+    return pl_at_mv_x(arg0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_at_mv_x);
 

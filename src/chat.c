@@ -58,7 +58,39 @@ s32 chat_lever_up_ck(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/chat", chat_lever_down_ck);
+extern u8 wait__99;
+s32 chat_lever_down_ck(void);
+s32 chat_lever_down_ck(void) {
+    if (tk_dc_sw[0x2] & 2) {
+        wait__99 = 0x14;
+        return 1;
+    }
+    if (kbd[2] == 0x51) {
+        wait__99 = 0x14;
+        return 1;
+    }
+    if (kbd[2] == 0x4E) {
+        wait__99 = 0x14;
+        return 5;
+    }
+    if (wait__99 != 0) {
+        wait__99 -= 1;
+        return 0;
+    }
+    if (tk_dc_sw[0x0] & 2) {
+        wait__99 = 4;
+        return 1;
+    }
+    if (kbd[0] == 0x51) {
+        wait__99 = 4;
+        return 1;
+    }
+    if (kbd[0] == 0x4E) {
+        wait__99 = 4;
+        return 5;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/chat", chat_msg_add);
 

@@ -1492,10 +1492,22 @@ void damage3(PLW *wk) {
     dm3_jmp_tbl__2717[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_dm30);
+void pl_dm31();
+void dm_rate_set();
+void pl_dm30(PLW *wk);
+void pl_dm30(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1AF = 0;
+    wk->unk_1B7 = 0;
+    wk->unk_1D3 = 0;
+    wk->unk_195 = 0;
+    dm_rate_set(wk, 0);
+    wk->unk_157 = -1;
+    wk->frm_time = 1;
+    pl_dm31(wk);
+}
 
 void pl_jump_sub();
-void pl_dm31();
 void pl_dm31(PLW *wk) {
     pl_jump_sub();
     if ((land_pos_ck((s32) wk) == 1) && (wk->vel_y < 0)) {
@@ -1549,7 +1561,6 @@ void pl_dm41(PLW *wk) {
 }
 
 void down_esc_set();
-void dm_rate_set();
 s32 down_esc_ck();
 
 void pl_dm42(PLW *arg0) {
@@ -1705,7 +1716,15 @@ void damage7(PLW *wk) {
     dm7_jmp_tbl__2888[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_dm70);
+M2C_UNK ef_piyo_set(PLW *);
+void pl_dm70(PLW *wk);
+void pl_dm70(PLW *wk) {
+    wk->step++;
+    wk->timer = 0x1E;
+    if ((wk->unk_19A != 0) && (wk->unk_144 >= 0)) {
+        ef_piyo_set(wk);
+    }
+}
 
 void pl_dm71();
 void pl_dm71(PLW *wk) {
