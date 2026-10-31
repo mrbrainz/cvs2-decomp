@@ -1339,6 +1339,16 @@ class BackendErrorTest(unittest.TestCase):
             self.assertEqual(d.BACKEND_VENDORS[name], 'google')
             self.assertIn(name, d.BACKENDS)
 
+    def test_gemini_agy_model_alias(self):
+        calls = []
+        with patch.object(d.subprocess, 'run', side_effect=lambda args, **kw: calls.append(args) or d.subprocess.CompletedProcess(args, 0, json.dumps({'response': 'ok'}))):
+            d.gemini_backend('gemini-2.5-pro')('p', 's')
+        self.assertTrue(calls)
+        args = calls[0]
+        if 'agy' in args[0]:
+            self.assertIn('--model', args)
+            self.assertEqual(args[args.index('--model') + 1], 'gemini-4-argon-low')
+
     def test_attempt_loop_logs_backend_error_not_rejection(self):
         rows = []
         def backend(prompt, system):

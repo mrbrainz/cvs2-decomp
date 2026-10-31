@@ -195,8 +195,16 @@ def gemini_backend(model=None, timeout=600):
             raise BackendError('Neither agy nor gemini CLI found on PATH; install antigravity-cli with brew')
         if is_agy:
             args = [cli_bin, '-p', '-', '--output-format', 'json', '--mode', 'plan', '--disable-slash-commands']
-            if model and model not in ('default', 'gemini'):
-                args += ['--model', model]
+            agy_model = {
+                'gemini-2.5-pro': 'gemini-4-argon-low',
+                'gemini-pro': 'gemini-4-argon-low',
+                'pro': 'gemini-4-argon-low',
+                'gemini-2.5-flash': 'gemini-3.8-flash-low',
+                'gemini-flash': 'gemini-3.8-flash-low',
+                'flash': 'gemini-3.8-flash-low',
+            }.get(model, model)
+            if agy_model and agy_model not in ('default', 'gemini'):
+                args += ['--model', agy_model]
         else:
             args = [cli_bin, '-p', '', '--output-format', 'json', '--skip-trust'] + (['-m', model] if model and model not in ('default', 'gemini') else [])
         try:
