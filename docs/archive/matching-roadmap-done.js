@@ -2118,5 +2118,24 @@
   "description": "Value ranked draws only from seeded queue targets. When all were tried the start error was opaque; it now points to Seed game targets, and the Codex loop seeds 'How many' fresh targets and retries once before stopping. Also moved misplaced unittest.main() in five test files so every test runs.",
   "done_when": "Clear exhaustion message; loop seeds and retries; tests cover seed+retry, nothing-left and other errors; all affected suites run every test.",
   "note": "2026-10-31: done (227fc9e, e3e1a6a); user requested. Not checked in browser."
+ },
+ {
+  "id": "R119",
+  "order": 105,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R115"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "tools/match_dashboard_cvs2.py",
+   "tools/test_match_dashboard_adapter.py"
+  ],
+  "title": "Auto-match: Retry with Codex set for ladder-tried misses",
+  "description": "Free pass covered 3,167 of 3,483 claimable game functions; Value ranked and Near misses found nothing fresh. New target set picks ladder-tried functions still asm, within the Codex gate, never sent to Codex, closest first. Codex yield so far: diff 1-2 71/110, 3-4 66/108, 5-8 126/230; untested above 8 (691 functions at 9-20).",
+  "done_when": "Set selectable; Codex only; tests cover ordering, gate, Codex-tried, library and missing-function exclusions.",
+  "note": "2026-10-31: done (2a6dc25); user requested. Suggested pilot ~20 functions at gate 12 before wider spend. Not run with Codex yet."
  }
 ];
