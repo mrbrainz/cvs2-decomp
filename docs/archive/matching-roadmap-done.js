@@ -2063,5 +2063,23 @@
   "description": "The 2026-10-31 near ladder selected ten stale diff=5 queue entries already matched by b89d0f3 (R100). Check live source eligibility for every ladder and local target set.",
   "done_when": "Near and value/TU pools exclude targets with no INCLUDE_ASM in src; regression test passes; stale queue entries reconciled.",
   "note": "2026-10-31: Fixed in 5fec010. Both ladder and local pickers check live per-TU INCLUDE_ASM before count limits for near, rank and TU sets; regression covers stale diff=5, missing sources and source changes between picks. All ten reported stale records reconciled via locked mark-integrated (nine b89d0f3, com_senpu 63f0b8c); no matching.py or src changes. Dashboard 63, matching 38, ladder 31 tests pass (the fix commit message mistakenly says 28 ladder tests). Ninja no work; explicit full ELF byte check and coverage --check pass. INCLUDE_ASM 6119 -> 6119."
+ },
+ {
+  "id": "R115",
+  "order": 101,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Live dashboard",
+  "read": [
+   "tools/match_dashboard_cvs2.py",
+   "docs/matching-dashboard.html",
+   "tools/test_match_dashboard_adapter.py"
+  ],
+  "title": "Auto-match: loop seeded Codex ladder rounds for a set time",
+  "description": "A Loop with Codex button repeatedly seeds the chosen target set and runs ladder rounds with Codex until a time limit, a total Codex call budget, Stop, an empty seed or a failed round. Matches are not committed automatically.",
+  "done_when": "Loop needs the spend confirmation; time and total-call limits enforced; status shows rounds, calls and time left; tests cover budget stop; dialog checked in browser.",
+  "note": "2026-10-31: done (369300c); user requested. Adapter test covers budget stop; dialog checked in browser; no real Codex loop run yet."
  }
 ];
