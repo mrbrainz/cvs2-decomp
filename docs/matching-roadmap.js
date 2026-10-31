@@ -181,6 +181,29 @@
     "description": "0x3C8-0x3CD is used differently per character: pl05_sp30/sp70 and pl20_sp80 s32 at 0x3C8, pl0b appear/spe bytes at 0x3C8/0x3CA, pl0c_sp30/appear s16 at 0x3C8/0x3CA, pl2f_catch_rate/sp004 s32 at 0x3CC, pl1e nage_* bytes at 0x3CD, overlapping existing u8 unk_3C4/3C7/3C9 table indexes. Decide a representation (gen_struct support for a per-character union, or named overlay members per character family) that keeps every existing access type so codegen is unchanged, then add evidence per member.",
     "done_when": "Representation chosen and documented; ninja byte-identical and coverage OK; retry-changed reported; any game MATCHes integrated.",
     "note": "2026-10-30: split from R98."
+   },
+   {
+    "id": "R113",
+    "order": 100,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "R111",
+     "R112"
+    ],
+    "row": "Live dashboard",
+    "read": [
+     "tools/match_dashboard_cvs2.py",
+     "tools/match_ladder.py",
+     "tools/match_ladder_integrate.py",
+     "docs/matching-dashboard.html",
+     "tools/test_match_dashboard_adapter.py"
+    ],
+    "title": "Auto-match: show historical committed functions without ladder integration markers",
+    "description": "The grid shows Committed only when the scratch record has an integrated marker. Older/manual commits appear merely Matched although already implemented in C and correctly excluded from integration counts. Reproduction: select/first_makedisp in try/ladder/dashboard/a4e16a5068014309/state.json has best_score 0 and no integrated field, but its C definition was committed in 0fbaf61 on 2026-10-30. Reconcile the display using current tracked source and commit evidence. Distinguish committed C from uncommitted source replacements; never fabricate an integration commit or edit game source to fix the label.",
+    "done_when": "Tests cover historical committed C without an integrated marker, normal ladder integration, a genuine unmatched candidate and an uncommitted C replacement. Historical commits display Committed or equally clear wording, remain excluded from reintegration, and counts stay correct. Verify in browser.",
+    "note": "2026-10-31: user requested bug ticket; implementation not started."
    }
   ],
   "completed_ids": [
