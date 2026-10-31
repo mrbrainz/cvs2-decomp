@@ -100,7 +100,18 @@ INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id05);
 
 INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id06);
 
-INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id07);
+void dm08_id07(PLW *wk);
+void dm08_id07(PLW *wk) {
+    PLW *temp_a2;
+    s8 temp_a1;
+
+    temp_a2 = wk->owner;
+    wk->unk_002 = 1;
+    temp_a1 = temp_a2->unk_004;
+    if (temp_a1 == 2) {
+        Push_work(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id08);
 

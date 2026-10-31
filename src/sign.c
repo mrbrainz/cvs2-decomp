@@ -71,7 +71,11 @@ INCLUDE_ASM("asm/nonmatchings/sign", sign_type02);
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_type06);
 
-INCLUDE_ASM("asm/nonmatchings/sign", sign_mv);
+extern void (*sign_jmp_tbl__685[])();
+void sign_mv(void *arg0);
+void sign_mv(void *arg0) {
+    sign_jmp_tbl__685[M2C_FIELD(arg0, s8 *, 0x20)](arg0, M2C_FIELD(arg0, s32 *, 0x18));
+}
 
 INCLUDE_ASM("asm/nonmatchings/sign", sign_pit_mv);
 

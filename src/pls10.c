@@ -5,7 +5,7 @@ void pls10_ers();
 void pls10_die();
 
 void free_set_002797D0(void *arg0, s8 arg1, s32 arg2);
-void efct_set_00279880(s32, s32, s32);
+void efct_set_00279880(void *arg0, s8 arg1, s32 arg2);
 void pls10_set(void *arg0, s32 arg1);
 void pls10_set(void *arg0, s32 arg1) {
     u32 temp_v1;
@@ -14,7 +14,7 @@ void pls10_set(void *arg0, s32 arg1) {
     switch (temp_v1) {
     case 0:
         free_set_002797D0(arg0, 7, 0);
-        efct_set_00279880((s32) arg0, 8, 0);
+        efct_set_00279880((void *)((s32) arg0), 8, 0);
         return;
     case 1:
         free_set_002797D0(arg0, 0xC, 1);
@@ -23,7 +23,7 @@ void pls10_set(void *arg0, s32 arg1) {
         free_set_002797D0(arg0, 0xF, 2);
         return;
     case 3:
-        efct_set_00279880((s32) arg0, 0x10, 1);
+        efct_set_00279880((void *)((s32) arg0), 0x10, 1);
         return;
     case 4:
         free_set_002797D0(arg0, 0x12, 3);
@@ -114,7 +114,22 @@ void free_set_002797D0(void *arg0, s8 arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls10", efct_set_00279880);
+extern M2C_UNK efct_mv_tbl__70;
+void efct_set_00279880(void *arg0, s8 arg1, s32 arg2) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, s32 *, 0x10) = (s32) *(&efct_mv_tbl__70 + (arg2 & 0xFF));
+        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        M2C_FIELD(temp_v0, s8 *, 0x8F) = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls10", exp_fr_set);
 

@@ -674,7 +674,26 @@ void CS_PauseMove112(void *arg0) {
     ToReplayResult();
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove12);
+void CS_PauseMove12(void *arg0);
+void CS_PauseMove12(void *arg0) {
+    s16 temp_v1_2;
+    s8 temp_v1;
+
+    temp_v1 = M2C_FIELD(arg0, s8 *, 0xD);
+    if (temp_v1 == 0) {
+        ((struct { s8 p[0xd]; s8 v; } *)arg0)->v = (s8) (temp_v1 + 1);
+        ((struct { s8 p[0x20]; s16 v; } *)arg0)->v = 0x1E;
+        return;
+    }
+    temp_v1_2 = M2C_FIELD(arg0, s16 *, 0x20) - 1;
+    M2C_FIELD(arg0, s16 *, 0x20) = temp_v1_2;
+    if ((s16) temp_v1_2 <= 0) {
+        ((struct { s8 p[0x3]; s8 v; } *)arg0)->v = 1;
+        ((struct { s8 p[0xc]; s8 v; } *)arg0)->v = 0;
+        ((struct { s8 p[0xd]; s8 v; } *)arg0)->v = 1;
+        ((struct { s8 p[0x18]; s8 v; } *)arg0)->v = 0;
+    }
+}
 
 extern s8 CS_Option_Work[];
 void player_set_def();

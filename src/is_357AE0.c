@@ -1,7 +1,17 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/is_357AE0", kh_priority);
+u16 kh_priority(void *arg0, s32 arg1);
+u16 kh_priority(void *arg0, s32 arg1) {
+    u16 temp_v0;
+
+    temp_v0 = (u16)arg1;
+    if (temp_v0 != 0) {
+        return (temp_v0 + 0x3E8) & 0xFFFF;
+    }
+    return M2C_FIELD(arg0, u16 *, 8);
+}
 
 extern u8 rmtype[];
 s32 is_alphanum();

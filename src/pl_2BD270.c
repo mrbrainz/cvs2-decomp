@@ -70,7 +70,17 @@ void CpSnd_st_vo_Req(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_sw_vo_Req);
+M2C_UNK sdRequestN(M2C_UNK, s32, M2C_UNK, M2C_UNK);
+s32 get_2d_pan2();
+void CpSnd_sw_vo_Req(PLW *wk, s32 arg1);
+void CpSnd_sw_vo_Req(PLW *wk, s32 arg1) {
+    s32 temp_v0;
+
+    if (CS_Option_Work[0xc] != 0) {
+        temp_v0 = get_2d_pan2();
+        sdRequestN(0x22, arg1 & 0xFF, ((temp_v0 & 0xFFFF) / 24) & 0xF, 0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_st_pan_Req);
 
@@ -89,7 +99,6 @@ void CpSnd_cm_sd_Req(s32 arg0, s32 arg1) {
     }
 }
 
-M2C_UNK sdRequestN(M2C_UNK, s32, M2C_UNK, M2C_UNK);
 void CpSnd_cm_sd_Req2();
 void CpSnd_cm_sd_Req2(s32 arg0, M2C_UNK arg1) {
     sdRequestN(0x11, arg0 & 0xFF, arg1, 0);
