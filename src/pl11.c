@@ -73,9 +73,40 @@ void pl11_win20(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl11", pl11_win21);
+void pl11_win21(PLW *arg0);
+void pl11_win21(PLW *arg0) {
+    s16 temp_v0;
+    void *temp_v1;
 
-INCLUDE_ASM("asm/nonmatchings/pl11", pl11_win22);
+    temp_v0 = arg0->wait_timer - 1;
+    arg0->wait_timer = temp_v0;
+    temp_v1 = (u8 *)arg0 + 0x3C0;
+    if ((s16) temp_v0 == 0) {
+        M2C_FIELD(temp_v1, u8 *, 3) += 1;
+        arg0->wait_timer = pl_speech(arg0, 7);
+        pl_char_set(arg0, 0, 0x52);
+        return;
+    }
+    pl_char_move(arg0);
+}
+
+void pl11_win22(PLW *arg0);
+void pl11_win22(PLW *arg0) {
+    s16 temp_v0;
+    void *temp_v1;
+
+    temp_v0 = arg0->wait_timer - 1;
+    arg0->wait_timer = temp_v0;
+    temp_v1 = (u8 *)arg0 + 0x3C0;
+    if ((s16) temp_v0 == 0) {
+        M2C_FIELD(temp_v1, u8 *, 3) += 1;
+        CpSnd_pl_vo_Req(arg0, 0x3D);
+        arg0->wait_timer = 0x88;
+        pl_char_set(arg0, 0, 0x53);
+        return;
+    }
+    pl_char_move(arg0);
+}
 
 void pl11_win23();
 void pl11_win23(PLW *wk) {
@@ -865,7 +896,35 @@ void pl11_sp421(PLW *arg0) {
     pl_char_move(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp422);
+void pl11_sp422(PLW *wk);
+void pl11_sp422(PLW *wk) {
+    u8 *temp_a1;
+
+    temp_a1 = wk->unk_3C0;
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+        goto block_9;
+    }
+    if (wk->frm_02 != 0) {
+        if (wk->unk_549 == 1) {
+            if (wk->wait_timer == 2) {
+                temp_a1[0] = 1;
+            } else {
+                temp_a1[0] = 0;
+            }
+        }
+        if (temp_a1[0] != 0) {
+            wk->step += 1;
+            temp_a1[2] = 0;
+            rekka11_rate_set(wk, temp_a1);
+            pl_char_set(wk, 2, wk->unk_142 + 0x12);
+            return;
+        }
+        goto block_9;
+    }
+block_9:
+    pl_char_move(wk);
+}
 
 extern void (*pl11_sp43_tbl__700[])();
 void pl11_sp43();
@@ -968,7 +1027,29 @@ void pl11_sp51(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp52);
+void pl11_sp52(PLW *wk);
+void pl11_sp52(PLW *wk) {
+    PLW *temp_s1;
+    s16 temp_v1;
+    s32 var_v1;
+
+    temp_s1 = wk->opp;
+    pl_char_move(wk);
+    pl_rate_add_x(wk);
+    var_v1 = wk->pos_x - temp_s1->pos_x;
+    temp_v1 = (s16) ((var_v1 < 0) ? -var_v1 : var_v1);
+    if (temp_v1 < 0x40) {
+        wk->step = 4;
+        pl_char_set(wk, 2, wk->unk_142 + 0x1E);
+        return;
+    }
+    temp_v1 = wk->timer - 1;
+    wk->timer = temp_v1;
+    if ((s16) temp_v1 < 0) {
+        wk->step = 3;
+        pl_char_set(wk, 2, wk->unk_142 + 0x1B);
+    }
+}
 
 void pl11_sp54();
 void pl11_sp54(PLW *wk) {

@@ -1374,7 +1374,32 @@ void pl1a_spb0(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0x40);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_spb1);
+void pl1a_spb1(PLW *wk);
+void pl1a_spb1(PLW *wk) {
+    s8 temp_a0;
+
+    if (wk->unk_153 == 1) {
+        ok_catch();
+        pl_catch_sd(wk);
+        wk->step = 3;
+        pl_char_set(wk, 2, wk->unk_142 + 0x43);
+        return;
+    }
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        pl_char_set(wk, 2, wk->unk_142 + 0x46);
+    }
+    pl_char_move(wk);
+    temp_a0 = wk->frm_02;
+    if (temp_a0 != 0) {
+        if (wk->dir != 0) {
+            wk->pos_x += (s8) temp_a0;
+        } else {
+            wk->pos_x = wk->pos_x - (s8) temp_a0;
+        }
+        wk->frm_02 = 0;
+    }
+}
 
 void pl1a_spb3();
 void pl1a_spb3(PLW *wk) {
