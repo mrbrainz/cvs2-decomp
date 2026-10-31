@@ -192,6 +192,30 @@ class AcrossRunsTests(IntegrationFixture):
         self.path.write_text(json.dumps(self.records))
         self.assertEqual(list(I.candidates(self.root, [self.path])), ['pl00/g'])
 
+    def test_rejected_draft_needs_fix_until_draft_or_source_changes(self):
+        """A rejection leaves the outstanding count; a new draft or TU edit makes it eligible again."""
+        tried = {t: i['draft'] for t, i in I.candidates(self.root, [self.path]).items()}
+        I.mark_rejected(self.root, [self.path], {'pl00/f': 'Apply did not pass'}, tried)
+        needs_fix = {}
+        self.assertEqual(list(I.candidates(self.root, [self.path], needs_fix)), ['pl00/g'])
+        self.assertEqual(needs_fix, {'pl00/f': 'Apply did not pass'})
+        newer = self.path.with_name('newer.json')
+        newer.write_text(json.dumps({'pl00/f': dict(best_score=0, best='newer.c')}))
+        needs_fix = {}
+        self.assertEqual(I.candidates(self.root, [newer, self.path], needs_fix)['pl00/f']['draft'], 'newer.c')
+        self.assertEqual(needs_fix, {})
+        p = self.root / 'src/pl00.c'
+        p.write_text('/* edited */\n' + p.read_text())
+        self.assertIn('pl00/f', I.candidates(self.root, [self.path]))
+
+    def test_rejection_marks_only_the_tried_draft(self):
+        older = self.path.with_name('older.json')
+        older.write_text(json.dumps({'pl00/f': dict(best_score=0, best='older.c')}))
+        tried = {t: i['draft'] for t, i in I.candidates(self.root, [self.path, older]).items()}
+        I.mark_rejected(self.root, [self.path, older], {'pl00/f': 'compile'}, tried)
+        self.assertNotIn('integration_failed', json.loads(older.read_text())['pl00/f'])
+        self.assertEqual(I.candidates(self.root, [self.path, older])['pl00/f']['draft'], 'older.c')
+
     def test_newest_draft_wins(self):
         newer = self.path.with_name('newer.json')
         newer.write_text(json.dumps({'pl00/f': dict(best_score=0, best='newer.c')}))

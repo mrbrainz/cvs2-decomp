@@ -3,6 +3,7 @@
 from contextlib import contextmanager
 from datetime import datetime
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -70,8 +71,20 @@ def unmatched(root, target):
     return path.is_file() and bool(re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', path.read_text()))
 
 
-def candidates(root, paths):
-    """Newest draft wins; retain all origins so duplicate run records are marked together."""
+def fingerprint(root, target, draft):
+    """A rejected draft is retried only once it or its TU source changes."""
+    src = Path(root) / 'src' / (target.split('/')[0] + '.c')
+    return hashlib.sha1(str(draft).encode() + b'\0' + (src.read_bytes() if src.is_file() else b'')).hexdigest()
+
+
+def rejected(root, target, rec):
+    failed = rec.get('integration_failed')
+    return isinstance(failed, dict) and failed.get('key') == fingerprint(root, target, rec.get('best'))
+
+
+def candidates(root, paths, needs_fix=None):
+    """Newest draft wins; retain all origins so duplicate run records are marked together.
+    Drafts integration already rejected go to needs_fix ({target: reason}) instead."""
     found = {}
     for path in paths:
         state = json.loads(Path(path).read_text())
@@ -81,9 +94,32 @@ def candidates(root, paths):
             tu, fn = target.split('/')
             if LIB.match(tu) or matching.SDK_FN.match(fn):
                 continue
+            if rejected(root, target, rec):
+                if needs_fix is not None and target not in found:
+                    needs_fix.setdefault(target, rec['integration_failed'].get('reason'))
+                continue
             item = found.setdefault(target, dict(draft=rec.get('best'), origins=[]))
             item['origins'].append(str(path))
+    if needs_fix is not None:
+        for target in found:
+            needs_fix.pop(target, None)
     return found
+
+
+def mark_rejected(root, paths, failed, tried):
+    """Record each rejection on its run record so it leaves the outstanding count."""
+    time = datetime.now().astimezone().isoformat(timespec='seconds')
+    for path in paths:
+        state = json.loads(Path(path).read_text())
+        changed = False
+        for target, reason in failed.items():
+            rec = state.get(target)
+            if (isinstance(rec, dict) and rec.get('best_score') == 0 and rec.get('best') == tried.get(target)
+                    and unmatched(root, target)):
+                rec['integration_failed'] = dict(reason=reason, time=time, key=fingerprint(root, target, rec.get('best')))
+                changed = True
+        if changed:
+            write_atomic(str(path), json.dumps(state, indent=1) + '\n')
 
 
 def row(text, marker):
@@ -154,6 +190,14 @@ def commit(root, message, paths):
 
 
 def integrate(root, paths):
+    tried = {t: item['draft'] for t, item in candidates(root, paths).items()}
+    result = integrate_once(root, paths)
+    if result['failed']:
+        mark_rejected(Path(root).resolve(), paths, result['failed'], tried)
+    return result
+
+
+def integrate_once(root, paths):
     root = Path(root).resolve()
     result = dict(integrated=[], failed={}, commit=None)
     with locks(root):

@@ -815,13 +815,16 @@ class Cvs2Adapter:
                 for r in rows:
                     r['current'] = None
             pending = integration.candidates(self.root, paths[:1])
+            needs_fix = {}
+            pending_all = integration.candidates(self.root, paths, needs_fix)
             integration_result = None
             if self.ladder_integration_child and not integrating and self.ladder_integration_result:
                 integration_result = match_local.read(self.ladder_integration_result, {})
                 if not integration_result:
                     integration_result = dict(error='Integration stopped; see ' + str(self.ladder_integration_log.relative_to(self.root)))
             return dict(enabled=self.local_enabled, token=self.local_token if self.local_enabled else None,
-                        integrating=integrating, pending=len(pending), pending_all=len(integration.candidates(self.root, paths)), integration_result=integration_result,
+                        integrating=integrating, pending=len(pending), pending_all=len(pending_all), integration_result=integration_result,
+                        needs_fix=[dict(target=t, reason=redact(str(r or ''))[:300]) for t, r in sorted(needs_fix.items())],
                         active=active, reason=reason, tiers=match_ladder.TIERS, rows=rows[:200],
                         report=match_ladder.report(state) if state else None, settings=settings,
                         loop=dict(self.ladder_loop, remaining_s=max(0, round(self.ladder_loop['until'] - time.time()))) if self.ladder_loop else None,
