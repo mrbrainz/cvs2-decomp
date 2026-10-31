@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ELF = 'build/SLUS_202.46.elf'
 YAML = 'config/cvs2.yaml'
 TEXT = (0x100000, 0x36B080)  # main vram 0x100000 .. first non-c subsegment (0x26B100 file)
-SERIES = re.compile(r'\(([\d,]+) INCLUDE_ASM')
+SERIES = re.compile(r'\((?:[\d,]+ -> )?([\d,]+) INCLUDE_ASM')
 RANGES = {'1h': timedelta(hours=1), '24h': timedelta(days=1), '7d': timedelta(days=7)}
 _cache = {}
 

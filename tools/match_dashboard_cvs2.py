@@ -120,7 +120,26 @@ def now_panel(tasks, rows, activity):
     return dict(workers=cards, last_run=last, candidates=candidates[:5])
 
 
-def recent_matches(tasks, rows, series):
+def ladder_matches(root):
+    """Ladder integrations are recorded in try/ladder/**/state.json, not the queue."""
+    out = []
+    for path in Path(root).glob('try/ladder/**/state.json'):
+        try:
+            state = json.loads(path.read_text())
+        except (OSError, ValueError):
+            continue
+        for target, rec in state.items():
+            done = rec.get('integrated') if isinstance(rec, dict) else None
+            if not isinstance(done, dict) or not isinstance(done.get('commit'), str):
+                continue
+            tiers = rec.get('tiers') if isinstance(rec.get('tiers'), dict) else {}
+            tier = next((k for k, t in tiers.items() if isinstance(t, dict) and t.get('score') == 0), None)
+            out.append(dict(target=target, commit=done['commit'], time=text(done.get('time')),
+                            tier=tier, model=text((tiers.get(tier) or {}).get('model'))))
+    return out
+
+
+def recent_matches(tasks, rows, series, ladder=()):
     """Queue integration is the authority; git supplies commit dates when available."""
     commits = {c['commit']: c for c in series}
     out, seen = [], set()
@@ -156,6 +175,15 @@ def recent_matches(tasks, rows, series):
                             commit=commit, time=timestamp or attempt.get('time'),
                             tier=attempt.get('tier'), model=attempt.get('model'),
                             cost_usd=cost, git_recorded=git is not None))
+    for match in ladder:
+        commit = match['commit']
+        if (match['target'], commit) in seen:
+            continue
+        seen.add((match['target'], commit))
+        git = next((v for k, v in commits.items() if commit.startswith(k) or k.startswith(commit)), None)
+        out.append(dict(target=match['target'], state='committed', commit=commit,
+                        time=(git or {}).get('time') or match['time'], tier=match['tier'] or 'ladder',
+                        model=match['model'], cost_usd=None, git_recorded=git is not None))
     return sorted(out, key=lambda r: r.get('time') or '', reverse=True)[:20]
 
 
@@ -228,7 +256,7 @@ def snapshot(root=ROOT, range_='all', run=None):
                 counts=dict(Counter(t['status'] for t in tasks)), tiers=tiers,
                 attempts=attempts[::-1], events=events[:100],
                 now=guarded(warnings, 'Now', lambda: now_panel(tasks, rows, activity)),
-                recent_matches=guarded(warnings, 'Recent matches', lambda: recent_matches(tasks, rows, match_progress.commit_series(root))) or [],
+                recent_matches=guarded(warnings, 'Recent matches', lambda: recent_matches(tasks, rows, match_progress.commit_series(root), ladder_matches(root))) or [],
                 attempt_count=len(rows), coverage=coverage, hand_matches=hand, progress=progress, activity=activity, truncated=truncated, warnings=warnings)
 
 
