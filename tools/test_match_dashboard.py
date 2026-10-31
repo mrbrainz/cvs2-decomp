@@ -672,10 +672,11 @@ console.log(JSON.stringify([ladderSummary({tiers,rows:[],report:null}),ladderSum
         page = (Path(__file__).resolve().parent.parent / 'docs/matching-dashboard.html').read_text()
         self.assertNotIn('ladderconfirm', page)
         self.assertIn('<button value="cancel" autofocus>Cancel</button>', page)
-        self.assertIn("if($('ladderdialog').returnValue==='ok')start(true)", page)
+        self.assertIn("if($('ladderdialog').returnValue==='ok')(looping?startLoop():start(true))", page)
+        self.assertIn("confirm:'spend'};const r=await fetch('/api/ladder/loop'", page)
         self.assertEqual(page.count('start(true)'), 1)
         advanced = page[page.index('<summary>Advanced</summary>'):page.index('</details></form>')]
-        for field in ('ladderperm', 'laddergate', 'laddercalls'):
+        for field in ('ladderperm', 'laddergate', 'laddercalls', 'ladderminutes', 'laddertotal'):
             self.assertIn(field, advanced)
 
     def test_run_area_layout(self):

@@ -824,6 +824,7 @@ class Cvs2Adapter:
                         integrating=integrating, pending=len(pending), pending_all=len(integration.candidates(self.root, paths)), integration_result=integration_result,
                         active=active, reason=reason, tiers=match_ladder.TIERS, rows=rows[:200],
                         report=match_ladder.report(state) if state else None, settings=settings,
+                        loop=dict(self.ladder_loop, remaining_s=max(0, round(self.ladder_loop['until'] - time.time()))) if self.ladder_loop else None,
                         source=str(paths[0].relative_to(self.root)) if paths else None,
                         exit_code=self.ladder_child.poll() if self.ladder_child else None)
 
@@ -887,9 +888,81 @@ class Cvs2Adapter:
                 with (folder / 'ladder.log').open('w') as log:
                     self.ladder_child = subprocess.Popen(args, cwd=self.root, stdin=subprocess.DEVNULL, stdout=log,
                                                          stderr=log, start_new_session=True)
+                self.ladder_folder = folder
                 return 200, dict(started=True, targets=targets, codex=codex)
             except (ValueError, OSError, TypeError, KeyError, subprocess.TimeoutExpired) as error:
                 return 400, dict(error=redact(str(error))[:500])
+
+    # ---- Ladder loop: repeated seeded Codex rounds until a deadline or a total call budget ----
+    ladder_folder = None
+    ladder_loop = None
+    ladder_loop_stop = None
+
+    def ladder_loop_start(self, body):
+        try:
+            data = json.loads(body)
+            if not isinstance(data, dict):
+                raise ValueError('Expected a JSON object.')
+            if not self.local_enabled or not secrets.compare_digest(str(data.get('token', '')), self.local_token):
+                return 403, dict(error='Local-run token required.')
+            if data.get('confirm') != 'spend':
+                return 400, dict(error='The Codex loop needs the spend confirmation.')
+            minutes, total = data.get('minutes'), data.get('total_calls')
+            if type(minutes) is not int or not 1 <= minutes <= 720 or type(total) is not int or not 1 <= total <= 1000:
+                raise ValueError('Loop 1-720 minutes, total Codex calls 1-1000.')
+            with self.local_lock:
+                if self.ladder_loop and self.ladder_loop['active']:
+                    return 409, dict(error='A ladder loop is already running.')
+            round_ = dict(data, codex=True)
+            round_.pop('minutes'); round_.pop('total_calls')
+            code, res = self.ladder_start(json.dumps(dict(round_, codex_calls=min(round_.get('codex_calls', 20), total))).encode())
+            if code != 200:
+                return code, res
+            with self.local_lock:
+                self.ladder_loop_stop = threading.Event()
+                self.ladder_loop = dict(active=True, until=time.time() + minutes * 60, total_calls=total, used_calls=0,
+                                        rounds=1, targets=len(res['targets']), stopped=None)
+                threading.Thread(target=self.ladder_loop_run, args=(round_, self.ladder_loop_stop), daemon=True).start()
+            return 200, dict(started=True, targets=res['targets'], minutes=minutes, total_calls=total)
+        except (ValueError, TypeError) as error:
+            return 400, dict(error=redact(str(error))[:500])
+
+    def ladder_round_calls(self):
+        import match_ladder
+        state = match_local.read(self.ladder_folder / 'state.json', {}) if self.ladder_folder else {}
+        return match_ladder.report(state)['codex_calls'] if state else 0
+
+    def ladder_loop_run(self, round_, stop):
+        loop = self.ladder_loop
+        reason = None
+        try:
+            while True:
+                while self.ladder_child.poll() is None:
+                    if stop.wait(5) or time.time() >= loop['until']:
+                        try:
+                            os.killpg(self.ladder_child.pid, signal.SIGINT)  # state is saved after every tier
+                        except ProcessLookupError:
+                            pass  # Stop already ended it
+                        self.ladder_child.wait()
+                        break
+                loop['used_calls'] += self.ladder_round_calls()
+                remaining = loop['total_calls'] - loop['used_calls']
+                reason = ('Stopped.' if stop.is_set() else 'Time limit reached.' if time.time() >= loop['until']
+                          else 'Total Codex call budget used.' if remaining <= 0
+                          else f'Round stopped with an error (code {self.ladder_child.returncode}).' if self.ladder_child.returncode else None)
+                if reason:
+                    break
+                code, res = self.ladder_start(json.dumps(dict(round_, codex_calls=min(round_.get('codex_calls', 20), remaining))).encode())
+                if code != 200:
+                    reason = res.get('error') or 'Could not start the next round.'
+                    break
+                loop['rounds'] += 1
+                loop['targets'] += len(res['targets'])
+        except Exception as error:  # noqa: BLE001 - shown on the dashboard, never raised
+            reason = f'Loop failed ({type(error).__name__}).'
+        finally:
+            with self.local_lock:
+                loop.update(active=False, stopped=reason)
 
     def ladder_integrate(self, body):
         with self.local_lock:
@@ -925,6 +998,8 @@ class Cvs2Adapter:
                 data = json.loads(body)
                 if not isinstance(data, dict) or not self.local_enabled or not secrets.compare_digest(str(data.get('token', '')), self.local_token):
                     return 403, dict(error='Local-run token required.')
+                if self.ladder_loop_stop:
+                    self.ladder_loop_stop.set()
                 if self.ladder_child and self.ladder_child.poll() is None:
                     os.killpg(self.ladder_child.pid, signal.SIGINT)  # state is saved after every tier
                 return 200, dict(stopping=True)

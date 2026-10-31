@@ -2,6 +2,7 @@
 """R44: CVS2 adapter parity and the generic server/adapter boundary."""
 import ast
 import json
+import time
 from pathlib import Path
 import tempfile
 import threading
@@ -207,6 +208,21 @@ class LocalRunTest(unittest.TestCase):
                 self.assertEqual(args[args.index('--codex-calls') + 1], '20')
                 self.assertEqual(args[args.index('--tiers') + 1], '0-5')
                 self.assertEqual(adapter.ladder_start(json.dumps(dict(request, codex=True, codex_calls=500, confirm='spend')).encode())[0], 400)
+                # Loop: needs the spend confirmation, then re-seeds rounds until the total budget is used.
+                loop = dict(request, codex_calls=20, minutes=5, total_calls=50)
+                self.assertEqual(adapter.ladder_loop_start(json.dumps(loop).encode())[0], 400)
+                self.assertEqual(adapter.ladder_loop_start(json.dumps(dict(loop, minutes=0, confirm='spend')).encode())[0], 400)
+                with patch.object(adapter, 'ladder_round_calls', return_value=30):
+                    self.assertEqual(adapter.ladder_loop_start(json.dumps(dict(loop, confirm='spend')).encode())[0], 200)
+                    for _ in range(200):
+                        if not adapter.ladder_loop['active']:
+                            break
+                        time.sleep(0.01)
+                self.assertEqual({k: adapter.ladder_loop[k] for k in ('active', 'rounds', 'used_calls', 'stopped')},
+                                 dict(active=False, rounds=2, used_calls=60, stopped='Total Codex call budget used.'))
+                args = launch.call_args.args[0]
+                self.assertEqual(args[args.index('--codex-calls') + 1], '20')  # min(per round, 50 - 30 left)
+                self.assertEqual(adapter.ladder_status()['loop']['rounds'], 2)
             context.write_text('| Match | Matching / automatch | files | somebody | claimed |\n')
             self.assertIn('somebody', adapter.ladder_status()['reason'])
 
