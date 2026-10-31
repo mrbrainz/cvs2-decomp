@@ -33,13 +33,15 @@ button.primary{background:var(--blue);color:var(--on-accent);border-color:var(--
 <form id="ladderform"><div class="controls">
 <button id="ladderstart" class="primary">Run free pass</button>
 <button id="laddercodex" type="button">Ask Codex to finish (20 calls)</button>
-<button id="ladderstop" type="button" disabled>Stop</button></div>
+<button id="ladderstop" type="button" disabled>Stop</button>
+<button id="ladderintegrate" type="button" disabled>Integrate matches (0)</button></div>
 <details class="hint"><summary>Advanced</summary><div class="controls">
 <label>Shuffle seconds each (0 = off) <input id="ladderperm" type="number" min="0" max="900" value="0"></label>
 <label>Send to Codex if diff ≤ <input id="laddergate" type="number" min="1" max="40" value="8"></label>
 <label>Codex call limit <input id="laddercalls" type="number" min="1" max="100" value="20"></label></div></details></form>
 <dialog id="ladderdialog" aria-labelledby="ladderdialogtitle"><form method="dialog"><h2 id="ladderdialogtitle">Ask Codex to finish?</h2><p id="ladderdialogtext"></p><div class="controls"><button value="cancel" autofocus>Cancel</button><button value="ok" class="primary">Use Codex</button></div></form></dialog>
 <p id="ladderreason" role="status"></p>
+<p id="ladderintegration" role="status"></p>
 <div id="laddersummary" aria-live="polite"></div><div class="scroll laddergrid-wrap"><table id="laddergrid" aria-label="Auto-match results by step; numbers are remaining diff lines, hover or focus a dash for the reason"><thead></thead><tbody></tbody></table></div>
 
 </section>
@@ -422,7 +424,7 @@ if(v===0)return '<td><span class="pill match">✓ Match</span></td>';
 if(prev!=null&&v<prev)return `<td><span class="pill better" aria-label="Improved from ${prev} to ${v}">${prev} → ${v}</span></td>`;
 return `<td><span class="pill same" aria-label="No change, diff ${v}">${v}</span></td>`;}
 const STEP={t0:'Draft',t1:'Twin copy',t2:'Auto-fix',t3:'Shuffle',t4:'Codex',t5:'Re-fix'};
-function nextStep(r){if(r.best===0)return 'Matched';const g=r.gate||'';if(g==='pass')return r.cells.t4!=null?'Tried with Codex':'Ready for Codex';if(g==='parked')return 'Parked';if(g.startsWith('diff'))return 'Too far off for Codex';if(g==='no-compile')return "Doesn't compile";if(g==='unchanged-since-codex')return 'Already tried with Codex';if(g==='codex not enabled')return 'Free pass done';return r.best==null?'Not started':'';}
+function nextStep(r){if(r.integrated)return 'Committed';if(r.best===0)return 'Matched';const g=r.gate||'';if(g==='pass')return r.cells.t4!=null?'Tried with Codex':'Ready for Codex';if(g==='parked')return 'Parked';if(g.startsWith('diff'))return 'Too far off for Codex';if(g==='no-compile')return "Doesn't compile";if(g==='unchanged-since-codex')return 'Already tried with Codex';if(g==='codex not enabled')return 'Free pass done';return r.best==null?'Not started':'';}
 function ladderSummary(ls){const rep=ls.report;if(!rep)return '';
 const misses=ls.rows.map(r=>r.best).filter(b=>typeof b==='number'&&b>0);const closest=misses.length?Math.min(...misses):null;
 const cap=ls.settings?.codex_calls;const calls=rep.codex_calls?(cap?`${rep.codex_calls} / ${cap}`:String(rep.codex_calls)):'Not used';
@@ -435,7 +437,7 @@ return html;}
 function render(){const tiers=ls.tiers||[];$('laddergrid').tHead.innerHTML='<tr><th>Function</th>'+tiers.map(t=>`<th>${STEP[t]||t}</th>`).join('')+'<th>Best</th><th>Next step</th></tr>';
 $('laddergrid').tBodies[0].innerHTML=ls.rows.length?ls.rows.map(r=>{let prev=null;const cs=tiers.map(t=>{const h=cell(r,t,prev);if(typeof r.cells[t]==='number')prev=prev==null?r.cells[t]:Math.min(prev,r.cells[t]);return h;}).join('');return `<tr><td>${esc(r.target)}</td>${cs}<td>${r.best===0?'<span class="pill match">✓ Match</span>':r.best==null?'<span class="na">—</span>':`<span class="pill same">${esc(r.best)}</span>`}</td><td>${esc(nextStep(r))}</td></tr>`;}).join(''):'<tr><td class="empty" colspan="9">No auto-match run yet.</td></tr>';
 $('laddersummary').innerHTML=ladderSummary(ls);}
-async function poll(){try{const r=await fetch('/api/ladder/status');if(!r.ok)return;ls=await r.json();$('ladder').hidden=false;$('ladderstart').disabled=!!ls.reason||ls.active;$('ladderstop').disabled=!ls.active;$('laddercodex').disabled=!!ls.reason||ls.active;$('ladderreason').textContent=ls.active?(ls.settings?.codex?'Running with Codex (up to '+ls.settings.codex_calls+' calls).':'Running free pass.'):ls.reason||(ls.exit_code?'Last run stopped with an error (code '+ls.exit_code+').':'Ready.');render();}catch(e){$('ladderreason').textContent='Auto-match status unavailable.';}}
+async function poll(){try{const r=await fetch('/api/ladder/status');if(!r.ok)return;ls=await r.json();$('ladder').hidden=false;$('ladderintegrate').disabled=!!ls.reason||ls.active||ls.integrating||!ls.pending;$('ladderintegrate').textContent=`Integrate matches (${ls.pending||0})`;const ir=ls.integration_result;$('ladderintegration').textContent=ls.integrating?'Integrating matches: checking the build and coverage…':ir?(ir.error||`Committed ${ir.integrated.length} match(es)${ir.commit?' · '+ir.commit.slice(0,7):''}.`)+(Object.keys(ir.failed||{}).length?' Needs manual follow-up: '+Object.entries(ir.failed).map(([t,e])=>t+': '+e).join('; '):''):'';$('ladderstart').disabled=!!ls.reason||ls.active;$('ladderstop').disabled=!ls.active;$('laddercodex').disabled=!!ls.reason||ls.active;$('ladderreason').textContent=ls.active?(ls.settings?.codex?'Running with Codex (up to '+ls.settings.codex_calls+' calls).':'Running free pass.'):ls.reason||(ls.exit_code?'Last run stopped with an error (code '+ls.exit_code+').':'Ready.');render();}catch(e){$('ladderreason').textContent='Auto-match status unavailable.';}}
 async function start(codex){const body={token:ls?.token,set:$('localset').value,tu:$('localtu').value,count:Number($('localcount').value),perm_time:Number($('ladderperm').value),max_diff:Number($('laddergate').value)};if(codex)Object.assign(body,{codex:true,codex_calls:Number($('laddercalls').value),confirm:'spend'});const r=await fetch('/api/ladder/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const res=await r.json();$('ladderreason').textContent=r.ok?'Started '+res.targets.length+' function(s)'+(res.codex?' with Codex.':', free pass.'):res.error;await poll();}
 const calls=()=>Math.max(1,Math.min(100,Number($('laddercalls').value)||20));
 $('laddercalls').oninput=()=>{$('laddercodex').textContent=`Ask Codex to finish (${calls()} calls)`;};
@@ -443,6 +445,7 @@ $('runpicker').onchange=$('runpicker').oninput=e=>{$('localtulabel').hidden=$('l
 $('ladderform').onsubmit=e=>{e.preventDefault();start(false);};
 $('laddercodex').onclick=()=>{const n=Number($('localcount').value)||1;$('ladderdialogtext').textContent=`Use up to ${calls()} Codex calls on up to ${n} function${n===1?'':'s'}? This uses your ChatGPT plan. Free fixes run first; only close misses are sent.`;$('ladderdialog').returnValue='';$('ladderdialog').showModal();};
 $('ladderdialog').onclose=()=>{if($('ladderdialog').returnValue==='ok')start(true);$('laddercodex').focus();};
+$('ladderintegrate').onclick=async()=>{try{$('ladderintegrate').disabled=true;const r=await fetch('/api/ladder/integrate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:ls?.token})});const res=await r.json();if(!r.ok){$('ladderintegration').textContent=res.error;return;}await poll();}catch(e){$('ladderintegration').textContent='Integration request failed.';}};
 $('ladderstop').onclick=async()=>{await fetch('/api/ladder/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:ls?.token})});await poll();};
 poll();setInterval(poll,3000);})();
 </script>

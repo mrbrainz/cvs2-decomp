@@ -740,6 +740,9 @@ class Cvs2Adapter:
 
     # ---- R102 ladder: CPU tiers by default, Codex only with an explicit spend confirmation ----
     ladder_child = None
+    ladder_integration_child = None
+    ladder_integration_result = None
+    ladder_integration_log = None
 
     def ladder_states(self):
         return sorted((self.root / 'try/ladder').rglob('state.json'), key=lambda p: p.stat().st_mtime_ns, reverse=True)
@@ -748,10 +751,11 @@ class Cvs2Adapter:
         import match_ladder
         with self.local_lock:
             active = self.ladder_child is not None and self.ladder_child.poll() is None
+            integrating = self.ladder_integration_child is not None and self.ladder_integration_child.poll() is None
             row = self.local_row_owner()
             reason = ('Start the dashboard with Matching Dashboard.command to enable runs.' if not self.local_enabled
                       else 'Someone else is matching right now (' + row + ').' if row and row != self.local_row_authority
-                      else 'A local Qwen run is in progress.' if self.local_run_active() else None)
+                      else 'Integrating matches.' if integrating else 'A local Qwen run is in progress.' if self.local_run_active() else None)
             paths = self.ladder_states()
             state = match_local.read(paths[0], {}) if paths else {}
             settings = match_local.read(paths[0].with_name('settings.json'), {}) if paths else {}
@@ -759,7 +763,15 @@ class Cvs2Adapter:
             if not active:
                 for r in rows:
                     r['current'] = None
+            import match_ladder_integrate as integration
+            pending = integration.candidates(self.root, paths[:1])
+            integration_result = None
+            if self.ladder_integration_child and not integrating and self.ladder_integration_result:
+                integration_result = match_local.read(self.ladder_integration_result, {})
+                if not integration_result:
+                    integration_result = dict(error='Integration stopped; see ' + str(self.ladder_integration_log.relative_to(self.root)))
             return dict(enabled=self.local_enabled, token=self.local_token if self.local_enabled else None,
+                        integrating=integrating, pending=len(pending), integration_result=integration_result,
                         active=active, reason=reason, tiers=match_ladder.TIERS, rows=rows[:200],
                         report=match_ladder.report(state) if state else None, settings=settings,
                         source=str(paths[0].relative_to(self.root)) if paths else None,
@@ -826,6 +838,31 @@ class Cvs2Adapter:
                                                          stderr=log, start_new_session=True)
                 return 200, dict(started=True, targets=targets, codex=codex)
             except (ValueError, OSError, TypeError, KeyError, subprocess.TimeoutExpired) as error:
+                return 400, dict(error=redact(str(error))[:500])
+
+    def ladder_integrate(self, body):
+        with self.local_lock:
+            try:
+                data = json.loads(body)
+                if not isinstance(data, dict) or not self.local_enabled or not secrets.compare_digest(str(data.get('token', '')), self.local_token):
+                    return 403, dict(error='Local-run token required.')
+                status = self.ladder_status()
+                if status['active'] or status['reason']:
+                    return 409, dict(error=status['reason'] or 'A ladder run is active.')
+                paths = self.ladder_states()[:1]
+                if not paths or not status['pending']:
+                    return 400, dict(error='No matches to integrate.')
+                folder = self.root / 'try/ladder/actions' / secrets.token_hex(8)
+                folder.mkdir(parents=True)
+                self.ladder_integration_log = folder / 'integration.log'
+                self.ladder_integration_result = folder / 'result.json'
+                args = ['python3', 'tools/match_ladder.py', 'integrate', '--state', str(paths[0]),
+                        '--result', str(self.ladder_integration_result)]
+                with self.ladder_integration_log.open('w') as log:
+                    self.ladder_integration_child = subprocess.Popen(args, cwd=self.root, stdin=subprocess.DEVNULL,
+                                                                    stdout=log, stderr=log, start_new_session=True)
+                return 202, dict(started=True, count=status['pending'])
+            except (ValueError, OSError, TypeError) as error:
                 return 400, dict(error=redact(str(error))[:500])
 
     def ladder_stop(self, body):

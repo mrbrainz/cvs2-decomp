@@ -10,8 +10,8 @@ Each target walks a fixed ladder and stops at the first MATCH:
   t4  Codex Terra/low refinement (only with --codex; per-run call cap: plan-auth Codex reports no dollars)
   t5  t2 + t3 again on an improved Codex draft
 
-Thin wrapper: every tier calls the existing tool. Produces candidates only; integration stays
-the locked step in docs/parallel-matching.md. Per-target state is kept in --state (JSON) so a
+Thin wrapper: every tier calls the existing tool. Matches remain candidates until the
+locked integrate command passes the full build and coverage gates. Per-target state is kept in --state (JSON) so a
 rerun resumes after the last finished tier and never resends unchanged C to Codex. The live
 grid (targets x tiers) is written to the scratch-run manifest for the dashboard.
 
@@ -263,7 +263,7 @@ def grid_row(rec, current=None):
         if why(r):
             notes[t] = why(r)
     return dict(target=rec['target'], best=rec['best_score'], gate=rec.get('gate'),
-                current=current if current is not None else rec.get('current'), cells=cells, notes=notes)
+                current=current if current is not None else rec.get('current'), cells=cells, notes=notes, integrated=rec.get('integrated'))
 
 
 def report(state):
@@ -336,7 +336,25 @@ def main():
     r.add_argument('--state', default=str(DEFAULT_STATE))
     p = sub.add_parser('report')
     p.add_argument('--state', default=str(DEFAULT_STATE))
+    i = sub.add_parser('integrate', help='apply and commit verified matches; never pushes')
+    i.add_argument('--state', help='run state (default: latest run)')
+    i.add_argument('--result', help='write structured result JSON here')
     a = ap.parse_args()
+    if a.cmd == 'integrate':
+        import match_ladder_integrate as integration
+        paths = [Path(a.state)] if a.state else integration.states(ROOT)[:1]
+        try:
+            result = integration.integrate(ROOT, paths)
+            if a.result:
+                save_state(a.result, result)
+            print(json.dumps(result, indent=1))
+        except (ValueError, OSError) as error:
+            result = dict(error=str(error))
+            if a.result:
+                save_state(a.result, result)
+            print(json.dumps(result))
+            return 1
+        return 0
     if a.cmd == 'report':
         print(json.dumps(report(load_state(a.state)), indent=1))
         return
@@ -349,7 +367,10 @@ def main():
                perm_time=a.perm_time, perm_max_diff=a.perm_max_diff, perm_time_close=a.perm_time_close, repair_seconds=a.repair_seconds, state=state_path,
                out=state_path.parent, budget=CallBudget(a.codex_calls) if a.codex else None)
     parked = d.parked_targets(m.default_queue() / 'attempts.jsonl')
-    with scratch_runs.scope('ladder', repo=ROOT) as run_dir:
+    # Readers share the queue context lock; integration needs exclusive access.
+    with m.Queue(m.default_queue()).integration(shared=True), scratch_runs.scope('ladder', repo=ROOT) as run_dir:
+        if m.legacy_claim():
+            raise ValueError('Matching / automatch row is claimed; wait for release.')
         def manifest(rows):
             with scratch_runs.locked(run_dir) as data:
                 data['settings'] = dict(total=len(targets), tiers=cfg['tiers'], codex=a.codex, max_diff=a.max_diff)
@@ -362,4 +383,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+"""Transactional ladder candidate integration. Called by match_ladder.py, never pushes."""
+from contextlib import contextmanager
+from datetime import datetime
+import fcntl
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import uuid
+
+from atomic_write import write_atomic
+from candidates import LIB
+import matching
+
+MATCH = '| Match | Matching / automatch |'
+DOCS = '| Docs | Operating manual |'
+COAUTHOR = 'Codex <noreply@openai.com>'
+
+
+def command(root, args, log=None):
+    result = subprocess.run(args, cwd=root, stdin=subprocess.DEVNULL,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if log:
+        Path(log).write_text(result.stdout)
+    if result.returncode:
+        raise ValueError(f'{args[0]} failed ({result.returncode}); see {log}' if log else result.stdout.strip())
+    return result.stdout
+
+
+def states(root):
+    return sorted((Path(root) / 'try/ladder').rglob('state.json'),
+                  key=lambda p: (p.stat().st_mtime_ns, str(p)), reverse=True)
+
+
+def unmatched(root, target):
+    if not re.fullmatch(r'\w+/\w+', target):
+        return False
+    tu, fn = target.split('/')
+    path = Path(root) / 'src' / (tu + '.c')
+    return path.is_file() and bool(re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', path.read_text()))
+
+
+def candidates(root, paths):
+    """Newest draft wins; retain all origins so duplicate run records are marked together."""
+    found = {}
+    for path in paths:
+        state = json.loads(Path(path).read_text())
+        for target, rec in state.items():
+            if not isinstance(rec, dict) or rec.get('best_score') != 0 or not unmatched(root, target):
+                continue
+            tu, fn = target.split('/')
+            if LIB.match(tu) or matching.SDK_FN.match(fn):
+                continue
+            item = found.setdefault(target, dict(draft=rec.get('best'), origins=[]))
+            item['origins'].append(str(path))
+    return found
+
+
+def row(text, marker):
+    line = next((s for s in text.splitlines() if s.startswith(marker)), None)
+    if line is None:
+        raise ValueError('Missing ownership row: ' + marker)
+    parts = line.split('|')
+    return line, parts[-3].strip(), parts[-2].strip()
+
+
+def set_row(root, marker, owner, status):
+    path = Path(root) / 'CONTEXT.md'
+    text = path.read_text()
+    line, _, _ = row(text, marker)
+    parts = line.split('|')
+    parts[-3], parts[-2] = ' ' + owner + ' ', ' ' + status + ' '
+    write_atomic(str(path), text.replace(line, '|'.join(parts), 1))
+
+
+@contextmanager
+def locks(root):
+    """Same lock as queue workers/integration plus the Qwen dashboard process lock."""
+    root = Path(root)
+    folder = root / 'try/dashboard-local'
+    folder.mkdir(parents=True, exist_ok=True)
+    with (folder / 'run.lock').open('a+') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise ValueError('A local Qwen run is active.') from None
+        with matching.Queue(root / 'try/matching').integration():
+            path = root / 'try/matching/queue.json'
+            data = json.loads(path.read_text()) if path.is_file() else {}
+            if any(t.get('status') in {'claimed', 'running', 'integrating', 'verified'}
+                   for t in data.get('tasks', {}).values()):
+                raise ValueError('Queue work is active or awaiting integration; finish or recover it first.')
+            yield
+
+
+def build(root, log):
+    for i, args in enumerate(matching.BUILD_GATES):
+        command(root, args, Path(log).with_suffix(f'.{i}.log'))
+
+
+def score(root, target, draft, log):
+    tu, fn = target.split('/')
+    output = command(root, [sys.executable, 'tools/tucmp.py', tu, fn, str(draft), '--base', 'HEAD'], log)
+    if not output.rstrip().endswith(target + ': MATCH'):
+        raise ValueError('Not MATCH in current TU; see ' + str(log))
+
+
+def has_tables(root, target):
+    import automatch
+    tu, fn = target.split('/')
+    return bool(automatch._fn_tables((Path(root) / 'src' / (tu + '.c')).read_text(), fn))
+
+
+def count(root):
+    return sum(p.read_text().count('INCLUDE_ASM(') for p in (Path(root) / 'src').glob('*.c'))
+
+
+def commit(root, message, paths):
+    command(root, ['git', 'add', '--', *paths])
+    command(root, ['git', 'commit', '-m', message, '--', *paths])
+    return command(root, ['git', 'rev-parse', 'HEAD']).strip()
+
+
+def integrate(root, paths):
+    root = Path(root).resolve()
+    result = dict(integrated=[], failed={}, commit=None)
+    with locks(root):
+        context = root / 'CONTEXT.md'
+        for marker in (MATCH, DOCS):
+            _, owner, status = row(context.read_text(), marker)
+            if status != 'free':
+                raise ValueError(f'{marker} claimed by {owner}; wait for release.')
+        # No staged changes, and no tracked WIP: build, re-score and commit share one baseline.
+        if command(root, ['git', 'status', '--porcelain', '--untracked-files=no']).strip():
+            raise ValueError('Tracked changes are outstanding; commit them before integrating.')
+        if command(root, ['git', 'rev-parse', '--show-toplevel']).strip() != str(root) or command(root, ['git', 'rev-parse', '--git-dir']).strip() != '.git':
+            raise ValueError('Integrate from the main checkout, not a worktree.')
+        selected = candidates(root, paths)
+        if not selected:
+            return result
+        folder = root / 'try/ladder/integration' / uuid.uuid4().hex
+        folder.mkdir(parents=True)
+        result['logs'] = str(folder.relative_to(root))
+        owner = 'Codex/ladder-integrate ' + datetime.now().astimezone().date().isoformat()
+        set_row(root, MATCH, owner, 'claimed')
+        commit(root, 'CONTEXT: claim Matching for ladder integration', ['CONTEXT.md'])
+        backups, scratch, accepted = {}, {}, []
+        committed = False
+        docs_claimed = False
+        status_backup = None
+        def backup(path, collection):
+            collection.setdefault(path, path.read_bytes() if path.exists() else None)
+            data = collection[path]
+            if data is not None:
+                dest = folder / 'backup' / path.relative_to(root)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(data)
+        def restore(collection):
+            for path, data in collection.items():
+                if data is None:
+                    path.unlink(missing_ok=True)
+                else:
+                    path.write_bytes(data)
+        try:
+            before = count(root)
+            build(root, folder / 'baseline')
+            am = root / 'try/am'
+            am.mkdir(parents=True, exist_ok=True)
+            # Reject unsupported splices before automatch can migrate tables/config/asm.
+            for target, item in selected.items():
+                tu, fn = target.split('/')
+                try:
+                    draft = Path(item['draft'] or '')
+                    if not draft.is_absolute():
+                        draft = root / draft
+                    if not draft.is_file():
+                        raise ValueError('Best draft is missing.')
+                    if has_tables(root, target):
+                        raise ValueError('Switch-table migration needs manual integration.')
+                    if any(t != target and t.split('/')[1] == fn for t in selected):
+                        raise ValueError('Duplicate function name across TUs; integrate separately.')
+                    # Every draft is re-scored, including old runs with no source fingerprint.
+                    score(root, target, draft, folder / f'{tu}.{fn}.rescore.log')
+                    backup(root / 'src' / (tu + '.c'), backups)
+                    backup(am / (fn + '.c'), scratch)
+                    (am / (fn + '.c')).write_bytes(draft.read_bytes())
+                    accepted.append(target)
+                except (ValueError, OSError) as error:
+                    result['failed'][target] = str(error)
+            if not accepted:
+                return result
+            for name in ('results.txt', 'applied.txt'):
+                backup(am / name, scratch)
+            # Isolate this apply from unrelated/stale results for the same function name.
+            old_results = (am / 'results.txt').read_text() if (am / 'results.txt').exists() else ''
+            names = {t.split('/')[1] for t in accepted}
+            rows = [s for s in old_results.splitlines() if s.split() and s.split()[0] not in names]
+            rows += [f'{t.split("/")[1]} {t.split("/")[0]} MATCH' for t in accepted]
+            (am / 'results.txt').write_text('\n'.join(rows) + '\n')
+            only = folder / 'only.txt'
+            only.write_text('\n'.join(sorted(names)) + '\n')
+            command(root, [sys.executable, 'tools/automatch.py', 'apply', '--only', str(only)], folder / 'apply.log')
+            kept = [t for t in accepted if not unmatched(root, t)]
+            for target in accepted:
+                if target not in kept:
+                    result['failed'][target] = 'Apply did not pass; see ' + str(folder / 'apply.log')
+            if not kept:
+                restore(backups)
+                restore(scratch)
+                return result
+            build(root, folder / 'final')
+            after = count(root)
+            if before - after != len(kept):
+                raise ValueError('INCLUDE_ASM change does not equal the accepted function count.')
+            # Claim Docs only now, immediately before the HISTORY/Status edit.
+            if row(context.read_text(), DOCS)[2] != 'free':
+                raise ValueError('Docs row was claimed during the build; retry after release.')
+            if command(root, ['git', 'status', '--porcelain', '--', 'CONTEXT.md', 'docs/HISTORY.md']).strip():
+                raise ValueError('Docs files have outstanding changes; retry after their owner finishes.')
+            set_row(root, DOCS, owner, 'claimed')
+            commit(root, 'CONTEXT: claim Docs for ladder integration handoff', ['CONTEXT.md'])
+            docs_claimed = True
+            history = root / 'docs/HISTORY.md'
+            backup(history, backups)
+            date = datetime.now().astimezone().date().isoformat()
+            with history.open('a') as out:
+                out.write(f'\n- {date} (Match: Auto-match integration; Codex): integrated {", ".join(kept)}. '
+                          f'{before} -> {after} INCLUDE_ASM; ninja, explicit byte equality and coverage --check passed. '
+                          f'Failed candidates: {json.dumps(result["failed"], sort_keys=True)}. '
+                          'Uncommitted: none. Running: none. Released: Matching / automatch, Docs.\n')
+            status_backup = context.read_text()
+            text = status_backup
+            text = re.sub(r'^- Last updated [^\n]*',
+                          lambda m: f'- Last updated {date} (Auto-match integrated +{len(kept)}, {before} -> {after} INCLUDE_ASM; byte-identical and coverage passed; see HISTORY).' , text, count=1, flags=re.M)
+            context.write_text(text)
+            set_row(root, MATCH, '–', 'free')
+            set_row(root, DOCS, '–', 'free')
+            source_paths = sorted({f'src/{t.split("/")[0]}.c' for t in kept})
+            message = (f'match: Auto-match, +{len(kept)} matched ({before} -> {after} INCLUDE_ASM)\n\n'
+                       f'Full ELF byte-identical; coverage --check passed.\n\nCo-Authored-By: {COAUTHOR}')
+            result['commit'] = commit(root, message, [*source_paths, 'CONTEXT.md', 'docs/HISTORY.md'])
+            committed = True
+            result['integrated'] = kept
+            for path in {p for t in kept for p in selected[t]['origins']}:
+                state = json.loads(Path(path).read_text())
+                for t in kept:
+                    if t in state and path in selected[t]['origins']:
+                        state[t]['integrated'] = dict(commit=result['commit'], time=date)
+                write_atomic(path, json.dumps(state, indent=1) + '\n')
+            return result
+        finally:
+            if not committed:
+                restore(backups)
+                restore(scratch)
+                if status_backup is not None:
+                    context.write_text(status_backup)
+                # Do not retain staged source after a failed commit/hook.
+                if backups:
+                    command(root, ['git', 'reset', '--', *[str(p.relative_to(root)) for p in backups]])
+                if row(context.read_text(), MATCH)[1] == owner:
+                    set_row(root, MATCH, '–', 'free')
+                if docs_claimed and row(context.read_text(), DOCS)[1] == owner:
+                    set_row(root, DOCS, '–', 'free')
+                commit(root, 'CONTEXT: release ladder integration ownership', ['CONTEXT.md'])

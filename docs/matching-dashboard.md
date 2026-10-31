@@ -987,3 +987,29 @@ once their manifest records `settings.total`/`out`.
 2026-10-30 acceptance: the running R68 batch (226 near misses) showed live as 33/226 done,
 0 MATCH, with its latest results, after a dashboard restart; 60 runs/dashboard/contract/
 adapter tests pass, including permuter-row contract validation.
+
+## Integrate Auto-match candidates
+
+On Runs → Auto-match, **Integrate matches (N)** applies matches from the latest
+run that are still assembly in `src/`. Wait for the run to finish first. The
+button runs without model calls, re-scores every draft inside the current TU,
+backs up existing `try/am` drafts/results and affected source files, then runs
+`automatch.py apply --only`. A full byte-identical ELF and `coverage.py --check`
+are required before the source commit. A failed final gate restores source and
+scratch files; apply/re-score failures are listed for manual follow-up. Logs and
+backups stay under `try/ladder/integration/`. Switch-table migrations require
+manual integration. No prototype repairs are guessed.
+
+The command is also available from the checkout root:
+
+```sh
+python3 tools/match_ladder.py integrate
+python3 tools/match_ladder.py integrate --state try/ladder/dashboard/RUN/state.json
+```
+
+Integration requires clean tracked files and free Matching / automatch and Docs
+ownership rows. It takes the queue integration and local Qwen locks, refuses
+active/pending queue work, claims Matching before applying, and claims Docs only
+for the final HISTORY/Status handoff. It commits ownership claims/releases and
+verified source changes, marks integrated functions in the run state, and never
+pushes. Ladder runs now hold the shared queue context lock until finished.

@@ -192,7 +192,7 @@ class LocalRunTest(unittest.TestCase):
             child = Mock()
             child.poll.return_value = None
             child.pid = 999999
-            with patch.object(adapter, 'local_targets', return_value=['hr/test']), \
+            with patch.object(adapter, 'ladder_targets', return_value=['hr/test']), \
                  patch('match_dashboard_cvs2.subprocess.Popen', return_value=child) as launch:
                 code, body = adapter.ladder_start(json.dumps(dict(request, codex=True, codex_calls=20)).encode())
                 self.assertEqual((code, launch.called), (400, False))
@@ -236,14 +236,14 @@ class LocalRunTest(unittest.TestCase):
             (q / 'attempts.jsonl').write_text(json.dumps({'target': 'pl01/parked', 'outcome': 'parked'}) + '\n')
             old = root / 'try/ladder/x/state.json'
             old.parent.mkdir(parents=True)
-            old.write_text(json.dumps({'pl01/tried': {'tiers': {'t0': {'score': 1}}}}))
+            old.write_text(json.dumps({'pl01/tried': {'target': 'pl01/tried', 'best_score': 1, 'best': None, 'gate': None, 'tiers': {'t0': {'score': 1}}}}))
             adapter = Cvs2Adapter(root, local_run=True)
             self.assertEqual(adapter.ladder_targets({'set': 'near', 'count': 10}, 8), ['pl01/one', 'pl01/two', 'pl01/four'])
             self.assertEqual(adapter.ladder_targets({'set': 'near', 'count': 2}, 3), ['pl01/one', 'pl01/two'])
             child = Mock(); child.poll.return_value = None; child.pid = 999999
             with patch('match_dashboard_cvs2.subprocess.Popen', return_value=child):
                 code, body = adapter.ladder_start(json.dumps({'token': adapter.local_token, 'set': 'near', 'count': 1}).encode())
-            self.assertEqual(code, 200)
+            self.assertEqual(code, 200, body)
             settings = json.loads(next((root / 'try/ladder/dashboard').glob('*/settings.json')).read_text())
             self.assertEqual(settings['set'], 'near')
             (q / 'queue.json').write_text(json.dumps({'tasks': {'pl01/parked': task(1)}}))
@@ -498,3 +498,35 @@ assert(!box.html.includes('<article '));
 assert(box.html.includes('6 queue claim(s)'));
 """
         subprocess.run(['node', '-e', harness], check=True, capture_output=True, text=True)
+
+
+class LadderIntegrationActionTests(unittest.TestCase):
+    def test_token_pending_active_and_launch(self):
+        from unittest.mock import Mock, patch
+        from match_dashboard_cvs2 import Cvs2Adapter
+        import match_ladder
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'CONTEXT.md').write_text('| Match | Matching / automatch | files | – | free |\n')
+            (root / 'src').mkdir()
+            (root / 'src/pl00.c').write_text('INCLUDE_ASM("asm/nonmatchings/pl00", f);\n')
+            state = root / 'try/ladder/test/state.json'
+            rec = match_ladder.new_record('pl00/f')
+            rec.update(best_score=0, best='draft.c')
+            match_ladder.save_state(state, {'pl00/f': rec})
+            adapter = Cvs2Adapter(root, local_run=True)
+            self.assertEqual(adapter.ladder_status()['pending'], 1)
+            self.assertEqual(adapter.ladder_integrate(b'{}')[0], 403)
+            body = json.dumps(dict(token=adapter.local_token)).encode()
+            child = Mock(); child.poll.return_value = None
+            with patch('match_dashboard_cvs2.subprocess.Popen', return_value=child) as launch:
+                self.assertEqual(adapter.ladder_integrate(body)[0], 202)
+                self.assertIn('integrate', launch.call_args.args[0])
+                self.assertIn(str(state), launch.call_args.args[0])
+                self.assertEqual(adapter.ladder_integrate(body)[0], 409)
+            child.poll.return_value = 0
+            adapter.ladder_integration_result.write_text(json.dumps(dict(integrated=['pl00/f'], failed={}, commit='abc')))
+            self.assertEqual(adapter.ladder_status()['integration_result']['commit'], 'abc')
+            (root / 'src/pl00.c').write_text('void f(void) {}\n')
+            self.assertEqual(adapter.ladder_status()['pending'], 0)
+            self.assertEqual(adapter.ladder_integrate(body)[0], 400)
