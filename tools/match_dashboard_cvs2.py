@@ -345,6 +345,8 @@ def target_detail(target, root=ROOT):
 
 TARGET_ID = re.compile(r'[\w.-]+/[\w.-]+')  # TU/function; anything else is never looked up
 RUN_ID = re.compile(r'[0-9a-f]{32}|legacy')
+LADDER_PROVIDERS = ('codex', 'claude', 'gemini')
+MODEL_ID = re.compile(r'[A-Za-z0-9._:-]{1,80}')
 
 
 BACKLOG_FILES = ('matching-roadmap', 'tech-debt', 'port-backlog', 'research-backlog')
@@ -918,6 +920,10 @@ class Cvs2Adapter:
                     return 409, dict(error=state['reason'] or 'A ladder run is already active.')
                 codex = data.get('codex') is True
                 calls = data.get('codex_calls', 20)
+                provider = (data.get('llm_provider') or 'codex').strip().lower() if isinstance(data.get('llm_provider'), (str, type(None))) else ''
+                model = (data.get('llm_model') or '').strip() or None if isinstance(data.get('llm_model'), (str, type(None))) else ''
+                if provider not in LADDER_PROVIDERS or (model is not None and not MODEL_ID.fullmatch(model)):
+                    raise ValueError('Choose a valid LLM provider (codex, claude, gemini) and model.')
                 if data.get('set') == 'retry' and not codex:
                     raise ValueError('Retry with Codex already had the free pass; use Ask Codex to finish or Loop with Codex.')
                 if codex and data.get('confirm') != 'spend':
@@ -932,17 +938,21 @@ class Cvs2Adapter:
                 folder.mkdir(parents=True)
                 (folder / 'targets.txt').write_text('\n'.join(targets) + '\n')
                 settings = dict(set=data.get('set'), tu=data.get('tu') if data.get('set') == 'tu' else None, codex=codex, codex_calls=calls if codex else None, perm_time=perm, max_diff=max_diff,
+                                llm_provider=provider if codex else None, llm_model=model if codex else None,
                                 targets=len(targets), started=match_local.now())
                 match_local.save(folder / 'settings.json', settings)
                 args = ['python3', 'tools/match_ladder.py', 'run', str(folder / 'targets.txt'), '--state', str(folder / 'state.json'),
                         '--perm-time', str(perm), '--max-diff', str(max_diff), '--tiers', '0-5' if codex else '0-3']
                 if codex:
-                    args += ['--codex', '--codex-calls', str(calls)]
+                    args += ['--codex', '--codex-calls', str(calls), '--llm-provider', provider]
+                    if model:
+                        args += ['--llm-model', model]
                 with (folder / 'ladder.log').open('w') as log:
                     self.ladder_child = subprocess.Popen(args, cwd=self.root, stdin=subprocess.DEVNULL, stdout=log,
                                                          stderr=log, start_new_session=True)
                 self.ladder_folder = folder
-                return 200, dict(started=True, targets=targets, codex=codex)
+                return 200, dict(started=True, targets=targets, codex=codex,
+                                 llm_provider=provider if codex else None, llm_model=model if codex else None)
             except (ValueError, OSError, TypeError, KeyError, subprocess.TimeoutExpired) as error:
                 return 400, dict(error=redact(str(error))[:500])
 

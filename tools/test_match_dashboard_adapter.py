@@ -204,6 +204,14 @@ class LocalRunTest(unittest.TestCase):
                 args = launch.call_args.args[0]
                 self.assertEqual(args[args.index('--codex-calls') + 1], '20')
                 self.assertEqual(args[args.index('--tiers') + 1], '0-5')
+                self.assertEqual(args[args.index('--llm-provider') + 1], 'codex')
+                code, res = adapter.ladder_start(json.dumps(dict(request, codex=True, codex_calls=15, llm_provider='gemini', llm_model='gemini-2.5-pro', confirm='spend')).encode())
+                self.assertEqual((code, res['llm_provider'], res['llm_model']), (200, 'gemini', 'gemini-2.5-pro'))
+                args = launch.call_args.args[0]
+                self.assertEqual(args[args.index('--llm-provider') + 1], 'gemini')
+                self.assertEqual(args[args.index('--llm-model') + 1], 'gemini-2.5-pro')
+                self.assertEqual(adapter.ladder_start(json.dumps(dict(request, codex=True, llm_provider='invalid', confirm='spend')).encode())[0], 400)
+                self.assertEqual(adapter.ladder_start(json.dumps(dict(request, codex=True, llm_model='bad model!', confirm='spend')).encode())[0], 400)
                 self.assertEqual(adapter.ladder_start(json.dumps(dict(request, codex=True, codex_calls=500, confirm='spend')).encode())[0], 400)
                 # Loop: needs the spend confirmation, then re-seeds rounds until the total budget is used.
                 loop = dict(request, codex_calls=20, minutes=5, total_calls=50)

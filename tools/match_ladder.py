@@ -34,6 +34,54 @@ sys.path.insert(0, str(ROOT / 'tools'))
 TIERS = ['t0', 't1', 't2', 't3', 't4', 't5']
 DEFAULT_STATE = ROOT / 'try/ladder/state.json'
 OWNER = 'match_ladder'
+LLM_PROVIDERS = ('codex', 'claude', 'gemini')
+DEFAULT_LLM_MODELS = {
+    'codex': 'gpt-6.1-terra',
+    'claude': 'claude-sonnet-5-5',
+    'gemini': 'gemini-2.5-pro',
+}
+_LLM_BACKEND_KEYS = {
+    ('codex', 'gpt-6.1-terra'): ('codex-terra-low', 'gpt-6.1-terra'),
+    ('codex', 'codex-terra-low'): ('codex-terra-low', 'gpt-6.1-terra'),
+    ('codex', 'gpt-6.1-sol'): ('codex-sol-low', 'gpt-6.1-sol'),
+    ('codex', 'codex-sol-low'): ('codex-sol-low', 'gpt-6.1-sol'),
+    ('codex', 'default'): ('codex', 'codex'),
+    ('codex', 'codex'): ('codex', 'codex'),
+    ('claude', 'claude-sonnet-5-5'): ('claude-sonnet-5-5-low', 'claude-sonnet-5-5'),
+    ('claude', 'claude-sonnet-5-5-low'): ('claude-sonnet-5-5-low', 'claude-sonnet-5-5'),
+    ('claude', 'claude-opus-5-5'): ('claude-opus-5-5-low', 'claude-opus-5-5'),
+    ('claude', 'claude-opus-5-5-low'): ('claude-opus-5-5-low', 'claude-opus-5-5'),
+    ('claude', 'haiku'): ('claude-haiku', 'haiku'),
+    ('claude', 'claude-haiku'): ('claude-haiku', 'haiku'),
+    ('claude', 'sonnet'): ('claude-sonnet', 'sonnet'),
+    ('claude', 'claude-sonnet'): ('claude-sonnet', 'sonnet'),
+    ('claude', 'opus'): ('claude-opus', 'opus'),
+    ('claude', 'claude-opus'): ('claude-opus', 'opus'),
+    ('gemini', 'gemini-2.5-pro'): ('gemini-pro', 'gemini-2.5-pro'),
+    ('gemini', 'gemini-pro'): ('gemini-pro', 'gemini-2.5-pro'),
+    ('gemini', 'gemini-2.5-flash'): ('gemini-flash', 'gemini-2.5-flash'),
+    ('gemini', 'gemini-flash'): ('gemini-flash', 'gemini-2.5-flash'),
+    ('gemini', 'default'): ('gemini', 'gemini'),
+    ('gemini', 'gemini'): ('gemini', 'gemini'),
+}
+
+
+def resolve_llm_backend(provider='codex', model=None, budget=None):
+    import match_daemon as d
+    provider = (provider or 'codex').strip().lower()
+    if provider not in LLM_PROVIDERS:
+        raise ValueError(f'Unknown LLM provider {provider!r}; expected one of {LLM_PROVIDERS}')
+    raw_model = (model or '').strip() or DEFAULT_LLM_MODELS[provider]
+    key, label = _LLM_BACKEND_KEYS.get((provider, raw_model), (None, raw_model))
+    if key and key in d.BACKENDS:
+        fn = d.configured_backend(key, budget)
+    else:
+        arg = None if raw_model in ('default', provider) else raw_model
+        raw_fn = (d.codex_backend(arg, 'low') if provider == 'codex'
+                  else d.claude_backend(arg, 'low') if provider == 'claude'
+                  else d.gemini_backend(arg))
+        fn = budget.wrap(raw_fn) if budget is not None else raw_fn
+    return fn, f'ladder-{provider}', label
 
 
 def fingerprint(path):
@@ -128,15 +176,18 @@ def tier_t3(target, score, draft, cfg):
 
 def tier_t4(target, score, draft, cfg):
     import match_daemon as d
-    budget = cfg['budget']
+    budget = cfg.get('budget')
     used = getattr(budget, 'used', 0)
+    provider = (cfg.get('llm_provider') or 'codex').strip().lower()
+    backend, tier_label, model_label = resolve_llm_backend(provider, cfg.get('llm_model'), budget)
     try:
-        s, dr, usage = d.attempt_loop(target, d.configured_backend('codex-terra-low', budget),
-                                      cfg['codex_attempts'], draft=draft,
-                                      log=d.call_recorder(target, OWNER, 'ladder-codex', 'codex-terra-low'))
+        s, dr, usage = d.attempt_loop(target, backend, cfg['codex_attempts'], draft=draft,
+                                      log=d.call_recorder(target, OWNER, tier_label, model_label))
     except d.OpenAICapBlocked as e:
-        return None, None, {'blocked': str(e)}
-    return s, dr, {'usage': usage, 'cap': budget.reason, 'calls': getattr(budget, 'used', 0) - used}
+        return None, None, {'blocked': str(e), 'provider': provider, 'model': model_label}
+    actual_model = (usage or {}).get('model') or model_label
+    return s, dr, {'usage': usage, 'cap': getattr(budget, 'reason', None), 'calls': getattr(budget, 'used', 0) - used,
+                   'provider': provider, 'model': actual_model}
 
 
 TIER_FNS = {'t0': tier_t0, 't1': tier_t1, 't2': tier_t2, 't3': tier_t3, 't4': tier_t4}
@@ -150,7 +201,7 @@ class CallBudget:
 
     def wrap(self, name):
         import match_daemon as d
-        backend = d.BACKENDS[name]
+        backend = name if callable(name) else d.BACKENDS[name]
 
         def call(prompt, system):
             if self.used >= self.limit:
@@ -326,9 +377,11 @@ def main():
     r = sub.add_parser('run')
     r.add_argument('targets')
     r.add_argument('--tiers', default='0-5')
-    r.add_argument('--codex', action='store_true', help='allow t4 Codex Terra/low calls (spends money)')
-    r.add_argument('--codex-calls', type=int, default=20, help='per-run Codex call cap (dispatches, not dollars)')
+    r.add_argument('--codex', action='store_true', help='allow t4 LLM refinement calls (spends money)')
+    r.add_argument('--codex-calls', type=int, default=20, help='per-run LLM call cap (dispatches, not dollars)')
     r.add_argument('--codex-attempts', type=int, default=2)
+    r.add_argument('--llm-provider', choices=LLM_PROVIDERS, default='codex', help='t4 LLM CLI provider (codex, claude, gemini)')
+    r.add_argument('--llm-model', default=None, help='t4 LLM model name (default: provider default)')
     r.add_argument('--max-diff', type=int, default=8)
     r.add_argument('--perm-time', type=int, default=0, help='permuter seconds per function; 0 = off (R110: 0 matches in R68 and ladder runs)')
     r.add_argument('--perm-max-diff', type=int, default=6, help='permute when diff <= this even below 0.95 similarity')
@@ -368,7 +421,8 @@ def main():
     state_path = Path(a.state)
     cfg = dict(tiers=parse_tiers(a.tiers), codex=a.codex, codex_attempts=a.codex_attempts, max_diff=a.max_diff,
                perm_time=a.perm_time, perm_max_diff=a.perm_max_diff, perm_time_close=a.perm_time_close, repair_seconds=a.repair_seconds, state=state_path,
-               out=state_path.parent, budget=CallBudget(a.codex_calls) if a.codex else None)
+               out=state_path.parent, budget=CallBudget(a.codex_calls) if a.codex else None,
+               llm_provider=a.llm_provider, llm_model=a.llm_model)
     parked = d.parked_targets(m.default_queue() / 'attempts.jsonl')
     # Readers share the queue context lock; integration needs exclusive access.
     with m.Queue(m.default_queue()).integration(shared=True), scratch_runs.scope('ladder', repo=ROOT) as run_dir:
@@ -376,7 +430,9 @@ def main():
             raise ValueError('Matching / automatch row is claimed; wait for release.')
         def manifest(rows):
             with scratch_runs.locked(run_dir) as data:
-                data['settings'] = dict(total=len(targets), tiers=cfg['tiers'], codex=a.codex, max_diff=a.max_diff)
+                data['settings'] = dict(total=len(targets), tiers=cfg['tiers'], codex=a.codex, max_diff=a.max_diff,
+                                        llm_provider=a.llm_provider if a.codex else None,
+                                        llm_model=(a.llm_model or DEFAULT_LLM_MODELS[a.llm_provider]) if a.codex else None)
                 data['ladder'] = rows
         state = run(targets, cfg, parked=parked, manifest=manifest)
         rep = report({t: state[t] for t in targets})

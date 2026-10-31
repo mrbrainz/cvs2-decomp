@@ -989,7 +989,18 @@ adapter tests pass, including permuter-row contract validation.
 
 ## Integrate Auto-match candidates
 
-On Runs → Auto-match, **Integrate matches (N)** applies matches from the latest
+On Runs → Auto-match, **Run free pass** runs the deterministic CPU steps (`t0`–`t3`).
+For the optional LLM step (`t4`), choose **LLM provider** (`Codex CLI`, `Claude CLI`
+or `Gemini CLI`) and **Model** (curated presets per provider such as `Terra (low)`,
+`Sol (low)`, `Sonnet 5.5 (low)`, `Opus 5.5 (low)`, `Gemini 2.5 Pro`, `Gemini 2.5 Flash`,
+or **Custom…** to enter a specific model ID) before clicking **Ask `<Provider>` to finish**
+or **Loop with `<Provider>`**. CLI equivalent:
+
+```sh
+python3 tools/match_ladder.py run TARGETS.txt --codex --codex-calls 20 --llm-provider claude --llm-model claude-sonnet-5-5
+```
+
+**Integrate matches (N)** applies matches from the latest
 run that are still assembly in `src/`. Wait for the run to finish first. The
 button runs without model calls, re-scores every draft inside the current TU,
 backs up existing `try/am` drafts/results and affected source files, then runs

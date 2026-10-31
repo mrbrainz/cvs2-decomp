@@ -182,6 +182,48 @@ def codex_backend(model=None, effort='low', capture=None, timeout=600, config=No
     return call
 
 
+def gemini_backend(model=None, timeout=600):
+    """Headless Gemini CLI (`gemini -p`): run outside the repo with system + prompt on stdin."""
+    def call(prompt, system):
+        args = ['gemini', '-p', '', '--output-format', 'json'] + (['-m', model] if model else [])
+        try:
+            r = subprocess.run(args, input=system + '\n\n' + prompt, capture_output=True, text=True,
+                               timeout=timeout, cwd=tempfile.gettempdir())
+        except FileNotFoundError:
+            raise BackendError('gemini CLI not found on PATH; install @google/gemini-cli or add gemini to PATH') from None
+        out = None
+        try:
+            out = json.loads(r.stdout) if r.stdout.strip().startswith('{') else None
+        except ValueError:
+            out = None
+        if isinstance(out, dict):
+            err = out.get('error')
+            if err or out.get('is_error'):
+                msg = err.get('message') if isinstance(err, dict) else err or out.get('result') or r.stderr
+                raise BackendError(f'gemini CLI error: {str(msg).strip()[-300:]}')
+            text = out.get('response') if 'response' in out else out.get('result') if 'result' in out else out.get('text', '')
+            models = (out.get('stats') or {}).get('models') if isinstance(out.get('stats'), dict) else None
+            if isinstance(models, dict) and models:
+                tokens = [m.get('tokens') or {} for m in models.values() if isinstance(m, dict)]
+                inp = sum(t.get('prompt') or t.get('input') or 0 for t in tokens) if tokens else None
+                out_tok = sum((t.get('candidates') or t.get('output') or 0) + (t.get('thoughts') or 0) for t in tokens) if tokens else None
+                cached = sum(t.get('cached') or 0 for t in tokens) if tokens else None
+                used_model = ','.join(sorted(models))
+            else:
+                u = out.get('usage') or {}
+                inp, out_tok, cached = u.get('input_tokens'), u.get('output_tokens'), u.get('cache_read_input_tokens')
+                used_model = out.get('model') or model or 'gemini-default'
+            if not text and r.returncode:
+                raise BackendError(f'gemini CLI exit {r.returncode}: {(r.stderr or r.stdout).strip()[-300:] or "no output"}')
+            return text or '', {'tokens_in': inp, 'cache_read': cached, 'tokens_out': out_tok,
+                                'cost_usd': out.get('total_cost_usd'), 'model': used_model}
+        if r.returncode or not r.stdout.strip():
+            raise BackendError(f'gemini CLI exit {r.returncode}: {(r.stderr or r.stdout).strip()[-300:] or "no output"}')
+        return r.stdout, {'tokens_in': None, 'cache_read': None, 'tokens_out': None,
+                          'cost_usd': None, 'model': model or 'gemini-default'}
+    return call
+
+
 class BackendError(Exception):
     """R76: the model CLI/API failed (auth, unknown model, quota). Not a draft: stop the run.
     Deliberately not a RuntimeError, which the sweep treats as a per-target skip."""
@@ -226,6 +268,8 @@ def ollama_backend(model, temperature=0.2, num_ctx=16384, max_tokens=2048, timeo
 
 BACKENDS = {'stub': stub_backend, 'codex': codex_backend(), 'claude-haiku': claude_backend('haiku'),
             'claude-sonnet': claude_backend('sonnet'), 'claude-opus': claude_backend('opus'),
+            'gemini': gemini_backend(), 'gemini-pro': gemini_backend('gemini-2.5-pro'),
+            'gemini-flash': gemini_backend('gemini-2.5-flash'),
             # R74 pinned backends: model and effort fixed, not taken from CLI config
             'codex-sol-low': codex_backend('gpt-6.1-sol', 'low'),
             'codex-terra-low': codex_backend('gpt-6.1-terra', 'low'),
@@ -240,6 +284,7 @@ BACKENDS = {'stub': stub_backend, 'codex': codex_backend(), 'claude-haiku': clau
 BACKEND_VENDORS = {'stub': 'stub', 'codex': 'openai',
                    'claude-haiku': 'anthropic', 'claude-sonnet': 'anthropic',
                    'claude-opus': 'anthropic',
+                   'gemini': 'google', 'gemini-pro': 'google', 'gemini-flash': 'google',
                    'codex-sol-low': 'openai', 'codex-terra-low': 'openai',
                    'claude-opus-5-5-low': 'anthropic', 'claude-sonnet-5-5-low': 'anthropic',
                    'local-qwen14b': 'local', 'local-qwen32b': 'local'}
@@ -336,6 +381,9 @@ BACKEND_POLICY = {'stub': {'concurrency': 4, 'cost_weight': 0},
                   'codex': {'concurrency': 1, 'cost_weight': 2},
                   'claude-sonnet': {'concurrency': 1, 'cost_weight': 5},
                   'claude-opus': {'concurrency': 1, 'cost_weight': 10},
+                  'gemini': {'concurrency': 1, 'cost_weight': 2},
+                  'gemini-pro': {'concurrency': 1, 'cost_weight': 4},
+                  'gemini-flash': {'concurrency': 2, 'cost_weight': 1},
                   'codex-sol-low': {'concurrency': 1, 'cost_weight': 2},
                   'codex-terra-low': {'concurrency': 1, 'cost_weight': 2},
                   'claude-sonnet-5-5-low': {'concurrency': 1, 'cost_weight': 5},

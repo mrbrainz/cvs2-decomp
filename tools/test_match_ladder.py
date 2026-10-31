@@ -162,6 +162,50 @@ class CallBudgetTest(unittest.TestCase):
                 call('c', '')
         self.assertEqual((sent, b.used, b.reason), (['a', 'b'], 2, 'max-codex-calls'))
 
+    def test_provider_and_model_resolution(self):
+        import match_daemon as d
+        from unittest.mock import patch
+        seen = []
+        b = L.CallBudget(3)
+        with patch.dict(d.BACKENDS, {
+            'codex-terra-low': lambda p, s: seen.append(('codex', p)) or ('c', {'model': 'gpt-6.1-terra'}),
+            'claude-sonnet-5-5-low': lambda p, s: seen.append(('claude', p)) or ('c', {'model': 'claude-sonnet-5-5'}),
+            'gemini-pro': lambda p, s: seen.append(('gemini', p)) or ('c', {'model': 'gemini-2.5-pro'}),
+        }):
+            fn1, tier1, model1 = L.resolve_llm_backend('codex', None, b)
+            fn2, tier2, model2 = L.resolve_llm_backend('claude', 'claude-sonnet-5-5', b)
+            fn3, tier3, model3 = L.resolve_llm_backend('gemini', 'gemini-2.5-pro', b)
+            fn1('p1', 's'); fn2('p2', 's'); fn3('p3', 's')
+            with self.assertRaises(d.OpenAICapBlocked):
+                fn3('p4', 's')
+        self.assertEqual((tier1, model1), ('ladder-codex', 'gpt-6.1-terra'))
+        self.assertEqual((tier2, model2), ('ladder-claude', 'claude-sonnet-5-5'))
+        self.assertEqual((tier3, model3), ('ladder-gemini', 'gemini-2.5-pro'))
+        self.assertEqual(seen, [('codex', 'p1'), ('claude', 'p2'), ('gemini', 'p3')])
+        with patch.object(d, 'gemini_backend', return_value=lambda p, s: ('custom-reply', {'model': 'gemini-exp'})) as gm:
+            fn4, tier4, model4 = L.resolve_llm_backend('gemini', 'gemini-exp', L.CallBudget(1))
+            self.assertEqual((tier4, model4), ('ladder-gemini', 'gemini-exp'))
+            self.assertEqual(fn4('p', 's')[0], 'custom-reply')
+            gm.assert_called_once_with('gemini-exp')
+        with self.assertRaises(ValueError):
+            L.resolve_llm_backend('unknown')
+
+    def test_tier_t4_passes_provider_and_model(self):
+        import match_daemon as d
+        from unittest.mock import patch
+        recorded = []
+        def fake_loop(target, backend, attempts, draft=None, log=None):
+            reply, usage = backend('prompt', 'sys')
+            return 0, Path('/tmp/f.c'), usage
+        with patch.object(d, 'attempt_loop', side_effect=fake_loop), \
+             patch.object(d, 'call_recorder', side_effect=lambda t, o, tr, m: recorded.append((t, o, tr, m)) or (lambda r: None)), \
+             patch.dict(d.BACKENDS, {'claude-opus-5-5-low': lambda p, s: ('ok', {'model': 'claude-opus-5-5'})}):
+            cfg = dict(budget=L.CallBudget(2), codex_attempts=2, llm_provider='claude', llm_model='claude-opus-5-5')
+            s, dr, info = L.tier_t4('tu/fn', 3, Path('/tmp/d.c'), cfg)
+        self.assertEqual(s, 0)
+        self.assertEqual((info['provider'], info['model'], info['calls']), ('claude', 'claude-opus-5-5', 1))
+        self.assertEqual(recorded, [('tu/fn', 'match_ladder', 'ladder-claude', 'claude-opus-5-5')])
+
 
 if __name__ == '__main__':
     unittest.main()

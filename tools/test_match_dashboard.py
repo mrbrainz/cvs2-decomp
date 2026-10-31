@@ -666,6 +666,29 @@ console.log(JSON.stringify([ladderSummary({tiers,rows:[],report:null}),ladderSum
         self.assertIn('Matches by step: Twin copy 1, Codex 3', codex)
         self.assertNotIn('ladderreport', page)
 
+    def test_ladder_provider_and_model_controls(self):
+        """Provider and model dropdowns support Codex, Claude and Gemini presets plus custom model input."""
+        page = (Path(__file__).resolve().parent.parent / 'docs/matching-dashboard.html').read_text()
+        for control in ('id="ladderprovider"', 'id="laddermodel"', 'id="laddercustommodel"',
+                        '<option value="codex">Codex CLI</option>',
+                        '<option value="claude">Claude CLI</option>',
+                        '<option value="gemini">Gemini CLI</option>'):
+            self.assertIn(control, page)
+        fn = page[page.index('function ladderSummary(ls){'):page.index('\nfunction render(){')]
+        step = page[page.index('const STEP='):page.index(';', page.index('const STEP='))]
+        js = """const esc=v=>String(v??'');""" + step + ";" + fn + """
+const tiers=['t0','t1','t2','t3','t4','t5'],z=()=>Object.fromEntries(tiers.map(t=>[t,{ran:0,improved:0,match:0}]));
+const t=z();t.t4.match=2;
+console.log(JSON.stringify([
+ ladderSummary({tiers,rows:[{best:0}],settings:{codex_calls:10,llm_provider:'claude'},report:{matched:2,targets:4,codex_calls:4,gate:{pass:3},tiers:t}}),
+ ladderSummary({tiers,rows:[{best:0}],settings:{codex_calls:10,llm_provider:'gemini'},report:{matched:2,targets:4,codex_calls:4,gate:{pass:3},tiers:t}})
+]));"""
+        claude, gemini = json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True).stdout)
+        self.assertIn('Claude calls', claude)
+        self.assertIn('Matches by step: Claude 2', claude)
+        self.assertIn('Gemini calls', gemini)
+        self.assertIn('Matches by step: Gemini 2', gemini)
+
     def test_ladder_codex_needs_dialog(self):
         """Codex starts only from the confirm dialog's OK; Cancel is the default focus;
         no always-visible approval checkbox. The server still requires confirm=spend."""

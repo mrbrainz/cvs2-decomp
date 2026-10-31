@@ -1315,6 +1315,30 @@ class BackendErrorTest(unittest.TestCase):
             text, usage = d.codex_backend()('p', 's')
         self.assertIn('```c', text)
 
+    def test_gemini_json_text_and_errors(self):
+        out = json.dumps({
+            'response': '```c\nvoid f(void) {}\n```',
+            'stats': {'models': {'gemini-2.5-pro': {'tokens': {'prompt': 120, 'candidates': 30}}}}
+        })
+        with self.cli(out):
+            text, usage = d.gemini_backend('gemini-2.5-pro')('p', 's')
+        self.assertIn('void f(void)', text)
+        self.assertEqual((usage['tokens_in'], usage['tokens_out'], usage['model']),
+                         (120, 30, 'gemini-2.5-pro'))
+        with self.cli('```c\nvoid g(void) {}\n```'):
+            text, usage = d.gemini_backend()('p', 's')
+        self.assertIn('void g(void)', text)
+        self.assertEqual(usage['model'], 'gemini-default')
+        with self.cli('{"error": {"message": "API key invalid"}}', 1):
+            with self.assertRaisesRegex(d.BackendError, 'API key invalid'):
+                d.gemini_backend('gemini-2.5-flash')('p', 's')
+        with patch.object(d.subprocess, 'run', side_effect=FileNotFoundError('gemini')):
+            with self.assertRaisesRegex(d.BackendError, 'gemini CLI not found'):
+                d.gemini_backend()('p', 's')
+        for name in ('gemini', 'gemini-pro', 'gemini-flash'):
+            self.assertEqual(d.BACKEND_VENDORS[name], 'google')
+            self.assertIn(name, d.BACKENDS)
+
     def test_attempt_loop_logs_backend_error_not_rejection(self):
         rows = []
         def backend(prompt, system):
