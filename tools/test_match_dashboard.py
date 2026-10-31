@@ -175,6 +175,8 @@ const before=fills;pulse();assert.strictEqual(fills-before,1);reduced=true;pulse
                 self.assertEqual(response.headers['Cache-Control'], 'no-store')
             with urlopen(base+'/') as response:
                 self.assertIn(b'Target radar', response.read())
+            with urlopen(base + '/favicon.ico') as response:
+                self.assertEqual(response.status, 204)
             for method in ('POST', 'PUT', 'DELETE'):
                 with self.assertRaises(HTTPError) as caught:
                     urlopen(Request(base + '/stop', method=method))
@@ -591,7 +593,7 @@ assert(html.includes('datetime="'+stamp+'"'));assert(html.includes('title="'+sta
         env = dict(os.environ, PATH=str(binaries))
         def run(cwd='/'):
             return subprocess.run([str(launcher), '--port', '0'], cwd=cwd, env=env,
-                                  text=True, capture_output=True, timeout=5)
+                                  text=True, capture_output=True, timeout=5, stdin=subprocess.DEVNULL)
         missing = run()
         self.assertNotEqual(missing.returncode, 0)
         self.assertIn('Python 3 was not found', missing.stderr)

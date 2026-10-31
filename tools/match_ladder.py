@@ -38,7 +38,7 @@ LLM_PROVIDERS = ('codex', 'claude', 'gemini')
 DEFAULT_LLM_MODELS = {
     'codex': 'gpt-6.1-terra',
     'claude': 'claude-sonnet-5-5',
-    'gemini': 'gemini-2.5-pro',
+    'gemini': 'gemini-4-argon-low' if (Path('/opt/homebrew/bin/agy').is_file() or __import__('shutil').which('agy')) else 'gemini-2.5-pro',
 }
 _LLM_BACKEND_KEYS = {
     ('codex', 'gpt-6.1-terra'): ('codex-terra-low', 'gpt-6.1-terra'),
@@ -57,6 +57,12 @@ _LLM_BACKEND_KEYS = {
     ('claude', 'claude-sonnet'): ('claude-sonnet', 'sonnet'),
     ('claude', 'opus'): ('claude-opus', 'opus'),
     ('claude', 'claude-opus'): ('claude-opus', 'opus'),
+    ('gemini', 'gemini-4-argon-low'): (None, 'gemini-4-argon-low'),
+    ('gemini', 'gemini-4-argon-medium'): (None, 'gemini-4-argon-medium'),
+    ('gemini', 'gemini-4-argon-high'): (None, 'gemini-4-argon-high'),
+    ('gemini', 'gemini-3.8-flash-low'): (None, 'gemini-3.8-flash-low'),
+    ('gemini', 'gemini-3.8-flash-medium'): (None, 'gemini-3.8-flash-medium'),
+    ('gemini', 'gemini-3.8-flash-high'): (None, 'gemini-3.8-flash-high'),
     ('gemini', 'gemini-2.5-pro'): ('gemini-pro', 'gemini-2.5-pro'),
     ('gemini', 'gemini-pro'): ('gemini-pro', 'gemini-2.5-pro'),
     ('gemini', 'gemini-2.5-flash'): ('gemini-flash', 'gemini-2.5-flash'),
@@ -183,8 +189,10 @@ def tier_t4(target, score, draft, cfg):
     try:
         s, dr, usage = d.attempt_loop(target, backend, cfg['codex_attempts'], draft=draft,
                                       log=d.call_recorder(target, OWNER, tier_label, model_label))
-    except d.OpenAICapBlocked as e:
-        return None, None, {'blocked': str(e), 'provider': provider, 'model': model_label}
+    except (d.OpenAICapBlocked, d.BackendError) as e:
+        if budget is not None and not getattr(budget, 'reason', None):
+            budget.reason = str(e)
+        return None, None, {'blocked': str(e), 'error': str(e), 'provider': provider, 'model': model_label}
     actual_model = (usage or {}).get('model') or model_label
     return s, dr, {'usage': usage, 'cap': getattr(budget, 'reason', None), 'calls': getattr(budget, 'used', 0) - used,
                    'provider': provider, 'model': actual_model}
@@ -204,6 +212,8 @@ class CallBudget:
         backend = name if callable(name) else d.BACKENDS[name]
 
         def call(prompt, system):
+            if self.reason:
+                raise d.OpenAICapBlocked(self.reason)
             if self.used >= self.limit:
                 self.reason = 'max-codex-calls'
                 raise d.OpenAICapBlocked(self.reason)
@@ -294,7 +304,9 @@ def why(r):
         return None
     skipped, blocked = r.get('skipped') or '', r.get('blocked') or ''
     if blocked:
-        return 'Codex call limit reached'
+        if blocked == 'max-codex-calls':
+            return 'Codex call limit reached'
+        return blocked
     for key, text in (('no twin', 'No matched twin to copy'), ('perm-time 0', 'Shuffle turned off'),
                       ('target-only paddub', "Needs padding the compiler won't add"), ('no draft', 'No draft to work on'),
                       ('no compile', "Draft doesn't compile"), ('library', 'Library code, kept as assembly'),

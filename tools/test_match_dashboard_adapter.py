@@ -231,6 +231,21 @@ class LocalRunTest(unittest.TestCase):
             context.write_text('| Match | Matching / automatch | files | somebody | claimed |\n')
             self.assertIn('somebody', adapter.ladder_status()['reason'])
 
+    def test_ladder_status_reports_log_error(self):
+        import tempfile
+        from pathlib import Path
+        from match_dashboard_cvs2 import Cvs2Adapter
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'CONTEXT.md').write_text('| Match | Matching / automatch | files | – | free |\n')
+            adapter = Cvs2Adapter(root)
+            state_dir = root / 'try/ladder/run1'
+            state_dir.mkdir(parents=True)
+            (state_dir / 'state.json').write_text('{"tu/f": {"target": "tu/f", "best_score": 4, "tiers": {}}}')
+            (state_dir / 'ladder.log').write_text('Starting run\nmatch_daemon.BackendError: gemini CLI not found on PATH\n')
+            status = adapter.ladder_status()
+            self.assertEqual(status['ladder_error'], 'match_daemon.BackendError: gemini CLI not found on PATH')
+
     def test_ladder_loop_round_seeds_when_value_ranked_is_used_up(self):
         from unittest.mock import patch
         from match_dashboard_cvs2 import Cvs2Adapter, RANK_EXHAUSTED

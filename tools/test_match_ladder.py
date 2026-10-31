@@ -145,6 +145,7 @@ class R103Test(unittest.TestCase):
     def test_reasons(self):
         self.assertIsNone(L.why({'score': 3}))
         self.assertEqual(L.why({'blocked': 'max-codex-calls', 'score': None}), 'Codex call limit reached')
+        self.assertEqual(L.why({'blocked': 'Neither agy nor gemini CLI found', 'score': None}), 'Neither agy nor gemini CLI found')
         self.assertEqual(L.why({'needs_splice': False, 'similarity': 0.98, 'score': None}), 'Shuffled, nothing better found')
         self.assertEqual(L.why({'name': None, 'twin': None, 'score': None}), 'No better version found')
 
@@ -160,28 +161,35 @@ class CallBudgetTest(unittest.TestCase):
             call('a', ''); call('b', '')
             with self.assertRaises(d.OpenAICapBlocked):
                 call('c', '')
-        self.assertEqual((sent, b.used, b.reason), (['a', 'b'], 2, 'max-codex-calls'))
+            self.assertEqual((sent, b.used, b.reason), (['a', 'b'], 2, 'max-codex-calls'))
+            # If reason is already set, call raises immediately
+            b.reason = 'custom-error'
+            with self.assertRaises(d.OpenAICapBlocked) as ctx:
+                call('d', '')
+            self.assertEqual(str(ctx.exception), 'custom-error')
 
     def test_provider_and_model_resolution(self):
         import match_daemon as d
         from unittest.mock import patch
         seen = []
-        b = L.CallBudget(3)
+        b = L.CallBudget(4)
         with patch.dict(d.BACKENDS, {
             'codex-terra-low': lambda p, s: seen.append(('codex', p)) or ('c', {'model': 'gpt-6.1-terra'}),
             'claude-sonnet-5-5-low': lambda p, s: seen.append(('claude', p)) or ('c', {'model': 'claude-sonnet-5-5'}),
             'gemini-pro': lambda p, s: seen.append(('gemini', p)) or ('c', {'model': 'gemini-2.5-pro'}),
-        }):
+        }), patch.object(d, 'gemini_backend', return_value=lambda p, s: seen.append(('gemini-argon', p)) or ('c', {'model': 'gemini-4-argon-low'})):
             fn1, tier1, model1 = L.resolve_llm_backend('codex', None, b)
             fn2, tier2, model2 = L.resolve_llm_backend('claude', 'claude-sonnet-5-5', b)
             fn3, tier3, model3 = L.resolve_llm_backend('gemini', 'gemini-2.5-pro', b)
-            fn1('p1', 's'); fn2('p2', 's'); fn3('p3', 's')
+            fn_argon, tier_argon, model_argon = L.resolve_llm_backend('gemini', 'gemini-4-argon-low', b)
+            fn1('p1', 's'); fn2('p2', 's'); fn3('p3', 's'); fn_argon('p4', 's')
             with self.assertRaises(d.OpenAICapBlocked):
-                fn3('p4', 's')
+                fn3('p5', 's')
         self.assertEqual((tier1, model1), ('ladder-codex', 'gpt-6.1-terra'))
         self.assertEqual((tier2, model2), ('ladder-claude', 'claude-sonnet-5-5'))
         self.assertEqual((tier3, model3), ('ladder-gemini', 'gemini-2.5-pro'))
-        self.assertEqual(seen, [('codex', 'p1'), ('claude', 'p2'), ('gemini', 'p3')])
+        self.assertEqual((tier_argon, model_argon), ('ladder-gemini', 'gemini-4-argon-low'))
+        self.assertEqual(seen, [('codex', 'p1'), ('claude', 'p2'), ('gemini', 'p3'), ('gemini-argon', 'p4')])
         with patch.object(d, 'gemini_backend', return_value=lambda p, s: ('custom-reply', {'model': 'gemini-exp'})) as gm:
             fn4, tier4, model4 = L.resolve_llm_backend('gemini', 'gemini-exp', L.CallBudget(1))
             self.assertEqual((tier4, model4), ('ladder-gemini', 'gemini-exp'))
@@ -205,6 +213,22 @@ class CallBudgetTest(unittest.TestCase):
         self.assertEqual(s, 0)
         self.assertEqual((info['provider'], info['model'], info['calls']), ('claude', 'claude-opus-5-5', 1))
         self.assertEqual(recorded, [('tu/fn', 'match_ladder', 'ladder-claude', 'claude-opus-5-5')])
+
+    def test_tier_t4_handles_backend_error(self):
+        import match_daemon as d
+        from unittest.mock import patch
+        budget = L.CallBudget(5)
+        def fake_fail(*a, **kw):
+            raise d.BackendError('gemini CLI not found on PATH')
+        with patch.object(d, 'attempt_loop', side_effect=fake_fail):
+            cfg = dict(budget=budget, codex_attempts=2, llm_provider='gemini', llm_model='gemini-4-argon-low')
+            s, dr, info = L.tier_t4('tu/fn', 3, Path('/tmp/d.c'), cfg)
+        self.assertIsNone(s)
+        self.assertIsNone(dr)
+        self.assertEqual(info['blocked'], 'gemini CLI not found on PATH')
+        self.assertEqual(info['error'], 'gemini CLI not found on PATH')
+        self.assertEqual(info['provider'], 'gemini')
+        self.assertEqual(budget.reason, 'gemini CLI not found on PATH')
 
 
 if __name__ == '__main__':

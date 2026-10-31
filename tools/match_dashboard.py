@@ -162,6 +162,10 @@ def handler(root=ROOT, adapter=None):
                 self.send_header('Content-Length', '0')
                 self.end_headers()
                 return
+            elif path == '/favicon.ico':
+                self.send_response(204)
+                self.end_headers()
+                return
             else:
                 self.send_error(404)
                 return

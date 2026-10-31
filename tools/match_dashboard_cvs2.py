@@ -859,6 +859,18 @@ class Cvs2Adapter:
                 integration_result = match_local.read(self.ladder_integration_result, {})
                 if not integration_result:
                     integration_result = dict(error='Integration stopped; see ' + str(self.ladder_integration_log.relative_to(self.root)))
+            ladder_error = None
+            if paths and not active:
+                log_file = paths[0].with_name('ladder.log')
+                if log_file.is_file():
+                    try:
+                        for line in reversed(log_file.read_text(errors='replace').splitlines()):
+                            sline = line.strip()
+                            if any(k in sline for k in ('BackendError:', 'Error:', 'Traceback')):
+                                ladder_error = sline
+                                break
+                    except Exception:
+                        pass
             return dict(enabled=self.local_enabled, token=self.local_token if self.local_enabled else None,
                         integrating=integrating, pending=len(pending), pending_all=len(pending_all), integration_result=integration_result,
                         needs_fix=[dict(target=t, reason=redact(str(r or ''))[:300]) for t, r in sorted(needs_fix.items())],
@@ -866,6 +878,7 @@ class Cvs2Adapter:
                         report=match_ladder.report(state) if state else None, settings=settings,
                         loop=dict(self.ladder_loop, remaining_s=max(0, round(self.ladder_loop['until'] - time.time()))) if self.ladder_loop else None,
                         source=str(paths[0].relative_to(self.root)) if paths else None,
+                        ladder_error=ladder_error,
                         exit_code=self.ladder_child.poll() if self.ladder_child else None)
 
     def local_run_active(self):

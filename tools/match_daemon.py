@@ -183,14 +183,27 @@ def codex_backend(model=None, effort='low', capture=None, timeout=600, config=No
 
 
 def gemini_backend(model=None, timeout=600):
-    """Headless Gemini CLI (`gemini -p`): run outside the repo with system + prompt on stdin."""
+    """Headless Gemini CLI (`agy -p` or `gemini -p`): run outside the repo with system + prompt on stdin."""
+    import shutil
+    agy_bin = shutil.which('agy') or next((p for p in ('/opt/homebrew/bin/agy', '/Applications/Gemini.app/Contents/Helpers/agy') if Path(p).is_file()), None)
+    gemini_bin = shutil.which('gemini') or next((p for p in ('/opt/homebrew/bin/gemini',) if Path(p).is_file()), None)
+    cli_bin = agy_bin or gemini_bin
+    is_agy = bool(agy_bin)
+
     def call(prompt, system):
-        args = ['gemini', '-p', '', '--output-format', 'json'] + (['-m', model] if model else [])
+        if not cli_bin:
+            raise BackendError('Neither agy nor gemini CLI found on PATH; install antigravity-cli with brew')
+        if is_agy:
+            args = [cli_bin, '-p', '-', '--output-format', 'json', '--mode', 'plan', '--disable-slash-commands']
+            if model and model not in ('default', 'gemini'):
+                args += ['--model', model]
+        else:
+            args = [cli_bin, '-p', '', '--output-format', 'json', '--skip-trust'] + (['-m', model] if model and model not in ('default', 'gemini') else [])
         try:
             r = subprocess.run(args, input=system + '\n\n' + prompt, capture_output=True, text=True,
                                timeout=timeout, cwd=tempfile.gettempdir())
         except FileNotFoundError:
-            raise BackendError('gemini CLI not found on PATH; install @google/gemini-cli or add gemini to PATH') from None
+            raise BackendError(f'gemini CLI not found on PATH ({Path(cli_bin).name})') from None
         out = None
         try:
             out = json.loads(r.stdout) if r.stdout.strip().startswith('{') else None
@@ -198,10 +211,11 @@ def gemini_backend(model=None, timeout=600):
             out = None
         if isinstance(out, dict):
             err = out.get('error')
-            if err or out.get('is_error'):
+            if err or out.get('is_error') or out.get('status') == 'ERROR':
                 msg = err.get('message') if isinstance(err, dict) else err or out.get('result') or r.stderr
-                raise BackendError(f'gemini CLI error: {str(msg).strip()[-300:]}')
+                raise BackendError(f'{Path(cli_bin).name} CLI error: {str(msg).strip()[-300:]}')
             text = out.get('response') if 'response' in out else out.get('result') if 'result' in out else out.get('text', '')
+            u = out.get('usage') or {}
             models = (out.get('stats') or {}).get('models') if isinstance(out.get('stats'), dict) else None
             if isinstance(models, dict) and models:
                 tokens = [m.get('tokens') or {} for m in models.values() if isinstance(m, dict)]
@@ -209,16 +223,20 @@ def gemini_backend(model=None, timeout=600):
                 out_tok = sum((t.get('candidates') or t.get('output') or 0) + (t.get('thoughts') or 0) for t in tokens) if tokens else None
                 cached = sum(t.get('cached') or 0 for t in tokens) if tokens else None
                 used_model = ','.join(sorted(models))
+            elif u:
+                inp = u.get('input_tokens')
+                out_tok = (u.get('output_tokens') or 0) + (u.get('thinking_tokens') or 0)
+                cached = u.get('cache_read_tokens') or u.get('cache_read_input_tokens')
+                used_model = out.get('model') or model or 'gemini-default'
             else:
-                u = out.get('usage') or {}
-                inp, out_tok, cached = u.get('input_tokens'), u.get('output_tokens'), u.get('cache_read_input_tokens')
+                inp, out_tok, cached = None, None, None
                 used_model = out.get('model') or model or 'gemini-default'
             if not text and r.returncode:
-                raise BackendError(f'gemini CLI exit {r.returncode}: {(r.stderr or r.stdout).strip()[-300:] or "no output"}')
+                raise BackendError(f'{Path(cli_bin).name} CLI exit {r.returncode}: {(r.stderr or r.stdout).strip()[-300:] or "no output"}')
             return text or '', {'tokens_in': inp, 'cache_read': cached, 'tokens_out': out_tok,
                                 'cost_usd': out.get('total_cost_usd'), 'model': used_model}
         if r.returncode or not r.stdout.strip():
-            raise BackendError(f'gemini CLI exit {r.returncode}: {(r.stderr or r.stdout).strip()[-300:] or "no output"}')
+            raise BackendError(f'{Path(cli_bin).name} CLI exit {r.returncode}: {(r.stderr or r.stdout).strip()[-300:] or "no output"}')
         return r.stdout, {'tokens_in': None, 'cache_read': None, 'tokens_out': None,
                           'cost_usd': None, 'model': model or 'gemini-default'}
     return call
