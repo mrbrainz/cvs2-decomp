@@ -36,7 +36,15 @@ INCLUDE_ASM("asm/nonmatchings/check_310540", str2money);
 
 INCLUDE_ASM("asm/nonmatchings/check_310540", disp_buff_copy);
 
-INCLUDE_ASM("asm/nonmatchings/check_310540", check_kinsoku);
+M2C_UNK check_kinsi(s32);
+void check_kinsoku(u16 *arg0, s32 arg1);
+void check_kinsoku(u16 *arg0, s32 arg1) {
+    if (*arg0 == 0x4081) {
+        memset((s32) arg0, 0, arg1);
+        return;
+    }
+    check_kinsi((s32) arg0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/check_310540", check_chat_kinsoku);
 

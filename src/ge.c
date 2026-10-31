@@ -164,7 +164,23 @@ INCLUDE_ASM("asm/nonmatchings/ge", copy_buff_to_buff);
 
 INCLUDE_ASM("asm/nonmatchings/ge", possibility_buy_goods);
 
-INCLUDE_ASM("asm/nonmatchings/ge", groove_money_limit_ck);
+extern s8 mc_id;
+extern M2C_UNK ge_money;
+void groove_money_limit_ck(void);
+void groove_money_limit_ck(void) {
+    s16 *temp_a0;
+    s16 temp_v1;
+
+    temp_a0 = (s16 *) &ge_money + mc_id;
+    temp_v1 = *temp_a0;
+    if (temp_v1 > 0x7530) {
+        *temp_a0 = 0x752F;
+        return;
+    }
+    if (temp_v1 < 0) {
+        *temp_a0 = 0;
+    }
+}
 
 s32 ex_usable_check(s16 *arg0) {
     return *arg0 < 0xFA1;
