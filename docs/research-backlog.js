@@ -192,6 +192,23 @@
     "title": "PLW cleanup",
     "description": "M2C_FIELD -> named PLW members, 0x3C0-0x3FF per-character scratch unions. Only when matching pauses (touches src/).",
     "done_when": "Byte-identical build, M2C_FIELD count reduced, numbers in the commit."
+   },
+   {
+    "id": "D11",
+    "order": 11,
+    "phase": "T1",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Match / Matching / automatch",
+    "read": [
+     "src/dm.c lines 79, 121, 128",
+     "try/runs/20261031-102044_ladder_09q_af3b/operations/20261031-102212_model-attempts_ig3041g0/targets/dm/na_check/attempts/1/na_check.c"
+    ],
+    "title": "Hand-match dm/na_check: return type conflicts with caller check()",
+    "description": "Ladder draft MATCHes on its own but cannot integrate. As s32 na_check(void), the body matches but check() (src/dm.c:121, na_check() == 1) loses its s8 sign-extension (build 0x10 bytes short). As s8, check() matches but the body gains dsll32/dsra32 at the return (18 bytes differ at 0x1462C4). Find a declaration/definition pair that gives both, e.g. a different prototype seen by check() or a body whose result needs no extension.",
+    "done_when": "na_check integrated with ninja byte-identical and coverage --check OK, or parked with the remaining diff and the variants tried.",
+    "note": "2026-10-31: diagnosed in dashboard session; outstanding-matches integration failed with Apply did not pass."
    }
   ],
   "completed_ids": []
