@@ -97,7 +97,22 @@ void st06_move(void) {
 
 INCLUDE_ASM("asm/nonmatchings/stg", st07_move);
 
-INCLUDE_ASM("asm/nonmatchings/stg", st08_move);
+void st08_move(void *arg0);
+void st08_move(void *arg0) {
+    s16 temp_v1;
+    s8 temp_v1_2;
+
+    temp_v1 = M2C_FIELD(arg0, s16 *, 0x40) + 1;
+    M2C_FIELD(arg0, s16 *, 0x40) = temp_v1;
+    if ((s16) temp_v1 >= 0x168) {
+        ((struct { s8 p[0x40]; s16 v; } *)arg0)->v = 0;
+        ((struct { s8 p[0x3d]; s8 v; } *)arg0)->v = 0x10;
+    }
+    temp_v1_2 = M2C_FIELD(arg0, s8 *, 0x3D);
+    if (temp_v1_2 != 0) {
+        ((struct { s8 p[0x3d]; s8 v; } *)arg0)->v = (s8)(temp_v1_2 - 1);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/stg", st09_move);
 

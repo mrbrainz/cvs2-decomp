@@ -1001,7 +1001,12 @@ void ryusei_mv00(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl02", ryusei_mv01);
 
-INCLUDE_ASM("asm/nonmatchings/pl02", nage_gyaku);
+extern void (*nage_gyaku_tbl__864[2])();
+void nage_gyaku(PLW *wk);
+void nage_gyaku(PLW *wk) {
+    nage_gyaku_tbl__864[(u8) wk->unk_3C2[0]](wk);
+    catch_hosei0(wk);
+}
 
 void gyaku_mv00();
 void gyaku_mv00(PLW *wk) {

@@ -260,3 +260,5 @@ Append new handoffs here using CONTEXT.md. Periodically move older entries into 
 - 2026-10-31 (Docs: R113 dashboard committed-label bug ticket; Codex): added R113 Ready to matching roadmap with first_makedisp/0fbaf61 reproduction, source/commit reconciliation scope and regression/browser acceptance criteria; implementation not started. 6124 -> 6124 INCLUDE_ASM (+0); documentation only, build not rerun. Backlog sync/check and diff check pass. Uncommitted: none owned after commit. Running: no jobs started by this ticket task. Released: Docs and Backlog.
 
 - 2026-10-31 (Docs: R113 ticket persistence correction; Codex): corrected the ticket-save script error from the preceding handoff; R113 is now persisted and verified by backlog show/sync/check. 6124 -> 6124 INCLUDE_ASM, no source changes. Released: Docs and Backlog.
+
+- 2026-10-31 (Match: Auto-match integration; Codex): integrated pl2f/pl2f_sp02_miss, stg/st08_move, dm02/dm0204_uv_set, mflinit/mflInit, pl02/nage_gyaku. 6124 -> 6119 INCLUDE_ASM; ninja, explicit byte equality and coverage --check passed. Failed candidates: {}. Uncommitted: none. Running: none. Released: Matching / automatch, Docs.

@@ -36,7 +36,15 @@ INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_004);
 
 INCLUDE_ASM("asm/nonmatchings/dm02", reader_pl_type);
 
-INCLUDE_ASM("asm/nonmatchings/dm02", dm0204_uv_set);
+extern u8 dm02_pl_type_uv[];
+void dm0204_uv_set(void *arg0, s8 arg1);
+void dm0204_uv_set(void *arg0, s8 arg1) {
+    s32 temp_a1;
+
+    temp_a1 = arg1 * 2;
+    M2C_FIELD(arg0, f32 *, 0x100) = ((f32 *)dm02_pl_type_uv)[temp_a1];
+    M2C_FIELD(arg0, f32 *, 0x104) = ((f32 *)(dm02_pl_type_uv + 4))[temp_a1];
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_005);
 

@@ -12,7 +12,12 @@ M2C_UNK plmemCompact(M2C_UNK *);
 extern u8 sysmemmgr[];
 void mflCompact();
 
-INCLUDE_ASM("asm/nonmatchings/mflinit", mflInit);
+extern u8 sysmemblock[];
+void plmemInit(s32, s32, s32, s32, M2C_UNK, M2C_UNK, s32);
+void mflInit(s32 arg0, M2C_UNK arg1, M2C_UNK arg2);
+void mflInit(s32 arg0, M2C_UNK arg1, M2C_UNK arg2) {
+    plmemInit((s32) sysmemmgr, (s32) (void *)sysmemblock, 0x3000, arg0, arg1, arg2, 1);
+}
 
 M2C_UNK plmemRegister(M2C_UNK *, s32);
 void mflRegister();

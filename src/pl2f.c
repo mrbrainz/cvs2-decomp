@@ -776,7 +776,13 @@ void pl2f_sp01(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp02);
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp02_miss);
+M2C_UNK pl2f_wire_efct(PLW *, int);
+void pl2f_sp02_miss(PLW *wk);
+void pl2f_sp02_miss(PLW *wk) {
+    wk->step = 4;
+    pl2f_wire_efct(wk, 1);
+    pl_char_set(wk, 2, 0x38);
+}
 
 extern void (*pl2f_sp0_lv0_jmp__699[])();
 void pl2f_sp03(PLW *wk);
