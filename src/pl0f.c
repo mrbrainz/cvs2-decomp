@@ -270,9 +270,21 @@ void pl0f_sit_k00(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_jatck00);
-
 void pl0f_jatck01();
+void pl0f_jatck00(void *arg0);
+void pl0f_jatck00(void *arg0) {
+    s32 temp_a1;
+
+    temp_a1 = M2C_FIELD(arg0, s8 *, 7) + 1;
+    M2C_FIELD(arg0, s8 *, 7) = temp_a1;
+    M2C_FIELD(arg0, s32 *, 0x94) = 0xFFFB4000;
+    M2C_FIELD(arg0, s32 *, 0x90) = 0x40000;
+    M2C_FIELD(arg0, s32 *, 0x98) = 0;
+    M2C_FIELD(arg0, s32 *, 0x9C) = 0;
+    rate_x_dir((s32) arg0, temp_a1);
+    pl0f_jatck01(arg0);
+}
+
 void pl0f_jatck01(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 == 0) {

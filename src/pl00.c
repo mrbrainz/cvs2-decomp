@@ -1027,7 +1027,24 @@ void pl00_sp52(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl00", pl00_sp53);
+void pls00_set(void *arg0, s32 arg1);
+void pl00_sp53(PLW *wk);
+void pl00_sp53(PLW *wk) {
+    if (wk->frm_03 == 0) {
+        if (wk->unk_157 == 0) {
+            pls00_set(wk, 0);
+            ef_jmp_set(wk);
+        }
+        wk->unk_157 = 1;
+        pl_rate_add_y(wk);
+        if (wk->vel_y < 0) {
+            wk->step += 1;
+            wk->wait_timer = (wk->unk_142 * 2) + 1;
+            pl_char_set(wk, 2, wk->unk_142 + 0x16);
+        }
+    }
+    pl_char_move(wk);
+}
 
 void pl00_sp54();
 void pl00_sp54(PLW *wk) {
