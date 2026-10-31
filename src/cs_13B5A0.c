@@ -35,7 +35,26 @@ INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", plConvertContext);
 
 INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", CS_IORead);
 
-INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", CS_key_repeat);
+void CS_key_repeat(void *arg0);
+void CS_key_repeat(void *arg0) {
+    struct { s8 p[0x10]; u16 v; } *fa_arg0_10;
+    struct { s8 p[0x12]; u16 v; } *fa_arg0_12;
+    u16 temp_v1;
+
+    fa_arg0_12 = (void *)arg0;
+    fa_arg0_10 = (void *)arg0;
+    fa_arg0_10->v = 0U;
+    if (M2C_FIELD(arg0, u16 *, 2) == M2C_FIELD(arg0, u16 *, 0)) {
+        fa_arg0_12->v += 1;
+        temp_v1 = fa_arg0_12->v;
+        if (((s32) temp_v1 > 0x1E) && ((s32) temp_v1 > 0x23)) {
+            fa_arg0_12->v = 0x1EU;
+            fa_arg0_10->v = (u16) M2C_FIELD(arg0, u16 *, 0);
+        }
+    } else {
+        fa_arg0_12->v = 0U;
+    }
+}
 
 extern s32 acr_timer;
 extern s32 SystemSleep;

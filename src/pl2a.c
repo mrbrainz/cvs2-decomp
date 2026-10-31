@@ -714,7 +714,27 @@ void pl2a_sp14(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_sp15);
+M2C_UNK pls2a_set(PLW *, M2C_UNK, M2C_UNK);
+void pl2a_sp15(PLW *wk);
+void pl2a_sp15(PLW *wk) {
+    s32 temp_a1;
+    s8 temp_v1;
+
+    pl_rate_add_x();
+    pl_char_move(wk);
+    temp_v1 = wk->frm_02;
+    if (temp_v1 != 0) {
+        pls2a_set(wk, 1, ((s8) temp_v1 - 1) & 0xFF);
+        wk->frm_02 = 0;
+    }
+    if (wk->frm_03 != 0) {
+        temp_a1 = wk->step + 1;
+        wk->step = temp_a1;
+        wk->vel_x = 0xB0000;
+        wk->acc_x = -0x8000;
+        pl_rune_sd(wk, temp_a1);
+    }
+}
 
 void pl2a_sp16();
 void pl2a_sp16(PLW *wk) {
@@ -1079,7 +1099,6 @@ void pl2a_sp61(PLW *wk) {
     pl_char_move(wk);
 }
 
-M2C_UNK pls2a_set(PLW *, M2C_UNK, M2C_UNK);
 void pl2a_sp62();
 void pl2a_sp62(PLW *wk) {
     pl_char_move(wk);

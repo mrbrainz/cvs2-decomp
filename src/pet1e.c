@@ -162,7 +162,7 @@ void pet1e_mv08(PLW *wk) {
 }
 
 M2C_UNK mv08_01(void *, M2C_UNK);
-M2C_UNK prio_sub(void *, M2C_UNK, M2C_UNK);
+void prio_sub(PLW *wk, s32 unused, s32 arg2);
 void mv08_00(void *arg0, M2C_UNK arg1);
 void mv08_00(void *arg0, M2C_UNK arg1) {
     M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
@@ -445,7 +445,13 @@ s32 basho_ck2(void *arg0, s16 arg1, s16 arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", basho_ck3);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", prio_sub);
+void prio_sub(PLW *wk, s32 unused, s32 arg2) {
+    if (arg2 == 0) {
+        wk->unk_08B = -1;
+    } else {
+        wk->unk_08B = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_pos_set);
 

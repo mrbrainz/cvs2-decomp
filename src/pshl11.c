@@ -11,7 +11,31 @@ INCLUDE_ASM("asm/nonmatchings/pshl11", yasakazuki_move);
 
 INCLUDE_ASM("asm/nonmatchings/pshl11", yasakazuki_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl11", yasakazuki_mov);
+void yasakazuki_mov(PLW *wk);
+void yasakazuki_mov(PLW *wk) {
+    PLW *temp_a1;
+    s16 temp_v0;
+    s16 temp_v1;
+
+    temp_a1 = wk->owner;
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+    } else {
+        temp_v1 = wk->timer2 - 1;
+        wk->timer2 = temp_v1;
+        if ((s16) temp_v1 == 0) {
+            temp_a1->unk_1D6 += 1;
+            temp_v0 = wk->timer - 1;
+            wk->timer = temp_v0;
+            if ((s16) temp_v0 == 0) {
+                wk->unk_004 += 1;
+            }
+            pshl11_02_set(wk, wk->timer & 1);
+            wk->timer2 = 0xA;
+        }
+    }
+    wk->pos_fx_x += wk->vel_x;
+}
 
 void yasakazuki_die(PLW *wk) {
     wk->unk_004 += 1;

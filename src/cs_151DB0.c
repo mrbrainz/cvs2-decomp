@@ -110,7 +110,20 @@ void cs_main_menu09(void) {
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", mode_enable_sub);
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", mode_pad_enable_sub);
+extern s8 CS_PadInfo[];
+extern s8 cursor;
+s8 mode_pad_enable_sub(void);
+s8 mode_pad_enable_sub(void) {
+    if (Sys->unk_03B[0xB] == 2) {
+        if (CS_PadInfo[0] == 0 || CS_PadInfo[4] == 0) {
+            Sys->unk_03B[0xB] = 1;
+            cursor = 1;
+            M2C_FIELD(Sys, s16 *, 0xA) = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_in_check);
 
@@ -120,9 +133,13 @@ s32 joy_ok_ck_sub(void) {
     return 0x10;
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", joy_ok_ck_each);
+extern u16 Psw[];
+s32 joy_ok_ck_each(s32 arg0);
+s32 joy_ok_ck_each(s32 arg0) {
+    return (*(Psw + 2 + ((s8)arg0 * 0xA)) & (joy_ok_ck_sub() & 0xFFFF)) != 0;
+}
 
-s32 joy_ok_ck_each(M2C_UNK);
+s32 joy_ok_ck_each(s32 arg0);
 s32 joy_ok_ck();
 s32 joy_ok_ck(void) {
     if (joy_ok_ck_each(0) == 0) {

@@ -596,7 +596,40 @@ void pl0c_sp10(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0x14);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_sp11);
+void pl0c_sp11(PLW *wk);
+void pl0c_sp11(PLW *wk) {
+    u8 temp_v1;
+
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        pl_jump_sd();
+        ef_jmp_set(wk);
+        temp_v1 = wk->unk_142;
+        switch (temp_v1) {
+        case 0:
+            wk->vel_x = 0x40000;
+            wk->acc_x = -0x1200;
+            wk->vel_y = 0x40000;
+            wk->acc_y = -0x7000;
+block_11:
+            break;
+        case 1:
+            wk->vel_x = 0x50000;
+            wk->acc_x = -0x1900;
+            wk->vel_y = 0x4E000;
+            wk->acc_y = -0x8000;
+            goto block_11;
+        case 2:
+            wk->vel_x = 0x60000;
+            wk->acc_x = -0x2000;
+            wk->vel_y = 0x5C000;
+            wk->acc_y = -0x9000;
+            goto block_11;
+        }
+    }
+    pl_char_move(wk);
+}
 
 void pl0c_sp12();
 void pl0c_sp12(PLW *wk) {
@@ -792,7 +825,16 @@ void pl0c_sp32(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", sp5_pos_ck);
+s32 sp5_pos_ck(void *arg0);
+s32 sp5_pos_ck(void *arg0) {
+    if (M2C_FIELD(arg0, s32 *, 0x94) < 0) {
+        if (M2C_FIELD(arg0, s16 *, 0x42) >
+            M2C_FIELD(arg0, s16 *, 0x20E) + 0x10) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 void sp53_miss(PLW *wk) {
     wk->step = 7;

@@ -255,7 +255,7 @@ s32 com_blast(s32 arg0);
 s32 com_fire(s32 arg0);
 s32 com_flame(s32 arg0);
 s32 com_ground(s32);
-s32 com_provoke_001D2B40(s32);
+s32 com_provoke_001D2B40(s32 arg0);
 s32 com_tenpest();
 s32 com_terepo(s32);
 s32 com_terepo0(s32);
@@ -387,7 +387,24 @@ s32 com_fire(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl05", com_provoke_001D2B40);
+s32 com_provoke_001D2B40(s32 arg0) {
+    if (cmd_start_check() == 1) {
+        if (M2C_FIELD(arg0, s8 *, 0x157) != 0) {
+            if ((M2C_FIELD(arg0, u8 *, 0x3C3) == 0) && (pl_sp_ok_ck2(arg0) == 1)) {
+                pl_special_set((PLW *) arg0);
+                M2C_FIELD(arg0, s16 *, 0x200) = 5;
+                M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+                return 1;
+            }
+        } else if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 4;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl05", em05_special_ck);
 
@@ -565,7 +582,39 @@ void pl05_sp50(PLW *wk) {
     pl_char_set(wk, 2, 0xA);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl05", pl05_sp51);
+void pl05_sp51(PLW *wk);
+void pl05_sp51(PLW *wk) {
+    s16 temp_v1_3;
+    s32 temp_v1;
+    u16 temp_v1_2;
+
+    pl_rate_add_y();
+    pl_char_move(wk);
+    temp_v1 = wk->vel_y;
+    if (temp_v1 < (s32) 0xFFFE0000) {
+        wk->vel_y = temp_v1 - wk->acc_y;
+    }
+    if (wk->unk_549 == 0) {
+        temp_v1_2 = wk->raw_lever;
+        if (temp_v1_2 & 0xC) {
+            if (temp_v1_2 & 4) {
+                wk->pos_fx_x = wk->pos_fx_x - 0x4000;
+            } else {
+                wk->pos_fx_x = wk->pos_fx_x + 0x4000;
+            }
+        }
+    }
+    if (land_pos_ck((s32) wk) != 1) {
+        temp_v1_3 = wk->wait_timer - 1;
+        wk->wait_timer = temp_v1_3;
+        if ((s16) temp_v1_3 == 0) {
+            goto block_12;
+        }
+    } else {
+block_12:
+        pl_to_ochi(wk);
+    }
+}
 
 extern void (*pl05_sp6_tbl__653[])();
 void pl05_sp6();

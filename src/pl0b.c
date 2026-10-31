@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl0b_spe_land_set(PLW *wk);
 extern void (*pl0b_sp0_tbl__511[])();
 void pl0b_sp0();
 void pl0b_nage10();
@@ -1523,7 +1524,26 @@ void pl0b_spea(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_spe_land_set);
+void pl0b_spe_land_set(PLW *wk) {
+    int temp_a1;
+
+    land_pos_set(wk);
+    wk->unk_157 = 0;
+    pl_land_sd(wk);
+    ef_gr_set(wk, 0, 0);
+    if ((u8) wk->unk_3CA[0] != 0) {
+        wk->step = 3;
+        pl_char_set(wk, 2, 0x27);
+        return;
+    }
+    wk->step = 6;
+    temp_a1 = wk->dir ^ 1;
+    wk->dir = temp_a1;
+    wk->vel_x = -0x20000;
+    wk->acc_x = 0x2000;
+    rate_x_dir(wk, temp_a1);
+    pl_char_set(wk, 2, 0x28);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0b", pshl_vs_atck_ck);
 

@@ -197,10 +197,34 @@ void tk_dummy_mv(void *arg0) {
     M2C_FIELD(arg0, s8 *, 2) = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_medal_mv);
-
 s32 GetMaxLevel();
 M2C_UNK tk_eff_change(void *, M2C_UNK);
+extern u8 DispBlockLevel;
+void tk_medal_mv(void *arg0);
+void tk_medal_mv(void *arg0) {
+    s64 var_a0;
+    u8 temp_s1;
+
+    if ((u8) Tr_matching_chat != 0) {
+        ((struct { s8 p[0x2]; s8 v; } *)arg0)->v = 0;
+        return;
+    }
+    ((struct { s8 p[0x2]; s8 v; } *)arg0)->v = 1;
+    temp_s1 = DispBlockLevel;
+    if (temp_s1 != (GetMaxLevel() & 0xFF)) {
+        var_a0 = 0x85;
+    } else {
+        if (temp_s1 == 3) {
+            var_a0 = 0x8D;
+        } else {
+            var_a0 = 0x86;
+        }
+    }
+    if (M2C_FIELD(arg0, s8 *, 2) != 0) {
+        tk_eff_change(arg0, (s16) var_a0);
+    }
+}
+
 extern u8 DispBlockLevel;
 extern u8 Tr_matching_chat;
 void tk_tor_plate_mv();

@@ -966,7 +966,21 @@ void pl16_sp40(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0xF);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp41);
+extern u8 sp41_rate_t[];
+extern M2C_UNK sp41_time_t;
+void pl16_sp41(PLW *wk);
+void pl16_sp41(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        wk->step += 1;
+        wk->vel_x = (((s32 *)sp41_rate_t)[wk->unk_142]);
+        wk->acc_x = 0;
+        rate_x_dir(wk);
+        wk->timer = ((s16 *)&sp41_time_t)[wk->unk_142];
+        CpSnd_cm_vo_Req(wk, 0x52);
+    }
+}
 
 void pl16_sp42();
 void pl16_sp42(PLW *wk) {

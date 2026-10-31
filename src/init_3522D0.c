@@ -165,7 +165,23 @@ INCLUDE_ASM("asm/nonmatchings/init_3522D0", get_maxtime);
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", update_entid_rtime);
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", free_entid_tab);
+extern u8 entid_tab[];
+s32 free_entid_tab(u64 arg0);
+s32 free_entid_tab(u64 arg0) {
+    u8 *temp_v1;
+    u8 temp_v0;
+
+    if (arg0 >= 0x80U) {
+        return -1;
+    }
+    temp_v1 = (u8 *)entid_tab + ((s32)arg0 * 8);
+    temp_v0 = *temp_v1;
+    if (temp_v0 == 0) {
+        return -1;
+    }
+    *temp_v1 = temp_v0 - 1;
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", clear_entid_tmpall);
 
@@ -280,7 +296,18 @@ INCLUDE_ASM("asm/nonmatchings/init_3522D0", read_temp);
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", write_temp);
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", newwdlen);
+s32 setkbuflen(s32);
+s32 newwdlen(void *arg0);
+s32 newwdlen(void *arg0) {
+    s32 var_s0;
+
+    if ((M2C_FIELD(arg0, u8 *, 8) != 0) || (var_s0 = 2, (((s32) M2C_FIELD(arg0, u8 *, 7) < 0x2D) == 0))) {
+        var_s0 = 3;
+    } else {
+        var_s0 = 2;
+    }
+    return M2C_FIELD(arg0, s16 *, 4) + 3 + var_s0 + setkbuflen(M2C_FIELD(arg0, s32 *, 0xC));
+}
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", updwdlen);
 

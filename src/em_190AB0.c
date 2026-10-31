@@ -1,12 +1,35 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void fog_move();
 
 INCLUDE_ASM("asm/nonmatchings/em_190AB0", em_jatck_ck);
 
 INCLUDE_ASM("asm/nonmatchings/em_190AB0", em_guard_ck);
 
-INCLUDE_ASM("asm/nonmatchings/em_190AB0", em_guard_sub);
+s32 em_guard_sub(void *arg0);
+s32 em_guard_sub(void *arg0) {
+    s8 temp_v1;
+    u8 temp_v0;
+    void *temp_a1;
+
+    temp_a1 = M2C_FIELD(arg0, void **, 0x3B0);
+    if ((M2C_FIELD(arg0, s8 *, 0x157) != 0) && (M2C_FIELD(temp_a1, s8 *, 0x157) == 0)) {
+        return 0;
+    }
+    if (M2C_FIELD(temp_a1, u8 *, 0x197) != 0) {
+        return 1;
+    }
+    temp_v1 = M2C_FIELD(M2C_FIELD(temp_a1, void **, 0x3A4), s8 *, 3);
+    if (temp_v1 < 0) {
+        return 0;
+    }
+    temp_v0 = M2C_FIELD(temp_a1, u8 *, 0x1AF);
+    if ((temp_v0 != 0) && (temp_v0 & 0xFF) && (temp_v1 >= 0)) {
+        return (M2C_FIELD(temp_a1, u8 *, 0x1B5) != 0) ^ 1;
+    }
+    return 0;
+}
 
 void em_guard_set();
 void em_guard_set(PLW *wk) {

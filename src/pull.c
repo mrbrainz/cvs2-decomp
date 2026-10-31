@@ -1,4 +1,5 @@
 #include "common.h"
+#include "plw.h"
 #include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/pull", Work_init);
@@ -34,7 +35,19 @@ INCLUDE_ASM("asm/nonmatchings/pull", Push_work);
 
 INCLUDE_ASM("asm/nonmatchings/pull", Hitck_init);
 
-INCLUDE_ASM("asm/nonmatchings/pull", Hitck_move);
+extern M2C_UNK Hitck_chain_top;
+void Hitck_move(s32 arg0);
+void Hitck_move(s32 arg0) {
+    void *var_s0;
+
+    var_s0 = (void *) (*(&Hitck_chain_top + (arg0 & 0x7F)));
+    if (var_s0 != 0) {
+        do {
+            M2C_FIELD(var_s0, M2C_UNK (**)(void *), 0x10)(var_s0);
+            var_s0 = M2C_FIELD(var_s0, void **, 0xC);
+        } while (var_s0 != 0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pull", Pull_hitck);
 

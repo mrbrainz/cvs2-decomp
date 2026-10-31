@@ -1036,7 +1036,28 @@ void pl18_sp70(PLW *wk) {
     super_add(wk, 4);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl18", pl18_sp71);
+void pl18_sp71(PLW *wk);
+void pl18_sp71(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_02 != 0) {
+        wk->step += 1;
+        switch (wk->unk_142) {
+        case 0:
+            wk->vel_x = 0x300000;
+            break;
+        case 1:
+            wk->vel_x = 0x380000;
+            break;
+        case 2:
+            wk->vel_x = 0x400000;
+            break;
+        }
+        wk->acc_x = 0;
+        rate_x_dir(wk);
+        wk->vel_x = wk->vel_x / 9;
+        pl_rate_add_x(wk);
+    }
+}
 
 void pl18_sp72();
 void pl18_sp72(PLW *wk) {

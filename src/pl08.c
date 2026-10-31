@@ -75,7 +75,23 @@ void type3_win00(PLW *wk) {
     pl_char_set(wk, 0, 0x2F);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", type3_win01);
+void type3_win01(PLW *wk);
+void type3_win01(PLW *wk) {
+    PLW *temp_s0;
+    s32 temp_a2;
+
+    temp_s0 = wk->opp;
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        wk->unk_3C7 += 1;
+        temp_a2 = temp_s0->pos_x - wk->pos_x;
+        wk->vel_x = (temp_a2 << 0xF) / 50;
+        wk->acc_x = 0;
+        wk->vel_y = 0x80000;
+        wk->acc_y = -0x5000;
+    }
+}
 
 void type3_win02();
 void type3_win02(PLW *wk) {

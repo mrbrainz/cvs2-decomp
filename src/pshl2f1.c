@@ -127,7 +127,7 @@ void pshl2f1_free00(PLW *wk) {
     shell_char_move(wk);
 }
 
-M2C_UNK pshl2f1_exp0_pull(void *);
+void pshl2f1_exp0_pull(PLW *arg0);
 M2C_UNK pshl2f1_exp1_pull(void *);
 void pshl2f1_free01();
 void pshl2f1_free01(void *arg0) {
@@ -161,7 +161,14 @@ void pshl2f1_ers(PLW *wk) {
     Push_hitck();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f1_exp0_pull);
+void pshl2f1_exp0_pull(PLW *arg0) {
+    PLW *temp_s0;
+
+    temp_s0 = arg0->owner->opp;
+    ef_bomb_set(arg0, 0, 0x10);
+    CpSnd_cw_vo_Req(arg0, 0x51);
+    Vib_req((s32) temp_s0->unk_08C, 4);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f1_exp1_pull);
 
@@ -237,7 +244,22 @@ void pshl2f_rate_sub(PLW *wk) {
     wk->vel_y += wk->acc_y;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f_pl_atck_ck);
+s32 pshl2f_pl_atck_ck(PLW *arg0);
+s32 pshl2f_pl_atck_ck(PLW *arg0) {
+    PLW *var_a1;
+    u8 temp_v0;
+
+    if (arg0->unk_0AF == 0) {
+        var_a1 = &player_work[1];
+    } else {
+        var_a1 = player_work;
+    }
+    temp_v0 = var_a1->frame->atk_idx;
+    if ((temp_v0 != 0) && (hit_range_ck(arg0, var_a1, (void *)((u8 *)arg0->hurt_tbl[0] + (*arg0->hurt_idx * 8)), &var_a1->atk_tbl[temp_v0 & 0xFF].box) == 1)) {
+        return 1;
+    }
+    return 0;
+}
 
 void pshl2f_routine(void *arg0, s8 arg1, s8 arg2, s8 arg3, s32 arg4);
 void pshl2f_routine(void *arg0, s8 arg1, s8 arg2, s8 arg3, s32 arg4) {

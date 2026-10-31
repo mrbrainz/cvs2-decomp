@@ -66,7 +66,22 @@ INCLUDE_ASM("asm/nonmatchings/auto", auto_load03);
 
 INCLUDE_ASM("asm/nonmatchings/auto", auto_load04);
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load05);
+extern s16 Psw[];
+void auto_load05(void);
+void auto_load05(void) {
+    s16 temp_v0;
+    s32 temp_a0;
+
+    temp_a0 = (Psw[0x2] | Psw[0xc]) & 0xFFFF;
+    temp_v0 = M2C_FIELD(Sys, s16 *, 8) - 1;
+    M2C_FIELD(Sys, s16 *, 8) = temp_v0;
+    if (((s16) temp_v0 == 0) || ((u16) temp_a0 & 0xCFF0)) {
+        Sys->unk_03B[0x11] = 1;
+        CS_ConfigSet(temp_a0);
+        next_auto_load(0x10);
+    }
+    auto_load_disp(msg_no_003F2860);
+}
 
 s32 yes_no_check(M2C_UNK);
 void auto_load06();

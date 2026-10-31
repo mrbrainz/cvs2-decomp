@@ -263,7 +263,35 @@ void pshl27_00_05(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_050);
+void pshl27_00_050(PLW *wk);
+void pshl27_00_050(PLW *wk) {
+    u8 temp_v0;
+
+    wk->step += 1;
+    wk->unk_000 = 1;
+    wk->unk_14C = 0;
+    wk->unk_153 = 0;
+    temp_v0 = wk->unk_142;
+    switch (temp_v0) {
+    case 0:
+        wk->timer = 0x1E;
+        wk->timer2 = 1;
+        break;
+    case 1:
+        wk->timer = 0x28;
+        wk->timer2 = 2;
+        break;
+    case 2:
+        wk->timer = 0x32;
+        wk->timer2 = 3;
+        break;
+    }
+    wk->vel_x = 0x40000;
+    if (wk->dir == 0) {
+        wk->vel_x = -wk->vel_x;
+    }
+    pshl27_char_set(wk, wk->unk_142 + 0x15);
+}
 
 M2C_UNK CpSnd_cw_vo_Req(PLW *, M2C_UNK);
 M2C_UNK pls27_set(PLW *, M2C_UNK, M2C_UNK);
