@@ -208,7 +208,18 @@ void pl1e_nml_k00(void *arg0, s32 arg1) {
     pl_atck_nml((s32) arg0, var_a1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_nml_k02);
+void pl1e_nml_k02(PLW *wk);
+void pl1e_nml_k02(PLW *wk) {
+    s8 temp_v1;
+
+    temp_v1 = wk->frm_03;
+    if (temp_v1 & 1) {
+        wk->frm_03 = temp_v1 & ~1;
+        ef_gr_set(wk, 0, 0);
+        pl_land_sd(wk);
+    }
+    pl_atck_move(wk);
+}
 
 void pl1e_sit_p00();
 void pl1e_sit_p00(PLW *wk) {
@@ -543,7 +554,16 @@ void pl1e_sp20(PLW *wk) {
     wk->unk_3C0[0] = 5;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_sp21);
+void pl1e_sp21(PLW *wk);
+void pl1e_sp21(PLW *wk) {
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 1;
+        pl_spcom_ef2(wk, -1, 0x43);
+        wk->unk_3C0[0] = 0;
+    }
+    pl_char_move(wk);
+}
 
 M2C_UNK pls1e_set(PLW *, M2C_UNK);
 void pl1e_sp22();

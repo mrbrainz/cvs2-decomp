@@ -209,7 +209,13 @@ void pet1e_mv0a(void *arg0, void *arg1) {
     pet1e_mv0a_jmp__379[M2C_FIELD(arg0, s8 *, 6)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv0a_00);
+void mv0a_00(void *arg0, M2C_UNK arg1);
+void mv0a_00(void *arg0, M2C_UNK arg1) {
+    M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+    pet1e_char_set(arg0, 3);
+    prio_sub(arg0, arg1, 1);
+    mv0a_01(arg0, arg1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv0a_01);
 

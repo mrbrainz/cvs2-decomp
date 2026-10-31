@@ -1321,7 +1321,20 @@ void pl2a_sp76(PLW *wk) {
     pl_char_set(wk, 2, 0x31);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_sp77);
+void pl2a_sp77(PLW *wk);
+void pl2a_sp77(PLW *wk) {
+    s32 temp_a1;
+
+    pl_rate_add_x();
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        temp_a1 = wk->step + 1;
+        wk->step = temp_a1;
+        wk->vel_x = 0xB0000;
+        wk->acc_x = -0x8000;
+        pl_rune_sd(wk, temp_a1);
+    }
+}
 
 void pl2a_sp78();
 void pl2a_sp78(PLW *wk) {

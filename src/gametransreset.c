@@ -23,6 +23,13 @@ void SysTransReset(void) {
     sys_tr_print_num = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/gametransreset", SysTransSet);
+extern u8 sys_trans_func[];
+void SysTransSet(s32 arg0);
+void SysTransSet(s32 arg0) {
+    if (sys_trans_num != 0x10) {
+        *(s32 *)(sys_trans_func + (sys_trans_num * 4)) = arg0;
+        sys_trans_num += 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/gametransreset", SysTrans);

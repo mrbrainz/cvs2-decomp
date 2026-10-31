@@ -901,7 +901,19 @@ void pl21_sp5(PLW *wk) {
     pl21_sp5_tbl__612[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl21", pl21_sp50);
+extern u8 sp50_rate__617[];
+void pl21_sp50(PLW *wk);
+void pl21_sp50(PLW *wk) {
+    s32 temp_a1;
+
+    wk->step += 1;
+    wk->unk_022 = 0;
+    temp_a1 = wk->unk_142 * 4;
+    wk->vel_x = *(s32 *)(sp50_rate__617 + temp_a1);
+    wk->acc_x = -0x8000;
+    combo_calc(wk);
+    pl_char_set(wk, 2, wk->unk_142 + 0xD);
+}
 
 void pl21_sp51();
 void pl21_sp51(PLW *wk) {

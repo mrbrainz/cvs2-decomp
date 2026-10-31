@@ -5,7 +5,7 @@ void pls11_ers();
 void pls11_die();
 
 void free_set_0027B5C0(void *arg0, s8 arg1, s32 arg2);
-void efct_set_0027B660(s32, s32, s32);
+void efct_set_0027B660(s32 arg0, s32 arg1, s32 arg2);
 void pls11_set();
 void pls11_set(s32 arg0, s32 arg1) {
     s32 temp_v1;
@@ -66,7 +66,22 @@ void free_set_0027B5C0(void *arg0, s8 arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls11", efct_set_0027B660);
+extern M2C_UNK efct_mv_tbl__67;
+void efct_set_0027B660(s32 arg0, s32 arg1, s32 arg2) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, s32 *, 0x10) = (s32) *(&efct_mv_tbl__67 + (arg2 & 0xFF));
+        M2C_FIELD(temp_v0, void **, 0x18) = ((void *) arg0);
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(((void *) arg0), s8 *, 1);
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(((void *) arg0), s8 *, 0x548);
+        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = ((s8) arg1);
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        M2C_FIELD(temp_v0, s8 *, 0x8F) = 1;
+    }
+}
 
 
 extern u8 exp11_move[];

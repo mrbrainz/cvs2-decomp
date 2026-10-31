@@ -812,7 +812,23 @@ void pl0a_sp033(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sp034);
+void pl0a_sp034(PLW *wk);
+void pl0a_sp034(PLW *wk) {
+    s16 temp_v1;
+    s16 *base = (s16 *) ((u8 *) wk + 0x3C0);
+    s16 *value = base + 2;
+
+    temp_v1 = *value;
+    if (temp_v1 < 0xA) {
+        *value = (s16) (temp_v1 + 1);
+        wk->disp_flags = 0x20;
+        wk->alpha = (f32) *value / 10.0f;
+        return;
+    }
+    wk->step += 1;
+    wk->disp_flags = 0;
+    wk->alpha = 1.0f;
+}
 
 void pl0a_sp035();
 void pl0a_sp035(PLW *wk) {

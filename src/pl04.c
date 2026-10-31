@@ -780,7 +780,20 @@ void pl04_sp30(PLW *wk) {
     pl_char_set(wk, 2, 0xB);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp31);
+void pls04_set(void *arg0, s32 arg1);
+void pl04_sp31(PLW *wk);
+void pl04_sp31(PLW *wk) {
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        wk->frm_03 = 0;
+        pls04_set(wk, 0);
+        if (wk->unk_549 != 0) {
+            wk->timer = Rnd() & 1;
+        }
+    } else {
+        pl_char_move(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp32);
 

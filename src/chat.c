@@ -22,7 +22,41 @@ void nfExit(void) {
 
 INCLUDE_ASM("asm/nonmatchings/chat", line_up);
 
-INCLUDE_ASM("asm/nonmatchings/chat", chat_lever_up_ck);
+extern u16 tk_dc_sw[];
+extern u8 kbd[8];
+extern u8 wait__78;
+s32 chat_lever_up_ck(void);
+s32 chat_lever_up_ck(void) {
+    if (tk_dc_sw[0x2] & 1) {
+        wait__78 = 0x14;
+        return 1;
+    }
+    if (kbd[2] == 0x52) {
+        wait__78 = 0x14;
+        return 1;
+    }
+    if (kbd[2] == 0x4B) {
+        wait__78 = 0x14;
+        return 5;
+    }
+    if (wait__78 != 0) {
+        wait__78 -= 1;
+        return 0;
+    }
+    if (tk_dc_sw[0x0] & 1) {
+        wait__78 = 4;
+        return 1;
+    }
+    if (kbd[0] == 0x52) {
+        wait__78 = 4;
+        return 1;
+    }
+    if (kbd[0] == 0x4B) {
+        wait__78 = 4;
+        return 5;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/chat", chat_lever_down_ck);
 

@@ -958,7 +958,17 @@ void pl17_sp60(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl17", pl17_sp61);
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_sp62);
+M2C_UNK pshl17_00_set(PLW *, u8);
+void pl17_sp62(PLW *wk);
+void pl17_sp62(PLW *wk) {
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        pshl17_00_set(wk, wk->unk_142);
+        wk->step += 1;
+        return;
+    }
+    pl_char_move(wk);
+}
 
 void pl17_kaesi_set();
 void pl17_kaesi_set(PLW *wk, PLW *atk) {

@@ -11,7 +11,19 @@ s32 screen_init(void) {
     return Work_chain_init(9);
 }
 
-INCLUDE_ASM("asm/nonmatchings/screen", screen_fade_set);
+void draw_screen();
+void screen_fade_set(s32 arg0, s32 arg1, s32 arg2);
+void screen_fade_set(s32 arg0, s32 arg1, s32 arg2) {
+    ScreenWork[0x0] = 1;
+    ScreenWork[0x2] = arg0;
+    ScreenWork[0x3] = arg1;
+    ScreenWork[0x4] = arg1;
+    ScreenWork[0x1] = arg2;
+    ScreenWork[0x5] = 0;
+    if (arg2 >= 2) {
+        SysTransSet((s32 *) draw_screen);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/screen", screen_fade_in);
 
