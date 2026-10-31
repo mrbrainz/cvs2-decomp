@@ -183,26 +183,6 @@
     "note": "2026-10-30: split from R98."
    },
    {
-    "id": "R107",
-    "order": 94,
-    "phase": "P2",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "R104"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.html",
-     "tools/match_dashboard_cvs2.py",
-     "docs/matching-dashboard.md"
-    ],
-    "title": "Dashboard: simpler ladder controls with a Codex confirm dialog",
-    "description": "One primary button 'Run free pass' (CPU only). Secondary 'Ask Codex to finish (N calls)' opens a confirm dialog ('Use up to N Codex calls on K targets? This uses your ChatGPT plan.') replacing the always-visible tick box and '(spends money)' disclosure; the server-side confirm=spend check stays. Permuter time and Codex cut-off move into an 'Advanced' disclosure; Targets and How many stay visible. Disabled-state messages in plain words (someone else is matching right now; a local Qwen run is in progress).",
-    "done_when": "Controls and dialog work by keyboard; Codex start still refused server-side without confirmation (test); checked in browser.",
-    "note": "2026-10-30: from user review of dashboard usability after R102/R103."
-   },
-   {
     "id": "R108",
     "order": 95,
     "phase": "P2",
@@ -243,6 +223,7 @@
    "R104",
    "R105",
    "R106",
+   "R107",
    "R11",
    "R12",
    "R13",
