@@ -421,6 +421,10 @@ def asm_targets(root, targets):
             yield target
 
 
+RANK_EXHAUSTED = ('Every seeded Value ranked function has been tried or parked. '
+                  'Click Seed game targets to add fresh ones.')
+
+
 def ladder_tried(root):
     """Functions any earlier ladder run already took through the free steps."""
     tried = set()
@@ -850,8 +854,15 @@ class Cvs2Adapter:
             pool = [t for _, t in pool if re.fullmatch(r'\w+/\w+', t) and not library_target(t)]
         else:
             # Skip before the count cut, or earlier runs exhaust the first 100 picks.
-            pool = self.local_targets(dict(data, count=limit), skip)
+            try:
+                pool = self.local_targets(dict(data, count=limit), skip)
+            except ValueError:
+                if data.get('set') == 'rank':
+                    raise ValueError(RANK_EXHAUSTED) from None
+                raise
         picked = [t for t in asm_targets(self.root, pool) if t not in skip][:limit]
+        if not picked and data.get('set') == 'rank':
+            raise ValueError(RANK_EXHAUSTED)
         if not picked:
             raise ValueError('No new functions to try in this set: everything close enough has been tried or parked. '
                              'Try Value ranked or One TU.')
@@ -918,17 +929,29 @@ class Cvs2Adapter:
                     return 409, dict(error='A ladder loop is already running.')
             round_ = dict(data, codex=True)
             round_.pop('minutes'); round_.pop('total_calls')
-            code, res = self.ladder_start(json.dumps(dict(round_, codex_calls=min(round_.get('codex_calls', 20), total))).encode())
+            code, res, seeded = self.ladder_round(round_, total)
             if code != 200:
                 return code, res
             with self.local_lock:
                 self.ladder_loop_stop = threading.Event()
                 self.ladder_loop = dict(active=True, until=time.time() + minutes * 60, total_calls=total, used_calls=0,
-                                        rounds=1, targets=len(res['targets']), stopped=None)
+                                        rounds=1, targets=len(res['targets']), seeded=seeded, stopped=None)
                 threading.Thread(target=self.ladder_loop_run, args=(round_, self.ladder_loop_stop), daemon=True).start()
             return 200, dict(started=True, targets=res['targets'], minutes=minutes, total_calls=total)
         except (ValueError, TypeError) as error:
             return 400, dict(error=redact(str(error))[:500])
+
+    def ladder_round(self, round_, calls):
+        """Start one loop round; when Value ranked is used up, seed fresh targets once and retry."""
+        body = json.dumps(dict(round_, codex_calls=min(round_.get('codex_calls', 20), calls))).encode()
+        code, res = self.ladder_start(body)
+        if code == 200 or res.get('error') != RANK_EXHAUSTED:
+            return code, res, 0
+        code, seeded = self.local_run_seed(json.dumps(dict(token=round_.get('token'), count=round_.get('count', 10))).encode())
+        if code != 200 or not seeded.get('seeded'):
+            return 400, dict(error=seeded.get('error') or seeded.get('message') or 'No fresh game-code targets remain.'), 0
+        code, res = self.ladder_start(body)
+        return code, res, seeded['seeded']
 
     def ladder_round_calls(self):
         import match_ladder
@@ -952,10 +975,11 @@ class Cvs2Adapter:
                 remaining = loop['total_calls'] - loop['used_calls']
                 reason = ('Stopped.' if stop.is_set() else 'Time limit reached.' if time.time() >= loop['until']
                           else 'Total Codex call budget used.' if remaining <= 0
-                          else f'Round stopped with an error (code {self.ladder_child.returncode}).' if self.ladder_child.returncode else None)
+                          else f'Round stopped with an error (code {self.ladder_child.poll()}).' if self.ladder_child.poll() else None)
                 if reason:
                     break
-                code, res = self.ladder_start(json.dumps(dict(round_, codex_calls=min(round_.get('codex_calls', 20), remaining))).encode())
+                code, res, seeded = self.ladder_round(round_, remaining)
+                loop['seeded'] += seeded
                 if code != 200:
                     reason = res.get('error') or 'Could not start the next round.'
                     break

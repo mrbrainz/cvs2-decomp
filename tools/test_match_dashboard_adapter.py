@@ -135,9 +135,6 @@ class AdapterTests(unittest.TestCase):
             thread.join()
 
 
-if __name__ == '__main__':
-    unittest.main()
-
 class LocalRunTest(unittest.TestCase):
     def test_local_run_guards_and_child(self):
         import tempfile
@@ -225,6 +222,27 @@ class LocalRunTest(unittest.TestCase):
                 self.assertEqual(adapter.ladder_status()['loop']['rounds'], 2)
             context.write_text('| Match | Matching / automatch | files | somebody | claimed |\n')
             self.assertIn('somebody', adapter.ladder_status()['reason'])
+
+    def test_ladder_loop_round_seeds_when_value_ranked_is_used_up(self):
+        from unittest.mock import patch
+        from match_dashboard_cvs2 import Cvs2Adapter, RANK_EXHAUSTED
+        with tempfile.TemporaryDirectory() as tmp:
+            adapter = Cvs2Adapter(Path(tmp))
+            round_ = dict(token='t', set='rank', count=5, codex_calls=20)
+            started = (200, dict(targets=['a/b']))
+            with patch.object(adapter, 'ladder_start', side_effect=[(400, dict(error=RANK_EXHAUSTED)), started]) as start, \
+                 patch.object(adapter, 'local_run_seed', return_value=(200, dict(seeded=5))) as seed:
+                self.assertEqual(adapter.ladder_round(round_, 8), (200, started[1], 5))
+            self.assertEqual(json.loads(seed.call_args.args[0]), dict(token='t', count=5))
+            self.assertEqual(json.loads(start.call_args.args[0])['codex_calls'], 8)
+            with patch.object(adapter, 'ladder_start', return_value=(400, dict(error=RANK_EXHAUSTED))), \
+                 patch.object(adapter, 'local_run_seed', return_value=(200, dict(seeded=0, message='No fresh game-code targets remain in the ranked set.'))):
+                code, res, seeded = adapter.ladder_round(round_, 8)
+            self.assertEqual((code, seeded, res['error']), (400, 0, 'No fresh game-code targets remain in the ranked set.'))
+            with patch.object(adapter, 'ladder_start', return_value=(400, dict(error='other'))), \
+                 patch.object(adapter, 'local_run_seed') as seed:
+                self.assertEqual(adapter.ladder_round(round_, 8)[0], 400)
+                seed.assert_not_called()
 
     def test_ladder_picker_skips_library_parked_and_tried(self):
         """Near misses: smallest diff first, within the Codex cut-off, never library code,
@@ -620,3 +638,7 @@ class LadderIntegrationActionTests(unittest.TestCase):
                 self.assertEqual((code, result['count']), (202, 1))
                 self.assertIn('--all', launch.call_args.args[0])
                 self.assertNotIn('--state', launch.call_args.args[0])
+
+
+if __name__ == '__main__':
+    unittest.main()
