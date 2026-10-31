@@ -372,6 +372,27 @@ def library_target(target):
     return bool(LIB.match(tu)) or tu in SDK_TUS or bool(SDK_FN.match(fn)) or bool(re.match(r'_?sce', fn))
 
 
+def asm_targets(root, targets):
+    """Keep live INCLUDE_ASM targets, scanning each source once per selection.
+
+    Queue scores can outlive matches integrated outside the shared queue. Missing
+    or unreadable sources cannot establish eligibility and are skipped.
+    """
+    sources = {}
+    for target in targets:
+        if not re.fullmatch(r'\w+/\w+', target):
+            continue
+        tu, fn = target.split('/')
+        if tu not in sources:
+            try:
+                text = (root / 'src' / (tu + '.c')).read_text()
+            except OSError:
+                text = ''
+            sources[tu] = set(re.findall(r'^INCLUDE_ASM\([^\n]*,\s*(\w+)\s*\);', text, re.M))
+        if fn in sources[tu]:
+            yield target
+
+
 def ladder_tried(root):
     """Functions any earlier ladder run already took through the free steps."""
     tried = set()
@@ -589,7 +610,7 @@ class Cvs2Adapter:
             raise ValueError('Choose near, rank or tu.')
         # Match Queue.claim eligibility before applying the requested count. Blocked,
         # unseeded and candidate-MATCH records require separate review, never auto-recovery.
-        targets = [t for t in targets if re.fullmatch(r'\w+/\w+', t)
+        targets = [t for t in asm_targets(self.root, targets) if re.fullmatch(r'\w+/\w+', t)
                    and not library_target(t) and t in tasks
                    and (tasks[t].get('status') == 'available'
                         or (tasks[t].get('status') == 'submitted' and tasks[t].get('result') != 'MATCH'))][:limit]
@@ -797,7 +818,7 @@ class Cvs2Adapter:
             pool = [t for _, t in pool if re.fullmatch(r'\w+/\w+', t) and not library_target(t)]
         else:
             pool = self.local_targets(dict(data, count=100))
-        picked = [t for t in pool if t not in skip][:limit]
+        picked = [t for t in asm_targets(self.root, pool) if t not in skip][:limit]
         if not picked:
             raise ValueError('No new functions to try in this set: everything close enough has been tried or parked. '
                              'Try Value ranked or One TU.')

@@ -228,6 +228,10 @@ class LocalRunTest(unittest.TestCase):
             (root / 'CONTEXT.md').write_text('| Match | Matching / automatch | files | – | free |\n')
             q = root / 'try/matching'
             q.mkdir(parents=True)
+            (root / 'src').mkdir()
+            (root / 'src/pl01.c').write_text(''.join(
+                f'INCLUDE_ASM("asm/nonmatchings/pl01", {fn});\n'
+                for fn in ('far', 'four', 'two', 'one', 'parked', 'tried')))
             task = lambda d: {'status': 'submitted', 'result': f'diff={d}'}
             (q / 'queue.json').write_text(json.dumps({'tasks': {
                 'pl01/far': task(20), 'pl01/four': task(4), 'pl01/two': task(2), 'pl01/one': task(1),
@@ -249,6 +253,31 @@ class LocalRunTest(unittest.TestCase):
             (q / 'queue.json').write_text(json.dumps({'tasks': {'pl01/parked': task(1)}}))
             with self.assertRaisesRegex(ValueError, 'No new functions'):
                 adapter.ladder_targets({'set': 'near', 'count': 5}, 8)
+
+    def test_pickers_skip_stale_matched_queue_entries(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'src').mkdir()
+            source = root / 'src/pl01.c'
+            source.write_text('void already_c(void) {}\n'
+                              'INCLUDE_ASM("asm/nonmatchings/pl01", pending);\n')
+            queue = root / 'try/matching'
+            queue.mkdir(parents=True)
+            (queue / 'queue.json').write_text(json.dumps({'tasks': {
+                t: dict(status='submitted', result='diff=5') for t in
+                ('pl01/already_c', 'pl01/pending', 'missing/no_source')}}))
+            adapter = cvs2.Cvs2Adapter(root)
+            for mode in ('near', 'rank', 'tu'):
+                with self.subTest(mode=mode), patch('match_dashboard_cvs2.run', return_value=(
+                        0, 'pl01/already_c leaf 9\nmissing/no_source leaf 8\npl01/pending leaf 2')):
+                    data = dict(set=mode, tu='pl01', count=1)
+                    self.assertEqual(adapter.local_targets(data), ['pl01/pending'])
+                    self.assertEqual(adapter.ladder_targets(data, 6), ['pl01/pending'])
+            # No stale cached source inventory after an external integration.
+            source.write_text('void already_c(void) {}\nvoid pending(void) {}\n')
+            with self.assertRaisesRegex(ValueError, 'No new functions'):
+                adapter.ladder_targets(dict(set='near'), 6)
 
     def test_ollama_and_ownership(self):
         import tempfile
@@ -276,7 +305,9 @@ class LocalRunTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             (root / 'src').mkdir()
-            (root / 'src/hr.c').write_text('INCLUDE_ASM("asm/nonmatchings/hr", hr_scr);')
+            (root / 'src/hr.c').write_text(''.join(
+                f'INCLUDE_ASM("asm/nonmatchings/hr", {fn});\n'
+                for fn in ('hr_scr', 'near', 'ranked')))
             (root / 'try/matching').mkdir(parents=True)
             (root / 'try/matching/queue.json').write_text(json.dumps(dict(tasks={
                 'hr/blocked': dict(result='diff=1', status='blocked'),
