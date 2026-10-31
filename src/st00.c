@@ -60,7 +60,35 @@ INCLUDE_ASM("asm/nonmatchings/st00", st00_03_move);
 
 INCLUDE_ASM("asm/nonmatchings/st00", st00_04_move);
 
-INCLUDE_ASM("asm/nonmatchings/st00", st00_05_move);
+extern u8 st00_s011_ang[];
+extern u8 st00_s011_pos[];
+void st00_05_move(void *arg0);
+void st00_05_move(void *arg0) {
+    struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
+    struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
+    struct { s8 p[0x34]; f32 v; } *fa_arg0_34;
+    struct { s8 p[0x7c]; f32 v; } *fa_arg0_7C;
+    struct { s8 p[0x80]; s32 v; } *fa_arg0_80;
+    s16 temp_v0;
+    f32 pos;
+
+    fa_arg0_80 = (void *)arg0;
+    fa_arg0_7C = (void *)arg0;
+    fa_arg0_34 = (void *)arg0;
+    fa_arg0_28 = (void *)arg0;
+    fa_arg0_1C = (void *)arg0;
+    fa_arg0_28->v = 7;
+    fa_arg0_80->v = 0xC2B40000;
+    temp_v0 = fa_arg0_1C->v + 1;
+    fa_arg0_1C->v = temp_v0;
+    if ((s16) temp_v0 >= 0xB0) {
+        fa_arg0_1C->v = 0;
+    }
+    pos = stg_tblmove_calc((void *)st00_s011_pos, 0xB0, fa_arg0_1C->v, 0x16) - -54.0f;
+    pos += M2C_FIELD(arg0, f32 *, 0x58);
+    fa_arg0_34->v = pos;
+    fa_arg0_7C->v = stg_tblmove_calc((void *)st00_s011_ang, 0xB0, fa_arg0_1C->v, 0x16);
+}
 
 INCLUDE_ASM("asm/nonmatchings/st00", st00_06_move);
 

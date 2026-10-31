@@ -57,11 +57,30 @@ INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm30);
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dc09);
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dc13);
-
-extern s32 RAM_FREE_WORK_START;
 M2C_UNK Meltw(s32, s32);
 M2C_UNK load_nml_texture(s32, void *, M2C_UNK);
+M2C_UNK Meltw(s32, s32);
+M2C_UNK load_plface_set(s32, s32, M2C_UNK, s32);
+extern s8 dc13_tex_conv;
+void load_tex_dc13(void *arg0);
+void load_tex_dc13(void *arg0) {
+    s32 var_a0;
+    s32 base;
+    s32 offset;
+
+    Meltw(RAM_FREE_WORK_START + M2C_FIELD(arg0, s32 *, 4), RAM_FREE_WORK_START);
+    base = RAM_FREE_WORK_START;
+    var_a0 = !(Sys->unk_000[0x2D] & 1) ? 0 : 1;
+    if ((Sys->unk_03B[0xCD] != 0) || (Sys->unk_03B[0xC8] == 0)) {
+        var_a0 ^= 1;
+    }
+    offset = dc13_tex_conv * 0x10;
+    offset += base;
+    load_plface_set(base + M2C_FIELD(offset, s32 *, 8), var_a0 * 3, 1, base);
+    load_nml_texture(0x890, arg0, 2);
+}
+
+extern s32 RAM_FREE_WORK_START;
 void load_arc_texture();
 void load_arc_texture(s32 arg0, void *arg1, M2C_UNK arg2) {
     Meltw(RAM_FREE_WORK_START + M2C_FIELD(arg1, s32 *, 4), RAM_FREE_WORK_START);
@@ -71,7 +90,6 @@ void load_arc_texture(s32 arg0, void *arg1, M2C_UNK arg2) {
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_nml_texture);
 
 extern s32 RAM_FREE_WORK_START;
-M2C_UNK Meltw(s32, s32);
 M2C_UNK load_nml_sprite(s32, s32);
 void load_arc_sprite();
 void load_arc_sprite(s32 arg0, s32 *arg1) {

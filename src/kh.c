@@ -16,7 +16,22 @@ void free_kouholists(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/kh", null_kouho);
+void *alloc_mem();
+void null_kouho(s8 arg0);
+void null_kouho(s8 arg0) {
+    void *temp_v0;
+
+    temp_v0 = alloc_mem();
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, u8 *, 0) = 0x80;
+        M2C_FIELD(temp_v0, s8 *, 1) = 0;
+        M2C_FIELD(temp_v0, s8 *, 6) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 7) = 0;
+        M2C_FIELD(temp_v0, s32 *, 8) = 0;
+        M2C_FIELD(temp_v0, u16 *, 0xC) = 0xFFFF;
+        M2C_FIELD(temp_v0, s32 *, 0x10) = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/kh", create_kouho);
 

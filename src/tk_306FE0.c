@@ -168,7 +168,22 @@ INCLUDE_ASM("asm/nonmatchings/tk_306FE0", nwSetEff_FreeDialog);
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", nwSetEff_FreeDialog2);
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", nwSetEff_ConnectChar);
+void *tk_eff_set2(M2C_UNK, M2C_UNK *);
+extern u8 tk_dialog_mv04[];
+void nwSetEff_ConnectChar(u8 arg0);
+void nwSetEff_ConnectChar(u8 arg0) {
+    void *var_v0;
+
+    if (arg0 == 0x18) {
+        var_v0 = tk_eff_set2(2, (void *)tk_dialog_mv04);
+        M2C_FIELD(var_v0, s8 *, 0x20) = 0;
+    } else {
+        var_v0 = tk_eff_set2(4, (void *)tk_dialog_mv04);
+        M2C_FIELD(var_v0, s8 *, 0x20) = 1;
+    }
+    M2C_FIELD(var_v0, s8 *, 0x8C) = arg0;
+    M2C_FIELD(var_v0, s8 *, 2) = 0;
+}
 
 extern s8 dialog_flag;
 void tk_erase_dialog(s8 arg0);

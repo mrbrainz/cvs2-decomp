@@ -92,7 +92,33 @@ void screen_wipe_out(void) {
     SysTransSet((s32 *) draw_wipe);
 }
 
-INCLUDE_ASM("asm/nonmatchings/screen", wipe_out00);
+M2C_UNK sdRequestDisableN();
+void wipe_out00(void);
+void wipe_out00(void) {
+    s32 var_s0;
+    void *temp_v0;
+
+    Work_chain_init(9);
+    var_s0 = 0;
+loop_1:
+    temp_v0 = (void *) (Pull_work(0, 9, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)wipe_screen_mv;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = var_s0;
+        var_s0 += 1;
+        M2C_FIELD(temp_v0, s8 *, 0x23) = 1;
+        if (var_s0 >= 9) {
+            sdAllSeOffN();
+            CpSnd_cm_sd_Req(0x9E, 8);
+            sdRequestDisableN();
+            ScreenWork[0x3] = 0x28;
+            ScreenWork[0x5] = (s32) (ScreenWork[0x5] + 1);
+            Work_move(9);
+        } else {
+            goto loop_1;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/screen", wipe_out01);
 

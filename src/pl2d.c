@@ -10,7 +10,18 @@ void pl2d_sp00();
 void pl2d_sp0d();
 void em2d_special();
 
-INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_init);
+M2C_UNK pls2d_set(PLW *, M2C_UNK);
+void pl2d_init(PLW *wk);
+void pl2d_init(PLW *wk) {
+    u8 *p = wk->unk_3C0;
+
+    if (wk->unk_549 != 0) {
+        wk->unk_1DD = 0x1F;
+    }
+    p[1] = 0;
+    efct2d_set(wk);
+    pls2d_set(wk, 0);
+}
 
 extern void (*pl2d_win_tbl__44[])();
 void pl2d_win();
@@ -78,7 +89,6 @@ void pl2d_appear(PLW *wk) {
     pl2d_appear_tbl__82[wk->step]();
 }
 
-M2C_UNK pls2d_set(PLW *, M2C_UNK);
 void pl2d_appear0();
 void pl2d_appear0(PLW *wk) {
     if (wk->unk_548 == Sys->unk_03B[0xD6]) {

@@ -699,7 +699,35 @@ void pl2b_sp2(PLW *wk) {
     pl2b_sp2_tbl__484[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_sp20);
+void pl2b_sp20(PLW *wk);
+void pl2b_sp20(PLW *wk) {
+    u8 temp_v1;
+
+    wk->step += 1;
+    wk->acc_x = 0;
+    wk->acc_y = -0x6000;
+    temp_v1 = wk->unk_142;
+    switch (temp_v1) {
+    case 0:
+        wk->vel_x = 0x30000;
+        wk->vel_y = 0x40000;
+block_9:
+        break;
+    case 1:
+        wk->vel_x = 0x48000;
+        wk->vel_y = 0x50000;
+        goto block_9;
+    case 2:
+        wk->vel_x = 0x60000;
+        wk->vel_y = 0x60000;
+        goto block_9;
+    }
+    if (wk->dir == 0) {
+        wk->vel_x = -wk->vel_x;
+    }
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 0xC);
+}
 
 M2C_UNK pl_jump_sd();
 void pl2b_sp21();

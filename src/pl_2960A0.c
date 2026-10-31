@@ -11,9 +11,18 @@ void pl_rate_clr_y();
 void pl_rate_clr_x();
 void em_super3_ck();
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", jp_catch_check);
-
 s32 jp_catch_ck0(s32, s32, s32);
+s32 jp_catch_check(PLW *arg0, s32 arg1);
+s32 jp_catch_check(PLW *arg0, s32 arg1) {
+    PLW *temp_a1;
+
+    temp_a1 = arg0->opp;
+    if (temp_a1->unk_157 == 0) {
+        return 0;
+    }
+    return jp_catch_ck0((s32) arg0, (s32) temp_a1, arg1);
+}
+
 s32 jp_catch_check2(PLW *arg0, s32 arg1);
 s32 jp_catch_check2(PLW *arg0, s32 arg1) {
     PLW *temp_a1;

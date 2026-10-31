@@ -163,7 +163,17 @@ INCLUDE_ASM("asm/nonmatchings/key", insert);
 
 INCLUDE_ASM("asm/nonmatchings/key", dakuten_ck);
 
-INCLUDE_ASM("asm/nonmatchings/key", delete_all);
+s32 delete_all(u8 *arg0, u32 arg1);
+s32 delete_all(u8 *arg0, u32 arg1) {
+    u32 temp_v0;
+
+    temp_v0 = strlen((s32 *) arg0);
+    if (arg1 < temp_v0) {
+        arg0[arg1] = 0;
+        M2C_FIELD(kb, s8 *, 0x4E) = 0;
+    }
+    return (s32) temp_v0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", backspace_all);
 
@@ -565,7 +575,7 @@ void key_home(void) {
 }
 
 M2C_UNK cmd_delete();
-M2C_UNK delete_all(u8 *, u8);
+s32 delete_all(u8 *arg0, u32 arg1);
 void key_delete();
 void key_delete(void) {
     if (M2C_FIELD(kb, u8 *, 0x4C) == 0) {

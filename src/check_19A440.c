@@ -5,7 +5,19 @@ s32 nfDisp_Sprite(s32, PLW *);
 extern s32 np;
 void nfDisp();
 
-INCLUDE_ASM("asm/nonmatchings/check_19A440", nfStartUp);
+extern s8 FontON;
+extern PLW *RAM_NEC_FONT_START;
+void nfStartUp(PLW *wk);
+void nfStartUp(PLW *wk) {
+    np = (s32) ((u8 *)RAM_NEC_FONT_START + 0xEE000);
+    memset(np, 0, 0x14D0);
+    nfLoad(RAM_NEC_FONT_START, 1, 0);
+    M2C_FIELD(np, s32 *, 0x148C) = (s32) M2C_FIELD(np, s32 *, 0x1488);
+    M2C_FIELD(np, s32 *, 0x1494) = (s32) M2C_FIELD(np, s32 *, 0x1490);
+    M2C_FIELD(np, s32 *, 0x149C) = (s32) M2C_FIELD(np, s32 *, 0x1498);
+    M2C_FIELD(np, s32 *, 0x14A4) = (s32) M2C_FIELD(np, s32 *, 0x14A0);
+    FontON = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/check_19A440", nfLoad);
 
@@ -23,7 +35,23 @@ INCLUDE_ASM("asm/nonmatchings/check_19A440", nfCheck);
 
 INCLUDE_ASM("asm/nonmatchings/check_19A440", nfSearch);
 
-INCLUDE_ASM("asm/nonmatchings/check_19A440", check_code);
+s32 check_code(s32 arg0);
+s32 check_code(s32 arg0) {
+    s32 temp_v1;
+
+    temp_v1 = arg0 & 0xFF;
+    if (temp_v1 >= 0x80) {
+        if (temp_v1 < 0xA0) {
+            return 0;
+        }
+    }
+    if (temp_v1 >= 0xE0) {
+        if (temp_v1 < 0x100) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 s32 check_ascii();
 s32 check_ascii(s32 arg0) {

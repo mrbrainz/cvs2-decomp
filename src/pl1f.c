@@ -596,7 +596,35 @@ void pl1f_sp420(PLW *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp421);
 
-INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp422);
+void pl1f_sp422(PLW *wk);
+void pl1f_sp422(PLW *wk) {
+    u8 *temp_a1;
+
+    temp_a1 = wk->unk_3C0;
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+        goto block_9;
+    }
+    if (wk->frm_02 != 0) {
+        if (wk->unk_549 == 1) {
+            if (wk->wait_timer == 2) {
+                temp_a1[0] = 1;
+            } else {
+                temp_a1[0] = 0;
+            }
+        }
+        if (temp_a1[0] != 0) {
+            wk->step += 1;
+            temp_a1[2] = 0;
+            rekka1f_rate_set(wk, temp_a1);
+            pl_char_set(wk, 2, wk->unk_142 + 0x12);
+            return;
+        }
+        goto block_9;
+    }
+block_9:
+    pl_char_move(wk);
+}
 
 extern void (*pl1f_sp43_tbl__528[])();
 void pl1f_sp43();
@@ -699,7 +727,29 @@ void pl1f_sp51(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp52);
+void pl1f_sp52(PLW *wk);
+void pl1f_sp52(PLW *wk) {
+    PLW *temp_s1;
+    s16 temp_v1;
+    s32 var_v1;
+
+    temp_s1 = wk->opp;
+    pl_char_move(wk);
+    pl_rate_add_x(wk);
+    var_v1 = wk->pos_x - temp_s1->pos_x;
+    temp_v1 = (s16) ((var_v1 < 0) ? -var_v1 : var_v1);
+    if (temp_v1 < 0x40) {
+        wk->step = 4;
+        pl_char_set(wk, 2, wk->unk_142 + 0x1E);
+        return;
+    }
+    temp_v1 = wk->timer - 1;
+    wk->timer = temp_v1;
+    if ((s16) temp_v1 < 0) {
+        wk->step = 3;
+        pl_char_set(wk, 2, wk->unk_142 + 0x1B);
+    }
+}
 
 void pl1f_sp54();
 void pl1f_sp54(PLW *wk) {
