@@ -363,6 +363,28 @@ class RestoredLocalChild:
         os.kill(self.pid, sig)
 
 
+# Game-counted files that hold Sony SDK / network library code (kept as assembly) but are
+# missing from candidates.LIB; the run pickers skip them and sce-named functions.
+PICKER_LIBRARY_TUS = {'lobby', 'send', 'request', 'lf'}
+
+
+def library_target(target):
+    from candidates import LIB
+    tu, _, fn = target.partition('/')
+    return bool(LIB.match(tu)) or tu in PICKER_LIBRARY_TUS or tu.startswith('lobby') or bool(re.match(r'_?sce', fn))
+
+
+def ladder_tried(root):
+    """Functions any earlier ladder run already took through the free steps."""
+    tried = set()
+    for path in Path(root).glob('try/ladder/**/state.json'):
+        try:
+            tried.update(t for t, r in json.loads(path.read_text()).items() if isinstance(r, dict) and r.get('tiers', {}).get('t0'))
+        except (OSError, ValueError):
+            pass
+    return tried
+
+
 class Cvs2Adapter:
     """CVS2 telemetry, backlog actions and opt-in local matching controls.
     Caches are keyed by absolute path; local-run lifecycle is private to this adapter.
@@ -547,7 +569,6 @@ class Cvs2Adapter:
             return 400, dict(error=redact(str(error))[:500])
 
     def local_targets(self, data):
-        from candidates import LIB
         mode, limit = data.get('set'), data.get('count', 1)
         tasks = json.loads((self.root / 'try/matching/queue.json').read_text())['tasks']
         if type(limit) is not int or not 1 <= limit <= 100:
@@ -571,7 +592,7 @@ class Cvs2Adapter:
         # Match Queue.claim eligibility before applying the requested count. Blocked,
         # unseeded and candidate-MATCH records require separate review, never auto-recovery.
         targets = [t for t in targets if re.fullmatch(r'\w+/\w+', t)
-                   and not LIB.match(t.split('/')[0]) and t in tasks
+                   and not library_target(t) and t in tasks
                    and (tasks[t].get('status') == 'available'
                         or (tasks[t].get('status') == 'submitted' and tasks[t].get('result') != 'MATCH'))][:limit]
         if not targets:
@@ -749,6 +770,28 @@ class Cvs2Adapter:
     def local_run_active(self):
         return (self.local_child is not None and self.local_child.poll() is None) or self.local_cleaning
 
+    def ladder_targets(self, data, max_diff):
+        """Auto-match picks: no library code, nothing parked or already tried by the ladder;
+        near misses smallest diff first and only within the Codex cut-off."""
+        import match_daemon
+        limit = data.get('count', 1)
+        if type(limit) is not int or not 1 <= limit <= 100:
+            raise ValueError('How many must be 1–100.')
+        skip = set(match_daemon.parked_targets(self.root / 'try/matching/attempts.jsonl')) | ladder_tried(self.root)
+        if data.get('set') == 'near':
+            tasks = json.loads((self.root / 'try/matching/queue.json').read_text())['tasks']
+            pool = sorted((score(v.get('result')), t) for t, v in tasks.items()
+                          if 0 < (score(v.get('result')) or 999) <= max_diff
+                          and (v.get('status') == 'available' or (v.get('status') == 'submitted' and v.get('result') != 'MATCH')))
+            pool = [t for _, t in pool if re.fullmatch(r'\w+/\w+', t) and not library_target(t)]
+        else:
+            pool = self.local_targets(dict(data, count=100))
+        picked = [t for t in pool if t not in skip][:limit]
+        if not picked:
+            raise ValueError('No new functions to try in this set: everything close enough has been tried or parked. '
+                             'Try Value ranked or One TU.')
+        return picked
+
     def ladder_start(self, body):
         with self.local_lock:
             try:
@@ -769,11 +812,11 @@ class Cvs2Adapter:
                 perm, max_diff = data.get('perm_time', 120), data.get('max_diff', 8)
                 if type(perm) is not int or not 0 <= perm <= 900 or type(max_diff) is not int or not 1 <= max_diff <= 40:
                     raise ValueError('Permuter 0-900 s, gate diff 1-40.')
-                targets = self.local_targets(data)
+                targets = self.ladder_targets(data, max_diff)
                 folder = self.root / 'try/ladder/dashboard' / secrets.token_hex(8)
                 folder.mkdir(parents=True)
                 (folder / 'targets.txt').write_text('\n'.join(targets) + '\n')
-                settings = dict(codex=codex, codex_calls=calls if codex else None, perm_time=perm, max_diff=max_diff,
+                settings = dict(set=data.get('set'), tu=data.get('tu') if data.get('set') == 'tu' else None, codex=codex, codex_calls=calls if codex else None, perm_time=perm, max_diff=max_diff,
                                 targets=len(targets), started=match_local.now())
                 match_local.save(folder / 'settings.json', settings)
                 args = ['python3', 'tools/match_ladder.py', 'run', str(folder / 'targets.txt'), '--state', str(folder / 'state.json'),

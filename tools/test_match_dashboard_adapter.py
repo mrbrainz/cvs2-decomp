@@ -210,6 +210,44 @@ class LocalRunTest(unittest.TestCase):
             context.write_text('| Match | Matching / automatch | files | somebody | claimed |\n')
             self.assertIn('somebody', adapter.ladder_status()['reason'])
 
+    def test_ladder_picker_skips_library_parked_and_tried(self):
+        """Near misses: smallest diff first, within the Codex cut-off, never library code,
+        parked functions or ones an earlier ladder run tried; the set is recorded."""
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch, Mock
+        from match_dashboard_cvs2 import Cvs2Adapter, library_target
+        self.assertTrue(library_target('lf/sceSifLoadElfPart'))
+        self.assertTrue(library_target('lobby/To_TournamentExit'))
+        self.assertTrue(library_target('pl00/_sceRpcX'))
+        self.assertFalse(library_target('pl16/pl16_sp34'))
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'CONTEXT.md').write_text('| Match | Matching / automatch | files | – | free |\n')
+            q = root / 'try/matching'
+            q.mkdir(parents=True)
+            task = lambda d: {'status': 'submitted', 'result': f'diff={d}'}
+            (q / 'queue.json').write_text(json.dumps({'tasks': {
+                'pl01/far': task(20), 'pl01/four': task(4), 'pl01/two': task(2), 'pl01/one': task(1),
+                'lf/sceSifX': task(1), 'request/_sceRpcY': task(1), 'pl01/parked': task(1), 'pl01/tried': task(1),
+                'pl01/done': {'status': 'submitted', 'result': 'MATCH'}}}))
+            (q / 'attempts.jsonl').write_text(json.dumps({'target': 'pl01/parked', 'outcome': 'parked'}) + '\n')
+            old = root / 'try/ladder/x/state.json'
+            old.parent.mkdir(parents=True)
+            old.write_text(json.dumps({'pl01/tried': {'tiers': {'t0': {'score': 1}}}}))
+            adapter = Cvs2Adapter(root, local_run=True)
+            self.assertEqual(adapter.ladder_targets({'set': 'near', 'count': 10}, 8), ['pl01/one', 'pl01/two', 'pl01/four'])
+            self.assertEqual(adapter.ladder_targets({'set': 'near', 'count': 2}, 3), ['pl01/one', 'pl01/two'])
+            child = Mock(); child.poll.return_value = None; child.pid = 999999
+            with patch('match_dashboard_cvs2.subprocess.Popen', return_value=child):
+                code, body = adapter.ladder_start(json.dumps({'token': adapter.local_token, 'set': 'near', 'count': 1}).encode())
+            self.assertEqual(code, 200)
+            settings = json.loads(next((root / 'try/ladder/dashboard').glob('*/settings.json')).read_text())
+            self.assertEqual(settings['set'], 'near')
+            (q / 'queue.json').write_text(json.dumps({'tasks': {'pl01/parked': task(1)}}))
+            with self.assertRaisesRegex(ValueError, 'No new functions'):
+                adapter.ladder_targets({'set': 'near', 'count': 5}, 8)
+
     def test_ollama_and_ownership(self):
         import tempfile
         import io
