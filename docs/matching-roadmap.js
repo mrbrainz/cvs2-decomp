@@ -4,7 +4,7 @@
  "name": "Matching roadmap",
  "data": {
   "title": "Matching roadmap",
-  "updated": "2026-10-30",
+  "updated": "2026-10-31",
   "baseline": "6,561 INCLUDE_ASM of 11,889",
   "sizes": {
    "XS": "under 1 hour",
@@ -181,50 +181,6 @@
     "description": "0x3C8-0x3CD is used differently per character: pl05_sp30/sp70 and pl20_sp80 s32 at 0x3C8, pl0b appear/spe bytes at 0x3C8/0x3CA, pl0c_sp30/appear s16 at 0x3C8/0x3CA, pl2f_catch_rate/sp004 s32 at 0x3CC, pl1e nage_* bytes at 0x3CD, overlapping existing u8 unk_3C4/3C7/3C9 table indexes. Decide a representation (gen_struct support for a per-character union, or named overlay members per character family) that keeps every existing access type so codegen is unchanged, then add evidence per member.",
     "done_when": "Representation chosen and documented; ninja byte-identical and coverage OK; retry-changed reported; any game MATCHes integrated.",
     "note": "2026-10-30: split from R98."
-   },
-   {
-    "id": "R111",
-    "order": 98,
-    "phase": "P2",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "R110"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_ladder.py",
-     "tools/match_dashboard_cvs2.py",
-     "docs/matching-dashboard.html",
-     "tools/automatch.py",
-     "docs/parallel-matching.md"
-    ],
-    "title": "Auto-match: Integrate matches button for the latest run",
-    "description": "Ladder matches are candidates in scratch; integrating them is manual today (copy best draft to try/am/<fn>.c with a backup, append '<fn> <tu> MATCH' to try/am/results.txt, automatch.py apply --only, ninja byte check, coverage --check, commit with before/after INCLUDE_ASM, HISTORY entry). Add a match_ladder.py integrate command and an 'Integrate matches' button on the Auto-match panel, enabled when the latest run has matches not yet in src/. It stages and applies only those functions, commits only when the full ELF is byte-identical and coverage passes (message 'match: Auto-match, +N matched (A -> B INCLUDE_ASM)' plus co-author trailer), records each function as integrated in the run state, and lists functions that failed to apply (e.g. a callee prototype mismatch) for manual follow-up without guessing a fix. Refuses while the Matching / automatch row is claimed by someone else or a run is active; claims and releases the row itself; never pushes.",
-    "done_when": "Command + button with tests (fake apply/build: success, partial failure, build failure leaves src unchanged, row claimed refusal, nothing to integrate); one real integration of a ladder MATCH verified byte-identical; guide updated.",
-    "note": "2026-10-31: user request."
-   },
-   {
-    "id": "R112",
-    "order": 99,
-    "phase": "P2",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "R111"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "tools/match_ladder.py",
-     "tools/match_dashboard_cvs2.py",
-     "docs/matching-dashboard.html",
-     "tools/automatch.py",
-     "docs/parallel-matching.md"
-    ],
-    "title": "Auto-match: Commit outstanding matches button across all runs",
-    "description": "Second button 'Commit outstanding matches' that gathers every ladder MATCH from all try/ladder/**/state.json runs (CLI and dashboard) whose function is still INCLUDE_ASM in src/, shows the count first, and integrates them in one batch through the R111 path. Skips functions already integrated, library code and functions whose source TU changed since the match without re-scoring them first.",
-    "done_when": "Button shows outstanding count and integrates through R111; tests for dedupe across runs, already-integrated skip and re-score of stale drafts; checked in browser.",
-    "note": "2026-10-31: user request."
    }
   ],
   "completed_ids": [
@@ -250,6 +206,8 @@
    "R109",
    "R11",
    "R110",
+   "R111",
+   "R112",
    "R12",
    "R13",
    "R14",

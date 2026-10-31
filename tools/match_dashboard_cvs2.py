@@ -755,8 +755,9 @@ class Cvs2Adapter:
             integrating = self.ladder_integration_child is not None and self.ladder_integration_child.poll() is None
             row = self.local_row_owner()
             reason = ('Start the dashboard with Matching Dashboard.command to enable runs.' if not self.local_enabled
+                      else 'Integrating matches.' if integrating
                       else 'Someone else is matching right now (' + row + ').' if row and row != self.local_row_authority
-                      else 'Integrating matches.' if integrating else 'A local Qwen run is in progress.' if self.local_run_active() else None)
+                      else 'A local Qwen run is in progress.' if self.local_run_active() else None)
             paths = self.ladder_states()
             state = match_local.read(paths[0], {}) if paths else {}
             settings = match_local.read(paths[0].with_name('settings.json'), {}) if paths else {}

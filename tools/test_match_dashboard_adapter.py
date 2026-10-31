@@ -523,6 +523,7 @@ class LadderIntegrationActionTests(unittest.TestCase):
                 self.assertEqual(adapter.ladder_integrate(body)[0], 202)
                 self.assertIn('integrate', launch.call_args.args[0])
                 self.assertIn(str(state), launch.call_args.args[0])
+                self.assertEqual(adapter.ladder_status()['reason'], 'Integrating matches.')
                 self.assertEqual(adapter.ladder_integrate(body)[0], 409)
             child.poll.return_value = 0
             adapter.ladder_integration_result.write_text(json.dumps(dict(integrated=['pl00/f'], failed={}, commit='abc')))

@@ -2001,5 +2001,49 @@
   "description": "The Shuffle step (decomp-permuter) took most of each ladder run (120 s per function, 300 s for diff <= 3, again in Re-fix) and matched 0: 0 of 226 in R68, 0 in every ladder run. Default --perm-time and the dashboard field to 0 (off); keep the field under Advanced for opt-in.",
   "done_when": "Defaults 0 in ladder CLI, dashboard server and page; guide updated; suites pass.",
   "note": "2026-10-31: user approved. Done 2026-10-31 (Opus 5.5)."
+ },
+ {
+  "id": "R111",
+  "order": 98,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R110"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_ladder.py",
+   "tools/match_dashboard_cvs2.py",
+   "docs/matching-dashboard.html",
+   "tools/automatch.py",
+   "docs/parallel-matching.md"
+  ],
+  "title": "Auto-match: Integrate matches button for the latest run",
+  "description": "Ladder matches are candidates in scratch; integrating them is manual today (copy best draft to try/am/<fn>.c with a backup, append '<fn> <tu> MATCH' to try/am/results.txt, automatch.py apply --only, ninja byte check, coverage --check, commit with before/after INCLUDE_ASM, HISTORY entry). Add a match_ladder.py integrate command and an 'Integrate matches' button on the Auto-match panel, enabled when the latest run has matches not yet in src/. It stages and applies only those functions, commits only when the full ELF is byte-identical and coverage passes (message 'match: Auto-match, +N matched (A -> B INCLUDE_ASM)' plus co-author trailer), records each function as integrated in the run state, and lists functions that failed to apply (e.g. a callee prototype mismatch) for manual follow-up without guessing a fix. Refuses while the Matching / automatch row is claimed by someone else or a run is active; claims and releases the row itself; never pushes.",
+  "done_when": "Command + button with tests (fake apply/build: success, partial failure, build failure leaves src unchanged, row claimed refusal, nothing to integrate); one real integration of a ladder MATCH verified byte-identical; guide updated.",
+  "note": "2026-10-31: implemented in 3021a57; verified real integration b7bd529 (+3, 6135 -> 6132). Command/button re-score current TUs, back up scratch/source, apply only selected candidates, gate full ELF and coverage, claim/release Matching and Docs, commit source and mark run state; never push. Rollback, partial failure, ownership, active worker, empty and commit-failure tests pass. Legacy live-PID manifests added in 0bcbe19 after discovering a pre-locking run; it completed naturally before further shared tool edits."
+ },
+ {
+  "id": "R112",
+  "order": 99,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R111"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "tools/match_ladder.py",
+   "tools/match_dashboard_cvs2.py",
+   "docs/matching-dashboard.html",
+   "tools/automatch.py",
+   "docs/parallel-matching.md"
+  ],
+  "title": "Auto-match: Commit outstanding matches button across all runs",
+  "description": "Second button 'Commit outstanding matches' that gathers every ladder MATCH from all try/ladder/**/state.json runs (CLI and dashboard) whose function is still INCLUDE_ASM in src/, shows the count first, and integrates them in one batch through the R111 path. Skips functions already integrated, library code and functions whose source TU changed since the match without re-scoring them first.",
+  "done_when": "Button shows outstanding count and integrates through R111; tests for dedupe across runs, already-integrated skip and re-score of stale drafts; checked in browser.",
+  "note": "2026-10-31: implemented in 0bcbe19. All-run dedupe/count/button and integrate --all use the R111 transaction; every candidate is re-scored, including stale TUs and old records without a source hash. 456 matching tests pass. Real browser button displayed 2, committed pl00_sp53 and pl0f_jatck00 as 1c16444 (+2, 6132 -> 6130), then displayed 0 and disabled. Full ELF byte-identical and coverage passed; guide updated."
  }
 ];
