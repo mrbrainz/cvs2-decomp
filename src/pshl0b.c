@@ -194,7 +194,18 @@ void pshl0b_04_die0(PLW *wk) {
     wk->unk_000 = 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl0b", pshl0b_04_die1);
+void pshl0b_04_die1(void *arg0, void *arg1);
+void pshl0b_04_die1(void *arg0, void *arg1) {
+    void *var_a1;
+
+    if (M2C_FIELD(arg0, s8 *, 0xB3) < 0) {
+        var_a1 = M2C_FIELD(arg0, void **, 0x18);
+        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+        M2C_FIELD(arg0, s8 *, 5) = 0;
+        M2C_FIELD(var_a1, s8 *, 0x3C3) = 1;
+    }
+    shell_char_move(arg0);
+}
 
 void pshl0b_00_ers(PLW *wk) {
     Push_hitck();
