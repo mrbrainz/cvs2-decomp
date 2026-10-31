@@ -807,7 +807,7 @@ class Cvs2Adapter:
                     return 400, dict(error='Codex tier needs the spend confirmation.')
                 if codex and (type(calls) is not int or not 1 <= calls <= 100):
                     raise ValueError('Codex call cap must be 1-100.')
-                perm, max_diff = data.get('perm_time', 120), data.get('max_diff', 8)
+                perm, max_diff = data.get('perm_time', 0), data.get('max_diff', 8)
                 if type(perm) is not int or not 0 <= perm <= 900 or type(max_diff) is not int or not 1 <= max_diff <= 40:
                     raise ValueError('Permuter 0-900 s, gate diff 1-40.')
                 targets = self.ladder_targets(data, max_diff)

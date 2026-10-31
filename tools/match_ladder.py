@@ -16,7 +16,7 @@ rerun resumes after the last finished tier and never resends unchanged C to Code
 grid (targets x tiers) is written to the scratch-run manifest for the dashboard.
 
   match_ladder.py run TARGETS.txt [--tiers 0-5] [--codex --codex-calls 20 --codex-attempts 2]
-                      [--max-diff 8] [--perm-time 120] [--repair-seconds 30] [--state PATH]
+                      [--max-diff 8] [--perm-time 0] [--repair-seconds 30] [--state PATH]
   match_ladder.py report [--state PATH]
 TARGETS.txt: one TU/FN per line.
 """
@@ -329,7 +329,7 @@ def main():
     r.add_argument('--codex-calls', type=int, default=20, help='per-run Codex call cap (dispatches, not dollars)')
     r.add_argument('--codex-attempts', type=int, default=2)
     r.add_argument('--max-diff', type=int, default=8)
-    r.add_argument('--perm-time', type=int, default=120)
+    r.add_argument('--perm-time', type=int, default=0, help='permuter seconds per function; 0 = off (R110: 0 matches in R68 and ladder runs)')
     r.add_argument('--perm-max-diff', type=int, default=6, help='permute when diff <= this even below 0.95 similarity')
     r.add_argument('--perm-time-close', type=int, default=300, help='minimum permuter seconds when diff <= 3')
     r.add_argument('--repair-seconds', type=int, default=30)

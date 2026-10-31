@@ -29,13 +29,13 @@ button.primary{background:var(--blue);color:var(--on-accent);border-color:var(--
 <label>How many <input id="localcount" type="number" min="1" max="100" value="10"></label></div></section>
 <section class="panel" id="ladder" hidden><h2>Auto-match</h2>
 <p>Tries free CPU fixes first, then optionally asks Codex to finish the closest ones.</p>
-<details class="hint"><summary>How it works</summary><ul class="caption"><li><b>Draft</b>: decompile and try automatic variants.</li><li><b>Twin copy</b>: reuse the code of an already-matched function with the same shape.</li><li><b>Auto-fix</b>: targeted fixes for common compiler differences.</li><li><b>Shuffle</b>: try random rewrites for a few minutes.</li><li><b>Codex</b>: optional; only close misses are sent.</li><li><b>Re-fix</b>: run the fixes again on Codex's version.</li></ul><p class="caption">Stops at the first match. Matches still need the normal build check before they count.</p></details>
+<details class="hint"><summary>How it works</summary><ul class="caption"><li><b>Draft</b>: decompile and try automatic variants.</li><li><b>Twin copy</b>: reuse the code of an already-matched function with the same shape.</li><li><b>Auto-fix</b>: targeted fixes for common compiler differences.</li><li><b>Shuffle</b>: try random rewrites; off by default (slow, and it has not found a match here).</li><li><b>Codex</b>: optional; only close misses are sent.</li><li><b>Re-fix</b>: run the fixes again on Codex's version.</li></ul><p class="caption">Stops at the first match. Matches still need the normal build check before they count.</p></details>
 <form id="ladderform"><div class="controls">
 <button id="ladderstart" class="primary">Run free pass</button>
 <button id="laddercodex" type="button">Ask Codex to finish (20 calls)</button>
 <button id="ladderstop" type="button" disabled>Stop</button></div>
 <details class="hint"><summary>Advanced</summary><div class="controls">
-<label>Shuffle seconds each <input id="ladderperm" type="number" min="0" max="900" value="120"></label>
+<label>Shuffle seconds each (0 = off) <input id="ladderperm" type="number" min="0" max="900" value="0"></label>
 <label>Send to Codex if diff ≤ <input id="laddergate" type="number" min="1" max="40" value="8"></label>
 <label>Codex call limit <input id="laddercalls" type="number" min="1" max="100" value="20"></label></div></details></form>
 <dialog id="ladderdialog" aria-labelledby="ladderdialogtitle"><form method="dialog"><h2 id="ladderdialogtitle">Ask Codex to finish?</h2><p id="ladderdialogtext"></p><div class="controls"><button value="cancel" autofocus>Cancel</button><button value="ok" class="primary">Use Codex</button></div></form></dialog>
