@@ -615,7 +615,7 @@ class Cvs2Adapter:
         except (ValueError, OSError, TypeError, KeyError, subprocess.TimeoutExpired) as error:
             return 400, dict(error=redact(str(error))[:500])
 
-    def local_targets(self, data):
+    def local_targets(self, data, skip=()):
         mode, limit = data.get('set'), data.get('count', 1)
         tasks = json.loads((self.root / 'try/matching/queue.json').read_text())['tasks']
         if type(limit) is not int or not 1 <= limit <= 100:
@@ -639,7 +639,7 @@ class Cvs2Adapter:
         # Match Queue.claim eligibility before applying the requested count. Blocked,
         # unseeded and candidate-MATCH records require separate review, never auto-recovery.
         targets = [t for t in asm_targets(self.root, targets) if re.fullmatch(r'\w+/\w+', t)
-                   and not library_target(t) and t in tasks
+                   and not library_target(t) and t in tasks and t not in skip
                    and (tasks[t].get('status') == 'available'
                         or (tasks[t].get('status') == 'submitted' and tasks[t].get('result') != 'MATCH'))][:limit]
         if not targets:
@@ -845,7 +845,8 @@ class Cvs2Adapter:
                           and (v.get('status') == 'available' or (v.get('status') == 'submitted' and v.get('result') != 'MATCH')))
             pool = [t for _, t in pool if re.fullmatch(r'\w+/\w+', t) and not library_target(t)]
         else:
-            pool = self.local_targets(dict(data, count=100))
+            # Skip before the count cut, or earlier runs exhaust the first 100 picks.
+            pool = self.local_targets(dict(data, count=limit), skip)
         picked = [t for t in asm_targets(self.root, pool) if t not in skip][:limit]
         if not picked:
             raise ValueError('No new functions to try in this set: everything close enough has been tried or parked. '
