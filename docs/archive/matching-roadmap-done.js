@@ -2099,5 +2099,24 @@
   "description": "Integration records each rejected draft (reason + draft/TU fingerprint) on its ladder record. The dashboard excludes them from Commit outstanding matches and lists them under Needs hand-fix; a new draft or TU source change makes them eligible again.",
   "done_when": "Rejections recorded and excluded; Needs hand-fix lists reasons; tests cover re-eligibility and marking only the tried draft.",
   "note": "2026-10-31: done (b8264b1); user requested. 8 earlier rejections backfilled. Not yet checked in browser."
+ },
+ {
+  "id": "R118",
+  "order": 104,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R115"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "tools/match_dashboard_cvs2.py",
+   "tools/test_match_dashboard_adapter.py"
+  ],
+  "title": "Auto-match loop: seed fresh Value ranked targets when used up",
+  "description": "Value ranked draws only from seeded queue targets. When all were tried the start error was opaque; it now points to Seed game targets, and the Codex loop seeds 'How many' fresh targets and retries once before stopping. Also moved misplaced unittest.main() in five test files so every test runs.",
+  "done_when": "Clear exhaustion message; loop seeds and retries; tests cover seed+retry, nothing-left and other errors; all affected suites run every test.",
+  "note": "2026-10-31: done (227fc9e, e3e1a6a); user requested. Not checked in browser."
  }
 ];
