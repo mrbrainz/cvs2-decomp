@@ -18,6 +18,7 @@ grid (targets x tiers) is written to the scratch-run manifest for the dashboard.
   match_ladder.py run TARGETS.txt [--tiers 0-5] [--codex --codex-calls 20 --codex-attempts 2]
                       [--max-diff 8] [--perm-time 0] [--repair-seconds 30] [--state PATH]
   match_ladder.py report [--state PATH]
+  match_ladder.py integrate [--state PATH | --all]
 TARGETS.txt: one TU/FN per line.
 """
 import argparse
@@ -337,12 +338,14 @@ def main():
     p = sub.add_parser('report')
     p.add_argument('--state', default=str(DEFAULT_STATE))
     i = sub.add_parser('integrate', help='apply and commit verified matches; never pushes')
-    i.add_argument('--state', help='run state (default: latest run)')
+    selection = i.add_mutually_exclusive_group()
+    selection.add_argument('--state', help='run state (default: latest run)')
+    selection.add_argument('--all', action='store_true', help='deduplicate outstanding matches across all ladder runs')
     i.add_argument('--result', help='write structured result JSON here')
     a = ap.parse_args()
     if a.cmd == 'integrate':
         import match_ladder_integrate as integration
-        paths = [Path(a.state)] if a.state else integration.states(ROOT)[:1]
+        paths = [Path(a.state)] if a.state else integration.states(ROOT)[:None if a.all else 1]
         try:
             result = integration.integrate(ROOT, paths)
             if a.result:

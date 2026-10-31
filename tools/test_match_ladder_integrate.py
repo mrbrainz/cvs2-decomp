@@ -9,7 +9,7 @@ from unittest.mock import patch
 import match_ladder_integrate as I
 
 
-class IntegrationTests(unittest.TestCase):
+class IntegrationFixture(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -72,6 +72,8 @@ class IntegrationTests(unittest.TestCase):
             self.assertEqual(I.row((self.root / 'CONTEXT.md').read_text(), marker)[2], 'free')
         self.assertEqual(self.git('status', '--porcelain', '--untracked-files=no'), '')
 
+
+class IntegrationTests(IntegrationFixture):
     def test_success_commits_marks_state_and_handoff(self):
         result = self.integrate()
         self.assertEqual(result['integrated'], ['pl00/f', 'pl00/g'])
@@ -167,3 +169,59 @@ class IntegrationTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class AcrossRunsTests(IntegrationFixture):
+    def test_dedupe_marks_all_origins(self):
+        newer = self.root / 'try/ladder/new/state.json'
+        newer.parent.mkdir()
+        newer.write_text(json.dumps(self.records))
+        paths = I.states(self.root)
+        selected = I.candidates(self.root, paths)
+        self.assertEqual(len(selected), 2)
+        self.assertEqual(len(selected['pl00/f']['origins']), 2)
+        result = I.integrate(self.root, paths)
+        self.assertEqual(len(result['integrated']), 2)
+        for path in paths:
+            self.assertEqual(json.loads(path.read_text())['pl00/f']['integrated']['commit'], result['commit'])
+
+    def test_already_integrated_and_library_skipped(self):
+        (self.root / 'src/pl00.c').write_text('void f(void) {}\nINCLUDE_ASM("asm/nonmatchings/pl00", g);\n')
+        (self.root / 'src/lobby.c').write_text('INCLUDE_ASM("asm/nonmatchings/lobby", h);\n')
+        self.records['lobby/h'] = dict(best_score=0, best='unused.c')
+        self.path.write_text(json.dumps(self.records))
+        self.assertEqual(list(I.candidates(self.root, [self.path])), ['pl00/g'])
+
+    def test_newest_draft_wins(self):
+        newer = self.path.with_name('newer.json')
+        newer.write_text(json.dumps({'pl00/f': dict(best_score=0, best='newer.c')}))
+        selected = I.candidates(self.root, [newer, self.path])
+        self.assertEqual(selected['pl00/f']['draft'], 'newer.c')
+
+    def test_changed_tu_rescored_before_apply(self):
+        p = self.root / 'src/pl00.c'
+        p.write_text('/* TU changed since ladder match */\n' + p.read_text())
+        self.git('add', 'src/pl00.c')
+        self.git('commit', '-qm', 'changed TU')
+        self.failed_score = {'pl00/f', 'pl00/g'}
+        with patch.object(I, 'score', side_effect=self.score) as rescore:
+            result = self.integrate()
+        self.assertEqual(rescore.call_count, 2)
+        self.assertEqual(result['integrated'], [])
+        self.assertEqual(len(result['failed']), 2)
+        self.assertEqual(I.count(self.root), 2)
+        self.assert_released()
+
+
+class LegacyRunTests(IntegrationFixture):
+    def test_live_manifest_refuses_and_dead_pid_does_not(self):
+        import os
+        p = self.root / 'try/runs/legacy/run.json'
+        p.parent.mkdir(parents=True)
+        p.write_text(json.dumps(dict(purpose='ladder', status='running', pid=os.getpid())))
+        self.assertEqual(len(I.active_runs(self.root)), 1)
+        with self.assertRaisesRegex(ValueError, 'A ladder run is active'):
+            self.integrate()
+        p.write_text(json.dumps(dict(purpose='ladder', status='running', pid=2147483647)))
+        self.assertEqual(I.active_runs(self.root), [])
+        self.assertEqual(len(self.integrate()['integrated']), 2)

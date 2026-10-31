@@ -530,3 +530,16 @@ class LadderIntegrationActionTests(unittest.TestCase):
             (root / 'src/pl00.c').write_text('void f(void) {}\n')
             self.assertEqual(adapter.ladder_status()['pending'], 0)
             self.assertEqual(adapter.ladder_integrate(body)[0], 400)
+            older = root / 'try/ladder/older/state.json'
+            other = match_ladder.new_record('pl00/g')
+            other.update(best_score=0, best='g.c')
+            match_ladder.save_state(older, {'pl00/g': other})
+            (root / 'src/pl00.c').write_text('void f(void) {}\nINCLUDE_ASM("asm/nonmatchings/pl00", g);\n')
+            with patch.object(adapter, 'ladder_states', return_value=[state, older]), \
+                 patch('match_dashboard_cvs2.subprocess.Popen', return_value=child) as launch:
+                status = adapter.ladder_status()
+                self.assertEqual((status['pending'], status['pending_all']), (0, 1))
+                code, result = adapter.ladder_integrate(json.dumps(dict(token=adapter.local_token, all=True)).encode())
+                self.assertEqual((code, result['count']), (202, 1))
+                self.assertIn('--all', launch.call_args.args[0])
+                self.assertNotIn('--state', launch.call_args.args[0])

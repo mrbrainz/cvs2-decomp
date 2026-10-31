@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from datetime import datetime
 import fcntl
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -27,6 +28,33 @@ def command(root, args, log=None):
     if result.returncode:
         raise ValueError(f'{args[0]} failed ({result.returncode}); see {log}' if log else result.stdout.strip())
     return result.stdout
+
+
+def active_runs(root):
+    """Detect legacy ladder readers too: their live PID is recorded before taking any tier.
+
+    Locks cover new readers; manifests cover runs launched before locking was added.
+    A stale running record with a dead PID does not block integration.
+    """
+    running = []
+    base = Path(root) / 'try/runs'
+    paths = set(base.glob('*/run.json')) | set(base.glob('*/operations/*/run.json'))
+    for path in paths:
+        try:
+            data = json.loads(path.read_text())
+            pid = data.get('pid')
+            if data.get('purpose') != 'ladder' or data.get('status') != 'running' or type(pid) is not int or pid <= 0:
+                continue
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                continue
+            except PermissionError:
+                pass  # process exists but cannot be signalled: still a reader
+            running.append(str(path.relative_to(root)))
+        except (OSError, ValueError, TypeError):
+            continue
+    return running
 
 
 def states(root):
@@ -87,6 +115,8 @@ def locks(root):
         except BlockingIOError:
             raise ValueError('A local Qwen run is active.') from None
         with matching.Queue(root / 'try/matching').integration():
+            if active_runs(root):
+                raise ValueError('A ladder run is active (including a run started before integration locking).')
             path = root / 'try/matching/queue.json'
             data = json.loads(path.read_text()) if path.is_file() else {}
             if any(t.get('status') in {'claimed', 'running', 'integrating', 'verified'}

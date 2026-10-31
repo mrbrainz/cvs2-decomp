@@ -749,8 +749,9 @@ class Cvs2Adapter:
 
     def ladder_status(self):
         import match_ladder
+        import match_ladder_integrate as integration
         with self.local_lock:
-            active = self.ladder_child is not None and self.ladder_child.poll() is None
+            active = (self.ladder_child is not None and self.ladder_child.poll() is None) or bool(integration.active_runs(self.root))
             integrating = self.ladder_integration_child is not None and self.ladder_integration_child.poll() is None
             row = self.local_row_owner()
             reason = ('Start the dashboard with Matching Dashboard.command to enable runs.' if not self.local_enabled
@@ -763,7 +764,6 @@ class Cvs2Adapter:
             if not active:
                 for r in rows:
                     r['current'] = None
-            import match_ladder_integrate as integration
             pending = integration.candidates(self.root, paths[:1])
             integration_result = None
             if self.ladder_integration_child and not integrating and self.ladder_integration_result:
@@ -771,7 +771,7 @@ class Cvs2Adapter:
                 if not integration_result:
                     integration_result = dict(error='Integration stopped; see ' + str(self.ladder_integration_log.relative_to(self.root)))
             return dict(enabled=self.local_enabled, token=self.local_token if self.local_enabled else None,
-                        integrating=integrating, pending=len(pending), integration_result=integration_result,
+                        integrating=integrating, pending=len(pending), pending_all=len(integration.candidates(self.root, paths)), integration_result=integration_result,
                         active=active, reason=reason, tiers=match_ladder.TIERS, rows=rows[:200],
                         report=match_ladder.report(state) if state else None, settings=settings,
                         source=str(paths[0].relative_to(self.root)) if paths else None,
@@ -849,19 +849,22 @@ class Cvs2Adapter:
                 status = self.ladder_status()
                 if status['active'] or status['reason']:
                     return 409, dict(error=status['reason'] or 'A ladder run is active.')
-                paths = self.ladder_states()[:1]
-                if not paths or not status['pending']:
+                all_runs = data.get('all') is True
+                paths = self.ladder_states()[:None if all_runs else 1]
+                pending = status['pending_all'] if all_runs else status['pending']
+                if not paths or not pending:
                     return 400, dict(error='No matches to integrate.')
                 folder = self.root / 'try/ladder/actions' / secrets.token_hex(8)
                 folder.mkdir(parents=True)
                 self.ladder_integration_log = folder / 'integration.log'
                 self.ladder_integration_result = folder / 'result.json'
-                args = ['python3', 'tools/match_ladder.py', 'integrate', '--state', str(paths[0]),
+                args = ['python3', 'tools/match_ladder.py', 'integrate',
+                        *(['--all'] if all_runs else ['--state', str(paths[0])]),
                         '--result', str(self.ladder_integration_result)]
                 with self.ladder_integration_log.open('w') as log:
                     self.ladder_integration_child = subprocess.Popen(args, cwd=self.root, stdin=subprocess.DEVNULL,
                                                                     stdout=log, stderr=log, start_new_session=True)
-                return 202, dict(started=True, count=status['pending'])
+                return 202, dict(started=True, count=pending)
             except (ValueError, OSError, TypeError) as error:
                 return 400, dict(error=redact(str(error))[:500])
 

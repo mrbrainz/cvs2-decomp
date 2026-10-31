@@ -1009,7 +1009,19 @@ python3 tools/match_ladder.py integrate --state try/ladder/dashboard/RUN/state.j
 
 Integration requires clean tracked files and free Matching / automatch and Docs
 ownership rows. It takes the queue integration and local Qwen locks, refuses
-active/pending queue work, claims Matching before applying, and claims Docs only
+active/pending queue work and live legacy ladder manifests, claims Matching before applying, and claims Docs only
 for the final HISTORY/Status handoff. It commits ownership claims/releases and
 verified source changes, marks integrated functions in the run state, and never
 pushes. Ladder runs now hold the shared queue context lock until finished.
+
+**Commit outstanding matches (N)** gathers candidates from every ladder run,
+including CLI runs. The displayed count deduplicates functions and excludes
+library code and functions already replaced in `src/`. The newest run's draft
+wins for duplicates. It uses the same integration transaction in one batch and
+marks every originating run after the commit. Every draft is re-scored against
+the current TU before applying, including older records without a source hash;
+stale or incompatible candidates are listed instead of applied.
+
+```sh
+python3 tools/match_ladder.py integrate --all
+```
