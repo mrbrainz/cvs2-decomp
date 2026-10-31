@@ -204,6 +204,23 @@
     "description": "The grid shows Committed only when the scratch record has an integrated marker. Older/manual commits appear merely Matched although already implemented in C and correctly excluded from integration counts. Reproduction: select/first_makedisp in try/ladder/dashboard/a4e16a5068014309/state.json has best_score 0 and no integrated field, but its C definition was committed in 0fbaf61 on 2026-10-30. Reconcile the display using current tracked source and commit evidence. Distinguish committed C from uncommitted source replacements; never fabricate an integration commit or edit game source to fix the label.",
     "done_when": "Tests cover historical committed C without an integrated marker, normal ladder integration, a genuine unmatched candidate and an uncommitted C replacement. Historical commits display Committed or equally clear wording, remain excluded from reintegration, and counts stay correct. Verify in browser.",
     "note": "2026-10-31: user requested bug ticket; implementation not started."
+   },
+   {
+    "id": "R114",
+    "order": 101,
+    "phase": "P8",
+    "size": "XS",
+    "status": "Ready",
+    "depends": [],
+    "row": "Match / Live dashboard",
+    "read": [
+     "tools/match_dashboard_cvs2.py",
+     "tools/test_match_dashboard_adapter.py",
+     "tools/matching.py"
+    ],
+    "title": "Ladder picker skips functions already matched in src",
+    "description": "The 2026-10-31 near ladder selected ten stale diff=5 queue entries already matched by b89d0f3 (R100). Check live source eligibility for every ladder and local target set.",
+    "done_when": "Near and value/TU pools exclude targets with no INCLUDE_ASM in src; regression test passes; stale queue entries reconciled."
    }
   ],
   "completed_ids": [
