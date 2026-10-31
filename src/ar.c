@@ -55,7 +55,21 @@ void AR_free_material_all(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ar", AR_set_material);
 
-INCLUDE_ASM("asm/nonmatchings/ar", AR_model_work_start);
+extern u8 ClayWork[0x1D400];
+extern s32 ClayWorkPtr;
+extern u8 HierarchyWork[0x4AC00];
+extern s32 HierarchyWorkPtr;
+extern u8 RootIDWork[0xD00];
+extern s32 RootIDWorkPtr;
+void AR_model_work_start(void);
+void AR_model_work_start(void) {
+    HierarchyWorkPtr = 0;
+    memset((s32) &HierarchyWork, 0, 0x4AC00);
+    ClayWorkPtr = 0;
+    memset((s32) &ClayWork, -1, 0x1D400);
+    RootIDWorkPtr = 0;
+    memset((s32) &RootIDWork, 0, 0xD00);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ar", AR_free_model_all);
 

@@ -125,7 +125,17 @@ void pl01_appear2(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl01", vs00_appear0);
+void vs00_appear0(PLW *wk);
+void vs00_appear0(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1B1[1] = 1;
+    if (wk->unk_548 == 0) {
+        wk->pos_x = -0x1E;
+    } else {
+        wk->pos_x = 0x1E;
+    }
+    pl_char_set(wk, 0, 0x50);
+}
 
 void vs00_appear1();
 void vs00_appear1(PLW *wk) {
@@ -1555,7 +1565,19 @@ void pl01_nage02(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl01", pl01_nage10);
+void pl01_nage10(PLW *wk);
+void pl01_nage10(PLW *wk) {
+    wk->step += 1;
+    wk->dir = (wk->dir + 1) & 1;
+    wk->opp_dir = ((s8) wk->opp_dir + 1) & 1;
+    if (wk->dir != 0) {
+        wk->vel_x = -0x30000;
+    } else {
+        wk->vel_x = 0x30000;
+    }
+    wk->acc_x = 0;
+    pl_char_set(wk, 2, 0x3A);
+}
 
 void pl01_nage11();
 void pl01_nage11(PLW *wk) {

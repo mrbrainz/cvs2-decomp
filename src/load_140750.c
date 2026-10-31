@@ -90,14 +90,25 @@ void load_arc_texture(s32 arg0, void *arg1, M2C_UNK arg2) {
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_nml_texture);
 
 extern s32 RAM_FREE_WORK_START;
-M2C_UNK load_nml_sprite(s32, s32);
+s32 load_nml_sprite(s32 arg0, s32 arg1);
 void load_arc_sprite();
 void load_arc_sprite(s32 arg0, s32 *arg1) {
     Meltw(RAM_FREE_WORK_START + *arg1, RAM_FREE_WORK_START);
     load_nml_sprite(arg0, RAM_FREE_WORK_START);
 }
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", load_nml_sprite);
+s32 load_nml_sprite(s32 arg0, s32 arg1) {
+    s32 temp_v1;
+    s32 var_a1;
+
+    var_a1 = arg1;
+    temp_v1 = var_a1;
+    while (*(volatile s32 *)(var_a1 + 8) > 0) {
+        *(volatile s32 *)(var_a1 + 8) += temp_v1;
+        var_a1 += 0x10;
+    }
+    return AR_load_texture_memory(arg0, RAM_FREE_WORK_START);
+}
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_plface_set);
 

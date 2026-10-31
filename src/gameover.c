@@ -27,7 +27,25 @@ void gameover_save(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/gameover", gameover_exit);
+void gameover_exit(void);
+void gameover_exit(void) {
+    sdStreamStopN();
+    Sys->unk_000[2] = 6;
+    Sys->unk_000[3] = 0;
+    Sys->unk_000[4] = 0;
+    Sys->unk_000[5] = 0;
+    Sys->unk_000[6] = 0;
+    Sys->unk_000[7] = 0;
+    M2C_FIELD(Sys, s16 *, 8) = 0;
+    M2C_FIELD(Sys, s16 *, 0xA) = 0;
+    M2C_FIELD(Sys, s16 *, 0xC) = 0;
+    M2C_FIELD(Sys, s16 *, 0xE) = 0;
+    if (Sys->unk_000[0x26] == 0) {
+        Sys->unk_000[0x27] = 1;
+    } else {
+        Sys->unk_000[0x27] = 3;
+    }
+}
 
 extern void (*gover_move_jp__136[2])();
 void gover_set_move();

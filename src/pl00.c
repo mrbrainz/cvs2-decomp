@@ -156,7 +156,17 @@ void vs10_appear1(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl00", vs13_appear0);
+void vs13_appear0(PLW *wk);
+void vs13_appear0(PLW *wk) {
+    wk->step += 1;
+    wk->wait_timer = 0xA;
+    wk->unk_1B1[1] = 1;
+    if (wk->unk_548 == 0) {
+        wk->pos_x = -0x12;
+    } else {
+        wk->pos_x = 0x12;
+    }
+}
 
 void vs13_appear1();
 void vs13_appear1(PLW *wk) {

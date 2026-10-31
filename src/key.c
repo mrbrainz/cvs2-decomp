@@ -14,7 +14,23 @@ void kbd_exit(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", kbd_reset_ck);
+s32 alt_key_ck();
+s32 ctrl_key_ck();
+extern s8 dcon_tk_w[];
+extern u8 kbd[8];
+s32 kbd_reset_ck(void);
+s32 kbd_reset_ck(void) {
+    if (Sys->unk_03B[0xB] != 5 || (u8)*dcon_tk_w != 1) {
+        return 0;
+    }
+    if (alt_key_ck() == 0) {
+        return 0;
+    }
+    if (ctrl_key_ck() == 0) {
+        return 0;
+    }
+    return (kbd[2] != 0x4C) ^ 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", kb_input_ck);
 
@@ -52,7 +68,6 @@ INCLUDE_ASM("asm/nonmatchings/key", kbd_main);
 INCLUDE_ASM("asm/nonmatchings/key", kbd_input);
 
 extern u8 kbd[8];
-s32 alt_key_ck();
 s32 alt_key_ck(void) {
     return kbd[3] & 0x44;
 }
@@ -62,7 +77,6 @@ s32 shift_key_ck(void) {
     return kbd[3] & 0x22;
 }
 
-s32 ctrl_key_ck();
 s32 ctrl_key_ck(void) {
     return kbd[3] & 0x11;
 }
