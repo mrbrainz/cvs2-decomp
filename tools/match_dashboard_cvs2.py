@@ -932,18 +932,18 @@ class Cvs2Adapter:
                 state = self.ladder_status()
                 if state['active'] or state['reason']:
                     return 409, dict(error=state['reason'] or 'A ladder run is already active.')
-                codex = data.get('codex') is True
-                calls = data.get('codex_calls', 20)
+                llm = data.get('llm') is True or data.get('codex') is True
+                calls = data.get('llm_calls', data.get('codex_calls', 20))
                 provider = (data.get('llm_provider') or 'codex').strip().lower() if isinstance(data.get('llm_provider'), (str, type(None))) else ''
                 model = (data.get('llm_model') or '').strip() or None if isinstance(data.get('llm_model'), (str, type(None))) else ''
                 if provider not in LADDER_PROVIDERS or (model is not None and not MODEL_ID.fullmatch(model)):
                     raise ValueError('Choose a valid LLM provider (codex, claude, gemini) and model.')
                 pn = {'codex': 'Codex', 'claude': 'Claude', 'gemini': 'Gemini'}.get(provider, 'Codex')
-                if data.get('set') == 'retry' and not codex:
+                if data.get('set') == 'retry' and not llm:
                     raise ValueError(f'Retry with {pn} already had the free pass; use Ask {pn} to finish or Loop with {pn}.')
-                if codex and data.get('confirm') != 'spend':
+                if llm and data.get('confirm') != 'spend':
                     return 400, dict(error=f'{pn} tier needs the spend confirmation.')
-                if codex and (type(calls) is not int or not 1 <= calls <= 100):
+                if llm and (type(calls) is not int or not 1 <= calls <= 100):
                     raise ValueError(f'{pn} call cap must be 1-100.')
                 perm, max_diff = data.get('perm_time', 0), data.get('max_diff', 8)
                 if type(perm) is not int or not 0 <= perm <= 900 or type(max_diff) is not int or not 1 <= max_diff <= 40:
@@ -952,22 +952,24 @@ class Cvs2Adapter:
                 folder = self.root / 'try/ladder/dashboard' / secrets.token_hex(8)
                 folder.mkdir(parents=True)
                 (folder / 'targets.txt').write_text('\n'.join(targets) + '\n')
-                settings = dict(set=data.get('set'), tu=data.get('tu') if data.get('set') == 'tu' else None, codex=codex, codex_calls=calls if codex else None, perm_time=perm, max_diff=max_diff,
-                                llm_provider=provider if codex else None, llm_model=model if codex else None,
+                settings = dict(set=data.get('set'), tu=data.get('tu') if data.get('set') == 'tu' else None,
+                                llm=llm, llm_calls=calls if llm else None, codex=llm, codex_calls=calls if llm else None,
+                                perm_time=perm, max_diff=max_diff,
+                                llm_provider=provider if llm else None, llm_model=model if llm else None,
                                 targets=len(targets), started=match_local.now())
                 match_local.save(folder / 'settings.json', settings)
                 args = ['python3', 'tools/match_ladder.py', 'run', str(folder / 'targets.txt'), '--state', str(folder / 'state.json'),
-                        '--perm-time', str(perm), '--max-diff', str(max_diff), '--tiers', '0-5' if codex else '0-3']
-                if codex:
-                    args += ['--codex', '--codex-calls', str(calls), '--llm-provider', provider]
+                        '--perm-time', str(perm), '--max-diff', str(max_diff), '--tiers', '0-5' if llm else '0-3']
+                if llm:
+                    args += ['--llm', '--llm-calls', str(calls), '--llm-provider', provider]
                     if model:
                         args += ['--llm-model', model]
                 with (folder / 'ladder.log').open('w') as log:
                     self.ladder_child = subprocess.Popen(args, cwd=self.root, stdin=subprocess.DEVNULL, stdout=log,
                                                          stderr=log, start_new_session=True)
                 self.ladder_folder = folder
-                return 200, dict(started=True, targets=targets, codex=codex,
-                                 llm_provider=provider if codex else None, llm_model=model if codex else None)
+                return 200, dict(started=True, targets=targets, llm=llm, codex=llm,
+                                 llm_provider=provider if llm else None, llm_model=model if llm else None)
             except (ValueError, OSError, TypeError, KeyError, subprocess.TimeoutExpired) as error:
                 return 400, dict(error=redact(str(error))[:500])
 
@@ -1022,7 +1024,8 @@ class Cvs2Adapter:
     def ladder_round_calls(self):
         import match_ladder
         state = match_local.read(self.ladder_folder / 'state.json', {}) if self.ladder_folder else {}
-        return match_ladder.report(state)['codex_calls'] if state else 0
+        rep = match_ladder.report(state) if state else {}
+        return rep.get('llm_calls', rep.get('codex_calls', 0))
 
     def ladder_loop_run(self, round_, stop):
         loop = self.ladder_loop

@@ -38,7 +38,7 @@ LLM_PROVIDERS = ('codex', 'claude', 'gemini')
 DEFAULT_LLM_MODELS = {
     'codex': 'gpt-6.1-terra',
     'claude': 'claude-sonnet-5-5',
-    'gemini': 'gemini-4-argon-low' if (Path('/opt/homebrew/bin/agy').is_file() or __import__('shutil').which('agy')) else 'gemini-2.5-pro',
+    'gemini': 'gemini-3.8-flash-low' if (Path('/opt/homebrew/bin/agy').is_file() or __import__('shutil').which('agy')) else 'gemini-2.5-flash',
 }
 _LLM_BACKEND_KEYS = {
     ('codex', 'gpt-6.1-terra'): ('codex-terra-low', 'gpt-6.1-terra'),
@@ -186,8 +186,9 @@ def tier_t4(target, score, draft, cfg):
     used = getattr(budget, 'used', 0)
     provider = (cfg.get('llm_provider') or 'codex').strip().lower()
     backend, tier_label, model_label = resolve_llm_backend(provider, cfg.get('llm_model'), budget)
+    attempts = cfg.get('llm_attempts', cfg.get('codex_attempts', 2))
     try:
-        s, dr, usage = d.attempt_loop(target, backend, cfg['codex_attempts'], draft=draft,
+        s, dr, usage = d.attempt_loop(target, backend, attempts, draft=draft,
                                       log=d.call_recorder(target, OWNER, tier_label, model_label))
     except (d.OpenAICapBlocked, d.BackendError) as e:
         if budget is not None and not getattr(budget, 'reason', None):
@@ -204,8 +205,9 @@ TIER_FNS = {'t0': tier_t0, 't1': tier_t1, 't2': tier_t2, 't3': tier_t3, 't4': ti
 class CallBudget:
     """Per-run dispatch cap counted in calls. ChatGPT-plan Codex reports no dollar cost, so
     match_daemon.OpenAIBudget would block every call; this counts dispatches instead."""
-    def __init__(self, limit):
+    def __init__(self, limit, label='codex'):
         self.limit, self.used, self.reason = limit, 0, None
+        self.label = label
 
     def wrap(self, name):
         import match_daemon as d
@@ -215,7 +217,7 @@ class CallBudget:
             if self.reason:
                 raise d.OpenAICapBlocked(self.reason)
             if self.used >= self.limit:
-                self.reason = 'max-codex-calls'
+                self.reason = f'max-{self.label}-calls'
                 raise d.OpenAICapBlocked(self.reason)
             self.used += 1  # counted before dispatch: a failed call still counts
             return backend(prompt, system)
@@ -225,7 +227,7 @@ class CallBudget:
 # ---- ladder ------------------------------------------------------------------------------
 
 def gate(rec, cfg, parked):
-    """Why a target may not go to Codex (None = eligible)."""
+    """Why a target may not go to the LLM (None = eligible)."""
     s = rec['best_score']
     if s is None:
         return 'no-compile'
@@ -235,8 +237,9 @@ def gate(rec, cfg, parked):
         return f'diff {s} > {cfg["max_diff"]}'
     if rec['target'] in parked:
         return 'parked'
+    provider = (cfg.get('llm_provider') or 'codex').strip().lower()
     if fingerprint(rec['best']) in rec['sent']:
-        return 'unchanged-since-codex'
+        return f'unchanged-since-{provider}'
     return None
 
 
@@ -261,14 +264,16 @@ def run_target(rec, cfg, fns, parked, on_change):
     for name in ('t0', 't1', 't2', 't3'):
         step(name, fns[name])
     if rec['best_score'] != 0 and 't4' in cfg['tiers'] and 't4' not in rec['tiers']:
-        reason = gate(rec, cfg, parked) if cfg['codex'] else 'codex not enabled'
+        llm_enabled = bool(cfg.get('llm') or cfg.get('codex'))
+        provider = (cfg.get('llm_provider') or 'codex').strip().lower()
+        reason = gate(rec, cfg, parked) if llm_enabled else f'{provider} not enabled'
         rec['gate'] = reason or 'pass'
         if reason is None:
             rec['sent'].append(fingerprint(rec['best']))
             before = rec['best_score']
             step('t4', fns['t4'])
             if better(rec['best_score'], before):
-                rec['tiers'].pop('t5', None)  # new Codex draft: re-run CPU repair on it
+                rec['tiers'].pop('t5', None)  # new LLM draft: re-run CPU repair on it
     if 't5' in cfg['tiers'] and rec['tiers'].get('t4', {}).get('improved') and 't5' not in rec['tiers']:
         sub = {}
         for name in ('t2', 't3'):
@@ -304,8 +309,10 @@ def why(r):
         return None
     skipped, blocked = r.get('skipped') or '', r.get('blocked') or ''
     if blocked:
-        if blocked == 'max-codex-calls':
-            return 'Codex call limit reached'
+        if blocked.startswith('max-') and blocked.endswith('-calls'):
+            provider = blocked[4:-6]
+            pn = {'codex': 'Codex', 'claude': 'Claude', 'gemini': 'Gemini', 'llm': 'LLM'}.get(provider, 'LLM')
+            return f'{pn} call limit reached'
         return blocked
     for key, text in (('no twin', 'No matched twin to copy'), ('perm-time 0', 'Shuffle turned off'),
                       ('target-only paddub', "Needs padding the compiler won't add"), ('no draft', 'No draft to work on'),
@@ -331,7 +338,7 @@ def grid_row(rec, current=None):
 
 
 def report(state):
-    """Per-tier yield: entered, improved, matches (first MATCH tier), Codex calls/cost."""
+    """Per-tier yield: entered, improved, matches (first MATCH tier), LLM calls/cost."""
     out = {t: dict(ran=0, improved=0, match=0) for t in TIERS}
     calls, usd, gated = 0, 0.0, {}
     for rec in state.values():
@@ -354,6 +361,7 @@ def report(state):
             g = rec['gate'].split(' ')[0]
             gated[g] = gated.get(g, 0) + 1
     return dict(tiers=out, targets=len(state), matched=sum(r['best_score'] == 0 for r in state.values()),
+                llm_calls=calls, llm_usd=round(usd, 4),
                 codex_calls=calls, codex_usd=round(usd, 4), gate=gated)
 
 
@@ -389,9 +397,9 @@ def main():
     r = sub.add_parser('run')
     r.add_argument('targets')
     r.add_argument('--tiers', default='0-5')
-    r.add_argument('--codex', action='store_true', help='allow t4 LLM refinement calls (spends money)')
-    r.add_argument('--codex-calls', type=int, default=20, help='per-run LLM call cap (dispatches, not dollars)')
-    r.add_argument('--codex-attempts', type=int, default=2)
+    r.add_argument('--llm', '--codex', dest='llm', action='store_true', help='allow t4 LLM refinement calls (spends tokens)')
+    r.add_argument('--llm-calls', '--codex-calls', dest='llm_calls', type=int, default=20, help='per-run LLM call cap (dispatches, not dollars)')
+    r.add_argument('--llm-attempts', '--codex-attempts', dest='llm_attempts', type=int, default=2, help='attempts per target')
     r.add_argument('--llm-provider', choices=LLM_PROVIDERS, default='codex', help='t4 LLM CLI provider (codex, claude, gemini)')
     r.add_argument('--llm-model', default=None, help='t4 LLM model name (default: provider default)')
     r.add_argument('--max-diff', type=int, default=8)
@@ -431,9 +439,10 @@ def main():
     import scratch_runs
     targets = [l.split()[0] for l in Path(a.targets).read_text().splitlines() if l.strip()]
     state_path = Path(a.state)
-    cfg = dict(tiers=parse_tiers(a.tiers), codex=a.codex, codex_attempts=a.codex_attempts, max_diff=a.max_diff,
+    cfg = dict(tiers=parse_tiers(a.tiers), llm=a.llm, codex=a.llm,
+               llm_attempts=a.llm_attempts, codex_attempts=a.llm_attempts, max_diff=a.max_diff,
                perm_time=a.perm_time, perm_max_diff=a.perm_max_diff, perm_time_close=a.perm_time_close, repair_seconds=a.repair_seconds, state=state_path,
-               out=state_path.parent, budget=CallBudget(a.codex_calls) if a.codex else None,
+               out=state_path.parent, budget=CallBudget(a.llm_calls, a.llm_provider) if a.llm else None,
                llm_provider=a.llm_provider, llm_model=a.llm_model)
     parked = d.parked_targets(m.default_queue() / 'attempts.jsonl')
     # Readers share the queue context lock; integration needs exclusive access.
@@ -442,9 +451,9 @@ def main():
             raise ValueError('Matching / automatch row is claimed; wait for release.')
         def manifest(rows):
             with scratch_runs.locked(run_dir) as data:
-                data['settings'] = dict(total=len(targets), tiers=cfg['tiers'], codex=a.codex, max_diff=a.max_diff,
-                                        llm_provider=a.llm_provider if a.codex else None,
-                                        llm_model=(a.llm_model or DEFAULT_LLM_MODELS[a.llm_provider]) if a.codex else None)
+                data['settings'] = dict(total=len(targets), tiers=cfg['tiers'], llm=a.llm, codex=a.llm, max_diff=a.max_diff,
+                                        llm_provider=a.llm_provider if a.llm else None,
+                                        llm_model=(a.llm_model or DEFAULT_LLM_MODELS[a.llm_provider]) if a.llm else None)
                 data['ladder'] = rows
         state = run(targets, cfg, parked=parked, manifest=manifest)
         rep = report({t: state[t] for t in targets})
