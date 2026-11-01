@@ -14,6 +14,7 @@ ROOTS = [0x134D00, 0x126A10, 0x144F00, 0x13C410, 0x13C050, 0x2D7C80,
          0x2D7A30,  # s79r: Main_Loop, JAL main 0x145138
          # s79r: main frame loop JALs 0x145140..0x145184 (flClear/flFlip stay boundaries)
          0x304AE0, 0x1451A0, 0x2D7BE0, 0x2D7CD0, 0x142630, 0x1451E0, 0x13C820]
+LEAF_ROOTS = {0x2D7C80}  # SysTransReset: 3-instruction leaf called directly from main
 # flInitialize's IOP/GS callees from its JALs 0x1350EC..0x1356F4 (the init thunk
 # calls them synchronously). fl* names here are guest bodies, not host shims.
 FLINIT_CALLEES = [0x106648, 0x10AC30, 0x10CD88, 0x10D260, 0x10BE30, 0x10BDF8,
@@ -33,6 +34,19 @@ INDIRECT = {
     0x2C0890: 0x2C07C0,  # wipe_out01 (s84r loop)
     0x179740: 0x2D7CF4,  # draw_wipe (s84r loop)
     0x2C0960: 0x2D8130,  # wipe_screen_mv (s84r loop)
+    # screen_tbl 0x00395700 called from screen_move 0x2C0934 (P01)
+    0x2C03A0: 0x2C0934,  # screen_fade_in: screen_tbl[0]
+    0x2C0450: 0x2C0934,  # screen_fade_out: screen_tbl[1]
+    0x2C04E0: 0x2C0934,  # screen_stop_in: screen_tbl[2]
+    0x2C0580: 0x2C0934,  # screen_stop_out: screen_tbl[3]
+    0x2C0620: 0x2C0934,  # screen_stop_here: screen_tbl[4]
+    0x2C0630: 0x2C0934,  # screen_wipe_in: screen_tbl[5]
+    0x2C0790: 0x2C0934,  # screen_wipe_out: screen_tbl[6]
+    # screen_tbl_sub 0x003956D8 called from screen_wipe_in 0x2C0660 / screen_wipe_out 0x2C07C0 (P01)
+    0x2C0680: 0x2C0660,  # wipe_in00: screen_tbl_sub[0]
+    0x2C0710: 0x2C0660,  # wipe_in01: screen_tbl_sub[1]
+    0x2C0750: 0x2C0660,  # wipe_in02: screen_tbl_sub[2]
+    0x2C07E0: 0x2C07C0,  # wipe_out00: screen_tbl_sub[4]
     0x2C07E0: 0x2C07C0,  # wipe_out00 (s84r loop)
     0x2C0790: 0x2C0934,  # screen_wipe_out (s84r loop)
     0x2BFEC0: 0x2BFDD8,  # ratio_sub_sel (s84r loop)
@@ -93,6 +107,95 @@ INDIRECT = {
     0x2D7110: 0x2D6E9C,  # ending_main: gm_root_m_jmp__76 0x39A530[4] in game_root_main (s84r4, from the table)
     0x2D7100: 0x2D6E9C,  # game_over_main: gm_root_m_jmp__76 0x39A530[5] in game_root_main (s84r4, from the table)
     0x2D7120: 0x2D6E9C,  # game_exit: gm_root_m_jmp__76 0x39A530[6] in game_root_main (s84r4, from the table)
+    # game_main_jmp__41 0x389EA0 called from GameMainMove 0x1911AC (P01)
+    0x191220: 0x1911AC,  # stage_init: game_main_jmp__41[0]
+    0x191670: 0x1911AC,  # start_demo: game_main_jmp__41[1]
+    0x191D60: 0x1911AC,  # game_body: game_main_jmp__41[2]
+    0x193870: 0x1911AC,  # clear_demo: game_main_jmp__41[3]
+    0x1938B0: 0x1911AC,  # boss_demo: game_main_jmp__41[4]
+    0x193A60: 0x1911AC,  # replay_save: game_main_jmp__41[5]
+    0x193A80: 0x1911AC,  # net_wait: game_main_jmp__41[6]
+    0x1911F0: 0x1911AC,  # rival_demo: game_main_jmp__41[7]
+    0x193A70: 0x1911AC,  # replay_resave: game_main_jmp__41[8]
+    # game_body_jmp__259 0x389ED0 called from game_body 0x191D7C (P01)
+    0x191D90: 0x191D7C,  # body_load: game_body_jmp__259[0]
+    0x192070: 0x191D7C,  # body_init: game_body_jmp__259[1]
+    0x1921E0: 0x191D7C,  # body_sync: game_body_jmp__259[2]
+    0x192260: 0x191D7C,  # body_round: game_body_jmp__259[3]
+    0x192660: 0x191D7C,  # body_main: game_body_jmp__259[4]
+    0x192950: 0x191D7C,  # body_wait: game_body_jmp__259[5]
+    0x192B90: 0x191D7C,  # body_score: game_body_jmp__259[6]
+    0x1931A0: 0x191D7C,  # body_exit: game_body_jmp__259[7]
+    # here_demo_jmp__38 0x38A340 called from HereDemoMain 0x198320 (P01)
+    0x198330: 0x198320,  # here_demo00: here_demo_jmp__38[0]
+    0x198390: 0x198320,  # here_demo01: here_demo_jmp__38[1]
+    0x198450: 0x198320,  # here_demo02: here_demo_jmp__38[2]
+    0x1984A0: 0x198320,  # here_demo03: here_demo_jmp__38[3]
+    0x1984E0: 0x198320,  # here_demo05: here_demo_jmp__38[4]
+    # here_demo_jmp__71 0x38A360 called from CpuHereMain 0x198598 (P01)
+    0x1985C0: 0x198598,  # cpu_here00: here_demo_jmp__71[0]
+    0x198610: 0x198598,  # cpu_here05: here_demo_jmp__71[4]
+    # start_demo dm03 object moves (P01)
+    # Work_move 0x2D8138 calls dm03_mv
+    0x166BA0: 0x2D8138,  # dm03_mv: called by Work_move
+    # dm03_id_jmp__168 0x383D10 called from dm03_mv 0x166BB8
+    0x166BC0: 0x166BB8,  # dm03_id00: dm03_id_jmp__168[0]
+    0x166D60: 0x166BB8,  # dm03_id01: dm03_id_jmp__168[1]
+    0x166F40: 0x166BB8,  # dm03_id02: dm03_id_jmp__168[2]
+    0x1670A0: 0x166BB8,  # dm03_id03: dm03_id_jmp__168[3]
+    0x1671B0: 0x166BB8,  # dm03_id04: dm03_id_jmp__168[4]
+    0x1672D0: 0x166BB8,  # dm03_id05: dm03_id_jmp__168[5]
+    0x167420: 0x166BB8,  # dm03_id06: dm03_id_jmp__168[6]
+    0x1676F0: 0x166BB8,  # dm03_id07: dm03_id_jmp__168[7]
+    0x167810: 0x166BB8,  # dm03_id08: dm03_id_jmp__168[8]
+    0x167970: 0x166BB8,  # dm03_id09: dm03_id_jmp__168[9]
+    0x167A40: 0x166BB8,  # dm03_id0a: dm03_id_jmp__168[10]
+    0x167C80: 0x166BB8,  # dm03_id0b: dm03_id_jmp__168[11]
+    0x167DB0: 0x166BB8,  # dm03_id0c: dm03_id_jmp__168[12]
+    0x168080: 0x166BB8,  # dm03_id0d: dm03_id_jmp__168[13]
+    0x1682C0: 0x166BB8,  # dm03_id0e: dm03_id_jmp__168[14]
+    0x168450: 0x166BB8,  # dm03_id0f: dm03_id_jmp__168[15]
+    0x1685E0: 0x166BB8,  # dm03_id10: dm03_id_jmp__168[16]
+    0x168760: 0x166BB8,  # dm03_id11: dm03_id_jmp__168[17]
+    0x168820: 0x166BB8,  # dm03_id12: dm03_id_jmp__168[18]
+    # dm03_idXX sub-tables (dm03_idXX_jmp: [init, move])
+    0x166BE0: 0x166BD4,  # dm03_id00_init (also dm03_id11_init)
+    0x166CC0: 0x166BD4,  # dm03_id00_move
+    0x166D80: 0x166D74,  # dm03_id01_init
+    0x166E70: 0x166D74,  # dm03_id01_move
+    0x166F60: 0x166F54,  # dm03_id02_init
+    0x167040: 0x166F54,  # dm03_id02_move
+    0x1670C0: 0x1670B4,  # dm03_id03_init
+    0x167140: 0x1670B4,  # dm03_id03_move
+    0x1671D0: 0x1671C4,  # dm03_id04_init
+    0x167260: 0x1671C4,  # dm03_id04_move
+    0x1672F0: 0x1672E4,  # dm03_id05_init
+    0x1673C0: 0x1672E4,  # dm03_id05_move
+    0x1675C0: 0x167434,  # dm03_id06_init
+    0x167650: 0x167434,  # dm03_id06_move
+    0x167710: 0x167704,  # dm03_id07_init
+    0x1677A0: 0x167704,  # dm03_id07_move
+    0x167830: 0x167824,  # dm03_id08_init
+    0x1678F0: 0x167824,  # dm03_id08_move
+    0x167990: 0x167984,  # dm03_id09_init
+    0x167A10: 0x167984,  # dm03_id09_move
+    0x167A60: 0x167A54,  # dm03_id0a_init
+    0x167B80: 0x167A54,  # dm03_id0a_move
+    0x167CA0: 0x167C94,  # dm03_id0b_init
+    0x167D20: 0x167C94,  # dm03_id0b_move
+    0x167DD0: 0x167DC4,  # dm03_id0c_init
+    0x167FD0: 0x167DC4,  # dm03_id0c_move
+    0x1680A0: 0x168094,  # dm03_id0d_init
+    0x168290: 0x168094,  # dm03_id0d_move
+    0x1682E0: 0x1682D4,  # dm03_id0e_init
+    0x168350: 0x1682D4,  # dm03_id0e_move
+    0x168470: 0x168464,  # dm03_id0f_init
+    0x168520: 0x168464,  # dm03_id0f_move
+    0x168600: 0x1685F4,  # dm03_id10_init
+    0x1686B0: 0x1685F4,  # dm03_id10_move
+    0x168780: 0x168774,  # dm03_id11_move
+    0x168840: 0x168834,  # dm03_id12_init
+    0x1688A0: 0x168834,  # dm03_id12_move
     0x1B6710: 0x1B6668,  # pl_sel_sub_grb (s84r loop)
     0x1B6670: 0x1B6668,  # pl_sel_sub_grv_ck (s84r loop)
     0x1B5450: 0x1B52C0,  # gr_sel_main (s84r loop)
@@ -359,7 +462,10 @@ GUEST_FLIB = {0x124020, 0x123750, 0x134460, 0x1243B0, 0x135C00, 0x1269A0,
               # flUpdateSSPalette 0x122E00: flLock/UnlockPalette (guest) + plDrawPixel_3.
               0x124EA0, 0x124F60, 0x125000, 0x1250C0, 0x125190, 0x125250, 0x125350, 0x125C40,
               0x122E00,
-              0x124300}  # s79r3: flMemcpy body for the host copy's non-RAM fallback (scratchpad)
+              0x124300,  # s79r3: flMemcpy body for the host copy's non-RAM fallback (scratchpad)
+              # P01: guest flib helpers reachable from stage_init / GameMainMove
+              0x145210, 0x145250,  # flMeltTransInitialize, flMeltTransChangeData (guest struct setup)
+              0x34C8D0, 0x34C8F0}  # flMISCGetSerialID, flMISCGetDate (RTC decode)
 
 
 def inventory(directory):
@@ -385,7 +491,7 @@ def inventory(directory):
         text = path.read_text()
         edges = [int(a, 16) for a in re.findall(r'dispatchGuestBranch\(rdram, ctx, 0x([0-9a-fA-F]+)u', text)]
         edges += [int(a, 16) for a in re.findall(r'\b\w+_0x([0-9a-fA-F]+)\(rdram, ctx, runtime\)', text)]
-        if not edges and address in ROOTS:
+        if not edges and address in ROOTS and address not in LEAF_ROOTS:
             # Roots are call-heavy (init, main loop): none found means the PS2Recomp output format
             # no longer matches the edge regexes and the closure would shrink silently (TD-034).
             raise ValueError(f'root {name} 0x{address:08X} yields no edges: check the generated call format')

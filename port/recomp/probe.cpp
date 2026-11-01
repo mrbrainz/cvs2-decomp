@@ -207,7 +207,9 @@ int main(int argc, char **argv) {
                 uint32_t sys = 0; std::memcpy(&sys, ram + 0x3f2570, 4);
                 std::cout << "  t+" << i << "s flips " << cvs2::recomp::flip_count() << " Sys[0..3]";
                 for (int b = 0; b < 4 && sys && sys < 0x2000000; ++b) std::cout << ' ' << int(ram[sys + b]);
-                std::cout << std::endl;
+                std::cout << " SelWork[0,2,c,18]=" << int(ram[0x470230]) << ',' << int(ram[0x470232])
+                          << ',' << (int(ram[0x47023c]) | (int(ram[0x47023d]) << 8))
+                          << ',' << int(ram[0x470248]) << std::endl;
             }
             watchdog = true; ee.requestStop();
         }).detach();

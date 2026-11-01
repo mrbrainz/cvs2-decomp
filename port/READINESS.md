@@ -1064,3 +1064,44 @@ screen_wipe_out/wipe_out00..02/wipe_screen_mv/draw_wipe.
   watchdog stop. Sys stays 2 1 1 1 from flip ~1700 to the end; which
   characters/ratio were picked, what follows the wipe (order select /
   versus screen), and what is drawn are UNVERIFIED.
+
+Session 84r5 (2026-11-01, P01): **Ratio select wipe transitions to versus screen
+demo (`Sys 2 1 2 1`) with all dm03 and screen wipe dispatchers matched.**
+- Post-wipe state identification:
+  When ratio select completes (`SelWork[0] = 10` -> `11` `rs_sel_end`, `SelWork[0x18] = 0x30`),
+  the 40-frame fade countdown decrements to 0, triggering `sel_exit` (`0x1B6370`), setting
+  `Sys[2] = 2`, `Sys[3] = 0`.
+  `game_root_main` calls `game_main` (`0x2D70E0`), advancing to `Sys 2 1 2 0`.
+  `GameMainMove` (`0x1911AC`) dispatches through `game_main_jmp__41` (`0x00389EA0`):
+  - `game_main_jmp__41[0]` = `stage_init` (`0x00191220`) -> state `Sys 2 1 2 0`. Sets stage/match
+    data and increments `Sys[3]` to 1.
+  - `game_main_jmp__41[1]` = `start_demo` (`0x00191670`) -> state `Sys 2 1 2 1` (Versus screen demo).
+  - `game_main_jmp__41[2]` = `game_body` (`0x00191D60`) -> state `Sys 2 1 2 2` (Fight gameplay loop).
+- Dispatch tables added to `tools/recomp_closure.py`:
+  - `game_main_jmp__41` (`0x00389EA0`): `0x191220` (`stage_init`), `0x191670` (`start_demo`),
+    `0x191D60` (`game_body`), `0x193870` (`clear_demo`), `0x1938B0` (`boss_demo`),
+    `0x193A60` (`replay_save`), `0x193A80` (`net_wait`), `0x1911F0` (`rival_demo`), `0x193A70` (`replay_resave`).
+  - `game_body_jmp__259` (`0x00389ED0`): `0x191D90` (`body_load`), `0x192070` (`body_init`),
+    `0x1921E0` (`body_sync`), `0x192260` (`body_round`), `0x192660` (`body_main`),
+    `0x192950` (`body_wait`), `0x192B90` (`body_score`), `0x1931A0` (`body_exit`).
+  - `here_demo_jmp__38` (`0x0038A340`) / `here_demo_jmp__71` (`0x0038A360`): `0x198330`..`0x1984E0`
+    (challenger overlay reached if Start pressed on 2P).
+  - Versus screen object move dispatcher: `dm03_mv` (`0x00166BA0`, called by `Work_move` `0x2D8138`),
+    dispatching through `dm03_id_jmp__168` (`0x00383D10`) with 19 targets (`dm03_id00` `0x166BC0`
+    through `dm03_id12` `0x168820`), each dispatching to paired `_init` and `_move` functions
+    via sub-tables `0x003EFF98..0x003F002C`.
+  - Screen transition dispatcher: `screen_move` (`0x002C0900`, JALR `0x2C0934`) via `screen_tbl`
+    (`0x00395700`): `screen_fade_in` (`0x2C03A0`), `screen_fade_out` (`0x2C0450`),
+    `screen_stop_in` (`0x2C04E0`), `screen_stop_out` (`0x2C0580`), `screen_stop_here` (`0x2C0620`),
+    `screen_wipe_in` (`0x2C0630`), `screen_wipe_out` (`0x2C0790`).
+  - Sub-table `0x003956D8` via `screen_wipe_in` / `screen_wipe_out`: `wipe_in00` (`0x2C0680`),
+    `wipe_in01` (`0x2C0710`), `wipe_in02` (`0x2C0750`), `wipe_out00` (`0x2C07E0`),
+    `wipe_out01` (`0x2C0890`), `wipe_out02` (`0x2C08D0`).
+  - GUEST_FLIB helpers: `0x145210`, `0x145250` (`flMeltTransInitialize`, `flMeltTransChangeData`),
+    `0x34C8D0`, `0x34C8F0` (`flMISCGetSerialID`, `flMISCGetDate`).
+- 1968 guest bodies, 15 boundary forwarders.
+- Probe verification (260 s, CVS2_PROBE_PAD with 4000:6 every 200 flips up to 3500):
+  flips reached 3502 without halting on missing indirect targets. Transitions observed:
+  - `Sys 2 1 1 1` (select screen) -> `Sys 2 1 2 0` (`stage_init`, flip ~3020) -> `Sys 2 1 2 1` (`start_demo`, flip 3027+).
+  - Versus screen wipe-in completes cleanly, running thread 1 stays in `Running` (status 0) at `flFlip` (`0x1359d4`).
+  - Next state: when `start_demo` finishes displaying character portraits/versus art, it writes `Sys[3] = 2` (`0x191D18`), entering `Sys 2 1 2 2` (`game_body`).

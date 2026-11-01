@@ -49,21 +49,6 @@
   ],
   "activities": [
    {
-    "id": "P01",
-    "order": 1,
-    "phase": "Q1",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/READINESS.md 7.6 sessions 84r3-84r4"
-    ],
-    "title": "Post-wipe state after ratio select",
-    "description": "Probe (300 s, CVS2_PROBE_PAD script) stays at Sys 2 1 1 1 after screen_wipe_out. Identify the next state (order select / versus screen), add its INDIRECT targets from the dispatcher tables, keep pressing.",
-    "done_when": "Probe leaves Sys 2 1 1 1 into the next named state with no missing target; state named with addresses."
-   },
-   {
     "id": "P02",
     "order": 2,
     "phase": "Q1",
@@ -239,7 +224,9 @@
     "done_when": "claytest case for a mixed scene matches a GS dump."
    }
   ],
-  "completed_ids": []
+  "completed_ids": [
+   "P01"
+  ]
  },
  "archive": "archive/port-backlog-done.js"
 };
