@@ -172,24 +172,31 @@ class CallBudgetTest(unittest.TestCase):
         import match_daemon as d
         from unittest.mock import patch
         seen = []
-        b = L.CallBudget(4)
+        b = L.CallBudget(6)
         with patch.dict(d.BACKENDS, {
             'codex-terra-low': lambda p, s: seen.append(('codex', p)) or ('c', {'model': 'gpt-6.1-terra'}),
             'claude-sonnet-5-5-low': lambda p, s: seen.append(('claude', p)) or ('c', {'model': 'claude-sonnet-5-5'}),
             'gemini-pro': lambda p, s: seen.append(('gemini', p)) or ('c', {'model': 'gemini-2.5-pro'}),
-        }), patch.object(d, 'gemini_backend', return_value=lambda p, s: seen.append(('gemini-argon', p)) or ('c', {'model': 'gemini-4-argon-low'})):
+        }), patch.object(d, 'gemini_backend', side_effect=lambda m: lambda p, s: seen.append((f'gemini-{m}', p)) or ('c', {'model': m})):
             fn1, tier1, model1 = L.resolve_llm_backend('codex', None, b)
             fn2, tier2, model2 = L.resolve_llm_backend('claude', 'claude-sonnet-5-5', b)
             fn3, tier3, model3 = L.resolve_llm_backend('gemini', 'gemini-2.5-pro', b)
             fn_argon, tier_argon, model_argon = L.resolve_llm_backend('gemini', 'gemini-4-argon-low', b)
-            fn1('p1', 's'); fn2('p2', 's'); fn3('p3', 's'); fn_argon('p4', 's')
+            fn_claude_agy, tier_claude_agy, model_claude_agy = L.resolve_llm_backend('gemini', 'claude-sonnet-5-5-low', b)
+            fn_oss_agy, tier_oss_agy, model_oss_agy = L.resolve_llm_backend('gemini', 'gpt-oss-120b-medium', b)
+            fn1('p1', 's'); fn2('p2', 's'); fn3('p3', 's'); fn_argon('p4', 's'); fn_claude_agy('p5', 's'); fn_oss_agy('p6', 's')
             with self.assertRaises(d.OpenAICapBlocked):
-                fn3('p5', 's')
+                fn3('p7', 's')
         self.assertEqual((tier1, model1), ('ladder-codex', 'gpt-6.1-terra'))
         self.assertEqual((tier2, model2), ('ladder-claude', 'claude-sonnet-5-5'))
         self.assertEqual((tier3, model3), ('ladder-gemini', 'gemini-2.5-pro'))
         self.assertEqual((tier_argon, model_argon), ('ladder-gemini', 'gemini-4-argon-low'))
-        self.assertEqual(seen, [('codex', 'p1'), ('claude', 'p2'), ('gemini', 'p3'), ('gemini-argon', 'p4')])
+        self.assertEqual((tier_claude_agy, model_claude_agy), ('ladder-gemini', 'claude-sonnet-5-5-low'))
+        self.assertEqual((tier_oss_agy, model_oss_agy), ('ladder-gemini', 'gpt-oss-120b-medium'))
+        self.assertEqual(seen, [('codex', 'p1'), ('claude', 'p2'), ('gemini', 'p3'),
+                                ('gemini-gemini-4-argon-low', 'p4'),
+                                ('gemini-claude-sonnet-5-5-low', 'p5'),
+                                ('gemini-gpt-oss-120b-medium', 'p6')])
         with patch.object(d, 'gemini_backend', return_value=lambda p, s: ('custom-reply', {'model': 'gemini-exp'})) as gm:
             fn4, tier4, model4 = L.resolve_llm_backend('gemini', 'gemini-exp', L.CallBudget(1))
             self.assertEqual((tier4, model4), ('ladder-gemini', 'gemini-exp'))

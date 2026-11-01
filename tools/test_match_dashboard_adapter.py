@@ -202,7 +202,8 @@ class LocalRunTest(unittest.TestCase):
                 child.poll.return_value = 0
                 self.assertEqual(adapter.ladder_start(json.dumps(dict(request, codex=True, codex_calls=20, confirm='spend')).encode())[0], 200)
                 args = launch.call_args.args[0]
-                self.assertEqual(args[args.index('--codex-calls') + 1], '20')
+                self.assertIn('--llm', args)
+                self.assertEqual(args[args.index('--llm-calls') + 1], '20')
                 self.assertEqual(args[args.index('--tiers') + 1], '0-5')
                 self.assertEqual(args[args.index('--llm-provider') + 1], 'codex')
                 code, res = adapter.ladder_start(json.dumps(dict(request, codex=True, codex_calls=15, llm_provider='gemini', llm_model='gemini-2.5-pro', confirm='spend')).encode())
@@ -210,6 +211,11 @@ class LocalRunTest(unittest.TestCase):
                 args = launch.call_args.args[0]
                 self.assertEqual(args[args.index('--llm-provider') + 1], 'gemini')
                 self.assertEqual(args[args.index('--llm-model') + 1], 'gemini-2.5-pro')
+                code, res = adapter.ladder_start(json.dumps(dict(request, codex=True, codex_calls=10, llm_provider='gemini', llm_model='claude-sonnet-5-5-low', confirm='spend')).encode())
+                self.assertEqual((code, res['llm_provider'], res['llm_model']), (200, 'gemini', 'claude-sonnet-5-5-low'))
+                args = launch.call_args.args[0]
+                self.assertEqual(args[args.index('--llm-provider') + 1], 'gemini')
+                self.assertEqual(args[args.index('--llm-model') + 1], 'claude-sonnet-5-5-low')
                 self.assertEqual(adapter.ladder_start(json.dumps(dict(request, codex=True, llm_provider='invalid', confirm='spend')).encode())[0], 400)
                 self.assertEqual(adapter.ladder_start(json.dumps(dict(request, codex=True, llm_model='bad model!', confirm='spend')).encode())[0], 400)
                 self.assertEqual(adapter.ladder_start(json.dumps(dict(request, codex=True, codex_calls=500, confirm='spend')).encode())[0], 400)
@@ -226,7 +232,7 @@ class LocalRunTest(unittest.TestCase):
                 self.assertEqual({k: adapter.ladder_loop[k] for k in ('active', 'rounds', 'used_calls', 'stopped')},
                                  dict(active=False, rounds=2, used_calls=60, stopped='Total Codex call budget used.'))
                 args = launch.call_args.args[0]
-                self.assertEqual(args[args.index('--codex-calls') + 1], '20')  # min(per round, 50 - 30 left)
+                self.assertEqual(args[args.index('--llm-calls') + 1], '20')  # min(per round, 50 - 30 left)
                 self.assertEqual(adapter.ladder_status()['loop']['rounds'], 2)
             context.write_text('| Match | Matching / automatch | files | somebody | claimed |\n')
             self.assertIn('somebody', adapter.ladder_status()['reason'])

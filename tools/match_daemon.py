@@ -202,6 +202,9 @@ def gemini_backend(model=None, timeout=600):
                 'gemini-2.5-flash': 'gemini-3.8-flash-low',
                 'gemini-flash': 'gemini-3.8-flash-low',
                 'flash': 'gemini-3.8-flash-low',
+                'claude-sonnet-5-5': 'claude-sonnet-5-5-low',
+                'claude-opus-5-5': 'claude-opus-5-5-low',
+                'gpt-oss-120b': 'gpt-oss-120b-medium',
             }.get(model, model)
             if agy_model and agy_model not in ('default', 'gemini'):
                 args += ['--model', agy_model]
