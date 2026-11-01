@@ -32,5 +32,20 @@
   "description": "Same four-line diff across the pls*_set family; one fix may match several.",
   "done_when": "Cause found; family matched or parked with reason.",
   "note": "2026-10-27: diagnosed control flow layout difference (single-case switch vs early-return if) and byte sign-extension on free_set3; matched pls00_set, pls04_set, pls0f_set (ab99906) and pls17_set (31dd6df)."
+ },
+ {
+  "id": "D04",
+  "order": 4,
+  "phase": "T1",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Match / Matching / automatch",
+  "read": [
+   "docs/HISTORY.md s74-s79 Match entries"
+  ],
+  "title": "Close calls: camera_init, set_col_00, calc_col_03",
+  "description": "camera_init 28 lines (fov div register, try/s74/v1.c), set_col_00 26 (try/s78/kt_s32_u32.c), calc_col_03 4 (a0 vs a2). Unblocks port P09 via camera_move.",
+  "done_when": "Each matched or parked with the remaining diff."
  }
 ];

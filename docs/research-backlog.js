@@ -56,21 +56,6 @@
     "done_when": "Matched, or parked with the exact conflict recorded."
    },
    {
-    "id": "D04",
-    "order": 4,
-    "phase": "T1",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Match / Matching / automatch",
-    "read": [
-     "docs/HISTORY.md s74-s79 Match entries"
-    ],
-    "title": "Close calls: camera_init, set_col_00, calc_col_03",
-    "description": "camera_init 28 lines (fov div register, try/s74/v1.c), set_col_00 26 (try/s78/kt_s32_u32.c), calc_col_03 4 (a0 vs a2). Unblocks port P09 via camera_move.",
-    "done_when": "Each matched or parked with the remaining diff."
-   },
-   {
     "id": "D02",
     "order": 5,
     "phase": "T1",
@@ -181,6 +166,7 @@
   ],
   "completed_ids": [
    "D03",
+   "D04",
    "D11"
   ]
  },
