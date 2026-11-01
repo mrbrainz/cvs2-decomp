@@ -837,7 +837,24 @@ void pl0e_sp047(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_sp048);
+void pl0e_sp048(PLW *wk) {
+    pl_jump_sub(wk);
+    if (wk->pos_y <= wk->ground_y - 0x20) {
+        wk->step += 1;
+        wk->pos_y = wk->ground_y - 0x20;
+        ef_sp_gr_hit_set(wk, 0, 0x20);
+        ef_gr_hit_set(wk, 0, 0x20);
+        wk->frm_time = 1;
+        catch_dm_calc(wk, 0x41);
+        pl_char_set(wk, 2, 0x10);
+        wk->unk_3C0[0] = 0xE;
+        CpSnd_cm_vo_Req(wk, 0x34);
+        CpSnd_cm_vo_Req(wk->opp, 5);
+        return;
+    }
+    pl_char_move(wk);
+}
+
 
 void pl0e_sp049();
 void pl0e_sp049(PLW *wk) {

@@ -1,4 +1,5 @@
 #include "common.h"
+void cs_c_edit_plt_makage();
 #include "plw.h"
 extern void (*ce_work_mov08_01_jmp__808[])();
 void ce_work_mov08_01();
@@ -204,7 +205,7 @@ s32 ce_work_set(void);
 M2C_UNK cs_c_edit_loadinit_name();
 M2C_UNK cs_c_edit_plt_editinit();
 M2C_UNK cs_c_edit_plt_kage();
-M2C_UNK cs_c_edit_plt_makage();
+void cs_c_edit_plt_makage();
 void ce_reset_work();
 void ce_reset_work(void) {
     Work_init_all();
@@ -331,7 +332,34 @@ INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_plt_kage);
 
 INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_plt_defcol);
 
-INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_plt_makage);
+extern u8 ColorRam[];
+void cs_c_edit_plt_makage(void);
+void cs_c_edit_plt_makage(void) {
+    u16 *var_a1;
+    s32 var_a2;
+    u16 *temp_v1;
+    u16 *var_a3;
+
+    temp_v1 = (u16 *)(ColorRam + 0xA0);
+    var_a2 = 1;
+    var_a3 = temp_v1 + 1;
+    ColorRam[0x98] = (u8)var_a2;
+    do {
+        var_a2 += 2;
+        var_a3[0] = 0x8000U;
+        var_a3[1] = 0x8000U;
+        var_a3 += 2;
+    } while (var_a2 < 0xE);
+    if (var_a2 < 0x10) {
+        var_a1 = temp_v1 + var_a2;
+        do {
+            var_a2 += 1;
+            *var_a1 = 0x8000U;
+            var_a1 += 1;
+        } while (var_a2 < 0x10);
+    }
+}
+
 
 extern u8 ColorRam[];
 void cs_c_edit_plt_backup();
