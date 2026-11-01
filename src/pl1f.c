@@ -352,7 +352,32 @@ s32 cmd_provoke_ck_0022EC10(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1f", em1f_special_ck);
+s32 em1f_special_ck(void *arg0) {
+    u16 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u16 *, 0x200);
+    switch (temp_v0) {
+    case 2:
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+        /* fallthrough */
+    case 0:
+    case 4:
+    case 5:
+        return 1;
+    case 1:
+        if (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) {
+            return 1;
+        }
+        break;
+    case 6:
+    case 7:
+        return em_super_ck();
+        break;
+    case 3:
+        return 0;
+    }
+    return 0;
+}
 
 void em1f_special(PLW *wk) {
     pl1f_special(wk);

@@ -52,7 +52,40 @@ void pl24_win2(PLW *wk) {
     pl_char_set(wk, 0, wk->unk_1D9 + 0x2C);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_win3);
+s16 pl_speech(PLW *, M2C_UNK);
+void pl24_win3(PLW *wk) {
+    wk->step += 1;
+    pl_char_move(wk);
+    switch (wk->unk_1D9) {
+    case 0:
+    case 2:
+    case 4:
+        switch (Rnd() & 1) {
+        case 0:
+            pl_speech(wk, 3);
+            break;
+        case 1:
+            pl_speech(wk, 6);
+            break;
+        }
+        wk->timer = 0x4E;
+        break;
+    case 1:
+    case 3:
+    case 5:
+        switch (Rnd() & 1) {
+        case 0:
+            pl_speech(wk, 4);
+            wk->timer = 0x4E;
+            break;
+        case 1:
+            pl_speech(wk, 5);
+            wk->timer = 0x3C;
+            break;
+        }
+        break;
+    }
+}
 
 void pl24_win4();
 void pl24_win4(PLW *wk) {
