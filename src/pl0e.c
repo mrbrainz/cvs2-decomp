@@ -1638,7 +1638,23 @@ void pl0e_jnage0(PLW *wk) {
     pl_jump_sub(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_jnage4);
+void pl0e_jnage4(PLW *wk);
+void pl0e_jnage4(PLW *wk) {
+    pl_jump_sub(wk);
+    if (wk->pos_y <= (wk->ground_y - 0x20)) {
+        wk->step += 1;
+        ef_sp_gr_hit_set(wk, 0, 0x20);
+        ef_gr_hit_set(wk, 0, 0x20);
+        wk->frm_time = 1;
+        catch_dm_calc(wk, 0x68);
+        pl_char_set(wk, 2, 0x10);
+        wk->unk_3C0[0] = 0xE;
+        CpSnd_cm_vo_Req(wk, 0x34);
+        CpSnd_cm_vo_Req(wk->opp, 5);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 void pl0e_jnage5();
 void pl0e_jnage5(PLW *wk) {

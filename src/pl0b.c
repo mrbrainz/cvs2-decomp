@@ -1751,7 +1751,15 @@ void pl0b_nage11(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", pl0b_nage12);
+void pl0b_nage12(PLW *wk);
+void pl0b_nage12(PLW *wk) {
+    pl_rate_add();
+    pl_char_move(wk);
+    if ((wk->vel_y < 0) && (wk->pos_y <= (wk->ground_y + 0x50))) {
+        wk->step += 1;
+        pl_char_set(wk, 2, 7);
+    }
+}
 
 void pl0b_nage13();
 void pl0b_nage13(PLW *wk) {

@@ -1019,7 +1019,32 @@ void pl03_nage5(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl03", pl03_jnage0);
+extern s16 scroll_work[];
+void pl03_jnage0(PLW *wk);
+void pl03_jnage0(PLW *wk) {
+    wk->step++;
+    if (wk->unk_1DA[2] == 0) {
+        pl_char_set(wk, 2, 2);
+    } else {
+        pl_char_set(wk, 2, 3);
+    }
+
+    if (wk->unk_549 != 0) {
+        if (wk->dir != 0) {
+            if (wk->pos_x > scroll_work[3]) {
+                wk->dir = 0;
+            }
+        } else {
+            if (wk->pos_x < scroll_work[3]) {
+                wk->dir = 1;
+            }
+        }
+    } else if (wk->lever2 & 8) {
+        wk->dir ^= 1;
+    }
+
+    pl_char_move(wk);
+}
 
 void pl03_jnage1();
 void pl03_jnage1(PLW *wk) {

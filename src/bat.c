@@ -123,7 +123,25 @@ void bat_400(PLW *wk) {
     bat_400_jp__163[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_400_init);
+M2C_UNK bat_400_move(PLW *);
+void bat_400_init(PLW *arg0);
+void bat_400_init(PLW *arg0) {
+    PLW *owner;
+    u8 *temp_a3;
+
+    owner = arg0->owner;
+    arg0->unk_004 += 1;
+    temp_a3 = (u8 *)arg0 + 0xC0;
+    if (arg0->unk_020 >= 4) {
+        arg0->unk_002 = 0;
+        return;
+    }
+    arg0->unk_002 = 1;
+    *(s8 *)(temp_a3 + 0x30) = 8;
+    arg0->dir = owner->dir;
+    ef_char_set(arg0, *(u8 **)(temp_a3 + 0x1C), 1);
+    bat_400_move(arg0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_400_move);
 
@@ -195,7 +213,35 @@ void bat_b00(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_b00_init);
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_b00_move);
+s32 fptosi(f32);
+void bat_b00_move(void *arg0);
+void bat_b00_move(void *arg0) {
+    struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
+    struct { s8 p[0x3c]; s32 v; } *fa_arg0_3C;
+    struct { s8 p[0x40]; s32 v; } *fa_arg0_40;
+    struct { s8 p[0x98]; s32 v; } *fa_arg0_98;
+    struct { s8 p[0x9c]; s32 v; } *fa_arg0_9C;
+    struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
+    void *temp_s0;
+
+    fa_arg0_4 = (void *)arg0;
+    fa_arg0_9C = (void *)arg0;
+    fa_arg0_98 = (void *)arg0;
+    fa_arg0_40 = (void *)arg0;
+    fa_arg0_3C = (void *)arg0;
+    fa_arg0_1C = (void *)arg0;
+    fa_arg0_1C->v = (s16) (fa_arg0_1C->v - 1);
+    temp_s0 = (u8 *)arg0 + 0xC0;
+    if (fa_arg0_1C->v <= 0) {
+        fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
+    }
+    fa_arg0_98->v -= M2C_FIELD(temp_s0, s32 *, 0x28);
+    fa_arg0_3C->v += fptosi(M2C_FIELD(arg0, f32 *, 0x48) * (f32) (fa_arg0_98->v + M2C_FIELD(arg0, s32 *, 0x90)));
+    fa_arg0_9C->v -= M2C_FIELD(temp_s0, s32 *, 0x2C);
+    fa_arg0_40->v += fptosi(M2C_FIELD(arg0, f32 *, 0x4C) * (f32) (fa_arg0_9C->v + M2C_FIELD(arg0, s32 *, 0x94)));
+    ef_char_move(arg0);
+    bat_prio_set(arg0);
+}
 
 void bat_b00_die();
 void bat_b00_die(PLW *wk) {

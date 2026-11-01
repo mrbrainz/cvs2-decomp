@@ -1158,7 +1158,20 @@ void pl18_sp90(PLW *wk) {
     pl_char_set(wk, 2, 0x25);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl18", pl18_sp91);
+void pl18_sp91(PLW *wk);
+void pl18_sp91(PLW *wk) {
+    if (wk->frm_02 != 0) {
+        wk->step += 1;
+        if (wk->dir != 0) {
+            wk->vel_x = 0x400000;
+        } else {
+            wk->vel_x = -0x400000;
+        }
+        wk->acc_x = 0;
+        wk->vel_x = wk->vel_x / 14;
+    }
+    pl_char_move(wk);
+}
 
 void pl18_sp92();
 void pl18_sp92(PLW *wk) {

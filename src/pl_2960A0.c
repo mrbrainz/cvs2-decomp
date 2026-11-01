@@ -412,7 +412,48 @@ void rate_dash1(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_dash2);
+void land_pos_set();
+void pl_rate_add();
+void rate_dash2(PLW *wk);
+void rate_dash2(PLW *wk) {
+    s16 temp_a0;
+    s8 temp_v1;
+
+    pl_char_move(wk);
+    temp_v1 = wk->frm_02;
+    if (temp_v1 != 0) {
+        if (wk->dir == 0) {
+            wk->pos_x -= temp_v1;
+        } else {
+            wk->pos_x += (s16)temp_v1;
+        }
+        wk->frm_02 = 0;
+    }
+    pl_rate_add(wk);
+    temp_a0 = wk->ground_y;
+    if (temp_a0 >= wk->pos_y) {
+        if ((s8) wk->frm_flags < 0) {
+            land_pos_set(wk);
+            ef_gr_set(wk, 0, 0);
+            wk->unk_157 = 0;
+            wk->unk_140 = 0;
+            if (wk->unk_022 == 1) {
+                pl_to_normal(wk);
+                wk->step += 1;
+                pl_fstepe_sd(wk);
+                pl_char_set(wk, 0, 0x22);
+                return;
+            }
+            wk->step += 1;
+            wk->timer = 3;
+            pl_bstepe_sd(wk);
+            pl_char_set(wk, 0, 0x23);
+            return;
+        }
+        wk->pos_y = temp_a0;
+        wk->pos_y_frac = 0;
+    }
+}
 
 void rate_dash3();
 void rate_dash3(PLW *wk) {
@@ -640,7 +681,6 @@ typedef s64 M2C_UNK64;
 #define M2C_STORE_VBR(a)
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
-void land_pos_set();
 void land_pos_set(PLW *arg0) {
     arg0->pos_y = (s16) arg0->ground_y;
     arg0->pos_y_frac = 0;
@@ -670,7 +710,6 @@ void rate_x_dir(PLW *wk) {
     }
 }
 
-void pl_rate_add();
 void pl_rate_add(PLW *wk) {
     pl_rate_add_x();
     pl_rate_add_y(wk);

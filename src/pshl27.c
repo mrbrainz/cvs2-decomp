@@ -157,7 +157,35 @@ block_12:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_033);
+s32 pet_damage_ck();
+M2C_UNK shell_char_move();
+void pshl27_00_033(PLW *wk);
+void pshl27_00_033(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if (pet_damage_ck() == 0) {
+        shell_char_move(wk);
+        wk->pos_fx_y += wk->vel_y;
+        wk->vel_y += wk->acc_y;
+        if (wk->dir != 0) {
+            wk->pos_fx_x += wk->vel_x;
+        } else {
+            wk->pos_fx_x -= wk->vel_x;
+        }
+        wk->vel_x += wk->acc_x;
+        if ((wk->vel_x < 0) || (wk->vel_y < 0)) {
+            wk->acc_x = 0;
+            wk->vel_x = 0;
+        }
+        if (temp_s0->ground_y > wk->pos_y) {
+            wk->step += 1;
+            wk->pos_y = temp_s0->ground_y;
+            wk->pos_y_frac = 0;
+            pshl27_char_set(wk, 0xE);
+        }
+    }
+}
 
 void pshl27_00_034();
 void pshl27_00_034(PLW *wk) {
@@ -537,7 +565,6 @@ void pshl27_00_063(void *arg0) {
     }
 }
 
-s32 pet_damage_ck();
 void pshl27_00_064();
 void pshl27_00_064(void *arg0) {
     if (pet_damage_ck() == 0) {
@@ -652,7 +679,31 @@ void pshl27_00_092(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_093);
+void pshl27_00_093(PLW *wk);
+void pshl27_00_093(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    shell_char_move();
+    wk->pos_fx_y += wk->vel_y;
+    wk->vel_y += wk->acc_y;
+    if (wk->dir != 0) {
+        wk->pos_fx_x += wk->vel_x;
+    } else {
+        wk->pos_fx_x -= wk->vel_x;
+    }
+    wk->vel_x += wk->acc_x;
+    if ((wk->vel_x < 0) || (wk->vel_y < 0)) {
+        wk->acc_x = 0;
+        wk->vel_x = 0;
+    }
+    if (temp_s0->ground_y > wk->pos_y) {
+        wk->step += 1;
+        wk->pos_y = temp_s0->ground_y;
+        wk->pos_y_frac = 0;
+        pshl27_char_set(wk, 0x21);
+    }
+}
 
 void pshl27_00_094();
 void pshl27_00_094(PLW *wk) {
@@ -923,7 +974,6 @@ void pshl27_00_die0(PLW *wk) {
     }
 }
 
-M2C_UNK shell_char_move();
 void pshl27_00_die1();
 void pshl27_00_die1(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {

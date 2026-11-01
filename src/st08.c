@@ -16,7 +16,32 @@ void st08_00_move(void) {
 
 INCLUDE_ASM("asm/nonmatchings/st08", st08_01_move_002D28A0);
 
-INCLUDE_ASM("asm/nonmatchings/st08", st08_02_move);
+extern s8 scroll_work[];
+extern u8 model_work[];
+void st08_02_move(u8 *arg0);
+void st08_02_move(u8 *arg0) {
+    s16 temp_v1;
+    s32 var_a2;
+
+    *(s32 *)(arg0 + 0x28) = 0;
+    if (scroll_work[0x3D] != 0) {
+        *(s32 *)(arg0 + 0x28) = 0x400;
+        *(s32 *)(arg0 + 0x6C) = 0x3DCCCCCD;
+        *(s32 *)(arg0 + 0x68) = 0x3DCCCCCD;
+        *(s32 *)(arg0 + 0x64) = 0x3DCCCCCD;
+    }
+
+    temp_v1 = *(s16 *)(arg0 + 0x1C) + 1;
+    *(s16 *)(arg0 + 0x1C) = temp_v1;
+    if (temp_v1 >= 0x18) {
+        *(s16 *)(arg0 + 0x1C) = 0;
+    }
+
+    var_a2 = *(s16 *)(arg0 + 0x1C) / 4;
+
+    *(s16 *)(arg0 + 0x88) = *(s8 *)(arg0 + 0x23) + var_a2;
+    *(u8 **)(arg0 + 0x2C) = model_work;
+}
 
 extern s8 scroll_work[];
 void st08_03_move();

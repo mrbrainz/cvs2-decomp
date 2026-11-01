@@ -135,7 +135,28 @@ INCLUDE_ASM("asm/nonmatchings/net_1A1A30", shell_char_set);
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", ef_char_set);
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", catch_char_set);
+void char_set3(s32, s32, s32, s32);
+void catch_char_set(s32 a0, s32 a1);
+void catch_char_set(s32 a0, s32 a1) {
+    void *temp_a3;
+    void *temp_a2;
+    s32 temp_a1;
+    s32 v1;
+
+    M2C_FIELD(a0, s16 *, 0x210) = 1;
+    M2C_FIELD(a0, s32 *, 0x23C) = a1;
+
+    temp_a3 = M2C_FIELD(a0, void **, 0x3A0);
+    temp_a2 = M2C_FIELD(a0, void **, 0xA0);
+
+    v1 = a1 * 20;
+
+    temp_a1 = M2C_FIELD(temp_a2, s32 *, 0x14);
+    M2C_FIELD(a0, s32 *, 0xB8) = *(s32 *)(temp_a1 + M2C_FIELD(temp_a3, s32 *, 0x4)) + temp_a1;
+    M2C_FIELD(a0, s32 *, 0xB8) = M2C_FIELD(a0, s32 *, 0xB8) + v1;
+
+    char_set3(a0, M2C_FIELD(a0, s32 *, 0xB8), (s32)temp_a2, (s32)temp_a3);
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", char_set3);
 

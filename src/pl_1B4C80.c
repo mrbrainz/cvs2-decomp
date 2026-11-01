@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void tex_sel_sub_wait();
 void pl_sel_sub_wait();
 
@@ -50,7 +51,11 @@ INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_grv_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_grb);
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_grv_end);
+void pl_sel_sub_grv_end(PLW *wk);
+void pl_sel_sub_grv_end(PLW *wk) {
+    SelectWork[8] |= (u8)(1 << wk->unk_548);
+    SelectWork[4 + wk->unk_548] = 3;
+}
 
 extern void (*pl_sel_grv_sub_jmp__523[])(PLW *);
 void pl_select_pl_sub(PLW *wk);

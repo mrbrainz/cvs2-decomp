@@ -645,7 +645,29 @@ void pl15_sp1(PLW *wk) {
     pl15_sp1_tbl__501[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl15", pl15_sp10);
+void pl15_sp10(PLW *wk);
+void pl15_sp10(PLW *wk) {
+    wk->step++;
+    switch (wk->unk_142) {
+    case 0:
+        wk->vel_x = 0x36000;
+        wk->vel_y = 0x30000;
+        break;
+    case 1:
+        wk->vel_x = 0x51000;
+        wk->vel_y = 0x38000;
+        break;
+    case 2:
+        wk->vel_x = 0x6C000;
+        wk->vel_y = 0x40000;
+        break;
+    }
+    wk->acc_x = 0;
+    wk->acc_y = -0x6000;
+    rate_x_dir(wk);
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 10);
+}
 
 M2C_UNK ef_jmp_set(PLW *);
 void pl15_sp11();

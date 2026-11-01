@@ -285,7 +285,18 @@ INCLUDE_ASM("asm/nonmatchings/body", recover_hp_calc_s);
 
 INCLUDE_ASM("asm/nonmatchings/body", stage_clr_check);
 
-INCLUDE_ASM("asm/nonmatchings/body", round_win_cnt_up);
+void round_win_cnt_up(void *arg0);
+void round_win_cnt_up(void *arg0) {
+    struct { s8 p[0x53c]; s8 v; } *fa_arg0_53C;
+
+    fa_arg0_53C = (void *)arg0;
+    if (Sys->unk_03B[0x13] == 1) {
+        fa_arg0_53C->v++;
+        if (fa_arg0_53C->v > Sys->unk_126[4]) {
+            fa_arg0_53C->v = Sys->unk_126[4] + 1;
+        }
+    }
+}
 
 void complete_check();
 void complete_check(void *arg0) {

@@ -1931,7 +1931,18 @@ s32 kakuritu_sub(PLW *arg0, void *arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", atck_dist_calc);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", hansya_set);
+extern s16 em_hansya__2098[];
+extern s16 em_nando_adj__2097[];
+void hansya_set(PLW *wk);
+void hansya_set(PLW *wk) {
+    struct { s8 p[0x4aa]; s16 v; } *fa_wk_4AA = (void *)wk;
+
+    fa_wk_4AA->v = em_hansya__2098[wk->unk_1DD];
+    fa_wk_4AA->v += em_nando_adj__2097[Rnd() & 0x1F];
+    if (fa_wk_4AA->v < 0) {
+        fa_wk_4AA->v = 0;
+    }
+}
 
 s32 em_catch_ck();
 s32 em_catch_ck2();

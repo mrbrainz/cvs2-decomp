@@ -4,7 +4,7 @@
 
 INCLUDE_ASM("asm/nonmatchings/hr", his_rank_init);
 
-M2C_UNK hr_scr();
+void hr_scr(void);
 M2C_UNK hr_work_set();
 extern void (*rank_put_tbl_jmp__60[])();
 void his_rank_move();
@@ -17,7 +17,26 @@ void his_rank_move(void) {
     rank_put_tbl_jmp__60[M2C_FIELD(Sys, s16 *, 0x16)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/hr", hr_scr);
+s32 op_swdata(void);
+void cs_snd_cur(u32);
+void hr_scr(void) {
+    s32 sw;
+
+    sw = (u16)op_swdata();
+    if (sw & 1) {
+        if (M2C_FIELD(Sys, s16 *, 0x14) > 0) {
+            cs_snd_cur(0);
+            M2C_FIELD(Sys, s16 *, 0x14)--;
+            return;
+        }
+    }
+    if (sw & 2) {
+        if (M2C_FIELD(Sys, s16 *, 0x14) < 5) {
+            cs_snd_cur(0);
+            M2C_FIELD(Sys, s16 *, 0x14)++;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/hr", hr_put00);
 

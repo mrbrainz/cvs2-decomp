@@ -147,7 +147,19 @@ void auto_load09(void) {
 
 INCLUDE_ASM("asm/nonmatchings/auto", auto_load0a);
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load0b);
+void auto_load0b(void);
+void auto_load0b(void) {
+    u16 temp_a0 = (u16)(Psw[2] | Psw[12]);
+    s16 temp_v0;
+
+    temp_v0 = M2C_FIELD(Sys, s16 *, 8) - 1;
+    M2C_FIELD(Sys, s16 *, 8) = temp_v0;
+    if ((temp_v0 == 0) || ((u16)temp_a0 & 0xCFF0)) {
+        Sys->unk_03B[0x11] = 1;
+        next_auto_load(0x10);
+    }
+    auto_load_disp(msg_no_003F2860);
+}
 
 void auto_load0c();
 void auto_load0c(void) {

@@ -15,7 +15,7 @@ typedef s8  M2C_UNK8;
 typedef s16 M2C_UNK16;
 typedef s32 M2C_UNK32;
 typedef s64 M2C_UNK64;
-M2C_UNK demo_cut_sub(M2C_UNK);
+s32 demo_cut_sub(s32 arg0);
 void Game_demo_cut();
 
 extern u8 Krnd0;
@@ -52,7 +52,20 @@ void Game_demo_cut(void) {
 
 INCLUDE_ASM("asm/nonmatchings/replay", Clear_demo_cut);
 
-INCLUDE_ASM("asm/nonmatchings/replay", demo_cut_sub);
+s32 demo_cut_sub(s32 arg0) {
+    s32 var_v0 = 0;
+    s8 temp_a2 = Sys->unk_03B[0xC8];
+
+    if ((temp_a2 & 1) && (M2C_FIELD(player_work->lever_src, u16 *, 4) & (arg0 & 0xFFFF))) {
+        var_v0 = 1;
+    }
+
+    if ((temp_a2 & 2) && (M2C_FIELD(player_work[1].lever_src, u16 *, 4) & (arg0 & 0xFFFF))) {
+        var_v0 = 1;
+    }
+
+    return var_v0;
+}
 
 s32 Replay_demo_cut(void);
 s32 Replay_demo_cut(void) {

@@ -97,7 +97,23 @@ void pls1d_mv0_00(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1d", pls1d_mv0_01);
+M2C_UNK pl_rate_add();
+void pls1d_mv0_01(PLW *wk);
+void pls1d_mv0_01(PLW *wk) {
+    PLW *temp_s0;
+    s16 temp_v1;
+    u8 *temp_v1_2;
+
+    temp_s0 = wk->owner;
+    ef_char_move();
+    pl_rate_add(wk);
+    if (wk->pos_y <= (temp_v1 = temp_s0->ground_y)) {
+        wk->pos_y = temp_v1;
+        wk->unk_005 += 1;
+        temp_v1_2 = temp_s0->cd->anim;
+        ef_char_set(wk, &temp_v1_2[M2C_FIELD(temp_v1_2, s32 *, 0xC)], 8);
+    }
+}
 
 void pls1d_mv0_02();
 void pls1d_mv0_02(PLW *wk) {
@@ -126,7 +142,6 @@ void pls1d_int1(PLW *wk) {
     }
 }
 
-M2C_UNK pl_rate_add();
 s32 screen_lr_ck(PLW *);
 void pls1d_mov1();
 void pls1d_mov1(PLW *wk) {

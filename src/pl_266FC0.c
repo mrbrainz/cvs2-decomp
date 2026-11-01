@@ -167,7 +167,15 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_move_2);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_move_00267DC0);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", vit_rcv_time_set);
+extern s8 vit_rcv_ok[4];
+extern s16 vit_rcv_timer[4];
+void vit_rcv_time_set(PLW *wk);
+void vit_rcv_time_set(PLW *wk) {
+    if ((Sys->unk_132[wk->unk_548] == 2) || (Sys->unk_132[wk->unk_548] == 1)) {
+        vit_rcv_timer[wk->unk_0AF] = 0x3C;
+        vit_rcv_ok[wk->unk_548] = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", vit_rcv_sub);
 
@@ -3076,7 +3084,7 @@ void move1_exit_set(PLW *wk) {
 }
 
 s32 pl_guard_ck2(PLW *);
-M2C_UNK vit_rcv_time_set(PLW *);
+void vit_rcv_time_set(PLW *wk);
 void pl_move1_exit(PLW *arg0);
 void pl_move1_exit(PLW *arg0) {
     arg0->unk_190[0] = 6;

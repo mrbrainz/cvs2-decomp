@@ -97,9 +97,27 @@ INCLUDE_ASM("asm/nonmatchings/kh", kh_append);
 
 INCLUDE_ASM("asm/nonmatchings/kh", exist_kouho);
 
-INCLUDE_ASM("asm/nonmatchings/kh", kh_skip);
+void *kh_skip(void *arg0);
+void *kh_skip(void *arg0) {
+    void *temp_v0;
+    void *var_a0;
 
-INCLUDE_ASM("asm/nonmatchings/kh", kh_followed);
+    var_a0 = arg0;
+    while (M2C_FIELD(var_a0, u8 *, 0) & 1) {
+        var_a0 = M2C_FIELD(var_a0, void **, 0x10);
+    }
+    temp_v0 = M2C_FIELD(var_a0, void **, 0x10);
+    M2C_FIELD(var_a0, void **, 0x10) = 0;
+    return temp_v0;
+}
+
+s32 kh_followed(s32 arg0);
+s32 kh_followed(s32 arg0) {
+    while (M2C_FIELD(arg0, u8 *, 0) & 1) {
+        arg0 = M2C_FIELD(arg0, s32 *, 0x10);
+    }
+    return M2C_FIELD(arg0, s32 *, 0x10);
+}
 
 void *kh_endof(void *arg0) {
     void *temp_v0;
@@ -118,7 +136,7 @@ loop_2:
     return var_a0;
 }
 
-s32 kh_followed(s32);
+s32 kh_followed(s32 arg0);
 s32 kh_count();
 s32 kh_count(s32 arg0) {
     s32 var_a0;

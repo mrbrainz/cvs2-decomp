@@ -38,4 +38,27 @@ void efct_ers_001806E0(PLW *wk) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct_180450", efct_char_set_001806F0);
+void efct_char_set_001806F0(PLW *wk);
+void efct_char_set_001806F0(PLW *wk) {
+    PLW *temp_a2;
+    u8 *temp_a1;
+    u8 *temp_a3;
+    u8 temp_v1;
+
+    temp_a2 = wk->link;
+    temp_a3 = wk->owner->cd->anim;
+    temp_a1 = &temp_a3[M2C_FIELD(temp_a3, s32 *, 0xC)];
+    temp_v1 = temp_a2->frame->eff_no;
+    if (temp_v1 != 0) {
+        wk->unk_002 = 1;
+        if (wk->unk_022 == (temp_v1 = temp_a2->frame->eff_no)) {
+            ef_char_move();
+            return;
+        }
+        wk->unk_022 = (s8) temp_v1;
+        ef_char_set(wk, temp_a1, (s32) temp_a2->frame->eff_no);
+        return;
+    }
+    wk->unk_002 = 0;
+    wk->unk_022 = 0;
+}

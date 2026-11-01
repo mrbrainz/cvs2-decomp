@@ -259,9 +259,21 @@ void pl2d_sit_k00(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_jatck00);
-
 void pl2d_jatck01();
+void pl2d_jatck00(PLW *wk);
+void pl2d_jatck00(PLW *wk) {
+    wk->step++;
+    wk->vel_y = -0x4C000;
+    if (wk->dir != 0) {
+        wk->vel_x = 0x40000;
+    } else {
+        wk->vel_x = -0x40000;
+    }
+    wk->acc_x = 0;
+    wk->acc_y = 0;
+    pl2d_jatck01();
+}
+
 void pl2d_jatck01(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 == 0) {

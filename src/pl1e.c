@@ -960,7 +960,19 @@ INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_spa1);
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_spa2);
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_rate_move);
+void pl1e_rate_move(PLW *wk);
+void pl1e_rate_move(PLW *wk) {
+    s8 temp_a1 = wk->frm_02;
+
+    if (temp_a1 != 0) {
+        if (wk->dir == 0) {
+            wk->pos_x -= (s8)temp_a1;
+        } else {
+            wk->pos_x += temp_a1;
+        }
+        wk->frm_02 = 0;
+    }
+}
 
 extern void (*pl1e_spb_tbl__859[])();
 void pl1e_spb();

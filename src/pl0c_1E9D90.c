@@ -1735,9 +1735,31 @@ void pl0c_nage13(PLW *wk) {
     catch_hosei0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", pl0c_jnage00);
-
 M2C_UNK catch_hosei0();
+extern s16 scroll_work[];
+void pl0c_jnage00(PLW *wk);
+void pl0c_jnage00(PLW *wk) {
+    wk->step++;
+    if (wk->unk_549 != 0) {
+        if (wk->dir != 0) {
+            if (wk->pos_x > scroll_work[3]) {
+                wk->dir = 0;
+            }
+        } else {
+            if (wk->pos_x < scroll_work[3]) {
+                wk->dir = 1;
+            }
+        }
+    } else if (wk->lever2 & 8) {
+        wk->dir ^= 1;
+    }
+
+    pl_char_set(wk, 2, 0x20);
+    wk->timer = 0xC;
+    wk->vel_y = 0;
+    catch_hosei0(wk);
+}
+
 void pl0c_jnage01();
 void pl0c_jnage01(PLW *wk) {
     wk->timer = (s16) (wk->timer - 1);

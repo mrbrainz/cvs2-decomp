@@ -36,7 +36,22 @@ INCLUDE_ASM("asm/nonmatchings/dialing", dialing_00);
 
 INCLUDE_ASM("asm/nonmatchings/dialing", dialing_10_00);
 
-INCLUDE_ASM("asm/nonmatchings/dialing", dialing_10_01);
+extern u8 COM_R_No_2;
+extern s16 Vs_Cnt_0;
+extern s16 Vs_Cnt_1;
+extern s16 Vs_Cnt_2;
+void dialing_10_01(void);
+void dialing_10_01(void) {
+    Vs_Cnt_1 = 3;
+    COM_R_No_2++;
+    Vs_Cnt_2 = 2;
+    Dcon_Work_Init();
+    tk_bg_set();
+    Vs_Cnt_0 = 0x20;
+    tk_disp_dialog(0x18);
+    screen_fade_set(-0x01000000, 0x14, 0);
+    sdStreamStopN();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dialing", dialing_10_02);
 

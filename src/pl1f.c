@@ -397,7 +397,28 @@ block_9:
     pl_char_set(wk, 2, (s32) wk->unk_142);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp01);
+void pl1f_sp01(PLW *wk);
+void pl1f_sp01(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_02 != 0) {
+        if (wk->dir == 0) {
+            wk->pos_x -= 0x10;
+        } else {
+            wk->pos_x += 0x10;
+        }
+        wk->frm_02 = 0;
+    }
+
+    if (wk->frm_03 == 0) {
+        wk->step++;
+        wk->unk_157 = 1;
+        pl_jump_sd(wk);
+        ef_jmp_set(wk);
+    } else if (wk->frm_03 == 2) {
+        wk->frm_03 = 1;
+        pls11_set(wk, 0);
+    }
+}
 
 M2C_UNK pl_jump_sub();
 void pl1f_sp02();
@@ -821,7 +842,21 @@ void pl1f_sp60(PLW *wk) {
     pl_char_set(wk, 2, 0x27);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp61);
+void pl1f_sp61(PLW *wk);
+void pl1f_sp61(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_02 != 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 1;
+        if (wk->dir == 0) {
+            wk->vel_x = -0x70000;
+        } else {
+            wk->vel_x = 0x70000;
+        }
+        wk->acc_x = 0;
+        pl_spcom_ef(wk, 0, 0x6C);
+    }
+}
 
 void pl1f_sp62();
 void pl1f_sp62(PLW *wk) {

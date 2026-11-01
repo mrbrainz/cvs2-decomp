@@ -52,7 +52,26 @@ void pshl20_000_mov(PLW *wk) {
     pshl20_00_mov_jp__57[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl20", move_free_002AD670);
+void move_free_002AD670(PLW *wk);
+void move_free_002AD670(PLW *wk) {
+    PLW *temp_a2;
+    u8 *temp_v1;
+
+    temp_a2 = wk->owner;
+    if (temp_a2->unk_006 != 8) {
+        wk->unk_004 += 1;
+        return;
+    }
+    wk->pos_x = temp_a2->pos_x;
+    wk->pos_y = temp_a2->pos_y;
+    if (temp_a2->frame->eff_no == 0) {
+        wk->unk_000 = 2;
+    } else {
+        wk->unk_000 = 1;
+    }
+    temp_v1 = temp_a2->cd->anim;
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 0);
+}
 
 void pshl_tbl_set2(s32, s32);
 void move_damg_002AD700();
