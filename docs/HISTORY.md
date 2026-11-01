@@ -17,6 +17,12 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 Append new handoffs here using CONTEXT.md. Periodically move older entries into dated files under `docs/archive/` and add links above; do not load all archives as session context.
 
+- 2026-11-01 (Match/Docs: hand-fix remaining ladder targets sp7_shot_ck, em1f_special_ck, and pl24_win3, +3 matched; Gemini): claim a7ad9fc. Resolved the remaining 3 ladder integration targets:
+  - `pl2f/sp7_shot_ck`: Updated forward prototype to `s32 sp7_shot_ck(PLW *wk)` and caller `pl2f_sp71`'s call argument `sp7_shot_ck(arg0)`, plus typed `em2f_sp_move(PLW *wk)` properly so neither caller nor callee emits diffs (`andi` masking eliminated; both compile byte-identical together).
+  - `pl1f/em1f_special_ck`: Added jump table `anon_337_003CF9B0` to `config/c_data.txt`, stripped from `asm/data/pl1f.rodata.s`, and spliced matched draft; rodata alignment and linker sections aligned byte-identically.
+  - `pl24/pl24_win3`: Added jump table `anon_75_003CFB60` to `config/c_data.txt`, stripped from `asm/data/pl24.rodata.s`, added `pl_speech` forward declaration to resolve implicit int conflict, and spliced matched draft; full rodata alignment verified.
+  - Byte-identical build verified (`ninja` passes: `OK: byte-identical`). `python3 tools/coverage.py --check` passes cleanly (5,785 -> 5,782 INCLUDE_ASM). Released Match and Docs.
+
 - 2026-11-01 (Match/Docs: hand-fix ladder targets cs_c_edit_plt_makage and pl0e_sp048, +2 matched; Gemini): claim 690d593. Investigated 5 ladder integration-failed targets:
   - `ce/cs_c_edit_plt_makage`: Added forward prototype in `src/ce.c` to prevent implicit int mismatch before early call, spliced draft; MATCH.
   - `pl0e/pl0e_sp048`: Updated draft's `pl_jump_sub()` to pass `wk` matching existing `pl0e.c` prototype, spliced; MATCH.
