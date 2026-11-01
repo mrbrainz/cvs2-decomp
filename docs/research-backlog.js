@@ -56,21 +56,6 @@
     "done_when": "Matched, or parked with the exact conflict recorded."
    },
    {
-    "id": "D02",
-    "order": 5,
-    "phase": "T1",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Match / Matching / automatch",
-    "read": [
-     "docs/HISTORY.md Match: R09 permuter none diagnosis"
-    ],
-    "title": "Which C makes MWCC emit paddub",
-    "description": "Permuter returns none on if_read7-style targets; MWCC paddub probably from a 64-bit/u128 arg (UNVERIFIED).",
-    "done_when": "Minimal C that emits paddub recorded in NOTES.md, or disproved."
-   },
-   {
     "id": "D06",
     "order": 6,
     "phase": "T2",
@@ -165,6 +150,7 @@
    }
   ],
   "completed_ids": [
+   "D02",
    "D03",
    "D04",
    "D11"

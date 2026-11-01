@@ -47,5 +47,21 @@
   "title": "Close calls: camera_init, set_col_00, calc_col_03",
   "description": "camera_init 28 lines (fov div register, try/s74/v1.c), set_col_00 26 (try/s78/kt_s32_u32.c), calc_col_03 4 (a0 vs a2). Unblocks port P09 via camera_move.",
   "done_when": "Each matched or parked with the remaining diff."
+ },
+ {
+  "id": "D02",
+  "order": 5,
+  "phase": "T1",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Match / Matching / automatch",
+  "read": [
+   "docs/HISTORY.md Match: R09 permuter none diagnosis"
+  ],
+  "title": "Which C makes MWCC emit paddub",
+  "description": "Permuter returns none on if_read7-style targets; MWCC paddub probably from a 64-bit/u128 arg (UNVERIFIED).",
+  "done_when": "Minimal C that emits paddub recorded in NOTES.md, or disproved.",
+  "note": "2026-11-01: Disproved 64-bit/u128 arg hypothesis; MWCC PS2 uses paddub rd, rs, $zero (0x70000028) as standard 128-bit GPR move and paddub rd, zero, zero to clear registers (even in 32-bit int f(int a) { return a; }). if_read7 diff was caused by m2c incorrectly chaining a0_work_calc(1) into if_read_sub, missing incoming wk copy into v0 preserved across the static helper call (which matched in R71). Findings recorded in NOTES.md."
  }
 ];

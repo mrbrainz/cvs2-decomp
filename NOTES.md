@@ -28,6 +28,29 @@
 - Smoke test OK: `-c -O4` on a trivial function emits an ELF32 MIPS-III relocatable. Codegen not yet compared to the game.
 - Colima (vz + Rosetta) + Docker CLI also set up as a fallback (`linux/amd64` verified).
 
+### MWCC PS2 Register Move Codegen: `paddub` (D02 findings)
+- **`paddub rd, rs, $zero` (0x70000028) is MWCC's standard 128-bit GPR move instruction.**
+  On the Sony Emotion Engine (R5900), all 32 GPRs are 128 bits wide. To copy an entire 128-bit register without truncating to 32 bits (like `addu`) or 64 bits (like `daddu`), MWCC PS2 emits `paddub rd, rs, $zero` (parallel add unsigned bytes with 0).
+- **Does NOT require 64-bit or 128-bit (`u128`) argument types (hypothesis in D02 disproved).**
+  Ordinary 32-bit `int`, pointer, or 64-bit types all emit `paddub` whenever a register-to-register move is required:
+  - Return / argument pass: `int f(int a) { return a; }` emits `jr $ra; paddub $v0, $a0, $zero`.
+  - Zeroing a register: `int f(void) { return 0; }` emits `jr $ra; paddub $v0, $zero, $zero`.
+  - Passing constant zero: `void call(void) { g(0); }` emits `jal g; paddub $a0, $zero, $zero`.
+  - Caller-saved register copy across calls: `void f(void *p) { g(p); g(p); }` emits `paddub $s0, $a0, $zero; ...; paddub $a0, $s0, $zero`.
+- **Diagnosis of `if_read7` / `sw_read7` / `es_read7` "target-only paddub" diff:**
+  - In `if_read7`, the C implementation is:
+    ```c
+    void if_read7(PLW *wk) {
+        a0_work_calc(1);
+        if_read_sub(wk);
+    }
+    ```
+  - In the target binary, `$a0` (`wk`) is saved into `$v0` across `jal a0_work_calc` via `paddub $v0, $a0, $zero`.
+  - MWCC only chose `$v0` (instead of saving `$s0` on the stack) because `a0_work_calc` is a `static` function in the same TU whose body only touches `$a0` and `$v1`. Interprocedural register allocation in MWCC knew `$v0` was preserved across `a0_work_calc`.
+  - In earlier permuter/automatch attempts, `if_read7` was decompiled by m2c as `if_read_sub(a0_work_calc(1));` because m2c mistook `$v0` after `a0_work_calc` for its return value.
+  - As a result, the m2c draft never used incoming `wk`, omitting the entry copy `paddub $v0, $a0, $zero` (reported as `target-only paddub; similarity 0.958`, diff=1). The permuter could never bridge the gap because the underlying call graph was wrong.
+  - Fully resolved in R71 (commit 52d8178) by defining `a0_work_calc` as `static` in `em_184520.c`, matching `es_read7`, `if_read7`, and `sw_read7` byte-for-byte.
+
 ## Memory map (vram, from crt0 + symbols)
 | Range | Content | Evidence |
 |---|---|---|
