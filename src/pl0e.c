@@ -417,7 +417,46 @@ s32 cmd_provoke_ck_001F35D0(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", em0e_special_ck);
+s32 em0e_special_ck(PLW *arg0);
+s32 em0e_special_ck(PLW *arg0) {
+    u16 temp_v1;
+
+    temp_v1 = arg0->unk_200;
+    switch (temp_v1) {
+    case 4:
+        if (catch_check(arg0, 0x17) == 1) {
+            return 1;
+        }
+        break;
+    case 7:
+        if (em_super_ck(arg0) != 0) {
+            arg0->unk_200 = 0xC;
+            return 1;
+        }
+        break;
+    case 10:
+        arg0->unk_1AF = 0;
+        /* fallthrough */
+    case 3:
+        return 1;
+    case 1:
+        if (arg0->unk_1D6 == 0) {
+            return 1;
+        }
+        break;
+    case 6:
+        if (em_super3_ck(arg0) == 1) {
+            return 1;
+        }
+        break;
+    case 5:
+        if ((arg0->unk_157 != 0) && ((arg0->pos_y - arg0->ground_y) >= 0x18)) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 extern void (*pl0e_sp_tbl__483[])();
 void pl0e_special();
@@ -1208,7 +1247,42 @@ void pl0e_sp0c(PLW *wk) {
     pl0e_sp0c0_tbl__1033[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_sp0c5);
+M2C_UNK pl_jump_sub(PLW *);
+void pl0e_sp0c5(PLW *wk);
+void pl0e_sp0c5(PLW *wk) {
+
+    wk->timer -= 1;
+    if (wk->timer <= 0) {
+        wk->step += 1;
+        wk->timer = 0xC;
+        wk->acc_y = 0;
+        wk->vel_y = 0;
+        land_pos_set(wk);
+        if (wk->unk_142 != 0) {
+            wk->pos_y += 0x30;
+            wk->acc_y = -0xD80;
+        } else {
+            wk->pos_y += 0x18;
+            wk->acc_y = -0x800;
+        }
+        wk->dir ^= 1;
+        if (wk->dir != 0) {
+            wk->vel_x = 0x80000;
+            wk->acc_x = -0x1000;
+        } else {
+            wk->vel_x = -0x80000;
+            wk->acc_x = 0x1000;
+        }
+        pl_jump_sub(wk);
+        if (wk->unk_022 == 0) {
+            if ((wk->unk_549 == 0) && (wk->lever2_trg & 0x70)) {
+                wk->unk_022 = 1;
+                pl_char_set(wk, 2, wk->unk_142 + 0x18);
+            }
+        }
+    }
+    pl_char_move(wk);
+}
 
 extern void (*pl0e_sp03_tbl__1056[])();
 void pl0e_sp0d();
@@ -1285,7 +1359,6 @@ void pl0e_sp0d3(PLW *wk) {
     }
 }
 
-M2C_UNK pl_jump_sub(PLW *);
 void pl0e_sp0d4();
 void pl0e_sp0d4(PLW *wk) {
     if (wk->frm_03 == 0) {

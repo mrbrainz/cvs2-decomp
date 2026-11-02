@@ -946,6 +946,7 @@ void pl09_sp57(PLW *wk) {
 
 #include "common.h"
 #include "plw.h"
+void pl09_nage12(PLW *wk);
 void pl09_sp58(PLW *wk) {
     if (pl09_jump_sub((s32) wk) != 0) {
         if (wk->unk_142 == 2) {
@@ -1260,9 +1261,40 @@ void pl09_nage11(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl09", pl09_nage12);
-
 M2C_UNK ef_phit_set(PLW *, M2C_UNK, M2C_UNK);
+void pl09_nage12(PLW *wk) {
+    PLW *temp_s0;
+    s32 var_s2;
+    s8 temp_v1;
+    u8 temp_v0;
+
+    temp_v0 = wk->unk_3C0[0];
+    temp_s0 = wk->opp;
+    if (temp_v0 != 0) {
+        var_s2 = 0x85;
+    } else {
+        var_s2 = 0x84;
+        wk->unk_3C0[0] = temp_v0 + 1;
+    }
+    pl_char_move(wk);
+    temp_v1 = wk->frm_03;
+    if (temp_v1 == 3) {
+        if ((temp_s0->unk_144 <= 0) || ((u8) wk->unk_3C2[0] != 0)) {
+            wk->step += 1;
+            wk->frm_03 = 0;
+            pl_char_set(wk, 2, 0x2A);
+        }
+    } else if (temp_v1 == 2) {
+        wk->frm_03 = 0;
+        catch_dm_calc3(wk, var_s2);
+        ef_phit_set(wk, -0x50, 0x50);
+    }
+    pl_furi_check(wk);
+    if (pl_nige_check(wk, temp_s0) == 1) {
+        wk->unk_3C2[0] = 1;
+    }
+}
+
 void pl09_nage13();
 void pl09_nage13(PLW *wk) {
     pl_char_move(wk);

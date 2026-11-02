@@ -71,7 +71,7 @@ void pshl27_00_00(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_000);
 
-s32 pet_iroiro_ck(s32);
+s32 pet_iroiro_ck(s32 arg0);
 s32 pet_run_ck(s32);
 s32 pet_turn_ck(s32);
 s32 pet_walk_ck(s32);
@@ -861,7 +861,83 @@ s32 pet_damage_ck(PLW *arg0) {
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pet_iroiro_ck);
+s32 pet_iroiro_ck(s32 arg0) {
+    u8 temp_a1;
+    void *temp_a2;
+    void *temp_a3;
+
+    temp_a2 = M2C_FIELD(arg0, void **, 0x18);
+    temp_a1 = M2C_FIELD(M2C_FIELD(temp_a2, void **, 0xB8), u8 *, 0x13);
+    temp_a3 = M2C_FIELD(temp_a2, void **, 0x3B0);
+    switch (temp_a1) {                              /* irregular */
+    case 1:
+        M2C_FIELD(arg0, s8 *, 0x22) = 2;
+        M2C_FIELD(arg0, s8 *, 7) = 0;
+        pshl27_char_set(arg0, 4);
+        return 1;
+    case 2:
+        M2C_FIELD(arg0, s8 *, 0x22) = 2;
+        M2C_FIELD(arg0, s8 *, 7) = 0;
+        if (M2C_FIELD(temp_a3, s8 *, 1) == 0x15) {
+            pshl27_char_set(arg0, 0x28);
+        } else {
+            pshl27_char_set(arg0, 5);
+        }
+        return 1;
+    case 7:
+        M2C_FIELD(arg0, s8 *, 0x22) = 2;
+        M2C_FIELD(arg0, s8 *, 7) = 0;
+        pshl27_char_set(arg0, 6);
+        return 1;
+    case 10:
+        M2C_FIELD(arg0, s8 *, 0x22) = 0x11;
+        M2C_FIELD(arg0, s8 *, 7) = 0;
+        M2C_FIELD(arg0, s8 *, 0) = 1;
+        M2C_FIELD(arg0, s8 *, 0x14C) = 0;
+        M2C_FIELD(arg0, s8 *, 0x153) = 0;
+        pshl27_char_set(arg0, 0x29);
+        return 1;
+    case 11:
+        M2C_FIELD(arg0, s8 *, 0x22) = 0xA;
+        M2C_FIELD(arg0, s8 *, 7) = 0;
+        pshl27_char_set(arg0, 0x2A);
+        return 1;
+    case 12:
+        if (M2C_FIELD(temp_a2, s16 *, 0x144) < 0) {
+            M2C_FIELD(arg0, s8 *, 0x22) = 0xB;
+            M2C_FIELD(arg0, s8 *, 7) = 0;
+            pshl27_char_set(arg0, 0x2B);
+            return 1;
+        }
+        return 0;
+    case 13:
+        M2C_FIELD(arg0, s8 *, 0x22) = 0xC;
+        M2C_FIELD(arg0, s8 *, 7) = 0;
+        pshl27_char_set(arg0, 0x27);
+        return 1;
+    case 14:
+        M2C_FIELD(arg0, s8 *, 0x22) = 0xD;
+        M2C_FIELD(arg0, s8 *, 7) = 0;
+        pshl27_char_set(arg0, 0x2C);
+        return 1;
+    case 15:
+        M2C_FIELD(arg0, s8 *, 0x22) = 0xE;
+        M2C_FIELD(arg0, s8 *, 7) = 0;
+        pshl27_char_set(arg0, 0x2D);
+        return 1;
+    case 16:
+        M2C_FIELD(arg0, s8 *, 0x22) = 0xF;
+        M2C_FIELD(arg0, s8 *, 7) = 0;
+        return 1;
+    case 17:
+        M2C_FIELD(arg0, s8 *, 0x22) = 0x10;
+        M2C_FIELD(arg0, s8 *, 7) = 0;
+        pshl27_char_set(arg0, 0x2F);
+        return 1;
+    default:
+        return 0;
+    }
+}
 
 s32 pet_hisyo_ck();
 s32 pet_hisyo_ck(PLW *arg0) {

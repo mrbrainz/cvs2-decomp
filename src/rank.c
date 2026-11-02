@@ -32,7 +32,64 @@ void Ranking_demo(void) {
     GameTransSet((void *)draw_dm00);
 }
 
-INCLUDE_ASM("asm/nonmatchings/rank", rank_demo00);
+void play_demo_work_set();
+void load_req_player(s32, s32, s32);
+void load_req(s32);
+void Palette_Init();
+void load_set(s32);
+void Dm08_set();
+extern u8 RankingWork[];
+void rank_demo00(void);
+void rank_demo00(void) {
+    s32 uninit_a0;
+    s32 uninit_a1;
+    s32 uninit_a2;
+    u8 *var_a0;
+    s32 var_v1;
+
+    LoadReqKill();
+    if (Sys->unk_000[0x26] & 1) {
+        play_demo_work_set();
+        load_req(0);
+        load_req_player((s32) player_work, (s32) player_work->chr_id, 0);
+        load_req_player((s32) &player_work[1], (s32) player_work[1].chr_id, 0);
+        if (Sys->unk_03B[0x1A] == 1) {
+            Sys->unk_03B[0x1A] = 2;
+            load_req(2);
+            load_req(0x23);
+        }
+    } else {
+        load_req(0x22);
+    }
+    Palette_Init();
+    Texture_Init();
+    Work_init_all();
+    camera_init(0);
+    load_set(0xA);
+    load_set(7);
+    Sys->unk_000[2] += 1;
+    Sys->unk_000[7] = 0;
+    Sys->unk_000[6] = 0;
+    Sys->unk_000[5] = 0;
+    Sys->unk_000[4] = 0;
+    Sys->unk_000[3] = 0;
+    M2C_FIELD(Sys, s16 *, 8) = 0xB4;
+    M2C_FIELD(Sys, s16 *, 0xE) = 0;
+    M2C_FIELD(Sys, s16 *, 0x10) = 0;
+    M2C_FIELD(Sys, s16 *, 0x12) = 0xA;
+    M2C_FIELD(Sys, s16 *, 0x14) = 0xA;
+    Dm08_set();
+    {
+        s32 i;
+        u8 *p = RankingWork;
+        for (i = 0; i < 8; i += 2) {
+            *(s8 *)(p + 0x144) = 0;
+            *(s8 *)(p + 0x2A4) = 0;
+            p += 0x2C0;
+        }
+    }
+    CpSnd_stream_play(0x19);
+}
 
 s32 get_rankin();
 s32 get_rankin(void *arg0) {

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/can", can_daku);
 
@@ -7,7 +8,12 @@ INCLUDE_ASM("asm/nonmatchings/can", can_handaku);
 
 INCLUDE_ASM("asm/nonmatchings/can", srch_ucode);
 
-INCLUDE_ASM("asm/nonmatchings/can", getbit);
+extern u8 bitpool[];
+extern u8 power[8];
+s32 getbit(s16 arg0);
+s32 getbit(s16 arg0) {
+    return bitpool[arg0 >> 3] & power[arg0 & 7];
+}
 
 s32 g2jodo();
 s32 g2jodo(s32 arg0) {

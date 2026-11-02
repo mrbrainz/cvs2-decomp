@@ -202,7 +202,16 @@ INCLUDE_ASM("asm/nonmatchings/vms", icon_title_set);
 
 INCLUDE_ASM("asm/nonmatchings/vms", dir_name_set);
 
-INCLUDE_ASM("asm/nonmatchings/vms", file_name_set);
+M2C_UNK sprintf(M2C_UNK *, M2C_UNK *, M2C_UNK *, s32, ...);
+extern u8 anon_1130_003E3228[];
+extern u8 anon_1136_003E3238[];
+extern u8 mc_data_name[];
+extern u8 target_name[];
+void file_name_set(s32 arg0);
+void file_name_set(s32 arg0) {
+    s32 v = *(s32 *)(mc_data_name + (arg0 << 2));
+    sprintf((void *)target_name, (void *)anon_1136_003E3238, (void *)anon_1130_003E3228, v, (void *)anon_1130_003E3228, v);
+}
 
 INCLUDE_ASM("asm/nonmatchings/vms", icon_name_set);
 

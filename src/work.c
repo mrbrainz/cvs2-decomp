@@ -32,9 +32,17 @@ void Work_init_all_all(void) {
     WorkStackClear();
 }
 
-INCLUDE_ASM("asm/nonmatchings/work", Player_work_init_sys);
-
 s32 pl_local_work_init(PLW *);
+void Player_work_init_sys(s32 arg0);
+void Player_work_init_sys(s32 arg0) {
+    PLW *temp_s1;
+
+    temp_s1 = &player_work[arg0];
+    memset((s32) temp_s1, 0, 0x5D0);
+    temp_s1->unk_548 = arg0;
+    pl_local_work_init(temp_s1);
+}
+
 s32 Player_work_init(s32 arg0) {
     PLW *temp_s0;
 

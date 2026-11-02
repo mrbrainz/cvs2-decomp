@@ -14,7 +14,20 @@ void st02_00_move(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/st02", st02_01_move);
+void st02_01_move(void *arg0);
+void st02_01_move(void *arg0) {
+    struct { s8 p0[0x1c]; s16 v; s8 p1[0x34 - 0x1e]; f32 f34; f32 f38; s8 p2[0x58 - 0x3c]; f32 f58; f32 f5c; } *s;
+    s16 temp_v1;
+
+    s = (void *)arg0;
+    temp_v1 = s->v + 1;
+    s->v = temp_v1;
+    if ((s16) temp_v1 >= 0x3A98) {
+        s->v = 0;
+    }
+    s->f38 = s->f5c - ((1738.9f * (f32) s->v) / 15000.0f);
+    s->f34 = s->f58 - ((60.73f * (f32) s->v) / 15000.0f);
+}
 
 INCLUDE_ASM("asm/nonmatchings/st02", st02_02_move);
 

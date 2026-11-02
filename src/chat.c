@@ -20,7 +20,37 @@ void nfExit(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/chat", line_up);
+extern s16 CHAT_LOG_VIEW;
+void line_up(void);
+void line_up(void) {
+    s32 temp_a0;
+    s32 *p;
+    s32 c;
+
+    M2C_FIELD(cd, s32 *, 0xCE4) = (s32) (M2C_FIELD(cd, s32 *, 0xCE4) + 1);
+    if (!(M2C_FIELD(cd, s32 *, 0xCE4) & 7)) {
+        nfInit(3);
+    }
+    p = &M2C_FIELD(cd, s32 *, 0xCE4);
+    c = M2C_FIELD(cd, s32 *, 0xCE4) < 0x32;
+    if (!c) {
+        *p = *p - 0x32;
+    }
+    temp_a0 = M2C_FIELD(cd, s32 *, 0xCEC);
+    p = &M2C_FIELD(cd, s32 *, 0xCEC);
+    c = (M2C_FIELD(cd, s32 *, 0xCE4) == temp_a0);
+    if (c) {
+        *p = *p + 1;
+        p = &M2C_FIELD(cd, s32 *, 0xCEC);
+        c = M2C_FIELD(cd, s32 *, 0xCEC) < 0x32;
+        if (!c) {
+            *p = *p - 0x32;
+        }
+        if ((CHAT_LOG_VIEW != 0) && (temp_a0 == M2C_FIELD(cd, s32 *, 0xCE8))) {
+            M2C_FIELD(cd, s32 *, 0xCE8) = (s32) M2C_FIELD(cd, s32 *, 0xCEC);
+        }
+    }
+}
 
 extern u16 tk_dc_sw[];
 extern u8 kbd[8];

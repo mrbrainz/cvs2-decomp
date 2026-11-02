@@ -356,7 +356,29 @@ void cmd_muhenkan(void) {
 
 INCLUDE_ASM("asm/nonmatchings/key", cmd_next_bun);
 
-INCLUDE_ASM("asm/nonmatchings/key", cmd_prev_bun);
+s32 kata_kouho_set(void);
+M2C_UNK apiask_25_FirstKakutei(s32, u8 *, u8 *, u8 *, s16 *);
+s32 apiask_35_PrevBunsetu(u8 *, u8 *);
+extern u8 line[];
+extern u8 zenpo[];
+void cmd_prev_bun(void);
+void cmd_prev_bun(void) {
+    s16 sp2E;
+    s32 temp_s0;
+    s32 temp_v0;
+
+    if ((M2C_FIELD(kb, u8 *, 0x4C) != 0) && (zenpo[0] != 0)) {
+        apiask_25_FirstKakutei(M2C_FIELD(kb, s32 *, 0x58), line, kouho, kouzoku, &sp2E);
+        apiask_35_PrevBunsetu(kouho, kouzoku);
+        temp_v0 = apiask_35_PrevBunsetu(kouho, kouzoku);
+        M2C_FIELD(kb, s32 *, 0x5C) = temp_v0;
+        kata_kouho_set();
+        if (temp_v0 != 0) {
+            temp_s0 = strlen(zenpo);
+            zenpo[temp_s0 - strlen(kouho)] = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", cmd_kakutei_all);
 
@@ -578,7 +600,6 @@ void key_f6(void) {
     }
 }
 
-s32 kata_kouho_set(void);
 void key_f7();
 void key_f7(void) {
     s32 var_v0;

@@ -649,7 +649,55 @@ void pl19_sp11(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp12);
+void pl19_sp12(PLW *arg0);
+void pl19_sp12(PLW *arg0) {
+    u8 *s0;
+    s32 var_s1;
+    u8 temp_a0;
+
+    s0 = (u8 *)arg0 + 0x3C0;
+    var_s1 = 0;
+    if (arg0->unk_549 != 0) {
+        var_s1 = 1;
+    } else {
+        s0[0] += 1;
+        if (s0[0] == 0x32) {
+            s0[1] += 1;
+            s0[0] = 0;
+            if (s0[1] >= 3) {
+                var_s1 = 1;
+                s0[1] = 2;
+            }
+            pl_char_set(arg0, 2, s0[1] + 4);
+        }
+        temp_a0 = arg0->unk_142;
+        switch (temp_a0) {
+        case 0:
+            if (!(arg0->lever2 & 0x100)) {
+                var_s1 = 1;
+            }
+            break;
+        case 1:
+            if (!(arg0->lever2 & 0x200)) {
+                var_s1 = 1;
+            }
+            break;
+        case 2:
+            if (!(arg0->lever2 & 0x400)) {
+                var_s1 = 1;
+            }
+            break;
+        }
+    }
+    if (var_s1 != 0) {
+        arg0->step += 1;
+        arg0->unk_142 = s0[1];
+        arg0->unk_1B4[1] = 0;
+        arg0->unk_1AF = 1;
+        pl_char_set(arg0, 2, 7);
+    }
+    pl_char_move(arg0);
+}
 
 M2C_UNK pshl19_set(PLW *, M2C_UNK);
 void pl19_sp13();

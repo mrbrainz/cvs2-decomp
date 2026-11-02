@@ -65,7 +65,62 @@ void st08_03_move(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/st08", st08_04_move);
 
-INCLUDE_ASM("asm/nonmatchings/st08", st08_05_move);
+M2C_UNK CpSnd_st_pan_Req(PLW *, s32, s8);
+extern s8 st08_s006_chr[];
+extern s8 st08_s006_pos[];
+void st08_05_move(PLW *arg0);
+void st08_05_move(PLW *arg0) {
+    s16 temp_v1_3;
+    s32 temp_s1;
+    s32 temp_s1_2;
+    s8 temp_v1;
+    s32 temp_v1_2;
+
+    if (arg0->unk_004 == 0) {
+        arg0->unk_002 = 0;
+        if (scroll_work[0x3d] != 0) {
+            arg0->unk_004 += 1;
+            arg0->timer = (arg0->timer + 1) & 0xF;
+            arg0->timer2 = 0;
+            arg0->disp_flags = 1;
+            arg0->unk_030 = 15.0f * (f32) (*((s8 *)st08_s006_pos + arg0->timer) - 5);
+            temp_v1 = arg0->unk_022;
+            if (temp_v1 == 0) {
+                temp_s1 = (!(Rnd() & 1) ? 8 : 9) & 0xFF;
+                CpSnd_sw_vo_Req(arg0, temp_s1);
+                CpSnd_st_pan_Req(arg0, temp_s1, *((s8 *)st08_s006_pos + arg0->timer));
+                return;
+            }
+            if ((s8) temp_v1 == 1) {
+                temp_s1_2 = (!(Rnd() & 1) ? 0xA : 0xB) & 0xFF;
+                CpSnd_sw_vo_Req(arg0, temp_s1_2);
+                CpSnd_st_pan_Req(arg0, temp_s1_2, *((s8 *)st08_s006_pos + arg0->timer));
+            }
+        }
+    } else {
+        if (arg0->unk_022 != 0) {
+            if (!(arg0->timer & 1)) {
+            } else {
+                arg0->unk_002 = 0;
+            }
+        } else if (arg0->timer & 1) {
+        } else {
+            arg0->unk_002 = 0;
+        }
+        temp_v1_2 = *(s8 *)(arg0->unk_022 * 8 + (st08_s006_chr + arg0->timer2));
+        if (temp_v1_2 == 0) {
+            arg0->unk_002 = 0;
+        } else {
+            arg0->unk_088 = temp_v1_2;
+            arg0->unk_02C = model_work;
+        }
+        temp_v1_3 = arg0->timer2 + 1;
+        arg0->timer2 = temp_v1_3;
+        if ((s16) temp_v1_3 >= 8) {
+            arg0->unk_004 = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/st08", st08_06_move);
 

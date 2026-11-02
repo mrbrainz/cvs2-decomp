@@ -76,9 +76,13 @@ INCLUDE_ASM("asm/nonmatchings/init_3522D0", set_entry2);
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", srch_page);
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", page_fix);
-
 s32 prefix(void *, M2C_UNK, M2C_UNK);
+extern u8 mainindex[];
+s32 page_fix(s32 arg0, s32 arg1);
+s32 page_fix(s32 arg0, s32 arg1) {
+    return (*(u8 *)(arg1 + prefix((u8 *)mainindex + ((arg0 + 1) * 4), arg1, 4)) == 0) ^ 1;
+}
+
 extern u8 mainindex[];
 s32 calc_pulen(s32 arg0, s32 arg1);
 s32 calc_pulen(s32 arg0, s32 arg1) {
@@ -180,7 +184,47 @@ void flush_pages(void) {
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", init_entid_tab);
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", set_entid_tab);
+extern u8 entid_tab[];
+s32 set_entid_tab(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 set_entid_tab(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    u8 *var_t2;
+    s32 var_t3;
+    s32 var_v0;
+    u8 temp_t1;
+    u8 *temp_t0;
+
+    var_t2 = entid_tab;
+    var_t3 = -1;
+    var_v0 = 0;
+loop_1:
+    temp_t1 = *var_t2;
+    if (temp_t1 == 0) {
+        if (var_t3 == -1) {
+            var_t3 = var_v0;
+        }
+        goto block_8;
+    }
+    if ((*(u16 *)(var_t2 + 2) == arg0) && (*(s16 *)(var_t2 + 4) == arg1) && (*(s16 *)(var_t2 + 6) == arg2)) {
+        *var_t2 = (u8) (temp_t1 + 1);
+        return var_v0;
+    }
+block_8:
+    var_v0 += 1;
+    var_t2 += 8;
+    if (var_v0 >= 0x80) {
+        if (var_t3 == -1) {
+            return -1;
+        }
+        temp_t0 = entid_tab + (var_t3 * 8);
+        *(s8 *)(temp_t0 + 0) = 1;
+        *(s16 *)(temp_t0 + 2) = arg0;
+        *(s16 *)(temp_t0 + 4) = arg1;
+        *(s16 *)(temp_t0 + 6) = arg2;
+        *(s8 *)(temp_t0 + 1) = arg3;
+        return var_t3;
+    }
+    goto loop_1;
+}
 
 extern u8 entid_tab[];
 s32 get_entid_tab(u64 arg0, s32 *arg1, s32 *arg2, s32 *arg3);
@@ -200,7 +244,28 @@ s32 get_entid_tab(u64 arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
     return M2C_FIELD(temp_v1, u16 *, 2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", get_maxtime);
+s32 get_maxtime(s32 *arg0, s32 arg1);
+s32 get_maxtime(s32 *arg0, s32 arg1) {
+    s32 var_v0;
+    s32 i;
+    s32 temp_v1;
+    u8 *temp_t0;
+
+    var_v0 = 0;
+    for (i = 0; i < arg1; i++, arg0 += 2) {
+        temp_v1 = *arg0;
+        if (temp_v1 >= 0 && temp_v1 < 0x80) {
+            temp_t0 = entid_tab + (temp_v1 * 8);
+            if (temp_t0[0] > 0) {
+                u8 t = temp_t0[1];
+                if (var_v0 < (s32) t) {
+                    var_v0 = t;
+                }
+            }
+        }
+    }
+    return var_v0;
+}
 
 s32 update_entid_rtime(s32 *arg0, s32 arg1, s8 arg2);
 s32 update_entid_rtime(s32 *arg0, s32 arg1, s8 arg2) {

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void sp3_cmd_check(PLW *wk);
 void catch_hosei4(PLW *wk);
 void em2f_rnd_atck(PLW *wk);
 void pl2f_sp53_e1(PLW *wk);
@@ -1228,7 +1229,25 @@ void pl2f_sp34(PLW *wk) {
     pl_to_normal();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", sp3_cmd_check);
+s32 em2f_sp_move();
+void sp3_cmd_check(PLW *wk) {
+    s8 *temp_s0;
+
+    temp_s0 = wk->unk_2D8;
+    if (wk->unk_549 == 0) {
+        temp_s0[4] = 1;
+        if (cmd_236p_check(wk, temp_s0) == 0) {
+            return;
+        }
+        goto block_4;
+    }
+    if (em2f_sp_move() != 0) {
+block_4:
+        wk->unk_3D7[6] = -1;
+        pl_com_clr(temp_s0);
+        temp_s0[4] = 1;
+    }
+}
 
 void pl2f_sp3_exit(PLW *arg0, s8 arg1);
 void pl2f_sp3_exit(PLW *arg0, s8 arg1) {
@@ -1271,7 +1290,30 @@ void pl2f_sp40(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp41);
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp42);
+void pl2f_sp45_land();
+void pl2f_sp45_land();
+void pl2f_sp42(PLW *wk);
+void pl2f_sp42(PLW *wk) {
+    s8 *flag = (s8 *) ((u8 *) wk + 0x3C0) + 0x1D;
+    if (wk->unk_3D7[6] == 0) {
+        sp4_shot_ck(wk);
+    }
+    pl_rate_add(wk);
+    if (land_pos_ck((s32) wk) == 1) {
+        pl2f_sp45_land(wk);
+        return;
+    }
+    if (((wk->ground_y + 0x18) & 0xFFFF) < (s32) (u16) wk->pos_y) {
+        if (*flag != 0) {
+            wk->step += 1;
+            pl_char_set(wk, 2, wk->unk_142 + 0xF);
+            return;
+        }
+        goto block_8;
+    }
+block_8:
+    pl_char_move(wk);
+}
 
 void pl2f_sp43();
 void pl2f_sp43(PLW *wk) {
@@ -1306,7 +1348,6 @@ void pl2f_sp44(PLW *wk) {
     }
 }
 
-void pl2f_sp45_land();
 void pl2f_sp45();
 void pl2f_sp45(PLW *wk) {
     pl_rate_add(wk);
@@ -1318,7 +1359,6 @@ void pl2f_sp45(PLW *wk) {
 }
 
 M2C_UNK pl_land_sd(PLW *);
-void pl2f_sp45_land();
 void pl2f_sp45_land(PLW *wk) {
     wk->step = 6;
     wk->unk_157 = 0;
@@ -2108,7 +2148,6 @@ void pl2f_nage16(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp_atck_sub);
 
 extern void (*em2f_sp_move_jmp__1591[])();
-s32 em2f_sp_move();
 s32 em2f_sp_move(PLW *wk) {
     em2f_sp_move_jmp__1591[(wk->lever_act & 0xF)]();
 }

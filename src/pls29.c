@@ -268,7 +268,23 @@ INCLUDE_ASM("asm/nonmatchings/pls29", type06_move_0028C600);
 
 INCLUDE_ASM("asm/nonmatchings/pls29", type06_int_0028C680);
 
-INCLUDE_ASM("asm/nonmatchings/pls29", type06_mov_0028C850);
+extern u8 pls2906_scale_tbl[];
+void type06_mov_0028C850(PLW *wk);
+void type06_mov_0028C850(PLW *wk) {
+    PLW *temp_s0;
+    u8 temp_a0;
+
+    temp_s0 = wk->owner;
+    ef_char_move();
+    temp_a0 = (u8) wk->unk_021;
+    if (temp_a0 & 7) {
+        wk->unk_048 = temp_s0->unk_048 * (((f32 *)pls2906_scale_tbl)[(temp_a0 & 0xFF)]);
+        wk->unk_04C = temp_s0->unk_04C * (((f32 *)pls2906_scale_tbl)[(u8) wk->unk_021]);
+    }
+    if ((s8) wk->frm_flags < 0) {
+        Push_work(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls29", type07_move_0028C8F0);
 

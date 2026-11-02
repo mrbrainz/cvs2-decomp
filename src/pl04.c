@@ -950,7 +950,36 @@ void pl04_sp56(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp57);
+M2C_UNK catch_dm_calc(PLW *, s32);
+void pl04_sp57(PLW *wk);
+void pl04_sp57(PLW *wk) {
+    s16 *base;
+    u8 *flag;
+    pl_char_move(wk);
+    pl_jump_sub(wk);
+    base = (s16 *)((u8 *)wk + 0x3C0);
+    flag = (u8 *)(base + 3);
+    if ((u8) wk->unk_3C5[1] == 0) {
+        if (wk->vel_y < 0) {
+            CpSnd_pl_vo_Req(wk, 0x21);
+            *flag = 1;
+        }
+    }
+    if (land_pos_ck((s32) wk) == 1) {
+        land_pos_set(wk);
+        wk->step += 1;
+        catch_dm_calc(wk, (s32) *(sp5_hit_dt_t + 3 + (wk->unk_142 * 4)));
+        CpSnd_cm_vo_Req(wk, 0x35);
+        CpSnd_cm_vo_Req(wk, 5);
+        ef_sp_gr_hit_set(wk, -0x20, 0);
+        if (wk->unk_142 == 2) {
+            cam_shake_set(1U);
+            pl_char_set(wk, 2, 0x14);
+            return;
+        }
+        pl_char_set(wk, 2, 0x12);
+    }
+}
 
 void pl04_sp58();
 void pl04_sp58(PLW *wk) {
@@ -1079,7 +1108,6 @@ void pl04_sp64(PLW *wk) {
     }
 }
 
-M2C_UNK catch_dm_calc(PLW *, s32);
 void pl04_sp65();
 void pl04_sp65(PLW *wk) {
     pl_char_move(wk);

@@ -78,7 +78,33 @@ void pl1c_appear(PLW *wk) {
     pl1c_appear_tbl__81[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_appear0);
+void pl1c_appear0(PLW *wk);
+void pl1c_appear0(PLW *wk) {
+    PLW *temp_a1;
+    s8 temp_v1;
+
+    temp_a1 = wk->opp;
+    wk->step += 1;
+    temp_v1 = temp_a1->unk_001;
+    if (temp_v1 == 11) {
+        pl_char_set(wk, 0, 0x50);
+    } else if (temp_v1 == 19) {
+        wk->step = 2;
+        pl_char_set(wk, 0, 0x51);
+    } else if (temp_v1 == 33) {
+        wk->step = 5;
+        wk->wait_timer = 0x8C;
+        pl_char_set(wk, 0, 0x2F);
+    } else {
+        if (wk->unk_548 == Sys->unk_03B[0xD6]) {
+            pl_to_normal();
+        } else if (Rnd() & 1) {
+            pl_char_set(wk, 0, 0x24);
+        } else {
+            pl_char_set(wk, 0, 0x52);
+        }
+    }
+}
 
 void pl1c_appear1();
 void pl1c_appear1(PLW *wk) {
@@ -385,7 +411,7 @@ s32 com_sp_kuuga_ck(s32);
 s32 com_sp_provoke_ck_00224820(s32);
 s32 com_sp_raiou_ck(s32 arg0);
 s32 com_sp_saiha_ck(s32 arg0);
-s32 com_sp_ukuuga_ck(s32);
+s32 com_sp_ukuuga_ck(s32 arg0);
 void pl1c_special_ck();
 void pl1c_special_ck(s32 arg0) {
     if ((com_sp_hien_k_ck((PLW *) arg0) == 0) && (com_sp_hien_p_ck(arg0) == 0) && (com_sp_haou_ck_00224890(arg0) == 0) && (com_sp_hyaku_ck(arg0) == 0) && (com_sp_ukuuga_ck(arg0) == 0) && (com_sp_kuuga_ck(arg0) == 0) && (com_sp_saiha_ck(arg0) == 0) && (com_sp_koou_ck(arg0) == 0) && (com_sp_raiou_ck(arg0) == 0) && (com_sp_provoke_ck_00224820(arg0) == 0)) {
@@ -428,7 +454,22 @@ s32 com_sp_hyaku_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1c", com_sp_ukuuga_ck);
+s32 com_sp_ukuuga_ck(s32 arg0) {
+    s32 s1 = arg0;
+    s8 *s0 = (s8 *)(s1 + 0x3C0);
+    s8 *a1 = (s8 *)(s1 + 0x2E8);
+    if (M2C_FIELD(arg0, s8 *, 4) == 1) {
+        if (M2C_FIELD(arg0, s8 *, 5) == 0) {
+            if ((M2C_FIELD(arg0, s8 *, 6) == 7) && (M2C_FIELD(arg0, u16 *, 0x200) == 4) && (M2C_FIELD(arg0, u8 *, 0x142) == 2) && (M2C_FIELD(arg0, s8 *, 7) >= 2)) {
+                if ((cmd_623p_check(arg0, a1) == 1) && (M2C_FIELD(arg0, u16 *, 0x4FE) & 0x400) && (land_pos_ck(arg0) != 1)) {
+                    s0[1] = 1;
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1c", com_sp_kuuga_ck);
 

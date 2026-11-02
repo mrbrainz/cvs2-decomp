@@ -112,7 +112,7 @@ void type02_move_0029D7A0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl05", type02_int_0029D7C0);
 
-M2C_UNK type02_pos_set(void *, void *);
+s32 type02_pos_set(void *arg0, void *arg1);
 void type02_mov_0029D8D0();
 void type02_mov_0029D8D0(void *arg0) {
     s16 temp_a0;
@@ -237,7 +237,25 @@ void pshl05_ers(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl05", type01_pos_set);
 
-INCLUDE_ASM("asm/nonmatchings/pshl05", type02_pos_set);
+s32 fptosi(f32);
+s32 type02_pos_set(void *arg0, void *arg1) {
+    s32 temp_s2;
+    s32 temp_s2_2;
+    s32 temp_s2_3;
+    s32 temp_v0;
+
+    if (M2C_FIELD(arg1, s8 *, 0xA4) == 0) {
+        temp_s2 = M2C_FIELD(arg1, s16 *, 0x3E);
+        M2C_FIELD(arg0, s16 *, 0x3E) = temp_s2 - fptosi(82.0f * M2C_FIELD(arg1, f32 *, 0x48));
+    } else {
+        temp_s2_2 = M2C_FIELD(arg1, s16 *, 0x3E);
+        M2C_FIELD(arg0, s16 *, 0x3E) = temp_s2_2 + fptosi(82.0f * M2C_FIELD(arg1, f32 *, 0x48));
+    }
+    temp_s2_3 = M2C_FIELD(arg1, s16 *, 0x42);
+    temp_v0 = fptosi(115.0f * M2C_FIELD(arg1, f32 *, 0x4C));
+    M2C_FIELD(arg0, s16 *, 0x42) = (s16) (temp_s2_3 + temp_v0);
+    return temp_v0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl05", type03_pos_set_0029E480);
 

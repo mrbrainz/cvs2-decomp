@@ -69,7 +69,34 @@ void st04_07_move(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x28) = 0x2000;
 }
 
-INCLUDE_ASM("asm/nonmatchings/st04", st04_08_pull_sub2);
+void stage_wk_move();
+extern u8 model_work[];
+extern s32 bus_wp;
+void st04_08_pull_sub2(s32 arg0);
+void st04_08_pull_sub2(s32 arg0) {
+    u8 i;
+    void *temp_v0;
+
+    for (i = 0; i < 4; i++) {
+        temp_v0 = (void *) (Pull_work(arg0, 7, 2));
+        if (temp_v0 == 0) {
+            break;
+        }
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = stage_wk_move;
+        M2C_FIELD(temp_v0, s8 *, 0x23) = (s8) (((s8) i) + 5);
+        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) M2C_FIELD(temp_v0, s8 *, 0x23);
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = 2;
+        M2C_FIELD(temp_v0, s8 *, 0x21) = (s8) i;
+        M2C_FIELD(temp_v0, s8 *, 0x22) = 0;
+        M2C_FIELD(temp_v0, s32 *, 0x30) = 0;
+        M2C_FIELD(temp_v0, s32 *, 0x34) = 0;
+        M2C_FIELD(temp_v0, s32 *, 0x38) = 0;
+        M2C_FIELD(temp_v0, s32 *, 0x28) = 0x2021;
+        M2C_FIELD(temp_v0, s32 *, 0x60) = 0x3F800000;
+        M2C_FIELD(temp_v0, s32 *, 0x18) = (s32) bus_wp;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/st04", st04_08_move);
 

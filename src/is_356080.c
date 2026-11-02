@@ -74,7 +74,32 @@ s32 shiftlen(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/is_356080", sstrtom);
 
-INCLUDE_ASM("asm/nonmatchings/is_356080", to_ucode);
+s32 srch_ucode(s32);
+s32 to_ucode(s32 arg0);
+s32 to_ucode(s32 arg0) {
+    s32 temp_a1;
+    s32 temp_v1;
+
+    temp_a1 = arg0 & 0xFFFF;
+    if (temp_a1 > 0x20) {
+        if (temp_a1 < 0x7F) {
+            return 0;
+        }
+        goto block_4;
+    }
+block_4:
+    temp_v1 = temp_a1 & 0xFF00;
+    switch (temp_v1) {                              /* irregular */
+    case 0x2300:
+        return temp_a1 & 0x7F;
+    case 0x2400:
+        return ((temp_a1 & 0x7F) | 0x80) & 0xFF;
+    case 0x2500:
+        return 0;
+    default:
+        return srch_ucode(arg0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/is_356080", is_kata);
 

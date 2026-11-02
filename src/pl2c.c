@@ -758,7 +758,38 @@ void pl2c_sp00(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0xF);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_sp01);
+extern u32 pl2c_sp01_tbl__682[];
+void pl2c_sp01(PLW *wk);
+void pl2c_sp01(PLW *wk) {
+    s8 temp_v1;
+
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+        return;
+    }
+    temp_v1 = wk->frm_02;
+    if (temp_v1 == 2) {
+        switch (wk->unk_142) {
+        case 0:
+            wk->vel_x = 0x100000;
+            break;
+        case 1:
+            wk->vel_x = 0x2B0000;
+            break;
+        case 2:
+            wk->vel_x = 0x240000;
+            break;
+        }
+    } else {
+        wk->vel_x = pl2c_sp01_tbl__682[temp_v1];
+    }
+    wk->frm_02 = 0;
+    if (wk->dir == 0) {
+        wk->vel_x = -wk->vel_x;
+    }
+    pl_rate_add_x(wk);
+}
 
 extern void (*pl2c_sp1_tbl__700[])();
 void pl2c_sp1();

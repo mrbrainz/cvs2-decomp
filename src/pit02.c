@@ -2,7 +2,26 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/pit02", pl_gp_calc);
+extern s8 efct_req_flag;
+extern s8 efct_req_type;
+void pl_gp_calc(PLW *arg0, s32 arg1, s32 arg2);
+void pl_gp_calc(PLW *arg0, s32 arg1, s32 arg2) {
+    struct { s8 p[0x530]; s32 v; } *fa_arg0_530;
+    fa_arg0_530 = (void *)arg0;
+    if ((arg0->unk_549 == 0) && (Sys->unk_03B[0xD5] == 0) && (Sys->unk_03B[0xB] != 3)) {
+        fa_arg0_530->v = (s32) (fa_arg0_530->v + arg1);
+        if (fa_arg0_530->v < -0xF423F) {
+            fa_arg0_530->v = -0xF423F;
+        }
+        if (fa_arg0_530->v >= 0x989680) {
+            fa_arg0_530->v = 0x98967F;
+        }
+        if (arg2 >= 0) {
+            efct_req_type = (s8) arg2;
+            efct_req_flag = 1;
+        }
+    }
+}
 
 extern s8 efct_req_flag;
 extern s8 efct_req_type;

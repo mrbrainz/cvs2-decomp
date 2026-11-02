@@ -252,7 +252,64 @@ void pshl2c_01_move(PLW *wk) {
     pshl2c_01_jmp_tbl__158[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_01_int);
+s32 fptosi(f32);
+void pshl2c_01_int(PLW *wk);
+void pshl2c_01_int(PLW *wk) {
+    PLW *temp_s0;
+    s32 temp_s2;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->step = 0;
+    wk->cd = temp_s0->cd;
+    wk->unk_154[0] = 0;
+    wk->unk_155 = 0;
+    wk->unk_156 = 0;
+    wk->unk_14A[0] = 1;
+    wk->unk_144 = 0;
+    wk->unk_146 = wk->unk_144;
+    wk->unk_153 = 0;
+    pshl_tbl_set((s32) wk, 0);
+    wk->unk_022 = 0;
+    wk->timer2 = 0;
+    temp_v1 = temp_s0->cd->anim;
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 5);
+    pshl2c_se_set(wk);
+    if (temp_s0->dir == 0) {
+        temp_s2 = temp_s0->pos_x;
+        wk->pos_x = temp_s2 - fptosi(256.0f * temp_s0->unk_048);
+        wk->vel_x = 0x40000;
+    } else {
+        temp_s2 = temp_s0->pos_x;
+        wk->pos_x = temp_s2 + fptosi(256.0f * temp_s0->unk_048);
+        wk->vel_x = -0x40000;
+    }
+    temp_s2 = temp_s0->pos_y;
+    wk->pos_y = temp_s2 + fptosi(208.0f + temp_s0->unk_04C);
+    wk->vel_y = -0x80000;
+    wk->acc_y = 0;
+    wk->disp_flags = 0;
+    wk->scale_z = 0x3F800000;
+    wk->scale_y = 0x3F800000;
+    wk->scale_x = 0x3F800000;
+    wk->alpha = 1.0f;
+    wk->unk_050 = 1.0f;
+    wk->unk_04C = 1.0f;
+    wk->unk_048 = 1.0f;
+    wk->unk_024 = temp_s0->unk_024;
+    wk->unk_08B = 1;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x40;
+    wk->unk_0A8[2] = 0x40;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
+}
 
 extern void (*pshl2c_01_jmp_tbl__176[])();
 void pshl2c_01_mov();

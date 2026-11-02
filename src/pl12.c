@@ -908,7 +908,25 @@ void pl12_sp52(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp53);
+void pl12_sp53(PLW *wk);
+void pl12_sp53(PLW *wk) {
+    u8 *p = (u8 *)&wk->unk_3C0[0];
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        pshl12_00_set(wk, (s32) wk->unk_142);
+        if (*p == 1) {
+            ef_bomb_set(wk, -0x10, 0);
+        } else {
+            ef_bomb_set(wk, -0x50, 0);
+        }
+        cam_shake_set(1U);
+        *p += 1;
+    }
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+    }
+}
 
 extern void (*pl12_sp6_tbl__575[])();
 void pl12_sp6();

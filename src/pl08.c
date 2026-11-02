@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void kabe_jmp_set(void *arg0, s32 arg1);
 void pl08_sp2_to_land();
 void pl08_sp6_to_land();
 void pl08_special();
@@ -766,7 +767,24 @@ void kabe_jmp_set_L(void *a0) {
     kabe_jmp_set(a0, scroll_work.w[1] + 0x01C00000);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", kabe_jmp_set);
+void kabe_jmp_set(void *arg0, s32 arg1) {
+    s32 var_a2;
+
+    arg1 = arg1 - (M2C_FIELD(arg0, s32 *, 0x3C) + 0x02800000);
+    var_a2 = arg1 >> 8;
+    if (arg1 < 0) {
+        var_a2 = (s32) (arg1 + 0xFF) >> 8;
+    }
+    M2C_FIELD(arg0, s32 *, 0x90) = (s32) (var_a2 * 0xC);
+    M2C_FIELD(arg0, s32 *, 0x98) = 0;
+    M2C_FIELD(arg0, s32 *, 0x94) = 0x4E666;
+    M2C_FIELD(arg0, s32 *, 0x9C) = -0x3000;
+    if (M2C_FIELD(arg0, s32 *, 0x90) < 0) {
+        M2C_FIELD(arg0, s8 *, 0xA4) = 0;
+        return;
+    }
+    M2C_FIELD(arg0, s8 *, 0xA4) = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl08", kabe_jmp2);
 

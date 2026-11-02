@@ -9,7 +9,14 @@ void AdjustScreen();
 
 INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", plReport);
 
-INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", plMemset);
+void plMemset(s8 *arg0, s8 arg1, s32 arg2);
+void plMemset(s8 *arg0, s8 arg1, s32 arg2) {
+    s32 i;
+
+    for (i = 0; i < arg2; i++) {
+        *arg0++ = arg1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", plMemcpy);
 

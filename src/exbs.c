@@ -39,7 +39,46 @@ void ending_move(void) {
 
 INCLUDE_ASM("asm/nonmatchings/exbs", nmnm_ending);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", nmbs_ending);
+void to_staff_init();
+M2C_UNK ending_cut_sub();
+void nmbs_ending(void);
+void nmbs_ending(void) {
+    s8 temp_a3;
+
+    if (Start_demo_cut() != 0) {
+        ending_cut_sub();
+    }
+    temp_a3 = Sys->unk_000[4];
+    switch (temp_a3) {                              /* irregular */
+    case 0:
+        Sys->unk_000[4] = 3;
+        break;
+    case 1:
+        Sys->unk_000[4] = 2;
+        M2C_FIELD(Sys, s16 *, 8) = 0x1F;
+        screen_fade_set(-1, 0x1E, 1);
+        sdStreamFadeOutN(0x1E);
+        sdAllSoundOffN();
+        break;
+    case 2:
+        M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) - 1);
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            Sys->unk_000[4] = 4;
+            break;
+        }
+        break;
+    case 3:
+        if (Dm23_set() != 0) {
+            Sys->unk_000[4] += 1;
+            break;
+        }
+        break;
+    case 4:
+        Sys->unk_000[3] += 1;
+        to_staff_init();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_g_ending);
 
@@ -242,7 +281,53 @@ INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move0e);
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move0f);
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move10);
+void exbs_set_move10(void *arg0, M2C_UNK arg2);
+void exbs_set_move10(void *arg0, M2C_UNK arg2) {
+    char *p = (char *)arg0;
+    f32 temp_f0;
+    f32 temp_f1;
+    s8 temp_a3;
+
+    temp_a3 = *(s8 *)(p + 4);
+    if ((temp_a3 != 0x63) && (temp_a3 != 2)) {
+        switch (temp_a3) {
+        case 0:
+            *(s8 *)(p + 4) = (s8)(temp_a3 + 1);
+            *(s8 *)(p + 2) = 1;
+            *(s32 *)(p + 0x60) = 0x3F666666;
+            *(f32 *)(p + 0x64) = 0.0f;
+            *(f32 *)(p + 0x68) = 0.0f;
+            *(f32 *)(p + 0x6C) = 0.0f;
+            *(s16 *)(p + 0x1C) = 0;
+            *(s16 *)(p + 0x1E) = 2;
+            *(s8 *)(p + 0x22) = 2;
+            /* fallthrough */
+        case 1:
+            *(s16 *)(p + 0x1C) = (s16)(*(s16 *)(p + 0x1C) + 1);
+            if (*(s16 *)(p + 0x1C) >= *(s16 *)(p + 0x1E)) {
+                *(s8 *)(p + 0x22) = (s8)(*(s8 *)(p + 0x22) - 1);
+                if (*(s8 *)(p + 0x22) < 0) {
+                    *(s8 *)(p + 4) = (s8)(*(s8 *)(p + 4) + 1);
+                    *(s8 *)(p + 2) = 0;
+                    return;
+                }
+                *(s16 *)(p + 0x1C) = 0;
+                temp_f1 = *(f32 *)(p + 0x64) - 1.0f;
+                *(f32 *)(p + 0x64) = temp_f1;
+                if (temp_f1 < 0.0f) {
+                    *(f32 *)(p + 0x64) = 1.0f;
+                }
+                temp_f0 = *(f32 *)(p + 0x64);
+                *(f32 *)(p + 0x6C) = temp_f0;
+                *(f32 *)(p + 0x68) = temp_f0;
+                return;
+            }
+            break;
+        }
+    } else {
+        Push_work();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move11);
 
@@ -311,7 +396,6 @@ INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set13);
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set14);
 
-void to_staff_init();
 void to_staff_init(void) {
     Sys->unk_000[4] = 0;
     Sys->unk_000[5] = 0;

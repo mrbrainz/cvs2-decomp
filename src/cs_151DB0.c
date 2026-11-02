@@ -32,7 +32,73 @@ void cs_main_menu00(void) {
     M2C_FIELD(Sys, s16 *, 0x16) = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_main_menu01);
+extern s8 result_flag;
+extern s8 cursor;
+extern s8 CS_Option_Work[];
+M2C_UNK menu_model_set00();
+M2C_UNK mode_cover_set();
+M2C_UNK mode_enable_sub(M2C_UNK, s8, SYS *, s8);
+extern s16 lever;
+extern s8 mode_nml_tbl[];
+extern s8 mode_sec_tbl[];
+extern s8 modemax;
+extern s8 *modetbl;
+void cs_main_menu01(void);
+void cs_main_menu01(void) {
+    s32 var_a0;
+    s8 *var_a1;
+
+    Sys->unk_000[1] = 2;
+    M2C_FIELD(Sys, s16 *, 8) = 0x28;
+    Sys->unk_000[4] = 0;
+    Sys->unk_000[5] = 0;
+    M2C_FIELD(Sys, s16 *, 0xA) = 0;
+    M2C_FIELD(Sys, s16 *, 0xC) = 0;
+    M2C_FIELD(Sys, s16 *, 0xE) = 0;
+    M2C_FIELD(Sys, s16 *, 0x10) = 0;
+    Sys->unk_03B[0xB] = 0;
+    Sys->unk_03B[0x1B] = -1;
+    Sys->unk_03B[0x1C] = -1;
+    result_flag = 0;
+    lever = 0;
+    cursor = 0;
+    if (CS_Option_Work[0xd] != 0) {
+        modemax = 8;
+        modetbl = mode_sec_tbl;
+    } else {
+        modemax = 7;
+        modetbl = mode_nml_tbl;
+    }
+    var_a1 = modetbl;
+    var_a0 = 0;
+    while (var_a0 < modemax) {
+        if (Sys->unk_03B[0xB] == *var_a1) {
+            break;
+        }
+        var_a1 += 1;
+        var_a0 += 1;
+        cursor += 1;
+    }
+    mode_enable_sub(0, cursor, Sys, modemax);
+    Palette_Init();
+    Texture_Init();
+    Work_init_all();
+    Replay_stop();
+    CS_ConfigSet();
+    CS_PauseInit();
+    nfInit(0);
+    LoadReqKill();
+    camera_init(4);
+    bg_set(0);
+    fog_init(0);
+    light_set(0);
+    load(0x2E);
+    load(7);
+    sel_item00_set();
+    menu_model_set00();
+    mode_cover_set();
+    screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 8), 0);
+}
 
 void cs_main_menu02();
 void cs_main_menu02(void) {

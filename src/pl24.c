@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void kabe_jmp_set_0023DEE0(void *arg0, s32 arg1);
 void pl24_special();
 void pl24_nage11();
 void vs28_appear0();
@@ -460,7 +461,7 @@ INCLUDE_ASM("asm/nonmatchings/pl24", pl24_jatck_set);
 s32 cmd_delta2_ck(s32);
 s32 cmd_delta_ck(s32);
 s32 cmd_gc24_ck();
-s32 cmd_hayagake_ck(s32);
+s32 cmd_hayagake_ck(s32 arg0);
 s32 cmd_izuna_ck(s32);
 s32 cmd_provoke_ck_0023CA10(s32);
 s32 cmd_reppu_ck_0023C990(s32);
@@ -512,7 +513,31 @@ s32 cmd_sp_kick_ck(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl24", cmd_sp_izuna_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl24", cmd_hayagake_ck);
+s32 cmd_hayagake_ck(s32 arg0) {
+    s32 temp_s0;
+
+    temp_s0 = arg0 + 0x2C8;
+    if (cmd_236k_check(arg0, temp_s0) == 1) {
+        if ((*(s8 *)(arg0 + 4) == 1) && (*(s8 *)(arg0 + 5) == 0) && (*(s8 *)(arg0 + 6) == 7) && (*(s8 *)(arg0 + 7) == 1) && (*(u16 *)(arg0 + 0x200) == 0xA)) {
+            pl_special_set((PLW *) arg0);
+            *(u16 *)(arg0 + 0x200) = 1U;
+            *(s8 *)(arg0 + 0x1AF) = 1;
+            *(s8 *)(arg0 + 0x22) = 1;
+            pl_sp_kick(arg0, temp_s0);
+            return 1;
+        }
+        if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            *(u16 *)(arg0 + 0x200) = 1U;
+            *(u8 *)(arg0 + 0xA4) = *(u8 *)(arg0 + 0x1B6);
+            *(s8 *)(arg0 + 0x1AF) = 1;
+            *(s8 *)(arg0 + 0x22) = 0;
+            pl_sp_kick(arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 cmd_tonfa_ck(s32 arg0) {
     void *temp_s0;
@@ -1166,7 +1191,13 @@ void kabe_jmp_set_L_0023DEC0(void *a0) {
     kabe_jmp_set_0023DEE0(a0, scroll_work[1] + 0x01C00000);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", kabe_jmp_set_0023DEE0);
+void kabe_jmp_set_0023DEE0(void *arg0, s32 arg1) {
+    arg1 = arg1 - (M2C_FIELD(arg0, s32 *, 0x3C) + 0x02800000);
+    M2C_FIELD(arg0, s32 *, 0x90) = (arg1 / 256) * 0xC;
+    M2C_FIELD(arg0, s32 *, 0x98) = 0;
+    M2C_FIELD(arg0, s32 *, 0x94) = 0x30000;
+    M2C_FIELD(arg0, s32 *, 0x9C) = -0x2000;
+}
 
 extern void (*pl24_sp3_tbl__838[])();
 void pl24_sp3();

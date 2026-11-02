@@ -220,7 +220,15 @@ INCLUDE_ASM("asm/nonmatchings/ge", ge_model_002);
 
 INCLUDE_ASM("asm/nonmatchings/ge", ge_model_003);
 
-INCLUDE_ASM("asm/nonmatchings/ge", ex_sel_dead_check);
+s32 ex_sel_dead_check(s32 arg0);
+s32 ex_sel_dead_check(s32 arg0) {
+    if (Sys->unk_000[4] != 3) {
+        M2C_FIELD(arg0, s8 *, 4) = 0x63;
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", ge_model_004);
 
@@ -228,7 +236,7 @@ INCLUDE_ASM("asm/nonmatchings/ge", ge_model_005);
 
 INCLUDE_ASM("asm/nonmatchings/ge", ge_model_006);
 
-void ex_sel_dead_check(s32);
+s32 ex_sel_dead_check(s32 arg0);
 void ge_model_007();
 void ge_model_007(s32 a0) {
     struct { s8 p[0x2]; s8 v; } *fa_a0_2;

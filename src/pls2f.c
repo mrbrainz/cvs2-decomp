@@ -245,7 +245,31 @@ void type04_mov_002924E0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type05_move_002924F0);
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", type05_int_002925C0);
+void pls2f_init_comn(s32, s32);
+void pls2f_init_comn(s32, s32);
+extern s8 type05_char_tbl__201[8];
+extern u32 type05_ofs_tbl__200[];
+void type05_int_002925C0(PLW *wk);
+void type05_int_002925C0(PLW *wk) {
+    PLW *temp_a1;
+    PLW *temp_s0;
+    s8 temp_a2;
+
+    temp_a1 = wk->owner;
+    temp_s0 = temp_a1->opp;
+    pls2f_init_comn((s32) wk, (s32) temp_a1);
+    wk->unk_002 = 0;
+    temp_a2 = temp_s0->dir;
+    wk->pos_x = temp_s0->pos_x + ((temp_a2 != 0) ? -8 : 8);
+    wk->pos_y = temp_s0->pos_y + 0x4F;
+    wk->unk_022 = type05_char_tbl__201[(u8) wk->unk_021];
+    pls2f_char_set((s32) wk, wk->unk_022);
+    wk->vel_x = type05_ofs_tbl__200[(u8) wk->unk_021 * 2];
+    wk->vel_y = type05_ofs_tbl__200[(u8) wk->unk_021 * 2 + 1];
+    wk->acc_x = 0;
+    wk->acc_y = 0;
+    wk->timer = 0x28;
+}
 
 extern void (*type05_mv_jmp__209[])();
 void type05_mov_00292690();
@@ -285,11 +309,22 @@ void type05_mv02(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type05_pos_set);
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", type05_rate_set);
+extern s32 type05_rate_tbl__254[];
+void type05_rate_set(void *arg0);
+void type05_rate_set(void *arg0) {
+    s8 idx;
+    s32 off;
+
+    idx = Rnd() & 3;
+    off = idx * 4;
+    M2C_FIELD(arg0, s32 *, 0x90) = type05_rate_tbl__254[off];
+    M2C_FIELD(arg0, s32 *, 0x98) = type05_rate_tbl__254[off + 1];
+    M2C_FIELD(arg0, s32 *, 0x94) = type05_rate_tbl__254[off + 2];
+    M2C_FIELD(arg0, s32 *, 0x9C) = type05_rate_tbl__254[off + 3];
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type06_move_00292A10);
 
-void pls2f_init_comn(s32, s32);
 void type06_int_00292AC0();
 void type06_int_00292AC0(void *arg0) {
     void *temp_s0;
@@ -396,7 +431,6 @@ void type06_mv03(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type07_move_00292E10);
 
-void pls2f_init_comn(s32, s32);
 void type07_int_00292EE0();
 void type07_int_00292EE0(void *arg0) {
     s32 temp_s0;

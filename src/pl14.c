@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void kabe_jmp_set_00209CF0(PLW *wk, s32 x);
 void pl14_special();
 extern void (*pl14_sp0_tbl__400[])();
 void pl14_sp0();
@@ -841,9 +842,45 @@ void pl14_sp7(PLW *wk) {
     pl14_sp7_tbl__615[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl14", pl14_sp70);
+void pl14_sp70(PLW *wk);
+void pl14_sp70(PLW *wk) {
+    u8 *p;
+    wk->step += 1;
+    wk->unk_3C8[0] = 0;
+    p = (u8 *)wk->unk_3C0;
+    switch (wk->unk_142) {
+    case 0:
+        p[1] = 0x46;
+        break;
+    case 1:
+        p[1] = 0x55;
+        break;
+    case 2:
+        p[1] = 0x64;
+        break;
+    default:
+        break;
+    }
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 0x1F);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl14", pl14_sp71);
+void pl14_sp71(PLW *wk);
+void pl14_sp71(PLW *wk) {
+    s8 *p = (s8 *)wk->unk_3C0;
+    wk->unk_3C0[1] = (s8) wk->unk_3C0[1] - 1;
+    if (wk->unk_3C0[1] == 0) {
+        wk->step += 1;
+        pl_char_set(wk, 2, wk->unk_142 + 0x22);
+        return;
+    }
+    pl_char_move(wk);
+    if (wk->unk_153 != 0) {
+        wk->step += 1;
+        p[1] = 0;
+        pl_char_set(wk, 2, wk->unk_142 + 0x22);
+    }
+}
 
 extern void (*pl14_sp8_tbl__637[])();
 void pl14_sp8();
@@ -935,7 +972,19 @@ void kabe_jmp_set_L_00209CD0(void *a0) {
     kabe_jmp_set_00209CF0(a0, scroll_work[1] + 0x01C00000);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl14", kabe_jmp_set_00209CF0);
+void kabe_jmp_set_00209CF0(PLW *wk, s32 x) {
+    s32 var_a2;
+
+    x -= (wk->pos_fx_x + 0x02800000);
+    var_a2 = x / 256;
+    wk->vel_x = var_a2 * 0xC;
+    if (wk->vel_x >= 0x70000) {
+        wk->vel_x = 0x70000;
+    }
+    if (wk->vel_x < (s32)0xFFF90001) {
+        wk->vel_x = -0x70000;
+    }
+}
 
 extern void (*pl14_sp9_tbl__711[])();
 void pl14_sp9();

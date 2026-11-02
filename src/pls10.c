@@ -257,7 +257,19 @@ block_8:
     wk->unk_002 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls10", pls10_fr_1_mov);
+void pls10_fr_1_mov(PLW *wk);
+void pls10_fr_1_mov(PLW *wk) {
+    PLW *temp_a2;
+
+    temp_a2 = wk->owner;
+    if ((temp_a2->unk_004 != 1) || (temp_a2->unk_005 != 0) || (temp_a2->unk_006 != 8) || (temp_a2->step >= 4)) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+        return;
+    }
+    ef_char_move(wk);
+    pls10_fr_1_pos_set(wk);
+}
 
 void pls10_fr_2_mov();
 void pls10_fr_2_mov(PLW *wk) {

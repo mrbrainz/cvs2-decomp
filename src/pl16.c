@@ -53,7 +53,41 @@ void pl16_appear(PLW *wk) {
     pl16_appear_tbl__66[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_app_int);
+void pl16_app_int(PLW *wk);
+void pl16_app_int(PLW *wk) {
+    PLW *temp_a1;
+    s8 temp_v1;
+
+    temp_a1 = wk->opp;
+    wk->step += 1;
+    wk->unk_3C4 = 0;
+    temp_v1 = temp_a1->unk_001;
+    if (temp_v1 == 10) {
+        wk->unk_020 = 1;
+        pl16_app_mov();
+        return;
+    }
+    if (temp_v1 == 18) {
+        wk->unk_020 = 2;
+        pl16_app_mov();
+        return;
+    }
+    if (temp_v1 == 41) {
+        wk->unk_020 = 4;
+        pl16_app_mov();
+        return;
+    }
+    if (wk->unk_548 == Sys->unk_03B[0xD6]) {
+        pl_to_normal();
+        return;
+    }
+    if (wk->unk_549 != 0) {
+        wk->unk_020 = 3;
+    } else {
+        wk->unk_020 = 0;
+    }
+    pl16_app_mov();
+}
 
 void pl16_app_mov(PLW *wk) {
     app_move_tbl__87[wk->unk_020]();

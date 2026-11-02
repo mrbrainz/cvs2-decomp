@@ -430,7 +430,7 @@ s32 cmd_gc03_ck();
 s32 com_cfb_ck(s32 arg0);
 s32 com_prv_ck(s32);
 s32 com_snc_ck(s32 arg0);
-s32 com_sp_sonic_ck(s32);
+s32 com_sp_sonic_ck(s32 arg0);
 s32 com_ssk_ck(PLW *arg0);
 s32 com_sss_ck();
 void pl03_special_ck();
@@ -486,7 +486,24 @@ s32 com_cfb_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl03", com_sp_sonic_ck);
+s32 super3_ck(s32);
+s32 com_sp_sonic_ck(s32 arg0) {
+    u8 temp_a1;
+
+    if (chg_4646p_check(arg0, arg0 + 0x2E8) == 1) {
+        if ((M2C_FIELD((PLW *) arg0, u8 *, 0x1D6) == 0) && (super3_ck(arg0) == 1) && (super_ok_ck((PLW *) arg0) == 1)) {
+            pl_super_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 5;
+            temp_a1 = M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, u8 *, 0xA4) = temp_a1;
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            M2C_FIELD(arg0, s8 *, 0x142) = 2;
+            pl_com_all_clr(arg0, temp_a1);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 extern s32 chg_28k_check(PLW *, void *);
 extern void pl_sp_kick(PLW *, void *);

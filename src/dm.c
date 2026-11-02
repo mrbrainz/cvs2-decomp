@@ -812,7 +812,36 @@ INCLUDE_ASM("asm/nonmatchings/dm", slow_time_set);
 
 INCLUDE_ASM("asm/nonmatchings/dm", piyo_calc);
 
-INCLUDE_ASM("asm/nonmatchings/dm", dm_cnt_calc);
+M2C_UNK combo_nando(PLW *);
+void dm_cnt_calc(PLW *arg0, PLW *arg1);
+void dm_cnt_calc(PLW *arg0, PLW *arg1) {
+    u8 temp_a0;
+    u8 temp_v1;
+
+    temp_a0 = arg1->unk_184;
+    if (temp_a0 != 0x64) {
+        if ((temp_a0 == 0) || (arg1->unk_187 == -1)) {
+            vital_total[arg1->unk_548] = 0;
+        }
+        arg1->unk_184 += 1;
+        combo_nando(arg1);
+        temp_a0 = arg0->unk_190[1];
+        temp_v1 = arg1->unk_184;
+        if ((s32) temp_a0 < (s32) temp_v1) {
+            arg0->unk_190[1] = (s8) temp_v1;
+            if ((s32) arg1->unk_184 > 4) {
+                if (Sys->unk_150 == 0) {
+                    if (M2C_FIELD(Sys, u32 *, 0x120) > 0x12CU) {
+                        Sys->unk_150 = 0x12C;
+                        if ((Sys->unk_030 != 0x40) && (player_work->unk_1F7 == 0) && (player_work[1].unk_1F7 == 0) && ((s8) na_check() == 1)) {
+                            CpSnd_na_vo_Req(0x8F, 8);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
 /* Hit resolution: parry / just defend / character counters, then hit or guard (guard crush). */
 void damage_set(PLW *atk, PLW *def) {

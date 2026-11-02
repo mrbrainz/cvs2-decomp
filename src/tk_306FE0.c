@@ -13,7 +13,19 @@ typedef s64 M2C_UNK64;
 M2C_UNK sdStreamFadeInN();
 void CpSnd_BGM_fade_in();
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_bg_set);
+void *tk_eff_set(M2C_UNK, M2C_UNK, M2C_UNK *);
+void tk_eff_dummy();
+extern s8 bg_set_flag;
+void tk_bg_set(void);
+void tk_bg_set(void) {
+    if (bg_set_flag == 0) {
+        s32 *p;
+        bg_set_flag = 1;
+        net_item00_set();
+        p = (s32 *) tk_eff_set(1, 0xA, (s32 *) tk_eff_dummy);
+        M2C_FIELD(p, s32 *, 0x38) = 0xBF800000;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_sw_OK_ck);
 
@@ -81,7 +93,6 @@ extern u8 dcon_free_w[];
 u8 herecome_open(void);
 u8 herecome_open(void) { return ((u8 *)dcon_free_w)[9]; }
 
-void *tk_eff_set(M2C_UNK, M2C_UNK, M2C_UNK *);
 extern s8 FONT_MOVE_END;
 void cm_1line_font(s32);
 extern u8 cm_1line_icon[];

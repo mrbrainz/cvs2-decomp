@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl2d_sp082(PLW *wk);
 void pl2d_sp09_land_set();
 void pl2d_special();
 void pl2d_sp0e();
@@ -1139,7 +1140,41 @@ void pl2d_sp081(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp082);
+M2C_UNK pl_land_sd();
+void pl2d_sp082(PLW *wk) {
+    s32 temp_a1;
+    s8 temp_a0;
+
+    if (wk->unk_022 == 0) {
+        wk->pos_fx_x -= wk->vel_x;
+    } else {
+        wk->pos_fx_x += wk->vel_x;
+    }
+    wk->vel_x += wk->acc_x;
+    wk->dir = (s8) wk->opp_dir;
+    temp_a0 = wk->unk_022;
+    if (temp_a0 == 0) {
+        if ((u8) wk->unk_1DE[2] != 1) {
+            goto block_6;
+        }
+        goto block_9;
+    }
+block_6:
+    if ((temp_a0 == 1) && ((u8) wk->unk_1DE[2] == 2)) {
+block_9:
+        wk->unk_19B[1] = 1;
+        pl_land_sd(wk);
+        pl_to_normal(wk);
+        return;
+    }
+    temp_a1 = wk->vel_x;
+    if (temp_a1 <= ((((u8) wk->unk_1F8[1]) == 0) ? 0x30000 : 0x24000)) {
+        pl_land_sd(wk);
+        pl_to_normal(wk);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 extern void (*pl2d_sp09_tbl__867[])();
 void pl2d_sp09();
@@ -1353,7 +1388,6 @@ void pl2d_sp0b3_ok(PLW *wk) {
     pl_catch_sd(wk);
 }
 
-M2C_UNK pl_land_sd();
 void pl2d_sp0b3_ng();
 void pl2d_sp0b3_ng(PLW *wk) {
     wk->step = 7;

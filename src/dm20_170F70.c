@@ -4,10 +4,37 @@
 s32 Push_work();
 void dm20_01_work_die();
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", CheckDemoCut);
+s32 CheckDemoCut(s32 arg0);
+s32 CheckDemoCut(s32 arg0) {
+    if (M2C_FIELD(Sys, s8 *, 0x177) != 0) {
+        return 0;
+    }
+    if (screen_fade_ck() != 0) {
+        return 0;
+    }
+    if (Start_demo_cut() != 0) {
+        M2C_FIELD(Sys, s8 *, 0x177) = 1;
+        if (arg0 != 0) {
+            if (M2C_FIELD(Sys, s8 *, 0x108) != 0) {
+                screen_fade_set(-1, 0x14, 1);
+            } else if (M2C_FIELD(Sys, s8 *, 0x11F) < 2) {
+                screen_fade_set(-0x10000, 0x14, 1);
+            } else {
+                screen_fade_set(-0xEFEFF0, 0x14, 1);
+            }
+            if (arg0 & 2) {
+                sdStreamFadeOutN(0x28);
+                M2C_FIELD(Sys, s8 *, 0x181) = 0;
+            }
+            sdAllSoundOffN();
+        }
+        return 1;
+    }
+    return 0;
+}
 
 void draw_dm23();
-s32 CheckDemoCut(M2C_UNK);
+s32 CheckDemoCut(s32 arg0);
 extern void (*dm20_01_main_jmp__38[])();
 s32 Dm20_01_set();
 s32 Dm20_01_set(void) {

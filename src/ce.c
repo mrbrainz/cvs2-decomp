@@ -480,7 +480,20 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov06_00);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov06_01);
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov07);
+void ce_work_mov07(void *arg0);
+void ce_work_mov07(void *arg0) {
+
+    M2C_FIELD(arg0, s32 *, 0x28) = 0x400;
+    if (Sys->unk_000[5] == 2) {
+        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
+        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F800000;
+        M2C_FIELD(arg0, s32 *, 0x64) = 0x3F800000;
+    } else {
+        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F000000;
+        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F000000;
+        M2C_FIELD(arg0, s32 *, 0x64) = 0x3F000000;
+    }
+}
 
 void ce_work_mov08();
 void ce_work_mov08(void *arg0) {
@@ -495,7 +508,18 @@ void ce_work_mov08_01(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov08_01_00);
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov08_01_01);
+void ce_work_mov08_01_01(void *arg0);
+void ce_work_mov08_01_01(void *arg0) {
+    if (Sys->unk_000[5] != 1) {
+        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F000000;
+        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F000000;
+        M2C_FIELD(arg0, s32 *, 0x64) = 0x3F000000;
+    } else {
+        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
+        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F800000;
+        M2C_FIELD(arg0, s32 *, 0x64) = 0x3F800000;
+    }
+}
 
 void ce_work_mov08_01_02();
 void ce_work_mov08_01_02(void *arg0) {
@@ -520,7 +544,18 @@ void ce_work_mov09(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x28) = 0x400;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov09_00);
+void ce_work_mov09_00(void *arg0);
+void ce_work_mov09_00(void *arg0) {
+    if (Sys->unk_000[5] == 2) {
+        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
+        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F800000;
+        M2C_FIELD(arg0, s32 *, 0x64) = 0x3F800000;
+    } else {
+        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F000000;
+        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F000000;
+        M2C_FIELD(arg0, s32 *, 0x64) = 0x3F000000;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov09_01);
 
@@ -556,7 +591,24 @@ INCLUDE_ASM("asm/nonmatchings/ce", mes_window);
 
 INCLUDE_ASM("asm/nonmatchings/ce", mes_yesno_put);
 
-INCLUDE_ASM("asm/nonmatchings/ce", mes_window_sub);
+M2C_UNK cpBeta(f32 *);
+void mes_window_sub(f32 arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4, f32 arg5);
+void mes_window_sub(f32 arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4, f32 arg5) {
+    union {
+        f32 f[12];
+        s32 i[12];
+    } u;
+
+    u.f[0] = arg0;
+    u.f[1] = arg1;
+    u.f[6] = arg0 + arg4;
+    u.f[7] = arg1 + arg5;
+    u.f[8] = arg2;
+    u.f[2] = arg2;
+    u.i[11] = arg3;
+    u.i[5] = arg3;
+    cpBeta(u.f);
+}
 
 void mes_window_ini(void) {
     nfInit(0);

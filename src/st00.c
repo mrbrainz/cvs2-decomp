@@ -56,7 +56,34 @@ void st00_02_move(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st00", st00_03_move);
+typedef struct {
+    s8 p0[0x1c];
+    s16 v1c;
+    s8 p1[0x28 - 0x1e];
+    s32 v28;
+    s8 p2[0x34 - 0x2c];
+    f32 v34;
+    s8 p3[0x7c - 0x38];
+    f32 v7c;
+    s32 v80;
+} St00Move;
+extern u8 st00_s005_ang[];
+extern u8 st00_s005_pos[];
+void st00_03_move(void *arg0);
+void st00_03_move(void *arg0) {
+    St00Move *p = (St00Move *)arg0;
+    s16 temp_v0;
+
+    p->v28 = 7;
+    p->v80 = 0xC2B40000;
+    temp_v0 = p->v1c + 1;
+    p->v1c = temp_v0;
+    if ((s16) temp_v0 >= 0x96) {
+        p->v1c = 0;
+    }
+    p->v34 = stg_tblmove_calc((void *)st00_s005_pos, 0x96, p->v1c, 0x19);
+    p->v7c = stg_tblmove_calc((void *)st00_s005_ang, 0x96, p->v1c, 0x19);
+}
 
 INCLUDE_ASM("asm/nonmatchings/st00", st00_04_move);
 

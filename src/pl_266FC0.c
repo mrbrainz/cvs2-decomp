@@ -1104,7 +1104,30 @@ void pl_mv036(PLW *arg0) {
     pl_char_move(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv037);
+void pl_jump_rate();
+void pl_mv037(PLW *wk);
+void pl_mv037(PLW *wk) {
+    s8 temp_v1;
+
+    wk->step = 0;
+    wk->dir = (s8) wk->opp_dir;
+    wk->unk_4A6[0] = 0;
+    wk->unk_022 = (s8) (*(u8 *)&wk->unk_49C[5]);
+    wk->unk_190[0] = 8;
+    wk->unk_1B7 = 0;
+    if (wk->unk_1EE[0] == 1) {
+        wk->wait_timer = 6;
+    } else {
+        temp_v1 = wk->unk_001;
+        if (temp_v1 == 4 || temp_v1 == 6 || temp_v1 == 0x18) {
+            wk->wait_timer = 5;
+        } else {
+            wk->wait_timer = 2;
+        }
+    }
+    pl_char_set(wk, 0, 0x10);
+    pl_jump_rate(wk);
+}
 
 void pl_mv038(PLW *wk) {
     pl_to_ochi();
@@ -1150,7 +1173,30 @@ void pl_mv039(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv03a);
+void pl_mv03a(PLW *wk);
+void pl_mv03a(PLW *wk) {
+    s8 temp_v1;
+
+    wk->step = 9;
+    wk->dir = (s8) wk->opp_dir;
+    wk->unk_4A6[0] = 0;
+    wk->unk_022 = (s8) (*(u8 *)&wk->unk_49C[5]);
+    wk->unk_190[0] = 8;
+    wk->unk_1B7 = 0;
+    wk->unk_159 = 1;
+    if (wk->unk_1EE[0] == 1) {
+        wk->wait_timer = 6;
+    } else {
+        temp_v1 = wk->unk_001;
+        if (temp_v1 == 4 || temp_v1 == 6 || temp_v1 == 0x18) {
+            wk->wait_timer = 5;
+        } else {
+            wk->wait_timer = 2;
+        }
+    }
+    pl_char_set(wk, 0, 0x10);
+    pl_jump_rate(wk);
+}
 
 extern void (*pl_mv04_tbl__1528[2])();
 void pl_mv04();
@@ -2937,7 +2983,7 @@ void pl_dm52(PLW *wk) {
     pl_char_move(wk);
 }
 
-s32 lever_gacha_ck(PLW *);
+s32 lever_gacha_ck(PLW *arg0);
 M2C_UNK pl_piyo_stop(PLW *);
 void damage6();
 void damage6(PLW *arg0) {
@@ -2976,7 +3022,18 @@ void damage6(PLW *arg0) {
     pl_char_move(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", lever_gacha_ck);
+s32 lever_gacha_ck(PLW *arg0) {
+    u8 var_v1;
+
+    var_v1 = 0;
+    if (arg0->lever_chg & 0xF) {
+        var_v1 += 2;
+    }
+    if (arg0->lever_trg & 0x770) {
+        var_v1 += 1;
+    }
+    return var_v1;
+}
 
 extern void (*dm7_jmp_tbl__2888[2])();
 void damage7();
@@ -3749,7 +3806,6 @@ s32 pl_jump_ck(PLW *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_jump_set);
 
-void pl_jump_rate();
 void pl_jump_rate(PLW *wk) {
     s8 temp_a1;
 

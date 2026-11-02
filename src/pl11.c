@@ -216,7 +216,23 @@ void vs10_appear1_001FEE10(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl11", vs10_appear2);
+void vs10_appear2(PLW *wk);
+void vs10_appear2(PLW *wk) {
+    s8 temp_v1;
+
+    temp_v1 = wk->frm_02;
+    if (temp_v1 == -1) {
+        wk->step += 1;
+        wk->wait_timer = pl_speech(wk, 2);
+    } else if (temp_v1 == 2) {
+        wk->frm_02 = 0;
+        pls11_set(wk, 2);
+    } else if (temp_v1 == 1) {
+        wk->frm_02 = 0;
+        pls11_set(wk, 1);
+    }
+    pl_char_move(wk);
+}
 
 void vs10_appear3();
 void vs10_appear3(PLW *wk) {

@@ -112,7 +112,55 @@ INCLUDE_ASM("asm/nonmatchings/search", search_move_70);
 
 INCLUDE_ASM("asm/nonmatchings/search", SearchResult);
 
-INCLUDE_ASM("asm/nonmatchings/search", search_move);
+void tk_eff_dummy();
+void tk_eff_mv8();
+extern u8 Hear_Come_Enable;
+M2C_UNK Hall_search_return();
+M2C_UNK SearchResult();
+extern void (*dm0d_04_tbl__564[])();
+extern s8 routine_0;
+extern s8 routine_1;
+void search_move(void);
+void search_move(void) {
+    void *temp_v0;
+    void *temp_v0_2;
+    void *temp_v0_3;
+
+    switch (routine_0) {                            /* irregular */
+    case 0:
+        routine_0 += 1;
+        tk_bg_set();
+        tk_eff_set(1, 0x12, (s32 *) tk_eff_dummy);
+        tk_eff_set(1, 0xA2, (s32 *) tk_eff_dummy);
+        temp_v0 = (void *) (tk_eff_set(1, 0x1A, (s32 *) tk_eff_mv8));
+        if (temp_v0 != 0) {
+            M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
+            M2C_FIELD(temp_v0, s8 *, 0x8C) = 0;
+        }
+        temp_v0_2 = (void *) (tk_eff_set(1, 0x1B, (s32 *) tk_eff_mv8));
+        if (temp_v0_2 != 0) {
+            M2C_FIELD(temp_v0_2, s8 *, 0x20) = 0;
+            M2C_FIELD(temp_v0_2, s8 *, 0x8C) = 1;
+        }
+        temp_v0_3 = (void *) (tk_eff_set(1, 0x1A, (s32 *) tk_eff_mv8));
+        if (temp_v0_3 != 0) {
+            M2C_FIELD(temp_v0_3, s8 *, 0x20) = 0;
+            M2C_FIELD(temp_v0_3, s8 *, 0x8C) = 2;
+        }
+        net_time_disp();
+        return;
+    case 1:
+        dm0d_04_tbl__564[routine_1]();
+        return;
+    case 2:
+        SearchResult();
+        return;
+    default:
+        Hear_Come_Enable = 1;
+        Hall_search_return();
+        return;
+    }
+}
 
 s8 rival_answer_wait(void) {
     return SearchErrorNo;

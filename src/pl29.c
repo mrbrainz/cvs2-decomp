@@ -180,7 +180,22 @@ void pl29_appear0(PLW *wk) {
     pl_char_set(wk, 0, 0x24);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_appear1);
+void pl29_appear1(PLW *wk);
+void pl29_appear1(PLW *wk) {
+    __typeof__(wk->opp) opp = wk->opp;
+    s32 var_a1;
+
+    if (Sys->unk_13F[3] == 0) {
+        wk->step += 1;
+        if (opp->unk_001 == 0x12) {
+            var_a1 = 1;
+        } else {
+            var_a1 = 0;
+        }
+        pl_speech(wk, var_a1);
+        pl_char_move(wk);
+    }
+}
 
 void pl29_appear2();
 void pl29_appear2(PLW *wk) {
@@ -668,7 +683,27 @@ void pl29_sp00(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 3);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp01);
+void pl29_sp01(PLW *wk);
+void pl29_sp01(PLW *wk) {
+    s8 temp_a0;
+    s8 *p = (s8 *)((u8 *)wk + 0x3C0);
+
+    pl_char_move(wk);
+    temp_a0 = wk->frm_03;
+    switch (temp_a0) {                              /* irregular */
+    case 1:
+        pshl29_set(wk, 0, 0);
+        p[6] = 1;
+        break;
+    case 2:
+        pshl29_set(wk, 1, 0);
+        break;
+    case 4:
+        wk->step += 1;
+        break;
+    }
+    wk->frm_03 = 0;
+}
 
 extern void (*pl29_sp1_tbl__570[])();
 void pl29_sp1();

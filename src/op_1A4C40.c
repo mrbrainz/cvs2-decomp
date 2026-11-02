@@ -234,9 +234,17 @@ void op_mode_move(void *arg0) {
     op_mode_move_jp__326[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_dead_check);
+s32 op_dead_check(s32 arg0);
+s32 op_dead_check(s32 arg0) {
+    if (M2C_FIELD(Sys, s16 *, 0xE) != 0) {
+        M2C_FIELD(arg0, s8 *, 4) = 0x63;
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+        return 1;
+    }
+    return 0;
+}
 
-void op_dead_check(s32);
+s32 op_dead_check(s32 arg0);
 void op_model_000();
 void op_model_000(s32 a0) {
     struct { s8 p[0x2]; s8 v; } *fa_a0_2;

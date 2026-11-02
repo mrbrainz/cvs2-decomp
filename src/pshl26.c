@@ -169,7 +169,61 @@ void pshl26_02_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_02_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_02_mov);
+void pshl26_02_die();
+void pshl_tbl_set(s32, s32);
+extern void (*pshl26_02_mov_tbl__205[])();
+void pshl26_02_mov(PLW *wk);
+void pshl26_02_mov(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        if (wk->unk_005 != 0) {
+            wk->unk_004 = 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+            wk->unk_144 = 3;
+            M2C_FIELD(wk, s16 *, 0x146) = 3;
+            if (wk->unk_15A == 0) {
+                pshl_tbl_set((s32) wk, 2);
+            } else {
+                pshl_tbl_set((s32) wk, 4);
+            }
+            return;
+        }
+        pshl26_02_mov_tbl__205[wk->step](wk);
+        if (screen_lr_ck(wk) == 0) {
+            wk->unk_002 = 0;
+            wk->unk_004 += 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+            return;
+        }
+        if ((u8) temp_s0->unk_190[2] != 0) {
+            wk->unk_000 = 2;
+            wk->unk_002 = 0;
+            wk->unk_004 += 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+            pshl26_02_die(wk);
+            return;
+        }
+        if ((u16) temp_s0->unk_200 != 6 || temp_s0->step < 2) {
+            wk->unk_000 = 2;
+            wk->unk_002 = 0;
+            wk->unk_004 += 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+            pshl26_02_die(wk);
+        } else {
+            shell_char_move(wk);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_02_mov0);
 
@@ -192,7 +246,6 @@ void pshl26_02_mov2(PLW *wk) {
 }
 
 extern void (*pshl26_02_die_tbl__261[2])();
-void pshl26_02_die();
 void pshl26_02_die(PLW *wk) {
     pshl26_02_die_tbl__261[wk->unk_005]();
 }
@@ -249,7 +302,6 @@ void pshl26_04_move(PLW *wk) {
     pshl26_04_jmp_tbl__286[wk->unk_004]();
 }
 
-void pshl_tbl_set(s32, s32);
 void pshl26_04_pos(s32, s32, s32, s32);
 void pshl26_04_int();
 void pshl26_04_int(PLW *arg0) {

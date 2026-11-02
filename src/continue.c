@@ -35,7 +35,49 @@ void continue_init(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/continue", continue_load);
+extern s32 RAM_FREE_WORK_START;
+M2C_UNK sdContVoiceLoadN();
+void continue_load(void);
+void continue_load(void) {
+    s8 temp_a0;
+    u8 *base;
+
+    if (LoadBusyCheck() == 0) {
+        if (Sys->unk_03B[0xD5] == 0) {
+            Sys->unk_000[3] = 1;
+        } else {
+            Sys->unk_000[3] = 2;
+        }
+        Sys->unk_000[0x2E] = 0;
+        Palette_Init();
+        Texture_Init();
+        Work_init_all();
+        LoadReqKill();
+        camera_init(0);
+        bg_set(0);
+        fog_init(0);
+        light_set(0);
+        if (Sys->unk_03B[0x1E] != 0) {
+            base = (u8 *)RAM_FREE_WORK_START;
+            memcpy(base + 0x360000, base + 0x60000, 0x12B000);
+            load_set(8);
+            load_set(7);
+            load_set(0x16);
+            if (Sys->unk_126[3] != 0) {
+                load_req(6);
+            }
+        } else {
+            load(8);
+            load(7);
+            load(0x16);
+        }
+        sdContVoiceLoadN();
+        temp_a0 = Sys->unk_000[3];
+        if (temp_a0 != 2) {
+            continue_set00(temp_a0);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/continue", continue_move);
 
