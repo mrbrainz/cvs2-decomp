@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void rate_escape1(PLW *wk);
 void pl_rate_dir_x(PLW *arg0);
 void pl_rate_add_y();
 void pl_rate_add_x();
@@ -611,7 +612,32 @@ void rate_escape0(PLW *arg0) {
     rate_escape1(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_escape1);
+void rate_escape1(PLW *wk) {
+    s16 var_a1;
+    s8 temp_v1;
+
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+        return;
+    }
+    temp_v1 = wk->frm_02;
+    if (temp_v1 != 0) {
+        wk->frm_02 = 0;
+        var_a1 = temp_v1;
+        if (wk->dir != 0) {
+            var_a1 = -var_a1;
+        }
+        if (wk->unk_022 == 1) {
+            wk->pos_x = wk->pos_x - var_a1;
+        } else {
+            wk->pos_x = wk->pos_x + var_a1;
+        }
+    }
+    if (wk->frm_03 == 0) {
+        wk->pos_fx_x += wk->vel_x;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", special_req_ck);
 

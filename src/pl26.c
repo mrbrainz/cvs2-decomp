@@ -342,7 +342,7 @@ void pl26_jatck01(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl26", pl26_jatck_set);
 
-s32 cmd_arrow_ck(s32);
+s32 cmd_arrow_ck(s32 arg0);
 s32 cmd_ball_ck(s32 arg0);
 s32 cmd_gc26_ck();
 s32 cmd_provoke_ck_00244860(s32);
@@ -434,7 +434,19 @@ s32 cmd_through_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl26", cmd_arrow_ck);
+s32 cmd_arrow_ck(s32 arg0) {
+    s32 temp_s0;
+
+    temp_s0 = arg0 + 0x2D8;
+    if (cmd_214k_check(arg0, temp_s0) == 1 && pl_sp_ok_ck2(arg0) == 1) {
+        pl_special_set((PLW *) arg0);
+        M2C_FIELD(arg0, s16 *, 0x200) = 3;
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+        pl_sp_kick(arg0, temp_s0);
+        return 1;
+    }
+    return 0;
+}
 
 s32 cmd_start_check();
 s32 cmd_provoke_ck_00244860(s32 arg0) {

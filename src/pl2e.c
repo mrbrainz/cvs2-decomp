@@ -1084,7 +1084,30 @@ void pl2e_sp81(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_sp82);
+M2C_UNK ok_catch(PLW *);
+M2C_UNK pl_catch_sd(PLW *);
+void pl2e_sp82(PLW *wk);
+void pl2e_sp82(PLW *wk) {
+    u8 *p = &wk->unk_3C0[0];
+    pl_rate_add_x();
+    *p -= 1;
+    if (*p == 0) {
+        wk->step += 1;
+        pl_char_set(wk, 2, 0x4B);
+        return;
+    }
+    if (catch_check(wk, 0x26) == 1) {
+        ok_catch(wk);
+        pl_catch_sd(wk);
+        wk->step = 4;
+        pl_char_set(wk, 2, 0x4A);
+    }
+    pl_char_move(wk);
+    if (wk->frm_03 == 2) {
+        wk->frm_03 = 0;
+        pls2e_set(wk, 6);
+    }
+}
 
 void pl2e_sp84();
 void pl2e_sp84(PLW *wk) {
@@ -1371,8 +1394,6 @@ block_10:
     wk->wait_timer = temp_v1_2 - 1;
 }
 
-M2C_UNK ok_catch(PLW *);
-M2C_UNK pl_catch_sd(PLW *);
 void pl2e_spc3_ok();
 void pl2e_spc3_ok(PLW *wk) {
     wk->step += 1;

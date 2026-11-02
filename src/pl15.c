@@ -266,7 +266,7 @@ s32 cmd_gc15_ck();
 s32 cmd_haki_ck(s32 arg0);
 s32 cmd_hangetu_ck(s32 arg0);
 s32 cmd_hien_ck(s32 arg0);
-s32 cmd_hisyo_ck(s32);
+s32 cmd_hisyo_ck(s32 arg0);
 s32 cmd_hiten_ck(s32 arg0);
 s32 cmd_houou_ck(s32);
 s32 cmd_kuusa_ck(s32 arg0);
@@ -369,10 +369,24 @@ s32 cmd_kuusa_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl15", cmd_hisyo_ck);
+void pl_sp_kick();
+s32 cmd_hisyo_ck(s32 arg0) {
+    s32 temp_s0;
+
+    temp_s0 = arg0 + 0x2E0;
+    if (cmd_236k_check(arg0, temp_s0) == 1) {
+        if ((M2C_FIELD(arg0, s8 *, 0x157) != 0) && (land_pos_ck2((PLW *) arg0, -0x18) == 0) && (pl_sp_ok_ck2(arg0) == 1)) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 4;
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            pl_sp_kick(arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 cmd_214k_check();
-void pl_sp_kick();
 s32 cmd_hangetu_ck(s32 arg0) {
     void *temp_s0 = (void *)(arg0 + 0x2C8);
 

@@ -24,7 +24,26 @@ void d_close();
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", dic_getallnum);
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", ask_strncmp);
+s32 ask_strncmp(s8 *arg0, u8 *arg1, s32 arg2);
+s32 ask_strncmp(s8 *arg0, u8 *arg1, s32 arg2) {
+    s32 temp_v0;
+    s8 temp_a3;
+    u32 n = arg2;
+
+    while (n-- != 0) {
+        temp_a3 = *arg0;
+        temp_v0 = (temp_a3 & 0xFF) - *arg1;
+        if (temp_v0 != 0) {
+            return temp_v0;
+        }
+        if ((s8) temp_a3 == 0) {
+            return 0;
+        }
+        arg0 += 1;
+        arg1 += 1;
+    }
+    return 0;
+}
 
 void d_open(void) {
     FAskRom_Open();

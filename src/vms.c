@@ -184,7 +184,26 @@ u32 check_sum(u8 *arg0, u32 arg1) {
     return sum;
 }
 
-INCLUDE_ASM("asm/nonmatchings/vms", check_sum2);
+u8 check_sum2(u8 *arg0, u8 *arg1);
+u8 check_sum2(u8 *arg0, u8 *arg1) {
+    u8 sum;
+    u8 *p;
+
+    p = arg0;
+    sum = 0;
+    while (1) {
+        if (p > arg1) {
+            break;
+        }
+        sum += p[0];
+        if (p + 1 > arg1) {
+            break;
+        }
+        sum += (u8) (((s8 *) p)[1] * 2);
+        p += 2;
+    }
+    return sum;
+}
 
 INCLUDE_ASM("asm/nonmatchings/vms", scramble_set);
 

@@ -184,7 +184,25 @@ void pshl22_00_die(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl22", pshl22_00_die0);
+void pshl22_00_die0(PLW *wk);
+void pshl22_00_die0(PLW *wk) {
+    PLW *temp_v1;
+    PLW *temp_a1;
+
+    temp_v1 = wk->owner;
+    temp_a1 = temp_v1->opp;
+    wk->unk_005 += 1;
+    if (wk->unk_14F[2] != 0) {
+        temp_a1->unk_1D6 -= 1;
+        if (temp_a1->shell == wk) {
+            temp_a1->shell = 0;
+        }
+    } else {
+        temp_v1->unk_1D6 -= 1;
+        temp_v1->shell = 0;
+    }
+    pshl22_char_set(wk, 10);
+}
 
 M2C_UNK shell_char_move();
 void pshl22_00_die1();

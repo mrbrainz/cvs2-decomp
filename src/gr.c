@@ -89,7 +89,41 @@ INCLUDE_ASM("asm/nonmatchings/gr", gr_data_sel);
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_decision_sub);
 
-INCLUDE_ASM("asm/nonmatchings/gr", yn_sub);
+s32 op_swdata();
+s32 shot_ng_ck();
+s32 shot_ok_ck();
+s32 yn_sub(void);
+s32 yn_sub(void) {
+    s32 var_s0;
+    s32 temp_s1;
+
+    var_s0 = 0;
+    if (M2C_FIELD(Sys, s16 *, 0xA) == 0) {
+        temp_s1 = op_swdata() & 0xFFFF;
+        if (temp_s1 & 0xC) {
+            cs_snd_cur2(0);
+            M2C_FIELD(Sys, s16 *, 0xA) = 8;
+            if (temp_s1 & 4) {
+                gr_yn_f -= 1;
+            }
+            if (temp_s1 & 8) {
+                gr_yn_f += 1;
+            }
+            gr_yn_f &= 1;
+        } else if (shot_ok_ck() != 0) {
+            if (gr_yn_f != 0) {
+                var_s0 = -1;
+            } else {
+                var_s0 = 1;
+            }
+        } else if (shot_ng_ck() != 0) {
+            var_s0 = -1;
+        }
+    } else {
+        M2C_FIELD(Sys, s16 *, 0xA) -= 1;
+    }
+    return var_s0;
+}
 
 void yn_disp(void) {
     yes_no_disp_yu(gr_yn_f, 0x18A);
@@ -238,7 +272,43 @@ void gr_face_hide(void *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/gr", replay_set00);
 
-INCLUDE_ASM("asm/nonmatchings/gr", replay_set01);
+extern u8 ReplayInfo[];
+extern s8 gr_data_cnt;
+void replay_set01(s8 arg0);
+void replay_set01(s8 arg0) {
+    s32 var_s0;
+    s32 var_s1;
+    void *temp_v0;
+
+    var_s0 = 0;
+    var_s1 = 0;
+loop_1:
+    temp_v0 = (void *) (Pull_work(0, 5, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, s8 *, 2) = 1;
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = replay_work_move;
+        M2C_FIELD(temp_v0, s8 *, 0x23) = var_s0;
+        M2C_FIELD(temp_v0, s8 *, 0x22) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = 8;
+        if ((M2C_FIELD(((u8 *)ReplayInfo + (gr_data_cnt * 0x14)), u8 *, 8) & 0xF) == 1) {
+            M2C_FIELD(temp_v0, s32 *, 0x90) = 0xE;
+            M2C_FIELD(temp_v0, f32 *, 0x30) = 38.01f * (f32) var_s0;
+        } else {
+            M2C_FIELD(temp_v0, s32 *, 0x90) = 0xD;
+            M2C_FIELD(temp_v0, f32 *, 0x30) = (f32) var_s1;
+        }
+        var_s0 += 1;
+        var_s1 += 0x26;
+        M2C_FIELD(temp_v0, f32 *, 0x34) = (f32) (gr_data_ix * -0x15);
+        M2C_FIELD(temp_v0, s32 *, 0x38) = 0xC2B3FD71;
+        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) M2C_FIELD(temp_v0, s32 *, 0x90);
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        M2C_FIELD(temp_v0, s32 *, 0x28) = 1;
+        if (var_s0 < 2) {
+            goto loop_1;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/gr", replay_set02);
 

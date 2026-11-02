@@ -100,7 +100,28 @@ INCLUDE_ASM("asm/nonmatchings/ge", mode_edit_0006);
 
 INCLUDE_ASM("asm/nonmatchings/ge", mode_edit_0007);
 
-INCLUDE_ASM("asm/nonmatchings/ge", ge_window_set);
+typedef struct {
+    float x;
+    float y;
+    float z;
+} GeWinV3;
+typedef struct {
+    float x;
+    float y;
+} GeWinV2;
+M2C_UNK spr_window_set(GeWinV3 *, GeWinV2);
+void ge_window_set(void);
+void ge_window_set(void) {
+    GeWinV3 pos;
+    GeWinV2 size;
+
+    pos.x = 110.0f;
+    pos.y = 110.0f;
+    pos.z = 9.6999998f;
+    size.x = 320.0f;
+    size.y = 240.0f;
+    spr_window_set(&pos, size);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", ge_warning_disp);
 

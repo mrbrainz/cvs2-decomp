@@ -248,7 +248,34 @@ block_6:
     tk_eff_change(arg0, 0x74);
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_tor_honsen_mv);
+void tk_tor_honsen_mv(void *arg0);
+void tk_tor_honsen_mv(void *arg0) {
+    struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
+    s32 var_s0;
+
+    fa_arg0_2 = (void *)arg0;
+    if ((u8) Tr_matching_chat != 0) {
+        fa_arg0_2->v = 0;
+        return;
+    }
+    fa_arg0_2->v = 1;
+    if ((GetMaxLevel() & 0xFF) == 3) {
+        if (DispBlockLevel == 1) {
+            var_s0 = 0x88;
+        } else if (DispBlockLevel == 2) {
+            var_s0 = 0x89;
+        } else {
+            fa_arg0_2->v = 0;
+        }
+    } else if (DispBlockLevel == 1) {
+        var_s0 = 0x89;
+    } else {
+        fa_arg0_2->v = 0;
+    }
+    if (fa_arg0_2->v != 0) {
+        tk_eff_change(arg0, (s16) var_s0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_tor_number_mv);
 

@@ -1087,9 +1087,36 @@ void pl19_sp80(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp81);
 
-INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp82);
-
 M2C_UNK pls19_set(PLW *, M2C_UNK);
+void pl19_sp82(PLW *wk);
+void pl19_sp82(PLW *wk) {
+    s8 temp_v1;
+    u8 *p = &wk->unk_3C0[0];
+
+    pl_rate_add_x();
+    *p -= 1;
+    if (*p == 0) {
+        wk->step += 1;
+        pl_char_set(wk, 2, 0x3A);
+        return;
+    }
+    temp_v1 = wk->unk_153;
+    if (temp_v1 == 1) {
+        ok_catch(wk);
+        pl_catch_sd(wk);
+        wk->step = 4;
+        pl_char_set(wk, 2, 0x39);
+    } else if (temp_v1 != 0) {
+        wk->step = 3;
+        pl_char_set(wk, 2, 0x3A);
+    }
+    pl_char_move(wk);
+    if (wk->frm_03 == 2) {
+        wk->frm_03 = 0;
+        pls19_set(wk, 6);
+    }
+}
+
 void pl19_sp84();
 void pl19_sp84(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {

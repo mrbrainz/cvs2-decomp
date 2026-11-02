@@ -84,7 +84,33 @@ void type00_die(void *arg0) {
     pshl02_00_die_tbl__76[M2C_FIELD(arg0, s8 *, 5)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/type00_29BF40", type00_die_int);
+void type00_die_int(PLW *arg0);
+void type00_die_int(PLW *arg0) {
+    PLW *temp_v1;
+    PLW *temp_a1;
+    u8 *temp_a1_2;
+    u8 *temp_a1_3;
+
+    temp_v1 = arg0->owner;
+    temp_a1 = temp_v1->opp;
+    arg0->unk_005 += 1;
+    if (arg0->unk_14F[2] != 0) {
+        temp_a1->unk_1D6 -= 1;
+        if (temp_a1->shell == arg0) {
+            temp_a1->shell = 0;
+        }
+    } else {
+        temp_v1->unk_1D6 -= 1;
+        temp_v1->shell = 0;
+    }
+    temp_a1_2 = temp_v1->cd->anim;
+    temp_a1_3 = temp_a1_2 + M2C_FIELD(temp_a1_2, s32 *, 8);
+    if (arg0->timer2 == 0) {
+        shell_char_set(arg0, temp_a1_3, 3);
+        return;
+    }
+    shell_char_set(arg0, temp_a1_3, 5);
+}
 
 M2C_UNK shell_char_move();
 void type00_die_mov();
