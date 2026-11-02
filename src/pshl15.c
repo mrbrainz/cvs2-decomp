@@ -215,7 +215,33 @@ s32 ps2McDelete(s32 arg0, s32 arg1, s32 arg2) {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl15", ps2McGetEntSpace);
+s32 ps2McGetEntSpace(s32 arg0, s32 arg1, s32 arg2);
+s32 ps2McGetEntSpace(s32 arg0, s32 arg1, s32 arg2) {
+    s32 var_s0;
+
+    if (Ps2_card_work[0x1] != 0) {
+        return -1;
+    }
+    if (arg0 >= 2) {
+        return -1;
+    }
+    if (arg1 > 0) {
+        return -1;
+    }
+    for (var_s0 = 0; var_s0 < 5; var_s0++) {
+        if (sceMcGetEntSpace(arg0, arg1, arg2) == 0) {
+            Ps2_card_work[0x1] = 0x12;
+            Ps2_card_work[0x3] = arg0;
+            Ps2_card_work[0x4] = arg1;
+            Ps2_card_work[0x5] = arg2;
+            if (Ps2_card_work[0x0] == 0) {
+                Ps2_card_work[0x0] = 5;
+            }
+            return 0;
+        }
+    }
+    return -1;
+}
 
 void pshl15_move();
 void pshl15_set();
