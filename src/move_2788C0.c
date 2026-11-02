@@ -78,7 +78,16 @@ void move_0002(PLW *wk) {
     ef_char_move();
 }
 
-INCLUDE_ASM("asm/nonmatchings/move_2788C0", type_0004);
+extern void (*type_0004_jp__105[])();
+void type_0004(PLW *wk);
+void type_0004(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->owner;
+    wk->unk_024 = temp_a1->unk_024;
+    wk->unk_08B = temp_a1->unk_08B + 1;
+    type_0004_jp__105[wk->step](wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/move_2788C0", move_0400);
 
@@ -119,7 +128,16 @@ void move_0601(PLW *wk) {
     ef_char_move();
 }
 
-INCLUDE_ASM("asm/nonmatchings/move_2788C0", type_0007);
+extern void (*type_0007_jp__179[2])();
+void type_0007(PLW *wk);
+void type_0007(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->owner;
+    wk->unk_024 = temp_a1->unk_024;
+    wk->unk_08B = temp_a1->unk_08B + 1;
+    type_0007_jp__179[wk->step](wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/move_2788C0", move_0700);
 

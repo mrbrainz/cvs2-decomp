@@ -153,7 +153,24 @@ s32 kh_count(s32 arg0) {
     return var_s0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/kh", kh_length);
+s32 kh_length(void *arg0);
+s32 kh_length(void *arg0) {
+    s32 temp_v0;
+    s32 var_s1;
+    u8 *var_s0;
+
+    var_s0 = arg0;
+    if (M2C_FIELD(arg0, u8 *, 0) == 0x80) {
+        return cur_len * 2;
+    }
+    var_s1 = (cur_len - M2C_FIELD(var_s0, u8 *, 6)) * 2;
+    while (M2C_FIELD(var_s0, u8 *, 0) & 1) {
+        temp_v0 = strlen(var_s0 + 1);
+        var_s0 = M2C_FIELD(var_s0, void **, 0x10);
+        var_s1 += temp_v0;
+    }
+    return var_s1 + strlen(var_s0 + 1);
+}
 
 s32 take_kouho(s32 arg0, s32 arg1);
 s32 take_kouho(s32 arg0, s32 arg1) {

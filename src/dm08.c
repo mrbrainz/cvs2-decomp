@@ -18,7 +18,33 @@ s8 get_gp_pts(s8 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/dm08", rank_set_sub);
 
-INCLUDE_ASM("asm/nonmatchings/dm08", rank_pull_sub);
+extern void (*dm08_id00_jmp__259[2])();
+extern void (*dm08_id01_jmp__272[2])();
+extern void (*dm08_id02_jmp__287[2])();
+extern void (*dm08_id03_jmp__319[2])();
+extern u8 model_work[];
+void rank_pull_sub(void *arg0, s32 arg1, s8 arg2, s32 arg3, s32 arg4);
+void rank_pull_sub(void *arg0, s32 arg1, s8 arg2, s32 arg3, s32 arg4) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(arg1, 5, 2));
+    M2C_FIELD(temp_v0, void (**)(), 0x10) = dm08_mv;
+    M2C_FIELD(temp_v0, s8 *, 2) = 0;
+    M2C_FIELD(temp_v0, s8 *, 7) = arg3;
+    M2C_FIELD(temp_v0, s16 *, 0x88) = arg3;
+    M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+    M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) M2C_FIELD(arg1, s8 *, 0x20);
+    if (arg2 < 0) {
+        M2C_FIELD(temp_v0, u8 *, 0x21) = 0xFF;
+    } else {
+        M2C_FIELD(temp_v0, s8 *, 0x21) = arg2;
+    }
+    M2C_FIELD(temp_v0, s8 *, 0x23) = (s8) arg4;
+    M2C_FIELD(temp_v0, s32 *, 0xBC) = (s32) ((u8 *)arg0 + 0xC0);
+    M2C_FIELD(temp_v0, void **, 0x18) = arg0;
+    M2C_FIELD(temp_v0, s32 *, 0x28) = (s32) (M2C_FIELD(temp_v0, s32 *, 0x28) | 0x1000);
+    M2C_FIELD(temp_v0, s32 *, 0x14) = (s32) M2C_FIELD(arg0, s32 *, 0x14);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm08", Set_rank_name);
 
@@ -30,7 +56,6 @@ void dm08_mv(PLW *wk) {
     dm08_id_jmp__254[wk->unk_023]();
 }
 
-extern void (*dm08_id00_jmp__259[2])();
 void dm08_id00();
 void dm08_id00(PLW *wk) {
     dm08_id00_jmp__259[wk->unk_004]();
@@ -44,7 +69,6 @@ void dm08_id00_move(PLW *wk) {
 
 }
 
-extern void (*dm08_id01_jmp__272[2])();
 void dm08_id01();
 void dm08_id01(PLW *wk) {
     dm08_id01_jmp__272[wk->unk_004]();
@@ -65,7 +89,6 @@ void dm08_id01_move(PLW *wk) {
 
 }
 
-extern void (*dm08_id02_jmp__287[2])();
 void dm08_id02();
 void dm08_id02(PLW *wk) {
     dm08_id02_jmp__287[wk->unk_004]();
@@ -82,7 +105,6 @@ void dm08_id02_init(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id02_move);
 
-extern void (*dm08_id03_jmp__319[2])();
 void dm08_id03();
 void dm08_id03(PLW *wk) {
     dm08_id03_jmp__319[wk->unk_004]();

@@ -22,7 +22,7 @@ void NetworkModeMain(void) {
     }
 }
 
-M2C_UNK menu_model_set();
+void menu_model_set(void);
 M2C_UNK net_char_load(M2C_UNK);
 extern s8 tmp_buff[8];
 void network_mode00();
@@ -92,7 +92,54 @@ INCLUDE_ASM("asm/nonmatchings/net_15BA10", net_menu_mv04);
 
 INCLUDE_ASM("asm/nonmatchings/net_15BA10", net_menu_mv05);
 
-INCLUDE_ASM("asm/nonmatchings/net_15BA10", menu_model_set);
+void menu_model_set(void) {
+    s32 i;
+    u8 *w;
+
+    w = (u8 *) Pull_work(0, 3, 0);
+    if (w == 0) {
+        return;
+    }
+    *(void **)(w + 0x10) = net_menu_mv;
+    w[0x23] = 0;
+    w[0x20] = 0;
+
+    i = 0;
+    do {
+        w = (u8 *) Pull_work(0, 3, 0);
+        if (w == 0) {
+            return;
+        }
+        *(void **)(w + 0x10) = net_menu_mv;
+        w[0x23] = 1;
+        w[0x20] = i;
+        i++;
+    } while (i < 4);
+
+    i = 0;
+    do {
+        w = (u8 *) Pull_work(0, 3, 0);
+        if (w == 0) {
+            return;
+        }
+        *(void **)(w + 0x10) = net_menu_mv;
+        w[0x23] = 2;
+        w[0x20] = i;
+        i++;
+    } while (i < 3);
+
+    i = 0;
+    do {
+        w = (u8 *) Pull_work(0, 3, 0);
+        if (w == 0) {
+            return;
+        }
+        *(void **)(w + 0x10) = net_menu_mv;
+        w[0x23] = 3;
+        w[0x20] = i;
+        i++;
+    } while (i < 3);
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_15BA10", message_disp);
 
