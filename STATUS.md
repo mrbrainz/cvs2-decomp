@@ -144,3 +144,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | if_read7 | 0x187FD0 | matched | R71: static a0_work_calc enables exact caller register preservation; complete TU byte-identical |
 | sw_read7 | 0x189790 | matched | R71: static a0_work_calc enables exact caller register preservation; complete TU byte-identical |
 | pl_dm_to_clr | 0x26F880 | matched | s16 halving written as unk_15A / 2 (bgez form); explicit prototype needed |
+| CS_PauseMove01 | 0x2DC040 | matched | switch case 0/default,1,2 like CS_PauseMove00; callees take arg0 |
+| pl1d_sp41 | 0x228A80 | matched | ef_gr_set(wk, 0, 0) |
+| draw_initialize | 0x178930 | matched | needs draw_ambience_set(float) prototype in TU (f12 arg 1.0f); real signature UNVERIFIED |

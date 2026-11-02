@@ -237,7 +237,22 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", draw_cursor);
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw00);
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove01);
+void CS_PauseMove011(void *arg0);
+void CS_PauseMove012(void *arg0);
+void CS_PauseMove01(void *arg0) {
+    switch (M2C_FIELD(arg0, s8 *, 0xD)) {
+    case 0:
+    default:
+        CS_PauseMove010(arg0);
+        break;
+    case 1:
+        CS_PauseMove011(arg0);
+        break;
+    case 2:
+        CS_PauseMove012(arg0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove010);
 

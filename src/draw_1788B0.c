@@ -4,7 +4,12 @@
 
 INCLUDE_ASM("asm/nonmatchings/draw_1788B0", draw_game);
 
-INCLUDE_ASM("asm/nonmatchings/draw_1788B0", draw_initialize);
+void draw_ambience_set(float);
+s32 draw_initialize(void) {
+    draw_ambience_set(1.0f);
+    draw_bilinear_set(1);
+    return cpSetTrnslMode(4, 5);
+}
 
 M2C_UNK camera_set_on_cockpit_grid();
 M2C_UNK draw_initialize();

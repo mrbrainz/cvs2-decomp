@@ -2721,6 +2721,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "CS_PauseMove01@0x2DC040",
+   "function": "CS_PauseMove01",
+   "address": "0x2DC040",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/cs_2DACE0.c",
+   "note": "switch case 0/default,1,2 like CS_PauseMove00; callees take arg0",
+   "evidence": [
+    "src/cs_2DACE0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl1d_sp41@0x228A80",
+   "function": "pl1d_sp41",
+   "address": "0x228A80",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl1d.c",
+   "note": "ef_gr_set(wk, 0, 0)",
+   "evidence": [
+    "src/pl1d.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "draw_initialize@0x178930",
+   "function": "draw_initialize",
+   "address": "0x178930",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/draw_1788B0.c",
+   "note": "needs draw_ambience_set(float) prototype in TU (f12 arg 1.0f); real signature UNVERIFIED",
+   "evidence": [
+    "src/draw_1788B0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
