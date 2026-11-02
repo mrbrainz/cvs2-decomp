@@ -280,16 +280,17 @@ class LocalRunTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / 'src').mkdir()
-            (root / 'src/pl00.c').write_text(''.join(f'INCLUDE_ASM("asm/nonmatchings/pl00", {f});\n' for f in 'abcde'))
+            (root / 'src/pl00.c').write_text(''.join(f'INCLUDE_ASM("asm/nonmatchings/pl00", {f});\n' for f in ('a', 'b', 'c', 'd', 'e', 'big')))
             (root / 'src/lobby.c').write_text('INCLUDE_ASM("asm/nonmatchings/lobby", f);\n')
             state = root / 'try/ladder/dashboard/x/state.json'
             state.parent.mkdir(parents=True)
             rec = lambda score, **t4: dict(best_score=score, tiers=dict(t0=dict(score=score), **({'t4': t4} if t4 else {})))
             records = {'pl00/a': rec(15), 'pl00/b': rec(9), 'pl00/c': rec(4, calls=1), 'pl00/d': rec(25),
-                       'pl00/e': rec(3, skipped='gate'), 'lobby/f': rec(2), 'pl00/gone': rec(5)}
+                       'pl00/e': rec(3, skipped='gate'),
+                       'pl00/big': rec(1, skipped='prompt too large: x (9000 > 8000 chars)'), 'lobby/f': rec(2), 'pl00/gone': rec(5)}
             state.write_text(json.dumps({t: dict(r, target=t, best='x.c', sent=[], gate=None, done=True) for t, r in records.items()}))
             adapter = Cvs2Adapter(root)
-            self.assertEqual(adapter.ladder_targets(dict(set='retry', count=10), 20), ['pl00/e', 'pl00/b', 'pl00/a'])
+            self.assertEqual(adapter.ladder_targets(dict(set='retry', count=10), 20), ['pl00/e', 'pl00/b', 'pl00/a'])  # not pl00/big: oversized prompts never retry
             self.assertEqual(adapter.ladder_targets(dict(set='retry', count=1), 20), ['pl00/e'])
             with self.assertRaisesRegex(ValueError, 'within diff 2'):
                 adapter.ladder_targets(dict(set='retry', count=10), 2)

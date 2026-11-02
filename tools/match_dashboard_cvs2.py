@@ -439,6 +439,8 @@ def ladder_retry_pool(root, max_diff):
             t4 = rec['tiers'].get('t4')
             if isinstance(t4, dict) and 'skipped' not in t4 and 'blocked' not in t4:
                 codex.add(target)
+            elif isinstance(t4, dict) and str(t4.get('skipped', '')).startswith('prompt too large'):
+                codex.add(target)  # permanent: retrying only respins the same oversized prompt
             score_ = rec.get('best_score')
             if type(score_) is int and (target not in best or score_ < best[target]):
                 best[target] = score_
@@ -1040,11 +1042,13 @@ class Cvs2Adapter:
                             pass  # Stop already ended it
                         self.ladder_child.wait()
                         break
-                loop['used_calls'] += self.ladder_round_calls()
+                round_calls = self.ladder_round_calls()
+                loop['used_calls'] += round_calls
                 remaining = loop['total_calls'] - loop['used_calls']
                 reason = ('Stopped.' if stop.is_set() else 'Time limit reached.' if time.time() >= loop['until']
                           else 'Total Codex call budget used.' if remaining <= 0
-                          else f'Round stopped with an error (code {self.ladder_child.poll()}).' if self.ladder_child.poll() else None)
+                          else f'Round stopped with an error (code {self.ladder_child.poll()}).' if self.ladder_child.poll()
+                          else 'Last round made no model calls; nothing left to try.' if round_calls == 0 else None)
                 if reason:
                     break
                 code, res, seeded = self.ladder_round(round_, remaining)
