@@ -200,6 +200,8 @@ def tier_t4(target, score, draft, cfg):
     try:
         s, dr, usage = d.attempt_loop(target, backend, attempts, draft=draft,
                                       log=d.call_recorder(target, OWNER, tier_label, model_label))
+    except d.BundleTooLarge as e:  # one oversized target must not end the whole round
+        return None, None, {'skipped': 'prompt too large: ' + str(e)[:200]}
     except (d.OpenAICapBlocked, d.BackendError) as e:
         if budget is not None and not getattr(budget, 'reason', None):
             budget.reason = str(e)

@@ -221,6 +221,17 @@ class CallBudgetTest(unittest.TestCase):
         self.assertEqual((info['provider'], info['model'], info['calls']), ('claude', 'claude-opus-5-5', 1))
         self.assertEqual(recorded, [('tu/fn', 'match_ladder', 'ladder-claude', 'claude-opus-5-5')])
 
+    def test_tier_t4_skips_oversized_prompt(self):
+        import match_daemon as d
+        from unittest.mock import patch
+        def too_big(*a, **kw):
+            raise d.BundleTooLarge('tu/fn: exceeds budget (10669 > 8000 chars)')
+        with patch.object(d, 'attempt_loop', side_effect=too_big):
+            s, dr, info = L.tier_t4('tu/fn', 3, Path('/tmp/d.c'), dict(budget=L.CallBudget(5), llm_provider='claude'))
+        self.assertIsNone(s)
+        self.assertIn('prompt too large', info['skipped'])
+        self.assertNotIn('blocked', info)
+
     def test_tier_t4_handles_backend_error(self):
         import match_daemon as d
         from unittest.mock import patch
