@@ -36,4 +36,20 @@ void efct2d_ers(PLW *wk) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct2d", efct2d_char_set);
+void efct2d_char_set(PLW *wk);
+void efct2d_char_set(PLW *wk) {
+    PLW *temp_a2;
+    u8 *temp_a3;
+    u8 *temp_a1;
+
+    temp_a2 = wk->owner;
+    temp_a3 = temp_a2->cd->anim;
+    temp_a1 = &temp_a3[*(s32 *)(temp_a3 + 0xC)];
+    if (temp_a2->frame->eff_no != 0) {
+        wk->unk_002 = 1;
+        ef_char_set(wk, temp_a1, (s32) temp_a2->frame->eff_no);
+        return;
+    }
+    wk->unk_002 = 0;
+    wk->unk_022 = 0;
+}

@@ -414,8 +414,8 @@ s32 cmd_cmtaidee_ck(s32 arg0);
 s32 cmd_cmtrans_ck(s32);
 s32 cmd_dee_ck(s32);
 s32 cmd_gc1a_ck();
-s32 cmd_goa_ck(s32);
-s32 cmd_meihem_ck(s32);
+s32 cmd_goa_ck(s32 arg0);
+s32 cmd_meihem_ck(s32 arg0);
 s32 cmd_nega_ck(s32 arg0);
 s32 cmd_out_ck(s32);
 s32 cmd_provoke_ck_0021D110(s32);
@@ -483,7 +483,20 @@ s32 cmd_nega_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", cmd_goa_ck);
+s32 cmd_goa_ck(s32 arg0) {
+    s32 temp_s0;
+
+    temp_s0 = (s32)(PLW *) arg0 + 0x2E8;
+    if (cmd_632146p_check(((PLW *) arg0), temp_s0) == 1 && (M2C_FIELD(((PLW *) arg0), s8 *, 0x157) == 0) && (pl_sp_ok_ck(((PLW *) arg0)) == 1)) {
+        pl_special_set(((PLW *) arg0));
+        M2C_FIELD(((PLW *) arg0), s16 *, 0x200) = 5;
+        M2C_FIELD(((PLW *) arg0), u8 *, 0xA4) = M2C_FIELD(((PLW *) arg0), u8 *, 0x1B6);
+        M2C_FIELD(((PLW *) arg0), s8 *, 0x1AF) = 1;
+        pl_sp_punch(((PLW *) arg0), temp_s0);
+        return 1;
+    }
+    return 0;
+}
 
 s32 cmd_black_ck(PLW *arg0) {
     s32 temp_s0;
@@ -502,7 +515,20 @@ s32 cmd_black_ck(PLW *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1a", cmd_out_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", cmd_meihem_ck);
+s32 cmd_meihem_ck(s32 arg0) {
+    s32 temp_s0;
+
+    temp_s0 = (s32)(PLW *) arg0 + 0x2E0;
+    if (cmd_214p_check(((PLW *) arg0), temp_s0) == 1 && (M2C_FIELD(((PLW *) arg0), s8 *, 0x157) == 0) && (pl_sp_ok_ck(((PLW *) arg0)) == 1)) {
+        pl_special_set(((PLW *) arg0));
+        M2C_FIELD(((PLW *) arg0), s16 *, 0x200) = 4;
+        M2C_FIELD(((PLW *) arg0), u8 *, 0xA4) = M2C_FIELD(((PLW *) arg0), u8 *, 0x1B6);
+        M2C_FIELD(((PLW *) arg0), s8 *, 0x1AF) = 1;
+        pl_sp_punch(((PLW *) arg0), temp_s0);
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1a", cmd_dee_ck);
 
@@ -1541,7 +1567,33 @@ void pl1a_spb3(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_spb4);
+void pl1a_spb4(PLW *wk);
+void pl1a_spb4(PLW *wk) {
+    s8 temp_a0;
+
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal();
+        return;
+    }
+    pl_char_move(wk);
+    if (wk->frm_03 == 2) {
+        wk->frm_03 = 0;
+        if (wk->dir != 0) {
+            wk->dir = 0;
+        } else {
+            wk->dir = 1;
+        }
+    }
+    temp_a0 = wk->frm_02;
+    if (temp_a0 != 0) {
+        if (wk->dir != 0) {
+            wk->pos_x -= (s8) temp_a0;
+        } else {
+            wk->pos_x += (s32) (s8) temp_a0;
+        }
+        wk->frm_02 = 0;
+    }
+}
 
 extern void (*pl1a_spc_tbl__1094[])();
 void pl1a_spc();

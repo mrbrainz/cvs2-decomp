@@ -128,7 +128,15 @@ loop_1:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/screen", wipe_out01);
+void wipe_out01(void);
+void wipe_out01(void) {
+    if ((u32)ScreenWork[0xC / 4] < 2U) {
+        ScreenWork[0x14 / 4]++;
+    } else {
+        ScreenWork[0xC / 4]--;
+    }
+    Work_move(9);
+}
 
 M2C_UNK sdRequestEnableN();
 void wipe_out02();

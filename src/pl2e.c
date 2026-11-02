@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl2e_spe2(PLW *wk);
 void pl2e_special();
 void pl2e_win0();
 extern void (*pl2e_appear_tbl__84[])();
@@ -330,7 +331,7 @@ s32 cmd_darkb_ck_0025DF90(s32 arg0);
 s32 cmd_excut_ck(s32 arg0);
 s32 cmd_gc2e_ck();
 s32 cmd_gigpress_ck_0025DE60(s32 arg0);
-s32 cmd_gouki_ck(s32);
+s32 cmd_gouki_ck(s32 arg0);
 s32 cmd_gpress_ck_0025E180(s32 arg0);
 s32 cmd_jcut_ck_0025DF00(s32 arg0);
 s32 cmd_jdsmash_ck_0025E0C0(PLW *arg0);
@@ -415,7 +416,19 @@ s32 cmd_syungoku_ck_0025DBE0(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2e", cmd_gouki_ck);
+s32 cmd_gouki_ck(s32 arg0) {
+    if (cmd_6321463214p_check(arg0, arg0 + 0x328) == 1) {
+        if ((super3_ck((PLW *) arg0) == 1) && (super_ok_ck((PLW *) arg0) == 1)) {
+            pl_super_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 13;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            M2C_FIELD(arg0, s8 *, 0x142) = 2;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl2e", cmd_kwave_ck_0025DD10);
 
@@ -1566,7 +1579,40 @@ void pl2e_spe1(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_spe2);
+void pl2e_spe2(PLW *wk) {
+    s32 temp_a1;
+    s8 temp_a0;
+
+    if (wk->unk_022 == 0) {
+        wk->pos_fx_x -= wk->vel_x;
+    } else {
+        wk->pos_fx_x += wk->vel_x;
+    }
+    wk->vel_x += wk->acc_x;
+    wk->dir = (s8) wk->opp_dir;
+    temp_a0 = wk->unk_022;
+    if (temp_a0 == 0) {
+        if ((u8) wk->unk_1DE[2] != 1) {
+            goto block_6;
+        }
+        goto block_9;
+    }
+block_6:
+    if ((temp_a0 == 1) && ((u8) wk->unk_1DE[2] == 2)) {
+block_9:
+        wk->unk_19B[1] = 1;
+        pl_land_sd(wk);
+        pl_to_normal(wk);
+        return;
+    }
+    temp_a1 = wk->vel_x;
+    if (temp_a1 <= ((((u8) wk->unk_1F8[1]) == 0) ? 0x30000 : 0x24000)) {
+        pl_land_sd(wk);
+        pl_to_normal(wk);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 extern void (*pl2e_jnage_tbl__1168[2])();
 extern void (*pl2e_nage_tbl__1167[])();

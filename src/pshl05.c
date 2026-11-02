@@ -259,6 +259,24 @@ s32 type02_pos_set(void *arg0, void *arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl05", type03_pos_set_0029E480);
 
-INCLUDE_ASM("asm/nonmatchings/pshl05", type04_pos_set);
+s32 type04_pos_set(void *arg0, void *arg1);
+s32 type04_pos_set(void *arg0, void *arg1) {
+    s32 temp_s2;
+    s32 temp_s2_2;
+    s32 temp_s2_3;
+    s32 temp_v0;
+
+    if (M2C_FIELD(arg1, s8 *, 0xA4) == 0) {
+        temp_s2 = M2C_FIELD(arg1, s16 *, 0x3E);
+        M2C_FIELD(arg0, s16 *, 0x3E) = temp_s2 - fptosi(82.0f * M2C_FIELD(arg1, f32 *, 0x48));
+    } else {
+        temp_s2_2 = M2C_FIELD(arg1, s16 *, 0x3E);
+        M2C_FIELD(arg0, s16 *, 0x3E) = temp_s2_2 + fptosi(82.0f * M2C_FIELD(arg1, f32 *, 0x48));
+    }
+    temp_s2_3 = M2C_FIELD(arg1, s16 *, 0x42);
+    temp_v0 = fptosi(115.0f * M2C_FIELD(arg1, f32 *, 0x4C));
+    M2C_FIELD(arg0, s16 *, 0x42) = (s16) (temp_s2_3 + temp_v0);
+    return temp_v0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl05", type05_pos_set_0029E5B0);

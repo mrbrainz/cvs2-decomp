@@ -1591,7 +1591,31 @@ void pl10_spa0(PLW *wk) {
     ef_smoke_dash_set(wk, (u8) wk->dir);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_spa1);
+void pl10_spa1(PLW *wk);
+void pl10_spa1(PLW *wk) {
+    s8 temp_a0;
+
+    pl_char_move(wk);
+    temp_a0 = wk->frm_02;
+    if (temp_a0 != 0) {
+        if (wk->dir == 0) {
+            wk->pos_x -= temp_a0;
+        } else {
+            wk->pos_x += temp_a0;
+        }
+        wk->frm_02 = 0;
+    }
+    temp_a0 = wk->frm_03;
+    if (temp_a0 == 0) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        ef_jmp_set(wk);
+        pl_jump_sd(wk);
+    } else if (temp_a0 == 2) {
+        wk->frm_03 = 1;
+        pls10_set(wk, 0);
+    }
+}
 
 void pl10_spa2();
 void pl10_spa2(PLW *wk) {

@@ -1283,7 +1283,43 @@ void pl0f_sp0b1(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp0b2);
+extern s32 pl0f_sp0b2_tbl__904[];
+void pl0f_sp0b2(PLW *wk);
+void pl0f_sp0b2(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 < 0) {
+        wk->step += 1;
+        wk->acc_x = -0x8000;
+        wk->acc_y = -0x6000;
+        wk->vel_x = pl0f_sp0b2_tbl__904[wk->unk_142 * 2];
+        wk->vel_y = pl0f_sp0b2_tbl__904[wk->unk_142 * 2 + 1];
+        rate_x_dir(wk);
+        wk->unk_159 = 1;
+        pl_jump_sd(wk);
+        wk->unk_159 = 0;
+        ef_jmp_set(wk);
+        return;
+    }
+    if (wk->frm_03 == 2) {
+        wk->frm_03 = 0;
+        wk->vel_x = 0x80000;
+        wk->acc_x = -0x8000;
+        rate_x_dir(wk);
+        pl_jump_sd(wk);
+        ef_jmp_set(wk);
+    }
+    if (wk->frm_03 == 0) {
+        if ((u8) wk->unk_1A3[1] != 0) {
+            wk->unk_1A3[1] = 0;
+            super_time_set(wk);
+        }
+        pl_rate_add_x(wk);
+        if (wk->vel_x == 0) {
+            wk->vel_x = 0;
+            wk->acc_x = 0;
+        }
+    }
+}
 
 void pl0f_sp0b3();
 void pl0f_sp0b3(PLW *wk) {

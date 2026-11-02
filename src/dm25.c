@@ -28,7 +28,37 @@ s32 Dm25_set(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm25", dm25_init);
+void dm25_mes_init();
+void dm25_init(PLW *wk);
+void dm25_init(PLW *wk) {
+    if (M2C_FIELD(Sys, s8 *, 0x177) != 0) {
+        Sys->unk_000[7] = 0;
+        M2C_FIELD(Sys, s8 *, 0x177) = 0;
+        return;
+    }
+    Sys->unk_000[7] += 1;
+    M2C_FIELD(Sys, s16 *, 0xE) = 0;
+    M2C_FIELD(Sys, s16 *, 0x10) = 0;
+    M2C_FIELD(Sys, s16 *, 0x12) = 0;
+    M2C_FIELD(Sys, s16 *, 0x14) = 0;
+    M2C_FIELD(Sys, s16 *, 0xC) = 0;
+    Sys->unk_000[0x2E] = 1;
+    Sys->unk_03B[0xD7] = 1;
+    Palette_Init();
+    Texture_Init();
+    Work_init_all();
+    LoadReqKill();
+    camera_init(0);
+    bg_set(0);
+    fog_init(0);
+    light_set(0);
+    dm25_mes_init();
+    ending_sl_vo_work_init();
+    load(0x1C);
+    load_demo_message();
+    sdDemoVoiceLoadN(1);
+    M2C_FIELD(Sys, s16 *, 0x14) = (s16) dm25_time_tbl[M2C_FIELD(Sys, s16 *, 0xE)].timer;
+}
 
 M2C_UNK dm25_work_set();
 
@@ -107,7 +137,6 @@ void dm25_exit(PLW *wk) {
 }
 
 extern u8 dm25_mes_tbl[];
-void dm25_mes_init();
 void dm25_mes_init(PLW *wk) {
     M2C_FIELD(Sys, s16 *, 0x12) = 0;
     M2C_FIELD(Sys, s16 *, 0x10) = (s16) (((s32 *)dm25_mes_tbl)[M2C_FIELD(Sys, s16 *, 0x12)]);

@@ -438,7 +438,7 @@ s32 cmd_gc0b_ck();
 s32 com_hadou_ck2(s32 arg0);
 s32 com_jsenpu_ck(PLW *pl);
 s32 com_otosi_ck(s32 arg0);
-s32 com_ouka_ck(s32);
+s32 com_ouka_ck(s32 arg0);
 s32 com_provoke_001E7480(s32);
 s32 com_senpu_ck(s32 arg0);
 s32 com_senpu_ck2(s32);
@@ -603,7 +603,28 @@ s32 com_jsenpu_ck(PLW *pl) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", com_ouka_ck);
+s32 com_ouka_ck(s32 arg0) {
+    s32 temp_s0;
+    s32 var_a0;
+
+    temp_s0 = arg0 + 0x320;
+    if (cmd_236k_check(arg0, temp_s0) == 1) {
+        if (M2C_FIELD(arg0, s8 *, 0x157) != 0) {
+            var_a0 = 0x40;
+            if (M2C_FIELD(arg0, s32 *, 0x94) < 0) {
+                var_a0 = 0x58;
+            }
+            if ((var_a0 < (M2C_FIELD(arg0, s16 *, 0x42) + M2C_FIELD(arg0, s16 *, 0x20E))) && (pl_sp_ok_ck2(arg0) == 1)) {
+                pl_special_set((PLW *) arg0);
+                M2C_FIELD(arg0, s16 *, 0x200) = 12;
+                M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+                pl_sp_kick(arg0, temp_s0);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 s32 cmd_start_check();
 s32 com_provoke_001E7480(s32 arg0) {
