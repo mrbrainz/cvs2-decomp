@@ -7,6 +7,7 @@ extern "C" {
 float flTan(float);
 float flArcTan(float);
 float flPow(float, float);
+float flSqrt(float);
 void flPS2SetDispalyXY(int, int);
 }
 namespace cvs2::recomp {
@@ -39,6 +40,9 @@ void arctangent(uint8_t *, R5900Context *c, PS2Runtime *) {
 void power(uint8_t *, R5900Context *c, PS2Runtime *) {
     c->f[0] = flPow(c->f[12], c->f[13]); c->pc = word(*c, 31);
 }
+void square_root(uint8_t *, R5900Context *c, PS2Runtime *) {
+    c->f[0] = flSqrt(c->f[12]); c->pc = word(*c, 31);
+}
 // A boundary without a verified guest-layout adapter must fail before calling
 // a native shim. flInitialize uses a guest arena and fails at its continuation.
 void thunk_flAllocMemory(uint8_t *ram, R5900Context *c, PS2Runtime *) { result(*c, guest_alloc(ram, word(*c,4))); }
@@ -56,6 +60,12 @@ void thunk_flMeltTransTerminate(uint8_t *ram, R5900Context *c, PS2Runtime *) {
         uint32_t p; std::memcpy(&p, span(ram, a, 4), 4);
         if (p) throw Unimplemented(0x00121820, "flMeltTransTerminate: free of a guest malloc block");
     }
+    c->pc = word(*c, 31);
+}
+void thunk_flMeltTrans(uint8_t *, R5900Context *c, PS2Runtime *) {
+    c->pc = word(*c, 31);
+}
+void thunk_flMeltTransUpdate(uint8_t *, R5900Context *c, PS2Runtime *) {
     c->pc = word(*c, 31);
 }
 void thunk_flCreateTextureFromBMP_2(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x002E0230, "flCreateTextureFromBMP_2"); }
@@ -84,9 +94,9 @@ const Binding bindings[] = {
     {0x00124300, copy},
     {0x00124340, thunk_flAllocMemory},
     {0x00124360, thunk_flGetFrame},
-    {0x00124440, compact},
     {0x00125C20, arctangent},
     {0x00125C90, power},
+    {0x00125CC0, square_root},
     {0x00125CF0, tangent},
     {0x00128080, display},
     {0x00134D00, thunk_flInitialize},
@@ -97,6 +107,8 @@ const Binding bindings[] = {
     {0x0013572C, flinit_tail_resume},
     {0x0013575C, flinit_resume},                  // sceGsSyncV return address
     {0x001452A0, thunk_flMeltTransTerminate},
+    {0x001452E0, thunk_flMeltTransUpdate},
+    {0x001452F0, thunk_flMeltTrans},
     {0x002E0230, thunk_flCreateTextureFromBMP_2},
     {0x002E0390, thunk_flCreateTextureFromPIC_2},
 };

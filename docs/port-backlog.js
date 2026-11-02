@@ -53,23 +53,6 @@
   ],
   "activities": [
    {
-    "id": "P02",
-    "order": 2,
-    "phase": "Q1",
-    "size": "L",
-    "status": "Backlog",
-    "depends": [
-     "P01"
-    ],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/READINESS.md 7.6 (latest session)"
-    ],
-    "title": "First fight loop runs headless",
-    "description": "From versus screen into round start and game_move_sub frames in the recomp build. Expect new jump-table targets per step.",
-    "done_when": "Probe runs N fight frames with player_move/Hitck_move executing, no missing target; Sys values logged."
-   },
-   {
     "id": "P03",
     "order": 3,
     "phase": "Q2",
@@ -426,7 +409,8 @@
    }
   ],
   "completed_ids": [
-   "P01"
+   "P01",
+   "P02"
   ]
  },
  "archive": "archive/port-backlog-done.js"

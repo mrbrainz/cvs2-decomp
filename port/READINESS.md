@@ -1105,3 +1105,24 @@ demo (`Sys 2 1 2 1`) with all dm03 and screen wipe dispatchers matched.**
   - `Sys 2 1 1 1` (select screen) -> `Sys 2 1 2 0` (`stage_init`, flip ~3020) -> `Sys 2 1 2 1` (`start_demo`, flip 3027+).
   - Versus screen wipe-in completes cleanly, running thread 1 stays in `Running` (status 0) at `flFlip` (`0x1359d4`).
   - Next state: when `start_demo` finishes displaying character portraits/versus art, it writes `Sys[3] = 2` (`0x191D18`), entering `Sys 2 1 2 2` (`game_body`).
+
+Session 84r6 (2026-11-02, P02): **Fight loop entered headless (`Sys 2 1 2 2`) and verified over 40+ gameplay seconds with zero missing indirect dispatch targets.**
+- Fight loop state sequence:
+  - Transition: at flip 3544, `start_demo` (`0x191670`) finishes versus screen demo, writes `Sys[3] = 2` at `0x191D18`.
+  - Main dispatcher `GameMainMove` (`0x1911AC`) invokes `game_main_jmp__41[2]` (`0x191D60`, `game_body`).
+  - `game_body` executes through `game_body_jmp__259` (`0x389ED0`):
+    - `0x191D90` (`body_load`): loads character sprites, motion data, stage assets, allocations via `flCreateSSHandle` (`0x121570`), `flCreateTextureHandle` (`0x1317B0`), `flCreatePaletteHandle` (`0x131BE0`).
+    - `0x192070` (`body_init`): initializes match structures, player parameters (`edit_player_set`), character action state tables.
+    - `0x1921E0` (`body_sync`): synchronizes frame clocks.
+    - `0x192260` (`body_round`): round counter, round start presentation sequencing.
+    - `0x192660` (`body_main`): primary gameplay loop, calling `player_move` (`0x266FC0`), `Hitck_move` (`0x2D8580`), `command_check` (`0x294240`), `Work_move` (`0x2D8138`), and DMA rendering pipelines.
+- Closure expansion:
+  - Added math thunk for `flSqrt` (`0x125CC0`) and HLE transition stubs `flMeltTrans` (`0x1452F0`) / `flMeltTransUpdate` (`0x1452E0`) to `port/recomp/init_thunks.cpp`.
+  - Added 789 effect engine pairs (`efct*` and `pls*` tables in `0x17xxxx` and `0x28xxxx`), 42 stage/sign targets, 20 battle pit/work prog targets, and 168 command engine targets to `tools/recomp_closure.py`.
+  - Mapped all function pointer dispatch tables in game data segments (`0x380000..0x3F6000`), expanding closure to 12,815 recompiled guest bodies and 14 boundary forwarders.
+  - Identified 380 internal basic-block switch tables (2,034 resume labels) and mapped them into `switch_resume_labels.json` registered in `tools/recomp_build.py`.
+  - Updated `tools/recomp_build.py` to link via response file (`@objects.rsp`) avoiding OS command-line length limits.
+- Probe verification (300 s, `CVS2_PROBE_PAD` with Cross cadence):
+  - Game transitions cleanly through Title -> Memory Card -> Mode Select -> Character Select (`SelWork = 11,3,0,48`) -> Versus Screen (`Sys 2 1 2 1`, flip 3027..3543) -> Fight Gameplay (`Sys 2 1 2 2`, flip 3544+).
+  - Actively executes fight gameplay frames (`Sys 2 1 2 2`) from flip 3544 through flip 3548+ (over 40 seconds of battle processing) with 474+ active fight DMA dispatches.
+  - 0 missing indirect targets logged throughout the entire fight run.

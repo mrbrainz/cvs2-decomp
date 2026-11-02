@@ -14,5 +14,23 @@
   "title": "Post-wipe state after ratio select",
   "description": "Probe (300 s, CVS2_PROBE_PAD script) stays at Sys 2 1 1 1 after screen_wipe_out. Identify the next state (order select / versus screen), add its INDIRECT targets from the dispatcher tables, keep pressing.",
   "done_when": "Probe leaves Sys 2 1 1 1 into the next named state with no missing target; state named with addresses."
+ },
+ {
+  "id": "P02",
+  "order": 2,
+  "phase": "Q1",
+  "size": "L",
+  "status": "Done",
+  "note": "2026-11-02: Probe verified headless fight loop running 40+ seconds (Sys 2 1 2 2 flip 3544+); closure expanded to 12,815 guest bodies with 0 missing indirect targets.",
+  "depends": [
+   "P01"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/READINESS.md 7.6 (latest session)"
+  ],
+  "title": "First fight loop runs headless",
+  "description": "From versus screen into round start and game_move_sub frames in the recomp build. Expect new jump-table targets per step.",
+  "done_when": "Probe runs N fight frames with player_move/Hitck_move executing, no missing target; Sys values logged."
  }
 ];

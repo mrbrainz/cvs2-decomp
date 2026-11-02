@@ -14,10 +14,22 @@ from recomp_closure import inventory
 MAIN_ENTRY = 0x1450E0
 
 
+import json
+_SWITCH_LABELS = None
+def get_switch_labels():
+    global _SWITCH_LABELS
+    if _SWITCH_LABELS is None:
+        p = pathlib.Path(__file__).resolve().parents[1]/"port/build/recomp/switch_resume_labels.json"
+        if p.exists():
+            _SWITCH_LABELS = {int(k, 16): [int(x, 16) for x in v] for k, v in json.loads(p.read_text()).items()}
+        else:
+            _SWITCH_LABELS = {}
+    return _SWITCH_LABELS
+
 def resume_labels(path, entry):
-    """Mid-function `case 0x...u:` resume points, as upstream register_functions.cpp
-    registers them, so the EE scheduler can re-enter a body after a wait or checkpoint."""
-    return sorted({int(m, 16) for m in re.findall(r'case 0x([0-9a-f]+)u:', path.read_text())} - {entry})
+    labels = {int(m, 16) for m in re.findall(r'case 0x([0-9a-f]+)u:', path.read_text())}
+    labels.update(get_switch_labels().get(entry, []))
+    return sorted(labels - {entry})
 
 
 def main():
@@ -88,7 +100,9 @@ def main():
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
         objects = list(pool.map(compile_one, sources))
     executable = output/'probe'
-    linked = subprocess.run(['c++', *objects, str(root/'port/build/libport_shims.a'), *libs,
+    rsp = output/'objects.rsp'
+    rsp.write_text(' '.join(shlex.quote(str(o)) for o in objects))
+    linked = subprocess.run(['c++', f'@{rsp}', str(root/'port/build/libport_shims.a'), *libs,
                     '-o', str(executable)], cwd=build, capture_output=True, text=True)
     if linked.returncode:
         raise SystemExit(linked.stderr[-6000:])
