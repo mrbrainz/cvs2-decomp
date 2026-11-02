@@ -57,7 +57,7 @@
     "order": 3,
     "phase": "Q2",
     "size": "L",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [],
     "row": "Port / Static recomp (+ Render/draw for shim edits)",
     "read": [
@@ -168,7 +168,7 @@
     "order": 10,
     "phase": "Q5",
     "size": "M",
-    "status": "Ready",
+    "status": "Backlog",
     "depends": [],
     "row": "Port / Game slice / build",
     "read": [
@@ -179,23 +179,8 @@
     "done_when": "Bodies with addresses + slice checks; make -C port slicetest passes."
    },
    {
-    "id": "P11",
-    "order": 11,
-    "phase": "Q6",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / 3D",
-    "read": [
-     "port/FLIB.md Port 3D s81c-s83c"
-    ],
-    "title": "Context-2 descriptor insertion order",
-    "description": "Dequeue 0x123CEC -> 0x123CF0 verified (s83c); insertion semantics UNVERIFIED. Fresh ordered trace with the pcsx2 MCP (watchpoints, no AX clicking).",
-    "done_when": "Insertion slot/value -> dequeue -> VIF1 start traced with addresses."
-   },
-   {
     "id": "P12",
-    "order": 12,
+    "order": 11,
     "phase": "Q6",
     "size": "M",
     "status": "Backlog",
@@ -209,6 +194,21 @@
     "title": "Context-2 ramp + mixed-scene depth",
     "description": "Apply the traced order to host_clay; resolve mixed-scene depth truncation/ordering. Weighted ids 1/6 are unreachable from disc data (VU-reference checks only).",
     "done_when": "claytest case for a mixed scene matches a GS dump."
+   },
+   {
+    "id": "P11",
+    "order": 12,
+    "phase": "Q6",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Port / 3D",
+    "read": [
+     "port/FLIB.md Port 3D s81c-s83c"
+    ],
+    "title": "Context-2 descriptor insertion order",
+    "description": "Dequeue 0x123CEC -> 0x123CF0 verified (s83c); insertion semantics UNVERIFIED. Fresh ordered trace with the pcsx2 MCP (watchpoints, no AX clicking).",
+    "done_when": "Insertion slot/value -> dequeue -> VIF1 start traced with addresses."
    },
    {
     "id": "P13",
