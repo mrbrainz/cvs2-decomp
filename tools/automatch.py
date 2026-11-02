@@ -967,6 +967,28 @@ def cmd_retry_changed(a):
     cmd_try(a, retry=True)
 
 
+def add_self_prototype(source, fn, definition):
+    """Declare fn above its first earlier call when the TU has no prototype.
+
+    Without one MWCC records an implicit `int fn()` and then rejects the definition as a
+    redeclaration (pl_266FC0/pl_dm_to_clr). The prototype is the draft's own signature,
+    inserted after the include block; unchanged if fn is not called before its slot.
+    """
+    slot = re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', source)
+    if not slot:
+        return source
+    clean = re.sub(r'/\*[\s\S]*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"', lambda m: ' ' * len(m.group()), source[:slot.start()])
+    if re.search(r'^[A-Za-z_][\w \t*]*[ \t*]' + re.escape(fn) + r'\s*\([^;{}]*\)\s*;', clean, re.M):
+        return source
+    use = re.search(r'(?<![\w.>])' + re.escape(fn) + r'\s*\(', clean)
+    if not use:
+        return source
+    proto = re.sub(r'\s*\{\s*$', '', definition).strip() + ';\n'
+    inc = [i for i in re.finditer(r'^#include .*\n', source[:use.start()], re.M)]
+    at = inc[-1].end() if inc else 0
+    return source[:at] + proto + source[at:]
+
+
 def hoist_callee_prototypes(source, fn, body):
     """Move existing file-scope callee prototypes before an incoming draft.
 
@@ -1100,6 +1122,7 @@ def _apply_one(s, tu, fn):
         return None
     body, head = c[m.start():], c[:m.start()]
     s = hoist_callee_prototypes(s, fn, body)
+    s = add_self_prototype(s, fn, m.group(0))
     # R63 (s96 pl01/cmd_zenten_ck): the TU prototype of a callee wins over the
     # draft's; cast the draft's word/pointer arguments to the TU's parameter types.
     for callee, params in re.findall(r"^(?:extern\s+)?[\w *]+?\b(\w+)\(([^;{}()]*)\);$", head, re.M):

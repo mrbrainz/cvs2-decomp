@@ -12,6 +12,30 @@ from unittest.mock import patch
 import automatch as am
 
 
+class SelfPrototype(unittest.TestCase):
+    slot = 'INCLUDE_ASM("asm/nonmatchings/tu", target);\n'
+
+    def test_declares_target_above_earlier_call(self):
+        source = '#include "a.h"\nvoid user(PLW *wk) {\n    target(wk);\n}\n' + self.slot
+        out = am.add_self_prototype(source, 'target', 'void target(PLW *wk) {')
+        self.assertEqual(out, '#include "a.h"\nvoid target(PLW *wk);\nvoid user(PLW *wk) {\n    target(wk);\n}\n' + self.slot)
+
+    def test_unchanged_when_declared_or_not_called_earlier(self):
+        declared = '#include "a.h"\nvoid target(PLW *wk);\nvoid user(PLW *wk) {\n    target(wk);\n}\n' + self.slot
+        self.assertEqual(am.add_self_prototype(declared, 'target', 'void target(PLW *wk) {'), declared)
+        uncalled = '#include "a.h"\n' + self.slot
+        self.assertEqual(am.add_self_prototype(uncalled, 'target', 'void target(PLW *wk) {'), uncalled)
+
+
+class SdivElse(unittest.TestCase):
+    def test_branchy_halve_becomes_division(self):
+        import automatch_variants as v
+        code = ('void f(PLW *wk) {\n    s16 t;\n    s32 x;\n\n    t = wk->a;\n'
+                '    if (t < 0) {\n        x = (s32) (t + 1) >> 1;\n    } else {\n        x = t >> 1;\n    }\n}\n')
+        self.assertIn('    x = t / 2;\n', v.sdiv_pow2(code))
+        self.assertIsNone(v.sdiv_pow2(code.replace('t + 1', 't + 2')))
+
+
 class PrototypeHoisting(unittest.TestCase):
     def test_exact_narrow_static_and_local_typedef(self):
         source = ('typedef unsigned char Byte;\n'

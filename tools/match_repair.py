@@ -147,7 +147,7 @@ def directed_candidates(target, code, asm, classes):
     if 'signedness' in classes:
         names += ['u8_view', 'u8_dec', 'compound']
     if 'branch' in classes:
-        names += ['ge_gt', 'drop_dup_ret', 'flip_cmp', 'if_ternary', 'ternary_if']
+        names += ['ge_gt', 'drop_dup_ret', 'flip_cmp', 'if_ternary', 'ternary_if', 'sdiv_pow2']
     if 'allocation' in classes:
         names += ['compound', 'drop_self_casts', 'hoist_ptr', 'sink_store']
     out, reasons = [], []

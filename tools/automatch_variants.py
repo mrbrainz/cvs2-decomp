@@ -520,7 +520,14 @@ def sdiv_pow2(code):
         if int(k, 0) != (1 << int(n)) - 1:
             return m.group(0)
         return f"{ind}{x} = {e} / {1 << int(n)};\n"
-    out = pat.sub(rep, code)
+    # Branchy form (pl_dm_to_clr): `if (t < 0) { X = (s32) (t + M) >> N; } else { X = t >> N; }`.
+    els = re.compile(r"^(\s+)if \((\w+) < 0\) \{\n\s+(.+?) = \(s32\) \(\2 \+ (0x[0-9A-F]+|\d+)\) >> (\d+);\n\1\} else \{\n\s+\3 = \2 >> \5;\n\1\}\n", re.M)
+    def rep_else(m):
+        ind, t, x, k, n = m.groups()
+        if int(k, 0) != (1 << int(n)) - 1:
+            return m.group(0)
+        return f"{ind}{x} = {t} / {1 << int(n)};\n"
+    out = els.sub(rep_else, pat.sub(rep, code))
     if out == code:
         return None
     for t in set(m.group(2) for m in pat.finditer(code)):
@@ -583,7 +590,14 @@ def u8_dec(code):
     def rep(m):
         ind, t, x, op, neg, ne = m.groups()
         return f"{ind}if ({op}{op}*(u8 *)&{x} {'==' if neg else '!='} 0) {{"
-    out = pat.sub(rep, code)
+    # Branchy form (pl_dm_to_clr): `if (t < 0) { X = (s32) (t + M) >> N; } else { X = t >> N; }`.
+    els = re.compile(r"^(\s+)if \((\w+) < 0\) \{\n\s+(.+?) = \(s32\) \(\2 \+ (0x[0-9A-F]+|\d+)\) >> (\d+);\n\1\} else \{\n\s+\3 = \2 >> \5;\n\1\}\n", re.M)
+    def rep_else(m):
+        ind, t, x, k, n = m.groups()
+        if int(k, 0) != (1 << int(n)) - 1:
+            return m.group(0)
+        return f"{ind}{x} = {t} / {1 << int(n)};\n"
+    out = els.sub(rep_else, pat.sub(rep, code))
     if out == code:
         return None
     for t in set(m.group(2) for m in pat.finditer(code)):
