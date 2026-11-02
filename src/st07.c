@@ -93,6 +93,25 @@ void st07_0d_move(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/st07", st07_0e_move);
+s16 stg_mdlmove_calc(void *, s32, s32, s32);
+extern u8 st07_s044_chr[];
+void st07_0e_move(void *arg0);
+void st07_0e_move(void *arg0) {
+    struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
+    struct { s8 p[0x88]; s16 v; } *fa_arg0_88;
+    s32 temp_v0;
+    s32 calc_res;
+
+    fa_arg0_88 = (void *)arg0;
+    fa_arg0_1C = (void *)arg0;
+    temp_v0 = (s16)(fa_arg0_1C->v + 1);
+    fa_arg0_1C->v = temp_v0;
+    if (temp_v0 >= 0x80) {
+        fa_arg0_1C->v = 0;
+    }
+    calc_res = (s16)stg_mdlmove_calc(st07_s044_chr, 0x80, fa_arg0_1C->v, 0x10);
+    fa_arg0_88->v = calc_res + *(s8 *)((u8 *)arg0 + 0x23);
+    *(u8 **)((u8 *)arg0 + 0x2C) = model_work;
+}
 
 INCLUDE_ASM("asm/nonmatchings/st07", st07_0f_move);

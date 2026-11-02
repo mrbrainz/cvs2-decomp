@@ -161,7 +161,20 @@ s32 shot_ng_ck(void) {
     return var_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", shot_ng_ck_no_snd);
+s32 shot_ng_ck_no_snd(void);
+s32 shot_ng_ck_no_snd(void) {
+    s32 var_s0 = 0;
+
+    if ((Sys->unk_000[0x2D] & 1) && joy_cancel_ck_each(0)) {
+        var_s0 = 1;
+    }
+    if (Sys->unk_000[0x2D] & 2) {
+        if (joy_cancel_ck_each(1)) {
+            var_s0 = 1;
+        }
+    }
+    return var_s0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/op_1A4C40", op_swdata);
 

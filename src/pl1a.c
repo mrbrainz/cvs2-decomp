@@ -411,7 +411,7 @@ void pl1a_jatck_set(PLW *wk) {
 
 s32 cmd_black_ck(PLW *arg0);
 s32 cmd_cmtaidee_ck(s32 arg0);
-s32 cmd_cmtrans_ck(s32);
+s32 cmd_cmtrans_ck(s32 arg0);
 s32 cmd_dee_ck(s32 arg0);
 s32 cmd_gc1a_ck();
 s32 cmd_goa_ck(s32 arg0);
@@ -577,7 +577,21 @@ s32 cmd_cmtaidee_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", cmd_cmtrans_ck);
+s32 cmd_cmtrans_ck(s32 arg0) {
+    void *s0 = (void *)(arg0 + 0x3C0);
+    void *a1 = (void *)(arg0 + 0x320);
+
+    if (M2C_FIELD(arg0, s8 *, 4) == 1) {
+        if ((M2C_FIELD(arg0, s8 *, 5) == 0) && (M2C_FIELD(arg0, s8 *, 6) == 7) && (M2C_FIELD(arg0, u16 *, 0x200) == 5)) {
+            if (cmd_623p_check(arg0, a1) == 1) {
+                if (M2C_FIELD(arg0, s8 *, 0x153) == 1) {
+                    M2C_FIELD(s0, s8 *, 5) = 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
 
 s32 cmd_start_check();
 s32 cmd_provoke_ck_0021D110(s32 arg0) {

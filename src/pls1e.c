@@ -140,7 +140,19 @@ void type04_mov_00283DE0(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1e", type05_move);
+extern void (*type05_jmp_tbl__197[])();
+void type05_move(PLW *wk);
+void type05_move(PLW *wk) {
+    PLW *owner = wk->owner;
+
+    if (wk->unk_001 != owner->unk_001) {
+        Push_work();
+    } else {
+        wk->unk_024 = owner->unk_024;
+        wk->unk_08B = -1;
+        type05_jmp_tbl__197[wk->unk_004]();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls1e", type05_int);
 
