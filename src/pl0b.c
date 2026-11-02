@@ -436,7 +436,7 @@ block_15:
 
 s32 cmd_gc0b_ck();
 s32 com_hadou_ck2(s32 arg0);
-s32 com_jsenpu_ck(s32);
+s32 com_jsenpu_ck(PLW *pl);
 s32 com_otosi_ck(s32 arg0);
 s32 com_ouka_ck(s32);
 s32 com_provoke_001E7480(s32);
@@ -448,7 +448,7 @@ s32 com_sp_senpu_ck(s32 arg0);
 s32 com_syouryu_ck(s32 arg0);
 void pl0b_special_ck();
 void pl0b_special_ck(s32 arg0) {
-    if ((com_sp_hadou_ck() == 0) && (com_sp_midare_ck(arg0) == 0) && (com_sp_senpu_ck(arg0) == 0) && (com_syouryu_ck(arg0) == 0) && (com_hadou_ck2(arg0) == 0) && (com_otosi_ck(arg0) == 0) && (com_senpu_ck(arg0) == 0) && (com_senpu_ck2(arg0) == 0) && (com_jsenpu_ck(arg0) == 0) && (com_ouka_ck(arg0) == 0) && (com_provoke_001E7480(arg0) == 0)) {
+    if ((com_sp_hadou_ck() == 0) && (com_sp_midare_ck(arg0) == 0) && (com_sp_senpu_ck(arg0) == 0) && (com_syouryu_ck(arg0) == 0) && (com_hadou_ck2(arg0) == 0) && (com_otosi_ck(arg0) == 0) && (com_senpu_ck(arg0) == 0) && (com_senpu_ck2(arg0) == 0) && (com_jsenpu_ck((PLW *) arg0) == 0) && (com_ouka_ck(arg0) == 0) && (com_provoke_001E7480(arg0) == 0)) {
         cmd_gc0b_ck(arg0);
     }
 }
@@ -589,7 +589,19 @@ s32 com_senpu_ck(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl0b", com_senpu_ck2);
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", com_jsenpu_ck);
+s32 com_jsenpu_ck(PLW *pl) {
+    s32 temp_s0;
+
+    temp_s0 = (s32)pl + 0x2E0;
+    if (cmd_214k_check(pl, temp_s0) == 1 && M2C_FIELD(pl, s8 *, 0x157) != 0 && pl_sp_ok_ck2(pl) == 1) {
+        pl_special_set(pl);
+        M2C_FIELD(pl, s16 *, 0x200) = 4;
+        M2C_FIELD(pl, s8 *, 0x1AF) = 1;
+        pl_sp_kick(pl, temp_s0);
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0b", com_ouka_ck);
 

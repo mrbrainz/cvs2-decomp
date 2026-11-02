@@ -23,7 +23,17 @@ INCLUDE_ASM("asm/nonmatchings/check_19A440", nfLoad);
 
 INCLUDE_ASM("asm/nonmatchings/check_19A440", nfInit);
 
-INCLUDE_ASM("asm/nonmatchings/check_19A440", SJisToJisindex);
+s32 SJisToJisindex(PLW *arg0);
+s32 SJisToJisindex(PLW *arg0) {
+    s16 jis;
+    s16 hi;
+    s16 lo;
+
+    jis = Sjis2Jis(arg0);
+    hi = (u8)(jis >> 8);
+    lo = (u8)jis;
+    return (u16)((hi - 0x21) * 0x5E + (lo - 0x21));
+}
 
 INCLUDE_ASM("asm/nonmatchings/check_19A440", Sjis2Jis);
 

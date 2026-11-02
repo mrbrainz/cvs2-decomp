@@ -56,7 +56,85 @@ INCLUDE_ASM("asm/nonmatchings/ef_2C6B70", ef_jmp_move);
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C6B70", ef_jmp_move2);
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C6B70", ef_smoke_dash_set);
+s32 ef_smoke_dash_set(PLW *arg0, s32 arg1);
+s32 ef_smoke_dash_set(PLW *arg0, s32 arg1) {
+    struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
+    struct { s8 p[0x1e]; s16 v; } *fa_temp_v0_1E;
+    struct { s8 p[0x21]; u8 v; } *fa_temp_v0_21;
+    struct { s8 p[0x24]; s8 v; } *fa_temp_v0_24;
+    struct { s8 p[0x28]; s32 v; } *fa_temp_v0_28;
+    struct { s8 p[0x3e]; s16 v; } *fa_temp_v0_3E;
+    struct { s8 p[0x42]; s16 v; } *fa_temp_v0_42;
+    struct { s8 p[0x48]; s32 v; } *fa_temp_v0_48;
+    struct { s8 p[0x4c]; s32 v; } *fa_temp_v0_4C;
+    struct { s8 p[0x50]; s32 v; } *fa_temp_v0_50;
+    struct { s8 p[0x80]; s32 v; } *fa_temp_v0_80;
+    struct { s8 p[0x88]; s16 v; } *fa_temp_v0_88;
+    struct { s8 p[0x8b]; s8 v; } *fa_temp_v0_8B;
+    struct { s8 p[0x8c]; s8 v; } *fa_temp_v0_8C;
+    struct { s8 p[0xac]; s16 v; } *fa_temp_v0_AC;
+    struct { s8 p[0x1]; s8 v; } *fa_temp_v0_1;
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 3, 0));
+
+    fa_temp_v0_1 = (void *)temp_v0;
+
+    fa_temp_v0_AC = (void *)temp_v0;
+
+    fa_temp_v0_8C = (void *)temp_v0;
+
+    fa_temp_v0_8B = (void *)temp_v0;
+
+    fa_temp_v0_88 = (void *)temp_v0;
+
+    fa_temp_v0_80 = (void *)temp_v0;
+
+    fa_temp_v0_50 = (void *)temp_v0;
+
+    fa_temp_v0_4C = (void *)temp_v0;
+
+    fa_temp_v0_48 = (void *)temp_v0;
+
+    fa_temp_v0_42 = (void *)temp_v0;
+
+    fa_temp_v0_3E = (void *)temp_v0;
+
+    fa_temp_v0_28 = (void *)temp_v0;
+
+    fa_temp_v0_24 = (void *)temp_v0;
+
+    fa_temp_v0_21 = (void *)temp_v0;
+
+    fa_temp_v0_1E = (void *)temp_v0;
+
+    fa_temp_v0_1C = (void *)temp_v0;
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)ef_smoke_dash_move;
+        M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
+        fa_temp_v0_1->v = (s8) arg0->unk_001;
+        fa_temp_v0_8C->v = (s8) arg0->unk_08C;
+        fa_temp_v0_28->v = 0x11;
+        if (arg1 == 0) {
+            fa_temp_v0_28->v = (s32) (fa_temp_v0_28->v | 4);
+            fa_temp_v0_80->v = 0x43340000;
+        }
+        fa_temp_v0_24->v = (s8) arg0->unk_024;
+        fa_temp_v0_8B->v = -1;
+        fa_temp_v0_1C->v = 0;
+        fa_temp_v0_1E->v = 8;
+        fa_temp_v0_48->v = 0x40800000;
+        fa_temp_v0_4C->v = 0x40800000;
+        fa_temp_v0_50->v = 0x40800000;
+        fa_temp_v0_3E->v = (s16) arg0->pos_x;
+        fa_temp_v0_42->v = (s16) arg0->ground_y;
+        fa_temp_v0_21->v = 0x50U;
+        fa_temp_v0_88->v = (s16) fa_temp_v0_21->v;
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x20);
+        fa_temp_v0_AC->v = 0;
+    }
+    return (s32) temp_v0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C6B70", ef_smoke_dash_move);
 

@@ -238,7 +238,30 @@ INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0005);
 
 INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0006);
 
-INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0007);
+M2C_UNK yes_no_disp_yu2(s8, M2C_UNK, M2C_UNK);
+void mc_card_move_0007(void *arg0);
+void mc_card_move_0007(void *arg0) {
+    switch (M2C_FIELD(arg0, s8 *, 4)) {
+    case 0:
+        if (op_dead_check((s32) arg0) != 0) {
+            return;
+        }
+        if (mc_yn_f < 0) {
+            M2C_FIELD(arg0, s8 *, 2) = 0;
+            Push_work(arg0);
+            return;
+        }
+        if (M2C_FIELD(arg0, u8 *, 0x21) != 2) {
+            yes_no_disp_yu(mc_yn_f, 0x17F);
+            return;
+        }
+        yes_no_disp_yu2(mc_yn_f, 0x18D, 0x183);
+        break;
+    case 0x63:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0008);
 
