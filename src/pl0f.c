@@ -1452,7 +1452,44 @@ void pl0f_sp0f(PLW *wk) {
     pl0f_sp0f_tbl__1035[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp0f0);
+void pl0f_sp0f0(PLW *wk);
+void pl0f_sp0f0(PLW *wk) {
+    s32 temp_v0;
+    s32 var_a0;
+    u8 temp_v1;
+
+    wk->step += 1;
+    wk->unk_196[2] = 1;
+    temp_v1 = wk->unk_142;
+    switch (temp_v1) {
+    case 0:
+        wk->timer = 0;
+        var_a0 = 0x50000;
+        break;
+    case 1:
+        wk->timer = 2;
+        var_a0 = 0x50000;
+        break;
+    case 2:
+        wk->timer = 3;
+        var_a0 = 0x50000;
+        break;
+    }
+    temp_v0 = wk->vel_x;
+    if (temp_v0 == 0) {
+        if (wk->dir == 0) {
+            var_a0 = -var_a0;
+        }
+    } else if (temp_v0 < 0) {
+        var_a0 = -var_a0;
+    }
+    wk->vel_x = var_a0;
+    wk->acc_x = 0;
+    wk->vel_y = 0;
+    wk->acc_y = 0;
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 0x11);
+}
 
 void pl0f_sp0f1();
 void pl0f_sp0f1(PLW *wk) {

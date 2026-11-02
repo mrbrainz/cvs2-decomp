@@ -348,10 +348,10 @@ s32 cmd_sp_cross_ck(s32);
 s32 cmd_sp_kick_ck_00240D90(s32);
 s32 cmd_sp_three_ck(s32 arg0);
 s32 cmd_sp_upper_ck_00240E80(s32 arg0);
-s32 cmd_upper_ck_00240FE0(s32);
+s32 cmd_upper_ck_00240FE0(PLW *arg0);
 void pl25_special_ck();
 void pl25_special_ck(s32 arg0) {
-    if ((cmd_sp_three_ck(arg0) == 0) && (cmd_sp_upper_ck_00240E80(arg0) == 0) && (cmd_sp_kick_ck_00240D90(arg0) == 0) && (cmd_sp_cross_ck(arg0) == 0) && (cmd_upper_ck_00240FE0(arg0) == 0) && (cmd_cross_ck(arg0) == 0) && (cmd_break_ck(arg0) == 0) && (cmd_kick_ck(arg0) == 0) && (cmd_provoke_ck_002414D0(arg0) == 0)) {
+    if ((cmd_sp_three_ck(arg0) == 0) && (cmd_sp_upper_ck_00240E80(arg0) == 0) && (cmd_sp_kick_ck_00240D90(arg0) == 0) && (cmd_sp_cross_ck(arg0) == 0) && (cmd_upper_ck_00240FE0((PLW *) arg0) == 0) && (cmd_cross_ck(arg0) == 0) && (cmd_break_ck(arg0) == 0) && (cmd_kick_ck(arg0) == 0) && (cmd_provoke_ck_002414D0(arg0) == 0)) {
         cmd_gc25_ck(arg0);
     }
 }
@@ -418,7 +418,23 @@ s32 cmd_sp_cross_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl25", cmd_upper_ck_00240FE0);
+s32 cmd_upper_ck_00240FE0(PLW *arg0) {
+    s32 temp_s0;
+
+    temp_s0 = (s32)arg0 + 0x2C8;
+    if (cmd_623p_check(arg0, temp_s0) == 1) {
+        if ((M2C_FIELD(arg0, u8 *, 0x1D6) == 0) && (pl_sp_ok_ck(arg0) == 1)) {
+            pl_special_set(arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 1;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            M2C_FIELD(arg0, s8 *, 0x194) = 0;
+            pl_sp_punch(arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl25", cmd_cross_ck);
 
@@ -959,7 +975,31 @@ void pl25_sp73(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl25", pl25_sp74);
+extern s32 scroll_work[];
+void pl25_sp74(PLW *wk);
+void pl25_sp74(PLW *wk) {
+    PLW *temp_s0;
+    s32 temp_v1;
+
+    temp_s0 = wk->opp;
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        if (wk->dir == 0) {
+            temp_v1 = (scroll_work[1] + 0x800000) - wk->pos_fx_x;
+            wk->vel_x = temp_v1 / 32;
+        } else {
+            temp_v1 = (scroll_work[1] + 0xFF800000) - wk->pos_fx_x;
+            wk->vel_x = temp_v1 / 32;
+        }
+        wk->acc_x = 0;
+        wk->vel_y = 0xA0000;
+        wk->acc_y = -0xA000;
+        ef_phit_sup_set(wk, -0x68, 0x6E);
+        pl_kick0_sd(temp_s0);
+        catch_out(wk, 0x1F);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl25", pl25_sp75);
 

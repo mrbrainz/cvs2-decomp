@@ -145,7 +145,25 @@ void pl17_win9(PLW *wk) {
     catch_hosei0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_appear);
+extern void (*pl17_appear_tbl__113[2])();
+extern void (*vs02_appear_tbl__114[])();
+extern void (*vs12_appear_tbl__115[])();
+extern void (*vs24_appear_tbl__116[])();
+void pl17_appear(PLW *wk);
+void pl17_appear(PLW *wk) {
+    s8 temp_v1;
+
+    temp_v1 = wk->opp->unk_001;
+    if (temp_v1 == 2) {
+        vs02_appear_tbl__114[wk->step]();
+    } else if (temp_v1 == 18) {
+        vs12_appear_tbl__115[wk->step]();
+    } else if (temp_v1 == 36) {
+        vs24_appear_tbl__116[wk->step]();
+    } else {
+        pl17_appear_tbl__113[wk->step]();
+    }
+}
 
 void pl17_appear0();
 void pl17_appear0(PLW *wk) {

@@ -61,7 +61,92 @@ INCLUDE_ASM("asm/nonmatchings/key", skb_on_ck);
 
 INCLUDE_ASM("asm/nonmatchings/key", skb_main);
 
-INCLUDE_ASM("asm/nonmatchings/key", skb_shot_ck);
+void cmd_hankaku();
+void cmd_exit();
+void cmd_prev_bun(void);
+void cmd_input();
+void cmd_input();
+void cmd_dakuten();
+void cmd_handakuten();
+void cmd_input();
+void key_enter();
+void key_space();
+void cmd_dakuten();
+void cmd_handakuten();
+M2C_UNK cmd_delete();
+void key_r_cursor(void);
+void key_l_cursor();
+M2C_UNK cmd_backspace();
+M2C_UNK cmd_mode_chg();
+M2C_UNK cmd_next_bun();
+void cmd_komoji(void);
+void cmd_zenkaku(void);
+void skb_shot_ck(void);
+void skb_shot_ck(void) {
+    u8 temp_v1;
+    u8 temp_v1_2;
+
+    temp_v1 = M2C_FIELD(kb, u8 *, 0x4F);
+    switch (temp_v1) {                              /* irregular */
+    case 0x0:
+    case 0x1:
+    case 0x2:
+    case 0x3:
+        cmd_mode_chg();
+        break;
+    case 0x4:
+        cmd_zenkaku();
+        break;
+    case 0x47:
+        cmd_hankaku();
+        break;
+    case 0x5:
+        key_l_cursor();
+        break;
+    case 0x6:
+        key_r_cursor();
+        break;
+    case 0x7:
+        cmd_prev_bun();
+        break;
+    case 0x8:
+        cmd_next_bun();
+        break;
+    case 0x9:
+        cmd_exit();
+        break;
+    case 0x26:
+        cmd_komoji();
+        break;
+    case 0x3E:
+        cmd_dakuten();
+        break;
+    case 0x3F:
+        cmd_handakuten();
+        break;
+    case 0x45:
+        key_space(0);
+        break;
+    case 0x46:
+        key_enter();
+        break;
+    case 0x48:
+        cmd_delete();
+        break;
+    case 0x49:
+        cmd_backspace(1);
+        break;
+    default:
+        cmd_input();
+        break;
+    }
+    temp_v1_2 = M2C_FIELD(kb, u8 *, 0x4F);
+    if (temp_v1_2 == 9 || (temp_v1_2 == 0x46 && M2C_FIELD(kb, s32 *, 4) != 0)) {
+        Sound_Heart_SYSTEM(0, 0x92);
+    } else {
+        Sound_Heart_SYSTEM(0, 0x9B);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", kbd_main);
 
@@ -243,7 +328,6 @@ M2C_UNK inp_mode_set(M2C_UNK);
 M2C_UNK skb_exec();
 M2C_UNK cmd_kakutei_all();
 void skb_kill();
-void cmd_hankaku();
 void cmd_hankaku(void) {
     if (!(M2C_FIELD(kb, u8 *, 0x4A) & 1) && (zenkaku_ck() != 0)) {
         if (*inbuf != 0) {
@@ -331,7 +415,6 @@ typedef s64 M2C_UNK64;
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
 extern void *kb;
-void cmd_exit();
 void cmd_exit(void) {
     M2C_FIELD(kb, s32 *, 4) = -1;
 }
@@ -361,7 +444,6 @@ M2C_UNK apiask_25_FirstKakutei(s32, u8 *, u8 *, u8 *, s16 *);
 s32 apiask_35_PrevBunsetu(u8 *, u8 *);
 extern u8 line[];
 extern u8 zenpo[];
-void cmd_prev_bun(void);
 void cmd_prev_bun(void) {
     s16 sp2E;
     s32 temp_s0;
@@ -382,7 +464,6 @@ void cmd_prev_bun(void) {
 
 INCLUDE_ASM("asm/nonmatchings/key", cmd_kakutei_all);
 
-void cmd_input();
 void kmj_exec();
 void kmj_kill();
 
@@ -402,8 +483,6 @@ void cmd_komoji(void) {
 
 s32 dakuten_ck(s32);
 extern s32 ten_moji;
-void cmd_input();
-void cmd_dakuten();
 void cmd_dakuten(void) {
     if (M2C_FIELD(kb, u8 *, 0x4C) == 0) {
         if (inp_mode_get() > 1) {
@@ -419,7 +498,6 @@ void cmd_dakuten(void) {
 }
 
 extern s32 maru_moji;
-void cmd_handakuten();
 void cmd_handakuten(void) {
     if (M2C_FIELD(kb, u8 *, 0x4C) == 0) {
         if (inp_mode_get() > 1) {
@@ -440,7 +518,6 @@ INCLUDE_ASM("asm/nonmatchings/key", cmd_backspace);
 
 M2C_UNK kbd_input_sub();
 M2C_UNK skb_input_sub();
-void cmd_input();
 void cmd_input(void) {
     if (M2C_FIELD(kb, u8 *, 0x49) != 0) {
         skb_input_sub();
@@ -455,7 +532,6 @@ INCLUDE_ASM("asm/nonmatchings/key", skb_input_sub);
 
 M2C_UNK cmd_kakutei_all();
 extern u8 inbuf[];
-void key_enter();
 void key_enter(void) {
     if (inbuf[0] != 0) {
         cmd_kakutei_all();
@@ -484,7 +560,6 @@ INCLUDE_ASM("asm/nonmatchings/key", key_backspace);
 
 extern u8 kouho[];
 extern u8 kouzoku[];
-void key_space();
 void key_space(s32 arg0) {
     if (M2C_FIELD(kb, u8 *, 0x4C) == 0) {
         if (*inbuf == 0) {
@@ -499,7 +574,6 @@ void key_space(s32 arg0) {
     }
 }
 
-void cmd_dakuten();
 void key_dakuten();
 void key_dakuten(void) {
     if (M2C_FIELD(kb, u8 *, 0x4C) == 0) {
@@ -511,7 +585,6 @@ void key_dakuten(void) {
     }
 }
 
-void cmd_handakuten();
 void key_handakuten();
 void key_handakuten(void) {
     if (M2C_FIELD(kb, u8 *, 0x4C) == 0) {
@@ -628,7 +701,6 @@ void key_home(void) {
     }
 }
 
-M2C_UNK cmd_delete();
 s32 delete_all(u8 *arg0, u32 arg1);
 void key_delete();
 void key_delete(void) {
@@ -660,7 +732,6 @@ void key_end(void) {
 
 void kmj_kill();
 s32 letlenU(u8 *, u8);
-void key_r_cursor(void);
 void key_r_cursor(void) {
     s32 temp_v0;
     u32 var_v0;
@@ -705,7 +776,6 @@ void key_r_cursor(void) {
 
 s32 apiask_34_ShorterKouho(u8 *, u8 *);
 s32 letlenB(u8 *, u8);
-void key_l_cursor();
 void key_l_cursor(void) {
     s32 temp_v0;
 

@@ -661,7 +661,32 @@ block_9:
     ef_smoke_dash_set(wk, (u8) wk->dir);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp11);
+M2C_UNK pls10_set(PLW *, M2C_UNK);
+void pl10_sp11(PLW *wk);
+void pl10_sp11(PLW *wk) {
+    s8 temp_a0;
+
+    pl_char_move(wk);
+    temp_a0 = wk->frm_02;
+    if (temp_a0 != 0) {
+        if (wk->dir == 0) {
+            wk->pos_x -= temp_a0;
+        } else {
+            wk->pos_x += temp_a0;
+        }
+        wk->frm_02 = 0;
+    }
+    temp_a0 = wk->frm_03;
+    if (temp_a0 == 0) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        ef_jmp_set(wk);
+        pl_jump_sd(wk);
+    } else if (temp_a0 == 2) {
+        wk->frm_03 = 1;
+        pls10_set(wk, 0);
+    }
+}
 
 M2C_UNK pl_jump_sub();
 void pl10_sp12();
@@ -1082,7 +1107,6 @@ void pl10_sp6(PLW *wk) {
 }
 
 M2C_UNK combo_calc();
-M2C_UNK pls10_set(PLW *, M2C_UNK);
 void pl10_sp60();
 void pl10_sp60(PLW *wk) {
     wk->step += 1;
@@ -1185,7 +1209,29 @@ void pl10_sp67(PLW *wk) {
     pl_at_mv_x(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp68);
+void pl10_sp68(PLW *wk);
+void pl10_sp68(PLW *wk) {
+    s8 temp_a0;
+
+    pl_char_move(wk);
+    temp_a0 = wk->frm_02;
+    if (temp_a0 != 0) {
+        if (wk->dir == 0) {
+            wk->pos_x -= temp_a0;
+        } else {
+            wk->pos_x += temp_a0;
+        }
+        wk->frm_02 = 0;
+    }
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        ef_jmp_set(wk);
+    } else if (wk->frm_03 == 2) {
+        wk->frm_03 = 1;
+        pls10_set(wk, 0);
+    }
+}
 
 void pl10_sp69();
 void pl10_sp69(PLW *wk) {
@@ -1593,7 +1639,34 @@ void pl10_spb0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl10", pl10_spb1);
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_spb2);
+void pl10_spb2(PLW *arg0);
+void pl10_spb2(PLW *arg0) {
+    u16 temp_a1;
+    u8 *temp_s0;
+
+    temp_s0 = (u8 *)arg0 + 0x3C0;
+    if ((s8) arg0->frm_flags < 0) {
+        pl_to_normal();
+        return;
+    }
+    pl_char_move(arg0);
+    pl_at_mv_x(arg0);
+    temp_a1 = arg0->lever_trg;
+    if ((temp_a1 & 0x770) && ((s8) temp_s0[0] == 0) && ((arg0->lever_act & 0xF) == 4) && (temp_a1 & 0x700)) {
+        temp_s0[0] = 1;
+    }
+    if ((arg0->frm_03 != 0) && (temp_s0[1] == 1) && ((s8) temp_s0[0] != 0)) {
+        arg0->step = 3;
+        temp_s0[0] = 0;
+        temp_s0[1] += 1;
+        pl_char_set(arg0, 2, 0x57);
+        if (arg0->dir == 0) {
+            arg0->pos_x = arg0->pos_x - 0x1D;
+        } else {
+            arg0->pos_x = arg0->pos_x + 0x1D;
+        }
+    }
+}
 
 void pl10_spb3();
 void pl10_spb3(PLW *wk) {

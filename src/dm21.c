@@ -146,7 +146,32 @@ void dm21_work_move(PLW *wk) {
     dm21_work_move_jp__156[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm21", dm21_work_mov00);
+extern u8 dm21_set_tbl[];
+extern u8 dm21_tbl[];
+void dm21_work_mov00(PLW *wk);
+void dm21_work_mov00(PLW *wk) {
+    u8 *temp_a3;
+    s16 t;
+
+    if (Sys->unk_000[7] == 0) {
+        wk->unk_002 = 0;
+        wk->unk_004 += 1;
+        return;
+    }
+    temp_a3 = dm21_set_tbl + (wk->unk_023 * 4);
+    t = wk->timer - 1;
+    wk->timer = t;
+    if (t <= 0) {
+        wk->vel_x += 1;
+        wk->timer = *(s16 *)(((s32 *)dm21_tbl)[M2C_FIELD(temp_a3, s8 *, 1)] + (wk->vel_x * 8));
+        if (wk->timer < 0) {
+            wk->unk_002 = 0;
+            wk->unk_004 += 1;
+            return;
+        }
+    }
+    wk->unk_002 = M2C_FIELD(((((s32 *)dm21_tbl)[M2C_FIELD(temp_a3, s8 *, 1)]) + (wk->vel_x * 8)), s8 *, 7);
+}
 
 void dm21_work_mov01(PLW *wk) {
     Push_work();

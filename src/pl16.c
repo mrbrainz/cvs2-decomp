@@ -491,8 +491,8 @@ void pl16_jatck_set(PLW *wk) {
 }
 
 s32 cmd_gc16_ck();
-s32 com_atemi(s32);
-s32 com_dead(s32);
+s32 com_atemi(s32 arg0);
+s32 com_dead(s32 arg0);
 s32 com_dead_sw(s32);
 s32 com_jyaei(s32 arg0);
 s32 com_provoke_0020EFE0(s32);
@@ -527,7 +527,27 @@ s32 cmd_gc16_ck(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl16", com_raising);
 
-INCLUDE_ASM("asm/nonmatchings/pl16", com_dead);
+s32 lk_sp_ck();
+s32 super3_ck(s32);
+s32 com_dead(s32 arg0) {
+    s32 temp_s1;
+    u8 temp_a1;
+
+    temp_s1 = arg0 + 0x2F8;
+    if (cmd_632146k_check(arg0, temp_s1) == 1) {
+        if ((lk_sp_ck((PLW *) arg0, (PLW *) temp_s1) != 0) && (super3_ck(arg0) == 1) && (super_ok_ck((PLW *) arg0) == 1)) {
+            pl_super_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 7;
+            temp_a1 = M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, u8 *, 0xA4) = temp_a1;
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            M2C_FIELD(arg0, s8 *, 0x142) = 2;
+            pl_com_all_clr(arg0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl16", com_dead_sw);
 
@@ -581,7 +601,6 @@ typedef s64 M2C_UNK64;
 #define M2C_STORE_VBR(a)
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
-s32 lk_sp_ck();
 s32 lk_sp_ck(void *arg0) {
     return (M2C_FIELD(arg0, u16 *, 0x4FE) & 0x10) != 0;
 }
@@ -641,7 +660,22 @@ s32 hp_sp_ck(void *arg0) {
     return (M2C_FIELD(arg0, u16 *, 0x4FE) & 0x400) != 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", com_atemi);
+s32 com_atemi(s32 arg0) {
+    s32 temp_s0;
+
+    temp_s0 = arg0 + 0x2C8;
+    if (cmd_63214p_check(arg0, temp_s0) == 1) {
+        if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            M2C_FIELD(arg0, s16 *, 0x200) = 1;
+            pl_sp_punch(arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl16", com_reppuu);
 

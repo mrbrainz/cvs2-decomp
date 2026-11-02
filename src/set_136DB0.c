@@ -6,7 +6,16 @@ INCLUDE_ASM("asm/nonmatchings/set_136DB0", Set_Interface_Type);
 
 INCLUDE_ASM("asm/nonmatchings/set_136DB0", update_pad_stick_dir);
 
-INCLUDE_ASM("asm/nonmatchings/set_136DB0", lever_analog_to_digital);
+extern u8 ps2lever_analog_to_digital[];
+u8 lever_analog_to_digital(s16 arg0, s16 arg1);
+u8 lever_analog_to_digital(s16 arg0, s16 arg1) {
+    s32 var_v0;
+    s32 var_v0_2;
+
+    var_v0_2 = (arg1 + 0x7F) / 32;
+    var_v0 = (arg0 + 0x7F) / 32;
+    return *(var_v0 + (ps2lever_analog_to_digital + (var_v0_2 * 8)));
+}
 
 INCLUDE_ASM("asm/nonmatchings/set_136DB0", fmsInitialize);
 

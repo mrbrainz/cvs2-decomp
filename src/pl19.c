@@ -407,7 +407,7 @@ s32 cmd_gc19_ck();
 s32 cmd_gigpress_ck(s32 arg0);
 s32 cmd_gpress_ck(s32 arg0);
 s32 cmd_jcut_ck(s32 arg0);
-s32 cmd_jdsmash_ck(s32);
+s32 cmd_jdsmash_ck(s32 arg0);
 s32 cmd_jheaven_ck(s32 arg0);
 s32 cmd_kwave_ck();
 s32 cmd_provoke_ck_00219970(s32);
@@ -510,7 +510,23 @@ s32 cmd_darkb_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl19", cmd_jdsmash_ck);
+s32 cmd_jdsmash_ck(s32 arg0) {
+    s32 temp_s0;
+
+    temp_s0 = arg0 + 0x2F0;
+    if (M2C_FIELD(arg0, s8 *, 0x157) != 0) {
+        if (cmd_236p_check((PLW *) arg0, temp_s0) == 1) {
+            if ((land_pos_ck2((PLW *) arg0, -0x18) == 0) && (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) && (pl_sp_ok_ck2((PLW *) arg0) == 1)) {
+                pl_special_set((PLW *) arg0);
+                M2C_FIELD(arg0, s16 *, 0x200) = 6;
+                M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+                pl_sp_punch((PLW *) arg0, temp_s0);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 s32 cmd_gpress_ck(s32 arg0) {
     void *temp_s0;

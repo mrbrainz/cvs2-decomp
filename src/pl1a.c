@@ -409,7 +409,7 @@ void pl1a_jatck_set(PLW *wk) {
     }
 }
 
-s32 cmd_black_ck(s32);
+s32 cmd_black_ck(PLW *arg0);
 s32 cmd_cmtaidee_ck(s32 arg0);
 s32 cmd_cmtrans_ck(s32);
 s32 cmd_dee_ck(s32);
@@ -423,7 +423,7 @@ s32 cmd_taidee_ck(s32);
 s32 cmd_wizaring_ck();
 void pl1a_special_ck();
 void pl1a_special_ck(s32 arg0) {
-    if ((cmd_wizaring_ck() == 0) && (cmd_nega_ck(arg0) == 0) && (cmd_goa_ck(arg0) == 0) && (cmd_black_ck(arg0) == 0) && (cmd_taidee_ck(arg0) == 0) && (cmd_out_ck(arg0) == 0) && (cmd_dee_ck(arg0) == 0) && (cmd_meihem_ck(arg0) == 0) && (cmd_cmtrans_ck(arg0) == 0) && (cmd_provoke_ck_0021D110(arg0) == 0) && (cmd_cmtaidee_ck(arg0) == 0)) {
+    if ((cmd_wizaring_ck() == 0) && (cmd_nega_ck(arg0) == 0) && (cmd_goa_ck(arg0) == 0) && (cmd_black_ck((PLW *) arg0) == 0) && (cmd_taidee_ck(arg0) == 0) && (cmd_out_ck(arg0) == 0) && (cmd_dee_ck(arg0) == 0) && (cmd_meihem_ck(arg0) == 0) && (cmd_cmtrans_ck(arg0) == 0) && (cmd_provoke_ck_0021D110(arg0) == 0) && (cmd_cmtaidee_ck(arg0) == 0)) {
         cmd_gc1a_ck(arg0);
     }
 }
@@ -485,7 +485,20 @@ s32 cmd_nega_ck(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1a", cmd_goa_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", cmd_black_ck);
+s32 cmd_black_ck(PLW *arg0) {
+    s32 temp_s0;
+
+    temp_s0 = (s32)arg0 + 0x2F0;
+    if (cmd_41236p_check(arg0, temp_s0) == 1 && (M2C_FIELD(arg0, s8 *, 0x157) == 0) && (pl_sp_ok_ck(arg0) == 1)) {
+        pl_special_set(arg0);
+        M2C_FIELD(arg0, s16 *, 0x200) = 6;
+        M2C_FIELD(arg0, u8 *, 0xA4) = M2C_FIELD(arg0, u8 *, 0x1B6);
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+        pl_sp_punch(arg0, temp_s0);
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1a", cmd_out_ck);
 

@@ -163,7 +163,21 @@ void round_work_init(void) {
     player_work[1].unk_17C[4] = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/body", body_score_sub);
+M2C_UNK pl_hp_recover();
+s32 body_score_sub(void);
+s32 body_score_sub(void) {
+    s32 var_s0;
+
+    var_s0 = 0;
+    if (Sys->unk_03B[0xB] == 1) {
+        pl_hp_recover();
+    } else {
+        if (Game_demo_cut() != 0) {
+            var_s0 = 1;
+        }
+    }
+    return var_s0;
+}
 
 extern M2C_UNK round_timer_tbl;
 

@@ -234,7 +234,7 @@ void demo_wait00(void) {
 void draw_AdDemo();
 M2C_UNK CreditSd(M2C_UNK);
 M2C_UNK TitleLogoCamMove();
-M2C_UNK copyright_disp();
+s32 copyright_disp(void);
 void demo_wait01();
 void demo_wait01(void) {
     s16 temp_v0;
@@ -291,7 +291,20 @@ void demo_spr_work_move(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/demo", copyright_disp);
+s32 GTrPrint(s32, s32, s32, const char *);
+extern char anon_183_003D27F0[];
+extern char anon_184_003D2810[];
+extern char anon_185_003D2840[];
+extern char anon_186_003D2850[];
+s32 copyright_disp(void) {
+    if (Sys->unk_000[0x2F] == 1) {
+        GTrPrint(8, 0x180, 9, anon_183_003D27F0);
+        GTrPrint(8, 0x190, 9, anon_184_003D2810);
+        return GTrPrint(8, 0x1A0, 9, anon_185_003D2840);
+    }
+    GTrPrint(0x18, 0x190, 9, anon_186_003D2850);
+    return GTrPrint(0x18, 0x1A0, 9, anon_185_003D2840);
+}
 
 void battle_type_disp(void) {
 

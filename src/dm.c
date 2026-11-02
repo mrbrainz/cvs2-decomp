@@ -1160,7 +1160,15 @@ void damage_set(PLW *atk, PLW *def) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", grd_special);
+void grd_special(PLW *atk, PLW *def) {
+    atemi_ok_flag += 1;
+    def->hit_mark_x = def->hit_x_self + (def->hit_x_other - def->hit_x_self) / 2;
+    def->hit_mark_y = def->hit_y_self + (def->hit_y_other - def->hit_y_self) / 2;
+    ef_gcancel_set(def);
+    def->hitstop = 0;
+    def->unk_153 = -1;
+    atk->unk_14E = 0x10;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", auto_grd_time_set);
 

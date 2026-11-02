@@ -132,7 +132,38 @@ void dm22_work_move(PLW *wk) {
     dm22_work_move_jp__179[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm22", dm22_work_mov00);
+extern u8 dm22_set_tbl[];
+extern u8 dm22_tbl[];
+void dm22_work_mov00(PLW *wk);
+void dm22_work_mov00(PLW *wk) {
+    s16 temp_v1;
+    void *temp_a0;
+    u8 *temp_s0;
+
+    if (Sys->unk_000[7] == 0) {
+        wk->unk_002 = 0;
+        wk->unk_004 += 1;
+        return;
+    }
+    temp_s0 = dm22_set_tbl + (wk->unk_023 * 4);
+    temp_v1 = wk->timer - 1;
+    wk->timer = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        wk->vel_x += 1;
+        temp_a0 = (void *) ((((s32 *)dm22_tbl)[M2C_FIELD(temp_s0, s8 *, 1)]) + (wk->vel_x * 8));
+        wk->timer = M2C_FIELD(temp_a0, s16 *, 0);
+        wk->unk_002 = M2C_FIELD(temp_a0, s8 *, 7);
+        if (wk->timer < 0) {
+            wk->unk_002 = 0;
+            wk->unk_004 += 1;
+            return;
+        }
+    }
+    dm22_work_mov(wk);
+    if (M2C_FIELD(temp_s0, s8 *, 0) == 0xE) {
+        dm22_work_flash(wk);
+    }
+}
 
 void dm22_work_mov01(PLW *wk) {
     Push_work();

@@ -156,7 +156,35 @@ void dm20_work_move(PLW *wk) {
     dm20_work_move_jp__176[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_work_mov00);
+extern u8 dm20_set_tbl[];
+extern u8 dm20_tbl[];
+void dm20_work_mov00(PLW *wk);
+void dm20_work_mov00(PLW *wk) {
+    s16 temp_v1;
+    void *temp_s0;
+
+    if (Sys->unk_000[7] != 2) {
+        wk->unk_002 = 0;
+        wk->unk_004 += 1;
+        return;
+    }
+    temp_s0 = (u8 *)dm20_set_tbl + (wk->unk_023 * 4);
+    temp_v1 = wk->timer - 1;
+    wk->timer = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        wk->vel_x += 1;
+        wk->timer = *(s32 *)((((s32 *)dm20_tbl)[M2C_FIELD(temp_s0, s8 *, 1)]) + (wk->vel_x * 8));
+        if (wk->timer < 0) {
+            wk->unk_002 = 0;
+            wk->unk_004 += 1;
+            return;
+        }
+        goto block_6;
+    }
+block_6:
+    dm20_work_mov(wk);
+    wk->unk_002 = M2C_FIELD(((((s32 *)dm20_tbl)[M2C_FIELD(temp_s0, s8 *, 1)]) + (wk->vel_x * 8)), s8 *, 7);
+}
 
 void dm20_work_mov01(PLW *wk) {
     Push_work();

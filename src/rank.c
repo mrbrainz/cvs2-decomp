@@ -151,4 +151,31 @@ void rank_demo03(void) {
 
 INCLUDE_ASM("asm/nonmatchings/rank", Rank_work_init);
 
-INCLUDE_ASM("asm/nonmatchings/rank", rank_data_set);
+extern s8 option_init_tbl[];
+void rank_data_set(void *arg0);
+void rank_data_set(void *arg0) {
+    s8 temp_v1;
+    u8 *p = (u8 *)arg0;
+
+    *(s32 *)(p + 0x574) = *(s32 *)(p + 0x530);
+    *(s8 *)(p + 0x56F) = 0;
+    if (Sys->unk_03B[0xCD] != 0) {
+        *(s32 *)(p + 0x574) = *(s32 *)(p + 0x530);
+        temp_v1 = Sys->unk_03B[0xCE];
+        if (temp_v1 != 0) {
+            *(s8 *)(p + 0x56F) = (s8) (((s32) ((s8) temp_v1 - 1) >> 1) + 1);
+        }
+        if (Sys->unk_03B[0xCF] == 0) {
+            *(s8 *)(p + 0x56F) = (s8) (*(s8 *)(p + 0x56F) | ~0x7F);
+        }
+    }
+    *(s32 *)(p + 0x57C) = 0;
+    if (Sys->unk_033[4] == option_init_tbl[0]) {
+        if ((Sys->unk_033[6] != option_init_tbl[1]) || (Sys->unk_03A != option_init_tbl[2])) {
+            goto block_9;
+        }
+    } else {
+block_9:
+        *(s32 *)(p + 0x57C) = 1;
+    }
+}

@@ -75,7 +75,25 @@ void pl21_win3(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl21", pl21_appear);
+extern void (*pl21_appear_tbl__77[])();
+extern void (*vs09_appear_tbl__78[])();
+extern void (*vs1c_appear_tbl__79[])();
+extern void (*vs22_appear_tbl__80[])();
+void pl21_appear(PLW *wk);
+void pl21_appear(PLW *wk) {
+    s8 temp_v1;
+
+    temp_v1 = wk->opp->unk_001;
+    if (temp_v1 == 9) {
+        vs09_appear_tbl__78[wk->step]();
+    } else if (temp_v1 == 28) {
+        vs1c_appear_tbl__79[wk->step]();
+    } else if (temp_v1 == 34) {
+        vs22_appear_tbl__80[wk->step]();
+    } else {
+        pl21_appear_tbl__77[wk->step]();
+    }
+}
 
 void pl21_appear0();
 void pl21_appear0(PLW *wk) {

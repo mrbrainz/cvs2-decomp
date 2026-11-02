@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+extern union { s32 w[0x3980 / 4]; u8 v_u8[0x3980 / 1]; } ReplayWork;
 void gouki_mp_on();
 void hibiki_mp_on0();
 extern s32 CS_net_vsconf;
@@ -68,7 +69,7 @@ void trading_data_set(void) {
 }
 
 void CS_SecretOpen();
-extern s32 ReplayWork[];
+
 void download_data_set();
 void download_data_set(s32 arg0, s32 *arg1) {
     switch (arg0) {                                 /* irregular */
@@ -76,7 +77,7 @@ void download_data_set(s32 arg0, s32 *arg1) {
         CS_SecretOpen();
         return;
     case 1:
-        memcpy(ReplayWork, arg1, 0x3980);
+        memcpy(ReplayWork.w, arg1, 0x3980);
         return;
     }
 }
@@ -93,7 +94,20 @@ INCLUDE_ASM("asm/nonmatchings/net_1A1A30", net_rule_set);
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", net_patch_start);
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", net_patch_init);
+extern u8 PATCH_AREA[];
+extern s8 GAM_PATCH_AREA[];
+void net_patch_init(void);
+void net_patch_init(void) {
+    if (Sys->unk_03B[0xB] == 7) {
+        memcpy(GAM_PATCH_AREA, ReplayWork.v_u8 + 0x1F4, 0x200);
+        M2C_FIELD(Sys, s8 *, 0x1E4) = GAM_PATCH_AREA[2];
+        M2C_FIELD(Sys, s8 *, 0x1E5) = GAM_PATCH_AREA[3];
+        return;
+    }
+    memcpy(GAM_PATCH_AREA, PATCH_AREA, 0x200);
+    M2C_FIELD(Sys, s8 *, 0x1E4) = (s8) (*(u8 *)&Sys->unk_03B[0x21]);
+    M2C_FIELD(Sys, s8 *, 0x1E5) = (s8) (*(u8 *)&Sys->unk_03B[0x22]);
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", net_patch_overlay_tbl);
 

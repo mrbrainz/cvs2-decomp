@@ -1,6 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void sp5_shot_ck(void *arg0);
+void sp4_shot_ck(void *arg0);
 void sp3_cmd_check(PLW *wk);
 void catch_hosei4(PLW *wk);
 void em2f_rnd_atck(PLW *wk);
@@ -1367,7 +1369,20 @@ void pl2f_sp45_land(PLW *wk) {
     pl_char_set(wk, 2, 0x12);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", sp4_shot_ck);
+M2C_UNK pl2f_sp_atck_sub(u8 *, void *);
+void sp4_shot_ck(void *arg0) {
+    u8 sp2C[4];
+
+    if (M2C_FIELD(arg0, s8 *, 0x549) != 0) {
+        if (em2f_sp_move() != 0) {
+            pl2f_sp_atck_sub(sp2C, arg0);
+            M2C_FIELD(arg0, u8 *, 0x22) = sp2C[0];
+        }
+    } else if (M2C_FIELD(arg0, u16 *, 0x4FE) & M2C_FIELD(arg0, u16 *, 0x4F8) & 0x770) {
+        pl2f_sp_atck_sub(sp2C, arg0);
+        M2C_FIELD(arg0, u8 *, 0x22) = sp2C[0];
+    }
+}
 
 extern void (*pl2f_sp6_tbl__1027[])();
 void pl2f_sp5();
@@ -1533,7 +1548,21 @@ void pl2f_sp56(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", sp5_shot_ck);
+void sp5_shot_ck(void *arg0) {
+    u8 sp2C[4];
+
+    if (M2C_FIELD(arg0, s8 *, 0x549) != 0) {
+        if (em2f_sp_move() != 0) {
+            pl2f_sp_atck_sub(sp2C, arg0);
+            M2C_FIELD(arg0, u8 *, 0x22) = sp2C[0];
+            M2C_FIELD(arg0, s8 *, 0x3DD) = 1;
+        }
+    } else if (M2C_FIELD(arg0, u16 *, 0x4FE) & M2C_FIELD(arg0, u16 *, 0x4F8) & 0x700) {
+        pl2f_sp_atck_sub(sp2C, arg0);
+        M2C_FIELD(arg0, u8 *, 0x22) = sp2C[0];
+        M2C_FIELD(arg0, s8 *, 0x3DD) = 1;
+    }
+}
 
 extern void (*pl2f_sp6_tbl__1142[])();
 void pl2f_sp6();
@@ -1574,7 +1603,7 @@ void pl2f_sp63(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp64);
 
 void pl2f_sp6_land();
-M2C_UNK pl2f_lever_sub(s32, M2C_UNK);
+void pl2f_lever_sub(s32 arg0, s32 arg1);
 
 void pl2f_sp65(s32 arg0) {
     pl_rate_add((PLW *) arg0);
@@ -1604,7 +1633,23 @@ void pl2f_sp6_land(PLW *wk) {
     pl_char_set(wk, 2, 0x2B);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_lever_sub);
+void pl2f_lever_sub(s32 arg0, s32 arg1) {
+    s32 var_a1;
+    s8 temp_a3;
+    u16 temp_a2;
+
+    var_a1 = arg1;
+    if (M2C_FIELD(arg0, s8 *, 0x549) == 0) {
+        temp_a2 = M2C_FIELD(arg0, u16 *, 0x4F4);
+        if (temp_a2 & 0xC) {
+            temp_a3 = M2C_FIELD(arg0, s8 *, 0xA4);
+            if ((temp_a3 == 0 && (temp_a2 & 4)) || (temp_a3 != 0 && (temp_a2 & 8))) {
+                var_a1 = (s16) -var_a1;
+            }
+            M2C_FIELD(arg0, s16 *, 0x3E) = (s16) (M2C_FIELD(arg0, s16 *, 0x3E) + var_a1);
+        }
+    }
+}
 
 void sp6_jatck_sub();
 void sp6_jatck_sub(PLW *wk) {
