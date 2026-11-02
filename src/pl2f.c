@@ -1105,11 +1105,28 @@ void pl2f_sp21(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp22);
+void sp2_rain_pull();
+void pl2f_sp22(PLW *wk);
+void pl2f_sp22(PLW *wk) {
+    s32 i;
+    s32 n;
+
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags >= 0) {
+        if (wk->frm_03 != 0) {
+            wk->frm_03 = 0;
+            n = (wk->unk_142 * 2) + 3;
+            for (i = 0; i < n; i++) {
+                sp2_rain_pull(wk, i);
+            }
+        }
+    } else {
+        pl_to_normal(wk);
+    }
+}
 
 extern struct { s32 a; s32 b; } sp2_data_tbl__848[];
 extern u8 sp2_type_tbl__849[];
-void sp2_rain_pull();
 void sp2_rain_pull(PLW *arg0, s32 arg1) {
     s32 temp_a1;
     void *temp_v0;

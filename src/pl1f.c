@@ -619,7 +619,34 @@ void pl1f_sp411(PLW *arg0) {
     pl_char_move(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp412);
+void pl1f_sp412(PLW *wk);
+void pl1f_sp412(PLW *wk) {
+    u8 *p = &wk->unk_3C0[0];
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal();
+        goto block_9;
+    }
+    if (wk->frm_02 != 0) {
+        if (wk->unk_549 != 0) {
+            if (wk->wait_timer > 0) {
+                p[0] = 1;
+            } else {
+                p[0] = 0;
+            }
+        }
+        if (p[0] != 0) {
+            wk->step += 1;
+            p[2] = 0;
+            p[0] = 0;
+            rekka1f_rate_set(wk);
+            pl_char_set(wk, 2, wk->unk_142 + 0xF);
+            return;
+        }
+        goto block_9;
+    }
+block_9:
+    pl_char_move(wk);
+}
 
 extern void (*pl1f_sp42_tbl__492[])();
 void pl1f_sp42();

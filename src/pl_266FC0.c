@@ -3376,9 +3376,24 @@ void pl_move3(PLW *wk) {
     catch_range(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_move30);
-
 void pl_move31();
+void pl_move30(PLW *wk);
+void pl_move30(PLW *wk) {
+    __typeof__(wk->opp) opp = wk->opp;
+
+    wk->step += 1;
+    wk->unk_140 = 0;
+    wk->unk_141 = 0;
+    wk->unk_14F[0] = 0;
+    wk->unk_195 = 0;
+    if (opp->unk_1DA[2] == 0) {
+        wk->timer = 7;
+    } else {
+        wk->timer = 3;
+    }
+    pl_move31(wk);
+}
+
 void pl_move31(PLW *wk) {
     PLW *temp_a1;
     s16 temp_v1;
