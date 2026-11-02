@@ -89,14 +89,14 @@
     "order": 5,
     "phase": "Q3",
     "size": "M",
-    "status": "Blocked",
+    "status": "Ready",
     "depends": [],
     "row": "Port / Static recomp + Audio",
     "read": [
      "port/READINESS.md 7.6 s79r (Tamsnd)"
     ],
     "title": "Sound in the recomp build",
-    "description": "Tamsnd sid 0 unbound: TSNDDRV thmsgbx:4 import gap is in PS2Recomp (UNVERIFIED). Blocked on user decision (patch PS2Recomp vs HLE override with host_snd).",
+    "description": "Tamsnd sid 0 unbound in PS2Recomp. Implement HLE override for ps2Tamsnd* and game sound driver calls routing into host_snd.",
     "done_when": "Title/menu sound plays through host_snd."
    },
    {
@@ -153,14 +153,14 @@
     "order": 9,
     "phase": "Q5",
     "size": "S",
-    "status": "Blocked",
+    "status": "Ready",
     "depends": [],
     "row": "Port / Game slice / build",
     "read": [
      "port/READINESS.md section 6 s66r"
     ],
     "title": "Next real game_move_sub callee",
-    "description": "player_move, camera_move, Hitck_move are still INCLUDE_ASM. Blocked on Match; make each real in the scheduler copy (66q pattern) once matched.",
+    "description": "camera_move, Hitck_move, and stage_set_move are matched in src/. Integrate next candidate into the scheduler copy (66q pattern).",
     "done_when": "One more callee real in game_move_sub_serifu_real, slicetest passing."
    },
    {
