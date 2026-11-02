@@ -1727,7 +1727,31 @@ void pl_mv0C0(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_mv0C1);
+void pl_mv0C1(PLW *wk);
+void pl_mv0C1(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        wk->unk_1D2 = 0;
+        wk->unk_1D3 = 0;
+        wk->unk_190[2] = 0;
+        wk->unk_1B7 = 0;
+        wk->unk_141 = 0;
+        wk->unk_140 = 0;
+        wk->timer = 6;
+        return;
+    }
+    pl_char_move(wk);
+    if (wk->frm_03 == 0) {
+        wk->pos_fx_x += wk->vel_x;
+        return;
+    }
+    if (wk->dir == 0) {
+        wk->pos_x -= wk->frm_02;
+    } else {
+        wk->pos_x += wk->frm_02;
+    }
+    wk->frm_02 = 0;
+}
 
 void pl_mv0C2();
 void pl_mv0C2(PLW *wk) {

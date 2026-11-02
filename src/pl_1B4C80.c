@@ -69,7 +69,17 @@ INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_pl);
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_end);
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_wait1);
+void pl_sel_sub_wait1(PLW *wk);
+void pl_sel_sub_wait1(PLW *wk) {
+    s16 temp_v1;
+
+    temp_v1 = wk->timer - 1;
+    wk->timer = temp_v1;
+    if ((s16)temp_v1 < 0) {
+        SelectWork[wk->unk_548 + 4]++;
+        SelectWork[wk->unk_548 + 0x14] = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_next_player_set);
 

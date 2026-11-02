@@ -162,7 +162,7 @@ void pshl2f1_free00(PLW *wk) {
 }
 
 void pshl2f1_exp0_pull(PLW *arg0);
-M2C_UNK pshl2f1_exp1_pull(void *);
+s32 pshl2f1_exp1_pull(PLW *arg0);
 void pshl2f1_free01();
 void pshl2f1_free01(void *arg0) {
     pshl2f_rate_sub();
@@ -224,7 +224,13 @@ void pshl2f1_exp0_pull(PLW *arg0) {
     Vib_req((s32) temp_s0->unk_08C, 4);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f1_exp1_pull);
+extern s16 exp_rnd_tbl__190[];
+s32 pshl2f1_exp1_pull(PLW *arg0) {
+    u8 idx = (s8)(Rnd() & 0xF) * 2;
+
+    ef_bomb_set(arg0, exp_rnd_tbl__190[idx], exp_rnd_tbl__190[idx + 1]);
+    return CpSnd_cw_vo_Req(arg0, 0x51);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f2_move);
 

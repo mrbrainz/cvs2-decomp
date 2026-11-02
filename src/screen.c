@@ -71,7 +71,15 @@ loop_1:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/screen", wipe_in01);
+void wipe_in01(void);
+void wipe_in01(void) {
+    if ((u32)ScreenWork[0xC / 4] < 2U) {
+        ScreenWork[0x14 / 4]++;
+    } else {
+        ScreenWork[0xC / 4]--;
+    }
+    Work_move(9);
+}
 
 void wipe_in02();
 void wipe_in02(void) {

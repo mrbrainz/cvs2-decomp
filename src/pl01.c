@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void hosei_x(PLW *wk);
 s32 pl01_sp42_1(PLW *wk);
 void pl01_sp3_e();
 void pl01_special();
@@ -1331,7 +1332,13 @@ void pl01_sp97(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl01", hosei_x);
+void hosei_x(PLW *wk) {
+    if (wk->dir == 0) {
+        wk->pos_x -= (s8)wk->frm_02;
+    } else {
+        wk->pos_x += (s8)wk->frm_02;
+    }
+}
 
 extern void (*pl01_spa_tbl__856[])();
 void pl01_spa();
