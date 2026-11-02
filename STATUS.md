@@ -143,3 +143,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | es_read7 | 0x189E30 | matched | R71: static a0_work_calc enables exact caller register preservation; complete TU byte-identical |
 | if_read7 | 0x187FD0 | matched | R71: static a0_work_calc enables exact caller register preservation; complete TU byte-identical |
 | sw_read7 | 0x189790 | matched | R71: static a0_work_calc enables exact caller register preservation; complete TU byte-identical |
+| pl_dm_to_clr | 0x26F880 | matched | s16 halving written as unk_15A / 2 (bgez form); explicit prototype needed |

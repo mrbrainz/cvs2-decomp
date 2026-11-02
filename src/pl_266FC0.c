@@ -2,6 +2,7 @@
 #include "plw.h"
 void em_mv20(PLW *wk);
 void pl_bdash_set(PLW *wk);
+void pl_dm_to_clr(PLW *wk);
 void psyco_set();
 void poison_set();
 void fire_set();
@@ -3212,7 +3213,52 @@ void sleep_param_set(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", hit_back_sub);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_dm_to_clr);
+void pl_dm_to_clr(PLW *wk) {
+    if (wk->unk_15A != 0) {
+        wk->unk_1E2 = wk->unk_15A / 2;
+        wk->unk_15A = 0;
+    }
+    wk->alpha = 1.0f;
+    vit_rcv_time_set(wk);
+    wk->unk_1AF = 0;
+    wk->unk_1D3 = 0;
+    wk->hb_step = 0;
+    wk->unk_1FA = 0;
+    wk->unk_196[1] = 0;
+    wk->unk_196[2] = 0;
+    if (wk->unk_240[9] == 0) {
+        wk->unk_140 = 0;
+        wk->unk_141 = 0;
+        wk->unk_14F[0] = 0;
+        wk->unk_252[3] = 0;
+    }
+    wk->unk_240[9] = 0;
+    wk->unk_1A3[2] = 0;
+    wk->unk_1B1[1] = 0;
+    wk->unk_190[3] = 0;
+    wk->unk_14C = 0;
+    wk->unk_1B1[0] = 0;
+    wk->unk_19E[2] = 0;
+    wk->vel_x = 0;
+    wk->vel_y = 0;
+    wk->acc_x = 0;
+    wk->acc_y = 0;
+    wk->unk_1DE[1] = 0;
+    wk->unk_1A2 = 0;
+    wk->unk_1A1 = 0;
+    wk->unk_1AE = 0;
+    wk->unk_1EE[7] = 0;
+    wk->unk_18C[1] = 0;
+    wk->atck_btn = 0;
+    wk->unk_1EE[6] = 0;
+    wk->unk_1FB = 0;
+    wk->unk_240[5] = 0;
+    wk->unk_240[4] = 0;
+    wk->unk_17C[1] = 0;
+    if (wk->unk_001 == 5) {
+        wk->unk_3C2[1] = 0;
+    }
+}
 
 extern void (*pl_mv02_jmp__3064[])();
 void pl_move2();
