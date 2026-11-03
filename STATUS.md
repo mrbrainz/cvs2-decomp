@@ -182,3 +182,9 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | mode_edit_0006 | 0x00156410 | matched | CS_Groove_Work[mc_id*0x14+2] indexing |
 | button0_ck_move | 0x00295940 | matched | temp_a3 is u16 |
 | cmd_mode_chg2 | 0x0030D100 | matched | s32 m local before switch |
+| cs_main_menu06 | 0x00152B40 | matched | switch-table migration; explicit case labels for every table slot |
+| blocking_set | 0x0014A100 | matched | switch-table migration; explicit case labels for every table slot |
+| em20_special_ck | 0x00231C70 | matched | switch-table migration; explicit case labels for every table slot |
+| em2c_special_ck | 0x00257470 | matched | switch-table migration; explicit case labels for every table slot |
+| pl2c_win3 | 0x002554E0 | matched | switch-table migration; explicit case labels for every table slot |
+| pshl0d_00_die0 | 0x002A0C10 | matched | switch-table migration; explicit case labels for every table slot |

@@ -543,7 +543,29 @@ s32 cmd_provoke_hk(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl20", em20_special_ck);
+s32 em20_special_ck(PLW *wk);
+s32 em20_special_ck(PLW *wk) {
+    switch ((u16)wk->unk_200) {
+    case 7:
+        return em_super3_ck();
+    case 8:
+        return em_super_ck();
+    case 6:
+        wk->unk_1AF = 0;
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 9:
+    case 10:
+    case 11:
+        return 1;
+    default:
+        return 0;
+    }
+}
 
 extern void (*pl20_sp_tbl__403[])();
 void pl20_special();

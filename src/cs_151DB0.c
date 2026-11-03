@@ -154,7 +154,36 @@ void cs_main_menu04(void) {
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_main_menu05);
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_main_menu06);
+M2C_UNK ColorEditModeMain();
+void cs_main_menu06(void);
+void cs_main_menu06(void) {
+    s8 temp_v1;
+
+    temp_v1 = Sys->unk_03B[0xB];
+    switch (temp_v1) {
+    case 7:
+        ReplayModeMain();
+        break;
+    case 6:
+        ColorEditModeMain();
+        break;
+    case 4:
+        GrooveEditMain();
+        break;
+    case 5:
+        NetworkModeMain();
+        break;
+    case 8:
+        OptionModeMain();
+        break;
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    default:
+        break;
+    }
+}
 
 void cs_main_menu08();
 void cs_main_menu08(void) {

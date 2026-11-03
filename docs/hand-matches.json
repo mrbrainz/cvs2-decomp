@@ -3481,6 +3481,126 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "cs_main_menu06@0x00152B40",
+   "function": "cs_main_menu06",
+   "address": "0x00152B40",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "cs_151DB0",
+   "note": "switch-table migration; explicit case labels for every table slot",
+   "evidence": [
+    "cs_151DB0"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "blocking_set@0x0014A100",
+   "function": "blocking_set",
+   "address": "0x0014A100",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "dm",
+   "note": "switch-table migration; explicit case labels for every table slot",
+   "evidence": [
+    "dm"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "em20_special_ck@0x00231C70",
+   "function": "em20_special_ck",
+   "address": "0x00231C70",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl20",
+   "note": "switch-table migration; explicit case labels for every table slot",
+   "evidence": [
+    "pl20"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "em2c_special_ck@0x00257470",
+   "function": "em2c_special_ck",
+   "address": "0x00257470",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl2c",
+   "note": "switch-table migration; explicit case labels for every table slot",
+   "evidence": [
+    "pl2c"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl2c_win3@0x002554E0",
+   "function": "pl2c_win3",
+   "address": "0x002554E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl2c",
+   "note": "switch-table migration; explicit case labels for every table slot",
+   "evidence": [
+    "pl2c"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl0d_00_die0@0x002A0C10",
+   "function": "pshl0d_00_die0",
+   "address": "0x002A0C10",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl0d",
+   "note": "switch-table migration; explicit case labels for every table slot",
+   "evidence": [
+    "pshl0d"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

@@ -57,7 +57,48 @@ void pl2c_win2(PLW *wk) {
     pls2c_set(wk, 1, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_win3);
+void pl2c_win3(PLW *wk);
+void pl2c_win3(PLW *wk) {
+    s16 temp_v1_2;
+    u8 temp_v1;
+
+    pl_char_move(wk);
+    if ((s8)wk->frm_flags == 1) {
+        wk->frm_flags = 0;
+        cam_shake_set(0U);
+    }
+    if (wk->frm_03 == 1) {
+        wk->frm_03 = 0;
+        temp_v1 = wk->unk_1D9;
+        switch (temp_v1) {
+        case 0:
+        case 4:
+            pl_speech(wk, 6);
+            wk->timer = 0x1E;
+            break;
+        case 1:
+        case 3:
+        case 5:
+            if (Rnd() & 1) {
+                pl_speech(wk, 5);
+                wk->timer = 0x48;
+            } else {
+                pl_speech(wk, 7);
+                wk->timer = 0x36;
+            }
+            break;
+        case 2:
+            break;
+        }
+    }
+    temp_v1_2 = wk->timer;
+    if (temp_v1_2 != 0) {
+        wk->timer = temp_v1_2 - 1;
+    }
+    if ((wk->timer == 0) && ((s8)wk->frm_flags < 0)) {
+        score_wait_set(wk);
+    }
+}
 
 void pl2c_win4();
 void pl2c_win4(PLW *wk) {
@@ -753,7 +794,31 @@ s32 cmd_gc2c_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2c", em2c_special_ck);
+s32 em2c_special_ck(PLW *wk);
+s32 em2c_special_ck(PLW *wk) {
+    switch ((u16)wk->unk_200) {
+    case 4:
+    case 7:
+        wk->unk_1AF = 0;
+        return 1;
+    case 3:
+        wk->timer = 0;
+    case 0:
+    case 1:
+    case 2:
+        return 1;
+    case 5:
+        return em_super_ck();
+    case 6:
+        return em_super3_ck();
+    case 9:
+        wk->unk_022 = 0;
+    case 8:
+        return 0;
+    default:
+        return 0;
+    }
+}
 
 void em2c_special(PLW *wk) {
     pl2c_special(wk);
