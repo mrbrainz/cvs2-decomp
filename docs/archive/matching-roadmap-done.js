@@ -2332,6 +2332,25 @@
   "note": "2026-11-03: Done. literal_arg_candidates (tail calls, multi-site, arity-consistent signatures) plus repair rounds that feed an improving candidate into the next round. Live: with R128 it matched pl11/pl1f/pl02_jatck_set via tucmp with no model call (pl1b_jatck_set left at 9 diff lines); 238 offline tests pass; byte-identical, coverage passes. Limit: last-assignment-wins can be wrong at a join; the compiler scores every candidate."
  },
  {
+  "id": "R133",
+  "order": 113,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R131"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "try/hf/r131/v3b.py",
+   "try/hf/r131/tc.py"
+  ],
+  "title": "Apply the V3f/V4f struct-copy and jump-table-call fixes to non-pls ladder drafts",
+  "description": "R131 showed m2c lowers f32 triple/quad copies to s64 pairs and passes wrong args to jmp_tbl calls and Push_work. Drafts in efct*, bat*, ef*, darkness_eff*, daimon_pos_init etc. use the same s64 0x40/0x60/0x4C idiom but mostly fail to compile on prototype errors.",
+  "done_when": "v3b.py-style transform run over every try/am draft containing the idiom; compile errors fixed by hand; matched ones integrated; remaining listed.",
+  "note": "2026-11-03: Done. 149 matched (whole tree 5423 -> 5272) via try/hf/r133/scan.py (V3f/V4f copies, Push_work/jmp_tbl call args, stale PLW array refs rewritten to current scalar fields) and batch.py (per-TU apply + full ninja). Remaining ~68 scanned drafts are other classes (bat_*_init 20-133 diff, efct08/efct0b ~20, cs_menu_002/003 5 diff, prototype mismatches in pls29 *_int, undefined identifiers); no ticket yet."
+ },
+ {
   "id": "R128",
   "order": 114,
   "phase": "P2",
