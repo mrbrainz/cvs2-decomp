@@ -2206,6 +2206,24 @@
   "note": "2026-11-03: Done. Cvs2Adapter.stale_code() compares loaded tools/ module mtimes with disk; ladder_status exposes stale_code and the page prefixes the Auto-match status line with 'Restart needed: ...'. Test in test_match_dashboard_adapter passes. Not checked in a live browser. Restart the dashboard to load. Note: test_match_dashboard.test_backlog_board_routes_and_save fails independently (edits archived P01), also failing before this change."
  },
  {
+  "id": "R129",
+  "order": 107,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/cmpfn.py",
+   "tools/tucmp.py",
+   "tools/match_repair.py score_draft"
+  ],
+  "title": "Compiler wrappers: hard-bound MWCC so a hung compile cannot wedge the host",
+  "description": "Standalone cmpfn/tucmp runs on drafts with errors hang MWCC (known). On 2026-11-03 about ten wibo-macos processes ended in uninterruptible state U (kill -9 ineffective) and every later compile hung until the Mac was restarted. Add a pre-check that rejects drafts missing required declarations/includes before invoking the compiler, a per-process timeout that escalates SIGTERM->SIGKILL on the whole process group, and a guard that refuses new compiles (with a clear message) while unkillable wibo processes exist.",
+  "done_when": "cmpfn, tucmp and the repair scorer fail fast on a draft with unresolved identifiers without starting MWCC; a compile exceeding its timeout leaves no orphaned wibo; a stuck-process guard message names the PIDs; tests cover the pre-check and the guard with a fake compiler.",
+  "note": "2026-11-03: Done. New tools/mwcc_guard.py: unresolved_names pre-check (project type used without a reaching #include, raw D_/jtbl_/lbl_ data symbols with no declaration; implicit function calls are NOT flagged because MWCC accepts them and 38% of src TUs rely on that); stuck_wibo/refuse_if_stuck names state-U wibo PIDs and refuses compiles (exit 2); run_bounded runs in its own session with SIGTERM then SIGKILL on the group. Wired into cmpfn (so repair scorer too) and tucmp (which previously left orphans on timeout). MWCC_PRECHECK=0 bypasses. test_mwcc_guard (fake compiler ignoring SIGTERM, ps fixtures) passes; 0 false positives over all 570 src TUs; 41 of 11,684 try/am drafts flagged. Live tucmp pl1b_jatck_set ran (42 diff lines) with no wibo left. Not wired into automatch's own compile paths or the ninja build."
+ },
+ {
   "id": "R126",
   "order": 112,
   "phase": "P2",

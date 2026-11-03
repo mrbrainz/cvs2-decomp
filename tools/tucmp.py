@@ -29,7 +29,15 @@ src = am._apply_one(src, tu, fn)
 if src is None: print("draft has no definition of " + fn); print("compile"); sys.exit(1)
 c = f"{scratch}/tu_{fn}.c"; o = f"{scratch}/tu_{fn}.o"
 open(c, "w").write(src)
-r = subprocess.run(f"MWCIncludes=. .venv/bin/python tools/mwccgap/mwccgap.py {shlex.quote(c)} {shlex.quote(o)} --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/{WIBO} --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc -O3,p -c -Iinclude", shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
+import mwcc_guard
+mwcc_guard.refuse_if_stuck()
+msg = mwcc_guard.precheck_message(open(draft).read(), src)
+if msg:
+    print(msg); print("compile"); sys.exit(1)
+rc, out, timed_out = mwcc_guard.run_bounded(f"MWCIncludes=. .venv/bin/python tools/mwccgap/mwccgap.py {shlex.quote(c)} {shlex.quote(o)} --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/{WIBO} --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc -O3,p -c -Iinclude", 300, shell=True)
+if timed_out:
+    print("compile timeout"); sys.exit(1)
+r = subprocess.CompletedProcess([], rc, out, "")
 if r.returncode:
     out = r.stdout + r.stderr
     end = out.find("Errors caused tool to abort.")  # MWCC's message, not the traceback after it

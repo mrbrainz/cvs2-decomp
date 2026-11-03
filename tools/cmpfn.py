@@ -20,15 +20,16 @@ o = f"{scratch}/{fn}.o"
 # Own process group + timeout: a hung wibo is killed with its children, not orphaned (CMPFN_TIMEOUT s).
 py = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".venv/bin/python")
 py_bin = py if (os.path.isfile(py) and os.access(py, os.X_OK)) else sys.executable
-p = subprocess.Popen(f"MWCIncludes=. {shlex.quote(py_bin)} tools/mwccgap/mwccgap.py {shlex.quote(src)} {shlex.quote(o)} --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/{WIBO} --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc {flags} -Iinclude", shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, stdin=subprocess.DEVNULL, start_new_session=True)
-try:
-    out, _ = p.communicate(timeout=float(os.environ.get("CMPFN_TIMEOUT", "120")))
-except subprocess.TimeoutExpired:
-    os.killpg(p.pid, 9)
-    p.communicate()
+import mwcc_guard
+mwcc_guard.refuse_if_stuck()
+msg = mwcc_guard.precheck_message(open(src).read())
+if msg:  # fail fast: drafts with undeclared names make MWCC hang (set MWCC_PRECHECK=0 to bypass)
+    print(msg); print("compile"); sys.exit(1)
+rc, out, timed_out = mwcc_guard.run_bounded(f"MWCIncludes=. {shlex.quote(py_bin)} tools/mwccgap/mwccgap.py {shlex.quote(src)} {shlex.quote(o)} --mwcc-path tools/compilers/mwcps2-2.4-001213/mwccps2.exe --use-wibo --wibo-path tools/bin/{WIBO} --as-march r5900 --as-mabi o64 --macro-inc-path include/gap_prelude.inc {flags} -Iinclude", float(os.environ.get("CMPFN_TIMEOUT", "120")), shell=True)
+if timed_out:
     print("compile timeout")
     sys.exit(1)
-r = subprocess.CompletedProcess(p.args, p.returncode, out)
+r = subprocess.CompletedProcess([], rc, out)
 if r.returncode:  # MWCC's diagnostics on stdout, for callers that repair drafts (automatch.cast_repair)
     print(r.stdout)
     sys.exit(1)
