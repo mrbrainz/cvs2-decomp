@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+s32 pshl27_hit_ck(PLW *wk);
 void pshl27_hosei(PLW *wk);
 void pshl27_char_set();
 void pshl27_01_die();
@@ -881,7 +882,7 @@ s32 pet_damage_ck(PLW *arg0) {
     PLW *temp_s0;
 
     temp_s0 = arg0->owner;
-    if (pshl27_hit_ck() != 0) {
+    if (pshl27_hit_ck(arg0) != 0) {
         arg0->unk_022 = 8;
         arg0->step = 0;
         arg0->unk_153 = 0;
@@ -1143,4 +1144,22 @@ void pshl27_char_set(PLW *arg0, s32 arg1) {
     shell_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_hit_ck);
+extern u8 pshl27_hit_sd_tbl__807[];
+s32 pshl27_hit_ck(PLW *wk) {
+    PLW *opp;
+    ATKBOX *box;
+    u8 idx;
+
+    opp = wk->owner->opp;
+    idx = opp->frame->atk_idx;
+    if (idx != 0) {
+        box = &opp->atk_tbl[idx];
+        if (hit_range_ck(wk, opp, &wk->hurt_tbl[0][*wk->hurt_idx], &box->box) == 1) {
+            if (box->unk_0F != -1) {
+                CpSnd_cm_vo_Req(wk, (s32) *((u8 *) pshl27_hit_sd_tbl__807 + box->unk_0F));
+            }
+            return 1;
+        }
+    }
+    return 0;
+}

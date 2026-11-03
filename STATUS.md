@@ -164,3 +164,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | Pit00_set | 0x001B1890 | matched | hand-fix ladder batch 2 |
 | net_vs_room_set | 0x0032AF10 | matched | hand-fix ladder batch 2 |
 | Set_DispPrivateStatus | 0x0032F5F0 | matched | hand-fix ladder batch 2 |
+| pshl27_hit_ck | 0x002B66F0 | matched | returns s32; caller passes arg0 |

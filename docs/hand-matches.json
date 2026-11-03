@@ -3121,6 +3121,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pshl27_hit_ck@0x002B66F0",
+   "function": "pshl27_hit_ck",
+   "address": "0x002B66F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl27",
+   "note": "returns s32; caller passes arg0",
+   "evidence": [
+    "pshl27"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
