@@ -3381,6 +3381,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "type01_pos_set@0x0029E340",
+   "function": "type01_pos_set",
+   "address": "0x0029E340",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl05",
+   "note": "m2c draft constants fixed 112.0f/54.0f (tucmp ignores lui immediates)",
+   "evidence": [
+    "pshl05"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type05_pos_set_0029E5B0@0x0029E5B0",
+   "function": "type05_pos_set_0029E5B0",
+   "address": "0x0029E5B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl05",
+   "note": "m2c draft constants fixed 124.0f/54.0f",
+   "evidence": [
+    "pshl05"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
