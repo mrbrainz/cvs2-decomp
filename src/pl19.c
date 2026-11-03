@@ -828,7 +828,33 @@ void pl19_sp4(PLW *wk) {
     catch_hosei0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp40);
+void pl19_sp40(PLW *wk);
+void pl19_sp40(PLW *wk) {
+    u8 temp_v1;
+    u8 *p = &wk->unk_3C0[0];
+
+    wk->step += 1;
+    super_add(wk, 4);
+    temp_v1 = wk->unk_142;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        wk->vel_x = 0x60000;
+        *p = 0x1E;
+block_10:
+        break;
+    case 1:
+        wk->vel_x = 0x70000;
+        *p = 0x2D;
+        goto block_10;
+    case 2:
+        wk->vel_x = 0x80000;
+        *p = 0x3C;
+        goto block_10;
+    }
+    wk->acc_x = 0;
+    rate_x_dir(wk);
+    pl_char_set(wk, 2, 0x17);
+}
 
 void pl19_sp41();
 void pl19_sp41(PLW *wk) {

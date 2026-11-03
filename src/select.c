@@ -73,7 +73,38 @@ INCLUDE_ASM("asm/nonmatchings/select", select_subtostr);
 
 INCLUDE_ASM("asm/nonmatchings/select", kh_learn);
 
-INCLUDE_ASM("asm/nonmatchings/select", prev_learn);
+typedef struct {
+    s8 *yomi;
+    s16 len;
+    s8 f6;
+    u8 f7;
+    u8 f8;
+    u8 pad9[3];
+    void *tango;
+} PrevLearnWork;
+extern s8 prev_yomi[];
+M2C_UNK dic_tmptouroku(s8 **);
+extern u8 prev_tango[];
+void prev_learn(void *arg0);
+void prev_learn(void *arg0) {
+    PrevLearnWork w;
+    void *temp_v1;
+
+    if ((u8) *prev_yomi != 0) {
+        w.yomi = prev_yomi;
+        w.len = strlen((s32 *) prev_yomi);
+        w.f6 = 0;
+        if ((arg0 == 0) || (temp_v1 = M2C_FIELD(arg0, void **, 8), (temp_v1 == 0))) {
+            w.f7 = 0x28;
+            w.f8 = 0;
+        } else {
+            w.f7 = M2C_FIELD(temp_v1, u8 *, 2);
+            w.f8 = M2C_FIELD(temp_v1, u8 *, 3);
+        }
+        w.tango = (void *)prev_tango;
+        dic_tmptouroku((s8 **) &w);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/select", wd_learn);
 

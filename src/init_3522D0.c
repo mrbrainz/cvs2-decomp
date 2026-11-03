@@ -91,7 +91,33 @@ INCLUDE_ASM("asm/nonmatchings/init_3522D0", read_index);
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", chk_entry2);
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", set_entry2);
+extern s32 entry2code;
+extern s32 entry2upd;
+void set_entry2(void *arg0, s16 arg1);
+void set_entry2(void *arg0, s16 arg1) {
+    s32 var_v1;
+    u8 *temp_a0_2;
+    s32 temp_t0;
+    u8 temp_a0;
+    u8 temp_a2;
+
+    temp_a2 = M2C_FIELD(arg0, u8 *, 0);
+    if ((s32) temp_a2 >= 0xA1) {
+        temp_t0 = temp_a2 - 0xA1;
+        if (arg1 == 1) {
+            var_v1 = 0;
+            goto block_5;
+        }
+        temp_a0 = M2C_FIELD(arg0, u8 *, 1);
+        if ((s32) temp_a0 >= 0xA1) {
+            var_v1 = temp_a0 - 0xA0;
+block_5:
+            temp_a0_2 = (u8 *) (entry2code + ((var_v1 >> 3) + (temp_t0 * 0xB)));
+            *temp_a0_2 |= (u8) ((1 << (var_v1 & 7)) & 0xFF);
+            entry2upd = 1;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", srch_page);
 

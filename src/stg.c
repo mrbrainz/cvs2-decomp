@@ -59,7 +59,32 @@ void st02_move(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/stg", st03_move);
+s32 fptodp(f32);
+extern u8 st03_mov_timer_tbl__82[];
+void st03_move(void *arg0);
+void st03_move(void *arg0) {
+    u8 *p = (u8 *)arg0;
+    f32 temp_f20;
+    u32 temp_v0;
+    s16 temp_v0_2;
+
+    temp_v0 = *(u32 *)(p + 0x44) + 1;
+    *(u32 *)(p + 0x44) = temp_v0;
+    if (temp_v0 >= 0x5AU) {
+        *(u32 *)(p + 0x44) = 0;
+        temp_v0_2 = *(s16 *)(p + 0x40) + 1;
+        *(s16 *)(p + 0x40) = temp_v0_2;
+        if (temp_v0_2 >= 0x20) {
+            *(s16 *)(p + 0x40) = 0;
+        }
+    }
+    *(s16 *)(p + 0x42) = ((s8 *)st03_mov_timer_tbl__82)[*(s16 *)(p + 0x40)];
+    temp_f20 = *(f32 *)(p + 0x48) + (f32)*(s16 *)(p + 0x42);
+    *(f32 *)(p + 0x48) = temp_f20;
+    if (temp_f20 >= 21600.0) {
+        *(f32 *)(p + 0x48) = temp_f20 - 21600.0f;
+    }
+}
 
 void st04_move(void) {
 

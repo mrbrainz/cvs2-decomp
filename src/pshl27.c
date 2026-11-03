@@ -606,7 +606,28 @@ void pshl27_00_07(PLW *wk) {
     pshl27_00_07_tbl__408[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_070);
+void pshl27_00_070(PLW *wk);
+void pshl27_00_070(PLW *wk) {
+    PLW *temp_v1;
+    s16 var_v0;
+
+    temp_v1 = wk->owner;
+    wk->vel_x = 0x40000;
+    if (temp_v1->dir != 0) {
+        var_v0 = (temp_v1->pos_x - wk->pos_x) - 0x40;
+    } else {
+        var_v0 = (temp_v1->pos_x - wk->pos_x) + 0x40;
+    }
+    wk->dir = 1;
+    if ((s16) var_v0 < 0) {
+        wk->dir = 0;
+        wk->vel_x = -wk->vel_x;
+    }
+    wk->step += 1;
+    wk->unk_000 = 2;
+    wk->timer = 0;
+    pshl27_char_set(wk, 7);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_071);
 

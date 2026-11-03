@@ -336,7 +336,7 @@ s32 cmd_gpress_ck_0025E180(s32 arg0);
 s32 cmd_jcut_ck_0025DF00(s32 arg0);
 s32 cmd_jdsmash_ck_0025E0C0(PLW *arg0);
 s32 cmd_jheaven_ck_0025DDC0(s32 arg0);
-s32 cmd_kwave_ck_0025DD10(s32);
+s32 cmd_kwave_ck_0025DD10(s32 arg0);
 s32 cmd_provoke_ck_0025E2B0(s32);
 s32 cmd_reppu_ck_0025E210(s32 arg0);
 s32 cmd_syungoku_ck_0025DBE0(s32 arg0);
@@ -451,7 +451,25 @@ s32 cmd_gouki_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2e", cmd_kwave_ck_0025DD10);
+s32 cmd_kwave_ck_0025DD10(s32 arg0) {
+    void *temp_s1;
+    void *temp_s0;
+
+    temp_s1 = (void *) (arg0 + 0x2C8);
+    temp_s0 = (void *) (arg0 + 0x3C0);
+    if (cmd_641236p_check(arg0, temp_s1) == 1) {
+        if ((M2C_FIELD(arg0, u8 *, 0x1D6) == 0) && (pl_sp_ok_ck(arg0) == 1)) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 1;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            pl_sp_punch(arg0, temp_s1);
+            M2C_FIELD(temp_s0, s8 *, 6) = (s8) (M2C_FIELD(temp_s1, s8 *, 6) & 0x700);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 M2C_UNK combo_kick(s32, s32);
 s32 cmd_236236k_check(PLW *, s8 *);
@@ -813,7 +831,33 @@ void pl2e_sp4(PLW *wk) {
     catch_hosei0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_sp40);
+void pl2e_sp40(PLW *wk);
+void pl2e_sp40(PLW *wk) {
+    u8 temp_v1;
+    u8 *p = (u8 *)wk->unk_3C0;
+
+    wk->step += 1;
+    super_add(wk, 4);
+    temp_v1 = wk->unk_142;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        wk->vel_x = 0x60000;
+        p[0] = 0x1E;
+block_10:
+        break;
+    case 1:
+        wk->vel_x = 0x70000;
+        p[0] = 0x2D;
+        goto block_10;
+    case 2:
+        wk->vel_x = 0x80000;
+        p[0] = 0x3C;
+        goto block_10;
+    }
+    wk->acc_x = 0;
+    rate_x_dir(wk);
+    pl_char_set(wk, 2, 0x17);
+}
 
 void pl2e_sp41();
 void pl2e_sp41(PLW *wk) {
