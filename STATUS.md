@@ -486,3 +486,8 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | type02_int_00287C20 | 0x00287C20 | matched | R136: TU decl fix (V3f typedef/m2c.h include) |
 | pls2b_move | 0x0028DDF0 | matched | R136: TU decl/sized table fix |
 | ty01_m01_0028B7B0 | 0x0028B7B0 | matched | R136: TU decl/sized table fix |
+| type01_int_0028AED0 | 0x0028AED0 | matched | R137: hand-fixed large draft |
+| pshl2f1_int | 0x002BCAB0 | matched | R137: hand-fixed large draft |
+| type00_int_0029C080 | 0x0029C080 | matched | R137: hand-fixed large draft |
+| type04_int_002AD130 | 0x002AD130 | matched | R137: hand-fixed large draft |
+| type01_int_002835B0 | 0x002835B0 | matched | R137: V4f copy |

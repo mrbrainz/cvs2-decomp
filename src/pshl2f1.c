@@ -125,10 +125,31 @@ void pshl2f0_ers(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f1_move);
 
-INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f1_int);
+void pshl2f1_mov();
+void pshl2f_init_comn();
+void pshl2f1_int(PLW *wk);
+void pshl2f1_int(PLW *wk) {
+    PLW *temp_s1;
+    s8 temp_a2;
+
+    temp_s1 = wk->owner;
+    pshl2f_init_comn(wk, temp_s1, 0);
+    M2C_FIELD(wk, s16 *, 0x146) = 0;
+    wk->unk_144 = 0;
+    pshl_tbl_set((s32) wk, 1);
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s1->pos_fx_x;
+    wk->unk_157 = 0;
+    wk->vel_y = 0x100000;
+    wk->acc_y = -0x18000;
+    wk->acc_x = 0;
+    temp_a2 = wk->dir;
+    wk->vel_x = (temp_a2 == 0) ? -0x12000 : 0x12000;
+    wk->pos_y += 1;
+    pshl2f_char_set(wk, 4);
+    pshl2f1_mov(wk);
+}
 
 extern void (*pshl2f1_mov_jmp__143[])();
-void pshl2f1_mov();
 void pshl2f1_mov(PLW *wk) {
     if (pshl_hit_stop_ck() == 0) {
         if (special_req_ck() == 0) {
@@ -248,7 +269,6 @@ void pshl2f2_move(PLW *wk) {
     pshl2f2_jmp_tbl__196[wk->unk_004](wk);
 }
 
-void pshl2f_init_comn();
 void pshl2f2_int(PLW *wk);
 void pshl2f2_int(PLW *wk) {
     PLW *temp_s0;

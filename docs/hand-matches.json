@@ -9561,6 +9561,106 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "type01_int_0028AED0@0x0028AED0",
+   "function": "type01_int_0028AED0",
+   "address": "0x0028AED0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct_28A5B0",
+   "note": "R137: hand-fixed large draft",
+   "evidence": [
+    "efct_28A5B0"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl2f1_int@0x002BCAB0",
+   "function": "pshl2f1_int",
+   "address": "0x002BCAB0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl2f1",
+   "note": "R137: hand-fixed large draft",
+   "evidence": [
+    "pshl2f1"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type00_int_0029C080@0x0029C080",
+   "function": "type00_int_0029C080",
+   "address": "0x0029C080",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "type00_29BF40",
+   "note": "R137: hand-fixed large draft",
+   "evidence": [
+    "type00_29BF40"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type04_int_002AD130@0x002AD130",
+   "function": "type04_int_002AD130",
+   "address": "0x002AD130",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl1e",
+   "note": "R137: hand-fixed large draft",
+   "evidence": [
+    "pshl1e"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type01_int_002835B0@0x002835B0",
+   "function": "type01_int_002835B0",
+   "address": "0x002835B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls1e",
+   "note": "R137: V4f copy",
+   "evidence": [
+    "pls1e"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

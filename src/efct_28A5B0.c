@@ -283,7 +283,38 @@ void type01_move_0028AEB0(PLW *wk) {
     type01_jmp_tbl__165[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", type01_int_0028AED0);
+void type01_int_0028AED0(PLW *wk);
+void type01_int_0028AED0(PLW *wk) {
+    PLW *temp_s0;
+    extern union { s32 w[8]; struct { s32 a; s32 x; } v; } scroll_work;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->unk_005 = 0;
+    wk->unk_002 = 1;
+    wk->unk_022 = 0;
+    wk->cd = temp_s0->cd;
+    pls28_char_set((s32) wk, 0xE);
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->pos_x_frac = 0;
+    if (temp_s0->pos_fx_x > scroll_work.v.x) {
+        wk->dir = 1;
+        wk->pos_x = wk->pos_x - 0x1D8;
+    } else {
+        wk->dir = 0;
+        wk->pos_x = wk->pos_x + 0x1D8;
+    }
+    wk->vel_x = (wk->dir != 0) ? 0x40000 : -0x40000;
+    wk->timer = 0x60;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->unk_0A5[0] = 1;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
+}
 
 void type01_mov_0028AFE0();
 void type01_mov_0028AFE0(PLW *wk) {

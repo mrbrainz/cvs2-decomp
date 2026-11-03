@@ -229,7 +229,8 @@
     ],
     "title": "Hand-match large leftover drafts (20+ diff lines)",
     "description": "bat_300/500/700/a00/b00/c00/d00_init (20-133 diff), dm08_id05, free14_move/ps_move, pet1e_move, pl2d_sp122, pls0d_fr4_move, pls10/pls11/pls1f fr_1/fr_5 pos_set, pls1a_int (188), pls16 type03_mov, pls1b_movea/pos_set, sign_*, st02_*. Work nearest-first; consider tools/permute for pure ordering diffs.",
-    "done_when": "Each draft matched or recorded with its remaining diff."
+    "done_when": "Each draft matched or recorded with its remaining diff.",
+    "note": "2026-11-03 partial: 5 matched (type01_int_0028AED0, pshl2f1_int, type00_int_0029C080, pshl1e type04_int_002AD130, pls1e type01_int_002835B0). Rescan: try/hf/r133/rescan3.log (79 drafts still asm). Untouched: bat_*_init, pls*_pos_set, sign_*, st02_*, dm08_id05, pet1e/free14 moves. Near misses: move_0800 (6, a1 vs a2 temp), pshl23_int (6, a0 vs a2), pls2c type01_int_0028E790 (8, a0 vs a2), pls26 type0C_int (14, s16 table views). Pattern: target uses a1-a3 for short temps while ours picks v0/a0; fixes that worked: swap ternary polarity (== vs !=), swap compare operands, ternary for shared stores, V3f/V4f copies at 0x30/0x60, block-scope union extern with >8 byte size for lui-at, s32 temps/tables."
    },
    {
     "id": "R139",
