@@ -334,7 +334,7 @@ are not visible here, so counts are lower bounds; lists show up to five function
 Conflicts to respect when matching a function that touches this window:
 - 0x3C8 is **s32** in pl05 (sp30/sp70), pl20 (sp80), pl2f; **s16** in pl0c (sp30/appear, also 0x3CA); **s8** in pl1e (nage_*, also 0x3C9).
 - 0x3CC/0x3D0 are **s32** (pl2f catch_rate/sp004); 0x3D4 is **s16** in pl2f but pl1e stores an **s32** 0 over 0x3D4..0x3D7.
-- 0x3C4 is **s32** for pl2f/pl05/pl20/pl0b (position-style accumulators with 0x3C0 and 0x3C8/0x3CC pairs) but the named header byte for pl16/pl1e table indexes.
+- 0x3C4 is **s32** in pl05/pl20/pl26/pl2f (several of them added to 0x3C0 and 0x3C8/0x3CC pairs in pl2f), **s16** in pl06/pl0a/pl0b, and the named `u8` header byte for the pl16/pl1e table indexes (see the inventory for exact functions).
 - Treat a type as valid only for the character family that uses it; the same offset in another family is a different field. Use the family's own width when drafting; do not widen the header member.
 
 Evidence per member is the function list above plus the header comments; none of these
