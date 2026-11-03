@@ -2,6 +2,9 @@
 #include "override_abi.h"
 #include "guest_bootstrap.h"
 #include "Stubs/Pad.h"
+#include "port_gfx.h"
+#include "runtime/gs/gs_frontend.h"
+#include "stb_image_write.h"
 // ELF32 program headers (System V ABI); no dependency on a platform elf.h.
 #include <cstdint>
 struct Elf32_Ehdr {
@@ -38,10 +41,53 @@ namespace {
 // setPadOverrideState (active-low), no PS2Recomp change (s80r2).
 struct PadPress { uint64_t flip, frames; uint16_t buttons; };
 std::vector<PadPress> pad_script;
+std::string png_out_path = "title_recomp.png";
+uint64_t png_target_flip = 0;
+bool png_saved = false;
+
 void pad_on_flip(uint64_t n) {
     uint16_t held = 0;
     for (auto &p : pad_script) if (n >= p.flip && n < p.flip + p.frames) held |= p.buttons;
     ps2_stubs::setPadOverrideState(static_cast<uint16_t>(~held), 0x80, 0x80, 0x80, 0x80);
+}
+
+void render_on_flip(uint64_t n, PS2Runtime *rt) {
+    if (!rt) return;
+    rt->gs().latchHostPresentationFrame();
+    std::vector<uint8_t> pixels;
+    uint32_t w = 0, h = 0;
+    if (rt->gs().copyLatchedHostPresentationFrame(pixels, w, h) && !pixels.empty() && w > 0 && h > 0) {
+        uint32_t *fb = port_framebuffer();
+        if (fb) {
+            uint32_t copyW = std::min<uint32_t>(w, 640);
+            uint32_t copyH = std::min<uint32_t>(h, 448);
+            for (uint32_t y = 0; y < copyH; ++y) {
+                std::memcpy(fb + y * 640, pixels.data() + y * w * 4, copyW * 4);
+            }
+            port_gfx_present();
+        }
+        bool should_save = false;
+        if (png_target_flip > 0) {
+            if (n >= png_target_flip && !png_saved) should_save = true;
+        } else {
+            // Auto-detect title screen: non-black frame after flip 150
+            if (n >= 150 && !png_saved) {
+                // Check if frame has non-zero pixels
+                const uint32_t *p = reinterpret_cast<const uint32_t *>(pixels.data());
+                size_t non_zero = 0;
+                for (size_t i = 0; i < pixels.size() / 4; ++i) {
+                    if (p[i] & 0x00FFFFFFu) { non_zero++; if (non_zero > 100) break; }
+                }
+                if (non_zero > 100) should_save = true;
+            }
+        }
+        if (should_save) {
+            if (stbi_write_png(png_out_path.c_str(), w, h, 4, pixels.data(), w * 4)) {
+                std::cout << "[probe] Saved frame " << n << " (" << w << "x" << h << ") to " << png_out_path << std::endl;
+                png_saved = true;
+            }
+        }
+    }
 }
 void parse_pad_script(const char *env) {
     std::string s(env);
@@ -197,6 +243,13 @@ int main(int argc, char **argv) {
             parse_pad_script(env);
             cvs2::recomp::on_flip = pad_on_flip;
         }
+        if (const char *env = std::getenv("CVS2_PROBE_PNG")) {
+            png_out_path = env;
+        }
+        if (const char *env = std::getenv("CVS2_PROBE_PNG_FLIP")) {
+            png_target_flip = std::strtoull(env, nullptr, 0);
+        }
+        cvs2::recomp::on_flip_post = render_on_flip;
         std::atomic<bool> watchdog{false};
         // Sys 0x3F2570 (pointer, gp_rel): auto_load 0x344B60 dispatches on
         // byte Sys+2 through auto_load_jmp__121; bytes 0..3 are printed with

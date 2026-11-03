@@ -19,4 +19,6 @@ void install(PS2Runtime &runtime);
 uint64_t flip_count();
 // Called on each flFlip entry with the new count, before the guest body (s80r2).
 extern void (*on_flip)(uint64_t count);
+// Called on each flFlip return with count and runtime pointer (for host display/capture).
+extern void (*on_flip_post)(uint64_t count, PS2Runtime *rt);
 }

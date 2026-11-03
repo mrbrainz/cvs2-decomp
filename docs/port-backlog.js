@@ -53,21 +53,6 @@
   ],
   "activities": [
    {
-    "id": "P03",
-    "order": 3,
-    "phase": "Q2",
-    "size": "L",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Static recomp (+ Render/draw for shim edits)",
-    "read": [
-     "port/READINESS.md 7.6 s79r-s79r2 (flFlip), port/FLIB.md render sections"
-    ],
-    "title": "Route recomp GS DMA to host render + window",
-    "description": "flFlip 0x1358F0 / flPS2DmaSend output is stubbed (headless). Decide guest DMA drain vs host override (open since s79r), feed the tested host_draw/host_render shims, open a window.",
-    "done_when": "Title screen frame visible in a host window and saved as a PNG for comparison with PCSX2."
-   },
-   {
     "id": "P04",
     "order": 4,
     "phase": "Q2",
@@ -410,7 +395,8 @@
   ],
   "completed_ids": [
    "P01",
-   "P02"
+   "P02",
+   "P03"
   ]
  },
  "archive": "archive/port-backlog-done.js"

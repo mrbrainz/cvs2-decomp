@@ -185,11 +185,14 @@ static void present(void) {
     SDL_PumpEvents();
 #endif
 }
+void port_gfx_present(void) {
+    present();
+}
 /* Present, wait for vsync, swap TmpBuff (flPs2State+0x3D8) and flush it, clear the next frame. */
 int flFlip(int mode) {
     (void)mode;
     port_framebuffer();
-    present();
+    port_gfx_present();
     sceGsSyncV(0);
     flFrame++;
     st_set(0x3D8, st_i(0x3D8) ^ 1);

@@ -88,6 +88,7 @@ void flip(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
     uint64_t n = flips.fetch_add(1, std::memory_order_relaxed) + 1;
     if (on_flip) on_flip(n);
     guest_flFlip(ram, c, rt);
+    if (on_flip_post) on_flip_post(n, rt);
 }
 struct Binding { uint32_t address; Fn fn; };
 const Binding bindings[] = {
@@ -127,5 +128,6 @@ void install(PS2Runtime &runtime) {
     }
 }
 void (*on_flip)(uint64_t) = nullptr;
+void (*on_flip_post)(uint64_t, PS2Runtime *) = nullptr;
 uint64_t flip_count() { return flips.load(std::memory_order_relaxed); }
 }

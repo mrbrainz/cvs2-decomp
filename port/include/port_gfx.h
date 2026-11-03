@@ -5,6 +5,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* plContext (0x48): pixel-buffer description, filled by plMEMSetContextFromThd / flLockTexture. */
 typedef struct {
     uint32_t desc;      /* +00 bit 2: indexed (4/8-bit), bit 1: locked */
@@ -95,6 +99,7 @@ void flPS2SetDispalyXY(int x, int y);
 uint32_t *port_framebuffer(void);
 void port_display_offset(int *x, int *y);
 void port_gfx_set_headless(int on);   /* no window (tests / PORT_HEADLESS=1) */
+void port_gfx_present(void);          /* present current port_framebuffer to host window */
 
 /* 2D draw path (host_draw.c): flps* argument blocks keep the PS2 offsets. Corners/vertices are x, y, z, q;
    colours 0xAARRGGBB (textured: 0x80 = 1.0 after flPS2ConvColor halving); ST normalised (0..1). */
@@ -175,4 +180,9 @@ int flExecuteClay(unsigned h);
 int flReleaseClayHandle(unsigned h);
 int flCompactClay(void);
 FLClay *port_clay(unsigned h);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

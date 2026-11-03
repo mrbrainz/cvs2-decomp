@@ -50,7 +50,7 @@ def main():
         libs = libs[:libs.index('&&')]
     flags = ['-std=c++20', '-O0', '-DUSE_SSE2NEON']
     for directory in [upstream/'ps2xRuntime/include', upstream/'ps2xRuntime/src/lib/Kernel', upstream/'ps2xIOP/include',
-                      build/'_deps/sse2neon-src', root/'port/recomp']:
+                      build/'_deps/sse2neon-src', root/'port/recomp', root/'port/include']:
         flags += ['-I', str(directory)]
     sources = [root/'port/recomp'/n for n in ['override_abi.cpp', 'guest_bootstrap.cpp', 'init_thunks.cpp', 'probe.cpp']]
     entries = []
@@ -102,7 +102,12 @@ def main():
     executable = output/'probe'
     rsp = output/'objects.rsp'
     rsp.write_text(' '.join(shlex.quote(str(o)) for o in objects))
-    linked = subprocess.run(['c++', f'@{rsp}', str(root/'port/build/libport_shims.a'), *libs,
+    sdl_libs = []
+    try:
+        sdl_libs = shlex.split(subprocess.check_output(['sdl2-config', '--libs'], text=True))
+    except Exception:
+        pass
+    linked = subprocess.run(['c++', f'@{rsp}', str(root/'port/build/libport_shims.a'), *libs, *sdl_libs,
                     '-o', str(executable)], cwd=build, capture_output=True, text=True)
     if linked.returncode:
         raise SystemExit(linked.stderr[-6000:])

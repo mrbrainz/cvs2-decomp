@@ -32,5 +32,20 @@
   "title": "First fight loop runs headless",
   "description": "From versus screen into round start and game_move_sub frames in the recomp build. Expect new jump-table targets per step.",
   "done_when": "Probe runs N fight frames with player_move/Hitck_move executing, no missing target; Sys values logged."
+ },
+ {
+  "id": "P03",
+  "order": 3,
+  "phase": "Q2",
+  "size": "L",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Static recomp (+ Render/draw for shim edits)",
+  "read": [
+   "port/READINESS.md 7.6 s79r-s79r2 (flFlip), port/FLIB.md render sections"
+  ],
+  "title": "Route recomp GS DMA to host render + window",
+  "description": "flFlip 0x1358F0 / flPS2DmaSend output is stubbed (headless). Decide guest DMA drain vs host override (open since s79r), feed the tested host_draw/host_render shims, open a window.",
+  "done_when": "Title screen frame visible in a host window and saved as a PNG for comparison with PCSX2."
  }
 ];
