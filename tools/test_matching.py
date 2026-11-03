@@ -676,3 +676,42 @@ class FreshGameSeedTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ReconcileTests(unittest.TestCase):
+    def test_marks_stale_entries_only_when_function_left_include_asm(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            q = m.Queue(Path(folder) / 'queue')
+            def task(status):
+                return {'status': status, 'history': []}
+            with q.state() as s:
+                s['tasks'].update({
+                    'a/stale_submitted': task('submitted'), 'a/stale_available': task('available'),
+                    'a/stale_blocked': task('blocked'), 'a/still_asm': task('submitted'),
+                    'a/running': task('claimed'), 'a/integrated': task('integrated'),
+                    'b/no_file': task('available'), 'a/not_defined': task('available')})
+            src = ('void stale_submitted(void) {\n}\nvoid stale_available(int x) {\n}\nvoid stale_blocked(void) {\n}\n'
+                   'void running(void) {\n}\nINCLUDE_ASM("asm/nonmatchings/a", still_asm);\n')
+            sources = {'a': src}
+            found = m.reconcile(q, lambda tu: sources.get(tu, ''), lambda tu, fn: 'abc1234')
+            self.assertEqual([(t, old) for t, old, _ in found],
+                             [('a/stale_available', 'available'), ('a/stale_blocked', 'blocked'),
+                              ('a/stale_submitted', 'submitted')])
+            with q.state() as s:  # dry run changed nothing
+                self.assertEqual(s['tasks']['a/stale_blocked']['status'], 'blocked')
+            m.reconcile(q, lambda tu: sources.get(tu, ''), lambda tu, fn: 'abc1234', apply=True)
+            with q.state() as s:
+                done = s['tasks']['a/stale_blocked']
+                self.assertEqual((done['status'], done['commit'], done['history'][-1]['event']), ('integrated', 'abc1234', 'hand-integrated'))
+                self.assertEqual(s['tasks']['a/still_asm']['status'], 'submitted')
+                self.assertEqual(s['tasks']['a/running']['status'], 'claimed')
+                self.assertEqual(s['tasks']['a/not_defined']['status'], 'available')
+
+    def test_skips_entries_without_commit_evidence(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            q = m.Queue(Path(folder) / 'queue')
+            with q.state() as s:
+                s['tasks']['a/f'] = {'status': 'submitted', 'history': []}
+            self.assertEqual(m.reconcile(q, lambda tu: 'void f(void) {\n}\n', lambda tu, fn: None, apply=True), [])

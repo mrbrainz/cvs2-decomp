@@ -2264,6 +2264,23 @@
   "note": "2026-11-03: Done except browser check. match_ladder_integrate.source_status compares working-tree and HEAD src (C definition, no INCLUDE_ASM) and finds the commit with git log -S; ladder_status rows without an integrated marker get `source` (committed + short hash, or uncommitted); the grid shows 'Committed (earlier commit abc)' / 'C in working tree, not committed'. Never writes source or fabricates a marker; pending/integration counts unchanged (candidates() already excludes defined functions, now tested). Tests: SourceStatus in test_match_ladder_integrate (historical commit, uncommitted replacement, genuine candidate, exclusion, adapter rows). Real repo: select/first_makedisp reports committed 0fbaf61. Limit: not verified in the browser because the user's dashboard on :8765 is running old code and a second instance reuses it; restart it to see the labels."
  },
  {
+  "id": "R123",
+  "order": 110,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/matching.py mark-integrated",
+   "try/matching/queue.json"
+  ],
+  "title": "Queue: reconcile statuses against src/",
+  "description": "Queue entries lag src: pl01/cmd_sippu_ck and pls2f/pls2f_move stayed 'submitted MATCH' after integration; 6 of 11 diff-2 targets were already in C.",
+  "done_when": "A command marks queue entries whose function has left INCLUDE_ASM and the near-miss lists use it; tests cover stale submitted, available and blocked entries.",
+  "note": "2026-11-03: Done. `tools/matching.py reconcile [--apply]` marks submitted/available/blocked/rejected tasks whose function has left INCLUDE_ASM (C definition present) in HEAD as hand-integrated, with the commit that removed the INCLUDE_ASM (git log -S) and a history event; skips claimed/integrating/verified and entries without commit evidence; dry run by default. Tests ReconcileTests in test_matching (stale submitted/available/blocked, still-asm, claimed, no evidence). Applied once to the local queue: 135 entries (73 available, 52 submitted, 10 blocked) -> integrated; backup try/matching/queue.json.pre_r123. Near-miss/candidate lists already skip integrated, so they pick this up; the dashboard needs a restart to reload."
+ },
+ {
   "id": "R126",
   "order": 112,
   "phase": "P2",

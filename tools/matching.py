@@ -694,6 +694,51 @@ def cmd_mark_integrated(q, a):
             task['history'].append({'event': 'hand-integrated', 'time': now(), 'commit': a.commit, 'reason': a.reason})
 
 
+STALE_STATES = ('submitted', 'available', 'blocked', 'rejected')
+
+
+def reconcile(q, source_at, commit_for, apply=False):
+    """Queue entries lag src/: a task still submitted/available/blocked/rejected whose function is
+    no longer INCLUDE_ASM (and has a C definition) in HEAD was integrated outside the queue.
+    source_at(tu) -> HEAD text of src/<tu>.c ('' if absent); commit_for(tu, fn) -> hash or None.
+    Returns [(target, old status, commit)]; with apply, marks them hand-integrated."""
+    found = []
+    with q.state() as s:
+        for target, task in sorted(s['tasks'].items()):
+            if task['status'] not in STALE_STATES or not re.fullmatch(r'\w+/\w+', target):
+                continue
+            tu, fn = target.split('/')
+            text = source_at(tu)
+            if not text or re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', text):
+                continue
+            if not re.search(r'(?m)^[\w *]+\b' + re.escape(fn) + r'\s*\([^;{)]*\)\s*\{', text):
+                continue
+            commit = commit_for(tu, fn)
+            if not commit:
+                continue
+            found.append((target, task['status'], commit))
+            if apply:
+                task.update(status='integrated', commit=commit, owner=None, token=None, result='hand-integrated')
+                task['history'].append({'event': 'hand-integrated', 'time': now(), 'commit': commit,
+                                        'reason': 'reconcile: function left INCLUDE_ASM in src/'})
+    return found
+
+
+def cmd_reconcile(q, a):
+    def source_at(tu):
+        r = subprocess.run(['git', 'show', f'HEAD:src/{tu}.c'], cwd=ROOT, capture_output=True, text=True,
+                           stdin=subprocess.DEVNULL)
+        return r.stdout if r.returncode == 0 else ''
+
+    def commit_for(tu, fn):
+        r = subprocess.run(['git', 'log', '-1', '--format=%h', f'-SINCLUDE_ASM("asm/nonmatchings/{tu}", {fn});', '--', f'src/{tu}.c'],
+                           cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        return r.stdout.strip() or None
+    with q.integration():
+        for target, old, commit in reconcile(q, source_at, commit_for, a.apply):
+            print(f"{target}: {old} -> integrated ({commit}){'' if a.apply else ' [dry run]'}")
+
+
 def cmd_rollback(q, a):
     with q.integration():
         if legacy_claim(): raise ValueError('legacy Match row is claimed')
@@ -739,6 +784,7 @@ COMMANDS = {
     'integrate-batch': cmd_integrate_batch,
     'finish': cmd_finish,
     'mark-integrated': cmd_mark_integrated,
+    'reconcile': cmd_reconcile,
     'rollback': cmd_rollback,
     'recover': cmd_recover,
     'reopen': cmd_reopen,
@@ -783,6 +829,8 @@ def main():
     p = sub.add_parser('integrate'); p.add_argument('target'); p.add_argument('--owner', required=True)
     p = sub.add_parser('rollback'); p.add_argument('target'); p.add_argument('--expected-owner', required=True); p.add_argument('--reason', required=True)
     p = sub.add_parser('finish'); p.add_argument('target'); p.add_argument('--commit', required=True)
+    p = sub.add_parser('reconcile', help='mark queue tasks whose function already left INCLUDE_ASM in HEAD (dry run unless --apply)')
+    p.add_argument('--apply', action='store_true')
     p = sub.add_parser('mark-integrated', help='record a target matched outside the runner (legacy Match row)')
     p.add_argument('target'); p.add_argument('--commit', required=True); p.add_argument('--reason', required=True)
     a = ap.parse_args()

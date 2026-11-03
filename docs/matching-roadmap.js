@@ -166,23 +166,6 @@
     "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
    },
    {
-    "id": "R123",
-    "order": 110,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/matching.py mark-integrated",
-     "try/matching/queue.json"
-    ],
-    "title": "Queue: reconcile statuses against src/",
-    "description": "Queue entries lag src: pl01/cmd_sippu_ck and pls2f/pls2f_move stayed 'submitted MATCH' after integration; 6 of 11 diff-2 targets were already in C.",
-    "done_when": "A command marks queue entries whose function has left INCLUDE_ASM and the near-miss lists use it; tests cover stale submitted, available and blocked entries.",
-    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
-   },
-   {
     "id": "R124",
     "order": 111,
     "phase": "P2",
@@ -269,6 +252,7 @@
    "R120",
    "R121",
    "R122",
+   "R123",
    "R126",
    "R127",
    "R128",
