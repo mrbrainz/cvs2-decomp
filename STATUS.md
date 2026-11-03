@@ -225,3 +225,7 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pls2d_fr1_move | 0x0028F590 | matched | R131: f32 struct copy (V3f/V4f) |
 | pls2d_fr4_move | 0x0028F720 | matched | R131: f32 struct copy (V3f/V4f) |
 | pls2e_fr4_move | 0x002905E0 | matched | R131: f32 struct copy (V3f/V4f) |
+| pls1b_move3 | 0x00281360 | matched | R131: f32 struct copy (V3f/V4f) |
+| pls1b_move4 | 0x002814D0 | matched | R131: f32 struct copy (V3f/V4f) |
+| pls1b_move9 | 0x002822E0 | matched | R131: f32 struct copy (V3f/V4f) |
+| pls06_move | 0x002766B0 | matched | R131: f32 struct copy (V3f/V4f) |
