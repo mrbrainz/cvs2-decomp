@@ -2401,5 +2401,23 @@
   "description": "After R133 about 68 scanned drafts still fail: bat_*_init (20-133 diff), efct08/efct0b (~20), cs_menu_002/003 (5), efct_28A5B0/type00_int_0028ACC0 (4), plus prototype mismatches (pls29 *_int), undefined identifiers and implicit-conversion errors. Work nearest-first.",
   "done_when": "Each listed draft matched byte-identical or recorded with its remaining diff; classes of failure documented.",
   "note": "2026-11-03 CLOSED: split into R135 (small diffs), R136 (compile failures), R137 (large). 55 of ~68 hand-fixed overall. +23 more hand-fixed (whole tree 5240 -> 5217; 2995 game). Added classes: missing call args (char_set(wk,N), init_comn(wk,owner)), K&R no-arg calls, s32 tables index*2, s32 not s16 pos_x temps, x/64, Push_work(wk) keeps wk live. Still open: pshl1e type04_mov (lbu/lb), pshl25_07, pshl27_01_mov, pshl1e type02_mov, pls26 type07_int, st06_04/05_move, pshl2e_04_mov, pls0d/pls19/pls2b/pls1d small diffs, compile failures, bat_*/free14/pl2d/pls10-1f. Earlier: 32 of the ~68 matched (whole tree 5272 -> 5240). Fix classes: missing `s32 fptosi(f32);` prototype; s32 not s8 for temps passed on; pos_x/pos_y assigned directly per branch, `pos_y = pos_y + fptosi()` not +=; `wk->alpha += 0.1f`; void *arg0 -> PLW *wk; Push_work(wk). Left (~36): bat_*_init (20-133 diff), efct08 mask_int/nail_int (4), efct0b_int2 (5), pls1b_move2 (4), pls29 type0a_mov (4), dm08_id05, free14_*, pet1e_move, pl2d_sp122, pls10/11 fr_1/fr_5 pos_set, pls16 type03_mov, pls1a_int, plus compile failures (illegal function definition in efct*_move, undefined wk/second)."
+ },
+ {
+  "id": "R138",
+  "order": 124,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "try/hf/lui_at_cands.txt",
+   "try/hf/lui/score.sh",
+   "pl_1B4C80 rs_sel_main in src/pl_1B4C80.c"
+  ],
+  "title": "Scan drafts for the lui-at-per-access diff class",
+  "description": "R132 rs_sel_main matched once a block-scope `extern <struct> G;` struct view made MWCC emit `lui at` + lo(at) per access (target) instead of one shared base register. 301 game INCLUDE_ASM functions have >=2 `lui $at, %hi(` in their asm; 272 have a draft (list try/hf/lui_at_cands.txt). Score all with tools/tucmp.py (try/hf/lui/score.sh) and classify which diffs are only base-register/lui-at differences.",
+  "done_when": "Per-function scores and a ranked list of drafts whose only diff is the lui-at pattern, recorded in try/hf/lui/summary.txt and the ticket note.",
+  "note": "2026-11-03 Done: 272 drafts scored (try/hf/lui/summary.txt); 164 compile+differ, 108 do not compile. Of 25 with lui-at in the target diff and diff<=40 lines, 16 (TU,symbol) groups use m2c fa_SYM_off pointers (try/hf/lui/groups.txt). Header-declared symbols (player_work) cannot use the trick."
  }
 ];

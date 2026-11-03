@@ -264,40 +264,24 @@
     "done_when": "Each draft matched or recorded with its remaining diff."
    },
    {
-      "id": "R138",
-      "order": 124,
-      "phase": "P2",
-      "size": "S",
-      "status": "Ready",
-      "depends": [],
-      "row": "Matching / automatch",
-      "read": [
-         "try/hf/lui_at_cands.txt",
-         "try/hf/lui/score.sh",
-         "pl_1B4C80 rs_sel_main in src/pl_1B4C80.c"
-      ],
-      "title": "Scan drafts for the lui-at-per-access diff class",
-      "description": "R132 rs_sel_main matched once a block-scope `extern <struct> G;` struct view made MWCC emit `lui at` + lo(at) per access (target) instead of one shared base register. 301 game INCLUDE_ASM functions have >=2 `lui $at, %hi(` in their asm; 272 have a draft (list try/hf/lui_at_cands.txt). Score all with tools/tucmp.py (try/hf/lui/score.sh) and classify which diffs are only base-register/lui-at differences.",
-      "done_when": "Per-function scores and a ranked list of drafts whose only diff is the lui-at pattern, recorded in try/hf/lui/summary.txt and the ticket note."
-   },
-   {
-      "id": "R139",
-      "order": 125,
-      "phase": "P2",
-      "size": "M",
-      "status": "Backlog",
-      "depends": [
-         "R138"
-      ],
-      "row": "Matching / automatch",
-      "read": [
-         "try/hf/lui/summary.txt",
-         "try/hf/r133/batch.py",
-         "try/hf/r133/rec.sh"
-      ],
-      "title": "Struct-view transform for lui-at drafts, apply and gate",
-      "description": "Write try/hf/lui/transform.py: for each R138 candidate, collect constant-offset accesses to each global G in the draft (G[k], M2C_FIELD(G,T*,off), ((T*)G)[k]), emit a function-scope `extern struct { pad; T fOFF; ... } G;` and rewrite accesses to member form (address-cast forms like *(T*)&G.b[k] do NOT work, only real members). Rescore; batch-apply matches with try/hf/r133/batch.py and the full ninja gate; record with hand_matches.py.",
-      "done_when": "Transform run over all R138 candidates; matches applied, byte-identical and coverage passed; non-matches recorded with the remaining diff class."
+    "id": "R139",
+    "order": 125,
+    "phase": "P2",
+    "size": "M",
+    "status": "In progress",
+    "depends": [
+     "R138"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "try/hf/lui/summary.txt",
+     "try/hf/r133/batch.py",
+     "try/hf/r133/rec.sh"
+    ],
+    "title": "Struct-view transform for lui-at drafts, apply and gate",
+    "description": "Write try/hf/lui/transform.py: for each R138 candidate, collect constant-offset accesses to each global G in the draft (G[k], M2C_FIELD(G,T*,off), ((T*)G)[k]), emit a function-scope `extern struct { pad; T fOFF; ... } G;` and rewrite accesses to member form (address-cast forms like *(T*)&G.b[k] do NOT work, only real members). Rescore; batch-apply matches with try/hf/r133/batch.py and the full ninja gate; record with hand_matches.py.",
+    "done_when": "Transform run over all R138 candidates; matches applied, byte-identical and coverage passed; non-matches recorded with the remaining diff class.",
+    "note": "2026-11-03: try/hf/lui/transform.py (TU SYM FN...) + apply.py work: file-scope `extern T SYM[]` becomes `extern SYM_W SYM` (union { T a[]; anonymous struct per accessed offset/type }), SYM[ -> SYM.a[, fa_SYM_off->v -> SYM.fOFF_T, `x = (u8)(x + 1)` -> `x += 1`. Block-scope extern only works when the TU has no earlier declaration (rs_sel_main). Matched 5 (rs_sel_main, Set_DirectModemError, network_data_load, dcon_init, LoadBinReq). 2987 game INCLUDE_ASM. Left: dcon rules_and_regulation (11) / continue_connect (1: addiu v0,a0,1 ordering); groups with compile failures (multiple fa_ declaration forms, see try/hf/lui/groups.log); header symbols (player_work via PLW 0x540/0x542 fields: SerifuInit, continue_move, cont_player_id_return) need a PLW field split by the coordinator."
    }
   ],
   "completed_ids": [
@@ -346,6 +330,7 @@
    "R131",
    "R133",
    "R134",
+   "R138",
    "R14",
    "R16",
    "R17",
