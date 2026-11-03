@@ -371,6 +371,24 @@
     "description": "m2c switch bodies use 'case N: call(); return;' with 'irregular' comments; the matched form was break-style (pl10/pl10_jatck_set). Add a variant that normalises switch tails and strips m2c comments, then rescores.",
     "done_when": "Variant with tests; rescore of pl10_jatck_set draft improves or matches without a model call.",
     "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
+   },
+   {
+    "id": "R129",
+    "order": 115,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/cmpfn.py",
+     "tools/tucmp.py",
+     "tools/match_repair.py score_draft"
+    ],
+    "title": "Compiler wrappers: hard-bound MWCC so a hung compile cannot wedge the host",
+    "description": "Standalone cmpfn/tucmp runs on drafts with errors hang MWCC (known). On 2026-11-03 about ten wibo-macos processes ended in uninterruptible state U (kill -9 ineffective) and every later compile hung until the Mac was restarted. Add a pre-check that rejects drafts missing required declarations/includes before invoking the compiler, a per-process timeout that escalates SIGTERM->SIGKILL on the whole process group, and a guard that refuses new compiles (with a clear message) while unkillable wibo processes exist.",
+    "done_when": "cmpfn, tucmp and the repair scorer fail fast on a draft with unresolved identifiers without starting MWCC; a compile exceeding its timeout leaves no orphaned wibo; a stuck-process guard message names the PIDs; tests cover the pre-check and the guard with a fake compiler.",
+    "note": "2026-11-03: proposed after wibo-macos wedged during R126 testing."
    }
   ],
   "completed_ids": [
