@@ -2,7 +2,24 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/pit00", Pit00_set);
+void pit00_mv(void *);
+void Pit00_set(void);
+void Pit00_set(void) {
+    s32 n;
+    s32 i;
+    void *p;
+
+    n = (Sys->unk_03B[0xD5] != 0) ? 5 : 6;
+    for (i = 0; i < n; i++) {
+        p = (void *) Pull_work(0, 5, 1);
+        if (p == 0) {
+            break;
+        }
+        M2C_FIELD(p, M2C_UNK **, 0x10) = (void *) pit00_mv;
+        M2C_FIELD(p, s32 *, 0x28) |= 1;
+        M2C_FIELD(p, s8 *, 0x20) = i;
+    }
+}
 
 extern u8 model_work[];
 extern u8 model_no__54[6];

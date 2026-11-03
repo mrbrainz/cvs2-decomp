@@ -161,3 +161,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | flush_head | 0x003526B0 | matched | hand-fix ladder batch 2 |
 | read_index | 0x003527F0 | matched | hand-fix ladder batch 2 |
 | load_page | 0x00352C80 | matched | hand-fix ladder batch 2 |
+| Pit00_set | 0x001B1890 | matched | hand-fix ladder batch 2 |
+| net_vs_room_set | 0x0032AF10 | matched | hand-fix ladder batch 2 |
+| Set_DispPrivateStatus | 0x0032F5F0 | matched | hand-fix ladder batch 2 |

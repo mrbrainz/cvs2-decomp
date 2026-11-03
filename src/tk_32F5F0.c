@@ -2,7 +2,20 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/tk_32F5F0", Set_DispPrivateStatus);
+void tk_st_cur_mv();
+void tk_eff_dummy();
+void tk_status_mv();
+void tk_rank_set(s8 rank, f32 x, f32 y);
+extern s8 USER_RANK;
+void Set_DispPrivateStatus(void);
+void Set_DispPrivateStatus(void) {
+    tk_bg_set();
+    tk_eff_set(1, 0x13, (s32 *) tk_status_mv);
+    tk_eff_set(1, 0xA3, (s32 *) tk_eff_dummy);
+    tk_eff_set(1, 0x1A, (s32 *) tk_st_cur_mv);
+    tk_rank_set(USER_RANK, 200.0f, 45.0f);
+    net_time_disp();
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_32F5F0", tk_status_mv);
 
