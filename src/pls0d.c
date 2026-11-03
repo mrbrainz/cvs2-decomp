@@ -55,7 +55,7 @@ void free_set_00277AF0(s32 arg0, s32 arg1) {
     }
 }
 
-void pls0d_fr4_move();
+void pls0d_fr4_move(PLW *wk);
 void free_set2(PLW *arg0, s32 arg1) {
     PLW *temp_v0;
 
@@ -178,7 +178,25 @@ void pls0d_fr3_move(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls0d", pls0d_fr4_move);
+extern void (*pls0d_fr4_jmp_tbl__105[])();
+void pls0d_fr4_move(PLW *wk) {
+    PLW *temp_a1;
+    extern s16 scroll_work[0x40];
+
+    temp_a1 = wk->owner;
+    if (wk->unk_001 != temp_a1->unk_001) {
+        Push_work(wk);
+        return;
+    }
+    wk->unk_024 = 7;
+    wk->unk_08B = (s8) (temp_a1->unk_08B - 1);
+    wk->disp_flags = (s32) temp_a1->disp_flags;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a1 + 0x60);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a1 + 0x48);
+    M2C_FIELD(wk, s16 *, 0x3E) = (s16) scroll_work[0x3];
+    M2C_FIELD(wk, s16 *, 0x42) = temp_a1->ground_y + 0x58 + scroll_work[0x2a] / 2;
+    pls0d_fr4_jmp_tbl__105[wk->unk_004](wk);
+}
 
 extern s16 scroll_work[];
 void pls0d_fr4_mov();

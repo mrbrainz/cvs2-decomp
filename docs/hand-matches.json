@@ -9781,6 +9781,186 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pls0d_fr4_move@0x00277F10",
+   "function": "pls0d_fr4_move",
+   "address": "0x00277F10",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls0d",
+   "note": "R137: wk rename, scroll_work block-scope extern, /2",
+   "evidence": [
+    "pls0d"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type02_move_00291F00@0x00291F00",
+   "function": "type02_move_00291F00",
+   "address": "0x00291F00",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls2f",
+   "note": "R137: stale jump-table call args -> (wk), named fields",
+   "evidence": [
+    "pls2f"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type00_move_00291BE0@0x00291BE0",
+   "function": "type00_move_00291BE0",
+   "address": "0x00291BE0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls2f",
+   "note": "R137: stale jump-table call args -> (wk), named fields",
+   "evidence": [
+    "pls2f"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type06_move_00292A10@0x00292A10",
+   "function": "type06_move_00292A10",
+   "address": "0x00292A10",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls2f",
+   "note": "R137: stale jump-table call args -> (wk), named fields",
+   "evidence": [
+    "pls2f"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type00_move_00285EB0@0x00285EB0",
+   "function": "type00_move_00285EB0",
+   "address": "0x00285EB0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls22",
+   "note": "R137: stale jump-table call args -> (wk), named fields",
+   "evidence": [
+    "pls22"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type01_move_00286030@0x00286030",
+   "function": "type01_move_00286030",
+   "address": "0x00286030",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls22",
+   "note": "R137: stale jump-table call args -> (wk), named fields",
+   "evidence": [
+    "pls22"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type00_move_0028B280@0x0028B280",
+   "function": "type00_move_0028B280",
+   "address": "0x0028B280",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls29",
+   "note": "R137: stale jump-table call args -> (wk), named fields",
+   "evidence": [
+    "pls29"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type02_move_0028B900@0x0028B900",
+   "function": "type02_move_0028B900",
+   "address": "0x0028B900",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls29",
+   "note": "R137: stale jump-table call args -> (wk), named fields",
+   "evidence": [
+    "pls29"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type03_mov@0x0027DA50",
+   "function": "type03_mov",
+   "address": "0x0027DA50",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls16",
+   "note": "R137: stale jump-table call args -> (wk), named fields",
+   "evidence": [
+    "pls16"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

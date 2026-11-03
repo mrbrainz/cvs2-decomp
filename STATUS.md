@@ -497,3 +497,12 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pet1e_move | 0x001AEC60 | matched | R137: arg0->wk, named PLW fields, call args |
 | free14_ps_move | 0x001818F0 | matched | R137: arg0->wk, named PLW fields, call args |
 | free14_move | 0x00181810 | matched | R137: arg0->wk, named PLW fields, call args |
+| pls0d_fr4_move | 0x00277F10 | matched | R137: wk rename, scroll_work block-scope extern, /2 |
+| type02_move_00291F00 | 0x00291F00 | matched | R137: stale jump-table call args -> (wk), named fields |
+| type00_move_00291BE0 | 0x00291BE0 | matched | R137: stale jump-table call args -> (wk), named fields |
+| type06_move_00292A10 | 0x00292A10 | matched | R137: stale jump-table call args -> (wk), named fields |
+| type00_move_00285EB0 | 0x00285EB0 | matched | R137: stale jump-table call args -> (wk), named fields |
+| type01_move_00286030 | 0x00286030 | matched | R137: stale jump-table call args -> (wk), named fields |
+| type00_move_0028B280 | 0x0028B280 | matched | R137: stale jump-table call args -> (wk), named fields |
+| type02_move_0028B900 | 0x0028B900 | matched | R137: stale jump-table call args -> (wk), named fields |
+| type03_mov | 0x0027DA50 | matched | R137: stale jump-table call args -> (wk), named fields |

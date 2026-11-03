@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void type03_mov(PLW *wk);
 typedef struct { f32 x, y, z; } V3f;
 extern void (*type00_jmp_tbl__53[])();
 void type00_move_0027D450();
@@ -204,7 +205,21 @@ void type03_int(PLW *wk) {
     type03_mov(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls16", type03_mov);
+extern void (*type03_mov_tbl__143[2])();
+void type03_mov(PLW *wk) {
+    PLW *temp_a2;
+    u16 temp_a1;
+
+    temp_a2 = wk->owner;
+    if ((temp_a2->unk_004 != 1) || (temp_a2->unk_005 != 0) || (temp_a2->unk_006 != 8) || (temp_a1 = (u16) temp_a2->unk_200, (temp_a1 != 3))) {
+        wk->unk_004 += 1;
+        return;
+    }
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a2->pos_fx_x;
+    if (temp_a2->unk_14E == 0) {
+        type03_mov_tbl__143[wk->unk_005](wk);
+    }
+}
 
 void ty03_m00();
 void ty03_m00(PLW *wk) {

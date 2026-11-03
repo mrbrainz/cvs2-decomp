@@ -58,7 +58,21 @@ void pls2f_move(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", type00_move_00291BE0);
+extern void (*type00_move_jmp_tbl__68[])();
+void type00_move_00291BE0(PLW *wk);
+void type00_move_00291BE0(PLW *wk) {
+    PLW *temp_a2;
+    s32 temp_a1;
+
+    temp_a2 = wk->owner;
+    temp_a1 = temp_a2->disp_flags;
+    wk->disp_flags = temp_a1;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a2 + 0x60);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a2 + 0x48);
+    wk->unk_024 = 2;
+    wk->unk_08B = temp_a2->unk_08B + 1;
+    type00_move_jmp_tbl__68[wk->unk_004](wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", type00_int_00291C60);
 
@@ -117,7 +131,23 @@ void type01_mov_00291EB0(PLW *wk) {
     pls2f_mv_com00(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", type02_move_00291F00);
+extern void (*type02_move_jmp_tbl__114[])();
+void type02_move_00291F00(PLW *wk);
+void type02_move_00291F00(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    wk->disp_flags = temp_s0->disp_flags;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+    wk->unk_024 = 2;
+    wk->unk_08B = temp_s0->unk_08B - 1;
+    type02_move_jmp_tbl__114[wk->unk_004](wk);
+    wk->disp_prio = temp_s0->disp_prio;
+    if ((u8) temp_s0->unk_3D7[0xB] == 1) {
+        wk->disp_prio += 2;
+    }
+}
 
 void pls2f_init_comn(s32, s32);
 void type02_int_00291FD0();
@@ -385,7 +415,25 @@ void type05_rate_set(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x9C) = type05_rate_tbl__254[off + 3];
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", type06_move_00292A10);
+extern void (*type06_move_jmp_tbl__260[])();
+void type06_move_00292A10(PLW *wk);
+void type06_move_00292A10(PLW *wk) {
+    PLW *temp_a2;
+    s32 temp_a1;
+
+    temp_a2 = wk->owner;
+    temp_a1 = temp_a2->disp_flags;
+    wk->disp_flags = temp_a1;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a2 + 0x60);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a2 + 0x48);
+    wk->unk_024 = 2;
+    wk->unk_08B = temp_a2->unk_08B - 1;
+    if (M2C_FIELD(Sys, s16 *, 0x11C) == -1) {
+        Push_work(wk);
+        return;
+    }
+    type06_move_jmp_tbl__260[wk->unk_004](wk);
+}
 
 void type06_int_00292AC0();
 void type06_int_00292AC0(void *arg0) {
