@@ -221,6 +221,156 @@
     "description": "The grid shows Committed only when the scratch record has an integrated marker. Older/manual commits appear merely Matched although already implemented in C and correctly excluded from integration counts. Reproduction: select/first_makedisp in try/ladder/dashboard/a4e16a5068014309/state.json has best_score 0 and no integrated field, but its C definition was committed in 0fbaf61 on 2026-10-30. Reconcile the display using current tracked source and commit evidence. Distinguish committed C from uncommitted source replacements; never fabricate an integration commit or edit game source to fix the label.",
     "done_when": "Tests cover historical committed C without an integrated marker, normal ladder integration, a genuine unmatched candidate and an uncommitted C replacement. Historical commits display Committed or equally clear wording, remain excluded from reintegration, and counts stay correct. Verify in browser.",
     "note": "2026-10-31: user requested bug ticket; implementation not started."
+   },
+   {
+    "id": "R120",
+    "order": 106,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/automatch_variants.py hoist_ptr"
+    ],
+    "title": "Variant: hoist repeated field base to a local pointer",
+    "description": "pl19/pl19_sp40 and pl2e/pl2e_sp40 matched via 'u8 *p = unk_3C0' with p[0] stores; hoist_ptr does not cover array-element bases.",
+    "done_when": "A variant covers repeated array-element bases; both known targets match from their drafts without a model call.",
+    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
+   },
+   {
+    "id": "R121",
+    "order": 107,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_dashboard_cvs2.py ladder_loop_run",
+     "tools/match_ladder.py tier_t4"
+    ],
+    "title": "Ladder loop: stop on provider limits, wait on a claimed row",
+    "description": "A Claude session-limit error is recorded as a blocked target so every round burns another failed call; a claimed Matching row ends round 2 with an error. Treat provider limit errors as run-ending and make a claimed row wait and retry.",
+    "done_when": "Limit errors end the loop at once with a clear reason; a claimed row waits up to a bounded time; tests cover both.",
+    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
+   },
+   {
+    "id": "R122",
+    "order": 108,
+    "phase": "P2",
+    "size": "XS",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_dashboard.py",
+     "tools/match_dashboard_cvs2.py"
+    ],
+    "title": "Dashboard: show when server code is older than files on disk",
+    "description": "A long-running dashboard server kept pre-fix retry-pool and loop code after commits, so fixes had no effect until a restart.",
+    "done_when": "The page shows a restart-needed notice when loaded tool modules are older than their files; test covers the check.",
+    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
+   },
+   {
+    "id": "R123",
+    "order": 109,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/matching.py mark-integrated",
+     "try/matching/queue.json"
+    ],
+    "title": "Queue: reconcile statuses against src/",
+    "description": "Queue entries lag src: pl01/cmd_sippu_ck and pls2f/pls2f_move stayed 'submitted MATCH' after integration; 6 of 11 diff-2 targets were already in C.",
+    "done_when": "A command marks queue entries whose function has left INCLUDE_ASM and the near-miss lists use it; tests cover stale submitted, available and blocked entries.",
+    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
+   },
+   {
+    "id": "R124",
+    "order": 110,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/tucmp.py",
+     "tools/automatch.py _apply_one"
+    ],
+    "title": "tucmp: parity with the integration splice",
+    "description": "tucmp failed on pl_266FC0/pl_dm_to_clr with errors the real build did not hit, and did not mirror callee prototype hoisting for hand-written drafts.",
+    "done_when": "Every splice step used by integration runs in tucmp with a shared code path; test covers the pl_dm_to_clr and CS_PauseMove01 cases.",
+    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
+   },
+   {
+    "id": "R125",
+    "order": 111,
+    "phase": "P2",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_bundle.py"
+    ],
+    "title": "Prompt compaction for oversized targets",
+    "description": "timer_dec_sub (10,669 chars) and pl2c_jatck_set (8,100) exceed the 8,000-char budget and are skipped without a model attempt.",
+    "done_when": "Hunk-only or windowed prompts make large near misses eligible within budget; tests cover the size gate and compaction.",
+    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
+   },
+   {
+    "id": "R126",
+    "order": 112,
+    "phase": "P2",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_repair.py abi_candidates",
+     "tools/test_match_repair.py"
+    ],
+    "title": "Repair: restore dropped call arguments from asm literals",
+    "description": "m2c drops call arguments (pl10/pl10_jatck_set pl_atck_nml() -> (wk, 0x20); pshl27_char_set() -> (wk, 7)). match_repair.abi_candidates only fills literal-zero args. Derive constants from the li/addiu aN evidence before the jal and the callee's source arity, only when unambiguous.",
+    "done_when": "Repair tier fills literal args for >=3 retained near misses; ambiguous shapes still park; offline tests cover constants, wk pass-through and ambiguity.",
+    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
+   },
+   {
+    "id": "R127",
+    "order": 113,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/automatch_variants.py",
+     "tools/test_automatch.py"
+    ],
+    "title": "Variant: narrow sign-extension shift chains",
+    "description": "m2c emits s64 temps with << 0x30 >> 0x30 (pshl27/pshl27_00_070 matched after rewriting to s16). Add a variant that rewrites shift pairs to the matching narrow type and drops the casts.",
+    "done_when": "Variant registered in automatch_variants with fixture tests; pshl27_00_070 draft rewrites to the matched form without a model call.",
+    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
+   },
+   {
+    "id": "R128",
+    "order": 114,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/automatch_variants.py"
+    ],
+    "title": "Variant: normalise m2c switch shapes",
+    "description": "m2c switch bodies use 'case N: call(); return;' with 'irregular' comments; the matched form was break-style (pl10/pl10_jatck_set). Add a variant that normalises switch tails and strips m2c comments, then rescores.",
+    "done_when": "Variant with tests; rescore of pl10_jatck_set draft improves or matches without a model call.",
+    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
    }
   ],
   "completed_ids": [
