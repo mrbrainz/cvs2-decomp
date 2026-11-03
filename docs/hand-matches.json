@@ -3901,6 +3901,206 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "type03_move_0028BE30@0x0028BE30",
+   "function": "type03_move_0028BE30",
+   "address": "0x0028BE30",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls29",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pls29"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type05_move_0028C3C0@0x0028C3C0",
+   "function": "type05_move_0028C3C0",
+   "address": "0x0028C3C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls29",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pls29"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type06_move_0028C600@0x0028C600",
+   "function": "type06_move_0028C600",
+   "address": "0x0028C600",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls29",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pls29"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type04_move_0028C1C0@0x0028C1C0",
+   "function": "type04_move_0028C1C0",
+   "address": "0x0028C1C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls29",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pls29"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type07_move_0028C8F0@0x0028C8F0",
+   "function": "type07_move_0028C8F0",
+   "address": "0x0028C8F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls29",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pls29"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type01_move_00291DF0@0x00291DF0",
+   "function": "type01_move_00291DF0",
+   "address": "0x00291DF0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls2f",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pls2f"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type03_move_002922B0@0x002922B0",
+   "function": "type03_move_002922B0",
+   "address": "0x002922B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls2f",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pls2f"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type04_move_00292420@0x00292420",
+   "function": "type04_move_00292420",
+   "address": "0x00292420",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls2f",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pls2f"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type05_move_002924F0@0x002924F0",
+   "function": "type05_move_002924F0",
+   "address": "0x002924F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls2f",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pls2f"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type07_move_00292E10@0x00292E10",
+   "function": "type07_move_00292E10",
+   "address": "0x00292E10",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls2f",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pls2f"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

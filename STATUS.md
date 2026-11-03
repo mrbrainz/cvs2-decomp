@@ -203,3 +203,13 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pls10_fr_3_move | 0x00279E30 | matched | R131: f32 struct copy (V3f/V4f) |
 | pls10_fr_7_move | 0x0027A110 | matched | R131: f32 struct copy (V3f/V4f) |
 | pls10_fr_8_move | 0x0027A200 | matched | R131: f32 struct copy (V3f/V4f) |
+| type03_move_0028BE30 | 0x0028BE30 | matched | R131: f32 struct copy (V3f/V4f) |
+| type05_move_0028C3C0 | 0x0028C3C0 | matched | R131: f32 struct copy (V3f/V4f) |
+| type06_move_0028C600 | 0x0028C600 | matched | R131: f32 struct copy (V3f/V4f) |
+| type04_move_0028C1C0 | 0x0028C1C0 | matched | R131: f32 struct copy (V3f/V4f) |
+| type07_move_0028C8F0 | 0x0028C8F0 | matched | R131: f32 struct copy (V3f/V4f) |
+| type01_move_00291DF0 | 0x00291DF0 | matched | R131: f32 struct copy (V3f/V4f) |
+| type03_move_002922B0 | 0x002922B0 | matched | R131: f32 struct copy (V3f/V4f) |
+| type04_move_00292420 | 0x00292420 | matched | R131: f32 struct copy (V3f/V4f) |
+| type05_move_002924F0 | 0x002924F0 | matched | R131: f32 struct copy (V3f/V4f) |
+| type07_move_00292E10 | 0x00292E10 | matched | R131: f32 struct copy (V3f/V4f) |
