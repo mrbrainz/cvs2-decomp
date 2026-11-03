@@ -103,6 +103,47 @@ class RepairTests(unittest.TestCase):
         (self.root / 'src/tu.c').write_text('#ifdef OPTION\nvoid helper(void *p, int a, int b);\n#endif\n')
         self.assertIn('conditional', self.abi()[1][0])
 
+    def literal(self, code, asm, header='void helper(void *p, int a);\n', extra=None):
+        (self.root / 'src/tu.c').write_text(header)
+        if extra:
+            (self.root / 'src/other.c').write_text(extra)
+        return r.literal_arg_candidates('tu/f', code, asm)
+
+    LIT_ASM = '  addiu a1, zero, 0x20\n  jal helper\n  nop\n  beqz a2, .L1\n  addiu a1, zero, 0x12\n  b .L2\n  nop\n  addiu a1, zero, 0x12\n.L1:\n  jal helper\n  nop'
+
+    def test_literal_args_restore_wk_and_constants_in_order(self):
+        code = 'void f(PLW *wk) {\n    helper();\n    helper();\n}\n'
+        candidates, reasons = self.literal(code, self.LIT_ASM)
+        self.assertEqual(reasons, [])
+        self.assertIn('helper(wk, 0x20);\n    helper(wk, 0x12);', candidates[0][1])
+
+    def test_literal_args_accept_tail_call_jump(self):
+        code = 'void f(PLW *wk) {\n    helper();\n}\n'
+        candidates, why = self.literal(code, '  lw v0, 4(a0)\n  j helper\n  addiu a1, zero, 7')
+        self.assertEqual(why, [])
+        self.assertIn('helper(wk, 7)', candidates[0][1])
+
+    def test_literal_args_cast_integer_first_parameter(self):
+        code = 'void f(PLW *wk) {\n    helper();\n    helper();\n}\n'
+        candidates, _ = self.literal(code, self.LIT_ASM, header='void helper(s32 p, int a);\n')
+        self.assertIn('helper((s32) wk, 0x20)', candidates[0][1])
+
+    def test_literal_args_park_without_evidence_or_with_a0_rewritten(self):
+        code = 'void f(PLW *wk) {\n    helper();\n}\n'
+        self.assertIn('literal caller evidence', self.literal(code, '  lw a1, 4(s0)\n  jal helper\n  nop')[1][0])
+        self.assertIn('a0 is rewritten', self.literal(code, '  move a0, s0\n  addiu a1, zero, 3\n  jal helper\n  nop')[1][0])
+        self.assertIn('unsupported call-site', self.literal(code, self.LIT_ASM)[1][0])
+
+    def test_literal_args_leave_calls_that_already_have_arguments(self):
+        code = 'void f(PLW *wk) {\n    helper(wk, 1);\n}\n'
+        self.assertEqual(self.literal(code, '  addiu a1, zero, 1\n  jal helper\n  nop'), ([], []))
+
+    def test_literal_args_tolerate_differing_types_but_not_arity(self):
+        code = 'void f(PLW *wk) {\n    helper();\n}\n'
+        asm = '  addiu a1, zero, 9\n  jal helper\n  nop'
+        self.assertEqual(self.literal(code, asm, extra='void helper(char *q, int b);\n')[1], [])
+        self.assertIn('ambiguous', self.literal(code, asm, extra='void helper(char *q);\n')[1][0])
+
     def test_abi_review_is_reported_without_blind_variants(self):
         def scorer(*args):
             return 2, ['-paddub a2,zero,zero', '+nop']

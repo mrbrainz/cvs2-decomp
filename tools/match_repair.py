@@ -141,6 +141,102 @@ def abi_candidates(target, code, asm):
     return candidates, reasons
 
 
+def _unique_signature(tu, name):
+    """The single unconditional source record for name, or (None, reason)."""
+    rows = []
+    for path in sorted((ROOT / 'src').glob('*.c')) + sorted((ROOT / 'include').rglob('*.h')):
+        for record in bundle.source_records(path):
+            if record['symbol'] == name and record['params'].strip() and (not record['static'] or record['source'] == f'src/{tu}.c'):
+                rows.append(record)
+    keys = {bundle.signature_key(row) for row in rows}
+    if not rows or len({len(key[1]) for key in keys}) != 1:  # types may differ across TUs; arity may not
+        return None, f'literal-args {name}: missing/ambiguous concrete source signature'
+    for row in sorted(rows, key=lambda r: '*' not in r['params'].split(',')[0]):
+        depth = 0
+        for line in (ROOT / row['source']).read_text().splitlines()[:row['line']-1]:
+            if re.match(r'^\s*#\s*(?:if|ifdef|ifndef)\b', line):
+                depth += 1
+            elif re.match(r'^\s*#\s*endif\b', line):
+                depth = max(0, depth-1)
+        if depth == 0:
+            return row, None
+    return None, f'literal-args {name}: source signature is conditional'
+
+
+def _literal_args(lines, index):
+    """Nearest literal a1-a3 assignment before the jal at index; None where it is not a literal.
+
+    Looks back at most 8 lines, stopping after the previous call/return (a call's delay
+    slot runs before its callee, so it is discarded too). Branches and labels are crossed:
+    the compiler may duplicate an argument load into a branch delay slot (pl10_jatck_set),
+    so the last assignment in file order wins. This can be wrong at a join; the compiler
+    scores the candidate, so a wrong guess costs one compile.
+    """
+    window = lines[max(0, index-8):index] + lines[index+1:index+2]  # include delay slot
+    cut = 0
+    for i, line in enumerate(window[:-1]):
+        if re.match(r'(?:jalr?|jr|j)\s', line):
+            cut = i + (2 if re.match(r'jalr?\s', line) else 1)
+    values = {}
+    for line in window[cut:]:
+        dest = re.match(r'\w+\s+(a[1-3])\s*,', line)
+        if not dest:
+            continue
+        reg = dest[1]
+        lit = re.fullmatch(r'(?:addiu|daddiu|ori)\s+' + reg + r',\s*zero,\s*(-?(?:0x[0-9a-fA-F]+|\d+))', line)
+        value = int(lit[1], 0) if lit else None
+        values[reg] = value
+    return values
+
+
+def literal_arg_candidates(target, code, asm):
+    """Restore call arguments m2c dropped from no-argument calls (R126).
+
+    Only when every direct call of the callee in the draft is `name()`, their count equals
+    the asm `jal name` count (matched in order), the callee has one unconditional source
+    signature of 2-4 parameters, each extra argument is a literal assigned right before
+    the jal, and a0 is never written in the function (so it is still the draft's first
+    parameter). Anything else parks with a reason; the compiler scores the candidate.
+    """
+    tu, _ = target.split('/')
+    lines = [line.strip().replace('$', '') for line in asm.splitlines()]
+    header = re.search(r'\b' + re.escape(target.split('/')[1]) + r'\s*\(\s*(?:[\w \t]+?[ \t*])?(\w+)\s*(?:,|\))', code)
+    candidates, reasons = [], []
+    if not header or any(re.match(r'\w+\s+a0\s*,', line) for line in lines):
+        return candidates, ['literal-args: a0 is rewritten or the first parameter is unnamed']
+    first = header[1]
+    for name in sorted(set(re.findall(r'\bj(?:al)?\s+(\w+)', asm))):
+        sites = list(call_sites(code, name))
+        hits = [i for i, line in enumerate(lines) if re.fullmatch(r'j(?:al)?\s+' + re.escape(name), line)]
+        if not sites or any(args for _, _, args in sites):
+            continue
+        row, why = _unique_signature(tu, name)
+        if row is None:
+            reasons.append(why)
+            continue
+        params = [x.strip() for x in row['params'].split(',')]
+        if len(sites) != len(hits) or not 2 <= len(params) <= 4 or '...' in row['params']:
+            reasons.append(f'literal-args {name}: unsupported call-site shape')
+            continue
+        rows = []
+        for index in hits:
+            values = _literal_args(lines, index)
+            if any(values.get(f'a{k}') is None for k in range(1, len(params))):
+                rows = None
+                break
+            rows.append(values)
+        if rows is None:
+            reasons.append(f'literal-args {name}: missing literal caller evidence')
+            continue
+        cast = '(s32) ' if re.match(r'(?:s32|u32|int|s64|u64)\b', params[0]) else ''
+        repaired = code
+        for (left, right, _), values in reversed(list(zip(sites, rows))):
+            args = [cast + first] + [(hex(v) if v > 9 else str(v)) for v in (values[f'a{k}'] for k in range(1, len(params)))]
+            repaired = repaired[:left] + ', '.join(args) + repaired[right:]
+        candidates.append((f'literal-args:{name} ({row["source"]}:{row["line"]})', repaired))
+    return candidates, reasons
+
+
 def directed_candidates(target, code, asm, classes):
     """Small existing transforms only; transformation returning None means inapplicable."""
     names = []
@@ -154,6 +250,9 @@ def directed_candidates(target, code, asm, classes):
     if 'abi' in classes:
         repairs, reasons = abi_candidates(target, code, asm)
         out.extend(repairs)
+        literal, literal_reasons = literal_arg_candidates(target, code, asm)
+        out.extend(literal)
+        reasons = reasons + [x for x in literal_reasons if x not in reasons]
     for name in dict.fromkeys(names):
         candidate = getattr(variants, name)(code)
         if candidate and candidate != code:

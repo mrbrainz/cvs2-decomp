@@ -327,7 +327,7 @@
     "order": 112,
     "phase": "P2",
     "size": "M",
-    "status": "Ready",
+    "status": "In progress",
     "depends": [],
     "row": "Matching / automatch",
     "read": [
@@ -337,7 +337,7 @@
     "title": "Repair: restore dropped call arguments from asm literals",
     "description": "m2c drops call arguments (pl10/pl10_jatck_set pl_atck_nml() -> (wk, 0x20); pshl27_char_set() -> (wk, 7)). match_repair.abi_candidates only fills literal-zero args. Derive constants from the li/addiu aN evidence before the jal and the callee's source arity, only when unambiguous.",
     "done_when": "Repair tier fills literal args for >=3 retained near misses; ambiguous shapes still park; offline tests cover constants, wk pass-through and ambiguity.",
-    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
+    "note": "2026-11-03: literal_arg_candidates implemented in tools/match_repair.py (tail calls, in-order multi-site, a0 never rewritten, arity-consistent signatures); 23 repair tests + 235 offline tests pass; draft shapes match the Claude matches for pl10_jatck_set and pshl27_00_070 by inspection. NOT live-scored: macOS wibo-macos wedged in state U (unkillable) so no compile could run; rescore after a reboot, then run on retained near misses for done_when."
    },
    {
     "id": "R127",
