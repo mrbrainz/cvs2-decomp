@@ -217,7 +217,36 @@ void type00_move_0028ACA0(PLW *wk) {
     type00_jmp_tbl__138[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", type00_int_0028ACC0);
+void pls28_char_set();
+void pls28_char_set();
+s32 fptosi(f32);
+void type00_int_0028ACC0(PLW *wk);
+void type00_int_0028ACC0(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->unk_005 = 0;
+    wk->unk_002 = 1;
+    wk->unk_022 = 0;
+    wk->cd = temp_s0->cd;
+    pls28_char_set(wk, temp_s0->frm_02);
+    wk->dir = temp_s0->dir;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    if (wk->dir == 0) {
+        wk->pos_x = wk->pos_x + fptosi(64.0f * temp_s0->unk_048);
+    } else {
+        wk->pos_x = wk->pos_x - fptosi(64.0f * temp_s0->unk_048);
+    }
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->unk_0A5[0] = 1;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", type00_mov_0028ADC0);
 
@@ -229,7 +258,6 @@ void type01_move_0028AEB0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", type01_int_0028AED0);
 
-void pls28_char_set();
 void type01_mov_0028AFE0();
 void type01_mov_0028AFE0(PLW *wk) {
     s16 temp_v1;
@@ -255,7 +283,6 @@ void pls28_ers(PLW *wk) {
     Push_work();
 }
 
-void pls28_char_set();
 void pls28_char_set(PLW *arg0, s32 arg1) {
     u8 *temp_v1;
 

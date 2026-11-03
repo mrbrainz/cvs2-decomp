@@ -396,7 +396,21 @@ void pls0d_fr1_mov(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls0d", pls0d_fr2_mov);
+void pls0d_fr2_mov(PLW *wk);
+void pls0d_fr2_mov(PLW *wk) {
+    PLW *temp_v1;
+
+    temp_v1 = wk->owner;
+    if (wk->alpha < 1.0f) {
+        wk->alpha += 0.1f;
+    }
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_v1->pos_fx_x;
+    if (temp_v1->dir != 0) {
+        wk->pos_x = wk->pos_x + fptosi(21.0f * wk->unk_048);
+    } else {
+        wk->pos_x = wk->pos_x - fptosi(21.0f * wk->unk_048);
+    }
+}
 
 void pls0d_fr5_mov(PLW *wk);
 void pls0d_fr5_mov(PLW *wk) {

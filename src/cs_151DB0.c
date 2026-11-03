@@ -11,6 +11,7 @@ void cs_main_menu00();
 extern void (*cs_menu_move_jp__432[])();
 void cs_menu_move();
 #include "m2c.h"
+typedef struct { f32 a, b, c, d; } V4f;
 s32 joy_ok_ck_sub();
 
 void draw_dm23();
@@ -327,9 +328,53 @@ void lozenge_sub(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x68) = temp_f0_2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_002);
+void cs_menu_002(PLW *wk);
+void cs_menu_002(PLW *wk) {
+    s8 temp_v1;
+    PLW *temp_a2;
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_003);
+    temp_v1 = wk->unk_004;
+    temp_a2 = wk->owner;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        wk->unk_004 = temp_v1 + 1;
+        M2C_FIELD(wk, s8 *, 2) = 1;
+        M2C_FIELD(wk, s32 *, 0x38) = 0xC295F0A4;
+        M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) | 0x410);
+        /* fallthrough */
+    case 1:
+        *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a2 + 0x60);
+        M2C_FIELD(wk, f32 *, 0x30) = (f32) M2C_FIELD(temp_a2, f32 *, 0x30);
+        M2C_FIELD(wk, f32 *, 0x34) = (f32) M2C_FIELD(temp_a2, f32 *, 0x34);
+        M2C_FIELD(wk, f32 *, 0x48) = (f32) M2C_FIELD(temp_a2, f32 *, 0x48);
+        M2C_FIELD(wk, f32 *, 0x4C) = (f32) M2C_FIELD(temp_a2, f32 *, 0x4C);
+        break;
+    }
+}
+
+void cs_menu_003(PLW *wk);
+void cs_menu_003(PLW *wk) {
+    s8 temp_v1;
+    PLW *temp_a2;
+
+    temp_v1 = wk->unk_004;
+    temp_a2 = wk->owner;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        wk->unk_004 = temp_v1 + 1;
+        M2C_FIELD(wk, s8 *, 2) = 1;
+        M2C_FIELD(wk, s32 *, 0x38) = 0xC295EB85;
+        M2C_FIELD(wk, s32 *, 0x28) = (s32) (M2C_FIELD(wk, s32 *, 0x28) | 0x10);
+        /* fallthrough */
+    case 1:
+        *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a2 + 0x60);
+        M2C_FIELD(wk, f32 *, 0x30) = (f32) M2C_FIELD(temp_a2, f32 *, 0x30);
+        M2C_FIELD(wk, f32 *, 0x34) = (f32) M2C_FIELD(temp_a2, f32 *, 0x34);
+        M2C_FIELD(wk, f32 *, 0x48) = (f32) M2C_FIELD(temp_a2, f32 *, 0x48);
+        M2C_FIELD(wk, f32 *, 0x4C) = (f32) M2C_FIELD(temp_a2, f32 *, 0x4C);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_menu_004);
 

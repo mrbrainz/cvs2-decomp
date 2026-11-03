@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pls11_fr_3_pos_set(PLW *wk);
 typedef struct { f32 x, y, z; } V3f;
 typedef struct { f32 a, b, c, d; } V4f;
 void pls11_ers();
@@ -416,6 +417,18 @@ void pls11_ers(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls11", pls11_fr_1_pos_set);
 
-INCLUDE_ASM("asm/nonmatchings/pls11", pls11_fr_3_pos_set);
+s32 fptosi(f32);
+void pls11_fr_3_pos_set(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    if (temp_s0->dir == 0) {
+        wk->pos_x = wk->pos_x + fptosi(25.0f * temp_s0->unk_048);
+    } else {
+        wk->pos_x = wk->pos_x - fptosi(25.0f * temp_s0->unk_048);
+    }
+        wk->pos_y = wk->pos_y + fptosi(83.0f * temp_s0->unk_04C);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls11", pls11_prio_set);
