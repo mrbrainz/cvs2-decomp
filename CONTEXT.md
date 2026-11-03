@@ -13,11 +13,11 @@ Local-only (gitignored): `disc/`, `asm/`, `build/`, `assets/`, `tools/compilers/
 Study decomp of **Capcom vs. SNK 2 (PS2, SLUS-20246)** from the user's disc. Aims: game-logic RE; 1:1 matching decomp; native port (port/). Host macOS arm64; MWCC via wibo (`tools/mwcc.sh`); x86 extras via Docker amd64 (colima).
 
 ## Status (≤5 lines; update each session)
-- Match: byte-identical build; game code **7,855 of 11,414 matched (68.82%, 3,559 INCLUDE_ASM)**; whole tree **5,502 INCLUDE_ASM**. Library classification follows candidates.LIB (network/SDK/CRI kept asm); `python3 tools/match_progress.py`. Hand matches docs/hand-matches.json; bulk tools/automatch.py; bounded runs docs/parallel-matching.md.
+- Match: byte-identical build; game code **8,396 of 11,414 matched (73.56%, 3,018 INCLUDE_ASM)**; whole tree 5,240 = 3,018 game + 2,222 library/SDK (crt0 incl.); **game INCLUDE_ASM is the count we track**. Library classification follows candidates.LIB (network/SDK/CRI kept asm); `python3 tools/match_progress.py`. Hand matches docs/hand-matches.json; bulk tools/automatch.py; bounded runs docs/parallel-matching.md.
 - RE: D07 natural intro exit traced (Ryu 0x1C2BCC, training 0x2726D4; harness follow-up pending); super freeze = W+0x1A4 (50 calls), W+0x141 throw/shell invuln, opp+0x14D P1 hitstop; executed traces s74–s84 (docs/mechanics.md, HISTORY). Frame data: `tools/framedata.py export --json` (2,804 moves).
 - Port: static recomp GS DMA routed to host window & PNG export (P03); 12,815 bodies, title frame verified; slice 10,312/10,312 (Hitck_move real in scheduler copy, P09).
 - Port 3D: dequeue 0x123CEC→0x123CF0 verified (s83c); insertion semantics UNVERIFIED (FLIB).
-- Last updated 2026-11-03 (hand-fix ladder batches 2-6 + R131 + R133: +247 hand matches, whole tree 5487 -> 5240 INCLUDE_ASM; byte-identical and coverage passed; see HISTORY).
+- Last updated 2026-11-03 (hand-fix ladder batches 2-6 + R131 + R133 + R134: +247 hand matches, whole tree 5487 -> 5240 INCLUDE_ASM (3,018 game); byte-identical and coverage passed; see HISTORY).
 
 ## Next (to-dos live in backlogs, not here)
 Open docs/backlogs.html (tabs) or read the data files directly. Pick the lowest-order `Ready` item whose depends are Done and whose `row` is free; read only its `read` refs; on finish set status Done + dated `note`, then run `node tools/backlog.mjs sync`.
@@ -42,7 +42,7 @@ Active files contain only unfinished work plus compact `completed_ids` for depen
 | Docs | Operating manual | CONTEXT.md, docs/parallel-matching.md, docs/HISTORY.md, docs/archive/history-*.md, docs/TECH_DEBT.md, docs/scratch-lifecycle.md, NOTES.md | – | free |
 | Backlog | Board and ticket data | docs/backlogs.html, docs/port-backlog.js, docs/research-backlog.js, docs/matching-roadmap.js, docs/tech-debt.js, docs/archive/*-done.js, docs/backlog-workflow.md, tools/backlog.mjs, tools/test_backlog.mjs | – | free |
 | Match | Live dashboard | tools/match_dashboard.py, tools/match_dashboard_contract.py, tools/test_match_dashboard_contract.py, tools/match_dashboard_cvs2.py, tools/test_match_dashboard_adapter.py, tools/match_dashboard_cvs2_contract.py, tools/match_dashboard_json.py, tools/test_match_dashboard_portable.py, tools/test_match_dashboard.py, docs/matching-dashboard.*, tools/hand_matches.py, tools/test_hand_matches.py, docs/hand-matches.json, STATUS.md, tools/match_progress.py, tools/test_match_progress.py, tools/match_runs.py, tools/test_match_runs.py, tools/test_match_resilience.py | – | free |
-| Match | Matching / automatch | src/*.c, tools/{match_ladder,match_ladder_integrate,test_match_ladder,test_match_ladder_integrate,scratch_*,test_scratch_*,matching_survey,match_bundle,match_daemon,matching,test_matching,automatch,automatch_variants,match_worker,cmpfn,tucmp,match_normalize,test_cmpfn,test_match_isolation,test_match_isolation_contract,failfix,plw_fields,gen_struct,fix_call_args,fix_uninit_args,match_supervisor,test_match_supervisor,match_results,test_match_results,permute_splice,permute,permute_batch,call_clobbers,plw_type,test_call_clobbers_plw_type,atomic_write,test_atomic_write,match_baseline,test_match_baseline,test_match_bundle,match_repair,test_match_repair,match_local,match_local_bench,test_match_local}.py, try/am_bulk.py | sonnet-5.5 R134 daemon 2026-11-03 | claimed |
+| Match | Matching / automatch | src/*.c, tools/{match_ladder,match_ladder_integrate,test_match_ladder,test_match_ladder_integrate,scratch_*,test_scratch_*,matching_survey,match_bundle,match_daemon,matching,test_matching,automatch,automatch_variants,match_worker,cmpfn,tucmp,match_normalize,test_cmpfn,test_match_isolation,test_match_isolation_contract,failfix,plw_fields,gen_struct,fix_call_args,fix_uninit_args,match_supervisor,test_match_supervisor,match_results,test_match_results,permute_splice,permute,permute_batch,call_clobbers,plw_type,test_call_clobbers_plw_type,atomic_write,test_atomic_write,match_baseline,test_match_baseline,test_match_bundle,match_repair,test_match_repair,match_local,match_local_bench,test_match_local}.py, try/am_bulk.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
 | Data | Frame data | tools/framedata.py, tools/framedata_diff.py, tools/test_framedata_diff.py, tools/charset_calls.py, tools/test_framedata.py, tools/test_charset_calls.py, tools/symbol_addrs.py, tools/test_symbol_addrs.py, docs/chardata.md | – | free |
@@ -69,7 +69,7 @@ Claim: set Owner `model/session + date`, Status `claimed`; commit alone: `git co
 
 ## Verify
 - `ninja` ends with tools/check.py OK (byte-identical, ~48 s); `python3 tools/coverage.py --check`.
-- INCLUDE_ASM must not rise; before/after in the commit message.
+- Game INCLUDE_ASM (library/SDK TUs per candidates.LIB excluded) must not rise; before/after in the commit message.
 - Port: `make -C port <test>` for touched shims (smoke, spritetest, sndtest, setest, claytest, motiontest, parsetest, slicetest).
 - RE/docs: every claim has an address; guesses UNVERIFIED.
 
@@ -84,7 +84,7 @@ Claim: set Owner `model/session + date`, Status `claimed`; commit alone: `git co
 - Session/branch/HISTORY title: `Category: topic`; categories Match, Port, RE, Data, Docs.
 - Names: snake_case game fns; SDK names kept (`sceGsSyncV`, `ADXT_*`, `fl*`); unknowns `func_XXXXXXXX`/`D_XXXXXXXX`, PLW `unk_XXX`. Names sync to config/symbol_addrs.txt (Ghidra is not the source of truth).
 - PLW.txt: `OFF TYPE NAME  # comment`; name = last token; `(*)` fn ptr; `0x03E+` = union overlay. Regenerate with tools/gen_struct.py; rewrite with tools/plw_fields.py / plw_type.py.
-- Commits: `area: what, +N matched (X INCLUDE_ASM)` + model co-author trailer.
+- Commits: `area: what, +N matched (X game INCLUDE_ASM)` + model co-author trailer. X = game code only (`python3 tools/match_progress.py`: game.include_asm + uncounted_asm.game); library/SDK/crt0 are tracked separately and not in X.
 - Compiler MWCC 2.4.1.01 `-O3,p`. Workflow: m2c → clean C → compile → tools/cmpfn.py / tucmp.py / objdiff → `tools/hand_matches.py set` (never hand-edit STATUS.md).
 - Parallel matching: shared queue tools/matching.py (docs/parallel-matching.md). Integration needs the lock and a free Match row; don't change shared inputs while workers run; full-ELF byte equality is the gate.
 

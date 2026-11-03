@@ -4,7 +4,7 @@
 For each `fn MATCH <source.c>` line: the function definition (and any new `static inline`
 helper the permuter added) is taken from source.c and replaces the function in try/am/<fn>.c;
 the result is re-checked with cmpfn and, on MATCH, the try/am/results.txt row becomes MATCH."""
-import glob, re, subprocess, sys
+import glob, os, re, subprocess, sys
 from pathlib import Path
 import scratch_runs
 from match_results import rewrite_results

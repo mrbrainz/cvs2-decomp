@@ -1035,7 +1035,7 @@ class HandoffTest(unittest.TestCase):
             with self.subTest(pool=pool):
                 history, row = self.session(worker, pool=pool, flush=flush)
                 self.assertTrue(row['history_written'])
-                for text in ('3 targets, 6 model calls', '6547 -> 6546 INCLUDE_ASM',
+                for text in ('3 targets, 6 model calls', '6547 -> 6546 game INCLUDE_ASM',
                              'tokens in/out 18/24', 'cost USD 1.5', 'abc123',
                              '"integrated": 3', 'stopped=exhausted', 'Released: none'):
                     self.assertIn(text, history)

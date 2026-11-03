@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ELF = 'build/SLUS_202.46.elf'
 YAML = 'config/cvs2.yaml'
 TEXT = (0x100000, 0x36B080)  # main vram 0x100000 .. first non-c subsegment (0x26B100 file)
-SERIES = re.compile(r'\((?:[\d,]+ -> )?([\d,]+) INCLUDE_ASM')
+SERIES = re.compile(r'\((?:[\d,]+ -> )?([\d,]+) game INCLUDE_ASM')  # game code only; older whole-tree counts are not comparable
 RANGES = {'1h': timedelta(hours=1), '24h': timedelta(days=1), '7d': timedelta(days=7)}
 _cache = {}
 
@@ -168,6 +168,11 @@ def inventory(root=None):
     if per_tu:
         out['game'] = scope({t: n for t, n in per_tu.items() if not LIB.match(t)}, asm)
         out['library'] = scope({t: n for t, n in per_tu.items() if LIB.match(t)}, asm)
+        # INCLUDE_ASM in TUs without a function count (e.g. crt0): in neither scope above, so
+        # game + library + these = whole tree
+        extra = {t: n for t, n in asm.items() if t not in per_tu}
+        out['uncounted_asm'] = dict(game=sum(n for t, n in extra.items() if not LIB.match(t)),
+                                    library=sum(n for t, n in extra.items() if LIB.match(t)))
     return out
 
 

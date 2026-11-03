@@ -943,7 +943,9 @@ def matching(*args, env=None):
 
 
 def include_asm_count():
-    return sum(p.read_text().count('INCLUDE_ASM(') for p in (ROOT / 'src').glob('*.c'))
+    """Game-code INCLUDE_ASM only; library/SDK TUs (candidates.LIB) stay asm and are not counted."""
+    from candidates import LIB
+    return sum(p.read_text().count('INCLUDE_ASM(') for p in (ROOT / 'src').glob('*.c') if not LIB.match(p.stem))
 
 
 # Context is installed separately in each pool worker; totals belong to one run.
@@ -989,7 +991,7 @@ class RunAccounting:
         return (f'- {datetime.now().date()} (Match: automatic daemon handoff; {a.owner}): '
                 f'{self.done} targets, {self.calls} model calls; stopped={self.reason}; '
                 f'statuses={json.dumps(statuses, sort_keys=True)}; {skips}dispatch blocks={blocked} (commits: {commits}). '
-                f'Before → after {self.before} -> {after} INCLUDE_ASM; '
+                f'Before → after {self.before} -> {after} game INCLUDE_ASM; '
                 f'tokens in/out {shown(self.usage["tokens_in"])}/{shown(self.usage["tokens_out"])}; '
                 f'cost USD {shown(self.usage["cost_usd"])}; tests: not run by handoff. '
                 f'Uncommitted: {uncommitted}. Running: no daemon workers. '
@@ -1268,8 +1270,8 @@ def _run_one_scoped(a, log):
     if a.commit:
         record_phase(target, a.owner, token, dict(stage='committing'), env)
         tu, fn = target.split('/')
-        msg = (f'Match: {fn} via match_daemon ({tier}), +1 matched ({after} INCLUDE_ASM)\n\n'
-               f'{before} -> {after} INCLUDE_ASM; {round(time.time() - t0)} s, tokens in/out '
+        msg = (f'Match: {fn} via match_daemon ({tier}), +1 matched ({after} game INCLUDE_ASM)\n\n'
+               f'{before} -> {after} game INCLUDE_ASM; {round(time.time() - t0)} s, tokens in/out '
                f'{usage["tokens_in"]}/{usage["tokens_out"]}.\n\nCo-Authored-By: {a.coauthor}\n')
         try:
             subprocess.run(['git', 'commit', '-q', '-m', msg, '--', f'src/{tu}.c'], cwd=ROOT, check=True)
@@ -1319,7 +1321,7 @@ def flush_batch(a, outs):
     if r['verified'] and a.commit:
         tus = sorted({f"src/{t.split('/')[0]}.c" for t in r['verified']})
         msg = (f'Match: {len(r["verified"])} via match_daemon batch ({a.backend}), +{before - after} matched '
-               f'({after} INCLUDE_ASM)\n\n{before} -> {after} INCLUDE_ASM; {r["builds"]} gate build(s): '
+               f'({after} game INCLUDE_ASM)\n\n{before} -> {after} game INCLUDE_ASM; {r["builds"]} gate build(s): '
                + ', '.join(t.split('/')[1] for t in r['verified']) + f'.\n\nCo-Authored-By: {a.coauthor}\n')
         batch_phase(r['verified'], a.owner, dict(stage='committing'), env)
         try:
