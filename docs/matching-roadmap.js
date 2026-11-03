@@ -180,6 +180,58 @@
     "description": "Small approved multi-model attempt run to train --learned-routes; only worthwhile if R66 runs at scale.",
     "done_when": "Route table produced from real data; recommendation documented.",
     "note": "2026-10-29 s97: added from decomp next-steps options review."
+   },
+   {
+      "id": "R130",
+      "order": 116,
+      "phase": "P2",
+      "size": "S",
+      "status": "Ready",
+      "depends": [],
+      "row": "Matching / automatch",
+      "read": [
+         "tools/tucmp.py",
+         "tools/cmpfn.py",
+         "tools/match_normalize.py"
+      ],
+      "title": "Scan integrated and pending m2c drafts for wrong float constants",
+      "description": "tucmp/cmpfn normalisation ignores lui immediates, so an m2c draft with wrong float constants (pshl05 type01/type05_pos_set had 82.0f/115.0f for 112.0f/124.0f/54.0f) scores MATCH but fails the full-ELF check. Compare each `lui $r, (0xXXXX0000 >> 16)` in the target asm with the float literals in the draft.",
+      "done_when": "A tool (or tucmp flag) reports lui-immediate mismatches between target asm and draft; run over try/am drafts scored MATCH or diff<=10; mismatches fixed or listed; tests cover it.",
+      "note": "2026-11-03: proposed after pshl05 full-ELF mismatch at 0x19e69c."
+   },
+   {
+      "id": "R131",
+      "order": 117,
+      "phase": "P2",
+      "size": "M",
+      "status": "In progress",
+      "depends": [],
+      "row": "Matching / automatch",
+      "read": [
+         "try/ladder/state.json",
+         "docs/hand-matches.json"
+      ],
+      "title": "Hand-fix the pls*/pshl* move-function family together",
+      "description": "Ladder targets pls2d, pls10, pls29, pls2f, pls1f, pls22, pls1b, pls0d, pls16 (scores 10 to 78) are structurally similar move/frame functions; one fix pattern (hoisted loads, pointer casts, struct typing) may carry across several.",
+      "done_when": "Each family target matched or noted with its remaining diff; shared patterns recorded in HISTORY.",
+      "note": "2026-11-03: started by sonnet-5.5."
+   },
+   {
+      "id": "R132",
+      "order": 118,
+      "phase": "P2",
+      "size": "S",
+      "status": "Backlog",
+      "depends": [],
+      "row": "Matching / automatch",
+      "read": [
+         "try/hf/type05_pos_set.c",
+         "try/hf/v/e1.c"
+      ],
+      "title": "Parked hand-fix near misses: pls2f/type05_pos_set and pl_1B4C80/rs_sel_main",
+      "description": "type05_pos_set: 6 diff lines; the target computes hit+idx, stores dir, then adds frame*8. rs_sel_main: all but the final u16 SelectWork+0xA increment matches; the target recomputes lui at per access while MWCC keeps the base in a1 (struct cast gets lhu right). Revisit only when a new pattern turns up (e.g. from R131) or a permuter run covers them.",
+      "done_when": "Both matched byte-identical, or closed Won't fix with the blocking MWCC behaviour documented.",
+      "note": "2026-11-03: parked after repeated hand attempts."
    }
   ],
   "completed_ids": [
