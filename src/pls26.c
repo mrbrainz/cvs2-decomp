@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void ty01_ofst_sub(PLW *wk);
 typedef struct { f32 x, y, z; } V3f;
 typedef struct { f32 a, b, c, d; } V4f;
 extern void (*type00_mov_tbl__66[])();
@@ -174,7 +175,19 @@ void type01_mov_00288360(PLW *wk) {
     ty01_ofst_sub(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls26", ty01_ofst_sub);
+extern u8 ty01_pos_tbl__110[];
+void ty01_ofst_sub(PLW *wk) {
+    PLW *temp_a3;
+
+    temp_a3 = wk->owner;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a3->pos_fx_x;
+    if (wk->dir != 0) {
+        wk->pos_x = wk->pos_x - (((s32 *)ty01_pos_tbl__110)[temp_a3->frm_02]);
+    } else {
+        wk->pos_x = wk->pos_x + (((s32 *)ty01_pos_tbl__110)[temp_a3->frm_02]);
+    }
+        wk->pos_y += ((s16 *)(ty01_pos_tbl__110 + 2))[temp_a3->frm_02 * 2];
+}
 
 extern void (*pls26_ty02_tbl__118[])();
 void type02_move_00288460();

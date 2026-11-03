@@ -442,3 +442,12 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | LoadBinReq | 0x0013C700 | matched | R139: union struct-view of load_w (lui-at) |
 | TrainingInit | 0x003435F0 | matched | R140: union struct-view of CS_Train_Work (lui-at) |
 | ScrollInit | 0x002C0D00 | matched | R140: union struct-view of scroll_work (lui-at) |
+| type04_mov_002AD270 | 0x002AD270 | matched | R135: hand-fixed small-diff draft |
+| pshl27_01_mov | 0x002B6500 | matched | R135: hand-fixed small-diff draft |
+| pshl10_01_int | 0x002A2EF0 | matched | R135: hand-fixed small-diff draft |
+| pshl11_00_int | 0x002A39C0 | matched | R135: hand-fixed small-diff draft |
+| pls19_mov50 | 0x0027FBA0 | matched | R135: hand-fixed small-diff draft |
+| ty01_ofst_sub | 0x002883C0 | matched | R135: hand-fixed small-diff draft |
+| st06_04_move | 0x002D0A60 | matched | R135: PLW->timer instead of M2C_FIELD |
+| st06_05_move | 0x002D0AD0 | matched | R135: PLW->timer instead of M2C_FIELD |
+| type02_mov_00289E10 | 0x00289E10 | matched | R135: ef_char_move(wk), += float |

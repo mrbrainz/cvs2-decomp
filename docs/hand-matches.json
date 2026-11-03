@@ -8681,6 +8681,186 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "type04_mov_002AD270@0x002AD270",
+   "function": "type04_mov_002AD270",
+   "address": "0x002AD270",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl1e",
+   "note": "R135: hand-fixed small-diff draft",
+   "evidence": [
+    "pshl1e"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl27_01_mov@0x002B6500",
+   "function": "pshl27_01_mov",
+   "address": "0x002B6500",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl27",
+   "note": "R135: hand-fixed small-diff draft",
+   "evidence": [
+    "pshl27"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl10_01_int@0x002A2EF0",
+   "function": "pshl10_01_int",
+   "address": "0x002A2EF0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl10",
+   "note": "R135: hand-fixed small-diff draft",
+   "evidence": [
+    "pshl10"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl11_00_int@0x002A39C0",
+   "function": "pshl11_00_int",
+   "address": "0x002A39C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl11",
+   "note": "R135: hand-fixed small-diff draft",
+   "evidence": [
+    "pshl11"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls19_mov50@0x0027FBA0",
+   "function": "pls19_mov50",
+   "address": "0x0027FBA0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls19",
+   "note": "R135: hand-fixed small-diff draft",
+   "evidence": [
+    "pls19"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "ty01_ofst_sub@0x002883C0",
+   "function": "ty01_ofst_sub",
+   "address": "0x002883C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls26",
+   "note": "R135: hand-fixed small-diff draft",
+   "evidence": [
+    "pls26"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "st06_04_move@0x002D0A60",
+   "function": "st06_04_move",
+   "address": "0x002D0A60",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "st06",
+   "note": "R135: PLW->timer instead of M2C_FIELD",
+   "evidence": [
+    "st06"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "st06_05_move@0x002D0AD0",
+   "function": "st06_05_move",
+   "address": "0x002D0AD0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "st06",
+   "note": "R135: PLW->timer instead of M2C_FIELD",
+   "evidence": [
+    "st06"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type02_mov_00289E10@0x00289E10",
+   "function": "type02_mov_00289E10",
+   "address": "0x00289E10",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls27",
+   "note": "R135: ef_char_move(wk), += float",
+   "evidence": [
+    "pls27"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

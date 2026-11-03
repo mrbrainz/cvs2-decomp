@@ -1143,7 +1143,31 @@ void pshl27_01_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_01_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_01_mov);
+s32 fptosi(f32);
+void pshl27_01_mov(PLW *wk);
+void pshl27_01_mov(PLW *wk) {
+    PLW *temp_a2;
+
+    temp_a2 = wk->owner;
+    if ((temp_a2->unk_004 == 1) && (temp_a2->unk_005 == 0) && (temp_a2->unk_006 == 7) && (temp_a2->frm_02 < 0) && ((u8) temp_a2->unk_190[2] == 0)) {
+        if (wk->timer == 0) {
+            wk->unk_000 = 1;
+            wk->unk_14C = 0;
+        }
+        wk->timer += 0x800;
+        *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a2->pos_fx_x;
+        if (temp_a2->dir != 0) {
+            wk->pos_fx_x += aaSin(wk->timer) * 0x70;
+            wk->pos_fx_y += fptosi((8.388608e6f * wk->unk_04C) + (f32) (aaSin(0x2000 - wk->timer) * 0x30));
+            return;
+        }
+        wk->pos_fx_x -= aaSin(wk->timer) * 0x70;
+        wk->pos_fx_y += fptosi((8.388608e6f * wk->unk_04C) + (f32) (aaSin(0x2000 - wk->timer) * 0x30));
+        return;
+    }
+    wk->unk_004 += 1;
+    wk->unk_002 = 0;
+}
 
 void pshl27_01_die(PLW *wk) {
     wk->unk_004 += 1;

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 void st06_00_move();
 
 extern void (*st06_wk_jmp_tbl__38[])();
@@ -62,9 +63,35 @@ INCLUDE_ASM("asm/nonmatchings/st06", st06_03_pull_sub);
 
 INCLUDE_ASM("asm/nonmatchings/st06", st06_03_move);
 
-INCLUDE_ASM("asm/nonmatchings/st06", st06_04_move);
+void st06_04_move(PLW *arg0);
+void st06_04_move(PLW *arg0) {
+    s16 temp_v1_2;
+    void *temp_v1;
 
-INCLUDE_ASM("asm/nonmatchings/st06", st06_05_move);
+    temp_v1 = M2C_FIELD(arg0, void **, 0x18);
+    *(V3f *)((u8 *)arg0 + 0x48) = *(V3f *)((u8 *)temp_v1 + 0x48);
+    temp_v1_2 = arg0->timer + 1;
+    arg0->timer = temp_v1_2;
+    if ((s16) temp_v1_2 >= 0x168) {
+        arg0->timer = (s16) (arg0->timer - 0x168);
+    }
+    M2C_FIELD(arg0, f32 *, 0x80) = (f32) (50.0f * (f32) arg0->timer);
+}
+
+void st06_05_move(PLW *arg0);
+void st06_05_move(PLW *arg0) {
+    s16 temp_v1_2;
+    void *temp_v1;
+
+    temp_v1 = M2C_FIELD(arg0, void **, 0x18);
+    *(V3f *)((u8 *)arg0 + 0x48) = *(V3f *)((u8 *)temp_v1 + 0x48);
+    temp_v1_2 = arg0->timer + 1;
+    arg0->timer = temp_v1_2;
+    if ((s16) temp_v1_2 >= 0x168) {
+        arg0->timer = (s16) (arg0->timer - 0x168);
+    }
+    M2C_FIELD(arg0, f32 *, 0x7C) = (f32) (50.0f * (f32) arg0->timer);
+}
 
 INCLUDE_ASM("asm/nonmatchings/st06", st06_06_move);
 

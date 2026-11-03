@@ -501,7 +501,29 @@ void pls19_mov5(PLW *wk) {
     pls19_mjmp_tbl5__300[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov50);
+void pls19_mov50(PLW *wk);
+void pls19_mov50(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if (screen_lr_ck(wk) == 0) {
+        wk->unk_004 = wk->unk_004 + 1;
+        goto block_6;
+    }
+    if (((temp_s0->unk_004 != 1) && (temp_s0->unk_005 != 1)) || ((s8) wk->frm_flags < 0)) {
+        wk->unk_004 = wk->unk_004 + 1;
+block_6:;
+    }
+    ef_char_move(wk);
+    if (wk->frm_03 == 1) {
+        wk->alpha = 0.5f;
+    } else {
+        wk->alpha = 0.75f;
+    }
+    if (wk->frm_03 != 2) {
+        *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    }
+}
 
 void pls19_int6(PLW *wk);
 void pls19_int6(PLW *wk) {

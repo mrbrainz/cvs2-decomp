@@ -230,7 +230,8 @@
     ],
     "title": "Hand-fix small-diff leftover drafts (3-10 diff lines)",
     "description": "Remaining drafts under try/hf/r133 with <=10 diff lines: pshl1e type04_mov_002AD270 (lbu vs lb on unk_08F), pshl25_07_int, pshl27_01_mov, pshl1e type02_mov_002ACC00, pls26 type07_int (reg alloc a0 vs a2), st06_04/05_move (addiu a1,a0,28 addressing), pshl2e_04_mov, plus the pls0d/pls19/pls2b/pls1d small diffs. Rescan by looping try/hf/r133/tc.py over drafts whose fn is still INCLUDE_ASM. Fix classes are in the R134 handoff in docs/HISTORY.md.",
-    "done_when": "Each draft matched byte-identical (full ninja gate) or recorded with its remaining diff."
+    "done_when": "Each draft matched byte-identical (full ninja gate) or recorded with its remaining diff.",
+    "note": "2026-11-03 partial: 9 matched (type04_mov_002AD270, pshl27_01_mov, pshl10_01_int, pshl11_00_int, pls19_mov50, ty01_ofst_sub, st06_04/05_move, pls27 type02_mov_00289E10). Open: pshl1e type02_mov_002ACC00 (tucmp MATCH needs return; but 1 branch byte differs in full build), pshl2e_04_mov and pshl19_04_mov (4-5 delay-slot lines, u8 field trick via M2C_FIELD(wk,u8*,0x8F) applied), pls26 type07_int (a0 vs a2). Fixes: M2C_FIELD u8 read for lbu, one-arg aaSin when a1 is live, s32 tables, PLW->timer for 0x1C, f32 += ."
    },
    {
     "id": "R136",

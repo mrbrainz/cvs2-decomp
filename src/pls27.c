@@ -140,7 +140,29 @@ void type02_int_00289CE0(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls27", type02_mov_00289E10);
+void type02_mov_00289E10(PLW *wk);
+void type02_mov_00289E10(PLW *wk) {
+    PLW *temp_a1;
+    PLW *temp_a2;
+    f32 temp_f1;
+    s32 temp_a1_2;
+
+    temp_a1 = wk->owner;
+    temp_a2 = temp_a1->shell;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a2->pos_fx_x;
+    wk->pos_y = temp_a1->ground_y;
+    temp_a1_2 = temp_a2->unk_022;
+    if ((temp_a1_2 == 6) && (temp_a2->frm_02 != 0)) {
+        ef_char_move(wk);
+        if ((wk->unk_04C <= 1.2f) && (wk->frm_03 == 0)) {
+            wk->unk_04C += 0.05f;
+        }
+    } else {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+        wk->timer = 0xA;
+    }
+}
 
 void type02_die();
 void type02_die(PLW *wk) {
