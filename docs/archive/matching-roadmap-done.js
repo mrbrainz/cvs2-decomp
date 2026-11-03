@@ -2346,5 +2346,22 @@
   "description": "m2c switch bodies use 'case N: call(); return;' with 'irregular' comments; the matched form was break-style (pl10/pl10_jatck_set). Add a variant that normalises switch tails and strips m2c comments, then rescores.",
   "done_when": "Variant with tests; rescore of pl10_jatck_set draft improves or matches without a model call.",
   "note": "2026-11-03: Done (switch part). switch_break now also rewrites return->break for tail-position switches nested in if/else (nothing runs after them); comments no longer hide loops/switches check. Verified through the three sibling matches above; pl10_jatck_set was already integrated. m2c comment stripping not needed for scoring and not added."
+ },
+ {
+  "id": "R131",
+  "order": 117,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "try/ladder/state.json",
+   "docs/hand-matches.json"
+  ],
+  "title": "Hand-fix the pls*/pshl* move-function family together",
+  "description": "Ladder targets pls2d, pls10, pls29, pls2f, pls1f, pls22, pls1b, pls0d, pls16 (scores 10 to 78) are structurally similar move/frame functions; one fix pattern (hoisted loads, pointer casts, struct typing) may carry across several.",
+  "done_when": "Each family target matched or noted with its remaining diff; shared patterns recorded in HISTORY.",
+  "note": "2026-11-03: Done. 41 matched (whole tree 5464 -> 5423): pls1e/2d/2e/11/22/29/2f/10/0d/1f/1b/06, pshl2f1, pshl0e. Root causes: m2c emitted s64 copies for f32 triples/quads (0x3C pos, 0x48 scale, 0x60 alpha block); fixed with V3f/V4f struct copies. Jump-table calls need (wk, temp_a1, temp_a2, temp_a3) not m2c arg order; Push_work(wk); s32 not s8 for passed temps. Left: pls10_fr_5_pos_set, pls11_fr_1_pos_set (68 diff), cs_151DB0/cs_menu_003 (5)."
  }
 ];
