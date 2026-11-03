@@ -11,6 +11,7 @@ void st05_00_move();
 extern void (*st05_wk_jmp_tbl__38[])();
 void st05_wk_move();
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 
 void st05_wk_move(void *arg0) {
     st05_wk_jmp_tbl__38[M2C_FIELD(arg0, s8 *, 0x20)]();
@@ -24,7 +25,35 @@ INCLUDE_ASM("asm/nonmatchings/st05", ship_se_req);
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_01_move);
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_02_move);
+void st05_02_move(PLW *wk);
+void st05_02_move(PLW *wk) {
+    s8 temp_a2;
+    PLW *temp_a3;
+
+    temp_a3 = wk->owner;
+    *(V3f *)((u8 *)wk + 0x30) = *(V3f *)((u8 *)temp_a3 + 0x30);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a3 + 0x48);
+    temp_a2 = wk->unk_004;
+    switch (temp_a2) {
+    case 0:
+        wk->unk_004 = temp_a2 + 1;
+        wk->unk_002 = 1;
+    case 1:
+        if (temp_a3->unk_004 >= 4) {
+            wk->unk_004 += 1;
+            if ((u8) wk->unk_021 != 0) {
+                wk->unk_002 = 0;
+                wk->unk_004 += 1;
+            }
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        Push_work(wk);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_03_move);
 

@@ -220,7 +220,32 @@ block_8:
     wk->unk_002 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_movea);
+extern void (*pls1b_jmp_tbla__160[])();
+void pls1b_movea(PLW *wk);
+void pls1b_movea(PLW *wk) {
+    PLW *temp_a3;
+    s32 temp_a2;
+    s8 temp_a1;
+    PLW *hp_opp;
+
+    temp_a3 = wk->owner;
+    temp_a1 = wk->unk_001;
+    hp_opp = temp_a3->opp;
+    if (temp_a1 != temp_a3->unk_001) {
+        pls1b_ers();
+        return;
+    }
+    wk->alpha = temp_a3->alpha;
+    wk->disp_flags = temp_a3->disp_flags;
+    temp_a2 = wk->disp_flags | 0x20;
+    wk->disp_flags = temp_a2;
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a3 + 0x48);
+    wk->unk_024 = 2;
+    wk->unk_08B = -1;
+    if ((u8) hp_opp->unk_1A3[1] == 0) {
+        pls1b_jmp_tbla__160[wk->unk_004](wk);
+    }
+}
 
 void pls1b_mova();
 void pls1b_mova(PLW *wk) {

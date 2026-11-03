@@ -506,3 +506,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | type00_move_0028B280 | 0x0028B280 | matched | R137: stale jump-table call args -> (wk), named fields |
 | type02_move_0028B900 | 0x0028B900 | matched | R137: stale jump-table call args -> (wk), named fields |
 | type03_mov | 0x0027DA50 | matched | R137: stale jump-table call args -> (wk), named fields |
+| st05_02_move | 0x002CDA60 | matched | R137: switch case order / break instead of return |
+| st02_08_move | 0x002CBFB0 | matched | R137: switch case order / break instead of return |
+| pls1b_movea | 0x00281250 | matched | R137: hp_opp load placement, K&R pls1b_ers() |

@@ -64,7 +64,52 @@ INCLUDE_ASM("asm/nonmatchings/st02", st02_06_move);
 
 INCLUDE_ASM("asm/nonmatchings/st02", st02_07_move);
 
-INCLUDE_ASM("asm/nonmatchings/st02", st02_08_move);
+extern u8 st02_08_timer[];
+void st02_08_move(PLW *wk);
+void st02_08_move(PLW *wk) {
+    s16 temp_a1;
+    s16 temp_v1;
+    s8 temp_a2_2;
+    PLW *temp_a2;
+
+    temp_a1 = wk->timer;
+    temp_a2 = wk->owner;
+    M2C_FIELD(wk, f32 *, 0x104) = (f32) (0.01f * (f32) temp_a1);
+    temp_v1 = wk->timer + 1;
+    wk->timer = temp_v1;
+    if ((s16) temp_v1 >= 0x64) {
+        wk->timer = 0;
+    }
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a2 + 0x48);
+    *(V3f *)((u8 *)wk + 0x7C) = *(V3f *)((u8 *)temp_a2 + 0x7C);
+    temp_a2_2 = wk->unk_004;
+    switch (temp_a2_2) {                            /* irregular */
+    case 0:
+        wk->unk_004 = temp_a2_2 + 1;
+        wk->unk_002 = 1;
+        wk->timer2 = (s16) ((s16 *)st02_08_timer)[wk->unk_023];
+        wk->unk_070 = 0.024f;
+        wk->unk_074 = (f32) (1.0f / (f32) wk->timer2);
+        wk->alpha = 1.0f;
+        wk->unk_078 = 0.0f;
+        /* fallthrough */
+    case 1:
+        wk->timer2 -= 1;
+        if (wk->timer2 <= 0) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+            break;
+        }
+        wk->unk_078 = (f32) (wk->unk_078 + wk->unk_070);
+        wk->unk_048 = (f32) (wk->unk_048 + wk->unk_078);
+        wk->unk_04C = wk->unk_04C + wk->unk_078;
+        wk->alpha = (f32) (wk->alpha - wk->unk_074);
+        break;
+    case 2:
+        Push_work(wk);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/st02", st02_09_move);
 

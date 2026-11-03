@@ -9961,6 +9961,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "st05_02_move@0x002CDA60",
+   "function": "st05_02_move",
+   "address": "0x002CDA60",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "st05",
+   "note": "R137: switch case order / break instead of return",
+   "evidence": [
+    "st05"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "st02_08_move@0x002CBFB0",
+   "function": "st02_08_move",
+   "address": "0x002CBFB0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "st02",
+   "note": "R137: switch case order / break instead of return",
+   "evidence": [
+    "st02"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls1b_movea@0x00281250",
+   "function": "pls1b_movea",
+   "address": "0x00281250",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls1b",
+   "note": "R137: hp_opp load placement, K&R pls1b_ers()",
+   "evidence": [
+    "pls1b"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
