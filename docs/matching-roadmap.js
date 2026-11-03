@@ -89,8 +89,30 @@
     "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs. 2026-10-29: Offline API adapter and paired harness ready. Explicit gpt-6.1-sol/low; no tools/history/CLI instructions; token-count-before-generation, Decimal reservations, output/call caps, cache-write-aware usage pricing, no retries, fail closed on unknown billing/model/tier. R18-compatible factory; production registry unchanged. Frozen try/r60_api_benchmark uses abise/sippu seeds at diff 19/21, up to 2 attempts/target/arm: <=4 API generations +4 count requests +4 CLI launches. Proposed $0.30 API allowance (worst-case generation reservation $0.26384), input<=10000/output<=4096. 110 relevant offline tests pass. No OPENAI_API_KEY configured; no network/model calls performed. Awaiting credentials and explicit bounded dollar/call approval; API invoice, integrated efficiency and live adoption remain unverified. 2026-10-29: PARKED by user: no separate API spend wanted. No API requests or charges occurred. Retain unused offline prototype; do not request credentials, launch the API comparison or resume API work unless user explicitly revisits this decision."
    },
    {
-    "id": "R69",
+    "id": "R61",
     "order": 67,
+    "phase": "P2",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "R58"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/matching-codex-benchmark.md",
+     "tools/match_codex_bench.py",
+     "tools/match_daemon.py",
+     "tools/match_request_bench.py",
+     "tools/test_match_codex_feedback.py"
+    ],
+    "title": "Minimal Codex profile: validate match yield with compiler feedback",
+    "description": "R58 reduced total input 61.71% and input excluding cache reads 34.65%, but both arms missed all three single-attempt targets without initial diff feedback. Prepare a frozen paired comparison with initial compiler diff and up to two feedback attempts per target, using the same explicitly pinned model/effort and seed inputs. Remove the ignored tools.view_image setting or replace it with a locally verified supported control; preserve read-only sandbox and rules. Record CLI-only latency separately from scoring. Propose a concrete target/call allowance before live calls; the six-launch R58 allowance is consumed. Keep production baseline until match-yield evidence supports adoption.",
+    "done_when": "Offline isolation/budget/retry tests pass; a separately approved bounded comparison reports actual cache/input/output, compiler scores, function match rates and timing, with effective model and integration limitations explicit. Document adopt/retain decision and keep any rollout opt-in unless separately authorized.",
+    "note": "2026-10-29: Follow-up from approved R58 pilot; no additional inference or integration authorized. 2026-10-29: Offline preparation ready, reusing R59 single-target feedback/scoring and R58 profile tooling. Corrected image-tool switch to locally verified features.view_image=false; JSON-consistent short solver. Production defaults unchanged; no API backend. ChatGPT CLI login verified; run rejects API-key environment variables and non-ChatGPT login. Frozen try/r61_profile_feedback: abise/sippu seeds 19/21, same gpt-6.1-sol/low and initial diff, up to 2 attempts/target/profile; proposed <=8 CLI launches with 180s timeout, scratch scoring only. Local renders baseline/minimal 78971/42380 JSON bytes, not tokens. 95 relevant tests pass; no inference calls. Awaiting separate bounded launch approval, live quality evidence and adoption decision."
+   },
+   {
+    "id": "R69",
+    "order": 68,
     "phase": "P2",
     "size": "S",
     "status": "Backlog",
@@ -109,10 +131,10 @@
    },
    {
     "id": "R79",
-    "order": 68,
+    "order": 79,
     "phase": "P6",
     "size": "S",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [
      "R78"
     ],
@@ -128,7 +150,7 @@
    },
    {
     "id": "R15",
-    "order": 79,
+    "order": 86,
     "phase": "P4",
     "size": "M",
     "status": "Backlog",
@@ -142,23 +164,6 @@
     "description": "After a few hundred attempts, route each failure class to the cheapest model that matches it.",
     "done_when": "Routing report from attempts.jsonl; router uses it.",
     "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
-   },
-   {
-    "id": "R99",
-    "order": 86,
-    "phase": "P2",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "include/fields/PLW.txt",
-     "tools/gen_struct.py"
-    ],
-    "title": "PLW 0x3C0-0x3D7 per-character scratch as a documented union",
-    "description": "0x3C8-0x3CD is used differently per character: pl05_sp30/sp70 and pl20_sp80 s32 at 0x3C8, pl0b appear/spe bytes at 0x3C8/0x3CA, pl0c_sp30/appear s16 at 0x3C8/0x3CA, pl2f_catch_rate/sp004 s32 at 0x3CC, pl1e nage_* bytes at 0x3CD, overlapping existing u8 unk_3C4/3C7/3C9 table indexes. Decide a representation (gen_struct support for a per-character union, or named overlay members per character family) that keeps every existing access type so codegen is unchanged, then add evidence per member.",
-    "done_when": "Representation chosen and documented; ninja byte-identical and coverage OK; retry-changed reported; any game MATCHes integrated.",
-    "note": "2026-10-30: split from R98."
    },
    {
     "id": "R123",
@@ -211,26 +216,21 @@
     "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
    },
    {
-    "id": "R61",
+    "id": "R99",
     "order": 115,
     "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "R58"
-    ],
+    "size": "M",
+    "status": "Backlog",
+    "depends": [],
     "row": "Matching / automatch",
     "read": [
-     "docs/matching-codex-benchmark.md",
-     "tools/match_codex_bench.py",
-     "tools/match_daemon.py",
-     "tools/match_request_bench.py",
-     "tools/test_match_codex_feedback.py"
+     "include/fields/PLW.txt",
+     "tools/gen_struct.py"
     ],
-    "title": "Minimal Codex profile: validate match yield with compiler feedback",
-    "description": "R58 reduced total input 61.71% and input excluding cache reads 34.65%, but both arms missed all three single-attempt targets without initial diff feedback. Prepare a frozen paired comparison with initial compiler diff and up to two feedback attempts per target, using the same explicitly pinned model/effort and seed inputs. Remove the ignored tools.view_image setting or replace it with a locally verified supported control; preserve read-only sandbox and rules. Record CLI-only latency separately from scoring. Propose a concrete target/call allowance before live calls; the six-launch R58 allowance is consumed. Keep production baseline until match-yield evidence supports adoption.",
-    "done_when": "Offline isolation/budget/retry tests pass; a separately approved bounded comparison reports actual cache/input/output, compiler scores, function match rates and timing, with effective model and integration limitations explicit. Document adopt/retain decision and keep any rollout opt-in unless separately authorized.",
-    "note": "2026-10-29: Follow-up from approved R58 pilot; no additional inference or integration authorized. 2026-10-29: Offline preparation ready, reusing R59 single-target feedback/scoring and R58 profile tooling. Corrected image-tool switch to locally verified features.view_image=false; JSON-consistent short solver. Production defaults unchanged; no API backend. ChatGPT CLI login verified; run rejects API-key environment variables and non-ChatGPT login. Frozen try/r61_profile_feedback: abise/sippu seeds 19/21, same gpt-6.1-sol/low and initial diff, up to 2 attempts/target/profile; proposed <=8 CLI launches with 180s timeout, scratch scoring only. Local renders baseline/minimal 78971/42380 JSON bytes, not tokens. 95 relevant tests pass; no inference calls. Awaiting separate bounded launch approval, live quality evidence and adoption decision."
+    "title": "PLW 0x3C0-0x3D7 per-character scratch as a documented union",
+    "description": "0x3C8-0x3CD is used differently per character: pl05_sp30/sp70 and pl20_sp80 s32 at 0x3C8, pl0b appear/spe bytes at 0x3C8/0x3CA, pl0c_sp30/appear s16 at 0x3C8/0x3CA, pl2f_catch_rate/sp004 s32 at 0x3CC, pl1e nage_* bytes at 0x3CD, overlapping existing u8 unk_3C4/3C7/3C9 table indexes. Decide a representation (gen_struct support for a per-character union, or named overlay members per character family) that keeps every existing access type so codegen is unchanged, then add evidence per member.",
+    "done_when": "Representation chosen and documented; ninja byte-identical and coverage OK; retry-changed reported; any game MATCHes integrated.",
+    "note": "2026-10-30: split from R98."
    }
   ],
   "completed_ids": [
