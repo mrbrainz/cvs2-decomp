@@ -2224,6 +2224,23 @@
   "note": "2026-11-03: Done. New tools/mwcc_guard.py: unresolved_names pre-check (project type used without a reaching #include, raw D_/jtbl_/lbl_ data symbols with no declaration; implicit function calls are NOT flagged because MWCC accepts them and 38% of src TUs rely on that); stuck_wibo/refuse_if_stuck names state-U wibo PIDs and refuses compiles (exit 2); run_bounded runs in its own session with SIGTERM then SIGKILL on the group. Wired into cmpfn (so repair scorer too) and tucmp (which previously left orphans on timeout). MWCC_PRECHECK=0 bypasses. test_mwcc_guard (fake compiler ignoring SIGTERM, ps fixtures) passes; 0 false positives over all 570 src TUs; 41 of 11,684 try/am drafts flagged. Live tucmp pl1b_jatck_set ran (42 diff lines) with no wibo left. Not wired into automatch's own compile paths or the ninja build."
  },
  {
+  "id": "R116",
+  "order": 108,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/automatch.py _apply_batch/cmd_apply",
+   "tools/match_ladder_integrate.py apply step"
+  ],
+  "title": "Integration: say why automatch apply rejected a draft",
+  "description": "When automatch apply keeps 0 of N, apply.log only prints '0/1 ok' and the dashboard shows 'Apply did not pass'. Report the reason per function: draft could not be spliced (_apply_one None), compile error (with the first compiler message), or full build not byte-identical (differing byte count and first function). Seen with dm/na_check (see D11).",
+  "done_when": "apply.log and the dashboard failure text name the reason for each rejected function; tests cover splice failure, compile failure and byte mismatch.",
+  "note": "2026-11-03: Done. automatch apply prints `fn: REJECTED reason` per rejected function: draft could not be spliced (_apply_one None), compile error (first error line of ninja), or build not byte-identical (differing byte count, first offset and containing function via nm; raw image vaddr = off + 0xFFF80, checked against the ELF). match_ladder_integrate.apply_reasons folds the reason into 'Apply did not pass: ...' (apply.log and dashboard failure text). Tests: ApplyReasons in test_automatch (splice, mismatch, compile text, _apply_batch with fakes) and ApplyReasonParsing in test_match_ladder_integrate. Not run through a real failing apply (no ninja failure induced)."
+ },
+ {
   "id": "R126",
   "order": 112,
   "phase": "P2",

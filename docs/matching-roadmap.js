@@ -161,23 +161,6 @@
     "note": "2026-10-30: split from R98."
    },
    {
-    "id": "R116",
-    "order": 108,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/automatch.py _apply_batch/cmd_apply",
-     "tools/match_ladder_integrate.py apply step"
-    ],
-    "title": "Integration: say why automatch apply rejected a draft",
-    "description": "When automatch apply keeps 0 of N, apply.log only prints '0/1 ok' and the dashboard shows 'Apply did not pass'. Report the reason per function: draft could not be spliced (_apply_one None), compile error (with the first compiler message), or full build not byte-identical (differing byte count and first function). Seen with dm/na_check (see D11).",
-    "done_when": "apply.log and the dashboard failure text name the reason for each rejected function; tests cover splice failure, compile failure and byte mismatch.",
-    "note": "2026-10-31: user requested ticket."
-   },
-   {
     "id": "R61",
     "order": 109,
     "phase": "P2",
@@ -300,6 +283,7 @@
    "R112",
    "R114",
    "R115",
+   "R116",
    "R117",
    "R118",
    "R119",

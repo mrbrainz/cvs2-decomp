@@ -561,6 +561,38 @@ class HoistArrayPtr(unittest.TestCase):
         self.assertIsNotNone(v.hoist_array_ptr(self.code))  # real PLW.txt type lookup
 
 
+class ApplyReasons(unittest.TestCase):
+    NM = "00100000 T a\n00100100 T b\n00100100 T b.NON_MATCHING\n00100200 T c\n"
+
+    def test_function_at_and_mismatch_text(self):
+        import automatch as am
+        self.assertEqual(am.function_at(0x180, self.NM), 'b')
+        out = "MISMATCH: sizes 0x1 vs 0x1, 12 differing bytes in the common 0x1\n  off 0x104: 00 != 01\n"
+        self.assertEqual(am.mismatch_reason(out, self.NM), "build not byte-identical: 12 differing bytes, first at 0x104 in a")
+
+    def test_compile_reason_takes_first_error(self):
+        import automatch as am
+        out = "[1/2] mwcc\nFAILED: build/x.o\n### mwccps2 Compiler:\n#   Error: illegal use of void\n"
+        self.assertEqual(am.compile_reason(out), "compile error: #   Error: illegal use of void")
+
+    def test_apply_batch_reports_each_rejection(self):
+        import io, contextlib
+        from unittest.mock import patch
+        import automatch as am
+        import tempfile, os
+        with tempfile.TemporaryDirectory() as d, patch.object(am, 'OUT', d):
+            for fn in ('f', 'g'):
+                open(f"{d}/{fn}.c", "w").write("void x(){}")
+            path = f"{d}/tu.c"
+            open(path, "w").write("orig")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf), patch.object(am, '_apply_one', side_effect=lambda src, tu, fn: None if fn == 'f' else "new"), \
+                    patch.object(am, '_build_status', return_value=(False, "build not byte-identical: 4 differing bytes")), patch.object(am, '_fn_tables', return_value=[]):
+                am._apply_batch(path, "orig", "tu", ['f', 'g'])
+            self.assertIn("f: REJECTED draft could not be spliced into the TU", buf.getvalue())
+            self.assertIn("g: REJECTED build not byte-identical: 4 differing bytes", buf.getvalue())
+
+
 class VariantRegistry(unittest.TestCase):
     # Legacy try_one order: ties keep the first candidate, so duplicates matter.
     names = ('default_last compound field_alias const_store_view drop_self_casts '

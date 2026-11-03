@@ -266,3 +266,15 @@ class LegacyRunTests(IntegrationFixture):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ApplyReasonParsing(unittest.TestCase):
+    def test_reads_rejected_lines_from_apply_log(self):
+        with tempfile.TemporaryDirectory() as folder:
+            log = Path(folder) / 'apply.log'
+            log.write_text("[1/1] tu 0/2 ok\nf: REJECTED draft could not be spliced into the TU\n"
+                           "g: REJECTED compile error: Error: bad\nh: REJECTED build not byte-identical: 4 differing bytes, first in k\n")
+            self.assertEqual(I.apply_reasons(log), {
+                'f': 'draft could not be spliced into the TU', 'g': 'compile error: Error: bad',
+                'h': 'build not byte-identical: 4 differing bytes, first in k'})
+            self.assertEqual(I.apply_reasons(Path(folder) / 'missing.log'), {})

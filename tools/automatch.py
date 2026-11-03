@@ -1260,12 +1260,55 @@ def _apply_one(s, tu, fn):
     return new
 
 
-def _build_ok():
+def function_at(offset, nm_text, base=0xFFF80):
+    """Name of the text symbol containing raw-image offset (vaddr = base + offset; .main is at file offset 0x80), from `nm -n` text."""
+    addr, name = base + offset, None
+    for line in nm_text.splitlines():
+        parts = line.split()
+        if len(parts) == 3 and parts[1] in "Tt" and not parts[2].endswith(".NON_MATCHING"):
+            if int(parts[0], 16) > addr:
+                break
+            name = parts[2]
+    return name
+
+
+def mismatch_reason(check_out, nm_text=""):
+    """'not byte-identical: N differing bytes, first in fn at 0xOFF' from tools/check.py output."""
+    m = re.search(r"MISMATCH: .*?, (\d+) differing bytes", check_out)
+    off = re.search(r"off (0x[0-9a-f]+):", check_out)
+    if not m:
+        return "build not byte-identical: " + (check_out.strip().splitlines() or ["no check output"])[0][:150]
+    where = ""
+    if off:
+        fn = function_at(int(off.group(1), 16), nm_text) if nm_text else None
+        where = f", first at {off.group(1)}" + (f" in {fn}" if fn else "")
+    return f"build not byte-identical: {m.group(1)} differing bytes{where}"
+
+
+def compile_reason(out):
+    """First compiler/linker error line of a failed ninja run."""
+    lines = [l.strip() for l in out.splitlines() if l.strip()]
+    for l in lines:
+        if re.search(r"\berror\b", l, re.I) and not l.startswith("FAILED"):
+            return "compile error: " + l[:200]
+    return "compile error: " + (lines[-1][:200] if lines else "ninja failed")
+
+
+def _build_status():
+    """(ok, reason): reason is None when ok, else why the full build was rejected."""
     r = sh("ninja")
     if r.returncode:
-        return False
+        return False, compile_reason(r.stdout + "\n" + r.stderr)
     # "no work to do" prints no check line: run the check itself
-    return "OK: byte-identical" in sh(f"{PY} -I tools/check.py build/SLUS_202.46 disc/SLUS_202.46").stdout
+    c = sh(f"{PY} -I tools/check.py build/SLUS_202.46 disc/SLUS_202.46")
+    if "OK: byte-identical" in c.stdout:
+        return True, None
+    nm = sh("mipsel-linux-gnu-nm -n build/SLUS_202.46.elf").stdout
+    return False, mismatch_reason(c.stdout, nm)
+
+
+def _build_ok():
+    return _build_status()[0]
 
 
 def _fn_tables(src, fn):
@@ -1309,14 +1352,16 @@ def _apply_batch(path, orig, tu, fns):
         n = _apply_one(new, tu, fn)
         if n:
             new, used, tables = n, used + [fn], tables + [(fn, x) for x in t]
+        else:
+            print(f"{fn}: REJECTED draft could not be spliced into the TU", flush=True)
     if not used:
         return orig, []
     m = re.search(r'INCLUDE_ASM\("asm/nonmatchings/([^"]+)"', orig)
     undo = _move_tables(m.group(1) if m else tu, tables)
-    ok = False
+    ok, why = False, None
     try:
         write_atomic(path, new)
-        ok = _build_ok()
+        ok, why = _build_status()
     finally:  # also on Ctrl-C / errors: never leave a half-applied TU or c_data.txt behind
         if not ok:
             write_atomic(path, orig)
@@ -1325,6 +1370,7 @@ def _apply_batch(path, orig, tu, fns):
     if ok:
         return new, used
     if len(used) == 1:
+        print(f"{used[0]}: REJECTED {why}", flush=True)
         return orig, []
     h = len(used) // 2
     src, ok1 = _apply_batch(path, orig, tu, used[:h])

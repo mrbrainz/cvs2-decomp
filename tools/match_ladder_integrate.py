@@ -21,6 +21,15 @@ DOCS = '| Docs | Operating manual |'
 COAUTHOR = 'Codex <noreply@openai.com>'
 
 
+def apply_reasons(log):
+    """{function: reason} from the `fn: REJECTED reason` lines automatch apply prints."""
+    try:
+        text = Path(log).read_text(errors='replace')
+    except OSError:
+        return {}
+    return {m.group(1): m.group(2).strip()[:300] for m in re.finditer(r'^(\w+): REJECTED (.+)$', text, re.M)}
+
+
 def command(root, args, log=None):
     result = subprocess.run(args, cwd=root, stdin=subprocess.DEVNULL,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -313,9 +322,12 @@ def integrate_once(root, paths):
             only.write_text('\n'.join(sorted(names)) + '\n')
             command(root, [sys.executable, 'tools/automatch.py', 'apply', '--only', str(only)], folder / 'apply.log')
             kept = [t for t in accepted if not unmatched(root, t)]
+            reasons = apply_reasons(folder / 'apply.log')
             for target in accepted:
                 if target not in kept:
-                    result['failed'][target] = 'Apply did not pass; see ' + str(folder / 'apply.log')
+                    why = reasons.get(target.split('/')[1])
+                    result['failed'][target] = ('Apply did not pass' + (f': {why}' if why else '')
+                                                + '; see ' + str(folder / 'apply.log'))
             if not kept:
                 restore(backups)
                 restore(scratch)
