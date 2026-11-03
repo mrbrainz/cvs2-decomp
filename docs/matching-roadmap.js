@@ -147,20 +147,23 @@
     "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
    },
    {
-    "id": "R125",
+    "id": "R133",
     "order": 113,
     "phase": "P2",
     "size": "M",
     "status": "Ready",
-    "depends": [],
+    "depends": [
+     "R131"
+    ],
     "row": "Matching / automatch",
     "read": [
-     "tools/match_bundle.py"
+     "try/hf/r131/v3b.py",
+     "try/hf/r131/tc.py"
     ],
-    "title": "Prompt compaction for oversized targets",
-    "description": "timer_dec_sub (10,669 chars) and pl2c_jatck_set (8,100) exceed the 8,000-char budget and are skipped without a model attempt.",
-    "done_when": "Hunk-only or windowed prompts make large near misses eligible within budget; tests cover the size gate and compaction.",
-    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
+    "title": "Apply the V3f/V4f struct-copy and jump-table-call fixes to non-pls ladder drafts",
+    "description": "R131 showed m2c lowers f32 triple/quad copies to s64 pairs and passes wrong args to jmp_tbl calls and Push_work. Drafts in efct*, bat*, ef*, darkness_eff*, daimon_pos_init etc. use the same s64 0x40/0x60/0x4C idiom but mostly fail to compile on prototype errors.",
+    "done_when": "v3b.py-style transform run over every try/am draft containing the idiom; compile errors fixed by hand; matched ones integrated; remaining listed.",
+    "note": "2026-11-03: proposed after R131."
    },
    {
     "id": "R69",
@@ -217,23 +220,20 @@
     "note": "2026-11-03: parked after repeated hand attempts."
    },
    {
-    "id": "R133",
+    "id": "R125",
     "order": 119,
     "phase": "P2",
     "size": "M",
     "status": "Ready",
-    "depends": [
-     "R131"
-    ],
+    "depends": [],
     "row": "Matching / automatch",
     "read": [
-     "try/hf/r131/v3b.py",
-     "try/hf/r131/tc.py"
+     "tools/match_bundle.py"
     ],
-    "title": "Apply the V3f/V4f struct-copy and jump-table-call fixes to non-pls ladder drafts",
-    "description": "R131 showed m2c lowers f32 triple/quad copies to s64 pairs and passes wrong args to jmp_tbl calls and Push_work. Drafts in efct*, bat*, ef*, darkness_eff*, daimon_pos_init etc. use the same s64 0x40/0x60/0x4C idiom but mostly fail to compile on prototype errors.",
-    "done_when": "v3b.py-style transform run over every try/am draft containing the idiom; compile errors fixed by hand; matched ones integrated; remaining listed.",
-    "note": "2026-11-03: proposed after R131."
+    "title": "Prompt compaction for oversized targets",
+    "description": "timer_dec_sub (10,669 chars) and pl2c_jatck_set (8,100) exceed the 8,000-char budget and are skipped without a model attempt.",
+    "done_when": "Hunk-only or windowed prompts make large near misses eligible within budget; tests cover the size gate and compaction.",
+    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
    }
   ],
   "completed_ids": [
