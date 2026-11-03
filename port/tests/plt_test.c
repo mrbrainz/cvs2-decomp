@@ -82,7 +82,7 @@ void port_test_plt(int *checks, int *fails) {
         for (k = 0; k < 6; k++) {
             PT_STATUS_COL e;
             u16 arg;
-            fixture(); b->unk_002 = 1; b->unk_025[0] = 3; M2C_FIELD(b, u8 *, 0x18A) = t[k].st18a;
+            fixture(); b->unk_002 = 1; b->unk_025 = 3; M2C_FIELD(b, u8 *, 0x18A) = t[k].st18a;
             calc_calls = set_calls = 0; last_set_type = -1;
             plt_move();
             e = status_col_tbl[t[k].col];
@@ -108,7 +108,7 @@ void port_test_plt(int *checks, int *fails) {
     M2C_FIELD(Sys, s8 *, 0x30) = 0;
 
     /* Dual-palette ids (0x2A ...) and pal > 7 sources. */
-    fixture(); a->unk_002 = 1; a->unk_001 = 0x2A; a->unk_025[0] = 8; M2C_FIELD(a, u8 *, 0x18A) = 2;
+    fixture(); a->unk_002 = 1; a->unk_001 = 0x2A; a->unk_025 = 8; M2C_FIELD(a, u8 *, 0x18A) = 2;
     for (i = 0; i < 32; i++) ((u8 *)Sys)[0x184 + i] = (u8)(0x40 + i);
     set_calls = 0; plt_move();
     {

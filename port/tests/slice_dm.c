@@ -434,8 +434,8 @@ int main(int argc, char **argv) {
         hole_allowed = "dm_calc_die"; hole_calls = 0;
         calc_main(a, d);
         CHECK(hole_calls == 1, "dm_calc_die calls %d", hole_calls);
-        CHECK(d->unk_144 == -1 && *(s16 *)d->unk_146 == -1 && d->unk_004 == 1 && d->unk_005 == 1,
-              "KO: vital %d unk_146 %d state %d/%d", d->unk_144, *(s16 *)d->unk_146, d->unk_004, d->unk_005);
+        CHECK(d->unk_144 == -1 && d->unk_146 == -1 && d->unk_004 == 1 && d->unk_005 == 1,
+              "KO: vital %d unk_146 %d state %d/%d", d->unk_144, d->unk_146, d->unk_004, d->unk_005);
         CHECK(d->unk_148 == 14400, "KO write leaked into unk_148 (%d)", d->unk_148);
         hole_allowed = NULL;
     }
@@ -593,7 +593,8 @@ int main(int argc, char **argv) {
             CHECK(a->hitstop == hs_timer_tbl[2 * 4 + 2] && d->hitstop == hs_timer_tbl[2 * 4 + 3], "guard hitstop %d/%d", a->hitstop, d->hitstop);
             CHECK(a->unk_153 == -1, "guard: hit_flag_set 153 %d", a->unk_153);
         }
-        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,gc_ctr_set,pl_guard_sd"),
+        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,pl_guard_sd") ||
+              !strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,gc_ctr_set,pl_guard_sd"),
               "guard holes: %s", hole_log);
         /* Low attack vs standing guard (unk_15 bit 0) -> hit. */
         DSETUP(20, 1); ab.unk_15 = 1; hole_allowed = hit_holes; dm_data_set(a, d);

@@ -15,10 +15,9 @@ Study decomp of **Capcom vs. SNK 2 (PS2, SLUS-20246)** from the user's disc. Aim
 ## Status (≤5 lines; update each session)
 - Match: byte-identical build; game code **7,855 of 11,414 matched (68.82%, 3,559 INCLUDE_ASM)**; whole tree **5,630 INCLUDE_ASM**. Library classification follows candidates.LIB (network/SDK/CRI kept asm); `python3 tools/match_progress.py`. Hand matches docs/hand-matches.json; bulk tools/automatch.py; bounded runs docs/parallel-matching.md.
 - RE: D07 natural intro exit traced (Ryu 0x1C2BCC, training 0x2726D4; harness follow-up pending); super freeze = W+0x1A4 (50 calls), W+0x141 throw/shell invuln, opp+0x14D P1 hitstop; executed traces s74–s84 (docs/mechanics.md, HISTORY). Frame data: `tools/framedata.py export --json` (2,804 moves).
-- Port: static recomp GS DMA routed to host window & PNG export (P03); 12,815 bodies, title frame verified; slice 10,312/10,312.
+- Port: static recomp GS DMA routed to host window & PNG export (P03); 12,815 bodies, title frame verified; slice 10,312/10,312 (Hitck_move real in scheduler copy, P09).
 - Port 3D: dequeue 0x123CEC→0x123CF0 verified (s83c); insertion semantics UNVERIFIED (FLIB).
-- Roadmap: docs/matching-roadmap.js (board: docs/backlogs.html); R01–R06 done (attempt log, classifier, value seed, bundle, C-only loop, Claude backend); R07 Codex, R08 daemon `run` (first auto match d5d5691), R25 twins, R16 stop conditions done; R20 batching done; R09 tier 0 done (hit 0/10 on dry run); R65/R77 twin sweep complete: 80/85 integrated, 5 library exclusions; R10 opt-in cheap tier + report done (s90; pilot declined); R11 strong/parking, R12 lessons, R13 backend pool done offline (s90b); R14 opt-in serial cross-vendor retry done offline (s90c); R15 router built offline (s92; tools/match_route.py, run --learned-routes), awaits approved multi-model attempt data; R18 OpenAI per-call dispatch cap done offline (s90e; unknown Codex costs block capped calls); R19 automatic run handoff done offline (s90f; HISTORY append requires claimed Docs owner); R22 MCP server done (s90g implementation; s90h isolated real Claude/Codex CLI acceptance passed with fake scorer; R23 setup done offline (s90i; preview/default, explicit --apply; no persistent registration installed)); R17 Claude 5-hour gate done offline (s91; run --usage-cmd, usage source UNVERIFIED). R21 opt-in family prompt context + comparison report done (s90j/s90k); approved seeded real-model/compiler benchmark compared tokens/match, no production integration.
-- Last updated 2026-11-03 (Auto-match integrated +50, 5570 -> 5520 INCLUDE_ASM; byte-identical and coverage passed; see HISTORY).
+- Last updated 2026-11-03 (P09 done: Hitck_move real in native slice; slicetest 10,312/10,312 OK; see HISTORY).
 
 ## Next (to-dos live in backlogs, not here)
 Open docs/backlogs.html (tabs) or read the data files directly. Pick the lowest-order `Ready` item whose depends are Done and whose `row` is free; read only its `read` refs; on finish set status Done + dated `note`, then run `node tools/backlog.mjs sync`.
@@ -50,7 +49,7 @@ Active files contain only unfinished work plus compact `completed_ids` for depen
 | Port | Render/draw | port/shims/host_{draw,render,tex,ss}.c | – | free |
 | Port | 3D | port/shims/host_{clay,motion}.c, port/tests/test_host_clay.c | – | free |
 | Port | Audio | port/shims/host_snd.c, port/tests/test_host_snd.c | – | free |
-| Port | Game slice / build | port/game/, port/tools/, port/Makefile | gemini/p09 2026-11-03 | claimed |
+| Port | Game slice / build | port/game/, port/tools/, port/Makefile | – | free |
 | Port | Static recomp | port/recomp/, tools/recomp_*.py, tools/find_files.py, tools/test_find_files.py | – | free |
 | Data | Asset tools | tools/{melt,tex,snd,clay,ss,em_dump,vudis,ee_interp,afs,pine,pcsx2dbg}.py, tools/test_assets.py, tools/pcsx2-debugserver/, docs/assets.md | – | free |
 

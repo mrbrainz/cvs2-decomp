@@ -239,8 +239,8 @@ void port_test_serifu_real(int *checks, int *fails) {
         expected_n = a ? 3 : 1;
         ok = !bad && n >= expected_n && !memcmp(events + n - expected_n, open_tail, expected_n*sizeof(int));
         if (c == 2) ok = ok && n == 5 + expected_n - 1 && !memcmp(events, sys_trace, sizeof(sys_trace));
-        else ok = ok && n == (b ? 9 : 14) + expected_n - 1; /* no OSHI/CHECK events: both real */
-        for (chain = 0; chain < n; ++chain) ok = ok && events[chain] != FOG && events[chain] != PLT;
+        else ok = ok && n == (b ? 9 : 13) + expected_n - 1; /* no OSHI/CHECK/HIT events: real */
+        for (chain = 0; chain < n; ++chain) ok = ok && events[chain] != FOG && events[chain] != PLT && events[chain] != HIT;
         verify(ok && player_work[0].unk_1A3[1] == b && player_work[1].unk_1A3[1] == 0, "scheduler with real fog_move/plt_move/SerifuMove: order, no fog writes", scenario, checks, fails);
         if (c == 2) {
             verify(cn == 0, "Sys-gated tick skips real oshi_move and check", scenario, checks, fails);

@@ -47,5 +47,21 @@
   "title": "Route recomp GS DMA to host render + window",
   "description": "flFlip 0x1358F0 / flPS2DmaSend output is stubbed (headless). Decide guest DMA drain vs host override (open since s79r), feed the tested host_draw/host_render shims, open a window.",
   "done_when": "Title screen frame visible in a host window and saved as a PNG for comparison with PCSX2."
+ },
+ {
+  "id": "P09",
+  "order": 9,
+  "phase": "Q5",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/READINESS.md section 6 s66r"
+  ],
+  "title": "Next real game_move_sub callee",
+  "description": "camera_move, Hitck_move, and stage_set_move are matched in src/. Integrate next candidate into the scheduler copy (66q pattern).",
+  "done_when": "One more callee real in game_move_sub_serifu_real, slicetest passing.",
+  "note": "2026-11-03: Hitck_move real in game_move_sub_serifu_real, slicetest 10,312/10,312."
  }
 ];

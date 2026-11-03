@@ -134,21 +134,6 @@
     "done_when": "Diff tool + first report at a fight frame."
    },
    {
-    "id": "P09",
-    "order": 9,
-    "phase": "Q5",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/READINESS.md section 6 s66r"
-    ],
-    "title": "Next real game_move_sub callee",
-    "description": "camera_move, Hitck_move, and stage_set_move are matched in src/. Integrate next candidate into the scheduler copy (66q pattern).",
-    "done_when": "One more callee real in game_move_sub_serifu_real, slicetest passing."
-   },
-   {
     "id": "P10",
     "order": 10,
     "phase": "Q5",
@@ -396,7 +381,8 @@
   "completed_ids": [
    "P01",
    "P02",
-   "P03"
+   "P03",
+   "P09"
   ]
  },
  "archive": "archive/port-backlog-done.js"
