@@ -8481,6 +8481,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "raw_kouho@0x003556F0",
+   "function": "raw_kouho",
+   "address": "0x003556F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "kh",
+   "note": "Haiku pilot via match_daemon (claude-haiku)",
+   "evidence": [
+    "kh"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "daemon tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

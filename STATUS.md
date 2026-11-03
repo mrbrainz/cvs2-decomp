@@ -432,3 +432,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | type02_int_002B7C30 | 0x002B7C30 | matched | R131: f32 struct copy (V3f/V4f) |
 | type03_int_002B7EB0 | 0x002B7EB0 | matched | R131: f32 struct copy (V3f/V4f) |
 | pshl2e_00_int | 0x002BA860 | matched | R131: f32 struct copy (V3f/V4f) |
+| raw_kouho | 0x003556F0 | matched | Haiku pilot via match_daemon (claude-haiku) |

@@ -38,10 +38,24 @@ INCLUDE_ASM("asm/nonmatchings/kh", create_kouho);
 
 INCLUDE_ASM("asm/nonmatchings/kh", kstrncpy);
 
-INCLUDE_ASM("asm/nonmatchings/kh", raw_kouho);
+s32 create_kouho(M2C_UNK *, M2C_UNK, s32, M2C_UNK *, M2C_UNK *);
+M2C_UNK trans_roman(void *, s32, s32, s32);
+extern u8 wdsbuf[];
+s32 raw_kouho(s32 arg0, s32 arg1, s32 arg2);
+s32 raw_kouho(s32 arg0, s32 arg1, s32 arg2) {
+    M2C_UNK sp38;
+    M2C_UNK sp3C;
+    void *buf = wdsbuf;
+
+    M2C_FIELD(buf, u16 *, 0) = 0xFFFF;
+    M2C_FIELD(buf, s16 *, 2) = 0;
+    M2C_FIELD(buf, s8 *, 4) = 0;
+    trans_roman((u8 *)buf + 5, arg0, arg1, arg2);
+    return create_kouho((void *)buf, 0, arg1, &sp38, &sp3C);
+}
 
 M2C_UNK free_khmemlist(s32);
-s32 raw_kouho(s32, s32, s32);
+s32 raw_kouho(s32 arg0, s32 arg1, s32 arg2);
 extern s32 cur_len;
 extern s32 cur_pos;
 extern u8 hchar[];
