@@ -8541,6 +8541,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "rs_sel_main@0x001B6230",
+   "function": "rs_sel_main",
+   "address": "0x001B6230",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl_1B4C80",
+   "note": "R132: block-scope extern struct view of SelectWork (forces lui at per access)",
+   "evidence": [
+    "pl_1B4C80"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

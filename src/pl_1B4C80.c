@@ -34,7 +34,22 @@ INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_wait);
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", rs_sel_init);
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", rs_sel_main);
+typedef struct { u8 b0; u8 p1[9]; u16 h0A; s16 h0C; u8 p2[0xA]; s8 b18; } SelW;
+extern u8 draw_dm00[];
+void rs_sel_main(PLW *wk);
+void rs_sel_main(PLW *wk) {
+    extern SelW SelectWork;
+    if (SelectWork.b18 != 0x30) {
+        ratio_select();
+    } else {
+        SelectWork.b0 += 1;
+        SelectWork.h0C = 0x28;
+        Sys->unk_000[0x2E] = 1;
+    }
+    Work_move(5);
+    SelectWork.h0A += 1;
+    GameTransSet((s32 *)draw_dm00);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", rs_sel_end);
 

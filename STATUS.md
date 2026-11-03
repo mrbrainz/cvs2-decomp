@@ -435,3 +435,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | raw_kouho | 0x003556F0 | matched | Haiku pilot via match_daemon (claude-haiku) |
 | pl1a_spc5 | 0x0021FD50 | matched | Haiku pilot via match_daemon (claude-haiku) |
 | pl29_sp64 | 0x0024E4D0 | matched | Haiku pilot via match_daemon (claude-haiku) |
+| rs_sel_main | 0x001B6230 | matched | R132: block-scope extern struct view of SelectWork (forces lui at per access) |
