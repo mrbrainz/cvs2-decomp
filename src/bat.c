@@ -166,7 +166,20 @@ void bat_700(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_700_init);
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_700_move);
+s32 fptosi(f32);
+void bat_700_move(PLW *wk);
+void bat_700_move(PLW *wk) {
+    PLW *temp_s1;
+    s16 *p;
+
+    temp_s1 = wk->owner;
+    p = (s16 *)((u8 *)wk + 0xC0);
+    wk->dir = temp_s1->dir;
+    wk->pos_x = temp_s1->pos_x + fptosi((f32) p[1] * wk->unk_048);
+    wk->pos_y = temp_s1->pos_y + fptosi((f32) p[2] * wk->unk_04C);
+    ef_char_move(wk);
+    bat_prio_set(wk);
+}
 
 extern void (*bat_800_jp__223[])();
 void bat_800();
@@ -213,7 +226,6 @@ void bat_b00(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_b00_init);
 
-s32 fptosi(f32);
 void bat_b00_move(void *arg0);
 void bat_b00_move(void *arg0) {
     struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;

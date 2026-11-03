@@ -1204,7 +1204,24 @@ void pl2a_sp64(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_sp65);
+void pl2a_sp65(PLW *wk);
+void pl2a_sp65(PLW *wk) {
+    PLW *temp_s0 = wk->opp;
+
+    pl_char_move(wk);
+    if (--wk->timer == 0) {
+        wk->step++;
+        wk->opp->unk_189[1] = 0;
+        wk->unk_189[1] = 0;
+        if (wk->timer2 != 0) {
+            pl_char_set(wk, 2, 0x3D);
+        } else {
+            pl_char_set(wk, 2, 0x3B);
+        }
+        sdStreamFadeInN(0x1E);
+        hibiki_mp_off(temp_s0);
+    }
+}
 
 void pl2a_sp66();
 void pl2a_sp66(PLW *wk) {

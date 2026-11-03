@@ -37,7 +37,24 @@ void st06_01_pull_sub(s32 arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st06", st06_01_move);
+f32 stg_tblmove_calc(void *, s32, s32, s32);
+extern u8 st06_s001_ang[];
+void st06_01_move(u8 *work);
+void st06_01_move(u8 *work) {
+    if (*(s8 *)(work + 4) == 0) {
+        *(s8 *)(work + 4) += 1;
+        *(s32 *)(work + 0x28) = 5;
+        st06_01_pull_sub((s32) work, 0);
+        st06_01_pull_sub((s32) work, 1);
+        st06_01_pull_sub((s32) work, 2);
+    }
+
+    if ((s16)(++*(s16 *)(work + 0x1C)) >= 0xA80) {
+        *(s16 *)(work + 0x1C) = 0;
+    }
+
+    *(f32 *)(work + 0x80) = stg_tblmove_calc(st06_s001_ang, 0xA80, *(s16 *)(work + 0x1C), 0x40);
+}
 
 INCLUDE_ASM("asm/nonmatchings/st06", st06_02_move);
 

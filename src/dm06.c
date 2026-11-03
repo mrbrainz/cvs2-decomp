@@ -247,7 +247,58 @@ void dm06_id0d_init(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0d_move);
+f32 flCos(f32);
+f32 flSin(f32, s8);
+void dm06_id0d_move(PLW *wk);
+void dm06_id0d_move(PLW *wk) {
+    s16 temp_v1;
+    s16 temp_v1_2;
+    s8 temp_a0;
+
+    temp_a0 = wk->unk_005;
+    switch (temp_a0) {                              /* irregular */
+    case 0:
+        M2C_FIELD(wk, f32 *, 0x100) = M2C_FIELD(wk, f32 *, 0x54) * (16.0f * flSin((3.1415927f * (f32) wk->timer2) / 180.0f, temp_a0));
+        M2C_FIELD(wk, f32 *, 0x104) = M2C_FIELD(wk, f32 *, 0x58) * (16.0f * flCos((3.1415927f * (f32) wk->timer2) / 180.0f));
+        wk->timer2 += 0x200;
+        temp_v1 = wk->timer - 1;
+        wk->timer = temp_v1;
+        if ((s16) temp_v1 < 0) {
+            wk->unk_002 = 0;
+            wk->unk_005 += 1;
+            wk->timer = 0x10;
+            break;
+        }
+        break;
+    case 1:
+        if (M2C_FIELD(Sys, s16 *, 0xE) >= 0x134) {
+            wk->unk_005 = temp_a0 + 1;
+        case 2:
+            M2C_FIELD(wk, f32 *, 0x100) = M2C_FIELD(wk, f32 *, 0x54) * (16.0f * flSin((3.1415927f * (f32) wk->timer2) / 180.0f, temp_a0));
+            M2C_FIELD(wk, f32 *, 0x104) = M2C_FIELD(wk, f32 *, 0x58) * (16.0f * flCos((3.1415927f * (f32) wk->timer2) / 180.0f));
+            wk->timer2 += 0x200;
+            if (!(Rnd() & 3)) {
+                wk->unk_002 = 1;
+            } else {
+                wk->unk_002 = 0;
+            }
+            temp_v1_2 = wk->timer - 1;
+            wk->timer = temp_v1_2;
+            if ((s16) temp_v1_2 < 0) {
+                wk->unk_005 += 1;
+                wk->timer = 0;
+                wk->unk_002 = 1;
+                break;
+            }
+        }
+        break;
+    case 3:
+        M2C_FIELD(wk, f32 *, 0x100) = M2C_FIELD(wk, f32 *, 0x54) * (16.0f * flSin((3.1415927f * (f32) wk->timer2) / 180.0f, temp_a0));
+        M2C_FIELD(wk, f32 *, 0x104) = M2C_FIELD(wk, f32 *, 0x58) * (16.0f * flCos((3.1415927f * (f32) wk->timer2) / 180.0f));
+        wk->timer2 += 0x200;
+        break;
+    }
+}
 
 extern void (*dm06_id0e_jmp__536[2])();
 void dm06_id0e();

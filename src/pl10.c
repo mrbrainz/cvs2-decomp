@@ -366,7 +366,7 @@ void pl10_jatck00(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/pl10", pl10_jatck_set);
 
 s32 cmd_aragemi_ck(s32);
-s32 cmd_aratuika_ck(s32);
+s32 cmd_aratuika_ck(s32 arg0);
 s32 cmd_dokutuika_ck(s32);
 s32 cmd_gc10_ck();
 s32 cmd_kai_ck(s32 arg0);
@@ -551,7 +551,27 @@ s32 cmd_kai_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl10", cmd_aratuika_ck);
+s32 cmd_aratuika_ck(s32 arg0) {
+    s8 *flag;
+    s8 *w1;
+    s8 *w2;
+
+    flag = (s8 *)(arg0 + 0x3C0);
+    w1 = (s8 *)(arg0 + 0x2D8);
+    w2 = (s8 *)(arg0 + 0x338);
+    if ((M2C_FIELD(arg0, s8 *, 4) == 1) && (M2C_FIELD(arg0, s8 *, 5) == 0) && (M2C_FIELD(arg0, s8 *, 6) == 7) && (flag[0] == 0) && (((u8 *)flag)[1] == 0) && (M2C_FIELD(arg0, u16 *, 0x200) == 3)) {
+        w1[4] = 1;
+        w2[4] = 1;
+        if (cmd_236p_check(arg0, w1) == 1) {
+            flag[0] = 1;
+            pl_sp_punch(arg0, w1);
+        } else if (cmd_63214p_check(arg0, w2) == 1) {
+            flag[0] = -1;
+            pl_sp_punch(arg0, w2);
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl10", cmd_dokutuika_ck);
 
@@ -847,7 +867,56 @@ void pl10_sp31(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp32);
+void pl10_sp32(PLW *arg0);
+void pl10_sp32(PLW *arg0) {
+    struct { s8 p[0x1]; u8 v; } *fa_temp_s0_1;
+    s8 temp_a0_2;
+    u16 temp_a0;
+
+    fa_temp_s0_1 = (void *)((u8 *)arg0 + 0x3C0);
+
+    if ((s8) arg0->frm_flags < 0) {
+        pl_to_normal();
+        return;
+    }
+    pl_char_move(arg0);
+    pl_at_mv_x(arg0);
+    temp_a0 = arg0->lever_trg;
+    if ((temp_a0 & 0x770) && (fa_temp_s0_1->p[0] == 0)) {
+        if (temp_a0 & 0x700) {
+            fa_temp_s0_1->p[0] = 1;
+        } else {
+            fa_temp_s0_1->p[0] = -1;
+        }
+    }
+    if ((arg0->frm_03 != 0) && (fa_temp_s0_1->v == 1)) {
+        temp_a0_2 = fa_temp_s0_1->p[0];
+        switch (temp_a0_2) {
+        case 1:
+            arg0->step = 3;
+            fa_temp_s0_1->p[0] = 0;
+            fa_temp_s0_1->v += 1;
+            pl_char_set(arg0, 2, arg0->unk_142 + 0x13);
+            if (arg0->dir == 0) {
+                arg0->pos_x -= 0x1D;
+                return;
+            }
+            arg0->pos_x += 0x1D;
+            return;
+        case -1:
+            arg0->step = 5;
+            fa_temp_s0_1->p[0] = 0;
+            fa_temp_s0_1->v += 1;
+            arg0->vel_x = -0x6C000;
+            arg0->acc_x = 0;
+            if (arg0->dir != 0) {
+                arg0->vel_x = -arg0->vel_x;
+            }
+            pl_char_set(arg0, 2, arg0->unk_142 + 0x16);
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp33);
 

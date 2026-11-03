@@ -40,7 +40,45 @@ void pshl03_00_die(PLW *wk) {
     pshl03_00_die_tbl__122[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl03", pshl03_00_die0);
+void pshl03_00_die0(PLW *wk);
+void pshl03_00_die0(PLW *wk) {
+    u8 *temp_s0;
+    PLW *temp_s1;
+    PLW *temp_a1;
+    u8 *temp_a2;
+
+    temp_s1 = wk->owner;
+    temp_a1 = temp_s1->opp;
+    wk->unk_005 += 1;
+    if (wk->unk_14F[2] != 0) {
+        temp_a1->unk_1D6 -= 1;
+        if (temp_a1->shell == wk) {
+            temp_a1->shell = 0;
+        }
+    } else {
+        temp_s1->unk_1D6 -= 1;
+        temp_s1->shell = 0;
+    }
+    temp_a2 = temp_s1->cd->anim;
+    temp_s0 = &temp_a2[M2C_FIELD(temp_a2, s32 *, 8)];
+    if (wk->unk_020 == 1) {
+        wk->unk_000 = 1;
+        wk->unk_004 = 1;
+        wk->unk_005 = 0;
+        wk->unk_006 = 0;
+        wk->step = 0;
+        wk->unk_020 = 2;
+        M2C_FIELD(wk, s16 *, 0x146) = 0;
+        wk->unk_144 = 0;
+        pshl_tbl_set2((s32) wk, 0);
+        shell_char_set(wk, temp_s0, wk->unk_142 + 7);
+        temp_s1->unk_1D6 += 1;
+        temp_s1->shell = wk;
+    }
+    if (wk->unk_020 == 0) {
+        shell_char_set(wk, temp_s0, 6);
+    }
+}
 
 M2C_UNK shell_char_move();
 void pshl03_00_die1();

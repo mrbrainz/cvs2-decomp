@@ -12,7 +12,17 @@ void pl_spcom_ef(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/set04", pl_spcom_ef2);
 
-INCLUDE_ASM("asm/nonmatchings/set04", pl_oricom_ef);
+void ef_comn_set(s32, s32, s32, s32, s32);
+void pl_oricom_vc(PLW *);
+void pl_oricom_sd(PLW *);
+void pl_oricom_ef(PLW *arg0, s32 arg1, s32 arg2);
+void pl_oricom_ef(PLW *arg0, s32 arg1, s32 arg2) {
+    ef_comn_set((s32)arg0, arg1, arg2, 5, 0);
+    ef_comn_set((s32)arg0, arg1, arg2, 6, 0);
+    ef_comn_set((s32)arg0, arg1, arg2, 7, 0);
+    pl_oricom_vc(arg0);
+    pl_oricom_sd(arg0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/set04", ef_comn_set);
 

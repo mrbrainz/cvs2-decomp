@@ -6,7 +6,7 @@ void type01_move_00289AB0();
 void pls27_ers();
 void pls27_die();
 
-void pls27_move();
+void pls27_move(PLW *wk);
 s32 pls27_set();
 s32 pls27_set(PLW *arg0, s32 arg1, s32 arg2) {
     PLW *temp_v0;
@@ -25,7 +25,23 @@ s32 pls27_set(PLW *arg0, s32 arg1, s32 arg2) {
     return (s32) temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls27", pls27_move);
+extern void (*pls27_jmp_tbl__44[])();
+void pls27_move(PLW *wk) {
+    PLW *temp_a2;
+    PLW *temp_a3;
+    s8 temp_a1;
+
+    temp_a2 = wk->owner;
+    temp_a1 = wk->unk_001;
+    temp_a3 = temp_a2->opp;
+    if ((temp_a1 != temp_a2->unk_001) || ((u8) temp_a2->unk_190[2] != 0)) {
+        Push_work(wk);
+        return;
+    }
+    if ((u8) temp_a3->unk_1A3[1] == 0) {
+        pls27_jmp_tbl__44[wk->unk_020](wk);
+    }
+}
 
 void type01_move_00289AB0(PLW *wk) {
     pls27_ty01_tbl__54[wk->unk_004]();

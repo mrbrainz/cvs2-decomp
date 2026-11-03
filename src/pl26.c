@@ -348,19 +348,48 @@ s32 cmd_gc26_ck();
 s32 cmd_provoke_ck_00244860(s32);
 s32 cmd_reflect_ck(s32 arg0);
 s32 cmd_sp_arrow_ck(s32);
-s32 cmd_sp_bit_ck();
+s32 cmd_sp_bit_ck(PLW *arg0);
 s32 cmd_sp_shoot_ck(s32);
 s32 cmd_sword_ck(s32);
 s32 cmd_teleport_ck(s32 arg0);
 s32 cmd_through_ck(s32 arg0);
 void pl26_special_ck();
 void pl26_special_ck(s32 arg0) {
-    if ((cmd_sp_bit_ck() == 0) && (cmd_sp_arrow_ck(arg0) == 0) && (cmd_sp_shoot_ck(arg0) == 0) && (cmd_sword_ck(arg0) == 0) && (cmd_teleport_ck(arg0) == 0) && (cmd_reflect_ck(arg0) == 0) && (cmd_ball_ck(arg0) == 0) && (cmd_through_ck(arg0) == 0) && (cmd_arrow_ck(arg0) == 0) && (cmd_provoke_ck_00244860(arg0) == 0)) {
+    if ((cmd_sp_bit_ck((PLW *) arg0) == 0) && (cmd_sp_arrow_ck(arg0) == 0) && (cmd_sp_shoot_ck(arg0) == 0) && (cmd_sword_ck(arg0) == 0) && (cmd_teleport_ck(arg0) == 0) && (cmd_reflect_ck(arg0) == 0) && (cmd_ball_ck(arg0) == 0) && (cmd_through_ck(arg0) == 0) && (cmd_arrow_ck(arg0) == 0) && (cmd_provoke_ck_00244860(arg0) == 0)) {
         cmd_gc26_ck(arg0);
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl26", cmd_sp_bit_ck);
+s32 cmd_sp_bit_ck(PLW *arg0) {
+    s8 *temp_s1;
+
+    temp_s1 = (void *) ((u8 *)arg0 + 0x2F0);
+    if (cmd_6321463214p_check(arg0, temp_s1) == 1) {
+        if (super_ck(arg0) == 1) {
+            if (arg0->unk_157 == 0) {
+                if (super_ok_ck(arg0) == 1) {
+                    pl_super_set(arg0);
+                    arg0->unk_200 = 6;
+                    arg0->dir = (s8) arg0->opp_dir;
+                    arg0->unk_1AF = 1;
+                    combo_punch(arg0, temp_s1);
+                    pl_com_clr(&arg0->unk_2DC[0x1C]);
+                    return 1;
+                }
+            } else {
+                if (super_ok_ck2(arg0) == 1) {
+                    pl_super_set(arg0);
+                    arg0->unk_200 = 6;
+                    arg0->unk_1AF = 1;
+                    combo_punch(arg0, temp_s1);
+                    pl_com_clr(&arg0->unk_2DC[0x1C]);
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl26", cmd_sp_arrow_ck);
 

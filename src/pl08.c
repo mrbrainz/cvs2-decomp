@@ -1132,7 +1132,28 @@ void pl08_sp63(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp64);
+void pl08_sp64(PLW *wk);
+void pl08_sp64(PLW *wk) {
+    PLW *temp_a1;
+    s32 temp_v0;
+    s32 temp_v1;
+
+    temp_a1 = wk->opp;
+    wk->step += 1;
+    temp_v0 = (temp_a1->pos_fx_x - wk->pos_fx_x) * 4;
+    wk->vel_x = temp_v0 / 256;
+    temp_v1 = (temp_a1->pos_fx_y - wk->pos_fx_y) * 6;
+    wk->vel_y = temp_v1 / 256 + 0x8C000;
+    wk->acc_x = 0;
+    wk->acc_y = -0x7000;
+    wk->pos_y += 0x13;
+    if (wk->vel_x < 0) {
+        wk->dir = 0;
+    } else {
+        wk->dir = 1;
+    }
+    pl_char_set(wk, 2, 5);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp65);
 

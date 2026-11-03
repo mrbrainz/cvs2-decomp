@@ -8,7 +8,24 @@ void pls26_die();
 
 INCLUDE_ASM("asm/nonmatchings/pls26", pls26_set);
 
-INCLUDE_ASM("asm/nonmatchings/pls26", pls26_move);
+extern void (*pls26_jmp_tbl__44[])();
+void pls26_move(PLW *wk);
+void pls26_move(PLW *wk) {
+    PLW *temp_a2;
+    PLW *temp_a3;
+    s8 temp_a1;
+
+    temp_a2 = wk->owner;
+    temp_a1 = wk->unk_001;
+    temp_a3 = temp_a2->opp;
+    if ((temp_a1 != temp_a2->unk_001) || ((u8) temp_a2->unk_190[2] != 0)) {
+        Push_work(wk);
+        return;
+    }
+    if ((u8) temp_a3->unk_1A3[1] == 0) {
+        pls26_jmp_tbl__44[wk->unk_020](wk);
+    }
+}
 
 extern void (*pls26_ty00_tbl__54[])();
 void type00_move_00287F40();

@@ -968,7 +968,20 @@ void pl1c_sp42(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1c", pl1c_sp43);
+void pl1c_sp43(PLW *wk);
+void pl1c_sp43(PLW *wk) {
+    u8 *p = (u8 *)&wk->unk_3C0;
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal();
+    }
+    pl_char_move(wk);
+    if ((wk->unk_549 == 0) && (p[1] != 0)) {
+        pl_special_set(wk);
+        wk->unk_200 = 5;
+        wk->unk_1AF = 1;
+        wk->unk_142 = 2;
+    }
+}
 
 extern void (*pl1c_sp5_tbl__677[])();
 void pl1c_sp5();

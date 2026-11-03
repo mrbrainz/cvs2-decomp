@@ -50,7 +50,23 @@ block_9:
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/check_310540", CpPow);
+s32 CpPow(s32 arg0, s32 arg1);
+s32 CpPow(s32 arg0, s32 arg1) {
+    s32 i;
+    s32 r;
+
+    if (arg1 == 0) {
+        return 1;
+    }
+    if (arg1 < 0) {
+        return 0;
+    }
+    r = arg0;
+    for (i = 0; i < arg1 - 1; i++) {
+        r *= arg0;
+    }
+    return r;
+}
 
 INCLUDE_ASM("asm/nonmatchings/check_310540", str2money);
 
@@ -101,7 +117,19 @@ INCLUDE_ASM("asm/nonmatchings/check_310540", entry_disp_dataN);
 
 INCLUDE_ASM("asm/nonmatchings/check_310540", Check_InputLever);
 
-INCLUDE_ASM("asm/nonmatchings/check_310540", Check_NecessaryInput);
+extern u8 user_prof[];
+s32 Check_NecessaryInput(void);
+s32 Check_NecessaryInput(void) {
+    if ((s8)user_prof[0] != 0) {
+        if (((s8)user_prof[0x180] != 0) &&
+            ((s8)user_prof[0x200] != 0) &&
+            ((s8)user_prof[0x20A] != 0) &&
+            ((s8)user_prof[0x28A] != 0)) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/check_310540", mail_check);
 

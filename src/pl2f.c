@@ -590,12 +590,12 @@ s32 cmd_gc2f_ck();
 s32 cmd_patriot_ck(s32 arg0);
 s32 cmd_prisoner_ck();
 s32 cmd_provoke_ck_00262EB0(s32);
-s32 cmd_steel_ck(s32);
+s32 cmd_steel_ck(PLW *arg0);
 s32 cmd_stinger_ck(s32);
 s32 cmd_sweeper_ck(s32);
 void pl2f_special_ck();
 void pl2f_special_ck(s32 arg0) {
-    if ((cmd_prisoner_ck() == 0) && (cmd_sweeper_ck(arg0) == 0) && (cmd_steel_ck(arg0) == 0) && (cmd_stinger_ck(arg0) == 0) && (cmd_patriot_ck(arg0) == 0) && (cmd_delta_atck_ck(arg0) == 0) && (cmd_delta_air_ck(arg0) == 0) && (cmd_delta_esc_ck(arg0) == 0) && (cmd_far_jump_ck(arg0) == 0) && (cmd_feint2_ck(arg0) == 0) && (cmd_provoke_ck_00262EB0(arg0) == 0)) {
+    if ((cmd_prisoner_ck() == 0) && (cmd_sweeper_ck(arg0) == 0) && (cmd_steel_ck((PLW *) arg0) == 0) && (cmd_stinger_ck(arg0) == 0) && (cmd_patriot_ck(arg0) == 0) && (cmd_delta_atck_ck(arg0) == 0) && (cmd_delta_air_ck(arg0) == 0) && (cmd_delta_esc_ck(arg0) == 0) && (cmd_far_jump_ck(arg0) == 0) && (cmd_feint2_ck(arg0) == 0) && (cmd_provoke_ck_00262EB0(arg0) == 0)) {
         cmd_gc2f_ck(arg0);
     }
 }
@@ -619,7 +619,26 @@ s32 cmd_prisoner_ck(PLW *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", cmd_sweeper_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", cmd_steel_ck);
+M2C_UNK combo_kick(s32, s32);
+s32 cmd_steel_ck(PLW *arg0) {
+    s32 temp_s1;
+
+    temp_s1 = (s32)arg0 + 0x2D0;
+    if (cmd_236236k_check(arg0, temp_s1) == 1) {
+        if (M2C_FIELD(arg0, u8 *, 0x1D6) != 0) {
+            return 0;
+        }
+        if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
+            pl_super_set(arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 2;
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            M2C_FIELD(arg0, u8 *, 0xA4) = M2C_FIELD(arg0, u8 *, 0x1B6);
+            combo_kick((s32)arg0, temp_s1);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 cmd_patriot_ck(s32 arg0) {
     s32 *cmd;
@@ -849,7 +868,18 @@ void pl2f_sp03(PLW *wk) {
     catch_hosei4(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp000);
+void pl2f_sp000(PLW *wk);
+void pl2f_sp000(PLW *wk) {
+    s32 var_a1;
+
+    wk->unk_3D7[1] += 1;
+    wk->timer = 0x20;
+    var_a1 = (s16) ((s32) M2C_FIELD(wk, s32 *, 0x3D0) >> 0x10);
+    if (var_a1 >= 0) {
+        var_a1 = (s16) -var_a1;
+    }
+    ef_phit_sup_set(wk, var_a1, 0);
+}
 
 void pl2f_sp001();
 void pl2f_sp001(PLW *wk) {

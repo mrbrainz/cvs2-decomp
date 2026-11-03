@@ -143,7 +143,34 @@ INCLUDE_ASM("asm/nonmatchings/pls10", pls10_fr_2_move);
 
 INCLUDE_ASM("asm/nonmatchings/pls10", pls10_fr_3_move);
 
-INCLUDE_ASM("asm/nonmatchings/pls10", pls10_fr_5_move);
+typedef struct {
+    f32 a, b, c, d;
+} PLS10_V4;
+typedef struct {
+    f32 a, b, c;
+} PLS10_V3;
+extern void (*pls10_fr_5_jmp_tbl__147[])();
+void pls10_fr_5_move(PLW *wk);
+void pls10_fr_5_move(PLW *wk) {
+    PLW *temp_s0;
+    PLW *temp_s1;
+
+    temp_s0 = wk->owner;
+    temp_s1 = temp_s0->opp;
+    if (wk->unk_001 != temp_s0->unk_001) {
+        Push_work();
+        return;
+    }
+    pls10_prio_set(wk);
+    wk->disp_flags = temp_s0->disp_flags;
+    *(PLS10_V4 *)((u8 *)wk + 0x60) = *(PLS10_V4 *)((u8 *)temp_s0 + 0x60);
+    *(PLS10_V3 *)((u8 *)wk + 0x48) = *(PLS10_V3 *)((u8 *)temp_s0 + 0x48);
+    M2C_FIELD(wk, f32 *, 0x48) *= 2.0f;
+    M2C_FIELD(wk, f32 *, 0x4C) *= 2.0f;
+    if ((u8) temp_s1->unk_1A3[1] == 0) {
+        pls10_fr_5_jmp_tbl__147[wk->unk_004](wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls10", pls10_fr_6_move);
 

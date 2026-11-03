@@ -6,7 +6,49 @@ INCLUDE_ASM("asm/nonmatchings/win", CpuHereCheck);
 
 INCLUDE_ASM("asm/nonmatchings/win", BossBattleCheck);
 
-INCLUDE_ASM("asm/nonmatchings/win", BossBattleSet);
+extern s8 stage_type;
+s8 Pl_color_set(s8, M2C_UNK);
+M2C_UNK nando_init();
+s8 player_face_type_check(s8, s8);
+extern s8 pl_type_tbl__215[4];
+void BossBattleSet(PLW *wk);
+void BossBattleSet(PLW *wk) {
+    s8 *b;
+    s32 var_a1;
+    s8 var_v0;
+
+    b = (s8 *) wk->opp;
+    if (Sys->unk_03B[0xE4] < 2) {
+        var_v0 = 8;
+    } else {
+        var_v0 = 9;
+    }
+    stage_type = var_v0;
+    b[0x52C] = (s8) (Rnd() % 6U);
+    b[0x53D] = player_face_type_check(b[0x548], b[0x52C]);
+    b[0x52D] = 1;
+    b[0x524] = 0;
+    b[0x51C] = pl_type_tbl__215[Sys->unk_03B[0xE4] & 3];
+    if (Sys->unk_03B[0x13] == 1) {
+        b[0x528] = 1;
+    } else {
+        b[0x528] = 3;
+    }
+    b[0x520] = Pl_color_set(b[0x548], 0);
+    var_a1 = 1;
+    do {
+        s8 *p = b + var_a1;
+        p[0x524] = -1;
+        p[0x51C] = -1;
+        p[0x528] = -1;
+        var_a1 += 1;
+        p[0x520] = -1;
+    } while (var_a1 < 4);
+    if (Sys->unk_03B[0xCF] == 0) {
+        Sys->unk_03B[0x19] = 7;
+        nando_init();
+    }
+}
 
 extern void (*win_demo_jmp__241[])();
 void WinDemo();

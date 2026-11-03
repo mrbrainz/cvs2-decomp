@@ -71,7 +71,30 @@ void AR_model_work_start(void) {
     memset((s32) &RootIDWork, 0, 0xD00);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ar", AR_free_model_all);
+M2C_UNK flCompactClay();
+M2C_UNK flReleaseClayHandle(u32);
+void AR_free_model_all(void);
+void AR_free_model_all(void) {
+    s32 var_s0;
+    u8 *var_s1;
+    u32 temp_a0;
+
+    var_s1 = ClayWork;
+    for (var_s0 = 0; var_s0 < ClayWorkPtr; var_s0++) {
+        temp_a0 = *(u32 *)var_s1;
+        if ((temp_a0 != -1U) && (temp_a0 < 0x400U)) {
+            flReleaseClayHandle(temp_a0);
+        }
+        var_s1 += 0x90;
+    }
+    HierarchyWorkPtr = 0;
+    memset((s32) HierarchyWork, 0, 0x4AC00);
+    ClayWorkPtr = 0;
+    memset((s32) ClayWork, -1, 0x1D400);
+    RootIDWorkPtr = 0;
+    memset((s32) RootIDWork, 0, 0xD00);
+    flCompactClay();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ar", AR_set_model);
 

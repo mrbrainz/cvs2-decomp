@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void dm25_work_mov(PLW *wk);
 extern struct { s16 timer; s8 fade; s8 voice; } dm25_time_tbl[];
 extern void (*dm25_work_move_jp__141[])();
 void dm25_work_move();
@@ -180,7 +181,41 @@ void dm25_work_mov02(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_mov03);
 
-INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_mov);
+extern u8 dm25_set_tbl[];
+extern u8 dm25_tbl[];
+void dm25_work_mov(PLW *wk) {
+    s16 temp_v0;
+    s32 *temp_a1_2;
+    s8 temp_a1;
+    void *temp_a2;
+    void *temp_v1;
+
+    temp_a1 = Sys->unk_000[7];
+    if (temp_a1 == 1) {
+        return;
+    }
+    if (temp_a1 == 0 || temp_a1 == 3) {
+        wk->unk_002 = 0;
+        dm25_work_die();
+        return;
+    }
+    temp_a2 = (u8 *)dm25_set_tbl + (wk->unk_023 * 4);
+    temp_v0 = wk->timer - 1;
+    wk->timer = temp_v0;
+    if ((s16) temp_v0 <= 0) {
+        wk->vel_x += 1;
+        temp_a1_2 = (void *) ((u8 *)dm25_tbl + (M2C_FIELD(temp_a2, s8 *, 1) * 4));
+        temp_v1 = (void *) (*temp_a1_2 + (wk->vel_x * 8));
+        wk->timer = M2C_FIELD(temp_v1, s16 *, 0);
+        wk->unk_002 = M2C_FIELD(temp_v1, s8 *, 7);
+        if (wk->timer < 0) {
+            wk->unk_002 = 0;
+            dm25_work_die();
+            return;
+        }
+    }
+    dm25_work_calc(wk);
+}
 
 void dm25_work_die(PLW *wk) {
     Push_work();

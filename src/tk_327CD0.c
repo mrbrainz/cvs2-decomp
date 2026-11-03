@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 void nwSetMax_ProgressBar();
 extern s32 progress_bar_ptr;
 void nwErase_ProgressBar();
@@ -18,7 +19,20 @@ void nwErase_ProgressBar(void) {
 
 INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_bar_mv);
 
-INCLUDE_ASM("asm/nonmatchings/tk_327CD0", nwSetEff_CapcomInfomation);
+void tk_eff_dummy();
+void tk_eff_moji();
+void nwSetEff_CapcomInfomation(void);
+void nwSetEff_CapcomInfomation(void) {
+    u8 *p;
+    s32 *q;
+
+    tk_bg_set();
+    p = (u8 *) tk_eff_set(1, 8, (s32 *) tk_eff_moji);
+    p[0x20] = 2;
+    q = (s32 *) tk_eff_set(1, 0x18, (s32 *) tk_eff_dummy);
+    q[0x34 / 4] = 0x41700000;
+    net_time_disp();
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_eff_moji);
 

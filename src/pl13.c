@@ -1075,7 +1075,45 @@ void pl13_sp72(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl13", pl13_sp73);
 
-INCLUDE_ASM("asm/nonmatchings/pl13", pl13_sp74);
+void pl13_sp74(PLW *wk);
+void pl13_sp74(PLW *wk) {
+    PLW *temp_s1;
+    s8 temp_v1;
+
+    temp_v1 = wk->unk_153;
+    if ((temp_v1 == 1) || (temp_v1 == -2)) {
+        temp_s1 = wk->opp;
+        wk->step += 1;
+        wk->unk_157 = 0;
+        pl_char_set(wk, 2, 0x39);
+        temp_s1->unk_157 = 0;
+        temp_s1->unk_1D2 = 0;
+        temp_s1->unk_1B7 = 0;
+        land_pos_set(wk);
+        if (wk->unk_153 != -2) {
+            ok_catch(wk);
+            return;
+        }
+        land_pos_set(temp_s1);
+        return;
+    }
+    wk->timer -= 1;
+    if ((wk->timer <= 0) || (((u8) wk->unk_1DE[2] - wk->dir) == 1)) {
+        wk->step = 0xD;
+        pl_char_set(wk, 2, 0x5C);
+        wk->unk_157 = 0;
+        land_pos_set(wk);
+        CpSnd_cm_vo_Req(wk, 0x36);
+    } else {
+        pl_rate_add(wk);
+        if (land_pos_ck((s32) wk) == 1) {
+            wk->unk_157 = 0;
+            land_pos_set(wk);
+            pl_char_set(wk, 2, 0x3A);
+        }
+        pl_char_move(wk);
+    }
+}
 
 void pl13_sp75();
 void pl13_sp75(PLW *wk) {

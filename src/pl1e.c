@@ -349,7 +349,7 @@ void pl1e_jatck_set(PLW *wk) {
 s32 cmd_gc1e_ck();
 s32 com_amube(s32);
 s32 com_annu(s32 arg0);
-s32 com_ererusi(s32);
+s32 com_ererusi(PLW *arg0);
 s32 com_eye(s32);
 s32 com_heal(s32);
 s32 com_iru();
@@ -360,7 +360,7 @@ s32 com_rimuse(s32 arg0);
 s32 com_tukamaru(s32);
 void pl1e_special_ck();
 void pl1e_special_ck(s32 arg0) {
-    if ((com_iru() == 0) && (com_ererusi(arg0) == 0) && (com_heal(arg0) == 0) && (com_amube(arg0) == 0) && (com_rimuse(arg0) == 0) && (com_annu(arg0) == 0) && (com_rera(arg0) == 0) && (com_tukamaru(arg0) == 0) && (com_kamui(arg0) == 0) && (com_eye(arg0) == 0) && (cmd_gc1e_ck(arg0) == 0)) {
+    if ((com_iru() == 0) && (com_ererusi((PLW *) arg0) == 0) && (com_heal(arg0) == 0) && (com_amube(arg0) == 0) && (com_rimuse(arg0) == 0) && (com_annu(arg0) == 0) && (com_rera(arg0) == 0) && (com_tukamaru(arg0) == 0) && (com_kamui(arg0) == 0) && (com_eye(arg0) == 0) && (cmd_gc1e_ck(arg0) == 0)) {
         com_provoke_0022B620(arg0);
     }
 }
@@ -369,7 +369,29 @@ INCLUDE_ASM("asm/nonmatchings/pl1e", com_heal);
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", com_iru);
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", com_ererusi);
+M2C_UNK combo_kick(s32, s32, u8);
+s32 com_ererusi(PLW *arg0) {
+    s32 *cmd = (s32 *)((u8 *)arg0 + 0x318);
+
+    if (cmd_6321463214k_check(arg0, cmd) == 1) {
+        if (*((s8 *)arg0 + 0x3C9) == 0) {
+            return 0;
+        }
+        if (super_ck(arg0) == 1 && super_ok_ck(arg0) == 1) {
+            u8 v;
+            pl_super_set(arg0);
+            *(s16 *)((u8 *)arg0 + 0x200) = 0xB;
+            v = *((u8 *)arg0 + 0x1B6);
+            *((u8 *)arg0 + 0xA4) = v;
+            *((s8 *)arg0 + 0x1AF) = 1;
+            *((s8 *)arg0 + 0x3C8) = 0;
+            *((s8 *)arg0 + 0x3C0) = 3;
+            combo_kick((s32)arg0, (s32)cmd, v);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", com_amube);
 
@@ -976,9 +998,27 @@ void pl1e_spa0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_spa1);
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_spa2);
-
 void pl1e_rate_move(PLW *wk);
+void pl1e_spa2(PLW *wk);
+void pl1e_spa2(PLW *wk) {
+    if ((s8) wk->frm_flags < 0) {
+        s8 *base;
+        s8 *p;
+        pl_to_normal();
+        base = (s8 *)((u8 *)wk + 0x3C0);
+        p = base + 0x10;
+        if (*p == 0) {
+            wk->step += 1;
+            wk->frm_time = 1;
+            pl_char_move(wk);
+        }
+        *p = 0;
+        return;
+    }
+    pl_char_move(wk);
+    pl1e_rate_move(wk);
+}
+
 void pl1e_rate_move(PLW *wk) {
     s8 temp_a1 = wk->frm_02;
 

@@ -264,7 +264,26 @@ void mv0a_00(void *arg0, M2C_UNK arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv0a_01);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv0a_02);
+s32 fptosi(f32);
+extern u8 foot_yure_t[];
+void mv0a_02(void *arg0, void *arg1);
+void mv0a_02(void *arg0, void *arg1) {
+    s16 var_v0;
+
+    ef_char_move();
+    if (M2C_FIELD(arg0, s8 *, 0xA4) == 0) {
+        var_v0 = M2C_FIELD(arg1, s16 *, 0x3E) + fptosi(M2C_FIELD(arg0, f32 *, 0x48) * (f32) (((s8 *)foot_yure_t)[M2C_FIELD(arg1, s8 *, 0xB1) * 2]));
+        M2C_FIELD(arg0, s16 *, 0x3E) = var_v0;
+    } else {
+        var_v0 = M2C_FIELD(arg1, s16 *, 0x3E) - fptosi(M2C_FIELD(arg0, f32 *, 0x48) * (f32) (((s8 *)foot_yure_t)[M2C_FIELD(arg1, s8 *, 0xB1) * 2]));
+        M2C_FIELD(arg0, s16 *, 0x3E) = var_v0;
+    }
+    M2C_FIELD(arg0, s16 *, 0x42) = (s16) (M2C_FIELD(arg1, s16 *, 0x42) + fptosi(M2C_FIELD(arg0, f32 *, 0x4C) * (f32) (((s8 *)(foot_yure_t + 1))[M2C_FIELD(arg1, s8 *, 0xB1) * 2])));
+    if (M2C_FIELD(arg0, s8 *, 0xB3) < 0) {
+        M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+        pet1e_char_set(arg0, 8);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv0a_03);
 

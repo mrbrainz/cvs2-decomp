@@ -46,7 +46,31 @@ void pshl27_move(PLW *wk) {
     pshl27_jmp_tbl__46[wk->unk_020]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_move);
+extern void (*pshl27_00_jmp_tbl__51[])();
+void pshl27_00_move(PLW *wk);
+void pshl27_00_move(PLW *wk) {
+    PLW *temp_a2;
+    PLW *temp_a3;
+    s8 temp_a1;
+    u8 temp_a1_2;
+
+    temp_a2 = wk->owner;
+    temp_a1 = wk->unk_001;
+    temp_a3 = temp_a2->opp;
+    if (temp_a1 != temp_a2->unk_001) {
+        Push_hitck();
+        return;
+    }
+    wk->unk_002 = temp_a2->unk_002;
+    wk->unk_15A = temp_a2->unk_15A;
+    temp_a1_2 = (u8) temp_a2->unk_189[1];
+    if (temp_a1_2 == 5) {
+        wk->unk_002 = 0;
+    }
+    if ((u8) temp_a3->unk_1A3[1] == 0) {
+        pshl27_00_jmp_tbl__51[wk->unk_004]();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_int);
 

@@ -30,7 +30,7 @@ void free_set_0028CF20(void *arg0) {
     }
 }
 
-void pls2a_move();
+void pls2a_move(PLW *wk);
 s32 pls2a_set();
 s32 pls2a_set(PLW *arg0, s32 arg1, s32 arg2) {
     PLW *temp_v0;
@@ -76,7 +76,23 @@ INCLUDE_ASM("asm/nonmatchings/efct_28CEF0", free_mov_0028D320);
 
 INCLUDE_ASM("asm/nonmatchings/efct_28CEF0", efct_mov_0028D3B0);
 
-INCLUDE_ASM("asm/nonmatchings/efct_28CEF0", pls2a_move);
+extern void (*pls2a_jmp_tbl__96[])();
+void pls2a_move(PLW *wk) {
+    PLW *temp_a2;
+    PLW *temp_a3;
+    s8 temp_a1;
+
+    temp_a2 = wk->owner;
+    temp_a1 = wk->unk_001;
+    temp_a3 = temp_a2->opp;
+    if ((temp_a1 != temp_a2->unk_001) || ((u8) temp_a2->unk_190[2] != 0)) {
+        Push_work(wk);
+        return;
+    }
+    if ((u8) temp_a3->unk_1A3[1] == 0) {
+        pls2a_jmp_tbl__96[wk->unk_020](wk);
+    }
+}
 
 void type00_move_0028D4B0(PLW *wk) {
     pls2a_ty00_tbl__106[wk->unk_004]();

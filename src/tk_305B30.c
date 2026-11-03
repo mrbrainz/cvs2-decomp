@@ -58,7 +58,20 @@ void tk_eff_release(void) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_305B30", tk_rank_set);
+extern s16 rank_set_tbl[];
+void *tk_eff_set(s32, s32, void *);
+void tk_rank_set(s8 rank, f32 x, f32 y);
+void tk_rank_set(s8 rank, f32 x, f32 y) {
+    void *eff;
+
+    if (rank >= 20) {
+        rank = 19;
+    }
+
+    eff = tk_eff_set(1, rank_set_tbl[rank], (void *)tk_eff_dummy);
+    *(f32 *)((u8 *)eff + 0x30) = x;
+    *(f32 *)((u8 *)eff + 0x34) = y;
+}
 
 s8 win_player_ck(void) {
     return Sys->unk_03B[0xD6];

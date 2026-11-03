@@ -80,7 +80,35 @@ void pl0e_appear2(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_atck);
+extern void (*pl0e_jatck_tbl__130[])();
+extern void (*pl0e_nk_tbl__127[2])();
+extern void (*pl0e_np_tbl__126[2])();
+extern void (*pl0e_sk_tbl__129[2])();
+extern void (*pl0e_sp_tbl__128[2])();
+void pl0e_atck(PLW *wk);
+void pl0e_atck(PLW *wk) {
+    switch ((u8) wk->unk_1F8[0]) {
+    case 0:
+        wk->unk_1B7 = 0;
+        if ((u8) wk->unk_1F8[1] == 0) {
+            pl0e_np_tbl__126[wk->step]();
+            break;
+        }
+        pl0e_nk_tbl__127[wk->step]();
+        break;
+    case 1:
+        wk->unk_1B7 = 1;
+        if ((u8) wk->unk_1F8[1] == 0) {
+            pl0e_sp_tbl__128[wk->step]();
+            break;
+        }
+        pl0e_sk_tbl__129[wk->step]();
+        break;
+    case 2:
+        pl0e_jatck_tbl__130[wk->step]();
+        break;
+    }
+}
 
 void pl0e_nml_p00();
 void pl0e_nml_p00(void *arg0, s32 arg1) {
