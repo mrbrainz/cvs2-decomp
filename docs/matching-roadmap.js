@@ -161,30 +161,8 @@
     "note": "2026-10-30: split from R98."
    },
    {
-    "id": "R61",
-    "order": 109,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "R58"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/matching-codex-benchmark.md",
-     "tools/match_codex_bench.py",
-     "tools/match_daemon.py",
-     "tools/match_request_bench.py",
-     "tools/test_match_codex_feedback.py"
-    ],
-    "title": "Minimal Codex profile: validate match yield with compiler feedback",
-    "description": "R58 reduced total input 61.71% and input excluding cache reads 34.65%, but both arms missed all three single-attempt targets without initial diff feedback. Prepare a frozen paired comparison with initial compiler diff and up to two feedback attempts per target, using the same explicitly pinned model/effort and seed inputs. Remove the ignored tools.view_image setting or replace it with a locally verified supported control; preserve read-only sandbox and rules. Record CLI-only latency separately from scoring. Propose a concrete target/call allowance before live calls; the six-launch R58 allowance is consumed. Keep production baseline until match-yield evidence supports adoption.",
-    "done_when": "Offline isolation/budget/retry tests pass; a separately approved bounded comparison reports actual cache/input/output, compiler scores, function match rates and timing, with effective model and integration limitations explicit. Document adopt/retain decision and keep any rollout opt-in unless separately authorized.",
-    "note": "2026-10-29: Follow-up from approved R58 pilot; no additional inference or integration authorized. 2026-10-29: Offline preparation ready, reusing R59 single-target feedback/scoring and R58 profile tooling. Corrected image-tool switch to locally verified features.view_image=false; JSON-consistent short solver. Production defaults unchanged; no API backend. ChatGPT CLI login verified; run rejects API-key environment variables and non-ChatGPT login. Frozen try/r61_profile_feedback: abise/sippu seeds 19/21, same gpt-6.1-sol/low and initial diff, up to 2 attempts/target/profile; proposed <=8 CLI launches with 180s timeout, scratch scoring only. Local renders baseline/minimal 78971/42380 JSON bytes, not tokens. 95 relevant tests pass; no inference calls. Awaiting separate bounded launch approval, live quality evidence and adoption decision."
-   },
-   {
     "id": "R113",
-    "order": 110,
+    "order": 109,
     "phase": "P2",
     "size": "S",
     "status": "Ready",
@@ -207,7 +185,7 @@
    },
    {
     "id": "R123",
-    "order": 111,
+    "order": 110,
     "phase": "P2",
     "size": "S",
     "status": "Ready",
@@ -224,7 +202,7 @@
    },
    {
     "id": "R124",
-    "order": 113,
+    "order": 111,
     "phase": "P2",
     "size": "S",
     "status": "Ready",
@@ -241,7 +219,7 @@
    },
    {
     "id": "R125",
-    "order": 115,
+    "order": 113,
     "phase": "P2",
     "size": "M",
     "status": "Ready",
@@ -254,6 +232,28 @@
     "description": "timer_dec_sub (10,669 chars) and pl2c_jatck_set (8,100) exceed the 8,000-char budget and are skipped without a model attempt.",
     "done_when": "Hunk-only or windowed prompts make large near misses eligible within budget; tests cover the size gate and compaction.",
     "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
+   },
+   {
+    "id": "R61",
+    "order": 115,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "R58"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/matching-codex-benchmark.md",
+     "tools/match_codex_bench.py",
+     "tools/match_daemon.py",
+     "tools/match_request_bench.py",
+     "tools/test_match_codex_feedback.py"
+    ],
+    "title": "Minimal Codex profile: validate match yield with compiler feedback",
+    "description": "R58 reduced total input 61.71% and input excluding cache reads 34.65%, but both arms missed all three single-attempt targets without initial diff feedback. Prepare a frozen paired comparison with initial compiler diff and up to two feedback attempts per target, using the same explicitly pinned model/effort and seed inputs. Remove the ignored tools.view_image setting or replace it with a locally verified supported control; preserve read-only sandbox and rules. Record CLI-only latency separately from scoring. Propose a concrete target/call allowance before live calls; the six-launch R58 allowance is consumed. Keep production baseline until match-yield evidence supports adoption.",
+    "done_when": "Offline isolation/budget/retry tests pass; a separately approved bounded comparison reports actual cache/input/output, compiler scores, function match rates and timing, with effective model and integration limitations explicit. Document adopt/retain decision and keep any rollout opt-in unless separately authorized.",
+    "note": "2026-10-29: Follow-up from approved R58 pilot; no additional inference or integration authorized. 2026-10-29: Offline preparation ready, reusing R59 single-target feedback/scoring and R58 profile tooling. Corrected image-tool switch to locally verified features.view_image=false; JSON-consistent short solver. Production defaults unchanged; no API backend. ChatGPT CLI login verified; run rejects API-key environment variables and non-ChatGPT login. Frozen try/r61_profile_feedback: abise/sippu seeds 19/21, same gpt-6.1-sol/low and initial diff, up to 2 attempts/target/profile; proposed <=8 CLI launches with 180s timeout, scratch scoring only. Local renders baseline/minimal 78971/42380 JSON bytes, not tokens. 95 relevant tests pass; no inference calls. Awaiting separate bounded launch approval, live quality evidence and adoption decision."
    }
   ],
   "completed_ids": [
