@@ -669,9 +669,60 @@ def switch_break(code):
     a hoisted delay-slot insn only for `break;` (pls01_set, exp10_set). In a void function whose
     last statement is a switch (no loops or nested switch in it), `return;` -> `break;`."""
     m = re.search(r"^void \w+\(.*\{\n(?:.*\n)*?(    switch \(.*\{.*\n)((?:.*\n)*?)    \}\n\}\n", code, re.M)
-    if not m or re.search(r"\b(for|while|do|switch)\b", m.group(2)) or "return;" not in m.group(2):
+    if m and not re.search(r"\b(for|while|do|switch)\b", m.group(2)) and "return;" in m.group(2):
+        return code[:m.start(2)] + re.sub(r"^(\s+)return;$", r"\1break;", m.group(2), flags=re.M) + code[m.end(2):]
+    return _nested_switch_break(code)
+
+
+def _tail_position(code, end):
+    """True when nothing executes after code[:end] before the enclosing function returns:
+    only closing braces and whole `else { }` blocks follow, up to the function's own `}`."""
+    start = max((x.start() for x in re.finditer(r"^\w[^\n]*\{\n", code[:end], re.M)), default=None)
+    if start is None:
+        return False
+    depth = code.count("{", start, end) - code.count("}", start, end)
+    i = end
+    while depth > 0:
+        m = re.compile(r"\s*").match(code, i)
+        i = m.end()
+        if code.startswith("}", i):
+            depth -= 1
+            i += 1
+        elif code.startswith("else", i):
+            j = code.find("{", i)
+            if j < 0:
+                return False
+            i = _brace_end(code, j)
+            if i is None:
+                return False
+        else:
+            return False
+    return True
+
+
+def _nested_switch_break(code):
+    """Same rewrite for tail-position switches nested in if/else (pl10_jatck_set): `return;`
+    -> `break;` in a void function when nothing runs after the switch. Skips switches that
+    contain loops or other switches. None if n/a."""
+    if not re.search(r"^void \w+\(", code, re.M):
         return None
-    return code[:m.start(2)] + re.sub(r"^(\s+)return;$", r"\1break;", m.group(2), flags=re.M) + code[m.end(2):]
+    out, pos, changed = code, 0, False
+    while True:
+        m = re.compile(r"^( +)switch \(.*\) \{[^\n]*\n", re.M).search(out, pos)
+        if not m:
+            break
+        open_at = out.rindex("{", m.start(), m.end())
+        close = _brace_end(out, open_at)
+        body = out[m.end():close - 1]
+        pos = close
+        if (close is None or re.search(r"\b(for|while|do|switch)\b", re.sub(r"/\*.*?\*/", "", body))
+                or "return;" not in body
+                or not _tail_position(out, close)):
+            continue
+        new_body = re.sub(r"^(\s+)return;$", r"\1break;", body, flags=re.M)
+        out = out[:m.end()] + new_body + out[close - 1:]
+        changed = True
+    return out if changed else None
 
 
 def ne_chain_switch(code, zero=True):

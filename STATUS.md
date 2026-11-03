@@ -147,3 +147,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | CS_PauseMove01 | 0x2DC040 | matched | switch case 0/default,1,2 like CS_PauseMove00; callees take arg0 |
 | pl1d_sp41 | 0x228A80 | matched | ef_gr_set(wk, 0, 0) |
 | draw_initialize | 0x178930 | matched | needs draw_ambience_set(float) prototype in TU (f12 arg 1.0f); real signature UNVERIFIED |
+| pl11_jatck_set | 0x001FF7F0 | matched | R126 literal args + R128 nested switch break, no model call |
+| pl1f_jatck_set | 0x0022E4C0 | matched | R126 literal args + R128 nested switch break, no model call |
+| pl02_jatck_set | 0x001C97D0 | matched | R126 literal args + R128 nested switch break, no model call |

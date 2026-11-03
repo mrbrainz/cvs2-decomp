@@ -2781,6 +2781,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl11_jatck_set@0x001FF7F0",
+   "function": "pl11_jatck_set",
+   "address": "0x001FF7F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl11.c",
+   "note": "R126 literal args + R128 nested switch break, no model call",
+   "evidence": [
+    "src/pl11.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl1f_jatck_set@0x0022E4C0",
+   "function": "pl1f_jatck_set",
+   "address": "0x0022E4C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl1f.c",
+   "note": "R126 literal args + R128 nested switch break, no model call",
+   "evidence": [
+    "src/pl1f.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl02_jatck_set@0x001C97D0",
+   "function": "pl02_jatck_set",
+   "address": "0x001C97D0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl02.c",
+   "note": "R126 literal args + R128 nested switch break, no model call",
+   "evidence": [
+    "src/pl02.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

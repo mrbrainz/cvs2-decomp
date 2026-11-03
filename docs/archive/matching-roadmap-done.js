@@ -2137,5 +2137,38 @@
   "description": "Free pass covered 3,167 of 3,483 claimable game functions; Value ranked and Near misses found nothing fresh. New target set picks ladder-tried functions still asm, within the Codex gate, never sent to Codex, closest first. Codex yield so far: diff 1-2 71/110, 3-4 66/108, 5-8 126/230; untested above 8 (691 functions at 9-20).",
   "done_when": "Set selectable; Codex only; tests cover ordering, gate, Codex-tried, library and missing-function exclusions.",
   "note": "2026-10-31: done (2a6dc25); user requested. Suggested pilot ~20 functions at gate 12 before wider spend. Not run with Codex yet."
+ },
+ {
+  "id": "R126",
+  "order": 112,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_repair.py abi_candidates",
+   "tools/test_match_repair.py"
+  ],
+  "title": "Repair: restore dropped call arguments from asm literals",
+  "description": "m2c drops call arguments (pl10/pl10_jatck_set pl_atck_nml() -> (wk, 0x20); pshl27_char_set() -> (wk, 7)). match_repair.abi_candidates only fills literal-zero args. Derive constants from the li/addiu aN evidence before the jal and the callee's source arity, only when unambiguous.",
+  "done_when": "Repair tier fills literal args for >=3 retained near misses; ambiguous shapes still park; offline tests cover constants, wk pass-through and ambiguity.",
+  "note": "2026-11-03: Done. literal_arg_candidates (tail calls, multi-site, arity-consistent signatures) plus repair rounds that feed an improving candidate into the next round. Live: with R128 it matched pl11/pl1f/pl02_jatck_set via tucmp with no model call (pl1b_jatck_set left at 9 diff lines); 238 offline tests pass; byte-identical, coverage passes. Limit: last-assignment-wins can be wrong at a join; the compiler scores every candidate."
+ },
+ {
+  "id": "R128",
+  "order": 114,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/automatch_variants.py"
+  ],
+  "title": "Variant: normalise m2c switch shapes",
+  "description": "m2c switch bodies use 'case N: call(); return;' with 'irregular' comments; the matched form was break-style (pl10/pl10_jatck_set). Add a variant that normalises switch tails and strips m2c comments, then rescores.",
+  "done_when": "Variant with tests; rescore of pl10_jatck_set draft improves or matches without a model call.",
+  "note": "2026-11-03: Done (switch part). switch_break now also rewrites return->break for tail-position switches nested in if/else (nothing runs after them); comments no longer hide loops/switches check. Verified through the three sibling matches above; pl10_jatck_set was already integrated. m2c comment stripping not needed for scoring and not added."
  }
 ];

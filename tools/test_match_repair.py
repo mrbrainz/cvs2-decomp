@@ -67,6 +67,21 @@ class RepairTests(unittest.TestCase):
                 self.assertEqual(report['after'], 4)
                 self.assertEqual(Path(report['best']).read_text(), self.draft.read_text())
 
+    def test_improving_candidate_feeds_the_next_round(self):
+        self.draft.write_text('void f(int x) {\n    if (x >= 3) { x++; }\n}\n')
+        calls = []
+        def fake(target, code, asm, classes):
+            calls.append(code)
+            return ([('step1', code.replace('x >= 3', 'x > 2'))] if 'x >= 3' in code
+                    else [('step2', code.replace('x++', 'x += 1'))] if 'x++' in code else []), []
+        scores = iter([4, 2, 0])
+        with patch.object(r, 'directed_candidates', fake), patch.object(b, 'compact_asm', return_value=self.asm):
+            report = r.repair('tu/f', self.draft, self.root / 'out2', scorer=lambda *a: (next(scores), ['-bnez v0,foo']))
+        self.assertEqual(report['stopped'], 'match')
+        self.assertEqual([a['round'] for a in report['attempts']], [1, 2])
+        self.assertIn('x > 2', calls[1])
+        self.assertIn('x += 1', Path(report['best']).read_text())
+
     def test_variant_cap_and_match(self):
         report, seen = self.run_repair([4], max_variants=0)
         self.assertEqual(len(seen), 1)

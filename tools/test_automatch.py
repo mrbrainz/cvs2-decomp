@@ -508,6 +508,25 @@ class DefaultElseBlock(unittest.TestCase):
         self.assertIsNone(am.default_else_block(out))
 
 
+class NestedSwitchBreak(unittest.TestCase):
+    code = ('void f(PLW *wk) {\n    if (wk->a) {\n        return;\n    }\n    if (wk->b == 0) {\n'
+            '        switch (wk->c) {                    /* switch 1; irregular */\n        case 0:\n            g();\n            return;\n'
+            '        }\n    } else {\n        switch (wk->c) {\n        case 1:\n            h();\n            return;\n'
+            '        }\n    }\n}\n')
+
+    def test_tail_position_switches_use_break_but_early_return_stays(self):
+        import automatch_variants as v
+        out = v.switch_break(self.code)
+        self.assertEqual(out.count('break;'), 2)
+        self.assertEqual(out.count('return;'), 1)
+        self.assertEqual(out.count('{'), out.count('}'))
+
+    def test_switch_followed_by_code_is_left_alone(self):
+        import automatch_variants as v
+        code = self.code.replace('    } else {\n        switch', '    } else {\n        k();\n        switch').replace('        }\n    }\n}\n', '        }\n    }\n    tail();\n}\n')
+        self.assertIsNone(v.switch_break(code))
+
+
 class VariantRegistry(unittest.TestCase):
     # Legacy try_one order: ties keep the first candidate, so duplicates matter.
     names = ('default_last compound field_alias const_store_view drop_self_casts '

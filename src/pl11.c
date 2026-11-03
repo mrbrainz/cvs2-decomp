@@ -465,7 +465,68 @@ void pl11_sit_k00(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl11", pl11_jatck_set);
+void pl11_jatck_set(PLW *wk);
+void pl11_jatck_set(PLW *wk) {
+    u8 temp_a2;
+
+    wk->step = 3;
+    temp_a2 = wk->unk_142;
+    if ((temp_a2 == 0) && ((u8) wk->unk_1F9 != 0) && ((wk->lever_act & 0xF) == 8)) {
+        pl_atck_nml(wk, 0x1e);
+        return;
+    }
+    if (wk->unk_022 == 0) {
+        if ((u8) wk->unk_1F9 == 0) {
+            switch (temp_a2) {                      /* switch 1; irregular */
+            case 0:                                 /* switch 1 */
+                pl_atck_nml(wk, 0x12);
+                break;
+            case 1:                                 /* switch 1 */
+                pl_atck_nml(wk, 0x13);
+                break;
+            case 2:                                 /* switch 1 */
+                pl_atck_nml(wk, 0x14);
+                break;
+            }
+        } else {
+            switch (temp_a2) {                      /* switch 2; irregular */
+            case 0:                                 /* switch 2 */
+                pl_atck_nml(wk, 0x15);
+                break;
+            case 1:                                 /* switch 2 */
+                pl_atck_nml(wk, 0x16);
+                break;
+            case 2:                                 /* switch 2 */
+                pl_atck_nml(wk, 0x17);
+                break;
+            }
+        }
+    } else if ((u8) wk->unk_1F9 == 0) {
+        switch (temp_a2) {                          /* switch 3; irregular */
+        case 0:                                     /* switch 3 */
+            pl_atck_nml(wk, 0x18);
+            break;
+        case 1:                                     /* switch 3 */
+            pl_atck_nml(wk, 0x19);
+            break;
+        case 2:                                     /* switch 3 */
+            pl_atck_nml(wk, 0x1a);
+            break;
+        }
+    } else {
+        switch (temp_a2) {                          /* switch 4; irregular */
+        case 0:                                     /* switch 4 */
+            pl_atck_nml(wk, 0x1b);
+            break;
+        case 1:                                     /* switch 4 */
+            pl_atck_nml(wk, 0x1c);
+            break;
+        case 2:                                     /* switch 4 */
+            pl_atck_nml(wk, 0x1d);
+            break;
+        }
+    }
+}
 
 s32 cmd_aoihana_ck(s32);
 s32 cmd_gc11_ck();

@@ -19,6 +19,7 @@ import match_bundle as bundle
 import scratch_runs
 
 ROOT = Path(__file__).resolve().parent.parent
+MAX_ROUNDS = 3
 
 
 def classify(asm, score, body):
@@ -297,25 +298,39 @@ def repair(target, draft, out, seconds=30, max_variants=12, scorer=score_draft):
         report['stopped'] = reason or 'already-match'
         save()
         return report
-    candidates, reasons = directed_candidates(target, code, asm, classes)
-    report['reasons'] = reasons
-    save()
-    for index, (name, candidate) in enumerate(candidates):
-        if index >= max_variants or time.monotonic()-started >= seconds:
-            report['stopped'] = 'variant-cap' if index >= max_variants else 'target-cpu-cap'
-            break
-        folder = out / str(index)
-        folder.mkdir(exist_ok=True)
-        path = folder / base.name
-        write_atomic(str(path), candidate)
-        score, _ = scorer(target, path)
-        report['attempts'].append(dict(variant=name, score=score, path=str(path.resolve())))
-        if score is not None and (report['after'] is None or score < report['after']):
-            report.update(after=score, best=str(path.resolve()))
+    # Rounds compose repairs: an improving candidate becomes the draft for the next round
+    # (R126 args + R128 switch breaks each fix part of the diff). One variant budget overall.
+    reasons, index, current, current_score, round_ = [], 0, code, before, 0
+    while round_ < MAX_ROUNDS and not report['stopped']:
+        round_ += 1
+        candidates, new_reasons = directed_candidates(target, current, asm, classes)
+        reasons += [x for x in new_reasons if x not in reasons]
+        report['reasons'] = reasons
         save()
-        if score == 0:
-            report['stopped'] = 'match'
+        improved = None
+        for name, candidate in candidates:
+            if index >= max_variants or time.monotonic()-started >= seconds:
+                report['stopped'] = 'variant-cap' if index >= max_variants else 'target-cpu-cap'
+                break
+            folder = out / str(index)
+            folder.mkdir(exist_ok=True)
+            path = folder / base.name
+            write_atomic(str(path), candidate)
+            score, _ = scorer(target, path)
+            index += 1
+            report['attempts'].append(dict(variant=name, score=score, path=str(path.resolve()), round=round_))
+            if score is not None and (report['after'] is None or score < report['after']):
+                report.update(after=score, best=str(path.resolve()))
+                if current_score is None or score < current_score:
+                    improved = (score, candidate)
+                    current_score = score
+            save()
+            if score == 0:
+                report['stopped'] = 'match'
+                break
+        if not improved:
             break
+        current = improved[1]
     report['stopped'] = report['stopped'] or ('abi-review' if reasons else 'variants-exhausted')
     save()
     return report

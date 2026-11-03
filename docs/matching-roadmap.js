@@ -323,23 +323,6 @@
     "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
    },
    {
-    "id": "R126",
-    "order": 112,
-    "phase": "P2",
-    "size": "M",
-    "status": "In progress",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_repair.py abi_candidates",
-     "tools/test_match_repair.py"
-    ],
-    "title": "Repair: restore dropped call arguments from asm literals",
-    "description": "m2c drops call arguments (pl10/pl10_jatck_set pl_atck_nml() -> (wk, 0x20); pshl27_char_set() -> (wk, 7)). match_repair.abi_candidates only fills literal-zero args. Derive constants from the li/addiu aN evidence before the jal and the callee's source arity, only when unambiguous.",
-    "done_when": "Repair tier fills literal args for >=3 retained near misses; ambiguous shapes still park; offline tests cover constants, wk pass-through and ambiguity.",
-    "note": "2026-11-03: literal_arg_candidates implemented in tools/match_repair.py (tail calls, in-order multi-site, a0 never rewritten, arity-consistent signatures); 23 repair tests + 235 offline tests pass; draft shapes match the Claude matches for pl10_jatck_set and pshl27_00_070 by inspection. NOT live-scored: macOS wibo-macos wedged in state U (unkillable) so no compile could run; rescore after a reboot, then run on retained near misses for done_when."
-   },
-   {
     "id": "R127",
     "order": 113,
     "phase": "P2",
@@ -354,22 +337,6 @@
     "title": "Variant: narrow sign-extension shift chains",
     "description": "m2c emits s64 temps with << 0x30 >> 0x30 (pshl27/pshl27_00_070 matched after rewriting to s16). Add a variant that rewrites shift pairs to the matching narrow type and drops the casts.",
     "done_when": "Variant registered in automatch_variants with fixture tests; pshl27_00_070 draft rewrites to the matched form without a model call.",
-    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
-   },
-   {
-    "id": "R128",
-    "order": 114,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/automatch_variants.py"
-    ],
-    "title": "Variant: normalise m2c switch shapes",
-    "description": "m2c switch bodies use 'case N: call(); return;' with 'irregular' comments; the matched form was break-style (pl10/pl10_jatck_set). Add a variant that normalises switch tails and strips m2c comments, then rescores.",
-    "done_when": "Variant with tests; rescore of pl10_jatck_set draft improves or matches without a model call.",
     "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
    },
    {
@@ -422,6 +389,8 @@
    "R118",
    "R119",
    "R12",
+   "R126",
+   "R128",
    "R13",
    "R14",
    "R16",
