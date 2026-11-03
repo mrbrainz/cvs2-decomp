@@ -1,13 +1,14 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef union { s8 a[0x1000]; struct { s8 p1_u8[0x1]; u8 f1_u8; }; struct { s8 p2_s8[0x2]; s8 f2_s8; }; struct { s8 p3_s8[0x3]; s8 f3_s8; }; struct { s8 p4_s8[0x4]; s8 f4_s8; }; struct { s8 p4_u8[0x4]; u8 f4_u8; }; struct { s8 p5_s8[0x5]; s8 f5_s8; }; struct { s8 p8_s16[0x8]; s16 f8_s16; }; } dcon_tk_w_W;
 void dcon_dummy();
 
 void dcon_dummy(void) {
 
 }
 
-extern s8 dcon_tk_w[];
+extern dcon_tk_w_W dcon_tk_w;
 extern s32 ReplayWork[];
 extern s8 Play_Junle;
 extern s8 bgm_play_flag;
@@ -17,7 +18,7 @@ extern s16 download_split;
 extern s16 read_download_num;
 void dcon_task_init();
 void dcon_task_init(void) {
-    memset((s32) dcon_tk_w, 0, 0x1A);
+    memset((s32) dcon_tk_w.a, 0, 0x1A);
     tk_blacklist_init();
     bgm_play_flag = 1;
     download_ptr = ReplayWork;
@@ -29,23 +30,43 @@ void dcon_task_init(void) {
 
 INCLUDE_ASM("asm/nonmatchings/dcon", dcon_task);
 
-extern s8 dcon_tk_w[];
+extern dcon_tk_w_W dcon_tk_w;
 void dcon_exit();
 void dcon_exit(void) {
-    dcon_tk_w[0] = 2;
+    dcon_tk_w.a[0] = 2;
 }
 
 void dcon_exit2();
 void dcon_exit2(void) {
-    dcon_tk_w[0] = 3;
+    dcon_tk_w.a[0] = 3;
 }
 
 void dcon_exit3();
 void dcon_exit3(void) {
-    dcon_tk_w[0] = 4;
+    dcon_tk_w.a[0] = 4;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dcon", dcon_init);
+void net_char_load();
+extern u8 COM_R_No_0;
+extern s8 COM_R_No_1;
+extern u8 COM_R_No_2;
+extern s8 COM_R_No_3;
+void dcon_init(void);
+void dcon_init(void) {
+    if (LoadBusyCheck() == 0) {
+        Dcon_Work_Init();
+        net_char_load(0);
+        COM_R_No_0 = 0;
+        COM_R_No_1 = 0;
+        COM_R_No_2 = 0;
+        COM_R_No_3 = 0;
+        dcon_tk_w.f1_u8 += 1;
+        dcon_tk_w.f2_s8 = 0;
+        dcon_tk_w.f3_s8 = 0;
+        dcon_tk_w.f4_s8 = 0;
+        dcon_tk_w.f5_s8 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dcon", network_modem_realize);
 
@@ -61,25 +82,44 @@ INCLUDE_ASM("asm/nonmatchings/dcon", rules_and_regulation);
 
 INCLUDE_ASM("asm/nonmatchings/dcon", mess_setting);
 
-INCLUDE_ASM("asm/nonmatchings/dcon", network_data_load);
+void network_data_load(void);
+void network_data_load(void) {
+    dcon_tk_w.f1_u8 += 1;
+    dcon_tk_w.f2_s8 = 0;
+    dcon_tk_w.f3_s8 = 0;
+    dcon_tk_w.f4_s8 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dcon", network_rules_and_regulation);
 
 INCLUDE_ASM("asm/nonmatchings/dcon", network_connect);
 
-INCLUDE_ASM("asm/nonmatchings/dcon", Set_DirectModemError);
+extern u8 COM_R_No_0;
+extern s8 NET_FLAG;
+void Set_DirectModemError(s32 arg0);
+void Set_DirectModemError(s32 arg0) {
+    if (COM_R_No_0 == 0x15) {
+        NET_FLAG = 3;
+    }
+    dcon_tk_w.f4_s8 = 3;
+    dcon_tk_w.f5_s8 = 0;
+    dcon_tk_w.f8_s16 = 0x258;
+    Dcon_Work_Init();
+    tk_bg_set();
+    tk_disp_dialog(arg0 & 0xFF);
+    screen_fade_set(-0x01000000, 1, 0);
+}
 
 void Set_PPPModemError(s8 arg0);
 void Set_PPPModemError(s8 arg0) {
-    dcon_tk_w[4] = 4;
-    dcon_tk_w[5] = 0;
-    dcon_tk_w[24] = arg0;
+    dcon_tk_w.a[4] = 4;
+    dcon_tk_w.a[5] = 0;
+    dcon_tk_w.a[24] = arg0;
 }
 
 INCLUDE_ASM("asm/nonmatchings/dcon", tk_sw_set);
 
 M2C_UNK load_feplib();
-void net_char_load();
 void net_char_load(s32 arg0) {
     u32 temp_v1;
 

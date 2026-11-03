@@ -11,10 +11,12 @@ sys.argv, rest = sys.argv[:1], sys.argv[1:]
 v = "-v" in rest; rest = [x for x in rest if x != "-v"]
 base = "HEAD"
 if "--base" in rest: i = rest.index("--base"); base = rest[i+1]; del rest[i:i+2]
+srcfile = None
+if "--srcfile" in rest: i = rest.index("--srcfile"); srcfile = rest[i+1]; del rest[i:i+2]
 subs = []
 while "--sub" in rest: i = rest.index("--sub"); subs.append(rest[i+1].split("=>")); del rest[i:i+2]
 tu, fn, draft = rest
-src = subprocess.run(["git", "show", f"{base}:src/{tu}.c"], capture_output=True, text=True, check=True).stdout
+src = open(srcfile).read() if srcfile else subprocess.run(["git", "show", f"{base}:src/{tu}.c"], capture_output=True, text=True, check=True).stdout
 for x, y in subs: assert x in src, x; src = src.replace(x, y)
 pat = re.compile(r'INCLUDE_ASM\("asm/nonmatchings/[^"]+",\s*%s\);' % re.escape(fn))
 assert pat.search(src), "no INCLUDE_ASM for " + fn

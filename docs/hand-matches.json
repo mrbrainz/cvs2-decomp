@@ -8561,6 +8561,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "Set_DirectModemError@0x00335080",
+   "function": "Set_DirectModemError",
+   "address": "0x00335080",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "dcon",
+   "note": "R139: union struct-view of dcon_tk_w (fa_ transform) gives lui-at per access",
+   "evidence": [
+    "dcon"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "network_data_load@0x003347B0",
+   "function": "network_data_load",
+   "address": "0x003347B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "dcon",
+   "note": "R139: union struct-view of dcon_tk_w (fa_ transform) gives lui-at per access",
+   "evidence": [
+    "dcon"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dcon_init@0x00333FA0",
+   "function": "dcon_init",
+   "address": "0x00333FA0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "dcon",
+   "note": "R139: union struct-view of dcon_tk_w (fa_ transform) gives lui-at per access",
+   "evidence": [
+    "dcon"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

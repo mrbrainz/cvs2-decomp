@@ -436,3 +436,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl1a_spc5 | 0x0021FD50 | matched | Haiku pilot via match_daemon (claude-haiku) |
 | pl29_sp64 | 0x0024E4D0 | matched | Haiku pilot via match_daemon (claude-haiku) |
 | rs_sel_main | 0x001B6230 | matched | R132: block-scope extern struct view of SelectWork (forces lui at per access) |
+| Set_DirectModemError | 0x00335080 | matched | R139: union struct-view of dcon_tk_w (fa_ transform) gives lui-at per access |
+| network_data_load | 0x003347B0 | matched | R139: union struct-view of dcon_tk_w (fa_ transform) gives lui-at per access |
+| dcon_init | 0x00333FA0 | matched | R139: union struct-view of dcon_tk_w (fa_ transform) gives lui-at per access |
