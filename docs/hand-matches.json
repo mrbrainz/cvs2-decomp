@@ -8621,6 +8621,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "LoadBinReq@0x0013C700",
+   "function": "LoadBinReq",
+   "address": "0x0013C700",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "nfreload",
+   "note": "R139: union struct-view of load_w (lui-at)",
+   "evidence": [
+    "nfreload"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
