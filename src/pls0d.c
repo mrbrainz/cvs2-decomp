@@ -1,6 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
+typedef struct { f32 a, b, c, d; } V4f;
 s32 Push_work();
 void pls0d_ers();
 void pls0d_die();
@@ -87,11 +89,53 @@ void efct_set_00277C00(PLW *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/pls0d", pls0d_fr1_move);
 
-INCLUDE_ASM("asm/nonmatchings/pls0d", pls0d_fr2_move);
+extern void (*pls0d_fr2_jmp_tbl__78[])();
+void pls0d_fr2_move(PLW *wk);
+void pls0d_fr2_move(PLW *wk) {
+    PLW *temp_a2;
+    PLW *temp_a3;
+    s8 temp_a1;
+
+    temp_a2 = wk->owner;
+    temp_a1 = wk->unk_001;
+    temp_a3 = temp_a2->opp;
+    if (temp_a1 != temp_a2->unk_001) {
+        Push_work(wk);
+        return;
+    }
+    wk->unk_024 = temp_a2->unk_024;
+    wk->unk_08B = temp_a2->unk_08B - 1;
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a2 + 0x48);
+    if ((u8) temp_a3->unk_1A3[1] == 0) {
+        pls0d_fr2_jmp_tbl__78[wk->unk_004](wk, temp_a1, temp_a2, temp_a3);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls0d", pls0d_fr5_move);
 
-INCLUDE_ASM("asm/nonmatchings/pls0d", pls0d_fr3_move);
+extern void (*pls0d_fr3_jmp_tbl__96[])();
+void pls0d_fr3_move(PLW *wk);
+void pls0d_fr3_move(PLW *wk) {
+    PLW *temp_a2;
+    PLW *temp_a3;
+    s8 temp_a1;
+
+    temp_a2 = wk->owner;
+    temp_a1 = wk->unk_001;
+    temp_a3 = temp_a2->opp;
+    if (temp_a1 != temp_a2->unk_001) {
+        Push_work(wk);
+        return;
+    }
+    wk->unk_024 = temp_a2->unk_024;
+    wk->unk_08B = temp_a2->unk_08B - 1;
+    wk->disp_flags = temp_a2->disp_flags;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a2 + 0x60);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a2 + 0x48);
+    if ((u8) temp_a3->unk_1A3[1] == 0) {
+        pls0d_fr3_jmp_tbl__96[wk->unk_004](wk, temp_a1, temp_a2, temp_a3);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls0d", pls0d_fr4_move);
 

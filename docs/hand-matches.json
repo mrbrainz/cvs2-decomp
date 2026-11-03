@@ -4141,6 +4141,106 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pls0d_fr2_move@0x00277D10",
+   "function": "pls0d_fr2_move",
+   "address": "0x00277D10",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls0d",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pls0d"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls0d_fr3_move@0x00277E50",
+   "function": "pls0d_fr3_move",
+   "address": "0x00277E50",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls0d",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pls0d"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls1f_fr_2_move@0x00284560",
+   "function": "pls1f_fr_2_move",
+   "address": "0x00284560",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls1f",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pls1f"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls1f_fr_3_move@0x00284630",
+   "function": "pls1f_fr_3_move",
+   "address": "0x00284630",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls1f",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pls1f"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls1f_fr_4_move@0x00284700",
+   "function": "pls1f_fr_4_move",
+   "address": "0x00284700",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls1f",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pls1f"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
