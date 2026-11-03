@@ -3,6 +3,8 @@
 #include "m2c.h"
 void action_set();
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
+typedef struct { f32 a, b, c, d; } V4f;
 extern void (*pet1e_mv03_jmp__168[])();
 void pet1e_mv03();
 typedef long long s64;
@@ -27,7 +29,21 @@ void pet1e_set(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", efct_set_001AEBA0);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_move);
+extern void (*pet1e_jmp_tbl__48[])();
+void pet1e_move(PLW *wk);
+void pet1e_move(PLW *wk) {
+    PLW *temp_a1;
+    PLW *temp_a2;
+
+    temp_a1 = wk->owner;
+    temp_a2 = temp_a1->opp;
+    wk->disp_flags = temp_a1->disp_flags;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a1 + 0x60);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a1 + 0x48);
+    if ((u8) temp_a2->unk_1A3[1] == 0) {
+        pet1e_jmp_tbl__48[wk->unk_004](wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_int);
 

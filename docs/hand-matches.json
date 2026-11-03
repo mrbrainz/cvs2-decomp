@@ -9661,6 +9661,126 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "staff_mv09@0x002D4F70",
+   "function": "staff_mv09",
+   "address": "0x002D4F70",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "staff",
+   "note": "R137: arg0->wk, named PLW fields",
+   "evidence": [
+    "staff"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type00_int_002AC670@0x002AC670",
+   "function": "type00_int_002AC670",
+   "address": "0x002AC670",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl1e",
+   "note": "R137: arg0->wk, named PLW fields",
+   "evidence": [
+    "pshl1e"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "st02_05_move@0x002CBCD0",
+   "function": "st02_05_move",
+   "address": "0x002CBCD0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "st02",
+   "note": "R137: arg0->wk, named PLW fields, call args",
+   "evidence": [
+    "st02"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pet1e_move@0x001AEC60",
+   "function": "pet1e_move",
+   "address": "0x001AEC60",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pet1e",
+   "note": "R137: arg0->wk, named PLW fields, call args",
+   "evidence": [
+    "pet1e"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "free14_ps_move@0x001818F0",
+   "function": "free14_ps_move",
+   "address": "0x001818F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "free14",
+   "note": "R137: arg0->wk, named PLW fields, call args",
+   "evidence": [
+    "free14"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "free14_move@0x00181810",
+   "function": "free14_move",
+   "address": "0x00181810",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "free14",
+   "note": "R137: arg0->wk, named PLW fields, call args",
+   "evidence": [
+    "free14"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

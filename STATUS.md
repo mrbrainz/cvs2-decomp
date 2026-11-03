@@ -491,3 +491,9 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | type00_int_0029C080 | 0x0029C080 | matched | R137: hand-fixed large draft |
 | type04_int_002AD130 | 0x002AD130 | matched | R137: hand-fixed large draft |
 | type01_int_002835B0 | 0x002835B0 | matched | R137: V4f copy |
+| staff_mv09 | 0x002D4F70 | matched | R137: arg0->wk, named PLW fields |
+| type00_int_002AC670 | 0x002AC670 | matched | R137: arg0->wk, named PLW fields |
+| st02_05_move | 0x002CBCD0 | matched | R137: arg0->wk, named PLW fields, call args |
+| pet1e_move | 0x001AEC60 | matched | R137: arg0->wk, named PLW fields, call args |
+| free14_ps_move | 0x001818F0 | matched | R137: arg0->wk, named PLW fields, call args |
+| free14_move | 0x00181810 | matched | R137: arg0->wk, named PLW fields, call args |

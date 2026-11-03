@@ -3,6 +3,7 @@
 extern void (*staff_mv_jmp__243[])();
 void staff_mv();
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 void staff_mv03();
 
 void draw_dm29();
@@ -198,6 +199,28 @@ INCLUDE_ASM("asm/nonmatchings/staff", staff_mv07);
 
 INCLUDE_ASM("asm/nonmatchings/staff", staff_mv08);
 
-INCLUDE_ASM("asm/nonmatchings/staff", staff_mv09);
+extern u8 model_work[];
+void staff_mv09(PLW *wk);
+void staff_mv09(PLW *wk) {
+    s32 temp_a1_2;
+    s8 temp_v1;
+    PLW *temp_a1;
+
+    temp_v1 = wk->unk_004;
+    temp_a1 = M2C_FIELD(wk, void **, 0x18);
+    if (temp_v1 == 0) {
+        wk->unk_004 = (s8) (temp_v1 + 1);
+        wk->unk_002 = 1;
+        wk->unk_088 = 0x27;
+        M2C_FIELD(wk, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        wk->disp_flags = (s32) (wk->disp_flags | 0x11);
+    }
+    *(V3f *)((u8 *)wk + 0x30) = *(V3f *)((u8 *)temp_a1 + 0x30);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a1 + 0x48);
+    temp_a1_2 = temp_a1->unk_004;
+    if (temp_a1_2 == 3) {
+        Push_work(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/staff", staff_mv0a);
