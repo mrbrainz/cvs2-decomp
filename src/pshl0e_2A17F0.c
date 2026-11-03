@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 s32 Push_hitck();
 void pshl0e_001_ers();
 
@@ -84,7 +85,6 @@ void pshl0e_001_die(PLW *wk) {
     pshl0e_001_die_tbl__124[wk->unk_005]();
 }
 
-typedef struct { f32 x, y, z; } V3f;
 void pshl0e_001_die0(PLW *wk);
 void pshl0e_001_die0(PLW *wk) {
     PLW *temp_s0;

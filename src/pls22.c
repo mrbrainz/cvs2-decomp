@@ -1,8 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-typedef struct { f32 x, y, z; } V3f;
 typedef struct { f32 a, b, c, d; } V4f;
+typedef struct { f32 x, y, z; } V3f;
 s32 Push_work();
 void pls22_ers();
 

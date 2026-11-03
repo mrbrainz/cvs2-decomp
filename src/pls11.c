@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 a, b, c, d; } V4f;
 void pls11_ers();
 void pls11_die();
 
@@ -129,7 +130,6 @@ INCLUDE_ASM("asm/nonmatchings/pls11", pls11_move);
 
 INCLUDE_ASM("asm/nonmatchings/pls11", pls11_fr_1_move);
 
-typedef struct { f32 a, b, c, d; } V4f;
 extern void (*pls11_fr_2_jmp_tbl__110[])();
 void pls11_fr_2_move(PLW *wk);
 void pls11_fr_2_move(PLW *wk) {

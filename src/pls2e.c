@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 extern void (*pls2e_jmp_tbl__100[])();
 void pls2e_move00();
 s32 Push_work();
@@ -376,7 +377,6 @@ void pls2e_mov5(PLW *wk) {
     pls2e_mjmp_tbl5__330[wk->unk_005]();
 }
 
-typedef struct { f32 x, y, z; } V3f;
 void pls2e_mov50(PLW *wk);
 void pls2e_mov50(PLW *wk) {
     PLW *temp_s0;

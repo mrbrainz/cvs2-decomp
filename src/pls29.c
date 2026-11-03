@@ -1,8 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
-typedef struct { f32 x, y, z; } V3f;
 typedef struct { f32 a, b, c, d; } V4f;
+typedef struct { f32 x, y, z; } V3f;
 void type03_die();
 extern void (*type02_mov_tbl__177[])();
 void type02_mov_0028BCC0();

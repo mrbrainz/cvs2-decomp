@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 void pls1e_die();
 s32 Push_work();
 void pls1e_ers();
@@ -111,7 +112,6 @@ INCLUDE_ASM("asm/nonmatchings/pls1e", type03_move_00283A10);
 
 INCLUDE_ASM("asm/nonmatchings/pls1e", type03_int_00283A90);
 
-typedef struct { f32 x, y, z; } V3f;
 void type03_mov_00283B90(PLW *wk);
 void type03_mov_00283B90(PLW *wk) {
     PLW *temp_s0;
