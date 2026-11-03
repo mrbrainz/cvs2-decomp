@@ -197,3 +197,9 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pls2e_mov50 | 0x00291740 | matched | R131: f32 triple/quad struct copy (V3f/V4f) or arg/reg fix |
 | pshl0e_001_die0 | 0x002A20B0 | matched | R131: f32 triple/quad struct copy (V3f/V4f) or arg/reg fix |
 | type05_die | 0x00286B00 | matched | R131: f32 triple/quad struct copy (V3f/V4f) or arg/reg fix |
+| exp10_move | 0x0027A3C0 | matched | R131: f32 struct copy (V3f/V4f) |
+| pls10_fr_1_move | 0x00279C30 | matched | R131: f32 struct copy (V3f/V4f) |
+| pls10_fr_2_move | 0x00279D30 | matched | R131: f32 struct copy (V3f/V4f) |
+| pls10_fr_3_move | 0x00279E30 | matched | R131: f32 struct copy (V3f/V4f) |
+| pls10_fr_7_move | 0x0027A110 | matched | R131: f32 struct copy (V3f/V4f) |
+| pls10_fr_8_move | 0x0027A200 | matched | R131: f32 struct copy (V3f/V4f) |
