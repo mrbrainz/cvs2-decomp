@@ -215,6 +215,25 @@
     "description": "timer_dec_sub (10,669 chars) and pl2c_jatck_set (8,100) exceed the 8,000-char budget and are skipped without a model attempt.",
     "done_when": "Hunk-only or windowed prompts make large near misses eligible within budget; tests cover the size gate and compaction.",
     "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
+   },
+   {
+      "id": "R134",
+      "order": 120,
+      "phase": "P2",
+      "size": "L",
+      "status": "In progress",
+      "depends": [
+         "R133"
+      ],
+      "row": "Matching / automatch",
+      "read": [
+         "try/hf/r133/scan3.log",
+         "try/hf/r133/scan.py"
+      ],
+      "title": "Hand-fix the ~68 leftover transformed drafts after R133",
+      "description": "After R133 about 68 scanned drafts still fail: bat_*_init (20-133 diff), efct08/efct0b (~20), cs_menu_002/003 (5), efct_28A5B0/type00_int_0028ACC0 (4), plus prototype mismatches (pls29 *_int), undefined identifiers and implicit-conversion errors. Work nearest-first.",
+      "done_when": "Each listed draft matched byte-identical or recorded with its remaining diff; classes of failure documented.",
+      "note": "2026-11-03: started by sonnet-5.5."
    }
   ],
   "completed_ids": [
