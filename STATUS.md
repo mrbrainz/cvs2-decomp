@@ -172,3 +172,7 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl0d_sp0e9 | 0x001F1C00 | matched | switch cases 0,1,2 in order |
 | com_ex_hadou | 0x001F7BC0 | matched | pl_com_all_clr now K&R decl |
 | cmd_musasa_ck | 0x00208600 | matched | temp_s0 = arg0+0x3C0 hoisted |
+| ending_sl_vo_init | 0x0018CE20 | matched | void; ending_vol_d now f32 |
+| ending_sl_vo_move | 0x0018CE80 | matched | ending_vol/code u8; s32 local with &0xFF |
+| ty02_app04_001E2130 | 0x001E2130 | matched | pl_init_pos_tbl[].f0, plain /48 |
+| load_tex_stage | 0x00141430 | matched | (s32)((u8*)RAM_FREE_WORK_START+off) forces lui at |

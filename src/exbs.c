@@ -3,10 +3,10 @@
 extern void (*exbs_set_move_tbl__348[])();
 void exbs_set_move();
 #include "m2c.h"
-extern s8 ending_code;
+extern u8 ending_code;
 extern s16 ending_timer;
-extern s8 ending_vol;
-extern s32 ending_vol_d;
+extern u8 ending_vol;
+extern f32 ending_vol_d;
 void ending_sl_vo_work_init();
 extern u8 exbs_set04_tbl[];
 void exbs_set04();
@@ -103,9 +103,38 @@ void ending_sl_vo_work_init(void) {
     ending_code = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", ending_sl_vo_init);
+void ending_sl_vo_init(s32 arg0, s32 arg1, s32 arg2);
+void ending_sl_vo_init(s32 arg0, s32 arg1, s32 arg2) {
+    ending_timer = arg2;
+    if (arg0 == 0) {
+        ending_vol = 0x7F;
+        ending_vol_d = -(127.0f / (f32)arg2);
+    } else {
+        ending_vol = 0;
+        ending_vol_d = 127.0f / (f32)arg2;
+    }
+    ending_code = arg1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/exbs", ending_sl_vo_move);
+void ending_sl_vo_move(void);
+void ending_sl_vo_move(void) {
+    s32 v;
+    if (ending_timer != 0) {
+        ending_timer -= 1;
+        if (ending_timer > 0) {
+            ending_vol = ending_vol + ending_vol_d;
+            v = ending_vol;
+            if (((s8)v >= 0) && ((v & 0xFF) < 0x80)) {
+                CpSnd_sl_vol_Req(ending_code, v);
+            }
+        } else {
+            ending_timer = 0;
+            ending_vol = 0;
+            ending_vol_d = 0;
+            ending_code = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", ending_cut_sub);
 

@@ -3281,6 +3281,86 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "ending_sl_vo_init@0x0018CE20",
+   "function": "ending_sl_vo_init",
+   "address": "0x0018CE20",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "exbs",
+   "note": "void; ending_vol_d now f32",
+   "evidence": [
+    "exbs"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "ending_sl_vo_move@0x0018CE80",
+   "function": "ending_sl_vo_move",
+   "address": "0x0018CE80",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "exbs",
+   "note": "ending_vol/code u8; s32 local with &0xFF",
+   "evidence": [
+    "exbs"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "ty02_app04_001E2130@0x001E2130",
+   "function": "ty02_app04_001E2130",
+   "address": "0x001E2130",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl0a",
+   "note": "pl_init_pos_tbl[].f0, plain /48",
+   "evidence": [
+    "pl0a"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "load_tex_stage@0x00141430",
+   "function": "load_tex_stage",
+   "address": "0x00141430",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "load_140750",
+   "note": "(s32)((u8*)RAM_FREE_WORK_START+off) forces lui at",
+   "evidence": [
+    "load_140750"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

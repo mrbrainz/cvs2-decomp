@@ -12,14 +12,32 @@ INCLUDE_ASM("asm/nonmatchings/load_140750", load_req);
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_set);
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_stage);
+M2C_UNK AR_load_texture_memory(M2C_UNK, s32);
+M2C_UNK AR_set_material(u8 *, s32, M2C_UNK);
+M2C_UNK poladrs_change(s32, s32);
+M2C_UNK Meltw(s32, s32);
+M2C_UNK Meltw(s32, s32);
+extern s32 RAM_FREE_WORK_START;
+extern u8 model_work[];
+extern s8 stage_type;
+M2C_UNK AR_set_model();
+void load_tex_stage(void);
+void load_tex_stage(void) {
+    light_set_stage();
+    Meltw((s32)((u8 *)RAM_FREE_WORK_START + 0x670000), RAM_FREE_WORK_START);
+    poladrs_change((s32)((u8 *)RAM_FREE_WORK_START + 0x500000), RAM_FREE_WORK_START);
+    AR_load_texture_memory(0x810, RAM_FREE_WORK_START);
+    AR_set_material(model_work, (s32)((u8 *)RAM_FREE_WORK_START + 0x500000), 0x810);
+    if (stage_type == 4) {
+        flSetRenderState(1, 1);
+    }
+    AR_set_model(model_work, (s32)((u8 *)RAM_FREE_WORK_START + 0x500000));
+    flSetRenderState(1, 0);
+}
 
 extern s32 RAM_FREE_WORK_START;
 extern u8 model_work[];
-M2C_UNK AR_load_texture_memory(M2C_UNK, s32);
 M2C_UNK AR_set_effect_model(u8 *, s32, s32, M2C_UNK);
-M2C_UNK AR_set_material(u8 *, s32, M2C_UNK);
-M2C_UNK poladrs_change(s32, s32);
 extern s32 RAM_COM_EFCT_START;
 void load_tex_effect();
 void load_tex_effect(void *arg0) {
@@ -57,9 +75,7 @@ INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm30);
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dc09);
 
-M2C_UNK Meltw(s32, s32);
 M2C_UNK load_nml_texture(s32, void *, M2C_UNK);
-M2C_UNK Meltw(s32, s32);
 M2C_UNK load_plface_set(s32, s32, M2C_UNK, s32);
 extern s8 dc13_tex_conv;
 void load_tex_dc13(void *arg0);

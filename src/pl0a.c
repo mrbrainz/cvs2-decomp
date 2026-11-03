@@ -254,7 +254,23 @@ void ty02_app03_001E20E0(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", ty02_app04_001E2130);
+void ty02_app04_001E2130(PLW *wk);
+void ty02_app04_001E2130(PLW *wk) {
+    s32 temp_a2;
+    s32 temp_a3;
+
+    pl_char_move(wk);
+    if ((s8)wk->frm_flags < 0) {
+        wk->unk_3C9 += 1;
+        pl_char_set(wk, 2, 0x16);
+        temp_a2 = wk->pos_fx_x;
+        temp_a3 = pl_init_pos_tbl[wk->unk_548].f0;
+        wk->vel_x = (temp_a3 - temp_a2) / 48;
+        wk->acc_x = 0;
+        wk->vel_y = 0x90000;
+        wk->acc_y = -0x6000;
+    }
+}
 
 void ty02_app05_001E21E0();
 void ty02_app05_001E21E0(PLW *wk) {
