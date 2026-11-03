@@ -161,29 +161,6 @@
     "note": "2026-10-30: split from R98."
    },
    {
-    "id": "R113",
-    "order": 109,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "R111",
-     "R112"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "tools/match_dashboard_cvs2.py",
-     "tools/match_ladder.py",
-     "tools/match_ladder_integrate.py",
-     "docs/matching-dashboard.html",
-     "tools/test_match_dashboard_adapter.py"
-    ],
-    "title": "Auto-match: show historical committed functions without ladder integration markers",
-    "description": "The grid shows Committed only when the scratch record has an integrated marker. Older/manual commits appear merely Matched although already implemented in C and correctly excluded from integration counts. Reproduction: select/first_makedisp in try/ladder/dashboard/a4e16a5068014309/state.json has best_score 0 and no integrated field, but its C definition was committed in 0fbaf61 on 2026-10-30. Reconcile the display using current tracked source and commit evidence. Distinguish committed C from uncommitted source replacements; never fabricate an integration commit or edit game source to fix the label.",
-    "done_when": "Tests cover historical committed C without an integrated marker, normal ladder integration, a genuine unmatched candidate and an uncommitted C replacement. Historical commits display Committed or equally clear wording, remain excluded from reintegration, and counts stay correct. Verify in browser.",
-    "note": "2026-10-31: user requested bug ticket; implementation not started."
-   },
-   {
     "id": "R123",
     "order": 110,
     "phase": "P2",
@@ -281,6 +258,7 @@
    "R110",
    "R111",
    "R112",
+   "R113",
    "R114",
    "R115",
    "R116",

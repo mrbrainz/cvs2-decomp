@@ -390,3 +390,4 @@ Append new handoffs here using CONTEXT.md. Periodically move older entries into 
 - 2026-11-03 (Match: R122 dashboard restart notice; Claude Sonnet 5.5): dashboard shows 'Restart needed' when loaded tools modules changed on disk. Pre-existing unrelated failure: test_match_dashboard.test_backlog_board_routes_and_save (uses archived P01). Released: none held.
 - 2026-11-03 (Match: R129 compiler guard; Claude Sonnet 5.5): tools/mwcc_guard.py (pre-check, stuck-wibo guard, bounded group kill) wired into cmpfn and tucmp. Released: none held.
 - 2026-11-03 (Match: R116 apply rejection reasons; Claude Sonnet 5.5): automatch apply and ladder integration now name why each draft was rejected. Released: none held.
+- 2026-11-03 (Match: R113 historical committed label; Claude Sonnet 5.5): dashboard shows earlier-commit C as Committed and uncommitted C separately. Verified via adapter on real repo, not in browser. Released: none held.

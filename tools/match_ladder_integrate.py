@@ -80,6 +80,37 @@ def unmatched(root, target):
     return path.is_file() and bool(re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', path.read_text()))
 
 
+def _defined(text, fn):
+    return bool(re.search(r'(?m)^[\w *]+\b' + re.escape(fn) + r'\s*\([^;{)]*\)\s*\{', text)) \
+        and not re.search(r'INCLUDE_ASM\("[^"\n]+",\s*' + re.escape(fn) + r'\);', text)
+
+
+def source_status(root, target, git=None):
+    """How a best_score-0 scratch record stands in tracked source, without an integration marker:
+    dict(state='committed', commit=short|None) when HEAD already has a C definition (older or manual
+    commit); dict(state='uncommitted') when only the working tree does; None when the function is
+    still INCLUDE_ASM / absent. Never writes anything."""
+    if not re.fullmatch(r'\w+/\w+', target):
+        return None
+    tu, fn = target.split('/')
+    path = Path(root) / 'src' / (tu + '.c')
+    if not path.is_file() or not _defined(path.read_text(), fn):
+        return None
+    git = git or (lambda *args: subprocess.run(['git', *args], cwd=root, capture_output=True, text=True,
+                                               stdin=subprocess.DEVNULL).stdout)
+    try:
+        head = git('show', f'HEAD:src/{tu}.c')
+    except Exception:  # noqa: BLE001 - display-only evidence; any git failure leaves the label alone
+        return None  # no git evidence: leave the label alone
+    if not _defined(head, fn):
+        return dict(state='uncommitted')
+    try:
+        sha = git('log', '-1', '--format=%h', f'-S{fn});', '--', f'src/{tu}.c').strip()
+    except Exception:  # noqa: BLE001
+        sha = ''
+    return dict(state='committed', commit=sha or None)
+
+
 def fingerprint(root, target, draft):
     """A rejected draft is retried only once it or its TU source changes."""
     src = Path(root) / 'src' / (target.split('/')[0] + '.c')

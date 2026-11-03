@@ -873,6 +873,9 @@ class Cvs2Adapter:
             if not active:
                 for r in rows:
                     r['current'] = None
+            for r in rows:  # older/manual commits carry no integration marker: reconcile with tracked source
+                if r['best'] == 0 and not r.get('integrated'):
+                    r['source'] = integration.source_status(self.root, r['target'])
             pending = integration.candidates(self.root, paths[:1])
             needs_fix = {}
             pending_all = integration.candidates(self.root, paths, needs_fix)

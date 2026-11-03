@@ -278,3 +278,56 @@ class ApplyReasonParsing(unittest.TestCase):
                 'f': 'draft could not be spliced into the TU', 'g': 'compile error: Error: bad',
                 'h': 'build not byte-identical: 4 differing bytes, first in k'})
             self.assertEqual(I.apply_reasons(Path(folder) / 'missing.log'), {})
+
+
+class SourceStatus(unittest.TestCase):
+    DEF = "int f(int a) {\n    return a;\n}\n"
+    ASM = 'INCLUDE_ASM("asm/nonmatchings/tu", f);\n'
+
+    def status(self, work, head, log='abc1234\n'):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / 'src').mkdir()
+            (Path(folder) / 'src/tu.c').write_text(work)
+            calls = []
+            def git(*args):
+                calls.append(args)
+                return head if args[0] == 'show' else log
+            return I.source_status(folder, 'tu/f', git), calls
+
+    def test_historical_commit_without_marker(self):
+        self.assertEqual(self.status(self.DEF, self.DEF)[0], dict(state='committed', commit='abc1234'))
+
+    def test_uncommitted_replacement(self):
+        result, calls = self.status(self.DEF, self.ASM)
+        self.assertEqual(result, dict(state='uncommitted'))
+        self.assertEqual([c[0] for c in calls], ['show'])
+
+    def test_genuine_unmatched_candidate_is_not_committed(self):
+        self.assertIsNone(self.status(self.ASM, self.ASM)[0])
+
+    def test_historical_commit_stays_excluded_from_integration(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / 'src').mkdir()
+            (Path(folder) / 'src/tu.c').write_text(self.DEF)
+            state = Path(folder) / 'state.json'
+            state.write_text(json.dumps({'tu/f': dict(target='tu/f', best_score=0, best='x.c', tiers={})}))
+            self.assertEqual(I.candidates(folder, [state]), {})
+
+    def test_adapter_rows_carry_source_state(self):
+        from unittest.mock import patch
+        from match_dashboard_cvs2 import Cvs2Adapter
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'CONTEXT.md').write_text('| Match | Matching / automatch | files | – | free |\n')
+            (root / 'src').mkdir()
+            (root / 'src/tu.c').write_text(self.DEF)
+            run = root / 'try/ladder/r1'
+            run.mkdir(parents=True)
+            rec = lambda t, **k: dict(target=t, best_score=0, tiers={}, **k)
+            (run / 'state.json').write_text(json.dumps({'tu/f': rec('tu/f'), 'tu/g': rec('tu/g', integrated=dict(commit='z'))}))
+            adapter = Cvs2Adapter(root)
+            with patch.object(I, 'source_status', return_value=dict(state='committed', commit='abc1234')) as source:
+                rows = {r['target']: r for r in adapter.ladder_status()['rows']}
+            self.assertEqual(rows['tu/f']['source'], dict(state='committed', commit='abc1234'))
+            self.assertNotIn('source', rows['tu/g'])
+            self.assertEqual(source.call_count, 1)

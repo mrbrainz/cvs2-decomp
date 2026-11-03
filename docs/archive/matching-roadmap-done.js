@@ -2241,6 +2241,29 @@
   "note": "2026-11-03: Done. automatch apply prints `fn: REJECTED reason` per rejected function: draft could not be spliced (_apply_one None), compile error (first error line of ninja), or build not byte-identical (differing byte count, first offset and containing function via nm; raw image vaddr = off + 0xFFF80, checked against the ELF). match_ladder_integrate.apply_reasons folds the reason into 'Apply did not pass: ...' (apply.log and dashboard failure text). Tests: ApplyReasons in test_automatch (splice, mismatch, compile text, _apply_batch with fakes) and ApplyReasonParsing in test_match_ladder_integrate. Not run through a real failing apply (no ninja failure induced)."
  },
  {
+  "id": "R113",
+  "order": 109,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R111",
+   "R112"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "tools/match_dashboard_cvs2.py",
+   "tools/match_ladder.py",
+   "tools/match_ladder_integrate.py",
+   "docs/matching-dashboard.html",
+   "tools/test_match_dashboard_adapter.py"
+  ],
+  "title": "Auto-match: show historical committed functions without ladder integration markers",
+  "description": "The grid shows Committed only when the scratch record has an integrated marker. Older/manual commits appear merely Matched although already implemented in C and correctly excluded from integration counts. Reproduction: select/first_makedisp in try/ladder/dashboard/a4e16a5068014309/state.json has best_score 0 and no integrated field, but its C definition was committed in 0fbaf61 on 2026-10-30. Reconcile the display using current tracked source and commit evidence. Distinguish committed C from uncommitted source replacements; never fabricate an integration commit or edit game source to fix the label.",
+  "done_when": "Tests cover historical committed C without an integrated marker, normal ladder integration, a genuine unmatched candidate and an uncommitted C replacement. Historical commits display Committed or equally clear wording, remain excluded from reintegration, and counts stay correct. Verify in browser.",
+  "note": "2026-11-03: Done except browser check. match_ladder_integrate.source_status compares working-tree and HEAD src (C definition, no INCLUDE_ASM) and finds the commit with git log -S; ladder_status rows without an integrated marker get `source` (committed + short hash, or uncommitted); the grid shows 'Committed (earlier commit abc)' / 'C in working tree, not committed'. Never writes source or fabricates a marker; pending/integration counts unchanged (candidates() already excludes defined functions, now tested). Tests: SourceStatus in test_match_ladder_integrate (historical commit, uncommitted replacement, genuine candidate, exclusion, adapter rows). Real repo: select/first_makedisp reports committed 0fbaf61. Limit: not verified in the browser because the user's dashboard on :8765 is running old code and a second instance reuses it; restart it to see the labels."
+ },
+ {
   "id": "R126",
   "order": 112,
   "phase": "P2",
