@@ -233,7 +233,7 @@
       "title": "Hand-fix the ~68 leftover transformed drafts after R133",
       "description": "After R133 about 68 scanned drafts still fail: bat_*_init (20-133 diff), efct08/efct0b (~20), cs_menu_002/003 (5), efct_28A5B0/type00_int_0028ACC0 (4), plus prototype mismatches (pls29 *_int), undefined identifiers and implicit-conversion errors. Work nearest-first.",
       "done_when": "Each listed draft matched byte-identical or recorded with its remaining diff; classes of failure documented.",
-      "note": "2026-11-03: started by sonnet-5.5."
+      "note": "2026-11-03: 32 of the ~68 matched so far (whole tree 5272 -> 5240). Fix classes: missing `s32 fptosi(f32);` prototype; s32 not s8 for temps passed on; pos_x/pos_y assigned directly per branch, `pos_y = pos_y + fptosi()` not +=; `wk->alpha += 0.1f`; void *arg0 -> PLW *wk; Push_work(wk). Left (~36): bat_*_init (20-133 diff), efct08 mask_int/nail_int (4), efct0b_int2 (5), pls1b_move2 (4), pls29 type0a_mov (4), dm08_id05, free14_*, pet1e_move, pl2d_sp122, pls10/11 fr_1/fr_5 pos_set, pls16 type03_mov, pls1a_int, plus compile failures (illegal function definition in efct*_move, undefined wk/second)."
    }
   ],
   "completed_ids": [
