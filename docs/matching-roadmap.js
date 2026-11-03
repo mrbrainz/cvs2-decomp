@@ -65,8 +65,44 @@
   ],
   "activities": [
    {
-    "id": "R60",
+    "id": "R124",
     "order": 16,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/tucmp.py",
+     "tools/automatch.py _apply_one"
+    ],
+    "title": "tucmp: parity with the integration splice",
+    "description": "tucmp failed on pl_266FC0/pl_dm_to_clr with errors the real build did not hit, and did not mirror callee prototype hoisting for hand-written drafts.",
+    "done_when": "Every splice step used by integration runs in tucmp with a shared code path; test covers the pl_dm_to_clr and CS_PauseMove01 cases.",
+    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
+   },
+   {
+    "id": "R79",
+    "order": 67,
+    "phase": "P6",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "R78"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/matching-near-miss.md",
+     "docs/parallel-matching.md"
+    ],
+    "title": "Three unresolved retained source and ABI near misses",
+    "description": "Remaining R78 targets: cs_2DACE0/CS_PauseMove040, em_184520/read012, ge/restore_groove_work2. Use retained queue manifests and s107 hypothesis logs; reconstruct caller ABI before integration. read012 and restore_groove_work2 retain v0/v1 constant differences; CS_PauseMove040 retains mask register/order differences plus a no-argument TU caller. No new inference/API spending, library work or broad permutation authorized.",
+    "done_when": "Focused compiler/source evidence resolves or explains remaining differences; any integrations pass full-TU rescoring, executable byte equality and coverage.",
+    "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started. 2026-11-03 retry (Claude Sonnet 5.5, hand tucmp only, no permuter/model): restore_groove_work2 ~15 more spellings (param s8/s32, casts, temps, global u8/char/s8, order) all 4 diff lines (v0 vs v1); read012 4 spellings (wk copy, store order, chained stores) 4-6; CS_PauseMove040 with caller changed to pass arg0 (--sub) and a local byte struct: best 11 diff lines, void* + field form 14. read012 and restore_groove_work2 share one cause: target puts the stored constant in v1 in a tail-call (j) function, MWCC picks v0; nothing source-level found. Still open; next step would be a bounded permuter run (needs approval)."
+   },
+   {
+    "id": "R60",
+    "order": 68,
     "phase": "P2",
     "size": "M",
     "status": "Backlog",
@@ -90,7 +126,7 @@
    },
    {
     "id": "R61",
-    "order": 67,
+    "order": 79,
     "phase": "P2",
     "size": "S",
     "status": "Backlog",
@@ -111,44 +147,6 @@
     "note": "2026-10-29: Follow-up from approved R58 pilot; no additional inference or integration authorized. 2026-10-29: Offline preparation ready, reusing R59 single-target feedback/scoring and R58 profile tooling. Corrected image-tool switch to locally verified features.view_image=false; JSON-consistent short solver. Production defaults unchanged; no API backend. ChatGPT CLI login verified; run rejects API-key environment variables and non-ChatGPT login. Frozen try/r61_profile_feedback: abise/sippu seeds 19/21, same gpt-6.1-sol/low and initial diff, up to 2 attempts/target/profile; proposed <=8 CLI launches with 180s timeout, scratch scoring only. Local renders baseline/minimal 78971/42380 JSON bytes, not tokens. 95 relevant tests pass; no inference calls. Awaiting separate bounded launch approval, live quality evidence and adoption decision."
    },
    {
-    "id": "R69",
-    "order": 68,
-    "phase": "P2",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "R15",
-     "R66"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_route.py"
-    ],
-    "title": "Approved data run for R15 learned routing",
-    "description": "Small approved multi-model attempt run to train --learned-routes; only worthwhile if R66 runs at scale.",
-    "done_when": "Route table produced from real data; recommendation documented.",
-    "note": "2026-10-29 s97: added from decomp next-steps options review."
-   },
-   {
-    "id": "R79",
-    "order": 79,
-    "phase": "P6",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "R78"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "docs/matching-near-miss.md",
-     "docs/parallel-matching.md"
-    ],
-    "title": "Three unresolved retained source and ABI near misses",
-    "description": "Remaining R78 targets: cs_2DACE0/CS_PauseMove040, em_184520/read012, ge/restore_groove_work2. Use retained queue manifests and s107 hypothesis logs; reconstruct caller ABI before integration. read012 and restore_groove_work2 retain v0/v1 constant differences; CS_PauseMove040 retains mask register/order differences plus a no-argument TU caller. No new inference/API spending, library work or broad permutation authorized.",
-    "done_when": "Focused compiler/source evidence resolves or explains remaining differences; any integrations pass full-TU rescoring, executable byte equality and coverage.",
-    "note": "2026-10-29 s107: Recorded unresolved bounded-milestone outcomes; no follow-up run started. 2026-11-03 retry (Claude Sonnet 5.5, hand tucmp only, no permuter/model): restore_groove_work2 ~15 more spellings (param s8/s32, casts, temps, global u8/char/s8, order) all 4 diff lines (v0 vs v1); read012 4 spellings (wk copy, store order, chained stores) 4-6; CS_PauseMove040 with caller changed to pass arg0 (--sub) and a local byte struct: best 11 diff lines, void* + field form 14. read012 and restore_groove_work2 share one cause: target puts the stored constant in v1 in a tail-call (j) function, MWCC picks v0; nothing source-level found. Still open; next step would be a bounded permuter run (needs approval)."
-   },
-   {
     "id": "R15",
     "order": 86,
     "phase": "P4",
@@ -166,25 +164,8 @@
     "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
    },
    {
-    "id": "R124",
-    "order": 111,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/tucmp.py",
-     "tools/automatch.py _apply_one"
-    ],
-    "title": "tucmp: parity with the integration splice",
-    "description": "tucmp failed on pl_266FC0/pl_dm_to_clr with errors the real build did not hit, and did not mirror callee prototype hoisting for hand-written drafts.",
-    "done_when": "Every splice step used by integration runs in tucmp with a shared code path; test covers the pl_dm_to_clr and CS_PauseMove01 cases.",
-    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
-   },
-   {
     "id": "R125",
-    "order": 113,
+    "order": 111,
     "phase": "P2",
     "size": "M",
     "status": "Ready",
@@ -200,10 +181,10 @@
    },
    {
     "id": "R99",
-    "order": 115,
+    "order": 113,
     "phase": "P2",
     "size": "M",
-    "status": "Backlog",
+    "status": "Ready",
     "depends": [],
     "row": "Matching / automatch",
     "read": [
@@ -214,6 +195,25 @@
     "description": "0x3C8-0x3CD is used differently per character: pl05_sp30/sp70 and pl20_sp80 s32 at 0x3C8, pl0b appear/spe bytes at 0x3C8/0x3CA, pl0c_sp30/appear s16 at 0x3C8/0x3CA, pl2f_catch_rate/sp004 s32 at 0x3CC, pl1e nage_* bytes at 0x3CD, overlapping existing u8 unk_3C4/3C7/3C9 table indexes. Decide a representation (gen_struct support for a per-character union, or named overlay members per character family) that keeps every existing access type so codegen is unchanged, then add evidence per member.",
     "done_when": "Representation chosen and documented; ninja byte-identical and coverage OK; retry-changed reported; any game MATCHes integrated.",
     "note": "2026-10-30: split from R98."
+   },
+   {
+    "id": "R69",
+    "order": 115,
+    "phase": "P2",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "R15",
+     "R66"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_route.py"
+    ],
+    "title": "Approved data run for R15 learned routing",
+    "description": "Small approved multi-model attempt run to train --learned-routes; only worthwhile if R66 runs at scale.",
+    "done_when": "Route table produced from real data; recommendation documented.",
+    "note": "2026-10-29 s97: added from decomp next-steps options review."
    }
   ],
   "completed_ids": [
