@@ -161,23 +161,6 @@
     "note": "2026-10-30: split from R98."
    },
    {
-    "id": "R122",
-    "order": 106,
-    "phase": "P2",
-    "size": "XS",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_dashboard.py",
-     "tools/match_dashboard_cvs2.py"
-    ],
-    "title": "Dashboard: show when server code is older than files on disk",
-    "description": "A long-running dashboard server kept pre-fix retry-pool and loop code after commits, so fixes had no effect until a restart.",
-    "done_when": "The page shows a restart-needed notice when loaded tool modules are older than their files; test covers the check.",
-    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
-   },
-   {
     "id": "R129",
     "order": 107,
     "phase": "P2",
@@ -341,6 +324,7 @@
    "R12",
    "R120",
    "R121",
+   "R122",
    "R126",
    "R127",
    "R128",

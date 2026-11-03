@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import threading
 import time
 
@@ -481,6 +482,7 @@ class Cvs2Adapter:
         self.local_enabled = local_run
         self.local_token = secrets.token_urlsafe(32)
         self.local_lock = threading.RLock()
+        self.code_mtimes = self.tool_mtimes()
         self.local_child = None
         self.local_owner = None
         self.local_row_authority = None
@@ -835,6 +837,24 @@ class Cvs2Adapter:
     def ladder_states(self):
         return sorted((self.root / 'try/ladder').rglob('state.json'), key=lambda p: p.stat().st_mtime_ns, reverse=True)
 
+    def tool_mtimes(self):
+        """{file name: mtime} of the loaded tools/ modules (the code this server actually runs)."""
+        out = {}
+        for mod in list(sys.modules.values()):
+            f = getattr(mod, '__file__', None)
+            try:
+                path = Path(f).resolve() if f else None
+                if path and path.parent == (self.root / 'tools').resolve():
+                    out[path.name] = path.stat().st_mtime
+            except (OSError, TypeError, ValueError):
+                continue
+        return out
+
+    def stale_code(self):
+        """Loaded modules whose file changed on disk after this server loaded them (restart needed)."""
+        now = self.tool_mtimes()
+        return sorted(n for n, m in self.code_mtimes.items() if now.get(n, m) > m)
+
     def ladder_status(self):
         import match_ladder
         import match_ladder_integrate as integration
@@ -880,7 +900,7 @@ class Cvs2Adapter:
                         report=match_ladder.report(state) if state else None, settings=settings,
                         loop=dict(self.ladder_loop, remaining_s=max(0, round(self.ladder_loop['until'] - time.time()))) if self.ladder_loop else None,
                         source=str(paths[0].relative_to(self.root)) if paths else None,
-                        ladder_error=ladder_error,
+                        ladder_error=ladder_error, stale_code=self.stale_code(),
                         exit_code=self.ladder_child.poll() if self.ladder_child else None)
 
     def local_run_active(self):

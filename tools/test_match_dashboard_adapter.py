@@ -273,6 +273,25 @@ class LocalRunTest(unittest.TestCase):
                 self.assertEqual(adapter.ladder_round_wait({}, 5, threading.Event())[0], 409)
                 self.assertEqual(rnd.call_count, 1)
 
+    def test_stale_code_names_modules_changed_after_load(self):
+        import tempfile, types, os
+        from pathlib import Path
+        from unittest.mock import patch
+        from match_dashboard_cvs2 import Cvs2Adapter
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'tools').mkdir()
+            mod = root / 'tools/fake_mod.py'
+            mod.write_text('x = 1\n')
+            (root / 'CONTEXT.md').write_text('| Match | Matching / automatch | files | – | free |\n')
+            with patch.dict('sys.modules', {'fake_mod': types.SimpleNamespace(__file__=str(mod))}):
+                adapter = Cvs2Adapter(root)
+                self.assertEqual(adapter.stale_code(), [])
+                later = mod.stat().st_mtime + 10
+                os.utime(mod, (later, later))
+                self.assertEqual(adapter.stale_code(), ['fake_mod.py'])
+                self.assertEqual(adapter.ladder_status()['stale_code'], ['fake_mod.py'])
+
     def test_ladder_status_reports_log_error(self):
         import tempfile
         from pathlib import Path

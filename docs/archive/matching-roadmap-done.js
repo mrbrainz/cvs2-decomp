@@ -2189,6 +2189,23 @@
   "note": "2026-10-31: done (2a6dc25); user requested. Suggested pilot ~20 functions at gate 12 before wider spend. Not run with Codex yet."
  },
  {
+  "id": "R122",
+  "order": 106,
+  "phase": "P2",
+  "size": "XS",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_dashboard.py",
+   "tools/match_dashboard_cvs2.py"
+  ],
+  "title": "Dashboard: show when server code is older than files on disk",
+  "description": "A long-running dashboard server kept pre-fix retry-pool and loop code after commits, so fixes had no effect until a restart.",
+  "done_when": "The page shows a restart-needed notice when loaded tool modules are older than their files; test covers the check.",
+  "note": "2026-11-03: Done. Cvs2Adapter.stale_code() compares loaded tools/ module mtimes with disk; ladder_status exposes stale_code and the page prefixes the Auto-match status line with 'Restart needed: ...'. Test in test_match_dashboard_adapter passes. Not checked in a live browser. Restart the dashboard to load. Note: test_match_dashboard.test_backlog_board_routes_and_save fails independently (edits archived P01), also failing before this change."
+ },
+ {
   "id": "R126",
   "order": 112,
   "phase": "P2",
