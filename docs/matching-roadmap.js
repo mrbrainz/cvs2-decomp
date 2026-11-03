@@ -65,23 +65,6 @@
   ],
   "activities": [
    {
-    "id": "R124",
-    "order": 16,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/tucmp.py",
-     "tools/automatch.py _apply_one"
-    ],
-    "title": "tucmp: parity with the integration splice",
-    "description": "tucmp failed on pl_266FC0/pl_dm_to_clr with errors the real build did not hit, and did not mirror callee prototype hoisting for hand-written drafts.",
-    "done_when": "Every splice step used by integration runs in tucmp with a shared code path; test covers the pl_dm_to_clr and CS_PauseMove01 cases.",
-    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
-   },
-   {
     "id": "R79",
     "order": 67,
     "phase": "P6",
@@ -253,6 +236,7 @@
    "R121",
    "R122",
    "R123",
+   "R124",
    "R126",
    "R127",
    "R128",

@@ -23,9 +23,7 @@ os.makedirs(scratch, exist_ok=True)
 # Splice exactly as integration does (automatch._apply_one), so a rescore MATCH means the TU builds.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import automatch as am
-os.makedirs(f"{scratch}/draft"); open(f"{scratch}/draft/{fn}.c", "w").write(open(draft).read())
-am.OUT = f"{scratch}/draft"
-src = am._apply_one(src, tu, fn)
+src = am.splice_draft(src, tu, fn, draft)
 if src is None: print("draft has no definition of " + fn); print("compile"); sys.exit(1)
 c = f"{scratch}/tu_{fn}.c"; o = f"{scratch}/tu_{fn}.o"
 open(c, "w").write(src)

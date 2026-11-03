@@ -485,8 +485,7 @@ def integrate_batch(q, a):
             texts = dict(originals)
             for target in chosen:
                 tu, fn = target.split('/')
-                am.OUT = str(drafts[target].parent)
-                new = am._apply_one(texts[tu], tu, fn)
+                new = am.splice_draft(texts[tu], tu, fn, drafts[target])
                 if not new or new.count('INCLUDE_ASM(') != texts[tu].count('INCLUDE_ASM(') - 1:
                     raise ValueError('candidate did not replace exactly one assembly function')
                 texts[tu] = new

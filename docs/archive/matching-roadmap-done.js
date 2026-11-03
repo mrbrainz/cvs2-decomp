@@ -236,6 +236,23 @@
   "note": "2026-10-28 s90c: offline only. Explicit --cross-vendor-retry BACKEND in serial backend mode; requires a different vendor and rejects stub, tier routing and pool combinations. One alternate call after a miss (none on MATCH or zero attempts), seeded with retained best draft/diff in separate scratch. Per-call cross-primary/cross-retry logs and candidate reports exclude duplicate submissions; unknown cost remains unknown. Mock tests and full build gates pass; no model calls or learned-routing claims."
  },
  {
+  "id": "R124",
+  "order": 16,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/tucmp.py",
+   "tools/automatch.py _apply_one"
+  ],
+  "title": "tucmp: parity with the integration splice",
+  "description": "tucmp failed on pl_266FC0/pl_dm_to_clr with errors the real build did not hit, and did not mirror callee prototype hoisting for hand-written drafts.",
+  "done_when": "Every splice step used by integration runs in tucmp with a shared code path; test covers the pl_dm_to_clr and CS_PauseMove01 cases.",
+  "note": "2026-11-03: Done. New automatch.splice_draft(src, tu, fn, draft_path) wraps _apply_one (copies the draft to <tmp>/<fn>.c, sets and restores OUT); tucmp and the queue re-score/integration (matching.sources) now both call it instead of hand-managing am.OUT, so there is one splice path. _apply_one already carried add_self_prototype and hoist_callee_prototypes. SpliceParity tests in test_automatch cover the pl_dm_to_clr (earlier unprototyped call gets a self prototype) and CS_PauseMove01 (callee prototype hoisted above a hand draft) shapes, OUT restoration, and that callers carry no private splice; test_matching fakes updated. Live: tucmp pl1b_jatck_set 42 diff lines (unchanged), pl_dm_to_clr on the pre-match base compiles (12 diff lines, no splice error). Limit: integration's switch-table migration (_move_tables) is still not part of tucmp (it affects data, not function diffs); a real CS_PauseMove01 clash ('does not match') is still reported by tucmp as the signature clash it is."
+ },
+ {
   "id": "R16",
   "order": 17,
   "phase": "P5",

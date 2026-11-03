@@ -1116,6 +1116,23 @@ def restore_chain_arg(src, fn, signature, body):
     return "".join(out) + src[pos:]
 
 
+def splice_draft(src, tu, fn, draft_path):
+    """_apply_one for a draft file wherever it lives (tucmp, queue re-score and integration share
+    this): copies it to <tmp>/<fn>.c, points OUT there for the call, restores OUT. None if the
+    draft has no definition of fn or the TU has no INCLUDE_ASM for it."""
+    import tempfile
+    global OUT
+    old = OUT
+    with tempfile.TemporaryDirectory(prefix="splice-") as folder:
+        with open(f"{folder}/{fn}.c", "w") as f:
+            f.write(open(draft_path).read())
+        OUT = folder
+        try:
+            return _apply_one(src, tu, fn)
+        finally:
+            OUT = old
+
+
 def _apply_one(s, tu, fn):
     """Return new TU source with fn's draft in place of its INCLUDE_ASM (or None)."""
     c = open(f"{OUT}/{fn}.c").read().replace(HDR, "")

@@ -393,3 +393,4 @@ Append new handoffs here using CONTEXT.md. Periodically move older entries into 
 - 2026-11-03 (Match: R113 historical committed label; Claude Sonnet 5.5): dashboard shows earlier-commit C as Committed and uncommitted C separately. Verified via adapter on real repo, not in browser. Released: none held.
 - 2026-11-03 (Match: R79 retry; Claude Sonnet 5.5): hand tucmp spelling sweep on restore_groove_work2, read012, CS_PauseMove040; no matches, no src change. Ticket stays Backlog with notes. Released: none held.
 - 2026-11-03 (Match: R123 queue reconcile; Claude Sonnet 5.5): added matching.py reconcile and applied it (135 stale queue entries -> integrated). Released: none held.
+- 2026-11-03 (Match: R124 tucmp splice parity; Claude Sonnet 5.5): automatch.splice_draft shared by tucmp and queue integration; tests for pl_dm_to_clr and CS_PauseMove01 shapes. Released: none held.

@@ -170,7 +170,7 @@ class QueueTests(unittest.TestCase):
             calls.append(args)
             if 'tools/tucmp.py' in args: kw['stdout'].write('tu/f: 4 diff lines\n')
             return subprocess.CompletedProcess(args, 0)
-        fake = SimpleNamespace(_fn_tables=lambda *x: [], _apply_one=lambda *x: draft.read_text())
+        fake = SimpleNamespace(_fn_tables=lambda *x: [], splice_draft=lambda *x: draft.read_text())
         with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'), patch.object(m, 'revision', return_value='abc'), patch.object(m, 'command', side_effect=cmd), patch.dict('sys.modules', automatch=fake):
             with self.assertRaisesRegex(ValueError, 'not MATCH'):
                 m.integrate(self.q, SimpleNamespace(target='tu/f', owner='codex'))
@@ -199,7 +199,7 @@ class QueueTests(unittest.TestCase):
                 raise subprocess.CalledProcessError(1, args)
             return subprocess.CompletedProcess(args, 0)
         apply = lambda text, tu, fn: text.replace(f'INCLUDE_ASM("x", {fn});', f'void {fn}(void) {{}}')
-        fake = SimpleNamespace(_fn_tables=lambda *x: [], _apply_one=apply)
+        fake = SimpleNamespace(_fn_tables=lambda *x: [], splice_draft=lambda text, tu, fn, path: apply(text, tu, fn))
         with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'), patch.object(m, 'revision', return_value='abc'), patch.object(m, 'command', side_effect=cmd), patch.dict('sys.modules', automatch=fake):
             r = m.integrate_batch(self.q, SimpleNamespace(targets=targets, owner='codex'))
         self.assertEqual(r['verified'], ['a/f', 'a/g', 'b/h'])
@@ -224,7 +224,7 @@ class QueueTests(unittest.TestCase):
                 s['tasks'][t].update(status='submitted', result='MATCH', manifest=str(manifest),
                                      draft_sha256=hashlib.sha256(b'x').hexdigest())
         apply = lambda text, tu, fn: text.replace(f'INCLUDE_ASM("x", {fn});', f's32 {fn}(s32 a) {{}}')
-        return root, SimpleNamespace(_fn_tables=lambda *x: [], _apply_one=apply)
+        return root, SimpleNamespace(_fn_tables=lambda *x: [], splice_draft=lambda text, tu, fn, path: apply(text, tu, fn))
 
     def test_batch_integrates_two_same_tu_matches(self):
         # R56: both pl01-style siblings rescore against one base and land in one build.
@@ -288,7 +288,7 @@ class QueueTests(unittest.TestCase):
         root, source, original, draft = self.integration_fixture()
         draft.write_text('s32 f(void) {\n    static s32 cnt;\n    return ++cnt;\n}\n')
         with self.q.state() as s: s['tasks']['tu/f']['draft_sha256'] = hashlib.sha256(draft.read_bytes()).hexdigest()
-        fake = SimpleNamespace(_fn_tables=lambda *x: [], _apply_one=lambda *x: draft.read_text())
+        fake = SimpleNamespace(_fn_tables=lambda *x: [], splice_draft=lambda *x: draft.read_text())
         with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'), patch.object(m, 'revision', return_value='abc'), patch.object(m, 'command', side_effect=lambda a, **kw: rescore_match(a, kw)) as cmd, patch.dict('sys.modules', automatch=fake):
             with self.assertRaisesRegex(ValueError, 'local static'):
                 m.integrate(self.q, SimpleNamespace(target='tu/f', owner='codex'))
@@ -314,7 +314,7 @@ class QueueTests(unittest.TestCase):
                 if len(ninjas) == 2: raise subprocess.CalledProcessError(1, args)
             rescore_match(args, kw)
             return subprocess.CompletedProcess(args, 0)
-        fake = SimpleNamespace(_fn_tables=lambda *x: [], _apply_one=lambda *x: draft.read_text())
+        fake = SimpleNamespace(_fn_tables=lambda *x: [], splice_draft=lambda *x: draft.read_text())
         with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'), patch.object(m, 'revision', return_value='abc'), patch.object(m, 'command', side_effect=cmd), patch.dict('sys.modules', automatch=fake):
             with self.assertRaises(subprocess.CalledProcessError):
                 m.integrate(self.q, SimpleNamespace(target='tu/f', owner='codex'))
@@ -324,7 +324,7 @@ class QueueTests(unittest.TestCase):
 
     def test_verified_requires_gates_and_blocks_next_integration(self):
         root, source, original, draft = self.integration_fixture()
-        fake = SimpleNamespace(_fn_tables=lambda *x: [], _apply_one=lambda *x: draft.read_text())
+        fake = SimpleNamespace(_fn_tables=lambda *x: [], splice_draft=lambda *x: draft.read_text())
         with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'), patch.object(m, 'revision', return_value='abc'), patch.object(m, 'command', side_effect=lambda a, **kw: rescore_match(a, kw)) as cmd, patch.dict('sys.modules', automatch=fake):
             m.integrate(self.q, SimpleNamespace(target='tu/f', owner='codex'))
             checks = [c.args[0] for c in cmd.call_args_list]
@@ -336,7 +336,7 @@ class QueueTests(unittest.TestCase):
 
     def test_baseline_skipped_when_tree_unchanged_since_green(self):
         root, source, original, draft = self.integration_fixture()
-        fake = SimpleNamespace(_fn_tables=lambda *x: [], _apply_one=lambda *x: draft.read_text())
+        fake = SimpleNamespace(_fn_tables=lambda *x: [], splice_draft=lambda *x: draft.read_text())
         with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'), patch.object(m, 'revision', return_value='abc'), patch.object(m, 'command', side_effect=lambda a, **kw: rescore_match(a, kw)) as cmd, patch.dict('sys.modules', automatch=fake):
             (self.q.path / 'green.json').write_text(json.dumps({'key': m.build_key()}))
             m.integrate(self.q, SimpleNamespace(target='tu/f', owner='codex'))
@@ -353,7 +353,7 @@ class QueueTests(unittest.TestCase):
                 if len(ninjas) >= 2: raise subprocess.CalledProcessError(1, args)
             rescore_match(args, kw)
             return subprocess.CompletedProcess(args, 0)
-        fake = SimpleNamespace(_fn_tables=lambda *x: [], _apply_one=lambda *x: draft.read_text())
+        fake = SimpleNamespace(_fn_tables=lambda *x: [], splice_draft=lambda *x: draft.read_text())
         with patch.object(m, 'ROOT', root), patch.object(m, 'ensure_inputs'), patch.object(m, 'revision', return_value='abc'), patch.object(m, 'command', side_effect=cmd), patch.dict('sys.modules', automatch=fake):
             with self.assertRaises(subprocess.CalledProcessError):
                 m.integrate(self.q, SimpleNamespace(target='tu/f', owner='codex'))

@@ -561,6 +561,54 @@ class HoistArrayPtr(unittest.TestCase):
         self.assertIsNotNone(v.hoist_array_ptr(self.code))  # real PLW.txt type lookup
 
 
+class SpliceParity(unittest.TestCase):
+    """tucmp, queue re-score and integration all go through automatch.splice_draft (R124)."""
+    def splice(self, source, fn, draft):
+        import tempfile, os
+        import automatch as am
+        old_out = am.OUT
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "anything.c")
+            open(path, "w").write(draft)
+            result = am.splice_draft(source, 'tu', fn, path)
+            self.assertEqual(am.OUT, old_out)
+            with tempfile.TemporaryDirectory() as direct:
+                open(os.path.join(direct, fn + ".c"), "w").write(draft)
+                am.OUT = direct
+                try:
+                    self.assertEqual(am._apply_one(source, 'tu', fn), result)
+                finally:
+                    am.OUT = old_out
+        return result
+
+    def test_pl_dm_to_clr_earlier_unprototyped_call_gets_self_prototype(self):
+        source = ('#include "common.h"\nvoid caller(PLW *wk) {\n    pl_dm_to_clr(wk);\n}\n'
+                  'INCLUDE_ASM("asm/nonmatchings/tu", pl_dm_to_clr);\n')
+        out = self.splice(source, 'pl_dm_to_clr', '#include "common.h"\nvoid pl_dm_to_clr(PLW *wk) {\n    wk->step = 0;\n}\n')
+        self.assertLess(out.index('void pl_dm_to_clr(PLW *wk);'), out.index('void caller'))
+        self.assertIn('void pl_dm_to_clr(PLW *wk) {', out)
+        self.assertNotIn('INCLUDE_ASM', out)
+
+    def test_cs_pausemove01_hand_draft_hoists_callee_prototypes(self):
+        source = ('#include "common.h"\nINCLUDE_ASM("asm/nonmatchings/tu", CS_PauseMove01);\n'
+                  'void CS_PauseMove012(void *arg0);\nvoid CS_PauseMove012(void *arg0) {\n}\n')
+        draft = ('#include "common.h"\nvoid CS_PauseMove01(void *arg0) {\n    CS_PauseMove012(arg0);\n}\n')
+        out = self.splice(source, 'CS_PauseMove01', draft)
+        self.assertLess(out.index('void CS_PauseMove012(void *arg0);'), out.index('void CS_PauseMove01(void *arg0) {'))
+
+    def test_callers_do_not_carry_their_own_splice(self):
+        import re
+        from pathlib import Path
+        for name in ('tucmp.py', 'matching.py'):
+            text = (Path(__file__).parent / name).read_text()
+            self.assertIn('splice_draft', text, name)
+            self.assertNotRegex(text, r'am\._apply_one|am\.OUT\s*=', name)
+
+    def test_missing_definition_or_slot_gives_none(self):
+        self.assertIsNone(self.splice('INCLUDE_ASM("asm/nonmatchings/tu", f);\n', 'f', 'void g(void) {\n}\n'))
+        self.assertIsNone(self.splice('void f(void) {\n}\n', 'f', 'void f(void) {\n}\n'))
+
+
 class ApplyReasons(unittest.TestCase):
     NM = "00100000 T a\n00100100 T b\n00100100 T b.NON_MATCHING\n00100200 T c\n"
 
