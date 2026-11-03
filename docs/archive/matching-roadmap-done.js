@@ -2064,6 +2064,23 @@
   "note": "2026-10-31: implemented in 0bcbe19. All-run dedupe/count/button and integrate --all use the R111 transaction; every candidate is re-scored, including stale TUs and old records without a source hash. 456 matching tests pass. Real browser button displayed 2, committed pl00_sp53 and pl0f_jatck00 as 1c16444 (+2, 6132 -> 6130), then displayed 0 and disabled. Full ELF byte-identical and coverage passed; guide updated."
  },
  {
+  "id": "R121",
+  "order": 100,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_dashboard_cvs2.py ladder_loop_run",
+   "tools/match_ladder.py tier_t4"
+  ],
+  "title": "Ladder loop: stop on provider limits, wait on a claimed row",
+  "description": "A Claude session-limit error is recorded as a blocked target so every round burns another failed call; a claimed Matching row ends round 2 with an error. Treat provider limit errors as run-ending and make a claimed row wait and retry.",
+  "done_when": "Limit errors end the loop at once with a clear reason; a claimed row waits up to a bounded time; tests cover both.",
+  "note": "2026-11-03: Done. Cvs2Adapter.ladder_round_limit ends the loop at once (Provider limit reached: ...) on tier-4 blocked text matching session/usage/rate/quota limit (own max-N-calls cap excluded); ladder_round_wait retries a 409 claimed-row start every 15 s up to 600 s. Offline test in test_match_dashboard_adapter passes (52 tests across adapter/contract/ladder). Not run against a live provider limit. Restart dashboard to load."
+ },
+ {
   "id": "R114",
   "order": 101,
   "phase": "P8",

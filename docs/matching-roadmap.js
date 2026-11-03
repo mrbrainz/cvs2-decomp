@@ -161,23 +161,6 @@
     "note": "2026-10-30: split from R98."
    },
    {
-    "id": "R121",
-    "order": 100,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_dashboard_cvs2.py ladder_loop_run",
-     "tools/match_ladder.py tier_t4"
-    ],
-    "title": "Ladder loop: stop on provider limits, wait on a claimed row",
-    "description": "A Claude session-limit error is recorded as a blocked target so every round burns another failed call; a claimed Matching row ends round 2 with an error. Treat provider limit errors as run-ending and make a claimed row wait and retry.",
-    "done_when": "Limit errors end the loop at once with a clear reason; a claimed row waits up to a bounded time; tests cover both.",
-    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
-   },
-   {
     "id": "R120",
     "order": 102,
     "phase": "P2",
@@ -372,6 +355,7 @@
    "R118",
    "R119",
    "R12",
+   "R121",
    "R126",
    "R127",
    "R128",

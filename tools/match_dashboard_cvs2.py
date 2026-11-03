@@ -1029,6 +1029,28 @@ class Cvs2Adapter:
         rep = match_ladder.report(state) if state else {}
         return rep.get('llm_calls', rep.get('codex_calls', 0))
 
+    LIMIT_RE = re.compile(r'(usage|session|rate|quota|token)[ _-]?limit|limit (reached|exceeded)|hit your limit|too many requests|\b429\b|quota', re.I)
+    claim_wait_s, claim_poll_s = 600, 15
+
+    def ladder_round_limit(self):
+        """First tier-4 error in the last round's state that is a provider limit (not our own max-N-calls cap), else None."""
+        state = match_local.read(self.ladder_folder / 'state.json', {}) if self.ladder_folder else {}
+        for rec in state.values():
+            blocked = ((rec.get('tiers') or {}).get('t4') or {}).get('blocked') or ''
+            if blocked and not (blocked.startswith('max-') and blocked.endswith('-calls')) and self.LIMIT_RE.search(blocked):
+                return blocked[:200]
+        return None
+
+    def ladder_round_wait(self, round_, calls, stop):
+        """ladder_round, retried while another agent holds the Matching row (bounded by claim_wait_s)."""
+        deadline = time.time() + self.claim_wait_s
+        while True:
+            code, res, seeded = self.ladder_round(round_, calls)
+            if code != 409 or 'is claimed by' not in str(res.get('error', '')) or time.time() >= deadline or stop.is_set():
+                return code, res, seeded
+            if stop.wait(self.claim_poll_s):
+                return code, res, seeded
+
     def ladder_loop_run(self, round_, stop):
         loop = self.ladder_loop
         reason = None
@@ -1043,15 +1065,17 @@ class Cvs2Adapter:
                         self.ladder_child.wait()
                         break
                 round_calls = self.ladder_round_calls()
+                limit = self.ladder_round_limit()
                 loop['used_calls'] += round_calls
                 remaining = loop['total_calls'] - loop['used_calls']
                 reason = ('Stopped.' if stop.is_set() else 'Time limit reached.' if time.time() >= loop['until']
+                          else f'Provider limit reached: {limit}' if limit
                           else 'Total Codex call budget used.' if remaining <= 0
                           else f'Round stopped with an error (code {self.ladder_child.poll()}).' if self.ladder_child.poll()
                           else 'Last round made no model calls; nothing left to try.' if round_calls == 0 else None)
                 if reason:
                     break
-                code, res, seeded = self.ladder_round(round_, remaining)
+                code, res, seeded = self.ladder_round_wait(round_, remaining, stop)
                 loop['seeded'] += seeded
                 if code != 200:
                     reason = res.get('error') or 'Could not start the next round.'

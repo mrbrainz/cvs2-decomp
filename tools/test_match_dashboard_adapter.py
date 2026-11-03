@@ -237,6 +237,42 @@ class LocalRunTest(unittest.TestCase):
             context.write_text('| Match | Matching / automatch | files | somebody | claimed |\n')
             self.assertIn('somebody', adapter.ladder_status()['reason'])
 
+    def test_ladder_loop_stops_on_provider_limit_and_waits_on_claim(self):
+        import tempfile, threading
+        from pathlib import Path
+        from unittest.mock import patch
+        from match_dashboard_cvs2 import Cvs2Adapter
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'CONTEXT.md').write_text('| Match | Matching / automatch | files | – | free |\n')
+            adapter = Cvs2Adapter(root)
+            adapter.ladder_folder = root / 'run'
+            adapter.ladder_folder.mkdir()
+            def write(blocked):
+                (adapter.ladder_folder / 'state.json').write_text(json.dumps({'tu/f': {'tiers': {'t4': {'blocked': blocked}}}}))
+            write("max-claude-calls")
+            self.assertIsNone(adapter.ladder_round_limit())
+            write("You've hit your limit - resets 5pm")
+            self.assertIn('hit your limit', adapter.ladder_round_limit())
+            child = type('C', (), {'poll': lambda self: 0, 'pid': 1})()
+            adapter.ladder_child = child
+            adapter.ladder_loop = dict(active=True, until=time.time() + 60, total_calls=50, used_calls=0, rounds=0, targets=0, seeded=0, stopped=None)
+            with patch.object(adapter, 'ladder_round_calls', return_value=0), patch.object(adapter, 'ladder_round') as rnd:
+                adapter.ladder_loop_run({}, threading.Event())
+            self.assertFalse(rnd.called)
+            self.assertTrue(adapter.ladder_loop['stopped'].startswith('Provider limit reached'))
+            # A claimed row is retried, then given up on after the bounded wait.
+            adapter.claim_poll_s = 0.01
+            claimed = (409, {'error': 'Matching / automatch is claimed by someone'}, 0)
+            adapter.claim_wait_s = 5
+            with patch.object(adapter, 'ladder_round', side_effect=[claimed, claimed, (200, {'targets': []}, 0)]) as rnd:
+                self.assertEqual(adapter.ladder_round_wait({}, 5, threading.Event())[0], 200)
+                self.assertEqual(rnd.call_count, 3)
+            adapter.claim_wait_s = 0
+            with patch.object(adapter, 'ladder_round', return_value=claimed) as rnd:
+                self.assertEqual(adapter.ladder_round_wait({}, 5, threading.Event())[0], 409)
+                self.assertEqual(rnd.call_count, 1)
+
     def test_ladder_status_reports_log_error(self):
         import tempfile
         from pathlib import Path
