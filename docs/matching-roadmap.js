@@ -262,6 +262,42 @@
     "title": "Hand-match large leftover drafts (20+ diff lines)",
     "description": "bat_300/500/700/a00/b00/c00/d00_init (20-133 diff), dm08_id05, free14_move/ps_move, pet1e_move, pl2d_sp122, pls0d_fr4_move, pls10/pls11/pls1f fr_1/fr_5 pos_set, pls1a_int (188), pls16 type03_mov, pls1b_movea/pos_set, sign_*, st02_*. Work nearest-first; consider tools/permute for pure ordering diffs.",
     "done_when": "Each draft matched or recorded with its remaining diff."
+   },
+   {
+      "id": "R138",
+      "order": 124,
+      "phase": "P2",
+      "size": "S",
+      "status": "Ready",
+      "depends": [],
+      "row": "Matching / automatch",
+      "read": [
+         "try/hf/lui_at_cands.txt",
+         "try/hf/lui/score.sh",
+         "pl_1B4C80 rs_sel_main in src/pl_1B4C80.c"
+      ],
+      "title": "Scan drafts for the lui-at-per-access diff class",
+      "description": "R132 rs_sel_main matched once a block-scope `extern <struct> G;` struct view made MWCC emit `lui at` + lo(at) per access (target) instead of one shared base register. 301 game INCLUDE_ASM functions have >=2 `lui $at, %hi(` in their asm; 272 have a draft (list try/hf/lui_at_cands.txt). Score all with tools/tucmp.py (try/hf/lui/score.sh) and classify which diffs are only base-register/lui-at differences.",
+      "done_when": "Per-function scores and a ranked list of drafts whose only diff is the lui-at pattern, recorded in try/hf/lui/summary.txt and the ticket note."
+   },
+   {
+      "id": "R139",
+      "order": 125,
+      "phase": "P2",
+      "size": "M",
+      "status": "Backlog",
+      "depends": [
+         "R138"
+      ],
+      "row": "Matching / automatch",
+      "read": [
+         "try/hf/lui/summary.txt",
+         "try/hf/r133/batch.py",
+         "try/hf/r133/rec.sh"
+      ],
+      "title": "Struct-view transform for lui-at drafts, apply and gate",
+      "description": "Write try/hf/lui/transform.py: for each R138 candidate, collect constant-offset accesses to each global G in the draft (G[k], M2C_FIELD(G,T*,off), ((T*)G)[k]), emit a function-scope `extern struct { pad; T fOFF; ... } G;` and rewrite accesses to member form (address-cast forms like *(T*)&G.b[k] do NOT work, only real members). Rescore; batch-apply matches with try/hf/r133/batch.py and the full ninja gate; record with hand_matches.py.",
+      "done_when": "Transform run over all R138 candidates; matches applied, byte-identical and coverage passed; non-matches recorded with the remaining diff class."
    }
   ],
   "completed_ids": [
