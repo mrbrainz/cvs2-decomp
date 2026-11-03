@@ -12,7 +12,7 @@ s32 nfInit(s32);
 void mes_window_ini();
 void ce_work_mov00();
 
-M2C_UNK color_edit_mode_main(s8 *);
+M2C_UNK color_edit_mode_main(s8 *arg0);
 void ColorEditModeMain(void);
 void ColorEditModeMain(void) {
     if (M2C_FIELD(Sys, s16 *, 0xC) == 0) {
@@ -23,7 +23,23 @@ void ColorEditModeMain(void) {
     color_edit_mode_main(&Sys->unk_000[0xC]);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", color_edit_mode_main);
+void draw_dm23();
+extern u8 draw_dm00[];
+M2C_UNK cs_c_edit_draw_name(s8);
+extern void (*cs_c_edit_main_jmp__46[])();
+M2C_UNK color_edit_mode_main(s8 *arg0) {
+    cs_c_edit_main_jmp__46[Sys->unk_000[4]]();
+    if (Sys->unk_000[4] != 0) {
+        Work_move(5);
+        if (color_edit_work.bytes[0xe] == 1) {
+            Work_move(3);
+            GameTransSet((s32 *) draw_dm23);
+        } else if (color_edit_work.bytes[0xe] == 0) {
+            cs_c_edit_draw_name(color_edit_work.bytes[0xe]);
+            GameTransSet((s32 *) draw_dm00);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_00_sub);
 
@@ -469,7 +485,24 @@ void ce_work_mov05_00(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x64) = 0x3F000000;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov05_01);
+void ce_work_mov05_01(void *arg0);
+void ce_work_mov05_01(void *arg0) {
+    s32 v = color_edit_work.bytes[7];
+
+    if (v == 0) {
+        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F000000;
+        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F000000;
+        M2C_FIELD(arg0, s32 *, 0x64) = 0x3F000000;
+    } else if (((s8) v == 1 && M2C_FIELD(arg0, s8 *, 0x23) == color_edit_work.bytes[6]) || (s8) v == 2) {
+        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
+        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F800000;
+        M2C_FIELD(arg0, s32 *, 0x64) = 0x3F800000;
+    } else {
+        M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F000000;
+        M2C_FIELD(arg0, s32 *, 0x68) = 0x3F000000;
+        M2C_FIELD(arg0, s32 *, 0x64) = 0x3F000000;
+    }
+}
 
 void ce_work_mov06();
 void ce_work_mov06(void *arg0) {

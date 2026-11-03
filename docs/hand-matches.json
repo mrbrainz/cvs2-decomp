@@ -2861,6 +2861,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "color_edit_mode_main@0x0015D670",
+   "function": "color_edit_mode_main",
+   "address": "0x0015D670",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "ce",
+   "note": "unused s8* param (caller passes one), if/else not switch",
+   "evidence": [
+    "ce"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "ce_work_mov05_01@0x001600A0",
+   "function": "ce_work_mov05_01",
+   "address": "0x001600A0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "ce",
+   "note": "s32 v local with (s8)v compares",
+   "evidence": [
+    "ce"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
