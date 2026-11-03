@@ -451,3 +451,7 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | st06_04_move | 0x002D0A60 | matched | R135: PLW->timer instead of M2C_FIELD |
 | st06_05_move | 0x002D0AD0 | matched | R135: PLW->timer instead of M2C_FIELD |
 | type02_mov_00289E10 | 0x00289E10 | matched | R135: ef_char_move(wk), += float |
+| pshl11_01_int | 0x002A3B40 | matched | R135: s32 temps/tables, hand-fixed draft |
+| pls12_int1 | 0x0027CC00 | matched | R135: s32 temps/tables, hand-fixed draft |
+| type01_int_00277680 | 0x00277680 | matched | R135: s32 temps/tables, hand-fixed draft |
+| pshl12_08_int | 0x002A4730 | matched | R135: s32 temps/tables, hand-fixed draft |

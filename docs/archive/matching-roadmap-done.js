@@ -2403,6 +2403,23 @@
   "note": "2026-11-03 CLOSED: split into R135 (small diffs), R136 (compile failures), R137 (large). 55 of ~68 hand-fixed overall. +23 more hand-fixed (whole tree 5240 -> 5217; 2995 game). Added classes: missing call args (char_set(wk,N), init_comn(wk,owner)), K&R no-arg calls, s32 tables index*2, s32 not s16 pos_x temps, x/64, Push_work(wk) keeps wk live. Still open: pshl1e type04_mov (lbu/lb), pshl25_07, pshl27_01_mov, pshl1e type02_mov, pls26 type07_int, st06_04/05_move, pshl2e_04_mov, pls0d/pls19/pls2b/pls1d small diffs, compile failures, bat_*/free14/pl2d/pls10-1f. Earlier: 32 of the ~68 matched (whole tree 5272 -> 5240). Fix classes: missing `s32 fptosi(f32);` prototype; s32 not s8 for temps passed on; pos_x/pos_y assigned directly per branch, `pos_y = pos_y + fptosi()` not +=; `wk->alpha += 0.1f`; void *arg0 -> PLW *wk; Push_work(wk). Left (~36): bat_*_init (20-133 diff), efct08 mask_int/nail_int (4), efct0b_int2 (5), pls1b_move2 (4), pls29 type0a_mov (4), dm08_id05, free14_*, pet1e_move, pl2d_sp122, pls10/11 fr_1/fr_5 pos_set, pls16 type03_mov, pls1a_int, plus compile failures (illegal function definition in efct*_move, undefined wk/second)."
  },
  {
+  "id": "R135",
+  "order": 121,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "docs/HISTORY.md",
+   "try/hf/r133/rescan.log"
+  ],
+  "title": "Hand-fix small-diff leftover drafts (3-10 diff lines)",
+  "description": "Remaining drafts under try/hf/r133 with <=10 diff lines: pshl1e type04_mov_002AD270 (lbu vs lb on unk_08F), pshl25_07_int, pshl27_01_mov, pshl1e type02_mov_002ACC00, pls26 type07_int (reg alloc a0 vs a2), st06_04/05_move (addiu a1,a0,28 addressing), pshl2e_04_mov, plus the pls0d/pls19/pls2b/pls1d small diffs. Rescan by looping try/hf/r133/tc.py over drafts whose fn is still INCLUDE_ASM. Fix classes are in the R134 handoff in docs/HISTORY.md.",
+  "done_when": "Each draft matched byte-identical (full ninja gate) or recorded with its remaining diff.",
+  "note": "2026-11-03 Done: 13 matched total (9 earlier + pshl11_01_int, pls12_int1, pls0a type01_int_00277680, pshl12_08_int). Recorded remaining diffs, not matched: pshl1e type02_mov_002ACC00 (return; makes 1 branch byte differ), pshl2e_04_mov and pshl19_04_mov (4-5 delay-slot lines, lq ra lands in the wrong b slot), pls26 type06_int/type07_int and pls2d_fr6_int (temp reg a0 vs a2 after ef_char_set; 8-14 lines). Fixes: s32 temps/tables, int-typed store of alpha via *(s32 *)&wk->alpha, switch arms without goto, drop stale call args. Rescan log try/hf/r133/rescan2.log."
+ },
+ {
   "id": "R138",
   "order": 124,
   "phase": "P2",

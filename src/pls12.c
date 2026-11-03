@@ -145,7 +145,48 @@ void pls12_move01(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls12", pls12_int1);
+void pls12_int1(PLW *wk);
+void pls12_int1(PLW *wk) {
+    PLW *temp_s0;
+    PLW *temp_s1;
+    s32 temp_s1_2;
+    s32 temp_s1_3;
+    s32 temp_s1_4;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    temp_s1 = temp_s0->opp;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    M2C_FIELD(wk, s16 *, 0x46) = (s16) (M2C_FIELD(wk, s16 *, 0x46) - 4);
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    temp_v1 = temp_s0->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x10);
+    wk->vel_x = 0x46;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x20;
+    wk->unk_0A8[0] = 0x20;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    if (temp_s0->dir == 0) {
+        temp_s1_2 = temp_s1->pos_x;
+        wk->pos_x = temp_s1_2 + fptosi(64.0f * temp_s0->unk_048);
+    } else {
+        temp_s1_3 = temp_s1->pos_x;
+        wk->pos_x = temp_s1_3 - fptosi(64.0f * temp_s0->unk_048);
+    }
+        temp_s1_4 = temp_s0->pos_y;
+    wk->pos_y = temp_s1_4 + fptosi(107.0f * temp_s0->unk_04C);
+    wk->vel_x = -0x20000;
+    wk->acc_x = 0;
+    wk->vel_y = 0x40000;
+    wk->acc_y = -0x4000;
+}
 
 extern void (*pls12_mjmp_tbl1__119[2])();
 void pls12_mov1();

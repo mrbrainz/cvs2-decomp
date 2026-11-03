@@ -8861,6 +8861,86 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pshl11_01_int@0x002A3B40",
+   "function": "pshl11_01_int",
+   "address": "0x002A3B40",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl11",
+   "note": "R135: s32 temps/tables, hand-fixed draft",
+   "evidence": [
+    "pshl11"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls12_int1@0x0027CC00",
+   "function": "pls12_int1",
+   "address": "0x0027CC00",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls12",
+   "note": "R135: s32 temps/tables, hand-fixed draft",
+   "evidence": [
+    "pls12"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type01_int_00277680@0x00277680",
+   "function": "type01_int_00277680",
+   "address": "0x00277680",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls0a",
+   "note": "R135: s32 temps/tables, hand-fixed draft",
+   "evidence": [
+    "pls0a"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl12_08_int@0x002A4730",
+   "function": "pshl12_08_int",
+   "address": "0x002A4730",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl12",
+   "note": "R135: s32 temps/tables, hand-fixed draft",
+   "evidence": [
+    "pshl12"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
