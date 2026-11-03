@@ -176,3 +176,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | ending_sl_vo_move | 0x0018CE80 | matched | ending_vol/code u8; s32 local with &0xFF |
 | ty02_app04_001E2130 | 0x001E2130 | matched | pl_init_pos_tbl[].f0, plain /48 |
 | load_tex_stage | 0x00141430 | matched | (s32)((u8*)RAM_FREE_WORK_START+off) forces lui at |
+| tex_sel_sub_end_ck | 0x001B8690 | matched | u8 local v |

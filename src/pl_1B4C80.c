@@ -132,7 +132,20 @@ void tex_sel_sub_check(PLW *wk) {
     (SelectWork + 4)[wk->unk_548] += 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_end_ck);
+void tex_sel_sub_end_ck(PLW *wk);
+void tex_sel_sub_end_ck(PLW *wk) {
+    u8 v;
+    SelectWork[8] |= (u8)(1 << wk->unk_548);
+    SelectWork[4 + wk->unk_548] += 1;
+    if (Sys->unk_03B[0xC9] & wk->unk_4B3[0x25]) {
+        v = SelectWork[6 + wk->unk_548];
+        if (v == 0) {
+            wk->unk_518[0x15] = 1;
+            return;
+        }
+        wk->unk_518[0x15] = v;
+    }
+}
 
 void tex_sel_sub_wait(PLW *wk) {
 

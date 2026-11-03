@@ -3361,6 +3361,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "tex_sel_sub_end_ck@0x001B8690",
+   "function": "tex_sel_sub_end_ck",
+   "address": "0x001B8690",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl_1B4C80",
+   "note": "u8 local v",
+   "evidence": [
+    "pl_1B4C80"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
