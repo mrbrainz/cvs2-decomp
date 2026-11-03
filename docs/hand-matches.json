@@ -8361,6 +8361,126 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pshl25_01_int@0x002AFB20",
+   "function": "pshl25_01_int",
+   "address": "0x002AFB20",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl25",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pshl25"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl25_03_int@0x002B01F0",
+   "function": "pshl25_03_int",
+   "address": "0x002B01F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl25",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pshl25"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl25_04_int@0x002B0860",
+   "function": "pshl25_04_int",
+   "address": "0x002B0860",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl25",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pshl25"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type02_int_002B7C30@0x002B7C30",
+   "function": "type02_int_002B7C30",
+   "address": "0x002B7C30",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl29",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pshl29"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type03_int_002B7EB0@0x002B7EB0",
+   "function": "type03_int_002B7EB0",
+   "address": "0x002B7EB0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl29",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pshl29"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl2e_00_int@0x002BA860",
+   "function": "pshl2e_00_int",
+   "address": "0x002BA860",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl2e",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pshl2e"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

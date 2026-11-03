@@ -426,3 +426,9 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pshl25_06_int | 0x002B1180 | matched | R131: f32 struct copy (V3f/V4f) |
 | pshl27_00_0f0 | 0x002B5940 | matched | R131: f32 struct copy (V3f/V4f) |
 | pshl2f2_int | 0x002BCF30 | matched | R131: f32 struct copy (V3f/V4f) |
+| pshl25_01_int | 0x002AFB20 | matched | R131: f32 struct copy (V3f/V4f) |
+| pshl25_03_int | 0x002B01F0 | matched | R131: f32 struct copy (V3f/V4f) |
+| pshl25_04_int | 0x002B0860 | matched | R131: f32 struct copy (V3f/V4f) |
+| type02_int_002B7C30 | 0x002B7C30 | matched | R131: f32 struct copy (V3f/V4f) |
+| type03_int_002B7EB0 | 0x002B7EB0 | matched | R131: f32 struct copy (V3f/V4f) |
+| pshl2e_00_int | 0x002BA860 | matched | R131: f32 struct copy (V3f/V4f) |
