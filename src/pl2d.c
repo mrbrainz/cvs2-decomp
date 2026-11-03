@@ -1592,6 +1592,7 @@ INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp0e2);
 
 #include "common.h"
 #include "plw.h"
+typedef struct { f32 x, y, z; } V3f;
 void pl2d_sp0e3(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 == 0) {
@@ -1635,7 +1636,28 @@ void pl2d_sp121(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp122);
 
-INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp123);
+void pl2d_sp123(PLW *wk);
+void pl2d_sp123(PLW *wk) {
+    PLW *temp_s1;
+    s16 temp_v1;
+
+    temp_s1 = wk->opp;
+    temp_v1 = wk->timer2 - 1;
+    wk->timer2 = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        wk->step += 1;
+        pl_char_move(wk);
+    }
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s1->pos_fx_x;
+    wk->pos_y = wk->ground_y + 0xC0;
+    wk->dir = (s8) wk->opp_dir;
+    if (wk->dir != 0) {
+        wk->pos_x = wk->pos_x - 0x10;
+    } else {
+        wk->pos_x = wk->pos_x + 0x10;
+    }
+    wk->dir = (s8) wk->opp_dir;
+}
 
 
 void pl2d_sp124(PLW *wk) {

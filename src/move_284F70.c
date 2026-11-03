@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 extern void (*eff_move_tbl__58_003934F0[])();
 void pl20_eff_move();
 void pl20_eff_die();
@@ -192,9 +193,52 @@ void type_5000(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/move_284F70", move_5000);
+void move_5000(PLW *wk);
+void move_5000(PLW *wk) {
+    PLW *temp_v1;
+    u8 *temp_v1_2;
 
-INCLUDE_ASM("asm/nonmatchings/move_284F70", move_5001);
+    temp_v1 = wk->owner;
+    wk->unk_005 += 1;
+    wk->dir = temp_v1->dir;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_v1->pos_fx_x;
+    temp_v1_2 = temp_v1->cd->anim;
+    ef_char_set(wk, &temp_v1_2[M2C_FIELD(temp_v1_2, s32 *, 0xC)], 4);
+    wk->unk_0BC[4] = 0;
+    wk->unk_002 = 0;
+}
+
+void move_5001(PLW *wk);
+void move_5001(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_a1;
+
+    temp_s0 = wk->owner;
+    temp_a1 = wk->unk_006;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        if (temp_s0->frm_02 != 0) {
+            wk->unk_006 = temp_a1 + 1;
+            wk->timer = 0x78;
+            wk->unk_002 = 1;
+        case 1:
+            ef_char_move(wk, temp_a1);
+            if ((temp_s0->frm_02 >= 0) && (temp_s0->unk_006 == 8)) {
+                wk->timer -= 1;
+                if (wk->timer > 0) {
+                    ef_char_move(wk);
+                    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+                    wk->unk_0BC[4] = wk->frm_03;
+                    break;
+                }
+            }
+            wk->unk_004 += 1;
+        } else {
+            break;
+        }
+        break;
+    }
+}
 
 extern void (*type_7000_jp__200[])();
 void type_7000();
@@ -202,7 +246,18 @@ void type_7000(PLW *wk) {
     type_7000_jp__200[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/move_284F70", move_7000);
+void move_7000(PLW *wk);
+void move_7000(PLW *wk) {
+    PLW *temp_v1;
+
+    temp_v1 = wk->owner;
+    wk->unk_005 += 1;
+    wk->dir = temp_v1->dir;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_v1->pos_fx_x;
+    wk->unk_0BC[4] = 0;
+    wk->timer = 0;
+    ef_char_set(wk, M2C_FIELD(wk, u8 **, 0xBC), 4);
+}
 
 INCLUDE_ASM("asm/nonmatchings/move_284F70", move_7001);
 

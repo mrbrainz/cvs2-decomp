@@ -87,7 +87,27 @@ void efct_set_00277C00(PLW *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls0d", pls0d_fr1_move);
+extern void (*pls0d_fr1_jmp_tbl__69[])();
+void pls0d_fr1_move(PLW *wk);
+void pls0d_fr1_move(PLW *wk) {
+    PLW *temp_a2;
+    PLW *temp_a3;
+    s8 temp_a1;
+
+    temp_a2 = wk->owner;
+    temp_a1 = wk->unk_001;
+    temp_a3 = temp_a2->opp;
+    if (temp_a1 != temp_a2->unk_001) {
+        Push_work(wk);
+        return;
+    }
+    wk->unk_024 = temp_a2->unk_024;
+    wk->unk_08B = temp_a2->unk_08B - 1;
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a2 + 0x48);
+    if ((u8) temp_a3->unk_1A3[1] == 0) {
+        pls0d_fr1_jmp_tbl__69[wk->unk_004](wk, temp_a1, temp_a2, temp_a3);
+    }
+}
 
 extern void (*pls0d_fr2_jmp_tbl__78[])();
 void pls0d_fr2_move(PLW *wk);
@@ -111,7 +131,28 @@ void pls0d_fr2_move(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls0d", pls0d_fr5_move);
+extern void (*pls0d_fr5_jmp_tbl__87[])();
+void pls0d_fr5_move(PLW *wk);
+void pls0d_fr5_move(PLW *wk) {
+    PLW *temp_a2;
+    PLW *temp_a3;
+    s8 temp_a1;
+
+    temp_a2 = wk->owner;
+    temp_a1 = wk->unk_001;
+    temp_a3 = temp_a2->opp;
+    if (temp_a1 != temp_a2->unk_001) {
+        Push_work(wk);
+        return;
+    }
+    wk->unk_024 = temp_a2->unk_024;
+    wk->unk_08B = temp_a2->unk_08B - 1;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a2 + 0x60);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a2 + 0x48);
+    if ((u8) temp_a3->unk_1A3[1] == 0) {
+        pls0d_fr5_jmp_tbl__87[wk->unk_004](wk, temp_a1, temp_a2, temp_a3);
+    }
+}
 
 extern void (*pls0d_fr3_jmp_tbl__96[])();
 void pls0d_fr3_move(PLW *wk);
@@ -230,9 +271,36 @@ INCLUDE_ASM("asm/nonmatchings/pls0d", pls0d_fr2_mov);
 
 INCLUDE_ASM("asm/nonmatchings/pls0d", pls0d_fr5_mov);
 
-INCLUDE_ASM("asm/nonmatchings/pls0d", pls0d_mov);
+void pls0d_mov(PLW *wk);
+void pls0d_mov(PLW *wk) {
+    PLW *temp_a1;
 
-INCLUDE_ASM("asm/nonmatchings/pls0d", pls0d_fr3_mov);
+    temp_a1 = wk->owner;
+    if (temp_a1->frame->unk_0B[1] == 0) {
+        wk->unk_002 = 0;
+        return;
+    }
+    wk->unk_002 = 1;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a1->pos_fx_x;
+    wk->dir = temp_a1->dir;
+    ef_char_move();
+}
+
+void pls0d_fr3_mov(PLW *wk);
+void pls0d_fr3_mov(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->owner;
+    if ((s8) temp_a1->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+        return;
+    }
+    wk->unk_002 = 1;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a1->pos_fx_x;
+    wk->dir = temp_a1->dir;
+    ef_char_move();
+}
 
 void pls0d_die(PLW *wk) {
     wk->unk_004 += 1;

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 void free14_ers();
 void free14_die();
 
@@ -60,9 +61,51 @@ INCLUDE_ASM("asm/nonmatchings/free14", free14_int);
 
 INCLUDE_ASM("asm/nonmatchings/free14", free14_ps_int);
 
-INCLUDE_ASM("asm/nonmatchings/free14", free14_mov);
+void free14_char_set(PLW *wk);
+void efct14_char_set(PLW *wk);
+void free14_mov(PLW *wk);
+void free14_mov(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_a1;
 
-INCLUDE_ASM("asm/nonmatchings/free14", free14_ps_mov);
+    temp_s0 = wk->owner;
+    temp_a1 = wk->unk_001;
+    if (temp_a1 != temp_s0->unk_001) {
+        Push_work();
+        return;
+    }
+    if (temp_s0->unk_004 >= 2) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+    } else if (wk->unk_020 == 0) {
+        free14_char_set(wk);
+    } else {
+        efct14_char_set(wk);
+    }
+    wk->dir = temp_s0->dir;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+}
+
+void free14_ps_mov(PLW *wk);
+void free14_ps_mov(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_a1;
+
+    temp_a1 = wk->unk_001;
+    temp_s0 = wk->link;
+    if (temp_a1 != wk->owner->unk_001) {
+        Push_work();
+        return;
+    }
+    if (temp_s0->unk_004 >= 2) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+    } else {
+        free14_ps_char_set(wk);
+    }
+    wk->dir = temp_s0->dir;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+}
 
 void free14_die(PLW *wk) {
     wk->unk_004 += 1;
@@ -73,7 +116,6 @@ void free14_ers(PLW *wk) {
     Push_work();
 }
 
-void free14_char_set(PLW *wk);
 void free14_char_set(PLW *wk) {
     PLW *temp_a3;
     u8 *temp_a1;
@@ -99,7 +141,6 @@ void free14_char_set(PLW *wk) {
     }
 }
 
-void efct14_char_set(PLW *wk);
 void efct14_char_set(PLW *wk) {
     PLW *temp_a3;
     u8 *temp_a1;

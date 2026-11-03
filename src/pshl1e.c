@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 void pshl1e_die();
 extern void (*type00_jmp_tbl__58[])();
 void type00_move_002AC650();
@@ -89,7 +90,29 @@ void type00_move_002AC650(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl1e", type00_int_002AC670);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1e", type00_mov_002AC7A0);
+void type00_mov_002AC7A0(PLW *wk);
+void type00_mov_002AC7A0(PLW *wk) {
+    PLW *temp_s0;
+    PLW *temp_s1;
+
+    temp_s0 = wk->link;
+    temp_s1 = wk->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        shell_char_move(wk);
+        *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+        wk->pos_fx_x += temp_s0->vel_x;
+        wk->pos_fx_y += temp_s0->vel_y;
+        if ((temp_s0->unk_004 >= 2) || (temp_s0->unk_005 != 1)) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+            wk->unk_000 = 2;
+        }
+        if (temp_s1->ground_y >= wk->pos_y) {
+            wk->unk_004 += 1;
+            wk->unk_000 = 2;
+        }
+    }
+}
 
 void type00_die_002AC890(PLW *wk) {
     pshl1e_die(wk);
@@ -119,7 +142,32 @@ INCLUDE_ASM("asm/nonmatchings/pshl1e", type02_int_002ACAC0);
 
 INCLUDE_ASM("asm/nonmatchings/pshl1e", type02_mov_002ACC00);
 
-INCLUDE_ASM("asm/nonmatchings/pshl1e", type02_die_002ACD80);
+void type02_die_002ACD80(PLW *wk);
+void type02_die_002ACD80(PLW *wk) {
+    PLW *temp_a1;
+    PLW *temp_v0;
+    s8 temp_v1;
+    u8 *temp_v1_2;
+
+    temp_v0 = wk->link;
+    temp_a1 = wk->owner;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_v0->pos_fx_x;
+    temp_v1 = wk->unk_005;
+    if (temp_v1 == 0) {
+        if (wk->unk_153 != 0) {
+            wk->unk_005 = temp_v1 + 1;
+            temp_v1_2 = temp_a1->cd->anim;
+            shell_char_set(wk, &temp_v1_2[M2C_FIELD(temp_v1_2, s32 *, 8)], wk->unk_142 + 7);
+            return;
+        }
+        pshl1e_die(wk);
+        return;
+    }
+    shell_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        pshl1e_die(wk);
+    }
+}
 
 extern void (*type03_jmp_tbl__154[])();
 void type03_move_002ACE30();

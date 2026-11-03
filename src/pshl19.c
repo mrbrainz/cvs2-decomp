@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 void pshl19_02_pos();
 extern void (*pshl19_00_jmp_tbl__52[])();
 void pshl19_00_move();
@@ -54,7 +55,64 @@ void pshl19_00_move(PLW *wk) {
     pshl19_00_jmp_tbl__52[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl19", pshl19_00_int);
+s32 fptosi(f32);
+void pshl19_00_int(PLW *wk);
+void pshl19_00_int(PLW *wk) {
+    PLW *temp_s0;
+    s32 var_v0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_154[0] = 1;
+    wk->unk_155 = 1;
+    wk->unk_156 = 1;
+    pshl_tbl_set((s32) wk, 0);
+    temp_v1 = temp_s0->cd->anim;
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], (s32) wk->unk_142);
+    wk->dir = temp_s0->dir;
+    if (temp_s0->dir == 1) {
+        var_v0 = fptosi((f32) temp_s0->pos_x + (57.0f * temp_s0->unk_048));
+    } else {
+        var_v0 = fptosi((f32) temp_s0->pos_x - (57.0f * temp_s0->unk_048));
+    }
+    wk->pos_x = (s16) var_v0;
+    switch (wk->unk_142) {
+    case 0:
+        wk->vel_x = 0x40000;
+        break;
+    case 1:
+        wk->vel_x = 0x50000;
+        break;
+    case 2:
+        wk->vel_x = 0x60000;
+        break;
+    }
+    wk->acc_x = 0;
+    wk->vel_y = 0;
+    wk->acc_y = 0;
+    if (temp_s0->dir == 0) {
+        wk->vel_x = -wk->vel_x;
+        wk->acc_x = -wk->acc_x;
+    }
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->disp_flags = 0;
+    wk->scale_z = 0x3F800000;
+    wk->scale_y = 0x3F800000;
+    wk->scale_x = 0x3F800000;
+    wk->alpha = 1.0f;
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x10;
+    wk->unk_0A8[2] = 0x10;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
 void pshl19_00_mov();
 void pshl19_00_mov(PLW *wk) {
@@ -214,7 +272,6 @@ void pshl19_02_mov1(PLW *wk) {
     shell_char_move(wk);
 }
 
-s32 fptosi(f32);
 void pshl19_02_pos(PLW *wk) {
     PLW *temp_s0;
     s32 var_v0;
@@ -235,7 +292,24 @@ void pshl19_02_die(PLW *wk) {
     pshl19_02_die_tbl__217[wk->unk_006]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl19", pshl19_02_die0);
+void pshl19_02_die0(PLW *wk);
+void pshl19_02_die0(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_006 += 1;
+    wk->vel_x = 0x14;
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+    temp_v1 = temp_s0->cd->anim;
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 9);
+    if (wk->unk_153 != 0) {
+        CpSnd_pl_vo_Req(temp_s0, 0x2B);
+    }
+    if (wk == temp_s0->link) {
+        temp_s0->link = 0;
+    }
+}
 
 void pshl19_02_die1();
 void pshl19_02_die1(s32 a0) {

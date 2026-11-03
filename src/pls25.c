@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+typedef struct { f32 x, y, z; } V3f;
 extern void (*pls25_ty00_tbl__54[])();
 void type00_move_00287A20();
 void pls25_ers();
@@ -57,7 +58,40 @@ void type02_move_00287C00(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls25", type02_int_00287C20);
 
-INCLUDE_ASM("asm/nonmatchings/pls25", type02_mov_00287D40);
+void type02_mov_00287D40(PLW *wk);
+void type02_mov_00287D40(PLW *wk) {
+    PLW *temp_a3;
+    PLW *temp_t0;
+    s8 temp_a2;
+
+    temp_a3 = wk->owner;
+    temp_a2 = wk->step;
+    temp_t0 = temp_a3->opp;
+    if (temp_a2 == 0) {
+        if (temp_a3->unk_157 == 1) {
+            if (temp_a3->unk_153 != 0) {
+                wk->step = temp_a2 + 1;
+                wk->unk_002 = 1;
+                *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_t0->pos_fx_x;
+                wk->pos_y = temp_a3->ground_y;
+                CpSnd_wk_vo_Req(wk, 0x2A);
+            }
+        } else {
+            wk->unk_004 += 1;
+            wk->step = 0;
+            wk->unk_002 = 0;
+            goto block_7;
+        }
+    } else {
+        ef_char_move();
+        if ((s8) wk->frm_flags < 0) {
+            wk->unk_004 += 1;
+            wk->step = 0;
+            wk->unk_002 = 0;
+block_7:;
+        }
+    }
+}
 
 void pls25_die(PLW *wk) {
     wk->unk_004 += 1;

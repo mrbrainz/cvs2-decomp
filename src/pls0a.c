@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 void pls0a_die();
 s32 Push_work();
 void pls0a_ers();
@@ -70,7 +71,24 @@ void type00_mov_00277560(PLW *wk) {
     type00_mov_tbl__63_003F0F68[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls0a", ty00_m00_00277580);
+void ty00_m00_00277580(PLW *wk);
+void ty00_m00_00277580(PLW *wk) {
+    PLW *temp_s1;
+
+    temp_s1 = wk->owner;
+    ef_char_move();
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s1->pos_fx_x;
+    if (temp_s1->frm_02 == 0) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+        goto block_6;
+    }
+    if ((temp_s1->unk_004 != 1) || (temp_s1->unk_005 != 0) || (temp_s1->unk_006 != 7)) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+block_6:;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls0a", type01_move_00277630);
 

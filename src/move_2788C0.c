@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 extern void (*eff_move_tbl__57[])();
 void pl0e_eff_move();
 void pl0e_eff_die();
@@ -135,7 +136,25 @@ void type_0006(PLW *wk) {
     type_0006_jp__159[wk->step](wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/move_2788C0", move_0600);
+s32 fptosi(f32);
+void move_0600(PLW *wk);
+void move_0600(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->step += 1;
+    wk->dir = temp_s0->dir;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    if (wk->dir != 0) {
+        wk->pos_x = wk->pos_x + fptosi(-32.0f * wk->unk_048);
+    } else {
+        wk->pos_x = wk->pos_x + fptosi(32.0f * wk->unk_048);
+    }
+    temp_v1 = temp_s0->cd->anim;
+    M2C_FIELD(wk, u8 **, 0xC0) = &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)];
+    ef_char_set(wk, M2C_FIELD(wk, u8 **, 0xC0), 0);
+}
 
 void move_0601();
 void move_0601(PLW *wk) {

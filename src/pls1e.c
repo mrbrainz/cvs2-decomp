@@ -106,7 +106,19 @@ INCLUDE_ASM("asm/nonmatchings/pls1e", type02_move_00283810);
 
 INCLUDE_ASM("asm/nonmatchings/pls1e", type02_int_00283890);
 
-INCLUDE_ASM("asm/nonmatchings/pls1e", type02_mov_00283990);
+void type02_mov_00283990(PLW *wk);
+void type02_mov_00283990(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if ((temp_s0->frm_03 == 0) || ((u8) temp_s0->unk_190[2] != 0)) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+        return;
+    }
+    ef_char_move();
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls1e", type03_move_00283A10);
 

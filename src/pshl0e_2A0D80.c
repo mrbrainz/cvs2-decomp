@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 s32 Push_hitck();
 void pshl0e_000_ers();
 
@@ -84,7 +85,37 @@ void pshl0e_000_die(PLW *wk) {
     pshl0e_000_die_tbl__126[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl0e_2A0D80", pshl0e_000_die0);
+void pshl0e_000_die0(PLW *wk);
+void pshl0e_000_die0(PLW *wk) {
+    PLW *temp_s0;
+    PLW *temp_v1;
+    u8 *temp_a0;
+    u8 *temp_a1;
+
+    temp_s0 = wk->owner;
+    temp_v1 = temp_s0->opp;
+    wk->unk_005 += 1;
+    if (wk->unk_14F[2] != 0) {
+        temp_v1->unk_1D6 -= 1;
+        if (temp_v1->shell == wk) {
+            temp_v1->shell = 0;
+        }
+    } else {
+        temp_s0->unk_1D6 -= 1;
+        temp_s0->shell = 0;
+    }
+    wk->unk_08E = 0;
+    temp_a0 = temp_s0->cd->anim;
+    temp_a1 = &temp_a0[M2C_FIELD(temp_a0, s32 *, 8)];
+    if (wk->timer2 == 0) {
+        shell_char_set(wk, temp_a1, 9);
+    } else {
+        shell_char_set(wk, temp_a1, 0x13);
+    }
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+    wk->unk_048 *= 0.8f;
+    wk->unk_04C *= 0.8f;
+}
 
 M2C_UNK shell_char_move();
 void pshl0e_000_die1();
@@ -103,7 +134,35 @@ void pshl0e_es_die(PLW *wk) {
     pshl0e_es_die_tbl__152[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl0e_2A0D80", pshl0e_es_die0);
+void pshl0e_es_die0(PLW *wk);
+void pshl0e_es_die0(PLW *wk) {
+    PLW *temp_s0;
+    PLW *temp_v1;
+    u8 *temp_a0;
+    u8 *temp_a1;
+
+    temp_s0 = wk->owner;
+    temp_v1 = temp_s0->opp;
+    wk->unk_005 += 1;
+    if (wk->unk_14F[2] != 0) {
+        temp_v1->unk_1D6 -= 1;
+        if (temp_v1->shell == wk) {
+            temp_v1->shell = 0;
+        }
+    } else {
+        temp_s0->unk_1D6 -= 1;
+        temp_s0->shell = 0;
+    }
+    wk->unk_08E = 0;
+    temp_a0 = temp_s0->cd->anim;
+    temp_a1 = &temp_a0[M2C_FIELD(temp_a0, s32 *, 8)];
+    if (wk->timer2 == 0) {
+        shell_char_set(wk, temp_a1, 0xE);
+    } else {
+        shell_char_set(wk, temp_a1, 0x14);
+    }
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+}
 
 void pshl0e_000_ers(PLW *wk) {
     Push_hitck();

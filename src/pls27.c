@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 extern void (*pls27_ty01_tbl__54[])();
 void type01_move_00289AB0();
 void pls27_ers();
@@ -118,7 +119,29 @@ void type04_move_0028A130(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls27", type04_int_0028A150);
 
-INCLUDE_ASM("asm/nonmatchings/pls27", type04_mov_0028A280);
+s32 fptosi(f32);
+void type04_mov_0028A280(PLW *wk);
+void type04_mov_0028A280(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->owner;
+    if ((temp_a1->unk_004 == 1) && (temp_a1->unk_005 == 0) && (temp_a1->unk_006 == 8) && (temp_a1->frm_02 < 0) && ((u8) temp_a1->unk_190[2] == 0)) {
+        if (temp_a1->hitstop == 0) {
+            wk->timer += 0x1000;
+        }
+        *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a1->pos_fx_x;
+        if (temp_a1->dir != 0) {
+            wk->pos_fx_x += aaSin(wk->timer, temp_a1) * 0x70;
+            wk->pos_fx_y += fptosi((8.388608e6f * wk->unk_04C) + (f32) (aaSin(0x2000 - wk->timer) * 0x30));
+            return;
+        }
+        wk->pos_fx_x -= aaSin(wk->timer, temp_a1) * 0x70;
+        wk->pos_fx_y += fptosi((8.388608e6f * wk->unk_04C) + (f32) (aaSin(0x2000 - wk->timer) * 0x30));
+        return;
+    }
+    wk->unk_004 += 1;
+    wk->unk_002 = 0;
+}
 
 extern void (*pls27_ty05_tbl__154[])();
 void type05_move_0028A420();

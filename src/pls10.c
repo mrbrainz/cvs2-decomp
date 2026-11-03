@@ -137,7 +137,28 @@ INCLUDE_ASM("asm/nonmatchings/pls10", exp_fr_set);
 
 INCLUDE_ASM("asm/nonmatchings/pls10", exp_bk_set);
 
-INCLUDE_ASM("asm/nonmatchings/pls10", pls10_move);
+extern void (*pls10_jmp_tbl__95[])();
+void pls10_move(PLW *wk);
+void pls10_move(PLW *wk) {
+    PLW *temp_s1;
+    PLW *temp_s2;
+
+    temp_s1 = wk->owner;
+    temp_s2 = temp_s1->opp;
+    if (wk->unk_001 != temp_s1->unk_001) {
+        Push_work();
+        return;
+    }
+    pls10_prio_set(wk);
+    wk->disp_flags = temp_s1->disp_flags;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s1 + 0x60);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s1 + 0x48);
+    wk->unk_048 *= 2.0f;
+    wk->unk_04C *= 2.0f;
+    if ((temp_s1->unk_14E == 0) && ((u8) temp_s2->unk_1A3[1] == 0)) {
+        pls10_jmp_tbl__95[wk->unk_004](wk);
+    }
+}
 
 extern void (*pls10_fr_1_jmp_tbl__108[])();
 void pls10_fr_1_move(PLW *wk);
@@ -237,7 +258,28 @@ void pls10_fr_5_move(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls10", pls10_fr_6_move);
+extern void (*pls10_fr_6_jmp_tbl__158[])();
+void pls10_fr_6_move(PLW *wk);
+void pls10_fr_6_move(PLW *wk) {
+    PLW *temp_s0;
+    PLW *temp_s1;
+
+    temp_s0 = wk->owner;
+    temp_s1 = temp_s0->opp;
+    if (wk->unk_001 != temp_s0->unk_001) {
+        Push_work();
+        return;
+    }
+    pls10_prio_set(wk);
+    wk->disp_flags = temp_s0->disp_flags;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+    wk->unk_048 *= 2.0f;
+    wk->unk_04C *= 2.0f;
+    if ((u8) temp_s1->unk_1A3[1] == 0) {
+        pls10_fr_6_jmp_tbl__158[wk->unk_004](wk);
+    }
+}
 
 extern void (*pls10_fr_7_jmp_tbl__169[])();
 void pls10_fr_7_move(PLW *wk);
@@ -285,7 +327,26 @@ void pls10_fr_8_move(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls10", pls10_bk_1_move);
+extern void (*pls10_bk_1_jmp_tbl__191[])();
+void pls10_bk_1_move(PLW *wk);
+void pls10_bk_1_move(PLW *wk) {
+    PLW *temp_s0;
+    PLW *temp_s1;
+
+    temp_s0 = wk->owner;
+    temp_s1 = temp_s0->opp;
+    if (wk->unk_001 != temp_s0->unk_001) {
+        Push_work();
+        return;
+    }
+    pls10_prio_set(wk);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+    wk->unk_048 *= 2.0f;
+    wk->unk_04C *= 2.0f;
+    if ((temp_s0->unk_14E == 0) && ((u8) temp_s1->unk_1A3[1] == 0)) {
+        pls10_bk_1_jmp_tbl__191[wk->unk_004](wk);
+    }
+}
 
 extern void (*pls10_jmp_tbl__204[])();
 void exp10_move(PLW *wk);

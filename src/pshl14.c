@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 void pshl14_0a_die();
 void pshl14_04_die();
 void pshl14_02_die();
@@ -129,7 +130,22 @@ void pshl14_04_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl14", pshl14_04_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl14", pshl14_04_mov);
+void pshl14_04_mov(PLW *wk);
+void pshl14_04_mov(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if ((temp_s0->unk_14E == 0) && (pshl_hit_stop_ck() == 0)) {
+        if (screen_lr_ck(wk) == 0) {
+            wk->unk_004 += 1;
+        } else if ((temp_s0->unk_006 != 7) || ((u16) temp_s0->unk_200 != 2) || ((u8) temp_s0->unk_190[2] != 0) || ((s8) wk->frm_flags < 0)) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+        }
+        shell_char_move(wk);
+        *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    }
+}
 
 void pshl14_04_die(PLW *wk) {
     PLW *temp_a1;
@@ -257,7 +273,22 @@ void pshl14_02_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl14", pshl14_02_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl14", pshl14_02_mov);
+void pshl14_02_mov(PLW *wk);
+void pshl14_02_mov(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        if (screen_lr_ck(wk) == 0) {
+            wk->unk_004 += 1;
+        } else if ((temp_s0->unk_006 != 7) || ((u16) temp_s0->unk_200 != 0xA) || ((u8) temp_s0->unk_190[2] != 0) || ((s8) wk->frm_flags < 0)) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+        }
+        shell_char_move(wk);
+        *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    }
+}
 
 void pshl14_02_die(PLW *wk) {
     PLW *temp_a1;
