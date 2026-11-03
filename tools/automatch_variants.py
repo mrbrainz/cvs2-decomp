@@ -315,6 +315,50 @@ def hoist_ptr(code):
     return out if out != code else None
 
 
+_PLW_ARRAYS = None
+
+
+def _plw_array_types():
+    """{field: elem type} for the `T name[N]` rows of include/fields/PLW.txt (cached)."""
+    global _PLW_ARRAYS
+    if _PLW_ARRAYS is None:
+        _PLW_ARRAYS = {}
+        try:
+            from pathlib import Path
+            for line in (Path(__file__).resolve().parent.parent / "include/fields/PLW.txt").read_text().splitlines():
+                m = re.match(r"0x[0-9A-Fa-f]+\+? +([su]\d+) +(\w+)\[\d+\]", line)
+                if m:
+                    _PLW_ARRAYS[m.group(2)] = m.group(1)
+        except OSError:
+            pass
+    return _PLW_ARRAYS
+
+
+def hoist_array_ptr(code, types=None):
+    """A PLW array field read/written >= 2 times through literal indexes (`wk->unk_3C0[0] = 1E;`)
+    -> `u8 *hp_unk_3C0 = &wk->unk_3C0[0];` among the locals, `*hp` / `hp[k]` at the uses
+    (pl19_sp40, pl2e_sp40). None if n/a."""
+    types = _plw_array_types() if types is None else types
+    m = re.search(r"^(\w[^\n;]*?\b\w+\((?:PLW \*)?(\w+)[^\n]*\)) \{\n", code, re.M)
+    if not m:
+        return None
+    start = code.index("{", m.start())
+    body = code[start:]
+    for base, f in sorted(set(re.findall(r"\b(\w+)->(\w+)\[\d+\]", body))):
+        t = types.get(f)
+        uses = re.findall(rf"\b{base}->{f}\[\d+\]", body)
+        v = f"hp_{f}"
+        if not t or len(uses) < 2 or v in body or re.search(rf"\b{base}->{f}\b(?!\[\d)", body):
+            continue
+        n = re.sub(rf"\b{base}->{f}\[0\]", f"*{v}", body)
+        n = re.sub(rf"\b{base}->{f}\[(\d+)\]", rf"{v}[\1]", n)
+        dm = re.match(r"\{\n((?: +[^\n=(]*;\n)*)", n)
+        decl = dm.group(1) if dm else ""
+        n = "{\n" + decl + f"    {t} *{v} = &{base}->{f}[0];\n" + n[len("{\n") + len(decl):]
+        return code[:start] + n
+    return None
+
+
 def ge_gt(code, le=False):
     """`x >= N` -> `x > N-1` (le: `x <= N` -> `x < N+1`): m2c canonicalises to >=, but MWCC
     emits `slti at` + bnez for the > form and `slti v0` for >= (bat_100, dm06_mv). None if n/a."""
@@ -955,6 +999,7 @@ VARIANTS = (
     ('ternary_if', ()),
     ('if_ternary', ()),
     ('hoist_ptr', ()),
+    ('hoist_array_ptr', ()),
     ('wk_sole_arg', ()),
     ('ge_gt', ()),
     ('ge_gt', (True,)),

@@ -543,6 +543,24 @@ class NarrowShift(unittest.TestCase):
         self.assertIsNone(v.narrow_shift("void f() {\n    x = a << 0x30;\n}\n"))
 
 
+class HoistArrayPtr(unittest.TestCase):
+    code = ("void f(PLW *wk) {\n    u8 temp_v1;\n\n    temp_v1 = wk->unk_142;\n    if (temp_v1) {\n"
+            "        wk->unk_3C0[0] = 0x1E;\n    } else {\n        wk->unk_3C0[0] = 0x2D;\n        wk->unk_3C0[1] = 1;\n    }\n}\n")
+
+    def test_hoists_repeated_array_element_base(self):
+        import automatch_variants as v
+        out = v.hoist_array_ptr(self.code, {'unk_3C0': 'u8'})
+        self.assertIn("    u8 temp_v1;\n    u8 *hp_unk_3C0 = &wk->unk_3C0[0];\n", out)
+        self.assertIn("*hp_unk_3C0 = 0x1E;", out)
+        self.assertIn("hp_unk_3C0[1] = 1;", out)
+
+    def test_not_applicable(self):
+        import automatch_variants as v
+        self.assertIsNone(v.hoist_array_ptr(self.code, {}))
+        self.assertIsNone(v.hoist_array_ptr("void f(PLW *wk) {\n    wk->unk_3C0[0] = 1;\n}\n", {'unk_3C0': 'u8'}))
+        self.assertIsNotNone(v.hoist_array_ptr(self.code))  # real PLW.txt type lookup
+
+
 class VariantRegistry(unittest.TestCase):
     # Legacy try_one order: ties keep the first candidate, so duplicates matter.
     names = ('default_last compound field_alias const_store_view drop_self_casts '
@@ -550,7 +568,7 @@ class VariantRegistry(unittest.TestCase):
              'scalar_table scalar_table scalar_table scalar_table chained_store '
              'chained_store add_wk_arg tbl_wk_arg sink_store plw_byte_off global_view '
              'cast_deref u8_tbl_word u8_tbl_word goto_return default_else '
-             'default_else_block ternary_if if_ternary hoist_ptr wk_sole_arg ge_gt '
+             'default_else_block ternary_if if_ternary hoist_ptr hoist_array_ptr wk_sole_arg ge_gt '
              'ge_gt goto_tail sink_after_else drop_dup_ret pair_table rec_table '
              'fp_protos goto_store_sink goto_dup_stmt flip_cmp assign_in_if neg_const '
              'gt_m1 plw_params sdiv_pow2 u8_view u8_inc u8_dec ne_chain_case '

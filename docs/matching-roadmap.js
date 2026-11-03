@@ -161,22 +161,6 @@
     "note": "2026-10-30: split from R98."
    },
    {
-    "id": "R120",
-    "order": 102,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/automatch_variants.py hoist_ptr"
-    ],
-    "title": "Variant: hoist repeated field base to a local pointer",
-    "description": "pl19/pl19_sp40 and pl2e/pl2e_sp40 matched via 'u8 *p = unk_3C0' with p[0] stores; hoist_ptr does not cover array-element bases.",
-    "done_when": "A variant covers repeated array-element bases; both known targets match from their drafts without a model call.",
-    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
-   },
-   {
     "id": "R122",
     "order": 106,
     "phase": "P2",
@@ -355,6 +339,7 @@
    "R118",
    "R119",
    "R12",
+   "R120",
    "R121",
    "R126",
    "R127",

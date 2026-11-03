@@ -386,3 +386,4 @@ Append new handoffs here using CONTEXT.md. Periodically move older entries into 
 
 - 2026-11-03 (Match: R127 narrow_shift variant; Claude Sonnet 5.5): added narrow_shift to automatch_variants (registered, exported in automatch.py) with tests. No src/ change; INCLUDE_ASM unchanged. Not live-compiled (target already matched). Next: R121 (Dashboard row). Released: Matching / automatch.
 - 2026-11-03 (Match: R121 ladder loop limits; Claude Sonnet 5.5): dashboard ladder loop stops on provider limit errors and waits (bounded) on a claimed Matching row. No src/ change. Next: R120. Released: none held.
+- 2026-11-03 (Match: R120 hoist_array_ptr variant; Claude Sonnet 5.5): added hoist_array_ptr to automatch_variants with tests; pl2e_sp40 variant form verified byte-identical by ninja (src restored, unchanged). INCLUDE_ASM unchanged. Next: R122 (Dashboard). Released: none held.

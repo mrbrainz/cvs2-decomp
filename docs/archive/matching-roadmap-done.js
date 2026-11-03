@@ -2117,6 +2117,22 @@
   "note": "2026-10-31: done (369300c); user requested. Adapter test covers budget stop; dialog checked in browser; no real Codex loop run yet."
  },
  {
+  "id": "R120",
+  "order": 102,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/automatch_variants.py hoist_ptr"
+  ],
+  "title": "Variant: hoist repeated field base to a local pointer",
+  "description": "pl19/pl19_sp40 and pl2e/pl2e_sp40 matched via 'u8 *p = unk_3C0' with p[0] stores; hoist_ptr does not cover array-element bases.",
+  "done_when": "A variant covers repeated array-element bases; both known targets match from their drafts without a model call.",
+  "note": "2026-11-03: Done. hoist_array_ptr variant (PLW array field used >=2 times via literal indexes -> `T *hp_f = &wk->f[0]` among locals, *hp / hp[k] at uses; types from PLW.txt) registered after hoist_ptr; fixture tests pass. Reconstructed pl19_sp40 draft rewrites to the matched source exactly; pl2e_sp40 built with the variant form is byte-identical (ninja OK). Limit: original drafts were not preserved and both targets are already matched, so no tucmp run."
+ },
+ {
   "id": "R117",
   "order": 103,
   "phase": "P2",
