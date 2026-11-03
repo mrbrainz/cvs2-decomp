@@ -113,7 +113,23 @@ void type02_move_002862D0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls22", type02_int_00286350);
 
-INCLUDE_ASM("asm/nonmatchings/pls22", type02_mov_00286430);
+s32 fptosi(f32);
+void type02_mov_00286430(PLW *wk);
+void type02_mov_00286430(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->link;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    if (wk->dir == 0) {
+        wk->pos_x = wk->pos_x + fptosi(8.0f * wk->unk_048);
+    } else {
+        wk->pos_x = wk->pos_x - fptosi(8.0f * wk->unk_048);
+    }
+    ef_char_move(wk);
+    if (temp_s0->unk_004 >= 2) {
+        wk->unk_004 += 1;
+    }
+}
 
 extern void (*type03_jmp_tbl__137[])();
 void type03_move_002864F0(PLW *wk);

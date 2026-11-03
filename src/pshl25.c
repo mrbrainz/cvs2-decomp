@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 extern void (*pshl25_00_die_tbl__142[])();
 void pshl25_00_die();
 typedef long long s64;
@@ -489,7 +490,63 @@ void pshl25_05_move(PLW *wk) {
     pshl25_05_jmp_tbl__436[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_05_int);
+s32 fptosi(f32);
+void pshl25_05_int(PLW *wk);
+void pshl25_05_int(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+    u8 temp_v1_2;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_154[0] = 0;
+    wk->unk_155 = 0;
+    wk->unk_156 = 0;
+    wk->unk_144 = (wk->unk_142 * 2) + 3;
+    wk->unk_146 = wk->unk_144;
+    pshl_tbl_set((s32) wk, 1);
+    temp_v1 = temp_s0->cd->anim;
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], wk->unk_142 + 9);
+    temp_v1_2 = wk->unk_142;
+    switch (temp_v1_2) {                            /* irregular */
+    case 0:
+        wk->pos_fx_x = 0x500000;
+        wk->timer = 0x28;
+block_10:
+        break;
+    case 1:
+        wk->pos_fx_x = 0x500000;
+        wk->timer = 0x3C;
+        goto block_10;
+    case 2:
+        wk->pos_fx_x = 0x500000;
+        wk->timer = 0x50;
+        goto block_10;
+    }
+    if (temp_s0->dir == 0) {
+        wk->pos_x = temp_s0->pos_x - fptosi((f32) wk->pos_x * temp_s0->unk_048);
+    } else {
+        wk->pos_x = temp_s0->pos_x + fptosi((f32) wk->pos_x * temp_s0->unk_048);
+    }
+    wk->pos_y = temp_s0->pos_y;
+    wk->disp_flags = 0;
+    wk->scale_z = 0x3F800000;
+    wk->scale_y = 0x3F800000;
+    wk->scale_x = 0x3F800000;
+    wk->alpha = 1.0f;
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x10;
+    wk->unk_0A8[2] = 0x10;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_05_mov);
 
