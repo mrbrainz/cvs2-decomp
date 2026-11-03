@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 s32 pshl27_hit_ck(PLW *wk);
 void pshl27_hosei(PLW *wk);
 void pshl27_char_set();
@@ -826,7 +827,23 @@ void pshl27_00_0f(PLW *wk) {
     pshl27_00_0f_tbl__554[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_0f0);
+void pshl27_00_0f0(PLW *wk);
+void pshl27_00_0f0(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->owner;
+    wk->step += 1;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a1->pos_fx_x;
+    wk->vel_x = 0x10000;
+    if (temp_a1->dir != 0) {
+        wk->pos_x = wk->pos_x - 0x70;
+    } else {
+        wk->vel_x = -wk->vel_x;
+        wk->pos_x = wk->pos_x + 0x70;
+    }
+    wk->timer = 0x30;
+    pshl27_char_set(wk, 0x26);
+}
 
 void pshl27_00_0f1();
 void pshl27_00_0f1(void *arg0) {

@@ -1,6 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
+typedef struct { f32 a, b, c, d; } V4f;
 extern void (*pls2c_ty00_tbl__54[])();
 void type00_move_0028E5D0();
 void pls2c_ers();
@@ -31,7 +33,34 @@ void type00_move_0028E5D0(PLW *wk) {
     pls2c_ty00_tbl__54[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2c", type00_int_0028E5F0);
+void pls2c_char_set();
+void type00_int_0028E5F0(PLW *wk);
+void type00_int_0028E5F0(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->unk_005 = 0;
+    wk->unk_002 = 1;
+    wk->unk_022 = 0;
+    wk->cd = temp_s0->cd;
+    pls2c_char_set(wk, 5);
+    wk->disp_flags = temp_s0->disp_flags;
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
+    wk->unk_024 = temp_s0->unk_024;
+    wk->unk_08B = temp_s0->unk_08B + 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->unk_0A5[0] = 1;
+    wk->dir = temp_s0->dir;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
+}
 
 void type00_mov_0028E700();
 void type00_mov_0028E700(PLW *wk) {
@@ -65,7 +94,33 @@ void type02_move_0028E9D0(PLW *wk) {
     pls2c_ty02_tbl__94[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2c", type02_int_0028E9F0);
+void type02_int_0028E9F0(PLW *wk);
+void type02_int_0028E9F0(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->unk_005 = 0;
+    wk->unk_002 = 0;
+    wk->unk_022 = 0;
+    wk->cd = temp_s0->cd;
+    pls2c_char_set(wk, 0);
+    wk->disp_flags = temp_s0->disp_flags;
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
+    wk->unk_024 = temp_s0->unk_024;
+    wk->unk_08B = temp_s0->unk_08B + 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->unk_0A5[0] = 1;
+    wk->dir = temp_s0->dir;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
 void type02_mov_0028EAF0();
 void type02_mov_0028EAF0(PLW *wk) {
@@ -111,7 +166,31 @@ void type04_move_0028EDB0(PLW *wk) {
     pls2c_ty04_tbl__141[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2c", type04_int_0028EDD0);
+void type04_int_0028EDD0(PLW *wk);
+void type04_int_0028EDD0(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->unk_005 = 0;
+    wk->unk_002 = 0;
+    wk->cd = temp_s0->cd;
+    pls2c_char_set(wk, 8);
+    wk->disp_flags = temp_s0->disp_flags;
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
+    wk->unk_024 = temp_s0->unk_024;
+    wk->unk_08B = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->unk_0A5[0] = 1;
+    wk->dir = temp_s0->dir;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2c", type04_mov_0028EEB0);
 
@@ -121,7 +200,31 @@ void type05_move_0028F000(PLW *wk) {
     pls2c_ty05_tbl__169[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2c", type05_int_0028F020);
+void type05_int_0028F020(PLW *wk);
+void type05_int_0028F020(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->unk_005 = 0;
+    wk->unk_002 = 0;
+    wk->cd = temp_s0->cd;
+    pls2c_char_set(wk, 8);
+    wk->disp_flags = temp_s0->disp_flags;
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
+    wk->unk_024 = temp_s0->unk_024;
+    wk->unk_08B = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->unk_0A5[0] = 1;
+    wk->dir = temp_s0->dir;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2c", type05_mov_0028F100);
 
@@ -134,7 +237,6 @@ void pls2c_ers(PLW *wk) {
     Push_work();
 }
 
-void pls2c_char_set();
 void pls2c_char_set(PLW *arg0, s32 arg1) {
     u8 *temp_v1;
 

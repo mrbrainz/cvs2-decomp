@@ -111,10 +111,31 @@ void type02_move_002862D0(PLW *wk) {
     type02_jmp_tbl__116[wk->unk_004](wk, 2, temp_a2, temp_a3);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls22", type02_int_00286350);
-
 s32 fptosi(f32);
 void type02_mov_00286430(PLW *wk);
+void pls22_char_set();
+void type02_int_00286350(PLW *wk);
+void type02_int_00286350(PLW *wk) {
+    PLW *temp_s1;
+    PLW *temp_s2;
+
+    temp_s1 = wk->owner;
+    temp_s2 = wk->link;
+    wk->unk_004 += 1;
+    pls22_init_comn(wk, temp_s1);
+    pls22_char_set(wk, 8);
+    wk->dir = temp_s1->dir;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s2->pos_fx_x;
+    if (wk->dir == 0) {
+        wk->pos_x = wk->pos_x + fptosi(8.0f * wk->unk_048);
+    } else {
+        wk->pos_x = wk->pos_x - fptosi(8.0f * wk->unk_048);
+    }
+    wk->timer = 0xA;
+    wk->timer2 = 0xA;
+    type02_mov_00286430(wk);
+}
+
 void type02_mov_00286430(PLW *wk) {
     PLW *temp_s0;
 
@@ -274,7 +295,6 @@ void pls22_mov2(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls22", pls22_init_comn);
 
-void pls22_char_set();
 void pls22_char_set(PLW *arg0, s32 arg1) {
     u8 *temp_v1;
 

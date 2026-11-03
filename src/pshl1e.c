@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
 void pshl1e_die();
 extern void (*type00_jmp_tbl__58[])();
@@ -260,9 +261,50 @@ void type03_move_002ACE30(PLW *wk) {
     type03_jmp_tbl__154[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl1e", type03_int_002ACE50);
-
 void type03_mov_002ACFA0();
+void type03_int_002ACE50(PLW *wk);
+void type03_int_002ACE50(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_a0;
+    u8 *temp_a1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->unk_005 = 0;
+    M2C_FIELD(temp_s0, PLW **, 0x3D4) = wk;
+    wk->cd = temp_s0->cd;
+    wk->unk_154[0] = -1;
+    wk->unk_155 = 0;
+    wk->unk_156 = 0;
+    M2C_FIELD(wk, s16 *, 0x146) = 0;
+    wk->unk_144 = 0;
+    pshl_tbl_set((s32) wk, 0);
+    temp_a0 = temp_s0->cd->anim;
+    temp_a1 = &temp_a0[M2C_FIELD(temp_a0, s32 *, 8)];
+    if ((u8) wk->unk_021 != 0) {
+        shell_char_set(wk, temp_a1, 0xF);
+    } else {
+        shell_char_set(wk, temp_a1, wk->unk_142 + 0xC);
+    }
+    wk->disp_flags = temp_s0->disp_flags;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    type03_pos_set_002AD060(wk, temp_s0);
+    wk->unk_002 = 1;
+    wk->unk_153 = 0;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+    wk->timer = 9;
+    type03_mov_002ACFA0(wk);
+}
+
 void type03_mov_002ACFA0(PLW *wk) {
     PLW *temp_a1;
     s16 temp_v1;

@@ -414,3 +414,15 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | efct0b_int2 | 0x0017D390 | matched | R131: f32 struct copy (V3f/V4f) |
 | pls1b_move2 | 0x00281100 | matched | R131: f32 struct copy (V3f/V4f) |
 | type0a_mov_0028CDF0 | 0x0028CDF0 | matched | R131: f32 struct copy (V3f/V4f) |
+| type02_int_00286350 | 0x00286350 | matched | R131: f32 struct copy (V3f/V4f) |
+| type02_int_0028E9F0 | 0x0028E9F0 | matched | R131: f32 struct copy (V3f/V4f) |
+| type04_int_0028EDD0 | 0x0028EDD0 | matched | R131: f32 struct copy (V3f/V4f) |
+| type05_int_0028F020 | 0x0028F020 | matched | R131: f32 struct copy (V3f/V4f) |
+| type00_int_0028E5F0 | 0x0028E5F0 | matched | R131: f32 struct copy (V3f/V4f) |
+| type03_int_002ACE50 | 0x002ACE50 | matched | R131: f32 struct copy (V3f/V4f) |
+| type01_int_002A6D30 | 0x002A6D30 | matched | R131: f32 struct copy (V3f/V4f) |
+| type04_int_002A7670 | 0x002A7670 | matched | R131: f32 struct copy (V3f/V4f) |
+| pshl25_02_int | 0x002AFE80 | matched | R131: f32 struct copy (V3f/V4f) |
+| pshl25_06_int | 0x002B1180 | matched | R131: f32 struct copy (V3f/V4f) |
+| pshl27_00_0f0 | 0x002B5940 | matched | R131: f32 struct copy (V3f/V4f) |
+| pshl2f2_int | 0x002BCF30 | matched | R131: f32 struct copy (V3f/V4f) |
