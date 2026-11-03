@@ -89,23 +89,6 @@
     "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs. 2026-10-29: Offline API adapter and paired harness ready. Explicit gpt-6.1-sol/low; no tools/history/CLI instructions; token-count-before-generation, Decimal reservations, output/call caps, cache-write-aware usage pricing, no retries, fail closed on unknown billing/model/tier. R18-compatible factory; production registry unchanged. Frozen try/r60_api_benchmark uses abise/sippu seeds at diff 19/21, up to 2 attempts/target/arm: <=4 API generations +4 count requests +4 CLI launches. Proposed $0.30 API allowance (worst-case generation reservation $0.26384), input<=10000/output<=4096. 110 relevant offline tests pass. No OPENAI_API_KEY configured; no network/model calls performed. Awaiting credentials and explicit bounded dollar/call approval; API invoice, integrated efficiency and live adoption remain unverified. 2026-10-29: PARKED by user: no separate API spend wanted. No API requests or charges occurred. Retain unused offline prototype; do not request credentials, launch the API comparison or resume API work unless user explicitly revisits this decision."
    },
    {
-    "id": "R127",
-    "order": 62,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/automatch_variants.py",
-     "tools/test_automatch.py"
-    ],
-    "title": "Variant: narrow sign-extension shift chains",
-    "description": "m2c emits s64 temps with << 0x30 >> 0x30 (pshl27/pshl27_00_070 matched after rewriting to s16). Add a variant that rewrites shift pairs to the matching narrow type and drops the casts.",
-    "done_when": "Variant registered in automatch_variants with fixture tests; pshl27_00_070 draft rewrites to the matched form without a model call.",
-    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
-   },
-   {
     "id": "R69",
     "order": 67,
     "phase": "P2",
@@ -390,6 +373,7 @@
    "R119",
    "R12",
    "R126",
+   "R127",
    "R128",
    "R13",
    "R14",

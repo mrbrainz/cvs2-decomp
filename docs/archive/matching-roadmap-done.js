@@ -1109,6 +1109,23 @@
   "note": "2026-10-30 Claude Opus 5.5: user-approved budget 40 cheap + 20 strong calls. Targets: 25 fresh game functions with a matched exact twin (match_twins scan, <=100 insns, library/blocked/R68 near misses excluded), at most 3 per twin family (9 families: com_screw cmd_*_ck, pls*_move, cmd_senpu_ck, cmd_warp/ashura, pshl*_die0, efct*_char_set, ...), rich prompt context, permuter off. Cheap tier codex-terra-low (2 attempts/target): 39 calls, 721,787 input / 12,258 output tokens, plan-auth cost unknown; 20 integrated, 4 submitted non-MATCH, pls2f/pls2f_move standalone MATCH rejected in TU. Strong tier claude-opus-5-5-low on the 5 leftovers (4 attempts): 16 calls, 74,984/11,201 tokens, $0.74; +1 (pl0a/cmd_warp_CR_ck); com_senpu 5, cmd_kototuki_ck_0022E930 19, cmd_senpu_ck_001EF3B0 27 unchanged. Total +21 (6407 -> 6386 INCLUDE_ASM), 0.38 matches/call overall (cheap 0.51, strong 0.06); daemon commits gated, final ninja/check.py byte-identical and coverage OK. ~209 more exact-twin targets remain in try/r66/cands.json."
  },
  {
+  "id": "R127",
+  "order": 62,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/automatch_variants.py",
+   "tools/test_automatch.py"
+  ],
+  "title": "Variant: narrow sign-extension shift chains",
+  "description": "m2c emits s64 temps with << 0x30 >> 0x30 (pshl27/pshl27_00_070 matched after rewriting to s16). Add a variant that rewrites shift pairs to the matching narrow type and drops the casts.",
+  "done_when": "Variant registered in automatch_variants with fixture tests; pshl27_00_070 draft rewrites to the matched form without a model call.",
+  "note": "2026-11-03: Done. narrow_shift variant (s64 (E<<0x30)>>0x30 -> (s16)(E), 0x38 -> s8, retypes s64 temps) registered before const_args; fixture tests pass (test_automatch, test_matching). pshl27_00_070 reconstructed draft rewrites to the matched form (s16 var, no casts). Limit: the function is already matched, so tucmp live-compile was not possible; original draft file was not preserved."
+ },
+ {
   "id": "R62",
   "order": 63,
   "phase": "P6",

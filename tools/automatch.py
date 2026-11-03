@@ -66,6 +66,7 @@ from automatch_variants import (
     switch_break,
     ne_chain_switch,
     const_store_view,
+    narrow_shift,
     field_alias,
     _switch_label_groups,
     _switch_label_key,

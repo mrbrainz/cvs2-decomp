@@ -527,6 +527,22 @@ class NestedSwitchBreak(unittest.TestCase):
         self.assertIsNone(v.switch_break(code))
 
 
+class NarrowShift(unittest.TestCase):
+    def test_s64_temp_retyped_to_s16(self):
+        import automatch_variants as v
+        code = ("void f(PLW *wk) {\n    s64 var_v0;\n\n    var_v0 = (s64) ((wk->pos_x - 1) << 0x30) >> 0x30;\n"
+                "    if ((s16) var_v0 < 0) {\n        k();\n    }\n}\n")
+        out = v.narrow_shift(code)
+        self.assertIn("s16 var_v0;", out)
+        self.assertIn("var_v0 = (s16) ((wk->pos_x - 1));", out)
+        self.assertIn("if (var_v0 < 0)", out)
+
+    def test_s8_and_not_applicable(self):
+        import automatch_variants as v
+        self.assertIn("(s8) (g())", v.narrow_shift("void f() {\n    return (s64) (g() << 0x38) >> 0x38;\n}\n"))
+        self.assertIsNone(v.narrow_shift("void f() {\n    x = a << 0x30;\n}\n"))
+
+
 class VariantRegistry(unittest.TestCase):
     # Legacy try_one order: ties keep the first candidate, so duplicates matter.
     names = ('default_last compound field_alias const_store_view drop_self_casts '
@@ -538,7 +554,7 @@ class VariantRegistry(unittest.TestCase):
              'ge_gt goto_tail sink_after_else drop_dup_ret pair_table rec_table '
              'fp_protos goto_store_sink goto_dup_stmt flip_cmp assign_in_if neg_const '
              'gt_m1 plw_params sdiv_pow2 u8_view u8_inc u8_dec ne_chain_case '
-             'const_args trim_args').split()
+             'narrow_shift const_args trim_args').split()
 
     def test_eager_order_context_arguments_and_expanding_variants(self):
         import automatch_variants as variants

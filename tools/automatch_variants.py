@@ -837,6 +837,44 @@ def field_alias(code):
     return out[:body] + "".join(decls) + out[body:]
 
 
+def narrow_shift(code):
+    """m2c spells sign extension as `(s64) (E << 0x30) >> 0x30` (0x38 for s8) in an s64 temp.
+    Rewrites each to `(s16) (E)` / `(s8) (E)`; an `s64 v;` whose every assignment became narrow is
+    retyped to that type and its `(T) v` casts dropped (pshl27_00_070). None if n/a."""
+    kinds = {"0x30": "s16", "0x38": "s8"}
+    out, pos, hit = [], 0, {}
+    for m in re.finditer(r"\(s64\) \(", code):
+        if m.start() < pos:
+            continue
+        i = m.end()
+        d = 1
+        while i < len(code) and d:
+            d += (code[i] == "(") - (code[i] == ")")
+            i += 1
+        t = re.match(r" >> (0x30|0x38)", code[i:])
+        inner = code[m.end():i - 1]
+        sh = re.search(r" << (0x30|0x38)$", inner)
+        if not t or not sh or sh.group(1) != t.group(1):
+            continue
+        ty = kinds[sh.group(1)]
+        expr = inner[:sh.start()]
+        out.append(code[pos:m.start()] + f"({ty}) ({expr})")
+        pos = i + t.end()
+        lhs = re.search(r"(\w+) = $", code[:m.start()])
+        if lhs:
+            hit.setdefault(lhs.group(1), set()).add(ty)
+    if not out:
+        return None
+    res = "".join(out) + code[pos:]
+    for v, tys in hit.items():
+        ty = next(iter(tys))
+        n_assign = len(re.findall(rf"\b{v} = ", res))
+        if len(tys) == 1 and n_assign == len(re.findall(rf"\b{v} = \({ty}\) ", res)) and re.search(rf"\bs64 {v};", res):
+            res = re.sub(rf"\bs64 {v};", f"{ty} {v};", res)
+            res = re.sub(rf"\({ty}\) {v}\b", v, res)
+    return res
+
+
 def _switch_label_groups(lines):
     label = re.compile(r'\s*(?:case -?\w+:|/\* fallthrough \*/)\s*$')
     i = 0
@@ -938,6 +976,7 @@ VARIANTS = (
     ('u8_inc', ()),
     ('u8_dec', ()),
     ('ne_chain_case', ()),
+    ('narrow_shift', ()),
     ('const_args', (_ASM_TEXT,)),
     ('trim_args', (_DECL,)),
 )
