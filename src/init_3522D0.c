@@ -12,15 +12,15 @@ M2C_UNK strcpy(M2C_UNK *, s32);
 extern u8 mydicname[];
 void set_dicname();
 s32 FAskRom_Write();
-void d_write();
+s32 d_write();
 s32 FAskRom_Seek();
-void d_seek();
+s32 d_seek();
 s32 FAskRom_Read();
-void d_read();
+s32 d_read();
 s32 FAskRom_Open();
-void d_open();
+s32 d_open();
 s32 FAskRom_Close();
-void d_close();
+s32 d_close();
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", dic_getallnum);
 
@@ -45,35 +45,67 @@ s32 ask_strncmp(s8 *arg0, u8 *arg1, s32 arg2) {
     return 0;
 }
 
-void d_open(void) {
-    FAskRom_Open();
+s32 d_open() {
+    return FAskRom_Open();
 }
 
-void d_read() {
-    FAskRom_Read();
+s32 d_read() {
+    return FAskRom_Read();
 }
 
-void d_write(void) {
-    FAskRom_Write();
+s32 d_write() {
+    return FAskRom_Write();
 }
 
-void d_close(void) {
-    FAskRom_Close();
+s32 d_close() {
+    return FAskRom_Close();
 }
 
-void d_seek(void) {
-    FAskRom_Seek();
+s32 d_seek() {
+    return FAskRom_Seek();
 }
 
 void set_dicname(s32 arg0) {
     strcpy((void *)mydicname, arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", open_dic);
+extern s32 dic_fd;
+extern s32 dic_rw;
+s32 open_dic(void);
+s32 open_dic(void) {
+    s32 fd;
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", close_dic);
+    fd = d_open(mydicname, dic_rw);
+    if (fd == -1) {
+        dic_fd = -1;
+        return -1;
+    }
+    dic_fd = fd;
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", seek_dic);
+s32 close_dic(void);
+s32 close_dic(void) {
+    if (d_close(dic_fd) == -1) {
+        dic_fd = -1;
+        return -1;
+    }
+    dic_fd = -1;
+    return 0;
+}
+
+s32 seek_dic(s64 arg0);
+s32 seek_dic(s64 arg0) {
+    if (d_seek(dic_fd, arg0, 0) == -1) {
+        if (open_dic() != 0) {
+            return -1;
+        }
+        if (d_seek(dic_fd, arg0, 0) == -1) {
+            return -1;
+        }
+    }
+    return 0;
+}
 
 M2C_UNK init_entid_tab();
 M2C_UNK init_page_tab();
@@ -85,9 +117,47 @@ void init_page(void) {
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", read_head);
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", flush_head);
+s32 seek_dic(s64 arg0);
+extern s32 entry2upd;
+extern s32 gaku_mode;
+extern u8 header[];
+extern s32 old_suji;
+extern s32 old_temp;
+extern s32 suji_mode;
+extern s32 temp_page;
+s32 flush_head(void);
+s32 flush_head(void) {
+    u8 *p = header + 0x30;
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", read_index);
+    if (temp_page == old_temp && suji_mode == old_suji && entry2upd == 0) {
+        return 0;
+    }
+    p[0] = temp_page % 256;
+    p[1] = temp_page / 256;
+    p[2] = gaku_mode % 256;
+    p[3] = gaku_mode / 256;
+    p[4] = suji_mode % 256;
+    p[5] = suji_mode / 256;
+    if (seek_dic(0) == -1) {
+        return -1;
+    }
+    if (d_write(dic_fd, header, 0x400) != 0x400) {
+        return -1;
+    }
+    return 0;
+}
+
+extern u8 mainindex[];
+s32 read_index(void);
+s32 read_index(void) {
+    if (seek_dic(0x400) == -1) {
+        return -1;
+    }
+    if (d_read(dic_fd, mainindex, 0x1000) != 0x1000) {
+        return -1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", chk_entry2);
 
@@ -149,7 +219,6 @@ INCLUDE_ASM("asm/nonmatchings/init_3522D0", init_page_tab);
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", write_page);
 
-s32 seek_dic(s64);
 extern s32 dic_fd;
 s32 read_page(s32 *arg0);
 s32 read_page(s32 *arg0) {
@@ -160,7 +229,46 @@ s32 read_page(s32 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", load_page);
+M2C_UNK write_page(void *);
+typedef struct LPage {
+    s32 no;
+    s32 dirty;
+    struct LPage *next;
+} LPage;
+extern LPage *page_top;
+void *load_page(s32 arg0);
+void *load_page(s32 arg0) {
+    LPage *p;
+    LPage *prev;
+
+    p = page_top;
+    prev = 0;
+    while (1) {
+        if (p->no == arg0) {
+            if (prev != 0) {
+                prev->next = p->next;
+                p->next = page_top;
+                page_top = p;
+            }
+            return (u8 *) p + 0xC;
+        }
+        if (p->next == 0) {
+            break;
+        }
+        prev = p;
+        p = p->next;
+    }
+    prev->next = 0;
+    p->next = page_top;
+    page_top = p;
+    if (p->dirty == 1) {
+        write_page(p);
+    }
+    p->no = arg0;
+    p->dirty = 0;
+    read_page((s32 *) p);
+    return (u8 *) p + 0xC;
+}
 
 #define M2C_MACROS_H
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
@@ -205,13 +313,12 @@ INCLUDE_ASM("asm/nonmatchings/init_3522D0", load_page);
 #define M2C_STORE_VBR(a)
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
-extern void *page_top;
+extern struct LPage *page_top;
 void update_nowpage();
 void update_nowpage(void) {
     M2C_FIELD(page_top, s32 *, 4) = 1;
 }
 
-M2C_UNK write_page(void *);
 void flush_pages();
 void flush_pages(void) {
     void *var_s0;

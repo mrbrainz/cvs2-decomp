@@ -2901,6 +2901,166 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "rnd_ck_lev2@0x00294E10",
+   "function": "rnd_ck_lev2",
+   "address": "0x00294E10",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "cmd",
+   "note": "hand-fix ladder batch 2",
+   "evidence": [
+    "cmd"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "em_special_set@0x0018B810",
+   "function": "em_special_set",
+   "address": "0x0018B810",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "em_184520",
+   "note": "hand-fix ladder batch 2",
+   "evidence": [
+    "em_184520"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "open_dic@0x00352480",
+   "function": "open_dic",
+   "address": "0x00352480",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "init_3522D0",
+   "note": "hand-fix ladder batch 2",
+   "evidence": [
+    "init_3522D0"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "close_dic@0x003524D0",
+   "function": "close_dic",
+   "address": "0x003524D0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "init_3522D0",
+   "note": "hand-fix ladder batch 2",
+   "evidence": [
+    "init_3522D0"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "seek_dic@0x00352510",
+   "function": "seek_dic",
+   "address": "0x00352510",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "init_3522D0",
+   "note": "hand-fix ladder batch 2",
+   "evidence": [
+    "init_3522D0"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "flush_head@0x003526B0",
+   "function": "flush_head",
+   "address": "0x003526B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "init_3522D0",
+   "note": "hand-fix ladder batch 2",
+   "evidence": [
+    "init_3522D0"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "read_index@0x003527F0",
+   "function": "read_index",
+   "address": "0x003527F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "init_3522D0",
+   "note": "hand-fix ladder batch 2",
+   "evidence": [
+    "init_3522D0"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "load_page@0x00352C80",
+   "function": "load_page",
+   "address": "0x00352C80",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "init_3522D0",
+   "note": "hand-fix ladder batch 2",
+   "evidence": [
+    "init_3522D0"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

@@ -773,11 +773,36 @@ INCLUDE_ASM("asm/nonmatchings/cmd", rnd_ck_lev0);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", rnd_ck_lev1);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", rnd_ck_lev2);
+void rnd_ck_shot(void *arg0, void *arg1, void *arg2);
+void rnd_check_next();
+extern u16 rnd_check_tbl[4];
+void rnd_ck_lev2(void *arg0, void *arg1, void *arg2);
+void rnd_ck_lev2(void *arg0, void *arg1, void *arg2) {
+    s32 temp_v0_2;
+    s8 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg1, s8 *, 3) - 1;
+    M2C_FIELD(arg1, s8 *, 3) = temp_v0;
+    if ((s8) temp_v0 == 0) {
+        check_reset(arg1);
+        return;
+    }
+    temp_v0_2 = M2C_FIELD(arg0, s16 *, 0x50C) & 0xF;
+    if (temp_v0_2 == 0) {
+        check_until(arg1);
+        return;
+    }
+    if ((temp_v0_2 & 0xFFFF) == rnd_check_tbl[(s16) ((M2C_FIELD(arg1, s8 *, 1) + M2C_FIELD(arg1, s8 *, 2)) & 3)]) {
+        M2C_FIELD(arg1, s8 *, 0) = (s8) (M2C_FIELD(arg1, s8 *, 0) + 1);
+        rnd_check_next(arg1);
+        rnd_ck_shot(arg0, arg1, arg2);
+        return;
+    }
+    check_until(arg1);
+}
 
 M2C_UNK check_ok(void *, s32);
 M2C_UNK check_ok(void *, s32);
-void rnd_ck_shot(void *arg0, void *arg1, void *arg2);
 void rnd_ck_shot(void *arg0, void *arg1, void *arg2) {
     s32 temp_v1;
     u16 var_v0;
@@ -1188,7 +1213,6 @@ void cmd_check_next(void *arg0) {
 #define M2C_STORE_VBR(a)
 #define M2C_CMP_STR(a, b) (0)
 #define M2C_TAS_B(a) (0)
-void rnd_check_next();
 void rnd_check_next(void *arg0) {
     M2C_FIELD(arg0, s8 *, 3) = 0xC;
     check_until();

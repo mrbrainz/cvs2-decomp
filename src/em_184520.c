@@ -1955,10 +1955,10 @@ s32 em_catch_ck2(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_catch_ck);
 
-extern void (*em_sp_ck_jmp[])();
-void em_special_ck();
-void em_special_ck(PLW *wk) {
-    em_sp_ck_jmp[wk->unk_001]();
+extern s32 (*em_sp_ck_jmp[])();
+s32 em_special_ck();
+s32 em_special_ck(PLW *wk) {
+    return em_sp_ck_jmp[wk->unk_001]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_atck_read);
@@ -2032,7 +2032,38 @@ void em_reset2(PLW *wk) {
     em_reset1(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_special_set);
+s32 em_special_set(PLW *arg0);
+s32 em_special_set(PLW *arg0) {
+
+    if ((u16) arg0->unk_49A & 0x1000) {
+        if (super_ck(arg0) == 0) {
+            return 0;
+        }
+        if (em_special_ck(arg0) == 0) {
+            return 0;
+        }
+        arg0->unk_3D7[0xBB] = 5;
+        arg0->unk_006 = 8;
+        goto block_12;
+    }
+    if (em_special_ck(arg0) == 0) {
+        return 0;
+    }
+    arg0->unk_3D7[0xBB] = 4;
+    arg0->unk_006 = 7;
+block_12:
+    arg0->unk_3D7[0xBC] = 0;
+    arg0->unk_004 = 1;
+    arg0->unk_005 = 0;
+    arg0->step = 0;
+    arg0->unk_1AF = 1;
+    if (arg0->unk_157 == 0) {
+        arg0->dir = (s8) arg0->opp_dir;
+    }
+    arg0->unk_153 = 0;
+    arg0->unk_1B7 = 0;
+    return 1;
+}
 
 extern s8 em_err_w[8];
 void em_init_yu();

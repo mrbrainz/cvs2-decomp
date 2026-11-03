@@ -153,3 +153,11 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | Acc_UserRegistResult | 0x00323050 | matched | D01: scalar USER_ID kept; tail call GetRecvDataOption2(&USER_ID,&recv_work[0]) |
 | color_edit_mode_main | 0x0015D670 | matched | unused s8* param (caller passes one), if/else not switch |
 | ce_work_mov05_01 | 0x001600A0 | matched | s32 v local with (s8)v compares |
+| rnd_ck_lev2 | 0x00294E10 | matched | hand-fix ladder batch 2 |
+| em_special_set | 0x0018B810 | matched | hand-fix ladder batch 2 |
+| open_dic | 0x00352480 | matched | hand-fix ladder batch 2 |
+| close_dic | 0x003524D0 | matched | hand-fix ladder batch 2 |
+| seek_dic | 0x00352510 | matched | hand-fix ladder batch 2 |
+| flush_head | 0x003526B0 | matched | hand-fix ladder batch 2 |
+| read_index | 0x003527F0 | matched | hand-fix ladder batch 2 |
+| load_page | 0x00352C80 | matched | hand-fix ladder batch 2 |
