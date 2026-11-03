@@ -89,7 +89,7 @@
     "note": "2026-10-29: Requested after s94 Codex/Sonnet token-usage review. Creating this ticket does not start model calls or matching runs. 2026-10-29: Offline API adapter and paired harness ready. Explicit gpt-6.1-sol/low; no tools/history/CLI instructions; token-count-before-generation, Decimal reservations, output/call caps, cache-write-aware usage pricing, no retries, fail closed on unknown billing/model/tier. R18-compatible factory; production registry unchanged. Frozen try/r60_api_benchmark uses abise/sippu seeds at diff 19/21, up to 2 attempts/target/arm: <=4 API generations +4 count requests +4 CLI launches. Proposed $0.30 API allowance (worst-case generation reservation $0.26384), input<=10000/output<=4096. 110 relevant offline tests pass. No OPENAI_API_KEY configured; no network/model calls performed. Awaiting credentials and explicit bounded dollar/call approval; API invoice, integrated efficiency and live adoption remain unverified. 2026-10-29: PARKED by user: no separate API spend wanted. No API requests or charges occurred. Retain unused offline prototype; do not request credentials, launch the API comparison or resume API work unless user explicitly revisits this decision."
    },
    {
-    "id": "R116",
+    "id": "R127",
     "order": 62,
     "phase": "P2",
     "size": "S",
@@ -97,13 +97,13 @@
     "depends": [],
     "row": "Matching / automatch",
     "read": [
-     "tools/automatch.py _apply_batch/cmd_apply",
-     "tools/match_ladder_integrate.py apply step"
+     "tools/automatch_variants.py",
+     "tools/test_automatch.py"
     ],
-    "title": "Integration: say why automatch apply rejected a draft",
-    "description": "When automatch apply keeps 0 of N, apply.log only prints '0/1 ok' and the dashboard shows 'Apply did not pass'. Report the reason per function: draft could not be spliced (_apply_one None), compile error (with the first compiler message), or full build not byte-identical (differing byte count and first function). Seen with dm/na_check (see D11).",
-    "done_when": "apply.log and the dashboard failure text name the reason for each rejected function; tests cover splice failure, compile failure and byte mismatch.",
-    "note": "2026-10-31: user requested ticket."
+    "title": "Variant: narrow sign-extension shift chains",
+    "description": "m2c emits s64 temps with << 0x30 >> 0x30 (pshl27/pshl27_00_070 matched after rewriting to s16). Add a variant that rewrites shift pairs to the matching narrow type and drops the casts.",
+    "done_when": "Variant registered in automatch_variants with fixture tests; pshl27_00_070 draft rewrites to the matched form without a model call.",
+    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
    },
    {
     "id": "R69",
@@ -178,8 +178,93 @@
     "note": "2026-10-30: split from R98."
    },
    {
-    "id": "R61",
+    "id": "R121",
     "order": 100,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_dashboard_cvs2.py ladder_loop_run",
+     "tools/match_ladder.py tier_t4"
+    ],
+    "title": "Ladder loop: stop on provider limits, wait on a claimed row",
+    "description": "A Claude session-limit error is recorded as a blocked target so every round burns another failed call; a claimed Matching row ends round 2 with an error. Treat provider limit errors as run-ending and make a claimed row wait and retry.",
+    "done_when": "Limit errors end the loop at once with a clear reason; a claimed row waits up to a bounded time; tests cover both.",
+    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
+   },
+   {
+    "id": "R120",
+    "order": 102,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/automatch_variants.py hoist_ptr"
+    ],
+    "title": "Variant: hoist repeated field base to a local pointer",
+    "description": "pl19/pl19_sp40 and pl2e/pl2e_sp40 matched via 'u8 *p = unk_3C0' with p[0] stores; hoist_ptr does not cover array-element bases.",
+    "done_when": "A variant covers repeated array-element bases; both known targets match from their drafts without a model call.",
+    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
+   },
+   {
+    "id": "R122",
+    "order": 106,
+    "phase": "P2",
+    "size": "XS",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_dashboard.py",
+     "tools/match_dashboard_cvs2.py"
+    ],
+    "title": "Dashboard: show when server code is older than files on disk",
+    "description": "A long-running dashboard server kept pre-fix retry-pool and loop code after commits, so fixes had no effect until a restart.",
+    "done_when": "The page shows a restart-needed notice when loaded tool modules are older than their files; test covers the check.",
+    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
+   },
+   {
+    "id": "R129",
+    "order": 107,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/cmpfn.py",
+     "tools/tucmp.py",
+     "tools/match_repair.py score_draft"
+    ],
+    "title": "Compiler wrappers: hard-bound MWCC so a hung compile cannot wedge the host",
+    "description": "Standalone cmpfn/tucmp runs on drafts with errors hang MWCC (known). On 2026-11-03 about ten wibo-macos processes ended in uninterruptible state U (kill -9 ineffective) and every later compile hung until the Mac was restarted. Add a pre-check that rejects drafts missing required declarations/includes before invoking the compiler, a per-process timeout that escalates SIGTERM->SIGKILL on the whole process group, and a guard that refuses new compiles (with a clear message) while unkillable wibo processes exist.",
+    "done_when": "cmpfn, tucmp and the repair scorer fail fast on a draft with unresolved identifiers without starting MWCC; a compile exceeding its timeout leaves no orphaned wibo; a stuck-process guard message names the PIDs; tests cover the pre-check and the guard with a fake compiler.",
+    "note": "2026-11-03: proposed after wibo-macos wedged during R126 testing."
+   },
+   {
+    "id": "R116",
+    "order": 108,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/automatch.py _apply_batch/cmd_apply",
+     "tools/match_ladder_integrate.py apply step"
+    ],
+    "title": "Integration: say why automatch apply rejected a draft",
+    "description": "When automatch apply keeps 0 of N, apply.log only prints '0/1 ok' and the dashboard shows 'Apply did not pass'. Report the reason per function: draft could not be spliced (_apply_one None), compile error (with the first compiler message), or full build not byte-identical (differing byte count and first function). Seen with dm/na_check (see D11).",
+    "done_when": "apply.log and the dashboard failure text name the reason for each rejected function; tests cover splice failure, compile failure and byte mismatch.",
+    "note": "2026-10-31: user requested ticket."
+   },
+   {
+    "id": "R61",
+    "order": 109,
     "phase": "P2",
     "size": "S",
     "status": "Ready",
@@ -201,7 +286,7 @@
    },
    {
     "id": "R113",
-    "order": 102,
+    "order": 110,
     "phase": "P2",
     "size": "S",
     "status": "Ready",
@@ -223,58 +308,8 @@
     "note": "2026-10-31: user requested bug ticket; implementation not started."
    },
    {
-    "id": "R120",
-    "order": 106,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/automatch_variants.py hoist_ptr"
-    ],
-    "title": "Variant: hoist repeated field base to a local pointer",
-    "description": "pl19/pl19_sp40 and pl2e/pl2e_sp40 matched via 'u8 *p = unk_3C0' with p[0] stores; hoist_ptr does not cover array-element bases.",
-    "done_when": "A variant covers repeated array-element bases; both known targets match from their drafts without a model call.",
-    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
-   },
-   {
-    "id": "R121",
-    "order": 107,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_dashboard_cvs2.py ladder_loop_run",
-     "tools/match_ladder.py tier_t4"
-    ],
-    "title": "Ladder loop: stop on provider limits, wait on a claimed row",
-    "description": "A Claude session-limit error is recorded as a blocked target so every round burns another failed call; a claimed Matching row ends round 2 with an error. Treat provider limit errors as run-ending and make a claimed row wait and retry.",
-    "done_when": "Limit errors end the loop at once with a clear reason; a claimed row waits up to a bounded time; tests cover both.",
-    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
-   },
-   {
-    "id": "R122",
-    "order": 108,
-    "phase": "P2",
-    "size": "XS",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_dashboard.py",
-     "tools/match_dashboard_cvs2.py"
-    ],
-    "title": "Dashboard: show when server code is older than files on disk",
-    "description": "A long-running dashboard server kept pre-fix retry-pool and loop code after commits, so fixes had no effect until a restart.",
-    "done_when": "The page shows a restart-needed notice when loaded tool modules are older than their files; test covers the check.",
-    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
-   },
-   {
     "id": "R123",
-    "order": 109,
+    "order": 111,
     "phase": "P2",
     "size": "S",
     "status": "Ready",
@@ -291,7 +326,7 @@
    },
    {
     "id": "R124",
-    "order": 110,
+    "order": 113,
     "phase": "P2",
     "size": "S",
     "status": "Ready",
@@ -308,7 +343,7 @@
    },
    {
     "id": "R125",
-    "order": 111,
+    "order": 115,
     "phase": "P2",
     "size": "M",
     "status": "Ready",
@@ -321,41 +356,6 @@
     "description": "timer_dec_sub (10,669 chars) and pl2c_jatck_set (8,100) exceed the 8,000-char budget and are skipped without a model attempt.",
     "done_when": "Hunk-only or windowed prompts make large near misses eligible within budget; tests cover the size gate and compaction.",
     "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
-   },
-   {
-    "id": "R127",
-    "order": 113,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/automatch_variants.py",
-     "tools/test_automatch.py"
-    ],
-    "title": "Variant: narrow sign-extension shift chains",
-    "description": "m2c emits s64 temps with << 0x30 >> 0x30 (pshl27/pshl27_00_070 matched after rewriting to s16). Add a variant that rewrites shift pairs to the matching narrow type and drops the casts.",
-    "done_when": "Variant registered in automatch_variants with fixture tests; pshl27_00_070 draft rewrites to the matched form without a model call.",
-    "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
-   },
-   {
-    "id": "R129",
-    "order": 115,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/cmpfn.py",
-     "tools/tucmp.py",
-     "tools/match_repair.py score_draft"
-    ],
-    "title": "Compiler wrappers: hard-bound MWCC so a hung compile cannot wedge the host",
-    "description": "Standalone cmpfn/tucmp runs on drafts with errors hang MWCC (known). On 2026-11-03 about ten wibo-macos processes ended in uninterruptible state U (kill -9 ineffective) and every later compile hung until the Mac was restarted. Add a pre-check that rejects drafts missing required declarations/includes before invoking the compiler, a per-process timeout that escalates SIGTERM->SIGKILL on the whole process group, and a guard that refuses new compiles (with a clear message) while unkillable wibo processes exist.",
-    "done_when": "cmpfn, tucmp and the repair scorer fail fast on a draft with unresolved identifiers without starting MWCC; a compile exceeding its timeout leaves no orphaned wibo; a stuck-process guard message names the PIDs; tests cover the pre-check and the guard with a fake compiler.",
-    "note": "2026-11-03: proposed after wibo-macos wedged during R126 testing."
    }
   ],
   "completed_ids": [
