@@ -150,3 +150,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl11_jatck_set | 0x001FF7F0 | matched | R126 literal args + R128 nested switch break, no model call |
 | pl1f_jatck_set | 0x0022E4C0 | matched | R126 literal args + R128 nested switch break, no model call |
 | pl02_jatck_set | 0x001C97D0 | matched | R126 literal args + R128 nested switch break, no model call |
+| Acc_UserRegistResult | 0x00323050 | matched | D01: scalar USER_ID kept; tail call GetRecvDataOption2(&USER_ID,&recv_work[0]) |

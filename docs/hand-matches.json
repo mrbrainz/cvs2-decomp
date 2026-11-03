@@ -2841,6 +2841,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "Acc_UserRegistResult@0x00323050",
+   "function": "Acc_UserRegistResult",
+   "address": "0x00323050",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "lobby",
+   "note": "D01: scalar USER_ID kept; tail call GetRecvDataOption2(&USER_ID,&recv_work[0])",
+   "evidence": [
+    "lobby"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

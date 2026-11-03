@@ -2124,7 +2124,12 @@ void Send_LoginType(void) {
 
 INCLUDE_ASM("asm/nonmatchings/lobby", Acc_UserHandle);
 
-INCLUDE_ASM("asm/nonmatchings/lobby", Acc_UserRegistResult);
+extern M2C_UNK USER_ID;
+extern u8 recv_work[];
+M2C_UNK GetRecvDataOption2(M2C_UNK *, M2C_UNK *);
+void Acc_UserRegistResult(void) {
+    GetRecvDataOption2((M2C_UNK *)&USER_ID, (M2C_UNK *)&recv_work[0]);
+}
 
 extern s32 USER_HANDLE[];
 extern M2C_UNK USER_ID;

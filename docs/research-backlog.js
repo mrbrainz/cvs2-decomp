@@ -41,21 +41,6 @@
   ],
   "activities": [
    {
-    "id": "D01",
-    "order": 2,
-    "phase": "T1",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Match / Matching / automatch",
-    "read": [
-     "docs/HISTORY.md last Match entry naming USER_ID"
-    ],
-    "title": "Acc_UserRegistResult USER_ID conflict",
-    "description": "Separate USER_ID scalar/array declaration conflict in the lobby TU blocks Acc_UserRegistResult. Classify, then fix the declaration.",
-    "done_when": "Matched, or parked with the exact conflict recorded."
-   },
-   {
     "id": "D06",
     "order": 6,
     "phase": "T2",
@@ -150,6 +135,7 @@
    }
   ],
   "completed_ids": [
+   "D01",
    "D02",
    "D03",
    "D04",

@@ -18,6 +18,22 @@
   "note": "2026-10-31: matched with s32 return and caller cast (s8)na_check() == 1, integrated in 5042b48."
  },
  {
+  "id": "D01",
+  "order": 2,
+  "phase": "T1",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Match / Matching / automatch",
+  "read": [
+   "docs/HISTORY.md last Match entry naming USER_ID"
+  ],
+  "title": "Acc_UserRegistResult USER_ID conflict",
+  "description": "Separate USER_ID scalar/array declaration conflict in the lobby TU blocks Acc_UserRegistResult. Classify, then fix the declaration.",
+  "note": "2026-11-03: Matched; scalar USER_ID kept (array form changes Send_StartLogin scheduling); call is GetRecvDataOption2((M2C_UNK *)&USER_ID, (M2C_UNK *)&recv_work[0]).",
+  "done_when": "Matched, or parked with the exact conflict recorded."
+ },
+ {
   "id": "D03",
   "order": 3,
   "phase": "T1",
