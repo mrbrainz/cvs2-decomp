@@ -147,23 +147,6 @@
     "note": "2026-10-28 s92: tools/match_route.py report + match_daemon run --learned-routes built and tested offline on synthetic logs. Real log has 14 claude-haiku rows: no class reaches 20 targets, so no routes yet. Stays open until approved multi-model attempt data exists. 2026-10-28: user parked the capped data run (est. ~$50 haiku+sonnet, 150 targets) to save weekly usage; revisit when attempts accumulate from normal runs."
    },
    {
-    "id": "R99",
-    "order": 111,
-    "phase": "P2",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "include/fields/PLW.txt",
-     "tools/gen_struct.py"
-    ],
-    "title": "PLW 0x3C0-0x3D7 per-character scratch as a documented union",
-    "description": "0x3C8-0x3CD is used differently per character: pl05_sp30/sp70 and pl20_sp80 s32 at 0x3C8, pl0b appear/spe bytes at 0x3C8/0x3CA, pl0c_sp30/appear s16 at 0x3C8/0x3CA, pl2f_catch_rate/sp004 s32 at 0x3CC, pl1e nage_* bytes at 0x3CD, overlapping existing u8 unk_3C4/3C7/3C9 table indexes. Decide a representation (gen_struct support for a per-character union, or named overlay members per character family) that keeps every existing access type so codegen is unchanged, then add evidence per member.",
-    "done_when": "Representation chosen and documented; ninja byte-identical and coverage OK; retry-changed reported; any game MATCHes integrated.",
-    "note": "2026-10-30: split from R98."
-   },
-   {
     "id": "R125",
     "order": 113,
     "phase": "P2",
@@ -318,7 +301,8 @@
    "R94",
    "R95",
    "R97",
-   "R98"
+   "R98",
+   "R99"
   ]
  },
  "archive": "archive/matching-roadmap-done.js"

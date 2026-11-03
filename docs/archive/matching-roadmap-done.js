@@ -2298,6 +2298,23 @@
   "note": "2026-11-03: Done. `tools/matching.py reconcile [--apply]` marks submitted/available/blocked/rejected tasks whose function has left INCLUDE_ASM (C definition present) in HEAD as hand-integrated, with the commit that removed the INCLUDE_ASM (git log -S) and a history event; skips claimed/integrating/verified and entries without commit evidence; dry run by default. Tests ReconcileTests in test_matching (stale submitted/available/blocked, still-asm, claimed, no evidence). Applied once to the local queue: 135 entries (73 available, 52 submitted, 10 blocked) -> integrated; backup try/matching/queue.json.pre_r123. Near-miss/candidate lists already skip integrated, so they pick this up; the dashboard needs a restart to reload."
  },
  {
+  "id": "R99",
+  "order": 111,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "include/fields/PLW.txt",
+   "tools/gen_struct.py"
+  ],
+  "title": "PLW 0x3C0-0x3D7 per-character scratch as a documented union",
+  "description": "0x3C8-0x3CD is used differently per character: pl05_sp30/sp70 and pl20_sp80 s32 at 0x3C8, pl0b appear/spe bytes at 0x3C8/0x3CA, pl0c_sp30/appear s16 at 0x3C8/0x3CA, pl2f_catch_rate/sp004 s32 at 0x3CC, pl1e nage_* bytes at 0x3CD, overlapping existing u8 unk_3C4/3C7/3C9 table indexes. Decide a representation (gen_struct support for a per-character union, or named overlay members per character family) that keeps every existing access type so codegen is unchanged, then add evidence per member.",
+  "done_when": "Representation chosen and documented; ninja byte-identical and coverage OK; retry-changed reported; any game MATCHes integrated.",
+  "note": "2026-11-03: Done as documentation (user chose document-only over header/gen_struct changes). docs/chardata.md section 'PLW 0x3C0-0x3D7 per-character scratch' records the decision (keep raw M2C_FIELD with the per-family type because struct-member access can change MWCC address-CSE), the full access inventory from src/ (27 offset/type rows with functions), and the width conflicts at 0x3C4/0x3C8/0x3CC/0x3D4. No src/include change, so ninja/coverage not re-run for this ticket. Per-family typed overlays would be a new ticket if wanted; asm-only functions are not in the inventory."
+ },
+ {
   "id": "R126",
   "order": 112,
   "phase": "P2",

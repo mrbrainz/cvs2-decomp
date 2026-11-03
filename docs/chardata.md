@@ -282,3 +282,62 @@ Export 2,804 → 2,804: only these six rows change (`adv_hit_last`, the last box
 | Orochi Iori H | +21 | −7 | +36 |
 
 The viewer artifact (v11) does not show these fields yet.
+
+
+## PLW 0x3C0-0x3D7 per-character scratch (R99, 2026-11-03)
+
+Decision: **document only; no change to include/fields/PLW.txt or include/plw.h.** The 0x18-byte
+window is reused by each character family for unrelated state, with different widths at the same
+offsets. Adding typed header members would require every access to keep its current cast type,
+and switching an M2C_FIELD cast to a struct member can change MWCC's address-CSE (see the
+`field_alias` / `const_store_view` automatch variants), so the safe representation for matching
+is the existing raw access. Keep `M2C_FIELD(wk, T *, OFF)` with the type listed below; named
+header fields stay only where one meaning is established (unk_3C0[2], 3C4, 3C7, 3C9, 3D4, 3D6).
+
+Header today: `u8 unk_3C0[2]` (opponent flag, atck_calc), `u8 unk_3C4`, `u8 unk_3C7`, `u8 unk_3C9`,
+`s16 unk_3D4`, `s8 unk_3D6`; other bytes are `s8 unk_XXX[n]` filler. The named bytes are table
+indexes read with `lbu` by pl08/pl0a/pl16/pl1e; the typed accesses below overlap them.
+
+Access inventory from `src/*.c` (M2C_FIELD and pointer-offset forms; functions still INCLUDE_ASM
+are not visible here, so counts are lower bounds; lists show up to five functions):
+
+| Offset | Access type | Functions | Examples |
+|---|---|---|---|
+| 0x3C0 | s16 | 2 | pl13/pl13_sp00, pl22/pl22_sp61 |
+| 0x3C0 | s32 | 5 | pl23/pl23_se_init, pl26/pl26_init, pl2f/pl2f_catch_rate, pl2f/pl2f_sp004, pl2f/pl2f_sp006 |
+| 0x3C0 | s8 | 12 | pet1e/mv00_00, pet1e/pet1e_amube_ck, pet1e/pet1e_app_ck, pet1e/pet1e_ere_ck, pet1e/pet1e_etwo_ck … |
+| 0x3C0 | u8 | 8 | pl04/pl04_sp57, pl0c_1E9D90/pl0c_csp3, pl10/pl10_sp32, pl1e/pl1e_spa2, pl26/pl26_sp6 … |
+| 0x3C2 | s16 | 5 | pl06/pl06_sp31, pl13/pl13_sp00, pl1e/pl1e_sp20, pl1e/pl1e_sp24, pl1e/pl1e_sp25 |
+| 0x3C2 | u8 | 1 | type01/type02_mov_002A72A0 |
+| 0x3C3 | s8 | 1 | pshl0b/pshl0b_04_die1 |
+| 0x3C3 | u8 | 3 | pl05/com_provoke_001D2B40, pl05/com_terepo0_f, pl05/com_terepo_f |
+| 0x3C4 | s16 | 4 | pl05/pl05_sp30, pl05/pl05_sp70, pl06/pl06_sp31, pl0a/pl0a_sp030 |
+| 0x3C4 | s32 | 7 | pl20/pl20_sp50, pl20/pl20_sp80, pl20/pl20_sp83, pl26/pl26_init, pl2f/pl2f_catch_rate … |
+| 0x3C4 | u8 | 1 | pl0b/pl0b_sp22 |
+| 0x3C5 | u8 | 2 | nage_1D1150/nage_pdrive01, pl0b/pl0b_sp22 |
+| 0x3C6 | s16 | 1 | pl07/pl07_sp51 |
+| 0x3C6 | s8 | 1 | pet1e/mv02_00 |
+| 0x3C7 | s8 | 2 | pl0c_1E9D90/pl0c_csp3, pl0c_1E9D90/pl0c_flt3 |
+| 0x3C8 | s16 | 1 | pl0c_1E9D90/pl0c_sp30 |
+| 0x3C8 | s32 | 6 | pl05/pl05_sp30, pl05/pl05_sp70, pl20/pl20_sp80, pl2f/pl2f_catch_rate, pl2f/pl2f_sp004 … |
+| 0x3C8 | s8 | 1 | pl1e/com_ererusi |
+| 0x3C9 | s8 | 3 | pet1e/mv00_00, pet1e/pet1e_lose_ck, pl1e/com_ererusi |
+| 0x3C9 | u8 | 1 | pl1e/com_iru |
+| 0x3CA | s16 | 3 | pl07/cmd_grdshape_ck, pl0c_1E9D90/pl0c_appear11, pl0c_1E9D90/pl0c_appear12 |
+| 0x3CC | s32 | 3 | pl2f/pl2f_catch_rate, pl2f/pl2f_sp004, pl2f/pl2f_sp006 |
+| 0x3CE | s16 | 1 | pet1e/pet1e_mv0a |
+| 0x3D0 | s32 | 2 | pl2f/pl2f_sp00, pl2f/pl2f_sp000 |
+| 0x3D4 | s16 | 3 | pl2f/em2f_sp_move00, pl2f/em2f_sp_move04, pl2f/em2f_sp_move05 |
+| 0x3D4 | s32 | 2 | pl1e/pl1e_init, pl1e/pl1e_spa0 |
+| 0x3D6 | s8 | 2 | pl2f/em2f_sp_move04, pl2f/em2f_sp_move05 |
+
+Conflicts to respect when matching a function that touches this window:
+- 0x3C8 is **s32** in pl05 (sp30/sp70), pl20 (sp80), pl2f; **s16** in pl0c (sp30/appear, also 0x3CA); **s8** in pl1e (nage_*, also 0x3C9).
+- 0x3CC/0x3D0 are **s32** (pl2f catch_rate/sp004); 0x3D4 is **s16** in pl2f but pl1e stores an **s32** 0 over 0x3D4..0x3D7.
+- 0x3C4 is **s32** for pl2f/pl05/pl20/pl0b (position-style accumulators with 0x3C0 and 0x3C8/0x3CC pairs) but the named header byte for pl16/pl1e table indexes.
+- Treat a type as valid only for the character family that uses it; the same offset in another family is a different field. Use the family's own width when drafting; do not widen the header member.
+
+Evidence per member is the function list above plus the header comments; none of these
+overlays is confirmed as the same variable across characters (UNVERIFIED), so no cross-family name
+is assigned. Open follow-up if desired: a per-family overlay in gen_struct (typed members with
+codegen rebuild checks) would be a separate ticket.
