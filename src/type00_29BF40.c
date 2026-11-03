@@ -12,6 +12,7 @@ void pshl02_ers();
 extern void (*type00_move_jmp_tbl__52[])();
 void type00_move_0029C060();
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 
 void pshl02_move();
 s32 pshl02_set();
@@ -129,7 +130,44 @@ void type01_move_0029C3B0(void *arg0) {
     type01_move_jmp_tbl__100[M2C_FIELD(arg0, s8 *, 4)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/type00_29BF40", type01_int_0029C3D0);
+M2C_UNK type01_mov_0029C4C0(PLW *, M2C_UNK, s8, M2C_UNK);
+void type01_int_0029C3D0(PLW *arg0);
+void type01_int_0029C3D0(PLW *arg0) {
+    PLW *temp_s0;
+    s8 temp_a2;
+    u8 *temp_v1;
+
+    temp_s0 = arg0->owner;
+    arg0->unk_004 += 1;
+    arg0->cd = temp_s0->cd;
+    M2C_FIELD(arg0, s16 *, 0x146) = 0;
+    arg0->unk_144 = 0;
+    pshl_tbl_set((s32) arg0, 0);
+    arg0->unk_154[0] = 0;
+    arg0->unk_155 = 0;
+    arg0->unk_156 = 0;
+    temp_v1 = temp_s0->cd->anim;
+    shell_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), 4);
+    arg0->unk_0A5[0] = 1;
+    arg0->disp_prio = temp_s0->disp_prio;
+    temp_a2 = temp_s0->dir;
+    arg0->dir = temp_a2;
+    arg0->disp_flags = 0;
+    arg0->scale_z = 0x3F800000;
+    arg0->scale_y = 0x3F800000;
+    arg0->scale_x = 0x3F800000;
+    arg0->alpha = 1.0f;
+    *(V3f *)((u8 *)arg0 + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+    arg0->unk_002 = 1;
+    arg0->unk_0A8[1] = 0;
+    arg0->unk_0A8[0] = 0;
+    arg0->unk_0A8[3] = 0;
+    arg0->unk_0A8[2] = 0;
+    arg0->unk_026 = 4;
+    arg0->unk_027 = 1;
+    arg0->timer = 6;
+    type01_mov_0029C4C0(arg0, 0x3F800000, temp_a2, 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/type00_29BF40", type01_mov_0029C4C0);
 

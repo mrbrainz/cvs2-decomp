@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 void efct23_ers();
 void efct23_die();
 
@@ -24,7 +25,31 @@ s32 efct23_set(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/efct23", efct23_move);
 
-INCLUDE_ASM("asm/nonmatchings/efct23", efct23_int);
+void efct23_int(PLW *wk);
+void efct23_int(PLW *wk) {
+    PLW *temp_s0;
+    s8 var_a3;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    efct23_char_set(wk);
+    var_a3 = 1;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    if (wk->unk_022 >= 7) {
+        var_a3 = 5;
+    }
+    wk->unk_027 = var_a3;
+}
 
 void efct23_mov(PLW *wk);
 void efct23_mov(PLW *wk) {

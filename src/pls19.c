@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 extern void (*pls19_jmp_tbl__70[])();
 void pls19_move00();
 s32 Push_work();
@@ -100,7 +101,39 @@ void pls19_move06(PLW *wk) {
     pls19_jmp_tbl6__100[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_int0);
+s32 fptosi(f32);
+void pls19_int0(PLW *wk);
+void pls19_int0(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_054 = 0;
+    wk->unk_058 = 0;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    if (temp_s0->dir == 0) {
+        wk->pos_x = wk->pos_x - fptosi(96.0f * temp_s0->unk_048);
+    } else {
+        wk->pos_x = wk->pos_x + fptosi(96.0f * temp_s0->unk_048);
+    }
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->dir = (wk->dir + 1) & 1;
+    temp_v1 = temp_s0->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0xB);
+    wk->unk_024 = 7;
+    wk->vel_x = 0x86;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x20;
+    wk->unk_0A8[0] = 0x20;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+}
 
 extern void (*pls19_mjmp_tbl0__115[2])();
 void pls19_mov();
@@ -137,7 +170,38 @@ void pls19_mov01(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_int1);
+void pls19_int1(PLW *wk);
+void pls19_int1(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_054 = 0;
+    wk->unk_058 = 0;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    if (temp_s0->dir == 0) {
+        wk->pos_x = wk->pos_x - fptosi(32.0f * temp_s0->unk_048);
+    } else {
+        wk->pos_x = wk->pos_x + fptosi(32.0f * temp_s0->unk_048);
+    }
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->dir = (wk->dir + 1) & 1;
+    temp_v1 = temp_s0->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0xC);
+    wk->unk_024 = 5;
+    wk->vel_x = 0x1E;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x20;
+    wk->unk_0A8[0] = 0x20;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+}
 
 extern void (*pls19_mjmp_tbl0__151[2])();
 void pls19_mov1();
@@ -211,7 +275,6 @@ void pls19_mov21(PLW *wk) {
     ef_char_move(wk);
 }
 
-s32 fptosi(f32);
 void pls19_mov22();
 void pls19_mov22(PLW *wk) {
     PLW *temp_s1;
@@ -297,7 +360,32 @@ void pls19_mov32(PLW *wk) {
     ef_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_int4);
+void pls19_int4(PLW *wk);
+void pls19_int4(PLW *wk) {
+    PLW *temp_a1;
+    u8 *temp_v1;
+
+    temp_a1 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_a1->cd;
+    wk->unk_054 = 0;
+    wk->unk_058 = 0;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a1->pos_fx_x;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_a1->disp_prio;
+    wk->dir = temp_a1->dir;
+    temp_v1 = temp_a1->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x2C);
+    wk->unk_024 = 7;
+    wk->vel_x = 0x86;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x20;
+    wk->unk_0A8[0] = 0x20;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+}
 
 extern void (*pls19_mjmp_tbl4__277[2])();
 void pls19_mov4();
@@ -307,7 +395,34 @@ void pls19_mov4(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov40);
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_int5);
+void pls19_int5(PLW *wk);
+void pls19_int5(PLW *wk) {
+    PLW *temp_a3;
+    u8 *temp_v1;
+
+    temp_a3 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_a3->cd;
+    wk->unk_054 = 0;
+    wk->unk_058 = 0;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a3->pos_fx_x;
+    wk->alpha = 0.75f;
+    wk->disp_flags |= 0x20;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_a3->disp_prio;
+    wk->dir = temp_a3->dir;
+    temp_v1 = temp_a3->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x2D);
+    wk->unk_024 = 6;
+    wk->vel_x = 0x86;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x20;
+    wk->unk_0A8[0] = 0x20;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+}
 
 extern void (*pls19_mjmp_tbl5__300[2])();
 void pls19_mov5();
@@ -317,7 +432,34 @@ void pls19_mov5(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov50);
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_int6);
+void pls19_int6(PLW *wk);
+void pls19_int6(PLW *wk) {
+    PLW *temp_a3;
+    u8 *temp_v1;
+
+    temp_a3 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_a3->cd;
+    wk->unk_054 = 0;
+    wk->unk_058 = 0;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a3->pos_fx_x;
+    wk->alpha = 0.5f;
+    wk->disp_flags |= 0x20;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_a3->disp_prio;
+    wk->dir = temp_a3->dir;
+    temp_v1 = temp_a3->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x2E);
+    wk->unk_024 = 7;
+    wk->vel_x = 0x86;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x20;
+    wk->unk_0A8[0] = 0x20;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+}
 
 extern void (*pls19_mjmp_tbl6__328[2])();
 void pls19_mov6();

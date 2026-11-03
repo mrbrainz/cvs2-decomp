@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 void efct13_die();
 s32 Push_work();
 void efct13_ers();
@@ -26,7 +27,28 @@ s32 efct13_set(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/efct13", efct13_main);
 
-INCLUDE_ASM("asm/nonmatchings/efct13", efct13_int);
+void efct13_int(PLW *wk);
+void efct13_int(PLW *wk) {
+    PLW *temp_t1;
+    u8 *temp_t2;
+
+    temp_t1 = wk->owner;
+    wk->unk_004 += 1;
+    wk->unk_002 = 0;
+    wk->cd = temp_t1->cd;
+    wk->unk_022 = 0;
+    temp_t2 = temp_t1->cd->anim;
+    M2C_FIELD(wk, u8 **, 0xC0) = &temp_t2[M2C_FIELD(temp_t2, s32 *, 0xC)];
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_t1->pos_fx_x;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_t1->disp_prio;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
 extern void (*efct13_mov_jp__56[2])();
 void efct13_mov();

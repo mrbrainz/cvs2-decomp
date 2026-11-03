@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 void efct2d_ers();
 void efct2d_die();
 
@@ -23,7 +24,26 @@ void efct2d_set(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/efct2d", efct2d_move);
 
-INCLUDE_ASM("asm/nonmatchings/efct2d", efct2d_int);
+void efct2d_char_set(PLW *wk);
+void efct2d_int(PLW *wk);
+void efct2d_int(PLW *wk) {
+    PLW *temp_s1;
+
+    temp_s1 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s1->cd;
+    efct2d_char_set(wk);
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s1->pos_fx_x;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s1->disp_prio;
+    wk->dir = 0;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct2d", efct2d_mov);
 
@@ -36,7 +56,6 @@ void efct2d_ers(PLW *wk) {
     Push_work();
 }
 
-void efct2d_char_set(PLW *wk);
 void efct2d_char_set(PLW *wk) {
     PLW *temp_a2;
     u8 *temp_a3;

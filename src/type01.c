@@ -3,6 +3,7 @@
 extern void (*type00_move_jmp_tbl__52_003948E0[])();
 void type00_move_002A6A60();
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 typedef long long s64;
 typedef unsigned long long u64;
 typedef s32 M2C_UNK;
@@ -112,7 +113,50 @@ void type02_move_002A7120(void *arg0) {
     type02_move_jmp_tbl__139[M2C_FIELD(arg0, s8 *, 4)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/type01", type02_int_002A7140);
+s32 fptosi(f32);
+void type02_int_002A7140(PLW *arg0);
+void type02_int_002A7140(PLW *arg0) {
+    PLW *temp_s0;
+    s32 var_v0;
+    u8 *temp_v1;
+
+    temp_s0 = arg0->owner;
+    arg0->unk_004 += 1;
+    arg0->cd = temp_s0->cd;
+    arg0->unk_154[0] = 0;
+    arg0->unk_155 = 0;
+    arg0->unk_156 = 0;
+    pshl_tbl_set((s32) arg0, 0);
+    temp_v1 = temp_s0->cd->anim;
+    shell_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), 6);
+    arg0->dir = temp_s0->dir;
+    arg0->vel_x = 0;
+    arg0->acc_x = 0;
+    arg0->vel_y = 0;
+    arg0->acc_y = 0;
+    if (arg0->dir == 0) {
+        var_v0 = fptosi((f32) temp_s0->pos_x - (56.0f * temp_s0->unk_048));
+    } else {
+        var_v0 = fptosi((f32) temp_s0->pos_x + (56.0f * temp_s0->unk_048));
+    }
+    arg0->pos_x = (s16) var_v0;
+    arg0->pos_y = temp_s0->pos_y;
+    arg0->disp_flags = 0;
+    arg0->scale_z = 0x3F800000;
+    arg0->scale_y = 0x3F800000;
+    arg0->scale_x = 0x3F800000;
+    arg0->alpha = 1.0f;
+    *(V3f *)((u8 *)arg0 + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+    arg0->unk_0A5[0] = 1;
+    arg0->disp_prio = temp_s0->disp_prio;
+    arg0->unk_002 = 1;
+    arg0->unk_0A8[1] = 0x10;
+    arg0->unk_0A8[0] = 0x10;
+    arg0->unk_0A8[3] = 0x10;
+    arg0->unk_0A8[2] = 0x10;
+    arg0->unk_026 = 4;
+    arg0->unk_027 = 1;
+}
 
 void type02_mov_002A72A0();
 void type02_mov_002A72A0(void *arg0) {
@@ -152,7 +196,52 @@ void type03_move_002A7390(void *arg0) {
     type03_move_jmp_tbl__170[M2C_FIELD(arg0, s8 *, 4)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/type01", type03_int_002A73B0);
+void type03_int_002A73B0(PLW *arg0);
+void type03_int_002A73B0(PLW *arg0) {
+    PLW *temp_s0;
+    s32 var_v0;
+    u8 *temp_v1;
+
+    temp_s0 = arg0->owner;
+    arg0->unk_004 += 1;
+    arg0->cd = temp_s0->cd;
+    arg0->unk_154[0] = 0;
+    arg0->unk_155 = 0;
+    arg0->unk_156 = 0;
+    M2C_FIELD(arg0, s16 *, 0x146) = 0;
+    arg0->unk_144 = 0;
+    pshl_tbl_set((s32) arg0, 0);
+    arg0->unk_144 = 0xFF;
+    temp_v1 = temp_s0->cd->anim;
+    shell_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), 0xF);
+    arg0->vel_x = 0;
+    arg0->acc_x = 0;
+    arg0->vel_y = 0;
+    arg0->acc_y = 0;
+    if (temp_s0->dir == 0) {
+        var_v0 = fptosi((f32) temp_s0->pos_x - (12.0f * temp_s0->unk_048));
+    } else {
+        var_v0 = fptosi((f32) temp_s0->pos_x + (12.0f * temp_s0->unk_048));
+    }
+    arg0->pos_x = (s16) var_v0;
+    arg0->pos_y = temp_s0->pos_y;
+    arg0->disp_flags = 0;
+    arg0->scale_z = 0x3F800000;
+    arg0->scale_y = 0x3F800000;
+    arg0->scale_x = 0x3F800000;
+    arg0->alpha = 1.0f;
+    *(V3f *)((u8 *)arg0 + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+    arg0->unk_0A5[0] = 1;
+    arg0->disp_prio = temp_s0->disp_prio;
+    arg0->dir = temp_s0->dir;
+    arg0->unk_002 = 1;
+    arg0->unk_0A8[1] = 0x10;
+    arg0->unk_0A8[0] = 0x10;
+    arg0->unk_0A8[3] = 0x10;
+    arg0->unk_0A8[2] = 0x10;
+    arg0->unk_026 = 4;
+    arg0->unk_027 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/type01", type03_mov_002A7520);
 

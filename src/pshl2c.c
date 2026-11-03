@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 void pshl2c_201();
 extern void (*pshl2c_02_jmp_tbl__242[])();
 void pshl2c_02_mov();
@@ -405,7 +406,51 @@ void pshl2c_02_move(PLW *wk) {
     pshl2c_02_jmp_tbl__227[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_02_int);
+void pshl2c_02_int(PLW *wk);
+void pshl2c_02_int(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_a2;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_154[0] = 0;
+    wk->unk_155 = 0;
+    wk->unk_156 = 0;
+    wk->unk_153 = 0;
+    wk->unk_144 = 0;
+    M2C_FIELD(wk, s16 *, 0x146) = (s16) wk->unk_144;
+    pshl_tbl_set((s32) wk, 0);
+    wk->unk_000 = 2;
+    wk->unk_022 = 0;
+    wk->timer2 = 0;
+    temp_v1 = temp_s0->cd->anim;
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 0xB);
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->disp_flags = 0;
+    wk->scale_z = 0x3F800000;
+    wk->scale_y = 0x3F800000;
+    wk->scale_x = 0x3F800000;
+    wk->alpha = 1.0f;
+    M2C_FIELD(wk, s32 *, 0x50) = 0x3F800000;
+    wk->unk_04C = 1.0f;
+    wk->unk_048 = 1.0f;
+    wk->unk_024 = temp_s0->unk_024;
+    wk->unk_08B = 1;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    temp_a2 = temp_s0->dir;
+    wk->dir = temp_a2;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x40;
+    wk->unk_0A8[2] = 0x40;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+    pshl2c_02_mov(wk, 0x10, temp_a2, 1);
+}
 
 void pshl2c_02_mov(PLW *wk) {
     pshl2c_02_jmp_tbl__242[wk->step]();

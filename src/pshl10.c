@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 s32 Push_hitck();
 void pshl10_00_ers();
 
@@ -49,7 +50,46 @@ void pshl10_01_move(PLW *wk) {
     pshl10_01_jmp_tbl__53[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl10", pshl10_00_int);
+void pshl10_00_int(PLW *wk);
+void pshl10_00_int(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->unk_154[0] = 0;
+    wk->unk_155 = 0;
+    wk->unk_156 = 0;
+    wk->unk_144 = (s16) wk->unk_142;
+    pshl_tbl_set((s32) wk, (wk->unk_020 + wk->unk_142) & 0xFF);
+    temp_v1 = temp_s0->cd->anim;
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], 0);
+    wk->vel_x = 0;
+    wk->acc_x = 0;
+    wk->vel_y = 0;
+    wk->acc_y = 0;
+    wk->disp_flags = 0;
+    wk->scale_z = 0x3F800000;
+    wk->scale_y = 0x3F800000;
+    wk->scale_x = 0x3F800000;
+    wk->alpha = 1.0f;
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+    wk->unk_048 *= 2.0f;
+    wk->unk_04C *= 2.0f;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->timer = 0xB4;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x10;
+    wk->unk_0A8[2] = 0x10;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl10", pshl10_01_int);
 

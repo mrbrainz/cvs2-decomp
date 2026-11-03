@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 void free_set_00181E80();
 void efct_set_00181EF0();
 void efct17_ers();
@@ -48,11 +49,52 @@ INCLUDE_ASM("asm/nonmatchings/efct17", free17_move);
 
 INCLUDE_ASM("asm/nonmatchings/efct17", efct17_move);
 
-INCLUDE_ASM("asm/nonmatchings/efct17", free17_int);
-
-INCLUDE_ASM("asm/nonmatchings/efct17", efct17_int);
-
 void free17_char_set(PLW *wk);
+void free17_int(PLW *wk);
+void free17_int(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    free17_char_set(wk);
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->unk_002 = 0;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
+
+void efct17_char_set(PLW *wk);
+void efct17_int(PLW *wk);
+void efct17_int(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    efct17_char_set(wk);
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->unk_002 = 0;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
+
 void free17_mov(PLW *wk);
 void free17_mov(PLW *wk) {
     typedef struct { float x, y, z; } EffectPosition;
@@ -68,7 +110,6 @@ void free17_mov(PLW *wk) {
     *(EffectPosition *)((char *)wk + 0x3C) = *(EffectPosition *)((char *)temp_s0 + 0x3C);
 }
 
-void efct17_char_set(PLW *wk);
 void efct17_mov(PLW *wk);
 void efct17_mov(PLW *wk) {
     typedef struct { float x, y, z; } EffectPosition;

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 void efct19_ers();
 void efct19_die();
 
@@ -24,9 +25,28 @@ s32 efct19_set(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/efct19", efct19_move);
 
-INCLUDE_ASM("asm/nonmatchings/efct19", efct19_int);
-
 void efct19_char_set(PLW *wk);
+void efct19_int(PLW *wk);
+void efct19_int(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    efct19_char_set(wk);
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 1;
+    wk->unk_027 = 1;
+}
+
 void efct19_mov(PLW *wk);
 void efct19_mov(PLW *wk) {
     typedef struct { float x, y, z; } EffectPosition;

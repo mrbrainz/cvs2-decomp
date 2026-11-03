@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 void efct_char_set_0028AAF0(PLW *wk);
 void free_set_0028A5E0();
 void efct_set_0028A650();
@@ -54,11 +55,60 @@ INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", free_move_0028A6C0);
 
 INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", efct_move_0028A750);
 
-INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", free_int_0028A7E0);
-
-INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", efct_int_0028A8A0);
-
 void free_char_set_0028AA70(PLW *wk);
+void free_int_0028A7E0(PLW *wk);
+void free_int_0028A7E0(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    free_char_set_0028AA70(wk);
+    wk->unk_054 = 0;
+    wk->unk_058 = 0;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    M2C_FIELD(wk, s16 *, 0x46) = (s16) (M2C_FIELD(wk, s16 *, 0x46) - 4);
+    wk->unk_024 = temp_s0->unk_024;
+    wk->unk_08B = 1;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = 0;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
+
+void efct_int_0028A8A0(PLW *wk);
+void efct_int_0028A8A0(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    efct_char_set_0028AAF0(wk);
+    wk->unk_054 = 0;
+    wk->unk_058 = 0;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    M2C_FIELD(wk, s16 *, 0x46) = (s16) (M2C_FIELD(wk, s16 *, 0x46) - 4);
+    wk->unk_024 = temp_s0->unk_024;
+    wk->unk_08B = -1;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = 0;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->disp_flags |= 0x400;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
+
 void free_mov_0028A970(PLW *wk);
 void free_mov_0028A970(PLW *wk) {
     typedef struct { float x, y, z; } EffectPosition;

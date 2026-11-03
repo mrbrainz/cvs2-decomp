@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 extern void (*pls12_jmp_tbl__65[])();
 void pls12_move00();
 s32 Push_work();
@@ -165,7 +166,32 @@ void pls12_move02(PLW *wk) {
     pls12_jmp_tbl2__151[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls12", pls12_int2);
+void pls12_int2(PLW *wk);
+void pls12_int2(PLW *wk) {
+    PLW *temp_a1;
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_a1 = wk->owner;
+    temp_s0 = temp_a1->opp;
+    wk->unk_004 += 1;
+    wk->cd = temp_a1->cd;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->disp_prio = temp_a1->disp_prio;
+    wk->unk_0A5[0] = 1;
+    wk->dir = temp_s0->dir;
+    temp_v1 = temp_a1->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x12);
+    wk->vel_x = 0x46;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x20;
+    wk->unk_0A8[0] = 0x20;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->dir = temp_s0->dir;
+}
 
 extern void (*pls12_mjmp_tbl2__161[2])();
 void pls12_mov2();
@@ -210,7 +236,43 @@ void pls12_move03(PLW *wk) {
     pls12_jmp_tbl3__187[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls12", pls12_int3);
+void pls12_int3(PLW *wk);
+void pls12_int3(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_a2;
+    u8 *temp_a1;
+    u8 *temp_a3;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->unk_0A5[0] = 1;
+    wk->dir = temp_s0->dir;
+    temp_a2 = wk->unk_020;
+    temp_a3 = temp_s0->cd->anim;
+    temp_a1 = &temp_a3[M2C_FIELD(temp_a3, s32 *, 0xC)];
+    switch (temp_a2) {                              /* irregular */
+    case 3:
+        ef_char_set(wk, temp_a1, 6);
+        break;
+    case 4:
+        ef_char_set(wk, temp_a1, 0xA);
+        break;
+    case 5:
+        ef_char_set(wk, temp_a1, 8);
+        break;
+    }
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x20;
+    wk->unk_0A8[0] = 0x20;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->dir = temp_s0->dir;
+}
 
 void pls12_mov3();
 void pls12_mov3(PLW *wk) {

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 extern void (*pls05_jmp_tbl__53[])();
 void type00_move_00276410();
 void pls05_ers();
@@ -30,10 +31,29 @@ void type00_move_00276410(PLW *wk) {
     pls05_jmp_tbl__53[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls05", type00_int_00276430);
+void type00_mov_002764E0();
+void type00_int_00276430(PLW *wk);
+void type00_int_00276430(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    temp_v1 = temp_s0->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0);
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->unk_002 = 1;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+    type00_mov_002764E0(wk, 1);
+}
 
 extern void (*type00_mov_tbl__63[2])();
-void type00_mov_002764E0();
 void type00_mov_002764E0(PLW *wk) {
     type00_mov_tbl__63[wk->unk_005]();
 }

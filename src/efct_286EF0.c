@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 void free_set_00286F20();
 void efct_set_00286F90();
 void efct_ers_002873B0();
@@ -48,9 +49,53 @@ INCLUDE_ASM("asm/nonmatchings/efct_286EF0", free_move_00287000);
 
 INCLUDE_ASM("asm/nonmatchings/efct_286EF0", efct_move_00287090);
 
-INCLUDE_ASM("asm/nonmatchings/efct_286EF0", free_int_00287120);
+void free_char_set_002873C0(PLW *wk);
+void free_int_00287120(PLW *wk);
+void free_int_00287120(PLW *wk) {
+    PLW *temp_s0;
 
-INCLUDE_ASM("asm/nonmatchings/efct_286EF0", efct_int_002871D0);
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    free_char_set_002873C0(wk);
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->unk_024 = temp_s0->unk_024;
+    wk->unk_08B = -1;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = 0;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
+
+void efct_char_set_00287440(PLW *wk);
+void efct_int_002871D0(PLW *wk);
+void efct_int_002871D0(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    efct_char_set_00287440(wk);
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->unk_024 = temp_s0->unk_024;
+    wk->unk_08B = 1;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = 0;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct_286EF0", free_mov_00287280);
 
@@ -65,7 +110,6 @@ void efct_ers_002873B0(PLW *wk) {
     Push_work();
 }
 
-void free_char_set_002873C0(PLW *wk);
 void free_char_set_002873C0(PLW *wk) {
     PLW *temp_a2;
     u8 *temp_a1;
@@ -88,7 +132,6 @@ void free_char_set_002873C0(PLW *wk) {
     wk->unk_022 = 0;
 }
 
-void efct_char_set_00287440(PLW *wk);
 void efct_char_set_00287440(PLW *wk) {
     PLW *temp_a2;
     u8 *temp_a1;

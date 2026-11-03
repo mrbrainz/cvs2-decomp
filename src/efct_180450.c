@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 void efct_ers_001806E0();
 void efct_die_001806D0();
 
@@ -25,7 +26,28 @@ void efct0e_set(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/efct_180450", efct_move_001804D0);
 
-INCLUDE_ASM("asm/nonmatchings/efct_180450", efct_int_00180580);
+void efct_char_set_001806F0(PLW *wk);
+void efct_int_00180580(PLW *wk);
+void efct_int_00180580(PLW *wk) {
+    PLW *temp_s0;
+    PLW *hp_owner = wk->owner;
+
+    temp_s0 = wk->link;
+    wk->unk_004 += 1;
+    wk->cd = hp_owner->cd;
+    wk->unk_022 = 0;
+    efct_char_set_001806F0(wk);
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct_180450", efct_mov_00180620);
 
@@ -38,7 +60,6 @@ void efct_ers_001806E0(PLW *wk) {
     Push_work();
 }
 
-void efct_char_set_001806F0(PLW *wk);
 void efct_char_set_001806F0(PLW *wk) {
     PLW *temp_a2;
     u8 *temp_a1;

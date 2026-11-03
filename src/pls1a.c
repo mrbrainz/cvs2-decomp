@@ -41,6 +41,7 @@ void pls1a_set(s32 arg0, s32 arg1) {
 }
 
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 M2C_UNK pls1a_move(void *, s32);
 
 void free_set_0027FF30(s32 arg0, s32 arg1) {
@@ -130,7 +131,31 @@ void pls1a_mov(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1a", pls1a_int1);
+void pls1a_int1(PLW *wk);
+void pls1a_int1(PLW *wk) {
+    PLW *temp_a2;
+    u8 *temp_v1;
+
+    temp_a2 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_a2->cd;
+    wk->unk_054 = 0;
+    wk->unk_058 = 0;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a2->pos_fx_x;
+    wk->unk_024 = 3;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_a2->disp_prio;
+    wk->dir = temp_a2->dir;
+    temp_v1 = temp_a2->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (s32) wk->unk_020);
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x20;
+    wk->unk_0A8[0] = 0x20;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls1a", pls1a_mov1);
 

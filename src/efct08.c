@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 void efct08_ers();
 void efct08_die();
 
@@ -107,7 +108,28 @@ void mask_set(PLW *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/efct08", efct08_mask_move);
 
-INCLUDE_ASM("asm/nonmatchings/efct08", efct08_mask_int);
+void efct08_mask_int(PLW *wk);
+void efct08_mask_int(PLW *wk) {
+    PLW *temp_t2;
+
+    temp_t2 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_t2->cd;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_t2->pos_fx_x;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_t2->disp_prio;
+    wk->dir = temp_t2->dir;
+    wk->timer = 0xB4;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
+    wk->unk_022 = 0x10;
+    efct08_mask_mov(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct08", efct08_mask_mov);
 
@@ -207,7 +229,28 @@ void nail_set(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/efct08", efct08_nail_move);
 
-INCLUDE_ASM("asm/nonmatchings/efct08", efct08_nail_int);
+void efct08_nail_int(PLW *wk);
+void efct08_nail_int(PLW *wk) {
+    PLW *temp_t3;
+
+    temp_t3 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_t3->cd;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_t3->pos_fx_x;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_t3->disp_prio;
+    wk->dir = temp_t3->dir;
+    wk->timer = 0xB4;
+    wk->unk_002 = 2;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
+    wk->unk_022 = 8;
+    efct08_nail_mov(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct08", efct08_nail_mov);
 

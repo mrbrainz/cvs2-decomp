@@ -83,15 +83,142 @@ void pls2d_fr4_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_move);
 
-INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr1_int);
+void pls2d_fr1_int(PLW *wk);
+void pls2d_fr1_int(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
 
-INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr2_int);
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    temp_v1 = temp_s0->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (s32) wk->unk_020);
+    wk->disp_flags = 0x20;
+    wk->alpha = 1.0f;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+    wk->dir = temp_s0->dir;
+    wk->vel_x = 0x30000;
+    wk->acc_x = -0x3000;
+    if ((u8) wk->unk_021 != 0) {
+        wk->vel_x = -wk->vel_x;
+        wk->acc_x = -wk->acc_x;
+    }
+    wk->unk_002 = 1;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
+    wk->timer = 0x10;
+}
 
-INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr3_int);
+void pls2d_fr2_int(PLW *wk);
+void pls2d_fr2_int(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
 
-INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr4_int);
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->unk_005 = 0;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    temp_v1 = temp_s0->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 3);
+    wk->disp_flags = 0x60;
+    wk->alpha = 0.0f;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+    wk->unk_048 = 0.0f;
+    wk->unk_04C = 0.0f;
+    wk->pos_y += 0x50;
+    wk->unk_002 = 1;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+    wk->timer = 0x5A;
+}
 
-INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_int);
+void pls2d_fr3_int(PLW *wk);
+void pls2d_fr3_int(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->unk_005 = 0;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    temp_v1 = temp_s0->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (u8) wk->unk_021 + 4);
+    wk->disp_flags = 0;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+    wk->unk_048 *= 2.0f;
+    wk->unk_04C *= 2.0f;
+    wk->unk_002 = 1;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
+
+void pls2d_fr4_int(PLW *wk);
+void pls2d_fr4_int(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    temp_v1 = temp_s0->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 6);
+    wk->disp_flags = 0x20;
+    wk->alpha = 1.0f;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+    wk->dir = temp_s0->dir;
+    wk->vel_x = 0x30000;
+    wk->acc_x = -0x3000;
+    if ((u8) wk->unk_021 != 0) {
+        wk->vel_x = -wk->vel_x;
+        wk->acc_x = -wk->acc_x;
+    }
+    wk->unk_002 = 1;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
+    wk->timer = 0x20;
+}
+
+void pls2d_int(PLW *wk);
+void pls2d_int(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    temp_v1 = temp_s0->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (s32) wk->unk_020);
+    wk->unk_054 = 0;
+    wk->unk_058 = 0;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->unk_002 = 0;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
 void pls2d_fr1_mov();
 void pls2d_fr1_mov(PLW *wk) {

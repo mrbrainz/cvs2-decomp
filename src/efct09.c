@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 void efct09_ers();
 void efct09_die();
 
@@ -24,7 +25,26 @@ s32 efct09_set(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/efct09", efct09_move);
 
-INCLUDE_ASM("asm/nonmatchings/efct09", efct09_int);
+void efct09_int(PLW *wk);
+void efct09_int(PLW *wk) {
+    PLW *temp_s1;
+
+    temp_s1 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s1->cd;
+    wk->unk_022 = 0;
+    efct09_char_set(wk);
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s1->pos_fx_x;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s1->disp_prio;
+    wk->dir = 0;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
+}
 
 void efct09_mov(PLW *wk);
 void efct09_mov(PLW *wk) {

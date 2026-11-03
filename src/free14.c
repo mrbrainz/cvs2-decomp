@@ -59,7 +59,28 @@ INCLUDE_ASM("asm/nonmatchings/free14", free14_ps_move);
 
 INCLUDE_ASM("asm/nonmatchings/free14", free14_int);
 
-INCLUDE_ASM("asm/nonmatchings/free14", free14_ps_int);
+void free14_ps_int(PLW *wk);
+void free14_ps_int(PLW *wk) {
+    PLW *temp_s1;
+    PLW *temp_s2;
+
+    temp_s1 = wk->owner;
+    temp_s2 = wk->link;
+    wk->unk_004 += 1;
+    wk->cd = temp_s1->cd;
+    wk->unk_022 = 0;
+    free14_ps_char_set(wk);
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s2->pos_fx_x;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s1->disp_prio;
+    wk->dir = 0;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
 void free14_char_set(PLW *wk);
 void efct14_char_set(PLW *wk);

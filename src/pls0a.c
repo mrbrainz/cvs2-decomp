@@ -116,9 +116,37 @@ void ty01_m00_00277810(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls0a", type02_move);
 
-INCLUDE_ASM("asm/nonmatchings/pls0a", type02_int);
-
 void type02_mov();
+void type02_int(PLW *wk);
+void type02_int(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    temp_v1 = temp_s0->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0);
+    wk->disp_flags = 0x20;
+    wk->alpha = 1.0f;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->vel_x = 0x30000;
+    wk->acc_x = -0x3000;
+    if ((u8) wk->unk_021 != 0) {
+        wk->vel_x = -wk->vel_x;
+        wk->acc_x = -wk->acc_x;
+    }
+    wk->unk_002 = 1;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
+    wk->timer = 0x10;
+    type02_mov(wk);
+}
+
 void type02_mov(PLW *wk) {
     s16 temp_a0;
 
