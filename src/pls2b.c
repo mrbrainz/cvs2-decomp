@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
 extern void (*pls2b_jmp_tbl__59[])();
 void pls2b_move00();
@@ -28,14 +29,14 @@ void pls2b_set(PLW *arg0, s32 arg1) {
 }
 
 
-s32 pls2b_move(void *);
+void pls2b_move(PLW *wk);
 
 void free_set_0028DD70(void *arg0, s8 arg1) {
     void *temp_v0;
 
     temp_v0 = (void *) (Pull_work(0, 0, 0));
     if (temp_v0 != 0) {
-        M2C_FIELD(temp_v0, s32 (**)(void *), 0x10) = pls2b_move;
+        M2C_FIELD(temp_v0, void **, 0x10) = (void *)pls2b_move;
         M2C_FIELD(temp_v0, void **, 0x18) = arg0;
         M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
         M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x8C);
@@ -46,7 +47,18 @@ void free_set_0028DD70(void *arg0, s8 arg1) {
     pls2b_move(temp_v0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2b", pls2b_move);
+extern void (*pls2b_mvjmp_tbl__52[])();
+void pls2b_move(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->owner;
+    if (wk->unk_001 != temp_a1->unk_001) {
+        Push_work(wk);
+        return;
+    }
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a1 + 0x60);
+    pls2b_mvjmp_tbl__52[wk->unk_020](wk);
+}
 
 void pls2b_move00(PLW *wk) {
     pls2b_jmp_tbl__59[wk->unk_004]();

@@ -9361,6 +9361,206 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "type00_int_0028B300@0x0028B300",
+   "function": "type00_int_0028B300",
+   "address": "0x0028B300",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls29",
+   "note": "R136: pls29_char_set(wk, N) call args",
+   "evidence": [
+    "pls29"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type03_int_0028BEB0@0x0028BEB0",
+   "function": "type03_int_0028BEB0",
+   "address": "0x0028BEB0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls29",
+   "note": "R136: pls29_char_set(wk, N) call args",
+   "evidence": [
+    "pls29"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type04_int_0028C240@0x0028C240",
+   "function": "type04_int_0028C240",
+   "address": "0x0028C240",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls29",
+   "note": "R136: pls29_char_set(wk, N) call args",
+   "evidence": [
+    "pls29"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type08_int_0028CAF0@0x0028CAF0",
+   "function": "type08_int_0028CAF0",
+   "address": "0x0028CAF0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls29",
+   "note": "R136: pls29_char_set(wk, N) call args",
+   "evidence": [
+    "pls29"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type0a_int_0028CD60@0x0028CD60",
+   "function": "type0a_int_0028CD60",
+   "address": "0x0028CD60",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls29",
+   "note": "R136: pls29_char_set(wk, N) call args",
+   "evidence": [
+    "pls29"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl2d_sp0e2@0x0025C710",
+   "function": "pl2d_sp0e2",
+   "address": "0x0025C710",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl2d",
+   "note": "R136: TU decl fix (V3f typedef/m2c.h include)",
+   "evidence": [
+    "pl2d"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type00_int_00287A40@0x00287A40",
+   "function": "type00_int_00287A40",
+   "address": "0x00287A40",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls25",
+   "note": "R136: TU decl fix (V3f typedef/m2c.h include)",
+   "evidence": [
+    "pls25"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type02_int_00287C20@0x00287C20",
+   "function": "type02_int_00287C20",
+   "address": "0x00287C20",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls25",
+   "note": "R136: TU decl fix (V3f typedef/m2c.h include)",
+   "evidence": [
+    "pls25"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls2b_move@0x0028DDF0",
+   "function": "pls2b_move",
+   "address": "0x0028DDF0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls2b",
+   "note": "R136: TU decl/sized table fix",
+   "evidence": [
+    "pls2b"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "ty01_m01_0028B7B0@0x0028B7B0",
+   "function": "ty01_m01_0028B7B0",
+   "address": "0x0028B7B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls29",
+   "note": "R136: TU decl/sized table fix",
+   "evidence": [
+    "pls29"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

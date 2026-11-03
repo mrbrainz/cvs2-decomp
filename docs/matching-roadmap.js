@@ -217,22 +217,6 @@
     "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
    },
    {
-    "id": "R136",
-    "order": 122,
-    "phase": "P2",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "try/hf/r133/rescan.log",
-     "try/hf/r133/tc.py"
-    ],
-    "title": "Fix compile-failing transformed drafts",
-    "description": "Drafts that fail to compile in tucmp: 'illegal function definition' in efct17/efct1b/efct_17A270/efct_286EF0/efct_28A5B0/efct_28CEF0 *_move and free_move drafts; undefined wk/second (darkness_eff_main, pls08/pls12/pls16/pls19 move, pls1d_move2, pls24_move); prototype mismatches (pls29 *_int, ef_zanzo_int, pls1b_int5); implicit conversions (ef_zanzo_mov, pls2b_move); undefined V3f (pl2d_sp0e2). Fix the draft text, then score with tc.py.",
-    "done_when": "Each draft compiles and is matched or recorded with its diff."
-   },
-   {
     "id": "R137",
     "order": 123,
     "phase": "P2",
@@ -315,6 +299,7 @@
    "R133",
    "R134",
    "R135",
+   "R136",
    "R138",
    "R14",
    "R140",

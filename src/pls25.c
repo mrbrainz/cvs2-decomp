@@ -1,5 +1,7 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
+typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
 extern void (*pls25_ty00_tbl__54[])();
 void type00_move_00287A20();
@@ -31,7 +33,35 @@ void type00_move_00287A20(PLW *wk) {
     pls25_ty00_tbl__54[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls25", type00_int_00287A40);
+void type00_int_00287A40(PLW *wk);
+void type00_int_00287A40(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    temp_v1 = temp_s0->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], (s32) (u8) wk->unk_021);
+    wk->unk_048 = temp_s0->unk_048;
+    wk->unk_04C = temp_s0->unk_04C;
+    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_s0, f32 *, 0x50);
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
+    wk->disp_flags = temp_s0->disp_flags;
+    wk->unk_024 = 2;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->unk_002 = 1;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls25", type00_mov_00287B40);
 
@@ -56,7 +86,39 @@ void type02_move_00287C00(PLW *wk) {
     pls25_ty02_tbl__81[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls25", type02_int_00287C20);
+void type02_int_00287C20(PLW *wk);
+void type02_int_00287C20(PLW *wk) {
+    PLW *temp_s0;
+    PLW *temp_s1;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    temp_s1 = temp_s0->opp;
+    wk->unk_004 += 1;
+    wk->step = 0;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    temp_v1 = temp_s0->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x19);
+    wk->unk_048 = temp_s0->unk_048;
+    wk->unk_04C = temp_s0->unk_04C;
+    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_s0, f32 *, 0x50);
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
+    wk->disp_flags = temp_s0->disp_flags;
+    wk->unk_024 = 2;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->unk_002 = 0;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s1->pos_fx_x;
+    wk->pos_y = temp_s0->ground_y;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 1;
+}
 
 void type02_mov_00287D40(PLW *wk);
 void type02_mov_00287D40(PLW *wk) {

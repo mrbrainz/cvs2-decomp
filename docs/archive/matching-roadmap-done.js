@@ -2420,6 +2420,23 @@
   "note": "2026-11-03 Done: 13 matched total (9 earlier + pshl11_01_int, pls12_int1, pls0a type01_int_00277680, pshl12_08_int). Recorded remaining diffs, not matched: pshl1e type02_mov_002ACC00 (return; makes 1 branch byte differ), pshl2e_04_mov and pshl19_04_mov (4-5 delay-slot lines, lq ra lands in the wrong b slot), pls26 type06_int/type07_int and pls2d_fr6_int (temp reg a0 vs a2 after ef_char_set; 8-14 lines). Fixes: s32 temps/tables, int-typed store of alpha via *(s32 *)&wk->alpha, switch arms without goto, drop stale call args. Rescan log try/hf/r133/rescan2.log."
  },
  {
+  "id": "R136",
+  "order": 122,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "try/hf/r133/rescan.log",
+   "try/hf/r133/tc.py"
+  ],
+  "title": "Fix compile-failing transformed drafts",
+  "description": "Drafts that fail to compile in tucmp: 'illegal function definition' in efct17/efct1b/efct_17A270/efct_286EF0/efct_28A5B0/efct_28CEF0 *_move and free_move drafts; undefined wk/second (darkness_eff_main, pls08/pls12/pls16/pls19 move, pls1d_move2, pls24_move); prototype mismatches (pls29 *_int, ef_zanzo_int, pls1b_int5); implicit conversions (ef_zanzo_mov, pls2b_move); undefined V3f (pl2d_sp0e2). Fix the draft text, then score with tc.py.",
+  "done_when": "Each draft compiles and is matched or recorded with its diff.",
+  "note": "2026-11-03 Done: 31 matched (2985 -> 2941 with R135). Fix classes: arg0->wk rename; V3f/V4f copies replacing second-half-of-s64; extern u8 X[] decl -> void X() when the draft defines X; pls29_char_set((s32) wk, N); TU needs m2c.h / V3f typedef above the draft; sized sdata tables. Recorded unmatched: ef_zanzo_int/mov (big rewrite), pls1b_int5 (CSE of table address), darkness_eff_main, pl0e_bat_main, pl20_eff_main, type01_int_0028D630 (s128), pls29 type02/05/06_int and type03_pos_set (a0 vs a2 temp reg, same family as R135 leftovers)."
+ },
+ {
   "id": "R138",
   "order": 124,
   "phase": "P2",

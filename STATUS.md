@@ -476,3 +476,13 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | efct_move_00287090 | 0x00287090 | matched | R136: V3f copy, extern u8[] decl -> function decl |
 | free_move_0028A6C0 | 0x0028A6C0 | matched | R136: V3f copy, extern u8[] decl -> function decl |
 | efct_move_0028A750 | 0x0028A750 | matched | R136: V3f copy, extern u8[] decl -> function decl |
+| type00_int_0028B300 | 0x0028B300 | matched | R136: pls29_char_set(wk, N) call args |
+| type03_int_0028BEB0 | 0x0028BEB0 | matched | R136: pls29_char_set(wk, N) call args |
+| type04_int_0028C240 | 0x0028C240 | matched | R136: pls29_char_set(wk, N) call args |
+| type08_int_0028CAF0 | 0x0028CAF0 | matched | R136: pls29_char_set(wk, N) call args |
+| type0a_int_0028CD60 | 0x0028CD60 | matched | R136: pls29_char_set(wk, N) call args |
+| pl2d_sp0e2 | 0x0025C710 | matched | R136: TU decl fix (V3f typedef/m2c.h include) |
+| type00_int_00287A40 | 0x00287A40 | matched | R136: TU decl fix (V3f typedef/m2c.h include) |
+| type02_int_00287C20 | 0x00287C20 | matched | R136: TU decl fix (V3f typedef/m2c.h include) |
+| pls2b_move | 0x0028DDF0 | matched | R136: TU decl/sized table fix |
+| ty01_m01_0028B7B0 | 0x0028B7B0 | matched | R136: TU decl/sized table fix |

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 void pl2d_sp082(PLW *wk);
 void pl2d_sp09_land_set();
 void pl2d_special();
@@ -1587,12 +1588,38 @@ void pl2d_sp0e0(PLW *wk) {
     pl_char_set(wk, 2, 0x35);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp0e2);
+void pl2d_sp0e2(PLW *wk);
+void pl2d_sp0e2(PLW *wk) {
+    PLW *temp_s1;
+
+    temp_s1 = wk->opp;
+    wk->step += 1;
+    if ((u16) wk->unk_200 == 0xD) {
+        pls2d_set(wk, 1);
+    } else {
+        pls2d_set(wk, 2);
+    }
+    pl_char_set(wk, 2, 0x36);
+    wk->unk_140 = 0;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s1->pos_fx_x;
+    wk->pos_y = wk->ground_y + 0xC0;
+    wk->dir = (s8) wk->opp_dir;
+    if (wk->dir != 0) {
+        wk->pos_x = wk->pos_x - 0x10;
+    } else {
+        wk->pos_x = wk->pos_x + 0x10;
+    }
+    wk->dir = (s8) wk->opp_dir;
+    wk->unk_157 = 1;
+    wk->vel_x = 0;
+    wk->vel_y = -0x4C000;
+    wk->acc_x = 0;
+    wk->acc_y = -0x5000;
+}
 
 
 #include "common.h"
 #include "plw.h"
-typedef struct { f32 x, y, z; } V3f;
 void pl2d_sp0e3(PLW *wk) {
     pl_char_move(wk);
     if (wk->frm_03 == 0) {
