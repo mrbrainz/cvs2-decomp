@@ -440,3 +440,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | network_data_load | 0x003347B0 | matched | R139: union struct-view of dcon_tk_w (fa_ transform) gives lui-at per access |
 | dcon_init | 0x00333FA0 | matched | R139: union struct-view of dcon_tk_w (fa_ transform) gives lui-at per access |
 | LoadBinReq | 0x0013C700 | matched | R139: union struct-view of load_w (lui-at) |
+| TrainingInit | 0x003435F0 | matched | R140: union struct-view of CS_Train_Work (lui-at) |

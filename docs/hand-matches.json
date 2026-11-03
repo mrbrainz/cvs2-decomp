@@ -8641,6 +8641,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "TrainingInit@0x003435F0",
+   "function": "TrainingInit",
+   "address": "0x003435F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "traininginit",
+   "note": "R140: union struct-view of CS_Train_Work (lui-at)",
+   "evidence": [
+    "traininginit"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
