@@ -4101,6 +4101,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "type02_move_002862D0@0x002862D0",
+   "function": "type02_move_002862D0",
+   "address": "0x002862D0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls22",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pls22"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type03_move_002864F0@0x002864F0",
+   "function": "type03_move_002864F0",
+   "address": "0x002864F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls22",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pls22"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

@@ -1,6 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
+typedef struct { f32 a, b, c, d; } V4f;
 s32 Push_work();
 void pls22_ers();
 
@@ -93,13 +95,41 @@ INCLUDE_ASM("asm/nonmatchings/pls22", type01_mov_00286140);
 
 INCLUDE_ASM("asm/nonmatchings/pls22", type01_die);
 
-INCLUDE_ASM("asm/nonmatchings/pls22", type02_move_002862D0);
+extern void (*type02_jmp_tbl__116[])();
+void type02_move_002862D0(PLW *wk);
+void type02_move_002862D0(PLW *wk) {
+    PLW *temp_a3;
+    s32 temp_a2;
+
+    temp_a3 = wk->owner;
+    temp_a2 = temp_a3->disp_flags;
+    wk->disp_flags = temp_a2;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a3 + 0x60);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a3 + 0x48);
+    wk->unk_024 = 2;
+    wk->unk_08B = -1;
+    type02_jmp_tbl__116[wk->unk_004](wk, 2, temp_a2, temp_a3);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls22", type02_int_00286350);
 
 INCLUDE_ASM("asm/nonmatchings/pls22", type02_mov_00286430);
 
-INCLUDE_ASM("asm/nonmatchings/pls22", type03_move_002864F0);
+extern void (*type03_jmp_tbl__137[])();
+void type03_move_002864F0(PLW *wk);
+void type03_move_002864F0(PLW *wk) {
+    PLW *temp_a3;
+    s32 temp_a2;
+
+    temp_a3 = wk->owner;
+    temp_a2 = temp_a3->disp_flags;
+    wk->disp_flags = temp_a2;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a3 + 0x60);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a3 + 0x48);
+    wk->unk_024 = 2;
+    wk->unk_08B = -1;
+    type03_jmp_tbl__137[wk->unk_004](wk, 2, temp_a2, temp_a3);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls22", type03_int_00286570);
 
