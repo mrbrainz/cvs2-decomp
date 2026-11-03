@@ -324,12 +324,46 @@ loop_1:
 
 INCLUDE_ASM("asm/nonmatchings/key", cmd_mode_chg);
 
-INCLUDE_ASM("asm/nonmatchings/key", cmd_mode_chg2);
-
-void zenkaku_chg();
 void skb_kill();
 M2C_UNK inp_mode_set(M2C_UNK);
 M2C_UNK skb_exec();
+M2C_UNK inp_mode_set(M2C_UNK);
+M2C_UNK skb_exec();
+void skb_kill();
+void kmj_kill();
+void kmj_kill();
+void kmj_kill();
+void skb_kill();
+void cmd_mode_chg2(void);
+void cmd_mode_chg2(void) {
+    s32 m = inp_mode_get();
+    switch (m) {
+    case 0:
+        inp_mode_set(1);
+        break;
+    case 1:
+        inp_mode_set(2);
+        break;
+    case 2:
+        if (M2C_FIELD(kb, u8 *, 0x4A) & 0x5C) {
+            return;
+        }
+        inp_mode_set(3);
+        break;
+    case 3:
+        if (zenkaku_ck() == 0) {
+            inp_mode_set(2);
+        } else {
+            inp_mode_set(0);
+        }
+        break;
+    }
+    kmj_kill();
+    skb_kill();
+    skb_exec();
+}
+
+void zenkaku_chg();
 
 void cmd_zenkaku(void) {
     if (!(M2C_FIELD(kb, u8 *, 0x4A) & 2) && (zenkaku_ck() == 0)) {
@@ -341,10 +375,7 @@ void cmd_zenkaku(void) {
 }
 
 extern u8 inbuf[];
-M2C_UNK inp_mode_set(M2C_UNK);
-M2C_UNK skb_exec();
 M2C_UNK cmd_kakutei_all();
-void skb_kill();
 void cmd_hankaku(void) {
     if (!(M2C_FIELD(kb, u8 *, 0x4A) & 1) && (zenkaku_ck() != 0)) {
         if (*inbuf != 0) {
@@ -359,7 +390,6 @@ void cmd_hankaku(void) {
     }
 }
 
-void kmj_kill();
 void cmd_han_zen();
 void cmd_han_zen(void) {
     if (!(M2C_FIELD(kb, u8 *, 0x4A) & 3)) {
@@ -482,7 +512,6 @@ void cmd_prev_bun(void) {
 INCLUDE_ASM("asm/nonmatchings/key", cmd_kakutei_all);
 
 void kmj_exec();
-void kmj_kill();
 
 void cmd_komoji(void) {
     if (M2C_FIELD(kb, u8 *, 0x4C) == 0) {
@@ -747,7 +776,6 @@ void key_end(void) {
     }
 }
 
-void kmj_kill();
 s32 letlenU(u8 *, u8);
 void key_r_cursor(void) {
     s32 temp_v0;
@@ -872,7 +900,6 @@ INCLUDE_ASM("asm/nonmatchings/key", disp_input);
 
 INCLUDE_ASM("asm/nonmatchings/key", skb_exec);
 
-void skb_kill();
 void skb_kill(void) {
     tk_eff_release(M2C_FIELD(kb, s32 *, 0x20));
     tk_eff_release(M2C_FIELD(kb, s32 *, 0x24));

@@ -179,3 +179,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | tex_sel_sub_end_ck | 0x001B8690 | matched | u8 local v |
 | type01_pos_set | 0x0029E340 | matched | m2c draft constants fixed 112.0f/54.0f (tucmp ignores lui immediates) |
 | type05_pos_set_0029E5B0 | 0x0029E5B0 | matched | m2c draft constants fixed 124.0f/54.0f |
+| mode_edit_0006 | 0x00156410 | matched | CS_Groove_Work[mc_id*0x14+2] indexing |
+| button0_ck_move | 0x00295940 | matched | temp_a3 is u16 |
+| cmd_mode_chg2 | 0x0030D100 | matched | s32 m local before switch |

@@ -96,7 +96,23 @@ INCLUDE_ASM("asm/nonmatchings/ge", mode_edit_0005);
 
 INCLUDE_ASM("asm/nonmatchings/ge", subsystem_check);
 
-INCLUDE_ASM("asm/nonmatchings/ge", mode_edit_0006);
+extern M2C_UNK ge_money;
+extern u8 CS_Groove_Work[];
+extern s8 ge_yn_f;
+extern s8 mc_id;
+void mode_edit_0006(void);
+void mode_edit_0006(void) {
+    if (((s16 *) &ge_money)[mc_id] > 0xFA0) {
+        if ((s8)CS_Groove_Work[mc_id * 0x14 + 2] != 0) {
+            Sys->unk_000[4] = 8;
+        } else {
+            ge_yn_f = 1;
+            Sys->unk_000[4] = 7;
+        }
+    } else {
+        Sys->unk_000[4] = 8;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", mode_edit_0007);
 

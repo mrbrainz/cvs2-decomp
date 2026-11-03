@@ -1007,7 +1007,44 @@ void btn_ck_ok_ck(void *arg0, u16 arg1) {
     btn_check_next();
 }
 
-INCLUDE_ASM("asm/nonmatchings/cmd", button0_ck_move);
+void button0_ck_move(void *arg0, void *arg1, s32 arg2);
+void button0_ck_move(void *arg0, void *arg1, s32 arg2) {
+    u16 temp_a3;
+    s32 temp_v1;
+    s8 temp_v0;
+    u16 temp_a2;
+
+    temp_v0 = M2C_FIELD(arg1, s8 *, 3) - 1;
+    M2C_FIELD(arg1, s8 *, 3) = temp_v0;
+    if ((s8) temp_v0 == 0) {
+        check_reset(arg1);
+        return;
+    }
+    temp_a2 = *(u16 *)(arg2 + (M2C_FIELD(arg1, s8 *, 1) * 2));
+    temp_v1 = M2C_FIELD(arg0, u16 *, 0x50A) & 0x77F;
+    temp_a3 = temp_a2;
+    if (temp_v1 == 0) {
+        check_until(arg1);
+        return;
+    }
+    if (temp_a3 & 0x1000) {
+        if (!(temp_v1 & temp_a3)) {
+            check_until(arg1);
+        } else {
+            btn_ck_ok_ck(arg1, temp_a2);
+        }
+        return;
+    }
+    if (!(temp_v1 & temp_a3)) {
+        check_reset(arg1);
+        return;
+    }
+    if ((M2C_FIELD(arg0, u16 *, 0x500) & 0x77F) != (temp_a3 & 0x77F)) {
+        check_reset(arg1);
+        return;
+    }
+    btn_ck_ok_ck(arg1, temp_a2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cmd", button1_check);
 

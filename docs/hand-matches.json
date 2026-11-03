@@ -3421,6 +3421,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "mode_edit_0006@0x00156410",
+   "function": "mode_edit_0006",
+   "address": "0x00156410",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "ge",
+   "note": "CS_Groove_Work[mc_id*0x14+2] indexing",
+   "evidence": [
+    "ge"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "button0_ck_move@0x00295940",
+   "function": "button0_ck_move",
+   "address": "0x00295940",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "cmd",
+   "note": "temp_a3 is u16",
+   "evidence": [
+    "cmd"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "cmd_mode_chg2@0x0030D100",
+   "function": "cmd_mode_chg2",
+   "address": "0x0030D100",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "key",
+   "note": "s32 m local before switch",
+   "evidence": [
+    "key"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
