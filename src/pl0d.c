@@ -1632,7 +1632,33 @@ void pl0d_sp0e7(PLW *wk) {
     catch_hosei0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0d", pl0d_sp0e9);
+void pl0d_sp0e9(PLW *wk);
+void pl0d_sp0e9(PLW *wk) {
+    u8 temp_v1;
+
+    pl_char_move(wk);
+    pl_rate_add(wk);
+    if (land_pos_ck((PLW *)((s32)wk)) == 1) {
+        wk->step += 1;
+        land_pos_set(wk);
+        ef_gr_set(wk, 0, 0);
+        wk->vel_x = 0x20000;
+        temp_v1 = wk->unk_142;
+        switch (temp_v1) {
+        case 0:
+            wk->acc_x = -0x2800;
+            break;
+        case 1:
+            wk->acc_x = -0x3800;
+            break;
+        case 2:
+            wk->acc_x = -0x4800;
+            break;
+        }
+        rate_x_dir(wk);
+        pl_char_set(wk, 2, 0x3A);
+    }
+}
 
 void pl0d_sp0ec();
 void pl0d_sp0ec(PLW *wk) {

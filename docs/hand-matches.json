@@ -3201,6 +3201,86 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl0e_land_sub@0x001F5E00",
+   "function": "pl0e_land_sub",
+   "address": "0x001F5E00",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl0e",
+   "note": "takes PLW*; callers now pass wk",
+   "evidence": [
+    "pl0e"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl0d_sp0e9@0x001F1C00",
+   "function": "pl0d_sp0e9",
+   "address": "0x001F1C00",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl0d",
+   "note": "switch cases 0,1,2 in order",
+   "evidence": [
+    "pl0d"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "com_ex_hadou@0x001F7BC0",
+   "function": "com_ex_hadou",
+   "address": "0x001F7BC0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl0f",
+   "note": "pl_com_all_clr now K&R decl",
+   "evidence": [
+    "pl0f"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "cmd_musasa_ck@0x00208600",
+   "function": "cmd_musasa_ck",
+   "address": "0x00208600",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl14",
+   "note": "temp_s0 = arg0+0x3C0 hoisted",
+   "evidence": [
+    "pl14"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

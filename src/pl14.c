@@ -338,7 +338,7 @@ s32 cmd_jmusasa_ck(s32 arg0);
 s32 cmd_kacyou_ck(s32 arg0);
 s32 cmd_kagerou_ck(s32 arg0);
 s32 cmd_mizudori_ck(s32);
-s32 cmd_musasa_ck(s32);
+s32 cmd_musasa_ck(s32 arg0);
 s32 cmd_provoke_ck_002089E0(s32);
 s32 cmd_ryuuen_ck(s32 arg0);
 s32 cmd_shinobi_ck(s32 arg0);
@@ -421,7 +421,25 @@ s32 cmd_jmusasa_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl14", cmd_musasa_ck);
+s32 cmd_musasa_ck(s32 arg0) {
+    s32 temp_s1;
+    s32 temp_s0;
+
+    temp_s0 = arg0 + 0x3C0;
+    temp_s1 = arg0 + 0x300;
+    if (chg_28p_check(arg0, temp_s1) == 1) {
+        if (pl_sp_ok_ck((PLW *)arg0) == 1) {
+            pl_special_set((PLW *)arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 8;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8)M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            pl_sp_punch((PLW *)arg0, (s32 *)temp_s1);
+            M2C_FIELD(temp_s0, s16 *, 6) = (s16)(M2C_FIELD(temp_s1, s16 *, 6) & 0xF);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 cmd_shinobi_ck(s32 arg0) {
     void *temp_s0;

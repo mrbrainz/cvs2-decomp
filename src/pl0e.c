@@ -244,7 +244,7 @@ block_8:;
 
 void pl0e_jatck01();
 void pl0e_jatck01(PLW *wk) {
-    if (pl0e_land_sub() != 0) {
+    if (pl0e_land_sub(wk) != 0) {
         wk->step = 3;
         wk->unk_1B7 = 0;
         land_pos_set(wk);
@@ -279,7 +279,7 @@ void pl0e_jatck01(PLW *wk) {
 
 void pl0e_jatck02();
 void pl0e_jatck02(PLW *wk) {
-    if (pl0e_land_sub() != 0) {
+    if (pl0e_land_sub(wk) != 0) {
         wk->step = 3;
         wk->unk_1B7 = 0;
         land_pos_set(wk);
@@ -732,7 +732,7 @@ void pl0e_sp093(PLW *wk) {
 
 void pl0e_sp094();
 void pl0e_sp094(PLW *wk) {
-    if (pl0e_land_sub() != 0) {
+    if (pl0e_land_sub(wk) != 0) {
         wk->step += 1;
         pl_char_set(wk, 2, 0x3A);
         return;
@@ -814,10 +814,10 @@ void pl0e_sp021(PLW *wk) {
     }
 }
 
-s32 pl0e_land_sub();
+s32 pl0e_land_sub(PLW *wk);
 void pl0e_sp022();
 void pl0e_sp022(PLW *arg0) {
-    if (pl0e_land_sub() != 0) {
+    if (pl0e_land_sub(arg0) != 0) {
         arg0->step = 3;
         return;
     }
@@ -905,7 +905,7 @@ void pl0e_sp033(PLW *wk) {
 
 void pl0e_sp034();
 void pl0e_sp034(PLW *wk) {
-    if (pl0e_land_sub() != 0) {
+    if (pl0e_land_sub(wk) != 0) {
         wk->step += 1;
         wk->timer = 6;
         wk->unk_1AF = 0;
@@ -1068,7 +1068,7 @@ void pl0e_sp049(PLW *wk) {
 
 void pl0e_sp04a();
 void pl0e_sp04a(PLW *arg0) {
-    if (pl0e_land_sub() != 0) {
+    if (pl0e_land_sub(arg0) != 0) {
         arg0->step += 1;
         arg0->unk_1AF = 0;
     }
@@ -1110,7 +1110,7 @@ block_8:;
 
 void pl0e_sp051();
 void pl0e_sp051(PLW *wk) {
-    if (pl0e_land_sub() != 0) {
+    if (pl0e_land_sub(wk) != 0) {
         wk->step = 3;
         wk->unk_1AF = 0;
         pl_char_set(wk, 2, 0x2A);
@@ -1130,7 +1130,7 @@ void pl0e_sp051(PLW *wk) {
 
 void pl0e_sp052();
 void pl0e_sp052(PLW *wk) {
-    if (pl0e_land_sub() != 0) {
+    if (pl0e_land_sub(wk) != 0) {
         wk->step += 1;
         wk->unk_1AF = 0;
         pl_char_set(wk, 2, 0x2A);
@@ -1199,7 +1199,7 @@ INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_sp064);
 
 void pl0e_sp065();
 void pl0e_sp065(PLW *arg0) {
-    if (pl0e_land_sub() != 0) {
+    if (pl0e_land_sub(arg0) != 0) {
         arg0->step += 1;
         return;
     }
@@ -1324,7 +1324,7 @@ void pl0e_sp076(PLW *wk) {
 
 void pl0e_sp077();
 void pl0e_sp077(PLW *wk) {
-    if (pl0e_land_sub() != 0) {
+    if (pl0e_land_sub(wk) != 0) {
         wk->step += 1;
         wk->unk_1AF = 0;
         pl_sd_stop(wk);
@@ -1606,7 +1606,7 @@ void pl0e_sp0e3(PLW *wk) {
 
 void pl0e_sp0e4();
 void pl0e_sp0e4(PLW *wk) {
-    if (pl0e_land_sub() != 0) {
+    if (pl0e_land_sub(wk) != 0) {
         wk->step += 1;
         wk->timer = 6;
         wk->unk_1AF = 0;
@@ -1627,7 +1627,18 @@ void pl0e_sp0e5(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_land_sub);
+s32 pl0e_land_sub(PLW *wk) {
+    pl_jump_sub(wk);
+    if (land_pos_ck((s32)wk) == 1) {
+        wk->unk_157 = 0;
+        pl_land_sd(wk);
+        land_pos_set(wk);
+        ef_gr_set(wk, 0, 0);
+        pl_char_set(wk, 0, 0x11);
+        return 1;
+    }
+    return 0;
+}
 
 extern void (*rate_run_tbl__1171[])();
 void rate0e_run();

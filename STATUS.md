@@ -168,3 +168,7 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl_jump_set | 0x002708E0 | matched | void; wait_timer stored per branch |
 | pl_at_mv_x | 0x00298F30 | matched | s32 return, s32 temp with (s8) casts, compound assign |
 | nwAdd_ProgressBar | 0x00327DA0 | matched | progress_bar_ptr now f32 |
+| pl0e_land_sub | 0x001F5E00 | matched | takes PLW*; callers now pass wk |
+| pl0d_sp0e9 | 0x001F1C00 | matched | switch cases 0,1,2 in order |
+| com_ex_hadou | 0x001F7BC0 | matched | pl_com_all_clr now K&R decl |
+| cmd_musasa_ck | 0x00208600 | matched | temp_s0 = arg0+0x3C0 hoisted |

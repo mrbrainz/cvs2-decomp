@@ -370,7 +370,7 @@ s32 com_ashura0(s32 arg0);
 s32 com_ashura0_n(s32);
 s32 com_ashura1(s32);
 s32 com_ashura1_n(s32);
-s32 com_ex_hadou(s32);
+s32 com_ex_hadou(s32 arg0);
 s32 com_fire_hadou(s32 arg0);
 s32 com_hadou(s32 arg0);
 s32 com_jp_senpu(s32);
@@ -407,7 +407,7 @@ s32 cmd_gc0f_ck(s32 arg0) {
 }
 
 s32 super3_ck(s32);
-void pl_com_all_clr(s32, s32);
+void pl_com_all_clr();
 s32 pl_btn_ck(s32);
 s32 btn_aa6cd_check();
 s32 com_pleasure(s32 arg0) {
@@ -466,7 +466,20 @@ s32 com_sp_hadou(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", com_ex_hadou);
+s32 com_ex_hadou(s32 arg0) {
+    PLW *wk = (PLW *)arg0;
+    if (cmd_632163214k_check(arg0, arg0 + 0x330) == 1) {
+        if ((super3_ck(arg0) == 1) && (wk->unk_1D6 == 0) && (super_ok_ck(wk) == 1)) {
+            pl_super_set(wk);
+            wk->unk_200 = 0xE;
+            wk->dir = wk->opp_dir;
+            wk->unk_1AF = 1;
+            pl_com_all_clr(arg0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 com_syoryu(s32 arg0) {
     s32 temp_s0;
