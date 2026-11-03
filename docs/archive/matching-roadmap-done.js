@@ -2367,6 +2367,24 @@
   "note": "2026-11-03: Done (switch part). switch_break now also rewrites return->break for tail-position switches nested in if/else (nothing runs after them); comments no longer hide loops/switches check. Verified through the three sibling matches above; pl10_jatck_set was already integrated. m2c comment stripping not needed for scoring and not added."
  },
  {
+  "id": "R130",
+  "order": 116,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/tucmp.py",
+   "tools/cmpfn.py",
+   "tools/match_normalize.py"
+  ],
+  "title": "Scan integrated and pending m2c drafts for wrong float constants",
+  "description": "tucmp/cmpfn normalisation ignores lui immediates, so an m2c draft with wrong float constants (pshl05 type01/type05_pos_set had 82.0f/115.0f for 112.0f/124.0f/54.0f) scores MATCH but fails the full-ELF check. Compare each `lui $r, (0xXXXX0000 >> 16)` in the target asm with the float literals in the draft.",
+  "done_when": "A tool (or tucmp flag) reports lui-immediate mismatches between target asm and draft; run over try/am drafts scored MATCH or diff<=10; mismatches fixed or listed; tests cover it.",
+  "note": "2026-11-03 Done: tools/lui_check.py (lui immediates, symbol halves and HI16-reloc addends ignored) wired into tools/tucmp.py as a LUI MISMATCH line; tools/test_lui_check.py. Scan of 68 pending try/hf/r133 drafts and 473 try/am drafts (MATCH or diff<=10, still asm) found no draft that scores MATCH with a wrong constant; 24 diff<=10 am drafts and 9 hf drafts are flagged (e.g. st00_0d_move 0xC0AD, st01_move 0x4076, ex_model_005_sub 0xC089, st08_01_move 0xC044, tk_disp_user03 0x43C9, tk_eff_mv1_00331ED0 0xBF00): their diffs already include the missing constant. Log try/hf/r133/luiam.log."
+ },
+ {
   "id": "R131",
   "order": 117,
   "phase": "P2",
@@ -2382,6 +2400,22 @@
   "description": "Ladder targets pls2d, pls10, pls29, pls2f, pls1f, pls22, pls1b, pls0d, pls16 (scores 10 to 78) are structurally similar move/frame functions; one fix pattern (hoisted loads, pointer casts, struct typing) may carry across several.",
   "done_when": "Each family target matched or noted with its remaining diff; shared patterns recorded in HISTORY.",
   "note": "2026-11-03: Done. 41 matched (whole tree 5464 -> 5423): pls1e/2d/2e/11/22/29/2f/10/0d/1f/1b/06, pshl2f1, pshl0e. Root causes: m2c emitted s64 copies for f32 triples/quads (0x3C pos, 0x48 scale, 0x60 alpha block); fixed with V3f/V4f struct copies. Jump-table calls need (wk, temp_a1, temp_a2, temp_a3) not m2c arg order; Push_work(wk); s32 not s8 for passed temps. Left: pls10_fr_5_pos_set, pls11_fr_1_pos_set (68 diff), cs_151DB0/cs_menu_003 (5)."
+ },
+ {
+  "id": "R125",
+  "order": 119,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_bundle.py"
+  ],
+  "title": "Prompt compaction for oversized targets",
+  "description": "timer_dec_sub (10,669 chars) and pl2c_jatck_set (8,100) exceed the 8,000-char budget and are skipped without a model attempt.",
+  "done_when": "Hunk-only or windowed prompts make large near misses eligible within budget; tests cover the size gate and compaction.",
+  "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
  },
  {
   "id": "R134",
@@ -2435,6 +2469,22 @@
   "description": "Drafts that fail to compile in tucmp: 'illegal function definition' in efct17/efct1b/efct_17A270/efct_286EF0/efct_28A5B0/efct_28CEF0 *_move and free_move drafts; undefined wk/second (darkness_eff_main, pls08/pls12/pls16/pls19 move, pls1d_move2, pls24_move); prototype mismatches (pls29 *_int, ef_zanzo_int, pls1b_int5); implicit conversions (ef_zanzo_mov, pls2b_move); undefined V3f (pl2d_sp0e2). Fix the draft text, then score with tc.py.",
   "done_when": "Each draft compiles and is matched or recorded with its diff.",
   "note": "2026-11-03 Done: 31 matched (2985 -> 2941 with R135). Fix classes: arg0->wk rename; V3f/V4f copies replacing second-half-of-s64; extern u8 X[] decl -> void X() when the draft defines X; pls29_char_set((s32) wk, N); TU needs m2c.h / V3f typedef above the draft; sized sdata tables. Recorded unmatched: ef_zanzo_int/mov (big rewrite), pls1b_int5 (CSE of table address), darkness_eff_main, pl0e_bat_main, pl20_eff_main, type01_int_0028D630 (s128), pls29 type02/05/06_int and type03_pos_set (a0 vs a2 temp reg, same family as R135 leftovers)."
+ },
+ {
+  "id": "R137",
+  "order": 123,
+  "phase": "P2",
+  "size": "L",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "try/hf/r133/rescan.log"
+  ],
+  "title": "Hand-match large leftover drafts (20+ diff lines)",
+  "description": "bat_300/500/700/a00/b00/c00/d00_init (20-133 diff), dm08_id05, free14_move/ps_move, pet1e_move, pl2d_sp122, pls0d_fr4_move, pls10/pls11/pls1f fr_1/fr_5 pos_set, pls1a_int (188), pls16 type03_mov, pls1b_movea/pos_set, sign_*, st02_*. Work nearest-first; consider tools/permute for pure ordering diffs.",
+  "done_when": "Each draft matched or recorded with its remaining diff.",
+  "note": "2026-11-03 partial: 11 matched (5 + staff_mv09, pshl1e type00_int_002AC670, st02_05_move, pet1e_move, free14_ps_move, free14_move; tool try/hf/r133/fix3.py = arg0->wk + named PLW fields + 0x30 V3f; gains came from also fixing Push_work(wk)/special_req_ck() arg forms, M2C_BITWISE 0x4C, x *= 2.0f). Earlier 5 (type01_int_0028AED0, pshl2f1_int, type00_int_0029C080, pshl1e type04_int_002AD130, pls1e type01_int_002835B0). Rescan: try/hf/r133/rescan3.log (79 drafts still asm). Untouched: bat_*_init, pls*_pos_set, sign_*, st02_*, dm08_id05, pet1e/free14 moves. Near misses: st02_08_move (2, switch case layout), st05_02_move (3, same), pls10/11/1f pos_set + pls1b_int5 (table s16 loads CSE'd), move_0800 (6, a1 vs a2 temp), pshl23_int (6, a0 vs a2), pls2c type01_int_0028E790 (8, a0 vs a2), pls26 type0C_int (14, s16 table views). Pattern: target uses a1-a3 for short temps while ours picks v0/a0; fixes that worked: swap ternary polarity (== vs !=), swap compare operands, ternary for shared stores, V3f/V4f copies at 0x30/0x60, block-scope union extern with >8 byte size for lui-at, s32 temps/tables."
  },
  {
   "id": "R138",

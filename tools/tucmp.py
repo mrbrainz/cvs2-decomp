@@ -59,5 +59,9 @@ try:
     diff = compare_instructions(a, b, "tu")
 except ValueError as exc:
     sys.exit(str(exc))
+import lui_check
+dr = subprocess.run(["mipsel-linux-gnu-objdump", "-dr", "-z", "--no-show-raw-insn", "-M", "no-aliases", f"--disassemble={fn}", o], capture_output=True, text=True, check=True).stdout
+lt, lc = lui_check.mismatches(open(tgt).read().splitlines(), dr.splitlines())
 print(f"{tu}/{fn}: {'MATCH' if not diff else str(sum(1 for x in diff if x[:1] in '+-')-2)+' diff lines'}")
+if lt or lc: print("LUI MISMATCH: target-only " + ",".join(f"0x{x:04X}" for x in lt) + " draft-only " + ",".join(f"0x{x:04X}" for x in lc))
 if diff and v: print("\n".join(diff[:int(os.environ.get("TUN","60"))]))
