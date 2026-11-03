@@ -8941,6 +8941,426 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pls08_move@0x00276DA0",
+   "function": "pls08_move",
+   "address": "0x00276DA0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls08",
+   "note": "R136: fixed compile-failing draft (wk param, V3f/V4f copies)",
+   "evidence": [
+    "pls08"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls12_move@0x0027C7F0",
+   "function": "pls12_move",
+   "address": "0x0027C7F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls12",
+   "note": "R136: fixed compile-failing draft (wk param, V3f/V4f copies)",
+   "evidence": [
+    "pls12"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls16_move@0x0027D3A0",
+   "function": "pls16_move",
+   "address": "0x0027D3A0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls16",
+   "note": "R136: fixed compile-failing draft (wk param, V3f/V4f copies)",
+   "evidence": [
+    "pls16"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl0e_eff_main@0x00278950",
+   "function": "pl0e_eff_main",
+   "address": "0x00278950",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "move_2788C0",
+   "note": "R136: fixed compile-failing draft (wk param, V3f/V4f copies)",
+   "evidence": [
+    "move_2788C0"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls19_move@0x0027EC20",
+   "function": "pls19_move",
+   "address": "0x0027EC20",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls19",
+   "note": "R136: fixed compile-failing draft (wk param, V3f/V4f copies)",
+   "evidence": [
+    "pls19"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls2e_move@0x002907B0",
+   "function": "pls2e_move",
+   "address": "0x002907B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls2e",
+   "note": "R136: fixed compile-failing draft (wk param, V3f/V4f copies)",
+   "evidence": [
+    "pls2e"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls24_move@0x00287540",
+   "function": "pls24_move",
+   "address": "0x00287540",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct_286EF0",
+   "note": "R136: fixed compile-failing draft (wk param, V3f/V4f copies)",
+   "evidence": [
+    "efct_286EF0"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "efct_move_001804D0@0x001804D0",
+   "function": "efct_move_001804D0",
+   "address": "0x001804D0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct_180450",
+   "note": "R136: fixed compile-failing draft (wk param, V3f/V4f copies)",
+   "evidence": [
+    "efct_180450"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls1d_move2@0x00282E30",
+   "function": "pls1d_move2",
+   "address": "0x00282E30",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls1d",
+   "note": "R136: fixed compile-failing draft (wk param, V3f/V4f copies)",
+   "evidence": [
+    "pls1d"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "efct17_move@0x00182010",
+   "function": "efct17_move",
+   "address": "0x00182010",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct17",
+   "note": "R136: V3f copy, extern u8[] decl -> function decl",
+   "evidence": [
+    "efct17"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "free17_move@0x00181F60",
+   "function": "free17_move",
+   "address": "0x00181F60",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct17",
+   "note": "R136: V3f copy, extern u8[] decl -> function decl",
+   "evidence": [
+    "efct17"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "efct1b_move@0x00182ED0",
+   "function": "efct1b_move",
+   "address": "0x00182ED0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct1b",
+   "note": "R136: V3f copy, extern u8[] decl -> function decl",
+   "evidence": [
+    "efct1b"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "free1e_move@0x00182E20",
+   "function": "free1e_move",
+   "address": "0x00182E20",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct1b",
+   "note": "R136: V3f copy, extern u8[] decl -> function decl",
+   "evidence": [
+    "efct1b"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "efct_move@0x0017A5B0",
+   "function": "efct_move",
+   "address": "0x0017A5B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct_17A270",
+   "note": "R136: V3f copy, extern u8[] decl -> function decl",
+   "evidence": [
+    "efct_17A270"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "free_move@0x0017A500",
+   "function": "free_move",
+   "address": "0x0017A500",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct_17A270",
+   "note": "R136: V3f copy, extern u8[] decl -> function decl",
+   "evidence": [
+    "efct_17A270"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "free_move_0028D090@0x0028D090",
+   "function": "free_move_0028D090",
+   "address": "0x0028D090",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct_28CEF0",
+   "note": "R136: V3f copy, extern u8[] decl -> function decl",
+   "evidence": [
+    "efct_28CEF0"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "efct_move_0028D120@0x0028D120",
+   "function": "efct_move_0028D120",
+   "address": "0x0028D120",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct_28CEF0",
+   "note": "R136: V3f copy, extern u8[] decl -> function decl",
+   "evidence": [
+    "efct_28CEF0"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "free_move_00287000@0x00287000",
+   "function": "free_move_00287000",
+   "address": "0x00287000",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct_286EF0",
+   "note": "R136: V3f copy, extern u8[] decl -> function decl",
+   "evidence": [
+    "efct_286EF0"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "efct_move_00287090@0x00287090",
+   "function": "efct_move_00287090",
+   "address": "0x00287090",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct_286EF0",
+   "note": "R136: V3f copy, extern u8[] decl -> function decl",
+   "evidence": [
+    "efct_286EF0"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "free_move_0028A6C0@0x0028A6C0",
+   "function": "free_move_0028A6C0",
+   "address": "0x0028A6C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct_28A5B0",
+   "note": "R136: V3f copy, extern u8[] decl -> function decl",
+   "evidence": [
+    "efct_28A5B0"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "efct_move_0028A750@0x0028A750",
+   "function": "efct_move_0028A750",
+   "address": "0x0028A750",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct_28A5B0",
+   "note": "R136: V3f copy, extern u8[] decl -> function decl",
+   "evidence": [
+    "efct_28A5B0"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

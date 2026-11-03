@@ -1,11 +1,12 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
 void efct_ers_001806E0();
 void efct_die_001806D0();
 
-void efct_move_001804D0();
+void efct_move_001804D0(void *arg0);
 void efct0e_set();
 void efct0e_set(PLW *wk) {
     PLW *temp_s0;
@@ -24,7 +25,20 @@ void efct0e_set(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct_180450", efct_move_001804D0);
+extern void (*efct_jmp_tbl__44[])();
+void efct_move_001804D0(void *arg0) {
+    void *temp_v1;
+
+    temp_v1 = M2C_FIELD(arg0, void **, 0x14);
+    M2C_FIELD(arg0, s8 *, 0x24) = (s8) M2C_FIELD(temp_v1, s8 *, 0x24);
+    M2C_FIELD(arg0, s8 *, 0x8B) = (s8) (M2C_FIELD(temp_v1, s8 *, 0x8B) - 1);
+    M2C_FIELD(arg0, s32 *, 0x28) = (s32) M2C_FIELD(temp_v1, s32 *, 0x28);
+    *(V4f *)((u8 *)arg0 + 0x60) = *(V4f *)((u8 *)temp_v1 + 0x60);
+    *(V3f *)((u8 *)arg0 + 0x48) = *(V3f *)((u8 *)temp_v1 + 0x48);
+    if (special_req_ck() == 0) {
+        efct_jmp_tbl__44[M2C_FIELD(arg0, s8 *, 4)](arg0);
+    }
+}
 
 void efct_char_set_001806F0(PLW *wk);
 void efct_int_00180580(PLW *wk);

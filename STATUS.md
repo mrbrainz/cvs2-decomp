@@ -455,3 +455,24 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pls12_int1 | 0x0027CC00 | matched | R135: s32 temps/tables, hand-fixed draft |
 | type01_int_00277680 | 0x00277680 | matched | R135: s32 temps/tables, hand-fixed draft |
 | pshl12_08_int | 0x002A4730 | matched | R135: s32 temps/tables, hand-fixed draft |
+| pls08_move | 0x00276DA0 | matched | R136: fixed compile-failing draft (wk param, V3f/V4f copies) |
+| pls12_move | 0x0027C7F0 | matched | R136: fixed compile-failing draft (wk param, V3f/V4f copies) |
+| pls16_move | 0x0027D3A0 | matched | R136: fixed compile-failing draft (wk param, V3f/V4f copies) |
+| pl0e_eff_main | 0x00278950 | matched | R136: fixed compile-failing draft (wk param, V3f/V4f copies) |
+| pls19_move | 0x0027EC20 | matched | R136: fixed compile-failing draft (wk param, V3f/V4f copies) |
+| pls2e_move | 0x002907B0 | matched | R136: fixed compile-failing draft (wk param, V3f/V4f copies) |
+| pls24_move | 0x00287540 | matched | R136: fixed compile-failing draft (wk param, V3f/V4f copies) |
+| efct_move_001804D0 | 0x001804D0 | matched | R136: fixed compile-failing draft (wk param, V3f/V4f copies) |
+| pls1d_move2 | 0x00282E30 | matched | R136: fixed compile-failing draft (wk param, V3f/V4f copies) |
+| efct17_move | 0x00182010 | matched | R136: V3f copy, extern u8[] decl -> function decl |
+| free17_move | 0x00181F60 | matched | R136: V3f copy, extern u8[] decl -> function decl |
+| efct1b_move | 0x00182ED0 | matched | R136: V3f copy, extern u8[] decl -> function decl |
+| free1e_move | 0x00182E20 | matched | R136: V3f copy, extern u8[] decl -> function decl |
+| efct_move | 0x0017A5B0 | matched | R136: V3f copy, extern u8[] decl -> function decl |
+| free_move | 0x0017A500 | matched | R136: V3f copy, extern u8[] decl -> function decl |
+| free_move_0028D090 | 0x0028D090 | matched | R136: V3f copy, extern u8[] decl -> function decl |
+| efct_move_0028D120 | 0x0028D120 | matched | R136: V3f copy, extern u8[] decl -> function decl |
+| free_move_00287000 | 0x00287000 | matched | R136: V3f copy, extern u8[] decl -> function decl |
+| efct_move_00287090 | 0x00287090 | matched | R136: V3f copy, extern u8[] decl -> function decl |
+| free_move_0028A6C0 | 0x0028A6C0 | matched | R136: V3f copy, extern u8[] decl -> function decl |
+| efct_move_0028A750 | 0x0028A750 | matched | R136: V3f copy, extern u8[] decl -> function decl |

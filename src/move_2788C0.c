@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
 extern void (*eff_move_tbl__57[])();
 void pl0e_eff_move();
@@ -8,7 +9,7 @@ void pl0e_eff_die();
 s32 Push_work();
 void pl0e_eff_erase();
 
-void pl0e_eff_main();
+void pl0e_eff_main(PLW *wk);
 s32 pl0e_eff_set();
 s32 pl0e_eff_set(PLW *arg0, s32 arg1, s32 arg2) {
     PLW *temp_v0;
@@ -28,7 +29,26 @@ s32 pl0e_eff_set(PLW *arg0, s32 arg1, s32 arg2) {
     return (s32) temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/move_2788C0", pl0e_eff_main);
+extern void (*eff_jmp_tbl__44_00392E60[])();
+void pl0e_eff_main(PLW *wk) {
+    s8 temp_a1;
+    void *temp_a2;
+    void *temp_a3;
+
+    temp_a2 = M2C_FIELD(wk, void **, 0x18);
+    temp_a1 = M2C_FIELD(wk, s8 *, 1);
+    temp_a3 = M2C_FIELD(temp_a2, void **, 0x3B0);
+    if (temp_a1 != M2C_FIELD(temp_a2, s8 *, 1)) {
+        Push_work(wk);
+        return;
+    }
+    M2C_FIELD(wk, s32 *, 0x28) = (s32) M2C_FIELD(temp_a2, s32 *, 0x28);
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a2 + 0x60);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a2 + 0x48);
+    if (M2C_FIELD(temp_a3, u8 *, 0x1A4) == 0) {
+        eff_jmp_tbl__44_00392E60[M2C_FIELD(wk, s8 *, 4)](wk);
+    }
+}
 
 void pl0e_eff_init();
 void pl0e_eff_init(PLW *wk) {

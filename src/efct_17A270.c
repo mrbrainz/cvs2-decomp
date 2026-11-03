@@ -1,6 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
+typedef struct { f32 a, b, c, d; } V4f;
 void free_set();
 void efct_set();
 void efct_ers();
@@ -61,7 +63,7 @@ void efct2c_set(PLW *wk) {
 }
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-extern u8 free_move[];
+void free_move(PLW *wk);
 void free_set(void *arg0) {
     void *temp_v0;
 
@@ -77,7 +79,7 @@ void free_set(void *arg0) {
 }
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-extern u8 efct_move[];
+void efct_move(PLW *wk);
 void efct_set(void *arg0) {
     void *temp_v0;
 
@@ -92,9 +94,35 @@ void efct_set(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct_17A270", free_move);
+extern void (*free_jmp_tbl__90[])();
+void free_move(PLW *wk) {
+    PLW *temp_v1;
 
-INCLUDE_ASM("asm/nonmatchings/efct_17A270", efct_move);
+    temp_v1 = wk->owner;
+    wk->unk_024 = temp_v1->unk_024;
+    wk->unk_08B = temp_v1->unk_08B - 1;
+    wk->disp_flags = temp_v1->disp_flags;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_v1 + 0x60);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_v1 + 0x48);
+    if (special_req_ck() == 0) {
+        free_jmp_tbl__90[wk->unk_004](wk);
+    }
+}
+
+extern void (*efct_jmp_tbl__97[])();
+void efct_move(PLW *wk) {
+    PLW *temp_v1;
+
+    temp_v1 = wk->owner;
+    wk->unk_024 = temp_v1->unk_024;
+    wk->unk_08B = temp_v1->unk_08B + 1;
+    wk->disp_flags = temp_v1->disp_flags;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_v1 + 0x60);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_v1 + 0x48);
+    if (special_req_ck() == 0) {
+        efct_jmp_tbl__97[wk->unk_004](wk);
+    }
+}
 
 void free_char_set(PLW *wk);
 void free_int(PLW *wk);

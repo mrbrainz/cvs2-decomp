@@ -17,7 +17,7 @@ void efct2a_set(PLW *arg0) {
 }
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-extern u8 free_move_0028D090[];
+void free_move_0028D090(PLW *wk);
 void free_set_0028CF20(void *arg0) {
     void *temp_v0;
 
@@ -51,7 +51,7 @@ s32 pls2a_set(PLW *arg0, s32 arg1, s32 arg2) {
     return (s32) temp_v0;
 }
 
-extern u8 efct_move_0028D120[];
+void efct_move_0028D120(PLW *wk);
 void efct_set_0028D020(void *arg0) {
     void *temp_v0;
 
@@ -66,9 +66,35 @@ void efct_set_0028D020(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct_28CEF0", free_move_0028D090);
+extern void (*free_jmp_tbl__60[])();
+void free_move_0028D090(PLW *wk) {
+    PLW *temp_v1;
 
-INCLUDE_ASM("asm/nonmatchings/efct_28CEF0", efct_move_0028D120);
+    temp_v1 = wk->owner;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_v1 + 0x60);
+    wk->disp_flags = temp_v1->disp_flags;
+    wk->unk_048 = temp_v1->unk_048;
+    wk->unk_04C = temp_v1->unk_04C;
+    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_v1, f32 *, 0x50);
+    if (special_req_ck() == 0) {
+        free_jmp_tbl__60[wk->unk_004](wk);
+    }
+}
+
+extern void (*efct_jmp_tbl__67[])();
+void efct_move_0028D120(PLW *wk) {
+    PLW *temp_v1;
+
+    temp_v1 = wk->owner;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_v1 + 0x60);
+    wk->disp_flags = temp_v1->disp_flags;
+    wk->unk_048 = temp_v1->unk_048;
+    wk->unk_04C = temp_v1->unk_04C;
+    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_v1, f32 *, 0x50);
+    if (special_req_ck() == 0) {
+        efct_jmp_tbl__67[wk->unk_004](wk);
+    }
+}
 
 void free_char_set_0028DC00(PLW *wk);
 void free_int_0028D1B0(PLW *wk);

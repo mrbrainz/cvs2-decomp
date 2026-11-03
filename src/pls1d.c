@@ -204,7 +204,39 @@ void pls1d_mov1(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1d", pls1d_move2);
+extern void (*pls1d_jmp_tbl2__131[])();
+void pls1d_move2(PLW *wk);
+void pls1d_move2(PLW *wk) {
+    PLW *temp_a2;
+    PLW *temp_s0;
+    s8 temp_a1;
+    s32 temp_a1_2;
+
+    temp_s0 = wk->owner;
+    temp_a1 = wk->unk_001;
+    temp_a2 = temp_s0->opp;
+    if (temp_a1 != temp_s0->unk_001) {
+        Push_work(wk);
+        return;
+    }
+    wk->disp_flags = temp_s0->disp_flags;
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_s0 + 0x48);
+    temp_a1_2 = temp_s0->unk_024;
+    wk->unk_024 = temp_a1_2;
+    wk->unk_08B = -1;
+    if ((u8) temp_a2->unk_1A3[1] == 0) {
+        pls1d_jmp_tbl2__131[wk->unk_004](wk);
+    }
+    if (wk->frm_03 != 0) {
+        if (!(temp_s0->alpha < 0.7f)) {
+            wk->alpha = 0.7f;
+            return;
+        }
+        *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
+        return;
+    }
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
+}
 
 void pls1d_int2();
 void pls1d_int2(PLW *wk) {

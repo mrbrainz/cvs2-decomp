@@ -43,7 +43,7 @@ void pls2e_set(PLW *arg0, s32 arg1) {
     }
 }
 
-void pls2e_move();
+void pls2e_move(PLW *wk);
 void free_set_002904D0(s32 arg0, s32 arg1) {
     PLW *temp_v0;
 
@@ -141,7 +141,31 @@ void pls2e_fr4_mov(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2e", pls2e_move);
+extern void (*pls2e_mvjmp_tbl__87[])();
+void pls2e_move(PLW *wk) {
+    s8 temp_a1;
+    s32 temp_a1_2;
+    void *temp_a2;
+    void *temp_a3;
+
+    temp_a2 = M2C_FIELD(wk, void **, 0x18);
+    temp_a1 = M2C_FIELD(wk, s8 *, 1);
+    temp_a3 = M2C_FIELD(temp_a2, void **, 0x3B0);
+    if (temp_a1 != M2C_FIELD(temp_a2, s8 *, 1)) {
+        Push_work();
+        return;
+    }
+    wk->disp_flags = (s32) ((PLW *)temp_a2)->disp_flags;
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a2 + 0x48);
+    temp_a1_2 = wk->unk_020;
+    if ((temp_a1_2 != 5) || (temp_a1_2 != 6)) {
+        wk->disp_flags = wk->disp_flags | 0x20;
+        M2C_FIELD(wk, f32 *, 0x60) = (f32) M2C_FIELD(temp_a2, f32 *, 0x60);
+    }
+    if (M2C_FIELD(temp_a3, u8 *, 0x1A4) == 0) {
+        pls2e_mvjmp_tbl__87[wk->unk_020](wk);
+    }
+}
 
 void pls2e_move00(PLW *wk) {
     pls2e_jmp_tbl__100[wk->unk_004]();
