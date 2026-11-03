@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
 extern void (*type00_mov_tbl__68[])();
 void type00_mov();
 void pls02_ers();
@@ -32,7 +33,45 @@ void type00_move(PLW *wk) {
     pls02_jmp_tbl__53[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls02", type00_int);
+M2C_UNK ef_char_set(PLW *, u8 *, M2C_UNK);
+s32 fptosi(f32);
+void type00_int(PLW *wk);
+void type00_int(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    temp_v1 = temp_s0->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0);
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->unk_002 = 1;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    if (wk->dir != 0) {
+        wk->pos_x = wk->pos_x - fptosi(128.0f * wk->unk_048);
+    } else {
+        wk->pos_x = wk->pos_x + fptosi(128.0f * wk->unk_048);
+    }
+        wk->pos_y = wk->pos_y + fptosi(64.0f * wk->unk_04C);
+    wk->vel_x = -0x70000;
+    wk->acc_x = 0x1000;
+    wk->vel_y = 0x30000;
+    wk->acc_y = -0x5000;
+    if (wk->dir != 0) {
+        wk->vel_x = -wk->vel_x;
+        wk->acc_x = -wk->acc_x;
+    }
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
+}
 
 void type00_mov(PLW *wk) {
     type00_mov_tbl__68[wk->unk_005]();
@@ -54,7 +93,6 @@ void ty00_m00(PLW *wk) {
     }
 }
 
-M2C_UNK ef_char_set(PLW *, u8 *, M2C_UNK);
 void ty00_m01();
 void ty00_m01(PLW *wk) {
     PLW *temp_s0;

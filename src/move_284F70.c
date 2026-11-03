@@ -60,7 +60,28 @@ void type_0000_00285130(PLW *wk) {
     type_0000_jp__63[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/move_284F70", move_0000_00285150);
+s32 fptosi(f32);
+s32 fptosi(f32);
+void move_0000_00285150(PLW *wk);
+void move_0000_00285150(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    wk->unk_005 += 1;
+    wk->dir = temp_s0->dir;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    if (wk->dir != 0) {
+        wk->pos_x = wk->pos_x - fptosi(-70.0f * temp_s0->unk_048);
+    } else {
+        wk->pos_x = wk->pos_x + fptosi(-70.0f * temp_s0->unk_048);
+    }
+    wk->pos_y = wk->pos_y + fptosi(87.0f * temp_s0->unk_04C);
+    wk->vel_x = 0x10000;
+    wk->acc_x = 0;
+    wk->vel_y = 0x10000;
+    wk->acc_y = -0x4000;
+    ef_char_set(wk, M2C_FIELD(wk, u8 **, 0xBC), 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/move_284F70", move_0001_00285240);
 
@@ -70,7 +91,26 @@ void type_1000(PLW *wk) {
     type_1000_jp__86[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/move_284F70", move_1000);
+void move_1000(PLW *wk);
+void move_1000(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    wk->unk_005 += 1;
+    wk->dir = temp_s0->dir;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    if (wk->dir != 0) {
+        wk->pos_x = wk->pos_x - fptosi(70.0f * temp_s0->unk_048);
+    } else {
+        wk->pos_x = wk->pos_x + fptosi(70.0f * temp_s0->unk_048);
+    }
+    wk->pos_y = wk->pos_y + fptosi(87.0f * temp_s0->unk_04C);
+    wk->vel_x = -0x10000;
+    wk->acc_x = 0;
+    wk->vel_y = 0x10000;
+    wk->acc_y = -0x4000;
+    ef_char_set(wk, M2C_FIELD(wk, u8 **, 0xBC), 1);
+}
 
 extern void (*type_2000_jp__98[])();
 void type_2000();
@@ -78,7 +118,6 @@ void type_2000(PLW *wk) {
     type_2000_jp__98[wk->unk_005]();
 }
 
-s32 fptosi(f32);
 extern s16 scroll_work[];
 void move_2000();
 void move_2000(PLW *wk) {
@@ -144,7 +183,6 @@ void type_4000(PLW *wk) {
     type_4000_jp__153[wk->unk_005]();
 }
 
-s32 fptosi(f32);
 void move_4000();
 void move_4000(PLW *wk) {
     PLW *temp_v1;

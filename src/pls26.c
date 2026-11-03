@@ -345,7 +345,29 @@ void type06_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls26", type06_int);
 
-INCLUDE_ASM("asm/nonmatchings/pls26", type06_mov);
+void type06_mov(PLW *wk);
+void type06_mov(PLW *wk) {
+    PLW *temp_s0;
+    u16 temp_a0;
+
+    temp_s0 = wk->owner;
+    ef_char_move();
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->unk_027 = 1;
+    wk->unk_024 = temp_s0->unk_024;
+    wk->unk_08B = -1;
+    if (wk->dir != 0) {
+        wk->pos_x = wk->pos_x - fptosi(9.0f * wk->unk_048);
+    } else {
+        wk->pos_x = wk->pos_x + fptosi(9.0f * wk->unk_048);
+    }
+        wk->pos_y = wk->pos_y + fptosi(38.0f * wk->unk_04C);
+    wk->unk_002 = temp_s0->frm_02;
+    if ((temp_s0->unk_157 == 0) || ((temp_a0 = (u16) temp_s0->unk_200, (temp_a0 != 3)) && (temp_a0 != 8))) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+    }
+}
 
 extern void (*pls26_ty07_tbl__227[])();
 void type07_move();

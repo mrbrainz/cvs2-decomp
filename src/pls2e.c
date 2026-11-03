@@ -315,7 +315,45 @@ void pls2e_mov11(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2e", pls2e_int2);
+void pls2e_int2(PLW *wk);
+void pls2e_int2(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_s2;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_054 = 0;
+    wk->unk_058 = 0;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    temp_v1 = temp_s0->cd->anim;
+    temp_s2 = &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)];
+    if (Rnd() & 1) {
+        ef_char_set(wk, temp_s2, 0xD);
+    } else {
+        ef_char_set(wk, temp_s2, 0x11);
+    }
+    wk->vel_x = 0x46;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x20;
+    wk->unk_0A8[0] = 0x20;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    if (wk->dir != 0) {
+        wk->pos_x = wk->pos_x - fptosi(32.0f * temp_s0->unk_048);
+    } else {
+        wk->pos_x = wk->pos_x + fptosi(32.0f * temp_s0->unk_048);
+    }
+        wk->timer = 0xB0;
+    wk->unk_024 = 3;
+}
 
 extern void (*pls2e_mjmp_tbl2__216[])();
 void pls2e_mov2();
@@ -374,7 +412,39 @@ void pls2e_mov22(PLW *wk) {
     ef_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2e", pls2e_int3);
+void pls2e_int3(PLW *wk);
+void pls2e_int3(PLW *wk) {
+    PLW *temp_s0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_054 = 0;
+    wk->unk_058 = 0;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    temp_v1 = temp_s0->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x2F);
+    wk->vel_x = 0x46;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x20;
+    wk->unk_0A8[0] = 0x20;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    if (wk->dir != 0) {
+        wk->pos_x = wk->pos_x - fptosi(32.0f * temp_s0->unk_048);
+    } else {
+        wk->pos_x = wk->pos_x + fptosi(32.0f * temp_s0->unk_048);
+    }
+        wk->timer = 0xB0;
+    wk->unk_024 = 3;
+}
 
 extern void (*pls2e_mjmp_tbl0__261[])();
 void pls2e_mov3();
