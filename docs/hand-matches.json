@@ -8661,6 +8661,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "ScrollInit@0x002C0D00",
+   "function": "ScrollInit",
+   "address": "0x002C0D00",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "scr",
+   "note": "R140: union struct-view of scroll_work (lui-at)",
+   "evidence": [
+    "scr"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
