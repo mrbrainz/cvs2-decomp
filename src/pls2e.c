@@ -376,7 +376,30 @@ void pls2e_mov5(PLW *wk) {
     pls2e_mjmp_tbl5__330[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2e", pls2e_mov50);
+typedef struct { f32 x, y, z; } V3f;
+void pls2e_mov50(PLW *wk);
+void pls2e_mov50(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if (screen_lr_ck(wk) == 0) {
+        wk->unk_004 = wk->unk_004 + 1;
+        goto block_6;
+    }
+    if (((temp_s0->unk_004 != 1) && (temp_s0->unk_005 != 1)) || ((s8) wk->frm_flags < 0)) {
+        wk->unk_004 = wk->unk_004 + 1;
+block_6:;
+    }
+    ef_char_move(wk);
+    if (wk->frm_03 == 1) {
+        *(s32 *)&wk->alpha = 0x3F000000;
+    } else {
+        *(s32 *)&wk->alpha = 0x3F400000;
+    }
+    if (wk->frm_03 != 2) {
+        *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2e", pls2e_int6);
 

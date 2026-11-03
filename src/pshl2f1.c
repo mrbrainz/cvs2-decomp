@@ -232,7 +232,20 @@ s32 pshl2f1_exp1_pull(PLW *arg0) {
     return CpSnd_cw_vo_Req(arg0, 0x51);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f2_move);
+extern void (*pshl2f2_jmp_tbl__196[])();
+void pshl2f2_move(PLW *wk);
+void pshl2f2_move(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->owner;
+    if (M2C_FIELD(Sys, s16 *, 0x11C) == -1) {
+        temp_a1->shell = 0;
+        temp_a1->unk_1D6 -= 1;
+        Push_hitck(wk);
+        return;
+    }
+    pshl2f2_jmp_tbl__196[wk->unk_004](wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f2_int);
 

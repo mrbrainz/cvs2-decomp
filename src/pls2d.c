@@ -154,7 +154,21 @@ void pls2d_fr4_mov(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_mov);
+typedef struct { f32 x, y, z; } V3f;
+void pls2d_mov(PLW *wk);
+void pls2d_mov(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->owner;
+    if (temp_a1->frame->unk_0B[1] == 0) {
+        wk->unk_002 = 0;
+        return;
+    }
+    wk->unk_002 = 1;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a1->pos_fx_x;
+    wk->dir = temp_a1->dir;
+    ef_char_move();
+}
 
 void pls2d_die(PLW *wk) {
     wk->unk_004 += 1;

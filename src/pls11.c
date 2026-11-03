@@ -129,9 +129,52 @@ INCLUDE_ASM("asm/nonmatchings/pls11", pls11_move);
 
 INCLUDE_ASM("asm/nonmatchings/pls11", pls11_fr_1_move);
 
-INCLUDE_ASM("asm/nonmatchings/pls11", pls11_fr_2_move);
+typedef struct { f32 a, b, c, d; } V4f;
+extern void (*pls11_fr_2_jmp_tbl__110[])();
+void pls11_fr_2_move(PLW *wk);
+void pls11_fr_2_move(PLW *wk) {
+    PLW *temp_s0;
+    PLW *temp_s1;
 
-INCLUDE_ASM("asm/nonmatchings/pls11", pls11_fr_3_move);
+    temp_s0 = wk->owner;
+    temp_s1 = temp_s0->opp;
+    if (wk->unk_001 != temp_s0->unk_001) {
+        Push_work();
+        return;
+    }
+    pls11_prio_set(wk);
+    wk->disp_flags = temp_s0->disp_flags;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
+    wk->unk_048 = 2.0f * temp_s0->unk_048;
+    wk->unk_04C = 2.0f * temp_s0->unk_04C;
+    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_s0, f32 *, 0x50);
+    if ((u8) temp_s1->unk_1A3[1] == 0) {
+        pls11_fr_2_jmp_tbl__110[wk->unk_004](wk);
+    }
+}
+
+extern void (*pls11_fr_3_jmp_tbl__121[])();
+void pls11_fr_3_move(PLW *wk);
+void pls11_fr_3_move(PLW *wk) {
+    PLW *temp_s0;
+    PLW *temp_s1;
+
+    temp_s0 = wk->owner;
+    temp_s1 = temp_s0->opp;
+    if (wk->unk_001 != temp_s0->unk_001) {
+        Push_work();
+        return;
+    }
+    pls11_prio_set(wk);
+    wk->disp_flags = temp_s0->disp_flags;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_s0 + 0x60);
+    wk->unk_048 = 2.0f * temp_s0->unk_048;
+    wk->unk_04C = 2.0f * temp_s0->unk_04C;
+    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_s0, f32 *, 0x50);
+    if ((u8) temp_s1->unk_1A3[1] == 0) {
+        pls11_fr_3_jmp_tbl__121[wk->unk_004](wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls11", yami_kasu11_move);
 

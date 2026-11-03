@@ -11,6 +11,7 @@ typedef s64 M2C_UNK64;
 void pls1b_mov7_01();
 void pls1b_die();
 #include "m2c.h"
+void s_daimon_char_set(PLW *wk);
 s32 Push_work();
 void pls1b_ers();
 
@@ -384,7 +385,16 @@ INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_mov7_sub);
 
 INCLUDE_ASM("asm/nonmatchings/pls1b", daimon_char_set);
 
-INCLUDE_ASM("asm/nonmatchings/pls1b", s_daimon_char_set);
+extern u8 s_daimon_tbl__399[];
+void s_daimon_char_set(PLW *wk) {
+    u8 *temp_a1;
+    u8 *p;
+
+    temp_a1 = wk->owner->cd->anim;
+    p = &temp_a1[M2C_FIELD(temp_a1, s32 *, 0xC)];
+    wk->step = *(s8 *)(s_daimon_tbl__399 + wk->unk_020 * 0xC + (u8)wk->unk_021 * 4);
+    ef_char_set(wk, p, (s32)wk->step);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls1b", daimon_rl_set);
 

@@ -188,3 +188,12 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | em2c_special_ck | 0x00257470 | matched | switch-table migration; explicit case labels for every table slot |
 | pl2c_win3 | 0x002554E0 | matched | switch-table migration; explicit case labels for every table slot |
 | pshl0d_00_die0 | 0x002A0C10 | matched | switch-table migration; explicit case labels for every table slot |
+| type03_mov_00283B90 | 0x00283B90 | matched | R131: f32 triple/quad struct copy (V3f/V4f) or arg/reg fix |
+| pls2d_mov | 0x0028FF70 | matched | R131: f32 triple/quad struct copy (V3f/V4f) or arg/reg fix |
+| pshl2f2_move | 0x002BCEC0 | matched | R131: f32 triple/quad struct copy (V3f/V4f) or arg/reg fix |
+| s_daimon_char_set | 0x002820A0 | matched | R131: f32 triple/quad struct copy (V3f/V4f) or arg/reg fix |
+| pls11_fr_2_move | 0x0027BA00 | matched | R131: f32 triple/quad struct copy (V3f/V4f) or arg/reg fix |
+| pls11_fr_3_move | 0x0027BAE0 | matched | R131: f32 triple/quad struct copy (V3f/V4f) or arg/reg fix |
+| pls2e_mov50 | 0x00291740 | matched | R131: f32 triple/quad struct copy (V3f/V4f) or arg/reg fix |
+| pshl0e_001_die0 | 0x002A20B0 | matched | R131: f32 triple/quad struct copy (V3f/V4f) or arg/reg fix |
+| type05_die | 0x00286B00 | matched | R131: f32 triple/quad struct copy (V3f/V4f) or arg/reg fix |

@@ -111,7 +111,20 @@ INCLUDE_ASM("asm/nonmatchings/pls1e", type03_move_00283A10);
 
 INCLUDE_ASM("asm/nonmatchings/pls1e", type03_int_00283A90);
 
-INCLUDE_ASM("asm/nonmatchings/pls1e", type03_mov_00283B90);
+typedef struct { f32 x, y, z; } V3f;
+void type03_mov_00283B90(PLW *wk);
+void type03_mov_00283B90(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    if ((temp_s0->frm_03 == 0) || ((u8) temp_s0->unk_190[2] != 0)) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+        return;
+    }
+    ef_char_move();
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+}
 
 extern void (*type04_jmp_tbl__173[])();
 void type04_move_00283C10(PLW *wk);

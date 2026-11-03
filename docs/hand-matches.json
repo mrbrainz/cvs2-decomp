@@ -3601,6 +3601,186 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "type03_mov_00283B90@0x00283B90",
+   "function": "type03_mov_00283B90",
+   "address": "0x00283B90",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls1e",
+   "note": "R131: f32 triple/quad struct copy (V3f/V4f) or arg/reg fix",
+   "evidence": [
+    "pls1e"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls2d_mov@0x0028FF70",
+   "function": "pls2d_mov",
+   "address": "0x0028FF70",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls2d",
+   "note": "R131: f32 triple/quad struct copy (V3f/V4f) or arg/reg fix",
+   "evidence": [
+    "pls2d"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl2f2_move@0x002BCEC0",
+   "function": "pshl2f2_move",
+   "address": "0x002BCEC0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl2f1",
+   "note": "R131: f32 triple/quad struct copy (V3f/V4f) or arg/reg fix",
+   "evidence": [
+    "pshl2f1"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "s_daimon_char_set@0x002820A0",
+   "function": "s_daimon_char_set",
+   "address": "0x002820A0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls1b",
+   "note": "R131: f32 triple/quad struct copy (V3f/V4f) or arg/reg fix",
+   "evidence": [
+    "pls1b"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls11_fr_2_move@0x0027BA00",
+   "function": "pls11_fr_2_move",
+   "address": "0x0027BA00",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls11",
+   "note": "R131: f32 triple/quad struct copy (V3f/V4f) or arg/reg fix",
+   "evidence": [
+    "pls11"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls11_fr_3_move@0x0027BAE0",
+   "function": "pls11_fr_3_move",
+   "address": "0x0027BAE0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls11",
+   "note": "R131: f32 triple/quad struct copy (V3f/V4f) or arg/reg fix",
+   "evidence": [
+    "pls11"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls2e_mov50@0x00291740",
+   "function": "pls2e_mov50",
+   "address": "0x00291740",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls2e",
+   "note": "R131: f32 triple/quad struct copy (V3f/V4f) or arg/reg fix",
+   "evidence": [
+    "pls2e"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl0e_001_die0@0x002A20B0",
+   "function": "pshl0e_001_die0",
+   "address": "0x002A20B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl0e_2A17F0",
+   "note": "R131: f32 triple/quad struct copy (V3f/V4f) or arg/reg fix",
+   "evidence": [
+    "pshl0e_2A17F0"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type05_die@0x00286B00",
+   "function": "type05_die",
+   "address": "0x00286B00",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls22",
+   "note": "R131: f32 triple/quad struct copy (V3f/V4f) or arg/reg fix",
+   "evidence": [
+    "pls22"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
