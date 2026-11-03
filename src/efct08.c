@@ -149,10 +149,49 @@ void mask_remove_ck(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/efct08", mask_move);
 
-INCLUDE_ASM("asm/nonmatchings/efct08", mask_int);
+void mask_mov();
+void mask_char_set2();
+void mask_char_set2();
+s32 fptosi(f32);
+void mask_int(PLW *wk);
+void mask_int(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    temp_s0->unk_3C0[1] = 0;
+    wk->cd = temp_s0->cd;
+    mask_char_set2(wk, 0);
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    if (wk->dir != 0) {
+        wk->pos_x = wk->pos_x + fptosi(10.0f * wk->unk_048);
+    } else {
+        wk->pos_x = wk->pos_x - fptosi(10.0f * wk->unk_048);
+    }
+    wk->pos_y = wk->pos_y + fptosi(85.0f * wk->unk_04C);
+    wk->vel_x = 0x10000;
+    wk->acc_x = 0;
+    wk->vel_y = 0x40000;
+    wk->acc_y = -0x2000;
+    if (temp_s0->pos_x > 0) {
+        wk->vel_x = -wk->vel_x;
+        wk->acc_x = -wk->acc_x;
+    }
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->timer = 0xB4;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
+    mask_mov(wk, 0x20, 0x10, 0xB4);
+}
 
 extern void (*mask_mov_jmp__150[2])();
-void mask_mov();
 void mask_mov(PLW *wk) {
     PLW *temp_s0;
 
@@ -168,7 +207,6 @@ void mask_mov(PLW *wk) {
     }
 }
 
-void mask_char_set2();
 void mask_mv0();
 void mask_mv0(PLW *wk) {
     PLW *temp_s0;
@@ -186,7 +224,6 @@ void mask_mv0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/efct08", mask_mv1);
 
-void mask_char_set2();
 void mask_char_set2(PLW *arg0, s32 arg1) {
     u8 *temp_v1;
 
@@ -281,10 +318,49 @@ void nail_remove_ck(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/efct08", nail_move);
 
-INCLUDE_ASM("asm/nonmatchings/efct08", nail_int);
+void nail_mov();
+void nail_char_set2();
+void nail_char_set2();
+void nail_int(PLW *wk);
+void nail_int(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    temp_s0->unk_3C0[0] = 0;
+    temp_s0->unk_196[0] = 0;
+    wk->cd = temp_s0->cd;
+    nail_char_set2(wk, 2);
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    if (wk->dir != 0) {
+        wk->pos_x = wk->pos_x + fptosi(10.0f * wk->unk_048);
+    } else {
+        wk->pos_x = wk->pos_x - fptosi(10.0f * wk->unk_048);
+    }
+    wk->pos_y = wk->pos_y + fptosi(85.0f * wk->unk_04C);
+    wk->vel_x = 0x10000;
+    wk->acc_x = 0;
+    wk->vel_y = 0x40000;
+    wk->acc_y = -0x2000;
+    if (temp_s0->pos_x > 0) {
+        wk->vel_x = -wk->vel_x;
+        wk->acc_x = -wk->acc_x;
+    }
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->timer = 0xB4;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
+    nail_mov(wk, 0x20, 0x10, 0xB4);
+}
 
 extern void (*nail_mov_jmp__264[2])();
-void nail_mov();
 void nail_mov(PLW *wk) {
     PLW *temp_s0;
 
@@ -300,7 +376,6 @@ void nail_mov(PLW *wk) {
     }
 }
 
-void nail_char_set2();
 void nail_mv0();
 void nail_mv0(PLW *wk) {
     PLW *temp_s0;
@@ -318,7 +393,6 @@ void nail_mv0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/efct08", nail_mv1);
 
-void nail_char_set2();
 void nail_char_set2(PLW *arg0, s32 arg1) {
     u8 *temp_v1;
 

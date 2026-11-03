@@ -447,7 +447,21 @@ INCLUDE_ASM("asm/nonmatchings/pls29", type0a_move_0028CCE0);
 
 INCLUDE_ASM("asm/nonmatchings/pls29", type0a_int_0028CD60);
 
-INCLUDE_ASM("asm/nonmatchings/pls29", type0a_mov_0028CDF0);
+void type0a_mov_0028CDF0(PLW *wk);
+void type0a_mov_0028CDF0(PLW *wk) {
+    PLW *temp_a2;
+    u8 temp_a1;
+
+    temp_a2 = wk->owner;
+    if (((s8) wk->frm_flags < 0) || ((u8) temp_a2->unk_190[2] != 0) || (temp_a2->unk_004 != 1) || (temp_a2->unk_005 != 0) || (temp_a2->unk_006 != 8)) {
+        Push_work(wk);
+        return;
+    }
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a2->pos_fx_x;
+    if ((temp_a2->unk_14E == 0) && ((temp_a1 = (u8) wk->unk_021, (temp_a1 == 2)) || (temp_a2->hitstop == 0))) {
+        ef_char_move(wk);
+    }
+}
 
 void pls29_die(PLW *wk) {
     wk->unk_004 += 1;

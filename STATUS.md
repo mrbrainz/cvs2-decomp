@@ -409,3 +409,8 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | type00_int | 0x00275B90 | matched | R131: f32 struct copy (V3f/V4f) |
 | type04_int_00283C80 | 0x00283C80 | matched | R131: f32 struct copy (V3f/V4f) |
 | type06_mov | 0x00288D60 | matched | R131: f32 struct copy (V3f/V4f) |
+| mask_int | 0x0017BD40 | matched | R131: f32 struct copy (V3f/V4f) |
+| nail_int | 0x0017C580 | matched | R131: f32 struct copy (V3f/V4f) |
+| efct0b_int2 | 0x0017D390 | matched | R131: f32 struct copy (V3f/V4f) |
+| pls1b_move2 | 0x00281100 | matched | R131: f32 struct copy (V3f/V4f) |
+| type0a_mov_0028CDF0 | 0x0028CDF0 | matched | R131: f32 struct copy (V3f/V4f) |

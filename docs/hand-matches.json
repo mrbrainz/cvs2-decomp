@@ -8021,6 +8021,106 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "mask_int@0x0017BD40",
+   "function": "mask_int",
+   "address": "0x0017BD40",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct08",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "efct08"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "nail_int@0x0017C580",
+   "function": "nail_int",
+   "address": "0x0017C580",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct08",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "efct08"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "efct0b_int2@0x0017D390",
+   "function": "efct0b_int2",
+   "address": "0x0017D390",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct0b",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "efct0b"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls1b_move2@0x00281100",
+   "function": "pls1b_move2",
+   "address": "0x00281100",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls1b",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pls1b"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type0a_mov_0028CDF0@0x0028CDF0",
+   "function": "type0a_mov_0028CDF0",
+   "address": "0x0028CDF0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls29",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pls29"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

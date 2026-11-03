@@ -115,6 +115,41 @@ void efct0b_set2(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/efct0b", efct0b_move2);
 
-INCLUDE_ASM("asm/nonmatchings/efct0b", efct0b_int2);
+s32 fptosi(f32);
+void efct0b_int2(PLW *wk);
+void efct0b_int2(PLW *wk) {
+    PLW *temp_s0;
+    s32 temp_a0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    temp_v1 = temp_s0->cd->anim;
+    ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 0x11);
+    wk->dir = temp_s0->dir;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+    if (wk->dir != 0) {
+        wk->pos_x = wk->pos_x + fptosi(59.0f * wk->unk_048);
+    } else {
+        wk->pos_x = wk->pos_x - fptosi(59.0f * wk->unk_048);
+    }
+    wk->pos_y = wk->pos_y + fptosi(99.0f * wk->unk_04C);
+    M2C_FIELD(wk, s16 *, 0x46) = (s16) (M2C_FIELD(wk, s16 *, 0x46) - 4);
+    wk->vel_y = 0x20000;
+    wk->acc_y = -0x1000;
+    temp_a0 = temp_s0->pos_fx_x - wk->pos_fx_x;
+    wk->vel_x = temp_a0 / 64;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    wk->unk_026 = 4;
+    wk->unk_027 = 5;
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct0b", efct0b_mov2);
