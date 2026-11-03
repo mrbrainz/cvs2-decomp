@@ -391,3 +391,4 @@ Append new handoffs here using CONTEXT.md. Periodically move older entries into 
 - 2026-11-03 (Match: R129 compiler guard; Claude Sonnet 5.5): tools/mwcc_guard.py (pre-check, stuck-wibo guard, bounded group kill) wired into cmpfn and tucmp. Released: none held.
 - 2026-11-03 (Match: R116 apply rejection reasons; Claude Sonnet 5.5): automatch apply and ladder integration now name why each draft was rejected. Released: none held.
 - 2026-11-03 (Match: R113 historical committed label; Claude Sonnet 5.5): dashboard shows earlier-commit C as Committed and uncommitted C separately. Verified via adapter on real repo, not in browser. Released: none held.
+- 2026-11-03 (Match: R79 retry; Claude Sonnet 5.5): hand tucmp spelling sweep on restore_groove_work2, read012, CS_PauseMove040; no matches, no src change. Ticket stays Backlog with notes. Released: none held.
