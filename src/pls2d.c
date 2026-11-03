@@ -1,6 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef struct { f32 x, y, z; } V3f;
+typedef struct { f32 a, b, c, d; } V4f;
 void pls2d_fr5_mov();
 extern void (*pls2d_fr2_mov_jmp_tbl__158[])();
 void pls2d_fr2_mov();
@@ -154,7 +156,6 @@ void pls2d_fr4_mov(PLW *wk) {
     }
 }
 
-typedef struct { f32 x, y, z; } V3f;
 void pls2d_mov(PLW *wk);
 void pls2d_mov(PLW *wk) {
     PLW *temp_a1;
@@ -220,7 +221,27 @@ void pls2d_fr5_mov(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr6_move);
+extern void (*pls2d_fr6_jmp_tbl__242[])();
+void pls2d_fr6_move(PLW *wk);
+void pls2d_fr6_move(PLW *wk) {
+    PLW *temp_a2;
+    PLW *temp_a3;
+    s8 temp_a1;
+
+    temp_a2 = wk->owner;
+    temp_a1 = wk->unk_001;
+    temp_a3 = temp_a2->opp;
+    if (temp_a1 != temp_a2->unk_001) {
+        Push_work(wk);
+        return;
+    }
+    wk->unk_024 = temp_a2->unk_024;
+    wk->unk_08B = temp_a2->unk_08B - 1;
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a2 + 0x48);
+    if ((u8) temp_a3->unk_1A3[1] == 0) {
+        pls2d_fr6_jmp_tbl__242[wk->unk_004](wk, temp_a1, temp_a2, temp_a3);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_fr6_int);
 

@@ -4241,6 +4241,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pls2d_fr6_move@0x002901F0",
+   "function": "pls2d_fr6_move",
+   "address": "0x002901F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls2d",
+   "note": "R131: f32 struct copy (V3f/V4f)",
+   "evidence": [
+    "pls2d"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
