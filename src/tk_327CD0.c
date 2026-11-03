@@ -2,19 +2,28 @@
 #include "plw.h"
 #include "m2c.h"
 void nwSetMax_ProgressBar();
-extern s32 progress_bar_ptr;
+extern f32 progress_bar_ptr;
 void nwErase_ProgressBar();
 
 INCLUDE_ASM("asm/nonmatchings/tk_327CD0", nwInit_ProgressBar);
 
-INCLUDE_ASM("asm/nonmatchings/tk_327CD0", nwAdd_ProgressBar);
+extern f32 progress_rate;
+void nwAdd_ProgressBar(void);
+void nwAdd_ProgressBar(void) {
+    if (progress_bar_ptr <= 200.0f) {
+        progress_bar_ptr += progress_rate;
+        if (!(progress_bar_ptr < 100.0f)) {
+            progress_bar_ptr = 100.0f;
+        }
+    }
+}
 
 void nwSetMax_ProgressBar(void) {
-    progress_bar_ptr = 0x42C80000;
+    progress_bar_ptr = 100.0f;
 }
 
 void nwErase_ProgressBar(void) {
-    progress_bar_ptr = 0x437F0000;
+    progress_bar_ptr = 255.0f;
 }
 
 INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_bar_mv);

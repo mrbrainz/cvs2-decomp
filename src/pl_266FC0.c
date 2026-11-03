@@ -24,6 +24,7 @@ void pl_mv020();
 void pl_dm23();
 void pl_com_clr();
 #include "m2c.h"
+void pl_jump_set(PLW *arg0);
 void pl_mv023(PLW *arg0);
 void pl_mv021(PLW *arg0);
 void pl_mv013(PLW *arg0);
@@ -3982,7 +3983,47 @@ s32 pl_jump_ck(PLW *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_jump_set);
+void pl_jump_set(PLW *arg0) {
+    s16 var_v0;
+    s8 temp_v1_2;
+    u16 temp_v1;
+
+    arg0->unk_004 = 1;
+    arg0->unk_005 = 0;
+    arg0->unk_006 = 3;
+    arg0->unk_1B7 = 0;
+    arg0->unk_190[0] = 8;
+    arg0->atck_btn = 0;
+    arg0->unk_153 = 0;
+    arg0->unk_194 = 0;
+    arg0->unk_1DE[1] = 0;
+    if (arg0->unk_159 == 1) {
+        arg0->step = 9;
+    } else {
+        arg0->step = 0;
+    }
+    pl_com_clr((PLW *)&arg0->unk_258[0x10]);
+    temp_v1 = arg0->lever2;
+    if (temp_v1 & 4) {
+        arg0->unk_022 = 1;
+    } else if (temp_v1 & 8) {
+        arg0->unk_022 = -1;
+    } else {
+        arg0->unk_022 = 0;
+    }
+    if (arg0->unk_1EE[0] == 1) {
+        arg0->wait_timer = 6;
+    } else {
+        s8 v = arg0->unk_001;
+        if (v == 4 || v == 6 || v == 0x18) {
+            arg0->wait_timer = 5;
+        } else {
+            arg0->wait_timer = 2;
+        }
+    }
+    pl_char_set(arg0, 0, 0x10);
+    pl_jump_rate(arg0);
+}
 
 void pl_jump_rate(PLW *wk) {
     s8 temp_a1;

@@ -3141,6 +3141,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl_jump_set@0x002708E0",
+   "function": "pl_jump_set",
+   "address": "0x002708E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl_266FC0",
+   "note": "void; wait_timer stored per branch",
+   "evidence": [
+    "pl_266FC0"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl_at_mv_x@0x00298F30",
+   "function": "pl_at_mv_x",
+   "address": "0x00298F30",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl_2960A0",
+   "note": "s32 return, s32 temp with (s8) casts, compound assign",
+   "evidence": [
+    "pl_2960A0"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "nwAdd_ProgressBar@0x00327DA0",
+   "function": "nwAdd_ProgressBar",
+   "address": "0x00327DA0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "tk_327CD0",
+   "note": "progress_bar_ptr now f32",
+   "evidence": [
+    "tk_327CD0"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
