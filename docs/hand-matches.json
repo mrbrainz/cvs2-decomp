@@ -8501,6 +8501,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl1a_spc5@0x0021FD50",
+   "function": "pl1a_spc5",
+   "address": "0x0021FD50",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl1a",
+   "note": "Haiku pilot via match_daemon (claude-haiku)",
+   "evidence": [
+    "pl1a"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "daemon tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl29_sp64@0x0024E4D0",
+   "function": "pl29_sp64",
+   "address": "0x0024E4D0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl29",
+   "note": "Haiku pilot via match_daemon (claude-haiku)",
+   "evidence": [
+    "pl29"
+   ],
+   "date": "2026-11-03",
+   "commit": null,
+   "usage": null,
+   "verification": "daemon tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
