@@ -2419,5 +2419,25 @@
   "description": "R132 rs_sel_main matched once a block-scope `extern <struct> G;` struct view made MWCC emit `lui at` + lo(at) per access (target) instead of one shared base register. 301 game INCLUDE_ASM functions have >=2 `lui $at, %hi(` in their asm; 272 have a draft (list try/hf/lui_at_cands.txt). Score all with tools/tucmp.py (try/hf/lui/score.sh) and classify which diffs are only base-register/lui-at differences.",
   "done_when": "Per-function scores and a ranked list of drafts whose only diff is the lui-at pattern, recorded in try/hf/lui/summary.txt and the ticket note.",
   "note": "2026-11-03 Done: 272 drafts scored (try/hf/lui/summary.txt); 164 compile+differ, 108 do not compile. Of 25 with lui-at in the target diff and diff<=40 lines, 16 (TU,symbol) groups use m2c fa_SYM_off pointers (try/hf/lui/groups.txt). Header-declared symbols (player_work) cannot use the trick."
+ },
+ {
+  "id": "R140",
+  "order": 126,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R139"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "try/hf/lui/transform.py",
+   "try/hf/lui/groups.log",
+   "try/hf/lui/groups.txt"
+  ],
+  "title": "Extend the lui-at struct-view transform to remaining fa_ draft forms",
+  "description": "try/hf/lui/transform.py handled 5 matches but most of the 16 (TU,symbol) groups in groups.log fail to compile or leave `fa_` names: multi-field fa_ struct declarations, other pointer-view shapes, drafts that need further cleanup (undefined identifiers, prototypes). Extend the transform to cover these forms, re-run all groups, apply matches with the full ninja gate, record with hand_matches.py, and list remaining blockers (header symbols like player_work) in the note.",
+  "done_when": "All 16 groups re-run; every MATCH applied byte-identical with coverage passing; remaining diffs/blockers recorded in the note.",
+  "note": "2026-11-03 Done: transform.py now handles multi-symbol fa_ drafts (other symbols -> M2C_FIELD), real pointer vars kept, bare SYM -> SYM.a, SYM[const]/M2C_FIELD(SYM) -> members, skips TUs that already declare SYM as a struct. Matched TrainingInit and ScrollInit (+ 5 earlier from R139). 2985 game INCLUDE_ASM. Remaining diffs: ratio_select 35, esel_cng 35, cmd_buff_set 22, ratio_sub_dec 83, CS_PauseInit 83, restore_button_config 120 (real codegen differences, not lui-at). Compile blockers: pl_1B4C80 groups (TU already has block-scope SelW in rs_sel_main), ce (syntax in splice), esel_main (Sys declared as pointer in TU), CS_PauseCheck (callee takes s8* vs u8 array), dcon new_connect/change_connect (dcon_tk_w now union; need network_work decl). player_work (header) functions need a PLW field split."
  }
 ];

@@ -282,25 +282,6 @@
     "description": "Write try/hf/lui/transform.py: for each R138 candidate, collect constant-offset accesses to each global G in the draft (G[k], M2C_FIELD(G,T*,off), ((T*)G)[k]), emit a function-scope `extern struct { pad; T fOFF; ... } G;` and rewrite accesses to member form (address-cast forms like *(T*)&G.b[k] do NOT work, only real members). Rescore; batch-apply matches with try/hf/r133/batch.py and the full ninja gate; record with hand_matches.py.",
     "done_when": "Transform run over all R138 candidates; matches applied, byte-identical and coverage passed; non-matches recorded with the remaining diff class.",
     "note": "2026-11-03: try/hf/lui/transform.py (TU SYM FN...) + apply.py work: file-scope `extern T SYM[]` becomes `extern SYM_W SYM` (union { T a[]; anonymous struct per accessed offset/type }), SYM[ -> SYM.a[, fa_SYM_off->v -> SYM.fOFF_T, `x = (u8)(x + 1)` -> `x += 1`. Block-scope extern only works when the TU has no earlier declaration (rs_sel_main). Matched 5 (rs_sel_main, Set_DirectModemError, network_data_load, dcon_init, LoadBinReq). 2987 game INCLUDE_ASM. Left: dcon rules_and_regulation (11) / continue_connect (1: addiu v0,a0,1 ordering); groups with compile failures (multiple fa_ declaration forms, see try/hf/lui/groups.log); header symbols (player_work via PLW 0x540/0x542 fields: SerifuInit, continue_move, cont_player_id_return) need a PLW field split by the coordinator."
-   },
-   {
-      "id": "R140",
-      "order": 126,
-      "phase": "P2",
-      "size": "M",
-      "status": "In progress",
-      "depends": [
-         "R139"
-      ],
-      "row": "Matching / automatch",
-      "read": [
-         "try/hf/lui/transform.py",
-         "try/hf/lui/groups.log",
-         "try/hf/lui/groups.txt"
-      ],
-      "title": "Extend the lui-at struct-view transform to remaining fa_ draft forms",
-      "description": "try/hf/lui/transform.py handled 5 matches but most of the 16 (TU,symbol) groups in groups.log fail to compile or leave `fa_` names: multi-field fa_ struct declarations, other pointer-view shapes, drafts that need further cleanup (undefined identifiers, prototypes). Extend the transform to cover these forms, re-run all groups, apply matches with the full ninja gate, record with hand_matches.py, and list remaining blockers (header symbols like player_work) in the note.",
-      "done_when": "All 16 groups re-run; every MATCH applied byte-identical with coverage passing; remaining diffs/blockers recorded in the note."
    }
   ],
   "completed_ids": [
@@ -351,6 +332,7 @@
    "R134",
    "R138",
    "R14",
+   "R140",
    "R16",
    "R17",
    "R18",
