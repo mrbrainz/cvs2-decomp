@@ -217,23 +217,51 @@
     "note": "2026-11-03: proposed after the pl_dm_to_clr session and Claude-matched diff review."
    },
    {
-      "id": "R134",
-      "order": 120,
-      "phase": "P2",
-      "size": "L",
-      "status": "In progress",
-      "depends": [
-         "R133"
-      ],
-      "row": "Matching / automatch",
-      "read": [
-         "try/hf/r133/scan3.log",
-         "try/hf/r133/scan.py"
-      ],
-      "title": "Hand-fix the ~68 leftover transformed drafts after R133",
-      "description": "After R133 about 68 scanned drafts still fail: bat_*_init (20-133 diff), efct08/efct0b (~20), cs_menu_002/003 (5), efct_28A5B0/type00_int_0028ACC0 (4), plus prototype mismatches (pls29 *_int), undefined identifiers and implicit-conversion errors. Work nearest-first.",
-      "done_when": "Each listed draft matched byte-identical or recorded with its remaining diff; classes of failure documented.",
-      "note": "2026-11-03 (later): +23 more hand-fixed (whole tree 5240 -> 5217; 2995 game). Added classes: missing call args (char_set(wk,N), init_comn(wk,owner)), K&R no-arg calls, s32 tables index*2, s32 not s16 pos_x temps, x/64, Push_work(wk) keeps wk live. Still open: pshl1e type04_mov (lbu/lb), pshl25_07, pshl27_01_mov, pshl1e type02_mov, pls26 type07_int, st06_04/05_move, pshl2e_04_mov, pls0d/pls19/pls2b/pls1d small diffs, compile failures, bat_*/free14/pl2d/pls10-1f. Earlier: 32 of the ~68 matched (whole tree 5272 -> 5240). Fix classes: missing `s32 fptosi(f32);` prototype; s32 not s8 for temps passed on; pos_x/pos_y assigned directly per branch, `pos_y = pos_y + fptosi()` not +=; `wk->alpha += 0.1f`; void *arg0 -> PLW *wk; Push_work(wk). Left (~36): bat_*_init (20-133 diff), efct08 mask_int/nail_int (4), efct0b_int2 (5), pls1b_move2 (4), pls29 type0a_mov (4), dm08_id05, free14_*, pet1e_move, pl2d_sp122, pls10/11 fr_1/fr_5 pos_set, pls16 type03_mov, pls1a_int, plus compile failures (illegal function definition in efct*_move, undefined wk/second)."
+    "id": "R135",
+    "order": 121,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "docs/HISTORY.md",
+     "try/hf/r133/rescan.log"
+    ],
+    "title": "Hand-fix small-diff leftover drafts (3-10 diff lines)",
+    "description": "Remaining drafts under try/hf/r133 with <=10 diff lines: pshl1e type04_mov_002AD270 (lbu vs lb on unk_08F), pshl25_07_int, pshl27_01_mov, pshl1e type02_mov_002ACC00, pls26 type07_int (reg alloc a0 vs a2), st06_04/05_move (addiu a1,a0,28 addressing), pshl2e_04_mov, plus the pls0d/pls19/pls2b/pls1d small diffs. Rescan by looping try/hf/r133/tc.py over drafts whose fn is still INCLUDE_ASM. Fix classes are in the R134 handoff in docs/HISTORY.md.",
+    "done_when": "Each draft matched byte-identical (full ninja gate) or recorded with its remaining diff."
+   },
+   {
+    "id": "R136",
+    "order": 122,
+    "phase": "P2",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "try/hf/r133/rescan.log",
+     "try/hf/r133/tc.py"
+    ],
+    "title": "Fix compile-failing transformed drafts",
+    "description": "Drafts that fail to compile in tucmp: 'illegal function definition' in efct17/efct1b/efct_17A270/efct_286EF0/efct_28A5B0/efct_28CEF0 *_move and free_move drafts; undefined wk/second (darkness_eff_main, pls08/pls12/pls16/pls19 move, pls1d_move2, pls24_move); prototype mismatches (pls29 *_int, ef_zanzo_int, pls1b_int5); implicit conversions (ef_zanzo_mov, pls2b_move); undefined V3f (pl2d_sp0e2). Fix the draft text, then score with tc.py.",
+    "done_when": "Each draft compiles and is matched or recorded with its diff."
+   },
+   {
+    "id": "R137",
+    "order": 123,
+    "phase": "P2",
+    "size": "L",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "try/hf/r133/rescan.log"
+    ],
+    "title": "Hand-match large leftover drafts (20+ diff lines)",
+    "description": "bat_300/500/700/a00/b00/c00/d00_init (20-133 diff), dm08_id05, free14_move/ps_move, pet1e_move, pl2d_sp122, pls0d_fr4_move, pls10/pls11/pls1f fr_1/fr_5 pos_set, pls1a_int (188), pls16 type03_mov, pls1b_movea/pos_set, sign_*, st02_*. Work nearest-first; consider tools/permute for pure ordering diffs.",
+    "done_when": "Each draft matched or recorded with its remaining diff."
    }
   ],
   "completed_ids": [
@@ -281,6 +309,7 @@
    "R13",
    "R131",
    "R133",
+   "R134",
    "R14",
    "R16",
    "R17",

@@ -2382,5 +2382,24 @@
   "description": "Ladder targets pls2d, pls10, pls29, pls2f, pls1f, pls22, pls1b, pls0d, pls16 (scores 10 to 78) are structurally similar move/frame functions; one fix pattern (hoisted loads, pointer casts, struct typing) may carry across several.",
   "done_when": "Each family target matched or noted with its remaining diff; shared patterns recorded in HISTORY.",
   "note": "2026-11-03: Done. 41 matched (whole tree 5464 -> 5423): pls1e/2d/2e/11/22/29/2f/10/0d/1f/1b/06, pshl2f1, pshl0e. Root causes: m2c emitted s64 copies for f32 triples/quads (0x3C pos, 0x48 scale, 0x60 alpha block); fixed with V3f/V4f struct copies. Jump-table calls need (wk, temp_a1, temp_a2, temp_a3) not m2c arg order; Push_work(wk); s32 not s8 for passed temps. Left: pls10_fr_5_pos_set, pls11_fr_1_pos_set (68 diff), cs_151DB0/cs_menu_003 (5)."
+ },
+ {
+  "id": "R134",
+  "order": 120,
+  "phase": "P2",
+  "size": "L",
+  "status": "Done",
+  "depends": [
+   "R133"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "try/hf/r133/scan3.log",
+   "try/hf/r133/scan.py"
+  ],
+  "title": "Hand-fix the ~68 leftover transformed drafts after R133",
+  "description": "After R133 about 68 scanned drafts still fail: bat_*_init (20-133 diff), efct08/efct0b (~20), cs_menu_002/003 (5), efct_28A5B0/type00_int_0028ACC0 (4), plus prototype mismatches (pls29 *_int), undefined identifiers and implicit-conversion errors. Work nearest-first.",
+  "done_when": "Each listed draft matched byte-identical or recorded with its remaining diff; classes of failure documented.",
+  "note": "2026-11-03 CLOSED: split into R135 (small diffs), R136 (compile failures), R137 (large). 55 of ~68 hand-fixed overall. +23 more hand-fixed (whole tree 5240 -> 5217; 2995 game). Added classes: missing call args (char_set(wk,N), init_comn(wk,owner)), K&R no-arg calls, s32 tables index*2, s32 not s16 pos_x temps, x/64, Push_work(wk) keeps wk live. Still open: pshl1e type04_mov (lbu/lb), pshl25_07, pshl27_01_mov, pshl1e type02_mov, pls26 type07_int, st06_04/05_move, pshl2e_04_mov, pls0d/pls19/pls2b/pls1d small diffs, compile failures, bat_*/free14/pl2d/pls10-1f. Earlier: 32 of the ~68 matched (whole tree 5272 -> 5240). Fix classes: missing `s32 fptosi(f32);` prototype; s32 not s8 for temps passed on; pos_x/pos_y assigned directly per branch, `pos_y = pos_y + fptosi()` not +=; `wk->alpha += 0.1f`; void *arg0 -> PLW *wk; Push_work(wk). Left (~36): bat_*_init (20-133 diff), efct08 mask_int/nail_int (4), efct0b_int2 (5), pls1b_move2 (4), pls29 type0a_mov (4), dm08_id05, free14_*, pet1e_move, pl2d_sp122, pls10/11 fr_1/fr_5 pos_set, pls16 type03_mov, pls1a_int, plus compile failures (illegal function definition in efct*_move, undefined wk/second)."
  }
 ];
