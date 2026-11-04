@@ -5,7 +5,7 @@ s32 Push_hitck();
 void dark_ers();
 
 void *Pull_hitck(M2C_UNK, M2C_UNK, M2C_UNK);
-extern u8 dark_move[];
+void dark_move(void *arg0);
 void darkness_set();
 void darkness_set(void *arg0) {
     PLW *temp_v0;
@@ -26,7 +26,20 @@ void darkness_set(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dark", dark_move);
+extern void (*dark_jmp_tbl__44[])(void *);
+void dark_move(void *arg0) {
+    u8 *s0 = (u8 *)arg0;
+    u8 *a1 = *(u8 **)((u8 *)arg0 + 0x18);
+
+    if (*(s8 *)(a1 + 1) != *(s8 *)(s0 + 1) ||
+        *(s8 *)(a1 + 6) != 8 ||
+        *(u16 *)(a1 + 0x200) != 6) {
+        Push_hitck(s0);
+    } else {
+        dark_jmp_tbl__44[*(s8 *)(s0 + 4)](s0);
+        *(u32 *)(s0 + 0x178) = *(u32 *)(s0 + 0x174);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dark", dark_int);
 

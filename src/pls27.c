@@ -82,7 +82,22 @@ void type01_int_00289AD0(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls27", type01_mov_00289BE0);
+void type01_mov_00289BE0(PLW *wk);
+void type01_mov_00289BE0(PLW *wk) {
+    PLW *temp_a2;
+    s32 temp_a1;
+
+    temp_a2 = wk->owner->shell;
+    temp_a1 = temp_a2->unk_022;
+    if ((temp_a1 == 5) && (temp_a2->frm_02 != 0)) {
+        *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a2->pos_fx_x;
+        ef_char_move(wk);
+    } else {
+        wk->unk_004 += 1;
+        wk->unk_005 = 0;
+        wk->timer = 10;
+    }
+}
 
 void type01_die_00289C60();
 void type01_die_00289C60(PLW *wk) {
