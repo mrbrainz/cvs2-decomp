@@ -1,4 +1,6 @@
 #include "common.h"
+#include "plw.h"
+#include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/plmatinit", plmatInit);
 
@@ -34,7 +36,18 @@ INCLUDE_ASM("asm/nonmatchings/plmatinit", plTIM2GetPaletteAddressFromImage);
 
 INCLUDE_ASM("asm/nonmatchings/plmatinit", CheckTIM2FileHeader);
 
-INCLUDE_ASM("asm/nonmatchings/plmatinit", InputTim2AlignRegulation);
+u32 InputTim2AlignRegulation(u8 *arg0, u32 arg1);
+u32 InputTim2AlignRegulation(u8 *arg0, u32 arg1) {
+#pragma divbyzerocheck on
+    u32 n;
+
+    n = arg0[5] == 0 ? 0x10 : 0x80;
+    if (arg1 % n != 0) {
+        arg1 = arg1 + (n - (arg1 - (arg1 / n) * n) % n);
+    }
+    return arg1;
+}
+#pragma divbyzerocheck off
 
 INCLUDE_ASM("asm/nonmatchings/plmatinit", GetTim2PictureHead);
 
