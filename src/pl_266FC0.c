@@ -162,7 +162,21 @@ void gc_ctr_set(PLW *wk) {
     wk->unk_1AA[0] = 0x1F;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_com_all_clr);
+extern void (*pl_sp_clr_jmp[])();
+void pl_com_all_clr(void *arg0);
+void pl_com_all_clr(void *arg0) {
+    s32 var_s0;
+    u8 *var_s1;
+
+    var_s0 = 0;
+    var_s1 = arg0;
+    do {
+        pl_com_clr(var_s1 + 0x258);
+        var_s0 += 1;
+        var_s1 += 8;
+    } while (var_s0 < 0xC);
+    pl_sp_clr_jmp[M2C_FIELD(arg0, s8 *, 1)](arg0);
+}
 
 void pl_command_clr();
 void pl_command_clr(s32 arg0) {
