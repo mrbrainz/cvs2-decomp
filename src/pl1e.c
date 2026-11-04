@@ -351,7 +351,7 @@ s32 com_amube(s32);
 s32 com_annu(s32 arg0);
 s32 com_ererusi(PLW *arg0);
 s32 com_eye(s32);
-s32 com_heal(s32);
+s32 com_heal(s32 arg0);
 s32 com_iru(PLW *arg0);
 s32 com_kamui(s32);
 M2C_UNK com_provoke_0022B620(s32);
@@ -365,7 +365,26 @@ void pl1e_special_ck(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", com_heal);
+s32 super3_ck(s32);
+s32 cmd_236236k_check(s32, s32);
+s32 com_heal(s32 arg0) {
+    u8 temp_a1;
+
+    if (cmd_236236k_check(arg0, arg0 + 0x2D0) == 1) {
+        if ((super3_ck(arg0) == 1) && (super_ok_ck((PLW *) arg0) == 1)) {
+            pl_super_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 2;
+            temp_a1 = M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, u8 *, 0xA4) = temp_a1;
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            M2C_FIELD(arg0, s8 *, 0x142) = 2;
+            M2C_FIELD(arg0, s8 *, 0x3C0) = 5;
+            pl_com_all_clr(arg0, temp_a1, 2);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 com_iru(PLW *arg0) {
     s8 *temp_s1;
