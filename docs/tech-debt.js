@@ -43,7 +43,29 @@
     "name": "Data and asset tools"
    }
   ],
-  "activities": [],
+  "activities": [
+   {
+    "id": "TD-101",
+    "order": 101,
+    "phase": "B3",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Match: Live dashboard",
+    "read": [
+     "tools/dashboard-tauri/README.md",
+     "docs/matching-dashboard.md",
+     "tools/dashboard-tauri/helpers/control_helper.py",
+     "tools/dashboard-tauri/golden.py",
+     "Matching Dashboard.command"
+    ],
+    "title": "Decommission the legacy Python dashboard server",
+    "description": "The native Rust dashboard (tools/dashboard-tauri, R148-R152) serves every route the page uses, so tools/match_dashboard.py (HTTP server, launcher lifecycle) can go. It cannot simply be deleted: (1) helpers/control_helper.py and golden.py import match_dashboard_cvs2 (Cvs2Adapter target selection, local_plan, ladder_targets, funnel) and match_dashboard_contract/_json; move that selection and snapshot logic into neutral modules (e.g. tools/match_select.py) and keep a Python reference only as a test oracle if parity tests still need it; (2) tests importing match_dashboard (test_hand_matches, test_match_progress, test_match_runs, test_match_resilience, test_match_daemon, test_match_local, test_match_ladder_integrate, test_match_dashboard*) need porting or removal; (3) Matching Dashboard.command falls back to Python and --stop/--status/--snapshot/--contract need native equivalents (or documented removal) and a Windows/Linux launch story; (4) the legacy /api/ladder/* and /api/local-run/* aliases disappear with it; (5) docs/matching-dashboard.md, parallel-matching.md and CONTEXT.md ownership rows stop naming the Python server. Do not start until the .app has been used for real matching runs (Windows/Linux bundles and CI are still UNVERIFIED).",
+    "done_when": "No tools/ module imports match_dashboard; the launcher, docs and CONTEXT.md rows name only the native app; --stop/--status/--snapshot/--contract have native equivalents or are documented as removed; cargo test and the Python suite pass; one real pipeline run (plan, start, stop, integrate) done through the .app.",
+    "category": "Dashboard and backlog",
+    "origin": "User request 2026-11-04 after R148-R152: native app now replaces the Python server"
+   }
+  ],
   "completed_ids": [
    "TD-001",
    "TD-002",
