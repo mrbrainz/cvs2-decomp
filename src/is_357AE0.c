@@ -56,4 +56,22 @@ INCLUDE_ASM("asm/nonmatchings/is_357AE0", getrda1);
 
 INCLUDE_ASM("asm/nonmatchings/is_357AE0", add_kana_buf);
 
-INCLUDE_ASM("asm/nonmatchings/is_357AE0", bytesin_kana_buf);
+u32 bytesin_kana_buf(u32 arg0, u32 arg1);
+u32 bytesin_kana_buf(u32 arg0, u32 arg1) {
+    u32 var_a0;
+    u32 var_v0;
+
+    var_v0 = 0;
+    var_a0 = arg0;
+    if (var_a0 < arg1) {
+        do {
+            if (*(u16*)var_a0 & 0xFF00) {
+                var_v0 += 2;
+            } else {
+                var_v0 += 1;
+            }
+            var_a0 += 8;
+        } while (var_a0 < arg1);
+    }
+    return var_v0;
+}
