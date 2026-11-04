@@ -7,7 +7,7 @@ void type00_mov();
 void pls02_ers();
 void pls02_die();
 
-extern u8 pls02_move[];
+void pls02_move(PLW *wk);
 void pls02_set(void *arg0, s8 arg1, s8 arg2);
 void pls02_set(void *arg0, s8 arg1, s8 arg2) {
     void *temp_v0;
@@ -25,7 +25,27 @@ void pls02_set(void *arg0, s8 arg1, s8 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls02", pls02_move);
+typedef struct { f32 x, y, z, w; } V4f;
+extern void (*pls02_jmp_tbl__44[2])();
+void pls02_move(PLW *wk) {
+    PLW *own;
+    PLW *opp;
+
+    own = wk->owner;
+    opp = own->opp;
+    if (wk->unk_001 != own->unk_001) {
+        Push_work();
+        return;
+    }
+    wk->unk_024 = own->unk_024;
+    wk->unk_08B = own->unk_08B - 1;
+    wk->disp_flags = own->disp_flags;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)own + 0x60);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)own + 0x48);
+    if (M2C_FIELD(opp, u8 *, 0x1A4) == 0) {
+        pls02_jmp_tbl__44[wk->unk_020]();
+    }
+}
 
 extern void (*pls02_jmp_tbl__53[])();
 void type00_move();

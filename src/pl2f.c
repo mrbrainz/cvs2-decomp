@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void sp6_shot_ck(void *arg0);
 void sp5_shot_ck(void *arg0);
 void sp4_shot_ck(void *arg0);
 void sp3_cmd_check(PLW *wk);
@@ -1708,7 +1709,21 @@ void sp6_jatck_sub(PLW *wk) {
     wk->unk_022 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", sp6_shot_ck);
+void sp6_shot_ck(void *arg0) {
+    u8 sp2C[4];
+
+    if (M2C_FIELD(arg0, s8 *, 0x549) != 0) {
+        if (em2f_sp_move() != 0) {
+            pl2f_sp_atck_sub(sp2C, arg0);
+            M2C_FIELD(arg0, u8 *, 0x142) = sp2C[0];
+            M2C_FIELD(arg0, u8 *, 0x1F9) = sp2C[1];
+        }
+    } else if (M2C_FIELD(arg0, u16 *, 0x4FE) & M2C_FIELD(arg0, u16 *, 0x4F8) & 0x770) {
+        pl2f_sp_atck_sub(sp2C, arg0);
+        M2C_FIELD(arg0, u8 *, 0x142) = sp2C[0];
+        M2C_FIELD(arg0, u8 *, 0x1F9) = sp2C[1];
+    }
+}
 
 extern void (*pl2f_sp7_tbl__1267[])();
 void pl2f_sp7();

@@ -649,7 +649,22 @@ INCLUDE_ASM("asm/nonmatchings/ce", edit_player);
 
 INCLUDE_ASM("asm/nonmatchings/ce", edit_sp_set_00);
 
-INCLUDE_ASM("asm/nonmatchings/ce", edit_sp_set_01);
+extern f32 anon_973;
+u16 edit_sp_set_01(u16 arg0);
+u16 edit_sp_set_01(u16 arg0) {
+    u8 v[4];
+    union { f32 f; u8 b[4]; } sh;
+    s16 i;
+    u16 r;
+
+    *(f32 *)&sh = anon_973;
+    r = 0x8000;
+    for (i = 0; i < 3; i++) {
+        v[i] = (arg0 >> sh.b[i]) & 0x1F;
+        r |= (u16)((u8)(0x1F - v[i]) << sh.b[i]);
+    }
+    return r;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_init_name);
 

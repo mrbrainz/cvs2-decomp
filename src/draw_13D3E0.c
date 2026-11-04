@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 typedef long long s64;
 typedef unsigned long long u64;
 typedef s32 M2C_UNK;
@@ -85,7 +86,29 @@ INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_efct_model_exec);
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cpExecuteClay);
 
-INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_reverse_screen);
+f32 calc_2d_zpos(f32);
+void flps0D00(void *);
+void draw_reverse_screen(void);
+void draw_reverse_screen(void) {
+    struct {
+        f32 x0, y0, z0, w0;
+        f32 x1, y1, z1, w1;
+        s32 color;
+    } r;
+    f32 z;
+
+    z = calc_2d_zpos(-110.0f);
+    r.x0 = 0;
+    r.y0 = 0;
+    r.z0 = z;
+    r.x1 = 640.0f;
+    r.y1 = 448.0f;
+    r.z1 = z;
+    r.color = -1;
+    cpSetTrnslMode(3, 0);
+    flps0D00(&r);
+    cpSetTrnslMode(4, 5);
+}
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cptrans_shd);
 

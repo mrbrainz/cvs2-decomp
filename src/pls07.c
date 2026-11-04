@@ -28,7 +28,7 @@ void pls07_set(PLW *arg0, s32 arg1) {
 }
 
 
-extern u8 pls07_move[];
+void pls07_move(PLW *wk);
 
 void free_set_00276950(void *arg0, s8 arg1) {
     void *temp_v0;
@@ -45,7 +45,31 @@ void free_set_00276950(void *arg0, s8 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls07", pls07_move);
+typedef struct { f32 x, y, z, w; } V4f;
+extern void (*pls07_jmp_tbl__53[])();
+void pls07_move(PLW *wk) {
+    PLW *own;
+    PLW *opp;
+
+    own = wk->owner;
+    opp = own->opp;
+    if (wk->unk_001 != own->unk_001) {
+        Push_work(wk);
+        return;
+    }
+    wk->unk_024 = own->unk_024;
+    wk->unk_08B = own->unk_08B - 1;
+    wk->disp_flags = own->disp_flags;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)own + 0x60);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)own + 0x48);
+    if (M2C_FIELD(opp, u8 *, 0x1A4) == 0) {
+        pls07_jmp_tbl__53[wk->unk_004]();
+    }
+    if (M2C_FIELD(wk, s8 *, 0xB0) != 0) {
+        wk->unk_048 *= 2.0f;
+        wk->unk_04C *= 2.0f;
+    }
+}
 
 void pls07_int(PLW *wk);
 void pls07_int(PLW *wk) {
