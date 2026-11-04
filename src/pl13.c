@@ -362,7 +362,7 @@ s32 com_koou_ck2(s32 arg0);
 s32 com_kyoku_ck(s32 arg0);
 s32 com_provoke_ck(s32);
 s32 com_raijin_ck(s32 arg0);
-s32 com_sp_haou_ck(s32);
+s32 com_sp_haou_ck(s32 arg0);
 s32 com_sp_ryuko_ck(PLW *arg0);
 s32 com_sp_tenchi_ck(s32 arg0);
 s32 com_zanretu_ck(s32 arg0);
@@ -392,7 +392,22 @@ s32 cmd_gc13_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl13", com_sp_haou_ck);
+s32 com_sp_haou_ck(s32 arg0) {
+    s8 *temp_s0;
+
+    temp_s0 = (void *) (arg0 + 0x2C0);
+    if (cmd_641236p_check((PLW *) arg0, temp_s0) == 1) {
+        if ((M2C_FIELD((PLW *) arg0, u8 *, 0x1D6) == 0) && (super_ck((PLW *) arg0) == 1) && (super_ok_ck((PLW *) arg0) == 1)) {
+            pl_super_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 0;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            combo_punch((PLW *) arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 com_sp_ryuko_ck(PLW *arg0) {
     s8 *temp_s0 = (s8 *) arg0 + 0x2F8;
