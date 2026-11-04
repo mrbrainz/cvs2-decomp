@@ -107,7 +107,59 @@ void pshl26_01_move(PLW *wk) {
     pshl26_01_jmp_tbl__110[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_01_int);
+void pshl_tbl_set(s32, s32);
+s32 fptosi(f32);
+void pshl26_01_int(PLW *wk);
+void pshl26_01_int(PLW *wk) {
+    PLW *temp_s0;
+    s32 temp_s2;
+    s32 temp_s2_2;
+    s32 temp_s2_3;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_154[0] = -1;
+    wk->unk_155 = 0;
+    wk->unk_156 = 0;
+    wk->unk_144 = wk->unk_142 + 1;
+    M2C_FIELD(wk, s16 *, 0x146) = (s16) wk->unk_144;
+    pshl_tbl_set((s32) wk, 1);
+    temp_v1 = temp_s0->cd->anim;
+    shell_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 8)], temp_s0->unk_142 + 3);
+    if (temp_s0->dir == 0) {
+        temp_s2 = temp_s0->pos_x;
+        wk->pos_x = temp_s2 - fptosi(54.0f * temp_s0->unk_048);
+    } else {
+        temp_s2_2 = temp_s0->pos_x;
+        wk->pos_x = temp_s2_2 + fptosi(54.0f * temp_s0->unk_048);
+    }
+    temp_s2_3 = temp_s0->pos_y;
+    wk->pos_y = temp_s2_3 + fptosi(60.0f * temp_s0->unk_04C);
+    wk->disp_flags = 0;
+    wk->scale_z = 0x3F800000;
+    wk->scale_y = 0x3F800000;
+    wk->scale_x = 0x3F800000;
+    wk->alpha = 1.0f;
+    M2C_FIELD(wk, s32 *, 0x50) = 0x3F800000;
+    wk->unk_04C = 1.0f;
+    wk->unk_048 = 1.0f;
+    wk->unk_024 = temp_s0->unk_024;
+    wk->unk_08B = -1;
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = temp_s0->dir;
+    wk->timer = 0x1E;
+    wk->timer2 = temp_s0->unk_142 + 1;
+    wk->unk_002 = 1;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    (*(&wk->unk_025 + (1))) = 4;
+    (*(&wk->unk_025 + (2))) = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_01_mov);
 
@@ -170,7 +222,6 @@ void pshl26_02_move(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_02_int);
 
 void pshl26_02_die();
-void pshl_tbl_set(s32, s32);
 extern void (*pshl26_02_mov_tbl__205[])();
 void pshl26_02_mov(PLW *wk);
 void pshl26_02_mov(PLW *wk) {
