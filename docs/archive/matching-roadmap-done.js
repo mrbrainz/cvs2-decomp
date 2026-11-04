@@ -2544,6 +2544,24 @@
   "done_when": "Gated model stage run on the diff <= 8 set with the approved call cap; every MATCH integrated through the locked gates (ninja byte-identical, coverage --check) or recorded as rejected; before/after game INCLUDE_ASM in the commit message; results noted here."
  },
  {
+  "id": "R155",
+  "order": 127,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_ladder.py",
+   "tools/dashboard-tauri/core/src/control.rs",
+   "docs/matching-dashboard.html"
+  ],
+  "title": "Ladder targets come from matching.db, not text files; restore the Retry target set",
+  "description": "The Pipeline tab wrote targets.txt per run and match_ladder.py run read it; the R147 rewrite also dropped the Retry target set from the dropdown, so tried misses could not be sent to a model from the app. match_ladder.py run now takes --run ID (targets from runs.settings.targets) or --set near|rank|tu|blocked|retry [--tu --count] using the same selection as the dashboard (Cvs2Adapter.for_selection); a file stays only as a legacy fallback. The dashboard (Rust and Python) launches with --run and no longer writes targets.txt. Retry tried misses (model) is back in Targets, enabled for CPU + Model only.",
+  "done_when": "Ladder run from the app starts with --run and no targets.txt; --set retry resolves from matching.db; Retry option present; ladder, adapter and cargo tests pass.",
+  "note": "2026-11-04: match_db.run_get, match_ladder.resolve_targets (+3 tests), Cvs2Adapter.for_selection; control.rs and control_helper.py pass --run; Retry error text now says choose CPU + Model. Note: compile-blocked functions have no draft, so free pass and the model tier (gate no-compile) cannot touch them; those need R141 or the Qwen blocked set."
+ },
+ {
   "id": "R143",
   "order": 128,
   "phase": "P2",

@@ -433,11 +433,38 @@ def run(targets, cfg, fns=None, parked=None, manifest=None):
     return state
 
 
+def resolve_targets(a):
+    """Targets from matching.db (--run, --set) or, for old callers, a file. Exactly one source."""
+    given = [x for x in (a.targets, a.run_id, a.target_set) if x]
+    if len(given) != 1:
+        raise SystemExit('give exactly one target source: --set NAME, --run ID or a targets file')
+    if a.run_id:
+        import match_db
+        row = match_db.run_get(ROOT / 'try/matching', a.run_id)
+        listed = (row or {}).get('settings', {}).get('targets')
+        if not isinstance(listed, list) or not listed:
+            raise SystemExit(f'run {a.run_id} has no targets in matching.db')
+        return [str(t).split()[0] for t in listed]
+    if a.target_set:
+        import match_dashboard_cvs2 as dash
+        try:
+            return dash.Cvs2Adapter.for_selection(ROOT).ladder_targets(
+                dict(set=a.target_set, tu=a.tu or '', count=a.count, llm_provider=a.llm_provider), a.max_diff)
+        except (ValueError, OSError) as error:
+            raise SystemExit(str(error))
+    return [l.split()[0] for l in Path(a.targets).read_text().splitlines() if l.strip()]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
     r = sub.add_parser('run')
-    r.add_argument('targets')
+    r.add_argument('targets', nargs='?', help='legacy: file of TU/FN lines; prefer --run or --set (targets live in matching.db)')
+    src = r.add_argument_group('target source (matching.db)')
+    src.add_argument('--run', dest='run_id', help='read targets from this runs row (settings.targets), as the dashboard records them')
+    src.add_argument('--set', dest='target_set', choices=('near', 'rank', 'tu', 'blocked', 'retry'), help='select targets the way the dashboard does')
+    src.add_argument('--tu', help='TU name for --set tu')
+    src.add_argument('--count', type=int, default=10, help='how many targets for --set (1-100)')
     r.add_argument('--tiers', default='0-5')
     r.add_argument('--llm', '--codex', dest='llm', action='store_true', help='allow t4 LLM refinement calls (spends tokens)')
     r.add_argument('--llm-calls', '--codex-calls', dest='llm_calls', type=int, default=20, help='per-run LLM call cap (dispatches, not dollars)')
@@ -481,7 +508,7 @@ def main():
     import match_daemon as d
     import matching as m
     import scratch_runs
-    targets = [l.split()[0] for l in Path(a.targets).read_text().splitlines() if l.strip()]
+    targets = resolve_targets(a)
     state_path = DEFAULT_STATE  # --state is accepted for old callers but ignored (R144)
     cfg = dict(tiers=parse_tiers(a.tiers), llm=a.llm, codex=a.llm,
                llm_attempts=a.llm_attempts, codex_attempts=a.llm_attempts, max_diff=a.max_diff,

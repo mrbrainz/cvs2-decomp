@@ -82,7 +82,7 @@ Ids are `function@address`; status matched / close / functional / unknown; scope
 
 ## Pipeline tab
 
-**Run pipeline.** Pick **Targets** (Near misses, Value ranked, One TU, Compile-blocked), **How many**, and **Stages**:
+**Run pipeline.** Pick **Targets** (Near misses, Value ranked, One TU, Compile-blocked, Retry tried misses for CPU + Model; compile-blocked functions have no draft, so only local Qwen can work on them), **How many**, and **Stages**:
 *Free CPU pass* (Draft, Twin copy, Auto-fix, Shuffle = ladder tiers t0–t3) or *CPU + Model* (adds Model and Re-fix = t4–t5) with a
 backend: Local Qwen 14B, Codex, Claude or Gemini CLI plus a model. A plan line previews the targets with no side effects
 (`/api/pipeline/plan`). Advanced: shuffle seconds, diff gate (1–40), call limit, loop minutes and total calls, Qwen options.

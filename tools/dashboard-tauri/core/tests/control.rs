@@ -131,7 +131,7 @@ fn spend_confirmation_and_call_caps() {
     assert_eq!(start(json!({"perm_time": 901, "confirm": "spend"})).1["error"], "Permuter 0-900 s, gate diff 1-40.");
     assert_eq!(start(json!({"max_diff": 0, "confirm": "spend"})).0, 400);
     // retry with the free tiers is refused outright
-    assert_eq!(post(&root, "/api/pipeline/start", &json!({"token": t, "mode": "cpu", "set": "retry"})).1["error"], "Retry with Codex already had the free pass; use Ask Codex to finish or Loop with Codex.");
+    assert_eq!(post(&root, "/api/pipeline/start", &json!({"token": t, "mode": "cpu", "set": "retry"})).1["error"], "Retry sends functions the free pass already tried to Codex: choose CPU + Model.");
     // the timed loop needs the confirmation and sane bounds
     let lp = |extra: Value| {
         let mut b = json!({"token": t, "mode": "llm", "set": "near", "minutes": 10, "total_calls": 5});

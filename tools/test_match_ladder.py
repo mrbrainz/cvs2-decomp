@@ -3,6 +3,7 @@
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -247,6 +248,37 @@ class CallBudgetTest(unittest.TestCase):
         self.assertEqual(info['error'], 'gemini CLI not found on PATH')
         self.assertEqual(info['provider'], 'gemini')
         self.assertEqual(budget.reason, 'gemini CLI not found on PATH')
+
+
+class ResolveTargetsTests(unittest.TestCase):
+    """R155: ladder targets come from matching.db (--run, --set); a file is only a legacy fallback."""
+
+    def args(self, **kw):
+        import argparse
+        base = dict(targets=None, run_id=None, target_set=None, tu=None, count=5, max_diff=20, llm_provider='codex')
+        return argparse.Namespace(**{**base, **kw})
+
+    def test_needs_exactly_one_source(self):
+        with self.assertRaises(SystemExit):
+            L.resolve_targets(self.args())
+        with self.assertRaises(SystemExit):
+            L.resolve_targets(self.args(run_id='x', target_set='near'))
+
+    def test_run_reads_targets_from_runs_row(self):
+        import match_db
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(L, 'ROOT', Path(tmp)):
+            store = Path(tmp) / 'try/matching'
+            store.mkdir(parents=True)
+            match_db.runs_upsert(store, 'r1', purpose='pipeline-ladder', settings=dict(targets=['a/b', 'c/d']))
+            self.assertEqual(L.resolve_targets(self.args(run_id='r1')), ['a/b', 'c/d'])
+            with self.assertRaises(SystemExit):
+                L.resolve_targets(self.args(run_id='missing'))
+
+    def test_file_fallback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / 't.txt'
+            f.write_text('a/b extra\n\nc/d\n')
+            self.assertEqual(L.resolve_targets(self.args(targets=str(f))), ['a/b', 'c/d'])
 
 
 if __name__ == '__main__':

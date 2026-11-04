@@ -818,7 +818,7 @@ impl Controller {
         }
         let pn = provider_name(&provider);
         if data.get("set") == Some(&json!("retry")) && !llm {
-            return err(400, format!("Retry with {pn} already had the free pass; use Ask {pn} to finish or Loop with {pn}."));
+            return err(400, format!("Retry sends functions the free pass already tried to {pn}: choose CPU + Model."));
         }
         if llm && data.get("confirm") != Some(&json!("spend")) {
             return err(400, format!("{pn} tier needs the spend confirmation."));
@@ -854,7 +854,7 @@ impl Controller {
         stored["folder"] = json!(folder.display().to_string());
         stored["mode"] = json!(if llm { "llm" } else { "cpu" });
         let _ = runs_upsert(&self.store, &run_id, &[("purpose", json!("pipeline-ladder")), ("owner", json!("dashboard")), ("status", json!("running")), ("started_at", json!(started)), ("settings", stored)]);
-        let mut args: Vec<String> = vec!["python3".into(), "tools/match_ladder.py".into(), "run".into(), folder.join("targets.txt").display().to_string(), "--perm-time".into(), perm.to_string(), "--max-diff".into(), max_diff.to_string(), "--tiers".into(), if llm { "0-5" } else { "0-3" }.into()];
+        let mut args: Vec<String> = vec!["python3".into(), "tools/match_ladder.py".into(), "run".into(), "--run".into(), run_id.clone(), "--perm-time".into(), perm.to_string(), "--max-diff".into(), max_diff.to_string(), "--tiers".into(), if llm { "0-5" } else { "0-3" }.into()];
         if llm {
             args.extend(["--llm".into(), "--llm-calls".into(), calls.unwrap().to_string(), "--llm-provider".into(), provider.clone()]);
             if let Some(m) = &model {

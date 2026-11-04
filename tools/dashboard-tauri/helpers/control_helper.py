@@ -43,7 +43,6 @@ def main():
     if op == 'ladder-prepare':
         targets = a.ladder_targets(req['data'], req['max_diff'])
         f = folder(a)
-        (f / 'targets.txt').write_text('\n'.join(targets) + '\n')
         return dict(targets=targets, folder=str(f), run_id=f.name)
     if op == 'qwen-plan':
         return dict(plan=a.local_plan(req['data']))

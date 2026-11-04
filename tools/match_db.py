@@ -935,6 +935,24 @@ def runs_list(path, purpose=None, limit=20, status=None):
         con.close()
 
 
+def run_get(path, run_id):
+    """One `runs` row as a dict with settings/summary parsed, or None."""
+    p = db_path(path)
+    if not p.is_file():
+        return None
+    con = connect(p, readonly=True)
+    try:
+        r = con.execute('SELECT rowid,* FROM runs WHERE run_id=?', (run_id,)).fetchone()
+        if r is None:
+            return None
+        d = dict(r)
+        d['settings'] = loads(d.pop('settings_json'), {})
+        d['summary'] = loads(d.pop('summary_json'), None)
+        return d
+    finally:
+        con.close()
+
+
 def meta_set(path, key, value):
     con = connect(db_path(path))
     try:

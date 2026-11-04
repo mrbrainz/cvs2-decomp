@@ -951,6 +951,13 @@ class Cvs2Adapter:
     def local_run_active(self):
         return (self.local_child is not None and self.local_child.poll() is None) or self.local_cleaning
 
+    @classmethod
+    def for_selection(cls, root):
+        """Target selection only (no restore or waiter threads): what the CLI and the native helper call."""
+        a = cls.__new__(cls)
+        a.root, a.store = Path(root), Path(root) / 'try/matching'
+        return a
+
     def ladder_targets(self, data, max_diff):
         """Auto-match picks: no library code, nothing parked or already tried by the ladder;
         near misses smallest diff first and only within the Codex cut-off."""
@@ -1015,7 +1022,7 @@ class Cvs2Adapter:
                     raise ValueError('Choose a valid LLM provider (codex, claude, gemini) and model.')
                 pn = {'codex': 'Codex', 'claude': 'Claude', 'gemini': 'Gemini'}.get(provider, 'Codex')
                 if data.get('set') == 'retry' and not llm:
-                    raise ValueError(f'Retry with {pn} already had the free pass; use Ask {pn} to finish or Loop with {pn}.')
+                    raise ValueError(f'Retry sends functions the free pass already tried to {pn}: choose CPU + Model.')
                 if llm and data.get('confirm') != 'spend':
                     return 400, dict(error=f'{pn} tier needs the spend confirmation.')
                 if llm and (type(calls) is not int or not 1 <= calls <= 100):
@@ -1025,7 +1032,6 @@ class Cvs2Adapter:
                     raise ValueError('Permuter 0-900 s, gate diff 1-40.')
                 targets = self.ladder_targets(data, max_diff)
                 folder = self.pipeline_folder(secrets.token_hex(8))
-                (folder / 'targets.txt').write_text('\n'.join(targets) + '\n')
                 settings = dict(set=data.get('set'), tu=data.get('tu') if data.get('set') == 'tu' else None,
                                 llm=llm, llm_calls=calls if llm else None, codex=llm, codex_calls=calls if llm else None,
                                 perm_time=perm, max_diff=max_diff,
@@ -1035,7 +1041,7 @@ class Cvs2Adapter:
                 self.ladder_run_id = folder.name
                 match_db.runs_upsert(self.store, folder.name, purpose='pipeline-ladder', owner='dashboard', status='running',
                                      started_at=settings['started'], settings=dict(settings, targets=targets, folder=str(folder), mode='llm' if llm else 'cpu'))
-                args = ['python3', 'tools/match_ladder.py', 'run', str(folder / 'targets.txt'),
+                args = ['python3', 'tools/match_ladder.py', 'run', '--run', folder.name,
                         '--perm-time', str(perm), '--max-diff', str(max_diff), '--tiers', '0-5' if llm else '0-3']
                 if llm:
                     args += ['--llm', '--llm-calls', str(calls), '--llm-provider', provider]
