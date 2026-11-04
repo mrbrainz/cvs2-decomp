@@ -98,7 +98,53 @@ INCLUDE_ASM("asm/nonmatchings/pull", Pull_work_next);
 
 INCLUDE_ASM("asm/nonmatchings/pull", Push_work);
 
-INCLUDE_ASM("asm/nonmatchings/pull", Hitck_init);
+extern s16 Hitck_chain_ctr;
+extern s32 Hitck_chain_end;
+extern s32 Hitck_chain_top;
+extern s16 Hitck_free_ctr;
+extern void *Hitck_free_end;
+extern M2C_UNK *Hitck_free_top;
+extern u8 Hitck_work[];
+s32 Hitck_init(void);
+s32 Hitck_init(void) {
+    s32 var_s0;
+    u8 *var_s1;
+    s32 *var_v1;
+    s32 *var_a0;
+    s16 *var_a1;
+    s32 temp_a0;
+    s32 temp_v0;
+    s32 var_a2;
+
+    Hitck_free_top = (void *)Hitck_work;
+    Hitck_free_end = Hitck_work + 0x2E80;
+    var_s1 = (void *)Hitck_work;
+    var_s0 = 0;
+    do {
+        temp_v0 = memset((s32) var_s1, 0, 0x180);
+        temp_a0 = var_s0 + 1;
+        if (temp_a0 != 0x20) {
+            M2C_FIELD(var_s1, void **, 8) = (void *) (Hitck_work + (temp_a0 * 0x180));
+        }
+        var_s0 += 1;
+        var_s1 += 0x180;
+    } while (var_s0 < 0x20);
+    var_v1 = &Hitck_chain_top;
+    var_a0 = &Hitck_chain_end;
+    var_a1 = &Hitck_chain_ctr;
+    var_a2 = 0;
+    do {
+        *var_v1 = 0;
+        *var_a0 = 0;
+        *var_a1 = 0;
+        var_a2 += 1;
+        var_v1 += 1;
+        var_a0 += 1;
+        var_a1 += 1;
+    } while (var_a2 <= 0);
+    Hitck_free_ctr = 0x20;
+    return temp_v0;
+}
 
 extern M2C_UNK Hitck_chain_top;
 void Hitck_move(s32 arg0);
