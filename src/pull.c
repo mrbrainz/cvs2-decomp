@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void Push_work(void *p);
 
 INCLUDE_ASM("asm/nonmatchings/pull", Work_init);
 
@@ -94,9 +95,58 @@ void Pull_work_end(s32 unused, void *arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/pull", Pull_work_prev);
 
-INCLUDE_ASM("asm/nonmatchings/pull", Pull_work_next);
+typedef struct WN { u8 pad0[3]; u8 idx; s32 pad1; struct WN *prev; struct WN *next; } WN;
+void Pull_work_next(WN *arg0, WN *arg1, s32 arg2);
+void Pull_work_next(WN *arg0, WN *arg1, s32 arg2) {
+    if (arg0->next == 0) {
+        arg1->next = 0;
+        arg1->prev = arg0;
+        arg0->next = arg1;
+        ((WN **)Work_chain_end)[arg2 & 0xFF] = arg1;
+        return;
+    }
+    arg1->prev = arg0;
+    arg1->next = arg0->next;
+    arg0->next->prev = arg1;
+    arg0->next = arg1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/pull", Push_work);
+extern s16 Work_free_ctr;
+extern void *Work_free_end;
+extern void *Work_free_top;
+void Push_work(void *p) {
+    WN *arg0 = (WN *)p;
+    WN *n;
+    WN *m;
+    n = arg0->prev;
+    if (n == 0) {
+        m = arg0->next;
+        ((WN **)Work_chain_top)[arg0->idx] = m;
+        if (m == 0) {
+            ((WN **)Work_chain_end)[arg0->idx] = 0;
+        } else {
+            m->prev = 0;
+        }
+    } else {
+        m = arg0->next;
+        if (m == 0) {
+            ((WN **)Work_chain_end)[arg0->idx] = n;
+            n->next = 0;
+        } else {
+            n->next = m;
+            arg0->next->prev = arg0->prev;
+        }
+    }
+    ((s16 *)Work_chain_ctr)[arg0->idx] -= 1;
+    if (Work_free_end != 0) {
+        ((WN *)Work_free_end)->prev = arg0;
+    } else {
+        Work_free_top = arg0;
+    }
+    arg0->prev = 0;
+    Work_free_end = arg0;
+    Work_free_ctr += 1;
+}
 
 extern s16 Hitck_chain_ctr;
 extern s32 Hitck_chain_end;
