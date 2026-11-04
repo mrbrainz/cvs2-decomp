@@ -84,7 +84,26 @@ INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0012);
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0013);
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_dist_calc);
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} Vec3f;
+void dm09_dist_calc(f32 *arg0, f32 *arg1, f32 *arg2);
+void dm09_dist_calc(f32 *arg0, f32 *arg1, f32 *arg2) {
+    Vec3f a;
+    Vec3f b;
+    Vec3f d;
+
+    a = *(Vec3f *)arg1;
+    b = *(Vec3f *)arg2;
+
+    d.x = b.x - a.x;
+    d.y = b.y - a.y;
+    d.z = b.z - a.z;
+
+    *(Vec3f *)arg0 = d;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_sp_calc_us);
 
