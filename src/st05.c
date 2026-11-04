@@ -89,9 +89,91 @@ INCLUDE_ASM("asm/nonmatchings/st05", st05_11_move);
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_12_move);
 
-INCLUDE_ASM("asm/nonmatchings/st05", color_add);
+s32 color_add(f32 a, f32 b, void *arg0, s16 frames);
+s32 color_add(f32 a, f32 b, void *arg0, s16 frames) {
+    PLW *wk = arg0;
+    f32 v;
+    s32 var_v0;
+    s8 temp_a2;
 
-INCLUDE_ASM("asm/nonmatchings/st05", color_sub);
+    temp_a2 = wk->unk_005;
+    var_v0 = 0;
+    switch (temp_a2) {                              /* irregular */
+    case 0:
+        if (!(a < b)) {
+            wk->unk_005 = (s8) (temp_a2 + 1);
+            wk->timer2 = frames;
+            M2C_FIELD(arg0, f32 *, 0x70) = (f32) ((1.0f - M2C_FIELD(arg0, f32 *, 0x68)) / (f32) wk->timer2);
+            M2C_FIELD(arg0, f32 *, 0x74) = (f32) ((1.0f - M2C_FIELD(arg0, f32 *, 0x68)) / (f32) wk->timer2);
+            M2C_FIELD(arg0, f32 *, 0x78) = (f32) ((1.0f - M2C_FIELD(arg0, f32 *, 0x6C)) / (f32) wk->timer2);
+            break;
+        }
+        break;
+    case 1:
+        wk->timer2 = (s16) (wk->timer2 - 1);
+        if (wk->timer2 < 0) {
+            wk->unk_005 = (s8) (wk->unk_005 + 1);
+            break;
+        }
+        v = M2C_FIELD(arg0, f32 *, 0x64);
+        M2C_FIELD(arg0, f32 *, 0x64) = v + M2C_FIELD(arg0, f32 *, 0x70);
+        v = M2C_FIELD(arg0, f32 *, 0x68);
+        M2C_FIELD(arg0, f32 *, 0x68) = v + M2C_FIELD(arg0, f32 *, 0x74);
+        v = M2C_FIELD(arg0, f32 *, 0x6C);
+        M2C_FIELD(arg0, f32 *, 0x6C) = v + M2C_FIELD(arg0, f32 *, 0x78);
+        break;
+    case 2:
+        var_v0 = 1;
+        /* Duplicate return node #10. Try simplifying control flow for better match */
+        break;
+    default:
+        break;
+    }
+    return var_v0;
+}
+
+s32 color_sub(f32 a, f32 b, void *arg0, s16 frames);
+s32 color_sub(f32 a, f32 b, void *arg0, s16 frames) {
+    PLW *wk = arg0;
+    f32 v;
+    s32 var_v0;
+    s8 temp_a2;
+
+    temp_a2 = wk->unk_005;
+    var_v0 = 0;
+    switch (temp_a2) {                              /* irregular */
+    case 0:
+        if (!(a < b)) {
+            wk->unk_005 = (s8) (temp_a2 + 1);
+            wk->timer2 = frames;
+            M2C_FIELD(arg0, f32 *, 0x70) = (f32) ((1.0f - M2C_FIELD(arg0, f32 *, 0x70)) / (f32) wk->timer2);
+            M2C_FIELD(arg0, f32 *, 0x74) = (f32) ((1.0f - M2C_FIELD(arg0, f32 *, 0x74)) / (f32) wk->timer2);
+            M2C_FIELD(arg0, f32 *, 0x78) = (f32) ((1.0f - M2C_FIELD(arg0, f32 *, 0x78)) / (f32) wk->timer2);
+            break;
+        }
+        break;
+    case 1:
+        wk->timer2 = (s16) (wk->timer2 - 1);
+        if (wk->timer2 < 0) {
+            wk->unk_005 = (s8) (wk->unk_005 + 1);
+            break;
+        }
+        v = M2C_FIELD(arg0, f32 *, 0x64);
+        M2C_FIELD(arg0, f32 *, 0x64) = v - M2C_FIELD(arg0, f32 *, 0x70);
+        v = M2C_FIELD(arg0, f32 *, 0x68);
+        M2C_FIELD(arg0, f32 *, 0x68) = v - M2C_FIELD(arg0, f32 *, 0x74);
+        v = M2C_FIELD(arg0, f32 *, 0x6C);
+        M2C_FIELD(arg0, f32 *, 0x6C) = v - M2C_FIELD(arg0, f32 *, 0x78);
+        break;
+    case 2:
+        var_v0 = 1;
+        /* Duplicate return node #10. Try simplifying control flow for better match */
+        break;
+    default:
+        break;
+    }
+    return var_v0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_01_pull_sub);
 

@@ -4,6 +4,7 @@ void cs_c_edit_plt_makage();
 extern void (*ce_work_mov08_01_jmp__808[])();
 void ce_work_mov08_01();
 #include "m2c.h"
+void cs_c_edit_plt_save(void);
 extern union { s8 bytes[0x20]; struct { s8 unk0[0x1c]; s16 unk1c; } fields; } color_edit_work;
 void omake_set00ini();
 void omake_setxxini();
@@ -340,7 +341,16 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_exit);
 
 INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_plt_init);
 
-INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_plt_save);
+void cs_c_edit_plt_backup();
+extern u8 ColorRam[];
+extern u8 EditColor[];
+void cs_c_edit_plt_save(void) {
+    s32 *temp_s0;
+
+    memcpy((s32 *) (ColorRam + 0x100), temp_s0 = (void *) ((*(&player_work->unk_001 + (color_edit_work.bytes[0xc] * 0x5D0)) << 5) + (u8 *)EditColor), 0x20);
+    memcpy(temp_s0, (s32 *) (ColorRam + 0x10), 0x20);
+    cs_c_edit_plt_backup();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_plt_editinit);
 
@@ -378,7 +388,6 @@ void cs_c_edit_plt_makage(void) {
 
 
 extern u8 ColorRam[];
-void cs_c_edit_plt_backup();
 void cs_c_edit_plt_backup(void) {
     memcpy(ColorRam + 0xD0, ColorRam + 0x10, 0x20);
 }

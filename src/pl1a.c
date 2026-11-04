@@ -1028,7 +1028,49 @@ INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_sp51);
 
 INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_sp53);
 
-INCLUDE_ASM("asm/nonmatchings/pl1a", pl1a_sp54);
+void pl1a_sp54(PLW *arg0);
+void pl1a_sp54(PLW *arg0) {
+    struct { s8 p[0x5]; u8 v; } *fa_temp_s0_5;
+    PLW *temp_s1;
+    s8 temp_v1;
+    void *temp_s0;
+
+    temp_s1 = arg0->opp;
+    temp_s0 = (u8 *)arg0 + 0x3C0;
+    fa_temp_s0_5 = (void *)temp_s0;
+    pl_char_move(arg0);
+    temp_v1 = arg0->frm_02;
+    if (temp_v1 != 0) {
+        if (arg0->dir == 0) {
+            arg0->pos_x -= (s8)temp_v1;
+        } else {
+            arg0->pos_x += (s8)temp_v1;
+        }
+        arg0->frm_02 = 0;
+    }
+    if (arg0->vel_x < 0) {
+        arg0->vel_x = 0;
+        arg0->acc_x = 0;
+    }
+    pl_rate_dir_x(arg0);
+    if (arg0->frm_03 == 1) {
+        arg0->frm_03 = 0;
+        arg0->unk_153 = 1;
+        catch_out(arg0, arg0->unk_142 + 0x60);
+        temp_s1->unk_140 = 1;
+    }
+    if ((s8) arg0->frm_flags < 0) {
+        fa_temp_s0_5->v = 0U;
+        pl_to_normal(arg0);
+    }
+    if ((fa_temp_s0_5->v != 0) && (arg0->unk_153 == 1)) {
+        pl_special_set(arg0);
+        arg0->unk_200 = 0xC;
+        arg0->dir = (s8) arg0->opp_dir;
+        arg0->unk_1AF = 1;
+        arg0->unk_142 = 1;
+    }
+}
 
 extern void (*pl1a_sp6_tbl__742[])();
 void pl1a_sp6();

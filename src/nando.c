@@ -21,7 +21,25 @@ void nando_init(void) {
     nando_cont_cnt = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/nando", training_nando_check);
+s32 training_nando_check();
+s32 training_nando_check() {
+    s8 mode = Sys->unk_03B[0xb];
+    PLW *p;
+    if (mode == 3) {
+        if (Sys->unk_03B[0xd5] != 0) {
+            player_work[0].unk_1DD = 0x10;
+            player_work[1].unk_1DD = 0x10;
+            if (Sys->unk_000[0x2d] == 1) p = &player_work[1];
+            else p = player_work;
+            return p->unk_549;
+        }
+    } else if (mode == 2 || mode == 7) {
+        player_work[0].unk_1DD = 0x10;
+        player_work[1].unk_1DD = 0x10;
+        if (player_work[0].unk_549 != 0 || player_work[1].unk_549 != 0) return 1;
+    } else if (Sys->unk_03B[0xd5] == 0) return 1;
+    return 0;
+}
 
 void nando_em_set();
 M2C_UNK nando_limit();

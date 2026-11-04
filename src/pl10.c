@@ -985,7 +985,55 @@ void pl10_sp32(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp33);
+void pl10_sp33(PLW *arg0);
+void pl10_sp33(PLW *arg0) {
+    struct { s8 p[0x1]; u8 v; } *fa_temp_s0_1;
+    s8 temp_a0_2;
+    u16 temp_a0;
+    void *temp_s0;
+
+    temp_s0 = (u8 *)arg0 + 0x3C0;
+
+    fa_temp_s0_1 = (void *)temp_s0;
+    if ((s8)arg0->frm_flags < 0) {
+        pl_to_normal();
+        return;
+    }
+    pl_char_move(arg0);
+    pl_at_mv_x(arg0);
+    temp_a0 = arg0->lever_trg;
+    if ((temp_a0 & 0x770) && ((s8) M2C_FIELD(temp_s0, s8 *, 0) == 0)) {
+        if (temp_a0 & 0x700) {
+            M2C_FIELD(temp_s0, s8 *, 0) = 1;
+        } else {
+            M2C_FIELD(temp_s0, s8 *, 0) = -1;
+        }
+    }
+    if ((arg0->frm_03 != 0) && (fa_temp_s0_1->v == 1)) {
+        temp_a0_2 = (s8) M2C_FIELD(temp_s0, s8 *, 0);
+        switch (temp_a0_2) {                        /* irregular */
+        case 1:
+            arg0->step = 4;
+            arg0->unk_15D = 1;
+            arg0->unk_153 = 0;
+            M2C_FIELD(temp_s0, s8 *, 0) = 0;
+            fa_temp_s0_1->v += 1;
+            pl_char_set(arg0, 2, arg0->unk_142 + 0x19);
+            return;
+        case -1:
+            arg0->step = 5;
+            M2C_FIELD(temp_s0, s8 *, 0) = 0;
+            fa_temp_s0_1->v += 1;
+            arg0->vel_x = -0x6C000;
+            arg0->acc_x = 0;
+            if (arg0->dir != 0) {
+                arg0->vel_x = -arg0->vel_x;
+            }
+            pl_char_set(arg0, 2, arg0->unk_142 + 0x16);
+            break;
+        }
+    }
+}
 
 void pl10_sp34();
 void pl10_sp34(PLW *wk) {

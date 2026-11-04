@@ -8,10 +8,31 @@ void type00_move_00287A20();
 void pls25_ers();
 void pls25_die();
 
-INCLUDE_ASM("asm/nonmatchings/pls25", pls25_set);
-
 extern void (*pls25_jmp_tbl__44[])();
 void pls25_move(PLW *wk);
+extern void (*pls25_ty01_tbl__70[])();
+extern void (*pls25_ty02_tbl__81[])();
+s32 pls25_set(PLW *arg0, s32 arg1, s32 arg2);
+s32 pls25_set(PLW *arg0, s32 arg1, s32 arg2) {
+    extern void pls25_move();
+    PLW *temp_v0;
+    struct Vec { f32 x, y, z; };
+
+    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls25_move;
+        M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->unk_001;
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
+        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
+        M2C_FIELD(temp_v0, s8 *, 0x21) = (s8) arg2;
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        *(struct Vec *)&temp_v0->pos_fx_x = *(struct Vec *)&arg0->pos_fx_x;
+    }
+    return (s32) temp_v0;
+}
+
 void pls25_move(PLW *wk) {
     PLW *temp_a2;
     PLW *temp_a3;
@@ -65,7 +86,6 @@ void type00_int_00287A40(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls25", type00_mov_00287B40);
 
-extern void (*pls25_ty01_tbl__70[])();
 void type01_move_00287BA0();
 void type01_move_00287BA0(PLW *wk) {
     pls25_ty01_tbl__70[wk->unk_004]();
@@ -80,7 +100,6 @@ void type01_mov_00287BC0(PLW *wk) {
     }
 }
 
-extern void (*pls25_ty02_tbl__81[])();
 void type02_move_00287C00();
 void type02_move_00287C00(PLW *wk) {
     pls25_ty02_tbl__81[wk->unk_004]();

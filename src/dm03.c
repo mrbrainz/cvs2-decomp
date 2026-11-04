@@ -206,7 +206,41 @@ void dm03_id0a(PLW *wk) {
     dm03_id0a_jmp__429[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id0a_init);
+void dm03_id0a_move(s32);
+void dm03_id0a_init(s32 a0);
+void dm03_id0a_init(s32 a0) {
+    PLW *wk = (void *)a0;
+    f32 temp_f1;
+    s16 temp_a1;
+    s32 temp_a2;
+
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= wk->timer) {
+        M2C_FIELD(a0, s8 *, 2) = 1;
+        wk->unk_004 = (s8) (wk->unk_004 + 1);
+        temp_a2 = wk->disp_flags;
+        wk->disp_flags = (s32) (temp_a2 & ~0xE);
+        wk->disp_flags = (s32) (wk->disp_flags | 0x4400);
+        M2C_FIELD(a0, s32 *, 0x64) = 0x3F800000;
+        M2C_FIELD(a0, s32 *, 0x68) = 0x3F800000;
+        M2C_FIELD(a0, s32 *, 0x6C) = 0x3F800000;
+        M2C_FIELD(a0, s16 *, 0x1E) = 0xA;
+        wk->timer = (s16) (M2C_FIELD(Sys, s16 *, 0xE) - 0xF0);
+        if (M2C_FIELD(a0, s8 *, 0x22) != 0) {
+            M2C_FIELD(a0, s32 *, 0x34) = 0;
+            M2C_FIELD(a0, s32 *, 0x30) = 0;
+            M2C_FIELD(a0, s32 *, 0x38) = 0x3FA00000;
+            wk->timer = 5;
+        } else {
+            wk->timer = 0xA;
+        }
+        temp_a1 = wk->timer;
+        temp_f1 = 0.5f / (f32)(s16)(temp_a1 + (temp_a1 * (temp_a1 - 1)) / 2);
+        M2C_FIELD(a0, f32 *, 0x70) = temp_f1;
+        M2C_FIELD(a0, f32 *, 0x54) = (f32) (temp_f1 * (f32) wk->timer);
+        M2C_FIELD(a0, f32 *, 0x70) = (f32) -M2C_FIELD(a0, f32 *, 0x70);
+        dm03_id0a_move(a0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id0a_move);
 

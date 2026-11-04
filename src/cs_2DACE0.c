@@ -316,7 +316,7 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw02);
 
 void CS_PauseMove030();
 void CS_PauseMove031();
-extern s32 CS_PauseDraw03[];
+void CS_PauseDraw03(void);
 void CS_PauseMove032();
 
 void CS_PauseMove03(void *arg0) {
@@ -335,7 +335,7 @@ void CS_PauseMove03(void *arg0) {
         CS_PauseMove032();
         break;
     }
-    SysTransSet(CS_PauseDraw03);
+    SysTransSet((void *)CS_PauseDraw03);
 }
 
 extern s8 CS_Option_Work[];
@@ -463,7 +463,28 @@ void CS_PauseMove032(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0x18) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw03);
+extern s8 CS_Pause_Work[];
+void draw_mado(s32, s32, s32, s32);
+s32 strlen(s32);
+void pause_pr(s32, s32, s32, s32);
+void CS_PauseDraw03_sub(s32, s32, s32, s32, s32);
+extern s32 pause_str[];
+void CS_PauseDraw03(void) {
+    s32 text_len;
+    s32 temp_s1;
+    s32 var_s1;
+    s32 base = (s32)CS_Pause_Work;
+
+    draw_mado(0x20, 0x5A, 0x240, 0x20);
+    temp_s1 = pause_str[2];
+    text_len = strlen(temp_s1);
+    pause_pr((s32) ((u32) (0x280 - (((text_len * 8) - text_len) * 2)) >> 1), 0x62, 0x10, temp_s1);
+    var_s1 = 0;
+    do {
+        CS_PauseDraw03_sub(base, var_s1, 0x20, 0x8A, 0x118);
+        var_s1 += 1;
+    } while (var_s1 < 2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw03_sub);
 
