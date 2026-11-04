@@ -935,6 +935,20 @@ def runs_list(path, purpose=None, limit=20, status=None):
         con.close()
 
 
+def ladder_clear_current(path):
+    """Drop `current` step markers left by a ladder run that was killed; call at ladder start and end."""
+    p = db_path(path)
+    if not p.is_file():
+        return
+    con = connect(p)
+    try:
+        with tx(con):
+            con.execute("UPDATE targets SET extra_json=json_set(extra_json,'$._ladder.current',json('null'))"
+                        " WHERE json_extract(extra_json,'$._ladder.current') IS NOT NULL")
+    finally:
+        con.close()
+
+
 def run_get(path, run_id):
     """One `runs` row as a dict with settings/summary parsed, or None."""
     p = db_path(path)
@@ -1007,7 +1021,7 @@ def pipeline_rows(path, q='', status='open', tu='', sort='active', limit=None):
         total = con.execute(f'SELECT COUNT(*) FROM targets WHERE {w}', args).fetchone()[0]
         order = {'name': 'target',
                  'near': 'CASE WHEN best_diff>0 THEN 0 ELSE 1 END, best_diff, target'}.get(
-            sort, "CASE WHEN status IN ('claimed','running') THEN 0 WHEN best_diff=0 AND status!='integrated' THEN 1"
+            sort, "CASE WHEN status IN ('claimed','running') OR json_extract(extra_json,'$._ladder.current') IS NOT NULL THEN 0 WHEN best_diff=0 AND status!='integrated' THEN 1"
                   " WHEN best_diff>0 THEN 2 ELSE 3 END, COALESCE(best_diff,1e9), target")
         sql = f'SELECT target,tu,fn,status,owner,heartbeat_at,best_diff,parked_reason,tiers_json,extra_json,' \
               f'integration_failed_json,commit_sha FROM targets WHERE {w} ORDER BY {order}'

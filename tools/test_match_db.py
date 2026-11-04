@@ -36,6 +36,17 @@ class Base(unittest.TestCase):
 
 
 class Transitions(Base):
+    def test_live_ladder_step_sorts_first_and_clears(self):
+        """R159: a target the ladder is stepping through leads the 'active' grid order; a killed run's marker clears."""
+        recs = {t: {'target': t, 'best': None, 'best_score': 5, 'tiers': {'t0': {'score': 5}}, 'sent': [], 'gate': None, 'done': False}
+                for t in ('a/one', 'b/two', 'c/three')}
+        recs['c/three']['current'] = 't2'
+        mdb.ladder_save(self.root / 'try/matching', recs)
+        rows = mdb.pipeline_rows(self.root / 'try/matching', sort='active')[2]
+        self.assertEqual(rows[0]['target'], 'c/three')
+        mdb.ladder_clear_current(self.root / 'try/matching')
+        self.assertIsNone(mdb.ladder_load(self.root / 'try/matching')['c/three']['current'])
+
     def test_wal_mode(self):
         self.assertEqual(self.con.execute('PRAGMA journal_mode').fetchone()[0], 'wal')
 

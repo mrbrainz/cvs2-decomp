@@ -424,12 +424,19 @@ def run(targets, cfg, fns=None, parked=None, manifest=None):
         if manifest:
             manifest([grid_row(r, current if r is rec else None) for r in state.values() if r['target'] in targets])
 
-    for t in targets:
-        if state[t]['best_score'] != 0:  # finished tiers are skipped inside
-            run_target(state[t], cfg, fns, parked or {}, on_change)
-            scratch_runs.release_children()  # R145: per-target tier work is not needed once its drafts are promoted
-        if cfg.get('budget') is not None and cfg['budget'].reason:
-            break
+    import match_db
+    if is_db:
+        match_db.ladder_clear_current(ROOT / 'try/matching')  # R159: markers left by a killed run are not live
+    try:
+        for t in targets:
+            if state[t]['best_score'] != 0:  # finished tiers are skipped inside
+                run_target(state[t], cfg, fns, parked or {}, on_change)
+                scratch_runs.release_children()  # R145: per-target tier work is not needed once its drafts are promoted
+            if cfg.get('budget') is not None and cfg['budget'].reason:
+                break
+    finally:
+        if is_db:
+            match_db.ladder_clear_current(ROOT / 'try/matching')
     return state
 
 

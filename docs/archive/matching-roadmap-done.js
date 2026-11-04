@@ -2667,6 +2667,24 @@
   "note": "2026-11-04: Adapter, match_runs (permuter runs) and the integration/active-run checks read matching.db; ladder grid = ladder records of the current pipeline run (runs table, else latest activity); Qwen/ladder run folders are ephemeral temp dirs with run records, summaries and last error in the store; one pipeline.lock beside the store. New Cvs2Adapter.pipeline_* + /api/pipeline/{status,plan,start,stop,integrate,seed}; legacy /api/ladder/* and /api/local-run/* routes remain as aliases until R147 (page not yet rewired). match_ladder integrate gained --targets FILE. Contract 1.0 and /api/status unchanged. Tests 664: only the pre-existing backlog-board failure. Not exercised: a live dashboard run against real daemon/ladder/Ollama."
  },
  {
+  "id": "R159",
+  "order": 131,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Live dashboard",
+  "read": [
+   "tools/dashboard-tauri/core/src/pipeline.rs",
+   "tools/dashboard-tauri/core/src/db.rs",
+   "tools/match_ladder.py"
+  ],
+  "title": "Restore the live ladder step (spinner, active first) in the target grid",
+  "description": "The R147 unified grid dropped the old ladder grid, so a running ladder was no longer visible stepping through its queue: grid rows had no `current` field, `active` meant only claimed/running queue status, and the active sort ignored the ladder, so running targets could sort out of the 300-row view. Rows now carry `current` (the ladder's running step, which the page already draws as a spinner), count as active, and sort first (SQL json_extract on extra_json._ladder.current, in Rust db.rs and match_db.py). The ladder clears stale `current` markers at start and end (match_db.ladder_clear_current) so a killed run leaves no phantom spinners.",
+  "done_when": "A target with a ladder current step shows the spinner on that step, is flagged active and sorts first; markers clear when the run ends; cargo and Python tests pass.",
+  "note": "2026-11-04: verified against a loopback server with a marker set by hand (row first, current t3, active true; cleared afterwards). test_match_db covers sort and clear. Cleared 3 stale markers left by earlier killed runs."
+ },
+ {
   "id": "R147",
   "order": 132,
   "phase": "P8",

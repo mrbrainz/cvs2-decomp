@@ -1290,10 +1290,11 @@ class Cvs2Adapter:
             best = r['best_diff']
             gate = ('integrated' if r['status'] == 'integrated' else 'rejected' if r['integration_failed_json']
                     else 'ready' if best == 0 else 'waiting')
-            rows.append(dict(target=r['target'], status=r['status'], owner=r['owner'], best=best, cells=cells, notes=notes,
+            live = rec.get('current') if rec and isinstance(rec.get('current'), str) else None
+            rows.append(dict(target=r['target'], status=r['status'], owner=r['owner'], best=best, cells=cells, notes=notes, current=live,
                              gate=gate, parked=r['parked_reason'], commit=(r['commit_sha'] or '')[:7] or None,
                              heartbeat_age=age(datetime.fromtimestamp(r['heartbeat_at'], timezone.utc).isoformat()) if r['heartbeat_at'] else None,
-                             active=r['status'] in ('claimed', 'running')))
+                             active=r['status'] in ('claimed', 'running') or live is not None))
         shown = rows[:self.GRID_LIMIT]
         return dict(total=len(rows) if stage else total, shown=len(shown), counts=counts, tiers=list(match_ladder.TIERS), rows=shown)
 

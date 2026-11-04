@@ -355,11 +355,12 @@ pub fn pipeline_targets(store: &Store, query: &BTreeMap<String, String>, now: Da
         };
         let hb = r["heartbeat_at"].as_f64().filter(|h| *h != 0.0).and_then(|h| Utc.timestamp_micros((h * 1e6) as i64).single());
         let commit: String = r["commit_sha"].as_str().unwrap_or("").chars().take(7).collect();
+        let current = ladder.get(target).and_then(|rec| rec.get("current")).filter(|c| c.is_string()).cloned().unwrap_or(Value::Null);
         rows.push(json!({
-            "target": target, "status": st, "owner": r["owner"], "best": best, "cells": cells, "notes": notes, "gate": gate,
+            "target": target, "status": st, "current": current, "owner": r["owner"], "best": best, "cells": cells, "notes": notes, "gate": gate,
             "parked": r["parked_reason"], "commit": if commit.is_empty() { Value::Null } else { json!(commit) },
             "heartbeat_age": hb.map(|h| json_f(((now - h).num_microseconds().unwrap_or(0) as f64 / 1e6).max(0.0))).unwrap_or(Value::Null),
-            "active": st == "claimed" || st == "running",
+            "active": st == "claimed" || st == "running" || current.is_string(),
         }));
     }
     let shown: Vec<Value> = rows.iter().take(GRID_LIMIT as usize).cloned().collect();

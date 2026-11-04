@@ -289,7 +289,7 @@ pub fn pipeline_rows(store: &Store, q: &str, status: &str, tu: &str, sort: &str,
     let order = match sort {
         "name" => "target",
         "near" => "CASE WHEN best_diff>0 THEN 0 ELSE 1 END, best_diff, target",
-        _ => "CASE WHEN status IN ('claimed','running') THEN 0 WHEN best_diff=0 AND status!='integrated' THEN 1 \
+        _ => "CASE WHEN status IN ('claimed','running') OR json_extract(extra_json,'$._ladder.current') IS NOT NULL THEN 0 WHEN best_diff=0 AND status!='integrated' THEN 1 \
                WHEN best_diff>0 THEN 2 ELSE 3 END, COALESCE(best_diff,1e9), target",
     };
     let mut sql = format!(
