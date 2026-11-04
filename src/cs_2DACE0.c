@@ -369,7 +369,30 @@ void key_cfg_ld(void) {
     btn_w[0x11] = (u8) ((flags >> 1) & 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", key_cfg_st);
+void key_cfg_st(void);
+void key_cfg_st(void) {
+    s32 var_a1;
+    s8 *var_a2;
+    u8 *var_a3;
+
+    var_a2 = CS_Option_Work;
+    var_a3 = btn_w;
+    var_a1 = 0;
+    do {
+        var_a1 += 1;
+        *(s16 *)(var_a2 + 0x20) = (s16)(s8)var_a3[0];
+        *(s16 *)(var_a2 + 0x22) = (s16)(s8)var_a3[1];
+        *(s16 *)(var_a2 + 0x24) = (s16)(s8)var_a3[2];
+        *(s16 *)(var_a2 + 0x26) = (s16)(s8)var_a3[3];
+        *(s16 *)(var_a2 + 0x28) = (s16)(s8)var_a3[4];
+        *(s16 *)(var_a2 + 0x2A) = (s16)(s8)var_a3[5];
+        *(s16 *)(var_a2 + 0x2C) = (s16)(s8)var_a3[6];
+        *(s16 *)(var_a2 + 0x2E) = (s16)(s8)var_a3[7];
+        var_a2 += 0x10;
+        var_a3 += 9;
+    } while (var_a1 < 2);
+    CS_Option_Work[7] = (s8)((s8)btn_w[8] | ((s8)btn_w[0x11] << 1));
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", key_cfg_def);
 
@@ -380,7 +403,7 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", get_pad_type);
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove031_sub);
 
 void CS_PauseMove031_sub(s32, s32);
-void key_cfg_st();
+void key_cfg_st(void);
 void CS_PauseMove031();
 void CS_PauseMove031(s32 arg0) {
     s32 uninit_a0;
