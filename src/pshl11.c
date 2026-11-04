@@ -10,7 +10,35 @@ INCLUDE_ASM("asm/nonmatchings/pshl11", yasakazuki_set);
 
 INCLUDE_ASM("asm/nonmatchings/pshl11", yasakazuki_move);
 
-INCLUDE_ASM("asm/nonmatchings/pshl11", yasakazuki_int);
+void yasakazuki_int(PLW *wk);
+void yasakazuki_int(PLW *wk) {
+    PLW *owner = wk->owner;
+    s32 var_v1_2;
+
+    wk->unk_004 += 1;
+    if (wk->unk_142 == 1) {
+        wk->timer = 4;
+    } else {
+        wk->timer = 8;
+    }
+    wk->timer2 = 1;
+    if (wk->dir == 0) {
+        var_v1_2 = -0x48000;
+        wk->vel_x = var_v1_2;
+    } else {
+        var_v1_2 = 0x48000;
+        wk->vel_x = var_v1_2;
+    }
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = owner->disp_prio;
+    wk->unk_002 = 0;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    *((u8 *)wk + 0x26) = 4;
+    *((u8 *)wk + 0x27) = 5;
+}
 
 void yasakazuki_mov(PLW *wk);
 void yasakazuki_mov(PLW *wk) {
