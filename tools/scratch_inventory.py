@@ -72,13 +72,33 @@ def references(repo, scratch):
     sources = list((repo / 'docs').rglob('*.md')) + [repo / 'NOTES.md', repo / 'CONTEXT.md']
     sources += [p for p in walk(scratch) if p.suffix in TEXT and not p.is_symlink() and p.is_file() and 'reports' not in p.relative_to(scratch).parts]
     path_re = re.compile(r'(?:try/|/private/tmp/cvs2-)[^\s`\"\'<>|;,()\[\]{}]+')
-    for source in sources:
+    db_records = []
+    db = scratch / 'matching/matching.db'
+    if db.is_file():  # R144: the live queue and ladder state; queue.json/state.json files are frozen history
         try:
-            if source.stat().st_size > 32 * 1024 * 1024:
+            import match_db
+            tasks = match_db.read_tasks(scratch / 'matching')
+            db_records = [{'tasks': tasks}, match_db.ladder_load(scratch / 'matching')]
+            for target, task in tasks.items():
+                if str(task.get('status', '')).lower() in ACTIVE:
+                    queue_active.append({'target': target, 'status': task['status'],
+                                         'owner': task.get('owner'), 'heartbeat': task.get('heartbeat')})
+        except Exception as e:  # noqa: BLE001
+            errors.append(f'queue.json: matching.db unreadable ({type(e).__name__})')
+    for source in sources + ([db] if db_records else []):
+        try:
+            if source != db and source.stat().st_size > 32 * 1024 * 1024:
                 errors.append(f'reference source too large: {source.relative_to(repo)}')
                 continue
-            text = source.read_text(errors='replace')
-            candidates = path_re.findall(text)
+            if source == db:
+                text, candidates = '', []
+                for record in db_records:
+                    candidates.extend(strings(record))
+                    candidates.extend(path_re.findall(json.dumps(record)))
+                records = []
+            else:
+                text = source.read_text(errors='replace')
+                candidates = path_re.findall(text)
             # Absolute paths containing spaces are preserved in structured records.
             records = []
             if source.suffix == '.json':
@@ -92,7 +112,7 @@ def references(repo, scratch):
                             errors.append(f'invalid JSONL record: {source.relative_to(repo)}')
             for record in records:
                 candidates.extend(strings(record))
-                if source.name == 'queue.json':
+                if source.name == 'queue.json' and not db_records:
                     for target, task in record.get('tasks', {}).items():
                         if str(task.get('status', '')).lower() in ACTIVE:
                             queue_active.append({'target': target, 'status': task['status'],

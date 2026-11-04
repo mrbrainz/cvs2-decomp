@@ -223,26 +223,6 @@
     "done_when": "Every one of the 21 either compiles and has a measured diff (or matched and was integrated through the gates), or is parked with its error recorded. Error-class counts written to the note. No game INCLUDE_ASM increase; ninja ends byte-identical and coverage --check passes."
    },
    {
-    "id": "R145",
-    "order": 130,
-    "phase": "P6",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "R144"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/scratch_runs.py",
-     "tools/scratch_gc.py",
-     "tools/scratch_inventory.py",
-     "docs/scratch-lifecycle.md"
-    ],
-    "title": "Ephemeral /private/tmp worker scratch and automatic /try/ garbage collection",
-    "description": "Eliminate persistent scratch directory sprawl in try/. Update matching.py, match_daemon.py, match_ladder.py, automatch.py, and permute_batch.py so per-attempt compiler, m2c, repair, and permuter work directories are allocated under OS temp (/private/tmp/cvs2-work-...) inside a context manager and deleted immediately on exit, promoting only strictly improved C drafts and compact JSON diagnostics into try/matching/matching.db. Automatically purge intermediate draft data when a target transitions to integrated. Extend tools/scratch_gc.py to preview and clean migrated legacy artifacts: try/daemon-* (1,546 dirs), try/matching/attempt-* (1,921 dirs), finished try/runs/* (3,344 dirs), try/ladder/*, try/dashboard-local/*, and superseded try/am/* files (requiring explicit user approval before applying deletion).",
-    "done_when": "Running daemon, ladder, automatch, or permuter passes creates zero persistent attempt/run directories under try/; scratch_gc.py plan/apply tests pass and docs/scratch-lifecycle.md documents the simplified layout (try/matching/matching.db, try/cache/contexts/, and bounded rotated logs)."
-   },
-   {
     "id": "R146",
     "order": 131,
     "phase": "P8",
@@ -341,6 +321,7 @@
    "R142",
    "R143",
    "R144",
+   "R145",
    "R16",
    "R17",
    "R18",

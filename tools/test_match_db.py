@@ -269,5 +269,43 @@ class Views(Base):
         mdb.migrate(self.db, self.root, force=True)
 
 
+class Drafts(Base):
+    """R145: drafts outlive the work directories that produced them."""
+
+    def test_submitted_draft_survives_manifest_deletion_and_is_purged_on_integration(self):
+        d = self.root / 'try/matching'
+        work = self.root / 'work'; work.mkdir()
+        draft = work / 'f.c'; draft.write_text('int f(){return 1;}')
+        man = work / 'm.json'; man.write_text(json.dumps({'candidates': [{'draft_path': str(draft)}]}))
+        digest = mdb.sha('int f(){return 1;}')
+        with mdb.tasks_state(d) as s:
+            s['tasks']['tu/f'] = {'status': 'submitted', 'history': [], 'manifest': str(man), 'draft_sha256': digest,
+                                  'result': 'diff=2'}
+        import shutil; shutil.rmtree(work)
+        task = mdb.read_tasks(d)['tu/f']
+        path = mdb.task_draft(d, task)
+        self.assertEqual(path.read_text(), 'int f(){return 1;}')
+        self.assertEqual(path.parent, self.root / 'try/cache/drafts')
+        with mdb.tasks_state(d) as s:
+            s['tasks']['tu/f']['status'] = 'integrated'
+        self.assertEqual(self.con.execute('SELECT COUNT(*) FROM drafts').fetchone()[0], 0)
+
+    def test_backfill_repoints_seeds_and_ladder_drafts(self):
+        d = self.root / 'try/matching'
+        old = self.root / 'try/runs/x'; old.mkdir(parents=True)
+        (old / 'seed.c').write_text('seed text'); (old / 'best.c').write_text('best text')
+        with mdb.tasks_state(d) as s:
+            s['tasks']['tu/a'] = {'status': 'available', 'history': [], 'seed': {'draft': str(old / 'seed.c'), 'score': 3}}
+        mdb.ladder_save(d, {'tu/b': {'target': 'tu/b', 'best': str(old / 'best.c'), 'best_score': 2,
+                                      'tiers': {'t3': {'score': 2, 'draft': str(old / 'best.c')}}, 'sent': []}})
+        n = mdb.backfill_drafts(d)
+        self.assertEqual((n['seeds'], n['ladder']), (1, 2))
+        cache = str(self.root / 'try/cache/drafts')
+        self.assertTrue(mdb.read_tasks(d)['tu/a']['seed']['draft'].startswith(cache))
+        rec = mdb.ladder_load(d)['tu/b']
+        self.assertTrue(rec['best'].startswith(cache) and rec['tiers']['t3']['draft'] == rec['best'])
+        self.assertEqual(Path(rec['best']).read_text(), 'best text')
+
+
 if __name__ == '__main__':
     unittest.main()

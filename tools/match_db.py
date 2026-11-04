@@ -16,6 +16,7 @@ import argparse
 import contextlib
 import hashlib
 import json
+import os
 import re
 import sqlite3
 import sys
@@ -48,6 +49,7 @@ CREATE TABLE IF NOT EXISTS runs(
   run_id TEXT PRIMARY KEY, purpose TEXT, owner TEXT, pid INTEGER, status TEXT,
   settings_json TEXT, summary_json TEXT, started_at TEXT, finished_at TEXT, stop_reason TEXT);
 CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS drafts(sha TEXT PRIMARY KEY, text TEXT NOT NULL, created_at TEXT);
 """
 
 TERMINAL = ('integrated', 'excluded')
@@ -613,6 +615,15 @@ def save_tasks(con, tasks, before):
             score = task['seed']['score']
         if task.get('status') == 'integrated':
             con.execute('UPDATE targets SET best_draft_text=NULL WHERE target=?', (target,))
+            if task.get('draft_sha256'):
+                con.execute('DELETE FROM drafts WHERE sha=?', (task['draft_sha256'],))
+        elif task.get('draft_sha256') and task.get('manifest'):
+            with contextlib.suppress(Exception):  # the submission's exact draft outlives its work directory
+                text = _read(json.loads(Path(task['manifest']).read_text())['candidates'][0]['draft_path'])
+                if text is not None and sha(text) == task['draft_sha256']:
+                    con.execute('INSERT OR IGNORE INTO drafts VALUES(?,?,?)', (task['draft_sha256'], text, now()))
+        if task.get('status') == 'integrated':
+            pass
         elif score is not None:
             draft = None
             with contextlib.suppress(Exception):
@@ -620,6 +631,105 @@ def save_tasks(con, tasks, before):
             offer_draft(con, target, score, draft)
     for target in set(before) - set(tasks):
         con.execute('UPDATE targets SET queued=0 WHERE target=?', (target,))
+
+
+def draft_cache(path):
+    return db_path(path).parent.parent / 'cache/drafts'
+
+
+def materialize(path, digest):
+    """Write drafts[digest] to try/cache/drafts/<sha>.c (a regenerable cache) and return the file, or None."""
+    out = draft_cache(path) / (digest + '.c')
+    if out.is_file():
+        return out
+    p = db_path(path)
+    if not p.is_file():
+        return None
+    con = connect(p, readonly=True)
+    try:
+        row = con.execute('SELECT text FROM drafts WHERE sha=?', (digest,)).fetchone()
+    finally:
+        con.close()
+    if row is None:
+        return None
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_suffix('.tmp%d' % os.getpid())
+    tmp.write_text(row['text'])
+    os.replace(tmp, out)
+    return out
+
+
+def task_draft(path, task):
+    """The submitted draft of a queue task as a readable file: the manifest's while it exists, else the store's."""
+    with contextlib.suppress(Exception):
+        draft = Path(json.loads(Path(task['manifest']).read_text())['candidates'][0]['draft_path'])
+        if draft.is_file():
+            return draft
+    return materialize(path, task['draft_sha256']) if task.get('draft_sha256') else None
+
+
+def put_draft_text(path, text):
+    """Store a draft by content hash; returns the hash."""
+    con = connect(db_path(path))
+    try:
+        with tx(con):
+            con.execute('INSERT OR IGNORE INTO drafts VALUES(?,?,?)', (sha(text), text, now()))
+    finally:
+        con.close()
+    return sha(text)
+
+
+def promote_file(path, file):
+    """Keep an improved draft: store its text in matching.db and return the stable cache file path."""
+    digest = put_draft_text(path, Path(file).read_text())
+    return str(materialize(path, digest))
+
+
+def backfill_drafts(path):
+    """Before deleting legacy attempt directories: copy every referenced draft into the store and
+    repoint retry seeds at the content-addressed cache. Returns counts."""
+    n = dict(submitted=0, seeds=0)
+    con = connect(db_path(path))
+    try:
+        with tx(con):
+            for r in con.execute('SELECT target,extra_json FROM targets WHERE queued=1'):
+                ex = loads(r['extra_json'], {})
+                if ex.get('draft_sha256') and ex.get('manifest'):
+                    with contextlib.suppress(Exception):
+                        text = _read(json.loads(Path(ex['manifest']).read_text())['candidates'][0]['draft_path'])
+                        if text is not None and sha(text) == ex['draft_sha256']:
+                            con.execute('INSERT OR IGNORE INTO drafts VALUES(?,?,?)', (ex['draft_sha256'], text, now()))
+                            n['submitted'] += 1
+    finally:
+        con.close()
+    cache = str(draft_cache(path))
+    todo = {t: v['seed']['draft'] for t, v in read_tasks(path).items()
+            if isinstance(v.get('seed'), dict) and v['seed'].get('draft') and Path(v['seed']['draft']).is_file()
+            and not str(v['seed']['draft']).startswith(cache)}
+    digests = {t: put_draft_text(path, Path(f).read_text()) for t, f in todo.items()}  # own connections, before the state tx
+    for digest in set(digests.values()):
+        materialize(path, digest)
+    with tasks_state(path) as data:
+        for target, digest in digests.items():
+            data['tasks'][target]['seed']['draft'] = str(draft_cache(path) / (digest + '.c'))
+            n['seeds'] += 1
+    # ladder records: best/tier drafts that live in scratch directories move to the stable cache
+    stable = (str(draft_cache(path)), str(db_path(path).parent.parent / 'am'))
+    recs = ladder_load(path)
+    changed = {}
+    for target, rec in recs.items():
+        def move(value):
+            if value and Path(value).is_file() and not str(value).startswith(stable):
+                n['ladder'] = n.get('ladder', 0) + 1
+                return promote_file(path, value)
+            return value
+        new_best = move(rec.get('best'))
+        tiers = {k: dict(t, draft=move(t.get('draft'))) if t.get('draft') else t for k, t in rec.get('tiers', {}).items()}
+        if new_best != rec.get('best') or tiers != rec.get('tiers'):
+            changed[target] = dict(rec, best=new_best, tiers=tiers)
+    if changed:
+        ladder_save(path, changed)
+    return n
 
 
 @contextlib.contextmanager

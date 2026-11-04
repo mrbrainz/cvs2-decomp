@@ -57,12 +57,11 @@ def settings(data):
                 concurrency=1, repair_variants=12)
 
 
-def seed_draft(task):
+def seed_draft(task, root=None):
     seed = task.get('seed') or {}
     if task.get('status') == 'submitted':
-        manifest = read(task.get('manifest'), {})
-        rows = manifest.get('candidates') or []
-        path = rows[0].get('draft_path') if rows else None
+        import match_db
+        path = match_db.task_draft(Path(root or Path(__file__).resolve().parent.parent) / 'try/matching', task)
         result = re.fullmatch(r'diff=(\d+)', task.get('result') or '')
         if path and Path(path).is_file() and result and (seed.get('score') is None or int(result[1]) <= seed['score']):
             return path
@@ -109,7 +108,7 @@ def smart_plan(root, data, candidates):
                 if fingerprint is None:
                     reason = 'cannot verify parked input fingerprint'
                 else:
-                    fp = daemon.target_fingerprint(target, [default if default.is_file() else None, seed_draft(task)],
+                    fp = daemon.target_fingerprint(target, [default if default.is_file() else None, seed_draft(task, root)],
                                                     context='rich', inputs=fingerprint)
                     if f'fp={fp}' in (parked[target].get('limitations') or ''):
                         reason = 'parked unchanged inputs'

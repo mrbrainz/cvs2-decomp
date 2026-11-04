@@ -6,6 +6,7 @@ import fcntl
 import json
 import os
 import re
+import shutil
 from pathlib import Path
 import time
 
@@ -155,11 +156,172 @@ def apply(plan,approved_id,audit_path=None):
                 note='st_blocks estimate; APFS physical free-space change may differ')
 
 
+# ---- R145: one-time cleanup of attempt/run directories that predate the ephemeral work layout ------
+
+LEGACY_SCHEMA = 'cvs2-scratch-legacy-gc-v1'
+
+
+def tree_stats(path):
+    files = size = 0
+    for base, dirs, names in os.walk(path):
+        for name in names:
+            try:
+                st = os.lstat(os.path.join(base, name))
+            except OSError:
+                continue
+            files += 1
+            size += st.st_blocks * 512
+    return files, size
+
+
+def draft_references(scratch):
+    """Paths the store still points at (retry seeds, ladder best drafts, undrafted manifests)."""
+    import match_db
+    refs = set()
+    tasks = match_db.read_tasks(scratch / 'matching')
+    con = match_db.connect(scratch / 'matching/matching.db', readonly=True)
+    try:
+        stored = {r[0] for r in con.execute('SELECT sha FROM drafts')}
+    finally:
+        con.close()
+    for task in tasks.values():
+        seed = task.get('seed') or {}
+        if seed.get('draft'):
+            refs.add(seed['draft'])
+        if task.get('status') not in ('integrated', 'excluded') and task.get('manifest') \
+                and task.get('draft_sha256') not in stored:
+            refs.add(task['manifest'])
+    for rec in match_db.ladder_load(scratch / 'matching').values():
+        for value in [rec.get('best'), *[t.get('draft') for t in rec.get('tiers', {}).values()]]:
+            if value:
+                refs.add(value)
+    return {str(Path(os.path.abspath(r))) for r in refs if isinstance(r, str)}
+
+
+def legacy_candidates(repo=inv.ROOT, min_age_days=1):
+    repo = Path(repo).resolve(); scratch = repo / 'try'
+    live = inv.processes()
+    if not live['known'] or live['matching_pids']:
+        return [], ['matching liveness unknown or active; collection disabled']
+    db = scratch / 'matching/matching.db'
+    import match_db
+    if not db.is_file():
+        return [], ['matching.db missing; migrate first']
+    con = match_db.connect(db, readonly=True)
+    try:
+        if not con.execute("SELECT 1 FROM meta WHERE key='cutover'").fetchone():
+            return [], ['matching.db is not the live store (no cutover); collection disabled']
+    finally:
+        con.close()
+    if any(str(t.get('status')).lower() in inv.ACTIVE for t in match_db.read_tasks(scratch / 'matching').values()):
+        return [], ['active queue claims; collection disabled']
+    refs = draft_references(scratch)
+    cutoff = time.time() - min_age_days * 86400
+    found = []
+
+    def add(path, reason):
+        if path.is_symlink() or path.stat().st_mtime < 0 or path.lstat().st_mtime > cutoff:
+            return
+        shown = str(path)
+        if any(r == shown or r.startswith(shown + os.sep) for r in refs):
+            return  # a draft the store still points at lives here; run backfill-drafts first
+        st = path.lstat()
+        if path.is_dir():
+            files, size = tree_stats(path)
+        else:
+            files, size = 1, st.st_blocks * 512
+        found.append(dict(path=str(path.relative_to(scratch)), kind='directory' if path.is_dir() else 'file',
+                          dev=st.st_dev, ino=st.st_ino, mtime_ns=st.st_mtime_ns, size=st.st_size,
+                          files=files, allocated_bytes=size, reason=reason))
+
+    for d in sorted(scratch.glob('daemon-*')):
+        if d.is_dir():
+            add(d, 'legacy daemon directory')
+    for d in sorted((scratch / 'matching').glob('attempt-*')):
+        if d.is_dir():
+            add(d, 'legacy attempt directory (draft promoted to matching.db)')
+    for d in sorted((scratch / 'runs').glob('*')):
+        if not d.is_dir() or d.is_symlink():
+            continue
+        try:
+            data = runs.read(d)
+            if data['status'] not in runs.TERMINAL or data.get('pinned'):
+                continue
+        except (OSError, ValueError):
+            pass  # no valid manifest: old and unreferenced is enough
+        add(d, 'finished run directory')
+    for d in sorted((scratch / 'ladder').glob('*')):
+        add(d, 'legacy ladder state/run (tiers live in matching.db)')
+    for d in sorted((scratch / 'dashboard-local').glob('*')):
+        if d.is_dir():
+            add(d, 'legacy dashboard local run')
+    for name in ('results.txt', 'results.txt.lock'):
+        if (scratch / 'am' / name).is_file():
+            add(scratch / 'am' / name, 'superseded automatch register (matching.db)')
+    for d in sorted((scratch / 'am').glob('w[0-9]*')):
+        if d.is_dir():
+            add(d, 'automatch per-process work directory')
+    return found, []
+
+
+def legacy_plan(repo=inv.ROOT, min_age_days=1):
+    found, blockers = legacy_candidates(repo, min_age_days)
+    result = dict(schema=LEGACY_SCHEMA, repo=str(Path(repo).resolve()), created=runs.now(), min_age_days=min_age_days,
+                  candidates=found, blockers=blockers,
+                  estimated_allocated_bytes=sum(c['allocated_bytes'] for c in found),
+                  summary={r: sum(1 for c in found if c['reason'] == r) for r in sorted({c['reason'] for c in found})})
+    result['approval_id'] = plan_id(result)
+    return result
+
+
+def legacy_apply(plan, approved_id, audit_path=None):
+    if plan.get('schema') != LEGACY_SCHEMA or approved_id != plan_id(plan) or approved_id != plan['approval_id']:
+        raise ValueError('approval does not match exact plan')
+    if plan['blockers']:
+        raise ValueError('blocked plan')
+    repo = Path(plan['repo']).resolve(); scratch = repo / 'try'
+    current, blockers = legacy_candidates(repo, plan['min_age_days'])
+    if blockers:
+        raise ValueError('; '.join(blockers))
+    allowed = {c['path']: c for c in current}
+    for row in plan['candidates']:
+        if row['path'] not in allowed or identity(row) != identity(allowed[row['path']]):
+            raise ValueError('candidate changed or protected: ' + row['path'])
+        safe_path(scratch, row['path'])
+    removed = []
+    for row in plan['candidates']:
+        live = inv.processes()
+        if not live['known'] or live['matching_pids']:
+            raise ValueError('matching activity changed; stop and re-plan')
+        path = safe_path(scratch, row['path'])
+        if path.is_symlink():
+            raise ValueError('candidate became a symlink: ' + row['path'])
+        if row['kind'] == 'directory':
+            shutil.rmtree(path)
+        else:
+            path.unlink()
+        removed.append(dict(path=row['path'], allocated_bytes=row['allocated_bytes']))
+        if audit_path:
+            runs.atomic_json(audit_path, dict(approval_id=approved_id, removed=removed, status='applying'))
+    return dict(approval_id=approved_id, removed=removed, status='completed',
+                removed_allocated_bytes=sum(r['allocated_bytes'] for r in removed))
+
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__); sub=ap.add_subparsers(dest='cmd',required=True)
     p=sub.add_parser('plan'); p.add_argument('--root',type=Path,default=inv.ROOT); p.add_argument('--min-age-days',type=float,default=1); p.add_argument('--output',type=Path,required=True)
     p=sub.add_parser('apply'); p.add_argument('plan',type=Path); p.add_argument('--approved-plan',required=True); p.add_argument('--audit',type=Path,required=True)
+    p=sub.add_parser('legacy-plan',help='R145: preview deletion of pre-ephemeral attempt/run directories'); p.add_argument('--root',type=Path,default=inv.ROOT); p.add_argument('--min-age-days',type=float,default=1); p.add_argument('--output',type=Path,required=True)
+    p=sub.add_parser('legacy-apply',help='R145: apply an exact, user-approved legacy plan'); p.add_argument('plan',type=Path); p.add_argument('--approved-plan',required=True); p.add_argument('--audit',type=Path,required=True)
+    p=sub.add_parser('backfill-drafts',help='R145: store referenced drafts in matching.db before legacy cleanup')
     a=ap.parse_args()
+    if a.cmd=='backfill-drafts':
+        import match_db; print(json.dumps(match_db.backfill_drafts(inv.ROOT/'try/matching'))); return
+    if a.cmd=='legacy-plan':
+        result=legacy_plan(a.root,a.min_age_days); a.output.parent.mkdir(parents=True,exist_ok=True); runs.atomic_json(a.output,result)
+        print(json.dumps({k:v for k,v in result.items() if k!='candidates'},indent=2)); print('candidates:',len(result['candidates'])); return
+    if a.cmd=='legacy-apply':
+        a.audit.parent.mkdir(parents=True,exist_ok=True); result=legacy_apply(json.loads(a.plan.read_text()),a.approved_plan,a.audit); runs.atomic_json(a.audit,result); print(json.dumps(result,indent=2)); return
     if a.cmd=='plan':
         result=plan(a.root,a.min_age_days); a.output.parent.mkdir(parents=True,exist_ok=True); runs.atomic_json(a.output,result)
         print(json.dumps({k:v for k,v in result.items() if k!='candidates'},indent=2)); print('candidates:',len(result['candidates']))

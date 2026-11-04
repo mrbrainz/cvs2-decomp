@@ -65,6 +65,12 @@ def one(fn):
     return line
 
 
+def promote(src):
+    """R145: the batch work directory is deleted on exit; keep the improved draft in matching.db."""
+    import match_db
+    return match_db.promote_file(MAIN / "try/matching", src)
+
+
 def scored(fn, asm, t0):
     parent = run / "targets" / fn
     parent.mkdir(parents=True, exist_ok=True)
@@ -81,11 +87,11 @@ def scored(fn, asm, t0):
                            text=True, stdin=subprocess.DEVNULL, timeout=120, env=run_env).stdout.strip().splitlines()
         last = r[-1] if r else ""
         if "MATCH" in last:
-            return f"{fn} MATCH {src}"
+            return f"{fn} MATCH {promote(src)}"
         m = re.search(r"(\d+) diff lines", last)
         if m and (best is None or int(m.group(1)) < best[0]):
             best = (int(m.group(1)), src)
-    return f"{fn} diff={best[0]} {best[1]}" if best else f"{fn} none"
+    return f"{fn} diff={best[0]} {promote(best[1])}" if best else f"{fn} none"
 
 
 batch_session = uuid.uuid4().hex

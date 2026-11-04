@@ -10,12 +10,16 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 import uuid
 
 ROOT = Path(__file__).resolve().parent.parent
 CURRENT = contextvars.ContextVar('scratch_run', default=None)
+# R145: per-attempt work directories are ephemeral, under the OS temp area, never under try/.
+WORK_ROOT = Path('/private/tmp') if Path('/private/tmp').is_dir() else Path(tempfile.gettempdir())
+WORK_PREFIX = 'cvs2-work-'
 TERMINAL = {'completed', 'failed', 'interrupted'}
 SECRET = re.compile(r'token|password|secret|api.?key|credential|authorization', re.I)
 
@@ -77,6 +81,28 @@ def read(run):
     return data
 
 
+def mirror(data, status=None):
+    """R145: copy the manifest into matching.db `runs` (compact JSON) so it outlives the work directory."""
+    db = data.get('db')
+    if not db:
+        return
+    try:
+        import match_db
+        con = match_db.connect(db)
+        try:
+            with match_db.tx(con):
+                con.execute('INSERT OR IGNORE INTO runs(run_id,purpose,owner,pid,status,started_at) VALUES(?,?,?,?,?,?)',
+                            (data['id'], data.get('purpose'), data.get('owner'), data.get('pid'), 'running', data.get('created')))
+                con.execute('UPDATE runs SET status=?, settings_json=?, summary_json=?, finished_at=? WHERE run_id=?',
+                            (status or data.get('status'), json.dumps(data.get('settings') or {}),
+                             json.dumps({k: v for k, v in data.items() if k not in ('settings', 'artifacts')}),
+                             data.get('finished'), data['id']))
+        finally:
+            con.close()
+    except Exception:  # noqa: BLE001 - run bookkeeping must never fail a matching run
+        pass
+
+
 @contextmanager
 def locked(run):
     run = Path(run)
@@ -88,6 +114,7 @@ def locked(run):
         yield data
         data['updated'] = now()
         atomic_json(run / 'run.json', data)
+        mirror(data)
 
 
 def create(topic, owner='manual', targets=(), settings=None, repo=ROOT, parent=None, kind='run'):
@@ -95,7 +122,7 @@ def create(topic, owner='manual', targets=(), settings=None, repo=ROOT, parent=N
         raise ValueError('topic must be a short filename-safe identifier')
     parent = Path(parent or Path(repo) / 'try/runs')
     parent.mkdir(parents=True, exist_ok=True)
-    prefix = ('cvs2-' if parent == Path('/private/tmp') else '') + datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S_') + topic + '_'
+    prefix = (WORK_PREFIX if parent == WORK_ROOT else '') + datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S_') + topic + '_'
     run = Path(tempfile.mkdtemp(prefix=prefix, dir=parent)).resolve()
     for sub in ('logs', 'targets', 'cache'):
         (run / sub).mkdir()
@@ -169,22 +196,44 @@ def child(topic, target=None, repo=ROOT):
     if parent:
         read(parent)
         parent = Path(parent) / 'operations'
-    return create(topic, targets=[target] if target else [], repo=repo, parent=parent)
+    return create(topic, targets=[target] if target else [], repo=repo, parent=parent or WORK_ROOT)
+
+
+CLEANING = ('daemon-target', 'daemon-session', 'ladder', 'ladder-permute', 'permuter-batch')
 
 
 @contextmanager
-def scope(topic, target=None, repo=ROOT):
+def scope(topic, target=None, repo=ROOT, cleanup=None):
+    """Run directory for one operation. Nested scopes live inside their parent's tree. Directories of
+    `cleanup` scopes (default: those in CLEANING, whose callers promote what they keep) are deleted on exit (R145);
+    set MATCH_KEEP_WORK=1 to keep them for debugging. The manifest is mirrored into matching.db."""
+    nested = bool(CURRENT.get() or os.environ.get('MATCH_RUN_ROOT'))
     run = child(topic, target, repo)
+    if cleanup is None:
+        cleanup = topic in CLEANING or topic.startswith('automatch-')  # scopes whose results escape stay until their owner exits
+    with locked(run) as data:
+        data['db'] = str(Path(repo) / 'try/matching/matching.db')
     token = CURRENT.set(run)
+    failed = False
     try:
         yield run
     except BaseException as exc:
+        failed = True
         finish(run, 'completed' if isinstance(exc, SystemExit) and exc.code in (None, 0) else 'interrupted' if isinstance(exc, KeyboardInterrupt) else 'failed', {'error_type': type(exc).__name__})
         raise
     else:
         finish(run)
     finally:
         CURRENT.reset(token)
+        if cleanup and not os.environ.get('MATCH_KEEP_WORK'):
+            shutil.rmtree(run, ignore_errors=True)
+
+
+def release_children():
+    """Delete the finished child work directories of the current scope (keeps its manifest and logs)."""
+    run = CURRENT.get()
+    if run and not os.environ.get('MATCH_KEEP_WORK'):
+        shutil.rmtree(Path(run) / 'operations', ignore_errors=True)
 
 
 def environment():

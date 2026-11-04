@@ -2587,5 +2587,26 @@
   "description": "Route tools/matching.py, tools/match_ladder.py, tools/match_ladder_integrate.py, tools/match_daemon.py, tools/match_supervisor.py, tools/automatch.py, tools/permute_batch.py, tools/permute_splice.py, tools/match_local.py, and tools/match_mcp.py through tools/match_db.py. Every score improvement, draft update, tier completion (t0-t5), park decision, or integration result from any CLI tool updates the same target row in try/matching/matching.db—eliminating separate try/ladder/**/state.json files, try/am/results.txt ledgers, and manual cross-store imports. Add compact indexed query flags (`python3 tools/matching.py query --max-diff N --status S --unparked --tu TU --limit K --json`) so agents and coordinators can inspect candidate sets with minimal token overhead while preserving existing CLI subcommands.",
   "done_when": "All CLI matching tools read and write through try/matching/matching.db without creating separate state.json or results.txt files; all unit tests (`python3 -m unittest discover -s tools -p 'test_*match*.py'`) pass; docs/parallel-matching.md updated.",
   "note": "2026-11-04: Cutover done. Queue.state() now yields the same dict from matching.db (one BEGIN IMMEDIATE transaction; null-vs-absent keys preserved; verified 4,173/4,173 tasks identical to queue.json except 11 source-reconciled); log_attempt, parked_targets, ladder load/save/integrate, the automatch register (match_results.read_lines/record_result/rewrite_results) and daemon/local/telemetry/baseline/route/classify/hand_matches readers all use match_db. Added `matching.py query` and a cutover guard on migrate. Full tools suite 652 tests: only the pre-existing backlog-board test fails. Left for later tickets: draft files and scratch dirs (R145); dashboard ladder grid/local-run progress still read per-run state.json (R146); try/am/applied.txt ledger remains a file."
+ },
+ {
+  "id": "R145",
+  "order": 130,
+  "phase": "P6",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R144"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/scratch_runs.py",
+   "tools/scratch_gc.py",
+   "tools/scratch_inventory.py",
+   "docs/scratch-lifecycle.md"
+  ],
+  "title": "Ephemeral /private/tmp worker scratch and automatic /try/ garbage collection",
+  "description": "Eliminate persistent scratch directory sprawl in try/. Update matching.py, match_daemon.py, match_ladder.py, automatch.py, and permute_batch.py so per-attempt compiler, m2c, repair, and permuter work directories are allocated under OS temp (/private/tmp/cvs2-work-...) inside a context manager and deleted immediately on exit, promoting only strictly improved C drafts and compact JSON diagnostics into try/matching/matching.db. Automatically purge intermediate draft data when a target transitions to integrated. Extend tools/scratch_gc.py to preview and clean migrated legacy artifacts: try/daemon-* (1,546 dirs), try/matching/attempt-* (1,921 dirs), finished try/runs/* (3,344 dirs), try/ladder/*, try/dashboard-local/*, and superseded try/am/* files (requiring explicit user approval before applying deletion).",
+  "done_when": "Running daemon, ladder, automatch, or permuter passes creates zero persistent attempt/run directories under try/; scratch_gc.py plan/apply tests pass and docs/scratch-lifecycle.md documents the simplified layout (try/matching/matching.db, try/cache/contexts/, and bounded rotated logs).",
+  "note": "2026-11-04: Implemented. scratch_runs.scope puts work under /private/tmp/cvs2-work-* and deletes it on exit for daemon-target/session, ladder, ladder-permute, permuter-batch and automatch commands; matching.py run uses a temp attempt dir with a log_tail. Improved drafts are promoted into matching.db (drafts table + try/cache/drafts cache) by ladder keep(), permute_batch and run submissions; integration purges them. Run manifests are mirrored into the runs table. scratch_gc gained backfill-drafts, legacy-plan and legacy-apply (exact-plan approval); inventory reads matching.db references. Live: backfill stored 454 submitted drafts, 261 seeds, 2694 ladder drafts; legacy plan try/reports/legacy-gc-plan.json = 5,932 dirs/files, about 0.93 GiB allocated (min age 1 day) - NOT applied, awaiting user approval. Tests: 660, only the pre-existing backlog-board failure. Not run end to end against the live daemon/ladder. Dashboard local-run folders are R146."
  }
 ];

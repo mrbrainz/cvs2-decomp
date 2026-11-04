@@ -75,4 +75,52 @@ class GCTests(unittest.TestCase):
         with self.assertRaises(ValueError): gc.apply(p,p['approval_id'])
 
 
+class LegacyGCTests(unittest.TestCase):
+    def setUp(self):
+        import match_db
+        self.tmp=tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
+        self.root=Path(self.tmp.name).resolve(); self.t=self.root/'try'
+        self.ps=patch.object(inv,'processes',return_value={'known':True,'matching_pids':[]}); self.ps.start(); self.addCleanup(self.ps.stop)
+        for d in ('daemon-a','matching/attempt-1','runs/r1','ladder/old','dashboard-local/x','am/w123'):
+            (self.t/d).mkdir(parents=True); (self.t/d/'f.txt').write_text('x'*100)
+        (self.t/'am/results.txt').write_text('f tu MATCH 4\n'); (self.t/'am/keep.c').write_text('draft'); (self.t/'ladder/state.json').write_text('{}')
+        (self.t/'dashboard-local/run.lock').write_text('')
+        self.db=self.t/'matching'
+        match_db.connect(self.db/'matching.db').close()
+        self.match_db=match_db
+
+    def cutover(self):
+        con=self.match_db.connect(self.db/'matching.db'); con.execute("INSERT OR REPLACE INTO meta VALUES('cutover','now')"); con.close()
+
+    def test_requires_cutover_then_plans_exact_set_and_keeps_drafts(self):
+        p=gc.legacy_plan(self.root,0); self.assertTrue(p['blockers']); self.assertEqual(p['candidates'],[])
+        self.cutover(); p=gc.legacy_plan(self.root,0)
+        paths={c['path'] for c in p['candidates']}
+        self.assertEqual(paths,{'daemon-a','matching/attempt-1','runs/r1','ladder/old','ladder/state.json','dashboard-local/x',
+                                'am/results.txt','am/w123'})
+        self.assertNotIn('am/keep.c',paths); self.assertNotIn('dashboard-local/run.lock',paths)
+        with self.assertRaises(ValueError): gc.legacy_apply(p,'wrong')
+        r=gc.legacy_apply(p,p['approval_id']); self.assertEqual(len(r['removed']),8)
+        self.assertTrue((self.t/'am/keep.c').exists()); self.assertFalse((self.t/'daemon-a').exists())
+        self.assertEqual(gc.legacy_plan(self.root,0)['candidates'],[])
+
+    def test_referenced_draft_blocks_its_directory_until_backfilled(self):
+        self.cutover()
+        with self.match_db.tasks_state(self.db) as s:
+            s['tasks']['tu/a']={'status':'available','history':[],'seed':{'draft':str(self.t/'runs/r1/f.txt'),'score':2}}
+        paths={c['path'] for c in gc.legacy_plan(self.root,0)['candidates']}
+        self.assertNotIn('runs/r1',paths); self.assertIn('daemon-a',paths)
+        self.match_db.backfill_drafts(self.db)
+        self.assertIn('runs/r1',{c['path'] for c in gc.legacy_plan(self.root,0)['candidates']})
+
+    def test_active_claim_and_changed_candidate_stop_apply(self):
+        self.cutover(); p=gc.legacy_plan(self.root,0)
+        (self.t/'daemon-a'/'new.txt').write_text('changed')
+        with self.assertRaises(ValueError): gc.legacy_apply(p,p['approval_id'])
+        self.assertTrue((self.t/'daemon-a').exists())
+        with self.match_db.tasks_state(self.db) as s:
+            s['tasks']['tu/a']={'status':'claimed','history':[]}
+        self.assertTrue(gc.legacy_plan(self.root,0)['blockers'])
+
+
 if __name__=='__main__': unittest.main()

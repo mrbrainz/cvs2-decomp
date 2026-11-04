@@ -1,5 +1,27 @@
 # Scratch runs and collection
 
+## Layout since R145
+
+| Where | What |
+|---|---|
+| `try/matching/matching.db` | queue, attempts, ladder tiers, automatch register, `runs` (compact manifest mirror), `drafts` (hash -> C text of submitted drafts) |
+| `try/cache/drafts/<sha>.c` | regenerable cache of drafts that the store points at (retry seeds, ladder best); rebuilt from `matching.db` on demand |
+| `try/cache/contexts/` | content-addressed context cache (unchanged) |
+| `try/am/<fn>.c` | automatch best drafts (unchanged) |
+| `/private/tmp/cvs2-work-*` | per-attempt compiler/m2c/repair/permuter work. Created by `scratch_runs.scope()` / `matching.py run`, **deleted on exit** (daemon target, ladder, ladder permute, permuter batch, automatch commands, worker attempt). `MATCH_KEEP_WORK=1` keeps them for debugging. Scopes whose result path escapes to a caller (`model-attempts`, `cpu-tier`, `cpu-repair`) live inside their owner's tree and go with it; used standalone they remain under `/private/tmp` only |
+
+What survives an attempt: a strictly improved draft (`match_db.promote_file` -> cache path), a 4 KB `log_tail` in the task history, and compact run JSON in `runs`. An integrated target's draft rows are purged. No process creates directories under `try/runs`, `try/daemon-*`, `try/matching/attempt-*`, `try/ladder` or `try/dashboard-local` any more (the dashboard local-run launcher is moved by R146).
+
+### One-time legacy cleanup (needs explicit approval)
+
+```
+python3 tools/scratch_gc.py backfill-drafts           # copy still-referenced drafts into matching.db (safe, idempotent)
+python3 tools/scratch_gc.py legacy-plan --output try/reports/legacy-gc-plan.json
+python3 tools/scratch_gc.py legacy-apply try/reports/legacy-gc-plan.json --approved-plan <approval_id> --audit try/reports/legacy-gc-audit.json
+```
+
+The plan lists whole legacy directories (`try/daemon-*`, `try/matching/attempt-*`, finished `try/runs/*`, `try/ladder/*`, `try/dashboard-local/*` subdirectories, `try/am/w<pid>` and the superseded `try/am/results.txt`) older than `--min-age-days`. It refuses without a matching.db cutover, with live matching processes or active claims, and skips any directory that still holds a draft the store references. Apply re-verifies every identity and never touches `try/am/*.c`, `applied.txt`, caches or reports.
+
 Runtime artifacts stay local and ignored. The canonical queue, locks, ledger and
 legacy best drafts remain at `try/matching` and `try/am`. Never move or delete
 those paths as part of general housekeeping.

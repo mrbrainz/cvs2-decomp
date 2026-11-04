@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -145,7 +146,7 @@ class Queue:
                 if targets and target not in targets:
                     continue
                 if retry_submitted and not supervisor and task['status'] == 'submitted' and task.get('result') != 'MATCH':
-                    retry_seed(task)
+                    retry_seed(task, self.path)
                 if task['status'] == 'available':
                     if supervisor:
                         fingerprint = target_inputs(target, shared)
@@ -194,15 +195,18 @@ def skip_reason(task):
     return status + (f" ({task['result']})" if task.get('result') else '')
 
 
-def retry_seed(task):
+def retry_seed(task, queue_path=None):
     """R52: return a submitted non-MATCH task to available, keeping the best draft so far as seed."""
+    import match_db
     try:
-        draft = json.loads(Path(task['manifest']).read_text())['candidates'][0]['draft_path']
+        qp = queue_path or default_queue()
+        draft = (match_db.materialize(qp, task['draft_sha256']) if task.get('draft_sha256') else None) \
+            or match_db.task_draft(qp, task)
     except (OSError, ValueError, KeyError, IndexError, TypeError):
         draft = None
     score, seed = diff_score(task.get('result')), task.get('seed') or {}
     if draft and Path(draft).is_file() and score is not None and (seed.get('score') is None or score <= seed['score']):
-        seed = {'draft': draft, 'score': score}
+        seed = {'draft': str(draft), 'score': score}
     task['history'].append({'event': 'retry submitted', 'time': now(), 'seed': seed or None,
                             'previous': {k: v for k, v in task.items() if k != 'history'}})
     task.update(status='available', owner=None, token=None, worker_pid=None, phase=None, seed=seed or None)
@@ -328,7 +332,7 @@ def run_task(q, a):
         started = datetime.now(timezone.utc)
         run = q.path  # evidence directory if attempt setup itself fails
         try:
-            run = Path(tempfile.mkdtemp(prefix='attempt-', dir=q.path))
+            run = Path(tempfile.mkdtemp(prefix='cvs2-work-attempt-', dir=scratch_work_root()))  # R145: ephemeral
             assignments = run / 'assignments.json'
             assignments.write_text(json.dumps({a.owner: [a.target]}))
             py = ROOT / '.venv/bin/python'
@@ -358,20 +362,20 @@ def run_task(q, a):
                 if ready:
                     task['draft_sha256'] = hashlib.sha256(draft.read_bytes()).hexdigest()
                 task['history'].append({'event': task['status'], 'time': now(),
-                                        'manifest': str(manifest_path), 'log': str(run / 'worker.log')})
+                                        'manifest': str(manifest_path), 'log_tail': log_tail(run / 'worker.log')})
             log_attempt(q, kind='summary', target=a.target, owner=a.owner, diff_before=diff_before,
                         diff_after=row.get('comparison_result', manifest['smoke']),
                         outcome='submitted' if ready else 'blocked', evidence=str(manifest_path),
                         wall_s=round((datetime.now(timezone.utc) - started).total_seconds(), 1),
                         **attempt_meta(a))
             print(json.dumps({'target': a.target, 'status': 'submitted' if ready else 'blocked',
-                              'manifest': str(manifest_path), 'log': str(run / 'worker.log')}))
+                              'manifest': str(manifest_path), 'log_tail': log_tail(run / 'worker.log')}))
             if not ready:
                 raise ValueError('worker failed; inspect retained log; no candidate accepted')
         except BaseException as exc:
             if 'manifest' not in locals():  # setup/worker crash: no record written above
                 log_attempt(q, kind='summary', target=a.target, owner=a.owner, diff_before=diff_before, outcome='error',
-                            evidence=str(run / 'worker.log'), limitations=f'{type(exc).__name__}: {exc}',
+                            evidence=log_tail(run / 'worker.log'), limitations=f'{type(exc).__name__}: {exc}',
                             wall_s=round((datetime.now(timezone.utc) - started).total_seconds(), 1),
                             **{k: v for k, v in attempt_meta(a).items() if k != 'limitations'})
             with q.state() as s:
@@ -380,10 +384,26 @@ def run_task(q, a):
                 if (task and task.get('owner') == a.owner and task.get('token') == a.token
                         and task['status'] == 'running'):
                     task.update(status='blocked', result=f'{type(exc).__name__}: {exc}',
-                                log=str(run / 'worker.log'), heartbeat=now(), phase=None)
+                                log_tail=log_tail(run / 'worker.log'), heartbeat=now(), phase=None)
                     task['history'].append({'event': 'blocked', 'time': now(),
-                                            'reason': task['result'], 'log': task['log']})
+                                            'reason': task['result'], 'log_tail': task['log_tail']})
             raise
+        finally:
+            if run != q.path and not os.environ.get('MATCH_KEEP_WORK'):
+                shutil.rmtree(run, ignore_errors=True)  # promoted: draft by hash into matching.db, log tail above
+
+
+def scratch_work_root():
+    import scratch_runs
+    return scratch_runs.WORK_ROOT
+
+
+def log_tail(path, size=4000):
+    """Compact diagnostic kept after the work directory is deleted."""
+    try:
+        return Path(path).read_text(errors='replace')[-size:]
+    except OSError:
+        return ''
 
 
 def legacy_claim():
@@ -428,7 +448,10 @@ def integrate_batch(q, a):
                     task = s['tasks'][target]
                     if task['status'] != 'submitted':
                         raise ValueError('integration requires a submitted candidate')
-                    draft = Path(json.loads(Path(task['manifest']).read_text())['candidates'][0]['draft_path'])
+                    import match_db
+                    draft = match_db.task_draft(q.path, task)
+                    if draft is None:
+                        raise ValueError('submitted draft is missing from the store; re-run before integration')
                     if hashlib.sha256(draft.read_bytes()).hexdigest() != task['draft_sha256']:
                         raise ValueError('submitted draft changed; re-run before integration')
                 tu, fn = target.split('/')

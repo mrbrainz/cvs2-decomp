@@ -121,7 +121,11 @@ def tier_t0(target, score, draft, cfg):
 
 def tier_t1(target, score, draft, cfg):
     import match_daemon as d
-    s, dr, info = d.twin_repair(target, draft, out=cfg['out'] / 'twin')
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix='cvs2-work-twin-') as tmp:  # R145: ephemeral
+        s, dr, info = d.twin_repair(target, draft, out=Path(tmp))
+        if dr:
+            dr = keep(dr)
     d.log_twin_repair(target, OWNER, score, s, info)
     if s is None and not info.get('twin'):
         info = dict(info, skipped='no twin')  # R103: no matched exact twin, nothing to transplant
@@ -185,6 +189,9 @@ def tier_t3(target, score, draft, cfg):
             if n == 0:
                 break
     s, dr = best if best else (None, None)
+    if dr:  # R145: the work directory is deleted on scope exit; keep only the improved draft
+        import match_db
+        dr = match_db.promote_file(m.default_queue(), dr)
     m.log_attempt(m.Queue(m.default_queue()), kind='cpu', target=target, owner=OWNER, tier='permuter',
                   model='none', tokens_in=0, tokens_out=0, cost_usd=0.0, wall_s=round(time.time() - t, 1),
                   diff_before=score, diff_after=s, outcome='match' if s == 0 else 'fail', run_id=uuid.uuid4().hex)
@@ -256,6 +263,17 @@ def gate(rec, cfg, parked):
     return None
 
 
+def keep(draft):
+    """R145: tier work directories are deleted; an improved draft is promoted into matching.db and
+    referenced by its stable cache path (drafts already in try/am or the cache stay as they are)."""
+    path = Path(draft).resolve()
+    stable = (ROOT / 'try/am', ROOT / 'try/cache/drafts')
+    if any(path.is_relative_to(p.resolve()) for p in stable if p.exists()):
+        return str(path)
+    import match_db
+    return match_db.promote_file(ROOT / 'try/matching', path)
+
+
 def run_target(rec, cfg, fns, parked, on_change):
     def step(name, tier_fn):
         if name in rec['tiers'] or rec['best_score'] == 0:
@@ -269,7 +287,9 @@ def run_target(rec, cfg, fns, parked, on_change):
         t = time.time()
         s, dr, info = tier_fn(rec['target'], rec['best_score'], rec['best'], cfg)
         improved = dr is not None and (rec['best'] is None or better(s, rec['best_score']))
-        rec['tiers'][name] = dict(info or {}, score=s, draft=str(dr) if dr else None,
+        if improved:
+            dr = keep(dr)
+        rec['tiers'][name] = dict(info or {}, score=s, draft=str(dr) if (dr and improved) else None,
                                   improved=improved, wall_s=round(time.time() - t, 1))
         if improved:
             rec['best'], rec['best_score'] = str(dr), s
@@ -295,7 +315,7 @@ def run_target(rec, cfg, fns, parked, on_change):
             s, dr, info = fns[name](rec['target'], rec['best_score'], rec['best'], cfg)
             sub[name] = dict(info or {}, score=s)
             if better(s, rec['best_score']) and dr:
-                rec['best'], rec['best_score'] = str(dr), s
+                rec['best'], rec['best_score'] = keep(dr), s
         rec['tiers']['t5'] = dict(sub, score=rec['best_score'])
     rec['done'] = rec['best_score'] == 0 or all(t in rec['tiers'] for t in cfg['tiers'] if t != 't4' or rec.get('gate') == 'pass')
     on_change(rec, None)
@@ -390,6 +410,7 @@ def parse_tiers(spec):
 
 
 def run(targets, cfg, fns=None, parked=None, manifest=None):
+    import scratch_runs
     """Walk every target; state saved after each tier. manifest(rows) mirrors the grid."""
     fns = fns or TIER_FNS
     is_db = str(cfg['state']).endswith('.db')
@@ -406,6 +427,7 @@ def run(targets, cfg, fns=None, parked=None, manifest=None):
     for t in targets:
         if state[t]['best_score'] != 0:  # finished tiers are skipped inside
             run_target(state[t], cfg, fns, parked or {}, on_change)
+            scratch_runs.release_children()  # R145: per-target tier work is not needed once its drafts are promoted
         if cfg.get('budget') is not None and cfg['budget'].reason:
             break
     return state
