@@ -713,9 +713,10 @@ impl Controller {
             Err(e) => return err(400, redact(&e.to_string())),
         };
         let (log, result) = (folder.join("integration.log"), folder.join("result.json"));
-        let mut args: Vec<String> = ["python3", "tools/match_ladder.py", "integrate"].iter().map(|s| s.to_string()).collect();
+        // ladder matches first, then the queue's submitted MATCHes (R153): one button, both paths
+        let mut args: Vec<String> = ["python3", "tools/match_queue_integrate.py", "integrate"].iter().map(|s| s.to_string()).collect();
         if all {
-            args.push("--all".into());
+            args.push("--ladder-all".into());
         } else {
             let mut t: Vec<&String> = current.iter().collect();
             t.sort();
@@ -723,9 +724,12 @@ impl Controller {
             if let Err(e) = std::fs::write(&tf, t.iter().map(|s| s.as_str()).collect::<Vec<_>>().join("\n") + "\n") {
                 return err(400, redact(&e.to_string()));
             }
-            args.extend(["--targets".into(), tf.display().to_string()]);
+            args.extend(["--ladder-targets".into(), tf.display().to_string()]);
         }
         args.extend(["--result".into(), result.display().to_string()]);
+        if let Some(owner) = &self.row_authority {
+            args.extend(["--row-owner".into(), owner.clone()]);
+        }
         match spawn_proc(&args, &self.root, &log, &[], None, Box::new(|_| {})) {
             Ok(p) => {
                 st.integ = Some(p);

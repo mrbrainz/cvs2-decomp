@@ -2760,5 +2760,26 @@
   "description": "R148 serves /api/pipeline/status rows, tiers, report, settings and runs identical to Python but leaves UNVERIFIED: pending, pending_all, needs_fix (match_ladder_integrate.candidates: unmatched check, SDK_FN/LIB skip, draft fingerprint rejection), per-row source (source_status via git show/log), ladder_error from ladder.log, stale_code, and qwen result/summary/history. Port the read-only parts into tools/dashboard-tauri/core/src/pipeline.rs and add them to golden.py comparisons in core/tests/parity.rs; items that need live processes (active, integrating, loop) stay false until R149.",
   "done_when": "cargo test compares the full /api/pipeline/status payload (except live-process fields documented in README.md) between Python and Rust on the fixture and the live checkout.",
   "note": "2026-11-04: pending/pending_all/needs_fix (candidates: unmatched, LIB/SDK_FN skip, sha1 fingerprint), row source (git show/log), ladder_error, qwen history ported to core/src/pipeline.rs; pipeline_status now takes the controller's live current run. parity.rs compares the full /api/pipeline/status payload on the fixture (extended with a pending, a rejected and a committed draft) and the live checkout. qwen summary/result via helper qwen-summary (match_local.funnel, 5 s cache; no fixture manifest, UNVERIFIED); stale_code constant []."
+ },
+ {
+  "id": "R153",
+  "order": 138,
+  "phase": "P10",
+  "size": "XS",
+  "status": "Done",
+  "depends": [
+   "R152"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "tools/match_queue_integrate.py",
+   "tools/dashboard-tauri/core/src/control.rs"
+  ],
+  "title": "Integrate button also integrates queue MATCHes (submitted, result MATCH)",
+  "description": "The Pipeline tab's Integrate button counted only ladder results; daemon and supervisor MATCHes left as submitted queue tasks showed Ready in the grid but 0 on the button.",
+  "done_when": "The count and the run cover both paths in the native app and the Python adapter; tests and live parity pass; the 8 waiting MATCHes integrate through the button path.",
+  "note": "2026-11-04: tools/match_queue_integrate.py (candidates + `integrate`: ladder then queue via daemon.flush_batch: integrate-batch, path-limited commit, finish; result.json like ladder). pending/pending_all in Rust pipeline.rs (queue_candidates), helper pending op, Python ladder_status and ladder_integrate; golden fixture has a submitted MATCH; test_match_queue_integrate (5). Python server kept in step only for parity (TD-101 removes it).",
+  "category": "Dashboard",
+  "origin": "User: Integrate matches showed 0 with 8 submitted MATCHes"
  }
 ];

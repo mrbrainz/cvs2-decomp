@@ -192,6 +192,33 @@ pub fn candidates(root: &std::path::Path, state: &[(String, Value)], only: Optio
     found.len()
 }
 
+const SDK_TUS: [&str; 10] = ["srd", "dtr", "dtx", "lf", "request", "supplement", "init_11A580", "pack", "sprintf", "kputchar"];
+
+/// match_queue_integrate.candidates (R153): queue tasks left `submitted` with result MATCH (daemon, supervisor),
+/// still INCLUDE_ASM in game code. The Integrate button covers these as well as ladder matches.
+pub fn queue_candidates(root: &std::path::Path, store: &Store) -> usize {
+    if !store.exists() {
+        return 0;
+    }
+    let Ok(con) = store.connect() else { return 0 };
+    let Ok(mut st) = con.prepare(
+        "SELECT target FROM targets WHERE queued=1 AND status='submitted' AND parked_reason IS NULL \
+         AND json_extract(extra_json,'$.result')='MATCH' ORDER BY target",
+    ) else {
+        return 0;
+    };
+    let found: Vec<String> = st.query_map([], |r| r.get::<_, String>(0)).map(|rows| rows.flatten().collect()).unwrap_or_default();
+    let (lib, sdk) = (crate::progress::lib_re(), sdk_fn_re());
+    let sce = regex::Regex::new(r"^_?sce").unwrap();
+    found
+        .iter()
+        .filter(|t| {
+            let Some((tu, fn_)) = target_parts(t) else { return false };
+            !lib.is_match(tu) && !SDK_TUS.contains(&tu) && !sdk.is_match(fn_) && !sce.is_match(fn_) && unmatched(root, t)
+        })
+        .count()
+}
+
 fn defined(text: &str, fn_: &str) -> bool {
     let e = regex::escape(fn_);
     regex::Regex::new(&format!(r"(?m)^[\w *]+\b{e}\s*\([^;{{)]*\)\s*\{{")).unwrap().is_match(text)
@@ -238,8 +265,9 @@ pub fn pipeline_status(root: &std::path::Path, store: &Store, live: Option<Live>
     rows.truncate(200);
     let all_state = db::ladder_load(store, None).unwrap_or_default();
     let mut needs_fix = BTreeMap::new();
-    let pending = candidates(root, &all_state, Some(&targets), None);
-    let pending_all = candidates(root, &all_state, None, Some(&mut needs_fix));
+    let queued = queue_candidates(root, store);
+    let pending = candidates(root, &all_state, Some(&targets), None) + queued;
+    let pending_all = candidates(root, &all_state, None, Some(&mut needs_fix)) + queued;
     let needs_fix: Vec<Value> = needs_fix.into_iter().map(|(t, r)| json!({"target": t, "reason": redact_str(&py_str(&if crate::telemetry::truthy(&r) { r } else { json!("") })).chars().take(300).collect::<String>()})).collect();
     let runs: Vec<Value> = db::runs_list(store, None, 10)
         .unwrap_or_default()

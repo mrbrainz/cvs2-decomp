@@ -98,8 +98,9 @@ backend: Local Qwen 14B, Codex, Claude or Gemini CLI plus a model. A plan line p
   (held by the daemon, so it outlives the dashboard). Stop sends SIGINT to the run's process group (Windows: `taskkill /T`,
   UNVERIFIED); in-flight work drains. Never `pkill -f wibo`.
 
-**Integrate matches (N).** Runs the locked full-build integration (`tools/match_ladder.py integrate`, never pushes) for this run's
-matches, or every ladder match with `all: true`. Candidates are best-score-0 drafts still INCLUDE_ASM, excluding library/SDK
+**Integrate matches (N).** Runs `tools/match_queue_integrate.py integrate` (never pushes): the locked full-build ladder integration, then
+the queue's `submitted` MATCH tasks (left by daemon/supervisor runs) through `matching.py integrate-batch`, a path-limited commit and
+`finish`. N counts both: best-score-0 ladder drafts and submitted MATCH queue tasks (unparked, still INCLUDE_ASM), excluding library/SDK
 code; drafts integration already rejected show as **Needs fix** until the draft or its TU source changes.
 
 **Seed game targets** adds fresh game-code targets to the queue (`tools/matching.py seed --fresh-game`, 1–100).

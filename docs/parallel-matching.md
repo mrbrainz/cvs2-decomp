@@ -40,7 +40,7 @@ python3 tools/match_db.py stats
 
 | Path | Use | Entry |
 |---|---|---|
-| Dashboard Pipeline tab | default: CPU ladder, local Qwen, or CLI model; then Integrate | [dashboard](matching-dashboard.md#pipeline-tab) |
+| Dashboard Pipeline tab | default: CPU ladder, local Qwen, or CLI model; then **Integrate**, which also integrates queue MATCHes left `submitted` by the daemon/supervisor (`tools/match_queue_integrate.py`) | [dashboard](matching-dashboard.md#pipeline-tab) |
 | Ladder CLI | same engine from a shell | `tools/match_ladder.py run TARGETS.txt [--tiers 0-5] [--llm --llm-calls N --llm-provider codex\|claude\|gemini] [--max-diff 8] [--perm-time S]`; `report`; `integrate [--all]` |
 | Daemon | queue-claiming session with tier 0, backend model calls, integration | `tools/match_daemon.py run …` |
 | Supervisor | unattended bounded rounds of tool-using Claude/Codex workers | `tools/match_supervisor.py` |

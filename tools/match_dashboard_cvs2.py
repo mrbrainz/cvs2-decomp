@@ -26,6 +26,7 @@ import match_runs
 import match_phase
 import match_db
 import match_local
+import match_queue_integrate as queue_integrate
 import match_dashboard_cvs2_contract as contract
 from match_dashboard_contract import validate
 
@@ -919,6 +920,7 @@ class Cvs2Adapter:
             pending = integration.candidates(self.root, paths, only=current)
             needs_fix = {}
             pending_all = integration.candidates(self.root, paths, needs_fix)
+            queued = len(queue_integrate.candidates(self.root))  # R153: daemon/supervisor MATCHes left `submitted`
             integration_result = None
             if self.ladder_integration_child and not integrating and self.ladder_integration_result:
                 integration_result = match_local.read(self.ladder_integration_result, {})
@@ -937,7 +939,7 @@ class Cvs2Adapter:
                     except Exception:
                         pass
             return dict(enabled=self.local_enabled, token=self.local_token if self.local_enabled else None,
-                        integrating=integrating, pending=len(pending), pending_all=len(pending_all), integration_result=integration_result,
+                        integrating=integrating, pending=len(pending) + queued, pending_all=len(pending_all) + queued, integration_result=integration_result,
                         needs_fix=[dict(target=t, reason=redact(str(r or ''))[:300]) for t, r in sorted(needs_fix.items())],
                         active=active, reason=reason, tiers=match_ladder.TIERS, rows=rows[:200],
                         report=match_ladder.report(state) if state else None, settings=settings,
@@ -1186,9 +1188,10 @@ class Cvs2Adapter:
                 folder = self.pipeline_folder(secrets.token_hex(8))
                 self.ladder_integration_log = folder / 'integration.log'
                 self.ladder_integration_result = folder / 'result.json'
-                args = ['python3', 'tools/match_ladder.py', 'integrate',
-                        *(['--all'] if all_runs else ['--targets', str(self.write_targets(folder))]),
-                        '--result', str(self.ladder_integration_result)]
+                args = ['python3', 'tools/match_queue_integrate.py', 'integrate',
+                        *(['--ladder-all'] if all_runs else ['--ladder-targets', str(self.write_targets(folder))]),
+                        '--result', str(self.ladder_integration_result),
+                        *(['--row-owner', self.local_row_authority] if self.local_row_authority else [])]
                 with self.ladder_integration_log.open('w') as log:
                     self.ladder_integration_child = subprocess.Popen(args, cwd=self.root, stdin=subprocess.DEVNULL,
                                                                     stdout=log, stderr=log, start_new_session=True)

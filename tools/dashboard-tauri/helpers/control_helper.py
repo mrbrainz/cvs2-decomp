@@ -118,7 +118,9 @@ def main():
         needs = {}
         pending = integration.candidates(root, paths, only=only)
         pending_all = integration.candidates(root, paths, needs)
-        return dict(pending=len(pending), pending_all=len(pending_all), paths=len(paths))
+        import match_queue_integrate as queue_integrate
+        queued = len(queue_integrate.candidates(root))
+        return dict(pending=len(pending) + queued, pending_all=len(pending_all) + queued, paths=len(paths))
     if op == 'round-stats':
         import match_ladder
         a.ladder_target_set = set(req.get('targets') or [])

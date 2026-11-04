@@ -61,7 +61,7 @@ def build_fixture(root):
         'alpha/alpha_done': dict(status='integrated', result='MATCH', commit='abc1234', history=hist(
             ('claimed', '2026-11-04T09:00:00+00:00', 'w1', None), ('submitted', '2026-11-04T09:30:00+00:00', 'w1', None),
             ('integrated', '2026-11-04T10:00:00+00:00', None, 'abc1234'))),
-        'alpha/alpha_near': dict(status='available', result='diff=3', history=[]),
+        'alpha/alpha_near': dict(status='submitted', result='MATCH', history=[]),  # R153: a queue MATCH the Integrate button counts
         'alpha/alpha_live': dict(status='running', owner='w2', heartbeat='2026-11-04T11:59:30+00:00', result='diff=9',
                                  phase=dict(stage='model', tier='t4', model='m1', attempt=1, total=3),
                                  history=hist(('claimed', '2026-11-04T11:30:00+00:00', 'w2', None))),
