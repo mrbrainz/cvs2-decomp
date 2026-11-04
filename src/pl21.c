@@ -443,7 +443,7 @@ void pl21_jatck_set(PLW *wk) {
 
 s32 cmd_bgoro_ck(s32 arg0);
 s32 cmd_burai_ck(s32 arg0);
-s32 cmd_densetu_ck();
+s32 cmd_densetu_ck(PLW *arg0);
 s32 cmd_fgoro_ck(s32 arg0);
 s32 cmd_gc21_ck();
 s32 cmd_hadou_ck_00233EF0(s32 arg0);
@@ -454,7 +454,7 @@ s32 cmd_sp_syoryu_ck_00233CA0(s32 arg0);
 s32 cmd_syoryu_ck_00233E60(s32 arg0);
 void pl21_special_ck();
 void pl21_special_ck(s32 arg0) {
-    if ((cmd_densetu_ck() == 0) && (cmd_fgoro_ck(arg0) == 0) && (cmd_bgoro_ck(arg0) == 0) && (cmd_sp_hadou_ck_00233BF0(arg0) == 0) && (cmd_sp_syoryu_ck_00233CA0(arg0) == 0) && (cmd_burai_ck(arg0) == 0) && (cmd_syoryu_ck_00233E60(arg0) == 0) && (cmd_hadou_ck_00233EF0(arg0) == 0) && (cmd_senpu_ck_00233F90(arg0) == 0) && (cmd_provoke_ck_00234150(arg0) == 0)) {
+    if ((cmd_densetu_ck((PLW *) arg0) == 0) && (cmd_fgoro_ck(arg0) == 0) && (cmd_bgoro_ck(arg0) == 0) && (cmd_sp_hadou_ck_00233BF0(arg0) == 0) && (cmd_sp_syoryu_ck_00233CA0(arg0) == 0) && (cmd_burai_ck(arg0) == 0) && (cmd_syoryu_ck_00233E60(arg0) == 0) && (cmd_hadou_ck_00233EF0(arg0) == 0) && (cmd_senpu_ck_00233F90(arg0) == 0) && (cmd_provoke_ck_00234150(arg0) == 0)) {
         cmd_gc21_ck(arg0);
     }
 }
@@ -639,7 +639,19 @@ s32 cmd_provoke_ck_00234150(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl21", cmd_densetu_ck);
+s32 cmd_densetu_ck(PLW *arg0) {
+    if (cmd_236236s_check(arg0, (u8 *)arg0 + 0x318) == 1) {
+        if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
+            pl_super_set(arg0);
+            arg0->unk_200 = 0xB;
+            arg0->dir = (s8) arg0->opp_dir;
+            arg0->unk_1AF = 1;
+            arg0->unk_142 = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 em21_special_ck();
 s32 em21_special_ck(void *arg0) {
