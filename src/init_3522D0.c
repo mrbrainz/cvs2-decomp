@@ -579,7 +579,19 @@ INCLUDE_ASM("asm/nonmatchings/init_3522D0", srch_node);
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", page_gc);
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", tmpoffset);
+extern u8 temp_pages[];
+s32 tmpoffset(s32 arg0);
+s32 tmpoffset(s32 arg0) {
+    s32 temp_a0;
+    s32 var_v0;
+
+    temp_a0 = arg0 - (s32)temp_pages;
+    var_v0 = temp_a0 >> 0xA;
+    if (temp_a0 < 0) {
+        var_v0 = (s32) (temp_a0 + 0x3FF) >> 0xA;
+    }
+    return (var_v0 << 0xC) | (temp_a0 % 1024);
+}
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", load_temp);
 
