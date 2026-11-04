@@ -78,7 +78,30 @@ INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cptrans_bdogef);
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cptrans_sub);
 
-INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cptrans_pos_calc);
+typedef struct { f32 x, y, z, w; } V4;
+typedef struct { f32 m[16]; } M16;
+void flmatInit(M16 *);
+void flvecrRotTransPers(V4 *, V4 *);
+s32 fptosi(f32);
+extern f32 sys_obj_prio[];
+void cptrans_pos_calc(PLW *arg0, s32 arg1, s32 arg2, V4 *arg3);
+void cptrans_pos_calc(PLW *arg0, s32 arg1, s32 arg2, V4 *arg3) {
+    M16 m;
+    V4 out;
+    V4 in;
+
+    flmatInit(&m);
+    flSetRenderState(0x19, (s32)&m);
+    in.x = 1.625f * (f32)arg1;
+    in.y = 2.0f * (f32)arg2;
+    in.z = 58.0f;
+    flvecrRotTransPers(&out, &in);
+    arg3->x = out.x;
+    arg3->y = out.y;
+    arg3->z = sys_obj_prio[arg0->unk_024];
+    arg3->x = (f32)fptosi(arg3->x);
+    arg3->y = (f32)fptosi(arg3->y);
+}
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cptrans_effect);
 

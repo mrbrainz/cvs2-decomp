@@ -221,7 +221,44 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", vit_rcv_sub);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", timer_dec_sub);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", target_dist);
+void target_dist(PLW *wk);
+void target_dist(PLW *wk) {
+    HITBOX sp8;
+    HITBOX *temp_a1;
+    PLW *temp_t2;
+    s16 var_a3;
+    s16 var_a2;
+    s16 var_v1;
+    u8 temp_v1;
+
+    temp_t2 = wk->opp;
+    if (wk->unk_000 != 0) {
+        temp_v1 = M2C_FIELD(temp_t2->hurt_idx, u8 *, 3);
+        if (temp_v1 != 0) {
+            temp_a1 = &temp_t2->box_tbl3[temp_v1 & 0xFF];
+            sp8 = *temp_a1;
+            var_a3 = sp8.x;
+            var_a2 = -sp8.w;
+            if (wk->opp_dir != 1) {
+                var_a3 = -var_a3;
+                var_a2 = -var_a2;
+            }
+            var_a3 = var_a3 + var_a2;
+            var_a3 = var_a3 + temp_t2->pos_x;
+            var_v1 = var_a3 - wk->pos_x;
+            if (var_v1 < 0) {
+                var_v1 = -var_v1;
+            }
+            wk->unk_202 = var_v1;
+        } else {
+            var_v1 = temp_t2->pos_x - wk->pos_x;
+            if (var_v1 < 0) {
+                var_v1 = -var_v1;
+            }
+            wk->unk_202 = var_v1;
+        }
+    }
+}
 
 void hit_type_clr();
 void hit_type_clr(PLW *wk) {

@@ -1138,7 +1138,38 @@ void pl1d_sp82(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_sp83);
+typedef struct { s32 v[6]; } Tbl6;
+extern Tbl6 anon_751;
+void pl1d_sp83(PLW *wk);
+void pl1d_sp83(PLW *wk) {
+    Tbl6 t;
+    s32 var_v0;
+
+    t = anon_751;
+    if (wk->frm_02 != 0) {
+        wk->frm_02 = 0;
+        ef_gr_set(wk, 0, 0);
+    }
+    if (wk->frm_03 != 0) {
+        pl_rate_add_x(wk);
+    }
+    if (wk->frm_03 == 2) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+        if (wk->dir != 0) {
+            var_v0 = t.v[wk->unk_142 * 2];
+        } else {
+            var_v0 = -t.v[wk->unk_142 * 2];
+        }
+        wk->vel_x = var_v0;
+        wk->vel_y = 0x49249;
+        wk->acc_y = -0x5397;
+        CpSnd_pl_vo_Req(wk, 0xA);
+        ef_jmp_set(wk);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_sp84);
 
