@@ -117,7 +117,21 @@ void type01_move_0028B480(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls29", type01_int_0028B520);
 
-INCLUDE_ASM("asm/nonmatchings/pls29", type01_mov_0028B610);
+extern void (*type01_mov_tbl__94[])();
+void type01_mov_0028B610(PLW *wk);
+void type01_mov_0028B610(PLW *wk) {
+    PLW *temp_a2;
+    s8 var_a1;
+
+    temp_a2 = wk->owner;
+    if (((u8) temp_a2->unk_190[2] != 0) || (temp_a2->unk_004 != 1) || (temp_a2->unk_005 != 0) || (var_a1 = temp_a2->unk_006, (var_a1 == 7)) || ((var_a1 == 8) && (((u16) temp_a2->unk_200 != 6) || (temp_a2->step < 2)))) {
+        wk->unk_004 += 1;
+        return;
+    }
+    if (temp_a2->unk_14E == 0) {
+        type01_mov_tbl__94[wk->unk_005]();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls29", ty01_m00_0028B6D0);
 
