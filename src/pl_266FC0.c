@@ -24,6 +24,7 @@ void pl_mv020();
 void pl_dm23();
 void pl_com_clr();
 #include "m2c.h"
+s32 pl_jatck_set(PLW *arg0);
 void pl_jump_set(PLW *arg0);
 void pl_mv023(PLW *arg0);
 void pl_mv021(PLW *arg0);
@@ -4236,7 +4237,35 @@ void sake_atck_set(PLW *wk) {
     wk->unk_1B9[0x14] = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_jatck_set);
+extern void (*pl_jatck_jmp[])();
+s32 pl_jatck_set(PLW *arg0) {
+    s8 temp_a2;
+    u8 *temp_a1;
+
+    temp_a2 = arg0->unk_548;
+    temp_a1 = &pl_action_flag[temp_a2];
+    *temp_a1 = 1;
+    arg0->unk_004 = 1;
+    arg0->unk_005 = 0;
+    arg0->unk_006 = 3;
+    if (arg0->unk_001 == 7) {
+        pl_sd_stop(arg0);
+    }
+    cancel_time_set(arg0);
+    arg0->unk_153 = 0;
+    arg0->unk_194 = 0;
+    arg0->unk_1AF = 1;
+    arg0->unk_212[1] = 0;
+    arg0->unk_196[2] = 0;
+    arg0->unk_1FB = 0;
+    arg0->unk_190[0] = 0;
+    arg0->unk_14C = 0;
+    arg0->disp_flags = 0;
+    arg0->alpha = 1.0f;
+    pl_atck_sub(arg0);
+    arg0->atck_btn = 0;
+    return ((s32 (*)(PLW *))pl_jatck_jmp[arg0->unk_001])(arg0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_atck_sub);
 
