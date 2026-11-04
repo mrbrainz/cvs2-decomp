@@ -338,7 +338,36 @@ void CS_PauseMove03(void *arg0) {
     SysTransSet(CS_PauseDraw03);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", key_cfg_ld);
+extern s8 CS_Option_Work[];
+extern u8 btn_w[];
+void key_cfg_ld(void);
+void key_cfg_ld(void) {
+    s32 i;
+    u8 *src;
+    u8 *dst;
+    s32 flags;
+
+    src = (u8 *) CS_Option_Work;
+    dst = btn_w;
+    i = 0;
+    do {
+        i++;
+        dst[0] = src[0x20];
+        dst[1] = src[0x22];
+        dst[2] = src[0x24];
+        dst[3] = src[0x26];
+        dst[4] = src[0x28];
+        dst[5] = src[0x2A];
+        dst[6] = src[0x2C];
+        dst[7] = src[0x2E];
+        src += 0x10;
+        dst += 9;
+    } while (i < 2);
+
+    flags = CS_Option_Work[7];
+    btn_w[8] = (u8) (flags & 1);
+    btn_w[0x11] = (u8) ((flags >> 1) & 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", key_cfg_st);
 
