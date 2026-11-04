@@ -520,3 +520,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl_sel_init1 | 0x001B5620 | matched | R139: SelectWork members, compound increment and predecrement |
 | rs_sel_init | 0x001B6090 | matched | R139: SelectWork members, predecrement, Work_init_all call without extra argument |
 | rs_sel_end | 0x001B62C0 | matched | R139: SelectWork members, predecrement and unsigned byte store |
+| type00_mov_0028ADC0 | 0x0028ADC0 | matched | R141: hand-fixed Haiku draft; tucmp MATCH; ninja byte-identical |
+| load_req_player_face_once | 0x001997D0 | matched | R141: hand-fixed Haiku draft; tucmp MATCH; ninja byte-identical |
+| vs00_appear3_002049E0 | 0x002049E0 | matched | R141: hand-fixed Haiku draft; tucmp MATCH; ninja byte-identical |

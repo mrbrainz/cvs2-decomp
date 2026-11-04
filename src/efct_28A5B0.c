@@ -275,7 +275,38 @@ void type00_int_0028ACC0(PLW *wk) {
     wk->unk_027 = 5;
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", type00_mov_0028ADC0);
+void type00_mov_0028ADC0(PLW *wk);
+void type00_mov_0028ADC0(PLW *wk) {
+    s16 temp_v1_2;
+    s32 temp_v0;
+    PLW *own;
+    s8 temp_v1;
+
+    own = wk->owner;
+    temp_v1 = wk->unk_005;
+    if (temp_v1 == 0) {
+        temp_v0 = own->frm_02;
+        if (temp_v0 != 0) {
+            pls28_char_set(wk, (s8)temp_v0);
+            return;
+        }
+        wk->unk_005 = temp_v1 + 1;
+        wk->timer = 0x20;
+        wk->vel_x = -0x40000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x10000;
+        wk->acc_y = -0x2000;
+        pls28_char_set(wk, 0xD);
+        pl_rate_dir(wk);
+        CpSnd_cw_vo_Req(wk, 0x3F);
+        return;
+    }
+    if ((screen_lr_ck(wk) == 0) || (temp_v1_2 = wk->timer - 1, wk->timer = temp_v1_2, ((s16) temp_v1_2 == 0))) {
+        wk->unk_004 += 1;
+        return;
+    }
+    pl_rate_dir(wk);
+}
 
 extern void (*type01_jmp_tbl__165[])();
 void type01_move_0028AEB0();

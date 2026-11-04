@@ -2545,6 +2545,26 @@
   "note": "2026-11-03 Done: transform.py now handles multi-symbol fa_ drafts (other symbols -> M2C_FIELD), real pointer vars kept, bare SYM -> SYM.a, SYM[const]/M2C_FIELD(SYM) -> members, skips TUs that already declare SYM as a struct. Matched TrainingInit and ScrollInit (+ 5 earlier from R139). 2985 game INCLUDE_ASM. Remaining diffs: ratio_select 35, esel_cng 35, cmd_buff_set 22, ratio_sub_dec 83, CS_PauseInit 83, restore_button_config 120 (real codegen differences, not lui-at). Compile blockers: pl_1B4C80 groups (TU already has block-scope SelW in rs_sel_main), ce (syntax in splice), esel_main (Sys declared as pointer in TU), CS_PauseCheck (callee takes s8* vs u8 array), dcon new_connect/change_connect (dcon_tk_w now union; need network_work decl). player_work (header) functions need a PLW field split."
  },
  {
+  "id": "R141",
+  "order": 126,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "try/haiku_volume2.log",
+   "try/matching/queue.json",
+   "tools/tucmp.py",
+   "tools/match_repair.py",
+   "docs/parallel-matching.md"
+  ],
+  "title": "Haiku volume run: fix the 21 compile-blocked drafts",
+  "description": "2026-11-04 Haiku volume run (daemon-haiku-vol2, 460 targets, $1.84) left 21 queue tasks blocked with result `compile`. Step 1 (read only): run tools/tucmp.py on each draft, record the first compiler error, group by class and write counts into the note. Step 2: apply the known R136 fixes by class (stale arg0 to PLW *wk, extern u8 X[] to function decl, missing m2c.h or V3f typedef or prototype, wrong call argument count, second half of s64); scratch scripts try/hf/r133/fix1-4.py show the patterns. Step 3: for failures that remain, one Haiku retry per function with the compiler error text in the prompt (about $0.001 per call, cap $0.25 total; this spend is inside the approved Haiku run scope only if the user re-approves, so ask first). Step 4: park anything still failing with the error recorded. Claim the Matching row before touching src/. tucmp MATCH is provisional; only the full-ELF byte-identical build counts.",
+  "note": "2026-11-04 step 1 (read only, tools/tucmp.py on try/am drafts; logs try/r141/*.txt): 21 blocked targets by first error: 13 no draft at all (m2c internal error comment, no function definition: efct08_move, mask_move, efct09_move, efct0b_move, efct0d_move, efct13_main, efct19_move, efct1a_move, efct2d_move, efct_move_0017AAB0, pls02_move, pls0f_fr4_move, pls2d_move); 2 undefined identifier sp (stack local from m2c: __sbprintf_0011C688, dm20_01_calc_point3); 2 'second half of s64' left in source (mc_card_move_0004_sub, vs00_appear3_002049E0); 1 undefined s128 (camera_set_on_cockpit_grid); 1 illegal type on arg1 + arg0 (load_req_player_face_once); 1 pointer type mismatch HITBOX* vs PLW* (pshl_vs_atck_ck); 1 expression syntax error from a cast call (type00_mov_0028ADC0, line pls28_char_set(s8) temp_v0). None match the R136 fix1-4 classes (stale arg0, extern u8 array, missing m2c.h/V3f/prototype, call arg count), so no scripted fix applied and src/ untouched. 13 need a different m2c route or hand drafts; 8 need per-function hand repair. No model calls made. 2026-11-04 step 3 (user-approved Haiku retry, one call per function via claude -p --model haiku, draft + compiler errors + target asm; script try/r141/retry.py, outputs try/r141/out/, total about $0.06): 7 of 8 now compile, none MATCH. Diff lines: type00_mov_0028ADC0 11, load_req_player_face_once 13, vs00_appear3_002049E0 14, dm20_01_calc_point3 51, mc_card_move_0004_sub 34, camera_set_on_cockpit_grid 79, __sbprintf_0011C688 85; pshl_vs_atck_ck still fails to compile (HITBOX* vs PLW*). match_daemon cannot retry these (queue refuses blocked tasks). Nothing integrated; src/ untouched. 2026-11-04 step 4 (hand repair, tucmp then locked _apply_batch): type00_mov_0028ADC0 (pls28_char_set needs wk arg, owner hoist, s32 temp with (s8) cast), load_req_player_face_once (s32 temp_s0, load flag first, int add for arg1+base) and vs00_appear3_002049E0 (V3q f32x3 struct copy) MATCH and integrated; ninja byte-identical, coverage --check pass, 3 game INCLUDE_ASM removed. Parked with error recorded in try/r141/*.txt: 13 no-draft targets (m2c internal error: efct08_move, mask_move, efct09_move, efct0b_move, efct0d_move, efct13_main, efct19_move, efct1a_move, efct2d_move, efct_move_0017AAB0, pls02_move, pls0f_fr4_move, pls2d_move), pshl_vs_atck_ck (HITBOX* vs PLW* mismatch), and 4 compiled drafts at diff 34-85 (dm20_01_calc_point3, mc_card_move_0004_sub, camera_set_on_cockpit_grid, __sbprintf_0011C688). Hand-fix classes found: wrong call arg count on K&R decl, s8 temp adds re-extend, f32 temps load order, struct copy for 3 float triples.",
+  "done_when": "Every one of the 21 either compiles and has a measured diff (or matched and was integrated through the gates), or is parked with its error recorded. Error-class counts written to the note. No game INCLUDE_ASM increase; ninja ends byte-identical and coverage --check passes."
+ },
+ {
   "id": "R142",
   "order": 127,
   "phase": "P2",

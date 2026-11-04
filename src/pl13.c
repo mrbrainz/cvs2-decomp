@@ -139,7 +139,26 @@ void vs00_appear2_00204950(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl13", vs00_appear3_002049E0);
+typedef struct { f32 x, y, z; } V3q;
+extern u8 pl_init_pos_tbl[];
+void vs00_appear3_002049E0(PLW *wk);
+void vs00_appear3_002049E0(PLW *wk) {
+    u8 *temp_v0;
+    f32 fa, fb, fc;
+
+    pl_jump_sub();
+    if (land_pos_ck((s32) wk) == 1) {
+        wk->step += 1;
+        wk->unk_157 = 0;
+        temp_v0 = pl_init_pos_tbl + (wk->unk_548 * 0xC);
+        *(V3q *)((u8 *)wk + 0x3C) = *(V3q *)temp_v0;
+        pl_char_set(wk, 0, 0x11);
+        pl_land_sd(wk);
+        ef_gr_set(wk, 0, 0);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 void vs00_appear4_00204AA0();
 void vs00_appear4_00204AA0(PLW *wk) {

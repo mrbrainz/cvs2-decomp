@@ -127,4 +127,19 @@ INCLUDE_ASM("asm/nonmatchings/load_1990A0", load_player_face);
 
 INCLUDE_ASM("asm/nonmatchings/load_1990A0", load_req_player_face);
 
-INCLUDE_ASM("asm/nonmatchings/load_1990A0", load_req_player_face_once);
+s32 demo_face_lr_check(s8, s8, s8);
+void load_req_player_face_once(void *arg0, s32 arg1);
+void load_req_player_face_once(void *arg0, s32 arg1) {
+    u8 *base;
+    s32 temp_s0;
+    s32 face;
+    s32 slot;
+    s32 flag;
+
+    base = (u8 *)arg0;
+    temp_s0 = *(s8 *)(base + 0x548);
+    flag = *(s8 *)(base + 0x53D);
+    face = demo_face_lr_check(*(s8 *)((u8 *)((s32)arg1 + (s32)base) + 0x51C), temp_s0, flag);
+    slot = arg1 + temp_s0 * 3;
+    LoadBinReq(face + 0x11, RAM_FREE_WORK_START + slot * 0x15000 + 0x758000);
+}

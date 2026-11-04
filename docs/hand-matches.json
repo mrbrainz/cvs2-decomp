@@ -10241,6 +10241,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "type00_mov_0028ADC0@0x0028ADC0",
+   "function": "type00_mov_0028ADC0",
+   "address": "0x0028ADC0",
+   "status": "matched",
+   "scope": "unknown",
+   "tu": "efct_28A5B0",
+   "note": "R141: hand-fixed Haiku draft; tucmp MATCH; ninja byte-identical",
+   "evidence": [
+    "efct_28A5B0"
+   ],
+   "date": "2026-11-04",
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "load_req_player_face_once@0x001997D0",
+   "function": "load_req_player_face_once",
+   "address": "0x001997D0",
+   "status": "matched",
+   "scope": "unknown",
+   "tu": "load_1990A0",
+   "note": "R141: hand-fixed Haiku draft; tucmp MATCH; ninja byte-identical",
+   "evidence": [
+    "load_1990A0"
+   ],
+   "date": "2026-11-04",
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "vs00_appear3_002049E0@0x002049E0",
+   "function": "vs00_appear3_002049E0",
+   "address": "0x002049E0",
+   "status": "matched",
+   "scope": "unknown",
+   "tu": "pl13",
+   "note": "R141: hand-fixed Haiku draft; tucmp MATCH; ninja byte-identical",
+   "evidence": [
+    "pl13"
+   ],
+   "date": "2026-11-04",
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
