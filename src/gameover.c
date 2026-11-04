@@ -120,7 +120,7 @@ INCLUDE_ASM("asm/nonmatchings/gameover", gemeover_set00);
 INCLUDE_ASM("asm/nonmatchings/gameover", gemeover_set01);
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-extern u8 sand_storm[];
+void sand_storm(PLW *wk);
 void sand_storm_set();
 void sand_storm_set(void) {
     PLW *temp_v0;
@@ -132,7 +132,31 @@ void sand_storm_set(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/gameover", sand_storm);
+f32 flSin(f32);
+f32 flCos(f32);
+extern u8 model_work[];
+void sand_storm(PLW *wk);
+void sand_storm(PLW *wk) {
+    s8 st = wk->unk_004;
+    switch (st) {
+    case 0:
+        wk->unk_004 = st + 1;
+        wk->timer2 = 0;
+        wk->disp_flags |= 0x4001;
+        wk->unk_002 = 1;
+        wk->unk_054 = 0x3B800000;
+        wk->unk_058 = 0x3B800000;
+        wk->unk_038 = -10.0f;
+        wk->unk_088 = 0x41;
+        wk->unk_02C = &model_work[0x40];
+        break;
+    case 1:
+        M2C_FIELD(wk, f32 *, 0x100) = M2C_FIELD(wk, f32 *, 0x54) * (16.0f * flSin(3.1415927f * wk->timer2 / 180.0f));
+        M2C_FIELD(wk, f32 *, 0x104) = M2C_FIELD(wk, f32 *, 0x58) * (16.0f * flCos(3.1415927f * wk->timer2 / 180.0f));
+        wk->timer2 += 0x200;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/gameover", name_entry_set);
 
