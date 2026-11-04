@@ -208,7 +208,35 @@ INCLUDE_ASM("asm/nonmatchings/gr", gr_move0002);
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_move0003);
 
-INCLUDE_ASM("asm/nonmatchings/gr", gr_col_set3);
+extern s8 gr_panel_num;
+extern s8 gr_data_ptr;
+extern u8 ReplayInfo[];
+extern s8 gr_data_ix;
+void gr_col_set3(PLW *wk);
+void gr_col_set3(PLW *wk) {
+#pragma divbyzerocheck on
+    u8 temp_a3;
+    s8 idx;
+
+    temp_a3 = wk->unk_021;
+    idx = (temp_a3 + gr_data_ptr) % gr_panel_num;
+    if (ReplayInfo[9 + idx * 0x14] != 0) {
+        if (temp_a3 == gr_data_ix) {
+            M2C_FIELD(wk, s32 *, 0x64) = 0x3F800000;
+            M2C_FIELD(wk, s32 *, 0x68) = 0x3F800000;
+            M2C_FIELD(wk, s32 *, 0x6C) = 0x3F800000;
+        } else {
+            M2C_FIELD(wk, s32 *, 0x64) = 0x3F19999A;
+            M2C_FIELD(wk, s32 *, 0x68) = 0x3F19999A;
+            M2C_FIELD(wk, s32 *, 0x6C) = 0x3F19999A;
+        }
+    } else {
+        M2C_FIELD(wk, s32 *, 0x64) = 0x3F19999A;
+        M2C_FIELD(wk, s32 *, 0x68) = 0x3F19999A;
+        M2C_FIELD(wk, s32 *, 0x6C) = 0x3F19999A;
+    }
+}
+#pragma divbyzerocheck off
 
 void gr_col_set33_init2();
 extern s8 gr_panel_num;
