@@ -16,9 +16,38 @@ INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_init);
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_main);
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", gr_sel_init);
+extern s8 reload_flag;
+M2C_UNK sel_item01_set();
+M2C_UNK sel_item02_set();
+M2C_UNK sel_item03_set();
+M2C_UNK sel_item04_set();
+M2C_UNK sel_item05_set();
+void gr_sel_init(PLW *wk);
+void gr_sel_init(PLW *wk) {
+    sel_item00_set();
+    sel_item01_set();
+    sel_item02_set();
+    sel_item03_set();
+    sel_item04_set();
+    sel_item05_set();
+    SelectWork.fA_u16 = 0;
+    SelectWork.f9_s8 = 1;
+    reload_flag = 7;
+    CpSnd_stream_play(0xD);
+    M2C_FIELD(Sys, s16 *, 0xE) = 0x4B0;
+    screen_fade_set(-1, 0xA, 0);
+    Sys->unk_000[0x2E] = 0;
+    SelectWork.f0_u8 += 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", gr_sel_demo);
+extern u8 draw_dm00[];
+void gr_sel_demo(PLW *wk);
+void gr_sel_demo(PLW *wk) {
+    if (SelectWork.fA_u16 > 0x96) { SelectWork.f0_u8 += 1; }
+    SelectWork.fA_u16 += 1;
+    Work_move(5);
+    GameTransSet((s32 *) draw_dm00);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", gr_sel_main);
 

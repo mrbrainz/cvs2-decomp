@@ -291,7 +291,18 @@ s32 delete_all(u8 *arg0, u32 arg1) {
     return (s32) temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", backspace_all);
+s32 backspace_all(char *buf, s32 n);
+s32 backspace_all(char *buf, s32 n) {
+    char *src;
+    if (n == 0) {
+        return 0;
+    }
+    src = buf + n;
+    *buf = 0;
+    strcat(buf, src);
+    M2C_FIELD(kb, s8 *, 0x4E) = 0;
+    return n;
+}
 
 INCLUDE_ASM("asm/nonmatchings/key", roma_ck_sub);
 

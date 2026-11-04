@@ -495,9 +495,35 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", read11);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", read12);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read13);
+void read13(PLW *wk);
+void read13(PLW *wk) {
+    struct { s8 p[0x4aa]; s16 v; } *fa_wk_4AA = (void *)wk;
+    fa_wk_4AA->v = a0_read(2);
+    a0_work_calc(2);
+    wk->unk_492 = 1;
+    wk->unk_493 = 3;
+    wk->unk_004 = 1;
+    wk->unk_005 = 0;
+    wk->unk_006 = 2;
+    M2C_FIELD(wk, s8 *, 7) = 0;
+    wk->unk_022 = 0;
+    M2C_FIELD(wk, s8 *, 0x4A1) = 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read14);
+void read14(PLW *wk);
+void read14(PLW *wk) {
+    struct { s8 p[0x4aa]; s16 v; } *fa_wk_4AA = (void *)wk;
+    fa_wk_4AA->v = a0_read(2);
+    a0_work_calc(2);
+    wk->unk_492 = 1;
+    wk->unk_493 = 4;
+    wk->unk_004 = 1;
+    wk->unk_005 = 0;
+    wk->unk_006 = 2;
+    M2C_FIELD(wk, s8 *, 7) = 0;
+    wk->unk_022 = 1;
+    M2C_FIELD(wk, s8 *, 0x4A1) = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", read15);
 
