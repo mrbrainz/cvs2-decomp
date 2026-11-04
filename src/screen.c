@@ -25,13 +25,75 @@ void screen_fade_set(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/screen", screen_fade_in);
+void screen_fade_in(void);
+void screen_fade_in(void) {
+#pragma divbyzerocheck on
+    u32 v;
 
-INCLUDE_ASM("asm/nonmatchings/screen", screen_fade_out);
+    if ((u32)ScreenWork[3] != 0) {
+        ScreenWork[3] = ScreenWork[3] - 1;
+    }
+    if (ScreenWork[3] == 0) {
+        ScreenWork[0] = 0;
+    } else {
+        v = (ScreenWork[3] * 255) / (u32)ScreenWork[4];
+        ScreenWork[2] = ScreenWork[2] & 0xFFFFFF;
+        ScreenWork[2] = ScreenWork[2] | ((v & 0xFF) << 24);
+        SysTransSet((s32 *)draw_screen);
+    }
+}
+#pragma divbyzerocheck off
 
-INCLUDE_ASM("asm/nonmatchings/screen", screen_stop_in);
+void screen_fade_out(void);
+void screen_fade_out(void) {
+#pragma divbyzerocheck on
+    u32 v;
 
-INCLUDE_ASM("asm/nonmatchings/screen", screen_stop_out);
+    if ((u32)ScreenWork[3] != 0) {
+        ScreenWork[3] = ScreenWork[3] - 1;
+    }
+    v = ((ScreenWork[4] - ScreenWork[3]) * 255) / (u32)ScreenWork[4];
+    ScreenWork[2] = ScreenWork[2] & 0xFFFFFF;
+    ScreenWork[2] = ScreenWork[2] | ((v & 0xFF) << 24);
+    SysTransSet((s32 *)draw_screen);
+}
+#pragma divbyzerocheck off
+
+void screen_stop_in(void);
+void screen_stop_in(void) {
+#pragma divbyzerocheck on
+    u32 v;
+
+    if ((u32)ScreenWork[3] != 0) {
+        ScreenWork[3] = ScreenWork[3] - 1;
+    }
+    if (ScreenWork[3] == 0) {
+        ScreenWork[0] = 0;
+    } else {
+        v = (ScreenWork[3] * 255) / (u32)ScreenWork[4];
+        ScreenWork[2] = ScreenWork[2] & 0xFFFFFF;
+        ScreenWork[2] = ScreenWork[2] | ((v & 0xFF) << 24);
+    }
+}
+#pragma divbyzerocheck off
+
+void screen_stop_out(void);
+void screen_stop_out(void) {
+#pragma divbyzerocheck on
+    u32 v;
+
+    if ((u32)ScreenWork[3] != 0) {
+        ScreenWork[3] = ScreenWork[3] - 1;
+    }
+    if (ScreenWork[3] == 0) {
+        ScreenWork[0] = 0;
+    } else {
+        v = ((ScreenWork[4] - ScreenWork[3]) * 255) / (u32)ScreenWork[4];
+        ScreenWork[2] = ScreenWork[2] & 0xFFFFFF;
+        ScreenWork[2] = ScreenWork[2] | ((v & 0xFF) << 24);
+    }
+}
+#pragma divbyzerocheck off
 
 void screen_stop_here(void) {
 
