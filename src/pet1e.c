@@ -3,6 +3,7 @@
 #include "m2c.h"
 void action_set();
 #include "m2c.h"
+s32 pet1e_hit_stop_ck(void *arg0);
 typedef struct { f32 x, y, z; } V3f;
 typedef struct { f32 a, b, c, d; } V4f;
 extern void (*pet1e_mv03_jmp__168[])();
@@ -535,6 +536,17 @@ void prio_sub(PLW *wk, s32 unused, s32 arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_pos_set);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_hit_stop_ck);
+s32 pet1e_hit_stop_ck(void *arg0) {
+    void *temp_a2;
+
+    temp_a2 = *(void **)((u8 *)arg0 + 0x14);
+    if (temp_a2 != 0 && *(s8 *)((u8 *)temp_a2 + 0) != 0 && *(s8 *)((u8 *)temp_a2 + 4) == 1 &&
+        *(s8 *)((u8 *)temp_a2 + 1) == *(s8 *)((u8 *)arg0 + 1) &&
+        *(s8 *)((u8 *)temp_a2 + 0x8C) == *(s8 *)((u8 *)arg0 + 0x8C) &&
+        arg0 == *(void **)((u8 *)temp_a2 + 0x14) && *(s8 *)((u8 *)temp_a2 + 0x14E) != 0) {
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_hit_ck);
