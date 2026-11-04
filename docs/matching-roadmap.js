@@ -223,26 +223,6 @@
     "done_when": "Every one of the 21 either compiles and has a measured diff (or matched and was integrated through the gates), or is parked with its error recorded. Error-class counts written to the note. No game INCLUDE_ASM increase; ninja ends byte-identical and coverage --check passes."
    },
    {
-    "id": "R147",
-    "order": 132,
-    "phase": "P8",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "R146"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "docs/matching-dashboard.html",
-     "docs/matching-dashboard.md",
-     "tools/match_dashboard_cvs2.py",
-     "tools/test_match_dashboard.py"
-    ],
-    "title": "Dashboard UI: unified target pipeline grid and single Run/Integrate control",
-    "description": "Update docs/matching-dashboard.html and docs/matching-dashboard.md to unify the Target Radar, Auto-match ladder grid, and Local Qwen panels into a single pipeline interface backed by /api/pipeline/* and matching.db: (1) one filterable Target Pipeline Grid displaying every queued function's t0 Draft -> t1 Twin -> t2 Auto-fix -> t3 Shuffle -> t4 Model -> t5 Re-fix -> Integration Gate progress regardless of which CLI tool or UI run produced it; (2) one unified Run Pipeline launcher supporting target selection (Near misses, Value ranked, One TU, Compile-blocked), stage selection (Free CPU pass t0-t3 vs CPU + Model t4-t5), and model backend selection (Local Qwen 14B, Antigravity/Gemini CLI, Claude CLI, Codex CLI) with spend confirmation; and (3) one Integrate Matches button for all candidate matches (best_diff == 0).",
-    "done_when": "Offline and browser checks at 1280x768 and 375px verify the unified pipeline grid, single run launcher, spend confirmation modal, keyboard navigation, and polling focus/scroll stability; PlainLanguageTest and dashboard test suite pass; docs/matching-dashboard.md updated."
-   },
-   {
     "id": "R148",
     "order": 133,
     "phase": "P10",
@@ -386,6 +366,7 @@
    "R144",
    "R145",
    "R146",
+   "R147",
    "R16",
    "R17",
    "R18",

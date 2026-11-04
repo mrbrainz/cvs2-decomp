@@ -174,7 +174,7 @@ const before=fills;pulse();assert.strictEqual(fills-before,1);reduced=true;pulse
                 self.assertEqual(json.load(response)['tasks'], [])
                 self.assertEqual(response.headers['Cache-Control'], 'no-store')
             with urlopen(base+'/') as response:
-                self.assertIn(b'Target radar', response.read())
+                self.assertIn(b'Target pipeline', response.read())
             with urlopen(base + '/favicon.ico') as response:
                 self.assertEqual(response.status, 204)
             for method in ('POST', 'PUT', 'DELETE'):
@@ -669,12 +669,13 @@ console.log(JSON.stringify([ladderSummary({tiers,rows:[],report:null}),ladderSum
         self.assertNotIn('ladderreport', page)
 
     def test_ladder_provider_and_model_controls(self):
-        """Provider and model dropdowns support Codex, Claude and Gemini presets plus custom model input."""
+        """One backend dropdown (local Qwen plus the Codex, Claude and Gemini CLIs) and a model dropdown with custom input."""
         page = (Path(__file__).resolve().parent.parent / 'docs/matching-dashboard.html').read_text()
-        for control in ('id="ladderprovider"', 'id="laddermodel"', 'id="laddercustommodel"',
+        for control in ('id="runbackend"', 'id="laddermodel"', 'id="laddercustommodel"',
+                        '<option value="qwen">Local Qwen 14B</option>',
                         '<option value="codex">Codex CLI</option>',
                         '<option value="claude">Claude CLI</option>',
-                        '<option value="gemini">Gemini CLI</option>'):
+                        '<option value="gemini">Antigravity / Gemini CLI</option>'):
             self.assertIn(control, page)
         fn = page[page.index('function ladderSummary(ls){'):page.index('\nfunction render(){')]
         step = page[page.index('const STEP='):page.index(';', page.index('const STEP='))]
@@ -691,37 +692,62 @@ console.log(JSON.stringify([
         self.assertIn('Gemini calls', gemini)
         self.assertIn('Matches by step: Gemini 2', gemini)
 
-    def test_ladder_codex_needs_dialog(self):
-        """Codex starts only from the confirm dialog's OK; Cancel is the default focus;
-        no always-visible approval checkbox. The server still requires confirm=spend."""
+    def test_model_runs_need_the_spend_dialog(self):
+        """CLI model runs start only from the spend dialog's OK; Cancel is the default focus; Qwen and the free pass
+        start directly. The server still requires confirm=spend. The page uses only the pipeline routes."""
         page = (Path(__file__).resolve().parent.parent / 'docs/matching-dashboard.html').read_text()
         self.assertNotIn('ladderconfirm', page)
         self.assertIn('<button value="cancel" autofocus>Cancel</button>', page)
-        self.assertIn("if($('ladderdialog').returnValue==='ok')(looping?startLoop():start(true))", page)
-        self.assertIn("confirm:'spend'};const r=await fetch('/api/ladder/loop'", page)
-        self.assertEqual(page.count('start(true)'), 1)
+        self.assertIn("if($('spenddialog').returnValue==='ok')launch(true)", page)
+        self.assertEqual(page.count('launch(true)'), 1)
+        self.assertIn("{confirm:'spend'}", page)
+        for old in ('/api/ladder', '/api/local-run', 'ladderdialog'):
+            self.assertNotIn(old, page)
+        for route in ('status', 'targets'):
+            self.assertIn('/api/pipeline/' + route, page)
+        self.assertIn("fetch('/api/pipeline/'+path", page)
+        for route in ('plan', 'start', 'stop', 'integrate', 'seed'):
+            self.assertIn(f"post('{route}'", page)
         advanced = page[page.index('<summary>Advanced</summary>'):page.index('</details></form>')]
-        for field in ('ladderperm', 'laddergate', 'laddercalls', 'ladderminutes', 'laddertotal'):
+        for field in ('ladderperm', 'laddergate', 'laddercalls', 'ladderminutes', 'laddertotal', 'localattempts', 'localuntil'):
             self.assertIn(field, advanced)
 
     def test_run_area_layout(self):
-        """Runs tab opens with one shared picker, then Auto-match, then local Qwen collapsed
-        under Experimental; neither panel keeps its own target fields."""
+        """Pipeline tab: one launcher (targets, stages, backend, run/stop/integrate), then the queue landscape and
+        the single target grid with the inspector; the old Auto-match, Qwen and radar panels are gone."""
         page = (Path(__file__).resolve().parent.parent / 'docs/matching-dashboard.html').read_text()
-        runs = page[page.index('id="view-runs"'):page.index('id="view-notes"')]
-        order = [runs.index(x) for x in ('id="runpicker"', 'id="ladder"', '<details id="experimental"', 'id="localrun"')]
+        view = page[page.index('id="view-targets"'):page.index('id="view-runs"')]
+        order = [view.index(x) for x in ('id="pipelinerun"', 'id="localset"', 'id="runstage"', 'id="runstart"',
+                                         'id="runintegrate"', 'id="pipegrid"', 'id="inspector"')]
         self.assertEqual(order, sorted(order))
-        self.assertNotIn('<details id="experimental" class="panel" open', runs)
-        for field in ('id="localset"', 'id="localtu"', 'id="localcount"'):
+        for field in ('id="localset"', 'id="localtu"', 'id="localcount"', 'id="runintegrate"', 'id="pipegrid"', 'id="runstart"'):
             self.assertEqual(page.count(field), 1)
-            self.assertIn(field, runs[:runs.index('id="ladder"')])
-        for gone in ('ladderset', 'laddertu', 'laddercount'):
+        for option in ('Near misses', 'Value ranked', 'One TU', 'Compile-blocked', 'Free CPU pass', 'CPU + Model'):
+            self.assertIn(option, view)
+        for gone in ('ladderset', 'laddertu', 'laddercount', 'id="ladder"', 'id="localrun"', 'id="experimental"', 'id="runpicker"',
+                     'ladderintegrate', 'ladderoutstanding', 'Target radar', 'id="laddergrid"'):
             self.assertNotIn(gone, page)
 
     def test_ladder_labels(self):
         page = (Path(__file__).resolve().parent.parent / 'docs/matching-dashboard.html').read_text()
-        for label in ('Auto-match', 'Twin copy', 'Auto-fix', 'Shuffle', 'Re-fix', 'Next step', 'Ready for Codex'):
+        for label in ('Twin copy', 'Auto-fix', 'Shuffle', 'Re-fix', 'Ready to integrate', 'Run pipeline', 'Integration'):
             self.assertIn(label, page)
+
+    def test_pipeline_grid_rows_and_gate(self):
+        """The page's own grid renderer: stage cells per row, gate pill, empty state, and keyed row reuse."""
+        page = (Path(__file__).resolve().parent.parent / 'docs/matching-dashboard.html').read_text()
+        gate = page[page.index('const gateCell='):page.index('\nfunction drawRows(){')]
+        cell = page[page.index('function cell(r,t,prev){'):page.index('\nconst STEP=')]
+        js = """const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+""" + cell + "\n" + gate + """
+const r=(g,extra={})=>({gate:g,cells:{t2:4},notes:{},commit:'abc1234',...extra});
+console.log(JSON.stringify([gateCell(r('integrated')),gateCell(r('ready')),gateCell(r('rejected')),gateCell(r('waiting'))]));"""
+        integrated, ready, rejected, waiting = json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True).stdout)
+        self.assertIn('Integrated abc1234', integrated)
+        self.assertIn('Ready to integrate', ready)
+        self.assertIn('tabindex="0"', rejected)
+        self.assertIn('Needs fix', rejected)
+        self.assertIn('Not at the gate yet', waiting)
 
 
 if __name__ == '__main__':

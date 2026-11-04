@@ -2630,5 +2630,26 @@
   "description": "Update tools/match_dashboard_cvs2.py (Cvs2Adapter), tools/match_runs.py, and tools/match_telemetry.py to query try/matching/matching.db directly using read-only SQLite connections instead of parsing queue.json, attempts.jsonl, try/ladder/**/state.json, try/runs/*/run.json, and try/dashboard-local/*/run.json. Replace the split /api/ladder/* and /api/local-run/* execution handlers with one unified pipeline controller (/api/pipeline/status, /api/pipeline/plan, /api/pipeline/start, /api/pipeline/stop, /api/pipeline/integrate, /api/pipeline/seed) supporting CPU-only (t0-t3), local Ollama Qwen (t4), and CLI LLM (codex/claude/gemini) runs plus locked full-ELF integration. Keep legacy /api/status, /api/target, and R45 Contract 1.0 (/api/v1/snapshot, /api/v1/targets) routes intact.",
   "done_when": "Cvs2Adapter serves all dashboard panels and Contract 1.0 snapshots from matching.db; unified /api/pipeline/* endpoints replace duplicated local-run and ladder state management; all dashboard, adapter, portable, and resilience tests pass.",
   "note": "2026-11-04: Adapter, match_runs (permuter runs) and the integration/active-run checks read matching.db; ladder grid = ladder records of the current pipeline run (runs table, else latest activity); Qwen/ladder run folders are ephemeral temp dirs with run records, summaries and last error in the store; one pipeline.lock beside the store. New Cvs2Adapter.pipeline_* + /api/pipeline/{status,plan,start,stop,integrate,seed}; legacy /api/ladder/* and /api/local-run/* routes remain as aliases until R147 (page not yet rewired). match_ladder integrate gained --targets FILE. Contract 1.0 and /api/status unchanged. Tests 664: only the pre-existing backlog-board failure. Not exercised: a live dashboard run against real daemon/ladder/Ollama."
+ },
+ {
+  "id": "R147",
+  "order": 132,
+  "phase": "P8",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R146"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/matching-dashboard.html",
+   "docs/matching-dashboard.md",
+   "tools/match_dashboard_cvs2.py",
+   "tools/test_match_dashboard.py"
+  ],
+  "title": "Dashboard UI: unified target pipeline grid and single Run/Integrate control",
+  "description": "Update docs/matching-dashboard.html and docs/matching-dashboard.md to unify the Target Radar, Auto-match ladder grid, and Local Qwen panels into a single pipeline interface backed by /api/pipeline/* and matching.db: (1) one filterable Target Pipeline Grid displaying every queued function's t0 Draft -> t1 Twin -> t2 Auto-fix -> t3 Shuffle -> t4 Model -> t5 Re-fix -> Integration Gate progress regardless of which CLI tool or UI run produced it; (2) one unified Run Pipeline launcher supporting target selection (Near misses, Value ranked, One TU, Compile-blocked), stage selection (Free CPU pass t0-t3 vs CPU + Model t4-t5), and model backend selection (Local Qwen 14B, Antigravity/Gemini CLI, Claude CLI, Codex CLI) with spend confirmation; and (3) one Integrate Matches button for all candidate matches (best_diff == 0).",
+  "done_when": "Offline and browser checks at 1280x768 and 375px verify the unified pipeline grid, single run launcher, spend confirmation modal, keyboard navigation, and polling focus/scroll stability; PlainLanguageTest and dashboard test suite pass; docs/matching-dashboard.md updated.",
+  "note": "2026-11-04: One Pipeline tab: run launcher (Near misses / Value ranked / One TU / Compile-blocked; Free CPU pass vs CPU + Model; Local Qwen, Gemini, Claude, Codex backends), spend dialog for CLI models, single Integrate matches button, single Stop; the Target radar, Auto-match grid and Qwen panel are replaced by one filterable grid of every queued function (t0-t5 + Integration gate) served by GET /api/pipeline/targets (SQL filters, 300-row cap, cells from ladder tiers else recorded attempts). Page uses only /api/pipeline/*. Checked in the browser pane at 800x600 and 375x812 (no page overflow; grid scrolls inside its container), spend dialog (Cancel focused), ArrowDown + Enter inspect and a 7 s poll keeping selection/rows/scroll. Tests 665: node harnesses for the launcher flow, grid gate cells, labels/layout, PlainLanguageTest; only the pre-existing backlog-board failure. A real run from the new page was not started."
  }
 ];

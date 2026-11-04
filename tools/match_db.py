@@ -956,6 +956,97 @@ def meta_get(path, key, default=None):
         con.close()
 
 
+PIPELINE_STATES = ('open', 'all', 'candidate', 'parked', 'available', 'claimed', 'running', 'submitted', 'blocked',
+                   'rejected', 'integrated', 'excluded')
+
+
+def pipeline_rows(path, q='', status='open', tu='', sort='active', limit=None):
+    """Targets for the pipeline grid: every queued function plus any with ladder tiers. Filters run in SQL.
+    Returns (total_matching, counts_by_state, rows) where rows carry the ladder record parts and queue fields."""
+    p = db_path(path)
+    if not p.is_file():
+        return 0, {}, []
+    con = connect(p, readonly=True)
+    try:
+        base = '(queued=1 OR tiers_json IS NOT NULL)'
+        counts = {r[0]: r[1] for r in con.execute(f'SELECT status,COUNT(*) FROM targets WHERE {base} GROUP BY status')}
+        where, args = [base], []
+        if status == 'open':
+            where.append("status NOT IN ('integrated','excluded')")
+        elif status == 'candidate':
+            where.append("best_diff=0 AND status!='integrated'")
+        elif status == 'parked':
+            where.append('parked_reason IS NOT NULL')
+        elif status not in ('all', ''):
+            where.append('status=?'); args.append(status)
+        if tu:
+            where.append('tu=?'); args.append(tu)
+        if q:
+            where.append("(target LIKE ? ESCAPE '\\' OR COALESCE(owner,'') LIKE ? ESCAPE '\\')")
+            like = '%' + q.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_') + '%'
+            args += [like, like]
+        w = ' AND '.join(where)
+        total = con.execute(f'SELECT COUNT(*) FROM targets WHERE {w}', args).fetchone()[0]
+        order = {'name': 'target',
+                 'near': 'CASE WHEN best_diff>0 THEN 0 ELSE 1 END, best_diff, target'}.get(
+            sort, "CASE WHEN status IN ('claimed','running') THEN 0 WHEN best_diff=0 AND status!='integrated' THEN 1"
+                  " WHEN best_diff>0 THEN 2 ELSE 3 END, COALESCE(best_diff,1e9), target")
+        sql = f'SELECT target,tu,fn,status,owner,heartbeat_at,best_diff,parked_reason,tiers_json,extra_json,' \
+              f'integration_failed_json,commit_sha FROM targets WHERE {w} ORDER BY {order}'
+        if limit:
+            sql += f' LIMIT {int(limit)}'
+        return total, counts, [dict(r) for r in con.execute(sql, args)]
+    finally:
+        con.close()
+
+
+ATTEMPT_STAGE = {'tier0': 't0', 'twin-repair': 't1', 'cpu-repair': 't2', 'permuter': 't3'}
+
+
+def attempt_stages(path, targets):
+    """{target: {stage: lowest diff_after}} from the attempts table, for targets without a ladder record.
+    Model calls (kind 'call') count as t4."""
+    p = db_path(path)
+    out = {}
+    if not p.is_file() or not targets:
+        return out
+    con = connect(p, readonly=True)
+    try:
+        targets = list(targets)
+        for i in range(0, len(targets), 500):
+            chunk = targets[i:i + 500]
+            marks = ','.join('?' * len(chunk))
+            for r in con.execute(f"SELECT target,kind,tier,diff_after FROM attempts WHERE target IN ({marks})"
+                                 f" AND kind IN ('cpu','call')", chunk):
+                stage = 't4' if r['kind'] == 'call' else ATTEMPT_STAGE.get(r['tier'])
+                if not stage:
+                    continue
+                d = r['diff_after']
+                score = 0 if d in (0, 'MATCH') else int(str(d)[5:]) if str(d).startswith('diff=') and str(d)[5:].isdigit() \
+                    else d if isinstance(d, int) else None
+                cur = out.setdefault(r['target'], {})
+                if stage not in cur or (score is not None and (cur[stage] is None or score < cur[stage])):
+                    cur[stage] = score
+        return out
+    finally:
+        con.close()
+
+
+def compile_blocked(path):
+    """Queued targets with no compiling draft: a blocked task or an automatch 'compile'/'m2c' result."""
+    p = db_path(path)
+    if not p.is_file():
+        return []
+    con = connect(p, readonly=True)
+    try:
+        return [r[0] for r in con.execute(
+            "SELECT target FROM targets WHERE status!='integrated' AND status!='excluded' AND parked_reason IS NULL AND best_diff IS NULL"
+            " AND (status='blocked' OR extra_json LIKE '%\"result\": \"compile\"%' OR extra_json LIKE '%\"result\": \"m2c\"%')"
+            " ORDER BY target")]
+    finally:
+        con.close()
+
+
 def am_clear(path, targets):
     con = connect(db_path(path))
     try:

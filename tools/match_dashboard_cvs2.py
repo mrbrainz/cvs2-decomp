@@ -643,13 +643,15 @@ class Cvs2Adapter:
             if code:
                 raise ValueError('Value ranking failed.')
             candidates = [line.split()[0] for line in output.splitlines() if re.match(r'^\w+/\w+ ', line)]
+        elif mode == 'blocked':
+            candidates = [t for t in match_db.compile_blocked(self.store) if re.fullmatch(r'\w+/\w+', t)]
         elif mode == 'near':
             candidates = [t for t, task in tasks.items() if 0 < (score(task.get('result')) or 999) <= 8]
         elif mode == 'tu' and re.fullmatch(r'[A-Za-z0-9_]+', data.get('tu', '')):
             tu = data['tu']
             candidates = [tu + '/' + fn for fn in re.findall(r'INCLUDE_ASM\([^;]*?\b(\w+)\s*\);', (self.root / 'src' / (tu + '.c')).read_text())]
         else:
-            raise ValueError('Choose near, rank or a valid TU.')
+            raise ValueError('Choose near, rank, compile-blocked or a valid TU.')
         return match_local.smart_plan(self.root, data, candidates)
 
     def local_run_plan(self, body):
@@ -962,6 +964,14 @@ class Cvs2Adapter:
                 raise ValueError(f'No tried function within diff {max_diff} is waiting for {pn}. '
                                  f'Raise "Send to {pn} if diff ≤" to retry further misses.')
             return pool
+        if data.get('set') == 'blocked':
+            blocked_skip = parked_targets(self.root)  # compile-blocked ones were tried before; a model run is the retry
+            pool = [t for t in match_db.compile_blocked(self.store) if re.fullmatch(r'\w+/\w+', t) and not library_target(t)
+                    and t not in blocked_skip]
+            picked = [t for t in asm_targets(self.root, pool)][:limit]
+            if not picked:
+                raise ValueError('No compile-blocked functions are waiting: every one has been tried or parked.')
+            return picked
         if data.get('set') == 'near':
             tasks = match_db.read_tasks(self.root / 'try/matching')
             pool = sorted((score(v.get('result')), t) for t, v in tasks.items()
@@ -1233,6 +1243,50 @@ class Cvs2Adapter:
             runs=[dict(run_id=r['run_id'], purpose=r['purpose'], status=r['status'], started_at=r['started_at'],
                        finished_at=r['finished_at']) for r in match_db.runs_list(self.store, limit=10)
                   if str(r['purpose']).startswith('pipeline')])
+
+    GRID_LIMIT = 300
+
+    def pipeline_targets(self, query):
+        """Filterable grid of every queued function: stage cells from ladder tiers or recorded attempts, gate state."""
+        import match_ladder
+        get = lambda k, d='': (query.get(k) or [d])[0]
+        status, sort = get('status', 'open'), get('sort', 'active')
+        stage, tu, q = get('stage'), get('tu'), get('q')[:80]
+        if status not in match_db.PIPELINE_STATES or sort not in ('active', 'near', 'name') or stage not in ('', *match_ladder.TIERS) \
+                or (tu and not re.fullmatch(r'[A-Za-z0-9_]+', tu)):
+            return None
+        total, counts, found = match_db.pipeline_rows(self.store, q, status, tu, sort, None if stage else self.GRID_LIMIT)
+        ladder = match_db.ladder_load(self.store, {r['target'] for r in found})
+        derived = match_db.attempt_stages(self.store, [r['target'] for r in found if r['target'] not in ladder])
+        rows = []
+        for r in found:
+            rec = ladder.get(r['target'])
+            if rec:
+                cells = match_ladder.grid_row(rec)
+                cells, notes = cells['cells'], cells['notes']
+            else:
+                got = derived.get(r['target'], {})
+                cells, notes = {t: got.get(t) if t in got else None for t in match_ladder.TIERS}, {}
+                for t in match_ladder.TIERS:
+                    if t in got and got[t] is None:
+                        cells[t], notes[t] = 'skip', 'Tried; no compiling result'
+            am = (json.loads(r['extra_json']) if r['extra_json'] else {}).get('_am') or {}
+            if cells['t0'] is None and am.get('result') is not None:
+                v = score(am['result'])
+                cells['t0'] = v if v is not None else 'skip'
+                if v is None:
+                    notes['t0'] = 'No compile' if am['result'] == 'compile' else str(am['result'])
+            if stage and cells.get(stage) is None:
+                continue
+            best = r['best_diff']
+            gate = ('integrated' if r['status'] == 'integrated' else 'rejected' if r['integration_failed_json']
+                    else 'ready' if best == 0 else 'waiting')
+            rows.append(dict(target=r['target'], status=r['status'], owner=r['owner'], best=best, cells=cells, notes=notes,
+                             gate=gate, parked=r['parked_reason'], commit=(r['commit_sha'] or '')[:7] or None,
+                             heartbeat_age=age(datetime.fromtimestamp(r['heartbeat_at'], timezone.utc).isoformat()) if r['heartbeat_at'] else None,
+                             active=r['status'] in ('claimed', 'running')))
+        shown = rows[:self.GRID_LIMIT]
+        return dict(total=len(rows) if stage else total, shown=len(shown), counts=counts, tiers=list(match_ladder.TIERS), rows=shown)
 
     def pipeline_mode(self, data):
         mode = data.get('mode') or ('llm' if (data.get('llm') is True or data.get('codex') is True) else 'cpu')

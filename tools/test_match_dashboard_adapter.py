@@ -608,32 +608,42 @@ class LocalRunTest(unittest.TestCase):
         script = page.rsplit('<script>', 1)[1].split('</script>', 1)[0]
         harness = r"""
 const assert=require('node:assert/strict');
-const nodes={};const node=id=>nodes[id]??=( {value:'1',checked:false} );
-node('localset').value='rank';node('localuntil').value='23:59';
+const nodes={};const node=id=>nodes[id]??=( {value:'1',checked:false,hidden:false,options:[]} );
+node('localset').value='rank';node('localuntil').value='23:59';node('runstage').value='model';node('runbackend').value='qwen';
 global.document={getElementById:node,querySelector:()=>({firstChild:{}})};
-let tick,fail=false,current={active:false,result:'Last run: OLD TARGET'};
+const idle=extra=>({enabled:true,token:'t',active:false,mode:null,reason:null,tiers:['t0','t1','t2','t3','t4','t5'],rows:[],report:null,settings:{},loop:null,
+  pending_all:0,needs_fix:[],qwen:{active:false,result:'Last run: OLD TARGET',history:[],summary:null},...extra});
+let tick,fail=false,current=idle();
 global.setInterval=fn=>{tick=fn;};
-global.fetch=async(url,options)=>url.endsWith('/seed')?{ok:true,json:async()=>({seeded:3,message:'Seeded 3 fresh game targets.'})}:options?{ok:!fail,json:async()=>({error:'No claimable targets'})}:{ok:true,json:async()=>current};
+global.fetch=async(url,options)=>url.endsWith('/seed')?{ok:true,json:async()=>({seeded:3,message:'Seeded 3 fresh game targets.'})}
+  :url.endsWith('/plan')?{ok:true,json:async()=>({plan:{targets:['a/b'],tiers:'0-3'}})}
+  :options?{ok:!fail,json:async()=>fail?{error:'No claimable targets'}:{targets:['a/b']}}:{ok:true,json:async()=>current};
 """ + script + r"""
 (async()=>{
 const drain=()=>new Promise(resolve=>setImmediate(resolve));
-await drain();assert.match(node('localreason').textContent,/OLD TARGET/);
-fail=true;node('localform').onsubmit({preventDefault(){}});await drain();
-assert.equal(node('localreason').textContent,'No claimable targets');
-await tick();assert.equal(node('localreason').textContent,'No claimable targets');
-fail=false;current={active:true};node('localform').onsubmit({preventDefault(){}});await drain();
-assert.match(node('localreason').textContent,/running/);
-current={active:false,result:'Last run: NEW TARGET'};await tick();
-assert.equal(node('localreason').textContent,'Last run: NEW TARGET');
+await drain();assert.match(node('ladderreason').textContent,/OLD TARGET/);
+fail=true;node('runform').onsubmit({preventDefault(){}});await drain();
+assert.equal(node('ladderreason').textContent,'No claimable targets');
+await tick();assert.equal(node('ladderreason').textContent,'No claimable targets');
+fail=false;current=idle({active:true,mode:'qwen',qwen:{active:true,stopping:false}});node('runform').onsubmit({preventDefault(){}});await drain();
+assert.match(node('ladderreason').textContent,/Started|running/);
+await tick();assert.match(node('ladderreason').textContent,/running/);
+current=idle({qwen:{active:false,result:'Last run: NEW TARGET',history:[],summary:null}});await tick();
+assert.equal(node('ladderreason').textContent,'Last run: NEW TARGET');
 await node('localseed').onclick();
 assert.equal(node('localseedresult').textContent,'Seeded 3 fresh game targets.');
 assert.equal(node('localset').value,'rank');
 await tick();assert.equal(node('localseedresult').textContent,'Seeded 3 fresh game targets.');
+// Integrate posts one call for every ready match; Stop posts once.
+const sent=[];const base=global.fetch;global.fetch=async(url,options)=>{if(options)sent.push(url);return base(url,options);};
+current=idle({pending_all:3});await tick();assert.equal(node('runintegrate').textContent,'Integrate matches (3)');assert.equal(node('runintegrate').disabled,false);
+node('runintegrate').onclick();await drain();node('runstop').onclick();await drain();
+assert.deepEqual(sent.filter(u=>/integrate|stop/.test(u)),['/api/pipeline/integrate','/api/pipeline/stop']);
 })().catch(e=>{console.error(e);process.exitCode=1;});
 """
         subprocess.run(['node', '-e', harness], check=True, capture_output=True, text=True)
 
-    def test_seed_controls_visible_in_shared_function_picker(self):
+    def test_seed_controls_visible_in_the_pipeline_launcher(self):
         from html.parser import HTMLParser
 
         class Locations(HTMLParser):
@@ -657,9 +667,8 @@ await tick();assert.equal(node('localseedresult').textContent,'Seeded 3 fresh ga
         for control in ('localseed', 'localseedcount', 'localseedresult'):
             with self.subTest(control=control):
                 ancestors = page.locations[control]
-                self.assertIn(('section', 'runpicker'), ancestors)
+                self.assertIn(('section', 'pipelinerun'), ancestors)
                 self.assertFalse(any(tag == 'details' for tag, _ in ancestors))
-                self.assertNotIn(('section', 'localrun'), ancestors)
 
     def test_seed_action_guards_and_result(self):
         from unittest.mock import patch

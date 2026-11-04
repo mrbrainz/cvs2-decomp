@@ -137,6 +137,13 @@ def handler(root=ROOT, adapter=None):
             elif path in ('/', '/index.html') and adapter.page:
                 body = adapter.page.read_bytes()
                 mime = 'text/html; charset=utf-8'
+            elif path == '/api/pipeline/targets' and hasattr(adapter, 'pipeline_targets'):
+                grid = adapter.pipeline_targets(parse_qs(urlsplit(self.path).query))
+                if grid is None:
+                    self.send_error(400)
+                    return
+                body = json.dumps(grid, allow_nan=False).encode()
+                mime = 'application/json'
             elif path in ('/api/pipeline/status',) and hasattr(adapter, 'pipeline_status'):
                 body = json.dumps(adapter.pipeline_status(), allow_nan=False).encode()
                 mime = 'application/json'

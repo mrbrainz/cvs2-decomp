@@ -22,7 +22,7 @@ installed. Everything stays on this Mac: the server listens on 127.0.0.1 only.
      means "no recent heartbeat", not "stopped"; *unknown* means not recorded.
    - Header: **Live** (updating), **Paused** (your choice), **Disconnected**
      (the server stopped; the last data stays on screen and it keeps retrying).
-4. **Inspect a target:** search or sort *Nearest miss first* in Target radar,
+4. **Inspect a target:** search or sort *Nearest miss first* in the Pipeline tab's target grid,
    then click a row (or Tab to the table, use ↑/↓ and press Enter) to see
    best vs latest score, gates, reasons and the commit.
 5. **Stop:** press Ctrl-C in the first Terminal window, close that window, or run
@@ -240,7 +240,7 @@ live workers were started to observe active states).
 
 ## Target investigation (R32)
 
-Target radar filters by search, state, TU and tier, and sorts by active-first,
+The target pipeline grid filters by search, state, TU and the step a function reached, and sorts by active-first,
 nearest miss (smallest nonzero current or best diff) or name; all persist. Each
 row shows the queue result plus best and latest scored log results. Inspecting
 a target (click, or Enter/Space on a focused row) loads `/api/target?name=TU/FN`
@@ -1053,3 +1053,28 @@ through read-only SQLite connections; no `queue.json`, `attempts.jsonl`, ladder 
 | `POST /api/pipeline/seed` | seed fresh game targets |
 
 `/api/ladder/*` and `/api/local-run/*` still answer as aliases of the same methods until the R147 page uses the pipeline routes.
+
+
+## Pipeline tab (single run launcher and target grid)
+
+The old Target radar, Auto-match panel and Experimental local Qwen panel are one **Pipeline** tab. The earlier
+sections of this guide describe the same controls under their old names; where they differ, this section wins.
+
+- **Run pipeline** - choose **Targets** (Near misses, Value ranked, One TU, Compile-blocked), **How many**, and
+  **Stages**: *Free CPU pass* (Draft, Twin copy, Auto-fix, Shuffle) or *CPU + Model* (adds Model and Re-fix, then
+  pick **Model backend**: Local Qwen 14B, Antigravity/Gemini CLI, Claude CLI or Codex CLI, plus a model name).
+  The plan line under the form previews the targets without side effects. Advanced holds shuffle seconds, the diff
+  gate, the call limit, loop minutes and the Qwen options (workflow, attempts, retries, repair seconds, until, commit).
+- **Spend confirmation** - CLI model runs open a dialog naming the backend, model, function count and call cap;
+  Cancel has the focus, and only *Spend … calls* starts the run. Local Qwen and the free pass start directly.
+  Retry-with-model remains an API option (`set: retry`) but has no button.
+- **Integrate matches (N)** - one button for every ready match from any run (the grid's *Ready to integrate*); it runs the
+  locked full-build integration. **Stop** stops whichever run is active.
+- **Target pipeline grid** - every queued function with its Draft → Twin copy → Auto-fix → Shuffle → Model → Re-fix
+  cells and an Integration column (*Ready to integrate*, *Integrated <commit>*, *Needs fix*), whichever tool produced
+  the attempts (ladder tiers first, otherwise recorded attempts). Filters: search, state (default *Open*), TU, step
+  reached, sort. The server returns at most 300 rows plus the total. ↑/↓/Home/End move, Enter or Space inspects; the
+  3-second refresh keeps focus, selection and scroll position. The grid is `GET /api/pipeline/targets`.
+- The Runs tab keeps the session telemetry and the **Local Qwen results** history.
+
+The page calls only `/api/pipeline/*`; the `/api/ladder/*` and `/api/local-run/*` aliases remain for old scripts.
