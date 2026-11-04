@@ -149,9 +149,44 @@ void stage_wk_move(void) {
     stage_wk_jmp_tbl__170[stage_type]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/stg", stg_tblmove_calc);
+f32 stg_tblmove_calc(f32 *a0, s32 a1, s32 a2, s32 a3);
+f32 stg_tblmove_calc(f32 *a0, s32 a1, s32 a2, s32 a3) {
+#pragma divbyzerocheck on
+    s32 idx;
+    f32 f2;
+    f32 f1;
+    f32 f0;
 
-INCLUDE_ASM("asm/nonmatchings/stg", stg_tblrevs_calc);
+    a1 = a1 / a3;
+    idx = a2 / a1;
+    f2 = a0[idx];
+    f1 = (a0[(idx + 1) % a3] - f2) / (f32)a1;
+    f0 = (f32)(a2 % a1);
+    return f2 + f0 * f1;
+}
+#pragma divbyzerocheck off
+
+f32 stg_tblrevs_calc(f32 *a0, s32 a1, s32 a2, s32 a3);
+f32 stg_tblrevs_calc(f32 *a0, s32 a1, s32 a2, s32 a3) {
+#pragma divbyzerocheck on
+    s32 idx;
+    s32 step;
+    f32 f2;
+    f32 f1;
+    f32 f0;
+
+    step = a1 / a3;
+    idx = a3 - a2 / step - 1;
+    a1 = (idx - 1) % a3;
+    if (idx == 0) {
+        a1 = 0;
+    }
+    f2 = a0[idx];
+    f1 = (a0[a1] - f2) / (f32)step;
+    f0 = (f32)(a2 % step);
+    return f2 + f0 * f1;
+}
+#pragma divbyzerocheck off
 
 s16 stg_mdlmove_calc(s16 *a0, s32 a1, s32 a2, s32 a3);
 s16 stg_mdlmove_calc(s16 *a0, s32 a1, s32 a2, s32 a3) {
