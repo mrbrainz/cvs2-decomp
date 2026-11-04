@@ -117,7 +117,42 @@ INCLUDE_ASM("asm/nonmatchings/net_1A1A30", cpsprsyc);
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", cpsprpltset);
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", netcpsprpltset);
+extern u8 ColorRam[];
+void netcpsprpltset(u16 *arg0, s32 arg1, s32 arg2);
+void netcpsprpltset(u16 *arg0, s32 arg1, s32 arg2) {
+    u8 *var_t0;
+    u16 *var_t1;
+    s32 var_t2;
+    u16 *var_a0;
+    u32 var_t3;
+    u16 temp_a1;
+
+    var_t0 = ColorRam + (arg1 * 0x30);
+    var_a0 = arg0;
+    for (var_t2 = 0; var_t2 < arg2; var_t2++) {
+        var_t1 = (u16 *)(var_t0 + 0x10);
+        var_t0[8] = 1;
+        var_t3 = 0;
+        goto loop_test;
+
+    loop_body:
+        temp_a1 = *var_a0;
+        if (temp_a1 & 0x8000) {
+            *var_t1 = temp_a1;
+        } else {
+            *var_t1 = 0;
+        }
+        var_a0 += 1;
+        var_t1 += 1;
+        var_t3 += 1;
+
+    loop_test:
+        if (var_t3 < 0x10U) {
+            goto loop_body;
+        }
+        var_t0 += 0x30;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", char_move);
 

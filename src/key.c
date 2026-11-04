@@ -297,7 +297,33 @@ INCLUDE_ASM("asm/nonmatchings/key", roma_ck_sub);
 
 INCLUDE_ASM("asm/nonmatchings/key", roma_ck);
 
-INCLUDE_ASM("asm/nonmatchings/key", han2zen2);
+void han2zen2(void *arg0, void *arg1);
+void han2zen2(void *arg0, void *arg1) {
+    u8 *src;
+    u8 *dst;
+    u8 c;
+
+    src = arg0;
+    dst = arg1;
+    while ((c = *src++) != 0) {
+        if (c >= 0x41 && c < 0x5B) {
+            dst[0] = 0x82U;
+            dst[1] = (u8) (c + 0x1F);
+            dst += 2;
+            src++;
+        } else if (c >= 0x61 && c < 0x7B) {
+            dst[0] = 0x82U;
+            dst[1] = (u8) (c + 0x20);
+            dst += 2;
+            src++;
+        } else {
+            dst[0] = c;
+            dst[1] = *src++;
+            dst += 2;
+        }
+    }
+    dst[0] = 0U;
+}
 
 s32 apiask_21_NextKouho(u8 *, u8 *);
 M2C_UNK apiask_37_FirstHenkanToKata(u8 *, u8 *);

@@ -201,7 +201,34 @@ s32 take_kouho(s32 arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/kh", disp_kouho);
 
-INCLUDE_ASM("asm/nonmatchings/kh", kouho_set_num);
+void kouho_set_num(s32 arg0, void *arg1);
+void kouho_set_num(s32 arg0, void *arg1) {
+    s32 temp_a3;
+    s32 temp_v1;
+    s32 var_a0;
+    u8 *p;
+
+    var_a0 = arg0;
+    if (var_a0 < 0) {
+        var_a0 = 0;
+    }
+    temp_v1 = var_a0 / 100;
+    p = (u8 *) arg1;
+    if (temp_v1 != 0) {
+        *p++ = (u8) (temp_v1 + 0x30);
+    } else {
+        *p++ = 0x20;
+    }
+    var_a0 = var_a0 % 100;
+    temp_a3 = var_a0 / 10;
+    if (temp_a3 != 0 || p[-1] != 0x20) {
+        *p++ = (u8) (temp_a3 + 0x30);
+    } else {
+        *p++ = 0x20;
+    }
+    var_a0 = var_a0 % 10;
+    *p = (u8) (var_a0 + 0x30);
+}
 
 s32 jiritu_makedisp(void *, s32);
 s32 roman_makedisp(s32, s32, s32, M2C_UNK);

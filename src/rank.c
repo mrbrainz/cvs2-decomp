@@ -19,7 +19,19 @@ s32 get_2d_pan(void *arg0) {
     return var_v1 & 0xFFFF;
 }
 
-INCLUDE_ASM("asm/nonmatchings/rank", get_2d_pan2);
+s32 get_2d_pan2(void *arg0);
+s32 get_2d_pan2(void *arg0) {
+    s16 x;
+
+    x = (s16) fptosi(M2C_FIELD(arg0, f32 *, 0x30) - (((384.0f * cam_w[0]) / 640.0f) - 192.0f));
+    if (x < 0) {
+        x = 0;
+    }
+    if (x > 0x17F) {
+        x = 0x17F;
+    }
+    return (x / 24) & 0xF;
+}
 
 M2C_UNK GameTransSet(M2C_UNK *);
 M2C_UNK Work_move(M2C_UNK);

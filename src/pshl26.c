@@ -302,7 +302,7 @@ void pshl26_04_move(PLW *wk) {
     pshl26_04_jmp_tbl__286[wk->unk_004]();
 }
 
-void pshl26_04_pos(s32, s32, s32, s32);
+void pshl26_04_pos(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void pshl26_04_int();
 void pshl26_04_int(PLW *arg0) {
     PLW *temp_s0;
@@ -351,7 +351,20 @@ void pshl26_04_int(PLW *arg0) {
     pshl26_04_pos((s32) arg0, 0x10, (s32) temp_a2, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_04_pos);
+extern u8 pshl26_04_pos_tbl__304[];
+void pshl26_04_pos(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    void *temp_s0;
+    void *temp_s1;
+
+    temp_s1 = (void *)arg0;
+    temp_s0 = M2C_FIELD(temp_s1, void **, 0x18);
+    if (M2C_FIELD(temp_s0, s8 *, 0xA4) == 0) {
+        M2C_FIELD(temp_s1, s16 *, 0x3E) = M2C_FIELD(temp_s0, s16 *, 0x3E) + (s32)(M2C_FIELD(temp_s0, f32 *, 0x48) * (f32)*(s16 *)((u8 *)pshl26_04_pos_tbl__304 + (M2C_FIELD(temp_s0, s8 *, 0xB1) * 4)));
+    } else {
+        M2C_FIELD(temp_s1, s16 *, 0x3E) = M2C_FIELD(temp_s0, s16 *, 0x3E) - (s32)(M2C_FIELD(temp_s0, f32 *, 0x48) * (f32)*(s16 *)((u8 *)pshl26_04_pos_tbl__304 + (M2C_FIELD(temp_s0, s8 *, 0xB1) * 4)));
+    }
+    M2C_FIELD(temp_s1, s16 *, 0x42) = M2C_FIELD(temp_s0, s16 *, 0x42) + (s32)(M2C_FIELD(temp_s0, f32 *, 0x4C) * (f32)*(s16 *)((u8 *)(pshl26_04_pos_tbl__304 + 2) + (M2C_FIELD(temp_s0, s8 *, 0xB1) * 4)));
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_04_mov);
 

@@ -341,7 +341,25 @@ void dm06_id0f(PLW *wk) {
     dm06_id0f_jmp__553[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id0f_init);
+extern u8 dm06_id04_posy__249[];
+void dm06_id0f_init(void *arg0);
+void dm06_id0f_init(void *arg0) {
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= M2C_FIELD(arg0, s16 *, 0x1C)) {
+        M2C_FIELD(arg0, s8 *, 2) = 1;
+        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+        M2C_FIELD(arg0, s16 *, 0x1E) = 0x1E0;
+        {
+            f32 *p = (f32 *) (dm06_id04_posy__249 + 0xC);
+            f32 denominator = (f32) M2C_FIELD(arg0, s16 *, 0x1E);
+            f32 numerator = p[M2C_FIELD(arg0, s8 *, 0x20)];
+            M2C_FIELD(arg0, f32 *, 0x54) = numerator / denominator;
+        }
+        {
+            f32 *q = (f32 *) (dm06_id04_posy__249 + 0x1C);
+            M2C_FIELD(arg0, f32 *, 0x38) = q[M2C_FIELD(arg0, s8 *, 0x20)];
+        }
+    }
+}
 
 typedef long long s64;
 typedef unsigned long long u64;
