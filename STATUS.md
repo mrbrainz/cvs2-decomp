@@ -524,3 +524,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | load_req_player_face_once | 0x001997D0 | matched | R141: hand-fixed Haiku draft; tucmp MATCH; ninja byte-identical |
 | vs00_appear3_002049E0 | 0x002049E0 | matched | R141: hand-fixed Haiku draft; tucmp MATCH; ninja byte-identical |
 | dialing_00 | 0x003137B0 | matched | Unsigned byte counter view and compound increment |
+| mv06_02 | 0x001B0080 | matched | Pass incoming pointer to ef_char_move |
+| mv09_02 | 0x001B04E0 | matched | Pass incoming pointer to ef_char_move |

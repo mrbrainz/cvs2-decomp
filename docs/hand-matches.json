@@ -10321,6 +10321,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "mv06_02@0x001B0080",
+   "function": "mv06_02",
+   "address": "0x001B0080",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pet1e",
+   "note": "Pass incoming pointer to ef_char_move",
+   "evidence": [
+    "pet1e"
+   ],
+   "date": "2026-11-04",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical; coverage check",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "mv09_02@0x001B04E0",
+   "function": "mv09_02",
+   "address": "0x001B04E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pet1e",
+   "note": "Pass incoming pointer to ef_char_move",
+   "evidence": [
+    "pet1e"
+   ],
+   "date": "2026-11-04",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical; coverage check",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

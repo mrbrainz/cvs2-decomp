@@ -186,7 +186,14 @@ void mv06_00(void *arg0, void *arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv06_01);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv06_02);
+void mv06_02(void *arg0, void *arg1);
+void mv06_02(void *arg0, void *arg1) {
+    ef_char_move(arg0);
+    if (M2C_FIELD(arg1, s16 *, 0x3C2) == 0) {
+        action_set(arg0, 2);
+        M2C_FIELD(arg0, s8 *, 2) = 1;
+    }
+}
 
 extern void (*pet1e_mv07_jmp__306[])();
 void pet1e_mv07();
@@ -258,7 +265,13 @@ INCLUDE_ASM("asm/nonmatchings/pet1e", mv09_00);
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv09_01);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv09_02);
+void mv09_02(s32 arg0, void *arg1);
+void mv09_02(s32 arg0, void *arg1) {
+    ef_char_move(arg0);
+    if (M2C_FIELD(arg1, s8 *, 0xB0) == 2) {
+        action_set(arg0, 2);
+    }
+}
 
 extern void (*pet1e_mv0a_jmp__379[])();
 void pet1e_mv0a();
