@@ -10101,6 +10101,146 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl_sel_demo@0x001B5E40",
+   "function": "pl_sel_demo",
+   "address": "0x001B5E40",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl_1B4C80",
+   "note": "R139: constant-offset SelectWork members and compound byte increment",
+   "evidence": [
+    "pl_1B4C80"
+   ],
+   "date": "2026-11-04",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "st07_07_move@0x002D1A00",
+   "function": "st07_07_move",
+   "address": "0x002D1A00",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "st07",
+   "note": "R139: constant-offset scroll_work struct view",
+   "evidence": [
+    "st07"
+   ],
+   "date": "2026-11-04",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "Replay_play_start@0x001A1110",
+   "function": "Replay_play_start",
+   "address": "0x001A1110",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "replay",
+   "note": "R139: constant-offset ReplayWork struct view",
+   "evidence": [
+    "replay"
+   ],
+   "date": "2026-11-04",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "gr_sel_wait@0x001B5560",
+   "function": "gr_sel_wait",
+   "address": "0x001B5560",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl_1B4C80",
+   "note": "R139: SelectWork members and predecrement preserve unsigned load",
+   "evidence": [
+    "pl_1B4C80"
+   ],
+   "date": "2026-11-04",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl_sel_init1@0x001B5620",
+   "function": "pl_sel_init1",
+   "address": "0x001B5620",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl_1B4C80",
+   "note": "R139: SelectWork members, compound increment and predecrement",
+   "evidence": [
+    "pl_1B4C80"
+   ],
+   "date": "2026-11-04",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "rs_sel_init@0x001B6090",
+   "function": "rs_sel_init",
+   "address": "0x001B6090",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl_1B4C80",
+   "note": "R139: SelectWork members, predecrement, Work_init_all call without extra argument",
+   "evidence": [
+    "pl_1B4C80"
+   ],
+   "date": "2026-11-04",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "rs_sel_end@0x001B62C0",
+   "function": "rs_sel_end",
+   "address": "0x001B62C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl_1B4C80",
+   "note": "R139: SelectWork members, predecrement and unsigned byte store",
+   "evidence": [
+    "pl_1B4C80"
+   ],
+   "date": "2026-11-04",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

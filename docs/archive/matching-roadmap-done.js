@@ -2505,6 +2505,26 @@
   "note": "2026-11-03 Done: 272 drafts scored (try/hf/lui/summary.txt); 164 compile+differ, 108 do not compile. Of 25 with lui-at in the target diff and diff<=40 lines, 16 (TU,symbol) groups use m2c fa_SYM_off pointers (try/hf/lui/groups.txt). Header-declared symbols (player_work) cannot use the trick."
  },
  {
+  "id": "R139",
+  "order": 125,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R138"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "try/hf/lui/summary.txt",
+   "try/hf/r133/batch.py",
+   "try/hf/r133/rec.sh"
+  ],
+  "title": "Struct-view transform for lui-at drafts, apply and gate",
+  "description": "Write try/hf/lui/transform.py: for each R138 candidate, collect constant-offset accesses to each global G in the draft (G[k], M2C_FIELD(G,T*,off), ((T*)G)[k]), emit a function-scope `extern struct { pad; T fOFF; ... } G;` and rewrite accesses to member form (address-cast forms like *(T*)&G.b[k] do NOT work, only real members). Rescore; batch-apply matches with try/hf/r133/batch.py and the full ninja gate; record with hand_matches.py.",
+  "done_when": "Transform run over all R138 candidates; matches applied, byte-identical and coverage passed; non-matches recorded with the remaining diff class.",
+  "note": "2026-11-04: completed all 164 R138 candidates (194 result rows). Repaired existing union/block-scope handling and draft element-width offsets; constant array, M2C_FIELD and cast-array forms supported. Integrated +7: pl_sel_demo, st07_07_move, Replay_play_start, gr_sel_wait, pl_sel_init1, rs_sel_init, rs_sel_end. Game INCLUDE_ASM 2862 -> 2855. Full ninja byte-identical, coverage --check, hand-match tests (4) pass. Per-target residual classes and limitations: docs/r139-struct-view-results.md. Local transform/apply/inventory scripts and verbose logs remain in try/hf/lui/. Earlier R139 matches remain integrated."
+ },
+ {
   "id": "R140",
   "order": 126,
   "phase": "P2",

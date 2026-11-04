@@ -1,6 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef union { s8 a[0x1000]; struct { s8 p16_s8[0x16]; s8 f16_s8; }; struct { s8 p30_u16[0x30]; u16 f30_u16; }; struct { s8 p1F2_s8[0x1F2]; s8 f1F2_s8; }; struct { s8 p1F3_s8[0x1F3]; s8 f1F3_s8; }; } ReplayWork_W;
+extern ReplayWork_W ReplayWork;
 extern s16 Csw[];
 void Replay_common_init();
 void pl_screen_ck();
@@ -118,19 +120,47 @@ void Replay_record_continue(void) {
     Sys->unk_03B[0x12] = 2;
 }
 
-extern s8 ReplayWork[];
+extern ReplayWork_W ReplayWork;
 M2C_UNK Replay_record_pause();
 void Replay_record_stop();
 void Replay_record_stop(void) {
     if (Sys->unk_03B[0x12] != 0) {
         Replay_record_pause();
         Sys->unk_03B[0x12] = 0;
-        ReplayWork[0x12] = (s8) Sys->unk_03B[0xD6];
-        ReplayWork[0x12d] = (s8) (Sys->unk_03B[0xD6] + 0x30);
+        ReplayWork.a[0x12] = (s8) Sys->unk_03B[0xD6];
+        ReplayWork.a[0x12d] = (s8) (Sys->unk_03B[0xD6] + 0x30);
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/replay", Replay_play_start);
+M2C_UNK nando_init(s32);
+extern s16 replay_Psw[];
+extern s16 replay_key_timer[4];
+extern s32 replay_ply_ptr[2];
+extern s16 replay_prev_key[4];
+extern s8 replay_start_flag;
+void Replay_play_start(void);
+void Replay_play_start(void) {
+    s32 temp_a0;
+
+    Sys->unk_03B[0x12] = 1;
+    replay_ply_ptr[0] = 0;
+    replay_key_timer[0] = 0;
+    replay_prev_key[0] = 0;
+    replay_ply_ptr[1] = 0;
+    replay_key_timer[1] = 0;
+    replay_prev_key[1] = 0;
+    Replay_common_init();
+    replay_Psw[0] = 0;
+    replay_Psw[6] = 0;
+    Krnd0 = (s8) ReplayWork.f30_u16;
+    temp_a0 = (s32) ReplayWork.f30_u16 >> 8;
+    Krnd1 = (s8) temp_a0;
+    Sys->unk_03B[0x19] = ReplayWork.f16_s8;
+    nando_init(temp_a0);
+    M2C_FIELD(Sys, s8 *, 0x160) = (s8) ReplayWork.f1F2_s8;
+    M2C_FIELD(Sys, s8 *, 0x161) = (s8) ReplayWork.f1F3_s8;
+    replay_start_flag = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/replay", Replay_play_set);
 

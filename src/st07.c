@@ -1,6 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef union { s8 a[0x1000]; struct { s8 p3E_s8[0x3E]; s8 f3E_s8; }; struct { s8 p40_s16[0x40]; s16 f40_s16; }; } scroll_work_W;
+extern scroll_work_W scroll_work;
 void st07_0d_move();
 void st07_00_move();
 
@@ -26,21 +28,21 @@ INCLUDE_ASM("asm/nonmatchings/st07", st07_01_move);
 
 INCLUDE_ASM("asm/nonmatchings/st07", st07_02_move);
 
-extern s8 scroll_work[];
+extern scroll_work_W scroll_work;
 void st07_03_move(void *arg0, s8 arg1);
 void st07_03_move(void *arg0, s8 arg1) {
     s8 var_a1;
 
     var_a1 = arg1;
     if (M2C_FIELD(arg0, s8 *, 0x22) != 0) {
-        if ((Sys->unk_03B[0xC6] >= 2) || (var_a1 = scroll_work[0x3d], (var_a1 == 3))) {
+        if ((Sys->unk_03B[0xC6] >= 2) || (var_a1 = scroll_work.a[0x3d], (var_a1 == 3))) {
             M2C_FIELD(arg0, s8 *, 2) = 0;
             Push_work();
             return;
         }
         goto block_7;
     }
-    if ((Sys->unk_03B[0xC6] < 2) && (scroll_work[0x3d] != 3)) {
+    if ((Sys->unk_03B[0xC6] < 2) && (scroll_work.a[0x3d] != 3)) {
         M2C_FIELD(arg0, s8 *, 2) = 0;
     }
 block_7:
@@ -54,7 +56,42 @@ INCLUDE_ASM("asm/nonmatchings/st07", st07_05_move);
 
 INCLUDE_ASM("asm/nonmatchings/st07", st07_06_move);
 
-INCLUDE_ASM("asm/nonmatchings/st07", st07_07_move);
+void CpSnd_sw_vo_Req(s32, s32);
+void st07_07_move(void *arg0);
+void st07_07_move(void *arg0) {
+    struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
+    struct { s8 p[0x30]; f32 v; } *fa_arg0_30;
+    struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
+    struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
+    struct { s8 p[0x5]; s8 v; } *fa_arg0_5;
+    s8 temp_v1;
+
+    fa_arg0_5 = (void *)arg0;
+    fa_arg0_4 = (void *)arg0;
+    fa_arg0_2 = (void *)arg0;
+    fa_arg0_30 = (void *)arg0;
+    fa_arg0_28 = (void *)arg0;
+    if (fa_arg0_4->v == 0) {
+        if (Sys->unk_03B[0xC6] < 2) {
+            fa_arg0_2->v = 0;
+            return;
+        }
+        temp_v1 = fa_arg0_5->v;
+        if (temp_v1 == 0) {
+            fa_arg0_5->v = (s8) (temp_v1 + 1);
+            CpSnd_sw_vo_Req((s32) arg0, 8);
+        }
+        fa_arg0_28->v = 1;
+        if (scroll_work.f3E_s8 < 2) {
+            fa_arg0_30->v = (f32) (M2C_FIELD(arg0, f32 *, 0x54) + (f32) ((0x32 - scroll_work.f40_s16) * ((((M2C_FIELD(arg0, s8 *, 0x22) & 1) * 2) - 1) * 2)));
+            return;
+        }
+        CpSnd_sw_vo_Req((s32) arg0, 9);
+        fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
+        fa_arg0_30->v = (f32) M2C_FIELD(arg0, f32 *, 0x54);
+        fa_arg0_28->v = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/st07", st07_08_move);
 

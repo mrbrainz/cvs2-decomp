@@ -1,6 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+typedef union { u8 a[0x1000]; struct { u8 f0_u8; }; struct { s8 p2_s8[0x2]; s8 f2_s8; }; struct { s8 p3_s8[0x3]; s8 f3_s8; }; struct { s8 p4_s8[0x4]; s8 f4_s8; }; struct { s8 p5_s8[0x5]; s8 f5_s8; }; struct { s8 p9_s8[0x9]; s8 f9_s8; }; struct { s8 pA_u16[0xA]; u16 fA_u16; }; struct { s8 pC_u16[0xC]; u16 fC_u16; }; struct { s8 p14_s8[0x14]; s8 f14_s8; }; struct { s8 p15_s8[0x15]; s8 f15_s8; }; struct { s8 p18_s8[0x18]; s8 f18_s8; }; struct { s8 p19_s8[0x19]; s8 f19_s8; }; struct { s8 p1A_s8[0x1A]; s8 f1A_s8; }; struct { s8 p1B_s8[0x1B]; s8 f1B_s8; }; struct { u8 b0; u8 p1[9]; u16 h0A; s16 h0C; u8 p2[0xA]; s8 b18; }; struct { s8 p1B_u8[0x1B]; u8 f1B_u8; }; } SelectWork_W;
+extern SelectWork_W SelectWork;
 void tex_sel_sub_wait();
 void pl_sel_sub_wait();
 
@@ -20,25 +22,145 @@ INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", gr_sel_demo);
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", gr_sel_main);
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", gr_sel_wait);
+extern u8 draw_dm00[];
+void gr_sel_wait(PLW *wk);
+void gr_sel_wait(PLW *wk) {
+    u16 temp_v0;
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_init1);
+    temp_v0 = --SelectWork.fC_u16;
+    if ((temp_v0 & 0xFFFF) <= 0) {
+        CpSnd_na_vo_Req(0x7C, 8);
+        CpSnd_sl_vo_Req(8, 8, 0);
+        sdStreamStopN();
+        SelectWork.f0_u8 += 1;
+        SelectWork.fC_u16 = 0xCU;
+        screen_fade_set(-1, 0xA, 1);
+        SelectWork.f1B_s8 = 1;
+    }
+    Work_move(5);
+    SelectWork.fA_u16 += 1;
+    GameTransSet((s32 *) draw_dm00);
+}
+
+s32 LoadBusyCheckOnce(M2C_UNK);
+void pl_sel_init1(PLW *wk);
+void pl_sel_init1(PLW *wk) {
+    u16 temp_v0;
+
+    temp_v0 = --SelectWork.fC_u16;
+    if ((temp_v0 & 0xFFFF) <= 0) {
+        SelectWork.fC_u16 = 1U;
+        if (LoadBusyCheckOnce(0xE5) == 0) {
+            Work_init_all();
+            Palette_Init();
+            Texture_Init();
+            camera_init(0);
+            bg_set(0);
+            if (Sys->unk_03B[0x1E] != 0) {
+                load_set(4);
+                load_set(7);
+                load_req(6);
+            } else {
+                load(4);
+                load_set(7);
+            }
+            if (Rnd() & 1) {
+                CpSnd_stream_play(0xE);
+            } else {
+                CpSnd_stream_play(0xF);
+            }
+            CpSnd_na_vo_Req(0x7B, 8);
+            SelectWork.f9_s8 = 0;
+            SelectWork.fA_u16 = 0;
+            SelectWork.f0_u8 += 1;
+            return;
+        }
+        goto block_12;
+    }
+block_12:
+    Work_move(5);
+    SelectWork.fA_u16 += 1;
+    GameTransSet((s32 *) draw_dm00);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_init2);
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_demo);
+extern u8 draw_dm00[];
+void pl_sel_demo(PLW *wk);
+void pl_sel_demo(PLW *wk) {
+    s16 temp_v0;
+
+    temp_v0 = M2C_FIELD(Sys, s16 *, 0x10) - 1;
+    M2C_FIELD(Sys, s16 *, 0x10) = temp_v0;
+    if ((s16) temp_v0 < 0) {
+        SelectWork.f14_s8 = 0;
+        SelectWork.f15_s8 = 0;
+        M2C_FIELD(Sys, s16 *, 0xE) = 0xE10;
+        SelectWork.f0_u8 += 1;
+    }
+    SelectWork.fA_u16 += 1;
+    Work_move(5);
+    GameTransSet((s32 *) draw_dm00);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_main);
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_wait);
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", rs_sel_init);
+M2C_UNK load_player_face(M2C_UNK);
+void rs_sel_init(PLW *wk);
+void rs_sel_init(PLW *wk) {
+    u16 temp_v0;
+
+    temp_v0 = --SelectWork.fC_u16;
+    if ((temp_v0 & 0xFFFF) <= 0) {
+        SelectWork.fC_u16 = 1U;
+        if (LoadBusyCheck() == 0) {
+            SelectWork.f0_u8 += 1;
+            Work_init_all();
+            Palette_Init();
+            Texture_Init();
+            camera_init(0);
+            bg_set(0);
+            if (Sys->unk_03B[0x1E] != 0) {
+                load_set(5);
+            } else {
+                load_player_face(3);
+                load(5);
+            }
+            load_set(7);
+            SelectWork.fA_u16 = 0;
+            SelectWork.f2_s8 = 0;
+            SelectWork.f3_s8 = 0;
+            SelectWork.f18_s8 = 0;
+            SelectWork.f19_s8 = 0;
+            SelectWork.f1A_s8 = 0;
+            SelectWork.f4_s8 = 0;
+            SelectWork.f5_s8 = 0;
+            CpSnd_na_vo_Req(0x7B, 8);
+            CpSnd_stream_play(0x10);
+            Sys->unk_000[0x2E] = 0;
+            screen_fade_set(-1, 0xA, 0);
+            return;
+        }
+        goto block_10;
+    }
+    if (SelectWork.fC_u16 == 1) {
+        CpSnd_na_vo_Req(0x7C, 8);
+        CpSnd_sl_vo_Req(9, 8, 0);
+        sdStreamStopN();
+    }
+block_10:
+    Work_move(5);
+    SelectWork.fA_u16 += 1;
+    GameTransSet((s32 *) draw_dm00);
+}
 
 typedef struct { u8 b0; u8 p1[9]; u16 h0A; s16 h0C; u8 p2[0xA]; s8 b18; } SelW;
 extern u8 draw_dm00[];
 void rs_sel_main(PLW *wk);
 void rs_sel_main(PLW *wk) {
-    extern SelW SelectWork;
+    extern SelectWork_W SelectWork;
     if (SelectWork.b18 != 0x30) {
         ratio_select();
     } else {
@@ -51,15 +173,31 @@ void rs_sel_main(PLW *wk) {
     GameTransSet((s32 *)draw_dm00);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", rs_sel_end);
+void rs_sel_end(PLW *wk);
+void rs_sel_end(PLW *wk) {
+    u16 temp_v0;
+
+    temp_v0 = --SelectWork.fC_u16;
+    if ((temp_v0 & 0xFFFF) <= 0) {
+        Sys->unk_000[3] += 1;
+        CpSnd_na_vo_Req(0x7C, 8);
+        CpSnd_na_vo_Req(0x7D, 8);
+        sdStreamStopN();
+        Sys->unk_000[0x2E] = 1;
+        SelectWork.f1B_u8 = 0xFF;
+    }
+    Work_move(5);
+    SelectWork.fA_u16 += 1;
+    GameTransSet((s32 *) draw_dm00);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_exit);
 
-extern u8 SelectWork[];
+extern SelectWork_W SelectWork;
 extern void (*pl_sel_grv_sub_jmp__471[])(PLW *);
 void pl_select_grv_sub(PLW *wk);
 void pl_select_grv_sub(PLW *wk) {
-    pl_sel_grv_sub_jmp__471[(SelectWork + 4)[wk->unk_548]](wk);
+    pl_sel_grv_sub_jmp__471[(SelectWork.a + 4)[wk->unk_548]](wk);
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_grv_ck);
@@ -68,14 +206,14 @@ INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_grb);
 
 void pl_sel_sub_grv_end(PLW *wk);
 void pl_sel_sub_grv_end(PLW *wk) {
-    SelectWork[8] |= (u8)(1 << wk->unk_548);
-    SelectWork[4 + wk->unk_548] = 3;
+    SelectWork.a[8] |= (u8)(1 << wk->unk_548);
+    SelectWork.a[4 + wk->unk_548] = 3;
 }
 
 extern void (*pl_sel_grv_sub_jmp__523[])(PLW *);
 void pl_select_pl_sub(PLW *wk);
 void pl_select_pl_sub(PLW *wk) {
-    pl_sel_grv_sub_jmp__523[(SelectWork + 4)[wk->unk_548]](wk);
+    pl_sel_grv_sub_jmp__523[(SelectWork.a + 4)[wk->unk_548]](wk);
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_sel_sub_ck);
@@ -91,8 +229,8 @@ void pl_sel_sub_wait1(PLW *wk) {
     temp_v1 = wk->timer - 1;
     wk->timer = temp_v1;
     if ((s16)temp_v1 < 0) {
-        SelectWork[wk->unk_548 + 4]++;
-        SelectWork[wk->unk_548 + 0x14] = 0;
+        SelectWork.a[wk->unk_548 + 4]++;
+        SelectWork.a[wk->unk_548 + 0x14] = 0;
     }
 }
 
@@ -120,13 +258,13 @@ void tex_select_sub(PLW *wk) {
     s8 temp_a1;
 
     temp_a1 = wk->unk_548;
-    tex_sel_sub_jmp__960[(SelectWork + 4)[temp_a1]](wk);
+    tex_sel_sub_jmp__960[(SelectWork.a + 4)[temp_a1]](wk);
 }
 
-extern u8 SelectWork[];
+extern SelectWork_W SelectWork;
 void tex_sel_sub_ck(PLW *wk);
 void tex_sel_sub_ck(PLW *wk) {
-    (SelectWork + 4)[wk->unk_548] += 1;
+    (SelectWork.a + 4)[wk->unk_548] += 1;
 }
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_grb);
@@ -135,25 +273,25 @@ INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_pl);
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", tex_sel_sub_col);
 
-extern u8 SelectWork[];
+extern SelectWork_W SelectWork;
 void tex_sel_sub_end();
 void tex_sel_sub_end(PLW *wk) {
-    (SelectWork + 4)[wk->unk_548] = 0xE;
-    (SelectWork + 0x12)[wk->unk_548] = 0;
+    (SelectWork.a + 4)[wk->unk_548] = 0xE;
+    (SelectWork.a + 0x12)[wk->unk_548] = 0;
 }
 
 void tex_sel_sub_check(PLW *wk);
 void tex_sel_sub_check(PLW *wk) {
-    (SelectWork + 4)[wk->unk_548] += 1;
+    (SelectWork.a + 4)[wk->unk_548] += 1;
 }
 
 void tex_sel_sub_end_ck(PLW *wk);
 void tex_sel_sub_end_ck(PLW *wk) {
     u8 v;
-    SelectWork[8] |= (u8)(1 << wk->unk_548);
-    SelectWork[4 + wk->unk_548] += 1;
+    SelectWork.a[8] |= (u8)(1 << wk->unk_548);
+    SelectWork.a[4 + wk->unk_548] += 1;
     if (Sys->unk_03B[0xC9] & wk->unk_4B3[0x25]) {
-        v = SelectWork[6 + wk->unk_548];
+        v = SelectWork.a[6 + wk->unk_548];
         if (v == 0) {
             wk->unk_518[0x15] = 1;
             return;

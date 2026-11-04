@@ -513,3 +513,10 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | continue_move | 0x00150AE0 | matched | PLW unk_4D0 split; if/else + pointer-add shape |
 | write_page | 0x00352BB0 | matched | R142 Codex draft hand-integrated after ladder integrate rejected it; byte-identical |
 | em08_special_ck | 0x001DBA20 | matched | R142 Codex draft hand-integrated after ladder integrate rejected it; byte-identical (draft lacked case 5; added) |
+| pl_sel_demo | 0x001B5E40 | matched | R139: constant-offset SelectWork members and compound byte increment |
+| st07_07_move | 0x002D1A00 | matched | R139: constant-offset scroll_work struct view |
+| Replay_play_start | 0x001A1110 | matched | R139: constant-offset ReplayWork struct view |
+| gr_sel_wait | 0x001B5560 | matched | R139: SelectWork members and predecrement preserve unsigned load |
+| pl_sel_init1 | 0x001B5620 | matched | R139: SelectWork members, compound increment and predecrement |
+| rs_sel_init | 0x001B6090 | matched | R139: SelectWork members, predecrement, Work_init_all call without extra argument |
+| rs_sel_end | 0x001B62C0 | matched | R139: SelectWork members, predecrement and unsigned byte store |
