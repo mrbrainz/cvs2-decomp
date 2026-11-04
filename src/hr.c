@@ -46,7 +46,7 @@ M2C_UNK hr_put_gp01(M2C_UNK, s32, s32);
 M2C_UNK hr_put_groove(M2C_UNK, s32, s32);
 M2C_UNK hr_put_name(M2C_UNK, s32, s32);
 M2C_UNK hr_put_plname02(M2C_UNK, s32, s32);
-M2C_UNK hr_put_rank(M2C_UNK, s32, s32);
+M2C_UNK hr_put_rank(M2C_UNK arg0, s32 arg1, s32 arg2);
 M2C_UNK hr_put_time(M2C_UNK, s32, s32);
 M2C_UNK hr_put_wins(M2C_UNK, s32, s32);
 void hr_put02(void);
@@ -78,7 +78,28 @@ void hr_put02(void) {
     } while (var_s1 < 5);
 }
 
-INCLUDE_ASM("asm/nonmatchings/hr", hr_put_rank);
+s32 GTrPrint(s32, s32, s32, const char *, ...);
+s32 sprintf(char *, const char *, ...);
+extern char anon_131_003CC988[];
+extern char anon_132_003CC990[];
+extern char anon_133_003CC998[];
+extern char anon_134_003CC9A0[];
+M2C_UNK hr_put_rank(M2C_UNK arg0, s32 arg1, s32 arg2) {
+    char buf[8];
+
+    if (arg2 < 3) {
+        if (arg2 == 0) {
+            strcpy(buf, anon_131_003CC988);
+        } else if (arg2 == 1) {
+            strcpy(buf, anon_132_003CC990);
+        } else {
+            strcpy(buf, anon_133_003CC998);
+        }
+    } else {
+        sprintf(buf, anon_134_003CC9A0, arg2 + 1);
+    }
+    GTrPrint((s16) (arg0 - 0x10), (s16) arg1, 8, buf);
+}
 
 INCLUDE_ASM("asm/nonmatchings/hr", hr_put_name);
 
