@@ -272,10 +272,10 @@ s32 cmd_houou_ck(s32);
 s32 cmd_kuusa_ck(s32 arg0);
 s32 cmd_provoke_ck_0020B570(s32);
 s32 cmd_ryusei_ck(s32 arg0);
-s32 cmd_tenbu_ck();
+s32 cmd_tenbu_ck(PLW *arg0);
 void pl15_special_ck();
 void pl15_special_ck(s32 arg0) {
-    if ((cmd_tenbu_ck() == 0) && (cmd_houou_ck(arg0) == 0) && (cmd_hiten_ck(arg0) == 0) && (cmd_hangetu_ck(arg0) == 0) && (cmd_hisyo_ck(arg0) == 0) && (cmd_ryusei_ck(arg0) == 0) && (cmd_hien_ck(arg0) == 0) && (cmd_kuusa_ck(arg0) == 0) && (cmd_haki_ck(arg0) == 0) && (cmd_provoke_ck_0020B570(arg0) == 0)) {
+    if ((cmd_tenbu_ck((PLW *) arg0) == 0) && (cmd_houou_ck(arg0) == 0) && (cmd_hiten_ck(arg0) == 0) && (cmd_hangetu_ck(arg0) == 0) && (cmd_hisyo_ck(arg0) == 0) && (cmd_ryusei_ck(arg0) == 0) && (cmd_hien_ck(arg0) == 0) && (cmd_kuusa_ck(arg0) == 0) && (cmd_haki_ck(arg0) == 0) && (cmd_provoke_ck_0020B570(arg0) == 0)) {
         cmd_gc15_ck(arg0);
     }
 }
@@ -330,9 +330,31 @@ s32 em15_special_ck(void *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl15", cmd_tenbu_ck);
-
 M2C_UNK combo_kick(s32, s32);
+s32 cmd_tenbu_ck(PLW *arg0) {
+    s32 temp_v0;
+    s32 temp_s0;
+
+    temp_s0 = (s32) arg0 + 0x300;
+    temp_v0 = cmd_2363214k_check(arg0, temp_s0);
+    if (temp_v0 == 1) {
+        if (arg0->unk_157 != 0) {
+            if (land_pos_ck2(arg0, -0x18) == 0) {
+                if (super_ck(arg0) == 1) {
+                    if (super_ok_ck2(arg0) == 1) {
+                        pl_super_set(arg0);
+                        arg0->unk_200 = 8;
+                        arg0->unk_1AF = 1;
+                        combo_kick((s32) arg0, temp_s0);
+                        return 1;
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+
 s32 cmd_hiten_ck(s32 arg0) {
     s32 temp_s0;
 
