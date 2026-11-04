@@ -549,4 +549,26 @@ s32 pet1e_hit_stop_ck(void *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_hit_ck);
+s8 pet1e_hit_ck(void *arg0);
+s8 pet1e_hit_ck(void *arg0) {
+    s8 temp_v0;
+    s8 temp_v1;
+    void *temp_a1;
+
+    temp_a1 = M2C_FIELD(arg0, void **, 0x14);
+    if (temp_a1 != 0) {
+        if ((((s8 *)temp_a1)[0] != 0) && (((s8 *)temp_a1)[1] == ((s8 *)arg0)[1]) && (((s8 *)temp_a1)[0x8C] == ((s8 *)arg0)[0x8C]) && (arg0 == *(void **)((s8 *)temp_a1 + 0x14))) {
+            temp_v1 = ((s8 *)temp_a1)[4];
+            if (temp_v1 >= 2) {
+                return -1;
+            }
+            if (temp_v1 == 1) {
+                temp_v0 = ((s8 *)temp_a1)[0x153];
+                if (temp_v0 != 0) {
+                    return temp_v0;
+                }
+            }
+        }
+    }
+    return 0;
+}
