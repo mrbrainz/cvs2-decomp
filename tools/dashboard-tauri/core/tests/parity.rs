@@ -77,9 +77,7 @@ fn compare_routes(root: &Path, g: &Value, skip: &[&str]) {
         } else {
             let mut got: Value = serde_json::from_slice(&resp.body).unwrap_or_else(|_| json!({"__status": resp.status}));
             let mut want = expected.clone();
-            if route == "/api/pipeline/status" {
-                got = json!({"tiers": got["tiers"], "rows": got["rows"], "report": got["report"], "settings": got["settings"], "runs": got["runs"]});
-            }
+            // R152: the whole payload is compared; run control is off on both sides, so the live-process fields are equal too
             for k in skip {
                 // wall-clock reads we cannot freeze identically on both sides
                 for v in [&mut got, &mut want] {

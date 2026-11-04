@@ -54,10 +54,13 @@ contract validator (valid and mutated documents, strict JSON, R45 second-project
 
 ## Intentional differences from the Python server
 
-- `/api/pipeline/status`: `enabled`, `token`, `active`, `mode`, `reason`, `loop`, `integrating`, `integration_result` and
-  `qwen.active|stopping|seed_reason` are live (R149). `rows`, `tiers`, `report`, `settings`, `runs` match Python (tested); not ported
-  (UNVERIFIED, ticket R152): `pending`, `pending_all`, `needs_fix`, rows' `source`, `ladder_error`,
-  `stale_code`, qwen `result`/`summary`/`history`.
+- `/api/pipeline/status` (R149, R152): the whole payload is compared with Python in the parity tests (fixture and live checkout, run control
+  off on both sides). Computed natively: `rows` (incl. `source` from git show/log), `tiers`, `report`, `settings`, `runs`, `pending`,
+  `pending_all`, `needs_fix` (match_ladder_integrate.candidates: INCLUDE_ASM check, LIB/SDK skip, sha1 draft fingerprint), `ladder_error`,
+  qwen `history`. Live-process fields (`enabled`, `token`, `active`, `mode`, `reason`, `loop`, `integrating`, `integration_result`,
+  `qwen.active|stopping|seed_reason`) come from the controller. `qwen.summary` / `qwen.result` of a known run come from
+  `helpers/control_helper.py qwen-summary` (match_local.funnel; cached 5 s; UNVERIFIED in the parity tests: no fixture has a run manifest).
+  `stale_code` is always `[]`: the native server loads no tools/ modules, the helper reloads them on every call.
 - Error bodies for 400/404 are empty (Python sends an HTML error page); strict-JSON error text after
   `invalid JSON:` differs from Python's `json` messages (class and duplicate-key / constant texts match).
 - Timestamps format like Python `isoformat()`; floats print via serde_json (shortest round-trip).

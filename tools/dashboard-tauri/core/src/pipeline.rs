@@ -1,5 +1,5 @@
 //! /api/pipeline/* read routes (Cvs2Adapter.pipeline_status / pipeline_targets, match_ladder grid_row/report).
-//! Run control is not part of this build (R149): enabled=false, nothing is started or stopped.
+//! `pipeline_status` is the store-derived payload; `control::Controller::status` overlays the live-process fields.
 use crate::db::{self, Store};
 use crate::util::*;
 use chrono::{DateTime, TimeZone, Utc};
@@ -130,28 +130,131 @@ pub fn ladder_current(store: &Store) -> (HashSet<String>, Value) {
     }
 }
 
-pub fn pipeline_status(store: &Store) -> Value {
-    let (targets, settings) = ladder_current(store);
+// ---- match_ladder_integrate: which best_score-0 drafts still need integrating (read-only) ----
+
+fn sdk_fn_re() -> regex::Regex {
+    regex::Regex::new(r"^(SVM_|svm_|SRD_|srd_|DTR_|dtr_|DTX_|dtx_|ADNS_|_?sce[A-Z_])").unwrap()
+}
+
+fn target_parts(target: &str) -> Option<(&str, &str)> {
+    let (tu, fn_) = target.split_once('/')?;
+    let word = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_alphanumeric() || c == '_');
+    (word(tu) && word(fn_)).then_some((tu, fn_))
+}
+
+/// `unmatched`: still INCLUDE_ASM in src/<tu>.c.
+pub fn unmatched(root: &std::path::Path, target: &str) -> bool {
+    let Some((tu, fn_)) = target_parts(target) else { return false };
+    let Ok(text) = std::fs::read_to_string(root.join("src").join(format!("{tu}.c"))) else { return false };
+    regex::Regex::new(&format!(r#"INCLUDE_ASM\("[^"\n]+",\s*{}\);"#, regex::escape(fn_))).unwrap().is_match(&text)
+}
+
+/// A rejected draft is retried only once it or its TU source changes: sha1(str(draft) NUL source bytes).
+pub fn fingerprint(root: &std::path::Path, target: &str, draft: &Value) -> String {
+    use sha1::{Digest, Sha1};
+    let mut h = Sha1::new();
+    h.update(py_str(draft).as_bytes());
+    h.update([0u8]);
+    let tu = target.split('/').next().unwrap_or("");
+    if let Ok(bytes) = std::fs::read(root.join("src").join(format!("{tu}.c"))) {
+        h.update(bytes);
+    }
+    h.finalize().iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// `candidates`: drafts integration could take (count), and rejected ones in `needs_fix` ({target: reason}).
+pub fn candidates(root: &std::path::Path, state: &[(String, Value)], only: Option<&HashSet<String>>, mut needs_fix: Option<&mut BTreeMap<String, Value>>) -> usize {
+    let (lib, sdk) = (crate::progress::lib_re(), sdk_fn_re());
+    let mut found: HashSet<&str> = HashSet::new();
+    for (target, rec) in state {
+        if only.map_or(false, |o| !o.contains(target)) {
+            continue;
+        }
+        if rec.get("best_score").and_then(Value::as_f64) != Some(0.0) || !unmatched(root, target) {
+            continue;
+        }
+        let (tu, fn_) = target.split_once('/').unwrap();
+        if lib.is_match(tu) || sdk.is_match(fn_) {
+            continue;
+        }
+        let failed = rec.get("integration_failed").filter(|f| f.is_object());
+        if failed.map_or(false, |f| f.get("key").and_then(Value::as_str) == Some(fingerprint(root, target, rec.get("best").unwrap_or(&Value::Null)).as_str())) {
+            if let (Some(nf), false) = (needs_fix.as_deref_mut(), found.contains(target.as_str())) {
+                nf.entry(target.clone()).or_insert_with(|| failed.unwrap().get("reason").cloned().unwrap_or(Value::Null));
+            }
+            continue;
+        }
+        found.insert(target);
+    }
+    if let Some(nf) = needs_fix {
+        nf.retain(|t, _| !found.contains(t.as_str()));
+    }
+    found.len()
+}
+
+fn defined(text: &str, fn_: &str) -> bool {
+    let e = regex::escape(fn_);
+    regex::Regex::new(&format!(r"(?m)^[\w *]+\b{e}\s*\([^;{{)]*\)\s*\{{")).unwrap().is_match(text)
+        && !regex::Regex::new(&format!(r#"INCLUDE_ASM\("[^"\n]+",\s*{e}\);"#)).unwrap().is_match(text)
+}
+
+/// `source_status`: how a best_score-0 record stands in tracked source (git show / log; never writes).
+pub fn source_status(root: &std::path::Path, target: &str) -> Value {
+    let Some((tu, fn_)) = target_parts(target) else { return Value::Null };
+    let path = root.join("src").join(format!("{tu}.c"));
+    if !std::fs::read_to_string(&path).map_or(false, |t| defined(&t, fn_)) {
+        return Value::Null;
+    }
+    let git = |args: &[&str]| -> String {
+        std::process::Command::new("git").args(args).current_dir(root).stdin(std::process::Stdio::null()).output().map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default()
+    };
+    if !defined(&git(&["show", &format!("HEAD:src/{tu}.c")]), fn_) {
+        return json!({"state": "uncommitted"});
+    }
+    let sha = git(&["log", "-1", "--format=%h", &format!("-S{fn_});"), "--", &format!("src/{tu}.c")]).trim().to_string();
+    json!({"state": "committed", "commit": if sha.is_empty() { Value::Null } else { json!(sha) }})
+}
+
+/// What a controller knows beyond the store: the in-memory current run and whether a ladder is running.
+pub struct Live {
+    pub current: Option<(HashSet<String>, Value)>,
+    pub active: bool,
+}
+
+pub fn pipeline_status(root: &std::path::Path, store: &Store, live: Option<Live>) -> Value {
+    let live = live.unwrap_or(Live { current: None, active: false });
+    let (targets, settings) = live.current.unwrap_or_else(|| ladder_current(store));
     let state = if targets.is_empty() { vec![] } else { db::ladder_load(store, Some(&targets)).unwrap_or_default() };
     let mut rows: Vec<Value> = state.iter().filter(|(_, r)| r.get("tiers").is_some()).map(|(_, r)| grid_row(r)).collect();
     for r in rows.iter_mut() {
-        r["current"] = Value::Null; // no run is active in this build
+        if !live.active {
+            r["current"] = Value::Null;
+        }
+        // older/manual commits carry no integration marker: reconcile with tracked source
+        if r["best"].as_f64() == Some(0.0) && !r.get("integrated").map_or(false, crate::telemetry::truthy) {
+            r["source"] = source_status(root, r["target"].as_str().unwrap_or(""));
+        }
     }
     rows.truncate(200);
+    let all_state = db::ladder_load(store, None).unwrap_or_default();
+    let mut needs_fix = BTreeMap::new();
+    let pending = candidates(root, &all_state, Some(&targets), None);
+    let pending_all = candidates(root, &all_state, None, Some(&mut needs_fix));
+    let needs_fix: Vec<Value> = needs_fix.into_iter().map(|(t, r)| json!({"target": t, "reason": redact_str(&py_str(&if crate::telemetry::truthy(&r) { r } else { json!("") })).chars().take(300).collect::<String>()})).collect();
     let runs: Vec<Value> = db::runs_list(store, None, 10)
         .unwrap_or_default()
         .into_iter()
         .filter(|r| str_of(r, "purpose").unwrap_or("").starts_with("pipeline"))
         .map(|r| json!({"run_id": r["run_id"], "purpose": r["purpose"], "status": r["status"], "started_at": r["started_at"], "finished_at": r["finished_at"]}))
         .collect();
+    let history: Vec<Value> = db::runs_list(store, Some("pipeline-qwen"), 10).unwrap_or_default().into_iter().filter_map(|r| r.get("summary").filter(|s| crate::telemetry::truthy(s)).cloned()).collect();
     json!({
         "enabled": false, "token": null, "store": "try/matching/matching.db", "active": false, "mode": null, "reason": NOT_AVAILABLE,
         "tiers": TIERS, "rows": rows, "report": if state.is_empty() { Value::Null } else { report(&state) },
         "settings": settings, "loop": null,
-        // UNVERIFIED: integration candidates (pending / needs_fix) need match_ladder_integrate's git + fingerprint logic.
-        "pending": 0, "pending_all": 0, "needs_fix": [], "integrating": false, "integration_result": null,
+        "pending": pending, "pending_all": pending_all, "needs_fix": needs_fix, "integrating": false, "integration_result": null,
         "ladder_error": null, "stale_code": [],
-        "qwen": {"active": false, "stopping": false, "result": null, "summary": null, "history": null,
+        "qwen": {"active": false, "stopping": false, "result": null, "summary": null, "history": history,
                  "launch_error": db::meta_get(store, "pipeline_last_error").filter(|s| !s.is_empty()), "seed_reason": NOT_AVAILABLE},
         "runs": runs,
     })

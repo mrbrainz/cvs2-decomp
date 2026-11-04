@@ -89,15 +89,17 @@ def build_fixture(root):
     (queue / 'attempts.jsonl').write_text(''.join(json.dumps(r) + '\n' for r in rows))
     match_db.migrate(db=queue / 'matching.db', root=root, reconcile=False)
     ladder = {
-        'alpha/alpha_near': dict(target='alpha/alpha_near', best=None, best_score=3, gate=None, current=None, done=False, sent=[],
+        'alpha/alpha_near': dict(target='alpha/alpha_near', best='/tmp/d0.c', best_score=0, gate=None, current=None, done=False, sent=[],
                                  tiers=dict(t0=dict(score=5, improved=False), t1=dict(skipped='no twin'), t2=dict(score=3, improved=True),
                                             t4=dict(score=3, calls=2, usage=dict(cost_usd=0.5)))),
+        'alpha/alpha_live': dict(target='alpha/alpha_live', best='/tmp/d1.c', best_score=0, gate=None, current=None, done=False, sent=[],
+                                 tiers=dict(t0=dict(score=0, improved=True))),
         'beta/beta_fn': dict(target='beta/beta_fn', best=None, best_score=0, gate='ready 1', current=None, done=False, sent=[],
                              tiers=dict(t0=dict(score=0, improved=True), t3=dict(blocked='max-codex-calls'))),
     }
     match_db.ladder_save(queue, ladder)
     match_db.runs_upsert(queue, 'pipeline-ladder-1', purpose='pipeline-ladder', status='done',
-                         settings=dict(targets=['alpha/alpha_near', 'beta/beta_fn'], max_diff=8), finished_at='2026-11-04T10:30:00+00:00')
+                         settings=dict(targets=['alpha/alpha_near', 'alpha/alpha_live', 'beta/beta_fn'], max_diff=8), finished_at='2026-11-04T10:30:00+00:00')
     match_db.runs_upsert(queue, 'permute-1', purpose='permuter-batch', status='completed',
                          summary=dict(results=['alpha_near none', 'beta_fn MATCH'], updated='2026-11-04T08:00:00+00:00', settings=dict(total=2, time=60)),
                          settings=dict(total=2, time=60))
@@ -145,6 +147,12 @@ def build_fixture(root):
         (root / 'src/beta.c').write_text(beta)
         git(root, 'add', '-A')
         git(root, 'commit', '-q', '-m', subject, env=dict(GIT_AUTHOR_DATE=when, GIT_COMMITTER_DATE=when))
+    # R152: a rejected draft (needs_fix) keyed to the final source, and a stale rejection (pending again)
+    import match_ladder_integrate as integration
+    ladder['alpha/alpha_near']['integration_failed'] = dict(
+        reason='Not a match in its source file (3 diff lines); see /Users/me/try/x.log', time='2026-11-04T10:00:00+00:00',
+        key=integration.fingerprint(root, 'alpha/alpha_near', '/tmp/d0.c'))
+    match_db.ladder_save(queue, ladder)
     return elf
 
 
@@ -199,9 +207,7 @@ def evaluate(adapter, targets):
             payload = adapter.pipeline_targets(query)
             status = 200 if payload is not None else 400
         elif path == '/api/pipeline/status':
-            full = adapter.pipeline_status()
-            payload = {k: full[k] for k in ('tiers', 'rows', 'report', 'settings', 'runs')}
-            payload['rows'] = [{k: v for k, v in r.items() if k != 'source'} for r in payload['rows']]
+            payload = adapter.pipeline_status()
         elif path == '/api/backlog':
             payload = adapter.backlog_hashes()
         else:

@@ -189,7 +189,7 @@ fn get_cvs2(root: &Path, path: &str, q: &BTreeMap<String, String>, now: chrono::
             Some(v) => Response::json(200, &v),
             None => Response::empty(404),
         },
-        "/api/pipeline/status" => Response::json(200, &crate::control::controller(root).overlay(pipeline::pipeline_status(&cx.store))),
+        "/api/pipeline/status" => Response::json(200, &crate::control::controller(root).status()),
         "/api/pipeline/targets" => match pipeline::pipeline_targets(&cx.store, q, cx.now) {
             Some(v) => Response::json(200, &v),
             None => Response::empty(400),

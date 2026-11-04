@@ -105,6 +105,12 @@ def main():
             pass
         summary = a.local_summary()
         return dict(state=(summary or {}).get('state'))
+    if op == 'qwen-summary':
+        a.local_manifest = Path(req['manifest'])
+        a.local_run_id = req.get('run_id')
+        a.local_child = None
+        a.local_log = None
+        return dict(summary=a.local_summary(), result=a.local_run_result())
     if op == 'pending':
         import match_ladder_integrate as integration
         paths = a.ladder_states()

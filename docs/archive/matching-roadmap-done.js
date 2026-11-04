@@ -2739,5 +2739,26 @@
   "description": "Configure tauri-plugin-single-instance (reopening focuses the existing checkout window), window state persistence, app icons, and CLI flags (--project-json FILE for zero-Python standalone Contract 1.0 projects, --allow-local-run for CVS2 checkout runs) in tools/dashboard-tauri/. Update Matching Dashboard.command to launch the built macOS .app bundle when available (falling back to python3 tools/match_dashboard.py), add a GitHub Actions workflow (.github/workflows/dashboard-tauri.yml on workflow_dispatch and release tags) building macOS (.app/.dmg), Windows (.exe/.msi), and Linux (.AppImage/.deb) bundles, and update docs/matching-dashboard.md.",
   "done_when": "Local macOS `cargo tauri build` produces a working Matching Dashboard.app verified on both the live CVS2 checkout and the standalone R47 project fixture without a Terminal window; CI workflow and docs/matching-dashboard.md pass validation.",
   "note": "2026-11-04: cargo tauri build --bundles app makes 'CVS2 Matching Dashboard.app' (16.7 MiB); tauri-plugin-single-instance (relaunch via the .command keeps one process, verified) and window-state (UNVERIFIED: save on quit not exercised); flags --root, --project-json, --allow-local-run, --local-row-owner; exe-relative checkout discovery (works from cwd /); dashboard page embedded for standalone projects. Verified in the built app: live checkout (pipeline/status, board, 200 rows) and the R47 second-project fixture (contract 1.0, 6 panels, title 'Lantern Shrine'). Matching Dashboard.command launches the .app when present. .github/workflows/dashboard-tauri.yml (workflow_dispatch + dashboard-v* tags; macOS app/dmg, Windows nsis/msi, Linux appimage/deb) parses; its Windows/Linux jobs are UNVERIFIED until first run. icons/ is gitignored and generated from app/icon-source.svg. docs/matching-dashboard.md 'Native app' section."
+ },
+ {
+  "id": "R152",
+  "order": 137,
+  "phase": "P10",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R148"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "tools/dashboard-tauri/README.md",
+   "tools/dashboard-tauri/core/src/pipeline.rs",
+   "tools/match_ladder_integrate.py",
+   "tools/match_dashboard_cvs2.py"
+  ],
+  "title": "Native pipeline status parity: integration candidates, needs_fix, source state, qwen history",
+  "description": "R148 serves /api/pipeline/status rows, tiers, report, settings and runs identical to Python but leaves UNVERIFIED: pending, pending_all, needs_fix (match_ladder_integrate.candidates: unmatched check, SDK_FN/LIB skip, draft fingerprint rejection), per-row source (source_status via git show/log), ladder_error from ladder.log, stale_code, and qwen result/summary/history. Port the read-only parts into tools/dashboard-tauri/core/src/pipeline.rs and add them to golden.py comparisons in core/tests/parity.rs; items that need live processes (active, integrating, loop) stay false until R149.",
+  "done_when": "cargo test compares the full /api/pipeline/status payload (except live-process fields documented in README.md) between Python and Rust on the fixture and the live checkout.",
+  "note": "2026-11-04: pending/pending_all/needs_fix (candidates: unmatched, LIB/SDK_FN skip, sha1 fingerprint), row source (git show/log), ladder_error, qwen history ported to core/src/pipeline.rs; pipeline_status now takes the controller's live current run. parity.rs compares the full /api/pipeline/status payload on the fixture (extended with a pending, a rejected and a committed draft) and the live checkout. qwen summary/result via helper qwen-summary (match_local.funnel, 5 s cache; no fixture manifest, UNVERIFIED); stale_code constant []."
  }
 ];

@@ -369,6 +369,7 @@ pub struct Controller {
     row_authority: Option<String>,
     token: String,
     st: Mutex<State>,
+    summary_cache: Mutex<Option<(Instant, Value, Value)>>,
 }
 
 static REGISTRY: OnceLock<Mutex<Vec<(PathBuf, Arc<Controller>)>>> = OnceLock::new();
@@ -403,7 +404,7 @@ fn file_lock(store: &Path) -> Result<Lock, String> {
 
 impl Controller {
     pub fn new(root: &Path, enabled: bool, row_authority: Option<String>) -> Controller {
-        let c = Controller { root: root.to_path_buf(), store: root.join("try/matching"), enabled, row_authority, token: new_token(), st: Mutex::new(State::default()) };
+        let c = Controller { root: root.to_path_buf(), store: root.join("try/matching"), enabled, row_authority, token: new_token(), st: Mutex::new(State::default()), summary_cache: Mutex::new(None) };
         c
     }
 
@@ -533,10 +534,13 @@ impl Controller {
     }
 
     /// Real values for the fields run control owns; the rest of the payload comes from `pipeline::pipeline_status`.
-    pub fn overlay(&self, mut base: Value) -> Value {
+    pub fn status(&self) -> Value {
         let st = self.st.lock().unwrap();
         let qwen_active = st.qwen.as_ref().map_or(false, Proc::running) || st.qwen_cleaning;
         let ladder_active = self.ladder_running(&st);
+        let store = db::Store::new(&self.root);
+        let live = pipeline::Live { current: st.ladder_targets.clone().map(|t| (t, st.ladder_settings.clone())), active: ladder_active };
+        let mut base = pipeline::pipeline_status(&self.root, &store, Some(live));
         let reason = self.ladder_reason(&st).or_else(|| if self.enabled { self.qwen_reason(&st) } else { None });
         let integrating = st.integ.as_ref().map_or(false, Proc::running);
         let mut integration_result = Value::Null;
@@ -560,13 +564,35 @@ impl Controller {
         base["integrating"] = json!(integrating);
         base["integration_result"] = integration_result;
         base["loop"] = loop_v.unwrap_or(Value::Null);
-        if !st.ladder.as_ref().map_or(false, Proc::running) {
-            // `current` rows only mean something while a run is going; nothing to clear here (R152 owns row detail).
+        // the last error line of the newest ladder log, once the run is over
+        base["ladder_error"] = Value::Null;
+        if store.exists() && !ladder_active {
+            if let Some(log) = st.ladder_folder.as_ref().map(|f| f.join("ladder.log")).filter(|l| l.is_file()) {
+                if let Ok(bytes) = std::fs::read(&log) {
+                    let text = String::from_utf8_lossy(&bytes);
+                    let hit = text.lines().rev().map(str::trim).find(|l| ["BackendError:", "Error:", "Traceback"].iter().any(|k| l.contains(k)));
+                    base["ladder_error"] = hit.map_or(Value::Null, |l| json!(l));
+                }
+            }
         }
         let q = &mut base["qwen"];
         q["active"] = json!(qwen_active);
         q["stopping"] = json!(st.qwen.as_ref().map_or(false, Proc::running) && st.qwen_stopping);
         q["seed_reason"] = self.seed_reason(&st).map_or(Value::Null, |r| json!(r));
+        // the funnel of a known local run (manifest + attempts) is computed by match_local; asked at most every 5 s
+        if let Some(m) = st.qwen_manifest.clone() {
+            let run_id = st.qwen_run_id.clone().unwrap_or_default();
+            drop(st);
+            let fresh = self.summary_cache.lock().unwrap().as_ref().filter(|(at, ..)| at.elapsed() < Duration::from_secs(5)).cloned();
+            let (_, summary, result) = fresh.unwrap_or_else(|| {
+                let v = helper(&self.root, "qwen-summary", &json!({ "manifest": m, "run_id": run_id })).unwrap_or(json!({}));
+                let entry = (Instant::now(), v.get("summary").cloned().unwrap_or(Value::Null), v.get("result").cloned().unwrap_or(Value::Null));
+                *self.summary_cache.lock().unwrap() = Some(entry.clone());
+                entry
+            });
+            base["qwen"]["summary"] = summary;
+            base["qwen"]["result"] = if qwen_active { Value::Null } else { result };
+        }
         base
     }
 

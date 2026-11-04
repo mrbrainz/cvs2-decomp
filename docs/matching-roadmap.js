@@ -221,26 +221,6 @@
     "description": "2026-11-04 Haiku volume run (daemon-haiku-vol2, 460 targets, $1.84) left 21 queue tasks blocked with result `compile`. Step 1 (read only): run tools/tucmp.py on each draft, record the first compiler error, group by class and write counts into the note. Step 2: apply the known R136 fixes by class (stale arg0 to PLW *wk, extern u8 X[] to function decl, missing m2c.h or V3f typedef or prototype, wrong call argument count, second half of s64); scratch scripts try/hf/r133/fix1-4.py show the patterns. Step 3: for failures that remain, one Haiku retry per function with the compiler error text in the prompt (about $0.001 per call, cap $0.25 total; this spend is inside the approved Haiku run scope only if the user re-approves, so ask first). Step 4: park anything still failing with the error recorded. Claim the Matching row before touching src/. tucmp MATCH is provisional; only the full-ELF byte-identical build counts.",
     "note": "2026-11-04 step 1 (read only, tools/tucmp.py on try/am drafts; logs try/r141/*.txt): 21 blocked targets by first error: 13 no draft at all (m2c internal error comment, no function definition: efct08_move, mask_move, efct09_move, efct0b_move, efct0d_move, efct13_main, efct19_move, efct1a_move, efct2d_move, efct_move_0017AAB0, pls02_move, pls0f_fr4_move, pls2d_move); 2 undefined identifier sp (stack local from m2c: __sbprintf_0011C688, dm20_01_calc_point3); 2 'second half of s64' left in source (mc_card_move_0004_sub, vs00_appear3_002049E0); 1 undefined s128 (camera_set_on_cockpit_grid); 1 illegal type on arg1 + arg0 (load_req_player_face_once); 1 pointer type mismatch HITBOX* vs PLW* (pshl_vs_atck_ck); 1 expression syntax error from a cast call (type00_mov_0028ADC0, line pls28_char_set(s8) temp_v0). None match the R136 fix1-4 classes (stale arg0, extern u8 array, missing m2c.h/V3f/prototype, call arg count), so no scripted fix applied and src/ untouched. 13 need a different m2c route or hand drafts; 8 need per-function hand repair. No model calls made. 2026-11-04 step 3 (user-approved Haiku retry, one call per function via claude -p --model haiku, draft + compiler errors + target asm; script try/r141/retry.py, outputs try/r141/out/, total about $0.06): 7 of 8 now compile, none MATCH. Diff lines: type00_mov_0028ADC0 11, load_req_player_face_once 13, vs00_appear3_002049E0 14, dm20_01_calc_point3 51, mc_card_move_0004_sub 34, camera_set_on_cockpit_grid 79, __sbprintf_0011C688 85; pshl_vs_atck_ck still fails to compile (HITBOX* vs PLW*). match_daemon cannot retry these (queue refuses blocked tasks). Nothing integrated; src/ untouched. Remaining: 13 no-draft targets (m2c internal error), pshl_vs_atck_ck, and the 3 drafts at diff 11-14 for hand or model repair; others park.",
     "done_when": "Every one of the 21 either compiles and has a measured diff (or matched and was integrated through the gates), or is parked with its error recorded. Error-class counts written to the note. No game INCLUDE_ASM increase; ninja ends byte-identical and coverage --check passes."
-   },
-   {
-    "id": "R152",
-    "order": 137,
-    "phase": "P10",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "R148"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "tools/dashboard-tauri/README.md",
-     "tools/dashboard-tauri/core/src/pipeline.rs",
-     "tools/match_ladder_integrate.py",
-     "tools/match_dashboard_cvs2.py"
-    ],
-    "title": "Native pipeline status parity: integration candidates, needs_fix, source state, qwen history",
-    "description": "R148 serves /api/pipeline/status rows, tiers, report, settings and runs identical to Python but leaves UNVERIFIED: pending, pending_all, needs_fix (match_ladder_integrate.candidates: unmatched check, SDK_FN/LIB skip, draft fingerprint rejection), per-row source (source_status via git show/log), ladder_error from ladder.log, stale_code, and qwen result/summary/history. Port the read-only parts into tools/dashboard-tauri/core/src/pipeline.rs and add them to golden.py comparisons in core/tests/parity.rs; items that need live processes (active, integrating, loop) stay false until R149.",
-    "done_when": "cargo test compares the full /api/pipeline/status payload (except live-process fields documented in README.md) between Python and Rust on the fixture and the live checkout."
    }
   ],
   "completed_ids": [
@@ -307,6 +287,7 @@
    "R149",
    "R150",
    "R151",
+   "R152",
    "R16",
    "R17",
    "R18",
