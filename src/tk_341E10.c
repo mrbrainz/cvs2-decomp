@@ -6,7 +6,7 @@ M2C_UNK net_time_disp();
 M2C_UNK tk_bg_set();
 void *tk_eff_set(M2C_UNK, M2C_UNK, M2C_UNK *);
 void tk_eff_mv3_00342560(PLW *wk);
-extern u8 tk_eff_mv_003423B0[];
+void tk_eff_mv_003423B0(PLW *);
 void nwSetChar_Invitation();
 void nwSetChar_Invitation(s32 arg0) {
     void *temp_v0;
@@ -21,7 +21,45 @@ void nwSetChar_Invitation(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/tk_341E10", nwSetMenu_Invitation);
 
-INCLUDE_ASM("asm/nonmatchings/tk_341E10", tk_eff_mv_003423B0);
+extern u8 invitation_button_suu;
+extern u8 invitation_page_suu;
+extern u8 invitation_text_buffer[];
+extern u8 invitation_button_string[];
+extern f32 invitation_pos[];
+extern f32 inv_button_pos[];
+extern char anon_152_003E2078[];
+extern u8 anon_153_003E2088[];
+extern u8 anon_154_003E2090[];
+extern s32 sprintf(char *, const char *, ...);
+void nwDispStr_Html(void *, f32, f32, f32);
+void nfSetColor(s32);
+void nfSetScale(f32, f32);
+void nfDisp(f32, f32, f32, void *);
+void tk_eff_mv_003423B0(PLW *wk);
+void tk_eff_mv_003423B0(PLW *wk) {
+    u8 *p = (u8 *)wk->link;
+    char buf[32];
+    s32 i;
+    u8 *s;
+
+    nwDispStr_Html(invitation_text_buffer, invitation_pos[0], invitation_pos[1], 1245.0f);
+    s = invitation_button_string;
+    for (i = 0; i < invitation_button_suu; i++) {
+        nwDispStr_Html(s, inv_button_pos[0], 24.0f * i + inv_button_pos[invitation_button_suu], 1245.0f);
+        s += 0x80;
+    }
+    nfSetColor(0);
+    nfSetScale(1.0f, 1.0f);
+    sprintf(buf, anon_152_003E2078, p[7] + 1, invitation_page_suu);
+    nfDisp(invitation_pos[2], invitation_pos[3], 1245.0f, buf);
+    nfSetColor(4);
+    if (p[7] != 0) {
+        nfDisp(invitation_pos[4], invitation_pos[5], 1245.0f, anon_153_003E2088);
+    }
+    if (p[7] + 1 < invitation_page_suu) {
+        nfDisp(invitation_pos[6], invitation_pos[7], 1245.0f, anon_154_003E2090);
+    }
+}
 
 extern u8 invitation_button_suu;
 extern f32 gcursor_pos[];

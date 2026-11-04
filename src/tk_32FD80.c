@@ -339,9 +339,56 @@ INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_lose_mv);
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", set_tournament);
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", rest_time_move);
+extern s8 TASK_ACT_FLAG;
+extern u16 rest_entry_time;
+extern s8 kbd_act_flag;
+extern char anon_713_003E0340[];
+extern char anon_714_003E0360[];
+extern s32 sprintf(char *, const char *, ...);
+extern s32 strlen(const char *);
+void nfSetColor(s32);
+void nfDisp(f32, f32, f32, void *);
+void rest_time_move(PLW *wk);
+void rest_time_move(PLW *wk) {
+    char buf[32];
+    s32 mins;
+    s32 tens;
+    u16 t;
+    s32 n;
+    s32 len;
 
-extern u8 rest_time_move[];
+    if (TASK_ACT_FLAG != 0 || rest_entry_time == 0 || kbd_act_flag != 0) {
+        M2C_FIELD(wk, s8 *, 2) = 0;
+        return;
+    }
+    {
+        M2C_FIELD(wk, s8 *, 2) = 1;
+        t = rest_entry_time;
+        mins = t / 60;
+        tens = (t - mins * 60) / 10;
+        if (mins > 9999) {
+            mins = 9999;
+        }
+        if (mins == 0) {
+            sprintf((char *)buf, anon_713_003E0340);
+        } else {
+            sprintf((char *)buf, anon_714_003E0360, mins, tens * 10);
+        }
+        n = 1;
+        do {
+            mins /= 10;
+            if (mins <= 0) {
+                break;
+            }
+            n++;
+        } while (n < 4);
+        len = strlen(buf);
+        nfSetColor(0);
+        nfDisp(350.0f - 12.0f * len / 2.0f, 435.0f, 1139.0f, buf);
+    }
+}
+
+void rest_time_move(PLW *);
 void set_rest_time(void) {
     void *temp_v0;
 
