@@ -7,7 +7,21 @@ s32 ReplayResult();
 void replay_resave();
 void easy_boss_sel();
 
-INCLUDE_ASM("asm/nonmatchings/body", GameMainMove);
+M2C_UNK GameTransSet(M2C_UNK *);
+M2C_UNK HereDemoMain();
+extern void (*game_main_jmp__41[])();
+extern char draw_here[];
+void GameMainMove(void);
+void GameMainMove(void) {
+    if (Sys->unk_03B[0xC9] != 0) {
+        HereDemoMain();
+    }
+    game_main_jmp__41[Sys->unk_000[3]]();
+    if (Sys->unk_03B[0xC9] != 0) {
+        Work_move(8);
+        GameTransSet((s32 *) draw_here);
+    }
+}
 
 s32 Dm20_set();
 void rival_demo();
@@ -481,7 +495,6 @@ INCLUDE_ASM("asm/nonmatchings/body", Pl_color_set);
 
 INCLUDE_ASM("asm/nonmatchings/body", pl_color_ck);
 
-M2C_UNK GameTransSet(M2C_UNK *);
 void game_move_sub();
 s32 game_sort_sub();
 M2C_UNK nando_move();
