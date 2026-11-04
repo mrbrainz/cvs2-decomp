@@ -95,7 +95,7 @@ INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm30);
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dc09);
 
-M2C_UNK load_nml_texture(s32, void *, M2C_UNK);
+s32 load_nml_texture(s32 arg0, s32 *arg1, s32 arg2);
 M2C_UNK load_plface_set(s32, s32, M2C_UNK, s32);
 extern s8 dc13_tex_conv;
 void load_tex_dc13(void *arg0);
@@ -123,7 +123,16 @@ void load_arc_texture(s32 arg0, void *arg1, M2C_UNK arg2) {
     load_nml_texture(arg0, arg1, arg2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", load_nml_texture);
+s32 load_nml_texture(s32 arg0, s32 *arg1, s32 arg2) {
+    void *temp_s1;
+
+    light_set(0);
+    poladrs_change((void *)(RAM_FREE_WORK_START + *arg1), (void *) RAM_FREE_WORK_START);
+    AR_load_texture_memory(arg0, RAM_FREE_WORK_START);
+    temp_s1 = model_work + (arg2 << 5);
+    AR_set_material(temp_s1, RAM_FREE_WORK_START + *arg1, arg0);
+    return AR_set_model(temp_s1, RAM_FREE_WORK_START + *arg1);
+}
 
 extern s32 RAM_FREE_WORK_START;
 s32 load_nml_sprite(s32 arg0, s32 arg1);
