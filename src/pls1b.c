@@ -547,7 +547,31 @@ void s_daimon_char_set(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls1b", daimon_rl_set);
 
-INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_move8);
+extern void (*pls1b_jmp8_tbl__420[])();
+void pls1b_move8(PLW *wk);
+void pls1b_move8(PLW *wk) {
+    PLW *temp_a2;
+    PLW *temp_a3;
+    s8 temp_a1;
+
+    temp_a2 = wk->owner;
+    temp_a1 = wk->unk_001;
+    temp_a3 = temp_a2->opp;
+    if (temp_a1 != temp_a2->unk_001) {
+        Push_work(wk, temp_a1, temp_a2, temp_a3);
+        return;
+    }
+    M2C_FIELD(wk, f32 *, 0x60) = (f32) M2C_FIELD(temp_a2, f32 *, 0x60);
+    wk->disp_flags = temp_a2->disp_flags;
+    wk->disp_flags |= 0x20;
+    M2C_FIELD(wk, f32 *, 0x48) = (f32) M2C_FIELD(temp_a2, f32 *, 0x48);
+    M2C_FIELD(wk, f32 *, 0x4C) = (f32) M2C_FIELD(temp_a2, f32 *, 0x4C);
+    M2C_FIELD(wk, f32 *, 0x50) = (f32) M2C_FIELD(temp_a2, f32 *, 0x50);
+    wk->unk_024 = temp_a2->unk_024;
+    if ((u8) temp_a3->unk_1A3[1] == 0) {
+        pls1b_jmp8_tbl__420[wk->unk_004](wk, temp_a1, temp_a2, temp_a3);
+    }
+}
 
 void pls1b_int8();
 void pls1b_int8(PLW *wk) {
