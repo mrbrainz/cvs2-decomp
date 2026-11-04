@@ -2942,6 +2942,24 @@
   "origin": "User: Integrate matches showed 0 with 8 submitted MATCHes"
  },
  {
+  "id": "R167",
+  "order": 138,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_gate_fix.py",
+   "try/r161_compile.json",
+   "include/fields/PLW.txt"
+  ],
+  "title": "Gate Auto-Fixer: deterministic repair for pointer/array-required and implicit-conversion compile errors",
+  "description": "R161 left 162 compile-class blocked targets; 66 fail with 'pointer/array required' (m2c indexes a scalar PLW field such as wk->unk_025[1]), 19 with illegal implicit conversion from int, 10 illegal type. Read the errors in try/r161_compile.json (detail field), add rule-based repairs to tools/match_gate_fix.py (rewrite field[N] on a scalar PLW member as a byte-offset access, add casts for int to pointer), each with a unit test, and re-run the compile class. Never invent struct fields: use only offsets already in include/fields/PLW.txt.",
+  "note": "2026-11-04 match_gate_fix.py gained rewrite_scalar_index (members PLW.txt declares as scalars, indexed like arrays: wk->unk_025[1] -> (*(&wk->unk_025 + (1))), same address, no field invented) and fix_uninit (m2c uninit_aN/tN locals become parameters; types s32, void *, s16, s8 tried, best diff kept), 4 new unit tests (10 total). Real re-run of the 162 compile-class failures: 50 now compile (best diffs 2-9 for the closest, none MATCH), 112 still fail (14 pointer/array, 13+7 implicit int/char conversions, 10 illegal type, 8 illegal operand, 6 LUI mismatch); blocked 409 -> 359. Those need the model or a hand fix. Tests: gate_fix 10, adapter 31, cargo parity unchanged; ninja byte-identical, no src change.",
+  "done_when": "The pointer/array class is handled; a re-run of match_gate_fix.py fix --class compile reports how many more drafts now compile; unit tests pass; ninja stays byte-identical and no game INCLUDE_ASM increase."
+ },
+ {
   "id": "R154",
   "order": 139,
   "phase": "P10",

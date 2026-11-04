@@ -37,6 +37,31 @@ class ArityTests(unittest.TestCase):
         self.assertIsNone(G.rewrite_calls('void f(void *a);\n', 'f', 1, 2))
 
 
+class ScalarIndexTests(unittest.TestCase):
+    NAMES = {'unk_025', 'unk_08F'}
+
+    def test_rewrites_lvalues_and_rvalues(self):
+        src = '    wk->unk_025[1] = 4;\n    x = var_t0->unk_025[0];\n    y = a->b->unk_08F[idx + 1] + 2;\n'
+        self.assertEqual(G.rewrite_scalar_index(src, self.NAMES),
+                         '    (*(&wk->unk_025 + (1))) = 4;\n    x = (*(&var_t0->unk_025 + (0)));\n'
+                         '    y = (*(&a->b->unk_08F + (idx + 1))) + 2;\n')
+
+    def test_other_members_untouched(self):
+        self.assertIsNone(G.rewrite_scalar_index('    z = p->unk_4C8[3];\n', self.NAMES))
+
+    def test_plw_scalars_come_from_plw_txt(self):
+        names = G.plw_scalars()
+        self.assertIn('unk_025', names)
+        self.assertNotIn('unk_4C8', names)
+
+
+class UninitTests(unittest.TestCase):
+    def test_declares_missing_parameters(self):
+        src = 'void f(PLW *wk) {\n    s32 uninit_a1;\n    g(uninit_a1);\n}\n'
+        self.assertEqual(G.fix_uninit(src, 'f', 's32'), 'void f(PLW *wk, s32 arg1) {\n    g(arg1);\n}\n')
+        self.assertIsNone(G.fix_uninit('void f(PLW *wk) {\n}\n', 'f', 's32'))
+
+
 class ClassTests(unittest.TestCase):
     def cls(self, text, remaining=('tu/fn',), exists=True):
         with mock.patch.object(Path, 'is_file', return_value=exists), mock.patch.object(Path, 'read_text', return_value=text):

@@ -10,7 +10,8 @@ A target is blocked when its ladder record has no best_score (match_ladder.gate 
   no-draft   no draft file or no definition of the function in it (m2c produced nothing); needs another route
   s64        draft still holds m2c's `second half of s64` marker (float/128-bit register move); not fixable here
   stack      draft uses m2c stack/saved-register locals (spN, saved_reg_*); not fixable here
-  compile    anything else; `fix` compiles it and repairs the call-arity class deterministically
+  compile    anything else; `fix` compiles it and repairs deterministically: call-argument counts, scalar PLW members
+             indexed like arrays (`wk->unk_025[1]`, R167) and m2c `uninit_aN` locals (declared as parameters, type tried)
 Repair never touches src/. A repaired draft that compiles replaces try/am/FN.c (old copy kept as FN.c.orig) and its
 score becomes the ladder record's best_score, so the next free pass and the model pool see it again. tucmp MATCH is
 provisional: only the full-ELF byte-identical build counts (integration gates)."""
@@ -111,6 +112,101 @@ def rewrite_calls(source, name, supplied, wanted):
     return ''.join(out) + source[pos:]
 
 
+
+_SCALARS = None
+
+
+def plw_scalars():
+    """Names of PLW members declared as scalars in include/fields/PLW.txt (no [N], not a function pointer)."""
+    global _SCALARS
+    if _SCALARS is None:
+        names = set()
+        for line in (ROOT / 'include/fields/PLW.txt').read_text().splitlines():
+            parts = line.split('#')[0].split()
+            if len(parts) >= 3 and parts[0].startswith('0x') and '[' not in parts[-1] and '(*)' not in line.split('#')[0]:
+                names.add(parts[-1])
+        _SCALARS = names
+    return _SCALARS
+
+
+def _base_start(text, i):
+    """Start of the expression ending just before index i: identifiers, ->, ., and balanced [] or ()."""
+    j = i
+    while j > 0:
+        c = text[j - 1]
+        if c in ')]':
+            depth, k = 0, j - 1
+            while k >= 0:
+                depth += text[k] in ')]'
+                depth -= text[k] in '([' 
+                if depth == 0:
+                    break
+                k -= 1
+            j = k
+        elif c.isalnum() or c == '_' or c == '.':
+            j -= 1
+        elif c == '>' and j >= 2 and text[j - 2] == '-':
+            j -= 2
+        else:
+            break
+    return j
+
+
+def rewrite_scalar_index(source, names=None):
+    """m2c indexes scalar PLW members (`wk->unk_025[1]`), which MWCC rejects ('pointer/array required').
+    Same address, valid C: `(*(&wk->unk_025 + 1))`. Only members PLW.txt declares as scalars; no field is invented.
+    Returns the new source, or None when nothing matched."""
+    names = plw_scalars() if names is None else names
+    pat = re.compile(r'->(\w+)\[')
+    out, pos, changed = [], 0, False
+    for m in pat.finditer(source):
+        if m.start() < pos or m.group(1) not in names:
+            continue
+        end = source.find(']', m.end())
+        depth = 1
+        for k in range(m.end(), len(source)):
+            depth += source[k] == '['
+            depth -= source[k] == ']'
+            if depth == 0:
+                end = k
+                break
+        else:
+            continue
+        start = _base_start(source, m.start())
+        if start < pos or start == m.start():
+            continue
+        out.append(source[pos:start] + f'(*(&{source[start:m.start()]}->{m.group(1)} + ({source[m.end():end].strip()})))')
+        pos, changed = end + 1, True
+    return (''.join(out) + source[pos:]) if changed else None
+
+
+def fix_uninit(source, fn, typ):
+    """m2c `uninit_aN/tN` locals are really missing parameters: declare them as parameters of `fn` (type guessed by the caller)."""
+    regs = ['a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3']
+    m = re.search(r'(?m)^(\w[\w\s\*]*?)\b' + re.escape(fn) + r'\((.*?)\) \{', source)
+    if not m:
+        return None
+    params = [] if m.group(2).strip() in ('', 'void') else [p.strip() for p in m.group(2).split(',')]
+    used = sorted(set(re.findall(r'\buninit_(a[0-3]|t[0-3])\b', source)), key=regs.index)
+    if not used:
+        return None
+    for r in used:
+        k = regs.index(r)
+        while len(params) < k:
+            params.append(f's32 arg{len(params)}')
+        name = f'arg{k}'
+        if len(params) == k:
+            params.append(f'{typ} {name}')
+        else:
+            name = params[k].split()[-1].lstrip('*')
+        source = re.sub(r'(?m)^\s+\w[\w ]*\*? *uninit_' + r + r';\n', '', source)
+        source = re.sub(r'\buninit_' + r + r'\b', name, source)
+    if re.search(r'\buninit_', source):
+        return None
+    m = re.search(r'(?m)^(\w[\w\s\*]*?)\b' + re.escape(fn) + r'\((.*?)\) \{', source)
+    return source[:m.start(2)] + ', '.join(params) + source[m.end(2):]
+
+
 def static_class(target, rec, remaining):
     """(class, detail) without running the compiler."""
     if target not in remaining:
@@ -198,8 +294,32 @@ def fix_one(target, max_rounds=6, reconcile=True):
     tu, fn = target.split('/')
     draft = Path(rec.get('best') or ROOT / 'try/am' / f'{fn}.c')
     draft = draft if draft.is_absolute() else ROOT / draft
-    text = draft.read_text()
-    seen, last = [], ''
+    original = draft.read_text()
+    variants = [original]
+    if re.search(r'\buninit_(?:a[0-3]|t[0-3])\b', original):
+        variants = [v for v in (fix_uninit(original, fn, t) for t in ('s32', 'void *', 's16', 's8')) if v] or [original]
+    best, last = None, ''
+    for text in variants:
+        got = _repair_loop(tu, fn, text, max_rounds)
+        last = got['error'] or last
+        if got['score'] is not None and (best is None or got['score'] < best['score']):
+            best = got
+        if best and best['score'] == 0:
+            break
+    if best is None:
+        return dict(target=target, status='manual', cls='compile', detail='still fails: ' + last)
+    if not draft.with_suffix('.c.orig').exists():
+        draft.with_suffix('.c.orig').write_text(original)
+    draft.write_text(best['text'])
+    _save_record(target, draft, best['score'])
+    return dict(target=target, status='fixed', cls='compile', score=best['score'], rounds=best['rounds'],
+                detail=f"compiles after {best['rounds']} repair round(s) ({', '.join(best['rules']) or 'none'}); diff {best['score']}")
+
+
+def _repair_loop(tu, fn, text, max_rounds):
+    """Compile with tucmp; on failure apply the first rule that changes the source (argument counts, scalar-field
+    indexing) and retry. Returns the final text, its diff (None = still no compile), rounds, rules used, last error."""
+    seen, rules, last = [], [], ''
     for round_ in range(max_rounds):
         scratch = ROOT / 'try/r161'
         scratch.mkdir(parents=True, exist_ok=True)
@@ -207,24 +327,24 @@ def fix_one(target, max_rounds=6, reconcile=True):
         trial.write_text(text)
         score, out = run_tucmp(tu, fn, trial)
         if score is not None:
-            if not (draft.with_suffix('.c.orig')).exists():
-                draft.with_suffix('.c.orig').write_text(draft.read_text())
-            draft.write_text(text)
-            _save_record(target, draft, score)
-            return dict(target=target, status='fixed', cls='compile', score=score, rounds=round_,
-                        detail=f'compiles after {round_} repair round(s); diff {score}')
+            return dict(text=text, score=score, rounds=round_, rules=rules, error='')
         last = first_errors(out) or (out.strip().splitlines()[-1][:200] if out.strip() else 'no output')
         fresh = [x for x in parse_arity_errors(out) if x not in seen]
-        if not fresh:
-            break
-        seen += fresh
         new = text
-        for item in fresh:
-            new = rewrite_calls(new, *item) or new
+        if fresh:
+            seen += fresh
+            for item in fresh:
+                new = rewrite_calls(new, *item) or new
+            if new != text:
+                rules.append('arity')
+        if new == text and 'pointer/array required' in out:
+            new = rewrite_scalar_index(text) or text
+            if new != text:
+                rules.append('scalar-index')
         if new == text:
             break
         text = new
-    return dict(target=target, status='manual', cls='compile', detail='still fails: ' + last)
+    return dict(text=text, score=None, rounds=max_rounds, rules=rules, error=last)
 
 
 def main():

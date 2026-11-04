@@ -112,7 +112,7 @@ failed, integration refusals) is shown in the Pipeline tab's **Messages** list (
 (`tools/match_gate_fix.py list`, static classes: already matched, compile error, m2c stack locals, m2c float move, no draft). *Repair*
 (one function) or *Repair all fixable* (10 per click, `POST /api/pipeline/gatefix` `{action: list|fix, targets|class, limit}`) runs
 `match_gate_fix.py fix`: functions already out of INCLUDE_ASM are closed in the ladder and queue; the rest are compiled with `tools/tucmp.py`,
-call-argument-count errors are fixed (pad with 0 or drop trailing arguments) and re-compiled up to six rounds, and a draft that compiles
+call-argument-count errors are fixed (pad with 0 or drop trailing arguments), scalar PLW members that m2c indexed like arrays are rewritten as `(*(&wk->unk_025 + N))` (R167) and `uninit_aN` locals become parameters, re-compiled up to six rounds, and a draft that compiles
 replaces `try/am/FN.c` (old copy `FN.c.orig`) and gets its diff as the ladder record's best score, so Retry and the model pool pick it up.
 Refused while a ladder or Qwen run is active. Progress is the status `gatefix` field. Stack/float classes need a hand fix or the model.
 
