@@ -492,8 +492,11 @@ dependencies = [
  "anyhow",
  "chrono",
  "chrono-tz",
+ "getrandom 0.3.4",
+ "libc",
  "regex",
  "rusqlite",
+ "serde",
  "serde_json",
  "sha2",
 ]

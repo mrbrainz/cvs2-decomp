@@ -1,0 +1,435 @@
+//! R149: write routes (guards, refusals, bad bodies), run records, child process groups and the
+//! native backlog writer against tools/backlog.mjs.
+use cvs2_dashboard_core::server::{handle_with_body, Mode};
+use cvs2_dashboard_core::{backlog, control, db};
+use serde_json::{json, Value};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+fn repo() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..").canonicalize().unwrap()
+}
+
+fn scratch(name: &str) -> PathBuf {
+    let d = std::env::temp_dir().join(format!("cvs2-r149-{}-{name}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    d
+}
+
+const JSON: Option<&str> = Some("application/json");
+
+fn post(root: &Path, path: &str, body: &Value) -> (u16, Value) {
+    let r = handle_with_body(&Mode::Cvs2(root.to_path_buf()), "POST", path, JSON, body.to_string().as_bytes());
+    (r.status, serde_json::from_slice(&r.body).unwrap_or(Value::Null))
+}
+
+fn token(root: &Path) -> String {
+    let r = handle_with_body(&Mode::Cvs2(root.to_path_buf()), "GET", "/api/pipeline/status", None, &[]);
+    serde_json::from_slice::<Value>(&r.body).unwrap()["token"].as_str().unwrap().to_string()
+}
+
+fn context(root: &Path, matching_row: &str) {
+    std::fs::write(
+        root.join("CONTEXT.md"),
+        format!("| Category | Area | Files | Owner | Status |\n|---|---|---|---|---|\n| Match | Matching / automatch | src/*.c | {matching_row} |\n| Backlog | Board | docs/x | – | free |\n"),
+    )
+    .unwrap();
+}
+
+// ----------------------------------------------------------------- transport rules
+
+#[test]
+fn post_needs_json_body_and_known_route() {
+    let root = scratch("transport");
+    control::configure(&root, true, None);
+    let mode = Mode::Cvs2(root.clone());
+    let go = |path: &str, ct: Option<&str>, body: &[u8]| handle_with_body(&mode, "POST", path, ct, body).status;
+    assert_eq!(go("/api/pipeline/start", Some("text/plain"), b"{}"), 400);
+    assert_eq!(go("/api/pipeline/start", None, b"{}"), 400);
+    assert_eq!(go("/api/pipeline/start", JSON, b""), 400);
+    assert_eq!(go("/api/pipeline/start", JSON, &vec![b' '; 1_000_001]), 400);
+    assert_eq!(go("/api/nothing", JSON, b"{}"), 501);
+    assert_eq!(go("/api/ladder/start", JSON, b"{}"), 501); // legacy alias, not ported
+    assert_eq!(handle_with_body(&Mode::Cvs2(root.clone()), "GET", "/api/pipeline/start", None, &[]).status, 404);
+    // charset parameter is fine
+    assert_eq!(go("/api/pipeline/start", Some("application/json; charset=utf-8"), b"{}"), 403);
+}
+
+// ----------------------------------------------------------------- token / enable guards
+
+#[test]
+fn disabled_controller_refuses_everything() {
+    let root = scratch("disabled");
+    context(&root, "– | free");
+    control::configure(&root, false, None);
+    for p in ["plan", "start", "stop", "integrate", "seed"] {
+        let (s, v) = post(&root, &format!("/api/pipeline/{p}"), &json!({"token": "x", "count": 1}));
+        assert_eq!((s, v["error"].as_str()), (403, Some("Local-run token required.")), "{p}");
+    }
+    let r = handle_with_body(&Mode::Cvs2(root.clone()), "GET", "/api/pipeline/status", None, &[]);
+    let v: Value = serde_json::from_slice(&r.body).unwrap();
+    assert_eq!((v["enabled"].clone(), v["token"].clone(), v["active"].clone()), (json!(false), Value::Null, json!(false)));
+    assert!(v["reason"].as_str().unwrap().contains("Matching Dashboard.command"));
+}
+
+#[test]
+fn wrong_or_missing_token_is_403_and_bad_bodies_400() {
+    let root = scratch("token");
+    context(&root, "– | free");
+    control::configure(&root, true, None);
+    let t = token(&root);
+    assert_eq!(t.len(), 64);
+    for p in ["plan", "stop", "integrate", "seed"] {
+        for body in [json!({}), json!({"token": "nope"}), json!({"token": 7})] {
+            assert_eq!(post(&root, &format!("/api/pipeline/{p}"), &body).0, 403, "{p} {body}");
+        }
+    }
+    // not JSON / not an object: start and plan answer 400 before any token talk
+    let mode = Mode::Cvs2(root.clone());
+    for body in [&b"not json"[..], b"[1]", b"\"s\""] {
+        for p in ["start", "plan", "seed"] {
+            let r = handle_with_body(&mode, "POST", &format!("/api/pipeline/{p}"), JSON, body);
+            assert_eq!(r.status, 400, "{p} {:?}", String::from_utf8_lossy(body));
+        }
+    }
+    assert_eq!(post(&root, "/api/pipeline/start", &json!({"token": t, "mode": "bogus"})).1["error"], "mode must be cpu, qwen or llm.");
+    assert_eq!(post(&root, "/api/pipeline/plan", &json!({"token": t, "mode": "cpu", "max_diff": 41})).1["error"], "Gate diff 1-40.");
+    assert_eq!(post(&root, "/api/pipeline/seed", &json!({"token": t, "count": 0})).1["error"], "Seed count must be 1–100.");
+    assert_eq!(post(&root, "/api/pipeline/seed", &json!({"token": t, "count": 101})).0, 400);
+    assert_eq!(post(&root, "/api/pipeline/seed", &json!({"token": t, "count": 1.0})).0, 400);
+    assert_eq!(post(&root, "/api/pipeline/seed", &json!({"token": t, "count": true})).0, 400);
+    // a restarted dashboard has a new token
+    control::configure(&root, true, None);
+    assert_ne!(token(&root), t);
+    assert_eq!(post(&root, "/api/pipeline/stop", &json!({"token": t})).0, 403);
+}
+
+// ----------------------------------------------------------------- spend and row guards
+
+#[test]
+fn spend_confirmation_and_call_caps() {
+    let root = scratch("spend");
+    context(&root, "– | free");
+    control::configure(&root, true, None);
+    let t = token(&root);
+    let start = |extra: Value| {
+        let mut b = json!({"token": t, "mode": "llm", "set": "near", "count": 1});
+        for (k, v) in extra.as_object().unwrap() {
+            b[k] = v.clone();
+        }
+        post(&root, "/api/pipeline/start", &b)
+    };
+    assert_eq!(start(json!({})).1["error"], "Codex tier needs the spend confirmation.");
+    assert_eq!(start(json!({"confirm": "yes"})).0, 400);
+    assert_eq!(start(json!({"llm_provider": "claude"})).1["error"], "Claude tier needs the spend confirmation.");
+    assert_eq!(start(json!({"llm_provider": "gemini"})).1["error"], "Gemini tier needs the spend confirmation.");
+    assert_eq!(start(json!({"llm_provider": "grok", "confirm": "spend"})).1["error"], "Choose a valid LLM provider (codex, claude, gemini) and model.");
+    assert_eq!(start(json!({"llm_model": "bad model!", "confirm": "spend"})).0, 400);
+    assert_eq!(start(json!({"llm_calls": 0, "confirm": "spend"})).1["error"], "Codex call cap must be 1-100.");
+    assert_eq!(start(json!({"llm_calls": 101, "confirm": "spend"})).0, 400);
+    assert_eq!(start(json!({"perm_time": 901, "confirm": "spend"})).1["error"], "Permuter 0-900 s, gate diff 1-40.");
+    assert_eq!(start(json!({"max_diff": 0, "confirm": "spend"})).0, 400);
+    // retry with the free tiers is refused outright
+    assert_eq!(post(&root, "/api/pipeline/start", &json!({"token": t, "mode": "cpu", "set": "retry"})).1["error"], "Retry with Codex already had the free pass; use Ask Codex to finish or Loop with Codex.");
+    // the timed loop needs the confirmation and sane bounds
+    let lp = |extra: Value| {
+        let mut b = json!({"token": t, "mode": "llm", "set": "near", "minutes": 10, "total_calls": 5});
+        for (k, v) in extra.as_object().unwrap() {
+            b[k] = v.clone();
+        }
+        post(&root, "/api/pipeline/start", &b)
+    };
+    assert_eq!(lp(json!({})).1["error"], "The Codex loop needs the spend confirmation.");
+    assert_eq!(lp(json!({"confirm": "spend", "minutes": 721})).1["error"], "Loop 1-720 minutes, total Codex calls 1-1000.");
+    assert_eq!(lp(json!({"confirm": "spend", "total_calls": 0})).0, 400);
+}
+
+#[test]
+fn another_agents_matching_row_blocks_runs() {
+    let root = scratch("row");
+    context(&root, "other-agent 2026-11-04 | claimed");
+    control::configure(&root, true, None);
+    let t = token(&root);
+    let (s, v) = post(&root, "/api/pipeline/start", &json!({"token": t, "mode": "cpu", "set": "near"}));
+    assert_eq!((s, v["error"].as_str()), (409, Some("Someone else is matching right now (other-agent 2026-11-04).")));
+    let (s, v) = post(&root, "/api/pipeline/integrate", &json!({"token": t}));
+    assert_eq!(s, 409);
+    assert!(v["error"].as_str().unwrap().contains("other-agent"));
+    let (s, v) = post(&root, "/api/pipeline/seed", &json!({"token": t, "count": 5}));
+    assert_eq!((s, v["error"].as_str()), (409, Some("Matching / automatch is claimed by other-agent 2026-11-04")));
+    let r = handle_with_body(&Mode::Cvs2(root.clone()), "GET", "/api/pipeline/status", None, &[]);
+    let st: Value = serde_json::from_slice(&r.body).unwrap();
+    assert_eq!(st["reason"], "Someone else is matching right now (other-agent 2026-11-04).");
+    assert_eq!(st["qwen"]["seed_reason"], "Matching / automatch is claimed by other-agent 2026-11-04");
+    // the launcher acting for exactly that owner may proceed past the row check (then fails on spend)
+    control::configure(&root, true, Some("other-agent 2026-11-04".into()));
+    let t2 = token(&root);
+    let (s, v) = post(&root, "/api/pipeline/start", &json!({"token": t2, "mode": "llm"}));
+    assert_eq!((s, v["error"].as_str()), (400, Some("Codex tier needs the spend confirmation.")));
+}
+
+// ----------------------------------------------------------------- run records and processes
+
+#[test]
+fn runs_upsert_round_trips_through_the_reader() {
+    let root = scratch("runs");
+    let dir = root.join("try/matching");
+    std::fs::create_dir_all(&dir).unwrap();
+    let con = rusqlite::Connection::open(dir.join("matching.db")).unwrap();
+    con.execute_batch(
+        "CREATE TABLE runs(run_id TEXT PRIMARY KEY, purpose TEXT, owner TEXT, pid INTEGER, status TEXT, settings_json TEXT, summary_json TEXT, started_at TEXT, finished_at TEXT, stop_reason TEXT);
+         CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT);",
+    )
+    .unwrap();
+    drop(con);
+    control::runs_upsert(&dir, "r1", &[("purpose", json!("pipeline-ladder")), ("owner", json!("dashboard")), ("pid", json!(4242)), ("status", json!("running")), ("settings", json!({"b": 1, "a": [2]}))]).unwrap();
+    control::runs_upsert(&dir, "r1", &[("status", json!("completed")), ("finished_at", json!("2026-11-04T00:00:00+00:00"))]).unwrap();
+    assert!(control::runs_upsert(&dir, "r1", &[("bogus", json!(1))]).is_err());
+    control::meta_set(&dir, "pipeline_last_error", "boom");
+    let store = db::Store::new(&root);
+    let rows = db::runs_list(&store, Some("pipeline-ladder"), 5).unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!((rows[0]["status"].clone(), rows[0]["pid"].clone(), rows[0]["settings"].clone()), (json!("completed"), json!(4242), json!({"a": [2], "b": 1})));
+    assert_eq!(db::meta_get(&store, "pipeline_last_error").as_deref(), Some("boom"));
+    // sorted-key JSON like Python's json.dumps(sort_keys=True)
+    let raw: String = rusqlite::Connection::open(dir.join("matching.db")).unwrap().query_row("SELECT settings_json FROM runs", [], |r| r.get(0)).unwrap();
+    assert_eq!(raw, r#"{"a":[2],"b":1}"#);
+    // no database yet: refuse instead of inventing one
+    assert!(control::runs_upsert(&root.join("nowhere"), "x", &[]).is_err());
+}
+
+#[cfg(unix)]
+mod unix_processes {
+    use super::*;
+    use std::sync::mpsc;
+    use std::time::{Duration, Instant};
+
+    fn wait_for(what: &str, mut f: impl FnMut() -> bool) {
+        let t = Instant::now();
+        while !f() {
+            assert!(t.elapsed() < Duration::from_secs(10), "timed out: {what}");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    }
+
+    #[test]
+    fn stopping_a_run_ends_its_whole_process_group() {
+        let dir = scratch("group");
+        let (tx, rx) = mpsc::channel();
+        // a grandchild must die with the group, not just the direct child (python: KeyboardInterrupt on SIGINT)
+        let script = "import subprocess,time; subprocess.Popen(['sleep','30']); time.sleep(30)";
+        let args: Vec<String> = ["python3", "-c", script].iter().map(|s| s.to_string()).collect();
+        let p = control::spawn_proc(&args, &dir, &dir.join("log"), &[], None, Box::new(move |c| tx.send(c).unwrap())).unwrap();
+        assert!(p.running());
+        std::thread::sleep(Duration::from_millis(800));
+        assert!(control::group_alive(p.pid));
+        p.interrupt_group();
+        let code = rx.recv_timeout(Duration::from_secs(10)).expect("exit callback");
+        assert!(code.is_some() && code != Some(0), "interrupted, got {code:?}");
+        assert!(!p.running());
+        wait_for("group empty", || !control::group_alive(p.pid));
+    }
+
+    #[test]
+    fn child_has_its_own_group_and_logs_output() {
+        let dir = scratch("log");
+        let args: Vec<String> = ["sh", "-c", "echo hello; echo oops >&2; exit 3"].iter().map(|s| s.to_string()).collect();
+        let p = control::spawn_proc(&args, &dir, &dir.join("run.log"), &[("R149_X", "1".into())], None, Box::new(|_| {})).unwrap();
+        assert_eq!(p.wait(), Some(3));
+        let log = std::fs::read_to_string(dir.join("run.log")).unwrap();
+        assert!(log.contains("hello") && log.contains("oops"));
+        assert_ne!(p.pid as i32, std::process::id() as i32);
+    }
+
+    #[test]
+    fn run_lock_outlives_the_parent_handle() {
+        let dir = scratch("lock");
+        let path = dir.join("pipeline.lock");
+        let f = std::fs::OpenOptions::new().create(true).append(true).open(&path).unwrap();
+        f.try_lock().unwrap();
+        let args: Vec<String> = ["sh", "-c", "sleep 1.5"].iter().map(|s| s.to_string()).collect();
+        let p = control::spawn_proc(&args, &dir, &dir.join("log"), &[], Some(&f), Box::new(|_| {})).unwrap();
+        drop(f); // the dashboard goes away; the child still holds the inherited descriptor
+        let other = std::fs::OpenOptions::new().append(true).open(&path).unwrap();
+        assert!(other.try_lock().is_err(), "child must keep the lock");
+        p.wait();
+        wait_for("lock released", || other.try_lock().is_ok());
+    }
+}
+
+// ----------------------------------------------------------------- backlog writer vs backlog.mjs
+
+fn node_ok() -> bool {
+    Command::new("node").arg("--version").output().map_or(false, |o| o.status.success())
+}
+
+/// A checkout-shaped copy holding just the board files.
+fn board_copy(name: &str) -> PathBuf {
+    let dst = scratch(name);
+    std::fs::create_dir_all(dst.join("docs/archive")).unwrap();
+    for f in backlog::FILES {
+        std::fs::copy(repo().join(format!("docs/{f}.js")), dst.join(format!("docs/{f}.js"))).unwrap();
+        std::fs::copy(repo().join(format!("docs/archive/{f}-done.js")), dst.join(format!("docs/archive/{f}-done.js"))).unwrap();
+    }
+    dst
+}
+
+fn read_all(root: &Path) -> Vec<Vec<u8>> {
+    backlog::FILES
+        .iter()
+        .flat_map(|f| [root.join(format!("docs/{f}.js")), root.join(format!("docs/archive/{f}-done.js"))])
+        .map(|p| std::fs::read(p).unwrap())
+        .collect()
+}
+
+fn node_save(root: &Path, edit: &Value) -> (i32, String, String) {
+    use std::io::Write;
+    let mut c = Command::new("node")
+        .arg(repo().join("tools/backlog.mjs"))
+        .arg("save")
+        .env("BACKLOG_ROOT", root)
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    c.stdin.take().unwrap().write_all(edit.to_string().as_bytes()).unwrap();
+    let o = c.wait_with_output().unwrap();
+    (o.status.code().unwrap(), String::from_utf8_lossy(&o.stdout).into(), String::from_utf8_lossy(&o.stderr).into())
+}
+
+fn base_of(root: &Path, key: &str) -> String {
+    let r = handle_with_body(&Mode::Cvs2(root.to_path_buf()), "GET", "/api/backlog", None, &[]);
+    serde_json::from_slice::<Value>(&r.body).unwrap()[key].as_str().unwrap().to_string()
+}
+
+#[test]
+fn sync_is_lossless_and_matches_node() {
+    if !node_ok() {
+        eprintln!("skipped: node missing");
+        return;
+    }
+    let (a, b) = (board_copy("sync-rust"), board_copy("sync-node"));
+    let before = read_all(&a);
+    let out = backlog::sync_files(&a).unwrap();
+    let node = Command::new("node").arg(repo().join("tools/backlog.mjs")).arg("sync").env("BACKLOG_ROOT", &b).output().unwrap();
+    assert!(node.status.success());
+    assert_eq!(read_all(&a), read_all(&b), "Rust sync must write byte-identical files to backlog.mjs sync");
+    assert_eq!(out.trim(), String::from_utf8_lossy(&node.stdout).trim());
+    // the committed files were produced by that same writer, so a second pass changes nothing
+    assert_eq!(read_all(&a), before, "sync must be lossless on the committed board");
+}
+
+#[test]
+fn save_matches_node_for_upsert_reorder_and_refusals() {
+    if !node_ok() {
+        eprintln!("skipped: node missing");
+        return;
+    }
+    let (a, b) = (board_copy("save-rust"), board_copy("save-node"));
+    let key = "matching";
+    let ids: Vec<String> = {
+        let t = std::fs::read_to_string(a.join("docs/matching-roadmap.js")).unwrap();
+        let v: Value = serde_json::from_str(t.split_once("] = ").unwrap().1.trim_end().trim_end_matches(';')).unwrap();
+        assert_eq!(v["data"]["activities"].as_array().is_some(), true);
+        v["data"]["activities"].as_array().unwrap().iter().map(|i| i["id"].as_str().unwrap().to_string()).collect()
+    };
+    assert!(ids.len() >= 3, "need a few active tickets");
+    let edits = |root: &Path| -> Vec<Value> {
+        let base = base_of(root, key);
+        vec![
+            json!({"backlog": key, "base": base, "op": "upsert", "item": {"id": ids[0], "note": "r149 test note", "size": "L"}}),
+            json!({"backlog": key, "base": base, "op": "upsert", "item": {"id": "R9999", "title": "New ticket", "description": "d", "extra": 1}}),
+            json!({"backlog": key, "base": base, "op": "reorder", "ids": [ids[2], ids[0]]}),
+            json!({"backlog": key, "base": "0".repeat(64), "op": "upsert", "item": {"id": ids[0]}}),
+            json!({"backlog": "nope", "base": base, "op": "upsert", "item": {"id": "x"}}),
+            json!({"backlog": key, "base": base, "op": "upsert", "item": {"id": ""}}),
+            json!({"backlog": key, "base": base, "op": "upsert", "item": {"id": ids[1], "status": "Bogus"}}),
+            json!({"backlog": key, "base": base, "op": "upsert", "item": {"id": ids[1], "depends": ["R-missing"]}}),
+            json!({"backlog": key, "base": base, "op": "reorder", "ids": ["R-nope"]}),
+            json!({"backlog": key, "base": base, "op": "reorder", "ids": [ids[0], ids[0]]}),
+            json!({"backlog": key, "base": base, "op": "wiggle"}),
+        ]
+    };
+    // edits are applied one after the other, each against the file as the previous one left it
+    for i in 0..11 {
+        let (ea, eb) = (edits(&a)[i].clone(), edits(&b)[i].clone());
+        let (status, payload) = backlog::save(&a, ea.to_string().as_bytes());
+        let (code, out, errtxt) = node_save(&b, &eb);
+        let (want_status, want) = match code {
+            0 => (200, serde_json::from_str::<Value>(out.trim().lines().last().unwrap()).unwrap()),
+            2 => (400, serde_json::from_str(errtxt.trim().lines().last().unwrap()).unwrap()),
+            3 => (409, serde_json::from_str(errtxt.trim().lines().last().unwrap()).unwrap()),
+            c => panic!("node exit {c}: {errtxt}"),
+        };
+        assert_eq!((status, &payload), (want_status, &want), "edit {i}: {ea}");
+        assert_eq!(read_all(&a), read_all(&b), "files differ after edit {i}");
+    }
+    // not JSON at all
+    assert_eq!(backlog::save(&a, b"nope").0, 400);
+}
+
+#[test]
+fn backlog_routes_report_codes() {
+    let root = board_copy("routes");
+    let key = "matching";
+    let base = base_of(&root, key);
+    let (s, v) = post(&root, "/api/backlog", &json!({"backlog": key, "base": "bad", "op": "upsert", "item": {"id": "R1"}}));
+    assert_eq!((s, v["code"].as_str()), (409, Some("stale")));
+    let (s, v) = post(&root, "/api/backlog", &json!({"backlog": key, "base": base, "op": "zzz"}));
+    assert_eq!((s, v["code"].as_str()), (400, Some("invalid")));
+    let (s, v) = post(&root, "/api/backlog", &json!({"backlog": key, "base": base, "op": "upsert", "item": {"id": "R9998", "title": "Via route"}}));
+    assert_eq!(s, 200);
+    assert_eq!(v["hash"], json!(backlog::sha256_hex(&std::fs::read(root.join("docs/matching-roadmap.js")).unwrap())));
+    assert_eq!(base_of(&root, key), v["hash"].as_str().unwrap());
+    let (s, v) = post(&root, "/api/backlog/sync", &json!({}));
+    assert_eq!((s, v["ok"].clone()), (200, json!(true)));
+    assert!(v["output"].as_str().unwrap().contains("active"));
+    // publish needs a git checkout with an upstream; this copy has none (no git state at all)
+    let (s, _) = post(&root, "/api/backlog/publish", &json!({}));
+    assert!(s == 400 || s == 409, "publish without upstream, got {s}");
+}
+
+#[test]
+fn publish_commits_only_backlog_files_and_pushes() {
+    let git = |dir: &Path, args: &[&str]| {
+        let o = Command::new("git").args(args).current_dir(dir).env("GIT_AUTHOR_NAME", "t").env("GIT_AUTHOR_EMAIL", "t@t").env("GIT_COMMITTER_NAME", "t").env("GIT_COMMITTER_EMAIL", "t@t").output().unwrap();
+        assert!(o.status.success(), "git {args:?}: {}", String::from_utf8_lossy(&o.stderr));
+        String::from_utf8_lossy(&o.stdout).trim().to_string()
+    };
+    if Command::new("git").arg("--version").output().is_err() {
+        return;
+    }
+    let bare = scratch("pub-remote");
+    git(&bare, &["init", "-q", "--bare", "-b", "main"]);
+    let root = board_copy("pub-work");
+    context(&root, "– | free");
+    std::fs::write(root.join("CONTEXT.md"), "| Category | Area | Files | Owner | Status |\n|---|---|---|---|---|\n| Backlog | Board | docs/x | – | free |\n").unwrap();
+    git(&root, &["init", "-q", "-b", "main"]);
+    git(&root, &["add", "."]);
+    git(&root, &["commit", "-q", "-m", "init"]);
+    git(&root, &["remote", "add", "origin", bare.to_str().unwrap()]);
+    git(&root, &["push", "-q", "-u", "origin", "main"]);
+    // nothing to do
+    let (s, v) = post(&root, "/api/backlog/publish", &json!({}));
+    assert_eq!((s, v["error"].as_str()), (400, Some("Nothing to commit or push.")));
+    // an edit plus an unrelated dirty file: only the board file is committed
+    let (s, _) = post(&root, "/api/backlog", &json!({"backlog": "matching", "base": base_of(&root, "matching"), "op": "upsert", "item": {"id": "R9997", "title": "Published"}}));
+    assert_eq!(s, 200);
+    std::fs::write(root.join("unrelated.txt"), "keep out").unwrap();
+    git(&root, &["add", "unrelated.txt"]);
+    let st: Value = serde_json::from_slice(&handle_with_body(&Mode::Cvs2(root.clone()), "GET", "/api/backlog/status", None, &[]).body).unwrap();
+    assert_eq!(st["changed"], json!(["docs/matching-roadmap.js"]));
+    assert_eq!(st["upstream"], "origin/main");
+    let (s, v) = post(&root, "/api/backlog/publish", &json!({}));
+    assert_eq!(s, 200, "{v}");
+    assert_eq!((v["files"].clone(), v["pushed"].clone()), (json!(["docs/matching-roadmap.js"]), json!(1)));
+    assert_eq!(git(&root, &["show", "--name-only", "--format=%s", "HEAD"]).lines().collect::<Vec<_>>()[0], "Docs: backlog board edits, +0 matched (INCLUDE_ASM unchanged)");
+    assert!(git(&root, &["show", "--name-only", "--format=", "HEAD"]).lines().all(|l| l.starts_with("docs/")));
+    assert_eq!(git(&root, &["rev-parse", "HEAD"]), git(&root, &["ls-remote", "origin", "main"]).split_whitespace().next().unwrap());
+    // a claimed Backlog row blocks publishing
+    std::fs::write(root.join("CONTEXT.md"), "| Category | Area | Files | Owner | Status |\n|---|---|---|---|---|\n| Backlog | Board | docs/x | agent-1 | claimed |\n").unwrap();
+    let (s, v) = post(&root, "/api/backlog/publish", &json!({}));
+    assert_eq!((s, v["code"].as_str()), (409, Some("claimed")));
+}

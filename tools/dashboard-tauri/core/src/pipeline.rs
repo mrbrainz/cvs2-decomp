@@ -118,7 +118,7 @@ pub fn report(state: &[(String, Value)]) -> Value {
            "llm_calls": calls, "llm_usd": json_f(round_to(usd, 4)), "codex_calls": calls, "codex_usd": json_f(round_to(usd, 4)), "gate": gate})
 }
 
-fn ladder_current(store: &Store) -> (HashSet<String>, Value) {
+pub fn ladder_current(store: &Store) -> (HashSet<String>, Value) {
     let rows = db::runs_list(store, Some("pipeline-ladder"), 1).unwrap_or_default();
     match rows.first() {
         None => (db::ladder_recent(store, 200).unwrap_or_default().into_iter().collect(), json!({})),

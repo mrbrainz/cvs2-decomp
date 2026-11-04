@@ -223,27 +223,6 @@
     "done_when": "Every one of the 21 either compiles and has a measured diff (or matched and was integrated through the gates), or is parked with its error recorded. Error-class counts written to the note. No game INCLUDE_ASM increase; ninja ends byte-identical and coverage --check passes."
    },
    {
-    "id": "R149",
-    "order": 134,
-    "phase": "P8",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "R147",
-     "R148"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "tools/match_dashboard_cvs2.py",
-     "tools/backlog.mjs",
-     "docs/backlog-workflow.md",
-     "docs/matching-dashboard.md"
-    ],
-    "title": "Tauri native Rust pipeline controller and backlog writer",
-    "description": "Implement the native Rust write and execution handlers in tools/dashboard-tauri/: (1) unified pipeline runner (/api/pipeline/plan, /api/pipeline/start, /api/pipeline/stop, /api/pipeline/integrate, /api/pipeline/seed) that enforces row-ownership and spend-confirmation checks in Rust, holds an OS file lock across runs/restarts, and spawns/stops bounded matching child process groups cross-platform (POSIX process groups on macOS/Linux, Job Objects / CREATE_NEW_PROCESS_GROUP on Windows); and (2) native Rust backlog board writer (/api/backlog, /api/backlog/sync, /api/backlog/publish) enforcing SHA-256 base hashes, schema validation, archive sync, and path-limited git commit + push.",
-    "done_when": "cargo test covers pipeline plan/start/stop/integrate/seed, spend-confirmation and ownership guards, cross-platform child process cleanup, and lossless backlog save/sync/publish parity with tools/backlog.mjs."
-   },
-   {
     "id": "R150",
     "order": 135,
     "phase": "P10",
@@ -366,6 +345,7 @@
    "R146",
    "R147",
    "R148",
+   "R149",
    "R16",
    "R17",
    "R18",

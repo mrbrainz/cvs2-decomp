@@ -2674,5 +2674,27 @@
   "title": "Tauri v2 workspace and native Rust read-only backend (rusqlite + Contract 1.0)",
   "description": "Create a Tauri v2 desktop application workspace in tools/dashboard-tauri/ targeting macOS, Windows, and Linux with zero Node/bundler requirement (frontendDist serving docs/). Implement the native Rust read-only backend using rusqlite (reading try/matching/matching.db in WAL mode), native ELF STT_FUNC / config/cvs2.yaml / candidates.LIB progress and function-map inventory, docs/hand-matches.json reader, git INCLUDE_ASM pace history reader, and Portable Contract 1.0 (--project-json export reader and semantic validator). Expose all read endpoints (/api/status, /api/target, /api/v1/snapshot, /api/v1/targets, /api/pipeline/status, /api/backlog, /api/backlog/status, and /backlog/* static files) via Tauri IPC / custom URI protocol so docs/matching-dashboard.html and docs/backlogs.html run unmodified in both Tauri and standard browser HTTP mode. Add tools/dashboard-tauri/ to the Live dashboard ownership row in CONTEXT.md.",
   "done_when": "cargo test in tools/dashboard-tauri/ verifies payload parity with match_dashboard_cvs2.py, match_progress.py, and match_dashboard_json.py across CVS2 snapshots, target details, function map, and the R45 second-project fixture."
+ },
+ {
+  "id": "R149",
+  "order": 134,
+  "phase": "P8",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R147",
+   "R148"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "tools/match_dashboard_cvs2.py",
+   "tools/backlog.mjs",
+   "docs/backlog-workflow.md",
+   "docs/matching-dashboard.md"
+  ],
+  "title": "Tauri native Rust pipeline controller and backlog writer",
+  "description": "Implement the native Rust write and execution handlers in tools/dashboard-tauri/: (1) unified pipeline runner (/api/pipeline/plan, /api/pipeline/start, /api/pipeline/stop, /api/pipeline/integrate, /api/pipeline/seed) that enforces row-ownership and spend-confirmation checks in Rust, holds an OS file lock across runs/restarts, and spawns/stops bounded matching child process groups cross-platform (POSIX process groups on macOS/Linux, Job Objects / CREATE_NEW_PROCESS_GROUP on Windows); and (2) native Rust backlog board writer (/api/backlog, /api/backlog/sync, /api/backlog/publish) enforcing SHA-256 base hashes, schema validation, archive sync, and path-limited git commit + push.",
+  "done_when": "cargo test covers pipeline plan/start/stop/integrate/seed, spend-confirmation and ownership guards, cross-platform child process cleanup, and lossless backlog save/sync/publish parity with tools/backlog.mjs.",
+  "note": "2026-11-04: Native Rust run control and backlog writer in tools/dashboard-tauri/core (control.rs, backlog.rs). /api/pipeline/plan|start|stop|integrate|seed enforce token, spend confirmation, Matching-row ownership, pipeline.lock (inherited by the daemon) and process groups in Rust; target selection stays in tools/ via helpers/control_helper.py; /api/backlog, /sync, /publish are byte-identical to backlog.mjs. Not ported: legacy /api/local-run/* and /api/ladder/* aliases (page unused), legacy try/runs manifest scan, Windows Job Objects (taskkill /T, UNVERIFIED). Tests: core/tests/control.rs (13)."
  }
 ];

@@ -1,4 +1,4 @@
-# CVS2 dashboard: Tauri v2 workspace and native Rust read-only backend (R148)
+# CVS2 dashboard: Tauri v2 workspace and native Rust backend (R148 reads, R149 run control and backlog writes)
 
 No Node or bundler. `frontendDist` is `docs/`; the unmodified `docs/matching-dashboard.html` and
 `docs/backlogs.html` run in two ways from one router (`core/src/server.rs`):
@@ -19,9 +19,24 @@ Both take `--root DIR` / `CVS2_ROOT` (default: the checkout containing `CONTEXT.
 
 Routes (GET): `/api/status`, `/api/target`, `/api/v1/snapshot`, `/api/v1/targets`,
 `/api/pipeline/status`, `/api/pipeline/targets`, `/api/backlog`, `/api/backlog/status`, `/backlog/*`,
-`/`. All POST routes answer `501 {"code":"read-only"}` (writes are R149).
+`/`.
 
-Reads only `try/matching/matching.db` (SQLite `mode=ro`, WAL), `build/SLUS_202.46.elf`,
+Routes (POST, JSON body 1..1,000,000 bytes, same-origin): `/api/backlog` (save), `/api/backlog/sync`, `/api/backlog/publish`, and
+`/api/pipeline/plan|start|stop|integrate|seed`. The legacy `/api/local-run/*` and `/api/ladder/*` aliases answer 501 (the page uses
+`/api/pipeline/*`). Run control is off unless started with `--allow-local-run` (or `CVS2_ALLOW_LOCAL_RUN=1`; the Tauri app reads the
+environment variable); `--local-row-owner NAME` / `CVS2_LOCAL_ROW_OWNER` is the Matching row owner the launcher acts for.
+
+## Run control and backlog writes (R149)
+
+- `core/src/control.rs`: per-process token (OS randomness, constant-time compare), spend confirmation, Matching-row ownership,
+  `try/matching/pipeline.lock` (OS file lock; the qwen daemon inherits the descriptor so it survives a dashboard restart), child
+  process groups (POSIX `process_group(0)` + SIGINT to the group; Windows `CREATE_NEW_PROCESS_GROUP` + `taskkill /T`, UNVERIFIED),
+  run records in matching.db, the timed LLM loop, and re-adoption of a live daemon on start.
+- `helpers/control_helper.py`: *which* targets a run takes (same functions as the Python dashboard); Rust never guesses them.
+- `core/src/backlog.rs`: byte-identical port of `tools/backlog.mjs` save/sync plus path-limited commit and push (tests diff it against Node).
+- Not ported: legacy try/runs manifest scan for running ladders (only `runs` rows), Windows Job Objects, status detail owned by R152.
+
+Reads `try/matching/matching.db` (SQLite `mode=ro`, WAL), `build/SLUS_202.46.elf`,
 `config/cvs2.yaml`, `src/*.c`, `docs/hand-matches.json`, `config/symbol_addrs.txt`, `git log`.
 
 ## Parity tests
@@ -33,8 +48,8 @@ contract validator (valid and mutated documents, strict JSON, R45 second-project
 
 ## Intentional differences from the Python server
 
-- `/api/pipeline/status`: `enabled=false`, `reason` says run control is unavailable, nothing is
-  active. `rows`, `tiers`, `report`, `settings`, `runs` match Python (tested); not ported
+- `/api/pipeline/status`: `enabled`, `token`, `active`, `mode`, `reason`, `loop`, `integrating`, `integration_result` and
+  `qwen.active|stopping|seed_reason` are live (R149). `rows`, `tiers`, `report`, `settings`, `runs` match Python (tested); not ported
   (UNVERIFIED, ticket R152): `pending`, `pending_all`, `needs_fix`, rows' `source`, `ladder_error`,
   `stale_code`, qwen `result`/`summary`/`history`.
 - Error bodies for 400/404 are empty (Python sends an HTML error page); strict-JSON error text after

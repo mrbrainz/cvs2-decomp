@@ -27,6 +27,10 @@ fn find_root() -> PathBuf {
 fn main() {
     let root = find_root();
     let project = std::env::args().skip_while(|a| a != "--project-json").nth(1).map(PathBuf::from);
+    if project.is_none() {
+        let allow = std::env::var("CVS2_ALLOW_LOCAL_RUN").map_or(false, |v| v == "1");
+        cvs2_dashboard_core::control::configure(&root, allow, std::env::var("CVS2_LOCAL_ROW_OWNER").ok()).restore();
+    }
     let mode = Arc::new(match project {
         Some(p) => server::Mode::Json(JsonAdapter::new(&p), root),
         None => server::Mode::Cvs2(root),
@@ -44,7 +48,8 @@ fn main() {
                     responder.respond(http::Response::builder().status(204).body(Vec::new()).unwrap());
                     return;
                 }
-                let r = server::handle(&mode, request.method().as_str(), &target);
+                let ctype = request.headers().get("content-type").and_then(|v| v.to_str().ok()).map(str::to_string);
+                let r = server::handle_with_body(&mode, request.method().as_str(), &target, ctype.as_deref(), request.body());
                 let mut b = http::Response::builder()
                     .status(r.status)
                     .header("Content-Type", r.content_type)

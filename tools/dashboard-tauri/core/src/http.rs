@@ -9,11 +9,15 @@ fn reason(code: u16) -> &'static str {
     match code {
         200 => "OK",
         204 => "No Content",
+        202 => "Accepted",
         308 => "Permanent Redirect",
         400 => "Bad Request",
         403 => "Forbidden",
         404 => "Not Found",
+        409 => "Conflict",
+        500 => "Internal Server Error",
         501 => "Not Implemented",
+        502 => "Bad Gateway",
         503 => "Service Unavailable",
         _ => "OK",
     }
@@ -40,7 +44,7 @@ fn serve_one(mut stream: TcpStream, mode: &Mode, port: u16) -> std::io::Result<(
     reader.read_line(&mut line)?;
     let mut parts = line.split_whitespace();
     let (method, target) = (parts.next().unwrap_or("").to_string(), parts.next().unwrap_or("/").to_string());
-    let (mut host, mut origin, mut length) = (None, None, 0usize);
+    let (mut host, mut origin, mut length, mut ctype) = (None, None, 0usize, None);
     loop {
         let mut h = String::new();
         if reader.read_line(&mut h)? == 0 || h == "\r\n" || h == "\n" {
@@ -52,6 +56,7 @@ fn serve_one(mut stream: TcpStream, mode: &Mode, port: u16) -> std::io::Result<(
                 "host" => host = Some(v),
                 "origin" => origin = Some(v),
                 "content-length" => length = v.parse().unwrap_or(0),
+                "content-type" => ctype = Some(v),
                 _ => {}
             }
         }
@@ -70,9 +75,12 @@ fn serve_one(mut stream: TcpStream, mode: &Mode, port: u16) -> std::io::Result<(
         }
         "POST" if refuse(true) => empty(403),
         "POST" => {
-            let mut sink = vec![0u8; length.min(1_000_000)];
-            reader.read_exact(&mut sink).ok();
-            handle(mode, "POST", &target)
+            let mut body = vec![];
+            if (1..=1_000_000).contains(&length) {
+                body = vec![0u8; length];
+                reader.read_exact(&mut body).ok();
+            }
+            crate::server::handle_with_body(mode, "POST", &target, ctype.as_deref(), &body)
         }
         _ => empty(501),
     };

@@ -1,4 +1,4 @@
-//! One router for every read endpoint. Writes answer 501 "not available in this build" (R149).
+//! One router for every endpoint: reads here, writes in backlog.rs and control.rs (R149).
 use crate::contract::JsonAdapter;
 use crate::snapshot::{self, Ctx};
 use crate::{cvs2_contract, db, pipeline, progress};
@@ -68,24 +68,57 @@ fn decode(s: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
-fn writes() -> Response {
-    Response::json(501, &json!({"error": "not available in this build", "code": "read-only", "detail": "R148 native backend is read-only; run control and backlog writes arrive with R149."}))
+fn legacy() -> Response {
+    Response::json(501, &json!({"error": "not available in this build", "code": "unsupported", "detail": "The legacy /api/local-run/* and /api/ladder/* aliases are not ported; the page uses /api/pipeline/*."}))
 }
 
 pub fn handle(mode: &Mode, method: &str, target: &str) -> Response {
-    handle_at(mode, method, target, chrono::Utc::now())
+    handle_request(mode, method, target, None, &[], chrono::Utc::now())
 }
 
 /// Same as `handle` with a caller-chosen clock (parity tests freeze it).
 pub fn handle_at(mode: &Mode, method: &str, target: &str, now: chrono::DateTime<chrono::Utc>) -> Response {
+    handle_request(mode, method, target, None, &[], now)
+}
+
+/// Entry point for transports (Tauri protocol, loopback HTTP): current clock, optional body.
+pub fn handle_with_body(mode: &Mode, method: &str, target: &str, content_type: Option<&str>, body: &[u8]) -> Response {
+    handle_request(mode, method, target, content_type, body, chrono::Utc::now())
+}
+
+/// The one entry point: GET reads, POST writes (JSON body, same-origin is enforced by the transport).
+pub fn handle_request(mode: &Mode, method: &str, target: &str, content_type: Option<&str>, body: &[u8], now: chrono::DateTime<chrono::Utc>) -> Response {
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
     if method == "POST" {
-        const POSTS: [&str; 15] = [
-            "/api/backlog", "/api/backlog/sync", "/api/backlog/publish", "/api/local-run/start", "/api/local-run/stop", "/api/local-run/seed",
-            "/api/local-run/plan", "/api/ladder/start", "/api/ladder/stop", "/api/ladder/loop", "/api/ladder/integrate", "/api/pipeline/plan",
-            "/api/pipeline/start", "/api/pipeline/stop", "/api/pipeline/integrate",
-        ];
-        return if POSTS.contains(&path) || path == "/api/pipeline/seed" { writes() } else { Response::empty(501) };
+        const LEGACY: [&str; 7] = ["/api/local-run/start", "/api/local-run/stop", "/api/local-run/seed", "/api/local-run/plan", "/api/ladder/start", "/api/ladder/stop", "/api/ladder/loop"];
+        const KNOWN: [&str; 9] = ["/api/backlog", "/api/backlog/sync", "/api/backlog/publish", "/api/pipeline/plan", "/api/pipeline/start", "/api/pipeline/stop", "/api/pipeline/integrate", "/api/pipeline/seed", "/api/ladder/integrate"];
+        let Mode::Cvs2(root) = mode else { return Response::empty(501) };
+        if LEGACY.contains(&path) || path == "/api/ladder/integrate" {
+            return legacy();
+        }
+        if !KNOWN.contains(&path) {
+            return Response::empty(501);
+        }
+        // Writes need a JSON body of 1..=1,000,000 bytes (no simple cross-site form posts).
+        if content_type.map_or(true, |c| c.split(';').next().unwrap_or("").trim() != "application/json") || body.is_empty() || body.len() > 1_000_000 {
+            return Response::empty(400);
+        }
+        let reply = match path {
+            "/api/backlog" => crate::backlog::save(root, body),
+            "/api/backlog/sync" => crate::backlog::sync(root),
+            "/api/backlog/publish" => crate::backlog::publish(root),
+            p => {
+                let c = crate::control::controller(root);
+                match p {
+                    "/api/pipeline/plan" => c.pipeline_plan(body),
+                    "/api/pipeline/start" => c.pipeline_start(body),
+                    "/api/pipeline/stop" => c.pipeline_stop(body),
+                    "/api/pipeline/integrate" => c.pipeline_integrate(body),
+                    _ => c.pipeline_seed(body),
+                }
+            }
+        };
+        return Response::json(reply.0, &reply.1);
     }
     let q = parse_query(query);
     match mode {
@@ -155,12 +188,12 @@ fn get_cvs2(root: &Path, path: &str, q: &BTreeMap<String, String>, now: chrono::
             Some(v) => Response::json(200, &v),
             None => Response::empty(404),
         },
-        "/api/pipeline/status" => Response::json(200, &pipeline::pipeline_status(&cx.store)),
+        "/api/pipeline/status" => Response::json(200, &crate::control::controller(root).overlay(pipeline::pipeline_status(&cx.store))),
         "/api/pipeline/targets" => match pipeline::pipeline_targets(&cx.store, q, cx.now) {
             Some(v) => Response::json(200, &v),
             None => Response::empty(400),
         },
-        "/api/backlog/status" => Response::json(200, &backlog_status(root)),
+        "/api/backlog/status" => Response::json(200, &crate::backlog::status(root)),
         "/api/backlog" => Response::json(200, &backlog_hashes(root)),
         "/backlog" => Response { status: 308, content_type: "text/plain", body: vec![], script_src: "'unsafe-inline'", location: Some("/backlog/") },
         "/" | "/index.html" => page(root),
@@ -196,36 +229,4 @@ fn backlog_hashes(root: &Path) -> Value {
         }
     }
     Value::Object(m)
-}
-
-/// match_dashboard_cvs2.run(): stdout + stderr, stripped.
-fn run(root: &Path, args: &[&str]) -> (i32, String) {
-    match std::process::Command::new(args[0]).args(&args[1..]).current_dir(root).stdin(std::process::Stdio::null()).output() {
-        Ok(o) => (o.status.code().unwrap_or(-1), format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr)).trim().to_string()),
-        Err(_) => (-1, String::new()),
-    }
-}
-
-fn backlog_status(root: &Path) -> Value {
-    let mut paths: Vec<String> = BACKLOG_FILES.iter().map(|f| format!("docs/{f}.js")).collect();
-    paths.extend(BACKLOG_FILES.iter().map(|f| format!("docs/archive/{f}-done.js")));
-    let mut args = vec!["git", "ls-files", "--modified", "--others", "--exclude-standard", "--"];
-    args.extend(paths.iter().map(String::as_str));
-    let (_, changed) = run(root, &args);
-    let (code, upstream) = run(root, &["git", "rev-parse", "--abbrev-ref", "@{u}"]);
-    let ahead = if code == 0 {
-        let (_, n) = run(root, &["git", "rev-list", "--count", "@{u}..HEAD"]);
-        n.parse::<i64>().ok()
-    } else {
-        None
-    };
-    let (_, branch) = run(root, &["git", "rev-parse", "--abbrev-ref", "HEAD"]);
-    let row = Regex::new(r"(?m)^\| Backlog \| [^|]+\|[^|]+\| ([^|]+?) \| ([^|]+?) \|$").unwrap();
-    let owner = std::fs::read_to_string(root.join("CONTEXT.md")).ok().and_then(|t| {
-        row.captures(&t).filter(|c| &c[2] != "free").map(|c| c[1].to_string())
-    });
-    let mut files: Vec<&str> = changed.lines().collect();
-    files.sort();
-    files.dedup();
-    json!({"changed": files, "branch": branch, "upstream": if code == 0 { json!(upstream) } else { Value::Null }, "ahead": ahead, "owner": owner})
 }
