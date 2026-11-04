@@ -38,7 +38,19 @@ void plDrawPixel_3(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", plGetColor);
 
-INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", plConvertContext);
+s32 plGetColor(s32, s32, M2C_UNK);
+s32 plConvertContext(s32 *arg0, M2C_UNK arg1);
+s32 plConvertContext(s32 *arg0, M2C_UNK arg1) {
+    s32 var_s0;
+    s32 var_s1;
+
+    for (var_s1 = 0; var_s1 < arg0[2]; var_s1++) {
+        for (var_s0 = 0; var_s0 < arg0[1]; var_s0++) {
+            plDrawPixel_3((s32) arg0, var_s0, var_s1, plGetColor(var_s0, var_s1, arg1));
+        }
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", CS_IORead);
 
