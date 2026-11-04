@@ -767,14 +767,38 @@ INCLUDE_ASM("asm/nonmatchings/cmd", chg_ck_shot);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", round_check);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", rnd_ck_init);
+void rnd_check_next();
+void rnd_ck_init(void *arg0, void *arg1, u16 *arg2);
+void rnd_ck_init(void *arg0, void *arg1, u16 *arg2) {
+    s32 temp_a0;
+
+    temp_a0 = M2C_FIELD(arg0, u16 *, 0x50C) & 0xF;
+    if (temp_a0 == 0) {
+        check_reset(arg1);
+        return;
+    }
+    M2C_FIELD(arg1, s8 *, 0) = (s8) (M2C_FIELD(arg1, s8 *, 0) + 1);
+    M2C_FIELD(arg1, u16 *, 6) = (u16) *arg2;
+    if (temp_a0 == 1) {
+        M2C_FIELD(arg1, s8 *, 1) = 0;
+    } else if (temp_a0 == 4) {
+        M2C_FIELD(arg1, s8 *, 1) = 1;
+    } else if (temp_a0 == 2) {
+        M2C_FIELD(arg1, s8 *, 1) = 2;
+    } else if (temp_a0 == 8) {
+        M2C_FIELD(arg1, s8 *, 1) = 3;
+    } else {
+        check_reset(arg1);
+        return;
+    }
+    rnd_check_next(arg1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cmd", rnd_ck_lev0);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", rnd_ck_lev1);
 
 void rnd_ck_shot(void *arg0, void *arg1, void *arg2);
-void rnd_check_next();
 extern u16 rnd_check_tbl[4];
 void rnd_ck_lev2(void *arg0, void *arg1, void *arg2);
 void rnd_ck_lev2(void *arg0, void *arg1, void *arg2) {
