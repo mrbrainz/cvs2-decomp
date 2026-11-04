@@ -934,7 +934,35 @@ void pl12_sp6(PLW *wk) {
     pl12_sp6_tbl__575[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp60);
+void pl12_sp60(PLW *wk);
+void pl12_sp60(PLW *wk) {
+    u8 temp_v1;
+    u8 *s0 = (u8 *)wk + 0x3C0;
+
+    wk->step += 1;
+    combo_calc();
+    temp_v1 = wk->unk_142;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        wk->vel_x = 0xC0000;
+        wk->vel_y = 0x5000;
+block_10:
+        break;
+    case 1:
+        wk->vel_x = 0xC0000;
+        wk->vel_y = 0x8000;
+        goto block_10;
+    case 2:
+        wk->vel_x = 0xC0000;
+        wk->vel_y = 0xA000;
+        goto block_10;
+    }
+    wk->acc_x = 0;
+    wk->acc_y = -0x1000;
+    rate_x_dir(wk);
+    s0[1] = 0;
+    pl_char_set(wk, 2, wk->unk_142 + 0x18);
+}
 
 void pl12_sp61();
 void pl12_sp61(PLW *wk) {
