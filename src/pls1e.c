@@ -385,7 +385,30 @@ void ty05_m00(PLW *wk) {
     wk->pos_fx_x = (s32) (wk->pos_fx_x + wk->vel_x);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1e", ty05_m01);
+void ty05_m01(PLW *wk);
+void ty05_m01(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_a0;
+
+    temp_s0 = wk->owner;
+    ef_char_move();
+    temp_a0 = wk->frm_02;
+    if (temp_a0 != 0) {
+        if (wk->dir == 0) {
+            wk->pos_x = wk->pos_x - (s8) temp_a0;
+        } else {
+            wk->pos_x += (s8) temp_a0;
+        }
+        wk->frm_02 = 0;
+    }
+    if (wk->frm_03 == 1) {
+        wk->pos_fx_x += wk->vel_x;
+    }
+    if (wk->frm_03 == 2) {
+        wk->frm_03 = 0;
+        temp_s0->unk_3D7[6] = 2;
+    }
+}
 
 void pls1e_die(PLW *wk) {
     wk->unk_004 += 1;
