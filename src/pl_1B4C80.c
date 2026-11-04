@@ -345,6 +345,17 @@ INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", point_lever_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", cursor_sub);
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", same_char_ck);
+s32 same_char_ck(PLW *arg0, s32 arg1);
+s32 same_char_ck(PLW *arg0, s32 arg1) {
+    s32 var_a1;
+
+    if (Sys->unk_137[0] != 0) {
+        return 1;
+    }
+    for (var_a1 = 0; var_a1 < SelectWork.a[6 + M2C_FIELD(arg0, s8 *, 0x548)]; var_a1++) {
+        if (arg0->unk_518[var_a1 + 4] == (arg1 & 0xFF)) return 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", cursor_sub2);

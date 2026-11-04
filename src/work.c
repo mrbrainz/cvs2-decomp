@@ -32,7 +32,7 @@ void Work_init_all_all(void) {
     WorkStackClear();
 }
 
-s32 pl_local_work_init(PLW *);
+void pl_local_work_init(PLW *arg0);
 void Player_work_init_sys(s32 arg0);
 void Player_work_init_sys(s32 arg0) {
     PLW *temp_s1;
@@ -48,7 +48,15 @@ s32 Player_work_init(s32 arg0) {
 
     temp_s0 = &player_work[arg0];
     memset((s32) temp_s0, 0, 0x4CC);
-    return pl_local_work_init(temp_s0);
+    pl_local_work_init(temp_s0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/work", pl_local_work_init);
+extern u8 pl_table_bin[];
+void pl_local_work_init(PLW *arg0) {
+    arg0->unk_001 = arg0->chr_id;
+    arg0->unk_025 = arg0->unk_558[0xC];
+    arg0->unk_003 = 0xFF;
+    arg0->cd = (void *) ((u8 *)pl_table_bin + (arg0->unk_548 << 6));
+    arg0->disp_prio = (arg0->unk_548 != 0) ? 8 : 0;
+    arg0->opp = &player_work[1 - arg0->unk_548];
+}

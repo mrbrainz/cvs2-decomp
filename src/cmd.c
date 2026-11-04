@@ -1,6 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+s32 rapid_check(void *arg0, void *arg1, void *arg2);
+s32 command_check(void *arg0, void *arg1, void *arg2);
 extern u8 rapid_p_tbl[];
 void rapid_p_check();
 extern u8 rapid_k_tbl[];
@@ -676,7 +678,25 @@ void cmd_214s_check(void *a0, void *a1) {
     command_st_check(a0, a1, &cmd_214s_tbl);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cmd", command_check);
+extern s32 (*cmd_check_tbl__616[])();
+s32 command_check(void *arg0, void *arg1, void *arg2) {
+    struct { s8 mode; s8 pad[4]; u8 count; } *cmd = arg1;
+    u8 temp_a0;
+    u8 temp_v0;
+
+    if (M2C_FIELD(arg0, s8 *, 0x254) != 0) {
+        pl_com_clr(arg1);
+    }
+    temp_a0 = cmd->count;
+    if ((temp_a0 != 0) && (M2C_FIELD(arg0, s8 *, 6) != 0xD)) {
+        temp_v0 = temp_a0 - 1;
+        cmd->count = temp_v0;
+        if (temp_v0 & 0xFF) {
+            return 1;
+        }
+    }
+    return cmd_check_tbl__616[cmd->mode](arg0, arg1, arg2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cmd", cmd_ck_init);
 
@@ -977,7 +997,25 @@ void dash_ck_exit(void *arg0, void *arg1, s32 arg2) {
     check_until(arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cmd", rapid_check);
+extern s32 (*rapid_check_tbl__1081[2])();
+s32 rapid_check(void *arg0, void *arg1, void *arg2) {
+    struct { s8 mode; s8 pad[4]; u8 count; } *cmd = arg1;
+    u8 temp_a0;
+    u8 temp_v0;
+
+    if (M2C_FIELD(arg0, s8 *, 0x254) != 0) {
+        pl_com_clr(arg1);
+    }
+    temp_a0 = cmd->count;
+    if ((temp_a0 != 0) && (M2C_FIELD(arg0, s8 *, 6) != 0xD)) {
+        temp_v0 = temp_a0 - 1;
+        cmd->count = temp_v0;
+        if (temp_v0 & 0xFF) {
+            return 1;
+        }
+    }
+    return rapid_check_tbl__1081[cmd->mode](arg0, arg1, arg2);
+}
 
 void rapid_ck_move();
 void rapid_ck_init(void *arg0, signed char *arg1);
