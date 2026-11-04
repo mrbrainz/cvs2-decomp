@@ -1,0 +1,19 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "CVS2 Matching Dashboard",
+  "version": "0.1.0",
+  "identifier": "dev.mrbrainz.cvs2.dashboard",
+  "build": {
+    "frontendDist": "../../../docs"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self' cvs2: http://cvs2.localhost; script-src 'self' 'unsafe-inline' cvs2: http://cvs2.localhost; style-src 'self' 'unsafe-inline' cvs2: http://cvs2.localhost; connect-src 'self' cvs2: http://cvs2.localhost"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": ["icons/icon.png"]
+  }
+}

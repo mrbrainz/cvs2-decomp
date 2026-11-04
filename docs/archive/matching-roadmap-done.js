@@ -2651,5 +2651,28 @@
   "description": "Update docs/matching-dashboard.html and docs/matching-dashboard.md to unify the Target Radar, Auto-match ladder grid, and Local Qwen panels into a single pipeline interface backed by /api/pipeline/* and matching.db: (1) one filterable Target Pipeline Grid displaying every queued function's t0 Draft -> t1 Twin -> t2 Auto-fix -> t3 Shuffle -> t4 Model -> t5 Re-fix -> Integration Gate progress regardless of which CLI tool or UI run produced it; (2) one unified Run Pipeline launcher supporting target selection (Near misses, Value ranked, One TU, Compile-blocked), stage selection (Free CPU pass t0-t3 vs CPU + Model t4-t5), and model backend selection (Local Qwen 14B, Antigravity/Gemini CLI, Claude CLI, Codex CLI) with spend confirmation; and (3) one Integrate Matches button for all candidate matches (best_diff == 0).",
   "done_when": "Offline and browser checks at 1280x768 and 375px verify the unified pipeline grid, single run launcher, spend confirmation modal, keyboard navigation, and polling focus/scroll stability; PlainLanguageTest and dashboard test suite pass; docs/matching-dashboard.md updated.",
   "note": "2026-11-04: One Pipeline tab: run launcher (Near misses / Value ranked / One TU / Compile-blocked; Free CPU pass vs CPU + Model; Local Qwen, Gemini, Claude, Codex backends), spend dialog for CLI models, single Integrate matches button, single Stop; the Target radar, Auto-match grid and Qwen panel are replaced by one filterable grid of every queued function (t0-t5 + Integration gate) served by GET /api/pipeline/targets (SQL filters, 300-row cap, cells from ladder tiers else recorded attempts). Page uses only /api/pipeline/*. Checked in the browser pane at 800x600 and 375x812 (no page overflow; grid scrolls inside its container), spend dialog (Cancel focused), ArrowDown + Enter inspect and a 7 s poll keeping selection/rows/scroll. Tests 665: node harnesses for the launcher flow, grid gate cells, labels/layout, PlainLanguageTest; only the pre-existing backlog-board failure. A real run from the new page was not started."
+ },
+ {
+  "id": "R148",
+  "order": 133,
+  "phase": "P10",
+  "size": "M",
+  "status": "Done",
+  "note": "2026-11-04: tools/dashboard-tauri/ Cargo workspace: core (cvs2-dashboard-core: rusqlite mode=ro reads of matching.db, ELF STT_FUNC + config/cvs2.yaml + candidates.LIB inventory and function map, hand-matches reader, git INCLUDE_ASM pace history, Contract 1.0 validator and strict --project-json reader, one router for every read endpoint, loopback HTTP binary cvs2-dashboard) and app (Tauri v2 shell serving the unmodified pages from the cvs2:// custom protocol, no listener). cargo test: 3 parity tests against golden.py (frozen-clock Python reference) pass: synthetic fixture checkout (all read routes), the live CVS2 checkout (/api/status, targets, /api/v1, pipeline), and the validator + R45 second-project export (valid and mutated documents, strict JSON). Tauri window smoke test (CVS2_SELFTEST=1) fetched /api/pipeline/status, /api/backlog/status and /backlog/ through the protocol. POST routes answer 501 read-only (R149). Intentional differences in tools/dashboard-tauri/README.md; /api/pipeline/status pending/needs_fix/source/qwen detail are not ported (R152). Existing pages and Python code unchanged.",
+  "depends": [
+   "R146"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "tools/match_dashboard_cvs2.py",
+   "tools/match_dashboard_contract.py",
+   "tools/match_dashboard_cvs2_contract.py",
+   "tools/match_dashboard_json.py",
+   "tools/match_progress.py",
+   "docs/matching-dashboard.contract.md"
+  ],
+  "title": "Tauri v2 workspace and native Rust read-only backend (rusqlite + Contract 1.0)",
+  "description": "Create a Tauri v2 desktop application workspace in tools/dashboard-tauri/ targeting macOS, Windows, and Linux with zero Node/bundler requirement (frontendDist serving docs/). Implement the native Rust read-only backend using rusqlite (reading try/matching/matching.db in WAL mode), native ELF STT_FUNC / config/cvs2.yaml / candidates.LIB progress and function-map inventory, docs/hand-matches.json reader, git INCLUDE_ASM pace history reader, and Portable Contract 1.0 (--project-json export reader and semantic validator). Expose all read endpoints (/api/status, /api/target, /api/v1/snapshot, /api/v1/targets, /api/pipeline/status, /api/backlog, /api/backlog/status, and /backlog/* static files) via Tauri IPC / custom URI protocol so docs/matching-dashboard.html and docs/backlogs.html run unmodified in both Tauri and standard browser HTTP mode. Add tools/dashboard-tauri/ to the Live dashboard ownership row in CONTEXT.md.",
+  "done_when": "cargo test in tools/dashboard-tauri/ verifies payload parity with match_dashboard_cvs2.py, match_progress.py, and match_dashboard_json.py across CVS2 snapshots, target details, function map, and the R45 second-project fixture."
  }
 ];

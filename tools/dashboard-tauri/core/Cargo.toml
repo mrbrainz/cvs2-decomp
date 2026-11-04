@@ -1,0 +1,16 @@
+[package]
+name = "cvs2-dashboard-core"
+version = "0.1.0"
+edition = "2021"
+description = "Read-only native backend for the CVS2 matching dashboard (R148): same payloads as tools/match_dashboard*.py"
+
+[dependencies]
+anyhow = "1"
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+chrono-tz = "0.10"
+regex = "1"
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+
+[dev-dependencies]

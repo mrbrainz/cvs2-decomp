@@ -223,28 +223,6 @@
     "done_when": "Every one of the 21 either compiles and has a measured diff (or matched and was integrated through the gates), or is parked with its error recorded. Error-class counts written to the note. No game INCLUDE_ASM increase; ninja ends byte-identical and coverage --check passes."
    },
    {
-    "id": "R148",
-    "order": 133,
-    "phase": "P10",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "R146"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "tools/match_dashboard_cvs2.py",
-     "tools/match_dashboard_contract.py",
-     "tools/match_dashboard_cvs2_contract.py",
-     "tools/match_dashboard_json.py",
-     "tools/match_progress.py",
-     "docs/matching-dashboard.contract.md"
-    ],
-    "title": "Tauri v2 workspace and native Rust read-only backend (rusqlite + Contract 1.0)",
-    "description": "Create a Tauri v2 desktop application workspace in tools/dashboard-tauri/ targeting macOS, Windows, and Linux with zero Node/bundler requirement (frontendDist serving docs/). Implement the native Rust read-only backend using rusqlite (reading try/matching/matching.db in WAL mode), native ELF STT_FUNC / config/cvs2.yaml / candidates.LIB progress and function-map inventory, docs/hand-matches.json reader, git INCLUDE_ASM pace history reader, and Portable Contract 1.0 (--project-json export reader and semantic validator). Expose all read endpoints (/api/status, /api/target, /api/v1/snapshot, /api/v1/targets, /api/pipeline/status, /api/backlog, /api/backlog/status, and /backlog/* static files) via Tauri IPC / custom URI protocol so docs/matching-dashboard.html and docs/backlogs.html run unmodified in both Tauri and standard browser HTTP mode. Add tools/dashboard-tauri/ to the Live dashboard ownership row in CONTEXT.md.",
-    "done_when": "cargo test in tools/dashboard-tauri/ verifies payload parity with match_dashboard_cvs2.py, match_progress.py, and match_dashboard_json.py across CVS2 snapshots, target details, function map, and the R45 second-project fixture."
-   },
-   {
     "id": "R149",
     "order": 134,
     "phase": "P8",
@@ -305,6 +283,26 @@
     "title": "Tauri desktop app packaging, single-instance lifecycle, and macOS/Windows/Linux build workflow",
     "description": "Configure tauri-plugin-single-instance (reopening focuses the existing checkout window), window state persistence, app icons, and CLI flags (--project-json FILE for zero-Python standalone Contract 1.0 projects, --allow-local-run for CVS2 checkout runs) in tools/dashboard-tauri/. Update Matching Dashboard.command to launch the built macOS .app bundle when available (falling back to python3 tools/match_dashboard.py), add a GitHub Actions workflow (.github/workflows/dashboard-tauri.yml on workflow_dispatch and release tags) building macOS (.app/.dmg), Windows (.exe/.msi), and Linux (.AppImage/.deb) bundles, and update docs/matching-dashboard.md.",
     "done_when": "Local macOS `cargo tauri build` produces a working Matching Dashboard.app verified on both the live CVS2 checkout and the standalone R47 project fixture without a Terminal window; CI workflow and docs/matching-dashboard.md pass validation."
+   },
+   {
+    "id": "R152",
+    "order": 137,
+    "phase": "P10",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "R148"
+    ],
+    "row": "Live dashboard",
+    "read": [
+     "tools/dashboard-tauri/README.md",
+     "tools/dashboard-tauri/core/src/pipeline.rs",
+     "tools/match_ladder_integrate.py",
+     "tools/match_dashboard_cvs2.py"
+    ],
+    "title": "Native pipeline status parity: integration candidates, needs_fix, source state, qwen history",
+    "description": "R148 serves /api/pipeline/status rows, tiers, report, settings and runs identical to Python but leaves UNVERIFIED: pending, pending_all, needs_fix (match_ladder_integrate.candidates: unmatched check, SDK_FN/LIB skip, draft fingerprint rejection), per-row source (source_status via git show/log), ladder_error from ladder.log, stale_code, and qwen result/summary/history. Port the read-only parts into tools/dashboard-tauri/core/src/pipeline.rs and add them to golden.py comparisons in core/tests/parity.rs; items that need live processes (active, integrating, loop) stay false until R149.",
+    "done_when": "cargo test compares the full /api/pipeline/status payload (except live-process fields documented in README.md) between Python and Rust on the fixture and the live checkout."
    }
   ],
   "completed_ids": [
@@ -367,6 +365,7 @@
    "R145",
    "R146",
    "R147",
+   "R148",
    "R16",
    "R17",
    "R18",

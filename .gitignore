@@ -46,3 +46,8 @@ try/**/*.s
 
 # decomp-permuter debug mode writes ./debug_source.c (cwd = repo root, tools/permute.py)
 /debug_source.c
+
+# R148 Tauri dashboard build output
+tools/dashboard-tauri/target/
+tools/dashboard-tauri/app/icons/
+tools/dashboard-tauri/app/gen/

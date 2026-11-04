@@ -1,0 +1,12 @@
+[package]
+name = "cvs2-dashboard-app"
+version = "0.1.0"
+edition = "2021"
+description = "Tauri v2 shell for the CVS2 matching dashboard: serves the unmodified docs/ pages from the native read-only backend (R148)"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+cvs2-dashboard-core = { path = "../core" }
+tauri = { version = "2", features = [] }
