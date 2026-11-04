@@ -37,4 +37,22 @@ void ef_bomb_set(PLW *arg0, M2C_UNK arg1, M2C_UNK arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/ef_2C12A0", ef_gr_hit_public);
 
-INCLUDE_ASM("asm/nonmatchings/ef_2C12A0", ef_gr_hit_move);
+extern u8 model_work[];
+extern s16 scroll_work[];
+void ef_gr_hit_move(PLW *wk);
+void ef_gr_hit_move(PLW *wk) {
+#pragma divbyzerocheck on
+    if (wk->timer >= wk->unk_022 * wk->timer2) {
+        wk->unk_002 = 0;
+        Push_work();
+        return;
+    }
+    wk->unk_002 = 1;
+    wk->unk_088 = wk->unk_023 + wk->timer / wk->timer2;
+    wk->unk_02C = model_work + 0x20;
+    if (wk->unk_020 == 3) {
+        wk->pos_x = scroll_work[3] + (wk->dir != 0 ? 0xC0 : -0xC0);
+    }
+    wk->timer += 1;
+}
+#pragma divbyzerocheck off

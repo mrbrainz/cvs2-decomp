@@ -69,6 +69,26 @@ INCLUDE_ASM("asm/nonmatchings/st09", st09_02_move);
 
 INCLUDE_ASM("asm/nonmatchings/st09", st09_03_move);
 
-INCLUDE_ASM("asm/nonmatchings/st09", st09_04_move);
+typedef struct { f32 x, y, z; } V3f;
+extern V3f st09_s018_scl[];
+extern u8 model_work[];
+void st09_04_move(PLW *wk);
+void st09_04_move(PLW *wk) {
+#pragma divbyzerocheck on
+    s32 v;
+    s16 t;
+
+    wk->disp_flags = 0x11;
+    v = stg_get_initpos(M2C_FIELD(wk, u8 *, 0x21));
+    *(V3f *)((u8 *)wk + 0x48) = st09_s018_scl[v];
+    t = wk->timer + 1;
+    wk->timer = t;
+    if (t >= wk->unk_022 * 12) {
+        wk->timer = 0;
+    }
+    wk->unk_088 = wk->unk_023 + wk->timer / wk->unk_022;
+    wk->unk_02C = model_work;
+}
+#pragma divbyzerocheck off
 
 INCLUDE_ASM("asm/nonmatchings/st09", st09_05_move);
