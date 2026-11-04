@@ -1,3 +1,4 @@
+void demo_insert_disp(void);
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
@@ -122,7 +123,7 @@ void demo_play01(void) {
 }
 
 M2C_UNK Ranking_demo();
-M2C_UNK demo_insert_disp();
+void demo_insert_disp(void);
 void demo_rank();
 void demo_rank(void) {
     demo_insert_disp();
@@ -204,7 +205,7 @@ void demo_pal(void) {
     Sys->unk_000[2] = 0;
 }
 
-M2C_UNK patch_version_disp();
+void patch_version_disp(void);
 extern void (*demo_wait_jmp__145[])();
 void demo_wait();
 void demo_wait(void) {
@@ -291,7 +292,7 @@ void demo_spr_work_move(void) {
 
 }
 
-s32 GTrPrint(s32, s32, s32, const char *);
+s32 GTrPrint(s32, s32, s32, const char *, ...);
 extern char anon_183_003D27F0[];
 extern char anon_184_003D2810[];
 extern char anon_185_003D2840[];
@@ -312,12 +313,39 @@ void battle_type_disp(void) {
 
 INCLUDE_ASM("asm/nonmatchings/demo", GameEntrance);
 
-INCLUDE_ASM("asm/nonmatchings/demo", patch_version_disp);
+extern char anon_229_003D2880[];
+void patch_version_disp(void) {
+    if (Sys->unk_030 == 0x40) {
+        u8 v = Sys->unk_03B[0x21];
+        if (v != 0) {
+            GTrPrint(0x1EA, 0x3C, 9, anon_229_003D2880, (u8) v, (u8) Sys->unk_03B[0x22]);
+        }
+    } else {
+        u8 v = M2C_FIELD(Sys, u8 *, 0x1E4);
+        if (v != 0) {
+            GTrPrint(0x1EA, 0x6E, 9, anon_229_003D2880, (u8) v, (u8) M2C_FIELD(Sys, u8 *, 0x1E5));
+        }
+    }
+}
 
 void demo_credit_disp(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/demo", demo_insert_disp);
+extern char anon_245_003D2890[];
+void demo_insert_disp(void) {
+    dm_insert_timer -= 1;
+    if (dm_insert_timer == 0) {
+        dm_insert_flag = 1 - dm_insert_flag;
+        if (dm_insert_flag == 0) {
+            dm_insert_timer = 0xF;
+        } else {
+            dm_insert_timer = 0x14;
+        }
+    }
+    if (dm_insert_flag == 1) {
+        GTrPrint(0xC2, 0x160, 9, anon_245_003D2890);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/demo", play_demo_work_set);

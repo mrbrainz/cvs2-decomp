@@ -162,7 +162,33 @@ void pl_entry_mv02(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_entry_mv03);
 
-INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_over);
+extern u16 Psw[];
+s32 GTrPrint(s64, s8, M2C_UNK, const char *);
+extern char anon_552_003CC740[];
+void pl_over(PLW *wk);
+void pl_over(PLW *wk) {
+    struct { s8 p[0x4d0]; s16 v; } *fa_wk_4D0;
+    struct { s8 p[0x4d2]; s16 v; } *fa_wk_4D2;
+    s64 var_v0;
+
+    fa_wk_4D2 = (void *)wk;
+    fa_wk_4D0 = (void *)wk;
+    if (wk->unk_548 == 1) {
+        var_v0 = 0x1B4;
+    } else {
+        var_v0 = 0x4E;
+    }
+    GTrPrint((s16)var_v0, Sys->unk_03B[0xD8], 9, anon_552_003CC740);
+    fa_wk_4D0->v = (s16) (fa_wk_4D0->v - 1);
+    if ((fa_wk_4D0->v == 0) || (*(u16 *)((u8 *)Psw + ((wk->unk_548 & 1) * 0x14)) & 0x8000)) {
+        wk->unk_4B3[0x19] = 0;
+        wk->unk_4B3[0x1A] = 0;
+        fa_wk_4D0->v = 0;
+        fa_wk_4D2->v = 0;
+        to_game_init(wk);
+        Sys->unk_000[0x2C] -= wk->unk_4B3[0x25];
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", to_game_init);
 
