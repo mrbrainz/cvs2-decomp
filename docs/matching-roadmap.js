@@ -201,6 +201,43 @@
     "description": "Write try/hf/lui/transform.py: for each R138 candidate, collect constant-offset accesses to each global G in the draft (G[k], M2C_FIELD(G,T*,off), ((T*)G)[k]), emit a function-scope `extern struct { pad; T fOFF; ... } G;` and rewrite accesses to member form (address-cast forms like *(T*)&G.b[k] do NOT work, only real members). Rescore; batch-apply matches with try/hf/r133/batch.py and the full ninja gate; record with hand_matches.py.",
     "done_when": "Transform run over all R138 candidates; matches applied, byte-identical and coverage passed; non-matches recorded with the remaining diff class.",
     "note": "2026-11-03: try/hf/lui/transform.py (TU SYM FN...) + apply.py work: file-scope `extern T SYM[]` becomes `extern SYM_W SYM` (union { T a[]; anonymous struct per accessed offset/type }), SYM[ -> SYM.a[, fa_SYM_off->v -> SYM.fOFF_T, `x = (u8)(x + 1)` -> `x += 1`. Block-scope extern only works when the TU has no earlier declaration (rs_sel_main). Matched 5 (rs_sel_main, Set_DirectModemError, network_data_load, dcon_init, LoadBinReq). 2987 game INCLUDE_ASM. Left: dcon rules_and_regulation (11) / continue_connect (1: addiu v0,a0,1 ordering); groups with compile failures (multiple fa_ declaration forms, see try/hf/lui/groups.log); header symbols (player_work via PLW 0x540/0x542 fields: SerifuInit, continue_move, cont_player_id_return) need a PLW field split by the coordinator."
+   },
+   {
+    "id": "R141",
+    "order": 126,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "try/haiku_volume2.log",
+     "try/matching/queue.json",
+     "tools/tucmp.py",
+     "tools/match_repair.py",
+     "docs/parallel-matching.md"
+    ],
+    "title": "Haiku volume run: fix the 21 compile-blocked drafts",
+    "description": "2026-11-04 Haiku volume run (daemon-haiku-vol2, 460 targets, $1.84) left 21 queue tasks blocked with result `compile`. Step 1 (read only): run tools/tucmp.py on each draft, record the first compiler error, group by class and write counts into the note. Step 2: apply the known R136 fixes by class (stale arg0 to PLW *wk, extern u8 X[] to function decl, missing m2c.h or V3f typedef or prototype, wrong call argument count, second half of s64); scratch scripts try/hf/r133/fix1-4.py show the patterns. Step 3: for failures that remain, one Haiku retry per function with the compiler error text in the prompt (about $0.001 per call, cap $0.25 total; this spend is inside the approved Haiku run scope only if the user re-approves, so ask first). Step 4: park anything still failing with the error recorded. Claim the Matching row before touching src/. tucmp MATCH is provisional; only the full-ELF byte-identical build counts.",
+    "done_when": "Every one of the 21 either compiles and has a measured diff (or matched and was integrated through the gates), or is parked with its error recorded. Error-class counts written to the note. No game INCLUDE_ASM increase; ninja ends byte-identical and coverage --check passes."
+   },
+   {
+    "id": "R142",
+    "order": 127,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "try/ladder/haiku-vol/state.json",
+     "docs/matching-dashboard.md",
+     "tools/match_ladder.py",
+     "tools/match_dashboard_cvs2.py"
+    ],
+    "title": "Codex/model pass on the imported Haiku near-misses (try/ladder/haiku-vol)",
+    "description": "2026-11-04 the 378 submitted-not-MATCH Haiku drafts were imported as ladder state in try/ladder/haiku-vol/state.json (best draft path and CPU-repair score from each target's repair.json; t0 and t2 records only, no t4). Dashboard Runs > Auto-match > Targets: Retry with Codex now offers 6 targets at diff <= 4, 47 at <= 8, 73 at <= 12. Run the gated model stage on the closest first (start with diff <= 8, small call cap), then integrate any MATCH through the locked integrate command. Needs user approval for the model run and call cap before starting; plan-auth Codex reports no dollars so the call cap is the only limit. Free pass is not needed (t0-t3 already ran in the daemon). Imported scores are CPU-repair scores, not fresh compiles; the first model step recompiles. Undo import by deleting try/ladder/haiku-vol/.",
+    "done_when": "Gated model stage run on the diff <= 8 set with the approved call cap; every MATCH integrated through the locked gates (ninja byte-identical, coverage --check) or recorded as rejected; before/after game INCLUDE_ASM in the commit message; results noted here."
    }
   ],
   "completed_ids": [
