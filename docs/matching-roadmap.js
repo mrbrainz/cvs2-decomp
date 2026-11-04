@@ -241,6 +241,90 @@
     "title": "Dashboard UI: unified target pipeline grid and single Run/Integrate control",
     "description": "Update docs/matching-dashboard.html and docs/matching-dashboard.md to unify the Target Radar, Auto-match ladder grid, and Local Qwen panels into a single pipeline interface backed by /api/pipeline/* and matching.db: (1) one filterable Target Pipeline Grid displaying every queued function's t0 Draft -> t1 Twin -> t2 Auto-fix -> t3 Shuffle -> t4 Model -> t5 Re-fix -> Integration Gate progress regardless of which CLI tool or UI run produced it; (2) one unified Run Pipeline launcher supporting target selection (Near misses, Value ranked, One TU, Compile-blocked), stage selection (Free CPU pass t0-t3 vs CPU + Model t4-t5), and model backend selection (Local Qwen 14B, Antigravity/Gemini CLI, Claude CLI, Codex CLI) with spend confirmation; and (3) one Integrate Matches button for all candidate matches (best_diff == 0).",
     "done_when": "Offline and browser checks at 1280x768 and 375px verify the unified pipeline grid, single run launcher, spend confirmation modal, keyboard navigation, and polling focus/scroll stability; PlainLanguageTest and dashboard test suite pass; docs/matching-dashboard.md updated."
+   },
+   {
+    "id": "R148",
+    "order": 133,
+    "phase": "P10",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "R146"
+    ],
+    "row": "Live dashboard",
+    "read": [
+     "tools/match_dashboard_cvs2.py",
+     "tools/match_dashboard_contract.py",
+     "tools/match_dashboard_cvs2_contract.py",
+     "tools/match_dashboard_json.py",
+     "tools/match_progress.py",
+     "docs/matching-dashboard.contract.md"
+    ],
+    "title": "Tauri v2 workspace and native Rust read-only backend (rusqlite + Contract 1.0)",
+    "description": "Create a Tauri v2 desktop application workspace in tools/dashboard-tauri/ targeting macOS, Windows, and Linux with zero Node/bundler requirement (frontendDist serving docs/). Implement the native Rust read-only backend using rusqlite (reading try/matching/matching.db in WAL mode), native ELF STT_FUNC / config/cvs2.yaml / candidates.LIB progress and function-map inventory, docs/hand-matches.json reader, git INCLUDE_ASM pace history reader, and Portable Contract 1.0 (--project-json export reader and semantic validator). Expose all read endpoints (/api/status, /api/target, /api/v1/snapshot, /api/v1/targets, /api/pipeline/status, /api/backlog, /api/backlog/status, and /backlog/* static files) via Tauri IPC / custom URI protocol so docs/matching-dashboard.html and docs/backlogs.html run unmodified in both Tauri and standard browser HTTP mode. Add tools/dashboard-tauri/ to the Live dashboard ownership row in CONTEXT.md.",
+    "done_when": "cargo test in tools/dashboard-tauri/ verifies payload parity with match_dashboard_cvs2.py, match_progress.py, and match_dashboard_json.py across CVS2 snapshots, target details, function map, and the R45 second-project fixture."
+   },
+   {
+    "id": "R149",
+    "order": 134,
+    "phase": "P8",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "R147",
+     "R148"
+    ],
+    "row": "Live dashboard",
+    "read": [
+     "tools/match_dashboard_cvs2.py",
+     "tools/backlog.mjs",
+     "docs/backlog-workflow.md",
+     "docs/matching-dashboard.md"
+    ],
+    "title": "Tauri native Rust pipeline controller and backlog writer",
+    "description": "Implement the native Rust write and execution handlers in tools/dashboard-tauri/: (1) unified pipeline runner (/api/pipeline/plan, /api/pipeline/start, /api/pipeline/stop, /api/pipeline/integrate, /api/pipeline/seed) that enforces row-ownership and spend-confirmation checks in Rust, holds an OS file lock across runs/restarts, and spawns/stops bounded matching child process groups cross-platform (POSIX process groups on macOS/Linux, Job Objects / CREATE_NEW_PROCESS_GROUP on Windows); and (2) native Rust backlog board writer (/api/backlog, /api/backlog/sync, /api/backlog/publish) enforcing SHA-256 base hashes, schema validation, archive sync, and path-limited git commit + push.",
+    "done_when": "cargo test covers pipeline plan/start/stop/integrate/seed, spend-confirmation and ownership guards, cross-platform child process cleanup, and lossless backlog save/sync/publish parity with tools/backlog.mjs."
+   },
+   {
+    "id": "R150",
+    "order": 135,
+    "phase": "P10",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "R145"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/matching.py",
+     "tools/match_db.py",
+     "tools/match_daemon.py",
+     "tools/match_ladder.py",
+     "tools/scratch_runs.py"
+    ],
+    "title": "Cross-platform Windows and Linux compatibility for Python matching CLI tools",
+    "description": "Remove POSIX-only hard dependencies across tools/matching.py, tools/match_db.py, tools/match_daemon.py, tools/match_ladder.py, tools/match_ladder_integrate.py, and tools/scratch_runs.py so CLI matching commands invoked by the Tauri desktop app or terminal users work on Windows and Linux as well as macOS: replace unconditional top-level `import fcntl` with a cross-platform lock helper (fcntl.flock on POSIX, msvcrt.locking on Windows, while SQLite WAL handles DB locking natively), wrap os.killpg / start_new_session with Windows process-group equivalents, and normalize repo-relative path separators.",
+    "done_when": "No matching CLI module unconditionally imports fcntl or calls POSIX-only signal/process APIs without a Windows fallback; unit tests verify cross-platform lock, path, and process-group helpers."
+   },
+   {
+    "id": "R151",
+    "order": 136,
+    "phase": "P10",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "R149",
+     "R150"
+    ],
+    "row": "Live dashboard",
+    "read": [
+     "Matching Dashboard.command",
+     "docs/matching-dashboard.md",
+     "docs/matching-dashboard.html"
+    ],
+    "title": "Tauri desktop app packaging, single-instance lifecycle, and macOS/Windows/Linux build workflow",
+    "description": "Configure tauri-plugin-single-instance (reopening focuses the existing checkout window), window state persistence, app icons, and CLI flags (--project-json FILE for zero-Python standalone Contract 1.0 projects, --allow-local-run for CVS2 checkout runs) in tools/dashboard-tauri/. Update Matching Dashboard.command to launch the built macOS .app bundle when available (falling back to python3 tools/match_dashboard.py), add a GitHub Actions workflow (.github/workflows/dashboard-tauri.yml on workflow_dispatch and release tags) building macOS (.app/.dmg), Windows (.exe/.msi), and Linux (.AppImage/.deb) bundles, and update docs/matching-dashboard.md.",
+    "done_when": "Local macOS `cargo tauri build` produces a working Matching Dashboard.app verified on both the live CVS2 checkout and the standalone R47 project fixture without a Terminal window; CI workflow and docs/matching-dashboard.md pass validation."
    }
   ],
   "completed_ids": [
