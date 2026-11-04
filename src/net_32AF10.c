@@ -7,7 +7,7 @@ void tk_eff_dummy();
 void net_vs_room01_mv();
 void net_vs_room02_mv();
 void net_vs_room03_mv();
-void tk_eff_mv_0032B0B0();
+void tk_eff_mv_0032B0B0(void);
 extern s8 boad_set_ok;
 void net_vs_room_set(void);
 void net_vs_room_set(void) {
@@ -28,7 +28,29 @@ void net_vs_room_set(void) {
 
 INCLUDE_ASM("asm/nonmatchings/net_32AF10", nwSetEff_ChatExplain);
 
-INCLUDE_ASM("asm/nonmatchings/net_32AF10", tk_eff_mv_0032B0B0);
+typedef struct { f32 v[9]; } F9;
+void nfSetSize(f32);
+void nfDisp(f32, f32, f32, void *);
+extern s8 RoomInNo;
+extern u8 RoomInfo[];
+extern F9 anon_72_003B9E20;
+extern u8 anon_75_003DFE68[];
+extern u8 anon_76_003DFE70[];
+void tk_eff_mv_0032B0B0(void) {
+    char sp10[16];
+    F9 p;
+
+    p = anon_72_003B9E20;
+    nfSetSize(0.75f);
+    nfSetColor(0);
+    nfDisp(p.v[0], p.v[1], p.v[2], RoomInfo + (RoomInNo * 0x48) + 8);
+    nfSetColor(4);
+    sprintf(sp10, anon_75_003DFE68, *(u16 *)((u8 *)&RoomInfo[2] + (RoomInNo * 0x48)));
+    nfDisp(p.v[3], p.v[4], p.v[5], sp10);
+    nfSetColor(0);
+    nfDisp(p.v[6], p.v[7], p.v[8], anon_76_003DFE70);
+    nfSetSize(1.0f);
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_32AF10", net_vs_room01_mv);
 

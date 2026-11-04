@@ -69,6 +69,39 @@ INCLUDE_ASM("asm/nonmatchings/nfreload", nfDisp_Sprite);
 
 INCLUDE_ASM("asm/nonmatchings/nfreload", cpSetPaletteData);
 
-INCLUDE_ASM("asm/nonmatchings/nfreload", cpChangePaletteFromMemory);
+typedef struct { s32 id; s32 tag; } PalEnt;
+typedef struct { s32 w[20]; } Lk;
+extern u8 ColorRam[];
+M2C_UNK PaletteConvertRECtoNATIVE(void *, s32, void *);
+M2C_UNK cpConvertPaletteNative(void *, void *);
+M2C_UNK flLockPalette(s32, u32, void *, s32);
+M2C_UNK flReloadTexture(s32, void *);
+M2C_UNK flUnlockPalette(u32);
+extern u8 ColorRam1[];
+extern PalEnt PalWork[];
+extern s32 PalWorkPtr;
+void cpChangePaletteFromMemory(s32 arg0);
+void cpChangePaletteFromMemory(s32 arg0) {
+    Lk sp60;
+    s32 temp_a0;
+    s32 var_s0;
+    PalEnt *var_s1;
+    void *temp_s2;
+
+    var_s1 = PalWork;
+    temp_s2 = ColorRam1 + (arg0 << 5);
+    for (var_s0 = 0; var_s0 < PalWorkPtr; var_s1++, var_s0++) {
+        if (arg0 == var_s1->tag) {
+            temp_a0 = var_s1->id;
+            if (temp_a0 != -1) {
+                flLockPalette(0, (u32)(temp_a0 & 0xFFFF0000) >> 0x10, &sp60, 3);
+                cpConvertPaletteNative(ColorRam + (arg0 * 0x30) + 0x10, temp_s2);
+                PaletteConvertRECtoNATIVE(temp_s2, sp60.w[4], &sp60);
+                flUnlockPalette((u32)(var_s1->id & 0xFFFF0000) >> 0x10);
+                flReloadTexture(1, var_s1);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/nfreload", cpConvertPaletteNative);
