@@ -1410,7 +1410,38 @@ void pl15_spa2(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl15", pl15_spa3);
+void pl15_spa3(PLW *wk);
+void pl15_spa3(PLW *wk) {
+    PLW *temp_s0;
+    u8 temp_a0;
+    u8 temp_v1;
+
+    temp_s0 = wk->opp;
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+        return;
+    }
+    if (wk->unk_153 == 1) {
+        wk->step += 1;
+        temp_a0 = wk->unk_142;
+        switch (temp_a0) {
+        case 0:
+            break;
+        case 1:
+            temp_s0->unk_183 -= 1;
+            break;
+        case 2:
+            temp_v1 = temp_s0->unk_183;
+            if ((s32) temp_v1 < 2) {
+                temp_s0->unk_183 = 0;
+            } else {
+                temp_s0->unk_183 = temp_v1 - 2;
+            }
+            break;
+        }
+    }
+}
 
 extern void (*pl15_spb_tbl__890[])();
 void pl15_spb();
