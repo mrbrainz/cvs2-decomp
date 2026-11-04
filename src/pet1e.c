@@ -118,7 +118,28 @@ void pet1e_mv03(PLW *wk) {
     pet1e_mv03_jmp__168[wk->unk_006]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv03_00);
+M2C_UNK mv03_01(PLW *, void *);
+PLW *pshl1e_set(PLW *, M2C_UNK, M2C_UNK);
+extern struct { s32 f0; s32 f1; s32 f2; s32 f3; } mv03_00_rate_t[];
+void mv03_00(PLW *arg0, void *arg1);
+void mv03_00(PLW *arg0, void *arg1) {
+    arg0->unk_006 += 1;
+    arg0->dir = M2C_FIELD(arg1, s8 *, 0xA4);
+    pet1e_char_set(arg0, 9);
+    arg0->vel_x = mv03_00_rate_t[(*(&arg0->unk_025 + (0)))].f0;
+    arg0->acc_x = mv03_00_rate_t[(*(&arg0->unk_025 + (0)))].f1;
+    arg0->vel_y = mv03_00_rate_t[(*(&arg0->unk_025 + (0)))].f2;
+    arg0->acc_y = mv03_00_rate_t[(*(&arg0->unk_025 + (0)))].f3;
+    if (arg0->dir != 0) {
+        arg0->vel_x = -arg0->vel_x;
+        arg0->acc_x = -arg0->acc_x;
+    }
+    arg0->unk_021 = (*(&arg0->unk_025 + (0)));
+    arg0->link = pshl1e_set(arg0, 1, 0);
+    CpSnd_wk_vo_Req(arg0, 0x2A);
+    CpSnd_wk_vo_Req(arg0, 0x2B);
+    mv03_01(arg0, arg1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv03_01);
 

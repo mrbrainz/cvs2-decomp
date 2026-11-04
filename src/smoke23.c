@@ -47,4 +47,35 @@ void smoke23_int(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/smoke23", smoke23_mov);
+void smoke23_mov(PLW *wk);
+void smoke23_mov(PLW *wk) {
+    typedef struct {
+        f32 x;
+        f32 y;
+        f32 z;
+    } Smoke23Vec3;
+
+    PLW *temp_s0;
+    s8 temp_a1;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    if (wk->unk_001 != temp_s0->unk_001) {
+        Push_work(wk);
+        return;
+    }
+    wk->dir = temp_s0->dir;
+    *(Smoke23Vec3 *)((u8 *)wk + 0x3C) =
+        *(Smoke23Vec3 *)((u8 *)temp_s0 + 0x3C);
+    ef_char_move(wk);
+    temp_a1 = wk->unk_005;
+    if (temp_a1 == 0) {
+        if ((temp_s0->frame->eff_no != 4) && ((s8) wk->frm_flags < 0)) {
+            wk->unk_005 = temp_a1 + 1;
+            temp_v1 = temp_s0->cd->anim;
+            ef_char_set(wk, &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)], 6);
+        }
+    } else if ((s8) wk->frm_flags < 0) {
+        Push_work(wk);
+    }
+}

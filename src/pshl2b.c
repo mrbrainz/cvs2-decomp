@@ -60,7 +60,44 @@ void pshl2b_00_die(PLW *wk) {
     pshl2b_00_die_tbl__85[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2b", pshl2b_00_die0);
+void pshl2b_00_die0(PLW *wk);
+void pshl2b_00_die0(PLW *wk) {
+    PLW *temp_a3;
+    PLW *temp_t0;
+    u8 *temp_a0;
+    u8 *temp_a1;
+
+    temp_a3 = wk->owner;
+    temp_t0 = temp_a3->opp;
+    wk->unk_005 += 1;
+    if (wk->unk_14F[2] != 0) {
+        temp_t0->unk_1D6 -= 1;
+        if (temp_t0->shell == wk) {
+            temp_t0->shell = 0;
+        }
+    } else {
+        temp_a3->unk_1D6 -= 1;
+        temp_a3->shell = 0;
+    }
+    temp_a0 = temp_a3->cd->anim;
+    temp_a1 = &temp_a0[M2C_FIELD(temp_a0, s32 *, 8)];
+    (*(&wk->unk_025 + (1))) = 4;
+    (*(&wk->unk_025 + (2))) = 1;
+    if (wk->unk_153 == 1) {
+        wk->unk_04C = 1.2f;
+        if (wk->unk_14F[2] != 0) {
+            wk->pos_x = temp_a3->pos_x;
+        } else {
+            wk->pos_x = temp_t0->pos_x;
+        }
+        shell_char_set(wk, temp_a1, 3);
+        if (wk->unk_022 == 0) {
+            CpSnd_wk_vo_Req(wk, 0x2A);
+        }
+    } else {
+        shell_char_set(wk, temp_a1, 4);
+    }
+}
 
 M2C_UNK shell_char_move();
 void pshl2b_00_die1();
