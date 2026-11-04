@@ -74,10 +74,6 @@ INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", draw_work_model_atrb);
 
 INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cptrans_player);
 
-INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cptrans_bdogef);
-
-INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cptrans_sub);
-
 typedef struct { f32 x, y, z, w; } V4;
 typedef struct { f32 m[16]; } M16;
 void flmatInit(M16 *);
@@ -85,6 +81,35 @@ void flvecrRotTransPers(V4 *, V4 *);
 s32 fptosi(f32);
 extern f32 sys_obj_prio[];
 void cptrans_pos_calc(PLW *arg0, s32 arg1, s32 arg2, V4 *arg3);
+
+void cptrans_sub(void *, s32, void *, void *);
+void cptrans_bdogef(PLW *wk);
+void cptrans_bdogef(PLW *wk) {
+    V4 sp20;
+    V4 sp30;
+    f32 *temp_v1;
+
+    if ((wk->unk_002 != 0) && (M2C_FIELD(wk, s16 *, 0xB4) != -1)) {
+        cptrans_pos_calc(wk, M2C_FIELD(wk, s16 *, 0x3E), M2C_FIELD(wk, s16 *, 0x42), &sp20);
+        if (M2C_FIELD(wk, u8 *, 0x8E) == 0) {
+            sp30.x = 2.0f * wk->unk_048;
+            sp30.y = 2.0f * wk->unk_04C;
+        } else {
+            sp30.x = wk->unk_048;
+            sp30.y = 2.0f * wk->unk_04C;
+        }
+        sp30.z = 1.0f;
+        cpSetTrnslMode(M2C_FIELD(wk, s8 *, 0x26), M2C_FIELD(wk, s8 *, 0x27));
+        cptrans_sub(wk, M2C_FIELD(wk, s8 *, 0x8C), &sp20, &sp30);
+        cpSetTrnslMode(4, 5);
+        M2C_FIELD(Sys, s32 *, 0x28) = (s32) (M2C_FIELD(Sys, s32 *, 0x28) + 1);
+        temp_v1 = &sys_obj_prio[wk->unk_024];
+        *temp_v1 += -0.00390625f;
+    }
+}
+
+INCLUDE_ASM("asm/nonmatchings/draw_13D3E0", cptrans_sub);
+
 void cptrans_pos_calc(PLW *arg0, s32 arg1, s32 arg2, V4 *arg3) {
     M16 m;
     V4 out;

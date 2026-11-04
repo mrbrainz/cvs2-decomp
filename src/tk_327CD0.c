@@ -26,7 +26,36 @@ void nwErase_ProgressBar(void) {
     progress_bar_ptr = 255.0f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_327CD0", tk_bar_mv);
+s32 fptoui(f32);
+void han2zen(char *, char *);
+void nfSetScale(f32, f32);
+void nfDisp(f32, f32, f32, void *);
+extern u8 anon_89_003DFCF8[];
+extern u8 anon_90_003DFD00[];
+extern f32 bar_str_pos[];
+void tk_bar_mv(PLW *wk);
+void tk_bar_mv(PLW *wk) {
+    char sp20[32];
+    char sp40[32];
+    f32 *temp_s0;
+    f32 temp_f1;
+
+    temp_s0 = M2C_FIELD(wk, f32 **, 0x14);
+    temp_f1 = *temp_s0;
+    if (!(temp_f1 < 200.0f)) {
+        tk_eff_release();
+        return;
+    }
+    if (M2C_FIELD(wk, s8 *, 0x20) != 0) {
+        wk->unk_048 = temp_f1 / 100.0f;
+        nfSetColor(0);
+        nfSetScale(1.0f, 1.0f);
+        sprintf(sp40, anon_89_003DFCF8, fptoui(*temp_s0) & 0xFF);
+        han2zen(sp40, sp20);
+        nfDisp(bar_str_pos[4], bar_str_pos[5], 2.0f, sp20);
+        nfDisp(bar_str_pos[6], bar_str_pos[7], 2.0f, anon_90_003DFD00);
+    }
+}
 
 void tk_eff_dummy();
 void tk_eff_moji();
