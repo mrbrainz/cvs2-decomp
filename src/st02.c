@@ -32,7 +32,39 @@ void st02_01_move(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/st02", st02_02_move);
 
-INCLUDE_ASM("asm/nonmatchings/st02", st02_03_move);
+extern s8 st02_car;
+extern u8 model_work[];
+void st02_03_move(PLW *wk);
+void st02_03_move(PLW *wk) {
+#pragma divbyzerocheck on
+    s16 t;
+
+    switch (wk->unk_004) {
+    case 0:
+        wk->unk_004 += 1;
+        wk->disp_flags |= 0xA;
+    case 1:
+        if (st02_car != 0) {
+            wk->unk_004 += 1;
+            wk->unk_021 = 0;
+        }
+        break;
+    case 2:
+        t = wk->timer + 1;
+        wk->timer = t;
+        if (t >= wk->unk_022 * 3) {
+            wk->timer = 0;
+            M2C_FIELD(wk, u8 *, 0x21) += 1;
+            if (M2C_FIELD(wk, u8 *, 0x21) >= 6) {
+                wk->unk_004 = 1;
+            }
+        }
+        wk->unk_088 = wk->unk_023 + wk->timer / wk->unk_022;
+        wk->unk_02C = model_work;
+        break;
+    }
+}
+#pragma divbyzerocheck off
 
 INCLUDE_ASM("asm/nonmatchings/st02", st02_04_pull_sub);
 

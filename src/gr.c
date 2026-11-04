@@ -176,9 +176,18 @@ void replay_work_move(void *arg0) {
     replay_work_move_jp__501[M2C_FIELD(arg0, s8 *, 0x20)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/gr", gr_dead_check);
+extern s8 gr_kill_w;
+static s32 gr_dead_check(s32 a0);
+static s32 gr_dead_check(s32 a0) {
+    if (gr_kill_w != 0) {
+        ((PLW *)a0)->unk_004 = 0x63;
+        ((PLW *)a0)->unk_002 = 0;
+        return 1;
+    }
+    return 0;
+}
 
-void gr_dead_check(s32);
+
 void gr_move0000();
 void gr_move0000(s32 a0, s32 a1) {
     struct { s8 p[0x2]; s8 v; } *fa_a0_2;
@@ -204,7 +213,39 @@ void gr_move0000(s32 a0, s32 a1) {
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_move0001);
 
-INCLUDE_ASM("asm/nonmatchings/gr", gr_move0002);
+extern s8 gr_panel_num;
+extern s8 gr_data_ptr;
+extern u8 ReplayInfo[];
+extern s8 order_tbl[4];
+void gr_move0002(PLW *wk);
+void gr_move0002(PLW *wk) {
+#pragma divbyzerocheck on
+    s8 *p;
+    s8 st;
+
+    p = (s8 *)wk + 0xA0;
+    st = wk->unk_004;
+    switch (st) {
+    case 0:
+        wk->unk_004 = st + 1;
+        wk->unk_002 = 1;
+        break;
+    case 1:
+        if (gr_dead_check((s32)wk) == 0) {
+            p[2] = p[1];
+            if (gr_panel_num > 3) {
+                p[1] = (gr_data_ptr + M2C_FIELD(wk, u8 *, 0x21)) % gr_panel_num;
+            } else {
+                p[1] = gr_data_ptr + wk->unk_021;
+            }
+            p[0] = order_tbl[ReplayInfo[9 + p[1] * 0x14]];
+        }
+        break;
+    case 0x63:
+        break;
+    }
+}
+#pragma divbyzerocheck off
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_move0003);
 
