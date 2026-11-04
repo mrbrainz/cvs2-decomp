@@ -377,7 +377,28 @@ void pls1b_move4(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_int4);
+void pls1b_int4(PLW *wk);
+void pls1b_int4(PLW *wk) {
+#pragma divbyzerocheck on
+    PLW *own;
+    s32 v;
+
+    own = wk->owner;
+    pls1b_int(wk);
+    wk->timer2 = 0x14;
+    if (own->dir != 0) {
+        v = ((M2C_FIELD(own, s32 *, 0x3C) - 0x130000 - M2C_FIELD(wk, s32 *, 0x3C)) / wk->timer2) << 16;
+    } else {
+        v = ((M2C_FIELD(own, s32 *, 0x3C) + 0x130000 - M2C_FIELD(wk, s32 *, 0x3C)) / wk->timer2) << 16;
+    }
+    wk->vel_x = v;
+    wk->acc_x = 0;
+    wk->vel_y = ((M2C_FIELD(own, s32 *, 0x40) + 0x860000 - M2C_FIELD(wk, s32 *, 0x40)) / wk->timer2) << 16;
+    wk->acc_y = 0;
+    M2C_FIELD(wk, s8 *, 0x26) = 4;
+    M2C_FIELD(wk, s8 *, 0x27) = 5;
+}
+#pragma divbyzerocheck off
 
 void pls1b_mov4();
 void pls1b_mov4(PLW *wk) {

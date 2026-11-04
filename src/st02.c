@@ -143,7 +143,47 @@ void st02_08_move(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st02", st02_09_move);
+void st02_09_move(PLW *wk);
+void st02_09_move(PLW *wk) {
+#pragma divbyzerocheck on
+    s16 t;
+
+    switch (wk->unk_004) {
+    case 0:
+        wk->unk_004 += 1;
+        wk->disp_flags |= 0xA;
+        wk->timer = 0;
+    case 1:
+        if (st02_car != 0) {
+            wk->unk_004 += 1;
+            wk->unk_021 = 0;
+        } else {
+            t = wk->timer + 1;
+            wk->timer = t;
+            if (t >= wk->unk_022 * 3) {
+                wk->timer = 0;
+            }
+            wk->unk_088 = 0x18 + wk->timer / wk->unk_022;
+            wk->unk_02C = model_work;
+        }
+        break;
+    case 2:
+        t = wk->timer + 1;
+        wk->timer = t;
+        if (t >= wk->unk_022 * 3) {
+            wk->timer = 0;
+            M2C_FIELD(wk, u8 *, 0x21) += 1;
+            if (M2C_FIELD(wk, u8 *, 0x21) >= 6) {
+                wk->unk_004 = 1;
+            }
+        } else {
+            wk->unk_088 = 0xA + wk->timer / wk->unk_022;
+            wk->unk_02C = model_work;
+        }
+        break;
+    }
+}
+#pragma divbyzerocheck off
 
 INCLUDE_ASM("asm/nonmatchings/st02", st02_10_move);
 
