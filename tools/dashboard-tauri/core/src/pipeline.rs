@@ -288,7 +288,7 @@ pub fn pipeline_status(root: &std::path::Path, store: &Store, live: Option<Live>
         "pending": pending, "pending_all": pending_all, "needs_fix": needs_fix, "integrating": false, "integration_result": null,
         "ladder_error": null, "stale_code": [],
         "qwen": {"active": false, "stopping": false, "result": null, "summary": null, "history": history,
-                 "launch_error": db::meta_get(store, "pipeline_last_error").filter(|s| !s.is_empty()), "seed_reason": NOT_AVAILABLE},
+                 "launch_error": db::meta_get(store, "pipeline_last_error").filter(|s| !s.is_empty())},
         "runs": runs,
     })
 }

@@ -221,6 +221,5 @@ portable contract. They do not add lifecycle fields or operations to contract 1.
 The generic JSON adapter exposes no local-run routes. Default matching behavior
 remains read-only; see the dashboard guide for the loopback/session-token controls.
 
-The CVS2-only seed action `/api/local-run/seed` shares the opt-in matching-control
-guards. It adds fresh game targets to the local queue without model calls; it
-is not a portable contract operation.
+The CVS2 seed action (`/api/local-run/seed`, `/api/pipeline/seed`) was removed in R160:
+the game catalog is indexed into matching.db automatically.

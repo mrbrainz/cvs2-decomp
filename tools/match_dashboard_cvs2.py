@@ -446,8 +446,7 @@ def ladder_retry_pool(root, max_diff):
     return [t for _, t in pool]
 
 
-RANK_EXHAUSTED = ('Every seeded Value ranked function has been tried or parked. '
-                  'Click Seed game targets to add fresh ones.')
+RANK_EXHAUSTED = 'Every Value ranked function has been tried or parked.'
 
 
 def parked_targets(root):
@@ -482,7 +481,15 @@ class Cvs2Adapter:
         self.local_log = None
         self.local_manifest = None
         self.store = self.root / 'try/matching'
+        self.index_catalog()
         self.restore_pipeline()
+
+    def index_catalog(self):
+        """R160: queue every game-code function as unworked in matching.db (free when unchanged); best effort."""
+        try:
+            run(self.root, 'python3', 'tools/matching.py', 'index-catalog', timeout=120)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
 
     def restore_pipeline(self):
         """R146: the latest Qwen run comes from the matching.db runs table; a live PID is re-adopted."""
@@ -544,11 +551,7 @@ class Cvs2Adapter:
             row = self.local_row_owner()
             if row and row != self.local_row_authority:
                 reason = 'Matching / automatch is claimed by ' + row
-            seed_reason = ('Restart dashboard with --allow-local-run to enable seeding.' if not self.local_enabled
-                           else 'Wait for the local run to finish before seeding.' if active or self.local_cleaning
-                           else 'Matching / automatch is claimed by ' + row if row and row != self.local_row_authority
-                           else None)
-            return dict(seed_reason=seed_reason, enabled=self.local_enabled, token=self.local_token if self.local_enabled else None,
+            return dict(enabled=self.local_enabled, token=self.local_token if self.local_enabled else None,
                         active=active or self.local_cleaning, stopping=active and self.local_stopping, reason=reason,
                         exit_code=self.local_child.poll() if self.local_child else None,
                         result=self.local_run_result() if not active else None,
@@ -696,37 +699,6 @@ class Cvs2Adapter:
         if not targets:
             raise ValueError('No claimable game targets in this set. Blocked, unseeded and active targets are excluded.')
         return targets
-
-    def local_run_seed(self, body):
-        with self.local_lock:
-            lock = None
-            try:
-                data = json.loads(body)
-                if not isinstance(data, dict):
-                    raise ValueError('Expected a JSON object.')
-                if not self.local_enabled or not secrets.compare_digest(str(data.get('token', '')), self.local_token):
-                    return 403, dict(error='Local-run token required.')
-                count = data.get('count')
-                if type(count) is not int or not 1 <= count <= 100:
-                    raise ValueError('Seed count must be 1–100.')
-                state = self.local_run_status()
-                if state.get('seed_reason') or state['active']:
-                    return 409, dict(error=state.get('seed_reason') or 'A local run is active.')
-                lock = self.local_file_lock()
-                code, output = run(self.root, 'python3', 'tools/matching.py', 'seed',
-                                   '--fresh-game', '--limit', str(count), timeout=120,
-                                   env=dict(os.environ, MATCH_ROW_OWNER=self.local_row_authority or ''))
-                if code:
-                    return 400, dict(error='Could not seed game targets: ' + redact(output)[-500:])
-                result = json.loads(output)
-                return 200, dict(seeded=result['seeded'], message=(
-                    f"Seeded {result['seeded']} fresh game-code target(s). Value ranked is selected; click Run free pass for Auto-match or Run local Qwen when ready."
-                    if result['seeded'] else 'No fresh game-code targets remain in the ranked set.'))
-            except (ValueError, OSError, TypeError, KeyError, subprocess.TimeoutExpired) as error:
-                return 400, dict(error=redact(str(error))[:500])
-            finally:
-                if lock:
-                    lock.close()
 
     def local_run_start(self, body):
         file_lock = None
@@ -1102,16 +1074,10 @@ class Cvs2Adapter:
             return 400, dict(error=redact(str(error))[:500])
 
     def ladder_round(self, round_, calls):
-        """Start one loop round; when Value ranked is used up, seed fresh targets once and retry."""
+        """Start one loop round (R160: every game function is already indexed in matching.db, so no seeding)."""
         body = json.dumps(dict(round_, codex_calls=min(round_.get('codex_calls', 20), calls))).encode()
         code, res = self.ladder_start(body)
-        if code == 200 or res.get('error') != RANK_EXHAUSTED:
-            return code, res, 0
-        code, seeded = self.local_run_seed(json.dumps(dict(token=round_.get('token'), count=round_.get('count', 10))).encode())
-        if code != 200 or not seeded.get('seeded'):
-            return 400, dict(error=seeded.get('error') or seeded.get('message') or 'No fresh game-code targets remain.'), 0
-        code, res = self.ladder_start(body)
-        return code, res, seeded['seeded']
+        return code, res, 0
 
     def ladder_round_calls(self):
         import match_ladder
@@ -1250,7 +1216,7 @@ class Cvs2Adapter:
             integrating=ladder['integrating'], integration_result=ladder['integration_result'],
             ladder_error=ladder['ladder_error'], stale_code=ladder['stale_code'],
             qwen=dict(active=qwen_active, stopping=qwen.get('stopping'), result=qwen.get('result'), summary=qwen.get('summary'),
-                      history=qwen.get('history'), launch_error=qwen.get('launch_error'), seed_reason=qwen.get('seed_reason')),
+                      history=qwen.get('history'), launch_error=qwen.get('launch_error')),
             runs=[dict(run_id=r['run_id'], purpose=r['purpose'], status=r['status'], started_at=r['started_at'],
                        finished_at=r['finished_at']) for r in match_db.runs_list(self.store, limit=10)
                   if str(r['purpose']).startswith('pipeline')])
@@ -1349,9 +1315,6 @@ class Cvs2Adapter:
 
     def pipeline_integrate(self, body):
         return self.ladder_integrate(body)
-
-    def pipeline_seed(self, body):
-        return self.local_run_seed(body)
 
     def status_query(self, query):
         """Validated snapshot arguments from a parsed query string, or None (HTTP 400)."""

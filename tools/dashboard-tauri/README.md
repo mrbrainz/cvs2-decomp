@@ -58,7 +58,7 @@ contract validator (valid and mutated documents, strict JSON, R45 second-project
   off on both sides). Computed natively: `rows` (incl. `source` from git show/log), `tiers`, `report`, `settings`, `runs`, `pending`,
   `pending_all`, `needs_fix` (match_ladder_integrate.candidates: INCLUDE_ASM check, LIB/SDK skip, sha1 draft fingerprint), `ladder_error`,
   qwen `history`. Live-process fields (`enabled`, `token`, `active`, `mode`, `reason`, `loop`, `integrating`, `integration_result`,
-  `qwen.active|stopping|seed_reason`) come from the controller. `qwen.summary` / `qwen.result` of a known run come from
+  `qwen.active|stopping`) come from the controller. `qwen.summary` / `qwen.result` of a known run come from
   `helpers/control_helper.py qwen-summary` (match_local.funnel; cached 5 s; UNVERIFIED in the parity tests: no fixture has a run manifest).
   `stale_code` is always `[]`: the native server loads no tools/ modules, the helper reloads them on every call.
 - Error bodies for 400/404 are empty (Python sends an HTML error page); strict-JSON error text after

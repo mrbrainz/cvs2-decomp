@@ -1,4 +1,4 @@
-//! Native run control (R149): pipeline plan / start / stop / integrate / seed, in Rust.
+//! Native run control (R149): pipeline plan / start / stop / integrate, in Rust.
 //!
 //! Rust owns everything that makes a run safe: the per-process token, the spend confirmation, the
 //! Matching-row ownership check, the OS file lock that outlives this process, child process groups,
@@ -17,7 +17,6 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 pub const NEEDS_TOKEN: &str = "Local-run token required.";
-const RANK_EXHAUSTED: &str = "Every seeded Value ranked function has been tried or parked. Click Seed game targets to add fresh ones.";
 const PROVIDERS: [&str; 3] = ["codex", "claude", "gemini"];
 
 type Reply = (u16, Value);
@@ -408,8 +407,17 @@ impl Controller {
         c
     }
 
+    /// R160: queue every game-code function as unworked in matching.db (free when nothing changed); best effort, off the UI path.
+    fn index_catalog(&self) {
+        let root = self.root.clone();
+        std::thread::spawn(move || {
+            let _ = run_capture(&root, &["python3", "tools/matching.py", "index-catalog"], &[], Duration::from_secs(120));
+        });
+    }
+
     /// R146: a live pipeline-qwen daemon from an earlier dashboard is re-adopted (its PID must still name its manifest).
     pub fn restore(self: &Arc<Self>) {
+        self.index_catalog();
         let store = db::Store::new(&self.root);
         let Some(row) = db::runs_list(&store, Some("pipeline-qwen"), 1).ok().and_then(|r| r.into_iter().next()) else { return };
         let settings = row.get("settings").cloned().unwrap_or(json!({}));
@@ -501,16 +509,6 @@ impl Controller {
         reason
     }
 
-    fn seed_reason(&self, st: &State) -> Option<String> {
-        if !self.enabled {
-            Some("Restart dashboard with --allow-local-run to enable seeding.".into())
-        } else if Self::qwen_active_locked(st) {
-            Some("Wait for the local run to finish before seeding.".into())
-        } else {
-            self.foreign_row().map(|r| format!("Matching / automatch is claimed by {r}"))
-        }
-    }
-
     /// `ladder_status` reason.
     fn ladder_reason(&self, st: &State) -> Option<String> {
         if !self.enabled {
@@ -578,7 +576,6 @@ impl Controller {
         let q = &mut base["qwen"];
         q["active"] = json!(qwen_active);
         q["stopping"] = json!(st.qwen.as_ref().map_or(false, Proc::running) && st.qwen_stopping);
-        q["seed_reason"] = self.seed_reason(&st).map_or(Value::Null, |r| json!(r));
         // the funnel of a known local run (manifest + attempts) is computed by match_local; asked at most every 5 s
         if let Some(m) = st.qwen_manifest.clone() {
             let run_id = st.qwen_run_id.clone().unwrap_or_default();
@@ -753,39 +750,6 @@ impl Controller {
         }
     }
 
-    pub fn pipeline_seed(&self, body: &[u8]) -> Reply {
-        let data = match Self::object(body) {
-            Ok(d) => d,
-            Err(e) => return err(400, redact(&e)),
-        };
-        if !self.token_ok(&data) {
-            return err(403, NEEDS_TOKEN);
-        }
-        let Some(count) = data.get("count").filter(|v| is_int(v)).and_then(Value::as_i64).filter(|n| (1..=100).contains(n)) else { return err(400, "Seed count must be 1–100.") };
-        let st = self.st.lock().unwrap();
-        if let Some(r) = self.seed_reason(&st) {
-            return err(409, r);
-        }
-        if Self::qwen_active_locked(&st) {
-            return err(409, "A local run is active.");
-        }
-        let _lock = match file_lock(&self.store) {
-            Ok(l) => l,
-            Err(e) => return err(400, e),
-        };
-        let owner = self.row_authority.clone().unwrap_or_default();
-        let Some((code, out)) = run_capture(&self.root, &["python3", "tools/matching.py", "seed", "--fresh-game", "--limit", &count.to_string()], &[("MATCH_ROW_OWNER", owner)], Duration::from_secs(120)) else {
-            return err(400, "Command timed out.");
-        };
-        if code != 0 {
-            return err(400, format!("Could not seed game targets: {}", tail(&redact(&out), 500)));
-        }
-        match serde_json::from_str::<Value>(&out).ok().and_then(|v| v["seeded"].as_i64()) {
-            Some(n) => (200, json!({ "seeded": n, "message": if n > 0 { format!("Seeded {n} fresh game-code target(s). Value ranked is selected; click Run free pass for Auto-match or Run local Qwen when ready.") } else { "No fresh game-code targets remain in the ranked set.".to_string() } })),
-            None => err(400, "seed produced no result"),
-        }
-    }
-
     // --------------------------------------------------------- ladder
 
     fn ladder_start(&self, data: &Value) -> Reply {
@@ -891,22 +855,13 @@ impl Controller {
         }
     }
 
+    /// R160: every game function is already indexed in matching.db, so a round just starts (no seeding).
     fn round_start(&self, round: &Value, calls: i64) -> (u16, Value, i64) {
         let mut r = round.clone();
         let per = round.get("codex_calls").and_then(Value::as_i64).unwrap_or(20).min(calls);
         r["codex_calls"] = json!(per);
         let (code, res) = self.ladder_start(&r);
-        if code == 200 || res["error"] != RANK_EXHAUSTED {
-            return (code, res, 0);
-        }
-        let seed = json!({ "token": round.get("token").cloned().unwrap_or(Value::Null), "count": round.get("count").cloned().unwrap_or(json!(10)) });
-        let (c, s) = self.pipeline_seed(seed.to_string().as_bytes());
-        if c != 200 || s["seeded"].as_i64().unwrap_or(0) == 0 {
-            let e = s["error"].as_str().or(s["message"].as_str()).unwrap_or("No fresh game-code targets remain.").to_string();
-            return (400, json!({ "error": e }), 0);
-        }
-        let (code, res) = self.ladder_start(&r);
-        (code, res, s["seeded"].as_i64().unwrap_or(0))
+        (code, res, 0)
     }
 
     fn loop_start(self: &Arc<Self>, data: &Value) -> Reply {

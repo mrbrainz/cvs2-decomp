@@ -91,7 +91,7 @@ pub fn handle_request(mode: &Mode, method: &str, target: &str, content_type: Opt
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
     if method == "POST" {
         const LEGACY: [&str; 7] = ["/api/local-run/start", "/api/local-run/stop", "/api/local-run/seed", "/api/local-run/plan", "/api/ladder/start", "/api/ladder/stop", "/api/ladder/loop"];
-        const KNOWN: [&str; 9] = ["/api/backlog", "/api/backlog/sync", "/api/backlog/publish", "/api/pipeline/plan", "/api/pipeline/start", "/api/pipeline/stop", "/api/pipeline/integrate", "/api/pipeline/seed", "/api/ladder/integrate"];
+        const KNOWN: [&str; 8] = ["/api/backlog", "/api/backlog/sync", "/api/backlog/publish", "/api/pipeline/plan", "/api/pipeline/start", "/api/pipeline/stop", "/api/pipeline/integrate", "/api/ladder/integrate"];
         let Mode::Cvs2(root) = mode else { return Response::empty(501) };
         if LEGACY.contains(&path) || path == "/api/ladder/integrate" {
             return legacy();
@@ -114,8 +114,7 @@ pub fn handle_request(mode: &Mode, method: &str, target: &str, content_type: Opt
                     "/api/pipeline/plan" => c.pipeline_plan(body),
                     "/api/pipeline/start" => c.pipeline_start(body),
                     "/api/pipeline/stop" => c.pipeline_stop(body),
-                    "/api/pipeline/integrate" => c.pipeline_integrate(body),
-                    _ => c.pipeline_seed(body),
+                    _ => c.pipeline_integrate(body),
                 }
             }
         };

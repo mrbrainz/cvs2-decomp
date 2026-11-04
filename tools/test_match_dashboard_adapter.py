@@ -310,26 +310,20 @@ class LocalRunTest(unittest.TestCase):
             status = adapter.ladder_status()
             self.assertEqual(status['ladder_error'], 'match_daemon.BackendError: gemini CLI not found on PATH')
 
-    def test_ladder_loop_round_seeds_when_value_ranked_is_used_up(self):
+    def test_ladder_loop_round_never_seeds(self):
+        """R160: every game function is already indexed, so a round just starts (an exhausted rank is reported as is)."""
         from unittest.mock import patch
         from match_dashboard_cvs2 import Cvs2Adapter, RANK_EXHAUSTED
         with tempfile.TemporaryDirectory() as tmp:
             adapter = Cvs2Adapter(Path(tmp))
             round_ = dict(token='t', set='rank', count=5, codex_calls=20)
             started = (200, dict(targets=['a/b']))
-            with patch.object(adapter, 'ladder_start', side_effect=[(400, dict(error=RANK_EXHAUSTED)), started]) as start, \
-                 patch.object(adapter, 'local_run_seed', return_value=(200, dict(seeded=5))) as seed:
-                self.assertEqual(adapter.ladder_round(round_, 8), (200, started[1], 5))
-            self.assertEqual(json.loads(seed.call_args.args[0]), dict(token='t', count=5))
+            with patch.object(adapter, 'ladder_start', return_value=started) as start:
+                self.assertEqual(adapter.ladder_round(round_, 8), (200, started[1], 0))
             self.assertEqual(json.loads(start.call_args.args[0])['codex_calls'], 8)
-            with patch.object(adapter, 'ladder_start', return_value=(400, dict(error=RANK_EXHAUSTED))), \
-                 patch.object(adapter, 'local_run_seed', return_value=(200, dict(seeded=0, message='No fresh game-code targets remain in the ranked set.'))):
-                code, res, seeded = adapter.ladder_round(round_, 8)
-            self.assertEqual((code, seeded, res['error']), (400, 0, 'No fresh game-code targets remain in the ranked set.'))
-            with patch.object(adapter, 'ladder_start', return_value=(400, dict(error='other'))), \
-                 patch.object(adapter, 'local_run_seed') as seed:
-                self.assertEqual(adapter.ladder_round(round_, 8)[0], 400)
-                seed.assert_not_called()
+            with patch.object(adapter, 'ladder_start', return_value=(400, dict(error=RANK_EXHAUSTED))):
+                self.assertEqual(adapter.ladder_round(round_, 8), (400, dict(error=RANK_EXHAUSTED), 0))
+            self.assertFalse(hasattr(adapter, 'local_run_seed'))
 
     def test_ladder_retry_set_picks_tried_misses_without_codex(self):
         """Retry with Codex: closest first, within the gate, still asm, never sent to Codex;
@@ -509,7 +503,7 @@ class LocalRunTest(unittest.TestCase):
                 for headers in ({'Content-Type': 'application/json'},
                                 {'Content-Type': 'application/json', 'Origin': 'https://foreign.invalid'},
                                 {'Content-Type': 'application/json', 'Origin': base}):
-                    for route in ('start', 'seed', 'plan'):
+                    for route in ('start', 'plan'):
                         with self.assertRaises(HTTPError) as error:
                             urlopen(Request(base + '/api/local-run/' + route, data=b'{}', headers=headers))
                         self.assertEqual(error.exception.code, 403)
@@ -615,8 +609,7 @@ const idle=extra=>({enabled:true,token:'t',active:false,mode:null,reason:null,ti
   pending_all:0,needs_fix:[],qwen:{active:false,result:'Last run: OLD TARGET',history:[],summary:null},...extra});
 let tick,fail=false,current=idle();
 global.setInterval=fn=>{tick=fn;};
-global.fetch=async(url,options)=>url.endsWith('/seed')?{ok:true,json:async()=>({seeded:3,message:'Seeded 3 fresh game targets.'})}
-  :url.endsWith('/plan')?{ok:true,json:async()=>({plan:{targets:['a/b'],tiers:'0-3'}})}
+global.fetch=async(url,options)=>url.endsWith('/plan')?{ok:true,json:async()=>({plan:{targets:['a/b'],tiers:'0-3'}})}
   :options?{ok:!fail,json:async()=>fail?{error:'No claimable targets'}:{targets:['a/b']}}:{ok:true,json:async()=>current};
 """ + script + r"""
 (async()=>{
@@ -630,10 +623,6 @@ assert.match(node('ladderreason').textContent,/Started|running/);
 await tick();assert.match(node('ladderreason').textContent,/running/);
 current=idle({qwen:{active:false,result:'Last run: NEW TARGET',history:[],summary:null}});await tick();
 assert.equal(node('ladderreason').textContent,'Last run: NEW TARGET');
-await node('localseed').onclick();
-assert.equal(node('localseedresult').textContent,'Seeded 3 fresh game targets.');
-assert.equal(node('localset').value,'rank');
-await tick();assert.equal(node('localseedresult').textContent,'Seeded 3 fresh game targets.');
 // Integrate posts one call for every ready match; Stop posts once.
 const sent=[];const base=global.fetch;global.fetch=async(url,options)=>{if(options)sent.push(url);return base(url,options);};
 current=idle({pending_all:3});await tick();assert.equal(node('runintegrate').textContent,'Integrate matches (3)');assert.equal(node('runintegrate').disabled,false);
@@ -643,57 +632,18 @@ assert.deepEqual(sent.filter(u=>/integrate|stop/.test(u)),['/api/pipeline/integr
 """
         subprocess.run(['node', '-e', harness], check=True, capture_output=True, text=True)
 
-    def test_seed_controls_visible_in_the_pipeline_launcher(self):
-        from html.parser import HTMLParser
-
-        class Locations(HTMLParser):
-            def __init__(self):
-                super().__init__()
-                self.stack, self.locations = [], {}
-
-            def handle_starttag(self, tag, attrs):
-                attrs = dict(attrs)
-                if 'id' in attrs:
-                    self.locations[attrs['id']] = tuple(self.stack)
-                if tag not in ('input', 'br', 'hr', 'meta', 'link'):
-                    self.stack.append((tag, attrs.get('id')))
-
-            def handle_endtag(self, tag):
-                if self.stack and self.stack[-1][0] == tag:
-                    self.stack.pop()
-
-        page = Locations()
-        page.feed((TOOLS.parent / 'docs/matching-dashboard.html').read_text())
-        for control in ('localseed', 'localseedcount', 'localseedresult'):
+    def test_no_seed_controls_in_the_pipeline_launcher(self):
+        page = (TOOLS.parent / 'docs/matching-dashboard.html').read_text()
+        for control in ('localseed', 'localseedcount', 'localseedresult', 'pipeline/seed'):
             with self.subTest(control=control):
-                ancestors = page.locations[control]
-                self.assertIn(('section', 'pipelinerun'), ancestors)
-                self.assertFalse(any(tag == 'details' for tag, _ in ancestors))
+                self.assertNotIn(control, page)
 
-    def test_seed_action_guards_and_result(self):
+    def test_adapter_indexes_the_game_catalog_on_start(self):
         from unittest.mock import patch
         with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            (root / 'CONTEXT.md').write_text('| Match | Matching / automatch | files | – | free |\n')
-            adapter = cvs2.Cvs2Adapter(root)
-            self.assertEqual(adapter.local_run_seed(b'{}')[0], 403)
-            adapter.local_enabled = True
-            request = dict(token=adapter.local_token, count=10)
-            with patch.object(adapter, 'local_run_status', return_value=dict(active=False, seed_reason=None)), \
-                 patch('match_dashboard_cvs2.run', return_value=(0, '{"seeded":10}')) as seed:
-                code, result = adapter.local_run_seed(json.dumps(request).encode())
-                self.assertEqual(code, 200)
-                self.assertEqual(result['seeded'], 10)
-                self.assertIn('Run free pass', result['message'])
-                self.assertIn('--fresh-game', seed.call_args.args)
-                self.assertNotIn('match_daemon.py', seed.call_args.args)
-            with patch.object(adapter, 'local_run_status', return_value=dict(active=True, seed_reason='Wait for run')), \
-                 patch('match_dashboard_cvs2.run') as seed:
-                self.assertEqual(adapter.local_run_seed(json.dumps(request).encode())[0], 409)
-                seed.assert_not_called()
-            for count in (0, 101, True):
-                request['count'] = count
-                self.assertEqual(adapter.local_run_seed(json.dumps(request).encode())[0], 400)
+            with patch('match_dashboard_cvs2.run', return_value=(0, '{"added": 0}')) as index:
+                cvs2.Cvs2Adapter(Path(folder))
+            self.assertIn(('python3', 'tools/matching.py', 'index-catalog'), [c.args[1:] for c in index.call_args_list])
 
     def test_now_six_claims_do_not_imply_six_running(self):
         import subprocess
@@ -833,7 +783,7 @@ class PipelineControllerTests(unittest.TestCase):
         try:
             with urlopen(base + '/api/pipeline/status') as response:
                 self.assertTrue(json.load(response)['enabled'])
-            for route in ('plan', 'start', 'stop', 'integrate', 'seed'):
+            for route in ('plan', 'start', 'stop', 'integrate'):
                 with self.assertRaises(HTTPError) as error:
                     urlopen(Request(base + '/api/pipeline/' + route, data=b'{}', headers={'Content-Type': 'application/json'}))
                 self.assertEqual(error.exception.code, 403)  # same-origin Origin header required, like every write

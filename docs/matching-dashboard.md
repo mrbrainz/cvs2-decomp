@@ -108,7 +108,7 @@ failed, integration refusals) is shown in the Pipeline tab's **Messages** list (
 `try/matching/dashboard-errors.jsonl` (`{time, source, status, message}`; identical repeats collapse; trimmed at 512 KB). The list is
 `GET /api/pipeline/errors` (native app only).
 
-**Seed game targets** adds fresh game-code targets to the queue (`tools/matching.py seed --fresh-game`, 1–100).
+There is no seed step (R160): every game-code function still in asm is queued as unworked in matching.db automatically (`tools/matching.py index-catalog`, run by the app and adapter at start; free when nothing changed; library code and lobby are skipped).
 
 **Target grid.** Every queued function with Draft → Twin copy → Auto-fix → Shuffle → Model → Re-fix cells and an Integration
 column (*Ready to integrate*, *Integrated <commit>*, *Needs fix*, or git evidence such as `committed abc1234`). Filters: search,

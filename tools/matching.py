@@ -577,32 +577,29 @@ def integrate_batch(q, a):
         return result
 
 
-def seed_fresh_game(q, limit):
-    """Prepare new game-only queue entries; never reopen an existing attempt."""
-    if type(limit) is not int or not 1 <= limit <= 100:
-        raise ValueError('Seed count must be 1–100')
-    if legacy_claim():
-        raise ValueError('Matching / automatch is claimed by another owner')
+def index_game_catalog(q, force=False):
+    """R160: every game-code function still INCLUDE_ASM is a queued, unworked row in matching.db, so any of them can be
+    selected and run without a seed step. Existing rows (attempts, status) are untouched; unmatchable ones become excluded.
+    A fingerprint of the target list (meta `catalog_fp`) makes the call free when nothing changed. Returns the newly added."""
+    import hashlib
+    import match_db
     from candidates import LIB
-    from match_classify import classify_all, rank
-    with q.state() as state:
-        existing = set(state['tasks'])
-    rows = {target: row for target, row in classify_all().items()
-            if target not in existing and not LIB.match(target.split('/')[0])
-            and target.split('/')[0] != 'lobby' and not unmatchable(target)}
-    targets = rank(rows, exclude=existing, limit=limit)
-    if legacy_claim():
-        raise ValueError('Matching row ownership changed during ranking')
-    return q.add(targets)
+    from match_classify import remaining
+    targets = sorted(t for t in remaining() if not LIB.match(t.split('/')[0]) and t.split('/')[0] != 'lobby')
+    fp = hashlib.sha1('\n'.join(targets).encode()).hexdigest()
+    if not force and match_db.meta_get(q.path, 'catalog_fp') == fp:
+        return []
+    added = q.add(targets)
+    match_db.meta_set(q.path, 'catalog_fp', fp)
+    return added
+
+
+def cmd_index_catalog(q, a):
+    added = index_game_catalog(q, a.force)
+    print(json.dumps(dict(added=len(added))))
 
 
 def cmd_seed(q, a):
-    if getattr(a, 'fresh_game', False):
-        if a.targets:
-            raise ValueError('--fresh-game selects its own value-ranked targets')
-        targets = seed_fresh_game(q, a.limit)
-        print(json.dumps(dict(seeded=len(targets), targets=targets)))
-        return
     targets = a.targets
     if not targets and a.order == 'value':
         from match_classify import classify_all, rank
@@ -791,6 +788,7 @@ def cmd_reopen(q, a):
 # Subcommand -> handler (TD-020: one function per command instead of one long if/elif).
 COMMANDS = {
     'seed': cmd_seed,
+    'index-catalog': cmd_index_catalog,
     'bundle': cmd_bundle,
     'status': cmd_status,
     'query': cmd_query,
@@ -814,7 +812,8 @@ def main():
     sub = ap.add_subparsers(dest='cmd', required=True)
     p = sub.add_parser('seed'); p.add_argument('targets', nargs='*'); p.add_argument('--limit', type=int, default=30)
     p.add_argument('--order', choices=('size', 'value'), default='size', help='size: shortest first (candidates.py); value: tools/match_classify.py rank')
-    p.add_argument('--fresh-game', action='store_true', help='seed only fresh value-ranked game targets; emit JSON, no model calls')
+    p = sub.add_parser('index-catalog', help='R160: queue every game-code INCLUDE_ASM function as unworked (no seed step); free when unchanged')
+    p.add_argument('--force', action='store_true')
     p = sub.add_parser('status'); p.add_argument('--target')
     p = sub.add_parser('query', help='R144: compact indexed candidate query on matching.db')
     p.add_argument('--max-diff', type=int); p.add_argument('--status'); p.add_argument('--tu'); p.add_argument('--limit', type=int)

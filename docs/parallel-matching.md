@@ -54,7 +54,8 @@ never resend unchanged C. A MATCH is a candidate until `integrate` passes the ga
 ## Manual queue commands
 
 ```sh
-python3 tools/matching.py seed --limit 30            # shortest unqueued game targets; or: seed TU/FN ; --fresh-game
+python3 tools/matching.py seed --limit 30            # shortest unqueued game targets; or: seed TU/FN
+python3 tools/matching.py index-catalog          # R160: queue every game-code INCLUDE_ASM function (the dashboard does this itself)
 python3 tools/matching.py claim --owner OWNER        # → target + token
 python3 tools/matching.py run TU/FN --owner OWNER --token TOKEN [--draft /abs/scratch/FN.c]
 python3 tools/matching.py heartbeat TU/FN --owner OWNER --token TOKEN

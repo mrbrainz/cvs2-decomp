@@ -63,7 +63,7 @@ fn disabled_controller_refuses_everything() {
     let root = scratch("disabled");
     context(&root, "– | free");
     control::configure(&root, false, None);
-    for p in ["plan", "start", "stop", "integrate", "seed"] {
+    for p in ["plan", "start", "stop", "integrate"] {
         let (s, v) = post(&root, &format!("/api/pipeline/{p}"), &json!({"token": "x", "count": 1}));
         assert_eq!((s, v["error"].as_str()), (403, Some("Local-run token required.")), "{p}");
     }
@@ -80,7 +80,7 @@ fn wrong_or_missing_token_is_403_and_bad_bodies_400() {
     control::configure(&root, true, None);
     let t = token(&root);
     assert_eq!(t.len(), 64);
-    for p in ["plan", "stop", "integrate", "seed"] {
+    for p in ["plan", "stop", "integrate"] {
         for body in [json!({}), json!({"token": "nope"}), json!({"token": 7})] {
             assert_eq!(post(&root, &format!("/api/pipeline/{p}"), &body).0, 403, "{p} {body}");
         }
@@ -88,17 +88,13 @@ fn wrong_or_missing_token_is_403_and_bad_bodies_400() {
     // not JSON / not an object: start and plan answer 400 before any token talk
     let mode = Mode::Cvs2(root.clone());
     for body in [&b"not json"[..], b"[1]", b"\"s\""] {
-        for p in ["start", "plan", "seed"] {
+        for p in ["start", "plan"] {
             let r = handle_with_body(&mode, "POST", &format!("/api/pipeline/{p}"), JSON, body);
             assert_eq!(r.status, 400, "{p} {:?}", String::from_utf8_lossy(body));
         }
     }
     assert_eq!(post(&root, "/api/pipeline/start", &json!({"token": t, "mode": "bogus"})).1["error"], "mode must be cpu, qwen or llm.");
     assert_eq!(post(&root, "/api/pipeline/plan", &json!({"token": t, "mode": "cpu", "max_diff": 41})).1["error"], "Gate diff 1-40.");
-    assert_eq!(post(&root, "/api/pipeline/seed", &json!({"token": t, "count": 0})).1["error"], "Seed count must be 1–100.");
-    assert_eq!(post(&root, "/api/pipeline/seed", &json!({"token": t, "count": 101})).0, 400);
-    assert_eq!(post(&root, "/api/pipeline/seed", &json!({"token": t, "count": 1.0})).0, 400);
-    assert_eq!(post(&root, "/api/pipeline/seed", &json!({"token": t, "count": true})).0, 400);
     // a restarted dashboard has a new token
     control::configure(&root, true, None);
     assert_ne!(token(&root), t);
@@ -156,12 +152,10 @@ fn another_agents_matching_row_blocks_runs() {
     let (s, v) = post(&root, "/api/pipeline/integrate", &json!({"token": t}));
     assert_eq!(s, 409);
     assert!(v["error"].as_str().unwrap().contains("other-agent"));
-    let (s, v) = post(&root, "/api/pipeline/seed", &json!({"token": t, "count": 5}));
-    assert_eq!((s, v["error"].as_str()), (409, Some("Matching / automatch is claimed by other-agent 2026-11-04")));
     let r = handle_with_body(&Mode::Cvs2(root.clone()), "GET", "/api/pipeline/status", None, &[]);
     let st: Value = serde_json::from_slice(&r.body).unwrap();
     assert_eq!(st["reason"], "Someone else is matching right now (other-agent 2026-11-04).");
-    assert_eq!(st["qwen"]["seed_reason"], "Matching / automatch is claimed by other-agent 2026-11-04");
+    assert!(st["qwen"].get("seed_reason").is_none());
     // the launcher acting for exactly that owner may proceed past the row check (then fails on spend)
     control::configure(&root, true, Some("other-agent 2026-11-04".into()));
     let t2 = token(&root);
@@ -452,7 +446,7 @@ fn refused_actions_are_logged_and_served_newest_first() {
     let (s, _) = post(&root, "/api/pipeline/start", &json!({"token": t, "mode": "llm", "set": "near"}));
     assert_eq!(s, 400);
     post(&root, "/api/pipeline/start", &json!({"token": t, "mode": "llm", "set": "near"})); // identical repeat: logged once
-    assert_eq!(post(&root, "/api/pipeline/seed", &json!({"token": "wrong", "count": 1})).0, 403);
+    assert_eq!(post(&root, "/api/pipeline/integrate", &json!({"token": "wrong"})).0, 403);
     handle_with_body(&Mode::Cvs2(root.clone()), "POST", "/api/pipeline/start", Some("text/plain"), b"{}");
     let e = errors(&root);
     assert_eq!(e["log"], "try/matching/dashboard-errors.jsonl");
@@ -460,7 +454,7 @@ fn refused_actions_are_logged_and_served_newest_first() {
     assert_eq!(list.len(), 3);
     assert_eq!((list[0]["source"].as_str(), list[0]["status"].as_i64()), (Some("POST /api/pipeline/start"), Some(400)));
     assert!(list[0]["message"].as_str().unwrap().contains("application/json"));
-    assert_eq!((list[1]["source"].as_str(), list[1]["status"].as_i64(), list[1]["message"].as_str()), (Some("POST /api/pipeline/seed"), Some(403), Some("Local-run token required.")));
+    assert_eq!((list[1]["source"].as_str(), list[1]["status"].as_i64(), list[1]["message"].as_str()), (Some("POST /api/pipeline/integrate"), Some(403), Some("Local-run token required.")));
     assert_eq!(list[2]["message"], "Codex tier needs the spend confirmation.");
     assert!(list[2]["time"].as_str().unwrap().ends_with('Z'));
     // successes are not logged; the file is plain JSON lines that survive a restart

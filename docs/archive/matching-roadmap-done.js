@@ -2744,6 +2744,28 @@
   "note": "2026-11-04: verified against a loopback server with a marker set by hand (row first, current t3, active true; cleared afterwards). test_match_db covers sort and clear. Cleared 3 stale markers left by earlier killed runs."
  },
  {
+  "id": "R160",
+  "order": 131,
+  "phase": "P1",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Live dashboard",
+  "read": [
+   "docs/workbench-ux-design.md",
+   "docs/workbench-wireframes.html",
+   "docs/matching-dashboard.html",
+   "tools/dashboard-tauri/core/src/control.rs",
+   "tools/dashboard-tauri/helpers/control_helper.py",
+   "tools/match_dashboard_cvs2.py",
+   "tools/match_db.py"
+  ],
+  "title": "Remove manual Seed targets controls and auto-index all 11,414 game functions into matching.db",
+  "description": "Quick win unblocker for the current app (View 1 & 2 in docs/workbench-wireframes.html). Remove the manual Seed game targets UI buttons (localseed, localseedcount) and /api/pipeline/seed endpoints. Ensure matching.db automatically indexes the full 11,414-function game catalog (and library classification from candidates.LIB) on DB initialization and status refresh with default state unworked so any unworked function can be filtered, selected and run in the pipeline immediately without a seed step.",
+  "note": "2026-11-04 matching.py index_game_catalog / `index-catalog` queues every game-code INCLUDE_ASM function (LIB and lobby skipped, unmatchable ones excluded) as unworked in matching.db, fingerprinted in meta catalog_fp so repeat calls are free; the adapter (init) and the Rust app (restore, background thread) run it. First run added 137 rows (queued available 2,267). Removed: Seed UI (localseed, localseedcount, localseedresult), /api/pipeline/seed and local_run_seed, matching.py seed --fresh-game, qwen.seed_reason, loop re-seeding (rounds just start). Finding: every available game function is now parked or already tried by the ladder, so rank/near selections report exhausted (same as before: seed returned 0); new work needs retry/blocked sets or R161. Tests: adapter 31, matching 38, portable, contract, cargo 16+3 pass; ninja byte-identical. Not verified: GUI click-through (launcher rebuilds the app).",
+  "done_when": "No Seed targets button or endpoint remains in docs/matching-dashboard.html, tools/dashboard-tauri or tools/match_dashboard_cvs2.py; matching.db contains the full game function catalog automatically; selecting an unworked function and starting a run works directly; cargo and Python dashboard tests pass."
+ },
+ {
   "id": "R147",
   "order": 132,
   "phase": "P8",
