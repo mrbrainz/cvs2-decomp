@@ -2542,5 +2542,25 @@
   "description": "2026-11-04 the 378 submitted-not-MATCH Haiku drafts were imported as ladder state in try/ladder/haiku-vol/state.json (best draft path and CPU-repair score from each target's repair.json; t0 and t2 records only, no t4). Dashboard Runs > Auto-match > Targets: Retry with Codex now offers 6 targets at diff <= 4, 47 at <= 8, 73 at <= 12. Run the gated model stage on the closest first (start with diff <= 8, small call cap), then integrate any MATCH through the locked integrate command. Needs user approval for the model run and call cap before starting; plan-auth Codex reports no dollars so the call cap is the only limit. Free pass is not needed (t0-t3 already ran in the daemon). Imported scores are CPU-repair scores, not fresh compiles; the first model step recompiles. Undo import by deleting try/ladder/haiku-vol/.",
   "note": "2026-11-04 model stage run (user-approved cap 60 calls, 2 attempts/target, Codex via match_ladder tiers 4-5, 48 targets at diff <= 8 sorted closest first): 60 calls used, 36 targets reached t4, 11 MATCH (7 in the first 20 calls). Locked integrate: 9 integrated (commit 9d589be, 2874 -> 2865 game INCLUDE_ASM, byte-identical, coverage --check passed); 2 rejected: pl08/em08_special_ck (switch-table migration needs manual integration) and init_3522D0/write_page (LPage* vs int* compile error in TU). State: try/ladder/haiku-vol/state.json; logs try/r142_run1.log, try/r142_run2.log, try/r142_integrate.json. Remaining diff <= 8 set not reached by the cap stays in the ladder state.",
   "done_when": "Gated model stage run on the diff <= 8 set with the approved call cap; every MATCH integrated through the locked gates (ninja byte-identical, coverage --check) or recorded as rejected; before/after game INCLUDE_ASM in the commit message; results noted here."
+ },
+ {
+  "id": "R143",
+  "order": 128,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/matching.py",
+   "tools/match_ladder.py",
+   "tools/match_telemetry.py",
+   "tools/scratch_runs.py",
+   "docs/parallel-matching.md"
+  ],
+  "title": "Unified SQLite match store (try/matching/matching.db) and migration",
+  "description": "Create tools/match_db.py using Python stdlib sqlite3 in WAL mode (PRAGMA journal_mode=WAL, zero external dependencies) at try/matching/matching.db as the single source of truth for all matching tools. Define three core tables: (1) targets(target PRIMARY KEY, tu, fn, status, owner, token, worker_pid, heartbeat_at, phase_json, best_diff, best_draft_text, best_draft_sha, tiers_json, sent_fps_json, parked_reason, parked_fp, integration_failed_json, commit_sha, history_json, updated_at), (2) attempts(attempt_id PRIMARY KEY, run_id, session_id, kind, target, owner, tier, model, tokens_in, tokens_out, cost_usd, wall_s, diff_before, diff_after, outcome, limitations, created_at), and (3) runs(run_id PRIMARY KEY, purpose, owner, pid, status, settings_json, summary_json, started_at, finished_at, stop_reason). Provide an idempotent `python3 tools/match_db.py migrate` command that imports try/matching/queue.json, try/matching/attempts.jsonl, try/ladder/**/state.json, try/am/results.txt + try/am/*.c, and try/dashboard-local/*/run.json (retaining the lowest compiling diff and draft text per target and reconciling integrated functions against src/*.c). Add match_db and test_match_db to the Matching / automatch row in CONTEXT.md.",
+  "done_when": "tools/match_db.py and tools/test_match_db.py pass ACID claim/heartbeat/submit/integrate/park/reopen transitions, concurrent WAL reader/writer tests, and lossless migration of existing queue/ladder/automatch state.",
+  "note": "2026-11-04: tools/match_db.py (stdlib sqlite3, WAL, BEGIN IMMEDIATE transitions) + tools/test_match_db.py (11 tests: claim/heartbeat/submit/integrate/park/reopen/recover, 4-process concurrent claims, reader during writes, lossless idempotent migration). Real migrate: 4,173 queue tasks, 27,896 attempts, 7,085 ladder rows, 7,872 automatch results, source reconcile marks 7,915 integrated; try/matching/matching.db ~32 MB, 2nd run is a no-op. Legacy files untouched; tools still use them until R144."
  }
 ];

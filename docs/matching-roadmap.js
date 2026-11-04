@@ -223,25 +223,6 @@
     "done_when": "Every one of the 21 either compiles and has a measured diff (or matched and was integrated through the gates), or is parked with its error recorded. Error-class counts written to the note. No game INCLUDE_ASM increase; ninja ends byte-identical and coverage --check passes."
    },
    {
-    "id": "R143",
-    "order": 128,
-    "phase": "P2",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/matching.py",
-     "tools/match_ladder.py",
-     "tools/match_telemetry.py",
-     "tools/scratch_runs.py",
-     "docs/parallel-matching.md"
-    ],
-    "title": "Unified SQLite match store (try/matching/matching.db) and migration",
-    "description": "Create tools/match_db.py using Python stdlib sqlite3 in WAL mode (PRAGMA journal_mode=WAL, zero external dependencies) at try/matching/matching.db as the single source of truth for all matching tools. Define three core tables: (1) targets(target PRIMARY KEY, tu, fn, status, owner, token, worker_pid, heartbeat_at, phase_json, best_diff, best_draft_text, best_draft_sha, tiers_json, sent_fps_json, parked_reason, parked_fp, integration_failed_json, commit_sha, history_json, updated_at), (2) attempts(attempt_id PRIMARY KEY, run_id, session_id, kind, target, owner, tier, model, tokens_in, tokens_out, cost_usd, wall_s, diff_before, diff_after, outcome, limitations, created_at), and (3) runs(run_id PRIMARY KEY, purpose, owner, pid, status, settings_json, summary_json, started_at, finished_at, stop_reason). Provide an idempotent `python3 tools/match_db.py migrate` command that imports try/matching/queue.json, try/matching/attempts.jsonl, try/ladder/**/state.json, try/am/results.txt + try/am/*.c, and try/dashboard-local/*/run.json (retaining the lowest compiling diff and draft text per target and reconciling integrated functions against src/*.c). Add match_db and test_match_db to the Matching / automatch row in CONTEXT.md.",
-    "done_when": "tools/match_db.py and tools/test_match_db.py pass ACID claim/heartbeat/submit/integrate/park/reopen transitions, concurrent WAL reader/writer tests, and lossless migration of existing queue/ladder/automatch state."
-   },
-   {
     "id": "R144",
     "order": 129,
     "phase": "P2",
@@ -382,6 +363,7 @@
    "R14",
    "R140",
    "R142",
+   "R143",
    "R16",
    "R17",
    "R18",
