@@ -1,4 +1,6 @@
 #include "common.h"
+#include "plw.h"
+#include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flCreateTextureHandle);
 
@@ -38,7 +40,34 @@ INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2GetTextureSize);
 
 INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2GetTextureBuffWidth);
 
-INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2GetTextureVramBlock);
+s16 flPS2GetTextureVramBlock(void *tex);
+s16 flPS2GetTextureVramBlock(void *tex) {
+#pragma divbyzerocheck on
+    s16 bw;
+    s16 bh;
+
+    switch (M2C_FIELD(tex, s32 *, 0x1C)) {
+    case 0:
+    case 1:
+        bw = 0x40;
+        bh = 0x20;
+        break;
+    case 2:
+        bw = 0x40;
+        bh = 0x40;
+        break;
+    case 0x13:
+        bw = 0x80;
+        bh = 0x40;
+        break;
+    case 0x14:
+        bw = 0x80;
+        bh = 0x80;
+        break;
+    }
+    return (((M2C_FIELD(tex, s16 *, 0x18) + bw - 1) / bw) * ((M2C_FIELD(tex, s16 *, 0x1A) + bh - 1) / bh)) << 5;
+}
+#pragma divbyzerocheck off
 
 INCLUDE_ASM("asm/nonmatchings/flcreatetexturehandle", flPS2GetPaletteVramBlock);
 
