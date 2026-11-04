@@ -339,9 +339,45 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_ccng);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_exit);
 
-INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_plt_init);
-
 void cs_c_edit_plt_backup();
+extern u8 ColorRam[];
+extern s32 RAM_FREE_WORK_START;
+M2C_UNK cpsprpltset(s32, M2C_UNK, M2C_UNK);
+extern u8 EditColor[];
+void cs_c_edit_plt_init(void);
+void cs_c_edit_plt_init(void) {
+    struct { s8 p[0x8]; s8 v; } *fa_ColorRam_8;
+    s32 temp_a0;
+    s32 temp_s1;
+    s8 var_a0;
+    s8 temp_s2;
+    s8 character;
+    u8 *temp_v0;
+    u16 *var_a1;
+
+    temp_v0 = ColorRam + 0x10;
+    ColorRam[8] = 1;
+    temp_a0 = color_edit_work.bytes[0xc] * 0x5D0;
+    character = *(&player_work->unk_001 + temp_a0);
+    temp_s2 = *(&player_work->unk_025 + temp_a0);
+    if (temp_s2 < 8) {
+        temp_s1 = (s32)((u8 *)RAM_FREE_WORK_START + 0x700000);
+        cpsprpltset(temp_s1 + *(s32 *)temp_s1, 0, 2);
+        cpsprpltset((s32)((u8 *)temp_s1 + *(s32 *)temp_s1 + (temp_s2 << 6)), 0, 1);
+    } else {
+        memcpy((s32 *) temp_v0, (u8 *)EditColor + ((s32)character << 5), 0x20);
+    }
+    var_a1 = (u16 *)(temp_v0 + 2);
+    var_a0 = 1;
+    while ((u32)var_a0 < 0x10U) {
+        *var_a1 |= 0x8000;
+        var_a0++;
+        var_a1++;
+    }
+    cs_c_edit_plt_kage();
+    cs_c_edit_plt_backup();
+}
+
 extern u8 ColorRam[];
 extern u8 EditColor[];
 void cs_c_edit_plt_save(void) {
