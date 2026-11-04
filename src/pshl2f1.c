@@ -47,7 +47,54 @@ void pshl2f0_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f0_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f0_mov);
+void pshl2f_routine(void *arg0, s8 arg1, s8 arg2, s8 arg3, s32 arg4);
+void pshl2f0_ers();
+s32 pshl2f_pl_atck_ck(PLW *arg0);
+void CpSnd_wk_vo_Req(PLW *wk, s32 id);
+void pshl2f0_mov(PLW *wk);
+void pshl2f0_mov(PLW *wk) {
+    PLW *o;
+    PLW *opp;
+
+    o = wk->owner;
+    opp = o->opp;
+    if (pshl_hit_stop_ck() == 0) {
+        if (special_req_ck() == 0) {
+            if (Sys->unk_03B[0xE9] == 0) {
+                if (pshl2f_pl_atck_ck(wk) != 0) {
+                    pshl2f_routine(wk, 2, 0, 0, 0);
+                    if (M2C_FIELD(wk, u8 *, 0x21) == 6 && opp->unk_001 == 0x2A) {
+                        CpSnd_wk_vo_Req(wk, 0x24);
+                    }
+                }
+                if (M2C_FIELD(wk, u8 *, 0x21) >= 3 && wk->frm_03 != 0) {
+                    wk->frm_03 = 0;
+                    if (wk->dir == 0) {
+                        wk->pos_x = opp->pos_x + wk->timer;
+                    } else {
+                        wk->pos_x = opp->pos_x - wk->timer;
+                    }
+                    wk->pos_y = wk->pos_y + wk->timer2;
+                }
+                wk->pos_fx_x += wk->vel_x;
+                wk->pos_fx_y += wk->vel_y;
+                wk->vel_y += wk->acc_y;
+                if (wk->pos_y < o->ground_y) {
+                    wk->pos_y = o->ground_y;
+                    wk->pos_y_frac = 0;
+                    pshl2f_routine(wk, 2, 0, 0, 0);
+                    CpSnd_wk_vo_Req(wk, 0x2D);
+                }
+                shell_char_move(wk);
+            }
+        }
+        if (screen_lr_ck(wk) == 0) {
+            wk->unk_004 += 1;
+            wk->unk_000 = 2;
+            pshl2f0_ers(wk);
+        }
+    }
+}
 
 extern void (*pshl2f0_die_tbl__97[])();
 void pshl2f0_die();
@@ -56,7 +103,6 @@ void pshl2f0_die(PLW *wk) {
     wk->unk_002 ^= 1;
 }
 
-void pshl2f_routine(void *arg0, s8 arg1, s8 arg2, s8 arg3, s32 arg4);
 void pshl2f_char_set();
 void pshl2f_char_set();
 void pshl2f0_die0(s32 a0);
@@ -112,7 +158,6 @@ void pshl2f0_die2(PLW *wk) {
     shell_char_move(wk);
 }
 
-void pshl2f0_ers();
 void pshl2f0_ers(PLW *wk) {
     PLW *temp_v1;
 
@@ -350,7 +395,6 @@ void pshl2f_rate_sub(PLW *wk) {
     wk->vel_y += wk->acc_y;
 }
 
-s32 pshl2f_pl_atck_ck(PLW *arg0);
 s32 pshl2f_pl_atck_ck(PLW *arg0) {
     PLW *var_a1;
     u8 temp_v0;
