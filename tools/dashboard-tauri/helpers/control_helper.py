@@ -55,7 +55,6 @@ def main():
         if not targets:
             raise ValueError('No eligible targets. ' + '; '.join(r['reason'] for r in plan['skipped'][:5]))
         f = folder(a)
-        (f / 'targets.txt').write_text('\n'.join(targets) + '\n')
         owner = 'dashboard-local-' + f.name.rsplit('-', 1)[1]
         session = secrets.token_hex(16)
         manifest_path = f / 'run.json'
@@ -65,8 +64,12 @@ def main():
                         source=match_local.scratch_runs.fingerprint(root) if (root / '.git').exists() else {})
         match_local.save(manifest_path, manifest)
         row_owner = req.get('row_authority') or owner
+        run_id = 'qwen-' + session
+        # the daemon reads its targets from this row (R156); the app rewrites it with the full settings after spawn
+        match_db.runs_upsert(root / 'try/matching', run_id, purpose='pipeline-qwen', owner=owner, status='launching',
+                             started_at=manifest['started'], settings=dict(targets=targets, folder=str(f), mode='qwen'))
         args = ['python3', 'tools/match_daemon.py', 'run', '--backend', 'local-qwen14b',
-                '--targets', str(f / 'targets.txt'), '--attempts', str(options['attempts']), '--until', options['until'],
+                '--run', run_id, '--attempts', str(options['attempts']), '--until', options['until'],
                 '--retry-submitted', '--owner', owner, '--row-owner', row_owner,
                 '--retry-policy', options['policy'], '--prompt-context', options['context'],
                 '--max-calls', str(options['max_calls']), '--repair-seconds', str(options['repair_seconds']),
@@ -75,7 +78,7 @@ def main():
         if options['commit']:
             args.append('--commit')
         return dict(plan=plan, targets=targets, options=options, folder=str(f), manifest=str(manifest_path),
-                    owner=owner, session=session, run_id='qwen-' + session, started=manifest['started'], args=args)
+                    owner=owner, session=session, run_id=run_id, started=manifest['started'], args=args)
     if op == 'qwen-fail':
         m = match_local.read(req['manifest'], {})
         m.update(state='failed', finished=match_local.now(), stop='launch failed', error=req.get('error', '')[:500])

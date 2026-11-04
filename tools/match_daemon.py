@@ -7,7 +7,7 @@ so the only tokens spent are the bundle and the reply.
 
   match_daemon.py try TU/FN --backend stub [--attempts 3] [--scratch DIR]
   match_daemon.py run [--target TU/FN] --backend claude-haiku --owner daemon [--row-owner NAME] [--commit]
-  match_daemon.py run --targets FILE [--max-targets N] [--until HH:MM] [--max-usd X] ...
+  match_daemon.py run (--targets FILE | --run ID) [--max-targets N] [--until HH:MM] [--max-usd X] ...
 
 run (R08) is unattended: queue claim -> tier 0 (R09: automatch variants, then permute_batch on
 near misses >= 95% similar; CPU only, logged as tier="tier0", cost 0; a MATCH skips the model) ->
@@ -1341,6 +1341,16 @@ def read_targets(path):
     return [l for l in lines if l]
 
 
+def run_targets(run_id):
+    """Targets from a matching.db runs row (settings.targets), the R155/R156 replacement for target text files."""
+    import match_db
+    row = match_db.run_get(ROOT / 'try/matching', run_id)
+    listed = (row or {}).get('settings', {}).get('targets')
+    if not isinstance(listed, list) or not listed:
+        raise SystemExit(f'run {run_id} has no targets in matching.db')
+    return [str(t).split()[0] for t in listed]
+
+
 def until_ts(hhmm, now=None):
     """Epoch time of the next HH:MM (today, or tomorrow if already past)."""
     now = now or time.time()
@@ -1630,6 +1640,7 @@ def main():
     p.add_argument('--backends', help='R13: comma-separated backend pool (overrides --backend)')
     p.add_argument('--count', type=int, default=1, help='targets to process (ignored with --targets)')
     p.add_argument('--targets', help='file of TU/FN lines (# comments ok); run each in order')
+    p.add_argument('--run', dest='run_id', help='read targets from this matching.db runs row (settings.targets), as the dashboard records them')
     p.add_argument('--local-run-manifest', help='R90 dashboard-owned durable plan')
     p.add_argument('--max-targets', type=int, help='stop after this many targets (R16)')
     p.add_argument('--until', help='HH:MM local: start no new target at or after this time (R16)')
@@ -1730,7 +1741,9 @@ def main():
             ap.error('--strong-tier requires explicit --cheap-tier')
         if a.cheap_tier and not a.tier0:
             ap.error('--cheap-tier requires tier 0')
-        targets = read_targets(a.targets) if a.targets else [a.target] * a.count
+        if a.run_id and a.targets:
+            ap.error('give --run or --targets, not both')
+        targets = run_targets(a.run_id) if a.run_id else read_targets(a.targets) if a.targets else [a.target] * a.count
         if a.max_targets is not None:
             targets = targets[:a.max_targets]
         if a.local_run_manifest:

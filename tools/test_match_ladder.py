@@ -281,5 +281,19 @@ class ResolveTargetsTests(unittest.TestCase):
             self.assertEqual(L.resolve_targets(self.args(targets=str(f))), ['a/b', 'c/d'])
 
 
+class DaemonRunTargetsTests(unittest.TestCase):
+    """R156: match_daemon --run reads its targets from the runs row, like the ladder."""
+
+    def test_run_targets_from_row(self):
+        import match_db, match_daemon
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(match_daemon, 'ROOT', Path(tmp)):
+            store = Path(tmp) / 'try/matching'
+            store.mkdir(parents=True)
+            match_db.runs_upsert(store, 'q1', purpose='pipeline-qwen', settings=dict(targets=['a/b', 'c/d x']))
+            self.assertEqual(match_daemon.run_targets('q1'), ['a/b', 'c/d'])
+            with self.assertRaises(SystemExit):
+                match_daemon.run_targets('missing')
+
+
 if __name__ == '__main__':
     unittest.main()

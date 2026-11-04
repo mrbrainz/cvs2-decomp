@@ -743,7 +743,7 @@ class LadderIntegrationActionTests(unittest.TestCase):
             with patch('match_dashboard_cvs2.subprocess.Popen', return_value=child) as launch:
                 self.assertEqual(adapter.ladder_integrate(body)[0], 202)
                 self.assertIn('integrate', launch.call_args.args[0])
-                self.assertIn('--ladder-targets', launch.call_args.args[0])  # R153: one command for ladder + queue MATCHes
+                self.assertIn('--ladder-run', launch.call_args.args[0])  # R153: one command for ladder + queue MATCHes
                 self.assertIn('tools/match_queue_integrate.py', launch.call_args.args[0])
                 self.assertEqual(adapter.ladder_status()['reason'], 'Integrating matches.')
                 self.assertEqual(adapter.ladder_integrate(body)[0], 409)

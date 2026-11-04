@@ -751,8 +751,6 @@ class Cvs2Adapter:
                 if row and row != self.local_row_authority:
                     raise ValueError('Matching row ownership changed.')
                 folder = self.pipeline_folder(secrets.token_hex(8))
-                path = folder / 'targets.txt'
-                path.write_text('\n'.join(targets) + '\n')
                 self.local_owner = 'dashboard-local-' + folder.name.rsplit('-', 1)[1]
                 import match_daemon
                 session = secrets.token_hex(16)
@@ -764,8 +762,10 @@ class Cvs2Adapter:
                                 deadline=match_daemon.until_ts(options['until']),
                                 source=match_local.scratch_runs.fingerprint(self.root) if (self.root / '.git').exists() else {})
                 match_local.save(self.local_manifest, manifest)
+                match_db.runs_upsert(self.store, self.local_run_id, purpose='pipeline-qwen', owner=self.local_owner, status='launching',
+                                     started_at=manifest['started'], settings=dict(targets=targets, folder=str(folder), mode='qwen'))
                 args = ['python3', 'tools/match_daemon.py', 'run', '--backend', 'local-qwen14b',
-                        '--targets', str(path), '--attempts', str(options['attempts']), '--until', options['until'],
+                        '--run', self.local_run_id, '--attempts', str(options['attempts']), '--until', options['until'],
                         '--retry-submitted', '--owner', self.local_owner, '--row-owner', self.local_row_authority or self.local_owner,
                         '--retry-policy', options['policy'], '--prompt-context', options['context'],
                         '--max-calls', str(options['max_calls']), '--repair-seconds', str(options['repair_seconds']),
@@ -1195,7 +1195,7 @@ class Cvs2Adapter:
                 self.ladder_integration_log = folder / 'integration.log'
                 self.ladder_integration_result = folder / 'result.json'
                 args = ['python3', 'tools/match_queue_integrate.py', 'integrate',
-                        *(['--ladder-all'] if all_runs else ['--ladder-targets', str(self.write_targets(folder))]),
+                        *(['--ladder-all'] if all_runs else ['--ladder-run', self.record_integrate_targets(folder)]),
                         '--result', str(self.ladder_integration_result),
                         *(['--row-owner', self.local_row_authority] if self.local_row_authority else [])]
                 with self.ladder_integration_log.open('w') as log:
@@ -1205,10 +1205,12 @@ class Cvs2Adapter:
             except (ValueError, OSError, TypeError) as error:
                 return 400, dict(error=redact(str(error))[:500])
 
-    def write_targets(self, folder):
-        path = folder / 'integrate-targets.txt'
-        path.write_text('\n'.join(sorted(self.ladder_current()[0])) + '\n')
-        return path
+    def record_integrate_targets(self, folder):
+        """Selected ladder matches go into a matching.db runs row (R156); returns its id for --ladder-run."""
+        run_id = 'integrate-' + folder.name.rsplit('-', 1)[-1]
+        match_db.runs_upsert(self.store, run_id, purpose='integrate-select', owner='dashboard', status='running',
+                             settings=dict(targets=sorted(self.ladder_current()[0]), folder=str(folder)))
+        return run_id
 
     def ladder_stop(self, body):
         with self.local_lock:

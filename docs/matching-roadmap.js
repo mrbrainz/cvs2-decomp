@@ -183,24 +183,6 @@
     "note": "2026-11-03: parked after repeated hand attempts. 2026-11-03 later: rs_sel_main MATCHED (block-scope `extern SelW SelectWork;` struct view inside the function makes MWCC emit lui at per access; the file-scope u8[] decl stays). Only pls2f/type05_pos_set remains. Try the same trick (block-scope struct extern) on other near-misses with lui-at-per-access diffs."
    },
    {
-    "id": "R156",
-    "order": 128,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/dashboard-tauri/helpers/control_helper.py",
-     "tools/dashboard-tauri/core/src/control.rs",
-     "tools/match_dashboard_cvs2.py",
-     "tools/match_daemon.py"
-    ],
-    "title": "Remove the remaining target text files (Qwen, integrate, seed)",
-    "description": "R155 moved ladder runs to matching.db. Still file-based: control_helper.py qwen-prepare writes targets.txt and passes --targets to match_daemon; control.rs and the Python adapter write integrate-targets.txt for ladder integrate --targets; match_dashboard_cvs2.local_run_seed writes a targets file. Give match_daemon and match_ladder integrate a --run ID (targets from the runs row) like R155, switch the app and adapter to it, and delete the file writes.",
-    "done_when": "No dashboard path writes a targets text file; Qwen, integrate and seed start from runs rows; adapter and cargo tests pass; byte-identical build unaffected."
-   },
-   {
     "id": "R158",
     "order": 130,
     "phase": "P2",
@@ -451,6 +433,7 @@
    "R153",
    "R154",
    "R155",
+   "R156",
    "R157",
    "R159",
    "R16",

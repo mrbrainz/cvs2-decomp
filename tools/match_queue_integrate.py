@@ -98,7 +98,8 @@ def main():
     r = sub.add_parser('integrate')
     r.add_argument('--result', required=True)
     r.add_argument('--ladder-all', action='store_true')
-    r.add_argument('--ladder-targets')
+    r.add_argument('--ladder-targets', help='legacy: file of TU/FN lines')
+    r.add_argument('--ladder-run', help='read the ladder matches to integrate from this matching.db runs row (settings.targets)')
     r.add_argument('--no-queue', action='store_true')
     r.add_argument('--row-owner')
     a = ap.parse_args()
@@ -109,8 +110,15 @@ def main():
     import match_local
     result = dict(integrated=[], failed={}, commit=None)
     try:
-        if a.ladder_all or a.ladder_targets:
-            only = {l.split()[0] for l in Path(a.ladder_targets).read_text().splitlines() if l.strip()} if a.ladder_targets else None
+        if a.ladder_all or a.ladder_targets or a.ladder_run:
+            if a.ladder_run:
+                import match_db
+                listed = ((match_db.run_get(ROOT / 'try/matching', a.ladder_run) or {}).get('settings') or {}).get('targets')
+                if not isinstance(listed, list) or not listed:
+                    raise ValueError(f'run {a.ladder_run} has no targets in matching.db')
+                only = {str(t).split()[0] for t in listed}
+            else:
+                only = {l.split()[0] for l in Path(a.ladder_targets).read_text().splitlines() if l.strip()} if a.ladder_targets else None
             paths = integration.states(ROOT)[:None if a.ladder_all else 1]
             if integration.candidates(ROOT, paths, only=only):
                 step = integration.integrate(ROOT, paths, only)

@@ -720,11 +720,11 @@ impl Controller {
         } else {
             let mut t: Vec<&String> = current.iter().collect();
             t.sort();
-            let tf = folder.join("integrate-targets.txt");
-            if let Err(e) = std::fs::write(&tf, t.iter().map(|s| s.as_str()).collect::<Vec<_>>().join("\n") + "\n") {
-                return err(400, redact(&e.to_string()));
+            let rid = format!("integrate-{}", folder.file_name().and_then(|n| n.to_str()).unwrap_or("x").rsplit('-').next().unwrap_or("x"));
+            if let Err(e) = runs_upsert(&self.store, &rid, &[("purpose", json!("integrate-select")), ("owner", json!("dashboard")), ("status", json!("running")), ("settings", json!({ "targets": t, "folder": folder.display().to_string() }))]) {
+                return err(400, redact(&e));
             }
-            args.extend(["--ladder-targets".into(), tf.display().to_string()]);
+            args.extend(["--ladder-run".into(), rid]);
         }
         args.extend(["--result".into(), result.display().to_string()]);
         if let Some(owner) = &self.row_authority {

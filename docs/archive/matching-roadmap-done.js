@@ -2622,6 +2622,25 @@
   "note": "2026-11-04: tools/match_db.py (stdlib sqlite3, WAL, BEGIN IMMEDIATE transitions) + tools/test_match_db.py (11 tests: claim/heartbeat/submit/integrate/park/reopen/recover, 4-process concurrent claims, reader during writes, lossless idempotent migration). Real migrate: 4,173 queue tasks, 27,896 attempts, 7,085 ladder rows, 7,872 automatch results, source reconcile marks 7,915 integrated; try/matching/matching.db ~32 MB, 2nd run is a no-op. Legacy files untouched; tools still use them until R144."
  },
  {
+  "id": "R156",
+  "order": 128,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/dashboard-tauri/helpers/control_helper.py",
+   "tools/dashboard-tauri/core/src/control.rs",
+   "tools/match_dashboard_cvs2.py",
+   "tools/match_daemon.py"
+  ],
+  "title": "Remove the remaining target text files (Qwen, integrate, seed)",
+  "description": "R155 moved ladder runs to matching.db. Still file-based: control_helper.py qwen-prepare writes targets.txt and passes --targets to match_daemon; control.rs and the Python adapter write integrate-targets.txt for ladder integrate --targets; match_dashboard_cvs2.local_run_seed writes a targets file. Give match_daemon and match_ladder integrate a --run ID (targets from the runs row) like R155, switch the app and adapter to it, and delete the file writes.",
+  "note": "2026-11-04 match_daemon run --run ID and match_queue_integrate integrate --ladder-run ID read targets from the matching.db runs row (settings.targets), like R155. control_helper qwen-prepare and the Python adapter seed write a pipeline-qwen row (status launching) before spawn; integrate writes an integrate-select row (adapter and control.rs). No dashboard path writes targets.txt or integrate-targets.txt; legacy --targets / --ladder-targets files still accepted for CLI use. Tests: adapter 31, ladder 23 (+1), db, contract, portable, local, queue_integrate, cargo 16+3 pass; ninja byte-identical. Not verified: a live Qwen or integrate run in the GUI (app rebuilds on next launch).",
+  "done_when": "No dashboard path writes a targets text file; Qwen, integrate and seed start from runs rows; adapter and cargo tests pass; byte-identical build unaffected."
+ },
+ {
   "id": "R144",
   "order": 129,
   "phase": "P2",
