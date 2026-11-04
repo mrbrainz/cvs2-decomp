@@ -4,7 +4,7 @@
  "name": "Matching roadmap",
  "data": {
   "title": "Matching roadmap",
-  "updated": "2026-10-31",
+  "updated": "2026-11-04",
   "baseline": "6,561 INCLUDE_ASM of 11,889",
   "sizes": {
    "XS": "under 1 hour",
@@ -219,7 +219,7 @@
     ],
     "title": "Haiku volume run: fix the 21 compile-blocked drafts",
     "description": "2026-11-04 Haiku volume run (daemon-haiku-vol2, 460 targets, $1.84) left 21 queue tasks blocked with result `compile`. Step 1 (read only): run tools/tucmp.py on each draft, record the first compiler error, group by class and write counts into the note. Step 2: apply the known R136 fixes by class (stale arg0 to PLW *wk, extern u8 X[] to function decl, missing m2c.h or V3f typedef or prototype, wrong call argument count, second half of s64); scratch scripts try/hf/r133/fix1-4.py show the patterns. Step 3: for failures that remain, one Haiku retry per function with the compiler error text in the prompt (about $0.001 per call, cap $0.25 total; this spend is inside the approved Haiku run scope only if the user re-approves, so ask first). Step 4: park anything still failing with the error recorded. Claim the Matching row before touching src/. tucmp MATCH is provisional; only the full-ELF byte-identical build counts.",
-        "note": "2026-11-04 step 1 (read only, tools/tucmp.py on try/am drafts; logs try/r141/*.txt): 21 blocked targets by first error: 13 no draft at all (m2c internal error comment, no function definition: efct08_move, mask_move, efct09_move, efct0b_move, efct0d_move, efct13_main, efct19_move, efct1a_move, efct2d_move, efct_move_0017AAB0, pls02_move, pls0f_fr4_move, pls2d_move); 2 undefined identifier sp (stack local from m2c: __sbprintf_0011C688, dm20_01_calc_point3); 2 'second half of s64' left in source (mc_card_move_0004_sub, vs00_appear3_002049E0); 1 undefined s128 (camera_set_on_cockpit_grid); 1 illegal type on arg1 + arg0 (load_req_player_face_once); 1 pointer type mismatch HITBOX* vs PLW* (pshl_vs_atck_ck); 1 expression syntax error from a cast call (type00_mov_0028ADC0, line pls28_char_set(s8) temp_v0). None match the R136 fix1-4 classes (stale arg0, extern u8 array, missing m2c.h/V3f/prototype, call arg count), so no scripted fix applied and src/ untouched. 13 need a different m2c route or hand drafts; 8 need per-function hand repair. No model calls made. 2026-11-04 step 3 (user-approved Haiku retry, one call per function via claude -p --model haiku, draft + compiler errors + target asm; script try/r141/retry.py, outputs try/r141/out/, total about $0.06): 7 of 8 now compile, none MATCH. Diff lines: type00_mov_0028ADC0 11, load_req_player_face_once 13, vs00_appear3_002049E0 14, dm20_01_calc_point3 51, mc_card_move_0004_sub 34, camera_set_on_cockpit_grid 79, __sbprintf_0011C688 85; pshl_vs_atck_ck still fails to compile (HITBOX* vs PLW*). match_daemon cannot retry these (queue refuses blocked tasks). Nothing integrated; src/ untouched. Remaining: 13 no-draft targets (m2c internal error), pshl_vs_atck_ck, and the 3 drafts at diff 11-14 for hand or model repair; others park.",
+    "note": "2026-11-04 step 1 (read only, tools/tucmp.py on try/am drafts; logs try/r141/*.txt): 21 blocked targets by first error: 13 no draft at all (m2c internal error comment, no function definition: efct08_move, mask_move, efct09_move, efct0b_move, efct0d_move, efct13_main, efct19_move, efct1a_move, efct2d_move, efct_move_0017AAB0, pls02_move, pls0f_fr4_move, pls2d_move); 2 undefined identifier sp (stack local from m2c: __sbprintf_0011C688, dm20_01_calc_point3); 2 'second half of s64' left in source (mc_card_move_0004_sub, vs00_appear3_002049E0); 1 undefined s128 (camera_set_on_cockpit_grid); 1 illegal type on arg1 + arg0 (load_req_player_face_once); 1 pointer type mismatch HITBOX* vs PLW* (pshl_vs_atck_ck); 1 expression syntax error from a cast call (type00_mov_0028ADC0, line pls28_char_set(s8) temp_v0). None match the R136 fix1-4 classes (stale arg0, extern u8 array, missing m2c.h/V3f/prototype, call arg count), so no scripted fix applied and src/ untouched. 13 need a different m2c route or hand drafts; 8 need per-function hand repair. No model calls made. 2026-11-04 step 3 (user-approved Haiku retry, one call per function via claude -p --model haiku, draft + compiler errors + target asm; script try/r141/retry.py, outputs try/r141/out/, total about $0.06): 7 of 8 now compile, none MATCH. Diff lines: type00_mov_0028ADC0 11, load_req_player_face_once 13, vs00_appear3_002049E0 14, dm20_01_calc_point3 51, mc_card_move_0004_sub 34, camera_set_on_cockpit_grid 79, __sbprintf_0011C688 85; pshl_vs_atck_ck still fails to compile (HITBOX* vs PLW*). match_daemon cannot retry these (queue refuses blocked tasks). Nothing integrated; src/ untouched. Remaining: 13 no-draft targets (m2c internal error), pshl_vs_atck_ck, and the 3 drafts at diff 11-14 for hand or model repair; others park.",
     "done_when": "Every one of the 21 either compiles and has a measured diff (or matched and was integrated through the gates), or is parked with its error recorded. Error-class counts written to the note. No game INCLUDE_ASM increase; ninja ends byte-identical and coverage --check passes."
    },
    {
@@ -239,6 +239,110 @@
     "title": "Codex/model pass on the imported Haiku near-misses (try/ladder/haiku-vol)",
     "description": "2026-11-04 the 378 submitted-not-MATCH Haiku drafts were imported as ladder state in try/ladder/haiku-vol/state.json (best draft path and CPU-repair score from each target's repair.json; t0 and t2 records only, no t4). Dashboard Runs > Auto-match > Targets: Retry with Codex now offers 6 targets at diff <= 4, 47 at <= 8, 73 at <= 12. Run the gated model stage on the closest first (start with diff <= 8, small call cap), then integrate any MATCH through the locked integrate command. Needs user approval for the model run and call cap before starting; plan-auth Codex reports no dollars so the call cap is the only limit. Free pass is not needed (t0-t3 already ran in the daemon). Imported scores are CPU-repair scores, not fresh compiles; the first model step recompiles. Undo import by deleting try/ladder/haiku-vol/.",
     "done_when": "Gated model stage run on the diff <= 8 set with the approved call cap; every MATCH integrated through the locked gates (ninja byte-identical, coverage --check) or recorded as rejected; before/after game INCLUDE_ASM in the commit message; results noted here."
+   },
+   {
+    "id": "R143",
+    "order": 128,
+    "phase": "P2",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/matching.py",
+     "tools/match_ladder.py",
+     "tools/match_telemetry.py",
+     "tools/scratch_runs.py",
+     "docs/parallel-matching.md"
+    ],
+    "title": "Unified SQLite match store (try/matching/matching.db) and migration",
+    "description": "Create tools/match_db.py using Python stdlib sqlite3 in WAL mode (PRAGMA journal_mode=WAL, zero external dependencies) at try/matching/matching.db as the single source of truth for all matching tools. Define three core tables: (1) targets(target PRIMARY KEY, tu, fn, status, owner, token, worker_pid, heartbeat_at, phase_json, best_diff, best_draft_text, best_draft_sha, tiers_json, sent_fps_json, parked_reason, parked_fp, integration_failed_json, commit_sha, history_json, updated_at), (2) attempts(attempt_id PRIMARY KEY, run_id, session_id, kind, target, owner, tier, model, tokens_in, tokens_out, cost_usd, wall_s, diff_before, diff_after, outcome, limitations, created_at), and (3) runs(run_id PRIMARY KEY, purpose, owner, pid, status, settings_json, summary_json, started_at, finished_at, stop_reason). Provide an idempotent `python3 tools/match_db.py migrate` command that imports try/matching/queue.json, try/matching/attempts.jsonl, try/ladder/**/state.json, try/am/results.txt + try/am/*.c, and try/dashboard-local/*/run.json (retaining the lowest compiling diff and draft text per target and reconciling integrated functions against src/*.c). Add match_db and test_match_db to the Matching / automatch row in CONTEXT.md.",
+    "done_when": "tools/match_db.py and tools/test_match_db.py pass ACID claim/heartbeat/submit/integrate/park/reopen transitions, concurrent WAL reader/writer tests, and lossless migration of existing queue/ladder/automatch state."
+   },
+   {
+    "id": "R144",
+    "order": 129,
+    "phase": "P2",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "R143"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_db.py",
+     "tools/matching.py",
+     "tools/match_ladder.py",
+     "tools/match_ladder_integrate.py",
+     "tools/match_daemon.py",
+     "tools/automatch.py",
+     "tools/permute_batch.py",
+     "tools/match_local.py"
+    ],
+    "title": "Cut over CLI matching tools to unified SQLite store",
+    "description": "Route tools/matching.py, tools/match_ladder.py, tools/match_ladder_integrate.py, tools/match_daemon.py, tools/match_supervisor.py, tools/automatch.py, tools/permute_batch.py, tools/permute_splice.py, tools/match_local.py, and tools/match_mcp.py through tools/match_db.py. Every score improvement, draft update, tier completion (t0-t5), park decision, or integration result from any CLI tool updates the same target row in try/matching/matching.db—eliminating separate try/ladder/**/state.json files, try/am/results.txt ledgers, and manual cross-store imports. Add compact indexed query flags (`python3 tools/matching.py query --max-diff N --status S --unparked --tu TU --limit K --json`) so agents and coordinators can inspect candidate sets with minimal token overhead while preserving existing CLI subcommands.",
+    "done_when": "All CLI matching tools read and write through try/matching/matching.db without creating separate state.json or results.txt files; all unit tests (`python3 -m unittest discover -s tools -p 'test_*match*.py'`) pass; docs/parallel-matching.md updated."
+   },
+   {
+    "id": "R145",
+    "order": 130,
+    "phase": "P6",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "R144"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/scratch_runs.py",
+     "tools/scratch_gc.py",
+     "tools/scratch_inventory.py",
+     "docs/scratch-lifecycle.md"
+    ],
+    "title": "Ephemeral /private/tmp worker scratch and automatic /try/ garbage collection",
+    "description": "Eliminate persistent scratch directory sprawl in try/. Update matching.py, match_daemon.py, match_ladder.py, automatch.py, and permute_batch.py so per-attempt compiler, m2c, repair, and permuter work directories are allocated under OS temp (/private/tmp/cvs2-work-...) inside a context manager and deleted immediately on exit, promoting only strictly improved C drafts and compact JSON diagnostics into try/matching/matching.db. Automatically purge intermediate draft data when a target transitions to integrated. Extend tools/scratch_gc.py to preview and clean migrated legacy artifacts: try/daemon-* (1,546 dirs), try/matching/attempt-* (1,921 dirs), finished try/runs/* (3,344 dirs), try/ladder/*, try/dashboard-local/*, and superseded try/am/* files (requiring explicit user approval before applying deletion).",
+    "done_when": "Running daemon, ladder, automatch, or permuter passes creates zero persistent attempt/run directories under try/; scratch_gc.py plan/apply tests pass and docs/scratch-lifecycle.md documents the simplified layout (try/matching/matching.db, try/cache/contexts/, and bounded rotated logs)."
+   },
+   {
+    "id": "R146",
+    "order": 131,
+    "phase": "P8",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "R144"
+    ],
+    "row": "Live dashboard",
+    "read": [
+     "tools/match_dashboard_cvs2.py",
+     "tools/match_runs.py",
+     "tools/match_telemetry.py",
+     "tools/match_dashboard_cvs2_contract.py",
+     "tools/test_match_dashboard_adapter.py"
+    ],
+    "title": "Dashboard adapter: serve unified SQLite store and merge run/integrate endpoints",
+    "description": "Update tools/match_dashboard_cvs2.py (Cvs2Adapter), tools/match_runs.py, and tools/match_telemetry.py to query try/matching/matching.db directly using read-only SQLite connections instead of parsing queue.json, attempts.jsonl, try/ladder/**/state.json, try/runs/*/run.json, and try/dashboard-local/*/run.json. Replace the split /api/ladder/* and /api/local-run/* execution handlers with one unified pipeline controller (/api/pipeline/status, /api/pipeline/plan, /api/pipeline/start, /api/pipeline/stop, /api/pipeline/integrate, /api/pipeline/seed) supporting CPU-only (t0-t3), local Ollama Qwen (t4), and CLI LLM (codex/claude/gemini) runs plus locked full-ELF integration. Keep legacy /api/status, /api/target, and R45 Contract 1.0 (/api/v1/snapshot, /api/v1/targets) routes intact.",
+    "done_when": "Cvs2Adapter serves all dashboard panels and Contract 1.0 snapshots from matching.db; unified /api/pipeline/* endpoints replace duplicated local-run and ladder state management; all dashboard, adapter, portable, and resilience tests pass."
+   },
+   {
+    "id": "R147",
+    "order": 132,
+    "phase": "P8",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "R146"
+    ],
+    "row": "Live dashboard",
+    "read": [
+     "docs/matching-dashboard.html",
+     "docs/matching-dashboard.md",
+     "tools/match_dashboard_cvs2.py",
+     "tools/test_match_dashboard.py"
+    ],
+    "title": "Dashboard UI: unified target pipeline grid and single Run/Integrate control",
+    "description": "Update docs/matching-dashboard.html and docs/matching-dashboard.md to unify the Target Radar, Auto-match ladder grid, and Local Qwen panels into a single pipeline interface backed by /api/pipeline/* and matching.db: (1) one filterable Target Pipeline Grid displaying every queued function's t0 Draft -> t1 Twin -> t2 Auto-fix -> t3 Shuffle -> t4 Model -> t5 Re-fix -> Integration Gate progress regardless of which CLI tool or UI run produced it; (2) one unified Run Pipeline launcher supporting target selection (Near misses, Value ranked, One TU, Compile-blocked), stage selection (Free CPU pass t0-t3 vs CPU + Model t4-t5), and model backend selection (Local Qwen 14B, Antigravity/Gemini CLI, Claude CLI, Codex CLI) with spend confirmation; and (3) one Integrate Matches button for all candidate matches (best_diff == 0).",
+    "done_when": "Offline and browser checks at 1280x768 and 375px verify the unified pipeline grid, single run launcher, spend confirmation modal, keyboard navigation, and polling focus/scroll stability; PlainLanguageTest and dashboard test suite pass; docs/matching-dashboard.md updated."
    }
   ],
   "completed_ids": [
