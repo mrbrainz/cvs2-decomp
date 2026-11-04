@@ -239,6 +239,23 @@
     "title": "Remove the remaining target text files (Qwen, integrate, seed)",
     "description": "R155 moved ladder runs to matching.db. Still file-based: control_helper.py qwen-prepare writes targets.txt and passes --targets to match_daemon; control.rs and the Python adapter write integrate-targets.txt for ladder integrate --targets; match_dashboard_cvs2.local_run_seed writes a targets file. Give match_daemon and match_ladder integrate a --run ID (targets from the runs row) like R155, switch the app and adapter to it, and delete the file writes.",
     "done_when": "No dashboard path writes a targets text file; Qwen, integrate and seed start from runs rows; adapter and cargo tests pass; byte-identical build unaffected."
+   },
+   {
+    "id": "R158",
+    "order": 130,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Live dashboard",
+    "read": [
+     "tools/dashboard-tauri/core/src/pipeline.rs",
+     "tools/dashboard-tauri/app/build.rs",
+     "docs/matching-dashboard.html"
+    ],
+    "title": "App warns Rebuild needed when its source changed after it was built",
+    "description": "R157 only helps at launch. Record a source fingerprint at build time (build.rs) and have the status payload compare it with the tools/dashboard-tauri sources, tools/dashboard-tauri/helpers and docs/matching-dashboard.html on disk; the Pipeline tab shows Rebuild needed, like the Python dashboard stale_code message, and disables Run pipeline until the app is rebuilt.",
+    "done_when": "Editing a watched file while the app is open shows the message within one poll; a fresh build clears it; cargo tests cover the comparison."
    }
   ],
   "completed_ids": [
@@ -309,6 +326,7 @@
    "R153",
    "R154",
    "R155",
+   "R157",
    "R16",
    "R17",
    "R18",

@@ -2607,6 +2607,23 @@
   "note": "2026-11-04: Cutover done. Queue.state() now yields the same dict from matching.db (one BEGIN IMMEDIATE transaction; null-vs-absent keys preserved; verified 4,173/4,173 tasks identical to queue.json except 11 source-reconciled); log_attempt, parked_targets, ladder load/save/integrate, the automatch register (match_results.read_lines/record_result/rewrite_results) and daemon/local/telemetry/baseline/route/classify/hand_matches readers all use match_db. Added `matching.py query` and a cutover guard on migrate. Full tools suite 652 tests: only the pre-existing backlog-board test fails. Left for later tickets: draft files and scratch dirs (R145); dashboard ladder grid/local-run progress still read per-run state.json (R146); try/am/applied.txt ledger remains a file."
  },
  {
+  "id": "R157",
+  "order": 129,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Live dashboard",
+  "read": [
+   "Matching Dashboard.command",
+   "tools/dashboard-tauri/core/src/control.rs"
+  ],
+  "title": "Launcher rebuilds the app when its source is newer than the binary",
+  "description": "The app is a prebuilt binary but runs tools/ scripts live; after R155 an old binary and the new helper disagreed and every Retry run failed with a missing targets.txt. Matching Dashboard.command now runs cargo tauri build --bundles app (about 15 s incremental) when any .rs, Cargo.* or tauri.conf.json under tools/dashboard-tauri, or docs/matching-dashboard.html, is newer than the bundled binary; a failed build logs to try/dashboard-build.log and opens the existing app. CVS2_DASHBOARD_NO_BUILD=1 skips it.",
+  "done_when": "Launcher detects a newer source file and rebuilds before opening; unchanged tree opens without building.",
+  "note": "2026-11-04: staleness test checked by hand (fresh tree: no hit; touched control.rs: hit); build branch run once (exit 0). Follow-up R158 covers an app that is already open."
+ },
+ {
   "id": "R145",
   "order": 130,
   "phase": "P6",

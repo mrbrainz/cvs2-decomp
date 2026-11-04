@@ -19,6 +19,19 @@ python_only=0
 for arg in "$@"; do
     case $arg in --stop|--status|--snapshot|--contract|--open-browser|--port|--port=*) python_only=1 ;; esac
 done
+# R157: the app is a prebuilt binary but runs tools/ scripts live, so a stale binary breaks runs. Rebuild it
+# when any app source (or the page it embeds) is newer than the binary; a failed build keeps the old app.
+if [ "$python_only" = 0 ] && [ "${CVS2_DASHBOARD_NO_BUILD:-}" != 1 ] && command -v cargo >/dev/null 2>&1; then
+    BIN=$(ls "$ROOT"/tools/dashboard-tauri/target/release/bundle/macos/*.app/Contents/MacOS/* 2>/dev/null | head -n 1)
+    if [ -z "$BIN" ] || [ -n "$(find "$ROOT/tools/dashboard-tauri" -path '*/target' -prune -o -type f \( -name '*.rs' -o -name 'Cargo.*' -o -name 'tauri.conf.json' \) -newer "$BIN" -print -quit; find "$ROOT/docs/matching-dashboard.html" -newer "$BIN" -print -quit)" ]; then
+        echo "Rebuilding the dashboard app (source changed)..."
+        if (cd "$ROOT/tools/dashboard-tauri" && cargo tauri build --bundles app </dev/null >"$ROOT/try/dashboard-build.log" 2>&1); then
+            APP=$(ls -d "$ROOT"/tools/dashboard-tauri/target/release/bundle/macos/*.app 2>/dev/null | head -n 1)
+        else
+            echo "App rebuild failed (see try/dashboard-build.log); opening the existing build." >&2
+        fi
+    fi
+fi
 if [ -n "$APP" ] && [ "$python_only" = 0 ] && [ "${CVS2_DASHBOARD_PYTHON:-}" != 1 ]; then
     exec open -a "$APP" --args --root "$ROOT" --allow-local-run "$@"
 fi
