@@ -54,7 +54,7 @@ void enemy_read(void *arg0) {
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_taiki);
 
 extern s32 a0;
-s16 a0_read();
+u16 a0_read(s16 n);
 void taiki_reset(void *arg0);
 void taiki_reset(void *arg0) {
     s32 temp_v0;
@@ -80,10 +80,10 @@ INCLUDE_ASM("asm/nonmatchings/em_184520", atck_reset);
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_yoke);
 
-s16 a0_read();
-s16 a0_read();
-s16 a0_read();
-s16 a0_read(M2C_UNK);
+u16 a0_read(s16 n);
+u16 a0_read(s16 n);
+u16 a0_read(s16 n);
+u16 a0_read(s16 n);
 s32 a0_adrs_ret();
 void yoke_reset(PLW *wk);
 void yoke_reset(PLW *wk) {
@@ -172,7 +172,22 @@ void em_eye_set(PLW *wk) {
     enemy_read(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", a0_read);
+u16 a0_read(s16 n) {
+    u16 v;
+    switch (n) {
+    case 1:
+        v = *(u16 *)(a0 + a0_cnt2 * 2);
+        if ((u16) a0_rem == 0) {
+            v = (u16)v >> 8;
+        }
+        v &= 0xFF;
+        break;
+    case 2:
+        v = *(u16 *)(a0 + a0_cnt2 * 2);
+        break;
+    }
+    return v;
+}
 
 
 #include "common.h"
