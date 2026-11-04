@@ -295,7 +295,18 @@ void mc_card_yn_set(s8 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/mc", AutoSave);
+M2C_UNK auto_save_window();
+extern void (*auto_save_jmp__1583[])();
+s32 AutoSave(void);
+s32 AutoSave(void) {
+    s32 temp_s0;
+
+    temp_s0 = ((s32 (*)())auto_save_jmp__1583[Sys->unk_000[6]])();
+    if (Sys->unk_000[6] != 0) {
+        auto_save_window();
+    }
+    return temp_s0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", auto_save10);
 
