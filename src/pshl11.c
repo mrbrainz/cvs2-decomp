@@ -42,7 +42,29 @@ void yasakazuki_die(PLW *wk) {
     wk->unk_004 += 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl11", pshl11_set);
+extern void (*pshl11_set_tbl__78[2])(PLW *);
+s32 pshl11_set(PLW *arg0, s32 arg1);
+s32 pshl11_set(PLW *arg0, s32 arg1) {
+    PLW *temp_v0;
+
+    temp_v0 = (void *) (Pull_hitck(0, 0x80, 0));
+    if (temp_v0 != 0) {
+        temp_v0->move = pshl11_set_tbl__78[arg1 & 0xFF];
+        temp_v0->owner = arg0;
+        temp_v0->unk_001 = arg0->unk_001;
+        temp_v0->unk_08C = arg0->unk_548;
+        temp_v0->unk_08E = 0;
+        temp_v0->unk_020 = (s8) arg1;
+        temp_v0->unk_142 = arg0->unk_142;
+        temp_v0->unk_0AF = arg0->unk_0AF;
+        temp_v0->unk_15C = arg0->unk_15C;
+        temp_v0->unk_15A = arg0->unk_15A;
+        temp_v0->unk_000 = 1;
+        temp_v0->unk_024 = 2;
+    }
+    arg0->shell = temp_v0;
+    return (s32) temp_v0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl11", pshl11_02_set);
 
