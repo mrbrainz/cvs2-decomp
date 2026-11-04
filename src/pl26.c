@@ -347,7 +347,7 @@ s32 cmd_ball_ck(s32 arg0);
 s32 cmd_gc26_ck();
 s32 cmd_provoke_ck_00244860(s32);
 s32 cmd_reflect_ck(s32 arg0);
-s32 cmd_sp_arrow_ck(s32);
+s32 cmd_sp_arrow_ck(s32 arg0);
 s32 cmd_sp_bit_ck(PLW *arg0);
 s32 cmd_sp_shoot_ck(s32);
 s32 cmd_sword_ck(s32);
@@ -391,7 +391,22 @@ s32 cmd_sp_bit_ck(PLW *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl26", cmd_sp_arrow_ck);
+M2C_UNK combo_kick(s32, s32);
+s32 cmd_sp_arrow_ck(s32 arg0) {
+    s32 temp_s0;
+
+    temp_s0 = arg0 + 0x300;
+    if (cmd_236236k_check(arg0, temp_s0) == 1) {
+        if ((super_ck((PLW *) arg0) == 1) && (super_ok_ck2(arg0) == 1)) {
+            pl_super_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 8;
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            combo_kick(arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl26", cmd_sp_shoot_ck);
 
