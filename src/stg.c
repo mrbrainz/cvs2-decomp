@@ -153,7 +153,12 @@ INCLUDE_ASM("asm/nonmatchings/stg", stg_tblmove_calc);
 
 INCLUDE_ASM("asm/nonmatchings/stg", stg_tblrevs_calc);
 
-INCLUDE_ASM("asm/nonmatchings/stg", stg_mdlmove_calc);
+s16 stg_mdlmove_calc(s16 *a0, s32 a1, s32 a2, s32 a3);
+s16 stg_mdlmove_calc(s16 *a0, s32 a1, s32 a2, s32 a3) {
+#pragma divbyzerocheck on
+    return a0[(a2 / (a1 / a3)) % a3];
+}
+#pragma divbyzerocheck off
 
 INCLUDE_ASM("asm/nonmatchings/stg", stg_mtnmove_calc_l);
 

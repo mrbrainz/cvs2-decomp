@@ -205,7 +205,16 @@ void round_timer_type_set(void) {
     M2C_FIELD(Sys, s16 *, 0x10C) = *(s16 *)((u8 *)&round_timer_type_tbl + Sys->unk_033[6] * 2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/body", round_timer_calc);
+s16 round_timer_calc(void);
+s16 round_timer_calc(void) {
+#pragma divbyzerocheck on
+    s32 n;
+    s32 i;
+    n = M2C_FIELD(Sys, s16 *, 0x10E) * 10 - 1;
+    i = M2C_FIELD(Sys, s8 *, 0x38);
+    return (n / ((s16 *)&round_timer_tbl)[i]) % 10;
+}
+#pragma divbyzerocheck off
 
 M2C_UNK Hitck_move(M2C_UNK);
 M2C_UNK ScrollMainMove();
