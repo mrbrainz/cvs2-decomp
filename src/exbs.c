@@ -37,10 +37,55 @@ void ending_move(void) {
     ending_move_jp__60[M2C_FIELD(Sys, s16 *, 0x16)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", nmnm_ending);
-
 void to_staff_init();
 M2C_UNK ending_cut_sub();
+s32 Dm20_01_set();
+s32 Dm21_set();
+void nmnm_ending(void);
+void nmnm_ending(void) {
+    s8 temp_a3;
+
+    if (Start_demo_cut() != 0) {
+        ending_cut_sub();
+    }
+    temp_a3 = Sys->unk_000[4];
+    switch (temp_a3) {
+    case 0:
+        Sys->unk_000[4] = 3;
+        break;
+    case 1:
+        Sys->unk_000[4] = 2;
+        M2C_FIELD(Sys, s16 *, 8) = 0x1F;
+        screen_fade_set(-1, 0x1E, 1);
+        sdStreamFadeOutN(0x1E);
+        sdAllSoundOffN();
+        break;
+    case 2:
+        M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) - 1);
+        if (M2C_FIELD(Sys, s16 *, 8) <= 0) {
+            Sys->unk_000[4] = 5;
+            break;
+        }
+        break;
+    case 3:
+        if (Dm20_01_set() != 0) {
+            Sys->unk_000[4] += 1;
+            break;
+        }
+        break;
+    case 4:
+        if (Dm21_set() != 0) {
+            Sys->unk_000[4] += 1;
+            break;
+        }
+        break;
+    case 5:
+        Sys->unk_000[3] += 1;
+        to_staff_init();
+        break;
+    }
+}
+
 void nmbs_ending(void);
 void nmbs_ending(void) {
     s8 temp_a3;
