@@ -46,7 +46,27 @@ void Work_move(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pull", Pull_work);
 
-INCLUDE_ASM("asm/nonmatchings/pull", Pull_work_top);
+void Pull_work_top(void *arg0, void *arg1, s32 arg2);
+void Pull_work_top(void *arg0, void *arg1, s32 arg2) {
+    s32 temp_a0;
+    void **temp_a0_2;
+    void **temp_a2;
+
+    temp_a0 = (arg2 & 0xFF) * 4;
+    temp_a2 = (void *) ((u8 *)Work_chain_top + temp_a0);
+    if (*temp_a2 == 0) {
+        temp_a0_2 = (void **)((u8 *)Work_chain_end + temp_a0);
+        if (*temp_a0_2 == 0) {
+            *temp_a0_2 = arg1;
+            *temp_a2 = arg1;
+            return;
+        }
+    }
+    M2C_FIELD(arg1, s32 *, 8) = 0;
+    M2C_FIELD(arg1, void **, 0xC) = (void *) *temp_a2;
+    M2C_FIELD(*temp_a2, void **, 8) = arg1;
+    *temp_a2 = arg1;
+}
 
 void Pull_work_end(s32 unused, void *arg1, s32 arg2);
 void Pull_work_end(s32 unused, void *arg1, s32 arg2) {
