@@ -2,7 +2,27 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", poladrs_change);
+void poladrs_change(void *arg0, void *arg1);
+void poladrs_change(void *arg0, void *arg1) {
+    s32 temp_a2;
+    s32 temp_a3;
+    u8 *var_a1;
+
+    var_a1 = arg1;
+    temp_a3 = (s32) arg1;
+    temp_a2 = (s32) ((u8 *)arg0 - (M2C_FIELD(arg0, s32 *, 8) - 0x20));
+    M2C_FIELD(arg0, s32 *, 0) = (s32) (M2C_FIELD(arg0, s32 *, 0) + temp_a2);
+    M2C_FIELD(arg0, s32 *, 4) = (s32) (M2C_FIELD(arg0, s32 *, 4) + temp_a2);
+    M2C_FIELD(arg0, s32 *, 8) = (s32) (M2C_FIELD(arg0, s32 *, 8) + temp_a2);
+    goto loop_check;
+loop_body:
+    M2C_FIELD(var_a1, s32 *, 8) = (s32) (M2C_FIELD(var_a1, s32 *, 8) + temp_a3);
+    var_a1 += 0x10;
+loop_check:
+    if (M2C_FIELD(var_a1, s16 *, 0) > 0) {
+        goto loop_body;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_player);
 
@@ -14,7 +34,7 @@ INCLUDE_ASM("asm/nonmatchings/load_140750", load_set);
 
 M2C_UNK AR_load_texture_memory(M2C_UNK, s32);
 M2C_UNK AR_set_material(u8 *, s32, M2C_UNK);
-M2C_UNK poladrs_change(s32, s32);
+void poladrs_change(void *arg0, void *arg1);
 M2C_UNK Meltw(s32, s32);
 M2C_UNK Meltw(s32, s32);
 extern s32 RAM_FREE_WORK_START;
@@ -25,7 +45,7 @@ void load_tex_stage(void);
 void load_tex_stage(void) {
     light_set_stage();
     Meltw((s32)((u8 *)RAM_FREE_WORK_START + 0x670000), RAM_FREE_WORK_START);
-    poladrs_change((s32)((u8 *)RAM_FREE_WORK_START + 0x500000), RAM_FREE_WORK_START);
+    poladrs_change((void *)((s32)((u8 *)RAM_FREE_WORK_START + 0x500000)), (void *) RAM_FREE_WORK_START);
     AR_load_texture_memory(0x810, RAM_FREE_WORK_START);
     AR_set_material(model_work, (s32)((u8 *)RAM_FREE_WORK_START + 0x500000), 0x810);
     if (stage_type == 4) {
@@ -43,7 +63,7 @@ void load_tex_effect();
 void load_tex_effect(void *arg0) {
     light_set(0);
     Meltw(RAM_FREE_WORK_START + M2C_FIELD(arg0, s32 *, 4), RAM_FREE_WORK_START);
-    poladrs_change(RAM_FREE_WORK_START + M2C_FIELD(arg0, s32 *, 0), RAM_FREE_WORK_START);
+    poladrs_change((void *)(RAM_FREE_WORK_START + M2C_FIELD(arg0, s32 *, 0)), (void *) RAM_FREE_WORK_START);
     AR_load_texture_memory(0x850, RAM_FREE_WORK_START);
     AR_set_material(model_work + 0x20, RAM_FREE_WORK_START + M2C_FIELD(arg0, s32 *, 0), 0x850);
     AR_set_effect_model(model_work + 0x20, RAM_FREE_WORK_START + M2C_FIELD(arg0, s32 *, 0), RAM_COM_EFCT_START, 0x10000);
