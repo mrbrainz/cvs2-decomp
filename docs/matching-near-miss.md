@@ -1,6 +1,6 @@
 # Near-miss drafts by cause (R64, s97, 2026-10-29)
 
-Input: try/matching/queue.json, every non-integrated task with `result: diff=N`
+Input (2026-10-29 snapshot of the queue, now `targets` rows in try/matching/matching.db): every non-integrated task with `result: diff=N`
 (53 tasks). Each draft (manifest `draft_path`) was recompiled with tools/cmpfn.py
 `-v` against the current asm. Scripts and raw diffs: try/s97_r64/{collect,classify}.py,
 diffs.json (gitignored scratch). Tags are heuristic (one draft can carry several); the

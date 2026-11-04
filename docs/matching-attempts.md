@@ -1,8 +1,9 @@
 # Matching attempt log (roadmap R01)
 
-`tools/matching.py run` appends one JSON line per scored attempt to
-`try/matching/attempts.jsonl` (local, ignored). Writes are single `O_APPEND`
-writes, safe for concurrent workers. Every record has all fields; unknown = `null`.
+Every scored attempt is a row in the `attempts` table of `try/matching/matching.db` (local, ignored; R143/R144; the old
+`attempts.jsonl` is frozen history and paths ending `attempts.jsonl` resolve to the sibling `matching.db`). Writes are atomic
+transactions, safe for concurrent workers. Read with `match_db.iter_attempts()` / `attempts_since()`. Every record has all fields;
+unknown = `null`.
 
 | Field | Meaning |
 |---|---|
@@ -51,7 +52,7 @@ to the same target `run_id`; it is neither a scored attempt nor billable usage.
 Batch MATCHes receive a result only after integration resolves. A provisional
 function MATCH or a verified but uncommitted source is not an integrated match.
 
-`python3 tools/match_daemon.py report --log try/matching/attempts.jsonl`
+`python3 tools/match_daemon.py report`
 adds `_efficiency.by_backend` and `_efficiency.by_target_run` to the JSON report.
 A target run is the existing per-target `run_id`, not an entire daemon invocation.
 Each group reports calls, function matches, integrated matches, total input,

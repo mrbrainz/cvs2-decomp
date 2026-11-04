@@ -7,6 +7,11 @@ Personal study decompilation of Capcom vs. SNK 2 (PS2, NTSC-U SLUS-20246 v1.01).
 3. `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
 4. `.venv/bin/splat split config/cvs2.yaml`
 
-Progress dashboard: double-click **Matching Dashboard.command** (read-only, local; guide: docs/matching-dashboard.md).
+## Matching dashboard
+
+Double-click **Matching Dashboard.command**: opens the native app (`tools/dashboard-tauri`, build once with `cargo tauri build --bundles app`)
+or falls back to the Python server. Shows progress, queue and runs; its Pipeline tab starts matching runs and integrates matches.
+Guide: docs/matching-dashboard.md. Matching workflow: docs/parallel-matching.md. All matching state is the local SQLite store
+`try/matching/matching.db`.
 
 See CONTEXT.md and NOTES.md.

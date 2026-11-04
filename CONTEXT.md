@@ -3,7 +3,7 @@
 Keep this file short: rules and current state only. Recent handoffs and history index: docs/HISTORY.md; older detail: dated docs/archive/history-*.md (read only when relevant). Findings: NOTES.md / docs/.
 
 ## Start
-Progress dashboard: double-click `Matching Dashboard.command` (guide docs/matching-dashboard.md).
+Dashboard: double-click `Matching Dashboard.command` (native app if built, else Python; docs/matching-dashboard.md). Matching workflow: docs/parallel-matching.md; scratch/cleanup: docs/scratch-lifecycle.md. All matching state is `try/matching/matching.db`.
 1. Read the area doc you need: NOTES.md (build/compiler/splat/automatch), docs/mechanics.md, docs/chardata.md, docs/assets.md, port/README.md + FLIB.md + READINESS.md, docs/TECH_DEBT.md.
 2. Claim an **Ownership** row before editing. 3. Pass **Verify**. 4. Append a **Handoff** to docs/HISTORY.md; update Status.
 
@@ -39,10 +39,10 @@ Active files contain only unfinished work plus compact `completed_ids` for depen
 ## Ownership (one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | CONTEXT.md, docs/parallel-matching.md, docs/HISTORY.md, docs/archive/history-*.md, docs/TECH_DEBT.md, docs/scratch-lifecycle.md, NOTES.md | claude-sonnet-5-5 / 2026-11-04 (docs rewrite) | claimed |
+| Docs | Operating manual | CONTEXT.md, docs/parallel-matching.md, docs/HISTORY.md, docs/archive/history-*.md, docs/TECH_DEBT.md, docs/scratch-lifecycle.md, NOTES.md | – | free |
 | Backlog | Board and ticket data | docs/backlogs.html, docs/port-backlog.js, docs/research-backlog.js, docs/matching-roadmap.js, docs/tech-debt.js, docs/archive/*-done.js, docs/backlog-workflow.md, tools/backlog.mjs, tools/test_backlog.mjs | – | free |
-| Match | Live dashboard | tools/match_dashboard.py, tools/match_dashboard_contract.py, tools/test_match_dashboard_contract.py, tools/match_dashboard_cvs2.py, tools/test_match_dashboard_adapter.py, tools/match_dashboard_cvs2_contract.py, tools/match_dashboard_json.py, tools/test_match_dashboard_portable.py, tools/test_match_dashboard.py, docs/matching-dashboard.*, tools/hand_matches.py, tools/test_hand_matches.py, docs/hand-matches.json, STATUS.md, tools/match_progress.py, tools/test_match_progress.py, tools/match_runs.py, tools/test_match_runs.py, tools/test_match_resilience.py, tools/dashboard-tauri/ | claude-sonnet-5-5 / 2026-11-04 (docs rewrite) | claimed |
-| Match | Matching / automatch | src/*.c, tools/{match_ladder,match_ladder_integrate,test_match_ladder,test_match_ladder_integrate,scratch_*,test_scratch_*,matching_survey,match_bundle,match_daemon,matching,test_matching,automatch,automatch_variants,match_worker,cmpfn,tucmp,match_normalize,test_cmpfn,test_match_isolation,test_match_isolation_contract,failfix,plw_fields,gen_struct,fix_call_args,fix_uninit_args,match_supervisor,test_match_supervisor,match_results,test_match_results,permute_splice,permute,permute_batch,call_clobbers,plw_type,test_call_clobbers_plw_type,atomic_write,test_atomic_write,match_baseline,test_match_baseline,test_match_bundle,match_repair,test_match_repair,match_local,match_local_bench,test_match_local,match_db,test_match_db}.py, try/am_bulk.py | – | free |
+| Match | Live dashboard | tools/match_dashboard.py, tools/match_dashboard_contract.py, tools/test_match_dashboard_contract.py, tools/match_dashboard_cvs2.py, tools/test_match_dashboard_adapter.py, tools/match_dashboard_cvs2_contract.py, tools/match_dashboard_json.py, tools/test_match_dashboard_portable.py, tools/test_match_dashboard.py, docs/matching-dashboard.*, tools/hand_matches.py, tools/test_hand_matches.py, docs/hand-matches.json, STATUS.md, tools/match_progress.py, tools/test_match_progress.py, tools/match_runs.py, tools/test_match_runs.py, tools/test_match_resilience.py, tools/dashboard-tauri/, Matching Dashboard.command, .github/workflows/dashboard-tauri.yml | – | free |
+| Match | Matching / automatch | src/*.c, tools/{match_ladder,match_ladder_integrate,test_match_ladder,test_match_ladder_integrate,scratch_*,test_scratch_*,matching_survey,match_bundle,match_daemon,matching,test_matching,automatch,automatch_variants,match_worker,cmpfn,tucmp,match_normalize,test_cmpfn,test_match_isolation,test_match_isolation_contract,failfix,plw_fields,gen_struct,fix_call_args,fix_uninit_args,match_supervisor,test_match_supervisor,match_results,test_match_results,permute_splice,permute,permute_batch,call_clobbers,plw_type,test_call_clobbers_plw_type,atomic_write,test_atomic_write,match_baseline,test_match_baseline,test_match_bundle,match_repair,test_match_repair,match_local,match_local_bench,test_match_local,match_db,test_match_db,xplat,test_xplat}.py, try/am_bulk.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
 | Data | Frame data | tools/framedata.py, tools/framedata_diff.py, tools/test_framedata_diff.py, tools/charset_calls.py, tools/test_framedata.py, tools/test_charset_calls.py, tools/symbol_addrs.py, tools/test_symbol_addrs.py, docs/chardata.md | – | free |
@@ -77,6 +77,7 @@ Claim: set Owner `model/session + date`, Status `claimed`; commit alone: `git co
 - `pkill -f wibo` / broad wibo kills (kill a specific PID only).
 - Re-split with splat from a worktree (shared asm/ symlink).
 - Hand-compile a shared TU with errors via mwccgap/wibo (hangs): use tools/tucmp.py on a copy, or apply → `ninja` → restore.
+- Use `fcntl`, `os.killpg`, `os.kill(pid, 0)`, `start_new_session` or `signal.SIGKILL` directly in matching tools: use `tools/xplat.py`.
 - Run MWCC without `</dev/null`. Wait with `while pgrep -f` (matches itself).
 - Write `*/` in PLW.txt comments. Put lasting tools in try/ (gitignored scratch; use tools/).
 
@@ -98,4 +99,5 @@ PLW player/object work struct (wk = `PLW *`; shells/effects too). lever/lever2 =
 - PCSX2 runtime RE: `pcsx2` MCP server (breakpoints, watchpoints, step, regs, memory) against patched PCSX2 from mrbrainz/PCSX2-MCP-macOS (`~/Sites/PCSX2-MCP-macOS`); how-to and rules at the top of docs/mechanics.md. CLI fallbacks: `tools/pcsx2dbg.py`, `tools/pine.py` (memory only, PINE on).
 - PCSX2 AX workaround (s81c, not guaranteed): toggle EE→IOP→EE, re-snapshot; right-click cell, Down×2, Return opens Edit (port/FLIB.md).
 - macOS: Control+Click = right-click; Fn+Control+F2 = menu bar.
+- Native dashboard: `cargo test --manifest-path tools/dashboard-tauri/Cargo.toml` (≈80 s); build the app per docs/matching-dashboard.md. Run control needs python3, node, git on PATH.
 - Claude: CLAUDE.md includes this file; worktrees under .claude/worktrees/. Others: AGENTS.md points here.
