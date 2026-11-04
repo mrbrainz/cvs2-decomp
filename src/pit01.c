@@ -46,7 +46,40 @@ void pit01_02(void *arg0, void *arg1) {
     fa_arg0_100->v = (f32) (0.5f * (1.0f - ((f32) var_v1 / (f32) M2C_FIELD(arg1, s8 *, 0x1A8))));
 }
 
-INCLUDE_ASM("asm/nonmatchings/pit01", pit01_03);
+extern float vec0[];
+extern float vec1[];
+void pit01_03(void *arg0, void *arg1);
+void pit01_03(void *arg0, void *arg1) {
+    struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
+    struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
+    struct { s8 p[0x88]; s16 v; } *fa_arg0_88;
+    fa_arg0_4 = (void *)arg0;
+    fa_arg0_2 = (void *)arg0;
+    fa_arg0_88 = (void *)arg0;
+    if (fa_arg0_4->v == 0) {
+        fa_arg0_88->v = (s16) ((M2C_FIELD(arg0, s8 *, 0x20) * 4) + 0xB);
+        M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        fa_arg0_2->v = 0;
+        fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
+        *(u32 *)((u8 *)arg0 + 0x64) = 0x3F800000;
+        *(u32 *)((u8 *)arg0 + 0x68) = 0x3F800000;
+        *(u32 *)((u8 *)arg0 + 0x6C) = 0x3F800000;
+    }
+    if (M2C_FIELD(arg1, s8 *, 0x1A9) < 0x11) {
+        fa_arg0_2->v = 1;
+        if (!(M2C_FIELD(Sys, s32 *, 0x18) & 4)) {
+            *(float *)((u8 *)arg0 + 0x64) = vec0[0];
+            *(float *)((u8 *)arg0 + 0x6C) = vec0[1];
+            *(float *)((u8 *)arg0 + 0x68) = vec0[2];
+            return;
+        }
+        *(float *)((u8 *)arg0 + 0x64) = vec1[0];
+        *(float *)((u8 *)arg0 + 0x6C) = vec1[1];
+        *(float *)((u8 *)arg0 + 0x68) = vec1[2];
+        return;
+    }
+    fa_arg0_2->v = 0;
+}
 
 void pit01_mv01(void) {
 
