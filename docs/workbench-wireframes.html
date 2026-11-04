@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PS2 Decompilation Workbench — Interactive UX Wireframes</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #0b0f17;
+      --foreground: #e5e7eb;
+      --card: #111827;
+      --secondary: #1f2937;
+      --muted: #374151;
+      --muted-foreground: #9ca3af;
+      --accent: #263244;
+      --border: #2d3748;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--background);
+      color: var(--foreground);
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    .nav-btn.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      font-weight: 600;
+    }
+    .subtab-btn.active {
+      border-bottom: 2px solid var(--primary);
+      color: var(--foreground);
+      font-weight: 600;
+    }
+    .rom-cell {
+      transition: transform 0.1s ease, opacity 0.1s ease;
+    }
+    .rom-cell:hover {
+      transform: scaleY(1.25);
+      opacity: 0.95;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] select-none">
+
+  <!-- App Shell Container -->
+  <div class="flex flex-col min-h-[760px] border border-[var(--border)] rounded-lg overflow-hidden shadow-lg bg-[var(--background)]">
+
+    <!-- 1. TOP GLOBAL BAR -->
+    <header class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[var(--card)] border-b border-[var(--border)]">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 text-xs font-bold rounded bg-[var(--primary)] text-[var(--primary-foreground)]">TAURI v2</span>
+        <select id="projectSwitcher" onchange="switchGamePreset(this.value)" class="bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] rounded px-2.5 py-1 text-xs font-semibold cursor-pointer">
+          <option value="cvs2">Capcom vs. SNK 2 (SLUS-20246)</option>
+          <option value="mvc2">Marvel vs. Capcom 2 (SLUS-20486) [Preset]</option>
+          <option value="new">+ New PS2 Game Project Wizard...</option>
+        </select>
+        <div class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded bg-[var(--secondary)] border border-[var(--border)] text-xs">
+          <span class="text-[var(--muted-foreground)]">Game Matched:</span>
+          <span id="topMatchedText" class="font-bold mono text-[var(--foreground)]">1,923 / 11,414 (16.8%)</span>
+          <div class="w-20 h-2 bg-[var(--muted)] rounded overflow-hidden">
+            <div id="topProgressBar" class="h-full bg-emerald-500" style="width: 16.8%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- SHA1 Badge -->
+        <button onclick="triggerVerifyToast()" class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 text-xs font-medium hover:bg-emerald-500/25">
+          <span>●</span>
+          <span class="mono">SHA1 OK (d88856d)</span>
+        </button>
+
+        <!-- PCSX2 + MCP Live Pill -->
+        <button onclick="switchView('pcsx2')" class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-sky-500/15 text-sky-400 border border-sky-500/30 text-xs font-medium hover:bg-sky-500/25" title="Click to open PCSX2 Runtime & MCP Studio">
+          <span id="pcsx2StatusDot" class="text-emerald-400">●</span>
+          <span id="pcsx2TopLabel" class="mono">PCSX2: Paused @ 0x1359D4 | MCP: Ready</span>
+        </button>
+
+        <!-- Active Pipeline Drawer Toggle -->
+        <button onclick="toggleDrawer('pipelineDrawer')" class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30 text-xs font-semibold hover:bg-amber-500/25">
+          <span>⚡</span>
+          <span id="activeJobsBadge">Pipeline: 3/4 Workers (t2)</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN BODY: LEFT NAV + WORKSPACE + OPTIONAL DRAWER -->
+    <div class="flex flex-1 min-h-[670px] relative">
+
+      <!-- 2. LEFT NAVIGATION RAIL -->
+      <aside class="w-56 shrink-0 bg-[var(--card)] border-r border-[var(--border)] flex flex-col justify-between p-2">
+        <div class="space-y-1">
+          <div class="px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+            Workspaces
+          </div>
+          <button onclick="switchView('overview')" id="nav-overview" class="nav-btn active w-full flex items-center justify-between px-3 py-2 rounded text-xs text-left hover:bg-[var(--accent)] transition">
+            <span>1. Overview & ROM Map</span>
+            <span class="mono text-xs opacity-75">16.8%</span>
+          </button>
+          <button onclick="switchView('functions')" id="nav-functions" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded text-xs text-left hover:bg-[var(--accent)] transition">
+            <span>2. Functions & Pipeline</span>
+            <span class="mono text-xs px-1.5 py-0.5 rounded bg-[var(--secondary)]">11,414</span>
+          </button>
+          <button onclick="switchView('workbench')" id="nav-workbench" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded text-xs text-left hover:bg-[var(--accent)] transition">
+            <span>3. Function Workbench</span>
+            <span class="mono text-xs px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400">IDE</span>
+          </button>
+          <button onclick="switchView('structs')" id="nav-structs" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded text-xs text-left hover:bg-[var(--accent)] transition">
+            <span>4. Structs & Symbols</span>
+            <span class="mono text-xs opacity-75">PLW</span>
+          </button>
+          <button onclick="switchView('pcsx2')" id="nav-pcsx2" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded text-xs text-left hover:bg-[var(--accent)] transition">
+            <span>5. PCSX2 & MCP Studio</span>
+            <span class="mono text-xs px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400">21512</span>
+          </button>
+          <button onclick="switchView('project')" id="nav-project" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded text-xs text-left hover:bg-[var(--accent)] transition">
+            <span>6. Project, GC & Backlog</span>
+            <span class="mono text-xs opacity-75">Cfg</span>
+          </button>
+        </div>
+
+        <!-- Design Decisions Callout inside Sidebar -->
+        <div class="p-2.5 rounded bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
+          <div class="text-xs font-bold text-[var(--foreground)]">UX Decisions Applied:</div>
+          <div class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            ✓ <b>No Seed Button:</b> All 11,414 fns indexed automatically.<br/>
+            ✓ <b>Full Code/ASM:</b> Live C editor & side-by-side ASM diff.<br/>
+            ✓ <b>PCSX2 + MCP:</b> Port 21512 + pause guard + struct watch.
+          </div>
+        </div>
+      </aside>
+
+      <!-- 3. WORKSPACE CONTENT AREA -->
+      <main class="flex-1 p-4 overflow-y-auto space-y-4">
+
+        <!-- Notification Banner -->
+        <div id="toastBanner" class="hidden items-center justify-between px-3 py-2 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-xs">
+          <span id="toastMessage">Action completed.</span>
+          <button onclick="document.getElementById('toastBanner').classList.add('hidden')" class="font-bold px-2">✕</button>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 1: OVERVIEW & INTERACTIVE ROM MAP                                -->
+        <!-- ===================================================================== -->
+        <section id="view-overview" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-base font-bold">Overview & Interactive ELF Memory Map</h1>
+              <p class="text-xs text-[var(--muted-foreground)]">Click any funnel bar or ROM block to jump straight into matching or gate repair. Zero manual target seeding required.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="integrateQueuedMatches()" class="px-3 py-1.5 rounded bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-500">
+                ★ Integrate 14 Ready Matches to src/ & Verify SHA1
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Actionable Headline KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1.5">
+              <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+                <span>GAME FUNCTIONS MATCHED</span>
+                <span class="mono text-emerald-400 font-semibold">+38 today</span>
+              </div>
+              <div class="text-lg font-bold mono">1,923 <span class="text-xs font-normal text-[var(--muted-foreground)]">/ 11,414 (16.8%)</span></div>
+              <div class="text-xs text-[var(--muted-foreground)]">SDK/Lib: 2,488 fns excluded (0x002B8480+)</div>
+            </div>
+
+            <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1.5">
+              <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+                <span>READY TO INTEGRATE (PASS)</span>
+                <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 mono">0 diff</span>
+              </div>
+              <div class="text-lg font-bold mono text-emerald-400">14 functions</div>
+              <button onclick="filterFunctionsAndOpen('pass', '')" class="text-xs text-[var(--primary)] hover:underline font-medium">
+                Inspect & Apply to src/ →
+              </button>
+            </div>
+
+            <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1.5">
+              <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+                <span>BLOCKED AT t0 GATE (NEEDS_FIX)</span>
+                <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 mono">Auto-Fixable</span>
+              </div>
+              <div class="text-lg font-bold mono text-amber-400">1,750 functions</div>
+              <button onclick="filterFunctionsAndOpen('needs_fix', 'jtbl')" class="text-xs text-amber-400 hover:underline font-medium">
+                Open Gate Auto-Fixer (1,091 jtbl) →
+              </button>
+            </div>
+
+            <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1.5">
+              <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+                <span>CLOSE DIFFS (≤ 5 INSNS)</span>
+                <span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400 mono">t3 / t4 / t5</span>
+              </div>
+              <div class="text-lg font-bold mono text-sky-400">312 functions</div>
+              <button onclick="switchView('workbench')" class="text-xs text-sky-400 hover:underline font-medium">
+                Open Top Candidate in Workbench →
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive ELF Memory Map -->
+          <div class="p-3.5 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h2 class="text-xs font-bold uppercase tracking-wider">Interactive ELF Memory Map (<span class="mono">0x00100000 – 0x00334400</span>)</h2>
+                <span class="text-xs text-[var(--muted-foreground)]">— Click any TU segment to filter functions</span>
+              </div>
+              <div class="flex items-center gap-3 text-xs">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> Matched (src/)</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500 inline-block"></span> In Progress (t1–t4)</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span> Gate Blocked (t0)</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--muted)] inline-block"></span> Unworked</span>
+              </div>
+            </div>
+
+            <!-- Interactive Strip -->
+            <div id="romMapContainer" class="flex h-8 w-full rounded overflow-hidden border border-[var(--border)] gap-[1px] bg-[var(--border)] cursor-pointer">
+              <!-- Populated by JS -->
+            </div>
+
+            <div id="romHoverInfo" class="flex items-center justify-between text-xs px-2.5 py-1.5 rounded bg-[var(--secondary)] mono">
+              <span>Selected Segment: <b>game_001C18B0.c</b> (0x001C18B0–0x001C6400) — 42/118 matched (35.6%), 19 close diffs, 14 jtbl</span>
+              <button onclick="filterFunctionsAndOpen('all', '')" class="text-[var(--primary)] font-sans font-semibold hover:underline">Open TU in Functions Table →</button>
+            </div>
+          </div>
+
+          <!-- Two-Column Bottom Row: Pipeline Funnel + Quick Win TUs -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <!-- Funnel -->
+            <div class="p-3.5 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h2 class="text-xs font-bold uppercase tracking-wider">Unified Pipeline Stage Funnel (All 11,414 Game Fns)</h2>
+                <span class="text-xs text-[var(--muted-foreground)]">Click any stage to act</span>
+              </div>
+
+              <div class="space-y-2 text-xs">
+                <div onclick="filterFunctionsAndOpen('unworked', '')" class="p-2 rounded bg-[var(--secondary)] hover:bg-[var(--accent)] cursor-pointer flex items-center justify-between gap-2">
+                  <div class="w-44 font-medium">Unworked (Ready for <span class="mono">t0 m2c</span>)</div>
+                  <div class="flex-1 h-2.5 bg-[var(--muted)] rounded overflow-hidden"><div class="h-full bg-slate-400" style="width: 45%"></div></div>
+                  <div class="w-16 text-right mono font-bold">5,210</div>
+                  <span class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Run t0</span>
+                </div>
+
+                <div onclick="filterFunctionsAndOpen('needs_fix', 'jtbl')" class="p-2 rounded bg-[var(--secondary)] hover:bg-[var(--accent)] cursor-pointer flex items-center justify-between gap-2">
+                  <div class="w-44 font-medium text-amber-400">Gate <span class="mono">t_fix</span>: Jump Table (<span class="mono">jtbl</span>)</div>
+                  <div class="flex-1 h-2.5 bg-[var(--muted)] rounded overflow-hidden"><div class="h-full bg-amber-500" style="width: 16%"></div></div>
+                  <div class="w-16 text-right mono font-bold text-amber-400">1,091</div>
+                  <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/40 font-semibold">Auto-Fix</span>
+                </div>
+
+                <div onclick="filterFunctionsAndOpen('needs_fix', 'undeclared')" class="p-2 rounded bg-[var(--secondary)] hover:bg-[var(--accent)] cursor-pointer flex items-center justify-between gap-2">
+                  <div class="w-44 font-medium text-amber-400">Gate <span class="mono">t_fix</span>: Undeclared Callees</div>
+                  <div class="flex-1 h-2.5 bg-[var(--muted)] rounded overflow-hidden"><div class="h-full bg-amber-500" style="width: 9%"></div></div>
+                  <div class="w-16 text-right mono font-bold text-amber-400">468</div>
+                  <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/40 font-semibold">Infer Args</span>
+                </div>
+
+                <div onclick="filterFunctionsAndOpen('fail', '')" class="p-2 rounded bg-[var(--secondary)] hover:bg-[var(--accent)] cursor-pointer flex items-center justify-between gap-2">
+                  <div class="w-44 font-medium text-sky-400">Automated Queue (<span class="mono">t1–t3</span>)</div>
+                  <div class="flex-1 h-2.5 bg-[var(--muted)] rounded overflow-hidden"><div class="h-full bg-sky-500" style="width: 24%"></div></div>
+                  <div class="w-16 text-right mono font-bold text-sky-400">2,722</div>
+                  <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 border border-sky-500/40 font-semibold">Run t2/t3</span>
+                </div>
+
+                <div onclick="switchView('workbench')" class="p-2 rounded bg-[var(--secondary)] hover:bg-[var(--accent)] cursor-pointer flex items-center justify-between gap-2">
+                  <div class="w-44 font-medium text-emerald-400">Matched (<span class="mono">src/</span> + Queued)</div>
+                  <div class="flex-1 h-2.5 bg-[var(--muted)] rounded overflow-hidden"><div class="h-full bg-emerald-500" style="width: 17%"></div></div>
+                  <div class="w-16 text-right mono font-bold text-emerald-400">1,923</div>
+                  <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-semibold">View</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Top Translation Units by Quick Wins -->
+            <div class="p-3.5 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h2 class="text-xs font-bold uppercase tracking-wider">High-Yield Translation Units (Quick Wins)</h2>
+                <span class="text-xs text-[var(--muted-foreground)]">Sorted by ≤5-insn diffs + auto-fixable gates</span>
+              </div>
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                    <th class="py-1.5">Translation Unit</th>
+                    <th class="py-1.5">Matched</th>
+                    <th class="py-1.5">≤5 Diff</th>
+                    <th class="py-1.5">Jtbl Gate</th>
+                    <th class="py-1.5 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border)] mono">
+                  <tr class="hover:bg-[var(--accent)] cursor-pointer" onclick="filterFunctionsAndOpen('all', '')">
+                    <td class="py-2 font-semibold">game_001C18B0.c <span class="text-[var(--muted-foreground)] font-sans">(Player Action)</span></td>
+                    <td class="py-2 text-emerald-400">42 / 118</td>
+                    <td class="py-2 text-sky-400 font-bold">19 fns</td>
+                    <td class="py-2 text-amber-400">14 fns</td>
+                    <td class="py-2 text-right font-sans"><span class="text-[var(--primary)] font-semibold">Open TU →</span></td>
+                  </tr>
+                  <tr class="hover:bg-[var(--accent)] cursor-pointer" onclick="filterFunctionsAndOpen('all', '')">
+                    <td class="py-2 font-semibold">game_0016FE00.c <span class="text-[var(--muted-foreground)] font-sans">(Hitbox/Col)</span></td>
+                    <td class="py-2 text-emerald-400">31 / 94</td>
+                    <td class="py-2 text-sky-400 font-bold">12 fns</td>
+                    <td class="py-2 text-amber-400">8 fns</td>
+                    <td class="py-2 text-right font-sans"><span class="text-[var(--primary)] font-semibold">Open TU →</span></td>
+                  </tr>
+                  <tr class="hover:bg-[var(--accent)] cursor-pointer" onclick="filterFunctionsAndOpen('all', '')">
+                    <td class="py-2 font-semibold">game_00185100.c <span class="text-[var(--muted-foreground)] font-sans">(Super/Groove)</span></td>
+                    <td class="py-2 text-emerald-400">64 / 140</td>
+                    <td class="py-2 text-sky-400 font-bold">11 fns</td>
+                    <td class="py-2 text-amber-400">3 fns</td>
+                    <td class="py-2 text-right font-sans"><span class="text-[var(--primary)] font-semibold">Open TU →</span></td>
+                  </tr>
+                  <tr class="hover:bg-[var(--accent)] cursor-pointer" onclick="filterFunctionsAndOpen('all', '')">
+                    <td class="py-2 font-semibold">game_00210A00.c <span class="text-[var(--muted-foreground)] font-sans">(AI/CPU State)</span></td>
+                    <td class="py-2 text-emerald-400">18 / 88</td>
+                    <td class="py-2 text-sky-400 font-bold">9 fns</td>
+                    <td class="py-2 text-amber-400">21 fns</td>
+                    <td class="py-2 text-right font-sans"><span class="text-[var(--primary)] font-semibold">Open TU →</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 2: UNIFIED FUNCTION CATALOG, PIPELINE & GATE TRIAGE              -->
+        <!-- ===================================================================== -->
+        <section id="view-functions" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-base font-bold">Unified Function Catalog & Gate Triage (11,414 Game Functions)</h1>
+              <p class="text-xs text-[var(--muted-foreground)]">Every function in <span class="mono">SLUS_202.46</span> is present from day one. Select any rows to run <span class="mono">t0→t4</span> or apply 1-click Gate Auto-Fixers (<span class="mono">t_fix</span>).</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="toggleDrawer('gateFixDrawer')" class="px-3 py-1.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/40 text-xs font-semibold hover:bg-amber-500/30">
+                🔧 Gate Auto-Fixer Drawer (1,750 needs_fix)
+              </button>
+              <button onclick="toggleDrawer('pipelineDrawer')" class="px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90">
+                ▶ Run Unified Pipeline on Selected (5)
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-wrap items-center gap-2 text-xs">
+            <input id="fnSearchInput" oninput="renderFunctionsTable()" type="text" placeholder="Search func_001C... or TU..." class="bg-[var(--secondary)] border border-[var(--border)] rounded px-2.5 py-1.5 text-xs mono w-48" />
+
+            <select id="fnStateFilter" onchange="renderFunctionsTable()" class="bg-[var(--secondary)] border border-[var(--border)] rounded px-2.5 py-1.5 text-xs">
+              <option value="all">State: All (11,414)</option>
+              <option value="unworked">unworked — No m2c yet (5,210)</option>
+              <option value="needs_fix">needs_fix — Gate Blocked (1,750)</option>
+              <option value="fail">fail — Has Diff Score (2,722)</option>
+              <option value="pass">pass — Ready to Integrate (14)</option>
+              <option value="matched">matched — In src/ (1,923)</option>
+            </select>
+
+            <select id="fnGateFilter" onchange="renderFunctionsTable()" class="bg-[var(--secondary)] border border-[var(--border)] rounded px-2.5 py-1.5 text-xs">
+              <option value="">Gate Blocker: All</option>
+              <option value="jtbl">jtbl — Jump Table in .rodata (1,091)</option>
+              <option value="undeclared">undeclared — Missing Callee Proto (468)</option>
+              <option value="c_data">c_data — Extern Symbol Conflict (124)</option>
+              <option value="bad_type">bad_type — Struct Field Width (67)</option>
+            </select>
+
+            <select class="bg-[var(--secondary)] border border-[var(--border)] rounded px-2.5 py-1.5 text-xs">
+              <option>TU: game_001C18B0.c (118 fns)</option>
+              <option>TU: All Translation Units (112)</option>
+            </select>
+
+            <span class="ml-auto text-[var(--muted-foreground)] mono">Showing sample rows • 0 manual seeding</span>
+          </div>
+
+          <!-- Functions Table -->
+          <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-[var(--secondary)] border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                  <th class="p-2.5 w-8"><input type="checkbox" checked /></th>
+                  <th class="p-2.5">Function / VRAM</th>
+                  <th class="p-2.5">Translation Unit</th>
+                  <th class="p-2.5">Size</th>
+                  <th class="p-2.5">Stage</th>
+                  <th class="p-2.5">Status</th>
+                  <th class="p-2.5">Best Diff</th>
+                  <th class="p-2.5">Blocker / Diagnostic</th>
+                  <th class="p-2.5 text-right">Direct Actions</th>
+                </tr>
+              </thead>
+              <tbody id="functionsTableBody" class="divide-y divide-[var(--border)] mono">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 3: INTERACTIVE FUNCTION WORKBENCH (IDE)                          -->
+        <!-- ===================================================================== -->
+        <section id="view-workbench" class="hidden space-y-3">
+          <!-- Workbench Header Bar -->
+          <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <button onclick="switchView('functions')" class="px-2 py-1 rounded bg-[var(--secondary)] text-xs hover:bg-[var(--accent)]">◄ Catalog</button>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span id="wbFnName" class="text-sm font-bold mono">func_001C3588</span>
+                  <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 text-xs mono font-semibold" id="wbDiffBadge">Diff Score: 20 (2 reg swaps)</span>
+                  <span class="text-xs text-[var(--muted-foreground)] mono">TU: game_001C18B0.c | VRAM: 0x001C3588 | Size: 112B</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- IDE Action Toolbar -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="simulateCompileAndDiff()" class="px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90">
+                ⚡ Compile & Diff (Cmd+Enter)
+              </button>
+              <button onclick="simulatePermuterFix()" class="px-2.5 py-1.5 rounded bg-[var(--secondary)] border border-[var(--border)] text-xs font-medium hover:bg-[var(--accent)]">
+                🎲 Run Permuter (Fix Reg Swap)
+              </button>
+              <button onclick="setPcsx2EntryBreakpoint()" class="px-2.5 py-1.5 rounded bg-sky-500/15 text-sky-400 border border-sky-500/30 text-xs font-medium hover:bg-sky-500/25">
+                🐞 Break on Entry in PCSX2
+              </button>
+              <button onclick="promoteCurrentMatch()" class="px-3 py-1.5 rounded bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-500">
+                ★ Promote Match to src/
+              </button>
+            </div>
+          </div>
+
+          <!-- Split Pane: C Source Editor (Left) + Side-by-Side ASM Diff (Right) -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+
+            <!-- Left Pane: Editable C Source -->
+            <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-col overflow-hidden">
+              <div class="px-3 py-2 bg-[var(--secondary)] border-b border-[var(--border)] flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold">C Draft Editor</span>
+                  <select class="bg-[var(--card)] border border-[var(--border)] rounded px-2 py-0.5 text-xs mono">
+                    <option>Attempt #4 (t3 LLM — Score 20)</option>
+                    <option>Attempt #1 (t0 m2c baseline — Score 145)</option>
+                  </select>
+                </div>
+                <span class="text-[var(--muted-foreground)] mono">ee-gcc 2.95.3 -O2 -G8</span>
+              </div>
+              <textarea id="wbCodeEditor" rows="13" class="w-full flex-1 p-3 bg-[var(--background)] text-[var(--foreground)] mono text-xs leading-relaxed focus:outline-none resize-none">#include "common.h"
+#include "plw_generated.h"
+
+/* Resident in game_001C18B0.c — Player state check */
+s32 func_001C3588(PLW *wk, s32 move_id) {
+    s32 active_flag;
+
+    /* Tip: Click "Run Permuter" or swap declaration order to fix $v0/$v1 */
+    active_flag = wk->active_hit_flag; /* +0x540 */
+    if (active_flag != 0) {
+        return (move_id < 16) ? 1 : 0;
+    }
+    return 0;
+}</textarea>
+            </div>
+
+            <!-- Right Pane: Side-by-Side Target vs Compiled ASM Diff -->
+            <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] flex flex-col overflow-hidden">
+              <div class="px-3 py-2 bg-[var(--secondary)] border-b border-[var(--border)] flex items-center justify-between text-xs">
+                <span class="font-bold">Live Instruction Diff (<span class="mono">cmpfn.py / tucmp.py</span>)</span>
+                <div class="flex items-center gap-3">
+                  <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" checked /> Ignore reloc lo16</label>
+                  <span id="asmDiffSummaryPill" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 mono">2 reg mismatches</span>
+                </div>
+              </div>
+
+              <div class="p-2.5 mono text-xs overflow-x-auto space-y-1 flex-1 bg-[var(--background)]" id="wbAsmDiffContainer">
+                <div class="grid grid-cols-12 text-[var(--muted-foreground)] pb-1 border-b border-[var(--border)] font-semibold">
+                  <div class="col-span-1">Off</div>
+                  <div class="col-span-5">TARGET ASM (asm/nonmatchings/...)</div>
+                  <div class="col-span-1 text-center">Δ</div>
+                  <div class="col-span-5">COMPILED ASM (ee-gcc -O2)</div>
+                </div>
+                <div class="grid grid-cols-12 py-0.5 opacity-80">
+                  <div class="col-span-1 text-[var(--muted-foreground)]">00:</div>
+                  <div class="col-span-5">addiu $sp, $sp, -0x10</div>
+                  <div class="col-span-1 text-center text-emerald-400">=</div>
+                  <div class="col-span-5">addiu $sp, $sp, -0x10</div>
+                </div>
+                <div class="grid grid-cols-12 py-0.5 opacity-80">
+                  <div class="col-span-1 text-[var(--muted-foreground)]">04:</div>
+                  <div class="col-span-5">sd    $s0, 0x0($sp)</div>
+                  <div class="col-span-1 text-center text-emerald-400">=</div>
+                  <div class="col-span-5">sd    $s0, 0x0($sp)</div>
+                </div>
+                <div class="grid grid-cols-12 py-0.5 opacity-80">
+                  <div class="col-span-1 text-[var(--muted-foreground)]">08:</div>
+                  <div class="col-span-5">move  $s0, $a0</div>
+                  <div class="col-span-1 text-center text-emerald-400">=</div>
+                  <div class="col-span-5">move  $s0, $a0</div>
+                </div>
+                <div id="diffRow1" class="grid grid-cols-12 py-0.5 rounded bg-amber-500/15 text-amber-300 font-semibold px-1">
+                  <div class="col-span-1">0c:</div>
+                  <div class="col-span-5">lw    $v1, 0x540($s0)</div>
+                  <div class="col-span-1 text-center">r</div>
+                  <div class="col-span-5">lw    $v0, 0x540($s0)</div>
+                </div>
+                <div id="diffRow2" class="grid grid-cols-12 py-0.5 rounded bg-amber-500/15 text-amber-300 font-semibold px-1">
+                  <div class="col-span-1">10:</div>
+                  <div class="col-span-5">bnez  $v1, .L001C35A8</div>
+                  <div class="col-span-1 text-center">r</div>
+                  <div class="col-span-5">bnez  $v0, .L001C35A8</div>
+                </div>
+                <div class="grid grid-cols-12 py-0.5 opacity-80">
+                  <div class="col-span-1 text-[var(--muted-foreground)]">14:</div>
+                  <div class="col-span-5">slti  $v0, $a1, 0x10</div>
+                  <div class="col-span-1 text-center text-emerald-400">=</div>
+                  <div class="col-span-5">slti  $v0, $a1, 0x10</div>
+                </div>
+                <div class="grid grid-cols-12 py-0.5 opacity-80">
+                  <div class="col-span-1 text-[var(--muted-foreground)]">18:</div>
+                  <div class="col-span-5">ld    $s0, 0x0($sp)</div>
+                  <div class="col-span-1 text-center text-emerald-400">=</div>
+                  <div class="col-span-5">ld    $s0, 0x0($sp)</div>
+                </div>
+                <div class="grid grid-cols-12 py-0.5 opacity-80">
+                  <div class="col-span-1 text-[var(--muted-foreground)]">1c:</div>
+                  <div class="col-span-5">jr    $ra</div>
+                  <div class="col-span-1 text-center text-emerald-400">=</div>
+                  <div class="col-span-5">jr    $ra</div>
+                </div>
+                <div class="grid grid-cols-12 py-0.5 opacity-80">
+                  <div class="col-span-1 text-[var(--muted-foreground)]">20:</div>
+                  <div class="col-span-5">addiu $sp, $sp, 0x10</div>
+                  <div class="col-span-1 text-center text-emerald-400">=</div>
+                  <div class="col-span-5">addiu $sp, $sp, 0x10</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Context Bottom Tabs: Live PCSX2 Snapshot + Structural Twins + Callees -->
+          <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-3 space-y-2">
+            <div class="flex items-center justify-between border-b border-[var(--border)] pb-2 text-xs">
+              <div class="flex items-center gap-4">
+                <span class="font-bold text-sky-400">🐞 Live PCSX2 Entry Snapshot (Port 21512 / MCP)</span>
+                <span class="text-[var(--muted-foreground)]">Structural Twins (3 similar fns: <span class="mono">func_001C8120</span>, <span class="mono">func_001D0440</span>)</span>
+                <span class="text-[var(--muted-foreground)]">Callers (4) / Callees (0)</span>
+              </div>
+              <button onclick="switchView('pcsx2')" class="text-xs text-sky-400 hover:underline font-medium">Open Full PCSX2 Studio →</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs mono">
+              <div class="p-2 rounded bg-[var(--secondary)]">
+                <div class="text-[var(--muted-foreground)] font-sans">Argument Registers @ Entry (0x001C3588)</div>
+                <div>$a0 (wk)      = <span class="text-emerald-400">0x0045D640</span> (P1 PLW: Ryu)</div>
+                <div>$a1 (move_id) = <span class="text-sky-400">0x00000006</span> (Standing HK)</div>
+              </div>
+              <div class="p-2 rounded bg-[var(--secondary)]">
+                <div class="text-[var(--muted-foreground)] font-sans">Dereferenced Struct Field (<span class="mono">$a0 + 0x540</span>)</div>
+                <div>wk->active_hit_flag = <span class="text-amber-400">0x00000001</span> (s32)</div>
+                <div class="text-[var(--muted-foreground)]">Verified via PCSX2 read_memory while paused</div>
+              </div>
+              <div class="p-2 rounded bg-[var(--secondary)]">
+                <div class="text-[var(--muted-foreground)] font-sans">Call Stack Backtrace (<span class="mono">pcsx2_get_backtrace</span>)</div>
+                <div>#0 0x001C3588 (func_001C3588)</div>
+                <div>#1 0x001C2110 (pl_act_dispatcher+0x88)</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 4: STRUCTS, SYMBOLS & DATA ARCHITECTURE                          -->
+        <!-- ===================================================================== -->
+        <section id="view-structs" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-base font-bold">Structs, Symbols & Data Architecture</h1>
+              <p class="text-xs text-[var(--muted-foreground)]">Visual interface over <span class="mono">PLW.txt</span>, <span class="mono">gen_struct.py</span>, <span class="mono">check_struct_asms.py</span>, <span class="mono">symbol_addrs.txt</span>, and <span class="mono">c_data.txt</span>.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="showToast('Validated PLW.txt against 11,414 ASM files and regenerated include/plw_generated.h!')" class="px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">
+                ⚡ Validate ASM Widths & Regenerate plw_generated.h
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            <!-- Struct Offset Map Table (2 cols wide) -->
+            <div class="lg:col-span-2 rounded-lg bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+              <div class="px-3 py-2 bg-[var(--secondary)] border-b border-[var(--border)] flex items-center justify-between text-xs">
+                <span class="font-bold">Struct Offset Map: <span class="mono">PLW</span> (Player Work — <span class="mono">0x700</span> bytes, Base <span class="mono">0x0045D640</span>)</span>
+                <span class="text-[var(--muted-foreground)]">142 / 218 fields mapped</span>
+              </div>
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                    <th class="p-2">Offset</th>
+                    <th class="p-2">Type</th>
+                    <th class="p-2">Field Name</th>
+                    <th class="p-2">ASM Access Instructions</th>
+                    <th class="p-2">Evidence / Citation</th>
+                    <th class="p-2 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border)] mono">
+                  <tr class="hover:bg-[var(--accent)]">
+                    <td class="p-2 font-bold">+0x140</td>
+                    <td class="p-2 text-sky-400">u8</td>
+                    <td class="p-2">hitstop_frames</td>
+                    <td class="p-2">lb/lbu (64), sb (12)</td>
+                    <td class="p-2 text-emerald-400 font-sans">✓ traced (PCSX2, 2026-10-29)</td>
+                    <td class="p-2 text-right font-sans"><button onclick="switchView('pcsx2')" class="text-sky-400 hover:underline">Watch</button></td>
+                  </tr>
+                  <tr class="hover:bg-[var(--accent)]">
+                    <td class="p-2 font-bold">+0x141</td>
+                    <td class="p-2 text-sky-400">u8</td>
+                    <td class="p-2">throw_invuln_timer</td>
+                    <td class="p-2">lbu (19), sb (5)</td>
+                    <td class="p-2 text-emerald-400 font-sans">✓ traced (PCSX2, 2026-10-30)</td>
+                    <td class="p-2 text-right font-sans"><button onclick="switchView('pcsx2')" class="text-sky-400 hover:underline">Watch</button></td>
+                  </tr>
+                  <tr class="hover:bg-[var(--accent)]">
+                    <td class="p-2 font-bold">+0x1A4</td>
+                    <td class="p-2 text-sky-400">s16</td>
+                    <td class="p-2">super_freeze_timer</td>
+                    <td class="p-2">lh (31), sh (8)</td>
+                    <td class="p-2 text-emerald-400 font-sans">✓ traced (PCSX2, 2026-11-01)</td>
+                    <td class="p-2 text-right font-sans"><button onclick="switchView('pcsx2')" class="text-sky-400 hover:underline">Watch</button></td>
+                  </tr>
+                  <tr class="bg-amber-500/10 hover:bg-amber-500/20">
+                    <td class="p-2 font-bold text-amber-400">+0x540</td>
+                    <td class="p-2 text-amber-400">s32</td>
+                    <td class="p-2 font-semibold">active_hit_flag</td>
+                    <td class="p-2 text-amber-400">lw (45), lhu (2) ⚠</td>
+                    <td class="p-2 text-amber-400 font-sans">⚠ Width conflict (+0x540)</td>
+                    <td class="p-2 text-right font-sans"><button onclick="switchView('pcsx2')" class="text-amber-400 font-semibold hover:underline">Verify in PCSX2</button></td>
+                  </tr>
+                  <tr class="hover:bg-[var(--accent)]">
+                    <td class="p-2 font-bold">+0x544</td>
+                    <td class="p-2 text-sky-400">f32</td>
+                    <td class="p-2">vel_x</td>
+                    <td class="p-2">lwc1 (88), swc1 (34)</td>
+                    <td class="p-2 text-[var(--muted-foreground)] font-sans">Static ASM inference</td>
+                    <td class="p-2 text-right font-sans"><button onclick="switchView('pcsx2')" class="text-sky-400 hover:underline">Watch</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Right Column: Symbol Renamer & ASM Xref Inspector -->
+            <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-3 space-y-3">
+              <h2 class="text-xs font-bold uppercase tracking-wider">Global Symbol Renamer (<span class="mono">symbol_addrs.txt</span>)</h2>
+              <div class="space-y-2 text-xs">
+                <div>
+                  <label class="block text-[var(--muted-foreground)] mb-1">Symbol / Address</label>
+                  <input type="text" value="func_001C3588 (0x001C3588)" class="w-full bg-[var(--secondary)] border border-[var(--border)] rounded px-2.5 py-1.5 mono" />
+                </div>
+                <div>
+                  <label class="block text-[var(--muted-foreground)] mb-1">New Semantic Name & Signature</label>
+                  <input type="text" value="pl_check_active_hit_move(PLW *wk, s32 move_id)" class="w-full bg-[var(--secondary)] border border-[var(--border)] rounded px-2.5 py-1.5 mono" />
+                </div>
+                <button onclick="showToast('Updated symbol_addrs.txt and refactored 4 caller TUs!')" class="w-full py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">
+                  Rename Across symbol_addrs.txt & 4 Callers
+                </button>
+              </div>
+
+              <div class="border-t border-[var(--border)] pt-2.5 space-y-1.5 text-xs">
+                <div class="font-bold">ASM Width Conflict Details (<span class="mono">PLW + 0x540</span>):</div>
+                <div class="p-2 rounded bg-[var(--secondary)] mono space-y-1">
+                  <div>• 45 fns read <span class="text-emerald-400">lw $v0, 0x540($s0)</span></div>
+                  <div>• 2 fns read <span class="text-amber-400">lhu $v0, 0x540($a0)</span></div>
+                  <div class="font-sans text-[var(--muted-foreground)] pt-1">Recommendation: Split into <span class="mono">s16 hit_flag_lo</span> (+0x540) + <span class="mono">s16 hit_flag_hi</span> (+0x542) or verify via PCSX2 watchpoint.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 5: PCSX2 RUNTIME & MCP STUDIO                                    -->
+        <!-- ===================================================================== -->
+        <section id="view-pcsx2" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-base font-bold">PCSX2 Runtime & MCP Studio (<span class="mono">127.0.0.1:21512</span> JSON DebugServer + PINE <span class="mono">28011</span>)</h1>
+              <p class="text-xs text-[var(--muted-foreground)]">Live hardware breakpoints, memory watchpoints, R5900 register snapshots, and <span class="mono">pcsx2</span> MCP agent trace automation.</p>
+            </div>
+            <!-- Transport Controls -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="togglePcsx2PauseState()" id="pcsx2PauseBtn" class="px-3 py-1.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/40 text-xs font-semibold">
+                ▶ Resume Emulator
+              </button>
+              <button onclick="stepPcsx2Frame()" class="px-2.5 py-1.5 rounded bg-[var(--secondary)] border border-[var(--border)] text-xs font-medium hover:bg-[var(--accent)]">
+                💓 Step 1 Frame (BP 0x1359D4)
+              </button>
+              <button onclick="showToast('Stepped 1 R5900 instruction via DebugServer (127.0.0.1:21512).')" class="px-2.5 py-1.5 rounded bg-[var(--secondary)] border border-[var(--border)] text-xs font-medium hover:bg-[var(--accent)]">
+                ⏭ Step Insn
+              </button>
+              <button onclick="showToast('Saved PCSX2 savestate slot 1 via pcsx2_save_state MCP tool.')" class="px-2.5 py-1.5 rounded bg-[var(--secondary)] border border-[var(--border)] text-xs font-medium hover:bg-[var(--accent)]">
+                💾 Save State (Slot 1)
+              </button>
+            </div>
+          </div>
+
+          <!-- Safety Guard Banner (from docs/mechanics.md) -->
+          <div class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-emerald-400">✓ PCSX2 Safety Guards Active:</span>
+              <span><b>Pause-Before-Read Enforced</b> (<span class="mono">PCSX2#14589</span>)</span>
+              <span>•</span>
+              <span><b>Opt-in Game Patches (Widescreen / Full-Frame): OFF</b> (RAM matches ELF 1:1)</span>
+            </div>
+            <span class="mono text-emerald-400">MCP Server: pcsx2 (Connected)</span>
+          </div>
+
+          <!-- Top Grid: Breakpoints/Watchpoints + R5900 Registers -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <!-- Breakpoints & Watchpoints -->
+            <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-3 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h2 class="text-xs font-bold uppercase tracking-wider">Active Breakpoints & Memory Watchpoints</h2>
+                <button onclick="showToast('Added conditional breakpoint via set_breakpoint on 127.0.0.1:21512')" class="px-2 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">+ Add BP / Watchpoint</button>
+              </div>
+              <table class="w-full text-xs text-left border-collapse mono">
+                <thead>
+                  <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] font-sans">
+                    <th class="py-1.5">Type</th>
+                    <th class="py-1.5">Address / Symbol</th>
+                    <th class="py-1.5">Condition</th>
+                    <th class="py-1.5">Hits</th>
+                    <th class="py-1.5 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="pcsx2BpTable" class="divide-y divide-[var(--border)]">
+                  <tr>
+                    <td class="py-2 text-sky-400">Exec BP</td>
+                    <td class="py-2">0x001359D4 (flFlip)</td>
+                    <td class="py-2 text-[var(--muted-foreground)]">Frame heartbeat</td>
+                    <td class="py-2">4,812</td>
+                    <td class="py-2 text-right text-emerald-400">Active</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 text-sky-400">Exec BP</td>
+                    <td class="py-2">0x001C3588 (func_001C3588)</td>
+                    <td class="py-2">$a0 == 0x45D640</td>
+                    <td class="py-2">3</td>
+                    <td class="py-2 text-right text-emerald-400">Hit @ PC</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 text-amber-400">Write WP</td>
+                    <td class="py-2">0x0045DB80 (P1 PLW+0x540)</td>
+                    <td class="py-2">4 bytes (set_memcheck)</td>
+                    <td class="py-2">1</td>
+                    <td class="py-2 text-right text-amber-400">Watching</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- R5900 EE Registers (Read while Paused) -->
+            <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-3 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h2 class="text-xs font-bold uppercase tracking-wider">R5900 Emotion Engine Registers (Paused Snapshot)</h2>
+                <span class="text-xs mono text-emerald-400" id="pcsx2FrameCounter">Frame #4,812</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs mono">
+                <div class="p-1.5 rounded bg-[var(--secondary)]"><span class="text-[var(--muted-foreground)]">PC:</span> <span class="text-emerald-400 font-bold">0x001C3588</span></div>
+                <div class="p-1.5 rounded bg-[var(--secondary)]"><span class="text-[var(--muted-foreground)]">RA:</span> 0x001C2110</div>
+                <div class="p-1.5 rounded bg-[var(--secondary)]"><span class="text-[var(--muted-foreground)]">SP:</span> 0x01FFFA90</div>
+                <div class="p-1.5 rounded bg-[var(--secondary)]"><span class="text-[var(--muted-foreground)]">$a0:</span> <span class="text-sky-400">0x0045D640</span></div>
+                <div class="p-1.5 rounded bg-[var(--secondary)]"><span class="text-[var(--muted-foreground)]">$a1:</span> <span class="text-sky-400">0x00000006</span></div>
+                <div class="p-1.5 rounded bg-[var(--secondary)]"><span class="text-[var(--muted-foreground)]">$v0:</span> 0x00000001</div>
+                <div class="p-1.5 rounded bg-[var(--secondary)]"><span class="text-[var(--muted-foreground)]">$s0:</span> 0x0045D640</div>
+                <div class="p-1.5 rounded bg-[var(--secondary)]"><span class="text-[var(--muted-foreground)]">$gp:</span> 0x00383DF0</div>
+                <div class="p-1.5 rounded bg-[var(--secondary)]"><span class="text-[var(--muted-foreground)]">$f0:</span> 1.000000f</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live P1 vs P2 PLW Struct Inspector + MCP Trace Agent -->
+          <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-3 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-xs font-bold uppercase tracking-wider">Live Struct Memory Inspector (<span class="mono">P1: 0x0045D640</span> vs <span class="mono">P2: 0x0045DD40</span> — Read While Paused)</h2>
+              <div class="flex items-center gap-2">
+                <button onclick="runMcpTraceVerification()" class="px-3 py-1 rounded bg-sky-600 text-white text-xs font-semibold hover:bg-sky-500">
+                  🤖 Run MCP Trace Agent on Selected Offset (+0x540)
+                </button>
+              </div>
+            </div>
+
+            <table class="w-full text-xs text-left border-collapse mono">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] font-sans">
+                  <th class="py-1.5">Offset</th>
+                  <th class="py-1.5">Field Name</th>
+                  <th class="py-1.5">P1 (Ryu @ 0x45D640)</th>
+                  <th class="py-1.5">P2 (Ken @ 0x45DD40)</th>
+                  <th class="py-1.5">Last Writer PC</th>
+                  <th class="py-1.5">Verification Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border)]">
+                <tr>
+                  <td class="py-2">+0x140</td>
+                  <td class="py-2">hitstop_frames (u8)</td>
+                  <td class="py-2">0 (0x00)</td>
+                  <td class="py-2 text-amber-400">12 (0x0C)</td>
+                  <td class="py-2">0x001C2840</td>
+                  <td class="py-2 text-emerald-400 font-sans">✓ traced (PCSX2, 2026-10-29)</td>
+                </tr>
+                <tr>
+                  <td class="py-2">+0x1A4</td>
+                  <td class="py-2">super_freeze_timer (s16)</td>
+                  <td class="py-2">0 (0x0000)</td>
+                  <td class="py-2">0 (0x0000)</td>
+                  <td class="py-2">0x001B8900</td>
+                  <td class="py-2 text-emerald-400 font-sans">✓ traced (PCSX2, 2026-11-01)</td>
+                </tr>
+                <tr id="mcpTraceRow" class="bg-sky-500/10">
+                  <td class="py-2 font-bold">+0x540</td>
+                  <td class="py-2 font-bold">active_hit_flag (s32)</td>
+                  <td class="py-2 text-emerald-400 font-bold">1 (0x00000001)</td>
+                  <td class="py-2">0 (0x00000000)</td>
+                  <td class="py-2">0x001C4100</td>
+                  <td id="mcpCitationCell" class="py-2 text-amber-400 font-sans">UNVERIFIED (Static Hypothesis)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 6: PROJECT CONFIG, SCRATCH HYGIENE & INTEGRATED BACKLOG          -->
+        <!-- ===================================================================== -->
+        <section id="view-project" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-base font-bold">Multi-Game Project Config (<span class="mono">decomp-project.json</span>), Scratch GC & Backlog</h1>
+              <p class="text-xs text-[var(--muted-foreground)]">Configure any PS2 ELF binary, verify Docker/compiler/PCSX2 health, prune stale scratch artifacts, and manage the roadmap.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <!-- Multi-Game Manifest Form -->
+            <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-3.5 space-y-2.5 text-xs">
+              <div class="flex items-center justify-between">
+                <h2 class="font-bold uppercase tracking-wider">Multi-Game Project Manifest (<span class="mono">decomp-project.json</span>)</h2>
+                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 mono">Schema v1</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[var(--muted-foreground)] mb-1">Game Title</label>
+                  <input type="text" value="Capcom vs. SNK 2 (SLUS-20246)" class="w-full bg-[var(--secondary)] border border-[var(--border)] rounded px-2 py-1" />
+                </div>
+                <div>
+                  <label class="block text-[var(--muted-foreground)] mb-1">Original ELF Path</label>
+                  <input type="text" value="orig/SLUS_202.46" class="w-full bg-[var(--secondary)] border border-[var(--border)] rounded px-2 py-1 mono" />
+                </div>
+                <div>
+                  <label class="block text-[var(--muted-foreground)] mb-1">.text Start / End VRAM</label>
+                  <input type="text" value="0x00100000 .. 0x00334400" class="w-full bg-[var(--secondary)] border border-[var(--border)] rounded px-2 py-1 mono" />
+                </div>
+                <div>
+                  <label class="block text-[var(--muted-foreground)] mb-1">SDK Boundary / $gp</label>
+                  <input type="text" value="0x002B8480 / $gp=0x00383DF0" class="w-full bg-[var(--secondary)] border border-[var(--border)] rounded px-2 py-1 mono" />
+                </div>
+                <div class="col-span-2">
+                  <label class="block text-[var(--muted-foreground)] mb-1">Patched PCSX2 Binary & DebugServer Endpoint</label>
+                  <input type="text" value="~/Sites/PCSX2-MCP-macOS/.../PCSX2.app (127.0.0.1:21512)" class="w-full bg-[var(--secondary)] border border-[var(--border)] rounded px-2 py-1 mono" />
+                </div>
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <button onclick="showToast('Saved decomp-project.json manifest!')" class="px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Save Manifest</button>
+                <button onclick="showToast('Re-scanned ELF sections and updated matching.db catalog (11,414 game functions).')" class="px-3 py-1.5 rounded bg-[var(--secondary)] border border-[var(--border)] font-medium hover:bg-[var(--accent)]">Re-Scan ELF & Sync Catalog</button>
+              </div>
+            </div>
+
+            <!-- Scratch Hygiene & Integrated Backlog Summary -->
+            <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-3.5 space-y-3 text-xs">
+              <h2 class="font-bold uppercase tracking-wider">Scratch Hygiene (<span class="mono">try/matching/matching.db</span>) & Active Claims</h2>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="p-2 rounded bg-[var(--secondary)]">
+                  <div class="text-[var(--muted-foreground)]">Active Claims</div>
+                  <div class="text-base font-bold mono">2</div>
+                </div>
+                <div class="p-2 rounded bg-[var(--secondary)]">
+                  <div class="text-[var(--muted-foreground)]">Stale Locks (>2h)</div>
+                  <div class="text-base font-bold mono text-emerald-400">0</div>
+                </div>
+                <div class="p-2 rounded bg-[var(--secondary)]">
+                  <div class="text-[var(--muted-foreground)]">Orphan Scratch Dirs</div>
+                  <div class="text-base font-bold mono text-amber-400">3 (0.8 MB)</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="showToast('Dry-run complete: 3 legacy try/ folders and 0 active SQLite claims eligible for GC.')" class="px-3 py-1.5 rounded bg-[var(--secondary)] border border-[var(--border)] font-medium hover:bg-[var(--accent)]">🔍 Preview GC Dry-Run</button>
+                <button onclick="showToast('Pruned 3 orphan scratch directories and vacuumed matching.db WAL!')" class="px-3 py-1.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/40 font-semibold">🧹 Prune Orphans & Vacuum DB</button>
+              </div>
+
+              <div class="border-t border-[var(--border)] pt-2.5 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold uppercase tracking-wider">Integrated Roadmap Backlog (<span class="mono">docs/matching-roadmap.js</span>)</span>
+                  <span class="text-[var(--muted-foreground)]">R143–R157 Done ✓</span>
+                </div>
+                <div class="p-2 rounded bg-[var(--secondary)] flex items-center justify-between">
+                  <span>Next Up: Workbench IDE & Gate Fixers (Pending your review of wireframes)</span>
+                  <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 mono">Ready</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- ===================================================================== -->
+      <!-- SLIDE-OVER DRAWER 1: UNIFIED PIPELINE RUNNER (t0 -> t_fix -> t1..t4)  -->
+      <!-- ===================================================================== -->
+      <aside id="pipelineDrawer" class="hidden w-80 shrink-0 bg-[var(--card)] border-l border-[var(--border)] p-3.5 flex flex-col justify-between space-y-3 z-20">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between border-b border-[var(--border)] pb-2">
+            <h2 class="text-xs font-bold uppercase tracking-wider">⚡ Unified Pipeline Runner</h2>
+            <button onclick="toggleDrawer('pipelineDrawer')" class="text-xs font-bold px-1.5">✕</button>
+          </div>
+
+          <div class="text-xs text-[var(--muted-foreground)]">
+            Runs directly against selected functions or filter criteria in <span class="mono">matching.db</span>. No seeding step required.
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <label class="block font-semibold">Target Scope</label>
+            <select class="w-full bg-[var(--secondary)] border border-[var(--border)] rounded px-2 py-1.5">
+              <option>Selected Functions in Table (5 fns)</option>
+              <option>Current TU: game_001C18B0.c (76 unworked/fail)</option>
+              <option>All Unworked Game Functions (5,210 fns)</option>
+            </select>
+
+            <label class="block font-semibold pt-1">Stages to Execute</label>
+            <div class="space-y-1">
+              <label class="flex items-center gap-2"><input type="checkbox" checked /> <span class="mono">t0</span> — m2c initial decompile</label>
+              <label class="flex items-center gap-2"><input type="checkbox" checked /> <span class="mono">t_fix</span> — Auto-fix jtbl / proto / c_data</label>
+              <label class="flex items-center gap-2"><input type="checkbox" checked /> <span class="mono">t1–t2</span> — Deterministic + Permuter</label>
+              <label class="flex items-center gap-2"><input type="checkbox" checked /> <span class="mono">t3</span> — Fast LLM match worker</label>
+              <label class="flex items-center gap-2"><input type="checkbox" /> <span class="mono">t4</span> — Deep LLM + Twin transfer</label>
+            </div>
+          </div>
+
+          <button onclick="showToast('Started unified pipeline (t0 → t_fix → t1–t3) on 5 selected functions!')" class="w-full py-2 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">
+            ▶ Launch Pipeline Batch Now
+          </button>
+
+          <!-- Live Worker Stream -->
+          <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+            <div class="text-xs font-bold">Live Worker Stream (<span class="mono">match_pipeline.py</span>)</div>
+            <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)] mono text-xs space-y-1 h-44 overflow-y-auto text-[var(--muted-foreground)]">
+              <div class="text-emerald-400">[15:12:04] [w1] func_001C35F8: t2 PASS (0 diff)!</div>
+              <div class="text-amber-400">[15:12:06] [w2] func_001C3490: t0 -> t_fix extracted jtbl @ 0x33A140</div>
+              <div class="text-sky-400">[15:12:09] [w3] func_001C3588: t3 best_diff=20 (2 reg swaps)</div>
+              <div>[15:12:11] [w1] Claimed func_001C3790 (owner=local-ui)</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ===================================================================== -->
+      <!-- SLIDE-OVER DRAWER 2: GATE AUTO-FIXER (t_fix)                          -->
+      <!-- ===================================================================== -->
+      <aside id="gateFixDrawer" class="hidden w-80 shrink-0 bg-[var(--card)] border-l border-[var(--border)] p-3.5 flex flex-col justify-between space-y-3 z-20">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between border-b border-[var(--border)] pb-2">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">🔧 Gate Auto-Fixer (<span class="mono">t_fix</span>)</h2>
+            <button onclick="toggleDrawer('gateFixDrawer')" class="text-xs font-bold px-1.5">✕</button>
+          </div>
+
+          <div class="p-2.5 rounded bg-amber-500/10 border border-amber-500/30 text-xs space-y-1">
+            <div class="font-bold text-amber-400">1,750 Functions Blocked at t0 Gate</div>
+            <div class="text-[var(--muted-foreground)]">Run targeted pre-passes to unblock <span class="mono">needs_fix</span> functions and automatically re-queue them into <span class="mono">t0 → t2</span>.</div>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="p-2.5 rounded bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
+              <div class="flex items-center justify-between font-bold">
+                <span>1. Jump Tables (<span class="mono">jtbl</span>)</span>
+                <span class="mono text-amber-400">1,091 fns</span>
+              </div>
+              <p class="text-[var(--muted-foreground)]">Runs <span class="mono">rodata_split.py</span> + <span class="mono">m2c_pass.py</span> with jump-table context.</p>
+              <button onclick="showToast('Extracted .rodata jump tables and re-queued 14 jtbl functions in game_001C18B0.c!')" class="w-full py-1.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/40 font-semibold hover:bg-amber-500/30">
+                🔧 Fix Jump Tables in Current Filter
+              </button>
+            </div>
+
+            <div class="p-2.5 rounded bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
+              <div class="flex items-center justify-between font-bold">
+                <span>2. Missing Prototypes (<span class="mono">undeclared</span>)</span>
+                <span class="mono text-amber-400">468 fns</span>
+              </div>
+              <p class="text-[var(--muted-foreground)]">Runs <span class="mono">fix_call_args.py</span> to infer callee argument counts from ASM <span class="mono">$a0–$a3</span> reads.</p>
+              <button onclick="showToast('Inferred 19 callee prototypes via fix_call_args.py and re-ran t0!')" class="w-full py-1.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/40 font-semibold hover:bg-amber-500/30">
+                🔧 Infer Prototypes & Re-Compile
+              </button>
+            </div>
+
+            <div class="p-2.5 rounded bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
+              <div class="flex items-center justify-between font-bold">
+                <span>3. Data Symbol Collisions (<span class="mono">c_data</span>)</span>
+                <span class="mono text-amber-400">124 fns</span>
+              </div>
+              <p class="text-[var(--muted-foreground)]">Runs <span class="mono">strip_c_data.py</span> / <span class="mono">promote_c_data.py</span> to fix duplicate externs.</p>
+              <button onclick="showToast('Synchronized c_data.txt externs and cleared 124 linker conflicts!')" class="w-full py-1.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/40 font-semibold hover:bg-amber-500/30">
+                🔧 Repair c_data.txt Conflicts
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- 4. BOTTOM STATUS BAR -->
+    <footer class="px-3 py-1.5 bg-[var(--card)] border-t border-[var(--border)] flex flex-wrap items-center justify-between text-xs text-[var(--muted-foreground)] mono">
+      <div class="flex items-center gap-3">
+        <span class="text-emerald-400">● Docker: ps2decomp (ee-gcc 2.95.3)</span>
+        <span>|</span>
+        <span>SQLite WAL: try/matching/matching.db (11,414 game / 13,909 total)</span>
+        <span>|</span>
+        <span class="text-sky-400">PCSX2 TCP: 127.0.0.1:21512 + MCP Ready</span>
+      </div>
+      <div class="flex items-center gap-3 font-sans">
+        <span><b>Cmd+Enter</b> Compile & Diff</span>
+        <span><b>F9</b> PCSX2 Breakpoint</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Sample catalog rows representing all states in matching.db (no seeding required)
+    const SAMPLE_FUNCTIONS = [
+      {
+        name: "func_001C3490",
+        vram: "0x001C3490",
+        tu: "game_001C18B0.c",
+        size: "248B",
+        stage: "t0",
+        status: "needs_fix",
+        diff: "--",
+        gate: "jtbl",
+        diag: "Jump table @ .rodata 0x0033A140 (7 cases)"
+      },
+      {
+        name: "func_001C3588",
+        vram: "0x001C3588",
+        tu: "game_001C18B0.c",
+        size: "112B",
+        stage: "t3",
+        status: "fail",
+        diff: "20 (2 insns)",
+        gate: "",
+        diag: "Register swap ($v0 vs $v1) at +0x0c"
+      },
+      {
+        name: "func_001C35F8",
+        vram: "0x001C35F8",
+        tu: "game_001C18B0.c",
+        size: "84B",
+        stage: "t2",
+        status: "pass",
+        diff: "0 (Exact Match)",
+        gate: "",
+        diag: "Ready to integrate into src/game_001C18B0.c"
+      },
+      {
+        name: "func_001C3650",
+        vram: "0x001C3650",
+        tu: "game_001C18B0.c",
+        size: "316B",
+        stage: "t0",
+        status: "needs_fix",
+        diff: "--",
+        gate: "undeclared",
+        diag: "Undeclared callee func_001D4200 ($a0..$a2)"
+      },
+      {
+        name: "func_001C3790",
+        vram: "0x001C3790",
+        tu: "game_001C18B0.c",
+        size: "64B",
+        stage: "--",
+        status: "unworked",
+        diff: "--",
+        gate: "",
+        diag: "Indexed from ELF — click Run t0 or Open in IDE"
+      },
+      {
+        name: "func_001C3810",
+        vram: "0x001C3810",
+        tu: "game_001C18B0.c",
+        size: "144B",
+        stage: "src",
+        status: "matched",
+        diff: "0 (In src/)",
+        gate: "",
+        diag: "Committed in src/game_001C18B0.c"
+      }
+    ];
+
+    const ROM_SEGMENTS = [
+      { tu: "main.c", range: "0x100108–0x104800", pct: "82%", color: "bg-emerald-500", width: "6%" },
+      { tu: "game_00120400.c", range: "0x120400–0x138000", pct: "41%", color: "bg-sky-500", width: "9%" },
+      { tu: "game_0016FE00.c", range: "0x16FE00–0x185000", pct: "33%", color: "bg-sky-500", width: "10%" },
+      { tu: "game_00185100.c", range: "0x185100–0x1A2000", pct: "45%", color: "bg-emerald-500", width: "11%" },
+      { tu: "game_001C18B0.c", range: "0x1C18B0–0x1C6400", pct: "35.6%", color: "bg-amber-500", width: "12%" },
+      { tu: "game_001E0000.c", range: "0x1E0000–0x210000", pct: "12%", color: "bg-[var(--muted)]", width: "14%" },
+      { tu: "game_00210A00.c", range: "0x210A00–0x250000", pct: "20%", color: "bg-amber-500", width: "14%" },
+      { tu: "game_00250000.c", range: "0x250000–0x2B8480", pct: "9%", color: "bg-[var(--muted)]", width: "12%" },
+      { tu: "SDK / Libs (0x2B8480+)", range: "0x2B8480–0x334400", pct: "Excluded", color: "bg-emerald-700/60", width: "12%" }
+    ];
+
+    function initRomMap() {
+      const container = document.getElementById("romMapContainer");
+      container.innerHTML = ROM_SEGMENTS.map(seg => `
+        <div
+          class="rom-cell h-full ${seg.color}"
+          style="width: ${seg.width}"
+          onmouseenter="updateRomHover('${seg.tu}', '${seg.range}', '${seg.pct}')"
+          onclick="filterFunctionsAndOpen('all', '')"
+          title="${seg.tu} (${seg.range}) — ${seg.pct}"
+        ></div>
+      `).join("");
+    }
+
+    function updateRomHover(tu, range, pct) {
+      document.getElementById("romHoverInfo").innerHTML = `
+        <span>Inspecting Segment: <b>${tu}</b> (${range}) — Matched: <b>${pct}</b></span>
+        <button onclick="filterFunctionsAndOpen('all', '')" class="text-[var(--primary)] font-sans font-semibold hover:underline">Open ${tu} in Functions Table →</button>
+      `;
+    }
+
+    function switchView(viewId) {
+      const views = ["overview", "functions", "workbench", "structs", "pcsx2", "project"];
+      views.forEach(v => {
+        document.getElementById("view-" + v).classList.toggle("hidden", v !== viewId);
+        document.getElementById("nav-" + v).classList.toggle("active", v === viewId);
+      });
+      if (viewId === "functions") {
+        renderFunctionsTable();
+      }
+    }
+
+    function filterFunctionsAndOpen(state, gate) {
+      document.getElementById("fnStateFilter").value = state;
+      document.getElementById("fnGateFilter").value = gate;
+      switchView("functions");
+      if (state === "needs_fix") {
+        document.getElementById("gateFixDrawer").classList.remove("hidden");
+      }
+    }
+
+    function renderFunctionsTable() {
+      const stateFilter = document.getElementById("fnStateFilter").value;
+      const gateFilter = document.getElementById("fnGateFilter").value;
+      const query = (document.getElementById("fnSearchInput").value || "").toLowerCase();
+
+      const filtered = SAMPLE_FUNCTIONS.filter(fn => {
+        if (stateFilter !== "all" && fn.status !== stateFilter) return false;
+        if (gateFilter && fn.gate !== gateFilter) return false;
+        if (query && !fn.name.toLowerCase().includes(query) && !fn.tu.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById("functionsTableBody");
+      tbody.innerHTML = filtered.map(fn => {
+        let badgeClass = "bg-[var(--secondary)] text-[var(--muted-foreground)]";
+        if (fn.status === "pass" || fn.status === "matched") badgeClass = "bg-emerald-500/20 text-emerald-400";
+        if (fn.status === "needs_fix") badgeClass = "bg-amber-500/20 text-amber-400";
+        if (fn.status === "fail") badgeClass = "bg-sky-500/20 text-sky-400";
+
+        let actionBtn = `<button onclick="openInWorkbench('${fn.name}')" class="px-2 py-1 rounded bg-[var(--secondary)] hover:bg-[var(--accent)] font-sans font-semibold">Open IDE</button>`;
+        if (fn.status === "needs_fix") {
+          actionBtn = `
+            <button onclick="toggleDrawer('gateFixDrawer')" class="px-2 py-1 rounded bg-amber-500/20 text-amber-400 font-sans font-semibold mr-1">🔧 Auto-Fix</button>
+            <button onclick="openInWorkbench('${fn.name}')" class="px-2 py-1 rounded bg-[var(--secondary)] hover:bg-[var(--accent)] font-sans">IDE</button>
+          `;
+        } else if (fn.status === "pass") {
+          actionBtn = `
+            <button onclick="integrateQueuedMatches()" class="px-2 py-1 rounded bg-emerald-600 text-white font-sans font-semibold mr-1">★ Apply</button>
+            <button onclick="openInWorkbench('${fn.name}')" class="px-2 py-1 rounded bg-[var(--secondary)] hover:bg-[var(--accent)] font-sans">IDE</button>
+          `;
+        } else if (fn.status === "unworked") {
+          actionBtn = `
+            <button onclick="showToast('Running t0 (m2c) -> t2 directly on ${fn.name}...')" class="px-2 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-sans font-semibold mr-1">▶ Run t0</button>
+            <button onclick="openInWorkbench('${fn.name}')" class="px-2 py-1 rounded bg-[var(--secondary)] hover:bg-[var(--accent)] font-sans">IDE</button>
+          `;
+        }
+
+        return `
+          <tr class="hover:bg-[var(--accent)]">
+            <td class="p-2.5"><input type="checkbox" checked /></td>
+            <td class="p-2.5 font-bold">${fn.name} <div class="text-[var(--muted-foreground)] font-normal">${fn.vram}</div></td>
+            <td class="p-2.5">${fn.tu}</td>
+            <td class="p-2.5">${fn.size}</td>
+            <td class="p-2.5">${fn.stage}</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 rounded ${badgeClass} font-semibold">${fn.status}</span></td>
+            <td class="p-2.5 font-semibold">${fn.diff}</td>
+            <td class="p-2.5 font-sans text-[var(--muted-foreground)]">${fn.diag}</td>
+            <td class="p-2.5 text-right whitespace-nowrap">${actionBtn}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function openInWorkbench(fnName) {
+      document.getElementById("wbFnName").textContent = fnName;
+      switchView("workbench");
+    }
+
+    function simulateCompileAndDiff() {
+      showToast("Compiled func_001C3588 with ee-gcc 2.95.3 (-O2 -G8) in 340ms and refreshed objdump diff.");
+    }
+
+    function simulatePermuterFix() {
+      const row1 = document.getElementById("diffRow1");
+      const row2 = document.getElementById("diffRow2");
+      row1.className = "grid grid-cols-12 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold px-1";
+      row1.innerHTML = `
+        <div class="col-span-1">0c:</div>
+        <div class="col-span-5">lw    $v1, 0x540($s0)</div>
+        <div class="col-span-1 text-center">=</div>
+        <div class="col-span-5">lw    $v1, 0x540($s0)</div>
+      `;
+      row2.className = "grid grid-cols-12 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold px-1";
+      row2.innerHTML = `
+        <div class="col-span-1">10:</div>
+        <div class="col-span-5">bnez  $v1, .L001C35A8</div>
+        <div class="col-span-1 text-center">=</div>
+        <div class="col-span-5">bnez  $v1, .L001C35A8</div>
+      `;
+      document.getElementById("wbDiffBadge").className = "px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-xs mono font-bold";
+      document.getElementById("wbDiffBadge").textContent = "★ Diff Score: 0 (Exact Byte Match!)";
+      document.getElementById("asmDiffSummaryPill").className = "px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 mono font-bold";
+      document.getElementById("asmDiffSummaryPill").textContent = "0 diffs (MATCH)";
+      showToast("decomp-permuter found a 0-diff match on iteration 42! Click 'Promote Match to src/' to apply.");
+    }
+
+    function setPcsx2EntryBreakpoint() {
+      showToast("Set hardware breakpoint at 0x001C3588 via PCSX2 DebugServer (127.0.0.1:21512) and captured $a0=0x0045D640 (P1 PLW)!");
+    }
+
+    function promoteCurrentMatch() {
+      document.getElementById("topMatchedText").textContent = "1,924 / 11,414 (16.9%)";
+      showToast("Promoted func_001C3588 to src/game_001C18B0.c via apply_match.py and verified ELF SHA1 (d88856d)!");
+    }
+
+    function integrateQueuedMatches() {
+      document.getElementById("topMatchedText").textContent = "1,937 / 11,414 (17.0%)";
+      showToast("Integrated 14 passed functions via match_queue_integrate.py --apply and verified bit-identical ELF SHA1!");
+    }
+
+    function toggleDrawer(drawerId) {
+      const otherId = drawerId === "pipelineDrawer" ? "gateFixDrawer" : "pipelineDrawer";
+      document.getElementById(otherId).classList.add("hidden");
+      document.getElementById(drawerId).classList.toggle("hidden");
+    }
+
+    let pcsx2Paused = true;
+    let frameNum = 4812;
+    function togglePcsx2PauseState() {
+      pcsx2Paused = !pcsx2Paused;
+      const btn = document.getElementById("pcsx2PauseBtn");
+      const topLabel = document.getElementById("pcsx2TopLabel");
+      if (pcsx2Paused) {
+        btn.textContent = "▶ Resume Emulator";
+        topLabel.textContent = `PCSX2: Paused @ 0x1359D4 | MCP: Ready`;
+        showToast("Paused PCSX2 via DebugServer (127.0.0.1:21512) — safe to read memory (#14589).");
+      } else {
+        btn.textContent = "⏸ Pause Emulator (Required Before Memory Read)";
+        topLabel.textContent = `PCSX2: Running (60 FPS) | MCP: Active`;
+        showToast("Resumed PCSX2 execution.");
+      }
+    }
+
+    function stepPcsx2Frame() {
+      frameNum += 1;
+      pcsx2Paused = true;
+      document.getElementById("pcsx2FrameCounter").textContent = `Frame #${frameNum.toLocaleString()}`;
+      document.getElementById("pcsx2TopLabel").textContent = `PCSX2: Paused @ 0x1359D4 (F#${frameNum}) | MCP: Ready`;
+      showToast(`Stepped 1 frame to heartbeat breakpoint 0x001359D4 (flFlip) — Frame #${frameNum}.`);
+    }
+
+    function runMcpTraceVerification() {
+      const cell = document.getElementById("mcpCitationCell");
+      cell.className = "py-2 text-emerald-400 font-sans font-bold";
+      cell.textContent = "✓ traced (PCSX2, 2026-11-04)";
+      showToast("MCP Trace Agent verified PLW+0x540 write watchpoint at PC 0x001C4100 and recorded citation: traced (PCSX2, 2026-11-04)!");
+    }
+
+    function switchGamePreset(val) {
+      if (val === "new") {
+        switchView("project");
+        showToast("Opened Multi-Game Project Manifest Wizard — point at any PS2 SLUS/SLPS ELF to auto-split and index all functions.");
+      } else if (val === "mvc2") {
+        document.getElementById("topMatchedText").textContent = "0 / 9,840 (0.0%)";
+        showToast("Loaded preset: Marvel vs. Capcom 2 (SLUS-20486) — 9,840 functions indexed automatically.");
+      } else {
+        document.getElementById("topMatchedText").textContent = "1,923 / 11,414 (16.8%)";
+      }
+    }
+
+    function triggerVerifyToast() {
+      showToast("ninja + sha1sum passed: build/SLUS_202.46 matches d88856d23b3b9f565ba31a5abbe8ebe9b6eb3ef1.");
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById("toastBanner");
+      document.getElementById("toastMessage").textContent = msg;
+      banner.classList.remove("hidden");
+      banner.classList.add("flex");
+    }
+
+    // Initialize
+    initRomMap();
+    renderFunctionsTable();
+  </script>
+</body>
+</html>

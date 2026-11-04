@@ -256,6 +256,169 @@
     "title": "App warns Rebuild needed when its source changed after it was built",
     "description": "R157 only helps at launch. Record a source fingerprint at build time (build.rs) and have the status payload compare it with the tools/dashboard-tauri sources, tools/dashboard-tauri/helpers and docs/matching-dashboard.html on disk; the Pipeline tab shows Rebuild needed, like the Python dashboard stale_code message, and disables Run pipeline until the app is rebuilt.",
     "done_when": "Editing a watched file while the app is open shows the message within one poll; a fresh build clears it; cargo tests cover the comparison."
+   },
+   {
+    "id": "R160",
+    "order": 131,
+    "phase": "P1",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Live dashboard",
+    "read": [
+     "docs/workbench-ux-design.md",
+     "docs/workbench-wireframes.html",
+     "docs/matching-dashboard.html",
+     "tools/dashboard-tauri/core/src/control.rs",
+     "tools/dashboard-tauri/helpers/control_helper.py",
+     "tools/match_dashboard_cvs2.py",
+     "tools/match_db.py"
+    ],
+    "title": "Remove manual Seed targets controls and auto-index all 11,414 game functions into matching.db",
+    "description": "Quick win unblocker for the current app (View 1 & 2 in docs/workbench-wireframes.html). Remove the manual Seed game targets UI buttons (localseed, localseedcount) and /api/pipeline/seed endpoints. Ensure matching.db automatically indexes the full 11,414-function game catalog (and library classification from candidates.LIB) on DB initialization and status refresh with default state unworked so any unworked function can be filtered, selected and run in the pipeline immediately without a seed step.",
+    "done_when": "No Seed targets button or endpoint remains in docs/matching-dashboard.html, tools/dashboard-tauri or tools/match_dashboard_cvs2.py; matching.db contains the full game function catalog automatically; selecting an unworked function and starting a run works directly; cargo and Python dashboard tests pass."
+   },
+   {
+    "id": "R161",
+    "order": 132,
+    "phase": "P1",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "R160"
+    ],
+    "row": "Live dashboard",
+    "read": [
+     "docs/workbench-ux-design.md",
+     "docs/workbench-wireframes.html",
+     "docs/matching-dashboard.html",
+     "tools/dashboard-tauri/core/src/control.rs",
+     "tools/dashboard-tauri/helpers/control_helper.py",
+     "tools/fix_call_args.py",
+     "tools/failfix.py",
+     "tools/match_repair.py"
+    ],
+    "title": "Gate Auto-Fixer drawer (t_fix) in the current app to unblock needs_fix functions",
+    "description": "High-impact unblocker for the ~1,750 needs_fix functions in the current app (View 2 Gate Auto-Fixer drawer in docs/workbench-wireframes.html). Turn the read-only gate_dist pills and needs_fix function rows into actionable 1-click and batch repair actions in tools/dashboard-tauri and docs/matching-dashboard.html: (1) infer missing callee prototypes via fix_call_args.py, (2) run failfix.py / match_repair.py deterministic draft repairs (stale arg0 to PLW *wk, extern array to fn decl, missing headers/typedefs), and (3) re-score with tucmp.py and automatically promote fixed functions from needs_fix back into the active t1-t3 pipeline.",
+    "done_when": "Clicking a gate blocker pill or needs_fix row in the app opens the Gate Auto-Fixer drawer; running a single-function or batch gate repair invokes the underlying fixer, updates matching.db and re-queues fixed targets; cargo and Python tests cover the new control actions."
+   },
+   {
+    "id": "R162",
+    "order": 133,
+    "phase": "P1",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "R160"
+    ],
+    "row": "Live dashboard",
+    "read": [
+     "docs/workbench-ux-design.md",
+     "docs/workbench-wireframes.html",
+     "docs/matching-dashboard.html",
+     "tools/dashboard-tauri/core/src/lib.rs",
+     "tools/cmpfn.py",
+     "tools/tucmp.py",
+     "tools/permute.py",
+     "tools/find_twins.py",
+     "tools/match_queue_integrate.py"
+    ],
+    "title": "Lift R28-R33 restriction and add the interactive Function Workbench IDE view (C editor + live ASM diff)",
+    "description": "Core IDE unblocker for the current Tauri app (View 3 in docs/workbench-wireframes.html). Lift the legacy R28-R33 restriction that blocked serving C source, target .s assembly and instruction diffs in the local desktop app. Add the interactive Function Workbench view with: (1) editable C draft pane loaded from matching.db attempts or src/<tu>.c, (2) side-by-side Target ASM vs Compiled ASM instruction diff powered by cmpfn.py / tucmp.py, (3) Cmd+Enter single-function compile-and-diff in under 1 second, (4) 1-click permute.py trigger for near-miss register swaps, (5) structural twin and callee signature reference tabs, and (6) 1-click Promote Match to src/ via match_queue_integrate.py.",
+    "done_when": "Clicking Open IDE on any function opens the split-pane Function Workbench in the Tauri app; editing C and pressing Cmd+Enter compiles via tucmp.py and renders the side-by-side ASM diff; promoting a 0-diff match integrates it into src/ and verifies the build; tests updated."
+   },
+   {
+    "id": "R163",
+    "order": 134,
+    "phase": "P1",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "R160",
+     "R161"
+    ],
+    "row": "Live dashboard",
+    "read": [
+     "docs/workbench-ux-design.md",
+     "docs/workbench-wireframes.html",
+     "docs/matching-dashboard.html",
+     "tools/dashboard-tauri/core/src/control.rs",
+     "tools/match_ladder.py"
+    ],
+    "title": "Unified Function Catalog multi-select and single-flow Pipeline Runner drawer (t0 -> t_fix -> t1..t4)",
+    "description": "Workflow cleanup quick win for the current app (View 2 in docs/workbench-wireframes.html). Merge the separate Local Pipeline Control and m2c runner forms into one slide-over Unified Pipeline Runner drawer. Add checkbox multi-select to the Function Catalog table so the user can filter by TU, state, diff score or gate blocker, check specific functions (or entire TUs), choose stages (t0, t_fix, t1-t2, t3, t4), launch a run and tail live per-worker stdout.",
+    "done_when": "Separate pipeline/m2c forms are replaced by the unified runner drawer; multi-selecting functions in the catalog and launching selected stages executes them in order and streams live progress; cargo and adapter tests pass."
+   },
+   {
+    "id": "R164",
+    "order": 135,
+    "phase": "P2",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "R162"
+    ],
+    "row": "Live dashboard",
+    "read": [
+     "docs/workbench-ux-design.md",
+     "docs/workbench-wireframes.html",
+     "docs/mechanics.md",
+     "tools/pcsx2dbg.py",
+     "tools/pine.py",
+     "tools/dashboard-tauri/core/src/lib.rs"
+    ],
+    "title": "PCSX2 Runtime & MCP Studio in the Tauri Workbench (port 21512 DebugServer + pause guard + live PLW watch)",
+    "description": "Integrate runtime reverse engineering into the Tauri Workbench (View 3 live snapshot bar & View 5 PCSX2 Runtime & MCP Studio in docs/workbench-wireframes.html). Connect the Rust backend to the patched PCSX2 v2.8.2 JSON DebugServer (127.0.0.1:21512) and PINE (28011): (1) show live connection status in the top bar with Pause, Resume, Step Insn, Step Frame (heartbeat BP 0x001359D4) and Savestate controls, (2) enforce the Pause-Before-Read safety guard (PCSX2#14589) and warn if RAM-shifting patches are active, (3) add a 1-click Break on Entry in PCSX2 button in the Function Workbench to capture live R5900 $a0-$a3 argument values and dereferenced PLW struct fields, and (4) provide a live P1 vs P2 PLW struct watch table and MCP trace citation helper.",
+    "done_when": "The Tauri app connects to 127.0.0.1:21512 when PCSX2 is running, enforces pause-before-read, sets breakpoints/watchpoints from the Function Workbench and View 5, displays live R5900 registers and PLW fields while paused, and passes unit tests with a mock DebugServer socket."
+   },
+   {
+    "id": "R165",
+    "order": 136,
+    "phase": "P2",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "R162"
+    ],
+    "row": "Live dashboard",
+    "read": [
+     "docs/workbench-ux-design.md",
+     "docs/workbench-wireframes.html",
+     "include/fields/PLW.txt",
+     "tools/gen_struct.py",
+     "tools/plw_fields.py",
+     "tools/plw_type.py",
+     "tools/symbol_addrs.py"
+    ],
+    "title": "Structs, Symbols & Data Workspace (PLW.txt offset editor, ASM width validator, symbol_addrs.txt renamer)",
+    "description": "Add View 4 (Structs, Symbols & Data in docs/workbench-wireframes.html) to the Tauri Workbench so struct and symbol work no longer requires manual CLI scripts. Include: (1) interactive PLW.txt offset map table showing ASM access instructions (lb/lh/lw/lwc1) and highlighting width conflicts across all TUs, (2) 1-click header regeneration (gen_struct.py -> include/plw.h) and field rewrites (plw_fields.py / plw_type.py), and (3) global symbol browser and renamer synced to config/symbol_addrs.txt.",
+    "done_when": "View 4 displays the PLW offset map with ASM width-conflict diagnostics, edits PLW.txt and regenerates include/plw.h cleanly, and renames symbols across config/symbol_addrs.txt with full ninja byte-identical verification."
+   },
+   {
+    "id": "R166",
+    "order": 137,
+    "phase": "P2",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "R160",
+     "R162",
+     "R163",
+     "R164",
+     "R165"
+    ],
+    "row": "Live dashboard",
+    "read": [
+     "docs/workbench-ux-design.md",
+     "docs/workbench-wireframes.html",
+     "configure.py",
+     "tools/elf_syms.py",
+     "tools/find_files.py",
+     "tools/dashboard-tauri/core/src/lib.rs"
+    ],
+    "title": "Multi-game decomp-project.json manifest, 6-workspace IDE shell and New PS2 Game Onboarding Wizard",
+    "description": "Generalize the Workbench for Capcom vs. SNK 2 and any future PS2 game (View 1 & View 6 in docs/workbench-wireframes.html). Extract all hardcoded SLUS_202.46 constants (.text bounds, SDK boundary 0x002B8480, $gp, compiler command, PCSX2 paths, domain structs) into a root decomp-project.json manifest read by both Rust and Python tools. Complete the 6-workspace left-rail IDE shell (Overview & Interactive ROM Map, Functions & Pipeline, Function Workbench, Structs & Symbols, PCSX2 & MCP Studio, Project/GC/Backlog) and add a New PS2 Game Project Wizard that points at any PS2 ELF to run elf_syms.py + find_files.py + configure.py --split and auto-index its function catalog.",
+    "done_when": "CvS2 loads all project constants from decomp-project.json with zero hardcoded SLUS_202.46 addresses in the UI/Rust core; all 6 workspaces in docs/workbench-wireframes.html are navigable in the Tauri app; onboarding a second PS2 ELF initializes a working project manifest and catalog."
    }
   ],
   "completed_ids": [
