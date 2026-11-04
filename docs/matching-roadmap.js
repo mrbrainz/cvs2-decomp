@@ -223,24 +223,6 @@
     "done_when": "Every one of the 21 either compiles and has a measured diff (or matched and was integrated through the gates), or is parked with its error recorded. Error-class counts written to the note. No game INCLUDE_ASM increase; ninja ends byte-identical and coverage --check passes."
    },
    {
-    "id": "R142",
-    "order": 127,
-    "phase": "P2",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "try/ladder/haiku-vol/state.json",
-     "docs/matching-dashboard.md",
-     "tools/match_ladder.py",
-     "tools/match_dashboard_cvs2.py"
-    ],
-    "title": "Codex/model pass on the imported Haiku near-misses (try/ladder/haiku-vol)",
-    "description": "2026-11-04 the 378 submitted-not-MATCH Haiku drafts were imported as ladder state in try/ladder/haiku-vol/state.json (best draft path and CPU-repair score from each target's repair.json; t0 and t2 records only, no t4). Dashboard Runs > Auto-match > Targets: Retry with Codex now offers 6 targets at diff <= 4, 47 at <= 8, 73 at <= 12. Run the gated model stage on the closest first (start with diff <= 8, small call cap), then integrate any MATCH through the locked integrate command. Needs user approval for the model run and call cap before starting; plan-auth Codex reports no dollars so the call cap is the only limit. Free pass is not needed (t0-t3 already ran in the daemon). Imported scores are CPU-repair scores, not fresh compiles; the first model step recompiles. Undo import by deleting try/ladder/haiku-vol/.",
-    "done_when": "Gated model stage run on the diff <= 8 set with the approved call cap; every MATCH integrated through the locked gates (ninja byte-identical, coverage --check) or recorded as rejected; before/after game INCLUDE_ASM in the commit message; results noted here."
-   },
-   {
     "id": "R143",
     "order": 128,
     "phase": "P2",
@@ -399,6 +381,7 @@
    "R138",
    "R14",
    "R140",
+   "R142",
    "R16",
    "R17",
    "R18",

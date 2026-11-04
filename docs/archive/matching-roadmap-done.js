@@ -2523,5 +2523,24 @@
   "description": "try/hf/lui/transform.py handled 5 matches but most of the 16 (TU,symbol) groups in groups.log fail to compile or leave `fa_` names: multi-field fa_ struct declarations, other pointer-view shapes, drafts that need further cleanup (undefined identifiers, prototypes). Extend the transform to cover these forms, re-run all groups, apply matches with the full ninja gate, record with hand_matches.py, and list remaining blockers (header symbols like player_work) in the note.",
   "done_when": "All 16 groups re-run; every MATCH applied byte-identical with coverage passing; remaining diffs/blockers recorded in the note.",
   "note": "2026-11-03 Done: transform.py now handles multi-symbol fa_ drafts (other symbols -> M2C_FIELD), real pointer vars kept, bare SYM -> SYM.a, SYM[const]/M2C_FIELD(SYM) -> members, skips TUs that already declare SYM as a struct. Matched TrainingInit and ScrollInit (+ 5 earlier from R139). 2985 game INCLUDE_ASM. Remaining diffs: ratio_select 35, esel_cng 35, cmd_buff_set 22, ratio_sub_dec 83, CS_PauseInit 83, restore_button_config 120 (real codegen differences, not lui-at). Compile blockers: pl_1B4C80 groups (TU already has block-scope SelW in rs_sel_main), ce (syntax in splice), esel_main (Sys declared as pointer in TU), CS_PauseCheck (callee takes s8* vs u8 array), dcon new_connect/change_connect (dcon_tk_w now union; need network_work decl). player_work (header) functions need a PLW field split."
+ },
+ {
+  "id": "R142",
+  "order": 127,
+  "phase": "P2",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "try/ladder/haiku-vol/state.json",
+   "docs/matching-dashboard.md",
+   "tools/match_ladder.py",
+   "tools/match_dashboard_cvs2.py"
+  ],
+  "title": "Codex/model pass on the imported Haiku near-misses (try/ladder/haiku-vol)",
+  "description": "2026-11-04 the 378 submitted-not-MATCH Haiku drafts were imported as ladder state in try/ladder/haiku-vol/state.json (best draft path and CPU-repair score from each target's repair.json; t0 and t2 records only, no t4). Dashboard Runs > Auto-match > Targets: Retry with Codex now offers 6 targets at diff <= 4, 47 at <= 8, 73 at <= 12. Run the gated model stage on the closest first (start with diff <= 8, small call cap), then integrate any MATCH through the locked integrate command. Needs user approval for the model run and call cap before starting; plan-auth Codex reports no dollars so the call cap is the only limit. Free pass is not needed (t0-t3 already ran in the daemon). Imported scores are CPU-repair scores, not fresh compiles; the first model step recompiles. Undo import by deleting try/ladder/haiku-vol/.",
+  "note": "2026-11-04 model stage run (user-approved cap 60 calls, 2 attempts/target, Codex via match_ladder tiers 4-5, 48 targets at diff <= 8 sorted closest first): 60 calls used, 36 targets reached t4, 11 MATCH (7 in the first 20 calls). Locked integrate: 9 integrated (commit 9d589be, 2874 -> 2865 game INCLUDE_ASM, byte-identical, coverage --check passed); 2 rejected: pl08/em08_special_ck (switch-table migration needs manual integration) and init_3522D0/write_page (LPage* vs int* compile error in TU). State: try/ladder/haiku-vol/state.json; logs try/r142_run1.log, try/r142_run2.log, try/r142_integrate.json. Remaining diff <= 8 set not reached by the cap stays in the ladder state.",
+  "done_when": "Gated model stage run on the diff <= 8 set with the approved call cap; every MATCH integrated through the locked gates (ninja byte-identical, coverage --check) or recorded as rejected; before/after game INCLUDE_ASM in the commit message; results noted here."
  }
 ];
