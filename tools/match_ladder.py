@@ -457,12 +457,14 @@ def main():
     selection.add_argument('--state', help='run state (default: latest run)')
     selection.add_argument('--all', action='store_true', help='deduplicate outstanding matches across all ladder runs')
     i.add_argument('--result', help='write structured result JSON here')
+    i.add_argument('--targets', help='file of TU/FN lines: integrate only these ladder matches')
     a = ap.parse_args()
     if a.cmd == 'integrate':
         import match_ladder_integrate as integration
         paths = integration.states(ROOT)[:None if a.all else 1]
         try:
-            result = integration.integrate(ROOT, paths)
+            only = {l.split()[0] for l in Path(a.targets).read_text().splitlines() if l.strip()} if a.targets else None
+            result = integration.integrate(ROOT, paths, only)
             if a.result:
                 save_state(a.result, result)
             print(json.dumps(result, indent=1))

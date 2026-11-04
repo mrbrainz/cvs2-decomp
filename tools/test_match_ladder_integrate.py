@@ -321,10 +321,9 @@ class SourceStatus(unittest.TestCase):
             (root / 'CONTEXT.md').write_text('| Match | Matching / automatch | files | – | free |\n')
             (root / 'src').mkdir()
             (root / 'src/tu.c').write_text(self.DEF)
-            run = root / 'try/ladder/r1'
-            run.mkdir(parents=True)
-            rec = lambda t, **k: dict(target=t, best_score=0, tiers={}, **k)
-            (run / 'state.json').write_text(json.dumps({'tu/f': rec('tu/f'), 'tu/g': rec('tu/g', integrated=dict(commit='z'))}))
+            import match_db
+            rec = lambda t, **k: dict(target=t, best_score=0, tiers={}, sent=[], **k)
+            match_db.ladder_save(root / 'try/matching', {'tu/f': rec('tu/f'), 'tu/g': rec('tu/g', integrated=dict(commit='z'))})
             adapter = Cvs2Adapter(root)
             with patch.object(I, 'source_status', return_value=dict(state='committed', commit='abc1234')) as source:
                 rows = {r['target']: r for r in adapter.ladder_status()['rows']}

@@ -2608,5 +2608,27 @@
   "description": "Eliminate persistent scratch directory sprawl in try/. Update matching.py, match_daemon.py, match_ladder.py, automatch.py, and permute_batch.py so per-attempt compiler, m2c, repair, and permuter work directories are allocated under OS temp (/private/tmp/cvs2-work-...) inside a context manager and deleted immediately on exit, promoting only strictly improved C drafts and compact JSON diagnostics into try/matching/matching.db. Automatically purge intermediate draft data when a target transitions to integrated. Extend tools/scratch_gc.py to preview and clean migrated legacy artifacts: try/daemon-* (1,546 dirs), try/matching/attempt-* (1,921 dirs), finished try/runs/* (3,344 dirs), try/ladder/*, try/dashboard-local/*, and superseded try/am/* files (requiring explicit user approval before applying deletion).",
   "done_when": "Running daemon, ladder, automatch, or permuter passes creates zero persistent attempt/run directories under try/; scratch_gc.py plan/apply tests pass and docs/scratch-lifecycle.md documents the simplified layout (try/matching/matching.db, try/cache/contexts/, and bounded rotated logs).",
   "note": "2026-11-04: Implemented. scratch_runs.scope puts work under /private/tmp/cvs2-work-* and deletes it on exit for daemon-target/session, ladder, ladder-permute, permuter-batch and automatch commands; matching.py run uses a temp attempt dir with a log_tail. Improved drafts are promoted into matching.db (drafts table + try/cache/drafts cache) by ladder keep(), permute_batch and run submissions; integration purges them. Run manifests are mirrored into the runs table. scratch_gc gained backfill-drafts, legacy-plan and legacy-apply (exact-plan approval); inventory reads matching.db references. Live: backfill stored 454 submitted drafts, 261 seeds, 2694 ladder drafts; legacy plan try/reports/legacy-gc-plan.json = 5,932 dirs/files, about 0.93 GiB allocated (min age 1 day) - NOT applied, awaiting user approval. Tests: 660, only the pre-existing backlog-board failure. Not run end to end against the live daemon/ladder. Dashboard local-run folders are R146."
+ },
+ {
+  "id": "R146",
+  "order": 131,
+  "phase": "P8",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R144"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "tools/match_dashboard_cvs2.py",
+   "tools/match_runs.py",
+   "tools/match_telemetry.py",
+   "tools/match_dashboard_cvs2_contract.py",
+   "tools/test_match_dashboard_adapter.py"
+  ],
+  "title": "Dashboard adapter: serve unified SQLite store and merge run/integrate endpoints",
+  "description": "Update tools/match_dashboard_cvs2.py (Cvs2Adapter), tools/match_runs.py, and tools/match_telemetry.py to query try/matching/matching.db directly using read-only SQLite connections instead of parsing queue.json, attempts.jsonl, try/ladder/**/state.json, try/runs/*/run.json, and try/dashboard-local/*/run.json. Replace the split /api/ladder/* and /api/local-run/* execution handlers with one unified pipeline controller (/api/pipeline/status, /api/pipeline/plan, /api/pipeline/start, /api/pipeline/stop, /api/pipeline/integrate, /api/pipeline/seed) supporting CPU-only (t0-t3), local Ollama Qwen (t4), and CLI LLM (codex/claude/gemini) runs plus locked full-ELF integration. Keep legacy /api/status, /api/target, and R45 Contract 1.0 (/api/v1/snapshot, /api/v1/targets) routes intact.",
+  "done_when": "Cvs2Adapter serves all dashboard panels and Contract 1.0 snapshots from matching.db; unified /api/pipeline/* endpoints replace duplicated local-run and ladder state management; all dashboard, adapter, portable, and resilience tests pass.",
+  "note": "2026-11-04: Adapter, match_runs (permuter runs) and the integration/active-run checks read matching.db; ladder grid = ladder records of the current pipeline run (runs table, else latest activity); Qwen/ladder run folders are ephemeral temp dirs with run records, summaries and last error in the store; one pipeline.lock beside the store. New Cvs2Adapter.pipeline_* + /api/pipeline/{status,plan,start,stop,integrate,seed}; legacy /api/ladder/* and /api/local-run/* routes remain as aliases until R147 (page not yet rewired). match_ladder integrate gained --targets FILE. Contract 1.0 and /api/status unchanged. Tests 664: only the pre-existing backlog-board failure. Not exercised: a live dashboard run against real daemon/ladder/Ollama."
  }
 ];

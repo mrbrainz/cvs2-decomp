@@ -190,6 +190,12 @@ def refresh(root, manifest_path):
         return None
     summary = funnel(root, manifest)
     save(Path(manifest_path).with_name('summary.json'), summary)
+    try:  # R146: the history outlives the temp run folder
+        import match_db
+        match_db.runs_upsert(Path(root) / 'try/matching', 'qwen-' + str(manifest.get('session')), purpose='pipeline-qwen',
+                             summary=summary)
+    except Exception:  # noqa: BLE001 - history is best effort
+        pass
     return summary
 
 

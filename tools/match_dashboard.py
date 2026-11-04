@@ -74,7 +74,9 @@ def handler(root=ROOT, adapter=None):
         def do_POST(self):
             action = dict(zip(('/api/backlog', '/api/backlog/sync', '/api/backlog/publish'),
                               ('backlog_save', 'backlog_sync', 'backlog_publish'))).get(urlsplit(self.path).path)
-            action = action or {'/api/local-run/start': 'local_run_start', '/api/local-run/stop': 'local_run_stop', '/api/local-run/seed': 'local_run_seed', '/api/local-run/plan': 'local_run_plan', '/api/ladder/start': 'ladder_start', '/api/ladder/stop': 'ladder_stop', '/api/ladder/loop': 'ladder_loop_start', '/api/ladder/integrate': 'ladder_integrate'}.get(urlsplit(self.path).path)
+            action = action or {'/api/local-run/start': 'local_run_start', '/api/local-run/stop': 'local_run_stop', '/api/local-run/seed': 'local_run_seed', '/api/local-run/plan': 'local_run_plan', '/api/ladder/start': 'ladder_start', '/api/ladder/stop': 'ladder_stop', '/api/ladder/loop': 'ladder_loop_start', '/api/ladder/integrate': 'ladder_integrate',
+                                '/api/pipeline/plan': 'pipeline_plan', '/api/pipeline/start': 'pipeline_start', '/api/pipeline/stop': 'pipeline_stop',
+                                '/api/pipeline/integrate': 'pipeline_integrate', '/api/pipeline/seed': 'pipeline_seed'}.get(urlsplit(self.path).path)
             if not action or not hasattr(adapter, action):
                 self.send_error(501)
                 return
@@ -135,6 +137,9 @@ def handler(root=ROOT, adapter=None):
             elif path in ('/', '/index.html') and adapter.page:
                 body = adapter.page.read_bytes()
                 mime = 'text/html; charset=utf-8'
+            elif path in ('/api/pipeline/status',) and hasattr(adapter, 'pipeline_status'):
+                body = json.dumps(adapter.pipeline_status(), allow_nan=False).encode()
+                mime = 'application/json'
             elif path == '/api/local-run/status' and hasattr(adapter, 'local_run_status'):
                 body = json.dumps(adapter.local_run_status()).encode()
                 mime = 'application/json'

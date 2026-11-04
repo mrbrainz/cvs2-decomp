@@ -145,7 +145,7 @@ def db_path(path):
     p = Path(path)
     if p.suffix == '.db':
         return p
-    return (p if p.is_dir() else p.parent) / 'matching.db'
+    return (p.parent if p.suffix in ('.json', '.jsonl', '.txt') else p) / 'matching.db'  # a bare path is the queue directory
 
 
 def add(con, targets, status='available'):
@@ -838,6 +838,19 @@ def ladder_load(path, targets=None):
         con.close()
 
 
+def ladder_recent(path, limit=200):
+    """Targets with ladder records, most recently updated first."""
+    p = db_path(path)
+    if not p.is_file():
+        return []
+    con = connect(p, readonly=True)
+    try:
+        return [r[0] for r in con.execute('SELECT target FROM targets WHERE tiers_json IS NOT NULL'
+                                          ' ORDER BY updated_at DESC, target LIMIT ?', (limit,))]
+    finally:
+        con.close()
+
+
 def ladder_save(path, records):
     """Persist ladder records; best_score also feeds best_diff (lowest wins)."""
     con = connect(db_path(path))
@@ -878,6 +891,67 @@ def am_rows(path):
             if am:
                 rows.append([r['fn'], r['tu'], am['result']] + ([am['n']] if am.get('n') is not None else []))
         return rows
+    finally:
+        con.close()
+
+
+def runs_upsert(path, run_id, **cols):
+    """Create/update a `runs` row (purpose, owner, pid, status, settings, summary, started_at, finished_at, stop_reason)."""
+    con = connect(db_path(path))
+    try:
+        with tx(con):
+            con.execute('INSERT OR IGNORE INTO runs(run_id,started_at) VALUES(?,?)', (run_id, now()))
+            for key, value in cols.items():
+                if key in ('settings', 'summary'):
+                    key, value = key + '_json', dumps(value)
+                if key not in ('purpose', 'owner', 'pid', 'status', 'settings_json', 'summary_json', 'started_at',
+                               'finished_at', 'stop_reason'):
+                    raise ValueError('unknown runs column: ' + key)
+                con.execute(f'UPDATE runs SET {key}=? WHERE run_id=?', (value, run_id))
+    finally:
+        con.close()
+
+
+def runs_list(path, purpose=None, limit=20, status=None):
+    """Newest-first run rows as dicts with settings/summary parsed (empty when no database)."""
+    p = db_path(path)
+    if not p.is_file():
+        return []
+    con = connect(p, readonly=True)
+    try:
+        sql, args = 'SELECT rowid,* FROM runs WHERE 1=1', []
+        if purpose:
+            sql += ' AND purpose=?'; args.append(purpose)
+        if status:
+            sql += ' AND status=?'; args.append(status)
+        out = []
+        for r in con.execute(sql + ' ORDER BY rowid DESC LIMIT ?', (*args, limit)):
+            d = dict(r)
+            d['settings'] = loads(d.pop('settings_json'), {})
+            d['summary'] = loads(d.pop('summary_json'), None)
+            out.append(d)
+        return out
+    finally:
+        con.close()
+
+
+def meta_set(path, key, value):
+    con = connect(db_path(path))
+    try:
+        with tx(con):
+            con.execute('INSERT OR REPLACE INTO meta VALUES(?,?)', (key, value))
+    finally:
+        con.close()
+
+
+def meta_get(path, key, default=None):
+    p = db_path(path)
+    if not p.is_file():
+        return default
+    con = connect(p, readonly=True)
+    try:
+        row = con.execute('SELECT value FROM meta WHERE key=?', (key,)).fetchone()
+        return row[0] if row else default
     finally:
         con.close()
 

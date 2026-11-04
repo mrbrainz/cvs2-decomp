@@ -24,7 +24,9 @@ class LocalTests(unittest.TestCase):
         (self.root / 'src/hr.c').write_text('INCLUDE_ASM("asm/nonmatchings/hr", fresh);\nINCLUDE_ASM("asm/nonmatchings/hr", old);\nINCLUDE_ASM("asm/nonmatchings/hr", blocked);\n')
         for fn in ('fresh', 'old', 'blocked'):
             (self.root / 'asm/nonmatchings/hr' / (fn+'.s')).write_text('glabel '+fn+'\n  nop\n')
-        local.save(self.root / 'try/matching/queue.json', dict(tasks={'hr/old': dict(status='submitted', result='diff=2'), 'hr/blocked': dict(status='blocked')}))
+        import match_db
+        with match_db.tasks_state(self.root / 'try/matching') as st:
+            st['tasks'].update({'hr/old': dict(status='submitted', result='diff=2', history=[]), 'hr/blocked': dict(status='blocked', history=[])})
         self.options = dict(preset='smart', set='tu', tu='hr', count=3, attempts=2, until='23:59', max_calls=4)
         self.adapter = adapter_module.Cvs2Adapter(self.root, local_run=True)
         self.request = dict(self.options, token=self.adapter.local_token)
@@ -39,15 +41,18 @@ class LocalTests(unittest.TestCase):
                     finished='2026-10-30T11:00:00+00:00', stop='exhausted', plan=plan, seeded=['hr/fresh'])
 
     def write_rows(self, rows):
-        (self.root / 'try/matching/attempts.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in rows))
+        import match_db
+        for r in rows:
+            match_db.append_attempt(self.root / 'try/matching', r)
 
     def test_plan_read_only_filters_before_limit_and_auto_seeds_exact_set(self):
-        before = (self.root / 'try/matching/queue.json').read_bytes()
+        import match_db
+        before = match_db.read_tasks(self.root / 'try/matching')
         plan = local.smart_plan(self.root, self.options, ['hr/blocked','srd/foo','hr/fresh','hr/old'])
         self.assertEqual(plan['targets'], ['hr/fresh','hr/old'])
         self.assertEqual(plan['to_seed'], ['hr/fresh'])
         self.assertEqual([r['reason'] for r in plan['skipped']], ['queue blocked','library excluded'])
-        self.assertEqual((self.root / 'try/matching/queue.json').read_bytes(), before)
+        self.assertEqual(match_db.read_tasks(self.root / 'try/matching'), before)
         self.assertEqual(plan['options']['context'], 'rich')
         self.assertEqual(plan['options']['policy'], 'progress')
 
@@ -85,7 +90,8 @@ class LocalTests(unittest.TestCase):
         manifest=local.read(self.adapter.local_manifest)
         self.assertEqual(manifest['plan']['to_seed'],['hr/fresh'])
         self.assertEqual(call.kwargs['env']['MATCH_SESSION_ID'],manifest['session'])
-        self.assertEqual(local.read(self.adapter.local_manifest.with_name('process.json'))['pid'],12345)
+        import match_db
+        self.assertEqual(match_db.runs_list(self.root / 'try/matching', purpose='pipeline-qwen')[0]['pid'],12345)
 
     def test_one_click_lifecycle_seeds_then_runs_and_persists_summary(self):
         _,_=self.launch()
@@ -151,7 +157,7 @@ class LocalTests(unittest.TestCase):
         for session in ('first','second'):
             manifest=self.manifest()
             manifest['session']=session
-            path=self.root/'try/dashboard-local'/session/'run.json'
+            path=self.root/'work'/session/'run.json'
             local.save(path,manifest)
             local.refresh(self.root,path)
         restored=adapter_module.Cvs2Adapter(self.root)

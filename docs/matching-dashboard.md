@@ -173,7 +173,7 @@ or paid calls were started.
 
 ## What the numbers mean
 
-- The queue landscape covers `try/matching/queue.json`, not every game function.
+- The queue landscape covers the queue in `try/matching/matching.db`, not every game function.
 - Active means claimed, running, integrating, or verified awaiting commit.
   A heartbeat older than 120 seconds is labelled stale only for active tasks;
   age does not establish whether a process is alive or allow recovery.
@@ -825,7 +825,7 @@ tasks with no surviving recorded worker PID. Verified/integrating tasks and
 foreign claims are retained for manual inspection. Dashboard shutdown leaves a
 running child to drain; a restarted dashboard reattaches using the persisted PID and exact manifest
 command identity, refuses another launch until its lock releases, and preserves
-claims if process death is uncertain. Logs and target lists stay in `try/dashboard-local/`.
+claims if process death is uncertain. Logs and target lists live in an ephemeral `/private/tmp/cvs2-work-pipeline-<id>/` folder; the run record, plan and summary are rows in `matching.db` (`runs`).
 
 Progress appears in the existing Now and Runs panels through daemon session IDs.
 These controls use CVS2-only `/api/local-run/status`, `/plan`, `/start`, `/seed` and `/stop` routes;
@@ -924,7 +924,7 @@ initial preflight and integration have their existing separate limits. The daemo
 also checks the dispatch cutoff before another model call. Advanced baseline
 retains the earlier context/retry controls and does not automatically seed.
 
-`try/dashboard-local/<id>/run.json` records the resolved plan, explicit session,
+The run folder's `run.json` (mirrored into the `runs` table) records the resolved plan, explicit session,
 owner, source fingerprint, seeded targets and lifecycle; `process.json` stores the
 PID separately so a short-lived child cannot overwrite its terminal state.
 `summary.json` is reconstructed from all matching attempt records scoped by
@@ -978,7 +978,7 @@ manifests (`try/runs/*_permuter-batch_*/run.json`): running (process alive), fin
 ended without a final record; functions done out of the total, MATCH count, time cap and the
 latest per-function results from the batch summary file. A missing summary is shown as
 unknown, not zero. permute_batch also appends one `cpu` attempt row per function to
-`try/matching/attempts.jsonl` (tier `permuter`, model `none`, cost 0, diff before/after,
+the `attempts` table in `try/matching/matching.db` (tier `permuter`, model `none`, cost 0, diff before/after,
 wall time, batch session), so target scores and session totals include permuter results;
 these rows are not duplicated as daemon runs. Batches started before this change appear
 once their manifest records `settings.total`/`out`.
@@ -1014,7 +1014,7 @@ The command is also available from the checkout root:
 
 ```sh
 python3 tools/match_ladder.py integrate
-python3 tools/match_ladder.py integrate --state try/ladder/dashboard/RUN/state.json
+python3 tools/match_ladder.py integrate [--all | --targets FILE]   # ladder records come from matching.db
 ```
 
 Integration requires clean tracked files and free Matching / automatch and Docs
@@ -1035,3 +1035,21 @@ stale or incompatible candidates are listed instead of applied.
 ```sh
 python3 tools/match_ladder.py integrate --all
 ```
+
+
+## Pipeline API and store (R146)
+
+All panels and the Contract 1.0 snapshot read `try/matching/matching.db` (queue, attempts, ladder tiers, runs)
+through read-only SQLite connections; no `queue.json`, `attempts.jsonl`, ladder `state.json`, `try/runs` or
+`try/dashboard-local` file is parsed. One controller drives every run (same token, same-origin and spend rules):
+
+| Route | Purpose |
+|---|---|
+| `GET /api/pipeline/status` | grid rows (t0..t5), report, pending matches, integration result, loop, Qwen block, recent runs |
+| `POST /api/pipeline/plan` | `mode` `cpu` (t0-t3) / `qwen` (local Ollama) / `llm` (codex, claude, gemini; needs `confirm: "spend"`) -> target list, no side effects |
+| `POST /api/pipeline/start` | start that mode (add `minutes` + `total_calls` for a loop) |
+| `POST /api/pipeline/stop` | stop whichever run is active |
+| `POST /api/pipeline/integrate` | locked full-ELF integration (`all: true` for every ladder match, else this run's) |
+| `POST /api/pipeline/seed` | seed fresh game targets |
+
+`/api/ladder/*` and `/api/local-run/*` still answer as aliases of the same methods until the R147 page uses the pipeline routes.

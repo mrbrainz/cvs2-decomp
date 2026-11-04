@@ -105,4 +105,6 @@ with scratch_runs.scope('permuter-batch', repo=MAIN) as run:
         for r in ex.map(one, fns):
             with results_lock(out_path), out_path.open("a") as f:
                 f.write(r + "\n")
+            with scratch_runs.locked(run) as manifest:  # R146: progress survives the deleted work directory (runs table)
+                manifest.setdefault('results', []).append(r.split(" ", 2)[0] + " " + r.split(" ", 2)[1] if len(r.split(" ", 2)) > 1 else r)
     print("done", len(fns), "MATCH", sum(" MATCH " in l for l in out_path.open()))

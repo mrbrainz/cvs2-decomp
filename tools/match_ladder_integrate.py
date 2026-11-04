@@ -47,6 +47,17 @@ def active_runs(root):
     A stale running record with a dead PID does not block integration.
     """
     running = []
+    import match_db
+    for r in match_db.runs_list(Path(root) / 'try/matching', purpose='ladder', status='running', limit=500):  # R146
+        pid = r.get('pid')
+        if type(pid) is int and pid > 0:
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                continue
+            except PermissionError:
+                pass
+            running.append('runs:' + r['run_id'])
     base = Path(root) / 'try/runs'
     paths = set(base.glob('*/run.json')) | set(base.glob('*/operations/*/run.json'))
     for path in paths:
@@ -139,13 +150,15 @@ def rejected(root, target, rec):
     return isinstance(failed, dict) and failed.get('key') == fingerprint(root, target, rec.get('best'))
 
 
-def candidates(root, paths, needs_fix=None):
+def candidates(root, paths, needs_fix=None, only=None):
     """Newest draft wins; retain all origins so duplicate run records are marked together.
     Drafts integration already rejected go to needs_fix ({target: reason}) instead."""
     found = {}
     for path in paths:
         state = load_state(path)
         for target, rec in state.items():
+            if only is not None and target not in only:
+                continue
             if not isinstance(rec, dict) or rec.get('best_score') != 0 or not unmatched(root, target):
                 continue
             tu, fn = target.split('/')
@@ -235,9 +248,9 @@ def set_row(root, marker, owner, status):
 def locks(root):
     """Same lock as queue workers/integration plus the Qwen dashboard process lock."""
     root = Path(root)
-    folder = root / 'try/dashboard-local'
+    folder = root / 'try/matching'  # R146: one pipeline lock beside the store
     folder.mkdir(parents=True, exist_ok=True)
-    with (folder / 'run.lock').open('a+') as lock:
+    with (folder / 'pipeline.lock').open('a+') as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
@@ -280,16 +293,16 @@ def commit(root, message, paths):
     return command(root, ['git', 'rev-parse', 'HEAD']).strip()
 
 
-def integrate(root, paths):
-    tried = {t: item['draft'] for t, item in candidates(root, paths).items()}
-    result = integrate_once(root, paths)
+def integrate(root, paths, only=None):
+    tried = {t: item['draft'] for t, item in candidates(root, paths, only=only).items()}
+    result = integrate_once(root, paths, only)
     result['failed'] = {t: readable(root, r) for t, r in result['failed'].items()}
     if result['failed']:
         mark_rejected(Path(root).resolve(), paths, result['failed'], tried)
     return result
 
 
-def integrate_once(root, paths):
+def integrate_once(root, paths, only=None):
     root = Path(root).resolve()
     result = dict(integrated=[], failed={}, commit=None)
     with locks(root):
@@ -303,7 +316,7 @@ def integrate_once(root, paths):
             raise ValueError('Tracked changes are outstanding; commit them before integrating.')
         if command(root, ['git', 'rev-parse', '--show-toplevel']).strip() != str(root) or command(root, ['git', 'rev-parse', '--git-dir']).strip() != '.git':
             raise ValueError('Integrate from the main checkout, not a worktree.')
-        selected = candidates(root, paths)
+        selected = candidates(root, paths, only=only)
         if not selected:
             return result
         folder = root / 'try/ladder/integration' / uuid.uuid4().hex

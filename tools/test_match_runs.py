@@ -22,24 +22,21 @@ class RunActivityTests(unittest.TestCase):
         r._cache.clear()
 
     def permuter_run(self, name, status, pid, settings=None, results=None):
-        d = self.root / 'try/runs' / name
-        (d / 'targets/f1').mkdir(parents=True)
-        (d / 'targets/f2').mkdir()
-        (d / 'run.json').write_text(json.dumps(dict(status=status, pid=pid, created='2026-10-30T10:00:00+00:00',
-                                                    updated='2026-10-30T10:05:00+00:00', settings=settings or {})))
+        import match_db
+        summary = dict(status=status, updated='2026-10-30T10:05:00+00:00')
         if results is not None:
-            out = self.root / 'try/out.txt'
-            out.write_text(''.join(l + '\n' for l in results))
-        return d
+            summary['results'] = list(results)
+        match_db.runs_upsert(self.root / 'try/matching', name, purpose='permuter-batch', pid=pid, status=status,
+                             started_at='2026-10-30T10:00:00+00:00', settings=settings or {}, summary=summary)
 
     def test_permuter_runs_state_progress_and_results(self):  # R73
         self.permuter_run('20261030-100000_permuter-batch_aaaa', 'running', os.getpid(),
-                          dict(total=5, out='try/out.txt', time=300), ['f1 none', 'f2 MATCH /x/source.c', 'f3 diff=2 /y.c'])
+                          dict(total=5, time=300), ['f1 none', 'f2 MATCH', 'f3 diff=2'])
         self.permuter_run('20261030-090000_permuter-batch_bbbb', 'completed', 999999999)
         self.permuter_run('20261030-080000_permuter-batch_cccc', 'running', 999999999)
         runs = {x['run'][:15]: x for x in r.permuter_runs(self.root)}
         live = runs['20261030-100000']
-        self.assertEqual((live['state'], live['total'], live['started'], live['finished'], live['matches']), ('active', 5, 2, 3, 1))
+        self.assertEqual((live['state'], live['total'], live['started'], live['finished'], live['matches']), ('active', 5, 3, 3, 1))
         self.assertEqual(live['results'][1], dict(target='f2', result='MATCH'))
         self.assertEqual(runs['20261030-090000']['state'], 'stopped')
         self.assertIsNone(runs['20261030-090000']['finished'])  # no summary file: unknown, not zero

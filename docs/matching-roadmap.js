@@ -223,27 +223,6 @@
     "done_when": "Every one of the 21 either compiles and has a measured diff (or matched and was integrated through the gates), or is parked with its error recorded. Error-class counts written to the note. No game INCLUDE_ASM increase; ninja ends byte-identical and coverage --check passes."
    },
    {
-    "id": "R146",
-    "order": 131,
-    "phase": "P8",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "R144"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "tools/match_dashboard_cvs2.py",
-     "tools/match_runs.py",
-     "tools/match_telemetry.py",
-     "tools/match_dashboard_cvs2_contract.py",
-     "tools/test_match_dashboard_adapter.py"
-    ],
-    "title": "Dashboard adapter: serve unified SQLite store and merge run/integrate endpoints",
-    "description": "Update tools/match_dashboard_cvs2.py (Cvs2Adapter), tools/match_runs.py, and tools/match_telemetry.py to query try/matching/matching.db directly using read-only SQLite connections instead of parsing queue.json, attempts.jsonl, try/ladder/**/state.json, try/runs/*/run.json, and try/dashboard-local/*/run.json. Replace the split /api/ladder/* and /api/local-run/* execution handlers with one unified pipeline controller (/api/pipeline/status, /api/pipeline/plan, /api/pipeline/start, /api/pipeline/stop, /api/pipeline/integrate, /api/pipeline/seed) supporting CPU-only (t0-t3), local Ollama Qwen (t4), and CLI LLM (codex/claude/gemini) runs plus locked full-ELF integration. Keep legacy /api/status, /api/target, and R45 Contract 1.0 (/api/v1/snapshot, /api/v1/targets) routes intact.",
-    "done_when": "Cvs2Adapter serves all dashboard panels and Contract 1.0 snapshots from matching.db; unified /api/pipeline/* endpoints replace duplicated local-run and ladder state management; all dashboard, adapter, portable, and resilience tests pass."
-   },
-   {
     "id": "R147",
     "order": 132,
     "phase": "P8",
@@ -322,6 +301,7 @@
    "R143",
    "R144",
    "R145",
+   "R146",
    "R16",
    "R17",
    "R18",

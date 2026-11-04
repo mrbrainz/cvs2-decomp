@@ -123,13 +123,9 @@ def now_panel(tasks, rows, activity):
 
 
 def ladder_matches(root):
-    """Ladder integrations are recorded in try/ladder/**/state.json, not the queue."""
+    """Ladder integrations are recorded on the target's ladder record in matching.db."""
     out = []
-    for path in Path(root).glob('try/ladder/**/state.json'):
-        try:
-            state = json.loads(path.read_text())
-        except (OSError, ValueError):
-            continue
+    for state in [match_db.ladder_load(Path(root) / 'try/matching')]:
         for target, rec in state.items():
             done = rec.get('integrated') if isinstance(rec, dict) else None
             if not isinstance(done, dict) or not isinstance(done.get('commit'), str):
@@ -215,7 +211,7 @@ def snapshot(root=ROOT, range_='all', run=None):
         rows, invalid, truncated = cache.read(log)
         if cache.pending:
             warnings.append(f'Partial final attempt record ({cache.pending} bytes) held until its write completes.')
-        if not log.exists():
+        if not match_db.db_path(log).is_file() and not log.exists():
             warnings.append('No attempt log available yet.')
         if invalid:
             warnings.append(f'{invalid} incomplete/invalid attempt records skipped.')
@@ -432,11 +428,7 @@ def ladder_retry_pool(root, max_diff):
     max_diff, and never had a Codex attempt; closest first."""
     import match_ladder_integrate as integration
     best, codex = {}, set()
-    for path in Path(root).glob('try/ladder/**/state.json'):
-        try:
-            state = json.loads(path.read_text())
-        except (OSError, ValueError):
-            continue
+    for state in [match_db.ladder_load(Path(root) / 'try/matching')]:
         for target, rec in state.items():
             if not isinstance(rec, dict) or not isinstance(rec.get('tiers'), dict):
                 continue
@@ -459,18 +451,13 @@ RANK_EXHAUSTED = ('Every seeded Value ranked function has been tried or parked. 
 
 def parked_targets(root):
     import match_daemon
-    return set(match_daemon.parked_targets(Path(root) / 'try/matching/attempts.jsonl'))
+    return set(match_daemon.parked_targets(Path(root) / 'try/matching'))
 
 
 def ladder_tried(root):
     """Functions any earlier ladder run already took through the free steps."""
-    tried = set()
-    for path in Path(root).glob('try/ladder/**/state.json'):
-        try:
-            tried.update(t for t, r in json.loads(path.read_text()).items() if isinstance(r, dict) and r.get('tiers', {}).get('t0'))
-        except (OSError, ValueError):
-            pass
-    return tried
+    return {t for t, r in match_db.ladder_load(Path(root) / 'try/matching').items()
+            if isinstance(r, dict) and r.get('tiers', {}).get('t0')}
 
 
 class Cvs2Adapter:
@@ -493,17 +480,28 @@ class Cvs2Adapter:
         self.local_cleaning = False
         self.local_log = None
         self.local_manifest = None
-        manifests = sorted((self.root / 'try/dashboard-local').glob('*/run.json'), key=lambda p: p.stat().st_mtime_ns, reverse=True)
-        if manifests:
-            self.local_manifest = manifests[0]
-            data = match_local.read(self.local_manifest, {})
-            self.local_owner = data.get('owner')
-            self.local_log = self.local_manifest.with_name('daemon.log')
-            process = match_local.read(self.local_manifest.with_name('process.json'), {})
-            if type(process.get('pid')) is int:
-                self.local_child = RestoredLocalChild(process['pid'], self.local_manifest)
+        self.store = self.root / 'try/matching'
+        self.restore_pipeline()
+
+    def restore_pipeline(self):
+        """R146: the latest Qwen run comes from the matching.db runs table; a live PID is re-adopted."""
+        rows = match_db.runs_list(self.store, purpose='pipeline-qwen', limit=1)
+        if not rows:
+            return
+        row = rows[0]
+        settings = row.get('settings') or {}
+        manifest = Path(settings['manifest']) if settings.get('manifest') else None
+        if manifest and manifest.is_file():
+            self.local_manifest = manifest
+            self.local_owner = settings.get('owner')
+            self.local_log = manifest.with_name('daemon.log')
+            if row.get('status') == 'running' and type(row.get('pid')) is int:
+                self.local_child = RestoredLocalChild(row['pid'], manifest)
                 self.local_cleaning = True
                 threading.Thread(target=self.local_wait, args=(self.local_child, self.local_owner), daemon=True).start()
+        elif row.get('status') == 'running':
+            match_db.runs_upsert(self.store, row['run_id'], status='interrupted', stop_reason='work directory gone',
+                                 finished_at=match_local.now())
 
     def local_row_owner(self):
         line = next(l for l in (self.root / 'CONTEXT.md').read_text().splitlines()
@@ -511,9 +509,8 @@ class Cvs2Adapter:
         return line.split('|')[-3].strip() if line.split('|')[-2].strip() != 'free' else None
 
     def local_file_lock(self):
-        folder = self.root / 'try/dashboard-local'
-        folder.mkdir(parents=True, exist_ok=True)
-        lock = (folder / 'run.lock').open('a')
+        self.store.mkdir(parents=True, exist_ok=True)
+        lock = (self.store / 'pipeline.lock').open('a')
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
@@ -555,7 +552,7 @@ class Cvs2Adapter:
                         exit_code=self.local_child.poll() if self.local_child else None,
                         result=self.local_run_result() if not active else None,
                         summary=self.local_summary(), history=self.local_history(),
-                        launch_error=match_local.read(self.root / 'try/dashboard-local/last-error.json', {}).get('error'))
+                        launch_error=match_db.meta_get(self.store, 'pipeline_last_error') or None)
 
     def local_run_result(self):
         """Bounded, sanitized completion feedback, including runs too short for telemetry polling."""
@@ -607,13 +604,7 @@ class Cvs2Adapter:
         return redact(message)[:1000]
 
     def local_history(self):
-        summaries = []
-        paths = sorted((self.root / 'try/dashboard-local').glob('*/run.json'), key=lambda p: p.stat().st_mtime_ns, reverse=True)[:10]
-        for path in paths:
-            summary = match_local.read(path.with_name('summary.json'))
-            if summary:
-                summaries.append(summary)
-        return summaries
+        return [r['summary'] for r in match_db.runs_list(self.store, purpose='pipeline-qwen', limit=10) if r.get('summary')]
 
     def local_summary(self):
         if not self.local_manifest:
@@ -624,7 +615,20 @@ class Cvs2Adapter:
         if manifest.get('state') in ('launching', 'running') and self.local_child and self.local_child.poll() is not None:
             manifest.update(state='interrupted', finished=match_local.now(), stop='process ended without final record')
             match_local.save(self.local_manifest, manifest)
-        return match_local.refresh(self.root, self.local_manifest)
+        summary = match_local.refresh(self.root, self.local_manifest)
+        if summary and self.local_run_id:
+            match_db.runs_upsert(self.store, self.local_run_id, summary=summary,
+                                 status=summary.get('state') if summary.get('state') in ('running', 'completed', 'failed', 'interrupted') else None)
+        return summary
+
+    local_run_id = None
+
+    def pipeline_folder(self, token):
+        """Ephemeral run folder (targets, logs, manifest) in the OS temp area; the record lives in matching.db."""
+        import scratch_runs
+        folder = scratch_runs.WORK_ROOT / ('cvs2-work-pipeline-' + token)
+        folder.mkdir(parents=True)
+        return folder
 
     def local_plan(self, data):
         options = match_local.settings(data)
@@ -743,13 +747,13 @@ class Cvs2Adapter:
                 row = self.local_row_owner()
                 if row and row != self.local_row_authority:
                     raise ValueError('Matching row ownership changed.')
-                folder = self.root / 'try/dashboard-local' / secrets.token_hex(8)
-                folder.mkdir(parents=True)
+                folder = self.pipeline_folder(secrets.token_hex(8))
                 path = folder / 'targets.txt'
                 path.write_text('\n'.join(targets) + '\n')
-                self.local_owner = 'dashboard-local-' + folder.name
+                self.local_owner = 'dashboard-local-' + folder.name.rsplit('-', 1)[1]
                 import match_daemon
                 session = secrets.token_hex(16)
+                self.local_run_id = 'qwen-' + session
                 self.local_manifest = folder / 'run.json'
                 created_manifest = self.local_manifest
                 manifest = dict(schema='cvs2-local-run-v1', session=session, owner=self.local_owner,
@@ -774,15 +778,18 @@ class Cvs2Adapter:
                                                         pass_fds=(file_lock.fileno(),))
                 # The child owns lifecycle state after launch; PID identity is a separate
                 # sidecar so a very short child cannot lose its terminal record in a race.
-                if type(self.local_child.pid) is int:
-                    match_local.save(folder / 'process.json', dict(pid=self.local_child.pid))
-                match_local.save(self.root / 'try/dashboard-local/last-error.json', {})
+                match_db.runs_upsert(self.store, self.local_run_id, purpose='pipeline-qwen', owner=self.local_owner,
+                                     pid=self.local_child.pid if type(self.local_child.pid) is int else None,
+                                     status='running', started_at=manifest['started'],
+                                     settings=dict(owner=self.local_owner, manifest=str(self.local_manifest),
+                                                   folder=str(folder), targets=targets, mode='qwen', **{k: options[k] for k in options if k in ('attempts', 'until', 'policy', 'context', 'commit')}))
+                match_db.meta_set(self.store, 'pipeline_last_error', '')
                 self.local_stopping = False
                 self.local_cleaning = True
                 threading.Thread(target=self.local_wait, args=(self.local_child, self.local_owner, file_lock), daemon=True).start()
                 return 200, dict(started=True, plan=plan)
             except (ValueError, OSError, TypeError, subprocess.TimeoutExpired) as error:
-                match_local.save(self.root / 'try/dashboard-local/last-error.json', dict(error=redact(str(error))[:500]))
+                match_db.meta_set(self.store, 'pipeline_last_error', redact(str(error))[:500])
                 if created_manifest and (self.local_child is None or self.local_child.poll() is not None):
                     manifest = match_local.read(created_manifest, {})
                     manifest.update(state='failed', finished=match_local.now(), stop='launch failed', error=redact(str(error))[:500])
@@ -815,6 +822,14 @@ class Cvs2Adapter:
                 self.local_cleaning = False
                 if file_lock:
                     file_lock.close()
+            try:  # R146: the run's final state outlives its temp folder
+                summary = self.local_summary()
+                if self.local_run_id:
+                    state = (summary or {}).get('state')
+                    match_db.runs_upsert(self.store, self.local_run_id, finished_at=match_local.now(),
+                                         status=state if state in ('completed', 'failed', 'interrupted') else 'interrupted')
+            except Exception:  # noqa: BLE001 - bookkeeping must not break the waiter
+                pass
 
     def local_run_stop(self, body):
         with self.local_lock:
@@ -838,7 +853,27 @@ class Cvs2Adapter:
     ladder_integration_log = None
 
     def ladder_states(self):
-        return sorted((self.root / 'try/ladder').rglob('state.json'), key=lambda p: p.stat().st_mtime_ns, reverse=True)
+        """R146: one store instead of per-run state files."""
+        return [self.store / 'matching.db'] if (self.store / 'matching.db').is_file() else []
+
+    ladder_run_id = None
+    ladder_target_set = None
+
+    def ladder_current(self):
+        """(targets, settings) of the current/latest ladder run: memory, else the newest pipeline-ladder row."""
+        if self.ladder_target_set is not None:
+            return self.ladder_target_set, self.ladder_settings
+        rows = match_db.runs_list(self.store, purpose='pipeline-ladder', limit=1)
+        if not rows:
+            return set(match_db.ladder_recent(self.store)), {}  # no run yet: the latest ladder activity
+        settings = rows[0].get('settings') or {}
+        return set(settings.get('targets') or []), settings
+
+    ladder_settings = {}
+
+    def ladder_records(self):
+        targets, _ = self.ladder_current()
+        return match_db.ladder_load(self.store, targets) if targets else {}
 
     def tool_mtimes(self):
         """{file name: mtime} of the loaded tools/ modules (the code this server actually runs)."""
@@ -870,8 +905,8 @@ class Cvs2Adapter:
                       else 'Someone else is matching right now (' + row + ').' if row and row != self.local_row_authority
                       else 'A local Qwen run is in progress.' if self.local_run_active() else None)
             paths = self.ladder_states()
-            state = match_local.read(paths[0], {}) if paths else {}
-            settings = match_local.read(paths[0].with_name('settings.json'), {}) if paths else {}
+            current, settings = self.ladder_current()
+            state = self.ladder_records()
             rows = [match_ladder.grid_row(r) for r in state.values() if isinstance(r, dict) and 'tiers' in r]
             if not active:
                 for r in rows:
@@ -879,7 +914,7 @@ class Cvs2Adapter:
             for r in rows:  # older/manual commits carry no integration marker: reconcile with tracked source
                 if r['best'] == 0 and not r.get('integrated'):
                     r['source'] = integration.source_status(self.root, r['target'])
-            pending = integration.candidates(self.root, paths[:1])
+            pending = integration.candidates(self.root, paths, only=current)
             needs_fix = {}
             pending_all = integration.candidates(self.root, paths, needs_fix)
             integration_result = None
@@ -888,8 +923,8 @@ class Cvs2Adapter:
                 if not integration_result:
                     integration_result = dict(error='Integration stopped; see ' + str(self.ladder_integration_log.relative_to(self.root)))
             ladder_error = None
-            if paths and not active:
-                log_file = paths[0].with_name('ladder.log')
+            if paths and not active and self.ladder_folder:
+                log_file = self.ladder_folder / 'ladder.log'
                 if log_file.is_file():
                     try:
                         for line in reversed(log_file.read_text(errors='replace').splitlines()):
@@ -905,7 +940,7 @@ class Cvs2Adapter:
                         active=active, reason=reason, tiers=match_ladder.TIERS, rows=rows[:200],
                         report=match_ladder.report(state) if state else None, settings=settings,
                         loop=dict(self.ladder_loop, remaining_s=max(0, round(self.ladder_loop['until'] - time.time()))) if self.ladder_loop else None,
-                        source=str(paths[0].relative_to(self.root)) if paths else None,
+                        source='try/matching/matching.db' if paths else None,
                         ladder_error=ladder_error, stale_code=self.stale_code(),
                         exit_code=self.ladder_child.poll() if self.ladder_child else None)
 
@@ -977,16 +1012,18 @@ class Cvs2Adapter:
                 if type(perm) is not int or not 0 <= perm <= 900 or type(max_diff) is not int or not 1 <= max_diff <= 40:
                     raise ValueError('Permuter 0-900 s, gate diff 1-40.')
                 targets = self.ladder_targets(data, max_diff)
-                folder = self.root / 'try/ladder/dashboard' / secrets.token_hex(8)
-                folder.mkdir(parents=True)
+                folder = self.pipeline_folder(secrets.token_hex(8))
                 (folder / 'targets.txt').write_text('\n'.join(targets) + '\n')
                 settings = dict(set=data.get('set'), tu=data.get('tu') if data.get('set') == 'tu' else None,
                                 llm=llm, llm_calls=calls if llm else None, codex=llm, codex_calls=calls if llm else None,
                                 perm_time=perm, max_diff=max_diff,
                                 llm_provider=provider if llm else None, llm_model=model if llm else None,
                                 targets=len(targets), started=match_local.now())
-                match_local.save(folder / 'settings.json', settings)
-                args = ['python3', 'tools/match_ladder.py', 'run', str(folder / 'targets.txt'), '--state', str(folder / 'state.json'),
+                self.ladder_target_set, self.ladder_settings = set(targets), settings
+                self.ladder_run_id = folder.name
+                match_db.runs_upsert(self.store, folder.name, purpose='pipeline-ladder', owner='dashboard', status='running',
+                                     started_at=settings['started'], settings=dict(settings, targets=targets, folder=str(folder), mode='llm' if llm else 'cpu'))
+                args = ['python3', 'tools/match_ladder.py', 'run', str(folder / 'targets.txt'),
                         '--perm-time', str(perm), '--max-diff', str(max_diff), '--tiers', '0-5' if llm else '0-3']
                 if llm:
                     args += ['--llm', '--llm-calls', str(calls), '--llm-provider', provider]
@@ -996,10 +1033,19 @@ class Cvs2Adapter:
                     self.ladder_child = subprocess.Popen(args, cwd=self.root, stdin=subprocess.DEVNULL, stdout=log,
                                                          stderr=log, start_new_session=True)
                 self.ladder_folder = folder
+                threading.Thread(target=self.ladder_finish, args=(self.ladder_child, folder.name), daemon=True).start()
                 return 200, dict(started=True, targets=targets, llm=llm, codex=llm,
                                  llm_provider=provider if llm else None, llm_model=model if llm else None)
             except (ValueError, OSError, TypeError, KeyError, subprocess.TimeoutExpired) as error:
                 return 400, dict(error=redact(str(error))[:500])
+
+    def ladder_finish(self, child, run_id):
+        code = child.wait()
+        try:
+            match_db.runs_upsert(self.store, run_id, finished_at=match_local.now(),
+                                 status='completed' if code == 0 else 'interrupted' if code in (-2, 130) else 'failed')
+        except Exception:  # noqa: BLE001
+            pass
 
     # ---- Ladder loop: repeated seeded Codex rounds until a deadline or a total call budget ----
     ladder_folder = None
@@ -1051,7 +1097,7 @@ class Cvs2Adapter:
 
     def ladder_round_calls(self):
         import match_ladder
-        state = match_local.read(self.ladder_folder / 'state.json', {}) if self.ladder_folder else {}
+        state = self.ladder_records()
         rep = match_ladder.report(state) if state else {}
         return rep.get('llm_calls', rep.get('codex_calls', 0))
 
@@ -1060,8 +1106,7 @@ class Cvs2Adapter:
 
     def ladder_round_limit(self):
         """First tier-4 error in the last round's state that is a provider limit (not our own max-N-calls cap), else None."""
-        state = match_local.read(self.ladder_folder / 'state.json', {}) if self.ladder_folder else {}
-        for rec in state.values():
+        for rec in self.ladder_records().values():
             blocked = ((rec.get('tiers') or {}).get('t4') or {}).get('blocked') or ''
             if blocked and not (blocked.startswith('max-') and blocked.endswith('-calls')) and self.LIMIT_RE.search(blocked):
                 return blocked[:200]
@@ -1124,16 +1169,15 @@ class Cvs2Adapter:
                 if status['active'] or status['reason']:
                     return 409, dict(error=status['reason'] or 'A ladder run is active.')
                 all_runs = data.get('all') is True
-                paths = self.ladder_states()[:None if all_runs else 1]
+                paths = self.ladder_states()
                 pending = status['pending_all'] if all_runs else status['pending']
                 if not paths or not pending:
                     return 400, dict(error='No matches to integrate.')
-                folder = self.root / 'try/ladder/actions' / secrets.token_hex(8)
-                folder.mkdir(parents=True)
+                folder = self.pipeline_folder(secrets.token_hex(8))
                 self.ladder_integration_log = folder / 'integration.log'
                 self.ladder_integration_result = folder / 'result.json'
                 args = ['python3', 'tools/match_ladder.py', 'integrate',
-                        *(['--all'] if all_runs else ['--state', str(paths[0])]),
+                        *(['--all'] if all_runs else ['--targets', str(self.write_targets(folder))]),
                         '--result', str(self.ladder_integration_result)]
                 with self.ladder_integration_log.open('w') as log:
                     self.ladder_integration_child = subprocess.Popen(args, cwd=self.root, stdin=subprocess.DEVNULL,
@@ -1141,6 +1185,11 @@ class Cvs2Adapter:
                 return 202, dict(started=True, count=pending)
             except (ValueError, OSError, TypeError) as error:
                 return 400, dict(error=redact(str(error))[:500])
+
+    def write_targets(self, folder):
+        path = folder / 'integrate-targets.txt'
+        path.write_text('\n'.join(sorted(self.ladder_current()[0])) + '\n')
+        return path
 
     def ladder_stop(self, body):
         with self.local_lock:
@@ -1155,6 +1204,88 @@ class Cvs2Adapter:
                 return 200, dict(stopping=True)
             except (ValueError, OSError) as error:
                 return 400, dict(error=str(error))
+
+    # ---- R146: one pipeline controller over matching.db (cpu t0-t3, local Qwen t4, CLI LLM t4-t5) ----
+    PIPELINE_MODES = ('cpu', 'qwen', 'llm')
+
+    def pipeline_body(self, body):
+        data = json.loads(body)
+        if not isinstance(data, dict):
+            raise ValueError('Expected a JSON object.')
+        return data
+
+    def pipeline_status(self):
+        """Everything the Run/Integrate panel needs, from the store: grid rows, tiers, pending matches, runs."""
+        ladder = self.ladder_status()
+        qwen = self.local_run_status()
+        qwen_active = bool(qwen.get('active'))
+        active = bool(ladder['active'] or qwen_active)
+        return dict(
+            enabled=self.local_enabled, token=ladder['token'], store='try/matching/matching.db',
+            active=active, mode='qwen' if qwen_active else 'ladder' if ladder['active'] else None,
+            reason=ladder['reason'] or qwen.get('reason'), tiers=ladder['tiers'], rows=ladder['rows'],
+            report=ladder['report'], settings=ladder['settings'], loop=ladder['loop'],
+            pending=ladder['pending'], pending_all=ladder['pending_all'], needs_fix=ladder['needs_fix'],
+            integrating=ladder['integrating'], integration_result=ladder['integration_result'],
+            ladder_error=ladder['ladder_error'], stale_code=ladder['stale_code'],
+            qwen=dict(active=qwen_active, stopping=qwen.get('stopping'), result=qwen.get('result'), summary=qwen.get('summary'),
+                      history=qwen.get('history'), launch_error=qwen.get('launch_error'), seed_reason=qwen.get('seed_reason')),
+            runs=[dict(run_id=r['run_id'], purpose=r['purpose'], status=r['status'], started_at=r['started_at'],
+                       finished_at=r['finished_at']) for r in match_db.runs_list(self.store, limit=10)
+                  if str(r['purpose']).startswith('pipeline')])
+
+    def pipeline_mode(self, data):
+        mode = data.get('mode') or ('llm' if (data.get('llm') is True or data.get('codex') is True) else 'cpu')
+        if mode not in self.PIPELINE_MODES:
+            raise ValueError('mode must be cpu, qwen or llm.')
+        return mode
+
+    def pipeline_plan(self, body):
+        """Read-only: which targets a start with this body would use."""
+        try:
+            data = self.pipeline_body(body)
+            if not self.local_enabled or not secrets.compare_digest(str(data.get('token', '')), self.local_token):
+                return 403, dict(error='Local-run token required.')
+            mode = self.pipeline_mode(data)
+            if mode == 'qwen':
+                return self.local_run_plan(body)
+            max_diff = data.get('max_diff', 8)
+            if type(max_diff) is not int or not 1 <= max_diff <= 40:
+                raise ValueError('Gate diff 1-40.')
+            return 200, dict(plan=dict(mode=mode, targets=self.ladder_targets(data, max_diff),
+                                       tiers='0-5' if mode == 'llm' else '0-3'))
+        except (ValueError, OSError, TypeError, KeyError, subprocess.TimeoutExpired) as error:
+            return 400, dict(error=redact(str(error))[:500])
+
+    def pipeline_start(self, body):
+        """One entry point: mode cpu (free tiers), qwen (local Ollama) or llm (codex/claude/gemini, needs confirm=spend)."""
+        try:
+            data = self.pipeline_body(body)
+            mode = self.pipeline_mode(data)
+        except (ValueError, TypeError) as error:
+            return 400, dict(error=redact(str(error))[:500])
+        if self.local_enabled and secrets.compare_digest(str(data.get('token', '')), self.local_token):
+            if self.local_run_active() or self.ladder_child is not None and self.ladder_child.poll() is None:
+                return 409, dict(error='A pipeline run is already active.')
+        if mode == 'qwen':
+            return self.local_run_start(body)
+        data['llm'] = mode == 'llm'
+        if data.get('minutes') is not None and mode == 'llm':
+            return self.ladder_loop_start(json.dumps(data).encode())
+        return self.ladder_start(json.dumps(data).encode())
+
+    def pipeline_stop(self, body):
+        code, res = self.ladder_stop(body)
+        if code != 200:
+            return code, res
+        code2, res2 = self.local_run_stop(body)
+        return code2, dict(res, **res2)
+
+    def pipeline_integrate(self, body):
+        return self.ladder_integrate(body)
+
+    def pipeline_seed(self, body):
+        return self.local_run_seed(body)
 
     def status_query(self, query):
         """Validated snapshot arguments from a parsed query string, or None (HTTP 400)."""

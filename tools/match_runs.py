@@ -192,41 +192,32 @@ def cycles(history):
 
 
 def permuter_runs(root, limit=10):
-    """R73: permute_batch scratch runs (try/runs/*_permuter-batch_*): manifest status, process
+    """R73/R146: permute_batch runs from the matching.db runs table: status, process
     liveness and the batch summary lines. Per-function scores also reach attempts.jsonl."""
     import os
+    import match_db
     out = []
-    for d in sorted((Path(root) / 'try/runs').glob('*_permuter-batch_*'), reverse=True)[:limit]:
-        try:
-            m = json.loads((d / 'run.json').read_text())
-        except (OSError, ValueError):
-            continue
-        settings = m.get('settings') or {}
+    for row in match_db.runs_list(Path(root) / 'try/matching', purpose='permuter-batch', limit=limit):
+        m = dict(row.get('summary') or {})
+        settings = row.get('settings') or m.get('settings') or {}
+        status = row.get('status') or m.get('status')
         alive = None
-        if type(m.get('pid')) is int:
+        pid = row.get('pid')
+        if type(pid) is int:
             try:
-                os.kill(m['pid'], 0)
+                os.kill(pid, 0)
                 alive = True
             except ProcessLookupError:
                 alive = False
             except OSError:
                 alive = None
-        state = ('active' if alive else 'unknown' if alive is None else 'stopped') if m.get('status') == 'running' else \
-                'stopped' if m.get('status') in ('completed', 'failed', 'interrupted') else 'unknown'
-        summary = Path(settings['out']) if settings.get('out') else d / 'logs/batch.txt'
-        if not summary.is_absolute():
-            summary = Path(root) / summary
-        try:
-            lines = [l.split() for l in summary.read_text().splitlines() if l.strip()]
-        except OSError:
-            lines = None
+        state = ('active' if alive else 'unknown' if alive is None else 'stopped') if status == 'running' else \
+                'stopped' if status in ('completed', 'failed', 'interrupted') else 'unknown'
+        lines = [l.split() for l in m.get('results') or [] if l.strip()] if 'results' in m else None
         results = None if lines is None else [dict(target=l[0], result=l[1] if len(l) > 1 else 'unknown') for l in lines]
-        try:
-            started = sum(1 for x in (d / 'targets').iterdir() if x.is_dir())
-        except OSError:
-            started = None
-        out.append(dict(run=d.name, kind='permuter', state=state, status=m.get('status'), first=m.get('created'),
-                        last=m.get('updated'), total=settings.get('total'), started=started,
+        out.append(dict(run=row['run_id'], kind='permuter', state=state, status=status, first=row.get('started_at'),
+                        last=m.get('updated') or row.get('finished_at'), total=settings.get('total'),
+                        started=None if results is None else len(results),
                         finished=None if results is None else len(results),
                         matches=None if results is None else sum(r['result'] == 'MATCH' for r in results),
                         time_s=settings.get('time'), results=(results or [])[-12:]))

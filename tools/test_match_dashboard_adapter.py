@@ -176,10 +176,9 @@ class LocalRunTest(unittest.TestCase):
             root = Path(folder)
             context = root / 'CONTEXT.md'
             context.write_text('| Match | Matching / automatch | files | – | free |\n')
-            state = root / 'try/ladder/x/state.json'
-            state.parent.mkdir(parents=True)
-            state.write_text(json.dumps({'hr/f': {'target': 'hr/f', 'best': 'a.c', 'best_score': 0, 'sent': [], 'gate': None,
-                                                  'done': True, 'tiers': {'t0': {'score': 5}, 't1': {'score': 0, 'improved': True}}}}))
+            import match_db
+            match_db.ladder_save(root / 'try/matching', {'hr/f': {'target': 'hr/f', 'best': 'a.c', 'best_score': 0, 'sent': [], 'gate': None,
+                                                  'done': True, 'tiers': {'t0': {'score': 5}, 't1': {'score': 0, 'improved': True}}}})
             adapter = Cvs2Adapter(root)
             self.assertEqual(adapter.ladder_start(b'{}')[0], 403)
             status = adapter.ladder_status()
@@ -249,7 +248,9 @@ class LocalRunTest(unittest.TestCase):
             adapter.ladder_folder = root / 'run'
             adapter.ladder_folder.mkdir()
             def write(blocked):
-                (adapter.ladder_folder / 'state.json').write_text(json.dumps({'tu/f': {'tiers': {'t4': {'blocked': blocked}}}}))
+                import match_db
+                match_db.ladder_save(root / 'try/matching', {'tu/f': {'target': 'tu/f', 'best': None, 'best_score': None, 'sent': [],
+                                                                      'tiers': {'t4': {'blocked': blocked}}}})
             write("max-claude-calls")
             self.assertIsNone(adapter.ladder_round_limit())
             write("You've hit your limit - resets 5pm")
@@ -300,9 +301,11 @@ class LocalRunTest(unittest.TestCase):
             root = Path(folder)
             (root / 'CONTEXT.md').write_text('| Match | Matching / automatch | files | – | free |\n')
             adapter = Cvs2Adapter(root)
-            state_dir = root / 'try/ladder/run1'
+            import match_db
+            match_db.ladder_save(root / 'try/matching', {'tu/f': {'target': 'tu/f', 'best_score': 4, 'tiers': {}, 'sent': []}})
+            state_dir = root / 'run1'
             state_dir.mkdir(parents=True)
-            (state_dir / 'state.json').write_text('{"tu/f": {"target": "tu/f", "best_score": 4, "tiers": {}}}')
+            adapter.ladder_folder = state_dir
             (state_dir / 'ladder.log').write_text('Starting run\nmatch_daemon.BackendError: gemini CLI not found on PATH\n')
             status = adapter.ladder_status()
             self.assertEqual(status['ladder_error'], 'match_daemon.BackendError: gemini CLI not found on PATH')
@@ -337,13 +340,12 @@ class LocalRunTest(unittest.TestCase):
             (root / 'src').mkdir()
             (root / 'src/pl00.c').write_text(''.join(f'INCLUDE_ASM("asm/nonmatchings/pl00", {f});\n' for f in ('a', 'b', 'c', 'd', 'e', 'big')))
             (root / 'src/lobby.c').write_text('INCLUDE_ASM("asm/nonmatchings/lobby", f);\n')
-            state = root / 'try/ladder/dashboard/x/state.json'
-            state.parent.mkdir(parents=True)
+            import match_db
             rec = lambda score, **t4: dict(best_score=score, tiers=dict(t0=dict(score=score), **({'t4': t4} if t4 else {})))
             records = {'pl00/a': rec(15), 'pl00/b': rec(9), 'pl00/c': rec(4, calls=1), 'pl00/d': rec(25),
                        'pl00/e': rec(3, skipped='gate'),
                        'pl00/big': rec(1, skipped='prompt too large: x (9000 > 8000 chars)'), 'lobby/f': rec(2), 'pl00/gone': rec(5)}
-            state.write_text(json.dumps({t: dict(r, target=t, best='x.c', sent=[], gate=None, done=True) for t, r in records.items()}))
+            match_db.ladder_save(root / 'try/matching', {t: dict(r, target=t, best='x.c', sent=[], gate=None, done=True) for t, r in records.items()})
             adapter = Cvs2Adapter(root)
             self.assertEqual(adapter.ladder_targets(dict(set='retry', count=10), 20), ['pl00/e', 'pl00/b', 'pl00/a'])  # not pl00/big: oversized prompts never retry
             self.assertEqual(adapter.ladder_targets(dict(set='retry', count=1), 20), ['pl00/e'])
@@ -380,14 +382,15 @@ class LocalRunTest(unittest.TestCase):
                 f'INCLUDE_ASM("asm/nonmatchings/pl01", {fn});\n'
                 for fn in ('far', 'four', 'two', 'one', 'parked', 'tried')))
             task = lambda d: {'status': 'submitted', 'result': f'diff={d}'}
-            (q / 'queue.json').write_text(json.dumps({'tasks': {
-                'pl01/far': task(20), 'pl01/four': task(4), 'pl01/two': task(2), 'pl01/one': task(1),
-                'lf/sceSifX': task(1), 'request/_sceRpcY': task(1), 'pl01/parked': task(1), 'pl01/tried': task(1),
-                'pl01/done': {'status': 'submitted', 'result': 'MATCH'}}}))
-            (q / 'attempts.jsonl').write_text(json.dumps({'target': 'pl01/parked', 'outcome': 'parked'}) + '\n')
-            old = root / 'try/ladder/x/state.json'
-            old.parent.mkdir(parents=True)
-            old.write_text(json.dumps({'pl01/tried': {'target': 'pl01/tried', 'best_score': 1, 'best': None, 'gate': None, 'tiers': {'t0': {'score': 1}}}}))
+            import match_db
+            with match_db.tasks_state(q) as st:
+                st['tasks'].update({
+                    'pl01/far': dict(task(20), history=[]), 'pl01/four': dict(task(4), history=[]), 'pl01/two': dict(task(2), history=[]),
+                    'pl01/one': dict(task(1), history=[]), 'lf/sceSifX': dict(task(1), history=[]), 'request/_sceRpcY': dict(task(1), history=[]),
+                    'pl01/parked': dict(task(1), history=[]), 'pl01/tried': dict(task(1), history=[]),
+                    'pl01/done': {'status': 'submitted', 'result': 'MATCH', 'history': []}})
+            match_db.append_attempt(q, {'target': 'pl01/parked', 'outcome': 'parked'})
+            match_db.ladder_save(q, {'pl01/tried': {'target': 'pl01/tried', 'best_score': 1, 'best': None, 'gate': None, 'sent': [], 'tiers': {'t0': {'score': 1}}}})
             adapter = Cvs2Adapter(root, local_run=True)
             self.assertEqual(adapter.ladder_targets({'set': 'near', 'count': 10}, 8), ['pl01/one', 'pl01/two', 'pl01/four'])
             self.assertEqual(adapter.ladder_targets({'set': 'near', 'count': 2}, 3), ['pl01/one', 'pl01/two'])
@@ -395,9 +398,11 @@ class LocalRunTest(unittest.TestCase):
             with patch('match_dashboard_cvs2.subprocess.Popen', return_value=child):
                 code, body = adapter.ladder_start(json.dumps({'token': adapter.local_token, 'set': 'near', 'count': 1}).encode())
             self.assertEqual(code, 200, body)
-            settings = json.loads(next((root / 'try/ladder/dashboard').glob('*/settings.json')).read_text())
+            settings = match_db.runs_list(q, purpose='pipeline-ladder')[0]['settings']
             self.assertEqual(settings['set'], 'near')
-            (q / 'queue.json').write_text(json.dumps({'tasks': {'pl01/parked': task(1)}}))
+            with match_db.tasks_state(q) as st:
+                st['tasks'].clear()
+                st['tasks']['pl01/parked'] = dict(task(1), history=[])
             with self.assertRaisesRegex(ValueError, 'No new functions'):
                 adapter.ladder_targets({'set': 'near', 'count': 5}, 8)
 
@@ -717,7 +722,7 @@ class LadderIntegrationActionTests(unittest.TestCase):
             (root / 'CONTEXT.md').write_text('| Match | Matching / automatch | files | – | free |\n')
             (root / 'src').mkdir()
             (root / 'src/pl00.c').write_text('INCLUDE_ASM("asm/nonmatchings/pl00", f);\n')
-            state = root / 'try/ladder/test/state.json'
+            state = root / 'try/matching/matching.db'
             rec = match_ladder.new_record('pl00/f')
             rec.update(best_score=0, best='draft.c')
             match_ladder.save_state(state, {'pl00/f': rec})
@@ -729,7 +734,7 @@ class LadderIntegrationActionTests(unittest.TestCase):
             with patch('match_dashboard_cvs2.subprocess.Popen', return_value=child) as launch:
                 self.assertEqual(adapter.ladder_integrate(body)[0], 202)
                 self.assertIn('integrate', launch.call_args.args[0])
-                self.assertIn(str(state), launch.call_args.args[0])
+                self.assertIn('--targets', launch.call_args.args[0])
                 self.assertEqual(adapter.ladder_status()['reason'], 'Integrating matches.')
                 self.assertEqual(adapter.ladder_integrate(body)[0], 409)
             child.poll.return_value = 0
@@ -738,19 +743,98 @@ class LadderIntegrationActionTests(unittest.TestCase):
             (root / 'src/pl00.c').write_text('void f(void) {}\n')
             self.assertEqual(adapter.ladder_status()['pending'], 0)
             self.assertEqual(adapter.ladder_integrate(body)[0], 400)
-            older = root / 'try/ladder/older/state.json'
             other = match_ladder.new_record('pl00/g')
             other.update(best_score=0, best='g.c')
-            match_ladder.save_state(older, {'pl00/g': other})
+            adapter.ladder_target_set = {'pl00/f'}  # this run's targets; g belongs to an earlier run
+            match_ladder.save_state(state, {'pl00/g': other})
             (root / 'src/pl00.c').write_text('void f(void) {}\nINCLUDE_ASM("asm/nonmatchings/pl00", g);\n')
-            with patch.object(adapter, 'ladder_states', return_value=[state, older]), \
-                 patch('match_dashboard_cvs2.subprocess.Popen', return_value=child) as launch:
+            with patch('match_dashboard_cvs2.subprocess.Popen', return_value=child) as launch:
                 status = adapter.ladder_status()
                 self.assertEqual((status['pending'], status['pending_all']), (0, 1))
                 code, result = adapter.ladder_integrate(json.dumps(dict(token=adapter.local_token, all=True)).encode())
                 self.assertEqual((code, result['count']), (202, 1))
                 self.assertIn('--all', launch.call_args.args[0])
                 self.assertNotIn('--state', launch.call_args.args[0])
+
+
+class PipelineControllerTests(unittest.TestCase):
+    """R146: one controller over matching.db for cpu / qwen / llm runs, plus store-backed panels."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        (self.root / 'CONTEXT.md').write_text('| Match | Matching / automatch | files | – | free |\n')
+        (self.root / 'src').mkdir()
+        self.adapter = cvs2.Cvs2Adapter(self.root, local_run=True)
+        self.body = lambda **kw: json.dumps(dict(token=self.adapter.local_token, **kw)).encode()
+
+    def test_status_comes_from_the_store_and_reports_runs(self):
+        import match_db
+        q = self.root / 'try/matching'
+        match_db.ladder_save(q, {'pl00/f': {'target': 'pl00/f', 'best': None, 'best_score': 3, 'sent': [], 'gate': None,
+                                             'done': False, 'tiers': {'t0': {'score': 3}}}})
+        match_db.runs_upsert(q, 'r1', purpose='pipeline-ladder', status='completed', settings={'targets': ['pl00/f']})
+        s = self.adapter.pipeline_status()
+        self.assertEqual((s['store'], s['active'], s['mode']), ('try/matching/matching.db', False, None))
+        self.assertEqual([r['target'] for r in s['rows']], ['pl00/f'])
+        self.assertEqual([r['run_id'] for r in s['runs']], ['r1'])
+        self.assertEqual(s['tiers'], ['t0', 't1', 't2', 't3', 't4', 't5'])
+        json.dumps(s, allow_nan=False)
+
+    def test_token_modes_and_dispatch(self):
+        from unittest.mock import patch
+        self.assertEqual(self.adapter.pipeline_plan(b'{}')[0], 403)
+        self.assertEqual(self.adapter.pipeline_plan(self.body(mode='bogus'))[0], 400)
+        with patch.object(self.adapter, 'ladder_start', return_value=(200, {})) as ladder, \
+             patch.object(self.adapter, 'local_run_start', return_value=(200, {})) as qwen:
+            self.adapter.pipeline_start(self.body(mode='cpu'))
+            self.assertEqual(json.loads(ladder.call_args.args[0])['llm'], False)
+            self.adapter.pipeline_start(self.body(mode='llm', llm_provider='claude', confirm='spend'))
+            sent = json.loads(ladder.call_args.args[0])
+            self.assertEqual((sent['llm'], sent['llm_provider'], sent['confirm']), (True, 'claude', 'spend'))
+            self.adapter.pipeline_start(self.body(mode='qwen', set='near'))
+            self.assertEqual(qwen.call_count, 1)
+            self.assertEqual(ladder.call_count, 2)
+        self.assertEqual(self.adapter.pipeline_start(self.body(mode='nope'))[0], 400)
+
+    def test_llm_needs_spend_confirmation_and_runs_are_recorded_in_the_store(self):
+        import match_db
+        from unittest.mock import Mock, patch
+        child = Mock(); child.poll.return_value = None; child.pid = 999999
+        with patch.object(self.adapter, 'ladder_targets', return_value=['hr/a']), \
+             patch('match_dashboard_cvs2.subprocess.Popen', return_value=child) as launch:
+            self.assertEqual(self.adapter.pipeline_start(self.body(mode='llm', set='near'))[0], 400)
+            self.assertFalse(launch.called)
+            code, res = self.adapter.pipeline_start(self.body(mode='cpu', set='near'))
+            self.assertEqual(code, 200, res)
+            self.assertNotIn('--state', launch.call_args.args[0])
+            self.assertEqual(launch.call_args.args[0][launch.call_args.args[0].index('--tiers') + 1], '0-3')
+        run = match_db.runs_list(self.root / 'try/matching', purpose='pipeline-ladder')[0]
+        self.assertEqual((run['status'], run['settings']['targets'], run['settings']['mode']), ('running', ['hr/a'], 'cpu'))
+        self.assertFalse(list((self.root / 'try').glob('ladder*')) + list((self.root / 'try').glob('dashboard-local*')))
+        self.assertEqual(self.adapter.pipeline_status()['mode'], 'ladder')
+        self.assertEqual(self.adapter.pipeline_start(self.body(mode='cpu', set='near'))[0], 409)
+
+    def test_http_routes(self):
+        from urllib.request import Request
+        server = ThreadingHTTPServer(('127.0.0.1', 0), match_dashboard.handler(self.root, self.adapter))
+        thread = threading.Thread(target=server.serve_forever, daemon=True); thread.start()
+        base = 'http://127.0.0.1:' + str(server.server_port)
+        try:
+            with urlopen(base + '/api/pipeline/status') as response:
+                self.assertTrue(json.load(response)['enabled'])
+            for route in ('plan', 'start', 'stop', 'integrate', 'seed'):
+                with self.assertRaises(HTTPError) as error:
+                    urlopen(Request(base + '/api/pipeline/' + route, data=b'{}', headers={'Content-Type': 'application/json'}))
+                self.assertEqual(error.exception.code, 403)  # same-origin Origin header required, like every write
+                error.exception.close()
+            req = Request(base + '/api/pipeline/plan', data=b'{}', headers={'Content-Type': 'application/json', 'Origin': base})
+            with self.assertRaises(HTTPError) as error:
+                urlopen(req)
+            self.assertEqual(error.exception.code, 403)  # token missing
+            error.exception.close()
+        finally:
+            server.shutdown(); server.server_close(); thread.join()
 
 
 if __name__ == '__main__':
