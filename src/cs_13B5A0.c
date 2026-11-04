@@ -52,9 +52,91 @@ s32 plConvertContext(s32 *arg0, M2C_UNK arg1) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", CS_IORead);
-
 void CS_key_repeat(void *arg0);
+extern s8 CS_PadInfo[];
+extern u16 Psw[];
+M2C_UNK mlPADGetALL();
+extern u8 *flpad_adr;
+void CS_IORead(s32 arg0);
+void CS_IORead(s32 arg0) {
+    s32 temp_v0;
+    u16 *var_s0;
+    u16 var_v1;
+    s32 var_a1;
+    s32 var_s1;
+    s32 var_s2;
+    s8 *var_a2;
+    void *temp_a1;
+    void *temp_v1;
+    u8 *var_a3;
+
+    mlPADGetALL();
+    var_a3 = flpad_adr;
+    var_a2 = CS_PadInfo;
+    var_a1 = 0;
+    do {
+        M2C_FIELD(var_a2, s8 *, 1) = (s8) M2C_FIELD(var_a2, s8 *, 0);
+        if (M2C_FIELD(var_a3, u8 *, 0) == 1) {
+            M2C_FIELD(var_a2, s8 *, 0) = !(M2C_FIELD(var_a3, u16 *, 2) & 3) ? 0 : 1;
+        } else {
+            M2C_FIELD(var_a2, s8 *, 0) = 0;
+        }
+        var_a1 += 1;
+        M2C_FIELD(var_a2, s8 *, 2) = 0;
+        var_a2 += 4;
+        var_a3 += 0x88;
+    } while (var_a1 < 4);
+    var_s0 = Psw;
+    var_s2 = 0;
+    var_s1 = 0;
+    do {
+        var_s0[6] = 0;
+        var_s0[7] = 0;
+        if (*(flpad_adr + var_s1) == 1) {
+            var_s0[1] = var_s0[0];
+            temp_v1 = flpad_adr + var_s1;
+            if (M2C_FIELD(temp_v1, u8 *, 1) & 0x30) {
+                var_s0[6] = (s16) M2C_FIELD(temp_v1, s16 *, 0x2C);
+                var_s0[7] = (s16) M2C_FIELD((flpad_adr + var_s1), s16 *, 0x2E);
+            }
+            temp_a1 = flpad_adr + var_s1;
+            temp_v0 = M2C_FIELD(temp_a1, s32 *, 8);
+            var_v1 = 0;
+            if (temp_v0 & 1) var_v1 |= 1;
+            if (temp_v0 & 2) var_v1 |= 2;
+            if (temp_v0 & 4) var_v1 |= 4;
+            if (temp_v0 & 8) var_v1 |= 8;
+            if (M2C_FIELD(temp_a1, u8 *, 1) & 0x30) {
+                if (!var_v1) {
+                    if (temp_v0 & 0x10000) var_v1 |= 1;
+                    if (temp_v0 & 0x20000) var_v1 |= 2;
+                    if (temp_v0 & 0x40000) var_v1 |= 4;
+                    if (temp_v0 & 0x80000) var_v1 |= 8;
+                }
+            }
+            if (temp_v0 & 0x100) var_v1 |= 0x100;
+            if (temp_v0 & 0x200) var_v1 |= 0x200;
+            if (temp_v0 & 0x400) var_v1 |= 0x400;
+            if (temp_v0 & 0x10) var_v1 |= 0x10;
+            if (temp_v0 & 0x20) var_v1 |= 0x20;
+            if (temp_v0 & 0x40) var_v1 |= 0x40;
+            if (temp_v0 & 0x800) var_v1 |= 0x800;
+            if (temp_v0 & 0x80) var_v1 |= 0x80;
+            if (temp_v0 & 0x8000) var_v1 |= 0x8000;
+            if (temp_v0 & 0x4000) var_v1 |= 0x4000;
+            var_s0[0] = var_v1;
+        } else {
+            var_s0[0] = 0;
+        }
+        var_s0[2] = ~var_s0[1] & var_s0[0];
+        var_s0[3] = var_s0[1] & ~var_s0[0];
+        CS_key_repeat(var_s0);
+        var_s2 += 1;
+        var_s0 += 10;
+        var_s1 += 0x88;
+    } while (var_s2 < 2);
+}
+
 void CS_key_repeat(void *arg0) {
     struct { s8 p[0x10]; u16 v; } *fa_arg0_10;
     struct { s8 p[0x12]; u16 v; } *fa_arg0_12;
@@ -77,7 +159,7 @@ void CS_key_repeat(void *arg0) {
 
 extern s32 acr_timer;
 extern s32 SystemSleep;
-M2C_UNK CS_IORead(s32);
+void CS_IORead(s32 arg0);
 M2C_UNK flPS2SetDispalyXY(s32, s32);
 s32 fptosi(f32);
 extern s32 OverIntFlag;
