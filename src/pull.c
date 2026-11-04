@@ -96,7 +96,28 @@ void Hitck_move(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pull", Pull_hitck);
 
-INCLUDE_ASM("asm/nonmatchings/pull", Pull_hitck_top);
+extern M2C_UNK Hitck_chain_end;
+void Pull_hitck_top(void *arg0, void *arg1, s32 arg2);
+void Pull_hitck_top(void *arg0, void *arg1, s32 arg2) {
+    s32 temp_a0;
+    void **temp_a0_2;
+    void **temp_a2;
+
+    temp_a0 = (arg2 & 0xFF) * 4;
+    temp_a2 = (void **) ((u8 *) &Hitck_chain_top + temp_a0);
+    if (*temp_a2 == 0) {
+        temp_a0_2 = (void **) ((u8 *) &Hitck_chain_end + temp_a0);
+        if (*temp_a0_2 == 0) {
+            *temp_a0_2 = arg1;
+            *temp_a2 = arg1;
+            return;
+        }
+    }
+    M2C_FIELD(arg1, s32 *, 8) = 0;
+    M2C_FIELD(arg1, void **, 0xC) = (void *) *temp_a2;
+    M2C_FIELD(*temp_a2, void **, 8) = arg1;
+    *temp_a2 = arg1;
+}
 
 extern M2C_UNK Hitck_chain_end;
 void Pull_hitck_end(void *arg0, void *arg1, s32 arg2);
