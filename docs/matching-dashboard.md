@@ -108,6 +108,14 @@ failed, integration refusals) is shown in the Pipeline tab's **Messages** list (
 `try/matching/dashboard-errors.jsonl` (`{time, source, status, message}`; identical repeats collapse; trimmed at 512 KB). The list is
 `GET /api/pipeline/errors` (native app only).
 
+**Gate Auto-Fixer (R161, native app only).** The Pipeline tab's *Gate Auto-Fixer* drawer lists ladder targets stuck at the compile gate
+(`tools/match_gate_fix.py list`, static classes: already matched, compile error, m2c stack locals, m2c float move, no draft). *Repair*
+(one function) or *Repair all fixable* (10 per click, `POST /api/pipeline/gatefix` `{action: list|fix, targets|class, limit}`) runs
+`match_gate_fix.py fix`: functions already out of INCLUDE_ASM are closed in the ladder and queue; the rest are compiled with `tools/tucmp.py`,
+call-argument-count errors are fixed (pad with 0 or drop trailing arguments) and re-compiled up to six rounds, and a draft that compiles
+replaces `try/am/FN.c` (old copy `FN.c.orig`) and gets its diff as the ladder record's best score, so Retry and the model pool pick it up.
+Refused while a ladder or Qwen run is active. Progress is the status `gatefix` field. Stack/float classes need a hand fix or the model.
+
 There is no seed step (R160): every game-code function still in asm is queued as unworked in matching.db automatically (`tools/matching.py index-catalog`, run by the app and adapter at start; free when nothing changed; library code and lobby are skipped).
 
 **Target grid.** Every queued function with Draft → Twin copy → Auto-fix → Shuffle → Model → Re-fix cells and an Integration

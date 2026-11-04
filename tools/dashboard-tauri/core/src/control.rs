@@ -357,6 +357,7 @@ struct State {
     qwen_stopping: bool,
     qwen_manifest: Option<PathBuf>,
     qwen_run_id: Option<String>,
+    gatefix: Option<Value>,
     loop_info: Option<Value>,
     loop_stop: Option<Arc<AtomicBool>>,
 }
@@ -560,6 +561,9 @@ impl Controller {
         base["mode"] = if qwen_active { json!("qwen") } else if ladder_active { json!("ladder") } else { Value::Null };
         base["reason"] = reason.map_or(Value::Null, |r| json!(r));
         base["integrating"] = json!(integrating);
+        if let Some(g) = &st.gatefix {
+            base["gatefix"] = g.clone(); // only after a repair was started: keeps the idle status identical to the Python adapter
+        }
         base["integration_result"] = integration_result;
         base["loop"] = loop_v.unwrap_or(Value::Null);
         // the last error line of the newest ladder log, once the run is over
@@ -648,6 +652,66 @@ impl Controller {
             return self.loop_start(&data);
         }
         self.ladder_start(&data)
+    }
+
+    /// R161 Gate Auto-Fixer: `action: "list"` classifies every ladder target stuck at the compile gate (static, fast);
+    /// `action: "fix"` repairs `targets` (or up to `limit` of `class`) one by one on a background thread, progress in
+    /// the status `gatefix` field. Refused while a ladder or Qwen run is active (both write the same ladder rows).
+    pub fn pipeline_gatefix(self: &Arc<Self>, body: &[u8]) -> Reply {
+        let data = match Self::object(body) {
+            Ok(d) => d,
+            Err(e) => return err(400, redact(&e)),
+        };
+        if !self.token_ok(&data) {
+            return err(403, NEEDS_TOKEN);
+        }
+        match data.get("action").and_then(Value::as_str) {
+            Some("list") => match helper(&self.root, "gatefix-list", &json!({ "limit": 300 })) {
+                Ok(v) => (200, v),
+                Err(e) => err(400, redact(&e)),
+            },
+            Some("fix") => {
+                let mut st = self.st.lock().unwrap();
+                if st.gatefix.as_ref().map_or(false, |g| g["running"] == json!(true)) {
+                    return err(409, "A gate repair is already running.");
+                }
+                if self.ladder_running(&st) || Self::qwen_active_locked(&st) {
+                    return err(409, "Wait for the active run to finish before repairing.");
+                }
+                let mut targets: Vec<String> = data.get("targets").and_then(Value::as_array).map(|a| a.iter().filter_map(|v| v.as_str().map(str::to_string)).collect()).unwrap_or_default();
+                if targets.is_empty() {
+                    let Some(class) = data.get("class").and_then(Value::as_str) else { return err(400, "Give targets or a class.") };
+                    let limit = data.get("limit").filter(|v| is_int(v)).and_then(Value::as_i64).filter(|n| (1..=50).contains(n)).unwrap_or(10) as usize;
+                    let all = match helper(&self.root, "gatefix-list", &json!({})) {
+                        Ok(v) => v,
+                        Err(e) => return err(400, redact(&e)),
+                    };
+                    targets = all["items"].as_array().into_iter().flatten().filter(|i| i["cls"] == class).filter_map(|i| i["target"].as_str().map(str::to_string)).take(limit).collect();
+                }
+                targets.truncate(50);
+                if targets.is_empty() || !targets.iter().all(|t| t.split('/').count() == 2 && t.chars().all(|c| c.is_ascii_alphanumeric() || "_/.+-".contains(c))) {
+                    return err(400, "No valid blocked targets to repair.");
+                }
+                st.gatefix = Some(json!({ "running": true, "total": targets.len(), "done": 0, "results": [] }));
+                drop(st);
+                let me = self.clone();
+                std::thread::spawn(move || {
+                    for t in targets {
+                        let r = helper(&me.root, "gatefix-fix", &json!({ "target": t })).unwrap_or_else(|e| json!({ "target": t, "status": "error", "detail": redact(&e) }));
+                        let mut st = me.st.lock().unwrap();
+                        if let Some(g) = st.gatefix.as_mut() {
+                            g["done"] = json!(g["done"].as_i64().unwrap_or(0) + 1);
+                            g["results"].as_array_mut().map(|a| a.push(r));
+                        }
+                    }
+                    if let Some(g) = me.st.lock().unwrap().gatefix.as_mut() {
+                        g["running"] = json!(false);
+                    }
+                });
+                (202, json!({ "started": true }))
+            }
+            _ => err(400, "action must be list or fix."),
+        }
     }
 
     pub fn pipeline_stop(&self, body: &[u8]) -> Reply {

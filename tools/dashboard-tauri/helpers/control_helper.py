@@ -79,6 +79,12 @@ def main():
             args.append('--commit')
         return dict(plan=plan, targets=targets, options=options, folder=str(f), manifest=str(manifest_path),
                     owner=owner, session=session, run_id=run_id, started=manifest['started'], args=args)
+    if op == 'gatefix-list':
+        import match_gate_fix
+        return match_gate_fix.listing(req.get('limit'))
+    if op == 'gatefix-fix':
+        import match_gate_fix
+        return match_gate_fix.fix_one(req['target'])
     if op == 'qwen-fail':
         m = match_local.read(req['manifest'], {})
         m.update(state='failed', finished=match_local.now(), stop='launch failed', error=req.get('error', '')[:500])

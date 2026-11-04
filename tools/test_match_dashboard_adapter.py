@@ -638,6 +638,12 @@ assert.deepEqual(sent.filter(u=>/integrate|stop/.test(u)),['/api/pipeline/integr
             with self.subTest(control=control):
                 self.assertNotIn(control, page)
 
+    def test_gate_auto_fixer_drawer_present(self):
+        page = (TOOLS.parent / 'docs/matching-dashboard.html').read_text()
+        for control in ('gatefixer', 'gatescan', 'gaterepairall', 'gateclasses', 'gatefixerlist', "post('gatefix'"):
+            with self.subTest(control=control):
+                self.assertIn(control, page)
+
     def test_adapter_indexes_the_game_catalog_on_start(self):
         from unittest.mock import patch
         with tempfile.TemporaryDirectory() as folder:

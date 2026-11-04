@@ -200,30 +200,6 @@
     "done_when": "Editing a watched file while the app is open shows the message within one poll; a fresh build clears it; cargo tests cover the comparison."
    },
    {
-    "id": "R161",
-    "order": 132,
-    "phase": "P1",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "R160"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "docs/workbench-ux-design.md",
-     "docs/workbench-wireframes.html",
-     "docs/matching-dashboard.html",
-     "tools/dashboard-tauri/core/src/control.rs",
-     "tools/dashboard-tauri/helpers/control_helper.py",
-     "tools/fix_call_args.py",
-     "tools/failfix.py",
-     "tools/match_repair.py"
-    ],
-    "title": "Gate Auto-Fixer drawer (t_fix) in the current app to unblock needs_fix functions",
-    "description": "High-impact unblocker for the ~1,750 needs_fix functions in the current app (View 2 Gate Auto-Fixer drawer in docs/workbench-wireframes.html). Turn the read-only gate_dist pills and needs_fix function rows into actionable 1-click and batch repair actions in tools/dashboard-tauri and docs/matching-dashboard.html: (1) infer missing callee prototypes via fix_call_args.py, (2) run failfix.py / match_repair.py deterministic draft repairs (stale arg0 to PLW *wk, extern array to fn decl, missing headers/typedefs), and (3) re-score with tucmp.py and automatically promote fixed functions from needs_fix back into the active t1-t3 pipeline.",
-    "done_when": "Clicking a gate blocker pill or needs_fix row in the app opens the Gate Auto-Fixer drawer; running a single-function or batch gate repair invokes the underlying fixer, updates matching.db and re-queues fixed targets; cargo and Python tests cover the new control actions."
-   },
-   {
     "id": "R162",
     "order": 133,
     "phase": "P1",
@@ -340,6 +316,23 @@
     "title": "Multi-game decomp-project.json manifest, 6-workspace IDE shell and New PS2 Game Onboarding Wizard",
     "description": "Generalize the Workbench for Capcom vs. SNK 2 and any future PS2 game (View 1 & View 6 in docs/workbench-wireframes.html). Extract all hardcoded SLUS_202.46 constants (.text bounds, SDK boundary 0x002B8480, $gp, compiler command, PCSX2 paths, domain structs) into a root decomp-project.json manifest read by both Rust and Python tools. Complete the 6-workspace left-rail IDE shell (Overview & Interactive ROM Map, Functions & Pipeline, Function Workbench, Structs & Symbols, PCSX2 & MCP Studio, Project/GC/Backlog) and add a New PS2 Game Project Wizard that points at any PS2 ELF to run elf_syms.py + find_files.py + configure.py --split and auto-index its function catalog.",
     "done_when": "CvS2 loads all project constants from decomp-project.json with zero hardcoded SLUS_202.46 addresses in the UI/Rust core; all 6 workspaces in docs/workbench-wireframes.html are navigable in the Tauri app; onboarding a second PS2 ELF initializes a working project manifest and catalog."
+   },
+   {
+    "id": "R167",
+    "order": 138,
+    "phase": "P2",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_gate_fix.py",
+     "try/r161_compile.json",
+     "include/fields/PLW.txt"
+    ],
+    "title": "Gate Auto-Fixer: deterministic repair for pointer/array-required and implicit-conversion compile errors",
+    "description": "R161 left 162 compile-class blocked targets; 66 fail with 'pointer/array required' (m2c indexes a scalar PLW field such as wk->unk_025[1]), 19 with illegal implicit conversion from int, 10 illegal type. Read the errors in try/r161_compile.json (detail field), add rule-based repairs to tools/match_gate_fix.py (rewrite field[N] on a scalar PLW member as a byte-offset access, add casts for int to pointer), each with a unit test, and re-run the compile class. Never invent struct fields: use only offsets already in include/fields/PLW.txt.",
+    "done_when": "The pointer/array class is handled; a re-run of match_gate_fix.py fix --class compile reports how many more drafts now compile; unit tests pass; ninja stays byte-identical and no game INCLUDE_ASM increase."
    }
   ],
   "completed_ids": [
@@ -417,6 +410,7 @@
    "R159",
    "R16",
    "R160",
+   "R161",
    "R17",
    "R18",
    "R19",

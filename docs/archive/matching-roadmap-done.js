@@ -2787,6 +2787,31 @@
   "note": "2026-11-04: One Pipeline tab: run launcher (Near misses / Value ranked / One TU / Compile-blocked; Free CPU pass vs CPU + Model; Local Qwen, Gemini, Claude, Codex backends), spend dialog for CLI models, single Integrate matches button, single Stop; the Target radar, Auto-match grid and Qwen panel are replaced by one filterable grid of every queued function (t0-t5 + Integration gate) served by GET /api/pipeline/targets (SQL filters, 300-row cap, cells from ladder tiers else recorded attempts). Page uses only /api/pipeline/*. Checked in the browser pane at 800x600 and 375x812 (no page overflow; grid scrolls inside its container), spend dialog (Cancel focused), ArrowDown + Enter inspect and a 7 s poll keeping selection/rows/scroll. Tests 665: node harnesses for the launcher flow, grid gate cells, labels/layout, PlainLanguageTest; only the pre-existing backlog-board failure. A real run from the new page was not started."
  },
  {
+  "id": "R161",
+  "order": 132,
+  "phase": "P1",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R160"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "docs/workbench-ux-design.md",
+   "docs/workbench-wireframes.html",
+   "docs/matching-dashboard.html",
+   "tools/dashboard-tauri/core/src/control.rs",
+   "tools/dashboard-tauri/helpers/control_helper.py",
+   "tools/fix_call_args.py",
+   "tools/failfix.py",
+   "tools/match_repair.py"
+  ],
+  "title": "Gate Auto-Fixer drawer (t_fix) in the current app to unblock needs_fix functions",
+  "description": "High-impact unblocker for the ~1,750 needs_fix functions in the current app (View 2 Gate Auto-Fixer drawer in docs/workbench-wireframes.html). Turn the read-only gate_dist pills and needs_fix function rows into actionable 1-click and batch repair actions in tools/dashboard-tauri and docs/matching-dashboard.html: (1) infer missing callee prototypes via fix_call_args.py, (2) run failfix.py / match_repair.py deterministic draft repairs (stale arg0 to PLW *wk, extern array to fn decl, missing headers/typedefs), and (3) re-score with tucmp.py and automatically promote fixed functions from needs_fix back into the active t1-t3 pipeline.",
+  "note": "2026-11-04 tools/match_gate_fix.py (list / fix) + Gate Auto-Fixer drawer in docs/matching-dashboard.html + POST /api/pipeline/gatefix (native app: list, then fix on a background thread, status field gatefix; refused during ladder or Qwen runs). Classes at the compile gate: stale, compile, stack (m2c locals), s64 (m2c float move), no-draft. Repairs: stale closes the ladder record and reconciles the queue; compile re-scores with tucmp and fixes call-argument-count errors (pad 0 or drop trailing) up to six rounds, then promotes the draft (try/am/FN.c, .orig kept) and sets the ladder best_score. Real run: blocked 732 -> 409: 220 stale closed; of 261 compile-class, 99 now compile (91 with no repair, the gate was stale, 8 via arity repair, best diffs 6-22) and re-enter the retry and model pools; 162 still fail, 66 of them pointer/array required (follow-up R167). One tucmp MATCH, tk_32FD80/tk_tournament_lobby, is lobby code (kept asm by decision) and was not integrated. Deviations from done_when: the drawer is a standing panel with a Scan button, not opened from a pill or needs_fix row (no gate pills exist in the current app; needs_fix lists integration-rejected drafts, a different set); fixers reused: match_repair (diff repair) and the R136 patterns were not wired in, only arity repair; Python adapter has no gatefix route (native app only). Tests: gate_fix 6, adapter 31, matching 38, portable, contract, cargo 16+3 incl. parity pass; ninja byte-identical. Not verified: GUI click-through.",
+  "done_when": "Clicking a gate blocker pill or needs_fix row in the app opens the Gate Auto-Fixer drawer; running a single-function or batch gate repair invokes the underlying fixer, updates matching.db and re-queues fixed targets; cargo and Python tests cover the new control actions."
+ },
+ {
   "id": "R148",
   "order": 133,
   "phase": "P10",

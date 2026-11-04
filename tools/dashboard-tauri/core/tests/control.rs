@@ -63,7 +63,7 @@ fn disabled_controller_refuses_everything() {
     let root = scratch("disabled");
     context(&root, "– | free");
     control::configure(&root, false, None);
-    for p in ["plan", "start", "stop", "integrate"] {
+    for p in ["plan", "start", "stop", "integrate", "gatefix"] {
         let (s, v) = post(&root, &format!("/api/pipeline/{p}"), &json!({"token": "x", "count": 1}));
         assert_eq!((s, v["error"].as_str()), (403, Some("Local-run token required.")), "{p}");
     }
@@ -80,7 +80,7 @@ fn wrong_or_missing_token_is_403_and_bad_bodies_400() {
     control::configure(&root, true, None);
     let t = token(&root);
     assert_eq!(t.len(), 64);
-    for p in ["plan", "stop", "integrate"] {
+    for p in ["plan", "stop", "integrate", "gatefix"] {
         for body in [json!({}), json!({"token": "nope"}), json!({"token": 7})] {
             assert_eq!(post(&root, &format!("/api/pipeline/{p}"), &body).0, 403, "{p} {body}");
         }
@@ -93,6 +93,9 @@ fn wrong_or_missing_token_is_403_and_bad_bodies_400() {
             assert_eq!(r.status, 400, "{p} {:?}", String::from_utf8_lossy(body));
         }
     }
+    assert_eq!(post(&root, "/api/pipeline/gatefix", &json!({"token": t, "action": "nope"})).1["error"], "action must be list or fix.");
+    assert_eq!(post(&root, "/api/pipeline/gatefix", &json!({"token": t, "action": "fix"})).1["error"], "Give targets or a class.");
+    assert_eq!(post(&root, "/api/pipeline/gatefix", &json!({"token": t, "action": "fix", "targets": ["../etc/passwd"]})).1["error"], "No valid blocked targets to repair.");
     assert_eq!(post(&root, "/api/pipeline/start", &json!({"token": t, "mode": "bogus"})).1["error"], "mode must be cpu, qwen or llm.");
     assert_eq!(post(&root, "/api/pipeline/plan", &json!({"token": t, "mode": "cpu", "max_diff": 41})).1["error"], "Gate diff 1-40.");
     // a restarted dashboard has a new token
