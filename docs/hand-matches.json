@@ -10061,6 +10061,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "write_page@0x00352BB0",
+   "function": "write_page",
+   "address": "0x00352BB0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "init_3522D0",
+   "note": "R142 Codex draft hand-integrated after ladder integrate rejected it; byte-identical",
+   "evidence": [
+    "init_3522D0"
+   ],
+   "date": "2026-11-04",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "em08_special_ck@0x001DBA20",
+   "function": "em08_special_ck",
+   "address": "0x001DBA20",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl08",
+   "note": "R142 Codex draft hand-integrated after ladder integrate rejected it; byte-identical (draft lacked case 5; added)",
+   "evidence": [
+    "pl08"
+   ],
+   "date": "2026-11-04",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

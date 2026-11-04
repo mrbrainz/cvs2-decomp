@@ -217,7 +217,19 @@ INCLUDE_ASM("asm/nonmatchings/init_3522D0", prefix);
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", init_page_tab);
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", write_page);
+s32 write_page(void *arg0);
+s32 write_page(void *arg0) {
+    s32 var_v0;
+
+    if (seek_dic((s64)*(s32 *)arg0 * 0x400 + 0x3400) == -1) {
+        return -1;
+    }
+    var_v0 = d_write(dic_fd, (u8 *)arg0 + 0xC, 0x400);
+    if (var_v0 != 0x400) {
+        return -1;
+    }
+    return 0;
+}
 
 extern s32 dic_fd;
 s32 read_page(s32 *arg0);
@@ -229,7 +241,7 @@ s32 read_page(s32 *arg0) {
     return 0;
 }
 
-M2C_UNK write_page(void *);
+s32 write_page(void *arg0);
 typedef struct LPage {
     s32 no;
     s32 dirty;

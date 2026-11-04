@@ -629,7 +629,43 @@ s32 com_bakuchu(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", em08_special_ck);
+int em08_special_ck(PLW *wk);
+int em08_special_ck(PLW *wk) {
+    u16 temp_v0;
+
+    temp_v0 = (u16) wk->unk_200;
+    switch (temp_v0) {
+    case 0:
+    case 2:
+    case 3:
+    case 4:
+    case 11:
+    case 12:
+        wk->unk_1AF = 0;
+        /* fallthrough */
+    case 1:
+    case 5:
+        return 1;
+    case 13:
+        wk->unk_200 = 7;
+        /* fallthrough */
+    case 6:
+    case 7:
+        wk->unk_1AF = 0;
+        /* fallthrough */
+    case 8:
+        if (wk->unk_157 == 0) {
+            return em_super_ck();
+        }
+        break;
+    case 9:
+        if ((wk->unk_157 == 0) && ((u8) wk->unk_196[0] != 0)) {
+            return em_super3_ck();
+        }
+        break;
+    }
+    return 0;
+}
 
 void em08_special(PLW *wk) {
     pl08_special(wk);
