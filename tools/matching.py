@@ -99,21 +99,10 @@ class Queue:
 
     @contextmanager
     def state(self):
-        # Never unlink flock files: all processes must lock the same inode.
-        with (self.path / 'queue.lock').open('a+') as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
-            path = self.path / 'queue.json'
-            data = json.loads(path.read_text()) if path.exists() else {'version': 1, 'tasks': {}}
+        """R144: tasks live in <queue>/matching.db; yields the same {'version','tasks'} dict, saved atomically."""
+        import match_db
+        with match_db.tasks_state(self.path) as data:
             yield data
-            temp = self.path / ('queue-' + uuid.uuid4().hex + '.tmp')
-            try:
-                with temp.open('w') as output:
-                    output.write(json.dumps(data, indent=2) + '\n')
-                    output.flush()
-                    os.fsync(output.fileno())
-                os.replace(temp, path)
-            finally:  # a failed write (disk full, unserialisable state) must not leave queue-*.tmp behind
-                temp.unlink(missing_ok=True)
 
     @contextmanager
     def integration(self, shared=False):
@@ -308,19 +297,15 @@ RUN_ID = contextvars.ContextVar('match_run_id', default=None)
 
 
 def log_attempt(q, **rec):
-    """Append one scored attempt to attempts.jsonl (schema: docs/matching-attempts.md)."""
+    """Record one scored attempt in matching.db (schema: docs/matching-attempts.md)."""
     row = {k: rec.get(k) for k in ATTEMPT_FIELDS}
     row['time'] = row['time'] or now()
     row['attempt_id'] = row['attempt_id'] or uuid.uuid4().hex
     row['run_id'] = row['run_id'] or RUN_ID.get() or os.environ.get('MATCH_RUN_ID') or row['attempt_id']
     # R55: one id per daemon invocation, so a run's targets and spend can be totalled.
     row['session'] = row['session'] or os.environ.get('MATCH_SESSION_ID')
-    # One O_APPEND write per line keeps concurrent workers from interleaving records.
-    fd = os.open(q.path / 'attempts.jsonl', os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
-    try:
-        os.write(fd, (json.dumps(row, sort_keys=True) + '\n').encode())
-    finally:
-        os.close(fd)
+    import match_db
+    match_db.append_attempt(q.path, row)
     return row
 
 
@@ -618,6 +603,17 @@ def cmd_bundle(q, a):
     sys.stdout.write(bundle(a.target, a.draft, a.max_chars))
 
 
+def cmd_query(q, a):
+    import match_db
+    con = match_db.connect(match_db.db_path(q.path), readonly=True)
+    rows = match_db.query(con, a.max_diff, a.status, a.unparked, a.tu, a.limit)
+    if a.json:
+        print(json.dumps(rows))
+    else:
+        for r in rows:
+            print(r['target'], r['status'], r['best_diff'], r['parked_reason'] or '')
+
+
 def cmd_status(q, a):
     with q.state() as s:
         if a.target:
@@ -775,6 +771,7 @@ COMMANDS = {
     'seed': cmd_seed,
     'bundle': cmd_bundle,
     'status': cmd_status,
+    'query': cmd_query,
     'claim': cmd_claim,
     'phase': cmd_phase,
     'heartbeat': cmd_heartbeat,
@@ -797,6 +794,9 @@ def main():
     p.add_argument('--order', choices=('size', 'value'), default='size', help='size: shortest first (candidates.py); value: tools/match_classify.py rank')
     p.add_argument('--fresh-game', action='store_true', help='seed only fresh value-ranked game targets; emit JSON, no model calls')
     p = sub.add_parser('status'); p.add_argument('--target')
+    p = sub.add_parser('query', help='R144: compact indexed candidate query on matching.db')
+    p.add_argument('--max-diff', type=int); p.add_argument('--status'); p.add_argument('--tu'); p.add_argument('--limit', type=int)
+    p.add_argument('--unparked', action='store_true'); p.add_argument('--json', action='store_true')
     p = sub.add_parser('bundle', help='bounded prompt bundle for one target (tools/match_bundle.py)')
     p.add_argument('target'); p.add_argument('--draft'); p.add_argument('--max-chars', type=int, default=8000)
     p = sub.add_parser('claim'); p.add_argument('--owner', required=True)

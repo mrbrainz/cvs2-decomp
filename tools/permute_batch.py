@@ -7,7 +7,7 @@ in --out (`fn MATCH <source.c>` / `fn diff=N <source.c>` / `fn none`). source.c 
 splice the function back into the draft with tools/permute_splice.py before `automatch apply`."""
 import argparse, glob, json, os, re, subprocess, sys, tempfile, time, uuid
 from pathlib import Path
-from match_results import results_lock
+from match_results import results_lock, read_lines
 import scratch_runs
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -30,7 +30,7 @@ def diff_before(fn):
     """Latest automatch score of the seed draft (try/am/results.txt), else None."""
     last = None
     try:
-        for line in open("try/am/results.txt"):
+        for line in read_lines("try/am/results.txt"):
             p = line.split()
             if len(p) >= 3 and p[0] == fn:
                 last = p[2]

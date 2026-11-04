@@ -1146,7 +1146,9 @@ class TelemetryConsistencyTest(unittest.TestCase):
             # Pre-R29 history: serial summary without call records, and an outcome-less row.
             legacy = [dict(target='old/f', tier='claude-haiku', outcome='submitted', diff_after='MATCH', cost_usd=.08),
                       dict(target='old/g', tier='codex', diff_after='MATCH', cost_usd=None)]
-            (queue / 'attempts.jsonl').write_text(''.join(json.dumps(r) + '\n' for r in legacy))
+            import match_db
+            for r in legacy:
+                match_db.append_attempt(queue, r)
 
             def run(run_id, fn):
                 token = m.RUN_ID.set(run_id)

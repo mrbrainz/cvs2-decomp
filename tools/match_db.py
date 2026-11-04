@@ -35,13 +35,13 @@ CREATE TABLE IF NOT EXISTS targets(
   heartbeat_at REAL, phase_json TEXT, best_diff INTEGER, best_draft_text TEXT, best_draft_sha TEXT,
   tiers_json TEXT, sent_fps_json TEXT, parked_reason TEXT, parked_fp TEXT,
   integration_failed_json TEXT, commit_sha TEXT, history_json TEXT NOT NULL DEFAULT '[]',
-  updated_at TEXT NOT NULL, extra_json TEXT);
+  updated_at TEXT NOT NULL, extra_json TEXT, queued INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS targets_status ON targets(status, best_diff);
 CREATE INDEX IF NOT EXISTS targets_tu ON targets(tu);
 CREATE TABLE IF NOT EXISTS attempts(
   attempt_id TEXT PRIMARY KEY, run_id TEXT, session_id TEXT, kind TEXT, target TEXT, owner TEXT,
   tier TEXT, model TEXT, tokens_in INTEGER, tokens_out INTEGER, cost_usd REAL, wall_s REAL,
-  diff_before TEXT, diff_after TEXT, outcome TEXT, limitations TEXT, created_at TEXT, extra_json TEXT);
+  diff_before, diff_after, outcome TEXT, limitations TEXT, created_at TEXT, extra_json TEXT);
 CREATE INDEX IF NOT EXISTS attempts_target ON attempts(target);
 CREATE INDEX IF NOT EXISTS attempts_run ON attempts(run_id);
 CREATE TABLE IF NOT EXISTS runs(
@@ -87,6 +87,8 @@ def connect(path=None, readonly=False):
         con = sqlite3.connect(path, timeout=30, isolation_level=None)  # explicit transactions
         con.execute('PRAGMA journal_mode=WAL')
         con.executescript(SCHEMA)
+        if 'queued' not in {r[1] for r in con.execute('PRAGMA table_info(targets)')}:
+            con.execute('ALTER TABLE targets ADD COLUMN queued INTEGER NOT NULL DEFAULT 0')
         con.execute('INSERT OR IGNORE INTO meta VALUES(?,?)', ('schema_version', str(SCHEMA_VERSION)))
     con.row_factory = sqlite3.Row
     con.execute('PRAGMA busy_timeout=30000')
@@ -136,16 +138,26 @@ def _owned(con, target, owner, token):
     return row
 
 
+def db_path(path):
+    """Resolve a queue dir, a legacy queue.json/attempts.jsonl path, or a .db path to matching.db."""
+    p = Path(path)
+    if p.suffix == '.db':
+        return p
+    return (p if p.is_dir() else p.parent) / 'matching.db'
+
+
 def add(con, targets, status='available'):
     """Seed targets; existing rows are untouched. Returns the newly added ones."""
     added = []
     with tx(con):
         for t in targets:
             tu, fn = split_target(t)
-            cur = con.execute('INSERT OR IGNORE INTO targets(target,tu,fn,status,updated_at) VALUES(?,?,?,?,?)',
+            cur = con.execute('INSERT OR IGNORE INTO targets(target,tu,fn,status,updated_at,queued) VALUES(?,?,?,?,?,1)',
                               (t, tu, fn, status, now()))
             if cur.rowcount:
                 added.append(t)
+            else:
+                con.execute('UPDATE targets SET queued=1 WHERE target=?', (t,))
     return added
 
 
@@ -353,7 +365,7 @@ def _migrate_queue(con, root, rep):
     if not path.is_file():
         return
     tasks = json.loads(path.read_text()).get('tasks', {})
-    core = {'status', 'history', 'created', 'owner', 'token', 'heartbeat', 'worker_pid', 'phase', 'commit', 'result'}
+    core = {'status', 'history', 'owner', 'token', 'heartbeat', 'worker_pid', 'phase', 'commit', 'result'}
     for target, t in tasks.items():
         if not _ensure(con, target, t.get('status', 'available')):
             rep['skipped'] += 1
@@ -361,6 +373,13 @@ def _migrate_queue(con, root, rep):
         extra = {k: v for k, v in t.items() if k not in core}
         if t.get('result') is not None:
             extra['result'] = t['result']
+        if 'heartbeat' in t:
+            extra['heartbeat'] = t['heartbeat']
+        extra.update({k: v for k, v in loads(_get(con, target)['extra_json'], {}).items()
+                      if k.startswith('_') and k != '_null'})
+        nulls = [k for k in ('owner', 'token', 'worker_pid', 'commit', 'phase') if k in t and t[k] is None]
+        if nulls:
+            extra['_null'] = nulls
         hb = t.get('heartbeat')
         try:
             hbt = datetime.fromisoformat(hb).timestamp() if hb else None
@@ -372,7 +391,7 @@ def _migrate_queue(con, root, rep):
             t = {**t, 'status': 'integrated', 'owner': None, 'token': None, 'worker_pid': None, 'phase': None,
                  'commit': cur['commit_sha'], 'history': json.loads(cur['history_json'])}
         con.execute('UPDATE targets SET status=?, owner=?, token=?, worker_pid=?, heartbeat_at=?, phase_json=?,'
-                    ' commit_sha=?, history_json=?, extra_json=?, updated_at=? WHERE target=?',
+                    ' commit_sha=?, history_json=?, extra_json=?, updated_at=?, queued=1 WHERE target=?',
                     (t.get('status', 'available'), t.get('owner'), t.get('token'), t.get('worker_pid'), hbt,
                      dumps(t.get('phase')), t.get('commit'), json.dumps(t.get('history', [])), dumps(extra), now(), target))
         score = diff_score(t.get('result'))
@@ -401,7 +420,6 @@ def _migrate_attempts(con, root, rep):
                 continue
             # deterministic id => re-running migrate never duplicates
             aid = hashlib.sha1(line.encode()).hexdigest()[:20]
-            rec = {k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in rec.items()}
             before = con.total_changes
             log_attempt_raw(con, aid, rec)
             rep['attempts'] += con.total_changes - before > 0
@@ -410,10 +428,17 @@ def _migrate_attempts(con, root, rep):
 def log_attempt_raw(con, aid, rec):
     cols = ('run_id', 'session_id', 'kind', 'target', 'owner', 'tier', 'model', 'tokens_in', 'tokens_out',
             'cost_usd', 'wall_s', 'diff_before', 'diff_after', 'outcome', 'limitations')
+    keys = sorted(k for k in rec if k not in ('attempt_id', 'time', 'session', 'session_id', 'created_at'))
+    sess = rec.pop('session', None) or rec.pop('session_id', None)
     known = {c: rec.pop(c, None) for c in cols}
+    known['session_id'] = known['session_id'] or sess
+    for c in cols:
+        if isinstance(known[c], (dict, list)):
+            rec[c], known[c] = known[c], None
     created = rec.pop('time', None) or rec.pop('created_at', None)
+    rec['_keys'] = keys
     con.execute(f'INSERT OR IGNORE INTO attempts(attempt_id,{",".join(cols)},created_at,extra_json) VALUES(?,{",".join("?" * len(cols))},?,?)',
-                (aid, *[known[c] for c in cols], created, dumps(rec) if rec else None))
+                (aid, *[known[c] for c in cols], created, dumps(rec)))
 
 
 def _migrate_ladder(con, root, rep):
@@ -430,13 +455,12 @@ def _migrate_ladder(con, root, rep):
                     old = cur.get(name)
                     if old is None or (tier.get('score') is not None and
                                        (old.get('score') is None or tier['score'] < old['score'])):
-                        cur[name] = {k: v for k, v in tier.items() if k != 'draft'}
+                        cur[name] = dict(tier)
                 sent = sorted(set(loads(_get(con, target)['sent_fps_json'], [])) | set(map(str, st.get('sent', []))))
+                ex = loads(_get(con, target)['extra_json'], {})
+                ex['_ladder'] = {k: v for k, v in st.items() if k not in ('tiers', 'sent', 'target')}
                 con.execute('UPDATE targets SET tiers_json=?, sent_fps_json=?, extra_json=? WHERE target=?',
-                            (dumps(cur), dumps(sent),
-                             dumps({**loads(_get(con, target)['extra_json'], {}),
-                                    **({'gate': st['gate']} if st.get('gate') else {}),
-                                    **({'ladder_done': True} if st.get('done') else {})}), target))
+                            (dumps(cur), dumps(sent), dumps(ex), target))
                 scores = [t.get('score') for t in tiers.values() if isinstance(t.get('score'), int)]
                 best_txt = _read(st.get('best'))
                 score = st.get('best_score')
@@ -450,23 +474,25 @@ def _migrate_automatch(con, root, rep):
     res = root / 'try/am/results.txt'
     if not res.is_file():
         return
-    best = {}
+    best, latest = {}, {}
     for line in res.read_text().splitlines():
         p = line.split()
         if len(p) < 3:
             continue
         fn, tu, result = p[0], p[1], p[2]
-        score = diff_score(result)
-        if score is None:
-            continue
         key = f'{tu}/{fn}'
-        if key not in best or score < best[key]:
+        latest[key] = {'result': result, 'n': p[3] if len(p) > 3 else None}
+        score = diff_score(result)
+        if score is not None and (key not in best or score < best[key]):
             best[key] = score
-    for target, score in best.items():
+    for target, rec in latest.items():
         if not _ensure(con, target):
             continue
-        fn = target.split('/', 1)[1]
-        draft = _read(root / 'try/am' / (fn + '.c'))
+        ex = loads(_get(con, target)['extra_json'], {})
+        ex['_am'] = rec
+        con.execute('UPDATE targets SET extra_json=? WHERE target=?', (dumps(ex), target))
+        score = best.get(target)
+        draft = _read(root / 'try/am' / (target.split('/', 1)[1] + '.c')) if score is not None else None
         if offer_draft(con, target, score, draft):
             rep['automatch'] += 1
 
@@ -502,9 +528,13 @@ def reconcile_integrated(con, root, rep):
                 rep['reconciled'] += 1
 
 
-def migrate(db=None, root=ROOT, reconcile=True):
+def migrate(db=None, root=ROOT, reconcile=True, force=False, cutover=False):
     root = Path(root)
     con = connect(db)
+    if not force and con.execute("SELECT 1 FROM meta WHERE key='cutover'").fetchone():
+        con.close()
+        raise ValueError('matching.db is the live store (cutover done); re-importing legacy files would overwrite '
+                         'newer state. Pass --force only to rebuild from legacy files.')
     rep = dict(queue=0, attempts=0, ladder=0, automatch=0, runs=0, reconciled=0, skipped=0)
     with tx(con):
         _migrate_queue(con, root, rep)
@@ -516,9 +546,265 @@ def migrate(db=None, root=ROOT, reconcile=True):
     if reconcile:
         reconcile_integrated(con, root, rep)
     con.execute("INSERT OR REPLACE INTO meta VALUES('migrated_at', ?)", (now(),))
+    if cutover:
+        con.execute("INSERT OR REPLACE INTO meta VALUES('cutover', ?)", (now(),))
     rep['stats'] = stats(con)
     con.close()
     return rep
+
+
+# ---------------------------------------------------------------- tool-facing views (R144)
+# The CLI tools keep their data shapes; these functions translate between those shapes and rows.
+
+TASK_COLS = {'status', 'owner', 'token', 'worker_pid', 'phase', 'commit', 'history'}
+
+
+def _iso_ts(iso):
+    try:
+        return datetime.fromisoformat(iso).timestamp() if iso else None
+    except ValueError:
+        return None
+
+
+def task_from_row(r):
+    t = {k: v for k, v in loads(r['extra_json'], {}).items() if not k.startswith('_')}
+    t['status'] = r['status']
+    t['history'] = json.loads(r['history_json'])
+    for key, col in (('owner', 'owner'), ('token', 'token'), ('worker_pid', 'worker_pid'), ('commit', 'commit_sha')):
+        if r[col] is not None:
+            t[key] = r[col]
+    if r['phase_json'] is not None:
+        t['phase'] = json.loads(r['phase_json'])
+    for k in loads(r['extra_json'], {}).get('_null', []):  # keys that were present with value None
+        t.setdefault(k, None)
+    return t
+
+
+def load_tasks(con):
+    return {r['target']: task_from_row(r) for r in
+            con.execute('SELECT * FROM targets WHERE queued=1 ORDER BY target')}
+
+
+def save_tasks(con, tasks, before):
+    """Write back only the tasks whose JSON changed since `before` (target -> canonical JSON)."""
+    for target, task in tasks.items():
+        blob = json.dumps(task, sort_keys=True)
+        if before.get(target) == blob:
+            continue
+        tu, fn = split_target(target)
+        old = con.execute('SELECT extra_json FROM targets WHERE target=?', (target,)).fetchone()
+        keep = {k: v for k, v in loads(old['extra_json'] if old else None, {}).items()
+                if k.startswith('_') and k != '_null'}
+        extra = {k: v for k, v in task.items() if k not in TASK_COLS}
+        extra.update(keep)
+        nulls = [k for k in ('owner', 'token', 'worker_pid', 'commit', 'phase') if k in task and task[k] is None]
+        if nulls:
+            extra['_null'] = nulls
+        if old is None:
+            con.execute('INSERT INTO targets(target,tu,fn,status,updated_at) VALUES(?,?,?,?,?)',
+                        (target, tu, fn, task.get('status', 'available'), now()))
+        con.execute('UPDATE targets SET status=?, owner=?, token=?, worker_pid=?, heartbeat_at=?, phase_json=?,'
+                    ' commit_sha=?, history_json=?, extra_json=?, updated_at=?, queued=1 WHERE target=?',
+                    (task.get('status', 'available'), task.get('owner'), task.get('token'), task.get('worker_pid'),
+                     _iso_ts(task.get('heartbeat')), dumps(task.get('phase')), task.get('commit'),
+                     json.dumps(task.get('history', [])), dumps(extra), now(), target))
+        score = diff_score(task.get('result'))
+        if score is None and (task.get('seed') or {}).get('score') is not None:
+            score = task['seed']['score']
+        if task.get('status') == 'integrated':
+            con.execute('UPDATE targets SET best_draft_text=NULL WHERE target=?', (target,))
+        elif score is not None:
+            draft = None
+            with contextlib.suppress(Exception):
+                draft = _read(json.loads(Path(task['manifest']).read_text())['candidates'][0]['draft_path'])
+            offer_draft(con, target, score, draft)
+    for target in set(before) - set(tasks):
+        con.execute('UPDATE targets SET queued=0 WHERE target=?', (target,))
+
+
+@contextlib.contextmanager
+def tasks_state(path):
+    """Replacement for the queue.json read-modify-write: yields {'version':1,'tasks':{...}} atomically."""
+    con = connect(db_path(path))
+    try:
+        with tx(con):
+            data = {'version': 1, 'tasks': load_tasks(con)}
+            before = {t: json.dumps(v, sort_keys=True) for t, v in data['tasks'].items()}
+            yield data
+            save_tasks(con, data['tasks'], before)
+    finally:
+        con.close()
+
+
+def read_tasks(path):
+    """Read-only task dict. Before the first migrate (no database) falls back to a legacy queue.json."""
+    p = db_path(path)
+    if not p.is_file():
+        legacy = p.parent / 'queue.json'
+        return json.loads(legacy.read_text()).get('tasks', {}) if legacy.is_file() else {}
+    con = connect(p, readonly=True)
+    try:
+        return load_tasks(con)
+    finally:
+        con.close()
+
+
+ATTEMPT_COLS = ('run_id', 'session_id', 'kind', 'target', 'owner', 'tier', 'model', 'tokens_in', 'tokens_out',
+                'cost_usd', 'wall_s', 'diff_before', 'diff_after', 'outcome', 'limitations')
+
+
+def append_attempt(path, row):
+    """Store one attempts.jsonl-shaped row."""
+    row = dict(row)
+    keys = sorted(k for k in row if k not in ('attempt_id', 'time', 'session', 'session_id'))
+    aid = row.pop('attempt_id', None) or uuid.uuid4().hex
+    row['session_id'] = row.pop('session', None) or row.pop('session_id', None)
+    rec = {c: row.pop(c, None) for c in ATTEMPT_COLS}
+    for c in ATTEMPT_COLS:  # non-scalar values keep their exact shape in extra_json
+        if isinstance(rec[c], (dict, list)):
+            row[c], rec[c] = rec[c], None
+    rec['created_at'] = row.pop('time', None) or now()
+    con = connect(db_path(path))
+    try:
+        with tx(con):
+            cols = ATTEMPT_COLS + ('created_at',)
+            con.execute(f'INSERT OR REPLACE INTO attempts(attempt_id,{",".join(cols)},extra_json)'
+                        f' VALUES(?,{",".join("?" * len(cols))},?)',
+                        (aid, *[rec[c] for c in cols], dumps({**row, '_keys': keys})))
+    finally:
+        con.close()
+
+
+def iter_attempts(path):
+    """Yield attempts.jsonl-shaped dicts in insertion order (empty when no database)."""
+    for _rowid, row in attempts_since(path, 0):
+        yield row
+
+
+def attempts_since(path, rowid):
+    """Yield (rowid, row) for attempts newer than `rowid` (dashboards poll incrementally)."""
+    p = db_path(path)
+    if not p.is_file():
+        legacy = p.parent / 'attempts.jsonl'
+        if legacy.is_file():
+            for line in legacy.read_text().splitlines():
+                with contextlib.suppress(ValueError):
+                    yield 0, json.loads(line)
+        return
+    con = connect(p, readonly=True)
+    try:
+        for r in con.execute('SELECT rowid,* FROM attempts WHERE rowid>? ORDER BY rowid', (rowid,)):
+            extra = loads(r['extra_json'], {})
+            keys = extra.pop('_keys', None)
+            row = {c: r[c] for c in ATTEMPT_COLS if c != 'session_id' and
+                   (c in keys if keys is not None else r[c] is not None)}
+            row.update(extra)
+            row.update(attempt_id=r['attempt_id'], time=r['created_at'], session=r['session_id'])
+            yield r['rowid'], row
+    finally:
+        con.close()
+
+
+def ladder_load(path, targets=None):
+    """Ladder records (the former state.json dict) for every target that has one."""
+    p = db_path(path)
+    if not p.is_file():
+        return {}
+    con = connect(p, readonly=True)
+    try:
+        out = {}
+        for r in con.execute("SELECT target,tiers_json,sent_fps_json,extra_json FROM targets"
+                             " WHERE tiers_json IS NOT NULL OR extra_json LIKE '%\"_ladder\"%'"):
+            if targets is not None and r['target'] not in targets:
+                continue
+            ex = loads(r['extra_json'], {}).get('_ladder', {})
+            out[r['target']] = {'target': r['target'], 'best': ex.get('best'), 'best_score': ex.get('best_score'),
+                                'tiers': loads(r['tiers_json'], {}), 'sent': loads(r['sent_fps_json'], []),
+                                'gate': ex.get('gate'), 'done': ex.get('done', False), 'current': ex.get('current'),
+                                **{k: v for k, v in ex.items() if k not in
+                                   ('best', 'best_score', 'gate', 'done', 'current')}}
+        return out
+    finally:
+        con.close()
+
+
+def ladder_save(path, records):
+    """Persist ladder records; best_score also feeds best_diff (lowest wins)."""
+    con = connect(db_path(path))
+    try:
+        with tx(con):
+            for target, rec in records.items():
+                if not _ensure(con, target):
+                    continue
+                ex = loads(_get(con, target)['extra_json'], {})
+                ex['_ladder'] = {k: v for k, v in rec.items() if k not in ('tiers', 'sent', 'target')}
+                con.execute('UPDATE targets SET tiers_json=?, sent_fps_json=?, extra_json=?, updated_at=? WHERE target=?',
+                            (dumps(rec.get('tiers', {})), dumps(rec.get('sent', [])), dumps(ex), now(), target))
+                score = rec.get('best_score')
+                if score is None:
+                    scores = [t.get('score') for t in rec.get('tiers', {}).values() if isinstance(t.get('score'), int)]
+                    score = min(scores) if scores else None
+                offer_draft(con, target, score, _read(rec.get('best')) if rec.get('best') else None)
+                integ = rec.get('integrated')
+                if isinstance(integ, dict) and _get(con, target)['status'] != 'integrated':
+                    con.execute("UPDATE targets SET status='integrated', commit_sha=?, owner=NULL, token=NULL,"
+                                " phase_json=NULL, worker_pid=NULL, best_draft_text=NULL WHERE target=?",
+                                (integ.get('commit'), target))
+                    _event(con, target, 'integrated', commit=integ.get('commit'))
+    finally:
+        con.close()
+
+
+def am_rows(path):
+    """Latest automatch result per target as results.txt-shaped rows [fn, tu, result, n]."""
+    p = db_path(path)
+    if not p.is_file():
+        return []
+    con = connect(p, readonly=True)
+    try:
+        rows = []
+        for r in con.execute("SELECT tu,fn,extra_json FROM targets WHERE extra_json LIKE '%\"_am\"%' ORDER BY rowid"):
+            am = loads(r['extra_json'], {}).get('_am')
+            if am:
+                rows.append([r['fn'], r['tu'], am['result']] + ([am['n']] if am.get('n') is not None else []))
+        return rows
+    finally:
+        con.close()
+
+
+def am_clear(path, targets):
+    con = connect(db_path(path))
+    try:
+        with tx(con):
+            for target in targets:
+                row = con.execute('SELECT extra_json FROM targets WHERE target=?', (target,)).fetchone()
+                if row:
+                    ex = loads(row['extra_json'], {})
+                    if ex.pop('_am', None) is not None:
+                        con.execute('UPDATE targets SET extra_json=? WHERE target=?', (dumps(ex), target))
+    finally:
+        con.close()
+
+
+def am_set(path, rows):
+    """Record automatch rows [(fn, tu, result[, n])]; also keeps best_diff/best draft in step."""
+    con = connect(db_path(path))
+    try:
+        with tx(con):
+            for row in rows:
+                fn, tu, result = row[0], row[1], row[2]
+                target = f'{tu}/{fn}'
+                if not _ensure(con, target):
+                    continue
+                ex = loads(_get(con, target)['extra_json'], {})
+                ex['_am'] = {'result': result, 'n': row[3] if len(row) > 3 else None}
+                con.execute('UPDATE targets SET extra_json=?, updated_at=? WHERE target=?', (dumps(ex), now(), target))
+                score = diff_score(result)
+                if score is not None:
+                    offer_draft(con, target, score, _read(ROOT / 'try/am' / (fn + '.c')))
+    finally:
+        con.close()
+
 
 
 def main():
@@ -527,6 +813,8 @@ def main():
     sub = ap.add_subparsers(dest='cmd', required=True)
     m = sub.add_parser('migrate')
     m.add_argument('--no-reconcile', action='store_true')
+    m.add_argument('--force', action='store_true')
+    m.add_argument('--cutover', action='store_true', help='mark matching.db as the live store (later migrates need --force)')
     sub.add_parser('stats')
     q = sub.add_parser('query')
     q.add_argument('--max-diff', type=int)
@@ -537,7 +825,7 @@ def main():
     q.add_argument('--json', action='store_true')
     a = ap.parse_args()
     if a.cmd == 'migrate':
-        print(json.dumps(migrate(a.db, ROOT, not a.no_reconcile), indent=2))
+        print(json.dumps(migrate(a.db, ROOT, not a.no_reconcile, a.force, a.cutover), indent=2))
     elif a.cmd == 'stats':
         print(json.dumps(stats(connect(a.db, readonly=True)), indent=2))
     else:

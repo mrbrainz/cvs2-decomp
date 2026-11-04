@@ -426,7 +426,7 @@ const before=fills;pulse();assert.strictEqual(fills-before,1);reduced=true;pulse
             shutil.copy2(source / 'tools/candidates.py', root / 'tools')
             shutil.copy2(source / 'tools/match_runs.py', root / 'tools')
             shutil.copy2(source / 'tools/match_phase.py', root / 'tools')
-            for dependency in ('match_local.py', 'scratch_runs.py', 'atomic_write.py'):
+            for dependency in ('match_local.py', 'scratch_runs.py', 'atomic_write.py', 'match_db.py'):
                 shutil.copy2(source / 'tools' / dependency, root / 'tools')
             shutil.copy2(source / 'docs/matching-dashboard.html', root / 'docs')
             shutil.copy2(source / 'Matching Dashboard.command', root)

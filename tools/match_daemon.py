@@ -466,16 +466,13 @@ def model_tier(target, score, draft, owner, attempts, log=None, tier='cheap', pr
 def parked_targets(path):
     """Latest parking state per target, derived from the existing append-only log."""
     parked = {}
-    if Path(path).exists():
-        for line in Path(path).read_text().splitlines():
-            if not line.strip():
-                continue
-            row = json.loads(line)
-            target = row.get('target')
-            if row.get('outcome') == 'parked':
-                parked[target] = row
-            elif row.get('diff_after') in (0, 'MATCH'):
-                parked.pop(target, None)
+    import match_db
+    for row in match_db.iter_attempts(path):  # R144: matching.db (attempts.jsonl only before migrate)
+        target = row.get('target')
+        if row.get('outcome') == 'parked':
+            parked[target] = row
+        elif row.get('diff_after') in (0, 'MATCH'):
+            parked.pop(target, None)
     return parked
 
 
@@ -1076,9 +1073,9 @@ def batch_phase(targets, owner, value, env):
     import matching as m
     # Batch candidates retain their original claims. Never serialize these tokens.
     try:
-        data = json.loads((m.default_queue() / 'queue.json').read_text())
-        claims = [(t, data['tasks'][t].get('token')) for t in targets
-                  if data['tasks'].get(t, {}).get('owner') == owner]
+        import match_db
+        tasks = match_db.read_tasks(m.default_queue())
+        claims = [(t, tasks[t].get('token')) for t in targets if tasks.get(t, {}).get('owner') == owner]
     except (OSError, ValueError, KeyError):
         return
     for target, token in claims:

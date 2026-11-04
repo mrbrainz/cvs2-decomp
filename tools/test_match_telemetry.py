@@ -50,10 +50,11 @@ class EfficiencyTest(unittest.TestCase):
                 d.call_recorder('t/f', 'owner', 'codex', 'codex')(
                     dict(tokens_in=10, cache_read=8, tokens_out=1, cost_usd=None,
                          wall_s=1, best=5, score=0))
-                first = json.loads((q.path / 'attempts.jsonl').read_text().splitlines()[0])
+                import match_db
+                first = next(match_db.iter_attempts(q.path))
                 d.record_result(dict(target='t/f', tier='codex', run_id=first['run_id'],
                                      status='integrated', commit='abc'), 'owner')
-            rows = [json.loads(l) for l in (q.path / 'attempts.jsonl').read_text().splitlines()]
+            rows = list(match_db.iter_attempts(q.path))
         self.assertEqual(rows[0]['cache_read'], 8)
         self.assertEqual(efficiency_report(rows)['by_backend']['codex']['integrated_matches'], 1)
         self.assertEqual(aggregate(rows)[0]['codex']['attempts'], 1)

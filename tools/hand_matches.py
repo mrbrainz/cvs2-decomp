@@ -146,7 +146,8 @@ def report(data, root=None):
     root = root or ROOT
     """Reconciliation counts. Queue overlap is listed, never added to queue totals."""
     try:
-        tasks = json.loads((root / 'try/matching/queue.json').read_text())['tasks']
+        import match_db
+        tasks = match_db.read_tasks(root / 'try/matching')
     except (OSError, ValueError, KeyError):
         tasks = {}
     by_fn = {}

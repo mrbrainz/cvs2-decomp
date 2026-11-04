@@ -7,6 +7,23 @@ For a read-only live view, double-click **Matching Dashboard.command** in the
 checkout root (or run it from a shell). See the [dashboard guide](matching-dashboard.md).
 
 
+## Unified store (R143/R144)
+
+All matching state lives in **`try/matching/matching.db`** (SQLite, WAL, `tools/match_db.py`);
+there is no `queue.json`, `attempts.jsonl`, ladder `state.json` or `try/am/results.txt` any more
+(the old files are frozen history; `match_db.py migrate` refuses to re-import after cutover unless `--force`).
+
+| Was | Now |
+|---|---|
+| queue.json tasks | `targets` rows (`queued=1`); `Queue.state()` yields the same dict, saved in one `BEGIN IMMEDIATE` transaction |
+| attempts.jsonl | `attempts` table; `match_db.iter_attempts()` / `attempts_since()`; paths ending `attempts.jsonl` resolve to the sibling `matching.db` |
+| ladder state.json (`--state` is now ignored) | `targets.tiers_json`, `sent_fps_json`, `extra_json._ladder`; best score feeds `best_diff` |
+| try/am/results.txt | `extra_json._am` via `tools/match_results.py` (`read_lines`, `record_result`, `rewrite_results`) |
+
+Draft files try/am/*.c and the per-run scratch folders are unchanged until R145.
+Candidate query, no JSON parsing: `python3 tools/matching.py query --max-diff 4 --status submitted --unparked --tu TU --limit 20 --json`.
+Dashboard: queue/attempts panels read the store; the ladder grid and local-run progress still read per-run files until R146.
+
 The shared queue replaces the fixed two-worker assignment procedure.
 Use the **main checkout** in both applications. `tools/matching.py` automatically
 locates `try/matching` in the main repository; worktree execution is refused.

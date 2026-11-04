@@ -17,6 +17,10 @@ def now():
 
 
 def read(path, default=None):
+    if path is not None and Path(path).name == 'queue.json':  # R144: the queue is matching.db
+        import match_db
+        tasks = match_db.read_tasks(path)
+        return {'version': 1, 'tasks': tasks} if tasks else default
     try:
         return json.loads(Path(path).read_text())
     except (OSError, ValueError, TypeError):
@@ -73,7 +77,7 @@ def smart_plan(root, data, candidates):
     root = Path(root)
     options = settings(data)
     tasks = read(root / 'try/matching/queue.json', {'tasks': {}})['tasks']
-    parked = daemon.parked_targets(root / 'try/matching/attempts.jsonl')
+    parked = daemon.parked_targets(root / 'try/matching')
     fingerprint = scratch_runs.fingerprint(root).get('inputs_sha256')
     selected, skipped = [], []
     ordered = list(dict.fromkeys(candidates))
@@ -125,23 +129,15 @@ def smart_plan(root, data, candidates):
 
 def session_rows(root, manifest):
     """All committed JSONL records for this exact session; deduplicate resumed/replayed rows."""
+    import match_db
     seen = set()
-    path = Path(root) / 'try/matching/attempts.jsonl'
-    try:
-        with path.open() as file:
-            for line in file:
-                try:
-                    row = json.loads(line)
-                except ValueError:
-                    continue
-                if not isinstance(row, dict) or row.get('session') != manifest['session'] or row.get('owner') != manifest['owner'] or row.get('target') not in manifest['plan']['targets']:
-                    continue
-                key = row.get('attempt_id') or hashlib.sha256(line.encode()).hexdigest()
-                if key not in seen:
-                    seen.add(key)
-                    yield row
-    except OSError:
-        return
+    for row in match_db.iter_attempts(Path(root) / 'try/matching'):
+        if row.get('session') != manifest['session'] or row.get('owner') != manifest['owner'] or row.get('target') not in manifest['plan']['targets']:
+            continue
+        key = row.get('attempt_id') or hashlib.sha256(json.dumps(row, sort_keys=True).encode()).hexdigest()
+        if key not in seen:
+            seen.add(key)
+            yield row
 
 
 def funnel(root, manifest):

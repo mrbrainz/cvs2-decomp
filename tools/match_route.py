@@ -89,7 +89,8 @@ def main():
     p.add_argument('--out', help='write the JSON report here (input for match_daemon --learned-routes)')
     a = ap.parse_args()
     path = Path(a.log)
-    rows = [json.loads(l) for l in path.read_text().splitlines() if l.strip()] if path.is_file() else []
+    import match_db
+    rows = list(match_db.iter_attempts(path))
     rep = report(rows, a.min_targets)
     text = json.dumps(rep, indent=1, sort_keys=True)
     if a.out:

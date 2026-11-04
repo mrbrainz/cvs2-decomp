@@ -7,7 +7,9 @@ def score(fn,path):
     if 'MATCH' in o.splitlines()[0] if o else False: return 0,o
     m=re.search(r'(\d+) diff lines',o); return (int(m.group(1)) if m else 999),o
 fns=[]
-for l in open('try/am/results.txt'):
+sys.path.insert(0, 'tools')
+from match_results import read_lines
+for l in read_lines('try/am/results.txt'):
     t=l.split()
     if len(t)>=3 and re.match(r'diff=[1-8]$',t[2]) and os.path.exists(f'try/am/{t[0]}.c'): fns.append(t[0])
 os.makedirs('try/s61/c',exist_ok=True)

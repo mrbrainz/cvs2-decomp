@@ -46,6 +46,11 @@ def known(value):
 def read_rows(path, strict=True, max_bytes=None):
     """(rows, invalid, truncated). strict raises on a bad line (CLI); else skips (dashboard)."""
     path = Path(path)
+    if path.with_name('matching.db').is_file():  # R144: attempts live in the unified store
+        import match_db
+        rows = list(match_db.iter_attempts(path))
+        truncated = max_bytes is not None and len(rows) > max_bytes // 300
+        return (rows[-(max_bytes // 300):] if truncated else rows), 0, truncated
     if not path.exists():
         return [], 0, False
     with path.open('rb') as f:
@@ -137,8 +142,27 @@ class LogCache:
         self.max_bytes, self.key, self.offset, self.rows, self.invalid = max_bytes, None, 0, [], 0
         self.truncated, self.kept, self.pending = False, 0, 0
 
+    def _read_db(self, path):
+        import match_db
+        db = path.with_name('matching.db')
+        st = db.stat()
+        if self.key is None or self.key[0] != ('db', st.st_ino):
+            self.__init__(self.max_bytes)
+            self.key = (('db', st.st_ino), 0, b'')
+        for rowid, row in match_db.attempts_since(path, self.offset):
+            self.rows.append(row)
+            self.offset = rowid
+        cap = self.max_bytes // 300  # ~300 bytes per row, matching the old byte window
+        if len(self.rows) > cap:
+            del self.rows[:len(self.rows) - cap]
+            self.truncated = True
+        self.kept = len(self.rows)
+        return self.rows, 0, self.truncated
+
     def read(self, path):
         path = Path(path)
+        if path.with_name('matching.db').is_file():
+            return self._read_db(path)
         try:
             st = path.stat()
         except FileNotFoundError:

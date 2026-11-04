@@ -223,30 +223,6 @@
     "done_when": "Every one of the 21 either compiles and has a measured diff (or matched and was integrated through the gates), or is parked with its error recorded. Error-class counts written to the note. No game INCLUDE_ASM increase; ninja ends byte-identical and coverage --check passes."
    },
    {
-    "id": "R144",
-    "order": 129,
-    "phase": "P2",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "R143"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_db.py",
-     "tools/matching.py",
-     "tools/match_ladder.py",
-     "tools/match_ladder_integrate.py",
-     "tools/match_daemon.py",
-     "tools/automatch.py",
-     "tools/permute_batch.py",
-     "tools/match_local.py"
-    ],
-    "title": "Cut over CLI matching tools to unified SQLite store",
-    "description": "Route tools/matching.py, tools/match_ladder.py, tools/match_ladder_integrate.py, tools/match_daemon.py, tools/match_supervisor.py, tools/automatch.py, tools/permute_batch.py, tools/permute_splice.py, tools/match_local.py, and tools/match_mcp.py through tools/match_db.py. Every score improvement, draft update, tier completion (t0-t5), park decision, or integration result from any CLI tool updates the same target row in try/matching/matching.db—eliminating separate try/ladder/**/state.json files, try/am/results.txt ledgers, and manual cross-store imports. Add compact indexed query flags (`python3 tools/matching.py query --max-diff N --status S --unparked --tu TU --limit K --json`) so agents and coordinators can inspect candidate sets with minimal token overhead while preserving existing CLI subcommands.",
-    "done_when": "All CLI matching tools read and write through try/matching/matching.db without creating separate state.json or results.txt files; all unit tests (`python3 -m unittest discover -s tools -p 'test_*match*.py'`) pass; docs/parallel-matching.md updated."
-   },
-   {
     "id": "R145",
     "order": 130,
     "phase": "P6",
@@ -364,6 +340,7 @@
    "R140",
    "R142",
    "R143",
+   "R144",
    "R16",
    "R17",
    "R18",

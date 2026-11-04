@@ -169,6 +169,11 @@ class Migration(Base):
         (r / 'try/dashboard-local/abc/run.json').write_text(json.dumps(
             {'run_id': 'abc', 'status': 'done', 'settings': {'a': 1}}))
 
+    @staticmethod
+    def rows(con):  # ignore updated_at
+        return [{k: r[k] for k in r.keys() if k != 'updated_at'}
+                for r in con.execute('SELECT * FROM targets ORDER BY target')]
+
     def test_migrate_lossless_and_idempotent(self):
         self.make_legacy()
         rep = mdb.migrate(self.db, self.root)
@@ -186,16 +191,12 @@ class Migration(Base):
         self.assertEqual(mdb.get(con, 'tu/done_fn')['status'], 'integrated')  # reconciled against src
         self.assertNotIn('tu/fz', [r['target'] for r in mdb.query(con, max_diff=100)])  # compile result: no score
         self.assertEqual(con.execute("SELECT status FROM runs WHERE run_id='abc'").fetchone()[0], 'done')
-        snap = (con.execute('SELECT * FROM targets ORDER BY target').fetchall(),
-                con.execute('SELECT COUNT(*) FROM attempts').fetchone()[0])
-        snap = ([tuple(r) for r in snap[0]], snap[1])
+        snap = (self.rows(con), con.execute('SELECT COUNT(*) FROM attempts').fetchone()[0])
         rep2 = mdb.migrate(self.db, self.root)
         self.assertEqual(rep2['attempts'], 0)
         con2 = mdb.connect(self.db)
-        again = ([tuple(r) for r in con2.execute('SELECT * FROM targets ORDER BY target').fetchall()],
-                 con2.execute('SELECT COUNT(*) FROM attempts').fetchone()[0])
-        strip = lambda rows: [r[:-2] + r[-1:] for r in rows]  # ignore updated_at
-        self.assertEqual((strip(snap[0]), snap[1]), (strip(again[0]), again[1]))
+        again = (self.rows(con2), con2.execute('SELECT COUNT(*) FROM attempts').fetchone()[0])
+        self.assertEqual(snap, again)
 
     def test_integrated_not_undone_by_remigrate(self):
         self.make_legacy()
@@ -204,6 +205,68 @@ class Migration(Base):
         self.assertEqual(mdb.get(con, 'tu/done_fn')['best_draft_text'], None)
         mdb.migrate(self.db, self.root)
         self.assertEqual(mdb.get(con, 'tu/done_fn')['status'], 'integrated')
+
+
+class Views(Base):
+    """R144 tool-facing views: the legacy data shapes backed by the store."""
+
+    def test_tasks_state_roundtrip_matches_queue_semantics(self):
+        with mdb.tasks_state(self.root / 'try/matching') as s:
+            s['tasks']['tu/a'] = {'status': 'available', 'history': [], 'created': 'x'}
+        with mdb.tasks_state(self.root / 'try/matching') as s:
+            t = s['tasks']['tu/a']
+            t.update(status='claimed', owner='w', token='t', heartbeat='2026-11-01T00:00:00+00:00', phase=None)
+            t['history'].append({'event': 'claimed'})
+        got = mdb.read_tasks(self.root / 'try/matching')['tu/a']
+        self.assertEqual((got['status'], got['owner'], got['created'], got['phase']), ('claimed', 'w', 'x', None))
+        self.assertNotIn('worker_pid', got)
+        self.assertEqual(self.con.execute("SELECT queued FROM targets WHERE target='tu/a'").fetchone()[0], 1)
+
+    def test_state_rolls_back_on_error_and_hides_unqueued_targets(self):
+        mdb.add(self.con, ['q/a'])
+        mdb.am_set(self.root / 'try/matching', [('f', 'x', 'diff=3', '4')])  # automatch-only target
+        with self.assertRaises(RuntimeError):
+            with mdb.tasks_state(self.root / 'try/matching') as s:
+                s['tasks']['q/a']['status'] = 'blocked'
+                raise RuntimeError
+        tasks = mdb.read_tasks(self.root / 'try/matching')
+        self.assertEqual(list(tasks), ['q/a'])
+        self.assertEqual(tasks['q/a']['status'], 'available')
+
+    def test_attempts_keep_shape_and_order(self):
+        d = self.root / 'try/matching'
+        mdb.append_attempt(d, {'target': 't/a', 'diff_after': 0, 'kind': 'cpu', 'cache_read': None, 'time': 't1',
+                               'limitations': ['x'], 'session': 's'})
+        mdb.append_attempt(d, {'target': 't/b', 'diff_after': 'MATCH', 'time': 't2'})
+        rows = list(mdb.iter_attempts(d))
+        self.assertEqual([r['target'] for r in rows], ['t/a', 't/b'])
+        self.assertEqual((rows[0]['diff_after'], rows[1]['diff_after']), (0, 'MATCH'))  # int vs str preserved
+        self.assertEqual((rows[0]['limitations'], rows[0]['session'], 'cache_read' in rows[0]), (['x'], 's', True))
+        self.assertNotIn('kind', rows[1])
+        self.assertEqual([r for _, r in mdb.attempts_since(d, 1)][0]['target'], 't/b')
+
+    def test_ladder_and_register_views(self):
+        d = self.root / 'try/matching'
+        mdb.ladder_save(d, {'tu/f': {'target': 'tu/f', 'best': None, 'best_score': 4, 'tiers': {'t0': {'score': 4}},
+                                      'sent': ['fp'], 'gate': None, 'done': False, 'current': None}})
+        rec = mdb.ladder_load(d)['tu/f']
+        self.assertEqual((rec['best_score'], rec['tiers'], rec['sent']), (4, {'t0': {'score': 4}}, ['fp']))
+        self.assertEqual(mdb.get(self.con, 'tu/f')['best_diff'], 4)
+        rec['integrated'] = {'commit': 'abc'}
+        mdb.ladder_save(d, {'tu/f': rec})
+        self.assertEqual(mdb.get(self.con, 'tu/f')['status'], 'integrated')
+        mdb.am_set(d, [('g', 'tu', 'MATCH', '4'), ('g', 'tu', 'diff=2', '4')])
+        self.assertEqual(mdb.am_rows(d), [['g', 'tu', 'diff=2', '4']])
+        mdb.am_clear(d, ['tu/g'])
+        self.assertEqual(mdb.am_rows(d), [])
+
+    def test_migrate_refuses_after_cutover(self):
+        self.make = Migration.make_legacy
+        Migration.make_legacy(self)
+        mdb.migrate(self.db, self.root, cutover=True)
+        with self.assertRaises(ValueError):
+            mdb.migrate(self.db, self.root)
+        mdb.migrate(self.db, self.root, force=True)
 
 
 if __name__ == '__main__':

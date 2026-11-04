@@ -33,12 +33,12 @@ def remaining():
 
 def latest_automatch(path):
     """{tu/fn: status} keeping the last line per function (later runs supersede)."""
+    import match_results
     out = {}
-    if path.is_file():
-        for line in path.read_text().splitlines():
-            parts = line.split()
-            if len(parts) >= 3:
-                out[f'{parts[1]}/{parts[0]}'] = parts[2]
+    for line in match_results.read_lines(path):
+        parts = line.split()
+        if len(parts) >= 3:
+            out[f'{parts[1]}/{parts[0]}'] = parts[2]
     return out
 
 
@@ -80,8 +80,8 @@ WEIGHT = {'diff_small': 1.0, 'diff_medium': 0.5, 'untried': 0.4, 'compile_error'
 
 def classify_all():
     am = latest_automatch(ROOT / 'try/am/results.txt')
-    qpath = ROOT / 'try/matching/queue.json'
-    queue = json.loads(qpath.read_text())['tasks'] if qpath.is_file() else {}
+    import match_db
+    queue = match_db.read_tasks(ROOT / 'try/matching')
     rows = {}
     for t in remaining():
         cls, reason = classify(t, am, queue)

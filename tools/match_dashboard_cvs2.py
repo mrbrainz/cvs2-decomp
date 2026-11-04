@@ -24,6 +24,7 @@ import hand_matches
 import match_progress
 import match_runs
 import match_phase
+import match_db
 import match_local
 import match_dashboard_cvs2_contract as contract
 from match_dashboard_contract import validate
@@ -193,7 +194,9 @@ def snapshot(root=ROOT, range_='all', run=None):
     log = root / 'try/matching/attempts.jsonl'
     warnings, tasks, attempts = [], [], []
     try:
-        raw = json.loads(queue.read_text())['tasks']
+        if not match_db.db_path(queue).is_file() and not queue.is_file():
+            raise FileNotFoundError('matching store missing')
+        raw = match_db.read_tasks(queue)
         if not isinstance(raw, dict):
             raise TypeError('tasks is not an object')
         bad = 0
@@ -307,7 +310,7 @@ def target_detail(target, root=ROOT):
     rows, _, windowed = log_cache(log).read(log)  # same window as /api/status
     mine = [r for r in rows if r.get('target') == target]
     try:
-        task = json.loads((root / 'try/matching/queue.json').read_text())['tasks'].get(target)
+        task = match_db.read_tasks(root / 'try/matching').get(target)
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         task = None
     if task is None and not mine:
@@ -630,7 +633,7 @@ class Cvs2Adapter:
                         to_seed=[], skipped=[], stages=['CPU preflight', 'Qwen', 'retained-best repair', 'normal integration gates'],
                         limitations=['Until stops new stages/calls; current work drains.', 'No live paired quality comparison has run.'])
         mode = data.get('set')
-        tasks = match_local.read(self.root / 'try/matching/queue.json', {'tasks': {}})['tasks']
+        tasks = match_db.read_tasks(self.root / 'try/matching')
         if mode == 'rank':
             code, output = run(self.root, 'python3', 'tools/match_classify.py', '--rank', '10000', timeout=120)
             if code:
@@ -658,7 +661,7 @@ class Cvs2Adapter:
         mode, limit = data.get('set'), data.get('count', 1)
         if mode == 'retry':
             raise ValueError('Retry is for Auto-match only.')
-        tasks = json.loads((self.root / 'try/matching/queue.json').read_text())['tasks']
+        tasks = match_db.read_tasks(self.root / 'try/matching')
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError('Target count must be 1–100.')
         if mode == 'rank':
@@ -791,7 +794,7 @@ class Cvs2Adapter:
     def local_wait(self, child, owner, file_lock=None):
         child.wait()  # only this exact child; never recover based on heartbeat age
         try:
-            tasks = json.loads((self.root / 'try/matching/queue.json').read_text())['tasks']
+            tasks = match_db.read_tasks(self.root / 'try/matching')
             for target, task in tasks.items():
                 if task.get('owner') != owner or task.get('status') not in {'claimed', 'running'}:
                     continue
@@ -925,7 +928,7 @@ class Cvs2Adapter:
                                  f'Raise "Send to {pn} if diff ≤" to retry further misses.')
             return pool
         if data.get('set') == 'near':
-            tasks = json.loads((self.root / 'try/matching/queue.json').read_text())['tasks']
+            tasks = match_db.read_tasks(self.root / 'try/matching')
             pool = sorted((score(v.get('result')), t) for t, v in tasks.items()
                           if 0 < (score(v.get('result')) or 999) <= max_diff
                           and (v.get('status') == 'available' or (v.get('status') == 'submitted' and v.get('result') != 'MATCH')))
@@ -1183,7 +1186,7 @@ class Cvs2Adapter:
         if legacy is None:
             return None
         try:
-            raw = json.loads((self.root / 'try/matching/queue.json').read_text())['tasks'].get(target)
+            raw = match_db.read_tasks(self.root / 'try/matching').get(target)
             task = clean_task(target, raw) if raw is not None else None
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             task = None

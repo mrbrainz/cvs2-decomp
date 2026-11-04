@@ -15,7 +15,7 @@ regenerates include/plw.h (gen_struct asserts every offset) and retries once.
 top of the TU, runs `ninja`, and reverts the TU if the build is not byte-identical.
 Everything under try/ is scratch (gitignored)."""
 import argparse, json, os, re, shlex, signal, subprocess, sys, time
-from match_results import record_result
+from match_results import record_result, read_lines as read_register
 import scratch_runs
 from automatch_variants import candidates as variant_candidates
 from automatch_variants import (
@@ -858,8 +858,7 @@ def cmd_try(a, retry=False):
     cands = sh(f"{PY} tools/candidates.py --game --max {a.max} --tu {shlex.quote(a.tu)}").stdout.split("\n")
     done = set()
     res = f"{OUT}/results.txt"
-    if os.path.exists(res):
-        done = {l.split()[0] for l in open(res) if l.strip()}
+    done = {l.split()[0] for l in read_register(res) if l.strip()}
     jobs, tu_fns = [], {}
     for row in cands:
         if not row.strip():
@@ -938,7 +937,7 @@ def cmd_retry_changed(a):
     regenerate (m2c/fixup change). Drafts only (no MWCC) to find them, then a normal `try`."""
     import multiprocessing, fnmatch
     res = f"{OUT}/results.txt"
-    rows = [l.split() for l in open(res) if l.strip()]
+    rows = [l.split() for l in read_register(res) if l.strip()]
     keep = {r[0] for r in rows if r[2] == "MATCH"}
     jobs, tu_fns = [], {}
     for fn, tu, st, cnt in rows:
@@ -1398,7 +1397,7 @@ def _apply_batch(path, orig, tu, fns):
 def cmd_apply(a):
     """Per TU: apply all its MATCH drafts and build once; bisect when not byte-identical."""
     import fnmatch
-    res = [l.split() for l in open(f"{OUT}/results.txt")]
+    res = [l.split() for l in read_register(f"{OUT}/results.txt")]
     applied = set(l.split()[0] for l in open(f"{OUT}/applied.txt")) if os.path.exists(f"{OUT}/applied.txt") else set()
     only = a.only
     by_tu = {}

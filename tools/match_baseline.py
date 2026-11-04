@@ -38,14 +38,8 @@ def when(value):
 
 
 def session_rows(session, attempts=ATTEMPTS):
-    rows = []
-    with open(attempts) as f:
-        for line in f:
-            if session in line:
-                row = json.loads(line)
-                if row.get('session') == session:
-                    rows.append(row)
-    return rows
+    import match_db
+    return [r for r in match_db.iter_attempts(attempts) if r.get('session') == session]
 
 
 def model_runs(rows, runs=RUNS):

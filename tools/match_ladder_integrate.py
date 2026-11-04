@@ -67,7 +67,24 @@ def active_runs(root):
     return running
 
 
+def load_state(path):
+    if str(path).endswith('.db'):
+        import match_db
+        return match_db.ladder_load(path)
+    return json.loads(Path(path).read_text())
+
+
+def store_state(path, state):
+    if str(path).endswith('.db'):
+        import match_db
+        return match_db.ladder_save(path, state)
+    write_atomic(str(path), json.dumps(state, indent=1) + '\n')
+
+
 def states(root):
+    db = Path(root) / 'try/matching/matching.db'
+    if db.is_file():
+        return [db]  # R144: one store; legacy try/ladder/**/state.json only before migrate
     return sorted((Path(root) / 'try/ladder').rglob('state.json'),
                   key=lambda p: (p.stat().st_mtime_ns, str(p)), reverse=True)
 
@@ -127,7 +144,7 @@ def candidates(root, paths, needs_fix=None):
     Drafts integration already rejected go to needs_fix ({target: reason}) instead."""
     found = {}
     for path in paths:
-        state = json.loads(Path(path).read_text())
+        state = load_state(path)
         for target, rec in state.items():
             if not isinstance(rec, dict) or rec.get('best_score') != 0 or not unmatched(root, target):
                 continue
@@ -185,7 +202,7 @@ def mark_rejected(root, paths, failed, tried):
     """Record each rejection on its run record so it leaves the outstanding count."""
     time = datetime.now().astimezone().isoformat(timespec='seconds')
     for path in paths:
-        state = json.loads(Path(path).read_text())
+        state = load_state(path)
         changed = False
         for target, reason in failed.items():
             rec = state.get(target)
@@ -194,7 +211,7 @@ def mark_rejected(root, paths, failed, tried):
                 rec['integration_failed'] = dict(reason=reason, time=time, key=fingerprint(root, target, rec.get('best')))
                 changed = True
         if changed:
-            write_atomic(str(path), json.dumps(state, indent=1) + '\n')
+            store_state(path, state)
 
 
 def row(text, marker):
@@ -228,10 +245,9 @@ def locks(root):
         with matching.Queue(root / 'try/matching').integration():
             if active_runs(root):
                 raise ValueError('A ladder run is active (including a run started before integration locking).')
-            path = root / 'try/matching/queue.json'
-            data = json.loads(path.read_text()) if path.is_file() else {}
+            import match_db
             if any(t.get('status') in {'claimed', 'running', 'integrating', 'verified'}
-                   for t in data.get('tasks', {}).values()):
+                   for t in match_db.read_tasks(root / 'try/matching').values()):
                 raise ValueError('Queue work is active or awaiting integration; finish or recover it first.')
             yield
 
@@ -307,7 +323,11 @@ def integrate_once(root, paths):
                 dest = folder / 'backup' / path.relative_to(root)
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(data)
+        register_undo = []  # R144: the default register lives in matching.db, not a file to copy back
         def restore(collection):
+            if collection is scratch:
+                for undo in register_undo:
+                    undo()
             for path, data in collection.items():
                 if data is None:
                     path.unlink(missing_ok=True)
@@ -341,14 +361,19 @@ def integrate_once(root, paths):
                     result['failed'][target] = str(error)
             if not accepted:
                 return result
-            for name in ('results.txt', 'applied.txt'):
-                backup(am / name, scratch)
+            import match_results
+            register = am / 'results.txt'
+            backup(am / 'applied.txt', scratch)
+            old_lines = match_results.read_lines(register)
+            if match_results.default_register(register):
+                register_undo.append(lambda: match_results.rewrite_results(register, lambda _rows: old_lines))
+            else:
+                backup(register, scratch)
             # Isolate this apply from unrelated/stale results for the same function name.
-            old_results = (am / 'results.txt').read_text() if (am / 'results.txt').exists() else ''
             names = {t.split('/')[1] for t in accepted}
-            rows = [s for s in old_results.splitlines() if s.split() and s.split()[0] not in names]
+            rows = [s for s in old_lines if s.split() and s.split()[0] not in names]
             rows += [f'{t.split("/")[1]} {t.split("/")[0]} MATCH' for t in accepted]
-            (am / 'results.txt').write_text('\n'.join(rows) + '\n')
+            match_results.rewrite_results(register, lambda _rows: rows)
             only = folder / 'only.txt'
             only.write_text('\n'.join(sorted(names)) + '\n')
             command(root, [sys.executable, 'tools/automatch.py', 'apply', '--only', str(only)], folder / 'apply.log')
@@ -397,11 +422,11 @@ def integrate_once(root, paths):
             committed = True
             result['integrated'] = kept
             for path in {p for t in kept for p in selected[t]['origins']}:
-                state = json.loads(Path(path).read_text())
+                state = load_state(path)
                 for t in kept:
                     if t in state and path in selected[t]['origins']:
                         state[t]['integrated'] = dict(commit=result['commit'], time=date)
-                write_atomic(path, json.dumps(state, indent=1) + '\n')
+                store_state(path, state)
             return result
         finally:
             if not committed:

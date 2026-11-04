@@ -462,7 +462,8 @@ class QueueTests(unittest.TestCase):
             m.run_task(self.q, a)
         with patch.object(m, 'legacy_claim', return_value=False), patch.object(m, 'ensure_inputs'), patch.object(m.subprocess, 'run', side_effect=OSError('boom')):
             with self.assertRaises(OSError): m.run_task(self.q, a)
-        rows = [json.loads(l) for l in (Path(self.q.path) / 'attempts.jsonl').read_text().splitlines()]
+        import match_db
+        rows = list(match_db.iter_attempts(self.q.path))
         self.assertEqual([r['outcome'] for r in rows], ['submitted', 'error'])
         self.assertEqual(rows[0]['diff_after'], 'diff=2'); self.assertEqual(rows[0]['model'], 'haiku')
         self.assertEqual(rows[1]['diff_before'], 'diff=2'); self.assertIn('boom', rows[1]['limitations'])
@@ -578,13 +579,14 @@ class RecoverAndLegacyRow(unittest.TestCase):
             return m.legacy_claim()
 
     def test_failed_state_write_leaves_no_temp_and_keeps_queue(self):
-        # TD-020: an unserialisable state aborts the write; queue.json stays, no queue-*.tmp is left.
+        # TD-020: an unserialisable state aborts the write (transaction rolls back); no queue-*.tmp is left.
+        import match_db
         self.q.add(['tu/f'])
-        before = (self.q.path / 'queue.json').read_text()
+        before = match_db.read_tasks(self.q.path)
         with self.assertRaises(TypeError):
             with self.q.state() as s:
                 s['tasks']['tu/f']['bad'] = object()
-        self.assertEqual((self.q.path / 'queue.json').read_text(), before)
+        self.assertEqual(match_db.read_tasks(self.q.path), before)
         self.assertEqual(list(self.q.path.glob('queue-*.tmp')), [])
 
     def test_legacy_row_free_claimed_own_and_missing(self):

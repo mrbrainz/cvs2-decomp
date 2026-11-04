@@ -32,7 +32,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
 
 TIERS = ['t0', 't1', 't2', 't3', 't4', 't5']
-DEFAULT_STATE = ROOT / 'try/ladder/state.json'
+DEFAULT_STATE = ROOT / 'try/matching/matching.db'  # R144: ladder tiers live in the unified store
+LEGACY_OUT = ROOT / 'try/ladder'
 OWNER = 'match_ladder'
 LLM_PROVIDERS = ('codex', 'claude', 'gemini')
 DEFAULT_LLM_MODELS = {
@@ -305,11 +306,17 @@ def new_record(target):
     return {'target': target, 'best': None, 'best_score': None, 'tiers': {}, 'sent': [], 'gate': None, 'done': False}
 
 
-def load_state(path):
+def load_state(path, targets=None):
+    if str(path).endswith('.db'):
+        import match_db
+        return match_db.ladder_load(path, targets)
     return json.loads(Path(path).read_text()) if Path(path).is_file() else {}
 
 
 def save_state(path, state):
+    if str(path).endswith('.db'):
+        import match_db
+        return match_db.ladder_save(path, state)
     from atomic_write import write_atomic
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     write_atomic(str(path), json.dumps(state, indent=1) + '\n')
@@ -385,13 +392,14 @@ def parse_tiers(spec):
 def run(targets, cfg, fns=None, parked=None, manifest=None):
     """Walk every target; state saved after each tier. manifest(rows) mirrors the grid."""
     fns = fns or TIER_FNS
-    state = load_state(cfg['state'])
+    is_db = str(cfg['state']).endswith('.db')
+    state = load_state(cfg['state'], set(targets) if is_db else None)
     for t in targets:
         state.setdefault(t, new_record(t))
 
     def on_change(rec, current):
         rec['current'] = current
-        save_state(cfg['state'], state)
+        save_state(cfg['state'], {rec['target']: rec} if is_db else state)
         if manifest:
             manifest([grid_row(r, current if r is rec else None) for r in state.values() if r['target'] in targets])
 
@@ -430,7 +438,7 @@ def main():
     a = ap.parse_args()
     if a.cmd == 'integrate':
         import match_ladder_integrate as integration
-        paths = [Path(a.state)] if a.state else integration.states(ROOT)[:None if a.all else 1]
+        paths = integration.states(ROOT)[:None if a.all else 1]
         try:
             result = integration.integrate(ROOT, paths)
             if a.result:
@@ -444,17 +452,17 @@ def main():
             return 1
         return 0
     if a.cmd == 'report':
-        print(json.dumps(report(load_state(a.state)), indent=1))
+        print(json.dumps(report(load_state(DEFAULT_STATE)), indent=1))
         return
     import match_daemon as d
     import matching as m
     import scratch_runs
     targets = [l.split()[0] for l in Path(a.targets).read_text().splitlines() if l.strip()]
-    state_path = Path(a.state)
+    state_path = DEFAULT_STATE  # --state is accepted for old callers but ignored (R144)
     cfg = dict(tiers=parse_tiers(a.tiers), llm=a.llm, codex=a.llm,
                llm_attempts=a.llm_attempts, codex_attempts=a.llm_attempts, max_diff=a.max_diff,
                perm_time=a.perm_time, perm_max_diff=a.perm_max_diff, perm_time_close=a.perm_time_close, repair_seconds=a.repair_seconds, state=state_path,
-               out=state_path.parent, budget=CallBudget(a.llm_calls, a.llm_provider) if a.llm else None,
+               out=LEGACY_OUT, budget=CallBudget(a.llm_calls, a.llm_provider) if a.llm else None,
                llm_provider=a.llm_provider, llm_model=a.llm_model)
     parked = d.parked_targets(m.default_queue() / 'attempts.jsonl')
     # Readers share the queue context lock; integration needs exclusive access.

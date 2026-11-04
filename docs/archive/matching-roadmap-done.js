@@ -2562,5 +2562,30 @@
   "description": "Create tools/match_db.py using Python stdlib sqlite3 in WAL mode (PRAGMA journal_mode=WAL, zero external dependencies) at try/matching/matching.db as the single source of truth for all matching tools. Define three core tables: (1) targets(target PRIMARY KEY, tu, fn, status, owner, token, worker_pid, heartbeat_at, phase_json, best_diff, best_draft_text, best_draft_sha, tiers_json, sent_fps_json, parked_reason, parked_fp, integration_failed_json, commit_sha, history_json, updated_at), (2) attempts(attempt_id PRIMARY KEY, run_id, session_id, kind, target, owner, tier, model, tokens_in, tokens_out, cost_usd, wall_s, diff_before, diff_after, outcome, limitations, created_at), and (3) runs(run_id PRIMARY KEY, purpose, owner, pid, status, settings_json, summary_json, started_at, finished_at, stop_reason). Provide an idempotent `python3 tools/match_db.py migrate` command that imports try/matching/queue.json, try/matching/attempts.jsonl, try/ladder/**/state.json, try/am/results.txt + try/am/*.c, and try/dashboard-local/*/run.json (retaining the lowest compiling diff and draft text per target and reconciling integrated functions against src/*.c). Add match_db and test_match_db to the Matching / automatch row in CONTEXT.md.",
   "done_when": "tools/match_db.py and tools/test_match_db.py pass ACID claim/heartbeat/submit/integrate/park/reopen transitions, concurrent WAL reader/writer tests, and lossless migration of existing queue/ladder/automatch state.",
   "note": "2026-11-04: tools/match_db.py (stdlib sqlite3, WAL, BEGIN IMMEDIATE transitions) + tools/test_match_db.py (11 tests: claim/heartbeat/submit/integrate/park/reopen/recover, 4-process concurrent claims, reader during writes, lossless idempotent migration). Real migrate: 4,173 queue tasks, 27,896 attempts, 7,085 ladder rows, 7,872 automatch results, source reconcile marks 7,915 integrated; try/matching/matching.db ~32 MB, 2nd run is a no-op. Legacy files untouched; tools still use them until R144."
+ },
+ {
+  "id": "R144",
+  "order": 129,
+  "phase": "P2",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R143"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_db.py",
+   "tools/matching.py",
+   "tools/match_ladder.py",
+   "tools/match_ladder_integrate.py",
+   "tools/match_daemon.py",
+   "tools/automatch.py",
+   "tools/permute_batch.py",
+   "tools/match_local.py"
+  ],
+  "title": "Cut over CLI matching tools to unified SQLite store",
+  "description": "Route tools/matching.py, tools/match_ladder.py, tools/match_ladder_integrate.py, tools/match_daemon.py, tools/match_supervisor.py, tools/automatch.py, tools/permute_batch.py, tools/permute_splice.py, tools/match_local.py, and tools/match_mcp.py through tools/match_db.py. Every score improvement, draft update, tier completion (t0-t5), park decision, or integration result from any CLI tool updates the same target row in try/matching/matching.db—eliminating separate try/ladder/**/state.json files, try/am/results.txt ledgers, and manual cross-store imports. Add compact indexed query flags (`python3 tools/matching.py query --max-diff N --status S --unparked --tu TU --limit K --json`) so agents and coordinators can inspect candidate sets with minimal token overhead while preserving existing CLI subcommands.",
+  "done_when": "All CLI matching tools read and write through try/matching/matching.db without creating separate state.json or results.txt files; all unit tests (`python3 -m unittest discover -s tools -p 'test_*match*.py'`) pass; docs/parallel-matching.md updated.",
+  "note": "2026-11-04: Cutover done. Queue.state() now yields the same dict from matching.db (one BEGIN IMMEDIATE transaction; null-vs-absent keys preserved; verified 4,173/4,173 tasks identical to queue.json except 11 source-reconciled); log_attempt, parked_targets, ladder load/save/integrate, the automatch register (match_results.read_lines/record_result/rewrite_results) and daemon/local/telemetry/baseline/route/classify/hand_matches readers all use match_db. Added `matching.py query` and a cutover guard on migrate. Full tools suite 652 tests: only the pre-existing backlog-board test fails. Left for later tickets: draft files and scratch dirs (R145); dashboard ladder grid/local-run progress still read per-run state.json (R146); try/am/applied.txt ledger remains a file."
  }
 ];
