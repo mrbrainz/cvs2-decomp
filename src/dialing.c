@@ -70,7 +70,18 @@ void avetcp_terminate(void) {
     AT_disp(0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dialing", dialing_00);
+void dialing_10();
+extern s8 COM_R_No_3;
+extern u8 COM_R_No_2;
+extern u8 COM_R_No_1;
+void dialing_00(void);
+void dialing_00(void) {
+    vsInitVSyncProc(vSyncCallbackProc);
+    COM_R_No_3 = 0;
+    COM_R_No_2 = 0;
+    COM_R_No_1 += 1;
+    dialing_10();
+}
 
 INCLUDE_ASM("asm/nonmatchings/dialing", dialing_10_00);
 
@@ -95,7 +106,6 @@ INCLUDE_ASM("asm/nonmatchings/dialing", dialing_10_02);
 
 extern u8 COM_R_No_2;
 extern void (*dial10_jmp_tbl__90[])();
-void dialing_10();
 void dialing_10(void) {
     dial10_jmp_tbl__90[COM_R_No_2]();
 }
@@ -109,7 +119,7 @@ INCLUDE_ASM("asm/nonmatchings/dialing", dialing_40);
 INCLUDE_ASM("asm/nonmatchings/dialing", dialing_50);
 
 extern s16 dcon_tk_w[];
-extern s8 COM_R_No_1;
+extern u8 COM_R_No_1;
 extern s8 COM_R_No_3;
 extern u8 COM_R_No_0;
 void dialing_60();
@@ -190,7 +200,7 @@ INCLUDE_ASM("asm/nonmatchings/dialing", internet_connect_10);
 
 INCLUDE_ASM("asm/nonmatchings/dialing", internet_to_modem);
 
-extern s8 COM_R_No_1;
+extern u8 COM_R_No_1;
 extern s8 COM_R_No_3;
 extern s8 COM_R_No_Disconnect;
 extern s16 Vs_Cnt_0;

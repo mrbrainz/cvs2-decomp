@@ -10301,6 +10301,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "dialing_00@0x003137B0",
+   "function": "dialing_00",
+   "address": "0x003137B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "dialing",
+   "note": "Unsigned byte counter view and compound increment",
+   "evidence": [
+    "dialing"
+   ],
+   "date": "2026-11-04",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical; coverage --check",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

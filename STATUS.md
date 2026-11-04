@@ -523,3 +523,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | type00_mov_0028ADC0 | 0x0028ADC0 | matched | R141: hand-fixed Haiku draft; tucmp MATCH; ninja byte-identical |
 | load_req_player_face_once | 0x001997D0 | matched | R141: hand-fixed Haiku draft; tucmp MATCH; ninja byte-identical |
 | vs00_appear3_002049E0 | 0x002049E0 | matched | R141: hand-fixed Haiku draft; tucmp MATCH; ninja byte-identical |
+| dialing_00 | 0x003137B0 | matched | Unsigned byte counter view and compound increment |
