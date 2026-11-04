@@ -295,7 +295,27 @@ void dm03_id11(PLW *wk) {
     dm03_id11_jmp__632[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id11_move);
+void dm03_id11_move(PLW *wk);
+void dm03_id11_move(PLW *wk) {
+    s8 temp_a2;
+    s8 temp_a1;
+
+    dm03_id00_move(wk);
+    temp_a2 = wk->unk_005;
+    if (temp_a2 == 0) {
+        temp_a1 = wk->step;
+        if (M2C_FIELD(Sys, s16 *, 0x16) & (1 << (s8)(temp_a1 - 0xF))) {
+            wk->unk_005 = temp_a2 + 1;
+            wk->unk_08F = 0x10;
+        }
+    } else {
+        wk->unk_002 = 0;
+        if (--*(u8 *)&wk->unk_08F == 0) {
+            wk->unk_002 = 1;
+            wk->unk_005 = 0;
+        }
+    }
+}
 
 extern void (*dm03_id12_jmp__652[2])();
 void dm03_id12();
