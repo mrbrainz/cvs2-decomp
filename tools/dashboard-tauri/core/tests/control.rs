@@ -433,3 +433,59 @@ fn publish_commits_only_backlog_files_and_pushes() {
     let (s, v) = post(&root, "/api/backlog/publish", &json!({}));
     assert_eq!((s, v["code"].as_str()), (409, Some("claimed")));
 }
+
+// ----------------------------------------------------------------- message log (R154)
+
+fn errors(root: &Path) -> Value {
+    let r = handle_with_body(&Mode::Cvs2(root.to_path_buf()), "GET", "/api/pipeline/errors", None, &[]);
+    assert_eq!(r.status, 200);
+    serde_json::from_slice(&r.body).unwrap()
+}
+
+#[test]
+fn refused_actions_are_logged_and_served_newest_first() {
+    let root = scratch("errlog");
+    context(&root, "– | free");
+    control::configure(&root, true, None);
+    assert_eq!(errors(&root)["errors"], json!([]));
+    let t = token(&root);
+    let (s, _) = post(&root, "/api/pipeline/start", &json!({"token": t, "mode": "llm", "set": "near"}));
+    assert_eq!(s, 400);
+    post(&root, "/api/pipeline/start", &json!({"token": t, "mode": "llm", "set": "near"})); // identical repeat: logged once
+    assert_eq!(post(&root, "/api/pipeline/seed", &json!({"token": "wrong", "count": 1})).0, 403);
+    handle_with_body(&Mode::Cvs2(root.clone()), "POST", "/api/pipeline/start", Some("text/plain"), b"{}");
+    let e = errors(&root);
+    assert_eq!(e["log"], "try/matching/dashboard-errors.jsonl");
+    let list = e["errors"].as_array().unwrap();
+    assert_eq!(list.len(), 3);
+    assert_eq!((list[0]["source"].as_str(), list[0]["status"].as_i64()), (Some("POST /api/pipeline/start"), Some(400)));
+    assert!(list[0]["message"].as_str().unwrap().contains("application/json"));
+    assert_eq!((list[1]["source"].as_str(), list[1]["status"].as_i64(), list[1]["message"].as_str()), (Some("POST /api/pipeline/seed"), Some(403), Some("Local-run token required.")));
+    assert_eq!(list[2]["message"], "Codex tier needs the spend confirmation.");
+    assert!(list[2]["time"].as_str().unwrap().ends_with('Z'));
+    // successes are not logged; the file is plain JSON lines that survive a restart
+    let text = std::fs::read_to_string(root.join("try/matching/dashboard-errors.jsonl")).unwrap();
+    assert_eq!(text.lines().count(), 3);
+    control::configure(&root, true, None);
+    assert_eq!(errors(&root)["errors"].as_array().unwrap().len(), 3);
+}
+
+#[test]
+fn message_log_is_bounded() {
+    let root = scratch("errlog-cap");
+    for i in 0..4000 {
+        cvs2_dashboard_core::errlog::record(&root, "test", Some(400), &format!("message {i} {}", "x".repeat(200)));
+    }
+    let n = std::fs::read_to_string(root.join("try/matching/dashboard-errors.jsonl")).unwrap().lines().count();
+    assert!(n < 3000, "log must be trimmed, has {n} lines");
+    let newest = cvs2_dashboard_core::errlog::recent(&root, 1);
+    assert!(newest[0]["message"].as_str().unwrap().starts_with("message 3999 "));
+}
+
+#[test]
+fn page_has_a_messages_panel() {
+    let html = std::fs::read_to_string(repo().join("docs/matching-dashboard.html")).unwrap();
+    for needle in ["id=\"msglog\"", "/api/pipeline/errors", "loadMessages()"] {
+        assert!(html.contains(needle), "{needle}");
+    }
+}

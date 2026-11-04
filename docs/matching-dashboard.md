@@ -103,6 +103,11 @@ the queue's `submitted` MATCH tasks (left by daemon/supervisor runs) through `ma
 `finish`. N counts both: best-score-0 ladder drafts and submitted MATCH queue tasks (unparked, still INCLUDE_ASM), excluding library/SDK
 code; drafts integration already rejected show as **Needs fix** until the draft or its TU source changes.
 
+**Messages.** Every refused or failed action (a start with no eligible targets, a bad token, a spend refusal, a run that exits
+failed, integration refusals) is shown in the Pipeline tab's **Messages** list (opens when a new one arrives) and appended to
+`try/matching/dashboard-errors.jsonl` (`{time, source, status, message}`; identical repeats collapse; trimmed at 512 KB). The list is
+`GET /api/pipeline/errors` (native app only).
+
 **Seed game targets** adds fresh game-code targets to the queue (`tools/matching.py seed --fresh-game`, 1–100).
 
 **Target grid.** Every queued function with Draft → Twin copy → Auto-fix → Shuffle → Model → Re-fix cells and an Integration
@@ -122,6 +127,7 @@ and sanitized JSON only, never source, assembly, manifests, tokens or raw recove
 | `GET /api/status?range=&run=` , `GET /api/target?name=` | snapshot, target detail |
 | `GET /api/v1/snapshot`, `GET /api/v1/targets?id=` | Contract 1.0 (below) |
 | `GET /api/pipeline/status` | live controller state, grid rows, report, pending / needs_fix, loop, Qwen block, runs |
+| `GET /api/pipeline/errors` | last 50 logged refusals and run failures (native app) |
 | `GET /api/pipeline/targets?status=&sort=&stage=&tu=&q=` | filterable target grid |
 | `POST /api/pipeline/plan|start|stop|integrate|seed` | run control (guards above) |
 | `GET /api/backlog`, `/api/backlog/status`, `/backlog/…` | board data hashes, git state, board page |

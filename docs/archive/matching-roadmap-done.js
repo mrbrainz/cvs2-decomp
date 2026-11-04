@@ -2781,5 +2781,25 @@
   "note": "2026-11-04: tools/match_queue_integrate.py (candidates + `integrate`: ladder then queue via daemon.flush_batch: integrate-batch, path-limited commit, finish; result.json like ladder). pending/pending_all in Rust pipeline.rs (queue_candidates), helper pending op, Python ladder_status and ladder_integrate; golden fixture has a submitted MATCH; test_match_queue_integrate (5). Python server kept in step only for parity (TD-101 removes it).",
   "category": "Dashboard",
   "origin": "User: Integrate matches showed 0 with 8 submitted MATCHes"
+ },
+ {
+  "id": "R154",
+  "order": 139,
+  "phase": "P10",
+  "size": "XS",
+  "status": "Done",
+  "depends": [
+   "R153"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "tools/dashboard-tauri/core/src/errlog.rs"
+  ],
+  "title": "Visible and logged dashboard error messages",
+  "description": "A refused Run pipeline (no eligible targets) showed only a small status line, so it looked like nothing happened.",
+  "done_when": "Every refused or failed dashboard action appears in a Messages list on the Pipeline tab and in a local log file; tests cover logging, ordering, restart persistence and the size bound.",
+  "note": "2026-11-04: core/src/errlog.rs appends {time,source,status,message} to try/matching/dashboard-errors.jsonl (dedupes identical repeats, trims at 512 KB); POST refusals >=400, ladder/qwen run failures and integration refusals are logged; GET /api/pipeline/errors; page Messages details panel (loadMessages in poll). core/tests/control.rs +3. Native app only: the Python server has no such route (page ignores the 404; TD-101 removes the server).",
+  "category": "Dashboard",
+  "origin": "User: free pass click showed nothing; wants error messages visible and logged"
  }
 ];

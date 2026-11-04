@@ -730,7 +730,19 @@ impl Controller {
         if let Some(owner) = &self.row_authority {
             args.extend(["--row-owner".into(), owner.clone()]);
         }
-        match spawn_proc(&args, &self.root, &log, &[], None, Box::new(|_| {})) {
+        let (root_for_log, result_for_log, log_for_log) = (self.root.clone(), result.clone(), log.clone());
+        let done = Box::new(move |code: Option<i32>| {
+            let res: Value = std::fs::read_to_string(&result_for_log).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Value::Null);
+            if let Some(e) = res["error"].as_str() {
+                crate::errlog::record(&root_for_log, "integrate", None, e);
+            } else if res.is_null() {
+                crate::errlog::record(&root_for_log, "integrate", None, &format!("stopped without a result (exit {}); see {}", code.map_or("?".into(), |c| c.to_string()), log_for_log.display()));
+            }
+            for (t, why) in res["failed"].as_object().into_iter().flatten() {
+                crate::errlog::record(&root_for_log, &format!("integrate {t}"), None, why.as_str().unwrap_or("refused"));
+            }
+        });
+        match spawn_proc(&args, &self.root, &log, &[], None, done) {
             Ok(p) => {
                 st.integ = Some(p);
                 st.integ_log = Some(log);
@@ -849,7 +861,7 @@ impl Controller {
                 args.extend(["--llm-model".into(), m.clone()]);
             }
         }
-        let (store, rid) = (self.store.clone(), run_id.clone());
+        let (store, rid, folder_for_log, root_for_log) = (self.store.clone(), run_id.clone(), folder.clone(), self.root.clone());
         let finish = Box::new(move |code: Option<i32>| {
             let status = match code {
                 Some(0) => "completed",
@@ -857,6 +869,14 @@ impl Controller {
                 _ => "failed",
             };
             let _ = runs_upsert(&store, &rid, &[("finished_at", json!(now_iso())), ("status", json!(status))]);
+            if status == "failed" {
+                let log = folder_for_log.join("ladder.log");
+                let last = std::fs::read(&log).ok().and_then(|b| {
+                    let text = String::from_utf8_lossy(&b).into_owned();
+                    text.lines().rev().map(str::trim).find(|l| ["BackendError:", "Error:", "Traceback"].iter().any(|k| l.contains(k))).map(str::to_string)
+                });
+                crate::errlog::record(&root_for_log, &format!("ladder run {rid}"), None, &format!("exited with code {}{}; log {}", code.map_or("?".into(), |c| c.to_string()), last.map_or(String::new(), |l| format!(": {l}")), log.display()));
+            }
         });
         match spawn_proc(&args, &self.root, &folder.join("ladder.log"), &[], None, finish) {
             Ok(p) => {
@@ -1089,6 +1109,9 @@ impl Controller {
             _ => "interrupted",
         };
         let _ = runs_upsert(&self.store, run_id, &[("finished_at", json!(now_iso())), ("status", json!(status))]);
+        if status == "failed" {
+            crate::errlog::record(&self.root, &format!("qwen run {run_id}"), None, &format!("run failed; manifest {}", manifest.display()));
+        }
     }
 }
 

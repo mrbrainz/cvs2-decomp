@@ -101,6 +101,7 @@ pub fn handle_request(mode: &Mode, method: &str, target: &str, content_type: Opt
         }
         // Writes need a JSON body of 1..=1,000,000 bytes (no simple cross-site form posts).
         if content_type.map_or(true, |c| c.split(';').next().unwrap_or("").trim() != "application/json") || body.is_empty() || body.len() > 1_000_000 {
+            crate::errlog::record(root, &format!("POST {path}"), Some(400), "request needs Content-Type application/json and a body of 1 to 1,000,000 bytes");
             return Response::empty(400);
         }
         let reply = match path {
@@ -118,6 +119,10 @@ pub fn handle_request(mode: &Mode, method: &str, target: &str, content_type: Opt
                 }
             }
         };
+        if reply.0 >= 400 {
+            let msg = reply.1["error"].as_str().or(reply.1["code"].as_str()).unwrap_or("request refused");
+            crate::errlog::record(root, &format!("POST {path}"), Some(reply.0), msg);
+        }
         return Response::json(reply.0, &reply.1);
     }
     let q = parse_query(query);
@@ -194,6 +199,7 @@ fn get_cvs2(root: &Path, path: &str, q: &BTreeMap<String, String>, now: chrono::
             Some(v) => Response::json(200, &v),
             None => Response::empty(400),
         },
+        "/api/pipeline/errors" => Response::json(200, &json!({"log": crate::errlog::FILE, "errors": crate::errlog::recent(root, 50)})),
         "/api/backlog/status" => Response::json(200, &crate::backlog::status(root)),
         "/api/backlog" => Response::json(200, &backlog_hashes(root)),
         "/backlog" => Response { status: 308, content_type: "text/plain", body: vec![], script_src: "'unsafe-inline'", location: Some("/backlog/") },
