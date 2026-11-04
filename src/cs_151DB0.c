@@ -153,7 +153,97 @@ void cs_main_menu04(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_151DB0", cs_main_menu05);
+extern SYS SystemWork;
+M2C_UNK CS_GameConfigSet();
+M2C_UNK GameEntrance();
+M2C_UNK TrainingInit();
+M2C_UNK to_game_init(PLW *);
+void cs_main_menu05(void);
+void cs_main_menu05(void) {
+    s16 temp_v1_2;
+    s8 temp_a0;
+    s8 temp_a0_2;
+    s8 temp_v1;
+    s8 temp_v1_3;
+
+    if (M2C_FIELD(Sys, s16 *, 8) == 0x1F) {
+        screen_fade_set(-1, 0x1E, 1);
+        temp_v1 = Sys->unk_03B[0xB];
+        if (temp_v1 != 0) {
+            if ((u32) (temp_v1 - 1) < 3U) {
+                goto block_4;
+            }
+        } else {
+block_4:
+            sdStreamFadeOutN(0x3C);
+        }
+    }
+    temp_v1_2 = M2C_FIELD(Sys, s16 *, 8) - 1;
+    M2C_FIELD(Sys, s16 *, 8) = temp_v1_2;
+    if ((s16) temp_v1_2 == 0) {
+        Sys->unk_000[1] = 7;
+        Sys->unk_000[7] = 0;
+        Sys->unk_000[6] = 0;
+        Sys->unk_000[5] = 0;
+        Sys->unk_000[4] = 0;
+        Sys->unk_000[3] = 0;
+        Sys->unk_000[2] = 0;
+        M2C_FIELD(Sys, s16 *, 0x16) = 0;
+        Sys->unk_000[0x2C] = Sys->unk_000[0x2D];
+        memset((s32) &SystemWork.unk_03B[0xC5], 0, 0x100);
+        temp_v1_3 = Sys->unk_03B[0xB];
+        switch (temp_v1_3) {
+        case 0:
+            temp_a0 = Sys->unk_03B[0x13];
+            if (temp_a0 == 1) {
+                Sys->unk_03B[0x13] = 2;
+            } else if (temp_a0 == 2) {
+                Sys->unk_03B[0x13] = 1;
+            }
+            GameEntrance(Sys->unk_000[0x2D]);
+            return;
+        case 1:
+            Sys->unk_03B[4] = 1;
+            Sys->unk_03B[3] = 0;
+            GameEntrance(Sys->unk_000[0x2D]);
+            return;
+        case 2:
+            temp_a0_2 = Sys->unk_03B[0x13];
+            if (temp_a0_2 == 1) {
+                Sys->unk_03B[0x13] = 2;
+            } else if (temp_a0_2 == 2) {
+                Sys->unk_03B[0x13] = 1;
+            }
+            Sys->unk_03B[4] = 1;
+            Sys->unk_033[3] = 1;
+            Sys->unk_03B[3] = 0;
+            sdStreamStopN();
+            GameEntrance(3);
+            return;
+        case 3:
+            TrainingInit();
+            Sys->unk_03B[4] = 1;
+            Sys->unk_03B[3] = 0;
+            Sys->unk_033[6] = 3;
+            Sys->unk_03B[0x13] = 0;
+            GameEntrance(Sys->unk_000[0x2D]);
+            return;
+        case 6:
+            CS_GameConfigSet();
+            Player_work_init(0);
+            Player_work_init(1);
+            to_game_init(player_work);
+            to_game_init(&player_work[1]);
+            return;
+        case 5:
+            Sys->unk_03B[0x1A] = 0;
+            break;
+        case 8:
+        default:
+            break;
+        }
+    }
+}
 
 M2C_UNK ColorEditModeMain();
 void cs_main_menu06(void);
