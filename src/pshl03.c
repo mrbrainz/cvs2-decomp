@@ -4,10 +4,38 @@
 s32 Push_hitck();
 void pshl03_00_ers();
 
-INCLUDE_ASM("asm/nonmatchings/pshl03", pshl03_00_set);
+void pshl03_00_move();
+extern void (*pshl03_set_tbl__38[])(PLW *);
+s32 pshl03_00_set(PLW *arg0, s32 arg1);
+s32 pshl03_00_set(PLW *arg0, s32 arg1) {
+    PLW *temp_v0;
+    s32 ret;
+
+    ret = Pull_hitck(0, 0x80, 0);
+    temp_v0 = (PLW *) ret;
+    if (ret != 0) {
+        arg0->unk_1D6 += 1;
+        temp_v0->move = pshl03_set_tbl__38[arg1 & 0xFF];
+        temp_v0->unk_020 = (s8) arg1;
+        temp_v0->owner = arg0;
+        temp_v0->unk_142 = arg0->unk_142;
+        temp_v0->unk_0AF = arg0->unk_0AF;
+        temp_v0->unk_08C = arg0->unk_08C;
+        temp_v0->unk_15A = arg0->unk_15A;
+        temp_v0->unk_15C = arg0->unk_15C;
+        temp_v0->unk_08E = 0;
+        temp_v0->unk_001 = arg0->unk_001;
+        temp_v0->unk_000 = 1;
+        temp_v0->unk_024 = 2;
+    }
+    arg0->shell = temp_v0;
+    if ((arg1 & 0xFF) == 2) {
+        pshl03_00_move(temp_v0);
+    }
+    return (s32) temp_v0;
+}
 
 extern void (*pshl03_00_jmp_tbl__47[])();
-void pshl03_00_move();
 void pshl03_00_move(PLW *wk) {
     if (wk->owner->unk_001 != wk->unk_001) {
         Push_hitck();
