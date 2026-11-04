@@ -509,3 +509,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | st05_02_move | 0x002CDA60 | matched | R137: switch case order / break instead of return |
 | st02_08_move | 0x002CBFB0 | matched | R137: switch case order / break instead of return |
 | pls1b_movea | 0x00281250 | matched | R137: hp_opp load placement, K&R pls1b_ers() |
+| SerifuInit | 0x003426B0 | matched | PLW 0x540/0x542 split |
+| continue_move | 0x00150AE0 | matched | PLW unk_4D0 split; if/else + pointer-add shape |

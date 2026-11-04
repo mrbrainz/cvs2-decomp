@@ -79,7 +79,49 @@ void continue_load(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/continue", continue_move);
+extern s16 cont_cnt;
+void continue_move(void);
+void continue_move(void) {
+    s32 saved_reg_s0;
+    s32 var_s0;
+    s32 temp_a0;
+    s8 temp_v1;
+    s8 temp_v1_2;
+
+    var_s0 = saved_reg_s0;
+    temp_v1 = Sys->unk_03B[0xD0];
+    if (temp_v1 == 0) {
+        Sys->unk_000[3] += 1;
+        cont_cnt = 0x50;
+        Sys->unk_03B[0xD7] = 1;
+        Sys->unk_000[0x2E] = 1;
+    } else {
+        temp_a0 = (s8) temp_v1;
+        if (temp_a0 == 3) {
+            if (player_work[0].unk_4D0 > player_work[1].unk_4D0) {
+                var_s0 = 0;
+            } else {
+                var_s0 = 1;
+            }
+        } else {
+            var_s0 = temp_a0 - 1;
+        }
+    }
+    if (Sys->unk_03B[0xC9] != 0) {
+        Sys->unk_000[3] = 3;
+        cont_cnt = 0x50;
+        Sys->unk_000[0x2E] = 1;
+        CpSnd_sl_vo_Req(7, 8, 0);
+        sdStreamStopN();
+    }
+    if (Sys->unk_03B[0xD0] != 0) {
+        temp_v1_2 = *(&player_work->unk_4D0 + 0 + var_s0 * 0x2E8) - 1;
+        Sys->unk_03B[0xA] = temp_v1_2;
+        if ((s8) temp_v1_2 <= 0) {
+            Sys->unk_03B[0xA] = 0;
+        }
+    }
+}
 
 extern s16 cont_cnt;
 void continue_exit();

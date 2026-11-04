@@ -337,7 +337,9 @@ typedef struct PLW {
     /* 0x4BC */ s32 unk_4BC; /* em_read (0x185060) saves a script pointer (fa_wk_4BC); UNVERIFIED */
     /* 0x4C0 */ s32 unk_4C0; /* em_read (0x185060) saves a script pointer; eye_reset (0x184A90) = a0_adrs_ret(); UNVERIFIED */
     /* 0x4C4 */ s32 unk_4C4; /* em script read pointer: em_read (0x185060) a0 = it, then stores the advanced pointer; next_read0 (0x1851F0) = unk_4B8; UNVERIFIED */
-    /* 0x4C8 */ s8 unk_4C8[0x28];
+    /* 0x4C8 */ s8 unk_4C8[0x8];
+    /* 0x4D0 */ s16 unk_4D0; /* cont_player_id_return (0x150F80), continue_move (0x150AE0): player 1 value < player 0 value picks the continue side; UNVERIFIED meaning */
+    /* 0x4D2 */ s8 unk_4D2[0x1e];
     /* 0x4F0 */ u16 *lever_src; /* pl_lever_set: pointer to the u16 source input word read each frame; UNVERIFIED */
     /* 0x4F4 */ u16 lever; /* pl_lever_set: held input relative to own facing (L/R 0xC swapped when dir != 0); bits 1 U 2 D 4 fwd 8 back, 0x70 kicks, 0x700 punches (cmd_*_tbl, docs/mechanics.md Input words); cmd_ck_init/move use it instead of lever2 for flagged checks when unk_004 != 1 or unk_006 is 7/8 (special/super running); raw pad: bit 4 = left, bit 8 = right (inferred: pl_type_set opp_dir = unk_548 ^ 1, 1P slot 0 starts left with dir 1); UNVERIFIED */
     /* 0x4F6 */ u16 lever_old; /* pl_lever_set: previous lever; UNVERIFIED */
@@ -357,7 +359,10 @@ typedef struct PLW {
     /* 0x512 */ u16 raw_lever_trg_old; /* pl_lever_set: previous raw_lever_trg; UNVERIFIED */
     /* 0x514 */ u16 raw_lever_rel; /* pl_lever_set: raw released bits; UNVERIFIED */
     /* 0x516 */ u16 raw_lever_chg; /* pl_lever_set: raw_lever ^ raw_lever_old; UNVERIFIED */
-    /* 0x518 */ s8 unk_518[0x30];
+    /* 0x518 */ s8 unk_518[0x28];
+    /* 0x540 */ s16 unk_540; /* SerifuInit (0x3426B0) sets it to 180 (0xB4) on both players; UNVERIFIED meaning */
+    /* 0x542 */ s8 unk_542; /* SerifuInit clears it on both players (was unk_518[0x2A]); UNVERIFIED meaning */
+    /* 0x543 */ s8 unk_543[0x5];
     /* 0x548 */ s8 unk_548; /* calc_main: index into vital_buff0 (player slot?); pl_type_set 0x272A10: unk_08C = unk_0AF = unk_548, opp_dir = dir = unk_548 ^ 1 at round init */
     /* 0x549 */ s8 unk_549; /* atck_calc: chars 0x2D/0x2E with this set => x150% */
     /* 0x54A */ s8 chr_id; /* load_player: character 0..47 (copied to unk_001; indexes pl_*_tbl) */
@@ -562,6 +567,7 @@ PLW_CHECK(PLW, unk_4B8, 0x4b8);
 PLW_CHECK(PLW, unk_4BC, 0x4bc);
 PLW_CHECK(PLW, unk_4C0, 0x4c0);
 PLW_CHECK(PLW, unk_4C4, 0x4c4);
+PLW_CHECK(PLW, unk_4D0, 0x4d0);
 PLW_CHECK(PLW, lever_src, 0x4f0);
 PLW_CHECK(PLW, lever, 0x4f4);
 PLW_CHECK(PLW, lever_old, 0x4f6);
@@ -581,6 +587,8 @@ PLW_CHECK(PLW, raw_lever_trg, 0x510);
 PLW_CHECK(PLW, raw_lever_trg_old, 0x512);
 PLW_CHECK(PLW, raw_lever_rel, 0x514);
 PLW_CHECK(PLW, raw_lever_chg, 0x516);
+PLW_CHECK(PLW, unk_540, 0x540);
+PLW_CHECK(PLW, unk_542, 0x542);
 PLW_CHECK(PLW, unk_548, 0x548);
 PLW_CHECK(PLW, unk_549, 0x549);
 PLW_CHECK(PLW, chr_id, 0x54a);

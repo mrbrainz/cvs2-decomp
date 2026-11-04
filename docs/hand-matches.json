@@ -10021,6 +10021,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "SerifuInit@0x003426B0",
+   "function": "SerifuInit",
+   "address": "0x003426B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "serifu",
+   "note": "PLW 0x540/0x542 split",
+   "evidence": [
+    "serifu"
+   ],
+   "date": "2026-11-04",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "continue_move@0x00150AE0",
+   "function": "continue_move",
+   "address": "0x00150AE0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "continue",
+   "note": "PLW unk_4D0 split; if/else + pointer-add shape",
+   "evidence": [
+    "continue"
+   ],
+   "date": "2026-11-04",
+   "commit": null,
+   "usage": null,
+   "verification": "tucmp MATCH; ninja byte-identical",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

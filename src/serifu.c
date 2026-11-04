@@ -2,7 +2,14 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/serifu", SerifuInit);
+s32 SerifuInit(void);
+s32 SerifuInit(void) {
+    player_work[0].unk_542 = 0;
+    player_work[1].unk_542 = 0;
+    player_work[0].unk_540 = 0xB4;
+    player_work[1].unk_540 = 0xB4;
+    return nfInit(1);
+}
 
 M2C_UNK serifu_move_sub(M2C_UNK);
 extern s8 CS_Pause_Work[];
