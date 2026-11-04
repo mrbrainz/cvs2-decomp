@@ -47,6 +47,22 @@ class Candidates(unittest.TestCase):
         con.close()
         self.assertEqual(qi.candidates(self.root), ['pl01/good'])
 
+    def test_refused_draft_leaves_the_count_until_it_or_the_source_changes(self):
+        self.src('pl01', self.asm('pl01', 'good'))
+        self.add({'pl01/good': dict(task(), draft_sha256='abc')})
+        self.assertEqual(qi.candidates(self.root), ['pl01/good'])
+        qi.record_failures(self.root, [dict(target='pl01/good', status='rejected', error='re-score is not MATCH')])
+        self.assertEqual(qi.candidates(self.root), [])
+        self.src('pl01', self.asm('pl01', 'good') + '/* edited */\n')  # TU source changed
+        self.assertEqual(qi.candidates(self.root), ['pl01/good'])
+        con = sqlite3.connect(self.store / 'matching.db')
+        con.execute("UPDATE targets SET extra_json=json_set(extra_json,'$.draft_sha256','def') WHERE target='pl01/good'")
+        con.commit()
+        con.close()
+        qi.record_failures(self.root, [dict(target='pl01/good', status='rejected', error='x')])
+        self.assertEqual(qi.candidates(self.root), [])
+        qi.record_failures(self.root, [dict(target='pl01/good', status='integrated')])  # integrated rows are left alone
+
     def test_no_store_means_no_candidates(self):
         self.assertEqual(qi.candidates(self.root / 'nowhere'), [])
 

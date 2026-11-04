@@ -21,7 +21,7 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
 
-SQL = ("SELECT target FROM targets WHERE queued=1 AND status='submitted' AND parked_reason IS NULL "
+SQL = ("SELECT target, json_extract(extra_json,'$.draft_sha256'), integration_failed_json FROM targets WHERE queued=1 AND status='submitted' AND parked_reason IS NULL "
        "AND json_extract(extra_json,'$.result')='MATCH' ORDER BY target")
 OWNER = 'dashboard-integrate'
 
@@ -36,19 +36,46 @@ def candidates(root=ROOT):
         return []
     con = sqlite3.connect(f'file:{db}?mode=ro', uri=True, timeout=30)
     try:
-        found = [r[0] for r in con.execute(SQL)]
+        found = list(con.execute(SQL))
     finally:
         con.close()
     out = []
-    for target in found:
+    for target, draft_sha, failed in found:
         if not re.fullmatch(r'\w+/\w+', target):
             continue
         tu, fn = target.split('/')
         if LIB.match(tu) or tu in matching.SDK_TUS or matching.SDK_FN.match(fn) or re.match(r'_?sce', fn):
             continue
+        if failed:  # a draft integration already rejected is retried only once it or its TU source changes
+            try:
+                if json.loads(failed).get('key') == integration.fingerprint(root, target, draft_sha):
+                    continue
+            except ValueError:
+                pass
         if integration.unmatched(root, target):
             out.append(target)
     return out
+
+
+def record_failures(root, outs):
+    """Keep a refused draft out of the candidate count until it or its TU source changes."""
+    import match_ladder_integrate as integration
+    from datetime import datetime
+    db = Path(root) / 'try/matching/matching.db'
+    con = sqlite3.connect(db, timeout=30)
+    try:
+        for o in outs:
+            if o['status'] == 'integrated':
+                continue
+            row = con.execute("SELECT json_extract(extra_json,'$.draft_sha256') FROM targets WHERE target=?", (o['target'],)).fetchone()
+            if not row:
+                continue
+            failed = dict(reason=str(o.get('error') or o['status'])[:300], time=datetime.now().astimezone().isoformat(timespec='seconds'),
+                          key=integration.fingerprint(root, o['target'], row[0]))
+            con.execute('UPDATE targets SET integration_failed_json=? WHERE target=?', (json.dumps(failed), o['target']))
+        con.commit()
+    finally:
+        con.close()
 
 
 def integrate_queue(targets, owner=OWNER, row_owner=None):
@@ -58,6 +85,7 @@ def integrate_queue(targets, owner=OWNER, row_owner=None):
     args = SimpleNamespace(owner=owner, row_owner=row_owner, commit=True, backend='dashboard',
                            coauthor='match_daemon <noreply@anthropic.com>')
     daemon.flush_batch(args, outs)
+    record_failures(ROOT, outs)
     done = [o for o in outs if o['status'] == 'integrated']
     return dict(integrated=[o['target'] for o in done], commit=done[-1]['commit'] if done else None,
                 failed={o['target']: o.get('error') or o['status'] for o in outs if o['status'] != 'integrated'})

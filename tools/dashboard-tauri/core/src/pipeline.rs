@@ -202,19 +202,24 @@ pub fn queue_candidates(root: &std::path::Path, store: &Store) -> usize {
     }
     let Ok(con) = store.connect() else { return 0 };
     let Ok(mut st) = con.prepare(
-        "SELECT target FROM targets WHERE queued=1 AND status='submitted' AND parked_reason IS NULL \
+        "SELECT target, json_extract(extra_json,'$.draft_sha256'), integration_failed_json FROM targets WHERE queued=1 AND status='submitted' AND parked_reason IS NULL \
          AND json_extract(extra_json,'$.result')='MATCH' ORDER BY target",
     ) else {
         return 0;
     };
-    let found: Vec<String> = st.query_map([], |r| r.get::<_, String>(0)).map(|rows| rows.flatten().collect()).unwrap_or_default();
+    let found: Vec<(String, Option<String>, Option<String>)> =
+        st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).map(|rows| rows.flatten().collect()).unwrap_or_default();
     let (lib, sdk) = (crate::progress::lib_re(), sdk_fn_re());
     let sce = regex::Regex::new(r"^_?sce").unwrap();
     found
         .iter()
-        .filter(|t| {
+        .filter(|(t, sha, failed)| {
             let Some((tu, fn_)) = target_parts(t) else { return false };
-            !lib.is_match(tu) && !SDK_TUS.contains(&tu) && !sdk.is_match(fn_) && !sce.is_match(fn_) && unmatched(root, t)
+            // a draft integration already refused is retried only once it or its TU source changes
+            let refused = failed.as_deref().and_then(|f| serde_json::from_str::<Value>(f).ok()).map_or(false, |f| {
+                f.get("key").and_then(Value::as_str) == Some(fingerprint(root, t, &sha.as_ref().map_or(Value::Null, |s| json!(s))).as_str())
+            });
+            !refused && !lib.is_match(tu) && !SDK_TUS.contains(&tu) && !sdk.is_match(fn_) && !sce.is_match(fn_) && unmatched(root, t)
         })
         .count()
 }
