@@ -6,6 +6,7 @@
 - run_bounded: run a command in its own process group; on timeout SIGTERM, then SIGKILL, the whole group.
 """
 import os
+import xplat
 import re
 import signal
 import subprocess
@@ -159,14 +160,14 @@ def run_bounded(cmd, timeout, grace=3.0, **kw):
     kw.setdefault('stdout', subprocess.PIPE)
     kw.setdefault('stderr', subprocess.STDOUT)
     kw.setdefault('text', True)
-    p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, start_new_session=True, **kw)
+    p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, **xplat.group_kwargs(), **kw)
     try:
         out, _ = p.communicate(timeout=timeout)
         return p.returncode, out or '', False
     except subprocess.TimeoutExpired:
-        for sig, wait in ((signal.SIGTERM, grace), (signal.SIGKILL, grace)):
+        for sig, wait in ((signal.SIGTERM, grace), (xplat.SIGKILL, grace)):
             try:
-                os.killpg(p.pid, sig)
+                xplat.killpg(p.pid, sig)
             except ProcessLookupError:
                 break
             try:
@@ -175,7 +176,7 @@ def run_bounded(cmd, timeout, grace=3.0, **kw):
             except subprocess.TimeoutExpired:
                 continue
         try:
-            os.killpg(p.pid, signal.SIGKILL)  # stragglers that ignored SIGTERM after the leader exited
+            xplat.killpg(p.pid, xplat.SIGKILL)  # stragglers that ignored SIGTERM after the leader exited
         except ProcessLookupError:
             pass
         out, _ = p.communicate()

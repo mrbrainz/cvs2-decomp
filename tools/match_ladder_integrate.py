@@ -2,7 +2,7 @@
 """Transactional ladder candidate integration. Called by match_ladder.py, never pushes."""
 from contextlib import contextmanager
 from datetime import datetime
-import fcntl
+import xplat
 import hashlib
 import json
 import os
@@ -50,13 +50,7 @@ def active_runs(root):
     import match_db
     for r in match_db.runs_list(Path(root) / 'try/matching', purpose='ladder', status='running', limit=500):  # R146
         pid = r.get('pid')
-        if type(pid) is int and pid > 0:
-            try:
-                os.kill(pid, 0)
-            except ProcessLookupError:
-                continue
-            except PermissionError:
-                pass
+        if xplat.pid_alive(pid):
             running.append('runs:' + r['run_id'])
     base = Path(root) / 'try/runs'
     paths = set(base.glob('*/run.json')) | set(base.glob('*/operations/*/run.json'))
@@ -66,13 +60,9 @@ def active_runs(root):
             pid = data.get('pid')
             if data.get('purpose') != 'ladder' or data.get('status') != 'running' or type(pid) is not int or pid <= 0:
                 continue
-            try:
-                os.kill(pid, 0)
-            except ProcessLookupError:
+            if not xplat.pid_alive(pid):
                 continue
-            except PermissionError:
-                pass  # process exists but cannot be signalled: still a reader
-            running.append(str(path.relative_to(root)))
+            running.append(xplat.posix(path.relative_to(root)))
         except (OSError, ValueError, TypeError):
             continue
     return running
@@ -252,7 +242,7 @@ def locks(root):
     folder.mkdir(parents=True, exist_ok=True)
     with (folder / 'pipeline.lock').open('a+') as lock:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            xplat.lock(lock, block=False)
         except BlockingIOError:
             raise ValueError('A local Qwen run is active.') from None
         with matching.Queue(root / 'try/matching').integration():

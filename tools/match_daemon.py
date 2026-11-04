@@ -17,6 +17,7 @@ restored on failure) -> git commit src/TU.c only -> matching.py finish. integrat
 only ever writes the target TU, so headers and other files cannot change.
 """
 import argparse
+import xplat
 from contextvars import ContextVar, copy_context
 import threading
 import uuid
@@ -827,7 +828,7 @@ def repair_best(target, draft, score, seconds=30, max_variants=12, budget=None, 
             try:
                 with (run / 'logs' / 'repair.log').open('w') as log:
                     proc = subprocess.Popen(cmd, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
-                                            start_new_session=True, env=scratch_runs.environment())
+                                            env=scratch_runs.environment(), **xplat.group_kwargs())
                     try:
                         while proc.poll() is None:
                             remaining = allowed - (time.monotonic()-started)
@@ -842,7 +843,7 @@ def repair_best(target, draft, score, seconds=30, max_variants=12, budget=None, 
                         # Kill the child's group even if its parent exited unexpectedly;
                         # compiler grandchildren must not survive a timeout/error.
                         try:
-                            os.killpg(proc.pid, signal.SIGKILL)
+                            xplat.killpg(proc.pid, xplat.SIGKILL)
                         except ProcessLookupError:
                             pass
                         proc.wait()

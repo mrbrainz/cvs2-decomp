@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Content-addressed contexts; serialize mutable m2c sidecars, never link outputs."""
 from contextlib import contextmanager
-import fcntl
+import xplat
 import hashlib
 import json
 import os
@@ -47,7 +47,7 @@ def context(cache_root,context_file,tool,flags,reference_file=None):
     folder=cache_root/identity; folder.mkdir(parents=True,exist_ok=True)
     if folder.is_symlink() or (folder/'cache.lock').is_symlink(): raise ValueError('symlink cache entry')
     with (folder/'cache.lock').open('a+') as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX)
+        xplat.lock(lock)
         header=folder/'ctx.h'
         if header.is_symlink() or (folder/'ctx.h.m2c').is_symlink(): raise ValueError('symlink cache payload')
         if header.exists():

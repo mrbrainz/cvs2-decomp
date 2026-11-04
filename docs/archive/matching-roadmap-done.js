@@ -2696,5 +2696,27 @@
   "description": "Implement the native Rust write and execution handlers in tools/dashboard-tauri/: (1) unified pipeline runner (/api/pipeline/plan, /api/pipeline/start, /api/pipeline/stop, /api/pipeline/integrate, /api/pipeline/seed) that enforces row-ownership and spend-confirmation checks in Rust, holds an OS file lock across runs/restarts, and spawns/stops bounded matching child process groups cross-platform (POSIX process groups on macOS/Linux, Job Objects / CREATE_NEW_PROCESS_GROUP on Windows); and (2) native Rust backlog board writer (/api/backlog, /api/backlog/sync, /api/backlog/publish) enforcing SHA-256 base hashes, schema validation, archive sync, and path-limited git commit + push.",
   "done_when": "cargo test covers pipeline plan/start/stop/integrate/seed, spend-confirmation and ownership guards, cross-platform child process cleanup, and lossless backlog save/sync/publish parity with tools/backlog.mjs.",
   "note": "2026-11-04: Native Rust run control and backlog writer in tools/dashboard-tauri/core (control.rs, backlog.rs). /api/pipeline/plan|start|stop|integrate|seed enforce token, spend confirmation, Matching-row ownership, pipeline.lock (inherited by the daemon) and process groups in Rust; target selection stays in tools/ via helpers/control_helper.py; /api/backlog, /sync, /publish are byte-identical to backlog.mjs. Not ported: legacy /api/local-run/* and /api/ladder/* aliases (page unused), legacy try/runs manifest scan, Windows Job Objects (taskkill /T, UNVERIFIED). Tests: core/tests/control.rs (13)."
+ },
+ {
+  "id": "R150",
+  "order": 135,
+  "phase": "P10",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R145"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/matching.py",
+   "tools/match_db.py",
+   "tools/match_daemon.py",
+   "tools/match_ladder.py",
+   "tools/scratch_runs.py"
+  ],
+  "title": "Cross-platform Windows and Linux compatibility for Python matching CLI tools",
+  "description": "Remove POSIX-only hard dependencies across tools/matching.py, tools/match_db.py, tools/match_daemon.py, tools/match_ladder.py, tools/match_ladder_integrate.py, and tools/scratch_runs.py so CLI matching commands invoked by the Tauri desktop app or terminal users work on Windows and Linux as well as macOS: replace unconditional top-level `import fcntl` with a cross-platform lock helper (fcntl.flock on POSIX, msvcrt.locking on Windows, while SQLite WAL handles DB locking natively), wrap os.killpg / start_new_session with Windows process-group equivalents, and normalize repo-relative path separators.",
+  "done_when": "No matching CLI module unconditionally imports fcntl or calls POSIX-only signal/process APIs without a Windows fallback; unit tests verify cross-platform lock, path, and process-group helpers.",
+  "note": "2026-11-04: tools/xplat.py (lock with POSIX flock / Windows msvcrt, group_kwargs, killpg, pid_alive that never signals, SIGKILL alias, posix paths) replaces direct fcntl, os.killpg, os.kill(pid,0) and start_new_session in matching, match_daemon, match_ladder_integrate, scratch_runs, match_worker, automatch, permute, match_supervisor, mwcc_guard, match_results, scratch_gc, scratch_context_cache (match_db and match_ladder had none). tools/test_xplat.py (12; AST guard against new POSIX-only calls). Windows branches UNVERIFIED (no Windows host). The Python dashboard (match_dashboard*.py) still uses them; the Rust dashboard replaces it."
  }
 ];

@@ -1,6 +1,6 @@
 """Locked append and atomic replacement for the shared automatch result register."""
 from contextlib import contextmanager
-import fcntl
+import xplat
 import os
 from pathlib import Path
 import tempfile
@@ -43,7 +43,7 @@ def _db_rewrite(transform):
 def results_lock(path):
     # Stable inode: never replace/unlink this lock along with the data file.
     with Path(str(path) + '.lock').open('a') as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        xplat.lock(lock)
         yield
 
 

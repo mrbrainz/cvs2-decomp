@@ -3,6 +3,7 @@
 See docs/parallel-matching.md. No apply, learning, TU mutation or ninja entry point.
 """
 import argparse
+import xplat
 import json
 import os
 from pathlib import Path
@@ -59,11 +60,11 @@ def main():
 
         def bounded_sh(cmd, **kw):
             with subprocess.Popen(cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                  text=True, stdin=subprocess.DEVNULL, start_new_session=True, **kw) as proc:
+                                  text=True, stdin=subprocess.DEVNULL, **xplat.group_kwargs(), **kw) as proc:
                 try:
                     out, err = proc.communicate(timeout=120)
                 except subprocess.TimeoutExpired:
-                    os.killpg(proc.pid, signal.SIGKILL)
+                    xplat.killpg(proc.pid, xplat.SIGKILL)
                     proc.communicate()
                     raise RuntimeError('scratch subprocess timed out')
                 return subprocess.CompletedProcess(cmd, proc.returncode, out, err)

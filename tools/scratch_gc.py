@@ -2,7 +2,7 @@
 """Preview-first scratch collection. Apply only a plan explicitly approved by the user."""
 import argparse
 import hashlib
-import fcntl
+import xplat
 import json
 import os
 import re
@@ -146,7 +146,7 @@ def apply(plan,approved_id,audit_path=None):
             entry=safe_path(root,row['cache_entry'])
             lockpath=safe_path(root,str(Path(row['cache_entry'])/'cache.lock'))
             with lockpath.open('a+') as lock:
-                fcntl.flock(lock,fcntl.LOCK_EX | fcntl.LOCK_NB)
+                xplat.lock(lock, block=False)
                 remove()
         else: remove()
         audit.append(dict(path=row['path'],allocated_bytes=row['allocated_bytes']))

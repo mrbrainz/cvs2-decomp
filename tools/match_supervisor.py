@@ -11,6 +11,7 @@ output, dirty matching inputs, repeated errors, a STOP file, --rounds, the
 --duration/--until deadline, or --usage-stop via --usage-cmd.
 """
 import argparse
+import xplat
 from datetime import datetime, timedelta
 import json
 import os
@@ -360,7 +361,7 @@ class Supervisor:
         log = (scratch / 'worker.log').open('w')
         try:
             proc = subprocess.Popen(cmd, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
-                                    start_new_session=True)
+                                    **xplat.group_kwargs())
         except OSError:
             log.close()
             raise
@@ -388,11 +389,11 @@ class Supervisor:
                 if rc is None and time.monotonic() - w['start'] > w['limit']:
                     self.log(f'timeout: stopping own process group {w["proc"].pid} ({w["target"]})')
                     try:
-                        os.killpg(w['proc'].pid, signal.SIGTERM)
+                        xplat.killpg(w['proc'].pid, signal.SIGTERM)
                         w['proc'].wait(30)
                     except subprocess.TimeoutExpired:
                         try:
-                            os.killpg(w['proc'].pid, signal.SIGKILL)
+                            xplat.killpg(w['proc'].pid, xplat.SIGKILL)
                         except ProcessLookupError:  # group exited between SIGTERM and SIGKILL
                             pass
                         w['proc'].wait()

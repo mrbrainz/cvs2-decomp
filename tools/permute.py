@@ -5,6 +5,7 @@ Builds a unique try/runs/<run>/targets/<fn>/ directory (base.c = draft preproces
 assembled, compile.sh = tools/permute/compile.sh, settings.toml), then runs the permuter with a
 wall-clock limit. Best candidates land in that directory's output-*/. Kills its own process group at exit."""
 import argparse, glob, os, re, shlex, signal, subprocess, sys, tempfile, time
+import xplat
 import scratch_runs
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # deps (asm/, .venv, toolchains, permuter clone) are gitignored: use the main checkout's
@@ -49,15 +50,15 @@ with scratch_runs.scope('permuter', repo=MAIN) as run:
         sys.exit(0)
     cmd = [os.path.join(MAIN, ".venv/bin/python"), os.path.join(MAIN, "tools/decomp-permuter/permuter.py"), d, "-j", str(a.j), "--best-only",
            "--no-context-output", "--quiet"] + shlex.split(a.extra)
-    p = subprocess.Popen(cmd, cwd=d, stdin=subprocess.DEVNULL, start_new_session=True, env=run_env)
+    p = subprocess.Popen(cmd, cwd=d, stdin=subprocess.DEVNULL, env=run_env, **xplat.group_kwargs())
     timed_out = False
     try:
         p.wait(timeout=a.time)
     except subprocess.TimeoutExpired:
         timed_out = True
     finally:  # kill only our own process group (permuter + its wibo children); never pkill wibo
-        for sig in (signal.SIGINT, signal.SIGKILL):
-            try: os.killpg(p.pid, sig)
+        for sig in (signal.SIGINT, xplat.SIGKILL):
+            try: xplat.killpg(p.pid, sig)
             except (ProcessLookupError, PermissionError): break
             time.sleep(3)
     if not timed_out and p.returncode:

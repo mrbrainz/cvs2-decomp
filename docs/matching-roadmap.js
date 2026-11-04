@@ -223,27 +223,6 @@
     "done_when": "Every one of the 21 either compiles and has a measured diff (or matched and was integrated through the gates), or is parked with its error recorded. Error-class counts written to the note. No game INCLUDE_ASM increase; ninja ends byte-identical and coverage --check passes."
    },
    {
-    "id": "R150",
-    "order": 135,
-    "phase": "P10",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "R145"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/matching.py",
-     "tools/match_db.py",
-     "tools/match_daemon.py",
-     "tools/match_ladder.py",
-     "tools/scratch_runs.py"
-    ],
-    "title": "Cross-platform Windows and Linux compatibility for Python matching CLI tools",
-    "description": "Remove POSIX-only hard dependencies across tools/matching.py, tools/match_db.py, tools/match_daemon.py, tools/match_ladder.py, tools/match_ladder_integrate.py, and tools/scratch_runs.py so CLI matching commands invoked by the Tauri desktop app or terminal users work on Windows and Linux as well as macOS: replace unconditional top-level `import fcntl` with a cross-platform lock helper (fcntl.flock on POSIX, msvcrt.locking on Windows, while SQLite WAL handles DB locking natively), wrap os.killpg / start_new_session with Windows process-group equivalents, and normalize repo-relative path separators.",
-    "done_when": "No matching CLI module unconditionally imports fcntl or calls POSIX-only signal/process APIs without a Windows fallback; unit tests verify cross-platform lock, path, and process-group helpers."
-   },
-   {
     "id": "R151",
     "order": 136,
     "phase": "P10",
@@ -346,6 +325,7 @@
    "R147",
    "R148",
    "R149",
+   "R150",
    "R16",
    "R17",
    "R18",

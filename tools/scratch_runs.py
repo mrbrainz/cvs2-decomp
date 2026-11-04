@@ -4,7 +4,7 @@ import argparse
 import contextvars
 from contextlib import contextmanager
 from datetime import datetime, timezone
-import fcntl
+import xplat
 import hashlib
 import json
 import os
@@ -109,7 +109,7 @@ def locked(run):
     if (run / 'run.lock').is_symlink():
         raise ValueError('lock must not be a symlink')
     with (run / 'run.lock').open('a+') as f:
-        fcntl.flock(f, fcntl.LOCK_EX)
+        xplat.lock(f)
         data = read(run)
         yield data
         data['updated'] = now()

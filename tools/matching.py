@@ -5,7 +5,7 @@ import argparse
 from contextlib import contextmanager
 import contextvars
 from datetime import datetime, timezone
-import fcntl
+import xplat
 import hashlib
 import json
 import os
@@ -108,9 +108,8 @@ class Queue:
     @contextmanager
     def integration(self, shared=False):
         with (self.path / 'integration.lock').open('a+') as lock:
-            mode = fcntl.LOCK_SH if shared else fcntl.LOCK_EX
             try:
-                fcntl.flock(lock, mode | fcntl.LOCK_NB)
+                xplat.lock(lock, shared=shared, block=False)
             except BlockingIOError:
                 raise ValueError('integration/context lock busy; continue other work and retry later')
             yield

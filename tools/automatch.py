@@ -15,6 +15,7 @@ regenerates include/plw.h (gen_struct asserts every offset) and retries once.
 top of the TU, runs `ninja`, and reverts the TU if the build is not byte-identical.
 Everything under try/ is scratch (gitignored)."""
 import argparse, json, os, re, shlex, signal, subprocess, sys, time
+import xplat
 from match_results import record_result, read_lines as read_register
 import scratch_runs
 from automatch_variants import candidates as variant_candidates
@@ -98,13 +99,13 @@ def sh(cmd, timeout=600):
     """Run a shell command; on timeout kill its whole process group (wibo/MWCC children
     included) and return a failed result, so a hang reads as a compile/build failure."""
     p = subprocess.Popen(cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                         stdin=subprocess.DEVNULL, start_new_session=True)
+                         stdin=subprocess.DEVNULL, **xplat.group_kwargs())
     try:
         out, err = p.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
-        os.killpg(p.pid, signal.SIGKILL)
+        xplat.killpg(p.pid, xplat.SIGKILL)
         out, err = p.communicate()
-        return subprocess.CompletedProcess(cmd, -signal.SIGKILL, out, err + f"\ntimeout after {timeout}s")
+        return subprocess.CompletedProcess(cmd, -xplat.SIGKILL, out, err + f"\ntimeout after {timeout}s")
     return subprocess.CompletedProcess(cmd, p.returncode, out, err)
 
 
