@@ -223,26 +223,6 @@
     "done_when": "Every one of the 21 either compiles and has a measured diff (or matched and was integrated through the gates), or is parked with its error recorded. Error-class counts written to the note. No game INCLUDE_ASM increase; ninja ends byte-identical and coverage --check passes."
    },
    {
-    "id": "R151",
-    "order": 136,
-    "phase": "P10",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "R149",
-     "R150"
-    ],
-    "row": "Live dashboard",
-    "read": [
-     "Matching Dashboard.command",
-     "docs/matching-dashboard.md",
-     "docs/matching-dashboard.html"
-    ],
-    "title": "Tauri desktop app packaging, single-instance lifecycle, and macOS/Windows/Linux build workflow",
-    "description": "Configure tauri-plugin-single-instance (reopening focuses the existing checkout window), window state persistence, app icons, and CLI flags (--project-json FILE for zero-Python standalone Contract 1.0 projects, --allow-local-run for CVS2 checkout runs) in tools/dashboard-tauri/. Update Matching Dashboard.command to launch the built macOS .app bundle when available (falling back to python3 tools/match_dashboard.py), add a GitHub Actions workflow (.github/workflows/dashboard-tauri.yml on workflow_dispatch and release tags) building macOS (.app/.dmg), Windows (.exe/.msi), and Linux (.AppImage/.deb) bundles, and update docs/matching-dashboard.md.",
-    "done_when": "Local macOS `cargo tauri build` produces a working Matching Dashboard.app verified on both the live CVS2 checkout and the standalone R47 project fixture without a Terminal window; CI workflow and docs/matching-dashboard.md pass validation."
-   },
-   {
     "id": "R152",
     "order": 137,
     "phase": "P10",
@@ -326,6 +306,7 @@
    "R148",
    "R149",
    "R150",
+   "R151",
    "R16",
    "R17",
    "R18",

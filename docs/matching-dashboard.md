@@ -1078,3 +1078,36 @@ sections of this guide describe the same controls under their old names; where t
 - The Runs tab keeps the session telemetry and the **Local Qwen results** history.
 
 The page calls only `/api/pipeline/*`; the `/api/ladder/*` and `/api/local-run/*` aliases remain for old scripts.
+
+## Native app (R148–R151)
+
+`tools/dashboard-tauri/` builds the same dashboard as a desktop app (Tauri v2, Rust backend, no Python needed to browse). It serves the
+unmodified `docs/matching-dashboard.html` and `docs/backlogs.html` (Backlog board button / `/backlog/`) from an in-process `cvs2://` origin.
+
+**Build (macOS, once):**
+
+```sh
+cargo install tauri-cli --locked --version "^2"
+cd tools/dashboard-tauri/app
+cargo tauri icon icon-source.svg      # icons/ is generated, not committed
+cargo tauri build --bundles app
+```
+
+This produces `tools/dashboard-tauri/target/release/bundle/macos/CVS2 Matching Dashboard.app`. **Matching Dashboard.command** opens it when it
+exists (no dashboard Terminal window to keep open) and otherwise falls back to `python3 tools/match_dashboard.py`. `--stop`, `--status`,
+`--snapshot`, `--contract`, `--open-browser` and `--port` always use the Python dashboard; `CVS2_DASHBOARD_PYTHON=1` forces it.
+
+**Flags** (the app, the `cvs2-dashboard` binary and the `.command` pass them on): `--root DIR` (checkout; default: the checkout above the
+app or the working directory), `--project-json FILE` (a standalone Contract 1.0 project such as the R47 fixture: no checkout and no Python,
+the page is embedded in the binary), `--allow-local-run` (enable Run / Integrate / Seed; the `.command` adds it), `--local-row-owner NAME`.
+
+**Behaviour:** one window per user session — launching again focuses the running window (it keeps its first `--root` / `--project-json`;
+quit it to switch); size and position are remembered (window-state plugin). Run control and the Backlog board's *Commit & push* work like the
+Python dashboard (tokens, spend confirmation, row ownership, `try/matching/pipeline.lock`); they need `python3`, `node` and `git` on `PATH`
+and a CVS2 checkout. A standalone `--project-json` window is read-only.
+
+**CI:** `.github/workflows/dashboard-tauri.yml` (manual *Run workflow*, or a pushed tag `dashboard-v*`) builds macOS `.app`/`.dmg`,
+Windows `.msi`/NSIS `.exe` and Linux `.AppImage`/`.deb` and uploads them as workflow artifacts. UNVERIFIED until the first run: Windows and
+Linux bundles (no such host here). Unsigned builds: macOS Gatekeeper asks for right-click > Open once.
+
+See `tools/dashboard-tauri/README.md` for routes, parity tests and known differences from the Python server.

@@ -1,0 +1,53 @@
+# Builds the native CVS2 matching dashboard (tools/dashboard-tauri, R151) for macOS, Windows and Linux.
+# Manual: Actions > "Dashboard app" > Run workflow. Release: push a tag named dashboard-v*.
+# The app needs no disc data; run control additionally needs python3 and a checkout at run time.
+name: Dashboard app
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['dashboard-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            bundles: app,dmg
+          - os: windows-latest
+            bundles: nsis,msi
+          - os: ubuntu-22.04
+            bundles: appimage,deb
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tools/dashboard-tauri
+      - name: Linux system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - name: Tauri CLI
+        run: cargo install tauri-cli --locked --version "^2"
+      - name: Test the backend
+        working-directory: tools/dashboard-tauri
+        run: cargo test -p cvs2-dashboard-core --test control
+      - name: App icons (generated from icon-source.svg; icons/ is not committed)
+        working-directory: tools/dashboard-tauri/app
+        run: cargo tauri icon icon-source.svg
+      - name: Build bundles
+        working-directory: tools/dashboard-tauri/app
+        run: cargo tauri build --bundles ${{ matrix.bundles }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-${{ matrix.os }}
+          if-no-files-found: error
+          path: tools/dashboard-tauri/target/release/bundle/**

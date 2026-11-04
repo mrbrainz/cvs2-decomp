@@ -127,11 +127,12 @@ pub fn handle_request(mode: &Mode, method: &str, target: &str, content_type: Opt
     }
 }
 
+/// The dashboard page shipped inside the binary: a standalone `--project-json` project has no checkout around it.
+const EMBEDDED_PAGE: &[u8] = include_bytes!("../../../../docs/matching-dashboard.html");
+
 fn page(root: &Path) -> Response {
-    match std::fs::read(root.join("docs/matching-dashboard.html")) {
-        Ok(body) => Response { status: 200, content_type: "text/html; charset=utf-8", body, script_src: "'unsafe-inline'", location: None },
-        Err(_) => Response::empty(404),
-    }
+    let body = std::fs::read(root.join("docs/matching-dashboard.html")).unwrap_or_else(|_| EMBEDDED_PAGE.to_vec());
+    Response { status: 200, content_type: "text/html; charset=utf-8", body, script_src: "'unsafe-inline'", location: None }
 }
 
 fn get_json(adapter: &JsonAdapter, root: &Path, path: &str, q: &BTreeMap<String, String>) -> Response {

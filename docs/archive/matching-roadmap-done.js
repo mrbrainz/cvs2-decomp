@@ -2718,5 +2718,26 @@
   "description": "Remove POSIX-only hard dependencies across tools/matching.py, tools/match_db.py, tools/match_daemon.py, tools/match_ladder.py, tools/match_ladder_integrate.py, and tools/scratch_runs.py so CLI matching commands invoked by the Tauri desktop app or terminal users work on Windows and Linux as well as macOS: replace unconditional top-level `import fcntl` with a cross-platform lock helper (fcntl.flock on POSIX, msvcrt.locking on Windows, while SQLite WAL handles DB locking natively), wrap os.killpg / start_new_session with Windows process-group equivalents, and normalize repo-relative path separators.",
   "done_when": "No matching CLI module unconditionally imports fcntl or calls POSIX-only signal/process APIs without a Windows fallback; unit tests verify cross-platform lock, path, and process-group helpers.",
   "note": "2026-11-04: tools/xplat.py (lock with POSIX flock / Windows msvcrt, group_kwargs, killpg, pid_alive that never signals, SIGKILL alias, posix paths) replaces direct fcntl, os.killpg, os.kill(pid,0) and start_new_session in matching, match_daemon, match_ladder_integrate, scratch_runs, match_worker, automatch, permute, match_supervisor, mwcc_guard, match_results, scratch_gc, scratch_context_cache (match_db and match_ladder had none). tools/test_xplat.py (12; AST guard against new POSIX-only calls). Windows branches UNVERIFIED (no Windows host). The Python dashboard (match_dashboard*.py) still uses them; the Rust dashboard replaces it."
+ },
+ {
+  "id": "R151",
+  "order": 136,
+  "phase": "P10",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "R149",
+   "R150"
+  ],
+  "row": "Live dashboard",
+  "read": [
+   "Matching Dashboard.command",
+   "docs/matching-dashboard.md",
+   "docs/matching-dashboard.html"
+  ],
+  "title": "Tauri desktop app packaging, single-instance lifecycle, and macOS/Windows/Linux build workflow",
+  "description": "Configure tauri-plugin-single-instance (reopening focuses the existing checkout window), window state persistence, app icons, and CLI flags (--project-json FILE for zero-Python standalone Contract 1.0 projects, --allow-local-run for CVS2 checkout runs) in tools/dashboard-tauri/. Update Matching Dashboard.command to launch the built macOS .app bundle when available (falling back to python3 tools/match_dashboard.py), add a GitHub Actions workflow (.github/workflows/dashboard-tauri.yml on workflow_dispatch and release tags) building macOS (.app/.dmg), Windows (.exe/.msi), and Linux (.AppImage/.deb) bundles, and update docs/matching-dashboard.md.",
+  "done_when": "Local macOS `cargo tauri build` produces a working Matching Dashboard.app verified on both the live CVS2 checkout and the standalone R47 project fixture without a Terminal window; CI workflow and docs/matching-dashboard.md pass validation.",
+  "note": "2026-11-04: cargo tauri build --bundles app makes 'CVS2 Matching Dashboard.app' (16.7 MiB); tauri-plugin-single-instance (relaunch via the .command keeps one process, verified) and window-state (UNVERIFIED: save on quit not exercised); flags --root, --project-json, --allow-local-run, --local-row-owner; exe-relative checkout discovery (works from cwd /); dashboard page embedded for standalone projects. Verified in the built app: live checkout (pipeline/status, board, 200 rows) and the R47 second-project fixture (contract 1.0, 6 panels, title 'Lantern Shrine'). Matching Dashboard.command launches the .app when present. .github/workflows/dashboard-tauri.yml (workflow_dispatch + dashboard-v* tags; macOS app/dmg, Windows nsis/msi, Linux appimage/deb) parses; its Windows/Linux jobs are UNVERIFIED until first run. icons/ is gitignored and generated from app/icon-source.svg. docs/matching-dashboard.md 'Native app' section."
  }
 ];

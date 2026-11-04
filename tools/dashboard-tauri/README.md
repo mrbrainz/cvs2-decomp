@@ -39,6 +39,12 @@ environment variable); `--local-row-owner NAME` / `CVS2_LOCAL_ROW_OWNER` is the 
 Reads `try/matching/matching.db` (SQLite `mode=ro`, WAL), `build/SLUS_202.46.elf`,
 `config/cvs2.yaml`, `src/*.c`, `docs/hand-matches.json`, `config/symbol_addrs.txt`, `git log`.
 
+## Packaging (R151)
+
+`cd app && cargo tauri icon icon-source.svg && cargo tauri build --bundles app` (needs `cargo install tauri-cli`). One window per session
+(single-instance plugin), window size remembered (window-state). Flags: `--root`, `--project-json`, `--allow-local-run`, `--local-row-owner`.
+CI: `.github/workflows/dashboard-tauri.yml`. Details: docs/matching-dashboard.md, "Native app".
+
 ## Parity tests
 
 `core/tests/parity.rs` runs `golden.py` (Python reference with a frozen clock) and diffs field by field
