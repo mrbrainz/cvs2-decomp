@@ -325,6 +325,21 @@ class LocalRunTest(unittest.TestCase):
                 self.assertEqual(adapter.ladder_round(round_, 8), (400, dict(error=RANK_EXHAUSTED), 0))
             self.assertFalse(hasattr(adapter, 'local_run_seed'))
 
+    def test_grid_gate_follows_ladder_integration_rejection(self):
+        """A diff-0 draft that integration rejected (ladder record) is Needs hand-fix in the grid, not Ready to integrate."""
+        import match_db
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            store = root / 'try/matching'
+            con = match_db.connect(match_db.db_path(store))
+            match_db.add(con, ['pl00/ok', 'pl00/bad'])
+            con.close()
+            rec = lambda **kw: dict(best='x.c', best_score=0, sent=[], gate=None, tiers={'t1': {'score': 0}}, **kw)
+            match_db.ladder_save(store, {'pl00/ok': dict(rec(), target='pl00/ok'),
+                                         'pl00/bad': dict(rec(integration_failed=dict(key='k', reason='Does not compile')), target='pl00/bad')})
+            rows = {r['target']: r for r in cvs2.Cvs2Adapter(root).pipeline_targets({'status': ['all']})['rows']}
+            self.assertEqual((rows['pl00/ok']['gate'], rows['pl00/bad']['gate']), ('ready', 'rejected'))
+
     def test_ladder_retry_set_picks_tried_misses_without_codex(self):
         """Retry with Codex: closest first, within the gate, still asm, never sent to Codex;
         never a free pass and never offered to local Qwen."""

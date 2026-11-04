@@ -1256,7 +1256,8 @@ class Cvs2Adapter:
             if stage and cells.get(stage) is None:
                 continue
             best = r['best_diff']
-            gate = ('integrated' if r['status'] == 'integrated' else 'rejected' if r['integration_failed_json']
+            ladder_rejected = bool(rec and isinstance(rec.get('integration_failed'), dict))  # same source as the Needs hand-fix list
+            gate = ('integrated' if r['status'] == 'integrated' else 'rejected' if r['integration_failed_json'] or ladder_rejected
                     else 'ready' if best == 0 else 'waiting')
             live = rec.get('current') if rec and isinstance(rec.get('current'), str) else None
             rows.append(dict(target=r['target'], status=r['status'], owner=r['owner'], best=best, cells=cells, notes=notes, current=live,

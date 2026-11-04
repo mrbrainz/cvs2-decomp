@@ -346,7 +346,9 @@ pub fn pipeline_targets(store: &Store, query: &BTreeMap<String, String>, now: Da
         let st = r["status"].as_str().unwrap_or("");
         let gate = if st == "integrated" {
             "integrated"
-        } else if r["integration_failed_json"].as_str().map_or(false, |s| !s.is_empty()) {
+        } else if r["integration_failed_json"].as_str().map_or(false, |s| !s.is_empty())
+            || ladder.get(target).map_or(false, |rec| rec.get("integration_failed").map_or(false, Value::is_object))
+        {
             "rejected"
         } else if best.as_f64() == Some(0.0) {
             "ready"
