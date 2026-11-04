@@ -210,7 +210,39 @@ INCLUDE_ASM("asm/nonmatchings/gr", gr_move0003);
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_col_set3);
 
-INCLUDE_ASM("asm/nonmatchings/gr", gr_col_set33);
+void gr_col_set33_init2();
+extern s8 gr_panel_num;
+extern s8 gr_data_ptr;
+f32 flSin(f32);
+extern u8 ReplayInfo[];
+extern s8 gr_data_ix;
+void gr_col_set33(PLW *wk);
+void gr_col_set33(PLW *wk) {
+#pragma divbyzerocheck on
+    u8 temp_a2;
+    s8 idx;
+
+    temp_a2 = wk->unk_021;
+    idx = (temp_a2 + gr_data_ptr) % gr_panel_num;
+    if (ReplayInfo[9 + idx * 0x14] != 0) {
+        if (temp_a2 == gr_data_ix) {
+            if (M2C_FIELD(wk, s16 *, 0x1E) != 0) {
+                gr_col_set33_init(wk);
+            }
+            wk->timer += 1;
+            if (wk->timer > 0x1E) {
+                wk->timer = 0;
+            } else {
+                M2C_FIELD(wk, f32 *, 0x60) = flSin(3.1415927f * (6.0f * (f32)wk->timer) / 180.0f);
+            }
+        } else {
+            gr_col_set33_init2(wk);
+        }
+    } else {
+        gr_col_set33_init2(wk);
+    }
+}
+#pragma divbyzerocheck off
 
 void gr_col_set33_init(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x1C) = 0;
@@ -221,7 +253,6 @@ void gr_col_set33_init(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x6C) = 0x3F800000;
 }
 
-void gr_col_set33_init2();
 void gr_col_set33_init2(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x1C) = 0;
     M2C_FIELD(arg0, s16 *, 0x1E) = 1;

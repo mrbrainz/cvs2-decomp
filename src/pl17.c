@@ -1321,7 +1321,33 @@ void pl17_sp96(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_sp97);
+void pl17_sp97(PLW *wk);
+void pl17_sp97(PLW *wk) {
+#pragma divbyzerocheck on
+    s16 t1;
+    s32 temp_v1;
+
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        catch_dm_calc(wk, wk->unk_142 + 0x39);
+        ef_phit_sup_set(wk, -0x2B, 0);
+    }
+    pl_rate_add_x(wk);
+    t1 = wk->timer - 1;
+    wk->timer = t1;
+    if (t1 <= 0) {
+        wk->step += 1;
+        wk->timer = 5;
+        if (wk->dir != 0) {
+            temp_v1 = -(wk->vel_x / wk->timer);
+        } else {
+            temp_v1 = wk->vel_x / wk->timer;
+        }
+        wk->acc_x = temp_v1;
+    }
+}
+#pragma divbyzerocheck off
 
 void pl17_sp98();
 void pl17_sp98(PLW *wk) {
