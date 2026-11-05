@@ -11701,6 +11701,111 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl17_spa4@0x00213B10",
+   "function": "pl17_spa4",
+   "address": "0x00213B10",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl17.c",
+   "note": "explicit return; probe (try/cl/probe.py)",
+   "evidence": [
+    "src/pl17.c",
+    "try/cl/probe.py"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl26_sp71@0x00245DC0",
+   "function": "pl26_sp71",
+   "address": "0x00245DC0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl26.c",
+   "note": "explicit return; probe (try/cl/probe.py)",
+   "evidence": [
+    "src/pl26.c",
+    "try/cl/probe.py"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl26_sp74@0x00246020",
+   "function": "pl26_sp74",
+   "address": "0x00246020",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl26.c",
+   "note": "explicit return; probe (try/cl/probe.py)",
+   "evidence": [
+    "src/pl26.c",
+    "try/cl/probe.py"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl2a_sp42@0x00251D80",
+   "function": "pl2a_sp42",
+   "address": "0x00251D80",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl2a.c",
+   "note": "explicit return; probe (try/cl/probe.py)",
+   "evidence": [
+    "src/pl2a.c",
+    "try/cl/probe.py"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl07_K_nage1@0x001DA230",
+   "function": "pl07_K_nage1",
+   "address": "0x001DA230",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl07.c",
+   "note": "explicit return; probe (try/cl/probe.py)",
+   "evidence": [
+    "src/pl07.c",
+    "try/cl/probe.py"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

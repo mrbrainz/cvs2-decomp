@@ -1244,7 +1244,44 @@ void pl26_sp70(PLW *wk) {
     pl_char_set(wk, 2, 0x29);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl26", pl26_sp71);
+void pl26_sp71(PLW *wk) {
+    s16 temp_v1;
+    s16 temp_v1_2;
+
+    pl_char_move(wk);
+    if (wk->frm_03 == 1) {
+        wk->frm_03 = 0x77;
+        pshl26_set(wk, 4);
+        wk->timer = 0x32;
+        wk->unk_1A3[1] = 1;
+        pl_spcom_ef2(wk, 4, 0x6E);
+    }
+    if ((u8) wk->unk_1A3[1] == 1) {
+        temp_v1 = wk->timer - 1;
+        wk->timer = temp_v1;
+        if ((s16) temp_v1 == 0) {
+            wk->unk_1A3[1] = 0;
+        }
+    } else if (wk->unk_549 == 0) {
+        if ((((s8) wk->frm_flags < 0) && !(wk->lever & 0x700)) || (temp_v1_2 = wk->wait_timer - 1, wk->wait_timer = temp_v1_2, ((s16) temp_v1_2 == 0))) {
+            wk->step += 1;
+            if (wk->unk_142 != 2) {
+                pl_char_set(wk, 2, 0x26);
+                return;
+            }
+            pl_char_set(wk, 2, 0x2B);
+        }
+    } else if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        if (wk->unk_142 != 2) {
+            pl_char_set(wk, 2, 0x26);
+            return;
+        }
+        pl_char_set(wk, 2, 0x2B);
+        return;
+    }
+}
+
 
 void pl26_sp72();
 void pl26_sp72(PLW *wk) {
@@ -1276,7 +1313,44 @@ void pl26_sp73(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl26", pl26_sp74);
+void pl26_sp74(PLW *wk) {
+    s16 temp_v1;
+    s16 temp_v1_2;
+
+    pl_char_move(wk);
+    if (wk->frm_03 == 1) {
+        wk->frm_03 = 0x77;
+        pshl26_set(wk, 4);
+        wk->timer = 0x32;
+        wk->unk_1A3[1] = 1;
+        pl_spcom_ef2(wk, -4, 0x6E);
+    }
+    if ((u8) wk->unk_1A3[1] == 1) {
+        temp_v1 = wk->timer - 1;
+        wk->timer = temp_v1;
+        if ((s16) temp_v1 == 0) {
+            wk->unk_1A3[1] = 0;
+        }
+    } else if (wk->unk_549 == 0) {
+        if ((((s8) wk->frm_flags < 0) && !(wk->lever & 0x700)) || (temp_v1_2 = wk->wait_timer - 1, wk->wait_timer = temp_v1_2, ((s16) temp_v1_2 == 0))) {
+            wk->step += 1;
+            if (wk->unk_142 != 2) {
+                pl_char_set(wk, 2, 0x1E);
+                return;
+            }
+            pl_char_set(wk, 2, 0x22);
+        }
+    } else if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        if (wk->unk_142 != 2) {
+            pl_char_set(wk, 2, 0x1E);
+            return;
+        }
+        pl_char_set(wk, 2, 0x22);
+        return;
+    }
+}
+
 
 void pl26_sp75();
 void pl26_sp75(PLW *wk) {

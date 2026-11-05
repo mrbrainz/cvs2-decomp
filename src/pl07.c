@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pl07_K_nage1(PLW *wk);
 void pl07_sp15();
 extern void (*pl07_sp0_tbl__339[])();
 void pl07_sp0();
@@ -1466,7 +1467,43 @@ void pl07_K_nage0(PLW *wk) {
     pl07_K_nage1(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl07", pl07_K_nage1);
+void pl07_K_nage1(PLW *wk) {
+    PLW *temp_s0;
+    s16 temp_v0;
+
+    temp_s0 = wk->opp;
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        temp_v0 = wk->timer;
+        if (temp_v0 == 0) {
+            wk->timer = temp_v0 + 1;
+            ef_phit_set(wk, -0x30, 0x48);
+            if ((catch_dm_calc3(wk, 0x5B) == 1) || (temp_s0->unk_144 <= 0)) {
+                wk->step += 1;
+                pl_char_set(wk, 2, 1);
+                return;
+            }
+            goto block_8;
+        }
+        ef_phit_set(wk, -0x30, 0x48);
+        if ((catch_dm_calc3(wk, 0x5C) == 1) || (temp_s0->unk_144 <= 0)) {
+            wk->step += 1;
+            pl_char_set(wk, 2, 1);
+            return;
+        }
+block_8:
+        goto block_9;
+    }
+block_9:
+    pl_furi_check(wk);
+    if ((wk->timer != 0) && (pl_nige_check(wk, temp_s0) == 1)) {
+        wk->step += 1;
+        pl_char_set(wk, 2, 1);
+        return;
+    }
+}
+
 
 M2C_UNK ef_phit_set(PLW *, M2C_UNK, M2C_UNK);
 void pl07_K_nage2();

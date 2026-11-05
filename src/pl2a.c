@@ -907,7 +907,37 @@ void pl2a_sp40(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_sp41);
 
-INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_sp42);
+void pl2a_sp42(PLW *wk) {
+    s16 temp_v0;
+
+    temp_v0 = wk->timer;
+    if (temp_v0 != 0) {
+        wk->timer = temp_v0 - 1;
+    }
+    if (wk->frm_03 == 0) {
+        pl_rate_add_x(wk);
+    }
+    pl_char_move(wk);
+    if (wk->unk_549 == 0) {
+        if (((wk->lever2 & 0xF) != 4) && (wk->timer == 0)) {
+            wk->step += 1;
+            wk->acc_x = -0x6000;
+            if (wk->dir == 0) {
+                wk->acc_x = -wk->acc_x;
+            }
+            pl_char_set(wk, 2, 5);
+        }
+    } else if (wk->timer == 0) {
+        wk->step += 1;
+        wk->acc_x = -0x6000;
+        if (wk->dir == 0) {
+            wk->acc_x = -wk->acc_x;
+        }
+        pl_char_set(wk, 2, 5);
+        return;
+    }
+}
+
 
 void pl2a_sp43();
 void pl2a_sp43(PLW *wk) {

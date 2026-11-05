@@ -593,3 +593,8 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | AR_free_palette_all | 0x143A50 | matched | work++, i++ order; i before work decl |
 | read00 | 0x1854E0 | matched | sibling of read06 |
 | pshl28_03_mov | 0x2B7460 | matched | explicit trailing return; after last statement |
+| pl17_spa4 | 0x00213B10 | matched | explicit return; probe (try/cl/probe.py) |
+| pl26_sp71 | 0x00245DC0 | matched | explicit return; probe (try/cl/probe.py) |
+| pl26_sp74 | 0x00246020 | matched | explicit return; probe (try/cl/probe.py) |
+| pl2a_sp42 | 0x00251D80 | matched | explicit return; probe (try/cl/probe.py) |
+| pl07_K_nage1 | 0x001DA230 | matched | explicit return; probe (try/cl/probe.py) |

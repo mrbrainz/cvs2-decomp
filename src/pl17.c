@@ -1560,7 +1560,23 @@ void pl17_spa3(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl17", pl17_spa4);
+void pl17_spa4(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        catch_out(wk, 0x5E);
+    }
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        wk->timer = 0;
+        wk->timer2 = 0x64;
+        wk->unk_020 = 0;
+        pl_char_set(wk, 2, 0x38);
+        CpSnd_pl_vo_Req(wk, 0x27);
+        return;
+    }
+}
+
 
 void pl17_spa5();
 void pl17_spa5(PLW *wk) {
