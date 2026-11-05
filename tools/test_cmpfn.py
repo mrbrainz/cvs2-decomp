@@ -7,12 +7,26 @@ import sys
 import tempfile
 import unittest
 
-from match_normalize import norm, compare_instructions
+from match_normalize import norm, compare_instructions, reconcile_large_relocations
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
 class Normalization(unittest.TestCase):
+    def test_paired_large_relocation_and_rejections(self):
+        asm = [' /* x */ lui $v0, %hi(work + 0x175c0)',
+               ' /* x */ addiu $v0, $v0, %lo(work + 0x175c0)']
+        obj = [' 0: lui v0,0x1', ' 0: R_MIPS_HI16 work',
+               ' 4: addiu v0,v0,30144', ' 4: R_MIPS_LO16 work']
+        target = ['lui v0', 'addiu v0,v0,95680']
+        candidate = ['lui v0', 'addiu v0,v0,30144']
+        self.assertEqual(reconcile_large_relocations(asm, obj, target, candidate), candidate)
+        for bad in ([' 0: lui v0,0x2', *obj[1:]],
+                    [*obj[:3], ' 4: R_MIPS_LO16 other'],
+                    obj[:1] + obj[2:]):
+            self.assertEqual(reconcile_large_relocations(asm, bad, target, candidate), target)
+        self.assertEqual(reconcile_large_relocations(asm, obj, target, ['lui v0', 'addiu v1,v0,30144']), target)
+
     def test_aliases_and_equivalent_encodings(self):
         pairs = [
             (('sll', '$zero, $zero, 0'), ('nop', '')),

@@ -4,7 +4,7 @@ targets, nop/b/bnez aliases). Usage:
   tools/cmpfn.py asm/nonmatchings/<tu>/<fn>.s <dir>/<fn>.c "-c -O3,p" [-v]
 Runs MWCC with stdin=/dev/null (wibo blocks on an inherited tty stdin)."""
 import shlex
-from match_normalize import norm, compare_instructions
+from match_normalize import norm, compare_instructions, reconcile_large_relocations
 import re, subprocess, sys
 tgt, src, flags = sys.argv[1], sys.argv[2], sys.argv[3]
 import os, tempfile
@@ -48,7 +48,8 @@ for l in d.splitlines():
         ops = re.sub(r"\(([a-z0-9]+)\)", r"(\1)", m.group(2)).split("<")[0].strip()
         b.append(norm(m.group(1), ops))
 try:
-    diff = compare_instructions(a, b, flags)
+    dr = subprocess.run(["mipsel-linux-gnu-objdump", "-dr", "-z", "--no-show-raw-insn", "-M", "no-aliases", f"--disassemble={fn}", o], capture_output=True, text=True, check=True).stdout
+    diff = compare_instructions(reconcile_large_relocations(open(tgt).read().splitlines(), dr.splitlines(), a, b), b, flags)
 except ValueError as exc:
     sys.exit(str(exc))
 print(f"{flags}: {'MATCH' if not diff else str(sum(1 for x in diff if x[:1] in '+-')-2)+' diff lines'}")

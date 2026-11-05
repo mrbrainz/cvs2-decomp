@@ -30,6 +30,55 @@ def norm(m, ops):
 REGS = {"zero","at","v0","v1","a0","a1","a2","a3","t0","t1","t2","t3","t4","t5","t6","t7","s0","s1","s2","s3","s4","s5","s6","s7","t8","t9","gp","sp","fp","ra","s8"}
 
 
+def reconcile_large_relocations(target_lines, objdump_lines, target, candidate):
+    """Reconcile a proven HI16/LO16 addend pair; leave ambiguous cases unchanged.
+
+    Splat prints the full addend in %lo, while an unlinked MIPS object holds
+    its upper and signed lower halves in the two relocated instructions.
+    This is only a provisional comparison: the linked ELF remains the gate.
+    """
+    asm = []
+    for line in target_lines:
+        m = re.match(r'\s*/\*.*?\*/\s+(\S+)\s*(.*)', line)
+        if m:
+            asm.append((m.group(1), m.group(2)))
+    obj = []
+    for line in objdump_lines:
+        m = re.match(r'\s*([0-9a-f]+):\s+(\S+)\s*(.*)', line)
+        if m and not m.group(2).startswith('R_MIPS_'):
+            obj.append([m.group(2), m.group(3).split('<')[0].strip(), None])
+        else:
+            m = re.match(r'\s*[0-9a-f]+:\s+R_MIPS_(HI16|LO16)\s+(\S+)', line)
+            if m and obj:
+                obj[-1][2] = (m.group(1), m.group(2))
+    if len(asm) != len(target) or len(obj) != len(candidate):
+        return target
+    common = min(len(asm), len(obj))
+    if any(x.strip() != 'nop' for x in target[common:]) or any(x.strip() != 'nop' for x in candidate[common:]):
+        return target
+    result = list(target)
+    for i, (op, operands) in enumerate(asm[:common]):
+        lo = re.fullmatch(r'\s*\$?(\w+)\s*,\s*\$?(\w+)\s*,\s*%lo\((\w+)\s*\+\s*(0x[\da-fA-F]+|\d+)\)\s*', operands)
+        if op != 'addiu' or not lo or obj[i][2] != ('LO16', lo.group(3)):
+            continue
+        addend = int(lo.group(4), 0)
+        if addend <= 0xffff:
+            continue
+        for j in range(i - 1, -1, -1):
+            hi = re.fullmatch(r'\s*\$?(\w+)\s*,\s*%hi\((\w+)\s*\+\s*(0x[\da-fA-F]+|\d+)\)\s*', asm[j][1])
+            if hi and asm[j][0] == 'lui' and hi.group(1) == lo.group(2):
+                if (j == i - 1 and hi.group(2) == lo.group(3) and int(hi.group(3), 0) == addend
+                        and obj[j][2] == ('HI16', lo.group(3))):
+                    h = re.fullmatch(r'\w+\s*,\s*(0x[\da-fA-F]+|\d+)', obj[j][1])
+                    l = re.fullmatch(r'\w+\s*,\s*\w+\s*,\s*(-?0x[\da-fA-F]+|-?\d+)', obj[i][1])
+                    if (h and l and target[i].rsplit(',', 1)[0] == candidate[i].rsplit(',', 1)[0]
+                            and int(h.group(1), 0) == ((addend + 0x8000) >> 16) & 0xffff
+                            and int(l.group(1), 0) & 0xffff == addend & 0xffff):
+                        result[i] = candidate[i]
+                break
+    return result
+
+
 def compare_instructions(target, candidate, label):
     """Return the existing unified diff, rejecting missing disassembly before padding trim."""
     if not target or not candidate:

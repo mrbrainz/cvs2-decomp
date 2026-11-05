@@ -4,7 +4,7 @@ Takes src/<TU>.c from git (HEAD, or --base), replaces INCLUDE_ASM(..., FN) with 
 (the integration splice), compiles with the ninja flags, and diffs FN only (cmpfn normalization).
 Catches IPA effects (MWCC keeps regs live across calls to TU functions) that cmpfn alone cannot."""
 import shlex
-from match_normalize import norm, compare_instructions
+from match_normalize import norm, compare_instructions, reconcile_large_relocations
 import re, subprocess, sys, os, tempfile
 WIBO = "wibo-macos" if sys.platform == "darwin" else "wibo-x86_64"  # as tools/mwcc.sh
 sys.argv, rest = sys.argv[:1], sys.argv[1:]
@@ -55,12 +55,12 @@ b = []
 for l in d.splitlines():
     m = re.match(r"\s+[0-9a-f]+:\s+(\S+)\s*(.*)", l)
     if m: b.append(norm(m.group(1), re.sub(r"\(([a-z0-9]+)\)", r"(\1)", m.group(2)).split("<")[0].strip()))
+dr = subprocess.run(["mipsel-linux-gnu-objdump", "-dr", "-z", "--no-show-raw-insn", "-M", "no-aliases", f"--disassemble={fn}", o], capture_output=True, text=True, check=True).stdout
 try:
-    diff = compare_instructions(a, b, "tu")
+    diff = compare_instructions(reconcile_large_relocations(open(tgt).read().splitlines(), dr.splitlines(), a, b), b, "tu")
 except ValueError as exc:
     sys.exit(str(exc))
 import lui_check
-dr = subprocess.run(["mipsel-linux-gnu-objdump", "-dr", "-z", "--no-show-raw-insn", "-M", "no-aliases", f"--disassemble={fn}", o], capture_output=True, text=True, check=True).stdout
 lt, lc = lui_check.mismatches(open(tgt).read().splitlines(), dr.splitlines())
 print(f"{tu}/{fn}: {'MATCH' if not diff else str(sum(1 for x in diff if x[:1] in '+-')-2)+' diff lines'}")
 if lt or lc: print("LUI MISMATCH: target-only " + ",".join(f"0x{x:04X}" for x in lt) + " draft-only " + ",".join(f"0x{x:04X}" for x in lc))
