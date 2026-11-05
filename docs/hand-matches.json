@@ -11101,6 +11101,126 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "dm03_tbl_set@0x00166850",
+   "function": "dm03_tbl_set",
+   "address": "0x00166850",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "dm03",
+   "note": "Local float aggregate copies and declaration repair.",
+   "evidence": [
+    "dm03"
+   ],
+   "date": null,
+   "commit": "084a3a72",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "efct08_mask_move@0x0017B9C0",
+   "function": "efct08_mask_move",
+   "address": "0x0017B9C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct08",
+   "note": "Local float aggregate copies and declaration repair.",
+   "evidence": [
+    "efct08"
+   ],
+   "date": null,
+   "commit": "084a3a72",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "efct0b_move2@0x0017D2D0",
+   "function": "efct0b_move2",
+   "address": "0x0017D2D0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct0b",
+   "note": "Local float aggregate copies and declaration repair.",
+   "evidence": [
+    "efct0b"
+   ],
+   "date": null,
+   "commit": "084a3a72",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "efct18_move@0x00182490",
+   "function": "efct18_move",
+   "address": "0x00182490",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct18",
+   "note": "Local float aggregate copies and declaration repair.",
+   "evidence": [
+    "efct18"
+   ],
+   "date": null,
+   "commit": "084a3a72",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls28_move@0x0028ABF0",
+   "function": "pls28_move",
+   "address": "0x0028ABF0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct_28A5B0",
+   "note": "Local float aggregate copies and declaration repair.",
+   "evidence": [
+    "efct_28A5B0"
+   ],
+   "date": null,
+   "commit": "084a3a72",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls04_move@0x00275FF0",
+   "function": "pls04_move",
+   "address": "0x00275FF0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls04",
+   "note": "Local float aggregate copies and declaration repair.",
+   "evidence": [
+    "pls04"
+   ],
+   "date": null,
+   "commit": "084a3a72",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

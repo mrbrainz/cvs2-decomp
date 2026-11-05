@@ -563,3 +563,9 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | free14_int | 0x001819C0 | matched | Local float aggregate copy restores instruction order. |
 | ty00_m00_00283440 | 0x00283440 | matched | Local float aggregate copy restores instruction order. |
 | pl20_eff_main | 0x00285020 | matched | Local float aggregate copy restores instruction order. |
+| dm03_tbl_set | 0x00166850 | matched | Local float aggregate copies and declaration repair. |
+| efct08_mask_move | 0x0017B9C0 | matched | Local float aggregate copies and declaration repair. |
+| efct0b_move2 | 0x0017D2D0 | matched | Local float aggregate copies and declaration repair. |
+| efct18_move | 0x00182490 | matched | Local float aggregate copies and declaration repair. |
+| pls28_move | 0x0028ABF0 | matched | Local float aggregate copies and declaration repair. |
+| pls04_move | 0x00275FF0 | matched | Local float aggregate copies and declaration repair. |
