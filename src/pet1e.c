@@ -346,7 +346,30 @@ void pet1e_mv0b(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv0b_00);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv0b_01);
+void mv0b_01(PLW *wk, void *arg1);
+void mv0b_01(PLW *wk, void *arg1) {
+    s16 temp_a0;
+    u8 timer;
+
+    if (pet1e_hit_stop_ck(wk) != 0) {
+        return;
+    }
+
+    ef_char_move(wk);
+    timer = *((u8 *)wk + 0x8F);
+    if (timer != 0) {
+        *(u8 *)((u32)wk + 0x8F) = timer - 1;
+        return;
+    }
+
+    pl_rate_add(wk);
+    temp_a0 = *(s16 *)((u8 *)arg1 + 0x20E);
+    if (temp_a0 >= *(s16 *)((u8 *)wk + 0x42)) {
+        *(s16 *)((u32)wk + 0x42) = temp_a0;
+        *(s32 *)((u8 *)wk + 0x14) = 0;
+        action_set(wk, 2);
+    }
+}
 
 extern void (*pet1e_mv0c_jmp__445[])();
 void pet1e_mv0c();

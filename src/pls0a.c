@@ -90,7 +90,23 @@ block_6:;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls0a", type01_move_00277630);
+typedef struct {
+    float x;
+    float y;
+    float z;
+} Type01Position;
+extern void (*pls0a_jmp_tbl__78[])();
+void type01_move_00277630(PLW *wk);
+void type01_move_00277630(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->owner;
+    wk->unk_024 = temp_a1->unk_024;
+    wk->unk_08B = temp_a1->unk_08B + 1;
+    *(Type01Position *)((char *)wk + 0x48) =
+        *(Type01Position *)((char *)temp_a1 + 0x48);
+    pls0a_jmp_tbl__78[wk->unk_004](wk, temp_a1);
+}
 
 void type01_mov_002777F0();
 s32 fptosi(f32);

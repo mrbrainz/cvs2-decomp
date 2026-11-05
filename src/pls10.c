@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pls10_prio_set(PLW *wk);
 typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
 void pls10_ers();
@@ -769,4 +770,22 @@ INCLUDE_ASM("asm/nonmatchings/pls10", pls10_fr_1_pos_set);
 
 INCLUDE_ASM("asm/nonmatchings/pls10", pls10_fr_5_pos_set);
 
-INCLUDE_ASM("asm/nonmatchings/pls10", pls10_prio_set);
+void pls10_prio_set(PLW *wk) {
+    PLW *temp_a2;
+    u8 temp_a1;
+
+    temp_a1 = *((u8 *)wk + 0x8F);
+    temp_a2 = wk->owner;
+    switch (temp_a1) {
+    case 0:
+        wk->unk_024 = temp_a2->unk_024;
+        wk->unk_08B = temp_a2->unk_08B - 1;
+        break;
+    case 1:
+        wk->unk_024 = temp_a2->unk_024;
+        wk->unk_08B = temp_a2->unk_08B + 1;
+        break;
+    case 2:
+        break;
+    }
+}

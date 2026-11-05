@@ -1,5 +1,6 @@
 #include "common.h"
 #include "plw.h"
+#include "m2c.h"
 
 INCLUDE_ASM("asm/nonmatchings/lf", _lf_bind);
 
@@ -19,7 +20,18 @@ INCLUDE_ASM("asm/nonmatchings/lf", sceSifSearchModuleByAddress);
 
 INCLUDE_ASM("asm/nonmatchings/lf", sceSifLoadModuleBuffer);
 
-INCLUDE_ASM("asm/nonmatchings/lf", sceSifLoadStartModuleBuffer);
+M2C_UNK _sceSifLoadModuleBuffer();
+asm void sceSifLoadStartModuleBuffer(void);
+asm void sceSifLoadStartModuleBuffer(void) {
+    addiu sp, sp, -0x10
+    sd ra, 0x0(sp)
+    jal _sceSifLoadModuleBuffer
+    nop
+    ld ra, 0x0(sp)
+    jr ra
+    addiu sp, sp, 0x10
+    nop
+}
 
 INCLUDE_ASM("asm/nonmatchings/lf", _sceSifLoadModule);
 

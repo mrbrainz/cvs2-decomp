@@ -64,9 +64,29 @@ asm void SVM_ExecSvrMain(void) {
     nop
 }
 
-INCLUDE_ASM("asm/nonmatchings/svm", SVM_ExecSvrMwIdle);
+asm void SVM_ExecSvrMwIdle(void);
+asm void SVM_ExecSvrMwIdle(void) {
+    addiu sp, sp, -0x10
+    sd ra, 0x0(sp)
+    jal SVM_ExecSvrFunc
+    addiu a0, zero, 0x5
+    ld ra, 0x0(sp)
+    jr ra
+    addiu sp, sp, 0x10
+    nop
+}
 
-INCLUDE_ASM("asm/nonmatchings/svm", SVM_ExecSvrUsrIdle);
+asm void SVM_ExecSvrUsrIdle(void);
+asm void SVM_ExecSvrUsrIdle(void) {
+    addiu sp, sp, -0x10
+    sd ra, 0x0(sp)
+    jal SVM_ExecSvrFunc
+    addiu a0, zero, 0x6
+    ld ra, 0x0(sp)
+    jr ra
+    addiu sp, sp, 0x10
+    nop
+}
 
 INCLUDE_ASM("asm/nonmatchings/svm", SVM_GetExecCount);
 

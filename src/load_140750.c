@@ -157,7 +157,12 @@ s32 load_nml_sprite(s32 arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_plface_set);
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", load_modface_set);
+void load_modface_set(s32 arg0, s32 arg1);
+void load_modface_set(s32 arg0, s32 arg1) {
+    s32 *temp_v1 = (s32 *)RAM_FREE_WORK_START + 0x8D800;
+
+    Meltw((s32)temp_v1 + temp_v1[arg1], arg0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_selface_set);
 
