@@ -1,4 +1,5 @@
 #include "common.h"
+#include "plw.h"
 
 INCLUDE_ASM("asm/nonmatchings/api", api_Rstrconv);
 
@@ -34,7 +35,11 @@ INCLUDE_ASM("asm/nonmatchings/api", api_nextbunsetu);
 
 INCLUDE_ASM("asm/nonmatchings/api", api_khhenkan);
 
-INCLUDE_ASM("asm/nonmatchings/api", api_none);
+s32 api_none(void);
+s32 api_none(void)
+{
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/api", first_kouho);
 

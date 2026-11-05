@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+s32 button1_check(void *arg0, void *arg1, void *arg2);
 s32 rapid_check(void *arg0, void *arg1, void *arg2);
 s32 command_check(void *arg0, void *arg1, void *arg2);
 extern u8 rapid_p_tbl[];
@@ -1108,7 +1109,25 @@ void button0_ck_move(void *arg0, void *arg1, s32 arg2) {
     btn_ck_ok_ck(arg1, temp_a2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cmd", button1_check);
+extern void (*button1_check_tbl__1193[2])();
+s32 button1_check(void *arg0, void *arg1, void *arg2) {
+    struct { s8 mode; s8 pad[4]; u8 count; } *cmd = arg1;
+    u8 temp_a0;
+    u8 temp_v0;
+
+    if (M2C_FIELD(arg0, s8 *, 0x254) != 0) {
+        pl_com_clr(arg1);
+    }
+    temp_a0 = cmd->count;
+    if ((temp_a0 != 0) && (M2C_FIELD(arg0, s8 *, 6) != 0xD)) {
+        temp_v0 = temp_a0 - 1;
+        cmd->count = temp_v0;
+        if (temp_v0 & 0xFF) {
+            return 1;
+        }
+    }
+    return ((s32 (*)(void *, void *, void *))button1_check_tbl__1193[cmd->mode])(arg0, arg1, arg2);
+}
 
 void button1_ck_init();
 void button1_ck_init(void *arg0, void *arg1, s32 arg2) {

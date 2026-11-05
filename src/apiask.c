@@ -1,4 +1,5 @@
 #include "common.h"
+#include "plw.h"
 
 INCLUDE_ASM("asm/nonmatchings/apiask", unify_bsmem);
 
@@ -16,9 +17,28 @@ INCLUDE_ASM("asm/nonmatchings/apiask", is_kuten);
 
 INCLUDE_ASM("asm/nonmatchings/apiask", apiask_19_Henkan);
 
-INCLUDE_ASM("asm/nonmatchings/apiask", apiask_20_PrevKouho);
+extern void api_funcent(void *);
+void apiask_20_PrevKouho(s32 arg0, s32 arg1);
+void apiask_20_PrevKouho(s32 arg0, s32 arg1)
+{
+    s32 args[3];
 
-INCLUDE_ASM("asm/nonmatchings/apiask", apiask_21_NextKouho);
+    args[0] = 0x14;
+    args[1] = arg0;
+    args[2] = arg1;
+    api_funcent(args);
+}
+
+void apiask_21_NextKouho(void *arg0, void *arg1);
+void apiask_21_NextKouho(void *arg0, void *arg1)
+{
+    u32 api_args[3];
+
+    api_args[0] = 0x15;
+    api_args[1] = (u32)arg0;
+    api_args[2] = (u32)arg1;
+    api_funcent(api_args);
+}
 
 INCLUDE_ASM("asm/nonmatchings/apiask", apiask_24_AllKakutei);
 
@@ -38,7 +58,11 @@ INCLUDE_ASM("asm/nonmatchings/apiask", apiask_37_FirstHenkanToKata);
 
 INCLUDE_ASM("asm/nonmatchings/apiask", apiask_38_FirstHenkanToHira);
 
-INCLUDE_ASM("asm/nonmatchings/apiask", kwin_length);
+s32 kwin_length(void);
+s32 kwin_length(void)
+{
+    return 0x48;
+}
 
 INCLUDE_ASM("asm/nonmatchings/apiask", nwin_length);
 

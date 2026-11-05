@@ -1,4 +1,5 @@
 #include "common.h"
+#include "plw.h"
 
 INCLUDE_ASM("asm/nonmatchings/cvfscallusrerrfn", cvFsCallUsrErrFn);
 
@@ -22,7 +23,12 @@ INCLUDE_ASM("asm/nonmatchings/cvfscallusrerrfn", cvFsSetDefDev);
 
 INCLUDE_ASM("asm/nonmatchings/cvfscallusrerrfn", isExistDev);
 
-INCLUDE_ASM("asm/nonmatchings/cvfscallusrerrfn", cvFsGetDefDev);
+extern u8 D_0054FED0[];
+u8 *cvFsGetDefDev(void);
+u8 *cvFsGetDefDev(void)
+{
+    return D_0054FED0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/cvfscallusrerrfn", variousProc);
 
