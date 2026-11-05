@@ -57,8 +57,162 @@
   ],
   "activities": [
    {
-    "id": "P04",
+    "id": "P25",
     "order": 4,
+    "phase": "Q8",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/READINESS.md 232 (native 64-bit)"
+    ],
+    "title": "64-bit and portability audit of recomp runtime and shims",
+    "description": "Find host-width assumptions (long is 32-bit on Windows, 64-bit elsewhere; guest addresses stored in pointers), path separator and case-sensitivity assumptions, and POSIX-only calls in port/shims, port/game and the recomp runtime. Fix with fixed-width types and a small OS shim.",
+    "done_when": "Audit list closed; port builds with -Wconversion/-Wpointer-to-int-cast clean on Mac, Linux and Windows toolchains.",
+    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
+   },
+   {
+    "id": "P24",
+    "order": 5,
+    "phase": "Q8",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/Makefile",
+     "port/README.md"
+    ],
+    "title": "CMake/Meson build and CI on macOS, Windows, Linux",
+    "description": "Replace or wrap the Unix-only port/Makefile with a cross-platform build (clang-cl or MinGW first on Windows) and run the existing make -C port tests (smoke, spritetest, sndtest, setest, claytest, motiontest, parsetest, slicetest) in CI on all three OSes. Disc-derived inputs stay local; CI uses only tests that need no disc data or skips them.",
+    "done_when": "CI green on three OSes for every test that needs no disc data; disc-dependent tests documented as local-only.",
+    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
+   },
+   {
+    "id": "P23",
+    "order": 6,
+    "phase": "Q8",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Render/draw",
+    "read": [
+     "port/READINESS.md 3",
+     "port/FLIB.md Render state, Draw path"
+    ],
+    "title": "Renderer/platform HAL interface and desktop backend spike",
+    "description": "Define a narrow renderer interface over the ~35 flib draw entry points (flps0F00 sprites, flps0D00 quads, flExecuteClay, texture/CLUT upload, render target scale) that desktop and PSP backends both implement. Spike SDL3 GPU (Metal/Vulkan/D3D12) vs bgfx vs GL; OpenGL alone is capped at 4.1 and deprecated on macOS. Keep SDL for window, input and audio output. Render target scale is a parameter so 4K upscaling needs no later redesign.",
+    "done_when": "HAL header committed; one backend draws the title frame on macOS and one other OS; spike note records the chosen backend with evidence.",
+    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
+   },
+   {
+    "id": "P07",
+    "order": 7,
+    "phase": "Q4",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/READINESS.md 7.5"
+    ],
+    "title": "PS2 FPU rounding patch",
+    "description": "PS2 FPU rounds toward zero, no denormals/inf; PS2Recomp emits IEEE. Patch or wrap float ops. Must be bit-identical across macOS arm64, Linux x86-64 and Windows x86-64 (see P27).",
+    "done_when": "Known float cases (fog F, flTan/flPow) match PS2 bit-for-bit in a test."
+   },
+   {
+    "id": "P05",
+    "order": 8,
+    "phase": "Q3",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Static recomp + Audio",
+    "read": [
+     "port/READINESS.md 7.6 s79r (Tamsnd)"
+    ],
+    "title": "Sound in the recomp build",
+    "description": "Tamsnd sid 0 unbound in PS2Recomp. Implement HLE override for ps2Tamsnd* and game sound driver calls routing into host_snd. Keep the mixer core platform-neutral so desktop and PSP (P21) share it; only the output sink differs.",
+    "done_when": "Title/menu sound plays through host_snd."
+   },
+   {
+    "id": "P06",
+    "order": 10,
+    "phase": "Q3",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "P03"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/READINESS.md 7.6 (CVS2_PROBE_PAD)"
+    ],
+    "title": "Real controller input",
+    "description": "Replace the scripted CVS2_PROBE_PAD presses with host keyboard/gamepad via the existing pad shim. Use the SDL gamepad API so Windows/Mac/Linux share one mapping.",
+    "done_when": "Menus navigable by hand in the window."
+   },
+   {
+    "id": "P28",
+    "order": 11,
+    "phase": "Q8",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "P03"
+    ],
+    "row": "Data / Asset tools",
+    "read": [
+     "docs/assets.md",
+     "tools/afs.py"
+    ],
+    "title": "Survey CvS2 Pro patch: data vs code changes",
+    "description": "Apply the CvS2 Pro patch to a local copy of the user's disc, diff file by file against vanilla (AFS contents, ELF/overlay code) and classify each change as data (VFS overlay) or code (needs HLE override). Findings only; nothing byte-derived is committed.",
+    "done_when": "Classified change list with addresses and sizes; recommendation for which parts become a plugin.",
+    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
+   },
+   {
+    "id": "P26",
+    "order": 12,
+    "phase": "Q8",
+    "size": "L",
+    "status": "Backlog",
+    "depends": [
+     "P23"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/READINESS.md 7.4/7.5 (HLE overrides)"
+    ],
+    "title": "Plugin API, VFS overlay and render plugins (upscale, texture replace)",
+    "description": "Versioned C ABI plus plugin.toml manifest (name, API version, order, config, hooks). Hooks: frame begin/end, render target scale, tex_upload(hash)->replacement, file_open (VFS overlay ahead of the disc image), function override registration through the HLE override table, input. Manifest-only plugins (texture packs, data patches) are the default; native dylib/so/dll plugins optional (macOS codesign/library-validation). Resolution scale ships as the first built-in plugin. PSP tier supports data overlays only, no native plugins. Mods are distributed as deltas applied locally to the user's own disc; nothing disc-derived is committed.",
+    "done_when": "Built-in 2x/4x scale plugin and a texture-replacement manifest plugin load on all desktop OSes; VFS overlay replaces a file; override hook demonstrated on one function.",
+    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
+   },
+   {
+    "id": "P27",
+    "order": 13,
+    "phase": "Q8",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P07",
+     "P24"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "tools/pcsx2dbg.py",
+     "port/tests"
+    ],
+    "title": "Cross-host determinism test (frame/state hashes)",
+    "description": "Replay the same recorded input on macOS arm64, Linux x86-64 and Windows x86-64 and compare per-frame PLW/Sys state hashes (and frame hashes with the reference renderer). Fighting-game logic must match across hosts.",
+    "done_when": "Identical state hashes across the three OSes over a scripted boot-to-fight loop, run in CI where disc data is available locally.",
+    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
+   },
+   {
+    "id": "P04",
+    "order": 14,
     "phase": "Q2",
     "size": "M",
     "status": "Backlog",
@@ -74,55 +228,8 @@
     "done_when": "Per-screen diff report; mismatches listed with the responsible shim."
    },
    {
-    "id": "P05",
-    "order": 5,
-    "phase": "Q3",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Static recomp + Audio",
-    "read": [
-     "port/READINESS.md 7.6 s79r (Tamsnd)"
-    ],
-    "title": "Sound in the recomp build",
-    "description": "Tamsnd sid 0 unbound in PS2Recomp. Implement HLE override for ps2Tamsnd* and game sound driver calls routing into host_snd. Keep the mixer core platform-neutral so desktop and PSP (P21) share it; only the output sink differs.",
-    "done_when": "Title/menu sound plays through host_snd."
-   },
-   {
-    "id": "P06",
-    "order": 6,
-    "phase": "Q3",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "P03"
-    ],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/READINESS.md 7.6 (CVS2_PROBE_PAD)"
-    ],
-    "title": "Real controller input",
-    "description": "Replace the scripted CVS2_PROBE_PAD presses with host keyboard/gamepad via the existing pad shim. Use the SDL gamepad API so Windows/Mac/Linux share one mapping.",
-    "done_when": "Menus navigable by hand in the window."
-   },
-   {
-    "id": "P07",
-    "order": 7,
-    "phase": "Q4",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/READINESS.md 7.5"
-    ],
-    "title": "PS2 FPU rounding patch",
-    "description": "PS2 FPU rounds toward zero, no denormals/inf; PS2Recomp emits IEEE. Patch or wrap float ops. Must be bit-identical across macOS arm64, Linux x86-64 and Windows x86-64 (see P27).",
-    "done_when": "Known float cases (fog F, flTan/flPow) match PS2 bit-for-bit in a test."
-   },
-   {
     "id": "P08",
-    "order": 8,
+    "order": 15,
     "phase": "Q4",
     "size": "M",
     "status": "Backlog",
@@ -138,23 +245,23 @@
     "done_when": "Diff tool + first report at a fight frame."
    },
    {
-    "id": "P10",
-    "order": 10,
-    "phase": "Q5",
+    "id": "P11",
+    "order": 16,
+    "phase": "Q6",
     "size": "M",
     "status": "Backlog",
     "depends": [],
-    "row": "Port / Game slice / build",
+    "row": "Port / 3D",
     "read": [
-     "port/READINESS.md s53c, s54p, s55p"
+     "port/FLIB.md Port 3D s81c-s83c"
     ],
-    "title": "ef_ikari type00/01 bodies",
-    "description": "Weak host bodies for type00_move 0x2C54D0 / type01_move 0x2C56F0 so port_work_step runs spawned effects.",
-    "done_when": "Bodies with addresses + slice checks; make -C port slicetest passes."
+    "title": "Context-2 descriptor insertion order",
+    "description": "Dequeue 0x123CEC -> 0x123CF0 verified (s83c); insertion semantics UNVERIFIED. Fresh ordered trace with the pcsx2 MCP (watchpoints, no AX clicking).",
+    "done_when": "Insertion slot/value -> dequeue -> VIF1 start traced with addresses."
    },
    {
     "id": "P12",
-    "order": 11,
+    "order": 17,
     "phase": "Q6",
     "size": "M",
     "status": "Backlog",
@@ -170,23 +277,23 @@
     "done_when": "claytest case for a mixed scene matches a GS dump."
    },
    {
-    "id": "P11",
-    "order": 12,
-    "phase": "Q6",
+    "id": "P10",
+    "order": 18,
+    "phase": "Q5",
     "size": "M",
     "status": "Backlog",
     "depends": [],
-    "row": "Port / 3D",
+    "row": "Port / Game slice / build",
     "read": [
-     "port/FLIB.md Port 3D s81c-s83c"
+     "port/READINESS.md s53c, s54p, s55p"
     ],
-    "title": "Context-2 descriptor insertion order",
-    "description": "Dequeue 0x123CEC -> 0x123CF0 verified (s83c); insertion semantics UNVERIFIED. Fresh ordered trace with the pcsx2 MCP (watchpoints, no AX clicking).",
-    "done_when": "Insertion slot/value -> dequeue -> VIF1 start traced with addresses."
+    "title": "ef_ikari type00/01 bodies",
+    "description": "Weak host bodies for type00_move 0x2C54D0 / type01_move 0x2C56F0 so port_work_step runs spawned effects.",
+    "done_when": "Bodies with addresses + slice checks; make -C port slicetest passes."
    },
    {
     "id": "P13",
-    "order": 13,
+    "order": 19,
     "phase": "Q7",
     "size": "M",
     "status": "Backlog",
@@ -202,8 +309,46 @@
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
    },
    {
+    "id": "P17",
+    "order": 20,
+    "phase": "Q7",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P13"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/FLIB.md Pad decode",
+     "port/README.md host_pad/host_time"
+    ],
+    "title": "PSP: sceCtrl 6-button fighting layout and 60 Hz sceDisplay VBlank timing",
+    "description": "Feed tarpad_root / flpad_root from sceCtrlReadBufferPositive (D-pad, analog nub -> left stick, face buttons + L/R triggers, with configurable L/R or nub shortcuts for 6-button LP/MP/HP/LK/MK/HK since PSP lacks L2/R2). Implement sceGsSyncV, sceGsSyncVCallback (interrupt 0x1357C0), ADXM_WaitVsync and flMISCGet* using sceDisplayWaitVblankStart and sceRtc/sceKernelGetSystemTime.",
+    "done_when": "test_host_pad passes on PSP pad backend, 60 Hz frame pacing holds steady, and menus/char select are navigable in PPSSPP.",
+    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+   },
+   {
+    "id": "P16",
+    "order": 21,
+    "phase": "Q7",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P13"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/README.md host_file/host_mcglue",
+     "port/FLIB.md File, Memcard glue"
+    ],
+    "title": "PSP: sceIo AFS partition reader and sceUtilitySavedata memcard backend",
+    "description": "Back ADXF_Open/OpenAfs/ReadNw/Close/GetStat/GetFsizeSct/LoadPartitionNw and sceOpen/Lseek/Write/Close with PSP sceIo* over disc0:/PSP_GAME/USRDIR/ or ms0:/ AFS00..AFS03 archives (2048-byte sector reads). Map sceMc* and Ps2_card_work (ps2McInit/ps2McSync) to sceUtilitySavedata so save/load screens work natively on Memory Stick.",
+    "done_when": "AFS00..AFS03 loads and save/load round-trips pass test_host_io equivalents under PPSSPP and auto_load advances past memcard checks.",
+    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+   },
+   {
     "id": "P14",
-    "order": 14,
+    "order": 22,
     "phase": "Q7",
     "size": "M",
     "status": "Backlog",
@@ -222,7 +367,7 @@
    },
    {
     "id": "P15",
-    "order": 15,
+    "order": 23,
     "phase": "Q7",
     "size": "M",
     "status": "Backlog",
@@ -241,46 +386,28 @@
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
    },
    {
-    "id": "P16",
-    "order": 16,
+    "id": "P19",
+    "order": 24,
     "phase": "Q7",
-    "size": "M",
+    "size": "L",
     "status": "Backlog",
     "depends": [
-     "P13"
+     "P14",
+     "P23"
     ],
-    "row": "Port / Game slice / build",
+    "row": "Port / Render/draw",
     "read": [
-     "port/README.md host_file/host_mcglue",
-     "port/FLIB.md File, Memcard glue"
+     "port/FLIB.md Render state, Draw path",
+     "port/README.md host_tex"
     ],
-    "title": "PSP: sceIo AFS partition reader and sceUtilitySavedata memcard backend",
-    "description": "Back ADXF_Open/OpenAfs/ReadNw/Close/GetStat/GetFsizeSct/LoadPartitionNw and sceOpen/Lseek/Write/Close with PSP sceIo* over disc0:/PSP_GAME/USRDIR/ or ms0:/ AFS00..AFS03 archives (2048-byte sector reads). Map sceMc* and Ps2_card_work (ps2McInit/ps2McSync) to sceUtilitySavedata so save/load screens work natively on Memory Stick.",
-    "done_when": "AFS00..AFS03 loads and save/load round-trips pass test_host_io equivalents under PPSSPP and auto_load advances past memcard checks.",
-    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
-    "id": "P17",
-    "order": 17,
-    "phase": "Q7",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "P13"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/FLIB.md Pad decode",
-     "port/README.md host_pad/host_time"
-    ],
-    "title": "PSP: sceCtrl 6-button fighting layout and 60 Hz sceDisplay VBlank timing",
-    "description": "Feed tarpad_root / flpad_root from sceCtrlReadBufferPositive (D-pad, analog nub -> left stick, face buttons + L/R triggers, with configurable L/R or nub shortcuts for 6-button LP/MP/HP/LK/MK/HK since PSP lacks L2/R2). Implement sceGsSyncV, sceGsSyncVCallback (interrupt 0x1357C0), ADXM_WaitVsync and flMISCGet* using sceDisplayWaitVblankStart and sceRtc/sceKernelGetSystemTime.",
-    "done_when": "test_host_pad passes on PSP pad backend, 60 Hz frame pacing holds steady, and menus/char select are navigable in PPSSPP.",
+    "title": "PSP: Texture/CLUT handles, GE 8-bit/4-bit swizzle and 2 MB EDRAM cache",
+    "description": "Implement flCreateTextureFromMemory/TIM2_2/PIC_2/BMP_2, flReloadTexture, flLock/UnlockTexture, flLock/UnlockPalette and flUpdateSSPalette for PSP GU (GU_PSM_T4, GU_PSM_T8, GU_PSM_8888, sceGuClutLoad with CSM1 unswizzle and PS2 0x80->0xFF alpha scaling). Manage the 2 MB GE EDRAM budget (frame/depth buffers + LRU texture cache in EDRAM with GE-swizzled system RAM fallback and dcache writeback).",
+    "done_when": "Character sprite sheets, palette swaps (cpChangePaletteFromMemory / flUpdateSSPalette) and UI textures load and display without corruption or EDRAM thrashing.",
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
    },
    {
     "id": "P18",
-    "order": 18,
+    "order": 25,
     "phase": "Q7",
     "size": "L",
     "status": "Backlog",
@@ -301,28 +428,28 @@
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
    },
    {
-    "id": "P19",
-    "order": 19,
+    "id": "P21",
+    "order": 26,
     "phase": "Q7",
-    "size": "L",
+    "size": "M",
     "status": "Backlog",
     "depends": [
-     "P14",
-     "P23"
+     "P05",
+     "P16"
     ],
-    "row": "Port / Render/draw",
+    "row": "Port / Audio",
     "read": [
-     "port/FLIB.md Render state, Draw path",
-     "port/README.md host_tex"
+     "port/READINESS.md 1 (CRI ADX, sd*N)",
+     "port/README.md host_snd"
     ],
-    "title": "PSP: Texture/CLUT handles, GE 8-bit/4-bit swizzle and 2 MB EDRAM cache",
-    "description": "Implement flCreateTextureFromMemory/TIM2_2/PIC_2/BMP_2, flReloadTexture, flLock/UnlockTexture, flLock/UnlockPalette and flUpdateSSPalette for PSP GU (GU_PSM_T4, GU_PSM_T8, GU_PSM_8888, sceGuClutLoad with CSM1 unswizzle and PS2 0x80->0xFF alpha scaling). Manage the 2 MB GE EDRAM budget (frame/depth buffers + LRU texture cache in EDRAM with GE-swizzled system RAM fallback and dcache writeback).",
-    "done_when": "Character sprite sheets, palette swaps (cpChangePaletteFromMemory / flUpdateSSPalette) and UI textures load and display without corruption or EDRAM thrashing.",
+    "title": "PSP: sceAudio mixer for Tamsoft sd*N voice/SE packs and ADXT BGM streams",
+    "description": "Implement the 24 sd*N entry points (sdRequestN, sd*VoiceLoadN, sdStream*N, sdVolumeSet2N, sdPanSetN) and ADXT_* stream player on PSP using a dedicated audio thread feeding sceAudioOutputPannedBlocking. Decode PS2 SPU2 ADPCM (VAG) voice/SE banks and CRI ADX BGM streams from AFS archives.",
+    "done_when": "sndtest and setest pass on PSP audio backend; BGM streams, announcer calls and hit/voice SE play in sync during a match.",
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
    },
    {
     "id": "P20",
-    "order": 20,
+    "order": 27,
     "phase": "Q7",
     "size": "L",
     "status": "Backlog",
@@ -342,28 +469,8 @@
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
    },
    {
-    "id": "P21",
-    "order": 21,
-    "phase": "Q7",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P05",
-     "P16"
-    ],
-    "row": "Port / Audio",
-    "read": [
-     "port/READINESS.md 1 (CRI ADX, sd*N)",
-     "port/README.md host_snd"
-    ],
-    "title": "PSP: sceAudio mixer for Tamsoft sd*N voice/SE packs and ADXT BGM streams",
-    "description": "Implement the 24 sd*N entry points (sdRequestN, sd*VoiceLoadN, sdStream*N, sdVolumeSet2N, sdPanSetN) and ADXT_* stream player on PSP using a dedicated audio thread feeding sceAudioOutputPannedBlocking. Decode PS2 SPU2 ADPCM (VAG) voice/SE banks and CRI ADX BGM streams from AFS archives.",
-    "done_when": "sndtest and setest pass on PSP audio backend; BGM streams, announcer calls and hit/voice SE play in sync during a match.",
-    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
     "id": "P22",
-    "order": 22,
+    "order": 28,
     "phase": "Q7",
     "size": "M",
     "status": "Backlog",
@@ -382,113 +489,6 @@
     "description": "Run slicetest (10,312+ checks) and a scripted boot-to-fight loop in headless PPSSPP, comparing game state (PLW/Sys) and rendered frames against PS2/host references. Profile GU display list + CPU frame times on 3D stages with 6-groove effects and optimize hot paths to sustain 60 fps at 222/333 MHz.",
     "done_when": "slicetest passes 100% on Allegrex, PPSSPP automated boot-to-fight test completes with 0 state diffs vs PS2, and fights hold 60 fps.",
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
-    "id": "P23",
-    "order": 23,
-    "phase": "Q8",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Render/draw",
-    "read": [
-     "port/READINESS.md 3",
-     "port/FLIB.md Render state, Draw path"
-    ],
-    "title": "Renderer/platform HAL interface and desktop backend spike",
-    "description": "Define a narrow renderer interface over the ~35 flib draw entry points (flps0F00 sprites, flps0D00 quads, flExecuteClay, texture/CLUT upload, render target scale) that desktop and PSP backends both implement. Spike SDL3 GPU (Metal/Vulkan/D3D12) vs bgfx vs GL; OpenGL alone is capped at 4.1 and deprecated on macOS. Keep SDL for window, input and audio output. Render target scale is a parameter so 4K upscaling needs no later redesign.",
-    "done_when": "HAL header committed; one backend draws the title frame on macOS and one other OS; spike note records the chosen backend with evidence.",
-    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
-   },
-   {
-    "id": "P24",
-    "order": 24,
-    "phase": "Q8",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/Makefile",
-     "port/README.md"
-    ],
-    "title": "CMake/Meson build and CI on macOS, Windows, Linux",
-    "description": "Replace or wrap the Unix-only port/Makefile with a cross-platform build (clang-cl or MinGW first on Windows) and run the existing make -C port tests (smoke, spritetest, sndtest, setest, claytest, motiontest, parsetest, slicetest) in CI on all three OSes. Disc-derived inputs stay local; CI uses only tests that need no disc data or skips them.",
-    "done_when": "CI green on three OSes for every test that needs no disc data; disc-dependent tests documented as local-only.",
-    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
-   },
-   {
-    "id": "P25",
-    "order": 25,
-    "phase": "Q8",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/READINESS.md 232 (native 64-bit)"
-    ],
-    "title": "64-bit and portability audit of recomp runtime and shims",
-    "description": "Find host-width assumptions (long is 32-bit on Windows, 64-bit elsewhere; guest addresses stored in pointers), path separator and case-sensitivity assumptions, and POSIX-only calls in port/shims, port/game and the recomp runtime. Fix with fixed-width types and a small OS shim.",
-    "done_when": "Audit list closed; port builds with -Wconversion/-Wpointer-to-int-cast clean on Mac, Linux and Windows toolchains.",
-    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
-   },
-   {
-    "id": "P26",
-    "order": 26,
-    "phase": "Q8",
-    "size": "L",
-    "status": "Backlog",
-    "depends": [
-     "P23"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/READINESS.md 7.4/7.5 (HLE overrides)"
-    ],
-    "title": "Plugin API, VFS overlay and render plugins (upscale, texture replace)",
-    "description": "Versioned C ABI plus plugin.toml manifest (name, API version, order, config, hooks). Hooks: frame begin/end, render target scale, tex_upload(hash)->replacement, file_open (VFS overlay ahead of the disc image), function override registration through the HLE override table, input. Manifest-only plugins (texture packs, data patches) are the default; native dylib/so/dll plugins optional (macOS codesign/library-validation). Resolution scale ships as the first built-in plugin. PSP tier supports data overlays only, no native plugins. Mods are distributed as deltas applied locally to the user's own disc; nothing disc-derived is committed.",
-    "done_when": "Built-in 2x/4x scale plugin and a texture-replacement manifest plugin load on all desktop OSes; VFS overlay replaces a file; override hook demonstrated on one function.",
-    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
-   },
-   {
-    "id": "P27",
-    "order": 27,
-    "phase": "Q8",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P07",
-     "P24"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "tools/pcsx2dbg.py",
-     "port/tests"
-    ],
-    "title": "Cross-host determinism test (frame/state hashes)",
-    "description": "Replay the same recorded input on macOS arm64, Linux x86-64 and Windows x86-64 and compare per-frame PLW/Sys state hashes (and frame hashes with the reference renderer). Fighting-game logic must match across hosts.",
-    "done_when": "Identical state hashes across the three OSes over a scripted boot-to-fight loop, run in CI where disc data is available locally.",
-    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
-   },
-   {
-    "id": "P28",
-    "order": 28,
-    "phase": "Q8",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P03"
-    ],
-    "row": "Data / Asset tools",
-    "read": [
-     "docs/assets.md",
-     "tools/afs.py"
-    ],
-    "title": "Survey CvS2 Pro patch: data vs code changes",
-    "description": "Apply the CvS2 Pro patch to a local copy of the user's disc, diff file by file against vanilla (AFS contents, ELF/overlay code) and classify each change as data (VFS overlay) or code (needs HLE override). Findings only; nothing byte-derived is committed.",
-    "done_when": "Classified change list with addresses and sizes; recommendation for which parts become a plugin.",
-    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
    }
   ],
   "completed_ids": [
