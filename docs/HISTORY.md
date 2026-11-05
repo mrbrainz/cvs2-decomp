@@ -15,6 +15,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-05 (Match: three retained near misses; Codex): TU re-scored pet1e/pet1e_char_set2 (0x001B1290), pl25/pl25_sp12 (0x00241820), ex/exop_gc_sub (0x001A8820), each 2 diff lines. Tested 10 pet arithmetic/type variants (best 2; several compile errors), 6 pl branch/call variants (best 4 vs original 2), and 6 ex control-flow variants (best 9 vs original 2); no matches. Pet remains addu operand order; pl remains argument move in branch delay slot; ex remains unreachable constant loads. Scratch scripts try/near_feedback/variants*.py; no source changes or integrations. Before -> after 2,675 -> 2,675 game INCLUDE_ASM; isolated tucmp only, no build. Uncommitted: none owned. Running: none. Released: Docs.
+
 - 2026-11-05 (Match: paired relocation comparison; Codex): matched pull/Work_init at 0x002D7F80 from retained draft; paired MIPS HI16/LO16 addends are reconciled conservatively in cmpfn and tucmp (7c2c1833, 56eb520d). 2,676 -> 2,675 game INCLUDE_ASM; ninja byte-identical, coverage --check, 12 cmpfn tests and diff check passed. Retained game submitted diff 1–8 inventory has no other large %lo addends. Uncommitted: none owned. Running: none. Released: Matching / automatch, Live dashboard, Docs.
 
 - 2026-11-05 (Match: name init and face UV; Codex): corrected source type and pointer issues, hand matched cs_c_edit_init_name (0x160E20) and pl_face_uv (0x16B4A0), and reconciled queue (9f68d903). 2,712 → 2,710 game INCLUDE_ASM; ninja byte-identical, coverage check and hand-match check passed. Uncommitted: none. Running: none. Released: Matching / automatch, Live dashboard, Docs.
