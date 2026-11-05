@@ -117,7 +117,21 @@ void Set_PPPModemError(s8 arg0) {
     dcon_tk_w.a[24] = arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dcon", tk_sw_set);
+extern u16 tk_dc_sw[];
+extern u16 Psw[];
+void tk_sw_set(void);
+void tk_sw_set(void) {
+    u16 p0 = Psw[0];
+    u16 p1 = Psw[1];
+    u16 p10 = Psw[10];
+    u16 p11 = Psw[11];
+    tk_dc_sw[0] = p0;
+    tk_dc_sw[1] = p1;
+    tk_dc_sw[2] = (u16) (~(s16) tk_dc_sw[1] & (s16) tk_dc_sw[0]);
+    tk_dc_sw[4] = p10;
+    tk_dc_sw[5] = p11;
+    tk_dc_sw[6] = (u16) (~(s16) tk_dc_sw[5] & (s16) tk_dc_sw[4]);
+}
 
 M2C_UNK load_feplib();
 void net_char_load(s32 arg0) {

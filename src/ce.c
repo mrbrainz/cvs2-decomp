@@ -42,7 +42,34 @@ M2C_UNK color_edit_mode_main(s8 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_00_sub);
+void cs_c_edit_plt_init(void);
+void cs_c_edit_init_name(void);
+void cs_c_edit_00_sub(void);
+void cs_c_edit_00_sub(void) {
+    s8 temp_v1;
+
+    color_edit_work.bytes[0x0] = 0;
+    color_edit_work.bytes[0x1] = 1;
+    color_edit_work.bytes[0x2] = 2;
+    color_edit_work.bytes[0x3] = 0;
+    color_edit_work.bytes[0x4] = 1;
+    color_edit_work.bytes[0x5] = 0;
+    color_edit_work.bytes[0x6] = 0;
+    color_edit_work.bytes[0x7] = 0;
+    color_edit_work.bytes[0x8] = 0;
+    color_edit_work.bytes[0x9] = 0;
+    color_edit_work.bytes[0xB] = 0;
+    color_edit_work.bytes[0xE] = 0;
+    color_edit_work.bytes[0xF] = 0;
+    cs_c_edit_plt_init();
+    cs_c_edit_init_name();
+    color_edit_work.bytes[0x18] = 0;
+    color_edit_work.fields.unk1c = 0;
+    temp_v1 = *(&player_work->unk_025 + color_edit_work.bytes[0xC] * 0x5D0);
+    if (temp_v1 < 8) {
+        color_edit_work.bytes[0x5] = temp_v1;
+    }
+}
 
 void cs_c_edit_00();
 void cs_c_edit_00(void) {
@@ -66,7 +93,7 @@ void cs_c_edit_00(void) {
 }
 
 M2C_UNK screen_fade_set(M2C_UNK, s16, M2C_UNK);
-M2C_UNK cs_c_edit_00_sub();
+void cs_c_edit_00_sub(void);
 
 void cs_c_edit_01(void) {
     if (LoadBusyCheck() == 0) {
@@ -344,7 +371,6 @@ extern u8 ColorRam[];
 extern s32 RAM_FREE_WORK_START;
 M2C_UNK cpsprpltset(s32, M2C_UNK, M2C_UNK);
 extern u8 EditColor[];
-void cs_c_edit_plt_init(void);
 void cs_c_edit_plt_init(void) {
     struct { s8 p[0x8]; s8 v; } *fa_ColorRam_8;
     s32 temp_a0;
@@ -668,7 +694,6 @@ u16 edit_sp_set_01(u16 arg0) {
 
 extern u8 PlayerName[];
 extern u8 player_name_init_tbl[];
-void cs_c_edit_init_name(void);
 void cs_c_edit_init_name(void) {
     s32 temp_a0;
     s8 temp_v1;
