@@ -1,4 +1,5 @@
 #include "common.h"
+#include "plw.h"
 
 INCLUDE_ASM("asm/nonmatchings/dvci_2F9D60", dvci_conv_fname);
 
@@ -30,4 +31,9 @@ INCLUDE_ASM("asm/nonmatchings/dvci_2F9D60", dvCiSetRdMode);
 
 INCLUDE_ASM("asm/nonmatchings/dvci_2F9D60", dvCiSetRootDir);
 
-INCLUDE_ASM("asm/nonmatchings/dvci_2F9D60", dvCiGetRootDir);
+extern u8 dvg_ci_root_dir[];
+u8 *dvCiGetRootDir(void);
+u8 *dvCiGetRootDir(void)
+{
+    return dvg_ci_root_dir;
+}

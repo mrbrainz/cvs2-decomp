@@ -1,9 +1,19 @@
 #include "common.h"
 #include "plw.h"
 
-INCLUDE_ASM("asm/nonmatchings/flmatmul33", flPS2ReleaseSystemMemory);
+extern void mflRelease(void);
+void flPS2ReleaseSystemMemory(void);
+void flPS2ReleaseSystemMemory(void)
+{
+    mflRelease();
+}
 
-INCLUDE_ASM("asm/nonmatchings/flmatmul33", flPS2GetSystemBuffAdrs);
+extern void *mflRetrieve(void);
+void *flPS2GetSystemBuffAdrs(void);
+void *flPS2GetSystemBuffAdrs(void)
+{
+    return mflRetrieve();
+}
 
 extern void flPS2DmaTerminate(void);
 extern void mflCompact(void);
@@ -87,7 +97,12 @@ INCLUDE_ASM("asm/nonmatchings/flmatmul33", flmatrLoad);
 
 INCLUDE_ASM("asm/nonmatchings/flmatmul33", flvecrRotTransPers);
 
-INCLUDE_ASM("asm/nonmatchings/flmatmul33", flArcTan);
+extern float atanf(float);
+float flArcTan(float x);
+float flArcTan(float x)
+{
+    return atanf(x);
+}
 
 INCLUDE_ASM("asm/nonmatchings/flmatmul33", flCos);
 
