@@ -11806,6 +11806,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pshl2c_101@0x002B9230",
+   "function": "pshl2c_101",
+   "address": "0x002B9230",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pshl2c.c",
+   "note": "explicit return; probe",
+   "evidence": [
+    "src/pshl2c.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "mv05_02@0x001AFE50",
+   "function": "mv05_02",
+   "address": "0x001AFE50",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pet1e.c",
+   "note": "explicit return; probe",
+   "evidence": [
+    "src/pet1e.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl22_02_int@0x002AE450",
+   "function": "pshl22_02_int",
+   "address": "0x002AE450",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pshl22.c",
+   "note": "explicit return; probe",
+   "evidence": [
+    "src/pshl22.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

@@ -157,7 +157,41 @@ void pshl22_02_move(PLW *wk) {
     pshl22_02_jmp_tbl__107[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl22", pshl22_02_int);
+extern u32 pshl22_01_spd_tbl[];
+
+void pshl22_02_int(PLW *wk) {
+    PLW *temp_s0;
+    s32 temp_s2;
+    s32 temp_s2_2;
+    s16 temp_v0;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->unk_005 = 0;
+    wk->cd = temp_s0->cd;
+    wk->unk_154[0] = 0;
+    wk->unk_155 = 0;
+    wk->unk_156 = 0;
+    temp_v0 = temp_s0->unk_142 + 2;
+    M2C_FIELD(wk, s16 *, 0x146) = temp_v0;
+    wk->unk_144 = temp_v0;
+    pshl_tbl_set((s32) wk, (wk->unk_142 + 4) & 0xFF);
+    pshl22_char_set(wk, wk->unk_142 + 6);
+    wk->vel_x = pshl22_01_spd_tbl[wk->unk_142];
+    wk->dir = temp_s0->dir;
+    if (temp_s0->dir == 0) {
+        temp_s2 = temp_s0->pos_x;
+        wk->pos_x = temp_s2 - fptosi(96.0f * temp_s0->unk_048);
+    } else {
+        temp_s2_2 = temp_s0->pos_x;
+        wk->pos_x = temp_s2_2 + fptosi(96.0f * temp_s0->unk_048);
+    }
+    wk->timer = 0x3C;
+    pshl22_init_comn(wk, temp_s0);
+    pls22_set2(wk, 1);
+    return;
+}
+
 
 INCLUDE_ASM("asm/nonmatchings/pshl22", pshl22_02_mov);
 

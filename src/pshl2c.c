@@ -336,7 +336,31 @@ void pshl2c_100(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_101);
+void pshl2c_101(PLW *wk) {
+    if (wk->owner->frm_02 == 0) {
+        wk->step += 1;
+        wk->timer = 0x1E;
+        wk->vel_x = 0x40000;
+        wk->vel_y = 0x80000;
+        wk->acc_y = 0;
+        if (wk->dir != 0) {
+            wk->vel_x = -wk->vel_x;
+        }
+        pshl2c_char_set(wk, 0x50);
+        if (screen_lr_ck(wk) != 0) {
+            CpSnd_wk_vo_Req(wk, 0x15);
+        }
+    } else {
+        pshl2c_char_set2(wk);
+        if (wk->frame->atk_idx == 0) {
+            wk->unk_14C = 0;
+            wk->unk_000 = 1;
+        }
+        pshl2c_se_set(wk);
+        return;
+    }
+}
+
 
 void pshl2c_102();
 void pshl2c_102(PLW *wk) {

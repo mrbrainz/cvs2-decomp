@@ -181,7 +181,29 @@ INCLUDE_ASM("asm/nonmatchings/pet1e", mv05_00);
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv05_01);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv05_02);
+void mv05_02(PLW *wk, s32 arg1) {
+    u8 temp_v1;
+    s16 temp_a0;
+
+    if (pet1e_hit_stop_ck(wk) == 0) {
+        ef_char_move(wk);
+        temp_v1 = (u8) wk->unk_08F;
+        if (temp_v1 != 0) {
+            wk->unk_08F = temp_v1 - 1;
+            return;
+        }
+        pl_rate_add_x(wk);
+        temp_a0 = wk->timer;
+        wk->timer = temp_a0 - 1;
+        if (temp_a0 == 0) {
+            pl_rate_clr(wk);
+            prio_sub(wk, arg1, 1);
+            action_set(wk, 2);
+            return;
+        }
+    }
+}
+
 
 extern void (*pet1e_mv06_jmp__280[])();
 void pet1e_mv06();

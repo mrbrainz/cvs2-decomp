@@ -598,3 +598,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl26_sp74 | 0x00246020 | matched | explicit return; probe (try/cl/probe.py) |
 | pl2a_sp42 | 0x00251D80 | matched | explicit return; probe (try/cl/probe.py) |
 | pl07_K_nage1 | 0x001DA230 | matched | explicit return; probe (try/cl/probe.py) |
+| pshl2c_101 | 0x002B9230 | matched | explicit return; probe |
+| mv05_02 | 0x001AFE50 | matched | explicit return; probe |
+| pshl22_02_int | 0x002AE450 | matched | explicit return; probe |
