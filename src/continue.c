@@ -265,7 +265,30 @@ INCLUDE_ASM("asm/nonmatchings/continue", continue_set00);
 
 INCLUDE_ASM("asm/nonmatchings/continue", continue_set01);
 
-INCLUDE_ASM("asm/nonmatchings/continue", continue_set02);
+extern u8 model_work[];
+void continue_set02(s32 arg0);
+void continue_set02(s32 arg0) {
+    struct pos3 { f32 x, y, z; };
+    void *temp_v0;
+
+    temp_v0 = (void *) Pull_work(0, 5, 1);
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = cont_set_move;
+        M2C_FIELD(temp_v0, s8 *, 2) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x23) = 3;
+        *(struct pos3 *)((u8 *)temp_v0 + 0x30) = *(struct pos3 *)&continue_pos[9];
+        *(struct pos3 *)((u8 *)temp_v0 + 0x7C) = *(struct pos3 *)&continue_ang[9];
+        M2C_FIELD(temp_v0, s32 *, 0x90) = 0xFE;
+        M2C_FIELD(temp_v0, s32 *, 0x94) = 0xFE;
+        M2C_FIELD(temp_v0, s16 *, 0x88) = M2C_FIELD(temp_v0, s16 *, 0x90);
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work + 0xA0;
+        M2C_FIELD(temp_v0, s32 *, 0x28) = 0x100F;
+        M2C_FIELD(temp_v0, s16 *, 0x1C) = 0;
+        M2C_FIELD(temp_v0, s16 *, 0x1E) = 0;
+        M2C_FIELD(temp_v0, s32 *, 0xBC) = arg0 + 0xC0;
+        M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
+    }
+}
 
 void continue_fade();
 void continue_fade(void) {

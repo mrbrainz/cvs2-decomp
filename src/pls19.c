@@ -488,7 +488,20 @@ void pls19_mov4(PLW *wk) {
     pls19_mjmp_tbl4__277[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov40);
+void pls19_mov40(PLW *wk);
+void pls19_mov40(PLW *wk) {
+    struct pos3 { f32 x, y, z; };
+    PLW *temp_s1;
+
+    temp_s1 = wk->owner;
+    *(struct pos3 *)((u8 *)wk + 0x3C) = *(struct pos3 *)((u8 *)temp_s1 + 0x3C);
+    if (screen_lr_ck(wk) == 0) {
+        wk->unk_004++;
+    } else if (((temp_s1->unk_004 != 1) && (temp_s1->unk_005 != 1)) || ((s8) wk->frm_flags < 0)) {
+        wk->unk_004++;
+    }
+    ef_char_move(wk);
+}
 
 void pls19_int5(PLW *wk);
 void pls19_int5(PLW *wk) {
@@ -584,7 +597,20 @@ void pls19_mov6(PLW *wk) {
     pls19_mjmp_tbl6__328[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls19", pls19_mov60);
+void pls19_mov60(PLW *wk);
+void pls19_mov60(PLW *wk) {
+    struct pos3 { f32 x, y, z; };
+    PLW *temp_s1;
+
+    temp_s1 = wk->owner;
+    *(struct pos3 *)((u8 *)wk + 0x3C) = *(struct pos3 *)((u8 *)temp_s1 + 0x3C);
+    if (screen_lr_ck(wk) == 0) {
+        wk->unk_004++;
+    } else if (((temp_s1->unk_004 != 1) && (temp_s1->unk_005 != 1)) || ((s8)wk->frm_flags < 0)) {
+        wk->unk_004++;
+    }
+    ef_char_move(wk);
+}
 
 void pls19_die(PLW *wk) {
     wk->unk_004 += 1;
