@@ -33,7 +33,30 @@ loop_5:
 
 INCLUDE_ASM("asm/nonmatchings/dm03", get_seq_idx);
 
-INCLUDE_ASM("asm/nonmatchings/dm03", dm03_tbl_set);
+extern u8 dm03_ang_tbl[];
+extern u8 dm03_pos_tbl[];
+void dm03_tbl_set(PLW *wk, s16 arg1);
+void dm03_tbl_set(PLW *wk, s16 arg1) {
+    struct vec3 { f32 v[3]; };
+    u32 temp_a2;
+    u8 temp_a1_2;
+    void *temp_a1;
+    void *temp_v1;
+
+    temp_a1 = (void *) (*((u32 *)((u8 *)dm03_pos_tbl + (((s8) M2C_FIELD(wk, s8 *, 0x20)) << 2))) + ((arg1 * 3) << 2));
+    *(struct vec3 *)((u8 *)wk + 0x30) = *(struct vec3 *)((u8 *)temp_a1 + 0);
+    temp_a1_2 = M2C_FIELD(wk, u8 *, 0x21);
+    if (temp_a1_2 != 0xFF) {
+        temp_a2 = (u32) ((arg1 * 3) << 2);
+        temp_v1 = (void *) (*((u32 *)((u8 *)dm03_ang_tbl + ((temp_a1_2 & 0xFF) << 2))));
+        temp_v1 = (void *) ((u32) temp_v1 + temp_a2);
+        *(struct vec3 *)((u8 *)wk + 0x7C) = *(struct vec3 *)((u8 *)temp_v1 + 0);
+        return;
+    }
+    M2C_FIELD(wk, u32 *, 0x7C) = 0;
+    M2C_FIELD(wk, u32 *, 0x80) = 0;
+    M2C_FIELD(wk, u32 *, 0x84) = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm03", dm03_pos_set);
 

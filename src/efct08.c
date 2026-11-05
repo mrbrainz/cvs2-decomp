@@ -87,7 +87,7 @@ void efct08_ers(PLW *wk) {
 INCLUDE_ASM("asm/nonmatchings/efct08", efct08_char_set);
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-extern u8 efct08_mask_move[];
+void efct08_mask_move(void *arg0);
 s32 efct08_mask_set();
 s32 efct08_mask_set(void *arg0) {
     PLW *temp_v0;
@@ -120,7 +120,24 @@ void mask_set(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct08", efct08_mask_move);
+extern void (*efct08_mask_jmp_tbl__95[])(void *);
+void efct08_mask_move(void *arg0) {
+    struct vec3 { f32 v[3]; };
+    struct vec4 { f32 v[4]; };
+    char *dst = (char *)arg0;
+    char *src = *(char **)((char *)arg0 + 0x18);
+
+    dst[0x24] = src[0x24];
+    dst[0x8B] = (char)(src[0x8B] - 1);
+    *(int *)(dst + 0x28) = *(int *)(src + 0x28);
+
+    *(struct vec4 *)((u8 *)dst + 0x60) = *(struct vec4 *)((u8 *)src + 0x60);
+    *(struct vec3 *)((u8 *)dst + 0x48) = *(struct vec3 *)((u8 *)src + 0x48);
+
+    *(unsigned short *)(dst + 0xAC) = *(unsigned short *)(src + 0xAC);
+
+    efct08_mask_jmp_tbl__95[dst[4]](arg0);
+}
 
 void efct08_mask_int(PLW *wk);
 void efct08_mask_int(PLW *wk) {

@@ -6,7 +6,7 @@ void efct18_ers();
 void efct18_die();
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-extern u8 efct18_move[];
+void efct18_move(void *arg0);
 s32 efct18_set();
 s32 efct18_set(void *arg0) {
     PLW *temp_v0;
@@ -23,7 +23,26 @@ s32 efct18_set(void *arg0) {
     return (s32) temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct18", efct18_move);
+extern void *efct18_jmp_tbl__44[];
+extern s32 special_req_ck(void *);
+void efct18_move(void *arg0) {
+    struct vec3 { f32 v[3]; };
+    struct vec4 { f32 v[4]; };
+    void *a1;
+    s32 idx;
+
+    a1 = *(void **)((u8 *)arg0 + 0x18);
+    ((u8 *)arg0)[0x24] = 2;
+    ((s8 *)arg0)[0x8B] = -1;
+    *(u32 *)((u8 *)arg0 + 0x28) = *(u32 *)((u8 *)a1 + 0x28);
+    *(struct vec4 *)((u8 *)arg0 + 0x60) = *(struct vec4 *)((u8 *)a1 + 0x60);
+    *(struct vec3 *)((u8 *)arg0 + 0x48) = *(struct vec3 *)((u8 *)a1 + 0x48);
+
+    if (special_req_ck(arg0) == 0) {
+        idx = ((s8 *)arg0)[4];
+        ((void (*)(void *))efct18_jmp_tbl__44[idx])(arg0);
+    }
+}
 
 void efct18_char_set(PLW *wk);
 void efct18_int(PLW *wk);

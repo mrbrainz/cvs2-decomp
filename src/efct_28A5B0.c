@@ -219,7 +219,7 @@ void efct_char_set_0028AAF0(PLW *wk) {
     wk->unk_022 = 0;
 }
 
-void pls28_move();
+void pls28_move(void *arg0);
 s32 pls28_set();
 s32 pls28_set(PLW *arg0, s32 arg1) {
     PLW *temp_v0;
@@ -238,7 +238,24 @@ s32 pls28_set(PLW *arg0, s32 arg1) {
     return (s32) temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct_28A5B0", pls28_move);
+extern void (*pls28_jmp_tbl__130[2])();
+void pls28_move(void *arg0) {
+    struct vec3 { f32 v[3]; };
+    struct vec4 { f32 v[4]; };
+    void *temp_a1;
+
+    temp_a1 = M2C_FIELD(arg0, void **, 0x18);
+    if (M2C_FIELD(arg0, s8 *, 1) != M2C_FIELD(temp_a1, s8 *, 1)) {
+        Push_work(arg0);
+        return;
+    }
+    M2C_FIELD(arg0, s8 *, 0x24) = 2;
+    M2C_FIELD(arg0, s8 *, 0x8B) = (s8) (M2C_FIELD(temp_a1, s8 *, 0x8B) - 1);
+    M2C_FIELD(arg0, s32 *, 0x28) = M2C_FIELD(temp_a1, s32 *, 0x28);
+    *(struct vec4 *)((u8 *)arg0 + 0x60) = *(struct vec4 *)((u8 *)temp_a1 + 0x60);
+    *(struct vec3 *)((u8 *)arg0 + 0x48) = *(struct vec3 *)((u8 *)temp_a1 + 0x48);
+    pls28_jmp_tbl__130[M2C_FIELD(arg0, s8 *, 0x20)](arg0);
+}
 
 void type00_move_0028ACA0(PLW *wk) {
     type00_jmp_tbl__138[wk->unk_004]();

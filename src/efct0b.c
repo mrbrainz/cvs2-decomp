@@ -111,7 +111,7 @@ void efct0b_char_set(PLW *wk) {
     }
 }
 
-extern u8 efct0b_move2[];
+void efct0b_move2(u8 *arg0);
 void efct0b_set2();
 void efct0b_set2(void *arg0) {
     PLW *temp_v0;
@@ -127,7 +127,29 @@ void efct0b_set2(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct0b", efct0b_move2);
+extern void (*efct0b_jmp_tbl2__89[])(void *work);
+void efct0b_move2(u8 *arg0) {
+    struct vec3 { f32 v[3]; };
+    struct vec4 { f32 v[4]; };
+    u8 *a1 = *(u8 **)(arg0 + 0x18);
+    u8 *s0 = arg0;
+
+    if ((s8)arg0[1] != (s8)a1[1]) {
+        Push_work(arg0);
+        return;
+    }
+
+    *(s8 *)(s0 + 0x24) = *(s8 *)(a1 + 0x24);
+    *(s8 *)(s0 + 0x8B) = (s8)(*(s8 *)(a1 + 0x8B) - 1);
+    *(u32 *)(s0 + 0x28) = *(u32 *)(a1 + 0x28);
+
+    *(struct vec4 *)((u8 *)s0 + 0x60) = *(struct vec4 *)((u8 *)a1 + 0x60);
+    *(struct vec3 *)((u8 *)s0 + 0x48) = *(struct vec3 *)((u8 *)a1 + 0x48);
+
+    if (special_req_ck(arg0) == 0) {
+        efct0b_jmp_tbl2__89[(s8)s0[4]](s0);
+    }
+}
 
 s32 fptosi(f32);
 void efct0b_int2(PLW *wk);
