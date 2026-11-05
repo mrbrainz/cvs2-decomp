@@ -3,7 +3,49 @@
 #include "m2c.h"
 void Push_work(void *p);
 
-INCLUDE_ASM("asm/nonmatchings/pull", Work_init);
+extern u8 Global_work[];
+extern u8 Work_chain_ctr[];
+extern u8 Work_chain_end[];
+extern u8 Work_chain_top[];
+extern s16 Work_free_ctr;
+extern void *Work_free_end;
+extern void *Work_free_top;
+void Work_init(void);
+void Work_init(void) {
+    s32 i;
+    u8 *p;
+    s32 *a0;
+    s32 *a1;
+    s16 *a2;
+    s32 a3;
+
+    Work_free_top = (void *)Global_work;
+    Work_free_end = (void *)(Global_work + 0x10000 + 0x75C0);
+    p = Global_work;
+    i = 0;
+    do {
+        memset((s32)p, 0, 0x140);
+        if (i + 1 != 0x12C) {
+            M2C_FIELD(p, void **, 8) = (void *)(Global_work + ((i + 1) * 0x140));
+        }
+        i++;
+        p += 0x140;
+    } while (i < 0x12C);
+    a0 = (s32 *)Work_chain_top;
+    a1 = (s32 *)Work_chain_end;
+    a2 = (s16 *)Work_chain_ctr;
+    a3 = 0;
+    do {
+        *a0 = 0;
+        *a1 = 0;
+        a3++;
+        *a2 = 0;
+        a0++;
+        a1++;
+        a2++;
+    } while (a3 < 0xA);
+    Work_free_ctr = 0x12C;
+}
 
 extern u8 Work_chain_ctr[];
 extern u8 Work_chain_end[];
