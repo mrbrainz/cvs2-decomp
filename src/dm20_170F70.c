@@ -189,7 +189,17 @@ void dm20_01_work_die(PLW *wk) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm20_170F70", dm20_01_calc_point3);
+typedef struct { f32 x, y, z; } DM20Vec;
+DM20Vec dm20_01_calc_point3(DM20Vec *a, DM20Vec *b, s32 count, s32 index);
+DM20Vec dm20_01_calc_point3(DM20Vec *a, DM20Vec *b, s32 count, s32 index) {
+    DM20Vec result;
+    f32 divisor = count;
+    f32 multiplier = index;
+    result.x = a->x + multiplier * ((b->x - a->x) / divisor);
+    result.y = a->y + multiplier * ((b->y - a->y) / divisor);
+    result.z = a->z + multiplier * ((b->z - a->z) / divisor);
+    return result;
+}
 
 f32 dm20_01_calc_point(s32 a, s32 b, f32 x, f32 y);
 f32 dm20_01_calc_point(s32 a, s32 b, f32 x, f32 y) {
