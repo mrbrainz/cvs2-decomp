@@ -230,7 +230,24 @@ INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0002);
 
 INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0003);
 
-INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0004_sub);
+typedef struct { f32 a,b,c,d; } MCColor;
+extern MCColor op_argb_tbl[];
+extern s8 mc_as_f;
+void op_item_flash_sub();
+void mc_card_move_0004_sub(void *arg0);
+void mc_card_move_0004_sub(void *arg0) {
+    if (M2C_FIELD(arg0, u8 *, 0x21) == M2C_FIELD(Sys, s16 *, 0xc)) {
+        if (M2C_FIELD(arg0, s8 *, 0x22) == mc_as_f) {
+            op_item_flash_sub(arg0);
+            return;
+        }
+        *(MCColor *)((u8 *)arg0 + 0x60) = op_argb_tbl[10];
+    } else if (M2C_FIELD(arg0, s8 *, 0x22) == mc_as_f) {
+        *(MCColor *)((u8 *)arg0 + 0x60) = op_argb_tbl[8];
+    } else {
+        *(MCColor *)((u8 *)arg0 + 0x60) = op_argb_tbl[5];
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", mc_card_move_0004);
 
