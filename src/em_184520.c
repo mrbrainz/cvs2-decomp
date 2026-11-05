@@ -1,6 +1,9 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void taiki_reset(void *arg0);
+void yoke_reset(PLW *wk);
+void em_read(PLW *wk);
 static void a0_work_calc(s32 n);
 void sw_end_seek();
 void sw_case_seek();
@@ -51,7 +54,31 @@ void enemy_read(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_taiki);
+void em_taiki(PLW *wk) {
+    u8 temp_a0;
+    u8 temp_a1;
+
+    temp_a1 = (u8) wk->unk_3D7[0xB9];
+    switch (temp_a1) {                              /* switch 1; irregular */
+    case 0:                                         /* switch 1 */
+        wk->unk_3D7[0xB9] = temp_a1 + 1;
+        taiki_reset(wk);
+        /* fallthrough */
+    case 1:                                         /* switch 1 */
+        temp_a0 = (u8) wk->unk_3D7[0xBA];
+        switch (temp_a0) {                          /* switch 2; irregular */
+        case 0:                                     /* switch 2 */
+            wk->unk_3D7[0xBA] = temp_a0 + 1;
+            M2C_FIELD(wk, s32 *, 0x4C4) = (s32) M2C_FIELD(wk, s32 *, 0x4B4);
+            em_read(wk);
+            /* fallthrough */
+        case 1:                                     /* switch 2 */
+            em_move(wk);
+        }
+        break;
+    }
+}
+
 
 extern s32 a0;
 static u16 a0_read(s16 n);
@@ -74,11 +101,68 @@ void taiki_reset(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0x4B2) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_atack);
+void em_atack(PLW *wk) {
+    u8 temp_a0;
+    u8 temp_a1;
+
+    temp_a1 = (u8) wk->unk_3D7[0xB9];
+    switch (temp_a1) {                              /* switch 1; irregular */
+    case 0:                                         /* switch 1 */
+        wk->unk_3D7[0xB9] = temp_a1 + 1;
+        atck_reset(wk);
+        /* fallthrough */
+    case 1:                                         /* switch 1 */
+        temp_a0 = (u8) wk->unk_3D7[0xBA];
+        switch (temp_a0) {                          /* switch 2; irregular */
+        case 0:                                     /* switch 2 */
+            wk->unk_3D7[0xBA] = temp_a0 + 1;
+            M2C_FIELD(wk, s32 *, 0x4C4) = (s32) M2C_FIELD(wk, s32 *, 0x4B8);
+            em_read(wk);
+            /* fallthrough */
+        case 1:                                     /* switch 2 */
+            em_move(wk);
+        }
+        break;
+    }
+}
+
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", atck_reset);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_yoke);
+extern s8 em_dmm;
+
+void em_yoke(PLW *wk) {
+    u8 temp_a0;
+    u8 temp_a0_2;
+
+    if ((wk->unk_004 == 1) && (wk->unk_005 == 0) && (wk->unk_006 == 7)) {
+        if ((u16) wk->unk_200 == 0) {
+            em_dmm = 1;
+        }
+    } else {
+        em_dmm = 0;
+    }
+    temp_a0 = (u8) wk->unk_3D7[0xB9];
+    switch (temp_a0) {                              /* switch 1; irregular */
+    case 0:                                         /* switch 1 */
+        wk->unk_3D7[0xB9] = temp_a0 + 1;
+        yoke_reset(wk);
+        /* fallthrough */
+    case 1:                                         /* switch 1 */
+        temp_a0_2 = (u8) wk->unk_3D7[0xBA];
+        switch (temp_a0_2) {                        /* switch 2; irregular */
+        case 0:                                     /* switch 2 */
+            wk->unk_3D7[0xBA] = temp_a0_2 + 1;
+            M2C_FIELD(wk, s32 *, 0x4C4) = (s32) M2C_FIELD(wk, s32 *, 0x4BC);
+            em_read(wk);
+            /* fallthrough */
+        case 1:                                     /* switch 2 */
+            em_move(wk);
+        }
+        break;
+    }
+}
+
 
 static u16 a0_read(s16 n);
 static u16 a0_read(s16 n);

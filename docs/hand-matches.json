@@ -11866,6 +11866,186 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "em_taiki@0x001845A0",
+   "function": "em_taiki",
+   "address": "0x001845A0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "mutation probe (return;/decl order)",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "em_yoke@0x00184810",
+   "function": "em_yoke",
+   "address": "0x00184810",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "mutation probe (return;/decl order)",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "em_atack@0x001846B0",
+   "function": "em_atack",
+   "address": "0x001846B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "mutation probe (return;/decl order)",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type00_mov_002B79A0@0x002B79A0",
+   "function": "type00_mov_002B79A0",
+   "address": "0x002B79A0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pshl29.c",
+   "note": "mutation probe (return;/decl order)",
+   "evidence": [
+    "src/pshl29.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl0a_sp052@0x001E3AD0",
+   "function": "pl0a_sp052",
+   "address": "0x001E3AD0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl0a.c",
+   "note": "mutation probe (return;/decl order)",
+   "evidence": [
+    "src/pl0a.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "ef2f_fire_mov@0x00293660",
+   "function": "ef2f_fire_mov",
+   "address": "0x00293660",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls2f.c",
+   "note": "mutation probe (return;/decl order)",
+   "evidence": [
+    "src/pls2f.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm25_work_mov03@0x00178350",
+   "function": "dm25_work_mov03",
+   "address": "0x00178350",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm25.c",
+   "note": "mutation probe (return;/decl order)",
+   "evidence": [
+    "src/dm25.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl2f_sit_k00@0x00262430",
+   "function": "pl2f_sit_k00",
+   "address": "0x00262430",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl2f.c",
+   "note": "mutation probe (return;/decl order)",
+   "evidence": [
+    "src/pl2f.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "exbs_set_move0d@0x0018E600",
+   "function": "exbs_set_move0d",
+   "address": "0x0018E600",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/exbs.c",
+   "note": "mutation probe (return;/decl order)",
+   "evidence": [
+    "src/exbs.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

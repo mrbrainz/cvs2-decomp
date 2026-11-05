@@ -566,7 +566,34 @@ void pl2f_sit_p00(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sit_k00);
+void pl2f_sit_k00(PLW *wk) {
+    u8 temp_a1;
+
+    wk->step += 1;
+    wk->dir = (s8) wk->opp_dir;
+    wk->unk_1AF = 1;
+    temp_a1 = wk->unk_142;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_atck_nml(wk, 0xF);
+        return;
+    case 1:
+        pl_atck_nml(wk, 0x10);
+        return;
+    case 2:
+        wk->step = 2;
+        if (wk->dir == 0) {
+            wk->vel_x = -0xA0000;
+            wk->acc_x = 0xA000;
+        } else {
+            wk->vel_x = 0xA0000;
+            wk->acc_x = -0xA000;
+        }
+        pl_sliding_sd(wk);
+        pl_atck_nml(wk, 0x11);
+    }
+}
+
 
 void pl2f_sit_k02();
 void pl2f_sit_k02(PLW *wk) {

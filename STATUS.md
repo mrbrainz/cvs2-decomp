@@ -601,3 +601,12 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pshl2c_101 | 0x002B9230 | matched | explicit return; probe |
 | mv05_02 | 0x001AFE50 | matched | explicit return; probe |
 | pshl22_02_int | 0x002AE450 | matched | explicit return; probe |
+| em_taiki | 0x001845A0 | matched | mutation probe (return;/decl order) |
+| em_yoke | 0x00184810 | matched | mutation probe (return;/decl order) |
+| em_atack | 0x001846B0 | matched | mutation probe (return;/decl order) |
+| type00_mov_002B79A0 | 0x002B79A0 | matched | mutation probe (return;/decl order) |
+| pl0a_sp052 | 0x001E3AD0 | matched | mutation probe (return;/decl order) |
+| ef2f_fire_mov | 0x00293660 | matched | mutation probe (return;/decl order) |
+| dm25_work_mov03 | 0x00178350 | matched | mutation probe (return;/decl order) |
+| pl2f_sit_k00 | 0x00262430 | matched | mutation probe (return;/decl order) |
+| exbs_set_move0d | 0x0018E600 | matched | mutation probe (return;/decl order) |

@@ -55,7 +55,18 @@ void type00_move_002B77D0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl29", type00_int_002B77F0);
 
-INCLUDE_ASM("asm/nonmatchings/pshl29", type00_mov_002B79A0);
+void type00_mov_002B79A0(PLW *wk) {
+    if (pshl_hit_stop_ck() == 0) {
+        pl_rate_add_x(wk);
+        shell_char_move(wk);
+        if (screen_lr_ck(wk) == 0) {
+            wk->unk_004 += 1;
+            wk->unk_000 = 2;
+            return;
+        }
+    }
+}
+
 
 extern void (*type01_move_jmp_tbl__81[])();
 void type01_move_002B7A00();

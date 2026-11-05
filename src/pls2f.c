@@ -706,7 +706,33 @@ void ef2f_fire_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", ef2f_fire_int);
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", ef2f_fire_mov);
+extern u8 model_work[];
+void ef2f_fire_mov(PLW *wk) {
+    PLW *temp_v1;
+
+    temp_v1 = wk->owner;
+    if ((temp_v1->unk_157 == 0) || ((u8) temp_v1->unk_189[1] == 0)) {
+        temp_v1->unk_189[1] = 0;
+        ef2f_fire_sub_ini(wk);
+        wk->unk_088 = M2C_FIELD(wk, u8 *, 0x98) + wk->timer2;
+        wk->unk_02C = model_work + 0x20;
+        wk->timer2 += 1;
+        if (wk->timer2 >= 8) {
+            wk->unk_002 = 0;
+            wk->unk_004 += 1;
+        }
+    } else {
+        wk->timer += 1;
+        if (wk->timer >= 8) {
+            wk->timer = 0;
+        }
+        ef2f_fire_sub_ini(wk);
+        wk->unk_088 = M2C_FIELD(wk, u8 *, 0x94) + wk->timer;
+        wk->unk_02C = model_work + 0x20;
+        return;
+    }
+}
+
 
 void ef2f_fire_die(PLW *wk) {
     wk->unk_002 = 0;

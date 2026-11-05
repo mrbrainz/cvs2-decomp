@@ -918,7 +918,31 @@ void pl0a_sp051(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sp052);
+void pl0a_sp052(PLW *wk) {
+    s16 temp_a0;
+    s16 temp_v1;
+
+    pl_char_move(wk);
+    pl_rate_add_x(wk);
+    if (wk->unk_153 != 0) {
+        wk->unk_153 = 0;
+        temp_v1 = wk->timer2 - 1;
+        wk->timer2 = temp_v1;
+        if ((s16) temp_v1 == 0) {
+            wk->unk_14C = 1;
+        }
+    }
+    if ((((u8) wk->unk_1DE[2] - wk->dir) == 1) || (temp_a0 = wk->timer, wk->timer = temp_a0 - 1, (temp_a0 == 0))) {
+        wk->step += 1;
+        wk->unk_19B[0] = 1;
+        pl_char_set(wk, 2, 0xA);
+        if (wk->dir != 0) {
+            wk->acc_x = -wk->acc_x;
+            return;
+        }
+    }
+}
+
 
 void pl0a_sp053();
 void pl0a_sp053(PLW *wk) {

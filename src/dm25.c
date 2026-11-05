@@ -179,7 +179,37 @@ void dm25_work_mov02(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_mov03);
+f32 flSin(f32, s8);
+
+void dm25_work_mov03(PLW *wk) {
+    f32 temp_f0;
+    s16 temp_v1;
+    s8 temp_a0;
+
+    dm25_work_mov(wk);
+    temp_a0 = wk->unk_004;
+    switch (temp_a0) {                              /* irregular */
+    case 0:
+        wk->unk_004 = temp_a0 + 1;
+        wk->disp_flags |= 0xA;
+        wk->timer2 = 0;
+        M2C_FIELD(wk, f32 *, 0x70) = 1.0f;
+        M2C_FIELD(wk, f32 *, 0x78) = 1.0f;
+        /* fallthrough */
+    case 1:
+        temp_v1 = wk->timer2 + 1;
+        wk->timer2 = temp_v1;
+        if ((s16) temp_v1 == 0xB4) {
+            wk->timer2 = 0;
+            M2C_FIELD(wk, f32 *, 0x70) *= -1.0f;
+            M2C_FIELD(wk, f32 *, 0x78) *= -1.0f;
+        }
+        temp_f0 = flSin((3.1415927f * (f32) wk->timer2) / 180.0f, temp_a0);
+        M2C_FIELD(wk, f32 *, 0x84) = (f32) (temp_f0 * M2C_FIELD(wk, f32 *, 0x78));
+        M2C_FIELD(wk, f32 *, 0x7C) = (f32) (temp_f0 * M2C_FIELD(wk, f32 *, 0x70));
+    }
+}
+
 
 extern u8 dm25_set_tbl[];
 extern u8 dm25_tbl[];
