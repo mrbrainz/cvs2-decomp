@@ -11221,6 +11221,126 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "efct07_move@0x0017B360",
+   "function": "efct07_move",
+   "address": "0x0017B360",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct07",
+   "note": "Effect-family float aggregate and declaration repairs.",
+   "evidence": [
+    "efct07"
+   ],
+   "date": null,
+   "commit": "1617ef86",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "efct10_move@0x001807F0",
+   "function": "efct10_move",
+   "address": "0x001807F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct10",
+   "note": "Effect-family float aggregate and declaration repairs.",
+   "evidence": [
+    "efct10"
+   ],
+   "date": null,
+   "commit": "1617ef86",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "efct12_move@0x00181130",
+   "function": "efct12_move",
+   "address": "0x00181130",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct12",
+   "note": "Effect-family float aggregate and declaration repairs.",
+   "evidence": [
+    "efct12"
+   ],
+   "date": null,
+   "commit": "1617ef86",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "efct23_move@0x001839B0",
+   "function": "efct23_move",
+   "address": "0x001839B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct23",
+   "note": "Effect-family float aggregate and declaration repairs.",
+   "evidence": [
+    "efct23"
+   ],
+   "date": null,
+   "commit": "1617ef86",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "smoke23_move@0x00183CE0",
+   "function": "smoke23_move",
+   "address": "0x00183CE0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "smoke23",
+   "note": "Effect-family float aggregate and declaration repairs.",
+   "evidence": [
+    "smoke23"
+   ],
+   "date": null,
+   "commit": "1617ef86",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls00_move@0x00275490",
+   "function": "pls00_move",
+   "address": "0x00275490",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls00",
+   "note": "Effect-family float aggregate and declaration repairs.",
+   "evidence": [
+    "pls00"
+   ],
+   "date": null,
+   "commit": "1617ef86",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

@@ -569,3 +569,9 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | efct18_move | 0x00182490 | matched | Local float aggregate copies and declaration repair. |
 | pls28_move | 0x0028ABF0 | matched | Local float aggregate copies and declaration repair. |
 | pls04_move | 0x00275FF0 | matched | Local float aggregate copies and declaration repair. |
+| efct07_move | 0x0017B360 | matched | Effect-family float aggregate and declaration repairs. |
+| efct10_move | 0x001807F0 | matched | Effect-family float aggregate and declaration repairs. |
+| efct12_move | 0x00181130 | matched | Effect-family float aggregate and declaration repairs. |
+| efct23_move | 0x001839B0 | matched | Effect-family float aggregate and declaration repairs. |
+| smoke23_move | 0x00183CE0 | matched | Effect-family float aggregate and declaration repairs. |
+| pls00_move | 0x00275490 | matched | Effect-family float aggregate and declaration repairs. |
