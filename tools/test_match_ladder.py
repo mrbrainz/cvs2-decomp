@@ -169,6 +169,17 @@ class CallBudgetTest(unittest.TestCase):
                 call('d', '')
             self.assertEqual(str(ctx.exception), 'custom-error')
 
+    def test_luna_model_and_backend_aliases(self):
+        import match_daemon as d
+        from unittest.mock import patch
+        backend = lambda p, s: ('ok', {'model': 'gpt-6-luna'})
+        with patch.dict(d.BACKENDS, {'codex-luna-low': backend}):
+            for alias in ('gpt-6-luna', 'codex-luna-low'):
+                with self.subTest(alias=alias):
+                    fn, tier, model = L.resolve_llm_backend('codex', alias, L.CallBudget(1))
+                    self.assertEqual((tier, model), ('ladder-codex', 'gpt-6-luna'))
+                    self.assertEqual(fn('p', 's'), ('ok', {'model': 'gpt-6-luna'}))
+
     def test_provider_and_model_resolution(self):
         import match_daemon as d
         from unittest.mock import patch

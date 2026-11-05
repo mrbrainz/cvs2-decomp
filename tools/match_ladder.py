@@ -44,6 +44,8 @@ DEFAULT_LLM_MODELS = {
 _LLM_BACKEND_KEYS = {
     ('codex', 'gpt-6.1-terra'): ('codex-terra-low', 'gpt-6.1-terra'),
     ('codex', 'codex-terra-low'): ('codex-terra-low', 'gpt-6.1-terra'),
+    ('codex', 'gpt-6-luna'): ('codex-luna-low', 'gpt-6-luna'),
+    ('codex', 'codex-luna-low'): ('codex-luna-low', 'gpt-6-luna'),
     ('codex', 'gpt-6.1-sol'): ('codex-sol-low', 'gpt-6.1-sol'),
     ('codex', 'codex-sol-low'): ('codex-sol-low', 'gpt-6.1-sol'),
     ('codex', 'default'): ('codex', 'codex'),

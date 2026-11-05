@@ -303,6 +303,7 @@ BACKENDS = {'stub': stub_backend, 'codex': codex_backend(), 'claude-haiku': clau
             # R74 pinned backends: model and effort fixed, not taken from CLI config
             'codex-sol-low': codex_backend('gpt-6.1-sol', 'low'),
             'codex-terra-low': codex_backend('gpt-6.1-terra', 'low'),
+            'codex-luna-low': codex_backend('gpt-6-luna', 'low'),
             'claude-opus-5-5-low': claude_backend('claude-opus-5-5', 'low'),
             'claude-sonnet-5-5-low': claude_backend('claude-sonnet-5-5', 'low'),
             # R81 local models (Ollama); pull them first, e.g. `ollama pull qwen2.5-coder:14b`
@@ -316,6 +317,7 @@ BACKEND_VENDORS = {'stub': 'stub', 'codex': 'openai',
                    'claude-opus': 'anthropic',
                    'gemini': 'google', 'gemini-pro': 'google', 'gemini-flash': 'google',
                    'codex-sol-low': 'openai', 'codex-terra-low': 'openai',
+                   'codex-luna-low': 'openai',
                    'claude-opus-5-5-low': 'anthropic', 'claude-sonnet-5-5-low': 'anthropic',
                    'local-qwen14b': 'local', 'local-qwen32b': 'local'}
 
@@ -416,6 +418,7 @@ BACKEND_POLICY = {'stub': {'concurrency': 4, 'cost_weight': 0},
                   'gemini-flash': {'concurrency': 2, 'cost_weight': 1},
                   'codex-sol-low': {'concurrency': 1, 'cost_weight': 2},
                   'codex-terra-low': {'concurrency': 1, 'cost_weight': 2},
+                  'codex-luna-low': {'concurrency': 1, 'cost_weight': 2},
                   'claude-sonnet-5-5-low': {'concurrency': 1, 'cost_weight': 5},
                   'claude-opus-5-5-low': {'concurrency': 1, 'cost_weight': 10},
                   'local-qwen14b': {'concurrency': 1, 'cost_weight': 0},  # one GPU model at a time

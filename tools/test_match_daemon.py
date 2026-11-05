@@ -1306,6 +1306,16 @@ class BackendErrorTest(unittest.TestCase):
             with self.assertRaisesRegex(d.BackendError, 'exit 1: Not logged in'):
                 d.claude_backend('opus')('p', 's')
 
+    def test_luna_backend_configuration(self):
+        with self.cli('') as run:
+            _, usage = d.BACKENDS['codex-luna-low']('p', 's')
+        args = run.call_args.args[0]
+        self.assertEqual(args[args.index('-m') + 1], 'gpt-6-luna')
+        self.assertIn('model_reasoning_effort=low', args)
+        self.assertEqual(usage['model'], 'gpt-6-luna')
+        self.assertEqual(d.BACKEND_VENDORS['codex-luna-low'], 'openai')
+        self.assertEqual(d.BACKEND_POLICY['codex-luna-low'], {'concurrency': 1, 'cost_weight': 2})
+
     def test_codex_error_event_raises_and_success_passes(self):
         bad = '{"type":"error","message":"stream disconnected: 401 Unauthorized"}\n'
         with self.cli(bad, 1):
