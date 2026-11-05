@@ -119,7 +119,19 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_crs_seek);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_crsini_sub);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_pl_main);
+extern void (*esel_type_jmp[])();
+typedef void (*EselFn)(void *, u8, s8);
+void esel_pl_main(void *arg0);
+void esel_pl_main(void *arg0) {
+    s8 temp_a2;
+    u8 temp_a1;
+    EselFn *tbl;
+
+    tbl = ((EselFn **)esel_type_jmp)[SelectWork.v_u8[0x1F]];
+    temp_a2 = *(s8 *)((u8 *)arg0 + 0x548);
+    temp_a1 = (SelectWork.v_u8 + 4)[temp_a2];
+    tbl[temp_a1](arg0, temp_a1, temp_a2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_gr);
 

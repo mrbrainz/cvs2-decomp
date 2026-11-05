@@ -287,7 +287,23 @@ block_4:
 
 INCLUDE_ASM("asm/nonmatchings/pull", Pull_hitck_prev);
 
-INCLUDE_ASM("asm/nonmatchings/pull", Pull_hitck_next);
+void Pull_hitck_next(void *arg0, void *arg1, s32 arg2);
+void Pull_hitck_next(void *arg0, void *arg1, s32 arg2) {
+    void **a = (void **)arg0;
+    void **b = (void **)arg1;
+
+    if (a[3] == 0) {
+        b[3] = 0;
+        b[2] = a;
+        a[3] = b;
+        ((void **)&Hitck_chain_end)[arg2 & 0xFF] = b;
+        return;
+    }
+    b[2] = a;
+    b[3] = a[3];
+    ((void **)a[3])[2] = b;
+    a[3] = b;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pull", Push_hitck);
 

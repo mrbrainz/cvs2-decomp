@@ -84,7 +84,24 @@ void type00_int_00287A40(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls25", type00_mov_00287B40);
+void type00_mov_00287B40(PLW *wk);
+void type00_mov_00287B40(PLW *wk) {
+    typedef struct {
+        f32 x;
+        f32 y;
+        f32 z;
+    } Position;
+
+    PLW *temp_v0;
+
+    temp_v0 = wk->owner;
+    *(Position *)((u8 *)wk + 0x3C) = *(Position *)((u8 *)temp_v0 + 0x3C);
+    ef_char_move(wk);
+    if ((s8)wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+    }
+}
 
 void type01_move_00287BA0();
 void type01_move_00287BA0(PLW *wk) {

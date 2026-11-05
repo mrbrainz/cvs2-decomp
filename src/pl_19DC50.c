@@ -96,7 +96,32 @@ INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_entry_init);
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_entry_mv);
 
-INCLUDE_ASM("asm/nonmatchings/pl_19DC50", name_time_limit);
+void pl_entry_mv02();
+extern u16 Psw[];
+extern void CpSnd_cm_sd_Req();
+s32 name_time_limit(PLW *wk);
+s32 name_time_limit(PLW *wk) {
+    s32 var_a0;
+    u8 *base = (u8 *)wk;
+
+    if (*(u16 *)((u8 *)&Psw[2] + ((((s8 *)wk)[0x548] & 1) * 0x14)) & 0x8000) {
+        *(s16 *)(base + 0x4D2) = 1;
+        *(s16 *)(base + 0x4D0) = 1;
+        CpSnd_cm_sd_Req(0x92, 8);
+    }
+    *(s16 *)(base + 0x4D0) -= 1;
+    *(s16 *)(base + 0x4D2) -= 1;
+    if (*(s16 *)(base + 0x4D0) <= 0 || *(s16 *)(base + 0x4D2) <= 0) {
+        var_a0 = ((s8 *)wk)[0x4CE];
+        while (var_a0 < 3) {
+            *(u8 *)(base + var_a0 + 0x570) = 0x2A;
+            var_a0 += 1;
+        }
+        pl_entry_mv02(wk);
+        return 1;
+    }
+    return 0;
+}
 
 void ne_flash_sub();
 void ne_flash_sub(PLW *wk) {
@@ -150,7 +175,6 @@ INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_entry_mv00);
 
 INCLUDE_ASM("asm/nonmatchings/pl_19DC50", pl_entry_mv01);
 
-void pl_entry_mv02();
 void pl_entry_mv02(PLW *wk) {
     if (wk->unk_550[3] != 0) {
         slang_check(wk);

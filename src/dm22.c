@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void dm22_work_flash(void *arg0);
 s32 Push_work();
 void dm22_work_mov01();
 
@@ -171,7 +172,29 @@ void dm22_work_mov01(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm22", dm22_work_mov);
 
-INCLUDE_ASM("asm/nonmatchings/dm22", dm22_work_flash);
+typedef struct {
+    u8 pad0[5];
+    s8 f5;
+    u8 pad6[0x18];
+    s16 f1e;
+    u8 pad20[8];
+    s32 f28;
+    u8 pad2c[0x58];
+    f32 f84;
+} Dm22FlashWork;
+void dm22_work_flash(void *arg0) {
+    Dm22FlashWork *w = (Dm22FlashWork *)arg0;
+    s32 half;
+
+    if (w->f5 == 0) {
+        w->f5 = w->f5 + 1;
+        w->f28 |= 8;
+    }
+
+    w->f1e = (s16)((w->f1e + 1) % 256);
+    half = w->f1e / 2;
+    w->f84 = 8.0f * (f32)(s8)(half % 2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm22", dm22_calc_point3);
 

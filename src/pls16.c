@@ -90,7 +90,24 @@ void type00_mov_0027D510(PLW *wk) {
     type00_mov_tbl__63_003F0FB8[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls16", ty00_m00_0027D580);
+void ty00_m00_0027D580(PLW *wk);
+void ty00_m00_0027D580(PLW *wk) {
+    typedef struct {
+        f32 x;
+        f32 y;
+        f32 z;
+    } Position;
+
+    PLW *temp_v0;
+
+    temp_v0 = wk->owner;
+    *(Position *)((u8 *)wk + 0x3C) = *(Position *)((u8 *)temp_v0 + 0x3C);
+    ef_char_move(wk);
+    if ((s8)wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+    }
+}
 
 extern void (*type01_jmp_tbl__78[])();
 void type01_move_0027D5E0();
@@ -128,7 +145,27 @@ void type01_int_0027D630(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls16", type01_mov_0027D6F0);
+typedef struct {
+    f32 x, y, z;
+} V3f_local;
+void type01_mov_0027D6F0(PLW *wk);
+void type01_mov_0027D6F0(PLW *wk) {
+    PLW *temp_a2;
+    s8 temp_a1;
+
+    temp_a2 = wk->owner;
+    if ((temp_a2->unk_004 != 1) || (temp_a2->unk_005 != 0) ||
+        (temp_a1 = temp_a2->unk_006, temp_a1 != 7)) {
+        wk->unk_004 += 1;
+        return;
+    }
+    *(V3f_local *)((u8 *)wk + 0x3C) = *(V3f_local *)((u8 *)temp_a2 + 0x3C);
+    ef_char_move(wk);
+    if (M2C_FIELD(wk, s8 *, 0xB3) < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+    }
+}
 
 extern void (*type02_jmp_tbl__103[])();
 void type02_move_0027D790();
