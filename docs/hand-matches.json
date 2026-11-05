@@ -11341,6 +11341,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "efct2e_move@0x184280",
+   "function": "efct2e_move",
+   "address": "0x184280",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/efct2e.c",
+   "note": "f32 f=2.0f local held across branch; vec3 copy",
+   "evidence": [
+    "src/efct2e.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

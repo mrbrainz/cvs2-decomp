@@ -575,3 +575,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | efct23_move | 0x001839B0 | matched | Effect-family float aggregate and declaration repairs. |
 | smoke23_move | 0x00183CE0 | matched | Effect-family float aggregate and declaration repairs. |
 | pls00_move | 0x00275490 | matched | Effect-family float aggregate and declaration repairs. |
+| efct2e_move | 0x184280 | matched | f32 f=2.0f local held across branch; vec3 copy |
