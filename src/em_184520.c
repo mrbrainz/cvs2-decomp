@@ -562,7 +562,24 @@ void read19(PLW *wk) {
     next_read(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read1a);
+void read1a(PLW *wk);
+void read1a(PLW *wk) {
+    if (wk->unk_1E4[1] != 0) {
+        wk->unk_3D7[0xBB] = 1;
+        wk->unk_3D7[0xBC] = 8;
+        wk->unk_004 = 1;
+        wk->unk_005 = 0;
+        wk->unk_006 = 9;
+        wk->step = 0;
+        wk->unk_1B7 = 0;
+        ef_smoke_dash_set(wk, (u8) wk->dir);
+        wk->unk_022 = -1;
+        pl_char_set(wk, 0, 0x21);
+        *(u8 *)&wk->unk_49C[5] = 255;
+        return;
+    }
+    next_read(wk);
+}
 
 
 void read1b(PLW *wk) {
@@ -1344,7 +1361,19 @@ void em_read93(PLW *wk) {
     next_read(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_reada);
+extern void (*em_reada_tbl__1189[])();
+void em_reada(PLW *wk);
+void em_reada(PLW *wk) {
+    u16 temp_a2;
+
+    temp_a2 = (u8) wk->unk_3D7[0xC1];
+    if ((s32) temp_a2 >= 5) {
+        *(s16 *)(em_err_w2 + (wk->unk_548 * 2)) = (s16) temp_a2;
+        error_to_taiki(wk, 0x15);
+        return;
+    }
+    em_reada_tbl__1189[(temp_a2 & 0xFFFF)]();
+}
 
 void em_reada0();
 void em_reada0(PLW *wk) {

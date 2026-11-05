@@ -15,7 +15,30 @@ s32 GameoverMainMove(void) {
 
 INCLUDE_ASM("asm/nonmatchings/gameover", gameover_load);
 
-INCLUDE_ASM("asm/nonmatchings/gameover", gameover_init);
+extern s32 gover_gp;
+extern s8 gover_id;
+void gameover_init(void);
+void gameover_init(void) {
+    s32 temp_a0;
+
+    Sys->unk_000[3] += 1;
+    Sys->unk_000[0x2E] = 1;
+    Sys->unk_03B[0xD7] = 1;
+    if (Sys->unk_03B[0xCD] == 0) {
+        if (Sys->unk_000[0x2C] & 1) {
+            gover_id = 0;
+        } else {
+            gover_id = 1;
+        }
+    } else {
+        gover_id = Sys->unk_13F[0];
+    }
+    temp_a0 = gover_id * 0x174;
+    gover_gp = ((s32 *)&player_work->unk_558[0x1C])[temp_a0];
+    if ((M2C_FIELD(Sys, s8 *, 0x17F) != 0) || (Sys->unk_03B[3] == 0)) {
+        continue_fade();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/gameover", gameover_move);
 
