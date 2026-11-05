@@ -1,6 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+s32 shotchg_check(void *arg0, void *arg1, void *arg2);
+s32 charge_check(void *arg0, void *arg1, void *arg2);
 s32 button1_check(void *arg0, void *arg1, void *arg2);
 s32 rapid_check(void *arg0, void *arg1, void *arg2);
 s32 command_check(void *arg0, void *arg1, void *arg2);
@@ -736,7 +738,24 @@ void cmd_ck_move(void *arg0, void *arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/cmd", cmd_ck_shot);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", charge_check);
+extern s32 (*chg_check_tbl__715[])(void *, void *, void *);
+s32 charge_check(void *arg0, void *arg1, void *arg2) {
+    s8 temp_v1;
+    u8 *p = (u8 *)arg1;
+
+    if ((p[5] != 0) && (*(s8 *)((u8 *)arg0 + 6) != 0xD)) {
+        if (--p[5] != 0) {
+            return 1;
+        }
+    }
+    if (*(s8 *)((u8 *)arg0 + 5) == 0) {
+        temp_v1 = *(s8 *)((u8 *)arg0 + 6);
+        if (temp_v1 == 0xD || temp_v1 == 0x12) {
+            *(s8 *)((u8 *)arg1 + 3) = *(s8 *)((u8 *)arg1 + 3) + 1;
+        }
+    }
+    return chg_check_tbl__715[*(s8 *)arg1](arg0, arg1, arg2);
+}
 
 M2C_UNK chg_ck_move();
 void chg_ck_init();
@@ -1162,7 +1181,21 @@ void button1_ck_move(void *arg0, void *arg1, s32 arg2) {
     check_until(arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cmd", shotchg_check);
+extern void (*schg_check_tbl__1227[])();
+s32 shotchg_check(void *arg0, void *arg1, void *arg2) {
+    u8 *p = (u8 *)arg1;
+    u8 temp_a3;
+
+    temp_a3 = p[5];
+    if ((temp_a3 != 0) && (*(s8 *)((u8 *)arg0 + 6) != 0xD)) {
+        temp_a3 -= 1;
+        p[5] = temp_a3;
+        if (temp_a3 != 0) {
+            return 1;
+        }
+    }
+    return ((s32 (*)(void *, void *, void *))schg_check_tbl__1227[*(s8 *)arg1])(arg0, arg1, arg2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cmd", schg_ck_init);
 
