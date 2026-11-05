@@ -282,7 +282,25 @@ void pet1e_mv09(PLW *wk) {
     pet1e_mv09_jmp__356[wk->unk_006]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv09_00);
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} Mv09Pos;
+void pet1e_pos_set();
+void mv09_01();
+void mv09_00(PLW *wk, void *src);
+void mv09_00(PLW *wk, void *src) {
+    Mv09Pos pos;
+
+    wk->unk_006 += 1;
+    M2C_FIELD(wk, s8 *, 0xA4) = M2C_FIELD(src, s8 *, 0xA4);
+    pet1e_char_set(wk, 0xE);
+    prio_sub(wk, (s32)src, 1);
+    pet1e_pos_set(wk, src, &pos, 6);
+    *(Mv09Pos *)((u8 *)wk + 0x3C) = pos;
+    mv09_01(wk, src);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv09_01);
 

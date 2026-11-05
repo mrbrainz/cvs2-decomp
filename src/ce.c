@@ -721,11 +721,26 @@ void mes_window_ini(void) {
     nfInit(0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", omake_init);
+void omake_menu_ini(void);
+void omakeram_set();
+void omakeram_set();
+void omake_init(void);
+void omake_init(void) {
+    omakeram_set();
+    *(s16 *)((s8 *)Sys + 0xA) = 0;
+    color_edit_work.bytes[0x8] = 0;
+    color_edit_work.bytes[0x6] = 0;
+    color_edit_work.bytes[0x18] = 0;
+    color_edit_work.bytes[0x19] = 0;
+    color_edit_work.bytes[0x1A] = 0;
+    color_edit_work.bytes[0x1B] = 0;
+    color_edit_work.fields.unk1c = 0;
+    color_edit_work.bytes[0x1E] = color_edit_work.bytes[0x9];
+    omake_menu_ini();
+}
 
 void omake_exit_set(void);
 void omake_set();
-void omake_menu_ini(void);
 void omake_select(void);
 void omake_select(void) {
     s32 temp_a0;
@@ -788,7 +803,6 @@ void omake_exit_set(void) {
     M2C_FIELD(Sys, s16 *, 0xa) = 0;
 }
 
-void omakeram_set();
 
 void omake_menu_ini(void) {
     omakeini_jmp_tbl__1177[color_edit_work.bytes[0x18]]();
@@ -834,7 +848,6 @@ INCLUDE_ASM("asm/nonmatchings/ce", omake_set07);
 
 INCLUDE_ASM("asm/nonmatchings/ce", omake_set04_sub);
 
-void omakeram_set();
 void omakeram_set(void) {
     memcpy(ColorRam + 0x100, ColorRam + 0x10, 0x20);
 }

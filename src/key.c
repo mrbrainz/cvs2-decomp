@@ -77,7 +77,7 @@ M2C_UNK cmd_delete();
 void key_r_cursor(void);
 void key_l_cursor();
 M2C_UNK cmd_backspace();
-M2C_UNK cmd_mode_chg();
+void cmd_mode_chg(void);
 M2C_UNK cmd_next_bun();
 void cmd_komoji(void);
 void cmd_zenkaku(void);
@@ -363,18 +363,58 @@ loop_1:
     return temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", cmd_mode_chg);
+void skb_kill();
+M2C_UNK skb_exec();
+M2C_UNK skb_exec();
+void skb_kill();
+void kmj_kill();
+void kmj_kill();
+void kmj_kill();
+void skb_kill();
+void cmd_mode_chg(void) {
+    s32 cur;
+    u8 mode;
+    u32 flags;
 
-void skb_kill();
+    cur = inp_mode_get();
+    mode = M2C_FIELD(kb, u8 *, 0x4F);
+    if (cur == mode) {
+        return;
+    }
+
+    switch (mode) {
+    case 0:
+    case 1:
+        if (M2C_FIELD(kb, u8 *, 0x4A) & 0x2) {
+            return;
+        }
+        M2C_FIELD(kb, u8 *, 0x4B) = (u8)(mode | 0x4);
+        break;
+
+    case 3:
+        if (M2C_FIELD(kb, u8 *, 0x4A) & 0x5C) {
+            return;
+        }
+        /* fall through */
+    case 2:
+        if (M2C_FIELD(kb, u8 *, 0x4A) & 0x20) {
+            return;
+        }
+        flags = *(volatile u8 *)((u8 *)kb + 0x4B);
+        M2C_FIELD(kb, u8 *, 0x4B) = (u8)(flags & 0x4);
+        flags = *(volatile u8 *)((u8 *)kb + 0x4B);
+        flags |= *(volatile u8 *)((u8 *)kb + 0x4F);
+        M2C_FIELD(kb, u8 *, 0x4B) = (u8)flags;
+        break;
+    }
+
+    kmj_kill();
+    skb_kill();
+    skb_exec();
+}
+
 M2C_UNK inp_mode_set(M2C_UNK arg0);
-M2C_UNK skb_exec();
 M2C_UNK inp_mode_set(M2C_UNK arg0);
-M2C_UNK skb_exec();
-void skb_kill();
-void kmj_kill();
-void kmj_kill();
-void kmj_kill();
-void skb_kill();
 void cmd_mode_chg2(void);
 void cmd_mode_chg2(void) {
     s32 m = inp_mode_get();

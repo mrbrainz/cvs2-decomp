@@ -435,7 +435,24 @@ void type08_int(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls26", type08_mov);
+void type08_mov(PLW *wk);
+void type08_mov(PLW *wk) {
+    typedef struct {
+        f32 x;
+        f32 y;
+        f32 z;
+    } Position;
+
+    PLW *temp_v0;
+
+    temp_v0 = wk->owner;
+    *(Position *)((u8 *)wk + 0x3C) = *(Position *)((u8 *)temp_v0 + 0x3C);
+    ef_char_move();
+    if ((s8)wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+    }
+}
 
 extern void (*pls26_ty09_tbl__262[])();
 void type09_move();

@@ -143,7 +143,44 @@ void pshl2e_00_die(PLW *wk) {
     pshl2e_00_die_tbl__85[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2e", pshl2e_00_die0);
+void pshl2e_00_die0(PLW *wk);
+void pshl2e_00_die0(PLW *wk) {
+    typedef struct {
+        f32 x;
+        f32 y;
+        f32 z;
+    } Vec3;
+
+    PLW *temp_a2;
+    PLW *temp_s0;
+    PLW *temp_s1;
+    u8 *temp_a1;
+    s32 temp_v1;
+
+    temp_s1 = wk;
+    temp_s0 = wk->owner;
+    temp_a2 = temp_s0->opp;
+    temp_a1 = temp_s0->cd->anim;
+    temp_v1 = *(s32 *)(temp_a1 + 8);
+    temp_a1 += temp_v1;
+    wk->unk_005 += 1;
+    if (wk->unk_14F[2] != 0) {
+        temp_a2->unk_1D6 -= 1;
+        if (temp_a2->shell == temp_s1) {
+            temp_a2->shell = 0;
+        }
+    } else {
+        temp_s0->unk_1D6 -= 1;
+        temp_s0->shell = 0;
+    }
+    shell_char_set(temp_s1, temp_a1, 0xE);
+    *(Vec3 *)&temp_s1->unk_048 = *(Vec3 *)&temp_s0->unk_048;
+    temp_s1->unk_048 *= 2.0f;
+    temp_s1->unk_04C *= 2.0f;
+    if (temp_s1 == temp_s0->link) {
+        temp_s0->link = 0;
+    }
+}
 
 M2C_UNK shell_char_move();
 void pshl2e_00_die1();
