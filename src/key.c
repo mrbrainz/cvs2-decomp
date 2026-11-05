@@ -222,7 +222,11 @@ s32 inp_mode_get(void) {
     return M2C_FIELD(kb, u8 *, 0x4B) & 3;
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", inp_mode_set);
+M2C_UNK inp_mode_set(M2C_UNK arg0);
+M2C_UNK inp_mode_set(M2C_UNK arg0) {
+    *(u8 *)((u8 *)kb + 0x4B) &= 0xC;
+    *(u8 *)((u8 *)kb + 0x4B) |= (u8)arg0;
+}
 
 s32 zenkaku_ck();
 s32 zenkaku_ck(void) {
@@ -362,9 +366,9 @@ loop_1:
 INCLUDE_ASM("asm/nonmatchings/key", cmd_mode_chg);
 
 void skb_kill();
-M2C_UNK inp_mode_set(M2C_UNK);
+M2C_UNK inp_mode_set(M2C_UNK arg0);
 M2C_UNK skb_exec();
-M2C_UNK inp_mode_set(M2C_UNK);
+M2C_UNK inp_mode_set(M2C_UNK arg0);
 M2C_UNK skb_exec();
 void skb_kill();
 void kmj_kill();

@@ -11,6 +11,7 @@ void esel_work_mov00();
 extern void (*esel_work_jmp__1531[])();
 void esel_work_move();
 #include "m2c.h"
+extern union { u8 v_u8[0x20 / 1]; u16 v_u16[0x20 / 2]; } SelectWork;
 s32 Push_work();
 void esel_work_die();
 
@@ -22,11 +23,11 @@ INCLUDE_ASM("asm/nonmatchings/esel", flCreateTextureFromPIC_2);
 
 INCLUDE_ASM("asm/nonmatchings/esel", EasySelectMainMove);
 
-extern u8 SelectWork[];
+
 extern void (*easy_sel_main_jmp__66[])();
 void esel_sub_main();
 void esel_sub_main(void) {
-    easy_sel_main_jmp__66[SelectWork[0]]();
+    easy_sel_main_jmp__66[SelectWork.v_u8[0]]();
 }
 
 M2C_UNK esel_init_sub();
@@ -35,8 +36,8 @@ void esel_init(void);
 void esel_init(void) {
     u32 temp_a0;
 
-    temp_a0 = SelectWork[0x0] + 1;
-    SelectWork[0x0] = temp_a0;
+    temp_a0 = SelectWork.v_u8[0x0] + 1;
+    SelectWork.v_u8[0x0] = temp_a0;
     Sys->unk_000[0x2E] = 1;
     Work_init_all(temp_a0);
     Palette_Init();
@@ -48,7 +49,7 @@ void esel_init(void) {
     light_set(0);
     load(0x30);
     load_set(7);
-    if (SelectWork[0x1f] != 4) {
+    if (SelectWork.v_u8[0x1f] != 4) {
         sdStreamStopN();
         sdSelVoiceLoadN();
         CpSnd_na_vo_Req(0x7B, 8);
@@ -64,15 +65,15 @@ M2C_UNK load_req_player_face(M2C_UNK);
 void esel_wait();
 void esel_wait(void) {
     if (LoadBusyCheck() == 0) {
-        SelectWork[0x0] += 1;
-        if (SelectWork[0x1f] == 0) {
+        SelectWork.v_u8[0x0] += 1;
+        if (SelectWork.v_u8[0x1f] == 0) {
             Sys->unk_000[0x2E] = 0;
         }
         sel_item00_set();
         esel_work_set();
         M2C_FIELD(Sys, s16 *, 0x10) = 0x1E;
         screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 0x10), 0);
-        if (SelectWork[0x1f] != 4) {
+        if (SelectWork.v_u8[0x1f] != 4) {
             if (M2C_FIELD(Sys, s32 *, 0x1C) & 1) {
                 CpSnd_stream_play(0xE);
             } else {
@@ -262,7 +263,20 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov13_00);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov13_01);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov13_02);
+extern u8 model_work[];
+void esel_work_mov13_02(void *arg0);
+void esel_work_mov13_02(void *arg0) {
+    s8 temp_a1;
+    s16 idx;
+    s8 val;
+
+    temp_a1 = M2C_FIELD(arg0, s8 *, 0x23);
+    idx = temp_a1 % 16;
+    val = *((s8 *)((u8 *)&SelectWork.v_u16[11]) + idx);
+    M2C_FIELD(arg0, s32 *, 0x38) = 0xC28BE666;
+    M2C_FIELD(arg0, s16 *, 0x88) = (s16) (M2C_FIELD(arg0, s16 *, 0x90) + val);
+    M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov14);
 

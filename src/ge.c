@@ -56,7 +56,30 @@ void mode_edit(void) {
     mode_edit__195[Sys->unk_000[4]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", mode_edit_0000);
+extern s8 ge_no;
+M2C_UNK gr_menu_set02();
+extern s8 ge_gauge[2];
+extern s8 mc_id;
+void mode_edit_0000(void);
+void mode_edit_0000(void) {
+    s8 *temp_v1;
+
+    Sys->unk_000[6] = mc_id;
+    if (M2C_FIELD(Sys, s16 *, 0xA) != 0) {
+        M2C_FIELD(Sys, s16 *, 0xA) -= 1;
+        return;
+    }
+    Sys->unk_000[4] += 1;
+    M2C_FIELD(Sys, s16 *, 0xA) = 0x15;
+    screen_fade_set(-1, M2C_FIELD(Sys, s16 *, 0xA), 0);
+    M2C_FIELD(Sys, s16 *, 0xE) = 0;
+    temp_v1 = ge_gauge + mc_id;
+    if (*temp_v1 < 0) {
+        *temp_v1 = 6;
+    }
+    ge_no = 0;
+    gr_menu_set02();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", mode_edit_0001);
 
