@@ -36,6 +36,7 @@ class Normalization(unittest.TestCase):
             (('mult', '$zero, $a0, $a1'), ('mult', '$a0, $a1')),
             (('divu', '$zero, $v0, $a2'), ('divu', '$v0, $a2')),
             (('dli', '$a0, 32'), ('ori', '$a0, $zero, 0x20')),
+            (('not', '$a2,$a2'), ('nor', '$a2,$a2,$zero')),
         ]
         for left, right in pairs:
             with self.subTest(left=left):
@@ -62,6 +63,7 @@ class Normalization(unittest.TestCase):
         self.assertNotEqual(norm('lbu', 'v0,4(a0)'), norm('lb', 'v0,4(a0)'))
         self.assertNotEqual(norm('paddub', 'v0,a0,zero'), norm('paddub', 'v1,a0,zero'))
         self.assertNotEqual(norm('jr', 'ra'), norm('jr', 'a0'))
+        self.assertNotEqual(norm('not', 'a2,a2'), norm('nor', 'a2,a2,a1'))
 
     def test_padding_and_internal_nops(self):
         left = ['jr ra', 'nop ', 'nop ']

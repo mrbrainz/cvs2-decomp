@@ -23,6 +23,7 @@ def norm(m, ops):
     r = f"{m} {ops}"
     r = {"sll zero,zero,0": "nop "}.get(r, r)
     r = re.sub(r"^(mult|multu|div|divu) zero,", r"\1 ", r)  # 3-operand form with rd=zero is the same encoding
+    r = re.sub(r"^not (\w+),(\w+)$", r"nor \1,\2,zero", r)
     r = re.sub(r"^beq zero,zero$", "b ", r)
     r = re.sub(r"^dli (\w+),(\d+)$", r"ori \1,zero,\2", r)  # objdump's alias for ori rX,zero,imm
     r = re.sub(r"^(bne|beq) (\w+),zero$", lambda x: x.group(1)+"z "+x.group(2), r)
