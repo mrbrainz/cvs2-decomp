@@ -333,7 +333,33 @@ void tk_tor_honsen_mv(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_tor_number_mv);
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_tor_waku_mv);
+extern u8 MyEntryInfo[];
+extern void *DispEntryPtr;
+extern u8 my_name_cursor_tbl[];
+extern f32 tr_pos[2];
+void tk_tor_waku_mv(void *arg0);
+void tk_tor_waku_mv(void *arg0) {
+    s32 i;
+    u8 *entry;
+    f32 *p = (f32 *)arg0;
+
+    p[12] = tr_pos[0];
+    p[13] = tr_pos[1];
+    if (((u8) Tr_matching_chat != 0) || (MyEntryInfo[1] == 0) || (MyEntryInfo[2] == 0)) {
+        *((s8 *)arg0 + 2) = 0;
+        return;
+    }
+    entry = (u8 *)DispEntryPtr;
+    for (i = 0; i < (s32) (u8) CurrentBlockType; i++) {
+        if ((MyEntryInfo[1] == entry[1]) && (MyEntryInfo[2] == entry[2])) {
+            *((s8 *)arg0 + 2) = 1;
+            *(f32 *)((u32)arg0 + 0x34) = *(f32 *)((u8 *)my_name_cursor_tbl + (u32)i * 4);
+            return;
+        }
+        entry += 0x20;
+    }
+    *((s8 *)arg0 + 2) = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_lose_mv);
 
