@@ -10641,6 +10641,226 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "free_mov_00287280@0x00287280",
+   "function": "free_mov_00287280",
+   "address": "0x00287280",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct_286EF0",
+   "note": "Local float aggregate copy restores instruction order.",
+   "evidence": [
+    "efct_286EF0"
+   ],
+   "date": null,
+   "commit": "f304058f",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type02_mov_0027D8A0@0x0027D8A0",
+   "function": "type02_mov_0027D8A0",
+   "address": "0x0027D8A0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls16",
+   "note": "Local float aggregate copy restores instruction order.",
+   "evidence": [
+    "pls16"
+   ],
+   "date": null,
+   "commit": "f304058f",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type00_mov_00285FC0@0x00285FC0",
+   "function": "type00_mov_00285FC0",
+   "address": "0x00285FC0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls22",
+   "note": "Local float aggregate copy restores instruction order.",
+   "evidence": [
+    "pls22"
+   ],
+   "date": null,
+   "commit": "f304058f",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type04_int_002867B0@0x002867B0",
+   "function": "type04_int_002867B0",
+   "address": "0x002867B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls22",
+   "note": "Local float aggregate copy restores instruction order.",
+   "evidence": [
+    "pls22"
+   ],
+   "date": null,
+   "commit": "f304058f",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "vs13_appear3@0x001C2F00",
+   "function": "vs13_appear3",
+   "address": "0x001C2F00",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl00",
+   "note": "Local float aggregate copy restores instruction order.",
+   "evidence": [
+    "pl00"
+   ],
+   "date": null,
+   "commit": "f304058f",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type0D_mov@0x00289910",
+   "function": "type0D_mov",
+   "address": "0x00289910",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls26",
+   "note": "Local float aggregate copy restores instruction order.",
+   "evidence": [
+    "pls26"
+   ],
+   "date": null,
+   "commit": "f304058f",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "ty01_app02@0x001CD8E0",
+   "function": "ty01_app02",
+   "address": "0x001CD8E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl04",
+   "note": "Local float aggregate copy restores instruction order.",
+   "evidence": [
+    "pl04"
+   ],
+   "date": null,
+   "commit": "f304058f",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "move_free_002DABF0@0x002DABF0",
+   "function": "move_free_002DABF0",
+   "address": "0x002DABF0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl15",
+   "note": "Local float aggregate copy restores instruction order.",
+   "evidence": [
+    "pshl15"
+   ],
+   "date": null,
+   "commit": "f304058f",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls1a_move@0x0027FFD0",
+   "function": "pls1a_move",
+   "address": "0x0027FFD0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls1a",
+   "note": "Local float aggregate copy restores instruction order.",
+   "evidence": [
+    "pls1a"
+   ],
+   "date": null,
+   "commit": "f304058f",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl14_0a_mov@0x002A6650",
+   "function": "pshl14_0a_mov",
+   "address": "0x002A6650",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl14",
+   "note": "Local float aggregate copy restores instruction order.",
+   "evidence": [
+    "pshl14"
+   ],
+   "date": null,
+   "commit": "f304058f",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl2e_02_mov0@0x002BB270",
+   "function": "pshl2e_02_mov0",
+   "address": "0x002BB270",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pshl2e",
+   "note": "Local float aggregate copy restores instruction order.",
+   "evidence": [
+    "pshl2e"
+   ],
+   "date": null,
+   "commit": "f304058f",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

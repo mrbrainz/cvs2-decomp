@@ -540,3 +540,14 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | continue_set02 | 0x00151C70 | matched | Local float aggregate copy restores load and store order. |
 | pls2e_mov40 | 0x00291590 | matched | Local float aggregate copy restores load and store order. |
 | pls2e_mov60 | 0x00291920 | matched | Local float aggregate copy restores load and store order. |
+| free_mov_00287280 | 0x00287280 | matched | Local float aggregate copy restores instruction order. |
+| type02_mov_0027D8A0 | 0x0027D8A0 | matched | Local float aggregate copy restores instruction order. |
+| type00_mov_00285FC0 | 0x00285FC0 | matched | Local float aggregate copy restores instruction order. |
+| type04_int_002867B0 | 0x002867B0 | matched | Local float aggregate copy restores instruction order. |
+| vs13_appear3 | 0x001C2F00 | matched | Local float aggregate copy restores instruction order. |
+| type0D_mov | 0x00289910 | matched | Local float aggregate copy restores instruction order. |
+| ty01_app02 | 0x001CD8E0 | matched | Local float aggregate copy restores instruction order. |
+| move_free_002DABF0 | 0x002DABF0 | matched | Local float aggregate copy restores instruction order. |
+| pls1a_move | 0x0027FFD0 | matched | Local float aggregate copy restores instruction order. |
+| pshl14_0a_mov | 0x002A6650 | matched | Local float aggregate copy restores instruction order. |
+| pshl2e_02_mov0 | 0x002BB270 | matched | Local float aggregate copy restores instruction order. |
