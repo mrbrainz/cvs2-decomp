@@ -675,7 +675,9 @@ void rate_escape1(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", special_req_ck);
+s32 special_req_ck(void) {
+    return !(((u8) player_work->unk_1A4 | (u8) player_work[1].unk_1A4) == 0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl0f_auto_atck);
 

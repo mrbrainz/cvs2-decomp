@@ -11401,6 +11401,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "special_req_ck@0x299BB0",
+   "function": "special_req_ck",
+   "address": "0x299BB0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl_2960A0.c",
+   "note": "!(x==0) form",
+   "evidence": [
+    "src/pl_2960A0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "load_temp@0x353550",
+   "function": "load_temp",
+   "address": "0x353550",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/init_3522D0.c",
+   "note": "off + (base + page<<10) s32 add order",
+   "evidence": [
+    "src/init_3522D0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

@@ -605,7 +605,11 @@ s32 tmpoffset(s32 arg0) {
     return (var_v0 << 0xC) | (temp_a0 % 1024);
 }
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", load_temp);
+void *load_temp(s32 arg0) {
+    s16 page = arg0 >> 0xC;
+    s16 off = arg0 & 0xFFF;
+    return (void *)((s32)off + ((s32)temp_pages + (page << 0xA)));
+}
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", read_temp);
 
