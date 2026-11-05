@@ -437,8 +437,10 @@ TIER_POLICY = {'cheap': {'backend': 'claude-haiku', 'max_diff': 8,
 def cheap_skip_reason(target, score, draft):
     """R53: why the cheap tier did not call a model, for logs, handoff and attempt record."""
     limit = TIER_POLICY['cheap']['max_diff']
-    if draft is None or score is None:
+    if draft is None:
         return 'no draft'
+    if score is None:
+        return 'draft does not compile'
     if score == 0:
         return 'already MATCH'
     if score > limit:
@@ -1241,9 +1243,11 @@ def _run_one_scoped(a, log):
                      '--reason', 'daemon parked: ' + park_reason, env=env)
         out.update(status='parked', reason=park_reason)
         return out
-    if best is None:
-        matching('recover', target, '--expected-owner', a.owner, '--reason', 'daemon: no draft; no worker launched', '--force', env=env)
-        out['status'] = 'no draft'
+    if best is None or score is None:
+        reason = 'no draft' if best is None else 'draft does not compile'
+        matching('recover', target, '--expected-owner', a.owner, '--reason',
+                 'daemon: ' + reason + '; no worker launched', '--force', env=env)
+        out['status'] = reason
         return out
     try:
         matching('run', target, '--owner', a.owner, '--token', token, '--draft', str(best), *meta, env=env)
@@ -1740,6 +1744,8 @@ def main():
             ap.error('--backends must contain known backend names separated by commas')
         if (a.workers > 1 or a.backends) and a.cheap_tier:
             ap.error('backend-pool concurrency and tier routing are separate modes')
+        if a.cheap_tier and a.backend != 'stub':
+            ap.error('--cheap-tier uses its own Haiku backend; omit --backend or --cheap-tier')
         if a.strong_tier and not a.cheap_tier:
             ap.error('--strong-tier requires explicit --cheap-tier')
         if a.cheap_tier and not a.tier0:

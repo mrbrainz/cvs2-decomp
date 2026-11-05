@@ -442,6 +442,21 @@ class CheapTierTest(unittest.TestCase):
         args = queue.call_args.args
         self.assertEqual(args[args.index('--tier') + 1], 'cheap')
 
+    def test_uncompilable_cheap_skip_recovers_without_submission(self):
+        a = type('A', (), dict(row_owner=None, owner='owner', target='tu/f', backend='stub',
+                              attempts=3, commit=False, batch=5, tier0=True, cheap_tier=True,
+                              perm_time=0))()
+        def matching(*args, **kw):
+            return '{"target":"tu/f", "token":"token"}' if args[0] == 'claim' else ''
+        with patch.object(d, 'matching', side_effect=matching) as queue, \
+                patch.object(d, 'tier0', return_value=(None, Path('broken.c'), [])), \
+                patch.object(d, 'log_tier0'):
+            out = d.run_one(a, None)
+        self.assertEqual((out['tier'], out['status'], out['reason']),
+                         ('cheap-skipped', 'draft does not compile', 'draft does not compile'))
+        self.assertEqual([call.args[0] for call in queue.call_args_list if call.args[0] != 'phase'],
+                         ['claim', 'recover'])
+
     def test_skip_reasons_named_per_target(self):
         # R53: over-limit and no-draft cheap skips, and an already-submitted claim, each say why.
         self.assertEqual(d.cheap_skip_reason('tu/f', 12, Path('d.c')), 'diff 12 > limit 8')
@@ -876,7 +891,8 @@ class BackendPoolTest(unittest.TestCase):
 
     def test_cli_rejects_invalid_pool_before_claiming(self):
         cases = (['--workers', '0'], ['--batch', '0'], ['--backends', 'stub,bogus'],
-                 ['--workers', '2', '--cheap-tier'])
+                 ['--workers', '2', '--cheap-tier'],
+                 ['--backend', 'codex-luna-low', '--cheap-tier'])
         for flags in cases:
             with patch.object(sys, 'argv', ['match_daemon.py', 'run', *flags]), \
                     patch.object(d, 'run_one') as run, patch('sys.stderr'):
