@@ -6,7 +6,7 @@ void efct_die_0017AC70();
 void efct16_set();
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-extern u8 efct_move_0017AAB0[];
+void efct_move_0017AAB0(PLW *wk);
 s32 efct02_set();
 s32 efct02_set(void *arg0) {
     PLW *temp_v0;
@@ -43,7 +43,22 @@ void efct16_set(PLW *wk) {
     efct06_set(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct_17A9C0", efct_move_0017AAB0);
+typedef struct { f32 x, y, z; } V3f;
+typedef struct { f32 a, b, c, d; } V4f;
+extern void (*efct_jmp_tbl__54[])();
+void efct_move_0017AAB0(PLW *wk) {
+    PLW *temp_v1;
+
+    temp_v1 = wk->owner;
+    wk->unk_024 = temp_v1->unk_024;
+    wk->unk_08B = temp_v1->unk_08B - 1;
+    wk->disp_flags = temp_v1->disp_flags;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_v1 + 0x60);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_v1 + 0x48);
+    if (special_req_ck() == 0) {
+        efct_jmp_tbl__54[wk->unk_004](wk);
+    }
+}
 
 void efct_char_set_0017AC90(PLW *wk);
 void efct_int_0017AB60(PLW *wk);

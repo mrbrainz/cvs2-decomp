@@ -6,7 +6,7 @@ void efct19_ers();
 void efct19_die();
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-extern u8 efct19_move[];
+void efct19_move(PLW *wk);
 s32 efct19_set();
 s32 efct19_set(void *arg0) {
     PLW *temp_v0;
@@ -23,7 +23,21 @@ s32 efct19_set(void *arg0) {
     return (s32) temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct19", efct19_move);
+typedef struct { f32 a, b, c, d; } V4f;
+extern void (*efct19_jmp_tbl__44[])();
+void efct19_move(PLW *wk) {
+    PLW *temp_v1;
+
+    temp_v1 = wk->owner;
+    wk->unk_024 = temp_v1->unk_024;
+    wk->unk_08B = temp_v1->unk_08B - 1;
+    wk->disp_flags = temp_v1->disp_flags;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_v1 + 0x60);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_v1 + 0x48);
+    if (special_req_ck() == 0) {
+        efct19_jmp_tbl__44[wk->unk_004](wk);
+    }
+}
 
 void efct19_char_set(PLW *wk);
 void efct19_int(PLW *wk);
