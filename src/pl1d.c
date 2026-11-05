@@ -1418,7 +1418,33 @@ void pl1d_nage0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_nage1);
 
-INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_nage2);
+void pl1d_nage2(PLW *wk);
+void pl1d_nage2(PLW *wk) {
+    s32 var_v1;
+    s8 temp_a0;
+
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        catch_out(wk, 0x48);
+    }
+    pl_char_move(wk);
+    temp_a0 = wk->frm_02;
+    if (temp_a0 != 0) {
+        if (wk->dir != 0) {
+            var_v1 = -(s8) temp_a0;
+        } else {
+            var_v1 = (s8) temp_a0;
+        }
+        wk->pos_x += (s16) var_v1;
+        if (wk->frm_02 == 0x18) {
+            ef_gr_set(wk, 0, 0);
+        }
+        wk->frm_02 = 0;
+    }
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+    }
+}
 
 void pl1d_jnage0();
 void pl1d_jnage0(PLW *wk) {
