@@ -94,7 +94,37 @@ void free14_ps_move(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/free14", free14_int);
+void free14_char_set(PLW *wk);
+void efct14_char_set(PLW *wk);
+void free14_int(PLW *wk);
+void free14_int(PLW *wk) {
+    struct copyvec { f32 v[3]; };
+    PLW *temp_s0;
+    f32 x;
+    f32 y;
+    f32 z;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    wk->cd = temp_s0->cd;
+    wk->unk_022 = 0;
+    if (wk->unk_020 == 0) {
+        free14_char_set(wk);
+    } else {
+        efct14_char_set(wk);
+    }
+
+    *(struct copyvec *)((u8 *)wk + 0x3C) = *(struct copyvec *)((u8 *)temp_s0 + 0x3C);
+    wk->unk_0A5[0] = 1;
+    wk->disp_prio = temp_s0->disp_prio;
+    wk->dir = 0;
+    wk->unk_0A8[1] = 0x10;
+    wk->unk_0A8[0] = 0x10;
+    wk->unk_0A8[3] = 0x20;
+    wk->unk_0A8[2] = 0x20;
+    M2C_FIELD(wk, u8 *, 0x26) = 4;
+    M2C_FIELD(wk, u8 *, 0x27) = 1;
+}
 
 void free14_ps_int(PLW *wk);
 void free14_ps_int(PLW *wk) {
@@ -119,8 +149,6 @@ void free14_ps_int(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-void free14_char_set(PLW *wk);
-void efct14_char_set(PLW *wk);
 void free14_mov(PLW *wk);
 void free14_mov(PLW *wk) {
     PLW *temp_s0;

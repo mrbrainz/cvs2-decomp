@@ -93,7 +93,26 @@ void type00_int_00283270(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls1e", type00_mov_00283360);
 
-INCLUDE_ASM("asm/nonmatchings/pls1e", ty00_m00_00283440);
+void ty00_m00_00283440(PLW *wk);
+void ty00_m00_00283440(PLW *wk) {
+    struct copyvec { f32 v[4]; };
+    PLW *temp_a2;
+    s16 temp_a1;
+
+    temp_a2 = wk->owner;
+    wk->alpha += 0.0625f;
+    temp_a1 = wk->timer;
+    wk->timer = temp_a1 - 1;
+    if (temp_a1 == 0) {
+        wk->unk_005 += 1;
+        *(struct copyvec *)((u8 *)wk + 0x60) = *(struct copyvec *)((u8 *)temp_a2 + 0x60);
+        return;
+    }
+    if ((s8)M2C_FIELD(temp_a2, s8 *, 0x3C4) != 0) {
+        wk->unk_005 += 1;
+        wk->unk_005 += 1;
+    }
+}
 
 void ty00_m01_002834D0();
 void ty00_m01_002834D0(PLW *wk) {

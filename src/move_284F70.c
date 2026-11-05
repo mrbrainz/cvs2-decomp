@@ -8,7 +8,7 @@ void pl20_eff_die();
 s32 Push_work();
 void pl20_eff_erase();
 
-extern u8 pl20_eff_main[];
+void pl20_eff_main(PLW *wk);
 void pl20_eff_set(void *arg0, s8 arg1, s8 arg2);
 void pl20_eff_set(void *arg0, s8 arg1, s8 arg2) {
     u8 *temp_a0;
@@ -31,7 +31,30 @@ void pl20_eff_set(void *arg0, s8 arg1, s8 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/move_284F70", pl20_eff_main);
+extern void (*eff_jmp_tbl__45[])();
+void pl20_eff_main(PLW *wk) {
+    struct v3 { f32 v[3]; };
+    struct v4 { f32 v[4]; };
+    PLW *temp_a2;
+    PLW *temp_a3;
+    s8 temp_a1;
+
+    temp_a2 = wk->owner;
+    temp_a1 = wk->unk_001;
+    temp_a3 = temp_a2->opp;
+    if (temp_a1 != temp_a2->unk_001) {
+        Push_work(wk, temp_a1, temp_a2, temp_a3);
+        return;
+    }
+    M2C_FIELD(wk, f32 *, 0x48) = M2C_FIELD(temp_a2, f32 *, 0x48);
+    M2C_FIELD(wk, f32 *, 0x4C) = M2C_FIELD(temp_a2, f32 *, 0x4C);
+    M2C_FIELD(wk, f32 *, 0x50) = M2C_FIELD(temp_a2, f32 *, 0x50);
+    *(struct v4 *)((u8 *)wk + 0x60) = *(struct v4 *)((u8 *)temp_a2 + 0x60);
+    wk->disp_flags = temp_a2->disp_flags;
+    if (M2C_FIELD(temp_a3, u8 *, 0x1A4) == 0) {
+        eff_jmp_tbl__45[wk->unk_004](wk, temp_a1, temp_a2, temp_a3);
+    }
+}
 
 void pl20_eff_init();
 void pl20_eff_init(PLW *wk) {
