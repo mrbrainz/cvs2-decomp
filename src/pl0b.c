@@ -1559,7 +1559,7 @@ void pl0b_spe3(PLW *wk) {
     }
 }
 
-s32 pshl_vs_atck_ck(PLW *);
+s32 pshl_vs_atck_ck(PLW *arg0);
 void pl0b_spe4();
 void pl0b_spe4(PLW *arg0) {
     pl_char_move(arg0);
@@ -1688,7 +1688,29 @@ void pl0b_spe_land_set(PLW *wk) {
     pl_char_set(wk, 2, 0x28);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0b", pshl_vs_atck_ck);
+extern PLW *Hitck_chain_top;
+s32 pshl_vs_atck_ck(PLW *arg0) {
+    PLW *var_s0;
+    ATKBOX *temp_s1;
+    u8 temp_v0;
+    u8 temp_v0_2;
+
+    temp_v0 = arg0->frame->atk_idx;
+    if (temp_v0 != 0) {
+        temp_s1 = &arg0->atk_tbl[temp_v0 & 0xFF];
+        var_s0 = Hitck_chain_top;
+        while (var_s0 != 0) {
+            if ((M2C_FIELD(var_s0, s8 *, 2) != 0) && (M2C_FIELD(var_s0, u8 *, 0x140) == 0) && (M2C_FIELD(var_s0, s8 *, 0) == 1) && (M2C_FIELD(var_s0, s8 *, 4) == 1)) {
+                temp_v0_2 = *M2C_FIELD(var_s0, u8 **, 0x178);
+                if ((temp_v0_2 != 0) && (hit_range_ck(arg0, var_s0, &temp_s1->box, (HITBOX *)(M2C_FIELD(var_s0, s32 *, 0x160) + ((temp_v0_2 & 0xFF) * 8))) == 1)) {
+                    return 1;
+                }
+            }
+            var_s0 = M2C_FIELD(var_s0, void **, 0xC);
+        }
+    }
+    return 0;
+}
 
 extern void (*pl0b_nage_tbl1__1135[])();
 extern void (*pl0b_nage_tbl__1134[])();
