@@ -1170,7 +1170,12 @@ void grd_special(PLW *atk, PLW *def) {
     atk->unk_14E = 0x10;
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", auto_grd_time_set);
+void auto_grd_time_set(PLW *wk) {
+    s8 *base = (s8 *)Sys;
+    if (base[wk->unk_548 + 0x12E] == 1) {
+        auto_grd_timer[wk->unk_0AF] = 0x3C;
+    }
+}
 
 /* Can the defender guard this attack? Includes the auto-guard (Sys->unk_12E) path. */
 s32 grd_enable_ck(PLW *wk, PLW *atk, ATKBOX *ab) {
