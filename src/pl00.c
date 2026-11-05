@@ -204,7 +204,27 @@ void vs13_appear2(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl00", vs13_appear3);
+M2C_UNK pl_jump_sub();
+extern u8 pl_init_pos_tbl[];
+void vs13_appear3(PLW *wk);
+void vs13_appear3(PLW *wk) {
+    struct pos3 { f32 x, y, z; };
+    u8 *temp_v0;
+
+    pl_jump_sub();
+    if (land_pos_ck((s32) wk) == 1) {
+        wk->step += 1;
+        wk->unk_157 = 0;
+        wk->unk_1B1[1] = 0;
+        temp_v0 = pl_init_pos_tbl + (wk->unk_548 * 0xC);
+        *(struct pos3 *)((u8 *)wk + 0x3C) = *(struct pos3 *)((u8 *)temp_v0 + 0);
+        pl_char_set(wk, 0, 0x11);
+        pl_land_sd(wk);
+        ef_gr_set(wk, 0, 0);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 void vs13_appear4();
 void vs13_appear4(PLW *wk) {
@@ -693,7 +713,6 @@ void pl00_sp01(PLW *wk) {
     pl_char_move(wk);
 }
 
-M2C_UNK pl_jump_sub();
 void pl00_sp02();
 void pl00_sp02(PLW *wk) {
     pl_jump_sub();

@@ -97,7 +97,21 @@ void type00_move_00285EB0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls22", type00_int_00285F30);
 
-INCLUDE_ASM("asm/nonmatchings/pls22", type00_mov_00285FC0);
+void type00_mov_00285FC0(PLW *wk);
+void type00_mov_00285FC0(PLW *wk) {
+    struct pos3 { f32 x, y, z; };
+    u8 *link;
+    f32 fx;
+    f32 fy;
+    f32 fz;
+
+    link = *(u8 **)((u8 *)wk + 0x14);
+    *(struct pos3 *)((u8 *)wk + 0x3C) = *(struct pos3 *)((u8 *)link + 0x3C);
+    ef_char_move();
+    if (*(s8 *)(link + 0x4) >= 2) {
+        *(s8 *)((u8 *)wk + 0x4) += 1;
+    }
+}
 
 extern void (*type01_jmp_tbl__81[])();
 void type01_move_00286030(PLW *wk);
@@ -216,7 +230,22 @@ void type03_mov_002866C0(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls22", type04_move_00286730);
 
-INCLUDE_ASM("asm/nonmatchings/pls22", type04_int_002867B0);
+void type04_int_002867B0(PLW *wk);
+void type04_int_002867B0(PLW *wk) {
+    struct pos3 { f32 x, y, z; };
+    PLW *temp_s0;
+    f32 f2;
+    f32 f1;
+    f32 f0;
+
+    temp_s0 = wk->owner;
+    wk->unk_004 += 1;
+    pls22_init_comn(wk, temp_s0);
+    pls22_char_set(wk, 9);
+    wk->dir = temp_s0->dir;
+    *(struct pos3 *)((u8 *)wk + 0x3C) = *(struct pos3 *)((u8 *)temp_s0 + 0x3C);
+    type04_mov_00286830(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls22", type04_mov_00286830);
 

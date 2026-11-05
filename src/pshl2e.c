@@ -309,7 +309,35 @@ void pshl2e_02_mov(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2e", pshl2e_02_mov0);
+void pshl2e_02_mov0(PLW *wk);
+void pshl2e_02_mov0(PLW *wk) {
+    struct pos3 { f32 x, y, z; };
+    PLW *temp_a1;
+    PLW *temp_s0;
+
+    temp_s0 = wk;
+    temp_a1 = wk->owner;
+    wk->vel_x -= 1;
+    wk->unk_048 += 0.2f * temp_a1->unk_048;
+    wk->unk_04C += 0.2f * temp_a1->unk_04C;
+    if (wk->vel_x == 0) {
+        f32 f_a;
+        f32 f_b;
+        f32 f_c;
+
+        temp_s0->unk_005 += 1;
+        *(struct pos3 *)((u8 *)temp_s0 + 0x48) = *(struct pos3 *)((u8 *)temp_a1 + 0x48);
+        temp_s0->unk_048 *= 2.0f;
+        temp_s0->unk_04C *= 2.0f;
+    }
+    if (((u8) temp_a1->unk_190[2] != 0) || (temp_a1->unk_153 != 0)) {
+        temp_s0->unk_004 += 1;
+        temp_s0->unk_005 = 0;
+        temp_s0->unk_002 = 0;
+    }
+    pshl2e_02_pos(temp_s0);
+    shell_char_move(temp_s0);
+}
 
 void pshl2e_02_mov1();
 void pshl2e_02_mov1(PLW *wk) {

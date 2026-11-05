@@ -42,7 +42,7 @@ void pls1a_set(s32 arg0, s32 arg1) {
 
 #include "m2c.h"
 typedef struct { f32 x, y, z; } V3f;
-M2C_UNK pls1a_move(void *, s32);
+s32 pls1a_move(void *arg0, s32 arg1);
 
 void free_set_0027FF30(s32 arg0, s32 arg1) {
     s32 temp_a1;
@@ -65,7 +65,33 @@ void free_set_0027FF30(s32 arg0, s32 arg1) {
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/pls1a", pls1a_move);
+extern void (*pls1a_jmp_tbl1__64[])();
+extern void (*pls1a_jmp_tbl__63[])();
+s32 pls1a_move(void *arg0, s32 arg1) {
+    struct pos3 { f32 x, y, z; };
+    s8 temp_a1;
+    void *temp_a2;
+    void *temp_a3;
+
+    temp_a2 = M2C_FIELD(arg0, void **, 0x18);
+    temp_a1 = M2C_FIELD(arg0, s8 *, 1);
+    temp_a3 = M2C_FIELD(temp_a2, void **, 0x3B0);
+    if (temp_a1 != M2C_FIELD(temp_a2, s8 *, 1)) {
+        Push_work(arg0, temp_a1, temp_a2, temp_a3);
+    } else if (M2C_FIELD(arg0, s8 *, 0x20) >= 0x2B) {
+        M2C_FIELD(arg0, f32 *, 0x60) = M2C_FIELD(temp_a2, f32 *, 0x60);
+        M2C_FIELD(arg0, s32 *, 0x28) = M2C_FIELD(temp_a2, s32 *, 0x28);
+        M2C_FIELD(arg0, s32 *, 0x28) = M2C_FIELD(arg0, s32 *, 0x28) | 0x20;
+        *(struct pos3 *)((u8 *)arg0 + 0x48) = *(struct pos3 *)((u8 *)temp_a2 + 0x48);
+        if (M2C_FIELD(temp_a3, u8 *, 0x1A4) == 0) {
+            pls1a_jmp_tbl1__64[M2C_FIELD(arg0, s8 *, 4)](arg0, temp_a1, temp_a2, temp_a3);
+        }
+    } else {
+        M2C_FIELD(arg0, f32 *, 0x60) = M2C_FIELD(temp_a2, f32 *, 0x60);
+        M2C_FIELD(arg0, s32 *, 0x28) = M2C_FIELD(arg0, s32 *, 0x28) | 0x20;
+        pls1a_jmp_tbl__63[M2C_FIELD(arg0, s8 *, 4)](arg0, temp_a1, temp_a2, temp_a3);
+    }
+}
 
 s32 fptosi(f32);
 void pls1a_mov(PLW *wk);

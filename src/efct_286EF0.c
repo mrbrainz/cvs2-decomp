@@ -124,7 +124,22 @@ void efct_int_002871D0(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct_286EF0", free_mov_00287280);
+void free_mov_00287280(void *arg0);
+void free_mov_00287280(void *arg0) {
+    struct pos3 { f32 x, y, z; };
+    void *temp_s0;
+
+    temp_s0 = M2C_FIELD(arg0, void **, 0x18);
+    if (M2C_FIELD(arg0, s8 *, 1) != M2C_FIELD(temp_s0, s8 *, 1)) {
+        Push_work();
+        return;
+    }
+    free_char_set_002873C0((PLW *)arg0);
+    M2C_FIELD(arg0, s8 *, 0xA4) = (s8) M2C_FIELD(temp_s0, s8 *, 0xA4);
+    *(struct pos3 *)((u8 *)arg0 + 0x3C) = *(struct pos3 *)((u8 *)temp_s0 + 0x3C);
+    M2C_FIELD(arg0, s8 *, 0x24) = (s8) M2C_FIELD(temp_s0, s8 *, 0x24);
+    M2C_FIELD(arg0, s8 *, 0x8B) = (s8) (M2C_FIELD(temp_s0, s8 *, 0x8B) - 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/efct_286EF0", efct_mov_00287310);
 

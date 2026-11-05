@@ -323,7 +323,26 @@ void pshl14_0a_int(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl14", pshl14_0a_mov);
+void pshl14_0a_mov(PLW *wk);
+void pshl14_0a_mov(PLW *wk) {
+    struct pos3 { f32 x, y, z; };
+    PLW *temp_s0;
+    f32 f2;
+    f32 f1;
+    f32 f0;
+
+    temp_s0 = wk->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        *(struct pos3 *)((u8 *)wk + 0x3C) = *(struct pos3 *)((u8 *)temp_s0 + 0x3C);
+        if (screen_lr_ck(wk) == 0) {
+            wk->unk_004 += 1;
+        } else if (((u8) temp_s0->unk_190[2] != 0) || ((s8) wk->frm_flags < 0)) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+        }
+        shell_char_move(wk);
+    }
+}
 
 extern void (*pshl14_02_jmp_tbl__269[])();
 void pshl14_02_move();

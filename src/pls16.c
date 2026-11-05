@@ -203,7 +203,24 @@ void type02_int_0027D7E0(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls16", type02_mov_0027D8A0);
+void type02_mov_0027D8A0(PLW *wk);
+void type02_mov_0027D8A0(PLW *wk) {
+    struct pos3 { f32 x, y, z; };
+    PLW *temp_a2;
+    s8 temp_a1;
+
+    temp_a2 = wk->owner;
+    if ((temp_a2->unk_004 != 1) || (temp_a2->unk_005 != 0) || (temp_a1 = temp_a2->unk_006, (temp_a1 != 7))) {
+        wk->unk_004 += 1;
+        return;
+    }
+    *(struct pos3 *)((u8 *)wk + 0x3C) = *(struct pos3 *)((u8 *)temp_a2 + 0x3C);
+    ef_char_move(wk);
+    if (*(s8 *)((u8 *)wk + 0xB3) < 0) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+    }
+}
 
 extern void (*type03_jmp_tbl__128[])();
 void type03_move();

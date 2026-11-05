@@ -95,7 +95,30 @@ INCLUDE_ASM("asm/nonmatchings/pl04", ty01_app00);
 
 INCLUDE_ASM("asm/nonmatchings/pl04", ty01_app01);
 
-INCLUDE_ASM("asm/nonmatchings/pl04", ty01_app02);
+extern u8 pl_init_pos_tbl[];
+void ty01_app02(PLW *wk);
+void ty01_app02(PLW *wk) {
+    struct pos3 { f32 x, y, z; };
+    u8 *tbl;
+    f32 f_a;
+    f32 f_b;
+    f32 f_c;
+
+    pl_char_move(wk);
+    pl_rate_add(wk);
+    if (land_pos_ck((s32) wk) == 1) {
+        *(u8 *)((u8 *)wk + 0x3C5) += 1;
+        wk->unk_157 = 0;
+        land_pos_set(wk);
+        pl_bstepe_sd(wk);
+        ef_gr_set(wk, 0, 0);
+        pl_char_set(wk, 0, 0x23);
+        tbl = pl_init_pos_tbl + (*(s8 *)((u8 *)wk + 0x548)) * 12;
+        *(struct pos3 *)((u8 *)wk + 0x3C) = *(struct pos3 *)((u8 *)tbl + 0);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 void ty01_app03();
 void ty01_app03(PLW *wk) {

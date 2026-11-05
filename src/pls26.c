@@ -587,7 +587,20 @@ void type0D_int(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls26", type0D_mov);
+void type0D_mov(PLW *wk);
+void type0D_mov(PLW *wk) {
+    struct pos3 { f32 x, y, z; };
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    *(struct pos3 *)((u8 *)wk + 0x3C) = *(struct pos3 *)((u8 *)temp_s0 + 0x3C);
+    ef_char_move();
+    if (((s8) wk->frm_flags < 0) || (temp_s0->frm_02 == 0)) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+        pl_sd_stop(temp_s0);
+    }
+}
 
 void pls26_die(PLW *wk) {
     wk->unk_004 += 1;
