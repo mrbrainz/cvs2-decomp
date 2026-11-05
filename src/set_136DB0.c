@@ -35,9 +35,24 @@ void fmsReleaseFrame(FMS_REL_UNK *arg0, s32 *arg1) {
     arg0->frame[arg1[1]] = arg1[0];
 }
 
-INCLUDE_ASM("asm/nonmatchings/set_136DB0", plmemTemporaryUse);
-
 s32 plmemGetFreeSpace();
+typedef struct { u32 x0, x4, x8, xc, x10, x14, x18; } Pool;
+void plmemCompact(void *);
+void *plmemTemporaryUse(Pool *pool, u32 size);
+void *plmemTemporaryUse(Pool *pool, u32 size) {
+    u32 align = pool->x18;
+    { u32 sum = size + align; u32 mask = align; --mask; size = ~mask & (sum - 1); }
+    if (plmemGetFreeSpace(pool) < size) {
+        plmemCompact(pool);
+        align = pool->x18;
+        size = ~(align - 1) & (size + align - 1);
+        if (plmemGetFreeSpace(pool) < size) return 0;
+    }
+    if (pool->xc)
+        return (void *)(pool->x14 + pool->x4 - size);
+    return (void *)(pool->x14 - pool->x4);
+}
+
 s32 plmemGetFreeSpace(void *arg0) {
     if (M2C_FIELD(arg0, s32 *, 0xC) != 0) {
         return (M2C_FIELD(arg0, s32 *, 0x14) + M2C_FIELD(arg0, s32 *, 4)) - M2C_FIELD(arg0, s32 *, 0x10);
