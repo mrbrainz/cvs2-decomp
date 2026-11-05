@@ -119,14 +119,21 @@ INCLUDE_ASM("asm/nonmatchings/ge", mode_edit_0005);
 
 INCLUDE_ASM("asm/nonmatchings/ge", subsystem_check);
 
-extern M2C_UNK ge_money;
-extern u8 CS_Groove_Work[];
+typedef struct {
+    s16 money;
+    s8 unk2;
+    s8 gauge;
+    s8 sys0[6];
+    s8 sys1[10];
+} GrooveWork;
+extern s16 ge_money[2];
+extern GrooveWork CS_Groove_Work[];
 extern s8 ge_yn_f;
 extern s8 mc_id;
 void mode_edit_0006(void);
 void mode_edit_0006(void) {
     if (((s16 *) &ge_money)[mc_id] > 0xFA0) {
-        if ((s8)CS_Groove_Work[mc_id * 0x14 + 2] != 0) {
+        if (CS_Groove_Work[mc_id].unk2 != 0) {
             Sys->unk_000[4] = 8;
         } else {
             ge_yn_f = 1;
@@ -198,7 +205,7 @@ void groove_edit04(void) {
 
 M2C_UNK Work_chain_init(M2C_UNK);
 M2C_UNK demo_exit_sub();
-M2C_UNK restore_groove_work(M2C_UNK);
+void restore_groove_work(s32);
 void groove_edit05();
 void groove_edit05(void) {
     M2C_FIELD(Sys, s16 *, 8) = (s16) (M2C_FIELD(Sys, s16 *, 8) - 1);
@@ -214,18 +221,61 @@ INCLUDE_ASM("asm/nonmatchings/ge", copy_gr_sub);
 
 INCLUDE_ASM("asm/nonmatchings/ge", copy_groove_work);
 
-INCLUDE_ASM("asm/nonmatchings/ge", restore_gr_sub);
+extern s8 CS_Option_Work[];
+extern s8 ge_sys0_buff[][7];
+extern s8 ge_sys1_buff[][10];
+static void restore_gr_sub(arg0, arg1) s8 arg0; s8 arg1; {
+    CS_Groove_Work[arg1].gauge = ge_gauge[arg0];
+    CS_Groove_Work[arg1].money = ge_money[arg0];
+    CS_Groove_Work[arg1].sys0[0] = ge_sys0_buff[arg0][0] ^ 1;
+    CS_Groove_Work[arg1].sys0[1] = ge_sys0_buff[arg0][1] ^ 1;
+    CS_Groove_Work[arg1].sys0[2] = ge_sys0_buff[arg0][2] ^ 1;
+    CS_Groove_Work[arg1].sys0[3] = ge_sys0_buff[arg0][3] ^ 1;
+    CS_Groove_Work[arg1].sys0[4] = ge_sys0_buff[arg0][4] ^ 1;
+    CS_Groove_Work[arg1].sys0[5] = ge_sys0_buff[arg0][5] ^ 1;
+    CS_Groove_Work[arg1].sys1[0] = ge_sys1_buff[arg0][0] ^ 1;
+    CS_Groove_Work[arg1].sys1[1] = ge_sys1_buff[arg0][1] ^ 1;
+    CS_Groove_Work[arg1].sys1[2] = ge_sys1_buff[arg0][2] ^ 1;
+    CS_Groove_Work[arg1].sys1[3] = ge_sys1_buff[arg0][3] ^ 1;
+    CS_Groove_Work[arg1].sys1[4] = ge_sys1_buff[arg0][4] ^ 1;
+    CS_Groove_Work[arg1].sys1[5] = ge_sys1_buff[arg0][5] ^ 1;
+    CS_Groove_Work[arg1].sys1[6] = ge_sys1_buff[arg0][6] ^ 1;
+    CS_Groove_Work[arg1].sys1[7] = ge_sys1_buff[arg0][7] ^ 1;
+    CS_Groove_Work[arg1].sys1[8] = ge_sys1_buff[arg0][8] ^ 1;
+    CS_Groove_Work[arg1].sys1[9] = ge_sys1_buff[arg0][9] ^ 1;
+    if (CS_Option_Work[0x4F] != 0) {
+        CS_Groove_Work[arg1].unk2 = 1;
+    } else {
+        CS_Groove_Work[arg1].unk2 = 0;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/ge", restore_groove_work);
+extern s8 ge_buyable;
+void restore_groove_work(s32 arg0) {
+    ge_buyable = 1;
+    switch ((s8)arg0) {
+    case 0:
+    case 1:
+        restore_gr_sub(arg0, arg0);
+        break;
+    case 2:
+        restore_gr_sub(0, 0);
+        restore_gr_sub(1, 1);
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/ge", restore_groove_work2);
+void restore_groove_work2(s8 arg0, s32 arg1);
+void restore_groove_work2(s8 arg0, s32 arg1) {
+    ge_buyable = 1;
+    restore_gr_sub(arg0, arg1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", copy_buff_to_buff);
 
 INCLUDE_ASM("asm/nonmatchings/ge", possibility_buy_goods);
 
 extern s8 mc_id;
-extern M2C_UNK ge_money;
 void groove_money_limit_ck(void);
 void groove_money_limit_ck(void) {
     s16 *temp_a0;
