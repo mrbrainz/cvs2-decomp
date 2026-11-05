@@ -41,7 +41,7 @@ void pls17_set(PLW *arg0, s32 arg1) {
     }
 }
 
-extern u8 pls17_move[];
+void pls17_move(void *a0);
 void efct_set_0027DE20(void *arg0, s8 arg1) {
     void *temp_v0;
 
@@ -58,7 +58,35 @@ void efct_set_0027DE20(void *arg0, s8 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls17", pls17_move);
+extern void (*pls17_jmp_tbl__56[])(void);
+void pls17_move(void *a0)
+{
+    struct pos3 { f32 x, y, z; };
+    void *a2 = *(void **)((u8 *)a0 + 0x18);
+    void *a3 = *(void **)((u8 *)a2 + 0x3B0);
+    s32 a1 = *(s8 *)((u8 *)a0 + 0x1);
+
+    if (a1 != *(s8 *)((u8 *)a2 + 0x1)) {
+        Push_work(a0, a1, a2, a3);
+        return;
+    }
+
+    *(float *)((u8 *)a0 + 0x60) = *(float *)((u8 *)a2 + 0x60);
+    *(u32 *)((u8 *)a0 + 0x28) = *(u32 *)((u8 *)a2 + 0x28);
+    *(u32 *)((u8 *)a0 + 0x28) = *(u32 *)((u8 *)a0 + 0x28) | 0x20;
+    *(struct pos3 *)((u8 *)a0 + 0x48) = *(struct pos3 *)((u8 *)a2 + 0x48);
+    *(s8 *)((u8 *)a0 + 0x24) = *(s8 *)((u8 *)a2 + 0x24);
+
+    if (*(u8 *)((u8 *)a0 + 0x21) == 0) {
+        *(s8 *)((u8 *)a0 + 0x8B) = *(s8 *)((u8 *)a2 + 0x8B) - 1;
+    } else {
+        *(s8 *)((u8 *)a0 + 0x8B) = *(s8 *)((u8 *)a2 + 0x8B) + 1;
+    }
+
+    if (*(u8 *)((u8 *)a3 + 0x1A4) == 0) {
+        pls17_jmp_tbl__56[*(s8 *)((u8 *)a0 + 0x4)]();
+    }
+}
 
 void pls17_int(PLW *wk);
 void pls17_int(PLW *wk) {
@@ -108,7 +136,7 @@ void pls17_mov(PLW *wk) {
     wk->disp_flags = temp_s0->disp_flags;
 }
 
-extern u8 pls17_move2[];
+void pls17_move2(void *self);
 void efct_set2(void *arg0, s8 arg1) {
     void *temp_v0;
 
@@ -125,7 +153,39 @@ void efct_set2(void *arg0, s8 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls17", pls17_move2);
+extern void (*pls17_jmp2_tbl__91[])(void *);
+void pls17_move2(void *self)
+{
+    struct pos3 { f32 x, y, z; };
+    signed char *s = (signed char *)self;
+    signed char *p = *(signed char **)(s + 0x18);
+    void *a3 = *(void **)(p + 0x3B0);
+    f32 f_48;
+    f32 f_4c;
+    f32 f_50;
+
+    if (s[1] != p[1]) {
+        Push_work(self, s[1], p, a3);
+        return;
+    }
+
+    *(f32 *)(s + 0x60) = *(f32 *)(p + 0x60);
+    *(u32 *)(s + 0x28) = *(u32 *)(p + 0x28);
+    *(u32 *)(s + 0x28) |= 0x20;
+
+    *(struct pos3 *)((u8 *)s + 0x48) = *(struct pos3 *)((u8 *)p + 0x48);
+    s[0x24] = p[0x24];
+
+    if (*(unsigned char *)(s + 0x21) == 0) {
+        s[0x8B] = p[0x8B] - 1;
+    } else {
+        s[0x8B] = p[0x8B] + 1;
+    }
+
+    if (*(unsigned char *)((signed char *)a3 + 0x1A4) == 0) {
+        pls17_jmp2_tbl__91[s[4]](self);
+    }
+}
 
 void pls17_int2();
 void pls17_int2(PLW *wk) {
@@ -155,7 +215,7 @@ void pls17_mov2(PLW *wk) {
     wk->disp_flags = temp_s0->disp_flags;
 }
 
-extern u8 pls17_move5[];
+void pls17_move5(void *a0);
 void free_set2_0027E340(void *arg0, s8 arg1) {
     void *temp_v0;
 
@@ -172,7 +232,39 @@ void free_set2_0027E340(void *arg0, s8 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls17", pls17_move3);
+extern void (*pls17_jmp3_tbl__125[])(void);
+void pls17_move3(unsigned char *self);
+void pls17_move3(unsigned char *self)
+{
+    struct pos3 { f32 x, y, z; };
+    unsigned char *other = *(unsigned char **)(self + 0x18);
+    unsigned char *a3 = *(unsigned char **)(other + 0x3B0);
+    f32 f2;
+    f32 f1;
+    f32 f0;
+
+    if (*(s8 *)(self + 0x1) != *(s8 *)(other + 0x1)) {
+        Push_work(self, *(s8 *)(self + 0x1), other, a3);
+        return;
+    }
+
+    *(f32 *)(self + 0x60) = 0.7f * *(f32 *)(other + 0x60);
+    *(u32 *)(self + 0x28) = *(u32 *)(other + 0x28);
+    *(u32 *)(self + 0x28) |= 0x20;
+
+    *(struct pos3 *)((u8 *)self + 0x48) = *(struct pos3 *)((u8 *)other + 0x48);
+    *(s8 *)(self + 0x24) = *(s8 *)(other + 0x24);
+
+    if (*(u8 *)(self + 0x21) == 0) {
+        *(s8 *)(self + 0x8B) = *(s8 *)(other + 0x8B) - 1;
+    } else {
+        *(s8 *)(self + 0x8B) = *(s8 *)(other + 0x8B) + 1;
+    }
+
+    if (*(u8 *)(a3 + 0x1A4) == 0) {
+        pls17_jmp3_tbl__125[*(s8 *)(self + 0x4)]();
+    }
+}
 
 void pls17_int3();
 void pls17_int3(PLW *wk) {
@@ -199,7 +291,7 @@ void free_set3(void *arg0, u8 arg1) {
     }
 }
 
-extern u8 pls17_move3[];
+void pls17_move3(unsigned char *self);
 void efct_set3(void *arg0, s8 arg1) {
     void *temp_v0;
 
@@ -216,7 +308,7 @@ void efct_set3(void *arg0, s8 arg1) {
     }
 }
 
-extern u8 pls17_move4[];
+void pls17_move4(void* a0);
 void free_set4(void *arg0, s8 arg1) {
     void *temp_v0;
 
@@ -233,7 +325,35 @@ void free_set4(void *arg0, s8 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls17", pls17_move4);
+extern void (*pls17_jmp4_tbl__159[])(void);
+void pls17_move4(void* a0) {
+    struct pos3 { f32 x, y, z; };
+    u8* self = (u8*)a0;
+    u8* other = *(u8**)(self + 0x18);
+    s32 a1 = *(s8*)(self + 1);
+    void* a3 = *(void**)(other + 0x3B0);
+
+    if (a1 != *(s8*)(other + 1)) {
+        Push_work(a0, a1, other, a3);
+        return;
+    }
+
+    *(f32*)(self + 0x60) = *(f32*)(other + 0x60);
+    *(s32*)(self + 0x28) = *(s32*)(other + 0x28);
+    *(struct pos3 *)((u8 *)self + 0x48) = *(struct pos3 *)((u8 *)other + 0x48);
+    *(s8*)(self + 0x24) = *(s8*)(other + 0x24);
+
+    if (*(u8*)(self + 0x21) == 0) {
+        *(s8*)(self + 0x8B) = *(s8*)(other + 0x8B) - 0xA;
+    } else {
+        *(s8*)(self + 0x8B) = *(s8*)(other + 0x8B) + 0xA;
+    }
+
+    if (*(u8*)((u8*)a3 + 0x1A4) == 0) {
+        s32 idx = *(s8*)(self + 4);
+        pls17_jmp4_tbl__159[idx]();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls17", pls17_int4);
 
@@ -306,7 +426,40 @@ void pls17_mv42(PLW *wk) {
     ef_char_move();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls17", pls17_move5);
+extern void (*pls17_jmp5_tbl__211[])(void *);
+void pls17_move5(void *a0)
+{
+    struct pos3 { f32 x, y, z; };
+    u8 *p = (u8 *)a0;
+    u8 *q = *(u8 **)(p + 0x18);
+    s32 a1 = (s8)p[0x1];
+    void *a3 = *(void **)(q + 0x3B0);
+    f32 x, y, z;
+
+    if (a1 != (s8)q[0x1]) {
+        Push_work(a0, a1, q, a3);
+        return;
+    }
+
+    *(f32 *)(p + 0x60) = 0.7f * *(f32 *)(q + 0x60);
+    *(u32 *)(p + 0x28) = *(u32 *)(q + 0x28);
+    *(u32 *)(p + 0x28) = *(u32 *)(p + 0x28) | 0x20;
+
+    *(struct pos3 *)((u8 *)p + 0x48) = *(struct pos3 *)((u8 *)q + 0x48);
+    *(f32 *)(p + 0x4C) *= 1.5f;
+
+    *(s8 *)(p + 0x24) = *(s8 *)(q + 0x24);
+
+    if (p[0x21] == 0) {
+        *(s8 *)(p + 0x8B) = *(s8 *)(q + 0x8B) - 1;
+    } else {
+        *(s8 *)(p + 0x8B) = *(s8 *)(q + 0x8B) + 1;
+    }
+
+    if (*(u8 *)((u8 *)a3 + 0x1A4) == 0) {
+        pls17_jmp5_tbl__211[*(s8 *)(p + 0x4)](a0);
+    }
+}
 
 void pls17_die(PLW *wk) {
     wk->unk_004 += 1;

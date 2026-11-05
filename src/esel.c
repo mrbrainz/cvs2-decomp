@@ -59,7 +59,7 @@ void esel_init(void) {
 
 extern u8 draw_dm00[];
 M2C_UNK com_load_set(M2C_UNK);
-M2C_UNK esel_work_set();
+void esel_work_set(void);
 M2C_UNK load_req(M2C_UNK);
 M2C_UNK load_req_player_face(M2C_UNK);
 void esel_wait();
@@ -179,7 +179,43 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_sel_handi);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_sel_stg);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_set);
+extern u8 model_work[];
+extern u8 easy_sel_tbl[];
+extern u8 esel_pos_tbl[];
+typedef void (*EselWorkMoveFunc)(void *, void *, s32, s8);
+void esel_work_set(void) {
+    struct pos3 { f32 x, y, z; };
+    s8 *var_s0;
+    s32 temp_a2;
+    s8 temp_a3;
+    void *temp_a1;
+    void *temp_v0;
+    f32 x;
+    f32 y;
+    f32 z;
+
+    var_s0 = (s8 *)easy_sel_tbl;
+loop_1:
+    if (M2C_FIELD(var_s0, s8 *, 0) >= 0) {
+        if ((temp_v0 = (void *)Pull_work(0, 5, 0)) != 0) {
+            M2C_FIELD(temp_v0, EselWorkMoveFunc *, 0x10) = (EselWorkMoveFunc)esel_work_move;
+            M2C_FIELD(temp_v0, s8 *, 0x23) = (s8)M2C_FIELD(var_s0, s8 *, 2);
+            M2C_FIELD(temp_v0, s8 *, 0x20) = (s8)M2C_FIELD(var_s0, s8 *, 1);
+            M2C_FIELD(temp_v0, s32 *, 0x90) = (s32)M2C_FIELD(var_s0, s8 *, 0);
+            temp_a3 = M2C_FIELD(var_s0, s8 *, 3);
+            temp_a2 = temp_a3 * 0xC;
+            temp_a1 = (u8 *)esel_pos_tbl + temp_a2;
+            *(struct pos3 *)((u8 *)temp_v0 + 0x30) = *(struct pos3 *)((u8 *)temp_a1 + 0);
+            M2C_FIELD(temp_v0, s32 *, 0x28) = 1;
+            M2C_FIELD(temp_v0, s16 *, 0x88) = (s16)M2C_FIELD(temp_v0, s32 *, 0x90);
+            M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *)(model_work + 0x40);
+            M2C_FIELD(temp_v0, s8 *, 2) = 0;
+            esel_work_move(temp_v0, temp_a1, temp_a2, temp_a3);
+            var_s0 += 4;
+            goto loop_1;
+        }
+    }
+}
 
 void esel_work_die(void) {
     Push_work();

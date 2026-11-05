@@ -2,7 +2,7 @@
 #include "plw.h"
 #include "m2c.h"
 
-extern u8 pl0c_eff_main[];
+void pl0c_eff_main(void *a0);
 void pl0c_eff_set(void *arg0, s8 arg1);
 void pl0c_eff_set(void *arg0, s8 arg1) {
     void *temp_v0;
@@ -19,7 +19,27 @@ void pl0c_eff_set(void *arg0, s8 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0c_17D6B0", pl0c_eff_main);
+void Push_work(void *);
+s32 special_req_ck(void *);
+extern void (*eff_jmp_tbl__44[])(void *);
+void pl0c_eff_main(void *a0) {
+    struct pos3 { f32 x, y, z; };
+    signed char *p = (signed char *)a0;
+    signed char *q = *(signed char **)((char *)a0 + 0x18);
+
+    if (p[1] != q[1]) {
+        Push_work(a0);
+        return;
+    }
+
+    p[0x24] = q[0x24];
+    p[0x8B] = q[0x8B] - 1;
+    *(struct pos3 *)((u8 *)p + 0x48) = *(struct pos3 *)((u8 *)q + 0x48);
+
+    if (special_req_ck(a0) == 0) {
+        eff_jmp_tbl__44[p[4]](a0);
+    }
+}
 
 void pl0c_eff_move();
 void pl0c_eff_init();

@@ -7,7 +7,7 @@ void type00_move_00276410();
 void pls05_ers();
 void pls05_die();
 
-extern u8 pls05_move[];
+void pls05_move(void *arg0);
 void pls05_set(void *arg0, s8 arg1, s8 arg2);
 void pls05_set(void *arg0, s8 arg1, s8 arg2) {
     void *temp_v0;
@@ -25,7 +25,33 @@ void pls05_set(void *arg0, s8 arg1, s8 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls05", pls05_move);
+extern void (*type00_mov_tbl__63[2])();
+extern void *pls05_jmp_tbl__44[1];
+void pls05_move(void *arg0)
+{
+    struct pos3 { f32 x, y, z; };
+    u8 *a0 = (u8 *)arg0;
+    u8 *a2 = *(u8 **)(a0 + 0x18);
+    u8 *a3 = *(u8 **)(a2 + 0x3B0);
+    s8 idx;
+    void (*fn)(void *);
+
+    if ((s8)a0[0x1] != (s8)a2[0x1]) {
+        Push_work(arg0, (s8)a0[0x1], a2, a3);
+        return;
+    }
+
+    a0[0x24] = (u8)*(s8 *)(a2 + 0x24);
+    a0[0x8B] = (u8)((s8)a2[0x8B] - 1);
+
+    *(struct pos3 *)((u8 *)a0 + 0x48) = *(struct pos3 *)((u8 *)a2 + 0x48);
+
+    if (a3[0x1A4] == 0) {
+        idx = (s8)a0[0x20];
+        fn = (void (*)(void *))pls05_jmp_tbl__44[idx];
+        fn(arg0);
+    }
+}
 
 void type00_move_00276410(PLW *wk) {
     pls05_jmp_tbl__53[wk->unk_004]();
@@ -53,7 +79,6 @@ void type00_int_00276430(PLW *wk) {
     type00_mov_002764E0(wk, 1);
 }
 
-extern void (*type00_mov_tbl__63[2])();
 void type00_mov_002764E0(PLW *wk) {
     type00_mov_tbl__63[wk->unk_005]();
 }
