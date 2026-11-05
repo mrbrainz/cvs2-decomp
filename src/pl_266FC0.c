@@ -3981,7 +3981,14 @@ void pl_move71(PLW *wk) {
     pl_move7_jmp[wk->unk_001]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_move72);
+extern u8 pl_init_pos_tbl[];
+void pl_move72(PLW *wk) {
+    struct vec3 { f32 v[3]; };
+    s8 i = wk->unk_548;
+    *(struct vec3 *)((u8 *)wk + 0x3C) = *(struct vec3 *)(pl_init_pos_tbl + i * 0xC);
+    wk->ground_y = wk->pos_y;
+    pl_to_normal(wk);
+}
 
 s32 pl_turn_ck(void *arg0) {
     return M2C_FIELD(arg0, s8 *, 0xA4) != M2C_FIELD(arg0, u8 *, 0x1B6);

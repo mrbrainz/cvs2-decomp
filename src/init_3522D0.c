@@ -213,7 +213,26 @@ s32 calc_pulen(s32 arg0, s32 arg1) {
     return temp_v0 + 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", prefix);
+s32 prefix(void *a0, M2C_UNK a1, M2C_UNK a2) {
+    u8 *arg0 = a0;
+    u8 *arg1 = (u8 *)a1;
+    s32 arg2 = (s32)a2;
+    s32 n = 0;
+    if (0 < arg2) {
+        do {
+            if (*arg0 != *arg1) {
+                break;
+            }
+            if (*arg0 == 0) {
+                break;
+            }
+            n++;
+            arg0++;
+            arg1++;
+        } while (n < arg2);
+    }
+    return n;
+}
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", init_page_tab);
 

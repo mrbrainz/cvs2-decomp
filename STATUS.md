@@ -587,3 +587,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | jp_catch_check3 | 0x296120 | matched | sibling of jp_catch_check2; returns 0 when unk_157 set |
 | clear_entid_tmp | 0x353080 | matched | i before p decl order |
 | init_node_tab | 0x353140 | matched | plain pointer walk |
+| pl_move72 | 0x270730 | matched | vec3 copy from tbl |
+| prefix | 0x352B20 | matched | returns count; M2C_UNK args cast |
