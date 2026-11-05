@@ -11461,6 +11461,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "WorkStackClear@0x2D8960",
+   "function": "WorkStackClear",
+   "address": "0x2D8960",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pull.c",
+   "note": "i/p decl order; do-while byte pair clear",
+   "evidence": [
+    "src/pull.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "softdip_init@0x2C9F70",
+   "function": "softdip_init",
+   "address": "0x2C9F70",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/softdip.c",
+   "note": "same shape as WorkStackClear",
+   "evidence": [
+    "src/softdip.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

@@ -351,7 +351,19 @@ INCLUDE_ASM("asm/nonmatchings/pull", Push_hitck);
 
 INCLUDE_ASM("asm/nonmatchings/pull", push_stack);
 
-INCLUDE_ASM("asm/nonmatchings/pull", WorkStackClear);
+extern u8 Trans_stk_ctr;
+void WorkStackClear(void) {
+    s32 i;
+    u8 *p;
+    p = &Trans_stk_ctr;
+    i = 0;
+    do {
+        i += 2;
+        p[0] = 0;
+        p[1] = 0;
+        p += 2;
+    } while (i < 8);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pull", WorkStackSort);
 
