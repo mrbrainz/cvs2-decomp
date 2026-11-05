@@ -10401,6 +10401,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "Work_init@0x002D7F80",
+   "function": "Work_init",
+   "address": "0x002D7F80",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pull",
+   "note": "Retained draft; paired relocation comparison fixed.",
+   "evidence": [
+    "pull"
+   ],
+   "date": null,
+   "commit": "56eb520d",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

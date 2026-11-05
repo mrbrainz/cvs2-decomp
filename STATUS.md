@@ -528,3 +528,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | mv09_02 | 0x001B04E0 | matched | Pass incoming pointer to ef_char_move |
 | cs_c_edit_init_name | 0x160E20 | matched | Fixed TU declarations and byte access; byte-identical build. |
 | pl_face_uv | 0x16B4A0 | matched | Fixed pointer signature and matched signed quotient; byte-identical build. |
+| Work_init | 0x002D7F80 | matched | Retained draft; paired relocation comparison fixed. |
