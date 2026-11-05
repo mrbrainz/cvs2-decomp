@@ -14,7 +14,13 @@ void tk_disp_dialog5(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/tk_32E530", tk_dialog_mv04_0032E5A0);
 
-INCLUDE_ASM("asm/nonmatchings/tk_32E530", tk_disp_user03);
+void nfDisp(f32, f32, f32, void *);
+extern char anon_81_003E00F0[];
+void tk_disp_user03(void);
+void tk_disp_user03(void) {
+    nfSetColor(0);
+    nfDisp(30.0f, 402.0f, 2.0f, anon_81_003E00F0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_32E530", tk_side_vs);
 

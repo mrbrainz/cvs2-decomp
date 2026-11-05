@@ -466,7 +466,7 @@ void CS_PauseMove032(void *arg0) {
 extern s8 CS_Pause_Work[];
 void draw_mado(s32, s32, s32, s32);
 s32 strlen(s32);
-void pause_pr(s32, s32, s32, s32);
+void pause_pr(s32, s32, s32, const char *);
 void CS_PauseDraw03_sub(s32, s32, s32, s32, s32);
 extern s32 pause_str[];
 void CS_PauseDraw03(void) {
@@ -478,7 +478,7 @@ void CS_PauseDraw03(void) {
     draw_mado(0x20, 0x5A, 0x240, 0x20);
     temp_s1 = pause_str[2];
     text_len = strlen(temp_s1);
-    pause_pr((s32) ((u32) (0x280 - (((text_len * 8) - text_len) * 2)) >> 1), 0x62, 0x10, temp_s1);
+    pause_pr((s32) ((u32) (0x280 - (((text_len * 8) - text_len) * 2)) >> 1), 0x62, 0x10, (const char *)temp_s1);
     var_s1 = 0;
     do {
         CS_PauseDraw03_sub(base, var_s1, 0x20, 0x8A, 0x118);
@@ -668,7 +668,7 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove082);
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw08);
 
 M2C_UNK CS_PauseMove091();
-extern s32 CS_PauseDraw09[];
+void CS_PauseDraw09(void);
 void CS_PauseMove090();
 void CS_PauseMove092();
 void CS_PauseMove09();
@@ -688,7 +688,7 @@ void CS_PauseMove09(void *arg0) {
         CS_PauseMove092();
         break;
     }
-    SysTransSet(CS_PauseDraw09);
+    SysTransSet((void *)CS_PauseDraw09);
 }
 
 void CS_PauseMove090();
@@ -705,7 +705,38 @@ void CS_PauseMove092(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0x18) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw09);
+extern s8 p09_psy[7];
+extern s8 p09_top[7];
+extern s32 p09_str[];
+extern char anon_987[];
+void draw_cursor(void *, s32, s32, s32, s32);
+void CS_PauseDraw09(void);
+void CS_PauseDraw09(void) {
+    s32 i;
+    s32 y;
+    s32 len;
+    s32 s;
+    s32 t;
+    s8 *w = (s8 *)CS_Train_Work;
+
+    draw_mado(0x60, 0x82, 0x1C0, 0x20);
+    t = pause_str[8];
+    pause_pr((u32)(0x280 - strlen(t) * 14) >> 1, 0x8A, 0x10, (const char *)t);
+    draw_mado(0x60, 0xB2, 0x1C0, 0xAC);
+    y = p09_psy[CS_Pause_Work[0xF]] * 20 + 0xBA;
+    draw_cursor(CS_Pause_Work, 0x60, 0x1C0, y, 0);
+    pause_pr(0x6E, y, 8, anon_987);
+    for (i = 0; i < 7; i++) {
+        t = p09_str[i];
+        y = p09_psy[i] * 20 + 0xBA;
+        pause_pr(0x7C, y, 0x10, (const char *)t);
+        if (p09_top[i] >= 0) {
+            s = p09_str[p09_top[i] + w[0x10 + i]];
+            len = strlen(s);
+            pause_pr(0x204 - ((len * 8 - len) * 2), y, 0x10, (const char *)s);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove10);
 
