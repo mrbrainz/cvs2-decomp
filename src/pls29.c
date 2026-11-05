@@ -150,7 +150,28 @@ void type01_mov_0028B610(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls29", ty01_m00_0028B6D0);
+void ty01_m01_0028B7B0(PLW *wk);
+void ty01_m00_0028B6D0(PLW *arg0) {
+    struct vec3 { f32 v[3]; };
+    PLW *p = arg0->owner;
+    u8 *a1;
+
+    *(struct vec3 *)((u8 *)arg0 + 0x3C) = *(struct vec3 *)((u8 *)p + 0x3C);
+    a1 = (u8 *)p + 0x3C0;
+    if (arg0->timer < 4) {
+        arg0->timer += 1;
+        arg0->unk_048 = (p->unk_048 / 4.0f) * (f32)arg0->timer;
+        arg0->unk_04C = (p->unk_04C / 4.0f) * (f32)arg0->timer;
+    } else {
+        *(struct vec3 *)((u8 *)arg0 + 0x48) = *(struct vec3 *)((u8 *)p + 0x48);
+    }
+    if (a1[5] == 1) {
+        arg0->unk_005 += 1;
+        ty01_m01_0028B7B0(arg0);
+        return;
+    }
+    ef_char_move();
+}
 
 extern u8 type01_e_char_tbl__122[5];
 void ty01_m01_0028B7B0(PLW *wk);
