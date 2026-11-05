@@ -531,3 +531,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | Work_init | 0x002D7F80 | matched | Retained draft; paired relocation comparison fixed. |
 | tk_sw_set | 0x00335120 | matched | Retained draft matched after not alias normalization. |
 | cs_c_edit_00_sub | 0x0015D710 | matched | Field address form restored expected code generation. |
+| cmd_ashura_b_ck | 0x001EEF80 | matched | Retained draft repaired by shared return transform. |
+| cmd_ashura_bf_ck | 0x001EF040 | matched | Retained draft repaired by shared return transform. |

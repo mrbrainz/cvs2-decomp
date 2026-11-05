@@ -10461,6 +10461,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "cmd_ashura_b_ck@0x001EEF80",
+   "function": "cmd_ashura_b_ck",
+   "address": "0x001EEF80",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl0d",
+   "note": "Retained draft repaired by shared return transform.",
+   "evidence": [
+    "pl0d"
+   ],
+   "date": null,
+   "commit": "05334f05",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "cmd_ashura_bf_ck@0x001EF040",
+   "function": "cmd_ashura_bf_ck",
+   "address": "0x001EF040",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl0d",
+   "note": "Retained draft repaired by shared return transform.",
+   "evidence": [
+    "pl0d"
+   ],
+   "date": null,
+   "commit": "05334f05",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
