@@ -20,7 +20,58 @@ void plMemset(s8 *arg0, s8 arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", plMemcpy);
 
-INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", plMemmove);
+void plMemmove(u32 arg0, u32 arg1, s32 arg2);
+void plMemmove(u32 arg0, u32 arg1, s32 arg2) {
+    s32 temp_v1;
+    s32 var_t0;
+    s32 var_t0_2;
+    s8 *var_a0_2;
+    s8 *var_a1_2;
+    s8 *var_a0_3;
+    s8 *var_a1_3;
+    s8 temp_a3;
+    s8 temp_a3_2;
+    u32 var_a0;
+    u32 var_a1;
+
+    var_a0 = arg0;
+    var_a1 = arg1;
+    if (var_a1 < var_a0) {
+        if (var_a0 < (u32) (var_a1 + arg2)) {
+            temp_v1 = arg2 - 1;
+            var_a0 += temp_v1;
+            var_a1 += temp_v1;
+            var_t0 = 0;
+            if (var_t0 < arg2) {
+                do {
+                    var_a1_2 = (s8 *) var_a1;
+                    temp_a3 = *var_a1_2;
+                    var_a1 = (u32) (var_a1_2 - 1);
+                    var_t0 += 1;
+                    var_a0_2 = (s8 *) var_a0;
+                    *var_a0_2 = temp_a3;
+                    var_a0 = (u32) (var_a0_2 - 1);
+                } while (var_t0 < arg2);
+            }
+        } else {
+            goto block_6;
+        }
+    } else {
+block_6:
+        var_t0_2 = 0;
+        if (var_t0_2 < arg2) {
+            do {
+                var_a1_3 = (s8 *) var_a1;
+                temp_a3_2 = *var_a1_3;
+                var_a1 = (u32) (var_a1_3 + 1);
+                var_t0_2 += 1;
+                var_a0_3 = (s8 *) var_a0;
+                *var_a0_3 = temp_a3_2;
+                var_a0 = (u32) (var_a0_3 + 1);
+            } while (var_t0_2 < arg2);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", plCalcAddress);
 

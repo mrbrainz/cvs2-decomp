@@ -101,7 +101,46 @@ void nfReload_Texture(s32 arg0, void *arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/nfreload", nfDisp_Sprite);
 
-INCLUDE_ASM("asm/nonmatchings/nfreload", cpSetPaletteData);
+void cpChangePaletteFromMemory(s32 arg0);
+extern s32 pl_mt[];
+s32 flUpdateSSPalette(s32, s32, s32 *);
+void cpSetPaletteData(s32 arg0, s32 arg1);
+void cpSetPaletteData(s32 arg0, s32 arg1) {
+    s32 buf[18];
+    s32 *var_a2;
+    s32 var_v1;
+
+    if (arg0 < 8) {
+        var_a2 = pl_mt;
+        var_v1 = arg0;
+    } else {
+        var_a2 = pl_mt + 5;
+        var_v1 = arg0 - 8;
+    }
+
+    buf[0] = 0;
+    buf[1] = 0x10;
+    buf[2] = 1;
+    buf[3] = 0x20;
+    buf[5] = 2;
+    buf[4] = arg1;
+    buf[6] = 5;
+    buf[7] = 0xA;
+    buf[8] = 0x1F;
+    buf[9] = 5;
+    buf[10] = 5;
+    buf[11] = 0x1F;
+    buf[12] = 5;
+    buf[13] = 0;
+    buf[14] = 0x1F;
+    buf[15] = 1;
+    buf[16] = 0xF;
+    buf[17] = 1;
+
+    if (flUpdateSSPalette(M2C_FIELD(var_a2, s32 *, 0x10), var_v1, buf) == 0) {
+        cpChangePaletteFromMemory(arg0);
+    }
+}
 
 typedef struct { s32 id; s32 tag; } PalEnt;
 typedef struct { s32 w[20]; } Lk;
@@ -114,7 +153,6 @@ M2C_UNK flUnlockPalette(u32);
 extern u8 ColorRam1[];
 extern PalEnt PalWork[];
 extern s32 PalWorkPtr;
-void cpChangePaletteFromMemory(s32 arg0);
 void cpChangePaletteFromMemory(s32 arg0) {
     Lk sp60;
     s32 temp_a0;

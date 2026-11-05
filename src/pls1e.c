@@ -37,7 +37,28 @@ void pls1e_move(PLW *wk) {
     pls1e_jmp_tbl__44[wk->unk_020]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1e", type00_move_002831F0);
+extern void (*type00_jmp_tbl__51[])();
+void type00_move_002831F0(PLW *wk);
+void type00_move_002831F0(PLW *wk) {
+    PLW *temp_a2;
+    PLW *temp_a3;
+    s8 temp_a1;
+    int temp_a1_2;
+
+    temp_a2 = wk->owner;
+    temp_a1 = wk->unk_001;
+    temp_a3 = temp_a2->opp;
+    if (temp_a1 != temp_a2->unk_001) {
+        Push_work(wk, temp_a1, temp_a2, temp_a3);
+        return;
+    }
+    temp_a1_2 = temp_a2->unk_024;
+    wk->unk_024 = temp_a1_2;
+    wk->unk_08B = -1;
+    if ((u8) temp_a3->unk_1A3[1] == 0) {
+        type00_jmp_tbl__51[wk->unk_004](wk, temp_a1_2, temp_a2, temp_a3);
+    }
+}
 
 void type00_int_00283270(PLW *wk);
 void type00_int_00283270(PLW *wk) {

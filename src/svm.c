@@ -51,7 +51,18 @@ INCLUDE_ASM("asm/nonmatchings/svm", SVM_ExecSvrVsync1);
 
 INCLUDE_ASM("asm/nonmatchings/svm", SVM_ExecSvrUhigh);
 
-INCLUDE_ASM("asm/nonmatchings/svm", SVM_ExecSvrMain);
+M2C_UNK SVM_ExecSvrFunc(M2C_UNK);
+asm void SVM_ExecSvrMain(void);
+asm void SVM_ExecSvrMain(void) {
+    addiu sp, sp, -0x10
+    sd ra, 0x0(sp)
+    jal SVM_ExecSvrFunc
+    addiu a0, zero, 0x4
+    ld ra, 0x0(sp)
+    jr ra
+    addiu sp, sp, 0x10
+    nop
+}
 
 INCLUDE_ASM("asm/nonmatchings/svm", SVM_ExecSvrMwIdle);
 

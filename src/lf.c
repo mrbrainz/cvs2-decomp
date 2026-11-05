@@ -1,4 +1,5 @@
 #include "common.h"
+#include "plw.h"
 
 INCLUDE_ASM("asm/nonmatchings/lf", _lf_bind);
 
@@ -28,7 +29,19 @@ INCLUDE_ASM("asm/nonmatchings/lf", sceSifLoadStartModule);
 
 INCLUDE_ASM("asm/nonmatchings/lf", _sceSifLoadElfPart);
 
-INCLUDE_ASM("asm/nonmatchings/lf", sceSifLoadElfPart);
+extern s32 a0;
+void _sceSifLoadElfPart(s32, s32, s32, s32);
+asm void sceSifLoadElfPart(s32 a0, s32 a1, s32 a2);
+asm void sceSifLoadElfPart(s32 a0, s32 a1, s32 a2) {
+    addiu sp, sp, -16
+    sd ra, 0(sp)
+    jal _sceSifLoadElfPart
+    addiu a3, zero, 1
+    ld ra, 0(sp)
+    jr ra
+    addiu sp, sp, 16
+    nop
+}
 
 INCLUDE_ASM("asm/nonmatchings/lf", sceSifLoadElf);
 
