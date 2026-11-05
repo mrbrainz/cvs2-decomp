@@ -10421,6 +10421,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "tk_sw_set@0x00335120",
+   "function": "tk_sw_set",
+   "address": "0x00335120",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "dcon",
+   "note": "Retained draft matched after not alias normalization.",
+   "evidence": [
+    "dcon"
+   ],
+   "date": null,
+   "commit": "4e234740",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "cs_c_edit_00_sub@0x0015D710",
+   "function": "cs_c_edit_00_sub",
+   "address": "0x0015D710",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "ce",
+   "note": "Field address form restored expected code generation.",
+   "evidence": [
+    "ce"
+   ],
+   "date": null,
+   "commit": "4e234740",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

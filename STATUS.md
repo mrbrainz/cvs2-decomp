@@ -529,3 +529,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | cs_c_edit_init_name | 0x160E20 | matched | Fixed TU declarations and byte access; byte-identical build. |
 | pl_face_uv | 0x16B4A0 | matched | Fixed pointer signature and matched signed quotient; byte-identical build. |
 | Work_init | 0x002D7F80 | matched | Retained draft; paired relocation comparison fixed. |
+| tk_sw_set | 0x00335120 | matched | Retained draft matched after not alias normalization. |
+| cs_c_edit_00_sub | 0x0015D710 | matched | Field address form restored expected code generation. |
