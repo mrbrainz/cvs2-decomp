@@ -533,3 +533,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | cs_c_edit_00_sub | 0x0015D710 | matched | Field address form restored expected code generation. |
 | cmd_ashura_b_ck | 0x001EEF80 | matched | Retained draft repaired by shared return transform. |
 | cmd_ashura_bf_ck | 0x001EF040 | matched | Retained draft repaired by shared return transform. |
+| charge_check | 0x00294690 | matched | Restored forwarded third argument to retained draft. |
+| shotchg_check | 0x00295BF0 | matched | Restored forwarded third argument to retained draft. |

@@ -10501,6 +10501,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "charge_check@0x00294690",
+   "function": "charge_check",
+   "address": "0x00294690",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "cmd",
+   "note": "Restored forwarded third argument to retained draft.",
+   "evidence": [
+    "cmd"
+   ],
+   "date": null,
+   "commit": "e5a1a093",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "shotchg_check@0x00295BF0",
+   "function": "shotchg_check",
+   "address": "0x00295BF0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "cmd",
+   "note": "Restored forwarded third argument to retained draft.",
+   "evidence": [
+    "cmd"
+   ],
+   "date": null,
+   "commit": "e5a1a093",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
