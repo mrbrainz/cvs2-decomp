@@ -957,7 +957,37 @@ block_11:;
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_sp62);
+void pl1d_sp62(PLW *wk);
+void pl1d_sp62(PLW *wk) {
+    s32 var_v0;
+    u8 temp_v1;
+
+    pl_rate_add();
+    if (wk->vel_y < 0) {
+        wk->step += 1;
+        wk->unk_153 = 0;
+        temp_v1 = wk->unk_142;
+        switch (temp_v1) {
+        case 0:
+            wk->vel_x = 0x30000;
+block_10:
+            break;
+        case 1:
+            wk->vel_x = 0x48000;
+            goto block_10;
+        case 2:
+            wk->vel_x = 0x60000;
+            goto block_10;
+        }
+        wk->acc_x = 0;
+        wk->vel_y = -0x50000;
+        wk->acc_y = -0x4700;
+        rate_x_dir(wk);
+        pl_char_set(wk, 2, wk->unk_142 + 0x1B);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 void pl1d_sp63();
 void pl1d_sp63(PLW *wk) {
