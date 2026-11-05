@@ -583,3 +583,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | hr_scr_ok_check | 0x1A4C10 | matched | separate return per branch |
 | WorkStackClear | 0x2D8960 | matched | i/p decl order; do-while byte pair clear |
 | softdip_init | 0x2C9F70 | matched | same shape as WorkStackClear |
+| init_hash_tab | 0x353180 | matched | s32 pair clear loop |

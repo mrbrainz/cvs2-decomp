@@ -11501,6 +11501,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "init_hash_tab@0x353180",
+   "function": "init_hash_tab",
+   "address": "0x353180",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/init_3522D0.c",
+   "note": "s32 pair clear loop",
+   "evidence": [
+    "src/init_3522D0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
