@@ -577,7 +577,10 @@ def _attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=Non
             stop = 'target-time-cap'
             break
         if pending_error is not None:
-            raise pending_error
+            stop = 'bundle-too-large'
+            if log:
+                log(dict(stopped=str(pending_error)))
+            break
         if PHASE.get():
             PHASE.get()(dict(stage='model', attempt=i + 1, total=attempts,
                              **getattr(log, 'phase', dict(tier='unknown', model='unknown'))))
@@ -585,7 +588,10 @@ def _attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=Non
         if edit_lines is not None and EDIT_NOTE.format(n=edit_lines) not in prompt:
             prompt += EDIT_NOTE.format(n=edit_lines)
         if PROMPT_CONTEXT.get() == 'rich' and len(prompt) > RICH_BUDGET + (len(EDIT_NOTE) + 8 if edit_lines is not None else 0):
-            raise BundleTooLarge(f'{target}: complete retry feedback exceeds {RICH_BUDGET}-character context budget')
+            stop = 'bundle-too-large'
+            if log:
+                log(dict(stopped=f'{target}: complete retry feedback exceeds {RICH_BUDGET}-character context budget'))
+            break
         sent_evidence = dict(prompt_evidence)
         evidence_path = None
         if sent_evidence:
@@ -663,7 +669,13 @@ def _attempt_loop(target, backend, attempts=3, scratch=None, draft=None, log=Non
             pending_error = None
             # Feed back the best draft, plus what the last try did, so the retry differs.
             note = retry_note(target, path, score, best_score, rejected, focus=i + 1 if edit_lines is not None else None, best=best)
-            prompt = make_bundle(best, reserve=len(note)) + note
+            try:
+                prompt = make_bundle(best, reserve=len(note)) + note
+            except BundleTooLarge as error:
+                stop = 'bundle-too-large'
+                if log:
+                    log(dict(stopped=str(error)))
+                break
     if progress is not None:
         progress['stop'] = stop
     return best_score, best, usage
@@ -1205,6 +1217,12 @@ def _run_one_scoped(a, log):
                 if score == 0:
                     tier = 'tier0'  # CPU attribution; model usage remains charged.
 
+    except BundleTooLarge as error:
+        beat.stop()
+        matching('recover', target, '--expected-owner', a.owner, '--force',
+                 '--reason', 'daemon: prompt too large; target skipped', env=env)
+        return {'target': target, 'status': 'skipped', 'reason': str(error),
+                'tier': tier, 'tokens_in': 0, 'tokens_out': 0, 'cost_usd': 0.0}
     except BackendError as error:
         beat.stop()
         # R76: release the claim so the target stays available; the run stops upstream.

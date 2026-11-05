@@ -442,6 +442,21 @@ class CheapTierTest(unittest.TestCase):
         args = queue.call_args.args
         self.assertEqual(args[args.index('--tier') + 1], 'cheap')
 
+    def test_oversized_prompt_releases_claim_and_skips(self):
+        a = type('A', (), dict(row_owner=None, owner='owner', target='tu/f', backend='codex-luna-low',
+                              attempts=3, commit=False, batch=5, tier0=True, cheap_tier=False,
+                              perm_time=0))()
+        def matching(*args, **kw):
+            return '{"target":"tu/f", "token":"token"}' if args[0] == 'claim' else ''
+        with patch.object(d, 'matching', side_effect=matching) as queue, \
+                patch.object(d, 'tier0', return_value=(None, None, [])), \
+                patch.object(d, 'log_tier0'), \
+                patch.object(d, 'attempt_loop', side_effect=d.BundleTooLarge('prompt exceeds budget')):
+            out = d.run_one(a, None)
+        self.assertEqual((out['status'], out['reason']), ('skipped', 'prompt exceeds budget'))
+        self.assertEqual([call.args[0] for call in queue.call_args_list if call.args[0] != 'phase'],
+                         ['claim', 'recover'])
+
     def test_uncompilable_cheap_skip_recovers_without_submission(self):
         a = type('A', (), dict(row_owner=None, owner='owner', target='tu/f', backend='stub',
                               attempts=3, commit=False, batch=5, tier0=True, cheap_tier=True,
@@ -1514,6 +1529,22 @@ class ProgressRetryPolicyTest(unittest.TestCase):
         return dict(score=score, best=best_text, calls=len(calls), rows=rows, stop=progress.get('stop'))
 
     C = staticmethod(lambda body: f'```c\nvoid f(void) {{ {body}; }}\n```')
+
+    def test_oversized_retry_keeps_improved_candidate_and_usage(self):
+        calls, rows = [], []
+        def backend(prompt, system):
+            calls.append(prompt)
+            return self.C('better'), {'tokens_in': 7, 'tokens_out': 3, 'cost_usd': 0.1}
+        with tempfile.TemporaryDirectory() as tmp:
+            seed = Path(tmp) / 'seed.c'
+            seed.write_text('void f(void) { seed(); }\n')
+            with patch.object(d, 'bundle', side_effect=[('p', 9), d.BundleTooLarge('too large', score=5)]), \
+                    patch.object(d, 'with_includes', side_effect=lambda c, tu: c), \
+                    patch.object(d, 'system_prompt', return_value='s'):
+                score, best, usage = d.attempt_loop('tu/f', backend, 3, scratch=tmp, draft=seed, log=rows.append)
+                self.assertIn('better', best.read_text())
+        self.assertEqual((score, usage['tokens_in'], len(calls)), (5, 7, 1))
+        self.assertEqual(rows[-1]['stopped'], 'too large')
 
     def test_improved_retries_then_unchanged_stops(self):
         r = self.loop([self.C('a'), self.C('b'), self.C('c')], [9, 5, 5])
