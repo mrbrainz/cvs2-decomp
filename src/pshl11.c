@@ -8,7 +8,32 @@ void pshl11_ers();
 
 INCLUDE_ASM("asm/nonmatchings/pshl11", yasakazuki_set);
 
-INCLUDE_ASM("asm/nonmatchings/pshl11", yasakazuki_move);
+typedef struct {
+    f32 x, y, z, w;
+} YasakazukiVec4;
+typedef struct {
+    f32 x, y, z;
+} YasakazukiVec3;
+extern void (*pls11_yasakazuki_jmp_tbl__44[])();
+extern s32 special_req_ck();
+void yasakazuki_move(PLW *wk);
+void yasakazuki_move(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->owner;
+    if (wk->unk_001 != temp_a1->unk_001) {
+        Push_hitck(wk);
+        return;
+    }
+    wk->disp_flags = temp_a1->disp_flags;
+    M2C_FIELD(wk, YasakazukiVec4 *, 0x60) =
+        M2C_FIELD(temp_a1, YasakazukiVec4 *, 0x60);
+    M2C_FIELD(wk, YasakazukiVec3 *, 0x48) =
+        M2C_FIELD(temp_a1, YasakazukiVec3 *, 0x48);
+    if (special_req_ck(wk) == 0) {
+        pls11_yasakazuki_jmp_tbl__44[M2C_FIELD(wk, s8 *, 0x4)](wk);
+    }
+}
 
 void yasakazuki_int(PLW *wk);
 void yasakazuki_int(PLW *wk) {
