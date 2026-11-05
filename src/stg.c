@@ -197,4 +197,10 @@ s16 stg_mdlmove_calc(s16 *a0, s32 a1, s32 a2, s32 a3) {
 
 INCLUDE_ASM("asm/nonmatchings/stg", stg_mtnmove_calc_l);
 
-INCLUDE_ASM("asm/nonmatchings/stg", stg_get_initpos);
+extern u8 *stage_set_tbl[];
+s8 stg_get_initpos(s32 arg0);
+s8 stg_get_initpos(s32 arg0) {
+    s32 off = arg0 * 8;
+    u8 *p = stage_set_tbl[stage_type];
+    return *(s8 *)(off + (u32)p + 1);
+}

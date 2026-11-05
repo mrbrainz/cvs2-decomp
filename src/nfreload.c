@@ -63,7 +63,41 @@ void nfReload_Init(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/nfreload", nfReload_Texture);
+typedef struct {
+    s32 pad[4];
+    u8 *ptr;
+    s32 pad2[15];
+} LockInfo;
+M2C_UNK flLockTexture(M2C_UNK, s32, M2C_UNK *, M2C_UNK);
+M2C_UNK flUnlockTexture(s32);
+extern u8 TexCtrlWork[];
+extern u8 TexWork[];
+void nfReload_Texture(s32 arg0, void *arg1);
+void nfReload_Texture(s32 arg0, void *arg1) {
+    LockInfo sp40;
+    s32 temp_s0;
+    s32 i;
+    s32 j;
+    u16 *dst;
+    u16 *src;
+    s8 *ctrl;
+
+    src = arg1;
+    ctrl = (s8 *)(TexCtrlWork + 0x930);
+    temp_s0 = *(s32 *)(TexWork + (ctrl[arg0 / 64] * 4));
+    flLockTexture(0, temp_s0, (M2C_UNK *)&sp40, 2);
+    dst = (u16 *)(sp40.ptr + ((arg0 & 7) << 6) + (((arg0 & 0x3F) / 8) << 0xE));
+    for (i = 0; i < 0x20; i++) {
+        for (j = 0; j < 0x20; j += 2) {
+            dst[0] = src[0];
+            dst[1] = src[1];
+            src += 2;
+            dst += 2;
+        }
+        dst += 0xE0;
+    }
+    flUnlockTexture(temp_s0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/nfreload", nfDisp_Sprite);
 
