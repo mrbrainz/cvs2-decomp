@@ -580,3 +580,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pls1a_mov1 | 0x2803F0 | matched | inverted branch order; local decl order |
 | special_req_ck | 0x299BB0 | matched | !(x==0) form |
 | load_temp | 0x353550 | matched | off + (base + page<<10) s32 add order |
+| hr_scr_ok_check | 0x1A4C10 | matched | separate return per branch |

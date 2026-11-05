@@ -168,4 +168,9 @@ INCLUDE_ASM("asm/nonmatchings/hr", hr_work_mov03);
 
 INCLUDE_ASM("asm/nonmatchings/hr", hr_boss_check);
 
-INCLUDE_ASM("asm/nonmatchings/hr", hr_scr_ok_check);
+s32 hr_scr_ok_check(s32 arg0) {
+    if (arg0 != 0) {
+        return (M2C_FIELD(Sys, s16 *, 0x14) ^ 5) != 0;
+    }
+    return M2C_FIELD(Sys, s16 *, 0x14) != 0;
+}

@@ -11441,6 +11441,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "hr_scr_ok_check@0x1A4C10",
+   "function": "hr_scr_ok_check",
+   "address": "0x1A4C10",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/hr.c",
+   "note": "separate return per branch",
+   "evidence": [
+    "src/hr.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
