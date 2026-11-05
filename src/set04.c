@@ -43,7 +43,11 @@ void set04_type01(void *arg0) {
     fa_arg0_AC->v += 0x400;
 }
 
-INCLUDE_ASM("asm/nonmatchings/set04", set04_type02);
+void set04_type02(PLW *wk) {
+    if (wk->timer > set04_time_tbl[wk->unk_020]) {
+        wk->unk_004 = 2;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/set04", set04_type03);
 
