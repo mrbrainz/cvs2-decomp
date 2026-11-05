@@ -584,3 +584,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | WorkStackClear | 0x2D8960 | matched | i/p decl order; do-while byte pair clear |
 | softdip_init | 0x2C9F70 | matched | same shape as WorkStackClear |
 | init_hash_tab | 0x353180 | matched | s32 pair clear loop |
+| jp_catch_check3 | 0x296120 | matched | sibling of jp_catch_check2; returns 0 when unk_157 set |

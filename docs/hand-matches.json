@@ -11521,6 +11521,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "jp_catch_check3@0x296120",
+   "function": "jp_catch_check3",
+   "address": "0x296120",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl_2960A0.c",
+   "note": "sibling of jp_catch_check2; returns 0 when unk_157 set",
+   "evidence": [
+    "src/pl_2960A0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
