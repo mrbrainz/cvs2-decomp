@@ -560,3 +560,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pls17_move3 | 0x0027E3C0 | matched | Float aggregate and declaration repair. |
 | pls17_move4 | 0x0027E670 | matched | Float aggregate and declaration repair. |
 | pls17_move5 | 0x0027E9D0 | matched | Float aggregate and declaration repair. |
+| free14_int | 0x001819C0 | matched | Local float aggregate copy restores instruction order. |
+| ty00_m00_00283440 | 0x00283440 | matched | Local float aggregate copy restores instruction order. |
+| pl20_eff_main | 0x00285020 | matched | Local float aggregate copy restores instruction order. |
