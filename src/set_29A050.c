@@ -260,6 +260,30 @@ INCLUDE_ASM("asm/nonmatchings/set_29A050", set_col_03);
 
 INCLUDE_ASM("asm/nonmatchings/set_29A050", set_col_04);
 
-INCLUDE_ASM("asm/nonmatchings/set_29A050", set_col_05);
+extern f32 anon_419_003F1194;
+u16 set_col_05(s32 arg0);
+u16 set_col_05(s32 arg0) {
+    u8 sh[4];
+    s32 i;
+    u8 *p;
+    u16 c;
+    u16 v0;
+
+    *(f32 *)sh = anon_419_003F1194;
+    c = (u16)arg0;
+    v0 = 0x8000;
+    i = 0;
+    p = sh;
+
+    do {
+        u8 s = *p;
+        u8 value = 0x1F - ((c >> s) & 0x1F);
+        v0 |= (u16)(value << s);
+        p++;
+        i++;
+    } while (i < 3);
+
+    return v0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/set_29A050", set_col_06);

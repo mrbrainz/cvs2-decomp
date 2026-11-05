@@ -637,7 +637,7 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw07);
 
 M2C_UNK CS_PauseMove080();
 M2C_UNK CS_PauseMove081();
-M2C_UNK CS_PauseMove082();
+asm void CS_PauseMove082(void);
 extern s32 CS_PauseDraw08[];
 void CS_PauseMove08();
 void CS_PauseMove08(void *arg0) {
@@ -663,7 +663,18 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove080);
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove081);
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove082);
+asm void CS_PauseMove082(void) {
+    addiu sp, sp, -0x10
+    sq ra, 0x0(sp)
+    jal CS_PauseMove080
+    paddub t5, a0, zero
+    sb zero, 0xC(t5)
+    sb zero, 0xD(t5)
+    sb zero, 0x18(t5)
+    lq ra, 0x0(sp)
+    jr ra
+    addiu sp, sp, 0x10
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw08);
 
