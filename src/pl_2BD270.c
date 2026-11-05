@@ -591,7 +591,17 @@ void pl_n_max_sd(void *a0) {
     CpSnd_cm_vo_Req(a0, (void *)0x4A);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_n_stock_sd);
+s32 get_2d_pan();
+void pl_n_stock_sd(PLW *wk);
+void pl_n_stock_sd(PLW *wk) {
+    s32 pan;
+    s32 sound;
+
+    pan = (u16)get_2d_pan();
+    sound = wk->unk_548 + 0x74;
+    pan = (pan / 24) & 0xF;
+    CpSnd_cm_sd_Req(sound & 0xFF, pan);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_k_stock_sd);
 

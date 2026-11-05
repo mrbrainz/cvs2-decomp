@@ -51,7 +51,18 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", dm_catch_check);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", dm_catch_check1);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", catch_ck_0);
+s32 catch_ck_0(PLW *wk, void *arg1, void *arg2);
+s32 catch_ck_0(PLW *wk, void *arg1, void *arg2)
+{
+    u8 index = (*(u8 **)((u8 *)arg1 + 0x178))[4];
+    u8 *entry = *(u8 **)((u8 *)arg1 + 0x16C) + (index << 3);
+
+    if (index == 0) {
+        return 0;
+    }
+
+    return (nage_range_ck(wk, arg1, arg2, entry) == 0) ^ 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", catch_ck_1);
 

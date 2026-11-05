@@ -69,4 +69,32 @@ void SysTransSet(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/gametransreset", SysTrans);
+extern u8 sys_tr_print_buff[];
+void SysTrans(void);
+void SysTrans(void) {
+    M2C_UNK (**var_s0)();
+    u8 *var_s0_2;
+    s32 var_s1;
+    s32 var_s1_2;
+
+    var_s1 = sys_trans_num;
+    var_s0 = (void *)sys_trans_func;
+    if (var_s1 != 0) {
+        do {
+            (*var_s0)();
+            var_s1 -= 1;
+            var_s0 += 1;
+        } while (var_s1 != 0);
+    }
+    FontPutSysStart();
+    var_s1_2 = sys_tr_print_num;
+    var_s0_2 = (void *)sys_tr_print_buff;
+    if (var_s1_2 != 0) {
+        do {
+            FontPut(0.9f, (M2C_UNK *)var_s0_2);
+            var_s1_2 -= 1;
+            var_s0_2 += 0x40;
+        } while (var_s1_2 != 0);
+    }
+    FontPutSysExit();
+}
