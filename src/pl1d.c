@@ -1097,7 +1097,24 @@ void pl1d_sp73(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1d", pl1d_sp74);
+void pl1d_sp74(PLW *wk);
+void pl1d_sp74(PLW *wk) {
+    pl_rate_add_y();
+    if (wk->frm_02 == 1) {
+        wk->frm_02 = 0;
+        wk->pos_x += (s16) ((wk->dir != 0) ? 0xC0000 : -0xC0000);
+    }
+    if (land_pos_ck((s32) wk) == 1) {
+        wk->step += 1;
+        wk->unk_157 = 0;
+        land_pos_set(wk);
+        pl_char_set(wk, 0, 0x11);
+        ef_gr_set(wk, 0, 0);
+        CpSnd_cm_vo_Req(wk, 0x40);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 extern void (*pl1d_sp8_tbl__727[])();
 void pl1d_sp8();
