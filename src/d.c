@@ -19,7 +19,8 @@ void _d_ulltod(s64 arg0) {
     dpadd(temp_v0, temp_v0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/d", _d_utod);
+void _d_utod(u32 arg0);
+void _d_utod(u32 arg0) { _d_ulltod(arg0); }
 
 s32 _dpflt(void) {
     return dpcmp() < 0;
