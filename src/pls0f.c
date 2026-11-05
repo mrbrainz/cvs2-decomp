@@ -28,7 +28,7 @@ void pls0f_set(void *arg0, s32 arg1) {
     }
 }
 
-extern u8 pls0f_fr4_move[];
+void pls0f_fr4_move(PLW *wk);
 void free_set_00341BB0(void *arg0, s8 arg1) {
     void *temp_v0;
 
@@ -44,7 +44,29 @@ void free_set_00341BB0(void *arg0, s8 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls0f", pls0f_fr4_move);
+typedef struct { f32 a, b, c, d; } V4f;
+typedef struct { f32 x, y, z; } V3f;
+extern s16 scroll_work[];
+extern void (*pls0f_fr4_jmp_tbl__50[])();
+void pls0f_fr4_move(PLW *wk) {
+    s32 temp_a1_2;
+    PLW *temp_a1;
+
+    temp_a1 = wk->owner;
+    if (wk->unk_001 != temp_a1->unk_001) {
+        Push_work(wk);
+        return;
+    }
+    M2C_FIELD(wk, s8 *, 0x24) = 7;
+    M2C_FIELD(wk, s8 *, 0x8B) = (s8) (M2C_FIELD(temp_a1, s8 *, 0x8B) - 1);
+    M2C_FIELD(wk, s32 *, 0x28) = (s32) M2C_FIELD(temp_a1, s32 *, 0x28);
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a1 + 0x60);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_a1 + 0x48);
+    M2C_FIELD(wk, s16 *, 0x3E) = (s16) scroll_work[0x3];
+    temp_a1_2 = M2C_FIELD(temp_a1, s16 *, 0x20E) + 0x51;
+    wk->pos_y = temp_a1_2 + scroll_work[0x2a] / 2;
+    pls0f_fr4_jmp_tbl__50[M2C_FIELD(wk, s8 *, 4)](wk, temp_a1_2);
+}
 
 void pls0f_fr4_int();
 void pls0f_fr4_int(PLW *wk) {
