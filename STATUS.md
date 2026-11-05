@@ -577,3 +577,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pls00_move | 0x00275490 | matched | Effect-family float aggregate and declaration repairs. |
 | efct2e_move | 0x184280 | matched | f32 f=2.0f local held across branch; vec3 copy |
 | ty01_m00_0028B6D0 | 0x28B6D0 | matched | PLW fields, vec3 copy in else, call with arg0 |
+| pls1a_mov1 | 0x2803F0 | matched | inverted branch order; local decl order |

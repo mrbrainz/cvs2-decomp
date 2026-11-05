@@ -183,7 +183,24 @@ void pls1a_int1(PLW *wk) {
     wk->unk_0A8[2] = 0x20;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1a", pls1a_mov1);
+void pls1a_mov1(PLW *wk) {
+    struct vec3 { f32 v[3]; };
+    u8 *temp_s1;
+    PLW *temp_s2;
+
+    temp_s2 = wk->owner;
+    *(struct vec3 *)((u8 *)wk + 0x3C) = *(struct vec3 *)((u8 *)temp_s2 + 0x3C);
+    temp_s1 = (u8 *)temp_s2 + 0x110;
+    if (screen_lr_ck(wk) == 0) {
+        wk->unk_004 += 1;
+    } else if ((s8)wk->unk_020 != temp_s1[2]) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+    } else if (temp_s2->unk_004 != 1 && temp_s2->unk_005 != 1) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls1a", pls1a_int);
 
