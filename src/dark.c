@@ -45,7 +45,21 @@ INCLUDE_ASM("asm/nonmatchings/dark", dark_int);
 
 INCLUDE_ASM("asm/nonmatchings/dark", dark_mov);
 
-INCLUDE_ASM("asm/nonmatchings/dark", dark_set_pos);
+void dark_set_pos(void *arg0);
+void dark_set_pos(void *arg0) {
+    void *temp_a2;
+    void *temp_a1p;
+    s16 temp_a1;
+    s32 diff;
+
+    temp_a2 = M2C_FIELD(arg0, void **, 0x18);
+    temp_a1p = M2C_FIELD(temp_a2, void **, 0x3B0);
+    M2C_FIELD(arg0, s8 *, 0xA4) = (s8) (M2C_FIELD(temp_a2, s8 *, 0xA4) ^ 1);
+    M2C_FIELD(arg0, s16 *, 0x42) = (s16) M2C_FIELD(temp_a2, s16 *, 0x42);
+    temp_a1 = M2C_FIELD(temp_a1p, s16 *, 0x3E);
+    diff = (s16) (M2C_FIELD(temp_a2, s16 *, 0x3E) - temp_a1);
+    M2C_FIELD(arg0, s16 *, 0x3E) = (s16) (temp_a1 - diff);
+}
 
 typedef long long s64;
 typedef unsigned long long u64;

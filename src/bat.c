@@ -43,7 +43,16 @@ void rate_add_nm(PLW *wk) {
     wk->vel_y += wk->acc_y;
 }
 
-INCLUDE_ASM("asm/nonmatchings/bat", rate_add_sub);
+s32 fptosi(f32);
+void rate_add_sub(PLW *wk, void *arg1);
+void rate_add_sub(PLW *wk, void *arg1) {
+    f32 x;
+    wk->acc_x -= M2C_FIELD(arg1, s32 *, 0x14);
+    x = (f32)(wk->vel_x + wk->acc_x);
+    wk->pos_fx_x += fptosi(x * wk->unk_048);
+    wk->acc_y -= M2C_FIELD(arg1, s32 *, 0x18);
+    wk->pos_fx_y += fptosi(wk->unk_04C * (f32)(wk->acc_y + wk->vel_y));
+}
 
 INCLUDE_ASM("asm/nonmatchings/bat", pl0e_bat_main);
 
@@ -166,7 +175,6 @@ void bat_700(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/bat", bat_700_init);
 
-s32 fptosi(f32);
 void bat_700_move(PLW *wk);
 void bat_700_move(PLW *wk) {
     PLW *temp_s1;
