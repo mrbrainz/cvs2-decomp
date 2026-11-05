@@ -526,3 +526,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | dialing_00 | 0x003137B0 | matched | Unsigned byte counter view and compound increment |
 | mv06_02 | 0x001B0080 | matched | Pass incoming pointer to ef_char_move |
 | mv09_02 | 0x001B04E0 | matched | Pass incoming pointer to ef_char_move |
+| cs_c_edit_init_name | 0x160E20 | matched | Fixed TU declarations and byte access; byte-identical build. |
+| pl_face_uv | 0x16B4A0 | matched | Fixed pointer signature and matched signed quotient; byte-identical build. |

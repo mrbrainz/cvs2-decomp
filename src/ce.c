@@ -666,7 +666,21 @@ u16 edit_sp_set_01(u16 arg0) {
     return r;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_init_name);
+extern u8 PlayerName[];
+extern u8 player_name_init_tbl[];
+void cs_c_edit_init_name(void);
+void cs_c_edit_init_name(void) {
+    s32 temp_a0;
+    s8 temp_v1;
+
+    temp_a0 = color_edit_work.bytes[0xC] * 0x5D0;
+    temp_v1 = *(&player_work->unk_001 + temp_a0);
+    if (*(&player_work->unk_025 + temp_a0) < 8) {
+        memcpy((s32 *) (color_edit_work.bytes + 0x10), (u8 *)player_name_init_tbl + ((s8) temp_v1 * 8), 8);
+        return;
+    }
+    memcpy((s32 *) (color_edit_work.bytes + 0x10), (u8 *)PlayerName + ((s8) temp_v1 * 8), 8);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_loadinit_name);
 

@@ -10361,6 +10361,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "cs_c_edit_init_name@0x160E20",
+   "function": "cs_c_edit_init_name",
+   "address": "0x160E20",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/ce.c",
+   "note": "Fixed TU declarations and byte access; byte-identical build.",
+   "evidence": [
+    "src/ce.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl_face_uv@0x16B4A0",
+   "function": "pl_face_uv",
+   "address": "0x16B4A0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm08.c",
+   "note": "Fixed pointer signature and matched signed quotient; byte-identical build.",
+   "evidence": [
+    "src/dm08.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
