@@ -267,7 +267,68 @@ void pshl28_03_int(PLW *wk) {
     wk->frm_time += (wk->unk_021 * 6) + 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl28", pshl28_03_mov);
+void pshl28_03_mov(PLW *wk) {
+    PLW *temp_s0;
+    s16 temp_v0;
+    s8 temp_v1;
+    u8 temp_v1_2;
+    u8 *temp_v1_3;
+
+    temp_s0 = wk->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        if (wk->unk_005 != 0) {
+            temp_v1 = wk->unk_006;
+            if (temp_v1 == 0) {
+                wk->unk_006 = temp_v1 + 1;
+                wk->unk_08F = 2;
+                shell_char_move(wk);
+            } else {
+                temp_v1_2 = --*(u8 *)&wk->unk_08F;
+                if (temp_v1_2 != 0) {
+                    return;
+                }
+                wk->unk_000 = 1;
+                wk->unk_004 = 1;
+                wk->unk_005 = 0;
+                wk->unk_006 = 0;
+                wk->step = 0;
+                pshl_tbl_set((s32) wk, (s32) (u8) wk->unk_020);
+            }
+            return;
+        }
+
+        if (screen_lr_ck(wk) == 0) {
+            wk->unk_002 = 0;
+            wk->unk_004 += 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+        } else if ((s8) wk->frm_flags < 0) {
+            temp_v0 = wk->timer - 1;
+            wk->timer = temp_v0;
+            if ((s16) temp_v0 == 0) {
+                wk->unk_004 += 1;
+                wk->unk_005 = 0;
+                wk->unk_006 = 0;
+                wk->step = 0;
+            } else {
+                temp_v1_3 = temp_s0->cd->anim;
+                shell_char_set(wk, &temp_v1_3[M2C_FIELD(temp_v1_3, s32 *, 8)], wk->unk_142 + 0xF);
+                wk->unk_000 = 1;
+                wk->unk_14C = 0;
+                if (wk->dir != 0) {
+                    wk->pos_x = wk->pos_x + 0xC0;
+                } else {
+                    wk->pos_x = wk->pos_x - 0xC0;
+                }
+            }
+        }
+        shell_char_move(wk);
+        wk->pos_y = temp_s0->ground_y;
+        return;
+    }
+}
+
 
 extern void (*pshl28_03_die_tbl__216[2])();
 void pshl28_03_die();

@@ -11681,6 +11681,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pshl28_03_mov@0x2B7460",
+   "function": "pshl28_03_mov",
+   "address": "0x2B7460",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pshl28.c",
+   "note": "explicit trailing return; after last statement",
+   "evidence": [
+    "src/pshl28.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

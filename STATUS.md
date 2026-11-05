@@ -592,3 +592,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | set04_type02 | 0x2C3C10 | matched | timer > tbl[idx] operand order |
 | AR_free_palette_all | 0x143A50 | matched | work++, i++ order; i before work decl |
 | read00 | 0x1854E0 | matched | sibling of read06 |
+| pshl28_03_mov | 0x2B7460 | matched | explicit trailing return; after last statement |
