@@ -379,7 +379,11 @@ s32 pshl_hit_stop_ck(void *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", rate_dash);
+extern void (*rate_dash_tbl__1263[])(PLW *);
+void rate_dash(PLW *wk);
+void rate_dash(PLW *wk) {
+    rate_dash_tbl__1263[M2C_FIELD(wk, s8 *, 7)](wk);
+}
 
 void rate_dash0();
 void rate_dash0(PLW *wk) {
