@@ -590,3 +590,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl_move72 | 0x270730 | matched | vec3 copy from tbl |
 | prefix | 0x352B20 | matched | returns count; M2C_UNK args cast |
 | set04_type02 | 0x2C3C10 | matched | timer > tbl[idx] operand order |
+| AR_free_palette_all | 0x143A50 | matched | work++, i++ order; i before work decl |
+| read00 | 0x1854E0 | matched | sibling of read06 |

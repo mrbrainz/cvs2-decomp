@@ -8,7 +8,19 @@ INCLUDE_ASM("asm/nonmatchings/ar", AR_texture_work_start);
 
 INCLUDE_ASM("asm/nonmatchings/ar", AR_free_texture_all);
 
-INCLUDE_ASM("asm/nonmatchings/ar", AR_free_palette_all);
+typedef struct { s32 unk0; s32 unk4; } PalWorkEntry;
+extern PalWorkEntry PalWork[];
+extern s32 PalWorkPtr;
+void AR_free_palette_all(void) {
+    s32 i;
+    PalWorkEntry *work;
+    work = PalWork;
+    for (i = 0; i < PalWorkPtr; work++, i++) {
+        work->unk0 = -1;
+        work->unk4 = 0;
+    }
+    PalWorkPtr = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ar", AR_load_texture_memory);
 

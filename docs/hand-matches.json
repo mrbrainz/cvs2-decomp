@@ -11641,6 +11641,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "AR_free_palette_all@0x143A50",
+   "function": "AR_free_palette_all",
+   "address": "0x143A50",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/ar.c",
+   "note": "work++, i++ order; i before work decl",
+   "evidence": [
+    "src/ar.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "read00@0x1854E0",
+   "function": "read00",
+   "address": "0x1854E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "sibling of read06",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

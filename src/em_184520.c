@@ -360,7 +360,13 @@ block_4:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read00);
+void read00(PLW *wk) {
+    wk->unk_492 = 0;
+    wk->unk_493 = 0;
+    wk->unk_4AA = a0_read(2);
+    a0_work_calc(2);
+    em_read0_sub(wk);
+}
 
 void read01();
 void read01(PLW *wk) {
