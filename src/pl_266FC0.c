@@ -4457,7 +4457,39 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", sp_gauge_up_set);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", sp_gauge_up);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", sp_gauge_up_sub);
+void ef_ikari_set(s32, s32, s32);
+void pl_gauge_max_sd(s32);
+void sp_gauge_up_sub(PLW *arg0) {
+    s8 temp_a1;
+    s8 temp_a1_2;
+
+    temp_a1 = arg0->unk_1E9;
+    if (temp_a1 == 3) {
+        if ((arg0->unk_208 == 0) && (arg0->unk_1E2 >= 0x64)) {
+            arg0->unk_1E2 = 0x64;
+            arg0->unk_240[8] = 0xA;
+            arg0->unk_208 = 1;
+            temp_a1_2 = Sys->unk_030;
+            if (temp_a1_2 != 0x40) {
+                pl_gauge_max_sd((s32) arg0);
+                return;
+            }
+        }
+    } else if (temp_a1 == 5) {
+        if ((arg0->unk_208 == 0) && (arg0->unk_1E2 >= 0x48)) {
+            arg0->unk_1E2 = 0;
+            if (arg0->unk_144 >= 0) {
+                ef_ikari_set((s32) arg0, 0, 0x40);
+                pl_dm_stop(arg0);
+                if (Sys->unk_030 != 0x40) {
+                    pl_gauge_max_sd((s32) arg0);
+                }
+                arg0->unk_208 = 0x438;
+            }
+        }
+    }
+}
+
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", sp_gauge_sub);
 

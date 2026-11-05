@@ -111,7 +111,44 @@ void tk_effd_mv(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/check_310540", tk_eff_cursor5_mv);
+void tk_eff_cursor5_mv(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_a1;
+
+    temp_a1 = wk->unk_004;
+    temp_s0 = wk->link;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        wk->unk_004 = temp_a1 + 1;
+        wk->unk_002 = 1;
+        M2C_FIELD(wk, s32 *, 0x30) = 0x43160000;
+        M2C_FIELD(wk, s32 *, 0x38) = 0x3F400000;
+        wk->unk_048 = 0.7f;
+        wk->unk_04C = 0.7f;
+        wk->unk_04C = 1.0f;
+        netInit_Cursor();
+        /* fallthrough */
+    case 1:
+        if ((u8) temp_s0->unk_008[1] == 0) {
+            M2C_FIELD(wk, s32 *, 0x34) = 0xC2700000;
+        } else {
+            M2C_FIELD(wk, s32 *, 0x34) = 0xC3020000;
+        }
+        if ((u8) temp_s0->unk_008[5] == 0) {
+            tk_bright_sub(wk);
+            return;
+        }
+        wk->unk_004 += 1;
+        netInit_Cursor(wk);
+        return;
+    case 2:
+        tk_kettei_sub(wk);
+        if ((u8) temp_s0->unk_008[5] == 2) {
+            tk_eff_release(wk);
+        }
+    }
+}
+
 
 INCLUDE_ASM("asm/nonmatchings/check_310540", entry_disp_dataN);
 

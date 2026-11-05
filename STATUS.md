@@ -610,3 +610,7 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | dm25_work_mov03 | 0x00178350 | matched | mutation probe (return;/decl order) |
 | pl2f_sit_k00 | 0x00262430 | matched | mutation probe (return;/decl order) |
 | exbs_set_move0d | 0x0018E600 | matched | mutation probe (return;/decl order) |
+| tk_eff_cursor5_mv | 0x00311830 | matched | mutation probe (return;/decl order) |
+| sp_gauge_up_sub | 0x00271C60 | matched | mutation probe (return;/decl order) |
+| pl23_jatck_set | 0x00239620 | matched | mutation probe (return;/decl order) |
+| pl2f_jatck_set | 0x00262570 | matched | mutation probe (return;/decl order) |

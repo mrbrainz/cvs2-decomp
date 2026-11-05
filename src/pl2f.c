@@ -607,7 +607,82 @@ void pl2f_sit_k02(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_jatck_set);
+M2C_UNK pl_atck_sub();
+
+void pl2f_jatck_set(PLW *wk) {
+    u8 temp_a0;
+    u8 temp_a0_2;
+    u8 temp_a0_3;
+    u8 temp_a0_4;
+
+    wk->step = 3;
+    wk->unk_1AF = 1;
+    pl_atck_sub();
+    if (wk->unk_022 == 0) {
+        if ((u8) wk->unk_1F9 == 0) {
+            temp_a0 = wk->unk_142;
+            switch (temp_a0) {                      /* switch 1; irregular */
+            case 0:                                 /* switch 1 */
+                pl_atck_nml(wk, 0x12);
+                return;
+            case 1:                                 /* switch 1 */
+                pl_atck_nml(wk, 0x13);
+                return;
+            case 2:                                 /* switch 1 */
+                pl_atck_nml(wk, 0x14);
+                return;
+            }
+        } else {
+            temp_a0_2 = wk->unk_142;
+            switch (temp_a0_2) {                    /* switch 2; irregular */
+            case 0:                                 /* switch 2 */
+                pl_atck_nml(wk, 0x15);
+                return;
+            case 1:                                 /* switch 2 */
+                if (wk->lever_act & 2) {
+                    pl_char_set(wk, 2, 0x39);
+                    return;
+                }
+                pl_atck_nml(wk, 0x16);
+                return;
+            case 2:                                 /* switch 2 */
+                pl_atck_nml(wk, 0x17);
+                return;
+            }
+        }
+    } else if ((u8) wk->unk_1F9 == 0) {
+        temp_a0_3 = wk->unk_142;
+        switch (temp_a0_3) {                        /* switch 3; irregular */
+        case 0:                                     /* switch 3 */
+            pl_atck_nml(wk, 0x18);
+            return;
+        case 1:                                     /* switch 3 */
+            pl_atck_nml(wk, 0x19);
+            return;
+        case 2:                                     /* switch 3 */
+            pl_atck_nml(wk, 0x1A);
+            return;
+        }
+    } else {
+        temp_a0_4 = wk->unk_142;
+        switch (temp_a0_4) {                        /* switch 4; irregular */
+        case 0:                                     /* switch 4 */
+            pl_atck_nml(wk, 0x1B);
+            return;
+        case 1:                                     /* switch 4 */
+            if (wk->lever_act & 2) {
+                wk->vel_x = (s32) wk->vel_x >> 1;
+                pl_char_set(wk, 2, 0x39);
+                return;
+            }
+            pl_atck_nml(wk, 0x1C);
+            return;
+        case 2:                                     /* switch 4 */
+            pl_atck_nml(wk, 0x1D);
+        }
+    }
+}
+
 
 s32 cmd_delta_air_ck(s32 arg0);
 s32 cmd_delta_atck_ck(s32);

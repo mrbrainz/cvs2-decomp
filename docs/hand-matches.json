@@ -12046,6 +12046,86 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "tk_eff_cursor5_mv@0x00311830",
+   "function": "tk_eff_cursor5_mv",
+   "address": "0x00311830",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/check_310540.c",
+   "note": "mutation probe (return;/decl order)",
+   "evidence": [
+    "src/check_310540.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "sp_gauge_up_sub@0x00271C60",
+   "function": "sp_gauge_up_sub",
+   "address": "0x00271C60",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm.c",
+   "note": "mutation probe (return;/decl order)",
+   "evidence": [
+    "src/dm.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl23_jatck_set@0x00239620",
+   "function": "pl23_jatck_set",
+   "address": "0x00239620",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl23.c",
+   "note": "mutation probe (return;/decl order)",
+   "evidence": [
+    "src/pl23.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl2f_jatck_set@0x00262570",
+   "function": "pl2f_jatck_set",
+   "address": "0x00262570",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl2f.c",
+   "note": "mutation probe (return;/decl order)",
+   "evidence": [
+    "src/pl2f.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
