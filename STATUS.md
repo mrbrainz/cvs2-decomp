@@ -585,3 +585,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | softdip_init | 0x2C9F70 | matched | same shape as WorkStackClear |
 | init_hash_tab | 0x353180 | matched | s32 pair clear loop |
 | jp_catch_check3 | 0x296120 | matched | sibling of jp_catch_check2; returns 0 when unk_157 set |
+| clear_entid_tmp | 0x353080 | matched | i before p decl order |
+| init_node_tab | 0x353140 | matched | plain pointer walk |

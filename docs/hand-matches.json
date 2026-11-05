@@ -11541,6 +11541,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "clear_entid_tmp@0x353080",
+   "function": "clear_entid_tmp",
+   "address": "0x353080",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/init_3522D0.c",
+   "note": "i before p decl order",
+   "evidence": [
+    "src/init_3522D0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "init_node_tab@0x353140",
+   "function": "init_node_tab",
+   "address": "0x353140",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/init_3522D0.c",
+   "note": "plain pointer walk",
+   "evidence": [
+    "src/init_3522D0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

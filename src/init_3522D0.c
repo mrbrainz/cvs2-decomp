@@ -476,11 +476,23 @@ s32 free_entid_tab(u64 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", clear_entid_tmpall);
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", clear_entid_tmp);
+void clear_entid_tmp(s32 arg0) {
+    s32 i;
+    u8 *p;
+    p = entid_tab;
+    i = 0;
+    do {
+        if (arg0 == *(s16 *)(p + 6)) {
+            *(s16 *)(p + 6) = -1;
+        }
+        i += 1;
+        p += 8;
+    } while (i < 0x80);
+}
 
 extern u8 temp_updated;
 void init_hash_tab(void);
-M2C_UNK init_node_tab();
+void init_node_tab(void);
 s32 read_temp();
 M2C_UNK reset_temp();
 
@@ -502,7 +514,17 @@ void flush_temp(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", init_node_tab);
+extern void *freelist;
+extern u8 node_tab[];
+void init_node_tab(void) {
+    u8 *p = node_tab;
+    do {
+        *(u8 **)(p + 4) = p + 8;
+        p += 8;
+    } while (p < node_tab + 0xFF8);
+    *(s32 *)(p + 4) = 0;
+    freelist = node_tab;
+}
 
 extern s32 hash_tab[];
 void init_hash_tab(void) {
