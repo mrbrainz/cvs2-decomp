@@ -93,7 +93,30 @@ void Pull_work_end(s32 unused, void *arg1, s32 arg2) {
     *temp_a0_2 = arg1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pull", Pull_work_prev);
+typedef struct WorkNode {
+    u8 pad0[8];
+    struct WorkNode *next;
+    struct WorkNode *prev;
+} WorkNode;
+void Pull_work_prev(void *arg0, void *arg1, s32 arg2);
+void Pull_work_prev(void *arg0, void *arg1, s32 arg2) {
+    WorkNode *a = (WorkNode *)arg0;
+    WorkNode *b = (WorkNode *)arg1;
+    WorkNode *temp_v1;
+
+    temp_v1 = a->next;
+    if (temp_v1 == 0) {
+        b->next = 0;
+        b->prev = a;
+        a->next = b;
+        *(void **)(Work_chain_top + ((u8)arg2) * 4) = b;
+        return;
+    }
+    b->next = temp_v1;
+    b->prev = a;
+    a->next->prev = b;
+    a->next = b;
+}
 
 typedef struct WN { u8 pad0[3]; u8 idx; s32 pad1; struct WN *prev; struct WN *next; } WN;
 void Pull_work_next(WN *arg0, WN *arg1, s32 arg2);

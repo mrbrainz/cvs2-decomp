@@ -6,7 +6,33 @@ void pit01_mv01();
 
 INCLUDE_ASM("asm/nonmatchings/pit01", Pit01_set);
 
-INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv00);
+void pit01_02();
+void pit01_03(void *arg0, void *arg1);
+void pit01_00(s32, s32);
+void pit01_01(s32, s32);
+M2C_UNK pit01_04(s32, s32);
+void pit01_mv00(s32 a0);
+void pit01_mv00(s32 a0) {
+    s32 v = M2C_FIELD(a0, s8 *, 0x23);
+
+    if (v == 0) {
+        pit01_00(a0, M2C_FIELD(a0, s32 *, 0x18));
+        return;
+    }
+    if ((s8)v == 1) {
+        pit01_01(a0, M2C_FIELD(a0, s32 *, 0x18));
+        return;
+    }
+    if ((s8)v == 2) {
+        pit01_02(a0, M2C_FIELD(a0, s32 *, 0x18));
+        return;
+    }
+    if ((s8)v == 3) {
+        pit01_03((void *) a0, (void *)(M2C_FIELD(a0, s32 *, 0x18)));
+        return;
+    }
+    pit01_04(a0, M2C_FIELD(a0, s32 *, 0x18));
+}
 
 INCLUDE_ASM("asm/nonmatchings/pit01", pit01_00);
 
@@ -15,7 +41,6 @@ INCLUDE_ASM("asm/nonmatchings/pit01", pit01_04);
 INCLUDE_ASM("asm/nonmatchings/pit01", pit01_01);
 
 extern u8 model_work[];
-void pit01_02();
 void pit01_02(void *arg0, void *arg1) {
     struct { s8 p[0x100]; f32 v; } *fa_arg0_100;
     struct { s8 p[0x104]; s32 v; } *fa_arg0_104;
@@ -48,7 +73,6 @@ void pit01_02(void *arg0, void *arg1) {
 
 extern float vec0[];
 extern float vec1[];
-void pit01_03(void *arg0, void *arg1);
 void pit01_03(void *arg0, void *arg1) {
     struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
     struct { s8 p[0x4]; s8 v; } *fa_arg0_4;

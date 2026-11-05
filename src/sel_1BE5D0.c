@@ -6,7 +6,39 @@ void sel_item10();
 
 INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item05);
 
-INCLUDE_ASM("asm/nonmatchings/sel_1BE5D0", sel_item10_set);
+extern u8 model_work[];
+extern u8 sel_item10_data[];
+void sel_item10_set(void);
+void sel_item10_set(void) {
+    s32 i;
+    u8 *d;
+    u8 *p;
+
+    d = sel_item10_data;
+    i = 0;
+    do {
+        p = (u8 *) Pull_work(0, 5, 1);
+        if (p == 0) {
+            return;
+        }
+        *(void (**)())(p + 0x10) = sel_item10;
+        p[0x22] = d[0];
+        i += 1;
+        *(s16 *)(p + 0x88) = (s16) (s8) p[0x22];
+        *(u8 **)(p + 0x2C) = model_work + 0x40;
+        p[0x20] = d[1];
+        p[0x21] = d[2];
+        p[0x23] = d[3];
+        p[1] = d[4];
+        *(s32 *)(p + 0x90) = d[5];
+        *(s32 *)(p + 0x94) = d[6];
+        {
+            u8 t = d[7];
+            d += 8;
+            *(s32 *)(p + 0x98) = t;
+        }
+    } while (i < 0x2F);
+}
 
 void sel_item10(void *arg0) {
     sel_item10_jmp__51[M2C_FIELD(arg0, s8 *, 0x20)]();

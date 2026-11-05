@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void efct09_char_set(PLW *wk);
 typedef struct { f32 x, y, z; } V3f;
 void efct09_ers();
 void efct09_die();
@@ -84,4 +85,33 @@ void efct09_ers(PLW *wk) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct09", efct09_char_set);
+extern void ef_char_move(PLW *);
+extern void ef_char_set(PLW *, u8 *, s32);
+void efct09_char_set(PLW *wk) {
+    PLW *temp_t0;
+    u8 *temp_a1;
+    u8 *temp_a2;
+
+    temp_t0 = wk->owner;
+    temp_a2 = temp_t0->cd->anim;
+    temp_a1 = &temp_a2[M2C_FIELD(temp_a2, s32 *, 0xC)];
+    if (temp_t0->frame->eff_no != 0) {
+        wk->unk_002 = 1;
+        if (temp_t0->frame->eff_no != 0x11) {
+            ((u8 *) wk)[0x27] = 1;
+        } else {
+            ((u8 *) wk)[0x27] = 5;
+        }
+        if (wk->unk_022 == temp_t0->frame->eff_no) {
+            if (temp_t0->unk_14E == 0) {
+                ef_char_move(wk);
+            }
+        } else {
+            wk->unk_022 = temp_t0->frame->eff_no;
+            ef_char_set(wk, temp_a1, temp_t0->frame->eff_no);
+        }
+    } else {
+        wk->unk_002 = 0;
+        wk->unk_022 = 0;
+    }
+}
