@@ -10541,6 +10541,106 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pls19_mov40@0x0027FA00",
+   "function": "pls19_mov40",
+   "address": "0x0027FA00",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls19",
+   "note": "Local float aggregate copy restores load and store order.",
+   "evidence": [
+    "pls19"
+   ],
+   "date": null,
+   "commit": "fc490a24",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls19_mov60@0x0027FD80",
+   "function": "pls19_mov60",
+   "address": "0x0027FD80",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls19",
+   "note": "Local float aggregate copy restores load and store order.",
+   "evidence": [
+    "pls19"
+   ],
+   "date": null,
+   "commit": "fc490a24",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "continue_set02@0x00151C70",
+   "function": "continue_set02",
+   "address": "0x00151C70",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "continue",
+   "note": "Local float aggregate copy restores load and store order.",
+   "evidence": [
+    "continue"
+   ],
+   "date": null,
+   "commit": "fc490a24",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls2e_mov40@0x00291590",
+   "function": "pls2e_mov40",
+   "address": "0x00291590",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls2e",
+   "note": "Local float aggregate copy restores load and store order.",
+   "evidence": [
+    "pls2e"
+   ],
+   "date": null,
+   "commit": "755bec52",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls2e_mov60@0x00291920",
+   "function": "pls2e_mov60",
+   "address": "0x00291920",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls2e",
+   "note": "Local float aggregate copy restores load and store order.",
+   "evidence": [
+    "pls2e"
+   ],
+   "date": null,
+   "commit": "755bec52",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

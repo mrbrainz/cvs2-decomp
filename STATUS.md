@@ -535,3 +535,8 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | cmd_ashura_bf_ck | 0x001EF040 | matched | Retained draft repaired by shared return transform. |
 | charge_check | 0x00294690 | matched | Restored forwarded third argument to retained draft. |
 | shotchg_check | 0x00295BF0 | matched | Restored forwarded third argument to retained draft. |
+| pls19_mov40 | 0x0027FA00 | matched | Local float aggregate copy restores load and store order. |
+| pls19_mov60 | 0x0027FD80 | matched | Local float aggregate copy restores load and store order. |
+| continue_set02 | 0x00151C70 | matched | Local float aggregate copy restores load and store order. |
+| pls2e_mov40 | 0x00291590 | matched | Local float aggregate copy restores load and store order. |
+| pls2e_mov60 | 0x00291920 | matched | Local float aggregate copy restores load and store order. |
