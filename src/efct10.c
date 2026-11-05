@@ -5,7 +5,7 @@ void efct10_ers();
 void efct10_die();
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-extern u8 efct10_move[];
+void efct10_move(void *a0);
 s32 efct10_set();
 s32 efct10_set(void *arg0) {
     PLW *temp_v0;
@@ -22,7 +22,31 @@ s32 efct10_set(void *arg0) {
     return (s32) temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct10", efct10_move);
+extern int special_req_ck(void *a0);
+extern void (*efct10_jmp_tbl__44[])(void *a0);
+void efct10_move(void *a0)
+{
+    struct vec3 { f32 v[3]; };
+    struct vec4 { f32 v[4]; };
+    char *s = (char *)a0;
+    char *v1 = *(char **)(s + 0x18);
+    float two = 2.0f;
+    float f3, f2, f1, f0;
+
+    *(signed char *)(s + 0x24) = *(signed char *)(v1 + 0x24);
+    *(signed char *)(s + 0x8B) = (signed char)(*(signed char *)(v1 + 0x8B) - 1);
+    *(int *)(s + 0x28) = *(int *)(v1 + 0x28);
+
+    *(struct vec4 *)((u8 *)s + 0x60) = *(struct vec4 *)((u8 *)v1 + 0x60);
+    *(struct vec3 *)((u8 *)s + 0x48) = *(struct vec3 *)((u8 *)v1 + 0x48);
+
+    *(float *)(s + 0x48) = *(float *)(s + 0x48) * two;
+    *(float *)(s + 0x4C) = *(float *)(s + 0x4C) * two;
+
+    if (special_req_ck(a0) == 0) {
+        efct10_jmp_tbl__44[(signed char)s[0x4]](a0);
+    }
+}
 
 void efct10_int(PLW *wk);
 void efct10_int(PLW *wk) {

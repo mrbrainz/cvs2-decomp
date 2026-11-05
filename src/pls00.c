@@ -49,7 +49,7 @@ void pls00_set(void *arg0, s32 arg1) {
     }
 }
 
-extern u8 pls00_move[];
+void pls00_move(void *a0);
 void free_set_00275410(void *arg0, s8 arg1) {
     void *temp_v0;
 
@@ -66,7 +66,32 @@ void free_set_00275410(void *arg0, s8 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls00", pls00_move);
+extern void *pls00_jmp_tbl__50[];
+void pls00_move(void *a0) {
+    struct vec3 { f32 v[3]; };
+    struct vec4 { f32 v[4]; };
+    u8 *self = (u8 *)a0;
+    u8 *other = *(u8 **)(self + 0x18);
+    u8 *rec = *(u8 **)(other + 0x3B0);
+    f32 f0, f1, f2, f3;
+
+    if ((s8)self[1] != (s8)other[1]) {
+        Push_work(a0, (s8)self[1], other, rec);
+        return;
+    }
+
+    *(s8 *)(self + 0x24) = *(s8 *)(other + 0x24);
+    *(u8 *)(self + 0x8B) = (u8)((s8)other[0x8B] - 1);
+    *(u32 *)(self + 0x28) = *(u32 *)(other + 0x28) | 0x40;
+
+    *(struct vec4 *)((u8 *)self + 0x60) = *(struct vec4 *)((u8 *)other + 0x60);
+    *(struct vec3 *)((u8 *)self + 0x48) = *(struct vec3 *)((u8 *)other + 0x48);
+
+    if (rec[0x1A4] == 0) {
+        s32 idx = (s8)self[4];
+        ((void (*)(void *))pls00_jmp_tbl__50[idx])(a0);
+    }
+}
 
 void pls00_int(PLW *wk);
 void pls00_int(PLW *wk) {

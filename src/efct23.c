@@ -7,7 +7,7 @@ void efct23_ers();
 void efct23_die();
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-extern u8 efct23_move[];
+void efct23_move(void *a0);
 s32 efct23_set();
 s32 efct23_set(void *arg0) {
     PLW *temp_v0;
@@ -24,7 +24,31 @@ s32 efct23_set(void *arg0) {
     return (s32) temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct23", efct23_move);
+extern s32 special_req_ck(void *obj);
+extern void *efct23_jmp_tbl__44[];
+void efct23_move(void *a0)
+{
+    struct vec3 { f32 v[3]; };
+    struct vec4 { f32 v[4]; };
+    u8 *self = (u8 *)a0;
+    u8 *src = *(u8 **)(self + 0x18);
+
+    *(s8 *)(self + 0x24) = *(s8 *)(src + 0x24);
+    *(s8 *)(self + 0x8B) = (s8)(*(s8 *)(src + 0x8B) - 1);
+    *(u32 *)(self + 0x28) = *(u32 *)(src + 0x28);
+
+    *(struct vec4 *)((u8 *)self + 0x60) = *(struct vec4 *)((u8 *)src + 0x60);
+    *(struct vec3 *)((u8 *)self + 0x48) = *(struct vec3 *)((u8 *)src + 0x48);
+
+    if (special_req_ck(a0) == 0) {
+        s32 idx = *(s8 *)(self + 0x4);
+        ((void (*)(void *))efct23_jmp_tbl__44[idx])(a0);
+    }
+
+    if (*(s8 *)(self + 0x22) >= 7) {
+        *(s8 *)(self + 0x24) = 2;
+    }
+}
 
 void efct23_int(PLW *wk);
 void efct23_int(PLW *wk) {

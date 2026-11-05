@@ -4,7 +4,7 @@
 typedef struct { f32 x, y, z; } V3f;
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-extern u8 smoke23_move[];
+void smoke23_move(PLW *wk);
 void efct23_smoke_set();
 void efct23_smoke_set(void *arg0) {
     PLW *temp_v0;
@@ -20,7 +20,24 @@ void efct23_smoke_set(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/smoke23", smoke23_move);
+extern void (*smoke23_jmp_tbl__105[])(PLW *);
+void smoke23_move(PLW *wk) {
+    struct vec3 { f32 v[3]; };
+    struct vec4 { f32 v[4]; };
+    PLW *temp_v1;
+
+    temp_v1 = wk->owner;
+    wk->unk_024 = temp_v1->unk_024;
+    wk->unk_08B = temp_v1->unk_08B - 1;
+    *(u32 *)((u8 *)wk + 0x28) = *(u32 *)((u8 *)temp_v1 + 0x28);
+
+    *(struct vec4 *)((u8 *)wk + 0x60) = *(struct vec4 *)((u8 *)temp_v1 + 0x60);
+    *(struct vec3 *)((u8 *)wk + 0x48) = *(struct vec3 *)((u8 *)temp_v1 + 0x48);
+
+    if (special_req_ck() == 0) {
+        smoke23_jmp_tbl__105[wk->unk_004](wk);
+    }
+}
 
 void smoke23_int(PLW *wk);
 void smoke23_int(PLW *wk) {

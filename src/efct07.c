@@ -6,7 +6,7 @@ void efct07_ers();
 void efct07_die();
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-extern u8 efct07_move[];
+void efct07_move(void *arg0);
 s32 efct07_set();
 s32 efct07_set(void *arg0) {
     PLW *temp_v0;
@@ -24,7 +24,31 @@ s32 efct07_set(void *arg0) {
     return (s32) temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct07", efct07_move);
+extern s32 special_req_ck(void *obj);
+extern void (*efct07_jmp_tbl__44[])(void *obj);
+void efct07_move(void *arg0)
+{
+    struct vec3 { f32 v[3]; };
+    struct vec4 { f32 v[4]; };
+    u8 *self = (u8 *)arg0;
+    u8 *src = *(u8 **)(self + 0x18);
+
+    *(s8 *)(self + 0x24) = *(s8 *)(src + 0x24);
+    *(s8 *)(self + 0x8B) = *(s8 *)(src + 0x8B) - 1;
+    *(s32 *)(self + 0x28) = *(s32 *)(src + 0x28);
+
+    *(struct vec4 *)((u8 *)self + 0x60) = *(struct vec4 *)((u8 *)src + 0x60);
+    *(struct vec3 *)((u8 *)self + 0x48) = *(struct vec3 *)((u8 *)src + 0x48);
+
+    if (special_req_ck(arg0) == 0) {
+        efct07_jmp_tbl__44[*(s8 *)(self + 0x4)](arg0);
+    }
+
+    if (*(s8 *)(self + 0xB0) != 0) {
+        *(f32 *)(self + 0x48) *= 2.0f;
+        *(f32 *)(self + 0x4C) *= 2.0f;
+    }
+}
 
 void efct07_int(PLW *wk);
 void efct07_int(PLW *wk) {

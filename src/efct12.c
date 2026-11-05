@@ -5,7 +5,7 @@ void efct12_ers();
 void efct12_die();
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-extern u8 efct12_move[];
+void efct12_move(void *a0);
 s32 efct12_set();
 s32 efct12_set(void *arg0) {
     PLW *temp_v0;
@@ -22,7 +22,32 @@ s32 efct12_set(void *arg0) {
     return (s32) temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct12", efct12_move);
+extern int special_req_ck(void *obj);
+extern void (*efct12_jmp_tbl__44[])(void *obj);
+void efct12_move(void *a0)
+{
+    struct vec3 { f32 v[3]; };
+    struct vec4 { f32 v[4]; };
+    unsigned char *obj = (unsigned char *)a0;
+    unsigned char *v1 = *(unsigned char **)(obj + 0x18);
+
+    *(signed char *)(obj + 0x24) = *(signed char *)(v1 + 0x24);
+    *(signed char *)(obj + 0x8B) = *(signed char *)(v1 + 0x8B) - 1;
+    *(int *)(obj + 0x28) = *(int *)(v1 + 0x28);
+
+    *(struct vec4 *)((u8 *)obj + 0x60) = *(struct vec4 *)((u8 *)v1 + 0x60);
+    *(struct vec3 *)((u8 *)obj + 0x48) = *(struct vec3 *)((u8 *)v1 + 0x48);
+
+    if (special_req_ck(a0) == 0) {
+        signed char idx = *(signed char *)(obj + 0x4);
+        efct12_jmp_tbl__44[idx](obj);
+    }
+
+    if (*(signed char *)(obj + 0xB0) != 0) {
+        *(float *)(obj + 0x48) *= 2.0f;
+        *(float *)(obj + 0x4C) *= 2.0f;
+    }
+}
 
 void efct12_char_set(PLW *wk);
 void efct12_int(PLW *wk);
