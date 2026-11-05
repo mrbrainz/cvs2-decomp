@@ -551,3 +551,12 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pls1a_move | 0x0027FFD0 | matched | Local float aggregate copy restores instruction order. |
 | pshl14_0a_mov | 0x002A6650 | matched | Local float aggregate copy restores instruction order. |
 | pshl2e_02_mov0 | 0x002BB270 | matched | Local float aggregate copy restores instruction order. |
+| efct0a_move | 0x0017CCE0 | matched | Float aggregate and declaration repair. |
+| pls05_move | 0x00276380 | matched | Float aggregate and declaration repair. |
+| pl0c_eff_main | 0x0017D730 | matched | Float aggregate and declaration repair. |
+| esel_work_set | 0x002E5AA0 | matched | Float aggregate and declaration repair. |
+| pls17_move | 0x0027DEA0 | matched | Float aggregate and declaration repair. |
+| pls17_move2 | 0x0027E190 | matched | Float aggregate and declaration repair. |
+| pls17_move3 | 0x0027E3C0 | matched | Float aggregate and declaration repair. |
+| pls17_move4 | 0x0027E670 | matched | Float aggregate and declaration repair. |
+| pls17_move5 | 0x0027E9D0 | matched | Float aggregate and declaration repair. |

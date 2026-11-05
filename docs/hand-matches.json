@@ -10861,6 +10861,186 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "efct0a_move@0x0017CCE0",
+   "function": "efct0a_move",
+   "address": "0x0017CCE0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct0a",
+   "note": "Float aggregate and declaration repair.",
+   "evidence": [
+    "efct0a"
+   ],
+   "date": null,
+   "commit": "19467687",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls05_move@0x00276380",
+   "function": "pls05_move",
+   "address": "0x00276380",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls05",
+   "note": "Float aggregate and declaration repair.",
+   "evidence": [
+    "pls05"
+   ],
+   "date": null,
+   "commit": "19467687",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl0c_eff_main@0x0017D730",
+   "function": "pl0c_eff_main",
+   "address": "0x0017D730",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl0c_17D6B0",
+   "note": "Float aggregate and declaration repair.",
+   "evidence": [
+    "pl0c_17D6B0"
+   ],
+   "date": null,
+   "commit": "19467687",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "esel_work_set@0x002E5AA0",
+   "function": "esel_work_set",
+   "address": "0x002E5AA0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "esel",
+   "note": "Float aggregate and declaration repair.",
+   "evidence": [
+    "esel"
+   ],
+   "date": null,
+   "commit": "19467687",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls17_move@0x0027DEA0",
+   "function": "pls17_move",
+   "address": "0x0027DEA0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls17",
+   "note": "Float aggregate and declaration repair.",
+   "evidence": [
+    "pls17"
+   ],
+   "date": null,
+   "commit": "19467687",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls17_move2@0x0027E190",
+   "function": "pls17_move2",
+   "address": "0x0027E190",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls17",
+   "note": "Float aggregate and declaration repair.",
+   "evidence": [
+    "pls17"
+   ],
+   "date": null,
+   "commit": "19467687",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls17_move3@0x0027E3C0",
+   "function": "pls17_move3",
+   "address": "0x0027E3C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls17",
+   "note": "Float aggregate and declaration repair.",
+   "evidence": [
+    "pls17"
+   ],
+   "date": null,
+   "commit": "19467687",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls17_move4@0x0027E670",
+   "function": "pls17_move4",
+   "address": "0x0027E670",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls17",
+   "note": "Float aggregate and declaration repair.",
+   "evidence": [
+    "pls17"
+   ],
+   "date": null,
+   "commit": "19467687",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls17_move5@0x0027E9D0",
+   "function": "pls17_move5",
+   "address": "0x0027E9D0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls17",
+   "note": "Float aggregate and declaration repair.",
+   "evidence": [
+    "pls17"
+   ],
+   "date": null,
+   "commit": "19467687",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
