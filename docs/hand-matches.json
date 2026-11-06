@@ -16766,6 +16766,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "efct_move_00180C90@0x00180C90",
+   "function": "efct_move_00180C90",
+   "address": "0x00180C90",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/efct_180AB0.c",
+   "note": "Aggregate effect copies and corrected function declaration.",
+   "evidence": [
+    "src/efct_180AB0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "free_move_00180BC0@0x00180BC0",
+   "function": "free_move_00180BC0",
+   "address": "0x00180BC0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/efct_180AB0.c",
+   "note": "Aggregate effect copies and corrected function declaration.",
+   "evidence": [
+    "src/efct_180AB0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

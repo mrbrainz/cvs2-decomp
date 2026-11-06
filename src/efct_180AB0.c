@@ -13,7 +13,7 @@ void efct11_set(PLW *arg0) {
 }
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-extern u8 free_move_00180BC0[];
+void free_move_00180BC0(void *a0);
 void free_set_00180AE0(void *arg0) {
     void *temp_v0;
 
@@ -29,7 +29,7 @@ void free_set_00180AE0(void *arg0) {
 }
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-extern u8 efct_move_00180C90[];
+void efct_move_00180C90(void *a0);
 void efct_set_00180B50(void *arg0) {
     void *temp_v0;
 
@@ -44,9 +44,56 @@ void efct_set_00180B50(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct_180AB0", free_move_00180BC0);
+extern int special_req_ck(void *);
+extern void (*free_jmp_tbl__54[])(void *);
+void free_move_00180BC0(void *a0)
+{
+    struct vec3 { f32 v[3]; };
+    struct vec4 { f32 v[4]; };
+    char *s = (char *)a0;
+    char *v1 = *(char **)(s + 0x18);
+    float two = 2.0f;
+    float f3, f2, f1, f0;
 
-INCLUDE_ASM("asm/nonmatchings/efct_180AB0", efct_move_00180C90);
+    *(signed char *)(s + 0x24) = *(signed char *)(v1 + 0x24);
+    *(signed char *)(s + 0x8B) = (signed char)(*(signed char *)(v1 + 0x8B) - 1);
+    *(int *)(s + 0x28) = *(int *)(v1 + 0x28);
+
+    *(struct vec4 *)((u8 *)s + 0x60) = *(struct vec4 *)((u8 *)v1 + 0x60);
+    *(struct vec3 *)((u8 *)s + 0x48) = *(struct vec3 *)((u8 *)v1 + 0x48);
+
+    *(float *)(s + 0x48) = *(float *)(s + 0x48) * two;
+    *(float *)(s + 0x4C) = *(float *)(s + 0x4C) * two;
+
+    if (special_req_ck(a0) == 0) {
+        free_jmp_tbl__54[(signed char)s[0x4]](a0);
+    }
+}
+
+extern void (*efct_jmp_tbl__63[])(void *);
+void efct_move_00180C90(void *a0)
+{
+    struct vec3 { f32 v[3]; };
+    struct vec4 { f32 v[4]; };
+    char *s = (char *)a0;
+    char *v1 = *(char **)(s + 0x18);
+    float two = 2.0f;
+    float f3, f2, f1, f0;
+
+    *(signed char *)(s + 0x24) = *(signed char *)(v1 + 0x24);
+    *(signed char *)(s + 0x8B) = (signed char)(*(signed char *)(v1 + 0x8B) + 1);
+    *(int *)(s + 0x28) = *(int *)(v1 + 0x28);
+
+    *(struct vec4 *)((u8 *)s + 0x60) = *(struct vec4 *)((u8 *)v1 + 0x60);
+    *(struct vec3 *)((u8 *)s + 0x48) = *(struct vec3 *)((u8 *)v1 + 0x48);
+
+    *(float *)(s + 0x48) = *(float *)(s + 0x48) * two;
+    *(float *)(s + 0x4C) = *(float *)(s + 0x4C) * two;
+
+    if (special_req_ck(a0) == 0) {
+        efct_jmp_tbl__63[(signed char)s[0x4]](a0);
+    }
+}
 
 void free_char_set_00180FA0(PLW *wk);
 void free_int_00180D60(PLW *wk);
