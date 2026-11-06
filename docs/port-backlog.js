@@ -529,6 +529,24 @@
     "description": "User 2026-11-06: Enter (Start) seems mapped to the second controller. Cause (verified in source and logs): pad_on_flip calls ps2_stubs::setPadOverrideState, and Pad.cpp (override branch near line 290) returns that one state for every port, so port 0 and port 1 always read identical data (every [padread] line shows the same buttons for both). Player 2 mirrors player 1 in menus and fights. host_pad.c already keeps separate state for pad 0 (keyboard + first controller) and pad 1 (second controller). Fix direction: in live mode feed each port from host_pad via runtime padBackend().readState(port, slot, ...) (or a per-port override patch kept in tools/ps2recomp-*.patch) instead of the single global override; keep the scripted CVS2_PROBE_PAD flip:buttons:frames path working.",
     "done_when": "Live run: keyboard and first controller drive only player 1; a second controller (or no input) drives player 2; [padread] lines differ per port; scripted pad runs unchanged.",
     "origin": "user live run 2026-11-06"
+   },
+   {
+    "id": "P39",
+    "order": 3,
+    "phase": "Q3",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Port / Static recomp",
+    "read": [
+     "P37 note (docs/port-backlog.js)",
+     "port/recomp/probe.cpp",
+     "tools/pcsx2dbg.py",
+     "tools/compilers/ps2recomp/ps2xRuntime/src/lib/ps2_memory.cpp"
+    ],
+    "title": "Replay one fight frame in the recomp from a PCSX2 RAM image",
+    "description": "P37 compare is blocked: the pcsx2 MCP reads only main RAM (VU1 memory and DMA registers read as zeros) and display lists move every frame, so an unsynchronised diff is noise. Proposal (UNVERIFIED feasibility): take a 32 MB EE RAM image from PCSX2 paused in the ice-stage fight, load it into the recomp RDRAM, re-run the game's frame-build from that state (VU1 memory, GS state and DMA registers are NOT in a RAM image, so they must be rebuilt by re-running setup or captured another way), export the frame PNG and compare with the PCSX2 screenshot; then diff per-draw output. First decide whether resuming from RAM alone is possible or whether a savestate parser is needed.",
+    "done_when": "Feasibility answered with evidence; a recomp frame rendered from the PCSX2 state is exported as PNG next to the PCSX2 screenshot, or the blocker is named."
    }
   ],
   "completed_ids": [
