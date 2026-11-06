@@ -14786,6 +14786,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "char_move@0x001A2C90",
+   "function": "char_move",
+   "address": "0x001A2C90",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/net_1A1A30.c",
+   "note": "Retained draft matches with unprototyped char_set3 declaration supporting existing call forms.",
+   "evidence": [
+    "src/net_1A1A30.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
