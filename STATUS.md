@@ -746,3 +746,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | tk_side_vs | 0x32E7E0 | matched | flSin takes one float argument; no second-arg move. |
 | nwSetEff_FreeDialog | 0x00309870 | matched | Callback function declaration and pointer cast match call setup. |
 | nwSetEff_AutoFight | 0x0032E470 | matched | Callback pointer casts reproduce effect setup call scheduling. |
+| message_move | 0x0032DE20 | matched | Callback casts and switch breaks reproduce call scheduling and shared return. |
