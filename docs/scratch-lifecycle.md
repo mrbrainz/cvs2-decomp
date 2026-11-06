@@ -14,6 +14,7 @@ narratives, the 2026-10-29 cleanup numbers, TD-094 review tables): [archive](arc
 | `try/am/<fn>.c` | automatch best drafts | permanent, never move or delete |
 | `/private/tmp/cvs2-work-*` (`cvs2-work-pipeline-<id>` for dashboard runs) | per-attempt compiler / m2c / repair / permuter work, target lists, logs, run manifest | **deleted on exit**; `MATCH_KEEP_WORK=1` keeps them for debugging |
 | `try/reports/` | inventories, GC plans and audits | local evidence |
+| `try/scratch/<topic>/` | ad-hoc session scripts, logs, drafts, experiments | disposable; 1,494 unreferenced entries moved here 2026-11-06 (manifest `try/reports/scratch-sort-20261106.json`); entries still named by tools or docs stayed at `try/` top level |
 
 What survives an attempt: a strictly improved draft (`match_db.promote_file` → cache), a 4 KB `log_tail` in the task history, and
 the compact run record in `runs`. An integrated target's draft rows are purged. Nothing creates `try/runs`, `try/daemon-*`,
