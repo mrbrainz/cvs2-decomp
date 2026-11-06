@@ -16566,6 +16566,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "em_read612@0x001875D0",
+   "function": "em_read612",
+   "address": "0x001875D0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "Restored input read and opponent condition.",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "em_reada12@0x00188D00",
+   "function": "em_reada12",
+   "address": "0x00188D00",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "Restored input read and opponent condition.",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "em_reada0f@0x00188BD0",
+   "function": "em_reada0f",
+   "address": "0x00188BD0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "Restored input read and masked event condition.",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
