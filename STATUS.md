@@ -832,3 +832,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | if_read6 | 0x00187E30 | matched | Restored input read and 16-bit dispatcher error value. |
 | if_reada | 0x00188090 | matched | Restored input read and 16-bit dispatcher error value. |
 | em_reada1 | 0x00188560 | matched | Restored input read and 16-bit dispatcher error value. |
+| sw_read_sub | 0x001893F0 | matched | Restored input read, separate error branches and dispatcher argument. |
+| es_read_sub | 0x00189A90 | matched | Restored input read, separate error branches and dispatcher argument. |
