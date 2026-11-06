@@ -15766,6 +15766,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pls10_fr_5_pos_set@0x0027B270",
+   "function": "pls10_fr_5_pos_set",
+   "address": "0x0027B270",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls10.c",
+   "note": "Aggregate position copy, signed table and direct frame comparison.",
+   "evidence": [
+    "src/pls10.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls11_fr_1_pos_set@0x0027C470",
+   "function": "pls11_fr_1_pos_set",
+   "address": "0x0027C470",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls11.c",
+   "note": "Aggregate position copy, signed table and direct frame comparison.",
+   "evidence": [
+    "src/pls11.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls1f_fr_1_pos_set@0x00284D70",
+   "function": "pls1f_fr_1_pos_set",
+   "address": "0x00284D70",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls1f.c",
+   "note": "Aggregate position copy, signed table and direct frame comparison.",
+   "evidence": [
+    "src/pls1f.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
