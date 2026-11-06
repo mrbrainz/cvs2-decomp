@@ -693,7 +693,55 @@ void pl2e_sp11(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_sp12);
+void pl2e_sp12(PLW *arg0);
+void pl2e_sp12(PLW *arg0) {
+    u8 *fa_temp_s0_1;
+    s32 var_s1;
+    u8 temp_a0;
+
+    fa_temp_s0_1 = (u8 *)(u8 *)arg0 + 0x3C0;
+    var_s1 = 0;
+    if (arg0->unk_549 != 0) {
+        var_s1 = 1;
+        goto finish;
+    }
+    fa_temp_s0_1[0] += 1;
+    if (fa_temp_s0_1[0] == 0x19) {
+        fa_temp_s0_1[1] += 1;
+        fa_temp_s0_1[0] = 0;
+        if ((s32) fa_temp_s0_1[1] >= 3) {
+            var_s1 = 1;
+            fa_temp_s0_1[1] = 2U;
+        }
+        pl_char_set(arg0, 2, fa_temp_s0_1[1] + 4);
+    }
+    temp_a0 = arg0->unk_142;
+    switch (temp_a0) {                              /* irregular */
+    case 0:
+        if (!(arg0->lever2 & 0x100)) {
+            var_s1 = 1;
+        }
+        break;
+    case 1:
+        if (!(arg0->lever2 & 0x200)) {
+            var_s1 = 1;
+        }
+        break;
+    case 2:
+        if (!(arg0->lever2 & 0x400)) {
+            var_s1 = 1;
+        }
+        break;
+    }
+finish:
+    if (var_s1 != 0) {
+        arg0->step += 1;
+        arg0->unk_142 = fa_temp_s0_1[1];
+        arg0->unk_1AF = 1;
+        pl_char_set(arg0, 2, 7);
+    }
+    pl_char_move(arg0);
+}
 
 M2C_UNK pshl2e_set(PLW *, M2C_UNK);
 void pl2e_sp13();
