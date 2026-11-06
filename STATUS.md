@@ -662,3 +662,10 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | em_read629 | 0x187AB0 | matched | Use byte a0_read result across void helper; full ninja byte-identical. |
 | if_read1 | 0x187D20 | matched | Use a0_read result across void helper; full ninja byte-identical. |
 | if_read60 | 0x187EB0 | matched | Use a0_read result across void helper; full ninja byte-identical. |
+| es_read9 | 0x189E60 | matched | Corrected read value and halfword store; full ninja byte-identical. |
+| if_reada0 | 0x188110 | matched | Corrected read value and halfword store; full ninja byte-identical. |
+| if_read9 | 0x188000 | matched | Corrected read value and halfword store; full ninja byte-identical. |
+| sw_read0 | 0x1894B0 | matched | Corrected read value and halfword store; full ninja byte-identical. |
+| sw_read9 | 0x1897C0 | matched | Corrected read value and halfword store; full ninja byte-identical. |
+| es_read0 | 0x189B50 | matched | Corrected read value and halfword store; full ninja byte-identical. |
+| es_read1 | 0x189BF0 | matched | Corrected read value and halfword store; full ninja byte-identical. |
