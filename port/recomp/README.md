@@ -68,3 +68,10 @@ scalar globals. See ABI.md for verified layouts and the probe arena policy.
 Session 74r: `make probe` passes `disc/` as the CD root (IRX/AFS lookups).
 The probe exits 3 when the guest blocks on a thread/VSync wait (sceGsSyncV at
 0x135754); the next step is running under EeScheduler.
+
+## Live input (P06)
+`CVS2_PROBE_PAD=live make -C port/recomp probe GENERATED=...` feeds the probe from the host keyboard and SDL game
+controllers (shims/host_pad.c: one SDL game-controller mapping for all OSes; keyboard drives pad 0: arrows,
+Z/X/C = cross/circle/square, A/S/D = triangle/L1/R1, Q/W = L2/R2, Enter = Start, Right Shift = Select). The 20 s
+watchdog is lifted (24 h); Escape or closing the window stops the run. Pad 0 only (the override hook is single-port).
+Not yet run end to end: needs regenerated PS2Recomp output (P32).

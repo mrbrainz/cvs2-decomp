@@ -79,6 +79,14 @@ void port_pad_poll(void) {
 #endif
 }
 
+/* Window close or Escape (SDL builds, after port_pad_poll pumped events); 0 headless. For interactive runs. */
+int port_pad_quit_requested(void) {
+#ifdef PORT_HAVE_SDL
+    return SDL_QuitRequested() || SDL_GetKeyboardState(0)[SDL_SCANCODE_ESCAPE];
+#else
+    return 0;
+#endif
+}
 unsigned port_pad_buttons(int port) { return pad_buttons[port & 1]; }
 void port_pad_analog(int port, unsigned char out[4]) { memcpy(out, pad_axes[port & 1], 4); }
 void port_pad_set_keys(int port, unsigned b) { pad_override[port & 1] = b; }

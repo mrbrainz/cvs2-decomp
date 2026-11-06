@@ -3,6 +3,12 @@
 #include "guest_bootstrap.h"
 #include "Stubs/Pad.h"
 #include "port_gfx.h"
+extern "C" {
+void port_pad_poll(void);
+unsigned port_pad_buttons(int port);
+void port_pad_analog(int port, unsigned char out[4]);
+int port_pad_quit_requested(void);
+}
 #include "runtime/gs/gs_frontend.h"
 #include "stb_image_write.h"
 // ELF32 program headers (System V ABI); no dependency on a platform elf.h.
@@ -45,7 +51,21 @@ std::string png_out_path = "title_recomp.png";
 uint64_t png_target_flip = 0;
 bool png_saved = false;
 
+// CVS2_PROBE_PAD=live: host keyboard/gamepad through shims/host_pad.c (SDL game controller API, one mapping
+// on every OS; keyboard on pad 0) instead of a script. Window close or Escape stops the run. Pad 0 only: the
+// override hook is single-port (pad 1 UNVERIFIED).
+bool pad_live = false;
+EeScheduler *live_ee = nullptr;
+
 void pad_on_flip(uint64_t n) {
+    if (pad_live) {
+        unsigned char ax[4];  // rx, ry, lx, ly
+        port_pad_poll();
+        port_pad_analog(0, ax);
+        ps2_stubs::setPadOverrideState(static_cast<uint16_t>(~port_pad_buttons(0) & 0xFFFFu), ax[2], ax[3], ax[0], ax[1]);
+        if (live_ee && port_pad_quit_requested()) live_ee->requestStop();
+        return;
+    }
     uint16_t held = 0;
     for (auto &p : pad_script) if (n >= p.flip && n < p.flip + p.frames) held |= p.buttons;
     ps2_stubs::setPadOverrideState(static_cast<uint16_t>(~held), 0x80, 0x80, 0x80, 0x80);
@@ -238,9 +258,12 @@ int main(int argc, char **argv) {
         // are sampled once per second so a stalled frame loop shows as a
         // flat count (s80r).
         int seconds = 20;
+        const char *pad_env = std::getenv("CVS2_PROBE_PAD");
+        pad_live = pad_env && std::string(pad_env) == "live";
+        if (pad_live) { seconds = 24 * 3600; live_ee = &ee; }  // interactive: Esc or window close ends it
         if (const char *env = std::getenv("CVS2_PROBE_SECONDS")) seconds = std::max(1, std::atoi(env));
-        if (const char *env = std::getenv("CVS2_PROBE_PAD")) {
-            parse_pad_script(env);
+        if (pad_env) {
+            if (!pad_live) parse_pad_script(pad_env);
             cvs2::recomp::on_flip = pad_on_flip;
         }
         if (const char *env = std::getenv("CVS2_PROBE_PNG")) {
