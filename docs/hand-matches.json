@@ -14186,6 +14186,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl2e_sp12@0x0025E5C0",
+   "function": "pl2e_sp12",
+   "address": "0x0025E5C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl2e.c",
+   "note": "Set the flag and branch to common continuation explicitly.",
+   "evidence": [
+    "src/pl2e.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "dfbf37da",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl14_sp33@0x00208EB0",
+   "function": "pl14_sp33",
+   "address": "0x00208EB0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl14.c",
+   "note": "Share the case exit after the two projectile branches.",
+   "evidence": [
+    "src/pl14.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "dfbf37da",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

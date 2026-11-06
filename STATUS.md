@@ -717,3 +717,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl04_sp55 | 0x001CF800 | matched | Preserve intermediate byte-offset base for work field. |
 | pl08_sp41 | 0x001DC9F0 | matched | Preserve intermediate byte-offset base for work field. |
 | nage_sinku | 0x00210490 | matched | Preserve intermediate byte-offset base for work field. |
+| pl2e_sp12 | 0x0025E5C0 | matched | Set the flag and branch to common continuation explicitly. |
+| pl14_sp33 | 0x00208EB0 | matched | Share the case exit after the two projectile branches. |
