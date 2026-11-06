@@ -353,7 +353,18 @@ void type04_move_00288810(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls26", type04_int_00288830);
 
-INCLUDE_ASM("asm/nonmatchings/pls26", type04_mov_00288940);
+void type04_mov_00288940(PLW *wk) {
+    PLW *temp_s1;
+
+    temp_s1 = wk->owner;
+    ef_char_move();
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s1->pos_fx_x;
+    wk->pos_y = wk->pos_y + fptosi(64.0f * wk->unk_04C);
+    if ((temp_s1->timer == 0) || ((u16)temp_s1->unk_200 == 7)) {
+        wk->unk_004++;
+        wk->unk_002 = 0;
+    }
+}
 
 void type05_move_002889E0();
 void type05_move_002889E0(PLW *wk) {
