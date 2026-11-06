@@ -106,7 +106,31 @@ void move_0000_00285150(PLW *wk) {
     ef_char_set(wk, M2C_FIELD(wk, u8 **, 0xBC), 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/move_284F70", move_0001_00285240);
+void move_0001_00285240(PLW *wk);
+void move_0001_00285240(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_a1;
+
+    temp_a1 = wk->unk_006;
+    temp_s0 = wk->owner;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_rate_dir(wk);
+        if (wk->pos_y <= temp_s0->ground_y) {
+            wk->unk_006 += 1;
+            wk->pos_y = temp_s0->ground_y;
+            wk->timer = 0x10;
+        }
+        if (wk->frm_03 != 0) {
+            return;
+        }
+        ef_char_move(wk);
+        return;
+    case 1:
+        ef_char_move();
+        break;
+    }
+}
 
 extern void (*type_1000_jp__86[])();
 void type_1000();
