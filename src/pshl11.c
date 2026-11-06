@@ -3,10 +3,35 @@
 #include "m2c.h"
 typedef struct { f32 x, y, z; } V3f;
 void yasakazuki_die();
+void yasakazuki_move(PLW *wk);
 s32 Push_hitck();
 void pshl11_ers();
 
-INCLUDE_ASM("asm/nonmatchings/pshl11", yasakazuki_set);
+void yasakazuki_set(PLW *wk) {
+    PLW *temp_s1;
+    void *temp_v0;
+
+    temp_s1 = wk->owner;
+    temp_v0 = (void *) (Pull_hitck(0, 0x80, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = yasakazuki_move;
+        M2C_FIELD(temp_v0, PLW **, 0x18) = temp_s1;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) temp_s1->unk_001;
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) temp_s1->unk_548;
+        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0xAF) = (s8) wk->unk_0AF;
+        M2C_FIELD(temp_v0, u8 *, 0x15C) = (u8) wk->unk_15C;
+        *(V3f *)((u8 *)temp_v0 + 0x3C) = *(V3f *)((u8 *)wk + 0x3C);
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) wk->unk_08C;
+        M2C_FIELD(temp_v0, u8 *, 0x142) = (u8) wk->unk_142;
+        M2C_FIELD(temp_v0, s16 *, 0x15A) = (s16) wk->unk_15A;
+        M2C_FIELD(temp_v0, s8 *, 0x23) = (s8) wk->unk_023;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        M2C_FIELD(temp_v0, s8 *, 0x24) = 2;
+        M2C_FIELD(temp_v0, s8 *, 0xA4) = (s8) wk->dir;
+    }
+}
 
 typedef struct {
     f32 x, y, z, w;

@@ -8,7 +8,29 @@ void type00_move_0028E5D0();
 void pls2c_ers();
 void pls2c_die();
 
-INCLUDE_ASM("asm/nonmatchings/pls2c", pls2c_set);
+void pls2c_move(PLW *wk);
+
+s32 pls2c_set(PLW *arg0, s32 arg1, s32 arg2) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = pls2c_move;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) arg1;
+        M2C_FIELD(temp_v0, s8 *, 0x21) = (s8) arg2;
+        M2C_FIELD(temp_v0, PLW **, 0x18) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) arg0->unk_001;
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0->unk_548;
+        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        M2C_FIELD(temp_v0, s16 *, 0xA6) = (s16) arg0->disp_prio;
+        M2C_FIELD(temp_v0, s8 *, 0xA5) = 1;
+        M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) arg0->unk_024;
+        M2C_FIELD(temp_v0, s8 *, 0x8B) = (s8) (arg0->unk_08B - 1);
+        *(V3f *)((u8 *)temp_v0 + 0x3C) = *(V3f *)((u8 *)arg0 + 0x3C);
+    }
+    return (s32) temp_v0;
+}
 
 extern void (*pls2c_jmp_tbl__44[])();
 void pls2c_move(PLW *wk);
