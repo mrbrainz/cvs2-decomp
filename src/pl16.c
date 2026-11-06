@@ -497,7 +497,7 @@ s32 com_dead_sw(s32);
 s32 com_jyaei(s32 arg0);
 s32 com_provoke_0020EFE0(s32);
 s32 com_raising();
-s32 com_reppuu(s32);
+s32 com_reppuu(s32 arg0);
 s32 com_sippuu(s32);
 void pl16_special_ck();
 void pl16_special_ck(s32 arg0) {
@@ -677,7 +677,26 @@ s32 com_atemi(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", com_reppuu);
+s32 com_reppuu(s32 arg0) {
+    s32 temp_s0;
+
+    temp_s0 = arg0 + 0x2C0;
+    if (cmd_236p_check(arg0, temp_s0) == 1) {
+        if (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) goto block_pass;
+        return 0;
+block_pass:
+        if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 0;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            pl_sp_punch(arg0, temp_s0);
+            return 1;
+        }
+
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl16", com_sippuu);
 

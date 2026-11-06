@@ -808,3 +808,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | cmd_ashura_bf_ck_0025A0C0 | 0x0025A0C0 | matched | Correct command arguments, signed direction and branch layout. |
 | com_ashura1 | 0x001F7E70 | matched | Correct command arguments, signed direction and branch layout. |
 | cmd_ashura_b_ck_0025A000 | 0x0025A000 | matched | Correct command arguments, signed direction and branch layout. |
+| com_reppuu | 0x0020EE10 | matched | Correct command arguments and shared return layout. |
+| cmd_reppu_ck_0024C5F0 | 0x0024C5F0 | matched | Correct command arguments and shared return layout. |
