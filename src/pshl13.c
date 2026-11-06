@@ -48,7 +48,59 @@ void pshl13_00_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl13", pshl13_00_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl13", pshl13_00_mov);
+M2C_UNK shell_char_move();
+void pshl13_00_mov(PLW *wk);
+void pshl13_00_mov(PLW *wk) {
+    PLW *temp_s0;
+    s16 temp_v1_3;
+    s8 temp_v1;
+    s32 temp_v1_2;
+
+    temp_s0 = wk->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        if (wk->unk_005 != 0) {
+            temp_v1 = wk->unk_006;
+            if (temp_v1 == 0) {
+                wk->unk_006 = temp_v1 + 1;
+                *(u8 *)&wk->unk_08F = 2;
+                shell_char_move(wk);
+            } else {
+                temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
+                *(u8 *)&wk->unk_08F = temp_v1_2;
+                if ((u8)temp_v1_2 == 0) {
+                    wk->unk_000 = 1;
+                    wk->unk_004 = 1;
+                    wk->unk_005 = 0;
+                    wk->unk_006 = 0;
+                    wk->step = 0;
+                    pshl_tbl_set((s32) wk, (s32) (u8) wk->unk_020);
+                }
+            }
+            return;
+        }
+        {
+            wk->pos_fx_x += wk->vel_x;
+            wk->pos_fx_y += wk->vel_y;
+            if (screen_lr_ck(wk) == 0) {
+                wk->unk_004 += 1;
+                wk->unk_002 = 0;
+            } else {
+                temp_v1_3 = wk->timer;
+                wk->timer = temp_v1_3 - 1;
+                if (temp_v1_3 <= 0) {
+                    wk->unk_004 += 1;
+                } else if (wk->pos_y < temp_s0->ground_y) {
+                    wk->unk_004 += 1;
+                    wk->unk_005 = 0;
+                    wk->unk_006 = 0;
+                    wk->step = 0;
+                    pl_setoff_sd(wk);
+                }
+            }
+            shell_char_move(wk);
+        }
+    }
+}
 
 extern void (*pshl13_01_jmp_tbl__83[])();
 void pshl13_01_move();
@@ -109,7 +161,6 @@ void pshl13_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl13", pshl13_die0);
 
-M2C_UNK shell_char_move();
 void pshl13_die1();
 void pshl13_die1(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {

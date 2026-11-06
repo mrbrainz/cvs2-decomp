@@ -106,7 +106,70 @@ void pshl00_00_mov(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl00", pshl00_01_mov);
+void pshl00_01_mov(PLW *wk);
+void pshl00_01_mov(PLW *wk) {
+    PLW *temp_s1;
+    s16 temp_v0;
+    s16 temp_v0_2;
+    s16 temp_v1_4;
+    s8 temp_v1;
+    s32 temp_v1_2;
+    u8 *temp_v1_3;
+
+    temp_s1 = wk->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        if (wk->unk_005 != 0) {
+            temp_v1 = wk->unk_006;
+            if (temp_v1 == 0) {
+                wk->unk_006 = temp_v1 + 1;
+                *(u8 *)&wk->unk_08F = 2;
+                shell_char_move(wk);
+            } else {
+                temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
+                *(u8 *)&wk->unk_08F = temp_v1_2;
+                if ((u8)temp_v1_2 == 0) {
+                    wk->unk_000 = 1;
+                    wk->unk_004 = 1;
+                    wk->unk_005 = 0;
+                    wk->unk_006 = 0;
+                    wk->step = 0;
+                    pshl_tbl_set((s32) wk, (s32) (u8) wk->unk_020);
+                }
+            }
+            return;
+        }
+        {
+            temp_v0 = wk->timer2;
+            if (temp_v0 != 0) {
+                temp_v0_2 = temp_v0 - 1;
+                wk->timer2 = temp_v0_2;
+                if ((s16) temp_v0_2 == 0) {
+                    temp_v1_3 = temp_s1->cd->anim;
+                    shell_char_set(wk, &temp_v1_3[M2C_FIELD(temp_v1_3, s32 *, 8)], wk->unk_142 + 0xA);
+                }
+            }
+            if (screen_lr_ck(wk) == 0) {
+                wk->unk_002 = 0;
+                wk->unk_004 += 1;
+                wk->unk_005 = 0;
+                wk->unk_006 = 0;
+                wk->step = 0;
+                goto block_15;
+            }
+            temp_v1_4 = wk->timer;
+            wk->timer = temp_v1_4 - 1;
+            if (temp_v1_4 <= 0) {
+                wk->unk_004 += 1;
+                wk->unk_005 = 0;
+                wk->unk_006 = 0;
+                wk->step = 0;
+block_15:;
+            }
+            shell_char_move(wk);
+            wk->pos_fx_x += wk->vel_x;
+        }
+    }
+}
 
 extern void (*pshl00_00_die_tbl__129[2])();
 void pshl00_00_die();

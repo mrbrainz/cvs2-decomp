@@ -116,7 +116,52 @@ void pshl0b_04_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl0b", pshl0b_04_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl0b", pshl0b_04_mov);
+void pshl0b_04_mov(PLW *wk);
+void pshl0b_04_mov(PLW *wk) {
+    PLW *temp_s1;
+    s8 temp_v1;
+    s32 temp_v1_2;
+
+    temp_s1 = wk->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        if (wk->unk_005 != 0) {
+            temp_v1 = wk->unk_006;
+            if (temp_v1 == 0) {
+                wk->unk_006 = temp_v1 + 1;
+                *(u8 *)&wk->unk_08F = 0xC;
+            } else {
+                temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
+                *(u8 *)&wk->unk_08F = temp_v1_2;
+                if ((u8)temp_v1_2 == 0) {
+                    wk->unk_000 = 1;
+                    wk->unk_004 = 1;
+                    wk->unk_005 = 0;
+                    wk->unk_006 = 0;
+                    wk->step = 0;
+                    pshl_tbl_set((s32) wk, (s32) (u8) wk->unk_020);
+                }
+            }
+            return;
+        }
+        {
+            if ((u8) temp_s1->unk_190[2] != 0) {
+                wk->unk_004 += 1;
+                wk->unk_005 = 0;
+                wk->unk_006 = 0;
+                wk->step = 0;
+                wk->unk_002 = 0;
+                return;
+            }
+            if ((s8) wk->frm_flags < 0) {
+                wk->unk_004 += 1;
+                wk->unk_005 = 0;
+                wk->unk_006 = 0;
+                wk->step = 0;
+            }
+            shell_char_move(wk);
+        }
+    }
+}
 
 extern void (*pshl0b_00_die_tbl__157[2])();
 void pshl0b_00_die();

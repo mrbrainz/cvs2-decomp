@@ -50,7 +50,62 @@ void pshl21_00_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl21", pshl21_00_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl21", pshl21_00_mov);
+M2C_UNK shell_char_move();
+M2C_UNK shell_char_move();
+M2C_UNK shell_char_move();
+void pshl21_00_mov(PLW *wk);
+void pshl21_00_mov(PLW *wk) {
+    s16 temp_v1_3;
+    s8 temp_v1;
+    s32 temp_v1_2;
+
+    if (pshl_hit_stop_ck() == 0) {
+        if (wk->unk_005 != 0) {
+            temp_v1 = wk->unk_006;
+            if (temp_v1 == 0) {
+                wk->unk_006 = temp_v1 + 1;
+                *(u8 *)&wk->unk_08F = 2;
+                shell_char_move(wk);
+            } else {
+                temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
+                *(u8 *)&wk->unk_08F = temp_v1_2;
+                if ((u8)temp_v1_2 == 0) {
+                    wk->unk_000 = 1;
+                    wk->unk_004 = 1;
+                    wk->unk_005 = 0;
+                    wk->unk_006 = 0;
+                    wk->step = 0;
+                    pshl_tbl_set((s32) wk, (s32) (u8) wk->unk_020);
+                }
+            }
+            return;
+        }
+        {
+            if (screen_lr_ck(wk) == 0) {
+                wk->unk_002 = 0;
+                wk->timer2 = 1;
+                wk->unk_004 += 1;
+                wk->unk_005 = 0;
+                wk->unk_006 = 0;
+                wk->step = 0;
+                goto block_11;
+            }
+            temp_v1_3 = wk->timer;
+            wk->timer = temp_v1_3 - 1;
+            if (temp_v1_3 <= 0) {
+                wk->unk_000 = 2;
+                wk->timer2 = 1;
+                wk->unk_004 += 1;
+                wk->unk_005 = 0;
+                wk->unk_006 = 0;
+                wk->step = 0;
+block_11:;
+            }
+            shell_char_move(wk);
+            pshl21_rate_move(wk);
+        }
+    }
+}
 
 void pshl21_00_die(PLW *wk) {
     pshl21_00_die_tbl__90[wk->unk_005]();
@@ -58,7 +113,6 @@ void pshl21_00_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl21", pshl21_00_die0);
 
-M2C_UNK shell_char_move();
 void pshl21_00_die1();
 void pshl21_00_die1(PLW *wk) {
     u8 *temp_a1;
@@ -89,7 +143,6 @@ void pshl21_00_die1(PLW *wk) {
     pshl21_rate_move(wk);
 }
 
-M2C_UNK shell_char_move();
 void pshl21_00_die2();
 void pshl21_00_die2(PLW *wk) {
     shell_char_move();
@@ -101,7 +154,6 @@ void pshl21_00_die2(PLW *wk) {
     pshl21_rate_move(wk);
 }
 
-M2C_UNK shell_char_move();
 void pshl21_00_die3();
 void pshl21_00_die3(PLW *wk) {
     shell_char_move();

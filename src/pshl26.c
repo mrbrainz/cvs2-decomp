@@ -53,7 +53,60 @@ void pshl26_00_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_00_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_00_mov);
+M2C_UNK shell_char_move();
+void pshl_tbl_set(s32, s32);
+void pshl26_00_mov(PLW *wk);
+void pshl26_00_mov(PLW *wk) {
+    s16 temp_v1_3;
+    s8 temp_v1;
+    s32 temp_v1_2;
+
+    if (pshl_hit_stop_ck() == 0) {
+        if (wk->unk_005 != 0) {
+            temp_v1 = wk->unk_006;
+            if (temp_v1 == 0) {
+                wk->unk_006 = temp_v1 + 1;
+                *(u8 *)&wk->unk_08F = 2;
+                shell_char_move(wk);
+            } else {
+                temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
+                *(u8 *)&wk->unk_08F = temp_v1_2;
+                if ((u8)temp_v1_2 == 0) {
+                    wk->unk_000 = 1;
+                    wk->unk_004 = 1;
+                    wk->unk_005 = 0;
+                    wk->unk_006 = 0;
+                    wk->step = 0;
+                    pshl_tbl_set((s32) wk, (s32) (u8) wk->unk_020);
+                }
+            }
+            return;
+        }
+        {
+            if (screen_lr_ck(wk) == 0) {
+                wk->unk_002 = 0;
+                wk->unk_004 += 1;
+                wk->unk_005 = 0;
+                wk->unk_006 = 0;
+                wk->step = 0;
+                goto block_11;
+            }
+            temp_v1_3 = wk->timer;
+            wk->timer = temp_v1_3 - 1;
+            if (temp_v1_3 <= 0) {
+                wk->unk_004 += 1;
+                wk->unk_005 = 0;
+                wk->unk_006 = 0;
+                wk->step = 0;
+block_11:;
+            }
+            shell_char_move(wk);
+            if (wk->frm_03 == 0) {
+                wk->pos_fx_x += wk->vel_x;
+            }
+        }
+    }
+}
 
 extern void (*pshl26_00_die_tbl__87[2])();
 void pshl26_00_die();
@@ -87,7 +140,6 @@ void pshl26_00_die0(PLW *wk) {
     }
 }
 
-M2C_UNK shell_char_move();
 void pshl26_00_die1();
 void pshl26_00_die1(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
@@ -107,7 +159,6 @@ void pshl26_01_move(PLW *wk) {
     pshl26_01_jmp_tbl__110[wk->unk_004]();
 }
 
-void pshl_tbl_set(s32, s32);
 s32 fptosi(f32);
 void pshl26_01_int(PLW *wk);
 void pshl26_01_int(PLW *wk) {
@@ -161,7 +212,75 @@ void pshl26_01_int(PLW *wk) {
     (*(&wk->unk_025 + (2))) = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_01_mov);
+void pshl26_01_mov(PLW *wk);
+void pshl26_01_mov(PLW *wk) {
+    PLW *temp_s0;
+    s16 temp_v0;
+    s16 temp_v1_3;
+    s8 temp_v1;
+    s32 temp_v1_2;
+
+    temp_s0 = wk->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        if (wk->unk_005 != 0) {
+            temp_v1 = wk->unk_006;
+            if (temp_v1 == 0) {
+                wk->unk_006 = temp_v1 + 1;
+                *(u8 *)&wk->unk_08F = 4;
+                shell_char_move(wk);
+            } else {
+                temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
+                *(u8 *)&wk->unk_08F = temp_v1_2;
+                if ((u8)temp_v1_2 == 0) {
+                    temp_v0 = wk->timer2 - 1;
+                    wk->timer2 = temp_v0;
+                    if ((s16) temp_v0 != 0) {
+                        wk->unk_000 = 1;
+                    }
+                    wk->unk_004 = 1;
+                    wk->unk_005 = 0;
+                    wk->unk_006 = 0;
+                    wk->step = 0;
+                    if (wk->unk_144 == 0) {
+                        wk->unk_144 = 1;
+                    }
+                    pshl_tbl_set((s32) wk, 1);
+                }
+            }
+            return;
+        }
+        {
+            if (screen_lr_ck(wk) == 0) {
+                wk->unk_002 = 0;
+                wk->unk_004 += 1;
+                wk->unk_005 = 0;
+                wk->unk_006 = 0;
+                wk->step = 0;
+            } else {
+                temp_v1_3 = wk->timer;
+                wk->timer = temp_v1_3 - 1;
+                if (temp_v1_3 <= 0) {
+                    wk->unk_004 += 1;
+                    wk->unk_005 = 0;
+                    wk->unk_006 = 0;
+                    wk->step = 0;
+                    wk->unk_000 = 2;
+                }
+            }
+            if ((u8) temp_s0->unk_190[2] != 0) {
+                wk->unk_002 = 0;
+                wk->unk_000 = 2;
+                wk->unk_004 = 2;
+                wk->unk_005 = 0;
+                wk->unk_006 = 0;
+                wk->step = 0;
+            }
+            shell_char_move(wk);
+            wk->unk_024 = temp_s0->unk_024;
+            wk->unk_08B = -1;
+        }
+    }
+}
 
 extern void (*pshl26_01_die_tbl__152[2])();
 void pshl26_01_die();
@@ -417,7 +536,63 @@ void pshl26_04_pos(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_FIELD(temp_s1, s16 *, 0x42) = M2C_FIELD(temp_s0, s16 *, 0x42) + (s32)(M2C_FIELD(temp_s0, f32 *, 0x4C) * (f32)*(s16 *)((u8 *)(pshl26_04_pos_tbl__304 + 2) + (M2C_FIELD(temp_s0, s8 *, 0xB1) * 4)));
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_04_mov);
+void pshl26_04_die();
+extern void (*pshl26_04_mov_tbl__312[])();
+void pshl26_04_mov(PLW *wk);
+void pshl26_04_mov(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_v1;
+    s32 temp_v1_2;
+
+    temp_s0 = wk->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        if (wk->unk_005 != 0) {
+            temp_v1 = wk->unk_006;
+            if (temp_v1 == 0) {
+                wk->unk_006 = temp_v1 + 1;
+                *(u8 *)&wk->unk_08F = 2;
+                shell_char_move(wk);
+            } else {
+                temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
+                *(u8 *)&wk->unk_08F = temp_v1_2;
+                if ((u8)temp_v1_2 == 0) {
+                    wk->unk_000 = 1;
+                    wk->unk_004 = 1;
+                    wk->unk_005 = 0;
+                    wk->unk_006 = 0;
+                    if (wk->unk_15A == 0) {
+                        pshl_tbl_set((s32) wk, 3);
+                    } else {
+                        pshl_tbl_set((s32) wk, 5);
+                    }
+                }
+            }
+            return;
+        }
+        {
+            pshl26_04_mov_tbl__312[wk->unk_022](wk);
+            if (screen_lr_ck(wk) == 0) {
+                wk->unk_002 = 0;
+                wk->unk_004 += 1;
+                wk->unk_005 = 0;
+                wk->unk_006 = 0;
+                wk->step = 0;
+                return;
+            }
+            if (((u8) temp_s0->unk_190[2] != 0) && (wk->unk_022 == 0)) {
+                wk->unk_000 = 2;
+                wk->unk_002 = 0;
+                wk->unk_004 += 1;
+                wk->unk_005 = 0;
+                wk->unk_006 = 0;
+                wk->step = 0;
+                pshl26_04_die(wk);
+                return;
+            }
+            shell_char_move(wk);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pshl26", pshl26_04_mov0);
 
@@ -430,7 +605,6 @@ void pshl26_04_mov2(PLW *wk) {
 }
 
 extern void (*pshl26_04_die_tbl__385[2])();
-void pshl26_04_die();
 void pshl26_04_die(PLW *wk) {
     pshl26_04_die_tbl__385[wk->unk_005]();
 }
