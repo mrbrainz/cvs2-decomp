@@ -783,3 +783,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | st08_01_move_002D28A0 | 0x002D28A0 | matched | Restored double-precision comparison constant. |
 | st00_0d_move | 0x002CADD0 | matched | Restored double-precision comparison constant. |
 | st01_move | 0x002D5490 | matched | Restored double-precision comparison constant. |
+| pl11_nml_p02 | 0x001FF570 | matched | Typed player alias for attack-button field. |
+| pl1f_nml_p02 | 0x0022E240 | matched | Typed player alias for attack-button field. |
