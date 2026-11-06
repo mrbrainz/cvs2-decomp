@@ -106,6 +106,24 @@
   "origin": "User 2026-11-06: use existing patterns rather than reinvent (follows P25)"
  },
  {
+  "id": "P06",
+  "order": 5,
+  "phase": "Q3",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P03"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/READINESS.md 7.6 (CVS2_PROBE_PAD)"
+  ],
+  "title": "Real controller input",
+  "description": "Replace the scripted CVS2_PROBE_PAD presses with host keyboard/gamepad via the existing pad shim. Use the SDL gamepad API so Windows/Mac/Linux share one mapping.",
+  "done_when": "Menus navigable by hand in the window.",
+  "note": "2026-11-06: user ran CVS2_PROBE_PAD=live: arrow keys + Z navigated menus to character select in the window. Not tested: gamepad, pad 1 (single-port override hook), keys other than arrows/Z. Window flickers (P33)."
+ },
+ {
   "id": "P30",
   "order": 6,
   "phase": "Q8",

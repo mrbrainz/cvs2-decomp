@@ -57,24 +57,6 @@
   ],
   "activities": [
    {
-    "id": "P06",
-    "order": 5,
-    "phase": "Q3",
-    "size": "S",
-    "status": "In progress",
-    "depends": [
-     "P03"
-    ],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/READINESS.md 7.6 (CVS2_PROBE_PAD)"
-    ],
-    "title": "Real controller input",
-    "description": "Replace the scripted CVS2_PROBE_PAD presses with host keyboard/gamepad via the existing pad shim. Use the SDL gamepad API so Windows/Mac/Linux share one mapping.",
-    "done_when": "Menus navigable by hand in the window.",
-    "note": "2026-11-06: CVS2_PROBE_PAD=live implemented in port/recomp/probe.cpp (host_pad.c SDL gamepad+keyboard -> setPadOverrideState each flip; Esc/window close; watchdog lifted). Compiles; probe rebuilt and scripted-pad path verified (P32). NOT yet verified: live keys/gamepad in the window. Remaining: user runs CVS2_PROBE_PAD=live make -C port/recomp probe and navigates menus; pad 1 unverified (single-port hook)."
-   },
-   {
     "id": "P24",
     "order": 6,
     "phase": "Q8",
@@ -474,12 +456,30 @@
     "description": "Run slicetest (10,312+ checks) and a scripted boot-to-fight loop in headless PPSSPP, comparing game state (PLW/Sys) and rendered frames against PS2/host references. Profile GU display list + CPU frame times on 3D stages with 6-groove effects and optimize hot paths to sustain 60 fps at 222/333 MHz.",
     "done_when": "slicetest passes 100% on Allegrex, PPSSPP automated boot-to-fight test completes with 0 state diffs vs PS2, and fights hold 60 fps.",
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+   },
+   {
+    "id": "P33",
+    "order": 2,
+    "phase": "Q3",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/probe.cpp render_on_flip",
+     "port/shims/host_render.c present"
+    ],
+    "title": "Window flicker in live recomp run",
+    "description": "Reported 2026-11-06 by user during the P06 live run: the window flickers (menus still usable up to character select). UNVERIFIED hypothesis: the GS presentation frame saved by the probe is 640x224 (one field), but the host framebuffer is 640x448, so render_on_flip copies only the top half each flip and alternating fields or stale lower rows flicker. Check frame heights and field parity per flip, whether the lower half is cleared, and whether present runs at the right time relative to flFlip's own port_gfx_present. Record evidence before changing anything.",
+    "done_when": "Cause identified with evidence; window shows a stable picture on title, menus and character select.",
+    "origin": "P06 live test, user report"
    }
   ],
   "completed_ids": [
    "P01",
    "P02",
    "P03",
+   "P06",
    "P09",
    "P25",
    "P29",
