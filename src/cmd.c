@@ -778,7 +778,7 @@ void chg_ck_init(void *arg0, void *arg1, u8 *arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/cmd", chg_ck_move);
 
-M2C_UNK chg_ck_levr(void *, s8 *, void *);
+void chg_ck_levr(void *arg0, void *arg1, s32 arg2);
 void chg_ck_wait(void *arg0, s8 *arg1, void *arg2);
 void chg_ck_wait(void *arg0, s8 *arg1, void *arg2) {
     u16 temp_a0;
@@ -800,10 +800,46 @@ void chg_ck_wait(void *arg0, s8 *arg1, void *arg2) {
 block_5:
     *arg1 += 1;
     cmd_check_next(arg1);
-    chg_ck_levr(arg0, arg1, arg2);
+    chg_ck_levr(arg0, arg1, (s32) arg2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cmd", chg_ck_levr);
+void chg_ck_shot(s32, s32, s32, s32);
+void chg_ck_levr(void *arg0, void *arg1, s32 arg2) {
+    s8 *p = (s8 *)arg1;
+    s32 temp_v1;
+    u16 temp_a3;
+    u16 masked;
+    s8 cnt;
+
+    cnt = p[3] - 1;
+    p[3] = cnt;
+    if (cnt == 0) {
+        check_reset(arg1);
+        return;
+    }
+    temp_v1 = *(s16 *)((u8 *)arg0 + 0x500) & 0xF;
+    temp_a3 = *(u16 *)(arg2 + (p[1] * 2));
+    if (!(temp_a3 & 0x1000)) {
+        masked = temp_v1;
+        if ((temp_a3 & 0xF) != (masked & 0xF)) {
+            check_until(arg1);
+            return;
+        }
+    } else {
+        if (!(temp_a3 & (u16)temp_v1)) {
+            check_until(arg1);
+            return;
+        }
+    }
+    if ((temp_a3 & 0x2000) == 0) {
+        cmd_check_next(arg1);
+        return;
+    }
+    p[0] = p[0] + 1;
+    p[1] = p[1] + 1;
+    p[3] = 0xC;
+    chg_ck_shot((s32) arg0, (s32) arg1, arg2, (s32) temp_a3);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cmd", chg_ck_shot);
 
