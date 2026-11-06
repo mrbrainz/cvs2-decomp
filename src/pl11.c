@@ -1549,7 +1549,26 @@ void pl11_sp7(PLW *wk) {
     pl11_sp7_tbl__918[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp70);
+void pl11_sp70(PLW *arg0);
+void pl11_sp70(PLW *arg0) {
+    PLW *temp_a2;
+    void *temp_a1;
+    u8 temp_v1;
+
+    temp_v1 = arg0->unk_142;
+    temp_a2 = arg0->opp;
+    temp_a1 = (u8 *)arg0 + 0x3C0;
+    switch (temp_v1) {
+    case 0: temp_a2->unk_189[0] = 0x3A; break;
+    case 1: temp_a2->unk_189[0] = 0x3B; break;
+    case 2: temp_a2->unk_189[0] = 0x3C; break;
+    }
+    arg0->step += 1;
+    M2C_FIELD(temp_a1, s8 *, 4) = 0;
+    M2C_FIELD(temp_a1, s8 *, 5) = 1;
+    combo_calc(arg0, temp_a1, temp_a2);
+    pl_char_set(arg0, 2, 0x35);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp71);
 
