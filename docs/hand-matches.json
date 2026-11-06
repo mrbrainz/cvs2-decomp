@@ -12846,6 +12846,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl14_sp21@0x208CE0",
+   "function": "pl14_sp21",
+   "address": "0x208CE0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl14.c",
+   "note": "Frame reset scheduled before effect call; full ninja byte-identical.",
+   "evidence": [
+    "src/pl14.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl14_spa1@0x209FF0",
+   "function": "pl14_spa1",
+   "address": "0x209FF0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl14.c",
+   "note": "Frame reset scheduled before effect call; full ninja byte-identical.",
+   "evidence": [
+    "src/pl14.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

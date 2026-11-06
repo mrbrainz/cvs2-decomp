@@ -650,3 +650,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | sp3_se_set | 0x264280 | matched | Used existing byte field for stores; full ninja byte-identical. |
 | cmd_next_bun | 0x30D4F0 | matched | Aligned draft with existing halfword-pointer API; full ninja byte-identical. |
 | kbd_exec | 0x30F6E0 | matched | Corrected effect helper declaration and input mode type; full ninja byte-identical. |
+| pl14_sp21 | 0x208CE0 | matched | Frame reset scheduled before effect call; full ninja byte-identical. |
+| pl14_spa1 | 0x209FF0 | matched | Frame reset scheduled before effect call; full ninja byte-identical. |
