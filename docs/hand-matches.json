@@ -14406,6 +14406,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "ty02_app00_001CDA10@0x1CDA10",
+   "function": "ty02_app00_001CDA10",
+   "address": "0x1CDA10",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl04.c",
+   "note": "Unsigned byte compound increment reproduces the target load and store.",
+   "evidence": [
+    "src/pl04.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "6aec5cea",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
