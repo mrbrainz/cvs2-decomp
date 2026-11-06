@@ -6,7 +6,17 @@ INCLUDE_ASM("asm/nonmatchings/dm15", count_byte_kana_buf);
 
 INCLUDE_ASM("asm/nonmatchings/dm15", TitleLogoDispInit);
 
-INCLUDE_ASM("asm/nonmatchings/dm15", TitleLogoCamMove);
+f32 flCos(f32);
+extern f32 cam_w[];
+void TitleLogoCamMove(void);
+void TitleLogoCamMove(void) {
+    cam_w[6] += 0.6f;
+    if (cam_w[6] >= 360.0f) {
+        cam_w[6] -= 360.0f;
+    }
+    cam_w[1] = 860.0f + 250.0f * flCos((cam_w[6] * 3.1415927f) / 180.0f);
+    cam_w[1] *= 10.0f;
+}
 
 void dm15_00_00();
 extern u8 model_work[];
