@@ -15186,6 +15186,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "efct_mov_00180620@0x00180620",
+   "function": "efct_mov_00180620",
+   "address": "0x00180620",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/efct_180450.c",
+   "note": "Three-float aggregate copy and helper argument match effect movement.",
+   "evidence": [
+    "src/efct_180450.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
