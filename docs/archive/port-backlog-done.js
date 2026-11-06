@@ -16,6 +16,25 @@
   "done_when": "Probe leaves Sys 2 1 1 1 into the next named state with no missing target; state named with addresses."
  },
  {
+  "id": "P32",
+  "order": 1,
+  "phase": "Q3",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/recomp/README.md (Build, Run, Config notes)",
+   "tools/recomp_cfg.py",
+   "tools/recomp_build.py"
+  ],
+  "title": "Reproducible PS2Recomp regeneration script (generated output must not depend on /tmp)",
+  "description": "The probe needs a PS2Recomp output dir (GENERATED=...), but the one used so far lived in /private/tmp/recomp_scratch and is gone, so port/build/recomp objects can no longer be relinked or rebuilt. recomp_cfg.py needs a previous output dir (--funcs) to seed function starts, which is also gone. Write one script that runs analyzer -> cfg -> ps2_recomp from build/SLUS_202.46.elf into a stable ignored dir (e.g. port/build/recomp-gen), seeding function starts without a prior output (ELF symbols/analyzer or the object names in port/build/recomp), and doc it. Generated C++ stays uncommitted.",
+  "done_when": "One command regenerates the output with 0 errors and make -C port/recomp probe links and reaches the title again.",
+  "note": "2026-11-06: tools/recomp_regen.py (analyzer, pass 1, recomp_cfg, pass 2) into port/build/recomp-gen/out2 in ~11 s, 14,277 functions, 0 errors; recomp/Makefile defaults GENERATED to it. Verified: make -C port/recomp all built the probe (12,915 bodies, 43 min), scripted-pad run reached the Groove Point ranking screen at flip 900. Limitation: macOS arm64 only; first rebuild after regeneration recompiles everything (sources get new mtimes).",
+  "origin": "P06 verification 2026-11-06"
+ },
+ {
   "id": "P02",
   "order": 2,
   "phase": "Q1",

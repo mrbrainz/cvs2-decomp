@@ -74,4 +74,12 @@ The probe exits 3 when the guest blocks on a thread/VSync wait (sceGsSyncV at
 controllers (shims/host_pad.c: one SDL game-controller mapping for all OSes; keyboard drives pad 0: arrows,
 Z/X/C = cross/circle/square, A/S/D = triangle/L1/R1, Q/W = L2/R2, Enter = Start, Right Shift = Select). The 20 s
 watchdog is lifted (24 h); Escape or closing the window stops the run. Pad 0 only (the override hook is single-port).
-Not yet run end to end: needs regenerated PS2Recomp output (P32).
+The window needs a display and SDL; try it by hand (the scripted CVS2_PROBE_PAD path is verified, live mode is not yet).
+
+## Regenerating the PS2Recomp output (P32)
+`python3 tools/recomp_regen.py` (add `--force` to redo) runs analyzer, pass 1, `recomp_cfg.py` and pass 2 from
+build/SLUS_202.46.elf into port/build/recomp-gen/out2 (about 11 s, 14,277 functions, 0 errors; stubs 365 -> 376, skip 353).
+`make -C port/recomp all` uses that folder by default (`GENERATED=` overrides). The first build after regenerating
+recompiles every body (about 43 min at -j8, 483% CPU); objects are reused until sources change.
+Verified 2026-11-06: probe links (12,915 bodies, 14 forwarders) and, with scripted Cross presses, passes the memory-card
+prompt to the Groove Point ranking attract screen (flip 900).

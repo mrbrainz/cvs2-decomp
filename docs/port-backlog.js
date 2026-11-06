@@ -63,8 +63,7 @@
     "size": "S",
     "status": "In progress",
     "depends": [
-     "P03",
-     "P32"
+     "P03"
     ],
     "row": "Port / Static recomp",
     "read": [
@@ -73,7 +72,7 @@
     "title": "Real controller input",
     "description": "Replace the scripted CVS2_PROBE_PAD presses with host keyboard/gamepad via the existing pad shim. Use the SDL gamepad API so Windows/Mac/Linux share one mapping.",
     "done_when": "Menus navigable by hand in the window.",
-    "note": "2026-11-06: CVS2_PROBE_PAD=live implemented in port/recomp/probe.cpp (host_pad.c SDL gamepad+keyboard -> setPadOverrideState each flip; Esc/window close via port_pad_quit_requested; watchdog lifted). Compiles clean; test_host_pad passes. NOT run end to end: generated output is gone (P32). Remaining: rebuild via P32, then check menus by hand in the window; pad 1 unverified (single-port hook)."
+    "note": "2026-11-06: CVS2_PROBE_PAD=live implemented in port/recomp/probe.cpp (host_pad.c SDL gamepad+keyboard -> setPadOverrideState each flip; Esc/window close; watchdog lifted). Compiles; probe rebuilt and scripted-pad path verified (P32). NOT yet verified: live keys/gamepad in the window. Remaining: user runs CVS2_PROBE_PAD=live make -C port/recomp probe and navigates menus; pad 1 unverified (single-port hook)."
    },
    {
     "id": "P24",
@@ -475,24 +474,6 @@
     "description": "Run slicetest (10,312+ checks) and a scripted boot-to-fight loop in headless PPSSPP, comparing game state (PLW/Sys) and rendered frames against PS2/host references. Profile GU display list + CPU frame times on 3D stages with 6-groove effects and optimize hot paths to sustain 60 fps at 222/333 MHz.",
     "done_when": "slicetest passes 100% on Allegrex, PPSSPP automated boot-to-fight test completes with 0 state diffs vs PS2, and fights hold 60 fps.",
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
-    "id": "P32",
-    "order": 1,
-    "phase": "Q3",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/recomp/README.md (Build, Run, Config notes)",
-     "tools/recomp_cfg.py",
-     "tools/recomp_build.py"
-    ],
-    "title": "Reproducible PS2Recomp regeneration script (generated output must not depend on /tmp)",
-    "description": "The probe needs a PS2Recomp output dir (GENERATED=...), but the one used so far lived in /private/tmp/recomp_scratch and is gone, so port/build/recomp objects can no longer be relinked or rebuilt. recomp_cfg.py needs a previous output dir (--funcs) to seed function starts, which is also gone. Write one script that runs analyzer -> cfg -> ps2_recomp from build/SLUS_202.46.elf into a stable ignored dir (e.g. port/build/recomp-gen), seeding function starts without a prior output (ELF symbols/analyzer or the object names in port/build/recomp), and doc it. Generated C++ stays uncommitted.",
-    "done_when": "One command regenerates the output with 0 errors and make -C port/recomp probe links and reaches the title again.",
-    "origin": "P06 verification 2026-11-06"
    }
   ],
   "completed_ids": [
@@ -503,7 +484,8 @@
    "P25",
    "P29",
    "P30",
-   "P31"
+   "P31",
+   "P32"
   ]
  },
  "archive": "archive/port-backlog-done.js"
