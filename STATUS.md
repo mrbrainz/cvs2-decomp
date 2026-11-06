@@ -740,3 +740,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | CpSnd_st_pan_Req | 0x2BD660 | matched | Restored incoming argument passthrough and the zero fourth argument visible at the sound call. |
 | ty01_app03_001E1ED0 | 0x1E1ED0 | matched | Signed halfword table indexing reproduces the target coordinate loads. |
 | type02_move_00283810 | 0x283810 | matched | Restored the opponent pointer load and unsigned flag check before dispatch. |
+| Dm03_set10 | 0x166650 | matched | Early return on null Pull_work removes the stray loop-exit nop. |
+| sel_item04_set | 0x1B9AE0 | matched | break replaced by return. |

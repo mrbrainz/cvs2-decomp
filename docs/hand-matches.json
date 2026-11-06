@@ -14646,6 +14646,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "Dm03_set10@0x166650",
+   "function": "Dm03_set10",
+   "address": "0x166650",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm03.c",
+   "note": "Early return on null Pull_work removes the stray loop-exit nop.",
+   "evidence": [
+    "src/dm03.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "sel_item04_set@0x1B9AE0",
+   "function": "sel_item04_set",
+   "address": "0x1B9AE0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/sel_1B97E0.c",
+   "note": "break replaced by return.",
+   "evidence": [
+    "src/sel_1B97E0.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
