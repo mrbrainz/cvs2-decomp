@@ -652,3 +652,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | kbd_exec | 0x30F6E0 | matched | Corrected effect helper declaration and input mode type; full ninja byte-identical. |
 | pl14_sp21 | 0x208CE0 | matched | Frame reset scheduled before effect call; full ninja byte-identical. |
 | pl14_spa1 | 0x209FF0 | matched | Frame reset scheduled before effect call; full ninja byte-identical. |
+| pl25_sp75 | 0x2428F0 | matched | Store scheduled before effect call; full ninja byte-identical. |
+| st06_08_move | 0x2D0C70 | matched | Signed halfword temporary preserves target conversion; full ninja byte-identical. |
+| st06_09_move | 0x2D0D10 | matched | Signed halfword temporary preserves target conversion; full ninja byte-identical. |

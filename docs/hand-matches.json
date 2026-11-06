@@ -12886,6 +12886,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl25_sp75@0x2428F0",
+   "function": "pl25_sp75",
+   "address": "0x2428F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl25.c",
+   "note": "Store scheduled before effect call; full ninja byte-identical.",
+   "evidence": [
+    "src/pl25.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "st06_08_move@0x2D0C70",
+   "function": "st06_08_move",
+   "address": "0x2D0C70",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/st06.c",
+   "note": "Signed halfword temporary preserves target conversion; full ninja byte-identical.",
+   "evidence": [
+    "src/st06.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "st06_09_move@0x2D0D10",
+   "function": "st06_09_move",
+   "address": "0x2D0D10",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/st06.c",
+   "note": "Signed halfword temporary preserves target conversion; full ninja byte-identical.",
+   "evidence": [
+    "src/st06.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
