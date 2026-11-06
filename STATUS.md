@@ -722,3 +722,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl2f_nml_p00 | 0x002621E0 | matched | Express the final attack choice as a conditional expression. |
 | esel_work_mov09 | 0x002E6ED0 | matched | Scale the work stride in units of the pointed-to field. |
 | st00_06_move | 0x002CA260 | matched | Temporary schedules addition operands to match original. |
+| st08_08_move | 0x002D2D90 | matched | Signed temporary schedules addition operands to match original. |
