@@ -648,3 +648,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | select_subtostr | 0x34F620 | matched | Corrected local argument types; full ninja byte-identical. |
 | chg_ck_levr | 0x2948E0 | matched | Preserved unsigned intermediate conversion; full ninja byte-identical. |
 | sp3_se_set | 0x264280 | matched | Used existing byte field for stores; full ninja byte-identical. |
+| cmd_next_bun | 0x30D4F0 | matched | Aligned draft with existing halfword-pointer API; full ninja byte-identical. |
