@@ -93,7 +93,34 @@ void type01_app_001CD790(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl04", ty01_app00);
 
-INCLUDE_ASM("asm/nonmatchings/pl04", ty01_app01);
+void ty01_app01(PLW *wk);
+void ty01_app01(PLW *wk) {
+    s16 temp_v0;
+    u8 temp_a2;
+
+    if (Sys->unk_13F[3] == 0) {
+        temp_v0 = wk->timer - 1;
+        wk->timer = temp_v0;
+        if ((s16) temp_v0 <= 0) {
+            (*(u8 *)&wk->unk_3C5[0]) += 1;
+            wk->unk_157 = 1;
+            wk->vel_x = -0x20000;
+            wk->acc_x = 0;
+            wk->vel_y = 0x48000;
+            wk->acc_y = -0x8000;
+            rate_x_dir(wk);
+            pl_char_set(wk, 0, 0x21);
+            return;
+        }
+        Vib_req((s32) wk->unk_548, 3);
+        pl_char_move(wk);
+        if ((wk->frm_03 == 1) && (wk->timer2 == 1)) {
+            wk->timer2 = 0;
+            wk->frm_03 = 1;
+            pl_speech(wk, 1);
+        }
+    }
+}
 
 extern u8 pl_init_pos_tbl[];
 void ty01_app02(PLW *wk);
