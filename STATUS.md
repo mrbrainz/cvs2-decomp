@@ -690,3 +690,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | move_0001_00285240 | 0x285240 | matched | Early return schedules effect-call argument in delay slot; full ninja byte-identical. |
 | shot_ok_ck_no_snd | 0x1A5890 | matched | Initialize result before nested checks to match branch scheduling; full ninja byte-identical. |
 | exop_gauge_sub | 0x1A8860 | matched | Switch assigns result then returns, preserving original uninitialized default; full ninja byte-identical. |
+| pl18_sp66_em | 0x217110 | matched | Switch breaks preserve target duplicated setup; full ninja byte-identical. |

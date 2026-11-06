@@ -13646,6 +13646,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl18_sp66_em@0x217110",
+   "function": "pl18_sp66_em",
+   "address": "0x217110",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl18",
+   "note": "Switch breaks preserve target duplicated setup; full ninja byte-identical.",
+   "evidence": [
+    "pl18"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
