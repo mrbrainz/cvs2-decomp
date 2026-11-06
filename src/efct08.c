@@ -275,7 +275,7 @@ void mask_char_set2(PLW *arg0, s32 arg1) {
     ef_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), arg1 & 0xFFFF);
 }
 
-extern u8 efct08_nail_move[];
+void efct08_nail_move(void *arg0);
 s32 efct08_nail_set();
 s32 efct08_nail_set(PLW *arg0) {
     PLW *temp_v0;
@@ -292,7 +292,7 @@ s32 efct08_nail_set(PLW *arg0) {
     return (s32) temp_v0;
 }
 
-extern u8 nail_move[];
+void nail_move(PLW *wk);
 void nail_set();
 void nail_set(void *arg0) {
     PLW *temp_v0;
@@ -308,7 +308,29 @@ void nail_set(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct08", efct08_nail_move);
+typedef struct {
+    f32 x, y, z, w;
+} NailVec4;
+typedef struct {
+    f32 x, y, z;
+} NailVec3;
+extern void (*efct08_nail_jmp_tbl__207[])(void *);
+void efct08_nail_move(void *arg0)
+{
+    u8 *self = (u8 *)arg0;
+    u8 *src = *(u8 **)(self + 0x18);
+
+    *(s8 *)(self + 0x24) = *(s8 *)(src + 0x24);
+    *(s8 *)(self + 0x8B) = (s8)(*(s8 *)(src + 0x8B) - 2);
+    *(u32 *)(self + 0x28) = *(u32 *)(src + 0x28);
+
+    *(NailVec4 *)(self + 0x60) = *(NailVec4 *)(src + 0x60);
+    *(NailVec3 *)(self + 0x48) = *(NailVec3 *)(src + 0x48);
+
+    *(u16 *)(self + 0xAC) = *(u16 *)(src + 0xAC);
+
+    efct08_nail_jmp_tbl__207[*(s8 *)(self + 0x4)](arg0);
+}
 
 void efct08_nail_int(PLW *wk);
 void efct08_nail_int(PLW *wk) {
@@ -360,7 +382,20 @@ void nail_remove_ck(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct08", nail_move);
+extern void (*nail_jmp_tbl__247[])(PLW *);
+void nail_move(PLW *wk) {
+    PLW *temp_v1;
+
+    temp_v1 = wk->owner;
+    wk->unk_024 = temp_v1->unk_024;
+    wk->unk_08B = temp_v1->unk_08B - 2;
+    wk->disp_flags = temp_v1->disp_flags;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_v1 + 0x60);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_v1 + 0x48);
+    if (special_req_ck() == 0) {
+        nail_jmp_tbl__247[wk->unk_004](wk);
+    }
+}
 
 void nail_mov();
 void nail_char_set2();

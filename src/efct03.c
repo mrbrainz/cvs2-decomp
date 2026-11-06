@@ -7,7 +7,7 @@ void efct03_ers();
 void efct03_die();
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-extern u8 efct03_move[];
+void efct03_move(void *a0);
 s32 efct03_set();
 s32 efct03_set(void *arg0) {
     PLW *temp_v0;
@@ -24,7 +24,34 @@ s32 efct03_set(void *arg0) {
     return (s32) temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct03", efct03_move);
+typedef struct {
+    f32 x, y, z, w;
+} EfV4;
+typedef struct {
+    f32 x, y, z;
+} EfV3;
+extern s32 special_req_ck(void *obj);
+extern void (*efct03_jmp_tbl__44[])(void *obj);
+void efct03_move(void *a0)
+{
+    u8 *obj = (u8 *)a0;
+    u8 *src = *(u8 **)(obj + 0x18);
+
+    *(s8 *)(obj + 0x24) = *(s8 *)(src + 0x24);
+    *(s8 *)(obj + 0x8B) = (s8)(*(s8 *)(src + 0x8B) - 1);
+    *(u32 *)(obj + 0x28) = *(u32 *)(src + 0x28);
+
+    *(EfV4 *)(obj + 0x60) = *(EfV4 *)(src + 0x60);
+    *(EfV3 *)(obj + 0x48) = *(EfV3 *)(src + 0x48);
+
+    *(u32 *)(obj + 0x28) |= 0x20;
+    *(u32 *)(obj + 0x60) = 0x3F333333;
+
+    if (special_req_ck(a0) == 0) {
+        s32 idx = *(s8 *)(obj + 0x4);
+        efct03_jmp_tbl__44[idx](a0);
+    }
+}
 
 void efct03_int(PLW *wk);
 void efct03_int(PLW *wk) {
