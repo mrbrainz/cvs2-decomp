@@ -14366,6 +14366,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pshl0d_00_mov@0x002A0A80",
+   "function": "pshl0d_00_mov",
+   "address": "0x002A0A80",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pshl0d.c",
+   "note": "Wide unsigned countdown and else branch preserve original scheduling.",
+   "evidence": [
+    "src/pshl0d.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "a9ee3f36",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
