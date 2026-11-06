@@ -14446,6 +14446,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pshl27_00_int@0x2B3C80",
+   "function": "pshl27_00_int",
+   "address": "0x2B3C80",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pshl27.c",
+   "note": "Unsigned byte stores reproduce the target 128 constant for projectile initialization.",
+   "evidence": [
+    "src/pshl27.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "38f9698f",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
