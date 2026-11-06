@@ -45,7 +45,25 @@ INCLUDE_ASM("asm/nonmatchings/ex", exop_gurad_sub);
 
 INCLUDE_ASM("asm/nonmatchings/ex", exop_gc_sub);
 
-INCLUDE_ASM("asm/nonmatchings/ex", exop_gauge_sub);
+s32 exop_gauge_sub(s8 arg0);
+s32 exop_gauge_sub(s8 arg0) {
+    s32 uninit_v0;
+    s64 temp_a0;
+
+    temp_a0 = arg0;
+    switch (temp_a0) {
+    case 0:
+        uninit_v0 = 0;
+        break;
+    case 2:
+        uninit_v0 = 1;
+        break;
+    case 3:
+        uninit_v0 = 2;
+        break;
+    }
+    return uninit_v0;
+}
 
 void ex_mode_move(void *arg0) {
     ex_mode_move_jp__133[M2C_FIELD(arg0, s8 *, 0x23)]();
