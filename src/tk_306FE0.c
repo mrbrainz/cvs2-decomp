@@ -220,7 +220,17 @@ INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_disp_dialog_matching);
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_erase_ID_dialog);
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", nwSetEff_FreeDialog);
+void tk_dialog_mv02(void);
+void nwSetEff_FreeDialog(s8 arg0, s32 arg1);
+void nwSetEff_FreeDialog(s8 arg0, s32 arg1) {
+    void *temp_v0;
+
+    dialog_flag = -1;
+    dialog_act = 1;
+    temp_v0 = (void *) (tk_eff_set(1, 8, (void *)tk_dialog_mv02));
+    M2C_FIELD(temp_v0, s8 *, 0x8C) = arg0;
+    M2C_FIELD(temp_v0, s32 *, 0x14) = arg1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_306FE0", nwSetEff_FreeDialog2);
 
