@@ -14486,6 +14486,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "ge_model_017_sub@0x159C60",
+   "function": "ge_model_017_sub",
+   "address": "0x159C60",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/ge.c",
+   "note": "A temporary preserves the target addition operand order for model movement.",
+   "evidence": [
+    "src/ge.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "d26ab813",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

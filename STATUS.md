@@ -732,3 +732,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pshl0e_000_mov | 0x2A1350 | matched | Unsigned byte countdown uses a widened temporary to reproduce the target load and truncation. |
 | pshl27_00_int | 0x2B3C80 | matched | Unsigned byte stores reproduce the target 128 constant for projectile initialization. |
 | Vib_init | 0x34CB40 | matched | Corrected the typed pointer increment to advance eight bytes per vibration work entry. |
+| ge_model_017_sub | 0x159C60 | matched | A temporary preserves the target addition operand order for model movement. |
