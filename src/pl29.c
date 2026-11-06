@@ -1580,7 +1580,41 @@ void pl29_sp84(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp85);
+extern u8 rave_char_tbl[8];
+extern u16 rave_sw_tbl[];
+void pl29_sp85(PLW *arg0);
+void pl29_sp85(PLW *arg0) {
+    struct { s8 p[0x3]; u8 v; } *fa_temp_s0_3;
+    struct { s8 p[0x4]; u8 v; } *fa_temp_s0_4;
+    void *temp_s0;
+
+    temp_s0 = (u8 *)arg0 + 0x3C0;
+
+    fa_temp_s0_4 = (void *)temp_s0;
+
+    fa_temp_s0_3 = (void *)temp_s0;
+    pl_rate_add_x();
+    pl_char_move(arg0);
+    if ((s8) arg0->frm_flags < 0) {
+        pl_to_normal(arg0);
+        return;
+    }
+    if ((arg0->unk_549 != 0) && (arg0->frm_02 == 2)) {
+        if (rave_sw_tbl[fa_temp_s0_3->v] != 0) {
+            fa_temp_s0_4->v = 1U;
+            goto block_8;
+        }
+        arg0->step = 0;
+        arg0->unk_200 = 9;
+        return;
+    }
+block_8:
+    if (fa_temp_s0_4->v != 0) {
+        fa_temp_s0_4->v = 0U;
+        pl_char_set(arg0, 2, (s32) rave_char_tbl[fa_temp_s0_3->v]);
+        ((u8 *)temp_s0)[3] += 1;
+    }
+}
 
 extern void (*pl29_sp9_tbl__1145[])();
 void pl29_sp9();
