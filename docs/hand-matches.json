@@ -12606,6 +12606,86 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pls01_move@0x275800",
+   "function": "pls01_move",
+   "address": "0x275800",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls01.c",
+   "note": "Corrected forward declaration; full ninja byte-identical.",
+   "evidence": [
+    "src/pls01.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "exp11_move@0x27BC90",
+   "function": "exp11_move",
+   "address": "0x27BC90",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls11.c",
+   "note": "Corrected forward declarations; full ninja byte-identical.",
+   "evidence": [
+    "src/pls11.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "free_move_002931F0@0x2931F0",
+   "function": "free_move_002931F0",
+   "address": "0x2931F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls2f.c",
+   "note": "Corrected forward declaration; full ninja byte-identical.",
+   "evidence": [
+    "src/pls2f.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl15_sp2_sub@0x20C020",
+   "function": "pl15_sp2_sub",
+   "address": "0x20C020",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl15.c",
+   "note": "Corrected caller arguments; full ninja byte-identical.",
+   "evidence": [
+    "src/pl15.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

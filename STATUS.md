@@ -638,3 +638,7 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | em25_special_ck | 0x2415C0 | matched | Character special check with migrated switch table; ninja byte-identical. |
 | em29_special_ck | 0x24CA10 | matched | Corrected case mapping, migrated switch table; ninja byte-identical. |
 | em2b_special_ck | 0x254350 | matched | Corrected case mapping, migrated switch table; ninja byte-identical. |
+| pls01_move | 0x275800 | matched | Corrected forward declaration; full ninja byte-identical. |
+| exp11_move | 0x27BC90 | matched | Corrected forward declarations; full ninja byte-identical. |
+| free_move_002931F0 | 0x2931F0 | matched | Corrected forward declaration; full ninja byte-identical. |
+| pl15_sp2_sub | 0x20C020 | matched | Corrected caller arguments; full ninja byte-identical. |
