@@ -17186,6 +17186,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "re_rank_set@0x0032E9C0",
+   "function": "re_rank_set",
+   "address": "0x0032E9C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/tk_32E530.c",
+   "note": "Matched paired rank display structure.",
+   "evidence": [
+    "src/tk_32E530.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl1a_sp75@0x0021EA40",
+   "function": "pl1a_sp75",
+   "address": "0x0021EA40",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl1a.c",
+   "note": "Matched paired player movement structure.",
+   "evidence": [
+    "src/pl1a.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "em_eye@0x001849B0",
+   "function": "em_eye",
+   "address": "0x001849B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "Matched paired event state structure.",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
