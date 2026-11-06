@@ -157,7 +157,34 @@ void pshl1c_02_move(PLW *wk) {
     pshl1c_02_jmp_tbl__119[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl1c", pshl1c_02_mov);
+void pshl1c_02_mov(PLW *wk) {
+    PLW *temp_s1;
+    void *temp_v0;
+
+    temp_s1 = wk->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        if (screen_lr_ck(wk) == 0) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+            goto block_8;
+        }
+        if (wk->pos_y <= temp_s1->ground_y) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+            temp_v0 = (void *)pshl1c_00_set(temp_s1, (wk->unk_142 + 0xC) & 0xFF);
+            if (temp_v0 != 0) {
+                *(V3f *)((u8 *)temp_v0 + 0x3C) = *(V3f *)&wk->pos_fx_x;
+                M2C_FIELD(temp_v0, u8 *, 0x142) = (u8) wk->unk_142;
+            }
+            pl_setoff_sd(wk);
+            return;
+        }
+block_8:
+        shell_char_move(wk);
+        wk->pos_fx_x += wk->vel_x;
+        wk->pos_fx_y += wk->vel_y;
+    }
+}
 
 extern void (*pshl1c_02_die_tbl__140[2])();
 void pshl1c_02_die();
