@@ -752,3 +752,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | CS_PauseMove06 | 0x002DD5D0 | matched | Switch dispatch with shared transition matches branch and call scheduling. |
 | CS_PauseMove10 | 0x002DEBA0 | matched | Switch dispatch with shared transition matches branch and call scheduling. |
 | CS_PauseMove11 | 0x002DECD0 | matched | Switch dispatch with shared transition matches branch and call scheduling. |
+| efct_mov_00287310 | 0x00287310 | matched | Three-float aggregate copy and helper argument match position update. |
+| efct_mov_0028D3B0 | 0x0028D3B0 | matched | Three-float aggregate copy and helper argument match position update. |
+| free_mov_0028D320 | 0x0028D320 | matched | Three-float aggregate copy and helper argument match position update. |

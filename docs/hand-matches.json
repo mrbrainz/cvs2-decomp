@@ -14886,6 +14886,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "efct_mov_00287310@0x00287310",
+   "function": "efct_mov_00287310",
+   "address": "0x00287310",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/efct_286EF0.c",
+   "note": "Three-float aggregate copy and helper argument match position update.",
+   "evidence": [
+    "src/efct_286EF0.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "efct_mov_0028D3B0@0x0028D3B0",
+   "function": "efct_mov_0028D3B0",
+   "address": "0x0028D3B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/efct_28CEF0.c",
+   "note": "Three-float aggregate copy and helper argument match position update.",
+   "evidence": [
+    "src/efct_28CEF0.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "free_mov_0028D320@0x0028D320",
+   "function": "free_mov_0028D320",
+   "address": "0x0028D320",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/efct_28CEF0.c",
+   "note": "Three-float aggregate copy and helper argument match position update.",
+   "evidence": [
+    "src/efct_28CEF0.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
