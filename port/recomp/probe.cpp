@@ -55,6 +55,7 @@ bool png_saved = false;
 // on every OS; keyboard on pad 0) instead of a script. Window close or Escape stops the run. Pad 0 only: the
 // override hook is single-port (pad 1 UNVERIFIED).
 bool pad_live = false;
+bool user_quit = false;  // live mode: Escape or window close
 EeScheduler *live_ee = nullptr;
 
 void pad_on_flip(uint64_t n) {
@@ -63,7 +64,7 @@ void pad_on_flip(uint64_t n) {
         port_pad_poll();
         port_pad_analog(0, ax);
         ps2_stubs::setPadOverrideState(static_cast<uint16_t>(~port_pad_buttons(0) & 0xFFFFu), ax[2], ax[3], ax[0], ax[1]);
-        if (live_ee && port_pad_quit_requested()) live_ee->requestStop();
+        if (live_ee && port_pad_quit_requested()) { user_quit = true; live_ee->requestStop(); }
         return;
     }
     uint16_t held = 0;
@@ -302,7 +303,7 @@ int main(int argc, char **argv) {
                   << " rpc servers " << iop.emulatorRpcServers << '\n';
         for (auto &d : iop.diagnostics) std::cout << "  iop: " << d << '\n';
         std::cout << "title not reached\n";
-        return watchdog ? 4 : 2;
+        return user_quit ? 0 : watchdog ? 4 : 2;  // a requested quit is not a failure
     } catch (const cvs2::recomp::Unimplemented &e) {
         std::cout << "FIRST UNIMPLEMENTED: " << e.what() << " 0x" << std::hex << e.address << '\n';
         return 2;

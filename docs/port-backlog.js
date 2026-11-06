@@ -472,7 +472,27 @@
     "title": "Window flicker in live recomp run",
     "description": "Reported 2026-11-06 by user during the P06 live run: the window flickers (menus still usable up to character select). UNVERIFIED hypothesis: the GS presentation frame saved by the probe is 640x224 (one field), but the host framebuffer is 640x448, so render_on_flip copies only the top half each flip and alternating fields or stale lower rows flicker. Check frame heights and field parity per flip, whether the lower half is cleared, and whether present runs at the right time relative to flFlip's own port_gfx_present. Record evidence before changing anything.",
     "done_when": "Cause identified with evidence; window shows a stable picture on title, menus and character select.",
+    "note": "2026-11-06 evidence: probe frames are 640x224 (one field) into a 640x448 buffer (hypothesis in description still UNVERIFIED). The same run also drops to ~12 flips/s (P34), which may contribute to visible flicker; judge flicker only after P34 or at a fixed rate.",
     "origin": "P06 live test, user report"
+   },
+   {
+    "id": "P34",
+    "order": 3,
+    "phase": "Q3",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Static recomp",
+    "read": [
+     "tools/recomp_build.py (flags -O0)",
+     "tools/compilers/ps2recomp/out/CMakeCache.txt (PS2X_ENABLE_AGRESSIVE_LOGS)",
+     "port/recomp/probe.cpp"
+    ],
+    "title": "Recomp frame rate: about 12-15 flips/s instead of 60",
+    "description": "Measured 2026-11-06: headless scripted runs 591 flips in 40 s and 962 in 70 s (stderr to a file, so not terminal-bound); the user's live run reached about 12 flips/s at character select (1797->1844 flips over 4 s, vsync tick 2913 for 1852 flips). Candidates, all UNVERIFIED: (1) generated code compiled -O0 (recomp_build.py); (2) PS2X_ENABLE_AGRESSIVE_LOGS=ON in the local PS2Recomp cache logs every sceSifSetDma to stderr (SIF.cpp:636); (3) GS software rasterizer cost; (4) per-flip copy+present in render_on_flip. Profile first (sample/Instruments over a fixed run), change one thing at a time, record flips/s before and after.",
+    "done_when": "Profile recorded; flips/s measured for each change; live run holds a documented target (60 flips/s or the first bottleneck removed).",
+    "note": "2026-11-06 data point: stderr to /dev/null still 491 flips in 30 s (~16/s), so terminal/file output is not the limit; formatting cost of the AGRESSIVE_LOGS lines is still untested (needs the runtime rebuilt with PS2X_ENABLE_AGRESSIVE_LOGS=OFF).",
+    "origin": "user live run log 2026-11-06"
    }
   ],
   "completed_ids": [
