@@ -799,3 +799,7 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pls10_fr_5_pos_set | 0x0027B270 | matched | Aggregate position copy, signed table and direct frame comparison. |
 | pls11_fr_1_pos_set | 0x0027C470 | matched | Aggregate position copy, signed table and direct frame comparison. |
 | pls1f_fr_1_pos_set | 0x00284D70 | matched | Aggregate position copy, signed table and direct frame comparison. |
+| com_ashura0_n | 0x001F7DB0 | matched | Correct command arguments, signed direction and branch layout. |
+| cmd_ashura_ff_ck_00259F40 | 0x00259F40 | matched | Correct command arguments, signed direction and branch layout. |
+| cmd_ashura_ff_ck_0025D920 | 0x0025D920 | matched | Correct command arguments, signed direction and branch layout. |
+| cmd_ashura_ff_ck | 0x001EEEC0 | matched | Correct command arguments, signed direction and branch layout. |

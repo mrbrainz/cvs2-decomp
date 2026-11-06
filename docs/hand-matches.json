@@ -15826,6 +15826,86 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "com_ashura0_n@0x001F7DB0",
+   "function": "com_ashura0_n",
+   "address": "0x001F7DB0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl0f.c",
+   "note": "Correct command arguments, signed direction and branch layout.",
+   "evidence": [
+    "src/pl0f.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "cmd_ashura_ff_ck_00259F40@0x00259F40",
+   "function": "cmd_ashura_ff_ck_00259F40",
+   "address": "0x00259F40",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl2d.c",
+   "note": "Correct command arguments, signed direction and branch layout.",
+   "evidence": [
+    "src/pl2d.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "cmd_ashura_ff_ck_0025D920@0x0025D920",
+   "function": "cmd_ashura_ff_ck_0025D920",
+   "address": "0x0025D920",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl2e.c",
+   "note": "Correct command arguments, signed direction and branch layout.",
+   "evidence": [
+    "src/pl2e.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "cmd_ashura_ff_ck@0x001EEEC0",
+   "function": "cmd_ashura_ff_ck",
+   "address": "0x001EEEC0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl0d.c",
+   "note": "Correct command arguments, signed direction and branch layout.",
+   "evidence": [
+    "src/pl0d.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
