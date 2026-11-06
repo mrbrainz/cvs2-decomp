@@ -779,3 +779,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | load_tex_dm18 | 0x00141ED0 | matched | Pointer-based offsets for texture and model work. |
 | CS_InitLoad | 0x0013C410 | matched | Pointer-based work-memory offsets. |
 | load_selface_set | 0x00142600 | matched | Pointer-based work-memory offset. |
+| st08_01_move | 0x00174AF0 | matched | Restored double-precision comparison constant. |
+| st08_01_move_002D28A0 | 0x002D28A0 | matched | Restored double-precision comparison constant. |

@@ -14,7 +14,34 @@ void st08_00_move(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/st08", st08_01_move_002D28A0);
+extern u8 model_work[];
+s32 fptodp(f32);
+void st08_01_move_002D28A0(void *arg0);
+void st08_01_move_002D28A0(void *arg0) {
+    struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
+    struct { s8 p[0x30]; f32 v; } *fa_arg0_30;
+    struct { s8 p[0x34]; f32 v; } *fa_arg0_34;
+    struct { s8 p[0x88]; s16 v; } *fa_arg0_88;
+    s16 temp_v1;
+
+    fa_arg0_88 = (void *)arg0;
+    fa_arg0_34 = (void *)arg0;
+    fa_arg0_30 = (void *)arg0;
+    fa_arg0_1C = (void *)arg0;
+    if (_dpfle(fptodp(fa_arg0_34->v), -40.0) != 0) {
+        fa_arg0_30->v = (f32) M2C_FIELD(arg0, f32 *, 0x54);
+        fa_arg0_34->v = 40.0f;
+    }
+    fa_arg0_30->v = (f32) (0.1f + fa_arg0_30->v);
+    fa_arg0_34->v = (f32) (fa_arg0_34->v - 2.0f);
+    fa_arg0_88->v = (s16) (((s32) (M2C_FIELD(arg0, s8 *, 0x23) + fa_arg0_1C->v) % 5) + 1);
+    M2C_FIELD(arg0, u8 **, 0x2C) = model_work;
+    temp_v1 = fa_arg0_1C->v + 1;
+    fa_arg0_1C->v = temp_v1;
+    if ((s16) temp_v1 >= 5) {
+        fa_arg0_1C->v = 0;
+    }
+}
 
 extern s8 scroll_work[];
 extern u8 model_work[];
