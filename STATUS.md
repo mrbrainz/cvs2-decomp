@@ -683,3 +683,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | em_move19 | 0x0018ADB0 | matched | tucmp + full ninja byte-identical |
 | walk_stop_check | 0x0018A710 | matched | tucmp + full ninja byte-identical |
 | nage_pdrive00 | 0x001D1240 | matched | tucmp + full ninja byte-identical; u8 cast of s8 array element for lbu |
+| pl29_sp65 | 0x0024E5C0 | matched | tucmp + full ninja byte-identical |
+| dialing_20 | 0x00313B60 | matched | tucmp + full ninja byte-identical |
+| dialing_50 | 0x00313E90 | matched | tucmp + full ninja byte-identical |

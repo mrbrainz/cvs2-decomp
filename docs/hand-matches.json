@@ -13506,6 +13506,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl29_sp65@0x0024E5C0",
+   "function": "pl29_sp65",
+   "address": "0x0024E5C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl29",
+   "note": "tucmp + full ninja byte-identical",
+   "evidence": [
+    "pl29"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dialing_20@0x00313B60",
+   "function": "dialing_20",
+   "address": "0x00313B60",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "dialing",
+   "note": "tucmp + full ninja byte-identical",
+   "evidence": [
+    "dialing"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dialing_50@0x00313E90",
+   "function": "dialing_50",
+   "address": "0x00313E90",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "dialing",
+   "note": "tucmp + full ninja byte-identical",
+   "evidence": [
+    "dialing"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
