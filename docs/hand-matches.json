@@ -16386,6 +16386,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pls2d_fr2_move@0x0028F620",
+   "function": "pls2d_fr2_move",
+   "address": "0x0028F620",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls2d.c",
+   "note": "Restored effect dispatch arguments.",
+   "evidence": [
+    "src/pls2d.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls2d_fr3_move@0x0028F6A0",
+   "function": "pls2d_fr3_move",
+   "address": "0x0028F6A0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls2d.c",
+   "note": "Restored effect dispatch arguments.",
+   "evidence": [
+    "src/pls2d.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

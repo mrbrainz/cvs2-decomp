@@ -827,3 +827,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | com_amube | 0x0022B0F0 | matched | Correct command arguments and guard return layout. |
 | cmd_stinger_ck | 0x00262B30 | matched | Correct command arguments and guard return layout. |
 | com_tukamaru | 0x0022B350 | matched | Correct command arguments and guard return layout. |
+| pls2d_fr2_move | 0x0028F620 | matched | Restored effect dispatch arguments. |
+| pls2d_fr3_move | 0x0028F6A0 | matched | Restored effect dispatch arguments. |
