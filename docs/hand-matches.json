@@ -16046,6 +16046,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "cmd_aoihana_ck@0x001FFED0",
+   "function": "cmd_aoihana_ck",
+   "address": "0x001FFED0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl11.c",
+   "note": "Correct command arguments, typed state alias and shared return.",
+   "evidence": [
+    "src/pl11.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "cmd_aoihana_ck_0022EAF0@0x0022EAF0",
+   "function": "cmd_aoihana_ck_0022EAF0",
+   "address": "0x0022EAF0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl1f.c",
+   "note": "Correct command arguments, typed state alias and shared return.",
+   "evidence": [
+    "src/pl1f.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
