@@ -137,7 +137,25 @@ void st00_05_move(void *arg0) {
     fa_arg0_7C->v = stg_tblmove_calc((void *)st00_s011_ang, 0xB0, fa_arg0_1C->v, 0x16);
 }
 
-INCLUDE_ASM("asm/nonmatchings/st00", st00_06_move);
+extern u8 st00_s013_chr[];
+void st00_06_move(void *arg0);
+void st00_06_move(void *arg0) {
+    struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
+    struct { s8 p[0x88]; s16 v; } *fa_arg0_88;
+    s16 temp_v0;
+    s32 value;
+
+    fa_arg0_88 = (void *)arg0;
+    fa_arg0_1C = (void *)arg0;
+    temp_v0 = fa_arg0_1C->v + 1;
+    fa_arg0_1C->v = temp_v0;
+    if ((s16) temp_v0 >= 0x38) {
+        fa_arg0_1C->v = 0;
+    }
+    value = (s16) stg_mdlmove_calc((void *)st00_s013_chr, 0x38, fa_arg0_1C->v, 0xE);
+    fa_arg0_88->v = value + M2C_FIELD(arg0, s8 *, 0x23);
+    M2C_FIELD(arg0, u8 **, 0x2C) = model_work;
+}
 
 void st00_07_check_sub();
 void st00_07_check_sub(void *arg0, void *arg1) {
