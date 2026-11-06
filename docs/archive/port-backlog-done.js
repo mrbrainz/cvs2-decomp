@@ -109,6 +109,24 @@
   "origin": "P29 recommendation"
  },
  {
+  "id": "P31",
+  "order": 7,
+  "phase": "Q8",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/build native serifu_real.c (make -C port slicetest)",
+   "port/tools/fn_source.py"
+  ],
+  "title": "slicetest fails: scroll_work declared with conflicting types in native slice build",
+  "description": "make -C port slicetest fails compiling build/native/serifu_real.c: scroll_work.a[0] on a u8[] (scroll_work is declared as ScrollWorkCam, s16[], a union etc. across src TUs after recent Match commits, e.g. 9765db5d). Found 2026-11-06 during P25 verification; not caused by shim changes. Fix the declaration picked up by fn_source/host_headers for the slice build.",
+  "done_when": "make -C port slicetest passes again (10,312/10,312).",
+  "note": "2026-11-06: three causes. (1) Makefile preamble declared scroll_work as u8[]; src/scr.c now uses a scroll_work_W union: fn_source.py gained FILE:@TYPE (copies typedef + extern from src), Makefile uses it. (2) tests/slice_dm.c expected auto_grd_time_set and pl_n_stock_sd as holes; both are real C now (hole log updated; pl_n_stock_sd shows as its sdRequestN call). (3) newly matched pl_oricom_sd/pl_n_stock_sd/pl_k_stock_sd call get_2d_pan() with no arg (m2c lost live a0; real rank.c body reads arg0+0x3E): weak slice-only host body in port/game/dm_holes.c returns pan centre 0xC0 (UNVERIFIED as a model of the callers' a0). Verified: make slicetest 10312/10312. Expect further drift as Match commits land.",
+  "origin": "P25 verification 2026-11-06"
+ },
+ {
   "id": "P09",
   "order": 9,
   "phase": "Q5",

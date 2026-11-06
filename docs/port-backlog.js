@@ -473,23 +473,6 @@
     "description": "Run slicetest (10,312+ checks) and a scripted boot-to-fight loop in headless PPSSPP, comparing game state (PLW/Sys) and rendered frames against PS2/host references. Profile GU display list + CPU frame times on 3D stages with 6-groove effects and optimize hot paths to sustain 60 fps at 222/333 MHz.",
     "done_when": "slicetest passes 100% on Allegrex, PPSSPP automated boot-to-fight test completes with 0 state diffs vs PS2, and fights hold 60 fps.",
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
-    "id": "P31",
-    "order": 7,
-    "phase": "Q8",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/build native serifu_real.c (make -C port slicetest)",
-     "port/tools/fn_source.py"
-    ],
-    "title": "slicetest fails: scroll_work declared with conflicting types in native slice build",
-    "description": "make -C port slicetest fails compiling build/native/serifu_real.c: scroll_work.a[0] on a u8[] (scroll_work is declared as ScrollWorkCam, s16[], a union etc. across src TUs after recent Match commits, e.g. 9765db5d). Found 2026-11-06 during P25 verification; not caused by shim changes. Fix the declaration picked up by fn_source/host_headers for the slice build.",
-    "done_when": "make -C port slicetest passes again (10,312/10,312).",
-    "origin": "P25 verification 2026-11-06"
    }
   ],
   "completed_ids": [
@@ -499,7 +482,8 @@
    "P09",
    "P25",
    "P29",
-   "P30"
+   "P30",
+   "P31"
   ]
  },
  "archive": "archive/port-backlog-done.js"

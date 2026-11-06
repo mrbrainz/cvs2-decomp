@@ -211,3 +211,9 @@ __attribute__((weak)) void dm_cnt_calc(PLW *atk, PLW *def) {
         player_work[1].unk_1F7) return;
     if (na_check() == 1) CpSnd_na_vo_Req(143, 8);
 }
+
+/* get_2d_pan (src/rank.c) is real C but is not linked into this slice, and its callers in src/pl_2BD270.c
+   (pl_oricom_sd, pl_n_stock_sd, pl_k_stock_sd) call it with no argument (m2c lost the live a0), so the real body
+   would read an undefined pointer. Slice-only host body: the on-screen centre (0xC0 of 0..0x17F). Pan only feeds
+   the sound request and is not observed here. Weak: unused once a build links rank.c. */
+__attribute__((weak)) s32 get_2d_pan(void) { return 0xC0; }

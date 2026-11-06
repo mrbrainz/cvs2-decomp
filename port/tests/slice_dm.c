@@ -540,7 +540,7 @@ int main(int argc, char **argv) {
        -> sp_point_set; effect holes run port/game/fx_holes.c bodies. Remaining asm holes are allowed and their call order checked. */
     {
         static const char *hit_holes = "blocking_ok_ck,jd_ok_ck,Vib_req,Rnd,CpSnd_pl_vo_Req,ef_hit_comn,hit_efct_set,pl_kick0_sd,CpSnd_cm_vo_Req";
-        static const char *grd_holes = "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,gc_ctr_set,"
+        static const char *grd_holes = "blocking_ok_ck,jd_ok_ck,Vib_req,gc_ctr_set,"
                                        "ef_guard_set,pl_guard_sd,ef_gcrush_set";
         PL_FRAME fr;
         int lv, hitstops = 0;
@@ -593,8 +593,8 @@ int main(int argc, char **argv) {
             CHECK(a->hitstop == hs_timer_tbl[2 * 4 + 2] && d->hitstop == hs_timer_tbl[2 * 4 + 3], "guard hitstop %d/%d", a->hitstop, d->hitstop);
             CHECK(a->unk_153 == -1, "guard: hit_flag_set 153 %d", a->unk_153);
         }
-        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,pl_guard_sd") ||
-              !strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,gc_ctr_set,pl_guard_sd"),
+        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req,pl_guard_sd") ||
+              !strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req,gc_ctr_set,pl_guard_sd"),
               "guard holes: %s", hole_log);
         /* Low attack vs standing guard (unk_15 bit 0) -> hit. */
         DSETUP(20, 1); ab.unk_15 = 1; hole_allowed = hit_holes; dm_data_set(a, d);
@@ -604,7 +604,7 @@ int main(int argc, char **argv) {
         hole_allowed = grd_holes; dm_data_set(a, d);
         CHECK(d->unk_1A1 == 1 && d->unk_141 == 2 && d->unk_18E == 0 && d->unk_1A9 == 3 - 20 && a->hitstop >= 16 && d->hitstop >= 16,
               "crush: 1A1 %d 141 %d 1A9 %d hs %d/%d", d->unk_1A1, d->unk_141, d->unk_1A9, a->hitstop, d->hitstop);
-        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,auto_grd_time_set,Vib_req,ef_gcrush_set"),
+        CHECK(!strcmp(hole_log, "blocking_ok_ck,jd_ok_ck,Vib_req,ef_gcrush_set"),
               "crush holes: %s", hole_log);
         /* Guarded shell: hit_flag_set marks the owner +0x194 (-1, or -2 for ATKBOX kind 2). */
         {
@@ -852,13 +852,13 @@ int main(int argc, char **argv) {
                 { 0, 10, 200, 168, "pl_gauge_max_sd,pl_gauge_max_sd,pl_gauge_max_sd" }, { 0, 168, 5, 168, "" },
                 { 0, 0, 55, 55, "" },                   { 1, 70, 5, 75, "pl_gauge_max_sd" },
                 { 1, 140, 10, 144, "pl_gauge_max_sd" }, { 2, 50, 100, 150, "" }, { 2, 190, 5, 192, "pl_gauge_max_sd" },
-                { 4, 70, 80, 150, "pl_n_stock_sd,pl_n_stock_sd" }, { 4, 200, 20, 216, "pl_gauge_max_sd,pl_n_stock_sd" },
+                { 4, 70, 80, 150, "sdRequestN,sdRequestN" }, { 4, 200, 20, 216, "pl_gauge_max_sd,sdRequestN" },
                 { 3, 10, 50, 10, "" }, { 5, 10, 50, 10, "" }, { -1, 10, 50, 10, "" },
                 { 0, 50, -60, 0, "" }, { 4, 100, -30, 70, "" },
             };
             for (i = 0; i < (int)(sizeof(su) / sizeof(su[0])); i++) {
                 setup(10); a->unk_1E9 = su[i].groove; a->unk_1E2 = su[i].g0;
-                hole_allowed = "pl_gauge_max_sd,pl_n_stock_sd"; hole_log[0] = 0;
+                hole_allowed = "pl_gauge_max_sd,sdRequestN"; hole_log[0] = 0;
                 super_add(a, su[i].pts);
                 CHECK(a->unk_1E2 == su[i].g1 && !strcmp(hole_log, su[i].sd) && a->unk_556 == 0,
                       "super_add case %d: %d want %d (%s)", i, a->unk_1E2, su[i].g1, hole_log);
