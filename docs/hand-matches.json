@@ -12766,6 +12766,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "chg_ck_levr@0x2948E0",
+   "function": "chg_ck_levr",
+   "address": "0x2948E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/cmd.c",
+   "note": "Preserved unsigned intermediate conversion; full ninja byte-identical.",
+   "evidence": [
+    "src/cmd.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

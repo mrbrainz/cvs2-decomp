@@ -646,3 +646,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | round_check | 0x294A90 | matched | Corrected pointer argument type; full ninja byte-identical. |
 | edit_dead_check | 0x158590 | matched | Corrected return declarations; full ninja byte-identical. |
 | select_subtostr | 0x34F620 | matched | Corrected local argument types; full ninja byte-identical. |
+| chg_ck_levr | 0x2948E0 | matched | Preserved unsigned intermediate conversion; full ninja byte-identical. |
