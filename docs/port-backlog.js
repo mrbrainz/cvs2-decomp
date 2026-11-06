@@ -510,6 +510,24 @@
     "description": "User live run 2026-11-06 after P33: fight scene is stable but stage, HUD and font textures are garbled (speckled noise, rainbow banding on the dunes, scrambled glyphs) while geometry and layout are right. UNVERIFIED hypotheses: wrong 4/8-bit palette (CLUT) lookup or CLUT storage mode, wrong swizzle/format on texture upload (PSMT8/PSMT4, PSMT8H), or a partly missing texture upload. Use PNG frame export plus a per-primitive dump of TEX0 (tbp0, tbw, psm, cbp, cpsm, csm) for the garbled prims to find which formats are involved.",
     "done_when": "Cause identified with evidence; fight stage, HUD and font render recognisably (exported frame PNG compared with a PCSX2 screenshot).",
     "origin": "user live run screenshot 2026-11-06"
+   },
+   {
+    "id": "P38",
+    "order": 3,
+    "phase": "Q3",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/probe.cpp pad_on_flip",
+     "port/shims/host_pad.c",
+     "tools/compilers/ps2recomp/ps2xRuntime/src/lib/Kernel/Stubs/Pad.cpp readPadState override path"
+    ],
+    "title": "Live pad input reaches both ports (Enter/Start also drives player 2)",
+    "description": "User 2026-11-06: Enter (Start) seems mapped to the second controller. Cause (verified in source and logs): pad_on_flip calls ps2_stubs::setPadOverrideState, and Pad.cpp (override branch near line 290) returns that one state for every port, so port 0 and port 1 always read identical data (every [padread] line shows the same buttons for both). Player 2 mirrors player 1 in menus and fights. host_pad.c already keeps separate state for pad 0 (keyboard + first controller) and pad 1 (second controller). Fix direction: in live mode feed each port from host_pad via runtime padBackend().readState(port, slot, ...) (or a per-port override patch kept in tools/ps2recomp-*.patch) instead of the single global override; keep the scripted CVS2_PROBE_PAD flip:buttons:frames path working.",
+    "done_when": "Live run: keyboard and first controller drive only player 1; a second controller (or no input) drives player 2; [padread] lines differ per port; scripted pad runs unchanged.",
+    "origin": "user live run 2026-11-06"
    }
   ],
   "completed_ids": [
