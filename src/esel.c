@@ -266,7 +266,23 @@ INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov07);
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov08);
 
-INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov09);
+extern void (*esel_work_mov09_jmp__1834[])();
+void esel_work_mov09(void *arg0);
+void esel_work_mov09(void *arg0) {
+    s8 v;
+    s8 hi;
+    s8 lo;
+
+    v = M2C_FIELD(arg0, s8 *, 0x23);
+    hi = v / 16;
+    lo = v % 16;
+    if (*(&player_work->vel_y + (lo * 0x174)) != 2) {
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+    } else {
+        M2C_FIELD(arg0, s8 *, 2) = 1;
+    }
+    esel_work_mov09_jmp__1834[hi](arg0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/esel", esel_work_mov09_00);
 
