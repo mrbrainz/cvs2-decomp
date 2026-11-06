@@ -1,0 +1,33 @@
+diff --git a/ps2xRuntime/src/lib/Kernel/Stubs/GS.cpp b/ps2xRuntime/src/lib/Kernel/Stubs/GS.cpp
+index aed4cb5..76bef14 100644
+--- a/ps2xRuntime/src/lib/Kernel/Stubs/GS.cpp
++++ b/ps2xRuntime/src/lib/Kernel/Stubs/GS.cpp
+@@ -7,6 +7,9 @@
+ 
+ namespace ps2_stubs
+ {
++    // Pages (8 KiB) of one frame buffer, set by the last sceGszbufaddr call (CvS2 port P33).
++    static uint32_t s_lastFramePages = 0u;
++
+     namespace
+     {
+         uint64_t makeClearPrim(bool useContext2)
+@@ -903,7 +906,9 @@ namespace ps2_stubs
+             zbufAddr = getRegU32(&temp, 2);
+         }
+ 
+-        const uint32_t fbp1 = zbufAddr;
++        // Frame buffer 1 follows frame buffer 0 (one frame of pages); the Z buffer comes after both.
++        // Using zbufAddr here put frame buffer 1 on top of the Z buffer (P33).
++        const uint32_t fbp1 = s_lastFramePages != 0u ? s_lastFramePages : zbufAddr;
+         const uint64_t dispfb0 = makeDispFb(fbp1, fbw, psm, 0u, 0u);
+         const uint64_t dispfb1 = makeDispFb(0u, fbw, psm, 0u, 0u);
+ 
+@@ -1344,6 +1349,7 @@ namespace ps2_stubs
+         }
+ 
+         int32_t product = width_blocks * height_blocks;
++        s_lastFramePages = static_cast<uint32_t>(product);
+ 
+         uint64_t gparam_val = 0;
+         if (runtime)
