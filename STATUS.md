@@ -618,3 +618,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | ins_bsmem | 0x0034E060 | matched | mutation probe 3 |
 | sel_item02_set | 0x001B9980 | matched | mutation probe 3 |
 | type01_die0 | 0x002A7020 | matched | mutation probe 3 |
+| ps2McGetInfo | 0x002D9DA0 | matched | mutation probe 3 |

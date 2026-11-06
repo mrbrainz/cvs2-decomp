@@ -16,7 +16,40 @@ typedef s64 M2C_UNK64;
 M2C_UNK Push_hitck();
 void pshl15_ers();
 
-INCLUDE_ASM("asm/nonmatchings/pshl15", ps2McGetInfo);
+extern s32 Ps2_card_work[];
+s32 sceMcGetInfo(s32, s32, void *, void *, void *);
+extern u8 Ps2_slot_work[];
+
+s32 ps2McGetInfo(s32 arg0, s32 arg1) {
+    u8 *temp_s2;
+    s32 var_s3;
+
+    if (Ps2_card_work[0x1] != 0) {
+        return -1;
+    }
+    if (arg0 >= 2) {
+        return -1;
+    }
+    if (arg1 > 0) {
+        return -1;
+    }
+    temp_s2 = (u8 *)Ps2_slot_work + ((arg0 + arg1) * 0xC);
+    var_s3 = 0;
+    do {
+        if (sceMcGetInfo(arg0, arg1, temp_s2, temp_s2 + 4, temp_s2 + 8) == 0) {
+            Ps2_card_work[0x1] = 1;
+            Ps2_card_work[0x3] = arg0;
+            Ps2_card_work[0x4] = arg1;
+            if (Ps2_card_work[0x0] == 0) {
+                Ps2_card_work[0x0] = 5;
+            }
+            return 0;
+        }
+        var_s3 += 1;
+    } while (var_s3 < 5);
+    return -1;
+}
+
 
 INCLUDE_ASM("asm/nonmatchings/pshl15", ps2McChdir);
 
