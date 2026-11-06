@@ -14766,6 +14766,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "message_move@0x0032DE20",
+   "function": "message_move",
+   "address": "0x0032DE20",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/search.c",
+   "note": "Callback casts and switch breaks reproduce call scheduling and shared return.",
+   "evidence": [
+    "src/search.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
