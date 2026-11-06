@@ -771,3 +771,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | dm03_id0e_init | 0x001682E0 | matched | Local three-float aggregate copy matches position update. |
 | pshl22_init_comn | 0x002AEA40 | matched | Local three-float aggregate copy matches position update. |
 | dm08_id09 | 0x0016BBF0 | matched | Three-float position copy and compound float update. |
+| mv07_01 | 0x001B0150 | matched | Position buffer and movement helper argument. |
+| mv08_01 | 0x001B02C0 | matched | Position buffer and movement helper argument. |
+| mv0a_01 | 0x001B0610 | matched | Position buffer and movement helper argument. |

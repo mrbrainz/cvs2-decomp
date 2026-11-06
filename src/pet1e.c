@@ -3,6 +3,7 @@
 #include "m2c.h"
 void action_set();
 #include "m2c.h"
+void mv0a_01(void *arg0, M2C_UNK arg1);
 s32 pet1e_hit_stop_ck(void *arg0);
 typedef struct { f32 x, y, z; } V3f;
 typedef struct { f32 a, b, c, d; } V4f;
@@ -244,7 +245,7 @@ void pet1e_mv07(PLW *wk) {
     pet1e_mv07_jmp__306[wk->unk_006]();
 }
 
-M2C_UNK mv07_01(void *, M2C_UNK);
+void mv07_01(void *arg0, M2C_UNK arg1);
 void mv07_00(void *arg0, M2C_UNK arg1);
 void mv07_00(void *arg0, M2C_UNK arg1) {
     M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
@@ -253,7 +254,22 @@ void mv07_00(void *arg0, M2C_UNK arg1) {
     mv07_01(arg0, arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv07_01);
+void pet1e_pos_set();
+s32 basho_ck(void *, M2C_UNK, M2C_UNK);
+s8 pl1e_get_dir(void *, M2C_UNK *);
+M2C_UNK pl1e_rate_sub(void *, M2C_UNK);
+void mv07_01(void *arg0, M2C_UNK arg1) {
+    M2C_UNK sp30[4];
+
+    ef_char_move(arg0);
+    pet1e_pos_set(arg0, arg1, sp30, 0);
+    M2C_FIELD(arg0, s8 *, 0x22) = pl1e_get_dir((u8 *)arg0 + 0x3C, sp30);
+    pl1e_rate_sub(arg0, 0x64);
+    if (basho_ck(arg0, arg1, 0) != 0) {
+        M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+        pet1e_char_set(arg0, 0xC);
+    }
+}
 
 void mv07_02();
 void mv07_02(void *arg0) {
@@ -274,7 +290,7 @@ void pet1e_mv08(PLW *wk) {
     pet1e_mv08_jmp__331[wk->unk_006]();
 }
 
-M2C_UNK mv08_01(void *, M2C_UNK);
+void mv08_01(void *arg0, M2C_UNK arg1);
 void mv08_00(void *arg0, M2C_UNK arg1);
 void mv08_00(void *arg0, M2C_UNK arg1) {
     M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
@@ -283,7 +299,18 @@ void mv08_00(void *arg0, M2C_UNK arg1) {
     mv08_01(arg0, arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv08_01);
+void mv08_01(void *arg0, M2C_UNK arg1) {
+    M2C_UNK sp30[4];
+
+    ef_char_move(arg0);
+    pet1e_pos_set(arg0, arg1, sp30, 2);
+    M2C_FIELD(arg0, s8 *, 0x22) = pl1e_get_dir((u8 *)arg0 + 0x3C, sp30);
+    pl1e_rate_sub(arg0, 0x64);
+    if (basho_ck(arg0, arg1, 2) != 0) {
+        M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+        pet1e_char_set(arg0, 0xC);
+    }
+}
 
 void mv08_02();
 void mv08_02(void *arg0) {
@@ -309,7 +336,6 @@ typedef struct {
     f32 y;
     f32 z;
 } Mv09Pos;
-void pet1e_pos_set();
 void mv09_01();
 void mv09_00(PLW *wk, void *src);
 void mv09_00(PLW *wk, void *src) {
@@ -353,7 +379,18 @@ void mv0a_00(void *arg0, M2C_UNK arg1) {
     mv0a_01(arg0, arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv0a_01);
+void mv0a_01(void *arg0, M2C_UNK arg1) {
+    M2C_UNK sp30[4];
+
+    ef_char_move(arg0);
+    pet1e_pos_set(arg0, arg1, sp30, 8);
+    M2C_FIELD(arg0, s8 *, 0x22) = pl1e_get_dir((u8 *)arg0 + 0x3C, sp30);
+    pl1e_rate_sub(arg0, 0x50);
+    if (basho_ck(arg0, arg1, 8) != 0) {
+        M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
+        pet1e_char_set(arg0, 0xC);
+    }
+}
 
 s32 fptosi(f32);
 extern u8 foot_yure_t[];
