@@ -13786,6 +13786,166 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl29_win_type1@0x24B4F0",
+   "function": "pl29_win_type1",
+   "address": "0x24B4F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl29",
+   "note": "Switch exit shape; full ninja byte-identical.",
+   "evidence": [
+    "pl29"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl02_sp41@0x1CA8D0",
+   "function": "pl02_sp41",
+   "address": "0x1CA8D0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl02",
+   "note": "Switch exit shape; full ninja byte-identical.",
+   "evidence": [
+    "pl02"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl25_sp31@0x241A90",
+   "function": "pl25_sp31",
+   "address": "0x241A90",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl25",
+   "note": "Switch exit shape; full ninja byte-identical.",
+   "evidence": [
+    "pl25"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm09_02_0001@0x16F880",
+   "function": "dm09_02_0001",
+   "address": "0x16F880",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "dm09_16F640",
+   "note": "Switch exit shape; full ninja byte-identical.",
+   "evidence": [
+    "dm09_16F640"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm09_02_0002@0x16FA90",
+   "function": "dm09_02_0002",
+   "address": "0x16FA90",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "dm09_16F640",
+   "note": "Switch exit shape; full ninja byte-identical.",
+   "evidence": [
+    "dm09_16F640"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "exbs_set_move0e@0x18E6E0",
+   "function": "exbs_set_move0e",
+   "address": "0x18E6E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "exbs",
+   "note": "Switch exit shape; full ninja byte-identical.",
+   "evidence": [
+    "exbs"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "efct0b_mov2@0x17D500",
+   "function": "efct0b_mov2",
+   "address": "0x17D500",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "efct0b",
+   "note": "Switch exit shape; full ninja byte-identical.",
+   "evidence": [
+    "efct0b"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "boss_demo@0x1938B0",
+   "function": "boss_demo",
+   "address": "0x1938B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "body",
+   "note": "Switch exit shape; full ninja byte-identical.",
+   "evidence": [
+    "body"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

@@ -697,3 +697,11 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | tk_eff_mv1_00331ED0 | 0x331ED0 | matched | Switch break shape; full ninja byte-identical. |
 | dm02_move_009 | 0x1647D0 | matched | Switch break shape; full ninja byte-identical. |
 | kbdExecServer | 0x3070F0 | matched | Nested conditions reproduce original branches; full ninja byte-identical. |
+| pl29_win_type1 | 0x24B4F0 | matched | Switch exit shape; full ninja byte-identical. |
+| pl02_sp41 | 0x1CA8D0 | matched | Switch exit shape; full ninja byte-identical. |
+| pl25_sp31 | 0x241A90 | matched | Switch exit shape; full ninja byte-identical. |
+| dm09_02_0001 | 0x16F880 | matched | Switch exit shape; full ninja byte-identical. |
+| dm09_02_0002 | 0x16FA90 | matched | Switch exit shape; full ninja byte-identical. |
+| exbs_set_move0e | 0x18E6E0 | matched | Switch exit shape; full ninja byte-identical. |
+| efct0b_mov2 | 0x17D500 | matched | Switch exit shape; full ninja byte-identical. |
+| boss_demo | 0x1938B0 | matched | Switch exit shape; full ninja byte-identical. |
