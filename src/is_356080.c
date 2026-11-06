@@ -107,7 +107,19 @@ s32 is_jisknj(s32 arg0) {
     return (arg0 & 0xFFFF) >= 0x3020;
 }
 
-INCLUDE_ASM("asm/nonmatchings/is_356080", is_jiskig);
+s32 is_kata(M2C_UNK, M2C_UNK);
+s32 is_jiskig(s32 arg0);
+s32 is_jiskig(s32 arg0) {
+    s32 temp_v1;
+
+    temp_v1 = arg0 & 0xFFFF;
+    if (temp_v1 >= 0x2120) {
+        if (temp_v1 < 0x3020) {
+            return (is_kata(arg0, 0) != 0) ^ 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/is_356080", meantosjis);
 
