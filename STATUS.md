@@ -727,3 +727,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pshl10_00_mov | 0x002A3090 | matched | Wide temporary preserves unsigned byte countdown. |
 | pshl22_03_mov | 0x002AE7F0 | matched | Wide temporary preserves unsigned byte countdown. |
 | pshl0d_00_mov | 0x002A0A80 | matched | Wide unsigned countdown and else branch preserve original scheduling. |
+| pl16_sp34 | 0x20FA10 | matched | Unsigned byte read and widened countdown temporary preserve target load and truncation. |

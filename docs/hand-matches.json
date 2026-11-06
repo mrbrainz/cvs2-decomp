@@ -14386,6 +14386,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl16_sp34@0x20FA10",
+   "function": "pl16_sp34",
+   "address": "0x20FA10",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl16.c",
+   "note": "Unsigned byte read and widened countdown temporary preserve target load and truncation.",
+   "evidence": [
+    "src/pl16.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "b62c2786",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
