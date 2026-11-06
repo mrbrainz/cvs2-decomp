@@ -6,6 +6,7 @@ extern void (*type00_jmp_tbl__52[])();
 void type00_move_0029D350();
 s32 Push_hitck();
 void pshl05_ers();
+s32 pshl_hit_stop_ck();
 
 void pshl05_move();
 s32 pshl05_set();
@@ -325,6 +326,7 @@ void type05_move_0029DF00(PLW *wk) {
 
 extern u8 type05_tama_t[];
 extern u8 type05_time_t[];
+void type05_mov_0029E050(PLW *wk);
 void type05_int_0029DF20(PLW *wk);
 void type05_int_0029DF20(PLW *wk) {
     PLW *temp_s0;
@@ -362,7 +364,56 @@ void type05_int_0029DF20(PLW *wk) {
     type05_mov_0029E050(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl05", type05_mov_0029E050);
+void type05_mov_0029E050(PLW *wk) {
+    PLW *temp_s1;
+    s16 temp_a0;
+    s8 temp_v1;
+    s32 temp_v1_2;
+
+    temp_s1 = wk->owner;
+    type05_pos_set_0029E5B0(wk, temp_s1);
+    if (pshl_hit_stop_ck(wk) == 0) {
+        shell_char_move(wk);
+        if ((u8) temp_s1->unk_190[2] != 0) {
+            wk->unk_004 += 1;
+            wk->unk_000 = 2;
+            wk->unk_002 = 0;
+            return;
+        }
+        if (wk->unk_005 != 0) {
+            temp_v1 = wk->unk_006;
+            if (temp_v1 == 0) {
+                wk->unk_006 = temp_v1 + 1;
+                *(u8 *)&wk->unk_08F = 8;
+            } else {
+                temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
+                *(u8 *)&wk->unk_08F = temp_v1_2;
+                if ((u8)temp_v1_2 == 0) {
+                    wk->unk_000 = 1;
+                    wk->unk_005 = 0;
+                    wk->unk_006 = 0;
+                    pshl_tbl_set((s32) wk, (wk->unk_142 + 1) & 0xFF);
+                }
+            }
+            return;
+        }
+        {
+            if ((temp_s1->unk_004 != 1) || (temp_s1->unk_005 != 0) || (temp_s1->unk_006 != 8)) {
+                wk->unk_004 += 1;
+                wk->unk_000 = 2;
+                wk->unk_002 = 0;
+                return;
+            }
+            temp_a0 = wk->timer;
+            wk->timer = temp_a0 - 1;
+            if (temp_a0 == 0) {
+                wk->unk_004 += 1;
+                wk->unk_000 = 2;
+                wk->timer2 = 1;
+            }
+        }
+    }
+}
 
 extern void (*pshl05_die_tbl__211[2])();
 void pshl05_die();

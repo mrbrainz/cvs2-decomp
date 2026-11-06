@@ -33,7 +33,27 @@ s32 pls29_set(PLW *arg0, s32 arg1, s32 arg2) {
     return (s32) temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls29", ef_delshl29_set);
+s32 ef_delshl29_set(PLW *arg0) {
+    PLW *temp_s0;
+    void *temp_v0;
+
+    temp_s0 = arg0->owner;
+    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = (void (*)())pls29_move;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = 7;
+        M2C_FIELD(temp_v0, PLW **, 0x18) = temp_s0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) temp_s0->unk_001;
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) temp_s0->unk_548;
+        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        *(V3f *)((u8 *)temp_v0 + 0x3C) = *(V3f *)((u8 *)arg0 + 0x3C);
+        M2C_FIELD(temp_v0, s8 *, 0xA4) = (s8) arg0->dir;
+        M2C_FIELD(temp_v0, s8 *, 0x24) = 2;
+        M2C_FIELD(temp_v0, s8 *, 0x8B) = (s8) (temp_s0->unk_08B - 1);
+    }
+    return (s32) temp_v0;
+}
 
 extern void (*pls29_jmp_tbl__50[])();
 void pls29_move(void *arg0) {

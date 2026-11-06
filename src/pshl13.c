@@ -114,7 +114,58 @@ void pshl13_01_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl13", pshl13_01_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl13", pshl13_01_mov);
+void pshl13_01_mov(PLW *wk) {
+    PLW *temp_s1;
+    s16 temp_a0;
+    s16 temp_v1;
+    s8 temp_v1_2;
+    s32 temp_v1_3;
+
+    temp_s1 = wk->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        temp_v1 = wk->timer2;
+        if (temp_v1 != 0) {
+            wk->timer2 = temp_v1 - 1;
+            wk->unk_048 += 0.1f * temp_s1->unk_048;
+            wk->unk_04C += 0.1f * temp_s1->unk_04C;
+        }
+        if (wk->unk_005 != 0) {
+            temp_v1_2 = wk->unk_006;
+            if (temp_v1_2 == 0) {
+                wk->unk_006 = temp_v1_2 + 1;
+                *(u8 *)&wk->unk_08F = 2;
+                shell_char_move(wk);
+            } else {
+                temp_v1_3 = *(volatile u8 *)&wk->unk_08F - 1;
+                *(u8 *)&wk->unk_08F = temp_v1_3;
+                if ((u8)temp_v1_3 == 0) {
+                    wk->unk_000 = 1;
+                    wk->unk_004 = 1;
+                    wk->unk_005 = 0;
+                    wk->unk_006 = 0;
+                    wk->step = 0;
+                    pshl_tbl_set((s32) wk, (wk->unk_142 + wk->unk_020) & 0xFF);
+                }
+            }
+            return;
+        }
+        wk->pos_fx_x += wk->vel_x;
+        temp_a0 = wk->timer;
+        wk->timer = temp_a0 - 1;
+        if (temp_a0 <= 0) {
+            wk->unk_004 += 1;
+            wk->unk_153 = 0;
+            return;
+        }
+        if (screen_lr_ck(wk) == 0) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+            wk->unk_153 = 0;
+            return;
+        }
+        shell_char_move(wk);
+    }
+}
 
 extern void (*pshl13_die_tbl__127[2])();
 void pshl13_01_die();
