@@ -136,7 +136,26 @@ s32 shot_ok_ck(void) {
     return var_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/op_1A4C40", shot_ok_ck_no_snd);
+s32 shot_ok_ck_no_snd(void);
+s32 shot_ok_ck_no_snd(void) {
+    s32 var_s0;
+    s32 var_v0;
+
+    var_s0 = 0;
+    if (Sys->unk_000[0x2D] & 1) {
+        if (joy_ok_ck_each(0) != 0) {
+            var_s0 = 1;
+        }
+    }
+    var_v0 = var_s0;
+    if (Sys->unk_000[0x2D] & 2) {
+        if (joy_ok_ck_each(1) != 0) {
+            var_s0 = 1;
+        }
+        var_v0 = var_s0;
+    }
+    return var_v0;
+}
 
 s32 joy_cancel_ck_each(M2C_UNK);
 void cs_snd_can();
