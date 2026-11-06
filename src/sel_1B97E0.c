@@ -136,9 +136,60 @@ void sel_item04_set(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/sel_1B97E0", sel_item14_set);
+extern u8 sel_item14_data[];
+void sel_item14_set(void);
+void sel_item14_set(void) {
+    s32 var_s0;
+    u8 *var_s1;
+    u8 temp_a0;
+    void *temp_v0;
 
-INCLUDE_ASM("asm/nonmatchings/sel_1B97E0", sel_item05_set);
+    var_s1 = sel_item14_data;
+    for (var_s0 = 0; var_s0 < 4;) {
+        temp_v0 = (void *) (Pull_work(0, 5, 1));
+        if (temp_v0 == 0) {
+            return;
+        }
+        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)sel_item04;
+        var_s0 += 1;
+        M2C_FIELD(temp_v0, u8 *, 0x22) = (u8) M2C_FIELD(var_s1, u8 *, 0);
+        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) (s8) M2C_FIELD(temp_v0, u8 *, 0x22);
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        M2C_FIELD(temp_v0, u8 *, 0x20) = (u8) M2C_FIELD(var_s1, u8 *, 1);
+        M2C_FIELD(temp_v0, u8 *, 0x21) = (u8) M2C_FIELD(var_s1, u8 *, 2);
+        temp_a0 = M2C_FIELD(var_s1, u8 *, 3);
+        var_s1 += 4;
+        M2C_FIELD(temp_v0, u8 *, 1) = temp_a0;
+    }
+}
+
+extern u8 sel_item05_data[];
+extern u8 sel_item05[];
+void sel_item05_set(void);
+void sel_item05_set(void) {
+    s32 var_s0;
+    u8 *var_s1;
+    u8 temp_a0;
+    void *temp_v0;
+
+    var_s1 = sel_item05_data;
+    for (var_s0 = 0; var_s0 < 3;) {
+        temp_v0 = (void *) (Pull_work(0, 5, 1));
+        if (temp_v0 == 0) {
+            return;
+        }
+        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)sel_item05;
+        var_s0 += 1;
+        M2C_FIELD(temp_v0, u8 *, 0x22) = (u8) M2C_FIELD(var_s1, u8 *, 0);
+        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) (s8) M2C_FIELD(temp_v0, u8 *, 0x22);
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        M2C_FIELD(temp_v0, u8 *, 0x20) = (u8) M2C_FIELD(var_s1, u8 *, 1);
+        M2C_FIELD(temp_v0, u8 *, 0x21) = (u8) M2C_FIELD(var_s1, u8 *, 2);
+        temp_a0 = M2C_FIELD(var_s1, u8 *, 3);
+        var_s1 += 4;
+        M2C_FIELD(temp_v0, u8 *, 1) = temp_a0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/sel_1B97E0", sel_item00);
 
