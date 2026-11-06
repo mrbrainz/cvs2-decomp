@@ -748,3 +748,7 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | nwSetEff_AutoFight | 0x0032E470 | matched | Callback pointer casts reproduce effect setup call scheduling. |
 | message_move | 0x0032DE20 | matched | Callback casts and switch breaks reproduce call scheduling and shared return. |
 | char_move | 0x001A2C90 | matched | Retained draft matches with unprototyped char_set3 declaration supporting existing call forms. |
+| CS_PauseMove05 | 0x002DD4A0 | matched | Switch dispatch with shared transition matches branch and call scheduling. |
+| CS_PauseMove06 | 0x002DD5D0 | matched | Switch dispatch with shared transition matches branch and call scheduling. |
+| CS_PauseMove10 | 0x002DEBA0 | matched | Switch dispatch with shared transition matches branch and call scheduling. |
+| CS_PauseMove11 | 0x002DECD0 | matched | Switch dispatch with shared transition matches branch and call scheduling. |
