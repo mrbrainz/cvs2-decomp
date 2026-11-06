@@ -192,4 +192,22 @@ void dm20_work_mov01(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_work_mov);
 
-INCLUDE_ASM("asm/nonmatchings/dm20_1701B0", dm20_calc_point3);
+void dm20_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+void dm20_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+    struct vec3 { f32 x,y,z; } pos;
+    f32 temp_f1;
+    f32 temp_f2;
+    f32 temp_f3;
+    f32 temp_f3_2;
+    f32 temp_f3_3;
+
+    temp_f2 = (f32) arg3;
+    temp_f3 = M2C_FIELD(arg1, f32 *, 0);
+    temp_f1 = (f32) arg4;
+    pos.x = temp_f3 + (temp_f1 * ((M2C_FIELD(arg2, f32 *, 0) - temp_f3) / temp_f2));
+    temp_f3_2 = M2C_FIELD(arg1, f32 *, 4);
+    pos.y = temp_f3_2 + (temp_f1 * ((M2C_FIELD(arg2, f32 *, 4) - temp_f3_2) / temp_f2));
+    temp_f3_3 = M2C_FIELD(arg1, f32 *, 8);
+    pos.z = temp_f3_3 + (temp_f1 * ((M2C_FIELD(arg2, f32 *, 8) - temp_f3_3) / temp_f2));
+    *(struct vec3 *)arg0 = pos;
+}

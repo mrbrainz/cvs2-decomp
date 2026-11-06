@@ -43,7 +43,25 @@ void pls0a_move(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls0a", type00_move_00277450);
+extern void (*pls0a_jmp_tbl__53[])();
+void type00_move_00277450(PLW *wk);
+void type00_move_00277450(PLW *wk) {
+    struct { s8 p[0x4c]; s64 v; } *fa_wk_4C;
+    struct { s8 p[0x60]; s64 v; } *fa_wk_60;
+    struct { s8 p[0x68]; s64 v; } *fa_wk_68;
+    PLW *temp_a1;
+
+    fa_wk_68 = (void *)wk;
+    fa_wk_60 = (void *)wk;
+    fa_wk_4C = (void *)wk;
+    temp_a1 = wk->owner;
+    wk->unk_024 = temp_a1->unk_024;
+    wk->unk_08B = temp_a1->unk_08B - 1;
+    wk->disp_flags = temp_a1->disp_flags;
+    { struct vec4 { f32 x,y,z,w; }; *(struct vec4 *)((u8 *)wk + 0x60) = *(struct vec4 *)((u8 *)temp_a1 + 0x60); }
+    { struct vec3 { f32 x,y,z; }; *(struct vec3 *)((u8 *)wk + 0x48) = *(struct vec3 *)((u8 *)temp_a1 + 0x48); }
+    pls0a_jmp_tbl__53[wk->unk_004](wk, temp_a1);
+}
 
 void type00_mov_00277560();
 void type00_int_002774D0(PLW *wk) {

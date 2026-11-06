@@ -15686,6 +15686,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "type05_move_002868B0@0x002868B0",
+   "function": "type05_move_002868B0",
+   "address": "0x002868B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls22.c",
+   "note": "Aggregate float copies and corrected dispatch arguments.",
+   "evidence": [
+    "src/pls22.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type00_move_00277450@0x00277450",
+   "function": "type00_move_00277450",
+   "address": "0x00277450",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls0a.c",
+   "note": "Aggregate float copies and corrected dispatch arguments.",
+   "evidence": [
+    "src/pls0a.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm20_calc_point3@0x00170EE0",
+   "function": "dm20_calc_point3",
+   "address": "0x00170EE0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm20_1701B0.c",
+   "note": "Corrected interpolation argument and aggregate float local.",
+   "evidence": [
+    "src/dm20_1701B0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

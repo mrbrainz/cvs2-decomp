@@ -792,3 +792,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | type08_move_0028CA70 | 0x0028CA70 | matched | Aggregate float copies and corrected call arguments. |
 | type0a_move_0028CCE0 | 0x0028CCE0 | matched | Aggregate float copies and corrected call arguments. |
 | type04_move_00286730 | 0x00286730 | matched | Aggregate float copies and corrected call arguments. |
+| type05_move_002868B0 | 0x002868B0 | matched | Aggregate float copies and corrected dispatch arguments. |
+| type00_move_00277450 | 0x00277450 | matched | Aggregate float copies and corrected dispatch arguments. |
+| dm20_calc_point3 | 0x00170EE0 | matched | Corrected interpolation argument and aggregate float local. |
