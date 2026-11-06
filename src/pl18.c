@@ -1029,7 +1029,27 @@ void pl18_sp65(PLW *wk) {
     catch_hosei0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl18", pl18_sp66_em);
+void pl18_sp66_em(PLW *wk);
+void pl18_sp66_em(PLW *wk) {
+    PLW *temp_s1;
+    u8 temp_a0;
+    u8 *p;
+
+    temp_s1 = wk->opp;
+    p = (u8 *)((u8 *)wk + 0x3C0) + 9;
+    temp_a0 = wk->unk_3C9;
+    switch (temp_a0) {                              /* irregular */
+    case 0:
+        pl_jump_sub(temp_s1);
+        if (land_pos_ck((s32) temp_s1) == 1) {
+            *p += 1;
+            catch_out(wk, wk->unk_142 + 0x2B);
+        }
+        break;
+    case 1:
+        break;
+    }
+}
 
 void pl18_sp66();
 void pl18_sp66(PLW *wk) {
