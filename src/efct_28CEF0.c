@@ -148,9 +148,37 @@ void efct_int_0028D260(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct_28CEF0", free_mov_0028D320);
+void free_mov_0028D320(void *arg0);
+void free_mov_0028D320(void *arg0) {
+    void *temp_s0;
 
-INCLUDE_ASM("asm/nonmatchings/efct_28CEF0", efct_mov_0028D3B0);
+    temp_s0 = M2C_FIELD(arg0, void **, 0x18);
+    if (M2C_FIELD(arg0, s8 *, 1) != M2C_FIELD(temp_s0, s8 *, 1)) {
+        Push_work();
+        return;
+    }
+    free_char_set_0028DC00((PLW *)arg0);
+    M2C_FIELD(arg0, s8 *, 0xA4) = (s8) M2C_FIELD(temp_s0, s8 *, 0xA4);
+    { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)arg0 + 0x3C) = *(struct vec3 *)((char *)temp_s0 + 0x3C); }
+    M2C_FIELD(arg0, s8 *, 0x24) = (s8) M2C_FIELD(temp_s0, s8 *, 0x24);
+    M2C_FIELD(arg0, s8 *, 0x8B) = (s8) (M2C_FIELD(temp_s0, s8 *, 0x8B) - 1);
+}
+
+void efct_mov_0028D3B0(void *arg0);
+void efct_mov_0028D3B0(void *arg0) {
+    void *temp_s0;
+
+    temp_s0 = M2C_FIELD(arg0, void **, 0x18);
+    if (M2C_FIELD(arg0, s8 *, 1) != M2C_FIELD(temp_s0, s8 *, 1)) {
+        Push_work();
+        return;
+    }
+    efct_char_set_0028DC80((PLW *)arg0);
+    M2C_FIELD(arg0, s8 *, 0xA4) = (s8) M2C_FIELD(temp_s0, s8 *, 0xA4);
+    { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)arg0 + 0x3C) = *(struct vec3 *)((char *)temp_s0 + 0x3C); }
+    M2C_FIELD(arg0, s8 *, 0x24) = (s8) M2C_FIELD(temp_s0, s8 *, 0x24);
+    M2C_FIELD(arg0, s8 *, 0x8B) = (s8) (M2C_FIELD(temp_s0, s8 *, 0x8B) + 1);
+}
 
 extern void (*pls2a_jmp_tbl__96[])();
 void pls2a_move(PLW *wk) {
