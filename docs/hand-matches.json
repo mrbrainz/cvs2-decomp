@@ -12566,6 +12566,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "em29_special_ck@0x24CA10",
+   "function": "em29_special_ck",
+   "address": "0x24CA10",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl29.c",
+   "note": "Corrected case mapping, migrated switch table; ninja byte-identical.",
+   "evidence": [
+    "src/pl29.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "em2b_special_ck@0x254350",
+   "function": "em2b_special_ck",
+   "address": "0x254350",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl2b.c",
+   "note": "Corrected case mapping, migrated switch table; ninja byte-identical.",
+   "evidence": [
+    "src/pl2b.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

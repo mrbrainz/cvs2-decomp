@@ -636,3 +636,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | em0a_special_ck | 0x1E32F0 | matched | Character special check with migrated switch table; ninja byte-identical. |
 | em16_special_ck | 0x20F050 | matched | Corrected switch cases and migrated table; ninja byte-identical. |
 | em25_special_ck | 0x2415C0 | matched | Character special check with migrated switch table; ninja byte-identical. |
+| em29_special_ck | 0x24CA10 | matched | Corrected case mapping, migrated switch table; ninja byte-identical. |
+| em2b_special_ck | 0x254350 | matched | Corrected case mapping, migrated switch table; ninja byte-identical. |
