@@ -16006,6 +16006,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "com_reppuu@0x0020EE10",
+   "function": "com_reppuu",
+   "address": "0x0020EE10",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl16.c",
+   "note": "Correct command arguments and shared return layout.",
+   "evidence": [
+    "src/pl16.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "cmd_reppu_ck_0024C5F0@0x0024C5F0",
+   "function": "cmd_reppu_ck_0024C5F0",
+   "address": "0x0024C5F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl29.c",
+   "note": "Correct command arguments and shared return layout.",
+   "evidence": [
+    "src/pl29.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
