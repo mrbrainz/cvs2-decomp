@@ -857,7 +857,25 @@ block_9:
     pl_char_set(wk, 2, wk->unk_142 + 6);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp11);
+void pl29_sp11(PLW *wk);
+void pl29_sp11(PLW *wk) {
+    s8 temp_a0;
+
+    pl_char_move(wk);
+    temp_a0 = wk->frm_02;
+    if (temp_a0 != 0) {
+        if (wk->dir == 0) {
+            wk->pos_x -= temp_a0;
+        } else {
+            wk->pos_x += temp_a0;
+        }
+        wk->frm_02 = 0;
+    }
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->unk_157 = 1;
+    }
+}
 
 void pl29_sp12();
 void pl29_sp12(PLW *wk) {
