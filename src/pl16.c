@@ -1047,7 +1047,22 @@ void pl16_sp33(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp34);
+void pl16_sp34(PLW *wk);
+void pl16_sp34(PLW *wk) {
+    s32 temp_v1;
+
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        temp_v1 = ((u8 *) wk->unk_3C5)[0] - 1;
+        wk->unk_3C5[0] = temp_v1;
+        if ((temp_v1 & 0xFF) <= 0) {
+            wk->step += 1;
+            wk->unk_3C0[0] = 1;
+            pl_char_set(wk, 2, wk->unk_142 + 0x2C);
+        }
+    }
+}
 
 extern void (*pl16_sp4_tbl__636[])();
 void pl16_sp4();
