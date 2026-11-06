@@ -15386,6 +15386,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "CS_InitLoad@0x0013C410",
+   "function": "CS_InitLoad",
+   "address": "0x0013C410",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/cs_13B5A0.c",
+   "note": "Pointer-based work-memory offsets.",
+   "evidence": [
+    "src/cs_13B5A0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "load_selface_set@0x00142600",
+   "function": "load_selface_set",
+   "address": "0x00142600",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/load_140750.c",
+   "note": "Pointer-based work-memory offset.",
+   "evidence": [
+    "src/load_140750.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

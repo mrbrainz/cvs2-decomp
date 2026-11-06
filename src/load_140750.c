@@ -183,7 +183,13 @@ void load_modface_set(s32 arg0, s32 arg1) {
     Meltw((s32)temp_v1 + temp_v1[arg1], arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", load_selface_set);
+void load_selface_set(s32 arg0, s32 arg1);
+void load_selface_set(s32 arg0, s32 arg1) {
+    s32 temp_v1;
+
+    temp_v1 = (s32)((u8 *)RAM_FREE_WORK_START + 0x2E9000);
+    Meltw(temp_v1 + *(s32 *)(temp_v1 + (arg1 * 4)), arg0);
+}
 
 M2C_UNK end_face_reload();
 M2C_UNK mod_face_reload(M2C_UNK);

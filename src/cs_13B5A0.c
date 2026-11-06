@@ -284,4 +284,24 @@ void AdjustScreen(void) {
     CS_Adjust_Y = CS_Option_Work.v_f32[5];
 }
 
-INCLUDE_ASM("asm/nonmatchings/cs_13B5A0", CS_InitLoad);
+M2C_UNK LoadBin(M2C_UNK, s32, M2C_UNK);
+s32 flCreateTextureFromTIM2_2(s32, M2C_UNK);
+M2C_UNK nfStartUp();
+M2C_UNK poladrs_change(s32, s32);
+extern s32 RAM_KEEP_WORK_START;
+extern s32 SysFont;
+void CS_InitLoad(void);
+void CS_InitLoad(void) {
+    LoadBin(0, RAM_KEEP_WORK_START, 1);
+    SysFont = flCreateTextureFromTIM2_2(RAM_KEEP_WORK_START, 4);
+    LoadBin(0xF1, (s32)((u8 *)RAM_KEEP_WORK_START + 0x10500), 1);
+    LoadBin(0xF2, (s32)((u8 *)RAM_KEEP_WORK_START + 0x41440), 1);
+    poladrs_change((s32)((u8 *)RAM_KEEP_WORK_START + 0x41440), (s32)((u8 *)RAM_KEEP_WORK_START + 0x10500));
+    LoadBin(0x10E, (s32)((u8 *)RAM_KEEP_WORK_START + 0x43F80), 1);
+    LoadBin(0x10D, (s32)((u8 *)RAM_KEEP_WORK_START + 0x484C0), 1);
+    poladrs_change((s32)((u8 *)RAM_KEEP_WORK_START + 0x484C0), (s32)((u8 *)RAM_KEEP_WORK_START + 0x43F80));
+    LoadBin(0xF8, (s32)((u8 *)RAM_KEEP_WORK_START + 0x54DC0), 1);
+    LoadBin(0xF7, (s32)((u8 *)RAM_KEEP_WORK_START + 0x56300), 1);
+    poladrs_change((s32)((u8 *)RAM_KEEP_WORK_START + 0x56300), (s32)((u8 *)RAM_KEEP_WORK_START + 0x54DC0));
+    nfStartUp();
+}
