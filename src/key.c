@@ -78,7 +78,7 @@ void key_r_cursor(void);
 void key_l_cursor();
 M2C_UNK cmd_backspace();
 void cmd_mode_chg(void);
-M2C_UNK cmd_next_bun();
+void cmd_next_bun(void);
 void cmd_komoji(void);
 void cmd_zenkaku(void);
 void skb_shot_ck(void);
@@ -565,11 +565,24 @@ void cmd_muhenkan(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", cmd_next_bun);
-
 s32 kata_kouho_set(void);
 M2C_UNK apiask_25_FirstKakutei(s32, u8 *, u8 *, u8 *, s16 *);
 s32 apiask_35_PrevBunsetu(u8 *, u8 *);
+s32 apiask_36_NextBunsetu(u8 *, u8 *);
+extern u8 line[];
+extern u8 zenpo[];
+void cmd_next_bun(void) {
+    s16 sp1E;
+
+    if ((M2C_FIELD(kb, u8 *, 0x4C) != 0) && (*kouzoku != 0)) {
+        apiask_25_FirstKakutei(M2C_FIELD(kb, s32 *, 0x58), (void *)line, kouho, kouzoku, &sp1E);
+        apiask_35_PrevBunsetu(kouho, kouzoku);
+        M2C_FIELD(kb, s32 *, 0x5C) = apiask_36_NextBunsetu(kouho, kouzoku);
+        kata_kouho_set();
+        strcat((void *)zenpo, (void *)line);
+    }
+}
+
 extern u8 line[];
 extern u8 zenpo[];
 void cmd_prev_bun(void) {
