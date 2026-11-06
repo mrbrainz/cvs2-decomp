@@ -714,3 +714,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl29_sp85 | 0x24EDE0 | matched | Correct byte offset, table widths and bounded small-data declaration; full ninja byte-identical. |
 | type0_win_001DA560 | 0x001DA560 | matched | Preserve intermediate byte-offset base for work field. |
 | type4_win | 0x001DA720 | matched | Preserve intermediate byte-offset base for work field. |
+| pl04_sp55 | 0x001CF800 | matched | Preserve intermediate byte-offset base for work field. |
+| pl08_sp41 | 0x001DC9F0 | matched | Preserve intermediate byte-offset base for work field. |
+| nage_sinku | 0x00210490 | matched | Preserve intermediate byte-offset base for work field. |

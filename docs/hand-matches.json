@@ -14126,6 +14126,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl04_sp55@0x001CF800",
+   "function": "pl04_sp55",
+   "address": "0x001CF800",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl04.c",
+   "note": "Preserve intermediate byte-offset base for work field.",
+   "evidence": [
+    "src/pl04.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "0b87b8f7",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl08_sp41@0x001DC9F0",
+   "function": "pl08_sp41",
+   "address": "0x001DC9F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl08.c",
+   "note": "Preserve intermediate byte-offset base for work field.",
+   "evidence": [
+    "src/pl08.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "0b87b8f7",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "nage_sinku@0x00210490",
+   "function": "nage_sinku",
+   "address": "0x00210490",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl16.c",
+   "note": "Preserve intermediate byte-offset base for work field.",
+   "evidence": [
+    "src/pl16.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "0b87b8f7",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
