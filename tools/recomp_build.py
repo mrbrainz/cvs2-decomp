@@ -10,6 +10,7 @@ import re
 import shlex
 import subprocess
 from recomp_closure import inventory
+from recomp_resume_patch import patch as patch_resume_labels
 
 # main in config/symbol_addrs.txt; guest entry included alongside the closure.
 MAIN_ENTRY = 0x1450E0
@@ -63,6 +64,7 @@ def main():
     forwarders = []
     if args.generated:
         generated = args.generated.resolve()
+        patch_resume_labels(generated, root/'port/build/recomp/switch_resume_labels.json')  # P35, idempotent
         files, seen, boundaries = inventory(generated)
         # Runtime auto-stubs are excluded: unresolved dispatch is observable, never silently stubbed.
         for a in sorted(seen | {MAIN_ENTRY}):
