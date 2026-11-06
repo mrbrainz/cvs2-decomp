@@ -777,3 +777,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | load_tex_dm05 | 0x00141C90 | matched | Pointer-based offsets for texture and model work. |
 | load_tex_dm07 | 0x00141E60 | matched | Pointer-based offsets for texture and model work. |
 | load_tex_dm18 | 0x00141ED0 | matched | Pointer-based offsets for texture and model work. |
+| CS_InitLoad | 0x0013C410 | matched | Pointer-based work-memory offsets. |
+| load_selface_set | 0x00142600 | matched | Pointer-based work-memory offset. |
