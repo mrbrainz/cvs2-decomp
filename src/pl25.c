@@ -515,7 +515,40 @@ s32 cmd_gc25_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl25", em25_special_ck);
+s32 em_super_ck();
+s32 em_super3_ck();
+s32 em25_special_ck(PLW *wk);
+s32 em25_special_ck(PLW *wk) {
+    u16 temp_v0;
+
+    temp_v0 = (u16) wk->unk_200;
+    switch (temp_v0) {
+    case 8:
+        wk->unk_1AF = 0;
+    case 4:
+        wk->timer = 0;
+    case 3:
+        return 1;
+    case 0:
+    case 1:
+    case 2:
+        if (wk->unk_1D6 != 0) {
+            break;
+        }
+        return 1;
+    case 5:
+    case 9:
+        if (wk->unk_1D6 != 0) {
+            break;
+        }
+        return em_super_ck();
+    case 6:
+        return em_super_ck();
+    case 7:
+        return em_super3_ck();
+    }
+    return 0;
+}
 
 void em25_special(PLW *wk) {
     pl25_special(wk);

@@ -739,7 +739,43 @@ s32 cmd_provoke(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", em0a_special_ck);
+int em0a_special_ck(PLW *wk);
+int em0a_special_ck(PLW *wk) {
+    u16 temp_v0;
+
+    temp_v0 = (u16) wk->unk_200;
+    switch (temp_v0) {
+    case 2:
+        wk->unk_1AF = 0;
+        /* fallthrough */
+    case 0:
+    case 1:
+    case 3:
+    case 4:
+    case 5:
+    case 7:
+    case 8:
+    case 9:
+    case 13:
+        if (wk->unk_157 == 0) {
+            return 1;
+        }
+        break;
+    case 6:
+        if (wk->unk_157 == 0) {
+            return em_super_ck();
+        }
+        break;
+    case 14:
+        if (wk->unk_157 == 0) {
+            return em_super3_ck();
+        }
+        break;
+    default:
+        break;
+    }
+    return 0;
+}
 
 void em0a_special(PLW *wk) {
     pl0a_special(wk);

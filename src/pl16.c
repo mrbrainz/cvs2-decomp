@@ -711,7 +711,35 @@ s32 com_provoke_0020EFE0(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", em16_special_ck);
+extern s32 em_super_ck();
+extern s32 em_super3_ck();
+s32 em16_special_ck(PLW *wk);
+s32 em16_special_ck(PLW *wk) {
+    switch ((u16) wk->unk_200) {
+    case 1:
+    case 6:
+        wk->unk_1AF = 0;
+        /* fallthrough */
+    case 4:
+        return 1;
+    case 0:
+        if (wk->unk_1D6 == 0) {
+            return 1;
+        }
+        break;
+    case 2:
+        if (wk->unk_157 != 0 && wk->unk_1D6 == 0) {
+            return 1;
+        }
+        break;
+    case 3:
+        return em_super_ck();
+    case 7:
+    case 8:
+        return em_super3_ck();
+    }
+    return 0;
+}
 
 void em16_special(PLW *wk) {
     pl16_special(wk);

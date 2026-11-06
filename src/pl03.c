@@ -440,7 +440,39 @@ void pl03_special_ck(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl03", em03_special_ck);
+s32 em03_special_ck(PLW *wk);
+s32 em03_special_ck(PLW *wk) {
+    u16 temp_v0;
+
+    temp_v0 = (u16) wk->unk_200;
+    switch (temp_v0) {
+    case 2:
+    case 3:
+        if (wk->unk_157 == 0) {
+            return em_super_ck();
+        }
+        break;
+    case 4:
+        wk->unk_1AF = 0;
+        /* fallthrough */
+    case 0:
+        if (wk->unk_157 == 0) {
+            return 1;
+        }
+        break;
+    case 1:
+        if ((wk->unk_157 == 0) && (wk->unk_1D6 == 0)) {
+            return 1;
+        }
+        break;
+    case 5:
+        if ((wk->unk_157 == 0) && (wk->unk_1D6 == 0)) {
+            return em_super3_ck();
+        }
+        break;
+    }
+    return 0;
+}
 
 s32 cmd_gc_check();
 M2C_UNK pl_gc_set(s32);
