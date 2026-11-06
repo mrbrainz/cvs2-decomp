@@ -13766,6 +13766,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "kbdExecServer@0x3070F0",
+   "function": "kbdExecServer",
+   "address": "0x3070F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "tk_306FE0",
+   "note": "Nested conditions reproduce original branches; full ninja byte-identical.",
+   "evidence": [
+    "tk_306FE0"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

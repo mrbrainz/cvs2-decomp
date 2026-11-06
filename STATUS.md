@@ -696,3 +696,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | tk_mask_mv_00 | 0x330B90 | matched | Switch break shape; full ninja byte-identical. |
 | tk_eff_mv1_00331ED0 | 0x331ED0 | matched | Switch break shape; full ninja byte-identical. |
 | dm02_move_009 | 0x1647D0 | matched | Switch break shape; full ninja byte-identical. |
+| kbdExecServer | 0x3070F0 | matched | Nested conditions reproduce original branches; full ninja byte-identical. |
