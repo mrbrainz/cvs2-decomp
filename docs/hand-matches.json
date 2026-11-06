@@ -14606,6 +14606,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "ty01_app03_001E1ED0@0x1E1ED0",
+   "function": "ty01_app03_001E1ED0",
+   "address": "0x1E1ED0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl0a.c",
+   "note": "Signed halfword table indexing reproduces the target coordinate loads.",
+   "evidence": [
+    "src/pl0a.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "d288be76",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

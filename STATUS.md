@@ -738,3 +738,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | is_jiskig | 0x3567D0 | matched | Restored the zero second argument visible at the is_kata call site. |
 | nfReload | 0x19A980 | matched | Unsigned compound byte update reproduces the target flag load. |
 | CpSnd_st_pan_Req | 0x2BD660 | matched | Restored incoming argument passthrough and the zero fourth argument visible at the sound call. |
+| ty01_app03_001E1ED0 | 0x1E1ED0 | matched | Signed halfword table indexing reproduces the target coordinate loads. |
