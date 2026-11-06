@@ -15906,6 +15906,106 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "cmd_ashura_bf_ck_0025DAA0@0x0025DAA0",
+   "function": "cmd_ashura_bf_ck_0025DAA0",
+   "address": "0x0025DAA0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl2e.c",
+   "note": "Correct command arguments, signed direction and branch layout.",
+   "evidence": [
+    "src/pl2e.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "com_ashura1_n@0x001F7F30",
+   "function": "com_ashura1_n",
+   "address": "0x001F7F30",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl0f.c",
+   "note": "Correct command arguments, signed direction and branch layout.",
+   "evidence": [
+    "src/pl0f.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "cmd_ashura_bf_ck_0025A0C0@0x0025A0C0",
+   "function": "cmd_ashura_bf_ck_0025A0C0",
+   "address": "0x0025A0C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl2d.c",
+   "note": "Correct command arguments, signed direction and branch layout.",
+   "evidence": [
+    "src/pl2d.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "com_ashura1@0x001F7E70",
+   "function": "com_ashura1",
+   "address": "0x001F7E70",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl0f.c",
+   "note": "Correct command arguments, signed direction and branch layout.",
+   "evidence": [
+    "src/pl0f.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "cmd_ashura_b_ck_0025A000@0x0025A000",
+   "function": "cmd_ashura_b_ck_0025A000",
+   "address": "0x0025A000",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl2d.c",
+   "note": "Correct command arguments, signed direction and branch layout.",
+   "evidence": [
+    "src/pl2d.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

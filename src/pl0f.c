@@ -368,8 +368,8 @@ void pl0f_jatck_set(PLW *wk) {
 s32 cmd_gc0f_ck();
 s32 com_ashura0(s32 arg0);
 s32 com_ashura0_n(s32 arg0);
-s32 com_ashura1(s32);
-s32 com_ashura1_n(s32);
+s32 com_ashura1(s32 arg0);
+s32 com_ashura1_n(s32 arg0);
 s32 com_ex_hadou(s32 arg0);
 s32 com_fire_hadou(s32 arg0);
 s32 com_hadou(s32 arg0);
@@ -545,9 +545,53 @@ block_pass:
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", com_ashura1);
+s32 com_ashura1(s32 arg0) {
+    s32 temp_s1;
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", com_ashura1_n);
+    temp_s1 = arg0 + 0x348;
+    if (cmd_421p_check(arg0, temp_s1) == 1) {
+        if (cmd_PP_check(arg0) == 1) goto block_pass;
+        return 0;
+block_pass:
+        if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 0xC;
+            ((PLW *)arg0)->dir = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x22) = (s8) ((s8) ((PLW *)arg0)->dir ^ 1);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+            pl_sp_punch(arg0, temp_s1);
+            M2C_FIELD(arg0, s8 *, 0x1F9) = 0;
+            M2C_FIELD(arg0, s8 *, 0x142) = 0;
+            return 1;
+        }
+
+    }
+    return 0;
+}
+
+s32 com_ashura1_n(s32 arg0) {
+    s32 temp_s1;
+
+    temp_s1 = arg0 + 0x350;
+    if (cmd_421k_check(arg0, temp_s1) == 1) {
+        if (cmd_KK_check(arg0) == 1) goto block_pass;
+        return 0;
+block_pass:
+        if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 0xC;
+            ((PLW *)arg0)->dir = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x22) = (s8) ((s8) ((PLW *)arg0)->dir ^ 1);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+            pl_sp_kick(arg0, temp_s1);
+            M2C_FIELD(arg0, s8 *, 0x1F9) = 1;
+            M2C_FIELD(arg0, s8 *, 0x142) = 0;
+            return 1;
+        }
+
+    }
+    return 0;
+}
 
 s32 com_fire_hadou(s32 arg0) {
     s32 uninit_v0;
