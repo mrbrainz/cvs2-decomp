@@ -680,3 +680,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | read010 | 0x00185BB0 | matched | em_read0 family; tucmp + full ninja byte-identical |
 | read03 | 0x001855C0 | matched | tucmp + full ninja byte-identical |
 | if_readc | 0x001881B0 | matched | tucmp + full ninja byte-identical |
+| em_move19 | 0x0018ADB0 | matched | tucmp + full ninja byte-identical |
+| walk_stop_check | 0x0018A710 | matched | tucmp + full ninja byte-identical |

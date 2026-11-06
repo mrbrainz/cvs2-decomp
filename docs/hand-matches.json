@@ -13446,6 +13446,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "em_move19@0x0018ADB0",
+   "function": "em_move19",
+   "address": "0x0018ADB0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "em_184520",
+   "note": "tucmp + full ninja byte-identical",
+   "evidence": [
+    "em_184520"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "walk_stop_check@0x0018A710",
+   "function": "walk_stop_check",
+   "address": "0x0018A710",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "em_184520",
+   "note": "tucmp + full ninja byte-identical",
+   "evidence": [
+    "em_184520"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

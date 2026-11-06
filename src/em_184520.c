@@ -2310,9 +2310,17 @@ void em_move1(PLW *wk) {
     em_move1_tbl__1790[(u8) wk->unk_493]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", walk_stop_check);
+s32 walk_stop_check(PLW *wk) {
+    s8 d = wk->dir;
+    if ((d == 0 && wk->unk_022 == 0 && (u8) wk->unk_1E0 == 1) ||
+        (d != 0 && wk->unk_022 == 0 && (u8) wk->unk_1E0 == 2) ||
+        (d == 0 && wk->unk_022 != 0 && (u8) wk->unk_1E0 == 2) ||
+        (d != 0 && wk->unk_022 != 0 && (u8) wk->unk_1E0 == 1)) {
+        return 1;
+    }
+    return 0;
+}
 
-s32 walk_stop_check(void *);
 void em_move10(PLW *wk);
 void em_move10(PLW *wk) {
     if (em_yoke_ck() != 0) {
@@ -2476,7 +2484,42 @@ void em_move18(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_move19);
+void em_move19(PLW *wk) {
+    s16 temp_v1;
+    s8 temp_a1;
+
+    if (em_yoke_ck() != 0) {
+        em_yoke_set(wk);
+        wk->lever_act = 0;
+        goto block_13;
+    }
+    if (wk->unk_006 == 0) {
+        em_move_exit(wk);
+        wk->lever_act = 0;
+        goto block_13;
+    }
+    temp_v1 = wk->unk_4AA;
+    if (temp_v1 <= 0) {
+        em_move_exit(wk);
+        wk->lever_act = 0;
+        goto block_13;
+    }
+    wk->unk_4AA = (s16) (temp_v1 - 1);
+    temp_a1 = wk->unk_022;
+    if (temp_a1 == 0) {
+        if ((u8) wk->unk_1DE[2] != 2) {
+            goto block_9;
+        }
+        goto block_12;
+    }
+block_9:
+    if ((temp_a1 == 1) && ((u8) wk->unk_1DE[2] == 1)) {
+block_12:
+        em_move_exit(wk, temp_a1);
+        wk->lever_act = 0;
+block_13:;
+    }
+}
 
 void em_move1a(PLW *wk);
 void em_move1a(PLW *wk) {
