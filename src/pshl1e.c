@@ -237,6 +237,7 @@ void type02_move_002ACAA0(PLW *wk) {
 }
 
 void type02_int_002ACAC0(PLW *wk);
+void type02_mov_002ACC00(PLW *wk);
 void type02_int_002ACAC0(PLW *wk) {
     PLW *temp_s0;
     PLW *temp_s1;
@@ -280,7 +281,61 @@ void type02_int_002ACAC0(PLW *wk) {
     type02_mov_002ACC00(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl1e", type02_mov_002ACC00);
+void type02_mov_002ACC00(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_v1;
+    s32 temp_v1_2;
+
+    temp_s0 = wk->link;
+    if (wk->unk_022 == 0) {
+        if (wk->hitstop == 0) {
+            if ((wk->unk_14E != 0) || (wk->unk_153 == -2)) {
+                goto block_5;
+            }
+        } else {
+block_5:
+            temp_s0->unk_08F = 4;
+            wk->unk_022 = 1;
+        }
+    }
+    if (pshl_hit_stop_ck(wk) == 0) {
+        if (temp_s0->unk_005 != 5) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+            wk->unk_000 = 2;
+            wk->hitstop = 0;
+            return;
+        }
+        *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
+        if ((s32)*(u8 *)&temp_s0->unk_08F <= 0) {
+            wk->pos_fx_x += temp_s0->vel_x;
+        }
+        if (wk->unk_005 != 0) {
+            temp_v1 = wk->unk_006;
+            if (temp_v1 == 0) {
+                wk->unk_006 = temp_v1 + 1;
+                *(u8 *)&wk->unk_08F = 2;
+                shell_char_move(wk);
+                wk->hitstop = 0;
+                wk->unk_153 = 0;
+                wk->unk_022 = 0;
+            } else {
+                temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
+                *(u8 *)&wk->unk_08F = temp_v1_2;
+                if ((u8)temp_v1_2 == 0) {
+                    wk->unk_000 = 1;
+                    wk->unk_004 = 1;
+                    wk->unk_005 = 0;
+                    wk->unk_006 = 0;
+                    wk->step = 0;
+                    pshl_tbl_set((s32) wk, (wk->unk_142 + 3) & 0xFF);
+                }
+            }
+            return;
+        }
+        shell_char_move(wk);
+    }
+}
 
 void type02_die_002ACD80(PLW *wk);
 void type02_die_002ACD80(PLW *wk) {
