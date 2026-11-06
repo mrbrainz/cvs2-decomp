@@ -40,7 +40,29 @@ s32 tk_sw_new_ck(s32 arg0) {
     return (*tk_dc_sw & arg0) != 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", kbdExecServer);
+extern u8 kbd[8];
+void *getPS2KbData();
+void kbdExecServer(void);
+void kbdExecServer(void) {
+    void *temp_v0;
+
+    kbd[1] = kbd[0];
+    kbd[4] = kbd[3];
+    kbd[3] = 0;
+    kbd[0] = 0;
+    kbd[2] = 0;
+    temp_v0 = getPS2KbData();
+    if (temp_v0 != 0) {
+        kbd[3] = M2C_FIELD(temp_v0, u8 *, 0);
+        kbd[0] = M2C_FIELD(temp_v0, u8 *, 2);
+        if ((kbd[0] != 0)) {
+            if ((kbd[0] != kbd[1])) {
+                kbd[2] = kbd[0];
+            }
+        }
+        kbd[5] = (s8) kbd[3] & ~(s8) kbd[4];
+    }
+}
 
 M2C_UNK Work_chain_init(M2C_UNK);
 s32 bg_set(M2C_UNK);
