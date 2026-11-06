@@ -12486,6 +12486,86 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "em03_special_ck@0x1CBF00",
+   "function": "em03_special_ck",
+   "address": "0x1CBF00",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl03.c",
+   "note": "Character special check with migrated switch table; ninja byte-identical.",
+   "evidence": [
+    "src/pl03.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "em0a_special_ck@0x1E32F0",
+   "function": "em0a_special_ck",
+   "address": "0x1E32F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl0a.c",
+   "note": "Character special check with migrated switch table; ninja byte-identical.",
+   "evidence": [
+    "src/pl0a.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "em16_special_ck@0x20F050",
+   "function": "em16_special_ck",
+   "address": "0x20F050",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl16.c",
+   "note": "Corrected switch cases and migrated table; ninja byte-identical.",
+   "evidence": [
+    "src/pl16.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "em25_special_ck@0x2415C0",
+   "function": "em25_special_ck",
+   "address": "0x2415C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl25.c",
+   "note": "Character special check with migrated switch table; ninja byte-identical.",
+   "evidence": [
+    "src/pl25.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

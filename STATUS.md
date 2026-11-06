@@ -632,3 +632,7 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | efct03_move | 0x17AD90 | matched | Effect wrapper, corrected forward declaration; ninja byte-identical. |
 | efct08_nail_move | 0x17C190 | matched | Effect wrapper, corrected forward declaration; ninja byte-identical. |
 | nail_move | 0x17C4D0 | matched | Effect wrapper, corrected forward declaration; ninja byte-identical. |
+| em03_special_ck | 0x1CBF00 | matched | Character special check with migrated switch table; ninja byte-identical. |
+| em0a_special_ck | 0x1E32F0 | matched | Character special check with migrated switch table; ninja byte-identical. |
+| em16_special_ck | 0x20F050 | matched | Corrected switch cases and migrated table; ninja byte-identical. |
+| em25_special_ck | 0x2415C0 | matched | Character special check with migrated switch table; ninja byte-identical. |
