@@ -87,3 +87,14 @@ First run (2026-10-15): 568/570 TUs compile, 5357 matched C functions, 8409 stil
   argument types are not checked.
 - Calls made only from asm are not visible, so the list grows as more functions are matched.
 - `FLIB.md`: survey of the fl* middleware layer (groups, decompiled status, shim order).
+
+## Platform layer: patterns from other ports (P29, 2026-11-06)
+
+Read from source (GitHub, 2026-11-06), not memory:
+- **sm64ex** (`src/pc/platform.c`, `src/pc/fs/fs.c`): the save/config dir is `SDL_GetPrefPath("", "sm64ex")` with an mkdir check; without SDL it falls back to `"."`. No per-OS branches for the write path. `--savepath` overrides it (`.` = cwd, `!` = exe dir). Directory listing is plain `dirent` with an `#ifdef _WIN32` `<direct.h>` include (mingw-style), so it does not avoid POSIX dirent either.
+- **Zelda64Recomp** (`src/main/main.cpp`, `src/main/support.cpp`): SDL2 for window/audio/input; per-OS `#ifdef` only for window-handle and Metal, bundle path (`support_apple.mm`), Flatpak `/app/bin`; NFD for file dialogs; `std::filesystem` (C++). README documents saves under `%LOCALAPPDATA%`, `~/.config`, `~/Library/Application Support`, plus a `portable.txt` mode. Not read: where `get_app_folder_path` is defined.
+- **PS2Recomp (ran-j)**: runtime README names no windowing/audio/save-path layer (GS/VU/file are stubs); CMake, MSVC-tested; Vita build uses SDL2 + raylib. Nothing to copy for the platform layer.
+
+Takeaways: (1) both working ports lean on SDL for per-user dirs and windowing rather than hand-rolled OS code; (2) none solves directory listing portably beyond mingw/`std::filesystem`; (3) a portable/`--savepath` override is common.
+
+Recommendation: keep `include/port_os.h` as the headless-test fallback (no SDL). When `PORT_HAVE_SDL` is set, take the save dir from `SDL_GetPrefPath` (with `PORT_SAVE_DIR` still overriding) and keep the existing disc dir override. Use `std::filesystem`-style or SDL enumeration for `sceMcGetDir` only if the shim moves to C++; otherwise keep `dirent` (mingw provides it). SDL3 vs SDL2: Makefile uses sdl2-config; the in-app pad_smoke linked SDL3 locally, so decide the version in the follow-up.

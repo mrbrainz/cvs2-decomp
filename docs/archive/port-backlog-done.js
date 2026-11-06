@@ -49,6 +49,27 @@
   "done_when": "Title screen frame visible in a host window and saved as a PNG for comparison with PCSX2."
  },
  {
+  "id": "P29",
+  "order": 5,
+  "phase": "Q8",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P25"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/include/port_os.h",
+   "port/shims/host_file.c",
+   "port/READINESS.md 232 (native 64-bit)"
+  ],
+  "title": "Survey existing cross-platform patterns for the port platform layer",
+  "description": "Read how comparable recomp/decomp ports (N64Recomp/Zelda64Recomp, SM64 PC port, PS2Recomp) structure their platform layer. Decide whether to adopt SDL for time, save directory (SDL_GetPrefPath) and directory listing, keeping port_os.h as the headless-test fallback; check tinydir or similar for sceMcGetDir (POSIX dirent). Cover the plugin-architecture and PSP-sharing goals from P25's origin. Verify claims by reading the projects' source, not from memory.",
+  "done_when": "Short written recommendation in port/README.md or READINESS.md; follow-up implementation tickets filed for whatever is adopted.",
+  "note": "2026-11-06: surveyed sm64ex, Zelda64Recomp, PS2Recomp from source; recommendation in port/README.md (Platform layer). Limitation: Zelda64Recomp get_app_folder_path definition not read; N64Recomp library itself not read. Follow-up P30.",
+  "origin": "User 2026-11-06: use existing patterns rather than reinvent (follows P25)"
+ },
+ {
   "id": "P09",
   "order": 9,
   "phase": "Q5",

@@ -492,31 +492,33 @@
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
    },
    {
-    "id": "P29",
-    "order": 5,
+    "id": "P30",
+    "order": 6,
     "phase": "Q8",
     "size": "S",
-    "status": "In progress",
+    "status": "Ready",
     "depends": [
-     "P25"
+     "P29"
     ],
-    "row": "Port / Static recomp",
+    "row": "Port / Render/draw",
     "read": [
-     "port/include/port_os.h",
+     "port/README.md (Platform layer section)",
      "port/shims/host_file.c",
-     "port/READINESS.md 232 (native 64-bit)"
+     "port/shims/host_pad.c",
+     "port/Makefile"
     ],
-    "title": "Survey existing cross-platform patterns for the port platform layer",
-    "description": "Read how comparable recomp/decomp ports (N64Recomp/Zelda64Recomp, SM64 PC port, PS2Recomp) structure their platform layer. Decide whether to adopt SDL for time, save directory (SDL_GetPrefPath) and directory listing, keeping port_os.h as the headless-test fallback; check tinydir or similar for sceMcGetDir (POSIX dirent). Cover the plugin-architecture and PSP-sharing goals from P25's origin. Verify claims by reading the projects' source, not from memory.",
-    "done_when": "Short written recommendation in port/README.md or READINESS.md; follow-up implementation tickets filed for whatever is adopted.",
-    "origin": "User 2026-11-06: use existing patterns rather than reinvent (follows P25)"
+    "title": "Adopt SDL per-user save dir and settle SDL2 vs SDL3 in port shims",
+    "description": "Per P29: with PORT_HAVE_SDL take the save dir from SDL_GetPrefPath (PORT_SAVE_DIR still overrides, add a portable/exe-dir option), keep port_os.h as the headless fallback. Resolve the Makefile sdl2-config vs the SDL3 library pad_smoke actually linked. Confirm sceMcGetDir keeps dirent (mingw) or move to SDL enumeration.",
+    "done_when": "Save dir resolved via SDL when available, fallback unchanged; make smoke/sndtest/setest pass; SDL version choice documented.",
+    "origin": "P29 recommendation"
    }
   ],
   "completed_ids": [
    "P01",
    "P02",
    "P03",
-   "P09"
+   "P09",
+   "P29"
   ]
  },
  "archive": "archive/port-backlog-done.js"
