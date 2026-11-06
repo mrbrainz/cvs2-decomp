@@ -17026,6 +17026,106 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pshl0b_00_mov@0x0029F750",
+   "function": "pshl0b_00_mov",
+   "address": "0x0029F750",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pshl0b.c",
+   "note": "Shared projectile state flow and unsigned timer access.",
+   "evidence": [
+    "src/pshl0b.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl00_00_mov@0x0029B780",
+   "function": "pshl00_00_mov",
+   "address": "0x0029B780",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pshl00.c",
+   "note": "Shared projectile state flow and unsigned timer access.",
+   "evidence": [
+    "src/pshl00.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl09_00_mov@0x0029ED90",
+   "function": "pshl09_00_mov",
+   "address": "0x0029ED90",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pshl09.c",
+   "note": "Shared projectile state flow and unsigned timer access.",
+   "evidence": [
+    "src/pshl09.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl0f_00_mov@0x002A29F0",
+   "function": "pshl0f_00_mov",
+   "address": "0x002A29F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pshl0f.c",
+   "note": "Shared projectile state flow and unsigned timer access.",
+   "evidence": [
+    "src/pshl0f.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl22_02_mov@0x002AE570",
+   "function": "pshl22_02_mov",
+   "address": "0x002AE570",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pshl22.c",
+   "note": "Shared projectile state flow and unsigned timer access.",
+   "evidence": [
+    "src/pshl22.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
