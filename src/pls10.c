@@ -736,7 +736,27 @@ void pls10_fr_8_mov(PLW *wk) {
     pls10_fr_5_pos_set(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls10", pls10_bk_1_mov);
+void pls10_bk_1_mov(PLW *wk);
+void pls10_bk_1_mov(PLW *wk) {
+    PLW *temp_s0;
+    f32 temp_f1;
+
+    temp_s0 = wk->owner;
+    if ((temp_s0->unk_004 != 1) || (temp_s0->unk_005 != 0) || (temp_s0->unk_006 != 8) || (temp_s0->step >= 4)) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+        return;
+    }
+    temp_f1 = wk->alpha;
+    if (temp_f1 <= 1.0f) {
+        wk->alpha += 0.01f;
+    } else {
+        wk->disp_flags = 0;
+        wk->alpha = 1.0f;
+    }
+    ef_char_move(wk);
+    wk->pos_x = temp_s0->pos_x;
+}
 
 void exp10_mov();
 void exp10_mov(PLW *wk) {
