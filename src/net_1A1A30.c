@@ -154,7 +154,36 @@ void netcpsprpltset(u16 *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", char_move);
+void char_set3();
+s32 char_move(void *arg0);
+s32 char_move(void *arg0) {
+    char *p = (char *) arg0;
+    s8 temp_v0;
+    void *temp_a1;
+
+    if ((*(s8 *) (*(char **) (p + 0xB8) + 1) & 0x40) != 0x40) {
+        temp_v0 = *(s8 *) (p + 0xB2) - 1;
+        *(s8 *) (p + 0xB2) = temp_v0;
+        if (temp_v0 == 0) {
+            *(s32 *) (p + 0xB8) += 0x14;
+            if (*(s8 *) (p + 0xB3) & 0x80) {
+                *(s32 *) (p + 0xB8) = *(s32 *) (*(char **) (p + 0xA0) + 0x14) + **(s32 **) (p + 0xB8);
+                char_set3(arg0, *(void **) (p + 0xB8));
+            } else {
+                temp_a1 = *(void **) (p + 0xB8);
+                if ((*(s8 *) ((char *) temp_a1 + 1) & 0x40) == 0x40) {
+                    char_set3(arg0, temp_a1);
+                    *(s8 *) (p + 0xB3) = -1;
+                } else {
+                    char_set3(arg0, temp_a1);
+                }
+            }
+        }
+    } else {
+        *(s8 *) (p + 0xB3) = -1;
+    }
+    return *(s8 *) (p + 0xB3) & 0x80;
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", shell_char_move);
 
@@ -184,7 +213,6 @@ INCLUDE_ASM("asm/nonmatchings/net_1A1A30", shell_char_set);
 
 INCLUDE_ASM("asm/nonmatchings/net_1A1A30", ef_char_set);
 
-void char_set3(s32, s32, s32, s32);
 void catch_char_set(s32 a0, s32 a1);
 void catch_char_set(s32 a0, s32 a1) {
     void *temp_a3;

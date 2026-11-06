@@ -747,3 +747,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | nwSetEff_FreeDialog | 0x00309870 | matched | Callback function declaration and pointer cast match call setup. |
 | nwSetEff_AutoFight | 0x0032E470 | matched | Callback pointer casts reproduce effect setup call scheduling. |
 | message_move | 0x0032DE20 | matched | Callback casts and switch breaks reproduce call scheduling and shared return. |
+| char_move | 0x001A2C90 | matched | Retained draft matches with unprototyped char_set3 declaration supporting existing call forms. |
