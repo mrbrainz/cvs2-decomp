@@ -14546,6 +14546,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "is_jiskig@0x3567D0",
+   "function": "is_jiskig",
+   "address": "0x3567D0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/is_356080.c",
+   "note": "Restored the zero second argument visible at the is_kata call site.",
+   "evidence": [
+    "src/is_356080.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "86512e3e",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

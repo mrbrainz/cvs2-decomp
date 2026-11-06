@@ -735,3 +735,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | ge_model_017_sub | 0x159C60 | matched | A temporary preserves the target addition operand order for model movement. |
 | TitleLogoCamMove | 0x358620 | matched | Compound float multiplication preserves target operand order. |
 | pl0e_sp063 | 0x1F4CF0 | matched | Reusing the offset temporary reproduces the target position load and subtraction order. |
+| is_jiskig | 0x3567D0 | matched | Restored the zero second argument visible at the is_kata call site. |
