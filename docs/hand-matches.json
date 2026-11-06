@@ -14226,6 +14226,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl2f_nml_p00@0x002621E0",
+   "function": "pl2f_nml_p00",
+   "address": "0x002621E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl2f.c",
+   "note": "Express the final attack choice as a conditional expression.",
+   "evidence": [
+    "src/pl2f.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "264fc603",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
