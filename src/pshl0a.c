@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pshl0a_mov(void *arg0);
 typedef struct { f32 x, y, z; } V3f;
 void pshl0a_die();
 s32 Push_hitck();
@@ -76,7 +77,24 @@ void pshl0a_int(PLW *wk) {
     pshl0a_mov(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl0a", pshl0a_mov);
+void pshl0a_mov(void *arg0) {
+    void *temp_a3;
+
+    temp_a3 = M2C_FIELD(arg0, void **, 0x18);
+    if ((M2C_FIELD(temp_a3, s8 *, 4) != 1) || (M2C_FIELD(temp_a3, s8 *, 5) != 0) || (M2C_FIELD(temp_a3, s8 *, 6) != 7)) {
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+        M2C_FIELD(arg0, s8 *, 0) = 2;
+        return;
+    }
+    if (M2C_FIELD(temp_a3, s8 *, 0xB0) != 1) {
+        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+        M2C_FIELD(arg0, s8 *, 0) = 2;
+        return;
+    }
+    { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)arg0 + 0x3C) = *(struct vec3 *)((char *)temp_a3 + 0x3C); }
+}
 
 void pshl0a_die(PLW *wk) {
     wk->unk_004 += 1;

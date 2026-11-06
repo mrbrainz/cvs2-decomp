@@ -480,7 +480,28 @@ void pshl2c_02_mov(PLW *wk) {
     pshl2c_02_jmp_tbl__242[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2c", pshl2c_200);
+void pshl2c_200(void *arg0);
+void pshl2c_200(void *arg0) {
+    s8 temp_v1;
+    void *temp_a2;
+
+    temp_a2 = M2C_FIELD(arg0, void **, 0x18);
+    if ((M2C_FIELD(temp_a2, s8 *, 4) != 1) || (M2C_FIELD(temp_a2, s8 *, 5) != 0) || (M2C_FIELD(temp_a2, s8 *, 6) != 7)) {
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+        M2C_FIELD(arg0, s8 *, 0) = 2;
+        return;
+    }
+    temp_v1 = M2C_FIELD(temp_a2, s8 *, 0xB0);
+    if (temp_v1 == 0) {
+        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+        M2C_FIELD(arg0, s8 *, 0) = 2;
+        return;
+    }
+    M2C_FIELD(arg0, s8 *, 0) = temp_v1;
+    { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)arg0 + 0x3C) = *(struct vec3 *)((char *)temp_a2 + 0x3C); }
+}
 
 void pshl2c_201(PLW *wk) {
     wk->unk_002 = 0;

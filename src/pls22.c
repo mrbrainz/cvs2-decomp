@@ -95,7 +95,22 @@ void type00_move_00285EB0(PLW *wk) {
     type00_jmp_tbl__66[wk->unk_004](wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls22", type00_int_00285F30);
+void pls22_char_set();
+void type00_int_00285F30(void *arg0);
+void type00_int_00285F30(void *arg0) {
+    s32 temp_s0;
+    void *temp_s1;
+
+    temp_s0 = M2C_FIELD(arg0, s32 *, 0x18);
+    temp_s1 = M2C_FIELD(arg0, void **, 0x14);
+    M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+    pls22_init_comn((s32) arg0, temp_s0);
+    pls22_char_set(arg0, 6);
+    M2C_FIELD(arg0, s8 *, 0xA4) = (s8) M2C_FIELD(temp_s0, s8 *, 0xA4);
+    { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)arg0 + 0x3C) = *(struct vec3 *)((char *)temp_s1 + 0x3C); }
+    M2C_FIELD(arg0, s16 *, 0x1C) = 0xA;
+    M2C_FIELD(arg0, s16 *, 0x1E) = 0xA;
+}
 
 void type00_mov_00285FC0(PLW *wk);
 void type00_mov_00285FC0(PLW *wk) {
@@ -129,7 +144,25 @@ void type01_move_00286030(PLW *wk) {
     type01_jmp_tbl__81[wk->unk_004](wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls22", type01_int_002860B0);
+void type01_mov_00286140(s32, s32);
+void type01_int_002860B0(void *arg0);
+void type01_int_002860B0(void *arg0) {
+    s32 temp_s0;
+    s8 temp_a1;
+    void *temp_s1;
+
+    temp_s0 = M2C_FIELD(arg0, s32 *, 0x18);
+    temp_s1 = M2C_FIELD(arg0, void **, 0x14);
+    M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+    pls22_init_comn((s32) arg0, temp_s0);
+    pls22_char_set(arg0, 7);
+    temp_a1 = M2C_FIELD(temp_s0, s8 *, 0xA4);
+    M2C_FIELD(arg0, s8 *, 0xA4) = temp_a1;
+    { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)arg0 + 0x3C) = *(struct vec3 *)((char *)temp_s1 + 0x3C); }
+    M2C_FIELD(arg0, s16 *, 0x1C) = 0x3C;
+    M2C_FIELD(arg0, s16 *, 0x1E) = -1;
+    type01_mov_00286140((s32) arg0, (s32) temp_a1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls22", type01_mov_00286140);
 
@@ -153,7 +186,6 @@ void type02_move_002862D0(PLW *wk) {
 
 s32 fptosi(f32);
 void type02_mov_00286430(PLW *wk);
-void pls22_char_set();
 void type02_int_00286350(PLW *wk);
 void type02_int_00286350(PLW *wk) {
     PLW *temp_s1;
@@ -338,7 +370,25 @@ void pls22_ers(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls22", pls22_move2);
 
-INCLUDE_ASM("asm/nonmatchings/pls22", pls22_int2);
+void pls22_int2(void *arg0);
+void pls22_int2(void *arg0) {
+    s16 var_v1;
+    s32 temp_s1;
+
+    temp_s1 = M2C_FIELD(arg0, s32 *, 0x18);
+    M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+    pls22_init_comn((s32) arg0, temp_s1);
+    pls22_char_set(arg0, 2);
+    M2C_FIELD(arg0, s8 *, 0xA4) = (s8) (M2C_FIELD(temp_s1, s8 *, 0xA4) ^ 1);
+    { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)arg0 + 0x3C) = *(struct vec3 *)((char *)temp_s1 + 0x3C); }
+    if (M2C_FIELD(arg0, s8 *, 0xA4) == 0) {
+        var_v1 = M2C_FIELD(arg0, s16 *, 0x3E) - fptosi(6.0f * M2C_FIELD(arg0, f32 *, 0x48));
+        M2C_FIELD(arg0, s16 *, 0x3E) = var_v1;
+    } else {
+        var_v1 = M2C_FIELD(arg0, s16 *, 0x3E) + fptosi(6.0f * M2C_FIELD(arg0, f32 *, 0x48));
+        M2C_FIELD(arg0, s16 *, 0x3E) = var_v1;
+    }
+}
 
 void pls22_mov2();
 void pls22_mov2(PLW *wk) {

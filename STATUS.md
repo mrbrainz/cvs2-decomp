@@ -755,3 +755,15 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | efct_mov_00287310 | 0x00287310 | matched | Three-float aggregate copy and helper argument match position update. |
 | efct_mov_0028D3B0 | 0x0028D3B0 | matched | Three-float aggregate copy and helper argument match position update. |
 | free_mov_0028D320 | 0x0028D320 | matched | Three-float aggregate copy and helper argument match position update. |
+| type0B_mov | 0x002895A0 | matched | Three-float aggregate copy matches position update. |
+| type01_int_002860B0 | 0x002860B0 | matched | Three-float aggregate copy matches position update. |
+| type00_int_00285F30 | 0x00285F30 | matched | Three-float aggregate copy matches position update. |
+| pls22_int2 | 0x00286D50 | matched | Three-float aggregate copy matches position update. |
+| free_set2_0028F470 | 0x0028F470 | matched | Three-float aggregate copy matches position update. |
+| move_free | 0x0029E880 | matched | Three-float aggregate copy matches position update. |
+| type01_mov_002ACA00 | 0x002ACA00 | matched | Three-float aggregate copy matches position update. |
+| dm21_work_ini | 0x00173710 | matched | Three-float aggregate copy matches position update. |
+| st02_04_pull_sub | 0x002CB410 | matched | Three-float aggregate copy matches position update. |
+| pshl0a_mov | 0x0029F1A0 | matched | Three-float aggregate copy matches position update. |
+| pshl2c_200 | 0x002B95D0 | matched | Three-float aggregate copy matches position update. |
+| dm03_id0f_init | 0x00168470 | matched | Three-float aggregate copy matches position update. |

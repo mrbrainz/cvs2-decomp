@@ -138,7 +138,28 @@ INCLUDE_ASM("asm/nonmatchings/dm21", dm21_mes_move);
 
 INCLUDE_ASM("asm/nonmatchings/dm21", dm21_work_set);
 
-INCLUDE_ASM("asm/nonmatchings/dm21", dm21_work_ini);
+extern u8 model_work[];
+extern u8 dm21_pos_tbl[];
+extern u8 dm21_set_tbl[];
+extern u8 dm21_tbl[];
+void dm21_work_ini(PLW *wk);
+void dm21_work_ini(PLW *wk) {
+    void *temp_a2;
+    void *temp_t1;
+    void *temp_t2;
+
+    wk->vel_x = 0;
+    temp_t2 = (u8 *)dm21_set_tbl + (wk->unk_023 * 4);
+    temp_t1 = (void *) ((((s32 *)dm21_tbl)[M2C_FIELD(temp_t2, s8 *, 1)]) + (wk->vel_x * 8));
+    temp_a2 = (u8 *)dm21_pos_tbl + (M2C_FIELD(temp_t1, s8 *, 2) * 0xC);
+    { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)wk + 0x30) = *(struct vec3 *)((char *)temp_a2 + 0); }
+    wk->disp_flags = 1;
+    wk->acc_y = (s32) M2C_FIELD(temp_t2, s8 *, 0);
+    wk->unk_088 = (s16) M2C_FIELD(wk, s32 *, 0x9C);
+    wk->unk_02C = model_work + 0x40;
+    wk->timer = M2C_FIELD(temp_t1, s16 *, 0);
+    wk->unk_002 = M2C_FIELD(temp_t1, s8 *, 7);
+}
 
 extern void (*dm21_work_move_jp__156[2])();
 void dm21_work_move();

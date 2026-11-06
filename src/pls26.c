@@ -532,7 +532,19 @@ void type0B_int(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls26", type0B_mov);
+void type0B_mov(void *arg0);
+void type0B_mov(void *arg0) {
+    void *temp_s0;
+
+    temp_s0 = M2C_FIELD(arg0, void **, 0x14);
+    { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)arg0 + 0x3C) = *(struct vec3 *)((char *)temp_s0 + 0x3C); }
+    M2C_FIELD(arg0, s8 *, 0xA4) = (s8) M2C_FIELD(temp_s0, s8 *, 0xA4);
+    ef_char_move();
+    if (M2C_FIELD(temp_s0, s8 *, 4) >= 2) {
+        M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+    }
+}
 
 extern void (*pls26_ty0C_tbl__308[])();
 void type0C_move();
