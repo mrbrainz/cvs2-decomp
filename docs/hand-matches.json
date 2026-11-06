@@ -16166,6 +16166,146 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "cmd_hisyo_ck_00247F40@0x00247F40",
+   "function": "cmd_hisyo_ck_00247F40",
+   "address": "0x00247F40",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl27.c",
+   "note": "Correct command helper arguments and shared return.",
+   "evidence": [
+    "src/pl27.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "cmd_crack_ck@0x0024C890",
+   "function": "cmd_crack_ck",
+   "address": "0x0024C890",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl29.c",
+   "note": "Correct command helper arguments and shared return.",
+   "evidence": [
+    "src/pl29.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "com_sp_bomb_ck@0x00211570",
+   "function": "com_sp_bomb_ck",
+   "address": "0x00211570",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl17.c",
+   "note": "Correct command helper arguments and shared return.",
+   "evidence": [
+    "src/pl17.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "com_jp_senpu@0x001F8130",
+   "function": "com_jp_senpu",
+   "address": "0x001F8130",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl0f.c",
+   "note": "Correct command helper arguments and shared return.",
+   "evidence": [
+    "src/pl0f.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "com_sp_sado_ck@0x00211600",
+   "function": "com_sp_sado_ck",
+   "address": "0x00211600",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl17.c",
+   "note": "Correct command helper arguments and shared return.",
+   "evidence": [
+    "src/pl17.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "cmd_kuretu_ck@0x00247FE0",
+   "function": "cmd_kuretu_ck",
+   "address": "0x00247FE0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl27.c",
+   "note": "Correct command helper arguments and shared return.",
+   "evidence": [
+    "src/pl27.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "cmd_sippu_ck_00247E90@0x00247E90",
+   "function": "cmd_sippu_ck_00247E90",
+   "address": "0x00247E90",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl27.c",
+   "note": "Correct command helper arguments and shared return.",
+   "evidence": [
+    "src/pl27.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
