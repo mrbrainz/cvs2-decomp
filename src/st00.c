@@ -235,7 +235,22 @@ INCLUDE_ASM("asm/nonmatchings/st00", st00_0b_move);
 
 INCLUDE_ASM("asm/nonmatchings/st00", st00_0c_move);
 
-INCLUDE_ASM("asm/nonmatchings/st00", st00_0d_move);
+s32 fptodp(f32);
+void st00_0d_move(void *arg0);
+void st00_0d_move(void *arg0) {
+    struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
+    struct { s8 p[0x38]; f32 v; } *fa_arg0_38;
+    f32 temp_f12;
+
+    fa_arg0_38 = (void *)arg0;
+    fa_arg0_28 = (void *)arg0;
+    fa_arg0_28->v = 1;
+    temp_f12 = fa_arg0_38->v - 0.4f;
+    fa_arg0_38->v = temp_f12;
+    if (_dpfle(fptodp(temp_f12), -3832.0) != 0) {
+        fa_arg0_38->v = (f32) M2C_FIELD(arg0, f32 *, 0x5C);
+    }
+}
 
 void st00_0e_move();
 void st00_0e_move(void *arg0) {

@@ -15466,6 +15466,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "st00_0d_move@0x002CADD0",
+   "function": "st00_0d_move",
+   "address": "0x002CADD0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/st00.c",
+   "note": "Restored double-precision comparison constant.",
+   "evidence": [
+    "src/st00.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "st01_move@0x002D5490",
+   "function": "st01_move",
+   "address": "0x002D5490",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/stg.c",
+   "note": "Restored double-precision comparison constant.",
+   "evidence": [
+    "src/stg.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
