@@ -57,8 +57,25 @@
   ],
   "activities": [
    {
-    "id": "P24",
+    "id": "P06",
     "order": 5,
+    "phase": "Q3",
+    "size": "S",
+    "status": "Ready",
+    "depends": [
+     "P03"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/READINESS.md 7.6 (CVS2_PROBE_PAD)"
+    ],
+    "title": "Real controller input",
+    "description": "Replace the scripted CVS2_PROBE_PAD presses with host keyboard/gamepad via the existing pad shim. Use the SDL gamepad API so Windows/Mac/Linux share one mapping.",
+    "done_when": "Menus navigable by hand in the window."
+   },
+   {
+    "id": "P24",
+    "order": 6,
     "phase": "Q8",
     "size": "M",
     "status": "Ready",
@@ -71,23 +88,6 @@
     "title": "CMake/Meson build and CI on macOS, Windows, Linux",
     "description": "Replace or wrap the Unix-only port/Makefile with a cross-platform build (clang-cl or MinGW first on Windows) and run the existing make -C port tests (smoke, spritetest, sndtest, setest, claytest, motiontest, parsetest, slicetest) in CI on all three OSes. Disc-derived inputs stay local; CI uses only tests that need no disc data or skips them.",
     "done_when": "CI green on three OSes for every test that needs no disc data; disc-dependent tests documented as local-only.",
-    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
-   },
-   {
-    "id": "P23",
-    "order": 6,
-    "phase": "Q8",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Render/draw",
-    "read": [
-     "port/READINESS.md 3",
-     "port/FLIB.md Render state, Draw path"
-    ],
-    "title": "Renderer/platform HAL interface and desktop backend spike",
-    "description": "Define a narrow renderer interface over the ~35 flib draw entry points (flps0F00 sprites, flps0D00 quads, flExecuteClay, texture/CLUT upload, render target scale) that desktop and PSP backends both implement. Spike SDL3 GPU (Metal/Vulkan/D3D12) vs bgfx vs GL; OpenGL alone is capped at 4.1 and deprecated on macOS. Keep SDL for window, input and audio output. Render target scale is a parameter so 4K upscaling needs no later redesign.",
-    "done_when": "HAL header committed; one backend draws the title frame on macOS and one other OS; spike note records the chosen backend with evidence.",
     "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
    },
    {
@@ -121,25 +121,59 @@
     "done_when": "Title/menu sound plays through host_snd."
    },
    {
-    "id": "P06",
+    "id": "P23",
     "order": 10,
-    "phase": "Q3",
-    "size": "S",
+    "phase": "Q8",
+    "size": "M",
     "status": "Ready",
+    "depends": [],
+    "row": "Port / Render/draw",
+    "read": [
+     "port/READINESS.md 3",
+     "port/FLIB.md Render state, Draw path"
+    ],
+    "title": "Renderer/platform HAL interface and desktop backend spike",
+    "description": "Define a narrow renderer interface over the ~35 flib draw entry points (flps0F00 sprites, flps0D00 quads, flExecuteClay, texture/CLUT upload, render target scale) that desktop and PSP backends both implement. Spike SDL3 GPU (Metal/Vulkan/D3D12) vs bgfx vs GL; OpenGL alone is capped at 4.1 and deprecated on macOS. Keep SDL for window, input and audio output. Render target scale is a parameter so 4K upscaling needs no later redesign.",
+    "done_when": "HAL header committed; one backend draws the title frame on macOS and one other OS; spike note records the chosen backend with evidence.",
+    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
+   },
+   {
+    "id": "P04",
+    "order": 11,
+    "phase": "Q2",
+    "size": "M",
+    "status": "Backlog",
     "depends": [
      "P03"
     ],
-    "row": "Port / Static recomp",
+    "row": "Port / Render/draw",
     "read": [
-     "port/READINESS.md 7.6 (CVS2_PROBE_PAD)"
+     "port/FLIB.md render sections"
     ],
-    "title": "Real controller input",
-    "description": "Replace the scripted CVS2_PROBE_PAD presses with host keyboard/gamepad via the existing pad shim. Use the SDL gamepad API so Windows/Mac/Linux share one mapping.",
-    "done_when": "Menus navigable by hand in the window."
+    "title": "Frame compare against PCSX2",
+    "description": "Compare recomp frames (title, menu, char select) with PCSX2 screenshots/GS dumps at the same state.",
+    "done_when": "Per-screen diff report; mismatches listed with the responsible shim."
+   },
+   {
+    "id": "P08",
+    "order": 12,
+    "phase": "Q4",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P02"
+    ],
+    "row": "Data / Asset tools (read-only for recomp)",
+    "read": [
+     "docs/HISTORY.md Data: PINE spike, Data: PCSX2 DebugServer"
+    ],
+    "title": "Recomp vs live RAM state diff",
+    "description": "Dump PLW/Sys from PCSX2 (pcsx2 MCP / tools/pine.py) and from the recomp at the same frame; diff.",
+    "done_when": "Diff tool + first report at a fight frame."
    },
    {
     "id": "P28",
-    "order": 11,
+    "order": 13,
     "phase": "Q8",
     "size": "M",
     "status": "Ready",
@@ -157,26 +191,8 @@
     "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
    },
    {
-    "id": "P26",
-    "order": 12,
-    "phase": "Q8",
-    "size": "L",
-    "status": "Backlog",
-    "depends": [
-     "P23"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/READINESS.md 7.4/7.5 (HLE overrides)"
-    ],
-    "title": "Plugin API, VFS overlay and render plugins (upscale, texture replace)",
-    "description": "Versioned C ABI plus plugin.toml manifest (name, API version, order, config, hooks). Hooks: frame begin/end, render target scale, tex_upload(hash)->replacement, file_open (VFS overlay ahead of the disc image), function override registration through the HLE override table, input. Manifest-only plugins (texture packs, data patches) are the default; native dylib/so/dll plugins optional (macOS codesign/library-validation). Resolution scale ships as the first built-in plugin. PSP tier supports data overlays only, no native plugins. Mods are distributed as deltas applied locally to the user's own disc; nothing disc-derived is committed.",
-    "done_when": "Built-in 2x/4x scale plugin and a texture-replacement manifest plugin load on all desktop OSes; VFS overlay replaces a file; override hook demonstrated on one function.",
-    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
-   },
-   {
     "id": "P27",
-    "order": 13,
+    "order": 14,
     "phase": "Q8",
     "size": "M",
     "status": "Backlog",
@@ -195,38 +211,22 @@
     "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
    },
    {
-    "id": "P04",
-    "order": 14,
-    "phase": "Q2",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P03"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "port/FLIB.md render sections"
-    ],
-    "title": "Frame compare against PCSX2",
-    "description": "Compare recomp frames (title, menu, char select) with PCSX2 screenshots/GS dumps at the same state.",
-    "done_when": "Per-screen diff report; mismatches listed with the responsible shim."
-   },
-   {
-    "id": "P08",
+    "id": "P26",
     "order": 15,
-    "phase": "Q4",
-    "size": "M",
+    "phase": "Q8",
+    "size": "L",
     "status": "Backlog",
     "depends": [
-     "P02"
+     "P23"
     ],
-    "row": "Data / Asset tools (read-only for recomp)",
+    "row": "Port / Game slice / build",
     "read": [
-     "docs/HISTORY.md Data: PINE spike, Data: PCSX2 DebugServer"
+     "port/READINESS.md 7.4/7.5 (HLE overrides)"
     ],
-    "title": "Recomp vs live RAM state diff",
-    "description": "Dump PLW/Sys from PCSX2 (pcsx2 MCP / tools/pine.py) and from the recomp at the same frame; diff.",
-    "done_when": "Diff tool + first report at a fight frame."
+    "title": "Plugin API, VFS overlay and render plugins (upscale, texture replace)",
+    "description": "Versioned C ABI plus plugin.toml manifest (name, API version, order, config, hooks). Hooks: frame begin/end, render target scale, tex_upload(hash)->replacement, file_open (VFS overlay ahead of the disc image), function override registration through the HLE override table, input. Manifest-only plugins (texture packs, data patches) are the default; native dylib/so/dll plugins optional (macOS codesign/library-validation). Resolution scale ships as the first built-in plugin. PSP tier supports data overlays only, no native plugins. Mods are distributed as deltas applied locally to the user's own disc; nothing disc-derived is committed.",
+    "done_when": "Built-in 2x/4x scale plugin and a texture-replacement manifest plugin load on all desktop OSes; VFS overlay replaces a file; override hook demonstrated on one function.",
+    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
    },
    {
     "id": "P11",
@@ -293,46 +293,8 @@
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
    },
    {
-    "id": "P17",
-    "order": 20,
-    "phase": "Q7",
-    "size": "S",
-    "status": "Backlog",
-    "depends": [
-     "P13"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/FLIB.md Pad decode",
-     "port/README.md host_pad/host_time"
-    ],
-    "title": "PSP: sceCtrl 6-button fighting layout and 60 Hz sceDisplay VBlank timing",
-    "description": "Feed tarpad_root / flpad_root from sceCtrlReadBufferPositive (D-pad, analog nub -> left stick, face buttons + L/R triggers, with configurable L/R or nub shortcuts for 6-button LP/MP/HP/LK/MK/HK since PSP lacks L2/R2). Implement sceGsSyncV, sceGsSyncVCallback (interrupt 0x1357C0), ADXM_WaitVsync and flMISCGet* using sceDisplayWaitVblankStart and sceRtc/sceKernelGetSystemTime.",
-    "done_when": "test_host_pad passes on PSP pad backend, 60 Hz frame pacing holds steady, and menus/char select are navigable in PPSSPP.",
-    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
-    "id": "P16",
-    "order": 21,
-    "phase": "Q7",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P13"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/README.md host_file/host_mcglue",
-     "port/FLIB.md File, Memcard glue"
-    ],
-    "title": "PSP: sceIo AFS partition reader and sceUtilitySavedata memcard backend",
-    "description": "Back ADXF_Open/OpenAfs/ReadNw/Close/GetStat/GetFsizeSct/LoadPartitionNw and sceOpen/Lseek/Write/Close with PSP sceIo* over disc0:/PSP_GAME/USRDIR/ or ms0:/ AFS00..AFS03 archives (2048-byte sector reads). Map sceMc* and Ps2_card_work (ps2McInit/ps2McSync) to sceUtilitySavedata so save/load screens work natively on Memory Stick.",
-    "done_when": "AFS00..AFS03 loads and save/load round-trips pass test_host_io equivalents under PPSSPP and auto_load advances past memcard checks.",
-    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
-   },
-   {
     "id": "P14",
-    "order": 22,
+    "order": 20,
     "phase": "Q7",
     "size": "M",
     "status": "Backlog",
@@ -351,7 +313,7 @@
    },
    {
     "id": "P15",
-    "order": 23,
+    "order": 21,
     "phase": "Q7",
     "size": "M",
     "status": "Backlog",
@@ -367,6 +329,44 @@
     "title": "PSP: Allegrex FPU rounding mode and VFPU flmat/flvec math backend",
     "description": "Configure Allegrex FCSR rounding mode to round-toward-zero (RM=1) to match PS2 R5900 COP1 behavior, and implement the ~40 flib math entry points (flmatMul, flmatMul33, flvecApplyMat[33], flvecNormalize, flvecOuterProduct, flSqrt, flvecrRotTransPers, projection/viewport builders) using PSP VFPU instructions.",
     "done_when": "test_host_math and P07 float rounding cases pass on PPSSPP matching PS2 reference outputs.",
+    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+   },
+   {
+    "id": "P16",
+    "order": 22,
+    "phase": "Q7",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P13"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/README.md host_file/host_mcglue",
+     "port/FLIB.md File, Memcard glue"
+    ],
+    "title": "PSP: sceIo AFS partition reader and sceUtilitySavedata memcard backend",
+    "description": "Back ADXF_Open/OpenAfs/ReadNw/Close/GetStat/GetFsizeSct/LoadPartitionNw and sceOpen/Lseek/Write/Close with PSP sceIo* over disc0:/PSP_GAME/USRDIR/ or ms0:/ AFS00..AFS03 archives (2048-byte sector reads). Map sceMc* and Ps2_card_work (ps2McInit/ps2McSync) to sceUtilitySavedata so save/load screens work natively on Memory Stick.",
+    "done_when": "AFS00..AFS03 loads and save/load round-trips pass test_host_io equivalents under PPSSPP and auto_load advances past memcard checks.",
+    "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+   },
+   {
+    "id": "P17",
+    "order": 23,
+    "phase": "Q7",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P13"
+    ],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/FLIB.md Pad decode",
+     "port/README.md host_pad/host_time"
+    ],
+    "title": "PSP: sceCtrl 6-button fighting layout and 60 Hz sceDisplay VBlank timing",
+    "description": "Feed tarpad_root / flpad_root from sceCtrlReadBufferPositive (D-pad, analog nub -> left stick, face buttons + L/R triggers, with configurable L/R or nub shortcuts for 6-button LP/MP/HP/LK/MK/HK since PSP lacks L2/R2). Implement sceGsSyncV, sceGsSyncVCallback (interrupt 0x1357C0), ADXM_WaitVsync and flMISCGet* using sceDisplayWaitVblankStart and sceRtc/sceKernelGetSystemTime.",
+    "done_when": "test_host_pad passes on PSP pad backend, 60 Hz frame pacing holds steady, and menus/char select are navigable in PPSSPP.",
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
    },
    {
