@@ -141,7 +141,35 @@ void type01_die_002A7000(void *arg0) {
     type01_die_tbl__113[M2C_FIELD(arg0, s8 *, 5)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/type01", type01_die0);
+void type01_die0(PLW *arg0) {
+    PLW *temp_v1;
+    PLW *temp_a1;
+    u8 *temp_a0;
+    u8 *temp_a1_2;
+
+    temp_v1 = arg0->owner;
+    temp_a1 = temp_v1->opp;
+    arg0->unk_005 += 1;
+    if (arg0->unk_14F[2] != 0) {
+        temp_a1->unk_1D6 -= 1;
+        if (temp_a1->shell == arg0) {
+            temp_a1->shell = 0;
+        }
+    } else {
+        temp_v1->unk_1D6 -= 1;
+        temp_v1->shell = 0;
+    }
+    temp_a0 = temp_v1->cd->anim;
+    temp_a1_2 = temp_a0 + M2C_FIELD(temp_a0, s32 *, 8);
+    if (arg0->unk_020 == 0) {
+        shell_char_set(arg0, temp_a1_2, 0xE);
+        arg0->unk_048 *= 0.8f;
+        arg0->unk_04C *= 0.8f;
+        return;
+    }
+    shell_char_set(arg0, temp_a1_2, 0xD);
+}
+
 
 M2C_UNK shell_char_move();
 void type01_die1();

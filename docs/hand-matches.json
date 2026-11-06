@@ -12126,6 +12126,86 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl2d_sp0b4@0x0025C2E0",
+   "function": "pl2d_sp0b4",
+   "address": "0x0025C2E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl2d.c",
+   "note": "mutation probe 3",
+   "evidence": [
+    "src/pl2d.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "ins_bsmem@0x0034E060",
+   "function": "ins_bsmem",
+   "address": "0x0034E060",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/make.c",
+   "note": "mutation probe 3",
+   "evidence": [
+    "src/make.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "sel_item02_set@0x001B9980",
+   "function": "sel_item02_set",
+   "address": "0x001B9980",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/sel_1B97E0.c",
+   "note": "mutation probe 3",
+   "evidence": [
+    "src/sel_1B97E0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type01_die0@0x002A7020",
+   "function": "type01_die0",
+   "address": "0x002A7020",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/type01.c",
+   "note": "mutation probe 3",
+   "evidence": [
+    "src/type01.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

@@ -50,7 +50,40 @@ void net_item00_set(void) {
 
 INCLUDE_ASM("asm/nonmatchings/sel_1B97E0", sel_item01_set);
 
-INCLUDE_ASM("asm/nonmatchings/sel_1B97E0", sel_item02_set);
+extern u8 model_work[];
+extern u8 sel_item02[];
+extern u8 sel_item02_data0[];
+extern u8 sel_item02_data1[];
+
+void sel_item02_set(void) {
+    s32 i;
+    s32 count;
+    u8 *data;
+    u8 *w;
+
+    if (Sys->unk_137[2] == 0) {
+        data = sel_item02_data0;
+        count = 0xA;
+    } else {
+        data = sel_item02_data1;
+        count = 0xC;
+    }
+    for (i = 0; i < count; i++) {
+        w = (u8 *)Pull_work(0, 5, 1);
+        if (w == 0) {
+            break;
+        }
+        *(void **)(w + 0x10) = (void *)sel_item02;
+        w[0x22] = data[0];
+        *(s16 *)(w + 0x88) = (s16)(s8)w[0x22];
+        *(u8 **)(w + 0x2C) = model_work + 0x40;
+        w[0x20] = data[1];
+        w[0x21] = data[2];
+        w[1] = data[3];
+        data += 4;
+    }
+}
+
 
 extern u8 sel_item03[];
 void sel_item03_set(void);

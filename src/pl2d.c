@@ -1521,7 +1521,25 @@ void pl2d_sp0b3_ng(PLW *wk) {
     pl_char_set(wk, 0, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp0b4);
+void pl2d_sp0b4(PLW *wk) {
+    s16 temp_v1;
+    PLW *temp_s0;
+    s8 temp_a0;
+
+    temp_s0 = wk->opp;
+    temp_v1 = wk->timer2 - 1;
+    wk->timer2 = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        temp_a0 = wk->step + 1;
+        wk->step = temp_a0;
+        wk->timer2 = 0x20;
+        wk->timer = 0xC;
+        gouki_mp_on();
+        pl_char_move(wk);
+        CpSnd_pl_vo_Req(temp_s0, 0x17);
+    }
+}
+
 
 INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp0b5);
 

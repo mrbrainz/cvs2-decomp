@@ -614,3 +614,7 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | sp_gauge_up_sub | 0x00271C60 | matched | mutation probe (return;/decl order) |
 | pl23_jatck_set | 0x00239620 | matched | mutation probe (return;/decl order) |
 | pl2f_jatck_set | 0x00262570 | matched | mutation probe (return;/decl order) |
+| pl2d_sp0b4 | 0x0025C2E0 | matched | mutation probe 3 |
+| ins_bsmem | 0x0034E060 | matched | mutation probe 3 |
+| sel_item02_set | 0x001B9980 | matched | mutation probe 3 |
+| type01_die0 | 0x002A7020 | matched | mutation probe 3 |
