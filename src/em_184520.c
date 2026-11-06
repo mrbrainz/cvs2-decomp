@@ -480,7 +480,18 @@ void read02(PLW *wk) {
     wk->step = 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read03);
+void read03(PLW *wk) {
+    s8 temp_a1;
+
+    temp_a1 = wk->opp->unk_157;
+    if (temp_a1 != 1) {
+        next_read(wk);
+        return;
+    }
+    wk->unk_492 = 0;
+    wk->unk_493 = 3;
+    em_read0_sub(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", read04);
 
@@ -1564,7 +1575,15 @@ void if_reada2(PLW *wk) {
     if_read_sub(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", if_readc);
+void if_readc(PLW *wk) {
+    s32 v;
+    v = a0_read(1);
+    a0_work_calc(1);
+    if (v == 0) {
+        param1_read(wk);
+    }
+    if_read_sub(wk);
+}
 
 extern void (*em_read7_tbl__1135[2])();
 void em_read7(PLW *wk);
