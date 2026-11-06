@@ -723,3 +723,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | esel_work_mov09 | 0x002E6ED0 | matched | Scale the work stride in units of the pointed-to field. |
 | st00_06_move | 0x002CA260 | matched | Temporary schedules addition operands to match original. |
 | st08_08_move | 0x002D2D90 | matched | Signed temporary schedules addition operands to match original. |
+| pshl03_01_mov | 0x0029CC40 | matched | Wide temporary preserves unsigned byte load in countdown. |

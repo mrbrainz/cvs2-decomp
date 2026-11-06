@@ -14306,6 +14306,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pshl03_01_mov@0x0029CC40",
+   "function": "pshl03_01_mov",
+   "address": "0x0029CC40",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pshl03.c",
+   "note": "Wide temporary preserves unsigned byte load in countdown.",
+   "evidence": [
+    "src/pshl03.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "a667dc99",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
