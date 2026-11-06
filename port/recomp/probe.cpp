@@ -93,19 +93,18 @@ void render_on_flip(uint64_t n, PS2Runtime *rt) {
                       << " srcFbp=0x" << srcFbp << std::dec << " preferred=" << usedPref << " ctx0fbp=0x" << std::hex << rt->gs().getContextFrame(0).fbp
                       << " ctx1fbp=0x" << rt->gs().getContextFrame(1).fbp << std::dec << std::endl;
         }
-        if (framelog) {  // P33: raw VRAM occupancy of both double-buffer regions (swizzled, so counts only)
+        if (framelog) {  // P33: raw VRAM occupancy of the displayed buffer (swizzled, so a count only)
             rt->gs().refreshDisplaySnapshot();
             uint32_t sz = 0;
             const uint8_t *vram = rt->gs().lockDisplaySnapshot(sz);
-            size_t a = 0, b = 0;
-            const size_t span = 640u * 224u * 4u;
-            if (vram && sz >= 140u * 8192u + span) {
-                const uint32_t *v0 = reinterpret_cast<const uint32_t *>(vram);
-                const uint32_t *v1 = reinterpret_cast<const uint32_t *>(vram + 140u * 8192u);
-                for (size_t i = 0; i < span / 4; ++i) { a += (v0[i] & 0xFFFFFFu) != 0; b += (v1[i] & 0xFFFFFFu) != 0; }
+            size_t nz = 0;
+            const size_t span = size_t(w) * h * 4u;
+            if (vram && sz >= dispFbp * 8192u + span) {
+                const uint32_t *v = reinterpret_cast<const uint32_t *>(vram + dispFbp * 8192u);
+                for (size_t i = 0; i < span / 4; ++i) nz += (v[i] & 0xFFFFFFu) != 0;
             }
             rt->gs().unlockDisplaySnapshot();
-            std::cout << "[vram] flip=" << n << " fbp0_nonzero=" << a << " fbp8c_nonzero=" << b << std::endl;
+            std::cout << "[vram] flip=" << n << " display_fbp=0x" << std::hex << dispFbp << std::dec << " nonzero=" << nz << std::endl;
         }
         uint32_t *fb = port_framebuffer();
         if (fb) {
