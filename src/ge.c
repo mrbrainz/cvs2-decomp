@@ -434,7 +434,29 @@ INCLUDE_ASM("asm/nonmatchings/ge", ge_model_015);
 
 INCLUDE_ASM("asm/nonmatchings/ge", ge_model_016);
 
-INCLUDE_ASM("asm/nonmatchings/ge", ge_model_017_sub);
+extern u8 model_work[];
+s64 stg_mdlmove_calc(M2C_UNK *, M2C_UNK, s16, M2C_UNK);
+extern u8 ge_017_chr[];
+void ge_model_017_sub(void *arg0);
+void ge_model_017_sub(void *arg0) {
+    struct { s8 p[0x1e]; s16 v; } *fa_arg0_1E;
+    struct { s8 p[0x88]; s16 v; } *fa_arg0_88;
+    s16 temp_v1;
+    s32 val;
+
+    fa_arg0_88 = (void *)arg0;
+    fa_arg0_1E = (void *)arg0;
+    temp_v1 = fa_arg0_1E->v + 1;
+    fa_arg0_1E->v = temp_v1;
+    if ((s16) temp_v1 >= 0x30) {
+        fa_arg0_1E->v = 0;
+        return;
+    }
+    val = (s16) stg_mdlmove_calc((void *)ge_017_chr, 0x30, fa_arg0_1E->v, 6);
+    val += M2C_FIELD(arg0, s16 *, 0x90);
+    fa_arg0_88->v = val;
+    M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", ge_model_018);
 
