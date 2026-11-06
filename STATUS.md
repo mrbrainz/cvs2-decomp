@@ -627,3 +627,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl1f_sp432 | 0x0022F770 | matched | Mutation probe 4; full ELF byte-identical ninja verified |
 | pshl09_00_die0 | 0x0029EED0 | matched | Mutation probe 4; full ELF byte-identical ninja verified |
 | em_move12 | 0x0018A900 | matched | Mutation probe 4; full ELF byte-identical ninja verified |
+| read012 | 0x00185C80 | matched | Static em_read0_sub enables matching register allocation; full byte-identical build and coverage check passed. |

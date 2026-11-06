@@ -12386,6 +12386,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "read012@0x00185C80",
+   "function": "read012",
+   "address": "0x00185C80",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "Static em_read0_sub enables matching register allocation; full byte-identical build and coverage check passed.",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "2200fbee",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
