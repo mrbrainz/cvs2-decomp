@@ -135,7 +135,17 @@ void type02_app_001CD9F0(PLW *wk) {
     type01_app_tbl__138[(u8) wk->unk_3C5[0]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl04", ty02_app00_001CDA10);
+void ty02_app00_001CDA10(PLW *wk);
+void ty02_app00_001CDA10(PLW *wk) {
+    ((u8 *) wk->unk_3C5)[0] += 1;
+    wk->unk_1B1[1] = 1;
+    wk->vel_x = 0x18000;
+    wk->acc_x = 0;
+    wk->timer = 0x16;
+    wk->timer2 = 0;
+    rate_x_dir(wk, 1);
+    pl_char_set(wk, 0, 0x51);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl04", ty02_app01_001CDA80);
 
