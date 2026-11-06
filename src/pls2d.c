@@ -12,7 +12,23 @@ void pls2d_die();
 
 INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_set);
 
-INCLUDE_ASM("asm/nonmatchings/pls2d", free_set_0028F3C0);
+extern u8 free_mv_tbl__53[];
+void free_set_0028F3C0(void *arg0, s32 arg1, s8 arg2) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, s32 *, 0x10) = (s32) (((s32 *)free_mv_tbl__53)[(arg1 & 0xFF)]);
+        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        *(V3f *)((u8 *)temp_v0 + 0x3C) = *(V3f *)((u8 *)arg0 + 0x3C);
+        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
+        M2C_FIELD(temp_v0, s8 *, 0x21) = arg2;
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+    }
+}
 
 extern u8 pls2d_fr5_move[];
 void free_set2_0028F470(void *arg0, s8 arg1, s8 arg2);
