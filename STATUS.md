@@ -854,3 +854,8 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | daimon_char_set | 0x00282050 | matched | Matched related function structure and call arguments. |
 | type01_die | 0x002861F0 | matched | Matched related function structure and call arguments. |
 | efct04_move | 0x0017B080 | matched | Matched related function structure and call arguments. |
+| dm06_tbl_set | 0x00168CA0 | matched | Matched related function structure and typed data access. |
+| pl2d_sp091 | 0x0025BC30 | matched | Matched related function structure and typed data access. |
+| pls26_set | 0x00287E30 | matched | Matched related function structure and typed data access. |
+| pshl2d_00_mov | 0x002BA390 | matched | Matched related function structure and typed data access. |
+| dm06_id09_move | 0x001697E0 | matched | Matched related function structure and typed data access. |

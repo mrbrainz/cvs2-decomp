@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void dm06_id09_move(PLW *wk);
 void dm06_id11_move();
 void dm06_id11_init();
 void dm06_id10_init();
@@ -36,7 +37,29 @@ loop_5:
 
 INCLUDE_ASM("asm/nonmatchings/dm06", get_seq_idx_00168BC0);
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_tbl_set);
+extern u8 dm06_pos_tbl[], dm06_ang_tbl[];
+void dm06_tbl_set(PLW *wk, s16 arg1);
+void dm06_tbl_set(PLW *wk, s16 arg1) {
+    struct vec3 { f32 v[3]; };
+    u32 temp_a2;
+    u8 temp_a1_2;
+    void *temp_a1;
+    void *temp_v1;
+
+    temp_a1 = (void *) (*((u32 *)((u8 *)dm06_pos_tbl + (((s8) M2C_FIELD(wk, s8 *, 0x20)) << 2))) + ((arg1 * 3) << 2));
+    *(struct vec3 *)((u8 *)wk + 0x30) = *(struct vec3 *)((u8 *)temp_a1 + 0);
+    temp_a1_2 = M2C_FIELD(wk, u8 *, 0x21);
+    if (temp_a1_2 != 0xFF) {
+        temp_a2 = (u32) ((arg1 * 3) << 2);
+        temp_v1 = (void *) (*((u32 *)((u8 *)dm06_ang_tbl + ((temp_a1_2 & 0xFF) << 2))));
+        temp_v1 = (void *) ((u32) temp_v1 + temp_a2);
+        *(struct vec3 *)((u8 *)wk + 0x7C) = *(struct vec3 *)((u8 *)temp_v1 + 0);
+        return;
+    }
+    M2C_FIELD(wk, u32 *, 0x7C) = 0;
+    M2C_FIELD(wk, u32 *, 0x80) = 0;
+    M2C_FIELD(wk, u32 *, 0x84) = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm06", dm06_pos_set);
 
@@ -157,7 +180,35 @@ void dm06_id09_init(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm06", dm06_id09_move);
+extern M2C_UNK time_tbl__359;
+void dm06_id09_move(PLW *wk) {
+    s16 temp_v1_2;
+    s8 temp_a1;
+    s8 temp_a1_2;
+    u32 temp_v1;
+
+    temp_a1 = wk->unk_020;
+    if (temp_a1 != 4) {
+        temp_v1 = *((u8 *)&time_tbl__359 + temp_a1);
+        M2C_FIELD(wk, f32 *, 0x104) = 0.0625f * (f32) temp_v1;
+        return;
+    }
+    temp_a1_2 = wk->unk_005;
+    switch (temp_a1_2) {                            /* irregular */
+    case 0:
+        wk->timer = 0x14;
+        wk->unk_005 += 1;
+        break;
+    case 1:
+        temp_v1_2 = wk->timer - 1;
+        wk->timer = temp_v1_2;
+        if ((s16) temp_v1_2 < 0) {
+            wk->unk_002 ^= 1;
+            wk->timer = 0x14;
+        }
+        break;
+    }
+}
 
 extern void (*dm06_id0a_jmp__375[2])();
 void dm06_id0a();

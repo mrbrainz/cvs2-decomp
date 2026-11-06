@@ -16926,6 +16926,106 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "dm06_tbl_set@0x00168CA0",
+   "function": "dm06_tbl_set",
+   "address": "0x00168CA0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm06.c",
+   "note": "Matched related function structure and typed data access.",
+   "evidence": [
+    "src/dm06.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl2d_sp091@0x0025BC30",
+   "function": "pl2d_sp091",
+   "address": "0x0025BC30",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl2d.c",
+   "note": "Matched related function structure and typed data access.",
+   "evidence": [
+    "src/pl2d.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls26_set@0x00287E30",
+   "function": "pls26_set",
+   "address": "0x00287E30",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls26.c",
+   "note": "Matched related function structure and typed data access.",
+   "evidence": [
+    "src/pls26.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl2d_00_mov@0x002BA390",
+   "function": "pshl2d_00_mov",
+   "address": "0x002BA390",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pshl2d.c",
+   "note": "Matched related function structure and typed data access.",
+   "evidence": [
+    "src/pshl2d.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm06_id09_move@0x001697E0",
+   "function": "dm06_id09_move",
+   "address": "0x001697E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm06.c",
+   "note": "Matched related function structure and typed data access.",
+   "evidence": [
+    "src/dm06.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
