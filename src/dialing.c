@@ -110,13 +110,48 @@ void dialing_10(void) {
     dial10_jmp_tbl__90[COM_R_No_2]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/dialing", dialing_20);
+M2C_UNK AvepppGetStatus(M2C_UNK *);
+extern s32 Connect_cansel_ctr;
+extern s8 reset_NG_flag;
+extern u8 statpara_00554840[];
+void dialing_20(void);
+void dialing_20(void) {
+    s16 temp_v1;
+
+    reset_NG_flag = 1;
+    if (tk_sw_new_ck(0x8000) != 0) {
+        Connect_cansel_ctr += 1;
+    } else {
+        Connect_cansel_ctr = 0;
+    }
+    if (Connect_cansel_ctr > 0x3C) {
+        Vs_Cnt_0 = 0;
+    }
+    temp_v1 = Vs_Cnt_0 - 1;
+    Vs_Cnt_0 = temp_v1;
+    if ((s16) temp_v1 < 0) {
+        COM_R_No_1++;
+        return;
+    }
+    AvepppGetStatus((void *)statpara_00554840);
+}
 
 INCLUDE_ASM("asm/nonmatchings/dialing", dialing_30);
 
 INCLUDE_ASM("asm/nonmatchings/dialing", dialing_40);
 
-INCLUDE_ASM("asm/nonmatchings/dialing", dialing_50);
+extern s16 dcon_tk_w[];
+void dialing_50(void);
+void dialing_50(void) {
+    s16 temp_v1;
+
+    temp_v1 = dcon_tk_w[0x4] - 1;
+    dcon_tk_w[0x4] = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        sdStreamStopN();
+        COM_R_No_1++;
+    }
+}
 
 extern s16 dcon_tk_w[];
 extern u8 COM_R_No_1;

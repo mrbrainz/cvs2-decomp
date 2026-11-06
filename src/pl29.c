@@ -1243,7 +1243,24 @@ void pl29_sp64(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp65);
+void pl29_sp65(PLW *arg0);
+void pl29_sp65(PLW *arg0) {
+    s32 temp_v1;
+    u8 *temp_s0;
+
+    temp_s0 = (u8 *)arg0 + 0x3C0;
+    pl_char_move(arg0);
+    if (arg0->frm_03 != 0) {
+        arg0->frm_03 = 0;
+        temp_v1 = temp_s0[7] - 1;
+        temp_s0[7] = temp_v1;
+        if ((temp_v1 & 0xFF) <= 0) {
+            arg0->step += 1;
+            temp_s0[5] = 1;
+            pl_char_set(arg0, 2, arg0->unk_142 + 0x35);
+        }
+    }
+}
 
 void pl29_sp6_key_ck(PLW *wk) {
     if (!(wk->lever_act & 0x700)) {
