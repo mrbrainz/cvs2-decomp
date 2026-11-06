@@ -26,7 +26,37 @@ s32 flMISCGetMicroSecond(void) {
 
 INCLUDE_ASM("asm/nonmatchings/vib", vib_connect_ck);
 
-INCLUDE_ASM("asm/nonmatchings/vib", Vib_init);
+M2C_UNK scePadSetActAlign(s32, M2C_UNK, M2C_UNK *);
+extern u8 Vib_work[];
+extern u8 act_align[8];
+extern s8 act_direct[8];
+void Vib_init(void);
+void Vib_init(void) {
+    s32 var_s0;
+    M2C_UNK *var_s1;
+
+    act_align[0] = 0;
+    act_align[1] = 1;
+    act_align[2] = 0xFF;
+    act_direct[0] = 0;
+    act_align[3] = 0xFF;
+    act_direct[1] = 0;
+    act_align[4] = 0xFF;
+    act_direct[2] = 0;
+    act_align[5] = 0xFF;
+    act_direct[3] = 0;
+    act_direct[4] = 0;
+    var_s1 = (void *)Vib_work;
+    act_direct[5] = 0;
+    var_s0 = 0;
+    do {
+        M2C_FIELD(var_s1, s32 *, 0) = 0;
+        M2C_FIELD(var_s1, s32 *, 4) = 0;
+        scePadSetActAlign(var_s0, 0, (M2C_UNK *)act_align);
+        var_s0 += 1;
+        var_s1 += 2;
+    } while (var_s0 < 2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/vib", Vib_req);
 
