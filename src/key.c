@@ -736,7 +736,7 @@ void key_handakuten(void) {
     }
 }
 
-M2C_UNK kbd_exec();
+void kbd_exec(void);
 void kbd_kill();
 void key_han_zen();
 void key_han_zen(void) {
@@ -1003,6 +1003,7 @@ void skb_kill(void) {
 }
 
 void tk_eff_mv();
+extern void *tk_eff_set(s32, s16, void *);
 extern s16 csr_pos_tbl[];
 void kmj_exec();
 void kmj_exec(void) {
@@ -1027,7 +1028,35 @@ void kmj_kill(void) {
     M2C_FIELD(kb, u8 *, 0x51) = 0U;
 }
 
-INCLUDE_ASM("asm/nonmatchings/key", kbd_exec);
+void kbd_exec(void) {
+    s32 mode;
+    void *temp_v0;
+    void *temp_v0_3;
+    void *temp_v0_4;
+    void *temp_v0_5;
+
+    temp_v0 = tk_eff_set(1, (zenkaku_ck() == 0) ? 0x2C : 0x2D, (void *) tk_eff_mv);
+    M2C_FIELD(temp_v0, void **, 0x14) = (void *) kb;
+    M2C_FIELD(temp_v0, s32 *, 0x38) = 0x40A00000;
+    M2C_FIELD(kb, void **, 0x2C) = temp_v0;
+    mode = inp_mode_get();
+    temp_v0_3 = tk_eff_set(1, mode + 0x2E, (void *) tk_eff_mv);
+    M2C_FIELD(temp_v0_3, void **, 0x14) = (void *) kb;
+    M2C_FIELD(temp_v0_3, s32 *, 0x38) = 0x40A00000;
+    M2C_FIELD(kb, void **, 0x30) = temp_v0_3;
+    if (mode < 2) {
+        temp_v0_4 = tk_eff_set(1, (kanainp_ck() == 0) ? 0x32 : 0x33, (void *) tk_eff_mv);
+        M2C_FIELD(temp_v0_4, void **, 0x14) = (void *) kb;
+        M2C_FIELD(temp_v0_4, s32 *, 0x38) = 0x40A00000;
+        M2C_FIELD(kb, void **, 0x34) = temp_v0_4;
+    } else {
+        M2C_FIELD(kb, void **, 0x34) = 0;
+    }
+    temp_v0_5 = tk_eff_set(1, 0x34, (void *) tk_eff_mv);
+    M2C_FIELD(temp_v0_5, void **, 0x14) = (void *) kb;
+    M2C_FIELD(temp_v0_5, s32 *, 0x38) = 0x4099999A;
+    M2C_FIELD(kb, void **, 0x38) = temp_v0_5;
+}
 
 void kbd_kill();
 void kbd_kill(void) {
