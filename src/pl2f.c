@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void sp3_se_set(PLW *wk);
 void sp6_shot_ck(void *arg0);
 void sp5_shot_ck(void *arg0);
 void sp4_shot_ck(void *arg0);
@@ -1420,7 +1421,31 @@ void sp3_rate_set(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2f", sp3_rate_sub);
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", sp3_se_set);
+void sp3_se_set(PLW *wk) {
+    s8 *p = (s8 *)((u8 *)wk + 0x3C0) + 0x1F;
+    u32 temp_v1;
+    s8 temp_v1_2;
+
+    if (wk->unk_3D7[8] == 0) {
+        if (wk->frm_02 & 2) {
+            *p = 2;
+            wk->unk_08F = 0x10;
+            CpSnd_pl_vo_Req(wk, 0x29);
+        }
+    } else {
+        temp_v1 = *((volatile u8 *)wk + 0x8F);
+        temp_v1--;
+        wk->unk_08F = temp_v1;
+        if (!(temp_v1 & 0xFF)) {
+            temp_v1_2 = *p;
+            if (temp_v1_2 != 0) {
+                *p = temp_v1_2 - 1;
+                wk->unk_08F = 0x10;
+                CpSnd_pl_vo_Req(wk, 0x29);
+            }
+        }
+    }
+}
 
 extern void (*pl2f_sp4_tbl__959[])();
 void pl2f_sp4();
