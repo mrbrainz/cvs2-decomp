@@ -4,7 +4,7 @@ Flat by design: scripts import each other by bare module name (`import xplat`), 
 
 | Domain | Files |
 |---|---|
-| Build / gate | `check.py`, `check_commit.sh`, `coverage.py`, `coverage_baseline.json`, `mwcc.sh`, `mwcc_guard.py`, `ghidra.sh`, `candidates.py` |
+| Build / gate | `setup_vendor.sh`, `check.py`, `check_commit.sh`, `coverage.py`, `coverage_baseline.json`, `mwcc.sh`, `mwcc_guard.py`, `ghidra.sh`, `candidates.py` |
 | Matching core | `matching.py`, `match_db.py`, `match_runs.py`, `match_results.py`, `match_baseline.py`, `match_phase.py`, `match_classify.py`, `match_family.py`, `match_route.py`, `match_setup.py`, `match_normalize.py`, `match_progress.py`, `hand_matches.py` |
 | Matching runners | `match_daemon.py`, `match_supervisor.py`, `match_worker.py`, `match_bundle.py`, `match_ladder*.py`, `match_queue_integrate.py`, `match_local*.py`, `match_repair.py`, `match_gate_fix.py`, `match_twin*.py`, `match_telemetry.py`, `match_mcp.py` |
 | Matching LLM benches | `match_api_bench.py`, `match_codex_bench.py`, `match_openai_api.py`, `match_request_*.py` |
@@ -18,7 +18,7 @@ Flat by design: scripts import each other by bare module name (`import xplat`), 
 | Runtime RE | `pcsx2dbg.py`, `pine.py`, `pcsx2-debugserver/` |
 | Static recomp | `recomp_*.py`, `find_files.py` |
 | Fixtures | `flagtests/` |
-| Vendored (gitignored / submodule) | `m2c/`, `decomp-permuter/`, `mwccgap/`, `compilers/`, `bin/` |
+| Vendored (gitignored clones; pins and patch in `setup_vendor.sh`) | `m2c/`, `decomp-permuter/`; submodule `mwccgap/`; local installs `compilers/`, `bin/` |
 
 Rules for new tools:
 - Reusable and used twice → here, with a `test_<name>.py` and an ownership-row entry. Otherwise `try/scratch/<topic>/`.
