@@ -781,3 +781,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | load_selface_set | 0x00142600 | matched | Pointer-based work-memory offset. |
 | st08_01_move | 0x00174AF0 | matched | Restored double-precision comparison constant. |
 | st08_01_move_002D28A0 | 0x002D28A0 | matched | Restored double-precision comparison constant. |
+| st00_0d_move | 0x002CADD0 | matched | Restored double-precision comparison constant. |
+| st01_move | 0x002D5490 | matched | Restored double-precision comparison constant. |
