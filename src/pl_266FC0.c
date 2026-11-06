@@ -24,6 +24,7 @@ void pl_mv020();
 void pl_dm23();
 void pl_com_clr();
 #include "m2c.h"
+void dm_grd_init(PLW *wk);
 s32 pl_jatck_set(PLW *arg0);
 void pl_jump_set(PLW *arg0);
 void pl_mv023(PLW *arg0);
@@ -2626,9 +2627,57 @@ void dm_ranbu(PLW *wk) {
     pl_char_set(wk, 1, 6);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", dm_grd_init);
-
 void dm_grd_piyo();
+void dm_grd_init(PLW *wk) {
+    PLW *temp_s1;
+
+    temp_s1 = wk->opp;
+    wk->step = 2;
+    dm_chr_dir_set();
+    if (wk->unk_157 == 0) {
+        wk->unk_186[0] = 1;
+        wk->timer = 0;
+        wk->timer2 = 0;
+        if (wk->unk_1A9 < 0) {
+            dm_grd_piyo(wk);
+            return;
+        }
+        if (wk->unk_549 == 0) {
+            if (wk->unk_1B7 == 0) {
+                pl_char_set(wk, 1, 0xC);
+                return;
+            }
+            pl_char_set(wk, 1, 0xF);
+            return;
+        }
+        if ((u8) temp_s1->unk_196[2] != 0) {
+            wk->unk_1B7 = 1;
+            pl_char_set(wk, 1, 0xF);
+        } else if ((temp_s1->unk_157 != 0) || (temp_s1->unk_1B7 == 0)) {
+            wk->unk_1B7 = 0;
+            pl_char_set(wk, 1, 0xC);
+        } else {
+            wk->unk_1B7 = 1;
+            pl_char_set(wk, 1, 0xF);
+        }
+        if ((wk->hitstop == 0) && (wk->unk_14E == 0)) {
+            pl_dm_init1(wk);
+        }
+    } else {
+        wk->unk_186[0] = 2;
+        wk->unk_157 = -1;
+        wk->unk_190[0] = 0xA;
+        if (wk->unk_1A9 < 0) {
+            dm_grd_piyo(wk);
+            return;
+        }
+        pl_char_set(wk, 1, 0x12);
+        if ((wk->hitstop == 0) && (wk->unk_14E == 0)) {
+            pl_dm_init1(wk);
+        }
+    }
+}
+
 void dm_grd_piyo(PLW *wk) {
     gc_init(wk);
     wk->unk_19E[0] = 0;

@@ -193,4 +193,26 @@ INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id0c);
 
 INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id0d);
 
-INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id0e);
+typedef struct { f32 x, y, z; } V3f;
+extern u8 mdl_tbl__523[3];
+extern u8 pos_tbl__524[];
+void dm08_id0e(PLW *wk);
+void dm08_id0e(PLW *wk) {
+    void *temp_a2;
+
+    if (wk->unk_004 == 0) {
+        wk->disp_flags &= ~0xE;
+        wk->unk_004 += 1;
+        if ((u8) wk->unk_021 == 0) {
+            wk->disp_flags |= 0x400;
+            wk->scale_x = 0x3F800000;
+            wk->scale_y = 0x3E28F5C3;
+            wk->scale_z = 0;
+            return;
+        }
+        temp_a2 = (u8 *)pos_tbl__524 + (Sys->unk_03B[0x1D] * 0xC);
+        *(V3f *)((u8 *)wk + 0x30) = *(V3f *)temp_a2;
+        wk->unk_088 = mdl_tbl__523[Sys->unk_03B[0x1D]];
+        wk->unk_02C = model_work + 0x40;
+    }
+}
