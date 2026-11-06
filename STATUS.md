@@ -795,3 +795,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | type05_move_002868B0 | 0x002868B0 | matched | Aggregate float copies and corrected dispatch arguments. |
 | type00_move_00277450 | 0x00277450 | matched | Aggregate float copies and corrected dispatch arguments. |
 | dm20_calc_point3 | 0x00170EE0 | matched | Corrected interpolation argument and aggregate float local. |
+| pls10_fr_1_pos_set | 0x0027B190 | matched | Aggregate position copy and signed position table. |
