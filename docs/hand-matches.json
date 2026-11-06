@@ -16426,6 +16426,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "if_read6@0x00187E30",
+   "function": "if_read6",
+   "address": "0x00187E30",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "Restored input read and 16-bit dispatcher error value.",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "if_reada@0x00188090",
+   "function": "if_reada",
+   "address": "0x00188090",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "Restored input read and 16-bit dispatcher error value.",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "em_reada1@0x00188560",
+   "function": "em_reada1",
+   "address": "0x00188560",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "Restored input read and 16-bit dispatcher error value.",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

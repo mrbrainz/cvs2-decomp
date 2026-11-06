@@ -829,3 +829,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | com_tukamaru | 0x0022B350 | matched | Correct command arguments and guard return layout. |
 | pls2d_fr2_move | 0x0028F620 | matched | Restored effect dispatch arguments. |
 | pls2d_fr3_move | 0x0028F6A0 | matched | Restored effect dispatch arguments. |
+| if_read6 | 0x00187E30 | matched | Restored input read and 16-bit dispatcher error value. |
+| if_reada | 0x00188090 | matched | Restored input read and 16-bit dispatcher error value. |
+| em_reada1 | 0x00188560 | matched | Restored input read and 16-bit dispatcher error value. |
