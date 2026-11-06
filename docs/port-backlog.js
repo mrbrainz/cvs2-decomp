@@ -76,24 +76,6 @@
     "origin": "user live run log 2026-11-06"
    },
    {
-    "id": "P33",
-    "order": 3,
-    "phase": "Q3",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/recomp/probe.cpp render_on_flip",
-     "port/shims/host_render.c present"
-    ],
-    "title": "Window flicker in live recomp run",
-    "description": "Reported 2026-11-06 by user during the P06 live run: the window flickers (menus still usable up to character select). UNVERIFIED hypothesis: the GS presentation frame saved by the probe is 640x224 (one field), but the host framebuffer is 640x448, so render_on_flip copies only the top half each flip and alternating fields or stale lower rows flicker. Check frame heights and field parity per flip, whether the lower half is cleared, and whether present runs at the right time relative to flFlip's own port_gfx_present. Record evidence before changing anything.",
-    "done_when": "Cause identified with evidence; window shows a stable picture on title, menus and character select.",
-    "note": "2026-11-06: user reports the flicker is still intense on the -O1 build (about 41 flips/s headless), so it is not caused by the low frame rate; the field/height hypothesis (640x224 frames into a 640x448 buffer, UNVERIFIED) is again the lead. Evidence to collect: frame heights and field parity per flip, whether the lower half is cleared. EVIDENCE 2026-11-06 (CVS2_PROBE_FRAMELOG=1, -O1, 441 flips): the field/height hypothesis is REFUTED (frames are 640x224 and the copy is correct). Cause of the flicker: the presented frame alternates every flip between display fbp 0x0 (picture, e.g. 13,148 lit px) and display fbp 0x8c (all black, 221 of 441 frames from flip ~115). Raw VRAM occupancy per flip: fbp 0x8c has 0 non-zero words on all 452 sampled flips while fbp 0x0 always holds the picture, although the draw-context FRAME fbp does alternate (ctx0/ctx1 fbp 0x8c on the flip that displays 0x0 and 0x0 on the flip that displays 0x8c). So draws never land in the second buffer. Open question for the next step: why the GS rasteriser writes only fbp 0 (draws before the swap lands, kicks latching a stale frame, or a draw path that ignores the context FRAME); read gs_cpu_backend.cpp draw target selection and sceGsSwapDBuff ordering vs the game draw. ROOT CAUSE + FIX 2026-11-06: PS2Recomp stub sceGsSetDefDBuffDc placed frame buffer 1 at zbufAddr (sceGszbufaddr = start of the Z buffer, after BOTH frames), so fb1 (page 140) overlapped the Z buffer and the per-frame Z-clear sprites (test 0x3200f, alpha-fail writes Z only) erased fb1. Fix: fb1 = one frame of pages (70 for 640x224). Kept as tools/ps2recomp-dbuff-fb1.patch, applied by tools/setup_vendor.sh (rebuild ps2_runtime). After the fix the displayed buffer alternates fbp 0x0/0x46 and both hold the picture (186 + 186 content frames, no alternating black frame; headless probe). Remaining: user confirms a stable window in a live run, then mark Done. Does not explain P36 (characters).",
-    "origin": "P06 live test, user report"
-   },
-   {
     "id": "P24",
     "order": 6,
     "phase": "Q8",
@@ -511,6 +493,23 @@
     "description": "User, -O1 live run 2026-11-06 after P35: the fight is entered (Sys 2 1 2 2, flips advancing) but no characters are on screen and the window still flickers (see P33). UNVERIFIED: characters are drawn by 3D/VU1 paths (Port 3D: host_clay, host_motion) that the static recomp may not route to the host window yet; first check which GS prims/VU1 packets the fight frames contain (gs:prim and packed-xyzf logs) versus the title/menu frames, and whether stage and HUD draw.",
     "done_when": "Cause identified with evidence; a fight frame PNG export shows stage background, HUD and both fighters, or the missing draw path is a named follow-up ticket.",
     "origin": "user live run report 2026-11-06 after P35"
+   },
+   {
+    "id": "P37",
+    "order": 2,
+    "phase": "Q3",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/probe.cpp CVS2_PROBE_FRAMELOG",
+     "tools/compilers/ps2recomp/ps2xRuntime/src/lib/gs/gs_cpu_backend.cpp texture sampling and CLUT"
+    ],
+    "title": "Garbled textures and fonts in the fight scene (live recomp)",
+    "description": "User live run 2026-11-06 after P33: fight scene is stable but stage, HUD and font textures are garbled (speckled noise, rainbow banding on the dunes, scrambled glyphs) while geometry and layout are right. UNVERIFIED hypotheses: wrong 4/8-bit palette (CLUT) lookup or CLUT storage mode, wrong swizzle/format on texture upload (PSMT8/PSMT4, PSMT8H), or a partly missing texture upload. Use PNG frame export plus a per-primitive dump of TEX0 (tbp0, tbw, psm, cbp, cpsm, csm) for the garbled prims to find which formats are involved.",
+    "done_when": "Cause identified with evidence; fight stage, HUD and font render recognisably (exported frame PNG compared with a PCSX2 screenshot).",
+    "origin": "user live run screenshot 2026-11-06"
    }
   ],
   "completed_ids": [
@@ -524,6 +523,7 @@
    "P30",
    "P31",
    "P32",
+   "P33",
    "P35"
   ]
  },
