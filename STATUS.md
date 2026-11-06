@@ -659,3 +659,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | em_reada03 | 0x1886F0 | matched | Use a0_read result across void helper; full ninja byte-identical. |
 | em_read603 | 0x186EC0 | matched | Use signed a0_read result across void helper; full ninja byte-identical. |
 | em2a_special_ck | 0x2510B0 | matched | Restored switch cases and migrated table; full ninja byte-identical. |
+| em_read629 | 0x187AB0 | matched | Use byte a0_read result across void helper; full ninja byte-identical. |
+| if_read1 | 0x187D20 | matched | Use a0_read result across void helper; full ninja byte-identical. |
+| if_read60 | 0x187EB0 | matched | Use a0_read result across void helper; full ninja byte-identical. |

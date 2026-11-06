@@ -13026,6 +13026,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "em_read629@0x187AB0",
+   "function": "em_read629",
+   "address": "0x187AB0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "Use byte a0_read result across void helper; full ninja byte-identical.",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "if_read1@0x187D20",
+   "function": "if_read1",
+   "address": "0x187D20",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "Use a0_read result across void helper; full ninja byte-identical.",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "if_read60@0x187EB0",
+   "function": "if_read60",
+   "address": "0x187EB0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "Use a0_read result across void helper; full ninja byte-identical.",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
