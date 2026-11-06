@@ -12686,6 +12686,86 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "command_st_check@0x294FA0",
+   "function": "command_st_check",
+   "address": "0x294FA0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/cmd.c",
+   "note": "Corrected pointer argument type; full ninja byte-identical.",
+   "evidence": [
+    "src/cmd.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "round_check@0x294A90",
+   "function": "round_check",
+   "address": "0x294A90",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/cmd.c",
+   "note": "Corrected pointer argument type; full ninja byte-identical.",
+   "evidence": [
+    "src/cmd.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "edit_dead_check@0x158590",
+   "function": "edit_dead_check",
+   "address": "0x158590",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/ge.c",
+   "note": "Corrected return declarations; full ninja byte-identical.",
+   "evidence": [
+    "src/ge.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "select_subtostr@0x34F620",
+   "function": "select_subtostr",
+   "address": "0x34F620",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/select.c",
+   "note": "Corrected local argument types; full ninja byte-identical.",
+   "evidence": [
+    "src/select.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
