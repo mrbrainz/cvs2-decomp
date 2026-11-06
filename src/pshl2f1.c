@@ -168,7 +168,20 @@ void pshl2f0_ers(PLW *wk) {
     Push_hitck();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl2f1", pshl2f1_move);
+extern void (*pshl2f1_jmp_tbl__129[])();
+void pshl2f1_move(PLW *wk);
+void pshl2f1_move(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->owner;
+    if (M2C_FIELD(Sys, s16 *, 0x11C) == -1) {
+        temp_a1->shell = 0;
+        temp_a1->unk_1D6 -= 1;
+        Push_hitck(wk);
+        return;
+    }
+    pshl2f1_jmp_tbl__129[wk->unk_004](wk);
+}
 
 void pshl2f1_mov();
 void pshl2f_init_comn();

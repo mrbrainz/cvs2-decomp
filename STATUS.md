@@ -848,3 +848,9 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | sel_item14_set | 0x001B9B80 | matched | Matched selection-setter loop and early allocation return. |
 | efct_move_00180C90 | 0x00180C90 | matched | Aggregate effect copies and corrected function declaration. |
 | free_move_00180BC0 | 0x00180BC0 | matched | Aggregate effect copies and corrected function declaration. |
+| type03_move_00283A10 | 0x00283A10 | matched | Matched related function structure and call arguments. |
+| pshl2f1_move | 0x002BCA40 | matched | Matched related function structure and call arguments. |
+| type02_move | 0x00277870 | matched | Matched related function structure and call arguments. |
+| daimon_char_set | 0x00282050 | matched | Matched related function structure and call arguments. |
+| type01_die | 0x002861F0 | matched | Matched related function structure and call arguments. |
+| efct04_move | 0x0017B080 | matched | Matched related function structure and call arguments. |

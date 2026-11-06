@@ -185,7 +185,18 @@ void ty01_m00_00277810(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls0a", type02_move);
+extern void (*pls0a_jmp_tbl__104[])();
+void type02_move(PLW *wk);
+void type02_move(PLW *wk) {
+    PLW *temp_a1;
+
+    temp_a1 = wk->owner;
+    wk->unk_024 = temp_a1->unk_024;
+    wk->unk_08B = temp_a1->unk_08B + 1;
+    *(Type01Position *)((char *)wk + 0x48) =
+        *(Type01Position *)((char *)temp_a1 + 0x48);
+    pls0a_jmp_tbl__104[wk->unk_004](wk, temp_a1);
+}
 
 void type02_mov();
 void type02_int(PLW *wk);

@@ -11,6 +11,7 @@ typedef s64 M2C_UNK64;
 void pls1b_mov7_01();
 void pls1b_die();
 #include "m2c.h"
+void daimon_char_set(PLW *wk);
 typedef struct { f32 x, y, z; } V3f;
 typedef struct { f32 a, b, c, d; } V4f;
 void s_daimon_char_set(PLW *wk);
@@ -585,7 +586,16 @@ void pls1b_mov7_05(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pls1b", pls1b_mov7_sub);
 
-INCLUDE_ASM("asm/nonmatchings/pls1b", daimon_char_set);
+extern u8 daimon_tbl__393[];
+void daimon_char_set(PLW *wk) {
+    u8 *temp_a1;
+    u8 *p;
+
+    temp_a1 = wk->owner->cd->anim;
+    p = &temp_a1[M2C_FIELD(temp_a1, s32 *, 0xC)];
+    wk->step = *(s8 *)(daimon_tbl__393 + wk->unk_020 * 0xC + (u8)wk->unk_021 * 4);
+    ef_char_set(wk, p, (s32)wk->step);
+}
 
 extern u8 s_daimon_tbl__399[];
 void s_daimon_char_set(PLW *wk) {

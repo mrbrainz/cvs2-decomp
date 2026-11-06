@@ -262,7 +262,26 @@ void type02_mov_00283990(PLW *wk) {
     *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_s0->pos_fx_x;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls1e", type03_move_00283A10);
+extern void (*type03_jmp_tbl__152[])();
+void type03_move_00283A10(PLW *wk);
+void type03_move_00283A10(PLW *wk) {
+    PLW *temp_a2;
+    PLW *temp_a3;
+    s8 temp_a1;
+
+    temp_a2 = wk->owner;
+    temp_a1 = wk->unk_001;
+    temp_a3 = temp_a2->opp;
+    if (temp_a1 != temp_a2->unk_001) {
+        Push_work();
+        return;
+    }
+    wk->unk_024 = temp_a2->unk_024;
+    wk->unk_08B = -1;
+    if (((u8 *)temp_a3->unk_1A3)[1] == 0) {
+        type03_jmp_tbl__152[wk->unk_004]();
+    }
+}
 
 void type03_int_00283A90(PLW *wk);
 void type03_int_00283A90(PLW *wk) {
