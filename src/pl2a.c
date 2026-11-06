@@ -606,7 +606,27 @@ s32 cmd_gc2a_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2a", em2a_special_ck);
+int em2a_special_ck(PLW *wk);
+int em2a_special_ck(PLW *wk) {
+    switch ((u16) wk->unk_200) {
+    case 4:
+    case 8:
+        wk->unk_1AF = 0;
+        /* fallthrough */
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+        return 1;
+    case 5:
+        return em_super_ck();
+    case 6:
+    case 7:
+        return em_super3_ck();
+    default:
+        return 0;
+    }
+}
 
 void em2a_special(PLW *wk) {
     pl2a_special(wk);

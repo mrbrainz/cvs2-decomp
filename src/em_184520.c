@@ -964,7 +964,34 @@ void em_read602(PLW *wk) {
     em_read61(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read603);
+s32 super3_ck(PLW *);
+void em_read603(PLW *arg0);
+void em_read603(PLW *arg0) {
+    s16 temp_v1;
+
+    temp_v1 = (s16)a0_read(2);
+    a0_work_calc(2);
+    switch (temp_v1) {
+    case 0x30:
+    case 0x60:
+        if (super_ck(arg0) != 0) {
+            next_read(arg0);
+            return;
+        }
+        em_read61(arg0);
+        return;
+    case 0x90:
+        if (super3_ck(arg0) != 0) {
+            next_read(arg0);
+            return;
+        }
+        em_read61(arg0);
+        return;
+    default:
+        em_read61(arg0);
+        return;
+    }
+}
 
 void em_read604();
 void em_read604(PLW *wk) {
@@ -1501,7 +1528,34 @@ void em_reada02(PLW *wk) {
     next_read(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_reada03);
+void em_reada03(PLW *arg0);
+void em_reada03(PLW *arg0) {
+    s16 temp_v1;
+
+    temp_v1 = (s16)a0_read(2);
+    a0_work_calc(2);
+    switch (temp_v1) {                              /* irregular */
+    case 0x30:
+        /* fallthrough */
+    case 0x60:
+        if (super_ck(arg0) != 0) {
+            next_read(arg0);
+            return;
+        }
+        sw_case_seek(arg0);
+        return;
+    case 0x90:
+        if (super3_ck(arg0) != 0) {
+            next_read(arg0);
+            return;
+        }
+        sw_case_seek(arg0);
+        return;
+    default:
+        sw_case_seek(arg0);
+        return;
+    }
+}
 
 void em_reada04();
 void em_reada04(PLW *wk) {
