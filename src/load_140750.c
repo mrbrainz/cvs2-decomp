@@ -79,13 +79,32 @@ INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm03);
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm04);
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm05);
+extern s32 RAM_KEEP_WORK_START;
+void load_tex_dm05(void);
+void load_tex_dm05(void) {
+    light_set(0);
+    AR_load_texture_memory(0x8B0, (s32)((u8 *)RAM_KEEP_WORK_START + 0x10500));
+    AR_set_material(model_work + 0x60, (s32)((u8 *)RAM_KEEP_WORK_START + 0x41440), 0x8B0);
+    AR_set_model(model_work + 0x60, (s32)((u8 *)RAM_KEEP_WORK_START + 0x41440));
+}
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm06);
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm07);
+void load_tex_dm07(void);
+void load_tex_dm07(void) {
+    light_set(0);
+    AR_load_texture_memory(0x910, (s32)((u8 *)RAM_KEEP_WORK_START + 0x54DC0));
+    AR_set_material(model_work + 0xC0, (s32)((u8 *)RAM_KEEP_WORK_START + 0x56300), 0x910);
+    AR_set_model(model_work + 0xC0, (s32)((u8 *)RAM_KEEP_WORK_START + 0x56300));
+}
 
-INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm18);
+void load_tex_dm18(void);
+void load_tex_dm18(void) {
+    light_set(0);
+    AR_load_texture_memory(0x8D0, (s32)((u8 *)RAM_KEEP_WORK_START + 0x43F80));
+    AR_set_material(model_work + 0x80, (s32)((u8 *)RAM_KEEP_WORK_START + 0x484C0), 0x8D0);
+    AR_set_model(model_work + 0x80, (s32)((u8 *)RAM_KEEP_WORK_START + 0x484C0));
+}
 
 INCLUDE_ASM("asm/nonmatchings/load_140750", load_tex_dm20);
 

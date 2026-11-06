@@ -15326,6 +15326,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "load_tex_dm05@0x00141C90",
+   "function": "load_tex_dm05",
+   "address": "0x00141C90",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/load_140750.c",
+   "note": "Pointer-based offsets for texture and model work.",
+   "evidence": [
+    "src/load_140750.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "load_tex_dm07@0x00141E60",
+   "function": "load_tex_dm07",
+   "address": "0x00141E60",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/load_140750.c",
+   "note": "Pointer-based offsets for texture and model work.",
+   "evidence": [
+    "src/load_140750.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "load_tex_dm18@0x00141ED0",
+   "function": "load_tex_dm18",
+   "address": "0x00141ED0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/load_140750.c",
+   "note": "Pointer-based offsets for texture and model work.",
+   "evidence": [
+    "src/load_140750.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
