@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read-only attempt-log aggregation shared by match_daemon report and the dashboard (R29).
 
-Record kinds (docs/matching-attempts.md):
+Record kinds (docs/matching/attempts.md):
   call     one scored model call (cheap/strong/cross-*/serial backend)
   cpu      one tier-0 CPU pass (automatch + permuter), cost 0
   summary  matching.py run submission; repeats scores already logged by calls/cpu
