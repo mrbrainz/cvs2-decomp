@@ -15266,6 +15266,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "mv07_01@0x001B0150",
+   "function": "mv07_01",
+   "address": "0x001B0150",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pet1e.c",
+   "note": "Position buffer and movement helper argument.",
+   "evidence": [
+    "src/pet1e.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "mv08_01@0x001B02C0",
+   "function": "mv08_01",
+   "address": "0x001B02C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pet1e.c",
+   "note": "Position buffer and movement helper argument.",
+   "evidence": [
+    "src/pet1e.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "mv0a_01@0x001B0610",
+   "function": "mv0a_01",
+   "address": "0x001B0610",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pet1e.c",
+   "note": "Position buffer and movement helper argument.",
+   "evidence": [
+    "src/pet1e.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
