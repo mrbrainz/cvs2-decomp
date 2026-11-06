@@ -39,7 +39,36 @@ INCLUDE_ASM("asm/nonmatchings/check_19A440", Sjis2Jis);
 
 INCLUDE_ASM("asm/nonmatchings/check_19A440", ExpandFont);
 
-INCLUDE_ASM("asm/nonmatchings/check_19A440", nfReload);
+void nfReload(void);
+void nfReload(void) {
+    s32 var_v1;
+    u8 *base;
+    u8 *temp_a0;
+    u8 *temp_a1;
+    u8 *temp_a1_2;
+
+    nfReload_Init();
+    var_v1 = 0;
+    goto cond;
+body:
+    base = (u8 *) (np + (M2C_FIELD(np, s32 *, 0x14B0) * 0x140));
+    temp_a0 = base + var_v1;
+    if (M2C_FIELD(temp_a0, u8 *, 0xD00) & 2) {
+        M2C_FIELD(temp_a0, u8 *, 0xD00) |= 4;
+        base = (u8 *) (np + (M2C_FIELD(np, s32 *, 0x14B0) * 0x140));
+        temp_a1 = base + var_v1;
+        M2C_FIELD(temp_a1, u8 *, 0xD00) &= 0xFD;
+    }
+    base = (u8 *) (np + (M2C_FIELD(np, s32 *, 0x14B0) * 0x140));
+    temp_a1_2 = base + var_v1;
+    var_v1 += 1;
+    M2C_FIELD(temp_a1_2, u8 *, 0xD00) &= 0xFE;
+cond:
+    if (var_v1 < M2C_FIELD(np, s32 *, 0x14C8)) {
+        goto body;
+    }
+    M2C_FIELD(np, s32 *, 0x14B0) = (s32) (M2C_FIELD(np, s32 *, 0x14B0) ^ 1);
+}
 
 INCLUDE_ASM("asm/nonmatchings/check_19A440", nfCheck);
 
