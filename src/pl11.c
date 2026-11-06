@@ -387,7 +387,32 @@ void pl11_atck(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl11", pl11_nml_p00);
 
-INCLUDE_ASM("asm/nonmatchings/pl11", pl11_nml_p02);
+void pl11_nml_p02(void *arg0);
+void pl11_nml_p02(void *arg0) {
+    PLW *wk = arg0;
+    u16 temp_v1;
+    u16 var_v1;
+    void *temp_s0;
+
+    temp_s0 = (u8 *)arg0 + 0x3C0;
+    pl_atck_move();
+    if ((M2C_FIELD(arg0, s8 *, 0x153) != 0) && (M2C_FIELD(arg0, s8 *, 0x549) == 0)) {
+        temp_v1 = wk->atck_btn;
+        if (temp_v1 != 0) {
+            var_v1 = temp_v1 & 0xFFFF;
+            wk->atck_btn = 0U;
+        } else {
+            var_v1 = M2C_FIELD(arg0, u16 *, 0x4F8);
+        }
+        if ((var_v1 & 0xFFFF & 0x200) && ((M2C_FIELD(arg0, u16 *, 0x4F4) & 0xF) == 4)) {
+            M2C_FIELD(temp_s0, u8 *, 2) = 1U;
+        }
+    }
+    if ((M2C_FIELD(arg0, s8 *, 0xB0) != 0) && (M2C_FIELD(temp_s0, u8 *, 2) != 0)) {
+        M2C_FIELD(arg0, s8 *, 7) = 1;
+        pl_atck_nml(arg0, 0x21);
+    }
+}
 
 void pl11_nml_k00();
 void pl11_nml_k00(void *arg0, s32 arg1) {

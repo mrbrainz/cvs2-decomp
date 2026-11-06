@@ -15506,6 +15506,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl11_nml_p02@0x001FF570",
+   "function": "pl11_nml_p02",
+   "address": "0x001FF570",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl11.c",
+   "note": "Typed player alias for attack-button field.",
+   "evidence": [
+    "src/pl11.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl1f_nml_p02@0x0022E240",
+   "function": "pl1f_nml_p02",
+   "address": "0x0022E240",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl1f.c",
+   "note": "Typed player alias for attack-button field.",
+   "evidence": [
+    "src/pl1f.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
