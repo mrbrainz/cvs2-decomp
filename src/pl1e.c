@@ -347,7 +347,7 @@ void pl1e_jatck_set(PLW *wk) {
 }
 
 s32 cmd_gc1e_ck();
-s32 com_amube(s32);
+s32 com_amube(s32 arg0);
 s32 com_annu(s32 arg0);
 s32 com_ererusi(PLW *arg0);
 s32 com_eye(s32);
@@ -357,7 +357,7 @@ s32 com_kamui(s32);
 M2C_UNK com_provoke_0022B620(s32);
 s32 com_rera(s32 arg0);
 s32 com_rimuse(s32 arg0);
-s32 com_tukamaru(s32);
+s32 com_tukamaru(s32 arg0);
 void pl1e_special_ck();
 void pl1e_special_ck(s32 arg0) {
     if ((com_iru((PLW *) arg0) == 0) && (com_ererusi((PLW *) arg0) == 0) && (com_heal(arg0) == 0) && (com_amube(arg0) == 0) && (com_rimuse(arg0) == 0) && (com_annu(arg0) == 0) && (com_rera(arg0) == 0) && (com_tukamaru(arg0) == 0) && (com_kamui(arg0) == 0) && (com_eye(arg0) == 0) && (cmd_gc1e_ck(arg0) == 0)) {
@@ -432,7 +432,25 @@ s32 com_ererusi(PLW *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", com_amube);
+s32 com_amube(s32 arg0) {
+    s32 temp_s1;
+
+    temp_s1 = arg0 + 0x2D8;
+    if (cmd_63214p_check(arg0, temp_s1) == 1) {
+        if (M2C_FIELD(arg0, s8 *, 0x3C9) != 0) goto block_pass;
+        return 0;
+block_pass:
+        if ((M2C_FIELD(arg0, u8 *, 0x1D6) == 0) && (pl_sp_ok_ck(arg0) == 1)) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 3;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            pl_sp_punch(arg0, temp_s1);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 com_annu(s32 arg0) {
     s32 temp_s0;
@@ -483,7 +501,27 @@ s32 com_rera(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", com_tukamaru);
+s32 com_tukamaru(s32 arg0) {
+    s32 temp_s0;
+
+    temp_s0 = arg0 + 0x2F0;
+    if (cmd_214k_check(arg0, temp_s0) == 1) {
+        if (M2C_FIELD(arg0, s8 *, 0x3C9) != 0) goto block_pass;
+        return 0;
+block_pass:
+        if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 6;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+            M2C_FIELD(arg0, s8 *, 0x3C8) = 0;
+            M2C_FIELD(arg0, s8 *, 0x3C0) = 3;
+            pl_sp_kick(arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl1e", com_kamui);
 

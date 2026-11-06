@@ -16306,6 +16306,86 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "com_sippuu@0x0020EEB0",
+   "function": "com_sippuu",
+   "address": "0x0020EEB0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl16.c",
+   "note": "Correct command arguments and guard return layout.",
+   "evidence": [
+    "src/pl16.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "com_amube@0x0022B0F0",
+   "function": "com_amube",
+   "address": "0x0022B0F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl1e.c",
+   "note": "Correct command arguments and guard return layout.",
+   "evidence": [
+    "src/pl1e.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "cmd_stinger_ck@0x00262B30",
+   "function": "cmd_stinger_ck",
+   "address": "0x00262B30",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl2f.c",
+   "note": "Correct command arguments and guard return layout.",
+   "evidence": [
+    "src/pl2f.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "com_tukamaru@0x0022B350",
+   "function": "com_tukamaru",
+   "address": "0x0022B350",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl1e.c",
+   "note": "Correct command arguments and guard return layout.",
+   "evidence": [
+    "src/pl1e.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

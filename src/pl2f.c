@@ -717,7 +717,7 @@ s32 cmd_patriot_ck(s32 arg0);
 s32 cmd_prisoner_ck();
 s32 cmd_provoke_ck_00262EB0(s32);
 s32 cmd_steel_ck(PLW *arg0);
-s32 cmd_stinger_ck(s32);
+s32 cmd_stinger_ck(s32 arg0);
 s32 cmd_sweeper_ck(s32 arg0);
 void pl2f_special_ck();
 void pl2f_special_ck(s32 arg0) {
@@ -800,7 +800,25 @@ s32 cmd_patriot_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", cmd_stinger_ck);
+s32 cmd_stinger_ck(s32 arg0) {
+    s32 temp_s0;
+
+    temp_s0 = arg0 + 0x2E0;
+    if (cmd_623k_check(arg0, temp_s0) == 1) {
+        if (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) goto block_pass;
+        return 0;
+block_pass:
+        if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 4;
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            pl_sp_kick(arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 cmd_delta_atck_ck(s32 arg0) {
     if (cmd_PPP_check() == 1) {
