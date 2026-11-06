@@ -1411,7 +1411,23 @@ void pl2d_sp090(PLW *wk) {
     pl_char_set(wk, 2, 0x23);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2d", pl2d_sp091);
+void pl2d_sp091(PLW *wk);
+void pl2d_sp091(PLW *wk) {
+    s8 temp_v1;
+
+    pl_char_move(wk);
+    temp_v1 = wk->frm_03;
+    if (temp_v1 == 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 0;
+        shl_super_time_set(wk);
+    } else if (temp_v1 == 1) {
+        if ((u8) wk->unk_1A3[1] == 0) {
+            wk->unk_1A3[1] = 1;
+            pl_spcom_ef(wk, -0x34, 0x2C);
+        }
+    }
+}
 
 void pl2d_sp092();
 void pl2d_sp092(PLW *wk) {
