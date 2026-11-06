@@ -51,3 +51,11 @@ try/**/*.s
 tools/dashboard-tauri/target/
 tools/dashboard-tauri/app/icons/
 tools/dashboard-tauri/app/gen/
+trash/
+
+# recomp run output
+port/recomp/mc0/
+port/recomp/mc1/
+port/recomp/*.png
+# quarantined debris
+trash/

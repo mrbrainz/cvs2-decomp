@@ -56,7 +56,7 @@ SYSTEM = """You match C to PS2 EE assembly compiled by Metrowerks MWCC 2.4.1 wit
 Reply with ONE complete C file in a ```c block and nothing else. Keep the #includes and
 extern declarations; change only what is needed for byte-identical output. Preserve behaviour.
 Do not invent struct fields: use existing types or raw offsets with casts."""
-LESSONS = ROOT / 'docs/matching-lessons.md'
+LESSONS = ROOT / 'docs/matching/lessons.md'
 LESSONS_MAX_BYTES = 1000  # conservative bound below the R12 1k-token budget
 
 C_BLOCK = re.compile(r'```(?:c|C)?\n(.*?)```', re.S)

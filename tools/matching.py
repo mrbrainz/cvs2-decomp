@@ -300,7 +300,7 @@ RUN_ID = contextvars.ContextVar('match_run_id', default=None)
 
 
 def log_attempt(q, **rec):
-    """Record one scored attempt in matching.db (schema: docs/matching-attempts.md)."""
+    """Record one scored attempt in matching.db (schema: docs/matching/attempts.md)."""
     row = {k: rec.get(k) for k in ATTEMPT_FIELDS}
     row['time'] = row['time'] or now()
     row['attempt_id'] = row['attempt_id'] or uuid.uuid4().hex
@@ -835,7 +835,7 @@ def main():
             p.add_argument('--value', required=True, help='whitelisted phase JSON, or null to clear')
         if name == 'run':
             p.add_argument('--draft')
-            # Attempt-log metadata (docs/matching-attempts.md); callers that know cost supply it.
+            # Attempt-log metadata (docs/matching/attempts.md); callers that know cost supply it.
             p.add_argument('--tier'); p.add_argument('--model'); p.add_argument('--limitations')
             p.add_argument('--tokens-in', type=int); p.add_argument('--tokens-out', type=int)
             p.add_argument('--cost-usd', type=float)

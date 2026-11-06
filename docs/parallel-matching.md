@@ -103,9 +103,9 @@ The final log record is a `handoff` JSON; HISTORY is appended only with `--docs-
 | cheap / strong | Haiku $0.10/call, strong $0.50/call soft caps; strong needs `--strong-tier` |
 | `--workers N --backends LIST` | bounded backend pool (not with tier routing) |
 
-Local backends: `local-qwen14b/32b` via Ollama ([matching-qwen-local-pair.md](matching-qwen-local-pair.md)); OpenAI direct:
-[matching-openai-api.md](matching-openai-api.md). Evidence: `report` measures candidate success, not integrated acceptance;
-attempt rows are described in [matching-attempts.md](matching-attempts.md).
+Local backends: `local-qwen14b/32b` via Ollama ([matching/qwen-local-pair.md](matching/qwen-local-pair.md)); OpenAI direct:
+[matching/openai-api.md](matching/openai-api.md). Evidence: `report` measures candidate success, not integrated acceptance;
+attempt rows are described in [matching/attempts.md](matching/attempts.md).
 
 ## Supervisor
 

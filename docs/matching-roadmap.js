@@ -75,7 +75,7 @@
     ],
     "row": "Matching / automatch",
     "read": [
-     "docs/matching-near-miss.md",
+     "docs/matching/near-miss.md",
      "docs/parallel-matching.md"
     ],
     "title": "Three unresolved retained source and ABI near misses",
@@ -98,7 +98,7 @@
      "tools/match_daemon.py",
      "tools/match_telemetry.py",
      "docs/parallel-matching.md",
-     "docs/matching-openai-api.md",
+     "docs/matching/openai-api.md",
      "tools/match_openai_api.py",
      "tools/match_api_bench.py"
     ],
@@ -118,7 +118,7 @@
     ],
     "row": "Matching / automatch",
     "read": [
-     "docs/matching-codex-benchmark.md",
+     "docs/matching/codex-benchmark.md",
      "tools/match_codex_bench.py",
      "tools/match_daemon.py",
      "tools/match_request_bench.py",

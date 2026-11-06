@@ -33,16 +33,16 @@ Active files contain only unfinished work plus compact `completed_ids` for depen
 - Long sweeps: background, log to try/sNN_*.log, read summaries. Fan-out: read-only or tools/matching.py candidates, cheaper model, short brief.
 
 ## Open decisions (ask the user)
-- Libraries stay asm, including lobby/Acc_PubGraphHeader and network libraries (user reaffirmed 2026-10-29); lobby, send, request, lf classed library in candidates.LIB (user 2026-10-31).; queue SDK files (matching.SDK_TUS: srd, dtr, dtx, supplement, init_11A580, pack, sprintf, kputchar) also library in LIB (user 2026-10-31). SDK/CRI ADX libs stay asm (ee-gcc 2.9 -O2 -G0 matches; no GCC rule planned). Parked: claude/amazing-fermat-4f2dc5, claude/pensive-bohr-a48fc4.
+- Libraries stay asm, including lobby/Acc_PubGraphHeader and network libraries (user reaffirmed 2026-10-29); lobby, send, request, lf classed library in candidates.LIB (user 2026-10-31).; queue SDK files (matching.SDK_TUS: srd, dtr, dtx, supplement, init_11A580, pack, sprintf, kputchar) also library in LIB (user 2026-10-31). SDK/CRI ADX libs stay asm (ee-gcc 2.9 -O2 -G0 matches; no GCC rule planned).
 - Port route: recommended hybrid EE static recomp + HLE overrides (READINESS 7.4/7.5); FPU rounding needs a patch.
 
 ## Ownership (one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | CONTEXT.md, docs/parallel-matching.md, docs/HISTORY.md, docs/archive/history-*.md, docs/TECH_DEBT.md, docs/scratch-lifecycle.md, NOTES.md | Claude/2026-11-06 | claimed |
+| Docs | Operating manual | CONTEXT.md, docs/README.md, docs/parallel-matching.md, docs/HISTORY.md, docs/archive/history-*.md, docs/TECH_DEBT.md, docs/scratch-lifecycle.md, NOTES.md | – | free |
 | Backlog | Board and ticket data | docs/backlogs.html, docs/port-backlog.js, docs/research-backlog.js, docs/matching-roadmap.js, docs/tech-debt.js, docs/archive/*-done.js, docs/backlog-workflow.md, tools/backlog.mjs, tools/test_backlog.mjs | – | free |
 | Match | Live dashboard | tools/match_dashboard.py, tools/match_dashboard_contract.py, tools/test_match_dashboard_contract.py, tools/match_dashboard_cvs2.py, tools/test_match_dashboard_adapter.py, tools/match_dashboard_cvs2_contract.py, tools/match_dashboard_json.py, tools/test_match_dashboard_portable.py, tools/test_match_dashboard.py, docs/matching-dashboard.*, docs/workbench-*, tools/hand_matches.py, tools/test_hand_matches.py, docs/hand-matches.json, STATUS.md, tools/match_progress.py, tools/test_match_progress.py, tools/match_runs.py, tools/test_match_runs.py, tools/test_match_resilience.py, tools/dashboard-tauri/, Matching Dashboard.command, .github/workflows/dashboard-tauri.yml | – | free |
-| Match | Matching / automatch | src/*.c, tools/{match_ladder,match_ladder_integrate,test_match_ladder,test_match_ladder_integrate,scratch_*,test_scratch_*,matching_survey,match_bundle,match_daemon,matching,test_matching,automatch,automatch_variants,match_worker,cmpfn,tucmp,match_normalize,test_cmpfn,test_match_isolation,test_match_isolation_contract,failfix,plw_fields,gen_struct,fix_call_args,fix_uninit_args,match_supervisor,test_match_supervisor,match_results,test_match_results,permute_splice,permute,permute_batch,call_clobbers,plw_type,test_call_clobbers_plw_type,atomic_write,test_atomic_write,match_baseline,test_match_baseline,test_match_bundle,match_repair,test_match_repair,match_gate_fix,test_match_gate_fix,match_local,match_local_bench,test_match_local,match_db,test_match_db,xplat,test_xplat,match_queue_integrate,test_match_queue_integrate}.py, try/am_bulk.py | Claude/2026-11-06 | claimed |
+| Match | Matching / automatch | src/*.c, tools/{match_ladder,match_ladder_integrate,test_match_ladder,test_match_ladder_integrate,scratch_*,test_scratch_*,matching_survey,match_bundle,match_daemon,matching,test_matching,automatch,automatch_variants,match_worker,cmpfn,tucmp,match_normalize,test_cmpfn,test_match_isolation,test_match_isolation_contract,failfix,plw_fields,gen_struct,fix_call_args,fix_uninit_args,match_supervisor,test_match_supervisor,match_results,test_match_results,permute_splice,permute,permute_batch,call_clobbers,plw_type,test_call_clobbers_plw_type,atomic_write,test_atomic_write,match_baseline,test_match_baseline,test_match_bundle,match_repair,test_match_repair,match_gate_fix,test_match_gate_fix,match_local,match_local_bench,test_match_local,match_db,test_match_db,xplat,test_xplat,match_queue_integrate,test_match_queue_integrate}.py, try/am_bulk.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
 | Data | Frame data | tools/framedata.py, tools/framedata_diff.py, tools/test_framedata_diff.py, tools/charset_calls.py, tools/test_framedata.py, tools/test_charset_calls.py, tools/symbol_addrs.py, tools/test_symbol_addrs.py, docs/chardata.md | – | free |
@@ -60,6 +60,15 @@ Claim: set Owner `model/session + date`, Status `claimed`; commit alone: `git co
 - Hold the claim only through the edit, verification and commit; release in that commit. If pausing without WIP, release immediately.
 - A claim without WIP does not block another agent. Before editing, re-read the ownership table and check the row's files for staged or unstaged changes. With no WIP, replace the idle claim and commit the new claim before editing. Never overwrite another agent's changes; if WIP exists, defer that row's edits and continue independent work.
 - Keep Docs/Backlog updates small and re-read the affected files before applying them. Other rows retain their existing claim rules.
+
+## Layout rules (where things go)
+- **Repo root**: only README/CONTEXT/AGENTS/CLAUDE/NOTES/STATUS, configure.py, requirements.txt, dotfiles, `Matching Dashboard.command`, and the dirs `config include src tools port docs` (+ gitignored local ones). `tools/check_commit.sh` rejects new root files. Index: docs/README.md.
+- **Docs**: prose in `docs/` (matching write-ups `docs/matching/`, images `docs/images/`). New doc → add one line to docs/README.md. Tool-read data (backlog `.js`, `hand-matches.json`) stays where its tool expects.
+- **Scratch/logs/drafts/one-off scripts**: `try/` only, never root, `tools/` or `port/`. Durable state is `try/matching/`; the rest is disposable (docs/scratch-lifecycle.md). A script used twice becomes `tools/` + a test + an ownership-row entry.
+- **Third-party code and local installs**: gitignored (`tools/compilers|bin|m2c|decomp-permuter`) or a submodule; never copy upstream source into tracked paths.
+- **Worktrees**: one per active task in `.claude/worktrees/`; remove when the branch is merged or abandoned (`git worktree remove`, then `git worktree list` must show only live ones). Never create sibling project copies under `~/Sites`.
+- **Moving or renaming a file**: `git mv`, then `git grep` the old path (code, docs, ownership table, JSON) and fix every hit in the same commit.
+- **Debris**: tool output at root or in a source dir is a bug; fix the tool's output path or `.gitignore` it. Quarantine unknowns in gitignored `trash/`; delete only with user approval.
 
 ## Hard rules
 - **Never commit** ISO/ELF, extracted assets, splat asm/bin, `.s`, Ghidra DBs, or anything byte-derived from the disc. Pre-commit hook: `tools/check_commit.sh` (`git config core.hooksPath .githooks`). Add files by name; never `git add -A`/`.`.
@@ -100,4 +109,4 @@ PLW player/object work struct (wk = `PLW *`; shells/effects too). lever/lever2 =
 - PCSX2 AX workaround (s81c, not guaranteed): toggle EE→IOP→EE, re-snapshot; right-click cell, Down×2, Return opens Edit (port/FLIB.md).
 - macOS: Control+Click = right-click; Fn+Control+F2 = menu bar.
 - Native dashboard: `cargo test --manifest-path tools/dashboard-tauri/Cargo.toml` (≈80 s); build the app per docs/matching-dashboard.md. Run control needs python3, node, git on PATH.
-- Claude: CLAUDE.md includes this file; worktrees under .claude/worktrees/. Others: AGENTS.md points here.
+- Claude: CLAUDE.md includes this file. Others: AGENTS.md points here. Worktrees: see Layout rules.
