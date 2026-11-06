@@ -14086,6 +14086,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "type0_win_001DA560@0x001DA560",
+   "function": "type0_win_001DA560",
+   "address": "0x001DA560",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl08.c",
+   "note": "Preserve intermediate byte-offset base for work field.",
+   "evidence": [
+    "src/pl08.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "91401475",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type4_win@0x001DA720",
+   "function": "type4_win",
+   "address": "0x001DA720",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl08.c",
+   "note": "Preserve intermediate byte-offset base for work field.",
+   "evidence": [
+    "src/pl08.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "91401475",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

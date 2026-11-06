@@ -712,3 +712,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl29_sp23 | 0x24D1A0 | matched | Correct byte offset, unsigned byte read and switch break; full ninja byte-identical. |
 | pl29_spb3 | 0x24F240 | matched | Correct byte offset, unsigned byte read and switch break; full ninja byte-identical. |
 | pl29_sp85 | 0x24EDE0 | matched | Correct byte offset, table widths and bounded small-data declaration; full ninja byte-identical. |
+| type0_win_001DA560 | 0x001DA560 | matched | Preserve intermediate byte-offset base for work field. |
+| type4_win | 0x001DA720 | matched | Preserve intermediate byte-offset base for work field. |
