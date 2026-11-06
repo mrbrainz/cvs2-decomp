@@ -13626,6 +13626,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "exop_gauge_sub@0x1A8860",
+   "function": "exop_gauge_sub",
+   "address": "0x1A8860",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "ex",
+   "note": "Switch assigns result then returns, preserving original uninitialized default; full ninja byte-identical.",
+   "evidence": [
+    "ex"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

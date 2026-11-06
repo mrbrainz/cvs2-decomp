@@ -689,3 +689,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pls10_bk_1_mov | 0x27B010 | matched | Compound alpha assignment produces target float operand order; full ninja byte-identical. |
 | move_0001_00285240 | 0x285240 | matched | Early return schedules effect-call argument in delay slot; full ninja byte-identical. |
 | shot_ok_ck_no_snd | 0x1A5890 | matched | Initialize result before nested checks to match branch scheduling; full ninja byte-identical. |
+| exop_gauge_sub | 0x1A8860 | matched | Switch assigns result then returns, preserving original uninitialized default; full ninja byte-identical. |
