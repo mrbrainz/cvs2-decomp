@@ -14746,6 +14746,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "nwSetEff_AutoFight@0x0032E470",
+   "function": "nwSetEff_AutoFight",
+   "address": "0x0032E470",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/tk_32E100.c",
+   "note": "Callback pointer casts reproduce effect setup call scheduling.",
+   "evidence": [
+    "src/tk_32E100.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
