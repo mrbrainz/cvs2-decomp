@@ -62,7 +62,18 @@ void pl08_win2(PLW *wk) {
     win_move_tbl__60[wk->unk_020]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", type0_win_001DA560);
+void type0_win_001DA560(PLW *arg0);
+void type0_win_001DA560(PLW *arg0) {
+    u8 *base = (u8 *)arg0 + 0x3C0;
+    u8 *temp_s0 = base + 7;
+
+    if (base[7] == 0) {
+        pl_char_set(arg0, 0, arg0->unk_020 + 0x2C);
+        *temp_s0 += 1;
+    } else {
+        score_wait_wait(arg0);
+    }
+}
 
 extern void (*type3_win_tbl__73[])();
 void type3_win();
@@ -112,7 +123,25 @@ void type3_win03(PLW *wk) {
     score_wait_wait(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", type4_win);
+void pls08_set(PLW *, s32, s32);
+void type4_win(PLW *arg0);
+void type4_win(PLW *arg0) {
+    u8 *temp_v1;
+    u8 *base;
+
+    base = (u8 *)arg0 + 0x3C0;
+    temp_v1 = base + 7;
+    if (base[7] == 0) {
+        pl_char_set(arg0, 0, 0x30);
+        *temp_v1 += 1;
+        return;
+    }
+    score_wait_wait(arg0);
+    if (arg0->frm_03 != 0) {
+        arg0->frm_03 = 0;
+        pls08_set(arg0, 0, 0);
+    }
+}
 
 M2C_UNK efct08_mask_set();
 M2C_UNK efct08_nail_set(PLW *);
@@ -149,7 +178,6 @@ void ty00_app00(PLW *wk) {
     pl_char_set(wk, 0, 0x24);
 }
 
-void pls08_set(PLW *, s32, s32);
 void ty00_app01();
 void ty00_app01(PLW *a0) {
     if (Sys->unk_13F[3] == 0) {
