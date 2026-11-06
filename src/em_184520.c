@@ -429,8 +429,8 @@ void em_read0(void *arg0) {
     em_read0_tbl__342[(temp_s0 & 0xFFFF)]();
 }
 
-void em_read0_sub();
-void em_read0_sub(PLW *wk) {
+static void em_read0_sub();
+static void em_read0_sub(PLW *wk) {
     if (wk->unk_004 == 1) {
         if ((wk->unk_005 != 0) || (wk->unk_006 != 0)) {
             goto block_4;
@@ -563,7 +563,12 @@ void read011(PLW *wk) {
     wk->dir = (s8) wk->opp_dir;
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read012);
+void read012(PLW *wk) {
+    wk->unk_153 = 0;
+    wk->unk_3D7[0xBB] = 0;
+    wk->unk_3D7[0xBC] = 5;
+    em_read0_sub(wk);
+}
 
 extern void (*em_read1_tbl__493[])();
 void em_read1(void *arg0);
