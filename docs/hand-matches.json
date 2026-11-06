@@ -13666,6 +13666,106 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "scale_z_move00@0x16F800",
+   "function": "scale_z_move00",
+   "address": "0x16F800",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "dm09_16F640",
+   "note": "Switch break shape; full ninja byte-identical.",
+   "evidence": [
+    "dm09_16F640"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "scale_z_move00_00329330@0x329330",
+   "function": "scale_z_move00_00329330",
+   "address": "0x329330",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "tk_327CD0",
+   "note": "Switch break shape; full ninja byte-identical.",
+   "evidence": [
+    "tk_327CD0"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "tk_mask_mv_00@0x330B90",
+   "function": "tk_mask_mv_00",
+   "address": "0x330B90",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "tk_32FD80",
+   "note": "Switch break shape; full ninja byte-identical.",
+   "evidence": [
+    "tk_32FD80"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "tk_eff_mv1_00331ED0@0x331ED0",
+   "function": "tk_eff_mv1_00331ED0",
+   "address": "0x331ED0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "tk_331B20",
+   "note": "Switch break shape; full ninja byte-identical.",
+   "evidence": [
+    "tk_331B20"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm02_move_009@0x1647D0",
+   "function": "dm02_move_009",
+   "address": "0x1647D0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "dm02",
+   "note": "Switch break shape; full ninja byte-identical.",
+   "evidence": [
+    "dm02"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

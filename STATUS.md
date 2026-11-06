@@ -691,3 +691,8 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | shot_ok_ck_no_snd | 0x1A5890 | matched | Initialize result before nested checks to match branch scheduling; full ninja byte-identical. |
 | exop_gauge_sub | 0x1A8860 | matched | Switch assigns result then returns, preserving original uninitialized default; full ninja byte-identical. |
 | pl18_sp66_em | 0x217110 | matched | Switch breaks preserve target duplicated setup; full ninja byte-identical. |
+| scale_z_move00 | 0x16F800 | matched | Switch break shape; full ninja byte-identical. |
+| scale_z_move00_00329330 | 0x329330 | matched | Switch break shape; full ninja byte-identical. |
+| tk_mask_mv_00 | 0x330B90 | matched | Switch break shape; full ninja byte-identical. |
+| tk_eff_mv1_00331ED0 | 0x331ED0 | matched | Switch break shape; full ninja byte-identical. |
+| dm02_move_009 | 0x1647D0 | matched | Switch break shape; full ninja byte-identical. |
