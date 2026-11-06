@@ -76,8 +76,37 @@ void render_on_flip(uint64_t n, PS2Runtime *rt) {
     if (!rt) return;
     rt->gs().latchHostPresentationFrame();
     std::vector<uint8_t> pixels;
-    uint32_t w = 0, h = 0;
-    if (rt->gs().copyLatchedHostPresentationFrame(pixels, w, h) && !pixels.empty() && w > 0 && h > 0) {
+    uint32_t w = 0, h = 0, dispFbp = 0, srcFbp = 0;
+    bool usedPref = false;
+    if (rt->gs().copyLatchedHostPresentationFrame(pixels, w, h, &dispFbp, &srcFbp, &usedPref) && !pixels.empty() && w > 0 && h > 0) {
+        static const bool framelog = std::getenv("CVS2_PROBE_FRAMELOG") != nullptr;  // P33 evidence: per-flip size/hash
+        if (framelog) {
+            uint64_t hash = 1469598103934665603ull;
+            size_t lit = 0, top = 0;
+            const uint32_t *q = reinterpret_cast<const uint32_t *>(pixels.data());
+            for (size_t i = 0; i < size_t(w) * h; ++i) {
+                hash = (hash ^ q[i]) * 1099511628211ull;
+                if (q[i] & 0x00FFFFFFu) { ++lit; if (i < size_t(w) * (h / 2)) ++top; }
+            }
+            std::cout << "[frame] flip=" << n << " " << w << "x" << h << " hash=" << std::hex << hash << std::dec
+                      << " lit=" << lit << " lit_top_half=" << top << " dispFbp=0x" << std::hex << dispFbp
+                      << " srcFbp=0x" << srcFbp << std::dec << " preferred=" << usedPref << " ctx0fbp=0x" << std::hex << rt->gs().getContextFrame(0).fbp
+                      << " ctx1fbp=0x" << rt->gs().getContextFrame(1).fbp << std::dec << std::endl;
+        }
+        if (framelog) {  // P33: raw VRAM occupancy of both double-buffer regions (swizzled, so counts only)
+            rt->gs().refreshDisplaySnapshot();
+            uint32_t sz = 0;
+            const uint8_t *vram = rt->gs().lockDisplaySnapshot(sz);
+            size_t a = 0, b = 0;
+            const size_t span = 640u * 224u * 4u;
+            if (vram && sz >= 140u * 8192u + span) {
+                const uint32_t *v0 = reinterpret_cast<const uint32_t *>(vram);
+                const uint32_t *v1 = reinterpret_cast<const uint32_t *>(vram + 140u * 8192u);
+                for (size_t i = 0; i < span / 4; ++i) { a += (v0[i] & 0xFFFFFFu) != 0; b += (v1[i] & 0xFFFFFFu) != 0; }
+            }
+            rt->gs().unlockDisplaySnapshot();
+            std::cout << "[vram] flip=" << n << " fbp0_nonzero=" << a << " fbp8c_nonzero=" << b << std::endl;
+        }
         uint32_t *fb = port_framebuffer();
         if (fb) {
             uint32_t copyW = std::min<uint32_t>(w, 640);
