@@ -14246,6 +14246,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "esel_work_mov09@0x002E6ED0",
+   "function": "esel_work_mov09",
+   "address": "0x002E6ED0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/esel.c",
+   "note": "Scale the work stride in units of the pointed-to field.",
+   "evidence": [
+    "src/esel.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "b2947151",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

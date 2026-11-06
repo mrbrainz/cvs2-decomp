@@ -720,3 +720,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl2e_sp12 | 0x0025E5C0 | matched | Set the flag and branch to common continuation explicitly. |
 | pl14_sp33 | 0x00208EB0 | matched | Share the case exit after the two projectile branches. |
 | pl2f_nml_p00 | 0x002621E0 | matched | Express the final attack choice as a conditional expression. |
+| esel_work_mov09 | 0x002E6ED0 | matched | Scale the work stride in units of the pointed-to field. |
