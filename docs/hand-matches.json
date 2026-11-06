@@ -14526,6 +14526,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl0e_sp063@0x1F4CF0",
+   "function": "pl0e_sp063",
+   "address": "0x1F4CF0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl0e.c",
+   "note": "Reusing the offset temporary reproduces the target position load and subtraction order.",
+   "evidence": [
+    "src/pl0e.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "981b2485",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
