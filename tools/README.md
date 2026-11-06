@@ -1,0 +1,26 @@
+# tools/ index
+
+Flat by design: scripts import each other by bare module name (`import xplat`), and tests and docs cite `tools/<name>.py`. Domains below match the CONTEXT.md ownership rows. Tests sit next to their module as `test_<name>.py`.
+
+| Domain | Files |
+|---|---|
+| Build / gate | `check.py`, `check_commit.sh`, `coverage.py`, `coverage_baseline.json`, `mwcc.sh`, `mwcc_guard.py`, `ghidra.sh`, `candidates.py` |
+| Matching core | `matching.py`, `match_db.py`, `match_runs.py`, `match_results.py`, `match_baseline.py`, `match_phase.py`, `match_classify.py`, `match_family.py`, `match_route.py`, `match_setup.py`, `match_normalize.py`, `match_progress.py`, `hand_matches.py` |
+| Matching runners | `match_daemon.py`, `match_supervisor.py`, `match_worker.py`, `match_bundle.py`, `match_ladder*.py`, `match_queue_integrate.py`, `match_local*.py`, `match_repair.py`, `match_gate_fix.py`, `match_twin*.py`, `match_telemetry.py`, `match_mcp.py` |
+| Matching LLM benches | `match_api_bench.py`, `match_codex_bench.py`, `match_openai_api.py`, `match_request_*.py` |
+| Automatch / compare | `automatch*.py`, `cmpfn.py`, `tucmp.py`, `permute*.py`, `permute/`, `failfix.py`, `fix_*.py`, `call_clobbers.py`, `strip_c_data.py`, `name_c_data.py`, `m2c_byteidx.py`, `m2c-call-clobbers.patch`, `lui_check.py`, `dis_o.py`, `elf_syms.py`, `ctx2_snapshot.py` |
+| Struct / symbols | `plw_fields.py`, `plw_type.py`, `gen_struct.py`, `symbol_addrs.py` |
+| Scratch / cleanup | `scratch_*.py`, `matching_survey.py`, `atomic_write.py`, `xplat.py` (shared locks and process control) |
+| Dashboard | `match_dashboard*.py`, `dashboard-tauri/` |
+| Backlog | `backlog.mjs`, `test_backlog.mjs` |
+| Frame data | `framedata.py`, `framedata_diff.py`, `charset_calls.py` |
+| Asset tools | `afs.py`, `melt.py`, `tex.py`, `snd.py`, `clay.py`, `ss.py`, `em_dump.py`, `vudis.py`, `ee_interp.py` |
+| Runtime RE | `pcsx2dbg.py`, `pine.py`, `pcsx2-debugserver/` |
+| Static recomp | `recomp_*.py`, `find_files.py` |
+| Fixtures | `flagtests/` |
+| Vendored (gitignored / submodule) | `m2c/`, `decomp-permuter/`, `mwccgap/`, `compilers/`, `bin/` |
+
+Rules for new tools:
+- Reusable and used twice → here, with a `test_<name>.py` and an ownership-row entry. Otherwise `try/scratch/<topic>/`.
+- Use `xplat.py` for locks and process control, `atomic_write.py` for state files.
+- Files go under `tools/<domain-dir>/` only with `sys.path` set up for the shared modules; do not move existing flat files without fixing every importer and `git grep` hit.
