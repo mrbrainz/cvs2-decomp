@@ -10,7 +10,20 @@ void nage_pdrive(PLW *wk) {
     nage_pdrive_tbl__995[(u8) wk->unk_3C5[0]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/nage_1D1150", nage_pdrive00);
+void nage_pdrive00(PLW *wk) {
+
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        ((u8 *)wk->unk_3C5)[0] += 1;
+        wk->unk_157 = 1;
+        wk->vel_x = 0x40000;
+        wk->acc_x = -0x1000;
+        wk->vel_y = 0x48000;
+        wk->acc_y = -0x5000;
+        rate_x_dir(wk);
+        pl_jump_sd(wk);
+    }
+}
 
 void nage_pdrive01();
 void nage_pdrive01(s32 arg0) {

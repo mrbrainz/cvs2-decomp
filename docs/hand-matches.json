@@ -13486,6 +13486,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "nage_pdrive00@0x001D1240",
+   "function": "nage_pdrive00",
+   "address": "0x001D1240",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "nage_1D1150",
+   "note": "tucmp + full ninja byte-identical; u8 cast of s8 array element for lbu",
+   "evidence": [
+    "nage_1D1150"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

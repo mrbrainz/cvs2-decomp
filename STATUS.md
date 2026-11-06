@@ -682,3 +682,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | if_readc | 0x001881B0 | matched | tucmp + full ninja byte-identical |
 | em_move19 | 0x0018ADB0 | matched | tucmp + full ninja byte-identical |
 | walk_stop_check | 0x0018A710 | matched | tucmp + full ninja byte-identical |
+| nage_pdrive00 | 0x001D1240 | matched | tucmp + full ninja byte-identical; u8 cast of s8 array element for lbu |
