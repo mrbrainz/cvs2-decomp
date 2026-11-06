@@ -88,7 +88,32 @@ void vs_rank_set(s64 arg0) {
     M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_32E530", re_rank_set);
+extern f32 re_rank_pos_tbl[][2];
+void re_rank_set(s64 arg0);
+void re_rank_set(s64 arg0) {
+    s32 var_v1;
+    void *temp_v0;
+
+    if (USER_PL_ID == 0) {
+        if (arg0 == 0) {
+            var_v1 = USER_RANK;
+        } else {
+            var_v1 = VS_USER_RANK;
+        }
+    } else if (arg0 == 0) {
+        var_v1 = VS_USER_RANK;
+    } else {
+        var_v1 = USER_RANK;
+    }
+    if ((s8) var_v1 >= 0x14) {
+        var_v1 = 0x13;
+    }
+    temp_v0 = (void *) (tk_eff_set(2, *(s16 *)((u8 *)rank_set_tbl + ((s8) var_v1 * 2)), (s32 *) tk_eff_dummy));
+    M2C_FIELD(temp_v0, f32 *, 0x30) = re_rank_pos_tbl[(s8) arg0][0];
+    M2C_FIELD(temp_v0, f32 *, 0x34) = re_rank_pos_tbl[(s8) arg0][1];
+    M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) arg0;
+    M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_32E530", vs_char_set);
 

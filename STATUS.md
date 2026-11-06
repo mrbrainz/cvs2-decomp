@@ -867,3 +867,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | catch_ck_1 | 0x002965A0 | matched | Matched related throw range check. |
 | can_daku | 0x0034FE70 | matched | Matched related character conversion check. |
 | hr_put01 | 0x001A3900 | matched | Matched related ranking display loop. |
+| re_rank_set | 0x0032E9C0 | matched | Matched paired rank display structure. |
+| pl1a_sp75 | 0x0021EA40 | matched | Matched paired player movement structure. |
+| em_eye | 0x001849B0 | matched | Matched paired event state structure. |

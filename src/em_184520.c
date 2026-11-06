@@ -197,7 +197,40 @@ void yoke_reset(PLW *wk) {
     *(u8 *)(base + 0x4B2) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_eye);
+void em_read(PLW *wk);
+void eye_reset(PLW *wk);
+void em_eye(PLW *wk);
+void em_eye(PLW *wk) {
+    u8 temp_a0;
+    u8 temp_a0_2;
+
+    if ((wk->unk_004 == 1) && (wk->unk_005 == 0) && (wk->unk_006 == 7)) {
+        if ((u16) wk->unk_200 == 0) {
+            em_dmm = 1;
+        }
+    } else {
+        em_dmm = 0;
+    }
+    temp_a0 = (u8) wk->unk_3D7[0xB9];
+    switch (temp_a0) {                              /* switch 1; irregular */
+    case 0:                                         /* switch 1 */
+        wk->unk_3D7[0xB9] = temp_a0 + 1;
+        eye_reset(wk);
+        /* fallthrough */
+    case 1:                                         /* switch 1 */
+        temp_a0_2 = (u8) wk->unk_3D7[0xBA];
+        switch (temp_a0_2) {                        /* switch 2; irregular */
+        case 0:                                     /* switch 2 */
+            wk->unk_3D7[0xBA] = temp_a0_2 + 1;
+            M2C_FIELD(wk, s32 *, 0x4C4) = (s32) M2C_FIELD(wk, s32 *, 0x4C0);
+            em_read(wk);
+            /* fallthrough */
+        case 1:                                     /* switch 2 */
+            em_move(wk);
+        }
+        break;
+    }
+}
 
 extern s32 a0;
 
@@ -3044,7 +3077,6 @@ void em_init_yu(PLW *wk) {
     em_err_w[1] = 0;
 }
 
-void em_read(PLW *wk);
 void error_to_taiki(void *arg0, s8 arg1) {
     em_err_w[M2C_FIELD(arg0, s8 *, 0x548)] = arg1;
     taiki_reset(arg0);
