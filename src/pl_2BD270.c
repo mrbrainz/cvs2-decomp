@@ -82,7 +82,13 @@ void CpSnd_sw_vo_Req(PLW *wk, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", CpSnd_st_pan_Req);
+M2C_UNK sdPanSetN(M2C_UNK, s32, s32, s32);
+void CpSnd_st_pan_Req(PLW *wk, s32 arg1, s32 arg2);
+void CpSnd_st_pan_Req(PLW *wk, s32 arg1, s32 arg2) {
+    if (CS_Option_Work[0xc] != 0) {
+        sdPanSetN(0x22, arg1 & 0xFF, arg2, 0);
+    }
+}
 
 M2C_UNK sdVolumeSet2N();
 void CpSnd_st_vol_Req(PLW *wk, s32 arg1, s32 arg2);
