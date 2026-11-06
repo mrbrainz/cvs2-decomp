@@ -278,7 +278,7 @@ void hit_checker(PLW *p1, PLW *p2) {
     }
 }
 
-M2C_UNK fko_mark_add(PLW *, ATKBOX *, s32);
+void fko_mark_add(PLW *arg0, ATKBOX *arg1, s32 arg2);
 s32 gp_at_sub(PLW *, ATKBOX *);
 s32 gp_dm_sub(PLW *, ATKBOX *, PLW *);
 s32 gp_fko_sub(PLW *, ATKBOX *);
@@ -321,7 +321,49 @@ void judge_mark_add(void *a0, void *a1) {
     pl_gp_calc(a0, a1, (void *)-1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", fko_mark_add);
+void bonus_gp_calc(PLW *, s32);
+void fko_mark_add(PLW *arg0, ATKBOX *arg1, s32 arg2) {
+    PLW *temp_a0;
+    PLW *temp_s0;
+
+    temp_a0 = arg0->opp;
+    temp_s0 = temp_a0->hit_from;
+    Sys->unk_03B[0xE0] = 0;
+    if ((arg0->unk_144 >= 0) && (temp_a0->unk_144 < 0)) {
+        if (arg0->unk_549 == 0) {
+            bonus_gp_calc(arg0, arg2);
+        } else {
+            pl_gp_calc(temp_a0, -arg2, -1);
+        }
+        arg0->unk_518[0x23] = arg1->kind;
+        if (arg0->unk_518[0x23] == 3) {
+            arg0->unk_518[0x23] = 1;
+        }
+        if (arg0->unk_518[0x23] == 2) {
+            Sys->unk_03B[0xE0] = arg0->unk_518[0x25] + 2;
+        }
+        if (temp_s0->unk_15A != 0) {
+            arg0->unk_518[0x23] = 4;
+            Sys->unk_03B[0xE0] = arg0->unk_518[0x25] + 2;
+        }
+        if (arg2 > 0xC350) {
+            arg0->unk_518[0x23] = 5;
+            Sys->unk_03B[0xE0] = 1;
+        }
+        if ((arg0->unk_001 == 0xD) && ((u16) arg0->unk_200 == 0xB) && (arg0->unk_006 == 8) && (arg0->step == 6)) {
+            Sys->unk_03B[0xE0] = 4;
+        }
+        if ((arg0->unk_001 == 0x2D) && ((u16) arg0->unk_200 == 0xB) && (arg0->unk_006 == 8) && (arg0->step == 6)) {
+            Sys->unk_03B[0xE0] = 4;
+        }
+        if ((arg0->unk_001 == 0xF) && ((u16) arg0->unk_200 == 7) && (arg0->unk_006 == 8) && (arg0->step == 6)) {
+            Sys->unk_03B[0xE0] = 4;
+        }
+        if ((arg0->unk_001 == 0x2E) && ((u16) arg0->unk_200 == 0xC) && (arg0->unk_006 == 8) && (arg0->step == 6)) {
+            Sys->unk_03B[0xE0] = 4;
+        }
+    }
+}
 
 void dm_data_set(PLW *atk, PLW *def) {
     atemi_ok_flag = 0;
