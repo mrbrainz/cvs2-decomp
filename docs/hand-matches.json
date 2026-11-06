@@ -12946,6 +12946,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl2a_win6@0x24F8A0",
+   "function": "pl2a_win6",
+   "address": "0x24F8A0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl2a.c",
+   "note": "Adjusted case ordering to match comparison chain; full ninja byte-identical.",
+   "evidence": [
+    "src/pl2a.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

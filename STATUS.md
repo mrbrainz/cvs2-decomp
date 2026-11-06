@@ -655,3 +655,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl25_sp75 | 0x2428F0 | matched | Store scheduled before effect call; full ninja byte-identical. |
 | st06_08_move | 0x2D0C70 | matched | Signed halfword temporary preserves target conversion; full ninja byte-identical. |
 | st06_09_move | 0x2D0D10 | matched | Signed halfword temporary preserves target conversion; full ninja byte-identical. |
+| pl2a_win6 | 0x24F8A0 | matched | Adjusted case ordering to match comparison chain; full ninja byte-identical. |
