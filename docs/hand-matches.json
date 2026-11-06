@@ -13586,6 +13586,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "move_0001_00285240@0x285240",
+   "function": "move_0001_00285240",
+   "address": "0x285240",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "move_284F70",
+   "note": "Early return schedules effect-call argument in delay slot; full ninja byte-identical.",
+   "evidence": [
+    "move_284F70"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
