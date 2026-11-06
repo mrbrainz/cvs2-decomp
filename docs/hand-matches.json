@@ -14466,6 +14466,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "Vib_init@0x34CB40",
+   "function": "Vib_init",
+   "address": "0x34CB40",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/vib.c",
+   "note": "Corrected the typed pointer increment to advance eight bytes per vibration work entry.",
+   "evidence": [
+    "src/vib.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "b09ba495",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

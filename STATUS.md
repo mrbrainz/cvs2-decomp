@@ -731,3 +731,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | ty02_app00_001CDA10 | 0x1CDA10 | matched | Unsigned byte compound increment reproduces the target load and store. |
 | pshl0e_000_mov | 0x2A1350 | matched | Unsigned byte countdown uses a widened temporary to reproduce the target load and truncation. |
 | pshl27_00_int | 0x2B3C80 | matched | Unsigned byte stores reproduce the target 128 constant for projectile initialization. |
+| Vib_init | 0x34CB40 | matched | Corrected the typed pointer increment to advance eight bytes per vibration work entry. |
