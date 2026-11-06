@@ -669,7 +669,36 @@ void pl25_sp30(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0xC);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl25", pl25_sp31);
+M2C_UNK pls25_set(PLW *, M2C_UNK, M2C_UNK);
+M2C_UNK pls25_set(PLW *, M2C_UNK, M2C_UNK);
+void pl25_sp31(PLW *wk);
+void pl25_sp31(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->frm_03 = 0;
+        wk->unk_153 = 0;
+        wk->unk_157 = 1;
+        pls25_set(wk, 2, 0);
+        wk->acc_x = 0;
+        wk->vel_y = 0x60000;
+        wk->acc_y = -0x5800;
+
+        switch (wk->unk_142) {
+        case 0:
+            wk->vel_x = 0x20000;
+            break;
+        case 1:
+            wk->vel_x = 0x30000;
+            break;
+        case 2:
+            wk->vel_x = 0x40000;
+            break;
+        default:
+            break;
+        }
+    }
+}
 
 void pl25_sp32();
 void pl25_sp32(PLW *wk) {
@@ -721,7 +750,6 @@ void pl25_sp40(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl25", pl25_sp41);
 
-M2C_UNK pls25_set(PLW *, M2C_UNK, M2C_UNK);
 void pl25_sp42();
 void pl25_sp42(PLW *wk) {
     pl_char_move(wk);
@@ -888,7 +916,6 @@ void pl25_sp62(PLW *wk) {
     }
 }
 
-M2C_UNK pls25_set(PLW *, M2C_UNK, M2C_UNK);
 void pl25_sp63();
 void pl25_sp63(PLW *wk) {
     pl_char_move(wk);

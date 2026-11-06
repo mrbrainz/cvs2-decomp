@@ -120,7 +120,35 @@ void pl29_win_type0(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_win_type1);
+void pl29_win_type1(PLW *arg0);
+void pl29_win_type1(PLW *arg0) {
+    s16 temp_v0;
+    u8 temp_a1;
+    void *temp_s0;
+
+    temp_a1 = arg0->unk_3C8[0];
+    temp_s0 = (u8 *)arg0 + 0x3C0;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        pl_char_move(arg0);
+        if (arg0->frm_03 == 1) {
+            M2C_FIELD(temp_s0, u8 *, 8) += 1;
+            arg0->frm_03 = 0;
+            arg0->timer2 = 0x2A;
+            return;
+        }
+        break;
+    case 1:
+        temp_v0 = arg0->timer2;
+        if (temp_v0 <= 0) {
+            score_wait_wait(arg0);
+            return;
+        }
+        arg0->timer2 = temp_v0 - 1;
+        pl_char_move(arg0);
+        break;
+    }
+}
 
 M2C_UNK pls29_set(PLW *, M2C_UNK, M2C_UNK);
 void pl29_win_type2(PLW *arg0);

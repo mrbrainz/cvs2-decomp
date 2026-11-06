@@ -139,7 +139,65 @@ void clear_demo(void) {
     WinDemo();
 }
 
-INCLUDE_ASM("asm/nonmatchings/body", boss_demo);
+void boss_demo(void);
+void boss_demo(void) {
+    PLW *temp_a0;
+    s8 *temp_a3;
+    s8 temp_a1;
+    s8 temp_a2;
+
+    temp_a1 = Sys->unk_000[4];
+    temp_a3 = &Sys->unk_000[4];
+    switch (temp_a1) {
+    case 0x0:
+        if (Dm20_01_set(0x63, temp_a1, Sys, temp_a3) != 0) {
+            Sys->unk_000[4] += 1;
+            return;
+        }
+        break;
+    case 0x1:
+        if (Dm22_set(0x63, temp_a1, Sys, temp_a3) != 0) {
+            Sys->unk_000[4] += 1;
+            return;
+        }
+        break;
+    case 0x2:
+        if (Sys->unk_03B[0xE4] > 1) {
+            Sys->unk_000[4] += 1;
+            return;
+        }
+        Sys->unk_000[4] = 0x63;
+        return;
+    case 0x3:
+        if (Dm23_set(0x63, temp_a1, Sys, temp_a3) != 0) {
+            Sys->unk_000[4] += 1;
+        case 0x4:
+            if (Sys->unk_03B[0xE4] == 2) {
+                if (Dm24_set() == 0) {
+                    break;
+                }
+                goto block_20;
+            } else if (Dm25_set() != 0) {
+            case 0x63:
+block_20:
+                temp_a2 = Sys->unk_03B[0xD6];
+                temp_a0 = &player_work[temp_a2];
+                temp_a0->unk_518[0xC] = 0;
+                temp_a0->unk_518[0xD] = 1;
+                temp_a0->unk_518[0xE] = 2;
+                Work_init_all(temp_a0, temp_a2 * 0x5D0, temp_a2 * 0x1F);
+                Sys->unk_000[3] = 0;
+                Sys->unk_000[4] = 0;
+                Sys->unk_000[5] = 0;
+                M2C_FIELD(Sys, s16 *, 0xE) = 0;
+                M2C_FIELD(Sys, s16 *, 0x10) = 0;
+                M2C_FIELD(Sys, s16 *, 0x12) = 0;
+                Sys->unk_000[0x2E] = 1;
+            }
+        }
+        break;
+    }
+}
 
 void replay_save(void) {
     VersusResult();

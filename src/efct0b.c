@@ -188,4 +188,56 @@ void efct0b_int2(PLW *wk) {
     wk->unk_027 = 5;
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct0b", efct0b_mov2);
+void efct0b_mov2(PLW *wk);
+void efct0b_mov2(PLW *wk) {
+    PLW *temp_v1;
+    s16 temp_a1_2;
+    s32 temp_a1;
+    s32 temp_a2_2;
+    s8 temp_a2;
+    u8 *temp_v1_2;
+
+    temp_a2 = wk->unk_005;
+    temp_v1 = wk->owner;
+    switch (temp_a2) {
+    case 0:
+        temp_a2_2 = wk->pos_fx_x;
+        wk->pos_fx_x = temp_a2_2 + wk->vel_x;
+        wk->pos_fx_y += wk->vel_y;
+        temp_a1 = wk->vel_y;
+        wk->vel_y = temp_a1 + wk->acc_y;
+        if ((f32) wk->pos_y <= ((f32) temp_v1->ground_y + (85.0f * wk->unk_04C))) {
+            wk->unk_005 += 1;
+            wk->timer = 4;
+        }
+        ef_char_move();
+        return;
+    case 1:
+        wk->timer -= 1;
+        if (wk->timer <= 0) {
+            wk->unk_005 += 1;
+            wk->vel_y = 0x10000;
+            wk->acc_y = -0x2000;
+            return;
+        }
+        break;
+    case 2:
+        wk->pos_fx_x += wk->vel_x;
+        wk->pos_fx_y += wk->vel_y;
+        wk->vel_y += wk->acc_y;
+        temp_a1_2 = wk->pos_y;
+        if (temp_a1_2 <= temp_v1->ground_y) {
+            wk->unk_005 += 1;
+            wk->pos_y = temp_v1->ground_y;
+            wk->pos_y_frac = 0;
+            temp_v1_2 = temp_v1->cd->anim;
+            ef_char_set(wk, &temp_v1_2[M2C_FIELD(temp_v1_2, s32 *, 0xC)], 0x12);
+            return;
+        }
+        ef_char_move();
+        return;
+    case 3:
+        ef_char_move();
+        break;
+    }
+}

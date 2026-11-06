@@ -924,7 +924,33 @@ void pl02_sp40(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0x11);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sp41);
+void pl02_sp41(PLW *wk);
+void pl02_sp41(PLW *wk) {
+    u8 temp_a0;
+
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        wk->unk_3C0[0] = 0;
+        temp_a0 = wk->unk_142;
+        switch (temp_a0) {
+        case 0:
+            wk->timer = 0x10;
+            M2C_FIELD(wk, s16 *, 0x3C4) = 0x10;
+            break;
+        case 1:
+            wk->timer = 0xC;
+            M2C_FIELD(wk, s16 *, 0x3C4) = 0x20;
+            break;
+        case 2:
+            wk->timer = 8;
+            M2C_FIELD(wk, s16 *, 0x3C4) = 0x40;
+            break;
+        default:
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl02", pl02_sp42);
 

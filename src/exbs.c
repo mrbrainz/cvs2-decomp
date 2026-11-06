@@ -387,7 +387,54 @@ void exbs_set_move0d(void *arg0) {
 }
 
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move0e);
+extern u8 move0e_snd[8];
+extern s16 move0e_tm[];
+void exbs_set_move0e(void *arg0);
+void exbs_set_move0e(void *arg0) {
+    struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
+    struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
+    struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
+    struct { s8 p[0x1e]; s16 v; } *fa_arg0_1E;
+    struct { s8 p[0x22]; s8 v; } *fa_arg0_22;
+    struct { s8 p[0x30]; f32 v; } *fa_arg0_30;
+    struct { s8 p[0x54]; f32 v; } *fa_arg0_54;
+    s8 temp_a2;
+
+    fa_arg0_4 = (void *)arg0;
+    fa_arg0_2 = (void *)arg0;
+    fa_arg0_54 = (void *)arg0;
+    fa_arg0_30 = (void *)arg0;
+    fa_arg0_22 = (void *)arg0;
+    fa_arg0_1E = (void *)arg0;
+    fa_arg0_1C = (void *)arg0;
+    temp_a2 = fa_arg0_4->v;
+    switch (temp_a2) {
+    case 0:
+        fa_arg0_4->v = (s8) (temp_a2 + 1);
+        fa_arg0_2->v = 1;
+        fa_arg0_22->v = (s8) (fa_arg0_22->v % 4);
+        fa_arg0_1C->v = move0e_tm[fa_arg0_22->v * 2];
+        fa_arg0_1E->v = move0e_tm[fa_arg0_22->v * 2 + 1];
+        fa_arg0_54->v = (f32) (45.0f / (f32) fa_arg0_1C->v);
+        /* fallthrough */
+    case 1:
+        fa_arg0_1C->v = (s16) (fa_arg0_1C->v - 1);
+        if (fa_arg0_1C->v < 0) {
+            fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
+            fa_arg0_2->v = 0;
+        } else {
+            fa_arg0_30->v = (f32) (fa_arg0_30->v + fa_arg0_54->v);
+        }
+        if (fa_arg0_1E->v == fa_arg0_1C->v) {
+            CpSnd_sl_vo_Req(move0e_snd[fa_arg0_22->v], 8, 0);
+            return;
+        }
+        break;
+    case 2:
+        Push_work(arg0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move0f);
 

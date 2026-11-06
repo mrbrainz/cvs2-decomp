@@ -40,11 +40,80 @@ void scale_z_move00(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16F640", dm09_02_0001);
+void dm09_02_0001(PLW *wk);
+void dm09_02_0001(PLW *wk) {
+    s8 temp_a1;
+
+    wk->timer2 += 1;
+    temp_a1 = wk->unk_004;
+    switch (temp_a1) {
+    case 0:
+        wk->unk_004 = temp_a1 + 1;
+        wk->unk_002 = 1;
+        /* fallthrough */
+    case 1:
+        scale_xy_move01(wk);
+        if (wk->timer2 >= 0x14) {
+            wk->unk_004 += 1;
+            wk->disp_flags |= 0x20;
+            wk->alpha = 1.0f;
+            M2C_FIELD(wk, f32 *, 0x78) = (f32)(1.0f / (f32)(0x30 - wk->timer2));
+            return;
+        }
+        break;
+    case 2:
+        scale_xy_move01(wk);
+        if (wk->timer2 >= 0x30) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+            return;
+        }
+        wk->alpha = wk->alpha - M2C_FIELD(wk, f32 *, 0x78);
+        return;
+    case 3:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16F640", scale_xy_move01);
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16F640", dm09_02_0002);
+void dm09_02_0002(PLW *wk);
+void dm09_02_0002(PLW *wk) {
+    s8 temp_a1;
+
+    wk->timer2 += 1;
+    temp_a1 = wk->unk_004;
+    switch (temp_a1) {
+    case 0:
+        wk->unk_004 += 1;
+        wk->unk_002 = 1;
+        wk->disp_flags |= 6;
+        /* fallthrough */
+    case 1:
+        scale_xy_move02(wk);
+        if (wk->timer2 >= 0x32) {
+            wk->unk_004 += 1;
+            wk->disp_flags |= 0x20;
+            wk->alpha = 1.0f;
+            M2C_FIELD(wk, f32 *, 0x78) = (f32) (1.0f / (f32) (0x46 - wk->timer2));
+            return;
+        }
+        break;
+    case 2:
+        scale_xy_move02(wk);
+        if (wk->timer2 >= 0x46) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+            return;
+        }
+        wk->alpha = wk->alpha - M2C_FIELD(wk, f32 *, 0x78);
+        return;
+    case 3:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16F640", scale_xy_move02);
 
