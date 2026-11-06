@@ -14626,6 +14626,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "type02_move_00283810@0x283810",
+   "function": "type02_move_00283810",
+   "address": "0x283810",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls1e.c",
+   "note": "Restored the opponent pointer load and unsigned flag check before dispatch.",
+   "evidence": [
+    "src/pls1e.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "4678b1b7",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
