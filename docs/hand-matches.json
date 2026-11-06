@@ -13946,6 +13946,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl2a_sp41@0x251B30",
+   "function": "pl2a_sp41",
+   "address": "0x251B30",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl2a",
+   "note": "Switch exit and argument, type or case-order correction; full ninja byte-identical.",
+   "evidence": [
+    "pl2a"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "Set_Interface_Type@0x136DB0",
+   "function": "Set_Interface_Type",
+   "address": "0x136DB0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "set_136DB0",
+   "note": "Switch exit and argument, type or case-order correction; full ninja byte-identical.",
+   "evidence": [
+    "set_136DB0"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm09_00_0004@0x16C8C0",
+   "function": "dm09_00_0004",
+   "address": "0x16C8C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "dm09_16C440",
+   "note": "Switch exit and argument, type or case-order correction; full ninja byte-identical.",
+   "evidence": [
+    "dm09_16C440"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

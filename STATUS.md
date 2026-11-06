@@ -705,3 +705,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | exbs_set_move0e | 0x18E6E0 | matched | Switch exit shape; full ninja byte-identical. |
 | efct0b_mov2 | 0x17D500 | matched | Switch exit shape; full ninja byte-identical. |
 | boss_demo | 0x1938B0 | matched | Switch exit shape; full ninja byte-identical. |
+| pl2a_sp41 | 0x251B30 | matched | Switch exit and argument, type or case-order correction; full ninja byte-identical. |
+| Set_Interface_Type | 0x136DB0 | matched | Switch exit and argument, type or case-order correction; full ninja byte-identical. |
+| dm09_00_0004 | 0x16C8C0 | matched | Switch exit and argument, type or case-order correction; full ninja byte-identical. |
