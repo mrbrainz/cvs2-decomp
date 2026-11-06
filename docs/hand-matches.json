@@ -14566,6 +14566,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "nfReload@0x19A980",
+   "function": "nfReload",
+   "address": "0x19A980",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/check_19A440.c",
+   "note": "Unsigned compound byte update reproduces the target flag load.",
+   "evidence": [
+    "src/check_19A440.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "98528866",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

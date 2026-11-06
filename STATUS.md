@@ -736,3 +736,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | TitleLogoCamMove | 0x358620 | matched | Compound float multiplication preserves target operand order. |
 | pl0e_sp063 | 0x1F4CF0 | matched | Reusing the offset temporary reproduces the target position load and subtraction order. |
 | is_jiskig | 0x3567D0 | matched | Restored the zero second argument visible at the is_kata call site. |
+| nfReload | 0x19A980 | matched | Unsigned compound byte update reproduces the target flag load. |
