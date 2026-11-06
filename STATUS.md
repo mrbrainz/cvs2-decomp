@@ -729,3 +729,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pshl0d_00_mov | 0x002A0A80 | matched | Wide unsigned countdown and else branch preserve original scheduling. |
 | pl16_sp34 | 0x20FA10 | matched | Unsigned byte read and widened countdown temporary preserve target load and truncation. |
 | ty02_app00_001CDA10 | 0x1CDA10 | matched | Unsigned byte compound increment reproduces the target load and store. |
+| pshl0e_000_mov | 0x2A1350 | matched | Unsigned byte countdown uses a widened temporary to reproduce the target load and truncation. |

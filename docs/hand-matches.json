@@ -14426,6 +14426,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pshl0e_000_mov@0x2A1350",
+   "function": "pshl0e_000_mov",
+   "address": "0x2A1350",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pshl0e_2A0D80.c",
+   "note": "Unsigned byte countdown uses a widened temporary to reproduce the target load and truncation.",
+   "evidence": [
+    "src/pshl0e_2A0D80.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "cff5adf0",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
