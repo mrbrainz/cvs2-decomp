@@ -299,7 +299,7 @@ void pl1f_jatck_set(PLW *wk) {
     }
 }
 
-s32 cmd_aoihana_ck_0022EAF0(s32);
+s32 cmd_aoihana_ck_0022EAF0(s32 arg0);
 s32 cmd_gc1f_ck();
 s32 cmd_kototuki_ck_0022E930(s32 arg0);
 s32 cmd_oniyaki_ck_0022E9C0(s32 arg0);
@@ -422,7 +422,35 @@ s32 cmd_yamibarai_ck_0022EA50(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1f", cmd_aoihana_ck_0022EAF0);
+s32 cmd_aoihana_ck_0022EAF0(s32 arg0) {
+    void *temp_s0;
+    struct { u8 a, b; } *temp_s1;
+
+    temp_s0 = (void *) (arg0 + 0x2E0);
+    temp_s1 = (void *) (arg0 + 0x3C0);
+    if ((M2C_FIELD(arg0, s8 *, 4) == 1) && (M2C_FIELD(arg0, s8 *, 5) == 0) && (M2C_FIELD(arg0, s8 *, 6) == 7) && (M2C_FIELD(arg0, u16 *, 0x200) == 4)) {
+        M2C_FIELD(temp_s0, s8 *, 4) = 1;
+        if (cmd_214p_check(arg0, temp_s0) == 1) {
+            temp_s1->a = 1;
+            temp_s1->b++;
+            pl_sp_punch(arg0, temp_s0);
+            pl_com_clr((PLW *)temp_s0);
+            return 1;
+        }
+        goto done;
+    }
+    if ((cmd_214p_check(arg0, temp_s0) == 1) && (pl_sp_ok_ck(arg0) == 1)) {
+        pl_special_set((PLW *) arg0);
+        M2C_FIELD(arg0, u16 *, 0x200) = 4U;
+        M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+        pl_sp_punch(arg0, temp_s0);
+        pl_com_clr((PLW *)temp_s0);
+        return 1;
+    }
+done:
+    return 0;
+}
 
 s32 cmd_start_check();
 s32 cmd_provoke_ck_0022EC10(s32 arg0) {
