@@ -7,16 +7,16 @@
 #include "port_gfx.h"
 #include "port_asset.h"
 
-static uint32_t rd32(const unsigned char *p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
+static uint32_t rd32(const unsigned char *p) { return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
 static uint16_t rd16(const unsigned char *p) { return (uint16_t)(p[0] | p[1] << 8); }
 
 /* Expected thd pixel/CLUT bytes for a format, -1 if the format is not one flCreateTextureFromMemory takes. */
 static int thd_sizes(int w, int h, uint32_t fmt, size_t *px, size_t *clut) {
     int bpp = fmt & 0xF;
     switch (fmt & ~0xFu) {
-    case 0x00: if (bpp < 2 || bpp > 4) return -1; *px = (size_t)w * h * bpp; *clut = 0; return 0;
-    case 0x10: if (bpp < 2 || bpp > 4) return -1; *px = (size_t)w * h / 2; *clut = 16u * bpp; return 0;
-    case 0x20: if (bpp < 2 || bpp > 4) return -1; *px = (size_t)w * h; *clut = 256u * bpp; return 0;
+    case 0x00: if (bpp < 2 || bpp > 4) return -1; *px = (size_t)w * (size_t)h * (size_t)bpp; *clut = 0; return 0;
+    case 0x10: if (bpp < 2 || bpp > 4) return -1; *px = (size_t)w * (size_t)h / 2; *clut = 16u * (unsigned)bpp; return 0;
+    case 0x20: if (bpp < 2 || bpp > 4) return -1; *px = (size_t)w * (size_t)h; *clut = 256u * (unsigned)bpp; return 0;
     }
     return -1;
 }

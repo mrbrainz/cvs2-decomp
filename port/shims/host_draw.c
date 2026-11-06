@@ -82,7 +82,7 @@ static void unpack(int psm, const unsigned char *p, unsigned char o[4]) {
     case 0: memcpy(o, p, 4); break;
     case 1: o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; o[3] = 0x80; break;     /* TEXA.TA0 */
     default: {                                                               /* CT16 5:5:5:1, TEXA 0 / 0x80 */
-        unsigned v = p[0] | p[1] << 8;
+        unsigned v = (unsigned)p[0] | (unsigned)p[1] << 8;
         o[0] = (unsigned char)((v & 0x1F) << 3); o[1] = (unsigned char)(((v >> 5) & 0x1F) << 3);
         o[2] = (unsigned char)(((v >> 10) & 0x1F) << 3); o[3] = (v & 0x8000) ? 0x80 : 0;
     }
@@ -126,9 +126,9 @@ static void texel(const Sampler *s, int x, int y, unsigned char o[4]) {
     switch (s->psm) {
     case 0x13: idx = s->pix[y * s->w + x]; break;
     case 0x14: idx = (s->pix[(y * s->w + x) >> 1] >> ((x & 1) * 4)) & 0xF; break;   /* low nibble first */
-    default: unpack(s->psm, s->pix + (size_t)(y * s->w + x) * bytes_of(s->psm), o); return;
+    default: unpack(s->psm, s->pix + (size_t)(y * s->w + x) * (size_t)bytes_of(s->psm), o); return;
     }
-    unpack(s->cpsm, s->clut + idx * bytes_of(s->cpsm), o);   /* CLUT in file order, alpha as stored */
+    unpack(s->cpsm, s->clut + (size_t)idx * (size_t)bytes_of(s->cpsm), o);   /* CLUT in file order, alpha as stored */
 }
 /* TEX1 (flPS2SendRenderState_TEX1): operation bit 0x10000 -> MMAG/MMIN = LINEAR (0x60), else NEAREST (0).
    Linear = GS bilinear over the 2x2 texels around (u*w - 0.5, v*h - 0.5), CLAMP/REPEAT per texel. */

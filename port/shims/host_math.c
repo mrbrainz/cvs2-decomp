@@ -1,5 +1,5 @@
 /*
- * flib Math group (flmatmul33 TU), ported from asm/nonmatchings/flmatmul33/*.s. Single precision throughout
+ * flib Math group (flmatmul33 TU), ported from asm/nonmatchings/flmatmul33/ (all .s files). Single precision throughout
  * (the PS2 code is FPU .s / VU0 macro mode).
  *
  * Conventions (see port/FLIB.md "Math"):

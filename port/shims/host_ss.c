@@ -323,7 +323,7 @@ static unsigned ss_get_color(const PLContext *c, int x, int y) {
         return c->bpp == 0 ? ((x & 1) ^ !!(c->desc & 0x10) ? *p >> 4 : *p & 0xF) : c->bpp == 2 ? (unsigned)(p[0] | p[1] << 8) : *p;
     }
     p = (const unsigned char *)c->ptr + y * c->pitch + x * c->bpp;
-    v = c->bpp == 4 ? (unsigned)(p[0] | p[1] << 8 | p[2] << 16 | (unsigned)p[3] << 24)
+    v = c->bpp == 4 ? (unsigned)p[0] | (unsigned)p[1] << 8 | (unsigned)p[2] << 16 | (unsigned)p[3] << 24
       : c->bpp == 3 ? (unsigned)(p[0] | p[1] << 8 | p[2] << 16) : (unsigned)(p[0] | p[1] << 8);
     for (i = 0; i < 4; i++)
         out |= (((v >> c->ch[i][1]) & (unsigned)c->ch[i][2]) << (8 - c->ch[i][0]) & 0xFF) << sh[i];

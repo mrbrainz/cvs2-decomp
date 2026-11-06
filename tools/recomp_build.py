@@ -2,6 +2,7 @@
 """Build ABI/probe against the already installed PS2Recomp runtime; no downloads.
 Generated guest C++ and registration stay in ignored port/build/recomp.
 """
+import platform
 import argparse
 import concurrent.futures
 import pathlib
@@ -48,9 +49,12 @@ def main():
     libs = link[link.index('ps2xRuntime/libps2_runtime.a'):]
     if '&&' in libs:
         libs = libs[:libs.index('&&')]
-    flags = ['-std=c++20', '-O0', '-DUSE_SSE2NEON']
-    for directory in [upstream/'ps2xRuntime/include', upstream/'ps2xRuntime/src/lib/Kernel', upstream/'ps2xIOP/include',
-                      build/'_deps/sse2neon-src', root/'port/recomp', root/'port/include']:
+    flags = ['-std=c++20', '-O0']
+    dirs = [upstream/'ps2xRuntime/include', upstream/'ps2xRuntime/src/lib/Kernel', upstream/'ps2xIOP/include']
+    if platform.machine().lower() in ('arm64', 'aarch64'):  # x86 hosts use the real SSE intrinsics
+        flags.append('-DUSE_SSE2NEON')
+        dirs.append(build/'_deps/sse2neon-src')
+    for directory in dirs + [root/'port/recomp', root/'port/include']:
         flags += ['-I', str(directory)]
     sources = [root/'port/recomp'/n for n in ['override_abi.cpp', 'guest_bootstrap.cpp', 'init_thunks.cpp', 'probe.cpp']]
     entries = []

@@ -112,7 +112,7 @@ unsigned flCreateClayHandle(const FLMLClay *ml, unsigned flags) {
     FLClay *c;
     int i;
     if (!ml || !ml->prims || !ml->verts || ml->pbytes < 0 || ml->vbytes < 0 ||
-        (uint64_t)ml->pbytes + ml->vbytes + 0x4E > INT_MAX) return 0;
+        (uint64_t)ml->pbytes + (uint64_t)ml->vbytes + 0x4E > INT_MAX) return 0;
     for (i = 0; i < FL_CLAY_MAX && clay[i].type; i++) {}
     if (i == FL_CLAY_MAX) return 0;   /* PS2: index 0x400 overruns the table */
     c = &clay[i];
@@ -128,15 +128,15 @@ unsigned flCreateClayHandle(const FLMLClay *ml, unsigned flags) {
         c->size = 0x30 + pb + vb;
         c->mem = flPS2GetSystemMemoryHandle(c->size, 3);
         p = flPS2GetSystemBuffAdrs(c->mem);
-        if (!p) { flReleaseClayHandle(i + 1); return 0; }
+        if (!p) { flReleaseClayHandle((unsigned)(i + 1)); return 0; }
         memcpy(p + 0x30, ml->prims, (size_t)ml->pbytes);
         memcpy(p + 0x30 + pb, ml->verts, (size_t)ml->vbytes);
         c->ml.prims = p + 0x30;
         c->ml.verts = p + 0x30 + pb;
     }
-    if (!c->ml.prims || !c->ml.verts) { flReleaseClayHandle(i + 1); return 0; }
+    if (!c->ml.prims || !c->ml.verts) { flReleaseClayHandle((unsigned)(i + 1)); return 0; }
     c->shader = clay_shader(c->state, c->type, c->kind);
-    if (c->shader < 0) { flReleaseClayHandle(i + 1); return 0; }   /* flPS2SetShaderParam: no descriptor */
+    if (c->shader < 0) { flReleaseClayHandle((unsigned)(i + 1)); return 0; }   /* flPS2SetShaderParam: no descriptor */
     clay_size(c);
     clay_materials(c);
     return (unsigned)i + 1;

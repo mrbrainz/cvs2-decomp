@@ -16,9 +16,9 @@ static SDL_AudioDeviceID dev;
 #define UNLOCK() do { } while (0)
 #endif
 
-static uint32_t be32(const uint8_t *b) { return (uint32_t)b[0] << 24 | b[1] << 16 | b[2] << 8 | b[3]; }
-static unsigned be16(const uint8_t *b) { return b[0] << 8 | b[1]; }
-static uint32_t le32(const uint8_t *b) { return b[0] | b[1] << 8 | b[2] << 16 | (uint32_t)b[3] << 24; }
+static uint32_t be32(const uint8_t *b) { return (uint32_t)b[0] << 24 | (uint32_t)b[1] << 16 | (uint32_t)b[2] << 8 | (uint32_t)b[3]; }
+static unsigned be16(const uint8_t *b) { return (unsigned)b[0] << 8 | (unsigned)b[1]; }
+static uint32_t le32(const uint8_t *b) { return (uint32_t)b[0] | (uint32_t)b[1] << 8 | (uint32_t)b[2] << 16 | (uint32_t)b[3] << 24; }
 static int clamp16(int s) { return s < -32768 ? -32768 : s > 32767 ? 32767 : s; }
 
 /* ---- ADX: header per tools/snd.py; v3 loop block at 0x18 (flag, start smpl, start byte, end smpl, end byte),
@@ -36,7 +36,7 @@ int port_adx_decode(const uint8_t *d, long len, PortPcm *out) {
     a = sqrt(2.0) - cos(2 * M_PI * hp / rate); b = sqrt(2.0) - 1;
     c = (a - sqrt((a + b) * (a - b))) / b;
     c1 = (int)(c * 8192); c2 = (int)(c * c * -4096);
-    out->pcm = calloc((size_t)total * ch, sizeof(int16_t));
+    out->pcm = calloc((size_t)total * (size_t)ch, sizeof(int16_t));
     if (!out->pcm) return -1;
     out->ch = ch; out->rate = (int)rate; out->frames = total;
     if (d[0x12] == 3 && off >= 0x28 && be32(d + 0x18)) {
@@ -392,8 +392,8 @@ static void se_note(int slot, int t, int prog, int key, int vol, int poff, int v
     uint32_t head = 0x10; int n, i, vi, v, p; PortPcm pcm; float g0;
     if (!(pr = hd_ent(hd, hs, le32(hd + head + 0x14), (unsigned)prog))) return;
     for (i = 0, tn = 0; i < pr[4]; i++) { const uint8_t *x = pr + le32(pr) + i * pr[5]; if (x[2] <= key && key <= x[4]) { tn = x; break; } }
-    if (!tn || !(ss = hd_ent(hd, hs, le32(hd + head + 0x18), tn[0] | tn[1] << 8)) || !(n = ss[3])) return;
-    if (!(sm = hd_ent(hd, hs, le32(hd + head + 0x1C), ss[4] | ss[5] << 8))) return;
+    if (!tn || !(ss = hd_ent(hd, hs, le32(hd + head + 0x18), (unsigned)(tn[0] | tn[1] << 8))) || !(n = ss[3])) return;
+    if (!(sm = hd_ent(hd, hs, le32(hd + head + 0x1C), (unsigned)(ss[4] | ss[5] << 8)))) return;
     vi = sm[0] | sm[1] << 8;
     if (port_pack_vag(pk, packs[slot].len, vi, &pcm)) return;
     if (sm[0x0B] != key || sm[0x0A]) pcm.rate = (int)(pcm.rate * pow(2.0, (key - sm[0x0B]) / 12.0)); /* never in the data */
@@ -408,7 +408,7 @@ static void se_seq(int slot, int t, int seq) {
     const uint8_t *pk = packs[slot].d, *tb = pk + le32(pk + 16), *s; long ts = (long)le32(pk + 20), tm = 0; uint32_t o;
     int vol = 0x7F, poff = 0, prog = 0, i, on_k = -1; long on_t = 0; int on_vel = 0;
     o = le32(tb + 16 + 4 * seq) & 0xFFFFFF;
-    for (s = tb + o, i = 0; o + i + 2 < (uint32_t)ts && s[i] != 0xFF && s[i] != 0xF8; ) {
+    for (s = tb + o, i = 0; o + (uint32_t)i + 2 < (uint32_t)ts && s[i] != 0xFF && s[i] != 0xF8; ) {
         uint8_t b = s[i];
         if (b < 0x80) { /* delta (IRX 0x4D7C) */
             if (s[i + 1] < 0x80) { tm += b | s[i + 1] << 7; i += 2; } else { tm += 4 * b + 3; i += 1; }
@@ -425,8 +425,8 @@ static void se_seq(int slot, int t, int seq) {
             else if (!vel && k == on_k) { se_note(slot, t, prog, on_k + 12, vol, poff, on_vel, on_t, tm - on_t); on_k = -1; }
         } else { fprintf(stderr, "tmsnd: seq %d op %02X\n", seq, b); break; }
     }
-    if (o + i + 2 < (uint32_t)ts && s[i] == 0xF8) { /* IRX 0x516C */
-        uint32_t j = s[i + 1] | s[i + 2] << 8, e = o + i;
+    if (o + (uint32_t)i + 2 < (uint32_t)ts && s[i] == 0xF8) { /* IRX 0x516C */
+        uint32_t j = (uint32_t)(s[i + 1] | s[i + 2] << 8), e = o + (uint32_t)i;
         while (j < e && tb[j] < 0x80) j += tb[j + 1] < 0x80 ? 2 : 1;
         if (j >= e) trk[slot][t].hold = 1;   /* body is only deltas (all data) */
         else fprintf(stderr, "tmsnd: seq %d loop body has events; played once\n", seq);

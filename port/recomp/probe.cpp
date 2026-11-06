@@ -82,7 +82,7 @@ void render_on_flip(uint64_t n, PS2Runtime *rt) {
             }
         }
         if (should_save) {
-            if (stbi_write_png(png_out_path.c_str(), w, h, 4, pixels.data(), w * 4)) {
+            if (stbi_write_png(png_out_path.c_str(), int(w), int(h), 4, pixels.data(), int(w) * 4)) {
                 std::cout << "[probe] Saved frame " << n << " (" << w << "x" << h << ") to " << png_out_path << std::endl;
                 png_saved = true;
             }
@@ -259,7 +259,7 @@ int main(int argc, char **argv) {
                 std::this_thread::sleep_for(std::chrono::seconds(1));
                 uint32_t sys = 0; std::memcpy(&sys, ram + 0x3f2570, 4);
                 std::cout << "  t+" << i << "s flips " << cvs2::recomp::flip_count() << " Sys[0..3]";
-                for (int b = 0; b < 4 && sys && sys < 0x2000000; ++b) std::cout << ' ' << int(ram[sys + b]);
+                for (uint32_t b = 0; b < 4 && sys && sys < 0x2000000; ++b) std::cout << ' ' << int(ram[sys + b]);
                 std::cout << " SelWork[0,2,c,18]=" << int(ram[0x470230]) << ',' << int(ram[0x470232])
                           << ',' << (int(ram[0x47023c]) | (int(ram[0x47023d]) << 8))
                           << ',' << int(ram[0x470248]) << std::endl;

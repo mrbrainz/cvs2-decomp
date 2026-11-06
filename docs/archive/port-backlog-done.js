@@ -49,6 +49,23 @@
   "done_when": "Title screen frame visible in a host window and saved as a PNG for comparison with PCSX2."
  },
  {
+  "id": "P25",
+  "order": 4,
+  "phase": "Q8",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/READINESS.md 232 (native 64-bit)"
+  ],
+  "title": "64-bit and portability audit of recomp runtime and shims",
+  "description": "Find host-width assumptions (long is 32-bit on Windows, 64-bit elsewhere; guest addresses stored in pointers), path separator and case-sensitivity assumptions, and POSIX-only calls in port/shims, port/game and the recomp runtime. Fix with fixed-width types and a small OS shim.",
+  "done_when": "Audit list closed; port shims and recomp C++ clean under -Wpointer-to-int-cast, -Wint-to-pointer-cast, -Wshorten-64-to-32 and -Wsign-conversion on macOS arm64. Linux/Windows toolchains: theoretical (see note).",
+  "note": "2026-11-06: port_os.h shim; ADXF offsets int64_t; sign-conversion fixes across shims and recomp/probe.cpp; recomp_build.py now adds sse2neon only on arm64. Tests: parsetest, claytest, motiontest, sndtest, setest pass; spritetest passes bounded (headless PPM). slicetest broken independently (P31). Limitations: Linux/Windows builds untested (user 2026-11-06); 27 -Wconversion narrowing/float hits left on purpose (BCD time bytes etc.); host_math.c C23 no-prototype warning remains; dirent/POSIX read/write in host_file.c kept (mingw). SDL question: P29/P30.",
+  "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
+ },
+ {
   "id": "P29",
   "order": 5,
   "phase": "Q8",

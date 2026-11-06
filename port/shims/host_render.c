@@ -145,7 +145,7 @@ uint32_t *port_framebuffer(void) {
     if (!fb || fb_w != flWidth || fb_h != flHeight) {
         free(fb);
         fb_w = flWidth; fb_h = flHeight;
-        fb = calloc((size_t)fb_w * fb_h, 4);
+        fb = calloc((size_t)fb_w * (size_t)fb_h, 4);
     }
     return fb;
 }
@@ -154,7 +154,7 @@ static uint32_t argb_to_host(unsigned c) {        /* GS RGBAQ from 0xAARRGGBB; h
 }
 static void fill(unsigned argb) {
     uint32_t *p = port_framebuffer(), c = argb_to_host(argb);
-    size_t i, n = (size_t)fb_w * fb_h;
+    size_t i, n = (size_t)fb_w * (size_t)fb_h;
     for (i = 0; i < n; i++) p[i] = c;
 }
 /* mode 0: colour + Z, 1: colour only (GS TEST 0x3200F / 0x30003); other modes do nothing. Returns 0. */

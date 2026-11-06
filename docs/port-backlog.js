@@ -57,23 +57,6 @@
   ],
   "activities": [
    {
-    "id": "P25",
-    "order": 4,
-    "phase": "Q8",
-    "size": "S",
-    "status": "In progress",
-    "depends": [],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/READINESS.md 232 (native 64-bit)"
-    ],
-    "title": "64-bit and portability audit of recomp runtime and shims",
-    "description": "Find host-width assumptions (long is 32-bit on Windows, 64-bit elsewhere; guest addresses stored in pointers), path separator and case-sensitivity assumptions, and POSIX-only calls in port/shims, port/game and the recomp runtime. Fix with fixed-width types and a small OS shim.",
-    "note": "2026-11-06 partial: port/include/port_os.h (mkdir, 64-bit fseek/ftell, localtime, sleep, monotonic time, strtok_r) used by host_file/host_time; ADXF offsets int64_t; host_file/host_time/host_mem/host_impl clean under -Wpointer-to-int-cast -Wshorten-64-to-32 -Wsign-conversion on macOS arm64; smoke, sndtest, setest pass. Open: ~30 -Wsign-conversion warnings in host_asset/clay/draw/render/snd/ss; port/recomp (C++) not audited; dirent/POSIX read/write in host_file.c not yet portable; Linux and Windows builds untested (no toolchain; user 2026-11-06: theoretical for now). SDL/existing-pattern question moved to P29.",
-    "done_when": "Audit list closed; port builds with -Wconversion/-Wpointer-to-int-cast clean on Mac, Linux and Windows toolchains.",
-    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
-   },
-   {
     "id": "P24",
     "order": 5,
     "phase": "Q8",
@@ -511,6 +494,23 @@
     "description": "Per P29: with PORT_HAVE_SDL take the save dir from SDL_GetPrefPath (PORT_SAVE_DIR still overrides, add a portable/exe-dir option), keep port_os.h as the headless fallback. Resolve the Makefile sdl2-config vs the SDL3 library pad_smoke actually linked. Confirm sceMcGetDir keeps dirent (mingw) or move to SDL enumeration.",
     "done_when": "Save dir resolved via SDL when available, fallback unchanged; make smoke/sndtest/setest pass; SDL version choice documented.",
     "origin": "P29 recommendation"
+   },
+   {
+    "id": "P31",
+    "order": 7,
+    "phase": "Q8",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Game slice / build",
+    "read": [
+     "port/build native serifu_real.c (make -C port slicetest)",
+     "port/tools/fn_source.py"
+    ],
+    "title": "slicetest fails: scroll_work declared with conflicting types in native slice build",
+    "description": "make -C port slicetest fails compiling build/native/serifu_real.c: scroll_work.a[0] on a u8[] (scroll_work is declared as ScrollWorkCam, s16[], a union etc. across src TUs after recent Match commits, e.g. 9765db5d). Found 2026-11-06 during P25 verification; not caused by shim changes. Fix the declaration picked up by fn_source/host_headers for the slice build.",
+    "done_when": "make -C port slicetest passes again (10,312/10,312).",
+    "origin": "P25 verification 2026-11-06"
    }
   ],
   "completed_ids": [
@@ -518,6 +518,7 @@
    "P02",
    "P03",
    "P09",
+   "P25",
    "P29"
   ]
  },
