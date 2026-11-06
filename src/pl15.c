@@ -874,11 +874,24 @@ void pl15_sp21(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl15", pl15_sp2_sub);
+s32 pl15_sp2_sub(s32 arg0);
+s32 pl15_sp2_sub(s32 arg0) {
+    pl_jump_sub();
+    if (land_pos_ck(arg0) == 1) {
+        M2C_FIELD(arg0, s8 *, 7) = 5;
+        land_pos_set((PLW *) arg0);
+        M2C_FIELD(arg0, s8 *, 0x157) = 0;
+        pl_land_sd(arg0);
+        ef_gr_set(arg0, 0, 0);
+        pl_char_set((PLW *) arg0, 2, M2C_FIELD(arg0, u8 *, 0x142) + 0x13);
+        return 0;
+    }
+    return 1;
+}
 
 void pl15_sp22();
 void pl15_sp22(PLW *wk) {
-    if (pl15_sp2_sub() != 0) {
+    if (pl15_sp2_sub((s32) wk) != 0) {
         pl_char_move(wk);
         if (wk->frm_02 != 0) {
             if (wk->unk_142 == 2) {
@@ -904,7 +917,7 @@ block_9:;
 
 void pl15_sp23();
 void pl15_sp23(PLW *wk) {
-    if (pl15_sp2_sub() != 0) {
+    if (pl15_sp2_sub((s32) wk) != 0) {
         pl_char_move(wk);
         if (wk->frm_02 == 0) {
             wk->step += 1;
@@ -914,10 +927,10 @@ void pl15_sp23(PLW *wk) {
     }
 }
 
-s32 pl15_sp2_sub();
+s32 pl15_sp2_sub(s32 arg0);
 void pl15_sp24();
 void pl15_sp24(PLW *arg0) {
-    if (pl15_sp2_sub() != 0) {
+    if (pl15_sp2_sub((s32) arg0) != 0) {
         pl_char_move(arg0);
     }
 }

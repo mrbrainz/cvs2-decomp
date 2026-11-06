@@ -22,7 +22,7 @@ void pls01_set(PLW *arg0, s32 arg1) {
 }
 
 
-extern u8 pls01_move[];
+void pls01_move(PLW *wk);
 
 void free_set_00275780(void *arg0, s8 arg1) {
     void *temp_v0;
@@ -39,7 +39,34 @@ void free_set_00275780(void *arg0, s8 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls01", pls01_move);
+typedef struct {
+    f32 x, y, z, w;
+} V4f;
+typedef struct {
+    f32 x, y, z;
+} V3f_local;
+extern void (*pls01_jmp_tbl__51[])(PLW *, s8, PLW *, PLW *);
+void pls01_move(PLW *wk) {
+    PLW *temp_a2;
+    PLW *temp_a3;
+    s8 temp_a1;
+
+    temp_a2 = wk->owner;
+    temp_a1 = wk->unk_001;
+    temp_a3 = temp_a2->opp;
+    if (temp_a1 != temp_a2->unk_001) {
+        Push_work(wk);
+        return;
+    }
+    wk->unk_024 = temp_a2->unk_024;
+    wk->unk_08B = temp_a2->unk_08B - 1;
+    wk->disp_flags = temp_a2->disp_flags;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_a2 + 0x60);
+    *(V3f_local *)((u8 *)wk + 0x48) = *(V3f_local *)((u8 *)temp_a2 + 0x48);
+    if (*((u8 *)temp_a3 + 0x1A4) == 0) {
+        pls01_jmp_tbl__51[wk->unk_004](wk, temp_a1, temp_a2, temp_a3);
+    }
+}
 
 void pls01_int(PLW *wk);
 void pls01_int(PLW *wk) {

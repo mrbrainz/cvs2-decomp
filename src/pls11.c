@@ -88,7 +88,7 @@ void efct_set_0027B660(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 
-extern u8 exp11_move[];
+void exp11_move(PLW *wk);
 
 void exp_fr_set_0027B6F0(s32 arg0, s32 arg1, s32 arg2) {
     void *temp_v0;
@@ -109,7 +109,7 @@ void exp_fr_set_0027B6F0(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 
-extern u8 exp11_move[];
+void exp11_move(PLW *wk);
 
 void exp_bk_set_0027B790(s32 arg0, s32 arg1, s32 arg2) {
     void *temp_v0;
@@ -242,7 +242,30 @@ void yami_kasu11_move(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls11", exp11_move);
+typedef struct {
+    f32 x, y, z, w;
+} V4f_local;
+extern void (*pls11_jmp_tbl__141[])(PLW *);
+void exp11_move(PLW *wk) {
+    PLW *temp_s0;
+    PLW *temp_s1;
+
+    temp_s0 = wk->owner;
+    temp_s1 = temp_s0->opp;
+    if (wk->unk_001 != temp_s0->unk_001) {
+        Push_work();
+        return;
+    }
+    pls11_prio_set(wk);
+    wk->disp_flags = temp_s0->disp_flags;
+    *(V4f_local *)((u8 *)wk + 0x60) = *(V4f_local *)((u8 *)temp_s0 + 0x60);
+    wk->unk_048 = 2.0f * temp_s0->unk_048;
+    wk->unk_04C = 2.0f * temp_s0->unk_04C;
+    *(f32 *)((u8 *)wk + 0x50) = *(f32 *)((u8 *)temp_s0 + 0x50);
+    if ((u8)temp_s1->unk_1A3[1] == 0) {
+        pls11_jmp_tbl__141[wk->unk_004](wk);
+    }
+}
 
 void pls11_int(PLW *wk);
 void pls11_int(PLW *wk) {

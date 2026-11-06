@@ -634,7 +634,7 @@ void pls2f_rate_sub(PLW *wk) {
 }
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-extern u8 free_move_002931F0[];
+void free_move_002931F0(void *arg0);
 s32 efct2f_set();
 s32 efct2f_set(void *arg0) {
     PLW *temp_v0;
@@ -651,7 +651,29 @@ s32 efct2f_set(void *arg0) {
     return (s32) temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", free_move_002931F0);
+typedef struct {
+    f32 values[4];
+} FreeMoveVec4;
+typedef struct {
+    f32 values[3];
+} FreeMoveVec3;
+extern void (*free_jmp_tbl__369[])(void *);
+void free_move_002931F0(void *arg0) {
+    u8 *a0 = (u8 *)arg0;
+    u8 *a1 = *(u8 **)(a0 + 0x18);
+    u8 *a2 = *(u8 **)(a1 + 0x3B0);
+
+    *(s8 *)(a0 + 0x24) = *(s8 *)(a1 + 0x24);
+    *(s8 *)(a0 + 0x8B) = *(s8 *)(a1 + 0x8B) - 1;
+    *(s32 *)(a0 + 0x28) = *(s32 *)(a1 + 0x28);
+
+    *(FreeMoveVec4 *)(a0 + 0x60) = *(FreeMoveVec4 *)(a1 + 0x60);
+    *(FreeMoveVec3 *)(a0 + 0x48) = *(FreeMoveVec3 *)(a1 + 0x48);
+
+    if (*(u8 *)(a2 + 0x1A4) == 0) {
+        free_jmp_tbl__369[*(s8 *)(a0 + 0x4)](arg0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pls2f", free_int_00293290);
 
