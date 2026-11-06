@@ -15206,6 +15206,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "dm03_id0e_init@0x001682E0",
+   "function": "dm03_id0e_init",
+   "address": "0x001682E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm03.c",
+   "note": "Local three-float aggregate copy matches position update.",
+   "evidence": [
+    "src/dm03.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl22_init_comn@0x002AEA40",
+   "function": "pshl22_init_comn",
+   "address": "0x002AEA40",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pshl22.c",
+   "note": "Local three-float aggregate copy matches position update.",
+   "evidence": [
+    "src/pshl22.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

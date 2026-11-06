@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pshl22_init_comn(void *arg0, void *arg1);
 typedef long long s64;
 typedef unsigned long long u64;
 typedef s32 M2C_UNK;
@@ -315,4 +316,63 @@ void pshl22_char_set(PLW *arg0, s32 arg1) {
     shell_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 8), arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl22", pshl22_init_comn);
+void pshl22_init_comn(void *arg0, void *arg1) {
+    struct { s8 p[0x26]; s8 v; } *fa_arg0_26;
+    struct { s8 p[0x27]; s8 v; } *fa_arg0_27;
+    struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
+    struct { s8 p[0x42]; s16 v; } *fa_arg0_42;
+    struct { s8 p[0x48]; f32 v; } *fa_arg0_48;
+    struct { s8 p[0x4c]; s64 v; } *fa_arg0_4C;
+    struct { s8 p[0x60]; s32 v; } *fa_arg0_60;
+    struct { s8 p[0x64]; s32 v; } *fa_arg0_64;
+    struct { s8 p[0x68]; s32 v; } *fa_arg0_68;
+    struct { s8 p[0x6c]; s32 v; } *fa_arg0_6C;
+    struct { s8 p[0x90]; s32 v; } *fa_arg0_90;
+    struct { s8 p[0x94]; s32 v; } *fa_arg0_94;
+    struct { s8 p[0xa5]; s8 v; } *fa_arg0_A5;
+    struct { s8 p[0xa6]; s16 v; } *fa_arg0_A6;
+    struct { s8 p[0xa8]; s8 v; } *fa_arg0_A8;
+    struct { s8 p[0xa9]; s8 v; } *fa_arg0_A9;
+    struct { s8 p[0xaa]; s8 v; } *fa_arg0_AA;
+    struct { s8 p[0xab]; s8 v; } *fa_arg0_AB;
+    struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
+    fa_arg0_2 = (void *)arg0;
+    fa_arg0_AB = (void *)arg0;
+    fa_arg0_AA = (void *)arg0;
+    fa_arg0_A9 = (void *)arg0;
+    fa_arg0_A8 = (void *)arg0;
+    fa_arg0_A6 = (void *)arg0;
+    fa_arg0_A5 = (void *)arg0;
+    fa_arg0_94 = (void *)arg0;
+    fa_arg0_90 = (void *)arg0;
+    fa_arg0_6C = (void *)arg0;
+    fa_arg0_68 = (void *)arg0;
+    fa_arg0_64 = (void *)arg0;
+    fa_arg0_60 = (void *)arg0;
+    fa_arg0_4C = (void *)arg0;
+    fa_arg0_48 = (void *)arg0;
+    fa_arg0_42 = (void *)arg0;
+    fa_arg0_28 = (void *)arg0;
+    fa_arg0_27 = (void *)arg0;
+    fa_arg0_26 = (void *)arg0;
+    fa_arg0_42->v = (s16) M2C_FIELD(arg1, s16 *, 0x42);
+    fa_arg0_94->v = 0;
+    if (M2C_FIELD(arg0, s8 *, 0xA4) == 0) {
+        fa_arg0_90->v = (s32) -fa_arg0_90->v;
+    }
+    fa_arg0_2->v = 1;
+    fa_arg0_28->v = 0;
+    fa_arg0_6C->v = 0x3F800000;
+    fa_arg0_68->v = 0x3F800000;
+    fa_arg0_64->v = 0x3F800000;
+    fa_arg0_60->v = 0x3F800000;
+    { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)arg0 + 0x48) = *(struct vec3 *)((char *)arg1 + 0x48); }
+    fa_arg0_A9->v = 0x10;
+    fa_arg0_A8->v = 0x10;
+    fa_arg0_AB->v = 0x20;
+    fa_arg0_AA->v = 0x20;
+    fa_arg0_A5->v = 1;
+    fa_arg0_A6->v = (s16) M2C_FIELD(arg1, s16 *, 0xA6);
+    fa_arg0_26->v = 4;
+    fa_arg0_27->v = 1;
+}

@@ -768,3 +768,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pshl2c_200 | 0x002B95D0 | matched | Three-float aggregate copy matches position update. |
 | dm03_id0f_init | 0x00168470 | matched | Three-float aggregate copy matches position update. |
 | efct_mov_00180620 | 0x00180620 | matched | Three-float aggregate copy and helper argument match effect movement. |
+| dm03_id0e_init | 0x001682E0 | matched | Local three-float aggregate copy matches position update. |
+| pshl22_init_comn | 0x002AEA40 | matched | Local three-float aggregate copy matches position update. |
