@@ -13566,6 +13566,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pls10_bk_1_mov@0x27B010",
+   "function": "pls10_bk_1_mov",
+   "address": "0x27B010",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pls10",
+   "note": "Compound alpha assignment produces target float operand order; full ninja byte-identical.",
+   "evidence": [
+    "pls10"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

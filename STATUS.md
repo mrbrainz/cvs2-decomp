@@ -686,3 +686,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl29_sp65 | 0x0024E5C0 | matched | tucmp + full ninja byte-identical |
 | dialing_20 | 0x00313B60 | matched | tucmp + full ninja byte-identical |
 | dialing_50 | 0x00313E90 | matched | tucmp + full ninja byte-identical |
+| pls10_bk_1_mov | 0x27B010 | matched | Compound alpha assignment produces target float operand order; full ninja byte-identical. |
