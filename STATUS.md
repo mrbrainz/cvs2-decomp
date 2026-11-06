@@ -812,3 +812,7 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | cmd_reppu_ck_0024C5F0 | 0x0024C5F0 | matched | Correct command arguments and shared return layout. |
 | cmd_aoihana_ck | 0x001FFED0 | matched | Correct command arguments, typed state alias and shared return. |
 | cmd_aoihana_ck_0022EAF0 | 0x0022EAF0 | matched | Correct command arguments, typed state alias and shared return. |
+| com_sp_kaesi_ck | 0x00211720 | matched | Correct command arguments and shared failure return. |
+| cmd_hadou_ck_001EF2C0 | 0x001EF2C0 | matched | Correct command arguments and shared failure return. |
+| cmd_hadou_ck_0025A2B0 | 0x0025A2B0 | matched | Correct command arguments and shared failure return. |
+| cms_nml_ate_ck | 0x0024A2E0 | matched | Correct command arguments and shared failure return. |

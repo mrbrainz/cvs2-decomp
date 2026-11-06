@@ -250,7 +250,7 @@ s32 cmd_ashura_f_ck(s32 arg0);
 s32 cmd_ashura_ff_ck(s32 arg0);
 s32 cmd_f_hadou_ck(s32 arg0);
 s32 cmd_gc0d_ck();
-s32 cmd_hadou_ck_001EF2C0(s32);
+s32 cmd_hadou_ck_001EF2C0(s32 arg0);
 s32 cmd_hyakki_ck(s32 arg0);
 s32 cmd_provoke_ck_001EF520(s32);
 s32 cmd_reppa_ck_001EED60(s32 arg0);
@@ -504,7 +504,36 @@ s32 cmd_f_hadou_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0d", cmd_hadou_ck_001EF2C0);
+s32 cmd_hadou_ck_001EF2C0(s32 arg0) {
+    s32 temp_s1;
+
+    temp_s1 = arg0 + 0x2C8;
+    if (cmd_236p_check(arg0, temp_s1) == 1) {
+        if (M2C_FIELD(arg0, u8 *, 0x1D6) == 0) {
+            if (M2C_FIELD(arg0, s8 *, 0x157) == 0) {
+                if (pl_sp_ok_ck(arg0) == 1) {
+                    pl_special_set((PLW *) arg0);
+                    M2C_FIELD(arg0, s16 *, 0x200) = 1;
+                    M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+                    M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+                    pl_sp_punch(arg0, temp_s1);
+                    return 1;
+                }
+                goto block_8;
+            }
+            if (pl_sp_ok_ck2(arg0) == 1) {
+                pl_special_set((PLW *) arg0);
+                M2C_FIELD(arg0, s16 *, 0x200) = 4;
+                M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+                pl_sp_punch(arg0, temp_s1);
+                return 1;
+            }
+            goto block_8;
+        }
+    }
+block_8:
+    return 0;
+}
 
 s32 cmd_senpu_ck_001EF3B0(s32 arg0) {
     s32 temp_s1;
