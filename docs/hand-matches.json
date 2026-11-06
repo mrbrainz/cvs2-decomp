@@ -14726,6 +14726,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "nwSetEff_FreeDialog@0x00309870",
+   "function": "nwSetEff_FreeDialog",
+   "address": "0x00309870",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/tk_306FE0.c",
+   "note": "Callback function declaration and pointer cast match call setup.",
+   "evidence": [
+    "src/tk_306FE0.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
