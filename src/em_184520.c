@@ -276,6 +276,7 @@ static u16 a0_read(s16 n) {
 
 #include "common.h"
 #include "plw.h"
+void em_reada1(PLW *wk);
 void em_read_sub(PLW *wk);
 extern s32 a0;
 extern u16 a0_cnt2;
@@ -1489,7 +1490,21 @@ void if_read3(PLW *wk) {
     if_read_sub(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", if_read6);
+extern void (*em_if_read6_tbl__1071[])();
+void if_read6(PLW *wk);
+void if_read6(PLW *wk) {
+    u16 value;
+    s32 index;
+    value = a0_read(1);
+    a0_work_calc(1);
+    index = value & 0xFFFF;
+    if (index >= 3) {
+        ((u16 *)em_err_w2)[wk->unk_548] = value;
+        error_to_taiki(wk, 14);
+        return;
+    }
+    em_if_read6_tbl__1071[index](wk);
+}
 
 extern void (*es_read60_tbl[])();
 void if_read60(PLW *wk);
@@ -1552,7 +1567,21 @@ void if_read9(PLW *wk) {
     if_read_sub(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", if_reada);
+extern void (*em_if_reada_tbl__1110[])();
+void if_reada(PLW *wk);
+void if_reada(PLW *wk) {
+    u16 value;
+    s32 index;
+    value = a0_read(1);
+    a0_work_calc(1);
+    index = value & 0xFFFF;
+    if (index >= 5) {
+        ((u16 *)em_err_w2)[wk->unk_548] = value;
+        error_to_taiki(wk, 17);
+        return;
+    }
+    em_if_reada_tbl__1110[index](wk);
+}
 
 void if_reada0(PLW *wk);
 void if_reada0(PLW *wk) {
@@ -1680,7 +1709,20 @@ void em_reada0(PLW *wk) {
     em_reada1(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_reada1);
+extern void (*em_reada1_tbl__1201[])();
+void em_reada1(PLW *wk) {
+    u16 value;
+    s32 index;
+    value = a0_read(2);
+    a0_work_calc(2);
+    index = value & 0xFFFF;
+    if (index >= 31) {
+        ((u16 *)em_err_w2)[wk->unk_548] = value;
+        error_to_taiki(wk, 22);
+        return;
+    }
+    em_reada1_tbl__1201[index](wk);
+}
 
 void em_reada00(PLW *wk);
 void em_reada00(PLW *wk) {
