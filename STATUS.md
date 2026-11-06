@@ -721,3 +721,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl14_sp33 | 0x00208EB0 | matched | Share the case exit after the two projectile branches. |
 | pl2f_nml_p00 | 0x002621E0 | matched | Express the final attack choice as a conditional expression. |
 | esel_work_mov09 | 0x002E6ED0 | matched | Scale the work stride in units of the pointed-to field. |
+| st00_06_move | 0x002CA260 | matched | Temporary schedules addition operands to match original. |
