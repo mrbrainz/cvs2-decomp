@@ -90,3 +90,8 @@ code at -O1 into port/build/recomp-O1 (24 min at -j8 against 43 min for -O0; pro
 Same scripted headless run, flips per second: -O0 about 16.4, -O1 about 41 (flips 295/622/951/1279 at t+16..40 s).
 At -O0 the Ps2* register helpers (`static inline`, not inlined) took 38% of busy samples; at -O1 they are gone and
 the PS2Recomp IOP scheduler (beginNextReady, nextWakeCycle: 49%) and the software GS WritePixel (20%) dominate.
+
+Tip: the runtime logs every sceSifSetDma to stderr (PS2X_ENABLE_AGRESSIVE_LOGS=ON in the local PS2Recomp cache);
+`2>/dev/null` keeps the probe's own stdout lines readable. If the picture freezes the probe prints
+`[probe] STALL: flips stuck ...` with every EE thread's pc/ra after 3 s (P35).
+

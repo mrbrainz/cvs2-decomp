@@ -279,8 +279,23 @@ int main(int argc, char **argv) {
         // byte Sys+2 through auto_load_jmp__121; bytes 0..3 are printed with
         // each sample (unsynchronized debug read).
         std::thread([&ee, &watchdog, seconds, ram] {
+            uint64_t last_flips = ~0ull; int stalled = 0;
             for (int i = 1; i <= seconds; ++i) {
                 std::this_thread::sleep_for(std::chrono::seconds(1));
+                // Stall report (P34): no new flFlip for 3 s -> print each EE thread once, so a hang leaves evidence
+                // even if the run must be killed. The snapshot is published at scheduler checkpoints, so a guest
+                // spin loop shows the last published state.
+                uint64_t flips_now = cvs2::recomp::flip_count();
+                stalled = (flips_now > 0 && flips_now == last_flips) ? stalled + 1 : 0;  // armed after the first flip: boot has none
+                last_flips = flips_now;
+                if (stalled == 3) {
+                    auto st = ee.snapshot();
+                    std::cout << "[probe] STALL: flips stuck at " << flips_now << " for 3 s, running thread "
+                              << st.runningThreadId << std::endl;
+                    for (auto &t : st.threads)
+                        std::cout << "  thread " << t.id << " pc 0x" << std::hex << t.pc << " ra 0x" << t.ra
+                                  << std::dec << " status " << int(t.status) << " wait " << int(t.waitReason) << std::endl;
+                }
                 uint32_t sys = 0; std::memcpy(&sys, ram + 0x3f2570, 4);
                 std::cout << "  t+" << i << "s flips " << cvs2::recomp::flip_count() << " Sys[0..3]";
                 for (uint32_t b = 0; b < 4 && sys && sys < 0x2000000; ++b) std::cout << ' ' << int(ram[sys + b]);

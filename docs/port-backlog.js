@@ -72,7 +72,7 @@
     "title": "Recomp frame rate: about 12-15 flips/s instead of 60",
     "description": "Measured 2026-11-06: headless scripted runs 591 flips in 40 s and 962 in 70 s (stderr to a file, so not terminal-bound); the user's live run reached about 12 flips/s at character select (1797->1844 flips over 4 s, vsync tick 2913 for 1852 flips). Candidates, all UNVERIFIED: (1) generated code compiled -O0 (recomp_build.py); (2) PS2X_ENABLE_AGRESSIVE_LOGS=ON in the local PS2Recomp cache logs every sceSifSetDma to stderr (SIF.cpp:636); (3) GS software rasterizer cost; (4) per-flip copy+present in render_on_flip. Profile first (sample/Instruments over a fixed run), change one thing at a time, record flips/s before and after.",
     "done_when": "Profile recorded; flips/s measured for each change; live run holds a documented target (60 flips/s or the first bottleneck removed).",
-    "note": "2026-11-06 results (headless scripted run, flips per 8 s step): -O0 150/281/418/567 (16.4/s); -O1 295/622/951/1279 (41/s, 2.5x, same behaviour, no new unimplemented stops). Profile -O0: Ps2* inline helpers 38% of busy samples (static inline not inlined at -O0). Profile -O1: IopKernel::beginNextReady 32% + nextWakeCycle 17%, GSCpuBackend::WritePixel 20%; generated code and stderr logging not visible. Emulation runs on one thread; the other waits. Added --opt to tools/recomp_build.py and OPT= to port/recomp/Makefile. Remaining: why the IOP scheduler spins (upstream PS2Recomp, gitignored), WritePixel cost, -O2 untested, AGRESSIVE_LOGS-off untested (looks minor), 60 flips/s target not reached; live window rate at -O1 not measured by the user yet.",
+    "note": "2026-11-06 live check: user ran OPT=1 live: still intense flicker (P33); reached 2-fighter pick; freeze before stage load (P35). User's -O1 live frame rate not extracted from the truncated log (flips 2358 at t+140 s, includes menus and the freeze). Remaining as before: IOP scheduler 49%, WritePixel 20%, -O2 and logs-off untested.",
     "origin": "user live run log 2026-11-06"
    },
    {
@@ -90,7 +90,7 @@
     "title": "Window flicker in live recomp run",
     "description": "Reported 2026-11-06 by user during the P06 live run: the window flickers (menus still usable up to character select). UNVERIFIED hypothesis: the GS presentation frame saved by the probe is 640x224 (one field), but the host framebuffer is 640x448, so render_on_flip copies only the top half each flip and alternating fields or stale lower rows flicker. Check frame heights and field parity per flip, whether the lower half is cleared, and whether present runs at the right time relative to flFlip's own port_gfx_present. Record evidence before changing anything.",
     "done_when": "Cause identified with evidence; window shows a stable picture on title, menus and character select.",
-    "note": "2026-11-06 evidence: probe frames are 640x224 (one field) into a 640x448 buffer (hypothesis in description still UNVERIFIED). The same run also drops to ~12 flips/s (P34), which may contribute to visible flicker; judge flicker only after P34 or at a fixed rate.",
+    "note": "2026-11-06: user reports the flicker is still intense on the -O1 build (about 41 flips/s headless), so it is not caused by the low frame rate; the field/height hypothesis (640x224 frames into a 640x448 buffer, UNVERIFIED) is again the lead. Evidence to collect: frame heights and field parity per flip, whether the lower half is cleared.",
     "origin": "P06 live test, user report"
    },
    {
@@ -493,6 +493,24 @@
     "description": "Run slicetest (10,312+ checks) and a scripted boot-to-fight loop in headless PPSSPP, comparing game state (PLW/Sys) and rendered frames against PS2/host references. Profile GU display list + CPU frame times on 3D stages with 6-groove effects and optimize hot paths to sustain 60 fps at 222/333 MHz.",
     "done_when": "slicetest passes 100% on Allegrex, PPSSPP automated boot-to-fight test completes with 0 state diffs vs PS2, and fights hold 60 fps.",
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+   },
+   {
+    "id": "P35",
+    "order": 2,
+    "phase": "Q3",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/probe.cpp (STALL report)",
+     "port/recomp/ABI.md",
+     "docs/mechanics.md"
+    ],
+    "title": "Live run freezes when the stage is about to load (after picking two fighters)",
+    "description": "User, -O1 live run 2026-11-06 (CVS2_PROBE_PAD=live OPT=1): picked 2 fighters, then frames stopped as the stage was about to load; the run had to be killed (make: Killed: 9). Last status lines: flips stuck at 2358 from t+140 s to t+145 s (and beyond), Sys[0..3] 2 1 2 2, SelWork[0,2,c,18]=0,0,0,1, while the runtime kept logging the same two sceSifSetDma lists (src 0x3b0640 dst 0x147bc0, src 0x3b2d40 dst 0x126a80, size 0x880) from pc 0x2f92bc every iteration. Earlier -O0 scripted runs reached fight frames (Sys 2 1 2 2 from flip 3544) without freezing, so first check whether this is -O1 specific (run the same input on -O0 and -O1). Scripted Cross cadences I tried on -O1 took other menu paths and did not reach the stage load. Probe now prints a [probe] STALL report with per-thread pc/ra after 3 s without a flip. Next: reproduce with the STALL report (user run with stderr discarded: 2>/dev/null keeps the stdout report readable), find what pc 0x2f92bc is waiting for (ADX/IOP stream or file read for the stage), compare -O0.",
+    "done_when": "Cause identified with evidence (thread state, awaited resource); a live run loads the stage and reaches fight frames on -O1.",
+    "origin": "user live run report 2026-11-06"
    }
   ],
   "completed_ids": [
