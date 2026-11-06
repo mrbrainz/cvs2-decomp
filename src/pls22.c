@@ -260,7 +260,25 @@ void type03_mov_002866C0(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls22", type04_move_00286730);
+extern void (*type04_jmp_tbl__169[])();
+void type04_move_00286730(PLW *wk);
+void type04_move_00286730(PLW *wk) {
+    struct { s8 p[0x4c]; s64 v; } *fa_wk_4C;
+    struct { s8 p[0x60]; s64 v; } *fa_wk_60;
+    struct { s8 p[0x68]; s64 v; } *fa_wk_68;
+    PLW *temp_a1;
+
+    fa_wk_68 = (void *)wk;
+    fa_wk_60 = (void *)wk;
+    fa_wk_4C = (void *)wk;
+    temp_a1 = wk->owner;
+    wk->disp_flags = temp_a1->disp_flags;
+    { struct vec4 { f32 x,y,z,w; }; *(struct vec4 *)((u8 *)wk + 0x60) = *(struct vec4 *)((u8 *)temp_a1 + 0x60); }
+    { struct vec3 { f32 x,y,z; }; *(struct vec3 *)((u8 *)wk + 0x48) = *(struct vec3 *)((u8 *)temp_a1 + 0x48); }
+    wk->unk_024 = temp_a1->unk_024;
+    wk->unk_08B = temp_a1->unk_08B - 1;
+    type04_jmp_tbl__169[wk->unk_004](wk, temp_a1);
+}
 
 void type04_int_002867B0(PLW *wk);
 void type04_int_002867B0(PLW *wk) {

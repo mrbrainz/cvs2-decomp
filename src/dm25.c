@@ -253,9 +253,17 @@ void dm25_work_die(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm25", dm25_work_calc);
 
-INCLUDE_ASM("asm/nonmatchings/dm25", dm25_calc_point3);
-
 f32 dm25_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3);
+void dm25_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+void dm25_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+    struct vec3 { f32 x, y, z; } pos;
+
+    pos.x = dm25_calc_point(M2C_FIELD(arg1, f32 *, 0), M2C_FIELD(arg2, f32 *, 0), arg3, arg4);
+    pos.y = dm25_calc_point(M2C_FIELD(arg1, f32 *, 4), M2C_FIELD(arg2, f32 *, 4), arg3, arg4);
+    pos.z = dm25_calc_point(M2C_FIELD(arg1, f32 *, 8), M2C_FIELD(arg2, f32 *, 8), arg3, arg4);
+    *(struct vec3 *)arg0 = pos;
+}
+
 f32 dm25_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
     return arg0 + ((f32) arg3 * ((arg1 - arg0) / (f32) arg2));
 }
