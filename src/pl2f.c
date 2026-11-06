@@ -501,7 +501,29 @@ void pl2f_atck(PLW *wk) {
     pl2f_sk_tbl__305[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_nml_p00);
+void pl2f_nml_p00(void *arg0, M2C_UNK arg1);
+void pl2f_nml_p00(void *arg0, M2C_UNK arg1) {
+    M2C_UNK var_a1;
+    u8 temp_v0;
+
+    var_a1 = arg1;
+    M2C_FIELD(arg0, s8 *, 7) = (s8) (M2C_FIELD(arg0, s8 *, 7) + 1);
+    M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+    M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+    temp_v0 = M2C_FIELD(arg0, u8 *, 0x142);
+    switch (temp_v0) {
+    case 0:
+        var_a1 = (M2C_FIELD(arg0, s16 *, 0x202) < 0x20) ? 0 : 1;
+        break;
+    case 1:
+        var_a1 = (M2C_FIELD(arg0, s16 *, 0x202) < 0x2C) ? 2 : 3;
+        break;
+    case 2:
+        var_a1 = (M2C_FIELD(arg0, s16 *, 0x202) < 0x3C) ? 4 : 5;
+        break;
+    }
+    pl_atck_nml(arg0, var_a1);
+}
 
 void pl2f_nml_k00(void *arg0, s32 arg1) {
     s32 var_a1;
