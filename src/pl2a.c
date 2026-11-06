@@ -70,7 +70,26 @@ void pl2a_win4(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_win5);
 
-INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_win6);
+void pl2a_win6(PLW *wk);
+void pl2a_win6(PLW *wk) {
+    u8 temp_a0;
+
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->step = 5;
+        temp_a0 = wk->unk_1D9;
+        switch (temp_a0) {                          /* irregular */
+        case 1:
+        case 4:
+        case 2:
+            /* fallthrough */
+        case 5:
+            pl_speech(wk, 5);
+            wk->timer = 0x96;
+            break;
+        }
+    }
+}
 
 extern void (*pl2a_appear_tbl__116[])();
 extern void (*vs2f_appear_tbl__117[])();
