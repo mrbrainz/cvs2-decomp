@@ -1193,7 +1193,24 @@ void pl0e_sp06105(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_sp062);
 
-INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_sp063);
+void pl0e_sp063(PLW *wk);
+void pl0e_sp063(PLW *wk) {
+    PLW *temp_s0;
+    s32 offset;
+
+    temp_s0 = wk->opp;
+    wk->unk_3C0[0] = (s8) wk->unk_3C0[0] - 1;
+    if ((s8) wk->unk_3C0[0] <= 0) {
+        wk->step += 1;
+        wk->unk_157 = 0;
+        pl_char_set(wk, 2, wk->unk_3CA[2] + 2);
+    }
+    offset = M2C_FIELD(wk, s32 *, 0x3C4);
+    offset = temp_s0->pos_fx_x - offset;
+    wk->pos_fx_x = offset;
+    temp_s0->pos_fx_y = wk->pos_fx_y;
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl0e", pl0e_sp064);
 
