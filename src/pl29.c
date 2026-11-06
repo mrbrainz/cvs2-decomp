@@ -906,7 +906,54 @@ void pl29_sp21(PLW *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp22);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp23);
+void pl29_sp23(PLW *arg0);
+void pl29_sp23(PLW *arg0) {
+    struct { s8 p[0xc]; u8 v; } *fa_temp_s0_C;
+    struct { s8 p[0xd]; u8 v; } *fa_temp_s0_D;
+    s8 temp_a0;
+    u8 temp_v0;
+    s32 temp_v1;
+    void *temp_s0;
+
+    temp_s0 = (u8 *)arg0 + 0x3C0;
+
+    fa_temp_s0_D = (void *)temp_s0;
+
+    fa_temp_s0_C = (void *)temp_s0;
+    pl_rate_add_x();
+    pl_char_move(arg0);
+    temp_a0 = arg0->frm_03;
+    switch (temp_a0) {                              /* irregular */
+    case 1:
+        arg0->step += 1;
+        arg0->vel_x = 0;
+        arg0->acc_x = 0;
+        return;
+    case 2:
+        arg0->frm_03 = 0;
+        pls29_set(arg0, 6, 3);
+        pls29_set(arg0, 6, 4);
+        pls29_set(arg0, 6, 5);
+        return;
+    case 3:
+        arg0->frm_03 = 0;
+        pls29_set(arg0, 5, 1);
+        return;
+    case 4:
+        temp_v1 = ((u8 *)temp_s0)[0xC];
+        temp_v1 -= 1;
+        fa_temp_s0_C->v = temp_v1;
+        if (!(temp_v1 & 0xFF)) {
+            fa_temp_s0_C->v = 1U;
+            temp_v0 = fa_temp_s0_D->v;
+            if (temp_v0 != 0) {
+                fa_temp_s0_D->v = (u8) (temp_v0 - 1);
+            }
+            pls29_set(arg0, 6, (s32) fa_temp_s0_D->v);
+        }
+        break;
+    }
+}
 
 void pl29_sp24();
 void pl29_sp24(PLW *wk) {
@@ -1622,7 +1669,54 @@ void pl29_spb1(PLW *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_spb2);
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_spb3);
+void pl29_spb3(PLW *arg0);
+void pl29_spb3(PLW *arg0) {
+    struct { s8 p[0xc]; u8 v; } *fa_temp_s0_C;
+    struct { s8 p[0xd]; u8 v; } *fa_temp_s0_D;
+    s8 temp_a0;
+    u8 temp_v0;
+    s32 temp_v1;
+    void *temp_s0;
+
+    temp_s0 = (u8 *)arg0 + 0x3C0;
+
+    fa_temp_s0_D = (void *)temp_s0;
+
+    fa_temp_s0_C = (void *)temp_s0;
+    pl_rate_add_x();
+    pl_char_move(arg0);
+    temp_a0 = arg0->frm_03;
+    switch (temp_a0) {                              /* irregular */
+    case 1:
+        arg0->step += 1;
+        arg0->vel_x = 0;
+        arg0->acc_x = 0;
+        return;
+    case 2:
+        arg0->frm_03 = 0;
+        pls29_set(arg0, 6, 3);
+        pls29_set(arg0, 6, 4);
+        pls29_set(arg0, 6, 5);
+        return;
+    case 3:
+        arg0->frm_03 = 0;
+        pls29_set(arg0, 5, 1);
+        return;
+    case 4:
+        temp_v1 = ((u8 *)temp_s0)[0xC];
+        temp_v1 -= 1;
+        fa_temp_s0_C->v = temp_v1;
+        if (!(temp_v1 & 0xFF)) {
+            fa_temp_s0_C->v = 1U;
+            temp_v0 = fa_temp_s0_D->v;
+            if (temp_v0 != 0) {
+                fa_temp_s0_D->v = (u8) (temp_v0 - 1);
+            }
+            pls29_set(arg0, 6, (s32) fa_temp_s0_D->v);
+        }
+        break;
+    }
+}
 
 extern void (*pl29_nage_tbl__1224[])();
 void pl29_nage();
