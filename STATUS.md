@@ -823,3 +823,7 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | com_sp_sado_ck | 0x00211600 | matched | Correct command helper arguments and shared return. |
 | cmd_kuretu_ck | 0x00247FE0 | matched | Correct command helper arguments and shared return. |
 | cmd_sippu_ck_00247E90 | 0x00247E90 | matched | Correct command helper arguments and shared return. |
+| com_sippuu | 0x0020EEB0 | matched | Correct command arguments and guard return layout. |
+| com_amube | 0x0022B0F0 | matched | Correct command arguments and guard return layout. |
+| cmd_stinger_ck | 0x00262B30 | matched | Correct command arguments and guard return layout. |
+| com_tukamaru | 0x0022B350 | matched | Correct command arguments and guard return layout. |
