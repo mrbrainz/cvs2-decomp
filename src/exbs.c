@@ -345,7 +345,36 @@ void exbs_set_move0a(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move0b);
+extern u8 model_work[];
+void exbs_set_move0b(void *arg0);
+void exbs_set_move0b(void *arg0) {
+    s8 temp_a1;
+    struct { s8 pad[4]; s8 value; } *p;
+    p = arg0;
+
+    temp_a1 = p->value;
+    switch (temp_a1) {                              /* irregular */
+    case 0x0:
+    case 0x1:
+        exbs_set_move07(arg0);
+        return;
+    case 0x2:
+        if (Sys->unk_000[4] >= 0xB) {
+            p->value = (s8) (temp_a1 + 1);
+            M2C_FIELD(arg0, s32 *, 0x90) = 0;
+            M2C_FIELD(arg0, s16 *, 0x88) = (s16) M2C_FIELD(arg0, s32 *, 0x90);
+            M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+            M2C_FIELD(arg0, s32 *, 0x34) = 0;
+        case 0x3:
+            comn_dead_ck();
+            return;
+        }
+        break;
+    case 0x63:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/exbs", exbs_set_move0c);
 
