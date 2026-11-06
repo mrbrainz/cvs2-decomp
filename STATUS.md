@@ -834,3 +834,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | em_reada1 | 0x00188560 | matched | Restored input read and 16-bit dispatcher error value. |
 | sw_read_sub | 0x001893F0 | matched | Restored input read, separate error branches and dispatcher argument. |
 | es_read_sub | 0x00189A90 | matched | Restored input read, separate error branches and dispatcher argument. |
+| sw_read6 | 0x00189670 | matched | Restored both input reads and switch error handling. |
+| es_read6 | 0x00189D10 | matched | Restored both input reads and switch error handling. |

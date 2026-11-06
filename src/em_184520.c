@@ -2065,7 +2065,37 @@ void sw_read3(PLW *wk) {
     sw_read_sub(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", sw_read6);
+void sw_read6(PLW *wk);
+void sw_read6(PLW *wk) {
+    u16 first;
+    u16 second;
+    s32 index;
+    first = (s16)a0_read(1);
+    a0_work_calc(1);
+    index = first & 0xFFFF;
+    switch (index) {
+    case 0:
+        second = a0_read(2);
+        a0_work_calc(2);
+        index = second;
+        if (index >= 0x2C) {
+            ((u16 *)em_err_w2)[wk->unk_548] = second;
+            error_to_taiki(wk, 27);
+            return;
+        }
+        es_read60_tbl[index](wk);
+        sw_read_sub(wk);
+        return;
+    case 1:
+    case 2:
+        sw_read_sub(wk);
+        return;
+    default:
+        ((u16 *)em_err_w2)[wk->unk_548] = first;
+        error_to_taiki(wk, 28);
+        return;
+    }
+}
 
 void sw_read7(PLW *wk) {
     a0_work_calc(1);
@@ -2160,7 +2190,37 @@ void es_read3(PLW *wk) {
     es_read_sub(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", es_read6);
+void es_read6(PLW *wk);
+void es_read6(PLW *wk) {
+    u16 first;
+    s16 second;
+    s32 index;
+    first = (s16)a0_read(1);
+    a0_work_calc(1);
+    index = first & 0xFFFF;
+    switch (index) {
+    case 0:
+        second = a0_read(2);
+        a0_work_calc(2);
+        index = second;
+        if (index >= 0x2C) {
+            ((u16 *)em_err_w2)[wk->unk_548] = first;
+            error_to_taiki(wk, 35);
+            return;
+        }
+        es_read60_tbl[index](wk);
+        es_read_sub(wk);
+        return;
+    case 1:
+    case 2:
+        es_read_sub(wk);
+        return;
+    default:
+        ((u16 *)em_err_w2)[wk->unk_548] = first;
+        error_to_taiki(wk, 36);
+        return;
+    }
+}
 
 void es_read7(PLW *wk) {
     a0_work_calc(1);

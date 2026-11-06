@@ -16526,6 +16526,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "sw_read6@0x00189670",
+   "function": "sw_read6",
+   "address": "0x00189670",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "Restored both input reads and switch error handling.",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "es_read6@0x00189D10",
+   "function": "es_read6",
+   "address": "0x00189D10",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "Restored both input reads and switch error handling.",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
