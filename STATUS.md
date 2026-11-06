@@ -770,3 +770,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | efct_mov_00180620 | 0x00180620 | matched | Three-float aggregate copy and helper argument match effect movement. |
 | dm03_id0e_init | 0x001682E0 | matched | Local three-float aggregate copy matches position update. |
 | pshl22_init_comn | 0x002AEA40 | matched | Local three-float aggregate copy matches position update. |
+| dm08_id09 | 0x0016BBF0 | matched | Three-float position copy and compound float update. |

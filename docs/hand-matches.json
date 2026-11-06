@@ -15246,6 +15246,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "dm08_id09@0x0016BBF0",
+   "function": "dm08_id09",
+   "address": "0x0016BBF0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm08.c",
+   "note": "Three-float position copy and compound float update.",
+   "evidence": [
+    "src/dm08.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
