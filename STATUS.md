@@ -709,3 +709,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | Set_Interface_Type | 0x136DB0 | matched | Switch exit and argument, type or case-order correction; full ninja byte-identical. |
 | dm09_00_0004 | 0x16C8C0 | matched | Switch exit and argument, type or case-order correction; full ninja byte-identical. |
 | exbs_set_move0b | 0x18E3C0 | matched | Direct field access and switch break reproduce target; full ninja byte-identical. |
+| pl29_sp23 | 0x24D1A0 | matched | Correct byte offset, unsigned byte read and switch break; full ninja byte-identical. |
+| pl29_spb3 | 0x24F240 | matched | Correct byte offset, unsigned byte read and switch break; full ninja byte-identical. |

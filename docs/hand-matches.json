@@ -14026,6 +14026,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl29_sp23@0x24D1A0",
+   "function": "pl29_sp23",
+   "address": "0x24D1A0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl29",
+   "note": "Correct byte offset, unsigned byte read and switch break; full ninja byte-identical.",
+   "evidence": [
+    "pl29"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl29_spb3@0x24F240",
+   "function": "pl29_spb3",
+   "address": "0x24F240",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "pl29",
+   "note": "Correct byte offset, unsigned byte read and switch break; full ninja byte-identical.",
+   "evidence": [
+    "pl29"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
