@@ -14586,6 +14586,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "CpSnd_st_pan_Req@0x2BD660",
+   "function": "CpSnd_st_pan_Req",
+   "address": "0x2BD660",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl_2BD270.c",
+   "note": "Restored incoming argument passthrough and the zero fourth argument visible at the sound call.",
+   "evidence": [
+    "src/pl_2BD270.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "dc49394b",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
