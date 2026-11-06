@@ -342,7 +342,20 @@ void type04_mov(PLW *wk) {
     type04_mov_tbl__182[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls16", ty04_m00);
+void ty04_m00(PLW *wk) {
+    PLW *temp_a1;
+    s16 temp_a1_2;
+
+    temp_a1 = wk->owner;
+    *(V3f *)&wk->pos_fx_x = *(V3f *)&temp_a1->pos_fx_x;
+    wk->alpha -= 0.033333335f;
+    temp_a1_2 = wk->timer;
+    wk->timer = temp_a1_2 - 1;
+    if (temp_a1_2 == 0) {
+        wk->unk_004 += 1;
+        wk->unk_002 = 0;
+    }
+}
 
 void pls16_die(PLW *wk) {
     wk->unk_004 += 1;
