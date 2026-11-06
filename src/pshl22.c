@@ -207,9 +207,66 @@ void pshl22_03_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pshl22", pshl22_03_int);
 
-INCLUDE_ASM("asm/nonmatchings/pshl22", pshl22_03_mov);
-
 s32 pshl_hit_stop_ck();
+M2C_UNK shell_char_move();
+void pshl22_03_mov(PLW *wk);
+void pshl22_03_mov(PLW *wk) {
+    PLW *temp_s1;
+    s16 temp_v1_3;
+    s8 temp_v1;
+    s32 temp_v1_2;
+
+    temp_s1 = wk->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        if ((u8) temp_s1->unk_190[2] != 0) {
+            wk->unk_004 += 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+            return;
+        }
+        if (wk->unk_005 != 0) {
+            temp_v1 = wk->unk_006;
+            if (temp_v1 == 0) {
+                wk->unk_006 = temp_v1 + 1;
+                (*(&wk->unk_08F + (0))) = 4;
+                shell_char_move(wk);
+            } else {
+                temp_v1_2 = *(u8 *)&wk->unk_08F - 1;
+                *(u8 *)&wk->unk_08F = temp_v1_2;
+                if ((u8)temp_v1_2 == 0) {
+                    wk->unk_000 = 1;
+                    wk->unk_004 = 1;
+                    wk->unk_005 = 0;
+                    wk->unk_006 = 0;
+                    wk->step = 0;
+                    pshl_tbl_set((s32) wk, 7);
+                }
+            }
+            return;
+        } else {
+            if (screen_lr_ck(wk) == 0) {
+                wk->unk_002 = 0;
+                wk->unk_004 += 1;
+                wk->unk_005 = 0;
+                wk->unk_006 = 0;
+                wk->step = 0;
+                goto block_13;
+            }
+            temp_v1_3 = wk->timer;
+            wk->timer = temp_v1_3 - 1;
+            if (temp_v1_3 <= 0) {
+                wk->unk_004 += 1;
+                wk->unk_005 = 0;
+                wk->unk_006 = 0;
+                wk->step = 0;
+block_13:;
+            }
+            shell_char_move(wk);
+        }
+    }
+}
+
 extern void (*pshl22_00_die_tbl__175[2])();
 void pshl22_00_die();
 void pshl22_00_die(PLW *wk) {
@@ -238,7 +295,6 @@ void pshl22_00_die0(PLW *wk) {
     pshl22_char_set(wk, 10);
 }
 
-M2C_UNK shell_char_move();
 void pshl22_00_die1();
 void pshl22_00_die1(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
