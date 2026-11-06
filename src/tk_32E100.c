@@ -49,4 +49,29 @@ INCLUDE_ASM("asm/nonmatchings/tk_32E100", tk_dialog_mv03_0032E240);
 
 INCLUDE_ASM("asm/nonmatchings/tk_32E100", tk_machiai_set);
 
-INCLUDE_ASM("asm/nonmatchings/tk_32E100", nwSetEff_AutoFight);
+extern s8 dialog_act;
+M2C_UNK tk_machiai_set(s64);
+extern s32 tk_dialog_mv03_0032E240[];
+void nwSetEff_AutoFight(s8 arg0, s32 arg1);
+void nwSetEff_AutoFight(s8 arg0, s32 arg1) {
+    s64 temp_s0;
+    void *temp_v0;
+    void *temp_v0_2;
+
+    dialog_flag = -1;
+    dialog_act = 1;
+    tk_bg_set();
+    temp_s0 = arg0;
+    tk_machiai_set(temp_s0);
+    tk_disp_dialog(0xC);
+    temp_v0 = (void *) (tk_eff_set(1, 0x37, (void *)tk_dialog_mv02_0032E100));
+    M2C_FIELD(temp_v0, s32 *, 0x14) = arg1;
+    M2C_FIELD(temp_v0, s8 *, 0x20) = (s8) temp_s0;
+    M2C_FIELD(temp_v0, s8 *, 0x8C) = 0;
+    temp_v0_2 = (void *) (tk_eff_set(1, 0xAA, (void *)tk_dialog_mv02_0032E100));
+    M2C_FIELD(temp_v0_2, s32 *, 0x14) = arg1;
+    M2C_FIELD(temp_v0_2, s8 *, 0x20) = (s8) temp_s0;
+    M2C_FIELD(temp_v0_2, s8 *, 0x8C) = 1;
+    M2C_FIELD(tk_eff_set(1, 0x1B, (void *)tk_dialog_mv03_0032E240), s32 *, 0x14) = arg1;
+    net_time_disp();
+}
