@@ -495,7 +495,7 @@
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
    },
    {
-    "id": "P35",
+    "id": "P36",
     "order": 2,
     "phase": "Q3",
     "size": "M",
@@ -503,15 +503,14 @@
     "depends": [],
     "row": "Port / Static recomp",
     "read": [
-     "port/recomp/probe.cpp (STALL report)",
-     "port/recomp/ABI.md",
-     "docs/mechanics.md"
+     "port/recomp/probe.cpp render_on_flip",
+     "port/shims/host_render.c present",
+     "docs/backlog P33 note"
     ],
-    "title": "Live run freezes when the stage is about to load (after picking two fighters)",
-    "description": "User, -O1 live run 2026-11-06 (CVS2_PROBE_PAD=live OPT=1): picked 2 fighters, then frames stopped as the stage was about to load; the run had to be killed (make: Killed: 9). Last status lines: flips stuck at 2358 from t+140 s to t+145 s (and beyond), Sys[0..3] 2 1 2 2, SelWork[0,2,c,18]=0,0,0,1, while the runtime kept logging the same two sceSifSetDma lists (src 0x3b0640 dst 0x147bc0, src 0x3b2d40 dst 0x126a80, size 0x880) from pc 0x2f92bc every iteration. Earlier -O0 scripted runs reached fight frames (Sys 2 1 2 2 from flip 3544) without freezing, so first check whether this is -O1 specific (run the same input on -O0 and -O1). Scripted Cross cadences I tried on -O1 took other menu paths and did not reach the stage load. Probe now prints a [probe] STALL report with per-thread pc/ra after 3 s without a flip. Next: reproduce with the STALL report (user run with stderr discarded: 2>/dev/null keeps the stdout report readable), find what pc 0x2f92bc is waiting for (ADX/IOP stream or file read for the stage), compare -O0.",
-    "done_when": "Cause identified with evidence (thread state, awaited resource); a live run loads the stage and reaches fight frames on -O1.",
-    "note": "2026-11-06 (2nd user run reproduced the same STALL, flips 2157 at Sys 2 1 2 1 -> 2 1 2 2, i.e. versus screen -> fight start; same pc 0x2733dc / ra 0x272cf8). SCOPE (measured by script over port/build/recomp-gen/out2 vs switch_resume_labels.json): 250 of 299 functions with registered resume labels have labels without an entry-switch case; 1,590 of 2,034 labels lack one (pl_ism_set 103/107, pl_yusen_set 60/60, gr_move0003 28/28, load_set 25/26, PppGetStatus 24/24, damage_set 20/20, ...). So every taken switch in these functions livelocks the same way, not only pl_ism_set. Diagnosis and fix options (a) patch generated copies with label_X + entry case, (b) emit via cfg jump_tables as in the earlier note. Fix must cover all 250; verify by counting zero lacking labels, then the flow pick two fighters -> stage -> fight frames. FIX APPLIED 2026-11-06 (not live-verified): tools/recomp_resume_patch.py (called from recomp_build.py for --generated) adds the missing entry cases/labels; 1,957 of 2,034 labels now have cases; the 77 left are 65 unaligned/out-of-function bogus table entries + 12 delay-slot labels. -O1 probe ABI checks OK. Remaining: user live run pick two fighters -> stage -> fight frames.",
-    "origin": "user live run report 2026-11-06"
+    "title": "Fight scene shows no characters (and flickers) in live recomp run",
+    "description": "User, -O1 live run 2026-11-06 after P35: the fight is entered (Sys 2 1 2 2, flips advancing) but no characters are on screen and the window still flickers (see P33). UNVERIFIED: characters are drawn by 3D/VU1 paths (Port 3D: host_clay, host_motion) that the static recomp may not route to the host window yet; first check which GS prims/VU1 packets the fight frames contain (gs:prim and packed-xyzf logs) versus the title/menu frames, and whether stage and HUD draw.",
+    "done_when": "Cause identified with evidence; a fight frame PNG export shows stage background, HUD and both fighters, or the missing draw path is a named follow-up ticket.",
+    "origin": "user live run report 2026-11-06 after P35"
    }
   ],
   "completed_ids": [
@@ -524,7 +523,8 @@
    "P29",
    "P30",
    "P31",
-   "P32"
+   "P32",
+   "P35"
   ]
  },
  "archive": "archive/port-backlog-done.js"
