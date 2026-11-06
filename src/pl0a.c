@@ -183,7 +183,20 @@ void ty01_app02_001E1E50(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", ty01_app03_001E1ED0);
+extern s16 mark_pos_t[];
+void ty01_app03_001E1ED0(PLW *wk);
+void ty01_app03_001E1ED0(PLW *wk) {
+    s16 temp_v0;
+    s32 temp_a1;
+
+    temp_v0 = wk->timer;
+    if (temp_v0 != 0) {
+        wk->timer = temp_v0 - 1;
+        temp_a1 = wk->timer * 2;
+        ef_phit_spe_set(wk, (s32) mark_pos_t[temp_a1], (s32) mark_pos_t[temp_a1 + 1]);
+    }
+    pl_suki_move(wk);
+}
 
 extern void (*type02_app_tbl__153[])();
 void type02_app_001E1F40();
