@@ -774,3 +774,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | mv07_01 | 0x001B0150 | matched | Position buffer and movement helper argument. |
 | mv08_01 | 0x001B02C0 | matched | Position buffer and movement helper argument. |
 | mv0a_01 | 0x001B0610 | matched | Position buffer and movement helper argument. |
+| load_tex_dm05 | 0x00141C90 | matched | Pointer-based offsets for texture and model work. |
+| load_tex_dm07 | 0x00141E60 | matched | Pointer-based offsets for texture and model work. |
+| load_tex_dm18 | 0x00141ED0 | matched | Pointer-based offsets for texture and model work. |
