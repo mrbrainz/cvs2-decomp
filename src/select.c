@@ -69,7 +69,47 @@ INCLUDE_ASM("asm/nonmatchings/select", unify_khmem);
 
 INCLUDE_ASM("asm/nonmatchings/select", select_tostr);
 
-INCLUDE_ASM("asm/nonmatchings/select", select_subtostr);
+M2C_UNK meantosjis(M2C_UNK *, M2C_UNK *, s32);
+extern u8 outbuf[];
+M2C_UNK *select_subtostr(s32 arg0, s32 arg1);
+M2C_UNK *select_subtostr(s32 arg0, s32 arg1) {
+    u8 *var_s0;
+    u8 *out;
+    s32 temp_v0;
+    s32 end;
+    s32 temp_v0_2;
+    s32 var_a2;
+    s32 var_s3;
+    s32 var_v0;
+
+    var_s0 = meanbuf;
+    end = arg0 + arg1;
+    var_s3 = arg0;
+    goto loop_check;
+
+loop_body:
+    if (var_s3 == cur_pos) {
+        var_v0 = current_makedisp(var_s3, temp_v0, (s32)var_s0);
+    } else {
+        var_v0 = first_makedisp(var_s3, temp_v0, (s32)var_s0);
+    }
+    var_s0 += var_v0 * 2;
+    var_s3 += temp_v0;
+
+loop_check:
+    if (var_s3 < end && (temp_v0 = bunsetu_len(var_s3)) != 0) {
+        goto loop_body;
+    }
+
+    out = outbuf;
+    temp_v0_2 = var_s0 - meanbuf;
+    var_a2 = temp_v0_2 >> 1;
+    if (temp_v0_2 < 0) {
+        var_a2 = (s32)(temp_v0_2 + 1) >> 1;
+    }
+    meantosjis((M2C_UNK *)meanbuf, (M2C_UNK *)out, var_a2);
+    return (M2C_UNK *)outbuf;
+}
 
 INCLUDE_ASM("asm/nonmatchings/select", kh_learn);
 

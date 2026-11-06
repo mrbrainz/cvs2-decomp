@@ -1,6 +1,8 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+s32 round_check(void *arg0, void *arg1, void *arg2);
+s32 command_st_check(void *arg0, void *arg1, void *arg2);
 s32 shotchg_check(void *arg0, void *arg1, void *arg2);
 s32 charge_check(void *arg0, void *arg1, void *arg2);
 s32 button1_check(void *arg0, void *arg1, void *arg2);
@@ -805,7 +807,25 @@ INCLUDE_ASM("asm/nonmatchings/cmd", chg_ck_levr);
 
 INCLUDE_ASM("asm/nonmatchings/cmd", chg_ck_shot);
 
-INCLUDE_ASM("asm/nonmatchings/cmd", round_check);
+extern s32 (*rnd_check_tbl__866[])();
+s32 round_check(void *arg0, void *arg1, void *arg2) {
+    struct { s8 mode; s8 pad[4]; u8 count; } *cmd = arg1;
+    u8 temp_a0;
+    u8 temp_v0;
+
+    if (M2C_FIELD(arg0, s8 *, 0x254) != 0) {
+        pl_com_clr(arg1);
+    }
+    temp_a0 = cmd->count;
+    if ((temp_a0 != 0) && (M2C_FIELD(arg0, s8 *, 6) != 0xD)) {
+        temp_v0 = temp_a0 - 1;
+        cmd->count = temp_v0;
+        if (temp_v0 & 0xFF) {
+            return 1;
+        }
+    }
+    return rnd_check_tbl__866[cmd->mode](arg0, arg1, arg2);
+}
 
 void rnd_check_next();
 void rnd_ck_init(void *arg0, void *arg1, u16 *arg2);
@@ -891,7 +911,26 @@ void rnd_ck_shot(void *arg0, void *arg1, void *arg2) {
     check_ok(arg1, temp_v1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cmd", command_st_check);
+extern s32 (*rapid_check_tbl__1081[2])();
+extern void (*cmd_st_check_tbl__960[])();
+s32 command_st_check(void *arg0, void *arg1, void *arg2) {
+    struct { s8 mode; s8 pad[4]; u8 count; } *cmd = arg1;
+    u8 temp_a0;
+    u8 temp_v0;
+
+    if (M2C_FIELD(arg0, s8 *, 0x254) != 0) {
+        pl_com_clr(arg1);
+    }
+    temp_a0 = cmd->count;
+    if ((temp_a0 != 0) && (M2C_FIELD(arg0, s8 *, 6) != 0xD)) {
+        temp_v0 = temp_a0 - 1;
+        cmd->count = temp_v0;
+        if (temp_v0 & 0xFF) {
+            return 1;
+        }
+    }
+    return ((s32 (*)(void *, void *, void *))cmd_st_check_tbl__960[cmd->mode])(arg0, arg1, arg2);
+}
 
 void cmd_st_ck_shot();
 void cmd_st_ck_move(void *arg0, void *arg1, s32 arg2);
@@ -1017,7 +1056,6 @@ void dash_ck_exit(void *arg0, void *arg1, s32 arg2) {
     check_until(arg1);
 }
 
-extern s32 (*rapid_check_tbl__1081[2])();
 s32 rapid_check(void *arg0, void *arg1, void *arg2) {
     struct { s8 mode; s8 pad[4]; u8 count; } *cmd = arg1;
     u8 temp_a0;

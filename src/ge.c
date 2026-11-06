@@ -300,7 +300,7 @@ void gr_edit_move(void *arg0) {
     gr_mode_move_jp__751[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
-void op_dead_check(s32);
+s32 op_dead_check(s32);
 void ge_model_000();
 void ge_model_000(s32 a0) {
     struct { s8 p[0x2]; s8 v; } *fa_a0_2;
@@ -370,9 +370,23 @@ void ge_model_007(s32 a0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", edit_dead_check);
+s32 edit_dead_check(s32 arg0);
+s32 edit_dead_check(s32 arg0) {
+    s8 temp_v1;
 
-void edit_dead_check(s32);
+    if (op_dead_check(arg0) != 0) {
+        return 1;
+    }
+    temp_v1 = Sys->unk_000[4];
+    if (temp_v1 == M2C_FIELD(arg0, s8 *, 0x98) || temp_v1 == M2C_FIELD(arg0, s8 *, 0x9C)) {
+        M2C_FIELD(arg0, s8 *, 4) = 0x63;
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+        return 1;
+    }
+    return 0;
+}
+
+s32 edit_dead_check(s32 arg0);
 void ge_model_008();
 void ge_model_008(s32 a0) {
     struct { s8 p[0x2]; s8 v; } *fa_a0_2;
