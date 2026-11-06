@@ -1064,7 +1064,67 @@ void pl08_sp4(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp40);
 
-INCLUDE_ASM("asm/nonmatchings/pl08", pl08_sp41);
+void pl08_sp41(PLW *wk);
+void pl08_sp41(PLW *wk) {
+    s32 temp_v1;
+    u8 *base;
+    u8 *flag;
+
+    pl_char_move(wk);
+    if (M2C_FIELD(wk, s16 *, 0x3C4) > wk->pos_y) {
+        pl_rate_clr_y(wk);
+    }
+    base = (u8 *)(u8 *)wk + 0x3C0;
+    flag = base + 6;
+    if (base[6] == 0) {
+        if (wk->unk_549 == 0) {
+            if (wk->lever_trg & 0x700) {
+                *flag = 1;
+            }
+        } else {
+            *flag = 1;
+        }
+        if (*flag != 0) {
+            pl_char_set(wk, 2, wk->unk_142 + 0xE);
+        }
+    }
+    pl_rate_add(wk);
+    if (wk->unk_153 != 0) {
+        wk->step += 1;
+        wk->vel_x = 0x10000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x60000;
+        wk->acc_y = -0x4800;
+        if (wk->dir != 0) {
+            wk->vel_x = -wk->vel_x;
+            wk->acc_x = -wk->acc_x;
+        }
+        pl_char_set(wk, 2, 0x11);
+        return;
+    }
+    if (((u8) wk->unk_19B[0] != 0) || ((u8) wk->unk_1E0 == (wk->dir + 1))) {
+        wk->step += 1;
+        wk->vel_x = 0;
+        wk->acc_x = 0;
+        wk->vel_y = 0;
+        wk->acc_y = -0x4800;
+        pl_char_set(wk, 2, 0x12);
+        return;
+    }
+    temp_v1 = wk->vel_x;
+    if ((temp_v1 < 0x50000) && (temp_v1 > -0x50000)) {
+        wk->step += 1;
+        wk->vel_x = -0x30000;
+        wk->acc_x = 0;
+        wk->vel_y = 0;
+        wk->acc_y = -0x4800;
+        if (wk->dir != 0) {
+            wk->vel_x = -wk->vel_x;
+            wk->acc_x = -wk->acc_x;
+        }
+        pl_char_set(wk, 2, 0x11);
+    }
+}
 
 void pl08_sp42();
 void pl08_sp42(PLW *wk) {

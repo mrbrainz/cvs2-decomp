@@ -1328,6 +1328,27 @@ void pl16_nage_mov(PLW *wk) {
     pl16_nage_mov_tbl__811[wk->unk_020]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", nage_sinku);
+void nage_sinku(PLW *wk);
+void nage_sinku(PLW *wk) {
+    s8 temp_v1;
+    u8 *base = (u8 *)(u8 *)wk + 0x3C0;
+    u8 *state = base + 4;
+
+    if (base[4] == 0) {
+        temp_v1 = wk->frm_03;
+        if (temp_v1 & 1) {
+            wk->frm_03 = temp_v1 & ~1;
+            *state += 1;
+            catch_out(wk, 0x15);
+        }
+        pl_char_move(wk);
+        return;
+    }
+    pl_char_move(wk);
+    if ((s8)wk->frm_flags < 0) {
+        wk->dir ^= 1;
+        pl_to_normal(wk);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl16", nage_tataki);
