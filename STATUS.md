@@ -628,3 +628,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pshl09_00_die0 | 0x0029EED0 | matched | Mutation probe 4; full ELF byte-identical ninja verified |
 | em_move12 | 0x0018A900 | matched | Mutation probe 4; full ELF byte-identical ninja verified |
 | read012 | 0x00185C80 | matched | Static em_read0_sub enables matching register allocation; full byte-identical build and coverage check passed. |
+| pl_oricom_sd | 0x2BE600 | matched | Masked pan divided by 24; full ninja byte-identical. |

@@ -12406,6 +12406,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl_oricom_sd@0x2BE600",
+   "function": "pl_oricom_sd",
+   "address": "0x2BE600",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl_2BD270.c",
+   "note": "Masked pan divided by 24; full ninja byte-identical.",
+   "evidence": [
+    "src/pl_2BD270.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
