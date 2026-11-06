@@ -725,7 +725,56 @@ block_10:
     wk->unk_027 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_05_mov);
+void pshl25_05_mov(PLW *wk);
+void pshl25_05_mov(PLW *wk) {
+    PLW *temp_s1;
+    s16 temp_v1_3;
+    s8 temp_v1;
+    s32 temp_v1_2;
+
+    temp_s1 = wk->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        if (wk->unk_005 != 0) {
+            temp_v1 = wk->unk_006;
+            if (temp_v1 == 0) {
+                wk->unk_006 = temp_v1 + 1;
+                *(u8 *)&wk->unk_08F = 8;
+                shell_char_move(wk);
+            } else {
+                temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
+                *(u8 *)&wk->unk_08F = temp_v1_2;
+                if ((u8)temp_v1_2 == 0) {
+                    wk->unk_000 = 1;
+                    wk->unk_004 = 1;
+                    wk->unk_005 = 0;
+                    wk->unk_006 = 0;
+                    wk->step = 0;
+                    pshl_tbl_set((s32) wk, 1);
+                }
+            }
+            return;
+        }
+        {
+            if (screen_lr_ck(wk) == 0) {
+                wk->unk_004 += 1;
+                wk->unk_005 = 0;
+                wk->unk_006 = 0;
+                wk->step = 0;
+                goto block_12;
+            }
+            shell_char_move(wk);
+            temp_v1_3 = wk->timer - 1;
+            wk->timer = temp_v1_3;
+            if (((s16) temp_v1_3 == 0) || (temp_s1->unk_157 != 0)) {
+                wk->unk_004 += 1;
+                wk->unk_005 = 0;
+                wk->unk_006 = 0;
+                wk->step = 0;
+block_12:;
+            }
+        }
+    }
+}
 
 extern void (*pshl25_05_die_tbl__474[2])();
 void pshl25_05_die();
@@ -816,7 +865,64 @@ void pshl25_06_int(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl25", pshl25_06_mov);
+void pshl25_06_mov(PLW *wk);
+void pshl25_06_mov(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_v1;
+    s32 temp_v1_2;
+
+    temp_s0 = wk->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        if (wk->unk_005 != 0) {
+            temp_v1 = wk->unk_006;
+            if (temp_v1 == 0) {
+                wk->unk_006 = temp_v1 + 1;
+                *(u8 *)&wk->unk_08F = 2;
+                shell_char_move(wk);
+            } else {
+                temp_v1_2 = *(volatile u8 *)&wk->unk_08F - 1;
+                *(u8 *)&wk->unk_08F = temp_v1_2;
+                if ((u8)temp_v1_2 == 0) {
+                    wk->unk_000 = 1;
+                    wk->unk_004 = 1;
+                    wk->unk_005 = 0;
+                    wk->unk_006 = 0;
+                    wk->step = 0;
+                    pshl_tbl_set((s32) wk, 1);
+                }
+            }
+            return;
+        }
+        {
+            wk->pos_fx_x += wk->vel_x;
+            wk->pos_fx_y += wk->vel_y;
+            if (wk->pos_y < temp_s0->ground_y) {
+                wk->unk_002 = 0;
+                wk->unk_004 += 1;
+                wk->unk_005 = 0;
+                wk->unk_006 = 0;
+                wk->step = 0;
+                goto block_13;
+            }
+            if (screen_lr_ck(wk) == 0) {
+                wk->unk_002 = 0;
+                wk->unk_004 += 1;
+                wk->unk_005 = 0;
+                wk->unk_006 = 0;
+                wk->step = 0;
+                goto block_13;
+            }
+            shell_char_move(wk);
+            if ((s8) wk->frm_flags < 0) {
+                wk->unk_004 += 1;
+                wk->unk_005 = 0;
+                wk->unk_006 = 0;
+                wk->step = 0;
+block_13:;
+            }
+        }
+    }
+}
 
 extern void (*pshl25_06_die_tbl__529[2])();
 void pshl25_06_die();
