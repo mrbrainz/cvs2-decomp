@@ -2,12 +2,26 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/can", can_daku);
-
-extern u8 rmtype[];
 s32 ask_sjis2jis(s32);
 s32 is_shift();
 s32 to_hankaku(u8 *, s32);
+extern u8 rmtype[];
+s32 can_daku(s32 arg0);
+s32 can_daku(s32 arg0) {
+    u32 sp2C;
+    s32 var_s0;
+
+    var_s0 = arg0;
+    if (is_shift() != 0) {
+        var_s0 = ask_sjis2jis(var_s0) & 0xFFFF;
+    }
+    if (to_hankaku((u8 *)&sp2C, var_s0) != 1) {
+        return 0;
+    }
+    return (rmtype[(u8)sp2C] & 0xF) == 0xA;
+}
+
+extern u8 rmtype[];
 s32 can_handaku(s32 arg0);
 s32 can_handaku(s32 arg0) {
     u32 sp2C;

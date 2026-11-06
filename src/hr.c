@@ -65,12 +65,32 @@ void hr_put00(void) {
     } while (var_s2 < 5);
 }
 
-INCLUDE_ASM("asm/nonmatchings/hr", hr_put01);
+M2C_UNK hr_put_wins(M2C_UNK, s32, s32);
+void hr_put01(void);
+void hr_put01(void) {
+    s32 temp_s0;
+    s32 var_s1;
+    s32 var_s2;
+    s32 temp_s3;
+
+    temp_s0 = M2C_FIELD(Sys, s16 *, 0x14);
+    var_s1 = 0x70;
+    var_s2 = 0;
+    do {
+        temp_s3 = temp_s0 + var_s2;
+        hr_put_groove(0x10C, var_s1 + 0x26, temp_s3);
+        hr_put_rank(0x1C, var_s1 + 0x14, temp_s3);
+        hr_put_name(0x70, var_s1 + 0xB, temp_s3);
+        hr_put_wins(0x10C, var_s1 + 0xB, temp_s3);
+        hr_put_plname00(0x1DC, var_s1, temp_s3);
+        var_s2 += 1;
+        var_s1 += 0x41;
+    } while (var_s2 < 5);
+}
 
 M2C_UNK hr_put_gp01(M2C_UNK, s32, s32);
 M2C_UNK hr_put_plname02(M2C_UNK, s32, s32);
 M2C_UNK hr_put_time(M2C_UNK, s32, s32);
-M2C_UNK hr_put_wins(M2C_UNK, s32, s32);
 void hr_put02(void);
 void hr_put02(void) {
     s32 temp_s2;
