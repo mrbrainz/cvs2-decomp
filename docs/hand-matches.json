@@ -12426,6 +12426,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "efct03_move@0x17AD90",
+   "function": "efct03_move",
+   "address": "0x17AD90",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/efct03.c",
+   "note": "Effect wrapper, corrected forward declaration; ninja byte-identical.",
+   "evidence": [
+    "src/efct03.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "efct08_nail_move@0x17C190",
+   "function": "efct08_nail_move",
+   "address": "0x17C190",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/efct08.c",
+   "note": "Effect wrapper, corrected forward declaration; ninja byte-identical.",
+   "evidence": [
+    "src/efct08.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "nail_move@0x17C4D0",
+   "function": "nail_move",
+   "address": "0x17C4D0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/efct08.c",
+   "note": "Effect wrapper, corrected forward declaration; ninja byte-identical.",
+   "evidence": [
+    "src/efct08.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

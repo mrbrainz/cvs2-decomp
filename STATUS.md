@@ -629,3 +629,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | em_move12 | 0x0018A900 | matched | Mutation probe 4; full ELF byte-identical ninja verified |
 | read012 | 0x00185C80 | matched | Static em_read0_sub enables matching register allocation; full byte-identical build and coverage check passed. |
 | pl_oricom_sd | 0x2BE600 | matched | Masked pan divided by 24; full ninja byte-identical. |
+| efct03_move | 0x17AD90 | matched | Effect wrapper, corrected forward declaration; ninja byte-identical. |
+| efct08_nail_move | 0x17C190 | matched | Effect wrapper, corrected forward declaration; ninja byte-identical. |
+| nail_move | 0x17C4D0 | matched | Effect wrapper, corrected forward declaration; ninja byte-identical. |
