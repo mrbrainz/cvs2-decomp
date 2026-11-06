@@ -1493,7 +1493,19 @@ void pl0d_sp0d(PLW *wk) {
     pl0d_sp0d_tbl__989[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0d", pl0d_sp0d0);
+void pl0d_sp0d0(PLW *wk);
+void pl0d_sp0d0(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1AF = 0;
+    wk->unk_240[5] = 1;
+    if (wk->dir == 0) {
+        wk->vel_x = -0x40000;
+    } else {
+        wk->vel_x = 0x40000;
+    }
+    wk->acc_x = 0;
+    pl_char_set(wk, 2, wk->unk_142 + 0x46);
+}
 
 void pl0d_sp0d1();
 void pl0d_sp0d1(PLW *wk) {
