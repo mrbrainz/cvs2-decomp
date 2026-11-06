@@ -152,7 +152,74 @@ void pshl1b_01_int(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl1b", pshl1b_01_mov);
+M2C_UNK shell_char_move();
+void pshl1b_01_mov(PLW *wk);
+void pshl1b_01_mov(PLW *wk) {
+    PLW *temp_s0;
+    s16 temp_v1;
+    s32 temp_v1_2;
+    s32 temp_v1_3;
+    u16 temp_a0;
+
+    temp_s0 = wk->owner;
+    if (pshl_hit_stop_ck() == 0) {
+        pls1b_pos_set_002AA7C0(wk);
+        if ((u8) temp_s0->unk_190[2] != 0) {
+            wk->unk_004 += 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+            wk->unk_002 = 0;
+            wk->unk_000 = 2;
+            goto block_18;
+        }
+        temp_v1 = wk->timer - 1;
+        wk->timer = temp_v1;
+        if ((s16) temp_v1 <= 0) {
+            wk->unk_004 += 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+            goto block_18;
+        }
+        if ((temp_s0->unk_006 != 8) || ((temp_a0 = (u16) temp_s0->unk_200, (temp_a0 != 3)) && (temp_a0 != 4)) || (temp_s0->frm_03 != -1)) {
+            wk->unk_004 += 1;
+            wk->unk_005 = 0;
+            wk->unk_006 = 0;
+            wk->step = 0;
+block_18:
+            goto block_19;
+        }
+        if (wk->unk_005 != 0) {
+            temp_v1_2 = wk->unk_006;
+            if (temp_v1_2 == 0) {
+                wk->unk_006 = temp_v1_2 + 1;
+                *(u8 *)&wk->unk_08F = 2;
+                shell_char_move(wk);
+            } else {
+                temp_v1_3 = *(volatile u8 *)&wk->unk_08F - 1;
+                *(u8 *)&wk->unk_08F = temp_v1_3;
+                if ((u8)temp_v1_3 == 0) {
+                    wk->unk_000 = 1;
+                    wk->unk_004 = 1;
+                    wk->unk_005 = 0;
+                    wk->unk_006 = 0;
+                    wk->step = 0;
+                    if (wk->unk_020 == 2) {
+                        pshl_tbl_set((s32) wk, (s32) wk->unk_142);
+                    } else {
+                        pshl_tbl_set((s32) wk, (wk->unk_142 + 3) & 0xFF);
+                    }
+                }
+            }
+            return;
+        }
+        {
+block_19:
+            shell_char_move(wk);
+        }
+    }
+}
 
 extern void (*pshl1b_02_jmp_tbl__142[])();
 void pshl1b_02_move();
@@ -244,7 +311,6 @@ void pshl1b_00_die0(PLW *wk) {
     }
 }
 
-M2C_UNK shell_char_move();
 void pshl1b_00_die1();
 void pshl1b_00_die1(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
