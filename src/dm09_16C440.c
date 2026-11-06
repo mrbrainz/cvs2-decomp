@@ -72,7 +72,86 @@ void dm09_00_0002(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0003);
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0004);
+void dt_etc_set(s32 a0, u8 a1);
+void dm09_00_0004(PLW *wk);
+void dm09_00_0004(PLW *wk) {
+    s8 temp_v1;
+    s8 temp_v1_2;
+    u8 temp_a1;
+    u8 temp_v1_3;
+
+    temp_v1 = wk->unk_004;
+    switch (temp_v1) {                              /* switch 1; irregular */
+    case 0:                                         /* switch 1 */
+        wk->unk_004 = temp_v1 + 1;
+        wk->timer = 0;
+        temp_a1 = (u8) wk->unk_021;
+        switch (temp_a1) {                          /* switch 2; irregular */
+        case 0:                                     /* switch 2 */
+            wk->timer2 = 0x384;
+            temp_v1_2 = Sys->unk_03B[0xE0];
+            switch (temp_v1_2) {                    /* switch 3; irregular */
+            case 0:                                 /* switch 3 */
+                CpSnd_cm_sd_Req(0x85, 8);
+                CpSnd_cm_sd_Req(0x68, 8);
+                wk->unk_08F = 0;
+                break;
+            case 2:                                 /* switch 3 */
+                wk->unk_08F = 0xF;
+                break;
+            case 4:                                 /* switch 3 */
+            case 5:                                 /* switch 3 */
+                wk->unk_08F = 0;
+                break;
+            default:                                /* switch 3 */
+                wk->unk_08F = 0;
+                CpSnd_cm_sd_Req(0x85, 8);
+                break;
+            }
+            dm09_ko_cube_set(wk);
+            dm09_ko_etc_set(wk);
+            return;
+        case 1:                                     /* switch 2 */
+            wk->timer2 = 0x384;
+            CpSnd_na_vo_Req(0x87, 8);
+            CpSnd_cm_sd_Req(0x68, 8);
+            dm09_ko_cube_set(wk);
+            dm09_dko_etc_set(wk);
+            return;
+        case 2:                                     /* switch 2 */
+            wk->timer2 = 0x384;
+            dm09_dt_cube_set(wk);
+            dt_etc_set((s32) wk, 1U);
+            return;
+        case 3:                                     /* switch 2 */
+            wk->timer2 = 0x384;
+            CpSnd_na_vo_Req(0x88, 8);
+            dm09_dt_cube_set(wk);
+            dt_etc_set((s32) wk, 0U);
+            return;
+        }
+        break;
+    case 1:                                         /* switch 1 */
+        if (Sys->unk_03B[0xE0] == 2) {
+            temp_v1_3 = (u8) wk->unk_08F;
+            if (temp_v1_3 != 0) {
+                wk->unk_08F = temp_v1_3 - 1;
+                if ((u8) wk->unk_08F == 0) {
+                    CpSnd_cm_sd_Req(0x85, 8);
+                }
+            }
+        }
+        wk->timer += 1;
+        if (wk->timer >= wk->timer2) {
+            wk->unk_004 += 1;
+            return;
+        }
+        break;
+    case 2:                                         /* switch 1 */
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_00_0005);
 
@@ -210,7 +289,6 @@ INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_dko_etc_set);
 INCLUDE_ASM("asm/nonmatchings/dm09_16C440", dm09_dt_cube_set);
 
 void dt_etc_set_sub(s32, s32);
-void dt_etc_set(s32 a0, u8 a1);
 void dt_etc_set(s32 a0, u8 a1) {
     dt_etc_set_sub(a0, a1 + 0x12);
 }

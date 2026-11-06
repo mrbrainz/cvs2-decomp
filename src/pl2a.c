@@ -944,7 +944,75 @@ void pl2a_sp40(PLW *wk) {
     pl_char_set(wk, 2, 3);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_sp41);
+void pl2a_sp41(PLW *wk);
+void pl2a_sp41(PLW *wk) {
+    s32 temp_a0_2;
+    u16 temp_a0;
+
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+        return;
+    }
+    if (wk->unk_549 == 0) {
+        if (wk->lever_trg & 0x70) {
+            temp_a0 = wk->lever2;
+            if ((temp_a0 & 4) == 4) {
+                wk->step += 1;
+                wk->vel_x = 0x60000;
+                wk->acc_x = 0;
+                wk->timer = 0x1E;
+                if (wk->dir == 0) {
+                    wk->vel_x = -wk->vel_x;
+                }
+                pl_char_set(wk, 2, 4);
+                ef_zanzo_set((s32) wk, 6);
+                return;
+            }
+            if ((temp_a0 & 8) == 8) {
+                wk->step = 4;
+                wk->vel_x = -0x48000;
+                wk->acc_x = 0x1000;
+                wk->vel_y = 0x68000;
+                wk->acc_y = -0x8000;
+                if (wk->dir == 0) {
+                    wk->vel_x = -wk->vel_x;
+                    wk->acc_x = -wk->acc_x;
+                }
+                pl_char_set(wk, 2, 6);
+                ef_zanzo_set((s32) wk, 6);
+            }
+        }
+    } else {
+        temp_a0_2 = (u16) wk->unk_49A & 0xF;
+        switch (temp_a0_2) {                        /* irregular */
+        case 1:
+            wk->step += 1;
+            wk->vel_x = 0x60000;
+            wk->acc_x = 0;
+            wk->timer = 0x1E;
+            if (wk->dir == 0) {
+                wk->vel_x = -wk->vel_x;
+            }
+            pl_char_set(wk, 2, 4);
+            ef_zanzo_set((s32) wk, 6);
+            return;
+        case 2:
+            wk->step = 4;
+            wk->vel_x = -0x48000;
+            wk->acc_x = 0x1000;
+            wk->vel_y = 0x68000;
+            wk->acc_y = -0x8000;
+            if (wk->dir == 0) {
+                wk->vel_x = -wk->vel_x;
+                wk->acc_x = -wk->acc_x;
+            }
+            pl_char_set(wk, 2, 6);
+            ef_zanzo_set((s32) wk, 6);
+            break;
+        }
+    }
+}
 
 void pl2a_sp42(PLW *wk) {
     s16 temp_v0;

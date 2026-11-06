@@ -2,7 +2,41 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/set_136DB0", Set_Interface_Type);
+void Set_Interface_Type(void *arg0, s32 arg1);
+void Set_Interface_Type(void *arg0, s32 arg1) {
+    s32 temp_a1;
+
+    temp_a1 = arg1 & 0xFF;
+    switch (temp_a1) {                              /* irregular */
+    case 0x0:
+        M2C_FIELD(arg0, u16 *, 2) = 0;
+        M2C_FIELD(arg0, s8 *, 1) = 0;
+block_19:;
+        break;
+    case 0x63:
+        M2C_FIELD(arg0, u16 *, 2) = 8;
+        M2C_FIELD(arg0, s8 *, 1) = 0;
+        goto block_19;
+    case 0x41:
+        M2C_FIELD(arg0, u16 *, 2) = 1;
+        M2C_FIELD(arg0, s8 *, 1) = 0;
+        goto block_19;
+    case 0x73:
+        M2C_FIELD(arg0, u16 *, 2) = 1;
+        M2C_FIELD(arg0, s8 *, 1) = 0x60;
+        return;
+    case 0x79:
+        M2C_FIELD(arg0, u16 *, 2) = 1;
+        M2C_FIELD(arg0, s8 *, 1) = 0x73;
+        return;
+    case 0x53:
+    case 0x23:
+    default:
+        M2C_FIELD(arg0, u16 *, 2) = 0x8000;
+        M2C_FIELD(arg0, s8 *, 1) = 0;
+        goto block_19;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/set_136DB0", update_pad_stick_dir);
 
