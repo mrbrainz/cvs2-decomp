@@ -846,3 +846,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | em_read90 | 0x001883E0 | matched | Restored two input reads and event flag update. |
 | sel_item05_set | 0x001B9C20 | matched | Matched selection-setter loop and early allocation return. |
 | sel_item14_set | 0x001B9B80 | matched | Matched selection-setter loop and early allocation return. |
+| efct_move_00180C90 | 0x00180C90 | matched | Aggregate effect copies and corrected function declaration. |
+| free_move_00180BC0 | 0x00180BC0 | matched | Aggregate effect copies and corrected function declaration. |
