@@ -15,6 +15,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-06 (Match: retained draft scan; Codex): re-scored 100 retained game drafts with saved queue diff 6–8; no matches or current scores below 3. Tested branch variants of pl_sp_ok_ck3, super_time_set, shl_super_time_set and pl0a_sp080, plus field/register variants of st04_04_move and calc_col_03; no improvement to a match. Scratch try/scratch/nov6e. 2,457 → 2,457 game INCLUDE_ASM; coverage --check and hand-match check pass; no source changes or build run. Uncommitted: none observed. Running: none. Released: Matching / automatch, Docs.
+
 - 2026-11-06 (Match: search message return; Codex): matched message_move at 0x0032DE20 using callback casts and switch breaks with a shared return (330dce0e). Scratch try/scratch/nov6d. 2,458 → 2,457 game INCLUDE_ASM; ninja byte-identical, coverage --check and hand-match check pass. Uncommitted: none observed. Running: none. Released: Matching / automatch, Live dashboard, Docs.
 
 - 2026-11-06 (Match: auto fight callback; Codex): matched nwSetEff_AutoFight at 0x0032E470 by casting callback addresses in tk_eff_set (7fd99310). Scored 37 retained drafts with the same callback cast; this was the only match, and search/message_move remains 2 diff. Scratch try/scratch/nov6c. 2,459 → 2,458 game INCLUDE_ASM; ninja byte-identical, coverage --check and hand-match check pass. Uncommitted: none observed. Running: none. Released: Matching / automatch, Live dashboard, Docs.
