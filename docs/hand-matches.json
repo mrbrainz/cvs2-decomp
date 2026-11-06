@@ -16086,6 +16086,86 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "com_sp_kaesi_ck@0x00211720",
+   "function": "com_sp_kaesi_ck",
+   "address": "0x00211720",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl17.c",
+   "note": "Correct command arguments and shared failure return.",
+   "evidence": [
+    "src/pl17.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "cmd_hadou_ck_001EF2C0@0x001EF2C0",
+   "function": "cmd_hadou_ck_001EF2C0",
+   "address": "0x001EF2C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl0d.c",
+   "note": "Correct command arguments and shared failure return.",
+   "evidence": [
+    "src/pl0d.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "cmd_hadou_ck_0025A2B0@0x0025A2B0",
+   "function": "cmd_hadou_ck_0025A2B0",
+   "address": "0x0025A2B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl2d.c",
+   "note": "Correct command arguments and shared failure return.",
+   "evidence": [
+    "src/pl2d.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "cms_nml_ate_ck@0x0024A2E0",
+   "function": "cms_nml_ate_ck",
+   "address": "0x0024A2E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl28.c",
+   "note": "Correct command arguments and shared failure return.",
+   "evidence": [
+    "src/pl28.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
