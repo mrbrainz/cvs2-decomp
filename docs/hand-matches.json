@@ -14806,6 +14806,86 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "CS_PauseMove05@0x002DD4A0",
+   "function": "CS_PauseMove05",
+   "address": "0x002DD4A0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/cs_2DACE0.c",
+   "note": "Switch dispatch with shared transition matches branch and call scheduling.",
+   "evidence": [
+    "src/cs_2DACE0.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "CS_PauseMove06@0x002DD5D0",
+   "function": "CS_PauseMove06",
+   "address": "0x002DD5D0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/cs_2DACE0.c",
+   "note": "Switch dispatch with shared transition matches branch and call scheduling.",
+   "evidence": [
+    "src/cs_2DACE0.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "CS_PauseMove10@0x002DEBA0",
+   "function": "CS_PauseMove10",
+   "address": "0x002DEBA0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/cs_2DACE0.c",
+   "note": "Switch dispatch with shared transition matches branch and call scheduling.",
+   "evidence": [
+    "src/cs_2DACE0.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "CS_PauseMove11@0x002DECD0",
+   "function": "CS_PauseMove11",
+   "address": "0x002DECD0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/cs_2DACE0.c",
+   "note": "Switch dispatch with shared transition matches branch and call scheduling.",
+   "evidence": [
+    "src/cs_2DACE0.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
