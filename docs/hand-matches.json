@@ -13606,6 +13606,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "shot_ok_ck_no_snd@0x1A5890",
+   "function": "shot_ok_ck_no_snd",
+   "address": "0x1A5890",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "op_1A4C40",
+   "note": "Initialize result before nested checks to match branch scheduling; full ninja byte-identical.",
+   "evidence": [
+    "op_1A4C40"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

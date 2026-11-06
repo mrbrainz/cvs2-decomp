@@ -688,3 +688,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | dialing_50 | 0x00313E90 | matched | tucmp + full ninja byte-identical |
 | pls10_bk_1_mov | 0x27B010 | matched | Compound alpha assignment produces target float operand order; full ninja byte-identical. |
 | move_0001_00285240 | 0x285240 | matched | Early return schedules effect-call argument in delay slot; full ninja byte-identical. |
+| shot_ok_ck_no_snd | 0x1A5890 | matched | Initialize result before nested checks to match branch scheduling; full ninja byte-identical. |
