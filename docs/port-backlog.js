@@ -568,6 +568,7 @@
   ],
   "completed_ids": [
    "P01",
+    "note": "2026-11-06 PARTIAL. Harness try/scratch/p40/vu1rerun.cpp (local, not committed) loads the save state vu1Memory/vu1MicroMem into VU1Interpreter with TOP=0xd ITOP=0 (from eeHwRegs VIF1 TOP/ITOP) and diffs data memory after the run. Entry PC is not recorded in the save state and our MSCALs always use PC 0 (every sampled call). From PC 0 the program exits after 14 cycles with 0 differing qwords (tests nothing); PC 0x58 runs 173 cycles and rewrites 22 qwords; PC 0x60/0x80 run until the 2M-cycle limit (the interpreter does not reach an E bit from there). So no verdict yet. Also: our VU1 microcode in the fight differs from the save state in 1,581 of 2,048 slots (ours is stable between calls: 60k vs 120k MSCAL differ in 82 slots), probably different programs loaded at different moments, UNVERIFIED. NEXT: get the real entry PC and microprogram at the save state moment (Internal Structures.dat holds VU1 TPC/CMSAR1) or dump our code at the same game moment before concluding.",
    "P02",
    "P03",
    "P06",
