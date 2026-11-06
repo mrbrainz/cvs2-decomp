@@ -669,3 +669,12 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | sw_read9 | 0x1897C0 | matched | Corrected read value and halfword store; full ninja byte-identical. |
 | es_read0 | 0x189B50 | matched | Corrected read value and halfword store; full ninja byte-identical. |
 | es_read1 | 0x189BF0 | matched | Corrected read value and halfword store; full ninja byte-identical. |
+| read08 | 0x001858F0 | matched | em_read0 family; tucmp + full ninja byte-identical |
+| read09 | 0x00185960 | matched | em_read0 family; tucmp + full ninja byte-identical |
+| read0a | 0x001859B0 | matched | em_read0 family; tucmp + full ninja byte-identical |
+| read0b | 0x00185A00 | matched | em_read0 family; tucmp + full ninja byte-identical |
+| read0c | 0x00185A50 | matched | em_read0 family; tucmp + full ninja byte-identical |
+| read0d | 0x00185A70 | matched | em_read0 family; tucmp + full ninja byte-identical |
+| read0e | 0x00185AB0 | matched | em_read0 family; tucmp + full ninja byte-identical |
+| read0f | 0x00185B30 | matched | em_read0 family; tucmp + full ninja byte-identical |
+| read010 | 0x00185BB0 | matched | em_read0 family; tucmp + full ninja byte-identical |

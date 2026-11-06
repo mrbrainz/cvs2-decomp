@@ -526,23 +526,106 @@ void read06(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", read07);
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read08);
+void hansya_set();
+void read0b();
+void read08(PLW *wk) {
+    if ((u8) wk->unk_3D7[0xBD] != 0) {
+        hansya_set(wk);
+        if (wk->unk_4AA <= 0) {
+            next_read(wk);
+            return;
+        }
+        wk->unk_3D7[0xBB] = 0;
+        wk->unk_3D7[0xBC] = 8;
+        em_read0_sub(wk);
+        return;
+    }
+    read0b(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read09);
+void read09(PLW *wk) {
+    if ((wk->unk_1D6 == 0) || (wk->shell == 0)) {
+        next_read(wk);
+        return;
+    }
+    wk->unk_492 = 0;
+    wk->unk_493 = 9;
+    em_read0_sub(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read0a);
+void read0a(PLW *wk) {
+    if (em_catch_ck() != 0) {
+        next_read(wk);
+        return;
+    }
+    wk->unk_492 = 0;
+    wk->unk_493 = 0xA;
+    em_read0_sub(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read0b);
+void read0b(PLW *wk) {
+    hansya_set(wk);
+    if (wk->unk_4AA <= 0) {
+        next_read(wk);
+        return;
+    }
+    wk->unk_492 = 0;
+    wk->unk_493 = 0;
+    em_read0_sub(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read0c);
+void read0c(PLW *wk) {
+    wk->unk_4AA = 1;
+    wk->unk_492 = 0;
+    wk->unk_493 = 8;
+    em_read0_sub(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read0d);
+void read0d(PLW *wk) {
+    wk->unk_4AA = a0_read(2);
+    a0_work_calc(2);
+    wk->unk_492 = 0;
+    wk->unk_493 = 8;
+    em_read0_sub(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read0e);
+void read0e(PLW *wk) {
+    wk->unk_49A = a0_read(2);
+    a0_work_calc(2);
+    wk->unk_4AA = a0_read(2);
+    a0_work_calc(2);
+    if ((s32) (u16) wk->unk_49A >= wk->unk_202) {
+        next_read(wk);
+        return;
+    }
+    wk->unk_492 = 0;
+    wk->unk_493 = 0xB;
+    em_read0_sub(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read0f);
+void read0f(PLW *wk) {
+    wk->unk_49A = a0_read(2);
+    a0_work_calc(2);
+    wk->unk_4AA = a0_read(2);
+    a0_work_calc(2);
+    if ((s32) (u16) wk->unk_49A < wk->unk_202) {
+        next_read(wk);
+        return;
+    }
+    wk->unk_492 = 0;
+    wk->unk_493 = 0xC;
+    em_read0_sub(wk);
+}
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", read010);
+void read010(PLW *wk) {
+    if (em_catch_ck2() != 0) {
+        next_read(wk);
+        return;
+    }
+    wk->unk_492 = 0;
+    wk->unk_493 = 0xD;
+    em_read0_sub(wk);
+}
 
 s32 pl0f_auto_atck();
 void read011();

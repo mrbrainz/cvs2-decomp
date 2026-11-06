@@ -13226,6 +13226,186 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "read08@0x001858F0",
+   "function": "read08",
+   "address": "0x001858F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "em_184520",
+   "note": "em_read0 family; tucmp + full ninja byte-identical",
+   "evidence": [
+    "em_184520"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "read09@0x00185960",
+   "function": "read09",
+   "address": "0x00185960",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "em_184520",
+   "note": "em_read0 family; tucmp + full ninja byte-identical",
+   "evidence": [
+    "em_184520"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "read0a@0x001859B0",
+   "function": "read0a",
+   "address": "0x001859B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "em_184520",
+   "note": "em_read0 family; tucmp + full ninja byte-identical",
+   "evidence": [
+    "em_184520"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "read0b@0x00185A00",
+   "function": "read0b",
+   "address": "0x00185A00",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "em_184520",
+   "note": "em_read0 family; tucmp + full ninja byte-identical",
+   "evidence": [
+    "em_184520"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "read0c@0x00185A50",
+   "function": "read0c",
+   "address": "0x00185A50",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "em_184520",
+   "note": "em_read0 family; tucmp + full ninja byte-identical",
+   "evidence": [
+    "em_184520"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "read0d@0x00185A70",
+   "function": "read0d",
+   "address": "0x00185A70",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "em_184520",
+   "note": "em_read0 family; tucmp + full ninja byte-identical",
+   "evidence": [
+    "em_184520"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "read0e@0x00185AB0",
+   "function": "read0e",
+   "address": "0x00185AB0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "em_184520",
+   "note": "em_read0 family; tucmp + full ninja byte-identical",
+   "evidence": [
+    "em_184520"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "read0f@0x00185B30",
+   "function": "read0f",
+   "address": "0x00185B30",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "em_184520",
+   "note": "em_read0 family; tucmp + full ninja byte-identical",
+   "evidence": [
+    "em_184520"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "read010@0x00185BB0",
+   "function": "read010",
+   "address": "0x00185BB0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "em_184520",
+   "note": "em_read0 family; tucmp + full ninja byte-identical",
+   "evidence": [
+    "em_184520"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
