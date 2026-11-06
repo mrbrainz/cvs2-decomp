@@ -742,3 +742,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | type02_move_00283810 | 0x283810 | matched | Restored the opponent pointer load and unsigned flag check before dispatch. |
 | Dm03_set10 | 0x166650 | matched | Early return on null Pull_work removes the stray loop-exit nop. |
 | sel_item04_set | 0x1B9AE0 | matched | break replaced by return. |
+| st05_0D_move | 0x2CEA30 | matched | break replaced by return. |

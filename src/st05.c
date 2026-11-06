@@ -75,7 +75,35 @@ INCLUDE_ASM("asm/nonmatchings/st05", st05_0B_move);
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_0C_move);
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_0D_move);
+void st05_0D_move(void *arg0);
+void st05_0D_move(void *arg0) {
+    s8 temp_a2;
+    s8 *p = (s8 *)arg0;
+    s8 *temp_a3;
+
+    temp_a2 = p[4];
+    temp_a3 = *(s8 **)((u8 *)arg0 + 0x18);
+    switch (temp_a2) {
+    case 0:
+        p[4] = (s8) (temp_a2 + 1);
+        p[2] = 1;
+        /* fallthrough */
+    case 1:
+        if (temp_a3[4] >= 4) {
+            p[4] = (s8) (p[4] + 1);
+            if (*((u8 *)arg0 + 0x21) != 0) {
+                p[2] = 0;
+                p[4] = (s8) (p[4] + 1);
+                return;
+            }
+        }
+    case 2:
+        break;
+    case 3:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_0E_move);
 
