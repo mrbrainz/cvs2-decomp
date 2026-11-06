@@ -66,7 +66,29 @@ void st02_03_move(PLW *wk) {
 }
 #pragma divbyzerocheck off
 
-INCLUDE_ASM("asm/nonmatchings/st02", st02_04_pull_sub);
+void stage_wk_move();
+extern u8 st02_s007_pos[];
+void st02_04_pull_sub(s32 arg0, s32 arg1);
+void st02_04_pull_sub(s32 arg0, s32 arg1) {
+    void *temp_v0;
+    void *temp_v1;
+
+    temp_v0 = (void *) (Pull_work(arg0, 7, 2));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = stage_wk_move;
+        M2C_FIELD(temp_v0, s8 *, 0x23) = 7;
+        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) M2C_FIELD(temp_v0, s8 *, 0x23);
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = 5;
+        temp_v1 = st02_s007_pos + (arg1 * 0xC);
+        M2C_FIELD(temp_v0, s16 *, 0x1C) = 0;
+        { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)temp_v0 + 0x54) = *(struct vec3 *)((char *)temp_v1 + 0); }
+        { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)temp_v0 + 0x30) = *(struct vec3 *)((char *)temp_v0 + 0x54); }
+        M2C_FIELD(temp_v0, s32 *, 0x28) = 0x1013;
+        M2C_FIELD(temp_v0, s32 *, 0xBC) = (s32) (arg0 + 0xC0);
+        M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/st02", st02_04_pull_sub2);
 

@@ -14946,6 +14946,246 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "type0B_mov@0x002895A0",
+   "function": "type0B_mov",
+   "address": "0x002895A0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls26.c",
+   "note": "Three-float aggregate copy matches position update.",
+   "evidence": [
+    "src/pls26.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type01_int_002860B0@0x002860B0",
+   "function": "type01_int_002860B0",
+   "address": "0x002860B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls22.c",
+   "note": "Three-float aggregate copy matches position update.",
+   "evidence": [
+    "src/pls22.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type00_int_00285F30@0x00285F30",
+   "function": "type00_int_00285F30",
+   "address": "0x00285F30",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls22.c",
+   "note": "Three-float aggregate copy matches position update.",
+   "evidence": [
+    "src/pls22.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pls22_int2@0x00286D50",
+   "function": "pls22_int2",
+   "address": "0x00286D50",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls22.c",
+   "note": "Three-float aggregate copy matches position update.",
+   "evidence": [
+    "src/pls22.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "free_set2_0028F470@0x0028F470",
+   "function": "free_set2_0028F470",
+   "address": "0x0028F470",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls2d.c",
+   "note": "Three-float aggregate copy matches position update.",
+   "evidence": [
+    "src/pls2d.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "move_free@0x0029E880",
+   "function": "move_free",
+   "address": "0x0029E880",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pshl06.c",
+   "note": "Three-float aggregate copy matches position update.",
+   "evidence": [
+    "src/pshl06.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type01_mov_002ACA00@0x002ACA00",
+   "function": "type01_mov_002ACA00",
+   "address": "0x002ACA00",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pshl1e.c",
+   "note": "Three-float aggregate copy matches position update.",
+   "evidence": [
+    "src/pshl1e.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm21_work_ini@0x00173710",
+   "function": "dm21_work_ini",
+   "address": "0x00173710",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm21.c",
+   "note": "Three-float aggregate copy matches position update.",
+   "evidence": [
+    "src/dm21.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "st02_04_pull_sub@0x002CB410",
+   "function": "st02_04_pull_sub",
+   "address": "0x002CB410",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/st02.c",
+   "note": "Three-float aggregate copy matches position update.",
+   "evidence": [
+    "src/st02.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl0a_mov@0x0029F1A0",
+   "function": "pshl0a_mov",
+   "address": "0x0029F1A0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pshl0a.c",
+   "note": "Three-float aggregate copy matches position update.",
+   "evidence": [
+    "src/pshl0a.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl2c_200@0x002B95D0",
+   "function": "pshl2c_200",
+   "address": "0x002B95D0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pshl2c.c",
+   "note": "Three-float aggregate copy matches position update.",
+   "evidence": [
+    "src/pshl2c.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "dm03_id0f_init@0x00168470",
+   "function": "dm03_id0f_init",
+   "address": "0x00168470",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/dm03.c",
+   "note": "Three-float aggregate copy matches position update.",
+   "evidence": [
+    "src/dm03.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

@@ -14,7 +14,24 @@ INCLUDE_ASM("asm/nonmatchings/pls2d", pls2d_set);
 
 INCLUDE_ASM("asm/nonmatchings/pls2d", free_set_0028F3C0);
 
-INCLUDE_ASM("asm/nonmatchings/pls2d", free_set2_0028F470);
+extern u8 pls2d_fr5_move[];
+void free_set2_0028F470(void *arg0, s8 arg1, s8 arg2);
+void free_set2_0028F470(void *arg0, s8 arg1, s8 arg2) {
+    void *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 2, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, M2C_UNK **, 0x10) = (void *)pls2d_fr5_move;
+        M2C_FIELD(temp_v0, void **, 0x18) = arg0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x548);
+        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)temp_v0 + 0x3C) = *(struct vec3 *)((char *)arg0 + 0x3C); }
+        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
+        M2C_FIELD(temp_v0, s8 *, 0x21) = arg2;
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+    }
+}
 
 void pls2d_move(PLW *wk);
 void efct_set_0028F510(void *arg0, s8 arg1);

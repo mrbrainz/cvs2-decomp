@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void type01_mov_002ACA00(void *arg0);
 typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
 void pshl1e_die();
@@ -209,7 +210,21 @@ void type01_int_002AC8C0(PLW *wk) {
     type01_mov_002ACA00(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl1e", type01_mov_002ACA00);
+void type01_mov_002ACA00(void *arg0) {
+    void *temp_s0;
+
+    temp_s0 = M2C_FIELD(arg0, void **, 0x14);
+    if (pshl_hit_stop_ck() == 0) {
+        if (M2C_FIELD(temp_s0, s8 *, 5) != 3) {
+            M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
+            M2C_FIELD(arg0, s8 *, 2) = 0;
+            M2C_FIELD(arg0, s8 *, 0) = 2;
+        } else {
+            shell_char_move(arg0);
+        }
+        { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)arg0 + 0x3C) = *(struct vec3 *)((char *)temp_s0 + 0x3C); }
+    }
+}
 
 void type01_die_002ACA90(PLW *wk) {
     pshl1e_die(wk);
