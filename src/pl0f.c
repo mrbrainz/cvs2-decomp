@@ -373,7 +373,7 @@ s32 com_ashura1_n(s32 arg0);
 s32 com_ex_hadou(s32 arg0);
 s32 com_fire_hadou(s32 arg0);
 s32 com_hadou(s32 arg0);
-s32 com_jp_senpu(s32);
+s32 com_jp_senpu(s32 arg0);
 s32 com_pleasure(s32 arg0);
 s32 com_provoke_001F82A0(s32);
 s32 com_senpu(s32 arg0);
@@ -630,7 +630,21 @@ s32 com_hadou(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", com_jp_senpu);
+s32 com_jp_senpu(s32 arg0) {
+    s32 temp_s0;
+
+    temp_s0 = arg0 + 0x338;
+    if (cmd_63214k_check(arg0, temp_s0) == 1) {
+        if ((M2C_FIELD(arg0, s8 *, 0x157) == 1) && (pl_sp_ok_ck2(arg0) == 1)) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 0xF;
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            pl_sp_kick(arg0, temp_s0);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 com_senpu(s32 arg0) {
     s32 temp_s1;

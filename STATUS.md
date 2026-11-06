@@ -816,3 +816,10 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | cmd_hadou_ck_001EF2C0 | 0x001EF2C0 | matched | Correct command arguments and shared failure return. |
 | cmd_hadou_ck_0025A2B0 | 0x0025A2B0 | matched | Correct command arguments and shared failure return. |
 | cms_nml_ate_ck | 0x0024A2E0 | matched | Correct command arguments and shared failure return. |
+| cmd_hisyo_ck_00247F40 | 0x00247F40 | matched | Correct command helper arguments and shared return. |
+| cmd_crack_ck | 0x0024C890 | matched | Correct command helper arguments and shared return. |
+| com_sp_bomb_ck | 0x00211570 | matched | Correct command helper arguments and shared return. |
+| com_jp_senpu | 0x001F8130 | matched | Correct command helper arguments and shared return. |
+| com_sp_sado_ck | 0x00211600 | matched | Correct command helper arguments and shared return. |
+| cmd_kuretu_ck | 0x00247FE0 | matched | Correct command helper arguments and shared return. |
+| cmd_sippu_ck_00247E90 | 0x00247E90 | matched | Correct command helper arguments and shared return. |
