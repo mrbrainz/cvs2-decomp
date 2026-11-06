@@ -1101,7 +1101,34 @@ void pl2e_sp7(PLW *wk) {
     catch_hosei0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_sp70);
+M2C_UNK combo_calc();
+void pl2e_sp70(PLW *wk);
+void pl2e_sp70(PLW *wk) {
+    u8 temp_v1;
+    u8 *p;
+
+    wk->step += 1;
+    p = wk->unk_3C0;
+    temp_v1 = wk->unk_142;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        wk->vel_x = 0x60000;
+        p[0] = 0x1E;
+        break;
+    case 1:
+        wk->vel_x = 0x70000;
+        p[0] = 0x2D;
+        break;
+    case 2:
+        wk->vel_x = 0x80000;
+        p[0] = 0x3C;
+        break;
+    }
+    wk->acc_x = 0;
+    rate_x_dir(wk, p);
+    combo_calc(wk);
+    pl_char_set(wk, 2, 0x22);
+}
 
 void pl2e_sp71();
 void pl2e_sp71(PLW *wk) {
@@ -1316,7 +1343,6 @@ void pl2e_sp9(PLW *wk) {
     pl2e_sp9_tbl__914[wk->step]();
 }
 
-M2C_UNK combo_calc();
 void pl2e_sp90();
 void pl2e_sp90(PLW *wk) {
     wk->step += 1;
