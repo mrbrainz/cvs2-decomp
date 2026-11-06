@@ -97,6 +97,75 @@ INCLUDE_ASM("asm/nonmatchings/st06", st06_06_move);
 
 INCLUDE_ASM("asm/nonmatchings/st06", st06_07_move);
 
-INCLUDE_ASM("asm/nonmatchings/st06", st06_08_move);
+typedef struct {
+    s8 p0[4];
+    s8 b4;
+    s8 p5[0x1c - 5];
+    s16 v1c;
+    s8 p1e[0x28 - 0x1e];
+    s32 w28;
+    s8 p2c[0x7c - 0x2c];
+    f32 f7c;
+    f32 f80;
+} St06Work;
+extern u8 st06_s010_ang[];
+extern u8 st06_s010_angx[];
+void st06_08_move(void *arg0);
+void st06_08_move(void *arg0) {
+    St06Work *w = (St06Work *)arg0;
+    s16 count;
 
-INCLUDE_ASM("asm/nonmatchings/st06", st06_09_move);
+    if (w->b4 == 0) {
+        w->b4 = w->b4 + 1;
+        w->w28 = w->w28 | 6;
+    }
+    count = w->v1c + 1;
+    w->v1c = count;
+    if (count >= 0xA80) {
+        w->v1c = 0;
+    }
+    w->f80 = stg_tblmove_calc((void *)st06_s010_ang, 0xA80, w->v1c, 0x40);
+    w->f7c = stg_tblmove_calc((void *)st06_s010_angx, 0xA80, w->v1c, 0x40);
+}
+
+typedef struct {
+    u8 p0[4];
+    s8 f4;
+    u8 p5[0x17];
+    s16 f1C;
+    u8 p1E[4];
+    u8 f22;
+    u8 p23[5];
+    s32 f28;
+    u8 p2C[4];
+    s32 f30;
+    s32 f34;
+    s32 f38;
+    u8 p3C[0x40];
+    f32 f7C;
+    u8 p80[4];
+    f32 f84;
+} St06_09Work;
+extern u8 st06_s008_ang[];
+extern u8 st06_s008_angz[];
+void st06_09_move(void *arg0);
+void st06_09_move(void *arg0) {
+    St06_09Work *w = (St06_09Work *)arg0;
+    s16 count;
+
+    if (w->f4 == 0) {
+        w->f4 = w->f4 + 1;
+        w->f28 = w->f28 | 0xB;
+        w->f30 = 0xC1D80000;
+        w->f34 = 0x3F5C28F6;
+        w->f38 = 0x41E33333;
+        w->f22 = 0;
+    }
+    count = w->f1C + 1;
+    w->f1C = count;
+    if (count >= 0xA80) {
+        w->f1C = 0;
+    }
+    w->f7C = stg_tblmove_calc((void *)st06_s008_ang, 0xA80, w->f1C, 0x40);
+    w->f84 = stg_tblmove_calc((void *)st06_s008_angz, 0xA80, w->f1C, 0x40);
+}

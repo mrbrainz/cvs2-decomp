@@ -1060,7 +1060,43 @@ void pl25_sp74(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl25", pl25_sp75);
+void pl25_sp75(PLW *wk);
+void pl25_sp75(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->opp;
+    pl_char_move(wk);
+    if (wk->frm_02 != 0) {
+        wk->frm_02 = 0;
+        if (wk->dir != 0) {
+            temp_s0->vel_x = (scroll_work[1] + 0x500000 - temp_s0->pos_fx_x) / 64;
+        } else {
+            temp_s0->vel_x = (scroll_work[1] + (s32)0xFFB00000 - temp_s0->pos_fx_x) / 64;
+        }
+        temp_s0->vel_y = 0xC0000;
+        temp_s0->acc_y = -0x5000;
+        temp_s0->acc_x = 0;
+    }
+    if (wk->frm_03 != 0) {
+        pl_jump_sub(wk);
+        return;
+    }
+    wk->step += 1;
+    land_pos_set(wk);
+    land_pos_set(temp_s0);
+    temp_s0->pos_fx_y += 0xD00000;
+    temp_s0->pos_fx_x = scroll_work[1];
+    if (wk->dir != 0) {
+        temp_s0->pos_fx_x += 0x500000;
+    } else {
+        temp_s0->pos_fx_x += (s32)0xFFB00000;
+    }
+    temp_s0->vel_y = 0;
+    temp_s0->acc_y = -0x6000;
+    temp_s0->vel_x = 0;
+    temp_s0->acc_x = 0;
+    pshl25_set(wk, 3, 0);
+}
 
 void pl25_sp76();
 void pl25_sp76(PLW *wk) {
