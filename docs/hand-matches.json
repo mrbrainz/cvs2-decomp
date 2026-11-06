@@ -16726,6 +16726,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "sel_item05_set@0x001B9C20",
+   "function": "sel_item05_set",
+   "address": "0x001B9C20",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/sel_1B97E0.c",
+   "note": "Matched selection-setter loop and early allocation return.",
+   "evidence": [
+    "src/sel_1B97E0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "sel_item14_set@0x001B9B80",
+   "function": "sel_item14_set",
+   "address": "0x001B9B80",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/sel_1B97E0.c",
+   "note": "Matched selection-setter loop and early allocation return.",
+   "evidence": [
+    "src/sel_1B97E0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
