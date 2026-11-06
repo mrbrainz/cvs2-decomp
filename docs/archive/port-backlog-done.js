@@ -87,6 +87,28 @@
   "origin": "User 2026-11-06: use existing patterns rather than reinvent (follows P25)"
  },
  {
+  "id": "P30",
+  "order": 6,
+  "phase": "Q8",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P29"
+  ],
+  "row": "Port / Render/draw",
+  "read": [
+   "port/README.md (Platform layer section)",
+   "port/shims/host_file.c",
+   "port/shims/host_pad.c",
+   "port/Makefile"
+  ],
+  "title": "Adopt SDL per-user save dir and settle SDL2 vs SDL3 in port shims",
+  "description": "Per P29: with PORT_HAVE_SDL take the save dir from SDL_GetPrefPath (PORT_SAVE_DIR still overrides, add a portable/exe-dir option), keep port_os.h as the headless fallback. Resolve the Makefile sdl2-config vs the SDL3 library pad_smoke actually linked. Confirm sceMcGetDir keeps dirent (mingw) or move to SDL enumeration.",
+  "done_when": "Save dir resolved via SDL when available, fallback unchanged; make smoke/sndtest/setest pass; SDL version choice documented.",
+  "note": "2026-11-06: host_file.c port_save_dir uses SDL_GetPrefPath (legacy ./save and portable.txt keep local saves; PORT_SAVE_DIR overrides); SDL2 API kept (sdl2-compat over SDL3 here); dirent kept. Verified: resolution branches by hand, make test passes. Not tested on Linux/Windows.",
+  "origin": "P29 recommendation"
+ },
+ {
   "id": "P09",
   "order": 9,
   "phase": "Q5",

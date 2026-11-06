@@ -10,11 +10,33 @@
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
+#ifdef PORT_HAVE_SDL
+#include <SDL.h>
+#endif
 #include "port_host.h"
 #include "port_os.h"
 
 const char *port_disc_dir(void) { const char *e = getenv("PORT_DISC_DIR"); return e && *e ? e : "disc/PS2"; }
-const char *port_save_dir(void) { const char *e = getenv("PORT_SAVE_DIR"); return e && *e ? e : "save"; }
+/* Save dir: PORT_SAVE_DIR wins; an existing ./save (legacy) or ./portable.txt keeps saves local; otherwise the
+ * per-user dir from SDL_GetPrefPath when built with SDL (sm64ex / Zelda64Recomp pattern, P29); else ./save. */
+const char *port_save_dir(void) {
+    static char dir[1024];
+    const char *e = getenv("PORT_SAVE_DIR");
+    struct stat st;
+    if (e && *e) return e;
+    if (dir[0]) return dir;
+    snprintf(dir, sizeof dir, "save");
+    if (stat("save", &st) == 0 || stat("portable.txt", &st) == 0) return dir;
+#ifdef PORT_HAVE_SDL
+    { char *pref = SDL_GetPrefPath("", "cvs2"); size_t n;
+      if (pref) {
+          snprintf(dir, sizeof dir, "%s", pref); SDL_free(pref);
+          for (n = strlen(dir); n > 1 && (dir[n - 1] == '/' || dir[n - 1] == '\\'); ) dir[--n] = 0;
+          for (n = 0; dir[n]; n++) if (dir[n] == '\\') dir[n] = '/';
+      } }
+#endif
+    return dir;
+}
 
 /* "cdrom0:\DIR\FILE.EXT;1" / "host0:x" / "\x" -> host path (disc paths are relative to the disc dir). */
 static void map_path(const char *in, char *out, size_t n) {

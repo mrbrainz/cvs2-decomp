@@ -475,27 +475,6 @@
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
    },
    {
-    "id": "P30",
-    "order": 6,
-    "phase": "Q8",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "P29"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "port/README.md (Platform layer section)",
-     "port/shims/host_file.c",
-     "port/shims/host_pad.c",
-     "port/Makefile"
-    ],
-    "title": "Adopt SDL per-user save dir and settle SDL2 vs SDL3 in port shims",
-    "description": "Per P29: with PORT_HAVE_SDL take the save dir from SDL_GetPrefPath (PORT_SAVE_DIR still overrides, add a portable/exe-dir option), keep port_os.h as the headless fallback. Resolve the Makefile sdl2-config vs the SDL3 library pad_smoke actually linked. Confirm sceMcGetDir keeps dirent (mingw) or move to SDL enumeration.",
-    "done_when": "Save dir resolved via SDL when available, fallback unchanged; make smoke/sndtest/setest pass; SDL version choice documented.",
-    "origin": "P29 recommendation"
-   },
-   {
     "id": "P31",
     "order": 7,
     "phase": "Q8",
@@ -519,7 +498,8 @@
    "P03",
    "P09",
    "P25",
-   "P29"
+   "P29",
+   "P30"
   ]
  },
  "archive": "archive/port-backlog-done.js"
