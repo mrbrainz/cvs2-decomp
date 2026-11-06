@@ -157,7 +157,33 @@ void dm08_id07(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id08);
 
-INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id09);
+extern u8 id09_pos__429[];
+void dm08_id09(PLW *wk);
+void dm08_id09(PLW *wk) {
+    struct { s8 p[0x30]; f32 v; } *fa_wk_30;
+    struct { s8 p[0x34]; s64 v; } *fa_wk_34;
+    struct { s8 p[0x50]; s32 v; } *fa_wk_50;
+    void *temp_v1;
+
+    fa_wk_50 = (void *)wk;
+    fa_wk_34 = (void *)wk;
+    fa_wk_30 = (void *)wk;
+    if (Sys->unk_000[5] == 0) {
+        Push_work();
+        return;
+    }
+    if (wk->unk_004 == 0) {
+        wk->unk_002 = 1;
+        wk->unk_04C = 1.0f;
+        wk->unk_048 = 1.0f;
+        fa_wk_50->v = 0x3F800000;
+        temp_v1 = (u8 *)id09_pos__429 + ((u8) wk->unk_021 * 0xC);
+        { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)wk + 0x30) = *(struct vec3 *)((char *)temp_v1 + 0); }
+        if (wk->unk_022 != 0) {
+            fa_wk_30->v += -4.0f;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id0a);
 
