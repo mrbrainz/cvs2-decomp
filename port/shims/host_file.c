@@ -11,6 +11,7 @@
 #include <time.h>
 #include <unistd.h>
 #include "port_host.h"
+#include "port_os.h"
 
 const char *port_disc_dir(void) { const char *e = getenv("PORT_DISC_DIR"); return e && *e ? e : "disc/PS2"; }
 const char *port_save_dir(void) { const char *e = getenv("PORT_SAVE_DIR"); return e && *e ? e : "save"; }
@@ -33,11 +34,11 @@ enum { ADXF_STAT_STOP = 1, ADXF_STAT_READING = 2, ADXF_STAT_READEND = 3, ADXF_ST
 #define ADXF_MAX 16
 #define ADXF_PT_MAX 16
 
-typedef struct { FILE *fp; long base, size, pos; int stat, used; } HostAdxf;
+typedef struct { FILE *fp; int64_t base, size, pos; int stat, used; } HostAdxf;
 static HostAdxf adxf[ADXF_MAX];
 static char pt_name[ADXF_PT_MAX][256];
 
-static HostAdxf *adxf_new(FILE *fp, long base, long size) {
+static HostAdxf *adxf_new(FILE *fp, int64_t base, int64_t size) {
     int i;
     if (!fp) return 0;
     for (i = 0; i < ADXF_MAX; i++)
@@ -51,11 +52,11 @@ static HostAdxf *adxf_new(FILE *fp, long base, long size) {
 }
 
 void *ADXF_Open(const char *fname, void *atr) {
-    char path[512]; FILE *fp; long size;
+    char path[512]; FILE *fp; int64_t size;
     (void)atr;
     map_path(fname, path, sizeof path);
     if (!(fp = fopen(path, "rb"))) return 0;
-    fseek(fp, 0, SEEK_END); size = ftell(fp);
+    port_fseek64(fp, 0, SEEK_END); size = port_ftell64(fp);
     return adxf_new(fp, 0, size);
 }
 
@@ -74,15 +75,15 @@ int ADXF_LoadPartitionNw(int ptid, const char *fname, void *ptinfo, void *nfile)
 int ADXF_GetPtStat(int ptid) { (void)ptid; return ADXF_STAT_READEND; }
 
 /* AFS header (tools/afs.py): "AFS\0", u32 count, count x (u32 offset, u32 size), little-endian. */
-static uint32_t le32(const unsigned char *b) { return b[0] | b[1] << 8 | b[2] << 16 | (uint32_t)b[3] << 24; }
+static uint32_t le32(const unsigned char *b) { return (uint32_t)b[0] | (uint32_t)b[1] << 8 | (uint32_t)b[2] << 16 | (uint32_t)b[3] << 24; }
 
 void *ADXF_OpenAfs(int ptid, int fid) {
     char path[512]; unsigned char h[8]; FILE *fp;
     pt_path(ptid, path, sizeof path);
     if (!(fp = fopen(path, "rb"))) return 0;
     if (fread(h, 1, 8, fp) != 8 || memcmp(h, "AFS", 4) || fid < 0 || (uint32_t)fid >= le32(h + 4)) goto bad;
-    if (fseek(fp, 8 + 8L * fid, SEEK_SET) || fread(h, 1, 8, fp) != 8) goto bad;
-    return adxf_new(fp, (long)le32(h), (long)le32(h + 4));
+    if (port_fseek64(fp, 8 + 8LL * fid, SEEK_SET) || fread(h, 1, 8, fp) != 8) goto bad;
+    return adxf_new(fp, (int64_t)le32(h), (int64_t)le32(h + 4));
 bad:
     fclose(fp);
     return 0;
@@ -90,15 +91,15 @@ bad:
 
 /* Synchronous: the whole request completes before returning, GetStat then reports READEND. */
 int ADXF_ReadNw(HostAdxf *f, int nsct, void *buf) {
-    long want, got;
+    int64_t want, got;
     if (!f || !f->used) return -1;
-    want = (long)nsct * ADXF_SCT;
+    want = (int64_t)nsct * ADXF_SCT;
     if (f->pos + want > f->size) want = f->size - f->pos;
     if (want < 0) want = 0;
-    got = fseek(f->fp, f->base + f->pos, SEEK_SET) ? 0 : (long)fread(buf, 1, (size_t)want, f->fp);
-    if (got < (long)nsct * ADXF_SCT) memset((char *)buf + got, 0, (size_t)((long)nsct * ADXF_SCT - got));
+    got = port_fseek64(f->fp, f->base + f->pos, SEEK_SET) ? 0 : (int64_t)fread(buf, 1, (size_t)want, f->fp);
+    if (got < (int64_t)nsct * ADXF_SCT) memset((char *)buf + got, 0, (size_t)((int64_t)nsct * ADXF_SCT - got));
     /* stop at EOF; a short read at EOF still reports READEND (CRI behaviour UNVERIFIED) */
-    f->pos = f->pos + (long)nsct * ADXF_SCT > f->size ? f->size : f->pos + (long)nsct * ADXF_SCT;
+    f->pos = f->pos + (int64_t)nsct * ADXF_SCT > f->size ? f->size : f->pos + (int64_t)nsct * ADXF_SCT;
     f->stat = got == want ? ADXF_STAT_READEND : ADXF_STAT_ERROR;
     return (int)((got + ADXF_SCT - 1) / ADXF_SCT);
 }
@@ -165,8 +166,8 @@ static void mc_root(int port, char *out, size_t n) { snprintf(out, n, "%s/mc%d",
 static void mkdirs(const char *path) {
     char tmp[512], *p;
     snprintf(tmp, sizeof tmp, "%s", path);
-    for (p = tmp + 1; *p; p++) if (*p == '/') { *p = 0; mkdir(tmp, 0755); *p = '/'; }
-    mkdir(tmp, 0755);
+    for (p = tmp + 1; *p; p++) if (*p == '/') { *p = 0; port_mkdir(tmp); *p = '/'; }
+    port_mkdir(tmp);
 }
 
 /* Resolve a card path against the per-port cwd ("." / ".." handled) into a host path. */
@@ -213,7 +214,7 @@ int sceMcGetEntSpace(int port, int slot, const char *path) { (void)port; (void)s
 int sceMcMkdir(int port, int slot, const char *name) {
     char p[512]; (void)slot;
     mc_path(port, name, p, sizeof p);
-    if (mkdir(p, 0755) < 0) return mc_done(11, errno == EEXIST ? -4 : -2);
+    if (port_mkdir(p) < 0) return mc_done(11, errno == EEXIST ? -4 : -2);
     return mc_done(11, 0);
 }
 

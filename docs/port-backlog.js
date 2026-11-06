@@ -61,7 +61,7 @@
     "order": 4,
     "phase": "Q8",
     "size": "S",
-    "status": "Ready",
+    "status": "In progress",
     "depends": [],
     "row": "Port / Static recomp",
     "read": [
@@ -69,6 +69,7 @@
     ],
     "title": "64-bit and portability audit of recomp runtime and shims",
     "description": "Find host-width assumptions (long is 32-bit on Windows, 64-bit elsewhere; guest addresses stored in pointers), path separator and case-sensitivity assumptions, and POSIX-only calls in port/shims, port/game and the recomp runtime. Fix with fixed-width types and a small OS shim.",
+    "note": "2026-11-06 partial: port/include/port_os.h (mkdir, 64-bit fseek/ftell, localtime, sleep, monotonic time, strtok_r) used by host_file/host_time; ADXF offsets int64_t; host_file/host_time/host_mem/host_impl clean under -Wpointer-to-int-cast -Wshorten-64-to-32 -Wsign-conversion on macOS arm64; smoke, sndtest, setest pass. Open: ~30 -Wsign-conversion warnings in host_asset/clay/draw/render/snd/ss; port/recomp (C++) not audited; dirent/POSIX read/write in host_file.c not yet portable; Linux and Windows builds untested (no toolchain; user 2026-11-06: theoretical for now). Consider SDL for time/save-dir/dir enumeration.",
     "done_when": "Audit list closed; port builds with -Wconversion/-Wpointer-to-int-cast clean on Mac, Linux and Windows toolchains.",
     "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
    },

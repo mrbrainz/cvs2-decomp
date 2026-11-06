@@ -61,7 +61,7 @@ int flPS2GetSystemMemoryHandle(int size, int type) {
     (void)type;
     for (i = 1; i < MAX_HANDLES; i++)
         if (!handles[i]) {
-            if (!(handles[i] = calloc(1, size ? size : 1))) break;
+            if (!(handles[i] = calloc(1, size > 0 ? (size_t)size : 1))) break;
             return i;
         }
     fprintf(stderr, "flPS2GetSystemMemoryHandle: out of handles/memory (size %d)\n", size);
@@ -90,12 +90,12 @@ void flPS2SystemTmpBuffInit(void) {
 }
 void *flPS2GetSystemTmpBuff(int size, int align) {
     uintptr_t p = FMS_ALIGN_UP(tmp.ptr, (uintptr_t)(align > 0 ? align : 1));  /* 0: no alignment */
-    if (size < 0 || p + size > tmp.end) {
+    if (size < 0 || p + (uintptr_t)size > tmp.end) {
         fprintf(stderr, "flPS2GetSystemTmpBuff: buffer %d overflow (%d bytes, %lu used)\n",
                 tmp.index, size, (unsigned long)(tmp.ptr - tmp.cur));
         abort();
     }
-    tmp.ptr = p + size;
+    tmp.ptr = p + (uintptr_t)size;
     return (void *)p;
 }
 void port_tmpbuff_select(int index) { tmp.index = index & 1; }
