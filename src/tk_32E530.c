@@ -22,7 +22,40 @@ void tk_disp_user03(void) {
     nfDisp(30.0f, 402.0f, 2.0f, anon_81_003E00F0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_32E530", tk_side_vs);
+typedef struct {
+    u8 pad0[4];
+    s8 f4;
+    u8 pad5[0x17];
+    s16 f1C;
+    u8 pad1E[0xA];
+    u32 f28;
+    u8 pad2C[4];
+    f32 f30;
+    u32 f34;
+    u8 pad38[0x28];
+    f32 f60;
+} TkSideWork;
+extern s8 USER_PL_ID;
+f32 flSin(f32);
+void tk_side_vs(TkSideWork *w);
+void tk_side_vs(TkSideWork *w) {
+    switch (w->f4) {
+    case 0:
+        w->f4 = w->f4 + 1;
+        w->f28 |= 0x20;
+        w->f34 = 0;
+        /* fallthrough */
+    case 1:
+        if (USER_PL_ID == 0) {
+            w->f30 = -160.0f;
+        } else {
+            w->f30 = 160.0f;
+        }
+        w->f1C += 1;
+        w->f60 = 0.5f + 0.5f * flSin((3.1415927f * ((360.0f * (f32)(w->f1C << 11)) / 65536.0f)) / 180.0f);
+        break;
+    }
+}
 
 extern s8 USER_PL_ID;
 extern s8 USER_RANK;

@@ -14706,6 +14706,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "tk_side_vs@0x32E7E0",
+   "function": "tk_side_vs",
+   "address": "0x32E7E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/tk_32E530.c",
+   "note": "flSin takes one float argument; no second-arg move.",
+   "evidence": [
+    "src/tk_32E530.c"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

@@ -743,3 +743,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | Dm03_set10 | 0x166650 | matched | Early return on null Pull_work removes the stray loop-exit nop. |
 | sel_item04_set | 0x1B9AE0 | matched | break replaced by return. |
 | st05_0D_move | 0x2CEA30 | matched | break replaced by return. |
+| tk_side_vs | 0x32E7E0 | matched | flSin takes one float argument; no second-arg move. |
