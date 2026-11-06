@@ -16686,6 +16686,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "em_reada1d@0x00189090",
+   "function": "em_reada1d",
+   "address": "0x00189090",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "Restored signed input and player condition.",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "em_read90@0x001883E0",
+   "function": "em_read90",
+   "address": "0x001883E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "Restored two input reads and event flag update.",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
