@@ -836,3 +836,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | es_read_sub | 0x00189A90 | matched | Restored input read, separate error branches and dispatcher argument. |
 | sw_read6 | 0x00189670 | matched | Restored both input reads and switch error handling. |
 | es_read6 | 0x00189D10 | matched | Restored both input reads and switch error handling. |
+| em_read612 | 0x001875D0 | matched | Restored input read and opponent condition. |
+| em_reada12 | 0x00188D00 | matched | Restored input read and opponent condition. |
+| em_reada0f | 0x00188BD0 | matched | Restored input read and masked event condition. |
