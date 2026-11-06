@@ -196,9 +196,17 @@ void dm22_work_flash(void *arg0) {
     w->f84 = 8.0f * (f32)(s8)(half % 2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm22", dm22_calc_point3);
-
 f32 dm22_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3);
+void dm22_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+void dm22_calc_point3(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+    struct vec3 { f32 x, y, z; } pos;
+
+    pos.x = dm22_calc_point(M2C_FIELD(arg1, f32 *, 0), M2C_FIELD(arg2, f32 *, 0), arg3, arg4);
+    pos.y = dm22_calc_point(M2C_FIELD(arg1, f32 *, 4), M2C_FIELD(arg2, f32 *, 4), arg3, arg4);
+    pos.z = dm22_calc_point(M2C_FIELD(arg1, f32 *, 8), M2C_FIELD(arg2, f32 *, 8), arg3, arg4);
+    *(struct vec3 *)arg0 = pos;
+}
+
 f32 dm22_calc_point(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
     return arg0 + ((f32) arg3 * ((arg1 - arg0) / (f32) arg2));
 }

@@ -785,3 +785,10 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | st01_move | 0x002D5490 | matched | Restored double-precision comparison constant. |
 | pl11_nml_p02 | 0x001FF570 | matched | Typed player alias for attack-button field. |
 | pl1f_nml_p02 | 0x0022E240 | matched | Typed player alias for attack-button field. |
+| dm23_calc_point3 | 0x00176040 | matched | Aggregate float copies and corrected call arguments. |
+| dm24_calc_point3 | 0x001778D0 | matched | Aggregate float copies and corrected call arguments. |
+| dm25_calc_point3 | 0x001787C0 | matched | Aggregate float copies and corrected call arguments. |
+| dm22_calc_point3 | 0x00174920 | matched | Aggregate float copies and corrected call arguments. |
+| type08_move_0028CA70 | 0x0028CA70 | matched | Aggregate float copies and corrected call arguments. |
+| type0a_move_0028CCE0 | 0x0028CCE0 | matched | Aggregate float copies and corrected call arguments. |
+| type04_move_00286730 | 0x00286730 | matched | Aggregate float copies and corrected call arguments. |
