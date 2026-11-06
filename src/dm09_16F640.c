@@ -10,7 +10,35 @@ void dm09_02_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16F640", dm09_02_0000);
 
-INCLUDE_ASM("asm/nonmatchings/dm09_16F640", scale_z_move00);
+void scale_z_move00(void *arg0);
+void scale_z_move00(void *arg0) {
+    struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
+    struct { s8 p[0x78]; f32 v; } *fa_arg0_78;
+    struct { s8 p[0x84]; f32 v; } *fa_arg0_84;
+    struct { s8 p[0x5]; s8 v; } *fa_arg0_5;
+    s8 temp_a1;
+
+    fa_arg0_5 = (void *)arg0;
+    fa_arg0_84 = (void *)arg0;
+    fa_arg0_78 = (void *)arg0;
+    fa_arg0_28 = (void *)arg0;
+    temp_a1 = fa_arg0_5->v;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        fa_arg0_5->v = (s8) (temp_a1 + 1);
+        fa_arg0_28->v = (s32) (fa_arg0_28->v | 8);
+        fa_arg0_78->v = 3.0f;
+        /* fallthrough */
+    case 1:
+        if (M2C_FIELD(arg0, s16 *, 0x1E) > 0x78) {
+            fa_arg0_5->v = (s8) (fa_arg0_5->v + 1);
+            return;
+        }
+        fa_arg0_84->v = (f32) (fa_arg0_84->v + fa_arg0_78->v);
+    case 2:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm09_16F640", dm09_02_0001);
 

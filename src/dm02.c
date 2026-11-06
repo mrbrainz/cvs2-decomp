@@ -101,7 +101,46 @@ void dm02_move_007(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_008);
 
-INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_009);
+s32 ratio_sel_pl_check(PLW *, M2C_UNK, s8);
+extern u8 uv009_tbl[];
+void dm02_move_009(PLW *wk);
+void dm02_move_009(PLW *wk) {
+    s8 temp_a2;
+
+    temp_a2 = wk->unk_004;
+    switch (temp_a2) {                              /* irregular */
+    case 0:
+        if ((s32) SelectWork[5] >= wk->timer) {
+            wk->unk_004 = temp_a2 + 1;
+            wk->unk_002 = 1;
+            wk->timer = 0x1E;
+            if (ratio_sel_pl_check(&player_work[(u8) wk->unk_021], 1, temp_a2) == 0) {
+                wk->unk_004 = 3;
+                dm02_move_009_sub(wk);
+                return;
+            }
+            wk->disp_flags |= 0x4000;
+        case 1:
+            {
+                f32 *base0 = (f32 *)uv009_tbl;
+                f32 *base1 = (f32 *)(uv009_tbl + 4);
+                M2C_FIELD(wk, f32 *, 0x100) = *(f32 *)((u8 *)base0 + ((SelectWork[5] & 3) * 8));
+                M2C_FIELD(wk, f32 *, 0x104) = *(f32 *)((u8 *)base1 + ((SelectWork[5] & 3) * 8));
+            }
+            wk->timer -= 1;
+            if (wk->timer <= 0) {
+                wk->unk_004 += 1;
+                wk->disp_flags &= ~0x4000;
+            case 2:
+                dm02_move_009_sub(wk);
+            }
+        } else {
+        case 3:
+            break;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_009_sub);
 

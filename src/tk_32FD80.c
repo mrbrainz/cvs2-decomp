@@ -229,7 +229,30 @@ void Set_disp_tour_info(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tk_mask_mv_00);
+extern u8 cursor_pos__393[];
+void tk_mask_mv_00(void *arg0);
+void tk_mask_mv_00(void *arg0) {
+    s8 temp_a1;
+
+    temp_a1 = M2C_FIELD(arg0, s8 *, 4);
+    switch (temp_a1) {
+    case 0:
+        ((struct { s8 p[0x4]; s8 v; } *)arg0)->v = 1;
+        ((struct { s8 p[0x2]; s8 v; } *)arg0)->v = 1;
+        M2C_FIELD(arg0, s32 *, 0x28) = (s32)(M2C_FIELD(arg0, s32 *, 0x28) | 0x10);
+        ((struct { s8 p[0x48]; s32 v; } *)arg0)->v = 0x3EA3D70A;
+        ((struct { s8 p[0x4c]; s32 v; } *)arg0)->v = 0x3F800000;
+        ((struct { s8 p[0x50]; s32 v; } *)arg0)->v = 0x3F800000;
+        M2C_FIELD(arg0, f32 *, 0x30) =
+            *(f32 *)(cursor_pos__393 + (M2C_FIELD(arg0, s8 *, 0x20) * 8));
+        M2C_FIELD(arg0, f32 *, 0x34) =
+            ((f32 *)(cursor_pos__393 + 4))[M2C_FIELD(arg0, s8 *, 0x20) * 2];
+    case 1:
+    case 2:
+    case 3:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/tk_32FD80", tournament_uv);
 
