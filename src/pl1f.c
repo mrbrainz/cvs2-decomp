@@ -728,7 +728,23 @@ void pl1f_sp420(PLW *arg0) {
     pl_char_move(arg0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp421);
+void pl1f_sp421(PLW *wk) {
+    PLW *temp_a2;
+    u8 *p;
+
+    temp_a2 = wk->opp;
+    p = (u8 *)wk + 0x3C0;
+    if (wk->frm_03 != 0) {
+        pl_rate_add_x(wk, p, temp_a2);
+    } else {
+        p[2] += 1;
+        if (wk->unk_153 == 1) {
+            temp_a2->unk_183 = 0;
+        }
+    }
+    pl_char_move(wk);
+}
+
 
 void pl1f_sp422(PLW *wk);
 void pl1f_sp422(PLW *wk) {
@@ -791,7 +807,19 @@ void pl1f_sp431(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1f", pl1f_sp432);
+void pl1f_sp432(PLW *wk) {
+    u8 *w = (u8 *) wk + 0x3C0;
+    pl_jump_sub();
+    if (land_pos_ck((s32) wk) == 1) {
+        wk->unk_157 = 0;
+        land_pos_set(wk);
+        w[2] += 1;
+        pl_char_set(wk, 2, wk->unk_142 + 0x15);
+        return;
+    }
+    pl_char_move(wk);
+}
+
 
 extern struct { s32 a; s32 b; } rekka1f_rate_tbl__553[];
 void rekka1f_rate_set(s32 a0) {

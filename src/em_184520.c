@@ -2035,7 +2035,44 @@ void em_move11(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_move12);
+void em_move12(PLW *wk) {
+    s16 temp_a0;
+    s16 var_v0;
+    u16 temp_v1;
+
+    if (em_yoke_ck() != 0) {
+        em_yoke_set(wk);
+        return;
+    }
+    if (wk->unk_006 == 0) {
+        em_move_exit(wk);
+        return;
+    }
+    if ((u8) wk->unk_1DE[2] != 0) {
+        em_move_exit(wk);
+        return;
+    }
+    temp_v1 = (u16) wk->unk_49A;
+    temp_a0 = wk->unk_202;
+    var_v0 = (s16) (temp_v1 - temp_a0);
+    if (var_v0 < 0) {
+        var_v0 = -var_v0;
+    }
+    var_v0 = var_v0 + 3;
+    if (var_v0 < 6) {
+        em_move_exit(wk);
+        return;
+    }
+    if ((s32) temp_a0 > temp_v1) {
+        wk->unk_49C[5] = 0;
+    } else {
+        wk->unk_49C[5] = 1;
+    }
+    if (walk_stop_check(wk) != 0) {
+        em_move_exit();
+    }
+}
+
 
 void em_move13();
 void em_move13(void *arg0) {

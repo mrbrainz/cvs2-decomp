@@ -603,7 +603,14 @@ void pl_n_stock_sd(PLW *wk) {
     CpSnd_cm_sd_Req(sound & 0xFF, pan);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_k_stock_sd);
+s32 get_2d_pan();
+
+void pl_k_stock_sd(PLW *wk) {
+    s32 temp_v0;
+
+    CpSnd_cm_sd_Req((wk->unk_548 + 0x76) & 0xFF, ((((get_2d_pan()) & 0xFFFF) / 24)) & 0xF);
+}
+
 
 void pl_vc_stop(void *a0) {
     CpSnd_pl_vo_Req(a0, (void *)0x34);

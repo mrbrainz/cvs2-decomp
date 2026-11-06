@@ -1208,7 +1208,26 @@ void pl12_sp91(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl12", pl12_sp92);
+void pl12_sp92(PLW *wk) {
+    s8 temp_v1;
+
+    pl_char_move(wk);
+    temp_v1 = wk->frm_02;
+    if (temp_v1) {
+        if (wk->dir == 0) {
+            wk->pos_x = wk->pos_x - temp_v1;
+        } else {
+            wk->pos_x += temp_v1;
+        }
+        wk->frm_02 = 0;
+    }
+    pl_rate_add(wk);
+    if (wk->vel_y <= 0) {
+        wk->step += 1;
+        pl_char_set(wk, 2, 0xE);
+    }
+}
+
 
 void pl12_sp93();
 void pl12_sp93(PLW *wk) {

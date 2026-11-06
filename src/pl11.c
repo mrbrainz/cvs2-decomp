@@ -1097,7 +1097,19 @@ void pl11_sp431(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp432);
+void pl11_sp432(PLW *wk) {
+    u8 *p = (u8 *)wk + 0x3C0;
+    pl_jump_sub();
+    if (land_pos_ck((s32) wk) == 1) {
+        wk->unk_157 = 0;
+        land_pos_set(wk);
+        p[2] += 1;
+        pl_char_set(wk, 2, wk->unk_142 + 0x15);
+        return;
+    }
+    pl_char_move(wk);
+}
+
 
 extern struct { s32 a; s32 b; } rekka11_rate_tbl__725[];
 void rekka11_rate_set(s32 a0) {

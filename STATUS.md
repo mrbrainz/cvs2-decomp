@@ -619,3 +619,11 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | sel_item02_set | 0x001B9980 | matched | mutation probe 3 |
 | type01_die0 | 0x002A7020 | matched | mutation probe 3 |
 | ps2McGetInfo | 0x002D9DA0 | matched | mutation probe 3 |
+| pl_k_stock_sd | 0x002BEAF0 | matched | Mutation probe 4; full ELF byte-identical ninja verified |
+| pl12_sp92 | 0x002042E0 | matched | Mutation probe 4; full ELF byte-identical ninja verified |
+| pl1f_sp421 | 0x0022F560 | matched | Mutation probe 4; full ELF byte-identical ninja verified |
+| pl1b_sp62 | 0x00222270 | matched | Mutation probe 4; full ELF byte-identical ninja verified |
+| pl11_sp432 | 0x00200C20 | matched | Mutation probe 4; full ELF byte-identical ninja verified |
+| pl1f_sp432 | 0x0022F770 | matched | Mutation probe 4; full ELF byte-identical ninja verified |
+| pshl09_00_die0 | 0x0029EED0 | matched | Mutation probe 4; full ELF byte-identical ninja verified |
+| em_move12 | 0x0018A900 | matched | Mutation probe 4; full ELF byte-identical ninja verified |

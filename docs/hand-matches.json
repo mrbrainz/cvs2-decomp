@@ -12226,6 +12226,166 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pl_k_stock_sd@0x002BEAF0",
+   "function": "pl_k_stock_sd",
+   "address": "0x002BEAF0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl_2BD270.c",
+   "note": "Mutation probe 4; full ELF byte-identical ninja verified",
+   "evidence": [
+    "src/pl_2BD270.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl12_sp92@0x002042E0",
+   "function": "pl12_sp92",
+   "address": "0x002042E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl12.c",
+   "note": "Mutation probe 4; full ELF byte-identical ninja verified",
+   "evidence": [
+    "src/pl12.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl1f_sp421@0x0022F560",
+   "function": "pl1f_sp421",
+   "address": "0x0022F560",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl1f.c",
+   "note": "Mutation probe 4; full ELF byte-identical ninja verified",
+   "evidence": [
+    "src/pl1f.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl1b_sp62@0x00222270",
+   "function": "pl1b_sp62",
+   "address": "0x00222270",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl1b.c",
+   "note": "Mutation probe 4; full ELF byte-identical ninja verified",
+   "evidence": [
+    "src/pl1b.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl11_sp432@0x00200C20",
+   "function": "pl11_sp432",
+   "address": "0x00200C20",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl11.c",
+   "note": "Mutation probe 4; full ELF byte-identical ninja verified",
+   "evidence": [
+    "src/pl11.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pl1f_sp432@0x0022F770",
+   "function": "pl1f_sp432",
+   "address": "0x0022F770",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl1f.c",
+   "note": "Mutation probe 4; full ELF byte-identical ninja verified",
+   "evidence": [
+    "src/pl1f.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl09_00_die0@0x0029EED0",
+   "function": "pshl09_00_die0",
+   "address": "0x0029EED0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pshl09.c",
+   "note": "Mutation probe 4; full ELF byte-identical ninja verified",
+   "evidence": [
+    "src/pshl09.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "em_move12@0x0018A900",
+   "function": "em_move12",
+   "address": "0x0018A900",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "Mutation probe 4; full ELF byte-identical ninja verified",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
