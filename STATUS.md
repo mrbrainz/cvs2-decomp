@@ -839,3 +839,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | em_read612 | 0x001875D0 | matched | Restored input read and opponent condition. |
 | em_reada12 | 0x00188D00 | matched | Restored input read and opponent condition. |
 | em_reada0f | 0x00188BD0 | matched | Restored input read and masked event condition. |
+| em_reada01 | 0x00188640 | matched | Restored input read and paired player condition. |
+| em_read610 | 0x00187510 | matched | Restored input read and masked player condition. |
+| em_reada10 | 0x00188C40 | matched | Restored input read and paired masked event condition. |
