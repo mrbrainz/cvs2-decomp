@@ -1224,7 +1224,17 @@ void em_read60f(PLW *wk) {
     em_read61(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read610);
+void em_read610(PLW *wk);
+void em_read610(PLW *wk) {
+    struct { s8 p[0x49c]; u16 v; } *fa = (void *)wk;
+    fa->v = a0_read(2);
+    a0_work_calc(2);
+    if ((fa->v & 0x1F) <= wk->unk_1DD) {
+        next_read(wk);
+        return;
+    }
+    em_read61(wk);
+}
 
 void em_read611();
 void em_read611(PLW *wk) {
@@ -1746,7 +1756,17 @@ void em_reada00(PLW *wk) {
     sw_case_seek(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_reada01);
+void em_reada01(PLW *wk);
+void em_reada01(PLW *wk) {
+    struct { s8 p[0x49c]; u16 v; } *fa = (void *)wk;
+    fa->v = a0_read(2);
+    a0_work_calc(2);
+    if (fa->v <= wk->unk_202) {
+        next_read(wk);
+        return;
+    }
+    sw_case_seek(wk);
+}
 
 void em_reada02();
 void em_reada02(PLW *wk) {
@@ -1891,7 +1911,18 @@ void em_reada0f(PLW *wk) {
     sw_case_seek(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_reada10);
+void em_reada10(PLW *wk);
+void em_reada10(PLW *wk) {
+    struct { s8 p[0x49c]; u16 v; } *fa = (void *)wk;
+    fa->v = a0_read(2);
+    a0_work_calc(2);
+    fa->v &= 0x1F;
+    if (fa->v <= wk->unk_1DD) {
+        next_read(wk);
+        return;
+    }
+    sw_case_seek(wk);
+}
 
 void em_reada11();
 void em_reada11(PLW *wk) {
