@@ -859,3 +859,8 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pls26_set | 0x00287E30 | matched | Matched related function structure and typed data access. |
 | pshl2d_00_mov | 0x002BA390 | matched | Matched related function structure and typed data access. |
 | dm06_id09_move | 0x001697E0 | matched | Matched related function structure and typed data access. |
+| pshl0b_00_mov | 0x0029F750 | matched | Shared projectile state flow and unsigned timer access. |
+| pshl00_00_mov | 0x0029B780 | matched | Shared projectile state flow and unsigned timer access. |
+| pshl09_00_mov | 0x0029ED90 | matched | Shared projectile state flow and unsigned timer access. |
+| pshl0f_00_mov | 0x002A29F0 | matched | Shared projectile state flow and unsigned timer access. |
+| pshl22_02_mov | 0x002AE570 | matched | Shared projectile state flow and unsigned timer access. |
