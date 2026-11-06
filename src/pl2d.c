@@ -356,8 +356,8 @@ void pl2d_jatck_set(PLW *wk) {
     }
 }
 
-s32 cmd_ashura_b_ck_0025A000(s32);
-s32 cmd_ashura_bf_ck_0025A0C0(s32);
+s32 cmd_ashura_b_ck_0025A000(s32 arg0);
+s32 cmd_ashura_bf_ck_0025A0C0(s32 arg0);
 s32 cmd_ashura_f_ck_00259E80(s32 arg0);
 s32 cmd_ashura_ff_ck_00259F40(s32 arg0);
 s32 cmd_f_hadou_ck_0025A210(s32 arg0);
@@ -544,9 +544,53 @@ block_pass:
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2d", cmd_ashura_b_ck_0025A000);
+s32 cmd_ashura_b_ck_0025A000(s32 arg0) {
+    s32 temp_s1;
 
-INCLUDE_ASM("asm/nonmatchings/pl2d", cmd_ashura_bf_ck_0025A0C0);
+    temp_s1 = arg0 + 0x338;
+    if (cmd_421p_check(arg0, temp_s1) == 1) {
+        if (cmd_PP_check(arg0) == 1) goto block_pass;
+        return 0;
+block_pass:
+        if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 8;
+            ((PLW *)arg0)->dir = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x22) = (s8) ((s8) ((PLW *)arg0)->dir ^ 1);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+            pl_sp_punch(arg0, temp_s1);
+            M2C_FIELD(arg0, s8 *, 0x1F9) = 0;
+            M2C_FIELD(arg0, s8 *, 0x142) = 0;
+            return 1;
+        }
+
+    }
+    return 0;
+}
+
+s32 cmd_ashura_bf_ck_0025A0C0(s32 arg0) {
+    s32 temp_s1;
+
+    temp_s1 = arg0 + 0x348;
+    if (cmd_421k_check(arg0, temp_s1) == 1) {
+        if (cmd_KK_check(arg0) == 1) goto block_pass;
+        return 0;
+block_pass:
+        if (pl_sp_ok_ck(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 8;
+            ((PLW *)arg0)->dir = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+            M2C_FIELD(arg0, s8 *, 0x22) = (s8) ((s8) ((PLW *)arg0)->dir ^ 1);
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+            pl_sp_kick(arg0, temp_s1);
+            M2C_FIELD(arg0, s8 *, 0x1F9) = 1;
+            M2C_FIELD(arg0, s8 *, 0x142) = 0;
+            return 1;
+        }
+
+    }
+    return 0;
+}
 
 s32 cmd_syoryu_ck_0025A180(s32 arg0) {
     s32 temp_s0 = (s32) (PLW *) arg0 + 0x2C0;

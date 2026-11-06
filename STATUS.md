@@ -803,3 +803,8 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | cmd_ashura_ff_ck_00259F40 | 0x00259F40 | matched | Correct command arguments, signed direction and branch layout. |
 | cmd_ashura_ff_ck_0025D920 | 0x0025D920 | matched | Correct command arguments, signed direction and branch layout. |
 | cmd_ashura_ff_ck | 0x001EEEC0 | matched | Correct command arguments, signed direction and branch layout. |
+| cmd_ashura_bf_ck_0025DAA0 | 0x0025DAA0 | matched | Correct command arguments, signed direction and branch layout. |
+| com_ashura1_n | 0x001F7F30 | matched | Correct command arguments, signed direction and branch layout. |
+| cmd_ashura_bf_ck_0025A0C0 | 0x0025A0C0 | matched | Correct command arguments, signed direction and branch layout. |
+| com_ashura1 | 0x001F7E70 | matched | Correct command arguments, signed direction and branch layout. |
+| cmd_ashura_b_ck_0025A000 | 0x0025A000 | matched | Correct command arguments, signed direction and branch layout. |
