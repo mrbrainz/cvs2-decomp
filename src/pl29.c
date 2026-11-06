@@ -681,7 +681,45 @@ s32 cmd_gc29_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", em29_special_ck);
+extern s32 em_super_ck();
+extern s32 em_super3_ck();
+s32 em29_special_ck(PLW *wk);
+s32 em29_special_ck(PLW *wk) {
+    u16 temp_v0;
+
+    temp_v0 = (u16) wk->unk_200;
+    switch (temp_v0) {
+    case 4:
+    case 5:
+    case 10:
+        wk->unk_1AF = 0;
+    case 1:
+    case 2:
+    case 3:
+        return 1;
+    case 0:
+        if (wk->unk_1D6 != 0) {
+            goto zero;
+        }
+        return 1;
+    case 6:
+        if (wk->unk_1D6 != 0) {
+            goto zero;
+        }
+        return em_super_ck();
+    case 7:
+        return em_super_ck();
+    case 8:
+        if (wk->unk_1D6 != 0) {
+            goto zero;
+        }
+        return em_super3_ck();
+    case 9:
+    default:
+    zero:
+        return 0;
+    }
+}
 
 void em29_special(PLW *wk) {
     pl29_special(wk);

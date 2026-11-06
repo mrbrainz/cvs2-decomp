@@ -607,7 +607,34 @@ s32 cmd_gc2b_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2b", em2b_special_ck);
+extern s32 em_super_ck();
+extern s32 em_super3_ck();
+s32 em2b_special_ck(PLW *wk);
+s32 em2b_special_ck(PLW *wk) {
+    u16 temp_v0;
+
+    temp_v0 = (u16) wk->unk_200;
+    switch (temp_v0) {
+    case 3:
+    case 6:
+        wk->unk_1AF = 0;
+    case 0:
+    case 2:
+        return 1;
+    case 1:
+        if (wk->unk_1D6 != 0) {
+            break;
+        }
+        return 1;
+    case 4:
+        return em_super_ck();
+    case 5:
+        return em_super3_ck();
+    default:
+        break;
+    }
+    return 0;
+}
 
 void em2b_special(PLW *wk) {
     pl2b_special(wk);
