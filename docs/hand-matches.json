@@ -17126,6 +17126,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "catch_ck_1@0x002965A0",
+   "function": "catch_ck_1",
+   "address": "0x002965A0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl_2960A0.c",
+   "note": "Matched related throw range check.",
+   "evidence": [
+    "src/pl_2960A0.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "can_daku@0x0034FE70",
+   "function": "can_daku",
+   "address": "0x0034FE70",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/can.c",
+   "note": "Matched related character conversion check.",
+   "evidence": [
+    "src/can.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "hr_put01@0x001A3900",
+   "function": "hr_put01",
+   "address": "0x001A3900",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/hr.c",
+   "note": "Matched related ranking display loop.",
+   "evidence": [
+    "src/hr.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

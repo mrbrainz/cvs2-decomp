@@ -864,3 +864,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pshl09_00_mov | 0x0029ED90 | matched | Shared projectile state flow and unsigned timer access. |
 | pshl0f_00_mov | 0x002A29F0 | matched | Shared projectile state flow and unsigned timer access. |
 | pshl22_02_mov | 0x002AE570 | matched | Shared projectile state flow and unsigned timer access. |
+| catch_ck_1 | 0x002965A0 | matched | Matched related throw range check. |
+| can_daku | 0x0034FE70 | matched | Matched related character conversion check. |
+| hr_put01 | 0x001A3900 | matched | Matched related ranking display loop. |
