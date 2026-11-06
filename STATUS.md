@@ -708,3 +708,4 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | pl2a_sp41 | 0x251B30 | matched | Switch exit and argument, type or case-order correction; full ninja byte-identical. |
 | Set_Interface_Type | 0x136DB0 | matched | Switch exit and argument, type or case-order correction; full ninja byte-identical. |
 | dm09_00_0004 | 0x16C8C0 | matched | Switch exit and argument, type or case-order correction; full ninja byte-identical. |
+| exbs_set_move0b | 0x18E3C0 | matched | Direct field access and switch break reproduce target; full ninja byte-identical. |

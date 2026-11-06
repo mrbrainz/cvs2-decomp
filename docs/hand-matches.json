@@ -14006,6 +14006,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "exbs_set_move0b@0x18E3C0",
+   "function": "exbs_set_move0b",
+   "address": "0x18E3C0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "exbs",
+   "note": "Direct field access and switch break reproduce target; full ninja byte-identical.",
+   "evidence": [
+    "exbs"
+   ],
+   "date": "2026-11-06",
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
