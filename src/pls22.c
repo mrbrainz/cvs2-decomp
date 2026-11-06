@@ -166,7 +166,37 @@ void type01_int_002860B0(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pls22", type01_mov_00286140);
 
-INCLUDE_ASM("asm/nonmatchings/pls22", type01_die);
+void type01_die(PLW *wk);
+void type01_die(PLW *wk) {
+    s16 temp_a1;
+    s16 temp_v0;
+    s16 temp_v1;
+
+    temp_a1 = wk->timer2;
+    if (temp_a1 == -1) {
+        temp_v1 = wk->timer - 1;
+        wk->timer = temp_v1;
+        if (temp_v1 <= 0) {
+            wk->timer = 0x10;
+            wk->timer2 = 0x10;
+            return;
+        }
+        ef_char_move(wk);
+        return;
+    }
+    temp_v0 = wk->timer - 1;
+    wk->timer = temp_v0;
+    if (temp_v0 <= 0) {
+        Push_work(wk);
+        return;
+    }
+    ef_char_move(wk);
+    wk->disp_flags |= 0x20;
+    {
+        f32 r = 1.0f / (f32)wk->timer2;
+        wk->alpha = (f32)wk->timer * r;
+    }
+}
 
 extern void (*type02_jmp_tbl__116[])();
 void type02_move_002862D0(PLW *wk);

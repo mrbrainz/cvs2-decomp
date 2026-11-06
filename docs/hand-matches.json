@@ -16806,6 +16806,126 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "type03_move_00283A10@0x00283A10",
+   "function": "type03_move_00283A10",
+   "address": "0x00283A10",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls1e.c",
+   "note": "Matched related function structure and call arguments.",
+   "evidence": [
+    "src/pls1e.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl2f1_move@0x002BCA40",
+   "function": "pshl2f1_move",
+   "address": "0x002BCA40",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pshl2f1.c",
+   "note": "Matched related function structure and call arguments.",
+   "evidence": [
+    "src/pshl2f1.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type02_move@0x00277870",
+   "function": "type02_move",
+   "address": "0x00277870",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls0a.c",
+   "note": "Matched related function structure and call arguments.",
+   "evidence": [
+    "src/pls0a.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "daimon_char_set@0x00282050",
+   "function": "daimon_char_set",
+   "address": "0x00282050",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls1b.c",
+   "note": "Matched related function structure and call arguments.",
+   "evidence": [
+    "src/pls1b.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "type01_die@0x002861F0",
+   "function": "type01_die",
+   "address": "0x002861F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pls22.c",
+   "note": "Matched related function structure and call arguments.",
+   "evidence": [
+    "src/pls22.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "efct04_move@0x0017B080",
+   "function": "efct04_move",
+   "address": "0x0017B080",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/efct04.c",
+   "note": "Matched related function structure and call arguments.",
+   "evidence": [
+    "src/efct04.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

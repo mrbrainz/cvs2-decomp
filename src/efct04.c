@@ -6,7 +6,7 @@ void efct04_ers();
 void efct04_die();
 
 void *Pull_work(M2C_UNK, M2C_UNK, M2C_UNK);
-extern u8 efct04_move[];
+void efct04_move(PLW *wk);
 s32 efct04_set();
 s32 efct04_set(void *arg0) {
     PLW *temp_v0;
@@ -23,7 +23,22 @@ s32 efct04_set(void *arg0) {
     return (s32) temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct04", efct04_move);
+typedef struct { f32 a,b,c,d; } V4f;
+typedef struct { f32 a,b,c; } V3f;
+extern void (*efct04_jmp_tbl__44[])();
+void efct04_move(PLW *wk) {
+    PLW *temp_v1;
+
+    temp_v1 = wk->owner;
+    wk->unk_024 = temp_v1->unk_024;
+    wk->unk_08B = temp_v1->unk_08B - 1;
+    wk->disp_flags = temp_v1->disp_flags;
+    *(V4f *)((u8 *)wk + 0x60) = *(V4f *)((u8 *)temp_v1 + 0x60);
+    *(V3f *)((u8 *)wk + 0x48) = *(V3f *)((u8 *)temp_v1 + 0x48);
+    if (special_req_ck() == 0) {
+        efct04_jmp_tbl__44[wk->unk_004](wk);
+    }
+}
 
 void efct04_int(PLW *wk);
 void efct04_int(PLW *wk) {
