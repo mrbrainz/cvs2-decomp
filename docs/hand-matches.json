@@ -12966,6 +12966,66 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "em_reada03@0x1886F0",
+   "function": "em_reada03",
+   "address": "0x1886F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "Use a0_read result across void helper; full ninja byte-identical.",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "em_read603@0x186EC0",
+   "function": "em_read603",
+   "address": "0x186EC0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/em_184520.c",
+   "note": "Use signed a0_read result across void helper; full ninja byte-identical.",
+   "evidence": [
+    "src/em_184520.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "em2a_special_ck@0x2510B0",
+   "function": "em2a_special_ck",
+   "address": "0x2510B0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl2a.c",
+   "note": "Restored switch cases and migrated table; full ninja byte-identical.",
+   "evidence": [
+    "src/pl2a.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }

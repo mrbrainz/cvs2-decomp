@@ -656,3 +656,6 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | st06_08_move | 0x2D0C70 | matched | Signed halfword temporary preserves target conversion; full ninja byte-identical. |
 | st06_09_move | 0x2D0D10 | matched | Signed halfword temporary preserves target conversion; full ninja byte-identical. |
 | pl2a_win6 | 0x24F8A0 | matched | Adjusted case ordering to match comparison chain; full ninja byte-identical. |
+| em_reada03 | 0x1886F0 | matched | Use a0_read result across void helper; full ninja byte-identical. |
+| em_read603 | 0x186EC0 | matched | Use signed a0_read result across void helper; full ninja byte-identical. |
+| em2a_special_ck | 0x2510B0 | matched | Restored switch cases and migrated table; full ninja byte-identical. |
