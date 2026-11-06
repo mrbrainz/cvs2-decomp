@@ -12826,6 +12826,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "kbd_exec@0x30F6E0",
+   "function": "kbd_exec",
+   "address": "0x30F6E0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/key.c",
+   "note": "Corrected effect helper declaration and input mode type; full ninja byte-identical.",
+   "evidence": [
+    "src/key.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
