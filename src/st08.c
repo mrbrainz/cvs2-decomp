@@ -126,4 +126,23 @@ INCLUDE_ASM("asm/nonmatchings/st08", st08_06_move);
 
 INCLUDE_ASM("asm/nonmatchings/st08", st08_07_move);
 
-INCLUDE_ASM("asm/nonmatchings/st08", st08_08_move);
+s64 stg_mdlmove_calc(M2C_UNK *, M2C_UNK, s16, M2C_UNK);
+extern u8 st08_s060_chr[];
+void st08_08_move(void *arg0);
+void st08_08_move(void *arg0) {
+    struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
+    struct { s8 p[0x88]; s16 v; } *fa_arg0_88;
+    s16 temp_v0;
+    s32 value;
+
+    fa_arg0_88 = (void *)arg0;
+    fa_arg0_1C = (void *)arg0;
+    temp_v0 = fa_arg0_1C->v + 1;
+    fa_arg0_1C->v = temp_v0;
+    if ((s16) temp_v0 >= 0xC0) {
+        fa_arg0_1C->v = 0;
+    }
+    value = (s16) stg_mdlmove_calc((void *)st08_s060_chr, 0xC0, fa_arg0_1C->v, 6);
+    fa_arg0_88->v = value + M2C_FIELD(arg0, s8 *, 0x23);
+    M2C_FIELD(arg0, u8 **, 0x2C) = model_work;
+}
