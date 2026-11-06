@@ -724,3 +724,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | st00_06_move | 0x002CA260 | matched | Temporary schedules addition operands to match original. |
 | st08_08_move | 0x002D2D90 | matched | Signed temporary schedules addition operands to match original. |
 | pshl03_01_mov | 0x0029CC40 | matched | Wide temporary preserves unsigned byte load in countdown. |
+| pshl10_00_mov | 0x002A3090 | matched | Wide temporary preserves unsigned byte countdown. |
+| pshl22_03_mov | 0x002AE7F0 | matched | Wide temporary preserves unsigned byte countdown. |

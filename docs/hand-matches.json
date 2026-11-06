@@ -14326,6 +14326,46 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "pshl10_00_mov@0x002A3090",
+   "function": "pshl10_00_mov",
+   "address": "0x002A3090",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pshl10.c",
+   "note": "Wide temporary preserves unsigned byte countdown.",
+   "evidence": [
+    "src/pshl10.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "b3875e12",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
+  },
+  {
+   "id": "pshl22_03_mov@0x002AE7F0",
+   "function": "pshl22_03_mov",
+   "address": "0x002AE7F0",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pshl22.c",
+   "note": "Wide temporary preserves unsigned byte countdown.",
+   "evidence": [
+    "src/pshl22.c"
+   ],
+   "date": "2026-11-06",
+   "commit": "b3875e12",
+   "usage": null,
+   "verification": "full-elf-verified",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
