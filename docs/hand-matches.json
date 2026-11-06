@@ -12786,6 +12786,26 @@
     "source": "hand_matches.py set",
     "line": null
    }
+  },
+  {
+   "id": "sp3_se_set@0x264280",
+   "function": "sp3_se_set",
+   "address": "0x264280",
+   "status": "matched",
+   "scope": "integrated",
+   "tu": "src/pl2f.c",
+   "note": "Used existing byte field for stores; full ninja byte-identical.",
+   "evidence": [
+    "src/pl2f.c"
+   ],
+   "date": null,
+   "commit": null,
+   "usage": null,
+   "verification": "claimed",
+   "provenance": {
+    "source": "hand_matches.py set",
+    "line": null
+   }
   }
  ]
 }
