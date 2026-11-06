@@ -36,12 +36,14 @@ def resume_labels(path, entry):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--generated', type=pathlib.Path, help='existing zero-error generated output')
+    ap.add_argument('--opt', choices=['0', '1', '2'], default='0',
+                    help='-O level for generated code; non-zero builds into port/build/recomp-O<N> (P34)')
     ap.add_argument('--jobs', type=int, default=8)
     args = ap.parse_args()
     root = pathlib.Path(__file__).resolve().parents[1]
     upstream = root/'tools/compilers/ps2recomp'
     build = upstream/'out'
-    output = root/'port/build/recomp'
+    output = root/('port/build/recomp' if args.opt == '0' else 'port/build/recomp-O' + args.opt)
     output.mkdir(parents=True, exist_ok=True)
     commands = subprocess.check_output(['ninja', '-C', str(build), '-t', 'commands', 'ps2EntryRunner'], text=True).splitlines()
     link = shlex.split(next(c for c in commands if '-o ps2xRuntime/ps2EntryRunner ' in c))
@@ -49,7 +51,7 @@ def main():
     libs = link[link.index('ps2xRuntime/libps2_runtime.a'):]
     if '&&' in libs:
         libs = libs[:libs.index('&&')]
-    flags = ['-std=c++20', '-O0']
+    flags = ['-std=c++20', '-O' + args.opt]
     dirs = [upstream/'ps2xRuntime/include', upstream/'ps2xRuntime/src/lib/Kernel', upstream/'ps2xIOP/include']
     if platform.machine().lower() in ('arm64', 'aarch64'):  # x86 hosts use the real SSE intrinsics
         flags.append('-DUSE_SSE2NEON')

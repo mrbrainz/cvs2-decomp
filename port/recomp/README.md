@@ -70,7 +70,7 @@ The probe exits 3 when the guest blocks on a thread/VSync wait (sceGsSyncV at
 0x135754); the next step is running under EeScheduler.
 
 ## Live input (P06)
-`CVS2_PROBE_PAD=live make -C port/recomp probe GENERATED=...` feeds the probe from the host keyboard and SDL game
+`CVS2_PROBE_PAD=live make -C port/recomp probe OPT=1` (about 2.5x the frame rate of the default -O0 build, P34) feeds the probe from the host keyboard and SDL game
 controllers (shims/host_pad.c: one SDL game-controller mapping for all OSes; keyboard drives pad 0: arrows,
 Z/X/C = cross/circle/square, A/S/D = triangle/L1/R1, Q/W = L2/R2, Enter = Start, Right Shift = Select). The 20 s
 watchdog is lifted (24 h); Escape or closing the window stops the run. Pad 0 only (the override hook is single-port).
@@ -83,3 +83,10 @@ build/SLUS_202.46.elf into port/build/recomp-gen/out2 (about 11 s, 14,277 functi
 recompiles every body (about 43 min at -j8, 483% CPU); objects are reused until sources change.
 Verified 2026-11-06: probe links (12,915 bodies, 14 forwarders) and, with scripted Cross presses, passes the memory-card
 prompt to the Groove Point ranking attract screen (flip 900).
+
+## Frame rate (P34)
+`make -C port/recomp all OPT=1` (or `python3 tools/recomp_build.py --opt 1 --generated ...`) compiles the generated
+code at -O1 into port/build/recomp-O1 (24 min at -j8 against 43 min for -O0; probe 52 MB against 145 MB).
+Same scripted headless run, flips per second: -O0 about 16.4, -O1 about 41 (flips 295/622/951/1279 at t+16..40 s).
+At -O0 the Ps2* register helpers (`static inline`, not inlined) took 38% of busy samples; at -O1 they are gone and
+the PS2Recomp IOP scheduler (beginNextReady, nextWakeCycle: 49%) and the software GS WritePixel (20%) dominate.

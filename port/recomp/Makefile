@@ -1,5 +1,8 @@
 # Uses the existing runtime and shim archive; never configures/downloads tools.
 ROOT := ../..
+# OPT=1 builds the generated code at -O1 into port/build/recomp-O1 (about 2.5x the flips/s of the default -O0, P34).
+OPT ?= 0
+PROBE := ../build/recomp$(if $(filter-out 0,$(OPT)),-O$(OPT))/probe
 # ELF= overrides the guest image, e.g. ELF=../../disc/SLUS_202.46 (relative: abspath splits on spaces) when another
 # session is rebuilding build/ (s80r2).
 ELF ?= $(ROOT)/build/SLUS_202.46.elf
@@ -7,10 +10,10 @@ ELF ?= $(ROOT)/build/SLUS_202.46.elf
 GENERATED ?= $(wildcard $(ROOT)/port/build/recomp-gen/out2)
 .PHONY: all test probe runtime
 all:
-	cd $(ROOT) && python3 tools/recomp_build.py $(if $(GENERATED),--generated "$(abspath $(GENERATED))",)
+	cd $(ROOT) && python3 tools/recomp_build.py --opt $(OPT) $(if $(GENERATED),--generated "$(abspath $(GENERATED))",)
 runtime:
 	cmake --build $(ROOT)/tools/compilers/ps2recomp/out --target ps2_runtime -j8
 test: all
-	../build/recomp/probe
+	$(PROBE)
 probe: all
-	../build/recomp/probe "$(abspath $(ELF))" "$(abspath $(ROOT)/disc)"
+	$(PROBE) "$(abspath $(ELF))" "$(abspath $(ROOT)/disc)"
