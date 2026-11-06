@@ -69,7 +69,7 @@
     ],
     "title": "64-bit and portability audit of recomp runtime and shims",
     "description": "Find host-width assumptions (long is 32-bit on Windows, 64-bit elsewhere; guest addresses stored in pointers), path separator and case-sensitivity assumptions, and POSIX-only calls in port/shims, port/game and the recomp runtime. Fix with fixed-width types and a small OS shim.",
-    "note": "2026-11-06 partial: port/include/port_os.h (mkdir, 64-bit fseek/ftell, localtime, sleep, monotonic time, strtok_r) used by host_file/host_time; ADXF offsets int64_t; host_file/host_time/host_mem/host_impl clean under -Wpointer-to-int-cast -Wshorten-64-to-32 -Wsign-conversion on macOS arm64; smoke, sndtest, setest pass. Open: ~30 -Wsign-conversion warnings in host_asset/clay/draw/render/snd/ss; port/recomp (C++) not audited; dirent/POSIX read/write in host_file.c not yet portable; Linux and Windows builds untested (no toolchain; user 2026-11-06: theoretical for now). Consider SDL for time/save-dir/dir enumeration.",
+    "note": "2026-11-06 partial: port/include/port_os.h (mkdir, 64-bit fseek/ftell, localtime, sleep, monotonic time, strtok_r) used by host_file/host_time; ADXF offsets int64_t; host_file/host_time/host_mem/host_impl clean under -Wpointer-to-int-cast -Wshorten-64-to-32 -Wsign-conversion on macOS arm64; smoke, sndtest, setest pass. Open: ~30 -Wsign-conversion warnings in host_asset/clay/draw/render/snd/ss; port/recomp (C++) not audited; dirent/POSIX read/write in host_file.c not yet portable; Linux and Windows builds untested (no toolchain; user 2026-11-06: theoretical for now). SDL/existing-pattern question moved to P29.",
     "done_when": "Audit list closed; port builds with -Wconversion/-Wpointer-to-int-cast clean on Mac, Linux and Windows toolchains.",
     "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
    },
@@ -490,6 +490,26 @@
     "description": "Run slicetest (10,312+ checks) and a scripted boot-to-fight loop in headless PPSSPP, comparing game state (PLW/Sys) and rendered frames against PS2/host references. Profile GU display list + CPU frame times on 3D stages with 6-groove effects and optimize hot paths to sustain 60 fps at 222/333 MHz.",
     "done_when": "slicetest passes 100% on Allegrex, PPSSPP automated boot-to-fight test completes with 0 state diffs vs PS2, and fights hold 60 fps.",
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
+   },
+   {
+    "id": "P29",
+    "order": 5,
+    "phase": "Q8",
+    "size": "S",
+    "status": "In progress",
+    "depends": [
+     "P25"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/include/port_os.h",
+     "port/shims/host_file.c",
+     "port/READINESS.md 232 (native 64-bit)"
+    ],
+    "title": "Survey existing cross-platform patterns for the port platform layer",
+    "description": "Read how comparable recomp/decomp ports (N64Recomp/Zelda64Recomp, SM64 PC port, PS2Recomp) structure their platform layer. Decide whether to adopt SDL for time, save directory (SDL_GetPrefPath) and directory listing, keeping port_os.h as the headless-test fallback; check tinydir or similar for sceMcGetDir (POSIX dirent). Cover the plugin-architecture and PSP-sharing goals from P25's origin. Verify claims by reading the projects' source, not from memory.",
+    "done_when": "Short written recommendation in port/README.md or READINESS.md; follow-up implementation tickets filed for whatever is adopted.",
+    "origin": "User 2026-11-06: use existing patterns rather than reinvent (follows P25)"
    }
   ],
   "completed_ids": [
