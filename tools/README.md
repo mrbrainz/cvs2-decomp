@@ -24,3 +24,5 @@ Rules for new tools:
 - Reusable and used twice → here, with a `test_<name>.py` and an ownership-row entry. Otherwise `try/scratch/<topic>/`.
 - Use `xplat.py` for locks and process control, `atomic_write.py` for state files.
 - Files go under `tools/<domain-dir>/` only with `sys.path` set up for the shared modules; do not move existing flat files without fixing every importer and `git grep` hit.
+
+Pilot (2026-11-06, frame data, not moved): `framedata.py` is loaded by 25 scratch scripts via `runpy.run_path('tools/framedata.py')` or `import framedata`, cites its own path in its cache key, and does `sys.path.insert(0, "tools")` for `charset_calls`/`symbol_addrs`. A move needs wrapper stubs at the old paths plus edits in docs/mechanics.md and docs/chardata.md; the gain is three files in a folder.
