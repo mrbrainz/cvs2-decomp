@@ -459,7 +459,14 @@ void pl_sliding_sd(void *a0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_spcom_sd);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_oricom_sd);
+s32 get_2d_pan();
+void pl_oricom_sd(PLW *wk);
+void pl_oricom_sd(PLW *wk) {
+    s32 temp_v0;
+
+    temp_v0 = get_2d_pan();
+    CpSnd_cm_sd_Req(0x62, ((temp_v0 & 0xFFFF) / 24) & 0xF);
+}
 
 void pl_piyo_sd();
 void pl_piyo_sd(PLW *wk) {
@@ -591,7 +598,6 @@ void pl_n_max_sd(void *a0) {
     CpSnd_cm_vo_Req(a0, (void *)0x4A);
 }
 
-s32 get_2d_pan();
 void pl_n_stock_sd(PLW *wk);
 void pl_n_stock_sd(PLW *wk) {
     s32 pan;
@@ -603,7 +609,6 @@ void pl_n_stock_sd(PLW *wk) {
     CpSnd_cm_sd_Req(sound & 0xFF, pan);
 }
 
-s32 get_2d_pan();
 
 void pl_k_stock_sd(PLW *wk) {
     s32 temp_v0;
