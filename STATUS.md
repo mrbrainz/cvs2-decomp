@@ -842,3 +842,5 @@ Legend: matched | close | functional | unknown. Only list functions that have be
 | em_reada01 | 0x00188640 | matched | Restored input read and paired player condition. |
 | em_read610 | 0x00187510 | matched | Restored input read and masked player condition. |
 | em_reada10 | 0x00188C40 | matched | Restored input read and paired masked event condition. |
+| em_reada1d | 0x00189090 | matched | Restored signed input and player condition. |
+| em_read90 | 0x001883E0 | matched | Restored two input reads and event flag update. |

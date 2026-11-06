@@ -1695,7 +1695,19 @@ void em_read9(PLW *wk) {
     em_read9_tbl__1161[(temp_a2 & 0xFFFF)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read90);
+void em_read90(PLW *wk);
+void em_read90(PLW *wk) {
+    struct { s8 p[0x4A7]; u8 v; } *fa = (void *)wk;
+    u16 first, mask;
+    first = a0_read(2);
+    a0_work_calc(2);
+    mask = a0_read(2);
+    a0_work_calc(2);
+    if (wk->unk_1DD > (first & 0xFFFF)) {
+        fa->v |= mask;
+    }
+    next_read(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_read91);
 
@@ -2018,7 +2030,16 @@ void em_reada1c(PLW *wk) {
     sw_case_seek(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_reada1d);
+void em_reada1d(PLW *wk);
+void em_reada1d(PLW *wk) {
+    s16 value = (s16)a0_read(2);
+    a0_work_calc(2);
+    if (wk->unk_001 == value) {
+        next_read(wk);
+        return;
+    }
+    sw_case_seek(wk);
+}
 
 void em_reada1e();
 void em_reada1e(PLW *wk) {
