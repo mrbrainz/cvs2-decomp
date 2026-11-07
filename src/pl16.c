@@ -496,12 +496,12 @@ s32 com_dead(s32 arg0);
 s32 com_dead_sw(s32);
 s32 com_jyaei(s32 arg0);
 s32 com_provoke_0020EFE0(s32);
-s32 com_raising();
+s32 com_raising(PLW *arg0);
 s32 com_reppuu(s32 arg0);
 s32 com_sippuu(s32 arg0);
 void pl16_special_ck();
 void pl16_special_ck(s32 arg0) {
-    if ((com_raising() == 0) && (com_dead(arg0) == 0) && (com_dead_sw(arg0) == 0) && (com_reppuu(arg0) == 0) && (com_sippuu(arg0) == 0) && (com_atemi(arg0) == 0) && (com_jyaei(arg0) == 0) && (com_provoke_0020EFE0(arg0) == 0)) {
+    if ((com_raising((PLW *) arg0) == 0) && (com_dead(arg0) == 0) && (com_dead_sw(arg0) == 0) && (com_reppuu(arg0) == 0) && (com_sippuu(arg0) == 0) && (com_atemi(arg0) == 0) && (com_jyaei(arg0) == 0) && (com_provoke_0020EFE0(arg0) == 0)) {
         cmd_gc16_ck(arg0);
     }
 }
@@ -525,7 +525,30 @@ s32 cmd_gc16_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", com_raising);
+s32 com_raising(PLW *arg0) {
+    s32 uninit_v0;
+    s8 *temp_s1;
+
+    temp_s1 = (void *) ((u8 *)arg0 + 0x2D8);
+    if (cmd_1632143p_check(arg0, temp_s1) == 1) {
+        if (arg0->unk_1D6 != 0) {
+            return 0;
+        }
+        if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
+            pl_super_set(arg0);
+            arg0->unk_200 = 3;
+            arg0->dir = (s8) arg0->opp_dir;
+            arg0->unk_1AF = 1;
+            combo_punch(arg0, temp_s1);
+            return 1;
+        }
+block_7:
+        /* Duplicate return node #8. Try simplifying control flow for better match */
+        goto end;
+    }
+end:
+    return 0;
+}
 
 s32 lk_sp_ck();
 s32 super3_ck(s32);
