@@ -560,19 +560,41 @@ s32 cmd_provoke_ck_0024C920(s32);
 s32 cmd_rage_ck(s32 arg0);
 s32 cmd_reppu_ck_0024C5F0(s32 arg0);
 s32 cmd_sinku_ck(s32);
-s32 cmd_sp_rage_ck();
+s32 cmd_sp_rage_ck(PLW *arg0);
 s32 cmd_sp_rave_ck(s32 arg0);
 s32 cmd_sp_rave_ck2(s32);
 s32 cmd_sp_shine_ck(s32 arg0);
 s32 cmd_tackle_ck(s32 arg0);
 void pl29_special_ck();
 void pl29_special_ck(s32 arg0) {
-    if ((cmd_sp_rage_ck() == 0) && (cmd_sp_shine_ck(arg0) == 0) && (cmd_sp_rave_ck(arg0) == 0) && (cmd_sp_rave_ck2(arg0) == 0) && (cmd_sinku_ck(arg0) == 0) && (cmd_tackle_ck(arg0) == 0) && (cmd_rage_ck(arg0) == 0) && (cmd_reppu_ck_0024C5F0(arg0) == 0) && (cmd_hard_ck(arg0) == 0) && (cmd_crack_ck(arg0) == 0) && (cmd_provoke_ck_0024C920(arg0) == 0)) {
+    if ((cmd_sp_rage_ck((PLW *) arg0) == 0) && (cmd_sp_shine_ck(arg0) == 0) && (cmd_sp_rave_ck(arg0) == 0) && (cmd_sp_rave_ck2(arg0) == 0) && (cmd_sinku_ck(arg0) == 0) && (cmd_tackle_ck(arg0) == 0) && (cmd_rage_ck(arg0) == 0) && (cmd_reppu_ck_0024C5F0(arg0) == 0) && (cmd_hard_ck(arg0) == 0) && (cmd_crack_ck(arg0) == 0) && (cmd_provoke_ck_0024C920(arg0) == 0)) {
         cmd_gc29_ck(arg0);
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", cmd_sp_rage_ck);
+s32 cmd_sp_rage_ck(PLW *arg0) {
+    s8 *temp_s1;
+
+    temp_s1 = (void *) ((u8 *)arg0 + 0x2F0);
+    if (cmd_236236p_check(arg0, temp_s1) == 1) {
+        if (arg0->unk_1D6 != 0) {
+            return 0;
+        }
+        if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
+            pl_super_set(arg0);
+            arg0->unk_200 = 6;
+            arg0->dir = (s8) arg0->opp_dir;
+            arg0->unk_1AF = 1;
+            combo_punch(arg0, temp_s1);
+            return 1;
+        }
+block_7:
+        /* Duplicate return node #8. Try simplifying control flow for better match */
+        goto end;
+    }
+end:
+    return 0;
+}
 
 M2C_UNK combo_kick(s32, s32);
 s32 cmd_sp_shine_ck(s32 arg0) {
