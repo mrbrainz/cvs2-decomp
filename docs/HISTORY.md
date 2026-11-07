@@ -15,6 +15,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-07 (Match: stage initializer sequences; Codex): matched st05/st05_10_pull_sub (572a5ad3) and st05/st05_01_pull_sub (1411461f). Game INCLUDE_ASM 2,226 -> 2,224; both queue entries integrated, full byte-identical builds and coverage checks passed. Scratch: try/scratch/stage_loop8_20261107. Uncommitted: unrelated port/recomp/init_thunks.cpp. Running: no matching worker observed. Next: survey related initializer candidates. Released: Docs.
+
 - 2026-11-07 (Match: stage parameter loop; Codex): matched st05/st05_01_pull_sub4 (4e8ed06b) using shared allocation-failure loop, float aggregate copies, and corrected f32 table strides. Game INCLUDE_ASM 2,227 -> 2,226; queue finished, TU rescore and full byte-identical build plus coverage passed (standalone draft scored diff=8). Related st05_01_pull_sub draft remains 29 TU diff lines, scratch try/scratch/stage_loop7_20261107. Uncommitted: unrelated port/recomp/probe.cpp. Running: Port Static recomp claimed (Claude). Released: Docs.
 
 - 2026-11-07 (Match: stage object sequence; Codex): matched st05/st05_03_pull_sub (08d8efb8) using float aggregate copies, byte table stride and full-width ordered loop counters. Game INCLUDE_ASM 2,228 -> 2,227; queue finished, full byte-identical build and coverage passed. Scratch: try/scratch/stage_loop6_20261107. Uncommitted: unrelated port/recomp/probe.cpp. Running: Port Static recomp claimed (Claude). Released: Docs.
