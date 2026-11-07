@@ -627,7 +627,32 @@ void ce_work_mov08(void *arg0) {
     ce_work_mov08_jmp__796[M2C_FIELD(arg0, s8 *, 4)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov08_00);
+struct batch_v3 { f32 x,y,z; };
+extern u8 dc09_pos_03[];
+void ce_work_mov08_00(void *arg0);
+void ce_work_mov08_00(void *arg0) {
+    f32 *temp_a1;
+    f32 *temp_a1_2;
+    s8 *b = (s8 *)arg0;
+
+    b[4] = (s8) (b[4] + 1);
+    if (b[0x23] == 0) {
+        *(s32 *)(b + 0x28) = 0x401;
+        temp_a1 = (f32 *)((u8 *)dc09_pos_03 + (color_edit_work.bytes[0x3] * 0xC));
+    *(struct batch_v3 *)(b + 0x30) = *(struct batch_v3 *)temp_a1;
+        *(s32 *)(b + 0x6C) = 0x3F800000;
+        *(s32 *)(b + 0x68) = 0x3F800000;
+        *(s32 *)(b + 0x64) = 0x3F800000;
+        b[0x21] = (s8) color_edit_work.bytes[0x3];
+        return;
+    }
+    *(s32 *)(b + 0x28) = 0x401;
+    temp_a1_2 = (f32 *)((struct batch_v3 *)&dc09_pos_03[0x54] + b[0x23]);
+    *(struct batch_v3 *)(b + 0x30) = *(struct batch_v3 *)temp_a1_2;
+    *(s32 *)(b + 0x6C) = 0x3F000000;
+    *(s32 *)(b + 0x68) = 0x3F000000;
+    *(s32 *)(b + 0x64) = 0x3F000000;
+}
 
 void ce_work_mov08_01(void *arg0) {
     ce_work_mov08_01_jmp__808[M2C_FIELD(arg0, s8 *, 0x23)]();

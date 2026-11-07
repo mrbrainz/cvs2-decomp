@@ -61,4 +61,27 @@ INCLUDE_ASM("asm/nonmatchings/op_1A97D0", op_sound_006);
 
 INCLUDE_ASM("asm/nonmatchings/op_1A97D0", op_sound_set00);
 
-INCLUDE_ASM("asm/nonmatchings/op_1A97D0", sound_window_set);
+struct batch_v3 { f32 x,y,z; };
+extern u8 model_work[];
+extern u8 op_p3_tbl[];
+void sound_window_set(void);
+void sound_window_set(void) {
+    void *temp_v0;
+    f32 *tbl;
+    f32 *tbl2;
+
+    temp_v0 = (void *) (Pull_work(0, 3, 1));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = op_sound_move;
+        M2C_FIELD(temp_v0, s32 *, 0x28) = 1;
+        M2C_FIELD(temp_v0, s8 *, 2) = 0;
+        M2C_FIELD(temp_v0, s32 *, 0x90) = 0x1F;
+        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) M2C_FIELD(temp_v0, s32 *, 0x90);
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+        M2C_FIELD(temp_v0, s8 *, 0x23) = 6;
+        tbl = (f32 *) op_p3_tbl;
+        *(struct batch_v3 *)((u8 *)temp_v0 + 0x30) = *(struct batch_v3 *)tbl;
+        tbl2 = (f32 *) (op_p3_tbl + 0xC);
+        *(struct batch_v3 *)((u8 *)temp_v0 + 0x7C) = *(struct batch_v3 *)tbl2;
+    }
+}
