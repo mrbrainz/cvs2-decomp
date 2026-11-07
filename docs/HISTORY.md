@@ -15,6 +15,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-07 (Match: darkness effect setup; Codex): matched darkness/darkness_eff_set (6a062633) using float aggregate copy, unsigned 0x8000 field, and allocation assignment in the condition. Game INCLUDE_ASM 2,242 -> 2,241; queue finished, full byte-identical build and coverage passed. esel_work_mov14_01 remains five TU diff lines after increment variants; scratch try/scratch/next_shapes_20261107. Uncommitted: none at handoff. Running: Port Static recomp claimed (Claude). Released: Docs.
+
 - 2026-11-07 (Match: menu vector copies; Codex): matched op_1A97D0/sound_window_set and ce/ce_work_mov08_00 (dc49c623; formatting 7b92bb5e) with contiguous float aggregate copies and a typed table-entry address. Game INCLUDE_ASM 2,244 -> 2,242; queue entries finished, full byte-identical build and coverage checks passed, including after formatting. esel_work_mov14_01 and darkness_eff_set remain five TU diff lines; scratch try/scratch/copy_followup_20261107. Uncommitted: none at handoff. Running: Port Static recomp claimed (Claude). Released: Matching / automatch, Docs.
 
 - 2026-11-07 (Match: selection position table; Codex): matched esel/esel_work_mov0d (3b73f470) by addressing a typed table entry before aggregate copy. Game INCLUDE_ASM 2,245 -> 2,244; queue finished, full byte-identical build and coverage passed. Additional aggregate drafts: pls2d_fr6_mov two TU diff lines (branch-likely), pshl2e_04_mov four (return delay-slot order), ce_work_mov08_01_00 five; scratch try/scratch/copy_followup_20261107. Uncommitted: unrelated port/recomp/init_thunks.cpp. Running: Port Static recomp claimed (Claude). Released: Docs.
