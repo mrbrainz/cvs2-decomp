@@ -116,7 +116,21 @@ void st02_05_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/st02", st02_06_move);
 
-INCLUDE_ASM("asm/nonmatchings/st02", st02_07_move);
+struct sample_vec3 { f32 x,y,z; };
+void st02_07_move(void *arg0);
+void st02_07_move(void *arg0) {
+    s16 temp_v1;
+    void *temp_a1;
+
+    temp_a1 = M2C_FIELD(arg0, void **, 0x18);
+    *(struct sample_vec3 *)((u8 *)arg0 + 0x48) = *(struct sample_vec3 *)((u8 *)temp_a1 + 0x48);
+    M2C_FIELD(arg0, f32 *, 0x104) = (f32) (0.02f * (f32) M2C_FIELD(arg0, s16 *, 0x1E));
+    temp_v1 = M2C_FIELD(arg0, s16 *, 0x1E) + 1;
+    M2C_FIELD(arg0, s16 *, 0x1E) = temp_v1;
+    if ((s16) temp_v1 >= 0x32) {
+        ((struct { s8 p[0x1e]; s16 v; } *)arg0)->v = 0;
+    }
+}
 
 extern u8 st02_08_timer[];
 void st02_08_move(PLW *wk);
