@@ -109,7 +109,6 @@ const Binding bindings[] = {
     {0x0013575C, flinit_resume},                  // sceGsSyncV return address
     {0x001452A0, thunk_flMeltTransTerminate},
     {0x001452E0, thunk_flMeltTransUpdate},
-    {0x001452F0, thunk_flMeltTrans},
     {0x002E0230, thunk_flCreateTextureFromBMP_2},
     {0x002E0390, thunk_flCreateTextureFromPIC_2},
 };
