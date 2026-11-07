@@ -203,10 +203,52 @@ s32 color_sub(f32 a, f32 b, void *arg0, s16 frames) {
     return var_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_01_pull_sub);
+void stage_wk_move();
+struct sub1_vec3 { f32 x,y,z; };
+struct sub1_obj { u8 pad[0x28]; s32 flags; u8 pad2[4]; struct sub1_vec3 pos; };
+extern u8 model_work[];
+extern u8 st05_01_model_tbl[];
+extern u8 st05_def_tbl[];
+void st05_01_pull_sub(s32 arg0);
+void st05_01_pull_sub(s32 arg0) {
+    extern void stage_wk_move(void);
+    s32 var_s0;
+    u8 *var_s1;
+    void *temp_v0;
+
+    var_s1 = (void *)st05_01_model_tbl;
+    var_s0 = 0;
+loop_1:
+    temp_v0 = (void *)(Pull_work(arg0, 7, 2));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = stage_wk_move;
+        M2C_FIELD(temp_v0, s32 *, 0x90) = (s32)M2C_FIELD(var_s1, s8 *, 0);
+        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16)M2C_FIELD(temp_v0, s32 *, 0x90);
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work;
+        M2C_FIELD(temp_v0, s8 *, 0x21) = (s8)M2C_FIELD(var_s1, s8 *, 1);
+        M2C_FIELD(temp_v0, s16 *, 0x1C) = 0;
+        M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
+        ((struct sub1_obj *)temp_v0)->flags = 0x11;
+        ((struct sub1_obj *)temp_v0)->pos = ((struct sub1_obj *)arg0)->pos;
+        if (var_s0 == 1) {
+            M2C_FIELD(temp_v0, s8 *, 0x20) = 5;
+            M2C_FIELD(temp_v0, s32 *, 0x28) = (s32)(M2C_FIELD(temp_v0, s32 *, 0x28) | 0xE);
+            *(struct sub1_vec3 *)((u8 *)temp_v0 + 0x7C) = *(struct sub1_vec3 *)st05_def_tbl;
+        } else {
+            M2C_FIELD(temp_v0, s8 *, 0x20) = 2;
+            M2C_FIELD(temp_v0, s32 *, 0x54) = 0;
+            M2C_FIELD(temp_v0, s32 *, 0x58) = 0;
+            M2C_FIELD(temp_v0, s32 *, 0x5C) = 0;
+        }
+        var_s0 += 1;
+        var_s1 += 2;
+        if (var_s0 < 0xA) {
+            goto loop_1;
+        }
+    }
+}
 
 struct stage_v3 { f32 x,y,z; };
-void stage_wk_move();
 extern u8 model_work[];
 M2C_UNK st05_01_pull_sub3(M2C_UNK, void *);
 extern u8 st05_01_pull_tbl2[];
