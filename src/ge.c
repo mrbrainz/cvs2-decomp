@@ -626,7 +626,32 @@ void ge_model_017_sub(void *arg0) {
     M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", ge_model_018);
+extern M2C_UNK ge_018_ge;
+void ge_model_018(PLW *arg0);
+void ge_model_018(PLW *arg0) {
+    s8 temp_a1;
+
+    temp_a1 = arg0->unk_004;
+    switch (temp_a1) {                              /* irregular */
+    case 0x0:
+        arg0->unk_004 = (s8) (temp_a1 + 1);
+        arg0->unk_002 = 1;
+        /* fallthrough */
+    case 0x1:
+        if (edit_dead_check((s32) arg0) == 0) {
+            if (ge_no >= ((s8 *) &ge_018_ge)[(u8) arg0->unk_08F]) {
+                *(struct ge_vec4 *)((u8 *)arg0 + 0x60) = op_argb_tbl[7];
+                break;
+            }
+            *(struct ge_vec4 *)((u8 *)arg0 + 0x60) = op_argb_tbl[5];
+            break;
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", ge_model_019);
 
