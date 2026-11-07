@@ -173,9 +173,30 @@ void bat_700(PLW *wk) {
     bat_700_jp__208[wk->unk_004]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/bat", bat_700_init);
-
 void bat_700_move(PLW *wk);
+struct copy3 { f32 x,y,z; };
+extern u8 bat_70_data[];
+void bat_700_init(PLW *arg0);
+void bat_700_init(PLW *arg0) {
+    PLW *temp_a3;
+    s16 *temp_v0;
+
+    temp_a3 = arg0->owner;
+    temp_v0 = (s16 *)((u8 *)arg0 + 0xC0);
+    arg0->unk_004 += 1;
+    arg0->unk_002 = 1;
+    arg0->dir = temp_a3->dir;
+    *(struct copy3 *)((u8 *)arg0 + 0x3C) = *(struct copy3 *)((u8 *)temp_a3 + 0x3C);
+    M2C_FIELD(arg0, s16 *, 0xC2) = *(s16 *)(bat_70_data + (arg0->unk_020 * 6));
+    if (arg0->dir == 0) {
+        temp_v0[1] = -temp_v0[1];
+    }
+    temp_v0[2] = *((s16 *)&bat_70_data[2] + (arg0->unk_020 * 3));
+    M2C_FIELD(temp_v0, s8 *, 0x30) = *((s8 *)&bat_70_data[4] + (arg0->unk_020 * 6));
+    ef_char_set(arg0, M2C_FIELD(temp_v0, u8 **, 0x1C), 1);
+    bat_700_move(arg0);
+}
+
 void bat_700_move(PLW *wk) {
     PLW *temp_s1;
     s16 *p;
