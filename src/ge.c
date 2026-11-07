@@ -324,7 +324,49 @@ void ge_model_000(s32 a0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", ge_model_001);
+void ge_model_001(PLW *arg0);
+void ge_model_001(PLW *arg0) {
+    struct ge_vec4 { f32 x,y,z,w; };
+    extern struct ge_vec4 op_argb_tbl[];
+    s8 temp_a0, temp_a1;
+    temp_a1 = arg0->unk_004;
+    switch (temp_a1) {
+    case 0:
+        arg0->unk_004 = temp_a1 + 1;
+        arg0->unk_002 = 1;
+        arg0->unk_020 = Sys->unk_000[5];
+        temp_a0 = arg0->unk_022;
+        if (temp_a0 == Sys->unk_000[5]) {
+            *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[7];
+        } else {
+            *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[5];
+        }
+    case 1:
+        if (op_dead_check((s32)arg0) == 0 && arg0->unk_020 != Sys->unk_000[5]) {
+            arg0->unk_004++;
+            arg0->timer = 6;
+            arg0->unk_020 = Sys->unk_000[5];
+        }
+        break;
+    case 2:
+        if (op_dead_check((s32)arg0) == 0) {
+            arg0->timer--;
+            if (arg0->timer <= 0) {
+                arg0->unk_004 = 1;
+                temp_a0 = arg0->unk_022;
+                if (temp_a0 == Sys->unk_000[5]) {
+                    *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[7];
+                } else {
+                    *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[5];
+                }
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", ge_model_002);
 
