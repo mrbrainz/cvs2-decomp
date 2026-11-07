@@ -28,7 +28,34 @@ void st04_00_move(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st04", st04_01_pull_sub);
+void stage_wk_move();
+struct stage_v3 { f32 x,y,z; };
+extern u8 model_work[];
+extern u8 st04_s026_ang[];
+extern u8 st04_s026_pos[];
+void st04_01_pull_sub(s32 arg0, s32 arg1);
+void st04_01_pull_sub(s32 arg0, s32 arg1) {
+    extern void stage_wk_move(void);
+    void *temp_v0;
+    void *temp_v1;
+
+    temp_v0 = (void *) (Pull_work(arg0, 7, 2));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = stage_wk_move;
+        M2C_FIELD(temp_v0, s8 *, 0x23) = (s8) (arg1 + 0x1A);
+        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) M2C_FIELD(temp_v0, s8 *, 0x23);
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = 5;
+        temp_v1 = st04_s026_pos + (arg1 * 0xC);
+        *(struct stage_v3 *)((u8 *)temp_v0 + 0x54) = *(struct stage_v3 *)temp_v1;
+        *(struct stage_v3 *)((u8 *)temp_v0 + 0x30) = *(struct stage_v3 *)((u8 *)temp_v0 + 0x54);
+        *(struct stage_v3 *)((u8 *)temp_v0 + 0x70) = *(struct stage_v3 *)st04_s026_ang;
+        *(struct stage_v3 *)((u8 *)temp_v0 + 0x7C) = *(struct stage_v3 *)((u8 *)temp_v0 + 0x70);
+        M2C_FIELD(temp_v0, s32 *, 0x28) = 0x3007;
+        M2C_FIELD(temp_v0, s32 *, 0xBC) = (s32) (arg0 + 0xC0);
+        M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/st04", st04_01_move);
 
@@ -69,7 +96,6 @@ void st04_07_move(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x28) = 0x2000;
 }
 
-void stage_wk_move();
 extern u8 model_work[];
 extern s32 bus_wp;
 void st04_08_pull_sub2(s32 arg0);
