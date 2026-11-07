@@ -516,12 +516,67 @@ INCLUDE_ASM("asm/nonmatchings/ge", ge_model_014);
 
 INCLUDE_ASM("asm/nonmatchings/ge", ge_model_015);
 
-INCLUDE_ASM("asm/nonmatchings/ge", ge_model_016);
+void ge_model_017_sub(void *arg0);
+void ge_model_016(PLW *arg0);
+void ge_model_016(PLW *arg0) {
+    s32 uninit_v0;
+    s8 var_a1;
+
+    var_a1 = arg0->unk_004;
+    switch (var_a1) {                               /* irregular */
+    case 0x0:
+        arg0->unk_004 = (s8) (var_a1 + 1);
+        arg0->unk_002 = 0;
+        arg0->unk_020 = (s8) ge_no;
+        if (arg0->unk_022 == ge_no) {
+            arg0->unk_002 = 1;
+        } else {
+            arg0->unk_002 = 0;
+        }
+        arg0->timer2 = 0;
+        /* fallthrough */
+    case 0x1:
+        if (edit_dead_check((s32) arg0) == 0) {
+            if (arg0->unk_020 != ge_no) {
+                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                arg0->timer = 6;
+                arg0->unk_020 = (s8) ge_no;
+            }
+            if (arg0->unk_023 == 0x11) {
+                ge_model_017_sub(arg0);
+                break;
+            }
+        } else {
+            break;
+        }
+        break;
+    case 0x2:
+        if (edit_dead_check((s32) arg0) == 0) {
+            arg0->timer = (s16) (arg0->timer - 1);
+            if (arg0->timer <= 0) {
+                var_a1 = 1;
+                arg0->unk_004 = 1;
+                if (arg0->unk_022 == ge_no) {
+                    arg0->unk_002 = 1;
+                } else {
+                    arg0->unk_002 = 0;
+                }
+            }
+            if (arg0->unk_023 == 0x11) {
+                ge_model_017_sub(arg0);
+                break;
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 extern u8 model_work[];
 s64 stg_mdlmove_calc(M2C_UNK *, M2C_UNK, s16, M2C_UNK);
 extern u8 ge_017_chr[];
-void ge_model_017_sub(void *arg0);
 void ge_model_017_sub(void *arg0) {
     struct { s8 p[0x1e]; s16 v; } *fa_arg0_1E;
     struct { s8 p[0x88]; s16 v; } *fa_arg0_88;
