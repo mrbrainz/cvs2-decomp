@@ -999,7 +999,31 @@ block_6:
     next_read(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read4);
+s32 em_special_ck();
+void em_read4(PLW *arg0);
+void em_read4(PLW *arg0) {
+    s32 uninit_v0;
+    arg0->unk_49A = a0_read(2);
+    a0_work_calc(2);
+    em_atck_read(arg0, (u16) arg0->unk_49A);
+    if (em_special_ck(arg0) == 0) {
+        next_read(arg0);
+        return;
+    }
+    if (M2C_FIELD(arg0, u8 *, 0x1A6) == 1) {
+        M2C_FIELD(arg0, s8 *, 0x1A5) = 1;
+    }
+    arg0->unk_492 = 4;
+    arg0->unk_493 = 0;
+    arg0->unk_004 = 1;
+    arg0->unk_005 = 0;
+    arg0->unk_006 = 7;
+    M2C_FIELD(arg0, s8 *, 7) = 0;
+    arg0->unk_1AF = 1;
+    M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+    arg0->unk_153 = 0;
+    arg0->unk_1B7 = 0;
+}
 
 extern void (*em_read5_tbl__680[2])();
 void em_read5(void *arg0);
@@ -1015,7 +1039,30 @@ void em_read5(void *arg0) {
     em_read5_tbl__680[(temp_s0 & 0xFFFF)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read50);
+void em_read50(PLW *arg0);
+void em_read50(PLW *arg0) {
+    s32 uninit_v0;
+    arg0->unk_49A = a0_read(2);
+    a0_work_calc(2);
+    em_atck_read(arg0, (u16) arg0->unk_49A);
+    if (em_special_ck(arg0) == 0) {
+        next_read(arg0);
+        return;
+    }
+    if (M2C_FIELD(arg0, u8 *, 0x1A6) == 1) {
+        M2C_FIELD(arg0, s8 *, 0x1A5) = 1;
+    }
+    arg0->unk_492 = 5;
+    arg0->unk_493 = 0;
+    arg0->unk_004 = 1;
+    arg0->unk_005 = 0;
+    arg0->unk_006 = 8;
+    M2C_FIELD(arg0, s8 *, 7) = 0;
+    arg0->unk_1AF = 1;
+    M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+    arg0->unk_153 = 0;
+    arg0->unk_1B7 = 0;
+}
 
 s32 oricom_ok_ck(void *);
 void em_read51();
@@ -2961,7 +3008,6 @@ s32 em_catch_ck2(void *arg0) {
 INCLUDE_ASM("asm/nonmatchings/em_184520", em_catch_ck);
 
 extern s32 (*em_sp_ck_jmp[])();
-s32 em_special_ck();
 s32 em_special_ck(PLW *wk) {
     return em_sp_ck_jmp[wk->unk_001]();
 }
