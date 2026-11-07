@@ -121,7 +121,47 @@ void pl06_nml_p00(void *arg0, s32 arg1) {
     pl_atck_nml((s32) arg0, var_a1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_nml_k00);
+void pl06_nml_k00(void *arg0, M2C_UNK arg1);
+void pl06_nml_k00(void *arg0, M2C_UNK arg1) {
+    M2C_UNK var_a1;
+    u8 var_s0;
+    u8 temp_v1;
+
+    var_a1 = arg1;
+    M2C_FIELD(arg0, s8 *, 7) = (s8) (M2C_FIELD(arg0, s8 *, 7) + 1);
+    temp_v1 = M2C_FIELD(arg0, u8 *, 0x142);
+    var_s0 = 0;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x30) {
+            var_a1 = 6;
+        } else {
+            var_a1 = 7;
+        }
+        break;
+    case 1:
+        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x30) {
+            var_a1 = 8;
+        } else {
+            var_a1 = 9;
+        }
+        break;
+    case 2:
+        if (M2C_FIELD(arg0, u16 *, 0x206) & 4) {
+            var_a1 = 0x1E;
+            var_s0 = 1;
+        } else {
+            if (M2C_FIELD(arg0, s16 *, 0x202) < 0x34) {
+                var_a1 = 0xA;
+            } else {
+                var_a1 = 0xB;
+            }
+        }
+        break;
+    }
+    pl_atck_nml(arg0, var_a1);
+    M2C_FIELD(arg0, s8 *, 0x198) = var_s0;
+}
 
 void pl06_sit_p00();
 void pl06_sit_p00(PLW *wk) {
