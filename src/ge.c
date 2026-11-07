@@ -420,9 +420,25 @@ INCLUDE_ASM("asm/nonmatchings/ge", ge_model_010);
 
 INCLUDE_ASM("asm/nonmatchings/ge", ge_model_011);
 
-INCLUDE_ASM("asm/nonmatchings/ge", ge_model_012_sub);
+struct ge_vec4 { f32 x,y,z,w; };
+extern struct ge_vec4 op_argb_tbl[];
+void op_item_flash_sub(PLW *);
+void ge_model_012_sub(PLW *arg0);
+void ge_model_012_sub(PLW *arg0) {
+    if (arg0->unk_022 == ge_no) {
+        if (arg0->unk_020 == ge_sys0_buff[mc_id][ge_no]) {
+            op_item_flash_sub(arg0);
+            return;
+        }
+        *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[7];
+    } else if (arg0->unk_020 == ge_sys0_buff[mc_id][arg0->unk_022]) {
+        *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[8];
+    } else {
+        *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[5];
+    }
+}
 
-M2C_UNK ge_model_012_sub(void *);
+void ge_model_012_sub(PLW *arg0);
 void ge_model_012(PLW *arg0);
 void ge_model_012(PLW *arg0) {
     s32 uninit_v0;
@@ -466,9 +482,22 @@ void ge_model_012(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", ge_model_013_sub);
+void ge_model_013_sub(PLW *arg0);
+void ge_model_013_sub(PLW *arg0) {
+    if (arg0->unk_022 == ge_no) {
+        if (arg0->unk_020 == ge_sys1_buff[mc_id][ge_no]) {
+            op_item_flash_sub(arg0);
+            return;
+        }
+        *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[7];
+    } else if (arg0->unk_020 == ge_sys1_buff[mc_id][arg0->unk_022]) {
+        *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[8];
+    } else {
+        *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[5];
+    }
+}
 
-M2C_UNK ge_model_013_sub(void *);
+void ge_model_013_sub(PLW *arg0);
 void ge_model_013(PLW *arg0);
 void ge_model_013(PLW *arg0) {
     s32 uninit_v0;
