@@ -236,7 +236,54 @@ INCLUDE_ASM("asm/nonmatchings/st05", st05_01_pull_sub4);
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_01_pull_sub5);
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_01_pull_sub6);
+struct stage_loop_v4 { f32 x,y,z,w; };
+extern u8 st05_01_tbl6[];
+extern u8 st05_argb_tbl[];
+void st05_01_pull_sub6(s32 arg0);
+void st05_01_pull_sub6(s32 arg0) {
+    struct { s8 p[0x18]; s32 v; } *fa_temp_v0_18;
+    struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
+    struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
+    struct { s8 p[0x28]; s32 v; } *fa_temp_v0_28;
+    struct { s8 p[0x50]; f32 v; } *fa_temp_v0_50;
+    struct { s8 p[0x88]; s16 v; } *fa_temp_v0_88;
+    struct { s8 p[0x90]; s32 v; } *fa_temp_v0_90;
+    u32 var_s0;
+    u8 *var_s1;
+    void *temp_v0;
+
+    var_s1 = (void *)st05_01_tbl6;
+    var_s0 = 0;
+    goto check;
+loop:
+    temp_v0 = (void *) (Pull_work(arg0, 7, 2));
+    fa_temp_v0_90 = (void *)temp_v0;
+    fa_temp_v0_88 = (void *)temp_v0;
+    fa_temp_v0_50 = (void *)temp_v0;
+    fa_temp_v0_28 = (void *)temp_v0;
+    fa_temp_v0_20 = (void *)temp_v0;
+    fa_temp_v0_1C = (void *)temp_v0;
+    fa_temp_v0_18 = (void *)temp_v0;
+    if (temp_v0 == 0) return;
+    {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = stage_wk_move;
+        fa_temp_v0_90->v = (s32) (var_s0 + 0x31);
+        fa_temp_v0_88->v = (s16) fa_temp_v0_90->v;
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work;
+        fa_temp_v0_1C->v = 0;
+        fa_temp_v0_28->v = 0x401;
+        fa_temp_v0_20->v = 8;
+        var_s0 += 1;
+        *(struct stage_v3 *)((u8 *)temp_v0 + 0x30) = *(struct stage_v3 *)(var_s1 + 0);
+        *(struct stage_v3 *)((u8 *)temp_v0 + 0x54) = *(struct stage_v3 *)(var_s1 + 0xC);
+        fa_temp_v0_50->v = (f32) M2C_FIELD(var_s1, f32 *, 0x18);
+        fa_temp_v0_18->v = arg0;
+        var_s1 += 0x1C;
+        *(struct stage_loop_v4 *)((u8 *)temp_v0 + 0x60) = *(struct stage_loop_v4 *)st05_argb_tbl;
+    }
+check:
+    if (var_s0 < 3U) goto loop;
+}
 
 struct stage_v4 { f32 x,y,z,w; };
 extern u8 st05_argb_tbl[];
