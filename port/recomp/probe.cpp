@@ -108,7 +108,33 @@ void render_on_flip(uint64_t n, PS2Runtime *rt) {
         }
         port_gfx_present_frame(reinterpret_cast<const uint32_t *>(pixels.data()), int(w), int(h));  // P42: own size, 4:3
         bool should_save = false;
-        if (png_target_flip > 0) {
+        // P44: scene gate. CVS2_PROBE_SCENE=<settle flips> saves the PNG (and the RAM/VU1 dump when
+        // CVS2_PROBE_RAMDUMP=<prefix> is set) once the stage layer (Work_chain_top 0x485370 layer 7,
+        // next ptr +0xC, handler +0x10 == 0x2D5A00) holds >= 50 nodes for that many consecutive flips.
+        // Flip numbers differ between replay runs, guest state does not.
+        static const char *scene_env = std::getenv("CVS2_PROBE_SCENE");
+        if (scene_env && !png_saved) {
+            static uint64_t settle = std::strtoull(scene_env, nullptr, 0), run = 0;
+            const uint8_t *r = rt->memory().getRDRAM();
+            auto rd = [&](uint32_t a) { uint32_t v = 0; if (a < 0x1FFFFF0u) std::memcpy(&v, r + a, 4); return v; };
+            uint32_t node = rd(0x485370 + 4 * 7); int cnt = 0; bool handler_ok = true;
+            for (; node && node < 0x2000000u && cnt < 300; node = rd(node + 0xC), ++cnt)
+                if (rd(node + 0x10) != 0x2D5A00u) handler_ok = false;
+            { static int last[16] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}; bool chg = false; int c2[16];
+              for (int l = 0; l < 16; ++l) { int c = 0; for (uint32_t nd = rd(0x485370 + 4 * l); nd && nd < 0x2000000u && c < 300; nd = rd(nd + 0xC)) ++c; c2[l] = c; if (c != last[l]) chg = true; }
+              if (chg) { std::cout << "[probe] layers flip=" << n << ":"; for (int l = 0; l < 16; ++l) { std::cout << ' ' << c2[l]; last[l] = c2[l]; } std::cout << std::endl; } }
+            if (cnt >= 50 && handler_ok) ++run; else run = 0;
+            if (run > settle) {
+                should_save = true;
+                std::cout << "[probe] scene gate hit at flip " << n << " (layer7 nodes " << cnt << ")" << std::endl;
+                if (const char *pre = std::getenv("CVS2_PROBE_RAMDUMP")) {
+                    std::string base(pre);
+                    if (FILE *f = std::fopen((base + ".ram").c_str(), "wb")) { std::fwrite(r, 1, 32u << 20, f); std::fclose(f); }
+                    if (FILE *f = std::fopen((base + ".vu1code").c_str(), "wb")) { std::fwrite(rt->memory().getVU1Code(), 1, 16384, f); std::fclose(f); }
+                    if (FILE *f = std::fopen((base + ".vu1data").c_str(), "wb")) { std::fwrite(rt->memory().getVU1Data(), 1, 16384, f); std::fclose(f); }
+                }
+            }
+        } else if (png_target_flip > 0) {
             if (n >= png_target_flip && !png_saved) should_save = true;
         } else {
             // Auto-detect title screen: non-black frame after flip 150
