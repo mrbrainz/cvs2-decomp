@@ -956,7 +956,43 @@ void pl29_sp21(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp22);
+void pl29_sp22(PLW *arg0);
+void pl29_sp22(PLW *arg0) {
+    u8 *temp_s0 = (u8 *)arg0 + 0x3C0;
+    u8 temp_v1;
+    u8 temp_v0;
+
+    pl_char_move(arg0);
+    pl_jump_sub(arg0);
+    if (arg0->unk_153 != 0) {
+        if (arg0->unk_142 == 2) {
+            arg0->step = 5;
+            arg0->acc_x = (arg0->dir != 0) ? -0x10000 : 0x10000;
+            pl_char_set(arg0, 2, 0x15);
+            return;
+        }
+    }
+
+    if (land_pos_ck((s32)arg0) == 1) {
+        arg0->step++;
+        arg0->unk_157 = 0;
+        land_pos_set(arg0);
+        arg0->unk_1AF = 0;
+        arg0->acc_x = (arg0->dir != 0) ? -0x18000 : 0x18000;
+        pl_char_set(arg0, 2, arg0->unk_142 + 0x12);
+        return;
+    }
+
+    temp_v1 = --temp_s0[0xC];
+    if ((u8)temp_v1 == 0) {
+        temp_s0[0xC] = 1;
+        temp_v0 = temp_s0[0xD];
+        if (temp_v0 != 0) {
+            temp_s0[0xD] = temp_v0 - 1;
+        }
+        pls29_set(arg0, 6, temp_s0[0xD]);
+    }
+}
 
 void pl29_sp23(PLW *arg0);
 void pl29_sp23(PLW *arg0) {
