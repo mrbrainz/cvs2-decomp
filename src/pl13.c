@@ -372,7 +372,29 @@ void pl13_jatck_set(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl13", em13_special_ck);
+s32 em13_special_ck(PLW *wk);
+s32 em13_special_ck(PLW *wk) {
+    u16 state = wk->unk_200;
+    switch (state) {
+    case 0:
+        if (wk->unk_1D6 != 0) goto zero;
+        return em_super_ck();
+    case 7:
+        return em_super_ck();
+    case 8:
+        return em_super3_ck();
+    case 1:
+        if (wk->unk_1D6 != 0) goto zero;
+        return 1;
+    case 6:
+        wk->unk_1AF = 0;
+    case 2: case 3: case 4: case 5: case 9:
+        return 1;
+    default:
+    zero:
+        return 0;
+    }
+}
 
 s32 cmd_gc13_ck();
 s32 com_hien_ck(s32 arg0);
