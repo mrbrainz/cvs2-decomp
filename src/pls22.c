@@ -104,7 +104,7 @@ void type00_int_00285F30(void *arg0) {
     temp_s0 = M2C_FIELD(arg0, s32 *, 0x18);
     temp_s1 = M2C_FIELD(arg0, void **, 0x14);
     M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-    pls22_init_comn((s32) arg0, temp_s0);
+    pls22_init_comn(arg0, (void *)temp_s0);
     pls22_char_set(arg0, 6);
     M2C_FIELD(arg0, s8 *, 0xA4) = (s8) M2C_FIELD(temp_s0, s8 *, 0xA4);
     { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)arg0 + 0x3C) = *(struct vec3 *)((char *)temp_s1 + 0x3C); }
@@ -154,7 +154,7 @@ void type01_int_002860B0(void *arg0) {
     temp_s0 = M2C_FIELD(arg0, s32 *, 0x18);
     temp_s1 = M2C_FIELD(arg0, void **, 0x14);
     M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-    pls22_init_comn((s32) arg0, temp_s0);
+    pls22_init_comn(arg0, (void *)temp_s0);
     pls22_char_set(arg0, 7);
     temp_a1 = M2C_FIELD(temp_s0, s8 *, 0xA4);
     M2C_FIELD(arg0, s8 *, 0xA4) = temp_a1;
@@ -441,7 +441,7 @@ void pls22_int2(void *arg0) {
 
     temp_s1 = M2C_FIELD(arg0, s32 *, 0x18);
     M2C_FIELD(arg0, s8 *, 4) = (s8) (M2C_FIELD(arg0, s8 *, 4) + 1);
-    pls22_init_comn((s32) arg0, temp_s1);
+    pls22_init_comn(arg0, (void *)temp_s1);
     pls22_char_set(arg0, 2);
     M2C_FIELD(arg0, s8 *, 0xA4) = (s8) (M2C_FIELD(temp_s1, s8 *, 0xA4) ^ 1);
     { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)arg0 + 0x3C) = *(struct vec3 *)((char *)temp_s1 + 0x3C); }
