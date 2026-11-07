@@ -408,7 +408,72 @@ void ge_model_002(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", ge_model_003);
+extern u8 ge_model_003_y[];
+void ge_model_003(PLW *arg0);
+void ge_model_003(PLW *arg0) {
+    s32 uninit_v0;
+    s8 temp_a1;
+    f32 num;
+
+    temp_a1 = arg0->unk_004;
+    switch (temp_a1) {                              /* irregular */
+    case 0x0:
+        arg0->unk_004 = (s8) (temp_a1 + 1);
+        arg0->unk_002 = 1;
+        M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 6);
+        M2C_FIELD(arg0, f32 *, 0x7C) = 360.0f;
+        M2C_FIELD(arg0, f32 *, 0x80) = 360.0f;
+        arg0->timer = 0xA;
+        num = M2C_FIELD(arg0, f32 *, 0x7C);
+        arg0->unk_070 = num / (f32)arg0->timer;
+        num = M2C_FIELD(arg0, f32 *, 0x80);
+        arg0->unk_074 = num / (f32)arg0->timer;
+        arg0->unk_030 = 50.0f;
+        arg0->unk_034 = 30.0f;
+        arg0->unk_038 = 150.0f;
+        M2C_FIELD(arg0, f32 *, 0x54) = -70.0f;
+        M2C_FIELD(arg0, f32 *, 0x58) = *(f32 *)((u8 *)ge_model_003_y + (Sys->unk_000[5] * 4));
+        M2C_FIELD(arg0, f32 *, 0x5C) = -100.0f;
+        M2C_FIELD(arg0, f32 *, 0x54) = (f32) ((M2C_FIELD(arg0, f32 *, 0x54) - arg0->unk_030) / (f32) arg0->timer);
+        M2C_FIELD(arg0, f32 *, 0x58) = (f32) ((M2C_FIELD(arg0, f32 *, 0x58) - arg0->unk_034) / (f32) arg0->timer);
+        M2C_FIELD(arg0, f32 *, 0x5C) = (f32) ((M2C_FIELD(arg0, f32 *, 0x5C) - arg0->unk_038) / (f32) arg0->timer);
+        /* fallthrough */
+    case 0x1:
+        if (op_dead_check((s32) arg0) == 0) {
+            arg0->timer = (s16) (arg0->timer - 1);
+            if (arg0->timer < 0) {
+                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                M2C_FIELD(arg0, f32 *, 0x80) = 0.0f;
+                M2C_FIELD(arg0, f32 *, 0x7C) = 0.0f;
+                arg0->timer2 = 0;
+                arg0->unk_038 = -100.0f;
+                break;
+            }
+            M2C_FIELD(arg0, f32 *, 0x7C) = (f32) (M2C_FIELD(arg0, f32 *, 0x7C) - arg0->unk_070);
+            M2C_FIELD(arg0, f32 *, 0x80) = (f32) (M2C_FIELD(arg0, f32 *, 0x80) - arg0->unk_074);
+            arg0->unk_030 = (f32) (arg0->unk_030 + M2C_FIELD(arg0, f32 *, 0x54));
+            arg0->unk_034 = (f32) (arg0->unk_034 + M2C_FIELD(arg0, f32 *, 0x58));
+            arg0->unk_038 = (f32) (arg0->unk_038 + M2C_FIELD(arg0, f32 *, 0x5C));
+            break;
+        }
+        break;
+    case 0x2:
+        if (op_dead_check((s32) arg0) == 0) {
+            arg0->timer2 = (s16) (arg0->timer2 + 4);
+            if ((s16)(arg0->timer2 + 0) > 0x168) {
+                arg0->timer2 = 0;
+            }
+            M2C_FIELD(arg0, f32 *, 0x7C) = (f32) (arg0->timer2 * 2);
+            M2C_FIELD(arg0, f32 *, 0x80) = (f32) arg0->timer2;
+            arg0->unk_034 = *(f32 *)((u8 *)ge_model_003_y + (Sys->unk_000[5] * 4));
+            break;
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 static s32 ex_sel_dead_check(s32 arg0);
 static s32 ex_sel_dead_check(s32 arg0) {
@@ -503,7 +568,72 @@ void ge_model_005(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", ge_model_006);
+extern f32 ge_model_006_y[2];
+void ge_model_006(PLW *arg0);
+void ge_model_006(PLW *arg0) {
+    s32 uninit_v0;
+    s8 temp_a1;
+    f32 num;
+
+    temp_a1 = arg0->unk_004;
+    switch (temp_a1) {                              /* irregular */
+    case 0x0:
+        arg0->unk_004 = (s8) (temp_a1 + 1);
+        arg0->unk_002 = 1;
+        M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 6);
+        M2C_FIELD(arg0, f32 *, 0x7C) = 360.0f;
+        M2C_FIELD(arg0, f32 *, 0x80) = 360.0f;
+        arg0->timer = 0xA;
+        num = M2C_FIELD(arg0, f32 *, 0x7C);
+        arg0->unk_070 = num / (f32)arg0->timer;
+        num = M2C_FIELD(arg0, f32 *, 0x80);
+        arg0->unk_074 = num / (f32)arg0->timer;
+        arg0->unk_030 = 50.0f;
+        arg0->unk_034 = 30.0f;
+        arg0->unk_038 = 150.0f;
+        M2C_FIELD(arg0, f32 *, 0x54) = -6.5f;
+        M2C_FIELD(arg0, f32 *, 0x58) = ge_model_006_y[mc_id];
+        M2C_FIELD(arg0, f32 *, 0x5C) = -13.0f;
+        M2C_FIELD(arg0, f32 *, 0x54) = (f32) ((M2C_FIELD(arg0, f32 *, 0x54) - arg0->unk_030) / (f32) arg0->timer);
+        M2C_FIELD(arg0, f32 *, 0x58) = (f32) ((M2C_FIELD(arg0, f32 *, 0x58) - arg0->unk_034) / (f32) arg0->timer);
+        M2C_FIELD(arg0, f32 *, 0x5C) = (f32) ((M2C_FIELD(arg0, f32 *, 0x5C) - arg0->unk_038) / (f32) arg0->timer);
+        /* fallthrough */
+    case 0x1:
+        if (ex_sel_dead_check((s32) arg0) == 0) {
+            arg0->timer = (s16) (arg0->timer - 1);
+            if (arg0->timer < 0) {
+                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                M2C_FIELD(arg0, f32 *, 0x80) = 0.0f;
+                M2C_FIELD(arg0, f32 *, 0x7C) = 0.0f;
+                arg0->timer2 = 0;
+                arg0->unk_038 = -13.0f;
+                break;
+            }
+            M2C_FIELD(arg0, f32 *, 0x7C) = (f32) (M2C_FIELD(arg0, f32 *, 0x7C) - arg0->unk_070);
+            M2C_FIELD(arg0, f32 *, 0x80) = (f32) (M2C_FIELD(arg0, f32 *, 0x80) - arg0->unk_074);
+            arg0->unk_030 = (f32) (arg0->unk_030 + M2C_FIELD(arg0, f32 *, 0x54));
+            arg0->unk_034 = (f32) (arg0->unk_034 + M2C_FIELD(arg0, f32 *, 0x58));
+            arg0->unk_038 = (f32) (arg0->unk_038 + M2C_FIELD(arg0, f32 *, 0x5C));
+            break;
+        }
+        break;
+    case 0x2:
+        if (ex_sel_dead_check((s32) arg0) == 0) {
+            arg0->timer2 = (s16) (arg0->timer2 + 4);
+            if ((s16)(arg0->timer2 + 0) > 0x168) {
+                arg0->timer2 = 0;
+            }
+            M2C_FIELD(arg0, f32 *, 0x7C) = (f32) (arg0->timer2 * 2);
+            M2C_FIELD(arg0, f32 *, 0x80) = (f32) arg0->timer2;
+            arg0->unk_034 = ge_model_006_y[mc_id];
+            break;
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 void ge_model_007();
 void ge_model_007(s32 a0) {
