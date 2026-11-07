@@ -3,6 +3,7 @@
 #include "m2c.h"
 void action_set();
 #include "m2c.h"
+void efct_set_001AEBA0(PLW *wk);
 void mv0a_01(void *arg0, M2C_UNK arg1);
 s32 pet1e_hit_stop_ck(void *arg0);
 typedef struct { f32 x, y, z; } V3f;
@@ -29,10 +30,31 @@ void pet1e_set(PLW *wk) {
     efct_set_001AEBA0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", efct_set_001AEBA0);
+void pet1e_move(PLW *wk);
+struct effect_vec3 { f32 x,y,z; };
+struct effect_vec4 { f32 x,y,z,w; };
+void efct_set_001AEBA0(PLW *wk) {
+    extern void pet1e_move(PLW *);
+    PLW *temp_v0;
+
+    temp_v0 = (void *) (Pull_work(0, 0, 0));
+    if (temp_v0 != 0) {
+        temp_v0->move = pet1e_move;
+        temp_v0->owner = wk;
+        wk->link = temp_v0;
+        temp_v0->unk_001 = wk->unk_001;
+        temp_v0->unk_000 = -1;
+        temp_v0->unk_08C = wk->unk_548;
+        temp_v0->unk_08E = 0;
+        temp_v0->unk_024 = wk->unk_024;
+        temp_v0->unk_08B = wk->unk_08B + 1;
+        temp_v0->disp_flags = wk->disp_flags;
+        *(struct effect_vec4 *)((u8 *)temp_v0 + 0x60) = *(struct effect_vec4 *)((u8 *)wk + 0x60);
+        *(struct effect_vec3 *)((u8 *)temp_v0 + 0x48) = *(struct effect_vec3 *)((u8 *)wk + 0x48);
+    }
+}
 
 extern void (*pet1e_jmp_tbl__48[])();
-void pet1e_move(PLW *wk);
 void pet1e_move(PLW *wk) {
     PLW *temp_a1;
     PLW *temp_a2;
