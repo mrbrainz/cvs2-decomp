@@ -50,7 +50,36 @@ void exp11_set(PLW *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls11", yami_kasu11_set);
+extern void (*pls11_jmp_tbl__86[])();
+extern void (*pls11_fr_1_jmp_tbl__99[])();
+extern void (*pls11_fr_2_jmp_tbl__110[])();
+extern void (*pls11_fr_3_jmp_tbl__121[])();
+extern void (*yami_kasu11_jmp_tbl__132[])();
+void yami_kasu11_move(PLW *wk);
+extern void (*pls11_jmp_tbl__141[])(PLW *);
+struct sample_vec3 { f32 x,y,z; };
+s32 yami_kasu11_set(void *arg0);
+s32 yami_kasu11_set(void *arg0) {
+    extern void yami_kasu11_move();
+    void *temp_s0;
+    void *temp_v0;
+
+    temp_s0 = M2C_FIELD(arg0, void **, 0x18);
+    temp_v0 = (void *)Pull_work(0, 0, 0);
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(PLW *), 0x10) = yami_kasu11_move;
+        M2C_FIELD(temp_v0, void **, 0x18) = temp_s0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8)M2C_FIELD(temp_s0, s8 *, 1);
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8)M2C_FIELD(temp_s0, s8 *, 0x548);
+        M2C_FIELD(temp_v0, s8 *, 0x8E) = 0;
+        *(struct sample_vec3 *)((u8 *)temp_v0 + 0x3C) = *(struct sample_vec3 *)((u8 *)arg0 + 0x3C);
+        M2C_FIELD(temp_v0, s8 *, 0xA4) = (s8)M2C_FIELD(arg0, s8 *, 0xA4);
+        M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        M2C_FIELD(temp_v0, s8 *, 0x8F) = 0;
+    }
+    return (s32)temp_v0;
+}
 
 
 extern u8 free_mv_tbl__60[];
@@ -130,7 +159,6 @@ void exp_bk_set_0027B790(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 
-extern void (*pls11_jmp_tbl__86[])();
 void pls11_move(PLW *wk);
 void pls11_move(PLW *wk) {
     PLW *temp_s1;
@@ -153,7 +181,6 @@ void pls11_move(PLW *wk) {
     }
 }
 
-extern void (*pls11_fr_1_jmp_tbl__99[])();
 void pls11_fr_1_move(PLW *wk);
 void pls11_fr_1_move(PLW *wk) {
     PLW *temp_s0;
@@ -176,7 +203,6 @@ void pls11_fr_1_move(PLW *wk) {
     }
 }
 
-extern void (*pls11_fr_2_jmp_tbl__110[])();
 void pls11_fr_2_move(PLW *wk);
 void pls11_fr_2_move(PLW *wk) {
     PLW *temp_s0;
@@ -199,7 +225,6 @@ void pls11_fr_2_move(PLW *wk) {
     }
 }
 
-extern void (*pls11_fr_3_jmp_tbl__121[])();
 void pls11_fr_3_move(PLW *wk);
 void pls11_fr_3_move(PLW *wk) {
     PLW *temp_s0;
@@ -222,8 +247,6 @@ void pls11_fr_3_move(PLW *wk) {
     }
 }
 
-extern void (*yami_kasu11_jmp_tbl__132[])();
-void yami_kasu11_move(PLW *wk);
 void yami_kasu11_move(PLW *wk) {
     PLW *temp_s0;
     PLW *temp_s1;
@@ -246,7 +269,6 @@ void yami_kasu11_move(PLW *wk) {
 typedef struct {
     f32 x, y, z, w;
 } V4f_local;
-extern void (*pls11_jmp_tbl__141[])(PLW *);
 void exp11_move(PLW *wk) {
     PLW *temp_s0;
     PLW *temp_s1;
