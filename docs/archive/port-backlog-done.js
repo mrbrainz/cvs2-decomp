@@ -72,6 +72,24 @@
   "origin": "user live run report 2026-11-06"
  },
  {
+  "id": "P42",
+  "order": 2,
+  "phase": "Q3",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Static recomp",
+  "read": [
+   "tools/compilers/ps2recomp/ps2xRuntime/src/lib/gs/gs_cpu_backend.cpp decodeDisplaySize (about line 316)",
+   "port/recomp/probe.cpp render_on_flip",
+   "P37 note (docs/port-backlog.js)"
+  ],
+  "title": "Fight/menu frames are shown 2:1 squashed (field-mode interlace not line-doubled)",
+  "description": "User report 2026-11-07: window aspect ratio off. Fight frames are 640x224 (SMODE2 INT=1 FFMD=1 frame mode, DH=223, correct as decoded; decodeDisplaySize is NOT the cause). The cause was the window path: the frame was copied 1:1 into the 640x448 port_framebuffer and shown unscaled, so a 224-line field looked 2:1 squashed.",
+  "done_when": "Fight and menu frames present at 640x448 (4:3 after window scaling); exported PNG of the ice stage has the same aspect as the PCSX2 reference screenshot.",
+  "note": "2026-11-07 DONE: port_gfx_present_frame() (host_render.c) gives the frame its own texture and a 640x480 logical size so any frame height is stretched to 4:3; probe.cpp render_on_flip calls it. Headless test_host_gfx OK; user confirmed the live window aspect matches. Limitation: exported PNGs stay 640x224 (not line-doubled)."
+ },
+ {
   "id": "P03",
   "order": 3,
   "phase": "Q2",

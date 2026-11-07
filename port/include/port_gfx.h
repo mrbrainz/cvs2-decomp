@@ -100,6 +100,7 @@ uint32_t *port_framebuffer(void);
 void port_display_offset(int *x, int *y);
 void port_gfx_set_headless(int on);   /* no window (tests / PORT_HEADLESS=1) */
 void port_gfx_present(void);          /* present current port_framebuffer to host window */
+void port_gfx_present_frame(const uint32_t *px, int w, int h); /* present an RGBA8 frame scaled to 4:3 (P42) */
 
 /* 2D draw path (host_draw.c): flps* argument blocks keep the PS2 offsets. Corners/vertices are x, y, z, q;
    colours 0xAARRGGBB (textured: 0x80 = 1.0 after flPS2ConvColor halving); ST normalised (0..1). */
