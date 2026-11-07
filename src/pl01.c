@@ -953,7 +953,20 @@ void pl01_sp4(PLW *wk) {
     pl01_sp4_tbl__605[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl01", pl01_sp40);
+M2C_UNK combo_calc();
+M2C_UNK combo_calc();
+extern u8 pl01_sp40_tbl__610[];
+void pl01_sp40(PLW *wk);
+void pl01_sp40(PLW *wk) {
+    s32 temp_a1;
+
+    wk->step += 1;
+    temp_a1 = wk->unk_142 * 4;
+    wk->vel_y = *(s32 *)((u8 *)pl01_sp40_tbl__610 + temp_a1);
+    wk->acc_y = -0x6000;
+    combo_calc(wk);
+    pl_char_set(wk, 2, 0x12);
+}
 
 void pl01_sp41();
 void pl01_sp41(PLW *wk) {
@@ -1058,7 +1071,6 @@ void pl01_sp5(PLW *wk) {
     pl01_sp5_tbl__676[wk->step]();
 }
 
-M2C_UNK combo_calc();
 void pl01_sp50();
 void pl01_sp50(PLW *wk) {
     s8 temp_a2;
@@ -1279,7 +1291,6 @@ void pl01_sp9(PLW *wk) {
     pl01_sp9_tbl__794[wk->step]();
 }
 
-M2C_UNK combo_calc();
 void pl01_sp90();
 void pl01_sp90(PLW *wk) {
     wk->step += 1;
