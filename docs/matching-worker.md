@@ -1,9 +1,9 @@
 # Bounded matching worker
 
-**Scope:** This guide's restrictions apply only to an agent explicitly assigned
-as a bounded worker by a coordinator. A coordinator reading this guide or
-running a queue target directly remains governed by CONTEXT.md and the matching
-operating manual; reading this guide does not assign the worker role.
+**Scope:** This guide applies to model workers dispatched by the matching daemon
+or supervisor for bounded assignments. Direct interactive work remains governed
+by CONTEXT.md and the matching operating manual, including when the agent reads
+this guide or runs a queue target directly.
 
 Use this guide only when the coordinator supplies a fixed TARGET, OWNER, TOKEN,
 absolute SCRATCH directory and scored-attempt limit. Missing any of these: stop

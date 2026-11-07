@@ -15,6 +15,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-07 (Docs: matching worker scope; Codex): clarified that the bounded worker guide governs model workers dispatched by the daemon or supervisor, while direct interactive work follows CONTEXT.md. Game INCLUDE_ASM unchanged at 2,279; git diff --check passed. Uncommitted: unrelated Port work. Running: Port P42. Released: Docs.
+
 - 2026-11-07 (Match: interpolation group and role clarity; Codex): matched dm03/dm06 position and scale interpolation using pointer table entries and adjacent addresses (966dc421); clarified coordinator versus delegated bounded-worker scope. Game INCLUDE_ASM 2,283 -> 2,279; batch integration passed byte-identical build and coverage checks. Uncommitted: unrelated Port work. Running: Port P42. Released: Docs; queue targets finished.
 
 - 2026-11-06 (Match: 80% milestone + delay-slot & V3f patterns; Gemini): 26 matches across session reached the 80.00% project milestone (9,131 / 11,414 game functions matched). Latest 4 matches in commit ecb317ff: dm_grd_init (pl_266FC0, fixed m2c's hallucinated extra arg on dm_grd_piyo), fko_mark_add (dm, fixed m2c's hallucinated -1 arg on bonus_gp_calc), pshl26_02_int (pshl26, hoisted unk_3C0 pointer + if/else pos_x + s32 pos_y), dm08_id0e (dm08, 3-float V3f copy + extern u8 mdl_tbl__523[3] for sdata/gp relative addressing). Earlier matches included pshl05, pshl1d (100% matched), pshl19, pshl1c, pshl1e, pshl2d, pls16, pls26, pls29, pls2c, type00_2875D0, pls2d. 2,309 -> 2,283 game INCLUDE_ASM (80.00%); ninja byte-identical, coverage --check pass. Uncommitted: none. Running: none. Released: Matching / automatch.
