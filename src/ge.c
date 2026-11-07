@@ -541,7 +541,65 @@ void ge_model_013(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", ge_model_014);
+void ge_model_014(PLW *arg0);
+void ge_model_014(PLW *arg0) {
+    s32 uninit_v0;
+    s8 temp_a1;
+
+    temp_a1 = arg0->unk_004;
+    switch (temp_a1) {                              /* irregular */
+    case 0x0:
+        arg0->unk_004 = (s8) (temp_a1 + 1);
+        arg0->unk_002 = 1;
+        arg0->unk_021 = (s8) ge_no;
+        M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 0x10);
+        M2C_FIELD(arg0, s32 *, 0x48) = 0x3F800000;
+        arg0->unk_04C = 0.0f;
+        M2C_FIELD(arg0, s32 *, 0x50) = 0x3F800000;
+        /* fallthrough */
+    case 0x1:
+        if ((edit_dead_check((s32) arg0) == 0) && (ge_sys1_buff[mc_id][arg0->unk_022] == 0)) {
+            arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+            arg0->timer = 0xA;
+            M2C_FIELD(arg0, f32 *, 0x58) = (f32) (1.0f / (f32) arg0->timer);
+            break;
+        }
+        break;
+    case 0x2:
+        if (edit_dead_check((s32) arg0) == 0) {
+            arg0->timer = (s16) (arg0->timer - 1);
+            if (arg0->timer < 0) {
+                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                break;
+            }
+            arg0->unk_04C = (f32) (arg0->unk_04C + M2C_FIELD(arg0, f32 *, 0x58));
+            break;
+        }
+        break;
+    case 0x3:
+        if ((edit_dead_check((s32) arg0) == 0) && (ge_sys1_buff[mc_id][arg0->unk_022] != 0)) {
+            arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+            arg0->timer = 0xA;
+            M2C_FIELD(arg0, f32 *, 0x58) = (f32) (-1.0f / (f32) arg0->timer);
+            break;
+        }
+        break;
+    case 0x4:
+        if (edit_dead_check((s32) arg0) == 0) {
+            arg0->timer = (s16) (arg0->timer - 1);
+            if (arg0->timer < 0) {
+                arg0->unk_004 = 1;
+                break;
+            }
+            arg0->unk_04C = (f32) (arg0->unk_04C + M2C_FIELD(arg0, f32 *, 0x58));
+            break;
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", ge_model_015);
 
