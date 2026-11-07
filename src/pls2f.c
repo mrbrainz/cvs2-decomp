@@ -113,7 +113,7 @@ void type01_move_00291DF0(PLW *wk) {
     type01_move_jmp_tbl__99[wk->unk_004](wk, temp_a1, temp_a2);
 }
 
-void pls2f_init_comn();
+void pls2f_init_comn(s32 arg0, s32 arg1);
 void type01_int_00291E70(PLW *wk);
 void type01_int_00291E70(PLW *wk) {
     pls2f_init_comn((s32) wk, (s32) wk->owner);
@@ -149,7 +149,7 @@ void type02_move_00291F00(PLW *wk) {
     }
 }
 
-void pls2f_init_comn(s32, s32);
+void pls2f_init_comn(s32 arg0, s32 arg1);
 void type02_int_00291FD0();
 void type02_int_00291FD0(void *arg0) {
     s32 temp_a2;
@@ -337,8 +337,8 @@ void type05_move_002924F0(PLW *wk) {
     }
 }
 
-void pls2f_init_comn(s32, s32);
-void pls2f_init_comn(s32, s32);
+void pls2f_init_comn(s32 arg0, s32 arg1);
+void pls2f_init_comn(s32 arg0, s32 arg1);
 extern s8 type05_char_tbl__201[8];
 extern u32 type05_ofs_tbl__200[];
 void type05_int_002925C0(PLW *wk);
@@ -616,7 +616,51 @@ void pls2f_char_set(PLW *arg0, s32 arg1) {
     ef_char_set(arg0, temp_v1 + M2C_FIELD(temp_v1, s32 *, 0xC), arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2f", pls2f_init_comn);
+struct effect_vec3 { f32 x,y,z; };
+struct effect_vec4 { f32 x,y,z,w; };
+void pls2f_init_comn(s32 arg0, s32 arg1) {
+    struct { s8 p[0x26]; s8 v; } *fa_arg0_26;
+    struct { s8 p[0x27]; s8 v; } *fa_arg0_27;
+    struct { s8 p[0x28]; s32 v; } *fa_arg0_28;
+    struct { s8 p[0xa0]; s32 v; } *fa_arg0_A0;
+    struct { s8 p[0xa4]; s8 v; } *fa_arg0_A4;
+    struct { s8 p[0xa5]; s8 v; } *fa_arg0_A5;
+    struct { s8 p[0xa6]; s16 v; } *fa_arg0_A6;
+    struct { s8 p[0xa8]; s8 v; } *fa_arg0_A8;
+    struct { s8 p[0xa9]; s8 v; } *fa_arg0_A9;
+    struct { s8 p[0xaa]; s8 v; } *fa_arg0_AA;
+    struct { s8 p[0xab]; s8 v; } *fa_arg0_AB;
+    struct { s8 p[0x2]; s8 v; } *fa_arg0_2;
+    struct { s8 p[0x4]; s8 v; } *fa_arg0_4;
+    fa_arg0_4 = (void *)arg0;
+    fa_arg0_2 = (void *)arg0;
+    fa_arg0_AB = (void *)arg0;
+    fa_arg0_AA = (void *)arg0;
+    fa_arg0_A9 = (void *)arg0;
+    fa_arg0_A8 = (void *)arg0;
+    fa_arg0_A6 = (void *)arg0;
+    fa_arg0_A5 = (void *)arg0;
+    fa_arg0_A4 = (void *)arg0;
+    fa_arg0_A0 = (void *)arg0;
+    fa_arg0_28 = (void *)arg0;
+    fa_arg0_27 = (void *)arg0;
+    fa_arg0_26 = (void *)arg0;
+    fa_arg0_4->v = (s8) (fa_arg0_4->v + 1);
+    fa_arg0_2->v = 1;
+    fa_arg0_A0->v = (s32) M2C_FIELD(arg1, s32 *, 0xA0);
+    fa_arg0_A5->v = 1;
+    fa_arg0_A6->v = (s16) M2C_FIELD(arg1, s16 *, 0xA6);
+    fa_arg0_A4->v = (s8) M2C_FIELD(arg1, s8 *, 0xA4);
+    fa_arg0_28->v = (s32) M2C_FIELD(arg1, s32 *, 0x28);
+    *(struct effect_vec4 *)((u8 *)arg0 + 0x60) = *(struct effect_vec4 *)((u8 *)arg1 + 0x60);
+    *(struct effect_vec3 *)((u8 *)arg0 + 0x48) = *(struct effect_vec3 *)((u8 *)arg1 + 0x48);
+    fa_arg0_26->v = 4;
+    fa_arg0_27->v = 5;
+    fa_arg0_A9->v = 0x10;
+    fa_arg0_A8->v = 0x10;
+    fa_arg0_AB->v = 0x20;
+    fa_arg0_AA->v = 0x20;
+}
 
 void pls2f_mv_com00(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {
