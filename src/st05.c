@@ -205,7 +205,30 @@ s32 color_sub(f32 a, f32 b, void *arg0, s16 frames) {
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_01_pull_sub);
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_01_pull_sub2);
+struct stage_v3 { f32 x,y,z; };
+void stage_wk_move();
+extern u8 model_work[];
+M2C_UNK st05_01_pull_sub3(M2C_UNK, void *);
+extern u8 st05_01_pull_tbl2[];
+void st05_01_pull_sub2(s32 arg0);
+void st05_01_pull_sub2(s32 arg0) {
+    void *temp_v0;
+
+    temp_v0 = 0;
+    if ((temp_v0 = (void *)Pull_work(arg0, 7, 2)) != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = stage_wk_move;
+        M2C_FIELD(temp_v0, s32 *, 0x90) = 0xC;
+        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) M2C_FIELD(temp_v0, s32 *, 0x90);
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work;
+        M2C_FIELD(temp_v0, s16 *, 0x1C) = 0;
+        M2C_FIELD(temp_v0, s32 *, 0x28) = 1;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = 3;
+        *(struct stage_v3 *)((u8 *)temp_v0 + 0x30) = *(struct stage_v3 *)st05_01_pull_tbl2;
+        *(struct stage_v3 *)((u8 *)temp_v0 + 0x54) = *(struct stage_v3 *)&st05_01_pull_tbl2[0xC];
+        M2C_FIELD(temp_v0, s32 *, 0x18) = arg0;
+        st05_01_pull_sub3(0, temp_v0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_01_pull_sub3);
 
