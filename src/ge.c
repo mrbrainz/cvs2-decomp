@@ -755,7 +755,45 @@ void ge_model_018(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", ge_model_019);
+void arrow_flash_move2(PLW *, s8);
+void ge_model_019(PLW *arg0);
+void ge_model_019(PLW *arg0) {
+    s32 temp_a0;
+    s8 temp_a1;
+    f32 alpha;
+    temp_a1 = arg0->unk_004;
+    switch (temp_a1) {
+    case 0:
+        arg0->unk_004 = temp_a1 + 1;
+        M2C_FIELD(arg0, s8 *, 7) = 1;
+        arg0->unk_002 = 1;
+        M2C_FIELD(arg0, s32 *, 0x28) |= 0x20;
+        M2C_FIELD(arg0, f32 *, 0x54) = arg0->unk_030;
+    case 1:
+        if (edit_dead_check((s32)arg0) == 0) {
+            if (ge_no >= (temp_a0 = ((s8 *)&ge_018_ge)[(u8)arg0->unk_08F])) {
+                alpha = arg0->alpha;
+                *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[7];
+                arg0->alpha = alpha;
+                if (M2C_FIELD(arg0, s32 *, 0x90) == 0x12) {
+                    if (ge_no == temp_a0 + 1) M2C_FIELD(arg0, s8 *, 7) = 0;
+                    else M2C_FIELD(arg0, s8 *, 7) = 1;
+                } else if (ge_no == temp_a0 + 2) M2C_FIELD(arg0, s8 *, 7) = 0;
+                else M2C_FIELD(arg0, s8 *, 7) = 1;
+            } else {
+                alpha = arg0->alpha;
+                *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[5];
+                arg0->alpha = alpha;
+                M2C_FIELD(arg0, s8 *, 7) = 1;
+            }
+            arrow_flash_move2(arg0, (s8)(M2C_FIELD(arg0, s32 *, 0x90) - 0x12));
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", ge_model_020);
 
