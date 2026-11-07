@@ -605,7 +605,14 @@ void pl25_sp11(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl25", pl25_sp12);
+void pl25_sp12(PLW *wk);
+void pl25_sp12(PLW *wk) {
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+        return;
+    }
+}
 
 extern void (*pl25_sp2_tbl__448[])();
 void pl25_sp2();
