@@ -196,7 +196,30 @@ void type_0007(PLW *wk) {
     type_0007_jp__179[wk->step](wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/move_2788C0", move_0700);
+struct vec3 { f32 x,y,z; };
+extern u8 move_07_pos[];
+void move_0700(PLW *wk);
+void move_0700(PLW *wk) {
+    PLW *temp_s0;
+    s32 var_v0;
+    u8 *temp_v1;
+
+    temp_s0 = wk->owner;
+    wk->step += 1;
+    wk->dir = temp_s0->dir;
+    *(struct vec3 *)((u8 *)wk + 0x30) = *(struct vec3 *)((u8 *)temp_s0 + 0x30);
+    if (wk->dir != 0) {
+        var_v0 = wk->pos_fx_x + fptosi(wk->unk_048 * (f32)*(s32 *)((u8 *)move_07_pos + ((u8) wk->unk_021 * 8)));
+        wk->pos_fx_x = var_v0;
+    } else {
+        var_v0 = wk->pos_fx_x - fptosi(wk->unk_048 * (f32)*(s32 *)((u8 *)move_07_pos + ((u8) wk->unk_021 * 8)));
+        wk->pos_fx_x = var_v0;
+    }
+    wk->pos_fx_y += fptosi(wk->unk_048 * (f32)*((s32 *)&move_07_pos[4] + (u8) wk->unk_021 * 2));
+    temp_v1 = temp_s0->cd->anim;
+    M2C_FIELD(wk, u8 **, 0xC0) = &temp_v1[M2C_FIELD(temp_v1, s32 *, 0xC)];
+    ef_char_set(wk, M2C_FIELD(wk, u8 **, 0xC0), 0);
+}
 
 extern void (*type_0008_jp__192[2])();
 void type_0008();
