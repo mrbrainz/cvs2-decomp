@@ -27,9 +27,18 @@ void tk_bg_set(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_sw_OK_ck);
+extern u8 kbd[8];
+s32 tk_sw_OK_ck(void);
+s32 tk_sw_OK_ck(void) {
+    if ((tk_dc_sw[2] & 0x20) || kbd[2] == 0x28) return 1;
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/tk_306FE0", tk_sw_CANCEL_ck);
+s32 tk_sw_CANCEL_ck(void);
+s32 tk_sw_CANCEL_ck(void) {
+    if ((tk_dc_sw[2] & 0x10) || kbd[2] == 0x29) return 1;
+    return 0;
+}
 
 s32 tk_sw_on_ck(s32 arg0) {
     return (tk_dc_sw[2] & arg0) != 0;
