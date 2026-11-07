@@ -1528,11 +1528,116 @@ void pl18_spc4(PLW *wk) {
     pl18_spc_each_tbl__957[wk->unk_142]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl18", spc_level0);
+void spc_level0(PLW *arg0);
+void spc_level0(PLW *arg0) {
+    u8 temp_a1;
+    u8 *temp_v1;
 
-INCLUDE_ASM("asm/nonmatchings/pl18", spc_level1);
+    temp_v1 = (u8 *)((s32)arg0 + 0x3C0) + 7;
+    temp_a1 = arg0->unk_3C7;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        *temp_v1 += 1;
+        arg0->vel_x = 0x100000;
+        arg0->acc_x = -0x10000;
+        arg0->acc_y = 0;
+        arg0->vel_y = 0;
+        break;
+    case 1:
+        if (arg0->frm_03 != 0) {
+            *temp_v1 += 1;
+            CpSnd_cm_vo_Req(arg0, 0x3D);
+            ef_smoke_attack_set(arg0, 0x10);
+        }
+        pl_char_move(arg0);
+        break;
+    case 2:
+        pl_rate_dir(arg0);
+        if (arg0->vel_x < 0) {
+            *temp_v1 += 1;
+            pl_char_set(arg0, 2, 0x31);
+        }
+        pl_char_move(arg0);
+        break;
+    case 3:
+        pl_suki_move(arg0);
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl18", spc_level2);
+void spc_level1(PLW *arg0);
+void spc_level1(PLW *arg0) {
+    u8 temp_a1;
+    u8 *temp_v1;
+
+    temp_v1 = (u8 *)((s32)arg0 + 0x3C0) + 7;
+    temp_a1 = arg0->unk_3C7;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        *temp_v1 += 1;
+        arg0->vel_x = 0x100000;
+        arg0->acc_x = -0x10000;
+        arg0->acc_y = 0;
+        arg0->vel_y = 0;
+        break;
+    case 1:
+        if (arg0->frm_03 != 0) {
+            *temp_v1 += 1;
+            CpSnd_cm_vo_Req(arg0, 0x3D);
+            ef_smoke_attack_set(arg0, 0x10);
+        }
+        pl_char_move(arg0);
+        break;
+    case 2:
+        pl_rate_dir(arg0);
+        if (arg0->vel_x < 0) {
+            *temp_v1 += 1;
+            pl_char_set(arg0, 2, 0x31);
+        }
+        pl_char_move(arg0);
+        break;
+    case 3:
+        pl_suki_move(arg0);
+        break;
+    }
+}
+
+void spc_level2(PLW *arg0);
+void spc_level2(PLW *arg0) {
+    u8 temp_a1;
+    u8 *temp_v1;
+
+    temp_v1 = (u8 *)((s32)arg0 + 0x3C0) + 7;
+    temp_a1 = arg0->unk_3C7;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        *temp_v1 += 1;
+        arg0->vel_x = 0x100000;
+        arg0->acc_x = -0x10000;
+        arg0->acc_y = 0;
+        arg0->vel_y = 0;
+        break;
+    case 1:
+        if (arg0->frm_03 != 0) {
+            *temp_v1 += 1;
+            CpSnd_cm_vo_Req(arg0, 0x3D);
+            ef_smoke_attack_set(arg0, 0x10);
+        }
+        pl_char_move(arg0);
+        break;
+    case 2:
+        pl_rate_dir(arg0);
+        if (arg0->vel_x < 0) {
+            *temp_v1 += 1;
+            pl_char_set(arg0, 2, 0x31);
+        }
+        pl_char_move(arg0);
+        break;
+    case 3:
+        pl_suki_move(arg0);
+        break;
+    }
+}
 
 extern void (*pl18_spe_tbl__1004[2])();
 void pl18_spe();
