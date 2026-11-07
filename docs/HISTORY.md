@@ -15,6 +15,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-07 (Match: unsigned special-move countdown; Codex): matched pl29/pl29_sp44 (31100342) by using an unsigned compound decrement, producing the original lbu instead of lb. Game INCLUDE_ASM 2,269 -> 2,268; full byte-identical build and coverage check passed. Tested 36 declaration/alias-order variants of st00_0b_move (all remained two TU diff lines); four normal-move branch-delay and pl27/move_0801 branch-likely near misses remain unresolved. Scratch: try/scratch/near_group_20261107. Uncommitted: none. Running: none known. Released: Docs; queue target finished.
+
 - 2026-11-07 (Match: move call arguments; Codex): matched pl02/pl02_nml_k00 (7e9d6dfc) and pl1a/pl1a_sp35 (3374f74d) by removing spurious rate_x_dir arguments; pl1a also needed the frm_03 store before land_pos_set, as shown by the call delay slot. Game INCLUDE_ASM 2,271 -> 2,269; full byte-identical builds and coverage checks passed. Four normal-move drafts and two st00 stage drafts remain two TU diff lines from their targets (scratch try/scratch/near_group_20261107). Uncommitted: none. Running: none known. Released: Docs; queue targets finished.
 
 - 2026-11-07 (Match: em27 special check; Codex): matched pl27/em27_special_ck (793ad0e5) using a shared zero path and direct success return; migrated its switch table. Game INCLUDE_ASM 2,272 -> 2,271; full byte-identical build and coverage check passed. Uncommitted: none. Running: none known. Released: Matching / automatch and Docs; queue target integrated.
