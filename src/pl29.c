@@ -1165,9 +1165,75 @@ void pl29_sp41(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp42);
-
 s32 pl29_sp4_key_ck2();
+s32 pl29_sp4_key_ck();
+void pl29_sp42(PLW *arg0);
+void pl29_sp42(PLW *arg0) {
+    s16 temp_v0;
+    s8 var_v0;
+    u8 temp_v1;
+    s8 *temp_s0;
+
+    temp_v0 = arg0->timer;
+    temp_s0 = (s8 *)arg0 + 0x3C0;
+    if (temp_v0 != 0) {
+        arg0->timer = temp_v0 - 1;
+        if (pl29_sp4_key_ck() == 1) {
+            temp_s0[0] = 1;
+            temp_s0[1] = 0;
+            temp_s0[2] = 0;
+            arg0->timer = 0;
+        }
+    } else if (temp_s0[0] == 1 && temp_s0[1] == 0) {
+        if (pl29_sp4_key_ck2() == 1) {
+            temp_v1 = ++*(u8 *)&temp_s0[2];
+            if (temp_v1 == 7) {
+                temp_s0[1] = 1;
+                *(u8 *)&temp_s0[2] = 0xB4;
+            }
+        } else {
+            temp_s0[1] = -1;
+        }
+    } else if (temp_s0[1] == 1 && pl29_sp4_key_ck2(arg0) == 0) {
+        temp_s0[2] = 0;
+    }
+    pl_char_move(arg0);
+    catch_hosei0(arg0);
+    if (arg0->frm_03 == 4) {
+        arg0->frm_03 = 0;
+        ef_zanzo_set((s32)arg0, 8);
+    }
+    if (arg0->frm_03 == 2) {
+        if (arg0->unk_549 != 0) {
+            arg0->frm_03 = 0;
+            if (!(Rnd() & 3)) {
+                temp_s0[0] = 1;
+                arg0->timer = 0;
+            } else {
+                temp_s0[0] = 0;
+            }
+        }
+        if (temp_s0[0] == 1) {
+            arg0->frm_03 = 0;
+            pl_char_set(arg0, 2, 0x22);
+        }
+    }
+    if (arg0->frm_03 == 1) {
+        if (arg0->unk_549 != 0 && temp_s0[0] == 1 && (Rnd() & 1) == 1) {
+            temp_s0[1] = 1;
+            temp_s0[2] = 0x1E;
+        }
+        arg0->frm_03 = 0;
+        if (temp_s0[1] == 1) {
+            var_v0 = 4;
+        } else {
+            var_v0 = 6;
+        }
+        arg0->step = var_v0;
+        catch_out(arg0, 0x30);
+    }
+}
+
 void pl29_sp43();
 void pl29_sp43(PLW *arg0) {
     void *temp_s0;
@@ -1236,7 +1302,6 @@ void pl29_sp46(PLW *wk) {
 }
 
 s32 cmd_PPP_check();
-s32 pl29_sp4_key_ck();
 s32 pl29_sp4_key_ck(void) {
     return cmd_PPP_check() == 1;
 }
