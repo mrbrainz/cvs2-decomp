@@ -15,6 +15,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-07 (Match: special-move group; Codex): matched pl18/spc_level0, spc_level1 and spc_level2 (43d41dd2) by correcting call arguments and shaping the state-byte pointer as `(u8 *)((s32)arg0 + 0x3C0) + 7`, with unsigned compound increments. Game INCLUDE_ASM 2,279 -> 2,276; batch byte-identical build and coverage checks passed. Investigated em_184520/em_read616: scratch candidate at try/scratch/em_read_group_20261107/em_read616.c scores 8 TU diff lines; em_read617/em_reada16/em_reada17 share its opcode pattern. Uncommitted: unrelated Port work. Running: Port P42. Released: Docs; queue targets finished.
+
 - 2026-11-07 (Docs: matching worker scope; Codex): clarified that the bounded worker guide governs model workers dispatched by the daemon or supervisor, while direct interactive work follows CONTEXT.md. Game INCLUDE_ASM unchanged at 2,279; git diff --check passed. Uncommitted: unrelated Port work. Running: Port P42. Released: Docs.
 
 - 2026-11-07 (Match: interpolation group and role clarity; Codex): matched dm03/dm06 position and scale interpolation using pointer table entries and adjacent addresses (966dc421); clarified coordinator versus delegated bounded-worker scope. Game INCLUDE_ASM 2,283 -> 2,279; batch integration passed byte-identical build and coverage checks. Uncommitted: unrelated Port work. Running: Port P42. Released: Docs; queue targets finished.
