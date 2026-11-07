@@ -15,6 +15,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-07 (Match: pls22 initializer; Codex): aligned existing caller pointer types (741fd81c) and matched pls22/pls22_init_comn (b2acaecb) with three- and four-float aggregate copies. Game INCLUDE_ASM 2,239 -> 2,238; queue finished, full byte-identical builds and coverage passed for both commits. Scratch: try/scratch/pls22_fix_20261107. Uncommitted: none at handoff. Running: Port Static recomp claimed (Claude). Released: Matching / automatch, Docs.
+
 - 2026-11-07 (Match: effect initializer copies; Codex): matched pls2f/pls2f_init_comn and pet1e/efct_set_001AEBA0 (d79e3ef4) using shared three- and four-float aggregate copies. Game INCLUDE_ASM 2,241 -> 2,239; batch queue entries finished, full byte-identical build and coverage passed. pls22/pls22_init_comn has inconsistent existing caller argument types and did not compile as a TU; scratch try/scratch/effect_copy_20261107. Uncommitted: none at handoff. Running: Port Static recomp claimed (Claude). Released: Docs.
 
 - 2026-11-07 (Match: darkness effect setup; Codex): matched darkness/darkness_eff_set (6a062633) using float aggregate copy, unsigned 0x8000 field, and allocation assignment in the condition. Game INCLUDE_ASM 2,242 -> 2,241; queue finished, full byte-identical build and coverage passed. esel_work_mov14_01 remains five TU diff lines after increment variants; scratch try/scratch/next_shapes_20261107. Uncommitted: none at handoff. Running: Port Static recomp claimed (Claude). Released: Docs.
