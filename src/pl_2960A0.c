@@ -319,9 +319,27 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", combo_calc);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", gc_calc);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", super_time_set);
+void super_time_set(PLW *wk);
+void super_time_set(PLW *wk) {
+    u8 type = wk->unk_142;
+    PLW *opp = wk->opp;
+    switch (type) {
+    case 0: opp->hitstop = 2; wk->unk_141 = 4; break;
+    case 1: opp->hitstop = 4; wk->unk_141 = 10; break;
+    case 2: opp->hitstop = 6; wk->unk_141 = 18; break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", shl_super_time_set);
+void shl_super_time_set(PLW *wk);
+void shl_super_time_set(PLW *wk) {
+    u8 type = wk->unk_142;
+    PLW *opp = wk->opp;
+    switch (type) {
+    case 0: opp->hitstop = 2; wk->unk_141 = 3; break;
+    case 1: opp->hitstop = 4; wk->unk_141 = 8; break;
+    case 2: opp->hitstop = 6; wk->unk_141 = 15; break;
+    }
+}
 
 extern u8 cancel_cnt_tbl[];
 void pl_atck_nml(PLW *arg0, s32 arg1);
