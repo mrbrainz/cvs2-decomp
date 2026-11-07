@@ -57,25 +57,6 @@
   ],
   "activities": [
    {
-    "id": "P34",
-    "order": 2,
-    "phase": "Q3",
-    "size": "M",
-    "status": "In progress",
-    "depends": [],
-    "row": "Port / Static recomp",
-    "read": [
-     "tools/recomp_build.py (flags -O0)",
-     "tools/compilers/ps2recomp/out/CMakeCache.txt (PS2X_ENABLE_AGRESSIVE_LOGS)",
-     "port/recomp/probe.cpp"
-    ],
-    "title": "Recomp frame rate: about 12-15 flips/s instead of 60",
-    "description": "Measured 2026-11-06: headless scripted runs 591 flips in 40 s and 962 in 70 s (stderr to a file, so not terminal-bound); the user's live run reached about 12 flips/s at character select (1797->1844 flips over 4 s, vsync tick 2913 for 1852 flips). Candidates, all UNVERIFIED: (1) generated code compiled -O0 (recomp_build.py); (2) PS2X_ENABLE_AGRESSIVE_LOGS=ON in the local PS2Recomp cache logs every sceSifSetDma to stderr (SIF.cpp:636); (3) GS software rasterizer cost; (4) per-flip copy+present in render_on_flip. Profile first (sample/Instruments over a fixed run), change one thing at a time, record flips/s before and after.",
-    "done_when": "Profile recorded; flips/s measured for each change; live run holds a documented target (60 flips/s or the first bottleneck removed).",
-    "note": "2026-11-06 live measurement from the user's -O1 window run (stdout/terminal, not redirected): menus run at about 18 flips/s (flips 879 at t+39 s to 2153 at t+110 s), against 41/s for the headless file-redirected run. The terminal also shows [padread] lines (2 per frame) and [gs:packed-xyzf] dumps, both printed to stdout by the upstream runtime (aggressive-log build). Hypothesis UNVERIFIED: terminal output cost explains much of the live gap; test with output discarded (>/dev/null 2>&1 on the run) and with PS2X_ENABLE_AGRESSIVE_LOGS=OFF. Earlier headless result stands: -O0 16.4/s, -O1 41/s.",
-    "origin": "user live run log 2026-11-06"
-   },
-   {
     "id": "P24",
     "order": 6,
     "phase": "Q8",
@@ -622,6 +603,60 @@
     "title": "Fight frame: HUD life bar white instead of yellow, HUD/banner streaks",
     "description": "The HUD life bar renders white instead of yellow and the FIGHT banner and HUD gauges show horizontal streaks. Likely a GS-level cause independent of the stage layer: texture function/modulate (TFX with vertex colour 128 = 1.0), ALPHA/blend, TEXA/TCC, COLCLAMP, or STQ interpolation on wide triangles. Compare one HUD triangle against the PCSX2 GS dump (GS.bin in the p2s) at the gated scene.",
     "done_when": "The HUD life bar is yellow and the banner/gauges show no streaks on the gated fight capture, compared with the PCSX2 screenshot."
+   },
+   {
+    "id": "P48",
+    "order": 33,
+    "phase": "Q3",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P34"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "P34 note (docs/port-backlog.js)",
+     "try/scratch/p34/sample.txt"
+    ],
+    "title": "Recomp speed: GS CPU rasteriser hot paths (SampleTexture, WritePixel, ReadTexture)",
+    "description": "About 45% of active time in the menu scene: GSCpuBackend::SampleTexture (per-pixel lambda), WritePixel, Submit and GSMem::ReadTexture. Candidates (UNVERIFIED): hoist per-draw state out of the per-pixel path, nearest-filter fast path for 1:1 and constant-s triangles, texture page cache hits, skip depth/alpha work when state makes it a no-op, scanline spans instead of per-pixel calls. Vendor code under tools/compilers/ps2recomp is a local checkout: carry any change as a patch in tools/ (like tools/ps2recomp-dbuff-fb1.patch). Must stay pixel-identical (compare PNGs of the P44 scene capture before and after).",
+    "done_when": "Menu-scene flips/s measured before and after (same 40 s pad script, memory cards in cwd); GS share in `sample` drops; PNG of the scene capture is byte-identical."
+   },
+   {
+    "id": "P49",
+    "order": 34,
+    "phase": "Q3",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [
+     "P34"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "P34 note (docs/port-backlog.js)",
+     "try/scratch/p34/sample.txt"
+    ],
+    "title": "Recomp speed: VU1 interpreter pipeline scheduling cost (commitReadyPipelines, calculatePairReadyCycle)",
+    "description": "About 25% of active time: VU1Interpreter::commitReadyPipelines runs every cycle and calculatePairReadyCycle/markPairWrites for every instruction pair, plus the FMAC exact-result path. Candidates (UNVERIFIED): skip pipeline bookkeeping when no write is pending, cache decoded pairs and their hazard info per PC, fast path for straight-line code without XGKICK/divide in flight. Output (GIF packets) must stay identical.",
+    "done_when": "VU1 share in `sample` drops and menu-scene flips/s improves; GIF output hash of the P44 scene capture is unchanged."
+   },
+   {
+    "id": "P50",
+    "order": 35,
+    "phase": "Q3",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P34"
+    ],
+    "row": "Port / Static recomp",
+    "read": [
+     "P34 note (docs/port-backlog.js)",
+     "try/scratch/p34/sample.txt"
+    ],
+    "title": "Recomp speed: IOP emulation scheduling (IopKernel::beginNextReady, nextWakeCycle)",
+    "description": "About 17% of active time in IopKernel::beginNextReady and nextWakeCycle, which scan thread/timer lists every slice. Candidates (UNVERIFIED): keep a sorted ready queue or next-wake cache, longer IOP slices when only sleeping threads remain.",
+    "done_when": "IOP share in `sample` drops with unchanged IOP/RPC behaviour (same boot and menu reach as before)."
    }
   ],
   "completed_ids": [
@@ -636,6 +671,7 @@
    "P31",
    "P32",
    "P33",
+   "P34",
    "P35",
    "P41",
    "P42",
