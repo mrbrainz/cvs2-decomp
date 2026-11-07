@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pls22_init_comn(void *arg0, void *arg1);
 typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
 s32 Push_work();
@@ -462,7 +463,28 @@ void pls22_mov2(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls22", pls22_init_comn);
+struct effect_vec3 { f32 x,y,z; };
+struct effect_vec4 { f32 x,y,z,w; };
+void pls22_init_comn(void *arg0, void *arg1) {
+    u8 *dst = (u8 *)arg0;
+    u8 *src = (u8 *)arg1;
+
+    dst[0x05] = 0;
+    dst[0x02] = 1;
+    dst[0x22] = 0;
+
+    *(s32 *)(dst + 0xA0) = *(s32 *)(src + 0xA0);
+    *(s32 *)(dst + 0x28) = *(s32 *)(src + 0x28);
+
+    *(struct effect_vec4 *)(dst + 0x60) = *(struct effect_vec4 *)(src + 0x60);
+
+    *(struct effect_vec3 *)(dst + 0x48) = *(struct effect_vec3 *)(src + 0x48);
+
+    dst[0xA5] = 1;
+    *(s16 *)(dst + 0xA6) = *(s16 *)(src + 0xA6);
+    dst[0x26] = 4;
+    dst[0x27] = 1;
+}
 
 void pls22_char_set(PLW *arg0, s32 arg1) {
     u8 *temp_v1;
