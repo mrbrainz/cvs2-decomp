@@ -511,7 +511,31 @@ s32 cmd_gc22_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl22", em22_special_ck);
+s32 em22_special_ck(PLW *wk);
+s32 em22_special_ck(PLW *wk) {
+    u16 temp_v0;
+    temp_v0 = (u16) wk->unk_200;
+    switch (temp_v0) {
+    case 5:
+        wk->unk_1AF = 0;
+    case 0: case 2:
+        return 1;
+    case 1:
+        if (wk->unk_1D6 != 0) goto zero;
+        return 1;
+    case 3:
+        if (wk->unk_1D6 != 0) goto zero;
+        return em_super_ck();
+    case 4:
+        return em_super_ck();
+    case 8:
+        if (wk->unk_1D6 != 0) goto zero;
+        return em_super3_ck();
+    case 6: case 7: default:
+    zero:
+        return 0;
+    }
+}
 
 void em22_special(PLW *wk) {
     pl22_special(wk);
