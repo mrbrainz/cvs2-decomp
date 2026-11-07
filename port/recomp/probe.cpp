@@ -140,6 +140,10 @@ void render_on_flip(uint64_t n, PS2Runtime *rt) {
                 if (const char *pre = std::getenv("CVS2_PROBE_RAMDUMP")) {
                     std::string base(pre); if (every) base += "_" + stem;
                     if (FILE *f = std::fopen((base + ".ram").c_str(), "wb")) { std::fwrite(r, 1, 32u << 20, f); std::fclose(f); }
+                    rt->gs().refreshDisplaySnapshot();  // P47: raw 4 MiB VRAM next to the RAM dump
+                    { uint32_t vsz = 0; const uint8_t *vv = rt->gs().lockDisplaySnapshot(vsz);
+                      if (vv && vsz) if (FILE *f = std::fopen((base + ".vram").c_str(), "wb")) { std::fwrite(vv, 1, vsz, f); std::fclose(f); }
+                      rt->gs().unlockDisplaySnapshot(); }
                     if (FILE *f = std::fopen((base + ".vu1code").c_str(), "wb")) { std::fwrite(rt->memory().getVU1Code(), 1, 16384, f); std::fclose(f); }
                     if (FILE *f = std::fopen((base + ".vu1data").c_str(), "wb")) { std::fwrite(rt->memory().getVU1Data(), 1, 16384, f); std::fclose(f); }
                 }
