@@ -350,17 +350,17 @@ s32 cmd_gc1e_ck();
 s32 com_amube(s32 arg0);
 s32 com_annu(s32 arg0);
 s32 com_ererusi(PLW *arg0);
-s32 com_eye(s32);
+s32 com_eye(PLW *arg0);
 s32 com_heal(s32 arg0);
 s32 com_iru(PLW *arg0);
-s32 com_kamui(s32);
+s32 com_kamui(PLW *arg0);
 M2C_UNK com_provoke_0022B620(s32);
 s32 com_rera(s32 arg0);
 s32 com_rimuse(s32 arg0);
 s32 com_tukamaru(s32 arg0);
 void pl1e_special_ck();
 void pl1e_special_ck(s32 arg0) {
-    if ((com_iru((PLW *) arg0) == 0) && (com_ererusi((PLW *) arg0) == 0) && (com_heal(arg0) == 0) && (com_amube(arg0) == 0) && (com_rimuse(arg0) == 0) && (com_annu(arg0) == 0) && (com_rera(arg0) == 0) && (com_tukamaru(arg0) == 0) && (com_kamui(arg0) == 0) && (com_eye(arg0) == 0) && (cmd_gc1e_ck(arg0) == 0)) {
+    if ((com_iru((PLW *) arg0) == 0) && (com_ererusi((PLW *) arg0) == 0) && (com_heal(arg0) == 0) && (com_amube(arg0) == 0) && (com_rimuse(arg0) == 0) && (com_annu(arg0) == 0) && (com_rera(arg0) == 0) && (com_tukamaru(arg0) == 0) && (com_kamui((PLW *) arg0) == 0) && (com_eye((PLW *) arg0) == 0) && (cmd_gc1e_ck(arg0) == 0)) {
         com_provoke_0022B620(arg0);
     }
 }
@@ -523,9 +523,57 @@ block_pass:
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", com_kamui);
+s32 com_kamui(PLW *arg0) {
+    s32 uninit_v0;
+    s32 temp_s0;
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", com_eye);
+    temp_s0 = (s32)arg0 + 0x2F8;
+    if (cmd_214p_check((PLW *)arg0, temp_s0) == 1) {
+        if (M2C_FIELD(arg0, s8 *, 0x3C8) == 0) {
+            return 0;
+        }
+        if ((arg0->unk_004 == 1) && (arg0->unk_005 == 0) && (arg0->unk_006 == 7) && (M2C_FIELD(arg0, u16 *, 0x200) == 6)) {
+            pl_special_set((PLW *) arg0);
+            arg0->unk_200 = 7U;
+            arg0->dir = (u8) arg0->opp_dir;
+            arg0->unk_1AF = 1;
+            pl_sp_punch(arg0, temp_s0);
+            return 1;
+        }
+fail:
+block_8:
+        /* Duplicate return node #9. Try simplifying control flow for better match */
+        goto end;
+    }
+end:
+    return 0;
+}
+
+s32 com_eye(PLW *arg0) {
+    s32 uninit_v0;
+    s32 temp_s0;
+
+    temp_s0 = (s32)arg0 + 0x300;
+    if (cmd_236p_check((PLW *)arg0, temp_s0) == 1) {
+        if (M2C_FIELD(arg0, s8 *, 0x3C8) == 0) {
+            return 0;
+        }
+        if ((arg0->unk_004 == 1) && (arg0->unk_005 == 0) && (arg0->unk_006 == 7) && (M2C_FIELD(arg0, u16 *, 0x200) == 6)) {
+            pl_special_set((PLW *) arg0);
+            arg0->unk_200 = 8U;
+            arg0->dir = (u8) arg0->opp_dir;
+            arg0->unk_1AF = 1;
+            pl_sp_punch(arg0, temp_s0);
+            return 1;
+        }
+fail:
+block_8:
+        /* Duplicate return node #9. Try simplifying control flow for better match */
+        goto end;
+    }
+end:
+    return 0;
+}
 
 s32 cmd_gc_check();
 M2C_UNK pl_gc_set(s32);
