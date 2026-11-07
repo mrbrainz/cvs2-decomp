@@ -697,7 +697,38 @@ s32 cmd_gc27_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl27", em27_special_ck);
+s32 em27_special_ck(void *arg0);
+s32 em27_special_ck(void *arg0) {
+    u16 temp_v0;
+    void *temp_a1;
+
+    temp_v0 = M2C_FIELD(arg0, u16 *, 0x200);
+    temp_a1 = M2C_FIELD(arg0, void **, 0x3AC);
+    switch (temp_v0) {
+    case 8:
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+        /* fallthrough */
+    case 0:
+    case 1:
+    case 2:
+    yes:
+        return 1;
+    case 3:
+    case 4:
+    case 5:
+        if (M2C_FIELD(temp_a1, s8 *, 0x22) >= 2) goto zero;
+        return 1;
+    case 6:
+        return em_super_ck();
+    case 7:
+        if (M2C_FIELD(temp_a1, s8 *, 0x22) < 2) {
+            return em_super_ck();
+        }
+    default:
+    zero:
+        return 0;
+    }
+}
 
 void em27_special(PLW *wk) {
     pl27_special(wk);
