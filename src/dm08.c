@@ -138,7 +138,27 @@ INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id03_move);
 
 INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id04);
 
-INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id05);
+struct dm08_float4 { f32 a, b, c, d; };
+void dm08_id05(PLW *wk);
+void dm08_id05(PLW *wk) {
+    PLW *temp_t0;
+    s8 temp_a1;
+
+    temp_t0 = wk->owner;
+    if ((u8) wk->unk_021 & 0x80) {
+        wk->unk_002 = 0;
+    } else {
+        wk->unk_002 = 1;
+    }
+    wk->disp_flags |= 0x4400;
+    *(struct dm08_float4 *)((u8 *)wk + 0x60) = *(struct dm08_float4 *)((u8 *)temp_t0 + 0x60);
+    M2C_FIELD(wk, f32 *, 0x100) = 0.109375f * (f32) ((u8) wk->unk_021 % 9);
+    M2C_FIELD(wk, f32 *, 0x104) = 0.109375f * (f32) ((u8) wk->unk_021 / 9);
+    temp_a1 = temp_t0->unk_004;
+    if (temp_a1 == 2) {
+        Push_work(wk);
+    }
+}
 
 extern u8 num_uv_tbl[];
 void dm08_id06(PLW *wk);
