@@ -124,15 +124,26 @@ void render_on_flip(uint64_t n, PS2Runtime *rt) {
               for (int l = 0; l < 16; ++l) { int c = 0; for (uint32_t nd = rd(0x485370 + 4 * l); nd && nd < 0x2000000u && c < 300; nd = rd(nd + 0xC)) ++c; c2[l] = c; if (c != last[l]) chg = true; }
               if (chg) { std::cout << "[probe] layers flip=" << n << ":"; for (int l = 0; l < 16; ++l) { std::cout << ' ' << c2[l]; last[l] = c2[l]; } std::cout << std::endl; } }
             if (cnt >= 50 && handler_ok) ++run; else run = 0;
-            if (run > settle) {
-                should_save = true;
+            // Series: CVS2_PROBE_SCENE_EVERY=<flips> (default 0 = single shot) saves up to 8 frames, each with its own
+            // PNG/dump named <png stem>_<flip>, so a settled fight frame can be chosen after the round-intro wipe.
+            static const uint64_t every = std::getenv("CVS2_PROBE_SCENE_EVERY") ? std::strtoull(std::getenv("CVS2_PROBE_SCENE_EVERY"), nullptr, 0) : 0;
+            static int series_saved = 0;
+            bool hit = run > settle && (every == 0 || ((run - settle - 1) % every == 0));
+            if (hit) {
                 std::cout << "[probe] scene gate hit at flip " << n << " (layer7 nodes " << cnt << ")" << std::endl;
+                std::string stem = every ? std::to_string(n) : std::string();
+                if (every) {
+                    std::string png = png_out_path; size_t dot = png.rfind('.');
+                    png = (dot == std::string::npos ? png : png.substr(0, dot)) + "_" + stem + ".png";
+                    if (stbi_write_png(png.c_str(), int(w), int(h), 4, pixels.data(), int(w) * 4)) std::cout << "[probe] Saved frame " << n << " to " << png << std::endl;
+                } else should_save = true;
                 if (const char *pre = std::getenv("CVS2_PROBE_RAMDUMP")) {
-                    std::string base(pre);
+                    std::string base(pre); if (every) base += "_" + stem;
                     if (FILE *f = std::fopen((base + ".ram").c_str(), "wb")) { std::fwrite(r, 1, 32u << 20, f); std::fclose(f); }
                     if (FILE *f = std::fopen((base + ".vu1code").c_str(), "wb")) { std::fwrite(rt->memory().getVU1Code(), 1, 16384, f); std::fclose(f); }
                     if (FILE *f = std::fopen((base + ".vu1data").c_str(), "wb")) { std::fwrite(rt->memory().getVU1Data(), 1, 16384, f); std::fclose(f); }
                 }
+                if (every && ++series_saved >= 8) png_saved = true;
             }
         } else if (png_target_flip > 0) {
             if (n >= png_target_flip && !png_saved) should_save = true;
