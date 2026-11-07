@@ -698,7 +698,58 @@ void ge_model_008(s32 a0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", ge_model_009);
+M2C_UNK ge_model_009_flash(void *);
+M2C_UNK ge_model_009_sub(void *);
+void ge_model_009(PLW *arg0);
+void ge_model_009(PLW *arg0) {
+    s32 uninit_v0;
+    s8 temp_a1;
+
+    temp_a1 = arg0->unk_004;
+    switch (temp_a1) {                              /* irregular */
+    case 0x0:
+        arg0->unk_004 = (s8) (temp_a1 + 1);
+        arg0->unk_002 = 1;
+        arg0->unk_020 = (s8) ge_no;
+        arg0->disp_flags = (s32) (arg0->disp_flags | 0x30);
+        arg0->unk_048 = 1.0f;
+        arg0->alpha = 1.0f;
+        arg0->vel_y = 0;
+        if ((u8)arg0->unk_08F == 0) {
+            arg0->unk_04C = 0.95f;
+        } else {
+            arg0->unk_04C = 1.0f;
+        }
+        arg0->unk_050 = 1.0f;
+        ge_model_009_sub(arg0);
+        /* fallthrough */
+    case 0x1:
+        if (edit_dead_check((s32) arg0) == 0) {
+            if (arg0->unk_020 != ge_no) {
+                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                arg0->timer = 6;
+                arg0->unk_020 = (s8) ge_no;
+                break;
+            }
+            ge_model_009_flash(arg0);
+            break;
+        }
+        break;
+    case 0x2:
+        if (edit_dead_check((s32) arg0) == 0) {
+            arg0->timer = (s16) (arg0->timer - 1);
+            if (arg0->timer <= 0) {
+                arg0->unk_004 = 1;
+                ge_model_009_sub(arg0);
+                break;
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", ge_model_009_sub);
 
