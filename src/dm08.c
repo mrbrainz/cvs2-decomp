@@ -140,7 +140,27 @@ INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id04);
 
 INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id05);
 
-INCLUDE_ASM("asm/nonmatchings/dm08", dm08_id06);
+extern u8 num_uv_tbl[];
+void dm08_id06(PLW *wk);
+void dm08_id06(PLW *wk) {
+    PLW *hp_owner = wk->owner;
+
+    if ((u8) wk->unk_021 == 0xFF) {
+        Push_work(wk);
+        return;
+    }
+    wk->unk_002 = 1;
+    wk->disp_flags |= 0x4000;
+    {
+        u8 *t0 = num_uv_tbl;
+        u8 *t1 = num_uv_tbl + 4;
+        M2C_FIELD(wk, f32 *, 0x100) = *(f32 *)(t0 + (u8) wk->unk_021 * 8);
+        M2C_FIELD(wk, f32 *, 0x104) = *(f32 *)(t1 + (u8) wk->unk_021 * 8);
+    }
+    if (hp_owner->unk_004 == 2) {
+        Push_work(wk);
+    }
+}
 
 void dm08_id07(PLW *wk);
 void dm08_id07(PLW *wk) {
