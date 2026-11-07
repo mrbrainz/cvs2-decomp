@@ -422,11 +422,95 @@ INCLUDE_ASM("asm/nonmatchings/ge", ge_model_011);
 
 INCLUDE_ASM("asm/nonmatchings/ge", ge_model_012_sub);
 
-INCLUDE_ASM("asm/nonmatchings/ge", ge_model_012);
+M2C_UNK ge_model_012_sub(void *);
+void ge_model_012(PLW *arg0);
+void ge_model_012(PLW *arg0) {
+    s32 uninit_v0;
+    s8 temp_a1;
+
+    temp_a1 = arg0->unk_004;
+    switch (temp_a1) {                              /* irregular */
+    case 0x0:
+        arg0->unk_004 = (s8) (temp_a1 + 1);
+        arg0->unk_002 = 1;
+        arg0->unk_021 = (s8) ge_no;
+        arg0->unk_005 = 0;
+        arg0->timer2 = 0;
+        /* fallthrough */
+    case 0x1:
+        if (edit_dead_check((s32) arg0) == 0) {
+            if ((u8) arg0->unk_021 != (u8) ge_no) {
+                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                arg0->timer = 6;
+                arg0->unk_021 = (s8) ge_no;
+                break;
+            }
+            ge_model_012_sub(arg0);
+            break;
+        }
+        break;
+    case 0x2:
+        if (edit_dead_check((s32) arg0) == 0) {
+            arg0->timer = (s16) (arg0->timer - 1);
+            if (arg0->timer <= 0) {
+                arg0->unk_004 = 1;
+                arg0->unk_005 = 0;
+                ge_model_012_sub(arg0);
+                break;
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", ge_model_013_sub);
 
-INCLUDE_ASM("asm/nonmatchings/ge", ge_model_013);
+M2C_UNK ge_model_013_sub(void *);
+void ge_model_013(PLW *arg0);
+void ge_model_013(PLW *arg0) {
+    s32 uninit_v0;
+    s8 temp_a1;
+
+    temp_a1 = arg0->unk_004;
+    switch (temp_a1) {                              /* irregular */
+    case 0x0:
+        arg0->unk_004 = (s8) (temp_a1 + 1);
+        arg0->unk_002 = 1;
+        arg0->unk_021 = (s8) ge_no;
+        arg0->unk_005 = 0;
+        arg0->timer2 = 0;
+        /* fallthrough */
+    case 0x1:
+        if (edit_dead_check((s32) arg0) == 0) {
+            if ((u8) arg0->unk_021 != (u8) ge_no) {
+                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                arg0->timer = 6;
+                arg0->unk_021 = (s8) ge_no;
+                break;
+            }
+            ge_model_013_sub(arg0);
+            break;
+        }
+        break;
+    case 0x2:
+        if (edit_dead_check((s32) arg0) == 0) {
+            arg0->timer = (s16) (arg0->timer - 1);
+            if (arg0->timer <= 0) {
+                arg0->unk_004 = 1;
+                arg0->unk_005 = 0;
+                ge_model_013_sub(arg0);
+                break;
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", ge_model_014);
 
