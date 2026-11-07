@@ -12,6 +12,8 @@ arrays and output path change.
 """
 import argparse, os, re, bisect
 
+SOFT_DOUBLE_LIBM = {"atan", "atan2", "cos", "sin", "fabs", "floor", "sqrt", "rint", "__ieee754_rem_pio2",
+                    "__ieee754_sqrt", "__kernel_cos", "__kernel_sin", "__kernel_rem_pio2"}
 SYM = os.path.join(os.path.dirname(__file__), "..", "config", "symbol_addrs.txt")
 
 
@@ -70,6 +72,12 @@ def main():
         if name not in syms:
             raise SystemExit("override %s not in symbol_addrs.txt" % name)
         stubs.setdefault(syms[name], "%s@0x%08X" % (name, syms[name]))
+
+    # The analyzer auto-stubs libm names to host handlers that read floats from $f12/$f0. This game's
+    # libm is the soft-double one (doubles in GPR pairs, dp* helpers): stubbing cos/sin/... returns
+    # garbage (P41: cos(0) came back 0, zeroing every joint matrix). Keep these as recompiled guest code.
+    for st in [k for k, v in stubs.items() if v.split("@")[0] in SOFT_DOUBLE_LIBM]:
+        del stubs[st]
 
     mmio = [int(k, 16) for k in re.findall(r'^"(0x[0-9A-Fa-f]+)" = "0x[0-9A-Fa-f]+"', text, re.M)]
     for addr in mmio:

@@ -567,7 +567,7 @@
     "note": "2026-11-06 PARTIAL. Harness try/scratch/p40/vu1rerun.cpp (local, not committed) loads the save state vu1Memory/vu1MicroMem into VU1Interpreter with TOP=0xd ITOP=0 (from eeHwRegs VIF1 TOP/ITOP) and diffs data memory after the run. Entry PC is not recorded in the save state and our MSCALs always use PC 0 (every sampled call). From PC 0 the program exits after 14 cycles with 0 differing qwords (tests nothing); PC 0x58 runs 173 cycles and rewrites 22 qwords; PC 0x60/0x80 run until the 2M-cycle limit (the interpreter does not reach an E bit from there). So no verdict yet. Also: our VU1 microcode in the fight differs from the save state in 1,581 of 2,048 slots (ours is stable between calls: 60k vs 120k MSCAL differ in 82 slots), probably different programs loaded at different moments, UNVERIFIED. NEXT: get the real entry PC and microprogram at the save state moment (Internal Structures.dat holds VU1 TPC/CMSAR1) or dump our code at the same game moment before concluding. 2026-11-06 (entry PC resolved) Save state PCSX2 Internal Structures.dat section vuMicroRegs holds VU1 VF/VI at offset 0x3d20 (VF[1]=320.0 camera const; CMSAR1 VI[31]=0 so entry PC 0; TPC VI[26]=0x64). The microcode at PC 0 only runs lq vf1..vf11 from data memory 2..12 then E-bits; the real work is the MSCNT continuation at PC 0x58. Harness now runs MSCAL(0) then one resume with TOP=0xd ITOP=0 and the saved VF/VI loaded: our interpreter reproduces the stored vu1Memory in 1,020 of 1,024 qwords (4 differ: small S/T differences 0.100452 vs 0.100503 and XYZ int bits, in one triangle). Without the saved VF/VI 16 qwords differ (colour 128s and w=1417.24 missing), so VF state persists across runs. CAVEATS: saved VF/VI are END state, not start state, so the 4 diffs may be register-dependent rather than a bug; qwords the program does not write match trivially (a poison test was inconclusive); one batch only. Verdict so far: no evidence of a VU1 interpreter bug on this batch, which moves suspicion to the GS draw path (the XGKICK output did draw triangles in the harness: STQ with RGBA 128, fst=0)."
    },
    {
-    "id": "P41",
+    "id": "P43",
     "order": 2,
     "phase": "Q3",
     "size": "M",
@@ -575,14 +575,12 @@
     "depends": [],
     "row": "Port / Static recomp",
     "read": [
-     "P37 note (docs/port-backlog.js)",
-     "config/symbol_addrs.txt flPS2AddMatrix_*",
-     "tools/compilers/ps2recomp/ps2xRuntime/src/lib (COP2/VU0 macro support)"
+     "P41 note (docs/port-backlog.js)",
+     "try/scratch/p41/fight-libm-fix.png"
     ],
-    "title": "Stage and character 3D batches carry zero matrices from the EE side (find the producer)",
-    "description": "P37 evidence: VIF1 UNPACKs 13 vectors per batch and the matrix slots (VU1 qw2-4, qw6-8) are zero in the EE-built packet for every 3D batch after the first of a frame, so all vertices project to one point (cliffs write 0 px; characters likely the same, P36). Find which guest function writes those packet words, run the same call in PCSX2 (pcsx2 MCP breakpoint plus ice-stage save state) and in the recomp, and locate the first divergence (candidates: flPS2AddMatrix_0000..0019 0x12AFE0-0x131200, COP2/VU0 macro ops, FPU). UNVERIFIED which.",
-    "done_when": "Producer function and the first wrong value/instruction named with evidence (PCSX2 vs recomp); fix applied or follow-up ticket filed.",
-    "note": "2026-11-07 EVIDENCE: matrix packets are built by flExecuteClay (0x129E80), which calls a per-clay-type builder via jalr at 0x12A0F8 ([[clay+0x40]+0x10], type = [[clay+0x40]+0x14]) and queues the result with flPS2DmaAddQueue (ra 0x12A1B8). flmatMul (0x1255F0) is cleared: 760k calls from the AddMatrix functions, none had an all-zero input; its recompiled vmulax/vmadday/vmaddaz/vmaddw match the asm. Right after the builder returns, the packet word at pk+0x40 (matrix row 0, normally 460c5adb) is zero for clay type 3 (36 of the first 40 hits) and type 0 (4), first seen around call 1132 (early; not confirmed to be the fight frames). In the last ice-stage frame about 12 consecutive 3D chains carry zero rows and the following ones carry VIEWPROJ values. NEXT: log the builder target address for zero packets in the fight frames only, map it to its flPS2AddMatrix_xxxx, and check whether it reads flMATRIX slots or flPS2VIEWPROJ before they are written (UNVERIFIED), then compare the same sequence in PCSX2. 2026-11-07 (later): ~16% of clay packets are zero (42,063 of 260,000 calls at the fight replay), built by flPS2AddMatrix_0013 (0x12F7B0, type 3) and flPS2AddMatrix_000F (0x12E550, type 4). Cause of the zeros found at the INPUT: in the zero packets flMATRIX slot 0 (0x4554B0, the object/world matrix) is a zero 3x3 with only [3][3]=1, while flMATRIX+0x840 (0x455CF0) is a valid view rotation and flPS2VIEWPROJ (0x4553F0) is valid, so flmatMul correctly yields zero rows. flmatMul and the packet writers are therefore not at fault. NEXT: find who writes flMATRIX slot 0 for those objects (flmatrLoad and the callers of the matrix-stack setters, possibly FPU/sin-cos or quaternion code) and compare the same object in PCSX2 (UNVERIFIED which function). 2026-11-07 (slot 0 writer): flMATRIX slot 0 is written by flSetRenderState(0x19, m) (case a0 0x19..0x38 copies 64 bytes to flMATERIAL+0x480+a0*64 = 0x4554B0 for 0x19). In the fight replay 43,325 of 303,500 such calls pass a zero 3x3 (only [3][3]=1); the first is at call 3802, ra 0x13D924 = draw_work_model_exec (0x13D8A0). The identity calls come from nfDisp_Sprite/cptrans_pos_calc (ra 0x13CC60) and are fine. draw_work_model_exec walks a joint hierarchy: the root matrix it receives (a2, built by draw_work_model_sub 0x13D500) is NEVER zero (0 of 220,000 calls), so the zero 3x3 comes from the per-node step flmatMul(out, node+0x60, parent) (or flmatCopy for the first node): node-local matrices at +0x60 of the joint nodes are zero or the product degenerates (UNVERIFIED which). NEXT: dump node+0x60 for the zero case (and who writes those joint matrices: the motion/animation update, possibly FPU or COP2 code), and compare the same model in PCSX2 (needs PCSX2 running with the ice-stage state; the pcsx2 MCP was not connected this session)."
+    "title": "Fight frame after the libm fix: fighters missing, HUD text/gauges garbled, FIGHT banner streaked",
+    "description": "After P41 (soft-double libm ABI) the ice stage renders (cliffs, sky, bear). Remaining differences vs the PCSX2 reference (try/scratch/p37/ice-stage.p2s Screenshot.png): both fighters are absent, HUD gauges and text are garbled, and the ROUND/FIGHT banner is streaked. UNVERIFIED causes: more name-stubbed host handlers with a different ABI than the game's (see 626 ps2_stubs bodies in port/build/recomp-gen/out2: __divdi3, fabs/abs variants, memcpy-like), other zero matrices (re-run the P41 flmatMul/flSetRenderState probes), or GS-side texture/strip issues (P37 items 4-5).",
+    "done_when": "Fight frame at flip 1925 shows both fighters and a legible HUD, compared with the PCSX2 screenshot."
    }
   ],
   "completed_ids": [
@@ -598,6 +596,7 @@
    "P32",
    "P33",
    "P35",
+   "P41",
    "P42"
   ]
  },
