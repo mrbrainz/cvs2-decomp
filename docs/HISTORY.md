@@ -15,6 +15,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-07 (Match: unsigned normal-kick flag; Codex): matched pl06/pl06_nml_k00 (8ed35945) by changing the saved 0/1 flag from s8 to u8, reproducing daddiu. Game INCLUDE_ASM 2,268 -> 2,267; full byte-identical build and coverage check passed. Tested the same type change on four other drafts without a match; explicit if/else forms for pl16_sp43 and pl1d_sp22 worsened their shared two-diff branch pattern. Scratch: try/scratch/near_group_20261107. Uncommitted: none. Running: none known. Released: Docs; queue target finished.
+
 - 2026-11-07 (Match: unsigned special-move countdown; Codex): matched pl29/pl29_sp44 (31100342) by using an unsigned compound decrement, producing the original lbu instead of lb. Game INCLUDE_ASM 2,269 -> 2,268; full byte-identical build and coverage check passed. Tested 36 declaration/alias-order variants of st00_0b_move (all remained two TU diff lines); four normal-move branch-delay and pl27/move_0801 branch-likely near misses remain unresolved. Scratch: try/scratch/near_group_20261107. Uncommitted: none. Running: none known. Released: Docs; queue target finished.
 
 - 2026-11-07 (Match: move call arguments; Codex): matched pl02/pl02_nml_k00 (7e9d6dfc) and pl1a/pl1a_sp35 (3374f74d) by removing spurious rate_x_dir arguments; pl1a also needed the frm_03 store before land_pos_set, as shown by the call delay slot. Game INCLUDE_ASM 2,271 -> 2,269; full byte-identical builds and coverage checks passed. Four normal-move drafts and two st00 stage drafts remain two TU diff lines from their targets (scratch try/scratch/near_group_20261107). Uncommitted: none. Running: none known. Released: Docs; queue targets finished.
