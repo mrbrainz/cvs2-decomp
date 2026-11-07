@@ -125,7 +125,33 @@ INCLUDE_ASM("asm/nonmatchings/dm22", dm22_mes_move);
 
 INCLUDE_ASM("asm/nonmatchings/dm22", dm22_work_set);
 
-INCLUDE_ASM("asm/nonmatchings/dm22", dm22_work_ini);
+struct batch_vec3 { f32 x, y, z; };
+extern u8 model_work[];
+extern u8 dm22_pos_tbl[];
+extern u8 dm22_scl_tbl[];
+extern u8 dm22_set_tbl[];
+extern u8 dm22_tbl[];
+void dm22_work_ini(PLW *wk);
+void dm22_work_ini(PLW *wk) {
+    void *temp_a3;
+    void *temp_t0;
+    void *temp_t3;
+    void *temp_v1;
+
+    wk->vel_x = 0;
+    temp_v1 = (u8 *)dm22_set_tbl + (wk->unk_023 * 4);
+    temp_t3 = (void *) ((((s32 *)dm22_tbl)[M2C_FIELD(temp_v1, s8 *, 1)]) + (wk->vel_x * 8));
+    temp_t0 = (u8 *)dm22_pos_tbl + (M2C_FIELD(temp_t3, s8 *, 2) * 0xC);
+    *(struct batch_vec3 *)((u8 *)wk + 0x30) = *(struct batch_vec3 *)temp_t0;
+    temp_a3 = (u8 *)dm22_scl_tbl + (M2C_FIELD(temp_t3, s8 *, 3) * 0xC);
+    *(struct batch_vec3 *)((u8 *)wk + 0x48) = *(struct batch_vec3 *)temp_a3;
+    wk->acc_y = (s32) M2C_FIELD(temp_v1, s8 *, 0);
+    wk->disp_flags = 0x31;
+    wk->unk_088 = (s16) M2C_FIELD(temp_v1, s8 *, 0);
+    wk->unk_02C = model_work + 0x40;
+    wk->timer = M2C_FIELD(temp_t3, s16 *, 0);
+    wk->unk_002 = M2C_FIELD(temp_t3, s8 *, 7);
+}
 
 extern void (*dm22_work_move_jp__179[2])();
 void dm22_work_move();
