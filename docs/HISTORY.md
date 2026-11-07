@@ -15,6 +15,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-07 (Match: stage loop initializer; Codex): matched st05/st05_01_pull_sub7 (ed2e95c9) with aggregate vector copies and a full-width loop counter. Game INCLUDE_ASM 2,232 -> 2,231; queue finished, full byte-identical build and coverage passed. Related sub5/sub6 aggregate drafts remain 34/32 TU diff lines due to loop and register allocation; scratch try/scratch/stage_group3_20261107. Uncommitted: unrelated port/recomp/probe.cpp. Running: Port Static recomp claimed (Claude). Released: Docs.
+
 - 2026-11-07 (Match: stage copy pair; Codex): matched st02/st02_04_pull_sub2 and st02/st02_04_pull_sub3 (9d615747) using shared three-float aggregate copies for position and scale. Game INCLUDE_ASM 2,234 -> 2,232; batch queue entries finished, full byte-identical build and coverage passed. st00_07_pull_sub and st05_03_pull_sub still need loop/register scheduling; scratch try/scratch/stage_group2_20261107. Uncommitted: unrelated port/recomp/probe.cpp. Running: Port Static recomp claimed (Claude). Released: Docs.
 
 - 2026-11-07 (Match: stage initializer group; Codex): matched st00/st00_09_pull_sub and st04/st04_01_pull_sub (cb44d569), plus st05/st05_01_pull_sub2 (8cfd1022). Shared float aggregate copies reproduced position and angle loads; st05 additionally needed a typed table-entry address and allocation in condition. Game INCLUDE_ASM 2,237 -> 2,234; queue entries finished, full byte-identical builds and coverage passed. Survey found 15 remaining stage pull_sub drafts before these matches; scratch try/scratch/stage_group_20261107. Uncommitted: unrelated port/recomp/probe.cpp. Running: Port Static recomp claimed (Claude). Released: Docs.
