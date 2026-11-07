@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void free14_ps_char_set(PLW *wk);
 typedef struct { f32 a, b, c, d; } V4f;
 typedef struct { f32 x, y, z; } V3f;
 void free14_ers();
@@ -252,4 +253,33 @@ void efct14_char_set(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/free14", free14_ps_char_set);
+void free14_ps_char_set(PLW *wk) {
+    PLW *temp_a3;
+    PLW *temp_t0;
+    u8 *temp_a2;
+    u8 *temp_a1;
+    s8 current;
+    u8 eff;
+
+    temp_a3 = wk->owner;
+    temp_t0 = wk->link;
+    temp_a2 = temp_a3->cd->anim;
+    temp_a1 = &temp_a2[M2C_FIELD(temp_a2, s32 *, 0xC)];
+
+    if (temp_t0->frame->eff_no != 0) {
+        wk->unk_002 = 1;
+        current = wk->unk_022;
+        eff = temp_t0->frame->eff_no;
+        if (current == eff) {
+            if (temp_a3->unk_14E == 0) {
+                ef_char_move(wk);
+            }
+        } else {
+            wk->unk_022 = temp_t0->frame->eff_no;
+            ef_char_set(wk, temp_a1, (s32)temp_t0->frame->eff_no);
+        }
+    } else {
+        wk->unk_002 = 0;
+        wk->unk_022 = 0;
+    }
+}
