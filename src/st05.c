@@ -487,4 +487,52 @@ loop_1:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_10_pull_sub);
+void st05_10_pull_sub(void);
+void st05_10_pull_sub(void) {
+    u8 *temp_v0;
+    s32 var_s1;
+    s32 var_s2;
+    s32 var_s3;
+    void *temp_v0_2;
+
+    temp_v0 = 0;
+    if ((temp_v0 = (void *)Pull_work(0, 7, 1)) != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = stage_wk_move;
+        M2C_FIELD(temp_v0, s32 *, 0x90) = 0x6D;
+        M2C_FIELD(temp_v0, s16 *, 0x88) = (s16) M2C_FIELD(temp_v0, s32 *, 0x90);
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work;
+        M2C_FIELD(temp_v0, s16 *, 0x1C) = 0;
+        M2C_FIELD(temp_v0, s32 *, 0x28) = 3;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = 0x11;
+        var_s2 = 0x6E;
+        var_s3 = 0x12C;
+        var_s1 = 0;
+        *(struct stage_v3 *)((u8 *)temp_v0 + 0x30) = *(struct stage_v3 *)&st05_def_tbl[0x30];
+        *(struct stage_v3 *)((u8 *)temp_v0 + 0x54) = *(struct stage_v3 *)((u8 *)temp_v0 + 0x30);
+        M2C_FIELD(temp_v0, f32 *, 0x34) += 30.0f;
+        M2C_FIELD(temp_v0, s32 *, 0x7C) = 0x3F800000;
+loop_2:
+        temp_v0_2 = (void *) (Pull_work(0, 7, 1));
+        if (temp_v0_2 != 0) {
+            M2C_FIELD(temp_v0_2, void (**)(), 0x10) = stage_wk_move;
+            M2C_FIELD(temp_v0_2, s32 *, 0x90) = var_s2;
+            M2C_FIELD(temp_v0_2, s16 *, 0x88) = (s16) M2C_FIELD(temp_v0_2, s32 *, 0x90);
+            M2C_FIELD(temp_v0_2, u8 **, 0x2C) = model_work;
+            M2C_FIELD(temp_v0_2, s16 *, 0x1C) = 0;
+            M2C_FIELD(temp_v0_2, s8 *, 0x21) = var_s1;
+            M2C_FIELD(temp_v0_2, s32 *, 0x28) = 0x1003;
+            M2C_FIELD(temp_v0_2, s8 *, 0x20) = 0x12;
+            var_s2 += 4;
+            *(struct stage_v3 *)((u8 *)temp_v0_2 + 0x30) = *(struct stage_v3 *)st05_def_tbl;
+            M2C_FIELD(temp_v0_2, void **, 0x18) = temp_v0;
+            M2C_FIELD(temp_v0_2, void **, 0xBC) = (void *) (temp_v0 + 0xC0);
+            M2C_FIELD(temp_v0_2, s16 *, 0x1C) = var_s3;
+            M2C_FIELD(temp_v0_2, s8 *, 0x22) = var_s1;
+            var_s1 += 1;
+            var_s3 += 0x28;
+            if (var_s1 < 2) {
+                goto loop_2;
+            }
+        }
+    }
+}
