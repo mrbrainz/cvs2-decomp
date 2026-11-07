@@ -147,7 +147,32 @@ void pls2b_int1(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls2b", pls2b_mov1);
+struct vec3 { f32 x,y,z; };
+struct vec4 { f32 x,y,z,w; };
+void pls2b_mov1(PLW *wk);
+void pls2b_mov1(PLW *wk) {
+    PLW *temp_s0;
+
+    temp_s0 = wk->owner;
+    ef_char_move(wk);
+    if (screen_lr_ck(wk) == 0) {
+        wk->unk_004 += 1;
+        return;
+    }
+    if (((temp_s0->unk_004 != 1) && (temp_s0->unk_005 != 1)) || (wk->pos_y < temp_s0->ground_y)) {
+        wk->unk_004 += 1;
+        return;
+    }
+    if ((s8) wk->frm_flags < 0) {
+        wk->unk_004 += 1;
+        return;
+    }
+    wk->disp_flags = temp_s0->disp_flags;
+    *(struct vec4 *)((u8 *)wk + 0x60) = *(struct vec4 *)((u8 *)temp_s0 + 0x60);
+    *(struct vec3 *)((u8 *)wk + 0x48) = *(struct vec3 *)((u8 *)temp_s0 + 0x48);
+    wk->unk_048 *= 1.1f;
+    wk->unk_04C *= 1.1f;
+}
 
 void pls2b_int2(PLW *wk);
 void pls2b_int2(PLW *wk) {
