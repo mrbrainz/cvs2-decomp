@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void efct10_char_set(PLW *wk);
 void efct10_ers();
 void efct10_die();
 
@@ -95,4 +96,37 @@ void efct10_ers(PLW *wk) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct10", efct10_char_set);
+void efct10_char_set(PLW *wk) {
+    PLW *temp_a3;
+    s8 temp_a0;
+    u8 temp_v1;
+    s8 temp_a2_2;
+    u8 *temp_a1;
+    u8 *temp_a2;
+
+    temp_a3 = wk->owner;
+    temp_a2 = temp_a3->cd->anim;
+    temp_a1 = &temp_a2[M2C_FIELD(temp_a2, s32 *, 0xC)];
+    if (temp_a3->frame->eff_no != 0) {
+        wk->unk_002 = 1;
+        temp_a2_2 = wk->unk_022;
+        temp_v1 = temp_a3->frame->eff_no;
+        if (temp_a2_2 == temp_v1) {
+            if (temp_a3->unk_14E == 0) {
+                ef_char_move(wk);
+            }
+        } else {
+            wk->unk_022 = temp_a3->frame->eff_no;
+            ef_char_set(wk, temp_a1, (s32) temp_a3->frame->eff_no);
+        }
+        temp_a0 = wk->unk_022;
+        if ((temp_a0 == 0xD) || (temp_a0 == 0xE)) {
+            wk->unk_024 = 0;
+            return;
+        }
+        wk->unk_08B = -1;
+        return;
+    }
+    wk->unk_002 = 0;
+    wk->unk_022 = 0;
+}

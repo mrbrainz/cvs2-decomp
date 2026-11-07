@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void efct0a_char_set(PLW *wk);
 void efct0a_ers();
 void efct0a_die();
 
@@ -87,4 +88,41 @@ void efct0a_ers(PLW *wk) {
     Push_work();
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct0a", efct0a_char_set);
+void efct0a_char_set(PLW *wk) {
+    PLW *temp_a3;
+    u8 temp_v1;
+    s8 temp_a2_2;
+    u8 *temp_a1;
+    u8 *temp_a2;
+
+    temp_a3 = wk->owner;
+    temp_a2 = temp_a3->cd->anim;
+    temp_a1 = &temp_a2[M2C_FIELD(temp_a2, s32 *, 0xC)];
+    if (temp_a3->frame->eff_no != 0) {
+        wk->unk_002 = 1;
+        temp_a2_2 = wk->unk_022;
+        temp_v1 = temp_a3->frame->eff_no;
+        if (temp_a2_2 == temp_v1) {
+            if (temp_a3->unk_14E == 0) {
+                ef_char_move(wk);
+            }
+        } else {
+            wk->unk_022 = temp_a3->frame->eff_no;
+            ef_char_set(wk, temp_a1, (s32) temp_a3->frame->eff_no);
+        }
+    } else {
+        wk->unk_002 = 0;
+        wk->unk_022 = 0;
+    }
+    if (wk->frm_03 == 0) {
+        wk->disp_flags = 0x400;
+        wk->scale_x = 0x3F19999A;
+        wk->scale_y = 0x3E99999A;
+        wk->scale_z = 0x3F19999A;
+        return;
+    }
+    wk->disp_flags = 0;
+    wk->scale_x = 0x3F800000;
+    wk->scale_y = 0x3F800000;
+    wk->scale_z = 0x3F800000;
+}
