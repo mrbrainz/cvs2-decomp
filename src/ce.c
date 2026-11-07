@@ -639,7 +639,7 @@ void ce_work_mov08_00(void *arg0) {
     if (b[0x23] == 0) {
         *(s32 *)(b + 0x28) = 0x401;
         temp_a1 = (f32 *)((u8 *)dc09_pos_03 + (color_edit_work.bytes[0x3] * 0xC));
-    *(struct batch_v3 *)(b + 0x30) = *(struct batch_v3 *)temp_a1;
+        *(struct batch_v3 *)(b + 0x30) = *(struct batch_v3 *)temp_a1;
         *(s32 *)(b + 0x6C) = 0x3F800000;
         *(s32 *)(b + 0x68) = 0x3F800000;
         *(s32 *)(b + 0x64) = 0x3F800000;
