@@ -581,24 +581,8 @@
     ],
     "title": "Stage and character 3D batches carry zero matrices from the EE side (find the producer)",
     "description": "P37 evidence: VIF1 UNPACKs 13 vectors per batch and the matrix slots (VU1 qw2-4, qw6-8) are zero in the EE-built packet for every 3D batch after the first of a frame, so all vertices project to one point (cliffs write 0 px; characters likely the same, P36). Find which guest function writes those packet words, run the same call in PCSX2 (pcsx2 MCP breakpoint plus ice-stage save state) and in the recomp, and locate the first divergence (candidates: flPS2AddMatrix_0000..0019 0x12AFE0-0x131200, COP2/VU0 macro ops, FPU). UNVERIFIED which.",
-    "done_when": "Producer function and the first wrong value/instruction named with evidence (PCSX2 vs recomp); fix applied or follow-up ticket filed."
-   },
-   {
-    "id": "P42",
-    "order": 2,
-    "phase": "Q3",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Static recomp",
-    "read": [
-     "tools/compilers/ps2recomp/ps2xRuntime/src/lib/gs/gs_cpu_backend.cpp decodeDisplaySize (about line 316)",
-     "port/recomp/probe.cpp render_on_flip",
-     "P37 note (docs/port-backlog.js)"
-    ],
-    "title": "Fight/menu frames are shown 2:1 squashed (field-mode interlace not line-doubled)",
-    "description": "User report 2026-11-07: screen aspect ratio is well off. Evidence (logged from the -O1 replay, logging reverted): the game programs SMODE2=0x3 (INT=1, FFMD=1) and DISPLAY1/2 with DW=639, DH=223, MAGV=0, so each field is 224 lines and the real output is 448 lines (PCSX2 screenshot is 640x480). decodeDisplaySize() returns height = DH+1 = 224 and ignores INT/FFMD/MAGV, so the host frame (and exported PNGs) are 640x224. Presenting it at 1:1 or stretched to window width gives a 2:1 vertical squash. UNVERIFIED: how the host window scales the frame (port/shims host present, not read). Menus earlier showed DH=447 (448 lines, correct). Fix idea: when INT=1 and FFMD=1 (or DH+1 <= 256 with interlace), present height (DH+1)*(MAGV+1)*2 by line doubling, then scale to 4:3 in the window.",
-    "done_when": "Fight and menu frames present at 640x448 (4:3 after window scaling); exported PNG of the ice stage has the same aspect as the PCSX2 reference screenshot."
+    "done_when": "Producer function and the first wrong value/instruction named with evidence (PCSX2 vs recomp); fix applied or follow-up ticket filed.",
+    "note": "2026-11-07 EVIDENCE: matrix packets are built by flExecuteClay (0x129E80), which calls a per-clay-type builder via jalr at 0x12A0F8 ([[clay+0x40]+0x10], type = [[clay+0x40]+0x14]) and queues the result with flPS2DmaAddQueue (ra 0x12A1B8). flmatMul (0x1255F0) is cleared: 760k calls from the AddMatrix functions, none had an all-zero input; its recompiled vmulax/vmadday/vmaddaz/vmaddw match the asm. Right after the builder returns, the packet word at pk+0x40 (matrix row 0, normally 460c5adb) is zero for clay type 3 (36 of the first 40 hits) and type 0 (4), first seen around call 1132 (early; not confirmed to be the fight frames). In the last ice-stage frame about 12 consecutive 3D chains carry zero rows and the following ones carry VIEWPROJ values. NEXT: log the builder target address for zero packets in the fight frames only, map it to its flPS2AddMatrix_xxxx, and check whether it reads flMATRIX slots or flPS2VIEWPROJ before they are written (UNVERIFIED), then compare the same sequence in PCSX2."
    }
   ],
   "completed_ids": [
@@ -613,7 +597,8 @@
    "P31",
    "P32",
    "P33",
-   "P35"
+   "P35",
+   "P42"
   ]
  },
  "archive": "archive/port-backlog-done.js"

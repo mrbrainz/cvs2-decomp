@@ -106,15 +106,7 @@ void render_on_flip(uint64_t n, PS2Runtime *rt) {
             rt->gs().unlockDisplaySnapshot();
             std::cout << "[vram] flip=" << n << " display_fbp=0x" << std::hex << dispFbp << std::dec << " nonzero=" << nz << std::endl;
         }
-        uint32_t *fb = port_framebuffer();
-        if (fb) {
-            uint32_t copyW = std::min<uint32_t>(w, 640);
-            uint32_t copyH = std::min<uint32_t>(h, 448);
-            for (uint32_t y = 0; y < copyH; ++y) {
-                std::memcpy(fb + y * 640, pixels.data() + y * w * 4, copyW * 4);
-            }
-            port_gfx_present();
-        }
+        port_gfx_present_frame(reinterpret_cast<const uint32_t *>(pixels.data()), int(w), int(h));  // P42: own size, 4:3
         bool should_save = false;
         if (png_target_flip > 0) {
             if (n >= png_target_flip && !png_saved) should_save = true;

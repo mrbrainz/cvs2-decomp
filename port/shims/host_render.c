@@ -188,6 +188,36 @@ static void present(void) {
 void port_gfx_present(void) {
     present();
 }
+/* Present an arbitrary RGBA8 (bytes R,G,B,A) host frame, e.g. the recomp GS output, scaled to 4:3.
+ * The PS2 games here run 640x224 field modes that a TV stretches to 4:3 (P42), so the window logical size
+ * is 640x480 whatever the frame height is, and the frame texture has its own size (no port_framebuffer). */
+void port_gfx_present_frame(const uint32_t *px, int w, int h) {
+#ifdef PORT_HAVE_SDL
+    static SDL_Texture *ftex;
+    static int ftex_w, ftex_h;
+    if (!px || w <= 0 || h <= 0 || is_headless()) return;
+    if (!win) {
+        if (SDL_InitSubSystem(SDL_INIT_VIDEO) != 0) { fprintf(stderr, "SDL video: %s\n", SDL_GetError()); headless = 1; return; }
+        win = SDL_CreateWindow("Capcom vs. SNK 2", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 960, 720, SDL_WINDOW_RESIZABLE);
+        ren = win ? SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED) : 0;
+        if (!ren) { fprintf(stderr, "SDL renderer: %s\n", SDL_GetError()); headless = 1; return; }
+    }
+    SDL_RenderSetLogicalSize(ren, 640, 480);
+    if (!ftex || ftex_w != w || ftex_h != h) {
+        if (ftex) SDL_DestroyTexture(ftex);
+        ftex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, w, h);
+        ftex_w = w; ftex_h = h;
+    }
+    if (!ftex) return;
+    SDL_UpdateTexture(ftex, 0, px, w * 4);
+    SDL_RenderClear(ren);
+    SDL_RenderCopy(ren, ftex, 0, 0);  /* null dst: whole 640x480 logical area, i.e. stretched to 4:3 */
+    SDL_RenderPresent(ren);
+    SDL_PumpEvents();
+#else
+    (void)px; (void)w; (void)h;
+#endif
+}
 /* Present, wait for vsync, swap TmpBuff (flPs2State+0x3D8) and flush it, clear the next frame. */
 int flFlip(int mode) {
     (void)mode;
