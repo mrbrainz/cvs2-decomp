@@ -15,6 +15,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-07 (Match: stage object initializer; Codex): matched st06/st06_03_pull_sub (38f0b23f) with three-float aggregate copies and field aliases initialized after allocation. Game INCLUDE_ASM 2,238 -> 2,237; queue finished, full byte-identical build and coverage passed. Related pls26/type05_int_00288A00 is four TU diff lines away (constant register), type04_int_00288830 twelve; scratch try/scratch/pls26_copy_20261107. Uncommitted: none at handoff. Running: Port Static recomp claimed (Claude). Released: Docs.
+
 - 2026-11-07 (Match: pls22 initializer; Codex): aligned existing caller pointer types (741fd81c) and matched pls22/pls22_init_comn (b2acaecb) with three- and four-float aggregate copies. Game INCLUDE_ASM 2,239 -> 2,238; queue finished, full byte-identical builds and coverage passed for both commits. Scratch: try/scratch/pls22_fix_20261107. Uncommitted: none at handoff. Running: Port Static recomp claimed (Claude). Released: Matching / automatch, Docs.
 
 - 2026-11-07 (Match: effect initializer copies; Codex): matched pls2f/pls2f_init_comn and pet1e/efct_set_001AEBA0 (d79e3ef4) using shared three- and four-float aggregate copies. Game INCLUDE_ASM 2,241 -> 2,239; batch queue entries finished, full byte-identical build and coverage passed. pls22/pls22_init_comn has inconsistent existing caller argument types and did not compile as a TU; scratch try/scratch/effect_copy_20261107. Uncommitted: none at handoff. Running: Port Static recomp claimed (Claude). Released: Docs.
