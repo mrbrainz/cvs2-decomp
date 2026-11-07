@@ -580,7 +580,30 @@ void ce_work_mov06(void *arg0) {
     ce_work_mov06_jmp__755[M2C_FIELD(arg0, s8 *, 4)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov06_00);
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} Vec3f_ce;
+struct sample_vec3 { f32 x,y,z; };
+extern u8 dc09_pos_00[];
+void ce_work_mov06_00(void *arg0);
+void ce_work_mov06_00(void *arg0) {
+    s8 *p = (s8 *)arg0;
+    Vec3f_ce *src;
+
+    p[4] = (s8)(p[4] + 1);
+    *(s32 *)(p + 0x28) = 1;
+    src = (Vec3f_ce *)(dc09_pos_00 + color_edit_work.bytes[4] * 0xC);
+    *(Vec3f_ce *)(p + 0x30) = *src;
+    p[2] = 0;
+    if (p[0x23] != 0) {
+        *(s32 *)(p + 0x28) = *(s32 *)(p + 0x28) | 0x400;
+        *(s32 *)(p + 0x64) = 0;
+        *(s32 *)(p + 0x68) = 0;
+        *(s32 *)(p + 0x6C) = 0x3F800000;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov06_01);
 
