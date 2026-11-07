@@ -205,9 +205,62 @@ u8 check_sum2(u8 *arg0, u8 *arg1) {
     return sum;
 }
 
-INCLUDE_ASM("asm/nonmatchings/vms", scramble_set);
+extern u8 *RAM_FREE_WORK_START;
+extern u8 xor_tbl00[];
+extern u8 xor_tbl01[];
+void scramble_set(void);
+void scramble_set(void) {
+    u8 *var_t0;
+    u32 var_a3;
+    u32 temp_a1;
+    u32 temp_a2;
 
-INCLUDE_ASM("asm/nonmatchings/vms", scramble_reset);
+    var_t0 = RAM_FREE_WORK_START;
+    var_a3 = 0;
+    temp_a1 = *((u8 *)xor_tbl00 + M2C_FIELD(var_t0, u8 *, 0x139C));
+    temp_a2 = *((u8 *)xor_tbl01 + M2C_FIELD(var_t0, u8 *, 0x139D));
+    do {
+        var_a3 += 2;
+        M2C_FIELD(var_t0, u8 *, 0) = (u8) (M2C_FIELD(var_t0, u8 *, 0) ^ temp_a1);
+        M2C_FIELD(var_t0, u8 *, 1) = (u8) (M2C_FIELD(var_t0, u8 *, 1) ^ temp_a1);
+        var_t0 += 2;
+    } while (var_a3 < 0x139CU);
+    var_t0 = RAM_FREE_WORK_START;
+    var_a3 = 0;
+    do {
+        var_a3 += 2;
+        M2C_FIELD(var_t0, u8 *, 0) = (u8) (M2C_FIELD(var_t0, u8 *, 0) ^ temp_a2);
+        M2C_FIELD(var_t0, u8 *, 1) = (u8) (M2C_FIELD(var_t0, u8 *, 1) ^ temp_a2);
+        var_t0 += 2;
+    } while (var_a3 < 0x139CU);
+}
+
+void scramble_reset(void);
+void scramble_reset(void) {
+    u8 *var_t0;
+    u32 var_a3;
+    u32 temp_a1;
+    u32 temp_a2;
+
+    var_t0 = RAM_FREE_WORK_START;
+    var_a3 = 0;
+    temp_a1 = *((u8 *)xor_tbl00 + M2C_FIELD(var_t0, u8 *, 0x139C));
+    temp_a2 = *((u8 *)xor_tbl01 + M2C_FIELD(var_t0, u8 *, 0x139D));
+    do {
+        var_a3 += 2;
+        M2C_FIELD(var_t0, u8 *, 0) = (u8) (M2C_FIELD(var_t0, u8 *, 0) ^ temp_a2);
+        M2C_FIELD(var_t0, u8 *, 1) = (u8) (M2C_FIELD(var_t0, u8 *, 1) ^ temp_a2);
+        var_t0 += 2;
+    } while (var_a3 < 0x139CU);
+    var_t0 = RAM_FREE_WORK_START;
+    var_a3 = 0;
+    do {
+        var_a3 += 2;
+        M2C_FIELD(var_t0, u8 *, 0) = (u8) (M2C_FIELD(var_t0, u8 *, 0) ^ temp_a1);
+        M2C_FIELD(var_t0, u8 *, 1) = (u8) (M2C_FIELD(var_t0, u8 *, 1) ^ temp_a1);
+        var_t0 += 2;
+    } while (var_a3 < 0x139CU);
+}
 
 extern u8 mc_icon_idx[];
 extern s32 target_ptr;
