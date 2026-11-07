@@ -1152,7 +1152,39 @@ void pl29_sp43(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp44);
+void pl29_sp44(PLW *arg0);
+void pl29_sp44(PLW *arg0) {
+    struct { s8 p[0xb]; u8 v; } *fa_temp_s1_B;
+    struct { s8 p[0x2]; u8 v; } *fa_temp_s1_2;
+    void *temp_s1;
+
+    temp_s1 = (u8 *)arg0 + 0x3C0;
+
+    fa_temp_s1_2 = (void *)temp_s1;
+    fa_temp_s1_B = (void *)temp_s1;
+
+    if (*(u8 *)&arg0->unk_3C2[0] != 0) {
+        fa_temp_s1_2->v -= 1;
+    }
+    if (pl29_sp4_key_ck2(arg0) == 0) {
+        fa_temp_s1_2->v = 0U;
+    }
+    pl_char_move(arg0);
+    if (arg0->frm_03 == 1) {
+        if (fa_temp_s1_2->v == 0) {
+            arg0->frm_03 = 0;
+            arg0->step = 7;
+            arg0->timer2 = 0;
+            arg0->unk_1FB = 1;
+            pl_char_set(arg0, 2, 0x25);
+            return;
+        }
+        if (fa_temp_s1_B->v == 0) {
+            fa_temp_s1_B->v = 1U;
+            pls29_set(arg0, 3, 1);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl29", pl29_sp45);
 
