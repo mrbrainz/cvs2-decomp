@@ -15,6 +15,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-07 (Match: stage table loops; Codex): matched st05/st05_01_pull_sub6 (6eb16f06) and st05_01_pull_sub5 (9e018b2d) using shared aggregate copies, byte-addressed table strides and an explicit early return on allocation failure. Game INCLUDE_ASM 2,230 -> 2,228; both queue entries finished, full byte-identical builds and coverage passed. Scratch: try/scratch/stage_loop5_20261107. Uncommitted: unrelated port/recomp/init_thunks.cpp. Running: Port Static recomp claimed (Claude). Released: Docs.
+
 - 2026-11-07 (Match: menu cursor update; Codex): matched ce/ce_work_mov08_01_00 (154d73d4) with a vector aggregate, corrected timer expression and direct field store. Game INCLUDE_ASM 2,231 -> 2,230; queue finished, full byte-identical build and coverage passed. st05_01_pull_sub6 scratch goto form reaches two TU diff lines (unreachable loop-entry instruction and branch-delay nop); try/scratch/stage_loop4_20261107. Uncommitted: none at handoff. Running: Port Static recomp claimed (Claude). Released: Docs.
 
 - 2026-11-07 (Match: stage loop initializer; Codex): matched st05/st05_01_pull_sub7 (ed2e95c9) with aggregate vector copies and a full-width loop counter. Game INCLUDE_ASM 2,232 -> 2,231; queue finished, full byte-identical build and coverage passed. Related sub5/sub6 aggregate drafts remain 34/32 TU diff lines due to loop and register allocation; scratch try/scratch/stage_group3_20261107. Uncommitted: unrelated port/recomp/probe.cpp. Running: Port Static recomp claimed (Claude). Released: Docs.
