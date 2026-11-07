@@ -60,7 +60,25 @@ void efct0d_int(PLW *wk) {
     wk->unk_027 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct0d", efct0d_mov);
+struct batch_vec3 { f32 x, y, z; };
+s32 fptosi(f32);
+void efct0d_mov(void *arg0);
+void efct0d_mov(void *arg0) {
+    void *temp_s0;
+    s32 r;
+
+    temp_s0 = M2C_FIELD(arg0, void **, 0x18);
+    if (M2C_FIELD(arg0, s8 *, 1) != M2C_FIELD(temp_s0, s8 *, 1)) {
+        Push_work(arg0);
+        return;
+    }
+    efct0d_char_set(arg0);
+    *(struct batch_vec3 *)((u8 *)arg0 + 0x3C) = *(struct batch_vec3 *)((u8 *)temp_s0 + 0x3C);
+    if (M2C_FIELD(temp_s0, s8 *, 0xA4) != 0) {
+        r = fptosi(5.0f * M2C_FIELD(arg0, f32 *, 0x48));
+        M2C_FIELD(arg0, s16 *, 0x3E) = (s16) (M2C_FIELD(arg0, s16 *, 0x3E) - r);
+    }
+}
 
 void efct0d_die(PLW *wk) {
     wk->unk_004 += 1;
