@@ -432,10 +432,10 @@ s32 com_prv_ck(s32);
 s32 com_snc_ck(s32 arg0);
 s32 com_sp_sonic_ck(s32 arg0);
 s32 com_ssk_ck(PLW *arg0);
-s32 com_sss_ck();
+s32 com_sss_ck(PLW *arg0);
 void pl03_special_ck();
 void pl03_special_ck(s32 arg0) {
-    if ((com_sss_ck() == 0) && (com_cfb_ck(arg0) == 0) && (com_sp_sonic_ck(arg0) == 0) && (com_ssk_ck((PLW *) arg0) == 0) && (com_snc_ck(arg0) == 0) && (com_prv_ck(arg0) == 0)) {
+    if ((com_sss_ck((PLW *) arg0) == 0) && (com_cfb_ck(arg0) == 0) && (com_sp_sonic_ck(arg0) == 0) && (com_ssk_ck((PLW *) arg0) == 0) && (com_snc_ck(arg0) == 0) && (com_prv_ck(arg0) == 0)) {
         cmd_gc03_ck(arg0);
     }
 }
@@ -493,10 +493,26 @@ s32 cmd_gc03_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl03", com_sss_ck);
+M2C_UNK combo_kick(s32, s32);
+s32 com_sss_ck(PLW *arg0) {
+    s32 uninit_v0;
+    s32 temp_s0;
+
+    temp_s0 = (s32) ((u8 *)arg0 + 0x2D0);
+    if (chg_1318k_check(arg0, temp_s0) == 1) {
+        if ((super_ck(arg0) == 1) && (super_ok_ck(arg0) == 1)) {
+            pl_super_set(arg0);
+            arg0->unk_200 = 2;
+            arg0->dir = (s8) arg0->opp_dir;
+            arg0->unk_1AF = 1;
+            combo_kick((s32) arg0, temp_s0);
+            return 0;
+        }
+    }
+    return 0;
+}
 
 M2C_UNK chg_4646k_check(s32, s32);
-M2C_UNK combo_kick(s32, s32);
 s32 com_cfb_ck(s32 arg0) {
     s32 offset;
     u8 temp;
