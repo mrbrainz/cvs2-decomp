@@ -499,7 +499,46 @@ s32 cmd_prv_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0c_1E9D90", em0c_special_ck);
+s32 em0c_special_ck(void *arg0);
+s32 em0c_special_ck(void *arg0) {
+    s16 var_a1;
+    u16 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u16 *, 0x200);
+    switch (temp_v0) {
+    case 4:
+        M2C_FIELD(arg0, s8 *, 0x1AF) = 0;
+        /* fallthrough */
+    case 0:
+    case 3:
+        return 1;
+    case 2:
+        if (M2C_FIELD(arg0, s8 *, 0x157) == 0) {
+            return 1;
+        }
+        break;
+    case 5:
+        if ((M2C_FIELD(arg0, s8 *, 0x157) != 0) && (M2C_FIELD(arg0, s8 *, 0x22) < 0)) {
+            var_a1 = 0x40;
+            if (M2C_FIELD(arg0, s32 *, 0x94) < 0) {
+                var_a1 = 0x58;
+            }
+            var_a1 += M2C_FIELD(arg0, s16 *, 0x20E);
+            if ((s16)var_a1 < M2C_FIELD(arg0, s16 *, 0x42)) {
+                return 1;
+            }
+            break;
+        }
+        break;
+    case 6:
+    case 7:
+        if (em_super_ck() == 1) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 extern void (*pl0c_sp_tbl__371[])();
 void pl0c_special();
