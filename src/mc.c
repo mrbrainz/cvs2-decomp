@@ -84,13 +84,58 @@ INCLUDE_ASM("asm/nonmatchings/mc", data_load_sub);
 
 INCLUDE_ASM("asm/nonmatchings/mc", data_load_sub2);
 
-INCLUDE_ASM("asm/nonmatchings/mc", mc_loading_sub);
+extern s8 mc_w[8];
+M2C_UNK data_load_sub(s8, s32);
+M2C_UNK data_load_sub2(s8, s32);
+void mc_loading_sub(void);
+void mc_loading_sub(void) {
+    s32 temp_a1;
+    s8 port;
+
+    temp_a1 = mc_w[2] & 0xF0;
+    port = mc_w[1];
+    switch (temp_a1) {                              /* irregular */
+    case 0x0:
+    case 0x20:
+    case 0x30:
+    case 0x40:
+    case 0x60:
+    case 0x70:
+        data_load_sub(port, temp_a1);
+        break;
+    case 0x10:
+        data_load_sub2(port, temp_a1);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/mc", data_save_sub);
 
 INCLUDE_ASM("asm/nonmatchings/mc", data_save_sub2);
 
-INCLUDE_ASM("asm/nonmatchings/mc", mc_saving_sub);
+M2C_UNK data_save_sub(s8, s32);
+M2C_UNK data_save_sub2(s8, s32);
+void mc_saving_sub(void);
+void mc_saving_sub(void) {
+    s32 temp_a1;
+    s8 port;
+
+    temp_a1 = mc_w[2] & 0xF0;
+    port = mc_w[1];
+    switch (temp_a1) {                              /* irregular */
+    case 0x0:
+    case 0x20:
+    case 0x30:
+    case 0x40:
+    case 0x60:
+    case 0x70:
+        data_save_sub(port, temp_a1);
+        break;
+    case 0x10:
+        data_save_sub2(port, temp_a1);
+        break;
+    }
+}
 
 extern s32 vms_routine;
 s32 Vms_check_unit();
