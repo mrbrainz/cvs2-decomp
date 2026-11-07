@@ -420,13 +420,91 @@ static s32 ex_sel_dead_check(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ge", ge_model_004);
+static s32 ex_sel_dead_check(s32 arg0);
+void ge_model_004(PLW *arg0);
+void ge_model_004(PLW *arg0) {
+    struct ge_vec4 { f32 x,y,z,w; };
+    extern struct ge_vec4 op_argb_tbl[];
+    s8 temp_a0, temp_a1;
+    temp_a1 = arg0->unk_004;
+    switch (temp_a1) {
+    case 0:
+        arg0->unk_004 = temp_a1 + 1;
+        arg0->unk_002 = 1;
+        arg0->unk_020 = mc_id;
+        temp_a0 = arg0->unk_022;
+        if (temp_a0 == mc_id) {
+            *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[7];
+        } else {
+            *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[5];
+        }
+    case 1:
+        if (ex_sel_dead_check((s32)arg0) == 0 && arg0->unk_020 != mc_id) {
+            arg0->unk_004++;
+            arg0->timer = 6;
+            arg0->unk_020 = mc_id;
+        }
+        break;
+    case 2:
+        if (ex_sel_dead_check((s32)arg0) == 0) {
+            arg0->timer--;
+            if (arg0->timer <= 0) {
+                arg0->unk_004 = 1;
+                temp_a0 = arg0->unk_022;
+                if (temp_a0 == mc_id) {
+                    *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[7];
+                } else {
+                    *(struct ge_vec4 *)&arg0->alpha = op_argb_tbl[5];
+                }
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/ge", ge_model_005);
+extern f32 ge_model_005_y[2];
+void ge_model_005(PLW *arg0);
+void ge_model_005(PLW *arg0) {
+    s32 uninit_v0;
+    s8 temp_a1;
+
+    temp_a1 = arg0->unk_004;
+    switch (temp_a1) {                              /* irregular */
+    case 0x0:
+        arg0->unk_004 = (s8) (temp_a1 + 1);
+        arg0->unk_002 = 1;
+        arg0->unk_020 = (s8) mc_id;
+        arg0->unk_034 = ge_model_005_y[mc_id];
+        /* fallthrough */
+    case 0x1:
+        if ((ex_sel_dead_check((s32) arg0) == 0) && (arg0->unk_020 != mc_id)) {
+            arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+            arg0->timer = 6;
+            arg0->unk_020 = (s8) mc_id;
+            break;
+        }
+        break;
+    case 0x2:
+        if (ex_sel_dead_check((s32) arg0) == 0) {
+            arg0->timer = (s16) (arg0->timer - 1);
+            if (arg0->timer <= 0) {
+                arg0->unk_004 = 1;
+                arg0->unk_034 = ge_model_005_y[mc_id];
+                break;
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ge", ge_model_006);
 
-static s32 ex_sel_dead_check(s32 arg0);
 void ge_model_007();
 void ge_model_007(s32 a0) {
     struct { s8 p[0x2]; s8 v; } *fa_a0_2;
