@@ -217,7 +217,7 @@ void pet1e_mv06(void *arg0, void *arg1) {
     pet1e_mv06_jmp__280[M2C_FIELD(arg0, s8 *, 6)]();
 }
 
-M2C_UNK mv06_01(void *, void *);
+void mv06_01(PLW *wk, void *arg1);
 void mv06_00(void *arg0, void *arg1);
 void mv06_00(void *arg0, void *arg1) {
     M2C_FIELD(arg0, s8 *, 6) = (s8) (M2C_FIELD(arg0, s8 *, 6) + 1);
@@ -228,7 +228,21 @@ void mv06_00(void *arg0, void *arg1) {
     mv06_01(arg0, arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv06_01);
+s32 fptosi(f32);
+void mv06_01(PLW *wk, void *arg1) {
+    f32 temp_f2;
+    s32 temp_s1;
+
+    ef_char_move(wk);
+    pl_rate_add_y(wk);
+    temp_s1 = M2C_FIELD(arg1, s16 *, 0x20E);
+    temp_f2 = wk->unk_04C;
+    if (((f32) temp_s1 + (192.0f * temp_f2)) <= (f32) wk->pos_y) {
+        wk->pos_y = temp_s1 + fptosi(208.0f * temp_f2);
+        wk->unk_006 += 1;
+        wk->unk_002 = 0;
+    }
+}
 
 void mv06_02(void *arg0, void *arg1);
 void mv06_02(void *arg0, void *arg1) {
@@ -336,7 +350,7 @@ typedef struct {
     f32 y;
     f32 z;
 } Mv09Pos;
-void mv09_01();
+void mv09_01(PLW *wk, s8 *arg1);
 void mv09_00(PLW *wk, void *src);
 void mv09_00(PLW *wk, void *src) {
     Mv09Pos pos;
@@ -350,7 +364,17 @@ void mv09_00(PLW *wk, void *src) {
     mv09_01(wk, src);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", mv09_01);
+void mv09_01(PLW *wk, s8 *arg1) {
+    s32 t;
+    if (Sys->unk_13F[3] == 0) {
+        ef_char_move(wk);
+        t = (arg1[0xB0] != 0) ^ 1;
+        if (t == 1) {
+            wk->unk_006 += 1;
+            pet1e_char_set(wk, 0x10);
+        }
+    }
+}
 
 void mv09_02(s32 arg0, void *arg1);
 void mv09_02(s32 arg0, void *arg1) {
@@ -392,7 +416,6 @@ void mv0a_01(void *arg0, M2C_UNK arg1) {
     }
 }
 
-s32 fptosi(f32);
 extern u8 foot_yure_t[];
 void mv0a_02(void *arg0, void *arg1);
 void mv0a_02(void *arg0, void *arg1) {
