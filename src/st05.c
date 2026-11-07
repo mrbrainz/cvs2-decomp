@@ -232,7 +232,68 @@ void st05_01_pull_sub2(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_01_pull_sub3);
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_01_pull_sub4);
+struct loop4_v4 { f32 x,y,z,w; };
+extern f32 st05_01_tbl4[];
+extern f32 st05_01_tbl4_1[];
+extern u8 st05_argb_tbl[];
+extern u8 st05_def_tbl[];
+void st05_01_pull_sub4(s32 arg0);
+void st05_01_pull_sub4(s32 arg0) {
+    struct { s8 p[0x18]; s32 v; } *fa_temp_v0_18;
+    struct { s8 p[0x1c]; s16 v; } *fa_temp_v0_1C;
+    struct { s8 p[0x20]; s8 v; } *fa_temp_v0_20;
+    struct { s8 p[0x21]; s8 v; } *fa_temp_v0_21;
+    struct { s8 p[0x28]; s32 v; } *fa_temp_v0_28;
+    struct { s8 p[0x58]; f32 v; } *fa_temp_v0_58;
+    struct { s8 p[0x5c]; f32 v; } *fa_temp_v0_5C;
+    struct { s8 p[0x88]; s16 v; } *fa_temp_v0_88;
+    struct { s8 p[0x90]; s32 v; } *fa_temp_v0_90;
+    u32 var_s0;
+    f32 *var_s1;
+    f32 *var_s2;
+    void *temp_v0;
+
+    var_s1 = st05_01_tbl4;
+    var_s2 = st05_01_tbl4_1;
+    var_s0 = 0;
+    goto check;
+loop:
+    temp_v0 = (void *) (Pull_work(arg0, 7, 2));
+    fa_temp_v0_90 = (void *)temp_v0;
+    fa_temp_v0_88 = (void *)temp_v0;
+    fa_temp_v0_5C = (void *)temp_v0;
+    fa_temp_v0_58 = (void *)temp_v0;
+    fa_temp_v0_28 = (void *)temp_v0;
+    fa_temp_v0_21 = (void *)temp_v0;
+    fa_temp_v0_20 = (void *)temp_v0;
+    fa_temp_v0_1C = (void *)temp_v0;
+    fa_temp_v0_18 = (void *)temp_v0;
+    if (temp_v0 == 0) return;
+    {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = stage_wk_move;
+        fa_temp_v0_90->v = (s32) (var_s0 + 0xF);
+        fa_temp_v0_88->v = (s16) fa_temp_v0_90->v;
+        M2C_FIELD(temp_v0, u8 **, 0x2C) = model_work;
+        fa_temp_v0_1C->v = 0;
+        fa_temp_v0_28->v = 0x401;
+        fa_temp_v0_20->v = 6;
+        *(struct stage_v3 *)((u8 *)temp_v0 + 0x30) = *(struct stage_v3 *)st05_def_tbl;
+        fa_temp_v0_5C->v = (f32) *var_s1;
+        if (fa_temp_v0_90->v >= 0x14) {
+            fa_temp_v0_21->v = 0;
+        } else {
+            fa_temp_v0_58->v = (f32) *var_s2;
+            fa_temp_v0_21->v = 1;
+        }
+        fa_temp_v0_18->v = arg0;
+        var_s1 += 1;
+        var_s2 += 1;
+        var_s0 += 1;
+        *(struct loop4_v4 *)((u8 *)temp_v0 + 0x60) = *(struct loop4_v4 *)st05_argb_tbl;
+    }
+check:
+    if (var_s0 < 0xAU) goto loop;
+}
 
 struct stage_loop5_v4 { f32 x,y,z,w; };
 extern u8 st05_01_tbl5[];
