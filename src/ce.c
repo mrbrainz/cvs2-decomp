@@ -658,7 +658,31 @@ void ce_work_mov08_01(void *arg0) {
     ce_work_mov08_01_jmp__808[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_work_mov08_01_00);
+struct copy_vec3 { f32 x,y,z; };
+void ce_work_mov08_01_00(void *arg0);
+void ce_work_mov08_01_00(void *arg0) {
+    f32 *src;
+    f32 *dst;
+
+    if (Sys->unk_000[5] != 1) {
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+        M2C_FIELD(arg0, s16 *, 0x1C) = 0;
+        return;
+    }
+    if (M2C_FIELD(arg0, u8 *, 0x21) != color_edit_work.bytes[0x3]) {
+        M2C_FIELD(arg0, s16 *, 0x1C) = 0;
+        ((PLW *)arg0)->unk_021 = (u8) color_edit_work.bytes[0x3];
+    }
+    M2C_FIELD(arg0, s16 *, 0x1C) = (s16) (M2C_FIELD(arg0, s16 *, 0x1C) + 1);
+    src = (f32 *)(dc09_pos_03 + (color_edit_work.bytes[0x3] * 0xC));
+    dst = (f32 *)((u8 *)arg0 + 0x30);
+    *(struct copy_vec3 *)dst = *(struct copy_vec3 *)src;
+    if (((s32) (M2C_FIELD(arg0, s16 *, 0x1C) / 30) % 2) == 0) {
+        M2C_FIELD(arg0, s8 *, 2) = 1;
+        return;
+    }
+    M2C_FIELD(arg0, s8 *, 2) = 0;
+}
 
 void ce_work_mov08_01_01(void *arg0);
 void ce_work_mov08_01_01(void *arg0) {
