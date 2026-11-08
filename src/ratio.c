@@ -30,10 +30,7 @@ void ratio_sub_end(void) {
 INCLUDE_ASM("asm/nonmatchings/ratio", ratio_ratio_adjust);
 
 s32 ratio_sel_pl_check(void *arg0);
-s32 ratio_sel_pl_check(void *arg0) {
-    s32 player_bit = 1 << M2C_FIELD(arg0, s8 *, 0x548);
-    return (M2C_FIELD(Sys, s8 *, 0x104) & player_bit) != 0;
-}
+s32 ratio_sel_pl_check(void *arg0) { s32 n = 1 << M2C_FIELD(arg0, s8 *, 0x548); return (M2C_FIELD(Sys,s8 *,0x104) & n) != 0; }
 
 s32 ratio_sel_team_check(void *arg0);
 s32 ratio_sel_team_check(void *arg0) {
