@@ -6,6 +6,7 @@
 // sequence as without the worker. Each command carries the caller's FP rounding mode (FPCR is per thread;
 // PS2Recomp's VU1 interpreter submits XGKICK draws under FE_TOWARDZERO). CVS2_GS_SYNC=1 disables the worker.
 
+#include "gs_raster.h"
 #include "runtime/gs/gs_backend.h"
 
 #include <cfenv>
@@ -24,6 +25,7 @@ class GsWorkerBackend final : public GSRasterBackend
 public:
     explicit GsWorkerBackend(std::unique_ptr<GSRasterBackend> inner) : m_inner(std::move(inner))
     {
+        m_raster = dynamic_cast<GsRasterBackend *>(m_inner.get());  // ours: runs of draws go to SubmitRun
         const char *env = std::getenv("CVS2_GS_SYNC");
         m_threaded = !(env && env[0] == '1');
         if (m_threaded)
@@ -122,6 +124,7 @@ private:
     void workerLoop()
     {
         std::vector<Command> work;
+        std::vector<const GSPrimitiveBatch *> run;
         int round = std::fegetround();
         for (;;)
         {
@@ -136,20 +139,34 @@ private:
                 work.swap(m_pending);
                 m_busy = true;
             }
-            for (auto &c : work)
+            for (size_t i = 0; i < work.size();)
             {
+                Command &c = work[i];
                 if (c.round != round)
                 {
                     std::fesetround(c.round);
                     round = c.round;
                 }
+                if (m_raster && c.kind == Kind::Submit)
+                {
+                    // A run of consecutive draws under one rounding mode is drawn banded (gs_raster.cpp).
+                    run.clear();
+                    size_t j = i;
+                    for (; j < work.size() && work[j].kind == Kind::Submit && work[j].round == round; ++j)
+                        run.push_back(&work[j].batch);
+                    m_raster->SubmitRun(run.data(), run.size(), round);
+                    i = j;
+                    continue;
+                }
                 execute(c);
+                ++i;
             }
             work.clear();
         }
     }
 
     std::unique_ptr<GSRasterBackend> m_inner;
+    GsRasterBackend *m_raster = nullptr;
     bool m_threaded = true;
     std::thread m_worker;
     mutable std::mutex m_mutex;
