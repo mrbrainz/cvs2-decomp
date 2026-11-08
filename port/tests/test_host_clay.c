@@ -608,6 +608,82 @@ static void test_ctx2_order(void) {
     CHECK(o[0] == 150 && o[1] == 70 && o[2] == 50);
 }
 
+/* Mixed 2D/3D scene depth and Context-2 ramp ordering (P12).
+ * Verifies that interleaved 2D sprites (Context 1) and 3D clay models (Context 2 toon ramp / specular)
+ * render with correct depth arbitration and Z-testing against GS dump state semantics. */
+static void test_mixed_scene_depth(void) {
+    PortVtx spr[3], clay_base[3], clay_ramp[3];
+    unsigned char o[4];
+    int i;
+
+    flInitialize();
+    flClear(0, 0);
+    port_zbuffer_clear();
+    flSystemRenderOperation = 0x01; /* ALPHA F|0xA8: (0 - 0) * FIX + Cs */
+
+    /* 1. 3D Clay base pass at Z=500.0f (context 1, plain write) */
+    memset(clay_base, 0, sizeof clay_base);
+    clay_base[0].x = 10; clay_base[0].y = 10;
+    clay_base[1].x = 80; clay_base[1].y = 10;
+    clay_base[2].x = 10; clay_base[2].y = 80;
+    for (i = 0; i < 3; i++) {
+        clay_base[i].z = 500.0f;
+        clay_base[i].q = 1.0f;
+        clay_base[i].c[0] = 120; clay_base[i].c[1] = 40; clay_base[i].c[2] = 20; clay_base[i].c[3] = 0x80;
+    }
+    port_gs_send_test(1); /* 0x5000F: Z GEQUAL */
+    port_draw_triangle_x(clay_base, 0, 0, 0);
+
+    pxb(20, 20, o);
+    CHECK(o[0] == 120 && o[1] == 40 && o[2] == 20);
+
+    /* 2. Context-2 Toon Ramp pass at same Z=500.0f (inherits context 2, additive blending) */
+    memcpy(clay_ramp, clay_base, sizeof clay_ramp);
+    for (i = 0; i < 3; i++) {
+        clay_ramp[i].c[0] = 30; clay_ramp[i].c[1] = 30; clay_ramp[i].c[2] = 30; clay_ramp[i].c[3] = 0x80;
+    }
+    port_ctx2_ad_chain(); /* Sets additive blend + 0x5000F Z GEQUAL */
+    port_draw_triangle_x(clay_ramp, 0, 0, &port_ctx2);
+
+    pxb(20, 20, o);
+    /* Color should be additive: 120+30=150, 40+30=70, 20+30=50 */
+    CHECK(o[0] == 150 && o[1] == 70 && o[2] == 50);
+
+    /* 3. Interleaved 2D sprite at occluding nearer Z=600.0f (higher Z = nearer in PS2 GS) */
+    memset(spr, 0, sizeof spr);
+    spr[0].x = 10; spr[0].y = 10;
+    spr[1].x = 50; spr[1].y = 10;
+    spr[2].x = 10; spr[2].y = 50;
+    for (i = 0; i < 3; i++) {
+        spr[i].z = 600.0f; /* Nearer */
+        spr[i].q = 1.0f;
+        spr[i].c[0] = 10; spr[i].c[1] = 200; spr[i].c[2] = 10; spr[i].c[3] = 0x80;
+    }
+    flSystemRenderOperation = 0x01; /* plain replace */
+    port_gs_send_test(1);           /* 0x5000F: Z GEQUAL */
+    port_draw_triangle_x(spr, 0, 0, 0);
+
+    /* Overlapped region (20, 20) should now show the nearer 2D sprite */
+    pxb(20, 20, o);
+    CHECK(o[0] == 10 && o[1] == 200 && o[2] == 10);
+
+    /* Non-overlapped region (60, 20) should still show the clay model */
+    pxb(60, 20, o);
+    CHECK(o[0] == 150 && o[1] == 70 && o[2] == 50);
+
+    /* 4. Occluded 2D sprite behind at Z=400.0f (should fail Z GEQUAL test and not overwrite) */
+    for (i = 0; i < 3; i++) {
+        spr[i].z = 400.0f; /* Further */
+        spr[i].c[0] = 255; spr[i].c[1] = 0; spr[i].c[2] = 255;
+    }
+    port_draw_triangle_x(spr, 0, 0, 0);
+
+    pxb(60, 20, o);
+    CHECK(o[0] == 150 && o[1] == 70 && o[2] == 50);
+
+    flSystemRenderOperation = 0;
+}
+
 static void test_primitive_bounds(void) {
     FLClay c;
     uint16_t strip[] = { 3, 32, 0, 1, 2 };
@@ -644,6 +720,7 @@ int main(void) {
     test_env_skin();
     test_weighted();
     test_ctx2_order();
+    test_mixed_scene_depth();
     test_primitive_bounds();
     if (fails) { fprintf(stderr, "test_host_clay: %d failures\n", fails); return 1; }
     printf("test_host_clay: OK\n");
