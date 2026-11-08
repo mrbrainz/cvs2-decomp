@@ -15,6 +15,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-08 (Match: stage motion batch; Codex): matched st09_05_move (a8dd8201), st04_04_move (4b6429ae), st02_11_move (d1aa2869), and st02_10_move (52cd1875), using typed work fields, float scheduling and matched table-movement patterns. Game INCLUDE_ASM 2,145 -> 2,141; isolated TU comparisons, four full byte-identical builds and coverage checks passed; queue entries finished. Uncommitted: none observed. Running: no jobs launched remain; other sessions may be active. Released: Docs.
+
 - 2026-11-08 (Match: stage animation batch; Codex): matched st03_04_move and st03_05_move (4fbf118c), st06_02_move (3f279893), st06_06_move (bc956d94), and st06_07_move (80bfb954). Used shared typed work fields, scroll limit ordering and matched sibling code. Game INCLUDE_ASM 2,150 -> 2,145; isolated TU comparisons, four full byte-identical builds and coverage checks passed; all queue entries finished. Uncommitted: none observed. Running: no jobs launched remain; other sessions may be active. Released: Docs.
 
 - 2026-11-08 (Match: stage dispatcher and animation; Codex): matched st01_04_move (969f20b7) using the previous typed work-field animation pattern, and st04_08_move (b73dfc08) with the retained work-pointer call. Game INCLUDE_ASM 2,152 -> 2,150; isolated TU comparisons, two full byte-identical builds and coverage checks passed; queue entries finished. st04_09_move and st05_0F_move drafts remain 15 and 14 TU diff lines away in try/scratch/batch_20261108. Uncommitted: none observed. Running: no jobs launched remain; other sessions may be active. Released: Docs.
