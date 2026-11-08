@@ -334,7 +334,30 @@ void st02_09_move(PLW *wk) {
 }
 #pragma divbyzerocheck off
 
-INCLUDE_ASM("asm/nonmatchings/st02", st02_10_move);
+extern u8 st02_10_scl[];
+f32 stg_tblmove_calc(void *, s32, s32, s32);
+f32 stg_tblrevs_calc(void *, s32, s32, s32);
+void st02_10_move(PLW *wk);
+void st02_10_move(PLW *wk) {
+    switch (wk->unk_004) {
+    case 0:
+        wk->unk_004++;
+        wk->disp_flags |= 0x10;
+        wk->unk_048 = 1.0f;
+        wk->unk_04C = 1.0f;
+        wk->unk_050 = 1.0f;
+    case 1:
+        if ((s16)++wk->timer >= 0x100) {
+            wk->timer = 0;
+        }
+        if (wk->unk_022 != 0) {
+            wk->unk_050 = stg_tblmove_calc(st02_10_scl, 0x100, wk->timer, 0x10);
+        } else {
+            wk->unk_050 = stg_tblrevs_calc(st02_10_scl, 0x100, wk->timer, 0x10);
+        }
+        break;
+    }
+}
 
 extern u8 st02_s016_chr[];
 s64 stg_mdlmove_calc(void *, s32, s16, s32);
