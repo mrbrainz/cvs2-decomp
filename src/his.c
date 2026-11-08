@@ -10,7 +10,7 @@ void his_mode_move(void *arg0) {
     his_mode_move_jp__144[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
-void op_dead_check(s32);
+s32 op_dead_check(s32);
 void his_model_000();
 void his_model_000(s32 a0) {
     struct { s8 p[0x2]; s8 v; } *fa_a0_2;
