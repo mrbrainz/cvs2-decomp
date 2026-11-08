@@ -263,4 +263,43 @@ void st07_0e_move(void *arg0) {
     *(u8 **)((u8 *)arg0 + 0x2C) = model_work;
 }
 
-INCLUDE_ASM("asm/nonmatchings/st07", st07_0f_move);
+void st07_0f_move(PLW *arg0);
+void st07_0f_move(PLW *arg0) {
+    f32 var_f0;
+    s16 temp_v1;
+    s8 temp_a1;
+
+    if (Sys->unk_03B[0xC6] < 2) {
+        var_f0 = 0.5f;
+        arg0->disp_flags = 0x400;
+        temp_a1 = arg0->unk_004;
+        switch (temp_a1) {                          /* irregular */
+        case 0:
+            if (scroll_work.a[0x3D] >= 2) {
+                arg0->unk_004 = (s8) (temp_a1 + 1);
+                arg0->timer = 0x3E8;
+            case 1:
+                temp_v1 = arg0->timer - 1;
+                arg0->timer = temp_v1;
+                if ((s16) temp_v1 < 0) {
+                    arg0->timer = 0;
+                }
+                var_f0 = 1.0f - ((0.5f * (f32) arg0->timer) / 1000.0f);
+                if (scroll_work.a[0x3D] >= 3) {
+                    arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                case 2:
+                    var_f0 = 1.0f;
+                    arg0->disp_flags = 0;
+                }
+            }
+            break;
+        }
+        arg0->disp_flags = (s32) (arg0->disp_flags | 1);
+        M2C_FIELD(arg0, f32 *, 0x6C) = var_f0;
+        M2C_FIELD(arg0, f32 *, 0x68) = var_f0;
+        M2C_FIELD(arg0, f32 *, 0x64) = var_f0;
+    } else {
+        arg0->disp_flags = 1;
+    }
+    arg0->disp_flags = (s32) (arg0->disp_flags | 2);
+}
