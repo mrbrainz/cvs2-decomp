@@ -87,7 +87,7 @@ void ex_mode_move(void *arg0) {
     ex_mode_move_jp__133[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
-void op_dead_check(s32);
+s32 op_dead_check(s32);
 void ex_model_000();
 void ex_model_000(s32 a0) {
     struct { s8 p[0x2]; s8 v; } *fa_a0_2;
