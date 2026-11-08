@@ -124,6 +124,23 @@ void st04_08_pull_sub2(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st04", st04_08_move);
+void st04_08_move(PLW *wk);
+void st04_08_move(PLW *wk) {
+    s8 step;
+    wk->unk_002 = 0;
+    step = wk->unk_004;
+    switch (step) {
+    case 0:
+        wk->unk_004 = step + 1;
+        bus_wp = 0;
+        break;
+    case 1:
+        if (bus_wp != 0) {
+            st04_08_pull_sub2((s32)wk);
+            Push_work(wk);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/st04", st04_09_move);
