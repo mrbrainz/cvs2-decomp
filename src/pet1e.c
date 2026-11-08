@@ -509,7 +509,7 @@ void mv0c_00(void *arg0, M2C_UNK arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", mv0c_01);
 
-M2C_UNK pet1e_char_set2(void *, M2C_UNK);
+void pet1e_char_set2(PLW *arg0, s32 arg1);
 void mv0c_02();
 void mv0c_02(void *arg0) {
     ef_char_move();
@@ -673,7 +673,18 @@ INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_foot_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_char_set);
 
-INCLUDE_ASM("asm/nonmatchings/pet1e", pet1e_char_set2);
+void ef_char_set(void *, void *, s8);
+void pet1e_char_set2(PLW *arg0, s32 arg1) {
+    PLW *temp_v1;
+    u8 *temp_a3;
+    u8 *anim_data;
+
+    temp_v1 = arg0->owner;
+    temp_a3 = temp_v1->cd->anim;
+    anim_data = temp_a3 + M2C_FIELD(temp_a3, s32 *, 0xC);
+    temp_v1->unk_3C5[0] = arg1;
+    ef_char_set(arg0, anim_data, (s8)arg1);
+}
 
 
 void action_set(arg0, arg1)
