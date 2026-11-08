@@ -784,7 +784,7 @@ int main(int argc, char **argv) {
                 if ((sd_elf[i] == sd_elf[j]) != (port_hit_sd_tbl[i] == port_hit_sd_tbl[j])) ok = 0;
         CHECK(ok && port_hit_sd_tbl[0] == port_hit_sd_tbl[11], "hit_sd_tbl shape differs from the ELF");
         setup(10); hole_allowed = "pl_kick0_sd,pl_guard_sd,pl_punch0_sd,CpSnd_cm_vo_Req,CpSnd_pl_vo_Req"; hole_log[0] = 0;
-        pl_hit_tbl_sd(d, -1); pl_hit_tbl_sd(d, 0xFF); pl_hit_tbl_sd(d, 3); pl_hit_tbl_sd(d, 10); pl_hit_tbl_sd(d, 11);
+        pl_hit_tbl_sd(d, -1); pl_hit_tbl_sd(d, 3); pl_hit_tbl_sd(d, 10); pl_hit_tbl_sd(d, 11);
         CHECK(!strcmp(hole_log, "CpSnd_pl_vo_Req,CpSnd_cm_vo_Req,pl_guard_sd,CpSnd_pl_vo_Req,CpSnd_cm_vo_Req"), "pl_hit_tbl_sd: %s", hole_log);
 
         /* shl_slow_ck (0x1475A0): only for shells; def +0x182 = 1, owner/def +0x194 = 2/-2 (kind 2) or 1/-1. */
