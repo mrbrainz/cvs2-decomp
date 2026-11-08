@@ -890,9 +890,84 @@ void pl19_sp41(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp42);
+void pl19_sp42(PLW *wk);
+void pl19_sp42(PLW *wk) {
+    u8 *timer = (u8 *)wk + 0x3C0;
+    pl_rate_add_x(wk);
+    timer[0] = (s8) timer[0] - 1;
+    if (((s32) timer[0] <= 0) || ((u8) wk->unk_1DE[2] != 0) || ((u8) wk->unk_19B[0] != 0)) {
+        wk->step += 1;
+        pl_char_set(wk, 2, 0x19);
+    }
+    if (wk->unk_153 == 1) {
+        ok_catch(wk);
+        wk->unk_1B1[1] = 0;
+        timer[0] = 0x78;
+        wk->unk_157 = 1;
+        wk->vel_x = 0xA0000;
+        wk->vel_y = 0x18000;
+        wk->acc_y = -0x3000;
+        rate_x_dir(wk);
+        pl_char_set(wk, 2, 0x1A);
+        wk->step = 5;
+        pl_catch_sd(wk);
+    }
+    if (wk->unk_153 < 0) {
+        pl_char_set(wk, 2, 0x1B);
+        wk->step = 6;
+    }
+    pl_char_move(wk);
+    if ((wk->vel_y == 0) && (wk->frm_03 == 1)) {
+        wk->frm_03 = 0;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp45);
+void pl19_sp45(PLW *wk);
+void pl19_sp45(PLW *wk) {
+    u8 *timer = (u8 *)wk + 0x3C0;
+    PLW *opp = wk->opp;
+    s32 var_s1;
+
+    wk->unk_1B1[1] = 0;
+    opp->unk_1B1[1] = 0;
+    var_s1 = 0;
+    if (wk->frm_03 == 0) {
+        pl_rate_add(wk);
+    }
+    if (land_pos_ck((s32) wk) == 1) {
+        wk->unk_157 = 0;
+        land_pos_set(wk);
+        wk->vel_y = 0;
+        wk->acc_y = 0;
+        pl_char_set(wk, 2, 0x1D);
+        ef_smoke_attack_set(wk, 0x10);
+        ef_smoke_dash_set(wk, (u8) wk->dir);
+    }
+    if (wk->dir == 0) {
+        if (((wk->pos_x + 0x180) & 0xFFFF) < 0x71) {
+            var_s1 = 1;
+            goto block_8;
+        }
+    } else if (((wk->pos_x + 0x180) & 0xFFFF) >= 0x290) {
+        var_s1 = 1;
+block_8:;
+    }
+    if (var_s1 != 0) {
+        wk->step += 1;
+        wk->unk_157 = 0;
+        land_pos_set(wk);
+        pl_char_set(wk, 2, 0x1C);
+        ef_sp_wall_hit_set(wk, -0x70, 0x48);
+    }
+    timer[0] = (s8) timer[0] - 1;
+    if ((s32) timer[0] <= 0) {
+        wk->step = 6;
+        wk->unk_157 = 0;
+        land_pos_set(wk);
+        pl_char_set(wk, 2, 0x1C);
+    }
+    pl_char_move(wk);
+}
 
 void pl19_sp46();
 void pl19_sp46(PLW *wk) {
