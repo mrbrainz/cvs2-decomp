@@ -91,4 +91,18 @@ void st09_04_move(PLW *wk) {
 }
 #pragma divbyzerocheck off
 
-INCLUDE_ASM("asm/nonmatchings/st09", st09_05_move);
+extern s8 scroll_work[];
+extern u8 st09_s030_pos[];
+f32 stg_tblmove_calc(void *, s32, s32, s32);
+void st09_05_move(PLW *wk);
+void st09_05_move(PLW *wk) {
+    wk->disp_flags = 1;
+    if ((s8)++wk->step >= 0x10) {
+        wk->step = 0;
+    }
+    wk->unk_034 = stg_tblmove_calc(st09_s030_pos, 0x10, wk->step, 4);
+    if (scroll_work[0x3D] != 0) {
+        f32 value = wk->unk_034;
+        wk->unk_034 = 4.0f * value;
+    }
+}
