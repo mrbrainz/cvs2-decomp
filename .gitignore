@@ -57,5 +57,6 @@ trash/
 port/recomp/mc0/
 port/recomp/mc1/
 port/recomp/*.png
+CvS2PRO/
 # quarantined debris
 trash/
