@@ -152,7 +152,19 @@ void st06_05_move(PLW *arg0) {
     M2C_FIELD(arg0, f32 *, 0x7C) = (f32) (50.0f * (f32) arg0->timer);
 }
 
-INCLUDE_ASM("asm/nonmatchings/st06", st06_06_move);
+extern u8 st06_s002_ang[];
+void st06_06_move(u8 *work);
+void st06_06_move(u8 *work) {
+    if (*(s8 *)(work + 4) == 0) {
+        *(s8 *)(work + 4) += 1;
+        *(s32 *)(work + 0x28) |= 2;
+        st06_01_pull_sub((s32) work, 3);
+    }
+    if ((s16)(++*(s16 *)(work + 0x1C)) >= 0xA80) {
+        *(s16 *)(work + 0x1C) = 0;
+    }
+    *(f32 *)(work + 0x7C) = stg_tblmove_calc(st06_s002_ang, 0xA80, *(s16 *)(work + 0x1C), 0x40);
+}
 
 INCLUDE_ASM("asm/nonmatchings/st06", st06_07_move);
 
