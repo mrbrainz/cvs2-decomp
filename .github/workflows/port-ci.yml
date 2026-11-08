@@ -1,0 +1,62 @@
+name: Port CI
+
+on:
+  push:
+    paths:
+      - 'port/**'
+      - '.github/workflows/port-ci.yml'
+  pull_request:
+    paths:
+      - 'port/**'
+      - '.github/workflows/port-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build & Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            cmake_generator: "Unix Makefiles"
+          - os: ubuntu-22.04
+            cmake_generator: "Unix Makefiles"
+          - os: windows-latest
+            cmake_generator: "Visual Studio 17 2022"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsdl2-dev build-essential
+
+      - name: Install dependencies (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install sdl2
+
+      - name: Configure CMake
+        run: >
+          cmake -B port/build
+          -S port
+          -G "${{ matrix.cmake_generator }}"
+          -DPORT_HEADLESS=1
+
+      - name: Build
+        run: cmake --build port/build --config Release
+
+      - name: Run Tests (no disc data required)
+        run: ctest --test-dir port/build -C Release --output-on-failure
