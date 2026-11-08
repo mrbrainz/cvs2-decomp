@@ -90,7 +90,15 @@ void st08_03_move(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st08", st08_04_move);
+void st08_04_move(PLW *wk);
+void st08_04_move(PLW *wk) {
+    wk->unk_088 = wk->unk_023;
+    wk->unk_02C = model_work;
+    if (scroll_work[0x3D] != 0) {
+        wk->unk_088 = wk->unk_023 + 1;
+        wk->unk_02C = model_work;
+    }
+}
 
 M2C_UNK CpSnd_st_pan_Req(PLW *, s32, s8);
 extern s8 st08_s006_chr[];
