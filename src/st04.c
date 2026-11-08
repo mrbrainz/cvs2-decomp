@@ -70,7 +70,22 @@ void st04_03_move(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x28) = 0x2000;
 }
 
-INCLUDE_ASM("asm/nonmatchings/st04", st04_04_move);
+void st04_04_move(PLW *wk);
+void st04_04_move(PLW *wk) {
+    s16 time;
+    if (wk->unk_022 == 0 && Sys->unk_03B[0xC6] != 0) {
+        wk->unk_002 = 0;
+        Push_work(wk);
+        return;
+    }
+    wk->disp_flags = 0x2000;
+    time = ++wk->timer;
+    if (time >= 0x20) {
+        wk->timer = 0;
+    }
+    wk->unk_088 = wk->unk_023 + wk->timer / 16;
+    wk->unk_02C = model_work;
+}
 
 void st04_05_move();
 void st04_05_move(void *arg0) {
