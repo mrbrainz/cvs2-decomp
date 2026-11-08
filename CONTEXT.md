@@ -47,7 +47,7 @@ Active files contain only unfinished work plus compact `completed_ids` for depen
 | RE | Mechanics docs | docs/mechanics.md | – | free |
 | Data | Frame data | tools/framedata.py, tools/framedata_diff.py, tools/test_framedata_diff.py, tools/charset_calls.py, tools/test_framedata.py, tools/test_charset_calls.py, tools/symbol_addrs.py, tools/test_symbol_addrs.py, docs/chardata.md | – | free |
 | Port | Render/draw | port/shims/host_{draw,render,tex,ss}.c | – | free |
-| Port | 3D | port/shims/host_{clay,motion}.c, port/tests/test_host_clay.c | – | free |
+| Port | 3D | port/shims/host_{clay,motion}.c, port/tests/test_host_clay.c | antigravity/s56 2026-11-08 | claimed |
 | Port | Audio | port/shims/host_snd.c, port/tests/test_host_snd.c | – | free |
 | Port | Game slice / build | port/game/, port/tools/, port/Makefile | – | free |
 | Port | Static recomp | port/recomp/, tools/recomp_*.py, tools/find_files.py, tools/test_find_files.py | claude-opus-5-5 2026-11-08 | claimed |
