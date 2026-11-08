@@ -7,7 +7,7 @@ Output: <instrs> <tu> <function>"""
 import argparse, fnmatch, glob, re, os
 
 LIB = re.compile(r"^(adx|adxb|adxf|adxt|adxps2|adxsjd|adxstm|adxcrs|adxerr|adxm|adxpd|adxrna|adxamp|sj|sjcrs|sjmem|"
-                 r"sjrbf|sjrmt|sjuni|sjx|sce|ps2|rna|rnacrs|lsc|htci|dvci|cvfs|ad_|ieee754|kernel|rfu000|divdi3|moddi3|muldi3|"
+                 r"sjrbf|sjrmt|sjuni|sjx|sce|ps2|rna|rnacrs|lsc|htci|dvci|cvfs|ad_|ieee754|kernel|rfu000|setresult|divdi3|moddi3|muldi3|"
                  r"udivdi3|umoddi3|fixunsdfdi|floatdidf|fp|str|mem|malloc|free_1|free_3|calloc|printf|vf|vs|fi|sf|sw|"
                  r"fclose|fflush|fopen|fputc|fputs|fseek|fstat|fwalk|lseek|open|read|write|close|sbrk|kill|abort|abs|"
                  r"atan|cos|sin|tan|sqrt|pow|floor|fabs|copysign|scalbn|rint|isinf|isnan|finitef|matherr|errno|"
