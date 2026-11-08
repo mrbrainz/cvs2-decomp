@@ -1169,7 +1169,41 @@ void pl19_sp73(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp74);
+void pl19_sp74(PLW *wk);
+void pl19_sp74(PLW *wk) {
+    u8 *timer = (u8 *)wk + 0x3C0;
+    pl_rate_add_x(wk);
+    timer[0] = (s8) timer[0] - 1;
+    if (((s32) timer[0] <= 0) || ((u8) wk->unk_1DE[2] != 0) || ((u8) wk->unk_19B[0] != 0)) {
+        wk->step += 1;
+        pl_char_set(wk, 2, 0x24);
+    }
+    if (wk->unk_153 == 1) {
+        ok_catch(wk);
+        wk->unk_1B1[1] = 0;
+        timer[0] = 0x78;
+        M2C_FIELD(timer, s16 *, 4) = 4;
+        wk->unk_157 = 1;
+        wk->vel_x = 0xA0000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x18000;
+        wk->acc_y = -0x3000;
+        rate_x_dir(wk);
+        if (wk->unk_142 == 0) {
+            wk->step = 0xA;
+            pl_char_set(wk, 2, 0x25);
+        } else {
+            wk->step = 7;
+            pl_char_set(wk, 2, 0x26);
+        }
+        pl_catch_sd(wk);
+    }
+    if (wk->unk_153 < 0) {
+        pl_char_set(wk, 2, 0x27);
+        wk->step = 6;
+    }
+    pl_char_move(wk);
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl19", pl19_sp77);
 
