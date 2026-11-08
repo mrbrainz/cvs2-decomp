@@ -336,4 +336,26 @@ void st02_09_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/st02", st02_10_move);
 
-INCLUDE_ASM("asm/nonmatchings/st02", st02_11_move);
+extern u8 st02_s016_chr[];
+s64 stg_mdlmove_calc(void *, s32, s16, s32);
+void st02_11_move(PLW *wk);
+void st02_11_move(PLW *wk) {
+    s8 step = wk->unk_004;
+    switch (step) {
+    case 0:
+        if (st02_car != 0) {
+            wk->unk_004 = step + 1;
+        }
+        break;
+    case 1:
+        if ((s16)++wk->timer >= 0x50) {
+            wk->timer = 0;
+            wk->unk_004 = 0;
+        } else {
+            s16 value = (s16)stg_mdlmove_calc(st02_s016_chr, 0x50, wk->timer, 8);
+            wk->unk_088 = value + wk->unk_023;
+            wk->unk_02C = model_work;
+        }
+        break;
+    }
+}
