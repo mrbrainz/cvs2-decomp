@@ -168,9 +168,99 @@ void em_super3_ck(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", super_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", gc_ck);
+s32 gc_ck(void *arg0);
+s32 gc_ck(void *arg0) {
+    s8 temp_v0;
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", em_super_ck);
+    temp_v0 = M2C_FIELD(arg0, s8 *, 0x1E9);
+    switch (temp_v0) {
+    case -1:
+        break;
+    case 0:
+        if (M2C_FIELD(arg0, s16 *, 0x1E2) >= 0x38) {
+            return 1;
+        }
+        break;
+    case 1:
+        if (M2C_FIELD(arg0, s16 *, 0x1E2) >= 0x48) {
+            return 1;
+        }
+        break;
+    case 2:
+        if (M2C_FIELD(arg0, s16 *, 0x1E2) == 0xC0) {
+            return 1;
+        }
+        break;
+    case 3:
+        if (M2C_FIELD(arg0, s16 *, 0x208) != 0) {
+            return 1;
+        }
+        break;
+    case 4:
+        if (M2C_FIELD(arg0, s16 *, 0x1E2) >= 0x48) {
+            return 1;
+        }
+        break;
+    case 5:
+        if (M2C_FIELD(arg0, s16 *, 0x208) == 0) {
+            if (M2C_FIELD(arg0, s16 *, 0x1E2) >= 0x24) {
+                return 1;
+            }
+            break;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+void combo_last_ck(s32, s32);
+s32 em_super_ck(void *arg0);
+s32 em_super_ck(void *arg0) {
+    s8 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, s8 *, 0x1E9);
+    switch (temp_v0) {
+    case -1:
+        break;
+    case 0:
+        if (M2C_FIELD(arg0, s16 *, 0x1E2) >= 0x38) {
+            combo_last_ck((s32) arg0, (s32) M2C_FIELD(arg0, u8 *, 0x142));
+            return 1;
+        }
+        break;
+    case 1:
+        if (M2C_FIELD(arg0, s16 *, 0x1E2) >= 0x48) {
+            combo_last_ck((s32) arg0, (s32) M2C_FIELD(arg0, u8 *, 0x142));
+            return 1;
+        }
+        break;
+    case 2:
+        if (M2C_FIELD(arg0, s16 *, 0x1E2) == 0xC0) {
+            combo_last_ck((s32) arg0, (s32) M2C_FIELD(arg0, u8 *, 0x142));
+            return 1;
+        }
+        break;
+    case 3:
+        if ((M2C_FIELD(arg0, s16 *, 0x144) <= M2C_FIELD(arg0, s16 *, 0x246)) || (M2C_FIELD(arg0, s16 *, 0x208) != 0)) {
+            combo_last_ck((s32) arg0, (s32) M2C_FIELD(arg0, u8 *, 0x142));
+            return 1;
+        }
+        break;
+    case 4:
+        if (M2C_FIELD(arg0, s16 *, 0x1E2) >= 0x48) {
+            combo_last_ck((s32) arg0, (s32) M2C_FIELD(arg0, u8 *, 0x142));
+            return 1;
+        }
+        break;
+    case 5:
+        if (M2C_FIELD(arg0, s16 *, 0x208) != 0) {
+            combo_last_ck((s32) arg0, (s32) M2C_FIELD(arg0, u8 *, 0x142));
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", oricom_ok_ck);
 
@@ -317,7 +407,41 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", combo_last_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", combo_calc);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", gc_calc);
+void gc_calc(PLW *wk);
+void gc_calc(PLW *wk) {
+    s8 temp_v1;
+
+    temp_v1 = wk->unk_1E9;
+    switch (temp_v1) {
+    case -1:
+        break;
+    case 0:
+        super_calc(wk, -0x38);
+        return;
+    case 1:
+        super_calc(wk, -0x48);
+        return;
+    case 2:
+        super_calc(wk, -0xC0);
+        return;
+    case 3:
+        wk->unk_208 = 0;
+        wk->unk_1E2 = 0;
+        break;
+    case 4:
+        super_calc(wk, -0x48);
+        return;
+    case 5:
+        if (wk->unk_208 == 0) {
+            super_calc(wk, -0x24);
+            return;
+        }
+        wk->unk_208 = 0;
+        wk->unk_1E2 = 0;
+        break;
+    }
+    return;
+}
 
 void super_time_set(PLW *wk);
 void super_time_set(PLW *wk) {
