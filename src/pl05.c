@@ -79,7 +79,34 @@ void pl05_app_mov(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl05", pl05_atck);
+extern void (*pl05_jatck_tbl__110[2])();
+extern void (*pl05_nk_tbl__107[2])();
+extern void (*pl05_np_tbl__106[2])();
+extern void (*pl05_sk_tbl__109[])();
+extern void (*pl05_sp_tbl__108[2])();
+void pl05_atck(PLW *wk);
+void pl05_atck(PLW *wk) {
+    u8 temp_a1;
+
+    temp_a1 = (u8) wk->unk_1F8[0];
+    if (temp_a1 == 0) {
+        wk->unk_1B7 = 0;
+        if ((u8) wk->unk_1F8[1] == 0) {
+            pl05_np_tbl__106[wk->step](wk);
+            return;
+        }
+        pl05_nk_tbl__107[wk->step](wk);
+    } else if (temp_a1 == 1) {
+        wk->unk_1B7 = 1;
+        if ((u8) wk->unk_1F8[1] == 0) {
+            pl05_sp_tbl__108[wk->step](wk);
+            return;
+        }
+        pl05_sk_tbl__109[wk->step](wk);
+    } else if (temp_a1 == 2) {
+        pl05_jatck_tbl__110[wk->step](wk);
+    }
+}
 
 void pl05_nml_p00();
 void pl05_nml_p00(void *arg0, s32 arg1) {
