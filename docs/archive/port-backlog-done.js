@@ -35,6 +35,24 @@
   "origin": "P06 verification 2026-11-06"
  },
  {
+  "id": "P51",
+  "order": 1,
+  "phase": "Q3",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Static recomp",
+  "read": [
+   "CONTEXT.md Hard rules (never edit PS2Recomp)",
+   "P33, P47, P48 notes (docs/archive/port-backlog-done.js)",
+   "try/scratch/stock/fight_stock_2043.png"
+  ],
+  "title": "Stock PS2Recomp: restore fight colours, double-buffer fix and speed from our own code",
+  "description": "2026-11-08 the user ruled that PS2Recomp is never edited; the three local patches were removed (dbuff-fb1 for P33 flicker, vif-direct-image for the P45-P47 colours, gs-perf for the P48 speed). On stock the gated fight capture again has wrong HUD/stage/fighter colours (VIF1 pending PATH2 image consumes the REF tag VIFcodes NOP; DIRECTHL as 8 image bytes, see P47 note), horizontal stripes when weaving (the two display buffers differ without the dbuff fix), and runs at 15 flips/s in the fight. Find workarounds outside the library: for example HLE overrides in port/recomp for the guest functions that build these packets (so the VIF stream no longer hits the library bug), our own sceGsSetDefDBuffDc override for the frame buffer layout, and a GS raster backend of our own installed through the public GS::setRasterBackend for threading. If a fix cannot be made outside the library, report it to the user (upstream issue/PR) instead of patching.",
+  "done_when": "On unmodified PS2Recomp the gated fight capture matches try/scratch/p48/base colours (fight frame md5 1ab0c86f... at 224 lines with CVS2_WEAVE=0) and the fight runs at >= 30 flips/s, with no file under tools/compilers/ps2recomp changed.",
+  "note": "2026-11-08 DONE (stock PS2Recomp, our code only). Frame buffer layout via our sceGsSetDefDBuffDc override (0x101DF8); colours via flPS2VIF1MakeLoadImage 0x123290 + sceDmaSend 0x1024C8 wrappers (staging ring 0x1F40000..0x1FB0000 UNVERIFIED as permanently free); speed via port/recomp/gs_worker.h (GS thread) + port/recomp/gs_raster.{h,cpp} GsRasterBackend: our reimplementation of GSCpuBackend's draw path (direct VRAM texture/CLUT reads; hazard-split runs of draws drawn by N 8-row band threads, CVS2_GS_BANDS, default cores-3; non-draw calls forwarded to a stock GSCpuBackend on the same VRAM). Gated fight PNG md5 b99a81399f97a0ee5bb0f2e06cd3b648 (= old patched-library capture) in 2 default runs, CVS2_GS_SYNC=1 and CVS2_GS_BANDS=1. Fight 34.3 and 30.0 flips/s in two runs (fight window only 7-8 s, noisy), menus 40.7/39.3; BANDS=1 26.7, SYNC=1 15.0. Before: worker 95% busy, EE 16% blocked in Sync. Commit 6087ade1."
+ },
+ {
   "id": "P02",
   "order": 2,
   "phase": "Q1",
