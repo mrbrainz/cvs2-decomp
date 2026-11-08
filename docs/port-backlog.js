@@ -195,23 +195,6 @@
     "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
    },
    {
-    "id": "P12",
-    "order": 17,
-    "phase": "Q6",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P11"
-    ],
-    "row": "Port / 3D",
-    "read": [
-     "port/FLIB.md Clay pipeline"
-    ],
-    "title": "Context-2 ramp + mixed-scene depth",
-    "description": "Apply the traced order to host_clay; resolve mixed-scene depth truncation/ordering. Weighted ids 1/6 are unreachable from disc data (VU-reference checks only).",
-    "done_when": "claytest case for a mixed scene matches a GS dump."
-   },
-   {
     "id": "P13",
     "order": 19,
     "phase": "Q7",
@@ -549,6 +532,7 @@
    "P09",
    "P10",
    "P11",
+   "P12",
    "P25",
    "P26",
    "P29",

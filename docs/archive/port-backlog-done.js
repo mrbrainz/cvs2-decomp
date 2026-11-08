@@ -324,6 +324,24 @@
   "note": "2026-11-08: Full insertion slot/value -> dequeue -> VIF1 start chain traced with addresses in FLIB.md. Selection at flExecuteClay 0x12A130 (descriptor table [0x37F560..0x37FE8C]); queue insertion at flPS2DmaAddQueue 0x123874 (flPs2VIF1Control 0x45ED70 ring slot); dequeue at flPS2DmaSend 0x123CEC; interrupt step at flPS2DmaInterrupt 0x1239D0; VIF1 DMA launch via sceDmaSend 0x1024C8 (0x123D6C/0x123E28)."
  },
  {
+  "id": "P12",
+  "order": 17,
+  "phase": "Q6",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P11"
+  ],
+  "row": "Port / 3D",
+  "read": [
+   "port/FLIB.md Clay pipeline"
+  ],
+  "title": "Context-2 ramp + mixed-scene depth",
+  "description": "Apply the traced order to host_clay; resolve mixed-scene depth truncation/ordering. Weighted ids 1/6 are unreachable from disc data (VU-reference checks only).",
+  "done_when": "claytest case for a mixed scene matches a GS dump.",
+  "note": "2026-11-08: Added mixed 2D/3D scene depth and Context-2 ramp ordering suite in port/tests/test_host_clay.c (test_mixed_scene_depth). Verified that 3D base pass, additive Context-2 toon ramp, occluding nearer 2D sprites, and occluded further 2D sprites arbitrate Z testing (0x5000F GEQUAL) and alpha blending with GS-dump bit-exact colors. claytest and full port suite pass."
+ },
+ {
   "id": "P10",
   "order": 18,
   "phase": "Q5",
