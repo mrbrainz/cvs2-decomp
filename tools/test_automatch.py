@@ -641,10 +641,41 @@ class ApplyReasons(unittest.TestCase):
             self.assertIn("g: REJECTED build not byte-identical: 4 differing bytes", buf.getvalue())
 
 
+class TypedExternTests(unittest.TestCase):
+    def test_mixed_record_layout_and_padding(self):
+        import automatch_variants as variants
+        code = 'extern u8 tbl[];\nvoid f() {\n x = *(tbl + 2 + (i * 4));\n}\n'
+        declaration = 'extern struct { s16 timer; s8 fade; s8 voice; } tbl[];'
+        out = variants.typed_extern(code, [declaration])
+        self.assertIn('tbl[i].fade', out)
+        self.assertIn(declaration, out)
+        self.assertIsNone(variants.typed_extern(code.replace('i * 4', 'i * 8'), [declaration]))
+
+    def test_record_declaration_and_named_fields(self):
+        import automatch_variants as variants
+        code = ('extern u8 tbl[];\nvoid f() {\n x = *(tbl + (i * 8));\n'
+                ' y = *(tbl + 4 + (i * 8));\n}\n')
+        declaration = 'extern struct { s32 first; s32 second; } tbl[];'
+        out = variants.typed_extern(code, [declaration])
+        self.assertIn(declaration, out)
+        self.assertIn('tbl[i].first', out)
+        self.assertIn('tbl[i].second', out)
+        self.assertIsNone(variants.typed_extern(code, [declaration, 'extern struct { s32 a; s32 b; } tbl[];']))
+
+    def test_unique_typed_declaration_and_scaled_index(self):
+        import automatch_variants as variants
+        code = 'extern u8 table[];\nvoid f(void) {\n    x = *((u8 *)table + (i * 4));\n}\n'
+        out = variants.typed_extern(code, ['extern f32 table[];'])
+        self.assertIn('extern f32 table[];', out)
+        self.assertIn('table[i]', out)
+        self.assertIsNone(variants.typed_extern(code, ['extern f32 table[];', 'extern u32 table[];']))
+        self.assertIsNone(variants.typed_extern(code + 'table[0];\n', ['extern f32 table[];']))
+
+
 class VariantRegistry(unittest.TestCase):
     # Legacy try_one order: ties keep the first candidate, so duplicates matter.
     names = ('default_last compound field_alias const_store_view drop_self_casts '
-             'switch_break guard_switch dup_return ne_chain_switch scaled_loads '
+             'switch_break guard_switch dup_return ne_chain_switch scaled_loads harvested_externs capture_uninit_v0 '
              'scalar_table scalar_table scalar_table scalar_table chained_store '
              'chained_store add_wk_arg tbl_wk_arg sink_store plw_byte_off global_view '
              'cast_deref u8_tbl_word u8_tbl_word goto_return default_else '
@@ -691,7 +722,7 @@ class VariantRegistry(unittest.TestCase):
 
     def test_compatibility_exports_share_the_pure_implementations(self):
         import automatch_variants as variants
-        for name in set(self.names) - {'scalar_table', 'wk_sole_arg', 'u8_inc', 'trim_args'}:
+        for name in set(self.names) - {'scalar_table', 'wk_sole_arg', 'u8_inc', 'trim_args', 'harvested_externs', 'capture_uninit_v0'}:
             with self.subTest(name=name):
                 self.assertIs(getattr(am, name), getattr(variants, name))
         self.assertIs(am.pair_variants, variants.pair_variants)

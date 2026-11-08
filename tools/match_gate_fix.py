@@ -8,7 +8,7 @@
 A target is blocked when its ladder record has no best_score (match_ladder.gate -> 'no-compile'). Classes:
   stale      function already left INCLUDE_ASM in src/ (matched outside the ladder); fix = record it as integrated
   no-draft   no draft file or no definition of the function in it (m2c produced nothing); needs another route
-  s64        draft still holds m2c's `second half of s64` marker (float/128-bit register move); not fixable here
+  s64        draft holds m2c's `second half of s64` marker; repair only assembly-supported float copies
   stack      draft uses m2c stack/saved-register locals (spN, saved_reg_*); not fixable here
   compile    anything else; `fix` compiles it and repairs deterministically: call-argument counts, scalar PLW members
              indexed like arrays (`wk->unk_025[1]`, R167) and m2c `uninit_aN` locals (declared as parameters, type tried)
@@ -25,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
 STORE = ROOT / 'try/matching'
-FIXABLE = ('stale', 'compile')
+FIXABLE = ('stale', 'compile', 's64')
 ARITY = re.compile(r"function call '(\w+)\(([^)]*)\)' does not match\s*#?\s*'\w+\(([^)]*)\)'")
 
 
@@ -210,11 +210,14 @@ def fix_uninit(source, fn, typ):
 def capture_uninit_v0(source):
     """Capture a directly preceding call when its result is read as uninit_v0.
 
-    Only rewrite adjacent simple statements, with an explicit void prototype for
-    each callee. Ambiguous control flow or other uses stay for manual repair.
+    Only rewrite adjacent simple statements. Supply or update s32 prototypes;
+    ambiguous control flow or other uses stay for manual repair.
     """
     decl = re.search(r'(?m)^([ \t]*)s32 uninit_v0;\n', source)
-    if not decl or re.search(r'\btemp_v0\b', source):
+    if not decl:
+        return None
+    local = 'temp_v0' if not re.search(r'\btemp_v0\b', source) else 'r170_v0'
+    if re.search(r'\b' + local + r'\b', source):
         return None
     pattern = re.compile(
         r'(?m)^(?P<indent>[ \t]+)(?P<callee>[A-Za-z_]\w*)\((?P<args>[^;\n]*)\);\n'
@@ -223,16 +226,132 @@ def capture_uninit_v0(source):
     matches = list(pattern.finditer(source))
     if not matches or len(re.findall(r'\buninit_v0\b', source)) != len(matches) + 1:
         return None
-    for m in matches:
-        name = m['callee']
-        if not re.search(r'(?m)^void ' + re.escape(name) + r'\([^;{}\n]*\);$', source):
-            return None
-    out = pattern.sub(lambda m: m['indent'] + 'temp_v0 = ' + m['callee'] + '(' + m['args'] + ');\n'
-                      + m['indent'] + m['use'].replace('uninit_v0', 'temp_v0'), source)
-    out = re.sub(r'(?m)^([ \t]*)s32 uninit_v0;$', r'\1s32 temp_v0;', out, count=1)
+    out = pattern.sub(lambda m: m['indent'] + local + ' = ' + m['callee'] + '(' + m['args'] + ');\n'
+                      + m['indent'] + m['use'].replace('uninit_v0', local), source)
+    out = re.sub(r'(?m)^([ \t]*)s32 uninit_v0;$', lambda m: m[1] + 's32 ' + local + ';', out, count=1)
+    missing = []
     for name in {m['callee'] for m in matches}:
-        out = re.sub(r'(?m)^void (' + re.escape(name) + r'\([^;{}\n]*\);)$', r's32 \1', out)
+        proto = re.search(r'(?m)^(void|s32) (' + re.escape(name) + r'\([^;{}\n]*\);)$', out)
+        if proto:
+            if proto[1] == 'void':
+                out = out[:proto.start()] + 's32 ' + proto[2] + out[proto.end():]
+        else:
+            # Avoid inventing a conflicting prototype if another return type is present.
+            if re.search(r'(?m)^[\w *]+\b' + re.escape(name) + r'\([^;{}\n]*\);$', out):
+                return None
+            missing.append('s32 ' + name + '();\n')
+    if missing:
+        includes = list(re.finditer(r'(?m)^#include [^\n]*\n', out))
+        if not includes:
+            return None
+        at = includes[-1].end()
+        out = out[:at] + ''.join(sorted(missing)) + out[at:]
     return out
+
+
+def _field(expr):
+    """Parse one complete M2C_FIELD expression without guessing nested arguments."""
+    expr = expr.strip()
+    if not expr.startswith('M2C_FIELD(') or not expr.endswith(')'):
+        return None
+    args = _split_args(expr[len('M2C_FIELD('):-1])
+    if len(args) != 3:
+        return None
+    try:
+        return args[0].strip(), args[1].strip(), int(args[2].strip(), 0)
+    except ValueError:
+        return None
+
+
+def _float_copy_evidence(asm, src_offset, dst_offset, count):
+    """Match a bounded load/store window by FPR, base register and offsets."""
+    insns = []
+    for line in asm.splitlines():
+        m = re.search(r'\b(lwc1|swc1)\s+\$(f\d+),\s*(-?(?:0x[\da-fA-F]+|\d+))\(\$(\w+)\)', line)
+        if m:
+            insns.append((m[1], m[2], int(m[3], 0), m[4]))
+        elif re.search(r'\b(?:jalr?|jr)\s', line):
+            insns.append(None)
+    for i, item in enumerate(insns):
+        if item is None or item[0] != 'lwc1' or item[2] != src_offset:
+            continue
+        chunk = insns[i:i + count * 2 + 2]
+        if None in chunk:
+            chunk = chunk[:chunk.index(None)]
+        loads = [x for x in chunk if x[0] == 'lwc1' and x[3] == item[3] and x[2] in range(src_offset, src_offset + count * 4, 4)]
+        for store in (x for x in chunk if x[0] == 'swc1' and x[2] == dst_offset):
+            stores = [x for x in chunk if x[0] == 'swc1' and x[3] == store[3] and x[2] in range(dst_offset, dst_offset + count * 4, 4)]
+            if len(loads) == len(stores) == count and all(
+                    any(l[2] == src_offset + 4*k and st[2] == dst_offset + 4*k and l[1] == st[1]
+                        for l in loads for st in stores) for k in range(count)):
+                return True
+    return False
+
+
+def synthesize_vec3(source, asm):
+    """Repair unambiguous three- or four-float m2c splits supported by FPU copies."""
+    lines = source.splitlines(keepends=True)
+    changed = set()
+    for i in range(len(lines) - 2):
+        if 'second half of s64' not in lines[i + 1]:
+            continue
+        assignments = []
+        for line in lines[i:i + 3]:
+            m = re.match(r'^( +)(M2C_FIELD\(.*?\)) = \([^)]*\) (.*);\s*$', line)
+            if not m:
+                break
+            assignments.append((m[1], _field(m[2]), m[3]))
+        if len(assignments) != 3:
+            continue
+        (indent, a, rhs), (_, b, middle), (_, c, last) = assignments
+        src, end = _field(rhs), _field(last)
+        if not all((a, b, c, src, end)) or middle != '(second half of s64)':
+            continue
+        if a[0] != b[0] or a[0] != c[0] or src[0] != end[0] or end[1] != 's64 *':
+            continue
+        if (b[2], c[2], src[1], end[2]) == (a[2]+4, a[2]+8, 'f32 *', src[2]+4):
+            count = 3
+        elif (b[2], c[2], src[1], end[2]) == (a[2]+8, a[2]+12, 's64 *', src[2]+8):
+            count = 4
+        else:
+            continue
+        if not _float_copy_evidence(asm, src[2], a[2], count):
+            continue
+        lines[i] = (f'{indent}*(struct r170_vec{count} *)((u8 *)({a[0]}) + {a[2]}) = '
+                    f'*(struct r170_vec{count} *)((u8 *)({src[0]}) + {src[2]});\n')
+        lines[i + 1] = lines[i + 2] = ''
+        changed.add(count)
+    # m2c can also express a four-float copy as two adjacent s64 stores.
+    for i in range(len(lines) - 1):
+        pairs = []
+        for line in lines[i:i + 2]:
+            m = re.match(r'^( +)(M2C_FIELD\(.*?\)) = \(s64\) (M2C_FIELD\(.*\));\s*$', line)
+            if not m:
+                break
+            pairs.append((m[1], _field(m[2]), _field(m[3])))
+        if len(pairs) != 2:
+            continue
+        (indent, a, src), (_, b, end) = pairs
+        if not all((a, b, src, end)) or any(x[1] != 's64 *' for x in (a, b, src, end)):
+            continue
+        if a[0] != b[0] or src[0] != end[0] or b[2] != a[2]+8 or end[2] != src[2]+8:
+            continue
+        if not _float_copy_evidence(asm, src[2], a[2], 4):
+            continue
+        lines[i] = (f'{indent}*(struct r170_vec4 *)((u8 *)({a[0]}) + {a[2]}) = '
+                    f'*(struct r170_vec4 *)((u8 *)({src[0]}) + {src[2]});\n')
+        lines[i + 1] = ''
+        changed.add(4)
+    if not changed:
+        return None
+    out = ''.join(lines)
+    # One tag gives both operands compatible types in C.
+    fn = re.search(r'(?m)^[\w *]+\b\w+\([^;{}]*\) \{\n', out)
+    if not fn:
+        return None
+    at = fn.end()
+    decls = ''.join(f'    struct r170_vec{n} {{ f32 x, y, z' + (', w' if n == 4 else '') + '; };\n' for n in sorted(changed))
+    return out[:at] + decls + out[at:]
 
 
 def static_class(target, rec, remaining):
@@ -324,9 +443,14 @@ def fix_one(target, max_rounds=6, reconcile=True):
     draft = draft if draft.is_absolute() else ROOT / draft
     original = draft.read_text()
     captured = capture_uninit_v0(original)
-    variants = [captured or original]
+    asm_path = ROOT / 'asm/nonmatchings' / (target + '.s')
+    asm = asm_path.read_text(errors='replace') if asm_path.is_file() else ''
+    vector = synthesize_vec3(captured or original, asm)
+    if cls == 's64' and (not vector or 'second half of s64' in vector):
+        return dict(target=target, status='manual', cls=cls, detail='no complete assembly-supported vector repair')
+    variants = [vector or captured or original]
     if re.search(r'\buninit_(?:a[0-3]|t[0-3])\b', original):
-        variants = [v for v in (fix_uninit(captured or original, fn, t) for t in ('s32', 'void *', 's16', 's8')) if v] or [original]
+        variants = [v for v in (fix_uninit(vector or captured or original, fn, t) for t in ('s32', 'void *', 's16', 's8')) if v] or [vector or captured or original]
     best, last = None, ''
     for text in variants:
         got = _repair_loop(tu, fn, text, max_rounds)
@@ -341,7 +465,7 @@ def fix_one(target, max_rounds=6, reconcile=True):
         draft.with_suffix('.c.orig').write_text(original)
     draft.write_text(best['text'])
     _save_record(target, draft, best['score'])
-    return dict(target=target, status='fixed', cls='compile', score=best['score'], rounds=best['rounds'],
+    return dict(target=target, status='fixed', cls=cls, score=best['score'], rounds=best['rounds'],
                 detail=f"compiles after {best['rounds']} repair round(s) ({', '.join(best['rules']) or 'none'}); diff {best['score']}")
 
 

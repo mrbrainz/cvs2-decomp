@@ -18,6 +18,7 @@ import argparse, json, os, re, shlex, signal, subprocess, sys, time
 import xplat
 from match_results import record_result, read_lines as read_register
 import scratch_runs
+from match_gate_fix import capture_uninit_v0
 from automatch_variants import candidates as variant_candidates
 from automatch_variants import (
     _balanced,
@@ -25,6 +26,7 @@ from automatch_variants import (
     compound,
     drop_self_casts,
     scaled_loads,
+    typed_extern,
     chained_store,
     add_wk_arg,
     tbl_wk_arg,
@@ -85,6 +87,19 @@ HDR = '#include "common.h"\n#include "plw.h"\n'
 M2C_INC = '#include "m2c.h"\n'
 # Byte size of each scalar type; each caller takes the subset it accepts (TD-010).
 TYPE_SIZE = {"s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4, "f32": 4, "s64": 8, "u64": 8}
+
+
+_TYPED_EXTERNS = None
+
+
+def harvested_externs(code):
+    """Generate a scored variant using unique typed declarations in source TUs."""
+    global _TYPED_EXTERNS
+    if _TYPED_EXTERNS is None:
+        _TYPED_EXTERNS = []
+        for path in sorted((Path(__file__).resolve().parent.parent / 'src').glob('*.c')):
+            _TYPED_EXTERNS.extend(re.findall(r'(?m)^extern (?:(?:s8|u8|s16|u16|s32|u32|f32) \w+\[(?:\d+|0x[\da-fA-F]+)?\]|struct \{ [^{}\n]+ \} \w+\[\]);$', path.read_text(errors='replace')))
+    return typed_extern(code, _TYPED_EXTERNS)
 
 
 def type_sizes(*types):

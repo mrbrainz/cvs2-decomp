@@ -336,26 +336,6 @@
     "done_when": "A submitted or integrated row no longer shows its old queue owner as if it were working; the current ladder target shows the live run; Rust and Python rows match (cargo parity test); adapter and cargo tests cover both cases."
    },
    {
-    "id": "R170",
-    "order": 141,
-    "phase": "P3",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/automatch_variants.py",
-     "tools/automatch.py",
-     "tools/match_gate_fix.py",
-     "tools/test_match_gate_fix.py",
-     "tools/match_repair.py",
-     "NOTES.md"
-    ],
-    "title": "Deterministic auto-fixers for vec3/vec4 float struct copies (s64 gate), uninit_v0 return capture and cross-TU table decls",
-    "description": "Add three high-volume deterministic CPU transforms to tools/match_gate_fix.py and tools/automatch_variants.py to eliminate manual repetition across ~650 remaining game functions: (1) Vec3/Vec4 float aggregate copy synthesis: 368 remaining game functions have 3 or 4 consecutive `lwc1`/`swc1` instructions and 95 drafts are hard-blocked at the `s64` gate in match_gate_fix.py (`(second half of s64)` / `M2C_FIELD(..., s64 *, ...)`). Inspect the target .s file for consecutive `lwc1`/`swc1` clusters (12-byte vec3 or 16-byte vec4) and rewrite the corresponding s64 / broken float stores into anonymous 3-float or 4-float struct copies (`*(struct { f32 x, y, z; } *)&dst = *(struct { f32 x, y, z; } *)&src;`). (2) `uninit_v0` return-value capture: 173 remaining game drafts emit `callee(...); if (uninit_v0 == ...)` because m2c guessed void return. Rewrite `callee(args);` followed by `uninit_v0` read into `temp_v0 = callee(args);` (or inline condition) and update the draft's forward declaration to return `s32`. (3) Cross-TU typed extern harvesting: when a draft declares `extern u8 sym[];` or `extern s32 sym[];` for a global that already has a typed struct/array declaration in `src/*.c`, test a variant with the matched TU's declaration and field indexing. Run a CPU-only sweep over affected targets and batch-integrate all verified 0-diff matches.",
-    "done_when": "All three transforms are implemented with unit tests in tools/test_match_gate_fix.py and automatch tests; the 95 `s64`-gated targets and 173 `uninit_v0` targets are re-scored on CPU; all resulting 0-diff matches are batch-integrated with full byte-identical `ninja` and `coverage.py --check`."
-   },
-   {
     "id": "R171",
     "order": 142,
     "phase": "P6",
@@ -475,6 +455,7 @@
    "R167",
    "R169",
    "R17",
+   "R170",
    "R18",
    "R19",
    "R20",
