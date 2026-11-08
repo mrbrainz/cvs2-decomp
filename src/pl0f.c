@@ -109,7 +109,34 @@ void pl0f_appear3(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_atck);
+extern void (*pl0f_jatck_tbl__108[2])();
+extern void (*pl0f_nk_tbl__105[])();
+extern void (*pl0f_np_tbl__104[])();
+extern void (*pl0f_sk_tbl__107[2])();
+extern void (*pl0f_sp_tbl__106[2])();
+void pl0f_atck(PLW *wk);
+void pl0f_atck(PLW *wk) {
+    u8 temp_a1;
+
+    temp_a1 = (u8) wk->unk_1F8[0];
+    if (temp_a1 == 0) {
+        wk->unk_1B7 = 0;
+        if ((u8) wk->unk_1F8[1] == 0) {
+            pl0f_np_tbl__104[wk->step](wk);
+            return;
+        }
+        pl0f_nk_tbl__105[wk->step](wk);
+    } else if (temp_a1 == 1) {
+        wk->unk_1B7 = 1;
+        if ((u8) wk->unk_1F8[1] == 0) {
+            pl0f_sp_tbl__106[wk->step](wk);
+            return;
+        }
+        pl0f_sk_tbl__107[wk->step](wk);
+    } else if (temp_a1 == 2) {
+        pl0f_jatck_tbl__108[wk->step](wk);
+    }
+}
 
 void pl0f_nml_p00(void *arg0, s32 arg1);
 void pl0f_nml_p00(void *arg0, s32 arg1) {

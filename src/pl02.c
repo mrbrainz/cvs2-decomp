@@ -208,7 +208,34 @@ INCLUDE_ASM("asm/nonmatchings/pl02", type03_app);
 
 INCLUDE_ASM("asm/nonmatchings/pl02", type04_app);
 
-INCLUDE_ASM("asm/nonmatchings/pl02", pl02_atck);
+extern void (*pl02_jatck_tbl__238[])();
+extern void (*pl02_nk_tbl__235[])();
+extern void (*pl02_np_tbl__234[2])();
+extern void (*pl02_sk_tbl__237[])();
+extern void (*pl02_sp_tbl__236[2])();
+void pl02_atck(PLW *wk);
+void pl02_atck(PLW *wk) {
+    u8 temp_a1;
+
+    temp_a1 = (u8) wk->unk_1F8[0];
+    if (temp_a1 == 0) {
+        wk->unk_1B7 = 0;
+        if ((u8) wk->unk_1F8[1] == 0) {
+            pl02_np_tbl__234[wk->step](wk);
+            return;
+        }
+        pl02_nk_tbl__235[wk->step](wk);
+    } else if (temp_a1 == 1) {
+        wk->unk_1B7 = 1;
+        if ((u8) wk->unk_1F8[1] == 0) {
+            pl02_sp_tbl__236[wk->step](wk);
+            return;
+        }
+        pl02_sk_tbl__237[wk->step](wk);
+    } else if (temp_a1 == 2) {
+        pl02_jatck_tbl__238[wk->step](wk);
+    }
+}
 
 void pl02_nml_p00();
 void pl02_nml_p00(void *arg0, s32 arg1) {
