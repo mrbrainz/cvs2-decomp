@@ -763,7 +763,42 @@ void pl27_sp01(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl27", pl27_sp02);
+void pl27_sp02(PLW *wk);
+void pl27_sp02(PLW *wk) {
+    s16 temp_v1;
+    s16 temp_v1_2;
+
+    temp_v1 = wk->timer2 - 1;
+    wk->timer2 = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        temp_v1_2 = wk->timer - 1;
+        wk->timer = temp_v1_2;
+        if ((s16) temp_v1_2 == 0) {
+            wk->step += 1;
+            pl_char_set(wk, 2, wk->unk_142 + 6);
+            return;
+        }
+        wk->timer2 = 0x1F;
+        return;
+    }
+    if (wk->unk_549 != 0) goto block_12;
+    {
+        if (cmd_PPP_check(wk) == 1) {
+            wk->step += 1;
+            pl_char_set(wk, 2, wk->unk_142 + 6);
+            CpSnd_pl_vo_Req(wk, 0x34);
+            return;
+        }
+        if (wk->raw_lever & 4) {
+            wk->pos_fx_x -= wk->vel_x;
+        }
+        if (wk->raw_lever & 8) {
+            wk->pos_fx_x += wk->vel_x;
+        }
+    }
+block_12:
+    pl_char_move(wk);
+}
 
 extern void (*pl27_sp1_tbl__507[2])();
 void pl27_sp1();
