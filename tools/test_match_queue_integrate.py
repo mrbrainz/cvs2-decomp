@@ -98,6 +98,105 @@ class Candidates(unittest.TestCase):
             self.assertEqual(qi.main(), 1)
         self.assertIn('pending integration', json.loads(out.read_text())['error'])
 
+    def test_resolve_draft_explicit_try_am_and_db(self):
+        self.src('tu', self.asm('tu', 'f1') + self.asm('tu', 'f2') + self.asm('tu', 'f3'))
+        # 1. Explicit draft
+        draft1 = self.root / 'd1.c'
+        draft1.write_text('void f1(void){}')
+        self.assertEqual(qi.resolve_draft('tu/f1', str(draft1), root=self.root), draft1)
+
+        # 2. try/am/<fn>.c
+        (self.root / 'try/am').mkdir(parents=True, exist_ok=True)
+        am_file = self.root / 'try/am/f2.c'
+        am_file.write_text('void f2(void){}')
+        self.assertEqual(qi.resolve_draft('tu/f2', root=self.root), am_file)
+
+        # 3. matching.db best draft text
+        with match_db.tasks_state(self.store) as data:
+            data['tasks']['tu/f3'] = {'status': 'available', 'history': []}
+        con = sqlite3.connect(self.store / 'matching.db')
+        con.execute("UPDATE targets SET best_draft_text='void f3(void){}' WHERE target='tu/f3'")
+        con.commit()
+        con.close()
+        mat = qi.resolve_draft('tu/f3', root=self.root)
+        self.assertTrue(mat.is_file())
+        self.assertEqual(mat.read_text(), 'void f3(void){}')
+
+    def test_stage_parallel_and_record_match(self):
+        self.src('tu', self.asm('tu', 'match_fn') + self.asm('tu', 'diff_fn') + self.asm('tu', 'bad_fn'))
+        d_match = self.root / 'm.c'
+        d_match.write_text('void match_fn(void){}')
+        d_diff = self.root / 'd.c'
+        d_diff.write_text('void diff_fn(void){}')
+        d_bad = self.root / 'b.c'
+        d_bad.write_text('void bad_fn(void){}')
+
+        def fake_verify(target, draft, root=self.root):
+            if 'match' in target:
+                return dict(target=target, draft=str(draft), result='MATCH', diff=0, error=None)
+            elif 'diff' in target:
+                return dict(target=target, draft=str(draft), result='diff=2', diff=2, error=None)
+            else:
+                return dict(target=target, draft=str(draft), result='compile', diff=None, error='syntax error')
+
+        with mock.patch.object(qi, 'verify_target', side_effect=fake_verify):
+            summary = qi.stage_targets(
+                [f'tu/match_fn={d_match}', f'tu/diff_fn={d_diff}', f'tu/bad_fn={d_bad}'],
+                jobs=2, flush=False, root=self.root
+            )
+
+        self.assertEqual(summary['staged'], ['tu/match_fn'])
+        self.assertEqual(len(summary['near_misses']), 1)
+        self.assertEqual(summary['near_misses'][0]['target'], 'tu/diff_fn')
+        self.assertEqual(summary['near_misses'][0]['diff'], 2)
+        self.assertEqual(len(summary['compile_failures']), 1)
+        self.assertEqual(summary['compile_failures'][0]['target'], 'tu/bad_fn')
+        self.assertEqual(summary['waiting_candidates'], 1)
+
+        # Confirm matching.db has pl01/match_fn recorded as submitted MATCH
+        with match_db.tasks_state(self.store) as data:
+            task = data['tasks']['tu/match_fn']
+            self.assertEqual(task['status'], 'submitted')
+            self.assertEqual(task['result'], 'MATCH')
+            self.assertIsNotNone(task['draft_sha256'])
+            # Verify materialization
+            cached = match_db.task_draft(self.store, task)
+            self.assertEqual(cached.read_text(), 'void match_fn(void){}')
+
+        # Candidates function detects it
+        self.assertEqual(qi.candidates(self.root), ['tu/match_fn'])
+
+    def test_stage_flush_threshold(self):
+        self.src('tu', self.asm('tu', 'm1') + self.asm('tu', 'm2'))
+        d = self.root / 'code.c'
+        d.write_text('void fn(void){}')
+
+        with mock.patch.object(qi, 'verify_target', return_value=dict(target='tu/m1', draft=str(d), result='MATCH', diff=0, error=None)), \
+             mock.patch.object(qi, 'integrate_queue', return_value=dict(integrated=['tu/m1'], commit='comm123', failed={})) as mock_int:
+
+            # min-batch = 2, only 1 match -> should NOT flush
+            s1 = qi.stage_targets(['tu/m1'], default_draft=str(d), flush=True, min_batch=2, root=self.root)
+            self.assertEqual(s1['waiting_candidates'], 1)
+            self.assertEqual(s1['integrated'], [])
+            mock_int.assert_not_called()
+
+            # min-batch = 1, flush=True -> should flush
+            s2 = qi.stage_targets(['tu/m2'], default_draft=str(d), flush=True, min_batch=1, root=self.root)
+            mock_int.assert_called_once()
+            self.assertEqual(s2['integrated'], ['tu/m1'])
+            self.assertEqual(s2['integration_commit'], 'comm123')
+
+    def test_stage_cli(self):
+        self.src('tu', self.asm('tu', 'f1'))
+        d = self.root / 'f1.c'
+        d.write_text('void f1(void){}')
+        with mock.patch.object(qi, 'ROOT', self.root), \
+             mock.patch.object(qi, 'verify_target', return_value=dict(target='tu/f1', draft=str(d), result='MATCH', diff=0, error=None)), \
+             mock.patch.object(sys, 'argv', ['x', 'stage', f'tu/f1={d}']), \
+             mock.patch('sys.stdout.write'):
+            self.assertEqual(qi.main(), 0)
+        self.assertEqual(qi.candidates(self.root), ['tu/f1'])
+
 
 if __name__ == '__main__':
     unittest.main()
