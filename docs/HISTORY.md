@@ -15,6 +15,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-08 (Match: pet animation setter; Codex): matched pet1e_char_set2 (d77b6c0d) using the typed PLW field. Game INCLUDE_ASM 2,131 -> 2,130; isolated TU comparison, full byte-identical build and coverage check passed; queue entry finished. Uncommitted: none observed. Running: no jobs launched remain; Port / Static recomp claimed by another session. Released: Docs.
+
 - 2026-11-08 (Port: P10 ef_ikari type00/01 bodies & slicetest repair; Antigravity): repaired `slice_dm` crash by defining missing `hit_sd_tbl__730` in `port/game/fx_holes.c` and removing out-of-bounds `0xFF` test parameter in `port/tests/slice_dm.c` (commit f2b99472). Verified weak host implementations of `type00_move_002C54D0` (0x2C54D0) and `type01_move_002C56F0` (0x2C56F0) and shared `ikari_run` in `port/game/fx_holes.c`. Verified effect state machines, timers, scaling, and alpha curves match MIPS nonmatching disassembly. Verified effect lifecycle and work steps in `port/tests/slice_dm.c`. Both `make -C port test` and `make -C port slicetest` pass completely (10,312/10,312 checks). Ticket P10 marked Done and archived. Released: Backlog, Docs.
 
 - 2026-11-08 (Match: stage fade dispatchers; Codex): matched st07_05_move (cf6111d6), st07_02_move (8c8855dc), and st07_0f_move (39e79881), using typed work fields and the existing scroll-work union. Game INCLUDE_ASM 2,134 -> 2,131; isolated TU comparisons, three full byte-identical builds and coverage checks passed; queue entries finished. Uncommitted: concurrent port/game/fx_holes.c. Running: no jobs launched remain; other sessions may be active. Released: Docs.
