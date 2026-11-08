@@ -87,7 +87,34 @@ void pl0d_appear1(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0d", pl0d_atck);
+extern void (*pl0d_jatck_tbl__110[2])();
+extern void (*pl0d_nk_tbl__107[2])();
+extern void (*pl0d_np_tbl__106[])();
+extern void (*pl0d_sk_tbl__109[2])();
+extern void (*pl0d_sp_tbl__108[2])();
+void pl0d_atck(PLW *wk);
+void pl0d_atck(PLW *wk) {
+    u8 temp_a1;
+
+    temp_a1 = (u8) wk->unk_1F8[0];
+    if (temp_a1 == 0) {
+        wk->unk_1B7 = 0;
+        if ((u8) wk->unk_1F8[1] == 0) {
+            pl0d_np_tbl__106[wk->step](wk);
+            return;
+        }
+        pl0d_nk_tbl__107[wk->step](wk);
+    } else if (temp_a1 == 1) {
+        wk->unk_1B7 = 1;
+        if ((u8) wk->unk_1F8[1] == 0) {
+            pl0d_sp_tbl__108[wk->step](wk);
+            return;
+        }
+        pl0d_sk_tbl__109[wk->step](wk);
+    } else if (temp_a1 == 2) {
+        pl0d_jatck_tbl__110[wk->step](wk);
+    }
+}
 
  rate_x_dir();
 void pl0d_nml_p00(void *arg0, s32 arg1) {
