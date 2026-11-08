@@ -6,6 +6,7 @@
 #include <ctype.h>
 #include <sys/time.h>
 #include "port_log.h"
+#include "port_plugin.h"
 
 void port_stub_hit(const char *name, int *seen) {
     static int trace = -1;
@@ -21,6 +22,10 @@ void *flMemset(void *d, int c, int n) { return memset(d, c, n); }
 
 /* timing */
 int flMISCGetMicroSecond(void) {
+    typedef int (*MicroSecFn)(void);
+    MicroSecFn override_fn = (MicroSecFn)port_plugin_dispatch_hle_override("flMISCGetMicroSecond", 0x134B38);
+    if (override_fn) return override_fn();
+
     struct timeval tv; gettimeofday(&tv, 0);
     return (int)(tv.tv_sec * 1000000LL + tv.tv_usec);
 }

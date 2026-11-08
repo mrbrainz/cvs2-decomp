@@ -74,6 +74,7 @@ set(PORT_TESTS
     test_host_pad
     test_host_gfx
     test_host_hal
+    test_host_plugin
     test_host_ss
     test_host_motion
     test_host_clay
