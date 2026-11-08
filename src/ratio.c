@@ -21,7 +21,12 @@ void ratio_sel_sub(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/ratio", ratio_sub_init);
 
-INCLUDE_ASM("asm/nonmatchings/ratio", ratio_sub_wait);
+void ratio_sub_wait(void *arg0);
+void ratio_sub_wait(void *arg0) {
+    if (SelectWork.timer > 0x78) {
+        SelectWork.state[M2C_FIELD(arg0, s8 *, 0x548)]++;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ratio", ratio_sub_sel);
 
