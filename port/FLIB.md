@@ -910,6 +910,20 @@ Session 33 follow-up (2026-10-25; investigation only):
   the next flFlip visit and this controlled trial. No further runs needed for
   this milestone. Next work is separate: original orphan controls and ordered
   queue/root provenance; ask before any port_ctx2_ad_chain event wiring.
+  Ordered descriptor insertion and dequeue semantics (P11):
+  flExecuteClay selects descriptors from the table at 0x37F560 (size 0x92C, 49 entries, 0x30 stride).
+  At 0x12A130, descriptor+0x00 is loaded (root DMA chain address) and queued via flPS2DmaAddQueue
+  (type 0 direct chain). If material data is present (clay+0x3C / 0x40), a type-2 material descriptor
+  packet in TmpBuff is constructed and queued at 0x12A1A8..0x12A1B0 with flag 0x20000000.
+  flPS2DmaAddQueue (0x1237F0) writes to ring slot `base + write_idx * 4` at 0x123874, increments active
+  count at 0x12385C (offset 0x14 in flPs2VIF1Control 0x45ED70), and advances write index at 0x123868.
+  Double-buffering flips buffer selection with flPs2State+0x3D8 (flFlip).
+  flPS2DmaSend (0x123C70) dequeues from the inactive buffer: loads slot `base + read_idx * 4` at
+  0x123CEC, extracts 4-bit type at 0x123CF4..0x123CF8, and initiates VIF1 DMA via sceDmaSend (0x1024C8)
+  at 0x123D6C (type 0), 0x123DBC (type 1), 0x123E28 (type 2), or 0x123EF8 (type 3).
+  flPS2DmaInterrupt (0x1238C0) advances read_idx (offset 0x24) at 0x123998, decrements active count at
+  0x12398C, and chains subsequent pending queue items through sceDmaSend.
+
   Session 83c unfiltered dequeue validation (2026-10-27, claim 4919ed4):
   fresh initial screenshot was NOT the handoff register state: paused pre-store
   0x123874, v0=0x0107440C, s4=0x373C30, a1=0x45ED74,

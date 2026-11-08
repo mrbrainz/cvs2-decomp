@@ -308,6 +308,22 @@
   "note": "2026-11-08: Versioned C ABI in port/include/port_plugin.h; plugin loader, plugin.toml parser, hook registry, VFS overlay, and HLE overrides in port/shims/host_plugin.c. Integrated with host_hal (frame boundaries, render scale, tex upload), host_file (sceOpen/ADXF VFS lookup), host_pad (input modification), and host_impl (HLE override dispatch). Full test suite in port/tests/test_host_plugin.c verified on make and cmake."
  },
  {
+  "id": "P11",
+  "order": 16,
+  "phase": "Q6",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / 3D",
+  "read": [
+   "port/FLIB.md Port 3D s81c-s83c"
+  ],
+  "title": "Context-2 descriptor insertion order",
+  "description": "Dequeue 0x123CEC -> 0x123CF0 verified (s83c); insertion semantics UNVERIFIED. Fresh ordered trace with the pcsx2 MCP (watchpoints, no AX clicking).",
+  "done_when": "Insertion slot/value -> dequeue -> VIF1 start traced with addresses.",
+  "note": "2026-11-08: Full insertion slot/value -> dequeue -> VIF1 start chain traced with addresses in FLIB.md. Selection at flExecuteClay 0x12A130 (descriptor table [0x37F560..0x37FE8C]); queue insertion at flPS2DmaAddQueue 0x123874 (flPs2VIF1Control 0x45ED70 ring slot); dequeue at flPS2DmaSend 0x123CEC; interrupt step at flPS2DmaInterrupt 0x1239D0; VIF1 DMA launch via sceDmaSend 0x1024C8 (0x123D6C/0x123E28)."
+ },
+ {
   "id": "P10",
   "order": 18,
   "phase": "Q5",

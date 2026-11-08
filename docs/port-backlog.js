@@ -195,21 +195,6 @@
     "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
    },
    {
-    "id": "P11",
-    "order": 16,
-    "phase": "Q6",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Port / 3D",
-    "read": [
-     "port/FLIB.md Port 3D s81c-s83c"
-    ],
-    "title": "Context-2 descriptor insertion order",
-    "description": "Dequeue 0x123CEC -> 0x123CF0 verified (s83c); insertion semantics UNVERIFIED. Fresh ordered trace with the pcsx2 MCP (watchpoints, no AX clicking).",
-    "done_when": "Insertion slot/value -> dequeue -> VIF1 start traced with addresses."
-   },
-   {
     "id": "P12",
     "order": 17,
     "phase": "Q6",
@@ -563,6 +548,7 @@
    "P06",
    "P09",
    "P10",
+   "P11",
    "P25",
    "P26",
    "P29",
