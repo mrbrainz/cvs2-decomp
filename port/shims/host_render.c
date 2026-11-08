@@ -205,6 +205,7 @@ void port_gfx_present_frame(const uint32_t *px, int w, int h) {
     SDL_RenderSetLogicalSize(ren, 640, 480);
     if (!ftex || ftex_w != w || ftex_h != h) {
         if (ftex) SDL_DestroyTexture(ftex);
+        SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");  /* bilinear when stretching the frame to the window (SDL default is nearest) */
         ftex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, w, h);
         ftex_w = w; ftex_h = h;
     }
