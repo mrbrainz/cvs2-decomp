@@ -43,7 +43,19 @@ void st01_02_move(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/st01", st01_03_move);
 
-INCLUDE_ASM("asm/nonmatchings/st01", st01_04_move);
+extern u8 model_work[];
+void st01_04_move(PLW *wk);
+void st01_04_move(PLW *wk) {
+    s16 time;
+    wk->disp_flags = 5;
+    M2C_FIELD(wk, f32 *, 0x80) = scroll_work.v_f32[18];
+    time = ++wk->timer;
+    if (time >= 0x30) {
+        wk->timer = 0;
+    }
+    wk->unk_088 = wk->unk_023 + wk->timer / 8;
+    wk->unk_02C = model_work;
+}
 
 extern f32 st01_05_limit_tbl[2];
 void st01_05_move(void *arg0);
