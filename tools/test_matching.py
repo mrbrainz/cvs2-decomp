@@ -35,6 +35,22 @@ def lock_probe(path, shared):
 
 
 class MatchingInputGuard(unittest.TestCase):
+    def test_handwritten_instruction_classification(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            asm = root / 'asm/nonmatchings/tu/f.s'
+            asm.parent.mkdir(parents=True)
+            with patch.object(m, 'ROOT', root):
+                for opcode in ('syscall', 'ei', 'di', 'sync', 'break', 'mtc0', 'mfc0'):
+                    with self.subTest(opcode=opcode):
+                        asm.write_text('/* Handwritten function */\n    /* address */  ' + opcode + ' $v0 /* handwritten instruction */\n')
+                        self.assertEqual(m.unmatchable('tu/f'), 'handwritten asm')
+                for instruction in ('addi $v0, $v0, 1 /* handwritten instruction */',
+                                    'syscall 0', 'addi $v0, $v0, 1 /* handwritten instruction */ # syscall'):
+                    with self.subTest(instruction=instruction):
+                        asm.write_text('/* Handwritten function */\n    /* address */  ' + instruction + '\n')
+                        self.assertIsNone(m.unmatchable('tu/f'))
+
     def test_dirty_variant_module_blocks_work(self):
         def status(args, **kwargs):
             self.assertIn('tools/automatch_variants.py', args)
@@ -502,7 +518,7 @@ class QueueTests(unittest.TestCase):
         root = Path(self.temp.name) / 'repo'
         (root / 'asm/nonmatchings/tu').mkdir(parents=True)
         (root / 'src').mkdir()
-        (root / 'asm/nonmatchings/tu/stub.s').write_text('/* Handwritten function */\n')
+        (root / 'asm/nonmatchings/tu/stub.s').write_text('/* Handwritten function */\n /* 0 */ syscall 0 /* handwritten instruction */\n')
         (root / 'asm/nonmatchings/tu/done.s').write_text('glabel done\n')
         (root / 'asm/nonmatchings/tu/open.s').write_text('glabel open\n')
         (root / 'src/tu.c').write_text('void done(void) {}\nINCLUDE_ASM("asm/nonmatchings/tu", open);\n')
