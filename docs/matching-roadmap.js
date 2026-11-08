@@ -4,7 +4,7 @@
  "name": "Matching roadmap",
  "data": {
   "title": "Matching roadmap",
-  "updated": "2026-11-04",
+  "updated": "2026-11-08",
   "baseline": "6,561 INCLUDE_ASM of 11,889",
   "sizes": {
    "XS": "under 1 hour",
@@ -334,6 +334,86 @@
     "title": "Target grid: stop showing a stale queue owner as the current worker",
     "description": "2026-11-04: during a dashboard Terra (Codex) retry run, grid rows showed `daemon-haiku-vol2` under the function name. That is targets.owner, the last queue owner left by the earlier Haiku volume run (432 rows still carry it, 372 of them submitted); the live ladder run is recorded in runs (purpose ladder, owner manual) and in the ladder cells, never in targets.owner. Rows built in tools/dashboard-tauri/core/src/pipeline.rs (grid rows, `owner`) and tools/match_dashboard_cvs2.py (pipeline grid, `owner=r['owner']`) pass it through; docs/matching-dashboard.html prints it as a caption. Show the owner caption only while the row's status is claimed, running or integrating (a live claim); otherwise label it as history (`last queued by X`), and when a ladder run is active and the row is its current target show the run (`ladder run`) instead. Keep Rust and Python adapters identical (parity test).",
     "done_when": "A submitted or integrated row no longer shows its old queue owner as if it were working; the current ladder target shows the live run; Rust and Python rows match (cargo parity test); adapter and cargo tests cover both cases."
+   },
+   {
+    "id": "R169",
+    "order": 140,
+    "phase": "P6",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/matching.py",
+     "tools/test_matching.py",
+     "tools/automatch.py",
+     "src/pl21.c",
+     "src/pl_2960A0.c",
+     "docs/parallel-matching.md"
+    ],
+    "title": "Unblock 22 false-positive handwritten ASM game functions (MWCC addi jump-table index checks)",
+    "description": "tools/matching.py unmatchable() currently marks any .s file starting with `/* Handwritten function */` as excluded. In game code (excluding rfu000 and setresult/vblank_e_handler), 22 functions across 11 TUs (body/training_check, cs_2DACE0/tr_item_ck, dcon/network_connect, dm/super_calc, dm/super_add, dm/dm_die_ck, ef_2C19E0/ef_hit_move03, ef_2C4190/ef_zanzo_set, pl17/pl17_sp61, pl21/pl21_spb_f2, pl_1B4C80/point2id, pl_266FC0/pl_atck_sub, pl_266FC0/pl_type_set, pl_2960A0/{super3_ck,super_ck,gc_ck,em_super_ck,combo_last_ck,combo_calc,gc_calc}, pl_2BD270/pl_gauge_max_sd, sign/sign_control) are ordinary MWCC C functions that spimdisasm flagged only because MWCC emitted `addi $reg, $reg, imm` for jump-table bounds checks. Refine unmatchable() so `/* Handwritten function */` is only excluded when a `/* handwritten instruction */` line uses an actual non-C instruction (`syscall`, `ei`, `di`, `sync`, `break`, COP0 `mtc0`/`mfc0`), not `addi`. Reopen the 22 excluded rows in matching.db, generate m2c + jump-table drafts (`jtables()`), and match the accessible jump-table helpers (starting with pl21/pl21_spb_f2 to bring src/pl21.c to 100%, and the pl_2960A0/*_ck family).",
+    "done_when": "unmatchable() allows MWCC `addi` functions while still excluding `syscall`/`ei` stubs; unit tests in tools/test_matching.py cover both; the 22 targets are reopened in matching.db with scored drafts; pl21/pl21_spb_f2 and matched *_ck helpers are integrated with a byte-identical full build and coverage check."
+   },
+   {
+    "id": "R170",
+    "order": 141,
+    "phase": "P3",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/automatch_variants.py",
+     "tools/automatch.py",
+     "tools/match_gate_fix.py",
+     "tools/test_match_gate_fix.py",
+     "tools/match_repair.py",
+     "NOTES.md"
+    ],
+    "title": "Deterministic auto-fixers for vec3/vec4 float struct copies (s64 gate), uninit_v0 return capture and cross-TU table decls",
+    "description": "Add three high-volume deterministic CPU transforms to tools/match_gate_fix.py and tools/automatch_variants.py to eliminate manual repetition across ~650 remaining game functions: (1) Vec3/Vec4 float aggregate copy synthesis: 368 remaining game functions have 3 or 4 consecutive `lwc1`/`swc1` instructions and 95 drafts are hard-blocked at the `s64` gate in match_gate_fix.py (`(second half of s64)` / `M2C_FIELD(..., s64 *, ...)`). Inspect the target .s file for consecutive `lwc1`/`swc1` clusters (12-byte vec3 or 16-byte vec4) and rewrite the corresponding s64 / broken float stores into anonymous 3-float or 4-float struct copies (`*(struct { f32 x, y, z; } *)&dst = *(struct { f32 x, y, z; } *)&src;`). (2) `uninit_v0` return-value capture: 173 remaining game drafts emit `callee(...); if (uninit_v0 == ...)` because m2c guessed void return. Rewrite `callee(args);` followed by `uninit_v0` read into `temp_v0 = callee(args);` (or inline condition) and update the draft's forward declaration to return `s32`. (3) Cross-TU typed extern harvesting: when a draft declares `extern u8 sym[];` or `extern s32 sym[];` for a global that already has a typed struct/array declaration in `src/*.c`, test a variant with the matched TU's declaration and field indexing. Run a CPU-only sweep over affected targets and batch-integrate all verified 0-diff matches.",
+    "done_when": "All three transforms are implemented with unit tests in tools/test_match_gate_fix.py and automatch tests; the 95 `s64`-gated targets and 173 `uninit_v0` targets are re-scored on CPU; all resulting 0-diff matches are batch-integrated with full byte-identical `ninja` and `coverage.py --check`."
+   },
+   {
+    "id": "R171",
+    "order": 142,
+    "phase": "P6",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "NOTES.md",
+     "config/c_data.txt",
+     "tools/strip_c_data.py",
+     "tools/call_clobbers.py",
+     "tools/tucmp.py",
+     "docs/parallel-matching.md"
+    ],
+    "title": "Whole-TU closure sweep for the 97 game TUs with <=3 INCLUDE_ASM remaining (static IPA + start-of-TU rodata/data)",
+    "description": "62 of 318 game TUs are 100% matched, and another 97 game TUs have only 1 to 3 INCLUDE_ASM functions left (37 with 1 left, 33 with 2 left, 27 with 3 left; 184 functions total). Many of the 1-to-4-line near misses in these TUs (`pl0f_nml_p03`, `pl2d_nml_p03`, `pl2c_nml_p02`, `pl26_nml_p02`, `st00_0b_move`/`0c_move`, `gameover/name_entry_*`, `auto_load*`, `dialing/change_cm_disp`, `net_15BA10/mdl_blink_sub`) are caused by whole-TU context factors that single-function isolation misses: (1) MWCC Interprocedural Register Allocation (IPA) when a same-TU callee should be `static` (preserving caller-saved `$v0`/`$v1`/`$a0`-`$a3` across `jal`, as in `a0_work_calc` and `em_read0_sub`), (2) block-scope vs file-scope `extern` struct views (`lui $at` per access vs hoisted base register, as in `rs_sel_main`), and (3) start-of-TU `.rodata`/`.data` tables or float literals ready to migrate via `config/c_data.txt`. Build a diagnostic helper or survey script in `try/scratch/` that ranks the 97 TUs (starting with the 37 single-function TUs and `diff <= 4` near misses), checks same-TU callee linkage and caller signatures, and closes out as many complete TUs to 100% as possible using batch integration.",
+    "done_when": "Survey of the <=3 INCLUDE_ASM TUs identifies same-TU `static` IPA candidates, block-scope externs and c_data migrations; at least 15-25 near-complete game TUs are closed to 100% (0 INCLUDE_ASM) and verified with byte-identical full builds and `coverage.py --check`."
+   },
+   {
+    "id": "R172",
+    "order": 143,
+    "phase": "P6",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/matching.py",
+     "tools/match_queue_integrate.py",
+     "tools/match_ladder_integrate.py",
+     "tools/test_match_queue_integrate.py",
+     "docs/parallel-matching.md",
+     "docs/matching-worker.md"
+    ],
+    "title": "Batch-first TU rescore and multi-target integration workflow (`match_queue_integrate.py` + `tucmp` pre-gate)",
+    "description": "Recent interactive matching sessions ran a full `ninja` build (~48 s) and separate commit for every 1-4 matched functions, spending most wall-clock time in link/check gates rather than matching. Streamline the CLI and worker/interactive workflow so multiple candidates across TUs are fast-gated in parallel via `tools/tucmp.py` (~0.3 s/fn) and accumulated in `matching.db` (`status='submitted'`, `result='MATCH'`) before running a single locked `integrate-batch` (`python3 tools/matching.py integrate-batch --all-submitted` or `python3 tools/match_queue_integrate.py integrate --ladder-all`). Add a `tools/match_queue_integrate.py stage <TU/FN> --draft <PATH>` (or `matching.py submit-batch`) subcommand that runs isolated `tucmp.py` verification + whole-TU compile check on a list of `(TU/FN, draft)` pairs in parallel without invoking `ninja`, records passing 0-diff drafts as `submitted` MATCHes in `matching.db`, and reports when the staged batch reaches the integration threshold (or integrates all at once on `--flush`). Update `docs/parallel-matching.md` to document the batch-staging workflow.",
+    "done_when": "Parallel `tucmp` staging subcommand added and tested in `tools/test_match_queue_integrate.py`; staging N drafts verifies them in seconds without running `ninja` until `--flush` / `integrate-batch` executes a single full-ELF build and coverage check; docs updated."
    }
   ],
   "completed_ids": [
