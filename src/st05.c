@@ -202,7 +202,33 @@ void st05_11_move(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_12_move);
+extern u8 model_work[];
+extern u8 st05_s00B_chr[8];
+s64 stg_mdlmove_calc(void *, s32, s16, s32);
+void st05_12_move(PLW *wk);
+void st05_12_move(PLW *wk) {
+    PLW *owner = wk->owner;
+    s8 step = wk->unk_004;
+    switch (step) {
+    case 0:
+        wk->unk_004 = step + 1;
+        wk->unk_002 = 1;
+    case 1: {
+        s16 value;
+        M2C_FIELD(wk, f32 *, 0x7C) = M2C_FIELD(owner, f32 *, 0x7C);
+        if (wk->unk_022 != 0) {
+            if ((s16)++wk->timer >= 0x1E) wk->timer = 0;
+            value = (s16)stg_mdlmove_calc(st05_s00B_chr, 0x1E, wk->timer, 3);
+        } else {
+            if ((s16)++wk->timer >= 0x28) wk->timer = 0;
+            value = (s16)stg_mdlmove_calc(st05_s00B_chr, 0x28, wk->timer, 4);
+        }
+        wk->unk_088 = value + (s16)wk->vel_x;
+        wk->unk_02C = model_work;
+        break;
+    }
+    }
+}
 
 s32 color_add(f32 a, f32 b, void *arg0, s16 frames) {
     PLW *wk = arg0;
