@@ -5,14 +5,18 @@ void ratio_sub_end();
 
 INCLUDE_ASM("asm/nonmatchings/ratio", ratio_select);
 
-extern u8 SelectWork[];
+extern struct {
+    u8 pad[4];
+    u8 state[6];
+    u16 timer;
+} SelectWork;
 extern void (*ratio_sel_sub_jp__69[])();
 void ratio_sel_sub(void *arg0);
 void ratio_sel_sub(void *arg0) {
     s8 temp_a1;
 
     temp_a1 = M2C_FIELD(arg0, s8 *, 0x548);
-    ratio_sel_sub_jp__69[(SelectWork + 4)[temp_a1]](arg0);
+    ratio_sel_sub_jp__69[SelectWork.state[temp_a1]](arg0);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ratio", ratio_sub_init);
