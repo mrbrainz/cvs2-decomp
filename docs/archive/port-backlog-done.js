@@ -325,6 +325,26 @@
   "note": "2026-11-08: Implemented tools/state_diff.py supporting both live PINE / savestate (.p2s) inputs and raw recomp RAM dumps, mapping differences to structural fields via include/fields/PLW.txt. Generated first fight frame report comparing recomp RAM (ram2400.bin) vs PCSX2 save state (ice-stage.p2s): PLW1 has 53/1488 (3.6%) differing bytes primarily in frame pointers and animation timers; Sys has 12/516 differing bytes primarily in frame elapsed counters. Unit tests in tools/test_state_diff.py pass."
  },
  {
+  "id": "P28",
+  "order": 13,
+  "phase": "Q8",
+  "size": "M",
+  "status": "Done",
+  "note": "2026-11-08: Applied CvS2 Pro patch to Redump PS2 ISO (CRC 79595100). Exactly 2 files change: PS2/AFS02.AFS (41 of 518 entries: 24 character anim/hit files for 17 characters, 4 HUD/UI TIM2s, 10 stage clay models, 3 high sprite sets) and SLUS_202.46 (16,062 differing bytes / 0.331% across 36 merged clusters: progressive scan, damage calc, corner juggle fix, RC guard meter cost, tap parry window +2f, special->super cancel, air CC activation, cmdlist00 input tables, attack/chip damage tables). Detailed survey in docs/cvs2-pro-survey.md with recommended modular plugin architecture (VFS overlay + HLE table/func hooks).",
+  "depends": [
+   "P03"
+  ],
+  "row": "Data / Asset tools",
+  "read": [
+   "docs/assets.md",
+   "tools/afs.py"
+  ],
+  "title": "Survey CvS2 Pro patch: data vs code changes",
+  "description": "Apply the CvS2 Pro patch to a local copy of the user's disc, diff file by file against vanilla (AFS contents, ELF/overlay code) and classify each change as data (VFS overlay) or code (needs HLE override). Findings only; nothing byte-derived is committed.",
+  "done_when": "Classified change list with addresses and sizes; recommendation for which parts become a plugin.",
+  "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
+ },
+ {
   "id": "P26",
   "order": 15,
   "phase": "Q8",
