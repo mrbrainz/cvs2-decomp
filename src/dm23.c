@@ -82,7 +82,27 @@ void dm23_init(void) {
     load(26);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm23", dm23_wait);
+typedef struct { u8 pad[7]; s8 value; } Cam;
+M2C_UNK dm23_work_set();
+extern Cam *dm23_cam_tbl[];
+void dm23_wait(void);
+void dm23_wait(void) {
+    s8 temp_v1;
+
+    if (LoadBusyCheck() == 0) {
+        Sys->unk_000[7] += 1;
+        dm23_work_set();
+        if (M2C_FIELD(Sys, s16 *, 0xA) != 0) {
+            sdStreamStopN();
+            CpSnd_stream_play(0x23);
+        }
+        screen_fade_set(-1, 0x14, 0);
+        temp_v1 = dm23_cam_tbl[M2C_FIELD(Sys, s16 *, 0xA)][M2C_FIELD(Sys, s16 *, 0x10)].value;
+        if (temp_v1 >= 0) {
+            CpSnd_sl_vo_Req(temp_v1 & 0xFF, 8, 0);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm23", dm23_move);
 
