@@ -60,7 +60,7 @@ def main():
         dirs.append(build/'_deps/sse2neon-src')
     for directory in dirs + [root/'port/recomp', root/'port/include']:
         flags += ['-I', str(directory)]
-    sources = [root/'port/recomp'/n for n in ['override_abi.cpp', 'guest_bootstrap.cpp', 'init_thunks.cpp', 'probe.cpp']]
+    sources = [root/'port/recomp'/n for n in ['override_abi.cpp', 'guest_bootstrap.cpp', 'init_thunks.cpp', 'probe.cpp', 'gs_raster.cpp']]
     entries = []
     forwarders = []
     if args.generated:
@@ -95,9 +95,11 @@ def main():
                    for h in d.rglob('*') if h.suffix in ('.h', '.hpp', '.inl')), default=0)
     def compile_one(source):
         obj = output/(source.stem+'.o')
-        cmd = ['c++', *flags, '-c', str(source), '-o', str(obj)]
+        # P51: the GS raster backend is host code on the hot path; always optimise it (output does not depend on -O).
+        source_flags = flags + ['-O2'] if source.name == 'gs_raster.cpp' else flags
+        cmd = ['c++', *source_flags, '-c', str(source), '-o', str(obj)]
         stamp = obj.with_suffix('.flags')
-        signature = repr(flags)
+        signature = repr(source_flags)
         dependencies = [source, root/'port/recomp/override_abi.h', root/'port/recomp/guest_bootstrap.h']
         if (obj.exists() and stamp.exists() and stamp.read_text() == signature
                 and obj.stat().st_mtime >= max(headers, *(p.stat().st_mtime for p in dependencies))):
