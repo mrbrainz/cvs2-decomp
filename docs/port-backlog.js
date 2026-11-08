@@ -475,7 +475,7 @@
     "order": 36,
     "phase": "Q3",
     "size": "M",
-    "status": "Ready",
+    "status": "In progress",
     "depends": [],
     "row": "Port / Static recomp",
     "read": [
@@ -485,7 +485,8 @@
     ],
     "title": "Stock PS2Recomp: restore fight colours, double-buffer fix and speed from our own code",
     "description": "2026-11-08 the user ruled that PS2Recomp is never edited; the three local patches were removed (dbuff-fb1 for P33 flicker, vif-direct-image for the P45-P47 colours, gs-perf for the P48 speed). On stock the gated fight capture again has wrong HUD/stage/fighter colours (VIF1 pending PATH2 image consumes the REF tag VIFcodes NOP; DIRECTHL as 8 image bytes, see P47 note), horizontal stripes when weaving (the two display buffers differ without the dbuff fix), and runs at 15 flips/s in the fight. Find workarounds outside the library: for example HLE overrides in port/recomp for the guest functions that build these packets (so the VIF stream no longer hits the library bug), our own sceGsSetDefDBuffDc override for the frame buffer layout, and a GS raster backend of our own installed through the public GS::setRasterBackend for threading. If a fix cannot be made outside the library, report it to the user (upstream issue/PR) instead of patching.",
-    "done_when": "On unmodified PS2Recomp the gated fight capture matches try/scratch/p48/base colours (fight frame md5 1ab0c86f... at 224 lines with CVS2_WEAVE=0) and the fight runs at >= 30 flips/s, with no file under tools/compilers/ps2recomp changed."
+    "done_when": "On unmodified PS2Recomp the gated fight capture matches try/scratch/p48/base colours (fight frame md5 1ab0c86f... at 224 lines with CVS2_WEAVE=0) and the fight runs at >= 30 flips/s, with no file under tools/compilers/ps2recomp changed.",
+    "note": "2026-11-08 PROGRESS (all in our code, PS2Recomp checkout unmodified): (1) frame buffer: port/recomp/init_thunks.cpp overrides guest sceGsSetDefDBuffDc 0x101DF8, runs the stock stub, then moves buffer 1 (disp[0].dispfb and FRAME_1/2 A+D with non-zero FBP in the 0x330-byte sceGsDBuffDc) to one frame of pages after buffer 0 (0x70 for 640x224 CT32): weave stripes gone. (2) colours: wrapper around flPS2VIF1MakeLoadImage 0x123290 rewrites each 0x80-byte chunk so the IMAGE giftag travels in the same DIRECTHL as its pixels (CNT 5 setup, REF n+1, CNT 0); giftag+pixels are zero-copy at src-16, with the giftag written only while a wrapper around sceDmaSend 0x1024C8 runs the stock stub and the 16 bytes restored right after; conflicting chunks (later chunks of one texture) use a staging ring in guest RAM 0x1F40000..0x1FB0000 (UNVERIFIED as permanently free). A build-time-copy-only version failed: up to 5 MB of uploads are built per frame before sending (55 ring wraps, black stage). (3) speed: port/recomp/gs_worker.h GsWorkerBackend (ordered queue on one worker thread, per-command FP rounding, drains for any call returning data) installed via the public GS::setRasterBackend in probe.cpp; CVS2_GS_SYNC=1 disables. Result on the gated replay: fight PNG md5 b99a81399f97a0ee5bb0f2e06cd3b648, byte-identical to the woven capture made with the old library patches (try/scratch/p51/fight_colours_ok.png); menus 17.7 to 26.2, fight 15.0 to 26.7 flips/s, gate at t+81 s. Not reachable without editing the library: banded multi-thread raster and the texture page-cache memcpy fix (both inside GSCpuBackend), so the fight is below the 30 flips/s target. Remaining: a raster backend of our own (implement GSRasterBackend ourselves) to regain banding, or accept ~27 flips/s."
    }
   ],
   "completed_ids": [

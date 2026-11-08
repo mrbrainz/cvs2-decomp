@@ -1,5 +1,7 @@
 #include "runtime/ee_scheduler.h"
 #include "override_abi.h"
+#include "gs_worker.h"
+#include "runtime/gs/gs_cpu_backend.h"
 #include "guest_bootstrap.h"
 #include "Stubs/Pad.h"
 #include "port_gfx.h"
@@ -349,6 +351,7 @@ int main(int argc, char **argv) {
         }
         cvs2_register_closure(rt);
         cvs2::recomp::install(rt);
+        rt.gs().setRasterBackend(std::make_unique<cvs2::recomp::GsWorkerBackend>(std::make_unique<GSCpuBackend>()));  // P51: GS on its own thread
         R5900Context c{};
         uint32_t sp=0x1fff000, gp=0x3f7c70;
         std::memcpy(&c.r[29], &sp, 4); std::memcpy(&c.r[28], &gp, 4);
