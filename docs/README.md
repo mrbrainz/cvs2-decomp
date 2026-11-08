@@ -8,6 +8,7 @@
 | parallel-matching.md, matching-worker.md, scratch-lifecycle.md | Matching workflow, worker brief, scratch policy |
 | matching/ | Matching write-ups: attempts schema, lessons, near-miss, twins, backends, benchmarks, struct-view results |
 | matching-dashboard.*, hand-matches.json | Dashboard guide, contract, fixtures; hand-match data |
+| cvs2-pro-survey.md | Survey of Capcom vs SNK 2 Pro patch: data vs code diff and plugin design |
 | mechanics.md, chardata.md, assets.md | RE findings: game mechanics, character data, asset formats |
 | images/ | Diagrams and UI mockups |
 

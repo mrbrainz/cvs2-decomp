@@ -122,25 +122,6 @@
     "done_when": "Per-screen diff report; mismatches listed with the responsible shim."
    },
    {
-    "id": "P28",
-    "order": 13,
-    "phase": "Q8",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "P03"
-    ],
-    "row": "Data / Asset tools",
-    "read": [
-     "docs/assets.md",
-     "tools/afs.py"
-    ],
-    "title": "Survey CvS2 Pro patch: data vs code changes",
-    "description": "Apply the CvS2 Pro patch to a local copy of the user's disc, diff file by file against vanilla (AFS contents, ELF/overlay code) and classify each change as data (VFS overlay) or code (needs HLE override). Findings only; nothing byte-derived is committed.",
-    "done_when": "Classified change list with addresses and sizes; recommendation for which parts become a plugin.",
-    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
-   },
-   {
     "id": "P27",
     "order": 14,
     "phase": "Q8",
@@ -503,6 +484,7 @@
    "P24",
    "P25",
    "P26",
+   "P28",
    "P29",
    "P30",
    "P31",
