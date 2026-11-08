@@ -126,21 +126,11 @@ void weave_fields(std::vector<uint8_t> &px, uint32_t w, uint32_t &h) {
 
 void render_on_flip(uint64_t n, PS2Runtime *rt) {
     if (!rt) return;
-    // P49: present asynchronously (the GS worker latches the frame when it has drawn it) unless this flip
-    // may save or log a frame; a save re-latches synchronously first, so captures stay exact.
     static const bool framelog = std::getenv("CVS2_PROBE_FRAMELOG") != nullptr;  // P33 evidence: per-flip size/hash
-    static const bool scene_mode = std::getenv("CVS2_PROBE_SCENE") != nullptr;
-    const bool sync_latch = framelog || (!png_saved && !scene_mode && (png_target_flip == 0 || n >= png_target_flip));
-    rt->gs().latchHostPresentationFrame(sync_latch);
+    rt->gs().latchHostPresentationFrame();
     std::vector<uint8_t> pixels;
     uint32_t w = 0, h = 0, dispFbp = 0, srcFbp = 0;
     bool usedPref = false;
-    auto relatch = [&] {
-        if (sync_latch) return;
-        rt->gs().latchHostPresentationFrame(true);
-        rt->gs().copyLatchedHostPresentationFrame(pixels, w, h, &dispFbp, &srcFbp, &usedPref);
-        weave_fields(pixels, w, h);
-    };
     if (rt->gs().copyLatchedHostPresentationFrame(pixels, w, h, &dispFbp, &srcFbp, &usedPref) && !pixels.empty() && w > 0 && h > 0) {
         weave_fields(pixels, w, h);
         if (framelog) {
@@ -194,7 +184,6 @@ void render_on_flip(uint64_t n, PS2Runtime *rt) {
             bool hit = run > settle && (every == 0 || ((run - settle - 1) % every == 0));
             if (hit) {
                 std::cout << "[probe] scene gate hit at flip " << n << " (layer7 nodes " << cnt << ")" << std::endl;
-                relatch();
                 std::string stem = every ? std::to_string(n) : std::string();
                 if (every) {
                     std::string png = png_out_path; size_t dot = png.rfind('.');
