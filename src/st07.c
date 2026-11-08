@@ -52,7 +52,41 @@ block_7:
 
 INCLUDE_ASM("asm/nonmatchings/st07", st07_04_move);
 
-INCLUDE_ASM("asm/nonmatchings/st07", st07_05_move);
+void st07_05_move(PLW *arg0);
+void st07_05_move(PLW *arg0) {
+    s16 temp_v1;
+    s8 temp_a1;
+
+    temp_a1 = arg0->unk_004;
+    switch (temp_a1) {                              /* irregular */
+    case 0:
+        if (Sys->unk_03B[0xC6] < 2) {
+            arg0->unk_002 = 0;
+            return;
+        }
+        arg0->unk_004 = (s8) (temp_a1 + 1);
+    case 1:
+        arg0->unk_002 = 0;
+        if (scroll_work.f3E_s8 >= 3) {
+            temp_v1 = arg0->timer - 1;
+            arg0->timer = temp_v1;
+            if ((s16) temp_v1 == 0) {
+                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                arg0->disp_flags = 3;
+                M2C_FIELD(arg0, s32 *, 0x7C) = 0x43200000;
+                if (arg0->unk_022 != 0) {
+                    arg0->disp_flags = 0;
+                }
+            case 2:
+                if ((scroll_work.f3E_s8 >= 4) && (arg0->unk_022 != 0)) {
+                    arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                }
+            }
+        }
+    case 3:
+        break;
+    }
+}
 
 extern u8 model_work[];
 void st07_06_move(void *arg0);
