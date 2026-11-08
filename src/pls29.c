@@ -664,7 +664,30 @@ block_5:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls29", type09_move_0028CC00);
+void type09_move_0028CC00(PLW *wk);
+void type09_move_0028CC00(PLW *wk) {
+    PLW *temp_a2;
+    s16 temp_v1_2;
+    s8 temp_v1;
+    s32 var_a1;
+
+    temp_a2 = wk->owner;
+    if (temp_a2->unk_14E == 0) {
+        temp_v1 = wk->unk_004;
+        if (temp_v1 == 0) {
+            wk->unk_004 = temp_v1 + 1;
+            wk->timer = 0x5A;
+        }
+        wk->unk_002 = 0;
+        var_a1 = temp_a2->unk_004;
+        if ((var_a1 != 1) || (temp_a2->unk_005 != 0) || (var_a1 = temp_a2->unk_006, (var_a1 != 8)) || (var_a1 = (u16) temp_a2->unk_200, (var_a1 != 9)) || (var_a1 = temp_a2->frm_03, (var_a1 == 2)) || ((u8) temp_a2->unk_190[2] != 0) || (temp_v1_2 = wk->timer - 1, wk->timer = temp_v1_2, ((s16) temp_v1_2 <= 0))) {
+            if (M2C_FIELD(Sys, s16 *, 0x11C) <= -1) {
+                M2C_FIELD(Sys, s16 *, 0x11C) = 0;
+            }
+            Push_work();
+        }
+    }
+}
 
 extern void (*type0a_jmp_tbl__376[])();
 void type0a_move_0028CCE0(PLW *wk);
