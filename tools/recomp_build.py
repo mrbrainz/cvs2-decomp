@@ -60,7 +60,7 @@ def main():
         dirs.append(build/'_deps/sse2neon-src')
     for directory in dirs + [root/'port/recomp', root/'port/include']:
         flags += ['-I', str(directory)]
-    sources = [root/'port/recomp'/n for n in ['override_abi.cpp', 'guest_bootstrap.cpp', 'init_thunks.cpp', 'probe.cpp', 'gs_raster.cpp']]
+    sources = [root/'port/recomp'/n for n in ['override_abi.cpp', 'guest_bootstrap.cpp', 'init_thunks.cpp', 'probe.cpp', 'gs_raster.cpp', 'sound_hle.cpp']]
     entries = []
     forwarders = []
     if args.generated:
