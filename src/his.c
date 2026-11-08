@@ -34,7 +34,43 @@ void his_model_000(s32 a0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/his", his_model_001);
+extern u8 his_model_001_pos[];
+void his_model_001(PLW *arg0);
+void his_model_001(PLW *arg0) {
+    s32 uninit_v0;
+    s8 temp_a1;
+
+    temp_a1 = arg0->unk_004;
+    switch (temp_a1) {                              /* irregular */
+    case 0x0:
+        arg0->unk_004 = (s8) (temp_a1 + 1);
+        arg0->unk_002 = 1;
+        arg0->unk_020 = (s8) Sys->unk_000[0xC];
+        arg0->unk_034 = *(f32 *)((u8 *)his_model_001_pos + (M2C_FIELD(Sys, s16 *, 0xC) * 4));
+        /* fallthrough */
+    case 0x1:
+        if ((op_dead_check((s32) arg0) == 0) && (arg0->unk_020 != M2C_FIELD(Sys, s16 *, 0xC))) {
+            arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+            arg0->timer = 6;
+            arg0->unk_020 = (s8) Sys->unk_000[0xC];
+            break;
+        }
+        break;
+    case 0x2:
+        if (op_dead_check((s32) arg0) == 0) {
+            arg0->timer = (s16) (arg0->timer - 1);
+            if (arg0->timer <= 0) {
+                arg0->unk_004 = 1;
+                arg0->unk_034 = *(f32 *)((u8 *)his_model_001_pos + (M2C_FIELD(Sys, s16 *, 0xC) * 4));
+                break;
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/his", his_model_002);
 
