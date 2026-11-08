@@ -62,6 +62,18 @@ class UninitTests(unittest.TestCase):
         self.assertIsNone(G.fix_uninit('void f(PLW *wk) {\n}\n', 'f', 's32'))
 
 
+class ReturnCaptureTests(unittest.TestCase):
+    def test_capture_and_declaration(self):
+        src = 'void check(s32);\nvoid f(void) {\n    s32 uninit_v0;\n    check(1);\n    if (uninit_v0 == 0) {\n    }\n}\n'
+        out = G.capture_uninit_v0(src)
+        self.assertEqual(out, src.replace('void check', 's32 check').replace('uninit_v0', 'temp_v0').replace('    check(1);', '    temp_v0 = check(1);'))
+
+    def test_rejects_ambiguous_uses_and_missing_prototype(self):
+        src = 'void f(void) {\n    s32 uninit_v0;\n    check();\n    x = uninit_v0;\n}\n'
+        self.assertIsNone(G.capture_uninit_v0(src))
+        self.assertIsNone(G.capture_uninit_v0('void check();\n' + src.replace('}\n', '    y = uninit_v0;\n}\n')))
+
+
 class ClassTests(unittest.TestCase):
     def cls(self, text, remaining=('tu/fn',), exists=True):
         with mock.patch.object(Path, 'is_file', return_value=exists), mock.patch.object(Path, 'read_text', return_value=text):
