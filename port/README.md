@@ -80,6 +80,18 @@ Needs clang (Apple clang works) and python3.
 First run (2026-10-15): 568/570 TUs compile, 5357 matched C functions, 8409 still INCLUDE_ASM;
 2914 undefined after shims = 1141 unmatched-asm functions + 0 unshimmed lib functions + 1773 data.
 
+## Build Systems (Makefile & CMake)
+- **Makefile**: Legacy Unix makefile for fast local iterations on macOS/Linux: `make -C port test`.
+- **CMake**: Cross-platform build configured in `port/CMakeLists.txt` for macOS, Linux, and Windows:
+  ```bash
+  cmake -B port/build -S port -DPORT_HEADLESS=1
+  cmake --build port/build
+  ctest --test-dir port/build --output-on-failure
+  ```
+- **CI & Disc Data Scope**: GitHub Actions workflow `.github/workflows/port-ci.yml` runs test builds and executes the 11 unit tests across `macos-latest`, `ubuntu-22.04`, and `windows-latest`.
+  - **No Disc Data Required**: All 11 unit tests in `ctest` (`test_host_io`, `test_host_math`, `test_host_pad`, `test_host_gfx`, `test_host_hal`, `test_host_ss`, `test_host_motion`, `test_host_clay`, `test_host_snd`, `test_host_parse`, `test_host_asset` with generated fixtures) execute in headless mode without disc files.
+  - **Local-Only Disc Tests**: `motiontest` (AHI posing across AFS02), `PORT_REAL_DISC=../disc/PS2` in `test_host_io`, and `slicetest` (relying on local disc ELF) require a local disc rip and are documented as local-only developer tests.
+
 ## Limits
 - flFlip opens an SDL2 window and presents the frame buffer; the 2D flps* primitives draw into it, but their game
   callers (cpSprPut, FontPut, ...) are still asm, and models need the clay/AddMatrix pipeline (FLIB.md step 8). Sound (sd*N, ADXT_*) is still stubbed.
