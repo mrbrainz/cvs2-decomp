@@ -469,6 +469,23 @@
     "description": "About 17% of active time in IopKernel::beginNextReady and nextWakeCycle, which scan thread/timer lists every slice. Candidates (UNVERIFIED): keep a sorted ready queue or next-wake cache, longer IOP slices when only sleeping threads remain.",
     "done_when": "IOP share in `sample` drops with unchanged IOP/RPC behaviour (same boot and menu reach as before).",
     "note": "2026-11-08 EVIDENCE: after the GS work (P48 + banded raster) the fight is EE-bound, and the game's vsync wait in flFlip spends 712 of 779 samples in EeScheduler::checkpointDue stepping the IOP (IopKernel::beginNextReady, nextWakeCycle): making IOP scheduling cheaper, or skipping idle waits to the next event, now raises fight flips/s directly (try/scratch/p49/fight2.sample.txt)."
+   },
+   {
+    "id": "P51",
+    "order": 36,
+    "phase": "Q3",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Static recomp",
+    "read": [
+     "CONTEXT.md Hard rules (never edit PS2Recomp)",
+     "P33, P47, P48 notes (docs/archive/port-backlog-done.js)",
+     "try/scratch/stock/fight_stock_2043.png"
+    ],
+    "title": "Stock PS2Recomp: restore fight colours, double-buffer fix and speed from our own code",
+    "description": "2026-11-08 the user ruled that PS2Recomp is never edited; the three local patches were removed (dbuff-fb1 for P33 flicker, vif-direct-image for the P45-P47 colours, gs-perf for the P48 speed). On stock the gated fight capture again has wrong HUD/stage/fighter colours (VIF1 pending PATH2 image consumes the REF tag VIFcodes NOP; DIRECTHL as 8 image bytes, see P47 note), horizontal stripes when weaving (the two display buffers differ without the dbuff fix), and runs at 15 flips/s in the fight. Find workarounds outside the library: for example HLE overrides in port/recomp for the guest functions that build these packets (so the VIF stream no longer hits the library bug), our own sceGsSetDefDBuffDc override for the frame buffer layout, and a GS raster backend of our own installed through the public GS::setRasterBackend for threading. If a fix cannot be made outside the library, report it to the user (upstream issue/PR) instead of patching.",
+    "done_when": "On unmodified PS2Recomp the gated fight capture matches try/scratch/p48/base colours (fight frame md5 1ab0c86f... at 224 lines with CVS2_WEAVE=0) and the fight runs at >= 30 flips/s, with no file under tools/compilers/ps2recomp changed."
    }
   ],
   "completed_ids": [
