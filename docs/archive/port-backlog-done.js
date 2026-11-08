@@ -309,6 +309,24 @@
   "note": "2026-11-06: user ran CVS2_PROBE_PAD=live: arrow keys + Z navigated menus to character select in the window. Not tested: gamepad, pad 1 (single-port override hook), keys other than arrows/Z. Window flickers (P33)."
  },
  {
+  "id": "P40",
+  "order": 5,
+  "phase": "Q3",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Static recomp",
+  "read": [
+   "P37 note (docs/port-backlog.js)",
+   "tools/compilers/ps2recomp/ps2xRuntime/src/lib/vu/ps2_vu1_core.cpp execute()",
+   "try/scratch/p37/ice-stage.p2s (local save state)"
+  ],
+  "title": "Run the VU1 interpreter on the PCSX2 save state and compare its output",
+  "description": "The PCSX2 save state holds vu1Memory.bin (data, with the input and previous output buffers), vu1MicroMem.bin and VIF1 TOP/ITOP/PC in eeHwRegs.bin. Build a small host test that loads those into VU1Interpreter, runs one MSCAL with a GS stub capturing XGKICK packets, and compares the produced GIF packet with the output buffer stored in the save state (PCSX2 ran the same program on the same input). Any difference localises a VU1 interpreter bug (P37, P36); equality moves suspicion to GS handling. Input side already looks right (P37 note).",
+  "done_when": "Test runs on the save state; output either matches PCSX2's stored packet or the first differing qword and instruction are named.",
+  "note": "2026-11-06 PARTIAL. Harness try/scratch/p40/vu1rerun.cpp (local, not committed) loads the save state vu1Memory/vu1MicroMem into VU1Interpreter with TOP=0xd ITOP=0 (from eeHwRegs VIF1 TOP/ITOP) and diffs data memory after the run. Entry PC is not recorded in the save state and our MSCALs always use PC 0 (every sampled call). From PC 0 the program exits after 14 cycles with 0 differing qwords (tests nothing); PC 0x58 runs 173 cycles and rewrites 22 qwords; PC 0x60/0x80 run until the 2M-cycle limit (the interpreter does not reach an E bit from there). So no verdict yet. Also: our VU1 microcode in the fight differs from the save state in 1,581 of 2,048 slots (ours is stable between calls: 60k vs 120k MSCAL differ in 82 slots), probably different programs loaded at different moments, UNVERIFIED. NEXT: get the real entry PC and microprogram at the save state moment (Internal Structures.dat holds VU1 TPC/CMSAR1) or dump our code at the same game moment before concluding. 2026-11-06 (entry PC resolved) Save state PCSX2 Internal Structures.dat section vuMicroRegs holds VU1 VF/VI at offset 0x3d20 (VF[1]=320.0 camera const; CMSAR1 VI[31]=0 so entry PC 0; TPC VI[26]=0x64). The microcode at PC 0 only runs lq vf1..vf11 from data memory 2..12 then E-bits; the real work is the MSCNT continuation at PC 0x58. Harness now runs MSCAL(0) then one resume with TOP=0xd ITOP=0 and the saved VF/VI loaded: our interpreter reproduces the stored vu1Memory in 1,020 of 1,024 qwords (4 differ: small S/T differences 0.100452 vs 0.100503 and XYZ int bits, in one triangle). Without the saved VF/VI 16 qwords differ (colour 128s and w=1417.24 missing), so VF state persists across runs. CAVEATS: saved VF/VI are END state, not start state, so the 4 diffs may be register-dependent rather than a bug; qwords the program does not write match trivially (a poison test was inconclusive); one batch only. Verdict so far: no evidence of a VU1 interpreter bug on this batch, which moves suspicion to the GS draw path (the XGKICK output did draw triangles in the harness: STQ with RGBA 128, fst=0). 2026-11-08 DONE (VU1 matches PCSX2 on this batch; stock PS2Recomp, no library change). The earlier harness misread PCSX2's vuMicroRegs block (Internal Structures.dat +0x3d20): VF[32] then VI[32] at a 16-byte stride (VI20 R, VI21 I=128.0, VI22 Q, VI23 P), then ACC; it had copied VI as 16 packed ints, so I/Q/R/ACC were never loaded. try/scratch/p40/vu1rerun.cpp (local) now loads them that way and also compares the final registers. Run: MSCAL(0) + one MSCNT, TOP=0xd ITOP=0, 187 cycles, PC ends 0x320. The 4 differing data qwords (204/206/207/209 = one vertex: STQ Q 0.100452 in the save state vs 0.100503 ours, plus its XYZ) are PCSX2's own stale memory, not a VU1 bug. Evidence: with vf12-vf17 zeroed before the run, our final VF[0..31] and VI[1..15] are bit-identical to PCSX2's saved end state, and PCSX2's saved vf12/vf15 (STQ) and vf14/vf17 (XYZ) hold exactly our values. So PCSX2 computed what we computed; the memory copy at qw 204-209 is an older vertex (why the memory lags the registers is UNVERIFIED). Microcode check: DIV Q at 0xdb8 and MULQ at 0xdf0 are 7 instructions apart (DIV latency met, no WAITQ needed). Caveats: one batch; vf18-vf31 start from PCSX2's end values, so registers the program never writes match trivially. The VU1 interpreter is cleared for P36/P37/P45 (all closed via P51)."
+ },
+ {
   "id": "P30",
   "order": 6,
   "phase": "Q8",
