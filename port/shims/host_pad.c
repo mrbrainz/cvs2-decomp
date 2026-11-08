@@ -4,6 +4,7 @@
 #include <string.h>
 #include "port_host.h"
 #include "port_pad.h"
+#include "port_plugin.h"
 #ifdef PORT_HAVE_SDL
 #include <SDL.h>
 #endif
@@ -87,7 +88,10 @@ int port_pad_quit_requested(void) {
     return 0;
 #endif
 }
-unsigned port_pad_buttons(int port) { return pad_buttons[port & 1]; }
+unsigned port_pad_buttons(int port) {
+    uint32_t b = pad_buttons[port & 1];
+    return port_plugin_dispatch_input(port, b);
+}
 void port_pad_analog(int port, unsigned char out[4]) { memcpy(out, pad_axes[port & 1], 4); }
 void port_pad_set_keys(int port, unsigned b) { pad_override[port & 1] = b; }
 

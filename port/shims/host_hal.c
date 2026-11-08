@@ -5,6 +5,7 @@
 
 #include "port_hal.h"
 #include "port_gfx.h"
+#include "port_plugin.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -29,10 +30,12 @@ static void sw_shutdown(void) {
 }
 
 static bool sw_begin_frame(void) {
+    port_plugin_dispatch_frame_begin(flFrame);
     return true;
 }
 
 static void sw_end_frame(void) {
+    port_plugin_dispatch_frame_end(flFrame);
 }
 
 static void sw_clear(int mode, uint32_t argb) {
@@ -58,10 +61,18 @@ static void sw_set_render_scale(float scale) {
 }
 
 static float sw_get_render_scale(void) {
-    return s_render_scale;
+    return port_plugin_dispatch_render_scale(s_render_scale);
 }
 
 static bool sw_texture_upload(uint32_t handle, int w, int h, int format, const void *pixels, const void *clut) {
+    void *replacement = NULL;
+    /* Compute simple hash of texture upload params */
+    uint32_t hash = handle ^ ((uint32_t)w << 16) ^ ((uint32_t)h) ^ ((uint32_t)format << 8);
+    if (port_plugin_dispatch_tex_upload(hash, w, h, pixels, &replacement)) {
+        if (replacement) {
+            pixels = replacement;
+        }
+    }
     (void)handle; (void)w; (void)h; (void)format; (void)pixels; (void)clut;
     return true;
 }

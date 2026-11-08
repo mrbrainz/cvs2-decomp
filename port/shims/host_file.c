@@ -15,6 +15,7 @@
 #endif
 #include "port_host.h"
 #include "port_os.h"
+#include "port_plugin.h"
 
 const char *port_disc_dir(void) { const char *e = getenv("PORT_DISC_DIR"); return e && *e ? e : "disc/PS2"; }
 /* Save dir: PORT_SAVE_DIR wins; an existing ./save (legacy) or ./portable.txt keeps saves local; otherwise the
@@ -75,9 +76,11 @@ static HostAdxf *adxf_new(FILE *fp, int64_t base, int64_t size) {
 
 void *ADXF_Open(const char *fname, void *atr) {
     char path[512]; FILE *fp; int64_t size;
+    const char *resolved;
     (void)atr;
     map_path(fname, path, sizeof path);
-    if (!(fp = fopen(path, "rb"))) return 0;
+    resolved = port_plugin_dispatch_file_open(path);
+    if (!(fp = fopen(resolved, "rb"))) return 0;
     port_fseek64(fp, 0, SEEK_END); size = port_ftell64(fp);
     return adxf_new(fp, 0, size);
 }
@@ -101,8 +104,10 @@ static uint32_t le32(const unsigned char *b) { return (uint32_t)b[0] | (uint32_t
 
 void *ADXF_OpenAfs(int ptid, int fid) {
     char path[512]; unsigned char h[8]; FILE *fp;
+    const char *resolved;
     pt_path(ptid, path, sizeof path);
-    if (!(fp = fopen(path, "rb"))) return 0;
+    resolved = port_plugin_dispatch_file_open(path);
+    if (!(fp = fopen(resolved, "rb"))) return 0;
     if (fread(h, 1, 8, fp) != 8 || memcmp(h, "AFS", 4) || fid < 0 || (uint32_t)fid >= le32(h + 4)) goto bad;
     if (port_fseek64(fp, 8 + 8LL * fid, SEEK_SET) || fread(h, 1, 8, fp) != 8) goto bad;
     return adxf_new(fp, (int64_t)le32(h), (int64_t)le32(h + 4));
@@ -145,8 +150,10 @@ static int host_flags(int f) {
 
 int sceOpen(const char *name, int flags) {
     char path[512]; int fd;
+    const char *resolved;
     map_path(name, path, sizeof path);
-    fd = open(path, host_flags(flags), 0644);
+    resolved = port_plugin_dispatch_file_open(path);
+    fd = open(resolved, host_flags(flags), 0644);
     return fd < 0 ? -errno : fd;
 }
 int sceClose(int fd) { return close(fd) < 0 ? -errno : 0; }
