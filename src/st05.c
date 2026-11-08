@@ -57,11 +57,65 @@ void st05_02_move(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_03_move);
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_04_move);
+s32 color_sub(f32 a, f32 b, void *arg0, s16 frames);
+void st05_04_move(PLW *wk);
+void st05_04_move(PLW *wk) {
+    s8 step = wk->unk_004;
+    PLW *owner = wk->owner;
+    switch (step) {
+    case 0:
+        wk->unk_004 = step + 1;
+        wk->unk_002 = 1;
+        break;
+    case 1:
+        if (owner->unk_004 > 0) {
+            wk->unk_004 = step + 1;
+            M2C_FIELD(wk, s32 *, 0x70) = 0x3F19999A;
+            M2C_FIELD(wk, s32 *, 0x74) = 0x3F333333;
+            M2C_FIELD(wk, s32 *, 0x78) = 0x3F666666;
+        }
+        break;
+    case 2:
+        if (color_sub(M2C_FIELD(wk, f32 *, 0x54), owner->unk_030, wk, 10)) {
+            wk->unk_004++;
+        }
+    case 3:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_05_move);
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_06_move);
+s32 color_add(f32 a, f32 b, void *arg0, s16 frames);
+void st05_06_move(PLW *wk);
+void st05_06_move(PLW *wk) {
+    s8 step = wk->unk_004;
+    PLW *owner = wk->owner;
+    switch (step) {
+    case 0:
+        wk->unk_004 = step + 1;
+        wk->unk_002 = 1;
+        M2C_FIELD(wk, s32 *, 0x70) = 0x3ECCCCCD;
+        M2C_FIELD(wk, s32 *, 0x74) = 0x3F0CCCCD;
+        M2C_FIELD(wk, s32 *, 0x78) = 0x3F400000;
+    case 1:
+        if (color_sub(owner->unk_038, M2C_FIELD(wk, f32 *, 0x5C), wk, 0x50)) {
+            if ((u8)wk->unk_021 == 0) {
+                wk->unk_004 = 3;
+            } else {
+                wk->unk_004++;
+                wk->unk_005 = 0;
+            }
+        }
+        break;
+    case 2:
+        if (color_add(owner->unk_038, M2C_FIELD(wk, f32 *, 0x58), wk, 0x50)) {
+            wk->unk_004++;
+        }
+    case 3:
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_07_move);
 
@@ -117,7 +171,6 @@ INCLUDE_ASM("asm/nonmatchings/st05", st05_11_move);
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_12_move);
 
-s32 color_add(f32 a, f32 b, void *arg0, s16 frames);
 s32 color_add(f32 a, f32 b, void *arg0, s16 frames) {
     PLW *wk = arg0;
     f32 v;
@@ -160,7 +213,6 @@ s32 color_add(f32 a, f32 b, void *arg0, s16 frames) {
     return var_v0;
 }
 
-s32 color_sub(f32 a, f32 b, void *arg0, s16 frames);
 s32 color_sub(f32 a, f32 b, void *arg0, s16 frames) {
     PLW *wk = arg0;
     f32 v;
