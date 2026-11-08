@@ -68,6 +68,32 @@ void thunk_flMeltTrans(uint8_t *, R5900Context *c, PS2Runtime *) {
 void thunk_flMeltTransUpdate(uint8_t *, R5900Context *c, PS2Runtime *) {
     c->pc = word(*c, 31);
 }
+// P51 (P33): PS2Recomp's sceGsSetDefDBuffDc stub places frame buffer 1 at the Z-buffer address, so
+// buffer 1 is drawn over Z. The SDK places it right after frame buffer 0 (one frame of pages; 640x224
+// PSMCT32 = 0x70, as seen in the PCSX2 GS dump). Run the stock stub, then move buffer 1 in what it wrote:
+// disp[0].dispfb (env+16) and the FRAME_1/FRAME_2 A+D pairs (reg 0x4C/0x4D) that have a non-zero FBP.
+// The library itself is never edited.
+Fn guest_setDefDBuffDc = nullptr;
+void set_def_dbuff_dc(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
+    const uint32_t env = word(*c, 4), psm = word(*c, 5) & 0x3fu;
+    uint32_t w = word(*c, 6), h = word(*c, 7);
+    if (!w) w = 640;
+    if (!h) h = 448;
+    guest_setDefDBuffDc(ram, c, rt);
+    const bool bits16 = psm == 0x02 || psm == 0x0a || psm == 0x32 || psm == 0x3a;
+    const uint64_t pages = uint64_t((w + 63) / 64) * ((h + (bits16 ? 63u : 31u)) / (bits16 ? 64u : 32u));
+    auto fix = [&](uint32_t a) {
+        uint64_t v; std::memcpy(&v, span(ram, a, 8), 8);
+        if ((v & 0x1ffu) == 0) return;
+        v = (v & ~uint64_t(0x1ff)) | (pages & 0x1ffu);
+        std::memcpy(span(ram, a, 8), &v, 8);
+    };
+    fix(env + 16);  // disp[0].dispfb: the display shows buffer 1 while buffer 0 is drawn
+    for (uint32_t off = 40 * 2; off + 16 <= 0x330; off += 16) {  // sizeof(sceGsDBuffDc) = 0x330
+        uint64_t reg; std::memcpy(&reg, span(ram, env + off + 8, 8), 8);
+        if (reg == 0x4c || reg == 0x4d) fix(env + off);
+    }
+}
 void thunk_flCreateTextureFromBMP_2(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x002E0230, "flCreateTextureFromBMP_2"); }
 void thunk_flCreateTextureFromPIC_2(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x002E0390, "flCreateTextureFromPIC_2"); }
 // s79r3 VSINT workaround (PS2Recomp untouched): its VBlankStart event never sets
@@ -120,6 +146,10 @@ void install(PS2Runtime &runtime) {
         guest_flFlip = runtime.lookupFunction(0x001358F0);
         runtime.replaceFunction(0x001357C0, vblank_interrupt);
         runtime.replaceFunction(0x001358F0, flip);
+    }
+    if (runtime.hasFunction(0x00101DF8)) {
+        guest_setDefDBuffDc = runtime.lookupFunction(0x00101DF8);
+        runtime.replaceFunction(0x00101DF8, set_def_dbuff_dc);
     }
     for (auto &b : bindings) {
         if (!runtime.replaceFunction(b.address, b.fn))
