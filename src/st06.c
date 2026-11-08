@@ -166,7 +166,22 @@ void st06_06_move(u8 *work) {
     *(f32 *)(work + 0x7C) = stg_tblmove_calc(st06_s002_ang, 0xA80, *(s16 *)(work + 0x1C), 0x40);
 }
 
-INCLUDE_ASM("asm/nonmatchings/st06", st06_07_move);
+extern u8 st06_s009_ang[];
+void st06_07_move(PLW *wk);
+void st06_07_move(PLW *wk) {
+    if (wk->unk_004 == 0) {
+        wk->unk_004++;
+        wk->disp_flags |= 7;
+        wk->unk_030 = 21.0f;
+        wk->unk_034 = 2.0f;
+        wk->unk_038 = 0.0f;
+        M2C_FIELD(wk, f32 *, 0x7C) = 90.0f;
+    }
+    if ((s16)++wk->timer >= 0x100) {
+        wk->timer = 0;
+    }
+    M2C_FIELD(wk, f32 *, 0x80) = stg_tblmove_calc(st06_s009_ang, 0x100, wk->timer, 0x10);
+}
 
 typedef struct {
     s8 p0[4];
