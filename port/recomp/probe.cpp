@@ -72,6 +72,58 @@ void pad_on_flip(uint64_t n) {
     ps2_stubs::setPadOverrideState(static_cast<uint16_t>(~held), 0x80, 0x80, 0x80, 0x80);
 }
 
+// Field weave (our code; the PS2Recomp library is never edited). CvS2 renders one 224-line field per
+// frame with a half-line offset on alternate fields; a TV or PCSX2 shows both fields interleaved at 448
+// lines. We keep the latest field of each parity and interleave them. The parity of a new field is the
+// opposite of the previous one unless the image clearly says otherwise (its lines fit between the other
+// field's lines the other way round). CVS2_WEAVE=0 disables (one field, 224 lines, as before).
+struct FieldWeave {
+    std::vector<uint8_t> field[2];
+    uint32_t w = 0, h = 0;
+    int last = -1;
+} g_weave;
+
+uint64_t weave_cost(const std::vector<uint8_t> &cur, const std::vector<uint8_t> &other, uint32_t w, uint32_t h, int parity) {
+    uint64_t cost = 0;
+    for (uint32_t k = 1; k + 1 < h; k += 2)
+        for (uint32_t x = 0; x < w; x += 4) {
+            const size_t i = (size_t(k) * w + x) * 4 + 1;  // green channel
+            const int a = other[i], b = parity ? other[i + size_t(w) * 4] : other[i - size_t(w) * 4];
+            cost += uint64_t(std::abs(int(cur[i]) * 2 - a - b));
+        }
+    return cost;
+}
+
+void weave_fields(std::vector<uint8_t> &px, uint32_t w, uint32_t &h) {
+    static const bool enabled = [] { const char *e = std::getenv("CVS2_WEAVE"); return !(e && e[0] == '0'); }();
+    FieldWeave &s = g_weave;
+    if (!enabled || h == 0 || h > 256 || px.size() < size_t(w) * h * 4) { s = FieldWeave{}; return; }
+    if (s.w != w || s.h != h) { s = FieldWeave{}; s.w = w; s.h = h; }
+    int parity = -1;
+    for (int p = 0; p < 2; ++p)
+        if (s.field[p].size() == px.size() && std::memcmp(s.field[p].data(), px.data(), px.size()) == 0) parity = p;  // same field again
+    if (parity < 0) {
+        parity = s.last < 0 ? 0 : (s.last ^ 1);
+        const std::vector<uint8_t> &other = s.field[parity ^ 1];
+        if (!other.empty()) {
+            const uint64_t keep = weave_cost(px, other, w, h, parity), flip = weave_cost(px, other, w, h, parity ^ 1);
+            if (flip * 10 < keep * 7) parity ^= 1;  // strong evidence only, so flat images keep alternating
+        }
+        s.field[parity] = px;
+        s.last = parity;
+    }
+    const std::vector<uint8_t> &cur = s.field[parity];
+    const std::vector<uint8_t> &other = s.field[parity ^ 1].empty() ? cur : s.field[parity ^ 1];
+    const size_t row = size_t(w) * 4;
+    std::vector<uint8_t> out(row * h * 2);
+    for (uint32_t k = 0; k < h; ++k) {
+        std::memcpy(out.data() + (2 * k + parity) * row, cur.data() + k * row, row);
+        std::memcpy(out.data() + (2 * k + (parity ^ 1)) * row, other.data() + k * row, row);
+    }
+    px.swap(out);
+    h *= 2;
+}
+
 void render_on_flip(uint64_t n, PS2Runtime *rt) {
     if (!rt) return;
     // P49: present asynchronously (the GS worker latches the frame when it has drawn it) unless this flip
@@ -87,8 +139,10 @@ void render_on_flip(uint64_t n, PS2Runtime *rt) {
         if (sync_latch) return;
         rt->gs().latchHostPresentationFrame(true);
         rt->gs().copyLatchedHostPresentationFrame(pixels, w, h, &dispFbp, &srcFbp, &usedPref);
+        weave_fields(pixels, w, h);
     };
     if (rt->gs().copyLatchedHostPresentationFrame(pixels, w, h, &dispFbp, &srcFbp, &usedPref) && !pixels.empty() && w > 0 && h > 0) {
+        weave_fields(pixels, w, h);
         if (framelog) {
             uint64_t hash = 1469598103934665603ull;
             size_t lit = 0, top = 0;
