@@ -551,24 +551,6 @@
     "note": "2026-11-06 PARTIAL. Harness try/scratch/p40/vu1rerun.cpp (local, not committed) loads the save state vu1Memory/vu1MicroMem into VU1Interpreter with TOP=0xd ITOP=0 (from eeHwRegs VIF1 TOP/ITOP) and diffs data memory after the run. Entry PC is not recorded in the save state and our MSCALs always use PC 0 (every sampled call). From PC 0 the program exits after 14 cycles with 0 differing qwords (tests nothing); PC 0x58 runs 173 cycles and rewrites 22 qwords; PC 0x60/0x80 run until the 2M-cycle limit (the interpreter does not reach an E bit from there). So no verdict yet. Also: our VU1 microcode in the fight differs from the save state in 1,581 of 2,048 slots (ours is stable between calls: 60k vs 120k MSCAL differ in 82 slots), probably different programs loaded at different moments, UNVERIFIED. NEXT: get the real entry PC and microprogram at the save state moment (Internal Structures.dat holds VU1 TPC/CMSAR1) or dump our code at the same game moment before concluding. 2026-11-06 (entry PC resolved) Save state PCSX2 Internal Structures.dat section vuMicroRegs holds VU1 VF/VI at offset 0x3d20 (VF[1]=320.0 camera const; CMSAR1 VI[31]=0 so entry PC 0; TPC VI[26]=0x64). The microcode at PC 0 only runs lq vf1..vf11 from data memory 2..12 then E-bits; the real work is the MSCNT continuation at PC 0x58. Harness now runs MSCAL(0) then one resume with TOP=0xd ITOP=0 and the saved VF/VI loaded: our interpreter reproduces the stored vu1Memory in 1,020 of 1,024 qwords (4 differ: small S/T differences 0.100452 vs 0.100503 and XYZ int bits, in one triangle). Without the saved VF/VI 16 qwords differ (colour 128s and w=1417.24 missing), so VF state persists across runs. CAVEATS: saved VF/VI are END state, not start state, so the 4 diffs may be register-dependent rather than a bug; qwords the program does not write match trivially (a poison test was inconclusive); one batch only. Verdict so far: no evidence of a VU1 interpreter bug on this batch, which moves suspicion to the GS draw path (the XGKICK output did draw triangles in the harness: STQ with RGBA 128, fst=0)."
    },
    {
-    "id": "P48",
-    "order": 33,
-    "phase": "Q3",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P34"
-    ],
-    "row": "Port / Static recomp",
-    "read": [
-     "P34 note (docs/port-backlog.js)",
-     "try/scratch/p34/sample.txt"
-    ],
-    "title": "Recomp speed: GS CPU rasteriser hot paths (SampleTexture, WritePixel, ReadTexture)",
-    "description": "About 45% of active time in the menu scene: GSCpuBackend::SampleTexture (per-pixel lambda), WritePixel, Submit and GSMem::ReadTexture. Candidates (UNVERIFIED): hoist per-draw state out of the per-pixel path, nearest-filter fast path for 1:1 and constant-s triangles, texture page cache hits, skip depth/alpha work when state makes it a no-op, scanline spans instead of per-pixel calls. Vendor code under tools/compilers/ps2recomp is a local checkout: carry any change as a patch in tools/ (like tools/ps2recomp-dbuff-fb1.patch). Must stay pixel-identical (compare PNGs of the P44 scene capture before and after).",
-    "done_when": "Menu-scene flips/s measured before and after (same 40 s pad script, memory cards in cwd); GS share in `sample` drops; PNG of the scene capture is byte-identical."
-   },
-   {
     "id": "P49",
     "order": 34,
     "phase": "Q3",
@@ -625,7 +607,8 @@
    "P44",
    "P45",
    "P46",
-   "P47"
+   "P47",
+   "P48"
   ]
  },
  "archive": "archive/port-backlog-done.js"

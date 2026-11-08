@@ -1,0 +1,237 @@
+diff --git a/ps2xRuntime/include/runtime/gs/gs_texture_page_cache.h b/ps2xRuntime/include/runtime/gs/gs_texture_page_cache.h
+index 1cb1540..eb0ce2a 100644
+--- a/ps2xRuntime/include/runtime/gs/gs_texture_page_cache.h
++++ b/ps2xRuntime/include/runtime/gs/gs_texture_page_cache.h
+@@ -21,13 +21,9 @@ namespace GSMem
+         // pointer is valid only until the next miss or invalidation.
+         const uint8_t* Resolve(const uint8_t* vram, uint32_t byteAddress) noexcept
+         {
+-            const uint32_t pageBase = byteAddress & ~(kPageSize - 1u);
+-            if (m_pageBase != pageBase)
+-            {
+-                std::memcpy(m_bytes.data(), vram + pageBase, kPageSize);
+-                m_pageBase = pageBase;
+-            }
+-            return m_bytes.data() + (byteAddress & (kPageSize - 1u));
++            // P48: read VRAM directly. The old 8 KiB per-miss page copy thrashed whenever
++            // consecutive texels crossed pages and cost about a sixth of the fight frame.
++            return vram + byteAddress;
+         }
+ 
+     private:
+diff --git a/ps2xRuntime/include/runtime/gs/gs_threaded_backend.h b/ps2xRuntime/include/runtime/gs/gs_threaded_backend.h
+new file mode 100644
+index 0000000..d12feb8
+--- /dev/null
++++ b/ps2xRuntime/include/runtime/gs/gs_threaded_backend.h
+@@ -0,0 +1,172 @@
++#pragma once
++
++// P48: runs a GSRasterBackend on its own worker thread. Commands that only change GS memory
++// (draws, CLUT loads, transfers, uploads, single VRAM writes) are queued in order; every call
++// that returns data or touches presentation drains the queue first and then runs on the caller's
++// thread while the worker is idle, so the backend sees exactly the same call sequence as before.
++// PS2_GS_SYNC=1 in the environment disables the worker (direct calls, for A/B checks).
++
++#include "runtime/gs/gs_backend.h"
++
++#include <cfenv>
++#include <condition_variable>
++#include <cstdlib>
++#include <memory>
++#include <mutex>
++#include <thread>
++#include <utility>
++#include <vector>
++
++class GSThreadedBackend final : public GSRasterBackend
++{
++public:
++    explicit GSThreadedBackend(std::unique_ptr<GSRasterBackend> inner)
++        : m_inner(std::move(inner))
++    {
++        const char *env = std::getenv("PS2_GS_SYNC");
++        m_threaded = !(env && env[0] == '1');
++        if (m_threaded)
++            m_worker = std::thread([this] { workerLoop(); });
++    }
++
++    ~GSThreadedBackend() override
++    {
++        if (m_threaded)
++        {
++            {
++                std::lock_guard<std::mutex> lock(m_mutex);
++                m_stop = true;
++            }
++            m_wake.notify_one();
++            m_worker.join();
++        }
++    }
++
++    void Initialize(uint8_t *vram, uint32_t vramSize) override { drain(); m_inner->Initialize(vram, vramSize); }
++    void Reset() override { drain(); m_inner->Reset(); }
++
++    void Submit(const GSPrimitiveBatch &batch) override
++    {
++        Command c; c.kind = Kind::Submit; c.batch = batch; push(std::move(c));
++    }
++    void LoadClut(const GSTex0Reg &tex0, const GSTexClutReg &texclut) override
++    {
++        Command c; c.kind = Kind::LoadClut; c.tex0 = tex0; c.texclut = texclut; push(std::move(c));
++    }
++    void BeginTransfer(const GSTransferCommand &command) override
++    {
++        Command c; c.kind = Kind::BeginTransfer; c.transfer = command; push(std::move(c));
++    }
++    void UploadImage(const uint8_t *data, uint32_t sizeBytes) override
++    {
++        if (!m_threaded) { m_inner->UploadImage(data, sizeBytes); return; }
++        Command c; c.kind = Kind::UploadImage;
++        if (data && sizeBytes) c.bytes.assign(data, data + sizeBytes);
++        push(std::move(c));
++    }
++    void Flush() override { Command c; c.kind = Kind::Flush; push(std::move(c)); }
++    void TextureFlush() override { Command c; c.kind = Kind::TextureFlush; push(std::move(c)); }
++    void WriteVram(uint32_t psm, uint32_t base, uint32_t bw, uint32_t x, uint32_t y, uint32_t value) override
++    {
++        Command c; c.kind = Kind::WriteVram; c.w[0] = psm; c.w[1] = base; c.w[2] = bw; c.w[3] = x; c.w[4] = y; c.w[5] = value;
++        push(std::move(c));
++    }
++
++    void Sync(GSSyncReason reason) override { drain(); m_inner->Sync(reason); }
++    PresentationFrame Present(const GSPresentationRequest &request) override { drain(); return m_inner->Present(request); }
++    bool ClearFramebuffer(const GSContext &context, uint32_t rgba) override { drain(); return m_inner->ClearFramebuffer(context, rgba); }
++    uint32_t ConsumeLocalToHostBytes(uint8_t *dst, uint32_t maxBytes) override { drain(); return m_inner->ConsumeLocalToHostBytes(dst, maxBytes); }
++    uint32_t ReadVram(uint32_t psm, uint32_t base, uint32_t bw, uint32_t x, uint32_t y) const override { drain(); return m_inner->ReadVram(psm, base, bw, x, y); }
++    void SnapshotVram(std::vector<uint8_t> &out) const override { drain(); m_inner->SnapshotVram(out); }
++    GSTransferSnapshot GetTransferSnapshot() const override { drain(); return m_inner->GetTransferSnapshot(); }
++
++private:
++    enum class Kind : uint8_t { Submit, LoadClut, BeginTransfer, UploadImage, Flush, TextureFlush, WriteVram };
++    struct Command
++    {
++        Kind kind = Kind::Flush;
++        GSPrimitiveBatch batch{};
++        GSTex0Reg tex0{};
++        GSTexClutReg texclut{};
++        GSTransferCommand transfer{};
++        std::vector<uint8_t> bytes;
++        uint32_t w[6] = {};
++        int round = FE_TONEAREST;
++    };
++
++    void execute(Command &c)
++    {
++        switch (c.kind)
++        {
++        case Kind::Submit: m_inner->Submit(c.batch); break;
++        case Kind::LoadClut: m_inner->LoadClut(c.tex0, c.texclut); break;
++        case Kind::BeginTransfer: m_inner->BeginTransfer(c.transfer); break;
++        case Kind::UploadImage: m_inner->UploadImage(c.bytes.data(), static_cast<uint32_t>(c.bytes.size())); break;
++        case Kind::Flush: m_inner->Flush(); break;
++        case Kind::TextureFlush: m_inner->TextureFlush(); break;
++        case Kind::WriteVram: m_inner->WriteVram(c.w[0], c.w[1], c.w[2], c.w[3], c.w[4], c.w[5]); break;
++        }
++    }
++
++    void push(Command &&c)
++    {
++        if (!m_threaded) { execute(c); return; }
++        c.round = std::fegetround();  // FP rounding is per thread; VU1 XGKICKs submit under FE_TOWARDZERO
++        bool wake = false;
++        {
++            std::lock_guard<std::mutex> lock(m_mutex);
++            m_pending.push_back(std::move(c));
++            wake = m_pending.size() == 1u;
++        }
++        if (wake)
++            m_wake.notify_one();
++    }
++
++    void drain() const
++    {
++        if (!m_threaded)
++            return;
++        std::unique_lock<std::mutex> lock(m_mutex);
++        m_idle.wait(lock, [this] { return m_pending.empty() && !m_busy; });
++    }
++
++    void workerLoop()
++    {
++        std::vector<Command> work;
++        int round = std::fegetround();
++        for (;;)
++        {
++            {
++                std::unique_lock<std::mutex> lock(m_mutex);
++                m_busy = false;
++                if (m_pending.empty())
++                    m_idle.notify_all();
++                m_wake.wait(lock, [this] { return m_stop || !m_pending.empty(); });
++                if (m_stop && m_pending.empty())
++                    return;
++                work.swap(m_pending);
++                m_busy = true;
++            }
++            for (auto &c : work)
++            {
++                if (c.round != round)
++                {
++                    std::fesetround(c.round);
++                    round = c.round;
++                }
++                execute(c);
++            }
++            work.clear();
++        }
++    }
++
++    std::unique_ptr<GSRasterBackend> m_inner;
++    bool m_threaded = true;
++    std::thread m_worker;
++    mutable std::mutex m_mutex;
++    std::condition_variable m_wake;
++    mutable std::condition_variable m_idle;
++    std::vector<Command> m_pending;
++    bool m_busy = false;
++    bool m_stop = false;
++};
+diff --git a/ps2xRuntime/src/lib/gs/gs_frontend.cpp b/ps2xRuntime/src/lib/gs/gs_frontend.cpp
+index 9281d5f..3a080df 100644
+--- a/ps2xRuntime/src/lib/gs/gs_frontend.cpp
++++ b/ps2xRuntime/src/lib/gs/gs_frontend.cpp
+@@ -1,5 +1,6 @@
+ #include "runtime/gs/gs_frontend.h"
+ #include "runtime/gs/gs_cpu_backend.h"
++#include "runtime/gs/gs_threaded_backend.h"
+ #include "ps2_log.h"
+ #include "runtime/ps2_memory.h"
+ #include <atomic>
+@@ -106,7 +107,7 @@ namespace
+ 
+ 
+ GS::GS()
+-    : m_backend(std::make_unique<GSCpuBackend>())
++    : m_backend(std::make_unique<GSThreadedBackend>(std::make_unique<GSCpuBackend>()))
+ {
+     reset();
+ }
+@@ -117,7 +118,7 @@ void GS::init(uint8_t *vram, uint32_t vramSize, GSRegisters *privRegs)
+     m_localMemorySize = vramSize;
+     m_privRegs = privRegs;
+     if (!m_backend)
+-        m_backend = std::make_unique<GSCpuBackend>();
++        m_backend = std::make_unique<GSThreadedBackend>(std::make_unique<GSCpuBackend>());
+     m_backend->Initialize(vram, vramSize);
+     reset();
+ }
+@@ -1636,7 +1637,7 @@ uint32_t GS::consumeLocalToHostBytes(uint8_t *dst, uint32_t maxBytes)
+ void GS::setRasterBackend(std::unique_ptr<GSRasterBackend> backend)
+ {
+     if (!backend)
+-        backend = std::make_unique<GSCpuBackend>();
++        backend = std::make_unique<GSThreadedBackend>(std::make_unique<GSCpuBackend>());
+ 
+     std::lock_guard<std::recursive_mutex> lock(m_stateMutex);
+     std::lock_guard<std::mutex> backendLock(m_backendLifetimeMutex);
