@@ -1,3 +1,16 @@
+diff --git a/ps2xRuntime/include/runtime/gs/gs_frontend.h b/ps2xRuntime/include/runtime/gs/gs_frontend.h
+index 4c3f641..4a2f272 100644
+--- a/ps2xRuntime/include/runtime/gs/gs_frontend.h
++++ b/ps2xRuntime/include/runtime/gs/gs_frontend.h
+@@ -129,7 +129,7 @@ public:
+     bool isDebugHistoryPaused() const;
+     void setDebugHistoryPaused(bool paused);
+     bool getPreferredDisplaySource(GSFrameReg &outSource, uint32_t &outDestFbp) const;
+-    void latchHostPresentationFrame();
++    void latchHostPresentationFrame(bool waitForGs = true);  // P49: false = queue on the GS worker, latch when drawn
+     bool copyLatchedHostPresentationFrame(std::vector<uint8_t> &outPixels,
+                                           uint32_t &outWidth,
+                                           uint32_t &outHeight,
 diff --git a/ps2xRuntime/include/runtime/gs/gs_texture_page_cache.h b/ps2xRuntime/include/runtime/gs/gs_texture_page_cache.h
 index 1cb1540..eb0ce2a 100644
 --- a/ps2xRuntime/include/runtime/gs/gs_texture_page_cache.h
@@ -21,10 +34,10 @@ index 1cb1540..eb0ce2a 100644
      private:
 diff --git a/ps2xRuntime/include/runtime/gs/gs_threaded_backend.h b/ps2xRuntime/include/runtime/gs/gs_threaded_backend.h
 new file mode 100644
-index 0000000..d12feb8
+index 0000000..be43ebc
 --- /dev/null
 +++ b/ps2xRuntime/include/runtime/gs/gs_threaded_backend.h
-@@ -0,0 +1,172 @@
+@@ -0,0 +1,207 @@
 +#pragma once
 +
 +// P48: runs a GSRasterBackend on its own worker thread. Commands that only change GS memory
@@ -37,6 +50,7 @@ index 0000000..d12feb8
 +
 +#include <cfenv>
 +#include <condition_variable>
++#include <functional>
 +#include <cstdlib>
 +#include <memory>
 +#include <mutex>
@@ -99,6 +113,20 @@ index 0000000..d12feb8
 +        push(std::move(c));
 +    }
 +
++    // P49: queue a presentation in command order; done() runs on the worker with the frame
++    // (or inline when the worker is disabled). Must not take locks the EE thread holds while draining.
++    void PresentAsync(const GSPresentationRequest &request, std::function<void(PresentationFrame &&)> done)
++    {
++        if (m_threaded)
++        {
++            // Let the EE run at most two frames ahead of the rasteriser.
++            std::unique_lock<std::mutex> lock(m_mutex);
++            m_idle.wait(lock, [this] { return m_presentsInFlight < 2u; });
++            ++m_presentsInFlight;
++        }
++        Command c; c.kind = Kind::Present; c.present = request; c.done = std::move(done); push(std::move(c));
++    }
++
 +    void Sync(GSSyncReason reason) override { drain(); m_inner->Sync(reason); }
 +    PresentationFrame Present(const GSPresentationRequest &request) override { drain(); return m_inner->Present(request); }
 +    bool ClearFramebuffer(const GSContext &context, uint32_t rgba) override { drain(); return m_inner->ClearFramebuffer(context, rgba); }
@@ -108,7 +136,7 @@ index 0000000..d12feb8
 +    GSTransferSnapshot GetTransferSnapshot() const override { drain(); return m_inner->GetTransferSnapshot(); }
 +
 +private:
-+    enum class Kind : uint8_t { Submit, LoadClut, BeginTransfer, UploadImage, Flush, TextureFlush, WriteVram };
++    enum class Kind : uint8_t { Submit, LoadClut, BeginTransfer, UploadImage, Flush, TextureFlush, WriteVram, Present };
 +    struct Command
 +    {
 +        Kind kind = Kind::Flush;
@@ -118,6 +146,8 @@ index 0000000..d12feb8
 +        GSTransferCommand transfer{};
 +        std::vector<uint8_t> bytes;
 +        uint32_t w[6] = {};
++        GSPresentationRequest present{};
++        std::function<void(PresentationFrame &&)> done;
 +        int round = FE_TONEAREST;
 +    };
 +
@@ -132,6 +162,23 @@ index 0000000..d12feb8
 +        case Kind::Flush: m_inner->Flush(); break;
 +        case Kind::TextureFlush: m_inner->TextureFlush(); break;
 +        case Kind::WriteVram: m_inner->WriteVram(c.w[0], c.w[1], c.w[2], c.w[3], c.w[4], c.w[5]); break;
++        case Kind::Present:
++        {
++            m_inner->Flush();
++            m_inner->Sync(GSSyncReason::Presentation);
++            PresentationFrame frame = m_inner->Present(c.present);
++            if (c.done)
++                c.done(std::move(frame));
++            if (m_threaded)
++            {
++                {
++                    std::lock_guard<std::mutex> lock(m_mutex);
++                    --m_presentsInFlight;
++                }
++                m_idle.notify_all();
++            }
++            break;
++        }
 +        }
 +    }
 +
@@ -195,10 +242,11 @@ index 0000000..d12feb8
 +    mutable std::condition_variable m_idle;
 +    std::vector<Command> m_pending;
 +    bool m_busy = false;
++    uint32_t m_presentsInFlight = 0;
 +    bool m_stop = false;
 +};
 diff --git a/ps2xRuntime/src/lib/gs/gs_frontend.cpp b/ps2xRuntime/src/lib/gs/gs_frontend.cpp
-index 9281d5f..3a080df 100644
+index 9281d5f..62ac72d 100644
 --- a/ps2xRuntime/src/lib/gs/gs_frontend.cpp
 +++ b/ps2xRuntime/src/lib/gs/gs_frontend.cpp
 @@ -1,5 +1,6 @@
@@ -226,7 +274,48 @@ index 9281d5f..3a080df 100644
      m_backend->Initialize(vram, vramSize);
      reset();
  }
-@@ -1636,7 +1637,7 @@ uint32_t GS::consumeLocalToHostBytes(uint8_t *dst, uint32_t maxBytes)
+@@ -524,8 +525,39 @@ GSPresentationRequest GS::buildPresentationRequestUnlocked() const
+     return request;
+ }
+ 
+-void GS::latchHostPresentationFrame()
++void GS::latchHostPresentationFrame(bool waitForGs)
+ {
++    if (!waitForGs)
++    {
++        GSPresentationRequest request{};
++        GSThreadedBackend *threaded = nullptr;
++        {
++            std::lock_guard<std::recursive_mutex> lock(m_stateMutex);
++            threaded = dynamic_cast<GSThreadedBackend *>(m_backend.get());
++            if (threaded && m_privRegs)
++                request = buildPresentationRequestUnlocked();
++        }
++        if (threaded && m_privRegs)
++        {
++            std::lock_guard<std::mutex> backendLock(m_backendLifetimeMutex);
++            threaded->PresentAsync(request, [this](PresentationFrame &&frame)
++            {
++                const bool hasFrame = static_cast<bool>(frame);
++                if (!hasFrame)
++                    return;  // keep the previous frame on screen
++                std::lock_guard<std::mutex> presentationLock(m_presentationMutex);
++                m_hostPresentationWidth = frame.width;
++                m_hostPresentationHeight = frame.height;
++                m_hostPresentationDisplayFbp = frame.displayFbp;
++                m_hostPresentationSourceFbp = frame.sourceFbp;
++                m_hostPresentationUsedPreferred = frame.usedPreferred;
++                m_hostPresentationFrame = std::move(frame.pixels);
++                m_hasHostPresentationFrame = true;
++            });
++            return;
++        }
++    }
++
+     GSPresentationRequest request{};
+     {
+         std::lock_guard<std::recursive_mutex> lock(m_stateMutex);
+@@ -1636,7 +1668,7 @@ uint32_t GS::consumeLocalToHostBytes(uint8_t *dst, uint32_t maxBytes)
  void GS::setRasterBackend(std::unique_ptr<GSRasterBackend> backend)
  {
      if (!backend)
