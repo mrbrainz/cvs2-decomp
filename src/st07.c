@@ -26,7 +26,40 @@ void st07_01_check_sub(void *arg0, void *arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/st07", st07_01_move);
 
-INCLUDE_ASM("asm/nonmatchings/st07", st07_02_move);
+void st07_02_move(PLW *arg0);
+void st07_02_move(PLW *arg0) {
+    s16 temp_v1;
+    s8 temp_a1;
+
+    if (Sys->unk_03B[0xC6] < 2) {
+        temp_a1 = arg0->unk_004;
+        switch (temp_a1) {                          /* irregular */
+        case 0:
+            if (scroll_work.a[0x3d] >= 2) {
+                arg0->unk_004 = (s8) (temp_a1 + 1);
+                arg0->disp_flags = 0x20;
+                arg0->timer = 0x3E8;
+            case 1:
+                temp_v1 = arg0->timer - 1;
+                arg0->timer = temp_v1;
+                if ((s16) temp_v1 < 0) {
+                    arg0->timer = 0;
+                }
+                M2C_FIELD(arg0, f32 *, 0x60) = (f32) (0.3f + ((0.7f * (f32) arg0->timer) / 1000.0f));
+                if (scroll_work.a[0x3d] >= 3) {
+                    arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                case 2:
+                    M2C_FIELD(arg0, f32 *, 0x60) = 0.3f;
+                    return;
+                }
+            }
+            break;
+        }
+    } else {
+        arg0->unk_002 = 0;
+        Push_work(arg0);
+    }
+}
 
 extern scroll_work_W scroll_work;
 void st07_03_move(void *arg0, s8 arg1);
