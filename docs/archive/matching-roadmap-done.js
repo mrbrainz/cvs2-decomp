@@ -3022,6 +3022,27 @@
   "done_when": "All three transforms are implemented with unit tests in tools/test_match_gate_fix.py and automatch tests; the 95 `s64`-gated targets and 173 `uninit_v0` targets are re-scored on CPU; all resulting 0-diff matches are batch-integrated with full byte-identical `ninja` and `coverage.py --check`."
  },
  {
+  "id": "R171",
+  "order": 142,
+  "phase": "P6",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "NOTES.md",
+   "config/c_data.txt",
+   "tools/strip_c_data.py",
+   "tools/call_clobbers.py",
+   "tools/tucmp.py",
+   "docs/parallel-matching.md"
+  ],
+  "title": "Diagnostic survey and blocker analysis for the 96 game TUs with <=3 INCLUDE_ASM remaining",
+  "description": "63 of 316 game TUs are 100% matched, and 96 game TUs have only 1 to 3 INCLUDE_ASM functions left (36 with 1 left, 33 with 2 left, 27 with 3 left; 183 functions total). Build a diagnostic helper and survey script in try/scratch/r171_tu_closure/ that inspects all 96 TUs and ranks their remaining functions by best_diff and instruction count, and analyzes whole-TU blockers: same-TU static IPA candidates, block-scope externs, caller/callee prototype mismatches, and c_data.txt alignment. Findings revealed that listed targets with diff<=4 (e.g., gameover, st00, auto, dialing, net_15BA10, is_356080) belong to TUs with 6 to 14 functions remaining rather than <=3, while the <=3 group has real non-zero diffs across nearly all functions requiring targeted ladder rounds (split into R173).",
+  "done_when": "Survey script written in try/scratch/r171_tu_closure/survey.py and report generated ranking all 96 TUs and 183 functions; blockers (prototype mismatches, pl_to_normal branch delay scheduling, linker relocation offsets) documented.",
+  "note": "2026-11-08: Diagnostic survey completed in try/scratch/r171_tu_closure/ (survey.py, survey_report.txt). Identified prototype arity blocker in pshl1e (1 vs 2 params), pl_to_normal branch delay scheduling across pl0f/pl2d/pl2c/pl26 near misses, and relocation offset shifting in pshl11; split execution campaign into R173."
+ },
+ {
   "id": "R172",
   "order": 143,
   "phase": "P6",

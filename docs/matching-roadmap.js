@@ -336,24 +336,25 @@
     "done_when": "A submitted or integrated row no longer shows its old queue owner as if it were working; the current ladder target shows the live run; Rust and Python rows match (cargo parity test); adapter and cargo tests cover both cases."
    },
    {
-    "id": "R171",
-    "order": 142,
+    "id": "R173",
+    "order": 144,
     "phase": "P6",
-    "size": "M",
+    "size": "L",
     "status": "Ready",
-    "depends": [],
+    "depends": [
+     "R171"
+    ],
     "row": "Matching / automatch",
     "read": [
      "NOTES.md",
-     "config/c_data.txt",
-     "tools/strip_c_data.py",
-     "tools/call_clobbers.py",
      "tools/tucmp.py",
+     "tools/match_ladder.py",
+     "tools/match_queue_integrate.py",
      "docs/parallel-matching.md"
     ],
-    "title": "Whole-TU closure sweep for the 97 game TUs with <=3 INCLUDE_ASM remaining (static IPA + start-of-TU rodata/data)",
-    "description": "62 of 318 game TUs are 100% matched, and another 97 game TUs have only 1 to 3 INCLUDE_ASM functions left (37 with 1 left, 33 with 2 left, 27 with 3 left; 184 functions total). Many of the 1-to-4-line near misses in these TUs (`pl0f_nml_p03`, `pl2d_nml_p03`, `pl2c_nml_p02`, `pl26_nml_p02`, `st00_0b_move`/`0c_move`, `gameover/name_entry_*`, `auto_load*`, `dialing/change_cm_disp`, `net_15BA10/mdl_blink_sub`) are caused by whole-TU context factors that single-function isolation misses: (1) MWCC Interprocedural Register Allocation (IPA) when a same-TU callee should be `static` (preserving caller-saved `$v0`/`$v1`/`$a0`-`$a3` across `jal`, as in `a0_work_calc` and `em_read0_sub`), (2) block-scope vs file-scope `extern` struct views (`lui $at` per access vs hoisted base register, as in `rs_sel_main`), and (3) start-of-TU `.rodata`/`.data` tables or float literals ready to migrate via `config/c_data.txt`. Build a diagnostic helper or survey script in `try/scratch/` that ranks the 97 TUs (starting with the 37 single-function TUs and `diff <= 4` near misses), checks same-TU callee linkage and caller signatures, and closes out as many complete TUs to 100% as possible using batch integration.",
-    "done_when": "Survey of the <=3 INCLUDE_ASM TUs identifies same-TU `static` IPA candidates, block-scope externs and c_data migrations; at least 15-25 near-complete game TUs are closed to 100% (0 INCLUDE_ASM) and verified with byte-identical full builds and `coverage.py --check`."
+    "title": "Targeted ladder and batch closure campaign for single-function near-miss TUs",
+    "description": "Follow-up to R171: systematically close out near-complete game TUs using the ranked survey from try/scratch/r171_tu_closure/survey_report.txt and the batch staging workflow (tools/match_queue_integrate.py stage / integrate). Focus in priority batches on the 36 TUs with exactly 1 INCLUDE_ASM remaining starting with the lowest instruction counts and near misses: pshl1e/type03_pos_set_002AD060 (fix caller prototype arity to match 2-arg callee), pls17/pls17_int4, pl19/pl19_sp81, pl28/pl28_sp52, nage_1D1150/nage_jman, pl03/pl03_nage0, pl09/pl09_sp32, efct13/type_0000_001815E0, pls2b/pls2b_mov, pshl18/pshl18_00_mov, and resolve the pshl11 linker relocation issue to close pshl11 (pshl11_02_set + pshl11_02_die0).",
+    "done_when": "Targeted single-function TUs are matched and integrated in batches with byte-identical builds; game INCLUDE_ASM drops accordingly."
    }
   ],
   "completed_ids": [
@@ -436,6 +437,7 @@
    "R169",
    "R17",
    "R170",
+   "R171",
    "R172",
    "R18",
    "R19",
