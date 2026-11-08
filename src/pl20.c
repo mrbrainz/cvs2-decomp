@@ -236,7 +236,29 @@ void pl20_sit_k00(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl20", pl20_jatck_set);
 
-INCLUDE_ASM("asm/nonmatchings/pl20", pl20_jatck00);
+void pl20_jatck00(PLW *wk);
+void pl20_jatck00(PLW *wk) {
+    pl_char_move(wk);
+    if (wk->frm_02 != 0) {
+        if (wk->lever_act & 4) {
+            switch (wk->unk_159) {
+            case -1: wk->vel_x = -0x10000; break;
+            case 0: wk->vel_x = -0x18000; break;
+            case 1: wk->vel_x = -0x28000; break;
+            }
+            if (wk->dir != 0) wk->vel_x = -wk->vel_x;
+        } else if (wk->lever_act & 8) {
+            switch (wk->unk_159) {
+            case -1: wk->vel_x = 0x10000; break;
+            case 0: wk->vel_x = 0x18000; break;
+            case 1: wk->vel_x = 0x28000; break;
+            }
+            if (wk->dir != 0) wk->vel_x = -wk->vel_x;
+        } else { wk->vel_x = 0; }
+    } else { wk->vel_x = 0; }
+    pl_jump_sub(wk);
+    if (land_pos_ck((s32) wk) == 1) { pl_land_set(wk); pl_land_sd(wk); ef_gr_set(wk,0,0); }
+}
 
 s32 cmd_crzyb_ck(s32 arg0);
 s32 cmd_dshs_ck(s32 arg0);
