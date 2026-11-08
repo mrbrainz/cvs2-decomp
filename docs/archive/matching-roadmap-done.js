@@ -2999,5 +2999,26 @@
   "title": "Unblock 22 false-positive handwritten ASM game functions (MWCC addi jump-table index checks)",
   "description": "tools/matching.py unmatchable() currently marks any .s file starting with `/* Handwritten function */` as excluded. In game code (excluding rfu000 and setresult/vblank_e_handler), 22 functions across 11 TUs (body/training_check, cs_2DACE0/tr_item_ck, dcon/network_connect, dm/super_calc, dm/super_add, dm/dm_die_ck, ef_2C19E0/ef_hit_move03, ef_2C4190/ef_zanzo_set, pl17/pl17_sp61, pl21/pl21_spb_f2, pl_1B4C80/point2id, pl_266FC0/pl_atck_sub, pl_266FC0/pl_type_set, pl_2960A0/{super3_ck,super_ck,gc_ck,em_super_ck,combo_last_ck,combo_calc,gc_calc}, pl_2BD270/pl_gauge_max_sd, sign/sign_control) are ordinary MWCC C functions that spimdisasm flagged only because MWCC emitted `addi $reg, $reg, imm` for jump-table bounds checks. Refine unmatchable() so `/* Handwritten function */` is only excluded when a `/* handwritten instruction */` line uses an actual non-C instruction (`syscall`, `ei`, `di`, `sync`, `break`, COP0 `mtc0`/`mfc0`), not `addi`. Reopen the 22 excluded rows in matching.db, generate m2c + jump-table drafts (`jtables()`), and match the accessible jump-table helpers (starting with pl21/pl21_spb_f2 to bring src/pl21.c to 100%, and the pl_2960A0/*_ck family).",
   "done_when": "unmatchable() allows MWCC `addi` functions while still excluding `syscall`/`ei` stubs; unit tests in tools/test_matching.py cover both; the 22 targets are reopened in matching.db with scored drafts; pl21/pl21_spb_f2 and matched *_ck helpers are integrated with a byte-identical full build and coverage check."
+ },
+ {
+  "id": "R170",
+  "order": 141,
+  "phase": "P3",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/automatch_variants.py",
+   "tools/automatch.py",
+   "tools/match_gate_fix.py",
+   "tools/test_match_gate_fix.py",
+   "tools/match_repair.py",
+   "NOTES.md"
+  ],
+  "title": "Deterministic auto-fixers for vec3/vec4 float struct copies (s64 gate), uninit_v0 return capture and cross-TU table decls",
+  "description": "Add three high-volume deterministic CPU transforms to tools/match_gate_fix.py and tools/automatch_variants.py to eliminate manual repetition across ~650 remaining game functions: (1) Vec3/Vec4 float aggregate copy synthesis: 368 remaining game functions have 3 or 4 consecutive `lwc1`/`swc1` instructions and 95 drafts are hard-blocked at the `s64` gate in match_gate_fix.py (`(second half of s64)` / `M2C_FIELD(..., s64 *, ...)`). Inspect the target .s file for consecutive `lwc1`/`swc1` clusters (12-byte vec3 or 16-byte vec4) and rewrite the corresponding s64 / broken float stores into anonymous 3-float or 4-float struct copies (`*(struct { f32 x, y, z; } *)&dst = *(struct { f32 x, y, z; } *)&src;`). (2) `uninit_v0` return-value capture: 173 remaining game drafts emit `callee(...); if (uninit_v0 == ...)` because m2c guessed void return. Rewrite `callee(args);` followed by `uninit_v0` read into `temp_v0 = callee(args);` (or inline condition) and update the draft's forward declaration to return `s32`. (3) Cross-TU typed extern harvesting: when a draft declares `extern u8 sym[];` or `extern s32 sym[];` for a global that already has a typed struct/array declaration in `src/*.c`, test a variant with the matched TU's declaration and field indexing. Run a CPU-only sweep over affected targets and batch-integrate all verified 0-diff matches.",
+  "note": "2026-11-08: CPU tucmp sweep of 95 s64-gated, 173 uninit_v0 and 35 additional vector drafts plus two typed-table drafts: 82 distinct transformed drafts compiled, 68 improved or newly compiled, 0 matched; 62 better drafts retained. No zero-diff candidates to integrate; ninja, byte comparison and coverage check passed.",
+  "done_when": "All three transforms are implemented with unit tests in tools/test_match_gate_fix.py and automatch tests; the 95 `s64`-gated targets and 173 `uninit_v0` targets are re-scored on CPU; all resulting 0-diff matches are batch-integrated with full byte-identical `ninja` and `coverage.py --check`."
  }
 ];

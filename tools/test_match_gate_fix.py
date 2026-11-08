@@ -62,11 +62,52 @@ class UninitTests(unittest.TestCase):
         self.assertIsNone(G.fix_uninit('void f(PLW *wk) {\n}\n', 'f', 's32'))
 
 
+class VectorTests(unittest.TestCase):
+    def test_four_float_copy(self):
+        src = ('void f(void *d, void *s) {\n'
+               '    M2C_FIELD(d, s64 *, 0x60) = (s64) M2C_FIELD(s, s64 *, 0);\n'
+               '    M2C_FIELD(d, s64 *, 0x68) = (f32) (second half of s64);\n'
+               '    M2C_FIELD(d, f32 *, 0x6C) = (f32) M2C_FIELD(s, s64 *, 8);\n}\n')
+        asm = ''.join(f'lwc1 $f{3-i}, 0x{4*i:X}($v1)\n' for i in range(4))
+        asm += ''.join(f'swc1 $f{3-i}, 0x{0x60+4*i:X}($s1)\n' for i in range(4))
+        self.assertIn('struct r170_vec4 { f32 x, y, z, w; };', G.synthesize_vec3(src, asm))
+
+    def test_two_s64_stores_with_matching_four_float_copy(self):
+        src = ('void f(void *d, void *s) {\n'
+               '    M2C_FIELD(d, s64 *, 0x60) = (s64) M2C_FIELD(s, s64 *, 0);\n'
+               '    M2C_FIELD(d, s64 *, 0x68) = (s64) M2C_FIELD(s, s64 *, 8);\n}\n')
+        asm = ''.join(f'lwc1 $f{3-i}, 0x{4*i:X}($v1)\n' for i in range(4))
+        asm += ''.join(f'swc1 $f{3-i}, 0x{0x60+4*i:X}($s1)\n' for i in range(4))
+        self.assertIn('struct r170_vec4', G.synthesize_vec3(src, asm))
+        self.assertIsNone(G.synthesize_vec3(src, asm.replace('$f2, 0x64', '$f3, 0x64')))
+
+    def test_three_float_copy_requires_matching_assembly(self):
+        src = ('#include "common.h"\nvoid f(void *d, void *s) {\n'
+               '    M2C_FIELD(d, f32 *, 0x48) = (f32) M2C_FIELD(s, f32 *, 0);\n'
+               '    M2C_FIELD(d, f32 *, 0x4C) = (f32) (second half of s64);\n'
+               '    M2C_FIELD(d, f32 *, 0x50) = (f32) M2C_FIELD(s, s64 *, 4);\n}\n')
+        asm = ('lwc1 $f2, 0x0($v1)\nlwc1 $f1, 0x4($v1)\nlwc1 $f0, 0x8($v1)\n'
+               'swc1 $f2, 0x48($s1)\nswc1 $f1, 0x4C($s1)\nswc1 $f0, 0x50($s1)\n')
+        out = G.synthesize_vec3(src, asm)
+        self.assertIn('struct r170_vec3', out)
+        self.assertNotIn('second half of s64', out)
+        self.assertIsNone(G.synthesize_vec3(src, asm.replace('$f1, 0x4C', '$f3, 0x4C')))
+        self.assertIsNone(G.synthesize_vec3(src, asm.replace('0x50($s1)', '0x54($s1)')))
+
+
 class ReturnCaptureTests(unittest.TestCase):
     def test_capture_and_declaration(self):
         src = 'void check(s32);\nvoid f(void) {\n    s32 uninit_v0;\n    check(1);\n    if (uninit_v0 == 0) {\n    }\n}\n'
         out = G.capture_uninit_v0(src)
         self.assertEqual(out, src.replace('void check', 's32 check').replace('uninit_v0', 'temp_v0').replace('    check(1);', '    temp_v0 = check(1);'))
+
+    def test_missing_prototype_and_existing_temp(self):
+        src = ('#include "common.h"\nvoid f(void) {\n    s32 uninit_v0;\n    s32 temp_v0;\n'
+               '    check();\n    if (uninit_v0 == 0) {\n    }\n}\n')
+        out = G.capture_uninit_v0(src)
+        self.assertIn('s32 check();', out)
+        self.assertIn('r170_v0 = check();', out)
+        self.assertNotIn('uninit_v0', out)
 
     def test_rejects_ambiguous_uses_and_missing_prototype(self):
         src = 'void f(void) {\n    s32 uninit_v0;\n    check();\n    x = uninit_v0;\n}\n'

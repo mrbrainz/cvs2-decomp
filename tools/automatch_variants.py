@@ -150,6 +150,97 @@ def global_view(code):
     return out if out != code else None
 
 
+def typed_extern(code, declarations):
+    """Adopt a unique primitive-array extern and rewrite byte-scaled accesses.
+
+    `declarations` contains independently harvested source declarations. Conflicts,
+    unsupported uses and declarations needing unavailable typedefs are left alone.
+    """
+    sizes = {'s8': 1, 'u8': 1, 's16': 2, 'u16': 2, 's32': 4, 'u32': 4, 'f32': 4}
+    out = code
+    for oldtype, sym in re.findall(r'^extern (u8|s32) (\w+)\[\];$', code, re.M):
+        options = set()
+        for declaration in declarations:
+            m = re.fullmatch(r'extern (s8|u8|s16|u16|s32|u32|f32) ' + re.escape(sym) + r'\[(?:\d+|0x[\da-fA-F]+)?\];', declaration.strip())
+            if m and m[1] != oldtype:
+                options.add((m[1], declaration.strip()))
+        if len(options) != 1:
+            continue
+        typ, decl = next(iter(options))
+        size = sizes[typ]
+        trial = re.sub(r'^extern ' + oldtype + ' ' + re.escape(sym) + r'\[\];$', decl, out, count=1, flags=re.M)
+        # Match exactly one complete byte-scaled read; complex expressions remain untouched.
+        pat = (r'\*\(\(u8 \*\)' + re.escape(sym) + r' \+ \(([^()\n]+) \* '
+               + str(size) + r'\)\)')
+        trial, n = re.subn(pat, lambda m: sym + '[' + m[1] + ']', trial)
+        if n and len(re.findall(r'\b' + re.escape(sym) + r'\b', trial)) == n + 1:
+            out = trial
+    # Mixed-width records: compute field offsets only for simple scalar/array
+    # layouts, and rewrite only if every symbol use is a supported indexed access.
+    for oldtype, sym in re.findall(r'^extern (u8|s32) (\w+)\[\];$', code, re.M):
+        options = set()
+        for declaration in declarations:
+            m = re.fullmatch(r'extern struct \{ (.+) \} ' + re.escape(sym) + r'\[\];', declaration.strip())
+            if m:
+                options.add((declaration.strip(), m[1]))
+        if len(options) != 1:
+            continue
+        decl, body = next(iter(options))
+        parts = [p.strip() for p in body.split(';') if p.strip()]
+        offset, alignment, fields = 0, 1, {}
+        for part in parts:
+            field = re.fullmatch(r'(s8|u8|s16|u16|s32|u32|f32) (\w+)(?:\[(\d+)\])?', part)
+            if not field:
+                break
+            typ, name, count = field.groups()
+            width = sizes[typ]
+            offset = (offset + width - 1) // width * width
+            if not count:
+                fields[offset] = name
+            offset += width * int(count or 1)
+            alignment = max(alignment, width)
+        else:
+            record_size = (offset + alignment - 1) // alignment * alignment
+            pat = (r'\*\(' + re.escape(sym) + r'(?: \+ (0x[\da-fA-F]+|\d+))?'
+                   r' \+ \(([^()\n]+) \* (0x[\da-fA-F]+|\d+)\)\)')
+            valid = True
+            def field_access(m):
+                nonlocal valid
+                off = int(m[1], 0) if m[1] else 0
+                if int(m[3], 0) != record_size or off not in fields:
+                    valid = False
+                    return m[0]
+                return sym + '[' + m[2] + '].' + fields[off]
+            trial, count = re.subn(pat, field_access, code)
+            if valid and count and len(re.findall(r'\b' + re.escape(sym) + r'\b', trial)) == count + 1:
+                trial = re.sub(r'^extern ' + oldtype + ' ' + re.escape(sym) + r'\[\];$', decl, trial, count=1, flags=re.M)
+                return trial
+    # Existing record transforms supply verified byte-to-index arithmetic. Replace
+    # their synthetic all-word record only when a unique harvested layout agrees.
+    for candidate in (pair_table(code), rec_table(code)):
+        if not candidate:
+            continue
+        pattern = r'^extern struct \{ ((?:s32 \w+; ?)+)\} (\w+)\[\];$'
+        for m in re.finditer(pattern, candidate, re.M):
+            fields, sym = re.findall(r's32 (\w+);', m[1]), m[2]
+            options = set()
+            for decl in declarations:
+                dm = re.fullmatch(r'extern struct \{ ((?:s32 \w+; ?)+)\} ' + re.escape(sym) + r'\[\];', decl.strip())
+                if dm:
+                    names = tuple(re.findall(r's32 (\w+);', dm[1]))
+                    if len(names) == len(fields):
+                        options.add((decl.strip(), names))
+            if len(options) != 1:
+                continue
+            decl, names = next(iter(options))
+            trial = candidate[:m.start()] + decl + candidate[m.end():]
+            mapping = dict(zip(fields, names))
+            pat = r'(\b' + re.escape(sym) + r'\[[^]\n]+\]\.)(\w+)'
+            trial = re.sub(pat, lambda x: x[1] + mapping.get(x[2], x[2]), trial)
+            return trial
+    return out if out != code else None
+
+
 def u8_tbl_word(code, cast="s32"):
     """Uncast `*(T + E)` on an `extern u8 T[]` assigned to a word field: lbu, target lw
     (pl*_sp* rate tables with 16-byte records, unscaled index). -> `*(s32 *)(T + E)`. None if n/a."""
@@ -979,6 +1070,8 @@ VARIANTS = (
     ('dup_return', ()),
     ('ne_chain_switch', ()),
     ('scaled_loads', ()),
+    ('harvested_externs', ()),
+    ('capture_uninit_v0', ()),
     ('scalar_table', ()),
     ('scalar_table', ('s8',)),
     ('scalar_table', ('s16',)),
