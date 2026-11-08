@@ -145,7 +145,9 @@ def prototypes():
                  list(re.finditer(r"^extern (?:struct \{[^{}]*\} )?[^;({]*?(\w+)(\[[^\]]*\])*;", s, re.M)):
             if loc and loc.search(m.group(0)):
                 continue
-            decl.setdefault(m.group(1), m.group(0))
+            # MWCC's asm function qualifier is not part of the C declaration m2c parses.
+            declaration = re.sub(r'^asm\s+', '', m.group(0))
+            decl.setdefault(m.group(1), declaration)
     return decl
 
 

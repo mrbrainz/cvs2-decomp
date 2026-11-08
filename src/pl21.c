@@ -1445,7 +1445,78 @@ void pl21_spb_f1(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl21", pl21_spb_f2);
+void pl21_spb_f2(PLW *wk);
+void pl21_spb_f2(PLW *wk) {
+    PLW *temp_s0;
+    s8 temp_v0;
+    s8 temp_v0_2;
+
+    temp_s0 = wk->opp;
+    pl_rate_add();
+    if (land_pos_ck((s32) wk) == 1) {
+        wk->step += 1;
+        land_pos_set(wk);
+        wk->unk_157 = 0;
+        pl_land_sd(wk);
+        ef_gr_set(wk, 0, 0);
+        if ((Sys->unk_13E == 0) || (Sys->unk_13B == 0) || (Sys->unk_032 == 0)) {
+            wk->timer = 0x70;
+            wk->dir = (s8) wk->opp_dir;
+            pl_gp_calc(wk, 0x186A0, -1);
+            temp_v0 = wk->unk_1E9;
+            switch (temp_v0) {                      /* switch 1 */
+            case -1:
+                break;
+            case 0:                                 /* switch 1 */
+                super_calc(wk, 0xA8);
+                break;
+            case 1:                                 /* switch 1 */
+                super_calc(wk, 0x90);
+                break;
+            case 2:                                 /* switch 1 */
+                super_calc(wk, 0xC0);
+                break;
+            case 3:                                 /* switch 1 */
+                super_calc(wk, 0x64);
+                break;
+            case 4:                                 /* switch 1 */
+                super_calc(wk, 0xD8);
+                break;
+            case 5:                                 /* switch 1 */
+                super_calc(wk, 0x48);
+                break;
+            }
+            sp_gauge_up_sub(wk);
+            temp_v0_2 = temp_s0->unk_1E9;
+            switch (temp_v0_2) {                    /* switch 2 */
+            case -1:
+                break;
+            case 0:                                 /* switch 2 */
+                super_calc(temp_s0, 0x40);
+                break;
+            case 1:                                 /* switch 2 */
+                super_calc(temp_s0, 0x37);
+                break;
+            case 2:                                 /* switch 2 */
+                super_calc(temp_s0, 0x49);
+                break;
+            case 3:                                 /* switch 2 */
+                super_calc(temp_s0, 0x25);
+                break;
+            case 4:                                 /* switch 2 */
+                super_calc(temp_s0, 0x52);
+                break;
+            case 5:                                 /* switch 2 */
+                super_calc(temp_s0, 0x1C);
+                break;
+            }
+            sp_gauge_up_sub(temp_s0);
+            pl_char_set(wk, 2, 0x20);
+        } else {
+            pl_to_normal(wk);
+        }
+    }
+}
 
 void pl21_spb_f3();
 void pl21_spb_f3(PLW *wk) {

@@ -35,6 +35,19 @@ def lock_probe(path, shared):
 
 
 class MatchingInputGuard(unittest.TestCase):
+    def test_automatch_context_strips_mwcc_asm_qualifier(self):
+        import automatch
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'src').mkdir()
+            (root / 'include').mkdir()
+            (root / 'src/example.c').write_text('asm void handler(void);\nvoid normal(void);\n')
+            with patch.object(automatch.os, 'listdir', side_effect=lambda path: {'src': ['example.c'], 'include': []}[path]), \
+                    patch('builtins.open', side_effect=lambda path, *a, **kw: (root / path).open(*a, **kw)):
+                decl = automatch.prototypes()
+            self.assertEqual(decl['handler'], 'void handler(void);')
+            self.assertEqual(decl['normal'], 'void normal(void);')
+
     def test_handwritten_instruction_classification(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
