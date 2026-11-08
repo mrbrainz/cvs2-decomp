@@ -207,6 +207,34 @@ def fix_uninit(source, fn, typ):
     return source[:m.start(2)] + ', '.join(params) + source[m.end(2):]
 
 
+def capture_uninit_v0(source):
+    """Capture a directly preceding call when its result is read as uninit_v0.
+
+    Only rewrite adjacent simple statements, with an explicit void prototype for
+    each callee. Ambiguous control flow or other uses stay for manual repair.
+    """
+    decl = re.search(r'(?m)^([ \t]*)s32 uninit_v0;\n', source)
+    if not decl or re.search(r'\btemp_v0\b', source):
+        return None
+    pattern = re.compile(
+        r'(?m)^(?P<indent>[ \t]+)(?P<callee>[A-Za-z_]\w*)\((?P<args>[^;\n]*)\);\n'
+        r'(?P=indent)(?P<use>(?:if \([^\n]*\buninit_v0\b[^\n]*|'
+        r'[A-Za-z_]\w* = uninit_v0;))')
+    matches = list(pattern.finditer(source))
+    if not matches or len(re.findall(r'\buninit_v0\b', source)) != len(matches) + 1:
+        return None
+    for m in matches:
+        name = m['callee']
+        if not re.search(r'(?m)^void ' + re.escape(name) + r'\([^;{}\n]*\);$', source):
+            return None
+    out = pattern.sub(lambda m: m['indent'] + 'temp_v0 = ' + m['callee'] + '(' + m['args'] + ');\n'
+                      + m['indent'] + m['use'].replace('uninit_v0', 'temp_v0'), source)
+    out = re.sub(r'(?m)^([ \t]*)s32 uninit_v0;$', r'\1s32 temp_v0;', out, count=1)
+    for name in {m['callee'] for m in matches}:
+        out = re.sub(r'(?m)^void (' + re.escape(name) + r'\([^;{}\n]*\);)$', r's32 \1', out)
+    return out
+
+
 def static_class(target, rec, remaining):
     """(class, detail) without running the compiler."""
     if target not in remaining:
@@ -295,9 +323,10 @@ def fix_one(target, max_rounds=6, reconcile=True):
     draft = Path(rec.get('best') or ROOT / 'try/am' / f'{fn}.c')
     draft = draft if draft.is_absolute() else ROOT / draft
     original = draft.read_text()
-    variants = [original]
+    captured = capture_uninit_v0(original)
+    variants = [captured or original]
     if re.search(r'\buninit_(?:a[0-3]|t[0-3])\b', original):
-        variants = [v for v in (fix_uninit(original, fn, t) for t in ('s32', 'void *', 's16', 's8')) if v] or [original]
+        variants = [v for v in (fix_uninit(captured or original, fn, t) for t in ('s32', 'void *', 's16', 's8')) if v] or [original]
     best, last = None, ''
     for text in variants:
         got = _repair_loop(tu, fn, text, max_rounds)
