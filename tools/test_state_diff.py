@@ -10,6 +10,7 @@ import sys
 
 class TestStateDiff(unittest.TestCase):
     def test_load_fields(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), "."))
         from state_diff import load_plw_fields
         fields = load_plw_fields("include/fields/PLW.txt")
         self.assertGreater(len(fields), 100)
