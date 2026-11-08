@@ -188,7 +188,15 @@ SD(pl_tight_sd) SD(pl_elec_sd) SD(pl_down3_sd) SD(pl_crash_sd) SD(pl_explose_sd)
 SD(pl_bite_sd) SD(pl_down4_sd) SD(pl_sting_sd) SD(pl_shell_hit_sd) SD(pl_sp0_hit_sd) SD(pl_sp1_hit_sd)
 SD(pl_no_hit_sd)
 #undef SD
-void (*const port_hit_sd_tbl[26])(PLW *wk) = {
+typedef void (*HitSdFn)(PLW *wk);
+HitSdFn hit_sd_tbl__730[26] = {
+    pl_punch0_sd, pl_punch1_sd, pl_punch2_sd, pl_kick0_sd, pl_kick1_sd, pl_kick2_sd,
+    pl_blade0_sd, pl_blade1_sd, pl_blade2_sd, pl_catch_sd, pl_guard_sd, pl_punch0_sd,
+    pl_bone_sd, pl_tight_sd, pl_elec_sd, pl_down3_sd, pl_crash_sd, pl_explose_sd,
+    pl_fire_sd, pl_bite_sd, pl_down4_sd, pl_sting_sd, pl_shell_hit_sd, pl_sp0_hit_sd,
+    pl_sp1_hit_sd, pl_no_hit_sd,
+};
+const HitSdFn port_hit_sd_tbl[26] = {
     pl_punch0_sd, pl_punch1_sd, pl_punch2_sd, pl_kick0_sd, pl_kick1_sd, pl_kick2_sd,
     pl_blade0_sd, pl_blade1_sd, pl_blade2_sd, pl_catch_sd, pl_guard_sd, pl_punch0_sd,
     pl_bone_sd, pl_tight_sd, pl_elec_sd, pl_down3_sd, pl_crash_sd, pl_explose_sd,
