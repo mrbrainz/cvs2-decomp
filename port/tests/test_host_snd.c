@@ -4,6 +4,17 @@
 #include <string.h>
 #include "port_snd.h"
 
+int ps2TamsndModuleInit(void);
+int ps2CriadxModuleInit(void);
+int ps2TamsndInit(void);
+int ps2TamsndControll(void);
+int Adx_init(void);
+void *adxf_open_ck(void);
+int sdSoundModeSetN(int mode);
+int sdStageVoiceOffN(void);
+int sdPortSoundOffN(int port);
+int sdAllSoundOffN(void);
+
 static void put32(uint8_t *p, uint32_t v) {
     int i;
     for (i = 0; i < 4; i++) p[i] = (uint8_t)(v >> (8 * i));
@@ -40,5 +51,19 @@ int main(void) {
         assert(port_pack_vag(p, sizeof p, 0, &pcm) == -1);
     }
     puts("host_snd: malformed Vagi bounds and inclusive max index OK");
+
+    /* P05: test sound driver control functions */
+    assert(ps2TamsndModuleInit() == 1);
+    assert(ps2CriadxModuleInit() == 1);
+    assert(ps2TamsndInit() == 1);
+    assert(ps2TamsndControll() == 1);
+    assert(Adx_init() == 1);
+    assert(adxf_open_ck() != NULL);
+    assert(sdSoundModeSetN(0) == 0);
+    assert(sdSoundModeSetN(1) == 0);
+    assert(sdStageVoiceOffN() == 0);
+    assert(sdPortSoundOffN(1) == 0);
+    assert(sdAllSoundOffN() == 0);
+    puts("host_snd: driver wrappers and sound mode OK");
     return 0;
 }
