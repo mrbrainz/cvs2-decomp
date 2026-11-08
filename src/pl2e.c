@@ -1276,7 +1276,79 @@ void pl2e_sp74(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_sp77);
+void pl2e_sp77(PLW *arg0);
+void pl2e_sp77(PLW *arg0) {
+    struct { u8 timer; u8 pad[3]; u16 flag; } *temp_s0;
+    s32 var_s1;
+
+    temp_s0 = (void *)((u8 *)arg0 + 0x3C0);
+    var_s1 = 0;
+    if (arg0->frm_03 == 0) {
+        pl_rate_add(arg0);
+        if (arg0->vel_y == 0) {
+            if (temp_s0->flag != 0) {
+                temp_s0->flag = 0U;
+                land_pos_set(arg0);
+                arg0->pos_y += 2;
+            } else {
+                temp_s0->flag = 1U;
+                land_pos_set(arg0);
+            }
+        }
+    }
+    if (land_pos_ck((s32) arg0) == 1) {
+        arg0->unk_157 = 0;
+        land_pos_set(arg0);
+        arg0->vel_y = 0;
+        arg0->acc_y = 0;
+        pl_char_set(arg0, 2, 0x28);
+        ef_smoke_attack_set(arg0, 8);
+        ef_smoke_dash_set(arg0, (u8) arg0->dir);
+    }
+    if (arg0->dir == 0) {
+        if (((arg0->pos_x + 0x180) & 0xFFFF) < 0x71) {
+            var_s1 = 1;
+            goto block_13;
+        }
+    } else if (((arg0->pos_x + 0x180) & 0xFFFF) >= 0x290) {
+        var_s1 = 1;
+block_13:;
+    }
+    if (var_s1 != 0) {
+        arg0->step += 1;
+        temp_s0->timer = 0x78;
+        arg0->unk_1E0 = 0;
+        arg0->unk_157 = 0;
+        land_pos_set(arg0);
+        arg0->vel_x = -0xA0000;
+        arg0->acc_x = 0;
+        arg0->vel_y = 0x18000;
+        arg0->acc_y = -0x2000;
+        rate_x_dir(arg0);
+        pl_char_set(arg0, 2, 0x29);
+        cam_shake_set(2U);
+        ef_sp_wall_hit_set(arg0, -0x70, 0x48);
+        ef_bomb_set(arg0, -0x70, 0x50);
+    }
+    temp_s0->timer = (s8) temp_s0->timer - 1;
+    if ((s32) temp_s0->timer <= 0) {
+        temp_s0->timer = 0x78;
+        arg0->step = 8;
+        arg0->unk_1E0 = 0;
+        arg0->unk_157 = 0;
+        land_pos_set(arg0);
+        arg0->vel_x = 0xA0000;
+        arg0->acc_x = 0;
+        arg0->vel_y = 0x18000;
+        arg0->acc_y = -0x2000;
+        rate_x_dir(arg0);
+        pl_char_set(arg0, 2, 0x29);
+    }
+    pl_char_move(arg0);
+    if ((arg0->vel_y == 0) && (arg0->frm_03 == 1)) {
+        arg0->frm_03 = 0;
+    }
+}
 
 M2C_UNK catch_dm_calc(PLW *, M2C_UNK);
 void pl2e_sp78();
@@ -1310,7 +1382,65 @@ void pl2e_sp79(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2e", pl2e_sp7a);
+void pl2e_sp7a(PLW *arg0);
+void pl2e_sp7a(PLW *arg0) {
+    struct { u8 timer; u8 pad[3]; u16 flag; } *temp_s0;
+    s32 var_s1;
+
+    temp_s0 = (void *)((u8 *)arg0 + 0x3C0);
+    var_s1 = 0;
+    if (arg0->frm_03 == 0) {
+        pl_rate_add(arg0);
+        if (arg0->vel_y == 0) {
+            if (temp_s0->flag != 0) {
+                temp_s0->flag = 0U;
+                land_pos_set(arg0);
+                arg0->pos_y += 2;
+            } else {
+                temp_s0->flag = 1U;
+                land_pos_set(arg0);
+            }
+        }
+    }
+    if (land_pos_ck((s32) arg0) == 1) {
+        arg0->unk_157 = 0;
+        land_pos_set(arg0);
+        arg0->vel_y = 0;
+        arg0->acc_y = 0;
+        pl_char_set(arg0, 2, 0x28);
+        ef_smoke_attack_set(arg0, 8);
+        ef_smoke_dash_set(arg0, (u8) arg0->dir);
+    }
+    if (arg0->dir == 0) {
+        if (((arg0->pos_x + 0x180) & 0xFFFF) < 0x71) {
+            var_s1 = 1;
+            goto block_13;
+        }
+    } else if (((arg0->pos_x + 0x180) & 0xFFFF) >= 0x290) {
+        var_s1 = 1;
+block_13:;
+    }
+    if (var_s1 != 0) {
+        arg0->step += 1;
+        arg0->unk_157 = 0;
+        land_pos_set(arg0);
+        pl_char_set(arg0, 2, 0x2C);
+        cam_shake_set(2U);
+        ef_sp_wall_hit_set(arg0, -0x70, 0x48);
+        ef_bomb_set(arg0, -0x70, 0x50);
+    }
+    temp_s0->timer = (s8) temp_s0->timer - 1;
+    if ((s32) temp_s0->timer <= 0) {
+        arg0->step = 0xB;
+        arg0->unk_157 = 0;
+        land_pos_set(arg0);
+        pl_char_set(arg0, 2, 0x2C);
+    }
+    pl_char_move(arg0);
+    if ((arg0->vel_y == 0) && (arg0->frm_03 == 1)) {
+        arg0->frm_03 = 0;
+    }
+}
 
 void pl2e_sp7b();
 void pl2e_sp7b(PLW *wk) {
