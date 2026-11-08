@@ -48,9 +48,9 @@ Active files contain only unfinished work plus compact `completed_ids` for depen
 | Data | Frame data | tools/framedata.py, tools/framedata_diff.py, tools/test_framedata_diff.py, tools/charset_calls.py, tools/test_framedata.py, tools/test_charset_calls.py, tools/symbol_addrs.py, tools/test_symbol_addrs.py, docs/chardata.md | – | free |
 | Port | Render/draw | port/shims/host_{draw,render,tex,ss}.c | – | free |
 | Port | 3D | port/shims/host_{clay,motion}.c, port/tests/test_host_clay.c | – | free |
-| Port | Audio | port/shims/host_snd.c, port/tests/test_host_snd.c | Antigravity/P05-20261108 | claimed |
+| Port | Audio | port/shims/host_snd.c, port/tests/test_host_snd.c | claude-opus-5-5 2026-11-08 | claimed |
 | Port | Game slice / build | port/game/, port/tools/, port/Makefile | – | free |
-| Port | Static recomp | port/recomp/, tools/recomp_*.py, tools/find_files.py, tools/test_find_files.py | Antigravity/P05-20261108 | claimed |
+| Port | Static recomp | port/recomp/, tools/recomp_*.py, tools/find_files.py, tools/test_find_files.py | claude-opus-5-5 2026-11-08 | claimed |
 | Data | Asset tools | tools/{melt,tex,snd,clay,ss,em_dump,vudis,ee_interp,afs,pine,pcsx2dbg}.py, tools/test_assets.py, tools/pcsx2-debugserver/, docs/assets.md | – | free |
 
 Claim: set Owner `model/session + date`, Status `claimed`; commit alone: `git commit -m "CONTEXT: claim ..." -- CONTEXT.md`. Release on commit. Row taken → stop only work that needs that row; continue independent work. For Docs and Backlog, apply the short-claim rules below. index.lock → wait 15 s, retry, never delete. `src/` + `ninja` = Match row only. Read-only work needs no claim.
