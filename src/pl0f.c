@@ -1537,6 +1537,7 @@ void pl0f_sp0b4(PLW *wk) {
 
 #include "common.h"
 #include "plw.h"
+void pl0f_sp0c2(PLW *wk);
 void pl0f_sp0b5(PLW *wk) {
     pl_rate_add_y();
     if (land_pos_ck((PLW *)((s32) wk)) == 1) {
@@ -1586,7 +1587,44 @@ void pl0f_sp0c1(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0f", pl0f_sp0c2);
+void pl0f_sp0c2(PLW *wk) {
+    s32 temp_a1;
+    s8 temp_a0;
+
+    if (wk->unk_022 == 0) {
+        wk->pos_fx_x -= wk->vel_x;
+    } else {
+        wk->pos_fx_x += wk->vel_x;
+    }
+    wk->vel_x += wk->acc_x;
+    wk->dir = (s8) wk->opp_dir;
+    temp_a0 = wk->unk_022;
+    if (temp_a0 == 0) {
+        if ((u8) wk->unk_1DE[2] != 1) {
+            goto block_6;
+        }
+        goto block_9;
+    }
+block_6:
+    if ((temp_a0 == 1) && ((u8) wk->unk_1DE[2] == 2)) {
+block_9:
+        wk->unk_19B[1] = 1;
+        wk->step += 1;
+        wk->wait_timer = 0xA;
+        pl_land_sd(wk);
+        pl_char_set(wk, 0, 0);
+        return;
+    }
+    temp_a1 = wk->vel_x;
+    if (!(temp_a1 > (((u8) wk->unk_1F8[1] == 0) ? 0x30000 : 0x24000))) {
+        wk->step += 1;
+        wk->wait_timer = 0xA;
+        pl_land_sd(wk, temp_a1);
+        pl_char_set(wk, 0, 0);
+        return;
+    }
+    pl_char_move(wk);
+}
 
 void pl0f_sp0c3();
 void pl0f_sp0c3(PLW *wk) {
