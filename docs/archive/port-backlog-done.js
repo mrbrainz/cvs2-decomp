@@ -289,6 +289,22 @@
   "note": "2026-11-03: Hitck_move real in game_move_sub_serifu_real, slicetest 10,312/10,312."
  },
  {
+  "id": "P10",
+  "order": 18,
+  "phase": "Q5",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/READINESS.md s53c, s54p, s55p"
+  ],
+  "title": "ef_ikari type00/01 bodies",
+  "description": "Weak host bodies for type00_move 0x2C54D0 / type01_move 0x2C56F0 so port_work_step runs spawned effects.",
+  "done_when": "Bodies with addresses + slice checks; make -C port slicetest passes.",
+  "note": "2026-11-08: Weak host bodies verified in port/game/fx_holes.c (type00_move_002C54D0 0x2C54D0, type01_move_002C56F0 0x2C56F0, shared ikari_run). Addresses and lifetimes verified in slice_dm (10,312/10,312)."
+ },
+ {
   "id": "P44",
   "order": 29,
   "phase": "Q3",

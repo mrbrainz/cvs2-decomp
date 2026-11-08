@@ -245,21 +245,6 @@
     "done_when": "claytest case for a mixed scene matches a GS dump."
    },
    {
-    "id": "P10",
-    "order": 18,
-    "phase": "Q5",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/READINESS.md s53c, s54p, s55p"
-    ],
-    "title": "ef_ikari type00/01 bodies",
-    "description": "Weak host bodies for type00_move 0x2C54D0 / type01_move 0x2C56F0 so port_work_step runs spawned effects.",
-    "done_when": "Bodies with addresses + slice checks; make -C port slicetest passes."
-   },
-   {
     "id": "P13",
     "order": 19,
     "phase": "Q7",
@@ -594,6 +579,7 @@
    "P03",
    "P06",
    "P09",
+   "P10",
    "P25",
    "P29",
    "P30",
