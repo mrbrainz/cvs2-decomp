@@ -3020,5 +3020,26 @@
   "description": "Add three high-volume deterministic CPU transforms to tools/match_gate_fix.py and tools/automatch_variants.py to eliminate manual repetition across ~650 remaining game functions: (1) Vec3/Vec4 float aggregate copy synthesis: 368 remaining game functions have 3 or 4 consecutive `lwc1`/`swc1` instructions and 95 drafts are hard-blocked at the `s64` gate in match_gate_fix.py (`(second half of s64)` / `M2C_FIELD(..., s64 *, ...)`). Inspect the target .s file for consecutive `lwc1`/`swc1` clusters (12-byte vec3 or 16-byte vec4) and rewrite the corresponding s64 / broken float stores into anonymous 3-float or 4-float struct copies (`*(struct { f32 x, y, z; } *)&dst = *(struct { f32 x, y, z; } *)&src;`). (2) `uninit_v0` return-value capture: 173 remaining game drafts emit `callee(...); if (uninit_v0 == ...)` because m2c guessed void return. Rewrite `callee(args);` followed by `uninit_v0` read into `temp_v0 = callee(args);` (or inline condition) and update the draft's forward declaration to return `s32`. (3) Cross-TU typed extern harvesting: when a draft declares `extern u8 sym[];` or `extern s32 sym[];` for a global that already has a typed struct/array declaration in `src/*.c`, test a variant with the matched TU's declaration and field indexing. Run a CPU-only sweep over affected targets and batch-integrate all verified 0-diff matches.",
   "note": "2026-11-08: CPU tucmp sweep of 95 s64-gated, 173 uninit_v0 and 35 additional vector drafts plus two typed-table drafts: 82 distinct transformed drafts compiled, 68 improved or newly compiled, 0 matched; 62 better drafts retained. No zero-diff candidates to integrate; ninja, byte comparison and coverage check passed.",
   "done_when": "All three transforms are implemented with unit tests in tools/test_match_gate_fix.py and automatch tests; the 95 `s64`-gated targets and 173 `uninit_v0` targets are re-scored on CPU; all resulting 0-diff matches are batch-integrated with full byte-identical `ninja` and `coverage.py --check`."
+ },
+ {
+  "id": "R172",
+  "order": 143,
+  "phase": "P6",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/matching.py",
+   "tools/match_queue_integrate.py",
+   "tools/match_ladder_integrate.py",
+   "tools/test_match_queue_integrate.py",
+   "docs/parallel-matching.md",
+   "docs/matching-worker.md"
+  ],
+  "title": "Batch-first TU rescore and multi-target integration workflow (`match_queue_integrate.py` + `tucmp` pre-gate)",
+  "description": "Recent interactive matching sessions ran a full `ninja` build (~48 s) and separate commit for every 1-4 matched functions, spending most wall-clock time in link/check gates rather than matching. Streamline the CLI and worker/interactive workflow so multiple candidates across TUs are fast-gated in parallel via `tools/tucmp.py` (~0.3 s/fn) and accumulated in `matching.db` (`status='submitted'`, `result='MATCH'`) before running a single locked `integrate-batch` (`python3 tools/matching.py integrate-batch --all-submitted` or `python3 tools/match_queue_integrate.py integrate --ladder-all`). Add a `tools/match_queue_integrate.py stage <TU/FN> --draft <PATH>` (or `matching.py submit-batch`) subcommand that runs isolated `tucmp.py` verification + whole-TU compile check on a list of `(TU/FN, draft)` pairs in parallel without invoking `ninja`, records passing 0-diff drafts as `submitted` MATCHes in `matching.db`, and reports when the staged batch reaches the integration threshold (or integrates all at once on `--flush`). Update `docs/parallel-matching.md` to document the batch-staging workflow.",
+  "done_when": "Parallel `tucmp` staging subcommand added and tested in `tools/test_match_queue_integrate.py`; staging N drafts verifies them in seconds without running `ninja` until `--flush` / `integrate-batch` executes a single full-ELF build and coverage check; docs updated.",
+  "note": "2026-11-08: Added parallel isolated tucmp staging subcommand (`match_queue_integrate.py stage`) with flexible draft resolution (explicit, try/am, matching.db), recording 0-diff MATCHes in matching.db as submitted queue tasks, and optional thresholded batch flush integration (`--flush --min-batch M`). Unit tests added to test_match_queue_integrate.py and parallel-matching.md documented."
  }
 ];

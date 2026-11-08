@@ -354,26 +354,6 @@
     "title": "Whole-TU closure sweep for the 97 game TUs with <=3 INCLUDE_ASM remaining (static IPA + start-of-TU rodata/data)",
     "description": "62 of 318 game TUs are 100% matched, and another 97 game TUs have only 1 to 3 INCLUDE_ASM functions left (37 with 1 left, 33 with 2 left, 27 with 3 left; 184 functions total). Many of the 1-to-4-line near misses in these TUs (`pl0f_nml_p03`, `pl2d_nml_p03`, `pl2c_nml_p02`, `pl26_nml_p02`, `st00_0b_move`/`0c_move`, `gameover/name_entry_*`, `auto_load*`, `dialing/change_cm_disp`, `net_15BA10/mdl_blink_sub`) are caused by whole-TU context factors that single-function isolation misses: (1) MWCC Interprocedural Register Allocation (IPA) when a same-TU callee should be `static` (preserving caller-saved `$v0`/`$v1`/`$a0`-`$a3` across `jal`, as in `a0_work_calc` and `em_read0_sub`), (2) block-scope vs file-scope `extern` struct views (`lui $at` per access vs hoisted base register, as in `rs_sel_main`), and (3) start-of-TU `.rodata`/`.data` tables or float literals ready to migrate via `config/c_data.txt`. Build a diagnostic helper or survey script in `try/scratch/` that ranks the 97 TUs (starting with the 37 single-function TUs and `diff <= 4` near misses), checks same-TU callee linkage and caller signatures, and closes out as many complete TUs to 100% as possible using batch integration.",
     "done_when": "Survey of the <=3 INCLUDE_ASM TUs identifies same-TU `static` IPA candidates, block-scope externs and c_data migrations; at least 15-25 near-complete game TUs are closed to 100% (0 INCLUDE_ASM) and verified with byte-identical full builds and `coverage.py --check`."
-   },
-   {
-    "id": "R172",
-    "order": 143,
-    "phase": "P6",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/matching.py",
-     "tools/match_queue_integrate.py",
-     "tools/match_ladder_integrate.py",
-     "tools/test_match_queue_integrate.py",
-     "docs/parallel-matching.md",
-     "docs/matching-worker.md"
-    ],
-    "title": "Batch-first TU rescore and multi-target integration workflow (`match_queue_integrate.py` + `tucmp` pre-gate)",
-    "description": "Recent interactive matching sessions ran a full `ninja` build (~48 s) and separate commit for every 1-4 matched functions, spending most wall-clock time in link/check gates rather than matching. Streamline the CLI and worker/interactive workflow so multiple candidates across TUs are fast-gated in parallel via `tools/tucmp.py` (~0.3 s/fn) and accumulated in `matching.db` (`status='submitted'`, `result='MATCH'`) before running a single locked `integrate-batch` (`python3 tools/matching.py integrate-batch --all-submitted` or `python3 tools/match_queue_integrate.py integrate --ladder-all`). Add a `tools/match_queue_integrate.py stage <TU/FN> --draft <PATH>` (or `matching.py submit-batch`) subcommand that runs isolated `tucmp.py` verification + whole-TU compile check on a list of `(TU/FN, draft)` pairs in parallel without invoking `ninja`, records passing 0-diff drafts as `submitted` MATCHes in `matching.db`, and reports when the staged batch reaches the integration threshold (or integrates all at once on `--flush`). Update `docs/parallel-matching.md` to document the batch-staging workflow.",
-    "done_when": "Parallel `tucmp` staging subcommand added and tested in `tools/test_match_queue_integrate.py`; staging N drafts verifies them in seconds without running `ninja` until `--flush` / `integrate-batch` executes a single full-ELF build and coverage check; docs updated."
    }
   ],
   "completed_ids": [
@@ -456,6 +436,7 @@
    "R169",
    "R17",
    "R170",
+   "R172",
    "R18",
    "R19",
    "R20",
