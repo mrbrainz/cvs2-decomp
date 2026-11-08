@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void dm03_id0b_move(PLW *wk);
 void dm03_id12_move(PLW *wk);
 extern void (*dm03_id_jmp__168[])();
 void dm03_mv();
@@ -379,7 +380,23 @@ void dm03_id0b_init(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm03", dm03_id0b_move);
+void dm03_id0b_move(PLW *wk) {
+    s16 temp_a2;
+
+    if (M2C_FIELD(Sys, s16 *, 0xE) >= 0xAF) {
+        Push_work();
+        return;
+    }
+    temp_a2 = wk->timer;
+    if (temp_a2 > 0x13) {
+        wk->unk_088 = (s16) (u8) wk->step;
+        wk->unk_02C = model_work + 0x40;
+        return;
+    }
+    wk->unk_088 = (u8) wk->step + temp_a2;
+    wk->unk_02C = model_work + 0x40;
+    wk->timer += 1;
+}
 
 void dm03_id0c();
 void dm03_id0c(PLW *wk) {
