@@ -31,8 +31,12 @@ def unmatchable(target):
     """Reason a target can't be queued, or None. Missing files mean unknown, not excluded."""
     tu, fn = target.split('/')
     asm = ROOT / 'asm/nonmatchings' / (target + '.s')
-    if asm.is_file() and asm.read_text(errors='replace').startswith('/* Handwritten function */'):
-        return 'handwritten asm'
+    if asm.is_file():
+        text = asm.read_text(errors='replace')
+        if text.startswith('/* Handwritten function */') and re.search(
+                r'^\s*/\*[^\n]*?\*/\s*(?:syscall|ei|di|sync|break|mtc0|mfc0)\b[^\n]*'
+                r'/\* handwritten instruction \*/', text, re.M):
+            return 'handwritten asm'
     if tu in SDK_TUS or tu.startswith('adx') or SDK_FN.match(fn):
         return 'SDK/library code (stays asm, CONTEXT open decision)'
     src = ROOT / 'src' / (tu + '.c')
