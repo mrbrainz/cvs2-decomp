@@ -139,23 +139,6 @@
     "done_when": "Per-screen diff report; mismatches listed with the responsible shim."
    },
    {
-    "id": "P08",
-    "order": 12,
-    "phase": "Q4",
-    "size": "M",
-    "status": "Backlog",
-    "depends": [
-     "P02"
-    ],
-    "row": "Data / Asset tools (read-only for recomp)",
-    "read": [
-     "docs/HISTORY.md Data: PINE spike, Data: PCSX2 DebugServer"
-    ],
-    "title": "Recomp vs live RAM state diff",
-    "description": "Dump PLW/Sys from PCSX2 (pcsx2 MCP / tools/pine.py) and from the recomp at the same frame; diff.",
-    "done_when": "Diff tool + first report at a fight frame."
-   },
-   {
     "id": "P28",
     "order": 13,
     "phase": "Q8",
@@ -529,6 +512,7 @@
    "P02",
    "P03",
    "P06",
+   "P08",
    "P09",
    "P10",
    "P11",

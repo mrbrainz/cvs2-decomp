@@ -289,6 +289,24 @@
   "note": "2026-11-03: Hitck_move real in game_move_sub_serifu_real, slicetest 10,312/10,312."
  },
  {
+  "id": "P08",
+  "order": 12,
+  "phase": "Q4",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P02"
+  ],
+  "row": "Data / Asset tools (read-only for recomp)",
+  "read": [
+   "docs/HISTORY.md Data: PINE spike, Data: PCSX2 DebugServer"
+  ],
+  "title": "Recomp vs live RAM state diff",
+  "description": "Dump PLW/Sys from PCSX2 (pcsx2 MCP / tools/pine.py) and from the recomp at the same frame; diff.",
+  "done_when": "Diff tool + first report at a fight frame.",
+  "note": "2026-11-08: Implemented tools/state_diff.py supporting both live PINE / savestate (.p2s) inputs and raw recomp RAM dumps, mapping differences to structural fields via include/fields/PLW.txt. Generated first fight frame report comparing recomp RAM (ram2400.bin) vs PCSX2 save state (ice-stage.p2s): PLW1 has 53/1488 (3.6%) differing bytes primarily in frame pointers and animation timers; Sys has 12/516 differing bytes primarily in frame elapsed counters. Unit tests in tools/test_state_diff.py pass."
+ },
+ {
   "id": "P26",
   "order": 15,
   "phase": "Q8",
