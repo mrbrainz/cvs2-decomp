@@ -160,13 +160,96 @@ INCLUDE_ASM("asm/nonmatchings/pl_2960A0", catch_hosei0);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", catch_hosei1);
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", super3_ck);
+s32 super3_ck(PLW *arg0);
+s32 super3_ck(PLW *arg0) {
+    s8 temp_v0;
+    temp_v0 = arg0->unk_1E9;
+    switch (temp_v0) {
+    case -1:
+        break;
+    case 0:
+        if (arg0->unk_1E2 == 0xA8) {
+            return 1;
+        }
+        break;
+    case 1:
+        return 0;
+    case 2:
+        if (arg0->unk_1E2 == 0xC0) {
+            return 1;
+        }
+        break;
+    case 3:
+        if ((arg0->unk_144 <= M2C_FIELD(arg0, s16 *, 0x246)) && (arg0->unk_208 != 0)) {
+            return 1;
+        }
+        break;
+    case 4:
+        if ((arg0->unk_1E2 >= 0x48) && (arg0->unk_208 != 0)) {
+            return 1;
+        }
+        break;
+    case 5:
+        if (arg0->unk_208 != 0) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 void em_super3_ck(PLW *wk) {
     super3_ck(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", super_ck);
+s32 super_ck(PLW *arg0);
+s32 super_ck(PLW *arg0) {
+    s8 temp_v0;
+
+    temp_v0 = arg0->unk_1E9;
+    switch (temp_v0) {
+    case -1:
+        break;
+    case 0:
+        if (arg0->unk_1E2 >= 0x38) {
+            return 1;
+        }
+        break;
+    case 1:
+        if (arg0->unk_1E2 >= 0x48) {
+            return 1;
+        }
+        if (arg0->unk_15A > 1) {
+            return 1;
+        }
+        break;
+    case 2:
+        if (arg0->unk_1E2 == 0xC0) {
+            return 1;
+        }
+        break;
+    case 3:
+        if (arg0->unk_144 > M2C_FIELD(arg0, s16 *, 0x246)) {
+            if (arg0->unk_208 != 0) {
+                goto block_13;
+            }
+            break;
+        }
+block_13:
+        return 1;
+    case 4:
+        if (arg0->unk_1E2 >= 0x48) {
+            return 1;
+        }
+        break;
+    case 5:
+        if (arg0->unk_208 != 0) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 s32 gc_ck(void *arg0);
 s32 gc_ck(void *arg0) {
