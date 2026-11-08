@@ -2978,5 +2978,26 @@
   "note": "2026-11-04: core/src/errlog.rs appends {time,source,status,message} to try/matching/dashboard-errors.jsonl (dedupes identical repeats, trims at 512 KB); POST refusals >=400, ladder/qwen run failures and integration refusals are logged; GET /api/pipeline/errors; page Messages details panel (loadMessages in poll). core/tests/control.rs +3. Native app only: the Python server has no such route (page ignores the 404; TD-101 removes the server).",
   "category": "Dashboard",
   "origin": "User: free pass click showed nothing; wants error messages visible and logged"
+ },
+ {
+  "id": "R169",
+  "order": 140,
+  "phase": "P6",
+  "size": "S",
+  "status": "Done",
+  "note": "2026-11-08: reopened and drafted all 22; pl21_spb_f2 plus super3_ck, super_ck, gc_ck, em_super_ck and gc_calc integrated; full ELF and coverage verified. Remaining drafts include compile failures and nonzero diffs.",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/matching.py",
+   "tools/test_matching.py",
+   "tools/automatch.py",
+   "src/pl21.c",
+   "src/pl_2960A0.c",
+   "docs/parallel-matching.md"
+  ],
+  "title": "Unblock 22 false-positive handwritten ASM game functions (MWCC addi jump-table index checks)",
+  "description": "tools/matching.py unmatchable() currently marks any .s file starting with `/* Handwritten function */` as excluded. In game code (excluding rfu000 and setresult/vblank_e_handler), 22 functions across 11 TUs (body/training_check, cs_2DACE0/tr_item_ck, dcon/network_connect, dm/super_calc, dm/super_add, dm/dm_die_ck, ef_2C19E0/ef_hit_move03, ef_2C4190/ef_zanzo_set, pl17/pl17_sp61, pl21/pl21_spb_f2, pl_1B4C80/point2id, pl_266FC0/pl_atck_sub, pl_266FC0/pl_type_set, pl_2960A0/{super3_ck,super_ck,gc_ck,em_super_ck,combo_last_ck,combo_calc,gc_calc}, pl_2BD270/pl_gauge_max_sd, sign/sign_control) are ordinary MWCC C functions that spimdisasm flagged only because MWCC emitted `addi $reg, $reg, imm` for jump-table bounds checks. Refine unmatchable() so `/* Handwritten function */` is only excluded when a `/* handwritten instruction */` line uses an actual non-C instruction (`syscall`, `ei`, `di`, `sync`, `break`, COP0 `mtc0`/`mfc0`), not `addi`. Reopen the 22 excluded rows in matching.db, generate m2c + jump-table drafts (`jtables()`), and match the accessible jump-table helpers (starting with pl21/pl21_spb_f2 to bring src/pl21.c to 100%, and the pl_2960A0/*_ck family).",
+  "done_when": "unmatchable() allows MWCC `addi` functions while still excluding `syscall`/`ei` stubs; unit tests in tools/test_matching.py cover both; the 22 targets are reopened in matching.db with scored drafts; pl21/pl21_spb_f2 and matched *_ck helpers are integrated with a byte-identical full build and coverage check."
  }
 ];
