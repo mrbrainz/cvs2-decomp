@@ -639,7 +639,14 @@ void pl_all_stop(void *a0) {
     CpSnd_pl_vo_Req(a0, (void *)0x36);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_hit_tbl_sd);
+extern void (*hit_sd_tbl__730[])();
+void pl_hit_tbl_sd(PLW *wk, s8 no);
+void pl_hit_tbl_sd(PLW *wk, s8 no) {
+    s32 temp_a1 = no;
+    if (temp_a1 != -1) {
+        hit_sd_tbl__730[temp_a1](wk, temp_a1);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2BD270", pl_chr_tbl_sd);
 
