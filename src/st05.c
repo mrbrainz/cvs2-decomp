@@ -55,7 +55,36 @@ void st05_02_move(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_03_move);
+void st05_03_pull_sub(s32 arg0);
+void st05_03_move(PLW *wk);
+void st05_03_move(PLW *wk) {
+    s8 step = wk->unk_004;
+    PLW *owner = wk->owner;
+    switch (step) {
+    case 0:
+        if (owner->unk_004 >= 4) {
+            wk->unk_004 = step + 1;
+            wk->unk_002 = 1;
+            wk->timer = 0xF0;
+            wk->unk_048 = (M2C_FIELD(wk, f32 *, 0x54) - wk->unk_030) / (f32)wk->timer;
+            wk->unk_050 = (M2C_FIELD(wk, f32 *, 0x5C) - wk->unk_038) / (f32)wk->timer;
+        }
+        break;
+    case 1:
+        wk->timer--;
+        if (wk->timer < 0) {
+            wk->unk_004++;
+            st05_03_pull_sub((s32)wk);
+        } else {
+            f32 v = wk->unk_030;
+            wk->unk_030 = v + wk->unk_048;
+            v = wk->unk_038;
+            wk->unk_038 = v + wk->unk_050;
+        }
+    case 2:
+        break;
+    }
+}
 
 s32 color_sub(f32 a, f32 b, void *arg0, s16 frames);
 void st05_04_move(PLW *wk);
@@ -602,7 +631,6 @@ INCLUDE_ASM("asm/nonmatchings/st05", st05_05_pull_sub2);
 
 struct stage_copy3 { f32 x,y,z; };
 extern u8 st05_03_pull_pos[];
-void st05_03_pull_sub(s32 arg0);
 void st05_03_pull_sub(s32 arg0) {
     s32 var_s0;
     u8 *var_s1;
