@@ -122,13 +122,26 @@ void staff_model_set(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/staff", staff_model_set2);
+void staff_model_sub(s8 arg0, s8 arg1, s8 arg2, s16 arg3);
+void staff_model_set2(void);
+void staff_model_set2(void) {
+    u32 i;
+    if (Sys->unk_03B[0xCE] >= 3) {
+        staff_model_sub4(2, 1, 0, 0);
+        i = 0;
+        goto check;
+    loop:
+        staff_model_sub(4, (s8)i, 0, 0);
+        i++;
+    check:
+        if (i < 12) goto loop;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/staff", thunder_set0);
 
 INCLUDE_ASM("asm/nonmatchings/staff", thunder_set1);
 
-void staff_model_sub(s8 arg0, s8 arg1, s8 arg2, s16 arg3);
 void staff_model_sub(s8 arg0, s8 arg1, s8 arg2, s16 arg3) {
     void *temp_v0;
 
