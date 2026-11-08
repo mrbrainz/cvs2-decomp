@@ -1,3 +1,19 @@
+diff --git a/ps2xRuntime/include/runtime/gs/gs_cpu_backend.h b/ps2xRuntime/include/runtime/gs/gs_cpu_backend.h
+index 2421f9e..5a11665 100644
+--- a/ps2xRuntime/include/runtime/gs/gs_cpu_backend.h
++++ b/ps2xRuntime/include/runtime/gs/gs_cpu_backend.h
+@@ -16,6 +16,11 @@ public:
+     void Reset() override;
+ 
+     void Submit(const GSPrimitiveBatch &batch) override;
++    // P48 banded raster: callers hold DrawMutex() and run SubmitUnlocked on several threads,
++    // each after SetThreadBand(count, index) on that thread.
++    void SubmitUnlocked(const GSPrimitiveBatch &batch);
++    static void SetThreadBand(unsigned count, unsigned index);
++    std::mutex &DrawMutex() { return m_mutex; }
+     void LoadClut(const GSTex0Reg &tex0, const GSTexClutReg &texclut) override;
+     void BeginTransfer(const GSTransferCommand &command) override;
+     void UploadImage(const uint8_t *data, uint32_t sizeBytes) override;
 diff --git a/ps2xRuntime/include/runtime/gs/gs_frontend.h b/ps2xRuntime/include/runtime/gs/gs_frontend.h
 index 4c3f641..4a2f272 100644
 --- a/ps2xRuntime/include/runtime/gs/gs_frontend.h
@@ -34,10 +50,10 @@ index 1cb1540..eb0ce2a 100644
      private:
 diff --git a/ps2xRuntime/include/runtime/gs/gs_threaded_backend.h b/ps2xRuntime/include/runtime/gs/gs_threaded_backend.h
 new file mode 100644
-index 0000000..be43ebc
+index 0000000..90a2ab9
 --- /dev/null
 +++ b/ps2xRuntime/include/runtime/gs/gs_threaded_backend.h
-@@ -0,0 +1,207 @@
+@@ -0,0 +1,369 @@
 +#pragma once
 +
 +// P48: runs a GSRasterBackend on its own worker thread. Commands that only change GS memory
@@ -47,8 +63,10 @@ index 0000000..be43ebc
 +// PS2_GS_SYNC=1 in the environment disables the worker (direct calls, for A/B checks).
 +
 +#include "runtime/gs/gs_backend.h"
++#include "runtime/gs/gs_cpu_backend.h"
 +
 +#include <cfenv>
++#include <algorithm>
 +#include <condition_variable>
 +#include <functional>
 +#include <cstdlib>
@@ -67,7 +85,16 @@ index 0000000..be43ebc
 +        const char *env = std::getenv("PS2_GS_SYNC");
 +        m_threaded = !(env && env[0] == '1');
 +        if (m_threaded)
++        {
++            m_cpu = dynamic_cast<GSCpuBackend *>(m_inner.get());
++            const char *bands = std::getenv("PS2_GS_BANDS");
++            unsigned hw = std::thread::hardware_concurrency();
++            unsigned n = bands ? static_cast<unsigned>(std::atoi(bands)) : std::min(4u, hw > 3u ? hw - 2u : 1u);
++            m_bands = m_cpu ? std::max(1u, std::min(n, 16u)) : 1u;
++            for (unsigned i = 1; i < m_bands; ++i)
++                m_helpers.emplace_back([this, i] { helperLoop(i); });
 +            m_worker = std::thread([this] { workerLoop(); });
++        }
 +    }
 +
 +    ~GSThreadedBackend() override
@@ -80,6 +107,14 @@ index 0000000..be43ebc
 +            }
 +            m_wake.notify_one();
 +            m_worker.join();
++            {
++                std::lock_guard<std::mutex> lock(m_runMutex);
++                m_runStop = true;
++                ++m_runGeneration;
++            }
++            m_runStart.notify_all();
++            for (auto &t : m_helpers)
++                t.join();
 +        }
 +    }
 +
@@ -221,8 +256,21 @@ index 0000000..be43ebc
 +                work.swap(m_pending);
 +                m_busy = true;
 +            }
-+            for (auto &c : work)
++            size_t i = 0;
++            while (i < work.size())
 +            {
++                if (m_bands > 1u && work[i].kind == Kind::Submit)
++                {
++                    const size_t end = collectRun(work, i);
++                    if (end - i >= 2u)
++                    {
++                        runBanded(&work[i], end - i);
++                        round = std::fegetround();
++                        i = end;
++                        continue;
++                    }
++                }
++                Command &c = work[i++];
 +                if (c.round != round)
 +                {
 +                    std::fesetround(c.round);
@@ -233,6 +281,136 @@ index 0000000..be43ebc
 +            work.clear();
 +        }
 +    }
++
++
++    // ---- P48 banded rasterisation -------------------------------------------------------
++    struct Range { uint32_t lo, hi; };
++    static bool overlaps(const std::vector<Range> &v, Range r)
++    {
++        for (const Range &x : v)
++            if (r.lo < x.hi && x.lo < r.hi)
++                return true;
++        return false;
++    }
++    static void pageDims(uint8_t psm, uint32_t &w, uint32_t &h)
++    {
++        switch (psm & 0x3Fu)
++        {
++        case 0x02: case 0x0A: case 0x32: case 0x3A: w = 64; h = 64; break;    // 16-bit
++        case 0x13: w = 128; h = 64; break;                                      // PSMT8
++        case 0x14: w = 128; h = 128; break;                                     // PSMT4
++        default: w = 64; h = 32; break;                                          // 32/24-bit, T8H, T4HL/HH
++        }
++    }
++    // Block ranges (256 bytes) a buffer of the given geometry can touch, padded by one page.
++    static Range area(uint32_t baseBlock, uint32_t widthPx, uint32_t heightPx, uint8_t psm)
++    {
++        uint32_t pw = 64, ph = 32;
++        pageDims(psm, pw, ph);
++        const uint32_t pagesX = (std::max(widthPx, 1u) + pw - 1u) / pw;
++        const uint32_t pagesY = (std::max(heightPx, 1u) + ph - 1u) / ph;
++        return Range{baseBlock, baseBlock + (pagesX * pagesY + 1u) * 32u};
++    }
++    static void drawRanges(const GSPrimitiveBatch &b, Range &frame, Range &z, bool &hasZ, Range &tex, bool &hasTex)
++    {
++        const auto &ctx = b.state.context;
++        const uint32_t height = static_cast<uint32_t>(ctx.scissor.y1) + 1u;
++        frame = area(ctx.frame.fbp * 32u, std::max<uint32_t>(ctx.frame.fbw, 1u) * 64u, height, ctx.frame.psm);
++        hasZ = !ctx.zbuf.zmask || ((ctx.test >> 16) & 1u);
++        z = area(ctx.zbuf.zbp * 32u, std::max<uint32_t>(ctx.frame.fbw, 1u) * 64u, height, ctx.zbuf.psm);
++        hasTex = b.state.prim.tme;
++        const uint32_t tw = std::max<uint32_t>(std::max<uint32_t>(ctx.tex0.tbw, 1u) * 64u, 1u << std::min<uint32_t>(ctx.tex0.tw, 10u));
++        tex = area(ctx.tex0.tbp0, tw, 1u << std::min<uint32_t>(ctx.tex0.th, 10u), ctx.tex0.psm);
++    }
++    // Longest run of Submit commands starting at i in which no draw reads VRAM that an earlier
++    // draw of the run writes, and no draw writes VRAM that an earlier draw of the run reads.
++    size_t collectRun(std::vector<Command> &work, size_t i) const
++    {
++        std::vector<Range> writes, reads;
++        size_t j = i;
++        for (; j < work.size() && work[j].kind == Kind::Submit; ++j)
++        {
++            Range f{}, z{}, t{};
++            bool hasZ = false, hasT = false;
++            drawRanges(work[j].batch, f, z, hasZ, t, hasT);
++            if (hasT && overlaps(writes, t))
++                break;
++            if (overlaps(reads, f) || (hasZ && overlaps(reads, z)))
++                break;
++            writes.push_back(f);
++            if (hasZ)
++                writes.push_back(z);
++            if (hasT)
++                reads.push_back(t);
++        }
++        return j;
++    }
++    void runSlice(const Command *cmds, size_t n, unsigned index)
++    {
++        GSCpuBackend::SetThreadBand(m_bands, index);
++        int round = std::fegetround();
++        for (size_t k = 0; k < n; ++k)
++        {
++            if (cmds[k].round != round)
++            {
++                std::fesetround(cmds[k].round);
++                round = cmds[k].round;
++            }
++            m_cpu->SubmitUnlocked(cmds[k].batch);
++        }
++        GSCpuBackend::SetThreadBand(1u, 0u);
++    }
++    void runBanded(const Command *cmds, size_t n)
++    {
++        std::lock_guard<std::mutex> draw(m_cpu->DrawMutex());
++        {
++            std::lock_guard<std::mutex> lock(m_runMutex);
++            m_runCmds = cmds;
++            m_runCount = n;
++            m_runDone = 0u;
++            ++m_runGeneration;
++        }
++        m_runStart.notify_all();
++        runSlice(cmds, n, 0u);
++        std::unique_lock<std::mutex> lock(m_runMutex);
++        m_runFinished.wait(lock, [this] { return m_runDone == m_bands - 1u; });
++    }
++    void helperLoop(unsigned index)
++    {
++        uint64_t seen = 0;
++        for (;;)
++        {
++            const Command *cmds = nullptr;
++            size_t n = 0;
++            {
++                std::unique_lock<std::mutex> lock(m_runMutex);
++                m_runStart.wait(lock, [&] { return m_runGeneration != seen; });
++                seen = m_runGeneration;
++                if (m_runStop)
++                    return;
++                cmds = m_runCmds;
++                n = m_runCount;
++            }
++            runSlice(cmds, n, index);
++            {
++                std::lock_guard<std::mutex> lock(m_runMutex);
++                ++m_runDone;
++            }
++            m_runFinished.notify_one();
++        }
++    }
++
++    GSCpuBackend *m_cpu = nullptr;
++    unsigned m_bands = 1u;
++    std::vector<std::thread> m_helpers;
++    std::mutex m_runMutex;
++    std::condition_variable m_runStart;
++    std::condition_variable m_runFinished;
++    const Command *m_runCmds = nullptr;
++    size_t m_runCount = 0;
++    unsigned m_runDone = 0;
++    uint64_t m_runGeneration = 0;
++    bool m_runStop = false;
 +
 +    std::unique_ptr<GSRasterBackend> m_inner;
 +    bool m_threaded = true;
@@ -245,6 +423,94 @@ index 0000000..be43ebc
 +    uint32_t m_presentsInFlight = 0;
 +    bool m_stop = false;
 +};
+diff --git a/ps2xRuntime/src/lib/gs/gs_cpu_backend.cpp b/ps2xRuntime/src/lib/gs/gs_cpu_backend.cpp
+index f0ad507..c862a8c 100644
+--- a/ps2xRuntime/src/lib/gs/gs_cpu_backend.cpp
++++ b/ps2xRuntime/src/lib/gs/gs_cpu_backend.cpp
+@@ -513,6 +513,32 @@ GSCpuBackend::GSCpuBackend()
+     Reset();
+ }
+ 
++namespace
++{
++    // P48: banded rasterisation. A band thread draws only rows whose 8-row group satisfies
++    // (group % count) == index; every pixel is computed from its own coordinates, so the result
++    // is identical to drawing the whole primitive on one thread.
++    thread_local unsigned t_bandCount = 1u;
++    thread_local unsigned t_bandIndex = 0u;
++    inline bool inBand(int y)
++    {
++        return t_bandCount == 1u || ((static_cast<unsigned>(y + 0x10000) >> 3) % t_bandCount) == t_bandIndex;
++    }
++}
++
++void GSCpuBackend::SetThreadBand(unsigned count, unsigned index)
++{
++    t_bandCount = count ? count : 1u;
++    t_bandIndex = index;
++}
++
++void GSCpuBackend::SubmitUnlocked(const GSPrimitiveBatch &batch)
++{
++    if (!m_vram || batch.vertexCount == 0u)
++        return;
++    DrawPrimitive(batch);
++}
++
+ void GSCpuBackend::Initialize(uint8_t *vram, uint32_t vramSize)
+ {
+     if (vram && vramSize < GSMem::MEMORY_SIZE)
+@@ -838,7 +864,8 @@ void GSCpuBackend::DrawPrimitive(const GSPrimitiveBatch &batch)
+         const auto &ctx = state.context;
+         int px = static_cast<int>(v.x) - (ctx.xyoffset.ofx >> 4);
+         int py = static_cast<int>(v.y) - (ctx.xyoffset.ofy >> 4);
+-        WritePixel(state, px, py, static_cast<u32>(v.z), v.r, v.g, v.b, v.a, v.fog);
++        if (inBand(py))
++            WritePixel(state, px, py, static_cast<u32>(v.z), v.r, v.g, v.b, v.a, v.fog);
+         break;
+     }
+     default:
+@@ -1236,6 +1263,8 @@ void GSCpuBackend::DrawSprite(const GSPrimitiveBatch &batch)
+ 
+         for (int y = drawY0; y <= drawY1; ++y)
+         {
++            if (!inBand(y))
++                continue;
+             float ty = (static_cast<float>(y - unclippedY0) + 0.5f) / spriteH;
+             float texVf = v0f + (v1f - v0f) * ty;
+ 
+@@ -1270,8 +1299,12 @@ void GSCpuBackend::DrawSprite(const GSPrimitiveBatch &batch)
+     else
+     {
+         for (int y = drawY0; y <= drawY1; ++y)
++        {
++            if (!inBand(y))
++                continue;
+             for (int x = drawX0; x <= drawX1; ++x)
+                 WritePixel(state, x, y, z1, r, g, b, a, v1.fog);
++        }
+     }
+ }
+ 
+@@ -1313,6 +1346,8 @@ void GSCpuBackend::DrawTriangle(const GSPrimitiveBatch &batch)
+ 
+     for (int y = minY; y <= maxY; ++y)
+     {
++        if (!inBand(y))
++            continue;
+         float py = static_cast<float>(y) + 0.5f;
+         for (int x = minX; x <= maxX; ++x)
+         {
+@@ -1440,7 +1475,8 @@ void GSCpuBackend::DrawLine(const GSPrimitiveBatch &batch)
+ 
+         double z = (v0.z + (v1.z - v0.z) * t);
+         const uint8_t fog = clampU8(static_cast<int>(v0.fog + (v1.fog - v0.fog) * t));
+-        WritePixel(state, x0, y0, static_cast<u32>(z), r, g, b, a, fog);
++        if (inBand(y0))
++            WritePixel(state, x0, y0, static_cast<u32>(z), r, g, b, a, fog);
+ 
+         if (x0 == x1 && y0 == y1)
+             break;
 diff --git a/ps2xRuntime/src/lib/gs/gs_frontend.cpp b/ps2xRuntime/src/lib/gs/gs_frontend.cpp
 index 9281d5f..62ac72d 100644
 --- a/ps2xRuntime/src/lib/gs/gs_frontend.cpp
