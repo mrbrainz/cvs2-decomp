@@ -23,13 +23,16 @@ else
   echo "m2c: m2c-call-clobbers.patch neither applies nor is applied; check tools/m2c" >&2; exit 1
 fi
 fetch decomp-permuter "$PERM_URL" "$PERM_SHA"
-# PS2Recomp (port runtime, built by hand under compilers/ps2recomp): frame buffer 1 must not sit on the Z buffer (P33).
+# PS2Recomp (port runtime, built by hand under compilers/ps2recomp): frame buffer 1 must not sit on the Z buffer (P33);
+# a VIF1 DIRECT payload continues an open PATH2 IMAGE only after its VIFcode is parsed (P47).
 if [ -d compilers/ps2recomp/.git ]; then
-  if git -C compilers/ps2recomp apply --check ../../ps2recomp-dbuff-fb1.patch 2>/dev/null; then
-    git -C compilers/ps2recomp apply ../../ps2recomp-dbuff-fb1.patch && echo "ps2recomp: applied ps2recomp-dbuff-fb1.patch (rebuild ps2_runtime)"
-  elif git -C compilers/ps2recomp apply --check -R ../../ps2recomp-dbuff-fb1.patch 2>/dev/null; then
-    echo "ps2recomp: ps2recomp-dbuff-fb1.patch already applied"
-  else
-    echo "ps2recomp: ps2recomp-dbuff-fb1.patch neither applies nor is applied" >&2; exit 1
-  fi
+  for patch in ps2recomp-dbuff-fb1.patch ps2recomp-vif-direct-image.patch; do
+    if git -C compilers/ps2recomp apply --check "../../$patch" 2>/dev/null; then
+      git -C compilers/ps2recomp apply "../../$patch" && echo "ps2recomp: applied $patch (rebuild ps2_runtime)"
+    elif git -C compilers/ps2recomp apply --check -R "../../$patch" 2>/dev/null; then
+      echo "ps2recomp: $patch already applied"
+    else
+      echo "ps2recomp: $patch neither applies nor is applied" >&2; exit 1
+    fi
+  done
 fi
