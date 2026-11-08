@@ -57,7 +57,22 @@ void st06_01_move(u8 *work) {
     *(f32 *)(work + 0x80) = stg_tblmove_calc(st06_s001_ang, 0xA80, *(s16 *)(work + 0x1C), 0x40);
 }
 
-INCLUDE_ASM("asm/nonmatchings/st06", st06_02_move);
+void st06_02_move(PLW *wk);
+void st06_02_move(PLW *wk) {
+    if (wk->timer2 != 0) {
+        wk->timer2--;
+        wk->unk_088 = wk->unk_023 + ((wk->timer2 / 8) & 1);
+        wk->unk_02C = model_work;
+    } else {
+        s16 time = ++wk->timer;
+        if (time >= 0x12C) {
+            wk->timer = 0;
+            wk->timer2 = 0x20;
+        }
+        wk->unk_088 = wk->unk_023;
+        wk->unk_02C = model_work;
+    }
+}
 
 struct stage_vec3 { f32 x,y,z; };
 extern u8 st06_s007_pos[];
