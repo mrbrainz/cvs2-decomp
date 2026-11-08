@@ -15,6 +15,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-08 (Match: stage fade dispatchers; Codex): matched st07_05_move (cf6111d6), st07_02_move (8c8855dc), and st07_0f_move (39e79881), using typed work fields and the existing scroll-work union. Game INCLUDE_ASM 2,134 -> 2,131; isolated TU comparisons, three full byte-identical builds and coverage checks passed; queue entries finished. Uncommitted: concurrent port/game/fx_holes.c. Running: no jobs launched remain; other sessions may be active. Released: Docs.
+
 - 2026-11-08 (Match: stage object movement; Codex): matched st05_11_move (cb6b2996), st05_12_move (3081cd0e), st05_03_move (093b1f0d), and st05_09_move (aab9bdc4), using typed work fields, float temporaries and table-return patterns. Game INCLUDE_ASM 2,138 -> 2,134; isolated TU comparisons, four full byte-identical builds and coverage checks passed; queue entries finished. Uncommitted: concurrent port/game/fx_holes.c, port/recomp/probe.cpp, port/tests/slice_dm.c. Running: no jobs launched remain; other sessions may be active. Released: Docs.
 
 - 2026-11-08 (Match: staff model loop; Codex): matched staff_model_set2 (dcf65457) with a 32-bit counter and explicit loop entry. Game INCLUDE_ASM 2,139 -> 2,138; isolated TU comparison, full byte-identical build and coverage check passed; queue entry finished. thunder_set0/1 and work_pos_calc drafts remain 20/24/18 TU diff lines away in try/scratch/staff_20261108. Uncommitted: none observed. Running: no jobs launched remain; other sessions may be active. Released: Docs.
