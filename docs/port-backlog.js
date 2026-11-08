@@ -195,24 +195,6 @@
     "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
    },
    {
-    "id": "P26",
-    "order": 15,
-    "phase": "Q8",
-    "size": "L",
-    "status": "Backlog",
-    "depends": [
-     "P23"
-    ],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/READINESS.md 7.4/7.5 (HLE overrides)"
-    ],
-    "title": "Plugin API, VFS overlay and render plugins (upscale, texture replace)",
-    "description": "Versioned C ABI plus plugin.toml manifest (name, API version, order, config, hooks). Hooks: frame begin/end, render target scale, tex_upload(hash)->replacement, file_open (VFS overlay ahead of the disc image), function override registration through the HLE override table, input. Manifest-only plugins (texture packs, data patches) are the default; native dylib/so/dll plugins optional (macOS codesign/library-validation). Resolution scale ships as the first built-in plugin. PSP tier supports data overlays only, no native plugins. Mods are distributed as deltas applied locally to the user's own disc; nothing disc-derived is committed.",
-    "done_when": "Built-in 2x/4x scale plugin and a texture-replacement manifest plugin load on all desktop OSes; VFS overlay replaces a file; override hook demonstrated on one function.",
-    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
-   },
-   {
     "id": "P11",
     "order": 16,
     "phase": "Q6",
@@ -581,6 +563,7 @@
    "P09",
    "P10",
    "P25",
+   "P26",
    "P29",
    "P30",
    "P31",
