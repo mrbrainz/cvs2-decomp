@@ -351,6 +351,7 @@ int main(int argc, char **argv) {
         }
         cvs2_register_closure(rt);
         cvs2::recomp::install(rt);
+        { int n = cvs2::recomp::install_sound(rt, argc > 2 ? argv[2] : nullptr); std::fprintf(stderr, "[probe] sound HLE: %d sd*N bindings (P05)\n", n); }
         rt.gs().setRasterBackend(std::make_unique<cvs2::recomp::GsWorkerBackend>(std::make_unique<cvs2::recomp::GsRasterBackend>()));  // P51: own banded raster on a GS thread
         R5900Context c{};
         uint32_t sp=0x1fff000, gp=0x3f7c70;

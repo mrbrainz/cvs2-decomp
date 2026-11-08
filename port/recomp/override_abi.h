@@ -15,6 +15,8 @@ void result(R5900Context &ctx, uint32_t value);
 uint32_t callback(uint8_t *ram, R5900Context &ctx, PS2Runtime &runtime,
               uint32_t address, const uint32_t *args, unsigned count);
 void install(PS2Runtime &runtime);
+// P05 sound_hle.cpp: sd*N driver entry points -> host_snd; CVS2_SOUND=0 disables. Returns bindings installed.
+int install_sound(PS2Runtime &runtime, const char *disc_root);
 // flFlip 0x1358F0 entries since install (s80r probe frame counter).
 uint64_t flip_count();
 // Called on each flFlip entry with the new count, before the guest body (s80r2).
