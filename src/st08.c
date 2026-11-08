@@ -167,7 +167,21 @@ void st08_06_move(PLW *wk) {
     wk->unk_02C = model_work;
 }
 
-INCLUDE_ASM("asm/nonmatchings/st08", st08_07_move);
+void st08_07_move(PLW *wk);
+void st08_07_move(PLW *wk) {
+    s16 time = ++wk->timer;
+    s32 frame;
+    if (time >= wk->unk_022 * 4) {
+        wk->timer = 0;
+    }
+    frame = wk->timer / 2;
+    if (frame & 1) {
+        wk->unk_002 = 0;
+    } else {
+        wk->unk_088 = wk->unk_023 + frame / 2;
+        wk->unk_02C = model_work;
+    }
+}
 
 s64 stg_mdlmove_calc(M2C_UNK *, M2C_UNK, s16, M2C_UNK);
 extern u8 st08_s060_chr[];
