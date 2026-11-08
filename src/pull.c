@@ -327,7 +327,26 @@ block_4:
     *temp_a0_2 = arg1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pull", Pull_hitck_prev);
+void Pull_hitck_prev(void *arg0, void *arg1, s32 arg2);
+void Pull_hitck_prev(void *arg0, void *arg1, s32 arg2) {
+    typedef struct LocalNode { u8 pad[8]; struct LocalNode *next, *prev; } LocalNode;
+    LocalNode *a = (LocalNode *)arg0;
+    LocalNode *b = (LocalNode *)arg1;
+    LocalNode *temp_v1;
+
+    temp_v1 = a->next;
+    if (temp_v1 == 0) {
+        b->next = 0;
+        b->prev = a;
+        a->next = b;
+        *(void **)((u8 *)&Hitck_chain_top + ((u8)arg2) * 4) = b;
+        return;
+    }
+    b->next = temp_v1;
+    b->prev = a;
+    a->next->prev = b;
+    a->next = b;
+}
 
 void Pull_hitck_next(void *arg0, void *arg1, s32 arg2);
 void Pull_hitck_next(void *arg0, void *arg1, s32 arg2) {
