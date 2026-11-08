@@ -73,6 +73,29 @@ python3 tools/matching.py reconcile [--apply]                # tasks whose funct
   `verified` together: commit their TUs in one commit, then `finish` each. `integrate` is a batch of one.
 - Workers get TARGET, OWNER, TOKEN, an absolute scratch path and an attempt limit, and follow [matching-worker.md](matching-worker.md).
 
+## Batch staging and integration workflow
+
+To avoid waiting ~48 s for a full `ninja` build and commit after every single matched function, interactive
+and multi-target sessions stage and accumulate candidates in parallel before gating:
+
+```sh
+# Verify candidates in parallel across CPU cores (~0.3 s/fn) via tucmp without touching src/ or running ninja:
+python3 tools/match_queue_integrate.py stage TU/FN1 TU/FN2=path/to/draft.c [--jobs N]
+
+# Stage and automatically flush/integrate all waiting MATCHes once a threshold is met (single build & commit):
+python3 tools/match_queue_integrate.py stage TU/FN1 TU/FN2 --flush [--min-batch 4]
+
+# Or integrate all waiting submitted MATCHes manually in one locked gate:
+python3 tools/match_queue_integrate.py integrate --result try/scratch/integrate.json
+```
+
+- `stage` checks each candidate in isolated TU context (`tools/tucmp.py`). Passing `diff=0` candidates are recorded
+  in `matching.db` as `queued=1, status='submitted', result='MATCH'`.
+- Drafts are resolved from explicit specification (`TU/FN=/path/to/draft.c`), `--draft`, `try/am/<fn>.c`, or the best
+  recorded draft in `matching.db`.
+- Near-misses (`diff > 0`) and compile errors are reported in the JSON output without affecting the queue.
+- When `--flush` is passed, `integrate_queue` triggers if the total count of waiting candidates is >= `--min-batch` (default 1).
+
 ## Integration gates
 
 Current-TU re-score → full `ninja` byte-identical ELF → `tools/coverage.py --check` → path-limited commit. `ninja` takes about
