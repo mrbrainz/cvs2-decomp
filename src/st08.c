@@ -157,7 +157,15 @@ void st08_05_move(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/st08", st08_06_move);
+void st08_06_move(PLW *wk);
+void st08_06_move(PLW *wk) {
+    s16 time = ++wk->timer;
+    if (time >= wk->unk_022 * 2) {
+        wk->timer = 0;
+    }
+    wk->unk_088 = wk->unk_023 + wk->timer / 2;
+    wk->unk_02C = model_work;
+}
 
 INCLUDE_ASM("asm/nonmatchings/st08", st08_07_move);
 
