@@ -1,7 +1,12 @@
 #include "override_abi.h"
 #include "guest_bootstrap.h"
 #include <atomic>
+#include <vector>
+#include <array>
+#include <algorithm>
 #include <cstring>
+#include <cstdio>
+#include <cstdlib>
 
 extern "C" {
 float flTan(float);
@@ -94,6 +99,79 @@ void set_def_dbuff_dc(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
         if (reg == 0x4c || reg == 0x4d) fix(env + off);
     }
 }
+// P51 (P45-P47): stock PS2Recomp's VIF1 interpreter mis-handles CvS2 texture uploads. flPS2VIF1MakeLoadImage
+// 0x123290 emits per chunk (0x80 bytes): +0x00 CNT qwc 6 [FLUSHA; DIRECTHL 6] carrying an A+D setup (giftag +
+// BITBLTBUF/TRXPOS/TRXREG/TRXDIR) whose last qword (+0x60) is the IMAGE giftag, then +0x70 REF qwc n -> pixels
+// [NOP; DIRECTHL n]. The library feeds the REF tag's two VIFcodes to the open IMAGE as pixel bytes, so every
+// upload lands 8 bytes late (palette rotated by 2 entries, wrong colours). Without editing the library each
+// chunk is rewritten so the IMAGE giftag travels in the same DIRECTHL as its pixels:
+//   +0x00 CNT qwc 5 [FLUSHA; DIRECTHL 5]               (setup only)
+//   +0x60 REF qwc n+1 -> giftag+pixels [NOP; DIRECTHL n+1]
+//   +0x70 CNT qwc 0 [NOP; NOP]
+// giftag+pixels: zero-copy at src-16, where the giftag is written only while sceDmaSend runs (the stock stub
+// processes the chain synchronously) and the original 16 bytes are restored right after, so game code never
+// sees them; when src-16 lies inside another pending upload's pixels (later chunks of one texture) the chunk
+// is copied to a staging ring in guest RAM 0x1F40000..0x1FB0000 instead (above the game heap 0x800000+0x1700000,
+// below the stack; all zero in the fight RAM dump, UNVERIFIED as permanently free).
+std::atomic<uint64_t> flips{0};
+Fn guest_makeLoadImage = nullptr, guest_dmaSend = nullptr;
+constexpr uint32_t kStageBase = 0x1F40000, kStageEnd = 0x1FB0000;
+uint32_t stage_next = kStageBase;
+struct GiftagFix { uint32_t at, pixLo, pixHi; uint8_t tag[16]; uint64_t flip; };
+std::vector<GiftagFix> giftag_fixes;
+void make_load_image(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
+    const uint32_t pkt = word(*c, 4);
+    guest_makeLoadImage(ram, c, rt);
+    auto rd64 = [&](uint32_t a) { uint64_t v; std::memcpy(&v, span(ram, a, 8), 8); return v; };
+    auto wr64 = [&](uint32_t a, uint64_t v) { std::memcpy(span(ram, a, 8), &v, 8); };
+    auto rd32 = [&](uint32_t a) { uint32_t v; std::memcpy(&v, span(ram, a, 4), 4); return v; };
+    auto wr32 = [&](uint32_t a, uint32_t v) { std::memcpy(span(ram, a, 4), &v, 4); };
+    const uint64_t now = flips.load(std::memory_order_relaxed);
+    giftag_fixes.erase(std::remove_if(giftag_fixes.begin(), giftag_fixes.end(),
+                                      [&](const GiftagFix &f) { return f.flip + 4 < now; }), giftag_fixes.end());
+    for (uint32_t ch = pkt, k = 0; k < 64; ch += 0x80, ++k) {  // chunks are consecutive; stop at the first non-match
+        const uint64_t cnt = rd64(ch), image = rd64(ch + 0x60), ref = rd64(ch + 0x70);
+        const uint32_t n = static_cast<uint32_t>(ref & 0xffffu);
+        const bool match = ((cnt >> 28) & 7) == 1 && (cnt & 0xffff) == 6 && rd32(ch + 0xc) == 0x51000006u &&
+                           ((image >> 58) & 3) == 2 && ((ref >> 28) & 7) == 3 && n != 0 && n < 0xffffu &&
+                           rd32(ch + 0x7c) == (0x51000000u | n) && (image & 0x7fffu) == n;
+        if (!match) break;
+        const uint32_t src = static_cast<uint32_t>(ref >> 32) & 0x7ffffff0u, at = src - 16;
+        bool conflict = at < 0x100000u;
+        for (const GiftagFix &f : giftag_fixes)
+            if ((at + 16 > f.pixLo && at < f.pixHi) || (f.at + 16 > src && f.at < src + n * 16)) conflict = true;
+        uint32_t dst = 0;
+        if (!conflict) {
+            GiftagFix f{at, src, src + n * 16, {}, now};
+            std::memcpy(f.tag, span(ram, ch + 0x60, 16), 16);
+            giftag_fixes.push_back(f);
+            dst = at;
+        } else {
+            const uint32_t bytes = (n + 1) * 16;
+            if (bytes > kStageEnd - kStageBase) continue;  // leave as built
+            if (stage_next + bytes > kStageEnd) stage_next = kStageBase;
+            dst = stage_next;
+            stage_next += bytes;
+            std::memcpy(span(ram, dst, 16), span(ram, ch + 0x60, 16), 16);
+            std::memcpy(span(ram, dst + 16, n * 16), span(ram, src, n * 16), n * 16);
+        }
+        wr64(ch, (cnt & ~uint64_t(0xffff)) | 5u); wr32(ch + 0xc, 0x51000005u);
+        wr64(ch + 0x60, (uint64_t(dst) << 32) | (3ull << 28) | (n + 1)); wr32(ch + 0x68, 0); wr32(ch + 0x6c, 0x51000000u | (n + 1));
+        wr64(ch + 0x70, 1ull << 28); wr32(ch + 0x78, 0); wr32(ch + 0x7c, 0);
+    }
+}
+// sceDmaSend 0x1024C8 wrapper: place the pending giftags, run the stock stub, restore the original bytes.
+void dma_send(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
+    if (giftag_fixes.empty()) return guest_dmaSend(ram, c, rt);
+    std::vector<std::array<uint8_t, 16>> saved(giftag_fixes.size());
+    for (size_t i = 0; i < giftag_fixes.size(); ++i) {
+        std::memcpy(saved[i].data(), span(ram, giftag_fixes[i].at, 16), 16);
+        std::memcpy(span(ram, giftag_fixes[i].at, 16), giftag_fixes[i].tag, 16);
+    }
+    guest_dmaSend(ram, c, rt);
+    for (size_t i = giftag_fixes.size(); i-- > 0;)
+        std::memcpy(span(ram, giftag_fixes[i].at, 16), saved[i].data(), 16);
+}
 void thunk_flCreateTextureFromBMP_2(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x002E0230, "flCreateTextureFromBMP_2"); }
 void thunk_flCreateTextureFromPIC_2(uint8_t *, R5900Context *, PS2Runtime *) { throw Unimplemented(0x002E0390, "flCreateTextureFromPIC_2"); }
 // s79r3 VSINT workaround (PS2Recomp untouched): its VBlankStart event never sets
@@ -104,7 +182,6 @@ void thunk_flCreateTextureFromPIC_2(uint8_t *, R5900Context *, PS2Runtime *) { t
 // from the last clear instead (UNVERIFIED whether the game relies on that).
 constexpr uint64_t kCsrVsint = 0x8;
 Fn guest_interrupt = nullptr, guest_flFlip = nullptr;
-std::atomic<uint64_t> flips{0};
 void vblank_interrupt(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
     rt->memory().gs().csr.fetch_or(kCsrVsint);
     guest_interrupt(ram, c, rt);
@@ -146,6 +223,14 @@ void install(PS2Runtime &runtime) {
         guest_flFlip = runtime.lookupFunction(0x001358F0);
         runtime.replaceFunction(0x001357C0, vblank_interrupt);
         runtime.replaceFunction(0x001358F0, flip);
+    }
+    if (runtime.hasFunction(0x00123290)) {
+        guest_makeLoadImage = runtime.lookupFunction(0x00123290);
+        runtime.replaceFunction(0x00123290, make_load_image);
+    }
+    if (runtime.hasFunction(0x001024C8)) {
+        guest_dmaSend = runtime.lookupFunction(0x001024C8);
+        runtime.replaceFunction(0x001024C8, dma_send);
     }
     if (runtime.hasFunction(0x00101DF8)) {
         guest_setDefDBuffDc = runtime.lookupFunction(0x00101DF8);
