@@ -93,7 +93,8 @@
     "order": 8,
     "phase": "Q3",
     "size": "M",
-    "status": "Ready",
+    "status": "In progress",
+    "note": "2026-11-08: HLE driver entry points implemented in host_snd.c (ps2Tamsnd*, Adx_init, adxf_open_ck, sdAllSoundOffN, sdPortSoundOffN, sdStageVoiceOffN, sdSoundModeSetN, tmsndPortStop, tmsndOutputMode), verified in test_host_snd, sndtest, setest. Ready for static recomp integration once Port / Static recomp row frees.",
     "depends": [],
     "row": "Port / Static recomp + Audio",
     "read": [

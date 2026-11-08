@@ -481,6 +481,18 @@ int tmsndVolChg(int slot, int id, int vol, int prio) { se_chg(slot, id, prio, (i
 int tmsndPanChg(int slot, int id, int pan, int prio) { se_chg(slot, id, prio, -1, pan, 1); return 0; }
 /* tmsndPortVol (asm): SdrPortMasterVol(port, v*2); port = pack slot */
 int tmsndPortVol(int port, int v) { port &= 0xFF; if (port < 8) { port_vol[port] = v & 0x7F; se_update(port, -1); } return 0; }
+int tmsndPortStop(int port) {
+    port &= 0xFF;
+    if (port < 8) {
+        int t;
+        for (t = 0; t < SE_TRACKS; t++) track_stop(port, t);
+    }
+    return 0;
+}
+int tmsndOutputMode(int mode) {
+    (void)mode;
+    return 0;
+}
 
 /* ---- sd*N SE entry points (sceusbkbsetreadmode). */
 void sdRequestEnableN(void);
@@ -601,3 +613,46 @@ void sdSoundServerN(void) {
     sd_stream_fade_ctrl();
     for (n = 1; n <= 4; n++) sd_fade_ctrl(n);
 }
+
+/* Sound mode and stop wrappers */
+int sdAllSoundOffN(void) {
+    sdStreamStopN();
+    tmsndAllStop();
+    return 0;
+}
+int sdPortSoundOffN(int port) {
+    port &= 0xFF;
+    tmsndPortStop(port);
+    if (port == 1) tmsndPortStop(5);
+    return 0;
+}
+int sdStageVoiceOffN(void) {
+    tmsndPortStop(2);
+    return 0;
+}
+int sdSoundModeSetN(int mode) {
+    tmsndOutputMode(mode != 0 ? 1 : 0);
+    ADXT_SetOutputMono(mode != 0 ? 0 : 1);
+    return 0;
+}
+
+/* Tamsoft sound driver IOP wrappers */
+int ps2TamsndModuleInit(void) { return 1; }
+int ps2CriadxModuleInit(void) { return 1; }
+int ps2TamsndInit(void) { return 1; }
+int ps2TamsndControll(void) { return 1; }
+
+/* ADX glue */
+int Adx_init(void) {
+    ADXT_Init();
+    return 1;
+}
+void *adxf_open_ck(void) {
+    int stat = ADXT_GetStat(sd_h());
+    /* stat 0, 3, 5 -> ready (non-null), stat 1, 2, 4 -> busy (NULL) */
+    if (stat == ADXT_STAT_STOP || stat == ADXT_STAT_PLAYING || stat == ADXT_STAT_PLAYEND) {
+        return (void *)1;
+    }
+    return NULL;
+}
+
