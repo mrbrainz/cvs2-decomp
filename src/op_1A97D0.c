@@ -81,7 +81,73 @@ void op_sound_001(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/op_1A97D0", op_sound_002);
+extern u8 op_sound_002_pos[];
+void op_sound_002(PLW *arg0);
+void op_sound_002(PLW *arg0) {
+    s32 uninit_v0;
+    s8 temp_a1;
+    f32 num;
+
+    temp_a1 = arg0->unk_004;
+    switch (temp_a1) {                              /* irregular */
+    case 0x0:
+        arg0->unk_004 = (s8) (temp_a1 + 1);
+        arg0->unk_002 = 1;
+        M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 6);
+        M2C_FIELD(arg0, f32 *, 0x7C) = 360.0f;
+        M2C_FIELD(arg0, f32 *, 0x80) = 360.0f;
+        arg0->timer = 0xA;
+        num = M2C_FIELD(arg0, f32 *, 0x7C);
+        arg0->unk_070 = num / (f32)arg0->timer;
+        num = M2C_FIELD(arg0, f32 *, 0x80);
+        arg0->unk_074 = num / (f32)arg0->timer;
+        arg0->unk_030 = -10.0f;
+        arg0->unk_034 = 30.0f;
+        arg0->unk_038 = 550.0f;
+        M2C_FIELD(arg0, f32 *, 0x54) = -730.0f;
+        M2C_FIELD(arg0, f32 *, 0x58) = 365.0f;
+        M2C_FIELD(arg0, f32 *, 0x5C) = -880.0f;
+        M2C_FIELD(arg0, f32 *, 0x54) = (f32) ((M2C_FIELD(arg0, f32 *, 0x54) - arg0->unk_030) / (f32) arg0->timer);
+        M2C_FIELD(arg0, f32 *, 0x58) = (f32) ((M2C_FIELD(arg0, f32 *, 0x58) - arg0->unk_034) / (f32) arg0->timer);
+        M2C_FIELD(arg0, f32 *, 0x5C) = (f32) ((M2C_FIELD(arg0, f32 *, 0x5C) - arg0->unk_038) / (f32) arg0->timer);
+        /* fallthrough */
+    case 0x1:
+        if (op_dead_check((s32) arg0) == 0) {
+            arg0->timer = (s16) (arg0->timer - 1);
+            if (arg0->timer <= 0) {
+                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                M2C_FIELD(arg0, f32 *, 0x80) = 0.0f;
+                M2C_FIELD(arg0, f32 *, 0x7C) = 0.0f;
+                arg0->timer2 = 0;
+                arg0->unk_030 = -730.0f;
+                arg0->unk_038 = -880.0f;
+                break;
+            }
+            M2C_FIELD(arg0, f32 *, 0x7C) = (f32) (M2C_FIELD(arg0, f32 *, 0x7C) - arg0->unk_070);
+            M2C_FIELD(arg0, f32 *, 0x80) = (f32) (M2C_FIELD(arg0, f32 *, 0x80) - arg0->unk_074);
+            arg0->unk_030 = (f32) (arg0->unk_030 + M2C_FIELD(arg0, f32 *, 0x54));
+            arg0->unk_034 = (f32) (arg0->unk_034 + M2C_FIELD(arg0, f32 *, 0x58));
+            arg0->unk_038 = (f32) (arg0->unk_038 + M2C_FIELD(arg0, f32 *, 0x5C));
+            break;
+        }
+        break;
+    case 0x2:
+        if (op_dead_check((s32) arg0) == 0) {
+            arg0->timer2 = (s16) (arg0->timer2 + 4);
+            if ((s16)(arg0->timer2 + 0) > 0x168) {
+                arg0->timer2 = 0;
+            }
+            M2C_FIELD(arg0, f32 *, 0x7C) = (f32) (arg0->timer2 * 2);
+            M2C_FIELD(arg0, f32 *, 0x80) = (f32) arg0->timer2;
+            arg0->unk_034 = *(f32 *)((u8 *)op_sound_002_pos + (M2C_FIELD(Sys, s16 *, 0xC) * 4));
+            break;
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/op_1A97D0", op_sound_003);
 
