@@ -249,6 +249,27 @@
   "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
  },
  {
+  "id": "P39",
+  "order": 4,
+  "phase": "Q3",
+  "size": "L",
+  "status": "Won't fix",
+  "depends": [
+   "P44"
+  ],
+  "row": "Port / Static recomp",
+  "read": [
+   "P45 note (docs/port-backlog.js)",
+   "try/scratch/p37/ice-stage.p2s (PCSX2 save state; extract members with 7z, not unzip/bsdtar)",
+   "try/scratch/p44/p2s/ (eeMemory.bin, vu1Memory.bin, vu1MicroMem.bin, GS.bin)",
+   "try/scratch/p40/vu1rerun.cpp"
+  ],
+  "title": "Same-state pipeline replay: run the PCSX2 fight display list through the recomp VIF1/VU1/GIF/GS path and compare the frame",
+  "description": "Decisive test for P45-P47 that needs no CPU resume. The PCSX2 save state holds the frame-build output: the VIF1 display list (list buffer 0xF7A410 in eeMemory.bin, struct flPs2VIF1Control 0x45ED70), the model data it references, VU1 memory/microcode (vu1Memory.bin, vu1MicroMem.bin) and GS state/VRAM (GS.bin: 4 MiB VRAM plus about 509 bytes of registers; VRAM position inside GS.bin is UNRESOLVED (P47: CLUT blocks match at +409, the HUD page matches at +423, so the blob is not a plain contiguous dump; read the PCSX2 GS freeze format)). Plan: (1) add a probe mode (env CVS2_PROBE_REPLAY=<dir of extracted members>) that, inside on_flip_post, copies eeMemory.bin into RDRAM, loads VRAM and VU1 memory, programs the GS context registers the list expects (FRAME/ZBUF/TEST/SCISSOR/XYOFFSET are set by earlier lists, so take them from the GS.bin register block or from the screenshot geometry), then feeds the chain at 0xF7A410 to the VIF1 DMA path and saves the presented frame as a PNG; (2) put it next to try/scratch/p44/Screenshot.png. If the frame looks right, the guest-built per-frame inputs in the recomp are wrong (go back to the guest side: matrices, scroll state, the 626 name-stubbed bodies); if it shows the same holes, the defect is in VIF1/VU1/GIF/GS (then bisect by replacing stages with PCSX2 data: VU1 output via the P40 harness, GS via the GS.bin VRAM). Keep vendor-library probes as saved diffs and revert them.",
+  "done_when": "A PNG rendered by the recomp from the PCSX2 save-state display list sits next to the PCSX2 screenshot, and the ticket says which side (guest-built inputs vs the VIF1/VU1/GIF/GS pipeline) owns the P45-P47 defects, or names the blocker.",
+  "note": "2026-11-08 WON'T FIX (user). The question P39 was meant to decide (which side owns the P45-P47 colour/hole defects) is answered: P51 fixed them from our code. Re-run of the gated fight capture (try/scratch/p39/cur, md5 b99a81399f97a0ee5bb0f2e06cd3b648, scene gate flip 2043) next to try/scratch/p44/Screenshot.png shows the same stage, HUD and fighters with matching colours and no iceberg holes. Remaining differences are expected: 448 vs 480 lines (the P2 name looked like 'RYO' only because of the squashed height; it renders KYO correctly, user), fighter poses and the ship position differ because the two frames are from different moments (the ship sails in, user). No replay built."
+ },
+ {
   "id": "P29",
   "order": 5,
   "phase": "Q8",
