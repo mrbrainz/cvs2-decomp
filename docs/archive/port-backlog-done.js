@@ -255,6 +255,24 @@
   "origin": "P29 recommendation"
  },
  {
+  "id": "P24",
+  "order": 6,
+  "phase": "Q8",
+  "size": "M",
+  "status": "Done",
+  "note": "2026-11-08: CMake build port/CMakeLists.txt and .github/workflows/port-ci.yml active for macOS, Linux, Windows. All 12 headless tests (test_host_io, test_host_math, test_host_pad, test_host_gfx, test_host_hal, test_host_plugin, test_host_ss, test_host_motion, test_host_clay, test_host_snd, test_host_parse, test_host_asset) pass 100% via ctest without disc assets; disc-dependent tests documented as local-only.",
+  "depends": [],
+  "row": "Port / Game slice / build",
+  "read": [
+   "port/Makefile",
+   "port/README.md"
+  ],
+  "title": "CMake/Meson build and CI on macOS, Windows, Linux",
+  "description": "Replace or wrap the Unix-only port/Makefile with a cross-platform build (clang-cl or MinGW first on Windows) and run the existing make -C port tests (smoke, spritetest, sndtest, setest, claytest, motiontest, parsetest, slicetest) in CI on all three OSes. Disc-derived inputs stay local; CI uses only tests that need no disc data or skips them.",
+  "done_when": "CI green on three OSes for every test that needs no disc data; disc-dependent tests documented as local-only.",
+  "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
+ },
+ {
   "id": "P31",
   "order": 7,
   "phase": "Q8",

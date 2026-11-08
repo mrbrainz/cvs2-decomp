@@ -57,23 +57,6 @@
   ],
   "activities": [
    {
-    "id": "P24",
-    "order": 6,
-    "phase": "Q8",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Game slice / build",
-    "read": [
-     "port/Makefile",
-     "port/README.md"
-    ],
-    "title": "CMake/Meson build and CI on macOS, Windows, Linux",
-    "description": "Replace or wrap the Unix-only port/Makefile with a cross-platform build (clang-cl or MinGW first on Windows) and run the existing make -C port tests (smoke, spritetest, sndtest, setest, claytest, motiontest, parsetest, slicetest) in CI on all three OSes. Disc-derived inputs stay local; CI uses only tests that need no disc data or skips them.",
-    "done_when": "CI green on three OSes for every test that needs no disc data; disc-dependent tests documented as local-only.",
-    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
-   },
-   {
     "id": "P07",
     "order": 7,
     "phase": "Q4",
@@ -517,6 +500,7 @@
    "P10",
    "P11",
    "P12",
+   "P24",
    "P25",
    "P26",
    "P29",
