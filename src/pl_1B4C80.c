@@ -277,7 +277,33 @@ INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", cursor_ck2);
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", sel_color_set);
 
-INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", pl_color_ck_001B7FF0);
+s32 pl_color_ck_001B7FF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 pl_color_ck_001B7FF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s32 side = arg0 ^ 1;
+    s32 i = 0;
+    u8 *p;
+
+    if (0 < arg1) {
+        p = (u8 *)&player_work[arg0];
+        do {
+            if (arg2 == *(s8 *)(p + 0x51c) && arg3 == *(s8 *)(p + 0x520)) {
+                return 0xFF;
+            }
+            i++;
+            p++;
+        } while (i < arg1);
+    }
+    p = (u8 *)&player_work[side];
+    arg0 = 0;
+    do {
+        if (arg2 == *(s8 *)(p + 0x51c) && arg3 == *(s8 *)(p + 0x520)) {
+            return 0xFF;
+        }
+        arg0++;
+        p++;
+    } while (arg0 < 3);
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_1B4C80", TextSelect);
 
