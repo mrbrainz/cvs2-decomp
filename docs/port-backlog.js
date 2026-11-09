@@ -385,16 +385,33 @@
     "order": 44,
     "phase": "Q3",
     "size": "M",
-    "status": "Ready",
+    "status": "Backlog",
     "depends": [],
     "row": "Port / Static recomp",
     "read": [
      "docs/port-backlog.js P52 note",
      "port/recomp/probe.cpp"
     ],
-    "title": "Player disappears after Hadouken in live fight (no crash)",
-    "description": "User live run 2026-11-09: throwing Hadouken no longer freezes (P52 fixed) but the player character vanishes from the screen while the game keeps running. UNVERIFIED cause: possibly another address-taken shell/effect callback missing from the guest closure, or a draw/PLW state issue after pshl00 shell spawn. Reproduce with a scripted pad run and check for missing-function logs.",
+    "title": "Ryu sprite disappears/flickers on Nairobi stage (not reproduced by script)",
+    "description": "User live runs 2026-11-09: on Nairobi (C groove, Ryu vs Kyo) Ryu disappears and reappears as he moves across the stage. Not tied to Hadouken. User report: after Hurricane Kick, Hadouken, Shoryuken, then moving while attacking (forward+punch, jump+punch), Ryu vanishes on the Shoryuken and the glitching starts; repro is not consistent live. UNVERIFIED hypotheses: GS depth test in port/recomp/gs_raster.cpp:414-446 ignores TEST.ZTE (bit 16) and does not clamp z to the Z buffer format; or scissor/clip against the 3D stage.",
     "done_when": "After Hadouken the player stays visible in a live run and a scripted repro; cause recorded with addresses.",
+    "note": "2026-11-09 ON HOLD (user). Scripted repros (try/scratch/p54/run.sh, NAIROBI=1 adds three stage-select Ups and shifts later inputs +36 flips; CVS2_PROBE_PNG_FLIP=list from 851fc27a) did not reproduce: ice Hadouken r1, Nairobi Hadouken n2, Nairobi walk right w1 and left w3, weave-off field pairs w2 (Ryu drawn in all frames 2800/2801/2920/2921). Shoryuken sequence s1 (srk_seq.txt) started but not reviewed. Next: a recorded live input session (live recording + per-port script) to get a deterministic repro.",
+    "origin": "user live run 2026-11-09"
+   },
+   {
+    "id": "P55",
+    "order": 45,
+    "phase": "Q3",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/init_thunks.cpp thunk_flMeltTransTerminate"
+    ],
+    "title": "Live run stops: flMeltTransTerminate frees a guest malloc block",
+    "description": "User live run 2026-11-09 (Nairobi, after about 6500 flips) stopped with FIRST UNIMPLEMENTED: flMeltTransTerminate: free of a guest malloc block 0x121820. thunk_flMeltTransTerminate (init_thunks.cpp:60-69, replaces 0x1452A0) only accepts null pointers at 0x4706C0/0x4706D4 because the probe arena replaces guest malloc. Find where those pointers are allocated (address + allocator), then free/no-op them correctly and zero both as the guest does. UNVERIFIED trigger: a melt screen transition (round or match end).",
+    "done_when": "The allocation site of 0x4706C0/0x4706D4 is recorded; the thunk handles non-null pointers; a run through a round end continues past the transition; gated replay md5 unchanged.",
     "origin": "user live run 2026-11-09"
    }
   ],
