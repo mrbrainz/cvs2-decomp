@@ -20,9 +20,42 @@ Mapping of the flib draw entry points (FLIB.md "Draw path"): flps0F00 -> texture
 flps0600 / flExecuteClay -> textured triangles, flClear -> `begin_frame(clear)`, flFlip -> `end_frame`,
 flCreateTexture* / flReloadTexture / palette updates -> `texture_create/update` (front end expands CLUTs),
 flSetRenderState ALPHA/TEST/Z codes -> `PortHalState`. Image transfers into the frame (movie frames) -> a texture
-drawn as one opaque sprite. The flib front end that issues these calls from the native slice is not written yet.
+drawn as one opaque sprite. The front end is P60 (below).
 
 The older `PortHalRenderer` table (2026-11-08) stays for the software path and tests.
+
+## flib front end (P60)
+`PORT_GPU=1` sends every native draw through the HAL. The branch is in the two CPU rasterisers in
+`port/shims/host_draw.c`, `sprite()` and `port_draw_triangle_x()`, which every flib path already funnels into
+(flps0F00, flps0D00, flps0600, sprite sets via host_ss.c, clay via host_clay.c), so the batches are built from the
+same globals the CPU pipeline reads: ALPHA from flSystemRenderOperation (or the context-2 register), TEST from
+port_gs_test, linear filter from operation bit 0x10000, REPEAT or REGION_CLAMP (only the region is uploaded),
+Z / flPs2State+0x30, fog bytes + flFogColor. flClear and flFlip in host_render.c go to `port/shims/host_gpu_front.c`
+(frame lifecycle, clears as full-screen sprites, a 1,024-entry texture cache keyed by a hash of the source bytes
+and CLUT, computed on every bind because the sprite-set cache rewrites the same memory within a frame).
+`PortHalState.rules = 0` selects the CPU path's rounding (Gouraud colour rounded, texel floor(uv * size)); the GS
+capture replay uses 1.
+
+Environment: `PORT_GPU=1` on; `PORT_HEADLESS=1` offscreen; `PORT_GPU_READBACK=1` (implied by headless) makes
+`port_framebuffer()` coherent: reading it finishes the queued GPU work and reads the target back, and the next draw
+re-uploads it, so CPU pixel access and the unit tests see every draw; `PORT_GPU_SCALE=s` renders at s x (readback
+only at 1); `PORT_GPU_STATS=1` prints texture-cache hits every 60 frames.
+
+Result (2026-11-09, macOS Metal): `make -C port gputest` draws sprite-set 433 frames 0, 90, 300 and 585 headless on
+both paths: byte-identical. A 586-frame windowed run (10.2 s, vsync-bound) gave a last frame identical to the CPU
+render; texture cache full at 1,024 with about 55 % hits. Unit tests under `PORT_GPU=1 PORT_HEADLESS=1`, every
+pixel read compared with the CPU run: test_host_clay no colour difference; test_host_gfx two (one blend rounding
+step, 0x7F vs 0x80, and pixel (331,331) on a triangle's diagonal edge that the CPU edge rule includes and the GPU
+top-left rule does not); the remaining CHECK failures there and in test_host_ss read frame alpha 0xFF written by
+the CPU flClear fill, which the GPU target stores as a / 128 capped at 1.0 and reads back as 0x80. That cap keeps
+C = Ad blends right for alpha <= 0x80; frame alpha above 0x80 (e.g. after a clear with alpha 0xFF) is the one
+known divergence (UNVERIFIED in game). Those unit tests stay CPU-only; `make -C port test` runs them on the CPU path.
+
+Known limits: SDL2 (sdl2-compat) and SDL3 are both linked into the shim programs; on macOS a symbol both export
+binds to the first library on the link line, so host_gpu_sdl3.c uses only SDL3-only names or calls with the same
+meaning in both for init and the window (P62 moves the shims to SDL3). Pixels written by CPU code are only seen by
+the GPU in readback mode. Not run: the full game boot (the native slice has no title loop yet), Linux/Windows for
+this path.
 
 ## How it was measured
 `CVS2_GS_CAPTURE=<file> CVS2_GS_CAPTURE_FLIP=619` on the recomp probe records every GS primitive of title flip 620
