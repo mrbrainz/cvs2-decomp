@@ -4,7 +4,28 @@
 extern void (*nage_pdrive_tbl__995[])();
 void nage_pdrive();
 
-INCLUDE_ASM("asm/nonmatchings/nage_1D1150", nage_jman);
+void nage_jman(PLW *arg0);
+void nage_jman(PLW *arg0) {
+    u8 *p = arg0->unk_3C0;
+    u8 *p5 = (u8 *)((u32)p + 5);
+    if (arg0->unk_3C0[5] == 0) {
+        pl_char_move(arg0);
+        if (arg0->frm_03 == 1) {
+            arg0->frm_03 = 0;
+            *p5 += 1;
+            catch_out(arg0, 0x46);
+        }
+        if (arg0->frm_03 == 2) {
+            arg0->frm_03 = 0;
+            catch_dm_calc(arg0, 0x6C);
+            CpSnd_cm_vo_Req(arg0, 0x34);
+            CpSnd_cm_vo_Req(arg0, 5);
+            ef_sp_gr_hit_set(arg0, -0x80, 0);
+        }
+    } else {
+        pl_suki_move();
+    }
+}
 
 void nage_pdrive(PLW *wk) {
     nage_pdrive_tbl__995[(u8) wk->unk_3C5[0]]();
