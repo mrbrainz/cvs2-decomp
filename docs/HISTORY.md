@@ -15,6 +15,17 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-09 (Match: Wave 2 exact/near-twin matching campaign, +6 matched, 1,926 -> 1,920 game INCLUDE_ASM; Antigravity):
+  1. Solved anchor functions and transplanted twin siblings across clusters:
+     - `ce/cs_c_edit_def_name` & `ce/cs_c_edit_loadinit_name`: solved character edit name loading by modeling `color_edit_work.bytes[0xc] * 0x5D0` player index addressing and `memcpy` of `player_name_init_tbl` and `PlayerName`. Bit-for-bit MATCH on both!
+     - `dm03/dm03_ang_set` & `dm06/dm06_ang_set`: solved angle table 3D linear interpolation across `dm03_ang_tbl`/`dm06_ang_tbl` with `ang_idx != 0xFF` check and `f32` delta scaling. Bit-for-bit MATCH on both!
+     - `em_184520/em_read91`: solved AI distance read sister by matching `wk->unk_1DD > (u16)first` comparison and `*(u8 *)((u8 *)wk + 0x4A7) &= (mask ^ 0xFFFF)` bitwise clear. Bit-for-bit MATCH!
+     - `cs_2DACE0/CS_PauseMove072`: unlocked via dry-run near-twin repair of `cs_2DACE0/CS_PauseMove082`. Bit-for-bit MATCH!
+  2. Integrated batch of 6 matches via `match_queue_integrate.py`: commit `351b01fb`.
+  3. Ran near-twin sweep `python3 tools/match_twin_repair.py dry-run --near --max-distance 3` over remaining targets.
+  4. Verified full-ELF byte identity with `ninja` (clean no-op) and `python3 tools/coverage.py --check`.
+  5. Progress: 1,926 -> 1,920 game INCLUDE_ASM (82.95%, 9,344 of 11,264 functions matched; whole tree 4,276). Released Match, Docs rows.
+
 - 2026-11-09 (Match: matching pipeline upgrades R174, R176, R177, +0 matched, 1,926 game INCLUDE_ASM; Gemini):
   - R174: fixed `tools/match_gate_fix.py:_save_record()` to invalidate downstream tiers (`t1`..`t5`); recorded `input_sha` in `tools/match_ladder.py` and re-ran downstream tiers when input fingerprint changes; relaxed `tools/match_repair.py:classify()` to allow `score <= 20` and added `tucmp.py` scoring fallback. Swept 85 orphaned/R170 targets on CPU. Unit tests pass.
   - R176: upgraded `tools/match_bundle.py` and `tools/match_daemon.py` with real TU-context scoring via `tucmp.py`, injection of TU-top declarations and up to 2 matched siblings from `src/<tu>.c` by callee/global/opcode overlap, added `BUNDLE_VERSION` and `--reopen-t4` option. Unit tests in `tools/test_match_bundle.py` pass.
