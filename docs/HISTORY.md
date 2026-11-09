@@ -15,6 +15,11 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-09 (Match: pl11_sp71 and cmd_spr_fb_ck batch closure, +2 game matches; Antigravity):
+  1. `pl11/pl11_sp71`: corrected function prototypes for callsites `pls11_set(wk, 3)` and `pl_spcom_ef(wk, 0x1D, 0x4F)`, producing 0 diff lines.
+  2. `pl07/cmd_spr_fb_ck`: converted ternary into explicit `if (M2C_FIELD(arg0, u16 *, 0x206) & 8) { M2C_FIELD(arg0, s16 *, 0x200) = 9; } else { M2C_FIELD(arg0, s16 *, 0x200) = 8; }` structure to match branch delay slot scheduling (`addiu $v0, $zero, 8` in delay slot).
+  Both integrated via `match_queue_integrate.py` batch in commit `c07bde4e`. Full byte-identical build verified with `ninja` and `python3 tools/coverage.py --check`. Game INCLUDE_ASM dropped to 1,950 (82.69% matched, 9,314 of 11,264 functions). Released: Match / Matching / automatch, Docs.
+
 - 2026-11-09 (Match: pl01/vs00_appear3 and pshl21_00_die0 matches, +2 game matches; Antigravity):
   1. `pshl21/pshl21_00_die0`: eliminated integer sign-extension shifts and delay-slot issues using direct integer division `wk->acc_x = -wk->vel_x / 24;`. Bit-for-bit MATCH (commit `f1239633`).
   2. `pl01/vs00_appear3`: identified branch polarity requirement `if (wk->unk_548 == 0) wk->pos_fx_x = -0x640000; else wk->pos_fx_x = 0x640000;` allowing MWCC to place positive constant load in the `bnez` delay slot and negative constant load at the branch target. Bit-for-bit MATCH (commit `dc6814b8`).

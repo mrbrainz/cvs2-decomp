@@ -47,7 +47,11 @@ namespace {
 // scePadRead data[2] | data[3] << 8, e.g. 4000 = Cross): hold from that flFlip
 // count for `frames` flips, then release. Uses PS2Recomp's existing test hook
 // setPadOverrideState (active-low), no PS2Recomp change (s80r2).
-struct PadPress { uint64_t flip, frames; uint16_t buttons; };
+// Optional 4th field `:port` (0/1) drives only that port through the per-port scePadRead wrapper below;
+// without it an entry drives both ports, and a script with no port fields keeps the original single-state
+// path. CVS2_PROBE_PAD=@file reads the script from a file (recordings are long).
+struct PadPress { uint64_t flip, frames; uint16_t buttons; int port = -1; };
+bool pad_per_port = false;
 std::vector<PadPress> pad_script;
 std::string png_out_path = "title_recomp.png";
 uint64_t png_target_flip = 0;
@@ -60,10 +64,30 @@ bool png_saved = false;
 // guest scePadRead 0x10DE30 (replaceFunction) and loads that call's port (a0) state into the override just
 // before the library body runs. Port 0 = host pad 0, port 1 = host pad 1 (released when absent).
 bool pad_live = false;
+// CVS2_PROBE_PAD_RECORD=<file> (live mode): each run of held buttons is appended as flip:buttons:frames:port
+// (the script syntax above) and flushed when it ends. Analog sticks are not recorded.
+uint16_t live_pads_buttons(int i);
+FILE *pad_rec = nullptr;
+uint16_t rec_held[2] = {0, 0};
+uint64_t rec_start[2] = {0, 0};
+bool rec_first = true;
+void rec_emit(int port, uint64_t end) {
+    if (!pad_rec || !rec_held[port]) return;
+    std::fprintf(pad_rec, "%s%llu:%x:%llu:%d", rec_first ? "" : ",", (unsigned long long)rec_start[port],
+                 rec_held[port], (unsigned long long)(end - rec_start[port]), port);
+    rec_first = false; std::fflush(pad_rec);
+}
+void rec_step(uint64_t n) {
+    for (int i = 0; i < 2; ++i) {
+        uint16_t h = static_cast<uint16_t>(~live_pads_buttons(i) & 0xFFFFu);
+        if (h != rec_held[i]) { rec_emit(i, n); rec_held[i] = h; rec_start[i] = n; }
+    }
+}
 bool user_quit = false;  // live mode: Escape or window close
 EeScheduler *live_ee = nullptr;
 struct LivePad { uint16_t buttons = 0xFFFFu; unsigned char ax[4] = {0x80, 0x80, 0x80, 0x80}; };  // active-low; rx ry lx ly
 LivePad live_pads[2];
+uint16_t live_pads_buttons(int i) { return live_pads[i].buttons; }
 PS2Runtime::RecompiledFunction guest_scePadRead = nullptr;
 
 void live_scePadRead(uint8_t *ram, R5900Context *ctx, PS2Runtime *rt) {
@@ -81,7 +105,15 @@ void pad_on_flip(uint64_t n) {
             port_pad_analog(i, live_pads[i].ax);
         }
         ps2_stubs::setPadOverrideState(live_pads[0].buttons, live_pads[0].ax[2], live_pads[0].ax[3], live_pads[0].ax[0], live_pads[0].ax[1]);
+        if (pad_rec) rec_step(n);
         if (live_ee && port_pad_quit_requested()) { user_quit = true; live_ee->requestStop(); }
+        return;
+    }
+    if (pad_per_port) {
+        uint16_t h[2] = {0, 0};
+        for (auto &p : pad_script) if (n >= p.flip && n < p.flip + p.frames) for (int i = 0; i < 2; ++i) if (p.port < 0 || p.port == i) h[i] |= p.buttons;
+        for (int i = 0; i < 2; ++i) live_pads[i].buttons = static_cast<uint16_t>(~h[i]);
+        ps2_stubs::setPadOverrideState(live_pads[0].buttons, 0x80, 0x80, 0x80, 0x80);
         return;
     }
     uint16_t held = 0;
@@ -251,11 +283,21 @@ void render_on_flip(uint64_t n, PS2Runtime *rt) {
 }
 void parse_pad_script(const char *env) {
     std::string s(env);
+    if (!s.empty() && s[0] == '@') {
+        FILE *f = std::fopen(s.c_str() + 1, "rb");
+        if (!f) throw std::runtime_error("CVS2_PROBE_PAD file not readable: " + s.substr(1));
+        s.clear(); char buf[4096]; size_t k;
+        while ((k = std::fread(buf, 1, sizeof buf, f)) > 0) s.append(buf, k);
+        std::fclose(f);
+        for (char &ch : s) if (ch == '\n' || ch == '\r' || ch == ' ') ch = ',';
+    }
     for (size_t at = 0; at < s.size();) {
         size_t end = s.find(',', at); if (end == std::string::npos) end = s.size();
-        PadPress p{}; unsigned b = 0; unsigned long long f = 0, d = 1;
-        if (std::sscanf(s.substr(at, end - at).c_str(), "%llu:%x:%llu", &f, &b, &d) >= 2)
-            pad_script.push_back({f, d, static_cast<uint16_t>(b)});
+        unsigned b = 0; unsigned long long f = 0, d = 1; int port = -1;
+        if (std::sscanf(s.substr(at, end - at).c_str(), "%llu:%x:%llu:%d", &f, &b, &d, &port) >= 2) {
+            pad_script.push_back({f, d, static_cast<uint16_t>(b), port});
+            if (port >= 0) pad_per_port = true;
+        }
         at = end + 1;
     }
 }
@@ -406,6 +448,12 @@ int main(int argc, char **argv) {
         if (const char *env = std::getenv("CVS2_PROBE_SECONDS")) seconds = std::max(1, std::atoi(env));
         if (pad_env) {
             if (!pad_live) parse_pad_script(pad_env);
+            if (pad_live)
+                if (const char *rec = std::getenv("CVS2_PROBE_PAD_RECORD")) {
+                    if (!(pad_rec = std::fopen(rec, "w"))) throw std::runtime_error(std::string("CVS2_PROBE_PAD_RECORD not writable: ") + rec);
+                    std::fprintf(stderr, "[probe] recording pad input to %s\n", rec);
+                }
+            if (!pad_live && !pad_per_port) {}
             else if (rt.hasFunction(0x0010DE30)) {  // scePadRead (config/symbol_addrs.txt)
                 guest_scePadRead = rt.lookupFunction(0x0010DE30);
                 if (!rt.replaceFunction(0x0010DE30, live_scePadRead)) throw std::runtime_error("scePadRead wrap rejected");
@@ -452,6 +500,7 @@ int main(int argc, char **argv) {
             watchdog = true; ee.requestStop();
         }).detach();
         ee.run();
+        if (pad_rec) { for (int i = 0; i < 2; ++i) rec_emit(i, cvs2::recomp::flip_count()); std::fputc('\n', pad_rec); std::fclose(pad_rec); pad_rec = nullptr; }
         auto snap = ee.snapshot();
         std::cout << (watchdog ? "WATCHDOG STOP" : "SCHEDULER STOPPED") << ": vsync tick "
                   << ee.currentVSyncTick() << ", flips " << cvs2::recomp::flip_count() << ", running thread " << snap.runningThreadId << '\n';
