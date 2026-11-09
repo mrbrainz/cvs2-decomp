@@ -777,5 +777,25 @@
   "description": "User live runs 2026-11-09: fight 23-26 flips/s (menus ~52) and visible interlacing in motion, same with CVS2_FPU_NEAREST=1, so not P07. Gated replay fight measures 30.0. Find what makes live fights slower than the gate (stage, both players, sound) and whether weave_fields (probe.cpp) can pair fields by guest field parity instead of flip order when below 30 flips/s. Related speed tickets: P49, P50.",
   "done_when": "Live fight at >= 30 flips/s or no combing at the measured rate, checked live by the user.",
   "note": "2026-11-09: closed. Fields were already paired by guest vsync parity; combing was motion between fields. Motion-adaptive deinterlace in probe.cpp (fcd5811e), CVS2_DEINT=0 = plain weave. User checked live: clean at ~24 flips/s. Live speed cost is library VU1 (P49)."
+ },
+ {
+  "id": "P60",
+  "order": 49,
+  "phase": "Q8",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "P23"
+  ],
+  "row": "Port / Render/draw",
+  "read": [
+   "docs/port_hal_spike.md",
+   "port/FLIB.md Draw path",
+   "port/shims/host_draw.c"
+  ],
+  "title": "flib draw front end over the HAL (SDL3 GPU) in the native slice",
+  "description": "Route the native shims for flps0F00, flps0D00, flps0600/flExecuteClay, flClear/flFlip, texture/CLUT create/reload and flSetRenderState ALPHA/TEST/Z through PortHalGpu (port_hal.h) instead of the CPU rasteriser, with CLUT expansion in the front end and render_scale from config. Keep the CPU path as the test reference.",
+  "done_when": "A native-slice screen (spritetest set or the title screen) draws through the SDL3 GPU backend in a window and headless; headless output matches the CPU path within the P23 tolerance (blend rounding <= 4, edge pixels listed); make -C port test passes.",
+  "note": "2026-11-09 Done (ca9db056, eab03a56, 580ee36d): PORT_GPU=1 routes sprite()/port_draw_triangle_x() (flps0F00/0D00/0600, sprite sets, clay), flClear, flFlip through PortHalGpu via port/shims/host_gpu_front.c (texture cache by content hash, coherent readback for port_framebuffer()). make -C port gputest: sprite set 433 frames 0/90/300/585 CPU vs GPU byte-identical; 586-frame windowed Metal run identical; unit tests under PORT_GPU: clay no colour diff, gfx 1 rounding step + 1 diagonal-edge pixel, rest frame alpha 0xFF read back as 0x80 (a/128 storage, documented). make -C port test, claytest, motiontest, parsetest, slicetest OK. Not run: full title loop (native slice has none), Linux/Windows for this path. Details docs/port_hal_spike.md."
  }
 ];
