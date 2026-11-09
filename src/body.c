@@ -560,7 +560,33 @@ s32 oder_shot_ck(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/body", Pl_color_set);
 
-INCLUDE_ASM("asm/nonmatchings/body", pl_color_ck);
+s32 pl_color_ck(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 pl_color_ck(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s32 side = arg0 ^ 1;
+    s32 i = 0;
+    u8 *p;
+
+    if (0 < arg1) {
+        p = (u8 *)&player_work[arg0];
+        do {
+            if (arg2 == *(s8 *)(p + 0x51c) && arg3 == *(s8 *)(p + 0x520)) {
+                return 0xFF;
+            }
+            i++;
+            p++;
+        } while (i < arg1);
+    }
+    p = (u8 *)&player_work[side];
+    arg0 = 0;
+    do {
+        if (arg2 == *(s8 *)(p + 0x51c) && arg3 == *(s8 *)(p + 0x520)) {
+            return 0xFF;
+        }
+        arg0++;
+        p++;
+    } while (arg0 < 3);
+    return 0;
+}
 
 void game_move_sub();
 s32 game_sort_sub();
