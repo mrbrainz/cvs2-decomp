@@ -262,7 +262,7 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_pcng_01);
 INCLUDE_ASM("asm/nonmatchings/ce", ce_dcol);
 
 s32 ce_work_set(void);
-M2C_UNK cs_c_edit_loadinit_name();
+void cs_c_edit_loadinit_name(void);
 M2C_UNK cs_c_edit_plt_editinit();
 M2C_UNK cs_c_edit_plt_kage();
 void cs_c_edit_plt_makage();
@@ -795,11 +795,16 @@ void cs_c_edit_init_name(void) {
     memcpy((s32 *) (color_edit_work.bytes + 0x10), (u8 *)PlayerName + ((s8) temp_v1 * 8), 8);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_loadinit_name);
+void cs_c_edit_loadinit_name(void) {
+    memcpy((s32 *) (color_edit_work.bytes + 0x10), (u8 *)PlayerName + (*(&player_work->unk_001 + (color_edit_work.bytes[0xc] * 0x5D0)) * 8), 8);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_save_name);
 
-INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_def_name);
+void cs_c_edit_def_name(void);
+void cs_c_edit_def_name(void) {
+    memcpy((s32 *) (color_edit_work.bytes + 0x10), (u8 *)player_name_init_tbl + (*(&player_work->unk_001 + (color_edit_work.bytes[0xc] * 0x5D0)) * 8), 8);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_draw_name);
 
