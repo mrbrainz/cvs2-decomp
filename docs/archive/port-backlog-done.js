@@ -727,5 +727,21 @@
   "done_when": "The allocation site of 0x4706C0/0x4706D4 is recorded; the thunk handles non-null pointers; a run through a round end continues past the transition; gated replay md5 unchanged.",
   "note": "2026-11-09 DONE (52236ffa). Cause: thunk_flMeltTransTerminate misread 0x121820 as newlib free; it is flReleaseSSHandle (src/st09.c flMeltTransTerminate, config/symbol_addrs.txt). pl_mt[4]/[9] (0x4706C0/0x4706D4, pl_mt 0x4706B0) hold transition handles from flMeltTransInitialize (body_load, demo_play00); Nairobi RAM dump at flip 2600 shows 1 and 2, so the next Texture_Init after a round/match stopped the run. Fix: the thunk calls guest flReleaseSSHandle via callback() for non-null handles, logs [melt], zeroes both. Gated replay md5 b99a81399f97a0ee5bb0f2e06cd3b648, fight 30.0 flips/s. Scripted KO not reached: the gated replay inputs enter Training mode (user), which never ends a round. User live check 2026-11-09 (Single Match): two KOs and progressed to the next opponent with no stop.",
   "origin": "user live run 2026-11-09"
+ },
+ {
+  "id": "P57",
+  "order": 46,
+  "phase": "Q1",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/recomp/README.md FPU (P07)"
+  ],
+  "title": "Fog F bit-exact check against PCSX2",
+  "description": "Split from P07: the fog F case was not tested. EE side: fog_enable_set 0x13FB10 -> fog_w 0x49D150 (start = end*16/((16+m)*2^e), uses div.s). Per-vertex F comes from VU1 microcode (runtime VU1 core, already FE_TOWARDZERO). Capture fog_w and a few XYZF2 F values in PCSX2 and compare with the recomp at the same scene.",
+  "done_when": "fog_w and sampled F values match PCSX2 bit for bit, recorded as fpu_cases.txt lines or a probe check.",
+  "note": "2026-11-09: fog start done (f81629a3, 2c38313f). fog_enable_set 0x13FB10 with fog_w[1]=0x31: PCSX2 start 0x44B1F0F1 (nearest; chop 0x44B1F0F0), recomp matches; Kenya stage 0x4243294A matches too. Confirms div.s rounds to nearest. Case in port/recomp/fpu_cases.txt. Per-vertex F split to P59 (user 2026-11-09)."
  }
 ];
