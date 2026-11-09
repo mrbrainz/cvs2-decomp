@@ -1570,7 +1570,17 @@ void pl11_sp70(PLW *arg0) {
     pl_char_set(arg0, 2, 0x35);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl11", pl11_sp71);
+void pl11_sp71(PLW *wk);
+void pl11_sp71(PLW *wk) {
+    if (wk->frm_02 != 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 1;
+        wk->timer = 0x32;
+        pls11_set(wk, 3);
+        pl_spcom_ef(wk, 0x1D, 0x4F);
+    }
+    pl_char_move(wk);
+}
 
 void pl11_sp72();
 void pl11_sp72(PLW *wk) {
