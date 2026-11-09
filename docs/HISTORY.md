@@ -15,6 +15,19 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-09 (Match: Near-miss sweep batch integration, +6 matched, 1,920 -> 1,914 game INCLUDE_ASM; Antigravity):
+  1. Investigated lowest-diff near misses (`diff 1-3`) and solved 6 targets to exact bit-for-bit MATCH (0 diff lines):
+     - `gameover/name_entry_set`: matched nested loops structure using double `do { ... } while (...)` loops.
+     - `is_356080/back_gun`: matched loop condition and register assignment order via `ret = take_kouho(...)` check.
+     - `dm/oshi_set`: matched coordinate pushing logic using signed 32-bit arithmetic and `pos_x` updates.
+     - `st05/st05_0f_model_move`: matched GP-relative address lookup by typing `extern s16 *st05_0f_adrs[1];`.
+     - `dm/gp_at_calc`: matched guard point table lookup by indexing 2D array `extern s32 gp_at_tbl[][3];` and tuning `var_s1` delay slot.
+     - `traininginit/TrainingTurboSet`: matched training turbo speed setting via `Sys->unk_03B[0xDC] = turbo_tbl__237[CS_Train_Work.a[0x14]];`.
+  2. Staged all 6 matches via `match_queue_integrate.py stage` and integrated batch via `match_queue_integrate.py integrate --row-owner`: commit `378d67ba`.
+  3. Verified byte-identical build with `ninja` (OK) and `python3 tools/coverage.py --check` (OK).
+  4. Progress: 1,920 -> 1,914 game INCLUDE_ASM (83.01%, 9,350 of 11,264 game functions matched; whole tree 4,270). Released Match row.
+
+
 - 2026-11-09 (Match: Wave 2 exact/near-twin matching campaign, +6 matched, 1,926 -> 1,920 game INCLUDE_ASM; Antigravity):
   1. Solved anchor functions and transplanted twin siblings across clusters:
      - `ce/cs_c_edit_def_name` & `ce/cs_c_edit_loadinit_name`: solved character edit name loading by modeling `color_edit_work.bytes[0xc] * 0x5D0` player index addressing and `memcpy` of `player_name_init_tbl` and `PlayerName`. Bit-for-bit MATCH on both!
