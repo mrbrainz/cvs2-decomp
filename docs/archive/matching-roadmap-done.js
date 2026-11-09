@@ -3125,5 +3125,27 @@
   "description": "Currently 0 remaining game functions have an already-matched exact twin, so `t1` (`match_twin_repair.py`) skips 100% of targets. However, 64 remaining game functions across 30 clusters share an 100% identical opcode sequence with other unmatched game functions (starting with `st00/st00_0b_move`+`st00_0c_move` d=2, `pshl19/pshl19_03_mov00` d=4 + `pshl2e/pshl2e_03_mov00` d=76, `pl_2BD270/CpSnd_cm_vo_Req`+`CpSnd_cw_vo_Req` d=5, `pshl05/type03_mov_0029DB10`+`type04_mov_0029DDB0` d=6/11, `pl_2960A0/combo_kick`+`combo_punch` d=7, `ce/cs_c_edit_def_name`+`cs_c_edit_loadinit_name` d=8, `ef_2C2D60/set03_char_move`+`set09/set09_char_move` d=9, `pl1f/pl1f_nml_p00`+`pl11/pl11_nml_p00` d=9/20, `bat/bat_800_die`+`bat_d00_die` d=12/32, `em_184520/em_reada17`+`a16`+`617`+`616` 4-fn cluster). (1) Match the lowest-diff anchor function in each accessible cluster using `tucmp.py` and immediately run `match_twin_repair.py` to transplant and stage all cluster siblings via `match_queue_integrate.py stage`. (2) Extend `match_twins.py` / `match_twin_repair.py` with a `--near` mode (edit distance <= 2 opcodes, e.g. branch polarity `beqz`/`bnez` or signed/unsigned load width) to transplant from already-matched near-twins.",
   "done_when": "Anchor functions and their transplanted exact-twin siblings are staged and batch-integrated with byte-identical `ninja` and `coverage.py --check`; near-twin mode in `match_twins.py` / `match_twin_repair.py` is tested and swept over remaining game functions.",
   "note": "2026-11-09 Antigravity: Solved and transplanted 13 game functions across exact and near-twin clusters (pshl19/pshl19_03_mov00 128 insns, pshl2e/pshl2e_03_mov00, em_184520/em_reada17, em_reada16, em_read617, em_read616, body/pl_color_ck, pl_1B4C80/pl_color_ck_001B7FF0, pshl19/pshl19_03_int, pshl2e/pshl2e_03_int, cmd/dash_check, pl14/pl14_sp53, init_3522D0/write_temp). Batch integrated in 2 commits (b359c596, a0b5bf84), dropping game INCLUDE_ASM from 1,939 to 1,926. Extended match_twins.py and match_twin_repair.py with --near option (Levenshtein opcode distance <= 2, dynamic programming operand alignment), added unit tests in test_match_twins.py and test_match_twin_repair.py, and ran CPU sweep."
+ },
+ {
+  "id": "R176",
+  "order": 147,
+  "phase": "P4",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R174"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_bundle.py",
+   "tools/test_match_bundle.py",
+   "tools/match_daemon.py",
+   "tools/match_ladder.py",
+   "tools/tucmp.py"
+  ],
+  "title": "TU-context sibling injection and multi-turn tucmp compiler feedback in match_bundle / t4 refinement",
+  "description": "185 of 195 remaining functions at `diff <= 8` and 443 of 513 at `diff 9-30` already ran through `t4` without matching because `match_bundle.py` builds a standalone prompt (`cmpfn.py` context) lacking the target TU's matched sibling functions, `static` helper signatures and TU-local struct/table definitions, and only gives 1-2 shots. Upgrade `match_bundle.py` and `match_daemon.py`: (1) score `t4` proposals in real TU context via `tucmp.py` rather than standalone `cmpfn.py` when TU compilation succeeds; (2) automatically include up to 2 already-matched sibling functions from `src/<tu>.c` (selected by highest shared callee/global/opcode overlap) and TU-top struct/extern declarations in the prompt bundle; (3) support a `--reopen-t4` / bundle-version tag so targets whose previous `t4` attempt used the old standalone bundle can be retried across the `diff 1-25` pool (417 functions) up to 4 compiler-feedback turns.",
+  "done_when": "match_bundle.py includes matched TU siblings and TU decls with unit tests in test_match_bundle.py; t4 scores with tucmp.py and feeds back exact TU instruction diffs; reopening t4 on the diff<=25 pool is supported without manual DB edits.",
+  "note": "2026-11-09 (Gemini): match_bundle diff() uses tucmp with fallback to cmpfn; injects TU top decls and up to 2 matched siblings; added BUNDLE_VERSION and --reopen-t4 flag in match_ladder and match_daemon; unit tests pass."
  }
 ];
