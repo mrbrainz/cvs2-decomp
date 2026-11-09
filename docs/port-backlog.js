@@ -363,25 +363,6 @@
     "note": "2026-11-08 EVIDENCE: after the GS work (P48 + banded raster) the fight is EE-bound, and the game's vsync wait in flFlip spends 712 of 779 samples in EeScheduler::checkpointDue stepping the IOP (IopKernel::beginNextReady, nextWakeCycle): making IOP scheduling cheaper, or skipping idle waits to the next event, now raises fight flips/s directly (try/scratch/p49/fight2.sample.txt). 2026-11-08 DEPRIORITISED (user): optimises emulated layers the native port replaces (P23); current ~27 flips/s is enough to test with."
    },
    {
-    "id": "P53",
-    "order": 43,
-    "phase": "Q3",
-    "size": "M",
-    "status": "In progress",
-    "depends": [],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/recomp/sound_hle.cpp",
-     "port/shims/host_snd.c",
-     "docs/assets.md sound"
-    ],
-    "title": "Wrong move voice/SE lines in live fights (sound HLE id mapping)",
-    "description": "User live run 2026-11-09 (Ryu): Hurricane Kick plays the Shoryuken voice line; Shoryuken plays no sound; Hadouken plays a sound that is not a move line. Points at a wrong request-to-sample mapping (bank/index offset or wrong pack) in the sd*N HLE (sound_hle.cpp -> host_snd). UNVERIFIED: cause not traced; capture the sd*N request ids per move and compare with the voice pack index.",
-    "done_when": "Ryu Hadouken, Shoryuken and Hurricane Kick each play their own voice line in a live run; request ids per move recorded with addresses.",
-    "note": "2026-11-09: cause found and fixed, awaiting user live check. PCSX2 (DebugServer, conditional bp on sdRequestN 0x304660, a0==0x33): real game sends id 0x19 for Ryu's Hurricane Kick, same as the port (caller CpSnd_pl_vo_Req 0x2BD3F0 <- pl_chr_tbl_sd 0x2BEBD0, data code 0x3019); real tsb2_005528D0 slot-3 table matches our pack. User labels of rendered Tseq entries: 0x18 Hadouken, 0x19 Tatsumaki, 0x1A Shoryuken short. Fix: host_snd.c tmsndRequest plays Tseq[id] instead of Tseq[rec[9]] (rec[9] meaning UNVERIFIED; IRX path not traced). Offline renders of ids 0x18/0x19/0x1A match those lines byte for byte; make -C port test OK; gated replay md5 b99a81399f97a0ee5bb0f2e06cd3b648, fight 30.0 flips/s. Also affects stage/system SE whose rec[9] != id (system pack 23 of 94 records). Code landed inside another session's commits 413653de (host_snd.c) and b98d6b49 (sound_hle.cpp caller logging).",
-    "origin": "user live run 2026-11-09"
-   },
-   {
     "id": "P54",
     "order": 44,
     "phase": "Q3",
@@ -396,7 +377,7 @@
     "title": "Ryu sprite disappears/flickers on Nairobi stage (not reproduced by script)",
     "description": "User live runs 2026-11-09: on Nairobi (C groove, Ryu vs Kyo) Ryu disappears and reappears as he moves across the stage. Not tied to Hadouken. User report: after Hurricane Kick, Hadouken, Shoryuken, then moving while attacking (forward+punch, jump+punch), Ryu vanishes on the Shoryuken and the glitching starts; repro is not consistent live. UNVERIFIED hypotheses: GS depth test in port/recomp/gs_raster.cpp:414-446 ignores TEST.ZTE (bit 16) and does not clamp z to the Z buffer format; or scissor/clip against the 3D stage.",
     "done_when": "After Hadouken the player stays visible in a live run and a scripted repro; cause recorded with addresses.",
-    "note": "2026-11-09 ON HOLD (user). Scripted repros (try/scratch/p54/run.sh, NAIROBI=1 adds three stage-select Ups and shifts later inputs +36 flips; CVS2_PROBE_PNG_FLIP=list from 851fc27a) did not reproduce: ice Hadouken r1, Nairobi Hadouken n2, Nairobi walk right w1 and left w3, weave-off field pairs w2 (Ryu drawn in all frames 2800/2801/2920/2921). Shoryuken sequence s1 (srk_seq.txt) started but not reviewed. Next: a recorded live input session (live recording + per-port script) to get a deterministic repro.",
+    "note": "2026-11-09 ON HOLD (user). Scripted repros (try/scratch/p54/run.sh, NAIROBI=1 adds three stage-select Ups and shifts later inputs +36 flips; CVS2_PROBE_PNG_FLIP=list from 851fc27a) did not reproduce: ice Hadouken r1, Nairobi Hadouken n2, Nairobi walk right w1 and left w3, weave-off field pairs w2 (Ryu drawn in all frames 2800/2801/2920/2921). Shoryuken sequence s1 (srk_seq.txt) started but not reviewed. Next: a recorded live input session (live recording + per-port script) to get a deterministic repro. User screenshot 2026-11-09 11:53 (live, Nairobi, after the P53 fix): Ryu vs Kyo (Kyo in the olive alternate colour, fully drawn at the right edge); Ryu is not drawn at all except a thin striped fragment at the bottom centre between the two groove labels, so the whole sprite is missing, not clipped by stage geometry.",
     "origin": "user live run 2026-11-09"
    },
    {
@@ -451,7 +432,8 @@
    "P47",
    "P48",
    "P51",
-   "P52"
+   "P52",
+   "P53"
   ]
  },
  "archive": "archive/port-backlog-done.js"
