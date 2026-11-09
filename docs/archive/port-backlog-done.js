@@ -743,5 +743,21 @@
   "description": "Split from P07: the fog F case was not tested. EE side: fog_enable_set 0x13FB10 -> fog_w 0x49D150 (start = end*16/((16+m)*2^e), uses div.s). Per-vertex F comes from VU1 microcode (runtime VU1 core, already FE_TOWARDZERO). Capture fog_w and a few XYZF2 F values in PCSX2 and compare with the recomp at the same scene.",
   "done_when": "fog_w and sampled F values match PCSX2 bit for bit, recorded as fpu_cases.txt lines or a probe check.",
   "note": "2026-11-09: fog start done (f81629a3, 2c38313f). fog_enable_set 0x13FB10 with fog_w[1]=0x31: PCSX2 start 0x44B1F0F1 (nearest; chop 0x44B1F0F0), recomp matches; Kenya stage 0x4243294A matches too. Confirms div.s rounds to nearest. Case in port/recomp/fpu_cases.txt. Per-vertex F split to P59 (user 2026-11-09)."
+ },
+ {
+  "id": "P58",
+  "order": 47,
+  "phase": "Q1",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/recomp/README.md FPU (P07)"
+  ],
+  "title": "Live fight below 30 flips/s shows field-weave combing",
+  "description": "User live runs 2026-11-09: fight 23-26 flips/s (menus ~52) and visible interlacing in motion, same with CVS2_FPU_NEAREST=1, so not P07. Gated replay fight measures 30.0. Find what makes live fights slower than the gate (stage, both players, sound) and whether weave_fields (probe.cpp) can pair fields by guest field parity instead of flip order when below 30 flips/s. Related speed tickets: P49, P50.",
+  "done_when": "Live fight at >= 30 flips/s or no combing at the measured rate, checked live by the user.",
+  "note": "2026-11-09: closed. Fields were already paired by guest vsync parity; combing was motion between fields. Motion-adaptive deinterlace in probe.cpp (fcd5811e), CVS2_DEINT=0 = plain weave. User checked live: clean at ~24 flips/s. Live speed cost is library VU1 (P49)."
  }
 ];
