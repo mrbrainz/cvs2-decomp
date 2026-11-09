@@ -35,6 +35,12 @@ class RepairTests(unittest.TestCase):
         self.assertEqual(r.classify(self.asm, 2, ['-bnez v0,foo'])[1], ['branch'])
         self.assertIn('not-near', r.classify('  nop\n', 2, ['-bnez v0,foo'])[2])
         self.assertIsNotNone(r.classify(self.asm, 2, [])[2])
+        # R174: allows score <= 20 even if similarity < 0.95
+        long_asm = 'glabel f\n' + '  nop\n' * 20
+        # 20 insns, count=20, 2*count=40. If score=10, similarity = 1 - 10/40 = 0.75 (< 0.85 and < 0.95)
+        sim, classes, err = r.classify(long_asm, 10, ['-bnez v0,foo'])
+        self.assertEqual(err, None)
+        self.assertEqual(classes, ['branch'])
 
     def test_only_applicable_existing_variants(self):
         candidates, reasons = r.directed_candidates('tu/f', self.draft.read_text(), self.asm, ['branch'])

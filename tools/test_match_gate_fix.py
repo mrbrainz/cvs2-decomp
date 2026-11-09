@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """R161: Gate Auto-Fixer classification and deterministic call-arity repair."""
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -127,6 +128,29 @@ class ClassTests(unittest.TestCase):
         self.assertEqual(self.cls('void fn(void *a) {\n x = (second half of s64);\n}\n'), 's64')
         self.assertEqual(self.cls('void fn(void *a) {\n s32 saved_reg_s1;\n y = saved_reg_s1;\n}\n'), 'stack')
         self.assertEqual(self.cls('void fn(void *a) {\n g(a);\n}\n'), 'compile')
+
+
+class SaveRecordTests(unittest.TestCase):
+    def test_save_record_clears_downstream_tiers(self):
+        import match_db
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Path(tmp)
+            rec = {
+                'target': 'tu/f',
+                'best': '/old.c',
+                'best_score': 10,
+                'gate': 'wait',
+                'tiers': {'t0': {'score': 10}, 't1': {'score': 8}, 't2': {'skipped': 'no draft'}, 't4': {'calls': 1}}
+            }
+            match_db.ladder_save(store, {'tu/f': rec})
+            G._save_record('tu/f', Path('/new.c'), 5, store=store)
+            loaded = match_db.ladder_load(store, {'tu/f'})['tu/f']
+            self.assertEqual(loaded['best'], '/new.c')
+            self.assertEqual(loaded['best_score'], 5)
+            self.assertIsNone(loaded.get('gate'))
+            self.assertIn('t0', loaded['tiers'])
+            for t in ('t1', 't2', 't3', 't4', 't5'):
+                self.assertNotIn(t, loaded['tiers'])
 
 
 if __name__ == '__main__':

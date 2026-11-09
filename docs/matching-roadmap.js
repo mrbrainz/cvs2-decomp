@@ -336,26 +336,6 @@
     "done_when": "A submitted or integrated row no longer shows its old queue owner as if it were working; the current ladder target shows the live run; Rust and Python rows match (cargo parity test); adapter and cargo tests cover both cases."
    },
    {
-    "id": "R174",
-    "order": 145,
-    "phase": "P3",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_gate_fix.py",
-     "tools/test_match_gate_fix.py",
-     "tools/match_ladder.py",
-     "tools/test_match_ladder.py",
-     "tools/match_repair.py",
-     "tools/test_match_repair.py"
-    ],
-    "title": "Draft-fingerprint tier invalidation, t2 TU-context scoring and resweep of 196 orphaned targets",
-    "description": "99% of the 1,939 remaining game targets (1,920) have `t0..t3` permanently marked done in `matching.db` (`tiers_json`), and `match_gate_fix.py:_save_record()` updates `best`/`best_score` without clearing stale `t1..t4` entries (`{'skipped': 'no draft'}`), leaving 196 repaired game targets with a valid `best_diff` where `t2` was never run and 68 R170-improved drafts skipped by `match_ladder.py`. Furthermore, `match_repair.py:classify()` aborts whenever `similarity < 0.95` (blocking any 40-insn function with diff >= 5) and scores candidates with standalone `cmpfn.py` rather than `tucmp.py`. Fix: (1) update `match_gate_fix.py:_save_record()` to clear `t1..t5` from `rec['tiers']` whenever a draft is repaired or improved; (2) record `input_sha` on each tier in `match_ladder.py` so `step()` automatically re-runs downstream tiers when `best` draft SHA changes; (3) relax `match_repair.py:classify()` to allow repair up to `score <= 20` (or `similarity >= 0.85`) and support TU-context scoring via `tucmp.py`; (4) reset stale `t1..t3` entries on the 196 orphaned targets + 68 R170 drafts in `matching.db`, run a parallel CPU sweep, and batch-integrate any verified 0-diff matches.",
-    "done_when": "Unit tests in test_match_gate_fix.py, test_match_ladder.py and test_match_repair.py pass; changing a draft or running match_gate_fix invalidates downstream tiers; all 196 orphaned targets and 68 R170 drafts are re-evaluated through t1/t2 with any 0-diff matches integrated byte-identically."
-   },
-   {
     "id": "R176",
     "order": 147,
     "phase": "P4",
@@ -481,6 +461,7 @@
    "R171",
    "R172",
    "R173",
+   "R174",
    "R175",
    "R18",
    "R19",

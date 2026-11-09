@@ -278,12 +278,22 @@ def keep(draft):
 
 def run_target(rec, cfg, fns, parked, on_change):
     def step(name, tier_fn):
-        if name in rec['tiers'] or rec['best_score'] == 0:
+        if rec['best_score'] == 0:
             return
+        current_fp = fingerprint(rec['best'])
+        prior = rec['tiers'].get(name)
+        if prior is not None:
+            # If input_sha recorded matches current_fp, skip; if fingerprint changed or t0 already ran, keep skipping or re-run
+            if name == 't0':
+                return
+            if isinstance(prior, dict) and prior.get('input_sha') == current_fp:
+                return
+            if current_fp is None and isinstance(prior, dict) and prior.get('skipped') == 'no draft':
+                return
         if name not in cfg['tiers']:
             return
         if name != 't0' and rec['best'] is None:
-            rec['tiers'][name] = {'skipped': 'no draft'}
+            rec['tiers'][name] = {'skipped': 'no draft', 'input_sha': current_fp}
             return
         on_change(rec, name)
         t = time.time()
@@ -292,23 +302,28 @@ def run_target(rec, cfg, fns, parked, on_change):
         if improved:
             dr = keep(dr)
         rec['tiers'][name] = dict(info or {}, score=s, draft=str(dr) if (dr and improved) else None,
-                                  improved=improved, wall_s=round(time.time() - t, 1))
+                                  improved=improved, wall_s=round(time.time() - t, 1),
+                                  input_sha=current_fp)
         if improved:
             rec['best'], rec['best_score'] = str(dr), s
 
     for name in ('t0', 't1', 't2', 't3'):
         step(name, fns[name])
-    if rec['best_score'] != 0 and 't4' in cfg['tiers'] and 't4' not in rec['tiers']:
-        llm_enabled = bool(cfg.get('llm') or cfg.get('codex'))
-        provider = (cfg.get('llm_provider') or 'codex').strip().lower()
-        reason = gate(rec, cfg, parked) if llm_enabled else f'{provider} not enabled'
-        rec['gate'] = reason or 'pass'
-        if reason is None:
-            rec['sent'].append(fingerprint(rec['best']))
-            before = rec['best_score']
-            step('t4', fns['t4'])
-            if better(rec['best_score'], before):
-                rec['tiers'].pop('t5', None)  # new LLM draft: re-run CPU repair on it
+    if rec['best_score'] != 0 and 't4' in cfg['tiers']:
+        current_fp = fingerprint(rec['best'])
+        prior_t4 = rec['tiers'].get('t4')
+        t4_needed = prior_t4 is None or (isinstance(prior_t4, dict) and prior_t4.get('input_sha') != current_fp)
+        if t4_needed:
+            llm_enabled = bool(cfg.get('llm') or cfg.get('codex'))
+            provider = (cfg.get('llm_provider') or 'codex').strip().lower()
+            reason = gate(rec, cfg, parked) if llm_enabled else f'{provider} not enabled'
+            rec['gate'] = reason or 'pass'
+            if reason is None:
+                rec['sent'].append(current_fp)
+                before = rec['best_score']
+                step('t4', fns['t4'])
+                if better(rec['best_score'], before):
+                    rec['tiers'].pop('t5', None)  # new LLM draft: re-run CPU repair on it
     if 't5' in cfg['tiers'] and rec['tiers'].get('t4', {}).get('improved') and 't5' not in rec['tiers']:
         sub = {}
         for name in ('t2', 't3'):

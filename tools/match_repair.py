@@ -36,8 +36,14 @@ def classify(asm, score, body):
         classes.append('allocation')
     if 'jal' in ops or any(re.search(r'\ba[0-3]\b', line) for line in changed):
         classes.append('abi')
-    if similarity is None or similarity < 0.95:
-        return similarity, [], 'not-near: similarity below 0.95'
+    if similarity is None:
+        return None, [], 'not-near: no similarity'
+    if count < 4:
+        # Very short function (<4 insns): require high similarity
+        if similarity < 0.85:
+            return similarity, [], f'not-near: similarity {similarity:.3f} below 0.85'
+    elif not (score is not None and score <= 20 or similarity >= 0.85):
+        return similarity, [], f'not-near: score {score} > 20 and similarity {similarity:.3f} < 0.85'
     if not changed:
         return similarity, [], 'no usable instruction diff'
     return similarity, classes, None if classes else 'unsupported diff class'
@@ -267,6 +273,23 @@ def directed_candidates(target, code, asm, classes):
 
 
 def score_draft(target, path):
+    tu, fn = target.split('/')
+    # Try scoring in real TU context via tools/tucmp.py first
+    p = subprocess.run([sys.executable, str(ROOT / 'tools/tucmp.py'), tu, fn, str(path), '-v'],
+                       cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                       env=scratch_runs.environment(), timeout=120)
+    out = (p.stdout + p.stderr).strip()
+    if p.returncode == 0 and out:
+        lines = out.splitlines()
+        first_line = lines[0] if lines else ''
+        diff_lines = [line for line in lines[1:] if not line.startswith(('---', '+++'))]
+        if first_line.endswith(': MATCH'):
+            return 0, diff_lines
+        m = re.search(r': (\d+) diff lines$', first_line)
+        if m:
+            return int(m.group(1)), diff_lines
+
+    # Fall back to standalone cmpfn.py
     result = subprocess.run([sys.executable, str(ROOT / 'tools/cmpfn.py'),
                              str(ROOT / 'asm/nonmatchings' / (target + '.s')), str(path), bundle.FLAGS, '-v'],
                             cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True,
