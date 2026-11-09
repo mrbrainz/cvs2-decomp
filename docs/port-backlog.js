@@ -362,24 +362,6 @@
     "title": "HAL replay of the title capture on Windows (SDL3 GPU, D3D12)",
     "description": "P23 ran SDL3 GPU on macOS Metal and Linux Vulkan only. Build port/build/hal_replay on Windows (SDL3, DXIL shaders via SDL_shadercross or SPIR-V on Vulkan) and replay the title capture.",
     "done_when": "Title capture replays on Windows with the same diff summary as macOS/Linux (25 px >8 or explained); numbers added to docs/port_hal_spike.md."
-   },
-   {
-    "id": "P62",
-    "order": 51,
-    "phase": "Q8",
-    "size": "S",
-    "status": "Ready",
-    "depends": [
-     "P60"
-    ],
-    "row": "Port / Render/draw",
-    "read": [
-     "docs/port_hal_spike.md flib front end (P60)",
-     "port/Makefile SDL_CONFIG"
-    ],
-    "title": "Move the port shims from SDL2 to SDL3 (one SDL in every binary)",
-    "description": "The shim programs link sdl2-compat (SDL2 API) for window/pad/rumble and SDL3 for the GPU path. On macOS a name both export binds to the first library on the link line, so host_gpu_sdl3.c avoids shared names (SDL_Init, SDL_CreateWindow, SDL_DestroyWindow); on Linux (flat namespace) the mix is not safe at all. Port host_render.c present, the pad/rumble shims and port/tools (pad_smoke, sprite_test) to SDL3 and drop SDL2 from the Makefile.",
-    "done_when": "No SDL2 in port/Makefile or port/shims; make -C port test, smoke, spritetest, gputest pass; host_gpu_sdl3.c uses SDL_Init/SDL_CreateWindow/SDL_DestroyWindow normally."
    }
   ],
   "completed_ids": [
@@ -425,7 +407,8 @@
    "P55",
    "P57",
    "P58",
-   "P60"
+   "P60",
+   "P62"
   ]
  },
  "archive": "archive/port-backlog-done.js"
