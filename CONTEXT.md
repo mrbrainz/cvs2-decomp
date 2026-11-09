@@ -16,8 +16,9 @@ Study decomp of **Capcom vs. SNK 2 (PS2, SLUS-20246)** from the user's disc. Aim
 - Match: byte-identical build; game code **9,350 of 11,264 matched (83.01%, 1,914 INCLUDE_ASM)**; whole tree 4,270 = 1,914 game + 2,356 library/SDK (crt0 incl.); **game INCLUDE_ASM is the count we track**. Library classification follows candidates.LIB (network/SDK/CRI/rfu000 syscall stubs/setresult usbkb kept asm); `python3 tools/match_progress.py`. Hand matches docs/hand-matches.json; bulk tools/automatch.py; bounded runs docs/parallel-matching.md.
 - RE: D07 natural intro exit traced (Ryu 0x1C2BCC, training 0x2726D4; harness follow-up pending); super freeze = W+0x1A4 (50 calls), W+0x141 throw/shell invuln, opp+0x14D P1 hitstop; executed traces s74–s84 (docs/mechanics.md, HISTORY). Frame data: `tools/framedata.py export --json` (2,804 moves).
 - Port: PS2Recomp stock (never edited); P51 restores fight colours, frame-buffer layout and a banded GS raster backend of our own (fight 30-34 flips/s); field weave + bilinear present; P07 EE FPU rounding (chop, guest float libm, 10/10 PCSX2 cases). Static recomp GS DMA routed to host window & PNG export (P03); 12,815 bodies, title frame verified; slice 10,312/10,312 (Hitck_move real in scheduler copy, P09).
+- Port renderer: P23 HAL `PortHalGpu` + SDL3 GPU backend (Metal/Vulkan) replays the title capture within blend rounding of the GS render (docs/port_hal_spike.md); flib front end P60.
 - Port 3D: dequeue 0x123CEC→0x123CF0 verified (s83c); insertion semantics UNVERIFIED (FLIB).
-- Last updated 2026-11-09 (Near-miss sweep campaign: +6 game matches, 1,914 game INCLUDE_ASM; see HISTORY).
+- Last updated 2026-11-09 (P23 renderer HAL closed; Near-miss sweep +6, 1,914 game INCLUDE_ASM; see HISTORY).
 
 ## Next (to-dos live in backlogs, not here)
 Open docs/backlogs.html (tabs) or read the data files directly. Pick the lowest-order `Ready` item whose depends are Done and whose `row` is free; read only its `read` refs; on finish set status Done + dated `note`, then run `node tools/backlog.mjs sync`.
@@ -39,18 +40,18 @@ Active files contain only unfinished work plus compact `completed_ids` for depen
 ## Ownership (one writer per row)
 | Category | Area | Files | Owner | Status |
 |---|---|---|---|---|
-| Docs | Operating manual | AGENTS.md, CONTEXT.md, docs/README.md, docs/parallel-matching.md, docs/matching-worker.md, docs/HISTORY.md, docs/archive/history-*.md, docs/TECH_DEBT.md, docs/scratch-lifecycle.md, NOTES.md | claude-opus-5-5/P23 2026-11-09 | claimed |
-| Backlog | Board and ticket data | docs/backlogs.html, docs/port-backlog.js, docs/research-backlog.js, docs/matching-roadmap.js, docs/tech-debt.js, docs/archive/*-done.js, docs/backlog-workflow.md, tools/backlog.mjs, tools/test_backlog.mjs | claude-opus-5-5/P23 2026-11-09 | claimed |
+| Docs | Operating manual | AGENTS.md, CONTEXT.md, docs/README.md, docs/parallel-matching.md, docs/matching-worker.md, docs/HISTORY.md, docs/archive/history-*.md, docs/TECH_DEBT.md, docs/scratch-lifecycle.md, NOTES.md | – | free |
+| Backlog | Board and ticket data | docs/backlogs.html, docs/port-backlog.js, docs/research-backlog.js, docs/matching-roadmap.js, docs/tech-debt.js, docs/archive/*-done.js, docs/backlog-workflow.md, tools/backlog.mjs, tools/test_backlog.mjs | – | free |
 | Match | Live dashboard | tools/match_dashboard.py, tools/match_dashboard_contract.py, tools/test_match_dashboard_contract.py, tools/match_dashboard_cvs2.py, tools/test_match_dashboard_adapter.py, tools/match_dashboard_cvs2_contract.py, tools/match_dashboard_json.py, tools/test_match_dashboard_portable.py, tools/test_match_dashboard.py, docs/matching-dashboard.*, docs/workbench-*, tools/hand_matches.py, tools/test_hand_matches.py, docs/hand-matches.json, STATUS.md, tools/match_progress.py, tools/test_match_progress.py, tools/match_runs.py, tools/test_match_runs.py, tools/test_match_resilience.py, tools/dashboard-tauri/, Matching Dashboard.command, .github/workflows/dashboard-tauri.yml | – | free |
 | Match | Matching / automatch | src/*.c, tools/{match_ladder,match_ladder_integrate,test_match_ladder,test_match_ladder_integrate,scratch_*,test_scratch_*,matching_survey,match_bundle,match_daemon,matching,test_matching,automatch,automatch_variants,match_worker,cmpfn,tucmp,match_normalize,test_cmpfn,test_match_isolation,test_match_isolation_contract,failfix,plw_fields,gen_struct,fix_call_args,fix_uninit_args,match_supervisor,test_match_supervisor,match_results,test_match_results,permute_splice,permute,permute_batch,call_clobbers,plw_type,test_call_clobbers_plw_type,atomic_write,test_atomic_write,match_baseline,test_match_baseline,test_match_bundle,match_repair,test_match_repair,match_gate_fix,test_match_gate_fix,match_local,match_local_bench,test_match_local,match_db,test_match_db,xplat,test_xplat,match_queue_integrate,test_match_queue_integrate,match_twins,test_match_twins,match_twin_repair,test_match_twin_repair}.py, try/am_bulk.py | – | free |
 | Match | Shared headers | include/fields/PLW.txt, include/plw.h | – | free (coordinator only) |
 | RE | Mechanics docs | docs/mechanics.md | – | free |
 | Data | Frame data | tools/framedata.py, tools/framedata_diff.py, tools/test_framedata_diff.py, tools/charset_calls.py, tools/test_framedata.py, tools/test_charset_calls.py, tools/symbol_addrs.py, tools/test_symbol_addrs.py, docs/chardata.md | – | free |
-| Port | Render/draw | port/shims/host_{draw,render,tex,ss}.c | claude-opus-5-5/P23 2026-11-09 | claimed |
+| Port | Render/draw | port/shims/host_{draw,render,tex,ss}.c | – | free |
 | Port | 3D | port/shims/host_{clay,motion}.c, port/tests/test_host_clay.c | – | free |
 | Port | Audio | port/shims/host_snd.c, port/tests/test_host_snd.c | – | free |
-| Port | Game slice / build | port/game/, port/tools/, port/Makefile | claude-opus-5-5/P23 2026-11-09 | claimed |
-| Port | Static recomp | port/recomp/, tools/recomp_*.py, tools/find_files.py, tools/test_find_files.py | claude-opus-5-5/P23 2026-11-09 | claimed |
+| Port | Game slice / build | port/game/, port/tools/, port/Makefile | – | free |
+| Port | Static recomp | port/recomp/, tools/recomp_*.py, tools/find_files.py, tools/test_find_files.py | – | free |
 | Data | Asset tools | tools/{melt,tex,snd,clay,ss,em_dump,vudis,ee_interp,afs,pine,pcsx2dbg}.py, tools/test_assets.py, tools/pcsx2-debugserver/, docs/assets.md | – | free |
 
 Claim: set Owner `model/session + date`, Status `claimed`; commit alone: `git commit -m "CONTEXT: claim ..." -- CONTEXT.md`. Release on commit. Row taken → stop only work that needs that row; continue independent work. For Docs and Backlog, apply the short-claim rules below. index.lock → wait 15 s, retry, never delete. `src/` + `ninja` = Match row only. Read-only work needs no claim.

@@ -420,6 +420,24 @@
   "origin": "user live run 2026-11-06"
  },
  {
+  "id": "P23",
+  "order": 8,
+  "phase": "Q8",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Render/draw",
+  "read": [
+   "port/READINESS.md 3",
+   "port/FLIB.md Render state, Draw path"
+  ],
+  "title": "Renderer/platform HAL interface and desktop backend spike",
+  "description": "Define a narrow renderer interface over the ~35 flib draw entry points (flps0F00 sprites, flps0D00 quads, flExecuteClay, texture/CLUT upload, render target scale) that desktop and PSP backends both implement. Spike SDL3 GPU (Metal/Vulkan/D3D12) vs bgfx vs GL; OpenGL alone is capped at 4.1 and deprecated on macOS. Keep SDL for window, input and audio output. Render target scale is a parameter so 4K upscaling needs no later redesign.",
+  "done_when": "HAL header committed; one backend draws the title frame on macOS and one other OS; spike note records the chosen backend with evidence.",
+  "note": "2026-11-09 Done (26190b61): PortHalGpu backend interface in port_hal.h (screen-space sprite/triangle batches + decoded GS state, render_scale on the target only), shared decoders + merging submitter (host_hal_batch.c), SDL3 GPU backend chosen (host_gpu_sdl3.c; Metal macOS, Vulkan Linux), spike backends bgfx and GL 4.1. Title flip 620 replayed from a GS capture (CVS2_GS_CAPTURE, port/build/hal_replay): macOS Metal and Linux Vulkan (lavapipe, container) both within 6 levels of the GS render except 25 px. Evidence table in docs/port_hal_spike.md (SDL3 0.40 ms/frame, 0.3 us/call, 88 KB; bgfx 0.73 ms, 1.9 MB; GL 0.45 ms, 1.8 us/call). Windows UNVERIFIED (P61); flib front end not written (P60).",
+  "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
+ },
+ {
   "id": "P09",
   "order": 9,
   "phase": "Q5",

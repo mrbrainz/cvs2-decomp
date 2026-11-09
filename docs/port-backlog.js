@@ -57,23 +57,6 @@
   ],
   "activities": [
    {
-    "id": "P23",
-    "order": 8,
-    "phase": "Q8",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Render/draw",
-    "read": [
-     "port/READINESS.md 3",
-     "port/FLIB.md Render state, Draw path"
-    ],
-    "title": "Renderer/platform HAL interface and desktop backend spike",
-    "description": "Define a narrow renderer interface over the ~35 flib draw entry points (flps0F00 sprites, flps0D00 quads, flExecuteClay, texture/CLUT upload, render target scale) that desktop and PSP backends both implement. Spike SDL3 GPU (Metal/Vulkan/D3D12) vs bgfx vs GL; OpenGL alone is capped at 4.1 and deprecated on macOS. Keep SDL for window, input and audio output. Render target scale is a parameter so 4K upscaling needs no later redesign.",
-    "done_when": "HAL header committed; one backend draws the title frame on macOS and one other OS; spike note records the chosen backend with evidence.",
-    "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
-   },
-   {
     "id": "P04",
     "order": 9,
     "phase": "Q2",
@@ -362,6 +345,42 @@
     "title": "Per-vertex fog F bit-exact against PCSX2 (VU1)",
     "description": "Split from P57. F = ftoi4(max(0, min(255, (vf9.x - w) * vf9.y * 255))) is computed in VU1 microcode (runtime VU1 core, FE_TOWARDZERO). Capture one fogged batch in PCSX2 (VU1 input packet: vertices, matrices, vf9) and run the same input through the recomp VU1 path, comparing the XYZF2 F lanes.",
     "done_when": "F lanes of one captured fogged batch match PCSX2 bit for bit, recorded as a repeatable check."
+   },
+   {
+    "id": "P60",
+    "order": 49,
+    "phase": "Q8",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "P23"
+    ],
+    "row": "Port / Render/draw",
+    "read": [
+     "docs/port_hal_spike.md",
+     "port/FLIB.md Draw path",
+     "port/shims/host_draw.c"
+    ],
+    "title": "flib draw front end over the HAL (SDL3 GPU) in the native slice",
+    "description": "Route the native shims for flps0F00, flps0D00, flps0600/flExecuteClay, flClear/flFlip, texture/CLUT create/reload and flSetRenderState ALPHA/TEST/Z through PortHalGpu (port_hal.h) instead of the CPU rasteriser, with CLUT expansion in the front end and render_scale from config. Keep the CPU path as the test reference.",
+    "done_when": "A native-slice screen (spritetest set or the title screen) draws through the SDL3 GPU backend in a window and headless; headless output matches the CPU path within the P23 tolerance (blend rounding <= 4, edge pixels listed); make -C port test passes."
+   },
+   {
+    "id": "P61",
+    "order": 50,
+    "phase": "Q8",
+    "size": "S",
+    "status": "Backlog",
+    "depends": [
+     "P23"
+    ],
+    "row": "Port / Render/draw",
+    "read": [
+     "docs/port_hal_spike.md Reproduce"
+    ],
+    "title": "HAL replay of the title capture on Windows (SDL3 GPU, D3D12)",
+    "description": "P23 ran SDL3 GPU on macOS Metal and Linux Vulkan only. Build port/build/hal_replay on Windows (SDL3, DXIL shaders via SDL_shadercross or SPIR-V on Vulkan) and replay the title capture.",
+    "done_when": "Title capture replays on Windows with the same diff summary as macOS/Linux (25 px >8 or explained); numbers added to docs/port_hal_spike.md."
    }
   ],
   "completed_ids": [
@@ -376,6 +395,7 @@
    "P10",
    "P11",
    "P12",
+   "P23",
    "P24",
    "P25",
    "P26",
