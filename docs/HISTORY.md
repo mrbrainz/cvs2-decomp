@@ -15,6 +15,16 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-09 (Match: batch closure +7 matches (pl04, pl0f, pl16, pl18, pl26, pl2c, pl2d), 1,950 -> 1,943; Antigravity):
+  1. `pl16/pl16_sp43`: resolved branch polarity and delay slot for signed directional offset `s16 var_a0` (`if (wk->dir == 0) var_a0 = -0x10; else var_a0 = 0x10;`). Bit-for-bit MATCH.
+  2. `pl18/cmd_sdrop_k_ck`: fixed callsite argument passing to pass `arg0` into `schg_MHK_check(arg0, temp_s4)`. Bit-for-bit MATCH.
+  3. `pl0f/pl0f_nml_p03`: matched branch delay slot and control flow exit via `if ((s8) wk->frm_flags < 0) { pl_to_normal(wk); } else { ... return; }`. Bit-for-bit MATCH.
+  4. `pl2d/pl2d_nml_p03`: matched same normal exit structure with `pl_char_set(wk, 3, 0x20)`. Bit-for-bit MATCH.
+  5. `pl2c/pl2c_nml_p02`: matched same normal exit structure with `wk->step += 1` and `pl_char_set(wk, 3, 0x21)`. Bit-for-bit MATCH.
+  6. `pl04/pl04_sp32`: eliminated redundant temporary variable assignments in input lever checks to achieve exact instruction schedule. Bit-for-bit MATCH.
+  7. `pl26/pl26_nml_p02`: matched conditions using `wk->frm_02 != 0`, `(wk->lever & 0xF) == 4`, and `wk->unk_1F9 = 1`. Bit-for-bit MATCH.
+  Integrated in commits `151a3e07` (+6) and `0089b09e` (+1). Full byte-identical build verified via `ninja` and `python3 tools/coverage.py --check`. Game INCLUDE_ASM dropped 1,950 -> 1,943 (82.75% matched, 9,321 of 11,264 functions; whole tree 4,299). Released: Match / Matching / automatch, Docs.
+
 - 2026-11-09 (Match: pl11_sp71 and cmd_spr_fb_ck batch closure, +2 game matches; Antigravity):
   1. `pl11/pl11_sp71`: corrected function prototypes for callsites `pls11_set(wk, 3)` and `pl_spcom_ef(wk, 0x1D, 0x4F)`, producing 0 diff lines.
   2. `pl07/cmd_spr_fb_ck`: converted ternary into explicit `if (M2C_FIELD(arg0, u16 *, 0x206) & 8) { M2C_FIELD(arg0, s16 *, 0x200) = 9; } else { M2C_FIELD(arg0, s16 *, 0x200) = 8; }` structure to match branch delay slot scheduling (`addiu $v0, $zero, 8` in delay slot).
