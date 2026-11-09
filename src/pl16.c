@@ -1174,7 +1174,28 @@ void pl16_sp42(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_sp43);
+void pl16_sp43(PLW *wk);
+void pl16_sp43(PLW *wk) {
+    s16 var_a0;
+
+    pl_rate_add_x();
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        pl_rate_clr(wk);
+        if (wk->dir == 0) {
+            var_a0 = -0x10;
+        } else {
+            var_a0 = 0x10;
+        }
+        wk->pos_x += var_a0;
+    }
+    if ((s8) wk->frm_flags < 0) {
+        pl_rate_clr(wk);
+        pl_char_set(wk, 2, wk->unk_142 + 0x30);
+        wk->step += 1;
+    }
+}
 
 extern void (*pl16_sp5_tbl__671[2])();
 void pl16_sp5();

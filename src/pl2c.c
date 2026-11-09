@@ -297,7 +297,33 @@ void pl2c_nml_p00(void *arg0, s32 arg1) {
     pl_atck_nml((s32) arg0, var_a1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_nml_p02);
+void pl2c_nml_p02(PLW *wk);
+void pl2c_nml_p02(PLW *wk) {
+    u16 temp_v1;
+    u16 var_v1;
+
+    pl_char_move(wk);
+    if ((s8) wk->frm_flags < 0) {
+        pl_to_normal(wk);
+    } else {
+        if ((wk->unk_549 == 0) && (wk->unk_153 != 0)) {
+            temp_v1 = wk->atck_btn;
+            if (temp_v1 != 0) {
+                var_v1 = temp_v1 & 0xFFFF;
+                wk->atck_btn = 0;
+            } else {
+                var_v1 = wk->lever_trg;
+            }
+            if ((var_v1 & 0xFFFF & 0x400) && !(wk->lever & 0xF)) {
+                wk->step += 1;
+                wk->unk_153 = 0;
+                pl_char_set(wk, 3, 0x21);
+                return;
+            }
+        }
+        return;
+    }
+}
 
 void pl2c_nml_p03();
 void pl2c_nml_p03(PLW *wk) {
