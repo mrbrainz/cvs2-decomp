@@ -1272,7 +1272,28 @@ void pl15_sp81(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl15", pl15_sp82);
+void pl15_sp82(PLW *wk);
+void pl15_sp82(PLW *wk) {
+    s32 var_v1;
+
+    pl_char_move(wk);
+    if (wk->frm_03 != 2) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 0;
+        super_time_set(wk);
+        wk->vel_y = -0x36000;
+        wk->acc_x = 0;
+        if (wk->unk_142 != 0) {
+            wk->vel_x = 0x58000;
+        } else {
+            wk->vel_x = 0x50000;
+        }
+        if (wk->dir == 0) {
+            wk->vel_x = -wk->vel_x;
+        }
+        wk->timer = 3;
+    }
+}
 
 
 #include "common.h"

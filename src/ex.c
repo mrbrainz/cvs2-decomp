@@ -41,7 +41,26 @@ void restore_extra_option2(void) {
     CS_Option_Work[0x4b] = ((s8 *)&restore_gg_tbl2)[CS_Option_Work[0x4b]];
 }
 
-INCLUDE_ASM("asm/nonmatchings/ex", exop_gurad_sub);
+s32 exop_gurad_sub(s8 arg0);
+s32 exop_gurad_sub(s8 arg0) {
+    s32 uninit_v0;
+    s64 temp_a0;
+
+    temp_a0 = arg0;
+    switch (temp_a0) {                              /* irregular */
+    case 0:
+        uninit_v0 = 0; break;
+    case 1:
+        uninit_v0 = 1; break;
+    case 4:
+        uninit_v0 = 2; break;
+    case 6:
+        uninit_v0 = 3; break;
+    case 13:
+        uninit_v0 = 4; break;
+    }
+    return uninit_v0;
+}
 
 s32 exop_gc_sub(s8 arg0);
 s32 exop_gc_sub(s8 arg0) {

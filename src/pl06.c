@@ -1144,7 +1144,25 @@ void pl06_sp65(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp66);
+void pl06_sp66(PLW *wk);
+void pl06_sp66(PLW *wk) {
+    s16 temp_a0;
+
+    pl_rate_add();
+    catch_hosei0(wk);
+    if (wk->frm_02 == 0) {
+        pl_char_move(wk);
+    }
+    if (wk->frm_03 != 0) {
+        wk->frm_02 = 0;
+    }
+    if ((land_pos_ck((s32) wk) == 1) && (wk->step += 1, wk->unk_157 = 0, land_pos_set(wk), catch_dm_calc(wk, 0x7D), pl_down3_sd(wk), ef_sp_gr_hit_set(wk, -0x50, 0), temp_a0 = wk->timer2, (temp_a0 != 1))) {
+        switch (temp_a0) {
+        case 0: CpSnd_pl_vo_Req(wk, 0x19); break;
+        default: CpSnd_pl_vo_Req(wk, 0x22); break;
+        }
+    }
+}
 
 void pl06_sp67();
 void pl06_sp67(PLW *wk) {
