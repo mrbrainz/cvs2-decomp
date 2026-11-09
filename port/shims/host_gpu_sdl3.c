@@ -21,8 +21,8 @@
 #define MAX_PIPE 64
 #define VBUF_BYTES (8u << 20)
 
-typedef struct GpuVtx { float x, y, z, u, v, q; uint8_t rgba[4]; } GpuVtx;
-typedef struct FragUni { int32_t has_tex, tfx, tcc, atst, aref, afail, persp, pad; float tex_w, tex_h, linear, pad2; } FragUni;
+typedef struct GpuVtx { float x, y, z, u, v, q; uint8_t rgba[4]; uint8_t fog[4]; } GpuVtx;
+typedef struct FragUni { int32_t has_tex, tfx, tcc, atst, aref, afail, persp, snap; float tex_w, tex_h, linear, cbias; float fogc[4]; } FragUni;
 typedef struct VertUni { float inv_w, inv_h, pad0, pad1; } VertUni;
 typedef struct PipeKey { uint8_t src, dst, op, mask, ztst, zwrite, valid, pad; } PipeKey;
 
@@ -83,11 +83,20 @@ static bool s_create(const PortHalTargetDesc *d) {
     scale = d->render_scale > 0 ? d->render_scale : 1.0f;
     tw_ = (int)lroundf(vw * scale); th_ = (int)lroundf(vh * scale);
     headless = d->headless;
-    if (!SDL_Init(SDL_INIT_VIDEO))   /* the GPU device needs video even with no window */ { fprintf(stderr, "[hal-sdl3] SDL_Init: %s\n", SDL_GetError()); return false; }
+    /* The GPU device needs video even with no window. Only calls whose meaning is the same in SDL2 and SDL3 (or
+     * SDL3-only names) are used for init and the window: the shims also link SDL2 (sdl2-compat), and on macOS a
+     * name both export binds to whichever library comes first on the link line. */
+    SDL_InitSubSystem(SDL_INIT_VIDEO);
+    if (!(SDL_WasInit(SDL_INIT_VIDEO) & SDL_INIT_VIDEO)) { fprintf(stderr, "[hal-sdl3] video init: %s\n", SDL_GetError()); return false; }
     dev = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV, getenv("CVS2_HAL_DEBUG") != NULL, NULL);
     if (!dev) { fprintf(stderr, "[hal-sdl3] device: %s\n", SDL_GetError()); return false; }
     if (!headless) {
-        win = SDL_CreateWindow(d->window_title ? d->window_title : "CVS2", tw_, th_, 0);
+        SDL_PropertiesID p = SDL_CreateProperties();
+        SDL_SetStringProperty(p, SDL_PROP_WINDOW_CREATE_TITLE_STRING, d->window_title ? d->window_title : "CVS2");
+        SDL_SetNumberProperty(p, SDL_PROP_WINDOW_CREATE_WIDTH_NUMBER, tw_);
+        SDL_SetNumberProperty(p, SDL_PROP_WINDOW_CREATE_HEIGHT_NUMBER, th_);
+        win = SDL_CreateWindowWithProperties(p);
+        SDL_DestroyProperties(p);
         if (!win || !SDL_ClaimWindowForGPUDevice(dev, win)) { fprintf(stderr, "[hal-sdl3] window: %s\n", SDL_GetError()); return false; }
     }
     SDL_GPUTextureCreateInfo tci = {0};
@@ -131,7 +140,7 @@ static void s_destroy(void) {
     for (int l = 0; l < 8; l++) SDL_ReleaseGPUSampler(dev, (&samp[0][0][0])[l]);
     SDL_ReleaseGPUShader(dev, vs); SDL_ReleaseGPUShader(dev, fs);
     SDL_ReleaseGPUBuffer(dev, vbuf); SDL_ReleaseGPUTransferBuffer(dev, vup); SDL_ReleaseGPUTransferBuffer(dev, rdback);
-    if (win) { SDL_ReleaseWindowFromGPUDevice(dev, win); SDL_DestroyWindow(win); win = NULL; }
+    if (win) { SDL_ReleaseWindowFromGPUDevice(dev, win); win = NULL; }   /* SDL_DestroyWindow: see s_create */
     SDL_DestroyGPUDevice(dev); dev = NULL;
 }
 
@@ -209,10 +218,11 @@ static SDL_GPUGraphicsPipeline *pipe_for(const PortHalState *st) {
     if (npipes == MAX_PIPE) return pipes[0];
 
     SDL_GPUVertexBufferDescription vbd = { 0, sizeof(GpuVtx), SDL_GPU_VERTEXINPUTRATE_VERTEX, 0 };
-    SDL_GPUVertexAttribute va[3] = {
+    SDL_GPUVertexAttribute va[4] = {
         { 0, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, 0 },
         { 1, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, 12 },
         { 2, 0, SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM, 24 },
+        { 3, 0, SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM, 28 },
     };
     SDL_GPUColorTargetDescription ctd = {0};
     ctd.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
@@ -228,7 +238,7 @@ static SDL_GPUGraphicsPipeline *pipe_for(const PortHalState *st) {
     SDL_GPUGraphicsPipelineCreateInfo pci = {0};
     pci.vertex_shader = vs; pci.fragment_shader = fs;
     pci.vertex_input_state.vertex_buffer_descriptions = &vbd; pci.vertex_input_state.num_vertex_buffers = 1;
-    pci.vertex_input_state.vertex_attributes = va; pci.vertex_input_state.num_vertex_attributes = 3;
+    pci.vertex_input_state.vertex_attributes = va; pci.vertex_input_state.num_vertex_attributes = 4;
     pci.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
     pci.rasterizer_state.fill_mode = SDL_GPU_FILLMODE_FILL;
     pci.rasterizer_state.cull_mode = SDL_GPU_CULLMODE_NONE;
@@ -264,13 +274,14 @@ static void s_begin(bool clear, uint32_t rgba) {
 
 typedef struct Deferred { SDL_GPUGraphicsPipeline *p; PortHalState st; uint32_t first, count; int sprite; } Deferred;
 static Deferred *dq; static uint32_t ndq, capdq;
-static bool s_clear; static uint32_t s_clear_rgba;
+static bool s_clear; static uint32_t s_clear_rgba; static bool s_depth_valid;
 
 static void s_begin_frame(bool clear, uint32_t rgba) { s_begin(clear, rgba); s_clear = clear; s_clear_rgba = rgba; ndq = 0; }
 
 static void emit(GpuVtx *o, const PortHalVertex *v, float u, float vv, const uint8_t *col) {
     o->x = v->x; o->y = v->y; o->z = v->z; o->u = u; o->v = vv; o->q = v->q;
     memcpy(o->rgba, col, 4);
+    o->fog[0] = v->fog; o->fog[1] = o->fog[2] = o->fog[3] = 0;
 }
 
 static void s_draw(const PortHalBatch *b) {
@@ -296,7 +307,7 @@ static void s_draw(const PortHalBatch *b) {
         }
     }
     if (ndq == capdq) { capdq = capdq ? capdq * 2 : 1024; dq = realloc(dq, capdq * sizeof *dq); }
-    dq[ndq].p = pipe_for(&b->state); dq[ndq].st = b->state; dq[ndq].first = vused; dq[ndq].count = need; dq[ndq].sprite = b->prim == PORT_HAL_SPRITES;
+    dq[ndq].p = pipe_for(&b->state); dq[ndq].st = b->state; dq[ndq].first = vused; dq[ndq].count = need; dq[ndq].sprite = b->prim == PORT_HAL_SPRITES && b->state.rules == 1;
     ndq++;
     vused += need;
 }
@@ -316,8 +327,11 @@ static void s_end_frame(uint32_t *out, int *ow, int *oh) {
     cti.load_op = s_clear ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD;
     cti.store_op = SDL_GPU_STOREOP_STORE;
     SDL_GPUDepthStencilTargetInfo dti = {0};
-    dti.texture = depth; dti.clear_depth = 0.0f; dti.load_op = SDL_GPU_LOADOP_CLEAR; dti.store_op = SDL_GPU_STOREOP_DONT_CARE;
+    /* Z persists across frames and passes like the GS Z buffer; only flClear / the flip clear reset it. */
+    dti.texture = depth; dti.clear_depth = 0.0f; dti.load_op = s_depth_valid ? SDL_GPU_LOADOP_LOAD : SDL_GPU_LOADOP_CLEAR;
+    dti.store_op = SDL_GPU_STOREOP_STORE;
     dti.stencil_load_op = SDL_GPU_LOADOP_DONT_CARE; dti.stencil_store_op = SDL_GPU_STOREOP_DONT_CARE;
+    s_depth_valid = true;
     pass = SDL_BeginGPURenderPass(cmd, &cti, 1, &dti);
     SDL_GPUBufferBinding vb = { vbuf, 0 };
     SDL_BindGPUVertexBuffers(pass, 0, &vb, 1);
@@ -346,7 +360,8 @@ static void s_end_frame(uint32_t *out, int *ow, int *oh) {
         SDL_GPUTextureSamplerBinding tsb = { t, samp[st->linear ? 1 : 0][st->clamp_u][st->clamp_v] };
         SDL_BindGPUFragmentSamplers(pass, 0, &tsb, 1);
         FragUni fu = { st->texture != 0, st->tfx, st->tcc, st->atst, st->aref, st->afail, st->perspective, d->sprite,
-                        (float)(t == dummy ? 1 : tex[st->texture].w), (float)(t == dummy ? 1 : tex[st->texture].h), st->linear ? 1.f : 0.f, 0 };
+                        (float)(t == dummy ? 1 : tex[st->texture].w), (float)(t == dummy ? 1 : tex[st->texture].h), st->linear ? 1.f : 0.f,
+                        st->rules ? 0.01f : 0.5f, { st->fog_r, st->fog_g, st->fog_b, st->fog ? 1.f : 0.f } };
         SDL_PushGPUFragmentUniformData(cmd, 0, &fu, sizeof fu);
         SDL_DrawGPUPrimitives(pass, d->count, 1, d->first, 0);
     }

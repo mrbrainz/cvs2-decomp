@@ -217,16 +217,121 @@ static void rgba_of(unsigned argb, unsigned char o[4]) {
 static float sx(float x) { return x - (float)st_i(0x38C); }
 static float sy(float y) { return y - (float)st_i(0x390); }
 
+/* ---- P60: GPU path (host_gpu_front.c). Same inputs as the CPU pipeline below, as HAL batches. ---- */
+#include "port_hal.h"
+int port_gpu_active(void);
+void port_gpu_submit(PortHalPrim prim, const PortHalState *st, const PortHalVertex *v, uint32_t n);
+uint32_t port_gpu_texture(const void *pix, size_t src_bytes, const void *clut, size_t clut_bytes, int w, int h, int psm,
+                          int cpsm, int rx, int ry, int rw, int rh, void (*expand)(const void *ctx, uint32_t *out),
+                          const void *ctx);
+static void texel(const Sampler *s, int x, int y, unsigned char o[4]);
+typedef struct { const Sampler *s; int rx, ry, rw, rh; } Expand;
+static void gpu_expand(const void *ctx, uint32_t *out) {
+    const Expand *e = ctx;
+    Sampler s = *e->s;
+    int x, y;
+    s.rgn = 0; s.repeat = 1;   /* texel() inside the image: no wrap or clamp needed */
+    for (y = 0; y < e->rh; y++)
+        for (x = 0; x < e->rw; x++) {
+            unsigned char c[4];
+            texel(&s, e->rx + x, e->ry + y, c);
+            memcpy(&out[(size_t)y * e->rw + x], c, 4);
+        }
+}
+/* Texture handle and the texel rectangle it covers (REGION_CLAMP uploads only the region). */
+static uint32_t gpu_texture(const Sampler *s, int *rx, int *ry, int *rw, int *rh) {
+    size_t src, clut = 0;
+    Expand e;
+    if (s->rgn) { *rx = s->u0; *ry = s->v0; *rw = s->u1 - s->u0 + 1; *rh = s->v1 - s->v0 + 1; }
+    else { *rx = 0; *ry = 0; *rw = s->w; *rh = s->h; }
+    if (*rw <= 0 || *rh <= 0) return 0;
+    /* Hash the rows the rectangle covers (whole rows: T4 packs two texels a byte). Contents are hashed on every
+       bind: the sprite-set cache rewrites the same texture memory with other tiles within a frame. */
+    {
+        size_t row = s->psm == 0x13 ? (size_t)s->w : s->psm == 0x14 ? (size_t)s->w / 2 : (size_t)s->w * bytes_of(s->psm);
+        const unsigned char *first = s->pix + row * (size_t)*ry;
+        src = row * (size_t)*rh;
+        if (s->clut) clut = (size_t)(s->psm == 0x14 ? 16 : 256) * bytes_of(s->cpsm);
+        e.s = s; e.rx = *rx; e.ry = *ry; e.rw = *rw; e.rh = *rh;
+        return port_gpu_texture(first, src, s->clut, clut, s->w, s->h, s->psm, s->cpsm, *rx, *ry, *rw, *rh, gpu_expand, &e);
+    }
+}
+static float gpu_zscale(void) { float r; memcpy(&r, flPs2State + 0x30, 4); return r > 0 ? r : 1.0f; }
+static void gpu_state(PortHalState *st, long long alpha, unsigned test, const Sampler *tex, uint32_t handle) {
+    memset(st, 0, sizeof *st);
+    st->texture = handle;
+    st->tfx = 0; st->tcc = 1;                                   /* TEX0: TCC=1, TFX=MODULATE */
+    st->linear = (flSystemRenderOperation & 0x10000) ? 1 : 0;   /* as sample() */
+    st->clamp_u = st->clamp_v = (tex && (tex->rgn || !tex->repeat)) ? 1 : 0;
+    port_hal_decode_alpha((uint64_t)alpha, true, st);           /* put() always blends */
+    if (test) {
+        port_hal_decode_test(test, st);
+        st->zwrite = (test & 0x10000) ? 1 : 0;                  /* test_pass writes Z when ZTE is on */
+    } else { st->atst = PORT_HAL_ATST_ALWAYS; st->ztst = PORT_HAL_Z_ALWAYS; }
+    st->sx0 = 0; st->sy0 = 0; st->sx1 = (int16_t)(flWidth - 1); st->sy1 = (int16_t)(flHeight - 1);
+    st->rules = 0;
+}
+static void gpu_sprite(float x0, float y0, float x1, float y1, float z, float u0, float v0, float u1, float v1,
+                       const unsigned char col[4], const Sampler *tex) {
+    PortHalState st;
+    PortHalVertex v[2];
+    uint32_t h = 0;
+    int rx = 0, ry = 0, rw = 1, rh = 1;
+    float zs = gpu_zscale(), du, dv;
+    if (tex && !(h = gpu_texture(tex, &rx, &ry, &rw, &rh))) return;
+    gpu_state(&st, cur_alpha(), port_gs_test, tex, h);
+    /* CPU sprite: pixels with x0 <= px (corner rule), UV sampled at px + 0.5. The GPU covers pixel centres, so the
+       quad moves by +0.5 and its UVs by the matching half pixel. */
+    du = (u1 - u0) * 0.5f / (x1 - x0); dv = (v1 - v0) * 0.5f / (y1 - y0);
+    memset(v, 0, sizeof v);
+    v[0].x = x0 + 0.5f; v[0].y = y0 + 0.5f; v[1].x = x1 + 0.5f; v[1].y = y1 + 0.5f;
+    v[0].u = u0 + du; v[0].v = v0 + dv; v[1].u = u1 + du; v[1].v = v1 + dv;
+    if (tex) {
+        int i;
+        for (i = 0; i < 2; i++) {   /* texel space of the uploaded rectangle */
+            v[i].u = (v[i].u * tex->w - rx) / rw;
+            v[i].v = (v[i].v * tex->h - ry) / rh;
+        }
+    }
+    v[0].z = v[1].z = z / zs; v[0].q = v[1].q = 1; v[0].fog = v[1].fog = 255;
+    v[1].r = col[0]; v[1].g = col[1]; v[1].b = col[2]; v[1].a = col[3];
+    port_gpu_submit(PORT_HAL_SPRITES, &st, v, 2);
+}
+static void gpu_triangle(const PortVtx p[3], const Sampler *tex, const unsigned char *fog, const PortGsCtx *ctx) {
+    PortHalState st;
+    PortHalVertex v[3];
+    uint32_t h = 0;
+    int rx = 0, ry = 0, rw = 1, rh = 1, i;
+    float zs = gpu_zscale();
+    if (tex && !(h = gpu_texture(tex, &rx, &ry, &rw, &rh))) { if (getenv("PORT_GPU_TRACE")) fprintf(stderr, "[gpu] tri dropped: no texture (rgn %d %d,%d %dx%d)\n", tex->rgn, rx, ry, rw, rh); return; }
+    if (getenv("PORT_GPU_TRACE")) fprintf(stderr, "[gpu] tri %.1f,%.1f %.1f,%.1f %.1f,%.1f rect %d,%d %dx%d\n", p[0].x, p[0].y, p[1].x, p[1].y, p[2].x, p[2].y, rx, ry, rw, rh);
+    gpu_state(&st, ctx ? ctx->alpha : cur_alpha(), ctx ? ctx->test : port_gs_test, tex, h);
+    if (fog) { st.fog = 1; st.fog_r = (uint8_t)(flFogColor >> 16); st.fog_g = (uint8_t)(flFogColor >> 8); st.fog_b = (uint8_t)flFogColor; }
+    st.perspective = 1;
+    memset(v, 0, sizeof v);
+    for (i = 0; i < 3; i++) {
+        float s = p[i].s, t = p[i].t;
+        if (tex) { s = (s * tex->w - rx) / rw; t = (t * tex->h - ry) / rh; }
+        v[i].x = p[i].x; v[i].y = p[i].y; v[i].z = p[i].z / zs;
+        v[i].u = s * p[i].q; v[i].v = t * p[i].q; v[i].q = p[i].q;   /* s*q, t*q, q interpolated, divided per pixel */
+        v[i].r = p[i].c[0]; v[i].g = p[i].c[1]; v[i].b = p[i].c[2]; v[i].a = p[i].c[3];
+        v[i].fog = fog ? fog[i] : 255;
+    }
+    port_gpu_submit(PORT_HAL_TRIANGLES, &st, v, 3);
+}
+
 /* GS SPRITE: Z (and colour) from the second vertex; pixels with x0 <= px < x1, y0 <= py < y1 (sampled at pixel corners), UV linear across. */
 static void sprite(float x0, float y0, float x1, float y1, float z, float u0, float v0, float u1, float v1,
                    const unsigned char col[4], const Sampler *tex) {
-    uint32_t *fb = port_framebuffer();
+    uint32_t *fb;
     long long al = cur_alpha();
     int px, py, ix0, iy0, ix1, iy1;
     float t;
     if (x1 < x0) { t = x0; x0 = x1; x1 = t; t = u0; u0 = u1; u1 = t; }
     if (y1 < y0) { t = y0; y0 = y1; y1 = t; t = v0; v0 = v1; v1 = t; }
     if (x1 <= x0 || y1 <= y0) return;
+    if (port_gpu_active()) { gpu_sprite(x0, y0, x1, y1, z, u0, v0, u1, v1, col, tex); return; }
+    fb = port_framebuffer();
     ix0 = (int)ceilf(x0); iy0 = (int)ceilf(y0); ix1 = (int)ceilf(x1); iy1 = (int)ceilf(y1);
     if (ix0 < 0) ix0 = 0;
     if (iy0 < 0) iy0 = 0;
@@ -287,6 +392,7 @@ void port_draw_triangle_x(const PortVtx v[3], const void *texp, const unsigned c
     int i, px, py;
     area = edge(v[0].x, v[0].y, v[1].x, v[1].y, v[2].x, v[2].y);
     if (area == 0) return;
+    if (port_gpu_active()) { gpu_triangle(v, tex, fog, ctx); return; }
     minx = maxx = v[0].x; miny = maxy = v[0].y;
     for (i = 1; i < 3; i++) {
         if (v[i].x < minx) minx = v[i].x;

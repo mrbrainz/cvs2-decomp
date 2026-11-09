@@ -141,7 +141,17 @@ static int is_headless(void) {
     if (headless < 0) { const char *e = getenv("PORT_HEADLESS"); headless = e && *e && *e != '0'; }
     return headless;
 }
+void port_gpu_sync(void);
+int port_gpu_active(void);
+uint32_t *port_framebuffer_raw(void);
+/* P60: with the GPU path in readback mode, asking for the frame buffer finishes the GPU work and reads it back, so
+   CPU code (tests, plDrawPixel) sees every draw; the GPU front end uses port_framebuffer_raw(). */
 uint32_t *port_framebuffer(void) {
+    uint32_t *p = port_framebuffer_raw();
+    if (port_gpu_active()) port_gpu_sync();
+    return p;
+}
+uint32_t *port_framebuffer_raw(void) {
     if (!fb || fb_w != flWidth || fb_h != flHeight) {
         free(fb);
         fb_w = flWidth; fb_h = flHeight;
@@ -158,7 +168,10 @@ static void fill(unsigned argb) {
     for (i = 0; i < n; i++) p[i] = c;
 }
 /* mode 0: colour + Z, 1: colour only (GS TEST 0x3200F / 0x30003); other modes do nothing. Returns 0. */
+void port_gpu_clear(int mode, unsigned argb);
+void port_gpu_flip(unsigned clear_argb);
 int flClear(int mode, unsigned argb) {
+    if (port_gpu_active()) { port_gpu_clear(mode, argb); return 0; }   /* P60 */
     if (mode == 0 || mode == 1) fill(argb);
     if (mode == 0) port_zbuffer_clear();
     return 0;
@@ -222,15 +235,15 @@ void port_gfx_present_frame(const uint32_t *px, int w, int h) {
 /* Present, wait for vsync, swap TmpBuff (flPs2State+0x3D8) and flush it, clear the next frame. */
 int flFlip(int mode) {
     (void)mode;
-    port_framebuffer();
-    port_gfx_present();
+    if (port_gpu_active()) port_gpu_flip(flPS2GetClearColor());   /* P60: present (window) or read back */
+    else { port_framebuffer(); port_gfx_present(); }
     sceGsSyncV(0);
     flFrame++;
     st_set(0x3D8, st_i(0x3D8) ^ 1);
     port_tmpbuff_select(st_i(0x3D8));
     flPS2SystemTmpBuffFlush();
     port_ctx2_flip_reset();   /* giftag_reset_tbl__94 0x3806F0, A+D 0x380720 */
-    if (flPS2GetClearColor()) { fill(flPS2GetClearColor()); port_zbuffer_clear(); }   /* Z: UNVERIFIED */
+    if (flPS2GetClearColor() && !port_gpu_active()) { fill(flPS2GetClearColor()); port_zbuffer_clear(); }   /* Z: UNVERIFIED */
     return 1;
 }
 /* PS2: resets flPs2State, IOP, GS, DMA, the 0x1700000 frame heap and TmpBuff. Host: heap, TmpBuff,
