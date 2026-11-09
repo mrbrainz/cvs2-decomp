@@ -75,6 +75,7 @@ int main(int argc, char **argv) {
         flClear(1, 0xFF305070);
         flUpdateSSSystem();
         flTransSS(ss, fr, m, 0xFFFFFFFF, pal);
+        flFlip(0);   /* before the dump: with PORT_GPU the frame reaches port_framebuffer() at the flip (P60) */
         if (argc > 6 && v == nframes - 1) {
             FILE *o = fopen(argv[6], "wb");
             const uint32_t *fb = port_framebuffer();
@@ -84,7 +85,6 @@ int main(int argc, char **argv) {
             fclose(o);
             printf("wrote %s (sprite frame %d)\n", argv[6], fr);
         }
-        flFlip(0);
 #ifdef PORT_HAVE_SDL
         if (SDL_QuitRequested() || SDL_GetKeyboardState(0)[SDL_SCANCODE_ESCAPE]) break;
 #endif

@@ -79,6 +79,7 @@ static double zrange(uint32_t zpsm) {
 /* GS capture draw -> HAL state + vertices. Returns the vertex count written (0: skipped). */
 static uint32_t convert(const PortGsCapDraw *d, PortHalState *st, PortHalVertex *v, PortHalPrim *prim) {
     memset(st, 0, sizeof *st);
+    st->rules = 1;   /* GS capture: GS rounding rules */
     const Tex *t = (d->flags & 1) ? find_tex(d->tex) : NULL;
     st->texture = t ? t->handle : 0;
     st->tfx = d->tfx; st->tcc = (d->flags >> 5) & 1; st->linear = (d->flags >> 6) & 1;
@@ -112,7 +113,7 @@ static uint32_t convert(const PortGsCapDraw *d, PortHalState *st, PortHalVertex 
             o->u = s->s; o->v = s->t; o->q = s->q;
         }
         const PortGsCapVtx *c = flat ? &d->v[n - 1] : s;
-        o->r = c->r; o->g = c->g; o->b = c->b; o->a = c->a;
+        o->r = c->r; o->g = c->g; o->b = c->b; o->a = c->a; o->fog = 255; o->pad[0] = o->pad[1] = o->pad[2] = 0;
     }
     st->perspective = (!fst && *prim == PORT_HAL_TRIANGLES) ? 1 : 0;
     return (uint32_t)n;
@@ -186,7 +187,7 @@ int main(int argc, char **argv) {
             /* target contents before the first draw (image transfers, e.g. a movie): one opaque textured sprite;
              * a real front end would texture_update this from the decoder each frame */
             PortHalState st; memset(&st, 0, sizeof st);
-            st.texture = base_handle; st.tfx = 1; st.tcc = 1; st.clamp_u = st.clamp_v = 1;
+            st.rules = 1; st.texture = base_handle; st.tfx = 1; st.tcc = 1; st.clamp_u = st.clamp_v = 1;
             st.atst = PORT_HAL_ATST_ALWAYS; st.ztst = PORT_HAL_Z_ALWAYS;
             st.sx0 = 0; st.sy0 = 0; st.sx1 = (int16_t)(base.w - 1); st.sy1 = (int16_t)(base.h - 1);
             PortHalVertex v[2]; memset(v, 0, sizeof v);

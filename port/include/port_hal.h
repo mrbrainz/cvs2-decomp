@@ -102,6 +102,8 @@ typedef struct PortHalVertex {
     float u, v;           /* normalised texture coordinates (already divided by q when perspective is false) */
     float q;              /* perspective divisor for u, v (1 when not perspective) */
     uint8_t r, g, b, a;   /* GS colour range: 0x80 = 1.0 for both colour (MODULATE) and alpha */
+    uint8_t fog;          /* GS F: 255 = no fog, 0 = fog colour (used when PortHalState.fog) */
+    uint8_t pad[3];
 } PortHalVertex;
 
 /* Blend: out = ((A - B) * C >> 7) + D per channel, A/B/D in {Cs, Cd, 0}, C in {As, Ad, FIX} (GS ALPHA). */
@@ -127,6 +129,10 @@ typedef struct PortHalState {
     uint8_t  ztst;        /* PortHalZtst; ALWAYS when the test is off */
     uint8_t  zwrite;      /* 1: write Z */
     uint8_t  perspective; /* 1: divide u, v by q per pixel */
+    uint8_t  rules;       /* rounding rules: 0 = native front end (Gouraud colour rounded, texel = floor(uv * size)),
+                           * 1 = GS (colour truncated, sprite texels snapped to 1/16 + 0.5 first), see host_draw.c */
+    uint8_t  fog;         /* 1: C = (F * C + (255 - F) * fog_rgb) / 255 after the texture function */
+    uint8_t  fog_r, fog_g, fog_b;
     uint32_t colour_mask; /* FRAME FBMSK as RGBA8 bits that are NOT written (0 = write all) */
     int16_t  sx0, sy0, sx1, sy1;  /* scissor in virtual pixels, inclusive */
 } PortHalState;

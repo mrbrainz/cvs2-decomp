@@ -15,6 +15,14 @@ SHIM_CFLAGS += -DPORT_HAVE_SDL $(shell $(SDL_CONFIG) --cflags)
 SHIM_LIBS   := $(shell $(SDL_CONFIG) --libs)
 endif
 
+# SDL3 (P60 GPU path, PORT_GPU=1) is optional: without it port_gpu_active() stays 0 (CPU rasteriser).
+SDL3_CFLAGS := $(shell pkg-config --cflags sdl3 2>/dev/null)
+SDL3_LIBS   := $(shell pkg-config --libs sdl3 2>/dev/null)
+ifneq ($(SDL3_LIBS),)
+GPU_CFLAGS  := -DPORT_HAVE_SDL3_GPU $(SDL3_CFLAGS)
+SHIM_LIBS   += $(SDL3_LIBS)
+endif
+
 SHIM_SRCS := $(wildcard shims/*.c)
 SHIM_OBJS := $(patsubst shims/%.c,$(BUILD)/shims/%.o,$(SHIM_SRCS))
 
@@ -23,6 +31,11 @@ all: report
 $(BUILD)/shims/%.o: shims/%.c include/port_log.h include/port_host.h include/port_pad.h include/port_mc.h include/port_gfx.h include/port_asset.h include/port_snd.h include/port_motion.h
 	@mkdir -p $(dir $@)
 	$(CC) $(SHIM_CFLAGS) -c $< -o $@
+
+# GPU backend + submitter: C11 and SDL3 headers (the rest of the shims are C99 with SDL2).
+$(BUILD)/shims/host_gpu_sdl3.o $(BUILD)/shims/host_hal_batch.o: $(BUILD)/shims/%.o: shims/%.c include/port_hal.h shims/port_hal_shaders.h
+	@mkdir -p $(dir $@)
+	$(CC) -std=c11 -O1 -g -Iinclude -Ishims $(GPU_CFLAGS) -c $< -o $@
 
 $(BUILD)/libport_shims.a: $(SHIM_OBJS)
 	rm -f $@; ar rcs $@ $^
@@ -120,6 +133,17 @@ spritetest: $(BUILD)/sprite_test
 $(BUILD)/sprite_test: tools/sprite_test.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
 
+# GPU front end (P60): the sprite set drawn by the CPU rasteriser and by the SDL3 GPU path (PORT_GPU=1, headless
+# readback) must be byte-identical. Needs SDL3 and the same SS dump as spritetest.
+GPU_FRAMES ?= 0 90 300 585
+gputest: $(BUILD)/sprite_test
+	@mkdir -p $(BUILD)/gputest; set -e; for f in $(GPU_FRAMES); do \
+	  PORT_HEADLESS=1 ./$(BUILD)/sprite_test $(SS) $$f 1 1 1 $(BUILD)/gputest/cpu_$$f.ppm > /dev/null; \
+	  PORT_HEADLESS=1 PORT_GPU=1 ./$(BUILD)/sprite_test $(SS) $$f 1 1 1 $(BUILD)/gputest/gpu_$$f.ppm > $(BUILD)/gputest/gpu.log 2>&1; \
+	  grep -q '^\[gpu\] sdl3-gpu' $(BUILD)/gputest/gpu.log || { echo "gputest: GPU path did not start (CPU fallback)"; exit 1; }; \
+	  cmp -s $(BUILD)/gputest/cpu_$$f.ppm $(BUILD)/gputest/gpu_$$f.ppm || { echo "gputest: frame $$f differs"; exit 1; }; \
+	done; echo "gputest: OK ($(words $(GPU_FRAMES)) sprite frames identical)"
+
 # Audio: `make sndtest` plays AFS00 BGM 0 (SND=n SECS=s); PORT_HEADLESS=1 checks a rendered second instead.
 sndtest: $(BUILD)/snd_test
 	PORT_DISC_DIR=$${PORT_DISC_DIR:-../disc/PS2} ./$(BUILD)/snd_test $(or $(SND),0) $(or $(SECS),5)
@@ -134,8 +158,6 @@ $(BUILD)/snd_test: tools/snd_test.c $(BUILD)/libport_shims.a
 # its own GENie makefile; shaders need its shaderc). Replay a capture: build/hal_replay cap.bin --backend sdl3 --png out.png
 # (capture: CVS2_GS_CAPTURE=cap.bin CVS2_GS_CAPTURE_FLIP=n on the recomp probe). Linux: tools/hal_linux.sh.
 BGFX_DIR ?= ../tools/bin/bgfx
-SDL3_CFLAGS := $(shell pkg-config --cflags sdl3 2>/dev/null)
-SDL3_LIBS   := $(shell pkg-config --libs sdl3 2>/dev/null)
 HAL_SRCS    := tools/hal_replay.c shims/host_hal_batch.c shims/host_gpu_sdl3.c shims/host_gpu_gl.c
 HAL_DEFS    := -DPORT_HAVE_SDL3_GPU -DPORT_HAVE_GL
 HAL_FW      := -framework OpenGL
