@@ -51,9 +51,7 @@ the CPU flClear fill, which the GPU target stores as a / 128 capped at 1.0 and r
 C = Ad blends right for alpha <= 0x80; frame alpha above 0x80 (e.g. after a clear with alpha 0xFF) is the one
 known divergence (UNVERIFIED in game). Those unit tests stay CPU-only; `make -C port test` runs them on the CPU path.
 
-Known limits: SDL2 (sdl2-compat) and SDL3 are both linked into the shim programs; on macOS a symbol both export
-binds to the first library on the link line, so host_gpu_sdl3.c uses only SDL3-only names or calls with the same
-meaning in both for init and the window (P62 moves the shims to SDL3). Pixels written by CPU code are only seen by
+Known limits: the shims use SDL3 only since P62 (pad, audio, window, GPU; no SDL2 link). Pixels written by CPU code are only seen by
 the GPU in readback mode. Not run: the full game boot (the native slice has no title loop yet), Linux/Windows for
 this path.
 
