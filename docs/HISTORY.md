@@ -15,6 +15,13 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-09 (Match: batch closure +4 matches (ave 3, cs_2DACE0 1), 1,943 -> 1,939; Antigravity):
+  1. `ave/Ave_TcpOpen`: matched base pointer register usage via intermediate `void *temp_v0 = (void *)SifRPCBuffer;` eliminating pointer offset recalculations. Bit-for-bit MATCH.
+  2. `ave/Ave_PppStart`: eliminated offset recomputation via `void *temp_v0 = (void *)SifRPCBuffer; temp_s0 = (u8 *)temp_v0 + 0x1C;`. Bit-for-bit MATCH.
+  3. `ave/Ave_TcpStat`: applied base buffer pointer sharing for `temp_v0` and `temp_s3`. Bit-for-bit MATCH.
+  4. `cs_2DACE0/draw_mado`: changed 5th parameter type in `draw_win(..., u32 t0, f32 f12)` and passed `0xffffffff`, aligning register argument setup without sign extension. Bit-for-bit MATCH.
+  Integrated in commit `95bc0058`. Full byte-identical build verified via `ninja` and `python3 tools/coverage.py --check`. Game INCLUDE_ASM dropped below the 1,940 milestone to 1,939 (82.79% matched, 9,325 of 11,264 functions; whole tree 4,295). Released: Match / Matching / automatch, Docs.
+
 - 2026-11-09 (Match: batch closure +7 matches (pl04, pl0f, pl16, pl18, pl26, pl2c, pl2d), 1,950 -> 1,943; Antigravity):
   1. `pl16/pl16_sp43`: resolved branch polarity and delay slot for signed directional offset `s16 var_a0` (`if (wk->dir == 0) var_a0 = -0x10; else var_a0 = 0x10;`). Bit-for-bit MATCH.
   2. `pl18/cmd_sdrop_k_ck`: fixed callsite argument passing to pass `arg0` into `schg_MHK_check(arg0, temp_s4)`. Bit-for-bit MATCH.
