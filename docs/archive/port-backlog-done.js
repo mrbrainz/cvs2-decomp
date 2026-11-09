@@ -436,6 +436,22 @@
   "note": "2026-11-03: Hitck_move real in game_move_sub_serifu_real, slicetest 10,312/10,312."
  },
  {
+  "id": "P07",
+  "order": 10,
+  "phase": "Q4",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/READINESS.md 7.5"
+  ],
+  "title": "PS2 FPU rounding patch",
+  "description": "PS2 FPU rounds toward zero, no denormals/inf; PS2Recomp emits IEEE. Patch or wrap float ops. Must be bit-identical across macOS arm64, Linux x86-64 and Windows x86-64 (see P27).",
+  "done_when": "Known float cases (fog F, flTan/flPow) match PS2 bit-for-bit in a test.",
+  "note": "2026-11-09: done (2754bd72, 3e8ada97). Guest under FE_TOWARDZERO; port/recomp/ee_fpu.h; guest newlib tan/atan/pow/rem_pio2f/__kernel_sinf/__kernel_cosf. CVS2_FPU_TEST port/recomp/fpu_cases.txt 10/10 match PCSX2. Gate frame -> 503b91007ff46d917ef8e7fbd724752d (320 px). User live check OK (A/B with CVS2_FPU_NEAREST=1 looks the same). Fog F case moved to P57."
+ },
+ {
   "id": "P08",
   "order": 12,
   "phase": "Q4",

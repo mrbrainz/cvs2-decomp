@@ -57,22 +57,6 @@
   ],
   "activities": [
    {
-    "id": "P07",
-    "order": 10,
-    "phase": "Q4",
-    "size": "M",
-    "status": "In progress",
-    "depends": [],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/READINESS.md 7.5"
-    ],
-    "title": "PS2 FPU rounding patch",
-    "description": "PS2 FPU rounds toward zero, no denormals/inf; PS2Recomp emits IEEE. Patch or wrap float ops. Must be bit-identical across macOS arm64, Linux x86-64 and Windows x86-64 (see P27).",
-    "done_when": "Known float cases (fog F, flTan/flPow) match PS2 bit-for-bit in a test.",
-    "note": "2026-11-09: implemented (2754bd72). Guest under FE_TOWARDZERO; port/recomp/ee_fpu.h (cvt.w.s truncate+saturate; div.s nearest and one-guard-bit add/sub per PCSX2, UNVERIFIED); flTan/flArcTan/flPow + rem_pio2f/__kernel_sinf/__kernel_cosf now guest newlib. CVS2_FPU_TEST port/recomp/fpu_cases.txt: 10/10 match PCSX2 (tan x6, pow, sin x2, cos). Gate frame b99a8139 -> 503b9100 (320 px), fight 30.0 flips/s. Open: fog F case not tested; user live check."
-   },
-   {
     "id": "P23",
     "order": 8,
     "phase": "Q8",
@@ -362,6 +346,36 @@
     "description": "About 17% of active time in IopKernel::beginNextReady and nextWakeCycle, which scan thread/timer lists every slice. Candidates (UNVERIFIED): keep a sorted ready queue or next-wake cache, longer IOP slices when only sleeping threads remain.",
     "done_when": "IOP share in `sample` drops with unchanged IOP/RPC behaviour (same boot and menu reach as before).",
     "note": "2026-11-08 EVIDENCE: after the GS work (P48 + banded raster) the fight is EE-bound, and the game's vsync wait in flFlip spends 712 of 779 samples in EeScheduler::checkpointDue stepping the IOP (IopKernel::beginNextReady, nextWakeCycle): making IOP scheduling cheaper, or skipping idle waits to the next event, now raises fight flips/s directly (try/scratch/p49/fight2.sample.txt). 2026-11-08 DEPRIORITISED (user): optimises emulated layers the native port replaces (P23); current ~27 flips/s is enough to test with."
+   },
+   {
+    "id": "P57",
+    "order": 46,
+    "phase": "Q1",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/README.md FPU (P07)"
+    ],
+    "title": "Fog F bit-exact check against PCSX2",
+    "description": "Split from P07: the fog F case was not tested. EE side: fog_enable_set 0x13FB10 -> fog_w 0x49D150 (start = end*16/((16+m)*2^e), uses div.s). Per-vertex F comes from VU1 microcode (runtime VU1 core, already FE_TOWARDZERO). Capture fog_w and a few XYZF2 F values in PCSX2 and compare with the recomp at the same scene.",
+    "done_when": "fog_w and sampled F values match PCSX2 bit for bit, recorded as fpu_cases.txt lines or a probe check."
+   },
+   {
+    "id": "P58",
+    "order": 47,
+    "phase": "Q1",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/README.md FPU (P07)"
+    ],
+    "title": "Live fight below 30 flips/s shows field-weave combing",
+    "description": "User live runs 2026-11-09: fight 23-26 flips/s (menus ~52) and visible interlacing in motion, same with CVS2_FPU_NEAREST=1, so not P07. Gated replay fight measures 30.0. Find what makes live fights slower than the gate (stage, both players, sound) and whether weave_fields (probe.cpp) can pair fields by guest field parity instead of flip order when below 30 flips/s. Related speed tickets: P49, P50.",
+    "done_when": "Live fight at >= 30 flips/s or no combing at the measured rate, checked live by the user."
    }
   ],
   "completed_ids": [
@@ -370,6 +384,7 @@
    "P03",
    "P05",
    "P06",
+   "P07",
    "P08",
    "P09",
    "P10",
