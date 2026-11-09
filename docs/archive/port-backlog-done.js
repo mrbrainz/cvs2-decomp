@@ -797,5 +797,24 @@
   "description": "Route the native shims for flps0F00, flps0D00, flps0600/flExecuteClay, flClear/flFlip, texture/CLUT create/reload and flSetRenderState ALPHA/TEST/Z through PortHalGpu (port_hal.h) instead of the CPU rasteriser, with CLUT expansion in the front end and render_scale from config. Keep the CPU path as the test reference.",
   "done_when": "A native-slice screen (spritetest set or the title screen) draws through the SDL3 GPU backend in a window and headless; headless output matches the CPU path within the P23 tolerance (blend rounding <= 4, edge pixels listed); make -C port test passes.",
   "note": "2026-11-09 Done (ca9db056, eab03a56, 580ee36d): PORT_GPU=1 routes sprite()/port_draw_triangle_x() (flps0F00/0D00/0600, sprite sets, clay), flClear, flFlip through PortHalGpu via port/shims/host_gpu_front.c (texture cache by content hash, coherent readback for port_framebuffer()). make -C port gputest: sprite set 433 frames 0/90/300/585 CPU vs GPU byte-identical; 586-frame windowed Metal run identical; unit tests under PORT_GPU: clay no colour diff, gfx 1 rounding step + 1 diagonal-edge pixel, rest frame alpha 0xFF read back as 0x80 (a/128 storage, documented). make -C port test, claytest, motiontest, parsetest, slicetest OK. Not run: full title loop (native slice has none), Linux/Windows for this path. Details docs/port_hal_spike.md."
+ },
+ {
+  "id": "P62",
+  "order": 51,
+  "phase": "Q8",
+  "size": "S",
+  "status": "Done",
+  "depends": [
+   "P60"
+  ],
+  "row": "Port / Render/draw",
+  "read": [
+   "docs/port_hal_spike.md flib front end (P60)",
+   "port/Makefile SDL_CONFIG"
+  ],
+  "title": "Move the port shims from SDL2 to SDL3 (one SDL in every binary)",
+  "description": "The shim programs link sdl2-compat (SDL2 API) for window/pad/rumble and SDL3 for the GPU path. On macOS a name both export binds to the first library on the link line, so host_gpu_sdl3.c avoids shared names (SDL_Init, SDL_CreateWindow, SDL_DestroyWindow); on Linux (flat namespace) the mix is not safe at all. Port host_render.c present, the pad/rumble shims and port/tools (pad_smoke, sprite_test) to SDL3 and drop SDL2 from the Makefile.",
+  "done_when": "No SDL2 in port/Makefile or port/shims; make -C port test, smoke, spritetest, gputest pass; host_gpu_sdl3.c uses SDL_Init/SDL_CreateWindow/SDL_DestroyWindow normally.",
+  "note": "2026-11-09 Done (2007c1db, 48f85014, 91e57cd4, a5a563fa): shims on SDL3 only (host_pad gamepad API, host_snd device audio stream, host_render SDL3 renderer, host_file/tools headers, host_gpu_sdl3 plain SDL3 calls); Makefile/CMake/recomp_build find SDL3, no SDL2 linked anywhere (otool: probe and all port binaries libSDL3 only). Also: tools/recomp_switch_labels.py (+test) rebuilds port/build/recomp/switch_resume_labels.json, which had no generator (lost after make clean wiped port/build): 463 tables, 2,091 labels; make clean now keeps the recomp tree. Verify: make -C port test, gputest OK; sndtest audio thread renders (sample); pad_smoke runs; gated replay md5 d46aef73 unchanged, fight 30 flips/s. UNVERIFIED: real gamepad buttons and rumble (no controller attached), Linux/Windows build of the shims."
  }
 ];
