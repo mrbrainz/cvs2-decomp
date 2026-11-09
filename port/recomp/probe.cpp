@@ -15,6 +15,7 @@ int port_pad_quit_requested(void);
 #include "stb_image_write.h"
 // ELF32 program headers (System V ABI); no dependency on a platform elf.h.
 #include <cstdint>
+#include <cfenv>
 struct Elf32_Ehdr {
     uint8_t e_ident[16]; uint16_t e_type, e_machine; uint32_t e_version,
     e_entry, e_phoff, e_shoff, e_flags; uint16_t e_ehsize, e_phentsize,
@@ -334,9 +335,9 @@ void abi_test(PS2Runtime &rt, uint8_t *ram) {
     std::memcpy(&c.r[6], &count, 4);
     invoke(0x124300);
     check(ram[dest] == 42 && word(c, 2) == dest);
-    c.f[12] = 2; c.f[13] = 3;
-    invoke(0x125c90);
-    check(c.f[0] == 8 && c.pc == ra);
+    c.f[12] = 9;
+    invoke(0x125cc0);  // flSqrt thunk (flPow runs as guest code since P07)
+    check(c.f[0] == 3 && c.pc == ra);
     bool blocked = false;
     try { invoke(0x134d00); } catch (const Unimplemented &e) {
         blocked = e.address == 0x106648;
@@ -370,9 +371,11 @@ void abi_test(PS2Runtime &rt, uint8_t *ram) {
     bytes=0xa00000-128; std::memcpy(&c.r[4],&bytes,4); invoke(0x124340);
     check(word(c,2)==guest_heap+128 && load(0x45f1fc)==0x1200000);
     bytes=1; std::memcpy(&c.r[4],&bytes,4); invoke(0x124340); check(word(c,2)==0);
-    std::cout << "ABI checks OK: aliases, bounds, scalar return, callback isolation, memcpy, pow, guest FMS/TmpBuff/globals, allocation exhaustion, fail-closed init\n";
+    std::cout << "ABI checks OK: aliases, bounds, scalar return, callback isolation, memcpy, sqrt, guest FMS/TmpBuff/globals, allocation exhaustion, fail-closed init\n";
 }
 }
+namespace cvs2::recomp { int fpu_test(PS2Runtime &, uint8_t *, const char *); }
+
 int main(int argc, char **argv) {
     try {
         PS2Runtime rt;
@@ -417,6 +420,12 @@ int main(int argc, char **argv) {
         cvs2_register_closure(rt);
         cvs2::recomp::install(rt);
         { int n = cvs2::recomp::install_sound(rt, argc > 2 ? argv[2] : nullptr); std::fprintf(stderr, "[probe] sound HLE: %d sd*N bindings (P05)\n", n); }
+        // P07: the EE FPU rounds toward zero (cvt.w.s truncates). PS2Recomp's ps2_f* macros model
+        // denormal flush and Inf/NaN clamping but compute normal results in the host round mode, and
+        // FPU_CVT_W_S is nearbyintf (current mode). The guest runs on this thread (EeScheduler::run),
+        // so set the host mode here; FPCR/MXCSR is per thread, the GS worker carries it per command.
+        std::fesetround(FE_TOWARDZERO);
+        if (const char *path = std::getenv("CVS2_FPU_TEST")) return cvs2::recomp::fpu_test(rt, ram, path);
         rt.gs().setRasterBackend(std::make_unique<cvs2::recomp::GsWorkerBackend>(std::make_unique<cvs2::recomp::GsRasterBackend>()));  // P51: own banded raster on a GS thread
         R5900Context c{};
         uint32_t sp=0x1fff000, gp=0x3f7c70;

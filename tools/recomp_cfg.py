@@ -13,7 +13,10 @@ arrays and output path change.
 import argparse, os, re, bisect
 
 SOFT_DOUBLE_LIBM = {"atan", "atan2", "cos", "sin", "fabs", "floor", "sqrt", "rint", "__ieee754_rem_pio2",
-                    "__ieee754_sqrt", "__kernel_cos", "__kernel_sin", "__kernel_rem_pio2"}
+                    "__ieee754_sqrt", "__kernel_cos", "__kernel_sin", "__kernel_rem_pio2",
+                    # P07: single-precision internals (also renamed in the analyzer's ELF copy, recomp_regen.py
+                    # GUEST_RENAMES, because PS2Recomp stubs them by name too). Host float math is not the PS2's.
+                    "__ieee754_rem_pio2f", "__kernel_cosf", "__kernel_sinf"}
 SYM = os.path.join(os.path.dirname(__file__), "..", "config", "symbol_addrs.txt")
 
 

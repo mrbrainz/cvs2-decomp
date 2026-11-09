@@ -1,0 +1,14 @@
+# P07 EE FPU cases: ADDR F12 F13 EXPECT (hex). EXPECT is PCSX2 (DebugServer, 2026-11-09): f12/f13 injected at a
+# live flTan 0x125CF0 entry (callers 0x142D04/0x142D58/0x142F80/0x142FD4), f0 read at the return address.
+# Host libm tanf differs by 1 ulp on 3EFC2A61/3E70664F/3F0E0C63/3F247D15.
+00125cf0 3e5f66f3 00000000 3e6303ed
+00125cf0 3efc2a61 00000000 3f095fc5
+00125cf0 3f7ada3a 00000000 3fbecc5b
+00125cf0 3e70664f 00000000 3e74ea6e
+00125cf0 3f0e0c63 00000000 3f1ead80
+00125cf0 3f247d15 00000000 3f3f9cff
+00125c90 404c04e6 40082224 413c671f
+# flSin 0x125CB0 / flCos 0x125C30 (pc redirected from a live flTan entry, same method).
+00125cb0 3f7ada3a 00000000 3f54978d
+00125c30 3f7ada3a 00000000 3f0e9ee3
+00125cb0 40a00000 00000000 bf757c10
