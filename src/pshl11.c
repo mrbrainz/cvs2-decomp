@@ -509,7 +509,45 @@ void pshl11_02_die(PLW *wk) {
     pshl11_02_die_tbl__221[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl11", pshl11_02_die0);
+void pshl11_02_die0(PLW *wk);
+void pshl11_02_die0(PLW *wk) {
+    PLW *temp_a1;
+    PLW *temp_a3;
+    u8 *temp_a1_2;
+    u8 *p;
+    u8 temp_v0;
+
+    temp_a1 = wk->owner;
+    temp_a3 = temp_a1->opp;
+    p = (u8 *)temp_a1 + 0x3C0;
+    if ((s8) wk->frm_flags < 0) {
+        if (((u8) temp_a3->unk_186[0] == 9) && (temp_a3->unk_187 == 0x25) && (temp_v0 = p[4], (temp_v0 == 0))) {
+            p[4] = temp_v0 + 1;
+            switch (wk->unk_142) {
+            case 0:
+                temp_a3->timer2 = 3;
+                break;
+            case 1:
+                temp_a3->timer2 = 4;
+                break;
+            case 2:
+                temp_a3->timer2 = 5;
+                break;
+            }
+            wk->unk_005 += 1;
+            temp_a1_2 = temp_a1->cd->anim;
+            temp_a1_2 += *(s32 *)(temp_a1_2 + 8);
+            wk->pos_x = temp_a3->pos_x;
+            shell_char_set(wk, temp_a1_2, wk->unk_024 = 5);
+        } else {
+            wk->unk_004 += 1;
+            wk->unk_005 = 0;
+            temp_a1->unk_1D6 -= 1;
+            temp_a1->shell = 0;
+        }
+    }
+    shell_char_move(wk);
+}
 
 void pshl11_02_die1();
 void pshl11_02_die1(s32 a0) {
