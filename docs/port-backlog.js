@@ -352,7 +352,7 @@
     "order": 47,
     "phase": "Q1",
     "size": "M",
-    "status": "Backlog",
+    "status": "In progress",
     "depends": [],
     "row": "Port / Static recomp",
     "read": [
@@ -360,7 +360,8 @@
     ],
     "title": "Live fight below 30 flips/s shows field-weave combing",
     "description": "User live runs 2026-11-09: fight 23-26 flips/s (menus ~52) and visible interlacing in motion, same with CVS2_FPU_NEAREST=1, so not P07. Gated replay fight measures 30.0. Find what makes live fights slower than the gate (stage, both players, sound) and whether weave_fields (probe.cpp) can pair fields by guest field parity instead of flip order when below 30 flips/s. Related speed tickets: P49, P50.",
-    "done_when": "Live fight at >= 30 flips/s or no combing at the measured rate, checked live by the user."
+    "done_when": "Live fight at >= 30 flips/s or no combing at the measured rate, checked live by the user.",
+    "note": "2026-11-09: weave parity already equals guest vsync parity (3953/3953 gated fight flips; CSR FIELD reads 0), so combing is motion between fields. Live recording fight 21 flips/s vs 30 gated: main thread ~99% busy, ~57% library VU1 interpreter (P49). Added motion-adaptive deinterlace in probe.cpp (fcd5811e); CVS2_DEINT=0 = old weave (md5 503b9100), adaptive gated md5 d46aef73. Awaiting user live check."
    },
    {
     "id": "P59",
