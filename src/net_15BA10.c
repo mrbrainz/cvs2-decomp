@@ -65,7 +65,25 @@ void net_menu_mv(void *arg0) {
     net_menu_jmp__200[M2C_FIELD(arg0, s8 *, 0x23)]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_15BA10", net_menu_mv00);
+extern u8 model_work[];
+extern M2C_UNK mdl_tbl__206;
+extern u8 pos_tbl__205[];
+void net_menu_mv00(void *arg0);
+void net_menu_mv00(void *arg0) {
+    s8 temp_v1;
+    void *temp_a2;
+
+    temp_v1 = M2C_FIELD(arg0, s8 *, 4);
+    if (temp_v1 == 0) {
+        ((struct { char pad[4]; s8 step; } *)arg0)->step = temp_v1 + 1;
+        M2C_FIELD(arg0, s8 *, 2) = 1;
+        M2C_FIELD(arg0, s32 *, 0x28) = (s32) (M2C_FIELD(arg0, s32 *, 0x28) | 1);
+        temp_a2 = (u8 *)pos_tbl__205 + (M2C_FIELD(arg0, s8 *, 0x20) * 0xC);
+        { struct vec3 { f32 x, y, z; }; *(struct vec3 *)((char *)arg0 + 0x30) = *(struct vec3 *)((char *)temp_a2 + 0); }
+        M2C_FIELD(arg0, s16 *, 0x88) = ((s8 *)&mdl_tbl__206)[M2C_FIELD(arg0, s8 *, 0x20)];
+        M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+    }
+}
 
 void mdl_blink_init();
 void mdl_blink_init(void *arg0) {
@@ -80,7 +98,27 @@ void mdl_blink_init(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x5C) = (f32) (1.0f / (f32) M2C_FIELD(arg0, s16 *, 0x1E));
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_15BA10", mdl_blink_sub);
+void mdl_blink_sub(void *arg0);
+void mdl_blink_sub(void *arg0) {
+    f32 temp_f0;
+    f32 temp_f0_2;
+    s16 temp_v1;
+
+    temp_v1 = M2C_FIELD(arg0, s16 *, 0x1E) - 1;
+    M2C_FIELD(arg0, s16 *, 0x1E) = temp_v1;
+    if ((s16) temp_v1 < 0) {
+        ((struct { s8 p[0x1e]; s16 v; } *)arg0)->v = 0x1E;
+        M2C_FIELD(arg0, f32 *, 0x54) = (f32) -M2C_FIELD(arg0, f32 *, 0x54);
+        M2C_FIELD(arg0, f32 *, 0x5C) = (f32) -M2C_FIELD(arg0, f32 *, 0x5C);
+        return;
+    }
+    temp_f0 = M2C_FIELD(arg0, f32 *, 0x48) + M2C_FIELD(arg0, f32 *, 0x54);
+    M2C_FIELD(arg0, f32 *, 0x4C) = M2C_FIELD(arg0, f32 *, 0x48) = temp_f0;
+    M2C_FIELD(arg0, f32 *, 0x64) += M2C_FIELD(arg0, f32 *, 0x5C);
+    temp_f0_2 = M2C_FIELD(arg0, f32 *, 0x64);
+    M2C_FIELD(arg0, f32 *, 0x6C) = temp_f0_2;
+    M2C_FIELD(arg0, f32 *, 0x68) = temp_f0_2;
+}
 
 INCLUDE_ASM("asm/nonmatchings/net_15BA10", net_menu_mv01);
 
