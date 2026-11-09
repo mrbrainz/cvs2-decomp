@@ -15,6 +15,12 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-09 (Match: batch closure +3 matches, pl28 & pl2b TUs closed; Antigravity): closed out two complete game TUs:
+  1. `pl28/pl28_sp52`: matched exact switch statement codegen assigning `wk->frm_time` inside cases 0, 1, 2 directly, resolving branch jump-over patterns. Integrated in commit `688399f4`. Closed entire TU `src/pl28.c` (0 remaining INCLUDE_ASM).
+  2. `pl2b/pl2b_sp00`: matched 3-way switch statement on `wk->unk_142` for cases 0, 1, 2 assigning `wk->vel_x = 0x4000 / 0x8000 / 0x10000`.
+  3. `pl2b/pl2b_nml_k00`: matched by using `((struct { s8 p[0x7]; s8 v; } *)arg0)->v` struct-field access for `wk->step` to prevent CSE base-pointer hoisting. Integrated both `pl2b` functions in commit `eb840d69`. Closed entire TU `src/pl2b.c` (0 remaining INCLUDE_ASM).
+  Full byte-identical build verified via `ninja` and `python3 tools/coverage.py --check`. Game INCLUDE_ASM dropped 1,959 -> 1,956 (82.63% matched, 9,308 of 11,264 functions). Released: Match / Matching / automatch, Docs.
+
 - 2026-11-09 (Match: efct13 TU closed +1 match; Gemini): solved and matched `efct13/type_0000_001815E0` using `cmpfn.py` and `match_queue_integrate.py stage`/`integrate`. Identified that the target assembly exits the function through `break;` rather than early `return;` inside switch cases, resolving the branch structure and delay slot. `src/efct13.c` is now 100% matched (0 remaining INCLUDE_ASM). Integrated in commit `a4bc16cd`. Byte-identical `ninja` build and `coverage.py --check` passed. Game INCLUDE_ASM dropped 1,960 -> 1,959 (whole tree 4,315). Released: Match / Matching / automatch, Docs.
 
 - 2026-11-09 (Match: batch closure +3 matches, pshl11 & nage_1D1150 TUs closed; Gemini): solved and matched 3 game functions using `tucmp.py` and `match_queue_integrate.py stage`/`integrate`:

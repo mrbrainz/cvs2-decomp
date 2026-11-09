@@ -13,11 +13,11 @@ Local-only (gitignored): `disc/`, `asm/`, `build/`, `assets/`, `tools/compilers/
 Study decomp of **Capcom vs. SNK 2 (PS2, SLUS-20246)** from the user's disc. Aims: game-logic RE; 1:1 matching decomp; native port (port/). Host macOS arm64; MWCC via wibo (`tools/mwcc.sh`); x86 extras via Docker amd64 (colima).
 
 ## Status (≤5 lines; update each session)
-- Match: byte-identical build; game code **9,305 of 11,264 matched (82.61%, 1,959 INCLUDE_ASM)**; whole tree 4,315 = 1,959 game + 2,356 library/SDK (crt0 incl.); **game INCLUDE_ASM is the count we track**. Library classification follows candidates.LIB (network/SDK/CRI/rfu000 syscall stubs/setresult usbkb kept asm); `python3 tools/match_progress.py`. Hand matches docs/hand-matches.json; bulk tools/automatch.py; bounded runs docs/parallel-matching.md.
+- Match: byte-identical build; game code **9,308 of 11,264 matched (82.63%, 1,956 INCLUDE_ASM)**; whole tree 4,312 = 1,956 game + 2,356 library/SDK (crt0 incl.); **game INCLUDE_ASM is the count we track**. Library classification follows candidates.LIB (network/SDK/CRI/rfu000 syscall stubs/setresult usbkb kept asm); `python3 tools/match_progress.py`. Hand matches docs/hand-matches.json; bulk tools/automatch.py; bounded runs docs/parallel-matching.md.
 - RE: D07 natural intro exit traced (Ryu 0x1C2BCC, training 0x2726D4; harness follow-up pending); super freeze = W+0x1A4 (50 calls), W+0x141 throw/shell invuln, opp+0x14D P1 hitstop; executed traces s74–s84 (docs/mechanics.md, HISTORY). Frame data: `tools/framedata.py export --json` (2,804 moves).
 - Port: PS2Recomp stock (never edited); P51 restores fight colours, frame-buffer layout and a banded GS raster backend of our own (fight 30-34 flips/s); field weave + bilinear present. Static recomp GS DMA routed to host window & PNG export (P03); 12,815 bodies, title frame verified; slice 10,312/10,312 (Hitck_move real in scheduler copy, P09).
 - Port 3D: dequeue 0x123CEC→0x123CF0 verified (s83c); insertion semantics UNVERIFIED (FLIB).
-- Last updated 2026-11-09 (efct13/type_0000_001815E0 matched and integrated, efct13 TU closed, +1 matched, 1959 game INCLUDE_ASM; see HISTORY).
+- Last updated 2026-11-09 (pl28 and pl2b TUs closed, +3 matched, 1956 game INCLUDE_ASM; see HISTORY).
 
 ## Next (to-dos live in backlogs, not here)
 Open docs/backlogs.html (tabs) or read the data files directly. Pick the lowest-order `Ready` item whose depends are Done and whose `row` is free; read only its `read` refs; on finish set status Done + dated `note`, then run `node tools/backlog.mjs sync`.
