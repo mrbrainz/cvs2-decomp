@@ -7,7 +7,13 @@
 #include "runtime/gs/ps2_gs_common.h"
 #include "runtime/gs/ps2_gs_memory.h"
 
+#include "../include/port_gscap.h"
+#include "override_abi.h"
+
 #include <algorithm>
+#include <cstdio>
+#include <cstring>
+#include <unordered_map>
 #include <cfenv>
 #include <cmath>
 #include <cstdlib>
@@ -344,10 +350,153 @@ void GsRasterBackend::LoadClut(const GSTex0Reg &tex0, const GSTexClutReg &texclu
     }
 }
 
+namespace {
+struct Capture
+{
+    FILE *f = nullptr;
+    bool armed = false, done = false, based = false;
+    uint64_t flip = 0;
+    uint32_t draws = 0;
+    PortGsCapBase target{};
+    std::unordered_map<uint64_t, uint32_t> textures;  // content hash -> id
+    Capture()
+    {
+        const char *path = std::getenv("CVS2_GS_CAPTURE");
+        const char *flipEnv = std::getenv("CVS2_GS_CAPTURE_FLIP");
+        if (!path || !flipEnv)
+            return;
+        flip = std::strtoull(flipEnv, nullptr, 0);
+        f = std::fopen(path, "wb");
+        if (f)
+        {
+            std::fwrite(PORT_GSCAP_MAGIC, 1, 8, f);
+            armed = true;
+        }
+    }
+    void tag(uint32_t t) { std::fwrite(&t, 4, 1, f); }
+};
+Capture &capture()
+{
+    static Capture c;
+    return c;
+}
+}  // namespace
+
+// Called for every batch before it is drawn (submission order). Draws while flip_count() == flip are frame flip+1's
+// content in this runtime's numbering (flip_count increments when the game calls flFlip).
+void GsRasterBackend::captureBatch(const GSPrimitiveBatch &batch)
+{
+    Capture &c = capture();
+    if (!c.armed || c.done)
+        return;
+    const uint64_t now = flip_count();
+    if (now < c.flip)
+        return;
+    auto snapshot = [&](uint32_t tag, const PortGsCapBase &b)
+    {
+        std::vector<uint32_t> px(static_cast<size_t>(b.w) * b.h);
+        const uint32_t base = framePageBaseToBlock(b.fbp);
+        for (uint32_t y = 0; y < b.h; ++y)
+            for (uint32_t x = 0; x < b.w; ++x)
+            {
+                uint32_t p = readVram(b.psm, base, b.fbw, x, y);
+                if (b.psm == GS_PSM_CT16 || b.psm == GS_PSM_CT16S)
+                    p = rgba5551To8888(static_cast<uint16_t>(p));
+                else if (b.psm == GS_PSM_CT24)
+                    p = (p & 0xFFFFFFu) | 0x80000000u;
+                px[static_cast<size_t>(y) * b.w + x] = p;
+            }
+        c.tag(tag);
+        std::fwrite(&b, sizeof b, 1, c.f);
+        std::fwrite(px.data(), 4, px.size(), c.f);
+    };
+    if (now > c.flip)
+    {
+        // The next frame draws to the other buffer, so the captured frame's target is still intact here.
+        if (c.based)
+            snapshot(PORT_GSCAP_POST, c.target);
+        PortGsCapFlip fl{c.flip, c.draws, static_cast<uint32_t>(c.textures.size())};
+        c.tag(PORT_GSCAP_FLIP);
+        std::fwrite(&fl, sizeof fl, 1, c.f);
+        std::fclose(c.f);
+        c.f = nullptr;
+        c.done = true;
+        std::fprintf(stderr, "[gscap] flip %llu: %u draws, %zu textures\n", (unsigned long long)fl.flip, fl.draws, c.textures.size());
+        return;
+    }
+    const GSDrawState &st = batch.state;
+    const auto &ctx = st.context;
+    if (!c.based)
+    {
+        // Target contents before the first draw: frame pixels the game wrote by image transfer (e.g. a movie).
+        c.based = true;
+        const uint32_t fbw = std::max<uint32_t>(ctx.frame.fbw, 1u);
+        c.target = PortGsCapBase{ctx.frame.fbp, fbw, ctx.frame.psm, static_cast<uint16_t>(fbw * 64u),
+                                 static_cast<uint16_t>(ctx.scissor.y1 + 1u)};
+        snapshot(PORT_GSCAP_BASE, c.target);
+    }
+    PortGsCapDraw d{};
+    d.prim = static_cast<uint8_t>(st.prim.type);
+    d.flags = (st.prim.tme ? 1 : 0) | (st.prim.abe ? 2 : 0) | (st.prim.fst ? 4 : 0) | (st.prim.iip ? 8 : 0) |
+              (st.prim.fge ? 16 : 0) | (ctx.tex0.tcc ? 32 : 0) | (st.linearFilter ? 64 : 0);
+    d.tfx = ctx.tex0.tfx;
+    d.nvtx = batch.vertexCount;
+    d.tw = st.textureWidth;
+    d.th = st.textureHeight;
+    d.fbp = ctx.frame.fbp; d.fbw = ctx.frame.fbw; d.fpsm = ctx.frame.psm; d.fbmsk = ctx.frame.fbmsk;
+    d.zbp = ctx.zbuf.zbp; d.zpsm = ctx.zbuf.psm; d.zmsk = ctx.zbuf.zmask ? 1u : 0u;
+    d.sx0 = ctx.scissor.x0; d.sx1 = ctx.scissor.x1; d.sy0 = ctx.scissor.y0; d.sy1 = ctx.scissor.y1;
+    d.alpha = ctx.alpha; d.test = ctx.test; d.clamp = ctx.clamp;
+    d.pabe = st.pabe ? 1u : 0u; d.fba = static_cast<uint32_t>(ctx.fba);
+    const float ofx = static_cast<float>(ctx.xyoffset.ofx >> 4), ofy = static_cast<float>(ctx.xyoffset.ofy >> 4);
+    for (int i = 0; i < batch.vertexCount && i < 3; ++i)
+    {
+        const GSVertex &v = batch.vertices[i];
+        PortGsCapVtx &o = d.v[i];
+        o.x = v.x - ofx; o.y = v.y - ofy; o.z = static_cast<float>(v.z);
+        o.s = v.s; o.t = v.t; o.q = v.q;
+        o.u = v.u / 16.0f; o.v = v.v / 16.0f;
+        o.r = v.r; o.g = v.g; o.b = v.b; o.a = v.a; o.fog = v.fog;
+    }
+    if (st.prim.tme)
+    {
+        // Decode the whole texture through the same sampler the raster uses (point, fst texel centres, no clamp).
+        GSDrawState ds = st;
+        ds.prim.fst = true;
+        ds.context.clamp = 0;
+        ds.linearFilter = false;
+        const int w = std::max<int>(1, st.textureWidth), h = std::max<int>(1, st.textureHeight);
+        std::vector<uint32_t> px(static_cast<size_t>(w) * h);
+        uint64_t hash = 1469598103934665603ull ^ (static_cast<uint64_t>(w) << 32 | static_cast<uint32_t>(h));
+        for (int y = 0; y < h; ++y)
+            for (int x = 0; x < w; ++x)
+            {
+                const uint32_t p = sampleTexture(ds, 0.f, 0.f, 1.f, static_cast<uint16_t>(x * 16), static_cast<uint16_t>(y * 16));
+                px[static_cast<size_t>(y) * w + x] = p;
+                hash = (hash ^ p) * 1099511628211ull;
+            }
+        auto it = c.textures.find(hash);
+        if (it == c.textures.end())
+        {
+            const uint32_t id = static_cast<uint32_t>(c.textures.size() + 1);
+            it = c.textures.emplace(hash, id).first;
+            PortGsCapTex t{id, static_cast<uint16_t>(w), static_cast<uint16_t>(h)};
+            c.tag(PORT_GSCAP_TEX);
+            std::fwrite(&t, sizeof t, 1, c.f);
+            std::fwrite(px.data(), 4, px.size(), c.f);
+        }
+        d.tex = it->second;
+    }
+    c.tag(PORT_GSCAP_DRAW);
+    std::fwrite(&d, sizeof d, 1, c.f);
+    ++c.draws;
+}
+
 void GsRasterBackend::Submit(const GSPrimitiveBatch &batch)
 {
     if (!m_vram || batch.vertexCount == 0u)
         return;
+    captureBatch(batch);
     drawPrimitive(batch, {0, 1});
 }
 
@@ -962,6 +1111,8 @@ void GsRasterBackend::SubmitRun(const GSPrimitiveBatch *const *batches, size_t c
 {
     if (!m_vram || count == 0)
         return;
+    for (size_t i = 0; i < count; ++i)
+        captureBatch(*batches[i]);
     if (m_bands <= 1)
     {
         drawRange(batches, count, {0, 1});

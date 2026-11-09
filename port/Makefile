@@ -129,6 +129,40 @@ setest: $(BUILD)/snd_test
 $(BUILD)/snd_test: tools/snd_test.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
 
+# Renderer HAL replay (P23): `make halreplay` builds build/hal_replay with every GPU backend found:
+# SDL3 GPU (pkg-config sdl3), OpenGL 4.1 (SDL3 context) and bgfx (BGFX_DIR, default ../tools/bin/bgfx, built with
+# its own GENie makefile; shaders need its shaderc). Replay a capture: build/hal_replay cap.bin --backend sdl3 --png out.png
+# (capture: CVS2_GS_CAPTURE=cap.bin CVS2_GS_CAPTURE_FLIP=n on the recomp probe). Linux: tools/hal_linux.sh.
+BGFX_DIR ?= ../tools/bin/bgfx
+SDL3_CFLAGS := $(shell pkg-config --cflags sdl3 2>/dev/null)
+SDL3_LIBS   := $(shell pkg-config --libs sdl3 2>/dev/null)
+HAL_SRCS    := tools/hal_replay.c shims/host_hal_batch.c shims/host_gpu_sdl3.c shims/host_gpu_gl.c
+HAL_DEFS    := -DPORT_HAVE_SDL3_GPU -DPORT_HAVE_GL
+HAL_FW      := -framework OpenGL
+BGFX_LIB    := $(BGFX_DIR)/bgfx/.build/osx-arm64/bin
+BGFX_SHC    := $(BGFX_LIB)/shadercRelease
+HAL_OBJS    := $(patsubst %.c,$(BUILD)/hal/%.o,$(HAL_SRCS))
+ifneq ($(wildcard $(BGFX_LIB)/libbgfxRelease.a),)
+HAL_DEFS    += -DPORT_HAVE_BGFX
+HAL_OBJS    += $(BUILD)/hal/shims/host_gpu_bgfx.o
+HAL_FW      += $(BGFX_LIB)/libbgfxRelease.a $(BGFX_LIB)/libbimgRelease.a $(BGFX_LIB)/libbxRelease.a -framework Metal \
+               -framework QuartzCore -framework Cocoa -framework IOKit -framework CoreMedia -framework VideoToolbox -framework CoreVideo
+endif
+halreplay: $(BUILD)/hal_replay
+$(BUILD)/hal/%.o: %.c include/port_hal.h include/port_gscap.h shims/port_hal_shaders.h
+	@mkdir -p $(dir $@)
+	$(CC) -std=c11 -O2 -Wall $(HAL_DEFS) $(SDL3_CFLAGS) -Iinclude -Ishims -c $< -o $@
+$(BUILD)/hal_bgfx/%_hal_metal.bin: shims/hal_bgfx/%_hal.sc shims/hal_bgfx/varying.def.sc
+	@mkdir -p $(dir $@)
+	$(BGFX_SHC) -f $< -o $@ --type $(if $(filter vs,$*),vertex,fragment) --platform osx -p metal -i $(BGFX_DIR)/bgfx/src \
+	  --varyingdef shims/hal_bgfx/varying.def.sc --bin2c $*_hal_metal
+$(BUILD)/hal/shims/host_gpu_bgfx.o: shims/host_gpu_bgfx.cpp include/port_hal.h $(BUILD)/hal_bgfx/vs_hal_metal.bin $(BUILD)/hal_bgfx/fs_hal_metal.bin
+	@mkdir -p $(dir $@)
+	$(CXX) -std=c++20 -O2 $(HAL_DEFS) -DBX_CONFIG_DEBUG=0 -Iinclude -I$(BUILD)/hal_bgfx -I$(BGFX_DIR)/bgfx/include \
+	  -I$(BGFX_DIR)/bx/include -I$(BGFX_DIR)/bx/include/compat/osx -c $< -o $@
+$(BUILD)/hal_replay: $(HAL_OBJS)
+	$(CXX) $^ -o $@ $(SDL3_LIBS) $(HAL_FW)
+
 clean:
 	rm -rf $(BUILD)
 

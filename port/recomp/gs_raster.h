@@ -55,6 +55,8 @@ private:
     struct Range { uint32_t begin, end; uint32_t key; };
 
     void drawRange(const GSPrimitiveBatch *const *batches, size_t count, Band band);
+    // P23: CVS2_GS_CAPTURE=<path> CVS2_GS_CAPTURE_FLIP=<n> records the draws of flip n (port/include/port_gscap.h).
+    void captureBatch(const GSPrimitiveBatch &batch);
     void drawPrimitive(const GSPrimitiveBatch &batch, Band band);
     void drawSprite(const GSPrimitiveBatch &batch, Band band);
     void drawTriangle(const GSPrimitiveBatch &batch, Band band);
