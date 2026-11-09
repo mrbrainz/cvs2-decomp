@@ -4,7 +4,7 @@
  "name": "Matching roadmap",
  "data": {
   "title": "Matching roadmap",
-  "updated": "2026-11-08",
+  "updated": "2026-11-09",
   "baseline": "6,561 INCLUDE_ASM of 11,889",
   "sizes": {
    "XS": "under 1 hour",
@@ -334,6 +334,87 @@
     "title": "Target grid: stop showing a stale queue owner as the current worker",
     "description": "2026-11-04: during a dashboard Terra (Codex) retry run, grid rows showed `daemon-haiku-vol2` under the function name. That is targets.owner, the last queue owner left by the earlier Haiku volume run (432 rows still carry it, 372 of them submitted); the live ladder run is recorded in runs (purpose ladder, owner manual) and in the ladder cells, never in targets.owner. Rows built in tools/dashboard-tauri/core/src/pipeline.rs (grid rows, `owner`) and tools/match_dashboard_cvs2.py (pipeline grid, `owner=r['owner']`) pass it through; docs/matching-dashboard.html prints it as a caption. Show the owner caption only while the row's status is claimed, running or integrating (a live claim); otherwise label it as history (`last queued by X`), and when a ladder run is active and the row is its current target show the run (`ladder run`) instead. Keep Rust and Python adapters identical (parity test).",
     "done_when": "A submitted or integrated row no longer shows its old queue owner as if it were working; the current ladder target shows the live run; Rust and Python rows match (cargo parity test); adapter and cargo tests cover both cases."
+   },
+   {
+    "id": "R174",
+    "order": 145,
+    "phase": "P3",
+    "size": "S",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_gate_fix.py",
+     "tools/test_match_gate_fix.py",
+     "tools/match_ladder.py",
+     "tools/test_match_ladder.py",
+     "tools/match_repair.py",
+     "tools/test_match_repair.py"
+    ],
+    "title": "Draft-fingerprint tier invalidation, t2 TU-context scoring and resweep of 196 orphaned targets",
+    "description": "99% of the 1,939 remaining game targets (1,920) have `t0..t3` permanently marked done in `matching.db` (`tiers_json`), and `match_gate_fix.py:_save_record()` updates `best`/`best_score` without clearing stale `t1..t4` entries (`{'skipped': 'no draft'}`), leaving 196 repaired game targets with a valid `best_diff` where `t2` was never run and 68 R170-improved drafts skipped by `match_ladder.py`. Furthermore, `match_repair.py:classify()` aborts whenever `similarity < 0.95` (blocking any 40-insn function with diff >= 5) and scores candidates with standalone `cmpfn.py` rather than `tucmp.py`. Fix: (1) update `match_gate_fix.py:_save_record()` to clear `t1..t5` from `rec['tiers']` whenever a draft is repaired or improved; (2) record `input_sha` on each tier in `match_ladder.py` so `step()` automatically re-runs downstream tiers when `best` draft SHA changes; (3) relax `match_repair.py:classify()` to allow repair up to `score <= 20` (or `similarity >= 0.85`) and support TU-context scoring via `tucmp.py`; (4) reset stale `t1..t3` entries on the 196 orphaned targets + 68 R170 drafts in `matching.db`, run a parallel CPU sweep, and batch-integrate any verified 0-diff matches.",
+    "done_when": "Unit tests in test_match_gate_fix.py, test_match_ladder.py and test_match_repair.py pass; changing a draft or running match_gate_fix invalidates downstream tiers; all 196 orphaned targets and 68 R170 drafts are re-evaluated through t1/t2 with any 0-diff matches integrated byte-identically."
+   },
+   {
+    "id": "R175",
+    "order": 146,
+    "phase": "P6",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_twins.py",
+     "tools/match_twin_repair.py",
+     "tools/tucmp.py",
+     "tools/match_queue_integrate.py",
+     "docs/parallel-matching.md"
+    ],
+    "title": "Anchor-and-transplant campaign across the 30 unmatched exact-twin clusters (64 game functions) + near-twin relaxation",
+    "description": "Currently 0 remaining game functions have an already-matched exact twin, so `t1` (`match_twin_repair.py`) skips 100% of targets. However, 64 remaining game functions across 30 clusters share an 100% identical opcode sequence with other unmatched game functions (starting with `st00/st00_0b_move`+`st00_0c_move` d=2, `pshl19/pshl19_03_mov00` d=4 + `pshl2e/pshl2e_03_mov00` d=76, `pl_2BD270/CpSnd_cm_vo_Req`+`CpSnd_cw_vo_Req` d=5, `pshl05/type03_mov_0029DB10`+`type04_mov_0029DDB0` d=6/11, `pl_2960A0/combo_kick`+`combo_punch` d=7, `ce/cs_c_edit_def_name`+`cs_c_edit_loadinit_name` d=8, `ef_2C2D60/set03_char_move`+`set09/set09_char_move` d=9, `pl1f/pl1f_nml_p00`+`pl11/pl11_nml_p00` d=9/20, `bat/bat_800_die`+`bat_d00_die` d=12/32, `em_184520/em_reada17`+`a16`+`617`+`616` 4-fn cluster). (1) Match the lowest-diff anchor function in each accessible cluster using `tucmp.py` and immediately run `match_twin_repair.py` to transplant and stage all cluster siblings via `match_queue_integrate.py stage`. (2) Extend `match_twins.py` / `match_twin_repair.py` with a `--near` mode (edit distance <= 2 opcodes, e.g. branch polarity `beqz`/`bnez` or signed/unsigned load width) to transplant from already-matched near-twins.",
+    "done_when": "Anchor functions and their transplanted exact-twin siblings are staged and batch-integrated with byte-identical `ninja` and `coverage.py --check`; near-twin mode in `match_twins.py` / `match_twin_repair.py` is tested and swept over remaining game functions."
+   },
+   {
+    "id": "R176",
+    "order": 147,
+    "phase": "P4",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "R174"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/match_bundle.py",
+     "tools/test_match_bundle.py",
+     "tools/match_daemon.py",
+     "tools/match_ladder.py",
+     "tools/tucmp.py"
+    ],
+    "title": "TU-context sibling injection and multi-turn tucmp compiler feedback in match_bundle / t4 refinement",
+    "description": "185 of 195 remaining functions at `diff <= 8` and 443 of 513 at `diff 9-30` already ran through `t4` without matching because `match_bundle.py` builds a standalone prompt (`cmpfn.py` context) lacking the target TU's matched sibling functions, `static` helper signatures and TU-local struct/table definitions, and only gives 1-2 shots. Upgrade `match_bundle.py` and `match_daemon.py`: (1) score `t4` proposals in real TU context via `tucmp.py` rather than standalone `cmpfn.py` when TU compilation succeeds; (2) automatically include up to 2 already-matched sibling functions from `src/<tu>.c` (selected by highest shared callee/global/opcode overlap) and TU-top struct/extern declarations in the prompt bundle; (3) support a `--reopen-t4` / bundle-version tag so targets whose previous `t4` attempt used the old standalone bundle can be retried across the `diff 1-25` pool (417 functions) up to 4 compiler-feedback turns.",
+    "done_when": "match_bundle.py includes matched TU siblings and TU decls with unit tests in test_match_bundle.py; t4 scores with tucmp.py and feeds back exact TU instruction diffs; reopening t4 on the diff<=25 pool is supported without manual DB edits."
+   },
+   {
+    "id": "R177",
+    "order": 148,
+    "phase": "P3",
+    "size": "M",
+    "status": "Ready",
+    "depends": [
+     "R174"
+    ],
+    "row": "Matching / automatch",
+    "read": [
+     "tools/automatch.py",
+     "tools/automatch_variants.py",
+     "tools/call_clobbers.py",
+     "include/fields/PLW.txt",
+     "NOTES.md"
+    ],
+    "title": "Live TU-header context harvesting and t0 re-decompilation sweep for the diff 31+ and no-compile buckets (1,231 functions)",
+    "description": "1,118 remaining game functions (57.7%) have `best_diff >= 31` and 113 have `best_diff = None` (`81 compile`, `23 m2c`, `9 none`) because their `try/am/<fn>.c` drafts were generated before thousands of functions, `static` helpers, K&R/prototype signatures and typed data tables were matched in `src/*.c`. (1) Update `automatch.py` context generation and `call_clobbers.py` to harvest all current function definitions, `static` callees, and typed `struct`/table `extern` declarations from `src/<tu>.c` and across `src/*.c`. (2) Survey the top unmapped `M2C_FIELD(wk, ..., 0x...)` offsets across the 1,118 `diff 31+` drafts and promote verified offsets/types into `include/fields/PLW.txt` (`tools/gen_struct.py`). (3) Re-run `t0` (`automatch.py` + `tucmp.py` scoring) in parallel across the 113 `no-compile` and 1,118 `diff 31+` game functions, updating `try/am/<fn>.c` and `matching.db` whenever `best_diff` improves (which automatically triggers `R174` tier invalidation for downstream `t1..t4`).",
+    "done_when": "automatch.py harvests live per-TU declarations and refreshed call_clobbers; all 1,231 diff>=31 and no-compile game targets are re-tried on CPU; improved drafts and new 0-diff matches are promoted into matching.db and batch-integrated."
    }
   ],
   "completed_ids": [

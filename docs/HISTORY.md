@@ -15,6 +15,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-09 (Docs: matching acceleration diagnosis & tickets R174-R177; Antigravity): diagnosed why auto-matching stalled after R169-R172 across the 1,939 remaining game `INCLUDE_ASM` functions (1,920/1,939 have `t0..t3` permanently marked done in `matching.db`, 185/195 with `diff <= 8` already have `t4` marked done, `match_gate_fix.py:_save_record()` did not clear `t1..t4` after repairing 196 drafts, `match_repair.py:classify()` aborts below 0.95 similarity, and 1,118 functions sit at `diff 31+` from pre-TU-closure `m2c` drafts). Added four Ready tickets to `docs/matching-roadmap.js`: `R174` (draft-fingerprint tier invalidation, `t2` TU-context scoring and resweep of 196 orphaned targets + 68 R170 drafts), `R175` (anchor-and-transplant campaign across 30 unmatched exact-twin clusters covering 64 game functions + near-twin relaxation), `R176` (TU-context sibling injection and multi-turn `tucmp.py` feedback in `match_bundle.py`/`t4`), and `R177` (live TU-header context harvesting and `t0` re-decompilation sweep for the 1,231 `diff 31+` and `no-compile` targets). `node tools/backlog.mjs check` passed. Game INCLUDE_ASM unchanged (1,939). Released: Docs, Backlog.
+
 - 2026-11-09 (Match: batch closure +4 matches (ave 3, cs_2DACE0 1), 1,943 -> 1,939; Antigravity):
   1. `ave/Ave_TcpOpen`: matched base pointer register usage via intermediate `void *temp_v0 = (void *)SifRPCBuffer;` eliminating pointer offset recalculations. Bit-for-bit MATCH.
   2. `ave/Ave_PppStart`: eliminated offset recomputation via `void *temp_v0 = (void *)SifRPCBuffer; temp_s0 = (u8 *)temp_v0 + 0x1C;`. Bit-for-bit MATCH.
