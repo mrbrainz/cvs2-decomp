@@ -4,6 +4,7 @@ void cs_c_edit_plt_makage();
 extern void (*ce_work_mov08_01_jmp__808[])();
 void ce_work_mov08_01();
 #include "m2c.h"
+void ck_col_flag(void);
 void cs_c_edit_plt_save(void);
 extern union { s8 bytes[0x20]; struct { s8 unk0[0x1c]; s16 unk1c; } fields; } color_edit_work;
 void omake_set00ini();
@@ -231,7 +232,22 @@ INCLUDE_ASM("asm/nonmatchings/ce", ce_name_00);
 
 INCLUDE_ASM("asm/nonmatchings/ce", ce_name_01);
 
-INCLUDE_ASM("asm/nonmatchings/ce", ce_name_02);
+void ce_name_02(void);
+void ce_name_02(void) {
+    s8 *temp_a1;
+    s8 *base;
+    s8 temp_a0;
+    s32 v;
+
+    if ((u16)((s16)op_swdata() & 0x200)) {
+        cs_snd_cur2(0);
+        base = &color_edit_work.bytes[0x10];
+        temp_a1 = &base[color_edit_work.bytes[3]];
+        temp_a0 = *temp_a1;
+        v = temp_a0 >= 0x41 ? 0 : temp_a0 >= 0x21 ? 0x41 : temp_a0 >= 0x10 ? 0x21 : 0x10;
+        *temp_a1 = v;
+    }
+}
 
 extern void (*ce_pcng_jmp__242[])();
 void ce_pcng();
@@ -789,7 +805,30 @@ INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_draw_name);
 
 INCLUDE_ASM("asm/nonmatchings/ce", set_col_flag);
 
-INCLUDE_ASM("asm/nonmatchings/ce", ck_col_flag);
+extern M2C_UNK ColPlayer;
+void ck_col_flag(void) {
+    s32 *temp_v1_2;
+    s32 temp_a0;
+    s32 temp_a1;
+    s8 temp_v1;
+    s8 row;
+    s8 bit;
+    void *temp_v1_3;
+
+    temp_v1 = *(&player_work->unk_001 + (color_edit_work.bytes[0xc] * 0x5D0));
+    row = temp_v1 / 32;
+    bit = temp_v1 % 32;
+    if (color_edit_work.bytes[0xb] != 0) {
+        temp_a1 = row * 4;
+        temp_a0 = ~(1 << bit);
+        temp_v1_2 = (s32 *)((u8 *)&ColPlayer + temp_a1);
+        *temp_v1_2 &= temp_a0;
+        temp_v1_3 = (void *)(temp_a1 + (s32)Sys);
+        M2C_FIELD(temp_v1_3, s32 *, 0x16C) = (s32) (M2C_FIELD(temp_v1_3, s32 *, 0x16C) & temp_a0);
+    }
+    color_edit_work.bytes[0xb] = 0;
+    memcpy((u8 *)EditColor + (color_edit_work.bytes[0xd] << 5), (s32 *) (ColorRam + 0x100), 0x20);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ce", mes_window);
 
