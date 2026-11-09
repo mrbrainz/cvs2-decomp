@@ -80,7 +80,35 @@ void type00_mov_00276F10(PLW *wk) {
     type00_mov_tbl__63_00392D80[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pls08", ty00_m00_00276F30);
+s32 fptosi(f32);
+void ty00_m00_00276F30(PLW *wk);
+void ty00_m00_00276F30(PLW *wk) {
+    PLW *temp_s1;
+    s32 temp_v0;
+    s32 var_v1;
+
+    temp_s1 = wk->owner->opp;
+    ef_char_move();
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        wk->unk_005 += 1;
+        temp_v0 = temp_s1->pos_x - wk->pos_x;
+        var_v1 = temp_v0 >> 5;
+        if (temp_v0 < 0) {
+            var_v1 = (s32) (temp_v0 + 0x1F) >> 5;
+        }
+        wk->vel_x = var_v1 * 0x6000;
+        wk->acc_x = 0;
+        wk->vel_y = 0x60000;
+        wk->acc_y = -0x3000;
+        if (wk->dir == 0) {
+            wk->pos_x = wk->pos_x - fptosi(35.0f * wk->unk_048);
+        } else {
+            wk->pos_x = wk->pos_x + fptosi(35.0f * wk->unk_048);
+        }
+        wk->pos_y = wk->pos_y + fptosi(127.0f * wk->unk_04C);
+    }
+}
 
 void ty00_m01_00277030();
 void ty00_m01_00277030(PLW *wk) {
