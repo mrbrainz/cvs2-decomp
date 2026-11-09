@@ -3,6 +3,10 @@
 
 Stops at fl* boundaries and includes main's pre-loop callees only. Indirect
 edges are intentionally not guessed: execution must stop on a missing target.
+Address-taken edges (P52) are evidence, not guesses: an included body that builds
+the exact start address of a generated function with lui + addiu/ori (e.g.
+pshl00_set 0x29B3C4 -> pshl00_00_move 0x29B440, called later through a PLW move
+pointer from Hitck_move 0x2D85AC) pulls that function in.
 """
 import argparse
 import sys
@@ -8913,6 +8917,24 @@ GUEST_FLIB = {0x124020, 0x123750, 0x134460, 0x1243B0, 0x135C00, 0x1269A0,
               0x124440}            # flCompact (compaction before assert in flPS2GetSystemMemoryHandle)
 
 
+_INSN = re.compile(r'// 0x[0-9a-fA-F]+: 0x([0-9a-fA-F]{8})')
+
+
+def address_taken(text):
+    """Values built by lui rt,hi then addiu/ori rX,rt,lo in the instruction comments of a body."""
+    hi, out = {}, set()
+    for m in _INSN.finditer(text):
+        w = int(m[1], 16)
+        op, rs, rt, imm = w >> 26, (w >> 21) & 31, (w >> 16) & 31, w & 0xFFFF
+        if op == 0x0F:
+            hi[rt] = imm << 16
+        elif op == 0x09 and rs in hi:
+            out.add((hi[rs] + (imm - 0x10000 if imm & 0x8000 else imm)) & 0xFFFFFFFF)
+        elif op == 0x0D and rs in hi:
+            out.add(hi[rs] | imm)
+    return out
+
+
 def inventory(directory):
     files = {}
     for f in pathlib.Path(directory).glob('*_0x*.cpp'):
@@ -8936,11 +8958,12 @@ def inventory(directory):
         text = path.read_text()
         edges = [int(a, 16) for a in re.findall(r'dispatchGuestBranch\(rdram, ctx, 0x([0-9a-fA-F]+)u', text)]
         edges += [int(a, 16) for a in re.findall(r'\b\w+_0x([0-9a-fA-F]+)\(rdram, ctx, runtime\)', text)]
+        taken = [a for a in address_taken(text) if a in files]
         if not edges and address in ROOTS and address not in LEAF_ROOTS:
             # Roots are call-heavy (init, main loop): none found means the PS2Recomp output format
             # no longer matches the edge regexes and the closure would shrink silently (TD-034).
             raise ValueError(f'root {name} 0x{address:08X} yields no edges: check the generated call format')
-        pending.extend(edges)
+        pending.extend(edges + taken)
     return files, seen, boundary
 
 

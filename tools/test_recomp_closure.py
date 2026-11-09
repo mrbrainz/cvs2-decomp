@@ -31,6 +31,25 @@ class InventoryTests(unittest.TestCase):
             self.assertEqual(boundaries, {0x200: 'flClear', 0x400: 'fl2D'})
 
 
+    def test_address_taken_edge(self):
+        # P52: lui v1,0x2A; addiu v1,v1,-0x4BC0 builds 0x29B440 -> that body joins the closure; data values do not.
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = pathlib.Path(tmp)
+            (directory / 'root_0x100.cpp').write_text(
+                'leaf_0x200(rdram, ctx, runtime);\n'
+                '    // 0x104: 0x3c03002a  lui $v1, 0x2A\n'
+                '    // 0x108: 0x2463b440  addiu $v1, $v1, -0x4BC0\n'
+                '    // 0x10c: 0x3c040040  lui $a0, 0x40\n'
+                '    // 0x110: 0x34840010  ori $a0, $a0, 0x10\n')
+            (directory / 'leaf_0x200.cpp').write_text('')
+            (directory / 'shell_0x29b440.cpp').write_text('')
+            with patch.object(closure, 'ROOTS', [0x100]), patch.object(closure, 'FLINIT_CALLEES', []), \
+                 patch.object(closure, 'INDIRECT', {}), patch.object(closure, 'GUEST_FLIB', set()):
+                files, seen, _ = closure.inventory(directory)
+            self.assertIn(0x29B440, seen)
+            self.assertNotIn(0x400010, seen)
+            self.assertEqual(closure.address_taken('// 0x0: 0x3c040040\n// 0x4: 0x34840010'), {0x400010})
+
     def test_root_without_edges_fails(self):
         # TD-034: a call format the regexes miss must stop the inventory, not shrink the closure.
         with tempfile.TemporaryDirectory() as tmp:
