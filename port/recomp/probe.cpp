@@ -166,9 +166,31 @@ void weave_fields(std::vector<uint8_t> &px, uint32_t w, uint32_t &h) {
     const std::vector<uint8_t> &other = s.field[parity ^ 1].empty() ? cur : s.field[parity ^ 1];
     const size_t row = size_t(w) * 4;
     std::vector<uint8_t> out(row * h * 2);
+    // P58: motion-adaptive. Where a pixel of the older field lies outside the range of the newer field's
+    // lines above and below it (by more than kSlack on any colour channel), it is motion: show the newer
+    // field's interpolation there instead, so moving objects do not comb at any flip rate. Still areas keep
+    // the full weave. CVS2_DEINT=0 keeps the plain weave.
+    static const bool adaptive = [] { const char *e = std::getenv("CVS2_DEINT"); return !(e && e[0] == '0'); }();
+    constexpr int kSlack = 24;
     for (uint32_t k = 0; k < h; ++k) {
         std::memcpy(out.data() + (2 * k + parity) * row, cur.data() + k * row, row);
-        std::memcpy(out.data() + (2 * k + (parity ^ 1)) * row, other.data() + k * row, row);
+        uint8_t *dst = out.data() + (2 * k + (parity ^ 1)) * row;
+        const uint8_t *o = other.data() + k * row;
+        if (!adaptive || &other == &cur) { std::memcpy(dst, o, row); continue; }
+        // newer-field lines around output line 2k+(parity^1): parity 0 -> k, k+1; parity 1 -> k-1, k
+        const uint32_t ka = parity ? (k ? k - 1 : 0) : k, kb = parity ? k : std::min(k + 1, h - 1);
+        const uint8_t *a = cur.data() + ka * row, *b = cur.data() + kb * row;
+        for (uint32_t x = 0; x < w * 4; x += 4) {
+            bool motion = false;
+            for (int c = 0; c < 3; ++c) {
+                const int lo = std::min(a[x + c], b[x + c]) - kSlack, hi = std::max(a[x + c], b[x + c]) + kSlack;
+                if (o[x + c] < lo || o[x + c] > hi) motion = true;
+            }
+            if (motion)
+                for (int c = 0; c < 4; ++c) dst[x + c] = uint8_t((a[x + c] + b[x + c] + 1) >> 1);
+            else
+                std::memcpy(dst + x, o + x, 4);
+        }
     }
     px.swap(out);
     h *= 2;

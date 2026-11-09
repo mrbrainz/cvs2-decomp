@@ -116,6 +116,16 @@ Tip: the runtime logs every sceSifSetDma to stderr (PS2X_ENABLE_AGRESSIVE_LOGS=O
 `[probe] STALL: flips stuck ...` with every EE thread's pc/ra after 3 s (P35).
 
 
+## Field weave and deinterlace (P58)
+`weave_fields()` in probe.cpp interleaves the latest field of each parity (224 -> 448 lines). In the fight each
+flip is one guest vsync, and the weave parity equals the vsync-tick parity on all 3,953 gated fight flips
+(GS CSR FIELD reads 0 at flip time, so it cannot be used). Combing in motion therefore comes from real motion
+between fields, not from mispairing. Motion-adaptive deinterlace: an older-field pixel outside the newer
+field's neighbouring lines (+-24 per channel) is replaced by their average; still areas keep the weave.
+`CVS2_DEINT=0` = plain weave (gated md5 503b9100...; adaptive gated md5 d46aef73...), `CVS2_WEAVE=0` = one field.
+Live fight speed (2026-11-09 recording, 21 flips/s vs 30 gated): main thread ~99% busy, ~57% of it in the
+library VU1 interpreter under sceDmaSend (P49), ~28% guest EE, ~6% IOP, ~4% present.
+
 ## Sound (P05)
 port/recomp/sound_hle.cpp replaces the game's sound driver layer (the 26 sd*N entry points 0x3045B0..0x304F10 plus
 adxf_open_ck 0x305AC0, asm TU sceusbkbsetreadmode) with port/shims/host_snd.c: Tamsoft SE packs, voice packs and ADX BGM
