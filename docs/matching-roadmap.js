@@ -356,25 +356,6 @@
     "done_when": "Unit tests in test_match_gate_fix.py, test_match_ladder.py and test_match_repair.py pass; changing a draft or running match_gate_fix invalidates downstream tiers; all 196 orphaned targets and 68 R170 drafts are re-evaluated through t1/t2 with any 0-diff matches integrated byte-identically."
    },
    {
-    "id": "R175",
-    "order": 146,
-    "phase": "P6",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_twins.py",
-     "tools/match_twin_repair.py",
-     "tools/tucmp.py",
-     "tools/match_queue_integrate.py",
-     "docs/parallel-matching.md"
-    ],
-    "title": "Anchor-and-transplant campaign across the 30 unmatched exact-twin clusters (64 game functions) + near-twin relaxation",
-    "description": "Currently 0 remaining game functions have an already-matched exact twin, so `t1` (`match_twin_repair.py`) skips 100% of targets. However, 64 remaining game functions across 30 clusters share an 100% identical opcode sequence with other unmatched game functions (starting with `st00/st00_0b_move`+`st00_0c_move` d=2, `pshl19/pshl19_03_mov00` d=4 + `pshl2e/pshl2e_03_mov00` d=76, `pl_2BD270/CpSnd_cm_vo_Req`+`CpSnd_cw_vo_Req` d=5, `pshl05/type03_mov_0029DB10`+`type04_mov_0029DDB0` d=6/11, `pl_2960A0/combo_kick`+`combo_punch` d=7, `ce/cs_c_edit_def_name`+`cs_c_edit_loadinit_name` d=8, `ef_2C2D60/set03_char_move`+`set09/set09_char_move` d=9, `pl1f/pl1f_nml_p00`+`pl11/pl11_nml_p00` d=9/20, `bat/bat_800_die`+`bat_d00_die` d=12/32, `em_184520/em_reada17`+`a16`+`617`+`616` 4-fn cluster). (1) Match the lowest-diff anchor function in each accessible cluster using `tucmp.py` and immediately run `match_twin_repair.py` to transplant and stage all cluster siblings via `match_queue_integrate.py stage`. (2) Extend `match_twins.py` / `match_twin_repair.py` with a `--near` mode (edit distance <= 2 opcodes, e.g. branch polarity `beqz`/`bnez` or signed/unsigned load width) to transplant from already-matched near-twins.",
-    "done_when": "Anchor functions and their transplanted exact-twin siblings are staged and batch-integrated with byte-identical `ninja` and `coverage.py --check`; near-twin mode in `match_twins.py` / `match_twin_repair.py` is tested and swept over remaining game functions."
-   },
-   {
     "id": "R176",
     "order": 147,
     "phase": "P4",
@@ -500,6 +481,7 @@
    "R171",
    "R172",
    "R173",
+   "R175",
    "R18",
    "R19",
    "R20",
