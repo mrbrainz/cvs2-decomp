@@ -15,6 +15,26 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-09 (Match: R175 twin campaign & near-twin relaxation, +13 game matches, 1,939 -> 1,926; Antigravity):
+  1. Solved anchor functions and transplanted exact-twin siblings across 5 clusters:
+     - `pshl19/pshl19_03_mov00` (128 insns) & `pshl2e/pshl2e_03_mov00`: matched via structured `temp_s2 <= (s16) fptosi(...)` and position updates. Bit-for-bit MATCH.
+     - `em_184520/em_reada17`, `em_reada16`, `em_read617`, `em_read616`: solved 4-function AI distance evaluation cluster by tuning operand comparison ordering (`slt` register selection) and `wk` vs `opp` access offsets. Bit-for-bit MATCH.
+     - `body/pl_color_ck` & `pl_1B4C80/pl_color_ck_001B7FF0`: matched outer `do ... while (i < arg1)` and inner `arg0 = 0; do { ... arg0++; } while (arg0 < 3)` loop register reuse. Bit-for-bit MATCH.
+     - `pshl19/pshl19_03_int` & `pshl2e/pshl2e_03_int`: matched shell initialization and step timer assignment. Bit-for-bit MATCH.
+     Integrated in batch commit `b359c596` (+10 game matches).
+  2. Extended `tools/match_twins.py` and `tools/match_twin_repair.py` with `--near` relaxation:
+     - Levenshtein opcode edit distance `<= max_distance` (default 2), allowing single/double opcode substitutions (e.g., `beqz`/`bnez` branch polarity, `lb`/`lbu` load width) and insertions/deletions.
+     - Dynamic programming operand sequence alignment (`align_operands`) in `tools/match_twin_repair.py` for mapping constants and symbols across near-twins with differing instruction counts.
+     - Added comprehensive unit tests in `tools/test_match_twins.py` and `tools/test_match_twin_repair.py` (all tests passing).
+     - Executed dry-run sweep discovering and integrating 3 additional matches:
+       - `cmd/dash_check`: near-twin of `cmd/shotchg_check` (dist=1, `andi $a2, $a2, 0xffff` call argument mask). Bit-for-bit MATCH.
+       - `pl14/pl14_sp53`: near-twin of `pl14/pl14_sp41` (dist=2, velocity constants and `wk->unk_153 = 0`). Bit-for-bit MATCH.
+       - `init_3522D0/write_temp`: twin of `init_3522D0/read_index`. Bit-for-bit MATCH.
+     Integrated in batch commit `a0b5bf84` (+3 game matches).
+  3. Total progress: +13 game functions matched; game `INCLUDE_ASM` reduced from 1,939 to 1,926 (82.90% matched, 9,338 of 11,264 functions; whole tree 4,282).
+  4. Verified full-ELF byte identity with `ninja` (check.py OK: byte-identical) and `python3 tools/coverage.py --check`.
+  Closed roadmap ticket `R175` (`node tools/backlog.mjs sync`). Released: Match, Backlog, Docs.
+
 - 2026-11-09 (Docs: matching acceleration diagnosis & tickets R174-R177; Antigravity): diagnosed why auto-matching stalled after R169-R172 across the 1,939 remaining game `INCLUDE_ASM` functions (1,920/1,939 have `t0..t3` permanently marked done in `matching.db`, 185/195 with `diff <= 8` already have `t4` marked done, `match_gate_fix.py:_save_record()` did not clear `t1..t4` after repairing 196 drafts, `match_repair.py:classify()` aborts below 0.95 similarity, and 1,118 functions sit at `diff 31+` from pre-TU-closure `m2c` drafts). Added four Ready tickets to `docs/matching-roadmap.js`: `R174` (draft-fingerprint tier invalidation, `t2` TU-context scoring and resweep of 196 orphaned targets + 68 R170 drafts), `R175` (anchor-and-transplant campaign across 30 unmatched exact-twin clusters covering 64 game functions + near-twin relaxation), `R176` (TU-context sibling injection and multi-turn `tucmp.py` feedback in `match_bundle.py`/`t4`), and `R177` (live TU-header context harvesting and `t0` re-decompilation sweep for the 1,231 `diff 31+` and `no-compile` targets). `node tools/backlog.mjs check` passed. Game INCLUDE_ASM unchanged (1,939). Released: Docs, Backlog.
 
 - 2026-11-09 (Match: batch closure +4 matches (ave 3, cs_2DACE0 1), 1,943 -> 1,939; Antigravity):

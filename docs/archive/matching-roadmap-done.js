@@ -3084,5 +3084,25 @@
   "title": "Targeted ladder and batch closure campaign for single-function near-miss TUs",
   "description": "Follow-up to R171: systematically close out near-complete game TUs using the ranked survey from try/scratch/r171_tu_closure/survey_report.txt and the batch staging workflow (tools/match_queue_integrate.py stage / integrate). Focus in priority batches on the 36 TUs with exactly 1 INCLUDE_ASM remaining starting with the lowest instruction counts and near misses: pshl1e/type03_pos_set_002AD060 (fix caller prototype arity to match 2-arg callee), pls17/pls17_int4, pl19/pl19_sp81, pl28/pl28_sp52, nage_1D1150/nage_jman, pl03/pl03_nage0, pl09/pl09_sp32, efct13/type_0000_001815E0, pls2b/pls2b_mov, pshl18/pshl18_00_mov, and resolve the pshl11 linker relocation issue to close pshl11 (pshl11_02_set + pshl11_02_die0).",
   "done_when": "Targeted single-function TUs are matched and integrated in batches with byte-identical builds; game INCLUDE_ASM drops accordingly."
+ },
+ {
+  "id": "R175",
+  "order": 146,
+  "phase": "P6",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/match_twins.py",
+   "tools/match_twin_repair.py",
+   "tools/tucmp.py",
+   "tools/match_queue_integrate.py",
+   "docs/parallel-matching.md"
+  ],
+  "title": "Anchor-and-transplant campaign across the 30 unmatched exact-twin clusters (64 game functions) + near-twin relaxation",
+  "description": "Currently 0 remaining game functions have an already-matched exact twin, so `t1` (`match_twin_repair.py`) skips 100% of targets. However, 64 remaining game functions across 30 clusters share an 100% identical opcode sequence with other unmatched game functions (starting with `st00/st00_0b_move`+`st00_0c_move` d=2, `pshl19/pshl19_03_mov00` d=4 + `pshl2e/pshl2e_03_mov00` d=76, `pl_2BD270/CpSnd_cm_vo_Req`+`CpSnd_cw_vo_Req` d=5, `pshl05/type03_mov_0029DB10`+`type04_mov_0029DDB0` d=6/11, `pl_2960A0/combo_kick`+`combo_punch` d=7, `ce/cs_c_edit_def_name`+`cs_c_edit_loadinit_name` d=8, `ef_2C2D60/set03_char_move`+`set09/set09_char_move` d=9, `pl1f/pl1f_nml_p00`+`pl11/pl11_nml_p00` d=9/20, `bat/bat_800_die`+`bat_d00_die` d=12/32, `em_184520/em_reada17`+`a16`+`617`+`616` 4-fn cluster). (1) Match the lowest-diff anchor function in each accessible cluster using `tucmp.py` and immediately run `match_twin_repair.py` to transplant and stage all cluster siblings via `match_queue_integrate.py stage`. (2) Extend `match_twins.py` / `match_twin_repair.py` with a `--near` mode (edit distance <= 2 opcodes, e.g. branch polarity `beqz`/`bnez` or signed/unsigned load width) to transplant from already-matched near-twins.",
+  "done_when": "Anchor functions and their transplanted exact-twin siblings are staged and batch-integrated with byte-identical `ninja` and `coverage.py --check`; near-twin mode in `match_twins.py` / `match_twin_repair.py` is tested and swept over remaining game functions.",
+  "note": "2026-11-09 Antigravity: Solved and transplanted 13 game functions across exact and near-twin clusters (pshl19/pshl19_03_mov00 128 insns, pshl2e/pshl2e_03_mov00, em_184520/em_reada17, em_reada16, em_read617, em_read616, body/pl_color_ck, pl_1B4C80/pl_color_ck_001B7FF0, pshl19/pshl19_03_int, pshl2e/pshl2e_03_int, cmd/dash_check, pl14/pl14_sp53, init_3522D0/write_temp). Batch integrated in 2 commits (b359c596, a0b5bf84), dropping game INCLUDE_ASM from 1,939 to 1,926. Extended match_twins.py and match_twin_repair.py with --near option (Levenshtein opcode distance <= 2, dynamic programming operand alignment), added unit tests in test_match_twins.py and test_match_twin_repair.py, and ran CPU sweep."
  }
 ];
