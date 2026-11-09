@@ -15,6 +15,11 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-09 (Match: pl01/vs00_appear3 and pshl21_00_die0 matches, +2 game matches; Antigravity):
+  1. `pshl21/pshl21_00_die0`: eliminated integer sign-extension shifts and delay-slot issues using direct integer division `wk->acc_x = -wk->vel_x / 24;`. Bit-for-bit MATCH (commit `f1239633`).
+  2. `pl01/vs00_appear3`: identified branch polarity requirement `if (wk->unk_548 == 0) wk->pos_fx_x = -0x640000; else wk->pos_fx_x = 0x640000;` allowing MWCC to place positive constant load in the `bnez` delay slot and negative constant load at the branch target. Bit-for-bit MATCH (commit `dc6814b8`).
+  Full byte-identical build verified via `ninja` and `python3 tools/coverage.py --check`. Game INCLUDE_ASM dropped to 1,952 (82.67% matched, 9,312 of 11,264 functions). Released: Match / Matching / automatch, Docs.
+
 - 2026-11-09 (Match: batch closure +2 matches, pls2b & pshl18 TUs closed; Antigravity): closed out two more complete game TUs:
   1. `pls2b/pls2b_mov`: matched `*(V4f *)((u8 *)wk + 0x60)` and `*(V3f *)((u8 *)wk + 0x48)` vector copies to emit exact quad `lwc1`/`swc1` and triple `lwc1`/`swc1` floating-point moves instead of `ld`/`sd` integer instructions. Integrated in commit `afac210a`. Closed entire TU `src/pls2b.c` (0 remaining INCLUDE_ASM).
   2. `pshl18/pshl18_00_mov`: matched by fixing control flow inversion on `screen_lr_ck`, casting `(u16)temp_s0->unk_200 != 1` to generate unsigned halfword load `lhu`, and using `(M2C_FIELD(wk, u8 *, 0x8F) -= 1)` to generate `lbu`/`addiu`/`sb`/`andi` decrement and branch sequence. Integrated in commit `0ee793a2`. Closed entire TU `src/pshl18.c` (0 remaining INCLUDE_ASM).
