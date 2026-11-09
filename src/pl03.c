@@ -1033,7 +1033,17 @@ void pl03_nage(PLW *wk) {
     catch_hosei0(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl03", pl03_nage0);
+void pl03_nage0(PLW *wk);
+void pl03_nage0(PLW *wk) {
+    if (wk->unk_1DA[2] == 0) {
+        wk->step = 2;
+        pl_char_set(wk, 2, 0);
+        wk->dir ^= 1;
+    } else if (wk->unk_1DA[2] == 1) {
+        wk->step = 4;
+        pl_char_set(wk, 2, 1);
+    }
+}
 
 void pl03_nage1();
 void pl03_nage1(PLW *wk) {
