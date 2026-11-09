@@ -424,7 +424,8 @@ int main(int argc, char **argv) {
         // denormal flush and Inf/NaN clamping but compute normal results in the host round mode, and
         // FPU_CVT_W_S is nearbyintf (current mode). The guest runs on this thread (EeScheduler::run),
         // so set the host mode here; FPCR/MXCSR is per thread, the GS worker carries it per command.
-        std::fesetround(FE_TOWARDZERO);
+        // CVS2_FPU_NEAREST=1 keeps the host's round-to-nearest (A/B against the pre-P07 picture).
+        if (!std::getenv("CVS2_FPU_NEAREST")) std::fesetround(FE_TOWARDZERO);
         if (const char *path = std::getenv("CVS2_FPU_TEST")) return cvs2::recomp::fpu_test(rt, ram, path);
         rt.gs().setRasterBackend(std::make_unique<cvs2::recomp::GsWorkerBackend>(std::make_unique<cvs2::recomp::GsRasterBackend>()));  // P51: own banded raster on a GS thread
         R5900Context c{};

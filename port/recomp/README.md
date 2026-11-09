@@ -59,6 +59,8 @@ above first). `make -C port test` maintains the existing shim regression coverag
 EE FPU behaviour lives in our code; PS2Recomp is not edited.
 - Round mode: probe.cpp sets FE_TOWARDZERO on the guest thread before EeScheduler::run (the EE chops). Under
   round-to-nearest 6 of the 10 cases below come out 1 ulp off.
+  `CVS2_FPU_NEAREST=1` keeps round-to-nearest for A/B runs (the user saw the same live picture both ways, 2026-11-09;
+  live fight 23-26 flips/s in both).
 - port/recomp/ee_fpu.h, force-included into every generated body by tools/recomp_build.py (with -frounding-math,
   -ffp-contract=off): cvt.w.s truncates and saturates (host-independent, P27); div.s rounds to nearest and add/sub
   mask the smaller operand to one guard bit, both following PCSX2's defaults. These two are UNVERIFIED: no case
