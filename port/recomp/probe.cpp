@@ -233,6 +233,34 @@ void render_on_flip(uint64_t n, PS2Runtime *rt) {
         }
         port_gfx_present_frame(reinterpret_cast<const uint32_t *>(pixels.data()), int(w), int(h));  // P42: own size, 4:3
         bool should_save = false;
+        // P04: state-synced captures. CVS2_PROBE_PNG_AFTER="a,b,c:k1,k2,..." saves <png stem>_k<k>.png at the k-th flip
+        // after Sys[1..3] (Sys = *(u32 *)0x3F2570) first equals a,b,c (k = 0: that flip). PCSX2 is synced the same
+        // way with a conditional breakpoint on flFlip (tools/pcsx2_frames.py), so both sides show the same game state.
+        static const char *after_env = std::getenv("CVS2_PROBE_PNG_AFTER");
+        if (after_env) {
+            static int want[3] = {-1, -1, -1};
+            static std::vector<uint64_t> ks;
+            static bool parsed = false;
+            static int64_t since = -1;
+            if (!parsed) {
+                parsed = true;
+                std::sscanf(after_env, "%d,%d,%d", &want[0], &want[1], &want[2]);
+                if (const char *c = std::strchr(after_env, ':'))
+                    for (const char *q = c + 1; *q; ) { char *e; ks.push_back(std::strtoull(q, &e, 0)); q = *e ? e + 1 : e; }
+            }
+            const uint8_t *r = rt->memory().getRDRAM();
+            uint32_t sys = 0; std::memcpy(&sys, r + 0x3F2570, 4);
+            if (since < 0 && sys && sys < 0x1FFFFF0u && r[sys + 1] == want[0] && r[sys + 2] == want[1] && r[sys + 3] == want[2]) {
+                since = 0;
+                std::cout << "[probe] PNG_AFTER: Sys " << want[0] << ',' << want[1] << ',' << want[2] << " at flip " << n << std::endl;
+            } else if (since >= 0) ++since;
+            for (uint64_t k : ks) if (since >= 0 && uint64_t(since) == k) {
+                std::string png = png_out_path; size_t dot = png.rfind('.');
+                png = (dot == std::string::npos ? png : png.substr(0, dot)) + "_k" + std::to_string(k) + ".png";
+                if (stbi_write_png(png.c_str(), int(w), int(h), 4, pixels.data(), int(w) * 4))
+                    std::cout << "[probe] Saved frame " << n << " (k=" << k << ") to " << png << std::endl;
+            }
+        }
         // P44: scene gate. CVS2_PROBE_SCENE=<settle flips> saves the PNG (and the RAM/VU1 dump when
         // CVS2_PROBE_RAMDUMP=<prefix> is set) once the stage layer (Work_chain_top 0x485370 layer 7,
         // next ptr +0xC, handler +0x10 == 0x2D5A00) holds >= 50 nodes for that many consecutive flips.
