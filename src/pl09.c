@@ -779,7 +779,23 @@ void pl09_sp31(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl09", pl09_sp32);
+void pl09_sp32(PLW *wk);
+void pl09_sp32(PLW *wk) {
+    pl_rate_add(wk);
+    if (wk->vel_y < 0) {
+        wk->step += 1;
+        if (wk->dir != 0) {
+            wk->vel_x = 0x10000;
+        } else {
+            wk->vel_x = -0x10000;
+        }
+        wk->vel_y = 0;
+        wk->acc_x = 0;
+        wk->acc_y = -0x6000;
+        pl_char_set(wk, 2, wk->unk_142 + 0xF);
+    }
+    pl_char_move(wk);
+}
 
 
 #include "common.h"
