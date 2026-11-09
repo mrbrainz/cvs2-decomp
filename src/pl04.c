@@ -855,7 +855,35 @@ void pl04_sp31(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl04", pl04_sp32);
+void pl04_sp32(PLW *wk);
+void pl04_sp32(PLW *wk) {
+    s32 var_a1;
+    s32 var_v0;
+    u16 temp_v1;
+
+    var_a1 = 0;
+    if (wk->frm_03 == 0) {
+        if (wk->unk_549 == 0) {
+            temp_v1 = wk->raw_lever;
+            if (temp_v1 & 4) {
+                var_a1 = wk->vel_x;
+            }
+            if (temp_v1 & 8) {
+                var_a1 = -wk->vel_x;
+                goto block_9;
+            }
+        } else if (wk->timer != 0) {
+            var_a1 = wk->vel_x;
+        } else {
+            var_a1 = -wk->vel_x;
+block_9:;
+        }
+        wk->pos_fx_x += var_a1;
+        pl_char_move(wk);
+        return;
+    }
+    wk->step += 1;
+}
 
 extern void (*pl04_sp4_tbl__584[])();
 void pl04_sp4();
