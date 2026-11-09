@@ -985,7 +985,19 @@ void pl2c_sp2(PLW *wk) {
     pl2c_sp2_tbl__736[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2c", pl2c_sp20);
+void pl2c_sp20(PLW *wk);
+void pl2c_sp20(PLW *wk) {
+    u8 temp_v1;
+
+    temp_v1 = wk->unk_142;
+    switch (temp_v1) {
+    case 0: wk->step = 4; break;
+    case 1: wk->step += 1; break;
+    case 2: wk->step += 1; break;
+    }
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 6);
+}
 
 void pl2c_sp21();
 void pl2c_sp21(PLW *wk) {
