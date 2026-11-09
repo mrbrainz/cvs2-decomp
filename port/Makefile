@@ -180,7 +180,12 @@ $(BUILD)/hal/shims/host_gpu_bgfx.o: shims/host_gpu_bgfx.cpp include/port_hal.h $
 $(BUILD)/hal_replay: $(HAL_OBJS)
 	$(CXX) $^ -o $@ $(SDL3_LIBS) $(HAL_FW)
 
+# Removes the port's own outputs only. The recomp tree (recomp*, recomp-gen: ~30 min to rebuild, P62) is kept;
+# `make clean-all` removes everything under $(BUILD).
+RECOMP_DIRS := $(wildcard $(BUILD)/recomp $(BUILD)/recomp-O* $(BUILD)/recomp-gen)
 clean:
+	find $(BUILD) -mindepth 1 -maxdepth 1 $(foreach d,$(RECOMP_DIRS),-not -path '$(d)') -exec rm -rf {} +
+clean-all:
 	rm -rf $(BUILD)
 
 .SECONDARY:
