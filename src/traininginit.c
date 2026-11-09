@@ -36,7 +36,16 @@ INCLUDE_ASM("asm/nonmatchings/traininginit", TrainingControll);
 
 INCLUDE_ASM("asm/nonmatchings/traininginit", TrainingWorkSet);
 
-INCLUDE_ASM("asm/nonmatchings/traininginit", TrainingTurboSet);
+extern s8 turbo_tbl__237[5];
+void turbo_init(void);
+void TrainingTurboSet(void);
+void TrainingTurboSet(void) {
+    if (Sys->unk_03B[0xB] == 3) {
+        Sys->unk_03B[2] = CS_Train_Work.a[0x14];
+        Sys->unk_03B[0xDC] = turbo_tbl__237[CS_Train_Work.a[0x14]];
+        turbo_init();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/traininginit", training_disp);
 

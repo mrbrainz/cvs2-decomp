@@ -181,10 +181,91 @@ void sand_storm(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/gameover", name_entry_set);
+void name_entry_set2(void);
+extern u8 name_entry_move[];
+void name_entry_set(void);
+void name_entry_set(void) {
+    PLW *var_s0;
+    int var_s1;
+    int var_s1_2;
+    int var_s1_3;
+    int var_s2;
+    void *temp_v0;
+    void *temp_v0_2;
+    void *temp_v0_3;
+    void *temp_v0_4;
+    void *temp_v0_5;
+
+    if (M2C_FIELD(Sys, s8 *, 0x178) & 1) {
+        var_s0 = player_work;
+    } else {
+        var_s0 = &player_work[1];
+    }
+    temp_v0 = (void *) (Pull_work(0, 5, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, u8 **, 0x10) = name_entry_move;
+        M2C_FIELD(temp_v0, s8 *, 0x23) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x20) = 0;
+        M2C_FIELD(temp_v0, s8 *, 0x21) = 0;
+        M2C_FIELD(temp_v0, PLW **, 0x14) = var_s0;
+        temp_v0_2 = (void *) (Pull_work(0, 5, 0));
+        if (temp_v0_2 != 0) {
+            M2C_FIELD(temp_v0_2, u8 **, 0x10) = name_entry_move;
+            M2C_FIELD(temp_v0_2, s8 *, 0x23) = 0;
+            M2C_FIELD(temp_v0_2, s8 *, 0x20) = 1;
+            var_s1 = 0;
+            M2C_FIELD(temp_v0_2, s8 *, 0x21) = (s8) var_s0->unk_558[0x15];
+            M2C_FIELD(temp_v0_2, PLW **, 0x14) = var_s0;
+loop_6:
+            temp_v0_3 = (void *) (Pull_work(0, 5, 0));
+            if (temp_v0_3 != 0) {
+                M2C_FIELD(temp_v0_3, u8 **, 0x10) = name_entry_move;
+                M2C_FIELD(temp_v0_3, s8 *, 0x23) = 1;
+                M2C_FIELD(temp_v0_3, s8 *, 0x20) = var_s1;
+                M2C_FIELD(temp_v0_3, s8 *, 0x21) = 0;
+                var_s1 += 1;
+                M2C_FIELD(temp_v0_3, PLW **, 0x14) = var_s0;
+                if (var_s1 >= 3) {
+                    var_s1_2 = 0;
+loop_9:
+                    temp_v0_4 = (void *) (Pull_work(0, 5, 0));
+                    if (temp_v0_4 != 0) {
+                        M2C_FIELD(temp_v0_4, u8 **, 0x10) = name_entry_move;
+                        M2C_FIELD(temp_v0_4, s8 *, 0x23) = 2;
+                        M2C_FIELD(temp_v0_4, s8 *, 0x20) = var_s1_2;
+                        M2C_FIELD(temp_v0_4, s8 *, 0x21) = 0;
+                        var_s1_2 += 1;
+                        M2C_FIELD(temp_v0_4, PLW **, 0x14) = var_s0;
+                        if (var_s1_2 >= 4) {
+                            var_s1_3 = 1;
+                            do {
+                                var_s2 = 0;
+                                do {
+                                    temp_v0_5 = (void *) (Pull_work(0, 5, 0));
+                                    if (temp_v0_5 == 0) return;
+                                    M2C_FIELD(temp_v0_5, u8 **, 0x10) = name_entry_move;
+                                    M2C_FIELD(temp_v0_5, s8 *, 0x23) = 2;
+                                    M2C_FIELD(temp_v0_5, s8 *, 0x20) = var_s2;
+                                    M2C_FIELD(temp_v0_5, s8 *, 0x21) = var_s1_3;
+                                    var_s2 += 1;
+                                    M2C_FIELD(temp_v0_5, PLW **, 0x14) = var_s0;
+                                } while (var_s2 < 3);
+                                var_s1_3 += 1;
+                            } while (var_s1_3 < 8);
+                            name_entry_set2();
+                        } else {
+                            goto loop_9;
+                        }
+                    }
+                } else {
+                    goto loop_6;
+                }
+            }
+        }
+    }
+}
 
 extern u8 name_entry_move[];
-void name_entry_set2(void);
 void name_entry_set2(void) {
     PLW *var_s0;
     s32 var_s1;

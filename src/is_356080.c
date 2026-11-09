@@ -39,7 +39,37 @@ block_6:
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/is_356080", back_gun);
+s32 back_gun(s32 arg0, s32 arg1);
+s32 back_gun(s32 arg0, s32 arg1) {
+    s32 var_s0;
+    s32 temp_s1;
+
+    var_s0 = top_kh;
+    temp_s1 = gun_num;
+    init_kouho(0, 0);
+    if (var_s0 == top_kh) {
+        if (arg1 == 0) {
+            top_kh = var_s0;
+            gun_num = temp_s1;
+            gun_nkh = 0;
+            return 0;
+        }
+        var_s0 = 0;
+        goto loop_4;
+    }
+loop_4:
+    {
+        s32 ret = take_kouho(top_kh, gun_num);
+        if (ret == var_s0) goto out;
+    }
+    next_gun(0, 1);
+    goto loop_4;
+out:
+    if (arg0 == 1) {
+        disp_kouho();
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/is_356080", is_jis);
 
