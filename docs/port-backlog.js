@@ -61,7 +61,7 @@
     "order": 10,
     "phase": "Q4",
     "size": "M",
-    "status": "Ready",
+    "status": "In progress",
     "depends": [],
     "row": "Port / Static recomp",
     "read": [
@@ -69,7 +69,8 @@
     ],
     "title": "PS2 FPU rounding patch",
     "description": "PS2 FPU rounds toward zero, no denormals/inf; PS2Recomp emits IEEE. Patch or wrap float ops. Must be bit-identical across macOS arm64, Linux x86-64 and Windows x86-64 (see P27).",
-    "done_when": "Known float cases (fog F, flTan/flPow) match PS2 bit-for-bit in a test."
+    "done_when": "Known float cases (fog F, flTan/flPow) match PS2 bit-for-bit in a test.",
+    "note": "2026-11-09: implemented (2754bd72). Guest under FE_TOWARDZERO; port/recomp/ee_fpu.h (cvt.w.s truncate+saturate; div.s nearest and one-guard-bit add/sub per PCSX2, UNVERIFIED); flTan/flArcTan/flPow + rem_pio2f/__kernel_sinf/__kernel_cosf now guest newlib. CVS2_FPU_TEST port/recomp/fpu_cases.txt: 10/10 match PCSX2 (tan x6, pow, sin x2, cos). Gate frame b99a8139 -> 503b9100 (320 px), fight 30.0 flips/s. Open: fog F case not tested; user live check."
    },
    {
     "id": "P23",
