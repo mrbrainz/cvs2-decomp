@@ -1815,7 +1815,18 @@ void em_read90(PLW *wk) {
     next_read(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/em_184520", em_read91);
+void em_read91(PLW *wk);
+void em_read91(PLW *wk) {
+    u32 first, mask;
+    first = a0_read(2);
+    a0_work_calc(2);
+    mask = a0_read(2);
+    a0_work_calc(2);
+    if (wk->unk_1DD > (u16)first) {
+        *(u8 *)((u8 *)wk + 0x4A7) &= (mask ^ 0xFFFF);
+    }
+    next_read(wk);
+}
 
 void em_read92(PLW *wk) {
     wk->unk_4B1 = 0;
