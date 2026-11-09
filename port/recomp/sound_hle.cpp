@@ -52,9 +52,11 @@ void note(const char *what, int v) { std::fprintf(stderr, "[snd] %s %d flip %llu
 
 #define VOID0(name, call) void h_##name(uint8_t *, R5900Context *c, PS2Runtime *) { call; ret(c, 0); }
 VOID0(sdInitN, (sdInitN(), note("init", 0)))
-void h_sdRequestN(uint8_t *, R5900Context *c, PS2Runtime *) {
+void h_sdRequestN(uint8_t *ram, R5900Context *c, PS2Runtime *) {
     static const bool log = [] { const char *e = std::getenv("CVS2_SOUND_LOG"); return e && *e == '1'; }();
-    if (log) std::fprintf(stderr, "[snd] req code %#x id %#x pan %d prio %d flip %llu\n", a(c,0), a(c,1), a(c,2), a(c,3), (unsigned long long)flip_count());
+    // P53: ra = the CpSnd_* caller; up = word at sp+0x30, CpSnd_pl_vo_Req's saved ra (0x2BD3F4); other callers' frames differ.
+    if (log) { uint32_t up = 0; std::memcpy(&up, span(ram, word(*c, 29) + 0x30, 4), 4);
+        std::fprintf(stderr, "[snd] req code %#x id %#x pan %d prio %d flip %llu ra %#x up %#x\n", a(c,0), a(c,1), a(c,2), a(c,3), (unsigned long long)flip_count(), word(*c, 31), up); }
     sdRequestN(a(c,0), static_cast<unsigned>(a(c,1)), a(c,2), a(c,3)); ret(c, 0);
 }
 VOID0(sdVolumeSet2N, sdVolumeSet2N(a(c,0), static_cast<unsigned>(a(c,1)), a(c,2)))
