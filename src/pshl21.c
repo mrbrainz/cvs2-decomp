@@ -111,9 +111,28 @@ void pshl21_00_die(PLW *wk) {
     pshl21_00_die_tbl__90[wk->unk_005]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl21", pshl21_00_die0);
-
 void pshl21_00_die1();
+void pshl21_00_die0(PLW *wk);
+void pshl21_00_die0(PLW *wk) {
+    PLW *owner;
+    PLW *opp;
+
+    owner = wk->owner;
+    opp = owner->opp;
+    wk->unk_005 += 1;
+    if (wk->unk_14F[2] != 0) {
+        opp->unk_1D6 -= 1;
+        if (opp->shell == wk) {
+            opp->shell = 0;
+        }
+    } else {
+        owner->unk_1D6 -= 1;
+        owner->shell = 0;
+    }
+    wk->acc_x = -wk->vel_x / 24;
+    pshl21_00_die1(wk);
+}
+
 void pshl21_00_die1(PLW *wk) {
     u8 *temp_a1;
     u8 *temp_a1_2;
