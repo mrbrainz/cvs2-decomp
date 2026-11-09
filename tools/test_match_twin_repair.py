@@ -97,5 +97,33 @@ class Transplant(unittest.TestCase):
         self.assertIn('extern u8 tbl_b[];\nvoid f', out)
         self.assertEqual(tr.add_externs(code, {'tbl_a': 'tbl_b'}, 'extern u8 tbl_a[];\n', 'extern u8 tbl_b[];\n'), code)
 
+
+class NearTwins(unittest.TestCase):
+    def test_edit_distance(self):
+        import match_twins as mt
+        self.assertEqual(mt.edit_distance(['lw', 'beqz', 'nop'], ['lw', 'beqz', 'nop']), 0)
+        # branch polarity: beqz -> bnez
+        self.assertEqual(mt.edit_distance(['lw', 'beqz', 'nop'], ['lw', 'bnez', 'nop']), 1)
+        # load width: lb -> lbu
+        self.assertEqual(mt.edit_distance(['lb', 'nop'], ['lbu', 'nop']), 1)
+        # insertion / deletion
+        self.assertEqual(mt.edit_distance(['lw', 'nop'], ['lw', 'addiu', 'nop']), 1)
+        # edit distance > max_distance returns max_dist + 1
+        self.assertGreater(mt.edit_distance(['lw'], ['sw', 'addiu', 'subu'], max_dist=2), 2)
+
+    def test_align_operands(self):
+        a = [('N', 1), ('S', 'foo'), ('N', 2)]
+        b = [('N', 1), ('S', 'bar'), ('N', 10), ('N', 2)]  # extra N inserted
+        pairs = tr.align_operands(a, b, max_skips=1)
+        self.assertIsNotNone(pairs)
+        self.assertEqual(len(pairs), 3)
+        self.assertEqual(pairs[1], (('S', 'foo'), ('S', 'bar')))
+
+    def test_align_operands_exceeds_max_skips(self):
+        a = [('N', 1)]
+        b = [('N', 1), ('N', 2), ('N', 3), ('N', 4)]
+        self.assertIsNone(tr.align_operands(a, b, max_skips=1))
+
+
 if __name__ == "__main__":
     unittest.main()

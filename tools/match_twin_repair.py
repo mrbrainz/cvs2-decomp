@@ -150,14 +150,50 @@ def operands(target):
     return out
 
 
-def operand_maps(twin, target):
+def align_operands(a, b, max_skips=2):
+    """Align operand lists a and b allowing up to max_skips unaligned elements."""
+    la, lb = len(a), len(b)
+    if abs(la - lb) > max_skips:
+        return None
+    dp = [[0] * (lb + 1) for _ in range(la + 1)]
+    for i in range(la):
+        for j in range(lb):
+            if a[i][0] == b[j][0]:
+                dp[i + 1][j + 1] = dp[i][j] + 1
+            else:
+                dp[i + 1][j + 1] = max(dp[i + 1][j], dp[i][j + 1])
+    matches = dp[la][lb]
+    if (la - matches) + (lb - matches) > max_skips * 2:
+        return None
+    pairs = []
+    i, j = la, lb
+    while i > 0 and j > 0:
+        if a[i - 1][0] == b[j - 1][0] and dp[i][j] == dp[i - 1][j - 1] + 1:
+            pairs.append((a[i - 1], b[j - 1]))
+            i -= 1
+            j -= 1
+        elif dp[i - 1][j] >= dp[i][j - 1]:
+            i -= 1
+        else:
+            j -= 1
+    pairs.reverse()
+    return pairs
+
+
+def operand_maps(twin, target, allow_near=False):
     """(symbol map, number map) twin -> target; inconsistent pairs dropped."""
     a, b = operands(twin), operands(target)
     if len(a) != len(b):
-        return None
+        if not allow_near:
+            return None
+        pairs = align_operands(a, b)
+        if pairs is None:
+            return None
+    else:
+        pairs = list(zip(a, b))
     maps = {'S': {}, 'N': {}}
     bad = {'S': set(), 'N': set()}
-    for (k1, v1), (k2, v2) in zip(a, b):
+    for (k1, v1), (k2, v2) in pairs:
         if k1 != k2:
             return None
         if maps[k1].setdefault(v1, v2) != v2:
@@ -263,14 +299,14 @@ def copy_access_types(draft, twin):
     return re.sub(r'(M2C_FIELD\([^;=]*?(0x[0-9A-Fa-f]+|\d+)\))\s*=\s*(M2C_FIELD\([^;]*?(0x[0-9A-Fa-f]+|\d+)\));', cast, out)
 
 
-def candidates(target, twin, draft, base):
+def candidates(target, twin, draft, base, allow_near=True):
     """[(name, code)] for one target and one matched twin."""
     tu, fn = target.split('/')
     ttu, tfn = twin.split('/')
     tu_src = git_show(base, f'src/{tu}.c')
     twin_src = git_show(base, f'src/{ttu}.c')
     out = []
-    maps = operand_maps(twin, target)
+    maps = operand_maps(twin, target, allow_near=allow_near)
     sig = prototype(tu_src, fn)
     if maps is not None:
         twin_body = fn_source(twin_src, tfn)
@@ -332,19 +368,34 @@ def score(target, code, base, keep=None):
     return int(m.group(1)) if m else None
 
 
-def matched_twins(target, todo):
+def matched_twins(target, todo, near=False, max_dist=2):
     rows = mt.scan()
     me = next((r for r in rows if r[0] == target), None)
     if not me:
         return []
-    return [r[0] for r in rows if r[2] == me[2] and r[0] != target and r[0] not in todo]
+    exact = [r[0] for r in rows if r[2] == me[2] and r[0] != target and r[0] not in todo]
+    if not near:
+        return exact
+    t_ops = mt.target_opcodes(target)
+    L = len(t_ops)
+    near_matches = []
+    seen = set(exact)
+    for r in rows:
+        if r[0] != target and r[0] not in todo and r[0] not in seen:
+            m_ops = mt.target_opcodes(r[0])
+            if abs(L - len(m_ops)) <= max_dist:
+                d = mt.edit_distance(t_ops, m_ops, max_dist=max_dist)
+                if 0 < d <= max_dist:
+                    near_matches.append((d, abs(L - len(m_ops)), r[0]))
+    near_matches.sort()
+    return exact + [m[2] for m in near_matches]
 
 
-def repair(target, draft=None, base='HEAD', todo=None, twins=None, out=None, only=None):
+def repair(target, draft=None, base='HEAD', todo=None, twins=None, out=None, only=None, near=False, max_dist=2):
     """Best {name, twin, score, code} over all matched twins' candidates (MATCH stops early)."""
     todo = mt.unmatched() if todo is None else todo
     best = {'target': target, 'score': None, 'name': None, 'twin': None, 'tried': 0}
-    for twin in (twins or matched_twins(target, todo)):
+    for twin in (twins or matched_twins(target, todo, near=near, max_dist=max_dist)):
         for name, code in candidates(target, twin, draft, base):
             if only and name not in only:
                 continue
@@ -372,16 +423,21 @@ def main():
     sub = ap.add_subparsers(dest='cmd', required=True)
     p = sub.add_parser('one'); p.add_argument('target'); p.add_argument('--draft'); p.add_argument('--twin')
     p.add_argument('--base', default='HEAD'); p.add_argument('--out'); p.add_argument('-v', action='store_true')
+    p.add_argument('--near', action='store_true', help='allow near-twins with opcode edit distance <= max-distance')
+    p.add_argument('--max-distance', type=int, default=2, help='maximum opcode edit distance for near-twins (default: 2)')
     p = sub.add_parser('replay'); p.add_argument('--base', default=R100_BASE); p.add_argument('--out')
     p.add_argument('--only', help='comma list of candidate names, e.g. dupret,dupret_types')
     p.add_argument('--jobs', type=int, default=4)
     p = sub.add_parser('dry-run'); p.add_argument('--base', default='HEAD'); p.add_argument('--out', default='try/r101/dry')
     p.add_argument('--jobs', type=int, default=4); p.add_argument('--limit', type=int)
+    p.add_argument('--near', action='store_true', help='allow near-twins with opcode edit distance <= max-distance')
+    p.add_argument('--max-distance', type=int, default=2, help='maximum opcode edit distance for near-twins (default: 2)')
     a = ap.parse_args()
     os.chdir(ROOT)
     if a.cmd == 'one':
         d = Path(a.draft).read_text() if a.draft else None
-        r = repair(a.target, d, a.base, twins=[a.twin] if a.twin else None, out=a.out)
+        r = repair(a.target, d, a.base, twins=[a.twin] if a.twin else None, out=a.out,
+                   near=getattr(a, 'near', False), max_dist=getattr(a, 'max_distance', 2))
         print(json.dumps({k: v for k, v in r.items() if k != 'code'}))
         if a.v and r.get('code'):
             print(r['code'])
@@ -395,17 +451,31 @@ def main():
         todo = mt.unmatched()
         seen = set()
         jobs = []
-        for r in mt.scan():
+        all_rows = mt.scan()
+        exact_matched_rows = [x for x in all_rows if x[0] not in todo]
+        for r in all_rows:
             if r[0] in todo and is_game(r[0].split('/')[0]) and r[0] not in seen:
-                if any(x[2] == r[2] and x[0] not in todo for x in mt.scan()):
+                if any(x[2] == r[2] for x in exact_matched_rows):
                     jobs.append((r[0], None))
                     seen.add(r[0])
+                elif getattr(a, 'near', False):
+                    t_ops = mt.target_opcodes(r[0])
+                    L = len(t_ops)
+                    max_d = getattr(a, 'max_distance', 2)
+                    for x in exact_matched_rows:
+                        m_ops = mt.target_opcodes(x[0])
+                        if abs(L - len(m_ops)) <= max_d:
+                            if 0 < mt.edit_distance(t_ops, m_ops, max_dist=max_d) <= max_d:
+                                jobs.append((r[0], None))
+                                seen.add(r[0])
+                                break
         jobs = jobs[:a.limit] if a.limit else jobs
     print(f'{len(jobs)} targets', flush=True)
 
     def run(job):
         r = repair(job[0], job[1], a.base, todo=todo, out=a.out,
-                   only=set(a.only.split(',')) if getattr(a, 'only', None) else None)
+                   only=set(a.only.split(',')) if getattr(a, 'only', None) else None,
+                   near=getattr(a, 'near', False), max_dist=getattr(a, 'max_distance', 2))
         print(f"{job[0]}: {'MATCH' if r['score'] == 0 else r['score']} via {r['name']} twin {r['twin']} ({r['tried']} tried)", flush=True)
         return r
     with ThreadPoolExecutor(a.jobs) as ex:
