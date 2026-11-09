@@ -84,16 +84,16 @@ void cmd_6321463214k_check();
 s32 check_until();
 void check_reset();
 
-void dash_check(s32, s32, s32);
+s32 dash_check(void *arg0, void *arg1, void *arg2);
 void fdash_check();
 void fdash_check(s32 a0) {
-    dash_check(a0, a0 + 0x258, 4);
+    dash_check((void *) a0, (void *)(a0 + 0x258), (void *) 4);
 }
 
-void dash_check(s32, s32, s32);
+s32 dash_check(void *arg0, void *arg1, void *arg2);
 void bdash_check();
 void bdash_check(s32 a0) {
-    dash_check(a0, a0 + 0x260, 8);
+    dash_check((void *) a0, (void *)(a0 + 0x260), (void *) 8);
 }
 
 void button0_check(s32, s32, s32);
@@ -1024,7 +1024,21 @@ void cmd_st_ck_shot(void *arg0, void *arg1) {
     check_until(arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/cmd", dash_check);
+extern void *dash_check_tbl__1012[];
+s32 dash_check(void *arg0, void *arg1, void *arg2) {
+    u8 *p = (u8 *)arg1;
+    u8 temp_a3;
+
+    temp_a3 = p[5];
+    if ((temp_a3 != 0) && (*(s8 *)((u8 *)arg0 + 6) != 0xD)) {
+        temp_a3 -= 1;
+        p[5] = temp_a3;
+        if (temp_a3 != 0) {
+            return 1;
+        }
+    }
+    return ((s32 (*)(void *, void *, void *))dash_check_tbl__1012[*(s8 *)arg1])(arg0, arg1, (void *)(u16)(u32)arg2);
+}
 
 void dash_check_next();
 void dash_ck_init();

@@ -524,7 +524,7 @@ void init_temp(void) {
     temp_updated = 0;
 }
 
-M2C_UNK write_temp();
+M2C_UNK write_temp(void);
 extern u8 temp_updated;
 void flush_temp();
 void flush_temp(void) {
@@ -666,7 +666,15 @@ void *load_temp(s32 arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", read_temp);
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", write_temp);
+M2C_UNK write_temp(void) {
+    if (seek_dic(0x1400) == -1) {
+        return -1;
+    }
+    if (d_write(dic_fd, temp_pages, 0x2000) != 0x2000) {
+        return -1;
+    }
+    return 0;
+}
 
 s32 setkbuflen(s32);
 s32 newwdlen(void *arg0);
