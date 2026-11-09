@@ -325,25 +325,6 @@
     "origin": "User 2026-11-02: plan PSP target tickets for post-decomp"
    },
    {
-    "id": "P38",
-    "order": 7,
-    "phase": "Q3",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/recomp/probe.cpp pad_on_flip",
-     "port/shims/host_pad.c",
-     "tools/compilers/ps2recomp/ps2xRuntime/src/lib/Kernel/Stubs/Pad.cpp readPadState override path"
-    ],
-    "title": "Live pad input reaches both ports (Enter/Start also drives player 2)",
-    "description": "User 2026-11-06: Enter (Start) seems mapped to the second controller. Cause (verified in source and logs): pad_on_flip calls ps2_stubs::setPadOverrideState, and Pad.cpp (override branch near line 290) returns that one state for every port, so port 0 and port 1 always read identical data (every [padread] line shows the same buttons for both). Player 2 mirrors player 1 in menus and fights. host_pad.c already keeps separate state for pad 0 (keyboard + first controller) and pad 1 (second controller). Fix direction: in live mode feed each port from host_pad via runtime padBackend().readState(port, slot, ...) (or a per-port override patch kept in tools/ps2recomp-*.patch) instead of the single global override; keep the scripted CVS2_PROBE_PAD flip:buttons:frames path working.",
-    "done_when": "Live run: keyboard and first controller drive only player 1; a second controller (or no input) drives player 2; [padread] lines differ per port; scripted pad runs unchanged.",
-    "note": "2026-11-09: implemented (port/recomp/probe.cpp live_scePadRead): live mode wraps guest scePadRead 0x10DE30 via PS2Runtime::replaceFunction and loads the calling port's (a0) host_pad state into setPadOverrideState first; port 0 = host pad 0 (keyboard + first controller), port 1 = host pad 1. Evidence: before, p48/c5 log had identical [padread] counts per port (24 each). Scripted CVS2_PROBE_PAD already drove both ports and is left unchanged; gated replay md5 b99a81399f97a0ee5bb0f2e06cd3b648, fight 30.0 flips/s. Live two-controller check by the user still pending: close on confirmation.",
-    "origin": "user live run 2026-11-06"
-   },
-   {
     "id": "P49",
     "order": 40,
     "phase": "Q3",
@@ -380,6 +361,41 @@
     "description": "About 17% of active time in IopKernel::beginNextReady and nextWakeCycle, which scan thread/timer lists every slice. Candidates (UNVERIFIED): keep a sorted ready queue or next-wake cache, longer IOP slices when only sleeping threads remain.",
     "done_when": "IOP share in `sample` drops with unchanged IOP/RPC behaviour (same boot and menu reach as before).",
     "note": "2026-11-08 EVIDENCE: after the GS work (P48 + banded raster) the fight is EE-bound, and the game's vsync wait in flFlip spends 712 of 779 samples in EeScheduler::checkpointDue stepping the IOP (IopKernel::beginNextReady, nextWakeCycle): making IOP scheduling cheaper, or skipping idle waits to the next event, now raises fight flips/s directly (try/scratch/p49/fight2.sample.txt). 2026-11-08 DEPRIORITISED (user): optimises emulated layers the native port replaces (P23); current ~27 flips/s is enough to test with."
+   },
+   {
+    "id": "P53",
+    "order": 43,
+    "phase": "Q3",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/sound_hle.cpp",
+     "port/shims/host_snd.c",
+     "docs/assets.md sound"
+    ],
+    "title": "Wrong move voice/SE lines in live fights (sound HLE id mapping)",
+    "description": "User live run 2026-11-09 (Ryu): Hurricane Kick plays the Shoryuken voice line; Shoryuken plays no sound; Hadouken plays a sound that is not a move line. Points at a wrong request-to-sample mapping (bank/index offset or wrong pack) in the sd*N HLE (sound_hle.cpp -> host_snd). UNVERIFIED: cause not traced; capture the sd*N request ids per move and compare with the voice pack index.",
+    "done_when": "Ryu Hadouken, Shoryuken and Hurricane Kick each play their own voice line in a live run; request ids per move recorded with addresses.",
+    "origin": "user live run 2026-11-09"
+   },
+   {
+    "id": "P54",
+    "order": 44,
+    "phase": "Q3",
+    "size": "M",
+    "status": "Ready",
+    "depends": [],
+    "row": "Port / Static recomp",
+    "read": [
+     "docs/port-backlog.js P52 note",
+     "port/recomp/probe.cpp"
+    ],
+    "title": "Player disappears after Hadouken in live fight (no crash)",
+    "description": "User live run 2026-11-09: throwing Hadouken no longer freezes (P52 fixed) but the player character vanishes from the screen while the game keeps running. UNVERIFIED cause: possibly another address-taken shell/effect callback missing from the guest closure, or a draw/PLW state issue after pshl00 shell spawn. Reproduce with a scripted pad run and check for missing-function logs.",
+    "done_when": "After Hadouken the player stays visible in a live run and a scripted repro; cause recorded with addresses.",
+    "origin": "user live run 2026-11-09"
    }
   ],
   "completed_ids": [
@@ -406,6 +422,7 @@
    "P35",
    "P36",
    "P37",
+   "P38",
    "P40",
    "P41",
    "P42",

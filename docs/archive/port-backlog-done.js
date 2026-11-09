@@ -401,6 +401,25 @@
   "origin": "P25 verification 2026-11-06"
  },
  {
+  "id": "P38",
+  "order": 7,
+  "phase": "Q3",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/recomp/probe.cpp pad_on_flip",
+   "port/shims/host_pad.c",
+   "tools/compilers/ps2recomp/ps2xRuntime/src/lib/Kernel/Stubs/Pad.cpp readPadState override path"
+  ],
+  "title": "Live pad input reaches both ports (Enter/Start also drives player 2)",
+  "description": "User 2026-11-06: Enter (Start) seems mapped to the second controller. Cause (verified in source and logs): pad_on_flip calls ps2_stubs::setPadOverrideState, and Pad.cpp (override branch near line 290) returns that one state for every port, so port 0 and port 1 always read identical data (every [padread] line shows the same buttons for both). Player 2 mirrors player 1 in menus and fights. host_pad.c already keeps separate state for pad 0 (keyboard + first controller) and pad 1 (second controller). Fix direction: in live mode feed each port from host_pad via runtime padBackend().readState(port, slot, ...) (or a per-port override patch kept in tools/ps2recomp-*.patch) instead of the single global override; keep the scripted CVS2_PROBE_PAD flip:buttons:frames path working.",
+  "done_when": "Live run: keyboard and first controller drive only player 1; a second controller (or no input) drives player 2; [padread] lines differ per port; scripted pad runs unchanged.",
+  "note": "2026-11-09 DONE: live mode wraps guest scePadRead 0x10DE30 (replaceFunction) and loads the calling port state into setPadOverrideState (0d088e4f); port 0 = host pad 0, port 1 = host pad 1. Before: identical [padread] per port (p48/c5). Scripted path unchanged; gated replay md5 b99a81399f97a0ee5bb0f2e06cd3b648, fight 30.0 flips/s. User live check 2026-11-09: controllers drive separate players.",
+  "origin": "user live run 2026-11-06"
+ },
+ {
   "id": "P09",
   "order": 9,
   "phase": "Q5",
