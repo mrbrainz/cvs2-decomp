@@ -8,7 +8,7 @@
 #include "port_gfx.h"
 #include "port_pad.h"
 #ifdef PORT_HAVE_SDL
-#include <SDL.h>
+#include <SDL3/SDL.h>
 #endif
 
 extern unsigned char flPs2State[];
@@ -57,7 +57,7 @@ int main(int argc, char **argv) {
         flFlip(0);
         if (f % 60 == 0) printf("frame %ld sw0 %06X sw1 %06X\n", f, flpad_root[0].sw, flpad_root[1].sw);
 #ifdef PORT_HAVE_SDL
-        if (SDL_QuitRequested() || SDL_GetKeyboardState(0)[SDL_SCANCODE_ESCAPE]) break;
+        if (SDL_HasEvent(SDL_EVENT_QUIT) || SDL_GetKeyboardState(NULL)[SDL_SCANCODE_ESCAPE]) break;
 #endif
     }
     return 0;

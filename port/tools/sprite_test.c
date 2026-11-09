@@ -12,7 +12,7 @@
 #include <string.h>
 #include "port_gfx.h"
 #ifdef PORT_HAVE_SDL
-#include <SDL.h>
+#include <SDL3/SDL.h>
 #endif
 
 extern unsigned char flPs2State[];
@@ -86,7 +86,7 @@ int main(int argc, char **argv) {
             printf("wrote %s (sprite frame %d)\n", argv[6], fr);
         }
 #ifdef PORT_HAVE_SDL
-        if (SDL_QuitRequested() || SDL_GetKeyboardState(0)[SDL_SCANCODE_ESCAPE]) break;
+        if (SDL_HasEvent(SDL_EVENT_QUIT) || SDL_GetKeyboardState(NULL)[SDL_SCANCODE_ESCAPE]) break;
 #endif
     }
     return 0;
