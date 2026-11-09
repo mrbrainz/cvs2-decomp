@@ -15,6 +15,8 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-09 (Match: efct13 TU closed +1 match; Gemini): solved and matched `efct13/type_0000_001815E0` using `cmpfn.py` and `match_queue_integrate.py stage`/`integrate`. Identified that the target assembly exits the function through `break;` rather than early `return;` inside switch cases, resolving the branch structure and delay slot. `src/efct13.c` is now 100% matched (0 remaining INCLUDE_ASM). Integrated in commit `a4bc16cd`. Byte-identical `ninja` build and `coverage.py --check` passed. Game INCLUDE_ASM dropped 1,960 -> 1,959 (whole tree 4,315). Released: Match / Matching / automatch, Docs.
+
 - 2026-11-09 (Match: batch closure +3 matches, pshl11 & nage_1D1150 TUs closed; Gemini): solved and matched 3 game functions using `tucmp.py` and `match_queue_integrate.py stage`/`integrate`:
   1. `pshl11/pshl11_02_die0`: matched by using pointer increment `temp_a1_2 += *(s32 *)(temp_a1_2 + 8)` to eliminate register shuffle. Closed the entire `pshl11` TU (0 remaining INCLUDE_ASM). Integrated in commit `bca89e1d`.
   2. `pl07/pl07_sp52`: matched by hoisting `flag = (u8 *)wk->unk_3C0 + 5; if ((u8)*flag != 0) *flag = 0;` to match target base address and branch delay slot. Integrated in commit `97a7ee1e`.
