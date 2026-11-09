@@ -72,9 +72,6 @@ void thunk_flMeltTransTerminate(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
 void thunk_flMeltTrans(uint8_t *, R5900Context *c, PS2Runtime *) {
     c->pc = word(*c, 31);
 }
-void thunk_flMeltTransUpdate(uint8_t *, R5900Context *c, PS2Runtime *) {
-    c->pc = word(*c, 31);
-}
 // P51 (P33): PS2Recomp's sceGsSetDefDBuffDc stub places frame buffer 1 at the Z-buffer address, so
 // buffer 1 is drawn over Z. The SDK places it right after frame buffer 0 (one frame of pages; 640x224
 // PSMCT32 = 0x70, as seen in the PCSX2 GS dump). Run the stock stub, then move buffer 1 in what it wrote:
@@ -213,7 +210,8 @@ const Binding bindings[] = {
     {0x0013572C, flinit_tail_resume},
     {0x0013575C, flinit_resume},                  // sceGsSyncV return address
     {0x001452A0, thunk_flMeltTransTerminate},
-    {0x001452E0, thunk_flMeltTransUpdate},
+    // 0x1452E0 flMeltTransUpdate runs as guest code (P54): it calls flUpdateSSSystem 0x121920, which ages the
+    // flTransSS sprite cache; the old no-op stub never freed entries, so fighter sprites vanished once it filled.
     {0x002E0230, thunk_flCreateTextureFromBMP_2},
     {0x002E0390, thunk_flCreateTextureFromPIC_2},
 };
