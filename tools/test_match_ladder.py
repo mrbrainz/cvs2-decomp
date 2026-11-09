@@ -45,6 +45,38 @@ class LadderTest(unittest.TestCase):
         c.update(kw)
         return c
 
+    def test_fingerprint_invalidation_reruns_downstream_tiers(self):
+        # Initial run with draft 1
+        d1 = self.dir / 'draft1.c'
+        d1.write_text('void f(void) { int a = 1; }\n')
+        rec = {
+            'target': 'a/f',
+            'best': str(d1),
+            'best_score': 10,
+            'tiers': {
+                't0': {'score': 10, 'input_sha': None},
+                't1': {'score': 10, 'input_sha': L.fingerprint(str(d1))},
+                't2': {'score': 10, 'input_sha': L.fingerprint(str(d1))}
+            },
+            'sent': [],
+            'gate': None,
+            'done': False
+        }
+        # Change best draft to d2
+        d2 = self.dir / 'draft2.c'
+        d2.write_text('void f(void) { int a = 2; }\n')
+        rec['best'] = str(d2)
+        rec['best_score'] = 8
+
+        f = Fakes(self.dir, {'t1': [4], 't2': [2], 't3': [None]})
+        L.run_target(rec, self.cfg(), f.fns(), {}, lambda *a: None)
+        # Verify t1 and t2 re-ran because input_sha did not match d2's fingerprint
+        called_tiers = [c[0] for c in f.calls]
+        self.assertIn('t1', called_tiers)
+        self.assertIn('t2', called_tiers)
+        self.assertEqual(rec['tiers']['t1']['input_sha'], L.fingerprint(str(d2)))
+
+
     def test_stops_at_first_match(self):
         f = Fakes(self.dir, {'t0': [6], 't1': [0]})
         st = L.run(['a/f'], self.cfg(), f.fns())

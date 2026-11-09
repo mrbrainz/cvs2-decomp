@@ -409,6 +409,10 @@ def _save_record(target, draft, score, store=STORE):
     rec = match_db.ladder_load(store, {target}).get(target) or dict(target=target, tiers={}, sent=[])
     rec.update(best=str(draft), best_score=score, gate_fix='R161')
     rec.pop('gate', None)
+    tiers = rec.get('tiers')
+    if isinstance(tiers, dict):
+        for t in ('t1', 't2', 't3', 't4', 't5'):
+            tiers.pop(t, None)
     match_db.ladder_save(store, {target: rec})
 
 
