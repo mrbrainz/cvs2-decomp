@@ -47,7 +47,7 @@ LOCAL_BACKENDS = ('local-qwen14b', 'local-qwen32b')
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
-from match_bundle import bundle, default_draft, PROMPT_CONTEXT, BundleTooLarge  # noqa: E402
+from match_bundle import bundle, default_draft, PROMPT_CONTEXT, BundleTooLarge, BUNDLE_VERSION  # noqa: E402
 # Rich-context prompt budget in characters; CVS2_PROMPT_BUDGET overrides for experiments.
 RICH_BUDGET = int(os.environ.get('CVS2_PROMPT_BUDGET') or 8000)
 
@@ -707,7 +707,7 @@ def target_fingerprint(target, drafts, context=None, inputs=None):
     """Inputs that make a parked target worth asking again: source, seeds, context, policy."""
     h = hashlib.sha256()
     h.update(json.dumps([inputs if inputs is not None else scratch_runs.fingerprint(ROOT).get('inputs_sha256'), context or PROMPT_CONTEXT.get(),
-                         POLICY_VERSION, REPAIR_VERSION, target]
+                         POLICY_VERSION, REPAIR_VERSION, BUNDLE_VERSION, target]
                         + ([f'edit-lines={EDIT_LINES.get()}'] if EDIT_LINES.get() is not None else [])).encode())
     for draft in drafts:
         h.update(Path(draft).read_bytes() if draft and Path(draft).is_file() else b'none')
@@ -1703,6 +1703,7 @@ def main():
     p.add_argument('--edit-lines', type=int, help='R93: opt-in edit mode; reject replies changing more than N lines of the best draft (progress policy)')
     p.add_argument('--retry-temperature', type=float, help='R94: local sampling temperature for retries (attempt 2+)')
     p.add_argument('--retry-reason', help='R88: explicit, logged reason to re-ask parked targets with unchanged inputs')
+    p.add_argument('--reopen-t4', action='store_true', help='reopen targets whose prior t4 attempt used older bundle version')
     for name in ('try', 'run'):
         sub.choices[name].add_argument('--prompt-context', choices=('baseline', 'rich'), default='baseline',
                                       help='opt-in R87 source evidence; baseline remains default')

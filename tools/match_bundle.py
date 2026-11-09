@@ -47,8 +47,84 @@ def default_draft(target):
     return p if p.is_file() else None
 
 
+BUNDLE_VERSION = 'bundle-v2'
+
+
+def tu_top_decls(tu, root=None):
+    """Harvest struct, extern and prototype declarations from the top of src/<tu>.c."""
+    root = root or ROOT
+    p = root / f'src/{tu}.c'
+    if not p.is_file():
+        return ''
+    src = p.read_text(errors='replace')
+    m = re.search(r'\n[A-Za-z_][\w\s*]+?\b\w+\s*\([^;{}]*\)\s*\{', src)
+    if not m:
+        return ''
+    top = src[:m.start()]
+    lines = [l for l in top.splitlines() if not re.match(r'#include\s*[\"<](common\.h|plw\.h|m2c\.h|types\.h)[\">]', l.strip())]
+    return '\n'.join(lines).strip()
+
+
+def tu_siblings(target, asm, max_siblings=2, root=None):
+    """Find up to max_siblings matched sibling functions in src/<tu>.c ranked by shared callees, globals and opcodes."""
+    root = root or ROOT
+    tu, fn = target.split('/')
+    p = root / f'src/{tu}.c'
+    if not p.is_file():
+        return []
+    src = p.read_text(errors='replace')
+
+    target_callees = set(re.findall(r'\bjal\s+([A-Za-z_]\w*)', asm))
+    target_globals = set(re.findall(r'\b(?:la|lui|lw|sw)\s+[^,]+,\s*([A-Za-z_]\w*)', asm))
+    target_opcodes = set(re.findall(r'^\s*([a-z][a-z0-9.]+)\b', asm, re.M))
+
+    clean = src
+    pattern = r'\n((?:static\s+|extern\s+)?(?:const\s+)?[\w*]+[\s*]+(\w+)\s*\([^;{}]*\)\s*\{)'
+    candidates = []
+    for m in re.finditer(pattern, clean):
+        start = m.start(1)
+        name = m.group(2)
+        if name in ('if', 'while', 'for', 'switch') or name == fn:
+            continue
+        depth = 0
+        i = m.end() - 1
+        while i < len(clean):
+            if clean[i] == '{':
+                depth += 1
+            elif clean[i] == '}':
+                depth -= 1
+                if depth == 0:
+                    break
+            i += 1
+        if depth == 0 and i < len(clean):
+            code = clean[start:i+1]
+            callee_overlap = len(target_callees & set(re.findall(r'\b([A-Za-z_]\w*)\s*\(', code)))
+            global_overlap = len(target_globals & set(re.findall(r'\b([A-Za-z_]\w*)\b', code)))
+            code_opcodes = set(re.findall(r'\b([a-z][a-z0-9.]+)\b', code))
+            opcode_overlap = len(target_opcodes & code_opcodes)
+            score = callee_overlap * 4 + global_overlap * 2 + opcode_overlap
+            candidates.append((score, name, code))
+
+    candidates.sort(key=lambda x: x[0], reverse=True)
+    return [(name, code) for score, name, code in candidates[:max_siblings]]
+
+
 def diff(target, draft, max_lines=20):
-    """(summary line, first max_lines diff lines) from cmpfn -v; compiles in its own scratch dir."""
+    """(summary line, first max_lines diff lines) scored with real TU context via tucmp if possible, falling back to cmpfn -v."""
+    tu, fn = target.split('/')
+    srcfile = ROOT / 'src' / f'{tu}.c'
+    if srcfile.is_file():
+        env = scratch_runs.environment()
+        env['TUN'] = str(max_lines)
+        r = subprocess.run([sys.executable, str(ROOT / 'tools/tucmp.py'), '-v', tu, fn, str(draft)],
+                           cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                           timeout=120, env=env)
+        out = (r.stdout + r.stderr).strip().splitlines()
+        if r.returncode == 0 and out:
+            head = out[0]
+            body = [l for l in out[1:] if not l.startswith(('---', '+++', 'LUI MISMATCH'))]
+            return head, body[:max_lines], len(body) > max_lines
+
     r = subprocess.run([sys.executable, str(ROOT / 'tools/cmpfn.py'), str(ROOT / 'asm/nonmatchings' / (target + '.s')),
                         str(draft), FLAGS, '-v'], cwd=ROOT, stdin=subprocess.DEVNULL,
                        capture_output=True, text=True, timeout=120, env=scratch_runs.environment())
@@ -87,6 +163,15 @@ def bundle(target, draft=None, max_chars=8000, diff_lines=20, with_score=False, 
         raise BundleTooLarge(f'{target}: {report["ineligible"]} ({len(text)} > {max_chars} chars)', score)
     # Required asm, draft and bounded compiler feedback are never displaced by extras.
     extras = rich_evidence(target, draft.read_text() if draft else '', asm) if mode == 'rich' else []
+    tu, _ = target.split('/')
+    decls = tu_top_decls(tu)
+    if decls:
+        extras.append(dict(symbol=f'{tu}_top_decls', source=f'src/{tu}.c',
+                           text=f'## TU Declarations (src/{tu}.c)\n{decls}'))
+    siblings = tu_siblings(target, asm, max_siblings=2)
+    for sib_name, sib_code in siblings:
+        extras.append(dict(symbol=sib_name, source=f'src/{tu}.c',
+                           text=f'## Matched TU Sibling ({sib_name} from src/{tu}.c)\n{sib_code}'))
     twin_report = []
     twin = twin_c(target, max_chars=None, omissions=twin_report)
     if twin:

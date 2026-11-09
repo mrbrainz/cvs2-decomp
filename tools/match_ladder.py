@@ -500,6 +500,7 @@ def main():
     r.add_argument('--perm-max-diff', type=int, default=6, help='permute when diff <= this even below 0.95 similarity')
     r.add_argument('--perm-time-close', type=int, default=300, help='minimum permuter seconds when diff <= 3')
     r.add_argument('--repair-seconds', type=int, default=30)
+    r.add_argument('--reopen-t4', action='store_true', help='clear prior t4 results in matching.db so targets can be retried with updated bundle')
     r.add_argument('--state', default=str(DEFAULT_STATE))
     p = sub.add_parser('report')
     p.add_argument('--state', default=str(DEFAULT_STATE))
@@ -541,6 +542,22 @@ def main():
                llm_provider=a.llm_provider, llm_model=a.llm_model)
     parked = d.parked_targets(m.default_queue() / 'attempts.jsonl')
     # Readers share the queue context lock; integration needs exclusive access.
+    if getattr(a, 'reopen_t4', False):
+        import match_db
+        store = Path(a.state).parent if str(a.state).endswith('.db') else DEFAULT_STATE.parent
+        loaded = match_db.ladder_load(store, set(targets))
+        modified = {}
+        for t, r in loaded.items():
+            tiers = r.get('tiers')
+            if isinstance(tiers, dict) and 't4' in tiers:
+                tiers.pop('t4', None)
+                tiers.pop('t5', None)
+                r.pop('gate', None)
+                r['done'] = False
+                modified[t] = r
+        if modified:
+            match_db.ladder_save(store, modified)
+
     with m.Queue(m.default_queue()).integration(shared=True), scratch_runs.scope('ladder', repo=ROOT) as run_dir:
         if m.legacy_claim():
             raise ValueError('Matching / automatch row is claimed; wait for release.')

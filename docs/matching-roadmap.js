@@ -336,27 +336,6 @@
     "done_when": "A submitted or integrated row no longer shows its old queue owner as if it were working; the current ladder target shows the live run; Rust and Python rows match (cargo parity test); adapter and cargo tests cover both cases."
    },
    {
-    "id": "R176",
-    "order": 147,
-    "phase": "P4",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "R174"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/match_bundle.py",
-     "tools/test_match_bundle.py",
-     "tools/match_daemon.py",
-     "tools/match_ladder.py",
-     "tools/tucmp.py"
-    ],
-    "title": "TU-context sibling injection and multi-turn tucmp compiler feedback in match_bundle / t4 refinement",
-    "description": "185 of 195 remaining functions at `diff <= 8` and 443 of 513 at `diff 9-30` already ran through `t4` without matching because `match_bundle.py` builds a standalone prompt (`cmpfn.py` context) lacking the target TU's matched sibling functions, `static` helper signatures and TU-local struct/table definitions, and only gives 1-2 shots. Upgrade `match_bundle.py` and `match_daemon.py`: (1) score `t4` proposals in real TU context via `tucmp.py` rather than standalone `cmpfn.py` when TU compilation succeeds; (2) automatically include up to 2 already-matched sibling functions from `src/<tu>.c` (selected by highest shared callee/global/opcode overlap) and TU-top struct/extern declarations in the prompt bundle; (3) support a `--reopen-t4` / bundle-version tag so targets whose previous `t4` attempt used the old standalone bundle can be retried across the `diff 1-25` pool (417 functions) up to 4 compiler-feedback turns.",
-    "done_when": "match_bundle.py includes matched TU siblings and TU decls with unit tests in test_match_bundle.py; t4 scores with tucmp.py and feeds back exact TU instruction diffs; reopening t4 on the diff<=25 pool is supported without manual DB edits."
-   },
-   {
     "id": "R177",
     "order": 148,
     "phase": "P3",
@@ -463,6 +442,7 @@
    "R173",
    "R174",
    "R175",
+   "R176",
    "R18",
    "R19",
    "R20",

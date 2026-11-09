@@ -203,5 +203,45 @@ class TrimTypedefTests(unittest.TestCase):
         self.assertIn('6 unreferenced member(s) omitted', text)
 
 
+class SiblingAndDeclsTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        (self.root / 'src').mkdir()
+        (self.root / 'asm/nonmatchings/tu').mkdir(parents=True)
+        self.patch = patch.object(b, 'ROOT', self.root)
+        self.patch.start()
+        self.addCleanup(self.patch.stop)
+
+    def test_tu_top_decls_and_sibling_injection(self):
+        src_tu = """#include "common.h"
+#include "plw.h"
+typedef struct LocalFoo { int a; } LocalFoo;
+extern int foo_table[];
+void helper1(void);
+
+void sibling_fn(void) {
+    helper1();
+    foo_table[0] = 1;
+}
+
+void other_fn(void) {
+    int x = 2;
+}
+"""
+        (self.root / 'src/tu.c').write_text(src_tu)
+        decls = b.tu_top_decls('tu', root=self.root)
+        self.assertIn('typedef struct LocalFoo { int a; } LocalFoo;', decls)
+        self.assertIn('extern int foo_table[];', decls)
+        self.assertNotIn('#include "common.h"', decls)
+
+        asm = 'glabel target_fn\n  jal helper1\n  lui v0, foo_table\n'
+        sibs = b.tu_siblings('tu/target_fn', asm, max_siblings=2, root=self.root)
+        self.assertTrue(len(sibs) >= 1)
+        self.assertEqual(sibs[0][0], 'sibling_fn')
+        self.assertIn('foo_table[0] = 1;', sibs[0][1])
+
+
 if __name__ == '__main__':
     unittest.main()
