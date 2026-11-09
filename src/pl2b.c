@@ -305,7 +305,42 @@ void pl2b_nml_p02(PLW *wk) {
     pl_rate_add_x(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_nml_k00);
+void pl2b_nml_k00(void *arg0, s32 arg1);
+void pl2b_nml_k00(void *arg0, s32 arg1) {
+    s32 var_a1;
+    u8 temp_a2;
+
+    M2C_FIELD(arg0, s8 *, 7) = (s8) (M2C_FIELD(arg0, s8 *, 7) + 1);
+    temp_a2 = M2C_FIELD(arg0, u8 *, 0x142);
+    switch (temp_a2) {
+    case 0:
+        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x30) {
+            var_a1 = 6;
+        } else {
+            var_a1 = 7;
+        }
+        break;
+    case 1:
+        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x36) {
+            var_a1 = 8;
+        } else {
+            ((struct { s8 p[0x7]; s8 v; } *)arg0)->v = 3;
+            var_a1 = 9;
+            ((struct { s8 p[0x98]; s32 v; } *)arg0)->v = 0;
+        }
+        break;
+    case 2:
+        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x34) {
+            var_a1 = 0xA;
+        } else {
+            ((struct { s8 p[0x7]; s8 v; } *)arg0)->v = 2;
+            var_a1 = 0xB;
+            ((struct { s8 p[0x98]; s32 v; } *)arg0)->v = 0;
+        }
+        break;
+    }
+    pl_atck_nml((s32) arg0, var_a1);
+}
 
 extern u8 pl2b_k02_tbl__234[];
 void pl2b_nml_k02();
@@ -649,7 +684,27 @@ void pl2b_sp0(PLW *wk) {
     pl2b_sp0_tbl__425[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2b", pl2b_sp00);
+void pl2b_sp00(PLW *wk);
+void pl2b_sp00(PLW *wk) {
+    u8 temp_v1;
+
+    wk->step += 1;
+    temp_v1 = wk->unk_142;
+    switch (temp_v1) {
+    case 0:
+        wk->vel_x = 0x4000;
+        break;
+    case 1:
+        wk->vel_x = 0x8000;
+        break;
+    case 2:
+        wk->vel_x = 0x10000;
+        break;
+    }
+    wk->acc_x = 0;
+    super_add(wk, 4);
+    pl_char_set(wk, 2, wk->unk_142 + 6);
+}
 
 void pl2b_sp01();
 void pl2b_sp01(PLW *wk) {
