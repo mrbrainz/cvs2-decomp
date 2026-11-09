@@ -8909,6 +8909,9 @@ GUEST_FLIB = {0x124020, 0x123750, 0x134460, 0x1243B0, 0x135C00, 0x1269A0,
               0x145210, 0x145250,  # flMeltTransInitialize, flMeltTransChangeData (guest struct setup)
               # P43: fighters are drawn by cptrans_sub -> flMeltTrans -> flTransSS (was a no-op thunk)
               0x1452F0, 0x1219D0,
+              # P54: flMeltTransUpdate -> flUpdateSSSystem ages the flTransSS sprite cache (was a no-op thunk;
+              # without aging the cache fills and fighter sprites vanish)
+              0x1452E0, 0x121920,
               0x34C8D0, 0x34C8F0, 0x34CAC0, 0x34CAE0,  # flMISCGetSerialID, flMISCGetDate (RTC decode)
               # P02: sprite/SS handle creation during body_load / edit_player_set
               0x121570, 0x121820,  # flCreateSSHandle, flReleaseSSHandle
