@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+void pshl11_02_set(void *arg0, s32 arg1);
 typedef struct { f32 x, y, z; } V3f;
 void yasakazuki_die();
 void yasakazuki_move(PLW *wk);
@@ -144,9 +145,40 @@ s32 pshl11_set(PLW *arg0, s32 arg1) {
     return (s32) temp_v0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl11", pshl11_02_set);
-
 extern void (*pshl11_00_jmp_tbl__91[])();
+extern void (*pshl11_01_jmp_tbl__99[])();
+extern void (*pshl11_02_jmp_tbl__107[])();
+void pshl11_02_move();
+extern void (*pshl11_00_die_tbl__179[2])();
+extern void (*pshl11_01_die_tbl__200[2])();
+extern void (*pshl11_02_die_tbl__221[2])();
+struct sample_vec3 { f32 x,y,z; };
+void pshl11_02_set(void *arg0, s32 arg1) {
+    extern void pshl11_02_move();
+    void *temp_s0;
+    void *temp_v0;
+
+    temp_s0 = M2C_FIELD(arg0, void **, 0x18);
+    temp_v0 = (void *) (Pull_hitck(0, 0x80, 0));
+    if (temp_v0 != 0) {
+        M2C_FIELD(temp_v0, void (**)(), 0x10) = pshl11_02_move;
+        M2C_FIELD(temp_v0, void **, 0x18) = temp_s0;
+        M2C_FIELD(temp_v0, s8 *, 1) = (s8) M2C_FIELD(arg0, s8 *, 1);
+        M2C_FIELD(temp_v0, s8 *, 0x8C) = (s8) M2C_FIELD(arg0, s8 *, 0x8C);
+        M2C_FIELD(temp_v0, u8 *, 0x8E) = (u8) M2C_FIELD(arg0, u8 *, 0x8E);
+        M2C_FIELD(temp_v0, s8 *, 0x20) = arg1;
+        M2C_FIELD(temp_v0, u8 *, 0x142) = (u8) M2C_FIELD(arg0, u8 *, 0x142);
+        M2C_FIELD(temp_v0, s8 *, 0xAF) = (s8) M2C_FIELD(arg0, s8 *, 0xAF);
+        M2C_FIELD(temp_v0, u8 *, 0x15C) = (u8) M2C_FIELD(arg0, u8 *, 0x15C);
+        M2C_FIELD(temp_v0, s16 *, 0x15A) = (s16) M2C_FIELD(arg0, s16 *, 0x15A);
+        M2C_FIELD(temp_v0, s8 *, 0) = 1;
+        M2C_FIELD(temp_v0, s8 *, 0x24) = (s8) M2C_FIELD(arg0, s8 *, 0x24);
+        *(struct sample_vec3 *)((u8 *)temp_v0 + 0x3C) = *(struct sample_vec3 *)((u8 *)arg0 + 0x3C);
+        M2C_FIELD(temp_v0, s8 *, 0xA4) = (s8) M2C_FIELD(arg0, s8 *, 0xA4);
+    }
+    M2C_FIELD(temp_s0, void **, 0x3AC) = temp_v0;
+}
+
 void pshl11_00_move();
 void pshl11_00_move(PLW *wk) {
     if (wk->owner->unk_001 != wk->unk_001) {
@@ -156,7 +188,6 @@ void pshl11_00_move(PLW *wk) {
     pshl11_00_jmp_tbl__91[wk->unk_004]();
 }
 
-extern void (*pshl11_01_jmp_tbl__99[])();
 void pshl11_01_move();
 void pshl11_01_move(PLW *wk) {
     if (wk->owner->unk_001 != wk->unk_001) {
@@ -166,8 +197,6 @@ void pshl11_01_move(PLW *wk) {
     pshl11_01_jmp_tbl__99[wk->unk_004]();
 }
 
-extern void (*pshl11_02_jmp_tbl__107[])();
-void pshl11_02_move();
 void pshl11_02_move(PLW *wk) {
     if (wk->owner->unk_001 != wk->unk_001) {
         Push_hitck();
@@ -397,7 +426,6 @@ void pshl11_02_mov(PLW *wk) {
     }
 }
 
-extern void (*pshl11_00_die_tbl__179[2])();
 void pshl11_00_die();
 void pshl11_00_die(PLW *wk) {
     pshl11_00_die_tbl__179[wk->unk_005]();
@@ -435,7 +463,6 @@ void pshl11_00_die1(PLW *wk) {
     shell_char_move();
 }
 
-extern void (*pshl11_01_die_tbl__200[2])();
 void pshl11_01_die();
 void pshl11_01_die(PLW *wk) {
     pshl11_01_die_tbl__200[wk->unk_005]();
@@ -477,7 +504,6 @@ void pshl11_01_die1(PLW *wk) {
     }
 }
 
-extern void (*pshl11_02_die_tbl__221[2])();
 void pshl11_02_die();
 void pshl11_02_die(PLW *wk) {
     pshl11_02_die_tbl__221[wk->unk_005]();
