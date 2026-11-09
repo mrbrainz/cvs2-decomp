@@ -132,7 +132,15 @@ INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseMove);
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", draw_win);
 
-INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", draw_mado);
+void draw_win(s32 a0, s32 a1, s32 a2, s32 a3, u32 t0, f32 f12);
+void draw_mado(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void draw_mado(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    draw_win(arg0, arg1, arg2, arg3, 0xff000000, 1.1f);
+    draw_win(arg0 - 2, arg1, 2, arg3, 0xffffffff, 1.0f);
+    draw_win(arg0 + arg2, arg1, 2, arg3, 0xffffffff, 1.0f);
+    draw_win(arg0 - 1, arg1 - 2, arg2 + 2, 2, 0xffffffff, 1.0f);
+    draw_win(arg0 - 1, arg1 + arg3, arg2 + 2, 2, 0xffffffff, 1.0f);
+}
 
 INCLUDE_ASM("asm/nonmatchings/cs_2DACE0", CS_PauseDraw);
 
@@ -464,7 +472,7 @@ void CS_PauseMove032(void *arg0) {
 }
 
 extern s8 CS_Pause_Work[];
-void draw_mado(s32, s32, s32, s32);
+void draw_mado(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 strlen(s32);
 void pause_pr(s32, s32, s32, const char *);
 void CS_PauseDraw03_sub(s32, s32, s32, s32, s32);
