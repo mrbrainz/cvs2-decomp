@@ -86,7 +86,27 @@ INCLUDE_ASM("asm/nonmatchings/check_310540", check_chat_kinsoku);
 
 INCLUDE_ASM("asm/nonmatchings/check_310540", check_kinsi);
 
-INCLUDE_ASM("asm/nonmatchings/check_310540", tk_eff0_mv);
+void tk_eff0_mv(PLW *wk);
+void tk_eff0_mv(PLW *wk) {
+    PLW *temp_a2;
+    s8 temp_v1;
+
+    temp_v1 = wk->unk_004;
+    temp_a2 = wk->link;
+    switch (temp_v1) {
+    case 0:
+        wk->unk_004 = temp_v1 + 1;
+        break;
+    default:
+        break;
+    }
+    if (wk->unk_08C == (u8) temp_a2->step) {
+        wk->unk_002 = 1;
+        entry_disp_dataN((PLW *) (u8) temp_a2->step);
+        return;
+    }
+    wk->unk_002 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/check_310540", tk_eff_cursor1_mv);
 

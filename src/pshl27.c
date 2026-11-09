@@ -155,13 +155,23 @@ void pshl27_00_00(PLW *wk) {
     pshl27_00_00_tbl__87[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pshl27", pshl27_00_000);
+void pshl27_00_001();
+void pshl27_00_000(PLW *wk);
+void pshl27_00_000(PLW *wk) {
+    s32 temp_a2;
+
+    temp_a2 = wk->step + 1;
+    wk->step = temp_a2;
+    wk->unk_002 = 1;
+    wk->unk_000 = 2;
+    pshl27_char_set(wk, 0);
+    pshl27_00_001(wk);
+}
 
 s32 pet_iroiro_ck(s32 arg0);
 s32 pet_run_ck(s32);
 s32 pet_turn_ck(s32);
 s32 pet_walk_ck(s32);
-void pshl27_00_001();
 void pshl27_00_001(s32 arg0) {
     if ((pet_sp_sinku_ck() == 0) && (pet_sp_hisyo_ck(arg0) == 0) && (pet_hisyo_ck(arg0) == 0) && (pet_sippu_ck(arg0) == 0) && (pet_kuretu_ck(arg0) == 0) && (pet_iroiro_ck(arg0) == 0) && (pet_turn_ck(arg0) == 0) && (pet_run_ck(arg0) == 0) && (pet_walk_ck(arg0) == 0)) {
         shell_char_move(arg0);
