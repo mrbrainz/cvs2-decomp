@@ -62,9 +62,9 @@ EE FPU behaviour lives in our code; PS2Recomp is not edited.
   `CVS2_FPU_NEAREST=1` keeps round-to-nearest for A/B runs (the user saw the same live picture both ways, 2026-11-09;
   live fight 23-26 flips/s in both).
 - port/recomp/ee_fpu.h, force-included into every generated body by tools/recomp_build.py (with -frounding-math,
-  -ffp-contract=off): cvt.w.s truncates and saturates (host-independent, P27); div.s rounds to nearest and add/sub
-  mask the smaller operand to one guard bit, both following PCSX2's defaults. These two are UNVERIFIED: no case
-  below tells them apart from plain chop.
+  -ffp-contract=off): cvt.w.s truncates and saturates (host-independent, P27); div.s rounds to nearest (checked
+  against PCSX2 by the P57 fog case: fog_enable_set 0x13FB10 start 0x44B1F0F1, chop would give 0x44B1F0F0); add/sub
+  mask the smaller operand to one guard bit as PCSX2 does by default (UNVERIFIED: no case tells it from plain chop).
 - flTan 0x125CF0, flArcTan 0x125C20 and flPow 0x125C90 run the game's newlib tanf/atanf/powf (they were host libm
   thunks in init_thunks.cpp). __ieee754_rem_pio2f 0x1116A0, __kernel_sinf 0x1135F0 and __kernel_cosf 0x112B48 were
   stubbed to host math by name (ps2_runtime_calls::isStubName): tools/recomp_regen.py gives the analyzer an ELF
@@ -72,10 +72,12 @@ EE FPU behaviour lives in our code; PS2Recomp is not edited.
   Concrete case: tan(0x3F7ADA3A) host rem_pio2f path = 0x3FBECC5A, PCSX2 = 0x3FBECC5B; sin(same) host 0x3F54978C,
   PCSX2 0x3F54978D.
 - Test: `CVS2_FPU_TEST=port/recomp/fpu_cases.txt port/build/recomp-O1/probe build/SLUS_202.46.elf disc` calls the
-  guest functions and compares f0 with PCSX2 values (10 cases: tan x6, pow, sin x2, cos), exit 0 when all match.
+  guest functions and compares f0 with PCSX2 values (10 cases: tan x6, pow, sin x2, cos), plus the fog start case
+  (`w`/`m` lines write and check guest words); exit 0 when all match.
 - Gated replay frame (try/scratch/p48/run.sh) changes b99a8139... -> 503b9100...: 320 of 286,720 pixels, on the
   ice mid-ground edge and Ryu's headband (vertex positions from flSin/flCos/flTan). Not compared with a PCSX2 frame.
-- Not covered: fog F (VU1 microcode, already under FE_TOWARDZERO in the runtime's VU1 core), flSqrt 0x125CC0
+- Not covered: per-vertex fog F (VU1 microcode in the runtime's VU1 core, which runs under FE_TOWARDZERO; a bit-exact
+  check needs the same vertex w in PCSX2 and the recomp), flSqrt 0x125CC0
   (still a host sqrtf thunk; VU0 vsqrt on the PS2).
 
 Session 71r adds guest FMS/TmpBuff bootstrap and flAllocMemory/flGetFrame.
