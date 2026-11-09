@@ -1,37 +1,77 @@
-# Port Renderer / Platform HAL Spike (P23)
+# Renderer HAL and desktop backend spike (P23)
 
-## Summary & Goal
-Ticket **P23** defines a narrow renderer and hardware abstraction layer (HAL) interface separating the ~35 flib draw and render entry points from backend windowing and graphics hardware. This architecture allows:
-1. Native desktop targets across macOS, Linux, and Windows.
-2. Direct sharing of Capcom flib draw logic with a PSP homebrew target (`sceGu` backend, P18/P20).
-3. First-class resolution upscaling (integer & fractional scaling factor: native 640x448/224, 1080p, 4K) without architectural rewrites.
-4. Extensible render plugin and texture enhancement pipelines (P26).
+## Decision
+**SDL3 GPU** (`port/shims/host_gpu_sdl3.c`) is the desktop backend: Metal on macOS, Vulkan on Linux, D3D12 on
+Windows (Windows UNVERIFIED, not run). SDL3 also stays for window, input and audio. bgfx and OpenGL 4.1 were
+built and measured on the same frame and are not adopted (numbers below). The OpenGL and bgfx backends stay in the
+tree only as spike code behind `make -C port halreplay`; nothing else links them.
 
-## Evaluation: SDL3 GPU vs bgfx vs OpenGL
+## Interface (port/include/port_hal.h, "GPU backend interface")
+A backend implements `PortHalGpu`: `create(PortHalTargetDesc)`, `texture_create/update/destroy` (RGBA8 in the GS
+alpha range, CLUT already expanded), `begin_frame(clear)`, `draw(PortHalBatch)`, `end_frame(readback)`.
+A batch is screen-space sprites (2 vertices) or triangles (3) in virtual 640x448 pixels plus `PortHalState`: texture,
+TFX/TCC, filter, clamp, blend as the GS equation `(A - B) * C + D` (A/B/D in Cs/Cd/0, C in As/Ad/FIX), alpha test
+(ATST/AREF/AFAIL), Z test/write, colour mask, scissor. No flib struct, GS register or backend handle crosses it.
+`render_scale` sizes the render target only, so coordinates never change with resolution.
+Shared code (`port/shims/host_hal_batch.c`): GS ALPHA/TEST/CLAMP decoders and a submitter that merges consecutive
+primitives with equal state into one `draw` (title frame: 581 primitives -> 9 draw calls).
 
-| Criteria | SDL3 GPU (`SDL_GPUDevice`) | bgfx | Modern OpenGL / GLES |
+Mapping of the flib draw entry points (FLIB.md "Draw path"): flps0F00 -> textured sprite, flps0D00 -> flat sprite,
+flps0600 / flExecuteClay -> textured triangles, flClear -> `begin_frame(clear)`, flFlip -> `end_frame`,
+flCreateTexture* / flReloadTexture / palette updates -> `texture_create/update` (front end expands CLUTs),
+flSetRenderState ALPHA/TEST/Z codes -> `PortHalState`. Image transfers into the frame (movie frames) -> a texture
+drawn as one opaque sprite. The flib front end that issues these calls from the native slice is not written yet.
+
+The older `PortHalRenderer` table (2026-11-08) stays for the software path and tests.
+
+## How it was measured
+`CVS2_GS_CAPTURE=<file> CVS2_GS_CAPTURE_FLIP=619` on the recomp probe records every GS primitive of title flip 620
+("PRESS START BUTTON" over the ranking attract) from our GS backend (`port/recomp/gs_raster.cpp`): the decoded
+textures, the target's contents before the first draw (`BASE`: the background is written by image transfer, not
+drawn) and the GS backend's own finished render (`POST`, the reference). `port/build/hal_replay` replays the file
+through a backend, reads the target back and diffs it against `POST`. 591 draws (581 to the shown 640x224 field,
+10 offscreen, skipped), 5 textures. Capture off: gated replay md5 unchanged (d46aef73...).
+Timings: Apple M-series, macOS, headless, best of 100-300 frames, **including a full readback every frame** (so they
+are upper bounds, not present-to-display latency).
+
+| | SDL3 GPU | bgfx (git 2ba9a3c) | OpenGL 4.1 |
 |---|---|---|---|
-| **macOS Native API** | Metal (direct first-class driver) | Metal / Vulkan (MoltenVK) | Deprecated (OpenGL 4.1 max, unmaintained) |
-| **Windows Native API** | Direct3D 12 & Direct3D 11 | D3D11 / D3D12 / Vulkan | OpenGL driver varies (AMD/Intel quirks) |
-| **Linux Native API** | Vulkan | Vulkan / OpenGL | GLX / EGL / Mesa |
-| **Embedded / PSP compatibility** | Needs translation / custom backend | Complex C++ runtime, heavy for PSP | Fixed-function / GLES2 mapping |
-| **Dependency Footprint** | Single cohesive C library (`libSDL3`) | Complex C++ build, submodule heavy | Varies (requires GLEW/glad, SDL/GLFW) |
-| **Shading Pipeline** | SPIR-V / MSL / DXIL cross-compiled | Custom shader compiler (`shaderc`) | GLSL text strings |
+| API used on macOS | Metal | Metal | GL 4.1 over Metal (deprecated) |
+| API on Linux | Vulkan (run: lavapipe) | Vulkan/GL (not run) | GL (not run) |
+| Binary size, stripped replay with this backend only | 88 KB (+ libSDL3 2.5 MB, needed anyway) | 1.91 MB (+ SDL3 for window/input/audio) | 88 KB (+ libSDL3) |
+| Build cost | none (Homebrew/apt SDL3) | 5 min 43 s + 15 MB static libs + its own shaderc; head-of-tree API changed (Init.resolution, readTexture gone) | none |
+| Shaders | MSL source / SPIR-V from GLSL (glslang) | own .sc language + shaderc per platform | GLSL 410 source |
+| Title frame 640x224, 9 calls | 0.40 ms | 0.73 ms | 0.45 ms |
+| Same, unmerged (582 calls) | 0.57 ms (~0.3 us/call) | 1.07 ms (~0.6 us/call) | 1.56 ms (~1.8 us/call) |
+| 3x (1920x672) | 1.25 ms | 3.66 ms | 2.14 ms |
+| 6x (3840x1344, "4K") | 3.96 ms | 12.16 ms | 4.79 ms |
+| Linux (container, arm64, lavapipe CPU Vulkan), 1x | 2.59 ms | - | - |
+| Pixels vs GS reference (RGB, 143,360) | 62,411 differ; 25 by >8 | 62,411; 25 by >8 | 62,409; 25 by >8 |
 
-### Spike Finding & Decision
-- **Chosen Desktop Backend: SDL3 GPU (`PORT_BACKEND_SDL3_GPU`)**
-  - **Evidence:** Tested live on host macOS arm64. `SDL_CreateGPUDevice` successfully initialised the native **Metal** driver (`SDL_GetGPUDeviceDriver` returned `metal` with full validation enabled).
-  - Cohesive design: Using SDL3 for windowing, event polling, audio streaming, and GPU rendering eliminates mismatched third-party windowing/graphics wrappers.
-  - Unlike raw OpenGL (which is frozen at 4.1 and deprecated on macOS), SDL3 GPU maps to Metal on macOS, Vulkan on Linux, and D3D12/D3D11 on Windows.
-- **PSP Strategy (`PORT_BACKEND_PSP_GU`):**
-  - The narrow HAL (`PortHalRenderer`) defined in `port/include/port_hal.h` does not tie the engine to SDL3 GPU data structures.
-  - On PSP, `PortHalRenderer` maps primitive draw calls (`draw_sprite_textured`, `draw_tri_textured`, `draw_triangles`) directly into PSP `sceGu` display lists (`GU_SPRITES`, `GU_TRIANGLES`) without any desktop GPU library overhead.
+Accuracy (all three identical within 2 pixels, so the differences come from the shared mapping, not the backend):
+80,949 px exact, 29,103 off by 1, 19,904 by 2, 5,800 by 3, 7,473 by 4, 107 by 5-6, 25 by 11-69. The 1-4 steps are
+blend rounding: the GS computes `((A - B) * C >> 7) + D` in integers, fixed-function GPU blending rounds in float, and
+the title stacks several alpha layers. The 25 are single pixels at triangle tips (GS edge rule vs GPU top-left
+rule). Linux/Vulkan: same 25, 64,825 differ (lavapipe rounds blends slightly differently).
 
-## Architecture & Surface Covered
-Defined in `port/include/port_hal.h` and implemented in `port/shims/host_hal.c`:
-- **Render Scale:** Configurable `render_scale` float parameter (e.g. 1.0 = native, 2.0 = 2x, 4.0 = 4K) queryable and dynamic.
-- **Lifecycle & Frame Control:** `init`, `shutdown`, `begin_frame`, `end_frame`, `clear`, `flip`, `present_frame`.
-- **Texture Management:** `texture_upload`, `texture_unload`, `texture_bind`.
-- **Render States & Blend:** `set_render_state`, `set_alpha_blend`, `set_test`.
-- **Primitives:** `draw_sprite_flat` (`flps0D00`), `draw_sprite_textured` (`flps0F00`), `draw_tri_textured` (`flps0600`), and multi-vertex clay/model batches (`draw_triangles`).
-- **Software Reference:** The default HAL renderer routes cleanly into existing `host_render.c`, `host_draw.c`, and `port_framebuffer()`, ensuring full backwards compatibility and test harness support.
+API fit for the flib entry points: all three express the batch with one pipeline per blend/mask/Z key (SDL3:
+pipeline cache of 64), scissor per draw, one sampler per filter/clamp pair. SDL3 GPU and bgfx both need the
+deferred-draw pattern (vertex upload, then one render pass); OpenGL draws immediately. bgfx's readback needs
+extra `frame()` calls and a blit texture. GS blend modes with a `1 + C` factor are not expressible in fixed
+function (approximated as 1, UNVERIFIED in game; none in this frame).
+
+PSP portability: none of the three runs on PSP. The PSP backend implements `PortHalGpu` directly on `sceGu`
+(GU_SPRITES takes the 2-vertex sprites as they are; blend via sceGuBlendFunc with FIX colours; TFX via
+sceGuTexFunc), so the choice of desktop backend does not affect it. bgfx's C++ runtime would not port there either.
+
+## Reproduce
+```
+make -C port halreplay
+CVS2_GS_CAPTURE=$PWD/title.gscap CVS2_GS_CAPTURE_FLIP=619 CVS2_PROBE_SECONDS=30 port/build/recomp-O1/probe build/SLUS_202.46.elf disc
+port/build/hal_replay title.gscap --backend sdl3 --png out.png --ref-png gs.png --diff-png diff.png --repeat 100 [--scale 6]
+CVS2_HAL_NOMERGE=1 port/build/hal_replay title.gscap --backend sdl3 --repeat 300     # per-call cost
+docker run --rm -e SDL_VIDEO_DRIVER=offscreen -v "$PWD":/src -w /src cvs2-p23-linux sh port/tools/hal_linux.sh title.gscap out.png
+```
+The Linux image (debian:trixie + libsdl3-dev, mesa-vulkan-drivers, glslang-tools) is local only; its Dockerfile
+is three apt lines (see port/tools/hal_linux.sh header). bgfx: `tools/bin/bgfx` (gitignored), GENie gmake
+`osx-arm64`, targets bx bimg bgfx shaderc.

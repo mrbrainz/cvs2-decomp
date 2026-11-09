@@ -1,0 +1,392 @@
+/* SDL3 GPU backend for the renderer HAL (P23): Metal on macOS, Vulkan on Linux, D3D12 on Windows.
+ *
+ * GS maths in the shaders (port_hal_shaders.h): MODULATE/DECAL/HIGHLIGHT(2) on 0..255 values with the GS >> 7,
+ * alpha test with AREF/AFAIL. Blending is fixed function: out = (A - B) * C + D is split into a factor on the
+ * source colour and one on the destination colour (each 0, 1, C, 1 - C or -C, a negative factor picks a
+ * subtract op). Alpha is stored in the target as a / 128 (0x80 -> 1.0), so C = As or Ad is SRC/DST_ALPHA
+ * and C = FIX is the blend constant FIX / 128. Readback converts alpha back to the GS range.
+ */
+#include "port_hal.h"
+
+#ifdef PORT_HAVE_SDL3_GPU
+#include <SDL3/SDL.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "port_hal_shaders.h"
+
+#define MAX_TEX 4096
+#define MAX_PIPE 64
+#define VBUF_BYTES (8u << 20)
+
+typedef struct GpuVtx { float x, y, z, u, v, q; uint8_t rgba[4]; } GpuVtx;
+typedef struct FragUni { int32_t has_tex, tfx, tcc, atst, aref, afail, persp, pad; float tex_w, tex_h, linear, pad2; } FragUni;
+typedef struct VertUni { float inv_w, inv_h, pad0, pad1; } VertUni;
+typedef struct PipeKey { uint8_t src, dst, op, mask, ztst, zwrite, valid, pad; } PipeKey;
+
+static SDL_GPUDevice *dev;
+static SDL_Window *win;
+static SDL_GPUTexture *rt, *depth, *dummy;
+static SDL_GPUSampler *samp[2][2][2];   /* [linear][clamp_u][clamp_v] */
+static SDL_GPUShader *vs, *fs;
+static SDL_GPUBuffer *vbuf;
+static SDL_GPUTransferBuffer *vup, *rdback;
+static SDL_GPUGraphicsPipeline *pipes[MAX_PIPE];
+static PipeKey keys[MAX_PIPE];
+static int npipes;
+static struct { SDL_GPUTexture *t; int w, h; } tex[MAX_TEX];
+static int vw, vh, tw_, th_;
+static float scale = 1.0f;
+static bool headless;
+static SDL_GPUCommandBuffer *cmd;
+static SDL_GPURenderPass *pass;
+static GpuVtx *vmap;
+static uint32_t vused;   /* vertices written this frame */
+static SDL_GPUBufferRegion pending[1];
+
+static const char *drv_name(void) { return dev ? SDL_GetGPUDeviceDriver(dev) : "none"; }
+
+static SDL_GPUShader *mk_shader(SDL_GPUShaderStage stage, int samplers, int uniforms) {
+    SDL_GPUShaderFormat fmts = SDL_GetGPUShaderFormats(dev);
+    SDL_GPUShaderCreateInfo ci = {0};
+    ci.stage = stage;
+    ci.num_samplers = (Uint32)samplers;
+    ci.num_uniform_buffers = (Uint32)uniforms;
+    if (fmts & SDL_GPU_SHADERFORMAT_MSL) {
+        ci.format = SDL_GPU_SHADERFORMAT_MSL;
+        ci.code = (const Uint8 *)port_hal_msl;
+        ci.code_size = strlen(port_hal_msl);
+        ci.entrypoint = stage == SDL_GPU_SHADERSTAGE_VERTEX ? "hal_vs" : "hal_fs";
+    } else if (fmts & SDL_GPU_SHADERFORMAT_SPIRV) {
+#ifdef PORT_HAL_HAVE_SPIRV
+        ci.format = SDL_GPU_SHADERFORMAT_SPIRV;
+        ci.code = (const Uint8 *)(stage == SDL_GPU_SHADERSTAGE_VERTEX ? port_hal_vs_spv : port_hal_fs_spv);
+        ci.code_size = stage == SDL_GPU_SHADERSTAGE_VERTEX ? sizeof port_hal_vs_spv : sizeof port_hal_fs_spv;
+        ci.entrypoint = "main";
+#else
+        fprintf(stderr, "[hal-sdl3] SPIR-V shaders not built in\n");
+        return NULL;
+#endif
+    } else {
+        fprintf(stderr, "[hal-sdl3] no supported shader format (0x%x)\n", (unsigned)fmts);
+        return NULL;
+    }
+    SDL_GPUShader *s = SDL_CreateGPUShader(dev, &ci);
+    if (!s) fprintf(stderr, "[hal-sdl3] shader: %s\n", SDL_GetError());
+    return s;
+}
+
+static bool s_create(const PortHalTargetDesc *d) {
+    vw = d->width; vh = d->height;
+    scale = d->render_scale > 0 ? d->render_scale : 1.0f;
+    tw_ = (int)lroundf(vw * scale); th_ = (int)lroundf(vh * scale);
+    headless = d->headless;
+    if (!SDL_Init(SDL_INIT_VIDEO))   /* the GPU device needs video even with no window */ { fprintf(stderr, "[hal-sdl3] SDL_Init: %s\n", SDL_GetError()); return false; }
+    dev = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV, getenv("CVS2_HAL_DEBUG") != NULL, NULL);
+    if (!dev) { fprintf(stderr, "[hal-sdl3] device: %s\n", SDL_GetError()); return false; }
+    if (!headless) {
+        win = SDL_CreateWindow(d->window_title ? d->window_title : "CVS2", tw_, th_, 0);
+        if (!win || !SDL_ClaimWindowForGPUDevice(dev, win)) { fprintf(stderr, "[hal-sdl3] window: %s\n", SDL_GetError()); return false; }
+    }
+    SDL_GPUTextureCreateInfo tci = {0};
+    tci.type = SDL_GPU_TEXTURETYPE_2D; tci.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    tci.usage = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER;
+    tci.width = (Uint32)tw_; tci.height = (Uint32)th_; tci.layer_count_or_depth = 1; tci.num_levels = 1;
+    rt = SDL_CreateGPUTexture(dev, &tci);
+    tci.format = SDL_GPU_TEXTUREFORMAT_D32_FLOAT; tci.usage = SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET;
+    depth = SDL_CreateGPUTexture(dev, &tci);
+    tci.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM; tci.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER; tci.width = tci.height = 1;
+    dummy = SDL_CreateGPUTexture(dev, &tci);
+    for (int l = 0; l < 2; l++) for (int cu = 0; cu < 2; cu++) for (int cv = 0; cv < 2; cv++) {
+        SDL_GPUSamplerCreateInfo sci = {0};
+        sci.min_filter = sci.mag_filter = l ? SDL_GPU_FILTER_LINEAR : SDL_GPU_FILTER_NEAREST;
+        sci.mipmap_mode = SDL_GPU_SAMPLERMIPMAPMODE_NEAREST;
+        sci.address_mode_u = cu ? SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE : SDL_GPU_SAMPLERADDRESSMODE_REPEAT;
+        sci.address_mode_v = cv ? SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE : SDL_GPU_SAMPLERADDRESSMODE_REPEAT;
+        sci.address_mode_w = SDL_GPU_SAMPLERADDRESSMODE_REPEAT;
+        samp[l][cu][cv] = SDL_CreateGPUSampler(dev, &sci);
+    }
+    vs = mk_shader(SDL_GPU_SHADERSTAGE_VERTEX, 0, 1);
+    fs = mk_shader(SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1);
+    if (!rt || !depth || !vs || !fs) return false;
+    SDL_GPUBufferCreateInfo bci = { SDL_GPU_BUFFERUSAGE_VERTEX, VBUF_BYTES, 0 };
+    vbuf = SDL_CreateGPUBuffer(dev, &bci);
+    SDL_GPUTransferBufferCreateInfo up = { SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, VBUF_BYTES, 0 };
+    vup = SDL_CreateGPUTransferBuffer(dev, &up);
+    SDL_GPUTransferBufferCreateInfo dn = { SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD, (Uint32)(tw_ * th_ * 4), 0 };
+    rdback = SDL_CreateGPUTransferBuffer(dev, &dn);
+    return vbuf && vup && rdback;
+}
+
+static void s_destroy(void) {
+    if (!dev) return;
+    SDL_WaitForGPUIdle(dev);
+    for (int i = 0; i < npipes; i++) SDL_ReleaseGPUGraphicsPipeline(dev, pipes[i]);
+    for (int i = 0; i < MAX_TEX; i++) if (tex[i].t) SDL_ReleaseGPUTexture(dev, tex[i].t);
+    memset(tex, 0, sizeof tex);
+    npipes = 0;
+    SDL_ReleaseGPUTexture(dev, rt); SDL_ReleaseGPUTexture(dev, depth); SDL_ReleaseGPUTexture(dev, dummy);
+    for (int l = 0; l < 8; l++) SDL_ReleaseGPUSampler(dev, (&samp[0][0][0])[l]);
+    SDL_ReleaseGPUShader(dev, vs); SDL_ReleaseGPUShader(dev, fs);
+    SDL_ReleaseGPUBuffer(dev, vbuf); SDL_ReleaseGPUTransferBuffer(dev, vup); SDL_ReleaseGPUTransferBuffer(dev, rdback);
+    if (win) { SDL_ReleaseWindowFromGPUDevice(dev, win); SDL_DestroyWindow(win); win = NULL; }
+    SDL_DestroyGPUDevice(dev); dev = NULL;
+}
+
+static void upload_tex(SDL_GPUTexture *t, int w, int h, const uint32_t *rgba) {
+    /* Texels keep the GS value (alpha 0..0x80) as unorm bytes; the shader works on value * 255. */
+    SDL_GPUTransferBufferCreateInfo ci = { SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD, (Uint32)(w * h * 4), 0 };
+    SDL_GPUTransferBuffer *tb = SDL_CreateGPUTransferBuffer(dev, &ci);
+    memcpy(SDL_MapGPUTransferBuffer(dev, tb, false), rgba, (size_t)w * h * 4);
+    SDL_UnmapGPUTransferBuffer(dev, tb);
+    SDL_GPUCommandBuffer *c = SDL_AcquireGPUCommandBuffer(dev);
+    SDL_GPUCopyPass *cp = SDL_BeginGPUCopyPass(c);
+    SDL_GPUTextureTransferInfo src = { tb, 0, (Uint32)w, (Uint32)h };
+    SDL_GPUTextureRegion dst = { t, 0, 0, 0, 0, 0, (Uint32)w, (Uint32)h, 1 };
+    SDL_UploadToGPUTexture(cp, &src, &dst, false);
+    SDL_EndGPUCopyPass(cp);
+    SDL_SubmitGPUCommandBuffer(c);
+    SDL_ReleaseGPUTransferBuffer(dev, tb);
+}
+
+static uint32_t s_tex_create(int w, int h, const uint32_t *rgba) {
+    int i = 1;
+    while (i < MAX_TEX && tex[i].t) i++;
+    if (i >= MAX_TEX) return 0;
+    SDL_GPUTextureCreateInfo tci = {0};
+    tci.type = SDL_GPU_TEXTURETYPE_2D; tci.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    tci.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER; tci.width = (Uint32)w; tci.height = (Uint32)h;
+    tci.layer_count_or_depth = 1; tci.num_levels = 1;
+    tex[i].t = SDL_CreateGPUTexture(dev, &tci);
+    tex[i].w = w; tex[i].h = h;
+    if (!tex[i].t) return 0;
+    upload_tex(tex[i].t, w, h, rgba);
+    return (uint32_t)i;
+}
+
+static void s_tex_update(uint32_t h, const uint32_t *rgba) {
+    if (h && h < MAX_TEX && tex[h].t) upload_tex(tex[h].t, tex[h].w, tex[h].h, rgba);
+}
+
+static void s_tex_destroy(uint32_t h) {
+    if (h && h < MAX_TEX && tex[h].t) { SDL_ReleaseGPUTexture(dev, tex[h].t); tex[h].t = NULL; }
+}
+
+/* coefficient on colour X (S or D): c * C + k, c in {-1,0,1}, k in {0,1} */
+static void coef(const PortHalState *st, int x, int *c, int *k) {
+    *c = (st->blend_a == x) - (st->blend_b == x);
+    *k = st->blend_d == x;
+}
+
+static SDL_GPUBlendFactor factor(int c, int k, int csel) {
+    SDL_GPUBlendFactor C = csel == 0 ? SDL_GPU_BLENDFACTOR_SRC_ALPHA : csel == 1 ? SDL_GPU_BLENDFACTOR_DST_ALPHA : SDL_GPU_BLENDFACTOR_CONSTANT_COLOR;
+    SDL_GPUBlendFactor IC = csel == 0 ? SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA : csel == 1 ? SDL_GPU_BLENDFACTOR_ONE_MINUS_DST_ALPHA : SDL_GPU_BLENDFACTOR_ONE_MINUS_CONSTANT_COLOR;
+    if (c == 0) return k ? SDL_GPU_BLENDFACTOR_ONE : SDL_GPU_BLENDFACTOR_ZERO;
+    if (c > 0) return k ? SDL_GPU_BLENDFACTOR_ONE : C;   /* 1 + C is not expressible: UNVERIFIED approximation */
+    return k ? IC : C;                                      /* -C: caller flips the op */
+}
+
+static SDL_GPUGraphicsPipeline *pipe_for(const PortHalState *st) {
+    PipeKey key = {0};
+    key.valid = 1;
+    if (st->blend) {
+        int cs, ks, cd, kd;
+        coef(st, PORT_HAL_SEL_SRC, &cs, &ks);
+        coef(st, PORT_HAL_SEL_DST, &cd, &kd);
+        key.src = (uint8_t)factor(cs, ks, st->blend_c);
+        key.dst = (uint8_t)factor(cd, kd, st->blend_c);
+        key.op = (cs < 0 && !ks) ? SDL_GPU_BLENDOP_REVERSE_SUBTRACT : (cd < 0 && !kd) ? SDL_GPU_BLENDOP_SUBTRACT : SDL_GPU_BLENDOP_ADD;
+    } else {
+        key.src = SDL_GPU_BLENDFACTOR_ONE; key.dst = SDL_GPU_BLENDFACTOR_ZERO; key.op = SDL_GPU_BLENDOP_ADD;
+    }
+    uint32_t m = st->colour_mask;
+    key.mask = (uint8_t)(((m & 0xFF) != 0xFF ? 1 : 0) | (((m >> 8) & 0xFF) != 0xFF ? 2 : 0) | (((m >> 16) & 0xFF) != 0xFF ? 4 : 0) | ((m >> 24) != 0xFF ? 8 : 0));
+    if (st->afail == 3) key.mask &= 7;   /* RGB_ONLY: alpha never written on a failing pixel; approximated for all */
+    key.ztst = st->ztst; key.zwrite = st->zwrite;
+    for (int i = 0; i < npipes; i++) if (!memcmp(&keys[i], &key, sizeof key)) return pipes[i];
+    if (npipes == MAX_PIPE) return pipes[0];
+
+    SDL_GPUVertexBufferDescription vbd = { 0, sizeof(GpuVtx), SDL_GPU_VERTEXINPUTRATE_VERTEX, 0 };
+    SDL_GPUVertexAttribute va[3] = {
+        { 0, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, 0 },
+        { 1, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3, 12 },
+        { 2, 0, SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM, 24 },
+    };
+    SDL_GPUColorTargetDescription ctd = {0};
+    ctd.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    ctd.blend_state.enable_blend = true;
+    ctd.blend_state.src_color_blendfactor = (SDL_GPUBlendFactor)key.src;
+    ctd.blend_state.dst_color_blendfactor = (SDL_GPUBlendFactor)key.dst;
+    ctd.blend_state.color_blend_op = (SDL_GPUBlendOp)key.op;
+    ctd.blend_state.src_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE;   /* GS writes As to the frame */
+    ctd.blend_state.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ZERO;
+    ctd.blend_state.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
+    ctd.blend_state.enable_color_write_mask = true;
+    ctd.blend_state.color_write_mask = key.mask;
+    SDL_GPUGraphicsPipelineCreateInfo pci = {0};
+    pci.vertex_shader = vs; pci.fragment_shader = fs;
+    pci.vertex_input_state.vertex_buffer_descriptions = &vbd; pci.vertex_input_state.num_vertex_buffers = 1;
+    pci.vertex_input_state.vertex_attributes = va; pci.vertex_input_state.num_vertex_attributes = 3;
+    pci.primitive_type = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
+    pci.rasterizer_state.fill_mode = SDL_GPU_FILLMODE_FILL;
+    pci.rasterizer_state.cull_mode = SDL_GPU_CULLMODE_NONE;
+    static const SDL_GPUCompareOp zop[4] = { SDL_GPU_COMPAREOP_NEVER, SDL_GPU_COMPAREOP_ALWAYS, SDL_GPU_COMPAREOP_GREATER_OR_EQUAL, SDL_GPU_COMPAREOP_GREATER };
+    pci.depth_stencil_state.enable_depth_test = true;
+    pci.depth_stencil_state.compare_op = zop[key.ztst & 3];
+    pci.depth_stencil_state.enable_depth_write = key.zwrite != 0;
+    pci.target_info.color_target_descriptions = &ctd; pci.target_info.num_color_targets = 1;
+    pci.target_info.depth_stencil_format = SDL_GPU_TEXTUREFORMAT_D32_FLOAT; pci.target_info.has_depth_stencil_target = true;
+    SDL_GPUGraphicsPipeline *p = SDL_CreateGPUGraphicsPipeline(dev, &pci);
+    if (!p) { fprintf(stderr, "[hal-sdl3] pipeline: %s\n", SDL_GetError()); return npipes ? pipes[0] : NULL; }
+    keys[npipes] = key; pipes[npipes++] = p;
+    return p;
+}
+
+static void s_begin(bool clear, uint32_t rgba) {
+    cmd = SDL_AcquireGPUCommandBuffer(dev);
+    vmap = (GpuVtx *)SDL_MapGPUTransferBuffer(dev, vup, true);
+    vused = 0;
+    (void)pending;
+    SDL_GPUColorTargetInfo cti = {0};
+    cti.texture = rt;
+    cti.clear_color.r = (rgba & 0xFF) / 255.0f; cti.clear_color.g = ((rgba >> 8) & 0xFF) / 255.0f;
+    cti.clear_color.b = ((rgba >> 16) & 0xFF) / 255.0f; cti.clear_color.a = fminf(1.0f, (rgba >> 24) / 128.0f);
+    cti.load_op = clear ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD;
+    cti.store_op = SDL_GPU_STOREOP_STORE;
+    SDL_GPUDepthStencilTargetInfo dti = {0};
+    dti.texture = depth; dti.clear_depth = 0.0f; dti.load_op = SDL_GPU_LOADOP_CLEAR; dti.store_op = SDL_GPU_STOREOP_DONT_CARE;
+    dti.stencil_load_op = SDL_GPU_LOADOP_DONT_CARE; dti.stencil_store_op = SDL_GPU_STOREOP_DONT_CARE;
+    /* Vertex data is recorded first, then copied before the render pass in end_frame: draws are deferred. */
+    (void)cti; (void)dti;
+}
+
+typedef struct Deferred { SDL_GPUGraphicsPipeline *p; PortHalState st; uint32_t first, count; int sprite; } Deferred;
+static Deferred *dq; static uint32_t ndq, capdq;
+static bool s_clear; static uint32_t s_clear_rgba;
+
+static void s_begin_frame(bool clear, uint32_t rgba) { s_begin(clear, rgba); s_clear = clear; s_clear_rgba = rgba; ndq = 0; }
+
+static void emit(GpuVtx *o, const PortHalVertex *v, float u, float vv, const uint8_t *col) {
+    o->x = v->x; o->y = v->y; o->z = v->z; o->u = u; o->v = vv; o->q = v->q;
+    memcpy(o->rgba, col, 4);
+}
+
+static void s_draw(const PortHalBatch *b) {
+    uint32_t need = b->prim == PORT_HAL_SPRITES ? b->count / 2 * 6 : b->count;
+    if ((vused + need) * sizeof(GpuVtx) > VBUF_BYTES) return;
+    GpuVtx *o = vmap + vused;
+    if (b->prim == PORT_HAL_SPRITES) {
+        for (uint32_t i = 0; i + 1 < b->count; i += 2) {
+            const PortHalVertex *a = &b->vertices[i], *c = &b->vertices[i + 1];
+            const uint8_t col[4] = { c->r, c->g, c->b, c->a };   /* sprite colour and Z come from the second vertex */
+            PortHalVertex p[4] = { *a, *c, *a, *c };
+            p[0].z = p[1].z = p[2].z = p[3].z = c->z;
+            p[1].x = c->x; p[1].y = a->y; p[2].x = a->x; p[2].y = c->y;
+            float u0 = a->u, v0 = a->v, u1 = c->u, v1 = c->v;
+            emit(o++, &p[0], u0, v0, col); emit(o++, &p[1], u1, v0, col); emit(o++, &p[2], u0, v1, col);
+            emit(o++, &p[1], u1, v0, col); emit(o++, &p[3], u1, v1, col); emit(o++, &p[2], u0, v1, col);
+        }
+    } else {
+        for (uint32_t i = 0; i < b->count; i++) {
+            const PortHalVertex *v = &b->vertices[i];
+            const uint8_t col[4] = { v->r, v->g, v->b, v->a };
+            emit(o++, v, v->u, v->v, col);
+        }
+    }
+    if (ndq == capdq) { capdq = capdq ? capdq * 2 : 1024; dq = realloc(dq, capdq * sizeof *dq); }
+    dq[ndq].p = pipe_for(&b->state); dq[ndq].st = b->state; dq[ndq].first = vused; dq[ndq].count = need; dq[ndq].sprite = b->prim == PORT_HAL_SPRITES;
+    ndq++;
+    vused += need;
+}
+
+static void s_end_frame(uint32_t *out, int *ow, int *oh) {
+    SDL_UnmapGPUTransferBuffer(dev, vup);
+    SDL_GPUCopyPass *cp = SDL_BeginGPUCopyPass(cmd);
+    SDL_GPUTransferBufferLocation src = { vup, 0 };
+    SDL_GPUBufferRegion dst = { vbuf, 0, vused * (Uint32)sizeof(GpuVtx) };
+    if (vused) SDL_UploadToGPUBuffer(cp, &src, &dst, true);
+    SDL_EndGPUCopyPass(cp);
+
+    SDL_GPUColorTargetInfo cti = {0};
+    cti.texture = rt;
+    cti.clear_color.r = (s_clear_rgba & 0xFF) / 255.0f; cti.clear_color.g = ((s_clear_rgba >> 8) & 0xFF) / 255.0f;
+    cti.clear_color.b = ((s_clear_rgba >> 16) & 0xFF) / 255.0f; cti.clear_color.a = fminf(1.0f, (s_clear_rgba >> 24) / 128.0f);
+    cti.load_op = s_clear ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD;
+    cti.store_op = SDL_GPU_STOREOP_STORE;
+    SDL_GPUDepthStencilTargetInfo dti = {0};
+    dti.texture = depth; dti.clear_depth = 0.0f; dti.load_op = SDL_GPU_LOADOP_CLEAR; dti.store_op = SDL_GPU_STOREOP_DONT_CARE;
+    dti.stencil_load_op = SDL_GPU_LOADOP_DONT_CARE; dti.stencil_store_op = SDL_GPU_STOREOP_DONT_CARE;
+    pass = SDL_BeginGPURenderPass(cmd, &cti, 1, &dti);
+    SDL_GPUBufferBinding vb = { vbuf, 0 };
+    SDL_BindGPUVertexBuffers(pass, 0, &vb, 1);
+    VertUni vu = { 1.0f / vw, 1.0f / vh, 0, 0 };
+    SDL_PushGPUVertexUniformData(cmd, 0, &vu, sizeof vu);
+    SDL_GPUGraphicsPipeline *bound = NULL;
+    for (uint32_t i = 0; i < ndq; i++) {
+        const Deferred *d = &dq[i];
+        const PortHalState *st = &d->st;
+        if (!d->p) continue;
+        if (d->p != bound) { SDL_BindGPUGraphicsPipeline(pass, d->p); bound = d->p; }
+        if (st->blend && st->blend_c == 2) {
+            float f = fminf(1.0f, st->blend_fix / 128.0f);
+            SDL_FColor bc = { f, f, f, f };
+            SDL_SetGPUBlendConstants(pass, bc);
+        }
+        SDL_Rect sc = { (int)floorf(st->sx0 * scale), (int)floorf(st->sy0 * scale),
+                        (int)ceilf((st->sx1 - st->sx0 + 1) * scale), (int)ceilf((st->sy1 - st->sy0 + 1) * scale) };
+        if (sc.x < 0) { sc.w += sc.x; sc.x = 0; }
+        if (sc.y < 0) { sc.h += sc.y; sc.y = 0; }
+        if (sc.x + sc.w > tw_) sc.w = tw_ - sc.x;
+        if (sc.y + sc.h > th_) sc.h = th_ - sc.y;
+        if (sc.w <= 0 || sc.h <= 0) continue;
+        SDL_SetGPUScissor(pass, &sc);
+        SDL_GPUTexture *t = (st->texture && st->texture < MAX_TEX && tex[st->texture].t) ? tex[st->texture].t : dummy;
+        SDL_GPUTextureSamplerBinding tsb = { t, samp[st->linear ? 1 : 0][st->clamp_u][st->clamp_v] };
+        SDL_BindGPUFragmentSamplers(pass, 0, &tsb, 1);
+        FragUni fu = { st->texture != 0, st->tfx, st->tcc, st->atst, st->aref, st->afail, st->perspective, d->sprite,
+                        (float)(t == dummy ? 1 : tex[st->texture].w), (float)(t == dummy ? 1 : tex[st->texture].h), st->linear ? 1.f : 0.f, 0 };
+        SDL_PushGPUFragmentUniformData(cmd, 0, &fu, sizeof fu);
+        SDL_DrawGPUPrimitives(pass, d->count, 1, d->first, 0);
+    }
+    SDL_EndGPURenderPass(pass);
+    if (out) {
+        SDL_GPUCopyPass *rp = SDL_BeginGPUCopyPass(cmd);
+        SDL_GPUTextureRegion r = { rt, 0, 0, 0, 0, 0, (Uint32)tw_, (Uint32)th_, 1 };
+        SDL_GPUTextureTransferInfo ti = { rdback, 0, (Uint32)tw_, (Uint32)th_ };
+        SDL_DownloadFromGPUTexture(rp, &r, &ti);
+        SDL_EndGPUCopyPass(rp);
+    }
+    if (win) {
+        SDL_GPUTexture *sw = NULL; Uint32 sw_w, sw_h;
+        if (SDL_WaitAndAcquireGPUSwapchainTexture(cmd, win, &sw, &sw_w, &sw_h) && sw) {
+            SDL_GPUBlitInfo bi = {0};
+            bi.source.texture = rt; bi.source.w = (Uint32)tw_; bi.source.h = (Uint32)th_;
+            bi.destination.texture = sw; bi.destination.w = sw_w; bi.destination.h = sw_h;
+            bi.filter = SDL_GPU_FILTER_NEAREST;
+            SDL_BlitGPUTexture(cmd, &bi);
+        }
+    }
+    SDL_GPUFence *fence = SDL_SubmitGPUCommandBufferAndAcquireFence(cmd);
+    SDL_WaitForGPUFences(dev, true, &fence, 1);
+    SDL_ReleaseGPUFence(dev, fence);
+    cmd = NULL;
+    if (out) {
+        const uint8_t *p = SDL_MapGPUTransferBuffer(dev, rdback, false);
+        for (int i = 0; i < tw_ * th_; i++) {
+            uint32_t a = (uint32_t)lroundf(p[i * 4 + 3] * 128.0f / 255.0f);
+            out[i] = (uint32_t)p[i * 4] | (uint32_t)p[i * 4 + 1] << 8 | (uint32_t)p[i * 4 + 2] << 16 | a << 24;
+        }
+        SDL_UnmapGPUTransferBuffer(dev, rdback);
+        if (ow) *ow = tw_;
+        if (oh) *oh = th_;
+    }
+}
+
+static const PortHalGpu sdl3_gpu = {
+    "sdl3-gpu", s_create, s_destroy, drv_name, s_tex_create, s_tex_update, s_tex_destroy, s_begin_frame, s_draw, s_end_frame,
+};
+
+const PortHalGpu *port_hal_gpu_sdl3(void) { return &sdl3_gpu; }
+#endif
