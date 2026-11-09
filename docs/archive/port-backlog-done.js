@@ -367,6 +367,22 @@
   "origin": "User 2026-11-05: cross-platform (Windows/Mac/Linux) + plugin architecture + PSP sharing"
  },
  {
+  "id": "P05",
+  "order": 6,
+  "phase": "Q3",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/READINESS.md 7.6 s79r (Tamsnd)"
+  ],
+  "title": "Sound in the recomp build",
+  "description": "Tamsnd sid 0 unbound in PS2Recomp. Implement HLE override for ps2Tamsnd* and game sound driver calls routing into host_snd. Keep the mixer core platform-neutral so desktop and PSP (P21) share it; only the output sink differs.",
+  "done_when": "Title/menu sound plays through host_snd in the recomp build.",
+  "note": "2026-11-08: HLE driver entry points implemented in host_snd.c (ps2Tamsnd*, Adx_init, adxf_open_ck, sdAllSoundOffN, sdPortSoundOffN, sdStageVoiceOffN, sdSoundModeSetN, tmsndPortStop, tmsndOutputMode), verified in test_host_snd, sndtest, setest. Ready for static recomp integration once Port / Static recomp row frees. 2026-11-09 DONE. port/recomp/sound_hle.cpp (commits b195e80f, 92010f35) replaces the 26 sd*N entry points 0x3045B0..0x304F10 and adxf_open_ck 0x305AC0 with host_snd through PS2Runtime::replaceFunction (stock PS2Recomp); guest globals read: CS_Pause_Work 0x517AD0, player_work+0x1/+0x5D1, stage_type 0x3F2564 (s8, as the asm). CVS2_SOUND=0 disables, CVS2_SOUND_LOG=1 logs sdRequestN. User confirmed sound plays in live play (title, menus, fight). Gated capture md5 b99a81399f97a0ee5bb0f2e06cd3b648 unchanged, fight 30.0 flips/s. The reported 'crash' is a freeze after a hadouken that also happens with CVS2_SOUND=0 (P52), not sound. Voice ids seen: hadouken 0x33:0x18 (silent record) + 0x33:0x28 (0.73 s line); scripted hurricane 0x19 (1.48 s), shoryuken 0x1a (empty seq 19 in Ryu's pack AFS01 #2). The user's 'hurricane played the shoryuken line' is not reproduced; whether 0x1a should be silent is UNVERIFIED (compare with PCSX2 if it recurs)."
+ },
+ {
   "id": "P31",
   "order": 7,
   "phase": "Q8",
