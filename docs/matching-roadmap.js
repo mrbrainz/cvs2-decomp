@@ -334,27 +334,6 @@
     "title": "Target grid: stop showing a stale queue owner as the current worker",
     "description": "2026-11-04: during a dashboard Terra (Codex) retry run, grid rows showed `daemon-haiku-vol2` under the function name. That is targets.owner, the last queue owner left by the earlier Haiku volume run (432 rows still carry it, 372 of them submitted); the live ladder run is recorded in runs (purpose ladder, owner manual) and in the ladder cells, never in targets.owner. Rows built in tools/dashboard-tauri/core/src/pipeline.rs (grid rows, `owner`) and tools/match_dashboard_cvs2.py (pipeline grid, `owner=r['owner']`) pass it through; docs/matching-dashboard.html prints it as a caption. Show the owner caption only while the row's status is claimed, running or integrating (a live claim); otherwise label it as history (`last queued by X`), and when a ladder run is active and the row is its current target show the run (`ladder run`) instead. Keep Rust and Python adapters identical (parity test).",
     "done_when": "A submitted or integrated row no longer shows its old queue owner as if it were working; the current ladder target shows the live run; Rust and Python rows match (cargo parity test); adapter and cargo tests cover both cases."
-   },
-   {
-    "id": "R173",
-    "order": 144,
-    "phase": "P6",
-    "size": "L",
-    "status": "Ready",
-    "depends": [
-     "R171"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "NOTES.md",
-     "tools/tucmp.py",
-     "tools/match_ladder.py",
-     "tools/match_queue_integrate.py",
-     "docs/parallel-matching.md"
-    ],
-    "title": "Targeted ladder and batch closure campaign for single-function near-miss TUs",
-    "description": "Follow-up to R171: systematically close out near-complete game TUs using the ranked survey from try/scratch/r171_tu_closure/survey_report.txt and the batch staging workflow (tools/match_queue_integrate.py stage / integrate). Focus in priority batches on the 36 TUs with exactly 1 INCLUDE_ASM remaining starting with the lowest instruction counts and near misses: pshl1e/type03_pos_set_002AD060 (fix caller prototype arity to match 2-arg callee), pls17/pls17_int4, pl19/pl19_sp81, pl28/pl28_sp52, nage_1D1150/nage_jman, pl03/pl03_nage0, pl09/pl09_sp32, efct13/type_0000_001815E0, pls2b/pls2b_mov, pshl18/pshl18_00_mov, and resolve the pshl11 linker relocation issue to close pshl11 (pshl11_02_set + pshl11_02_die0).",
-    "done_when": "Targeted single-function TUs are matched and integrated in batches with byte-identical builds; game INCLUDE_ASM drops accordingly."
    }
   ],
   "completed_ids": [
@@ -439,6 +418,7 @@
    "R170",
    "R171",
    "R172",
+   "R173",
    "R18",
    "R19",
    "R20",

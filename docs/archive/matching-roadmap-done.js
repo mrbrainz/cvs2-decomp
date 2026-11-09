@@ -3062,5 +3062,27 @@
   "description": "Recent interactive matching sessions ran a full `ninja` build (~48 s) and separate commit for every 1-4 matched functions, spending most wall-clock time in link/check gates rather than matching. Streamline the CLI and worker/interactive workflow so multiple candidates across TUs are fast-gated in parallel via `tools/tucmp.py` (~0.3 s/fn) and accumulated in `matching.db` (`status='submitted'`, `result='MATCH'`) before running a single locked `integrate-batch` (`python3 tools/matching.py integrate-batch --all-submitted` or `python3 tools/match_queue_integrate.py integrate --ladder-all`). Add a `tools/match_queue_integrate.py stage <TU/FN> --draft <PATH>` (or `matching.py submit-batch`) subcommand that runs isolated `tucmp.py` verification + whole-TU compile check on a list of `(TU/FN, draft)` pairs in parallel without invoking `ninja`, records passing 0-diff drafts as `submitted` MATCHes in `matching.db`, and reports when the staged batch reaches the integration threshold (or integrates all at once on `--flush`). Update `docs/parallel-matching.md` to document the batch-staging workflow.",
   "done_when": "Parallel `tucmp` staging subcommand added and tested in `tools/test_match_queue_integrate.py`; staging N drafts verifies them in seconds without running `ninja` until `--flush` / `integrate-batch` executes a single full-ELF build and coverage check; docs updated.",
   "note": "2026-11-08: Added parallel isolated tucmp staging subcommand (`match_queue_integrate.py stage`) with flexible draft resolution (explicit, try/am, matching.db), recording 0-diff MATCHes in matching.db as submitted queue tasks, and optional thresholded batch flush integration (`--flush --min-batch M`). Unit tests added to test_match_queue_integrate.py and parallel-matching.md documented."
+ },
+ {
+  "id": "R173",
+  "order": 144,
+  "phase": "P6",
+  "size": "L",
+  "status": "Done",
+  "note": "2026-11-09: resolved pshl11 linker relocation issue (callee prototype s32 vs s8 preserved caller argument register in yasakazuki_mov), integrated pshl11_02_set via match_queue_integrate; fixed type03_pos_set_002AD060 caller arity in src/pshl1e.c and enhanced match_queue_integrate to clear stale failure markers and manifests upon staging. 1970 -> 1969 game INCLUDE_ASM.",
+  "depends": [
+   "R171"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "NOTES.md",
+   "tools/tucmp.py",
+   "tools/match_ladder.py",
+   "tools/match_queue_integrate.py",
+   "docs/parallel-matching.md"
+  ],
+  "title": "Targeted ladder and batch closure campaign for single-function near-miss TUs",
+  "description": "Follow-up to R171: systematically close out near-complete game TUs using the ranked survey from try/scratch/r171_tu_closure/survey_report.txt and the batch staging workflow (tools/match_queue_integrate.py stage / integrate). Focus in priority batches on the 36 TUs with exactly 1 INCLUDE_ASM remaining starting with the lowest instruction counts and near misses: pshl1e/type03_pos_set_002AD060 (fix caller prototype arity to match 2-arg callee), pls17/pls17_int4, pl19/pl19_sp81, pl28/pl28_sp52, nage_1D1150/nage_jman, pl03/pl03_nage0, pl09/pl09_sp32, efct13/type_0000_001815E0, pls2b/pls2b_mov, pshl18/pshl18_00_mov, and resolve the pshl11 linker relocation issue to close pshl11 (pshl11_02_set + pshl11_02_die0).",
+  "done_when": "Targeted single-function TUs are matched and integrated in batches with byte-identical builds; game INCLUDE_ASM drops accordingly."
  }
 ];
