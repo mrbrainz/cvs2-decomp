@@ -379,23 +379,6 @@
     "description": "About 17% of active time in IopKernel::beginNextReady and nextWakeCycle, which scan thread/timer lists every slice. Candidates (UNVERIFIED): keep a sorted ready queue or next-wake cache, longer IOP slices when only sleeping threads remain.",
     "done_when": "IOP share in `sample` drops with unchanged IOP/RPC behaviour (same boot and menu reach as before).",
     "note": "2026-11-08 EVIDENCE: after the GS work (P48 + banded raster) the fight is EE-bound, and the game's vsync wait in flFlip spends 712 of 779 samples in EeScheduler::checkpointDue stepping the IOP (IopKernel::beginNextReady, nextWakeCycle): making IOP scheduling cheaper, or skipping idle waits to the next event, now raises fight flips/s directly (try/scratch/p49/fight2.sample.txt). 2026-11-08 DEPRIORITISED (user): optimises emulated layers the native port replaces (P23); current ~27 flips/s is enough to test with."
-   },
-   {
-    "id": "P52",
-    "order": 42,
-    "phase": "Q3",
-    "size": "M",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Static recomp",
-    "read": [
-     "P05 note",
-     "try/scratch/p05/moves.sh (local; MOVES= pad script)"
-    ],
-    "title": "Recomp freezes after a hadouken (fireball): flips stop, game thread stuck",
-    "description": "Throwing a hadouken in the recomp fight (Ryu vs Kyo, ice stage) stops flFlip: flips stay at the hadouken frame while the VBlank/SIF pad DMA keeps running. Reproduced by script (CVS2_PROBE_PAD fight replay + down, down-forward, forward + Square at flip 2600: freeze at flip 2618) with sound on and with CVS2_SOUND=0, so it is not the P05 sound HLE; user hit it live as well (flip 3501, 2977). Likely the projectile (shell/effect PLW) spawn path: find where the game thread spins (lldb/sample the probe, or log guest PCs) and fix it in our code (never edit PS2Recomp).",
-    "done_when": "The scripted hadouken run keeps flipping past the projectile, and the gated capture md5 is unchanged.",
-    "origin": "User live test of P05, 2026-11-09"
    }
   ],
   "completed_ids": [
@@ -431,7 +414,8 @@
    "P46",
    "P47",
    "P48",
-   "P51"
+   "P51",
+   "P52"
   ]
  },
  "archive": "archive/port-backlog-done.js"
