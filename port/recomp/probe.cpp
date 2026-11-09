@@ -54,18 +54,32 @@ uint64_t png_target_flip = 0;
 bool png_saved = false;
 
 // CVS2_PROBE_PAD=live: host keyboard/gamepad through shims/host_pad.c (SDL game controller API, one mapping
-// on every OS; keyboard on pad 0) instead of a script. Window close or Escape stops the run. Pad 0 only: the
-// override hook is single-port (pad 1 UNVERIFIED).
+// on every OS; keyboard on pad 0) instead of a script. Window close or Escape stops the run. P38: per port.
+// setPadOverrideState answers every port with one state (Pad.cpp readPadPortData), so live mode wraps the
+// guest scePadRead 0x10DE30 (replaceFunction) and loads that call's port (a0) state into the override just
+// before the library body runs. Port 0 = host pad 0, port 1 = host pad 1 (released when absent).
 bool pad_live = false;
 bool user_quit = false;  // live mode: Escape or window close
 EeScheduler *live_ee = nullptr;
+struct LivePad { uint16_t buttons = 0xFFFFu; unsigned char ax[4] = {0x80, 0x80, 0x80, 0x80}; };  // active-low; rx ry lx ly
+LivePad live_pads[2];
+PS2Runtime::RecompiledFunction guest_scePadRead = nullptr;
+
+void live_scePadRead(uint8_t *ram, R5900Context *ctx, PS2Runtime *rt) {
+    const unsigned port = cvs2::recomp::word(*ctx, 4);
+    const LivePad &p = port < 2 ? live_pads[port] : LivePad{};
+    ps2_stubs::setPadOverrideState(p.buttons, p.ax[2], p.ax[3], p.ax[0], p.ax[1]);
+    guest_scePadRead(ram, ctx, rt);
+}
 
 void pad_on_flip(uint64_t n) {
     if (pad_live) {
-        unsigned char ax[4];  // rx, ry, lx, ly
         port_pad_poll();
-        port_pad_analog(0, ax);
-        ps2_stubs::setPadOverrideState(static_cast<uint16_t>(~port_pad_buttons(0) & 0xFFFFu), ax[2], ax[3], ax[0], ax[1]);
+        for (int i = 0; i < 2; ++i) {
+            live_pads[i].buttons = static_cast<uint16_t>(~port_pad_buttons(i) & 0xFFFFu);
+            port_pad_analog(i, live_pads[i].ax);
+        }
+        ps2_stubs::setPadOverrideState(live_pads[0].buttons, live_pads[0].ax[2], live_pads[0].ax[3], live_pads[0].ax[0], live_pads[0].ax[1]);
         if (live_ee && port_pad_quit_requested()) { user_quit = true; live_ee->requestStop(); }
         return;
     }
@@ -383,6 +397,10 @@ int main(int argc, char **argv) {
         if (const char *env = std::getenv("CVS2_PROBE_SECONDS")) seconds = std::max(1, std::atoi(env));
         if (pad_env) {
             if (!pad_live) parse_pad_script(pad_env);
+            else if (rt.hasFunction(0x0010DE30)) {  // scePadRead (config/symbol_addrs.txt)
+                guest_scePadRead = rt.lookupFunction(0x0010DE30);
+                if (!rt.replaceFunction(0x0010DE30, live_scePadRead)) throw std::runtime_error("scePadRead wrap rejected");
+            } else std::fprintf(stderr, "[probe] scePadRead 0x10DE30 not bound: live pad 1 mirrors pad 0\n");
             cvs2::recomp::on_flip = pad_on_flip;
         }
         if (const char *env = std::getenv("CVS2_PROBE_PNG")) {
