@@ -102,5 +102,5 @@ adxf_open_ck 0x305AC0, asm TU sceusbkbsetreadmode) with port/shims/host_snd.c: T
 are decoded from the disc AFS files and mixed to SDL audio. Guest globals the original bodies read (s8): CS_Pause_Work
 0x517AD0, player_work+0x1/+0x5D1, stage_type 0x3F2564. The probe sets PORT_DISC_DIR=<cd root>/PS2 and
 PORT_ELF=<cd root>/SLUS_202.46 when unset. CVS2_SOUND=0 keeps the guest bodies (no sound); PORT_HEADLESS=1 opens no
-audio device. stderr logs `[snd]` lines for init, voice loads and BGM starts. The guest still runs its own
+audio device. stderr logs `[snd]` lines for init, voice loads and BGM starts; CVS2_SOUND_LOG=1 also logs every sdRequestN (code, id, flip). The guest still runs its own
 ps2Tamsnd*/ps2Criadx* init against the unbound IOP RPC (harmless).
