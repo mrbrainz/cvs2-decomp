@@ -361,24 +361,6 @@
     "description": "About 17% of active time in IopKernel::beginNextReady and nextWakeCycle, which scan thread/timer lists every slice. Candidates (UNVERIFIED): keep a sorted ready queue or next-wake cache, longer IOP slices when only sleeping threads remain.",
     "done_when": "IOP share in `sample` drops with unchanged IOP/RPC behaviour (same boot and menu reach as before).",
     "note": "2026-11-08 EVIDENCE: after the GS work (P48 + banded raster) the fight is EE-bound, and the game's vsync wait in flFlip spends 712 of 779 samples in EeScheduler::checkpointDue stepping the IOP (IopKernel::beginNextReady, nextWakeCycle): making IOP scheduling cheaper, or skipping idle waits to the next event, now raises fight flips/s directly (try/scratch/p49/fight2.sample.txt). 2026-11-08 DEPRIORITISED (user): optimises emulated layers the native port replaces (P23); current ~27 flips/s is enough to test with."
-   },
-   {
-    "id": "P54",
-    "order": 44,
-    "phase": "Q3",
-    "size": "M",
-    "status": "In progress",
-    "depends": [],
-    "row": "Port / Static recomp",
-    "read": [
-     "docs/port-backlog.js P52 note",
-     "port/recomp/probe.cpp"
-    ],
-    "title": "Fighter sprites partly or fully missing in live fights (seen on Nairobi and rooftop stages)",
-    "description": "User live runs 2026-11-09: on Nairobi (C groove, Ryu vs Kyo) Ryu disappears and reappears as he moves across the stage. Not tied to Hadouken. User report: after Hurricane Kick, Hadouken, Shoryuken, then moving while attacking (forward+punch, jump+punch), Ryu vanishes on the Shoryuken and the glitching starts; repro is not consistent live. UNVERIFIED hypotheses: GS depth test in port/recomp/gs_raster.cpp:414-446 ignores TEST.ZTE (bit 16) and does not clamp z to the Z buffer format; or scissor/clip against the 3D stage.",
-    "done_when": "After Hadouken the player stays visible in a live run and a scripted repro; cause recorded with addresses.",
-    "note": "2026-11-09 ON HOLD (user). Scripted repros (try/scratch/p54/run.sh, NAIROBI=1 adds three stage-select Ups and shifts later inputs +36 flips; CVS2_PROBE_PNG_FLIP=list from 851fc27a) did not reproduce: ice Hadouken r1, Nairobi Hadouken n2, Nairobi walk right w1 and left w3, weave-off field pairs w2 (Ryu drawn in all frames 2800/2801/2920/2921). Shoryuken sequence s1 (srk_seq.txt) started but not reviewed. Next: a recorded live input session (live recording + per-port script) to get a deterministic repro. User screenshot 2026-11-09 11:53 (live, Nairobi, after the P53 fix): Ryu vs Kyo (Kyo in the olive alternate colour, fully drawn at the right edge); Ryu is not drawn at all except a thin striped fragment at the bottom centre between the two groove labels, so the whole sprite is missing, not clipped by stage geometry. User 2026-11-09 12:19 (Single Match, Ryu vs Ken, rooftop/helicopter stage, after P55): only Ryu legs drawn at the bottom-left edge, upper body missing; user says sprites glitched a lot through two rounds, so not Nairobi-only. Note: the gated replay inputs go to Training mode; Single Match is needed for rounds/KOs. 2026-11-09 REPRODUCED deterministically: live recording (CVS2_PROBE_PAD_RECORD, code in 57760752) try/scratch/p54/rec1 (pad.txt + memory-card snapshot), replay with try/scratch/p54/replay.sh; frames byte-identical across replays. London stage, Ryu (C) vs Rock (A): Ryu drawn at 2364, half-transparent/striped at 2380, gone at 2388..2460, only fragments (Shoryuken fist, foot) at 2580 while still fighting; Rock unaffected. Inputs 2369..2390 are Shoryuken motions (user: Shoryuken is the trigger). PLW 0x481780 diff 2372->2388: PLW[6] 05->07, [7] 01->02 plus move/anim fields, nothing obviously disabling draw; next: trace Ryu sprite draw / GS state between d_2372.ram and d_2388.ram (rp2). 2026-11-09 FIXED (54475b28), awaiting user live check. Cause: the P02 no-op stub thunk_flMeltTransUpdate (0x1452E0) skipped flUpdateSSSystem 0x121920, which ages the flTransSS sprite cache (FLIB.md Sprite sets); entries were never freed, so once a fighter had shown enough distinct sprite parts check_cache returned full (0x80000000) and the fighter drew as nothing or fragments. pl_mt (0x4706B0) is the per-player flMeltTrans sprite work. Fix: stub removed, 0x1452E0/0x121920 added to tools/recomp_closure.py. Replay of rec1 now shows Ryu at 2388/2460/2580/2620; game state unchanged; gated replay md5 b99a81399f97a0ee5bb0f2e06cd3b648, fight 30.0 flips/s; test_recomp_closure OK.",
-    "origin": "user live run 2026-11-09"
    }
   ],
   "completed_ids": [
@@ -418,6 +400,7 @@
    "P51",
    "P52",
    "P53",
+   "P54",
    "P55"
   ]
  },
