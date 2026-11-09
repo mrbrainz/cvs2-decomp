@@ -16,6 +16,29 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
+# P07: PS2Recomp stubs functions by exact name (ps2_runtime_calls::isStubName) to host handlers, whatever the config
+# says. For these float libm internals the host math is not the PS2's (host rem_pio2f gave tan(0x3F7ADA3A) =
+# 0x3FBECC5A, PCSX2 0x3FBECC5B; port/recomp/fpu_cases.txt), so the analyzer reads an ELF copy whose .strtab spells
+# them differently (same length) and they are recompiled as guest code. PS2Recomp itself is not edited.
+GUEST_RENAMES = {b'__ieee754_rem_pio2f': b'EEieee754_rem_pio2f', b'__kernel_sinf': b'EEkernel_sinf',
+                 b'__kernel_cosf': b'EEkernel_cosf'}
+
+
+def renamed_elf(src, dst):
+    """Copy src to dst with GUEST_RENAMES applied to whole NUL-terminated names in the ELF string tables."""
+    data = bytearray(src.read_bytes())
+    for old, new in GUEST_RENAMES.items():
+        assert len(old) == len(new)
+        hits = 0
+        start = 0
+        while (i := data.find(b'\0' + old + b'\0', start)) >= 0:
+            data[i + 1:i + 1 + len(old)] = new
+            hits += 1
+            start = i + 1
+        if hits == 0:
+            sys.exit('renamed_elf: %s not found in %s' % (old.decode(), src))
+    dst.write_bytes(bytes(data))
+
 
 def run(cmd, log):
     with open(log, 'w') as f:
@@ -46,7 +69,9 @@ def main():
         shutil.rmtree(d)
     d.mkdir(parents=True)
     rel = lambda p: p.relative_to(ROOT)  # the analyzer writes repo-relative paths into the toml
-    run([analyzer, a.elf, rel(d / 'cfg.toml')], d / 'analyzer.log')
+    elf = d / 'guest.elf'
+    renamed_elf(ROOT / a.elf, elf)
+    run([analyzer, rel(elf), rel(d / 'cfg.toml')], d / 'analyzer.log')
     run([recomp, rel(d / 'cfg.toml')], d / 'pass1.log')
     run([sys.executable, 'tools/recomp_cfg.py', rel(d / 'cfg.toml'), rel(d / 'cfg2.toml'),
          '--funcs', rel(d / 'output'), '--output', rel(out2)], d / 'cfg.log')

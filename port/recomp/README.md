@@ -55,10 +55,26 @@ All generated C++/objects/registration are ignored in port/build/recomp; never a
 them to Git. `GENERATED` is existing local PS2Recomp output (run the config commands
 above first). `make -C port test` maintains the existing shim regression coverage.
 
-## FPU gap (proposed patch, not applied)
-Host FPU rounds to nearest; EE cvt.w.s truncates. The generated code uses nearbyintf (e.g. 0x2F4BF0). Proposal: emit
-`(int32_t)truncf(x)` with EE saturation (NaN/+big -> 0x7FFFFFFF, -big -> 0x80000000) for cvt.w.s in the recompiler's
-FPU emitter, or set the host round mode to toward-zero (fesetround(FE_TOWARDZERO)) around guest code. Apply only if needed.
+## FPU (P07)
+EE FPU behaviour lives in our code; PS2Recomp is not edited.
+- Round mode: probe.cpp sets FE_TOWARDZERO on the guest thread before EeScheduler::run (the EE chops). Under
+  round-to-nearest 6 of the 10 cases below come out 1 ulp off.
+- port/recomp/ee_fpu.h, force-included into every generated body by tools/recomp_build.py (with -frounding-math,
+  -ffp-contract=off): cvt.w.s truncates and saturates (host-independent, P27); div.s rounds to nearest and add/sub
+  mask the smaller operand to one guard bit, both following PCSX2's defaults. These two are UNVERIFIED: no case
+  below tells them apart from plain chop.
+- flTan 0x125CF0, flArcTan 0x125C20 and flPow 0x125C90 run the game's newlib tanf/atanf/powf (they were host libm
+  thunks in init_thunks.cpp). __ieee754_rem_pio2f 0x1116A0, __kernel_sinf 0x1135F0 and __kernel_cosf 0x112B48 were
+  stubbed to host math by name (ps2_runtime_calls::isStubName): tools/recomp_regen.py gives the analyzer an ELF
+  copy with those symbols renamed (GUEST_RENAMES) and recomp_cfg.py drops their stub entries, so they recompile.
+  Concrete case: tan(0x3F7ADA3A) host rem_pio2f path = 0x3FBECC5A, PCSX2 = 0x3FBECC5B; sin(same) host 0x3F54978C,
+  PCSX2 0x3F54978D.
+- Test: `CVS2_FPU_TEST=port/recomp/fpu_cases.txt port/build/recomp-O1/probe build/SLUS_202.46.elf disc` calls the
+  guest functions and compares f0 with PCSX2 values (10 cases: tan x6, pow, sin x2, cos), exit 0 when all match.
+- Gated replay frame (try/scratch/p48/run.sh) changes b99a8139... -> 503b9100...: 320 of 286,720 pixels, on the
+  ice mid-ground edge and Ryu's headband (vertex positions from flSin/flCos/flTan). Not compared with a PCSX2 frame.
+- Not covered: fog F (VU1 microcode, already under FE_TOWARDZERO in the runtime's VU1 core), flSqrt 0x125CC0
+  (still a host sqrtf thunk; VU0 vsqrt on the PS2).
 
 Session 71r adds guest FMS/TmpBuff bootstrap and flAllocMemory/flGetFrame.
 flInitialize is still partial: it throws at the IOP initialization continuation

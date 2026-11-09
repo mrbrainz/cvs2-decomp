@@ -9,9 +9,6 @@
 #include <cstdlib>
 
 extern "C" {
-float flTan(float);
-float flArcTan(float);
-float flPow(float, float);
 float flSqrt(float);
 void flPS2SetDispalyXY(int, int);
 }
@@ -35,15 +32,6 @@ void compact(uint8_t *, R5900Context *c, PS2Runtime *) {
 void display(uint8_t *, R5900Context *c, PS2Runtime *) {
     flPS2SetDispalyXY(static_cast<int32_t>(word(*c, 4)), static_cast<int32_t>(word(*c, 5)));
     c->pc = word(*c, 31);
-}
-void tangent(uint8_t *, R5900Context *c, PS2Runtime *) {
-    c->f[0] = flTan(c->f[12]); c->pc = word(*c, 31);
-}
-void arctangent(uint8_t *, R5900Context *c, PS2Runtime *) {
-    c->f[0] = flArcTan(c->f[12]); c->pc = word(*c, 31);
-}
-void power(uint8_t *, R5900Context *c, PS2Runtime *) {
-    c->f[0] = flPow(c->f[12], c->f[13]); c->pc = word(*c, 31);
 }
 void square_root(uint8_t *, R5900Context *c, PS2Runtime *) {
     c->f[0] = flSqrt(c->f[12]); c->pc = word(*c, 31);
@@ -197,10 +185,9 @@ const Binding bindings[] = {
     {0x00124300, copy},
     {0x00124340, thunk_flAllocMemory},
     {0x00124360, thunk_flGetFrame},
-    {0x00125C20, arctangent},
-    {0x00125C90, power},
+    // P07: flArcTan 0x125C20, flPow 0x125C90 and flTan 0x125CF0 run as guest code (j atanf/powf/tanf, newlib
+    // single precision) so results are the PS2's bit for bit and do not depend on the host libm.
     {0x00125CC0, square_root},
-    {0x00125CF0, tangent},
     {0x00128080, display},
     {0x00134D00, thunk_flInitialize},
     {0x00135708, flinit_tail_resume},             // flInitialize tail JAL return addresses
@@ -244,4 +231,35 @@ void install(PS2Runtime &runtime) {
 void (*on_flip)(uint64_t) = nullptr;
 void (*on_flip_post)(uint64_t, PS2Runtime *) = nullptr;
 uint64_t flip_count() { return flips.load(std::memory_order_relaxed); }
+}
+
+namespace cvs2::recomp {
+// P07 self-test (CVS2_FPU_TEST=file): each line "ADDR F12 F13 [EXPECT [A0]]" (hex) calls the guest function at ADDR
+// with f12/f13 and prints f0; EXPECT (from PCSX2) is compared bit for bit. Exit 0 only if all expected match.
+int fpu_test(PS2Runtime &rt, uint8_t *ram, const char *path) {
+    FILE *in = std::fopen(path, "r");
+    if (!in) { std::perror(path); return 2; }
+    char line[256]; int bad = 0, n = 0;
+    while (std::fgets(line, sizeof line, in)) {
+        unsigned addr, a, b, want, a0 = 0; int k = std::sscanf(line, "%x %x %x %x %x", &addr, &a, &b, &want, &a0);
+        if (k < 3) continue;
+        if (!rt.hasFunction(addr)) { std::printf("%08x missing\n", addr); ++bad; continue; }
+        R5900Context c{};
+        uint32_t sp = 0x1fff000, gp = 0x3f7c70;
+        std::memcpy(&c.r[29], &sp, 4); std::memcpy(&c.r[28], &gp, 4);
+        std::memcpy(&c.f[12], &a, 4); std::memcpy(&c.f[13], &b, 4);
+        uint64_t sa0 = int64_t(int32_t(a0)); std::memcpy(&c.r[4], &sa0, 8);
+        c.pc = addr;
+        rt.lookupFunction(addr)(ram, &c, &rt);
+        unsigned got; std::memcpy(&got, &c.f[0], 4); ++n;
+        bool ok = k < 4 || got == want; bad += !ok;
+        std::printf("%08x %08x %08x -> %08x%s\n", addr, a, b, got, k < 4 ? "" : ok ? " ok" : " MISMATCH");
+        if (k == 5 && a0 >= 0x1000 && a0 < 0x2000000) {  // A0 as an out pointer: show its first two words
+            uint32_t w[2]; std::memcpy(w, ram + a0, 8); std::printf("  [a0] %08x %08x v0 %08x\n", w[0], w[1], word(c, 2));
+        }
+    }
+    std::fclose(in);
+    std::printf("fpu_test: %d cases, %d bad\n", n, bad);
+    return bad ? 1 : 0;
+}
 }

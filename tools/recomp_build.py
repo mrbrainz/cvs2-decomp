@@ -97,10 +97,12 @@ def main():
         obj = output/(source.stem+'.o')
         # P51: the GS raster backend is host code on the hot path; always optimise it (output does not depend on -O).
         source_flags = flags + ['-O2'] if source.name == 'gs_raster.cpp' else flags
+        if args.generated and source.parent == generated:  # P07: EE FPU rounding (port/recomp/ee_fpu.h)
+            source_flags = source_flags + ['-include', str(root/'port/recomp/ee_fpu.h'), '-frounding-math', '-ffp-contract=off']
         cmd = ['c++', *source_flags, '-c', str(source), '-o', str(obj)]
         stamp = obj.with_suffix('.flags')
         signature = repr(source_flags)
-        dependencies = [source, root/'port/recomp/override_abi.h', root/'port/recomp/guest_bootstrap.h']
+        dependencies = [source, root/'port/recomp/override_abi.h', root/'port/recomp/guest_bootstrap.h', root/'port/recomp/ee_fpu.h']
         if (obj.exists() and stamp.exists() and stamp.read_text() == signature
                 and obj.stat().st_mtime >= max(headers, *(p.stat().st_mtime for p in dependencies))):
             return str(obj)

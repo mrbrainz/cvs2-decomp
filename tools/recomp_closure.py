@@ -8825,6 +8825,7 @@ GUEST_FLIB = {0x124020, 0x123750, 0x134460, 0x1243B0, 0x135C00, 0x1269A0,
               # s76r: flmatrMakeProjection (JAL flSetRenderState) and leaf matrix/trig
               # callees over the guest matrix tables at 0x4553F0..0x455D30.
               0x1246E0, 0x124760, 0x124840, 0x124660, 0x125C30, 0x125CB0, 0x125830,
+              0x125C20, 0x125C90, 0x125CF0,  # P07: flArcTan/flPow/flTan -> guest newlib atanf/powf/tanf
               0x1249E0, 0x124D50,  # flmatMakeViewport / flmatMakeClipViewport (flmatrMakeViewport)
               0x12A2B0,  # flCompactClay: `return 1` (JAL AR_free_model_all 0x143F50)
               # s79r: flCreateTextureFromTIM2_2 (JAL CS_InitLoad 0x13C42C, a1=4) and its fl
