@@ -1505,7 +1505,25 @@ void pl2f_sp40(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0xC);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp41);
+extern struct { s32 a[3]; s32 b[3]; } pl2f_sp41_tbl__968;
+void pl2f_sp41(PLW *wk);
+void pl2f_sp41(PLW *wk) {
+    if (wk->unk_3D7[6] == 0) {
+        sp4_shot_ck(wk);
+    }
+    if (wk->frm_03 == 1) {
+        wk->step += 1;
+        wk->frm_03 = 0;
+        wk->unk_157 = 1;
+        wk->vel_x = 0;
+        wk->acc_x = 0;
+        wk->vel_y = pl2f_sp41_tbl__968.a[wk->unk_142];
+        wk->acc_y = pl2f_sp41_tbl__968.b[wk->unk_142];
+        CpSnd_pl_vo_Req(wk, 8);
+        CpSnd_cm_vo_Req(wk, 0x3C);
+    }
+    pl_char_move(wk);
+}
 
 void pl2f_sp45_land();
 void pl2f_sp45_land();

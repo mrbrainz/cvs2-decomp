@@ -435,7 +435,35 @@ void pl06_sp01(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp02);
+void pl06_sp02(PLW *wk);
+void pl06_sp02(PLW *wk) {
+    s16 temp_a0;
+    s16 var_v1;
+    u8 temp_a0_2;
+
+    pl_rate_add_x();
+    if (((u8) wk->unk_1DE[2] - wk->dir) == 1) {
+        wk->step = 5;
+        wk->vel_x = 0;
+        return;
+    }
+    if (wk->unk_153 != 0) {
+        wk->step = 4;
+        return;
+    }
+    temp_a0 = wk->timer;
+    wk->timer = temp_a0 - 1;
+    if (temp_a0 != 0) {
+        wk->step += 1;
+        wk->unk_153 = 0;
+        temp_a0_2 = wk->unk_142;
+        switch (temp_a0_2) {
+        case 0: wk->timer = 9; break;
+        case 1: wk->timer = 12; break;
+        case 2: wk->timer = 40; break;
+        }
+    }
+}
 
 void pl06_sp03();
 void pl06_sp03(PLW *wk) {
@@ -692,7 +720,24 @@ void pl06_sp42(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl06", pl06_sp43);
+M2C_UNK pshl06_set(PLW *);
+void pl06_sp43(PLW *wk);
+void pl06_sp43(PLW *wk) {
+    u8 temp_a0;
+    u8 var_v1;
+
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->step += 1;
+        pshl06_set(wk);
+        temp_a0 = wk->unk_142;
+        switch (temp_a0) {
+        case 0: wk->unk_3C0[0] = 20; break;
+        case 1: wk->unk_3C0[0] = 40; break;
+        case 2: wk->unk_3C0[0] = 40; break;
+        }
+    }
+}
 
 void pl06_sp44();
 void pl06_sp44(PLW *wk) {
@@ -746,7 +791,6 @@ void pl06_sp45(PLW *wk) {
     }
 }
 
-M2C_UNK pshl06_set(PLW *);
 void pl06_sp46();
 void pl06_sp46(PLW *wk) {
     pl_char_move(wk);

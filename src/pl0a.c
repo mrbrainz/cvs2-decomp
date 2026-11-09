@@ -1354,7 +1354,22 @@ void pl0a_sp08(PLW *wk) {
     pl0a_sp08_tbl__849[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl0a", pl0a_sp080);
+void pl0a_sp080(PLW *wk);
+void pl0a_sp080(PLW *wk) {
+    s16 var_v1;
+
+    wk->step += 1;
+    super_add(wk, 4);
+    pl_char_set(wk, 2, 0x15);
+    wk->unk_3CA[1] = 0;
+    wk->unk_3CA[3] = 0;
+    if (wk->unk_549 != 0) {
+        switch ((u16)wk->unk_49A & 0xF) {
+        case 1: wk->timer = 0x20; break;
+        default: wk->timer = 0xFF; break;
+        }
+    }
+}
 
 void pl0a_sp081(PLW *wk);
 void pl0a_sp081(PLW *wk) {
