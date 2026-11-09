@@ -15,6 +15,11 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-09 (Match: batch closure +2 matches, pls2b & pshl18 TUs closed; Antigravity): closed out two more complete game TUs:
+  1. `pls2b/pls2b_mov`: matched `*(V4f *)((u8 *)wk + 0x60)` and `*(V3f *)((u8 *)wk + 0x48)` vector copies to emit exact quad `lwc1`/`swc1` and triple `lwc1`/`swc1` floating-point moves instead of `ld`/`sd` integer instructions. Integrated in commit `afac210a`. Closed entire TU `src/pls2b.c` (0 remaining INCLUDE_ASM).
+  2. `pshl18/pshl18_00_mov`: matched by fixing control flow inversion on `screen_lr_ck`, casting `(u16)temp_s0->unk_200 != 1` to generate unsigned halfword load `lhu`, and using `(M2C_FIELD(wk, u8 *, 0x8F) -= 1)` to generate `lbu`/`addiu`/`sb`/`andi` decrement and branch sequence. Integrated in commit `0ee793a2`. Closed entire TU `src/pshl18.c` (0 remaining INCLUDE_ASM).
+  Full byte-identical build verified via `ninja` and `python3 tools/coverage.py --check`. Game INCLUDE_ASM dropped 1,956 -> 1,954 (82.65% matched, 9,310 of 11,264 functions). Released: Match / Matching / automatch, Docs.
+
 - 2026-11-09 (Match: batch closure +3 matches, pl28 & pl2b TUs closed; Antigravity): closed out two complete game TUs:
   1. `pl28/pl28_sp52`: matched exact switch statement codegen assigning `wk->frm_time` inside cases 0, 1, 2 directly, resolving branch jump-over patterns. Integrated in commit `688399f4`. Closed entire TU `src/pl28.c` (0 remaining INCLUDE_ASM).
   2. `pl2b/pl2b_sp00`: matched 3-way switch statement on `wk->unk_142` for cases 0, 1, 2 assigning `wk->vel_x = 0x4000 / 0x8000 / 0x10000`.

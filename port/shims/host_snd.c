@@ -274,7 +274,7 @@ int port_elf_read(uint32_t va, void *out, long n) {
 /* ---- Tamsoft SE: tmsnd* (asm, tmsndoutputmode TU) + the TSNDDRV.IRX side (docs/assets.md "Sound pack",
    port/FLIB.md "Audio" for the IRX offsets). The IRX turns each seq into MIDI messages for Sony modmidi/modhsyn.
    tmsndRequest(slot, id, pan, prio): record id of part [3]; byte 0 == 1 plays, byte 3 != 0 chains to id+1.
-   Record byte 9 = seq index (part [2]); byte 4 bit 7 = absolute pan (& 0x7F), else SND_PanTbl[pan];
+   Request id = seq index (part [2], P53; byte 9 is not it); byte 4 bit 7 = absolute pan (& 0x7F), else SND_PanTbl[pan];
    group = rec[0xE] + prio*20 (& 0x7F), exclusive (stops same-group tracks of the slot) unless rec[0xE] == 0xFF.
    Track start (IRX 0x4314): 16 tracks per slot; a free one, else steal the oldest track whose priority
    (Tseq entry high byte) is below the new one's (both 0 also steals), else drop. Track vol 0x7F, pan = request pan.
@@ -447,7 +447,10 @@ int tmsndRequest(int slot, int id, int pan, int prio) {
     tb = pk + le32(pk + 16); ts = (long)le32(pk + 20);
     for (; id < 0x80 && id < n; id++) {
         const uint8_t *r = rec + 16 * id;
-        int seq = r[9];
+        /* P53: the IRX plays Tseq[id], not Tseq[rec[9]] (rec[9] meaning UNVERIFIED). Evidence: PCSX2 2026-11-09,
+           Ryu Hurricane Kick sends sdRequestN(0x33, 0x19) like the port; Tseq 0x19/0x1A/0x18 are Tatsumaki /
+           Shoryuken / Hadouken by ear; every pack has as many Tseq entries as records. IRX code path not traced. */
+        int seq = id;
         if (r[0] == 1 && 16 + 4 * seq + 4 <= ts && seq < (tb[14] | tb[15] << 8) && (le32(tb + 16 + 4 * seq) & 0xFFFFFF)) {
             int t = track_alloc(slot, (int)(le32(tb + 16 + 4 * seq) >> 24), id, rec_group(r, prio), r[0xE] != 0xFF);
             if (t >= 0) { trk[slot][t].pan = rec_pan(r, pan); se_seq(slot, t, seq); }
