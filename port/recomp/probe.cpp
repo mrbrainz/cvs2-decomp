@@ -51,6 +51,7 @@ struct PadPress { uint64_t flip, frames; uint16_t buttons; };
 std::vector<PadPress> pad_script;
 std::string png_out_path = "title_recomp.png";
 uint64_t png_target_flip = 0;
+std::vector<uint64_t> png_flip_list;  // P54: CVS2_PROBE_PNG_FLIP=a,b,c (any stage): <stem>_<flip>.png (+ RAM if RAMDUMP)
 bool png_saved = false;
 
 // CVS2_PROBE_PAD=live: host keyboard/gamepad through shims/host_pad.c (SDL game controller API, one mapping
@@ -217,6 +218,14 @@ void render_on_flip(uint64_t n, PS2Runtime *rt) {
                     if (FILE *f = std::fopen((base + ".vu1data").c_str(), "wb")) { std::fwrite(rt->memory().getVU1Data(), 1, 16384, f); std::fclose(f); }
                 }
                 if (every && ++series_saved >= 8) png_saved = true;
+            }
+        } else if (!png_flip_list.empty()) {
+            for (uint64_t f : png_flip_list) if (f == n) {
+                std::string png = png_out_path; size_t dot = png.rfind('.');
+                png = (dot == std::string::npos ? png : png.substr(0, dot)) + "_" + std::to_string(n) + ".png";
+                if (stbi_write_png(png.c_str(), int(w), int(h), 4, pixels.data(), int(w) * 4)) std::cout << "[probe] Saved frame " << n << " to " << png << std::endl;
+                if (const char *pre = std::getenv("CVS2_PROBE_RAMDUMP"))
+                    if (FILE *f2 = std::fopen((std::string(pre) + "_" + std::to_string(n) + ".ram").c_str(), "wb")) { std::fwrite(rt->memory().getRDRAM(), 1, 32u << 20, f2); std::fclose(f2); }
             }
         } else if (png_target_flip > 0) {
             if (n >= png_target_flip && !png_saved) should_save = true;
@@ -407,7 +416,8 @@ int main(int argc, char **argv) {
             png_out_path = env;
         }
         if (const char *env = std::getenv("CVS2_PROBE_PNG_FLIP")) {
-            png_target_flip = std::strtoull(env, nullptr, 0);
+            if (std::strchr(env, ',')) { for (const char *q = env; *q; ) { char *e; png_flip_list.push_back(std::strtoull(q, &e, 0)); q = *e ? e + 1 : e; } }
+            else png_target_flip = std::strtoull(env, nullptr, 0);
         }
         cvs2::recomp::on_flip_post = render_on_flip;
         std::atomic<bool> watchdog{false};
