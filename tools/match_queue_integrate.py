@@ -153,6 +153,12 @@ def stage_targets(specs, default_draft=None, jobs=4, flush=False, min_batch=1, r
             staged_matches.append(target)
             draft_text = draft_file.read_text()
             sha256 = match_db.put_draft_text(store, draft_text)
+            con = match_db.connect(match_db.db_path(store))
+            try:
+                with match_db.tx(con):
+                    con.execute("UPDATE targets SET integration_failed_json=NULL WHERE target=?", (target,))
+            finally:
+                con.close()
             with match_db.tasks_state(store) as data:
                 task = data['tasks'].setdefault(target, {'history': []})
                 history = task.setdefault('history', [])
@@ -162,6 +168,7 @@ def stage_targets(specs, default_draft=None, jobs=4, flush=False, min_batch=1, r
                     status='submitted',
                     owner=None,
                     token=None,
+                    manifest=None,
                     result='MATCH',
                     draft_sha256=sha256,
                     heartbeat=now_iso,
