@@ -18,6 +18,7 @@ MAIN_ENTRY = 0x1450E0
 
 
 import json
+import sys
 _SWITCH_LABELS = None
 def get_switch_labels():
     global _SWITCH_LABELS
@@ -65,7 +66,13 @@ def main():
     forwarders = []
     if args.generated:
         generated = args.generated.resolve()
-        patch_resume_labels(generated, root/'port/build/recomp/switch_resume_labels.json')  # P35, idempotent
+        labels_json = root/'port/build/recomp/switch_resume_labels.json'
+        if not labels_json.exists():  # P62: rebuilt from the ELF + generated ranges (tools/recomp_switch_labels.py)
+            subprocess.run([sys.executable, str(root/'tools/recomp_switch_labels.py'), '--generated', str(generated),
+                            '--out', str(labels_json)], check=True)
+            global _SWITCH_LABELS
+            _SWITCH_LABELS = None
+        patch_resume_labels(generated, labels_json)  # P35, idempotent
         patch_libm(generated)  # P41: soft-double libm ABI for analyzer-stubbed cos/sin/..., idempotent
         files, seen, boundaries = inventory(generated)
         # Runtime auto-stubs are excluded: unresolved dispatch is observable, never silently stubbed.
@@ -118,7 +125,7 @@ def main():
     rsp.write_text(' '.join(shlex.quote(str(o)) for o in objects))
     sdl_libs = []
     try:
-        sdl_libs = shlex.split(subprocess.check_output(['sdl2-config', '--libs'], text=True))
+        sdl_libs = shlex.split(subprocess.check_output(['pkg-config', '--libs', 'sdl3'], text=True))   # P62: shims use SDL3
     except Exception:
         pass
     linked = subprocess.run(['c++', f'@{rsp}', str(root/'port/build/libport_shims.a'), *libs, *sdl_libs,
