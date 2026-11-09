@@ -52,7 +52,11 @@ void note(const char *what, int v) { std::fprintf(stderr, "[snd] %s %d flip %llu
 
 #define VOID0(name, call) void h_##name(uint8_t *, R5900Context *c, PS2Runtime *) { call; ret(c, 0); }
 VOID0(sdInitN, (sdInitN(), note("init", 0)))
-VOID0(sdRequestN, sdRequestN(a(c,0), static_cast<unsigned>(a(c,1)), a(c,2), a(c,3)))
+void h_sdRequestN(uint8_t *, R5900Context *c, PS2Runtime *) {
+    static const bool log = [] { const char *e = std::getenv("CVS2_SOUND_LOG"); return e && *e == '1'; }();
+    if (log) std::fprintf(stderr, "[snd] req code %#x id %#x pan %d prio %d flip %llu\n", a(c,0), a(c,1), a(c,2), a(c,3), (unsigned long long)flip_count());
+    sdRequestN(a(c,0), static_cast<unsigned>(a(c,1)), a(c,2), a(c,3)); ret(c, 0);
+}
 VOID0(sdVolumeSet2N, sdVolumeSet2N(a(c,0), static_cast<unsigned>(a(c,1)), a(c,2)))
 VOID0(sdPanSetN, sdPanSetN(a(c,0), static_cast<unsigned>(a(c,1)), a(c,2), a(c,3)))
 VOID0(sdRequestEnableN, sdRequestEnableN())
