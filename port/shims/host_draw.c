@@ -303,8 +303,7 @@ static void gpu_triangle(const PortVtx p[3], const Sampler *tex, const unsigned 
     uint32_t h = 0;
     int rx = 0, ry = 0, rw = 1, rh = 1, i;
     float zs = gpu_zscale();
-    if (tex && !(h = gpu_texture(tex, &rx, &ry, &rw, &rh))) { if (getenv("PORT_GPU_TRACE")) fprintf(stderr, "[gpu] tri dropped: no texture (rgn %d %d,%d %dx%d)\n", tex->rgn, rx, ry, rw, rh); return; }
-    if (getenv("PORT_GPU_TRACE")) fprintf(stderr, "[gpu] tri %.1f,%.1f %.1f,%.1f %.1f,%.1f rect %d,%d %dx%d\n", p[0].x, p[0].y, p[1].x, p[1].y, p[2].x, p[2].y, rx, ry, rw, rh);
+    if (tex && !(h = gpu_texture(tex, &rx, &ry, &rw, &rh))) return;
     gpu_state(&st, ctx ? ctx->alpha : cur_alpha(), ctx ? ctx->test : port_gs_test, tex, h);
     if (fog) { st.fog = 1; st.fog_r = (uint8_t)(flFogColor >> 16); st.fog_g = (uint8_t)(flFogColor >> 8); st.fog_b = (uint8_t)flFogColor; }
     st.perspective = 1;
