@@ -426,7 +426,7 @@ void type03_mov_002ACFA0(PLW *wk) {
             wk->unk_002 = 0;
             return;
         }
-        type03_pos_set_002AD060(wk);
+        type03_pos_set_002AD060(wk, temp_a1);
         shell_char_move(wk);
     }
 }
