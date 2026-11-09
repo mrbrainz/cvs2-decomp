@@ -234,13 +234,21 @@ uint64_t flip_count() { return flips.load(std::memory_order_relaxed); }
 }
 
 namespace cvs2::recomp {
-// P07 self-test (CVS2_FPU_TEST=file): each line "ADDR F12 F13 [EXPECT [A0]]" (hex) calls the guest function at ADDR
+// P07 self-test (CVS2_FPU_TEST=file): "w ADDR VALUE" writes a guest word, "m ADDR EXPECT" checks one; any other
+// line "ADDR F12 F13 [EXPECT [A0]]" (hex) calls the guest function at ADDR
 // with f12/f13 and prints f0; EXPECT (from PCSX2) is compared bit for bit. Exit 0 only if all expected match.
 int fpu_test(PS2Runtime &rt, uint8_t *ram, const char *path) {
     FILE *in = std::fopen(path, "r");
     if (!in) { std::perror(path); return 2; }
     char line[256]; int bad = 0, n = 0;
     while (std::fgets(line, sizeof line, in)) {
+        unsigned ma, mv;
+        if (std::sscanf(line, "w %x %x", &ma, &mv) == 2) { std::memcpy(ram + ma, &mv, 4); continue; }  // guest RAM write
+        if (std::sscanf(line, "m %x %x", &ma, &mv) == 2) {                                             // guest RAM check
+            unsigned got; std::memcpy(&got, ram + ma, 4); ++n; bad += got != mv;
+            std::printf("m %08x -> %08x%s\n", ma, got, got == mv ? " ok" : " MISMATCH");
+            continue;
+        }
         unsigned addr, a, b, want, a0 = 0; int k = std::sscanf(line, "%x %x %x %x %x", &addr, &a, &b, &want, &a0);
         if (k < 3) continue;
         if (!rt.hasFunction(addr)) { std::printf("%08x missing\n", addr); ++bad; continue; }
