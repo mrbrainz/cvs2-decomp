@@ -348,21 +348,6 @@
     "note": "2026-11-08 EVIDENCE: after the GS work (P48 + banded raster) the fight is EE-bound, and the game's vsync wait in flFlip spends 712 of 779 samples in EeScheduler::checkpointDue stepping the IOP (IopKernel::beginNextReady, nextWakeCycle): making IOP scheduling cheaper, or skipping idle waits to the next event, now raises fight flips/s directly (try/scratch/p49/fight2.sample.txt). 2026-11-08 DEPRIORITISED (user): optimises emulated layers the native port replaces (P23); current ~27 flips/s is enough to test with."
    },
    {
-    "id": "P57",
-    "order": 46,
-    "phase": "Q1",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/recomp/README.md FPU (P07)"
-    ],
-    "title": "Fog F bit-exact check against PCSX2",
-    "description": "Split from P07: the fog F case was not tested. EE side: fog_enable_set 0x13FB10 -> fog_w 0x49D150 (start = end*16/((16+m)*2^e), uses div.s). Per-vertex F comes from VU1 microcode (runtime VU1 core, already FE_TOWARDZERO). Capture fog_w and a few XYZF2 F values in PCSX2 and compare with the recomp at the same scene.",
-    "done_when": "fog_w and sampled F values match PCSX2 bit for bit, recorded as fpu_cases.txt lines or a probe check."
-   },
-   {
     "id": "P58",
     "order": 47,
     "phase": "Q1",
@@ -376,6 +361,22 @@
     "title": "Live fight below 30 flips/s shows field-weave combing",
     "description": "User live runs 2026-11-09: fight 23-26 flips/s (menus ~52) and visible interlacing in motion, same with CVS2_FPU_NEAREST=1, so not P07. Gated replay fight measures 30.0. Find what makes live fights slower than the gate (stage, both players, sound) and whether weave_fields (probe.cpp) can pair fields by guest field parity instead of flip order when below 30 flips/s. Related speed tickets: P49, P50.",
     "done_when": "Live fight at >= 30 flips/s or no combing at the measured rate, checked live by the user."
+   },
+   {
+    "id": "P59",
+    "order": 48,
+    "phase": "Q1",
+    "size": "M",
+    "status": "Backlog",
+    "depends": [],
+    "row": "Port / Static recomp",
+    "read": [
+     "port/recomp/README.md FPU (P07)",
+     "port/FLIB.md Session 51 PRIM 0x7D source"
+    ],
+    "title": "Per-vertex fog F bit-exact against PCSX2 (VU1)",
+    "description": "Split from P57. F = ftoi4(max(0, min(255, (vf9.x - w) * vf9.y * 255))) is computed in VU1 microcode (runtime VU1 core, FE_TOWARDZERO). Capture one fogged batch in PCSX2 (VU1 input packet: vertices, matrices, vf9) and run the same input through the recomp VU1 path, comparing the XYZF2 F lanes.",
+    "done_when": "F lanes of one captured fogged batch match PCSX2 bit for bit, recorded as a repeatable check."
    }
   ],
   "completed_ids": [
@@ -417,7 +418,8 @@
    "P52",
    "P53",
    "P54",
-   "P55"
+   "P55",
+   "P57"
   ]
  },
  "archive": "archive/port-backlog-done.js"
