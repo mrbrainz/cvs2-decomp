@@ -849,7 +849,30 @@ void pl28_sp51(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl28", pl28_sp52);
+void pl28_sp52(PLW *wk);
+void pl28_sp52(PLW *wk) {
+    u8 temp_a0;
+
+    pl_char_move(wk);
+    if (wk->frm_03 == 0) {
+        wk->step += 1;
+        wk->unk_1A3[1] = 0;
+        super_time_set(wk);
+        wk->unk_141 = 0;
+        temp_a0 = wk->unk_142;
+        switch (temp_a0) {
+        case 0:
+            wk->frm_time = 0x14;
+            break;
+        case 1:
+            wk->frm_time = 0x1E;
+            break;
+        case 2:
+            wk->frm_time = 0x28;
+            break;
+        }
+    }
+}
 
 void pl28_sp53();
 void pl28_sp53(PLW *wk) {
