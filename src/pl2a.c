@@ -643,7 +643,26 @@ void pl2a_sp0(PLW *wk) {
     pl2a_sp0_tbl__576[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2a", pl2a_sp00);
+void pl2a_sp00(PLW *wk);
+void pl2a_sp00(PLW *wk) {
+    wk->step += 1;
+    super_add(wk, 4);
+    if (wk->timer == 0) {
+        switch (wk->unk_142) {
+        case 2:
+            wk->unk_196[2] = 1;
+            CpSnd_pl_vo_Req(wk, 0x19);
+            break;
+        default:
+            CpSnd_pl_vo_Req(wk, 0x18);
+            break;
+        }
+        pl_char_set(wk, 2, wk->unk_142 + 0xA);
+        return;
+    }
+    CpSnd_pl_vo_Req(wk, 0x19);
+    pl_char_set(wk, 2, wk->unk_142 + 0x14);
+}
 
 void pl2a_sp01();
 void pl2a_sp01(PLW *wk) {

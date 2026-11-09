@@ -4193,7 +4193,45 @@ INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_nage_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl_266FC0", block_nage_ck);
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_nage_on);
+s32 pl_nage_on(PLW *arg0);
+s32 pl_nage_on(PLW *arg0) {
+    u8 temp_a1;
+    u8 temp_a1_2;
+    u8 temp_a1_3;
+    u8 temp_a1_4;
+
+    if (arg0->unk_157 == 0) {
+        if (arg0->unk_1DA[2] == 0) {
+            temp_a1_2 = arg0->unk_1B9[0];
+            if (temp_a1_2 != 0) {
+                return catch_check(arg0, (s32) temp_a1_2);
+            }
+            goto block_13;
+        }
+        temp_a1 = (u8) arg0->unk_1B9[1];
+        if (temp_a1 != 0) {
+            return catch_check(arg0, (s32) temp_a1);
+        }
+        goto block_13;
+    }
+    if (arg0->unk_1DA[2] == 0) {
+        temp_a1_3 = (u8) arg0->unk_1B9[2];
+        if ((temp_a1_3 != 0) && (jp_catch_check(arg0, (s32) temp_a1_3) == 1)) {
+            pl_char_set(arg0, 0, 0x3A);
+            ok_catch(arg0);
+            return 1;
+        }
+        goto block_13;
+    }
+    temp_a1_4 = (u8) arg0->unk_1B9[3];
+    if ((temp_a1_4 != 0) && (jp_catch_check(arg0, (s32) temp_a1_4) == 1)) {
+        pl_char_set(arg0, 0, 0x3B);
+        ok_catch(arg0);
+        return 1;
+    }
+block_13:
+    return 0;
+}
 
 
 extern u8 pl_action_flag[2];

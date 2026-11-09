@@ -125,7 +125,7 @@ void check(void) {
 }
 
 
-s64 pl_na_check(PLW *);
+s64 pl_na_check(PLW *arg0);
 s32 na_check(void) {
     if (((s64) (pl_na_check(player_work) << 0x38) >> 0x38) == 0) {
         return 0;
@@ -133,7 +133,17 @@ s32 na_check(void) {
     return !(((s64) (pl_na_check(&player_work[1]) << 0x38) >> 0x38) == 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", pl_na_check);
+s64 pl_na_check(PLW *arg0) {
+    s8 temp_v1;
+
+    if (M2C_FIELD(arg0, s8 *, 0x549) != 0) {
+        temp_v1 = M2C_FIELD(arg0, s8 *, 1);
+        if (temp_v1 == 0xD || temp_v1 == 0x19 || (u32)(temp_v1 - 0x2D) < 2U) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 void hit_mark_body(PLW *wk);
 void pl_ck_sub();
