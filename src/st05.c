@@ -226,7 +226,32 @@ void st05_0D_move(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_0E_move);
 
-INCLUDE_ASM("asm/nonmatchings/st05", st05_0f_model_move);
+extern s16 *st05_0f_adrs[1];
+void st05_0f_model_move(void *arg0);
+void st05_0f_model_move(void *arg0) {
+    struct { s8 p[0x1c]; s16 v; } *fa_arg0_1C;
+    struct { s8 p[0x1e]; s16 v; } *fa_arg0_1E;
+    struct { s8 p[0x88]; s16 v; } *fa_arg0_88;
+    struct { s8 p[0x90]; s32 v; } *fa_arg0_90;
+    s16 *temp_a2;
+
+    fa_arg0_90 = (void *)arg0;
+    fa_arg0_88 = (void *)arg0;
+    fa_arg0_1E = (void *)arg0;
+    fa_arg0_1C = (void *)arg0;
+    fa_arg0_1C->v = (s16) (fa_arg0_1C->v - 1);
+    if (fa_arg0_1C->v <= 0) {
+        fa_arg0_1E->v = (s16) (fa_arg0_1E->v + 1);
+        if (fa_arg0_1E->v >= M2C_FIELD(arg0, s8 *, 7)) {
+            fa_arg0_1E->v = 0;
+        }
+        temp_a2 = (s16 *) ((u8 *) st05_0f_adrs[M2C_FIELD(arg0, s8 *, 0x22)] + (fa_arg0_1E->v * 4));
+        fa_arg0_1C->v = temp_a2[0];
+        fa_arg0_90->v = (s32) temp_a2[1];
+        fa_arg0_88->v = (s16) fa_arg0_90->v;
+        M2C_FIELD(arg0, u8 **, 0x2C) = model_work;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/st05", st05_0F_move);
 

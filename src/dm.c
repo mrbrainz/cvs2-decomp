@@ -311,7 +311,38 @@ INCLUDE_ASM("asm/nonmatchings/dm", gp_dm_sub);
 
 INCLUDE_ASM("asm/nonmatchings/dm", gp_fko_sub);
 
-INCLUDE_ASM("asm/nonmatchings/dm", gp_at_calc);
+M2C_UNK gp_judge(void *, s32);
+extern s32 gp_at_tbl[][3];
+s32 gp_at_calc(void *arg0, void *arg1, s32 arg2);
+s32 gp_at_calc(void *arg0, void *arg1, s32 arg2) {
+    s32 var_s1;
+    u8 temp_v1;
+    void *temp_a2;
+
+    temp_a2 = M2C_FIELD(arg0, void **, 0x3B0);
+    if ((M2C_FIELD(temp_a2, s8 *, 0x1A2) != 0) || (M2C_FIELD(temp_a2, u8 *, 0x1A1) != 0)) {
+        var_s1 = 1;
+        M2C_FIELD(arg1, u8 *, 0) = (u8) M2C_FIELD(temp_a2, s8 *, 5);
+        M2C_FIELD(arg1, u8 *, 1) = (u8) M2C_FIELD(temp_a2, s8 *, 6);
+        M2C_FIELD(arg1, s8 *, 2) = (s8) M2C_FIELD(temp_a2, s8 *, 7);
+        M2C_FIELD(arg1, s8 *, 3) = 0;
+        M2C_FIELD(arg1, u8 *, 4) = 0U;
+        M2C_FIELD(arg1, u8 *, 5) = 0U;
+        gp_judge(arg0, var_s1);
+    } else if (((M2C_FIELD(arg1, u8 *, 5) != 0) || (temp_v1 = M2C_FIELD(arg1, u8 *, 1), (temp_v1 == 0xD)) || (temp_v1 == 0x12) || ((M2C_FIELD(arg1, u8 *, 0) == 0) && (temp_v1 == 6))) && (M2C_FIELD(temp_a2, s8 *, 5) != 3)) {
+        var_s1 = 0;
+        gp_judge(arg0, 2);
+    } else {
+        if (M2C_FIELD(arg1, u8 *, 4) != 0) {
+            var_s1 = 2;
+            gp_judge(arg0, 0);
+        } else {
+            var_s1 = 1;
+            gp_judge(arg0, var_s1);
+        }
+    }
+    return gp_at_tbl[arg2][var_s1];
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm", gp_dm_calc);
 
@@ -1851,7 +1882,21 @@ void kabe_oshi_set(void *arg0, void *arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm", oshi_set);
+void oshi_set(PLW *wk, PLW *wk2, s16 arg2, u8 arg3);
+void oshi_set(PLW *wk, PLW *wk2, s16 arg2, u8 arg3) {
+    s32 b;
+    s32 a2;
+
+    arg2 = arg2 / 2;
+    a2 = arg2;
+    b = (s16)-a2;
+    if (arg3 == 1 && wk->pos_x >= wk2->pos_x) {
+        a2 = b;
+        b = (s16)-b;
+    }
+    wk->pos_x += b;
+    wk2->pos_x += a2;
+}
 
 /* Box overlap test; also records both boxes' world positions on wk2 (hit_x_other etc.). */
 s32 hit_range_ck(PLW *wk1, PLW *wk2, HITBOX *b1, HITBOX *b2) {
