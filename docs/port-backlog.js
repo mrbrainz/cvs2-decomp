@@ -374,26 +374,10 @@
      "docs/port-backlog.js P52 note",
      "port/recomp/probe.cpp"
     ],
-    "title": "Ryu sprite disappears/flickers on Nairobi stage (not reproduced by script)",
+    "title": "Fighter sprites partly or fully missing in live fights (seen on Nairobi and rooftop stages)",
     "description": "User live runs 2026-11-09: on Nairobi (C groove, Ryu vs Kyo) Ryu disappears and reappears as he moves across the stage. Not tied to Hadouken. User report: after Hurricane Kick, Hadouken, Shoryuken, then moving while attacking (forward+punch, jump+punch), Ryu vanishes on the Shoryuken and the glitching starts; repro is not consistent live. UNVERIFIED hypotheses: GS depth test in port/recomp/gs_raster.cpp:414-446 ignores TEST.ZTE (bit 16) and does not clamp z to the Z buffer format; or scissor/clip against the 3D stage.",
     "done_when": "After Hadouken the player stays visible in a live run and a scripted repro; cause recorded with addresses.",
-    "note": "2026-11-09 ON HOLD (user). Scripted repros (try/scratch/p54/run.sh, NAIROBI=1 adds three stage-select Ups and shifts later inputs +36 flips; CVS2_PROBE_PNG_FLIP=list from 851fc27a) did not reproduce: ice Hadouken r1, Nairobi Hadouken n2, Nairobi walk right w1 and left w3, weave-off field pairs w2 (Ryu drawn in all frames 2800/2801/2920/2921). Shoryuken sequence s1 (srk_seq.txt) started but not reviewed. Next: a recorded live input session (live recording + per-port script) to get a deterministic repro. User screenshot 2026-11-09 11:53 (live, Nairobi, after the P53 fix): Ryu vs Kyo (Kyo in the olive alternate colour, fully drawn at the right edge); Ryu is not drawn at all except a thin striped fragment at the bottom centre between the two groove labels, so the whole sprite is missing, not clipped by stage geometry.",
-    "origin": "user live run 2026-11-09"
-   },
-   {
-    "id": "P55",
-    "order": 45,
-    "phase": "Q3",
-    "size": "S",
-    "status": "Ready",
-    "depends": [],
-    "row": "Port / Static recomp",
-    "read": [
-     "port/recomp/init_thunks.cpp thunk_flMeltTransTerminate"
-    ],
-    "title": "Live run stops: flMeltTransTerminate frees a guest malloc block",
-    "description": "User live run 2026-11-09 (Nairobi, after about 6500 flips) stopped with FIRST UNIMPLEMENTED: flMeltTransTerminate: free of a guest malloc block 0x121820. thunk_flMeltTransTerminate (init_thunks.cpp:60-69, replaces 0x1452A0) only accepts null pointers at 0x4706C0/0x4706D4 because the probe arena replaces guest malloc. Find where those pointers are allocated (address + allocator), then free/no-op them correctly and zero both as the guest does. UNVERIFIED trigger: a melt screen transition (round or match end).",
-    "done_when": "The allocation site of 0x4706C0/0x4706D4 is recorded; the thunk handles non-null pointers; a run through a round end continues past the transition; gated replay md5 unchanged.",
+    "note": "2026-11-09 ON HOLD (user). Scripted repros (try/scratch/p54/run.sh, NAIROBI=1 adds three stage-select Ups and shifts later inputs +36 flips; CVS2_PROBE_PNG_FLIP=list from 851fc27a) did not reproduce: ice Hadouken r1, Nairobi Hadouken n2, Nairobi walk right w1 and left w3, weave-off field pairs w2 (Ryu drawn in all frames 2800/2801/2920/2921). Shoryuken sequence s1 (srk_seq.txt) started but not reviewed. Next: a recorded live input session (live recording + per-port script) to get a deterministic repro. User screenshot 2026-11-09 11:53 (live, Nairobi, after the P53 fix): Ryu vs Kyo (Kyo in the olive alternate colour, fully drawn at the right edge); Ryu is not drawn at all except a thin striped fragment at the bottom centre between the two groove labels, so the whole sprite is missing, not clipped by stage geometry. User 2026-11-09 12:19 (Single Match, Ryu vs Ken, rooftop/helicopter stage, after P55): only Ryu legs drawn at the bottom-left edge, upper body missing; user says sprites glitched a lot through two rounds, so not Nairobi-only. Note: the gated replay inputs go to Training mode; Single Match is needed for rounds/KOs.",
     "origin": "user live run 2026-11-09"
    }
   ],
@@ -433,7 +417,8 @@
    "P48",
    "P51",
    "P52",
-   "P53"
+   "P53",
+   "P55"
   ]
  },
  "archive": "archive/port-backlog-done.js"

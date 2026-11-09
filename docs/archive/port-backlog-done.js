@@ -676,5 +676,22 @@
   "done_when": "Ryu Hadouken, Shoryuken and Hurricane Kick each play their own voice line in a live run; request ids per move recorded with addresses.",
   "note": "2026-11-09: cause found and fixed, DONE. PCSX2 (DebugServer, conditional bp on sdRequestN 0x304660, a0==0x33): real game sends id 0x19 for Ryu's Hurricane Kick, same as the port (caller CpSnd_pl_vo_Req 0x2BD3F0 <- pl_chr_tbl_sd 0x2BEBD0, data code 0x3019); real tsb2_005528D0 slot-3 table matches our pack. User labels of rendered Tseq entries: 0x18 Hadouken, 0x19 Tatsumaki, 0x1A Shoryuken short. Fix: host_snd.c tmsndRequest plays Tseq[id] instead of Tseq[rec[9]] (rec[9] meaning UNVERIFIED; IRX path not traced). Offline renders of ids 0x18/0x19/0x1A match those lines byte for byte; make -C port test OK; gated replay md5 b99a81399f97a0ee5bb0f2e06cd3b648, fight 30.0 flips/s. Also affects stage/system SE whose rec[9] != id (system pack 23 of 94 records). Code landed inside another session's commits 413653de (host_snd.c) and b98d6b49 (sound_hle.cpp caller logging). User live check 2026-11-09: Hurricane Kick, Shoryuken and Hadouken play their own lines.",
   "origin": "user live run 2026-11-09"
+ },
+ {
+  "id": "P55",
+  "order": 45,
+  "phase": "Q3",
+  "size": "S",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Static recomp",
+  "read": [
+   "port/recomp/init_thunks.cpp thunk_flMeltTransTerminate"
+  ],
+  "title": "Live run stops: flMeltTransTerminate frees a guest malloc block",
+  "description": "User live run 2026-11-09 (Nairobi, after about 6500 flips) stopped with FIRST UNIMPLEMENTED: flMeltTransTerminate: free of a guest malloc block 0x121820. thunk_flMeltTransTerminate (init_thunks.cpp:60-69, replaces 0x1452A0) only accepts null pointers at 0x4706C0/0x4706D4 because the probe arena replaces guest malloc. Find where those pointers are allocated (address + allocator), then free/no-op them correctly and zero both as the guest does. UNVERIFIED trigger: a melt screen transition (round or match end).",
+  "done_when": "The allocation site of 0x4706C0/0x4706D4 is recorded; the thunk handles non-null pointers; a run through a round end continues past the transition; gated replay md5 unchanged.",
+  "note": "2026-11-09 DONE (52236ffa). Cause: thunk_flMeltTransTerminate misread 0x121820 as newlib free; it is flReleaseSSHandle (src/st09.c flMeltTransTerminate, config/symbol_addrs.txt). pl_mt[4]/[9] (0x4706C0/0x4706D4, pl_mt 0x4706B0) hold transition handles from flMeltTransInitialize (body_load, demo_play00); Nairobi RAM dump at flip 2600 shows 1 and 2, so the next Texture_Init after a round/match stopped the run. Fix: the thunk calls guest flReleaseSSHandle via callback() for non-null handles, logs [melt], zeroes both. Gated replay md5 b99a81399f97a0ee5bb0f2e06cd3b648, fight 30.0 flips/s. Scripted KO not reached: the gated replay inputs enter Training mode (user), which never ends a round. User live check 2026-11-09 (Single Match): two KOs and progressed to the next opponent with no stop.",
+  "origin": "user live run 2026-11-09"
  }
 ];
