@@ -1,4 +1,4 @@
-/* Input: libpad surface fed from SDL2 game controllers + keyboard (when built with PORT_HAVE_SDL).
+/* Input: libpad surface fed from SDL3 gamepads + keyboard (when built with PORT_HAVE_SDL).
    flib's decode layer (tarPADInit/tarPADRead/PADRead_for_PS2 -> tarpad_root) is in host_paddec.c and
    reads through these scePad* calls; tarPADRead polls via port_pad_poll first. */
 #include <string.h>
@@ -6,7 +6,7 @@
 #include "port_pad.h"
 #include "port_plugin.h"
 #ifdef PORT_HAVE_SDL
-#include <SDL.h>
+#include <SDL3/SDL.h>
 #endif
 
 enum { B_SELECT = 0x1, B_L3 = 0x2, B_R3 = 0x4, B_START = 0x8, B_UP = 0x10, B_RIGHT = 0x20, B_DOWN = 0x40,
@@ -17,40 +17,45 @@ static unsigned pad_buttons[2], pad_override[2];
 static unsigned char pad_axes[2][4] = { { 0x80, 0x80, 0x80, 0x80 }, { 0x80, 0x80, 0x80, 0x80 } };
 
 #ifdef PORT_HAVE_SDL
-static SDL_GameController *ctl[2];
+static SDL_Gamepad *ctl[2];
 static int sdl_up;
 
 static void sdl_init(void) {
     int i, n = 0;
     if (sdl_up) return;
     sdl_up = 1;
-    SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER | SDL_INIT_EVENTS);
-    for (i = 0; i < SDL_NumJoysticks() && n < 2; i++)
-        if (SDL_IsGameController(i)) ctl[n++] = SDL_GameControllerOpen(i);
+    SDL_InitSubSystem(SDL_INIT_GAMEPAD | SDL_INIT_EVENTS);
+    {
+        int count = 0;
+        SDL_JoystickID *ids = SDL_GetGamepads(&count);
+        for (i = 0; ids && i < count && n < 2; i++)
+            if ((ctl[n] = SDL_OpenGamepad(ids[i])) != NULL) n++;
+        SDL_free(ids);
+    }
 }
 
-static unsigned char axis8(SDL_GameController *c, SDL_GameControllerAxis a) {
-    return (unsigned char)((SDL_GameControllerGetAxis(c, a) + 32768) >> 8);
+static unsigned char axis8(SDL_Gamepad *c, SDL_GamepadAxis a) {
+    return (unsigned char)((SDL_GetGamepadAxis(c, a) + 32768) >> 8);
 }
 
 static unsigned read_ctl(int p) {
-    static const struct { SDL_GameControllerButton b; unsigned m; } map[] = {
-        { SDL_CONTROLLER_BUTTON_BACK, B_SELECT }, { SDL_CONTROLLER_BUTTON_LEFTSTICK, B_L3 },
-        { SDL_CONTROLLER_BUTTON_RIGHTSTICK, B_R3 }, { SDL_CONTROLLER_BUTTON_START, B_START },
-        { SDL_CONTROLLER_BUTTON_DPAD_UP, B_UP }, { SDL_CONTROLLER_BUTTON_DPAD_RIGHT, B_RIGHT },
-        { SDL_CONTROLLER_BUTTON_DPAD_DOWN, B_DOWN }, { SDL_CONTROLLER_BUTTON_DPAD_LEFT, B_LEFT },
-        { SDL_CONTROLLER_BUTTON_LEFTSHOULDER, B_L1 }, { SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, B_R1 },
-        { SDL_CONTROLLER_BUTTON_Y, B_TRI }, { SDL_CONTROLLER_BUTTON_B, B_CIRCLE },
-        { SDL_CONTROLLER_BUTTON_A, B_CROSS }, { SDL_CONTROLLER_BUTTON_X, B_SQUARE } };
-    SDL_GameController *c = ctl[p];
+    static const struct { SDL_GamepadButton b; unsigned m; } map[] = {
+        { SDL_GAMEPAD_BUTTON_BACK, B_SELECT }, { SDL_GAMEPAD_BUTTON_LEFT_STICK, B_L3 },
+        { SDL_GAMEPAD_BUTTON_RIGHT_STICK, B_R3 }, { SDL_GAMEPAD_BUTTON_START, B_START },
+        { SDL_GAMEPAD_BUTTON_DPAD_UP, B_UP }, { SDL_GAMEPAD_BUTTON_DPAD_RIGHT, B_RIGHT },
+        { SDL_GAMEPAD_BUTTON_DPAD_DOWN, B_DOWN }, { SDL_GAMEPAD_BUTTON_DPAD_LEFT, B_LEFT },
+        { SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, B_L1 }, { SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, B_R1 },
+        { SDL_GAMEPAD_BUTTON_NORTH, B_TRI }, { SDL_GAMEPAD_BUTTON_EAST, B_CIRCLE },
+        { SDL_GAMEPAD_BUTTON_SOUTH, B_CROSS }, { SDL_GAMEPAD_BUTTON_WEST, B_SQUARE } };
+    SDL_Gamepad *c = ctl[p];
     unsigned m = 0, i;
     if (!c) return 0;
     for (i = 0; i < sizeof map / sizeof *map; i++)
-        if (SDL_GameControllerGetButton(c, map[i].b)) m |= map[i].m;
-    if (SDL_GameControllerGetAxis(c, SDL_CONTROLLER_AXIS_TRIGGERLEFT) > 16000) m |= B_L2;
-    if (SDL_GameControllerGetAxis(c, SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > 16000) m |= B_R2;
-    pad_axes[p][0] = axis8(c, SDL_CONTROLLER_AXIS_RIGHTX); pad_axes[p][1] = axis8(c, SDL_CONTROLLER_AXIS_RIGHTY);
-    pad_axes[p][2] = axis8(c, SDL_CONTROLLER_AXIS_LEFTX);  pad_axes[p][3] = axis8(c, SDL_CONTROLLER_AXIS_LEFTY);
+        if (SDL_GetGamepadButton(c, map[i].b)) m |= map[i].m;
+    if (SDL_GetGamepadAxis(c, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > 16000) m |= B_L2;
+    if (SDL_GetGamepadAxis(c, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > 16000) m |= B_R2;
+    pad_axes[p][0] = axis8(c, SDL_GAMEPAD_AXIS_RIGHTX); pad_axes[p][1] = axis8(c, SDL_GAMEPAD_AXIS_RIGHTY);
+    pad_axes[p][2] = axis8(c, SDL_GAMEPAD_AXIS_LEFTX);  pad_axes[p][3] = axis8(c, SDL_GAMEPAD_AXIS_LEFTY);
     return m;
 }
 
@@ -62,7 +67,7 @@ static unsigned read_keys(void) {
         { SDL_SCANCODE_C, B_SQUARE }, { SDL_SCANCODE_A, B_TRI }, { SDL_SCANCODE_S, B_L1 },
         { SDL_SCANCODE_D, B_R1 }, { SDL_SCANCODE_Q, B_L2 }, { SDL_SCANCODE_W, B_R2 },
         { SDL_SCANCODE_RETURN, B_START }, { SDL_SCANCODE_RSHIFT, B_SELECT } };
-    const Uint8 *ks = SDL_GetKeyboardState(0);
+    const bool *ks = SDL_GetKeyboardState(NULL);
     unsigned m = 0, i;
     for (i = 0; i < sizeof map / sizeof *map; i++) if (ks[map[i].k]) m |= map[i].m;
     return m;
@@ -83,7 +88,7 @@ void port_pad_poll(void) {
 /* Window close or Escape (SDL builds, after port_pad_poll pumped events); 0 headless. For interactive runs. */
 int port_pad_quit_requested(void) {
 #ifdef PORT_HAVE_SDL
-    return SDL_QuitRequested() || SDL_GetKeyboardState(0)[SDL_SCANCODE_ESCAPE];
+    return SDL_HasEvent(SDL_EVENT_QUIT) || SDL_GetKeyboardState(NULL)[SDL_SCANCODE_ESCAPE];
 #else
     return 0;
 #endif
@@ -147,7 +152,7 @@ int scePadSetActDirect(int port, int slot, const unsigned char *data) {
 #ifdef PORT_HAVE_SDL
     if (ctl[port & 1]) {
         Uint16 lo = (Uint16)(data[1] * 257), hi = data[0] ? 0xFFFF : 0;
-        SDL_GameControllerRumble(ctl[port & 1], lo, hi, (lo || hi) ? 1000 : 0);
+        SDL_RumbleGamepad(ctl[port & 1], lo, hi, (lo || hi) ? 1000 : 0);
     }
 #else
     (void)port; (void)data;

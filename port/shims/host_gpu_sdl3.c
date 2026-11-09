@@ -83,20 +83,12 @@ static bool s_create(const PortHalTargetDesc *d) {
     scale = d->render_scale > 0 ? d->render_scale : 1.0f;
     tw_ = (int)lroundf(vw * scale); th_ = (int)lroundf(vh * scale);
     headless = d->headless;
-    /* The GPU device needs video even with no window. Only calls whose meaning is the same in SDL2 and SDL3 (or
-     * SDL3-only names) are used for init and the window: the shims also link SDL2 (sdl2-compat), and on macOS a
-     * name both export binds to whichever library comes first on the link line. */
-    SDL_InitSubSystem(SDL_INIT_VIDEO);
-    if (!(SDL_WasInit(SDL_INIT_VIDEO) & SDL_INIT_VIDEO)) { fprintf(stderr, "[hal-sdl3] video init: %s\n", SDL_GetError()); return false; }
+    /* the GPU device needs video even with no window */
+    if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) { fprintf(stderr, "[hal-sdl3] video init: %s\n", SDL_GetError()); return false; }
     dev = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_MSL | SDL_GPU_SHADERFORMAT_SPIRV, getenv("CVS2_HAL_DEBUG") != NULL, NULL);
     if (!dev) { fprintf(stderr, "[hal-sdl3] device: %s\n", SDL_GetError()); return false; }
     if (!headless) {
-        SDL_PropertiesID p = SDL_CreateProperties();
-        SDL_SetStringProperty(p, SDL_PROP_WINDOW_CREATE_TITLE_STRING, d->window_title ? d->window_title : "CVS2");
-        SDL_SetNumberProperty(p, SDL_PROP_WINDOW_CREATE_WIDTH_NUMBER, tw_);
-        SDL_SetNumberProperty(p, SDL_PROP_WINDOW_CREATE_HEIGHT_NUMBER, th_);
-        win = SDL_CreateWindowWithProperties(p);
-        SDL_DestroyProperties(p);
+        win = SDL_CreateWindow(d->window_title ? d->window_title : "CVS2", tw_, th_, 0);
         if (!win || !SDL_ClaimWindowForGPUDevice(dev, win)) { fprintf(stderr, "[hal-sdl3] window: %s\n", SDL_GetError()); return false; }
     }
     SDL_GPUTextureCreateInfo tci = {0};
@@ -140,7 +132,7 @@ static void s_destroy(void) {
     for (int l = 0; l < 8; l++) SDL_ReleaseGPUSampler(dev, (&samp[0][0][0])[l]);
     SDL_ReleaseGPUShader(dev, vs); SDL_ReleaseGPUShader(dev, fs);
     SDL_ReleaseGPUBuffer(dev, vbuf); SDL_ReleaseGPUTransferBuffer(dev, vup); SDL_ReleaseGPUTransferBuffer(dev, rdback);
-    if (win) { SDL_ReleaseWindowFromGPUDevice(dev, win); win = NULL; }   /* SDL_DestroyWindow: see s_create */
+    if (win) { SDL_ReleaseWindowFromGPUDevice(dev, win); SDL_DestroyWindow(win); win = NULL; }
     SDL_DestroyGPUDevice(dev); dev = NULL;
 }
 

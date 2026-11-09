@@ -11,7 +11,7 @@
 #include <time.h>
 #include <unistd.h>
 #ifdef PORT_HAVE_SDL
-#include <SDL.h>
+#include <SDL3/SDL.h>
 #endif
 #include "port_host.h"
 #include "port_os.h"

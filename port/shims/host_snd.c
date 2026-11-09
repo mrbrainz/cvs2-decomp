@@ -7,10 +7,10 @@
 #include "port_snd.h"
 #include "port_log.h"
 #ifdef PORT_HAVE_SDL
-#include <SDL.h>
-static SDL_AudioDeviceID dev;
-#define LOCK()   do { if (dev) SDL_LockAudioDevice(dev); } while (0)
-#define UNLOCK() do { if (dev) SDL_UnlockAudioDevice(dev); } while (0)
+#include <SDL3/SDL.h>
+static SDL_AudioStream *dev;   /* SDL3: device stream; its lock guards the voices like the SDL2 device lock did */
+#define LOCK()   do { if (dev) SDL_LockAudioStream(dev); } while (0)
+#define UNLOCK() do { if (dev) SDL_UnlockAudioStream(dev); } while (0)
 #else
 #define LOCK()   do { } while (0)
 #define UNLOCK() do { } while (0)
@@ -156,20 +156,31 @@ void port_snd_render(int16_t *out, int frames) {
 }
 
 #ifdef PORT_HAVE_SDL
-static void sdl_cb(void *u, Uint8 *buf, int bytes) { (void)u; port_snd_render((int16_t *)buf, bytes / 4); }
+/* SDL3 pulls: render what the device asks for (stereo S16, 4 bytes a frame) in chunks and queue it. */
+static void sdl_cb(void *u, SDL_AudioStream *s, int additional, int total) {
+    static int16_t buf[2 * 1024];
+    (void)u; (void)total;
+    while (additional > 0) {
+        int frames = additional / 4 > 1024 ? 1024 : additional / 4;
+        if (frames <= 0) frames = 1;
+        port_snd_render(buf, frames);
+        SDL_PutAudioStreamData(s, buf, frames * 4);
+        additional -= frames * 4;
+    }
+}
 #endif
 void port_snd_init(void) {
 #ifdef PORT_HAVE_SDL
-    static int done; const char *h = getenv("PORT_HEADLESS"); SDL_AudioSpec want, got;
+    static int done; const char *h = getenv("PORT_HEADLESS"); SDL_AudioSpec want;
     if (done) return;
     done = 1;
     if (h && *h == '1') return;
-    if (SDL_InitSubSystem(SDL_INIT_AUDIO) != 0) { fprintf(stderr, "SDL audio: %s\n", SDL_GetError()); return; }
+    if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) { fprintf(stderr, "SDL audio: %s\n", SDL_GetError()); return; }
     memset(&want, 0, sizeof want);
-    want.freq = PORT_SND_RATE; want.format = AUDIO_S16SYS; want.channels = 2; want.samples = 1024; want.callback = sdl_cb;
-    dev = SDL_OpenAudioDevice(NULL, 0, &want, &got, 0);
+    want.freq = PORT_SND_RATE; want.format = SDL_AUDIO_S16; want.channels = 2;
+    dev = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &want, sdl_cb, NULL);
     if (!dev) { fprintf(stderr, "SDL audio: %s\n", SDL_GetError()); return; }
-    SDL_PauseAudioDevice(dev, 0);
+    SDL_ResumeAudioStreamDevice(dev);
 #endif
 }
 

@@ -8,19 +8,14 @@ SRC     := ../src
 GAME_TARGET ?= --target=i686-unknown-linux-gnu
 CFLAGS  := $(GAME_TARGET) -ffreestanding -fno-pic -std=gnu89 -w -fno-builtin -fcommon -O0 -g -I../include -Iinclude -include include/host_compat.h
 SHIM_CFLAGS := -std=c99 -D_DEFAULT_SOURCE -D_DARWIN_C_SOURCE -O1 -g -Iinclude -fno-builtin
-# SDL2 (pad/rumble) is optional: without it the pad shims return idle input.
-SDL_CONFIG ?= $(shell command -v sdl2-config 2>/dev/null)
-ifneq ($(SDL_CONFIG),)
-SHIM_CFLAGS += -DPORT_HAVE_SDL $(shell $(SDL_CONFIG) --cflags)
-SHIM_LIBS   := $(shell $(SDL_CONFIG) --libs)
-endif
-
-# SDL3 (P60 GPU path, PORT_GPU=1) is optional: without it port_gpu_active() stays 0 (CPU rasteriser).
+# SDL3 (window, pad/rumble, audio, GPU path) is optional: without it the pad shims return idle input, audio and
+# the window are off and port_gpu_active() stays 0 (CPU rasteriser). One SDL only: SDL2 is not linked (P62).
 SDL3_CFLAGS := $(shell pkg-config --cflags sdl3 2>/dev/null)
 SDL3_LIBS   := $(shell pkg-config --libs sdl3 2>/dev/null)
 ifneq ($(SDL3_LIBS),)
+SHIM_CFLAGS += -DPORT_HAVE_SDL $(SDL3_CFLAGS)
 GPU_CFLAGS  := -DPORT_HAVE_SDL3_GPU $(SDL3_CFLAGS)
-SHIM_LIBS   += $(SDL3_LIBS)
+SHIM_LIBS   := $(SDL3_LIBS)
 endif
 
 SHIM_SRCS := $(wildcard shims/*.c)
@@ -32,7 +27,7 @@ $(BUILD)/shims/%.o: shims/%.c include/port_log.h include/port_host.h include/por
 	@mkdir -p $(dir $@)
 	$(CC) $(SHIM_CFLAGS) -c $< -o $@
 
-# GPU backend + submitter: C11 and SDL3 headers (the rest of the shims are C99 with SDL2).
+# GPU backend + submitter: C11 (the rest of the shims are C99).
 $(BUILD)/shims/host_gpu_sdl3.o $(BUILD)/shims/host_hal_batch.o: $(BUILD)/shims/%.o: shims/%.c include/port_hal.h shims/port_hal_shaders.h
 	@mkdir -p $(dir $@)
 	$(CC) -std=c11 -O1 -g -Iinclude -Ishims $(GPU_CFLAGS) -c $< -o $@
@@ -115,14 +110,14 @@ motiontest: $(BUILD)/motion_test
 $(BUILD)/motion_test: tools/motion_test.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
 
-# Pad smoke (needs SDL2 + a display): `make smoke`, then press keys / pad buttons; Esc quits.
+# Pad smoke (needs SDL3 + a display): `make smoke`, then press keys / pad buttons; Esc quits.
 smoke: $(BUILD)/pad_smoke
 	./$(BUILD)/pad_smoke
 
 $(BUILD)/pad_smoke: tools/pad_smoke.c $(BUILD)/libport_shims.a
 	$(CC) $(SHIM_CFLAGS) $< $(BUILD)/libport_shims.a $(SHIM_LIBS) -lm -o $@
 
-# Sprite-set smoke (needs SDL2 + a display, and `tools/ss.py dump 433 assets/ss/433` first): cycles 8 frames.
+# Sprite-set smoke (needs SDL3 + a display, and `tools/ss.py dump 433 assets/ss/433` first): cycles 8 frames.
 # SS=path FIRST=n COUNT=n override; PORT_HEADLESS=1 + extra args to dump a PPM.
 SS    ?= ../assets/ss/433/433.ss
 FIRST ?= 0

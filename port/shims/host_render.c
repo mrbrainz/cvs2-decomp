@@ -12,7 +12,7 @@
 #include "port_gfx.h"
 #include "port_host.h"
 #ifdef PORT_HAVE_SDL
-#include <SDL.h>
+#include <SDL3/SDL.h>
 #endif
 
 typedef float FMATRIX[4][4];
@@ -180,19 +180,18 @@ static void present(void) {
 #ifdef PORT_HAVE_SDL
     if (is_headless()) return;
     if (!win) {
-        if (SDL_InitSubSystem(SDL_INIT_VIDEO) != 0) { fprintf(stderr, "SDL video: %s\n", SDL_GetError()); headless = 1; return; }
-        win = SDL_CreateWindow("Capcom vs. SNK 2", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, fb_w * 2, fb_h * 2,
-                               SDL_WINDOW_RESIZABLE);
-        ren = win ? SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED) : 0;
+        if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) { fprintf(stderr, "SDL video: %s\n", SDL_GetError()); headless = 1; return; }
+        win = SDL_CreateWindow("Capcom vs. SNK 2", fb_w * 2, fb_h * 2, SDL_WINDOW_RESIZABLE);
+        ren = win ? SDL_CreateRenderer(win, NULL) : 0;
         if (!ren) { fprintf(stderr, "SDL renderer: %s\n", SDL_GetError()); headless = 1; return; }
-        SDL_RenderSetLogicalSize(ren, fb_w, fb_h);
+        SDL_SetRenderLogicalPresentation(ren, fb_w, fb_h, SDL_LOGICAL_PRESENTATION_LETTERBOX);
     }
     if (!tex) tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, fb_w, fb_h);
     SDL_UpdateTexture(tex, 0, fb, fb_w * 4);
     SDL_RenderClear(ren);
     {
-        SDL_Rect d = {disp_x, disp_y, fb_w, fb_h};
-        SDL_RenderCopy(ren, tex, 0, &d);
+        SDL_FRect d = {(float)disp_x, (float)disp_y, (float)fb_w, (float)fb_h};
+        SDL_RenderTexture(ren, tex, NULL, &d);
     }
     SDL_RenderPresent(ren);
     SDL_PumpEvents();
@@ -210,22 +209,22 @@ void port_gfx_present_frame(const uint32_t *px, int w, int h) {
     static int ftex_w, ftex_h;
     if (!px || w <= 0 || h <= 0 || is_headless()) return;
     if (!win) {
-        if (SDL_InitSubSystem(SDL_INIT_VIDEO) != 0) { fprintf(stderr, "SDL video: %s\n", SDL_GetError()); headless = 1; return; }
-        win = SDL_CreateWindow("Capcom vs. SNK 2", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 960, 720, SDL_WINDOW_RESIZABLE);
-        ren = win ? SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED) : 0;
+        if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) { fprintf(stderr, "SDL video: %s\n", SDL_GetError()); headless = 1; return; }
+        win = SDL_CreateWindow("Capcom vs. SNK 2", 960, 720, SDL_WINDOW_RESIZABLE);
+        ren = win ? SDL_CreateRenderer(win, NULL) : 0;
         if (!ren) { fprintf(stderr, "SDL renderer: %s\n", SDL_GetError()); headless = 1; return; }
     }
-    SDL_RenderSetLogicalSize(ren, 640, 480);
+    SDL_SetRenderLogicalPresentation(ren, 640, 480, SDL_LOGICAL_PRESENTATION_STRETCH);
     if (!ftex || ftex_w != w || ftex_h != h) {
         if (ftex) SDL_DestroyTexture(ftex);
-        SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");  /* bilinear when stretching the frame to the window (SDL default is nearest) */
         ftex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, w, h);
+        if (ftex) SDL_SetTextureScaleMode(ftex, SDL_SCALEMODE_LINEAR);  /* bilinear when stretching the frame to the window */
         ftex_w = w; ftex_h = h;
     }
     if (!ftex) return;
     SDL_UpdateTexture(ftex, 0, px, w * 4);
     SDL_RenderClear(ren);
-    SDL_RenderCopy(ren, ftex, 0, 0);  /* null dst: whole 640x480 logical area, i.e. stretched to 4:3 */
+    SDL_RenderTexture(ren, ftex, NULL, NULL);  /* null dst: whole 640x480 logical area, i.e. stretched to 4:3 */
     SDL_RenderPresent(ren);
     SDL_PumpEvents();
 #else
