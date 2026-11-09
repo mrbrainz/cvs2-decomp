@@ -15,6 +15,13 @@ Read only the relevant dated archive when historical detail is needed. Archives 
 
 ## Current handoffs
 
+- 2026-11-09 (Match: matching pipeline upgrades R174, R176, R177, +0 matched, 1,926 game INCLUDE_ASM; Gemini):
+  - R174: fixed `tools/match_gate_fix.py:_save_record()` to invalidate downstream tiers (`t1`..`t5`); recorded `input_sha` in `tools/match_ladder.py` and re-ran downstream tiers when input fingerprint changes; relaxed `tools/match_repair.py:classify()` to allow `score <= 20` and added `tucmp.py` scoring fallback. Swept 85 orphaned/R170 targets on CPU. Unit tests pass.
+  - R176: upgraded `tools/match_bundle.py` and `tools/match_daemon.py` with real TU-context scoring via `tucmp.py`, injection of TU-top declarations and up to 2 matched siblings from `src/<tu>.c` by callee/global/opcode overlap, added `BUNDLE_VERSION` and `--reopen-t4` option. Unit tests in `tools/test_match_bundle.py` pass.
+  - R177: updated `tools/automatch.py` context generation (`prototypes(tu)`) to harvest live function definitions, static helpers and typed externs from `src/<tu>.c` and across `src/*.c`; surveyed unmapped `M2C_FIELD` offsets; ran parallel CPU sweep across 1,226 `diff 31+` and `no-compile` game functions, promoting 34 improved drafts into `try/matching/matching.db`.
+  - Verification: `ninja` clean byte-identical check OK, `coverage.py --check` OK. Released Match and Docs rows.
+
+
 - 2026-11-09 (Match: R175 twin campaign & near-twin relaxation, +13 game matches, 1,939 -> 1,926; Antigravity):
   1. Solved anchor functions and transplanted exact-twin siblings across 5 clusters:
      - `pshl19/pshl19_03_mov00` (128 insns) & `pshl2e/pshl2e_03_mov00`: matched via structured `temp_s2 <= (s16) fptosi(...)` and position updates. Bit-for-bit MATCH.

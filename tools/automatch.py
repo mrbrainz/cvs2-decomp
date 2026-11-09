@@ -142,20 +142,41 @@ def typedef_names(s):
     return names
 
 
-def prototypes():
-    """name -> declaration, from every src/*.c (first one wins) and include/*.h."""
+def prototypes(tu=None):
+    """name -> declaration, from target src/<tu>.c, all src/*.c and include/*.h."""
     decl = {}
     files = [f"src/{f}" for f in sorted(os.listdir("src")) if f.endswith(".c")]
     # TU-local typedefs (camera_1459C0.c ScrollWorkCam) are not in the shared context:
     # a decl using one makes m2c reject the whole context, so every draft fails as `m2c`
     local = set()
     for f in files:
+        if tu and f == f"src/{tu}.c":
+            continue
         local |= typedef_names(open(f).read())
     hdrs = "".join(open(f"include/{h}").read() for h in os.listdir("include") if h.endswith(".h"))
     local -= typedef_names(hdrs)
     loc = re.compile(rf"\b(?:{'|'.join(sorted(local))})\b") if local else None
+
+    # Target TU declarations & static helpers first (if tu provided)
+    if tu and os.path.isfile(f"src/{tu}.c"):
+        s = open(f"src/{tu}.c").read()
+        for m in re.finditer(r"^((?:static\s+|extern\s+)?(?:const\s+)?[\w*]+[\s*]+(\w+)\s*\([^;{}]*\))\s*\{", s, re.M):
+            sig, name = m.group(1), m.group(2)
+            if name not in ('if', 'while', 'for', 'switch'):
+                decl[name] = sig.strip() + ';'
+        for m in list(re.finditer(r"^(?:extern )?[A-Za-z_][\w ]*?[\s*]+(\w+)\(([^;{}]*)\);", s, re.M)) + \
+                 list(re.finditer(r"^extern (?:struct \{[^{}]*\} )?[^;({]*?(\w+)(\[[^\]]*\])*;", s, re.M)):
+            declaration = re.sub(r'^asm\s+', '', m.group(0))
+            decl[m.group(1)] = declaration
+
+    # Harvest from all source files: matched definitions and extern declarations
     for f in files:
         s = open(f).read()
+        for m in re.finditer(r"^((?:extern\s+)?(?:const\s+)?[\w*]+[\s*]+(\w+)\s*\([^;{}]*\))\s*\{", s, re.M):
+            sig, name = m.group(1), m.group(2)
+            if name not in ('if', 'while', 'for', 'switch') and name not in decl:
+                if not (loc and loc.search(sig)):
+                    decl[name] = sig.strip() + ';'
         for m in list(re.finditer(r"^(?:extern )?[A-Za-z_][\w ]*?[\s*]+(\w+)\(([^;{}]*)\);", s, re.M)) + \
                  list(re.finditer(r"^extern (?:struct \{[^{}]*\} )?[^;({]*?(\w+)(\[[^\]]*\])*;", s, re.M)):
             if loc and loc.search(m.group(0)):
