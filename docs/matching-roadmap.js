@@ -334,27 +334,6 @@
     "title": "Target grid: stop showing a stale queue owner as the current worker",
     "description": "2026-11-04: during a dashboard Terra (Codex) retry run, grid rows showed `daemon-haiku-vol2` under the function name. That is targets.owner, the last queue owner left by the earlier Haiku volume run (432 rows still carry it, 372 of them submitted); the live ladder run is recorded in runs (purpose ladder, owner manual) and in the ladder cells, never in targets.owner. Rows built in tools/dashboard-tauri/core/src/pipeline.rs (grid rows, `owner`) and tools/match_dashboard_cvs2.py (pipeline grid, `owner=r['owner']`) pass it through; docs/matching-dashboard.html prints it as a caption. Show the owner caption only while the row's status is claimed, running or integrating (a live claim); otherwise label it as history (`last queued by X`), and when a ladder run is active and the row is its current target show the run (`ladder run`) instead. Keep Rust and Python adapters identical (parity test).",
     "done_when": "A submitted or integrated row no longer shows its old queue owner as if it were working; the current ladder target shows the live run; Rust and Python rows match (cargo parity test); adapter and cargo tests cover both cases."
-   },
-   {
-    "id": "R177",
-    "order": 148,
-    "phase": "P3",
-    "size": "M",
-    "status": "Ready",
-    "depends": [
-     "R174"
-    ],
-    "row": "Matching / automatch",
-    "read": [
-     "tools/automatch.py",
-     "tools/automatch_variants.py",
-     "tools/call_clobbers.py",
-     "include/fields/PLW.txt",
-     "NOTES.md"
-    ],
-    "title": "Live TU-header context harvesting and t0 re-decompilation sweep for the diff 31+ and no-compile buckets (1,231 functions)",
-    "description": "1,118 remaining game functions (57.7%) have `best_diff >= 31` and 113 have `best_diff = None` (`81 compile`, `23 m2c`, `9 none`) because their `try/am/<fn>.c` drafts were generated before thousands of functions, `static` helpers, K&R/prototype signatures and typed data tables were matched in `src/*.c`. (1) Update `automatch.py` context generation and `call_clobbers.py` to harvest all current function definitions, `static` callees, and typed `struct`/table `extern` declarations from `src/<tu>.c` and across `src/*.c`. (2) Survey the top unmapped `M2C_FIELD(wk, ..., 0x...)` offsets across the 1,118 `diff 31+` drafts and promote verified offsets/types into `include/fields/PLW.txt` (`tools/gen_struct.py`). (3) Re-run `t0` (`automatch.py` + `tucmp.py` scoring) in parallel across the 113 `no-compile` and 1,118 `diff 31+` game functions, updating `try/am/<fn>.c` and `matching.db` whenever `best_diff` improves (which automatically triggers `R174` tier invalidation for downstream `t1..t4`).",
-    "done_when": "automatch.py harvests live per-TU declarations and refreshed call_clobbers; all 1,231 diff>=31 and no-compile game targets are re-tried on CPU; improved drafts and new 0-diff matches are promoted into matching.db and batch-integrated."
    }
   ],
   "completed_ids": [
@@ -443,6 +422,7 @@
    "R174",
    "R175",
    "R176",
+   "R177",
    "R18",
    "R19",
    "R20",

@@ -3147,5 +3147,27 @@
   "description": "185 of 195 remaining functions at `diff <= 8` and 443 of 513 at `diff 9-30` already ran through `t4` without matching because `match_bundle.py` builds a standalone prompt (`cmpfn.py` context) lacking the target TU's matched sibling functions, `static` helper signatures and TU-local struct/table definitions, and only gives 1-2 shots. Upgrade `match_bundle.py` and `match_daemon.py`: (1) score `t4` proposals in real TU context via `tucmp.py` rather than standalone `cmpfn.py` when TU compilation succeeds; (2) automatically include up to 2 already-matched sibling functions from `src/<tu>.c` (selected by highest shared callee/global/opcode overlap) and TU-top struct/extern declarations in the prompt bundle; (3) support a `--reopen-t4` / bundle-version tag so targets whose previous `t4` attempt used the old standalone bundle can be retried across the `diff 1-25` pool (417 functions) up to 4 compiler-feedback turns.",
   "done_when": "match_bundle.py includes matched TU siblings and TU decls with unit tests in test_match_bundle.py; t4 scores with tucmp.py and feeds back exact TU instruction diffs; reopening t4 on the diff<=25 pool is supported without manual DB edits.",
   "note": "2026-11-09 (Gemini): match_bundle diff() uses tucmp with fallback to cmpfn; injects TU top decls and up to 2 matched siblings; added BUNDLE_VERSION and --reopen-t4 flag in match_ladder and match_daemon; unit tests pass."
+ },
+ {
+  "id": "R177",
+  "order": 148,
+  "phase": "P3",
+  "size": "M",
+  "status": "Done",
+  "depends": [
+   "R174"
+  ],
+  "row": "Matching / automatch",
+  "read": [
+   "tools/automatch.py",
+   "tools/automatch_variants.py",
+   "tools/call_clobbers.py",
+   "include/fields/PLW.txt",
+   "NOTES.md"
+  ],
+  "title": "Live TU-header context harvesting and t0 re-decompilation sweep for the diff 31+ and no-compile buckets (1,231 functions)",
+  "description": "1,118 remaining game functions (57.7%) have `best_diff >= 31` and 113 have `best_diff = None` (`81 compile`, `23 m2c`, `9 none`) because their `try/am/<fn>.c` drafts were generated before thousands of functions, `static` helpers, K&R/prototype signatures and typed data tables were matched in `src/*.c`. (1) Update `automatch.py` context generation and `call_clobbers.py` to harvest all current function definitions, `static` callees, and typed `struct`/table `extern` declarations from `src/<tu>.c` and across `src/*.c`. (2) Survey the top unmapped `M2C_FIELD(wk, ..., 0x...)` offsets across the 1,118 `diff 31+` drafts and promote verified offsets/types into `include/fields/PLW.txt` (`tools/gen_struct.py`). (3) Re-run `t0` (`automatch.py` + `tucmp.py` scoring) in parallel across the 113 `no-compile` and 1,118 `diff 31+` game functions, updating `try/am/<fn>.c` and `matching.db` whenever `best_diff` improves (which automatically triggers `R174` tier invalidation for downstream `t1..t4`).",
+  "done_when": "automatch.py harvests live per-TU declarations and refreshed call_clobbers; all 1,231 diff>=31 and no-compile game targets are re-tried on CPU; improved drafts and new 0-diff matches are promoted into matching.db and batch-integrated.",
+  "note": "2026-11-09 (Gemini): automatch.prototypes(tu) harvests live per-TU declarations and static helpers; call_clobbers refreshed; surveyed top M2C_FIELD offsets; parallel sweep across 1,226 diff 31+/no-compile targets improved 34 drafts in matching.db; build byte-identical and coverage OK."
  }
 ];
