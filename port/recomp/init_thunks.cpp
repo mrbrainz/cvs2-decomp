@@ -57,13 +57,15 @@ void thunk_flInitialize(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
     bootstrap_iop_gs(ram, *c, *rt);
     flinit_tail(ram, *c, *rt);                    // continues on the thread; returns 1 via flinit_resume
 }
-void thunk_flMeltTransTerminate(uint8_t *ram, R5900Context *c, PS2Runtime *) {
-    // 0x1452A0 (JAL Texture_Init 0x145078): free(0x4706C0), free(0x4706D4)
-    // via newlib free 0x121820, then zero both. The probe arena replaces
-    // guest malloc, so only the never-allocated (null) case is accepted.
+void thunk_flMeltTransTerminate(uint8_t *ram, R5900Context *c, PS2Runtime *rt) {
+    // 0x1452A0 (src/st09.c): flReleaseSSHandle(pl_mt[4]); flReleaseSSHandle(pl_mt[9]); zero both.
+    // pl_mt = 0x4706B0, so the handles are 0x4706C0 / 0x4706D4, created by flMeltTransInitialize via
+    // guest flCreateSSHandle 0x121570 (flib system-memory handles, not the probe arena). P55: release
+    // non-null handles through the guest flReleaseSSHandle 0x121820 (was misread as newlib free).
     for (uint32_t a : {0x4706c0u, 0x4706d4u}) {
         uint32_t p; std::memcpy(&p, span(ram, a, 4), 4);
-        if (p) throw Unimplemented(0x00121820, "flMeltTransTerminate: free of a guest malloc block");
+        if (p) { std::fprintf(stderr, "[melt] release SS handle %#x (%#x)\n", p, a); callback(ram, *c, *rt, 0x00121820, &p, 1); }
+        std::memset(span(ram, a, 4), 0, 4);
     }
     c->pc = word(*c, 31);
 }
