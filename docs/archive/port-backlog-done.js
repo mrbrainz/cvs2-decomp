@@ -620,5 +620,23 @@
   "description": "About 45% of active time in the menu scene: GSCpuBackend::SampleTexture (per-pixel lambda), WritePixel, Submit and GSMem::ReadTexture. Candidates (UNVERIFIED): hoist per-draw state out of the per-pixel path, nearest-filter fast path for 1:1 and constant-s triangles, texture page cache hits, skip depth/alpha work when state makes it a no-op, scanline spans instead of per-pixel calls. Vendor code under tools/compilers/ps2recomp is a local checkout: carry any change as a patch in tools/ (like tools/ps2recomp-dbuff-fb1.patch). Must stay pixel-identical (compare PNGs of the P44 scene capture before and after).",
   "done_when": "Menu-scene flips/s measured before and after (same 40 s pad script, memory cards in cwd); GS share in `sample` drops; PNG of the scene capture is byte-identical.",
   "note": "2026-11-08 DONE. Measured on the gated fight replay (try/scratch/p48/run.sh, flips/s from the probe's per-second log via try/scratch/p48/rate.py; mc0/mc1 copies in cwd): baseline menus 17.7, fight 15.0 flips/s, gate flip 2043 at t+110 s. Profile (sample, 10 s in the fight, try/scratch/p48/fight.sample.txt): EE, VU1 and GS all on one thread; GS about half (WritePixel 1143, SampleTexture lambda 1096, Submit 486, ReadTexture with memmove about 500 samples). Changes, tools/ps2recomp-gs-perf.patch (applied by tools/setup_vendor.sh): (1) GSMem::TexturePageCache::Resolve reads VRAM directly instead of copying an 8 KiB page on every miss (thrashed across pages): menus 19.0, fight 16.0, PNG identical. (2) GSThreadedBackend (include/runtime/gs/gs_threaded_backend.h) wraps GSCpuBackend: draws, CLUT loads, transfers, uploads and VRAM writes are queued in order to one worker thread; every call returning data or presenting drains first. Each command carries the caller's fegetround() mode because the VU1 interpreter runs XGKICK submits under FE_TOWARDZERO (without this every pixel differed by up to 5). PS2_GS_SYNC=1 disables the worker. Result: menus 27.5, fight 30.0 flips/s (2x), gate at t+77 s; the scene PNG is byte-identical to the baseline (md5 1ab0c86f4813c461e13705b69deb310f), deterministic across runs. Remaining main-thread cost is EE + VU1 + IOP (P49, P50)."
+ },
+ {
+  "id": "P52",
+  "order": 42,
+  "phase": "Q3",
+  "size": "M",
+  "status": "Done",
+  "depends": [],
+  "row": "Port / Static recomp",
+  "read": [
+   "P05 note",
+   "try/scratch/p05/moves.sh (local; MOVES= pad script)"
+  ],
+  "title": "Recomp freezes after a hadouken (fireball): flips stop, game thread stuck",
+  "description": "Throwing a hadouken in the recomp fight (Ryu vs Kyo, ice stage) stops flFlip: flips stay at the hadouken frame while the VBlank/SIF pad DMA keeps running. Reproduced by script (CVS2_PROBE_PAD fight replay + down, down-forward, forward + Square at flip 2600: freeze at flip 2618) with sound on and with CVS2_SOUND=0, so it is not the P05 sound HLE; user hit it live as well (flip 3501, 2977). Likely the projectile (shell/effect PLW) spawn path: find where the game thread spins (lldb/sample the probe, or log guest PCs) and fix it in our code (never edit PS2Recomp).",
+  "done_when": "The scripted hadouken run keeps flipping past the projectile, and the gated capture md5 is unchanged.",
+  "note": "2026-11-09 DONE. Cause: the probe's guest closure (tools/recomp_closure.py) did not contain pshl00_00_move 0x29B440. pshl00_set builds its address in code (lui + addiu $v1,-0x4BC0 at 0x29B3C4) and Hitck_move calls it later through the PLW move pointer (JALR 0x2D85AC); the runtime logged [guest-branch:missing-target] and the main thread went Dormant (EeScheduler snapshot: thread 1 status 5, pc 0x29B440, ra 0x2D85B4) while the ADX vsync thread kept running. Fix (commit 37e0fde4): inventory() also follows address-taken edges, i.e. an included body that builds the exact start of a generated function with lui + addiu/ori pulls it in (test_recomp_closure test_address_taken_edge). Closure 12,922 -> 13,216 bodies. Scripted hadouken x2 (try/scratch/p05/moves.sh MOVES=...) keeps flipping to 6201 with no stall or missing target; gated capture md5 b99a81399f97a0ee5bb0f2e06cd3b648 unchanged; fight 30.0 flips/s, menus 47.8. Targets reached only through pointers stored in data tables are still not covered (none hit so far).",
+  "origin": "User live test of P05, 2026-11-09"
  }
 ];
