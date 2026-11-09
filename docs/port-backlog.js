@@ -367,7 +367,7 @@
     "order": 43,
     "phase": "Q3",
     "size": "M",
-    "status": "Ready",
+    "status": "In progress",
     "depends": [],
     "row": "Port / Static recomp",
     "read": [
@@ -378,6 +378,7 @@
     "title": "Wrong move voice/SE lines in live fights (sound HLE id mapping)",
     "description": "User live run 2026-11-09 (Ryu): Hurricane Kick plays the Shoryuken voice line; Shoryuken plays no sound; Hadouken plays a sound that is not a move line. Points at a wrong request-to-sample mapping (bank/index offset or wrong pack) in the sd*N HLE (sound_hle.cpp -> host_snd). UNVERIFIED: cause not traced; capture the sd*N request ids per move and compare with the voice pack index.",
     "done_when": "Ryu Hadouken, Shoryuken and Hurricane Kick each play their own voice line in a live run; request ids per move recorded with addresses.",
+    "note": "2026-11-09: cause found and fixed, awaiting user live check. PCSX2 (DebugServer, conditional bp on sdRequestN 0x304660, a0==0x33): real game sends id 0x19 for Ryu's Hurricane Kick, same as the port (caller CpSnd_pl_vo_Req 0x2BD3F0 <- pl_chr_tbl_sd 0x2BEBD0, data code 0x3019); real tsb2_005528D0 slot-3 table matches our pack. User labels of rendered Tseq entries: 0x18 Hadouken, 0x19 Tatsumaki, 0x1A Shoryuken short. Fix: host_snd.c tmsndRequest plays Tseq[id] instead of Tseq[rec[9]] (rec[9] meaning UNVERIFIED; IRX path not traced). Offline renders of ids 0x18/0x19/0x1A match those lines byte for byte; make -C port test OK; gated replay md5 b99a81399f97a0ee5bb0f2e06cd3b648, fight 30.0 flips/s. Also affects stage/system SE whose rec[9] != id (system pack 23 of 94 records). Code landed inside another session's commits 413653de (host_snd.c) and b98d6b49 (sound_hle.cpp caller logging).",
     "origin": "user live run 2026-11-09"
    },
    {
