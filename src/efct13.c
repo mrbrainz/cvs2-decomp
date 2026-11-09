@@ -74,7 +74,39 @@ void efct13_mov(PLW *wk) {
     efct13_mov_jp__56[wk->unk_020]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/efct13", type_0000_001815E0);
+extern M2C_UNK ef_char_set(PLW *, u8 *, M2C_UNK);
+void type_0000_001815E0(PLW *wk);
+void type_0000_001815E0(PLW *wk) {
+    struct copyvec { f32 v[3]; };
+    PLW *temp_s0;
+    s8 temp_a0;
+    u8 **slot;
+
+    temp_s0 = wk->owner;
+    temp_a0 = wk->unk_005;
+    slot = (u8 **)((u8 *)wk + 0xC0);
+    switch (temp_a0) {
+    case 0:
+        wk->unk_005 = temp_a0 + 1;
+        wk->unk_022 = 0;
+        /* fallthrough */
+    case 1:
+        if (temp_s0->frame->eff_no != 0) {
+            wk->unk_002 = 1;
+            if (wk->unk_022 != temp_s0->frame->eff_no) {
+                wk->unk_022 = temp_s0->frame->eff_no;
+                ef_char_set(wk, *slot, (s32)temp_s0->frame->eff_no);
+            }
+            wk->dir = temp_s0->dir;
+            *(struct copyvec *)((u8 *)wk + 0x3C) = *(struct copyvec *)((u8 *)temp_s0 + 0x3C);
+            break;
+        } else {
+            wk->unk_002 = 0;
+            wk->unk_022 = 0;
+            break;
+        }
+    }
+}
 
 void efct13_die(PLW *wk) {
     wk->unk_004 += 1;
