@@ -893,7 +893,41 @@ void pl23_sp40(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0x12);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sp41);
+extern u16 sp4key_tbl__525[3];
+void pl23_sp41(PLW *wk);
+void pl23_sp41(PLW *wk) {
+    s16 temp_v1;
+    s16 temp_v1_2;
+
+    pl_char_move(wk);
+    if ((wk->unk_3C0[0] == 0) && (wk->frm_03 == 1)) {
+        wk->frm_03 = 0;
+        wk->unk_3C0[0] = 1;
+        CpSnd_pl_vo_Req(wk, 0x2B);
+        CpSnd_pl_vo_Req(wk, 6);
+    }
+    if (wk->lever_act & sp4key_tbl__525[wk->unk_142]) {
+        ;
+    } else {
+        wk->timer2 = 0;
+    }
+    temp_v1 = wk->timer;
+    if (temp_v1 != 0) {
+        wk->timer = temp_v1 - 1;
+    } else {
+        temp_v1_2 = wk->timer2;
+        if (temp_v1_2 != 0) {
+            wk->timer2 = temp_v1_2 - 1;
+        }
+    }
+    if ((wk->timer | wk->timer2) == 0) {
+        wk->step += 1;
+        wk->timer2 = 0;
+        wk->timer = 0;
+        CpSnd_pl_vo_Req(wk, 0x2C);
+        pl_char_set(wk, 2, wk->unk_142 + 0x15);
+    }
+}
 
 void pl23_sp42();
 void pl23_sp42(PLW *wk) {
@@ -1069,7 +1103,22 @@ void pl23_sp62(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sp63);
+void pl23_sp63(PLW *wk);
+void pl23_sp63(PLW *wk) {
+    s8 temp_a0;
+
+    pl_char_move(wk);
+    pl23_se_set(wk);
+    temp_a0 = wk->frm_03;
+    if (temp_a0 != 0) {
+        if (wk->dir == 0) { wk->pos_x -= (s8)temp_a0; } else { wk->pos_x += (s8)temp_a0; }
+        wk->frm_03 = 0;
+    }
+    if ((s8) wk->frm_flags < 0) {
+        wk->step += 1;
+        pl_char_set(wk, 2, wk->unk_142 + 0x26);
+    }
+}
 
 void pl23_sp64();
 void pl23_sp64(PLW *wk) {
@@ -1094,7 +1143,18 @@ void pl23_sp65(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_sp66);
+void pl23_sp66(PLW *wk);
+void pl23_sp66(PLW *wk) {
+    s8 temp_v1;
+
+    pl_suki_move();
+    temp_v1 = wk->frm_03;
+    if (temp_v1 != 0) {
+        if (wk->dir == 0) { wk->pos_x -= (s8)temp_v1; } else { wk->pos_x += (s8)temp_v1; }
+        wk->frm_03 = 0;
+    }
+    pl23_se_set(wk);
+}
 
 extern void (*pl23_sp7_tbl__672[])();
 void pl23_sp7();

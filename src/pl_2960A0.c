@@ -347,8 +347,8 @@ s32 em_super_ck(void *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", oricom_ok_ck);
 
-s32 pl_sp_ok_ck_1(void *, M2C_UNK);
-s32 pl_sp_ok_ck_1(void *, M2C_UNK);
+s32 pl_sp_ok_ck_1(void *arg0, s32 arg1);
+s32 pl_sp_ok_ck_1(void *arg0, s32 arg1);
 s32 pl_max_start_ok_ck(PLW *, M2C_UNK, M2C_UNK);
 s32 max_start_ok_ck(PLW *arg0);
 s32 max_start_ok_ck(PLW *arg0) {
@@ -461,7 +461,15 @@ void pl_sp_ok(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s8 *, 0x198) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_sp_ok_ck_1);
+s32 pl_sp_ok_ck_1(void *arg0, s32 arg1) {
+    M2C_FIELD(arg0, s8 *, 0x183) = 0;
+    M2C_FIELD(arg0, s8 *, 0x184) = 0;
+    if (M2C_FIELD(arg0, s8 *, 0x159) == -1) {
+        return 0;
+    }
+    if (Sys->unk_13B != 0 || Sys->unk_13E != 0 || Sys->unk_032 != 0 || M2C_FIELD(arg0,s8 *,0x180) != 0) return 0;
+    pl_sp_ok(arg0,arg1); return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_sp_ok_ck_2);
 
