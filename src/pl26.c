@@ -377,7 +377,7 @@ s32 cmd_reflect_ck(s32 arg0);
 s32 cmd_sp_arrow_ck(s32 arg0);
 s32 cmd_sp_bit_ck(PLW *arg0);
 s32 cmd_sp_shoot_ck(s32 arg0);
-s32 cmd_sword_ck(s32);
+s32 cmd_sword_ck(s32 arg0);
 s32 cmd_teleport_ck(s32 arg0);
 s32 cmd_through_ck(s32 arg0);
 void pl26_special_ck();
@@ -465,7 +465,39 @@ s32 cmd_sp_shoot_ck(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl26", cmd_sword_ck);
+s32 cmd_623p_check();
+s32 cmd_sword_ck(s32 arg0) {
+    s32 temp_v0;
+    s32 temp_s1;
+
+    temp_s1 = arg0 + 0x2C8;
+    temp_v0 = cmd_623p_check(arg0, temp_s1);
+    if (temp_v0 == 1) {
+        if (M2C_FIELD(arg0, s8 *, 0x157) == 0) {
+            if (pl_sp_ok_ck(arg0) == 1) {
+                pl_special_set((PLW *) arg0);
+                M2C_FIELD(arg0, s16 *, 0x200) = 1;
+                M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+                M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+                pl_sp_punch(arg0, temp_s1);
+                return 1;
+            }
+            goto block_7;
+        }
+        if (pl_sp_ok_ck2(arg0) == 1) {
+            pl_special_set((PLW *) arg0);
+            M2C_FIELD(arg0, s16 *, 0x200) = 1;
+            M2C_FIELD(arg0, s8 *, 0x1AF) = 1;
+            pl_sp_punch(arg0, temp_s1);
+            return 1;
+        }
+block_7:
+        /* Duplicate return node #8. Try simplifying control flow for better match */
+        goto failure;
+    }
+failure:
+    return 0;
+}
 
 s32 cmd_teleport_ck(s32 arg0) {
     void *temp_s0;

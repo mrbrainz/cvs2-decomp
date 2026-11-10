@@ -1303,7 +1303,53 @@ void pl1b_spa1(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_spa2);
 
-INCLUDE_ASM("asm/nonmatchings/pl1b", pl1b_spa3);
+extern M2C_UNK pl1b_spa3_tbl__828;
+void pl1b_spa3(PLW *arg0);
+void pl1b_spa3(PLW *arg0) {
+    struct { s8 p[0x2]; u8 v; } *fa_temp_s0_2;
+    s16 temp_v1;
+    s16 temp_v1_2;
+    s8 temp_v1_3;
+    u32 temp_v1_4;
+    u8 temp_v0;
+    void *temp_s0;
+
+    temp_s0 = (u8 *)arg0 + 0x3C0;
+
+    fa_temp_s0_2 = (void *)temp_s0;
+    arg0->opp->unk_189[1] = 3;
+    pl_char_move(arg0);
+    catch_hosei0(arg0);
+    temp_v1 = arg0->timer2 - 1;
+    arg0->timer2 = temp_v1;
+    if ((s16) temp_v1 <= 0) {
+        arg0->timer2 = ((s16 *)&pl1b_spa3_tbl__828)[arg0->unk_142];
+        temp_v0 = fa_temp_s0_2->v;
+        if (temp_v0 == 0) {
+            fa_temp_s0_2->v = (u8) (temp_v0 + 1);
+            catch_dm_calc(arg0, arg0->unk_142 + 0x42);
+        } else {
+            catch_dm_calc2(arg0, arg0->unk_142 + 0x42);
+        }
+    }
+    temp_v1_2 = arg0->timer - 1;
+    arg0->timer = temp_v1_2;
+    if ((s16) temp_v1_2 <= 0) {
+        arg0->step += 1;
+        pl_char_set(arg0, 2, arg0->unk_142 + 0x30);
+    }
+    temp_v1_3 = arg0->unk_020 - 1;
+    arg0->unk_020 = temp_v1_3;
+    if ((s8) temp_v1_3 == 0) {
+        arg0->unk_020 = 0xF;
+        temp_v1_4 = ((struct { u8 pad[0x21]; u8 val; } *)arg0)->val + 1;
+        arg0->unk_021 = temp_v1_4;
+        if (((u8) temp_v1_4) == 3) {
+            arg0->unk_020 = 0x64;
+        }
+        CpSnd_pl_vo_Req(arg0, 0x2C);
+    }
+}
 
 void pl1b_spa4();
 void pl1b_spa4(PLW *wk) {

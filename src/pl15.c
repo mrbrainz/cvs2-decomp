@@ -143,7 +143,50 @@ void pl15_nml_p00(void *arg0, s32 arg1) {
     pl_atck_nml((s32) arg0, var_a1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl15", pl15_nml_k00);
+void pl15_nml_k00(void *arg0, M2C_UNK arg1);
+void pl15_nml_k00(void *arg0, M2C_UNK arg1) {
+    M2C_UNK var_a1;
+    u8 temp_v1;
+
+    M2C_FIELD(arg0, s8 *, 7) = (s8) (M2C_FIELD(arg0, s8 *, 7) + 1);
+    temp_v1 = M2C_FIELD(arg0, u8 *, 0x142);
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x2A) {
+            var_a1 = 6;
+        } else {
+            var_a1 = 7;
+        }
+        break;
+    case 1:
+        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x30) {
+            var_a1 = 8;
+        } else {
+            var_a1 = 9;
+        }
+        break;
+    case 2:
+        ((PLW *)arg0)->step = 2;
+        if (M2C_FIELD(arg0, u16 *, 0x206) & 4) {
+            M2C_FIELD(arg0, s8 *, 0x3C0) = 8;
+            M2C_FIELD(arg0, s8 *, 0x3C1) = 0x40;
+            var_a1 = 0x1E;
+        } else {
+            if (M2C_FIELD(arg0, s16 *, 0x202) < 0x34) {
+                var_a1 = 0xA;
+            } else {
+                var_a1 = 0xB;
+            }
+            M2C_FIELD(arg0, s8 *, 0x3C0) = 9;
+            M2C_FIELD(arg0, s8 *, 0x3C1) = 0x40;
+        }
+        break;
+    default:
+        var_a1 = arg1;
+        break;
+    }
+    pl_atck_nml(arg0, var_a1);
+}
 
 void pl15_to_ura();
 void pl15_nml_k02();
