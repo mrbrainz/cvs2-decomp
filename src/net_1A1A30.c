@@ -293,7 +293,19 @@ void gouki_mp_on(void) {
     player_work[1].unk_002 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/net_1A1A30", gouki_mp_off);
+void gouki_mp_off();
+void gouki_mp_off(arg0)
+void *arg0;
+{
+    s16 *p = (s16 *)((u8 *)Sys + 0x11C);
+    if (*p <= -1) {
+        if (M2C_FIELD(arg0, s16 *, 0x144) >= 0) {
+            *p = 0;
+        }
+    }
+    player_work->unk_002 = 1;
+    player_work[1].unk_002 = 1;
+}
 
 void hibiki_mp_on0(void) {
     gouki_mp_on();
@@ -307,7 +319,7 @@ void hibiki_mp_on1(void) {
 }
 
 M2C_UNK bg_set(s32);
-M2C_UNK gouki_mp_off();
+void gouki_mp_off();
 extern s32 bg_type;
 void hibiki_mp_off();
 void hibiki_mp_off(void) {

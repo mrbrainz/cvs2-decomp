@@ -13,7 +13,49 @@ s32 GameoverMainMove(void) {
     return GameTransSet((void *)draw_dm00);
 }
 
-INCLUDE_ASM("asm/nonmatchings/gameover", gameover_load);
+extern s32 RAM_FREE_WORK_START;
+M2C_UNK sdContVoiceLoadN();
+extern s32 gover_gp;
+extern s8 gover_id;
+void gameover_load(void);
+void gameover_load(void) {
+    if (LoadBusyCheck() == 0) {
+        Sys->unk_000[3] = 2;
+        Sys->unk_000[0x2E] = 1;
+        Sys->unk_03B[0xD7] = 1;
+        Palette_Init(2);
+        Texture_Init();
+        Work_init_all();
+        LoadReqKill();
+        camera_init(0);
+        bg_set(0);
+        fog_init(0);
+        light_set(0);
+        screen_init();
+        if (Sys->unk_03B[0x1E] != 0) {
+            u8 *base = (u8 *)RAM_FREE_WORK_START;
+            memcpy(base + 0x360000, base + 0x60000, 0x12B000);
+            load_set(7);
+            load_set(8);
+            load_set(0x16);
+        } else {
+            load_set(7);
+            load(8);
+            load(0x16);
+        }
+        sdContVoiceLoadN();
+        if (Sys->unk_03B[0xCD] == 0) {
+            if (Sys->unk_000[0x2C] & 1) {
+                gover_id = 0;
+            } else {
+                gover_id = 1;
+            }
+        } else {
+            gover_id = Sys->unk_13F[0];
+        }
+        gover_gp = *(s32 *)((u8 *)&player_work->unk_558[0x1C] + gover_id * 0x5D0);
+    }
+}
 
 extern s32 gover_gp;
 extern s8 gover_id;
