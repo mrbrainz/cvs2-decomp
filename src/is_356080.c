@@ -5,10 +5,35 @@ s32 is_jisknj();
 
 INCLUDE_ASM("asm/nonmatchings/is_356080", jiritu_makedisp);
 
-INCLUDE_ASM("asm/nonmatchings/is_356080", inc_gun);
+s32 kh_length(s32);
+extern s32 kwin_len;
+s32 inc_gun(s32 arg0);
+s32 inc_gun(s32 arg0) {
+    s32 var_s0;
+    s32 var_s1;
+    s32 temp_s2;
+    s32 var_s3;
+
+    if (arg0 == 0) {
+        return 0;
+    }
+    var_s3 = arg0;
+    var_s1 = 0;
+    var_s0 = 0;
+    temp_s2 = kwin_len - 0xA;
+    while (var_s0 < 9 && var_s3 != 0) {
+        var_s1 += kh_length(var_s3) + 4;
+        if (var_s1 > temp_s2) {
+            break;
+        }
+        var_s0 += 1;
+        var_s3 = kh_followed(var_s3);
+    }
+    return var_s0 == 0 ? 1 : var_s0;
+}
 
 M2C_UNK disp_kouho();
-s32 inc_gun(s32);
+s32 inc_gun(s32 arg0);
 M2C_UNK init_kouho(M2C_UNK, M2C_UNK);
 s32 take_kouho(s32, s32);
 extern s32 gun_nkh;
@@ -79,7 +104,11 @@ INCLUDE_ASM("asm/nonmatchings/is_356080", is_shift);
 
 INCLUDE_ASM("asm/nonmatchings/is_356080", setmean);
 
-INCLUDE_ASM("asm/nonmatchings/is_356080", change_kind);
+void change_kind(s16 *p, s32 n, u16 kind);
+void change_kind(s16 *p, s32 n, u16 kind) {
+u16 k = kind << 12;
+while (n--) { *p = (*p & 0xfff) | k; p++; }
+}
 
 s32 shiftlen();
 s32 shiftlen(s32 arg0) {
@@ -131,7 +160,27 @@ block_4:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/is_356080", is_kata);
+s32 is_kata();
+s32 is_kata(arg0, arg1)
+u16 arg0;
+s32 arg1;
+{
+    s32 var_v0;
+    u16 var_v0_2;
+
+    var_v0_2 = arg0;
+    if (arg1 != 0) {
+        if ((arg0 & 0xFFFF) == 0x213C) {
+            return 1;
+        }
+    }
+    if ((var_v0_2 & 0xFF00) == 0x2500) {
+        var_v0 = 1;
+    } else {
+        var_v0 = 0;
+    }
+    return var_v0;
+}
 
 s32 is_jisknj(s32 arg0) {
     return (arg0 & 0xFFFF) >= 0x3020;
