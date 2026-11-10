@@ -24,6 +24,7 @@ void pl_mv020();
 void pl_dm23();
 void pl_com_clr();
 #include "m2c.h"
+void pl_dm_init1(PLW *wk);
 void dm_grd_init(PLW *wk);
 s32 pl_jatck_set(PLW *arg0);
 void pl_jump_set(PLW *arg0);
@@ -2695,7 +2696,44 @@ void dm_grd_piyo(PLW *wk) {
     pl_char_set(wk, 1, 0xF);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_266FC0", pl_dm_init1);
+typedef struct {
+    char pad[0x20C];
+    s16 unk_20c;
+} PLW_20C;
+extern u8 pl_yure_tbl[];
+void pl_dm_init1(PLW *wk) {
+    s8 temp_a2;
+    s8 temp_v1;
+    s8 temp_v1_2;
+    u8 temp_a1;
+    PLW_20C *p = (PLW_20C *)wk;
+
+    temp_v1 = wk->hitstop;
+    if (temp_v1 > 0) {
+        wk->hitstop = temp_v1 - 1;
+    }
+    temp_v1_2 = wk->unk_14E;
+    if (temp_v1_2 > 0) {
+        wk->unk_14E = temp_v1_2 - 1;
+    }
+    temp_a2 = wk->hitstop;
+    if ((temp_a2 <= 0) && (wk->unk_14E <= 0)) {
+        wk->unk_006 += 1;
+        wk->step = 0;
+        wk->hitstop = 0;
+        wk->unk_14E = 0;
+        pl_move1_move(wk);
+        return;
+    }
+    temp_a1 = wk->unk_186[0];
+    if (temp_a1 != 1) {
+        p->unk_20c = *(s16 *)(pl_yure_tbl + (temp_a2 * 2));
+        if (wk->unk_185 == 0) {
+            p->unk_20c = -p->unk_20c;
+        }
+        hs_char_move();
+    }
+}
 
 extern u8 pl_yure_tbl[];
 void pl_dm_init2(PLW *wk);

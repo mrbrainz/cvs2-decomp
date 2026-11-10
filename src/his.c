@@ -140,7 +140,55 @@ void his_model_002(PLW *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/his", his_model_003);
+typedef struct {
+    f32 f[4];
+} Color4f;
+extern Color4f op_argb_tbl[];
+void his_model_003(PLW *arg0);
+void his_model_003(PLW *arg0) {
+    s8 temp_a1;
+
+    temp_a1 = arg0->unk_004;
+    switch (temp_a1) {                              /* irregular */
+    case 0x0:
+        arg0->unk_004 = (s8) (temp_a1 + 1);
+        arg0->unk_002 = 1;
+        arg0->unk_020 = (s8) Sys->unk_000[0xC];
+        if (arg0->unk_022 == M2C_FIELD(Sys, s16 *, 0xC)) {
+            *(Color4f *)((u8 *)arg0 + 0x60) = op_argb_tbl[7];
+        } else {
+            *(Color4f *)((u8 *)arg0 + 0x60) = op_argb_tbl[5];
+        }
+        /* fallthrough */
+    case 0x1:
+        if (op_dead_check((s32) arg0) == 0) {
+            if (arg0->unk_020 != M2C_FIELD(Sys, s16 *, 0xC)) {
+                arg0->unk_004 = (s8) (arg0->unk_004 + 1);
+                arg0->timer = 6;
+                arg0->unk_020 = (s8) Sys->unk_000[0xC];
+                break;
+            }
+        }
+        break;
+    case 0x2:
+        if (op_dead_check((s32) arg0) == 0) {
+            arg0->timer = (s16) (arg0->timer - 1);
+            if (arg0->timer <= 0) {
+                arg0->unk_004 = 1;
+                if (arg0->unk_022 == M2C_FIELD(Sys, s16 *, 0xC)) {
+                    *(Color4f *)((u8 *)arg0 + 0x60) = op_argb_tbl[7];
+                } else {
+                    *(Color4f *)((u8 *)arg0 + 0x60) = op_argb_tbl[5];
+                }
+                break;
+            }
+        }
+        break;
+    case 0x63:
+        Push_work(arg0);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/his", his_model_004_sub);
 
