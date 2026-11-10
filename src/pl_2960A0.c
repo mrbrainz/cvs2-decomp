@@ -1,6 +1,7 @@
 #include "common.h"
 #include "plw.h"
 #include "m2c.h"
+s32 pl_rensya();
 s32 pl_at_mv_x(PLW *arg0);
 void rate_escape1(PLW *wk);
 void pl_rate_dir_x(PLW *arg0);
@@ -460,13 +461,17 @@ s32 pl_sp_ok_ck2(void *arg0) {
     return pl_sp_ok_ck_1(arg0, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_sp_ok_ck3);
+void pl_sp_ok();
+s32 pl_sp_ok_ck3(s32 arg0);
+s32 pl_sp_ok_ck3(s32 arg0) {
+    if (gc_ck((void *)arg0) == 0 || (M2C_FIELD(arg0, s8 *, 0x1A2) != 0) || (M2C_FIELD(arg0, u8 *, 0x1A1) != 0) || (M2C_FIELD(arg0, s8 *, 4) != 1) || (M2C_FIELD(arg0, s8 *, 5) != 1) || (M2C_FIELD(arg0, u8 *, 0x186) != 1) || (M2C_FIELD(arg0, s8 *, 0x187) != -1) || (M2C_FIELD(arg0, s8 *, 0x157) != 0) || (Sys->unk_13B != 0) || (Sys->unk_13E != 0) || (Sys->unk_032 != 0) || (M2C_FIELD(arg0, s8 *, 0x180) != 0) || (M2C_FIELD(arg0, s8 *, 0x1B3) >= 6)) return 0;
+    pl_sp_ok(arg0,0); return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_btn_ck);
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_btn_ck2);
 
-void pl_sp_ok();
 void pl_sp_ok(void *arg0, s32 arg1) {
     if (arg1 == 0) {
         M2C_FIELD(arg0, s8 *, 0x1A5) = 1;
@@ -658,7 +663,28 @@ void cancel_time_set(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pl_rensya);
+s32 pl_rensya(arg0)
+void *arg0;
+{
+    void *wk = M2C_FIELD(arg0, void **, 0x3B0);
+    if ((Sys->unk_13B == 0) && (Sys->unk_032 == 0) && (M2C_FIELD(wk, u8 *, 0x1F7) == 0) && (((PLW *)arg0)->lever_trg & 0x110)) {
+        M2C_FIELD(arg0, u8 *, 0xA4) = (u8) M2C_FIELD(arg0, u8 *, 0x1B6);
+        if (M2C_FIELD(arg0, u16 *, 0x4F8) & 0x100) {
+            M2C_FIELD(arg0, s8 *, 0x1F9) = 0;
+        } else {
+            M2C_FIELD(arg0, s8 *, 0x1F9) = 1;
+        }
+        if (!(M2C_FIELD(arg0, u16 *, 0x4F4) & 2)) {
+            M2C_FIELD(arg0, s8 *, 0x1F8) = 0;
+        } else {
+            M2C_FIELD(arg0, s8 *, 0x1F8) = 1;
+        }
+        M2C_FIELD(arg0, s8 *, 0x1B5) = 1;
+        return 1;
+    }
+    M2C_FIELD(arg0, s8 *, 0x1B5) = 0;
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl_2960A0", pshl_tbl_set);
 

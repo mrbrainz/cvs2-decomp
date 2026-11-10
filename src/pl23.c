@@ -10,6 +10,7 @@ typedef s64 M2C_UNK64;
 void pl23_se_init();
 void vs27_appear0();
 #include "m2c.h"
+void pl23_se_set(PLW *a0);
 void pl23_special();
 void pl23_win0();
 extern void (*pl23_sp0_tbl__404[])();
@@ -1308,4 +1309,17 @@ void pl23_se_init(PLW *wk) {
     M2C_FIELD(wk, s32 *, 0x3C0) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl23", pl23_se_set);
+void pl23_se_set(PLW *a0) {
+    void *temp_a2;
+    void **slot = (void **)((u8 *)a0 + 0x3C0);
+
+    temp_a2 = a0->frame;
+    if (M2C_FIELD(temp_a2, u8 *, 0xC) != 0) {
+        if (temp_a2 != *slot) {
+            *slot = temp_a2;
+            CpSnd_pl_vo_Req(a0, (s32) M2C_FIELD(a0->frame, u8 *, 0xC), (s32)temp_a2);
+        }
+    } else {
+        *slot = 0;
+    }
+}

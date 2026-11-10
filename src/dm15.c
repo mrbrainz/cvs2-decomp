@@ -2,7 +2,25 @@
 #include "plw.h"
 #include "m2c.h"
 
-INCLUDE_ASM("asm/nonmatchings/dm15", count_byte_kana_buf);
+typedef struct {
+    s32 unk0;
+    s32 count;
+} KanaBufEntry;
+extern KanaBufEntry kana_buf[];
+s32 count_byte_kana_buf(s32 idx, s32 n);
+s32 count_byte_kana_buf(s32 idx, s32 n) {
+    s32 sum;
+    KanaBufEntry *entry;
+
+    sum = 0;
+    entry = &kana_buf[idx];
+    while (n > 0) {
+        sum += entry->count;
+        n--;
+        entry++;
+    }
+    return sum;
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm15", TitleLogoDispInit);
 

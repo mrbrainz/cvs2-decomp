@@ -132,7 +132,12 @@ void win_demo06(PLW *wk) {
 
 INCLUDE_ASM("asm/nonmatchings/win", set_mess_adrs);
 
-INCLUDE_ASM("asm/nonmatchings/win", get_mess_adrs);
+extern u8 *RAM_FREE_WORK_START;
+extern u32 *mes_adrs;
+u8 *get_mess_adrs(s8 arg0);
+u8 *get_mess_adrs(s8 arg0) {
+    return RAM_FREE_WORK_START + mes_adrs[arg0] + 0x300000;
+}
 
 INCLUDE_ASM("asm/nonmatchings/win", win_message);
 
