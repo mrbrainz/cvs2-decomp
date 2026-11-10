@@ -186,7 +186,21 @@ void ty00_app01(PLW *a0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl08", type01_app_001DA9B0);
+void type01_app_001DA9B0(PLW *arg0);
+void type01_app_001DA9B0(PLW *arg0) {
+    u8 *temp_v1;
+
+    temp_v1 = &((u8 *)((u16 *)arg0->unk_3C0))[7];
+    if (*temp_v1 == 0) {
+        pl_char_move(arg0);
+        if (Sys->unk_13F[3] == 0) {
+            *temp_v1 += 1;
+            pl_char_set(arg0, 0, 0x50);
+        }
+    } else {
+        pl_suki_move();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pl08", type02_app_001DAA30);
 

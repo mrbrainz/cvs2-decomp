@@ -1441,7 +1441,24 @@ void pl24_sp4(PLW *wk) {
     pl24_sp4_tbl__933[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl24", pl24_sp40);
+void pl24_sp40(PLW *wk);
+void pl24_sp40(PLW *wk) {
+    SYS *sys;
+    s32 idx;
+    wk->step += 1;
+    wk->timer = 3;
+    wk->unk_021 = 1;
+    wk->unk_153 = 0;
+    sys = Sys;
+    idx = wk->unk_548;
+    if (sys->unk_132[idx] != 3) {
+        wk->unk_144 -= 0x258;
+        if (wk->unk_144 < 0) {
+            wk->unk_144 = 0;
+        }
+    }
+    pl_char_set(wk, 2, 8);
+}
 
 M2C_UNK pls24_set(PLW *, M2C_UNK);
 void pl24_sp41();

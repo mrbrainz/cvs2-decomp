@@ -1113,7 +1113,30 @@ void pl10_sp41(PLW *wk) {
     pl_char_move(wk);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl10", pl10_sp42);
+void pl10_sp42(PLW *wk);
+void pl10_sp42(PLW *wk) {
+    PLW *temp_s1;
+    s16 temp_v1;
+    s32 var_v1;
+
+    temp_s1 = wk->opp;
+    pl_char_move(wk);
+    pl_rate_add_x(wk);
+    var_v1 = wk->pos_x - temp_s1->pos_x;
+    var_v1 = var_v1 < 0 ? -var_v1 : var_v1;
+    if ((s16) var_v1 < 0x40) {
+        wk->step = 4;
+        pl_char_set(wk, 2, wk->unk_142 + 0x22);
+        pl_at_mv_x(wk);
+        return;
+    }
+    temp_v1 = wk->timer - 1;
+    wk->timer = temp_v1;
+    if ((s16) temp_v1 < 0) {
+        wk->step = 3;
+        pl_char_set(wk, 2, wk->unk_142 + 0x1F);
+    }
+}
 
 void pl10_sp44();
 void pl10_sp44(PLW *wk) {
