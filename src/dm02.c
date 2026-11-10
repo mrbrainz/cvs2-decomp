@@ -177,7 +177,34 @@ void dm02_move_013(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_014);
+void dm02_move_014(PLW *wk);
+void dm02_move_014(PLW *wk) {
+    s8 temp_a2;
+
+    temp_a2 = wk->unk_004;
+    switch (temp_a2) {                              /* irregular */
+    case 0:
+        if ((s32) SelectWork[0x5] >= 0x37) {
+            wk->unk_004 = temp_a2 + 1;
+            wk->timer = 0x32;
+            wk->unk_002 = 1;
+            CpSnd_sl_vo_Req((((u8) wk->unk_021 * 4) + 1) & 0xFF, 8, 0);
+            break;
+        }
+        break;
+    case 1:
+        wk->timer -= 1;
+        if (wk->timer <= 0) {
+            wk->unk_004 += 1;
+            wk->unk_002 = 0;
+            return;
+        }
+        break;
+    case 2:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/dm02", dm02_move_015);
 
