@@ -759,7 +759,7 @@ s32 charge_check(void *arg0, void *arg1, void *arg2) {
     return chg_check_tbl__715[*(s8 *)arg1](arg0, arg1, arg2);
 }
 
-M2C_UNK chg_ck_move();
+void chg_ck_move();
 void chg_ck_init();
 void chg_ck_init(void *arg0, void *arg1, u8 *arg2) {
     u8 var_v0;
@@ -776,7 +776,37 @@ void chg_ck_init(void *arg0, void *arg1, u8 *arg2) {
     chg_ck_move();
 }
 
-INCLUDE_ASM("asm/nonmatchings/cmd", chg_ck_move);
+void chg_ck_move(arg0, arg1, arg2)
+void *arg0;
+void *arg1;
+void *arg2;
+{
+    u32 temp_a0;
+    s8 temp_v0;
+    u16 temp_v1;
+
+    temp_a0 = M2C_FIELD(arg0, s16 *, 0x500) & 0xF;
+    temp_v1 = M2C_FIELD(arg2, u16 *, 2);
+    if (!(temp_v1 & 0x1000)) {
+        if ((temp_v1 & 0xF) != ((u16)temp_a0 & 0xF)) {
+            check_reset(arg1);
+            return;
+        }
+        goto block_6;
+    }
+    if (!(temp_v1 & (u16)temp_a0)) {
+        check_reset(arg1);
+        return;
+    }
+block_6:
+    temp_v0 = M2C_FIELD(arg1, s8 *, 3) - 1;
+    M2C_FIELD(arg1, s8 *, 3) = temp_v0;
+    if ((s8) temp_v0 == 0) {
+        M2C_FIELD(arg1, s8 *, 0) = (s8) (M2C_FIELD(arg1, s8 *, 0) + 1);
+        M2C_FIELD(arg1, s8 *, 1) = (s8) (M2C_FIELD(arg1, s8 *, 1) + 1);
+    }
+    check_until(arg1);
+}
 
 void chg_ck_levr(void *arg0, void *arg1, s32 arg2);
 void chg_ck_wait(void *arg0, s8 *arg1, void *arg2);
@@ -1308,7 +1338,31 @@ s32 schg_ck_move(void *arg0, void *arg1, u16 *arg2) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/cmd", schg_ck_exit);
+typedef struct {
+    s8 unk0;
+    s8 unk1;
+    s8 unk2;
+    s8 unk3;
+    s8 pad4[2];
+    s16 unk6;
+} CmdWork;
+s32 schg_check_ok();
+s32 schg_ck_exit(void *arg0, CmdWork *arg1, u16 *arg2);
+s32 schg_ck_exit(void *arg0, CmdWork *arg1, u16 *arg2) {
+    u16 temp_v1;
+    s32 val;
+
+    temp_v1 = *arg2;
+    if (temp_v1 != (temp_v1 & (M2C_FIELD(arg0, u16 *, 0x500) & 0x770))) {
+        return schg_check_ok();
+    }
+    val = arg1->unk6;
+    if (val != 0x8000) {
+        arg1->unk6 = val + 1;
+    }
+    check_until(arg1);
+    return 0;
+}
 
 #define M2C_MACROS_H
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))

@@ -6,7 +6,36 @@ INCLUDE_ASM("asm/nonmatchings/ar", AR_camera_init);
 
 INCLUDE_ASM("asm/nonmatchings/ar", AR_texture_work_start);
 
-INCLUDE_ASM("asm/nonmatchings/ar", AR_free_texture_all);
+extern u8 TexCtrlWork[];
+extern s32 TexWork[];
+extern s32 TexWorkPtr;
+void AR_free_texture_all(void);
+void AR_free_texture_all(void) {
+    s32 var_s0;
+    s32 *var_s1;
+    s32 temp_v1;
+    u16 temp_a0_2;
+    u32 temp_a0;
+
+    var_s1 = TexWork;
+    for (var_s0 = 0; var_s0 < TexWorkPtr; var_s1++, var_s0++) {
+        temp_v1 = *var_s1;
+        if (temp_v1 != -1) {
+            temp_a0 = (u32) (temp_v1 & 0xFFFF0000) >> 0x10;
+            if (temp_a0 != 0xFFFF) {
+                flReleasePaletteHandle(temp_a0);
+                *var_s1 |= 0xFFFF0000;
+            }
+            temp_a0_2 = (u16) *var_s1;
+            if ((temp_a0_2 != 0xFFFF) && (flReleaseTextureHandle(temp_a0_2) == 1)) {
+                *var_s1 |= 0xFFFF;
+            }
+        }
+    }
+    TexWorkPtr = 0;
+    memset((s32) (void *)TexCtrlWork, -1, 0xC00);
+    flCompact();
+}
 
 typedef struct { s32 unk0; s32 unk4; } PalWorkEntry;
 extern PalWorkEntry PalWork[];
