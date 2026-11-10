@@ -289,7 +289,45 @@ void pl16_atck(PLW *wk) {
     pl16_sk_tbl__198[wk->step]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", pl16_nml_p00);
+void pl16_nml_p00(void *arg0, M2C_UNK arg1);
+void pl16_nml_p00(void *arg0, M2C_UNK arg1) {
+    M2C_UNK var_a1;
+    u8 temp_v0;
+
+    var_a1 = arg1;
+    M2C_FIELD(arg0, s8 *, 7) = (s8)(M2C_FIELD(arg0, s8 *, 7) + 1);
+    temp_v0 = M2C_FIELD(arg0, u8 *, 0x142);
+
+    switch (temp_v0) {
+    case 0:
+        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x20) {
+            var_a1 = 0;
+        } else {
+            var_a1 = 1;
+        }
+        break;
+    case 1:
+        if (M2C_FIELD(arg0, s16 *, 0x202) < 0x2E) {
+            var_a1 = 2;
+        } else {
+            var_a1 = 3;
+        }
+        break;
+    case 2:
+        if (M2C_FIELD(arg0, u16 *, 0x206) & 4) {
+            var_a1 = 0x1E;
+            ((struct { s8 p[0x7]; s8 v; } *)arg0)->v = 3;
+        } else {
+            if (M2C_FIELD(arg0, s16 *, 0x202) < 0x3A) {
+                var_a1 = 4;
+                ((struct { s8 p[0x7]; s8 v; } *)arg0)->v = 2;
+            } else var_a1 = 5;
+        }
+        break;
+    }
+
+    pl_atck_nml(arg0, var_a1);
+}
 
 void pl16_nml_p02();
 void pl16_nml_p02(PLW *wk) {
