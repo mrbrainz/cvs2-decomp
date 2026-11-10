@@ -1283,4 +1283,21 @@ block_9:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl22", pl22_K_nage2);
+void pl22_K_nage2(PLW *wk);
+void pl22_K_nage2(PLW *wk) {
+    u32 temp_a1;
+    s8 temp_a2;
+
+    pl_char_move(wk);
+    if (wk->frm_03 != 0) {
+        wk->frm_03 = 0;
+        catch_out(wk, 0x16);
+        ef_phit_set(wk, -0x67, 0x46);
+    }
+    if ((s8) wk->frm_flags < 0) {
+        temp_a2 = wk->dir;
+        temp_a1 = (temp_a2 == 0) ? -0x20 : 0x20;
+        wk->pos_x += (s16) temp_a1;
+        pl_to_normal(wk, temp_a1, temp_a2);
+    }
+}

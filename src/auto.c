@@ -60,7 +60,32 @@ void auto_load01(void) {
     auto_load_disp(0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load02);
+void auto_load02(void);
+void auto_load02(void) {
+    s32 uninit_v0;
+    if (Sys->unk_000[3] != 1) {
+        Sys->unk_000[3] += 1;
+        vms_routine = 0;
+    }
+    uninit_v0 = bupCheckDatafile();
+    if (uninit_v0 >= 0) {
+        switch (uninit_v0 & 3) {
+        default:
+            if (uninit_v0 & 2) {
+                Sys->unk_03B[0xF] = 1;
+            }
+            if (uninit_v0 & 1) {
+                Sys->unk_03B[0xF] = 0;
+            }
+            next_auto_load(4);
+            break;
+        case 0:
+            next_auto_load(3);
+            break;
+        }
+    }
+    auto_load_disp(0);
+}
 
 INCLUDE_ASM("asm/nonmatchings/auto", auto_load03);
 
@@ -225,7 +250,29 @@ void auto_load11(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/auto", auto_load12);
+s32 Vms_format(s8, M2C_UNK);
+void auto_load12(void);
+void auto_load12(void) {
+    s32 temp_v0;
+
+    if (Sys->unk_000[3] != 1) {
+        Sys->unk_000[3] += 1;
+        vms_routine = 0;
+    }
+    temp_v0 = Vms_format(Sys->unk_03B[0xF], 0);
+    switch (temp_v0) {                              /* irregular */
+    case -1:
+        if (temp_v0) break;
+        break;
+    case 0:
+        next_auto_load(0xA);
+        break;
+    default:
+        next_auto_load(0x13);
+        break;
+    }
+    auto_load_disp(0x10);
+}
 
 void auto_load13();
 void auto_load13(void) {
