@@ -178,6 +178,30 @@ class PrototypeHoisting(unittest.TestCase):
         self.assertEqual(am.hoist_callee_prototypes(source, 'target',
                          'void target(void) { callee(1); }'), source)
 
+    def test_hoist_callee_prototypes_unprototyped_on_intermediate_zero_arg_call(self):
+        # When an intermediate function has a 0-arg call callee(), moving a parameterized
+        # prototype ret callee(params) above the 0-arg call would cause a compiler error.
+        # It should be rewritten to unprototyped ret callee(); and the original kept.
+        source = ('INCLUDE_ASM("asm/nonmatchings/tu", target);\n'
+                  'void middle(void) { callee(); }\n'
+                  'void callee(void *wk);\n')
+        expected = ('void callee();\n'
+                    'INCLUDE_ASM("asm/nonmatchings/tu", target);\n'
+                    'void middle(void) { callee(); }\n'
+                    'void callee(void *wk);\n')
+        result = am.hoist_callee_prototypes(source, 'target',
+                                            'void target(void *wk) { callee(wk); }')
+        self.assertEqual(result, expected)
+
+    def test_hoist_callee_prototypes_skips_narrow_float_with_intermediate_zero_arg_call(self):
+        # Narrow or float return types conflict if unprototyped: skip moving rather than rewrite
+        source = ('INCLUDE_ASM("asm/nonmatchings/tu", target);\n'
+                  'void middle(void) { callee(); }\n'
+                  's8 callee(s8 x);\n')
+        result = am.hoist_callee_prototypes(source, 'target',
+                                            'void target(void) { callee(1); }')
+        self.assertEqual(result, source)
+
 
 class GuardSwitch(unittest.TestCase):
     def test_bitmask_guard_preserves_signature_tail_and_following_function(self):
