@@ -746,7 +746,44 @@ void pl1e_sp22(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_sp23);
+void pl1e_sp23(PLW *wk);
+void pl1e_sp23(PLW *wk) {
+    s16 temp_v1;
+    s16 temp_v1_2;
+    s16 var_v1;
+    s8 temp_a0;
+
+    pl_char_move(wk);
+    if (cmd_KKK_check(wk) != 1) {
+        if ((Sys->unk_13E != 0) || (Sys->unk_13B != 0) || (Sys->unk_032 != 0)) {
+            goto block_5;
+        }
+    } else {
+block_5:
+        wk->timer2 = 1;
+    }
+    temp_v1 = wk->timer2 - 1;
+    wk->timer2 = temp_v1;
+    if ((s16) temp_v1 == 0) {
+        wk->step += 1;
+        return;
+    }
+    temp_v1_2 = wk->timer - 1;
+    wk->timer = temp_v1_2;
+    if ((s16) temp_v1_2 == 0) {
+        wk->timer = 0xA;
+        wk->unk_144 += 0x12C;
+        temp_a0 = Sys->unk_03B[0xB];
+        if ((temp_a0 == 2) || (temp_a0 == 7)) {
+            if (wk->unk_144 > ((s16 *)wk)[0x28C]) {
+                wk->unk_144 = (wk->step += 1, *(s16 *)wk->unk_518);
+            }
+        } else if (wk->unk_144 > wk->unk_148) {
+            wk->step += 1;
+            wk->unk_144 = wk->unk_148;
+        }
+    }
+}
 
 void pl1e_sp24(PLW *wk) {
     wk->step += 1;
