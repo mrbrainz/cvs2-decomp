@@ -14,7 +14,32 @@ typedef s64 M2C_UNK64;
 M2C_UNK Input_UserId(M2C_UNK);
 void message_move_00();
 
-INCLUDE_ASM("asm/nonmatchings/search", search_init);
+extern s8 routine_2;
+extern u8 signal2;
+extern u8 Friend_data[];
+extern s8 id_ok;
+extern s8 routine_0;
+extern s8 routine_1;
+extern s8 routine_4;
+extern s8 signal;
+extern s32 tmp_friend_data_00555CC0[];
+extern s8 SEARCH_ID;
+s32 search_init(void);
+s32 search_init(void) {
+    routine_0 = 0;
+    routine_2 = 0;
+    routine_1 = 0;
+    routine_4 = 0;
+    signal = 0;
+    signal2 = 0;
+    Dcon_Work_Init();
+    if ((SEARCH_ID != 0) && (strlen(&SEARCH_ID) == 6)) {
+        id_ok = 1;
+    } else {
+        id_ok = 0;
+    }
+    { void *dest = tmp_friend_data_00555CC0; void *src = Friend_data; return memcpy(dest, src, 0x640); }
+}
 
 INCLUDE_ASM("asm/nonmatchings/search", tk_eff_mv8);
 

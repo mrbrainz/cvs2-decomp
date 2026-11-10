@@ -1158,9 +1158,30 @@ void pl1e_spa0(PLW *wk) {
     pl_char_set(wk, 2, wk->unk_142 + 0x2A);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl1e", pl1e_spa1);
-
 void pl1e_rate_move(PLW *wk);
+void pl1e_spa1(PLW *wk);
+void pl1e_spa1(PLW *wk) {
+    s8 temp_v1;
+
+    pl_char_move(wk);
+    temp_v1 = wk->frm_03;
+    if (temp_v1 & 1) {
+        wk->frm_03 = temp_v1 & ~1;
+        pshl1e_set2(wk, 3, 0);
+    }
+    if (wk->frm_03 & 2) {
+        s8 *p = &((s8 *)&wk->unk_3C0)[0x10];
+        if (wk->unk_3CA[6] == 0 && (wk->lever_trg & 0x700)) *p = 1;
+    }
+    if (wk->frm_03 & 4) {
+        wk->step += 1;
+        if ((wk->unk_3CA[6] == 1) && (wk->unk_153 != 0)) {
+            pl_char_set(wk, 2, wk->unk_142 + 0x2D);
+        }
+    }
+    pl1e_rate_move(wk);
+}
+
 void pl1e_spa2(PLW *wk);
 void pl1e_spa2(PLW *wk) {
     if ((s8) wk->frm_flags < 0) {

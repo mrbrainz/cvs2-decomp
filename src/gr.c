@@ -354,7 +354,30 @@ void gr_move0007(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/gr", gr_move0008);
+void gr_move0008(PLW *arg0);
+void gr_move0008(PLW *arg0) {
+    s32 temp_v0;
+    s8 temp_a1;
+
+    temp_a1 = arg0->unk_004;
+    switch (temp_a1) {                              /* irregular */
+    case 0x0:
+        arg0->unk_004 = (s8) (temp_a1 + 1);
+        arg0->unk_002 = 1;
+        /* fallthrough */
+    case 0x1:
+        temp_v0 = gr_dead_check((s32) arg0);
+        if ((temp_v0 == 0) && (gr_dec_timer == 0)) {
+            arg0->unk_004 = 0x63;
+            arg0->unk_002 = 0;
+            break;
+        }
+        break;
+    case 0x63:
+        Push_work();
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/gr", gr_face_rewrite);
 

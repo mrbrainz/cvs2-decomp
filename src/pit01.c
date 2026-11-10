@@ -121,7 +121,19 @@ INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02_c0);
 
 INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02_c1);
 
-INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02_a0);
+void pit01_mv02_a0(void *arg0);
+void pit01_mv02_a0(void *arg0) {
+    void *owner = M2C_FIELD(arg0, void **, 0x14);
+    if (M2C_FIELD(arg0, s8 *, 0x20) == 0) {
+        if (M2C_FIELD(owner, s16 *, 0x1E2) >= 0x90) {
+            M2C_FIELD(arg0, s8 *, 2) = 1;
+            M2C_FIELD(arg0, s16 *, 0x88) = (s16) (((M2C_FIELD(arg0, u8 *, 0x21) != 0) ? 7 : 0) + 0x64);
+            M2C_FIELD(arg0, u8 **, 0x2C) = (u8 *) (model_work + 0x40);
+            return;
+        }
+        M2C_FIELD(arg0, s8 *, 2) = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/pit01", pit01_mv02_a1);
 

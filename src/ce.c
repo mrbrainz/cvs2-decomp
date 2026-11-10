@@ -4,6 +4,7 @@ void cs_c_edit_plt_makage();
 extern void (*ce_work_mov08_01_jmp__808[])();
 void ce_work_mov08_01();
 #include "m2c.h"
+void cs_c_edit_save_name(void);
 void ck_col_flag(void);
 void cs_c_edit_plt_save(void);
 extern union { s8 bytes[0x20]; struct { s8 unk0[0x1c]; s16 unk1c; } fields; } color_edit_work;
@@ -799,7 +800,9 @@ void cs_c_edit_loadinit_name(void) {
     memcpy((s32 *) (color_edit_work.bytes + 0x10), (u8 *)PlayerName + (*(&player_work->unk_001 + (color_edit_work.bytes[0xc] * 0x5D0)) * 8), 8);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ce", cs_c_edit_save_name);
+void cs_c_edit_save_name(void) {
+    memcpy(PlayerName + (*(&player_work->unk_001 + (color_edit_work.bytes[0xc] * 0x5D0)) * 8), color_edit_work.bytes + 0x10, 8);
+}
 
 void cs_c_edit_def_name(void);
 void cs_c_edit_def_name(void) {
