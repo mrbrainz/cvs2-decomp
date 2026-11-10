@@ -1386,7 +1386,49 @@ void pl2f_sp30(PLW *wk) {
     pl_char_set(wk, 2, 0x13);
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", pl2f_sp31);
+void pl2f_sp3_exit(PLW *arg0, s8 arg1);
+void pl2f_sp31(PLW *arg0, void *arg1);
+void pl2f_sp31(PLW *arg0, void *arg1) {
+    s16 temp_v0;
+    s16 temp_v0_2;
+    void *temp_s0;
+    u8 *temp_v1;
+    void *var_a1;
+
+    var_a1 = arg1;
+    temp_v0 = arg0->timer - 1;
+    arg0->timer = temp_v0;
+    temp_s0 = (u8 *)arg0 + 0x2D8;
+    if ((s16) temp_v0 >= 0) {
+        if (arg0->frm_02 & 1) {
+            temp_v1 = (u8 *)arg0 + 0x3C0;
+            var_a1 = &((u8 *)((u16 *)temp_v1))[29];
+            if (arg0->unk_3D7[6] != 0) {
+                arg0->step += 1;
+                arg0->timer = 0x3C;
+                arg0->timer2 = 0x3C;
+                *(s8 *)var_a1 = 0;
+                arg0->unk_3D7[8] = 0;
+                pl_com_clr(temp_s0, var_a1);
+                M2C_FIELD(temp_s0, s8 *, 4) = 1;
+                sp3_rate_set(arg0);
+                pl_char_set(arg0, 2, 0x14);
+                return;
+            }
+        }
+        temp_v0_2 = arg0->timer2 - 1;
+        arg0->timer2 = temp_v0_2;
+        if ((s16) temp_v0_2 >= 0) {
+            sp3_cmd_check(arg0);
+        }
+        pl_char_move(arg0);
+        sp3_rate_sub(arg0);
+        goto block_8;
+    }
+    pl2f_sp3_exit(arg0, 0);
+block_8:
+    sp3_se_set(arg0);
+}
 
 void pl2f_sp32(PLW *wk);
 void pl2f_sp32(PLW *wk) {
@@ -1465,7 +1507,6 @@ block_4:
     }
 }
 
-void pl2f_sp3_exit(PLW *arg0, s8 arg1);
 void pl2f_sp3_exit(PLW *arg0, s8 arg1) {
     arg0->step = 4;
     pl_char_set(arg0, 2, arg1 + 0x16);
@@ -2589,7 +2630,7 @@ s32 em2f_sp_move04(void *arg0) {
     return 0;
 }
 
-M2C_UNK em2f_rnd_time();
+s32 em2f_rnd_time();
 s32 em2f_sp_move05();
 s32 em2f_sp_move05(void *arg0) {
     s16 temp_v0;
@@ -2647,7 +2688,16 @@ void em2f_sp_set05(PLW *wk) {
     wk->unk_3D4 = (s16) (temp_a0 + (temp_a0 >> 1));
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl2f", em2f_rnd_time);
+extern u8 rnd_time_tbl__1667[];
+s32 em2f_rnd_time(arg0)
+void *arg0;
+{
+u32 r = Rnd();
+s16 new_var;
+s16 v = (s16)(r & 31);
+new_var = v;
+{ s32 t = ((s16 *)rnd_time_tbl__1667)[M2C_FIELD(arg0, u8 *, 0x1DD)]; M2C_FIELD(arg0,s16 *,0x3D4) = t + new_var; } return r;
+}
 
 extern M2C_UNK rnd_atck_tbl__1672;
 void em2f_rnd_atck(PLW *wk) {

@@ -108,7 +108,7 @@ s32 seek_dic(s64 arg0) {
 }
 
 M2C_UNK init_entid_tab();
-M2C_UNK init_page_tab();
+void init_page_tab(void);
 void init_page();
 void init_page(void) {
     init_page_tab();
@@ -189,7 +189,35 @@ block_5:
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", srch_page);
+extern s32 mainlower;
+extern s32 mainupper;
+s32 srch_page(s32 arg0);
+s32 srch_page(s32 arg0) {
+    s32 temp_v0;
+    s32 var_s0;
+    s32 var_s1;
+    s32 var_s3;
+
+    var_s1 = mainlower;
+    var_s0 = mainupper;
+    if ((var_s1 + 1) < var_s0) {
+        do {
+            var_s3 = (var_s0 + var_s1) / 2;
+            temp_v0 = ask_strncmp((s8 *) arg0, mainindex + (var_s3 * 4), 4);
+            if (temp_v0 == 0) {
+                return var_s3;
+            }
+            if (temp_v0 > 0) {
+                var_s1 = var_s3;
+            } else {
+                var_s0 = var_s3;
+            }
+        } while ((var_s1 + 1) < var_s0);
+    }
+    temp_v0 = ask_strncmp((s8 *) arg0, mainindex + (var_s1 * 4), 4);
+    var_s1 = temp_v0 < 0 ? var_s1 - 1 : var_s1;
+    return var_s1;
+}
 
 s32 prefix(void *, M2C_UNK, M2C_UNK);
 extern u8 mainindex[];
@@ -234,7 +262,15 @@ s32 prefix(void *a0, M2C_UNK a1, M2C_UNK a2) {
     return n;
 }
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", init_page_tab);
+struct Entry { s32 no; s32 dirty; struct Entry *next; u8 data[0x400]; };
+struct LPage;
+extern struct LPage *page_top;
+extern struct Entry page_tab[];
+void init_page_tab(void) {
+struct Entry *p; page_top = (struct LPage *)page_tab; p = page_tab;
+do { p->no = -1; p->dirty = 0; p->next = p + 1; p++; } while (p < page_tab + 9);
+p->no = -1; p->dirty = 0; p->next = 0;
+}
 
 s32 write_page(void *arg0);
 s32 write_page(void *arg0) {
@@ -689,6 +725,16 @@ s32 newwdlen(void *arg0) {
     return M2C_FIELD(arg0, s16 *, 4) + 3 + var_s0 + setkbuflen(M2C_FIELD(arg0, s32 *, 0xC));
 }
 
-INCLUDE_ASM("asm/nonmatchings/init_3522D0", updwdlen);
+s32 updwdlen(void *arg0);
+s32 updwdlen(void *arg0) {
+    s32 var_s0;
+
+    if (M2C_FIELD(arg0, u8 *, 8) == 0 && M2C_FIELD(arg0, u8 *, 7) < 45) goto two;
+    var_s0 = 3; goto done;
+two:
+    var_s0 = 2;
+done:
+    return var_s0 + setkbuflen(M2C_FIELD(arg0, s32 *, 0xC));
+}
 
 INCLUDE_ASM("asm/nonmatchings/init_3522D0", set_record);
