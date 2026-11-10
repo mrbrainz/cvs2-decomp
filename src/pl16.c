@@ -1446,4 +1446,36 @@ void nage_sinku(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl16", nage_tataki);
+void nage_tataki(PLW *arg0);
+void nage_tataki(PLW *arg0) {
+    s8 temp_a0;
+    s8 temp_a0_2;
+    u8 *temp_v1;
+    u8 *temp_s0;
+
+    temp_v1 = (u8 *)arg0 + 0x3C0;
+    temp_s0 = &((u8 *)((u16 *)temp_v1))[4];
+    if (arg0->unk_3C4 == 0) {
+        pl_char_move(arg0);
+        temp_a0 = arg0->frm_03;
+        if (temp_a0 & 1) {
+            arg0->frm_03 = temp_a0 & ~1;
+            *temp_s0 += 1;
+            catch_out(arg0, 0x16);
+        }
+        temp_a0_2 = arg0->frm_03;
+        if (temp_a0_2 & 2) {
+            arg0->frm_03 = temp_a0_2 & ~2;
+            catch_dm_calc(arg0, 0x2F);
+            ef_sp_gr_hit_set(arg0, 0x40, 0);
+            pl_down3_sd(arg0);
+            cam_shake_set(0U);
+        }
+    } else {
+        pl_char_move(arg0);
+        if ((s8) arg0->frm_flags < 0) {
+            arg0->dir ^= 1;
+            pl_to_normal(arg0);
+        }
+    }
+}

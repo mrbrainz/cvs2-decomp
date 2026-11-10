@@ -1455,7 +1455,44 @@ INCLUDE_ASM("asm/nonmatchings/dm", jd_ok_ck);
 
 INCLUDE_ASM("asm/nonmatchings/dm", jd_set);
 
-INCLUDE_ASM("asm/nonmatchings/dm", shock_set);
+void shock_set(PLW *atk, PLW *def) {
+    s8 temp_a2;
+    u8 var_v1;
+
+    def->unk_185 = (u8) atk->dir;
+    temp_a2 = (s8) def->hit_atk->unk_0B[0];
+    if (temp_a2 == 4) {
+        if (atk->unk_202 <= 0x18) { } else {
+            def->unk_18B = 5;
+        }
+        var_v1 = 1;
+        if (atk->pos_x > def->pos_x) {
+            def->unk_185 = 0;
+            return;
+        }
+        def->unk_185 = var_v1;
+        return;
+    }
+    if (temp_a2 == 3) {
+        var_v1 = 1;
+        if (atk->pos_x < def->pos_x) {
+            def->unk_185 = 0;
+            return;
+        }
+        def->unk_185 = var_v1;
+        return;
+    }
+    if (temp_a2 >= 0) {
+        def->unk_185 ^= (u8) temp_a2;
+        return;
+    }
+    var_v1 = 1;
+    if (atk->pos_x > def->pos_x) {
+        def->unk_185 = 0;
+        return;
+    }
+    def->unk_185 = var_v1;
+}
 
 /* Damage formula: base from atck_level_tbl, combo scaling, groove/mode modifiers. */
 void calc_main(PLW *atk, PLW *def) {

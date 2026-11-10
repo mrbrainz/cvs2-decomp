@@ -96,9 +96,40 @@ void pl18_appear1(PLW *wk) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/pl18", vs04_appear0);
+void vs04_appear0(PLW *wk);
+void vs04_appear0(PLW *wk) {
+    wk->step += 1;
+    wk->unk_1B1[1] = 1;
+    wk->unk_1EE[7] = -1;
+    wk->unk_3C0[1] = 0x9C;
+    wk->pos_x += (s16)((wk->unk_548 == 0) ? 0x25 : -0x25);
+    wk->timer = 0;
+    pl_char_set(wk, 0, 0x51);
+}
 
-INCLUDE_ASM("asm/nonmatchings/pl18", vs04_appear1);
+void vs04_appear1(PLW *wk);
+void vs04_appear1(PLW *wk) {
+    s8 temp_a2;
+    u8 temp_v0;
+
+    if (Sys->unk_13F[3] == 0) {
+        temp_v0 = --wk->unk_3C0[1];
+        if ((temp_v0 & 0xFF) <= 0) {
+            temp_a2 = wk->step + 1;
+            wk->step = temp_a2;
+            wk->unk_157 = 1;
+            wk->vel_x = -0x20000;
+            wk->acc_x = 0;
+            wk->vel_y = 0x48000;
+            wk->acc_y = -0x8000;
+            rate_x_dir(wk);
+            pl_char_set(wk, 0, 0x21);
+            return;
+        }
+        Vib_req((s32) wk->unk_548, 3);
+        pl_char_move(wk);
+    }
+}
 
 M2C_UNK pl_rate_add();
 struct sample_vec3 { f32 x,y,z; };
